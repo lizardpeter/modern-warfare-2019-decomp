@@ -2,7 +2,7 @@
 
 // 142AA30A0  StrictlyOnRight  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.h:14)
 
-bool __cdecl bfx::StrictlyOnRight(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+bool __cdecl bfx::StrictlyOnRight(Vec3 *lineStart,Vec3 *lineEnd,Vec3 *testPos,Vec3 *N)
 
 {
   float fVar1;
@@ -12,45 +12,44 @@ bool __cdecl bfx::StrictlyOnRight(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3
   float fVar5;
   float fVar6;
   
-  fVar1 = param_3->m_y - param_1->m_y;
-  fVar2 = param_2->m_x - param_1->m_x;
-  fVar3 = param_2->m_z - param_1->m_z;
-  fVar4 = param_3->m_x - param_1->m_x;
-  fVar5 = param_3->m_z - param_1->m_z;
-  fVar6 = param_2->m_y - param_1->m_y;
-  return 0.0 < (fVar2 * fVar5 - fVar3 * fVar4) * param_4->m_y +
-               (fVar3 * fVar1 - fVar6 * fVar5) * param_4->m_x +
-               (fVar6 * fVar4 - fVar2 * fVar1) * param_4->m_z;
+  fVar1 = testPos->m_y - lineStart->m_y;
+  fVar2 = lineEnd->m_x - lineStart->m_x;
+  fVar3 = lineEnd->m_z - lineStart->m_z;
+  fVar4 = testPos->m_x - lineStart->m_x;
+  fVar5 = testPos->m_z - lineStart->m_z;
+  fVar6 = lineEnd->m_y - lineStart->m_y;
+  return 0.0 < (fVar2 * fVar5 - fVar3 * fVar4) * N->m_y + (fVar3 * fVar1 - fVar6 * fVar5) * N->m_x +
+               (fVar6 * fVar4 - fVar2 * fVar1) * N->m_z;
 }
 
 
 // 142AA1A40  InCone  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:19)
 
-bool __cdecl bfx::InCone(DEdge *param_1,Vec3 *param_2,Vec3 *param_3)
+bool __cdecl bfx::InCone(DEdge *a,Vec3 *destPos,Vec3 *N)
 
 {
   bool bVar1;
-  Vec3 *pVVar2;
-  Vec3 *pVVar3;
-  Vec3 *pVVar4;
+  Vec3 *testPos;
+  Vec3 *lineStart;
+  Vec3 *lineEnd;
   
-  pVVar3 = &param_1->m_pStartVert->m_pos;
-  pVVar2 = &param_1->m_pPrev->m_pStartVert->m_pos;
-  pVVar4 = &param_1->m_pNext->m_pStartVert->m_pos;
-  bVar1 = StrictlyOnLeft(pVVar3,pVVar4,pVVar2,param_3);
+  lineStart = &a->m_pStartVert->m_pos;
+  testPos = &a->m_pPrev->m_pStartVert->m_pos;
+  lineEnd = &a->m_pNext->m_pStartVert->m_pos;
+  bVar1 = StrictlyOnLeft(lineStart,lineEnd,testPos,N);
   if (bVar1) {
-    bVar1 = StrictlyOnLeft(pVVar3,param_2,pVVar2,param_3);
+    bVar1 = StrictlyOnLeft(lineStart,destPos,testPos,N);
     if (bVar1) {
-      bVar1 = StrictlyOnLeft(param_2,pVVar3,pVVar4,param_3);
+      bVar1 = StrictlyOnLeft(destPos,lineStart,lineEnd,N);
       if (bVar1) goto LAB_142aa1abf;
     }
 LAB_142aa1afd:
     bVar1 = false;
   }
   else {
-    bVar1 = StrictlyOnRight(pVVar3,param_2,pVVar4,param_3);
+    bVar1 = StrictlyOnRight(lineStart,destPos,lineEnd,N);
     if (!bVar1) {
-      bVar1 = StrictlyOnRight(param_2,pVVar3,pVVar2,param_3);
+      bVar1 = StrictlyOnRight(destPos,lineStart,testPos,N);
       if (!bVar1) goto LAB_142aa1afd;
     }
 LAB_142aa1abf:
@@ -62,7 +61,7 @@ LAB_142aa1abf:
 
 // 142AA2FB0  StrictlyOnLeft  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.h:32)
 
-bool __cdecl bfx::StrictlyOnLeft(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+bool __cdecl bfx::StrictlyOnLeft(Vec3 *lineStart,Vec3 *lineEnd,Vec3 *testPos,Vec3 *N)
 
 {
   float fVar1;
@@ -72,21 +71,20 @@ bool __cdecl bfx::StrictlyOnLeft(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 
   float fVar5;
   float fVar6;
   
-  fVar1 = param_3->m_y - param_1->m_y;
-  fVar2 = param_2->m_x - param_1->m_x;
-  fVar3 = param_2->m_z - param_1->m_z;
-  fVar4 = param_3->m_x - param_1->m_x;
-  fVar5 = param_3->m_z - param_1->m_z;
-  fVar6 = param_2->m_y - param_1->m_y;
-  return (fVar2 * fVar5 - fVar3 * fVar4) * param_4->m_y +
-         (fVar3 * fVar1 - fVar6 * fVar5) * param_4->m_x +
-         (fVar6 * fVar4 - fVar2 * fVar1) * param_4->m_z < 0.0;
+  fVar1 = testPos->m_y - lineStart->m_y;
+  fVar2 = lineEnd->m_x - lineStart->m_x;
+  fVar3 = lineEnd->m_z - lineStart->m_z;
+  fVar4 = testPos->m_x - lineStart->m_x;
+  fVar5 = testPos->m_z - lineStart->m_z;
+  fVar6 = lineEnd->m_y - lineStart->m_y;
+  return (fVar2 * fVar5 - fVar3 * fVar4) * N->m_y + (fVar3 * fVar1 - fVar6 * fVar5) * N->m_x +
+         (fVar6 * fVar4 - fVar2 * fVar1) * N->m_z < 0.0;
 }
 
 
 // 142AA1DC0  IsEdgeConnectedToVert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:33)
 
-bool __cdecl bfx::IsEdgeConnectedToVert(DEdge *param_1,DVert *param_2)
+bool __cdecl bfx::IsEdgeConnectedToVert(DEdge *pQueryEdge,DVert *pVert)
 
 {
   DEdge *pDVar1;
@@ -94,13 +92,13 @@ bool __cdecl bfx::IsEdgeConnectedToVert(DEdge *param_1,DVert *param_2)
   DEdge *pDVar3;
   bool bVar4;
   
-  pDVar1 = param_2->m_pIncidentEdge;
+  pDVar1 = pVert->m_pIncidentEdge;
   bVar2 = true;
   bVar4 = pDVar1 == (DEdge *)0x0;
   pDVar3 = pDVar1;
   if (pDVar1 != (DEdge *)0x0) {
     do {
-      if (param_1 == pDVar3) {
+      if (pQueryEdge == pDVar3) {
         return true;
       }
       if (bVar2) {
@@ -121,81 +119,81 @@ bool __cdecl bfx::IsEdgeConnectedToVert(DEdge *param_1,DVert *param_2)
 
 // 142AA12F0  DiagIntersectsEdges  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:47)
 
-bool __cdecl bfx::DiagIntersectsEdges(DEdge *param_1,DEdge *param_2,Vec3 *param_3)
+bool __cdecl bfx::DiagIntersectsEdges(DEdge *pEdgeA,DEdge *pEdgeB,Vec3 *N)
 
 {
-  Vec3 *pVVar1;
-  Vec3 *pVVar2;
-  DVert *pDVar3;
+  Vec3 *testPos;
+  Vec3 *testPos_00;
+  DVert *pDVar1;
+  DEdge *pDVar2;
+  bool bVar3;
   DEdge *pDVar4;
-  bool bVar5;
+  DEdge *pDVar5;
+  Vec3 *lineEnd;
   DEdge *pDVar6;
-  DEdge *pDVar7;
-  Vec3 *pVVar8;
-  DEdge *pDVar9;
-  DVert *pDVar10;
-  Vec3 *pVVar11;
-  bool bVar12;
+  DVert *pDVar7;
+  Vec3 *lineStart;
+  bool bVar8;
   
-  pDVar10 = param_1->m_pStartVert;
-  pDVar3 = param_2->m_pStartVert;
-  pDVar4 = pDVar10->m_pIncidentEdge;
-  pDVar9 = param_1;
+  pDVar7 = pEdgeA->m_pStartVert;
+  pDVar1 = pEdgeB->m_pStartVert;
+  pDVar2 = pDVar7->m_pIncidentEdge;
+  pDVar6 = pEdgeA;
   do {
-    bVar5 = true;
-    pDVar6 = pDVar4;
-    bVar12 = pDVar4 == (DEdge *)0x0;
+    bVar3 = true;
+    pDVar4 = pDVar2;
+    bVar8 = pDVar2 == (DEdge *)0x0;
+    if (pDVar2 != (DEdge *)0x0) {
+      do {
+        if (pDVar6 == pDVar4) goto LAB_142aa142b;
+        if (bVar3) {
+          pDVar4 = pDVar4->m_pTwin;
+        }
+        else {
+          pDVar4 = pDVar4->m_pNext;
+        }
+        if (pDVar4 == pDVar2) {
+          bVar8 = true;
+        }
+        bVar3 = (bool)(bVar3 ^ 1);
+      } while (!bVar8);
+    }
+    pDVar4 = pDVar1->m_pIncidentEdge;
+    bVar3 = true;
+    bVar8 = pDVar4 == (DEdge *)0x0;
+    pDVar5 = pDVar4;
     if (pDVar4 != (DEdge *)0x0) {
       do {
-        if (pDVar9 == pDVar6) goto LAB_142aa142b;
-        if (bVar5) {
-          pDVar6 = pDVar6->m_pTwin;
+        if (pDVar6 == pDVar5) goto LAB_142aa142b;
+        if (bVar3) {
+          pDVar5 = pDVar5->m_pTwin;
         }
         else {
-          pDVar6 = pDVar6->m_pNext;
+          pDVar5 = pDVar5->m_pNext;
         }
-        if (pDVar6 == pDVar4) {
-          bVar12 = true;
+        if (pDVar5 == pDVar4) {
+          bVar8 = true;
         }
-        bVar5 = (bool)(bVar5 ^ 1);
-      } while (!bVar12);
+        bVar3 = (bool)(bVar3 ^ 1);
+      } while (!bVar8);
     }
-    pDVar6 = pDVar3->m_pIncidentEdge;
-    bVar5 = true;
-    bVar12 = pDVar6 == (DEdge *)0x0;
-    pDVar7 = pDVar6;
-    if (pDVar6 != (DEdge *)0x0) {
-      do {
-        if (pDVar9 == pDVar7) goto LAB_142aa142b;
-        if (bVar5) {
-          pDVar7 = pDVar7->m_pTwin;
-        }
-        else {
-          pDVar7 = pDVar7->m_pNext;
-        }
-        if (pDVar7 == pDVar6) {
-          bVar12 = true;
-        }
-        bVar5 = (bool)(bVar5 ^ 1);
-      } while (!bVar12);
-    }
-    pVVar1 = &pDVar10->m_pos;
-    pVVar2 = &pDVar3->m_pos;
-    pVVar11 = &pDVar9->m_pStartVert->m_pos;
-    pVVar8 = &pDVar9->m_pTwin->m_pStartVert->m_pos;
-    bVar5 = StrictlyOnRight(pVVar11,pVVar8,pVVar1,param_3);
-    bVar12 = StrictlyOnRight(pVVar11,pVVar8,pVVar2,param_3);
-    if (bVar12 != bVar5) {
-      bVar5 = StrictlyOnRight(pVVar1,pVVar2,pVVar11,param_3);
-      bVar12 = StrictlyOnRight(pVVar1,pVVar2,pVVar8,param_3);
-      if (bVar12 != bVar5) {
+    testPos = &pDVar7->m_pos;
+    testPos_00 = &pDVar1->m_pos;
+    lineStart = &pDVar6->m_pStartVert->m_pos;
+    lineEnd = &pDVar6->m_pTwin->m_pStartVert->m_pos;
+    bVar3 = StrictlyOnRight(lineStart,lineEnd,testPos,N);
+    bVar8 = StrictlyOnRight(lineStart,lineEnd,testPos_00,N);
+    if (bVar8 != bVar3) {
+      bVar3 = StrictlyOnRight(testPos,testPos_00,lineStart,N);
+      bVar8 = StrictlyOnRight(testPos,testPos_00,lineEnd,N);
+      if (bVar8 != bVar3) {
         return true;
       }
     }
-    pDVar10 = param_1->m_pStartVert;
+    pDVar7 = pEdgeA->m_pStartVert;
 LAB_142aa142b:
-    pDVar9 = pDVar9->m_pNext;
-    if (pDVar9 == param_1) {
+    pDVar6 = pDVar6->m_pNext;
+    if (pDVar6 == pEdgeA) {
       return false;
     }
   } while( true );
@@ -204,99 +202,99 @@ LAB_142aa142b:
 
 // 142AA1B40  IsDiagonal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:74)
 
-bool __cdecl bfx::IsDiagonal(DEdge *param_1,DEdge *param_2,Vec3 *param_3)
+bool __cdecl bfx::IsDiagonal(DEdge *pEdgeA,DEdge *pEdgeB,Vec3 *N)
 
 {
   Vec3 *pVVar1;
-  Vec3 *pVVar2;
-  ulonglong uVar3;
-  float fVar4;
+  Vec3 *testPos;
+  ulonglong uVar2;
+  float fVar3;
+  DVert *pDVar4;
   DVert *pDVar5;
-  DVert *pDVar6;
-  DEdge *pDVar7;
-  bool bVar8;
+  DEdge *pDVar6;
+  bool bVar7;
+  DEdge *pDVar8;
   DEdge *pDVar9;
+  Vec3 *lineEnd;
   DEdge *pDVar10;
-  Vec3 *pVVar11;
-  DEdge *pDVar12;
-  Vec3 *pVVar13;
-  bool bVar14;
-  undefined1 auVar15 [16];
+  Vec3 *lineStart;
+  bool bVar11;
+  undefined1 auVar12 [16];
   float local_48;
   
-  pDVar5 = param_2->m_pStartVert;
-  fVar4 = (pDVar5->m_pos).m_z;
-  pVVar1 = &pDVar5->m_pos;
-  uVar3._0_4_ = pVVar1->m_x;
-  uVar3._4_4_ = pVVar1->m_y;
-  auVar15._8_8_ = 0;
-  auVar15._0_8_ = uVar3;
-  pDVar6 = param_1->m_pTwin->m_pStartVert;
-  auVar15 = vshufps_avx(auVar15,auVar15,0x55);
-  if ((((((float)(undefined4)uVar3 != (pDVar6->m_pos).m_x) || (auVar15._0_4_ != (pDVar6->m_pos).m_y)
-        ) || (fVar4 != (pDVar6->m_pos).m_z)) &&
-      (((pDVar6 = param_1->m_pPrev->m_pStartVert, (float)(undefined4)uVar3 != (pDVar6->m_pos).m_x ||
-        (auVar15._0_4_ != (pDVar6->m_pos).m_y)) || (fVar4 != (pDVar6->m_pos).m_z)))) &&
-     (bVar8 = InCone(param_1,pVVar1,param_3), bVar8)) {
-    pDVar6 = param_1->m_pStartVert;
-    pVVar1 = &pDVar6->m_pos;
-    bVar8 = InCone(param_2,pVVar1,param_3);
-    if (bVar8) {
-      pDVar7 = pDVar6->m_pIncidentEdge;
-      pDVar12 = param_1;
+  pDVar4 = pEdgeB->m_pStartVert;
+  fVar3 = (pDVar4->m_pos).m_z;
+  pVVar1 = &pDVar4->m_pos;
+  uVar2._0_4_ = pVVar1->m_x;
+  uVar2._4_4_ = pVVar1->m_y;
+  auVar12._8_8_ = 0;
+  auVar12._0_8_ = uVar2;
+  pDVar5 = pEdgeA->m_pTwin->m_pStartVert;
+  auVar12 = vshufps_avx(auVar12,auVar12,0x55);
+  if ((((((float)(undefined4)uVar2 != (pDVar5->m_pos).m_x) || (auVar12._0_4_ != (pDVar5->m_pos).m_y)
+        ) || (fVar3 != (pDVar5->m_pos).m_z)) &&
+      (((pDVar5 = pEdgeA->m_pPrev->m_pStartVert, (float)(undefined4)uVar2 != (pDVar5->m_pos).m_x ||
+        (auVar12._0_4_ != (pDVar5->m_pos).m_y)) || (fVar3 != (pDVar5->m_pos).m_z)))) &&
+     (bVar7 = InCone(pEdgeA,pVVar1,N), bVar7)) {
+    pDVar5 = pEdgeA->m_pStartVert;
+    pVVar1 = &pDVar5->m_pos;
+    bVar7 = InCone(pEdgeB,pVVar1,N);
+    if (bVar7) {
+      pDVar6 = pDVar5->m_pIncidentEdge;
+      pDVar10 = pEdgeA;
       do {
-        bVar8 = true;
-        pDVar9 = pDVar7;
-        bVar14 = pDVar7 == (DEdge *)0x0;
-        if (pDVar7 != (DEdge *)0x0) {
+        bVar7 = true;
+        pDVar8 = pDVar6;
+        bVar11 = pDVar6 == (DEdge *)0x0;
+        if (pDVar6 != (DEdge *)0x0) {
           do {
-            if (pDVar12 == pDVar9) goto LAB_142aa1d0a;
-            if (bVar8) {
+            if (pDVar10 == pDVar8) goto LAB_142aa1d0a;
+            if (bVar7) {
+              pDVar8 = pDVar8->m_pTwin;
+            }
+            else {
+              pDVar8 = pDVar8->m_pNext;
+            }
+            if (pDVar8 == pDVar6) {
+              bVar11 = true;
+            }
+            bVar7 = (bool)(bVar7 ^ 1);
+          } while (!bVar11);
+        }
+        pDVar8 = pDVar4->m_pIncidentEdge;
+        bVar7 = true;
+        bVar11 = pDVar8 == (DEdge *)0x0;
+        pDVar9 = pDVar8;
+        if (pDVar8 != (DEdge *)0x0) {
+          do {
+            if (pDVar10 == pDVar9) goto LAB_142aa1d0a;
+            if (bVar7) {
               pDVar9 = pDVar9->m_pTwin;
             }
             else {
               pDVar9 = pDVar9->m_pNext;
             }
-            if (pDVar9 == pDVar7) {
-              bVar14 = true;
+            if (pDVar9 == pDVar8) {
+              bVar11 = true;
             }
-            bVar8 = (bool)(bVar8 ^ 1);
-          } while (!bVar14);
+            bVar7 = (bool)(bVar7 ^ 1);
+          } while (!bVar11);
         }
-        pDVar9 = pDVar5->m_pIncidentEdge;
-        bVar8 = true;
-        bVar14 = pDVar9 == (DEdge *)0x0;
-        pDVar10 = pDVar9;
-        if (pDVar9 != (DEdge *)0x0) {
-          do {
-            if (pDVar12 == pDVar10) goto LAB_142aa1d0a;
-            if (bVar8) {
-              pDVar10 = pDVar10->m_pTwin;
-            }
-            else {
-              pDVar10 = pDVar10->m_pNext;
-            }
-            if (pDVar10 == pDVar9) {
-              bVar14 = true;
-            }
-            bVar8 = (bool)(bVar8 ^ 1);
-          } while (!bVar14);
-        }
-        pVVar2 = &pDVar5->m_pos;
-        pVVar13 = &pDVar12->m_pStartVert->m_pos;
-        pVVar11 = &pDVar12->m_pTwin->m_pStartVert->m_pos;
-        bVar8 = StrictlyOnRight(pVVar13,pVVar11,pVVar1,param_3);
-        bVar14 = StrictlyOnRight(pVVar13,pVVar11,pVVar2,param_3);
-        if (bVar14 != bVar8) {
-          bVar8 = StrictlyOnRight(pVVar1,pVVar2,pVVar13,param_3);
-          bVar14 = StrictlyOnRight(pVVar1,pVVar2,pVVar11,param_3);
-          if (bVar14 != bVar8) {
+        testPos = &pDVar4->m_pos;
+        lineStart = &pDVar10->m_pStartVert->m_pos;
+        lineEnd = &pDVar10->m_pTwin->m_pStartVert->m_pos;
+        bVar7 = StrictlyOnRight(lineStart,lineEnd,pVVar1,N);
+        bVar11 = StrictlyOnRight(lineStart,lineEnd,testPos,N);
+        if (bVar11 != bVar7) {
+          bVar7 = StrictlyOnRight(pVVar1,testPos,lineStart,N);
+          bVar11 = StrictlyOnRight(pVVar1,testPos,lineEnd,N);
+          if (bVar11 != bVar7) {
             return false;
           }
         }
 LAB_142aa1d0a:
-        pDVar12 = pDVar12->m_pNext;
-        if (pDVar12 == param_1) {
+        pDVar10 = pDVar10->m_pNext;
+        if (pDVar10 == pEdgeA) {
           return true;
         }
       } while( true );
@@ -308,20 +306,20 @@ LAB_142aa1d0a:
 
 // 142AA1EF0  IsReflexCorner  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:87)
 
-bool __cdecl bfx::IsReflexCorner(DEdge *param_1,Vec3 *param_2)
+bool __cdecl bfx::IsReflexCorner(DEdge *pEdge,Vec3 *N)
 
 {
   bool bVar1;
   
-  bVar1 = StrictlyOnRight(&param_1->m_pPrev->m_pStartVert->m_pos,&param_1->m_pStartVert->m_pos,
-                          &param_1->m_pTwin->m_pStartVert->m_pos,param_2);
+  bVar1 = StrictlyOnRight(&pEdge->m_pPrev->m_pStartVert->m_pos,&pEdge->m_pStartVert->m_pos,
+                          &pEdge->m_pTwin->m_pStartVert->m_pos,N);
   return bVar1;
 }
 
 
 // 142AA14C0  GetSplitDiagonal  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:100)
 
-DEdge * __cdecl bfx::GetSplitDiagonal(DEdge *param_1,Vec3 *param_2)
+DEdge * __cdecl bfx::GetSplitDiagonal(DEdge *pStartEdge,Vec3 *N)
 
 {
   float fVar1;
@@ -334,133 +332,134 @@ DEdge * __cdecl bfx::GetSplitDiagonal(DEdge *param_1,Vec3 *param_2)
   DEdge *pDVar8;
   DVert *pDVar9;
   bool bVar10;
+  DEdge *pEdgeB;
   DEdge *pDVar11;
-  DEdge *pDVar12;
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [16];
+  float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
+  undefined1 auVar20 [64];
+  float fVar21;
   float fVar22;
-  float fVar23;
+  undefined1 auVar23 [64];
   undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
-  float fVar26;
-  undefined1 auVar27 [64];
-  uint uVar28;
+  float fVar25;
+  undefined1 auVar26 [64];
+  uint uVar27;
   
-  if (((param_1 != param_1->m_pNext) && (pDVar11 = param_1->m_pNext->m_pNext, param_1 != pDVar11))
-     && (param_1 != pDVar11->m_pNext)) {
-    pDVar7 = param_1->m_pStartVert;
-    pDVar8 = param_1->m_pPrev;
+  if (((pStartEdge != pStartEdge->m_pNext) &&
+      (pEdgeB = pStartEdge->m_pNext->m_pNext, pStartEdge != pEdgeB)) &&
+     (pStartEdge != pEdgeB->m_pNext)) {
+    pDVar7 = pStartEdge->m_pStartVert;
+    pDVar8 = pStartEdge->m_pPrev;
     pDVar9 = pDVar8->m_pStartVert;
     fVar1 = (pDVar7->m_pos).m_x;
-    fVar16 = fVar1 - (pDVar9->m_pos).m_x;
+    fVar15 = fVar1 - (pDVar9->m_pos).m_x;
     fVar2 = (pDVar7->m_pos).m_y;
-    fVar15 = fVar2 - (pDVar9->m_pos).m_y;
+    fVar14 = fVar2 - (pDVar9->m_pos).m_y;
     fVar3 = (pDVar7->m_pos).m_z;
-    fVar19 = fVar3 - (pDVar9->m_pos).m_z;
-    fVar13 = SQRT(fVar15 * fVar15 + fVar16 * fVar16 + fVar19 * fVar19);
-    fVar18 = 0.0;
+    fVar18 = fVar3 - (pDVar9->m_pos).m_z;
+    fVar12 = SQRT(fVar14 * fVar14 + fVar15 * fVar15 + fVar18 * fVar18);
+    fVar17 = 0.0;
+    if (fVar12 < 1.0842022e-19) {
+      fVar12 = 0.0;
+    }
+    else {
+      fVar12 = 1.0 / fVar12;
+    }
+    pDVar7 = pStartEdge->m_pTwin->m_pStartVert;
+    fVar25 = (pDVar7->m_pos).m_x;
+    fVar4 = (pDVar7->m_pos).m_y;
+    fVar5 = (pDVar7->m_pos).m_z;
+    fVar22 = fVar1 - fVar25;
+    fVar19 = fVar2 - fVar4;
+    fVar21 = fVar3 - fVar5;
+    fVar13 = SQRT(fVar19 * fVar19 + fVar22 * fVar22 + fVar21 * fVar21);
     if (fVar13 < 1.0842022e-19) {
       fVar13 = 0.0;
     }
     else {
       fVar13 = 1.0 / fVar13;
     }
-    pDVar7 = param_1->m_pTwin->m_pStartVert;
-    fVar26 = (pDVar7->m_pos).m_x;
-    fVar4 = (pDVar7->m_pos).m_y;
-    fVar5 = (pDVar7->m_pos).m_z;
-    fVar23 = fVar1 - fVar26;
-    fVar20 = fVar2 - fVar4;
-    fVar22 = fVar3 - fVar5;
-    fVar14 = SQRT(fVar20 * fVar20 + fVar23 * fVar23 + fVar22 * fVar22);
-    if (fVar14 < 1.0842022e-19) {
-      fVar14 = 0.0;
-    }
-    else {
-      fVar14 = 1.0 / fVar14;
-    }
-    fVar15 = fVar20 * fVar14 + fVar15 * fVar13;
-    fVar16 = fVar23 * fVar14 + fVar16 * fVar13;
-    fVar19 = fVar22 * fVar14 + fVar19 * fVar13;
-    if (fVar15 * fVar15 + fVar16 * fVar16 + fVar19 * fVar19 <= 0.0001) {
-      fVar26 = fVar26 - fVar1;
+    fVar14 = fVar19 * fVar13 + fVar14 * fVar12;
+    fVar15 = fVar22 * fVar13 + fVar15 * fVar12;
+    fVar18 = fVar21 * fVar13 + fVar18 * fVar12;
+    if (fVar14 * fVar14 + fVar15 * fVar15 + fVar18 * fVar18 <= 0.0001) {
+      fVar25 = fVar25 - fVar1;
       fVar4 = fVar4 - fVar2;
       fVar5 = fVar5 - fVar3;
-      fVar16 = SQRT(fVar4 * fVar4 + fVar26 * fVar26 + fVar5 * fVar5);
-      if (1.0842022e-19 <= fVar16) {
-        fVar18 = 1.0 / fVar16;
+      fVar15 = SQRT(fVar4 * fVar4 + fVar25 * fVar25 + fVar5 * fVar5);
+      if (1.0842022e-19 <= fVar15) {
+        fVar17 = 1.0 / fVar15;
       }
-      fVar23 = param_2->m_z;
-      fVar13 = param_2->m_y;
-      fVar20 = param_2->m_x;
-      fVar26 = -(fVar26 * fVar18);
-      fVar19 = -(fVar4 * fVar18);
-      fVar16 = -(fVar5 * fVar18);
+      fVar22 = N->m_z;
+      fVar12 = N->m_y;
+      fVar19 = N->m_x;
+      fVar25 = -(fVar25 * fVar17);
+      fVar18 = -(fVar4 * fVar17);
+      fVar15 = -(fVar5 * fVar17);
     }
     else {
-      fVar13 = param_2->m_y;
-      fVar23 = param_2->m_z;
-      fVar20 = param_2->m_x;
-      fVar26 = fVar19 * fVar13 - fVar15 * fVar23;
-      fVar19 = fVar16 * fVar23 - fVar19 * fVar20;
-      fVar16 = fVar15 * fVar20 - fVar16 * fVar13;
-      fVar15 = SQRT(fVar19 * fVar19 + fVar26 * fVar26 + fVar16 * fVar16);
-      if (1.0842022e-19 <= fVar15) {
-        fVar18 = 1.0 / fVar15;
+      fVar12 = N->m_y;
+      fVar22 = N->m_z;
+      fVar19 = N->m_x;
+      fVar25 = fVar18 * fVar12 - fVar14 * fVar22;
+      fVar18 = fVar15 * fVar22 - fVar18 * fVar19;
+      fVar15 = fVar14 * fVar19 - fVar15 * fVar12;
+      fVar14 = SQRT(fVar18 * fVar18 + fVar25 * fVar25 + fVar15 * fVar15);
+      if (1.0842022e-19 <= fVar14) {
+        fVar17 = 1.0 / fVar14;
       }
-      fVar19 = fVar19 * fVar18;
-      fVar26 = fVar26 * fVar18;
-      fVar16 = fVar16 * fVar18;
+      fVar18 = fVar18 * fVar17;
+      fVar25 = fVar25 * fVar17;
+      fVar15 = fVar15 * fVar17;
     }
-    fVar22 = 1.0842022e-19;
-    fVar4 = fVar19 * fVar23 - fVar16 * fVar13;
-    fVar5 = fVar16 * fVar20 - fVar26 * fVar23;
-    fVar23 = fVar26 * fVar13 - fVar19 * fVar20;
-    fVar15 = fVar19 * fVar2;
-    auVar27 = ZEXT464(0xff7fffff);
-    fVar13 = fVar26 * fVar1;
-    fVar18 = fVar16 * fVar3;
-    pDVar12 = (DEdge *)0x0;
-    auVar21 = ZEXT1664(auVar27._0_16_);
-    if (pDVar11 != pDVar8) {
-      uVar28 = 0x7fffffff;
-      auVar24 = ZEXT464(0x23480000);
-      auVar25 = ZEXT464(0x7f7fffff);
-      fVar20 = fVar4;
+    fVar21 = 1.0842022e-19;
+    fVar4 = fVar18 * fVar22 - fVar15 * fVar12;
+    fVar5 = fVar15 * fVar19 - fVar25 * fVar22;
+    fVar22 = fVar25 * fVar12 - fVar18 * fVar19;
+    fVar14 = fVar18 * fVar2;
+    auVar26 = ZEXT464(0xff7fffff);
+    fVar12 = fVar25 * fVar1;
+    fVar17 = fVar15 * fVar3;
+    pDVar11 = (DEdge *)0x0;
+    auVar20 = ZEXT1664(auVar26._0_16_);
+    if (pEdgeB != pDVar8) {
+      uVar27 = 0x7fffffff;
+      auVar23 = ZEXT464(0x23480000);
+      auVar24 = ZEXT464(0x7f7fffff);
+      fVar19 = fVar4;
       do {
-        pDVar7 = pDVar11->m_pStartVert;
+        pDVar7 = pEdgeB->m_pStartVert;
         if (((~pDVar7->m_partitionClipIntersection & 1) != 0) &&
-           (bVar10 = IsDiagonal(param_1,pDVar11,param_2), bVar10)) {
-          fVar14 = (pDVar7->m_pos).m_y;
+           (bVar10 = IsDiagonal(pStartEdge,pEdgeB,N), bVar10)) {
+          fVar13 = (pDVar7->m_pos).m_y;
           fVar6 = (pDVar7->m_pos).m_z;
-          fVar20 = (fVar20 * (pDVar7->m_pos).m_x + fVar14 * fVar5 + fVar6 * fVar23) -
-                   (fVar5 * fVar2 + fVar4 * fVar1 + fVar23 * fVar3);
-          fVar14 = (float)((uint)((fVar26 * (pDVar7->m_pos).m_x + fVar19 * fVar14 + fVar16 * fVar6)
-                                 - (fVar13 + fVar15 + fVar18)) & uVar28);
-          if (fVar14 <= fVar22) {
-            auVar17 = vcmpss_avx(auVar24._0_16_,ZEXT416((uint)fVar20),1);
-            auVar17 = vblendvps_avx(auVar27._0_16_,auVar25._0_16_,auVar17);
+          fVar19 = (fVar19 * (pDVar7->m_pos).m_x + fVar13 * fVar5 + fVar6 * fVar22) -
+                   (fVar5 * fVar2 + fVar4 * fVar1 + fVar22 * fVar3);
+          fVar13 = (float)((uint)((fVar25 * (pDVar7->m_pos).m_x + fVar18 * fVar13 + fVar15 * fVar6)
+                                 - (fVar12 + fVar14 + fVar17)) & uVar27);
+          if (fVar13 <= fVar21) {
+            auVar16 = vcmpss_avx(auVar23._0_16_,ZEXT416((uint)fVar19),1);
+            auVar16 = vblendvps_avx(auVar26._0_16_,auVar24._0_16_,auVar16);
           }
           else {
-            auVar17 = ZEXT416((uint)(fVar20 / fVar14));
+            auVar16 = ZEXT416((uint)(fVar19 / fVar13));
           }
-          fVar20 = fVar4;
-          if (auVar21._0_4_ < auVar17._0_4_) {
-            auVar21 = ZEXT1664(auVar17);
-            pDVar12 = pDVar11;
+          fVar19 = fVar4;
+          if (auVar20._0_4_ < auVar16._0_4_) {
+            auVar20 = ZEXT1664(auVar16);
+            pDVar11 = pEdgeB;
           }
         }
-        pDVar11 = pDVar11->m_pNext;
-      } while (pDVar11 != pDVar8);
+        pEdgeB = pEdgeB->m_pNext;
+      } while (pEdgeB != pDVar8);
     }
-    return pDVar12;
+    return pDVar11;
   }
   return (DEdge *)0x0;
 }
@@ -470,29 +469,29 @@ DEdge * __cdecl bfx::GetSplitDiagonal(DEdge *param_1,Vec3 *param_2)
 
 void __thiscall
 bfx::DGraph::SpliceBetweenEdges
-          (DGraph *this,DEdge *param_1,DEdge *param_2,DEdge **param_3,DEdge **param_4)
+          (DGraph *this,DEdge *pEdgeA,DEdge *pEdgeB,DEdge **pNewEdgeToA,DEdge **pNewEdgeToB)
 
 {
   DEdge *pDVar1;
   
-  pDVar1 = CreateEdge(this,param_1->m_indexOfStaticArea,true);
-  *param_3 = pDVar1;
-  pDVar1 = CreateEdge(this,param_2->m_indexOfStaticArea,false);
-  *param_4 = pDVar1;
-  (*param_3)->m_pStartVert = param_2->m_pStartVert;
-  (*param_3)->m_pTwin = *param_4;
-  (*param_3)->m_pNext = param_1;
-  (*param_3)->m_pPrev = param_2->m_pPrev;
-  (*param_3)->m_obID = 0;
-  (*param_4)->m_pStartVert = param_1->m_pStartVert;
-  (*param_4)->m_pTwin = *param_3;
-  (*param_4)->m_pNext = param_2;
-  (*param_4)->m_pPrev = param_1->m_pPrev;
-  (*param_4)->m_obID = 0;
-  (*param_3)->m_pNext->m_pPrev = *param_3;
-  (*param_3)->m_pPrev->m_pNext = *param_3;
-  (*param_4)->m_pNext->m_pPrev = *param_4;
-  (*param_4)->m_pPrev->m_pNext = *param_4;
+  pDVar1 = CreateEdge(this,pEdgeA->m_indexOfStaticArea,true);
+  *pNewEdgeToA = pDVar1;
+  pDVar1 = CreateEdge(this,pEdgeB->m_indexOfStaticArea,false);
+  *pNewEdgeToB = pDVar1;
+  (*pNewEdgeToA)->m_pStartVert = pEdgeB->m_pStartVert;
+  (*pNewEdgeToA)->m_pTwin = *pNewEdgeToB;
+  (*pNewEdgeToA)->m_pNext = pEdgeA;
+  (*pNewEdgeToA)->m_pPrev = pEdgeB->m_pPrev;
+  (*pNewEdgeToA)->m_obID = 0;
+  (*pNewEdgeToB)->m_pStartVert = pEdgeA->m_pStartVert;
+  (*pNewEdgeToB)->m_pTwin = *pNewEdgeToA;
+  (*pNewEdgeToB)->m_pNext = pEdgeB;
+  (*pNewEdgeToB)->m_pPrev = pEdgeA->m_pPrev;
+  (*pNewEdgeToB)->m_obID = 0;
+  (*pNewEdgeToA)->m_pNext->m_pPrev = *pNewEdgeToA;
+  (*pNewEdgeToA)->m_pPrev->m_pNext = *pNewEdgeToA;
+  (*pNewEdgeToB)->m_pNext->m_pPrev = *pNewEdgeToB;
+  (*pNewEdgeToB)->m_pPrev->m_pNext = *pNewEdgeToB;
   return;
 }
 
@@ -500,41 +499,42 @@ bfx::DGraph::SpliceBetweenEdges
 // 142AA2E20  SplitFace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:189)
 
 DFace * __thiscall
-bfx::DGraph::SplitFace(DGraph *this,DEdge *param_1,DEdge *param_2,DEdge **param_3,DEdge **param_4)
+bfx::DGraph::SplitFace
+          (DGraph *this,DEdge *pEdgeA,DEdge *pEdgeB,DEdge **pNewEdgeToA,DEdge **pNewEdgeToB)
 
 {
   DFace *pDVar1;
   DEdge *pDVar2;
-  DFace *pDVar3;
+  DFace *pFace;
   
-  pDVar1 = param_1->m_pFace;
-  pDVar1->m_pOuterEdge = param_1;
-  pDVar2 = CreateEdge(this,param_1->m_indexOfStaticArea,true);
-  *param_3 = pDVar2;
-  pDVar2 = CreateEdge(this,param_2->m_indexOfStaticArea,false);
-  *param_4 = pDVar2;
-  (*param_3)->m_pStartVert = param_2->m_pStartVert;
-  (*param_3)->m_pTwin = *param_4;
-  (*param_3)->m_pNext = param_1;
-  (*param_3)->m_pPrev = param_2->m_pPrev;
-  (*param_3)->m_obID = 0;
-  (*param_4)->m_pStartVert = param_1->m_pStartVert;
-  (*param_4)->m_pTwin = *param_3;
-  (*param_4)->m_pNext = param_2;
-  (*param_4)->m_pPrev = param_1->m_pPrev;
-  (*param_4)->m_obID = 0;
-  (*param_3)->m_pNext->m_pPrev = *param_3;
-  (*param_3)->m_pPrev->m_pNext = *param_3;
-  (*param_4)->m_pNext->m_pPrev = *param_4;
-  (*param_4)->m_pPrev->m_pNext = *param_4;
-  (*param_3)->m_partition = 1;
-  (*param_4)->m_partition = 1;
-  (*param_3)->m_pFace = pDVar1;
-  pDVar3 = CreateFace(this,*param_4);
-  pDVar3->m_pInitialObstacles = pDVar1->m_pInitialObstacles;
-  SetFacePtrForEdgeLoop(*param_4,pDVar3);
+  pDVar1 = pEdgeA->m_pFace;
+  pDVar1->m_pOuterEdge = pEdgeA;
+  pDVar2 = CreateEdge(this,pEdgeA->m_indexOfStaticArea,true);
+  *pNewEdgeToA = pDVar2;
+  pDVar2 = CreateEdge(this,pEdgeB->m_indexOfStaticArea,false);
+  *pNewEdgeToB = pDVar2;
+  (*pNewEdgeToA)->m_pStartVert = pEdgeB->m_pStartVert;
+  (*pNewEdgeToA)->m_pTwin = *pNewEdgeToB;
+  (*pNewEdgeToA)->m_pNext = pEdgeA;
+  (*pNewEdgeToA)->m_pPrev = pEdgeB->m_pPrev;
+  (*pNewEdgeToA)->m_obID = 0;
+  (*pNewEdgeToB)->m_pStartVert = pEdgeA->m_pStartVert;
+  (*pNewEdgeToB)->m_pTwin = *pNewEdgeToA;
+  (*pNewEdgeToB)->m_pNext = pEdgeB;
+  (*pNewEdgeToB)->m_pPrev = pEdgeA->m_pPrev;
+  (*pNewEdgeToB)->m_obID = 0;
+  (*pNewEdgeToA)->m_pNext->m_pPrev = *pNewEdgeToA;
+  (*pNewEdgeToA)->m_pPrev->m_pNext = *pNewEdgeToA;
+  (*pNewEdgeToB)->m_pNext->m_pPrev = *pNewEdgeToB;
+  (*pNewEdgeToB)->m_pPrev->m_pNext = *pNewEdgeToB;
+  (*pNewEdgeToA)->m_partition = 1;
+  (*pNewEdgeToB)->m_partition = 1;
+  (*pNewEdgeToA)->m_pFace = pDVar1;
+  pFace = CreateFace(this,*pNewEdgeToB);
+  pFace->m_pInitialObstacles = pDVar1->m_pInitialObstacles;
+  SetFacePtrForEdgeLoop(*pNewEdgeToB,pFace);
   Validate(this);
-  return pDVar3;
+  return pFace;
 }
 
 
@@ -548,7 +548,8 @@ bfx::DGraph::SplitFace(DGraph *this,DEdge *param_1,DEdge *param_2,DEdge **param_
 // ptradd PTRSUB 1564a4080 8 1
 
 DResult __thiscall
-bfx::DGraph::PartitionFace(DGraph *this,DFace *param_1,Vec3 *param_2,Array<bfx::DEdge_*> *param_3)
+bfx::DGraph::PartitionFace
+          (DGraph *this,DFace *pInitialFace,Vec3 *N,Array<bfx::DEdge_*> *diagonalsAdded)
 
 {
   DFace *pDVar1;
@@ -560,15 +561,15 @@ bfx::DGraph::PartitionFace(DGraph *this,DFace *param_1,Vec3 *param_2,Array<bfx::
   bool bVar7;
   DEdge *pDVar8;
   DEdge *pDVar9;
-  DEdge *pDVar10;
-  DFace *pDVar11;
-  DFace **ppDVar12;
-  longlong lVar13;
-  int iVar14;
-  DFace **ppDVar15;
-  DResult DVar16;
-  DEdge *pDVar17;
-  int iVar18;
+  DEdge *pOuterEdge;
+  DFace *pFace;
+  DFace **ppDVar10;
+  longlong lVar11;
+  int iVar12;
+  DFace **ppDVar13;
+  DResult DVar14;
+  DEdge *pStartEdge;
+  int iVar15;
   Array<bfx::DFace_*> local_98;
   DFace *local_80 [9];
   
@@ -576,69 +577,69 @@ bfx::DGraph::PartitionFace(DGraph *this,DFace *param_1,Vec3 *param_2,Array<bfx::
   local_98.m_cap = 8;
   local_98.m_flags = (byte)(undefined1)MEM_BFXPLANNER | 0x100;
   local_98.m_size = 1;
-  local_80[0] = param_1;
+  local_80[0] = pInitialFace;
 LAB_142aa2224:
   local_98.m_size = local_98.m_size + -1;
   bVar6 = false;
   pDVar1 = local_98.m_data[local_98.m_size];
   pDVar2 = pDVar1->m_pOuterEdge;
-  pDVar17 = pDVar2;
+  pStartEdge = pDVar2;
 LAB_142aa2245:
-  if ((~pDVar17->m_pStartVert->m_partitionClipIntersection & 1) == 0) goto LAB_142aa22bf;
-  pDVar8 = pDVar17->m_pTwin;
-  pDVar9 = pDVar17->m_pPrev;
-  bVar7 = StrictlyOnRight(&pDVar9->m_pStartVert->m_pos,&pDVar17->m_pStartVert->m_pos,
-                          &pDVar8->m_pStartVert->m_pos,param_2);
+  if ((~pStartEdge->m_pStartVert->m_partitionClipIntersection & 1) == 0) goto LAB_142aa22bf;
+  pDVar8 = pStartEdge->m_pTwin;
+  pDVar9 = pStartEdge->m_pPrev;
+  bVar7 = StrictlyOnRight(&pDVar9->m_pStartVert->m_pos,&pStartEdge->m_pStartVert->m_pos,
+                          &pDVar8->m_pStartVert->m_pos,N);
   if ((!bVar7) ||
-     ((((pDVar17->m_obID == 0 && pDVar17->m_partition == 0 && (pDVar8->m_obID == 0)) &&
+     ((((pStartEdge->m_obID == 0 && pStartEdge->m_partition == 0 && (pDVar8->m_obID == 0)) &&
        (pDVar9->m_obID == 0 && pDVar9->m_partition == 0)) && (pDVar9->m_pTwin->m_obID == 0))))
   goto LAB_142aa22bf;
   bVar6 = true;
-  pDVar8 = GetSplitDiagonal(pDVar17,param_2);
+  pDVar8 = GetSplitDiagonal(pStartEdge,N);
   if (pDVar8 == (DEdge *)0x0) goto LAB_142aa22bf;
-  pDVar3 = pDVar17->m_pFace;
-  pDVar3->m_pOuterEdge = pDVar17;
-  pDVar9 = CreateEdge(this,pDVar17->m_indexOfStaticArea,true);
-  pDVar10 = CreateEdge(this,pDVar8->m_indexOfStaticArea,false);
+  pDVar3 = pStartEdge->m_pFace;
+  pDVar3->m_pOuterEdge = pStartEdge;
+  pDVar9 = CreateEdge(this,pStartEdge->m_indexOfStaticArea,true);
+  pOuterEdge = CreateEdge(this,pDVar8->m_indexOfStaticArea,false);
   pDVar4 = pDVar8->m_pStartVert;
-  pDVar9->m_pTwin = pDVar10;
+  pDVar9->m_pTwin = pOuterEdge;
   pDVar9->m_pStartVert = pDVar4;
-  pDVar9->m_pNext = pDVar17;
+  pDVar9->m_pNext = pStartEdge;
   pDVar2 = pDVar8->m_pPrev;
   pDVar9->m_obID = 0;
   pDVar9->m_pPrev = pDVar2;
-  pDVar10->m_pStartVert = pDVar17->m_pStartVert;
-  pDVar10->m_pTwin = pDVar9;
-  pDVar10->m_pNext = pDVar8;
-  pDVar2 = pDVar17->m_pPrev;
-  pDVar10->m_obID = 0;
-  pDVar10->m_pPrev = pDVar2;
+  pOuterEdge->m_pStartVert = pStartEdge->m_pStartVert;
+  pOuterEdge->m_pTwin = pDVar9;
+  pOuterEdge->m_pNext = pDVar8;
+  pDVar2 = pStartEdge->m_pPrev;
+  pOuterEdge->m_obID = 0;
+  pOuterEdge->m_pPrev = pDVar2;
   pDVar9->m_pNext->m_pPrev = pDVar9;
   pDVar9->m_pPrev->m_pNext = pDVar9;
-  pDVar10->m_pNext->m_pPrev = pDVar10;
-  pDVar10->m_pPrev->m_pNext = pDVar10;
+  pOuterEdge->m_pNext->m_pPrev = pOuterEdge;
+  pOuterEdge->m_pPrev->m_pNext = pOuterEdge;
   pDVar9->m_partition = 1;
-  pDVar10->m_partition = 1;
+  pOuterEdge->m_partition = 1;
   pDVar9->m_pFace = pDVar3;
-  pDVar11 = CreateFace(this,pDVar10);
-  pDVar11->m_pInitialObstacles = pDVar3->m_pInitialObstacles;
-  SetFacePtrForEdgeLoop(pDVar10,pDVar11);
+  pFace = CreateFace(this,pOuterEdge);
+  pFace->m_pInitialObstacles = pDVar3->m_pInitialObstacles;
+  SetFacePtrForEdgeLoop(pOuterEdge,pFace);
   Validate(this);
   if (local_98.m_cap == local_98.m_size) {
     if (local_98.m_cap == 0) {
-      ppDVar12 = MemoryManager::MallocWrapper
+      ppDVar10 = MemoryManager::MallocWrapper
                            (g_pCurInstance->m_pMemoryManager,8,local_98.m_flags & __MEM_TAG_MAX);
-      iVar18 = 0;
+      iVar15 = 0;
       if (0 < local_98.m_size) {
-        ppDVar15 = ppDVar12;
+        ppDVar13 = ppDVar10;
         do {
-          if (ppDVar15 != (DFace **)0x0) {
-            *ppDVar15 = *(DFace **)
-                         (((longlong)ppDVar15 - (longlong)ppDVar12) + (longlong)local_98.m_data);
+          if (ppDVar13 != (DFace **)0x0) {
+            *ppDVar13 = *(DFace **)
+                         (((longlong)ppDVar13 - (longlong)ppDVar10) + (longlong)local_98.m_data);
           }
-          iVar18 = iVar18 + 1;
-          ppDVar15 = ppDVar15 + 1;
-        } while (iVar18 < local_98.m_size);
+          iVar15 = iVar15 + 1;
+          ppDVar13 = ppDVar13 + 1;
+        } while (iVar15 < local_98.m_size);
       }
       if (local_98.m_data != (DFace **)0x0) {
         if ((local_98.m_flags >> 8 & 1) == 0) {
@@ -655,7 +656,7 @@ LAB_142aa2245:
         }
       }
       local_98.m_cap = 1;
-      local_98.m_data = ppDVar12;
+      local_98.m_data = ppDVar10;
     }
     else {
       Array<bfx::DFace_*>::expand_cap(&local_98,local_98.m_cap * 2);
@@ -667,83 +668,83 @@ LAB_142aa2245:
   local_98.m_size = local_98.m_size + 1;
   if (local_98.m_cap == local_98.m_size) {
     if (local_98.m_cap == 0) {
-      ppDVar12 = MemoryManager::MallocWrapper
+      ppDVar10 = MemoryManager::MallocWrapper
                            (g_pCurInstance->m_pMemoryManager,8,local_98.m_flags & __MEM_TAG_MAX);
-      iVar18 = 0;
+      iVar15 = 0;
       if (0 < local_98.m_size) {
-        ppDVar15 = ppDVar12;
+        ppDVar13 = ppDVar10;
         do {
-          if (ppDVar15 != (DFace **)0x0) {
-            *ppDVar15 = *(DFace **)
-                         (((longlong)ppDVar15 - (longlong)ppDVar12) + (longlong)local_98.m_data);
+          if (ppDVar13 != (DFace **)0x0) {
+            *ppDVar13 = *(DFace **)
+                         (((longlong)ppDVar13 - (longlong)ppDVar10) + (longlong)local_98.m_data);
           }
-          iVar18 = iVar18 + 1;
-          ppDVar15 = ppDVar15 + 1;
-        } while (iVar18 < local_98.m_size);
+          iVar15 = iVar15 + 1;
+          ppDVar13 = ppDVar13 + 1;
+        } while (iVar15 < local_98.m_size);
       }
       if (local_98.m_data != (DFace **)0x0) {
         if ((local_98.m_flags >> 8 & 1) == 0) {
           pMVar5 = g_pCurInstance->m_pMemoryManager;
           if (pMVar5->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
-            lVar13 = (longlong)local_98.m_size;
+            lVar11 = (longlong)local_98.m_size;
             local_98.m_cap = 1;
-            local_98.m_data = ppDVar12;
+            local_98.m_data = ppDVar10;
           }
           else {
             MemoryManager::Free(pMVar5,local_98.m_data);
-            lVar13 = (longlong)local_98.m_size;
+            lVar11 = (longlong)local_98.m_size;
             local_98.m_cap = 1;
-            local_98.m_data = ppDVar12;
+            local_98.m_data = ppDVar10;
           }
           goto LAB_142aa2574;
         }
         local_98.m_flags = local_98.m_flags & 0xfffffeff;
       }
-      lVar13 = (longlong)local_98.m_size;
+      lVar11 = (longlong)local_98.m_size;
       local_98.m_cap = 1;
-      local_98.m_data = ppDVar12;
+      local_98.m_data = ppDVar10;
     }
     else {
       Array<bfx::DFace_*>::expand_cap(&local_98,local_98.m_cap * 2);
-      lVar13 = (longlong)local_98.m_size;
+      lVar11 = (longlong)local_98.m_size;
     }
   }
   else {
-    lVar13 = (longlong)local_98.m_size;
+    lVar11 = (longlong)local_98.m_size;
   }
 LAB_142aa2574:
-  if (local_98.m_data + lVar13 != (DFace **)0x0) {
-    local_98.m_data[lVar13] = pDVar11;
+  if (local_98.m_data + lVar11 != (DFace **)0x0) {
+    local_98.m_data[lVar11] = pFace;
   }
   local_98.m_size = local_98.m_size + 1;
-  iVar14 = param_3->m_size;
-  iVar18 = param_3->m_cap;
-  if (iVar18 == iVar14) {
-    iVar14 = iVar18 * 2;
-    if (iVar18 == 0) {
-      iVar14 = 1;
+  iVar12 = diagonalsAdded->m_size;
+  iVar15 = diagonalsAdded->m_cap;
+  if (iVar15 == iVar12) {
+    iVar12 = iVar15 * 2;
+    if (iVar15 == 0) {
+      iVar12 = 1;
     }
-    Array<bfx::DEdge_*>::expand_cap(param_3,iVar14);
-    iVar14 = param_3->m_size;
+    Array<bfx::DEdge_*>::expand_cap(diagonalsAdded,iVar12);
+    iVar12 = diagonalsAdded->m_size;
   }
-  if (param_3->m_data + iVar14 != (DEdge **)0x0) {
-    param_3->m_data[iVar14] = pDVar9;
+  if (diagonalsAdded->m_data + iVar12 != (DEdge **)0x0) {
+    diagonalsAdded->m_data[iVar12] = pDVar9;
   }
-  param_3->m_size = param_3->m_size + 1;
+  diagonalsAdded->m_size = diagonalsAdded->m_size + 1;
   goto LAB_142aa22d5;
 LAB_142aa22bf:
-  pDVar17 = pDVar17->m_pNext;
-  if (pDVar17 == pDVar2) goto code_r0x000142aa22cc;
+  pStartEdge = pStartEdge->m_pNext;
+  if (pStartEdge == pDVar2) goto code_r0x000142aa22cc;
   goto LAB_142aa2245;
 code_r0x000142aa22cc:
   if (bVar6) {
-    DVar16 = FAILURE_ON_PARTITION;
+    DVar14 = FAILURE_ON_PARTITION;
     goto LAB_142aa25c9;
   }
 LAB_142aa22d5:
   if (local_98.m_size == 0) {
-    DVar16 = SUCCESS;
+    DVar14 = SUCCESS;
 LAB_142aa25c9:
     local_98.m_size = 0;
     if ((local_98.m_data != (DFace **)0x0) && ((local_98.m_flags >> 8 & 1) == 0)) {
@@ -755,7 +756,7 @@ LAB_142aa25c9:
         MemoryManager::Free(pMVar5,local_98.m_data);
       }
     }
-    return DVar16;
+    return DVar14;
   }
   goto LAB_142aa2224;
 }
@@ -763,20 +764,20 @@ LAB_142aa25c9:
 
 // 142AA1E20  IsEssential  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:283)
 
-bool __cdecl bfx::IsEssential(DEdge *param_1,Vec3 *param_2)
+bool __cdecl bfx::IsEssential(DEdge *pEdge,Vec3 *N)
 
 {
   DEdge *pDVar1;
   bool bVar2;
   
-  if (((param_1->m_pFace != (DFace *)0x0) &&
-      (pDVar1 = param_1->m_pTwin, pDVar1->m_pFace != (DFace *)0x0)) &&
-     (param_1->m_indexOfStaticArea == pDVar1->m_indexOfStaticArea)) {
-    bVar2 = StrictlyOnRight(&param_1->m_pPrev->m_pStartVert->m_pos,&param_1->m_pStartVert->m_pos,
-                            &pDVar1->m_pNext->m_pTwin->m_pStartVert->m_pos,param_2);
+  if (((pEdge->m_pFace != (DFace *)0x0) &&
+      (pDVar1 = pEdge->m_pTwin, pDVar1->m_pFace != (DFace *)0x0)) &&
+     (pEdge->m_indexOfStaticArea == pDVar1->m_indexOfStaticArea)) {
+    bVar2 = StrictlyOnRight(&pEdge->m_pPrev->m_pStartVert->m_pos,&pEdge->m_pStartVert->m_pos,
+                            &pDVar1->m_pNext->m_pTwin->m_pStartVert->m_pos,N);
     if (!bVar2) {
       bVar2 = StrictlyOnRight(&pDVar1->m_pPrev->m_pStartVert->m_pos,&pDVar1->m_pStartVert->m_pos,
-                              &pDVar1->m_pTwin->m_pNext->m_pTwin->m_pStartVert->m_pos,param_2);
+                              &pDVar1->m_pTwin->m_pNext->m_pTwin->m_pStartVert->m_pos,N);
       if (!bVar2) {
         return false;
       }
@@ -788,18 +789,18 @@ bool __cdecl bfx::IsEssential(DEdge *param_1,Vec3 *param_2)
 
 // 142AA1290  AddAdjPartition  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:295)
 
-void __cdecl bfx::AddAdjPartition(DEdge *param_1,Array<bfx::DEdge_*> *param_2)
+void __cdecl bfx::AddAdjPartition(DEdge *pEdge,Array<bfx::DEdge_*> *diagonals)
 
 {
   undefined1 *puVar1;
   DEdge *local_res8 [4];
   
-  if (((param_1->m_partition != 0) && (param_1->m_newPartition == 0)) &&
-     (param_1->m_adjNewPartition == 0)) {
-    local_res8[0] = param_1;
-    Array<bfx::DEdge_*>::push_back(param_2,local_res8);
-    param_1->m_adjNewPartition = 1;
-    param_1->m_pTwin->m_adjNewPartition = 1;
+  if (((pEdge->m_partition != 0) && (pEdge->m_newPartition == 0)) && (pEdge->m_adjNewPartition == 0)
+     ) {
+    local_res8[0] = pEdge;
+    Array<bfx::DEdge_*>::push_back(diagonals,local_res8);
+    pEdge->m_adjNewPartition = 1;
+    pEdge->m_pTwin->m_adjNewPartition = 1;
   }
   return;
 }
@@ -807,60 +808,61 @@ void __cdecl bfx::AddAdjPartition(DEdge *param_1,Array<bfx::DEdge_*> *param_2)
 
 // 142AA2AD0  RemoveInnessentialDiagonals  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxpartition.cpp:309)
 
-void __thiscall bfx::DGraph::RemoveInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *param_1)
+void __thiscall
+bfx::DGraph::RemoveInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *diagonals)
 
 {
-  Vec3 *pVVar1;
-  DEdge *pDVar2;
-  DFace *pDVar3;
-  DEdge *pDVar4;
-  DEdge *pDVar5;
-  DVert *pDVar6;
-  DVert *pDVar7;
-  DFace *pDVar8;
-  bool bVar9;
-  int iVar10;
+  Vec3 *N;
+  DEdge *pEdge;
+  DFace *pFace;
+  DEdge *pEdge_00;
+  DEdge *pDVar1;
+  DVert *pDVar2;
+  DVert *pDVar3;
+  DFace *pFace_00;
+  bool bVar4;
+  int iVar5;
   
-  iVar10 = 0;
-  if (0 < param_1->m_size) {
+  iVar5 = 0;
+  if (0 < diagonals->m_size) {
     do {
-      pDVar2 = param_1->m_data[iVar10];
-      pDVar3 = pDVar2->m_pFace;
-      if (((pDVar3 != (DFace *)0x0) && (pDVar4 = pDVar2->m_pTwin, pDVar4->m_pFace != (DFace *)0x0))
-         && (pDVar2->m_indexOfStaticArea == pDVar4->m_indexOfStaticArea)) {
-        pDVar5 = pDVar4->m_pNext;
-        pDVar6 = pDVar2->m_pStartVert;
-        pVVar1 = &(this->m_staticAreaData).m_data[pDVar2->m_indexOfStaticArea].m_staticAreaNormal;
-        bVar9 = StrictlyOnRight(&pDVar2->m_pPrev->m_pStartVert->m_pos,&pDVar6->m_pos,
-                                &pDVar5->m_pTwin->m_pStartVert->m_pos,pVVar1);
-        if (!bVar9) {
-          pDVar7 = pDVar4->m_pStartVert;
-          bVar9 = StrictlyOnRight(&pDVar4->m_pPrev->m_pStartVert->m_pos,&pDVar7->m_pos,
-                                  &pDVar4->m_pTwin->m_pNext->m_pTwin->m_pStartVert->m_pos,pVVar1);
-          if (!bVar9) {
-            if (pDVar6->m_pIncidentEdge == pDVar2) {
-              pDVar6->m_pIncidentEdge = pDVar5;
+      pEdge = diagonals->m_data[iVar5];
+      pFace = pEdge->m_pFace;
+      if (((pFace != (DFace *)0x0) && (pEdge_00 = pEdge->m_pTwin, pEdge_00->m_pFace != (DFace *)0x0)
+          ) && (pEdge->m_indexOfStaticArea == pEdge_00->m_indexOfStaticArea)) {
+        pDVar1 = pEdge_00->m_pNext;
+        pDVar2 = pEdge->m_pStartVert;
+        N = &(this->m_staticAreaData).m_data[pEdge->m_indexOfStaticArea].m_staticAreaNormal;
+        bVar4 = StrictlyOnRight(&pEdge->m_pPrev->m_pStartVert->m_pos,&pDVar2->m_pos,
+                                &pDVar1->m_pTwin->m_pStartVert->m_pos,N);
+        if (!bVar4) {
+          pDVar3 = pEdge_00->m_pStartVert;
+          bVar4 = StrictlyOnRight(&pEdge_00->m_pPrev->m_pStartVert->m_pos,&pDVar3->m_pos,
+                                  &pEdge_00->m_pTwin->m_pNext->m_pTwin->m_pStartVert->m_pos,N);
+          if (!bVar4) {
+            if (pDVar2->m_pIncidentEdge == pEdge) {
+              pDVar2->m_pIncidentEdge = pDVar1;
             }
-            if (pDVar7->m_pIncidentEdge == pDVar4) {
-              pDVar7->m_pIncidentEdge = pDVar2->m_pNext;
+            if (pDVar3->m_pIncidentEdge == pEdge_00) {
+              pDVar3->m_pIncidentEdge = pEdge->m_pNext;
             }
-            if (pDVar3->m_pOuterEdge == pDVar2) {
-              pDVar3->m_pOuterEdge = pDVar2->m_pNext;
+            if (pFace->m_pOuterEdge == pEdge) {
+              pFace->m_pOuterEdge = pEdge->m_pNext;
             }
-            pDVar8 = pDVar4->m_pFace;
-            pDVar2->m_pNext->m_pPrev = pDVar4->m_pPrev;
-            pDVar4->m_pPrev->m_pNext = pDVar2->m_pNext;
-            pDVar2->m_pPrev->m_pNext = pDVar4->m_pNext;
-            pDVar4->m_pNext->m_pPrev = pDVar2->m_pPrev;
-            DestroyEdge(this,pDVar2);
-            DestroyEdge(this,pDVar4);
-            SetFacePtrForEdgeLoop(pDVar3->m_pOuterEdge,pDVar3);
-            DestroyFace(this,pDVar8);
+            pFace_00 = pEdge_00->m_pFace;
+            pEdge->m_pNext->m_pPrev = pEdge_00->m_pPrev;
+            pEdge_00->m_pPrev->m_pNext = pEdge->m_pNext;
+            pEdge->m_pPrev->m_pNext = pEdge_00->m_pNext;
+            pEdge_00->m_pNext->m_pPrev = pEdge->m_pPrev;
+            DestroyEdge(this,pEdge);
+            DestroyEdge(this,pEdge_00);
+            SetFacePtrForEdgeLoop(pFace->m_pOuterEdge,pFace);
+            DestroyFace(this,pFace_00);
           }
         }
       }
-      iVar10 = iVar10 + 1;
-    } while (iVar10 < param_1->m_size);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < diagonals->m_size);
   }
   return;
 }
@@ -872,7 +874,7 @@ void __thiscall bfx::DGraph::RemoveInnessentialDiagonals(DGraph *this,Array<bfx:
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *param_1)
+bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *diagonalsAdded)
 
 {
   undefined1 *puVar1;
@@ -891,7 +893,7 @@ bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *pa
   
   local_38.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER;
   ppDVar5 = (DEdge **)0x0;
-  iVar8 = param_1->m_size;
+  iVar8 = diagonalsAdded->m_size;
   local_38.m_data = (DEdge **)0x0;
   local_38.m_size = 0;
   local_38.m_cap = 0;
@@ -901,10 +903,10 @@ bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *pa
       iVar8 = (int)ppDVar7;
       uVar9 = iVar8 + 1;
       ppDVar7 = (DEdge **)(ulonglong)uVar9;
-      pDVar2 = param_1->m_data[iVar8];
+      pDVar2 = diagonalsAdded->m_data[iVar8];
       pDVar2->m_newPartition = 1;
       pDVar2->m_pTwin->m_newPartition = 1;
-      iVar8 = param_1->m_size;
+      iVar8 = diagonalsAdded->m_size;
     } while ((int)uVar9 < iVar8);
   }
   ppDVar7 = ppDVar5;
@@ -913,7 +915,7 @@ bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *pa
   if (0 < iVar8) {
     do {
       uVar9 = (uint)ppDVar5;
-      pDVar2 = param_1->m_data[(int)ppDVar11];
+      pDVar2 = diagonalsAdded->m_data[(int)ppDVar11];
       pDVar4 = pDVar2->m_pNext;
       if ((pDVar4->m_partition != 0) &&
          (pDVar4->m_newPartition == 0 && pDVar4->m_adjNewPartition == 0)) {
@@ -1025,9 +1027,9 @@ bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *pa
       }
       uVar9 = (int)ppDVar11 + 1;
       ppDVar11 = (DEdge **)(ulonglong)uVar9;
-    } while ((int)uVar9 < param_1->m_size);
+    } while ((int)uVar9 < diagonalsAdded->m_size);
   }
-  RemoveInnessentialDiagonals(this,param_1);
+  RemoveInnessentialDiagonals(this,diagonalsAdded);
   RemoveInnessentialDiagonals(this,&local_38);
   if ((local_38.m_data != (DEdge **)0x0) && ((local_38.m_flags >> 8 & 1) == 0)) {
     this_00 = g_pCurInstance->m_pMemoryManager;
@@ -1050,7 +1052,7 @@ bfx::DGraph::RemoveAllInnessentialDiagonals(DGraph *this,Array<bfx::DEdge_*> *pa
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-DResult __thiscall bfx::DGraph::Partition(DGraph *this,Array<bfx::DEdge_*> *param_1)
+DResult __thiscall bfx::DGraph::Partition(DGraph *this,Array<bfx::DEdge_*> *diagonalsAdded)
 
 {
   DFace *pDVar1;
@@ -1120,7 +1122,7 @@ DResult __thiscall bfx::DGraph::Partition(DGraph *this,Array<bfx::DEdge_*> *para
       DVar3 = PartitionFace(this,local_c8.m_data[iVar6],
                             &(this->m_staticAreaData).m_data
                              [local_c8.m_data[iVar6]->m_pOuterEdge->m_indexOfStaticArea].
-                             m_staticAreaNormal,param_1);
+                             m_staticAreaNormal,diagonalsAdded);
       if (DVar3 != SUCCESS) goto LAB_142aa20cb;
       iVar6 = iVar6 + 1;
     } while (iVar6 < local_c8.m_size);

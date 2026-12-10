@@ -4,7 +4,7 @@
 
 void __thiscall
 hkpEllipticalLimitConstraintAtom::makeStableByUsingConeAngle
-          (hkpEllipticalLimitConstraintAtom *this,float param_1)
+          (hkpEllipticalLimitConstraintAtom *this,float maxSwingAngleDiff)
 
 {
   uint uVar1;
@@ -74,7 +74,7 @@ hkpEllipticalLimitConstraintAtom::makeStableByUsingConeAngle
       lVar2 = 0;
     }
     auVar10 = ZEXT464(0x3c23d70a);
-    fVar21 = param_1 * *(float *)((longlong)local_res18 + lVar2);
+    fVar21 = maxSwingAngleDiff * *(float *)((longlong)local_res18 + lVar2);
     fVar4 = *(float *)((longlong)local_res18 + (ulonglong)uVar1);
     auVar18 = ZEXT464((uint)fVar4);
     auVar17 = ZEXT416((uint)fVar4);
@@ -173,7 +173,8 @@ hkpEllipticalLimitConstraintAtom::makeStableByUsingConeAngle
 
 void __thiscall
 hkpEllipticalLimitConstraintAtom::getLimitProjectedOntoSphere
-          (hkpEllipticalLimitConstraintAtom *this,float param_1,hkVector4f *param_2,hkBool *param_3)
+          (hkpEllipticalLimitConstraintAtom *this,float alpha,hkVector4f *posOnSphereOut,
+          hkBool *isEllipseOut)
 
 {
   undefined1 auVar1 [16];
@@ -189,11 +190,11 @@ hkpEllipticalLimitConstraintAtom::getLimitProjectedOntoSphere
   
   auVar5 = ZEXT1264(ZEXT812(0));
   local_38[0]._4_8_ = SUB128(ZEXT812(0),4);
-  local_38[0].m128_f32[0] = param_1;
+  local_38[0].m128_f32[0] = alpha;
   local_38[0].m128_f32[3] = 0;
   hkMath::quadSin(local_38,in_RDX);
   local_38[0]._4_8_ = SUB128(ZEXT812(0),4);
-  local_38[0].m128_f32[0] = param_1;
+  local_38[0].m128_f32[0] = alpha;
   local_38[0].m128_f32[3] = 0;
   auVar8 = ZEXT1664(auVar5._0_16_);
   hkMath::quadCos(local_38,in_RDX);
@@ -204,7 +205,7 @@ hkpEllipticalLimitConstraintAtom::getLimitProjectedOntoSphere
   else {
     fVar6 = this->m_angleCorrected1;
     fVar7 = this->m_angleCorrected0;
-    param_3->m_bool = '\x01';
+    isEllipseOut->m_bool = '\x01';
   }
   fVar7 = fVar7 * auVar5._0_4_;
   fVar6 = fVar6 * auVar8._0_4_;
@@ -215,14 +216,14 @@ hkpEllipticalLimitConstraintAtom::getLimitProjectedOntoSphere
       fVar7 = fVar7 * fVar4;
       fVar6 = fVar6 * fVar4;
       fVar4 = fVar7 * fVar7 + fVar6 * fVar6;
-      param_3->m_bool = '\0';
+      isEllipseOut->m_bool = '\0';
     }
   }
   fVar3 = 1.0 - fVar4 * 0.25;
   auVar1 = vinsertps_avx(ZEXT816(0),ZEXT416((uint)(1.0 - fVar4 * 0.5)),0);
   auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)(SQRT(fVar3) * fVar6)),0x10);
   _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416((uint)(SQRT(fVar3) * fVar7)),0x20);
-  param_2->m_quad = _Var2;
+  posOnSphereOut->m_quad = _Var2;
   return;
 }
 
@@ -250,16 +251,16 @@ void __thiscall hkp6DofConstraintData::Blueprints::afterReflectNew(Blueprints *t
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpAngFrictionConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpAngFrictionConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpAngFrictionConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x10);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x10);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -271,16 +272,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpBallSocketConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpBallSocketConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpBallSocketConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x20);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x20);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -292,16 +293,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpLinFrictionConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpLinFrictionConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpLinFrictionConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x10);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x10);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -313,16 +314,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpLinLimitConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpLinLimitConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpLinLimitConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x20);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x20);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -334,16 +335,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpLinMotorConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpLinMotorConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpLinMotorConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x20);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x20);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -355,16 +356,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpRagdollMotorConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpRagdollMotorConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpRagdollMotorConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x60);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x60);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -376,16 +377,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpStiffSpringConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpStiffSpringConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpStiffSpringConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x20);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x20);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -397,16 +398,16 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::updateCompiledAtom<hkpTwistLimitConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpTwistLimitConstraintAtom *param_2,Enum param_3)
+          (hkp6DofConstraintData *data,hkpTwistLimitConstraintAtom *source,Enum type)
 
 {
-  if ((param_1->m_isDirty).m_bool == '\0') {
-    if (-1 < param_1->m_atomToCompiledAtomOffset[(int)param_3]) {
-      hkString::memCpy((void *)((longlong)param_1->m_atomToCompiledAtomOffset[(int)param_3] +
-                               *(longlong *)&param_1->m_compiledAtoms),param_2,0x20);
+  if ((data->m_isDirty).m_bool == '\0') {
+    if (-1 < data->m_atomToCompiledAtomOffset[(int)type]) {
+      hkString::memCpy((void *)((longlong)data->m_atomToCompiledAtomOffset[(int)type] +
+                               *(longlong *)&data->m_compiledAtoms),source,0x20);
       return;
     }
-    (param_1->m_isDirty).m_bool = '\x01';
+    (data->m_isDirty).m_bool = '\x01';
   }
   return;
 }
@@ -645,12 +646,11 @@ int __thiscall hkp6DofConstraintData::getType(hkp6DofConstraintData *this)
 // 143099400  setAxisMode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:278)
 
 void __thiscall
-hkp6DofConstraintData::setAxisMode
-          (hkp6DofConstraintData *this,AxisIdentifier param_1,AxisMode param_2)
+hkp6DofConstraintData::setAxisMode(hkp6DofConstraintData *this,AxisIdentifier axis,AxisMode mode)
 
 {
-  if ((this->m_blueprints).m_axisMode[(int)param_1].m_storage != (uchar)param_2) {
-    (this->m_blueprints).m_axisMode[(int)param_1].m_storage = (uchar)param_2;
+  if ((this->m_blueprints).m_axisMode[(int)axis].m_storage != (uchar)mode) {
+    (this->m_blueprints).m_axisMode[(int)axis].m_storage = (uchar)mode;
     (this->m_isDirty).m_bool = '\x01';
   }
   return;
@@ -660,10 +660,10 @@ hkp6DofConstraintData::setAxisMode
 // 1430988B0  getAxisMode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:287)
 
 AxisMode __thiscall
-hkp6DofConstraintData::getAxisMode(hkp6DofConstraintData *this,AxisIdentifier param_1)
+hkp6DofConstraintData::getAxisMode(hkp6DofConstraintData *this,AxisIdentifier axis)
 
 {
-  return (AxisMode)(this->m_blueprints).m_axisMode[(int)param_1].m_storage;
+  return (AxisMode)(this->m_blueprints).m_axisMode[(int)axis].m_storage;
 }
 
 
@@ -672,32 +672,31 @@ hkp6DofConstraintData::getAxisMode(hkp6DofConstraintData *this,AxisIdentifier pa
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setAxisMinLimit
-          (hkp6DofConstraintData *this,AxisIdentifier param_1,float param_2)
+hkp6DofConstraintData::setAxisMinLimit(hkp6DofConstraintData *this,AxisIdentifier axis,float limit)
 
 {
   int iVar1;
   
-  if (param_1 < ANGULAR_X) {
-    if (param_2 != (this->m_blueprints).m_linearLimits[(int)param_1].m_min) {
-      (this->m_blueprints).m_linearLimits[(int)param_1].m_min = param_2;
+  if (axis < ANGULAR_X) {
+    if (limit != (this->m_blueprints).m_linearLimits[(int)axis].m_min) {
+      (this->m_blueprints).m_linearLimits[(int)axis].m_min = limit;
       `anonymous_namespace'::updateCompiledAtom<hkpLinLimitConstraintAtom>
-                (this,(this->m_blueprints).m_linearLimits + (int)param_1,param_1 + 10);
+                (this,(this->m_blueprints).m_linearLimits + (int)axis,axis + 10);
       return;
     }
   }
-  else if (param_1 == ANGULAR_X) {
-    if (param_2 != (this->m_blueprints).m_twistLimit.m_minAngle) {
-      (this->m_blueprints).m_twistLimit.m_minAngle = param_2;
+  else if (axis == ANGULAR_X) {
+    if (limit != (this->m_blueprints).m_twistLimit.m_minAngle) {
+      (this->m_blueprints).m_twistLimit.m_minAngle = limit;
       `anonymous_namespace'::updateCompiledAtom<hkpTwistLimitConstraintAtom>
                 (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT);
       return;
     }
   }
   else {
-    iVar1 = param_1 * 2 + -8;
-    if (param_2 != (this->m_blueprints).m_ellipticalMinMax[iVar1]) {
-      (this->m_blueprints).m_ellipticalMinMax[iVar1] = param_2;
+    iVar1 = axis * 2 + -8;
+    if (limit != (this->m_blueprints).m_ellipticalMinMax[iVar1]) {
+      (this->m_blueprints).m_ellipticalMinMax[iVar1] = limit;
       (this->m_isDirty).m_bool = '\x01';
     }
   }
@@ -708,16 +707,16 @@ hkp6DofConstraintData::setAxisMinLimit
 // 143098860  getAxisMinLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:323)
 
 float __thiscall
-hkp6DofConstraintData::getAxisMinLimit(hkp6DofConstraintData *this,AxisIdentifier param_1)
+hkp6DofConstraintData::getAxisMinLimit(hkp6DofConstraintData *this,AxisIdentifier axis)
 
 {
-  if (param_1 < ANGULAR_X) {
-    return (this->m_blueprints).m_linearLimits[(int)param_1].m_min;
+  if (axis < ANGULAR_X) {
+    return (this->m_blueprints).m_linearLimits[(int)axis].m_min;
   }
-  if (param_1 == ANGULAR_X) {
+  if (axis == ANGULAR_X) {
     return (this->m_blueprints).m_twistLimit.m_minAngle;
   }
-  return (this->m_blueprints).m_ellipticalMinMax[(int)(param_1 * 2 + -8)];
+  return (this->m_blueprints).m_ellipticalMinMax[(int)(axis * 2 + -8)];
 }
 
 
@@ -726,30 +725,28 @@ hkp6DofConstraintData::getAxisMinLimit(hkp6DofConstraintData *this,AxisIdentifie
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setAxisMaxLimit
-          (hkp6DofConstraintData *this,AxisIdentifier param_1,float param_2)
+hkp6DofConstraintData::setAxisMaxLimit(hkp6DofConstraintData *this,AxisIdentifier axis,float limit)
 
 {
-  if (param_1 < ANGULAR_X) {
-    if (param_2 != (this->m_blueprints).m_linearLimits[(int)param_1].m_max) {
-      (this->m_blueprints).m_linearLimits[(int)param_1].m_max = param_2;
+  if (axis < ANGULAR_X) {
+    if (limit != (this->m_blueprints).m_linearLimits[(int)axis].m_max) {
+      (this->m_blueprints).m_linearLimits[(int)axis].m_max = limit;
       `anonymous_namespace'::updateCompiledAtom<hkpLinLimitConstraintAtom>
-                (this,(this->m_blueprints).m_linearLimits + (int)param_1,param_1 + 10);
+                (this,(this->m_blueprints).m_linearLimits + (int)axis,axis + 10);
       return;
     }
   }
-  else if (param_1 == ANGULAR_X) {
-    if (param_2 != (this->m_blueprints).m_twistLimit.m_maxAngle) {
-      (this->m_blueprints).m_twistLimit.m_maxAngle = param_2;
+  else if (axis == ANGULAR_X) {
+    if (limit != (this->m_blueprints).m_twistLimit.m_maxAngle) {
+      (this->m_blueprints).m_twistLimit.m_maxAngle = limit;
       `anonymous_namespace'::updateCompiledAtom<hkpTwistLimitConstraintAtom>
                 (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT);
       return;
     }
   }
-  else if (param_2 !=
-           *(float *)((this->m_blueprints).m_axisMode + (longlong)(int)(param_1 * 2) * 4 + -0x14)) {
-    *(float *)((this->m_blueprints).m_axisMode + (longlong)(int)(param_1 * 2) * 4 + -0x14) = param_2
-    ;
+  else if (limit != *(float *)((this->m_blueprints).m_axisMode +
+                              (longlong)(int)(axis * 2) * 4 + -0x14)) {
+    *(float *)((this->m_blueprints).m_axisMode + (longlong)(int)(axis * 2) * 4 + -0x14) = limit;
     (this->m_isDirty).m_bool = '\x01';
   }
   return;
@@ -759,16 +756,16 @@ hkp6DofConstraintData::setAxisMaxLimit
 // 143098810  getAxisMaxLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:370)
 
 float __thiscall
-hkp6DofConstraintData::getAxisMaxLimit(hkp6DofConstraintData *this,AxisIdentifier param_1)
+hkp6DofConstraintData::getAxisMaxLimit(hkp6DofConstraintData *this,AxisIdentifier axis)
 
 {
-  if (param_1 < ANGULAR_X) {
-    return (this->m_blueprints).m_linearLimits[(int)param_1].m_max;
+  if (axis < ANGULAR_X) {
+    return (this->m_blueprints).m_linearLimits[(int)axis].m_max;
   }
-  if (param_1 == ANGULAR_X) {
+  if (axis == ANGULAR_X) {
     return (this->m_blueprints).m_twistLimit.m_maxAngle;
   }
-  return *(float *)((this->m_blueprints).m_axisMode + (longlong)(int)(param_1 * 2) * 4 + -0x14);
+  return *(float *)((this->m_blueprints).m_axisMode + (longlong)(int)(axis * 2) * 4 + -0x14);
 }
 
 
@@ -778,25 +775,25 @@ hkp6DofConstraintData::getAxisMaxLimit(hkp6DofConstraintData *this,AxisIdentifie
 
 void __thiscall
 hkp6DofConstraintData::setAxisFriction
-          (hkp6DofConstraintData *this,AxisIdentifier param_1,float param_2)
+          (hkp6DofConstraintData *this,AxisIdentifier axis,float friction)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)(int)param_1;
-  if (param_1 < ANGULAR_X) {
-    if (param_2 != (this->m_blueprints).m_linearFriction[lVar1].m_maxFrictionForce) {
-      (this->m_blueprints).m_linearFriction[lVar1].m_maxFrictionForce = param_2;
+  lVar1 = (longlong)(int)axis;
+  if (axis < ANGULAR_X) {
+    if (friction != (this->m_blueprints).m_linearFriction[lVar1].m_maxFrictionForce) {
+      (this->m_blueprints).m_linearFriction[lVar1].m_maxFrictionForce = friction;
       `anonymous_namespace'::updateCompiledAtom<hkpLinFrictionConstraintAtom>
-                (this,(this->m_blueprints).m_linearFriction + lVar1,param_1 + 0xd);
+                (this,(this->m_blueprints).m_linearFriction + lVar1,axis + 0xd);
       return;
     }
   }
-  else if (param_2 != *(float *)((this->m_blueprints).m_ragdollMotors.m_motors + lVar1 * 2 + -1)) {
-    *(float *)((this->m_blueprints).m_ragdollMotors.m_motors + lVar1 * 2 + -1) = param_2;
+  else if (friction != *(float *)((this->m_blueprints).m_ragdollMotors.m_motors + lVar1 * 2 + -1)) {
+    *(float *)((this->m_blueprints).m_ragdollMotors.m_motors + lVar1 * 2 + -1) = friction;
     `anonymous_namespace'::updateCompiledAtom<hkpAngFrictionConstraintAtom>
               (this,(hkpAngFrictionConstraintAtom *)
-                    ((this->m_blueprints).m_ragdollMotors.m_motors + lVar1 * 2 + -2),param_1);
+                    ((this->m_blueprints).m_ragdollMotors.m_motors + lVar1 * 2 + -2),axis);
     return;
   }
   return;
@@ -806,14 +803,13 @@ hkp6DofConstraintData::setAxisFriction
 // 1430987E0  getAxisFriction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:409)
 
 float __thiscall
-hkp6DofConstraintData::getAxisFriction(hkp6DofConstraintData *this,AxisIdentifier param_1)
+hkp6DofConstraintData::getAxisFriction(hkp6DofConstraintData *this,AxisIdentifier axis)
 
 {
-  if (param_1 < ANGULAR_X) {
-    return (this->m_blueprints).m_linearFriction[(int)param_1].m_maxFrictionForce;
+  if (axis < ANGULAR_X) {
+    return (this->m_blueprints).m_linearFriction[(int)axis].m_maxFrictionForce;
   }
-  return *(float *)((this->m_blueprints).m_ragdollMotors.m_motors + (longlong)(int)param_1 * 2 + -1)
-  ;
+  return *(float *)((this->m_blueprints).m_ragdollMotors.m_motors + (longlong)(int)axis * 2 + -1);
 }
 
 
@@ -823,42 +819,41 @@ hkp6DofConstraintData::getAxisFriction(hkp6DofConstraintData *this,AxisIdentifie
 
 void __thiscall
 hkp6DofConstraintData::setAxisMotor
-          (hkp6DofConstraintData *this,AxisIdentifier param_1,hkpConstraintMotor *param_2)
+          (hkp6DofConstraintData *this,AxisIdentifier axis,hkpConstraintMotor *newMotor)
 
 {
-  hkpLinMotorConstraintAtom *phVar1;
-  hkpConstraintMotor *phVar2;
-  longlong lVar3;
+  hkpLinMotorConstraintAtom *source;
+  hkpConstraintMotor *phVar1;
+  longlong lVar2;
   
-  lVar3 = (longlong)(int)param_1;
-  if (param_1 < ANGULAR_X) {
-    phVar1 = (hkpLinMotorConstraintAtom *)((this->m_blueprints).m_linearFriction + lVar3 * 2 + 3);
-    phVar2 = phVar1->m_motor;
-    if (param_2 != phVar2) {
-      if (param_2 != (hkpConstraintMotor *)0x0) {
-        hkReferencedObject::addReference((hkReferencedObject *)param_2);
-        phVar2 = phVar1->m_motor;
+  lVar2 = (longlong)(int)axis;
+  if (axis < ANGULAR_X) {
+    source = (hkpLinMotorConstraintAtom *)((this->m_blueprints).m_linearFriction + lVar2 * 2 + 3);
+    phVar1 = source->m_motor;
+    if (newMotor != phVar1) {
+      if (newMotor != (hkpConstraintMotor *)0x0) {
+        hkReferencedObject::addReference((hkReferencedObject *)newMotor);
+        phVar1 = source->m_motor;
       }
-      if (phVar2 != (hkpConstraintMotor *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar2);
+      if (phVar1 != (hkpConstraintMotor *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
       }
-      phVar1->m_motor = param_2;
-      (phVar1->m_isEnabled).m_bool = param_2 != (hkpConstraintMotor *)0x0;
-      `anonymous_namespace'::updateCompiledAtom<hkpLinMotorConstraintAtom>
-                (this,phVar1,param_1 + 0x10);
+      source->m_motor = newMotor;
+      (source->m_isEnabled).m_bool = newMotor != (hkpConstraintMotor *)0x0;
+      `anonymous_namespace'::updateCompiledAtom<hkpLinMotorConstraintAtom>(this,source,axis + 0x10);
     }
   }
   else {
-    phVar2 = (this->m_blueprints).m_ragdollMotors.m_motors[lVar3 + -3];
-    if (phVar2 != param_2) {
-      if (param_2 != (hkpConstraintMotor *)0x0) {
-        hkReferencedObject::addReference((hkReferencedObject *)param_2);
-        phVar2 = (this->m_blueprints).m_ragdollMotors.m_motors[lVar3 + -3];
+    phVar1 = (this->m_blueprints).m_ragdollMotors.m_motors[lVar2 + -3];
+    if (phVar1 != newMotor) {
+      if (newMotor != (hkpConstraintMotor *)0x0) {
+        hkReferencedObject::addReference((hkReferencedObject *)newMotor);
+        phVar1 = (this->m_blueprints).m_ragdollMotors.m_motors[lVar2 + -3];
       }
-      if (phVar2 != (hkpConstraintMotor *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar2);
+      if (phVar1 != (hkpConstraintMotor *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
       }
-      (this->m_blueprints).m_ragdollMotors.m_motors[lVar3 + -3] = param_2;
+      (this->m_blueprints).m_ragdollMotors.m_motors[lVar2 + -3] = newMotor;
       (this->m_blueprints).m_ragdollMotors.m_isEnabled.m_bool = '\x01';
       `anonymous_namespace'::updateCompiledAtom<hkpRagdollMotorConstraintAtom>
                 (this,&(this->m_blueprints).m_ragdollMotors,RAGDOLL_MOTORS);
@@ -943,28 +938,28 @@ Blueprints * __thiscall hkp6DofConstraintData::Blueprints::Blueprints(Blueprints
 // 1430988F0  getAxisMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:468)
 
 hkpConstraintMotor * __thiscall
-hkp6DofConstraintData::getAxisMotor(hkp6DofConstraintData *this,AxisIdentifier param_1)
+hkp6DofConstraintData::getAxisMotor(hkp6DofConstraintData *this,AxisIdentifier axis)
 
 {
-  if (param_1 < ANGULAR_X) {
+  if (axis < ANGULAR_X) {
     return *(hkpConstraintMotor **)
-            &(this->m_blueprints).m_linearFriction[(longlong)(int)param_1 * 2 + 3].field_0x8;
+            &(this->m_blueprints).m_linearFriction[(longlong)(int)axis * 2 + 3].field_0x8;
   }
-  return (this->m_blueprints).m_ragdollMotors.m_motors[(longlong)(int)param_1 + -3];
+  return (this->m_blueprints).m_ragdollMotors.m_motors[(longlong)(int)axis + -3];
 }
 
 
 // 1430988C0  getAxisMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:480)
 
 hkpConstraintMotor * __thiscall
-hkp6DofConstraintData::getAxisMotor(hkp6DofConstraintData *this,AxisIdentifier param_1)
+hkp6DofConstraintData::getAxisMotor(hkp6DofConstraintData *this,AxisIdentifier axis)
 
 {
-  if (param_1 < ANGULAR_X) {
+  if (axis < ANGULAR_X) {
     return *(hkpConstraintMotor **)
-            &(this->m_blueprints).m_linearFriction[(longlong)(int)param_1 * 2 + 3].field_0x8;
+            &(this->m_blueprints).m_linearFriction[(longlong)(int)axis * 2 + 3].field_0x8;
   }
-  return (this->m_blueprints).m_ragdollMotors.m_motors[(longlong)(int)param_1 + -3];
+  return (this->m_blueprints).m_ragdollMotors.m_motors[(longlong)(int)axis + -3];
 }
 
 
@@ -973,11 +968,11 @@ hkp6DofConstraintData::getAxisMotor(hkp6DofConstraintData *this,AxisIdentifier p
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setTwistMinAngularLimit(hkp6DofConstraintData *this,float param_1)
+hkp6DofConstraintData::setTwistMinAngularLimit(hkp6DofConstraintData *this,float rad)
 
 {
-  if (param_1 != (this->m_blueprints).m_twistLimit.m_minAngle) {
-    (this->m_blueprints).m_twistLimit.m_minAngle = param_1;
+  if (rad != (this->m_blueprints).m_twistLimit.m_minAngle) {
+    (this->m_blueprints).m_twistLimit.m_minAngle = rad;
     `anonymous_namespace'::updateCompiledAtom<hkpTwistLimitConstraintAtom>
               (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT);
     return;
@@ -991,11 +986,11 @@ hkp6DofConstraintData::setTwistMinAngularLimit(hkp6DofConstraintData *this,float
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setTwistMaxAngularLimit(hkp6DofConstraintData *this,float param_1)
+hkp6DofConstraintData::setTwistMaxAngularLimit(hkp6DofConstraintData *this,float rad)
 
 {
-  if (param_1 != (this->m_blueprints).m_twistLimit.m_maxAngle) {
-    (this->m_blueprints).m_twistLimit.m_maxAngle = param_1;
+  if (rad != (this->m_blueprints).m_twistLimit.m_maxAngle) {
+    (this->m_blueprints).m_twistLimit.m_maxAngle = rad;
     `anonymous_namespace'::updateCompiledAtom<hkpTwistLimitConstraintAtom>
               (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT);
     return;
@@ -1006,7 +1001,7 @@ hkp6DofConstraintData::setTwistMaxAngularLimit(hkp6DofConstraintData *this,float
 
 // 143099ED0  setSwing0Limit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:510)
 
-void __thiscall hkp6DofConstraintData::setSwing0Limit(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setSwing0Limit(hkp6DofConstraintData *this,float rad)
 
 {
   undefined1 auVar1 [16];
@@ -1015,9 +1010,9 @@ void __thiscall hkp6DofConstraintData::setSwing0Limit(hkp6DofConstraintData *thi
   float fVar3;
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = rad;
   fVar3 = 0.0;
-  if (0.0 <= param_1) {
+  if (0.0 <= rad) {
     auVar1 = vminss_avx(auVar2._0_16_,ZEXT416(0x40490fdb));
     fVar3 = auVar1._0_4_;
   }
@@ -1035,11 +1030,11 @@ void __thiscall hkp6DofConstraintData::setSwing0Limit(hkp6DofConstraintData *thi
 
 // 143099F70  setSwing0Min  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:524)
 
-void __thiscall hkp6DofConstraintData::setSwing0Min(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setSwing0Min(hkp6DofConstraintData *this,float min)
 
 {
-  if (param_1 != (this->m_blueprints).m_ellipticalMinMax[0]) {
-    (this->m_blueprints).m_ellipticalMinMax[0] = param_1;
+  if (min != (this->m_blueprints).m_ellipticalMinMax[0]) {
+    (this->m_blueprints).m_ellipticalMinMax[0] = min;
     (this->m_isDirty).m_bool = '\x01';
   }
   return;
@@ -1048,11 +1043,11 @@ void __thiscall hkp6DofConstraintData::setSwing0Min(hkp6DofConstraintData *this,
 
 // 143099F50  setSwing0Max  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:533)
 
-void __thiscall hkp6DofConstraintData::setSwing0Max(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setSwing0Max(hkp6DofConstraintData *this,float max)
 
 {
-  if (param_1 != (this->m_blueprints).m_ellipticalMinMax[1]) {
-    (this->m_blueprints).m_ellipticalMinMax[1] = param_1;
+  if (max != (this->m_blueprints).m_ellipticalMinMax[1]) {
+    (this->m_blueprints).m_ellipticalMinMax[1] = max;
     (this->m_isDirty).m_bool = '\x01';
   }
   return;
@@ -1061,7 +1056,7 @@ void __thiscall hkp6DofConstraintData::setSwing0Max(hkp6DofConstraintData *this,
 
 // 143099F90  setSwing1Limit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:542)
 
-void __thiscall hkp6DofConstraintData::setSwing1Limit(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setSwing1Limit(hkp6DofConstraintData *this,float rad)
 
 {
   undefined1 auVar1 [16];
@@ -1070,9 +1065,9 @@ void __thiscall hkp6DofConstraintData::setSwing1Limit(hkp6DofConstraintData *thi
   float fVar3;
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = rad;
   fVar3 = 0.0;
-  if (0.0 <= param_1) {
+  if (0.0 <= rad) {
     auVar1 = vminss_avx(auVar2._0_16_,ZEXT416(0x40490fdb));
     fVar3 = auVar1._0_4_;
   }
@@ -1090,11 +1085,11 @@ void __thiscall hkp6DofConstraintData::setSwing1Limit(hkp6DofConstraintData *thi
 
 // 14309A030  setSwing1Min  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:557)
 
-void __thiscall hkp6DofConstraintData::setSwing1Min(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setSwing1Min(hkp6DofConstraintData *this,float min)
 
 {
-  if (param_1 != (this->m_blueprints).m_ellipticalMinMax[2]) {
-    (this->m_blueprints).m_ellipticalMinMax[2] = param_1;
+  if (min != (this->m_blueprints).m_ellipticalMinMax[2]) {
+    (this->m_blueprints).m_ellipticalMinMax[2] = min;
     (this->m_isDirty).m_bool = '\x01';
   }
   return;
@@ -1103,11 +1098,11 @@ void __thiscall hkp6DofConstraintData::setSwing1Min(hkp6DofConstraintData *this,
 
 // 14309A010  setSwing1Max  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:566)
 
-void __thiscall hkp6DofConstraintData::setSwing1Max(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setSwing1Max(hkp6DofConstraintData *this,float max)
 
 {
-  if (param_1 != (this->m_blueprints).m_ellipticalMinMax[3]) {
-    (this->m_blueprints).m_ellipticalMinMax[3] = param_1;
+  if (max != (this->m_blueprints).m_ellipticalMinMax[3]) {
+    (this->m_blueprints).m_ellipticalMinMax[3] = max;
     (this->m_isDirty).m_bool = '\x01';
   }
   return;
@@ -1121,8 +1116,8 @@ void __thiscall hkp6DofConstraintData::setSwing1Max(hkp6DofConstraintData *this,
 
 void __thiscall
 hkp6DofConstraintData::setInWorldSpace
-          (hkp6DofConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hkp6DofConstraintData *this,hkTransformf *bodyATransform,hkTransformf *bodyBTransform,
+          hkVector4f *pivot,hkVector4f *twistAxisW,hkVector4f *swingAxis0W)
 
 {
   undefined1 auVar1 [16];
@@ -1144,8 +1139,8 @@ hkp6DofConstraintData::setInWorldSpace
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  auVar1 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x20;
-  auVar2 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20;
+  auVar2 = *(undefined1 (*) [16])(twistAxisW->m_quad).m128_f32;
   auVar4 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar8 = vrsqrtps_avx(auVar4);
   auVar16._0_12_ = ZEXT812(0);
@@ -1168,7 +1163,7 @@ hkp6DofConstraintData::setInWorldSpace
        (float)(~auVar3._8_4_ & (uint)(auVar4._8_4_ * fVar13 * (float)0x3f000000)) * auVar2._8_4_;
   auVar18._12_4_ =
        (float)(~auVar3._12_4_ & (uint)(auVar4._12_4_ * fVar14 * (float)0x3f000000)) * auVar2._12_4_;
-  auVar2 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(swingAxis0W->m_quad).m128_f32;
   auVar3 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar4 = vcmpps_avx(auVar3,auVar16,2);
   auVar8 = vrsqrtps_avx(auVar3);
@@ -1181,7 +1176,7 @@ hkp6DofConstraintData::setInWorldSpace
   auVar9._8_4_ = fVar13 * auVar3._8_4_ * fVar13;
   auVar9._12_4_ = fVar14 * auVar3._12_4_ * fVar14;
   auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
-  auVar3 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x10;
+  auVar3 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10;
   auVar17._0_4_ =
        (float)(~auVar4._0_4_ & (uint)(auVar8._0_4_ * fVar10 * (float)0x3f000000)) * auVar2._0_4_;
   auVar17._4_4_ =
@@ -1190,7 +1185,7 @@ hkp6DofConstraintData::setInWorldSpace
        (float)(~auVar4._8_4_ & (uint)(auVar8._8_4_ * fVar13 * (float)0x3f000000)) * auVar2._8_4_;
   auVar17._12_4_ =
        (float)(~auVar4._12_4_ & (uint)(auVar8._12_4_ * fVar14 * (float)0x3f000000)) * auVar2._12_4_;
-  auVar2 = *(undefined1 (*) [16])&param_1->m_rotation;
+  auVar2 = *(undefined1 (*) [16])&bodyATransform->m_rotation;
   auVar4 = vshufps_avx(auVar17,auVar17,0xc9);
   auVar15._0_4_ = auVar4._0_4_ * auVar18._0_4_;
   auVar15._4_4_ = auVar4._4_4_ * auVar18._4_4_;
@@ -1218,9 +1213,9 @@ hkp6DofConstraintData::setInWorldSpace
   auVar1 = vdpps_avx(auVar1,auVar11,0x74);
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar3 | auVar2 | auVar1;
-  auVar1 = *(undefined1 (*) [16])&param_2->m_rotation;
-  auVar2 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x10;
-  auVar3 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x20;
+  auVar1 = *(undefined1 (*) [16])&bodyBTransform->m_rotation;
+  auVar2 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10;
+  auVar3 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20;
   auVar4 = vdpps_avx(auVar2,auVar18,0x72);
   auVar8 = vdpps_avx(auVar1,auVar18,0x71);
   auVar9 = vdpps_avx(auVar3,auVar18,0x74);
@@ -1237,9 +1232,9 @@ hkp6DofConstraintData::setInWorldSpace
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20 =
        auVar2 | auVar1 | auVar3;
   hkVector4f::setTransformedInversePos
-            (&(this->m_blueprints).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_blueprints).m_transforms.m_transformA.m_translation,bodyATransform,pivot);
   hkVector4f::setTransformedInversePos
-            (&(this->m_blueprints).m_transforms.m_transformB.m_translation,param_2,param_3);
+            (&(this->m_blueprints).m_transforms.m_transformB.m_translation,bodyBTransform,pivot);
   uVar5 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x8;
   uVar6 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10;
   uVar7 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x18;
@@ -1264,8 +1259,8 @@ hkp6DofConstraintData::setInWorldSpace
 
 void __thiscall
 hkp6DofConstraintData::setInBodySpace
-          (hkp6DofConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hkp6DofConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,hkVector4f *twistAxisA,
+          hkVector4f *twistAxisB,hkVector4f *swingAxis0A,hkVector4f *swingAxis0B)
 
 {
   undefined1 auVar1 [16];
@@ -1286,7 +1281,7 @@ hkp6DofConstraintData::setInBodySpace
   undefined1 auVar13 [16];
   undefined1 auVar17 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(twistAxisA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformA.m_rotation = auVar1;
   auVar9 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar9);
@@ -1310,7 +1305,7 @@ hkp6DofConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar9._8_4_ * fVar15 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar9._12_4_ * fVar16 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(swingAxis0A->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x10 =
        auVar1;
   auVar9 = vdpps_avx(auVar1,auVar1,0x7f);
@@ -1350,11 +1345,11 @@ hkp6DofConstraintData::setInBodySpace
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar1;
-  uVar2 = (param_1->m_quad).m128_u64[1];
+  uVar2 = (pivotA->m_quad).m128_u64[1];
   (this->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pivotA->m_quad).m128_u64[0];
   (this->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(twistAxisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformB.m_rotation = auVar1;
   auVar9 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar9);
@@ -1376,7 +1371,7 @@ hkp6DofConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar9._8_4_ * fVar15 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar9._12_4_ * fVar16 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_6->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(swingAxis0B->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10 =
        auVar1;
   auVar9 = vdpps_avx(auVar1,auVar1,0x7f);
@@ -1416,9 +1411,9 @@ hkp6DofConstraintData::setInBodySpace
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20 =
        auVar1;
-  uVar2 = (param_2->m_quad).m128_u64[1];
+  uVar2 = (pivotB->m_quad).m128_u64[1];
   (this->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_quad).m128_u64[0];
+       (pivotB->m_quad).m128_u64[0];
   (this->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
   uVar2 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x8;
   (this->m_blueprints).m_ragdollMotors.m_target_bRca.m_col0.m_quad.m128_u64[0] =
@@ -1439,7 +1434,8 @@ hkp6DofConstraintData::setInBodySpace
 
 // 1430995E0  setBreachImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:629)
 
-void __thiscall hkp6DofConstraintData::setBreachImpulse(hkp6DofConstraintData *this,float param_1)
+void __thiscall
+hkp6DofConstraintData::setBreachImpulse(hkp6DofConstraintData *this,float breachImpulse)
 
 {
   code *pcVar1;
@@ -1454,7 +1450,7 @@ void __thiscall hkp6DofConstraintData::setBreachImpulse(hkp6DofConstraintData *t
     (*pcVar1)();
     return;
   }
-  (this->m_blueprints).m_ballSocket.m_breachImpulse = param_1;
+  (this->m_blueprints).m_ballSocket.m_breachImpulse = breachImpulse;
   return;
 }
 
@@ -1470,7 +1466,7 @@ float __thiscall hkp6DofConstraintData::getBreachImpulse(hkp6DofConstraintData *
 
 // 143099540  setBodyToNotify  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:640)
 
-void __thiscall hkp6DofConstraintData::setBodyToNotify(hkp6DofConstraintData *this,int param_1)
+void __thiscall hkp6DofConstraintData::setBodyToNotify(hkp6DofConstraintData *this,int bodyIdx)
 
 {
   code *pcVar1;
@@ -1485,7 +1481,7 @@ void __thiscall hkp6DofConstraintData::setBodyToNotify(hkp6DofConstraintData *th
     (*pcVar1)();
     return;
   }
-  (this->m_blueprints).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)param_1 & 0x1f);
+  (this->m_blueprints).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)bodyIdx & 0x1f);
   return;
 }
 
@@ -1502,17 +1498,17 @@ uchar __thiscall hkp6DofConstraintData::getNotifiedBodyIndex(hkp6DofConstraintDa
 // 143098990  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:654)
 
 void __thiscall
-hkp6DofConstraintData::getConstraintInfo(hkp6DofConstraintData *this,ConstraintInfo *param_1)
+hkp6DofConstraintData::getConstraintInfo(hkp6DofConstraintData *this,ConstraintInfo *infoOut)
 
 {
   int *piVar1;
   
   hkpConstraintData::getConstraintInfoUtil
             (*(hkpConstraintAtom **)&this->m_compiledAtoms,
-             *(int *)&(this->m_compiledAtoms).field_0x8,param_1);
-  piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+             *(int *)&(this->m_compiledAtoms).field_0x8,infoOut);
+  piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
   *piVar1 = *piVar1 + 0x100;
-  piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+  piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
   *piVar1 = *piVar1 + 4;
   return;
 }
@@ -1522,24 +1518,23 @@ hkp6DofConstraintData::getConstraintInfo(hkp6DofConstraintData *this,ConstraintI
 
 void __thiscall
 hkp6DofConstraintData::getRuntimeInfo
-          (hkp6DofConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkp6DofConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 0x13;
-  param_2->m_sizeOfExternalRuntime = 0xc0;
+  infoOut->m_numSolverResults = 0x13;
+  infoOut->m_sizeOfExternalRuntime = 0xc0;
   return;
 }
 
 
 // 143099E50  setMaxFrictionTorque  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:670)
 
-void __thiscall
-hkp6DofConstraintData::setMaxFrictionTorque(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setMaxFrictionTorque(hkp6DofConstraintData *this,float tmag)
 
 {
-  setAxisFriction(this,ANGULAR_X,param_1);
-  setAxisFriction(this,ANGULAR_Y,param_1);
-  setAxisFriction(this,ANGULAR_Z,param_1);
+  setAxisFriction(this,ANGULAR_X,tmag);
+  setAxisFriction(this,ANGULAR_Y,tmag);
+  setAxisFriction(this,ANGULAR_Z,tmag);
   return;
 }
 
@@ -1550,11 +1545,11 @@ hkp6DofConstraintData::setMaxFrictionTorque(hkp6DofConstraintData *this,float pa
 
 void __thiscall
 hkp6DofConstraintData::setLinearLimitStrength
-          (hkp6DofConstraintData *this,float param_1,float param_2)
+          (hkp6DofConstraintData *this,float springConstrant,float springDamping)
 
 {
-  (this->m_blueprints).m_stiffSpring.m_springConstant = param_1;
-  (this->m_blueprints).m_stiffSpring.m_springDamping = param_2;
+  (this->m_blueprints).m_stiffSpring.m_springConstant = springConstrant;
+  (this->m_blueprints).m_stiffSpring.m_springDamping = springDamping;
   `anonymous_namespace'::updateCompiledAtom<hkpStiffSpringConstraintAtom>
             (this,&(this->m_blueprints).m_stiffSpring,STIFF_SPRING);
   return;
@@ -1565,14 +1560,14 @@ hkp6DofConstraintData::setLinearLimitStrength
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hkp6DofConstraintData::setLinearLimit(hkp6DofConstraintData *this,float param_1)
+void __thiscall hkp6DofConstraintData::setLinearLimit(hkp6DofConstraintData *this,float distance)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
   auVar1._4_8_ = SUB128(ZEXT812(0),4);
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = distance;
   auVar1._12_4_ = 0;
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
@@ -1590,10 +1585,10 @@ void __thiscall hkp6DofConstraintData::setLinearLimit(hkp6DofConstraintData *thi
 // 143099C30  setLinearAxisMinLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:694)
 
 void __thiscall
-hkp6DofConstraintData::setLinearAxisMinLimit(hkp6DofConstraintData *this,int param_1,float param_2)
+hkp6DofConstraintData::setLinearAxisMinLimit(hkp6DofConstraintData *this,int axis,float distance)
 
 {
-  (this->m_blueprints).m_linearLimits[param_1].m_min = param_2;
+  (this->m_blueprints).m_linearLimits[axis].m_min = distance;
   (this->m_isDirty).m_bool = '\x01';
   return;
 }
@@ -1602,10 +1597,10 @@ hkp6DofConstraintData::setLinearAxisMinLimit(hkp6DofConstraintData *this,int par
 // 143099C10  setLinearAxisMaxLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:701)
 
 void __thiscall
-hkp6DofConstraintData::setLinearAxisMaxLimit(hkp6DofConstraintData *this,int param_1,float param_2)
+hkp6DofConstraintData::setLinearAxisMaxLimit(hkp6DofConstraintData *this,int axis,float distance)
 
 {
-  (this->m_blueprints).m_linearLimits[param_1].m_max = param_2;
+  (this->m_blueprints).m_linearLimits[axis].m_max = distance;
   (this->m_isDirty).m_bool = '\x01';
   return;
 }
@@ -1614,10 +1609,10 @@ hkp6DofConstraintData::setLinearAxisMaxLimit(hkp6DofConstraintData *this,int par
 // 143099BF0  setLinearAxisFriction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:708)
 
 void __thiscall
-hkp6DofConstraintData::setLinearAxisFriction(hkp6DofConstraintData *this,int param_1,float param_2)
+hkp6DofConstraintData::setLinearAxisFriction(hkp6DofConstraintData *this,int axis,float friction)
 
 {
-  (this->m_blueprints).m_linearFriction[param_1].m_maxFrictionForce = param_2;
+  (this->m_blueprints).m_linearFriction[axis].m_maxFrictionForce = friction;
   (this->m_isDirty).m_bool = '\x01';
   return;
 }
@@ -1663,23 +1658,23 @@ hkBool __thiscall hkp6DofConstraintData::isValid(hkp6DofConstraintData *this)
 
 void __thiscall
 hkp6DofConstraintData::getConstraintFrameA
-          (hkp6DofConstraintData *this,hkMatrix3Impl<float> *param_1)
+          (hkp6DofConstraintData *this,hkMatrix3Impl<float> *constraintFrameA)
 
 {
   ulong64 uVar1;
   
   uVar1 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x8;
-  (param_1->m_col0).m_quad.m128_u64[0] =
+  (constraintFrameA->m_col0).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation;
-  (param_1->m_col0).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameA->m_col0).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x18;
-  (param_1->m_col1).m_quad.m128_u64[0] =
+  (constraintFrameA->m_col1).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x10;
-  (param_1->m_col1).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameA->m_col1).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x28;
-  (param_1->m_col2).m_quad.m128_u64[0] =
+  (constraintFrameA->m_col2).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x20;
-  (param_1->m_col2).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameA->m_col2).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1688,23 +1683,23 @@ hkp6DofConstraintData::getConstraintFrameA
 
 void __thiscall
 hkp6DofConstraintData::getConstraintFrameB
-          (hkp6DofConstraintData *this,hkMatrix3Impl<float> *param_1)
+          (hkp6DofConstraintData *this,hkMatrix3Impl<float> *constraintFrameB)
 
 {
   ulong64 uVar1;
   
   uVar1 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x8;
-  (param_1->m_col0).m_quad.m128_u64[0] =
+  (constraintFrameB->m_col0).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation;
-  (param_1->m_col0).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameB->m_col0).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x18;
-  (param_1->m_col1).m_quad.m128_u64[0] =
+  (constraintFrameB->m_col1).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10;
-  (param_1->m_col1).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameB->m_col1).m_quad.m128_u64[1] = uVar1;
   uVar1 = *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x28;
-  (param_1->m_col2).m_quad.m128_u64[0] =
+  (constraintFrameB->m_col2).m_quad.m128_u64[0] =
        *(ulong64 *)&(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20;
-  (param_1->m_col2).m_quad.m128_u64[1] = uVar1;
+  (constraintFrameB->m_col2).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1715,27 +1710,27 @@ hkp6DofConstraintData::getConstraintFrameB
 
 void __thiscall
 hkp6DofConstraintData::setLinearMotor
-          (hkp6DofConstraintData *this,int param_1,hkpConstraintMotor *param_2)
+          (hkp6DofConstraintData *this,int axis,hkpConstraintMotor *newMotor)
 
 {
-  hkpLinMotorConstraintAtom *phVar1;
+  hkpLinMotorConstraintAtom *source;
   hkpConstraintMotor *this_00;
   
-  phVar1 = (hkpLinMotorConstraintAtom *)
-           ((this->m_blueprints).m_linearFriction + (longlong)param_1 * 2 + 3);
-  this_00 = phVar1->m_motor;
-  if (param_2 != this_00) {
-    if (param_2 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)param_2);
-      this_00 = phVar1->m_motor;
+  source = (hkpLinMotorConstraintAtom *)
+           ((this->m_blueprints).m_linearFriction + (longlong)axis * 2 + 3);
+  this_00 = source->m_motor;
+  if (newMotor != this_00) {
+    if (newMotor != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)newMotor);
+      this_00 = source->m_motor;
     }
     if (this_00 != (hkpConstraintMotor *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)this_00);
     }
-    phVar1->m_motor = param_2;
-    (phVar1->m_isEnabled).m_bool = '\x01';
+    source->m_motor = newMotor;
+    (source->m_isEnabled).m_bool = '\x01';
     `anonymous_namespace'::updateCompiledAtom<hkpLinMotorConstraintAtom>
-              (this,phVar1,param_1 + LINEAR_MOTOR0);
+              (this,source,axis + LINEAR_MOTOR0);
   }
   return;
 }
@@ -1746,17 +1741,17 @@ hkp6DofConstraintData::setLinearMotor
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setLinearMotorEnabled(hkp6DofConstraintData *this,int param_1,bool param_2)
+hkp6DofConstraintData::setLinearMotorEnabled(hkp6DofConstraintData *this,int axis,bool isEnabled)
 
 {
-  hkpLinMotorConstraintAtom *phVar1;
+  hkpLinMotorConstraintAtom *source;
   
-  phVar1 = (hkpLinMotorConstraintAtom *)
-           ((this->m_blueprints).m_linearFriction + (longlong)param_1 * 2 + 3);
-  if (((phVar1->m_isEnabled).m_bool != '\0') != param_2) {
-    (phVar1->m_isEnabled).m_bool = param_2;
+  source = (hkpLinMotorConstraintAtom *)
+           ((this->m_blueprints).m_linearFriction + (longlong)axis * 2 + 3);
+  if (((source->m_isEnabled).m_bool != '\0') != isEnabled) {
+    (source->m_isEnabled).m_bool = isEnabled;
     `anonymous_namespace'::updateCompiledAtom<hkpLinMotorConstraintAtom>
-              (this,phVar1,param_1 + LINEAR_MOTOR0);
+              (this,source,axis + LINEAR_MOTOR0);
     return;
   }
   return;
@@ -1768,7 +1763,8 @@ hkp6DofConstraintData::setLinearMotorEnabled(hkp6DofConstraintData *this,int par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setLinearMotorTargetPosition(hkp6DofConstraintData *this,hkVector4f *param_1)
+hkp6DofConstraintData::setLinearMotorTargetPosition
+          (hkp6DofConstraintData *this,hkVector4f *position)
 
 {
   float *pfVar1;
@@ -1777,15 +1773,15 @@ hkp6DofConstraintData::setLinearMotorTargetPosition(hkp6DofConstraintData *this,
   pfVar1 = &(this->m_blueprints).m_linearMotor0.m_targetPosition;
   iVar2 = 0;
   do {
-    if (((param_1->m_quad).m128_f32[0] != *pfVar1) &&
-       (*pfVar1 = (param_1->m_quad).m128_f32[0],
+    if (((position->m_quad).m128_f32[0] != *pfVar1) &&
+       (*pfVar1 = (position->m_quad).m128_f32[0],
        *(hkpConstraintMotor **)(pfVar1 + -2) != (hkpConstraintMotor *)0x0)) {
       `anonymous_namespace'::updateCompiledAtom<hkpLinMotorConstraintAtom>
                 (this,(hkpLinMotorConstraintAtom *)(pfVar1 + -4),iVar2 + LINEAR_MOTOR0);
     }
     iVar2 = iVar2 + 1;
     pfVar1 = pfVar1 + 8;
-    param_1 = (hkVector4f *)((longlong)&param_1->m_quad + 4);
+    position = (hkVector4f *)((longlong)&position->m_quad + 4);
   } while (iVar2 < 3);
   return;
 }
@@ -1794,13 +1790,14 @@ hkp6DofConstraintData::setLinearMotorTargetPosition(hkp6DofConstraintData *this,
 // 143098B70  getLinearMotorTargetPosition  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:799)
 
 void __thiscall
-hkp6DofConstraintData::getLinearMotorTargetPosition(hkp6DofConstraintData *this,hkVector4f *param_1)
+hkp6DofConstraintData::getLinearMotorTargetPosition
+          (hkp6DofConstraintData *this,hkVector4f *positionOut)
 
 {
-  (param_1->m_quad).m128_f32[0] = (this->m_blueprints).m_linearMotor0.m_targetPosition;
-  (param_1->m_quad).m128_f32[1] = (this->m_blueprints).m_linearMotor1.m_targetPosition;
-  (param_1->m_quad).m128_f32[2] = (this->m_blueprints).m_linearMotor2.m_targetPosition;
-  (param_1->m_quad).m128_f32[3] = 0.0;
+  (positionOut->m_quad).m128_f32[0] = (this->m_blueprints).m_linearMotor0.m_targetPosition;
+  (positionOut->m_quad).m128_f32[1] = (this->m_blueprints).m_linearMotor1.m_targetPosition;
+  (positionOut->m_quad).m128_f32[2] = (this->m_blueprints).m_linearMotor2.m_targetPosition;
+  (positionOut->m_quad).m128_f32[3] = 0.0;
   return;
 }
 
@@ -1810,12 +1807,13 @@ hkp6DofConstraintData::getLinearMotorTargetPosition(hkp6DofConstraintData *this,
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hkp6DofConstraintData::setAngularTarget(hkp6DofConstraintData *this,hkMatrix3Impl<float> *param_1)
+hkp6DofConstraintData::setAngularTarget
+          (hkp6DofConstraintData *this,hkMatrix3Impl<float> *target_cbRca)
 
 {
   hkMatrix3Impl<float>::setMul
             (&(this->m_blueprints).m_ragdollMotors.m_target_bRca,
-             (hkMatrix3Impl<float> *)&(this->m_blueprints).m_transforms.m_transformB,param_1);
+             (hkMatrix3Impl<float> *)&(this->m_blueprints).m_transforms.m_transformB,target_cbRca);
   `anonymous_namespace'::updateCompiledAtom<hkpRagdollMotorConstraintAtom>
             (this,&(this->m_blueprints).m_ragdollMotors,RAGDOLL_MOTORS);
   return;
@@ -1828,11 +1826,11 @@ hkp6DofConstraintData::setAngularTarget(hkp6DofConstraintData *this,hkMatrix3Imp
 
 void __thiscall
 hkp6DofConstraintData::setTargetRelativeOrientationOfBodies
-          (hkp6DofConstraintData *this,hkRotationImpl<float> *param_1)
+          (hkp6DofConstraintData *this,hkRotationImpl<float> *target_bRa)
 
 {
   hkMatrix3Impl<float>::setMul
-            (&(this->m_blueprints).m_ragdollMotors.m_target_bRca,(hkMatrix3Impl<float> *)param_1,
+            (&(this->m_blueprints).m_ragdollMotors.m_target_bRca,(hkMatrix3Impl<float> *)target_bRa,
              (hkMatrix3Impl<float> *)&(this->m_blueprints).m_transforms.m_transformA);
   `anonymous_namespace'::updateCompiledAtom<hkpRagdollMotorConstraintAtom>
             (this,&(this->m_blueprints).m_ragdollMotors,RAGDOLL_MOTORS);
@@ -1843,11 +1841,12 @@ hkp6DofConstraintData::setTargetRelativeOrientationOfBodies
 // 143098680  getAngularTarget  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:837)
 
 void __thiscall
-hkp6DofConstraintData::getAngularTarget(hkp6DofConstraintData *this,hkMatrix3Impl<float> *param_1)
+hkp6DofConstraintData::getAngularTarget
+          (hkp6DofConstraintData *this,hkMatrix3Impl<float> *target_cbRca)
 
 {
   hkMatrix3Impl<float>::setMulInverseMul
-            (param_1,&(this->m_blueprints).m_transforms.m_transformB.m_rotation,
+            (target_cbRca,&(this->m_blueprints).m_transforms.m_transformB.m_rotation,
              &(this->m_blueprints).m_ragdollMotors.m_target_bRca);
   return;
 }
@@ -1856,13 +1855,13 @@ hkp6DofConstraintData::getAngularTarget(hkp6DofConstraintData *this,hkMatrix3Imp
 // 143098660  getAngularMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:842)
 
 hkpConstraintMotor * __thiscall
-hkp6DofConstraintData::getAngularMotor(hkp6DofConstraintData *this,MotorIndex param_1)
+hkp6DofConstraintData::getAngularMotor(hkp6DofConstraintData *this,MotorIndex index)
 
 {
-  if (param_1 == MOTOR_ALL) {
+  if (index == MOTOR_ALL) {
     return (this->m_blueprints).m_ragdollMotors.m_motors[0];
   }
-  return (this->m_blueprints).m_ragdollMotors.m_motors[(int)param_1];
+  return (this->m_blueprints).m_ragdollMotors.m_motors[(int)index];
 }
 
 
@@ -1872,28 +1871,28 @@ hkp6DofConstraintData::getAngularMotor(hkp6DofConstraintData *this,MotorIndex pa
 
 void __thiscall
 hkp6DofConstraintData::setAngularMotor
-          (hkp6DofConstraintData *this,MotorIndex param_1,hkpConstraintMotor *param_2)
+          (hkp6DofConstraintData *this,MotorIndex index,hkpConstraintMotor *newMotor)
 
 {
   hkpConstraintMotor **pphVar1;
   hkpConstraintMotor *this_00;
   
-  if (param_1 == MOTOR_ALL) {
-    setAngularMotor(this,MOTOR_SWING0,param_2);
-    setAngularMotor(this,MOTOR_SWING1,param_2);
-    param_1 = MOTOR_TWIST;
+  if (index == MOTOR_ALL) {
+    setAngularMotor(this,MOTOR_SWING0,newMotor);
+    setAngularMotor(this,MOTOR_SWING1,newMotor);
+    index = MOTOR_TWIST;
   }
-  pphVar1 = (this->m_blueprints).m_ragdollMotors.m_motors + (int)param_1;
+  pphVar1 = (this->m_blueprints).m_ragdollMotors.m_motors + (int)index;
   this_00 = *pphVar1;
-  if (this_00 != param_2) {
-    if (param_2 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  if (this_00 != newMotor) {
+    if (newMotor != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)newMotor);
       this_00 = *pphVar1;
     }
     if (this_00 != (hkpConstraintMotor *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)this_00);
     }
-    *pphVar1 = param_2;
+    *pphVar1 = newMotor;
     (this->m_blueprints).m_ragdollMotors.m_isEnabled.m_bool = '\x01';
     `anonymous_namespace'::updateCompiledAtom<hkpRagdollMotorConstraintAtom>
               (this,&(this->m_blueprints).m_ragdollMotors,RAGDOLL_MOTORS);
@@ -1905,7 +1904,7 @@ hkp6DofConstraintData::setAngularMotor
 // 1430991A0  setAngularMotorsEnabled  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:883)
 
 void __thiscall
-hkp6DofConstraintData::setAngularMotorsEnabled(hkp6DofConstraintData *this,bool param_1)
+hkp6DofConstraintData::setAngularMotorsEnabled(hkp6DofConstraintData *this,bool enable)
 
 {
   setAxisMotor(this,ANGULAR_X,(hkpConstraintMotor *)0x0);
@@ -1919,7 +1918,7 @@ hkp6DofConstraintData::setAngularMotorsEnabled(hkp6DofConstraintData *this,bool 
 // 143099EC0  setSolvingMethod  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:893)
 
 void __thiscall
-hkp6DofConstraintData::setSolvingMethod(hkp6DofConstraintData *this,SolvingMethod param_1)
+hkp6DofConstraintData::setSolvingMethod(hkp6DofConstraintData *this,SolvingMethod method)
 
 {
   return;
@@ -1929,14 +1928,15 @@ hkp6DofConstraintData::setSolvingMethod(hkp6DofConstraintData *this,SolvingMetho
 // 1430989D0  getInertiaStabilizationFactor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:920)
 
 hkResult __thiscall
-hkp6DofConstraintData::getInertiaStabilizationFactor(hkp6DofConstraintData *this,float *param_1)
+hkp6DofConstraintData::getInertiaStabilizationFactor
+          (hkp6DofConstraintData *this,float *inertiaStabilizationFactorOut)
 
 {
   float *in_R8;
   
   *in_R8 = (this->m_blueprints).m_ballSocket.m_inertiaStabilizationFactor;
-  *param_1 = 0.0;
-  return (hkResult)(int)param_1;
+  *inertiaStabilizationFactorOut = 0.0;
+  return (hkResult)(int)inertiaStabilizationFactorOut;
 }
 
 
@@ -1945,7 +1945,8 @@ hkp6DofConstraintData::getInertiaStabilizationFactor(hkp6DofConstraintData *this
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkResult __thiscall
-hkp6DofConstraintData::setInertiaStabilizationFactor(hkp6DofConstraintData *this,float param_1)
+hkp6DofConstraintData::setInertiaStabilizationFactor
+          (hkp6DofConstraintData *this,float inertiaStabilizationFactorIn)
 
 {
   undefined4 *in_RDX;
@@ -1974,58 +1975,57 @@ hkp6DofConstraintData::setInertiaStabilizationFactor(hkp6DofConstraintData *this
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpAngFrictionConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpAngFrictionConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpAngFrictionConstraintAtom *source,Enum type,Enum rt)
 
 {
   byte bVar1;
   int iVar2;
   undefined8 uVar3;
   int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  undefined8 *puVar7;
-  int *piVar8;
-  uint uVar9;
-  longlong lVar10;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  undefined8 *puVar6;
+  int *piVar7;
+  uint numElem;
+  longlong lVar8;
   
-  iVar2 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar2;
-  phVar5 = hkMemHeapAllocator();
-  iVar4 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar10 = (longlong)iVar4;
-  uVar6 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar9 = iVar4 + 0x10;
-  if ((int)uVar6 < (int)uVar9) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  iVar2 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar2;
+  mem = hkMemHeapAllocator();
+  iVar4 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar8 = (longlong)iVar4;
+  uVar5 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar4 + 0x10;
+  if ((int)uVar5 < (int)numElem) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar9 < (int)uVar6) {
-      uVar9 = uVar6;
+    if ((int)numElem < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar5,&param_1->m_compiledAtoms,uVar9,1);
-    iVar4 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar4 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar7 = (undefined8 *)(lVar10 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar4 + 0x10;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar2;
+  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar4 + 0x10;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar2;
   }
-  uVar3 = *(undefined8 *)&param_2->m_maxFrictionTorque;
-  *puVar7 = *(undefined8 *)param_2;
-  puVar7[1] = uVar3;
-  if ((param_4 != MAX) && (bVar1 = param_2->m_numFrictionAxes, bVar1 != 0)) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    lVar10 = (ulonglong)bVar1 * 2;
+  uVar3 = *(undefined8 *)&source->m_maxFrictionTorque;
+  *puVar6 = *(undefined8 *)source;
+  puVar6[1] = uVar3;
+  if ((rt != MAX) && (bVar1 = source->m_numFrictionAxes, bVar1 != 0)) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    lVar8 = (ulonglong)bVar1 * 2;
     if ((ulonglong)bVar1 != 0) {
-      piVar8 = param_1->m_resultToRuntime + (int)param_4;
+      piVar7 = data->m_resultToRuntime + (int)rt;
       do {
-        *piVar8 = param_1->m_numRuntimeElements;
-        piVar8 = piVar8 + 1;
-        param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        *piVar7 = data->m_numRuntimeElements;
+        piVar7 = piVar7 + 1;
+        data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
   }
   return;
@@ -2038,56 +2038,55 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpBallSocketConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpBallSocketConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpBallSocketConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x20;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x20;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_breachImpulse;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  uVar2 = *(undefined8 *)&param_2->field_0x18;
-  puVar6[2] = *(undefined8 *)&param_2->m_dampingFactor;
-  puVar6[3] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 1] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 2] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->m_breachImpulse;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  uVar2 = *(undefined8 *)&source->field_0x18;
+  puVar5[2] = *(undefined8 *)&source->m_dampingFactor;
+  puVar5[3] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 1] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 2] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2099,57 +2098,56 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpEllipticalLimitConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpEllipticalLimitConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpEllipticalLimitConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x30;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x30;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x30;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x30;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_angle0;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  uVar2 = *(undefined8 *)&param_2->m_angleCorrected1;
-  puVar6[2] = *(undefined8 *)&param_2->m_coneAngle;
-  puVar6[3] = uVar2;
-  uVar2 = *(undefined8 *)&param_2->m_angularLimitsTauFactor;
-  puVar6[4] = *(undefined8 *)&param_2->m_angleCorrected0Inv;
-  puVar6[5] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 1] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->m_angle0;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  uVar2 = *(undefined8 *)&source->m_angleCorrected1;
+  puVar5[2] = *(undefined8 *)&source->m_coneAngle;
+  puVar5[3] = uVar2;
+  uVar2 = *(undefined8 *)&source->m_angularLimitsTauFactor;
+  puVar5[4] = *(undefined8 *)&source->m_angleCorrected0Inv;
+  puVar5[5] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 1] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2161,51 +2159,50 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpLinFrictionConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpLinFrictionConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpLinFrictionConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x10;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x10;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x10;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x10;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->field_0x8;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 1] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->field_0x8;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 1] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2217,55 +2214,54 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpLinMotorConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpLinMotorConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpLinMotorConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   hkpConstraintMotor *phVar2;
   undefined8 uVar3;
   int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  undefined8 *puVar7;
-  uint uVar8;
-  longlong lVar9;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  undefined8 *puVar6;
+  uint numElem;
+  longlong lVar7;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar5 = hkMemHeapAllocator();
-  iVar4 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar9 = (longlong)iVar4;
-  uVar6 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar8 = iVar4 + 0x20;
-  if ((int)uVar6 < (int)uVar8) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar4 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar7 = (longlong)iVar4;
+  uVar5 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar4 + 0x20;
+  if ((int)uVar5 < (int)numElem) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar8 < (int)uVar6) {
-      uVar8 = uVar6;
+    if ((int)numElem < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar5,&param_1->m_compiledAtoms,uVar8,1);
-    iVar4 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar4 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar7 = (undefined8 *)(lVar9 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar4 + 0x20;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar6 = (undefined8 *)(lVar7 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar4 + 0x20;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  phVar2 = param_2->m_motor;
-  *puVar7 = *(undefined8 *)param_2;
-  puVar7[1] = phVar2;
-  uVar3 = *(undefined8 *)&param_2->field_0x18;
-  puVar7[2] = *(undefined8 *)&param_2->m_targetPosition;
-  puVar7[3] = uVar3;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 1] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  phVar2 = source->m_motor;
+  *puVar6 = *(undefined8 *)source;
+  puVar6[1] = phVar2;
+  uVar3 = *(undefined8 *)&source->field_0x18;
+  puVar6[2] = *(undefined8 *)&source->m_targetPosition;
+  puVar6[3] = uVar3;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 1] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2277,8 +2273,7 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpRagdollMotorConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpRagdollMotorConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpRagdollMotorConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
@@ -2286,67 +2281,67 @@ void __cdecl
   ulong64 uVar3;
   hkpConstraintMotor *phVar4;
   int iVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  undefined8 *puVar8;
-  uint uVar9;
-  longlong lVar10;
+  hkMemoryAllocator *mem;
+  uint uVar6;
+  undefined8 *puVar7;
+  uint numElem;
+  longlong lVar8;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar6 = hkMemHeapAllocator();
-  iVar5 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar10 = (longlong)iVar5;
-  uVar7 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar9 = iVar5 + 0x60;
-  if ((int)uVar7 < (int)uVar9) {
-    uVar7 = uVar7 * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar5 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar8 = (longlong)iVar5;
+  uVar6 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar5 + 0x60;
+  if ((int)uVar6 < (int)numElem) {
+    uVar6 = uVar6 * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
     }
-    if ((int)uVar9 < (int)uVar7) {
-      uVar9 = uVar7;
+    if ((int)numElem < (int)uVar6) {
+      numElem = uVar6;
     }
-    hkArrayUtil::_reserve(phVar6,&param_1->m_compiledAtoms,uVar9,1);
-    iVar5 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar5 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar8 = (undefined8 *)(lVar10 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar5 + 0x60;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar7 = (undefined8 *)(lVar8 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar5 + 0x60;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->field_0x8;
-  *puVar8 = *(undefined8 *)param_2;
-  puVar8[1] = uVar2;
-  uVar3 = (param_2->m_target_bRca).m_col0.m_quad.m128_u64[1];
-  puVar8[2] = (param_2->m_target_bRca).m_col0.m_quad.m128_u64[0];
-  puVar8[3] = uVar3;
-  uVar3 = (param_2->m_target_bRca).m_col1.m_quad.m128_u64[1];
-  puVar8[4] = (param_2->m_target_bRca).m_col1.m_quad.m128_u64[0];
-  puVar8[5] = uVar3;
-  uVar3 = (param_2->m_target_bRca).m_col2.m_quad.m128_u64[1];
-  puVar8[6] = (param_2->m_target_bRca).m_col2.m_quad.m128_u64[0];
-  puVar8[7] = uVar3;
-  phVar4 = param_2->m_motors[1];
-  puVar8[8] = param_2->m_motors[0];
-  puVar8[9] = phVar4;
-  uVar2 = *(undefined8 *)&param_2->field_0x58;
-  puVar8[10] = param_2->m_motors[2];
-  puVar8[0xb] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 1] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 2] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 3] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultToRuntime[(longlong)(int)param_4 + 5] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->field_0x8;
+  *puVar7 = *(undefined8 *)source;
+  puVar7[1] = uVar2;
+  uVar3 = (source->m_target_bRca).m_col0.m_quad.m128_u64[1];
+  puVar7[2] = (source->m_target_bRca).m_col0.m_quad.m128_u64[0];
+  puVar7[3] = uVar3;
+  uVar3 = (source->m_target_bRca).m_col1.m_quad.m128_u64[1];
+  puVar7[4] = (source->m_target_bRca).m_col1.m_quad.m128_u64[0];
+  puVar7[5] = uVar3;
+  uVar3 = (source->m_target_bRca).m_col2.m_quad.m128_u64[1];
+  puVar7[6] = (source->m_target_bRca).m_col2.m_quad.m128_u64[0];
+  puVar7[7] = uVar3;
+  phVar4 = source->m_motors[1];
+  puVar7[8] = source->m_motors[0];
+  puVar7[9] = phVar4;
+  uVar2 = *(undefined8 *)&source->field_0x58;
+  puVar7[10] = source->m_motors[2];
+  puVar7[0xb] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 1] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 2] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 3] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 4] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultToRuntime[(longlong)(int)rt + 5] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2358,69 +2353,69 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpSetLocalTransformsConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpSetLocalTransformsConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpSetLocalTransformsConstraintAtom *source,Enum type,Enum rt
+          )
 
 {
   int iVar1;
   ulong64 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong *plVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong *plVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x90;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x90;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  plVar6 = (longlong *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x90;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  plVar5 = (longlong *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x90;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  lVar8 = param_2->_padding_;
-  *plVar6 = param_2->_padding_;
-  plVar6[1] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x8;
-  plVar6[2] = *(longlong *)&(param_2->m_transformA).m_rotation;
-  plVar6[3] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x18;
-  plVar6[4] = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x10;
-  plVar6[5] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x28;
-  plVar6[6] = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x20;
-  plVar6[7] = lVar8;
-  uVar2 = (param_2->m_transformA).m_translation.m_quad.m128_u64[1];
-  plVar6[8] = (param_2->m_transformA).m_translation.m_quad.m128_u64[0];
-  plVar6[9] = uVar2;
-  lVar8 = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x8;
-  plVar6[10] = *(longlong *)&(param_2->m_transformB).m_rotation;
-  plVar6[0xb] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x18;
-  plVar6[0xc] = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x10;
-  plVar6[0xd] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x28;
-  plVar6[0xe] = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x20;
-  plVar6[0xf] = lVar8;
-  uVar2 = (param_2->m_transformB).m_translation.m_quad.m128_u64[1];
-  plVar6[0x10] = (param_2->m_transformB).m_translation.m_quad.m128_u64[0];
-  plVar6[0x11] = uVar2;
+  lVar6 = source->_padding_;
+  *plVar5 = source->_padding_;
+  plVar5[1] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformA).m_rotation.field_0x8;
+  plVar5[2] = *(longlong *)&(source->m_transformA).m_rotation;
+  plVar5[3] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformA).m_rotation.field_0x18;
+  plVar5[4] = *(longlong *)&(source->m_transformA).m_rotation.field_0x10;
+  plVar5[5] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformA).m_rotation.field_0x28;
+  plVar5[6] = *(longlong *)&(source->m_transformA).m_rotation.field_0x20;
+  plVar5[7] = lVar6;
+  uVar2 = (source->m_transformA).m_translation.m_quad.m128_u64[1];
+  plVar5[8] = (source->m_transformA).m_translation.m_quad.m128_u64[0];
+  plVar5[9] = uVar2;
+  lVar6 = *(longlong *)&(source->m_transformB).m_rotation.field_0x8;
+  plVar5[10] = *(longlong *)&(source->m_transformB).m_rotation;
+  plVar5[0xb] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformB).m_rotation.field_0x18;
+  plVar5[0xc] = *(longlong *)&(source->m_transformB).m_rotation.field_0x10;
+  plVar5[0xd] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformB).m_rotation.field_0x28;
+  plVar5[0xe] = *(longlong *)&(source->m_transformB).m_rotation.field_0x20;
+  plVar5[0xf] = lVar6;
+  uVar2 = (source->m_transformB).m_translation.m_quad.m128_u64[1];
+  plVar5[0x10] = (source->m_transformB).m_translation.m_quad.m128_u64[0];
+  plVar5[0x11] = uVar2;
   return;
 }
 
@@ -2431,45 +2426,44 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpSetupStabilizationAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpSetupStabilizationAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpSetupStabilizationAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x10;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x10;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x10;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x10;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_maxAngImpulse;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
+  uVar2 = *(undefined8 *)&source->m_maxAngImpulse;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
   return;
 }
 
@@ -2480,51 +2474,50 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpStiffSpringConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpStiffSpringConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpStiffSpringConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   int iVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong *plVar5;
-  uint uVar6;
-  longlong lVar7;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  longlong *plVar4;
+  uint numElem;
+  longlong lVar5;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar3 = hkMemHeapAllocator();
-  iVar2 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar7 = (longlong)iVar2;
-  uVar4 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar6 = iVar2 + 0x20;
-  if ((int)uVar4 < (int)uVar6) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar2 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar5 = (longlong)iVar2;
+  uVar3 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar2 + 0x20;
+  if ((int)uVar3 < (int)numElem) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    if ((int)uVar6 < (int)uVar4) {
-      uVar6 = uVar4;
+    if ((int)numElem < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar3,&param_1->m_compiledAtoms,uVar6,1);
-    iVar2 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar2 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  plVar5 = (longlong *)(lVar7 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar2 + 0x20;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  plVar4 = (longlong *)(lVar5 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar2 + 0x20;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  lVar7 = param_2->_padding_;
-  *plVar5 = param_2->_padding_;
-  plVar5[1] = lVar7;
-  lVar7 = *(longlong *)&param_2->m_springConstant;
-  plVar5[2] = *(longlong *)&param_2->m_length;
-  plVar5[3] = lVar7;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  lVar5 = source->_padding_;
+  *plVar4 = source->_padding_;
+  plVar4[1] = lVar5;
+  lVar5 = *(longlong *)&source->m_springConstant;
+  plVar4[2] = *(longlong *)&source->m_length;
+  plVar4[3] = lVar5;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2536,52 +2529,51 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpTwistLimitConstraintAtom_const_>
-          (hkp6DofConstraintData *param_1,hkpTwistLimitConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpTwistLimitConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x20;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x20;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_minAngle;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  uVar2 = *(undefined8 *)&param_2->field_0x18;
-  puVar6[2] = *(undefined8 *)&param_2->m_angularLimitsTauFactor;
-  puVar6[3] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->m_minAngle;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  uVar2 = *(undefined8 *)&source->field_0x18;
+  puVar5[2] = *(undefined8 *)&source->m_angularLimitsTauFactor;
+  puVar5[3] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2593,60 +2585,60 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpAngConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpAngConstraintAtom *param_2,Enum param_3,Enum param_4)
+          (hkp6DofConstraintData *data,hkpAngConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined1 auVar2 [16];
   undefined8 uVar3;
   int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  undefined8 *puVar7;
-  int *piVar8;
-  uint uVar9;
-  longlong lVar10;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  undefined8 *puVar6;
+  int *piVar7;
+  uint numElem;
+  longlong lVar8;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar5 = hkMemHeapAllocator();
-  iVar4 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar10 = (longlong)iVar4;
-  uVar6 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar9 = iVar4 + 0x10;
-  if ((int)uVar6 < (int)uVar9) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar4 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar8 = (longlong)iVar4;
+  uVar5 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar4 + 0x10;
+  if ((int)uVar5 < (int)numElem) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar9 < (int)uVar6) {
-      uVar9 = uVar6;
+    if ((int)numElem < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar5,&param_1->m_compiledAtoms,uVar9,1);
-    iVar4 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar4 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar7 = (undefined8 *)(lVar10 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar4 + 0x10;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar4 + 0x10;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar3 = *(undefined8 *)&param_2->m_tauFactor;
-  *puVar7 = *(undefined8 *)param_2;
-  puVar7[1] = uVar3;
-  if (param_4 != MAX) {
-    auVar2 = vpmaxsd_avx(ZEXT116(param_2->m_numConstrainedAxes),
-                         ZEXT116(param_2->m_numConstrainedAxes));
+  uVar3 = *(undefined8 *)&source->m_tauFactor;
+  *puVar6 = *(undefined8 *)source;
+  puVar6[1] = uVar3;
+  if (rt != MAX) {
+    auVar2 = vpmaxsd_avx(ZEXT116(source->m_numConstrainedAxes),ZEXT116(source->m_numConstrainedAxes)
+                        );
     if (auVar2._0_4_ != 0) {
-      lVar10 = (longlong)auVar2._0_4_;
-      param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-      if (0 < lVar10) {
-        piVar8 = param_1->m_resultToRuntime + (int)param_4;
+      lVar8 = (longlong)auVar2._0_4_;
+      data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+      if (0 < lVar8) {
+        piVar7 = data->m_resultToRuntime + (int)rt;
         do {
-          *piVar8 = param_1->m_numRuntimeElements;
-          piVar8 = piVar8 + 1;
-          param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-          lVar10 = lVar10 + -1;
-        } while (lVar10 != 0);
+          *piVar7 = data->m_numRuntimeElements;
+          piVar7 = piVar7 + 1;
+          data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
       }
     }
   }
@@ -2660,52 +2652,51 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpAngLimitConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpAngLimitConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpAngLimitConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x20;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x20;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_minAngle;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  uVar2 = *(undefined8 *)&param_2->field_0x18;
-  puVar6[2] = *(undefined8 *)&param_2->m_angularLimitsTauFactor;
-  puVar6[3] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->m_minAngle;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  uVar2 = *(undefined8 *)&source->field_0x18;
+  puVar5[2] = *(undefined8 *)&source->m_angularLimitsTauFactor;
+  puVar5[3] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2717,48 +2708,48 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpLinConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpLinConstraintAtom *param_2,Enum param_3,Enum param_4)
+          (hkp6DofConstraintData *data,hkpLinConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x10;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x10;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x10;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x10;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_dampingFactor;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->m_dampingFactor;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2770,52 +2761,51 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpLinLimitConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpLinLimitConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpLinLimitConstraintAtom *source,Enum type,Enum rt)
 
 {
   int iVar1;
   undefined8 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x20;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x20;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  puVar6 = (undefined8 *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  puVar5 = (undefined8 *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x20;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  uVar2 = *(undefined8 *)&param_2->m_max;
-  *puVar6 = *(undefined8 *)param_2;
-  puVar6[1] = uVar2;
-  uVar2 = *(undefined8 *)&param_2->field_0x18;
-  puVar6[2] = *(undefined8 *)&param_2->m_dampingFactor;
-  puVar6[3] = uVar2;
-  if (param_4 != MAX) {
-    param_1->m_resultIndexToAtomOffset[(int)param_4] = param_1->m_lastOffset;
-    param_1->m_resultToRuntime[(int)param_4] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
+  uVar2 = *(undefined8 *)&source->m_max;
+  *puVar5 = *(undefined8 *)source;
+  puVar5[1] = uVar2;
+  uVar2 = *(undefined8 *)&source->field_0x18;
+  puVar5[2] = *(undefined8 *)&source->m_dampingFactor;
+  puVar5[3] = uVar2;
+  if (rt != MAX) {
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
   }
   return;
 }
@@ -2827,82 +2817,82 @@ void __cdecl
 
 void __cdecl
 `anonymous_namespace'::appendAtom<hkpSetLocalTransformsConstraintAtom>
-          (hkp6DofConstraintData *param_1,hkpSetLocalTransformsConstraintAtom *param_2,Enum param_3,
-          Enum param_4)
+          (hkp6DofConstraintData *data,hkpSetLocalTransformsConstraintAtom *source,Enum type,Enum rt
+          )
 
 {
   int iVar1;
   ulong64 uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong *plVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong *plVar5;
+  uint numElem;
+  longlong lVar6;
   
-  iVar1 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  param_1->m_lastOffset = iVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
-  lVar8 = (longlong)iVar3;
-  uVar5 = *(uint *)&(param_1->m_compiledAtoms).field_0xc & 0x3fffffff;
-  uVar7 = iVar3 + 0x90;
-  if ((int)uVar5 < (int)uVar7) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar1 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  data->m_lastOffset = iVar1;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
+  lVar6 = (longlong)iVar3;
+  uVar4 = *(uint *)&(data->m_compiledAtoms).field_0xc & 0x3fffffff;
+  numElem = iVar3 + 0x90;
+  if ((int)uVar4 < (int)numElem) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar7 < (int)uVar5) {
-      uVar7 = uVar5;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&param_1->m_compiledAtoms,uVar7,1);
-    iVar3 = *(int *)&(param_1->m_compiledAtoms).field_0x8;
+    hkArrayUtil::_reserve(mem,&data->m_compiledAtoms,numElem,1);
+    iVar3 = *(int *)&(data->m_compiledAtoms).field_0x8;
   }
-  plVar6 = (longlong *)(lVar8 + *(longlong *)&param_1->m_compiledAtoms);
-  *(int *)&(param_1->m_compiledAtoms).field_0x8 = iVar3 + 0x90;
-  if (param_3 != MAX) {
-    param_1->m_atomToCompiledAtomOffset[(int)param_3] = iVar1;
+  plVar5 = (longlong *)(lVar6 + *(longlong *)&data->m_compiledAtoms);
+  *(int *)&(data->m_compiledAtoms).field_0x8 = iVar3 + 0x90;
+  if (type != MAX) {
+    data->m_atomToCompiledAtomOffset[(int)type] = iVar1;
   }
-  lVar8 = param_2->_padding_;
-  *plVar6 = param_2->_padding_;
-  plVar6[1] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x8;
-  plVar6[2] = *(longlong *)&(param_2->m_transformA).m_rotation;
-  plVar6[3] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x18;
-  plVar6[4] = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x10;
-  plVar6[5] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x28;
-  plVar6[6] = *(longlong *)&(param_2->m_transformA).m_rotation.field_0x20;
-  plVar6[7] = lVar8;
-  uVar2 = (param_2->m_transformA).m_translation.m_quad.m128_u64[1];
-  plVar6[8] = (param_2->m_transformA).m_translation.m_quad.m128_u64[0];
-  plVar6[9] = uVar2;
-  lVar8 = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x8;
-  plVar6[10] = *(longlong *)&(param_2->m_transformB).m_rotation;
-  plVar6[0xb] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x18;
-  plVar6[0xc] = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x10;
-  plVar6[0xd] = lVar8;
-  lVar8 = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x28;
-  plVar6[0xe] = *(longlong *)&(param_2->m_transformB).m_rotation.field_0x20;
-  plVar6[0xf] = lVar8;
-  uVar2 = (param_2->m_transformB).m_translation.m_quad.m128_u64[1];
-  plVar6[0x10] = (param_2->m_transformB).m_translation.m_quad.m128_u64[0];
-  plVar6[0x11] = uVar2;
+  lVar6 = source->_padding_;
+  *plVar5 = source->_padding_;
+  plVar5[1] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformA).m_rotation.field_0x8;
+  plVar5[2] = *(longlong *)&(source->m_transformA).m_rotation;
+  plVar5[3] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformA).m_rotation.field_0x18;
+  plVar5[4] = *(longlong *)&(source->m_transformA).m_rotation.field_0x10;
+  plVar5[5] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformA).m_rotation.field_0x28;
+  plVar5[6] = *(longlong *)&(source->m_transformA).m_rotation.field_0x20;
+  plVar5[7] = lVar6;
+  uVar2 = (source->m_transformA).m_translation.m_quad.m128_u64[1];
+  plVar5[8] = (source->m_transformA).m_translation.m_quad.m128_u64[0];
+  plVar5[9] = uVar2;
+  lVar6 = *(longlong *)&(source->m_transformB).m_rotation.field_0x8;
+  plVar5[10] = *(longlong *)&(source->m_transformB).m_rotation;
+  plVar5[0xb] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformB).m_rotation.field_0x18;
+  plVar5[0xc] = *(longlong *)&(source->m_transformB).m_rotation.field_0x10;
+  plVar5[0xd] = lVar6;
+  lVar6 = *(longlong *)&(source->m_transformB).m_rotation.field_0x28;
+  plVar5[0xe] = *(longlong *)&(source->m_transformB).m_rotation.field_0x20;
+  plVar5[0xf] = lVar6;
+  uVar2 = (source->m_transformB).m_translation.m_quad.m128_u64[1];
+  plVar5[0x10] = (source->m_transformB).m_translation.m_quad.m128_u64[0];
+  plVar5[0x11] = uVar2;
   return;
 }
 
 
 // 143098620  appendRuntimeManual  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/6dof/hkp6dofconstraintdata.cpp:973)
 
-void __cdecl `anonymous_namespace'::appendRuntimeManual(hkp6DofConstraintData *param_1,Enum param_2)
+void __cdecl `anonymous_namespace'::appendRuntimeManual(hkp6DofConstraintData *data,Enum rt)
 
 {
-  if (param_2 != MAX) {
-    param_1->m_resultToRuntime[(int)param_2] = param_1->m_numRuntimeElements;
-    param_1->m_numRuntimeElements = param_1->m_numRuntimeElements + 1;
-    param_1->m_resultIndexToAtomOffset[(int)param_2] = param_1->m_lastOffset;
+  if (rt != MAX) {
+    data->m_resultToRuntime[(int)rt] = data->m_numRuntimeElements;
+    data->m_numRuntimeElements = data->m_numRuntimeElements + 1;
+    data->m_resultIndexToAtomOffset[(int)rt] = data->m_lastOffset;
   }
   return;
 }
@@ -2923,27 +2913,27 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
   undefined8 uVar3;
   undefined2 uVar4;
   Enum EVar5;
-  Enum EVar6;
-  hkpAngFrictionConstraintAtom *phVar7;
-  hkpLinMotorConstraintAtom *phVar8;
-  Blueprints *pBVar9;
-  char cVar10;
-  int iVar11;
-  hkEnum<hkp6DofConstraintData::AxisMode,unsigned_char> *phVar12;
-  uchar uVar13;
-  hkBool *phVar14;
-  Enum EVar15;
-  longlong lVar16;
-  uint uVar17;
-  uchar *puVar18;
-  Blueprints *pBVar19;
-  hkpLinFrictionConstraintAtom *phVar20;
-  bool bVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
+  Enum rt;
+  hkpAngFrictionConstraintAtom *source;
+  hkpLinMotorConstraintAtom *source_00;
+  Blueprints *pBVar6;
+  char cVar7;
+  int iVar8;
+  hkEnum<hkp6DofConstraintData::AxisMode,unsigned_char> *phVar9;
+  uchar uVar10;
+  hkBool *phVar11;
+  Enum EVar12;
+  longlong lVar13;
+  uint uVar14;
+  uchar *puVar15;
+  Blueprints *pBVar16;
+  hkpLinFrictionConstraintAtom *source_01;
+  bool bVar17;
+  float fVar18;
+  float fVar19;
+  float fVar20;
+  float angle;
+  float angle_00;
   undefined1 auStack_1c8 [32];
   uchar local_1a8;
   Enum local_1a4;
@@ -3000,7 +2990,7 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
     this->m_resultIndexToAtomOffset[0x10] = -1;
     this->m_resultIndexToAtomOffset[0x11] = -1;
     this->m_resultIndexToAtomOffset[0x12] = -1;
-    iVar11 = 0;
+    iVar8 = 0;
     this->m_numRuntimeElements = 0;
     *(undefined8 *)(this->m_resultToRuntime + 0x12) = 0xffffffffffffffff;
     this->m_resultToRuntime[0] = -1;
@@ -3022,47 +3012,47 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
     this->m_resultToRuntime[0x10] = -1;
     this->m_resultToRuntime[0x11] = -1;
     hkMemHeapAllocator();
-    pBVar9 = &this->m_blueprints;
+    pBVar6 = &this->m_blueprints;
     *(undefined4 *)&(this->m_compiledAtoms).field_0x8 = 0;
     `anonymous_namespace'::appendAtom<hkpSetLocalTransformsConstraintAtom_const_>
               (this,&(this->m_blueprints).m_transforms,SET_TRANSFORMS,MAX);
     `anonymous_namespace'::appendAtom<hkpSetupStabilizationAtom_const_>
               (this,&(this->m_blueprints).m_setupStabilization,SETUP_STABILIZATION,MAX);
-    phVar12 = (this->m_blueprints).m_axisMode + 3;
-    uVar13 = phVar12->m_storage;
+    phVar9 = (this->m_blueprints).m_axisMode + 3;
+    uVar10 = phVar9->m_storage;
     local_1a4 = (uint)((this->m_blueprints).m_axisMode[5].m_storage == '\x02') +
                 (uint)((this->m_blueprints).m_axisMode[4].m_storage == '\x02');
-    uVar17 = (uVar13 == '\x02') + local_1a4;
-    local_1a8 = uVar13;
-    local_1a0 = uVar17;
-    if (uVar17 < 3) {
+    uVar14 = (uVar10 == '\x02') + local_1a4;
+    local_1a8 = uVar10;
+    local_1a0 = uVar14;
+    if (uVar14 < 3) {
       if ((this->m_blueprints).m_ragdollMotors.m_isEnabled.m_bool == '\0') {
-        puVar18 = &(this->m_blueprints).m_angFrictions[0].m_isEnabled;
-        phVar7 = (this->m_blueprints).m_angFrictions;
-        EVar15 = ANG_MOTOR_0;
+        puVar15 = &(this->m_blueprints).m_angFrictions[0].m_isEnabled;
+        source = (this->m_blueprints).m_angFrictions;
+        EVar12 = ANG_MOTOR_0;
         do {
-          if ((*puVar18 != '\0') && (phVar12->m_storage != '\x02')) {
+          if ((*puVar15 != '\0') && (phVar9->m_storage != '\x02')) {
             `anonymous_namespace'::appendAtom<hkpAngFrictionConstraintAtom_const_>
-                      (this,phVar7,iVar11 + ANG_FRICTION_X,EVar15);
+                      (this,source,iVar8 + ANG_FRICTION_X,EVar12);
           }
-          iVar11 = iVar11 + 1;
-          EVar15 = EVar15 + LIN_2;
-          phVar7 = phVar7 + 1;
-          puVar18 = puVar18 + 0x10;
-          phVar12 = phVar12 + 1;
-          uVar13 = local_1a8;
-          uVar17 = local_1a0;
-        } while ((int)EVar15 < 10);
+          iVar8 = iVar8 + 1;
+          EVar12 = EVar12 + LIN_2;
+          source = source + 1;
+          puVar15 = puVar15 + 0x10;
+          phVar9 = phVar9 + 1;
+          uVar10 = local_1a8;
+          uVar14 = local_1a0;
+        } while ((int)EVar12 < 10);
       }
       else {
         `anonymous_namespace'::appendAtom<hkpRagdollMotorConstraintAtom_const_>
                   (this,&(this->m_blueprints).m_ragdollMotors,RAGDOLL_MOTORS,ANG_MOTOR_0);
       }
     }
-    fVar23 = -1.0;
-    fVar24 = 0.0;
+    fVar19 = -1.0;
+    fVar20 = 0.0;
     uVar4 = local_198.m128_i16[3];
-    if (uVar17 == 3) {
+    if (uVar14 == 3) {
       local_198.m128_u64[0]._0_6_ = 0x3020100000d;
       local_198.m128_i32[2] = -0x40800000;
       local_198.m128_i32[3] = -0x40800000;
@@ -3075,7 +3065,7 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
       local_198.m128_i32[3] = -0x40800000;
       `anonymous_namespace'::appendAtom<hkpAngConstraintAtom>
                 (this,(hkpAngConstraintAtom *)&local_198,MAX,SWING0);
-      if (uVar13 == '\x01') {
+      if (uVar10 == '\x01') {
         `anonymous_namespace'::appendAtom<hkpTwistLimitConstraintAtom_const_>
                   (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT,TWIST);
       }
@@ -3085,20 +3075,20 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
       local_198.m128_i16[0] = 0xd;
       local_198.m128_i32[2] = -0x40800000;
       local_198.m128_i32[3] = -0x40800000;
-      if (uVar13 == '\x02') {
+      if (uVar10 == '\x02') {
         if (uVar1 == '\x02') {
-          cVar10 = '\x02';
+          cVar7 = '\x02';
           local_198.m128_u64[0]._0_6_ = 0x2020100000d;
           local_198.m128_u64[0] = CONCAT26(uVar4,local_198.m128_u64[0]._0_6_);
         }
         else {
-          cVar10 = '\x01';
+          cVar7 = '\x01';
           local_198.m128_u64[0]._0_6_ = 0x2010002000d;
           local_198.m128_u64[0] = CONCAT26(uVar4,local_198.m128_u64[0]._0_6_);
         }
       }
       else {
-        if (uVar13 == '\x01') {
+        if (uVar10 == '\x01') {
           `anonymous_namespace'::appendAtom<hkpTwistLimitConstraintAtom_const_>
                     (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT,TWIST);
         }
@@ -3107,64 +3097,64 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
         uVar2 = local_198.m128_i32[0];
         local_198.m128_i16[3] = SUB82(uVar3,6);
         local_198.m128_u64[0]._0_6_ = 0x10000000000;
-        cVar10 = (uVar1 == '\x02') + '\x01';
-        local_198.m128_i8[4] = cVar10;
+        cVar7 = (uVar1 == '\x02') + '\x01';
+        local_198.m128_i8[4] = cVar7;
         local_198.m128_u64[0]._0_5_ = CONCAT14(local_198.m128_i8[4],uVar2);
       }
       `anonymous_namespace'::appendAtom<hkpAngConstraintAtom>
                 (this,(hkpAngConstraintAtom *)&local_198,MAX,MAX);
-      if (uVar13 == '\x02') {
+      if (uVar10 == '\x02') {
         `anonymous_namespace'::appendRuntimeManual(this,TWIST);
       }
       `anonymous_namespace'::appendRuntimeManual(this,(uVar1 == '\x02') + SWING0);
-      if (pBVar9->m_axisMode[(ulonglong)(uVar1 == '\x02') + 4].m_storage == '\x01') {
-        bVar21 = uVar1 != '\x02';
+      if (pBVar6->m_axisMode[(ulonglong)(uVar1 == '\x02') + 4].m_storage == '\x01') {
+        bVar17 = uVar1 != '\x02';
         local_188.m128_i8[2] = '\x01';
         local_188.m128_u32[1] = local_188.m128_u32[1] & 0xffffff00;
         local_188.m128_i16[0] = 0xe;
-        lVar16 = 8;
-        if (!bVar21) {
-          lVar16 = 0x10;
+        lVar13 = 8;
+        if (!bVar17) {
+          lVar13 = 0x10;
         }
         local_174 = 0x3f800000;
-        local_188.m128_f32[2] = (float)*(undefined4 *)(pBVar9->m_axisMode + lVar16);
-        lVar16 = 0xc;
-        if (!bVar21) {
-          lVar16 = 0x14;
+        local_188.m128_f32[2] = (float)*(undefined4 *)(pBVar6->m_axisMode + lVar13);
+        lVar13 = 0xc;
+        if (!bVar17) {
+          lVar13 = 0x14;
         }
-        local_188.m128_f32[3] = (float)*(undefined4 *)(pBVar9->m_axisMode + lVar16);
+        local_188.m128_f32[3] = (float)*(undefined4 *)(pBVar6->m_axisMode + lVar13);
         local_178 = 0x3f4ccccd;
-        local_188.m128_i8[3] = cVar10;
+        local_188.m128_i8[3] = cVar7;
         `anonymous_namespace'::appendAtom<hkpAngLimitConstraintAtom>
-                  (this,(hkpAngLimitConstraintAtom *)&local_188,MAX,bVar21 + SWING0);
+                  (this,(hkpAngLimitConstraintAtom *)&local_188,MAX,bVar17 + SWING0);
       }
     }
     else {
-      if (uVar13 == '\x02') {
+      if (uVar10 == '\x02') {
         local_198.m128_u64[0]._0_6_ = 0x1020100000d;
         local_198.m128_i32[2] = -0x40800000;
         local_198.m128_i32[3] = -0x40800000;
         `anonymous_namespace'::appendAtom<hkpAngConstraintAtom>
                   (this,(hkpAngConstraintAtom *)&local_198,MAX,TWIST);
       }
-      else if (uVar13 == '\x01') {
+      else if (uVar10 == '\x01') {
         `anonymous_namespace'::appendAtom<hkpTwistLimitConstraintAtom_const_>
                   (this,&(this->m_blueprints).m_twistLimit,TWIST_LIMIT,TWIST);
       }
-      fVar22 = (this->m_blueprints).m_ellipticalMinMax[1];
-      fVar26 = (fVar22 + (this->m_blueprints).m_ellipticalMinMax[0]) * 0.5;
-      fVar25 = ((this->m_blueprints).m_ellipticalMinMax[2] +
-               (this->m_blueprints).m_ellipticalMinMax[3]) * 0.5;
-      if ((fVar26 != fVar24) || (fVar25 != fVar24)) {
+      fVar18 = (this->m_blueprints).m_ellipticalMinMax[1];
+      angle_00 = (fVar18 + (this->m_blueprints).m_ellipticalMinMax[0]) * 0.5;
+      angle = ((this->m_blueprints).m_ellipticalMinMax[2] +
+              (this->m_blueprints).m_ellipticalMinMax[3]) * 0.5;
+      if ((angle_00 != fVar20) || (angle != fVar20)) {
         hkQuaternionf::setAxisAngle
                   ((hkQuaternionf *)&local_188,
                    (hkVector4f *)
-                   &(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10,fVar26);
+                   &(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10,angle_00);
         hkRotationImpl<float>::set((hkRotationImpl<float> *)&local_a8,(hkQuaternionf *)&local_188);
         hkQuaternionf::setAxisAngle
                   ((hkQuaternionf *)&local_198,
                    (hkVector4f *)
-                   &(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20,fVar25);
+                   &(this->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20,angle);
         hkRotationImpl<float>::set((hkRotationImpl<float> *)&local_168,(hkQuaternionf *)&local_198);
         hkMatrix3Impl<float>::mul(&local_168,&local_a8);
         local_138.m_transformA.m_rotation._0_8_ =
@@ -3193,82 +3183,82 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
                    (hkMatrix3Impl<float> *)&(this->m_blueprints).m_transforms.m_transformB);
         `anonymous_namespace'::appendAtom<hkpSetLocalTransformsConstraintAtom>
                   (this,&local_138,MAX,MAX);
-        fVar22 = (this->m_blueprints).m_ellipticalMinMax[1];
+        fVar18 = (this->m_blueprints).m_ellipticalMinMax[1];
       }
-      (this->m_blueprints).m_ellipticalLimit.m_angle0 = fVar22 - fVar26;
+      (this->m_blueprints).m_ellipticalLimit.m_angle0 = fVar18 - angle_00;
       (this->m_blueprints).m_ellipticalLimit.m_angle1 =
-           (this->m_blueprints).m_ellipticalMinMax[3] - fVar25;
+           (this->m_blueprints).m_ellipticalMinMax[3] - angle;
       hkpEllipticalLimitConstraintAtom::makeStableByUsingConeAngle
                 (&(this->m_blueprints).m_ellipticalLimit,2.0);
       `anonymous_namespace'::appendAtom<hkpEllipticalLimitConstraintAtom_const_>
                 (this,&(this->m_blueprints).m_ellipticalLimit,ELLIPTICAL_LIMIT,SWING0);
-      if ((fVar26 != fVar24) || (fVar25 != fVar24)) {
+      if ((angle_00 != fVar20) || (angle != fVar20)) {
         `anonymous_namespace'::appendAtom<hkpSetLocalTransformsConstraintAtom_const_>
                   (this,&(this->m_blueprints).m_transforms,MAX,MAX);
       }
     }
-    if (((fVar24 == (this->m_blueprints).m_stiffSpring.m_maxLength) &&
-        ((this->m_blueprints).m_stiffSpring.m_springDamping < fVar24)) ||
+    if (((fVar20 == (this->m_blueprints).m_stiffSpring.m_maxLength) &&
+        ((this->m_blueprints).m_stiffSpring.m_springDamping < fVar20)) ||
        ((char)(((this->m_blueprints).m_axisMode[2].m_storage == '\x02') +
                ((this->m_blueprints).m_axisMode[1].m_storage == '\x02') +
-              (pBVar9->m_axisMode[0].m_storage == '\x02')) == '\x03')) {
+              (pBVar6->m_axisMode[0].m_storage == '\x02')) == '\x03')) {
       `anonymous_namespace'::appendAtom<hkpBallSocketConstraintAtom_const_>
                 (this,&(this->m_blueprints).m_ballSocket,BALL_SOCKET,LIN_0);
     }
     else {
       local_1a0 = 0;
-      phVar14 = &(this->m_blueprints).m_linearMotor0.m_isEnabled;
-      EVar15 = LIN_MOTOR_0;
+      phVar11 = &(this->m_blueprints).m_linearMotor0.m_isEnabled;
+      EVar12 = LIN_MOTOR_0;
       local_1a4 = LIN_MOTOR_0;
-      iVar11 = 0;
-      phVar8 = &(this->m_blueprints).m_linearMotor0;
-      pBVar19 = pBVar9;
-      local_198.m128_u64[0] = (ulong64)phVar14;
+      iVar8 = 0;
+      source_00 = &(this->m_blueprints).m_linearMotor0;
+      pBVar16 = pBVar6;
+      local_198.m128_u64[0] = (ulong64)phVar11;
       do {
-        if ((pBVar19->m_axisMode[0].m_storage != '\x02') && (phVar14->m_bool != '\0')) {
+        if ((pBVar16->m_axisMode[0].m_storage != '\x02') && (phVar11->m_bool != '\0')) {
           `anonymous_namespace'::appendAtom<hkpLinMotorConstraintAtom_const_>
-                    (this,phVar8,iVar11 + LINEAR_MOTOR0,EVar15);
+                    (this,source_00,iVar8 + LINEAR_MOTOR0,EVar12);
         }
-        iVar11 = iVar11 + 1;
-        EVar15 = EVar15 + LIN_2;
-        phVar8 = phVar8 + 1;
-        pBVar19 = (Blueprints *)(pBVar19->m_axisMode + 1);
-        phVar14 = phVar14 + 0x20;
-      } while ((int)EVar15 < 0x10);
+        iVar8 = iVar8 + 1;
+        EVar12 = EVar12 + LIN_2;
+        source_00 = source_00 + 1;
+        pBVar16 = (Blueprints *)(pBVar16->m_axisMode + 1);
+        phVar11 = phVar11 + 0x20;
+      } while ((int)EVar12 < 0x10);
       `anonymous_namespace'::appendAtom<hkpStiffSpringConstraintAtom_const_>
                 (this,&(this->m_blueprints).m_stiffSpring,STIFF_SPRING,LIN_LIMIT);
       uVar3 = local_198.m128_u64[0];
-      phVar20 = (this->m_blueprints).m_linearFriction;
-      EVar6 = LIN_0;
+      source_01 = (this->m_blueprints).m_linearFriction;
+      rt = LIN_0;
       local_188.m128_i16[0] = 7;
-      lVar16 = 0;
-      EVar15 = local_1a4;
-      local_188.m128_f32[1] = fVar23;
-      local_188.m128_f32[2] = fVar23;
+      lVar13 = 0;
+      EVar12 = local_1a4;
+      local_188.m128_f32[1] = fVar19;
+      local_188.m128_f32[2] = fVar19;
       do {
-        uVar13 = pBVar9->m_axisMode[0].m_storage;
-        if (uVar13 == '\x02') {
-          local_188.m128_i8[2] = (char)EVar6;
+        uVar10 = pBVar6->m_axisMode[0].m_storage;
+        if (uVar10 == '\x02') {
+          local_188.m128_i8[2] = (char)rt;
           `anonymous_namespace'::appendAtom<hkpLinConstraintAtom>
-                    (this,(hkpLinConstraintAtom *)&local_188,MAX,EVar6);
+                    (this,(hkpLinConstraintAtom *)&local_188,MAX,rt);
         }
-        else if (uVar13 == '\x01') {
+        else if (uVar10 == '\x01') {
           `anonymous_namespace'::appendAtom<hkpLinLimitConstraintAtom>
                     (this,(hkpLinLimitConstraintAtom *)
-                          (&(this->m_blueprints).m_linearLimits[0].field_0x0 + lVar16),
-                     EVar6 + LIN_MOTOR_0,EVar6);
+                          (&(this->m_blueprints).m_linearLimits[0].field_0x0 + lVar13),
+                     rt + LIN_MOTOR_0,rt);
         }
-        if ((fVar24 != phVar20->m_maxFrictionForce) &&
-           (((hkBool *)(lVar16 + uVar3))->m_bool == '\0')) {
+        if ((fVar20 != source_01->m_maxFrictionForce) &&
+           (((hkBool *)(lVar13 + uVar3))->m_bool == '\0')) {
           `anonymous_namespace'::appendAtom<hkpLinFrictionConstraintAtom_const_>
-                    (this,phVar20,EVar6 + LIN_MOTOR_1_INTERNAL,EVar15);
+                    (this,source_01,rt + LIN_MOTOR_1_INTERNAL,EVar12);
         }
-        EVar6 = EVar6 + LIN_1;
-        pBVar9 = (Blueprints *)(pBVar9->m_axisMode + 1);
-        lVar16 = lVar16 + 0x20;
-        phVar20 = phVar20 + 1;
-        EVar15 = EVar15 + LIN_2;
-      } while ((int)EVar15 < 0x10);
+        rt = rt + LIN_1;
+        pBVar6 = (Blueprints *)(pBVar6->m_axisMode + 1);
+        lVar13 = lVar13 + 0x20;
+        source_01 = source_01 + 1;
+        EVar12 = EVar12 + LIN_2;
+      } while ((int)EVar12 < 0x10);
     }
     EVar5 = RUNTIME_CHANGED;
   }
@@ -3280,8 +3270,8 @@ Enum __thiscall hkp6DofConstraintData::updateDirtyAtoms(hkp6DofConstraintData *t
 
 void __thiscall
 hkp6DofConstraintData::getAppliedLinearImpulse
-          (hkp6DofConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkp6DofConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
@@ -3291,23 +3281,23 @@ hkp6DofConstraintData::getAppliedLinearImpulse
   undefined1 auVar5 [16];
   
   phVar3 = &s_unusedSolverResults;
-  phVar4 = (hkpSolverResults *)(param_3 + (longlong)this->m_resultToRuntime[2] * 8);
+  phVar4 = (hkpSolverResults *)(runtimeIn + (longlong)this->m_resultToRuntime[2] * 8);
   if (this->m_resultToRuntime[2] < 0) {
     phVar4 = &s_unusedSolverResults;
   }
-  phVar2 = (hkpSolverResults *)(param_3 + (longlong)this->m_resultToRuntime[1] * 8);
+  phVar2 = (hkpSolverResults *)(runtimeIn + (longlong)this->m_resultToRuntime[1] * 8);
   if (this->m_resultToRuntime[1] < 0) {
     phVar2 = &s_unusedSolverResults;
   }
   if (-1 < this->m_resultToRuntime[0]) {
-    phVar3 = (hkpSolverResults *)(param_3 + (longlong)this->m_resultToRuntime[0] * 8);
+    phVar3 = (hkpSolverResults *)(runtimeIn + (longlong)this->m_resultToRuntime[0] * 8);
   }
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)phVar3->m_impulseApplied),0);
   auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)phVar2->m_impulseApplied),0x10);
   _Var1 = (__m128)vinsertps_avx(auVar5,ZEXT416((uint)phVar4->m_impulseApplied),0x20);
-  param_4->m_quad = _Var1;
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -3316,7 +3306,7 @@ hkp6DofConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkp6DofConstraintData::getAppliedImpulsesInSolverSpace
-          (hkp6DofConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkp6DofConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   int iVar1;
@@ -3329,19 +3319,19 @@ hkp6DofConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar5);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar5);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar5);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar5);
   iVar3 = -1;
   piVar2 = this->m_resultToRuntime;
-  param_2->m_motor = (Impulse)ZEXT1632(auVar5);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar5);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar5);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar5);
   lVar4 = 0x13;
   do {
     iVar1 = piVar2[-0x13];
     if ((-1 < iVar1) && (iVar3 != iVar1)) {
       hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
                 ((hkpConstraintAtom *)((longlong)iVar1 + *(longlong *)&this->m_compiledAtoms),
-                 (hkpSolverResults *)(param_1 + (longlong)*piVar2 * 8),param_2,local_res18,
+                 (hkpSolverResults *)(runtime + (longlong)*piVar2 * 8),impulseOut,local_res18,
                  local_res10);
       iVar3 = iVar1;
     }

@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BgSpaceship::AxisAngleToAngles(float param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl BgSpaceship::AxisAngleToAngles(float angle,vec3_t *axis,vec3_t *outAngles)
 
 {
   undefined1 auStack_68 [32];
@@ -14,9 +14,9 @@ void __cdecl BgSpaceship::AxisAngleToAngles(float param_1,vec3_t *param_2,vec3_t
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  AngleRadAxisToQuat(param_1 * 0.017453292,param_2,&local_48);
+  AngleRadAxisToQuat(angle * 0.017453292,axis,&local_48);
   QuatToAxis(&local_48,&local_38);
-  AxisToAngles(&local_38,param_3);
+  AxisToAngles(&local_38,outAngles);
   return;
 }
 
@@ -27,8 +27,7 @@ void __cdecl BgSpaceship::AxisAngleToAngles(float param_1,vec3_t *param_2,vec3_t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-BgSpaceship::DeltaAxis
-          (tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *param_3)
+BgSpaceship::DeltaAxis(tmat33_t<vec3_t> *start,tmat33_t<vec3_t> *end,tmat33_t<vec3_t> *outDeltaAxis)
 
 {
   undefined1 auStack_58 [32];
@@ -36,33 +35,32 @@ BgSpaceship::DeltaAxis
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  MatrixTranspose(param_1,&local_38);
-  MatrixMultiply(&local_38,param_2,param_3);
+  MatrixTranspose(start,&local_38);
+  MatrixMultiply(&local_38,end,outDeltaAxis);
   return;
 }
 
 
 // 14030A800  AxisToAxisAngle  (bgame/bg_spaceship.cpp:86)
 
-float __cdecl BgSpaceship::AxisToAxisAngle(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
+float __cdecl BgSpaceship::AxisToAxisAngle(tmat33_t<vec3_t> *axis,vec3_t *outAxisAngle)
 
 {
   float local_res18 [4];
   
-  MatrixToAngleRadAxis(param_1,param_2,local_res18);
+  MatrixToAngleRadAxis(axis,outAxisAngle,local_res18);
   return local_res18[0] * 57.295776;
 }
 
 
 // 14030A4B0  AngleBetweenVectors  (bgame/bg_spaceship.cpp:95)
 
-float __cdecl BgSpaceship::AngleBetweenVectors(vec3_t *param_1,vec3_t *param_2)
+float __cdecl BgSpaceship::AngleBetweenVectors(vec3_t *v0,vec3_t *v1)
 
 {
   float fVar1;
   
-  fVar1 = I_fclamp(param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-                   param_1->v[2] * param_2->v[2],-1.0,1.0);
+  fVar1 = I_fclamp(v0->v[1] * v1->v[1] + v0->v[0] * v1->v[0] + v0->v[2] * v1->v[2],-1.0,1.0);
   fVar1 = acosf(fVar1);
   return fVar1 * 57.295776;
 }
@@ -75,8 +73,7 @@ float __cdecl BgSpaceship::AngleBetweenVectors(vec3_t *param_1,vec3_t *param_2)
 
 void __cdecl
 BgSpaceship::AxisLerp
-          (tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,float param_3,
-          tmat33_t<vec3_t> *param_4)
+          (tmat33_t<vec3_t> *start,tmat33_t<vec3_t> *end,float fraction,tmat33_t<vec3_t> *outAxis)
 
 {
   undefined1 auStack_88 [32];
@@ -86,10 +83,10 @@ BgSpaceship::AxisLerp
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_88;
-  AxisToQuat(param_1,&local_58);
-  AxisToQuat(param_2,&local_68);
-  QuatSlerp(&local_58,&local_68,param_3,&local_48);
-  QuatToAxis(&local_48,param_4);
+  AxisToQuat(start,&local_58);
+  AxisToQuat(end,&local_68);
+  QuatSlerp(&local_58,&local_68,fraction,&local_48);
+  QuatToAxis(&local_48,outAxis);
   return;
 }
 
@@ -99,7 +96,7 @@ BgSpaceship::AxisLerp
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BgSpaceship::AngleLerp(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+void __cdecl BgSpaceship::AngleLerp(vec3_t *start,vec3_t *end,float fraction,vec3_t *outAngles)
 
 {
   undefined1 auStack_a8 [32];
@@ -110,11 +107,11 @@ void __cdecl BgSpaceship::AngleLerp(vec3_t *param_1,vec3_t *param_2,float param_
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_a8;
-  AnglesToQuat(param_1,&local_78);
-  AnglesToQuat(param_2,&local_88);
-  QuatSlerp(&local_78,&local_88,param_3,&local_68);
+  AnglesToQuat(start,&local_78);
+  AnglesToQuat(end,&local_88);
+  QuatSlerp(&local_78,&local_88,fraction,&local_68);
   QuatToAxis(&local_68,&local_58);
-  AxisToAngles(&local_58,param_4);
+  AxisToAngles(&local_58,outAngles);
   return;
 }
 
@@ -126,7 +123,7 @@ void __cdecl BgSpaceship::AngleLerp(vec3_t *param_1,vec3_t *param_2,float param_
 
 void __cdecl
 BgSpaceship::DeltaAnglesToAxisAngleVelocity
-          (vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+          (vec3_t *startAngles,vec3_t *endAngles,float frameTime,vec3_t *outAxisAngle)
 
 {
   float fVar1;
@@ -139,20 +136,20 @@ BgSpaceship::DeltaAnglesToAxisAngleVelocity
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_f8;
-  AnglesToAxis(param_1,&local_c0);
-  AnglesToAxis(param_2,&local_98);
+  AnglesToAxis(startAngles,&local_c0);
+  AnglesToAxis(endAngles,&local_98);
   MatrixTranspose(&local_c0,&local_70);
   MatrixMultiply(&local_70,&local_98,&local_48);
-  MatrixToAngleRadAxis(&local_48,param_4,local_c8);
-  if (param_3 <= 0.0) {
+  MatrixToAngleRadAxis(&local_48,outAxisAngle,local_c8);
+  if (frameTime <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_spaceship.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(frameTime > 0.0f)","%s");
   }
-  fVar1 = (local_c8[0] * 57.295776) / param_3;
-  param_4->v[0] = fVar1 * param_4->v[0];
-  param_4->v[2] = fVar1 * param_4->v[2];
-  param_4->v[1] = fVar1 * param_4->v[1];
+  fVar1 = (local_c8[0] * 57.295776) / frameTime;
+  outAxisAngle->v[0] = fVar1 * outAxisAngle->v[0];
+  outAxisAngle->v[2] = fVar1 * outAxisAngle->v[2];
+  outAxisAngle->v[1] = fVar1 * outAxisAngle->v[1];
   return;
 }
 
@@ -160,7 +157,7 @@ BgSpaceship::DeltaAnglesToAxisAngleVelocity
 // 14030A650  AxisAngleToPerAngleVelocity  (bgame/bg_spaceship.cpp:155)
 
 float __cdecl
-BgSpaceship::AxisAngleToPerAngleVelocity(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3)
+BgSpaceship::AxisAngleToPerAngleVelocity(tmat33_t<vec3_t> *axis,vec3_t *axisAngle,vec3_t *outVel)
 
 {
   float fVar1;
@@ -170,9 +167,9 @@ BgSpaceship::AxisAngleToPerAngleVelocity(tmat33_t<vec3_t> *param_1,vec3_t *param
   float fVar5;
   float fVar6;
   
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
-  fVar3 = param_2->v[2];
+  fVar1 = axisAngle->v[0];
+  fVar2 = axisAngle->v[1];
+  fVar3 = axisAngle->v[2];
   fVar6 = SQRT(fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3);
   auVar4 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT416(0x80000000),2);
   auVar4 = vblendvps_avx(ZEXT416((uint)fVar6),SUB6416(ZEXT464(0x3f800000),0),auVar4);
@@ -180,15 +177,12 @@ BgSpaceship::AxisAngleToPerAngleVelocity(tmat33_t<vec3_t> *param_1,vec3_t *param
   fVar1 = fVar1 * fVar5;
   fVar2 = fVar2 * fVar5;
   fVar3 = fVar3 * fVar5;
-  param_3->v[2] =
-       (fVar2 * (param_1->_s_1).row0.v[1] + fVar1 * *(float *)param_1 +
-       fVar3 * (param_1->_s_1).row0.v[2]) * fVar6;
-  param_3->v[0] =
-       (fVar2 * (param_1->_s_1).row1.v[1] + fVar1 * param_1->m[1].v[0] +
-       fVar3 * (param_1->_s_1).row1.v[2]) * fVar6;
-  param_3->v[1] =
-       (fVar2 * (param_1->_s_1).row2.v[1] + fVar1 * param_1->m[2].v[0] +
-       fVar3 * (param_1->_s_1).row2.v[2]) * fVar6;
+  outVel->v[2] = (fVar2 * (axis->_s_1).row0.v[1] + fVar1 * *(float *)axis +
+                 fVar3 * (axis->_s_1).row0.v[2]) * fVar6;
+  outVel->v[0] = (fVar2 * (axis->_s_1).row1.v[1] + fVar1 * axis->m[1].v[0] +
+                 fVar3 * (axis->_s_1).row1.v[2]) * fVar6;
+  outVel->v[1] = (fVar2 * (axis->_s_1).row2.v[1] + fVar1 * axis->m[2].v[0] +
+                 fVar3 * (axis->_s_1).row2.v[2]) * fVar6;
   return fVar6;
 }
 

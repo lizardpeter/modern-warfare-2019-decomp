@@ -3,7 +3,7 @@
 // 1437B96E0  mp_grow  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_grow.c:20)
 // global ltc_realloc 148741548 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64 * (8)
 
-int __cdecl mp_grow(mp_int *param_1,int param_2)
+int __cdecl mp_grow(mp_int *a,int size)
 
 {
   int iVar1;
@@ -13,28 +13,28 @@ int __cdecl mp_grow(mp_int *param_1,int param_2)
   longlong lVar5;
   int iVar6;
   
-  if (param_1->alloc < param_2) {
-    uVar4 = param_2 & 0x8000001f;
+  if (a->alloc < size) {
+    uVar4 = size & 0x8000001f;
     if ((int)uVar4 < 0) {
       uVar4 = (uVar4 - 1 | 0xffffffe0) + 1;
     }
-    iVar6 = param_2 + (0x40 - uVar4);
-    puVar2 = (*ltc_realloc)(param_1->dp,(longlong)iVar6 << 2);
+    iVar6 = size + (0x40 - uVar4);
+    puVar2 = (*ltc_realloc)(a->dp,(longlong)iVar6 << 2);
     if (puVar2 == (uint *)0x0) {
       return -2;
     }
-    param_1->dp = puVar2;
-    iVar1 = param_1->alloc;
+    a->dp = puVar2;
+    iVar1 = a->alloc;
     uVar3 = (ulonglong)iVar1;
-    param_1->alloc = iVar6;
+    a->alloc = iVar6;
     if (iVar1 < iVar6) {
       lVar5 = uVar3 * 4;
       do {
         uVar4 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar4;
-        *(undefined4 *)(lVar5 + (longlong)param_1->dp) = 0;
+        *(undefined4 *)(lVar5 + (longlong)a->dp) = 0;
         lVar5 = lVar5 + 4;
-      } while ((int)uVar4 < param_1->alloc);
+      } while ((int)uVar4 < a->alloc);
     }
   }
   return 0;

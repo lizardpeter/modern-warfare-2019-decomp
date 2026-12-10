@@ -16,14 +16,13 @@ bdDTLSError * __thiscall bdDTLSError::bdDTLSError(bdDTLSError *this)
 // 143762E60  bdDTLSError  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlserror.cpp:22)
 
 bdDTLSError * __thiscall
-bdDTLSError::bdDTLSError
-          (bdDTLSError *this,ushort param_1,bdDTLSErrorType param_2,bdSecurityID *param_3)
+bdDTLSError::bdDTLSError(bdDTLSError *this,ushort vtag,bdDTLSErrorType etype,bdSecurityID *secID)
 
 {
-  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_ERROR,param_1,0);
+  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_ERROR,vtag,0);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_etype = param_2;
-  bdSecurityID::bdSecurityID(&this->m_secID,param_3);
+  this->m_etype = etype;
+  bdSecurityID::bdSecurityID(&this->m_secID,secID);
   return this;
 }
 
@@ -43,7 +42,7 @@ void __thiscall bdDTLSError::~bdDTLSError(bdDTLSError *this)
 // 143763190  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlserror.cpp:33)
 
 bool __thiscall
-bdDTLSError::serialize(bdDTLSError *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSError::serialize(bdDTLSError *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   uint uVar1;
@@ -51,14 +50,14 @@ bdDTLSError::serialize(bdDTLSError *this,void *param_1,uint param_2,uint param_3
   bool bVar3;
   uint uVar4;
   
-  *param_4 = param_3;
-  bVar3 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar3 = bdDTLSHeader::serialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   bVar2 = this->m_etype;
   if (!bVar3) goto LAB_143763273;
-  uVar1 = *param_4;
+  uVar1 = *newOffset;
   uVar4 = uVar1 + 1;
-  *param_4 = uVar4;
-  if ((param_2 < uVar4) && (param_1 != (void *)0x0)) {
+  *newOffset = uVar4;
+  if ((size < uVar4) && (data != (void *)0x0)) {
     bVar3 = false;
   }
   else {
@@ -67,24 +66,24 @@ bdDTLSError::serialize(bdDTLSError *this,void *param_1,uint param_2,uint param_3
   bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_143763241:
-    if (param_2 < uVar4) goto LAB_143763245;
+    if (size < uVar4) goto LAB_143763245;
   }
   else {
-    if (uVar4 <= param_2) {
-      *(char *)((longlong)param_1 + (ulonglong)uVar1) = (char)bVar2;
+    if (uVar4 <= size) {
+      *(char *)((longlong)data + (ulonglong)uVar1) = (char)bVar2;
       goto LAB_143763241;
     }
 LAB_143763245:
-    if (param_1 != (void *)0x0) goto LAB_143763273;
+    if (data != (void *)0x0) goto LAB_143763273;
   }
-  bVar3 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8);
+  bVar3 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_secID,8);
   if (bVar3) {
     return true;
   }
 LAB_143763273:
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -92,7 +91,7 @@ LAB_143763273:
 // 143763010  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlserror.cpp:54)
 
 bool __thiscall
-bdDTLSError::deserialize(bdDTLSError *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSError::deserialize(bdDTLSError *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   uint uVar1;
@@ -100,25 +99,25 @@ bdDTLSError::deserialize(bdDTLSError *this,void *param_1,uint param_2,uint param
   byte bVar3;
   uint uVar4;
   
-  *param_4 = param_3;
-  bVar2 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar2 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   bVar3 = 0xff;
   if (bVar2) {
-    uVar1 = *param_4;
+    uVar1 = *newOffset;
     uVar4 = uVar1 + 1;
-    *param_4 = uVar4;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar4) {
+    *newOffset = uVar4;
+    if (data != (void *)0x0) {
+      if (size < uVar4) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        bVar3 = *(byte *)((ulonglong)uVar1 + (longlong)param_1);
+        bVar3 = *(byte *)((ulonglong)uVar1 + (longlong)data);
       }
     }
-    if ((uVar4 <= param_2) || (param_1 == (void *)0x0)) {
+    if ((uVar4 <= size) || (data == (void *)0x0)) {
       bVar2 = true;
       goto LAB_1437630ca;
     }
@@ -127,11 +126,10 @@ bdDTLSError::deserialize(bdDTLSError *this,void *param_1,uint param_2,uint param
 LAB_1437630ca:
   this->m_etype = (uint)bVar3;
   if ((bVar2) &&
-     (bVar2 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8), bVar2))
-  {
+     (bVar2 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&this->m_secID,8), bVar2)) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -147,10 +145,10 @@ bdDTLSErrorType __thiscall bdDTLSError::getEtype(bdDTLSError *this)
 
 // 143763180  getSecID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlserror.cpp:78)
 
-void __thiscall bdDTLSError::getSecID(bdDTLSError *this,bdSecurityID *param_1)
+void __thiscall bdDTLSError::getSecID(bdDTLSError *this,bdSecurityID *secID)
 
 {
-  *(undefined8 *)param_1->ab = *(undefined8 *)(this->m_secID).ab;
+  *(undefined8 *)secID->ab = *(undefined8 *)(this->m_secID).ab;
   return;
 }
 

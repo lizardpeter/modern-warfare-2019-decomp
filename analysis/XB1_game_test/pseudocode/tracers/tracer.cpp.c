@@ -43,7 +43,8 @@
 
 void __cdecl
 Tracer_Spawn_ApplyOverrides
-          (LocalClientNum_t param_1,int param_2,Weapon *param_3,bool param_4,TracerInfo *param_5)
+          (LocalClientNum_t localClientNum,int instigatorEntNum,Weapon *weapon,bool isAlternate,
+          TracerInfo *tracer)
 
 {
   CgStatic *pCVar1;
@@ -55,13 +56,13 @@ Tracer_Spawn_ApplyOverrides
   characterInfo_t *pcVar6;
   bitarray<64> local_58;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)instigatorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(unsigned)( instigatorEntNum ) < (unsigned)( ( 2048 ) )",
                        "instigatorEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_5 == (TracerInfo *)0x0) {
+  if (tracer == (TracerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(tracer)","%s");
@@ -73,22 +74,22 @@ Tracer_Spawn_ApplyOverrides
                        "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                       );
   }
-  pCVar1 = CgStatic::ms_cgameStaticsArray[(int)param_1];
-  pcVar5 = CG_GetEntity(param_1,param_2);
+  pCVar1 = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
+  pcVar5 = CG_GetEntity(localClientNum,instigatorEntNum);
   if ((pcVar5->flags & 1) != 0) {
     bVar3 = BG_IsCharacterEntity(&pcVar5->nextState);
     if (bVar3) {
@@ -100,11 +101,11 @@ Tracer_Spawn_ApplyOverrides
       }
       cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
       if (cVar4 == '\0') {
-        pcVar6 = CgGlobalsSP::GetCharacterInfo(this,param_2);
+        pcVar6 = CgGlobalsSP::GetCharacterInfo(this,instigatorEntNum);
       }
       else {
         if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            (uint)param_2) {
+            (uint)instigatorEntNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0xc,ASSERT_TYPE_ASSERT,
@@ -114,7 +115,7 @@ Tracer_Spawn_ApplyOverrides
                             );
         }
         pcVar6 = (characterInfo_t *)
-                 ((longlong)param_2 * 0x39c8 +
+                 ((longlong)instigatorEntNum * 0x39c8 +
                  *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
       if ((pcVar6 != (characterInfo_t *)0x0) && (pcVar6->infoValid != 0)) {
@@ -134,18 +135,18 @@ LAB_14277e475:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_tracer_explosiveOverride);
   if ((pdVar2->current).enabled != false) {
-    bVar3 = BG_WeaponBulletFire_ExplodeOnImpact(local_58,param_3,param_4);
+    bVar3 = BG_WeaponBulletFire_ExplodeOnImpact(local_58,weapon,isAlternate);
     if (bVar3) {
       Dvar_GetVec4_Internal_DebugName
-                (DVARVEC4_tracer_explosiveColor1,"tracer_explosiveColor1",param_5->colors);
+                (DVARVEC4_tracer_explosiveColor1,"tracer_explosiveColor1",tracer->colors);
       Dvar_GetVec4_Internal_DebugName
-                (DVARVEC4_tracer_explosiveColor2,"tracer_explosiveColor2",param_5->colors + 1);
+                (DVARVEC4_tracer_explosiveColor2,"tracer_explosiveColor2",tracer->colors + 1);
       Dvar_GetVec4_Internal_DebugName
-                (DVARVEC4_tracer_explosiveColor3,"tracer_explosiveColor3",param_5->colors + 2);
+                (DVARVEC4_tracer_explosiveColor3,"tracer_explosiveColor3",tracer->colors + 2);
       Dvar_GetVec4_Internal_DebugName
-                (DVARVEC4_tracer_explosiveColor4,"tracer_explosiveColor4",param_5->colors + 3);
+                (DVARVEC4_tracer_explosiveColor4,"tracer_explosiveColor4",tracer->colors + 3);
       Dvar_GetVec4_Internal_DebugName
-                (DVARVEC4_tracer_explosiveColor5,"tracer_explosiveColor5",param_5->colors + 4);
+                (DVARVEC4_tracer_explosiveColor5,"tracer_explosiveColor5",tracer->colors + 4);
       pdVar2 = DVARFLT_tracer_explosiveWidth;
       if (DVARFLT_tracer_explosiveWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -154,7 +155,7 @@ LAB_14277e475:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_tracer_explosiveWidth);
-      param_5->width = (float)(pdVar2->current).integer;
+      tracer->width = (float)(pdVar2->current).integer;
     }
   }
   return;
@@ -213,8 +214,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
 void __cdecl
-Tracer_Spawn(LocalClientNum_t param_1,int param_2,bitarray<64> *param_3,vec3_t *param_4,
-            vec3_t *param_5,int param_6,Weapon *param_7,bool param_8,int param_9)
+Tracer_Spawn(LocalClientNum_t localClientNum,int bulletId,bitarray<64> *r_perks,vec3_t *pstart,
+            vec3_t *pend,int instigatorEntNum,Weapon *weapon,bool isAlternate,int spawnDelay)
 
 {
   ushort uVar1;
@@ -242,32 +243,32 @@ Tracer_Spawn(LocalClientNum_t param_1,int param_2,bitarray<64> *param_3,vec3_t *
   undefined1 auVar16 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_558;
-  if (0x7ff < (uint)param_6) {
+  if (0x7ff < (uint)instigatorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(unsigned)( instigatorEntNum ) < (unsigned)( ( 2048 ) )",
                        "instigatorEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_9 < 0) {
+  if (spawnDelay < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"( 0 ) <= ( spawnDelay )","%s <= %s\n\t%i, %i");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   iVar12 = (pcVar7->predictedPlayerState).clientNum;
-  if (param_6 == iVar12) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (instigatorEntNum == iVar12) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
     bVar6 = BG_IsThirdPersonMode
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                        &pcVar7->predictedPlayerState);
     if ((!bVar6) && (pcVar7->renderingThirdPerson == 0)) {
       bVar6 = true;
@@ -276,12 +277,12 @@ Tracer_Spawn(LocalClientNum_t param_1,int param_2,bitarray<64> *param_3,vec3_t *
   }
   bVar6 = false;
 LAB_14277d7dd:
-  local_4e0[0]._0_4_ = param_4->v[0];
-  local_4e0[0]._4_4_ = param_4->v[1];
-  local_4e0[0]._8_4_ = param_4->v[2];
-  fVar17 = param_5->v[0] - (float)local_4e0[0]._0_4_;
-  fVar18 = param_5->v[1] - (float)local_4e0[0]._4_4_;
-  fVar19 = param_5->v[2] - (float)local_4e0[0]._8_4_;
+  local_4e0[0]._0_4_ = pstart->v[0];
+  local_4e0[0]._4_4_ = pstart->v[1];
+  local_4e0[0]._8_4_ = pstart->v[2];
+  fVar17 = pend->v[0] - (float)local_4e0[0]._0_4_;
+  fVar18 = pend->v[1] - (float)local_4e0[0]._4_4_;
+  fVar19 = pend->v[2] - (float)local_4e0[0]._8_4_;
   auVar15 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar17 * fVar17 + fVar19 * fVar19));
   auVar16 = ZEXT1664(auVar15);
   auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
@@ -290,7 +291,7 @@ LAB_14277d7dd:
   fVar17 = fVar17 * fVar14;
   fVar18 = fVar18 * fVar14;
   fVar19 = fVar19 * fVar14;
-  if (param_9 < 1) {
+  if (spawnDelay < 1) {
     pdVar5 = DCONST_DVARFLT_tracer_muzzleOffsetWorldmodel;
     if (bVar6) {
       pdVar5 = DCONST_DVARFLT_tracer_muzzleOffsetViewmodel;
@@ -304,13 +305,13 @@ LAB_14277d7dd:
     fVar14 = auVar16._0_4_ - (pdVar5->current).value;
     auVar16 = ZEXT464((uint)fVar14);
     fVar14 = -fVar14;
-    local_4e0[0]._0_4_ = fVar17 * fVar14 + param_5->v[0];
-    local_4e0[0]._4_4_ = fVar18 * fVar14 + param_5->v[1];
-    local_4e0[0]._8_4_ = fVar19 * fVar14 + param_5->v[2];
+    local_4e0[0]._0_4_ = fVar17 * fVar14 + pend->v[0];
+    local_4e0[0]._4_4_ = fVar18 * fVar14 + pend->v[1];
+    local_4e0[0]._8_4_ = fVar19 * fVar14 + pend->v[2];
   }
   fVar14 = 0.0;
   if (0.0 < auVar16._0_4_) {
-    uVar1 = param_7->weaponIdx;
+    uVar1 = weapon->weaponIdx;
     if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -343,9 +344,9 @@ LAB_14277d7dd:
         return;
       }
     }
-    pTVar8 = BG_TracerType(*(bitarray<64> *)param_3->array,param_7,param_8);
+    pTVar8 = BG_TracerType(*(bitarray<64> *)r_perks->array,weapon,isAlternate);
     if (pTVar8 == (TracerDef *)0x0) {
-      BG_GetWeaponName(param_7,local_4c8,0x400);
+      BG_GetWeaponName(weapon,local_4c8,0x400);
       Com_PrintWarning(0x11,"WARNING: Tracer_Spawn using default Tracer for weapon \"%s\".\n");
       pTVar8 = cgMedia.tracerDefault;
       if (cgMedia.tracerDefault == (TracerDef *)0x0) {
@@ -354,7 +355,7 @@ LAB_14277d7dd:
                            ASSERT_TYPE_SANITY,"( tracerDef )","%s");
       }
     }
-    plVar9 = CG_AllocLocalEntity(param_1);
+    plVar9 = CG_AllocLocalEntity(localClientNum);
     if (plVar9 == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x90,
@@ -362,12 +363,12 @@ LAB_14277d7dd:
     }
     plVar9->leType = LE_MOVING_TRACER;
     (plVar9->u).tracer.clipDist = auVar16._0_4_;
-    *(uint *)((longlong)&plVar9->u + 0xd4) = (uint)(param_6 == iVar12);
+    *(uint *)((longlong)&plVar9->u + 0xd4) = (uint)(instigatorEntNum == iVar12);
     (plVar9->u).tracer.length = pTVar8->beamLength;
     (plVar9->u).tracer.width = pTVar8->beamWidth;
     (plVar9->u).tracer.screwDist = pTVar8->screwDist;
     (plVar9->u).tracer.screwRadius = pTVar8->screwRadius;
-    (plVar9->u).tracer.bulletId = param_2;
+    (plVar9->u).tracer.bulletId = bulletId;
     *(undefined1 *)((longlong)&(plVar9->u).laser.cache.lastCurve.p0 + 8) = 0;
     pMVar2 = pTVar8->material;
     (plVar9->u).tracer.material = pMVar2;
@@ -408,7 +409,7 @@ LAB_14277d7dd:
     iVar12 = pcVar7->time;
     if (pTVar8->fadeOverTime == false) {
       fVar14 = (auVar16._0_4_ + pTVar8->beamLength) * (-1000.0 / pTVar8->speed);
-      iVar12 = iVar12 + param_9;
+      iVar12 = iVar12 + spawnDelay;
     }
     else {
       (plVar9->u).tracer.isInstantaneousBeam = 1;
@@ -449,7 +450,8 @@ LAB_14277d7dd:
                          "( !IS_NAN( ( le->pos.trDelta )[0] ) && !IS_NAN( ( le->pos.trDelta )[1] ) && !IS_NAN( ( le->pos.trDelta )[2] ) )"
                          ,"%s");
     }
-    Tracer_Spawn_ApplyOverrides(param_1,param_6,param_7,param_8,&(plVar9->u).tracer);
+    Tracer_Spawn_ApplyOverrides
+              (localClientNum,instigatorEntNum,weapon,isAlternate,&(plVar9->u).tracer);
     pdVar5 = DVARBOOL_tracer_debugDraw;
     if (DVARBOOL_tracer_debugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -458,7 +460,7 @@ LAB_14277d7dd:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_tracer_debugDraw);
     if ((pdVar5->current).enabled != false) {
-      CG_DebugLine(local_4e0,param_5,&colorYellow,0,300);
+      CG_DebugLine(local_4e0,pend,&colorYellow,0,300);
     }
   }
   return;
@@ -491,8 +493,8 @@ LAB_14277d7dd:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,
-                  TracerDrawFlags param_5,TracerInfo *param_6,void *param_7)
+Tracer_Draw_Legacy(vec3_t *start,vec3_t *finish,vec3_t *dir,float alphaScale,
+                  TracerDrawFlags drawFlags,TracerInfo *tracer,void *data)
 
 {
   vec4_t vVar1;
@@ -517,9 +519,9 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
   
   pdVar6 = DVARBOOL_tracer_debugDraw;
   local_88 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (1e-06 < (param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-              (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]) +
-              (param_2->v[2] - param_1->v[2]) * (param_2->v[2] - param_1->v[2])) {
+  if (1e-06 < (finish->v[1] - start->v[1]) * (finish->v[1] - start->v[1]) +
+              (finish->v[0] - start->v[0]) * (finish->v[0] - start->v[0]) +
+              (finish->v[2] - start->v[2]) * (finish->v[2] - start->v[2])) {
     if (DVARBOOL_tracer_debugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -527,20 +529,20 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_tracer_debugDraw);
     if ((pdVar6->current).enabled != false) {
-      CG_DebugLine(param_1,param_2,&colorRed,1,1);
+      CG_DebugLine(start,finish,&colorRed,1,1);
     }
     pdVar6 = DVARFLT_tracer_thermalWidthMult;
-    if (param_6 == (TracerInfo *)0x0) {
+    if (tracer == (TracerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0xea,
                          ASSERT_TYPE_ASSERT,"(tracer)","%s");
     }
-    local_108._20_4_ = param_2->v[1];
-    local_108._16_4_ = param_2->v[0];
-    local_108._24_4_ = param_2->v[2];
-    local_108._8_4_ = param_1->v[1];
-    local_108._12_4_ = param_1->v[2];
-    local_108._4_4_ = param_1->v[0];
+    local_108._20_4_ = finish->v[1];
+    local_108._16_4_ = finish->v[0];
+    local_108._24_4_ = finish->v[2];
+    local_108._8_4_ = start->v[1];
+    local_108._12_4_ = start->v[2];
+    local_108._4_4_ = start->v[0];
     fVar10 = SQRT(((float)local_108._20_4_ - (float)local_108._8_4_) *
                   ((float)local_108._20_4_ - (float)local_108._8_4_) +
                   ((float)local_108._16_4_ - (float)local_108._4_4_) *
@@ -555,8 +557,8 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0xf3,
                          ASSERT_TYPE_SANITY,"( ( length > 0.f ) )","( length ) = %g");
     }
-    auVar8 = ZEXT464((uint)param_6->width);
-    if ((param_5 & TRACER_DRAW_FLAG_THERMAL) != TRACER_DRAW_FLAG_NONE) {
+    auVar8 = ZEXT464((uint)tracer->width);
+    if ((drawFlags & TRACER_DRAW_FLAG_THERMAL) != TRACER_DRAW_FLAG_NONE) {
       if (DVARFLT_tracer_thermalWidthMult == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -568,7 +570,7 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
     }
     pdVar6 = DVARFLT_tracer_firstPersonMaxWidth;
     local_108._28_4_ = auVar8._0_4_;
-    if (param_6->isClientEmitter != 0) {
+    if (tracer->isClientEmitter != 0) {
       if (DVARFLT_tracer_firstPersonMaxWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -586,20 +588,20 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
                          ASSERT_TYPE_SANITY,"( ( width > 0.f ) )","( width ) = %g");
     }
     local_98 = cgMedia.tracerThermalOverrideMat;
-    if ((param_5 & TRACER_DRAW_FLAG_THERMAL) == TRACER_DRAW_FLAG_NONE) {
-      local_98 = param_6->material;
+    if ((drawFlags & TRACER_DRAW_FLAG_THERMAL) == TRACER_DRAW_FLAG_NONE) {
+      local_98 = tracer->material;
     }
     if (local_98 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x107,
                          ASSERT_TYPE_SANITY,"( beam.material )","%s");
     }
-    if (param_6->screwDist <= fVar9) {
+    if (tracer->screwDist <= fVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x109,
                          ASSERT_TYPE_ASSERT,"(tracer->screwDist > 0.0f)","%s");
     }
-    iVar7 = (int)((8.0 / param_6->screwDist) * fVar10);
+    iVar7 = (int)((8.0 / tracer->screwDist) * fVar10);
     if (0xff < iVar7) {
       iVar7 = 0xff;
     }
@@ -613,8 +615,8 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
                          ASSERT_TYPE_SANITY,"( ( beam.segmentCount > 0 ) )",
                          "( beam.segmentCount ) = %i");
     }
-    local_90 = (FxBeam_u_120)param_6->screwRadius;
-    if (param_6->isClientEmitter != 0) {
+    local_90 = (FxBeam_u_120)tracer->screwRadius;
+    if (tracer->isClientEmitter != 0) {
       if (DVARFLT_tracer_firstPersonMaxScrewRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -625,27 +627,27 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
       auVar4 = vminss_avx(ZEXT416((pdVar6->current).unsignedInt),ZEXT416((uint)local_90));
       local_90 = auVar4._0_4_;
     }
-    auVar2 = *(undefined1 (*) [32])param_6->colors;
-    auVar3 = *(undefined1 (*) [32])(param_6->colors + 2);
-    vVar1 = param_6->colors[4];
+    auVar2 = *(undefined1 (*) [32])tracer->colors;
+    auVar3 = *(undefined1 (*) [32])(tracer->colors + 2);
+    vVar1 = tracer->colors[4];
     auStack_d8._12_4_ = auVar2._28_4_;
-    fVar9 = param_4 * (float)auStack_d8._12_4_;
+    fVar9 = alphaScale * (float)auStack_d8._12_4_;
     auVar4 = vshufps_avx(auVar2._0_16_,auVar2._0_16_,0xff);
     auStack_d8 = auVar2._16_16_;
     local_108._32_12_ = auVar2._0_12_;
-    local_108._44_4_ = auVar4._0_4_ * param_4;
+    local_108._44_4_ = auVar4._0_4_ * alphaScale;
     auVar4 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,0xff);
     auVar5 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
     auStack_b8 = auVar3._16_16_;
     local_c8._0_12_ = auVar3._0_12_;
-    local_c8._12_4_ = auVar4._0_4_ * param_4;
+    local_c8._12_4_ = auVar4._0_4_ * alphaScale;
     auVar2 = _local_c8;
     auStack_d8._12_4_ = fVar9;
     auStack_b8._12_4_ = auVar3._28_4_;
     local_a8._0_12_ = (undefined1  [12])vVar1.xyz;
-    local_a8._12_4_ = auVar5._0_4_ * param_4;
+    local_a8._12_4_ = auVar5._0_4_ * alphaScale;
     _local_c8 = auVar2._0_28_;
-    auStack_b8._12_4_ = param_4 * (float)auStack_b8._12_4_;
+    auStack_b8._12_4_ = alphaScale * (float)auStack_b8._12_4_;
     FX_Beam_Add((FxBeam *)local_108);
   }
   return;
@@ -686,8 +688,8 @@ Tracer_Draw_Legacy(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
 
 void __cdecl
 Tracer_Draw_ParticleSystem
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,TracerDrawFlags param_5,
-          TracerInfo *param_6,void *param_7)
+          (vec3_t *start,vec3_t *finish,vec3_t *dir,float alphaScale,TracerDrawFlags drawFlags,
+          TracerInfo *tracer,void *data)
 
 {
   undefined1 auVar1 [16];
@@ -698,13 +700,14 @@ Tracer_Draw_ParticleSystem
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  LocalClientNum_t LVar9;
+  LocalClientNum_t localClientNum;
+  ParticleSystemHandle PVar9;
   ParticleSystemHandle PVar10;
-  ParticleSystemHandle PVar11;
-  cg_t *pcVar12;
+  cg_t *pcVar11;
   ParticleSystem *this;
+  ParticleSystem *pPVar12;
   ParticleSystem *pPVar13;
-  ParticleSystem *pPVar14;
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
@@ -716,8 +719,7 @@ Tracer_Draw_ParticleSystem
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [64];
+  undefined1 auVar26 [64];
   undefined1 auStackY_158 [32];
   undefined8 uStack_f4;
   undefined1 local_f8 [16];
@@ -737,67 +739,67 @@ Tracer_Draw_ParticleSystem
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_6 == (TracerInfo *)0x0) {
+  if (tracer == (TracerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"(tracer)","%s");
   }
-  if (param_6->particleSystemDef != (ParticleSystemDef *)0x0) {
-    if (param_7 != (void *)0x0) {
-      pPVar13 = (ParticleSystem *)0x0;
-      if (*(char *)((longlong)param_7 + 0x49852) == '\0') {
-        param_6->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (tracer->particleSystemDef != (ParticleSystemDef *)0x0) {
+    if (data != (void *)0x0) {
+      pPVar12 = (ParticleSystem *)0x0;
+      if (*(char *)((longlong)data + 0x49852) == '\0') {
+        tracer->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
       }
       else {
-        LVar9 = *(LocalClientNum_t *)((longlong)param_7 + 0x4984c);
-        if (((param_5 >> 1 & 1) == 0) && (param_6->particleSystem == PARTICLE_SYSTEM_INVALID_HANDLE)
-           ) {
-          auVar17._4_8_ = uStack_f4;
-          auVar17._0_4_ = param_1->v[0];
-          auVar17._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar17,ZEXT416((uint)param_1->v[1]),0x10);
-          local_58 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)param_1->v[2]),0x20);
-          auVar15._4_8_ = local_58._4_8_;
-          auVar15._0_4_ = *(undefined4 *)param_2;
-          auVar15._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)param_2->v[1]),0x10);
-          local_78 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)param_2->v[2]),0x20);
+        localClientNum = *(LocalClientNum_t *)((longlong)data + 0x4984c);
+        if (((drawFlags >> 1 & 1) == 0) &&
+           (tracer->particleSystem == PARTICLE_SYSTEM_INVALID_HANDLE)) {
+          auVar16._4_8_ = uStack_f4;
+          auVar16._0_4_ = start->v[0];
+          auVar16._12_4_ = 0;
+          auVar14 = vinsertps_avx(auVar16,ZEXT416((uint)start->v[1]),0x10);
+          local_58 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)start->v[2]),0x20);
+          auVar14._4_8_ = local_58._4_8_;
+          auVar14._0_4_ = *(undefined4 *)finish;
+          auVar14._12_4_ = 0;
+          auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)finish->v[1]),0x10);
+          local_78 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)finish->v[2]),0x20);
           uStack_f4 = local_78._4_8_;
           local_68 = local_78;
-          if (param_6->isInstantaneousBeam == 0) {
-            local_e8.v[0] = param_3->v[0];
-            local_e8.v[1] = param_3->v[1];
-            local_e8.v[2] = param_3->v[2];
-            local_c4 = (float)*(undefined4 *)param_2;
-            local_c0 = param_2->v[1];
-            local_bc = param_2->v[2];
+          if (tracer->isInstantaneousBeam == 0) {
+            local_e8.v[0] = dir->v[0];
+            local_e8.v[1] = dir->v[1];
+            local_e8.v[2] = dir->v[2];
+            local_c4 = (float)*(undefined4 *)finish;
+            local_c0 = finish->v[1];
+            local_bc = finish->v[2];
             Vec3Basis_RightHanded(&local_e8,&local_dc,&local_d0);
-            auVar18._4_8_ = uStack_f4;
-            auVar18._0_4_ = local_e8.v[0];
+            auVar17._4_8_ = uStack_f4;
+            auVar17._0_4_ = local_e8.v[0];
+            auVar17._12_4_ = 0;
+            auVar14 = vinsertps_avx(auVar17,ZEXT416((uint)local_e8.v[1]),0x10);
+            local_b8 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)local_e8.v[2]),0x20);
+            auVar18._4_8_ = local_b8._4_8_;
+            auVar18._0_4_ = local_dc.v[0];
             auVar18._12_4_ = 0;
-            auVar15 = vinsertps_avx(auVar18,ZEXT416((uint)local_e8.v[1]),0x10);
-            local_b8 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_e8.v[2]),0x20);
-            auVar19._4_8_ = local_b8._4_8_;
-            auVar19._0_4_ = local_dc.v[0];
+            auVar14 = vinsertps_avx(auVar18,ZEXT416((uint)local_dc.v[1]),0x10);
+            _Stack_a8 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)local_dc.v[2]),0x20);
+            auVar19._4_8_ = _Stack_a8._4_8_;
+            auVar19._0_4_ = local_d0.v[0];
             auVar19._12_4_ = 0;
-            auVar15 = vinsertps_avx(auVar19,ZEXT416((uint)local_dc.v[1]),0x10);
-            _Stack_a8 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_dc.v[2]),0x20);
-            auVar20._4_8_ = _Stack_a8._4_8_;
-            auVar20._0_4_ = local_d0.v[0];
+            auVar14 = vinsertps_avx(auVar19,ZEXT416((uint)local_d0.v[1]),0x10);
+            local_98 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)local_d0.v[2]),0x20);
+            auVar20._4_8_ = local_98._4_8_;
+            auVar20._0_4_ = local_c4;
             auVar20._12_4_ = 0;
-            auVar15 = vinsertps_avx(auVar20,ZEXT416((uint)local_d0.v[1]),0x10);
-            local_98 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_d0.v[2]),0x20);
-            auVar21._4_8_ = local_98._4_8_;
-            auVar21._0_4_ = local_c4;
-            auVar21._12_4_ = 0;
-            auVar15 = vinsertps_avx(auVar21,ZEXT416((uint)local_c0),0x10);
-            auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)local_bc),0x20);
-            uStack_f4 = auVar15._4_8_;
-            auStack_88._4_4_ = (auVar15._4_4_ ^ g_one.v._4_4_) & g_keepW.v._4_4_ ^ auVar15._4_4_;
-            auStack_88._0_4_ = (auVar15._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ auVar15._0_4_;
-            auStack_88._8_4_ = (auVar15._8_4_ ^ g_one.v._8_4_) & g_keepW.v._8_4_ ^ auVar15._8_4_;
+            auVar14 = vinsertps_avx(auVar20,ZEXT416((uint)local_c0),0x10);
+            auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)local_bc),0x20);
+            uStack_f4 = auVar14._4_8_;
+            auStack_88._4_4_ = (auVar14._4_4_ ^ g_one.v._4_4_) & g_keepW.v._4_4_ ^ auVar14._4_4_;
+            auStack_88._0_4_ = (auVar14._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ auVar14._0_4_;
+            auStack_88._8_4_ = (auVar14._8_4_ ^ g_one.v._8_4_) & g_keepW.v._8_4_ ^ auVar14._8_4_;
             auStack_88._12_4_ =
-                 (auVar15._12_4_ ^ g_one.v._12_4_) & g_keepW.v._12_4_ ^ auVar15._12_4_;
+                 (auVar14._12_4_ ^ g_one.v._12_4_) & g_keepW.v._12_4_ ^ auVar14._12_4_;
           }
           else {
             local_b8 = (__m128)ZEXT816((ulonglong)0x3f800000);
@@ -806,156 +808,157 @@ Tracer_Draw_ParticleSystem
             auStack_88 = ZEXT816((ulonglong)0x3f80000000000000) << 0x40;
             local_78 = local_58;
           }
-          pcVar12 = CG_GetLocalClientGlobals(LVar9);
-          PVar10 = ParticleManager::AddSystem
-                             (param_7,LVar9,param_6->particleSystemDef,(float4 *)&local_78,
-                              (vector3 *)&local_b8,pcVar12->time,PARTICLE_SYSTEM_FLAG_NONE,
-                              (FxCamera *)0x0,(FxMarkSpawnData *)0x0);
-          param_6->particleSystem = PVar10;
-          if (param_6->isInstantaneousBeam != 0) {
-            pPVar14 = (ParticleSystem *)(ulonglong)(PVar10 & 0xfff);
-            if (g_particleSystemsGeneration[(int)LVar9][PVar10 & 0xfff].__all32 != PVar10) {
-              pPVar14 = pPVar13;
+          pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+          PVar9 = ParticleManager::AddSystem
+                            (data,localClientNum,tracer->particleSystemDef,(float4 *)&local_78,
+                             (vector3 *)&local_b8,pcVar11->time,PARTICLE_SYSTEM_FLAG_NONE,
+                             (FxCamera *)0x0,(FxMarkSpawnData *)0x0);
+          tracer->particleSystem = PVar9;
+          if (tracer->isInstantaneousBeam != 0) {
+            pPVar13 = (ParticleSystem *)(ulonglong)(PVar9 & 0xfff);
+            if (g_particleSystemsGeneration[(int)localClientNum][PVar9 & 0xfff].__all32 != PVar9) {
+              pPVar13 = pPVar12;
             }
-            this = pPVar13;
-            if ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar9][(longlong)pPVar14]) {
-              this = g_particleSystems[(int)LVar9][(longlong)pPVar14];
+            this = pPVar12;
+            if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][(longlong)pPVar13])
+            {
+              this = g_particleSystems[(int)localClientNum][(longlong)pPVar13];
             }
             if (this != (ParticleSystem *)0x0) {
               ParticleSystem::SetBeamPos(this,(float4 *)&local_58,(float4 *)&local_68);
             }
           }
         }
-        PVar10 = param_6->particleSystem;
-        PVar11 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (g_particleSystemsGeneration[(int)LVar9][PVar10 & 0xfff].__all32 == PVar10) {
-          PVar11 = PVar10 & 0xfff;
+        PVar9 = tracer->particleSystem;
+        PVar10 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (g_particleSystemsGeneration[(int)localClientNum][PVar9 & 0xfff].__all32 == PVar9) {
+          PVar10 = PVar9 & 0xfff;
         }
-        if ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar9][PVar11]) {
-          pPVar13 = g_particleSystems[(int)LVar9][PVar11];
+        if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar10]) {
+          pPVar12 = g_particleSystems[(int)localClientNum][PVar10];
         }
-        if ((pPVar13 != (ParticleSystem *)0x0) && (param_6->isInstantaneousBeam == 0)) {
-          auVar26._4_8_ = uStack_f4;
-          auVar26._0_4_ = param_2->v[0];
-          auVar26._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar26,ZEXT416((uint)param_2->v[1]),0x10);
-          auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)param_2->v[2]),0x20);
-          auVar27 = ZEXT1664(auVar15);
-          auVar17 = auVar15;
-          if ((param_5 >> 1 & 1) != 0) {
-            auVar18 = vsubps_avx(auVar15,(undefined1  [16])(pPVar13->m_systemTransform).w.v);
-            auVar16._0_4_ = auVar18._0_4_ * auVar18._0_4_;
-            auVar16._4_4_ = auVar18._4_4_ * auVar18._4_4_;
-            auVar16._8_4_ = auVar18._8_4_ * auVar18._8_4_;
-            auVar16._12_4_ = auVar18._12_4_ * auVar18._12_4_;
-            auVar18 = vinsertps_avx(auVar16,auVar16,8);
-            auVar18 = vhaddps_avx(auVar18,auVar18);
-            auVar18 = vhaddps_avx(auVar18,auVar18);
-            if (auVar18._0_4_ <= stopThresholdSq) {
-              ParticleManager::StopSystem(param_7,PVar10);
-              auVar17 = auVar27._0_16_;
-              param_6->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if ((pPVar12 != (ParticleSystem *)0x0) && (tracer->isInstantaneousBeam == 0)) {
+          auVar25._4_8_ = uStack_f4;
+          auVar25._0_4_ = finish->v[0];
+          auVar25._12_4_ = 0;
+          auVar14 = vinsertps_avx(auVar25,ZEXT416((uint)finish->v[1]),0x10);
+          auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)finish->v[2]),0x20);
+          auVar26 = ZEXT1664(auVar14);
+          auVar16 = auVar14;
+          if ((drawFlags >> 1 & 1) != 0) {
+            auVar17 = vsubps_avx(auVar14,(undefined1  [16])(pPVar12->m_systemTransform).w.v);
+            auVar15._0_4_ = auVar17._0_4_ * auVar17._0_4_;
+            auVar15._4_4_ = auVar17._4_4_ * auVar17._4_4_;
+            auVar15._8_4_ = auVar17._8_4_ * auVar17._8_4_;
+            auVar15._12_4_ = auVar17._12_4_ * auVar17._12_4_;
+            auVar17 = vinsertps_avx(auVar15,auVar15,8);
+            auVar17 = vhaddps_avx(auVar17,auVar17);
+            auVar17 = vhaddps_avx(auVar17,auVar17);
+            if (auVar17._0_4_ <= stopThresholdSq) {
+              ParticleManager::StopSystem(data,PVar9);
+              auVar16 = auVar26._0_16_;
+              tracer->particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
             }
           }
-          *(undefined1 (*) [16])(pPVar13->m_systemTransform).w.v.m128_f32 = auVar17;
-          auVar1._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar1._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar17 = vshufps_avx(auVar1,(undefined1  [16])(pPVar13->m_systemTransform).w.v,0x44);
-          auVar18 = vshufps_avx(auVar1,(undefined1  [16])(pPVar13->m_systemTransform).w.v,0xee);
-          auVar2._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar2._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar3._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar3._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar19 = vshufps_avx(auVar2,auVar3,0x44);
-          auVar4._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar4._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar20 = vshufps_avx(auVar2,auVar4,0xee);
-          local_b8 = (__m128)vshufps_avx(auVar19,auVar17,0x88);
-          _Stack_a8 = (__m128)vshufps_avx(auVar19,auVar17,0xdd);
-          local_98 = (__m128)vshufps_avx(auVar20,auVar18,0x88);
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[0];
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[1];
-          (pPVar13->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[0];
-          (pPVar13->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[1];
-          auStack_88 = vshufps_avx(auVar20,auVar18,0xdd);
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_98.m128_u64[0];
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_98.m128_u64[1];
-          (pPVar13->m_systemTransformTranspose).w.v.m128_u64[0] = auStack_88._0_8_;
-          (pPVar13->m_systemTransformTranspose).w.v.m128_u64[1] = auStack_88._8_8_;
-          local_e8.v[0] = param_3->v[0];
-          local_e8.v[1] = param_3->v[1];
-          local_e8.v[2] = param_3->v[2];
-          local_c4 = param_2->v[0];
-          local_c0 = param_2->v[1];
-          local_bc = param_2->v[2];
+          *(undefined1 (*) [16])(pPVar12->m_systemTransform).w.v.m128_f32 = auVar16;
+          auVar1._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar1._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar16 = vshufps_avx(auVar1,(undefined1  [16])(pPVar12->m_systemTransform).w.v,0x44);
+          auVar17 = vshufps_avx(auVar1,(undefined1  [16])(pPVar12->m_systemTransform).w.v,0xee);
+          auVar2._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar2._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar3._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar3._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar18 = vshufps_avx(auVar2,auVar3,0x44);
+          auVar4._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar4._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar19 = vshufps_avx(auVar2,auVar4,0xee);
+          local_b8 = (__m128)vshufps_avx(auVar18,auVar16,0x88);
+          _Stack_a8 = (__m128)vshufps_avx(auVar18,auVar16,0xdd);
+          local_98 = (__m128)vshufps_avx(auVar19,auVar17,0x88);
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[0];
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[1];
+          (pPVar12->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[0];
+          (pPVar12->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[1];
+          auStack_88 = vshufps_avx(auVar19,auVar17,0xdd);
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_98.m128_u64[0];
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_98.m128_u64[1];
+          (pPVar12->m_systemTransformTranspose).w.v.m128_u64[0] = auStack_88._0_8_;
+          (pPVar12->m_systemTransformTranspose).w.v.m128_u64[1] = auStack_88._8_8_;
+          local_e8.v[0] = dir->v[0];
+          local_e8.v[1] = dir->v[1];
+          local_e8.v[2] = dir->v[2];
+          local_c4 = finish->v[0];
+          local_c0 = finish->v[1];
+          local_bc = finish->v[2];
           Vec3Basis_RightHanded(&local_e8,&local_dc,&local_d0);
-          auVar22._4_8_ = auVar15._4_8_;
-          auVar22._0_4_ = local_e8.v[0];
+          auVar21._4_8_ = auVar14._4_8_;
+          auVar21._0_4_ = local_e8.v[0];
+          auVar21._12_4_ = 0;
+          auVar14 = vinsertps_avx(auVar21,ZEXT416((uint)local_e8.v[1]),0x10);
+          local_b8 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)local_e8.v[2]),0x20);
+          auVar22._4_8_ = local_b8._4_8_;
+          auVar22._0_4_ = local_dc.v[0];
           auVar22._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar22,ZEXT416((uint)local_e8.v[1]),0x10);
-          local_b8 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_e8.v[2]),0x20);
-          auVar23._4_8_ = local_b8._4_8_;
-          auVar23._0_4_ = local_dc.v[0];
+          auVar14 = vinsertps_avx(auVar22,ZEXT416((uint)local_dc.v[1]),0x10);
+          _Stack_a8 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)local_dc.v[2]),0x20);
+          auVar23._4_8_ = _Stack_a8._4_8_;
+          auVar23._0_4_ = local_d0.v[0];
           auVar23._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar23,ZEXT416((uint)local_dc.v[1]),0x10);
-          _Stack_a8 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_dc.v[2]),0x20);
-          auVar24._4_8_ = _Stack_a8._4_8_;
-          auVar24._0_4_ = local_d0.v[0];
+          auVar14 = vinsertps_avx(auVar23,ZEXT416((uint)local_d0.v[1]),0x10);
+          local_98 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)local_d0.v[2]),0x20);
+          auVar24._4_8_ = local_98._4_8_;
+          auVar24._0_4_ = local_c4;
           auVar24._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar24,ZEXT416((uint)local_d0.v[1]),0x10);
-          local_98 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_d0.v[2]),0x20);
-          auVar25._4_8_ = local_98._4_8_;
-          auVar25._0_4_ = local_c4;
-          auVar25._12_4_ = 0;
-          auVar15 = vinsertps_avx(auVar25,ZEXT416((uint)local_c0),0x10);
-          auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)local_bc),0x20);
-          auStack_88._4_4_ = (auVar15._4_4_ ^ g_one.v._4_4_) & g_keepW.v._4_4_ ^ auVar15._4_4_;
-          auStack_88._0_4_ = (auVar15._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ auVar15._0_4_;
-          auStack_88._8_4_ = (auVar15._8_4_ ^ g_one.v._8_4_) & g_keepW.v._8_4_ ^ auVar15._8_4_;
-          auStack_88._12_4_ = (auVar15._12_4_ ^ g_one.v._12_4_) & g_keepW.v._12_4_ ^ auVar15._12_4_;
+          auVar14 = vinsertps_avx(auVar24,ZEXT416((uint)local_c0),0x10);
+          auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)local_bc),0x20);
+          auStack_88._4_4_ = (auVar14._4_4_ ^ g_one.v._4_4_) & g_keepW.v._4_4_ ^ auVar14._4_4_;
+          auStack_88._0_4_ = (auVar14._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ auVar14._0_4_;
+          auStack_88._8_4_ = (auVar14._8_4_ ^ g_one.v._8_4_) & g_keepW.v._8_4_ ^ auVar14._8_4_;
+          auStack_88._12_4_ = (auVar14._12_4_ ^ g_one.v._12_4_) & g_keepW.v._12_4_ ^ auVar14._12_4_;
           Particle_AssertFloat4IsNormalized((float4 *)&local_b8);
           Particle_AssertFloat4IsNormalized((float4 *)&_Stack_a8);
           Particle_AssertFloat4IsNormalized((float4 *)&local_98);
-          (pPVar13->m_systemTransform)._padding_ = local_b8.m128_u64[0];
-          (pPVar13->m_systemTransform)._padding_ = local_b8.m128_u64[1];
-          (pPVar13->m_systemTransform)._padding_ = _Stack_a8.m128_u64[0];
-          (pPVar13->m_systemTransform)._padding_ = _Stack_a8.m128_u64[1];
-          (pPVar13->m_systemTransform)._padding_ = local_98.m128_u64[0];
-          (pPVar13->m_systemTransform)._padding_ = local_98.m128_u64[1];
-          (pPVar13->m_systemTransform).w.v.m128_u64[0] = auStack_88._0_8_;
-          (pPVar13->m_systemTransform).w.v.m128_u64[1] = auStack_88._8_8_;
-          auVar5._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar5._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar15 = vshufps_avx(auVar5,(undefined1  [16])(pPVar13->m_systemTransform).w.v,0x44);
-          auVar17 = vshufps_avx(auVar5,(undefined1  [16])(pPVar13->m_systemTransform).w.v,0xee);
-          auVar6._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar6._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar7._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar7._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar18 = vshufps_avx(auVar6,auVar7,0x44);
-          auVar8._0_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar8._8_8_ = (pPVar13->m_systemTransform)._padding_;
-          auVar19 = vshufps_avx(auVar6,auVar8,0xee);
-          auVar20 = vshufps_avx(auVar18,auVar15,0x88);
-          auVar15 = vshufps_avx(auVar18,auVar15,0xdd);
-          auVar18 = vshufps_avx(auVar19,auVar17,0x88);
-          auVar17 = vshufps_avx(auVar19,auVar17,0xdd);
-          local_b8.m128_u64[0] = auVar20._0_8_;
-          local_b8.m128_u64[1] = auVar20._8_8_;
-          _Stack_a8.m128_u64[0] = auVar15._0_8_;
-          _Stack_a8.m128_u64[1] = auVar15._8_8_;
-          local_98.m128_u64[0] = auVar18._0_8_;
-          local_98.m128_u64[1] = auVar18._8_8_;
-          auStack_88._0_8_ = auVar17._0_8_;
-          auStack_88._8_8_ = auVar17._8_8_;
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[0];
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[1];
-          (pPVar13->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[0];
-          (pPVar13->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[1];
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_98.m128_u64[0];
-          (pPVar13->m_systemTransformTranspose)._padding_ = local_98.m128_u64[1];
-          (pPVar13->m_systemTransformTranspose).w.v.m128_u64[0] = auStack_88._0_8_;
-          (pPVar13->m_systemTransformTranspose).w.v.m128_u64[1] = auStack_88._8_8_;
+          (pPVar12->m_systemTransform)._padding_ = local_b8.m128_u64[0];
+          (pPVar12->m_systemTransform)._padding_ = local_b8.m128_u64[1];
+          (pPVar12->m_systemTransform)._padding_ = _Stack_a8.m128_u64[0];
+          (pPVar12->m_systemTransform)._padding_ = _Stack_a8.m128_u64[1];
+          (pPVar12->m_systemTransform)._padding_ = local_98.m128_u64[0];
+          (pPVar12->m_systemTransform)._padding_ = local_98.m128_u64[1];
+          (pPVar12->m_systemTransform).w.v.m128_u64[0] = auStack_88._0_8_;
+          (pPVar12->m_systemTransform).w.v.m128_u64[1] = auStack_88._8_8_;
+          auVar5._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar5._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar14 = vshufps_avx(auVar5,(undefined1  [16])(pPVar12->m_systemTransform).w.v,0x44);
+          auVar16 = vshufps_avx(auVar5,(undefined1  [16])(pPVar12->m_systemTransform).w.v,0xee);
+          auVar6._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar6._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar7._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar7._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar17 = vshufps_avx(auVar6,auVar7,0x44);
+          auVar8._0_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar8._8_8_ = (pPVar12->m_systemTransform)._padding_;
+          auVar18 = vshufps_avx(auVar6,auVar8,0xee);
+          auVar19 = vshufps_avx(auVar17,auVar14,0x88);
+          auVar14 = vshufps_avx(auVar17,auVar14,0xdd);
+          auVar17 = vshufps_avx(auVar18,auVar16,0x88);
+          auVar16 = vshufps_avx(auVar18,auVar16,0xdd);
+          local_b8.m128_u64[0] = auVar19._0_8_;
+          local_b8.m128_u64[1] = auVar19._8_8_;
+          _Stack_a8.m128_u64[0] = auVar14._0_8_;
+          _Stack_a8.m128_u64[1] = auVar14._8_8_;
+          local_98.m128_u64[0] = auVar17._0_8_;
+          local_98.m128_u64[1] = auVar17._8_8_;
+          auStack_88._0_8_ = auVar16._0_8_;
+          auStack_88._8_8_ = auVar16._8_8_;
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[0];
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_b8.m128_u64[1];
+          (pPVar12->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[0];
+          (pPVar12->m_systemTransformTranspose)._padding_ = _Stack_a8.m128_u64[1];
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_98.m128_u64[0];
+          (pPVar12->m_systemTransformTranspose)._padding_ = local_98.m128_u64[1];
+          (pPVar12->m_systemTransformTranspose).w.v.m128_u64[0] = auStack_88._0_8_;
+          (pPVar12->m_systemTransformTranspose).w.v.m128_u64[1] = auStack_88._8_8_;
         }
       }
       return;
@@ -992,8 +995,8 @@ Tracer_Draw_ParticleSystem
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 int __cdecl
-Tracer_ShouldDraw(LocalClientNum_t param_1,bitarray<64> *param_2,PlayerHandIndex param_3,
-                 Weapon *param_4,bool param_5,int param_6)
+Tracer_ShouldDraw(LocalClientNum_t localClientNum,bitarray<64> *r_perks,PlayerHandIndex hand,
+                 Weapon *weapon,bool isAlternate,int attackerEntNum)
 
 {
   byte bVar1;
@@ -1002,23 +1005,23 @@ Tracer_ShouldDraw(LocalClientNum_t param_1,bitarray<64> *param_2,PlayerHandIndex
   TracerDef *pTVar4;
   int iVar5;
   
-  if (0x7ff < (uint)param_6) {
+  if (0x7ff < (uint)attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_6 == 0x7fe) {
+  if (attackerEntNum == 0x7fe) {
     iVar2 = 1;
   }
   else {
-    pcVar3 = CG_GetEntity(param_1,param_6);
+    pcVar3 = CG_GetEntity(localClientNum,attackerEntNum);
     if (((pcVar3->flags & 1) != 0) &&
-       (pTVar4 = BG_TracerType(*(bitarray<64> *)param_2->array,param_4,param_5),
+       (pTVar4 = BG_TracerType(*(bitarray<64> *)r_perks->array,weapon,isAlternate),
        pTVar4 != (TracerDef *)0x0)) {
       if (pTVar4->drawInterval - 1 < 0xff) {
         bVar1 = truncate_cast<unsigned_char,unsigned_int>(pTVar4->drawInterval);
-        iVar5 = pcVar3->tracerDrawRateCounter[(int)param_3] - 1;
+        iVar5 = pcVar3->tracerDrawRateCounter[(int)hand] - 1;
         iVar2 = 0;
         if (0 < iVar5) {
           iVar2 = iVar5;
@@ -1046,23 +1049,24 @@ Tracer_ShouldDraw(LocalClientNum_t param_1,bitarray<64> *param_2,PlayerHandIndex
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Tracer_IsFirstInBurst(LocalClientNum_t param_1,PlayerHandIndex param_2,int param_3)
+int __cdecl
+Tracer_IsFirstInBurst(LocalClientNum_t localClientNum,PlayerHandIndex hand,int attackerEntNum)
 
 {
   centity_t *pcVar1;
   
-  if (0x7ff < (uint)param_3) {
+  if (0x7ff < (uint)attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_3 == 0x7fe) {
+  if (attackerEntNum == 0x7fe) {
     return 1;
   }
-  pcVar1 = CG_GetEntity(param_1,param_3);
-  if (((pcVar1->flags & 1) != 0) && (pcVar1->tracerDrawRateCounter[(int)param_2] != '\0')) {
-    return (int)(pcVar1->tracerDrawRateCounter[(int)param_2] == '\x01');
+  pcVar1 = CG_GetEntity(localClientNum,attackerEntNum);
+  if (((pcVar1->flags & 1) != 0) && (pcVar1->tracerDrawRateCounter[(int)hand] != '\0')) {
+    return (int)(pcVar1->tracerDrawRateCounter[(int)hand] == '\x01');
   }
   return 0;
 }
@@ -1094,44 +1098,45 @@ int __cdecl Tracer_IsFirstInBurst(LocalClientNum_t param_1,PlayerHandIndex param
 
 void __cdecl
 Tracer_AdvanceDrawCounter
-          (LocalClientNum_t param_1,bitarray<64> *param_2,PlayerHandIndex param_3,Weapon *param_4,
-          bool param_5,int param_6)
+          (LocalClientNum_t localClientNum,bitarray<64> *r_perks,PlayerHandIndex hand,Weapon *weapon
+          ,bool isAlternate,int attackerEntNum)
 
 {
   byte bVar1;
   bool bVar2;
   uchar uVar3;
   VehicleTurretFireType VVar4;
-  int iVar5;
-  centity_t *pcVar6;
-  TracerDef *pTVar7;
-  ulonglong uVar8;
+  int val;
+  centity_t *vehicleEntity;
+  TracerDef *pTVar5;
+  ulonglong uVar6;
   
-  if (0x7ff < (uint)param_6) {
+  if (0x7ff < (uint)attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (((param_6 != 0x7fe) && (pcVar6 = CG_GetEntity(param_1,param_6), (pcVar6->flags & 1) != 0)) &&
-     (pTVar7 = BG_TracerType(*(bitarray<64> *)param_2->array,param_4,param_5),
-     pTVar7 != (TracerDef *)0x0)) {
-    if (0xfe < pTVar7->drawInterval - 1) {
+  if (((attackerEntNum != 0x7fe) &&
+      (vehicleEntity = CG_GetEntity(localClientNum,attackerEntNum), (vehicleEntity->flags & 1) != 0)
+      ) && (pTVar5 = BG_TracerType(*(bitarray<64> *)r_perks->array,weapon,isAlternate),
+           pTVar5 != (TracerDef *)0x0)) {
+    if (0xfe < pTVar5->drawInterval - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1d5,
                          ASSERT_TYPE_ASSERT,
                          "( 1 ) <= ( tracerDef->drawInterval ) && ( tracerDef->drawInterval ) <= ( 255 )"
                          ,"tracerDef->drawInterval not in [1, 255]\n\t%i not in [%i, %i]");
     }
-    bVar1 = truncate_cast<unsigned_char,unsigned_int>(pTVar7->drawInterval);
-    uVar8 = (ulonglong)bVar1;
+    bVar1 = truncate_cast<unsigned_char,unsigned_int>(pTVar5->drawInterval);
+    uVar6 = (ulonglong)bVar1;
     if ((bVar1 & 1) == 0) {
-      if (pcVar6 == (centity_t *)0xfffffffffffffe70) {
+      if (vehicleEntity == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      if (((pcVar6->nextState).eType - ET_HELICOPTER & 0xfffd) == 0) {
+      if (((vehicleEntity->nextState).eType - ET_HELICOPTER & 0xfffd) == 0) {
         if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x196,
@@ -1139,7 +1144,7 @@ Tracer_AdvanceDrawCounter
                              "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                             );
         }
-        if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                              ASSERT_TYPE_ASSERT,
@@ -1147,7 +1152,7 @@ Tracer_AdvanceDrawCounter
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+        if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                              ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
@@ -1155,23 +1160,24 @@ Tracer_AdvanceDrawCounter
                             );
         }
         VVar4 = CgVehicleSystem::GetTurretFireType
-                          (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1],pcVar6);
+                          (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum],vehicleEntity
+                          );
         if (VVar4 - VEH_TURRET_DUAL_FIRE < 2) {
-          uVar8 = (ulonglong)(byte)(bVar1 + 1);
+          uVar6 = (ulonglong)(byte)(bVar1 + 1);
         }
       }
     }
-    pcVar6->tracerDrawRateCounter[(int)param_3] =
-         pcVar6->tracerDrawRateCounter[(int)param_3] + '\x01';
-    bVar2 = BG_IsCharacterEntity(&pcVar6->nextState);
+    vehicleEntity->tracerDrawRateCounter[(int)hand] =
+         vehicleEntity->tracerDrawRateCounter[(int)hand] + '\x01';
+    bVar2 = BG_IsCharacterEntity(&vehicleEntity->nextState);
     if (bVar2) {
-      iVar5 = I_clamp((uint)pcVar6->tracerDrawRateCounter[(int)param_3],0,0xff);
-      uVar3 = truncate_cast<unsigned_char,int>(iVar5);
-      pcVar6->tracerDrawRateCounter[(int)param_3] = uVar3;
+      val = I_clamp((uint)vehicleEntity->tracerDrawRateCounter[(int)hand],0,0xff);
+      uVar3 = truncate_cast<unsigned_char,int>(val);
+      vehicleEntity->tracerDrawRateCounter[(int)hand] = uVar3;
     }
     else {
-      pcVar6->tracerDrawRateCounter[(int)param_3] =
-           (uchar)((ulonglong)(uint)pcVar6->tracerDrawRateCounter[(int)param_3] % uVar8);
+      vehicleEntity->tracerDrawRateCounter[(int)hand] =
+           (uchar)((ulonglong)(uint)vehicleEntity->tracerDrawRateCounter[(int)hand] % uVar6);
     }
   }
   return;
@@ -1188,20 +1194,21 @@ Tracer_AdvanceDrawCounter
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-Tracer_SetDrawCounter(LocalClientNum_t param_1,int param_2,PlayerHandIndex param_3,int param_4)
+Tracer_SetDrawCounter
+          (LocalClientNum_t localClientNum,int entNum,PlayerHandIndex hand,int weaponShotCount)
 
 {
   uchar uVar1;
   centity_t *pcVar2;
-  int iVar3;
+  int val;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1f7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x1f < (uint)param_4) {
+  if (0x1f < (uint)weaponShotCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1f8,
                        ASSERT_TYPE_ASSERT,
@@ -1210,19 +1217,19 @@ Tracer_SetDrawCounter(LocalClientNum_t param_1,int param_2,PlayerHandIndex param
                        "weaponShotCount not in [0, PLAYER_WEAPONSHOTCOUNT_MAX]\n\t%i not in [%i, %i]"
                       );
   }
-  pcVar2 = CG_GetEntity(param_1,param_2);
+  pcVar2 = CG_GetEntity(localClientNum,entNum);
   if (pcVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_4 != 0x1f) || (pcVar2->tracerDrawRateCounter[(int)param_3] < 0x1f)) {
-    iVar3 = 0;
-    if (0 < param_4 + -1) {
-      iVar3 = param_4 + -1;
+  if ((weaponShotCount != 0x1f) || (pcVar2->tracerDrawRateCounter[(int)hand] < 0x1f)) {
+    val = 0;
+    if (0 < weaponShotCount + -1) {
+      val = weaponShotCount + -1;
     }
-    uVar1 = truncate_cast<unsigned_char,int>(iVar3);
-    pcVar2->tracerDrawRateCounter[(int)param_3] = uVar1;
+    uVar1 = truncate_cast<unsigned_char,int>(val);
+    pcVar2->tracerDrawRateCounter[(int)hand] = uVar1;
   }
   return;
 }
@@ -1236,25 +1243,25 @@ Tracer_SetDrawCounter(LocalClientNum_t param_1,int param_2,PlayerHandIndex param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Tracer_SetDrawCounter(LocalClientNum_t param_1,int param_2,int *param_3)
+void __cdecl Tracer_SetDrawCounter(LocalClientNum_t localClientNum,int entNum,int *weaponShotCount)
 
 {
   uint uVar1;
   uchar uVar2;
   centity_t *pcVar3;
-  int iVar4;
-  longlong lVar5;
+  int val;
+  longlong lVar4;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  lVar5 = 0;
+  lVar4 = 0;
   do {
-    uVar1 = param_3[lVar5];
-    if (0x7ff < (uint)param_2) {
+    uVar1 = weaponShotCount[lVar4];
+    if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1f7,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
@@ -1269,22 +1276,22 @@ void __cdecl Tracer_SetDrawCounter(LocalClientNum_t param_1,int param_2,int *par
                          "weaponShotCount not in [0, PLAYER_WEAPONSHOTCOUNT_MAX]\n\t%i not in [%i, %i]"
                         );
     }
-    pcVar3 = CG_GetEntity(param_1,param_2);
+    pcVar3 = CG_GetEntity(localClientNum,entNum);
     if (pcVar3 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tracers\\tracer.cpp",0x1fb,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    if ((uVar1 != 0x1f) || (pcVar3->tracerDrawRateCounter[lVar5] < 0x1f)) {
-      iVar4 = 0;
+    if ((uVar1 != 0x1f) || (pcVar3->tracerDrawRateCounter[lVar4] < 0x1f)) {
+      val = 0;
       if (0 < (int)(uVar1 - 1)) {
-        iVar4 = uVar1 - 1;
+        val = uVar1 - 1;
       }
-      uVar2 = truncate_cast<unsigned_char,int>(iVar4);
-      pcVar3->tracerDrawRateCounter[lVar5] = uVar2;
+      uVar2 = truncate_cast<unsigned_char,int>(val);
+      pcVar3->tracerDrawRateCounter[lVar4] = uVar2;
     }
-    lVar5 = lVar5 + 1;
-  } while (lVar5 < 2);
+    lVar4 = lVar4 + 1;
+  } while (lVar4 < 2);
   return;
 }
 

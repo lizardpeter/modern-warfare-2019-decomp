@@ -20,10 +20,10 @@ void __cdecl `dynamic_initializer_for_'ATClient_StateMachine::ms_stateStorage__(
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ATClient_StateMachine * __thiscall
-ATClient_StateMachine::ATClient_StateMachine(ATClient_StateMachine *this,int param_1)
+ATClient_StateMachine::ATClient_StateMachine(ATClient_StateMachine *this,int smID)
 
 {
-  this->m_smID = param_1;
+  this->m_smID = smID;
   return this;
 }
 
@@ -44,21 +44,21 @@ void __thiscall ATClient_StateMachine::~ATClient_StateMachine(ATClient_StateMach
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ATClient_StateMachine::Initialize(ATClient_StateMachine *this,uint param_1)
+void __thiscall ATClient_StateMachine::Initialize(ATClient_StateMachine *this,uint numStates)
 
 {
   ulonglong uVar1;
   
-  if (0x3f < ms_currentAllocatedState + param_1) {
+  if (0x3f < ms_currentAllocatedState + numStates) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_statemachine.cpp",
                        0x24,ASSERT_TYPE_SANITY,
                        "( ms_currentAllocatedState + numStates < STATE_COUNT )","%s");
   }
   uVar1 = (ulonglong)ms_currentAllocatedState;
-  this->m_numStates = param_1;
+  this->m_numStates = numStates;
   this->m_states = ms_stateStorage + uVar1;
-  ms_currentAllocatedState = ms_currentAllocatedState + param_1;
+  ms_currentAllocatedState = ms_currentAllocatedState + numStates;
   return;
 }
 
@@ -69,17 +69,17 @@ void __thiscall ATClient_StateMachine::Initialize(ATClient_StateMachine *this,ui
 
 void __thiscall
 ATClient_StateMachine::RegisterState
-          (ATClient_StateMachine *this,uint param_1,ATClient_State *param_2)
+          (ATClient_StateMachine *this,uint stateIndex,ATClient_State *state)
 
 {
-  if (this->m_numStates <= param_1) {
+  if (this->m_numStates <= stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_statemachine.cpp",
                        0x2d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( m_numStates )",
                        "stateIndex doesn\'t index m_numStates\n\t%i not in [0, %i)");
   }
-  ATClient_State::Copy(this->m_states + param_1,param_2);
+  ATClient_State::Copy(this->m_states + stateIndex,state);
   return;
 }
 
@@ -89,18 +89,19 @@ ATClient_StateMachine::RegisterState
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ATClient_StateMachine::Start(ATClient_StateMachine *this,LocalClientNum_t param_1,uint param_2)
+ATClient_StateMachine::Start
+          (ATClient_StateMachine *this,LocalClientNum_t localClientNum,uint initialStateIndex)
 
 {
-  if (this->m_numStates <= param_2) {
+  if (this->m_numStates <= initialStateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_statemachine.cpp",
                        0x35,ASSERT_TYPE_ASSERT,
                        "(unsigned)( initialStateIndex ) < (unsigned)( m_numStates )",
                        "initialStateIndex doesn\'t index m_numStates\n\t%i not in [0, %i)");
   }
-  this->m_currentState[(int)param_1] = param_2;
-  ATClient_State::Enter(this->m_states + param_2,param_1);
+  this->m_currentState[(int)localClientNum] = initialStateIndex;
+  ATClient_State::Enter(this->m_states + initialStateIndex,localClientNum);
   return;
 }
 
@@ -110,7 +111,7 @@ ATClient_StateMachine::Start(ATClient_StateMachine *this,LocalClientNum_t param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-ATClient_StateMachine::Update(ATClient_StateMachine *this,LocalClientNum_t param_1,int param_2)
+ATClient_StateMachine::Update(ATClient_StateMachine *this,LocalClientNum_t localClientNum,int msec)
 
 {
   ATClient_State *this_00;
@@ -118,7 +119,7 @@ ATClient_StateMachine::Update(ATClient_StateMachine *this,LocalClientNum_t param
   bool bVar2;
   uint local_res10 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_statemachine.cpp",
                        0x40,ASSERT_TYPE_ASSERT,
@@ -127,10 +128,10 @@ ATClient_StateMachine::Update(ATClient_StateMachine *this,LocalClientNum_t param
                        "localClientNum doesn\'t index ARRAY_COUNT( m_currentState )\n\t%i not in [0, %i)"
                       );
   }
-  this_00 = this->m_states + this->m_currentState[(int)param_1];
-  bVar1 = ATClient_State::Update(this_00,param_1,param_2);
+  this_00 = this->m_states + this->m_currentState[(int)localClientNum];
+  bVar1 = ATClient_State::Update(this_00,localClientNum,msec);
   local_res10[0] = 0xfffffffe;
-  bVar2 = ATClient_State::Transition(this_00,param_1,local_res10);
+  bVar2 = ATClient_State::Transition(this_00,localClientNum,local_res10);
   if (bVar2) {
     if (local_res10[0] == 0xfffffffe) {
                     /* WARNING: Subroutine does not return */
@@ -144,9 +145,9 @@ ATClient_StateMachine::Update(ATClient_StateMachine *this,LocalClientNum_t param
                          ,0x4b,ASSERT_TYPE_SANITY,
                          "( newStateIndex != ATCLIENT_STATEMACHINE_STATE_INVALID )","%s");
     }
-    ATClient_State::Exit(this_00,param_1);
-    this->m_currentState[(int)param_1] = local_res10[0];
-    ATClient_State::Enter(this->m_states + local_res10[0],param_1);
+    ATClient_State::Exit(this_00,localClientNum);
+    this->m_currentState[(int)localClientNum] = local_res10[0];
+    ATClient_State::Enter(this->m_states + local_res10[0],localClientNum);
     bVar1 = true;
   }
   return bVar1;
@@ -159,12 +160,13 @@ ATClient_StateMachine::Update(ATClient_StateMachine *this,LocalClientNum_t param
 
 void __thiscall
 ATClient_StateMachine::Reset
-          (ATClient_StateMachine *this,LocalClientNum_t param_1,errorParm_t param_2)
+          (ATClient_StateMachine *this,LocalClientNum_t localClientNum,errorParm_t errorcode)
 
 {
-  ATClient_State::Exit(this->m_states + this->m_currentState[(int)param_1],param_1);
-  ATClient_State::Reset(this->m_states + this->m_currentState[(int)param_1],param_1,param_2);
-  this->m_currentState[(int)param_1] = 0;
+  ATClient_State::Exit(this->m_states + this->m_currentState[(int)localClientNum],localClientNum);
+  ATClient_State::Reset
+            (this->m_states + this->m_currentState[(int)localClientNum],localClientNum,errorcode);
+  this->m_currentState[(int)localClientNum] = 0;
   return;
 }
 
@@ -175,52 +177,52 @@ ATClient_StateMachine::Reset
 
 int __thiscall
 ATClient_StateMachine::PrintState
-          (ATClient_StateMachine *this,LocalClientNum_t param_1,uint *param_2,char *param_3,
-          int param_4,bool param_5)
+          (ATClient_StateMachine *this,LocalClientNum_t localClientNum,uint *outTabCount,
+          char *buffer,int bufferSize,bool useFullNames)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar5;
+  char *buffer_00;
   char *pcVar4;
   
-  pcVar5 = (char *)0x0;
-  if (param_2 == (uint *)0x0) {
+  buffer_00 = (char *)0x0;
+  if (outTabCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_statemachine.cpp",
                        0x69,ASSERT_TYPE_ASSERT,"( ( outTabCount != nullptr ) )",
                        "( outTabCount ) = %p");
   }
   iVar1 = 0;
-  pcVar4 = pcVar5;
-  if (param_2[(int)param_1] != 0) {
+  pcVar4 = buffer_00;
+  if (outTabCount[(int)localClientNum] != 0) {
     do {
-      if (param_3 == (char *)0x0) {
+      if (buffer == (char *)0x0) {
         Com_Printf(0xe,"\t");
       }
       uVar3 = (int)pcVar4 + 1;
       pcVar4 = (char *)(ulonglong)uVar3;
-    } while (uVar3 < param_2[(int)param_1]);
+    } while (uVar3 < outTabCount[(int)localClientNum]);
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
     ATClient_GetSMName(this->m_smID);
     Com_Printf(0xe,"ATClient_StateMachine: %s\n");
   }
-  else if (param_5) {
+  else if (useFullNames) {
     ATClient_GetSMName(this->m_smID);
-    iVar1 = Com_sprintf_truncate(param_3,(longlong)param_4,"%s:");
+    iVar1 = Com_sprintf_truncate(buffer,(longlong)bufferSize,"%s:");
   }
   else {
-    iVar1 = Com_sprintf_truncate(param_3,(longlong)param_4,"%d:");
+    iVar1 = Com_sprintf_truncate(buffer,(longlong)bufferSize,"%d:");
   }
-  param_2[(int)param_1] = param_2[(int)param_1] + 1;
-  if (param_3 != (char *)0x0) {
-    pcVar5 = param_3 + iVar1;
+  outTabCount[(int)localClientNum] = outTabCount[(int)localClientNum] + 1;
+  if (buffer != (char *)0x0) {
+    buffer_00 = buffer + iVar1;
   }
   iVar2 = ATClient_State::PrintState
-                    (this->m_states + this->m_currentState[(int)param_1],param_1,param_2,pcVar5,
-                     param_4 - iVar1,param_5);
+                    (this->m_states + this->m_currentState[(int)localClientNum],localClientNum,
+                     outTabCount,buffer_00,bufferSize - iVar1,useFullNames);
   return iVar2 + iVar1;
 }
 

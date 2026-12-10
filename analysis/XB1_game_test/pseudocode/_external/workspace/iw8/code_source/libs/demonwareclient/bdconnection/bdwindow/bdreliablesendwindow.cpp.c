@@ -36,10 +36,10 @@ void __thiscall bdReliableSendWindow::~bdReliableSendWindow(bdReliableSendWindow
 
 // 143A8A030  setTimeoutPeriod  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablesendwindow.cpp:34)
 
-void __thiscall bdReliableSendWindow::setTimeoutPeriod(bdReliableSendWindow *this,float param_1)
+void __thiscall bdReliableSendWindow::setTimeoutPeriod(bdReliableSendWindow *this,float secs)
 
 {
-  this->m_timeoutPeriod = param_1;
+  this->m_timeoutPeriod = secs;
   return;
 }
 
@@ -55,8 +55,7 @@ float __thiscall bdReliableSendWindow::getTimeoutPeriod(bdReliableSendWindow *th
 
 // 143A88BD0  add  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablesendwindow.cpp:44)
 
-bool __thiscall
-bdReliableSendWindow::add(bdReliableSendWindow *this,bdReference<bdDataChunk> param_1)
+bool __thiscall bdReliableSendWindow::add(bdReliableSendWindow *this,bdReference<bdDataChunk> chunk)
 
 {
   bdSequenceNumber *this_00;
@@ -80,13 +79,13 @@ bdReliableSendWindow::add(bdReliableSendWindow *this,bdReference<bdDataChunk> pa
   
   bVar9 = false;
   this_00 = &this->m_nextFree;
-  local_res10 = param_1.m_ptr;
+  local_res10 = chunk.m_ptr;
   uVar7 = bdSequenceNumber::getValue(this_00);
   pbVar3 = this->m_frame + (uVar7 & 0x7f);
   if ((pbVar3->m_chunk).m_ptr == (bdDataChunk *)0x0) {
     iVar8 = bdSequenceNumber::getValue(this_00);
-    bdDataChunk::setSequenceNumber((bdDataChunk *)(param_1.m_ptr)->_padding_,(ushort)iVar8);
-    local_res18 = (bdDataChunk *)(param_1.m_ptr)->_padding_;
+    bdDataChunk::setSequenceNumber((bdDataChunk *)(chunk.m_ptr)->_padding_,(ushort)iVar8);
+    local_res18 = (bdDataChunk *)(chunk.m_ptr)->_padding_;
     if (local_res18 != (bdDataChunk *)0x0) {
       LOCK();
       *(int *)&local_res18->_padding_ = (int)local_res18->_padding_ + 1;
@@ -154,18 +153,18 @@ bdReliableSendWindow::add(bdReliableSendWindow *this,bdReference<bdDataChunk> pa
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdwindow\\bdreliablesendwindow.cpp"
                  ,"bdReliableSendWindow::add",0x3e,"reliable message window is full.");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar8 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar8 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return bVar9;
@@ -174,7 +173,7 @@ bdReliableSendWindow::add(bdReliableSendWindow *this,bdReference<bdDataChunk> pa
 
 // 143A88F60  getDataToSend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablesendwindow.cpp:69)
 
-void __thiscall bdReliableSendWindow::getDataToSend(bdReliableSendWindow *this,bdPacket *param_1)
+void __thiscall bdReliableSendWindow::getDataToSend(bdReliableSendWindow *this,bdPacket *packet)
 
 {
   longlong *plVar1;
@@ -299,7 +298,7 @@ LAB_143a890a4:
               *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
               UNLOCK();
               local_78 = pbVar3;
-              bVar8 = bdPacket::addChunk(param_1,(bdChunk *)&local_78);
+              bVar8 = bdPacket::addChunk(packet,(bdChunk *)&local_78);
               if (!bVar8) {
                 uVar10 = 0xea;
                 goto LAB_143a894cc;
@@ -321,7 +320,7 @@ LAB_143a890a4:
           *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
           UNLOCK();
           local_80 = pbVar3;
-          bVar7 = bdPacket::addChunk(param_1,(bdChunk *)&local_80);
+          bVar7 = bdPacket::addChunk(packet,(bdChunk *)&local_80);
           if (!bVar7) {
             uVar10 = 0xd4;
             goto LAB_143a894cc;
@@ -342,7 +341,7 @@ LAB_143a890a4:
             *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
             UNLOCK();
             local_68 = pbVar3;
-            bVar7 = bdPacket::addChunk(param_1,(bdChunk *)&local_68);
+            bVar7 = bdPacket::addChunk(packet,(bdChunk *)&local_68);
             if (bVar7) {
               bdDataChunk::getSequenceNumber(pbVar3);
               bdLogMessage(BD_LOG_INFO,"info/","bdConnection/windows",
@@ -358,7 +357,7 @@ LAB_143a890a4:
             *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
             UNLOCK();
             local_70 = pbVar3;
-            bVar7 = bdPacket::addChunk(param_1,(bdChunk *)&local_70);
+            bVar7 = bdPacket::addChunk(packet,(bdChunk *)&local_70);
             if (bVar7) {
               bdDataChunk::getSequenceNumber(pbVar3);
               bdLogMessage(BD_LOG_INFO,"info/","bdConnection/windows",
@@ -466,7 +465,7 @@ void __thiscall bdReliableSendWindow::bdMessageFrame::~bdMessageFrame(bdMessageF
 
 bool __thiscall
 bdReliableSendWindow::handleAck
-          (bdReliableSendWindow *this,bdReference<bdSAckChunk> param_1,float *param_2)
+          (bdReliableSendWindow *this,bdReference<bdSAckChunk> chunk,float *rtt)
 
 {
   longlong *plVar1;
@@ -516,8 +515,8 @@ bdReliableSendWindow::handleAck
   undefined8 local_58;
   
   local_58 = 0xfffffffffffffffe;
-  local_res10 = param_1.m_ptr;
-  uVar10 = bdSAckChunk::getCumulativeAck((bdSAckChunk *)(param_1.m_ptr)->_padding_);
+  local_res10 = chunk.m_ptr;
+  uVar10 = bdSAckChunk::getCumulativeAck((bdSAckChunk *)(chunk.m_ptr)->_padding_);
   bdSequenceNumber::bdSequenceNumber(local_res8,&this->m_lastAcked,(uint)uVar10,0x10);
   bVar8 = true;
   bdSequenceNumber::bdSequenceNumber(&local_98,1);
@@ -540,13 +539,13 @@ bdReliableSendWindow::handleAck
       }
       if ((this->m_frame[uVar13].m_chunk.m_ptr == (bdDataChunk *)0x0) ||
          (this->m_frame[uVar13].m_sendCount != '\x01')) {
-        *param_2 = 0.0;
+        *rtt = 0.0;
       }
       else {
         fVar20 = bdStopwatch::getElapsedTimeInSeconds(&this->m_frame[uVar13].m_timer);
-        *param_2 = fVar20;
+        *rtt = fVar20;
       }
-      lVar16 = bdSAckChunk::getWindowCredit((bdSAckChunk *)(param_1.m_ptr)->_padding_);
+      lVar16 = bdSAckChunk::getWindowCredit((bdSAckChunk *)(chunk.m_ptr)->_padding_);
       this->m_remoteReceiveWindowCredit = lVar16;
       this->m_flightSize = 0;
       uVar13 = 0;
@@ -598,17 +597,17 @@ bdReliableSendWindow::handleAck
           }
           bdSequenceNumber::operator++(&local_a8,(int)local_70);
           bVar9 = bdSequenceNumber::operator<=(&local_a8,local_res8);
-          param_1.m_ptr = local_res10;
+          chunk.m_ptr = local_res10;
         } while (bVar9);
       }
-      pbVar17 = bdSAckChunk::getGapList((bdSAckChunk *)(param_1.m_ptr)->_padding_);
+      pbVar17 = bdSAckChunk::getGapList((bdSAckChunk *)(chunk.m_ptr)->_padding_);
       local_60 = pbVar17;
       bdSequenceNumber::bdSequenceNumber(&local_88,1);
       bdSequenceNumber::operator+(local_res8,&local_9c);
       if (bVar8) {
         fVar20 = 0.0;
         do {
-          param_1.m_ptr = local_res10;
+          chunk.m_ptr = local_res10;
           if (pbVar17->m_size == 0) break;
           bdHandleAssert(pbVar17->m_head != (Node *)0x0,"m_head != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
@@ -676,7 +675,7 @@ bdReliableSendWindow::handleAck
             bdMemory::deallocate(pNVar5);
             pbVar17->m_size = pbVar17->m_size - 1;
           }
-          param_1.m_ptr = local_res10;
+          chunk.m_ptr = local_res10;
         } while (bVar8 != false);
       }
       uVar19 = (ulonglong)uVar13;
@@ -706,18 +705,18 @@ bdReliableSendWindow::handleAck
       (this->m_lastAcked).m_seqNum = local_res8[0].m_seqNum;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar11 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar11 == 1) {
-      puVar7 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar7 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar7 != (undefined8 *)0x0) {
         (**(code **)*puVar7)(puVar7,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return bVar8;
@@ -763,7 +762,7 @@ bool __thiscall bdReliableSendWindow::isEmpty(bdReliableSendWindow *this)
 // 143A89EE0  increaseCongestionWindow  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablesendwindow.cpp:487)
 
 void __thiscall
-bdReliableSendWindow::increaseCongestionWindow(bdReliableSendWindow *this,ulong64 param_1)
+bdReliableSendWindow::increaseCongestionWindow(bdReliableSendWindow *this,ulong64 bytesAcked)
 
 {
   longlong lVar1;
@@ -774,13 +773,13 @@ bdReliableSendWindow::increaseCongestionWindow(bdReliableSendWindow *this,ulong6
   if (lVar3 <= this->m_flightSize) {
     if (lVar3 <= this->m_slowStartThresh) {
       uVar2 = 0x508;
-      if (param_1 < 0x509) {
-        uVar2 = param_1;
+      if (bytesAcked < 0x509) {
+        uVar2 = bytesAcked;
       }
       this->m_congestionWindow = uVar2 + lVar3;
       return;
     }
-    this->m_partialBytesAcked = this->m_partialBytesAcked + param_1;
+    this->m_partialBytesAcked = this->m_partialBytesAcked + bytesAcked;
     lVar1 = this->m_partialBytesAcked;
     if (lVar3 <= lVar1) {
       lVar3 = lVar3 + 0x508;
@@ -800,12 +799,12 @@ bdReliableSendWindow::increaseCongestionWindow(bdReliableSendWindow *this,ulong6
 
 void __thiscall
 bdReliableSendWindow::decreaseCongestionWindow
-          (bdReliableSendWindow *this,bdCongestionWindowDecreaseReason param_1)
+          (bdReliableSendWindow *this,bdCongestionWindowDecreaseReason reason)
 
 {
   longlong lVar1;
   
-  if (param_1 == BD_CWDR_PACKET_LOSS_DETECTED) {
+  if (reason == BD_CWDR_PACKET_LOSS_DETECTED) {
     if (this->m_congestionWindow < 0x1422) {
       lVar1 = 0xa10;
     }
@@ -817,7 +816,7 @@ bdReliableSendWindow::decreaseCongestionWindow
     this->m_partialBytesAcked = 0;
   }
   else {
-    if (param_1 == BD_CWDR_RESEND_TIMER_EXPIRED) {
+    if (reason == BD_CWDR_RESEND_TIMER_EXPIRED) {
       lVar1 = this->m_congestionWindow;
       if (0x1421 < lVar1) {
         this->m_congestionWindow = 0x508;
@@ -830,7 +829,7 @@ bdReliableSendWindow::decreaseCongestionWindow
       this->m_partialBytesAcked = 0;
       return;
     }
-    if (param_1 == BD_CWDR_INACTIVE) {
+    if (reason == BD_CWDR_INACTIVE) {
       if (this->m_congestionWindow < 0x2842) {
         lVar1 = 0x1420;
       }

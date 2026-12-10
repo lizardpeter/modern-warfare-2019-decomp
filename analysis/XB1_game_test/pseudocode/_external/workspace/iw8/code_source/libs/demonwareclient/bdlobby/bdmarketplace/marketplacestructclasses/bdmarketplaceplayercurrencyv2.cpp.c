@@ -59,8 +59,8 @@ bdMarketplacePlayerCurrencyV2::bdMarketplacePlayerCurrencyV2(bdMarketplacePlayer
 
 bdMarketplacePlayerCurrencyV2 * __thiscall
 bdMarketplacePlayerCurrencyV2::bdMarketplacePlayerCurrencyV2
-          (bdMarketplacePlayerCurrencyV2 *this,bdStructUserAccountID *param_1,uchar param_2,
-          long64 param_3,ushort param_4)
+          (bdMarketplacePlayerCurrencyV2 *this,bdStructUserAccountID *playerId,uchar currencyId,
+          long64 amount,ushort collisionField)
 
 {
   uint uVar1;
@@ -81,29 +81,29 @@ bdMarketplacePlayerCurrencyV2::bdMarketplacePlayerCurrencyV2
   }
   local_48 = (uint)(in_stack_00000030 != 0);
   local_38 = this;
-  local_30 = param_1;
+  local_30 = playerId;
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_playerId,param_1);
-  this->m_currencyId = param_2;
-  this->m_collisionField = param_4;
-  this->m_signedBalance = param_3;
-  if (param_3 < 0) {
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_playerId,playerId);
+  this->m_currencyId = currencyId;
+  this->m_collisionField = collisionField;
+  this->m_signedBalance = amount;
+  if (amount < 0) {
     this->m_value = 0;
   }
   else {
-    uVar1 = (uint)param_3;
-    if (0xfffffffe < param_3) {
+    uVar1 = (uint)amount;
+    if (0xfffffffe < amount) {
       uVar1 = 0xfffffffe;
     }
     this->m_value = uVar1;
   }
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->field_0x48);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x48);
+            ((bdStructBufferSerializable *)&playerId->field_0x48);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x48);
   return this;
 }
 
@@ -112,21 +112,21 @@ bdMarketplacePlayerCurrencyV2::bdMarketplacePlayerCurrencyV2
 
 bool __thiscall
 bdMarketplacePlayerCurrencyV2::serialize
-          (bdMarketplacePlayerCurrencyV2 *this,bdStructBufferSerializer *param_1)
+          (bdMarketplacePlayerCurrencyV2 *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_playerId).field_0x38);
+                    (serializer,1,(bdStructBufferSerializable *)&(this->m_playerId).field_0x38);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUByte8(param_1,2,this->m_currencyId);
+    bVar1 = bdStructBufferSerializer::writeUByte8(serializer,2,this->m_currencyId);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt32(param_1,3,this->m_value);
+      bVar1 = bdStructBufferSerializer::writeUInt32(serializer,3,this->m_value);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeUInt16(param_1,4,this->m_collisionField);
+        bVar1 = bdStructBufferSerializer::writeUInt16(serializer,4,this->m_collisionField);
         if (bVar1) {
-          bVar1 = bdStructBufferSerializer::writeInt64(param_1,5,this->m_signedBalance);
+          bVar1 = bdStructBufferSerializer::writeInt64(serializer,5,this->m_signedBalance);
           if (bVar1) {
             return true;
           }
@@ -142,21 +142,21 @@ bdMarketplacePlayerCurrencyV2::serialize
 
 bool __thiscall
 bdMarketplacePlayerCurrencyV2::deserialize
-          (bdMarketplacePlayerCurrencyV2 *this,bdStructBufferDeserializer *param_1)
+          (bdMarketplacePlayerCurrencyV2 *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_playerId).field_0x38);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_playerId).field_0x38);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUByte8(param_1,2,&this->m_currencyId);
+    bVar1 = bdStructBufferDeserializer::readUByte8(deserializer,2,&this->m_currencyId);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_value);
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_value);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt16(param_1,4,&this->m_collisionField);
+        bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,4,&this->m_collisionField);
         if (bVar1) {
-          bVar1 = bdStructBufferDeserializer::readInt64(param_1,5,&this->m_signedBalance);
+          bVar1 = bdStructBufferDeserializer::readInt64(deserializer,5,&this->m_signedBalance);
           if (bVar1) {
             return true;
           }
@@ -216,10 +216,10 @@ long64 __thiscall bdMarketplacePlayerCurrencyV2::getBalance(bdMarketplacePlayerC
 // 1436FD980  setBalance  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdmarketplaceplayercurrencyv2.cpp:79)
 
 void __thiscall
-bdMarketplacePlayerCurrencyV2::setBalance(bdMarketplacePlayerCurrencyV2 *this,long64 param_1)
+bdMarketplacePlayerCurrencyV2::setBalance(bdMarketplacePlayerCurrencyV2 *this,long64 value)
 
 {
-  this->m_signedBalance = param_1;
+  this->m_signedBalance = value;
   this->m_value = 0xffffffff;
   return;
 }

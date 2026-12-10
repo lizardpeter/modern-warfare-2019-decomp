@@ -21,12 +21,12 @@ hkDefaultPropertyBag::hkDefaultPropertyBag(hkDefaultPropertyBag *this)
 
 // 142B15460  hkPropertyBag_lock  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:31)
 
-void __cdecl hkPropertyBag_lock(hkPropertyBag *param_1)
+void __cdecl hkPropertyBag_lock(hkPropertyBag *bag)
 
 {
   hkDefaultPropertyBag *phVar1;
   
-  phVar1 = hkPropertyBag::ensureBag(param_1);
+  phVar1 = hkPropertyBag::ensureBag(bag);
   phVar1->m_locked = true;
   return;
 }
@@ -64,21 +64,21 @@ void __thiscall hkPropertyBag::~hkPropertyBag(hkPropertyBag *this)
 
 // 142B14E90  hkPropertyBag  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:44)
 
-hkPropertyBag * __thiscall hkPropertyBag::hkPropertyBag(hkPropertyBag *this,hkPropertyBag *param_1)
+hkPropertyBag * __thiscall hkPropertyBag::hkPropertyBag(hkPropertyBag *this,hkPropertyBag *other)
 
 {
-  hkDefaultPropertyBag *phVar1;
+  hkDefaultPropertyBag *__that;
   hkDefaultPropertyBag *this_00;
   
   this->m_bag = (hkDefaultPropertyBag *)0x0;
-  phVar1 = param_1->m_bag;
-  if (phVar1 != (hkDefaultPropertyBag *)0x0) {
+  __that = other->m_bag;
+  if (__that != (hkDefaultPropertyBag *)0x0) {
     this_00 = ensureBag(this);
     hkHashMap<hkPropertyId,hkReflect::Any>::operator=
-              (&this_00->m_propertyMap,&phVar1->m_propertyMap);
+              (&this_00->m_propertyMap,&__that->m_propertyMap);
     hkHashMap<hkPropertyId,hkReflect::Any>::operator=
-              (&this_00->m_transientPropertyMap,&phVar1->m_transientPropertyMap);
-    this_00->m_locked = phVar1->m_locked;
+              (&this_00->m_transientPropertyMap,&__that->m_transientPropertyMap);
+    this_00->m_locked = __that->m_locked;
   }
   return this;
 }
@@ -86,23 +86,23 @@ hkPropertyBag * __thiscall hkPropertyBag::hkPropertyBag(hkPropertyBag *this,hkPr
 
 // 142B14F20  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:53)
 
-hkPropertyBag * __thiscall hkPropertyBag::operator=(hkPropertyBag *this,hkPropertyBag *param_1)
+hkPropertyBag * __thiscall hkPropertyBag::operator=(hkPropertyBag *this,hkPropertyBag *other)
 
 {
-  hkDefaultPropertyBag *phVar1;
+  hkDefaultPropertyBag *__that;
   hkDefaultPropertyBag *this_00;
   
-  if (this == param_1) {
+  if (this == other) {
     return this;
   }
-  phVar1 = param_1->m_bag;
-  if (phVar1 != (hkDefaultPropertyBag *)0x0) {
+  __that = other->m_bag;
+  if (__that != (hkDefaultPropertyBag *)0x0) {
     this_00 = ensureBag(this);
     hkHashMap<hkPropertyId,hkReflect::Any>::operator=
-              (&this_00->m_propertyMap,&phVar1->m_propertyMap);
+              (&this_00->m_propertyMap,&__that->m_propertyMap);
     hkHashMap<hkPropertyId,hkReflect::Any>::operator=
-              (&this_00->m_transientPropertyMap,&phVar1->m_transientPropertyMap);
-    this_00->m_locked = phVar1->m_locked;
+              (&this_00->m_transientPropertyMap,&__that->m_transientPropertyMap);
+    this_00->m_locked = __that->m_locked;
     return this;
   }
   clear(this);
@@ -231,12 +231,12 @@ int __thiscall hkPropertyBag::getSize(hkPropertyBag *this)
 
 // 142B14DD0  upCast<hkPropertyBag_const_,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkPropertyBag * __cdecl hkReflect::upCast<hkPropertyBag_const_,void>(void *param_1,Type *param_2)
+hkPropertyBag * __cdecl hkReflect::upCast<hkPropertyBag_const_,void>(void *object,Type *srcType)
 
 {
   hkPropertyBag *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkPropertyBag::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkPropertyBag::typeData);
   return phVar1;
 }
 
@@ -244,31 +244,31 @@ hkPropertyBag * __cdecl hkReflect::upCast<hkPropertyBag_const_,void>(void *param
 // 142B14DF0  upCast<hkDefaultPropertyBag,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
 hkDefaultPropertyBag * __cdecl
-hkReflect::upCast<hkDefaultPropertyBag,void>(void *param_1,Type *param_2)
+hkReflect::upCast<hkDefaultPropertyBag,void>(void *object,Type *srcType)
 
 {
   hkDefaultPropertyBag *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkDefaultPropertyBag::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkDefaultPropertyBag::typeData);
   return phVar1;
 }
 
 
 // 142B14E10  upCast<hkPropertyBag,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkPropertyBag * __cdecl hkReflect::upCast<hkPropertyBag,void>(void *param_1,Type *param_2)
+hkPropertyBag * __cdecl hkReflect::upCast<hkPropertyBag,void>(void *object,Type *srcType)
 
 {
   hkPropertyBag *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkPropertyBag::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkPropertyBag::typeData);
   return phVar1;
 }
 
 
 // 142B15440  hasProperty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:99)
 
-bool __thiscall hkPropertyBag::hasProperty(hkPropertyBag *this,hkPropertyId param_1)
+bool __thiscall hkPropertyBag::hasProperty(hkPropertyBag *this,hkPropertyId id)
 
 {
   hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *this_00;
@@ -278,9 +278,9 @@ bool __thiscall hkPropertyBag::hasProperty(hkPropertyBag *this,hkPropertyId para
   if (this->m_bag == (hkDefaultPropertyBag *)0x0) {
     return false;
   }
-  ahStackX_10[0].m_desc.m_ptrAndInt = param_1.m_desc.m_ptrAndInt;
+  ahStackX_10[0].m_desc.m_ptrAndInt = id.m_desc.m_ptrAndInt;
   this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)
-            hkDefaultPropertyBag::getMap(this->m_bag,param_1);
+            hkDefaultPropertyBag::getMap(this->m_bag,id);
   pEVar1 = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
                      (this_00,ahStackX_10);
   if (pEVar1 != (Entry *)0x0) {
@@ -292,14 +292,14 @@ bool __thiscall hkPropertyBag::hasProperty(hkPropertyBag *this,hkPropertyId para
 
 // 142B14FC0  addChecked  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:104)
 
-hkResult __thiscall hkPropertyBag::addChecked(hkPropertyBag *this,hkPropertyId param_1,Var *param_2)
+hkResult __thiscall hkPropertyBag::addChecked(hkPropertyBag *this,hkPropertyId id,Var *value)
 
 {
   hkDefaultPropertyBag *this_00;
   
   this_00 = ensureBag(this);
-  hkDefaultPropertyBag::addChecked(this_00,param_1,param_2);
-  return (hkResult)param_1.m_desc.m_ptrAndInt._0_4_;
+  hkDefaultPropertyBag::addChecked(this_00,id,value);
+  return (hkResult)id.m_desc.m_ptrAndInt._0_4_;
 }
 
 
@@ -329,7 +329,7 @@ hkPropertyBag * __thiscall hkReflect::Var::upCast<hkPropertyBag>(Var *this)
 
 // 142B154A0  removeChecked  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:109)
 
-hkResult __thiscall hkPropertyBag::removeChecked(hkPropertyBag *this,hkPropertyId param_1)
+hkResult __thiscall hkPropertyBag::removeChecked(hkPropertyBag *this,hkPropertyId id)
 
 {
   hkResult hVar1;
@@ -338,18 +338,18 @@ hkResult __thiscall hkPropertyBag::removeChecked(hkPropertyBag *this,hkPropertyI
   
   if (this->m_bag != (hkDefaultPropertyBag *)0x0) {
     hVar1 = hkDefaultPropertyBag::removeChecked(this->m_bag,(hkPropertyId)local_res8);
-    *(undefined4 *)param_1.m_desc.m_ptrAndInt = *(undefined4 *)CONCAT44(extraout_var,hVar1.m_code);
-    return (hkResult)(int)param_1.m_desc.m_ptrAndInt;
+    *(undefined4 *)id.m_desc.m_ptrAndInt = *(undefined4 *)CONCAT44(extraout_var,hVar1.m_code);
+    return (hkResult)(int)id.m_desc.m_ptrAndInt;
   }
-  *(undefined4 *)param_1.m_desc.m_ptrAndInt = 0x80040200;
-  return (hkResult)(int)param_1.m_desc.m_ptrAndInt;
+  *(undefined4 *)id.m_desc.m_ptrAndInt = 0x80040200;
+  return (hkResult)(int)id.m_desc.m_ptrAndInt;
 }
 
 
 // 142B15410  getValueAddressChecked  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:115)
 
 void * __thiscall
-hkPropertyBag::getValueAddressChecked(hkPropertyBag *this,Type *param_1,hkPropertyId param_2)
+hkPropertyBag::getValueAddressChecked(hkPropertyBag *this,Type *type,hkPropertyId id)
 
 {
   void *pvVar1;
@@ -362,9 +362,9 @@ hkPropertyBag::getValueAddressChecked(hkPropertyBag *this,Type *param_1,hkProper
   if (this->m_bag == (hkDefaultPropertyBag *)0x0) {
     return (void *)0x0;
   }
-  ahStackX_18[0].m_desc.m_ptrAndInt = param_2.m_desc.m_ptrAndInt;
+  ahStackX_18[0].m_desc.m_ptrAndInt = id.m_desc.m_ptrAndInt;
   this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)
-            hkDefaultPropertyBag::getMap(this->m_bag,param_2);
+            hkDefaultPropertyBag::getMap(this->m_bag,id);
   pEVar2 = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
                      (this_00,ahStackX_18);
   if ((pEVar2 != (Entry *)0x0) && (-1 < pEVar2->idx)) {
@@ -406,7 +406,7 @@ hkPropertyBag::entryAtIndex(hkPropertyBag *this,Entry *__return_storage_ptr__,in
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkPropertyBag::deepCopy(hkPropertyBag *this,hkPropertyBag *param_1)
+void __thiscall hkPropertyBag::deepCopy(hkPropertyBag *this,hkPropertyBag *other)
 
 {
   Type *this_00;
@@ -426,7 +426,7 @@ void __thiscall hkPropertyBag::deepCopy(hkPropertyBag *this,hkPropertyBag *param
   Var local_58;
   Var local_40;
   
-  phVar3 = param_1->m_bag;
+  phVar3 = other->m_bag;
   if (phVar3 == (hkDefaultPropertyBag *)0x0) {
     clear(this);
     return;
@@ -443,7 +443,7 @@ void __thiscall hkPropertyBag::deepCopy(hkPropertyBag *this,hkPropertyBag *param
       phVar3 = hkDefaultPropertyBag::hkDefaultPropertyBag(this_01);
     }
     this->m_bag = phVar3;
-    phVar3 = param_1->m_bag;
+    phVar3 = other->m_bag;
   }
   puVar7 = *(ulonglong **)&phVar3->m_propertyMap;
   puVar10 = puVar7 + (longlong)*(int *)&(phVar3->m_propertyMap).field_0x8 * 6;
@@ -504,35 +504,35 @@ void __thiscall hkPropertyBag::deepCopy(hkPropertyBag *this,hkPropertyBag *param
 
 hkResult __thiscall
 hkPropertyBag::Impl::inplaceFixup
-          (Impl *this,void *param_1,Type *param_2,void *param_3,Type *param_4,int param_5)
+          (Impl *this,void *self,Type *selfType,void *target,Type *targetType,int count)
 
 {
   Impl *pIVar1;
-  hkPropertyBag *phVar2;
+  hkPropertyBag *other;
   undefined4 in_stack_00000034;
   
-  if (CONCAT44(in_stack_00000034,param_5) == 0) {
+  if (CONCAT44(in_stack_00000034,count) == 0) {
     pIVar1 = (Impl *)0x0;
   }
   else {
-    pIVar1 = hkReflect::Type::getImpl((Type *)CONCAT44(in_stack_00000034,param_5));
+    pIVar1 = hkReflect::Type::getImpl((Type *)CONCAT44(in_stack_00000034,count));
   }
   if (((ulonglong)pIVar1 & 1) != 0) {
     hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)pIVar1 & 0xfffffffffffffffe));
   }
-  phVar2 = hkReflect::upCast<hkPropertyBag,void>
-                     (param_4,(Type *)CONCAT44(in_stack_00000034,param_5));
-  if (phVar2 == (hkPropertyBag *)0x0) {
-    *(undefined4 *)param_1 = 0x80040200;
+  other = hkReflect::upCast<hkPropertyBag,void>
+                    (targetType,(Type *)CONCAT44(in_stack_00000034,count));
+  if (other == (hkPropertyBag *)0x0) {
+    *(undefined4 *)self = 0x80040200;
   }
   else {
-    hkPropertyBag::operator=((hkPropertyBag *)param_2,phVar2);
-    *(undefined4 *)param_1 = 0;
+    hkPropertyBag::operator=((hkPropertyBag *)selfType,other);
+    *(undefined4 *)self = 0;
   }
   if (((ulonglong)pIVar1 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)pIVar1 & 0xfffffffffffffffe));
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)self;
 }
 
 
@@ -542,13 +542,13 @@ hkPropertyBag * __thiscall
 hkReflect::Detail::AutoCast::operator<hkPropertyBag_const_>_hkPropertyBag_const__(AutoCast *this)
 
 {
-  void *pvVar1;
-  hkPropertyBag *phVar2;
+  void *object;
+  hkPropertyBag *phVar1;
   
-  pvVar1 = (this->m_addrAndType).m_addr;
-  if (pvVar1 != (void *)0x0) {
-    phVar2 = upCast<hkPropertyBag_const_,void>(pvVar1,(this->m_addrAndType).m_type);
-    return phVar2;
+  object = (this->m_addrAndType).m_addr;
+  if (object != (void *)0x0) {
+    phVar1 = upCast<hkPropertyBag_const_,void>(object,(this->m_addrAndType).m_type);
+    return phVar1;
   }
   return (hkPropertyBag *)0x0;
 }
@@ -557,7 +557,7 @@ hkReflect::Detail::AutoCast::operator<hkPropertyBag_const_>_hkPropertyBag_const_
 // 142B148E0  getValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:179)
 
 hkResult __thiscall
-hkPropertyBag::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,ArrayValue *param_3)
+hkPropertyBag::Impl::getValue(Impl *this,void *arrAddr,ArrayType *arrType,ArrayValue *val)
 
 {
   longlong lVar1;
@@ -565,7 +565,7 @@ hkPropertyBag::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,ArrayV
   Impl *pIVar3;
   longlong *in_stack_00000028;
   
-  lVar1 = *(longlong *)param_2;
+  lVar1 = *(longlong *)arrType;
   iVar2 = hkReflect::Type::getSizeOf((Type *)&hkDefaultPropertyBag::typeData);
   pIVar3 = hkReflect::Type::getImpl((Type *)&hkDefaultPropertyBag::typeData);
   if (((ulonglong)pIVar3 & 1) != 0) {
@@ -579,48 +579,48 @@ hkPropertyBag::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,ArrayV
     hkReflect::Detail::Impl::removeReference((Impl *)(in_stack_00000028[3] & 0xfffffffffffffffe));
   }
   in_stack_00000028[3] = (longlong)pIVar3;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = 0;
+  return (hkResult)(int)arrAddr;
 }
 
 
 // 142B149C0  setNumElements  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:187)
 
 hkResult __thiscall
-hkPropertyBag::Impl::setNumElements(Impl *this,void *param_1,ArrayType *param_2,int param_3)
+hkPropertyBag::Impl::setNumElements(Impl *this,void *arrAddr,ArrayType *arrType,int nelem)
 
 {
   hkResult hVar1;
   uint in_stack_00000028;
   
-  hVar1.m_code = (int)param_1;
+  hVar1.m_code = (int)arrAddr;
   if (1 < in_stack_00000028) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)arrAddr = 0x80040200;
     return (hkResult)hVar1.m_code;
   }
-  if ((*(longlong *)param_2 == 0) != (in_stack_00000028 == 0)) {
+  if ((*(longlong *)arrType == 0) != (in_stack_00000028 == 0)) {
     if (in_stack_00000028 == 0) {
-      hkPropertyBag::clear((hkPropertyBag *)param_2);
-      *(undefined4 *)param_1 = 0;
+      hkPropertyBag::clear((hkPropertyBag *)arrType);
+      *(undefined4 *)arrAddr = 0;
       return (hkResult)hVar1.m_code;
     }
-    ensureBag((hkPropertyBag *)param_2);
+    ensureBag((hkPropertyBag *)arrType);
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)arrAddr = 0;
   return (hkResult)hVar1.m_code;
 }
 
 
 // 142B14D70  exactTypeOf<hkDefaultPropertyBag>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hkDefaultPropertyBag>(hkDefaultPropertyBag *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hkDefaultPropertyBag>(hkDefaultPropertyBag *ptr)
 
 {
   AddrAndType *pAVar1;
   AddrAndType local_18;
   
-  if (param_1 != (hkDefaultPropertyBag *)0x0) {
-    pAVar1 = exactObj(&local_18,param_1,(Type *)&hkDefaultPropertyBag::typeData);
+  if (ptr != (hkDefaultPropertyBag *)0x0) {
+    pAVar1 = exactObj(&local_18,ptr,(Type *)&hkDefaultPropertyBag::typeData);
     return pAVar1->m_type;
   }
   return (Type *)0x0;
@@ -631,7 +631,7 @@ Type * __cdecl hkReflect::exactTypeOf<hkDefaultPropertyBag>(hkDefaultPropertyBag
 
 hkResult __thiscall
 hkPropertyBag::Impl::spliceInto
-          (Impl *this,void *param_1,ArrayType *param_2,int param_3,int param_4,ArrayValue *param_5)
+          (Impl *this,void *arrAddr,ArrayType *arrType,int index,int numToDel,ArrayValue *toInsert)
 
 {
   hkResult hVar1;
@@ -642,16 +642,16 @@ hkPropertyBag::Impl::spliceInto
   Var local_38;
   Var local_20;
   
-  hVar1.m_code = (int)param_1;
-  if ((int)param_5 < 2) {
-    if ((*(longlong *)param_2 != 0) && (((int)param_5 + 1U & 0xfffffffd) == 0)) {
-      hkPropertyBag::clear((hkPropertyBag *)param_2);
+  hVar1.m_code = (int)arrAddr;
+  if ((int)toInsert < 2) {
+    if ((*(longlong *)arrType != 0) && (((int)toInsert + 1U & 0xfffffffd) == 0)) {
+      hkPropertyBag::clear((hkPropertyBag *)arrType);
     }
     if (*(int *)(in_stack_00000038 + 2) == 0) {
-      *(undefined4 *)param_1 = 0;
+      *(undefined4 *)arrAddr = 0;
       return (hkResult)hVar1.m_code;
     }
-    if (*(longlong *)param_2 == 0) {
+    if (*(longlong *)arrType == 0) {
       local_38.m_addr = (void *)*in_stack_00000038;
       local_38.m_impl =
            (ImplPtr)((ulonglong)
@@ -664,7 +664,7 @@ hkPropertyBag::Impl::spliceInto
       }
       pVVar3 = hkReflect::Var::clone(&local_38,&local_20);
       phVar4 = hkReflect::upCast<hkDefaultPropertyBag,void>(pVVar3->m_addr,(pVVar3->m_type).m_type);
-      *(hkDefaultPropertyBag **)param_2 = phVar4;
+      *(hkDefaultPropertyBag **)arrType = phVar4;
       if (((ulonglong)local_20.m_impl & 1) != 0) {
         hkReflect::Detail::Impl::removeReference
                   ((Impl *)((ulonglong)local_20.m_impl & 0xfffffffffffffffe));
@@ -674,14 +674,14 @@ hkPropertyBag::Impl::spliceInto
                   ((Impl *)((ulonglong)local_38.m_impl & 0xfffffffffffffffe));
       }
       uVar2 = 0;
-      if (*(longlong *)param_2 == 0) {
+      if (*(longlong *)arrType == 0) {
         uVar2 = 0x80040200;
       }
-      *(undefined4 *)param_1 = uVar2;
+      *(undefined4 *)arrAddr = uVar2;
       return (hkResult)hVar1.m_code;
     }
   }
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined4 *)arrAddr = 0x80040200;
   return (hkResult)hVar1.m_code;
 }
 
@@ -690,8 +690,8 @@ hkPropertyBag::Impl::spliceInto
 
 AllocResult __thiscall
 hkPropertyBag::Impl::allocateElements
-          (Impl *this,void *param_1,ArrayType *param_2,QualifiedType<hkReflect::Type> param_3,
-          int param_4)
+          (Impl *this,void *arrAddr,ArrayType *arrType,QualifiedType<hkReflect::Type> elemType,int n
+          )
 
 {
   bool bVar1;
@@ -699,15 +699,15 @@ hkPropertyBag::Impl::allocateElements
   hkDefaultPropertyBag *phVar3;
   Var local_28;
   
-  if (*(longlong *)param_1 != 0) {
+  if (*(longlong *)arrAddr != 0) {
     return ALLOC_NOT_EMPTY;
   }
-  bVar1 = hkReflect::Type::extendsOrEquals(param_3.m_type,(Type *)&hkDefaultPropertyBag::typeData);
-  if ((bVar1) && (param_4 < 2)) {
-    if (param_4 == 1) {
-      pVVar2 = hkReflect::Type::newInstance(param_3.m_type,&local_28);
+  bVar1 = hkReflect::Type::extendsOrEquals(elemType.m_type,(Type *)&hkDefaultPropertyBag::typeData);
+  if ((bVar1) && (n < 2)) {
+    if (n == 1) {
+      pVVar2 = hkReflect::Type::newInstance(elemType.m_type,&local_28);
       phVar3 = hkReflect::upCast<hkDefaultPropertyBag,void>(pVVar2->m_addr,(pVVar2->m_type).m_type);
-      *(hkDefaultPropertyBag **)param_1 = phVar3;
+      *(hkDefaultPropertyBag **)arrAddr = phVar3;
       if (((ulonglong)local_28.m_impl & 1) != 0) {
         hkReflect::Detail::Impl::removeReference
                   ((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
@@ -721,14 +721,14 @@ hkPropertyBag::Impl::allocateElements
 
 // 142B14C50  clearAllocs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:267)
 
-void __thiscall hkPropertyBag::Impl::clearAllocs(Impl *this,void *param_1,ArrayType *param_2)
+void __thiscall hkPropertyBag::Impl::clearAllocs(Impl *this,void *arrAddr,ArrayType *type)
 
 {
-  Type *pTVar1;
+  Type *type_00;
   
-  if (*(hkDefaultPropertyBag **)param_1 != (hkDefaultPropertyBag *)0x0) {
-    pTVar1 = hkReflect::exactTypeOf<hkDefaultPropertyBag>(*(hkDefaultPropertyBag **)param_1);
-    hkReflect::Detail::deallocateDefault(*(void **)param_1,pTVar1);
+  if (*(hkDefaultPropertyBag **)arrAddr != (hkDefaultPropertyBag *)0x0) {
+    type_00 = hkReflect::exactTypeOf<hkDefaultPropertyBag>(*(hkDefaultPropertyBag **)arrAddr);
+    hkReflect::Detail::deallocateDefault(*(void **)arrAddr,type_00);
     return;
   }
   return;
@@ -737,17 +737,17 @@ void __thiscall hkPropertyBag::Impl::clearAllocs(Impl *this,void *param_1,ArrayT
 
 // 142B154F0  trackerHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkpropertybag.cpp:279)
 
-void __cdecl hkPropertyBag::trackerHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+void __cdecl hkPropertyBag::trackerHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   hkPropertyBag *phVar1;
   
   phVar1 = (hkPropertyBag *)0x0;
-  if (param_1->m_addr != (void *)0x0) {
-    phVar1 = hkReflect::upCast<hkPropertyBag_const_,void>(param_1->m_addr,(param_1->m_type).m_type);
+  if (var->m_addr != (void *)0x0) {
+    phVar1 = hkReflect::upCast<hkPropertyBag_const_,void>(var->m_addr,(var->m_type).m_type);
   }
   if (phVar1->m_bag != (hkDefaultPropertyBag *)0x0) {
-    hkMemoryTrackerSnapshot::addLink(param_2,phVar1->m_bag);
+    hkMemoryTrackerSnapshot::addLink(snapshot,phVar1->m_bag);
     return;
   }
   return;

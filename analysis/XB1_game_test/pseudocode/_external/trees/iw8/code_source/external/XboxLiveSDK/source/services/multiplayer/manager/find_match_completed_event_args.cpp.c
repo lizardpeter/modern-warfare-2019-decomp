@@ -5,13 +5,13 @@
 find_match_completed_event_args * __thiscall
 xbox::services::multiplayer::manager::find_match_completed_event_args::
 find_match_completed_event_args
-          (find_match_completed_event_args *this,match_status param_1,
-          multiplayer_measurement_failure param_2)
+          (find_match_completed_event_args *this,match_status status,
+          multiplayer_measurement_failure failure)
 
 {
-  this->m_matchStatus = param_1;
+  this->m_matchStatus = status;
   this->_padding_ = (longlong)vftable;
-  this->m_initializationFailure = param_2;
+  this->m_initializationFailure = failure;
   return this;
 }
 

@@ -95,20 +95,20 @@ void __cdecl DynEnt_MyChangesSaveAndShutdown(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  bool *pbVar3;
+  LocalClientNum_t localClientNum;
+  bool *pbVar2;
   
-  if ((s_dynEntInitialized) && (LVar2 = LOCAL_CLIENT_0, 0 < cl_maxLocalClients)) {
-    pbVar3 = s_dynEntPendingMyChanges;
+  if ((s_dynEntInitialized) && (localClientNum = LOCAL_CLIENT_0, 0 < cl_maxLocalClients)) {
+    pbVar2 = s_dynEntPendingMyChanges;
     do {
-      bVar1 = DynEntCl_IsInitialized(LVar2);
+      bVar1 = DynEntCl_IsInitialized(localClientNum);
       if (bVar1) {
-        DynEntCl_Shutdown(LVar2);
-        *pbVar3 = true;
+        DynEntCl_Shutdown(localClientNum);
+        *pbVar2 = true;
       }
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-      pbVar3 = pbVar3 + 1;
-    } while ((int)LVar2 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      pbVar2 = pbVar2 + 1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }
@@ -124,25 +124,25 @@ void __cdecl DynEnt_MyChangesInitAndLoad(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  ulonglong uVar3;
+  LocalClientNum_t localClientNum;
+  ulonglong uVar2;
   
-  if ((s_dynEntInitialized) && (LVar2 = LOCAL_CLIENT_0, 0 < cl_maxLocalClients)) {
-    uVar3 = 0;
+  if ((s_dynEntInitialized) && (localClientNum = LOCAL_CLIENT_0, 0 < cl_maxLocalClients)) {
+    uVar2 = 0;
     iVar1 = cl_maxLocalClients;
     do {
-      if (s_dynEntPendingMyChanges[uVar3] != false) {
-        DynEntCl_InitEntities(LVar2);
+      if (s_dynEntPendingMyChanges[uVar2] != false) {
+        DynEntCl_InitEntities(localClientNum);
         iVar1 = cl_maxLocalClients;
-        if (1 < uVar3) {
+        if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        s_dynEntPendingMyChanges[uVar3] = false;
+        s_dynEntPendingMyChanges[uVar2] = false;
       }
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-      uVar3 = uVar3 + 1;
-    } while ((int)LVar2 < iVar1);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      uVar2 = uVar2 + 1;
+    } while ((int)localClientNum < iVar1);
   }
   return;
 }
@@ -169,7 +169,7 @@ void __cdecl DynEnt_MyChangesInitAndLoad(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEnt_AddDynEntityList(DynEntityList *param_1)
+void __cdecl DynEnt_AddDynEntityList(DynEntityList *dynEntityList)
 
 {
   DynEntityListId DVar1;
@@ -184,7 +184,7 @@ void __cdecl DynEnt_AddDynEntityList(DynEntityList *param_1)
   SpatialPartition_Population_Node SVar10;
   SpatialPartition_Population_Node SVar11;
   int iVar12;
-  LocalClientNum_t LVar13;
+  LocalClientNum_t localClientNum;
   
   if (!s_dynEntInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -192,14 +192,14 @@ void __cdecl DynEnt_AddDynEntityList(DynEntityList *param_1)
                        ASSERT_TYPE_ASSERT,"(DynEnt_IsInitialized())",
                        "%s\n\tTrying to addDynEntityList to unitialized dynEnt system.");
   }
-  LVar13 = LOCAL_CLIENT_0;
-  if (param_1 == (DynEntityList *)0x0) {
+  localClientNum = LOCAL_CLIENT_0;
+  if (dynEntityList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"( dynEntityList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->index != DEFAULT_DYNENTITY_LIST_ID) {
-    if (0x5ff < param_1->index) {
+  if (dynEntityList->index != DEFAULT_DYNENTITY_LIST_ID) {
+    if (0x5ff < dynEntityList->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x81,
                          ASSERT_TYPE_ASSERT,
@@ -210,31 +210,31 @@ void __cdecl DynEnt_AddDynEntityList(DynEntityList *param_1)
     }
     Sys_ProfBeginNamedEvent(0xffffa500,"DynEnt_AddDynEntityList");
     iVar12 = cl_maxLocalClients;
-    if (g_dynEntityLists[param_1->index].index != DEFAULT_DYNENTITY_LIST_ID) {
+    if (g_dynEntityLists[dynEntityList->index].index != DEFAULT_DYNENTITY_LIST_ID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x86,
                          ASSERT_TYPE_ASSERT,
                          "( g_dynEntityLists[dynEntityList->index].index ) == ( DYNENTITY_LIST_ID_INVALID )"
                          ,"%s == %s\n\t%u, %u");
     }
-    DVar1 = param_1->index;
-    DVar7 = param_1->index;
-    uVar8 = *(undefined2 *)&param_1->field_0xa;
-    uVar9 = param_1->dynEntCount[0];
-    uVar2 = *(undefined8 *)(param_1->dynEntCount + 1);
-    pDVar3 = param_1->dynEntDefList[0];
-    g_dynEntityLists[DVar1].name = param_1->name;
+    DVar1 = dynEntityList->index;
+    DVar7 = dynEntityList->index;
+    uVar8 = *(undefined2 *)&dynEntityList->field_0xa;
+    uVar9 = dynEntityList->dynEntCount[0];
+    uVar2 = *(undefined8 *)(dynEntityList->dynEntCount + 1);
+    pDVar3 = dynEntityList->dynEntDefList[0];
+    g_dynEntityLists[DVar1].name = dynEntityList->name;
     pDVar6 = g_dynEntityLists + DVar1;
     pDVar6->index = DVar7;
     *(undefined2 *)&pDVar6->field_0xa = uVar8;
     pDVar6->dynEntCount[0] = uVar9;
     *(undefined8 *)(g_dynEntityLists[DVar1].dynEntCount + 1) = uVar2;
     g_dynEntityLists[DVar1].dynEntDefList[0] = pDVar3;
-    pSVar4 = param_1->dynEntSpatialPopulation[0];
-    pSVar5 = param_1->dynEntSpatialPopulation[1];
-    SVar10.spatialNodeNext = (param_1->dynEntNoSpatialList).spatialNodeNext;
-    SVar11.spatialNodeNext = (param_1->dynEntNoSpatialListTail).spatialNodeNext;
-    g_dynEntityLists[DVar1].dynEntDefList[1] = param_1->dynEntDefList[1];
+    pSVar4 = dynEntityList->dynEntSpatialPopulation[0];
+    pSVar5 = dynEntityList->dynEntSpatialPopulation[1];
+    SVar10.spatialNodeNext = (dynEntityList->dynEntNoSpatialList).spatialNodeNext;
+    SVar11.spatialNodeNext = (dynEntityList->dynEntNoSpatialListTail).spatialNodeNext;
+    g_dynEntityLists[DVar1].dynEntDefList[1] = dynEntityList->dynEntDefList[1];
     g_dynEntityLists[DVar1].dynEntSpatialPopulation[0] = pSVar4;
     g_dynEntityLists[DVar1].dynEntSpatialPopulation[1] = pSVar5;
     g_dynEntityLists[DVar1].dynEntNoSpatialList =
@@ -243,11 +243,11 @@ void __cdecl DynEnt_AddDynEntityList(DynEntityList *param_1)
          (SpatialPartition_Population_Node)SVar11.spatialNodeNext;
     if (0 < iVar12) {
       do {
-        DynEntCL_DynEntityListAdded(LVar13,param_1->index);
-        LVar13 = LVar13 + LOCAL_CLIENT_1;
-      } while ((int)LVar13 < cl_maxLocalClients);
+        DynEntCL_DynEntityListAdded(localClientNum,dynEntityList->index);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
-    DynEntCL_Spatial_DynEntityListAdded(param_1->index);
+    DynEntCL_Spatial_DynEntityListAdded(dynEntityList->index);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -275,11 +275,11 @@ void __cdecl DynEnt_AddDynEntityList(DynEntityList *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DynEnt_RemoveDynEntityList(DynEntityList *param_1)
+void __cdecl DynEnt_RemoveDynEntityList(DynEntityList *dynEntityList)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
   if (!s_dynEntInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -287,10 +287,10 @@ void __cdecl DynEnt_RemoveDynEntityList(DynEntityList *param_1)
                        ASSERT_TYPE_ASSERT,"(DynEnt_IsInitialized())",
                        "%s\n\tTrying to removeDynEntityList to unitialized dynEnt system.");
   }
-  LVar2 = LOCAL_CLIENT_0;
-  if (param_1 != (DynEntityList *)0x0) {
-    if (param_1->index != DEFAULT_DYNENTITY_LIST_ID) {
-      if (0x5ff < param_1->index) {
+  localClientNum = LOCAL_CLIENT_0;
+  if (dynEntityList != (DynEntityList *)0x0) {
+    if (dynEntityList->index != DEFAULT_DYNENTITY_LIST_ID) {
+      if (0x5ff < dynEntityList->index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xa9,
                            ASSERT_TYPE_ASSERT,
@@ -299,21 +299,21 @@ void __cdecl DynEnt_RemoveDynEntityList(DynEntityList *param_1)
                            "dynEntityList->index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                           );
       }
-      if (1 < (ushort)(g_dynEntityLists[param_1->index].index - DEFAULT_DYNENTITY_LIST_ID)) {
+      if (1 < (ushort)(g_dynEntityLists[dynEntityList->index].index - DEFAULT_DYNENTITY_LIST_ID)) {
         Sys_ProfBeginNamedEvent(0xffffa500,"DynEnt_RemoveDynEntityList");
         if (0 < cl_maxLocalClients) {
           do {
-            DynEntCL_DynEntityListAboutToRemove(LVar2,param_1->index);
-            LVar2 = LVar2 + LOCAL_CLIENT_1;
-          } while ((int)LVar2 < cl_maxLocalClients);
+            DynEntCL_DynEntityListAboutToRemove(localClientNum,dynEntityList->index);
+            localClientNum = localClientNum + LOCAL_CLIENT_1;
+          } while ((int)localClientNum < cl_maxLocalClients);
         }
-        DynEntCL_Spatial_DynEntityListAboutToRemove(param_1->index);
+        DynEntCL_Spatial_DynEntityListAboutToRemove(dynEntityList->index);
         bVar1 = DynEntCl_IsAnyClientInitialized();
         if ((!bVar1) || (bVar1 = DynEntCL_IsImmediateDynEntityListSync(), bVar1)) {
-          g_dynEntityLists[param_1->index].index = DEFAULT_DYNENTITY_LIST_ID;
+          g_dynEntityLists[dynEntityList->index].index = DEFAULT_DYNENTITY_LIST_ID;
         }
         else {
-          g_dynEntityLists[param_1->index].index = DYNENTITY_LIST_ID_UNLOADING;
+          g_dynEntityLists[dynEntityList->index].index = DYNENTITY_LIST_ID_UNLOADING;
         }
         Sys_ProfEndNamedEvent();
       }
@@ -344,7 +344,7 @@ void __cdecl DynEnt_RemoveDynEntityList(DynEntityList *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEnt_SwapDynEntityList(DynEntityList *param_1,DynEntityList *param_2)
+void __cdecl DynEnt_SwapDynEntityList(DynEntityList *fromList,DynEntityList *toList)
 
 {
   DynEntityListId DVar1;
@@ -381,57 +381,57 @@ void __cdecl DynEnt_SwapDynEntityList(DynEntityList *param_1,DynEntityList *para
   if (bVar21) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d65a40);
   }
-  if (param_1 == (DynEntityList *)0x0) {
+  if (fromList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(fromList)","%s");
   }
-  if (param_2 == (DynEntityList *)0x0) {
+  if (toList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(toList)","%s");
   }
-  if (param_1->index != param_2->index) {
+  if (fromList->index != toList->index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( fromList->index ) == ( toList->index )",
                        "%s == %s\n\t%u, %u");
   }
-  if (param_2->index == DEFAULT_DYNENTITY_LIST_ID) {
-    param_2->name = local_48;
-    param_2->index = (undefined2)uStack_40;
-    *(undefined2 *)&param_2->field_0xa = uStack_40._2_2_;
-    param_2->dynEntCount[0] = uStack_40._4_4_;
-    *(undefined8 *)(param_2->dynEntCount + 1) = uStack_38;
-    param_2->dynEntDefList[0] = pDStack_30;
-    param_2->dynEntDefList[1] = local_28;
-    param_2->dynEntSpatialPopulation[0] = pSStack_20;
-    param_2->dynEntSpatialPopulation[1] = pSStack_18;
-    param_2->dynEntNoSpatialList = (SpatialPartition_Population_Node)(undefined4)uStack_10;
-    param_2->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)uStack_10._4_4_;
-    DVar1 = param_2->index;
-    uVar12 = *(undefined2 *)&param_2->field_0xa;
-    uVar13 = param_2->dynEntCount[0];
-    uVar2 = *(undefined8 *)(param_2->dynEntCount + 1);
-    pDVar3 = param_2->dynEntDefList[0];
-    param_1->name = param_2->name;
-    param_1->index = DVar1;
-    *(undefined2 *)&param_1->field_0xa = uVar12;
-    param_1->dynEntCount[0] = uVar13;
-    *(undefined8 *)(param_1->dynEntCount + 1) = uVar2;
-    param_1->dynEntDefList[0] = pDVar3;
-    pSVar4 = param_2->dynEntSpatialPopulation[0];
-    pSVar5 = param_2->dynEntSpatialPopulation[1];
-    SVar14.spatialNodeNext = (param_2->dynEntNoSpatialList).spatialNodeNext;
-    SVar15.spatialNodeNext = (param_2->dynEntNoSpatialListTail).spatialNodeNext;
-    param_1->dynEntDefList[1] = param_2->dynEntDefList[1];
-    param_1->dynEntSpatialPopulation[0] = pSVar4;
-    param_1->dynEntSpatialPopulation[1] = pSVar5;
-    param_1->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar14.spatialNodeNext;
-    param_1->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar15.spatialNodeNext;
+  if (toList->index == DEFAULT_DYNENTITY_LIST_ID) {
+    toList->name = local_48;
+    toList->index = (undefined2)uStack_40;
+    *(undefined2 *)&toList->field_0xa = uStack_40._2_2_;
+    toList->dynEntCount[0] = uStack_40._4_4_;
+    *(undefined8 *)(toList->dynEntCount + 1) = uStack_38;
+    toList->dynEntDefList[0] = pDStack_30;
+    toList->dynEntDefList[1] = local_28;
+    toList->dynEntSpatialPopulation[0] = pSStack_20;
+    toList->dynEntSpatialPopulation[1] = pSStack_18;
+    toList->dynEntNoSpatialList = (SpatialPartition_Population_Node)(undefined4)uStack_10;
+    toList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)uStack_10._4_4_;
+    DVar1 = toList->index;
+    uVar12 = *(undefined2 *)&toList->field_0xa;
+    uVar13 = toList->dynEntCount[0];
+    uVar2 = *(undefined8 *)(toList->dynEntCount + 1);
+    pDVar3 = toList->dynEntDefList[0];
+    fromList->name = toList->name;
+    fromList->index = DVar1;
+    *(undefined2 *)&fromList->field_0xa = uVar12;
+    fromList->dynEntCount[0] = uVar13;
+    *(undefined8 *)(fromList->dynEntCount + 1) = uVar2;
+    fromList->dynEntDefList[0] = pDVar3;
+    pSVar4 = toList->dynEntSpatialPopulation[0];
+    pSVar5 = toList->dynEntSpatialPopulation[1];
+    SVar14.spatialNodeNext = (toList->dynEntNoSpatialList).spatialNodeNext;
+    SVar15.spatialNodeNext = (toList->dynEntNoSpatialListTail).spatialNodeNext;
+    fromList->dynEntDefList[1] = toList->dynEntDefList[1];
+    fromList->dynEntSpatialPopulation[0] = pSVar4;
+    fromList->dynEntSpatialPopulation[1] = pSVar5;
+    fromList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar14.spatialNodeNext;
+    fromList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar15.spatialNodeNext;
   }
   else {
-    if (0x5ff < param_2->index) {
+    if (0x5ff < toList->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xe8,
                          ASSERT_TYPE_ASSERT,
@@ -439,53 +439,53 @@ void __cdecl DynEnt_SwapDynEntityList(DynEntityList *param_1,DynEntityList *para
                          "toList->index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                         );
     }
-    DVar1 = param_2->index;
+    DVar1 = toList->index;
     if (g_dynEntityLists[DVar1].index == DVar1) {
       g_dynEntityLists[DVar1].index = DEFAULT_DYNENTITY_LIST_ID;
     }
-    DVar1 = param_1->index;
-    uVar12 = *(undefined2 *)&param_1->field_0xa;
-    uVar13 = param_1->dynEntCount[0];
-    uVar2 = *(undefined8 *)(param_1->dynEntCount + 1);
-    pDVar3 = param_1->dynEntDefList[0];
-    pcVar6 = param_2->name;
-    DVar16 = param_2->index;
-    uVar17 = *(undefined2 *)&param_2->field_0xa;
-    uVar18 = param_2->dynEntCount[0];
-    uVar7 = *(undefined8 *)(param_2->dynEntCount + 1);
-    pDVar8 = param_2->dynEntDefList[0];
-    pDVar9 = param_2->dynEntDefList[1];
-    pSVar4 = param_2->dynEntSpatialPopulation[0];
-    pSVar5 = param_2->dynEntSpatialPopulation[1];
-    SVar19.spatialNodeNext = (param_2->dynEntNoSpatialList).spatialNodeNext;
-    SVar20.spatialNodeNext = (param_2->dynEntNoSpatialListTail).spatialNodeNext;
-    param_2->name = param_1->name;
-    param_2->index = DVar1;
-    *(undefined2 *)&param_2->field_0xa = uVar12;
-    param_2->dynEntCount[0] = uVar13;
-    *(undefined8 *)(param_2->dynEntCount + 1) = uVar2;
-    param_2->dynEntDefList[0] = pDVar3;
-    pSVar10 = param_1->dynEntSpatialPopulation[0];
-    pSVar11 = param_1->dynEntSpatialPopulation[1];
-    SVar14.spatialNodeNext = (param_1->dynEntNoSpatialList).spatialNodeNext;
-    SVar15.spatialNodeNext = (param_1->dynEntNoSpatialListTail).spatialNodeNext;
-    param_2->dynEntDefList[1] = param_1->dynEntDefList[1];
-    param_2->dynEntSpatialPopulation[0] = pSVar10;
-    param_2->dynEntSpatialPopulation[1] = pSVar11;
-    param_2->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar14.spatialNodeNext;
-    param_2->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar15.spatialNodeNext;
-    param_1->name = pcVar6;
-    param_1->index = DVar16;
-    *(undefined2 *)&param_1->field_0xa = uVar17;
-    param_1->dynEntCount[0] = uVar18;
-    *(undefined8 *)(param_1->dynEntCount + 1) = uVar7;
-    param_1->dynEntDefList[0] = pDVar8;
-    param_1->dynEntDefList[1] = pDVar9;
-    param_1->dynEntSpatialPopulation[0] = pSVar4;
-    param_1->dynEntSpatialPopulation[1] = pSVar5;
-    param_1->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar19.spatialNodeNext;
-    param_1->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar20.spatialNodeNext;
-    DynEnt_AddDynEntityList(param_2);
+    DVar1 = fromList->index;
+    uVar12 = *(undefined2 *)&fromList->field_0xa;
+    uVar13 = fromList->dynEntCount[0];
+    uVar2 = *(undefined8 *)(fromList->dynEntCount + 1);
+    pDVar3 = fromList->dynEntDefList[0];
+    pcVar6 = toList->name;
+    DVar16 = toList->index;
+    uVar17 = *(undefined2 *)&toList->field_0xa;
+    uVar18 = toList->dynEntCount[0];
+    uVar7 = *(undefined8 *)(toList->dynEntCount + 1);
+    pDVar8 = toList->dynEntDefList[0];
+    pDVar9 = toList->dynEntDefList[1];
+    pSVar4 = toList->dynEntSpatialPopulation[0];
+    pSVar5 = toList->dynEntSpatialPopulation[1];
+    SVar19.spatialNodeNext = (toList->dynEntNoSpatialList).spatialNodeNext;
+    SVar20.spatialNodeNext = (toList->dynEntNoSpatialListTail).spatialNodeNext;
+    toList->name = fromList->name;
+    toList->index = DVar1;
+    *(undefined2 *)&toList->field_0xa = uVar12;
+    toList->dynEntCount[0] = uVar13;
+    *(undefined8 *)(toList->dynEntCount + 1) = uVar2;
+    toList->dynEntDefList[0] = pDVar3;
+    pSVar10 = fromList->dynEntSpatialPopulation[0];
+    pSVar11 = fromList->dynEntSpatialPopulation[1];
+    SVar14.spatialNodeNext = (fromList->dynEntNoSpatialList).spatialNodeNext;
+    SVar15.spatialNodeNext = (fromList->dynEntNoSpatialListTail).spatialNodeNext;
+    toList->dynEntDefList[1] = fromList->dynEntDefList[1];
+    toList->dynEntSpatialPopulation[0] = pSVar10;
+    toList->dynEntSpatialPopulation[1] = pSVar11;
+    toList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar14.spatialNodeNext;
+    toList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar15.spatialNodeNext;
+    fromList->name = pcVar6;
+    fromList->index = DVar16;
+    *(undefined2 *)&fromList->field_0xa = uVar17;
+    fromList->dynEntCount[0] = uVar18;
+    *(undefined8 *)(fromList->dynEntCount + 1) = uVar7;
+    fromList->dynEntDefList[0] = pDVar8;
+    fromList->dynEntDefList[1] = pDVar9;
+    fromList->dynEntSpatialPopulation[0] = pSVar4;
+    fromList->dynEntSpatialPopulation[1] = pSVar5;
+    fromList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar19.spatialNodeNext;
+    fromList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar20.spatialNodeNext;
+    DynEnt_AddDynEntityList(toList);
   }
   return;
 }
@@ -509,7 +509,7 @@ void __cdecl DynEnt_SwapDynEntityList(DynEntityList *param_1,DynEntityList *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEnt_MoveDynEntityList(DynEntityList *param_1,DynEntityList *param_2)
+void __cdecl DynEnt_MoveDynEntityList(DynEntityList *fromList,DynEntityList *toList)
 
 {
   DynEntityListId DVar1;
@@ -523,41 +523,41 @@ void __cdecl DynEnt_MoveDynEntityList(DynEntityList *param_1,DynEntityList *para
   SpatialPartition_Population_Node SVar9;
   bool bVar10;
   
-  if (param_1 == (DynEntityList *)0x0) {
+  if (fromList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(fromList)","%s");
   }
-  if (param_2 == (DynEntityList *)0x0) {
+  if (toList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(toList)","%s");
   }
-  if (param_1->index == DEFAULT_DYNENTITY_LIST_ID) {
-    DynEnt_RemoveDynEntityList(param_2);
-    DVar1 = param_1->index;
-    uVar6 = *(undefined2 *)&param_1->field_0xa;
-    uVar7 = param_1->dynEntCount[0];
-    uVar2 = *(undefined8 *)(param_1->dynEntCount + 1);
-    pDVar3 = param_1->dynEntDefList[0];
-    param_2->name = param_1->name;
-    param_2->index = DVar1;
-    *(undefined2 *)&param_2->field_0xa = uVar6;
-    param_2->dynEntCount[0] = uVar7;
-    *(undefined8 *)(param_2->dynEntCount + 1) = uVar2;
-    param_2->dynEntDefList[0] = pDVar3;
-    pSVar4 = param_1->dynEntSpatialPopulation[0];
-    pSVar5 = param_1->dynEntSpatialPopulation[1];
-    SVar8.spatialNodeNext = (param_1->dynEntNoSpatialList).spatialNodeNext;
-    SVar9.spatialNodeNext = (param_1->dynEntNoSpatialListTail).spatialNodeNext;
-    param_2->dynEntDefList[1] = param_1->dynEntDefList[1];
-    param_2->dynEntSpatialPopulation[0] = pSVar4;
-    param_2->dynEntSpatialPopulation[1] = pSVar5;
-    param_2->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
-    param_2->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
+  if (fromList->index == DEFAULT_DYNENTITY_LIST_ID) {
+    DynEnt_RemoveDynEntityList(toList);
+    DVar1 = fromList->index;
+    uVar6 = *(undefined2 *)&fromList->field_0xa;
+    uVar7 = fromList->dynEntCount[0];
+    uVar2 = *(undefined8 *)(fromList->dynEntCount + 1);
+    pDVar3 = fromList->dynEntDefList[0];
+    toList->name = fromList->name;
+    toList->index = DVar1;
+    *(undefined2 *)&toList->field_0xa = uVar6;
+    toList->dynEntCount[0] = uVar7;
+    *(undefined8 *)(toList->dynEntCount + 1) = uVar2;
+    toList->dynEntDefList[0] = pDVar3;
+    pSVar4 = fromList->dynEntSpatialPopulation[0];
+    pSVar5 = fromList->dynEntSpatialPopulation[1];
+    SVar8.spatialNodeNext = (fromList->dynEntNoSpatialList).spatialNodeNext;
+    SVar9.spatialNodeNext = (fromList->dynEntNoSpatialListTail).spatialNodeNext;
+    toList->dynEntDefList[1] = fromList->dynEntDefList[1];
+    toList->dynEntSpatialPopulation[0] = pSVar4;
+    toList->dynEntSpatialPopulation[1] = pSVar5;
+    toList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
+    toList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
     return;
   }
-  if (0x5ff < param_1->index) {
+  if (0x5ff < fromList->index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x112,
                        ASSERT_TYPE_ASSERT,
@@ -565,42 +565,42 @@ void __cdecl DynEnt_MoveDynEntityList(DynEntityList *param_1,DynEntityList *para
                        "fromList->index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                       );
   }
-  DVar1 = param_2->index;
+  DVar1 = toList->index;
   if ((DVar1 != DEFAULT_DYNENTITY_LIST_ID) && (g_dynEntityLists[DVar1].index == DVar1)) {
     bVar10 = DynEntCl_IsAnyClientInitialized();
     if (bVar10) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d65cb0);
     }
-    DynEnt_RemoveDynEntityList(param_2);
+    DynEnt_RemoveDynEntityList(toList);
   }
-  if (g_dynEntityLists[param_1->index].index != DEFAULT_DYNENTITY_LIST_ID) {
+  if (g_dynEntityLists[fromList->index].index != DEFAULT_DYNENTITY_LIST_ID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,
                        "( g_dynEntityLists[fromList->index].index ) == ( DYNENTITY_LIST_ID_INVALID )"
                        ,"%s == %s\n\t%u, %u");
   }
-  DVar1 = param_1->index;
-  uVar6 = *(undefined2 *)&param_1->field_0xa;
-  uVar7 = param_1->dynEntCount[0];
-  uVar2 = *(undefined8 *)(param_1->dynEntCount + 1);
-  pDVar3 = param_1->dynEntDefList[0];
-  param_2->name = param_1->name;
-  param_2->index = DVar1;
-  *(undefined2 *)&param_2->field_0xa = uVar6;
-  param_2->dynEntCount[0] = uVar7;
-  *(undefined8 *)(param_2->dynEntCount + 1) = uVar2;
-  param_2->dynEntDefList[0] = pDVar3;
-  pSVar4 = param_1->dynEntSpatialPopulation[0];
-  pSVar5 = param_1->dynEntSpatialPopulation[1];
-  SVar8.spatialNodeNext = (param_1->dynEntNoSpatialList).spatialNodeNext;
-  SVar9.spatialNodeNext = (param_1->dynEntNoSpatialListTail).spatialNodeNext;
-  param_2->dynEntDefList[1] = param_1->dynEntDefList[1];
-  param_2->dynEntSpatialPopulation[0] = pSVar4;
-  param_2->dynEntSpatialPopulation[1] = pSVar5;
-  param_2->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
-  param_2->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
-  DynEnt_AddDynEntityList(param_2);
+  DVar1 = fromList->index;
+  uVar6 = *(undefined2 *)&fromList->field_0xa;
+  uVar7 = fromList->dynEntCount[0];
+  uVar2 = *(undefined8 *)(fromList->dynEntCount + 1);
+  pDVar3 = fromList->dynEntDefList[0];
+  toList->name = fromList->name;
+  toList->index = DVar1;
+  *(undefined2 *)&toList->field_0xa = uVar6;
+  toList->dynEntCount[0] = uVar7;
+  *(undefined8 *)(toList->dynEntCount + 1) = uVar2;
+  toList->dynEntDefList[0] = pDVar3;
+  pSVar4 = fromList->dynEntSpatialPopulation[0];
+  pSVar5 = fromList->dynEntSpatialPopulation[1];
+  SVar8.spatialNodeNext = (fromList->dynEntNoSpatialList).spatialNodeNext;
+  SVar9.spatialNodeNext = (fromList->dynEntNoSpatialListTail).spatialNodeNext;
+  toList->dynEntDefList[1] = fromList->dynEntDefList[1];
+  toList->dynEntSpatialPopulation[0] = pSVar4;
+  toList->dynEntSpatialPopulation[1] = pSVar5;
+  toList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
+  toList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
+  DynEnt_AddDynEntityList(toList);
   return;
 }
 
@@ -623,7 +623,7 @@ void __cdecl DynEnt_MoveDynEntityList(DynEntityList *param_1,DynEntityList *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DynEnt_CopyDynEntityList(DynEntityList *param_1,DynEntityList *param_2)
+void __cdecl DynEnt_CopyDynEntityList(DynEntityList *fromList,DynEntityList *toList)
 
 {
   undefined8 uVar1;
@@ -636,40 +636,40 @@ void __cdecl DynEnt_CopyDynEntityList(DynEntityList *param_1,DynEntityList *para
   SpatialPartition_Population_Node SVar8;
   SpatialPartition_Population_Node SVar9;
   
-  if (param_1 == (DynEntityList *)0x0) {
+  if (fromList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(fromList)","%s");
   }
-  if (param_2 == (DynEntityList *)0x0) {
+  if (toList == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(toList)","%s");
   }
-  if (param_1->index == DEFAULT_DYNENTITY_LIST_ID) {
-    DVar5 = param_1->index;
-    uVar6 = *(undefined2 *)&param_1->field_0xa;
-    uVar7 = param_1->dynEntCount[0];
-    uVar1 = *(undefined8 *)(param_1->dynEntCount + 1);
-    pDVar2 = param_1->dynEntDefList[0];
-    param_2->name = param_1->name;
-    param_2->index = DVar5;
-    *(undefined2 *)&param_2->field_0xa = uVar6;
-    param_2->dynEntCount[0] = uVar7;
-    *(undefined8 *)(param_2->dynEntCount + 1) = uVar1;
-    param_2->dynEntDefList[0] = pDVar2;
-    pSVar3 = param_1->dynEntSpatialPopulation[0];
-    pSVar4 = param_1->dynEntSpatialPopulation[1];
-    SVar8.spatialNodeNext = (param_1->dynEntNoSpatialList).spatialNodeNext;
-    SVar9.spatialNodeNext = (param_1->dynEntNoSpatialListTail).spatialNodeNext;
-    param_2->dynEntDefList[1] = param_1->dynEntDefList[1];
-    param_2->dynEntSpatialPopulation[0] = pSVar3;
-    param_2->dynEntSpatialPopulation[1] = pSVar4;
-    param_2->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
-    param_2->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
+  if (fromList->index == DEFAULT_DYNENTITY_LIST_ID) {
+    DVar5 = fromList->index;
+    uVar6 = *(undefined2 *)&fromList->field_0xa;
+    uVar7 = fromList->dynEntCount[0];
+    uVar1 = *(undefined8 *)(fromList->dynEntCount + 1);
+    pDVar2 = fromList->dynEntDefList[0];
+    toList->name = fromList->name;
+    toList->index = DVar5;
+    *(undefined2 *)&toList->field_0xa = uVar6;
+    toList->dynEntCount[0] = uVar7;
+    *(undefined8 *)(toList->dynEntCount + 1) = uVar1;
+    toList->dynEntDefList[0] = pDVar2;
+    pSVar3 = fromList->dynEntSpatialPopulation[0];
+    pSVar4 = fromList->dynEntSpatialPopulation[1];
+    SVar8.spatialNodeNext = (fromList->dynEntNoSpatialList).spatialNodeNext;
+    SVar9.spatialNodeNext = (fromList->dynEntNoSpatialListTail).spatialNodeNext;
+    toList->dynEntDefList[1] = fromList->dynEntDefList[1];
+    toList->dynEntSpatialPopulation[0] = pSVar3;
+    toList->dynEntSpatialPopulation[1] = pSVar4;
+    toList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
+    toList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
     return;
   }
-  if (0x5ff < param_1->index) {
+  if (0x5ff < fromList->index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x139,
                        ASSERT_TYPE_ASSERT,
@@ -677,50 +677,50 @@ void __cdecl DynEnt_CopyDynEntityList(DynEntityList *param_1,DynEntityList *para
                        "fromList->index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntityLists[param_1->index].index != DEFAULT_DYNENTITY_LIST_ID) {
+  if (g_dynEntityLists[fromList->index].index != DEFAULT_DYNENTITY_LIST_ID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,
                        "( g_dynEntityLists[fromList->index].index ) == ( DYNENTITY_LIST_ID_INVALID )"
                        ,"%s == %s\n\t%u, %u");
   }
-  DVar5 = param_1->index;
-  uVar6 = *(undefined2 *)&param_1->field_0xa;
-  uVar7 = param_1->dynEntCount[0];
-  uVar1 = *(undefined8 *)(param_1->dynEntCount + 1);
-  pDVar2 = param_1->dynEntDefList[0];
-  param_2->name = param_1->name;
-  param_2->index = DVar5;
-  *(undefined2 *)&param_2->field_0xa = uVar6;
-  param_2->dynEntCount[0] = uVar7;
-  *(undefined8 *)(param_2->dynEntCount + 1) = uVar1;
-  param_2->dynEntDefList[0] = pDVar2;
-  pSVar3 = param_1->dynEntSpatialPopulation[0];
-  pSVar4 = param_1->dynEntSpatialPopulation[1];
-  SVar8.spatialNodeNext = (param_1->dynEntNoSpatialList).spatialNodeNext;
-  SVar9.spatialNodeNext = (param_1->dynEntNoSpatialListTail).spatialNodeNext;
-  param_2->dynEntDefList[1] = param_1->dynEntDefList[1];
-  param_2->dynEntSpatialPopulation[0] = pSVar3;
-  param_2->dynEntSpatialPopulation[1] = pSVar4;
-  param_2->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
-  param_2->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
-  DynEnt_AddDynEntityList(param_2);
+  DVar5 = fromList->index;
+  uVar6 = *(undefined2 *)&fromList->field_0xa;
+  uVar7 = fromList->dynEntCount[0];
+  uVar1 = *(undefined8 *)(fromList->dynEntCount + 1);
+  pDVar2 = fromList->dynEntDefList[0];
+  toList->name = fromList->name;
+  toList->index = DVar5;
+  *(undefined2 *)&toList->field_0xa = uVar6;
+  toList->dynEntCount[0] = uVar7;
+  *(undefined8 *)(toList->dynEntCount + 1) = uVar1;
+  toList->dynEntDefList[0] = pDVar2;
+  pSVar3 = fromList->dynEntSpatialPopulation[0];
+  pSVar4 = fromList->dynEntSpatialPopulation[1];
+  SVar8.spatialNodeNext = (fromList->dynEntNoSpatialList).spatialNodeNext;
+  SVar9.spatialNodeNext = (fromList->dynEntNoSpatialListTail).spatialNodeNext;
+  toList->dynEntDefList[1] = fromList->dynEntDefList[1];
+  toList->dynEntSpatialPopulation[0] = pSVar3;
+  toList->dynEntSpatialPopulation[1] = pSVar4;
+  toList->dynEntNoSpatialList = (SpatialPartition_Population_Node)SVar8.spatialNodeNext;
+  toList->dynEntNoSpatialListTail = (SpatialPartition_Population_Node)SVar9.spatialNodeNext;
+  DynEnt_AddDynEntityList(toList);
   return;
 }
 
 
 // 1409B63F0  DynEnt_GetEntityProps  (dynentity/dynentity.cpp:330)
 
-DynEntityProps * __cdecl DynEnt_GetEntityProps(DynEntityType param_1)
+DynEntityProps * __cdecl DynEnt_GetEntityProps(DynEntityType dynEntType)
 
 {
-  if (DYNENT_TYPE_LINKED_NOSHADOW < param_1) {
+  if (DYNENT_TYPE_LINKED_NOSHADOW < dynEntType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( dynEntType ) < (unsigned)( DYNENT_TYPE_COUNT )",
                        "dynEntType doesn\'t index DYNENT_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  return s_dynEntProps + param_1;
+  return s_dynEntProps + dynEntType;
 }
 

@@ -2,7 +2,7 @@
 
 // 142B6F380  Var<int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
-Var * __thiscall hkReflect::Var::Var<int>(Var *this,int *param_1,UnusedType param_2)
+Var * __thiscall hkReflect::Var::Var<int>(Var *this,int *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -14,13 +14,13 @@ Var * __thiscall hkReflect::Var::Var<int>(Var *this,int *param_1,UnusedType para
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (int *)0x0) {
+  if (addr == (int *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&ReflectionOf<int>::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&ReflectionOf<int>::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -94,15 +94,15 @@ hk::Presets::getPresetByName(Presets *this,Var *__return_storage_ptr__,hkStringV
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
-  longlong lVar5;
+  char *str;
+  longlong lVar4;
   hkStringView local_38;
   hkStringView local_28;
   char *local_18;
   char *pcStack_10;
   
-  pcVar4 = hkReflect::Type::getName(this->m_valueType);
-  iVar2 = hkString::lastIndexOf(pcVar4,':');
+  str = hkReflect::Type::getName(this->m_valueType);
+  iVar2 = hkString::lastIndexOf(str,':');
   local_28.m_begin = hkReflect::Type::getName(this->m_valueType);
   local_38.m_begin = param_1->m_begin;
   local_38.m_end = param_1->m_end;
@@ -115,15 +115,15 @@ hk::Presets::getPresetByName(Presets *this,Var *__return_storage_ptr__,hkStringV
   }
   iVar2 = 0;
   if (0 < this->m_numPresets) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      iVar3 = hkStringView::compare(&local_38,*(char **)(lVar5 + (longlong)this->m_names));
+      iVar3 = hkStringView::compare(&local_38,*(char **)(lVar4 + (longlong)this->m_names));
       if (iVar3 == 0) {
         getPreset(this,__return_storage_ptr__,iVar2);
         return __return_storage_ptr__;
       }
       iVar2 = iVar2 + 1;
-      lVar5 = lVar5 + 8;
+      lVar4 = lVar4 + 8;
     } while (iVar2 < this->m_numPresets);
   }
   __return_storage_ptr__->m_addr = (void *)0x0;
@@ -146,28 +146,28 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 // 142B6FF20  getNameByPreset  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:50)
 
-char * __thiscall hk::Presets::getNameByPreset(Presets *this,Var *param_1)
+char * __thiscall hk::Presets::getNameByPreset(Presets *this,Var *val)
 
 {
   int iVar1;
-  Var *pVVar2;
-  int iVar3;
+  Var *v;
+  int iVar2;
   Var local_28;
   
-  iVar3 = 0;
+  iVar2 = 0;
   if (0 < this->m_numPresets) {
     do {
-      pVVar2 = getPreset(this,&local_28,iVar3);
-      iVar1 = hkReflect::Var::compare(param_1,pVVar2);
+      v = getPreset(this,&local_28,iVar2);
+      iVar1 = hkReflect::Var::compare(val,v);
       if (((ulonglong)local_28.m_impl & 1) != 0) {
         hkReflect::Detail::Impl::removeReference
                   ((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
       }
       if (iVar1 == 0) {
-        return this->m_names[iVar3];
+        return this->m_names[iVar2];
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < this->m_numPresets);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < this->m_numPresets);
   }
   return (char *)0x0;
 }
@@ -175,7 +175,7 @@ char * __thiscall hk::Presets::getNameByPreset(Presets *this,Var *param_1)
 
 // 142B6FE80  findAttribute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:63)
 
-void * __thiscall hk::Presets::findAttribute(Presets *this,int param_1,Type *param_2)
+void * __thiscall hk::Presets::findAttribute(Presets *this,int presetIdx,Type *t)
 
 {
   AttributeArray *pAVar1;
@@ -184,11 +184,11 @@ void * __thiscall hk::Presets::findAttribute(Presets *this,int param_1,Type *par
   undefined8 *puVar4;
   
   if ((this->m_attribs != (AttributeArray **)0x0) &&
-     (pAVar1 = this->m_attribs[param_1], pAVar1 != (AttributeArray *)0x0)) {
+     (pAVar1 = this->m_attribs[presetIdx], pAVar1 != (AttributeArray *)0x0)) {
     puVar3 = (undefined8 *)&pAVar1->field_0x8;
     puVar4 = (undefined8 *)((longlong)puVar3 + *(longlong *)pAVar1 * 0x10);
     for (; puVar3 != puVar4; puVar3 = puVar3 + 2) {
-      bVar2 = hkReflect::Type::extendsOrEquals((Type *)puVar3[1],param_2);
+      bVar2 = hkReflect::Type::extendsOrEquals((Type *)puVar3[1],t);
       if (bVar2) {
         return (void *)*puVar3;
       }
@@ -200,21 +200,21 @@ void * __thiscall hk::Presets::findAttribute(Presets *this,int param_1,Type *par
 
 // 142B6FE00  deleteType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:83)
 
-bool __cdecl hk::DeleteTypeInfo::deleteType(Type *param_1)
+bool __cdecl hk::DeleteTypeInfo::deleteType(Type *type)
 
 {
   undefined8 *puVar1;
   Var *pVVar2;
   Var local_28;
   
-  pVVar2 = hkReflect::TypeDetail::localFindAttribute(&local_28,param_1,(Type *)&typeData);
+  pVVar2 = hkReflect::TypeDetail::localFindAttribute(&local_28,type,(Type *)&typeData);
   puVar1 = pVVar2->m_addr;
   if (((ulonglong)local_28.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_28.m_impl & 0xfffffffffffffffe));
   }
   if (puVar1 != (undefined8 *)0x0) {
-    (*(code *)*puVar1)(param_1,puVar1[1],puVar1[2]);
+    (*(code *)*puVar1)(type,puVar1[1],puVar1[2]);
     return true;
   }
   return false;
@@ -255,17 +255,17 @@ hk::Presets::createFromValues
   void *pvVar4;
   int iVar5;
   int iVar6;
-  void *pvVar7;
+  void *p;
   Type *this;
-  ImplPtr IVar8;
-  Message *pMVar9;
-  hkMemoryAllocator *phVar10;
-  ImplPtr IVar11;
-  hkStringView *phVar12;
-  longlong lVar13;
-  int iVar14;
-  int iVar15;
-  AttributeAllocImpl *pAVar16;
+  ImplPtr IVar7;
+  Message *pMVar8;
+  hkMemoryAllocator *b;
+  ImplPtr IVar9;
+  hkStringView *phVar10;
+  longlong lVar11;
+  int iVar12;
+  int iVar13;
+  AttributeAllocImpl *pAVar14;
   undefined1 auStackY_318 [32];
   uint local_2e8;
   hkLinearBuffer local_2e0;
@@ -281,32 +281,32 @@ hk::Presets::createFromValues
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_318;
   local_2c8.m_end = (char *)param_1->m_begin;
-  iVar15 = (int)((longlong)param_1->m_end - (longlong)local_2c8.m_end >> 4);
-  lVar13 = (longlong)iVar15;
-  iVar14 = (iVar15 + 1) * 0x10;
-  phVar12 = (hkStringView *)local_2c8.m_end;
-  if (0 < iVar15) {
+  iVar13 = (int)((longlong)param_1->m_end - (longlong)local_2c8.m_end >> 4);
+  lVar11 = (longlong)iVar13;
+  iVar12 = (iVar13 + 1) * 0x10;
+  phVar10 = (hkStringView *)local_2c8.m_end;
+  if (0 < iVar13) {
     do {
-      iVar14 = iVar14 + 1 + (*(int *)&phVar12->m_end - *(int *)&phVar12->m_begin);
-      lVar13 = lVar13 + -1;
-      phVar12 = phVar12 + 1;
-    } while (lVar13 != 0);
+      iVar12 = iVar12 + 1 + (*(int *)&phVar10->m_end - *(int *)&phVar10->m_begin);
+      lVar11 = lVar11 + -1;
+      phVar10 = phVar10 + 1;
+    } while (lVar11 != 0);
   }
-  phVar12 = param_2->m_begin;
-  local_2b8 = phVar12;
+  phVar10 = param_2->m_begin;
+  local_2b8 = phVar10;
   iVar5 = hkReflect::Type::getSizeOf(param_3);
   phVar1 = param_2->m_end;
   hkReflect::TypeBuilder::TypeBuilder(&local_238);
   hkReflect::TypeBuilder::beginDerived(&local_238,(Type *)&typeData);
   local_238.m_optMask = local_238.m_optMask | 0x400000;
-  IVar11 = (ImplPtr)0x0;
+  IVar9 = (ImplPtr)0x0;
   local_238.m_optData[0x16] = 0;
   iVar6 = hkReflect::TypeBuilder::getTotalNeededMemory(&local_238);
-  iVar6 = iVar14 + iVar5 * (int)((longlong)phVar1 - (longlong)phVar12 >> 4) + iVar6;
-  pvVar7 = hkMemoryRouter::easyAlloc(param_5,iVar6 + 0x30);
-  local_2e0.m_bufferCur = (void *)((longlong)pvVar7 + 0x30);
-  local_2e0.m_bufferEnd = (void *)((longlong)iVar6 + 0x30 + (longlong)pvVar7);
-  local_2e0.m_bufferStart = pvVar7;
+  iVar6 = iVar12 + iVar5 * (int)((longlong)phVar1 - (longlong)phVar10 >> 4) + iVar6;
+  p = hkMemoryRouter::easyAlloc(param_5,iVar6 + 0x30);
+  local_2e0.m_bufferCur = (void *)((longlong)p + 0x30);
+  local_2e0.m_bufferEnd = (void *)((longlong)iVar6 + 0x30 + (longlong)p);
+  local_2e0.m_bufferStart = p;
   if (local_2e0.m_bufferEnd < local_2e0.m_bufferCur) {
     hkErrorFwd::messageFatalError
               (-0x21520ee3,
@@ -315,9 +315,9 @@ hk::Presets::createFromValues
               );
   }
   pvVar3 = local_2e0.m_bufferCur;
-  *(bool *)pvVar7 = param_4;
-  *(Type **)((longlong)pvVar7 + 8) = param_3;
-  *(int *)((longlong)pvVar7 + 0x10) = iVar15;
+  *(bool *)p = param_4;
+  *(Type **)((longlong)p + 8) = param_3;
+  *(int *)((longlong)p + 0x10) = iVar13;
   local_2e0.m_bufferCur = (void *)((longlong)local_2e0.m_bufferCur + 0x10);
   if (local_2e0.m_bufferEnd < local_2e0.m_bufferCur) {
     hkErrorFwd::messageFatalError
@@ -334,19 +334,18 @@ hk::Presets::createFromValues
   this = hkReflect::TypeBuilder::writeOnBuffer(&local_238,&local_2e0);
   pvVar3 = local_2e0.m_bufferCur;
   local_2e0.m_bufferCur =
-       (void *)((longlong)local_2e0.m_bufferCur + (longlong)(*(int *)((longlong)pvVar7 + 0x10) << 3)
-               );
-  pAVar16 = local_2e0.m_bufferCur;
+       (void *)((longlong)local_2e0.m_bufferCur + (longlong)(*(int *)((longlong)p + 0x10) << 3));
+  pAVar14 = local_2e0.m_bufferCur;
   if (local_2e0.m_bufferEnd < local_2e0.m_bufferCur) {
     hkErrorFwd::messageFatalError
               (-0x21520ee3,
                "C:\\trees\\iw8\\shared\\codware\\sdk\\havok\\hk2018_2_0_r1\\Source\\Common/Base/Memory/Allocator/Linear/hkLinearBuffer.inl"
                ,0x15,"hkLinearBuffer exhausted",&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray
               );
-    pAVar16 = local_2e0.m_bufferCur;
+    pAVar14 = local_2e0.m_bufferCur;
   }
   local_2e0.m_bufferCur =
-       (void *)((longlong)&pAVar16->_padding_ + (longlong)(*(int *)((longlong)pvVar7 + 0x10) << 3));
+       (void *)((longlong)&pAVar14->_padding_ + (longlong)(*(int *)((longlong)p + 0x10) << 3));
   if (local_2e0.m_bufferEnd < local_2e0.m_bufferCur) {
     hkErrorFwd::messageFatalError
               (-0x21520ee3,
@@ -356,17 +355,17 @@ hk::Presets::createFromValues
   }
   bVar2 = false;
   local_2e8 = 0;
-  IVar8 = IVar11;
-  if (0 < *(int *)((longlong)pvVar7 + 0x10)) {
+  IVar7 = IVar9;
+  if (0 < *(int *)((longlong)p + 0x10)) {
     do {
       pvVar4 = local_2e0.m_bufferCur;
-      phVar12 = (hkStringView *)((longlong)local_2c8.m_end + (longlong)IVar8._0_4_ * 0x10);
-      local_2b0.m_begin._0_4_ = *(int *)&phVar12->m_begin;
-      local_2b0.m_begin._4_4_ = *(undefined4 *)((longlong)&phVar12->m_begin + 4);
-      local_2b0.m_end._0_4_ = *(int *)&phVar12->m_end;
-      local_2b0.m_end._4_4_ = *(undefined4 *)((longlong)&phVar12->m_end + 4);
-      local_288 = local_2b8[IVar8._0_4_].m_begin;
-      pcStack_280 = local_2b8[IVar8._0_4_].m_end;
+      phVar10 = (hkStringView *)((longlong)local_2c8.m_end + (longlong)IVar7._0_4_ * 0x10);
+      local_2b0.m_begin._0_4_ = *(int *)&phVar10->m_begin;
+      local_2b0.m_begin._4_4_ = *(undefined4 *)((longlong)&phVar10->m_begin + 4);
+      local_2b0.m_end._0_4_ = *(int *)&phVar10->m_end;
+      local_2b0.m_end._4_4_ = *(undefined4 *)((longlong)&phVar10->m_end + 4);
+      local_288 = local_2b8[IVar7._0_4_].m_begin;
+      pcStack_280 = local_2b8[IVar7._0_4_].m_end;
       local_2e0.m_bufferCur =
            (void *)((longlong)local_2e0.m_bufferCur +
                    (longlong)(((int)local_2b0.m_end - (int)local_2b0.m_begin) + 1));
@@ -380,9 +379,9 @@ hk::Presets::createFromValues
       hkStringView::copy(&local_2b0,(char *)((longlong)&local_2c8.m_begin + 4),(int)pvVar4,
                          ((int)local_2b0.m_end - (int)local_2b0.m_begin) + 1);
       *(void **)((longlong)pvVar3 + (longlong)(int)local_2e8 * 8) = pvVar4;
-      iVar14 = hkReflect::Type::getSizeOf(*(Type **)((longlong)pvVar7 + 8));
+      iVar12 = hkReflect::Type::getSizeOf(*(Type **)((longlong)p + 8));
       pvVar4 = local_2e0.m_bufferCur;
-      local_2e0.m_bufferCur = (void *)((longlong)local_2e0.m_bufferCur + (longlong)iVar14);
+      local_2e0.m_bufferCur = (void *)((longlong)local_2e0.m_bufferCur + (longlong)iVar12);
       if (local_2e0.m_bufferEnd < local_2e0.m_bufferCur) {
         hkErrorFwd::messageFatalError
                   (-0x21520ee3,
@@ -390,15 +389,15 @@ hk::Presets::createFromValues
                    ,0x15,"hkLinearBuffer exhausted",
                    &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
       }
-      local_2a0.m_type.m_type = *(Type **)((longlong)pvVar7 + 8);
+      local_2a0.m_type.m_type = *(Type **)((longlong)p + 8);
       local_2a0.m_addr = pvVar4;
-      IVar8 = IVar11;
+      IVar7 = IVar9;
       if (local_2a0.m_type.m_type != (Type *)0x0) {
-        IVar8 = (ImplPtr)hkReflect::Type::getImpl(local_2a0.m_type.m_type);
+        IVar7 = (ImplPtr)hkReflect::Type::getImpl(local_2a0.m_type.m_type);
       }
-      local_2a0.m_impl = IVar8;
-      if (((ulonglong)IVar8 & 1) != 0) {
-        hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar8 & 0xfffffffffffffffe));
+      local_2a0.m_impl = IVar7;
+      if (((ulonglong)IVar7 & 1) != 0) {
+        hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar7 & 0xfffffffffffffffe));
       }
       hkReflect::Var::fromString(&local_2a0,&local_2c8);
       if (((ulonglong)local_2a0.m_impl & 1) != 0) {
@@ -408,48 +407,48 @@ hk::Presets::createFromValues
       if ((int)local_2c8.m_begin < 0) {
         if (1 < (byte)::s_debugLog._padding_) {
           hkLog::Message::Message(&local_278,(Origin *)&::s_debugLog,Warning);
-          pMVar9 = hkLog::Message::setText
+          pMVar8 = hkLog::Message::setText
                              (&local_278,"Invalid value for element {}: \'{}\'",
                               (VarArgsTypeArray<0> *)
                               &hkVarArgs::Detail::VarArgsTypesOf<void,int,hkStringView>::typesArray)
           ;
-          pMVar9->m_locFilename = "Reflect\\Attributes\\hkAttributes.cpp";
-          pMVar9->m_locLine = 0xdf;
-          pMVar9->m_locColumn = 0;
+          pMVar8->m_locFilename = "Reflect\\Attributes\\hkAttributes.cpp";
+          pMVar8->m_locLine = 0xdf;
+          pMVar8->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_278);
         }
         bVar2 = true;
         goto LAB_142b6fc2a;
       }
-      (&pAVar16->_padding_)[(int)local_2e8] = (longlong)pvVar4;
-      IVar8._0_4_ = local_2e8 + 1;
-      IVar8._4_4_ = 0;
-      local_2e8 = IVar8._0_4_;
-    } while ((int)IVar8._0_4_ < *(int *)((longlong)pvVar7 + 0x10));
+      (&pAVar14->_padding_)[(int)local_2e8] = (longlong)pvVar4;
+      IVar7._0_4_ = local_2e8 + 1;
+      IVar7._4_4_ = 0;
+      local_2e8 = IVar7._0_4_;
+    } while ((int)IVar7._0_4_ < *(int *)((longlong)p + 0x10));
     bVar2 = false;
   }
 LAB_142b6fc2a:
   if (bVar2) {
     TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    phVar10 = hkMemHeapAllocator();
-    hkMemoryRouter::easyFree(phVar10,pvVar7);
+    b = hkMemHeapAllocator();
+    hkMemoryRouter::easyFree(b,p);
     __return_storage_ptr__->m_addr = (void *)0x0;
     (__return_storage_ptr__->m_type).m_type = (Type *)0x0;
     __return_storage_ptr__->m_impl = (ImplPtr)0x0;
   }
   else {
-    *(void **)((longlong)pvVar7 + 0x18) = pvVar3;
-    *(AttributeAllocImpl **)((longlong)pvVar7 + 0x20) = pAVar16;
-    *(undefined8 *)((longlong)pvVar7 + 0x28) = 0;
-    __return_storage_ptr__->m_addr = pvVar7;
+    *(void **)((longlong)p + 0x18) = pvVar3;
+    *(AttributeAllocImpl **)((longlong)p + 0x20) = pAVar14;
+    *(undefined8 *)((longlong)p + 0x28) = 0;
+    __return_storage_ptr__->m_addr = p;
     (__return_storage_ptr__->m_type).m_type = this;
     if (this != (Type *)0x0) {
-      IVar11 = (ImplPtr)hkReflect::Type::getImpl(this);
+      IVar9 = (ImplPtr)hkReflect::Type::getImpl(this);
     }
-    __return_storage_ptr__->m_impl = IVar11;
-    if (((ulonglong)IVar11 & 1) != 0) {
-      hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar11 & 0xfffffffffffffffe));
+    __return_storage_ptr__->m_impl = IVar9;
+    if (((ulonglong)IVar9 & 1) != 0) {
+      hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar9 & 0xfffffffffffffffe));
     }
   }
   hkReflect::TypeBuilder::~TypeBuilder(&local_238);
@@ -459,7 +458,7 @@ LAB_142b6fc2a:
 
 // 142B6F760  assign  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:245)
 
-hkResult __cdecl hk::Presets::assign(Var *param_1,char *param_2)
+hkResult __cdecl hk::Presets::assign(Var *var,char *presetName)
 
 {
   int iVar1;
@@ -467,19 +466,19 @@ hkResult __cdecl hk::Presets::assign(Var *param_1,char *param_2)
   hkStringView local_18;
   
   local_18.m_end = (char *)0x0;
-  local_18.m_begin = param_2;
-  if (param_2 != (char *)0x0) {
-    iVar1 = hkString::strLen(param_2);
-    local_18.m_end = param_2 + iVar1;
+  local_18.m_begin = presetName;
+  if (presetName != (char *)0x0) {
+    iVar1 = hkString::strLen(presetName);
+    local_18.m_end = presetName + iVar1;
   }
-  hVar2 = assign(param_1,&local_18);
+  hVar2 = assign(var,&local_18);
   return (hkResult)hVar2.m_code;
 }
 
 
 // 142B6F660  assign  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:250)
 
-hkResult __cdecl hk::Presets::assign(Var *param_1,hkStringView *param_2)
+hkResult __cdecl hk::Presets::assign(Var *var,hkStringView *presetName)
 
 {
   int iVar1;
@@ -490,17 +489,17 @@ hkResult __cdecl hk::Presets::assign(Var *param_1,hkStringView *param_2)
   Var local_38;
   Var local_20;
   
-  if (param_1->m_addr != (void *)0x0) {
-    pVVar3 = hkReflect::Type::findAttribute((param_1->m_type).m_type,&local_20,(Type *)&typeData);
+  if (var->m_addr != (void *)0x0) {
+    pVVar3 = hkReflect::Type::findAttribute((var->m_type).m_type,&local_20,(Type *)&typeData);
     this = pVVar3->m_addr;
     if (((ulonglong)local_20.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_20.m_impl & 0xfffffffffffffffe));
     }
     if (this != (Presets *)0x0) {
-      getPresetByName(this,&local_38,param_2);
+      getPresetByName(this,&local_38,presetName);
       if (local_38.m_addr != (void *)0x0) {
-        hVar2 = hkReflect::Var::assign(param_1,(Var *)&stack0x00000008);
+        hVar2 = hkReflect::Var::assign(var,(Var *)&stack0x00000008);
         iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
         if (((ulonglong)local_38.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
@@ -521,7 +520,7 @@ hkResult __cdecl hk::Presets::assign(Var *param_1,hkStringView *param_2)
 // 142B6F190  getValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:272)
 
 hkResult __thiscall
-hk::IsValueArray::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,ArrayValue *param_3)
+hk::IsValueArray::Impl::getValue(Impl *this,void *arrAddr,ArrayType *arrType,ArrayValue *val)
 
 {
   int iVar1;
@@ -534,9 +533,9 @@ hk::IsValueArray::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,Arr
   Type *pTVar8;
   undefined8 *in_stack_00000028;
   
-  iVar1 = *(int *)&param_2->field_0x8;
-  iVar2 = *(int *)param_2;
-  puVar6 = hkReflect::Type::addressDecorator((Type *)param_3,SUBTYPE);
+  iVar1 = *(int *)&arrType->field_0x8;
+  iVar2 = *(int *)arrType;
+  puVar6 = hkReflect::Type::addressDecorator((Type *)val,SUBTYPE);
   if (puVar6 == (ulong64 *)0x0) {
     pTVar8 = (Type *)0x0;
   }
@@ -544,14 +543,14 @@ hk::IsValueArray::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,Arr
     pTVar8 = (Type *)*puVar6;
   }
   iVar4 = hkReflect::Type::getSizeOf(pTVar8);
-  puVar6 = hkReflect::Type::addressDecorator((Type *)param_3,SUBTYPE);
+  puVar6 = hkReflect::Type::addressDecorator((Type *)val,SUBTYPE);
   if (puVar6 == (ulong64 *)0x0) {
     pTVar8 = (Type *)0x0;
   }
   else {
     pTVar8 = (Type *)*puVar6;
   }
-  uVar3 = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)arrType;
   iVar5 = 0;
   pIVar7 = (Impl *)0x0;
   if (pTVar8 != (Type *)0x0) {
@@ -569,19 +568,19 @@ hk::IsValueArray::Impl::getValue(Impl *this,void *param_1,ArrayType *param_2,Arr
     hkReflect::Detail::Impl::removeReference((Impl *)(in_stack_00000028[3] & 0xfffffffffffffffe));
   }
   in_stack_00000028[3] = pIVar7;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = 0;
+  return (hkResult)(int)arrAddr;
 }
 
 
 // 142B6F2C0  setNumElements  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:281)
 
 hkResult __thiscall
-hk::IsValueArray::Impl::setNumElements(Impl *this,void *param_1,ArrayType *param_2,int param_3)
+hk::IsValueArray::Impl::setNumElements(Impl *this,void *arrAddr,ArrayType *arrType,int nelem)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = 0x80040200;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -589,11 +588,11 @@ hk::IsValueArray::Impl::setNumElements(Impl *this,void *param_1,ArrayType *param
 
 hkResult __thiscall
 hk::IsValueArray::Impl::spliceInto
-          (Impl *this,void *param_1,ArrayType *param_2,int param_3,int param_4,ArrayValue *param_5)
+          (Impl *this,void *arrAddr,ArrayType *arrType,int index,int numToDel,ArrayValue *val)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = 0x80040200;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -624,11 +623,11 @@ ArraySemantics * __cdecl hk::DiffArraySemantics::treatAsSet(void)
 void __cdecl `dynamic_initializer_for_'hkReflect::Detail::AttributeAllocImpl::s_heapInstance__(void)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *allocator;
   
-  phVar1 = hkMemHeapAllocator();
+  allocator = hkMemHeapAllocator();
   hkReflect::Detail::AttributeAllocImpl::AttributeAllocImpl
-            (&hkReflect::Detail::AttributeAllocImpl::s_heapInstance,phVar1);
+            (&hkReflect::Detail::AttributeAllocImpl::s_heapInstance,allocator);
   atexit(`dynamic_atexit_destructor_for_'hkReflect::Detail::AttributeAllocImpl::s_heapInstance__);
   return;
 }
@@ -638,10 +637,10 @@ void __cdecl `dynamic_initializer_for_'hkReflect::Detail::AttributeAllocImpl::s_
 
 AttributeAllocImpl * __thiscall
 hkReflect::Detail::AttributeAllocImpl::AttributeAllocImpl
-          (AttributeAllocImpl *this,hkMemoryAllocator *param_1)
+          (AttributeAllocImpl *this,hkMemoryAllocator *allocator)
 
 {
-  this->m_allocator = param_1;
+  this->m_allocator = allocator;
   this->_padding_ = (longlong)vftable;
   return this;
 }
@@ -725,7 +724,7 @@ hkReflect::Detail::AttributeAllocImpl::allocateForClone
 
 bool __thiscall
 hkReflect::Detail::AttributeAllocImpl::isInPlaceConstructible
-          (AttributeAllocImpl *this,Type *param_1)
+          (AttributeAllocImpl *this,Type *__formal)
 
 {
   return false;
@@ -735,18 +734,17 @@ hkReflect::Detail::AttributeAllocImpl::isInPlaceConstructible
 // 142B6FDF0  deallocate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:329)
 
 void __thiscall
-hkReflect::Detail::AttributeAllocImpl::deallocate
-          (AttributeAllocImpl *this,void *param_1,Type *param_2)
+hkReflect::Detail::AttributeAllocImpl::deallocate(AttributeAllocImpl *this,void *target,Type *type)
 
 {
-  hkMemoryRouter::easyFree(this->m_allocator,param_1);
+  hkMemoryRouter::easyFree(this->m_allocator,target);
   return;
 }
 
 
 // 142B70210  isValidForEnum  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:334)
 
-bool __thiscall hk::Presets::isValidForEnum(Presets *this,int param_1)
+bool __thiscall hk::Presets::isValidForEnum(Presets *this,int enumValue)
 
 {
   ImplPtr IVar1;
@@ -762,7 +760,7 @@ bool __thiscall hk::Presets::isValidForEnum(Presets *this,int param_1)
   ImplPtr local_38;
   Var local_30;
   
-  local_res10[0] = param_1;
+  local_res10[0] = enumValue;
   hkReflect::Var::Var<int>(&local_30,local_res10,local_res8);
   IVar1 = local_30.m_impl;
   iVar6 = 0;
@@ -816,7 +814,7 @@ LAB_142b70309:
 
 // 142B70520  isValidForPresets  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:348)
 
-bool __cdecl hkReflect::Detail::isValidForPresets(Presets *param_1,int param_2)
+bool __cdecl hkReflect::Detail::isValidForPresets(Presets *pre,int value)
 
 {
   ImplPtr IVar1;
@@ -832,7 +830,7 @@ bool __cdecl hkReflect::Detail::isValidForPresets(Presets *param_1,int param_2)
   ImplPtr IStack_38;
   Var VStack_30;
   
-  aiStackX_10[0] = param_2;
+  aiStackX_10[0] = value;
   Var::Var<int>(&VStack_30,aiStackX_10,UStackX_8);
   IVar1 = VStack_30.m_impl;
   iVar6 = 0;
@@ -859,9 +857,9 @@ bool __cdecl hkReflect::Detail::isValidForPresets(Presets *param_1,int param_2)
   if (((ulonglong)IVar1 & 1) != 0) {
     Impl::removeReference((Impl *)((ulonglong)IVar1 & 0xfffffffffffffffe));
   }
-  if (0 < param_1->m_numPresets) {
+  if (0 < pre->m_numPresets) {
     do {
-      this = hk::Presets::getPreset(param_1,&VStack_30,iVar6);
+      this = hk::Presets::getPreset(pre,&VStack_30,iVar6);
       iVar3 = Var::compare(this,(Var *)auStack_48);
       if (((ulonglong)VStack_30.m_impl & 1) != 0) {
         Impl::removeReference((Impl *)((ulonglong)VStack_30.m_impl & 0xfffffffffffffffe));
@@ -871,7 +869,7 @@ bool __cdecl hkReflect::Detail::isValidForPresets(Presets *param_1,int param_2)
         goto LAB_142b70309;
       }
       iVar6 = iVar6 + 1;
-    } while (iVar6 < param_1->m_numPresets);
+    } while (iVar6 < pre->m_numPresets);
   }
   bVar5 = false;
 LAB_142b70309:
@@ -884,7 +882,7 @@ LAB_142b70309:
 
 // 142B70380  isValidForFlags  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/attributes/hkattributes.cpp:353)
 
-bool __thiscall hk::Presets::isValidForFlags(Presets *this,int param_1)
+bool __thiscall hk::Presets::isValidForFlags(Presets *this,int flagValue)
 
 {
   byte bVar1;
@@ -954,7 +952,7 @@ LAB_142b7041c:
       pvVar7 = (void *)(ulonglong)uVar6;
     } while ((int)uVar6 < this->m_numPresets);
   }
-  return (uVar9 | param_1) == uVar9;
+  return (uVar9 | flagValue) == uVar9;
 }
 
 

@@ -7,7 +7,7 @@
 
 hkResult __cdecl
 hkVersionReporter::writeServerInformationCmd
-          (hkStreamWriter *param_1,ulong64 param_2,ulong64 *param_3)
+          (hkStreamWriter *connection,ulong64 authenticationHash,ulong64 *authenticationHashAckOut)
 
 {
   hkMemoryAllocator *this;
@@ -45,12 +45,12 @@ hkVersionReporter::writeServerInformationCmd
   hkOArchive::writeString(&local_100,hStack_110.m_stringAndFlag & 0xfffffffffffffffe);
   hkOArchive::write8u(&local_100,local_108);
   hkOArchive::write8u(&local_100,local_107);
-  hkOArchive::write64u(&local_100,param_2);
-  hkVdbOStream::hkVdbOStream((hkVdbOStream *)&local_d8,param_1,false,false);
+  hkOArchive::write64u(&local_100,authenticationHash);
+  hkVdbOStream::hkVdbOStream((hkVdbOStream *)&local_d8,connection,false,false);
   hkOArchive::write32(&local_d8,local_130);
   hkOArchive::writeRaw(&local_d8,local_138,local_130);
-  if (param_2 != 0) {
-    uVar1 = (int)(param_2 >> 0x20) + (int)param_2;
+  if (authenticationHash != 0) {
+    uVar1 = (int)(authenticationHash >> 0x20) + (int)authenticationHash;
     do {
       uVar1 = uVar1 * 0x19660d + 0x3c6ef35f;
       local_a8[uVar2] = (char)(uVar1 >> 0xd);
@@ -121,9 +121,9 @@ hkVersionReporter::writeServerInformationCmd
       uVar2 = uVar2 + 0x21;
     } while ((longlong)uVar2 < 99);
     local_45 = 0;
-    uVar2 = hkHash::appendCrc64(param_2,local_a8);
+    uVar2 = hkHash::appendCrc64(authenticationHash,local_a8);
   }
-  *param_3 = uVar2;
+  *authenticationHashAckOut = uVar2;
   hkOArchive::~hkOArchive(&local_d8);
   hkOArchive::~hkOArchive(&local_100);
   this = hkMemHeapAllocator();
@@ -143,14 +143,14 @@ hkVersionReporter::writeServerInformationCmd
 
 hkResult __cdecl
 hkVersionReporter::readServerInformationCmdData
-          (hkStreamReader *param_1,Info *param_2,ulong64 *param_3)
+          (hkStreamReader *connection,Info *infoOut,ulong64 *authenticationHashAckOut)
 
 {
   hkResult hVar1;
   hkIArchive local_38;
   
-  hkVdbIStream::hkVdbIStream((hkVdbIStream *)&local_38,param_1,false);
-  hVar1 = readServerInformationCmdData((hkVdbIStream *)&local_38,param_2,param_3);
+  hkVdbIStream::hkVdbIStream((hkVdbIStream *)&local_38,connection,false);
+  hVar1 = readServerInformationCmdData((hkVdbIStream *)&local_38,infoOut,authenticationHashAckOut);
   hkIArchive::~hkIArchive(&local_38);
   return (hkResult)hVar1.m_code;
 }
@@ -163,20 +163,20 @@ hkVersionReporter::readServerInformationCmdData
 
 hkResult __cdecl
 hkVersionReporter::readServerInformationCmdData
-          (hkVdbIStream *param_1,Info *param_2,ulong64 *param_3)
+          (hkVdbIStream *chunkStream,Info *infoOut,ulong64 *authenticationHashAckOut)
 
 {
   ushort uVar1;
-  ulong64 uVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  hkMemoryAllocator *phVar6;
-  char *pcVar7;
+  ulong64 crc;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
+  hkMemoryAllocator *phVar5;
+  char *pcVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  ulong64 uVar10;
-  uchar uVar11;
+  ulong64 uVar9;
+  uchar uVar10;
   undefined1 auStack_198 [32];
   uchar local_178;
   undefined1 uStack_177;
@@ -191,56 +191,56 @@ hkVersionReporter::readServerInformationCmdData
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_198;
-  hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,4,1);
-  param_2->m_protocol = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
-  hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,4,1);
-  param_2->m_minimumProtocol = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
-  iVar4 = param_2->m_protocol;
-  if (iVar4 < 0x42cc) {
-    param_2->m_sdkVersion = -1;
+  hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,4,1);
+  infoOut->m_protocol = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
+  hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,4,1);
+  infoOut->m_minimumProtocol = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
+  iVar3 = infoOut->m_protocol;
+  if (iVar3 < 0x42cc) {
+    infoOut->m_sdkVersion = -1;
   }
   else {
-    hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,4,1);
-    param_2->m_sdkVersion = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
-    iVar4 = param_2->m_protocol;
+    hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,4,1);
+    infoOut->m_sdkVersion = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
+    iVar3 = infoOut->m_protocol;
   }
   local_d8.m_string._padding_ = (longlong)&local_d8.m_string.m_storage;
   local_d8.m_string._padding_._4_4_ = 0x80000080;
   local_d8.m_string._padding_._0_4_ = 1;
   local_d8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  if (iVar4 < 0x4330) {
-    hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,2,1);
+  if (iVar3 < 0x4330) {
+    hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,2,1);
     uVar1 = CONCAT11(uStack_177,local_178);
     local_168 = local_158;
     local_160 = 0;
     local_15c = 0x80000080;
-    uVar8 = uVar1 + 1;
-    phVar6 = hkMemHeapAllocator();
-    if ((local_15c & 0x3fffffff) < uVar8) {
-      uVar5 = (local_15c & 0x3fffffff) * 2;
-      if (0x3ffffffe < uVar5) {
-        uVar5 = 0x3ffffffe;
+    uVar7 = uVar1 + 1;
+    phVar5 = hkMemHeapAllocator();
+    if ((local_15c & 0x3fffffff) < uVar7) {
+      uVar4 = (local_15c & 0x3fffffff) * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar9 = uVar8;
-      if (uVar8 < uVar5) {
-        uVar9 = uVar5;
+      uVar8 = uVar7;
+      if (uVar7 < uVar4) {
+        uVar8 = uVar4;
       }
-      hkArrayUtil::_reserve(phVar6,&local_168,uVar9,1);
+      hkArrayUtil::_reserve(phVar5,&local_168,uVar8,1);
     }
-    local_160 = uVar8;
-    hkIArchive::readRaw((hkIArchive *)param_1,local_168,(uint)uVar1);
+    local_160 = uVar7;
+    hkIArchive::readRaw((hkIArchive *)chunkStream,local_168,(uint)uVar1);
     local_168[uVar1] = '\0';
     hkStringBuf::operator=(&local_d8,local_168);
-    phVar6 = hkMemHeapAllocator();
+    phVar5 = hkMemHeapAllocator();
     local_160 = 0;
     if (-1 < (int)local_15c) {
-      hkMemoryAllocator::bufFree2(phVar6,local_168,1,local_15c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,local_168,1,local_15c & 0x3fffffff);
     }
   }
   else {
-    hkIArchive::readString((hkIArchive *)param_1,&local_d8);
+    hkIArchive::readString((hkIArchive *)chunkStream,&local_d8);
   }
-  hkStringPtr::operator=(&param_2->m_platformString,&local_d8);
+  hkStringPtr::operator=(&infoOut->m_platformString,&local_d8);
   local_d8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_d8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -248,47 +248,47 @@ hkVersionReporter::readServerInformationCmdData
                (void *)local_d8.m_string._padding_,1,local_d8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  if (param_2->m_protocol < 0x1b59) {
-    hkStringPtr::operator=(&param_2->m_compilerString,"UNAVAILABLE");
+  if (infoOut->m_protocol < 0x1b59) {
+    hkStringPtr::operator=(&infoOut->m_compilerString,"UNAVAILABLE");
   }
   else {
     local_d8.m_string._padding_._4_4_ = 0x80000080;
     local_d8.m_string._padding_ = (longlong)&local_d8.m_string.m_storage;
     local_d8.m_string._padding_._0_4_ = 1;
     local_d8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-    if (param_2->m_protocol < 0x4330) {
-      hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,2,1);
+    if (infoOut->m_protocol < 0x4330) {
+      hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,2,1);
       uVar1 = CONCAT11(uStack_177,local_178);
       local_168 = local_158;
       local_160 = 0;
       local_15c = 0x80000080;
-      uVar8 = uVar1 + 1;
-      phVar6 = hkMemHeapAllocator();
-      if ((local_15c & 0x3fffffff) < uVar8) {
-        uVar5 = (local_15c & 0x3fffffff) * 2;
-        if (0x3ffffffe < uVar5) {
-          uVar5 = 0x3ffffffe;
+      uVar7 = uVar1 + 1;
+      phVar5 = hkMemHeapAllocator();
+      if ((local_15c & 0x3fffffff) < uVar7) {
+        uVar4 = (local_15c & 0x3fffffff) * 2;
+        if (0x3ffffffe < uVar4) {
+          uVar4 = 0x3ffffffe;
         }
-        uVar9 = uVar8;
-        if (uVar8 < uVar5) {
-          uVar9 = uVar5;
+        uVar8 = uVar7;
+        if (uVar7 < uVar4) {
+          uVar8 = uVar4;
         }
-        hkArrayUtil::_reserve(phVar6,&local_168,uVar9,1);
+        hkArrayUtil::_reserve(phVar5,&local_168,uVar8,1);
       }
-      local_160 = uVar8;
-      hkIArchive::readRaw((hkIArchive *)param_1,local_168,(uint)uVar1);
+      local_160 = uVar7;
+      hkIArchive::readRaw((hkIArchive *)chunkStream,local_168,(uint)uVar1);
       local_168[uVar1] = '\0';
       hkStringBuf::operator=(&local_d8,local_168);
-      phVar6 = hkMemHeapAllocator();
+      phVar5 = hkMemHeapAllocator();
       local_160 = 0;
       if (-1 < (int)local_15c) {
-        hkMemoryAllocator::bufFree2(phVar6,local_168,1,local_15c & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar5,local_168,1,local_15c & 0x3fffffff);
       }
     }
     else {
-      hkIArchive::readString((hkIArchive *)param_1,&local_d8);
+      hkIArchive::readString((hkIArchive *)chunkStream,&local_d8);
     }
-    hkStringPtr::operator=(&param_2->m_compilerString,&local_d8);
+    hkStringPtr::operator=(&infoOut->m_compilerString,&local_d8);
     local_d8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_d8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -297,149 +297,149 @@ hkVersionReporter::readServerInformationCmdData
                  local_d8.m_string._padding_._4_4_ & 0x3fffffff);
     }
   }
-  uVar10 = 0;
-  if (param_2->m_protocol < 0x3778) {
-    pcVar7 = hkString::strStr((char *)((ulonglong)(param_2->m_platformString).m_stringAndFlag &
+  uVar9 = 0;
+  if (infoOut->m_protocol < 0x3778) {
+    pcVar6 = hkString::strStr((char *)((ulonglong)(infoOut->m_platformString).m_stringAndFlag &
                                       0xfffffffffffffffe),"XOTHER");
-    if ((((pcVar7 == (char *)0x0) &&
-         (pcVar7 = hkString::strStr((char *)((ulonglong)(param_2->m_platformString).m_stringAndFlag
-                                            & 0xfffffffffffffffe),"XBOX360"), pcVar7 == (char *)0x0)
-         ) && (pcVar7 = hkString::strStr((char *)((ulonglong)
-                                                  (param_2->m_platformString).m_stringAndFlag &
-                                                 0xfffffffffffffffe),"PS3"), pcVar7 == (char *)0x0))
-       && ((pcVar7 = hkString::strStr((char *)((ulonglong)
-                                               (param_2->m_platformString).m_stringAndFlag &
-                                              0xfffffffffffffffe),"WII"), pcVar7 == (char *)0x0 &&
-           (pcVar7 = hkString::strStr((char *)((ulonglong)
-                                               (param_2->m_platformString).m_stringAndFlag &
-                                              0xfffffffffffffffe),"MAC"), pcVar7 == (char *)0x0))))
+    if ((((pcVar6 == (char *)0x0) &&
+         (pcVar6 = hkString::strStr((char *)((ulonglong)(infoOut->m_platformString).m_stringAndFlag
+                                            & 0xfffffffffffffffe),"XBOX360"), pcVar6 == (char *)0x0)
+         ) && (pcVar6 = hkString::strStr((char *)((ulonglong)
+                                                  (infoOut->m_platformString).m_stringAndFlag &
+                                                 0xfffffffffffffffe),"PS3"), pcVar6 == (char *)0x0))
+       && ((pcVar6 = hkString::strStr((char *)((ulonglong)
+                                               (infoOut->m_platformString).m_stringAndFlag &
+                                              0xfffffffffffffffe),"WII"), pcVar6 == (char *)0x0 &&
+           (pcVar6 = hkString::strStr((char *)((ulonglong)
+                                               (infoOut->m_platformString).m_stringAndFlag &
+                                              0xfffffffffffffffe),"MAC"), pcVar6 == (char *)0x0))))
     {
-      bVar3 = true;
+      bVar2 = true;
     }
     else {
-      bVar3 = false;
+      bVar2 = false;
     }
-    pcVar7 = (param_2->m_platformString).m_stringAndFlag;
-    param_2->m_isLittleEndian = bVar3;
-    pcVar7 = hkString::strStr((char *)((ulonglong)pcVar7 & 0xfffffffffffffffe),"_64");
-    uVar11 = '\x04';
-    if (pcVar7 != (char *)0x0) {
-      uVar11 = '\b';
+    pcVar6 = (infoOut->m_platformString).m_stringAndFlag;
+    infoOut->m_isLittleEndian = bVar2;
+    pcVar6 = hkString::strStr((char *)((ulonglong)pcVar6 & 0xfffffffffffffffe),"_64");
+    uVar10 = '\x04';
+    if (pcVar6 != (char *)0x0) {
+      uVar10 = '\b';
     }
-    param_2->m_sizeOfPointer = uVar11;
+    infoOut->m_sizeOfPointer = uVar10;
 LAB_142c3ffae:
-    if (param_2->m_protocol < 0x4330) goto LAB_142c402e8;
+    if (infoOut->m_protocol < 0x4330) goto LAB_142c402e8;
   }
   else {
-    hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,1,1);
-    param_2->m_sizeOfPointer = local_178;
-    hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,1,1);
-    param_2->m_isLittleEndian = local_178 != '\0';
-    if (param_2->m_protocol < 0x4330) {
-      hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,1,1);
-      hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,1,1);
+    hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,1,1);
+    infoOut->m_sizeOfPointer = local_178;
+    hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,1,1);
+    infoOut->m_isLittleEndian = local_178 != '\0';
+    if (infoOut->m_protocol < 0x4330) {
+      hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,1,1);
+      hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,1,1);
       goto LAB_142c3ffae;
     }
   }
-  hkIArchive::readArrayGeneric((hkIArchive *)param_1,&local_178,8,1);
-  iVar4 = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
-  uVar2 = CONCAT44(iStack_174,iVar4);
-  if (uVar2 != 0) {
-    uVar8 = iStack_174 + iVar4;
+  hkIArchive::readArrayGeneric((hkIArchive *)chunkStream,&local_178,8,1);
+  iVar3 = CONCAT22(uStack_176,CONCAT11(uStack_177,local_178));
+  crc = CONCAT44(iStack_174,iVar3);
+  if (crc != 0) {
+    uVar7 = iStack_174 + iVar3;
     do {
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 1) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 2) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 3) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 4) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 5) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 6) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_168 + uVar10 + 7) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_160 + uVar10) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_160 + uVar10 + 1) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_160 + uVar10 + 2) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      *(char *)((longlong)&local_160 + uVar10 + 3) = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 - 4] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 - 3] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 - 2] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 - 1] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 1] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 2] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 3] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 4] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 5] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 6] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 7] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 8] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 9] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 10] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 0xb] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 0xc] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 0xd] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 0xe] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 0xf] = (char)(uVar8 >> 0xd);
-      uVar8 = uVar8 * 0x19660d + 0x3c6ef35f;
-      local_158[uVar10 + 0x10] = (char)(uVar8 >> 0xd);
-      uVar10 = uVar10 + 0x21;
-    } while ((longlong)uVar10 < 99);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 1) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 2) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 3) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 4) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 5) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 6) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_168 + uVar9 + 7) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_160 + uVar9) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_160 + uVar9 + 1) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_160 + uVar9 + 2) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      *(char *)((longlong)&local_160 + uVar9 + 3) = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 - 4] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 - 3] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 - 2] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 - 1] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 1] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 2] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 3] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 4] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 5] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 6] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 7] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 8] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 9] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 10] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 0xb] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 0xc] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 0xd] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 0xe] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 0xf] = (char)(uVar7 >> 0xd);
+      uVar7 = uVar7 * 0x19660d + 0x3c6ef35f;
+      local_158[uVar9 + 0x10] = (char)(uVar7 >> 0xd);
+      uVar9 = uVar9 + 0x21;
+    } while ((longlong)uVar9 < 99);
     local_105 = 0;
-    uVar10 = hkHash::appendCrc64(uVar2,(char *)&local_168);
+    uVar9 = hkHash::appendCrc64(crc,(char *)&local_168);
   }
 LAB_142c402e8:
-  *param_3 = uVar10;
+  *authenticationHashAckOut = uVar9;
   return (hkResult)0;
 }
 
 
 // 142C3FAF0  computeInformation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkversionreporter.cpp:196)
 
-void __cdecl hkVersionReporter::computeInformation(Info *param_1)
+void __cdecl hkVersionReporter::computeInformation(Info *info)
 
 {
   char *pcVar1;
   
-  param_1->m_protocol = 0x4718;
-  param_1->m_minimumProtocol = 0x8fc;
-  param_1->m_sdkVersion = 0x133ece8;
+  info->m_protocol = 0x4718;
+  info->m_minimumProtocol = 0x8fc;
+  info->m_sdkVersion = 0x133ece8;
   pcVar1 = hkPlatformInfo::getPlatformName();
-  hkStringPtr::operator=(&param_1->m_platformString,pcVar1);
+  hkStringPtr::operator=(&info->m_platformString,pcVar1);
   pcVar1 = hkPlatformInfo::getCompilerName();
-  hkStringPtr::operator=(&param_1->m_compilerString,pcVar1);
-  param_1->m_sizeOfPointer = '\b';
-  param_1->m_isLittleEndian = true;
+  hkStringPtr::operator=(&info->m_compilerString,pcVar1);
+  info->m_sizeOfPointer = '\b';
+  info->m_isLittleEndian = true;
   return;
 }
 

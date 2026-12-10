@@ -4,8 +4,8 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>_const_>
-          (Var *this,hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *param_1,
-          UnusedType param_2)
+          (Var *this,hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *addr,
+          UnusedType __formal)
 
 {
   Type *this_00;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>_co
   IVar2 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *)0x0) {
+  if (addr == (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *)0x0) {
     local_20.m_addr = (void *)0x0;
     local_20.m_type = (Type *)0x0;
     pAVar1 = &local_20;
   }
   else {
-    pAVar1 = exactObj(&local_20,param_1,
+    pAVar1 = exactObj(&local_20,addr,
                       (Type *)ReflectionOf<hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>_>
                               ::typeData);
   }
@@ -48,7 +48,7 @@ hkReflect::Var::Var<hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>_co
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl HavokPhysics_GlobalTypeCompendium_PrintText(char *param_1,VarArgsTypeArray<0> *param_2)
+void __cdecl HavokPhysics_GlobalTypeCompendium_PrintText(char *fmt,VarArgsTypeArray<0> *argTypes)
 
 {
   code *pcVar1;
@@ -78,7 +78,7 @@ void __cdecl HavokPhysics_GlobalTypeCompendium_PrintText(char *param_1,VarArgsTy
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   local_190 = local_res18;
-  uVar3 = hkVarArgs::Vector::unpack(&local_e8,param_2,&local_190);
+  uVar3 = hkVarArgs::Vector::unpack(&local_e8,argTypes,&local_190);
   if (10 < uVar3) {
     local_188 = 10;
     bVar2 = hkAssert::Detail::assertFailed
@@ -115,7 +115,7 @@ void __cdecl HavokPhysics_GlobalTypeCompendium_PrintText(char *param_1,VarArgsTy
   local_178.m_string._padding_._4_4_ = 0x80000080;
   local_178.m_string._padding_._0_4_ = 1;
   local_178.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  hkStringBuf::formatV(&local_178,param_1,&local_e8);
+  hkStringBuf::formatV(&local_178,fmt,&local_e8);
   Com_Printf(0x14,"%s\n");
   local_178.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_178.m_string._padding_._4_4_) {
@@ -136,9 +136,9 @@ void __cdecl HavokPhysics_GlobalTypeCompendium_PrintText(char *param_1,VarArgsTy
 
 bool __cdecl
 HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
-          (Type *param_1,
+          (Type *type,
           hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-          *param_2,bool param_3)
+          *checkedTypes,bool isRoot)
 
 {
   longlong lVar1;
@@ -169,15 +169,15 @@ HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
   
   local_d8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
-  local_e8 = param_1;
+  local_e8 = type;
   pDVar9 = hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-           ::findElement(param_2,param_1);
-  if (*(int *)&(param_2->m_elem).field_0x8 + -1 < (int)pDVar9) {
-    hVar6 = hkReflect::Type::getTypeFlags(param_1);
+           ::findElement(checkedTypes,type);
+  if (*(int *)&(checkedTypes->m_elem).field_0x8 + -1 < (int)pDVar9) {
+    hVar6 = hkReflect::Type::getTypeFlags(type);
     if ((~(byte)(*(uint *)CONCAT44(extraout_var,hVar6.m_storage) >> 9) & 1) != 0) {
       pTVar14 = (Type *)0x0;
       bVar4 = 0;
-      if (param_3) {
+      if (isRoot) {
         hVar6 = hkReflect::Type::getTypeFlags(local_e8);
         if ((~*(byte *)CONCAT44(extraout_var_00,hVar6.m_storage) & 1) != 0) {
           local_c8.m_string._padding_ = (longlong)&local_c8.m_string.m_storage;
@@ -346,11 +346,11 @@ LAB_140f26bb4:
           }
         }
         pTVar12 = local_e8;
-        iVar7 = *(int *)&(param_2->m_elem).field_0x8;
-        if (iVar7 + -1 < param_2->m_numElems * 2) {
+        iVar7 = *(int *)&(checkedTypes->m_elem).field_0x8;
+        if (iVar7 + -1 < checkedTypes->m_numElems * 2) {
           hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-          ::resizeTable(param_2,(int)&local_e0);
-          iVar7 = *(int *)&(param_2->m_elem).field_0x8;
+          ::resizeTable(checkedTypes,(int)&local_e0);
+          iVar7 = *(int *)&(checkedTypes->m_elem).field_0x8;
         }
         uVar16 = (int)pTVar12 * -0x61c8864f;
         uVar17 = uVar16 >> 0x18 | (uVar16 & 0xff0000) >> 8 | (uVar16 & 0xff00) << 8 |
@@ -360,16 +360,16 @@ LAB_140f26bb4:
         uVar16 = uVar16 >> 0x18 | (uVar16 & 0xff0000) >> 8 | (uVar16 & 0xff00) << 8 |
                  iVar8 * -0x4f000000;
         uVar16 = ((uVar17 >> 2) + 0x9e3779b9 + uVar16 * 0x40 + uVar17 ^ uVar16) & iVar7 - 1U;
-        lVar1 = *(longlong *)&param_2->m_elem;
+        lVar1 = *(longlong *)&checkedTypes->m_elem;
         pTVar15 = *(Type **)(lVar1 + (longlong)(int)uVar16 * 8);
         while ((iVar8 = 1, pTVar15 != (Type *)0xffffffffffffffff && (iVar8 = 0, pTVar15 != pTVar12))
               ) {
           uVar16 = uVar16 + 1 & iVar7 - 1U;
           pTVar15 = *(Type **)(lVar1 + (longlong)(int)uVar16 * 8);
         }
-        param_2->m_numElems = param_2->m_numElems + iVar8;
+        checkedTypes->m_numElems = checkedTypes->m_numElems + iVar8;
         *(Type **)(lVar1 + (longlong)(int)uVar16 * 8) = pTVar12;
-        if ((param_3) && (printTypes != false)) {
+        if ((isRoot) && (printTypes != false)) {
           HavokPhysics_GlobalTypeCompendium_PrintText
                     ("{}",(VarArgsTypeArray<0> *)
                           &hkVarArgs::Detail::VarArgsTypesOf<void,hkReflect::Type_const_*>::
@@ -377,14 +377,14 @@ LAB_140f26bb4:
         }
         if ((local_e8->m_parent == (Type *)0x0) ||
            (bVar5 = HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
-                              (local_e8->m_parent,param_2,false), bVar5)) {
+                              (local_e8->m_parent,checkedTypes,false), bVar5)) {
           pTVar13 = hkReflect::Type::getTemplate(local_e8);
           if ((pTVar13 != (Template *)0x0) &&
              (pTVar12 = pTVar14, pTVar3 = pTVar13, (short)pTVar13->m_numParams != 0)) {
             do {
               if ((*(char *)pTVar3[1].m_numParams == 't') &&
                  (bVar5 = HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
-                                    (pTVar3[1].m_undecoratedType,param_2,false), !bVar5))
+                                    (pTVar3[1].m_undecoratedType,checkedTypes,false), !bVar5))
               goto LAB_140f26bf6;
               uVar16 = (int)pTVar12 + 1;
               pTVar12 = (Type *)(ulonglong)uVar16;
@@ -400,8 +400,8 @@ LAB_140f26bb4:
               if (((pcVar10 != (char *)0x0) &&
                   (*(Type **)((longlong)local_e0.m_type.m_type + 8) != (Type *)0x0)) &&
                  (bVar5 = HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
-                                    (*(Type **)((longlong)local_e0.m_type.m_type + 8),param_2,false)
-                 , !bVar5)) goto LAB_140f26bf6;
+                                    (*(Type **)((longlong)local_e0.m_type.m_type + 8),checkedTypes,
+                                     false), !bVar5)) goto LAB_140f26bf6;
               uVar16 = (int)pTVar14 + 1;
               pTVar14 = (Type *)(ulonglong)uVar16;
             } while ((int)uVar16 < (int)*psVar2 + (int)psVar2[1]);
@@ -424,31 +424,29 @@ LAB_140f26e3c:
 // 140F252B0  createWriterImpl<hkContainerHeapAllocator>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.h:55)
 
 WriteBufferImpl * __cdecl
-hkIo::Detail::createWriterImpl<hkContainerHeapAllocator>
-          (hkArray<char,hkContainerHeapAllocator> *param_1)
+hkIo::Detail::createWriterImpl<hkContainerHeapAllocator>(hkArray<char,hkContainerHeapAllocator> *a)
 
 {
-  hkMemoryAllocator *phVar1;
-  WriteBufferImpl *pWVar2;
+  hkMemoryAllocator *mem;
+  WriteBufferImpl *pWVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pWVar2 = WriteBufferImpl::createFromArray((hkArrayBase<char> *)param_1,phVar1);
-  return pWVar2;
+  mem = hkMemHeapAllocator();
+  pWVar1 = WriteBufferImpl::createFromArray((hkArrayBase<char> *)a,mem);
+  return pWVar1;
 }
 
 
 // 140F252E0  createWriterImpl<hkContainerTempAllocator>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.h:55)
 
 WriteBufferImpl * __cdecl
-hkIo::Detail::createWriterImpl<hkContainerTempAllocator>
-          (hkArray<char,hkContainerTempAllocator> *param_1)
+hkIo::Detail::createWriterImpl<hkContainerTempAllocator>(hkArray<char,hkContainerTempAllocator> *a)
 
 {
   WriteBufferImpl *pWVar1;
   
   pWVar1 = WriteBufferImpl::createFromArray
-                     ((hkArrayBase<char> *)param_1,
-                      (hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc);
+                     ((hkArrayBase<char> *)a,(hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc
+                     );
   return pWVar1;
 }
 
@@ -473,8 +471,7 @@ void __thiscall hkReflect::Detail::ImplPtr::~ImplPtr(ImplPtr *this)
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_TypeCompare>
-          (Type **param_1,int param_2,int param_3,
-          HavokPhysics_GlobalTypeCompendium_TypeCompare param_4)
+          (Type **pArr,int d,int h,HavokPhysics_GlobalTypeCompendium_TypeCompare cmpLess)
 
 {
   Type *this;
@@ -484,9 +481,9 @@ quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_Typ
   ulonglong uVar4;
   ulonglong uVar5;
   ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  uint h_00;
+  ulonglong uVar7;
+  uint uVar8;
   undefined1 auStack_1b8 [32];
   HavokPhysics_GlobalTypeCompendium_TypeCompare local_198;
   int local_194;
@@ -498,20 +495,20 @@ quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_Typ
   
   local_188 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStack_1b8;
-  uVar3 = (ulonglong)param_2;
-  uVar4 = (ulonglong)param_3;
+  uVar3 = (ulonglong)d;
+  uVar4 = (ulonglong)h;
   uVar5 = uVar3;
-  uVar6 = (ulonglong)(uint)param_3;
-  local_198 = param_4;
-  local_190 = param_3;
+  uVar6 = (ulonglong)(uint)h;
+  local_198 = cmpLess;
+  local_190 = h;
   do {
     local_194 = (int)uVar3;
-    uVar8 = uVar6 & 0xffffffff;
+    uVar7 = uVar6 & 0xffffffff;
     uVar3 = uVar3 & 0xffffffff;
-    this = param_1[(longlong)(local_194 + (int)uVar6) >> 1];
+    this = pArr[(longlong)(local_194 + (int)uVar6) >> 1];
     do {
       while( true ) {
-        uVar9 = (uint)uVar3;
+        uVar8 = (uint)uVar3;
         local_e8.m_string._padding_ = (longlong)&local_e8.m_string.m_storage;
         local_e8.m_string._padding_._4_4_ = 0x80000080;
         local_e8.m_string._padding_._0_4_ = 1;
@@ -521,7 +518,7 @@ quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_Typ
         local_178.m_string._padding_._0_4_ = 1;
         local_178.m_string.m_storage.m_storage.m_storage[0] = '\0';
         hkReflect::Type::getFullName
-                  (param_1[uVar5],&local_e8,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
+                  (pArr[uVar5],&local_e8,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
                    (_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0);
         hkReflect::Type::getFullName
                   (this,&local_178,(_func___cdecl_void_Type_ptr_hkStringBuf_ptr *)0x0,
@@ -544,12 +541,12 @@ quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_Typ
                      local_e8.m_string._padding_._4_4_ & 0x3fffffff);
         }
         if (-1 < iVar2) break;
-        uVar3 = (ulonglong)(uVar9 + 1);
+        uVar3 = (ulonglong)(uVar8 + 1);
         uVar5 = uVar5 + 1;
       }
       while( true ) {
-        uVar7 = (uint)uVar8;
-        pTVar1 = param_1[uVar4];
+        h_00 = (uint)uVar7;
+        pTVar1 = pArr[uVar4];
         local_e8.m_string._padding_ = (longlong)&local_e8.m_string.m_storage;
         local_e8.m_string._padding_._4_4_ = 0x80000080;
         local_e8.m_string._padding_._0_4_ = 1;
@@ -582,31 +579,31 @@ quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_Typ
                      local_e8.m_string._padding_._4_4_ & 0x3fffffff);
         }
         if (-1 < iVar2) break;
-        uVar8 = (ulonglong)(uVar7 - 1);
+        uVar7 = (ulonglong)(h_00 - 1);
         uVar4 = uVar4 - 1;
       }
       if ((longlong)uVar4 < (longlong)uVar5) break;
       if (uVar4 != uVar5) {
-        pTVar1 = param_1[uVar4];
-        param_1[uVar4] = param_1[uVar5];
-        param_1[uVar5] = pTVar1;
+        pTVar1 = pArr[uVar4];
+        pArr[uVar4] = pArr[uVar5];
+        pArr[uVar5] = pTVar1;
       }
-      uVar7 = uVar7 - 1;
-      uVar8 = (ulonglong)uVar7;
+      h_00 = h_00 - 1;
+      uVar7 = (ulonglong)h_00;
       uVar4 = uVar4 - 1;
-      uVar9 = uVar9 + 1;
-      uVar3 = (ulonglong)uVar9;
+      uVar8 = uVar8 + 1;
+      uVar3 = (ulonglong)uVar8;
       uVar5 = uVar5 + 1;
     } while ((longlong)uVar5 <= (longlong)uVar4);
-    if (local_194 < (int)uVar7) {
+    if (local_194 < (int)h_00) {
       quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_TypeCompare>
-                (param_1,local_194,uVar7,local_198);
+                (pArr,local_194,h_00,local_198);
     }
     uVar4 = (ulonglong)local_190;
-    if (local_190 <= (int)uVar9) {
+    if (local_190 <= (int)uVar8) {
       return;
     }
-    uVar3 = (ulonglong)uVar9;
+    uVar3 = (ulonglong)uVar8;
     uVar6 = uVar4;
   } while( true );
 }
@@ -617,7 +614,7 @@ quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_Typ
 Dummy * __thiscall
 hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>::
 findElement(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-            *this,Type *param_1)
+            *this,Type *key)
 
 {
   int iVar1;
@@ -632,16 +629,16 @@ findElement(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperatio
   uVar7 = iVar1 - 1;
   pDVar4 = (Dummy *)(longlong)iVar1;
   if (0 < (int)uVar7) {
-    uVar6 = (int)param_1 * -0x61c8864f;
-    iVar3 = (int)((ulonglong)param_1 >> 0x20);
+    uVar6 = (int)key * -0x61c8864f;
+    iVar3 = (int)((ulonglong)key >> 0x20);
     uVar5 = iVar3 * -0x61c8864f;
-    uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
-            (int)param_1 * -0x4f000000;
+    uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | (int)key * -0x4f000000
+    ;
     uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | iVar3 * -0x4f000000;
     uVar5 = ((uVar6 >> 2) + 0x9e3779b9 + uVar5 * 0x40 + uVar6 ^ uVar5) & uVar7;
     pTVar2 = *(Type **)(*(longlong *)&this->m_elem + (longlong)(int)uVar5 * 8);
     while ((pDVar4 = (Dummy *)(longlong)iVar1, pTVar2 != (Type *)0xffffffffffffffff &&
-           (pDVar4 = (Dummy *)(ulonglong)uVar5, pTVar2 != param_1))) {
+           (pDVar4 = (Dummy *)(ulonglong)uVar5, pTVar2 != key))) {
       uVar5 = uVar5 + 1 & uVar7;
       pTVar2 = *(Type **)(*(longlong *)&this->m_elem + (longlong)(int)uVar5 * 8);
     }
@@ -672,102 +669,102 @@ ReflectionOf<hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>_>::typeRe
 hkResult __thiscall
 hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>::
 resizeTable(hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
-            *this,int param_1)
+            *this,int newcap)
 
 {
   int iVar1;
   uint uVar2;
-  void *pvVar3;
+  void *p;
+  longlong lVar3;
   longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  undefined1 auVar7 [16];
-  hkResult hVar8;
-  int iVar9;
-  hkMemoryAllocator *phVar10;
-  longlong lVar11;
+  undefined1 auVar6 [16];
+  hkResult hVar7;
+  int iVar8;
+  hkMemoryAllocator *phVar9;
+  longlong lVar10;
   undefined4 in_register_00000014;
   uint in_R8D;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
   undefined1 local_res18 [16];
   
   iVar1 = *(int *)&(this->m_elem).field_0x8;
-  auVar7 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
-  iVar15 = auVar7._0_4_;
-  pvVar3 = *(void **)&this->m_elem;
+  auVar6 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
+  iVar14 = auVar6._0_4_;
+  p = *(void **)&this->m_elem;
   *(undefined8 *)&this->m_elem = 0;
   *(undefined4 *)&(this->m_elem).field_0x8 = 0;
   uVar2 = *(uint *)&(this->m_elem).field_0xc;
   *(undefined4 *)&(this->m_elem).field_0xc = 0x80000000;
-  phVar10 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar15) {
-    hVar8 = hkArrayUtil::_reserve(phVar10,this,iVar15,8);
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar14) {
+    hVar7 = hkArrayUtil::_reserve(phVar9,this,iVar14,8);
   }
   else {
-    hVar8.m_code = 0;
+    hVar7.m_code = 0;
   }
-  if (hVar8.m_code < 0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-    phVar10 = hkMemHeapAllocator();
+  if (hVar7.m_code < 0) {
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
+    phVar9 = hkMemHeapAllocator();
     if (-1 < (int)uVar2) {
-      hkMemoryAllocator::bufFree2(phVar10,pvVar3,8,uVar2 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar9,p,8,uVar2 & 0x3fffffff);
     }
   }
   else {
-    *(int *)&(this->m_elem).field_0x8 = iVar15;
-    if (0 < iVar15) {
-      lVar11 = 0;
+    *(int *)&(this->m_elem).field_0x8 = iVar14;
+    if (0 < iVar14) {
+      lVar10 = 0;
       do {
-        *(undefined8 *)(*(longlong *)&this->m_elem + lVar11 * 8) = 0xffffffffffffffff;
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar15);
+        *(undefined8 *)(*(longlong *)&this->m_elem + lVar10 * 8) = 0xffffffffffffffff;
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar14);
     }
     this->m_numElems = 0;
     if (0 < iVar1) {
-      lVar11 = 0;
+      lVar10 = 0;
       do {
-        lVar4 = *(longlong *)((longlong)pvVar3 + lVar11 * 8);
-        if (lVar4 != -1) {
-          iVar15 = *(int *)&(this->m_elem).field_0x8;
-          if (iVar15 + -1 < this->m_numElems * 2) {
+        lVar3 = *(longlong *)((longlong)p + lVar10 * 8);
+        if (lVar3 != -1) {
+          iVar14 = *(int *)&(this->m_elem).field_0x8;
+          if (iVar14 + -1 < this->m_numElems * 2) {
             resizeTable(this,(int)local_res18);
-            iVar15 = *(int *)&(this->m_elem).field_0x8;
+            iVar14 = *(int *)&(this->m_elem).field_0x8;
           }
-          iVar14 = 1;
-          uVar12 = (int)lVar4 * -0x61c8864f;
-          uVar13 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-                   (int)lVar4 * -0x4f000000;
-          iVar9 = (int)((ulonglong)lVar4 >> 0x20);
-          uVar12 = iVar9 * -0x61c8864f;
-          uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-                   iVar9 * -0x4f000000;
-          uVar12 = ((uVar13 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar13 ^ uVar12) & iVar15 - 1U;
-          lVar5 = *(longlong *)&this->m_elem;
-          lVar6 = *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8);
-          while (lVar6 != -1) {
-            if (lVar6 == lVar4) {
-              iVar14 = 0;
+          iVar13 = 1;
+          uVar11 = (int)lVar3 * -0x61c8864f;
+          uVar12 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+                   (int)lVar3 * -0x4f000000;
+          iVar8 = (int)((ulonglong)lVar3 >> 0x20);
+          uVar11 = iVar8 * -0x61c8864f;
+          uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+                   iVar8 * -0x4f000000;
+          uVar11 = ((uVar12 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar12 ^ uVar11) & iVar14 - 1U;
+          lVar4 = *(longlong *)&this->m_elem;
+          lVar5 = *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8);
+          while (lVar5 != -1) {
+            if (lVar5 == lVar3) {
+              iVar13 = 0;
               break;
             }
-            uVar12 = uVar12 + 1 & iVar15 - 1U;
-            lVar6 = *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8);
+            uVar11 = uVar11 + 1 & iVar14 - 1U;
+            lVar5 = *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8);
           }
-          this->m_numElems = this->m_numElems + iVar14;
-          *(longlong *)(lVar5 + (longlong)(int)uVar12 * 8) = lVar4;
+          this->m_numElems = this->m_numElems + iVar13;
+          *(longlong *)(lVar4 + (longlong)(int)uVar11 * 8) = lVar3;
         }
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar1);
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar1);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    phVar10 = hkMemHeapAllocator();
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
+    phVar9 = hkMemHeapAllocator();
     if (-1 < (int)uVar2) {
-      hkMemoryAllocator::bufFree2(phVar10,pvVar3,8,uVar2 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar9,p,8,uVar2 & 0x3fffffff);
     }
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 
@@ -790,7 +787,7 @@ hkRefPtr<hkIo::Detail::WriteBufferImpl>::~hkRefPtr<hkIo::Detail::WriteBufferImpl
 
 void __cdecl
 HavokPhysics_GlobalTypeCompendium_BuildTypes
-          (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *types)
 
 {
   bool bVar1;
@@ -811,7 +808,7 @@ HavokPhysics_GlobalTypeCompendium_BuildTypes
   pMVar3 = hkReflect::getTypeReg();
   (**(code **)(*(longlong *)pMVar3 + 0x48))(pMVar3);
   uVar6 = 0;
-  iVar8 = *(int *)&param_1->field_0x8;
+  iVar8 = *(int *)&types->field_0x8;
   uVar7 = uVar6;
   uVar9 = uVar6;
   if (0 < iVar8) {
@@ -821,7 +818,7 @@ HavokPhysics_GlobalTypeCompendium_BuildTypes
       local_14 = 0x80000000;
       local_10 = 0;
       bVar1 = HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
-                        (*(Type **)(uVar9 + *(longlong *)param_1),
+                        (*(Type **)(uVar9 + *(longlong *)types),
                          (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
                           *)&local_20,true);
       if (bVar1) {
@@ -834,12 +831,12 @@ HavokPhysics_GlobalTypeCompendium_BuildTypes
         }
       }
       else {
-        iVar8 = *(int *)&param_1->field_0x8;
+        iVar8 = *(int *)&types->field_0x8;
         iVar2 = iVar8 + -1;
-        *(int *)&param_1->field_0x8 = iVar2;
+        *(int *)&types->field_0x8 = iVar2;
         if (iVar2 != (int)uVar7) {
-          *(undefined8 *)(uVar9 + *(longlong *)param_1) =
-               *(undefined8 *)(*(longlong *)param_1 + -8 + (longlong)iVar8 * 8);
+          *(undefined8 *)(uVar9 + *(longlong *)types) =
+               *(undefined8 *)(*(longlong *)types + -8 + (longlong)iVar8 * 8);
         }
         phVar4 = hkMemHeapAllocator();
         local_18 = 0;
@@ -847,26 +844,26 @@ HavokPhysics_GlobalTypeCompendium_BuildTypes
           hkMemoryAllocator::bufFree2(phVar4,local_20,8,local_14 & 0x3fffffff);
         }
       }
-      iVar8 = *(int *)&param_1->field_0x8;
+      iVar8 = *(int *)&types->field_0x8;
     } while ((int)uVar7 < iVar8);
   }
   if (1 < iVar8) {
     hkAlgorithm::
     quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_TypeCompare>
-              (*(Type ***)param_1,0,iVar8 + -1,local_res8);
+              (*(Type ***)types,0,iVar8 + -1,local_res8);
   }
   if ((printTypes != false) &&
      (HavokPhysics_GlobalTypeCompendium_PrintText
                 ("Num Types: {}",
                  (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray),
-     0 < *(int *)&param_1->field_0x8)) {
+     0 < *(int *)&types->field_0x8)) {
     do {
       HavokPhysics_GlobalTypeCompendium_PrintText
                 ("{}",(VarArgsTypeArray<0> *)
                       &hkVarArgs::Detail::VarArgsTypesOf<void,hkReflect::Type_const_*>::typesArray);
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < *(int *)&param_1->field_0x8);
+    } while ((int)uVar5 < *(int *)&types->field_0x8);
   }
   return;
 }
@@ -874,7 +871,7 @@ HavokPhysics_GlobalTypeCompendium_BuildTypes
 
 // 140F25B90  HavokPhysics_GlobalTypeCompendium_PopulateSave  (physics/private/havok/havokphysicsglobaltypecompendium.cpp:266)
 
-void __cdecl HavokPhysics_GlobalTypeCompendium_PopulateSave(Save *param_1)
+void __cdecl HavokPhysics_GlobalTypeCompendium_PopulateSave(Save *save)
 
 {
   Type *this;
@@ -932,7 +929,7 @@ void __cdecl HavokPhysics_GlobalTypeCompendium_PopulateSave(Save *param_1)
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)pIStack_40 & 0xfffffffffffffffe));
   }
   pIStack_40 = pIVar2;
-  hkSerialize::Save::contentsVar(param_1,&local_res10,(WriteBufferAdapter *)local_50);
+  hkSerialize::Save::contentsVar(save,&local_res10,(WriteBufferAdapter *)local_50);
   if (((ulonglong)pIStack_40 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)pIStack_40 & 0xfffffffffffffffe));
   }
@@ -960,7 +957,7 @@ void __cdecl HavokPhysics_GlobalTypeCompendium_PopulateSave(Save *param_1)
 
 void __cdecl
 HavokPhysics_GlobalTypeCompendium_PrepareData
-          (hkArray<char,hkContainerHeapAllocator> *param_1,char *param_2)
+          (hkArray<char,hkContainerHeapAllocator> *data,char *saveTarget)
 
 {
   Type *this;
@@ -982,12 +979,12 @@ HavokPhysics_GlobalTypeCompendium_PrepareData
   
   local_38 = 0xfffffffffffffffe;
   hkSerialize::Save::Save(&local_58);
-  hkSerialize::Save::withTarget(&local_58,param_2);
+  hkSerialize::Save::withTarget(&local_58,saveTarget);
   pIVar4 = (Impl *)0x0;
   local_98._0_8_ = (hkReferencedObject *)0x0;
   phVar1 = hkMemHeapAllocator();
   phVar2 = (hkReferencedObject *)
-           hkIo::Detail::WriteBufferImpl::createFromArray((hkArrayBase<char> *)param_1,phVar1);
+           hkIo::Detail::WriteBufferImpl::createFromArray((hkArrayBase<char> *)data,phVar1);
   if (phVar2 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(phVar2);
   }
@@ -1071,15 +1068,15 @@ HavokPhysics_GlobalTypeCompendium_PrepareData
 
 void __cdecl
 HavokPhysics_GlobalTypeCompendium_PrepareData
-          (hkArray<char,hkContainerHeapAllocator> *param_1,
-          hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *param_2,char *param_3)
+          (hkArray<char,hkContainerHeapAllocator> *data,
+          hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *types,char *saveTarget)
 
 {
   Type *this;
-  hkMemoryAllocator *phVar1;
-  hkReferencedObject *phVar2;
-  AddrAndType *pAVar3;
-  Impl *pIVar4;
+  hkMemoryAllocator *mem;
+  hkReferencedObject *phVar1;
+  AddrAndType *pAVar2;
+  Impl *pIVar3;
   QualifiedType<hkReflect::Type> local_res10;
   hkArrayBase<char> local_a8;
   undefined1 local_98 [16];
@@ -1094,21 +1091,21 @@ HavokPhysics_GlobalTypeCompendium_PrepareData
   
   local_28 = 0xfffffffffffffffe;
   hkSerialize::Save::Save(&local_48);
-  hkSerialize::Save::withTarget(&local_48,param_3);
-  pIVar4 = (Impl *)0x0;
+  hkSerialize::Save::withTarget(&local_48,saveTarget);
+  pIVar3 = (Impl *)0x0;
   local_98._0_8_ = (hkReferencedObject *)0x0;
-  phVar1 = hkMemHeapAllocator();
-  phVar2 = (hkReferencedObject *)
-           hkIo::Detail::WriteBufferImpl::createFromArray((hkArrayBase<char> *)param_1,phVar1);
-  if (phVar2 != (hkReferencedObject *)0x0) {
-    hkReferencedObject::addReference(phVar2);
+  mem = hkMemHeapAllocator();
+  phVar1 = (hkReferencedObject *)
+           hkIo::Detail::WriteBufferImpl::createFromArray((hkArrayBase<char> *)data,mem);
+  if (phVar1 != (hkReferencedObject *)0x0) {
+    hkReferencedObject::addReference(phVar1);
   }
   if ((hkReferencedObject *)local_98._0_8_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)local_98._0_8_);
   }
   stack0xffffffffffffff70 = (undefined1  [16])0x0;
   local_80 = (long64 *)0x0;
-  local_98._0_8_ = phVar2;
+  local_98._0_8_ = phVar1;
   hkSerialize::Save::beginTypeCompendium(&local_48,(WriteBufferAdapter *)local_98);
   if ((hkReferencedObject *)local_98._0_8_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)local_98._0_8_);
@@ -1117,11 +1114,11 @@ HavokPhysics_GlobalTypeCompendium_PrepareData
   local_a8.m_size = 0;
   local_a8.m_capacityAndFlags = 0x80000000;
   local_78 = (hkReferencedObject *)0x0;
-  phVar2 = (hkReferencedObject *)
+  phVar1 = (hkReferencedObject *)
            hkIo::Detail::WriteBufferImpl::createFromArray
                      (&local_a8,(hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc);
-  if (phVar2 != (hkReferencedObject *)0x0) {
-    hkReferencedObject::addReference(phVar2);
+  if (phVar1 != (hkReferencedObject *)0x0) {
+    hkReferencedObject::addReference(phVar1);
   }
   if (local_78 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(local_78);
@@ -1129,32 +1126,32 @@ HavokPhysics_GlobalTypeCompendium_PrepareData
   local_70 = (undefined1  [16])0x0;
   local_60 = 0;
   stack0xffffffffffffff70 = (undefined1  [16])0x0;
-  local_78 = phVar2;
-  if (param_2 == (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *)0x0) {
+  local_78 = phVar1;
+  if (types == (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *)0x0) {
     local_58.m_addr = (void *)0x0;
     local_58.m_type = (Type *)0x0;
-    pAVar3 = &local_58;
+    pAVar2 = &local_58;
   }
   else {
-    pAVar3 = hkReflect::exactObj(&local_58,param_2,
+    pAVar2 = hkReflect::exactObj(&local_58,types,
                                  (Type *)hkReflect::
                                          ReflectionOf<hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>_>
                                          ::typeData);
   }
-  local_98._0_8_ = pAVar3->m_addr;
-  this = pAVar3->m_type;
+  local_98._0_8_ = pAVar2->m_addr;
+  this = pAVar2->m_type;
   local_98._8_8_ = this;
   if (this != (Type *)0x0) {
-    pIVar4 = hkReflect::Type::getImpl(this);
+    pIVar3 = hkReflect::Type::getImpl(this);
   }
-  local_res10.m_type = (Type *)pIVar4;
-  if (((ulonglong)pIVar4 & 1) != 0) {
-    hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)pIVar4 & 0xfffffffffffffffe));
+  local_res10.m_type = (Type *)pIVar3;
+  if (((ulonglong)pIVar3 & 1) != 0) {
+    hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)pIVar3 & 0xfffffffffffffffe));
   }
   if (((ulonglong)pIStack_88 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)pIStack_88 & 0xfffffffffffffffe));
   }
-  pIStack_88 = pIVar4;
+  pIStack_88 = pIVar3;
   hkSerialize::Save::contentsVar(&local_48,(Var *)&stack0x00000008,(WriteBufferAdapter *)local_98);
   if (((ulonglong)pIStack_88 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)pIStack_88 & 0xfffffffffffffffe));
@@ -1181,7 +1178,7 @@ HavokPhysics_GlobalTypeCompendium_PrepareData
 
 void __cdecl
 HavokPhysics_GlobalTypeCompendium_GetTypes
-          (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator> *types)
 
 {
   bool bVar1;
@@ -1202,7 +1199,7 @@ HavokPhysics_GlobalTypeCompendium_GetTypes
   pMVar3 = hkReflect::getTypeReg();
   (**(code **)(*(longlong *)pMVar3 + 0x48))(pMVar3);
   uVar6 = 0;
-  iVar8 = *(int *)&param_1->field_0x8;
+  iVar8 = *(int *)&types->field_0x8;
   uVar7 = uVar6;
   uVar9 = uVar6;
   if (0 < iVar8) {
@@ -1212,7 +1209,7 @@ HavokPhysics_GlobalTypeCompendium_GetTypes
       uStack_14 = 0x80000000;
       iStack_10 = 0;
       bVar1 = HavokPhysics_GlobalTypeCompendium_ShouldAddToCompendium
-                        (*(Type **)(uVar9 + *(longlong *)param_1),
+                        (*(Type **)(uVar9 + *(longlong *)types),
                          (hkSet<hkReflect::Type_const_*,hkContainerHeapAllocator,hkMapOperations<hkReflect::Type_const_*>_>
                           *)&pvStack_20,true);
       if (bVar1) {
@@ -1225,12 +1222,12 @@ HavokPhysics_GlobalTypeCompendium_GetTypes
         }
       }
       else {
-        iVar8 = *(int *)&param_1->field_0x8;
+        iVar8 = *(int *)&types->field_0x8;
         iVar2 = iVar8 + -1;
-        *(int *)&param_1->field_0x8 = iVar2;
+        *(int *)&types->field_0x8 = iVar2;
         if (iVar2 != (int)uVar7) {
-          *(undefined8 *)(uVar9 + *(longlong *)param_1) =
-               *(undefined8 *)(*(longlong *)param_1 + -8 + (longlong)iVar8 * 8);
+          *(undefined8 *)(uVar9 + *(longlong *)types) =
+               *(undefined8 *)(*(longlong *)types + -8 + (longlong)iVar8 * 8);
         }
         phVar4 = hkMemHeapAllocator();
         uStack_18 = 0;
@@ -1238,26 +1235,26 @@ HavokPhysics_GlobalTypeCompendium_GetTypes
           hkMemoryAllocator::bufFree2(phVar4,pvStack_20,8,uStack_14 & 0x3fffffff);
         }
       }
-      iVar8 = *(int *)&param_1->field_0x8;
+      iVar8 = *(int *)&types->field_0x8;
     } while ((int)uVar7 < iVar8);
   }
   if (1 < iVar8) {
     hkAlgorithm::
     quickSortRecursive<hkReflect::Type_const_*,HavokPhysics_GlobalTypeCompendium_TypeCompare>
-              (*(Type ***)param_1,0,iVar8 + -1,HStackX_8);
+              (*(Type ***)types,0,iVar8 + -1,HStackX_8);
   }
   if ((printTypes != false) &&
      (HavokPhysics_GlobalTypeCompendium_PrintText
                 ("Num Types: {}",
                  (VarArgsTypeArray<0> *)&hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray),
-     0 < *(int *)&param_1->field_0x8)) {
+     0 < *(int *)&types->field_0x8)) {
     do {
       HavokPhysics_GlobalTypeCompendium_PrintText
                 ("{}",(VarArgsTypeArray<0> *)
                       &hkVarArgs::Detail::VarArgsTypesOf<void,hkReflect::Type_const_*>::typesArray);
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < *(int *)&param_1->field_0x8);
+    } while ((int)uVar5 < *(int *)&types->field_0x8);
   }
   return;
 }
@@ -1269,12 +1266,12 @@ HavokPhysics_GlobalTypeCompendium_GetTypes
 
 void __cdecl
 HavokPhysics_GlobalTypeCompendium_PrepareLoad
-          (Load *param_1,hkArray<char,hkContainerHeapAllocator> *param_2)
+          (Load *load,hkArray<char,hkContainerHeapAllocator> *data)
 
 {
   ReadBufferAdapter local_res10;
   
-  hkSerialize::Load::loadCompendium(param_1,&local_res10);
+  hkSerialize::Load::loadCompendium(load,&local_res10);
   return;
 }
 
@@ -1283,11 +1280,10 @@ HavokPhysics_GlobalTypeCompendium_PrepareLoad
 
 void __cdecl
 HavokPhysics_GlobalTypeCompendium_PrepareInplaceLoad
-          (InplaceLoad *param_1,hkArray<char,hkContainerHeapAllocator> *param_2)
+          (InplaceLoad *load,hkArray<char,hkContainerHeapAllocator> *data)
 
 {
-  hkSerialize::InplaceLoad::withCompendium
-            (param_1,*(void **)param_2,(longlong)*(int *)&param_2->field_0x8);
+  hkSerialize::InplaceLoad::withCompendium(load,*(void **)data,(longlong)*(int *)&data->field_0x8);
   return;
 }
 
@@ -1398,7 +1394,7 @@ hkArray<hkReflect::Type_const_*,hkContainerHeapAllocator>::
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkReflect::Type_const_*,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;

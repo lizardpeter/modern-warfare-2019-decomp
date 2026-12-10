@@ -59,7 +59,7 @@ void __cdecl _dynamic_initializer_for__s_LUITweenPool__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_Initialize(lua_State *param_1)
+void __cdecl LUI_Tween_Initialize(lua_State *luaVM)
 
 {
   ushort uVar1;
@@ -77,10 +77,10 @@ void __cdecl LUI_Tween_Initialize(lua_State *param_1)
   s_LUITweenPool.m_iteration = 0x4b1;
   s_allocatedTweens = 0;
   s_LUITweenPool.m_lastAllocated = 0x4b1;
-  lua_createtable(param_1,0,1);
-  lua_pushcclosure(param_1,LUI_Tween_MetatableNewIndex,0);
-  lua_setfield(param_1,-2,"__newindex");
-  s_LUITweenMetaTableRef = LUI_Ref_Monitor_AddRef(param_1,-10000);
+  lua_createtable(luaVM,0,1);
+  lua_pushcclosure(luaVM,LUI_Tween_MetatableNewIndex,0);
+  lua_setfield(luaVM,-2,"__newindex");
+  s_LUITweenMetaTableRef = LUI_Ref_Monitor_AddRef(luaVM,-10000);
   s_LUITweenLateness = 0;
   s_numPendingCallbacks = 0;
   return;
@@ -108,7 +108,7 @@ int __cdecl LUI_Tween_GetNumTweensTotal(void)
 
 // 142628D20  LUI_Tween_Ease  (lui/lui_tween.cpp:78)
 
-float __cdecl LUI_Tween_Ease(float param_1,Easing param_2)
+float __cdecl LUI_Tween_Ease(float t,Easing easing)
 
 {
   undefined1 auVar1 [16];
@@ -122,111 +122,111 @@ float __cdecl LUI_Tween_Ease(float param_1,Easing param_2)
   undefined1 auVar8 [16];
   
   auVar4._4_60_ = in_register_00001204;
-  auVar4._0_4_ = param_1;
+  auVar4._0_4_ = t;
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
   auVar7 = ZEXT1664(auVar4._0_16_);
-  if (param_1 < 0.0) {
+  if (t < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(t >= 0.f)","%s");
   }
   auVar6 = ZEXT464(0x3f800000);
-  if (1.0 < param_1) {
+  if (1.0 < t) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(t <= 1.f)","%s");
   }
-  switch(param_2) {
+  switch(easing) {
   case LINEAR:
     break;
   case IN_QUADRATIC:
-    param_1 = param_1 * param_1;
+    t = t * t;
     break;
   case OUT_QUADRATIC:
-    fVar2 = 2.0 - param_1;
+    fVar2 = 2.0 - t;
     goto LAB_142628dfa;
   case IN_OUT_QUADRATIC:
-    fVar2 = param_1 * 2.0;
-    if (0.5 <= param_1) {
-      return (4.0 - fVar2) * param_1 - 1.0;
+    fVar2 = t * 2.0;
+    if (0.5 <= t) {
+      return (4.0 - fVar2) * t - 1.0;
     }
 LAB_142628dfa:
-    param_1 = fVar2 * param_1;
+    t = fVar2 * t;
     break;
   case IN_CUBIC:
-    param_1 = param_1 * param_1 * param_1;
+    t = t * t * t;
     break;
   case OUT_CUBIC:
-    fVar2 = param_1 - 1.0;
-    param_1 = fVar2 * fVar2 * fVar2 + 1.0;
+    fVar2 = t - 1.0;
+    t = fVar2 * fVar2 * fVar2 + 1.0;
     break;
   case IN_OUT_CUBIC:
-    if (0.5 <= param_1) {
-      fVar2 = (param_1 - 1.0) * 2.0;
-      param_1 = fVar2 * 0.5 * fVar2 * fVar2 + 1.0;
+    if (0.5 <= t) {
+      fVar2 = (t - 1.0) * 2.0;
+      t = fVar2 * 0.5 * fVar2 * fVar2 + 1.0;
     }
     else {
-      param_1 = param_1 * 4.0 * param_1 * param_1;
+      t = t * 4.0 * t * t;
     }
     break;
   case IN_QUARTIC:
-    param_1 = param_1 * param_1 * param_1 * param_1;
+    t = t * t * t * t;
     break;
   case OUT_QUARTIC:
-    fVar2 = param_1 - 1.0;
-    param_1 = 1.0 - fVar2 * fVar2 * fVar2 * fVar2;
+    fVar2 = t - 1.0;
+    t = 1.0 - fVar2 * fVar2 * fVar2 * fVar2;
     break;
   case IN_OUT_QUARTIC:
-    if (0.5 <= param_1) {
-      fVar2 = param_1 - 1.0;
-      param_1 = 1.0 - fVar2 * 8.0 * fVar2 * fVar2 * fVar2;
+    if (0.5 <= t) {
+      fVar2 = t - 1.0;
+      t = 1.0 - fVar2 * 8.0 * fVar2 * fVar2 * fVar2;
     }
     else {
-      param_1 = param_1 * 8.0 * param_1 * param_1 * param_1;
+      t = t * 8.0 * t * t * t;
     }
     break;
   case IN_QUINTIC:
-    param_1 = param_1 * param_1 * param_1 * param_1 * param_1;
+    t = t * t * t * t * t;
     break;
   case OUT_QUINTIC:
-    fVar2 = param_1 - 1.0;
-    param_1 = fVar2 * fVar2 * fVar2 * fVar2 * fVar2 + 1.0;
+    fVar2 = t - 1.0;
+    t = fVar2 * fVar2 * fVar2 * fVar2 * fVar2 + 1.0;
     break;
   case IN_OUT_QUINTIC:
-    if (0.5 <= param_1) {
-      fVar2 = (param_1 - 1.0) * 2.0;
-      param_1 = fVar2 * 0.5 * fVar2 * fVar2 * fVar2 * fVar2 + 1.0;
+    if (0.5 <= t) {
+      fVar2 = (t - 1.0) * 2.0;
+      t = fVar2 * 0.5 * fVar2 * fVar2 * fVar2 * fVar2 + 1.0;
     }
     else {
-      param_1 = param_1 * 16.0 * param_1 * param_1 * param_1 * param_1;
+      t = t * 16.0 * t * t * t * t;
     }
     break;
   case IN_SINE:
-    fVar2 = cosf(param_1 * 1.5707964);
-    param_1 = auVar6._0_4_ - fVar2;
+    fVar2 = cosf(t * 1.5707964);
+    t = auVar6._0_4_ - fVar2;
     break;
   case OUT_SINE:
-    param_1 = sinf(param_1 * 1.5707964);
+    t = sinf(t * 1.5707964);
     break;
   case IN_OUT_SINE:
-    fVar2 = cosf(param_1 * 3.1415927);
-    param_1 = (auVar6._0_4_ - fVar2) * 0.5;
+    fVar2 = cosf(t * 3.1415927);
+    t = (auVar6._0_4_ - fVar2) * 0.5;
     break;
   case IN_BACK:
-    fVar5 = param_1 * param_1 * param_1;
-    fVar2 = param_1 * 3.1415927;
+    fVar5 = t * t * t;
+    fVar2 = t * 3.1415927;
     goto LAB_142628fde;
   case OUT_BACK:
-    fVar5 = param_1 - 1.0;
+    fVar5 = t - 1.0;
     auVar7 = ZEXT464((uint)fVar5);
     fVar2 = fVar5 * -3.1415927;
     fVar5 = fVar5 * fVar5 * fVar5 + 1.0;
     goto LAB_142628fde;
   case IN_OUT_BACK:
-    fVar2 = param_1 * 2.0;
+    fVar2 = t * 2.0;
     if (fVar2 < 1.0) {
-      fVar5 = param_1 * param_1 * 2.0 * fVar2;
+      fVar5 = t * t * 2.0 * fVar2;
       fVar3 = sinf(fVar2 * 3.1415927);
       return fVar5 - fVar3 * fVar2 * 0.35;
     }
@@ -236,19 +236,19 @@ LAB_142628dfa:
     fVar2 = fVar2 * -3.1415927;
 LAB_142628fde:
     fVar2 = sinf(fVar2);
-    param_1 = fVar5 - fVar2 * auVar7._0_4_ * 0.35;
+    t = fVar5 - fVar2 * auVar7._0_4_ * 0.35;
     break;
   case SNAP:
     auVar1 = vcmpss_avx(auVar4._0_16_,auVar6._0_16_,0);
     auVar8 = vblendvps_avx(auVar8,auVar6._0_16_,auVar1);
-    param_1 = auVar8._0_4_;
+    t = auVar8._0_4_;
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"","Unexpected easing mode: %d");
   }
-  return param_1;
+  return t;
 }
 
 
@@ -261,7 +261,7 @@ LAB_142628fde:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<LUIElement_*>(LUIElement **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<LUIElement_*>(LUIElement **__formal)
 
 {
   return;
@@ -281,7 +281,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<LUIElement_*>(LUIElement **param_1)
 
 LUITween * __thiscall
 LUIUserDataPool<LUITween,0,1200>::Allocate
-          (LUIUserDataPool<LUITween,0,1200> *this,int param_1,char *param_2,lua_State *param_3)
+          (LUIUserDataPool<LUITween,0,1200> *this,int maxAttempts,char *poolName,lua_State *luaVM)
 
 {
   ushort uVar1;
@@ -290,24 +290,24 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
   ushort uVar4;
   int iVar5;
   ushort *puVar6;
-  char *pcVar7;
+  char *luaErrorInfo;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  int iVar10;
+  int iVar9;
   
-  if (param_1 < 1) {
+  if (maxAttempts < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0xb8,
                        ASSERT_TYPE_ASSERT,"(maxAttempts > 0)","%s");
   }
-  iVar10 = 0;
-  if (0 < param_1) {
+  iVar9 = 0;
+  if (0 < maxAttempts) {
     do {
       uVar1 = this->m_firstFree;
       if (uVar1 < 0x4b0) {
         this->m_firstFree = this->m_poolData[uVar1];
         this->m_poolData[uVar1] = this->m_iteration;
-        puVar6 = lua_newuserdata(param_3,4);
+        puVar6 = lua_newuserdata(luaVM,4);
         *puVar6 = uVar1;
         puVar6[1] = this->m_iteration;
         uVar4 = this->m_iteration + 1;
@@ -319,12 +319,12 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
         }
         this->m_lastAllocated = uVar1;
         if (this->m_pool + uVar1 != (LUITween *)0x0) {
-          LUI_Interface_CheckLowMemory(param_3);
+          LUI_Interface_CheckLowMemory(luaVM);
           return this->m_pool + uVar1;
         }
       }
       pdVar2 = DVARBOOL_lui_pool_incremental_gc_enabled;
-      if (iVar10 < param_1 + -1) {
+      if (iVar9 < maxAttempts + -1) {
         if (DVARBOOL_lui_pool_incremental_gc_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -332,7 +332,7 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
                              "%s\n\tDvar %s accessed after deregistration");
         }
         if ((((g_checkServerThread != false) && (bVar3 = Sys_IsAnyServerThreadWork(), bVar3)) &&
-            (uVar8 = pdVar2->flags, (uVar8 & 0x81488) != 0)) && ((uVar8 >> 0x12 & 1) == 0)) {
+            (uVar7 = pdVar2->flags, (uVar7 & 0x81488) != 0)) && ((uVar7 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                              ASSERT_TYPE_ASSERT,
@@ -342,18 +342,18 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
                             );
         }
         if ((pdVar2->current).enabled == false) {
-          LUI_EmergencyFullGC(param_3,"LUI: Could not allocate from %s pool, attempt %d/%d");
+          LUI_EmergencyFullGC(luaVM,"LUI: Could not allocate from %s pool, attempt %d/%d");
         }
         else {
           rdtsc();
           Sys_ProfBeginNamedEvent(0xff0000ff,"LUI_EmergencyGCUntilResourceAvailable");
-          uVar9 = 0;
           uVar8 = 0;
+          uVar7 = 0;
           do {
-            iVar5 = lua_gc(param_3,5,0);
+            iVar5 = lua_gc(luaVM,5,0);
             if (iVar5 == 0) {
-              uVar8 = uVar8 + 1;
-              if (149999 < uVar8) {
+              uVar7 = uVar7 + 1;
+              if (149999 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x33c,
                                    ASSERT_TYPE_ASSERT,"",
@@ -362,12 +362,12 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
               }
             }
             else {
-              uVar9 = uVar9 + 1;
-              uVar8 = 0;
+              uVar8 = uVar8 + 1;
+              uVar7 = 0;
             }
-          } while ((uVar9 < 4) && (0x4af < this->m_firstFree));
+          } while ((uVar8 < 4) && (0x4af < this->m_firstFree));
           LUI_PostGC();
-          if (1 < uVar9) {
+          if (1 < uVar8) {
             LUI_CoD_ClearFullGCCycleFlag();
           }
           Sys_ProfEndNamedEvent();
@@ -379,22 +379,22 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
       }
       else {
         Com_PrintError(0xd,"LUI ERROR: Failed to allocate from %s pool. Restarting the Lua VM.\n");
-        pcVar7 = "unknown pool";
-        if (param_2 != (char *)0x0) {
-          pcVar7 = param_2;
+        luaErrorInfo = "unknown pool";
+        if (poolName != (char *)0x0) {
+          luaErrorInfo = poolName;
         }
-        LUI_ReportErrorWithInfo("Failed to allocate from LUI pool ",pcVar7,param_3);
+        LUI_ReportErrorWithInfo("Failed to allocate from LUI pool ",luaErrorInfo,luaVM);
         if ((this->m_allocationErrorCallback ==
              (_func___cdecl_bool_LUIUserDataPool<LUITween,0,1200>_ptr *)0x0) ||
            (bVar3 = (*this->m_allocationErrorCallback)(this), !bVar3)) {
           LUI_HandleLuaError(4);
         }
       }
-      iVar10 = iVar10 + 1;
-    } while (iVar10 < param_1);
+      iVar9 = iVar9 + 1;
+    } while (iVar9 < maxAttempts);
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_3,"%s");
+  luaL_error(luaVM,"%s");
 }
 
 
@@ -407,41 +407,41 @@ LUIUserDataPool<LUITween,0,1200>::Allocate
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_CreateStrongReference(LUITween *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_CreateStrongReference(LUITween *tween,lua_State *luaVM)
 
 {
   int iVar1;
   
-  if (param_1 == (LUITween *)0x0) {
+  if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(tween)","%s");
   }
-  if (param_1->isUsedTempTween != false) {
+  if (tween->isUsedTempTween != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(!tween->isUsedTempTween)","%s");
   }
-  iVar1 = lua_isuserdata(param_2,-1);
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   }
-  if (param_1->strongLuaRef != -2) {
+  if (tween->strongLuaRef != -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(tween->strongLuaRef == (-2))","%s");
   }
-  lua_pushvalue(param_2,-1);
-  iVar1 = LUI_Ref_Monitor_AddRef(param_2,-10000);
-  param_1->strongLuaRef = iVar1;
+  lua_pushvalue(luaVM,-1);
+  iVar1 = LUI_Ref_Monitor_AddRef(luaVM,-10000);
+  tween->strongLuaRef = iVar1;
   if (iVar1 == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(tween->strongLuaRef != (-2))","%s");
   }
-  if (param_1->strongLuaRef == -1) {
+  if (tween->strongLuaRef == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(tween->strongLuaRef != (-1))","%s");
@@ -459,33 +459,33 @@ void __cdecl LUI_Tween_CreateStrongReference(LUITween *param_1,lua_State *param_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_ClearOnComplete(LUITween *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_ClearOnComplete(LUITween *tween,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1->owner,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( tween->owner, luaVM ))",
                        "%s");
   }
-  if (param_1->onCompleteRef != -2) {
-    bVar1 = LUI_ElementHasWeakTableEntry(param_1->owner,param_2);
+  if (tween->onCompleteRef != -2) {
+    bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
     if (bVar1) {
-      LUI_PutElementOnTopOfStack(param_1->owner,param_2);
-      lua_getfield(param_2,-1,"_tweens");
-      iVar2 = lua_type(param_2,-1);
+      LUI_PutElementOnTopOfStack(tween->owner,luaVM);
+      lua_getfield(luaVM,-1,"_tweens");
+      iVar2 = lua_type(luaVM,-1);
       if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xef,
                            ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 5))","%s");
       }
-      luaL_unref(param_2,-1,param_1->onCompleteRef);
-      lua_settop(param_2,-3);
-      param_1->onCompleteRef = -2;
+      luaL_unref(luaVM,-1,tween->onCompleteRef);
+      lua_settop(luaVM,-3);
+      tween->onCompleteRef = -2;
     }
   }
   return;
@@ -501,37 +501,37 @@ void __cdecl LUI_Tween_ClearOnComplete(LUITween *param_1,lua_State *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_UnlinkElementTween(LUITween *param_1)
+void __cdecl LUI_Tween_UnlinkElementTween(LUITween *tween)
 
 {
   LUIElement *pLVar1;
   
-  if (param_1->owner == (LUIElement *)0x0) {
+  if (tween->owner == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"(tween->owner)","%s");
   }
-  pLVar1 = param_1->owner;
-  if (param_1->previousTween == (LUITween *)0x0) {
-    if (pLVar1->activeTweens == param_1) {
-      pLVar1->activeTweens = param_1->nextTween;
+  pLVar1 = tween->owner;
+  if (tween->previousTween == (LUITween *)0x0) {
+    if (pLVar1->activeTweens == tween) {
+      pLVar1->activeTweens = tween->nextTween;
     }
-    else if (pLVar1->queuedTweens == param_1) {
-      pLVar1->queuedTweens = param_1->nextTween;
+    else if (pLVar1->queuedTweens == tween) {
+      pLVar1->queuedTweens = tween->nextTween;
     }
   }
   else {
-    param_1->previousTween->nextTween = param_1->nextTween;
+    tween->previousTween->nextTween = tween->nextTween;
   }
-  if (param_1->nextTween != (LUITween *)0x0) {
-    param_1->nextTween->previousTween = param_1->previousTween;
+  if (tween->nextTween != (LUITween *)0x0) {
+    tween->nextTween->previousTween = tween->previousTween;
   }
-  if (pLVar1->lastActiveTween == param_1) {
-    pLVar1->lastActiveTween = param_1->previousTween;
+  if (pLVar1->lastActiveTween == tween) {
+    pLVar1->lastActiveTween = tween->previousTween;
     return;
   }
-  if (pLVar1->lastQueuedTween == param_1) {
-    pLVar1->lastQueuedTween = param_1->previousTween;
+  if (pLVar1->lastQueuedTween == tween) {
+    pLVar1->lastQueuedTween = tween->previousTween;
   }
   return;
 }
@@ -549,44 +549,44 @@ void __cdecl LUI_Tween_UnlinkElementTween(LUITween *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_Free(LUITween *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_Free(LUITween *tween,lua_State *luaVM)
 
 {
   ulonglong uVar1;
   int iVar2;
   
-  if ((param_1->targetProperty < COUNT) &&
-     ((0x80001000040000U >> ((ulonglong)param_1->targetProperty & 0x3f) & 1) != 0)) {
-    if ((param_1->startValue).stringRef != INVALID_INDEX) {
-      LUI_SharedTextRef_RemoveRef(param_2,(param_1->startValue).stringRef);
-      (param_1->startValue).shortValue = -1;
+  if ((tween->targetProperty < COUNT) &&
+     ((0x80001000040000U >> ((ulonglong)tween->targetProperty & 0x3f) & 1) != 0)) {
+    if ((tween->startValue).stringRef != INVALID_INDEX) {
+      LUI_SharedTextRef_RemoveRef(luaVM,(tween->startValue).stringRef);
+      (tween->startValue).shortValue = -1;
     }
-    if ((param_1->endValue).stringRef != INVALID_INDEX) {
-      LUI_SharedTextRef_RemoveRef(param_2,(param_1->endValue).stringRef);
-      (param_1->endValue).shortValue = -1;
+    if ((tween->endValue).stringRef != INVALID_INDEX) {
+      LUI_SharedTextRef_RemoveRef(luaVM,(tween->endValue).stringRef);
+      (tween->endValue).shortValue = -1;
     }
   }
-  if (param_1->isUsedTempTween != false) {
-    if (param_1->strongLuaRef != -2) {
+  if (tween->isUsedTempTween != false) {
+    if (tween->strongLuaRef != -2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x130,
                          ASSERT_TYPE_ASSERT,"( tween->strongLuaRef ) == ( (-2) )",
                          "%s == %s\n\t%i, %i");
     }
-    param_1->isUsedTempTween = false;
+    tween->isUsedTempTween = false;
     return;
   }
-  if (param_1->strongLuaRef == -2) {
+  if (tween->strongLuaRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x135,
                        ASSERT_TYPE_ASSERT,"(tween->strongLuaRef != (-2))","%s");
   }
-  if (param_1->strongLuaRef == -2) {
+  if (tween->strongLuaRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(tween->strongLuaRef != (-2))","%s");
   }
-  iVar2 = param_1->strongLuaRef;
+  iVar2 = tween->strongLuaRef;
   if (iVar2 == s_LUITweenMetaTableRef) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x871,
@@ -594,18 +594,18 @@ void __cdecl LUI_Tween_Free(LUITween *param_1,lua_State *param_2)
                        "%s != %s\n\t%i, %i");
   }
   if (iVar2 != -1) {
-    lua_rawgeti(param_2,-10000,iVar2);
-    iVar2 = lua_isuserdata(param_2,-1);
+    lua_rawgeti(luaVM,-10000,iVar2);
+    iVar2 = lua_isuserdata(luaVM,-1);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,ASSERT_TYPE_ASSERT,
                          "(isFunction( luaVM, -1 ))","%s");
     }
-    lua_settop(param_2,-2);
+    lua_settop(luaVM,-2);
   }
-  LUI_Ref_Monitor_RemoveRef(param_2,-10000,param_1->strongLuaRef);
-  param_1->strongLuaRef = -2;
-  uVar1 = (longlong)(param_1[-0x4ef9b4].ownerIdCached + 0x80) / 0x450;
+  LUI_Ref_Monitor_RemoveRef(luaVM,-10000,tween->strongLuaRef);
+  tween->strongLuaRef = -2;
+  uVar1 = (longlong)(tween[-0x4ef9b4].ownerIdCached + 0x80) / 0x450;
   if (uVar1 < 0x4b0) {
     if (s_LUITweenPool.m_poolData[uVar1] < 0x4b1) {
                     /* WARNING: Subroutine does not return */
@@ -614,7 +614,7 @@ void __cdecl LUI_Tween_Free(LUITween *param_1,lua_State *param_2)
     }
     s_LUITweenPool.m_poolData[uVar1] = s_LUITweenPool.m_firstFree;
     s_LUITweenPool.m_firstFree = (ushort)uVar1;
-    memset(param_1,0,0x450);
+    memset(tween,0,0x450);
     s_allocatedTweens = s_allocatedTweens + -1;
     return;
   }
@@ -626,10 +626,10 @@ void __cdecl LUI_Tween_Free(LUITween *param_1,lua_State *param_2)
 
 // 142625B90  I_strcat<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:296)
 
-void __cdecl I_strcat<1024>(char (*param_1) [1024],char *param_2)
+void __cdecl I_strcat<1024>(char (*dest) [1024],char *src)
 
 {
-  I_strcat(*param_1,0x400,param_2);
+  I_strcat(*dest,0x400,src);
   return;
 }
 
@@ -643,48 +643,48 @@ void __cdecl I_strcat<1024>(char (*param_1) [1024],char *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_SetOnComplete(LUITween *param_1,int param_2,lua_State *param_3)
+void __cdecl LUI_Tween_SetOnComplete(LUITween *tween,int onCompleteIndex,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (LUITween *)0x0) {
+  if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_3,"%s");
+    luaL_error(luaVM,"%s");
   }
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1->owner,param_3);
+  bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
   if (bVar1) {
-    iVar2 = lua_type(param_3,param_2);
+    iVar2 = lua_type(luaVM,onCompleteIndex);
     if (iVar2 != 6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x197,
                          ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (onCompleteIndex)) == 6))","%s");
     }
-    LUI_Tween_ClearOnComplete(param_1,param_3);
-    if (param_1->onCompleteRef != -2) {
+    LUI_Tween_ClearOnComplete(tween,luaVM);
+    if (tween->onCompleteRef != -2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x19a,
                          ASSERT_TYPE_ASSERT,"(tween->onCompleteRef == (-2))","%s");
     }
-    LUI_PutElementOnTopOfStack(param_1->owner,param_3);
-    lua_getfield(param_3,-1,"_tweens");
-    iVar2 = lua_type(param_3,-1);
+    LUI_PutElementOnTopOfStack(tween->owner,luaVM);
+    lua_getfield(luaVM,-1,"_tweens");
+    iVar2 = lua_type(luaVM,-1);
     if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x19e,
                          ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 5))","%s");
     }
-    lua_pushvalue(param_3,param_2);
-    iVar2 = luaL_ref(param_3,-2);
-    param_1->onCompleteRef = iVar2;
-    lua_settop(param_3,-3);
-    if (param_1->onCompleteRef == -2) {
+    lua_pushvalue(luaVM,onCompleteIndex);
+    iVar2 = luaL_ref(luaVM,-2);
+    tween->onCompleteRef = iVar2;
+    lua_settop(luaVM,-3);
+    if (tween->onCompleteRef == -2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1a4,
                          ASSERT_TYPE_ASSERT,"(tween->onCompleteRef != (-2))","%s");
     }
-    if (param_1->onCompleteRef == -1) {
+    if (tween->onCompleteRef == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1a5,
                          ASSERT_TYPE_ASSERT,"(tween->onCompleteRef != (-1))","%s");
@@ -703,20 +703,20 @@ void __cdecl LUI_Tween_SetOnComplete(LUITween *param_1,int param_2,lua_State *pa
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_PushOnLuaStack(LUITween *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_PushOnLuaStack(LUITween *tween,lua_State *luaVM)
 
 {
   int iVar1;
   
-  if (param_1->strongLuaRef == -2) {
+  if (tween->strongLuaRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(tween->strongLuaRef != (-2))","%s");
   }
-  lua_rawgeti(param_2,-10000,param_1->strongLuaRef);
-  iVar1 = lua_isuserdata(param_2,-1);
+  lua_rawgeti(luaVM,-10000,tween->strongLuaRef);
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
-    lua_gettop(param_2);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"",
@@ -739,8 +739,7 @@ void __cdecl LUI_Tween_PushOnLuaStack(LUITween *param_1,lua_State *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl
-LUI_Tween_InitializeTweenForElement(lua_State *param_1,LUIElement *param_2,LUITween *param_3)
+void __cdecl LUI_Tween_InitializeTweenForElement(lua_State *luaVM,LUIElement *owner,LUITween *tween)
 
 {
   LUIElement *pLVar1;
@@ -754,36 +753,36 @@ LUI_Tween_InitializeTweenForElement(lua_State *param_1,LUIElement *param_2,LUITw
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_458;
-  if (param_2 == (LUIElement *)0x0) {
+  if (owner == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(owner)","%s");
   }
-  bVar3 = LUI_ElementHasWeakTableEntry(param_2,param_1);
+  bVar3 = LUI_ElementHasWeakTableEntry(owner,luaVM);
   if (bVar3) {
-    if (param_3 != (LUITween *)0x0) {
-      if ((((param_2->currentAnimationState).flags & 1) != 0) &&
+    if (tween != (LUITween *)0x0) {
+      if ((((owner->currentAnimationState).flags & 1) != 0) &&
          (bVar3 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_lui_tween_parent_root_check,"lui_tween_parent_root_check"),
          bVar3)) {
-        pLVar2 = param_2->parent;
-        pLVar6 = param_2;
+        pLVar2 = owner->parent;
+        pLVar6 = owner;
         while (pLVar1 = pLVar2, pLVar1 != (LUIElement *)0x0) {
           pLVar6 = pLVar1;
           pLVar2 = pLVar1->parent;
         }
-        bVar3 = LUI_CoD_IsElementLUIRoot(pLVar6,param_1);
+        bVar3 = LUI_CoD_IsElementLUIRoot(pLVar6,luaVM);
         if (!bVar3) {
-          LUIElement_GetID(param_2,param_1);
+          LUIElement_GetID(owner,luaVM);
           Com_PrintWarning(0xd,
                            "LUI_Tween_Create: Creating a tween on a LUI element that isn\'t part of the UI root! [%s]\n"
                           );
         }
       }
       memset(local_428,0,0x400);
-      pLVar6 = param_2;
+      pLVar6 = owner;
       do {
-        pcVar5 = LUIElement_GetID(pLVar6,param_1);
+        pcVar5 = LUIElement_GetID(pLVar6,luaVM);
         if (pcVar5 == (char *)0x0) {
           pcVar5 = "null | ";
         }
@@ -794,23 +793,23 @@ LUI_Tween_InitializeTweenForElement(lua_State *param_1,LUIElement *param_2,LUITw
         I_strcat(local_428,0x400,pcVar5);
         pLVar6 = pLVar6->parent;
       } while (pLVar6 != (LUIElement *)0x0);
-      Core_strcpy(param_3->ownerIdCached,0x400,local_428);
-      param_3->owner = param_2;
-      param_3->nextTween = (LUITween *)0x0;
-      param_3->previousTween = (LUITween *)0x0;
-      param_3->timeElapsed = 0;
-      param_3->easing = LINEAR;
-      param_3->strongLuaRef = -2;
-      param_3->onCompleteRef = -2;
-      LUI_PutElementOnTopOfStack(param_2,param_1);
-      lua_getfield(param_1,-1,"_tweens");
-      iVar4 = lua_type(param_1,-1);
-      lua_settop(param_1,-2);
+      Core_strcpy(tween->ownerIdCached,0x400,local_428);
+      tween->owner = owner;
+      tween->nextTween = (LUITween *)0x0;
+      tween->previousTween = (LUITween *)0x0;
+      tween->timeElapsed = 0;
+      tween->easing = LINEAR;
+      tween->strongLuaRef = -2;
+      tween->onCompleteRef = -2;
+      LUI_PutElementOnTopOfStack(owner,luaVM);
+      lua_getfield(luaVM,-1,"_tweens");
+      iVar4 = lua_type(luaVM,-1);
+      lua_settop(luaVM,-2);
       if (iVar4 != 5) {
-        lua_createtable(param_1,0,0);
-        lua_setfield(param_1,-2,"_tweens");
+        lua_createtable(luaVM,0,0);
+        lua_setfield(luaVM,-2,"_tweens");
       }
-      lua_settop(param_1,-2);
+      lua_settop(luaVM,-2);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -833,63 +832,63 @@ LUI_Tween_InitializeTweenForElement(lua_State *param_1,LUIElement *param_2,LUITw
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUITween * __cdecl LUI_Tween_Allocate(lua_State *param_1,LUIElement *param_2)
+LUITween * __cdecl LUI_Tween_Allocate(lua_State *luaVM,LUIElement *owner)
 
 {
-  LUIElement *pLVar1;
-  LUITween *pLVar2;
-  LUIUserDataPool<LUITween,0,1200> *pLVar3;
+  LUIElement *element;
+  LUITween *pLVar1;
+  LUIUserDataPool<LUITween,0,1200> *pLVar2;
   
-  pLVar3 = &s_LUITweenPool;
-  pLVar2 = LUIUserDataPool<LUITween,0,1200>::Allocate(&s_LUITweenPool,2,"LUITween",param_1);
-  if (pLVar2 == (LUITween *)0x0) {
-    LUIElement_GetID(param_2,param_1);
+  pLVar2 = &s_LUITweenPool;
+  pLVar1 = LUIUserDataPool<LUITween,0,1200>::Allocate(&s_LUITweenPool,2,"LUITween",luaVM);
+  if (pLVar1 == (LUITween *)0x0) {
+    LUIElement_GetID(owner,luaVM);
     Com_PrintWarning(0xd,
                      "LUI_Tween_Create: Failed to allocate tween for id: %s. The game will probably crash now.\n"
                     );
     do {
-      pLVar1 = pLVar3->m_pool[0].owner;
-      if (pLVar1 != (LUIElement *)0x0) {
-        LUIElement_GetID(pLVar1,param_1);
+      element = pLVar2->m_pool[0].owner;
+      if (element != (LUIElement *)0x0) {
+        LUIElement_GetID(element,luaVM);
         Com_PrintWarning(0xd,"  tween belongs to: %s property: %d\n");
       }
-      pLVar3 = (LUIUserDataPool<LUITween,0,1200> *)(pLVar3->m_pool + 1);
-    } while ((longlong)pLVar3 < 0x154a90e70);
+      pLVar2 = (LUIUserDataPool<LUITween,0,1200> *)(pLVar2->m_pool + 1);
+    } while ((longlong)pLVar2 < 0x154a90e70);
     return (LUITween *)0x0;
   }
   s_allocatedTweens = s_allocatedTweens + 1;
-  return pLVar2;
+  return pLVar1;
 }
 
 
 // 14262BD90  LUI_Tween_SetTweenMetatable  (lui/lui_tween.cpp:545)
 // global s_LUITweenMetaTableRef 154a917f0 HighGlobal int (4)
 
-void __cdecl LUI_Tween_SetTweenMetatable(lua_State *param_1)
+void __cdecl LUI_Tween_SetTweenMetatable(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isuserdata(param_1,-1);
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   }
-  lua_rawgeti(param_1,-10000,s_LUITweenMetaTableRef);
-  iVar1 = lua_type(param_1,-1);
+  lua_rawgeti(luaVM,-10000,s_LUITweenMetaTableRef);
+  iVar1 = lua_type(luaVM,-1);
   if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 5))","%s");
   }
-  iVar1 = lua_isuserdata(param_1,-2);
+  iVar1 = lua_isuserdata(luaVM,-2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -2 ))","%s");
   }
-  lua_setmetatable(param_1,-2);
+  lua_setmetatable(luaVM,-2);
   return;
 }
 
@@ -904,24 +903,24 @@ void __cdecl LUI_Tween_SetTweenMetatable(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUITween * __cdecl LUI_Tween_Create(lua_State *param_1,LUIElement *param_2)
+LUITween * __cdecl LUI_Tween_Create(lua_State *luaVM,LUIElement *owner)
 
 {
-  LUITween *pLVar1;
+  LUITween *tween;
   
-  pLVar1 = LUI_Tween_Allocate(param_1,param_2);
-  if (pLVar1 == (LUITween *)0x0) {
+  tween = LUI_Tween_Allocate(luaVM,owner);
+  if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(tween)","%s");
   }
-  LUI_Tween_InitializeTweenForElement(param_1,param_2,pLVar1);
-  pLVar1->isUsedTempTween = false;
-  LUI_Tween_CreateStrongReference(pLVar1,param_1);
-  LUI_Tween_SetTweenMetatable(param_1);
-  lua_settop(param_1,-2);
+  LUI_Tween_InitializeTweenForElement(luaVM,owner,tween);
+  tween->isUsedTempTween = false;
+  LUI_Tween_CreateStrongReference(tween,luaVM);
+  LUI_Tween_SetTweenMetatable(luaVM);
+  lua_settop(luaVM,-2);
   s_tweensCreated = s_tweensCreated + 1;
-  return pLVar1;
+  return tween;
 }
 
 
@@ -936,27 +935,27 @@ LUITween * __cdecl LUI_Tween_Create(lua_State *param_1,LUIElement *param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Tween_InitializeTemporaryTween(lua_State *param_1,LUIElement *param_2,LUITween *param_3)
+LUI_Tween_InitializeTemporaryTween(lua_State *luaVM,LUIElement *owner,LUITween *temporaryTween)
 
 {
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_2 == (LUIElement *)0x0) {
+  if (owner == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(owner)","%s");
   }
-  if (param_3 == (LUITween *)0x0) {
+  if (temporaryTween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(temporaryTween)","%s");
   }
-  LUI_Tween_InitializeTweenForElement(param_1,param_2,param_3);
+  LUI_Tween_InitializeTweenForElement(luaVM,owner,temporaryTween);
   s_temporaryTweensUsed = s_temporaryTweensUsed + 1;
-  param_3->isUsedTempTween = true;
+  temporaryTween->isUsedTempTween = true;
   return;
 }
 
@@ -972,151 +971,151 @@ LUI_Tween_InitializeTemporaryTween(lua_State *param_1,LUIElement *param_2,LUITwe
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUITween * __cdecl LUI_Tween_CreateFromTemporaryTween(lua_State *param_1,LUITween *param_2)
+LUITween * __cdecl LUI_Tween_CreateFromTemporaryTween(lua_State *luaVM,LUITween *temporaryTween)
 
 {
-  LUIElement *pLVar1;
-  GfxImage *pGVar2;
-  undefined8 uVar3;
+  LUIElement *owner;
+  GfxImage *pGVar1;
+  undefined8 uVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  LUITweenProperty LVar6;
-  Easing EVar7;
+  LUITweenProperty LVar5;
+  Easing EVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
+  uchar uVar9;
   uchar uVar10;
   uchar uVar11;
   uchar uVar12;
-  uchar uVar13;
+  LUITween *pLVar13;
   LUITween *pLVar14;
+  LUITween *tween;
   LUITween *pLVar15;
   LUITween *pLVar16;
-  LUITween *pLVar17;
-  LUITween *pLVar18;
-  longlong lVar19;
+  longlong lVar17;
   
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_2 == (LUITween *)0x0) {
+  if (temporaryTween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(temporaryTween)","%s");
   }
-  if (param_2->isUsedTempTween == false) {
+  if (temporaryTween->isUsedTempTween == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(temporaryTween->isUsedTempTween)","%s");
   }
-  if (param_2->strongLuaRef != -2) {
+  if (temporaryTween->strongLuaRef != -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"( temporaryTween->strongLuaRef ) == ( (-2) )",
                        "%s == %s\n\t%i, %i");
   }
-  pLVar1 = param_2->owner;
-  pLVar16 = LUI_Tween_Allocate(param_1,pLVar1);
-  if (pLVar16 == (LUITween *)0x0) {
+  owner = temporaryTween->owner;
+  tween = LUI_Tween_Allocate(luaVM,owner);
+  if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x27a,
                        ASSERT_TYPE_ASSERT,"(tween)","%s");
   }
-  lVar19 = 8;
-  pLVar14 = pLVar16;
-  pLVar15 = param_2;
+  lVar17 = 8;
+  pLVar13 = tween;
+  pLVar14 = temporaryTween;
   do {
-    pLVar18 = pLVar15;
-    pLVar17 = pLVar14;
-    pLVar14 = pLVar18->previousTween;
-    pLVar17->owner = pLVar18->owner;
-    pLVar17->previousTween = pLVar14;
-    pGVar2 = (pLVar18->startValue).image;
-    pLVar17->nextTween = pLVar18->nextTween;
-    (pLVar17->startValue).image = pGVar2;
-    pGVar2 = (pLVar18->endValue).image;
-    *(undefined8 *)((longlong)&pLVar17->startValue + 8) =
-         *(undefined8 *)((longlong)&pLVar18->startValue + 8);
-    (pLVar17->endValue).image = pGVar2;
-    iVar4 = pLVar18->strongLuaRef;
-    iVar5 = pLVar18->timeElapsed;
-    *(undefined8 *)((longlong)&pLVar17->endValue + 8) =
-         *(undefined8 *)((longlong)&pLVar18->endValue + 8);
-    pLVar17->strongLuaRef = iVar4;
-    pLVar17->timeElapsed = iVar5;
-    iVar4 = pLVar18->onCompleteRef;
-    LVar6 = pLVar18->targetProperty;
-    EVar7 = pLVar18->easing;
-    bVar8 = pLVar18->looping;
-    bVar9 = pLVar18->isUsedTempTween;
-    uVar10 = pLVar18->pad[0];
-    uVar11 = pLVar18->pad[1];
-    uVar12 = pLVar18->pad[2];
-    uVar13 = pLVar18->pad[3];
-    pLVar17->duration = pLVar18->duration;
-    pLVar17->onCompleteRef = iVar4;
-    pLVar17->targetProperty = LVar6;
-    pLVar17->easing = EVar7;
-    pLVar17->looping = bVar8;
-    pLVar17->isUsedTempTween = bVar9;
-    pLVar17->pad[0] = uVar10;
-    pLVar17->pad[1] = uVar11;
-    pLVar17->pad[2] = uVar12;
-    pLVar17->pad[3] = uVar13;
-    uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 8);
-    *(undefined8 *)pLVar17->ownerIdCached = *(undefined8 *)pLVar18->ownerIdCached;
-    *(undefined8 *)(pLVar17->ownerIdCached + 8) = uVar3;
-    uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x18);
-    *(undefined8 *)(pLVar17->ownerIdCached + 0x10) = *(undefined8 *)(pLVar18->ownerIdCached + 0x10);
-    *(undefined8 *)(pLVar17->ownerIdCached + 0x18) = uVar3;
-    uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x28);
-    *(undefined8 *)(pLVar17->ownerIdCached + 0x20) = *(undefined8 *)(pLVar18->ownerIdCached + 0x20);
-    *(undefined8 *)(pLVar17->ownerIdCached + 0x28) = uVar3;
-    lVar19 = lVar19 + -1;
-    pLVar14 = (LUITween *)(pLVar17->ownerIdCached + 0x30);
-    pLVar15 = (LUITween *)(pLVar18->ownerIdCached + 0x30);
-  } while (lVar19 != 0);
-  uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x38);
-  ((LUITween *)(pLVar17->ownerIdCached + 0x30))->owner =
-       ((LUITween *)(pLVar18->ownerIdCached + 0x30))->owner;
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x38) = uVar3;
-  uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x48);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x40) = *(undefined8 *)(pLVar18->ownerIdCached + 0x40);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x48) = uVar3;
-  uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x58);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x50) = *(undefined8 *)(pLVar18->ownerIdCached + 0x50);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x58) = uVar3;
-  uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x68);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x60) = *(undefined8 *)(pLVar18->ownerIdCached + 0x60);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x68) = uVar3;
-  uVar3 = *(undefined8 *)(pLVar18->ownerIdCached + 0x78);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x70) = *(undefined8 *)(pLVar18->ownerIdCached + 0x70);
-  *(undefined8 *)(pLVar17->ownerIdCached + 0x78) = uVar3;
-  pLVar16->isUsedTempTween = false;
-  LUI_Tween_CreateStrongReference(pLVar16,param_1);
-  LUI_Tween_SetTweenMetatable(param_1);
-  if (param_2->previousTween != (LUITween *)0x0) {
-    param_2->previousTween->nextTween = pLVar16;
+    pLVar16 = pLVar14;
+    pLVar15 = pLVar13;
+    pLVar13 = pLVar16->previousTween;
+    pLVar15->owner = pLVar16->owner;
+    pLVar15->previousTween = pLVar13;
+    pGVar1 = (pLVar16->startValue).image;
+    pLVar15->nextTween = pLVar16->nextTween;
+    (pLVar15->startValue).image = pGVar1;
+    pGVar1 = (pLVar16->endValue).image;
+    *(undefined8 *)((longlong)&pLVar15->startValue + 8) =
+         *(undefined8 *)((longlong)&pLVar16->startValue + 8);
+    (pLVar15->endValue).image = pGVar1;
+    iVar3 = pLVar16->strongLuaRef;
+    iVar4 = pLVar16->timeElapsed;
+    *(undefined8 *)((longlong)&pLVar15->endValue + 8) =
+         *(undefined8 *)((longlong)&pLVar16->endValue + 8);
+    pLVar15->strongLuaRef = iVar3;
+    pLVar15->timeElapsed = iVar4;
+    iVar3 = pLVar16->onCompleteRef;
+    LVar5 = pLVar16->targetProperty;
+    EVar6 = pLVar16->easing;
+    bVar7 = pLVar16->looping;
+    bVar8 = pLVar16->isUsedTempTween;
+    uVar9 = pLVar16->pad[0];
+    uVar10 = pLVar16->pad[1];
+    uVar11 = pLVar16->pad[2];
+    uVar12 = pLVar16->pad[3];
+    pLVar15->duration = pLVar16->duration;
+    pLVar15->onCompleteRef = iVar3;
+    pLVar15->targetProperty = LVar5;
+    pLVar15->easing = EVar6;
+    pLVar15->looping = bVar7;
+    pLVar15->isUsedTempTween = bVar8;
+    pLVar15->pad[0] = uVar9;
+    pLVar15->pad[1] = uVar10;
+    pLVar15->pad[2] = uVar11;
+    pLVar15->pad[3] = uVar12;
+    uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 8);
+    *(undefined8 *)pLVar15->ownerIdCached = *(undefined8 *)pLVar16->ownerIdCached;
+    *(undefined8 *)(pLVar15->ownerIdCached + 8) = uVar2;
+    uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x18);
+    *(undefined8 *)(pLVar15->ownerIdCached + 0x10) = *(undefined8 *)(pLVar16->ownerIdCached + 0x10);
+    *(undefined8 *)(pLVar15->ownerIdCached + 0x18) = uVar2;
+    uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x28);
+    *(undefined8 *)(pLVar15->ownerIdCached + 0x20) = *(undefined8 *)(pLVar16->ownerIdCached + 0x20);
+    *(undefined8 *)(pLVar15->ownerIdCached + 0x28) = uVar2;
+    lVar17 = lVar17 + -1;
+    pLVar13 = (LUITween *)(pLVar15->ownerIdCached + 0x30);
+    pLVar14 = (LUITween *)(pLVar16->ownerIdCached + 0x30);
+  } while (lVar17 != 0);
+  uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x38);
+  ((LUITween *)(pLVar15->ownerIdCached + 0x30))->owner =
+       ((LUITween *)(pLVar16->ownerIdCached + 0x30))->owner;
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x38) = uVar2;
+  uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x48);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x40) = *(undefined8 *)(pLVar16->ownerIdCached + 0x40);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x48) = uVar2;
+  uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x58);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x50) = *(undefined8 *)(pLVar16->ownerIdCached + 0x50);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x58) = uVar2;
+  uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x68);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x60) = *(undefined8 *)(pLVar16->ownerIdCached + 0x60);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x68) = uVar2;
+  uVar2 = *(undefined8 *)(pLVar16->ownerIdCached + 0x78);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x70) = *(undefined8 *)(pLVar16->ownerIdCached + 0x70);
+  *(undefined8 *)(pLVar15->ownerIdCached + 0x78) = uVar2;
+  tween->isUsedTempTween = false;
+  LUI_Tween_CreateStrongReference(tween,luaVM);
+  LUI_Tween_SetTweenMetatable(luaVM);
+  if (temporaryTween->previousTween != (LUITween *)0x0) {
+    temporaryTween->previousTween->nextTween = tween;
   }
-  if (pLVar1->activeTweens == param_2) {
-    pLVar1->activeTweens = pLVar16;
+  if (owner->activeTweens == temporaryTween) {
+    owner->activeTweens = tween;
   }
-  else if (pLVar1->queuedTweens == param_2) {
-    pLVar1->queuedTweens = pLVar16;
+  else if (owner->queuedTweens == temporaryTween) {
+    owner->queuedTweens = tween;
   }
-  if (param_2->nextTween != (LUITween *)0x0) {
-    param_2->nextTween->previousTween = pLVar16;
+  if (temporaryTween->nextTween != (LUITween *)0x0) {
+    temporaryTween->nextTween->previousTween = tween;
   }
-  if (pLVar1->lastActiveTween == param_2) {
-    pLVar1->lastActiveTween = pLVar16;
+  if (owner->lastActiveTween == temporaryTween) {
+    owner->lastActiveTween = tween;
   }
-  else if (pLVar1->lastQueuedTween == param_2) {
-    pLVar1->lastQueuedTween = pLVar16;
+  else if (owner->lastQueuedTween == temporaryTween) {
+    owner->lastQueuedTween = tween;
   }
   s_temporaryTweensUsed = s_temporaryTweensUsed - 1;
   s_temporaryTweensUpgraded = s_temporaryTweensUpgraded + 1;
-  return pLVar16;
+  return tween;
 }
 
 
@@ -1132,7 +1131,7 @@ LUITween * __cdecl LUI_Tween_CreateFromTemporaryTween(lua_State *param_1,LUITwee
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_ClearElementTweens(LUIElement *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_ClearElementTweens(LUIElement *element,lua_State *luaVM)
 
 {
   LUITween *pLVar1;
@@ -1140,31 +1139,31 @@ void __cdecl LUI_Tween_ClearElementTweens(LUIElement *param_1,lua_State *param_2
   LUITween *pLVar3;
   int iVar4;
   
-  pLVar3 = param_1->activeTweens;
+  pLVar3 = element->activeTweens;
   while( true ) {
     while( true ) {
       if (pLVar3 == (LUITween *)0x0) {
-        param_1->activeTweens = (LUITween *)0x0;
-        param_1->lastActiveTween = (LUITween *)0x0;
-        pLVar3 = param_1->queuedTweens;
+        element->activeTweens = (LUITween *)0x0;
+        element->lastActiveTween = (LUITween *)0x0;
+        pLVar3 = element->queuedTweens;
         while (pLVar3 != (LUITween *)0x0) {
           pLVar1 = pLVar3->nextTween;
-          LUI_Tween_Free(pLVar3,param_2);
+          LUI_Tween_Free(pLVar3,luaVM);
           pLVar3 = pLVar1;
         }
-        param_1->lastQueuedTween = (LUITween *)0x0;
-        param_1->queuedTweens = (LUITween *)0x0;
+        element->lastQueuedTween = (LUITween *)0x0;
+        element->queuedTweens = (LUITween *)0x0;
         return;
       }
       pLVar1 = pLVar3->nextTween;
       if ((pLVar3->targetProperty < COUNT) &&
          ((0x80001000040000U >> ((longlong)(char)pLVar3->targetProperty & 0x3fU) & 1) != 0)) {
         if ((pLVar3->startValue).stringRef != INVALID_INDEX) {
-          LUI_SharedTextRef_RemoveRef(param_2,(pLVar3->startValue).stringRef);
+          LUI_SharedTextRef_RemoveRef(luaVM,(pLVar3->startValue).stringRef);
           (pLVar3->startValue).shortValue = -1;
         }
         if ((pLVar3->endValue).stringRef != INVALID_INDEX) {
-          LUI_SharedTextRef_RemoveRef(param_2,(pLVar3->endValue).stringRef);
+          LUI_SharedTextRef_RemoveRef(luaVM,(pLVar3->endValue).stringRef);
           (pLVar3->endValue).shortValue = -1;
         }
       }
@@ -1192,16 +1191,16 @@ void __cdecl LUI_Tween_ClearElementTweens(LUIElement *param_1,lua_State *param_2
                          "%s != %s\n\t%i, %i");
     }
     if (iVar4 != -1) {
-      lua_rawgeti(param_2,-10000,iVar4);
-      iVar4 = lua_isuserdata(param_2,-1);
+      lua_rawgeti(luaVM,-10000,iVar4);
+      iVar4 = lua_isuserdata(luaVM,-1);
       if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,
                            ASSERT_TYPE_ASSERT,"(isFunction( luaVM, -1 ))","%s");
       }
-      lua_settop(param_2,-2);
+      lua_settop(luaVM,-2);
     }
-    LUI_Ref_Monitor_RemoveRef(param_2,-10000,pLVar3->strongLuaRef);
+    LUI_Ref_Monitor_RemoveRef(luaVM,-10000,pLVar3->strongLuaRef);
     pLVar3->strongLuaRef = -2;
     uVar2 = (longlong)(pLVar3[-0x4ef9b4].ownerIdCached + 0x80) / 0x450;
     if (0x4af < uVar2) {
@@ -1235,13 +1234,13 @@ void __cdecl LUI_Tween_ClearElementTweens(LUIElement *param_1,lua_State *param_2
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_InvalidateCache(LUIElement *param_1)
+void __cdecl LUI_Tween_InvalidateCache(LUIElement *element)
 
 {
   LUIElement *pLVar1;
   
-  pLVar1 = param_1->parent;
-  param_1->tweensCached = false;
+  pLVar1 = element->parent;
+  element->tweensCached = false;
   for (; (pLVar1 != (LUIElement *)0x0 && (pLVar1->tweensCached != false)); pLVar1 = pLVar1->parent)
   {
     pLVar1->tweensCached = false;
@@ -1261,35 +1260,35 @@ void __cdecl LUI_Tween_InvalidateCache(LUIElement *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Tween_AddElementTweenNoInterrupt(LUIElement *param_1,LUITween *param_2,lua_State *param_3)
+LUI_Tween_AddElementTweenNoInterrupt(LUIElement *element,LUITween *tweenToAdd,lua_State *luaVM)
 
 {
-  LUIElement *pLVar1;
-  LUITween *pLVar2;
+  LUIElement *element_00;
+  LUITween *pLVar1;
   
-  param_1->tweensCached = false;
-  pLVar1 = param_1->parent;
-  if ((pLVar1 != (LUIElement *)0x0) && (pLVar1->tweensCached != false)) {
-    LUI_Tween_InvalidateCache(pLVar1);
+  element->tweensCached = false;
+  element_00 = element->parent;
+  if ((element_00 != (LUIElement *)0x0) && (element_00->tweensCached != false)) {
+    LUI_Tween_InvalidateCache(element_00);
   }
-  if ((byte)(param_2->targetProperty - LEFT_ANCHOR) < 8) {
-    param_1->canCacheLayout = false;
+  if ((byte)(tweenToAdd->targetProperty - LEFT_ANCHOR) < 8) {
+    element->canCacheLayout = false;
   }
   if (s_LUITweenLateness < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(s_LUITweenLateness >= 0)","%s");
   }
-  param_2->timeElapsed = s_LUITweenLateness;
-  pLVar2 = param_1->lastActiveTween;
-  param_2->previousTween = pLVar2;
-  param_2->nextTween = (LUITween *)0x0;
-  if (pLVar2 != (LUITween *)0x0) {
-    pLVar2->nextTween = param_2;
+  tweenToAdd->timeElapsed = s_LUITweenLateness;
+  pLVar1 = element->lastActiveTween;
+  tweenToAdd->previousTween = pLVar1;
+  tweenToAdd->nextTween = (LUITween *)0x0;
+  if (pLVar1 != (LUITween *)0x0) {
+    pLVar1->nextTween = tweenToAdd;
   }
-  param_1->lastActiveTween = param_2;
-  if (param_1->activeTweens == (LUITween *)0x0) {
-    param_1->activeTweens = param_2;
+  element->lastActiveTween = tweenToAdd;
+  if (element->activeTweens == (LUITween *)0x0) {
+    element->activeTweens = tweenToAdd;
   }
   return;
 }
@@ -1305,19 +1304,20 @@ LUI_Tween_AddElementTweenNoInterrupt(LUIElement *param_1,LUITween *param_2,lua_S
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Tween_AddElementTween(LUIElement *param_1,LUITween *param_2,lua_State *param_3,bool param_4)
+LUI_Tween_AddElementTween
+          (LUIElement *element,LUITween *tweenToAdd,lua_State *luaVM,bool waitInterrupt)
 
 {
   LUITweenProperty LVar1;
   LUITween *pLVar2;
   bool bVar3;
   
-  LVar1 = param_2->targetProperty;
-  if ((LVar1 != NONE) || (param_4)) {
-    for (pLVar2 = param_1->activeTweens; pLVar2 != (LUITween *)0x0; pLVar2 = pLVar2->nextTween) {
+  LVar1 = tweenToAdd->targetProperty;
+  if ((LVar1 != NONE) || (waitInterrupt)) {
+    for (pLVar2 = element->activeTweens; pLVar2 != (LUITween *)0x0; pLVar2 = pLVar2->nextTween) {
       if (pLVar2->targetProperty == LVar1) {
-        bVar3 = LUI_ElementHasWeakTableEntry(pLVar2->owner,param_3);
-        if ((!bVar3) || (bVar3 = LUI_ElementHasWeakTableEntry(param_1,param_3), !bVar3)) {
+        bVar3 = LUI_ElementHasWeakTableEntry(pLVar2->owner,luaVM);
+        if ((!bVar3) || (bVar3 = LUI_ElementHasWeakTableEntry(element,luaVM), !bVar3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x362,
                              ASSERT_TYPE_ASSERT,
@@ -1325,15 +1325,15 @@ LUI_Tween_AddElementTween(LUIElement *param_1,LUITween *param_2,lua_State *param
                              ,"%s");
         }
         LUI_Tween_UnlinkElementTween(pLVar2);
-        LUI_Tween_ClearOnComplete(pLVar2,param_3);
-        LUI_Tween_Free(pLVar2,param_3);
+        LUI_Tween_ClearOnComplete(pLVar2,luaVM);
+        LUI_Tween_Free(pLVar2,luaVM);
         break;
       }
     }
-    for (pLVar2 = param_1->queuedTweens; pLVar2 != (LUITween *)0x0; pLVar2 = pLVar2->nextTween) {
+    for (pLVar2 = element->queuedTweens; pLVar2 != (LUITween *)0x0; pLVar2 = pLVar2->nextTween) {
       if (pLVar2->targetProperty == LVar1) {
-        bVar3 = LUI_ElementHasWeakTableEntry(pLVar2->owner,param_3);
-        if ((!bVar3) || (bVar3 = LUI_ElementHasWeakTableEntry(param_1,param_3), !bVar3)) {
+        bVar3 = LUI_ElementHasWeakTableEntry(pLVar2->owner,luaVM);
+        if ((!bVar3) || (bVar3 = LUI_ElementHasWeakTableEntry(element,luaVM), !bVar3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x351,
                              ASSERT_TYPE_ASSERT,
@@ -1341,13 +1341,13 @@ LUI_Tween_AddElementTween(LUIElement *param_1,LUITween *param_2,lua_State *param
                              ,"%s");
         }
         LUI_Tween_UnlinkElementTween(pLVar2);
-        LUI_Tween_ClearOnComplete(pLVar2,param_3);
-        LUI_Tween_Free(pLVar2,param_3);
+        LUI_Tween_ClearOnComplete(pLVar2,luaVM);
+        LUI_Tween_Free(pLVar2,luaVM);
         break;
       }
     }
   }
-  LUI_Tween_AddElementTweenNoInterrupt(param_1,param_2,param_3);
+  LUI_Tween_AddElementTweenNoInterrupt(element,tweenToAdd,luaVM);
   return;
 }
 
@@ -1361,20 +1361,20 @@ LUI_Tween_AddElementTween(LUIElement *param_1,LUITween *param_2,lua_State *param
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_QueueElementTween(LUIElement *param_1,LUITween *param_2,lua_State *param_3)
+void __cdecl LUI_Tween_QueueElementTween(LUIElement *element,LUITween *tweenToAdd,lua_State *luaVM)
 
 {
   LUITween *pLVar1;
   
-  pLVar1 = param_1->lastQueuedTween;
-  param_2->previousTween = pLVar1;
-  param_2->nextTween = (LUITween *)0x0;
+  pLVar1 = element->lastQueuedTween;
+  tweenToAdd->previousTween = pLVar1;
+  tweenToAdd->nextTween = (LUITween *)0x0;
   if (pLVar1 != (LUITween *)0x0) {
-    pLVar1->nextTween = param_2;
+    pLVar1->nextTween = tweenToAdd;
   }
-  param_1->lastQueuedTween = param_2;
-  if (param_1->queuedTweens == (LUITween *)0x0) {
-    param_1->queuedTweens = param_2;
+  element->lastQueuedTween = tweenToAdd;
+  if (element->queuedTweens == (LUITween *)0x0) {
+    element->queuedTweens = tweenToAdd;
   }
   return;
 }
@@ -1390,7 +1390,8 @@ void __cdecl LUI_Tween_QueueElementTween(LUIElement *param_1,LUITween *param_2,l
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Tween_AddFromQueue(LUIElement *param_1,lua_State *param_2,LUITween *param_3,bool *param_4)
+LUI_Tween_AddFromQueue
+          (LUIElement *element,lua_State *luaVM,LUITween *startingTween,bool *outInvalidatesLayout)
 
 {
   float fVar1;
@@ -1401,47 +1402,47 @@ LUI_Tween_AddFromQueue(LUIElement *param_1,lua_State *param_2,LUITween *param_3,
   uint uVar6;
   float fVar7;
   
-  if (param_4 == (bool *)0x0) {
+  if (outInvalidatesLayout == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"(outInvalidatesLayout)","%s");
   }
-  if ((param_1 != (LUIElement *)0x0) &&
-     ((param_3 != (LUITween *)0x0 || (param_3 = param_1->queuedTweens, param_3 != (LUITween *)0x0)))
-     ) {
+  if ((element != (LUIElement *)0x0) &&
+     ((startingTween != (LUITween *)0x0 ||
+      (startingTween = element->queuedTweens, startingTween != (LUITween *)0x0)))) {
     uVar6 = 0x7fffffff;
     fVar7 = 0.2;
     do {
-      pLVar3 = param_1->activeTweens;
+      pLVar3 = element->activeTweens;
       if (pLVar3 != (LUITween *)0x0) {
         do {
-          if (pLVar3->targetProperty == param_3->targetProperty) {
+          if (pLVar3->targetProperty == startingTween->targetProperty) {
             return;
           }
           pLVar3 = pLVar3->nextTween;
         } while (pLVar3 != (LUITween *)0x0);
       }
-      pLVar3 = param_3->nextTween;
-      LUI_Tween_UnlinkElementTween(param_3);
-      LUI_Tween_SetStartValueInTween(param_1,param_3,param_2);
-      if ((((char)param_1->usageFlags < '\0') && (param_3->targetProperty == SCALE)) &&
-         (fVar7 < (float)((uint)((param_3->endValue).floatValue - (param_3->startValue).floatValue)
-                         & uVar6))) {
-        param_1->usageFlags = param_1->usageFlags | FORCE_SDF_FONT;
+      pLVar3 = startingTween->nextTween;
+      LUI_Tween_UnlinkElementTween(startingTween);
+      LUI_Tween_SetStartValueInTween(element,startingTween,luaVM);
+      if ((((char)element->usageFlags < '\0') && (startingTween->targetProperty == SCALE)) &&
+         (fVar7 < (float)((uint)((startingTween->endValue).floatValue -
+                                (startingTween->startValue).floatValue) & uVar6))) {
+        element->usageFlags = element->usageFlags | FORCE_SDF_FONT;
       }
-      LUI_Tween_AddElementTweenNoInterrupt(param_1,param_3,param_2);
-      if ((byte)(param_3->targetProperty - LEFT_ANCHOR) < 8) {
-        LUI_LUIElement_InvalidateLayout(param_1);
-        *param_4 = true;
+      LUI_Tween_AddElementTweenNoInterrupt(element,startingTween,luaVM);
+      if ((byte)(startingTween->targetProperty - LEFT_ANCHOR) < 8) {
+        LUI_LUIElement_InvalidateLayout(element);
+        *outInvalidatesLayout = true;
       }
-      param_3 = pLVar3;
+      startingTween = pLVar3;
     } while (pLVar3 != (LUITween *)0x0);
-    if ((param_1->usageFlags & TEXT_LIKE) != NONE) {
-      fVar1 = (param_1->currentAnimationState).position.y.offsets[0];
-      fVar2 = (param_1->currentAnimationState).position.y.offsets[1];
+    if ((element->usageFlags & TEXT_LIKE) != NONE) {
+      fVar1 = (element->currentAnimationState).position.y.offsets[0];
+      fVar2 = (element->currentAnimationState).position.y.offsets[1];
       fVar4 = fVar1;
       fVar5 = fVar2;
-      for (pLVar3 = param_1->activeTweens; pLVar3 != (LUITween *)0x0; pLVar3 = pLVar3->nextTween) {
+      for (pLVar3 = element->activeTweens; pLVar3 != (LUITween *)0x0; pLVar3 = pLVar3->nextTween) {
         if (pLVar3->targetProperty == TOP) {
           fVar4 = (pLVar3->endValue).floatValue;
         }
@@ -1450,7 +1451,7 @@ LUI_Tween_AddFromQueue(LUIElement *param_1,lua_State *param_2,LUITween *param_3,
         }
       }
       if (fVar7 < (float)((uint)((fVar5 - fVar4) / (fVar2 - fVar1) - 1.0) & uVar6)) {
-        param_1->usageFlags = param_1->usageFlags | FORCE_SDF_FONT;
+        element->usageFlags = element->usageFlags | FORCE_SDF_FONT;
       }
     }
   }
@@ -1469,7 +1470,7 @@ LUI_Tween_AddFromQueue(LUIElement *param_1,lua_State *param_2,LUITween *param_3,
 
 uint __cdecl
 LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUITween,0,1200>::Allocate_::__l20::EmergencyGCFunctor>
-          (lua_State *param_1,int param_2,EmergencyGCFunctor *param_3)
+          (lua_State *luaVM,int stepSize,EmergencyGCFunctor *done)
 
 {
   int iVar1;
@@ -1480,7 +1481,7 @@ LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUITween,0,1200>::Allocat
   uVar2 = 0;
   uVar3 = 0;
   do {
-    iVar1 = lua_gc(param_1,5,param_2);
+    iVar1 = lua_gc(luaVM,5,stepSize);
     if (iVar1 == 0) {
       uVar3 = uVar3 + 1;
       if (149999 < uVar3) {
@@ -1496,12 +1497,12 @@ LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUITween,0,1200>::Allocat
       uVar3 = 0;
     }
     if (3 < uVar2) break;
-    if (param_3->pool == (LUIUserDataPool<LUITween,0,1200> *)0x0) {
+    if (done->pool == (LUIUserDataPool<LUITween,0,1200> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0xcb,
                          ASSERT_TYPE_ASSERT,"(pool)","%s");
     }
-  } while (0x4af < param_3->pool->m_firstFree);
+  } while (0x4af < done->pool->m_firstFree);
   LUI_PostGC();
   if (1 < uVar2) {
     LUI_CoD_ClearFullGCCycleFlag();
@@ -1521,29 +1522,29 @@ LUI_EmergencyGCUntilResourceAvailable<_LUIUserDataPool<LUITween,0,1200>::Allocat
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Tween_InterruptElementTween(LUIElement *param_1,LUITweenProperty param_2,lua_State *param_3)
+LUI_Tween_InterruptElementTween(LUIElement *element,LUITweenProperty tweenProperty,lua_State *luaVM)
 
 {
   LUITween *pLVar1;
   bool bVar2;
   
-  pLVar1 = param_1->activeTweens;
+  pLVar1 = element->activeTweens;
   do {
     if (pLVar1 == (LUITween *)0x0) {
 LAB_142629cf7:
-      pLVar1 = param_1->queuedTweens;
+      pLVar1 = element->queuedTweens;
       while( true ) {
         if (pLVar1 == (LUITween *)0x0) {
           return;
         }
-        if (pLVar1->targetProperty == param_2) break;
+        if (pLVar1->targetProperty == tweenProperty) break;
         pLVar1 = pLVar1->nextTween;
       }
-      bVar2 = LUI_ElementHasWeakTableEntry(pLVar1->owner,param_3);
-      if ((bVar2) && (bVar2 = LUI_ElementHasWeakTableEntry(param_1,param_3), bVar2)) {
+      bVar2 = LUI_ElementHasWeakTableEntry(pLVar1->owner,luaVM);
+      if ((bVar2) && (bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM), bVar2)) {
         LUI_Tween_UnlinkElementTween(pLVar1);
-        LUI_Tween_ClearOnComplete(pLVar1,param_3);
-        LUI_Tween_Free(pLVar1,param_3);
+        LUI_Tween_ClearOnComplete(pLVar1,luaVM);
+        LUI_Tween_Free(pLVar1,luaVM);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1552,9 +1553,9 @@ LAB_142629cf7:
                          "(LUI_ElementHasWeakTableEntry( tweenIter->owner, luaVM ) && LUI_ElementHasWeakTableEntry( element, luaVM ))"
                          ,"%s");
     }
-    if (pLVar1->targetProperty == param_2) {
-      bVar2 = LUI_ElementHasWeakTableEntry(pLVar1->owner,param_3);
-      if ((!bVar2) || (bVar2 = LUI_ElementHasWeakTableEntry(param_1,param_3), !bVar2)) {
+    if (pLVar1->targetProperty == tweenProperty) {
+      bVar2 = LUI_ElementHasWeakTableEntry(pLVar1->owner,luaVM);
+      if ((!bVar2) || (bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM), !bVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x362,
                            ASSERT_TYPE_ASSERT,
@@ -1562,8 +1563,8 @@ LAB_142629cf7:
                            ,"%s");
       }
       LUI_Tween_UnlinkElementTween(pLVar1);
-      LUI_Tween_ClearOnComplete(pLVar1,param_3);
-      LUI_Tween_Free(pLVar1,param_3);
+      LUI_Tween_ClearOnComplete(pLVar1,luaVM);
+      LUI_Tween_Free(pLVar1,luaVM);
       goto LAB_142629cf7;
     }
     pLVar1 = pLVar1->nextTween;
@@ -1582,27 +1583,27 @@ LAB_142629cf7:
 
 void __cdecl
 LUI_Tween_InterruptActiveElementTween
-          (LUIElement *param_1,LUITweenProperty param_2,lua_State *param_3)
+          (LUIElement *element,LUITweenProperty tweenProperty,lua_State *luaVM)
 
 {
   bool bVar1;
-  LUITween *pLVar2;
+  LUITween *tween;
   
-  pLVar2 = param_1->activeTweens;
-  if (pLVar2 == (LUITween *)0x0) {
+  tween = element->activeTweens;
+  if (tween == (LUITween *)0x0) {
     return;
   }
-  while (pLVar2->targetProperty != param_2) {
-    pLVar2 = pLVar2->nextTween;
-    if (pLVar2 == (LUITween *)0x0) {
+  while (tween->targetProperty != tweenProperty) {
+    tween = tween->nextTween;
+    if (tween == (LUITween *)0x0) {
       return;
     }
   }
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar2->owner,param_3);
-  if ((bVar1) && (bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_3), bVar1)) {
-    LUI_Tween_UnlinkElementTween(pLVar2);
-    LUI_Tween_ClearOnComplete(pLVar2,param_3);
-    LUI_Tween_Free(pLVar2,param_3);
+  bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
+  if ((bVar1) && (bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM), bVar1)) {
+    LUI_Tween_UnlinkElementTween(tween);
+    LUI_Tween_ClearOnComplete(tween,luaVM);
+    LUI_Tween_Free(tween,luaVM);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1624,39 +1625,40 @@ LUI_Tween_InterruptActiveElementTween
 
 void __cdecl
 LUI_Tween_InterruptQueuedElementTweens
-          (LUIElement *param_1,LUITweenProperty param_2,LUITween *param_3,lua_State *param_4)
+          (LUIElement *element,LUITweenProperty tweenProperty,LUITween *firstTweenOfNewSequence,
+          lua_State *luaVM)
 
 {
   LUITween *pLVar1;
-  LUITween *pLVar2;
-  bool bVar3;
+  LUITween *tween;
+  bool bVar2;
   
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x36d,
                        ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_4 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x36e,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  pLVar2 = param_1->queuedTweens;
+  tween = element->queuedTweens;
   while( true ) {
     while( true ) {
-      if ((pLVar2 == (LUITween *)0x0) || (pLVar2 == param_3)) {
+      if ((tween == (LUITween *)0x0) || (tween == firstTweenOfNewSequence)) {
         return;
       }
-      if (pLVar2->targetProperty == param_2) break;
-      pLVar2 = pLVar2->nextTween;
+      if (tween->targetProperty == tweenProperty) break;
+      tween = tween->nextTween;
     }
-    bVar3 = LUI_ElementHasWeakTableEntry(pLVar2->owner,param_4);
-    if ((!bVar3) || (bVar3 = LUI_ElementHasWeakTableEntry(param_1,param_4), !bVar3)) break;
-    pLVar1 = pLVar2->nextTween;
-    LUI_Tween_UnlinkElementTween(pLVar2);
-    LUI_Tween_ClearOnComplete(pLVar2,param_4);
-    LUI_Tween_Free(pLVar2,param_4);
-    pLVar2 = pLVar1;
+    bVar2 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
+    if ((!bVar2) || (bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM), !bVar2)) break;
+    pLVar1 = tween->nextTween;
+    LUI_Tween_UnlinkElementTween(tween);
+    LUI_Tween_ClearOnComplete(tween,luaVM);
+    LUI_Tween_Free(tween,luaVM);
+    tween = pLVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x376,
@@ -1677,23 +1679,23 @@ LUI_Tween_InterruptQueuedElementTweens
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_RunCallback(LUITween *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_RunCallback(LUITween *tween,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1->owner,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
   if (!bVar1) {
     LUI_Interface_ErrorPrint("Path of Lui element that has been removed the weak reference is: %s");
   }
-  if (param_1->onCompleteRef == -2) {
+  if (tween->onCompleteRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"(LUI_Tween_HasCallback( tween ))","%s");
   }
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1->owner,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x395,
@@ -1705,28 +1707,28 @@ void __cdecl LUI_Tween_RunCallback(LUITween *param_1,lua_State *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(s_LUITweenLateness == 0)","%s");
   }
-  pLVar3 = param_1->owner;
+  pLVar3 = tween->owner;
   if (pLVar3->strongLuaReference == -2) {
     LUI_CoD_PrintCallstack();
-    LUIElement_GetID(param_1->owner,LUI_luaVM);
+    LUIElement_GetID(tween->owner,LUI_luaVM);
     LUI_Interface_ErrorPrint("ID of Lui element that has been removed the strong reference is: %s");
-    pLVar3 = param_1->owner;
+    pLVar3 = tween->owner;
   }
   if (((pLVar3->usageFlags & IGNORE_TWEEN_LATENESS) == NONE) &&
-     (s_LUITweenLateness = param_1->timeElapsed - param_1->duration, s_LUITweenLateness < 0)) {
+     (s_LUITweenLateness = tween->timeElapsed - tween->duration, s_LUITweenLateness < 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x3a1,
                        ASSERT_TYPE_ASSERT,"(s_LUITweenLateness >= 0)","%s");
   }
-  if (param_1->onCompleteRef == -2) {
+  if (tween->onCompleteRef == -2) {
     s_LUITweenLateness = 0;
     return;
   }
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1->owner,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
   if (bVar1) {
-    LUI_PutElementOnTopOfStack(param_1->owner,param_2);
-    lua_getfield(param_2,-1,"_tweens");
-    iVar2 = lua_type(param_2,-1);
+    LUI_PutElementOnTopOfStack(tween->owner,luaVM);
+    lua_getfield(luaVM,-1,"_tweens");
+    iVar2 = lua_type(luaVM,-1);
     if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x3a8,
@@ -1734,19 +1736,19 @@ void __cdecl LUI_Tween_RunCallback(LUITween *param_1,lua_State *param_2)
                          "%s\n\tTween data callback function is nil or empty table. Tween owner ID cache is: %s. Tween duration is: %d,  Tween elapsed time is: %d"
                         );
     }
-    iVar2 = lua_type(param_2,-1);
-    if ((iVar2 == 0) || (iVar2 = lua_type(param_2,-1), iVar2 != 5)) {
-      param_1->onCompleteRef = -2;
+    iVar2 = lua_type(luaVM,-1);
+    if ((iVar2 == 0) || (iVar2 = lua_type(luaVM,-1), iVar2 != 5)) {
+      tween->onCompleteRef = -2;
       iVar2 = -3;
     }
     else {
-      lua_rawgeti(param_2,-1,param_1->onCompleteRef);
-      iVar2 = lua_type(param_2,-1);
+      lua_rawgeti(luaVM,-1,tween->onCompleteRef);
+      iVar2 = lua_type(luaVM,-1);
       if (iVar2 != 0) {
-        lua_remove(param_2,-2);
-        lua_remove(param_2,-2);
-        LUI_PutElementOnTopOfStack(param_1->owner,param_2);
-        iVar2 = LuaShared_PCall(param_2,1,0);
+        lua_remove(luaVM,-2);
+        lua_remove(luaVM,-2);
+        LUI_PutElementOnTopOfStack(tween->owner,luaVM);
+        iVar2 = LuaShared_PCall(luaVM,1,0);
         if (iVar2 == 0) {
           s_LUITweenLateness = 0;
           return;
@@ -1758,7 +1760,7 @@ void __cdecl LUI_Tween_RunCallback(LUITween *param_1,lua_State *param_2)
       }
       iVar2 = -4;
     }
-    lua_settop(param_2,iVar2);
+    lua_settop(luaVM,iVar2);
     s_LUITweenLateness = 0;
     return;
   }
@@ -1777,36 +1779,36 @@ void __cdecl LUI_Tween_RunCallback(LUITween *param_1,lua_State *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_RunCallbacks(lua_State *param_1)
+void __cdecl LUI_Tween_RunCallbacks(lua_State *luaVM)
 
 {
-  LUITween *pLVar1;
-  bool bVar2;
-  char *pcVar3;
-  int iVar4;
-  LUITween **ppLVar5;
+  LUITween *tween;
+  bool bVar1;
+  char *str;
+  int iVar2;
+  LUITween **ppLVar3;
   
-  pcVar3 = va("LUI_Tween_RunCallbacks:%i");
-  Sys_ProfBeginNamedEvent(0xff808080,pcVar3);
+  str = va("LUI_Tween_RunCallbacks:%i");
+  Sys_ProfBeginNamedEvent(0xff808080,str);
   if ((-1 < s_numPendingCallbacks) && ((uint)s_numPendingCallbacks < 0x4b1)) {
-    iVar4 = 0;
+    iVar2 = 0;
     if (0 < s_numPendingCallbacks) {
-      ppLVar5 = s_pendingCallbacks;
+      ppLVar3 = s_pendingCallbacks;
       do {
-        pLVar1 = *ppLVar5;
-        bVar2 = LUI_ElementHasWeakTableEntry(pLVar1->owner,param_1);
-        if (bVar2) {
-          LUI_Tween_RunCallback(pLVar1,param_1);
-          LUI_Tween_ClearOnComplete(pLVar1,param_1);
+        tween = *ppLVar3;
+        bVar1 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
+        if (bVar1) {
+          LUI_Tween_RunCallback(tween,luaVM);
+          LUI_Tween_ClearOnComplete(tween,luaVM);
         }
         else {
           LUI_Interface_ErrorPrint
                     ("Path of Lui element that has been removed the weak reference is: %s");
         }
-        LUI_Tween_Free(pLVar1,param_1);
-        iVar4 = iVar4 + 1;
-        ppLVar5 = ppLVar5 + 1;
-      } while (iVar4 < s_numPendingCallbacks);
+        LUI_Tween_Free(tween,luaVM);
+        iVar2 = iVar2 + 1;
+        ppLVar3 = ppLVar3 + 1;
+      } while (iVar2 < s_numPendingCallbacks);
     }
     s_numPendingCallbacks = 0;
     Sys_ProfEndNamedEvent();
@@ -1832,12 +1834,12 @@ void __cdecl LUI_Tween_RunCallbacks(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_AddPendingCallback(LUITween *param_1)
+void __cdecl LUI_Tween_AddPendingCallback(LUITween *tween)
 
 {
   longlong lVar1;
   
-  if (param_1->onCompleteRef == -2) {
+  if (tween->onCompleteRef == -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",1000,
                        ASSERT_TYPE_ASSERT,"(LUI_Tween_HasCallback( tween ))","%s");
@@ -1851,14 +1853,14 @@ void __cdecl LUI_Tween_AddPendingCallback(LUITween *param_1)
                        "s_numPendingCallbacks doesn\'t index ARRAY_COUNT( s_pendingCallbacks )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->isUsedTempTween != false) {
+  if (tween->isUsedTempTween != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"(!tween->isUsedTempTween)","%s");
   }
   lVar1 = (longlong)s_numPendingCallbacks;
   s_numPendingCallbacks = s_numPendingCallbacks + 1;
-  s_pendingCallbacks[lVar1] = param_1;
+  s_pendingCallbacks[lVar1] = tween;
   return;
 }
 
@@ -1872,21 +1874,21 @@ void __cdecl LUI_Tween_AddPendingCallback(LUITween *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Model_DebugIterTweens(lua_State *param_1)
+void __cdecl LUI_Model_DebugIterTweens(lua_State *luaVM)
 
 {
-  LUIElement *pLVar1;
-  LUIUserDataPool<LUITween,0,1200> *pLVar2;
+  LUIElement *element;
+  LUIUserDataPool<LUITween,0,1200> *pLVar1;
   
-  pLVar2 = &s_LUITweenPool;
+  pLVar1 = &s_LUITweenPool;
   do {
-    pLVar1 = pLVar2->m_pool[0].owner;
-    if (pLVar1 != (LUIElement *)0x0) {
-      LUIElement_GetID(pLVar1,param_1);
+    element = pLVar1->m_pool[0].owner;
+    if (element != (LUIElement *)0x0) {
+      LUIElement_GetID(element,luaVM);
       LUI_Interface_DebugPrint("  OwnerId: \"%s\" Property: %s\n");
     }
-    pLVar2 = (LUIUserDataPool<LUITween,0,1200> *)(pLVar2->m_pool + 1);
-  } while ((longlong)pLVar2 < 0x154a90e70);
+    pLVar1 = (LUIUserDataPool<LUITween,0,1200> *)(pLVar1->m_pool + 1);
+  } while ((longlong)pLVar1 < 0x154a90e70);
   return;
 }
 
@@ -1902,42 +1904,42 @@ void __cdecl LUI_Model_DebugIterTweens(lua_State *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 bool __cdecl
-LUI_Tween_ApplyElementTween(LUIElement *param_1,LUITween *param_2,int param_3,lua_State *param_4)
+LUI_Tween_ApplyElementTween(LUIElement *element,LUITween *tween,int deltaTime,lua_State *luaVM)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  LUISharedTextRefIndex LVar4;
+  LUISharedTextRefIndex index;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  LUIVerticalAlignment LVar7;
-  LUIHorizontalAlignment LVar8;
-  char cVar9;
-  LocalClientNum_t LVar10;
-  LUIStyledText *pLVar11;
-  char *pcVar12;
-  int iVar13;
+  LUIVerticalAlignment LVar6;
+  LUIHorizontalAlignment LVar7;
+  char cVar8;
+  LocalClientNum_t localClientNum;
+  LUIStyledText *pLVar9;
+  char *pcVar10;
+  int iVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   GfxImage *pGStackX_8;
   
-  if (param_2->owner != param_1) {
+  if (tween->owner != element) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,"(tween->owner == element)","%s");
   }
-  iVar13 = param_2->timeElapsed + param_3;
-  param_2->timeElapsed = iVar13;
-  fVar15 = 1.0;
-  fVar16 = 0.0;
-  fVar14 = 1.0;
-  if (0 < param_2->duration) {
-    fVar14 = I_fclamp((float)iVar13 / (float)param_2->duration,0.0,1.0);
+  iVar11 = tween->timeElapsed + deltaTime;
+  tween->timeElapsed = iVar11;
+  fVar13 = 1.0;
+  fVar14 = 0.0;
+  fVar12 = 1.0;
+  if (0 < tween->duration) {
+    fVar12 = I_fclamp((float)iVar11 / (float)tween->duration,0.0,1.0);
   }
-  fVar14 = LUI_Tween_Ease(fVar14,param_2->easing);
-  switch(param_2->targetProperty) {
+  fVar12 = LUI_Tween_Ease(fVar12,tween->easing);
+  switch(tween->targetProperty) {
   case NONE:
   case MATERIAL:
   case BLEND_MODE:
@@ -1951,359 +1953,339 @@ LUI_Tween_ApplyElementTween(LUIElement *param_1,LUITween *param_2,int param_3,lu
   case SOUND:
     break;
   case ALPHA:
-    (param_1->currentAnimationState).alpha =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).alpha =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case RGB:
-    fVar16 = (param_2->endValue).colorValue.g;
-    fVar15 = fVar15 - fVar14;
-    fVar1 = (param_2->startValue).colorValue.g;
-    fVar2 = (param_2->startValue).colorValue.b;
-    fVar3 = (param_2->endValue).colorValue.b;
-    (param_1->currentAnimationState).red =
-         fVar15 * (param_2->startValue).floatValue + fVar14 * (param_2->endValue).floatValue;
-    (param_1->currentAnimationState).green = fVar15 * fVar1 + fVar14 * fVar16;
-    (param_1->currentAnimationState).blue = fVar15 * fVar2 + fVar14 * fVar3;
+    fVar14 = (tween->endValue).colorValue.g;
+    fVar13 = fVar13 - fVar12;
+    fVar1 = (tween->startValue).colorValue.g;
+    fVar2 = (tween->startValue).colorValue.b;
+    fVar3 = (tween->endValue).colorValue.b;
+    (element->currentAnimationState).red =
+         fVar13 * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
+    (element->currentAnimationState).green = fVar13 * fVar1 + fVar12 * fVar14;
+    (element->currentAnimationState).blue = fVar13 * fVar2 + fVar12 * fVar3;
     break;
   case SCALE:
-    (param_1->currentAnimationState).scale =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).scale =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case X_ROTATION:
-    fVar15 = (fVar15 - fVar14) * (param_2->startValue).floatValue +
-             fVar14 * (param_2->endValue).floatValue;
-    param_1->xRot = fVar15;
+    fVar13 = (fVar13 - fVar12) * (tween->startValue).floatValue +
+             fVar12 * (tween->endValue).floatValue;
+    element->xRot = fVar13;
     goto LAB_142626d85;
   case Y_ROTATION:
-    fVar15 = (fVar15 - fVar14) * (param_2->startValue).floatValue +
-             fVar14 * (param_2->endValue).floatValue;
-    param_1->yRot = fVar15;
+    fVar13 = (fVar13 - fVar12) * (tween->startValue).floatValue +
+             fVar12 * (tween->endValue).floatValue;
+    element->yRot = fVar13;
     goto LAB_142626d85;
   case Z_ROTATION:
-    (param_1->currentAnimationState).zRot =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).zRot =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case LEFT_ANCHOR:
-    (param_1->currentAnimationState).position.x.anchors[0] =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).position.x.anchors[0] =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case RIGHT_ANCHOR:
-    (param_1->currentAnimationState).position.x.anchors[1] =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).position.x.anchors[1] =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TOP_ANCHOR:
-    (param_1->currentAnimationState).position.y.anchors[0] =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).position.y.anchors[0] =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case BOTTOM_ANCHOR:
-    (param_1->currentAnimationState).position.y.anchors[1] =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).position.y.anchors[1] =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case LEFT:
-    fVar16 = (param_2->startValue).floatValue;
-    if (fVar16 != (param_2->endValue).floatValue) {
-      fVar16 = (fVar15 - fVar14) * fVar16 + (param_2->endValue).floatValue * fVar14;
+    fVar14 = (tween->startValue).floatValue;
+    if (fVar14 != (tween->endValue).floatValue) {
+      fVar14 = (fVar13 - fVar12) * fVar14 + (tween->endValue).floatValue * fVar12;
     }
-    (param_1->currentAnimationState).position.x.offsets[0] = fVar16;
+    (element->currentAnimationState).position.x.offsets[0] = fVar14;
     break;
   case RIGHT:
-    fVar16 = (param_2->startValue).floatValue;
-    if (fVar16 != (param_2->endValue).floatValue) {
-      fVar16 = (fVar15 - fVar14) * fVar16 + (param_2->endValue).floatValue * fVar14;
+    fVar14 = (tween->startValue).floatValue;
+    if (fVar14 != (tween->endValue).floatValue) {
+      fVar14 = (fVar13 - fVar12) * fVar14 + (tween->endValue).floatValue * fVar12;
     }
-    (param_1->currentAnimationState).position.x.offsets[1] = fVar16;
+    (element->currentAnimationState).position.x.offsets[1] = fVar14;
     break;
   case TOP:
-    fVar16 = (param_2->startValue).floatValue;
-    if (fVar16 != (param_2->endValue).floatValue) {
-      fVar16 = (fVar15 - fVar14) * fVar16 + (param_2->endValue).floatValue * fVar14;
+    fVar14 = (tween->startValue).floatValue;
+    if (fVar14 != (tween->endValue).floatValue) {
+      fVar14 = (fVar13 - fVar12) * fVar14 + (tween->endValue).floatValue * fVar12;
     }
-    (param_1->currentAnimationState).position.y.offsets[0] = fVar16;
+    (element->currentAnimationState).position.y.offsets[0] = fVar14;
     break;
   case BOTTOM:
-    fVar16 = (param_2->startValue).floatValue;
-    if (fVar16 != (param_2->endValue).floatValue) {
-      fVar16 = (fVar15 - fVar14) * fVar16 + (param_2->endValue).floatValue * fVar14;
+    fVar14 = (tween->startValue).floatValue;
+    if (fVar14 != (tween->endValue).floatValue) {
+      fVar14 = (fVar13 - fVar12) * fVar14 + (tween->endValue).floatValue * fVar12;
     }
-    (param_1->currentAnimationState).position.y.offsets[1] = fVar16;
+    (element->currentAnimationState).position.y.offsets[1] = fVar14;
     break;
   case DEPTH:
-    fVar15 = (fVar15 - fVar14) * (param_2->startValue).floatValue +
-             fVar14 * (param_2->endValue).floatValue;
-    param_1->depth = fVar15;
+    fVar13 = (fVar13 - fVar12) * (tween->startValue).floatValue +
+             fVar12 * (tween->endValue).floatValue;
+    element->depth = fVar13;
 LAB_142626d85:
-    if (fVar15 != fVar16) {
-      LUI_LUIElement_FlagAs3D(param_1);
+    if (fVar13 != fVar14) {
+      LUI_LUIElement_FlagAs3D(element);
     }
     break;
   case U_MIN:
-    (param_1->field36_0x110).imageData.uMin =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->field36_0x110).imageData.uMin =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case U_MAX:
-    (param_1->field36_0x110).imageData.uMax =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->field36_0x110).imageData.uMax =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case V_MIN:
   case TEXT_STYLE_TRACKING:
-    (param_1->field36_0x110).imageData.vMin =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->field36_0x110).imageData.vMin =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case V_MAX:
   case TEXT_STYLE_LEADING:
-    (param_1->field36_0x110).imageData.vMax =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->field36_0x110).imageData.vMax =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case BLUR_STRENGTH:
   case ANCHORING_AMOUNT:
-    (param_1->currentAnimationState).field7_0x48.userData =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->currentAnimationState).field7_0x48.userData =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_SHADOW_MIN_DISTANCE:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    (pLVar11->glowStyle).glowMinDistance =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    (pLVar9->glowStyle).glowMinDistance =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_SHADOW_MAX_DISTANCE:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    (pLVar11->glowStyle).glowMaxDistance =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    (pLVar9->glowStyle).glowMaxDistance =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_SHADOW_U_OFFSET:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    (pLVar11->glowStyle).glowUVOffset.v[0] =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    (pLVar9->glowStyle).glowUVOffset.v[0] =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_SHADOW_V_OFFSET:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    (pLVar11->glowStyle).glowUVOffset.v[1] =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    (pLVar9->glowStyle).glowUVOffset.v[1] =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_SHADOW_COLOR:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    fVar16 = (param_2->endValue).colorValue.g;
-    fVar15 = fVar15 - fVar14;
-    fVar1 = (param_2->startValue).colorValue.g;
-    fVar2 = (param_2->startValue).colorValue.b;
-    fVar3 = (param_2->endValue).colorValue.b;
-    (pLVar11->glowStyle).glowColor.v[0] =
-         fVar15 * (param_2->startValue).floatValue + fVar14 * (param_2->endValue).floatValue;
-    (pLVar11->glowStyle).glowColor.v[1] = fVar15 * fVar1 + fVar14 * fVar16;
-    (pLVar11->glowStyle).glowColor.v[2] = fVar15 * fVar2 + fVar14 * fVar3;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    fVar14 = (tween->endValue).colorValue.g;
+    fVar13 = fVar13 - fVar12;
+    fVar1 = (tween->startValue).colorValue.g;
+    fVar2 = (tween->startValue).colorValue.b;
+    fVar3 = (tween->endValue).colorValue.b;
+    (pLVar9->glowStyle).glowColor.v[0] =
+         fVar13 * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
+    (pLVar9->glowStyle).glowColor.v[1] = fVar13 * fVar1 + fVar12 * fVar14;
+    (pLVar9->glowStyle).glowColor.v[2] = fVar13 * fVar2 + fVar12 * fVar3;
     break;
   case TEXT_STYLE_OUTLINE_MIN_DISTANCE:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    (pLVar11->glowStyle).outlineGlowMinDistance =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    (pLVar9->glowStyle).outlineGlowMinDistance =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_OUTLINE_MAX_DISTANCE:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    (pLVar11->glowStyle).outlineGlowMaxDistance =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    (pLVar9->glowStyle).outlineGlowMaxDistance =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case TEXT_STYLE_OUTLINE_COLOR:
-    pLVar11 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_4);
-    fVar16 = (param_2->endValue).colorValue.g;
-    fVar15 = fVar15 - fVar14;
-    fVar1 = (param_2->startValue).colorValue.g;
-    fVar2 = (param_2->startValue).colorValue.b;
-    fVar3 = (param_2->endValue).colorValue.b;
-    (pLVar11->glowStyle).outlineGlowColor.v[0] =
-         fVar15 * (param_2->startValue).floatValue + fVar14 * (param_2->endValue).floatValue;
-    (pLVar11->glowStyle).outlineGlowColor.v[1] = fVar15 * fVar1 + fVar14 * fVar16;
-    (pLVar11->glowStyle).outlineGlowColor.v[2] = fVar15 * fVar2 + fVar14 * fVar3;
+    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+    fVar14 = (tween->endValue).colorValue.g;
+    fVar13 = fVar13 - fVar12;
+    fVar1 = (tween->startValue).colorValue.g;
+    fVar2 = (tween->startValue).colorValue.b;
+    fVar3 = (tween->endValue).colorValue.b;
+    (pLVar9->glowStyle).outlineGlowColor.v[0] =
+         fVar13 * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
+    (pLVar9->glowStyle).outlineGlowColor.v[1] = fVar13 * fVar1 + fVar12 * fVar14;
+    (pLVar9->glowStyle).outlineGlowColor.v[2] = fVar13 * fVar2 + fVar12 * fVar3;
     break;
   case PIXEL_GRID_BLOCK_WIDTH:
-    (param_1->pixelGrid).blockWidth =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->pixelGrid).blockWidth =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case PIXEL_GRID_BLOCK_HEIGHT:
-    (param_1->pixelGrid).blockHeight =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->pixelGrid).blockHeight =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case PIXEL_GRID_GUTTER_WIDTH:
-    (param_1->pixelGrid).gutterWidth =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->pixelGrid).gutterWidth =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case PIXEL_GRID_GUTTER_HEIGHT:
-    (param_1->pixelGrid).gutterHeight =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->pixelGrid).gutterHeight =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case PIXEL_GRID_CONTRAST:
-    (param_1->pixelGrid).contrast =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->pixelGrid).contrast =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case GLITCH_AMOUNT:
-    param_1->glitchAmount =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    element->glitchAmount =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case COLOR_OP_PARAM:
-    (param_1->colorOp).param =
-         (fVar15 - fVar14) * (param_2->startValue).floatValue +
-         fVar14 * (param_2->endValue).floatValue;
+    (element->colorOp).param =
+         (fVar13 - fVar12) * (tween->startValue).floatValue + fVar12 * (tween->endValue).floatValue;
     break;
   case BORDER_THICKNESS_LEFT:
-    (param_1->currentAnimationState).field7_0x48.userDataBytes[0] =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->currentAnimationState).field7_0x48.userDataBytes[0] =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case BORDER_THICKNESS_RIGHT:
-    (param_1->currentAnimationState).field7_0x48.userDataBytes[1] =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->currentAnimationState).field7_0x48.userDataBytes[1] =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case BORDER_THICKNESS_TOP:
-    (param_1->currentAnimationState).field7_0x48.userDataBytes[2] =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->currentAnimationState).field7_0x48.userDataBytes[2] =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case BORDER_THICKNESS_BOTTOM:
-    (param_1->currentAnimationState).field7_0x48.userDataBytes[3] =
-         (uchar)(int)((float)(param_2->startValue).byteValue * (fVar15 - fVar14) +
-                     (float)(param_2->endValue).byteValue * fVar14);
+    (element->currentAnimationState).field7_0x48.userDataBytes[3] =
+         (uchar)(int)((float)(tween->startValue).byteValue * (fVar13 - fVar12) +
+                     (float)(tween->endValue).byteValue * fVar12);
     break;
   case RADIAL_BAR_FILL:
   case LINE_PADDING_0:
-    (param_1->currentAnimationState).field7_0x48._s_0.dataSource =
-         (ushort)(int)((float)(int)(param_2->startValue).shortValue * (fVar15 - fVar14) +
-                      (float)(int)(param_2->endValue).shortValue * fVar14);
+    (element->currentAnimationState).field7_0x48._s_0.dataSource =
+         (ushort)(int)((float)(int)(tween->startValue).shortValue * (fVar13 - fVar12) +
+                      (float)(int)(tween->endValue).shortValue * fVar12);
     break;
   case LINE_PADDING_1:
-    (param_1->currentAnimationState).field7_0x48.userDataShorts[1] =
-         (short)(int)((float)(int)(param_2->startValue).shortValue * (fVar15 - fVar14) +
-                     (float)(int)(param_2->endValue).shortValue * fVar14);
+    (element->currentAnimationState).field7_0x48.userDataShorts[1] =
+         (short)(int)((float)(int)(tween->startValue).shortValue * (fVar13 - fVar12) +
+                     (float)(int)(tween->endValue).shortValue * fVar12);
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x55c,
                        ASSERT_TYPE_ASSERT,"","Unexpected tween property: %d");
   }
-  bVar5 = param_2->duration <= param_2->timeElapsed;
-  if (param_2->timeElapsed < param_2->duration) {
-    return bVar5;
+  bVar4 = tween->duration <= tween->timeElapsed;
+  if (tween->timeElapsed < tween->duration) {
+    return bVar4;
   }
-  switch(param_2->targetProperty) {
+  switch(tween->targetProperty) {
   case X_ROTATION:
   case Y_ROTATION:
   case DEPTH:
-    LUI_LUIElement_CheckUnFlagAs3D(param_1);
+    LUI_LUIElement_CheckUnFlagAs3D(element);
     break;
   case MATERIAL:
-    (param_1->field36_0x110).imageData.image = (param_2->endValue).image;
+    (element->field36_0x110).imageData.image = (tween->endValue).image;
     break;
   case BLEND_MODE:
-    param_1->blendMode = (param_2->endValue).byteValue;
+    element->blendMode = (tween->endValue).byteValue;
     break;
   case TEXT:
-    LVar4 = (param_1->field36_0x110).textData.textRef;
-    if (LVar4 != INVALID_INDEX) {
-      LUI_SharedTextRef_RemoveRef(param_4,LVar4);
+    index = (element->field36_0x110).textData.textRef;
+    if (index != INVALID_INDEX) {
+      LUI_SharedTextRef_RemoveRef(luaVM,index);
     }
-    (param_1->field36_0x110).textData.textRef = (param_2->endValue).shortValue;
-    if ((param_2->looping != false) && ((param_2->endValue).stringRef != INVALID_INDEX)) {
-      LUI_SharedTextRef_AddRef(param_4,(param_2->endValue).stringRef);
-      return bVar5;
+    (element->field36_0x110).textData.textRef = (tween->endValue).shortValue;
+    if ((tween->looping != false) && ((tween->endValue).stringRef != INVALID_INDEX)) {
+      LUI_SharedTextRef_AddRef(luaVM,(tween->endValue).stringRef);
+      return bVar4;
     }
     goto LAB_142627593;
   case TEXT_STYLE_ALIGN_HORIZONTAL:
-    LVar8 = (param_2->endValue).byteValue;
-    LVar7 = LUI_GetVerticalAlignment((param_1->currentAnimationState).alignment);
-    cVar9 = LUI_GetAlignment(LVar8,LVar7);
-    (param_1->currentAnimationState).alignment = cVar9;
+    LVar7 = (tween->endValue).byteValue;
+    LVar6 = LUI_GetVerticalAlignment((element->currentAnimationState).alignment);
+    cVar8 = LUI_GetAlignment(LVar7,LVar6);
+    (element->currentAnimationState).alignment = cVar8;
     break;
   case TEXT_STYLE_ALIGN_VERTICAL:
-    LVar7 = (param_2->endValue).byteValue;
-    LVar8 = LUI_GetHorizontalAlignment((param_1->currentAnimationState).alignment);
-    cVar9 = LUI_GetAlignment(LVar8,LVar7);
-    (param_1->currentAnimationState).alignment = cVar9;
+    LVar6 = (tween->endValue).byteValue;
+    LVar7 = LUI_GetHorizontalAlignment((element->currentAnimationState).alignment);
+    cVar8 = LUI_GetAlignment(LVar7,LVar6);
+    (element->currentAnimationState).alignment = cVar8;
     break;
   case TEXT_STYLE_FONT:
-    if ((param_2->endValue).stringRef == INVALID_INDEX) {
-      return bVar5;
+    if ((tween->endValue).stringRef == INVALID_INDEX) {
+      return bVar4;
     }
-    LUI_SharedTextRef_PushRefOnStack(param_4,(param_2->endValue).stringRef);
-    iVar13 = lua_isstring(param_4,-1);
-    if (iVar13 == 0) {
+    LUI_SharedTextRef_PushRefOnStack(luaVM,(tween->endValue).stringRef);
+    iVar11 = lua_isstring(luaVM,-1);
+    if (iVar11 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x5b0,
                          ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
     }
-    pcVar12 = lua_tolstring(param_4,-1,(ulong64 *)0x0);
-    LUI_Interface_RegisterFont(pcVar12,(GfxFont **)&pGStackX_8);
-    (param_1->field36_0x110).imageData.image = pGStackX_8;
+    pcVar10 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    LUI_Interface_RegisterFont(pcVar10,(GfxFont **)&pGStackX_8);
+    (element->field36_0x110).imageData.image = pGStackX_8;
     goto LAB_142627570;
   case TEXT_STYLE_WORD_WRAP:
-    if ((param_2->endValue).intValue == 0) {
-      param_1->usageFlags = param_1->usageFlags & ~WORD_WRAP;
+    if ((tween->endValue).intValue == 0) {
+      element->usageFlags = element->usageFlags & ~WORD_WRAP;
     }
     else {
-      param_1->usageFlags = param_1->usageFlags | WORD_WRAP;
+      element->usageFlags = element->usageFlags | WORD_WRAP;
     }
     break;
   case TEXT_STYLE:
-    LUI_PutElementOnTopOfStack(param_1,param_4);
-    LUI_SetTableNumber("m_textStyle",(double)(param_2->endValue).intValue,param_4);
-    lua_settop(param_4,-2);
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    LUI_SetTableNumber("m_textStyle",(double)(tween->endValue).intValue,luaVM);
+    lua_settop(luaVM,-2);
     break;
   case COLOR_OP:
-    (param_1->colorOp).op = (param_2->endValue).byteValue;
+    (element->colorOp).op = (tween->endValue).byteValue;
     break;
   case SOUND:
-    if ((param_2->endValue).stringRef == INVALID_INDEX) {
-      return bVar5;
+    if ((tween->endValue).stringRef == INVALID_INDEX) {
+      return bVar4;
     }
-    LUI_SharedTextRef_PushRefOnStack(param_4,(param_2->endValue).stringRef);
-    iVar13 = lua_isstring(param_4,-1);
-    if (iVar13 == 0) {
+    LUI_SharedTextRef_PushRefOnStack(luaVM,(tween->endValue).stringRef);
+    iVar11 = lua_isstring(luaVM,-1);
+    if (iVar11 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x584,
                          ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
     }
-    pcVar12 = lua_tolstring(param_4,-1,(ulong64 *)0x0);
-    LVar10 = LUI_CoD_GetCurrentLocalClient();
-    if (LVar10 == LOCAL_CLIENT_INVALID) {
-      LVar10 = LOCAL_CLIENT_0;
+    pcVar10 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    localClientNum = LUI_CoD_GetCurrentLocalClient();
+    if (localClientNum == LOCAL_CLIENT_INVALID) {
+      localClientNum = LOCAL_CLIENT_0;
     }
-    bVar6 = LUI_Workers_IsRunningCmd();
-    if (bVar6) {
-      LUI_Workers_QueuePlaySound(LVar10,pcVar12);
+    bVar5 = LUI_Workers_IsRunningCmd();
+    if (bVar5) {
+      LUI_Workers_QueuePlaySound(localClientNum,pcVar10);
     }
     else {
-      UI_PlayLocalSoundAliasByName(LVar10,pcVar12);
+      UI_PlayLocalSoundAliasByName(localClientNum,pcVar10);
     }
 LAB_142627570:
-    lua_settop(param_4,-2);
-    if (param_2->looping == false) {
-      LUI_SharedTextRef_RemoveRef(param_4,(param_2->endValue).stringRef);
+    lua_settop(luaVM,-2);
+    if (tween->looping == false) {
+      LUI_SharedTextRef_RemoveRef(luaVM,(tween->endValue).stringRef);
 LAB_142627593:
-      (param_2->endValue).shortValue = -1;
+      (tween->endValue).shortValue = -1;
     }
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -2318,35 +2300,36 @@ LAB_142627593:
 
 void __cdecl
 LUI_Tween_ApplyElementTweens
-          (LUIElement *param_1,int param_2,lua_State *param_3,bool *param_4,bool *param_5)
+          (LUIElement *element,int deltaTime,lua_State *luaVM,bool *outInvalidatesLayout,
+          bool *outInvalidatesQuadCache)
 
 {
   LUITween *pLVar1;
   LUITween *pLVar2;
   LUITween *pLVar3;
-  LUITween *pLVar4;
-  bool bVar5;
-  uint uVar6;
+  LUITween *tween;
+  bool bVar4;
+  uint uVar5;
   
-  if (param_4 == (bool *)0x0) {
+  if (outInvalidatesLayout == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x600,
                        ASSERT_TYPE_ASSERT,"(outInvalidatesLayout)","%s");
   }
-  uVar6 = 0;
-  pLVar1 = param_1->lastActiveTween;
-  pLVar4 = param_1->activeTweens;
+  uVar5 = 0;
+  pLVar1 = element->lastActiveTween;
+  tween = element->activeTweens;
   do {
-    if (pLVar4 == (LUITween *)0x0) {
+    if (tween == (LUITween *)0x0) {
       return;
     }
-    pLVar2 = pLVar4->nextTween;
-    bVar5 = LUI_Tween_ApplyElementTween(param_1,pLVar4,param_2,param_3);
-    if (pLVar4->targetProperty != NONE) {
-      *param_5 = true;
+    pLVar2 = tween->nextTween;
+    bVar4 = LUI_Tween_ApplyElementTween(element,tween,deltaTime,luaVM);
+    if (tween->targetProperty != NONE) {
+      *outInvalidatesQuadCache = true;
     }
-    if (bVar5) {
-      if (0x37 < uVar6) {
+    if (bVar4) {
+      if (0x37 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x615,
                            ASSERT_TYPE_ASSERT,
@@ -2355,60 +2338,60 @@ LUI_Tween_ApplyElementTweens
                            "numCompletedTweens++ doesn\'t index static_cast<int>(LUITweenProperty::COUNT)\n\t%i not in [0, %i)"
                           );
       }
-      if (pLVar4->looping == false) {
-        if (pLVar4->onCompleteRef == -2) {
-          LUI_Tween_UnlinkElementTween(pLVar4);
-          LUI_Tween_ClearOnComplete(pLVar4,param_3);
-          LUI_Tween_Free(pLVar4,param_3);
+      if (tween->looping == false) {
+        if (tween->onCompleteRef == -2) {
+          LUI_Tween_UnlinkElementTween(tween);
+          LUI_Tween_ClearOnComplete(tween,luaVM);
+          LUI_Tween_Free(tween,luaVM);
         }
         else {
-          LUI_Tween_AddPendingCallback(pLVar4);
-          LUI_Tween_UnlinkElementTween(pLVar4);
+          LUI_Tween_AddPendingCallback(tween);
+          LUI_Tween_UnlinkElementTween(tween);
         }
       }
       else {
-        if (pLVar4->onCompleteRef != -2) {
-          LUI_Tween_AddPendingCallback(pLVar4);
+        if (tween->onCompleteRef != -2) {
+          LUI_Tween_AddPendingCallback(tween);
         }
-        LUI_Tween_UnlinkElementTween(pLVar4);
-        pLVar3 = param_1->lastQueuedTween;
-        pLVar4->previousTween = pLVar3;
-        pLVar4->nextTween = (LUITween *)0x0;
+        LUI_Tween_UnlinkElementTween(tween);
+        pLVar3 = element->lastQueuedTween;
+        tween->previousTween = pLVar3;
+        tween->nextTween = (LUITween *)0x0;
         if (pLVar3 != (LUITween *)0x0) {
-          pLVar3->nextTween = pLVar4;
+          pLVar3->nextTween = tween;
         }
-        if (param_1->queuedTweens == (LUITween *)0x0) {
-          param_1->queuedTweens = pLVar4;
+        if (element->queuedTweens == (LUITween *)0x0) {
+          element->queuedTweens = tween;
         }
-        param_1->lastQueuedTween = pLVar4;
+        element->lastQueuedTween = tween;
       }
-      LUI_Tween_AddFromQueue(param_1,param_3,(LUITween *)0x0,param_4);
-      uVar6 = uVar6 + 1;
+      LUI_Tween_AddFromQueue(element,luaVM,(LUITween *)0x0,outInvalidatesLayout);
+      uVar5 = uVar5 + 1;
     }
-    else if ((byte)(pLVar4->targetProperty - LEFT_ANCHOR) < 8) {
-      *param_4 = true;
+    else if ((byte)(tween->targetProperty - LEFT_ANCHOR) < 8) {
+      *outInvalidatesLayout = true;
     }
-    bVar5 = pLVar4 != pLVar1;
-    pLVar4 = pLVar2;
-  } while (bVar5);
+    bVar4 = tween != pLVar1;
+    tween = pLVar2;
+  } while (bVar4);
   return;
 }
 
 
 // 142629FE0  LUI_Tween_MetatableNewIndex  (lui/lui_tween.cpp:1577)
 
-int __cdecl LUI_Tween_MetatableNewIndex(lua_State *param_1)
+int __cdecl LUI_Tween_MetatableNewIndex(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_Tween_MetatableNewIndex_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_Tween_MetatableNewIndex_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2425,7 +2408,7 @@ int __cdecl LUI_Tween_MetatableNewIndex(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *param_1)
+int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *luaVM)
 
 {
   char *pcVar1;
@@ -2436,19 +2419,19 @@ int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *param_1)
   ushort *puVar6;
   char *pcVar7;
   longlong lVar8;
-  LUITween *pLVar9;
-  char *pcVar10;
+  LUITween *tween;
+  char *pcVar9;
   
-  iVar5 = lua_gettop(param_1);
-  if (((iVar5 != 3) || (iVar5 = lua_isuserdata(param_1,1), iVar5 == 0)) ||
-     (iVar5 = lua_isstring(param_1,2), iVar5 == 0)) {
+  iVar5 = lua_gettop(luaVM);
+  if (((iVar5 != 3) || (iVar5 = lua_isuserdata(luaVM,1), iVar5 == 0)) ||
+     (iVar5 = lua_isstring(luaVM,2), iVar5 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: tween.key = value");
+    luaL_error(luaVM,"USAGE: tween.key = value");
   }
-  iVar5 = lua_gettop(param_1);
-  if (((iVar5 == 3) && (iVar5 = lua_isuserdata(param_1,1), iVar5 != 0)) &&
-     (iVar5 = lua_isstring(param_1,2), iVar5 != 0)) {
-    puVar6 = lua_touserdata(param_1,1);
+  iVar5 = lua_gettop(luaVM);
+  if (((iVar5 == 3) && (iVar5 = lua_isuserdata(luaVM,1), iVar5 != 0)) &&
+     (iVar5 = lua_isstring(luaVM,2), iVar5 != 0)) {
+    puVar6 = lua_touserdata(luaVM,1);
     if (puVar6 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_pool.h",0x101,
@@ -2463,17 +2446,17 @@ int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *param_1)
                            "%s\n\tAttempted to access data that has already been destroyed!");
       }
       if (puVar6[1] == s_LUITweenPool.m_poolData[uVar3]) {
-        pLVar9 = s_LUITweenPool.m_pool + uVar3;
+        tween = s_LUITweenPool.m_pool + uVar3;
       }
       else {
-        pLVar9 = (LUITween *)0x0;
+        tween = (LUITween *)0x0;
       }
     }
     else {
-      pLVar9 = (LUITween *)0x0;
+      tween = (LUITween *)0x0;
     }
-    pcVar7 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-    pcVar10 = "onComplete";
+    pcVar7 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+    pcVar9 = "onComplete";
     if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -2481,9 +2464,9 @@ int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *param_1)
     }
     lVar8 = 0x7fffffff;
     do {
-      pcVar1 = pcVar7 + -0x1444606d8 + (longlong)pcVar10;
-      cVar2 = *pcVar10;
-      pcVar10 = pcVar10 + 1;
+      pcVar1 = pcVar7 + -0x1444606d8 + (longlong)pcVar9;
+      cVar2 = *pcVar9;
+      pcVar9 = pcVar9 + 1;
       if (lVar8 == 0) break;
       if (*pcVar1 != cVar2) {
         LUI_Interface_ErrorPrint("Unexpected \'%s\' key for writing into LUITween\n");
@@ -2491,42 +2474,42 @@ int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *param_1)
       }
       lVar8 = lVar8 + -1;
     } while (*pcVar1 != '\0');
-    if (pLVar9 == (LUITween *)0x0) {
+    if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
-    bVar4 = LUI_ElementHasWeakTableEntry(pLVar9->owner,param_1);
+    bVar4 = LUI_ElementHasWeakTableEntry(tween->owner,luaVM);
     if (bVar4) {
-      iVar5 = lua_type(param_1,3);
+      iVar5 = lua_type(luaVM,3);
       if (iVar5 != 6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x197,
                            ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (onCompleteIndex)) == 6))","%s");
       }
-      LUI_Tween_ClearOnComplete(pLVar9,param_1);
-      if (pLVar9->onCompleteRef != -2) {
+      LUI_Tween_ClearOnComplete(tween,luaVM);
+      if (tween->onCompleteRef != -2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x19a,
                            ASSERT_TYPE_ASSERT,"(tween->onCompleteRef == (-2))","%s");
       }
-      LUI_PutElementOnTopOfStack(pLVar9->owner,param_1);
-      lua_getfield(param_1,-1,"_tweens");
-      iVar5 = lua_type(param_1,-1);
+      LUI_PutElementOnTopOfStack(tween->owner,luaVM);
+      lua_getfield(luaVM,-1,"_tweens");
+      iVar5 = lua_type(luaVM,-1);
       if (iVar5 != 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x19e,
                            ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 5))","%s");
       }
-      lua_pushvalue(param_1,3);
-      iVar5 = luaL_ref(param_1,-2);
-      pLVar9->onCompleteRef = iVar5;
-      lua_settop(param_1,-3);
-      if (pLVar9->onCompleteRef == -2) {
+      lua_pushvalue(luaVM,3);
+      iVar5 = luaL_ref(luaVM,-2);
+      tween->onCompleteRef = iVar5;
+      lua_settop(luaVM,-3);
+      if (tween->onCompleteRef == -2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1a4,
                            ASSERT_TYPE_ASSERT,"(tween->onCompleteRef != (-2))","%s");
       }
-      if (pLVar9->onCompleteRef == -1) {
+      if (tween->onCompleteRef == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x1a5,
                            ASSERT_TYPE_ASSERT,"(tween->onCompleteRef != (-1))","%s");
@@ -2546,20 +2529,19 @@ int __cdecl LUI_Tween_MetatableNewIndex_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl
-LUI_Tween_SetStartValueInTween(LUIElement *param_1,LUITween *param_2,lua_State *param_3)
+void __cdecl LUI_Tween_SetStartValueInTween(LUIElement *element,LUITween *tween,lua_State *luaVM)
 
 {
   LUIStyledText *pLVar1;
   
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x65f,
                        ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_2 != (LUITween *)0x0) {
-    if (param_3 != (lua_State *)0x0) {
-      switch(param_2->targetProperty) {
+  if (tween != (LUITween *)0x0) {
+    if (luaVM != (lua_State *)0x0) {
+      switch(tween->targetProperty) {
       case NONE:
       case MATERIAL:
       case BLEND_MODE:
@@ -2573,151 +2555,151 @@ LUI_Tween_SetStartValueInTween(LUIElement *param_1,LUITween *param_2,lua_State *
       case SOUND:
         break;
       case ALPHA:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).alpha;
+        (tween->startValue).floatValue = (element->currentAnimationState).alpha;
         break;
       case RGB:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).red;
-        (param_2->startValue).colorValue.g = (param_1->currentAnimationState).green;
-        (param_2->startValue).colorValue.b = (param_1->currentAnimationState).blue;
+        (tween->startValue).floatValue = (element->currentAnimationState).red;
+        (tween->startValue).colorValue.g = (element->currentAnimationState).green;
+        (tween->startValue).colorValue.b = (element->currentAnimationState).blue;
         break;
       case SCALE:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).scale;
+        (tween->startValue).floatValue = (element->currentAnimationState).scale;
         break;
       case X_ROTATION:
-        (param_2->startValue).floatValue = param_1->xRot;
+        (tween->startValue).floatValue = element->xRot;
         break;
       case Y_ROTATION:
-        (param_2->startValue).floatValue = param_1->yRot;
+        (tween->startValue).floatValue = element->yRot;
         break;
       case Z_ROTATION:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).zRot;
+        (tween->startValue).floatValue = (element->currentAnimationState).zRot;
         break;
       case LEFT_ANCHOR:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.x.anchors[0];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.x.anchors[0];
         break;
       case RIGHT_ANCHOR:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.x.anchors[1];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.x.anchors[1];
         break;
       case TOP_ANCHOR:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.y.anchors[0];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.y.anchors[0];
         break;
       case BOTTOM_ANCHOR:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.y.anchors[1];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.y.anchors[1];
         break;
       case LEFT:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.x.offsets[0];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.x.offsets[0];
         break;
       case RIGHT:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.x.offsets[1];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.x.offsets[1];
         break;
       case TOP:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.y.offsets[0];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.y.offsets[0];
         break;
       case BOTTOM:
-        (param_2->startValue).floatValue = (param_1->currentAnimationState).position.y.offsets[1];
+        (tween->startValue).floatValue = (element->currentAnimationState).position.y.offsets[1];
         break;
       case DEPTH:
-        (param_2->startValue).floatValue = param_1->depth;
+        (tween->startValue).floatValue = element->depth;
         break;
       case U_MIN:
-        (param_2->startValue).floatValue = (param_1->field36_0x110).imageData.uMin;
+        (tween->startValue).floatValue = (element->field36_0x110).imageData.uMin;
         break;
       case U_MAX:
-        (param_2->startValue).floatValue = (param_1->field36_0x110).imageData.uMax;
+        (tween->startValue).floatValue = (element->field36_0x110).imageData.uMax;
         break;
       case V_MIN:
       case TEXT_STYLE_TRACKING:
-        (param_2->startValue).floatValue = (param_1->field36_0x110).imageData.vMin;
+        (tween->startValue).floatValue = (element->field36_0x110).imageData.vMin;
         break;
       case V_MAX:
       case TEXT_STYLE_LEADING:
-        (param_2->startValue).floatValue = (param_1->field36_0x110).imageData.vMax;
+        (tween->startValue).floatValue = (element->field36_0x110).imageData.vMax;
         break;
       case BLUR_STRENGTH:
       case ANCHORING_AMOUNT:
-        (param_2->startValue).floatValue = (float)(param_1->currentAnimationState).field7_0x48._s_0;
+        (tween->startValue).floatValue = (float)(element->currentAnimationState).field7_0x48._s_0;
         break;
       case TEXT_STYLE_SHADOW_MIN_DISTANCE:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).glowMinDistance;
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).glowMinDistance;
         break;
       case TEXT_STYLE_SHADOW_MAX_DISTANCE:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).glowMaxDistance;
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).glowMaxDistance;
         break;
       case TEXT_STYLE_SHADOW_U_OFFSET:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).glowUVOffset.v[0];
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).glowUVOffset.v[0];
         break;
       case TEXT_STYLE_SHADOW_V_OFFSET:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).glowUVOffset.v[1];
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).glowUVOffset.v[1];
         break;
       case TEXT_STYLE_SHADOW_COLOR:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).glowColor.v[0];
-        (param_2->startValue).colorValue.g = (pLVar1->glowStyle).glowColor.v[1];
-        (param_2->startValue).colorValue.b = (pLVar1->glowStyle).glowColor.v[2];
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).glowColor.v[0];
+        (tween->startValue).colorValue.g = (pLVar1->glowStyle).glowColor.v[1];
+        (tween->startValue).colorValue.b = (pLVar1->glowStyle).glowColor.v[2];
         break;
       case TEXT_STYLE_OUTLINE_MIN_DISTANCE:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).outlineGlowMinDistance;
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).outlineGlowMinDistance;
         break;
       case TEXT_STYLE_OUTLINE_MAX_DISTANCE:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).outlineGlowMaxDistance;
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).outlineGlowMaxDistance;
         break;
       case TEXT_STYLE_OUTLINE_COLOR:
-        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(param_1,param_3);
-        (param_2->startValue).floatValue = (pLVar1->glowStyle).outlineGlowColor.v[0];
-        (param_2->startValue).colorValue.g = (pLVar1->glowStyle).outlineGlowColor.v[1];
-        (param_2->startValue).colorValue.b = (pLVar1->glowStyle).outlineGlowColor.v[2];
+        pLVar1 = LUI_LUIElement_RetrieveCustomElementData<LUIStyledText>(element,luaVM);
+        (tween->startValue).floatValue = (pLVar1->glowStyle).outlineGlowColor.v[0];
+        (tween->startValue).colorValue.g = (pLVar1->glowStyle).outlineGlowColor.v[1];
+        (tween->startValue).colorValue.b = (pLVar1->glowStyle).outlineGlowColor.v[2];
         break;
       case PIXEL_GRID_BLOCK_WIDTH:
-        (param_2->startValue).byteValue = (param_1->pixelGrid).blockWidth;
+        (tween->startValue).byteValue = (element->pixelGrid).blockWidth;
         break;
       case PIXEL_GRID_BLOCK_HEIGHT:
-        (param_2->startValue).byteValue = (param_1->pixelGrid).blockHeight;
+        (tween->startValue).byteValue = (element->pixelGrid).blockHeight;
         break;
       case PIXEL_GRID_GUTTER_WIDTH:
-        (param_2->startValue).byteValue = (param_1->pixelGrid).gutterWidth;
+        (tween->startValue).byteValue = (element->pixelGrid).gutterWidth;
         break;
       case PIXEL_GRID_GUTTER_HEIGHT:
-        (param_2->startValue).byteValue = (param_1->pixelGrid).gutterHeight;
+        (tween->startValue).byteValue = (element->pixelGrid).gutterHeight;
         break;
       case PIXEL_GRID_CONTRAST:
-        (param_2->startValue).byteValue = (param_1->pixelGrid).contrast;
+        (tween->startValue).byteValue = (element->pixelGrid).contrast;
         break;
       case GLITCH_AMOUNT:
-        (param_2->startValue).floatValue = param_1->glitchAmount;
+        (tween->startValue).floatValue = element->glitchAmount;
         break;
       case COLOR_OP_PARAM:
-        (param_2->startValue).floatValue = (param_1->colorOp).param;
+        (tween->startValue).floatValue = (element->colorOp).param;
         break;
       case BORDER_THICKNESS_LEFT:
-        (param_2->startValue).byteValue =
-             (param_1->currentAnimationState).field7_0x48.userDataBytes[0];
+        (tween->startValue).byteValue =
+             (element->currentAnimationState).field7_0x48.userDataBytes[0];
         break;
       case BORDER_THICKNESS_RIGHT:
-        (param_2->startValue).byteValue =
-             (param_1->currentAnimationState).field7_0x48.userDataBytes[1];
+        (tween->startValue).byteValue =
+             (element->currentAnimationState).field7_0x48.userDataBytes[1];
         break;
       case BORDER_THICKNESS_TOP:
-        (param_2->startValue).byteValue =
-             (param_1->currentAnimationState).field7_0x48.userDataBytes[2];
+        (tween->startValue).byteValue =
+             (element->currentAnimationState).field7_0x48.userDataBytes[2];
         break;
       case BORDER_THICKNESS_BOTTOM:
-        (param_2->startValue).byteValue =
-             (param_1->currentAnimationState).field7_0x48.userDataBytes[3];
+        (tween->startValue).byteValue =
+             (element->currentAnimationState).field7_0x48.userDataBytes[3];
         break;
       case RADIAL_BAR_FILL:
       case LINE_PADDING_0:
-        (param_2->startValue).shortValue =
-             (param_1->currentAnimationState).field7_0x48._s_0.dataSource;
+        (tween->startValue).shortValue =
+             (element->currentAnimationState).field7_0x48._s_0.dataSource;
         break;
       case LINE_PADDING_1:
-        (param_2->startValue).shortValue =
-             (param_1->currentAnimationState).field7_0x48.userDataShorts[1];
+        (tween->startValue).shortValue =
+             (element->currentAnimationState).field7_0x48.userDataShorts[1];
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -2745,7 +2727,7 @@ LUI_Tween_SetStartValueInTween(LUIElement *param_1,LUITween *param_2,lua_State *
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_SetEndValueInTween(LUITween *param_1,lua_State *param_2)
+void __cdecl LUI_Tween_SetEndValueInTween(LUITween *tween,lua_State *luaVM)
 
 {
   uchar uVar1;
@@ -2755,17 +2737,17 @@ void __cdecl LUI_Tween_SetEndValueInTween(LUITween *param_1,lua_State *param_2)
   GfxImage *pGVar5;
   float fVar6;
   
-  if (param_1 == (LUITween *)0x0) {
+  if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x769,
                        ASSERT_TYPE_ASSERT,"(tween)","%s");
   }
-  if (param_2 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x76a,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  switch(param_1->targetProperty) {
+  switch(tween->targetProperty) {
   case NONE:
     return;
   case ALPHA:
@@ -2797,10 +2779,10 @@ void __cdecl LUI_Tween_SetEndValueInTween(LUITween *param_1,lua_State *param_2)
   case TEXT_STYLE_LEADING:
   case COLOR_OP_PARAM:
   case ANCHORING_AMOUNT:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
-      (param_1->endValue).floatValue = fVar6;
+      fVar6 = lui_tonumber32(luaVM,-1);
+      (tween->endValue).floatValue = fVar6;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2809,58 +2791,58 @@ void __cdecl LUI_Tween_SetEndValueInTween(LUITween *param_1,lua_State *param_2)
   case RGB:
   case TEXT_STYLE_SHADOW_COLOR:
   case TEXT_STYLE_OUTLINE_COLOR:
-    iVar4 = lua_isnumber(param_2,-1);
-    if ((iVar4 == 0) && (iVar4 = lua_type(param_2,-1), iVar4 != 5)) {
+    iVar4 = lua_isnumber(luaVM,-1);
+    if ((iVar4 == 0) && (iVar4 = lua_type(luaVM,-1), iVar4 != 5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x7ab,
                          ASSERT_TYPE_ASSERT,
                          "(lua_isnumber( luaVM, -1 ) || (lua_type(luaVM, (-1)) == 5))","%s");
     }
-    iVar4 = lua_type(param_2,-1);
+    iVar4 = lua_type(luaVM,-1);
     if (iVar4 != 5) {
-      uVar3 = lui_tointeger32(param_2,-1);
-      (param_1->endValue).floatValue = (float)((int)uVar3 >> 0x10 & 0xff) * 0.003921569;
-      (param_1->endValue).colorValue.g = (float)((int)uVar3 >> 8 & 0xff) * 0.003921569;
-      (param_1->endValue).colorValue.b = (float)(uVar3 & 0xff) * 0.003921569;
+      uVar3 = lui_tointeger32(luaVM,-1);
+      (tween->endValue).floatValue = (float)((int)uVar3 >> 0x10 & 0xff) * 0.003921569;
+      (tween->endValue).colorValue.g = (float)((int)uVar3 >> 8 & 0xff) * 0.003921569;
+      (tween->endValue).colorValue.b = (float)(uVar3 & 0xff) * 0.003921569;
       return;
     }
-    lua_getfield(param_2,-1,"r");
-    iVar4 = lua_isnumber(param_2,-1);
+    lua_getfield(luaVM,-1,"r");
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
-      (param_1->endValue).floatValue = fVar6;
+      fVar6 = lui_tonumber32(luaVM,-1);
+      (tween->endValue).floatValue = fVar6;
     }
-    lua_settop(param_2,-2);
-    lua_getfield(param_2,-1,"g");
-    iVar4 = lua_isnumber(param_2,-1);
+    lua_settop(luaVM,-2);
+    lua_getfield(luaVM,-1,"g");
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
-      (param_1->endValue).colorValue.g = fVar6;
+      fVar6 = lui_tonumber32(luaVM,-1);
+      (tween->endValue).colorValue.g = fVar6;
     }
-    lua_settop(param_2,-2);
-    lua_getfield(param_2,-1,"b");
-    iVar4 = lua_isnumber(param_2,-1);
+    lua_settop(luaVM,-2);
+    lua_getfield(luaVM,-1,"b");
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
-      (param_1->endValue).colorValue.b = fVar6;
+      fVar6 = lui_tonumber32(luaVM,-1);
+      (tween->endValue).colorValue.b = fVar6;
     }
-    lua_settop(param_2,-2);
+    lua_settop(luaVM,-2);
     return;
   case MATERIAL:
-    iVar4 = lua_isuserdata(param_2,-1);
+    iVar4 = lua_isuserdata(luaVM,-1);
     if (iVar4 != 0) {
-      pGVar5 = lua_touserdata(param_2,-1);
-      (param_1->endValue).image = pGVar5;
+      pGVar5 = lua_touserdata(luaVM,-1);
+      (tween->endValue).image = pGVar5;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x7f3,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   case BLEND_MODE:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      iVar4 = lui_tointeger32(param_2,-1);
-      (param_1->endValue).byteValue = (uchar)iVar4;
+      iVar4 = lui_tointeger32(luaVM,-1);
+      (tween->endValue).byteValue = (uchar)iVar4;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2869,11 +2851,11 @@ void __cdecl LUI_Tween_SetEndValueInTween(LUITween *param_1,lua_State *param_2)
   case TEXT:
   case TEXT_STYLE_FONT:
   case SOUND:
-    iVar4 = lua_isstring(param_2,-1);
+    iVar4 = lua_isstring(luaVM,-1);
     if (iVar4 != 0) {
-      lua_pushvalue(param_2,-1);
-      LVar2 = LUI_SharedTextRef_CreateRef(param_2);
-      (param_1->endValue).stringRef = LVar2;
+      lua_pushvalue(luaVM,-1);
+      LVar2 = LUI_SharedTextRef_CreateRef(luaVM);
+      (tween->endValue).stringRef = LVar2;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2882,67 +2864,67 @@ void __cdecl LUI_Tween_SetEndValueInTween(LUITween *param_1,lua_State *param_2)
   case TEXT_STYLE_ALIGN_HORIZONTAL:
   case TEXT_STYLE_ALIGN_VERTICAL:
   case COLOR_OP:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
 LAB_14262af3d:
-      iVar4 = lui_tointeger32(param_2,-1);
+      iVar4 = lui_tointeger32(luaVM,-1);
       uVar1 = truncate_cast<unsigned_char,int>(iVar4);
-      (param_1->endValue).byteValue = uVar1;
+      (tween->endValue).byteValue = uVar1;
       return;
     }
     iVar4 = 0x7fb;
     break;
   case TEXT_STYLE_WORD_WRAP:
-    iVar4 = lua_type(param_2,-1);
+    iVar4 = lua_type(luaVM,-1);
     if (iVar4 == 1) {
-      iVar4 = lua_toboolean(param_2,-1);
-      (param_1->endValue).intValue = iVar4;
+      iVar4 = lua_toboolean(luaVM,-1);
+      (tween->endValue).intValue = iVar4;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x80b,
                        ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 1))","%s");
   case TEXT_STYLE:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      iVar4 = lua_tointeger32(param_2,-1);
-      (param_1->endValue).intValue = iVar4;
+      iVar4 = lua_tointeger32(luaVM,-1);
+      (tween->endValue).intValue = iVar4;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x811,
                        ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
   case PIXEL_GRID_BLOCK_WIDTH:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) goto LAB_14262af3d;
     iVar4 = 1999;
     break;
   case PIXEL_GRID_BLOCK_HEIGHT:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) goto LAB_14262af3d;
     iVar4 = 0x7d5;
     break;
   case PIXEL_GRID_GUTTER_WIDTH:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) goto LAB_14262af3d;
     iVar4 = 0x7db;
     break;
   case PIXEL_GRID_GUTTER_HEIGHT:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) goto LAB_14262af3d;
     iVar4 = 0x7e1;
     break;
   case PIXEL_GRID_CONTRAST:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) goto LAB_14262af3d;
     iVar4 = 0x7e7;
     break;
   case GLITCH_AMOUNT:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
+      fVar6 = lui_tonumber32(luaVM,-1);
       fVar6 = I_fclamp(fVar6,0.0,1.0);
-      (param_1->endValue).floatValue = fVar6;
+      (tween->endValue).floatValue = fVar6;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2952,10 +2934,10 @@ LAB_14262af3d:
   case BORDER_THICKNESS_RIGHT:
   case BORDER_THICKNESS_TOP:
   case BORDER_THICKNESS_BOTTOM:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
-      (param_1->endValue).byteValue = (uchar)(int)(fVar6 * 10.2);
+      fVar6 = lui_tonumber32(luaVM,-1);
+      (tween->endValue).byteValue = (uchar)(int)(fVar6 * 10.2);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2964,11 +2946,11 @@ LAB_14262af3d:
   case RADIAL_BAR_FILL:
   case LINE_PADDING_0:
   case LINE_PADDING_1:
-    iVar4 = lua_isnumber(param_2,-1);
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      fVar6 = lui_tonumber32(param_2,-1);
+      fVar6 = lui_tonumber32(luaVM,-1);
       fVar6 = I_fclamp(fVar6,0.0,1.0);
-      (param_1->endValue).shortValue = (short)(int)(fVar6 * 32767.0);
+      (tween->endValue).shortValue = (short)(int)(fVar6 * 32767.0);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2994,17 +2976,17 @@ LAB_14262af3d:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Tween_SetNonZeroDefaultStartValueInTween(LUITween *param_1)
+void __cdecl LUI_Tween_SetNonZeroDefaultStartValueInTween(LUITween *tween)
 
 {
-  if (param_1 == (LUITween *)0x0) {
+  if (tween == (LUITween *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x827,
                        ASSERT_TYPE_ASSERT,"(tween)","%s");
   }
-  if ((param_1->targetProperty < COUNT) &&
-     ((0x80001000040000U >> ((ulonglong)param_1->targetProperty & 0x3f) & 1) != 0)) {
-    (param_1->startValue).shortValue = -1;
+  if ((tween->targetProperty < COUNT) &&
+     ((0x80001000040000U >> ((ulonglong)tween->targetProperty & 0x3f) & 1) != 0)) {
+    (tween->startValue).shortValue = -1;
   }
   return;
 }
@@ -3023,8 +3005,8 @@ void __cdecl LUI_Tween_SetNonZeroDefaultStartValueInTween(LUITween *param_1)
 
 void __cdecl
 LUIElement_UpdateTextTweenLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   uint *puVar1;
@@ -3032,8 +3014,8 @@ LUIElement_UpdateTextTweenLayout
   undefined1 auVar3 [16];
   uint uVar4;
   longlong lVar5;
-  char *pcVar6;
-  float fVar7;
+  char *text;
+  float t;
   undefined1 auStackY_f8 [32];
   ConversionArguments local_c8;
   char local_78 [16];
@@ -3041,15 +3023,15 @@ LUIElement_UpdateTextTweenLayout
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2->customElementData != (void *)0x0) {
-    puVar1 = param_2->customElementData;
+  if (element->customElementData != (void *)0x0) {
+    puVar1 = element->customElementData;
     if ((int)puVar1[3] < (int)*puVar1) {
-      uVar4 = puVar1[3] + param_4;
+      uVar4 = puVar1[3] + deltaTime;
       auVar2 = vcvtdq2ps_avx(ZEXT416(uVar4));
       auVar3 = vcvtdq2ps_avx(ZEXT416(*puVar1));
       puVar1[3] = uVar4;
-      fVar7 = I_fclamp(auVar2._0_4_ / auVar3._0_4_,0.0,1.0);
-      LUI_Tween_Ease(fVar7,*(Easing *)(puVar1 + 4));
+      t = I_fclamp(auVar2._0_4_ / auVar3._0_4_,0.0,1.0);
+      LUI_Tween_Ease(t,*(Easing *)(puVar1 + 4));
       vcvtdq2ps_avx(ZEXT416(puVar1[1]));
       vcvtdq2ps_avx(ZEXT416(puVar1[2]));
     }
@@ -3059,16 +3041,16 @@ LUIElement_UpdateTextTweenLayout
       lVar5 = lVar5 + 1;
     } while (((char *)((longlong)puVar1 + 0x11))[lVar5] != '\0');
     if (lVar5 == 0) {
-      pcVar6 = local_78;
+      text = local_78;
     }
     else {
       local_c8.args[0] = local_78;
       local_c8.argCount = 1;
       UI_ReplaceConversions((char *)((longlong)puVar1 + 0x11),&local_c8,local_68,0x14);
-      pcVar6 = local_68;
+      text = local_68;
     }
-    LUI_LUIElement_SetText(param_2,pcVar6,param_5);
-    LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+    LUI_LUIElement_SetText(element,text,luaVM);
+    LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3080,10 +3062,10 @@ LUIElement_UpdateTextTweenLayout
 // 14262BFE0  LUI_Tween_Verify_Tween_Metatable_Unref  (lui/lui_tween.cpp:2154)
 // global s_LUITweenMetaTableRef 154a917f0 HighGlobal int (4)
 
-void __cdecl LUI_Tween_Verify_Tween_Metatable_Unref(int param_1,int param_2)
+void __cdecl LUI_Tween_Verify_Tween_Metatable_Unref(int index,int ref)
 
 {
-  if ((param_1 == -10000) && (param_2 == s_LUITweenMetaTableRef)) {
+  if ((index == -10000) && (ref == s_LUITweenMetaTableRef)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_tween.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"( ref ) != ( s_LUITweenMetaTableRef )",
@@ -3103,15 +3085,15 @@ void __cdecl LUI_Tween_Verify_Tween_Metatable_Unref(int param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Tween_DebugDraw(LocalClientNum_t param_1)
+void __cdecl LUI_Tween_DebugDraw(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ulonglong uVar2;
-  int iVar3;
-  ScreenPlacement *pSVar4;
-  float fVar5;
-  char *pcVar6;
+  int line;
+  ScreenPlacement *scrPlace;
+  float x;
+  char *pcVar3;
   
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_lui_showDebugTweenCounter,"lui_showDebugTweenCounter");
@@ -3129,33 +3111,33 @@ void __cdecl LUI_Tween_DebugDraw(LocalClientNum_t param_1)
     tempUpgradedRunningBuf[uVar2] = s_temporaryTweensUpgraded;
     currentFrame = (currentFrame + 1) % 10;
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar4 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar3 = 0x7f;
-          pcVar6 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          line = 0x7f;
+          pcVar3 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar3 = 0x82;
-          pcVar6 = "Unsupported activeScreenPlacementMode";
+          line = 0x82;
+          pcVar3 = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                           ASSERT_TYPE_ASSERT,"",pcVar6);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                           ASSERT_TYPE_ASSERT,"",pcVar3);
       }
-      pSVar4 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)localClientNum;
     }
-    pcVar6 = va("Tweens allocated: %d");
-    fVar5 = 8.0;
-    CG_DrawStringExt(pSVar4,8.0,8.0,pcVar6,&colorWhite,0,1,8.0,0);
-    pcVar6 = va("Tweens created: %d (total), %d (avg over 10 frames)");
-    CG_DrawStringExt(pSVar4,fVar5,16.0,pcVar6,&colorWhite,0,1,fVar5,0);
-    pcVar6 = va("Temp tweens used: %d (total), %d (avg over 10 frames)");
-    CG_DrawStringExt(pSVar4,fVar5,24.0,pcVar6,&colorWhite,0,1,fVar5,0);
-    pcVar6 = va("Temp tweens upgraded: %d (total), %d (avg over 10 frames)");
-    CG_DrawStringExt(pSVar4,fVar5,32.0,pcVar6,&colorWhite,0,1,fVar5,0);
+    pcVar3 = va("Tweens allocated: %d");
+    x = 8.0;
+    CG_DrawStringExt(scrPlace,8.0,8.0,pcVar3,&colorWhite,0,1,8.0,0);
+    pcVar3 = va("Tweens created: %d (total), %d (avg over 10 frames)");
+    CG_DrawStringExt(scrPlace,x,16.0,pcVar3,&colorWhite,0,1,x,0);
+    pcVar3 = va("Temp tweens used: %d (total), %d (avg over 10 frames)");
+    CG_DrawStringExt(scrPlace,x,24.0,pcVar3,&colorWhite,0,1,x,0);
+    pcVar3 = va("Temp tweens upgraded: %d (total), %d (avg over 10 frames)");
+    CG_DrawStringExt(scrPlace,x,32.0,pcVar3,&colorWhite,0,1,x,0);
   }
   return;
 }

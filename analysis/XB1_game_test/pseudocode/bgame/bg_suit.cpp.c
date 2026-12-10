@@ -51,10 +51,10 @@ void __cdecl BG_ClearSuits(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-SuitDef * __cdecl BG_GetSuitDef(int param_1)
+SuitDef * __cdecl BG_GetSuitDef(int suitIndex)
 
 {
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)suitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,
@@ -66,12 +66,12 @@ SuitDef * __cdecl BG_GetSuitDef(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"(s_bgSuitsInitialized)","%s");
   }
-  if (s_suitDefs[param_1] == (SuitDef *)0x0) {
+  if (s_suitDefs[suitIndex] == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(s_suitDefs[suitIndex])","%s");
   }
-  return s_suitDefs[param_1];
+  return s_suitDefs[suitIndex];
 }
 
 
@@ -110,36 +110,36 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl BG_LoadSuit(uint param_1,char *param_2)
+void __cdecl BG_LoadSuit(uint suitIndex,char *suitName)
 
 {
   SuitDef *pSVar1;
   
-  if (0x3f < param_1) {
+  if (0x3f < suitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x28,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( suitIndex ) < (unsigned)( ( sizeof( *array_counter( s_suitDefs ) ) + 0 ) )"
                        ,"suitIndex doesn\'t index ARRAY_COUNT( s_suitDefs )\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (suitName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(suitName)","%s");
   }
   pSVar1 = (SuitDef *)0x0;
   if (!s_bgSuitsInitialized) {
-    if (param_1 != 0) {
+    if (suitIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x2d,
                          ASSERT_TYPE_ASSERT,"( suitIndex ) == ( 0 )","%s == %s\n\t%i, %i");
     }
     s_bgSuitsInitialized = true;
   }
-  if (*param_2 != '\0') {
-    pSVar1 = Suit_Register(param_2);
+  if (*suitName != '\0') {
+    pSVar1 = Suit_Register(suitName);
   }
-  s_suitDefs[param_1] = pSVar1;
+  s_suitDefs[suitIndex] = pSVar1;
   return;
 }
 
@@ -153,26 +153,26 @@ void __cdecl BG_LoadSuit(uint param_1,char *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-void __cdecl BG_SetSuit(BgHandler *param_1,playerState_s *param_2,int param_3)
+void __cdecl BG_SetSuit(BgHandler *handler,playerState_s *ps,int suitIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   uint uVar3;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((uint)param_3 < 0x40) {
-    if (param_2->suitIndex != param_3) {
-      param_2->suitIndex = param_3;
+  if ((uint)suitIndex < 0x40) {
+    if (ps->suitIndex != suitIndex) {
+      ps->suitIndex = suitIndex;
       bVar2 = Com_GameMode_SupportsFeature(SUIT_MP_VIEWHEIGHT_FIX);
       if (bVar2) {
-        param_2->viewHeightTarget = 0;
-        param_2->viewHeightCurrent = 0.0;
-        param_2->viewHeightLerpTarget = 0;
+        ps->viewHeightTarget = 0;
+        ps->viewHeightCurrent = 0.0;
+        ps->viewHeightLerpTarget = 0;
         pdVar1 = DVARBOOL_killswitch_suit_change_view_height_stuck_fix_enabled;
         if (DVARBOOL_killswitch_suit_change_view_height_stuck_fix_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -183,27 +183,27 @@ void __cdecl BG_SetSuit(BgHandler *param_1,playerState_s *param_2,int param_3)
         Dvar_CheckFrontendServerThread
                   (DVARBOOL_killswitch_suit_change_view_height_stuck_fix_enabled);
         if ((pdVar1->current).enabled != false) {
-          param_2->viewHeightLerpTime = 0;
+          ps->viewHeightLerpTime = 0;
         }
       }
       bVar2 = PlayerASM_IsEnabled();
       if (bVar2) {
         bVar2 = PlayerASM_IsEnabled();
         if ((bVar2) && (bVar2 = PlayerASM_IsConnectingPaths(), !bVar2)) {
-          (param_2->animState).animSet = 0;
-          (param_2->animState).slot[0].m_Timer = 0;
-          *(undefined8 *)&(param_2->animState).slot[0].packedAnim = 0;
-          (param_2->animState).slot[1].packedAnim = 0;
-          uVar3 = BG_PlayerASM_GetAnimsetIndexBySuit(param_2->suitIndex);
-          (param_2->animState).animSet = uVar3;
+          (ps->animState).animSet = 0;
+          (ps->animState).slot[0].m_Timer = 0;
+          *(undefined8 *)&(ps->animState).slot[0].packedAnim = 0;
+          (ps->animState).slot[1].packedAnim = 0;
+          uVar3 = BG_PlayerASM_GetAnimsetIndexBySuit(ps->suitIndex);
+          (ps->animState).animSet = uVar3;
         }
       }
       else {
-        param_2->legsTimer = 0;
-        param_2->legsAnim = 0;
-        param_2->torsoTimer = 0;
-        param_2->torsoAnim = 0;
-        BG_AnimScriptAnimation(param_1,param_2,AISTATE_COMBAT,ANIM_MT_IDLE,1,0);
+        ps->legsTimer = 0;
+        ps->legsAnim = 0;
+        ps->torsoTimer = 0;
+        ps->torsoAnim = 0;
+        BG_AnimScriptAnimation(handler,ps,AISTATE_COMBAT,ANIM_MT_IDLE,1,0);
       }
     }
     return;
@@ -219,10 +219,10 @@ void __cdecl BG_SetSuit(BgHandler *param_1,playerState_s *param_2,int param_3)
 // 140317470  BG_Suit_InitAssets  (bgame/bg_suit.cpp:95)
 // global s_bgSuitsInitialized 148bad490 HighGlobal bool (1)
 
-void __cdecl BG_Suit_InitAssets(bool param_1)
+void __cdecl BG_Suit_InitAssets(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     NetConstStrings_CallForAllSuitStrings(BG_LoadSuit);
     s_bgSuitsInitialized = true;
     return;
@@ -294,18 +294,18 @@ void __cdecl BG_Suit_MyChanges(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-SuitAnimType __cdecl BG_GetSuitAnimType(int param_1)
+SuitAnimType __cdecl BG_GetSuitAnimType(int suitIndex)
 
 {
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)suitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x86,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( suitIndex ) < (unsigned)( ( sizeof( *array_counter( s_suitDefs ) ) + 0 ) )"
                        ,"suitIndex doesn\'t index ARRAY_COUNT( s_suitDefs )\n\t%i not in [0, %i)");
   }
-  if (s_suitDefs[param_1] != (SuitDef *)0x0) {
-    return s_suitDefs[param_1]->suitAnimType;
+  if (s_suitDefs[suitIndex] != (SuitDef *)0x0) {
+    return s_suitDefs[suitIndex]->suitAnimType;
   }
   return ANIM_SUIT_INVALID;
 }
@@ -331,18 +331,18 @@ SuitAnimType __cdecl BG_GetSuitAnimType(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uchar __cdecl BG_GetSuitFacialAnimType(int param_1)
+uchar __cdecl BG_GetSuitFacialAnimType(int suitIndex)
 
 {
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)suitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( suitIndex ) < (unsigned)( ( sizeof( *array_counter( s_suitDefs ) ) + 0 ) )"
                        ,"suitIndex doesn\'t index ARRAY_COUNT( s_suitDefs )\n\t%i not in [0, %i)");
   }
-  if (s_suitDefs[param_1] != (SuitDef *)0x0) {
-    return s_suitDefs[param_1]->facialAnimType;
+  if (s_suitDefs[suitIndex] != (SuitDef *)0x0) {
+    return s_suitDefs[suitIndex]->facialAnimType;
   }
   return '\0';
 }
@@ -369,7 +369,7 @@ uchar __cdecl BG_GetSuitFacialAnimType(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl BG_GetSuitMaxFacialTypes(SuitDef **param_1)
+int __cdecl BG_GetSuitMaxFacialTypes(SuitDef **outSuit)
 
 {
   uint uVar1;
@@ -383,119 +383,119 @@ int __cdecl BG_GetSuitMaxFacialTypes(SuitDef **param_1)
                        ASSERT_TYPE_ASSERT,"(s_bgSuitsInitialized)","%s");
   }
   uVar3 = 0xffffffff;
-  *param_1 = (SuitDef *)0x0;
+  *outSuit = (SuitDef *)0x0;
   uVar4 = 2;
   do {
     pSVar2 = s_suitDefs[uVar4 - 2];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 - 1];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 1];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 2];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 3];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 4];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 5];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 6];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 7];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 8];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 9];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 10];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 0xb];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 0xc];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     pSVar2 = s_suitDefs[uVar4 + 0xd];
     if ((pSVar2 != (SuitDef *)0x0) && (pSVar2->animsetAsset != (Animset *)0x0)) {
       if ((int)uVar3 < (int)(uint)pSVar2->facialAnimType) {
         uVar3 = (uint)pSVar2->facialAnimType;
-        *param_1 = pSVar2;
+        *outSuit = pSVar2;
       }
     }
     uVar1 = uVar4 + 0xe;
@@ -528,17 +528,17 @@ int __cdecl BG_GetSuitMaxFacialTypes(SuitDef **param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-SuitAnimType __cdecl BG_GetSuitAnimIndexFromPS(playerState_s *param_1)
+SuitAnimType __cdecl BG_GetSuitAnimIndexFromPS(playerState_s *ps)
 
 {
   SuitDef *pSVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xb5,
@@ -568,19 +568,19 @@ SuitAnimType __cdecl BG_GetSuitAnimIndexFromPS(playerState_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl BG_Suit_IsRoboticIKEnabled(int param_1)
+bool __cdecl BG_Suit_IsRoboticIKEnabled(int suitIndex)
 
 {
   SuitDef *pSVar1;
   
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)suitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( suitIndex ) < (unsigned)( ( sizeof( *array_counter( s_suitDefs ) ) + 0 ) )"
                        ,"suitIndex doesn\'t index ARRAY_COUNT( s_suitDefs )\n\t%i not in [0, %i)");
   }
-  pSVar1 = BG_GetSuitDef(param_1);
+  pSVar1 = BG_GetSuitDef(suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xc0,
@@ -613,52 +613,51 @@ bool __cdecl BG_Suit_IsRoboticIKEnabled(int param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-CinematicMotionDef * __cdecl
-BG_Suit_GetCinematicMotionDef(playerState_s *param_1,BgWeaponMap *param_2)
+CinematicMotionDef * __cdecl BG_Suit_GetCinematicMotionDef(playerState_s *ps,BgWeaponMap *weaponMap)
 
 {
-  bool bVar1;
-  int iVar2;
-  Weapon *pWVar3;
-  SuitDef *pSVar4;
-  WeaponDef *pWVar5;
-  longlong lVar6;
-  SuitAnimPerWeapClass *pSVar7;
-  SuitAnimPackage *pSVar8;
+  bool isAlternate;
+  int iVar1;
+  Weapon *r_weapon;
+  SuitDef *pSVar2;
+  WeaponDef *pWVar3;
+  longlong lVar4;
+  SuitAnimPerWeapClass *pSVar5;
+  SuitAnimPackage *pSVar6;
   
-  pWVar3 = BG_GetCurrentWeaponForPlayer(param_2,param_1);
-  bVar1 = BG_UsingAlternate(param_1);
-  iVar2 = BG_PlayerDualWielding(param_1);
-  pSVar4 = BG_GetSuitDef(param_1->suitIndex);
-  pWVar5 = BG_WeaponDef(pWVar3,bVar1);
-  if (pSVar4 == (SuitDef *)0x0) {
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_PlayerDualWielding(ps);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
+  pWVar3 = BG_WeaponDef(r_weapon,isAlternate);
+  if (pSVar2 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (pWVar5 != (WeaponDef *)0x0) {
-    if (iVar2 == 1) {
-      pSVar8 = pSVar4->animPackageL;
+  if (pWVar3 != (WeaponDef *)0x0) {
+    if (iVar1 == 1) {
+      pSVar6 = pSVar2->animPackageL;
     }
     else {
-      pSVar8 = pSVar4->animPackage;
+      pSVar6 = pSVar2->animPackage;
     }
-    if (pSVar8 != (SuitAnimPackage *)0x0) {
-      if (pSVar8->animOverrides == (SuitAnimPerWeapClass *)0x0) {
+    if (pSVar6 != (SuitAnimPackage *)0x0) {
+      if (pSVar6->animOverrides == (SuitAnimPerWeapClass *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xe6,
                            ASSERT_TYPE_ASSERT,"(suitAnimPackage->animOverrides)","%s");
       }
-      lVar6 = 5;
-      pSVar7 = pSVar8->animOverrides + 5;
+      lVar4 = 5;
+      pSVar5 = pSVar6->animOverrides + 5;
       do {
-        if ((((uint)pSVar7->weapClasses >> (pWVar5->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0)
-           || (lVar6 == 0)) {
-          return pSVar7->cinematicMotion;
+        if ((((uint)pSVar5->weapClasses >> (pWVar3->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0)
+           || (lVar4 == 0)) {
+          return pSVar5->cinematicMotion;
         }
-        pSVar7 = pSVar7 + -1;
-        lVar6 = lVar6 + -1;
-      } while (-1 < lVar6);
+        pSVar5 = pSVar5 + -1;
+        lVar4 = lVar4 + -1;
+      } while (-1 < lVar4);
     }
     return (CinematicMotionDef *)0x0;
   }
@@ -689,8 +688,8 @@ BG_Suit_GetCinematicMotionDef(playerState_s *param_1,BgWeaponMap *param_2)
 
 bool __cdecl
 BG_Suit_GetAnimOverrideEntry
-          (WeaponDef *param_1,SuitAnimPackage *param_2,weapAnimFiles_t param_3,
-          SuitAnimEntry **param_4)
+          (WeaponDef *weapDef,SuitAnimPackage *suitAnimPackage,weapAnimFiles_t anim,
+          SuitAnimEntry **outSuitAnimEntry)
 
 {
   uint uVar1;
@@ -698,33 +697,33 @@ BG_Suit_GetAnimOverrideEntry
   SuitAnimPerWeapClass *pSVar3;
   longlong lVar4;
   
-  if (param_1 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_2 == (SuitAnimPackage *)0x0) {
+  if (suitAnimPackage == (SuitAnimPackage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"(suitAnimPackage)","%s");
   }
-  if (param_4 == (SuitAnimEntry **)0x0) {
+  if (outSuitAnimEntry == (SuitAnimEntry **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"(outSuitAnimEntry)","%s");
   }
-  *param_4 = (SuitAnimEntry *)0x0;
-  if (param_2->animOverrides != (SuitAnimPerWeapClass *)0x0) {
+  *outSuitAnimEntry = (SuitAnimEntry *)0x0;
+  if (suitAnimPackage->animOverrides != (SuitAnimPerWeapClass *)0x0) {
     lVar4 = 5;
-    pSVar3 = param_2->animOverrides + 5;
+    pSVar3 = suitAnimPackage->animOverrides + 5;
     do {
-      if ((((uint)pSVar3->weapClasses >> (param_1->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0)
+      if ((((uint)pSVar3->weapClasses >> (weapDef->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0)
          || (lVar4 == 0)) {
         uVar2 = 0;
         if (pSVar3->numAnims != 0) {
           do {
-            if (pSVar3->anims[uVar2].animType == param_3) {
-              *param_4 = pSVar3->anims + uVar2;
+            if (pSVar3->anims[uVar2].animType == anim) {
+              *outSuitAnimEntry = pSVar3->anims + uVar2;
               return true;
             }
             uVar1 = (int)uVar2 + 1;
@@ -766,22 +765,21 @@ BG_Suit_GetAnimOverrideEntry
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-SuitAnimPackage * __cdecl
-BG_Suit_GetAnimPackageWithDemeanor(playerState_s *param_1,SuitDef *param_2)
+SuitAnimPackage * __cdecl BG_Suit_GetAnimPackageWithDemeanor(playerState_s *ps,SuitDef *suitDef)
 
 {
   bool bVar1;
   DemeanorStateType DVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 != (SuitDef *)0x0) {
+  if (suitDef != (SuitDef *)0x0) {
     bVar1 = Com_GameMode_SupportsFeature(DEMEANOR_SYSTEM);
     if (bVar1) {
-      DVar2 = BG_Demeanor_GetTargetState(param_1);
+      DVar2 = BG_Demeanor_GetTargetState(ps);
       if (DEMEANOR_STATE_SAFE < DVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x124,
@@ -790,16 +788,16 @@ BG_Suit_GetAnimPackageWithDemeanor(playerState_s *param_1,SuitDef *param_2)
                            "demeanorState doesn\'t index DEMEANOR_STATE_NUM\n\t%i not in [0, %i)");
       }
       if (DVar2 == DEMEANOR_STATE_RELAXED) {
-        if (param_2->animPackageRelaxed != (SuitAnimPackage *)0x0) {
-          return param_2->animPackageRelaxed;
+        if (suitDef->animPackageRelaxed != (SuitAnimPackage *)0x0) {
+          return suitDef->animPackageRelaxed;
         }
       }
       else if ((DVar2 == DEMEANOR_STATE_SAFE) &&
-              (param_2->animPackageSafe != (SuitAnimPackage *)0x0)) {
-        return param_2->animPackageSafe;
+              (suitDef->animPackageSafe != (SuitAnimPackage *)0x0)) {
+        return suitDef->animPackageSafe;
       }
     }
-    return param_2->animPackage;
+    return suitDef->animPackage;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x11f,
@@ -826,26 +824,27 @@ BG_Suit_GetAnimPackageWithDemeanor(playerState_s *param_1,SuitDef *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 Gesture * __cdecl
-BG_Suit_GetGestureInternal(WeaponDef *param_1,gestureAnimType_t param_2,SuitAnimPackage *param_3)
+BG_Suit_GetGestureInternal
+          (WeaponDef *weapDef,gestureAnimType_t gestureAnimType,SuitAnimPackage *suitAnimPackage)
 
 {
   uint uVar1;
   uint *puVar2;
   longlong lVar3;
   
-  if (param_3->animOverrides == (SuitAnimPerWeapClass *)0x0) {
+  if (suitAnimPackage->animOverrides == (SuitAnimPerWeapClass *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(suitAnimPackage->animOverrides)","%s");
   }
   lVar3 = 5;
-  puVar2 = &param_3->animOverrides[5].numGestures;
+  puVar2 = &suitAnimPackage->animOverrides[5].numGestures;
   do {
-    if (((puVar2[-3] >> (param_1->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0) || (lVar3 == 0)) {
+    if (((puVar2[-3] >> (weapDef->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0) || (lVar3 == 0)) {
       uVar1 = 0;
       if (*puVar2 != 0) {
         do {
-          if (param_2 == (*(SuitGestureEntry **)(puVar2 + -2))[uVar1].gestureAnimType) {
+          if (gestureAnimType == (*(SuitGestureEntry **)(puVar2 + -2))[uVar1].gestureAnimType) {
             return (*(SuitGestureEntry **)(puVar2 + -2))[uVar1].gesture;
           }
           uVar1 = uVar1 + 1;
@@ -883,60 +882,60 @@ BG_Suit_GetGestureInternal(WeaponDef *param_1,gestureAnimType_t param_2,SuitAnim
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 Gesture * __cdecl
-BG_Suit_GetGesture(playerState_s *param_1,PlayerHandIndex param_2,Weapon *param_3,bool param_4,
-                  bool param_5,gestureAnimType_t param_6)
+BG_Suit_GetGesture(playerState_s *ps,PlayerHandIndex hand,Weapon *r_weapon,bool isAlternate,
+                  bool isDualWielding,gestureAnimType_t gestureAnimType)
 
 {
-  SuitDef *pSVar1;
-  WeaponDef *pWVar2;
-  Gesture *pGVar3;
-  SuitAnimPackage *pSVar4;
+  SuitDef *suitDef;
+  WeaponDef *weapDef;
+  Gesture *pGVar1;
+  SuitAnimPackage *suitAnimPackage;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (0x34 < param_6 - GESTUREANIMTYPE_BEGIN) {
+  if (0x34 < gestureAnimType - GESTUREANIMTYPE_BEGIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x153,
                        ASSERT_TYPE_ASSERT,
                        "(gestureAnimType >= GESTUREANIMTYPE_BEGIN && gestureAnimType < GESTUREANIMTYPE_NUM)"
                        ,"%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
-  pWVar2 = BG_WeaponDef(param_3,param_4);
-  if (pSVar1 == (SuitDef *)0x0) {
+  suitDef = BG_GetSuitDef(ps->suitIndex);
+  weapDef = BG_WeaponDef(r_weapon,isAlternate);
+  if (suitDef == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (pWVar2 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_5) {
-    if (param_2 == WEAPON_HAND_LEFT) {
-      if (pSVar1->animPackageL == (SuitAnimPackage *)0x0) goto LAB_140316da6;
-      pGVar3 = BG_Suit_GetGestureInternal(pWVar2,param_6,pSVar1->animPackageL);
+  if (isDualWielding) {
+    if (hand == WEAPON_HAND_LEFT) {
+      if (suitDef->animPackageL == (SuitAnimPackage *)0x0) goto LAB_140316da6;
+      pGVar1 = BG_Suit_GetGestureInternal(weapDef,gestureAnimType,suitDef->animPackageL);
     }
     else {
-      if ((param_2 != WEAPON_HAND_DEFAULT) || (pSVar1->animPackageR == (SuitAnimPackage *)0x0))
+      if ((hand != WEAPON_HAND_DEFAULT) || (suitDef->animPackageR == (SuitAnimPackage *)0x0))
       goto LAB_140316da6;
-      pGVar3 = BG_Suit_GetGestureInternal(pWVar2,param_6,pSVar1->animPackageR);
+      pGVar1 = BG_Suit_GetGestureInternal(weapDef,gestureAnimType,suitDef->animPackageR);
     }
-    if (pGVar3 != (Gesture *)0x0) {
-      return pGVar3;
+    if (pGVar1 != (Gesture *)0x0) {
+      return pGVar1;
     }
   }
 LAB_140316da6:
-  pSVar4 = BG_Suit_GetAnimPackageWithDemeanor(param_1,pSVar1);
-  pGVar3 = (Gesture *)0x0;
-  if (pSVar4 != (SuitAnimPackage *)0x0) {
-    pGVar3 = BG_Suit_GetGestureInternal(pWVar2,param_6,pSVar4);
+  suitAnimPackage = BG_Suit_GetAnimPackageWithDemeanor(ps,suitDef);
+  pGVar1 = (Gesture *)0x0;
+  if (suitAnimPackage != (SuitAnimPackage *)0x0) {
+    pGVar1 = BG_Suit_GetGestureInternal(weapDef,gestureAnimType,suitAnimPackage);
   }
-  return pGVar3;
+  return pGVar1;
 }
 
 
@@ -951,46 +950,46 @@ LAB_140316da6:
 
 bool __cdecl
 BG_Suit_GetAnimFootstepInfo_Proto
-          (playerState_s *param_1,BgHandler *param_2,BgWeaponMap *param_3,FootstepAnimType param_4,
-          FootstepInfo *param_5)
+          (playerState_s *ps,BgHandler *handler,BgWeaponMap *weaponMap,
+          FootstepAnimType footstepIndex,FootstepInfo *outInfo)
 
 {
   bool bVar1;
   int iVar2;
-  weapAnimFiles_t wVar3;
-  Weapon *pWVar4;
-  longlong lVar5;
-  XAnimParts *pXVar6;
-  bool bVar7;
+  weapAnimFiles_t eWeaponAnim;
+  Weapon *r_weapon;
+  longlong lVar3;
+  XAnimParts *pXVar4;
+  bool isDualWielding;
   Gesture *local_res8;
   bool local_res20 [8];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (FOOTSTEP_ANIM_WALLRUN_R_AKIMBO_GESTURE < param_4) {
+  if (FOOTSTEP_ANIM_WALLRUN_R_AKIMBO_GESTURE < footstepIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( footstepIndex ) < (unsigned)( FOOTSTEP_ANIM_COUNT )",
                        "footstepIndex doesn\'t index FOOTSTEP_ANIM_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_5 == (FootstepInfo *)0x0) {
+  if (outInfo == (FootstepInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
   local_res8 = (Gesture *)0x0;
   bVar1 = Com_GameMode_SupportsFeature(DEMEANOR_SYSTEM);
-  if ((bVar1) && (param_4 == FOOTSTEP_ANIM_WALK_ADDITIVE)) {
-    bVar1 = BG_Gesture_GetWalkAnimOverride(param_1,(weapAnimFiles_t *)0x0,&local_res8);
+  if ((bVar1) && (footstepIndex == FOOTSTEP_ANIM_WALK_ADDITIVE)) {
+    bVar1 = BG_Gesture_GetWalkAnimOverride(ps,(weapAnimFiles_t *)0x0,&local_res8);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x189,
@@ -998,52 +997,52 @@ BG_Suit_GetAnimFootstepInfo_Proto
                          "Demeanors are not supported while \'movementAnimProto\' is active.");
     }
   }
-  param_5->animDurationMs = 0;
-  param_5->footstepAnim = (FootstepAnim *)0x0;
-  pWVar4 = BG_GetViewmodelOrOffhandADSSupportWeapon(param_3,param_1,local_res20);
-  iVar2 = BG_PlayerDualWielding(param_1);
-  bVar7 = iVar2 != 0;
-  lVar5 = (**(code **)((longlong)*param_2 + 0x60))(param_2,param_1);
-  wVar3 = BG_GetAnimForFootsteps(param_4);
-  pXVar6 = BG_WeaponGetAnimParts(param_1,WEAPON_HAND_LEFT,local_res20[0],wVar3,param_2);
+  outInfo->animDurationMs = 0;
+  outInfo->footstepAnim = (FootstepAnim *)0x0;
+  r_weapon = BG_GetViewmodelOrOffhandADSSupportWeapon(weaponMap,ps,local_res20);
+  iVar2 = BG_PlayerDualWielding(ps);
+  isDualWielding = iVar2 != 0;
+  lVar3 = (**(code **)((longlong)*handler + 0x60))(handler,ps);
+  eWeaponAnim = BG_GetAnimForFootsteps(footstepIndex);
+  pXVar4 = BG_WeaponGetAnimParts(ps,WEAPON_HAND_LEFT,local_res20[0],eWeaponAnim,handler);
   bVar1 = false;
-  if (pXVar6 != (XAnimParts *)0x0) {
-    param_5->footstepAnim = (FootstepAnim *)((longlong)(int)param_4 * 0x204 + 0x26e0 + lVar5);
-    if (wVar3 == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_START) {
-      iVar2 = BG_MoveCycleWalkTime(param_1,pWVar4,local_res20[0],bVar7);
-      param_5->animDurationMs = iVar2;
+  if (pXVar4 != (XAnimParts *)0x0) {
+    outInfo->footstepAnim = (FootstepAnim *)((longlong)(int)footstepIndex * 0x204 + 0x26e0 + lVar3);
+    if (eWeaponAnim == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_START) {
+      iVar2 = BG_MoveCycleWalkTime(ps,r_weapon,local_res20[0],isDualWielding);
+      outInfo->animDurationMs = iVar2;
       if (iVar2 < 1) {
         iVar2 = 0x1a2;
         goto LAB_140316018;
       }
     }
-    else if (wVar3 == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_JOG) {
-      iVar2 = BG_MoveCycleJogTime(param_1,pWVar4,local_res20[0],bVar7);
-      param_5->animDurationMs = iVar2;
+    else if (eWeaponAnim == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_JOG) {
+      iVar2 = BG_MoveCycleJogTime(ps,r_weapon,local_res20[0],isDualWielding);
+      outInfo->animDurationMs = iVar2;
       if (iVar2 < 1) {
         iVar2 = 0x1a7;
         goto LAB_140316018;
       }
     }
-    else if (wVar3 == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_SPRINT) {
-      iVar2 = BG_MoveCycleSprintTime(param_1,pWVar4,local_res20[0],bVar7);
-      param_5->animDurationMs = iVar2;
+    else if (eWeaponAnim == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_SPRINT) {
+      iVar2 = BG_MoveCycleSprintTime(ps,r_weapon,local_res20[0],isDualWielding);
+      outInfo->animDurationMs = iVar2;
       if (iVar2 < 1) {
         iVar2 = 0x1ac;
         goto LAB_140316018;
       }
     }
-    else if (wVar3 == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_END) {
-      iVar2 = BG_MoveCycleSuperSprintTime(param_1,pWVar4,local_res20[0],bVar7);
-      param_5->animDurationMs = iVar2;
+    else if (eWeaponAnim == WEAP_ANIM_ADDITIVE_MOVE_CYCLE_END) {
+      iVar2 = BG_MoveCycleSuperSprintTime(ps,r_weapon,local_res20[0],isDualWielding);
+      outInfo->animDurationMs = iVar2;
       if (iVar2 < 1) {
         iVar2 = 0x1b1;
         goto LAB_140316018;
       }
     }
-    else if (wVar3 == WEAP_ANIM_ADDITIVE_CRAWL_LOOP) {
-      iVar2 = BG_CrawlLoopTime(param_1,pWVar4,local_res20[0],bVar7);
-      param_5->animDurationMs = iVar2;
+    else if (eWeaponAnim == WEAP_ANIM_ADDITIVE_CRAWL_LOOP) {
+      iVar2 = BG_CrawlLoopTime(ps,r_weapon,local_res20[0],isDualWielding);
+      outInfo->animDurationMs = iVar2;
       if (iVar2 < 1) {
         iVar2 = 0x1b6;
 LAB_140316018:
@@ -1053,8 +1052,8 @@ LAB_140316018:
       }
     }
     else {
-      iVar2 = (int)(((float)pXVar6->numframes / pXVar6->framerate) * 1000.0);
-      param_5->animDurationMs = iVar2;
+      iVar2 = (int)(((float)pXVar4->numframes / pXVar4->framerate) * 1000.0);
+      outInfo->animDurationMs = iVar2;
       if (iVar2 < 1) {
         iVar2 = 0x1bb;
         goto LAB_140316018;
@@ -1094,8 +1093,8 @@ LAB_140316018:
 
 bool __cdecl
 BG_Suit_GetAnimFootstepInfo
-          (playerState_s *param_1,BgHandler *param_2,BgWeaponMap *param_3,FootstepAnimType param_4,
-          FootstepInfo *param_5)
+          (playerState_s *ps,BgHandler *handler,BgWeaponMap *weaponMap,
+          FootstepAnimType footstepIndex,FootstepInfo *outInfo)
 
 {
   bool bVar1;
@@ -1103,37 +1102,37 @@ BG_Suit_GetAnimFootstepInfo
   bool bVar3;
   bool bVar4;
   int iVar5;
-  gestureAnimType_t gVar6;
-  Weapon *pWVar7;
-  longlong lVar8;
-  XAnimParts *pXVar9;
-  FootstepAnim *pFVar10;
-  SuitDef *pSVar11;
-  WeaponDef *pWVar12;
-  Gesture *pGVar13;
-  SuitAnimPackage *pSVar14;
-  bool bVar15;
+  gestureAnimType_t gestureAnimType;
+  Weapon *r_weapon;
+  longlong lVar6;
+  XAnimParts *pXVar7;
+  FootstepAnim *pFVar8;
+  SuitDef *suitDef;
+  WeaponDef *weapDef;
+  Gesture *pGVar9;
+  SuitAnimPackage *suitAnimPackage;
+  bool isDualWielding;
   Gesture *local_res8;
   
   pdVar2 = DCONST_DVARMPBOOL_movementAnimProto;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1c5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1c6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (FOOTSTEP_ANIM_WALLRUN_R_AKIMBO_GESTURE < param_4) {
+  if (FOOTSTEP_ANIM_WALLRUN_R_AKIMBO_GESTURE < footstepIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( footstepIndex ) < (unsigned)( FOOTSTEP_ANIM_COUNT )",
                        "footstepIndex doesn\'t index FOOTSTEP_ANIM_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_5 == (FootstepInfo *)0x0) {
+  if (outInfo == (FootstepInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1c8,
                        ASSERT_TYPE_ASSERT,"(outInfo)","%s");
@@ -1146,16 +1145,16 @@ BG_Suit_GetAnimFootstepInfo
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_movementAnimProto);
   if ((pdVar2->current).enabled != false) {
-    bVar3 = BG_Suit_GetAnimFootstepInfo_Proto(param_1,param_2,param_3,param_4,param_5);
+    bVar3 = BG_Suit_GetAnimFootstepInfo_Proto(ps,handler,weaponMap,footstepIndex,outInfo);
     return bVar3;
   }
-  pWVar7 = BG_GetViewmodelWeapon(param_3,param_1);
-  bVar3 = BG_UsingAlternate(param_1);
-  iVar5 = BG_PlayerDualWielding(param_1);
-  bVar15 = iVar5 != 0;
+  r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  bVar3 = BG_UsingAlternate(ps);
+  iVar5 = BG_PlayerDualWielding(ps);
+  isDualWielding = iVar5 != 0;
   bVar4 = Com_GameMode_SupportsFeature(DEMEANOR_SYSTEM);
-  if (((bVar4) && (param_4 == FOOTSTEP_ANIM_WALK_ADDITIVE)) &&
-     (bVar4 = BG_Gesture_GetWalkAnimOverride(param_1,(weapAnimFiles_t *)0x0,&local_res8), bVar4)) {
+  if (((bVar4) && (footstepIndex == FOOTSTEP_ANIM_WALK_ADDITIVE)) &&
+     (bVar4 = BG_Gesture_GetWalkAnimOverride(ps,(weapAnimFiles_t *)0x0,&local_res8), bVar4)) {
     bVar4 = true;
 LAB_140315833:
     bVar1 = true;
@@ -1163,77 +1162,77 @@ LAB_140315833:
   else {
     bVar4 = false;
     bVar1 = false;
-    if (8 < (int)param_4) goto LAB_140315833;
+    if (8 < (int)footstepIndex) goto LAB_140315833;
   }
-  param_5->animDurationMs = 0;
-  param_5->footstepAnim = (FootstepAnim *)0x0;
-  lVar8 = (**(code **)((longlong)*param_2 + 0x60))(param_2,param_1);
-  gVar6 = BG_GetAnimForFootsteps(param_4);
+  outInfo->animDurationMs = 0;
+  outInfo->footstepAnim = (FootstepAnim *)0x0;
+  lVar6 = (**(code **)((longlong)*handler + 0x60))(handler,ps);
+  gestureAnimType = BG_GetAnimForFootsteps(footstepIndex);
   if (bVar1) {
     if (bVar4) {
       iVar5 = BG_Gesture_GetWalkAnimDuration(local_res8);
-      param_5->animDurationMs = iVar5;
-      pFVar10 = BG_Gesture_GetWalkFootstepInfo(local_res8);
-      param_5->footstepAnim = pFVar10;
+      outInfo->animDurationMs = iVar5;
+      pFVar8 = BG_Gesture_GetWalkFootstepInfo(local_res8);
+      outInfo->footstepAnim = pFVar8;
       return true;
     }
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x152,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0x34 < gVar6 - GESTUREANIMTYPE_BEGIN) {
+    if (0x34 < gestureAnimType - GESTUREANIMTYPE_BEGIN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x153,
                          ASSERT_TYPE_ASSERT,
                          "(gestureAnimType >= GESTUREANIMTYPE_BEGIN && gestureAnimType < GESTUREANIMTYPE_NUM)"
                          ,"%s");
     }
-    pSVar11 = BG_GetSuitDef(param_1->suitIndex);
-    pWVar12 = BG_WeaponDef(pWVar7,bVar3);
-    if (pSVar11 == (SuitDef *)0x0) {
+    suitDef = BG_GetSuitDef(ps->suitIndex);
+    weapDef = BG_WeaponDef(r_weapon,bVar3);
+    if (suitDef == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x15a,
                          ASSERT_TYPE_ASSERT,"(suitDef)","%s");
     }
-    if (pWVar12 == (WeaponDef *)0x0) {
+    if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x15b,
                          ASSERT_TYPE_ASSERT,"(weapDef)","%s");
     }
-    if (((!bVar15) || (pSVar11->animPackageL == (SuitAnimPackage *)0x0)) ||
-       (pGVar13 = BG_Suit_GetGestureInternal(pWVar12,gVar6,pSVar11->animPackageL),
-       pGVar13 == (Gesture *)0x0)) {
-      pSVar14 = BG_Suit_GetAnimPackageWithDemeanor(param_1,pSVar11);
-      if (pSVar14 == (SuitAnimPackage *)0x0) {
+    if (((!isDualWielding) || (suitDef->animPackageL == (SuitAnimPackage *)0x0)) ||
+       (pGVar9 = BG_Suit_GetGestureInternal(weapDef,gestureAnimType,suitDef->animPackageL),
+       pGVar9 == (Gesture *)0x0)) {
+      suitAnimPackage = BG_Suit_GetAnimPackageWithDemeanor(ps,suitDef);
+      if (suitAnimPackage == (SuitAnimPackage *)0x0) {
         return false;
       }
-      pGVar13 = BG_Suit_GetGestureInternal(pWVar12,gVar6,pSVar14);
-      if (pGVar13 == (Gesture *)0x0) {
+      pGVar9 = BG_Suit_GetGestureInternal(weapDef,gestureAnimType,suitAnimPackage);
+      if (pGVar9 == (Gesture *)0x0) {
         return false;
       }
     }
-    pXVar9 = *pGVar13->anims;
+    pXVar7 = *pGVar9->anims;
   }
   else {
-    pXVar9 = BG_WeaponGetAnimParts(param_1,WEAPON_HAND_LEFT,bVar3,gVar6,param_2);
+    pXVar7 = BG_WeaponGetAnimParts(ps,WEAPON_HAND_LEFT,bVar3,gestureAnimType,handler);
   }
-  if (pXVar9 == (XAnimParts *)0x0) {
+  if (pXVar7 == (XAnimParts *)0x0) {
     return false;
   }
-  iVar5 = (int)(((float)pXVar9->numframes / pXVar9->framerate) * 1000.0);
-  param_5->animDurationMs = iVar5;
+  iVar5 = (int)(((float)pXVar7->numframes / pXVar7->framerate) * 1000.0);
+  outInfo->animDurationMs = iVar5;
   if (iVar5 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(outInfo->animDurationMs > 0)","%s");
   }
-  param_5->footstepAnim = (FootstepAnim *)((longlong)(int)param_4 * 0x204 + 0x26e0 + lVar8);
+  outInfo->footstepAnim = (FootstepAnim *)((longlong)(int)footstepIndex * 0x204 + 0x26e0 + lVar6);
   if (!bVar1) {
-    iVar5 = BG_GetAnimForFootsteps(param_4);
+    iVar5 = BG_GetAnimForFootsteps(footstepIndex);
     if ((iVar5 == 0x5f) || (iVar5 == 0x153)) {
-      iVar5 = BG_SprintLoopTime(param_1,pWVar7,bVar3,bVar15);
-      param_5->animDurationMs = iVar5;
+      iVar5 = BG_SprintLoopTime(ps,r_weapon,bVar3,isDualWielding);
+      outInfo->animDurationMs = iVar5;
       if (iVar5 < 1) {
         iVar5 = 0x20a;
 LAB_140315b61:
@@ -1243,24 +1242,24 @@ LAB_140315b61:
       }
     }
     else if (iVar5 == 0x49) {
-      iVar5 = BG_WalkLoopTime(param_1,pWVar7,bVar3,bVar15);
-      param_5->animDurationMs = iVar5;
+      iVar5 = BG_WalkLoopTime(ps,r_weapon,bVar3,isDualWielding);
+      outInfo->animDurationMs = iVar5;
       if (iVar5 < 1) {
         iVar5 = 0x20f;
         goto LAB_140315b61;
       }
     }
     else if (iVar5 == 0x4e) {
-      iVar5 = BG_GungHoSprintLoopTime(param_1,pWVar7,bVar3,bVar15);
-      param_5->animDurationMs = iVar5;
+      iVar5 = BG_GungHoSprintLoopTime(ps,r_weapon,bVar3,isDualWielding);
+      outInfo->animDurationMs = iVar5;
       if (iVar5 < 1) {
         iVar5 = 0x214;
         goto LAB_140315b61;
       }
     }
     else if (iVar5 == 0x6e) {
-      iVar5 = BG_CrawlLoopTime(param_1,pWVar7,bVar3,bVar15);
-      param_5->animDurationMs = iVar5;
+      iVar5 = BG_CrawlLoopTime(ps,r_weapon,bVar3,isDualWielding);
+      outInfo->animDurationMs = iVar5;
       if (iVar5 < 1) {
         iVar5 = 0x219;
         goto LAB_140315b61;
@@ -1297,43 +1296,43 @@ LAB_140315b61:
 
 bool __cdecl
 BG_Suit_ShouldUseSuitAnim
-          (playerState_s *param_1,Weapon *param_2,bool param_3,bool param_4,weapAnimFiles_t param_5,
-          weapAnimFiles_t param_6)
+          (playerState_s *ps,Weapon *weapon,bool isAlternate,bool isDualWielding,
+          weapAnimFiles_t weapAnim,weapAnimFiles_t suitAnim)
 
 {
   bool bVar1;
   SuitDef *pSVar2;
-  WeaponDef *pWVar3;
-  SuitAnimPackage *pSVar4;
+  WeaponDef *weapDef;
+  SuitAnimPackage *suitAnimPackage;
   SuitAnimEntry *local_res8;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar2 = BG_GetSuitDef(param_1->suitIndex);
-  pWVar3 = BG_WeaponDef(param_2,param_3);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
+  weapDef = BG_WeaponDef(weapon,isAlternate);
   if (pSVar2 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (pWVar3 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x22c,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_4) {
-    pSVar4 = pSVar2->animPackageL;
+  if (isDualWielding) {
+    suitAnimPackage = pSVar2->animPackageL;
   }
   else {
-    pSVar4 = pSVar2->animPackage;
+    suitAnimPackage = pSVar2->animPackage;
   }
   bVar1 = BG_IsAnimInWeaponPackages
-                    (param_2,param_3,param_4,(param_1->weapCommon).meleeComboSeqIdx,param_5);
-  if (((!bVar1) && (pSVar4 != (SuitAnimPackage *)0x0)) &&
-     (bVar1 = BG_Suit_GetAnimOverrideEntry(pWVar3,pSVar4,param_6,&local_res8), bVar1)) {
+                    (weapon,isAlternate,isDualWielding,(ps->weapCommon).meleeComboSeqIdx,weapAnim);
+  if (((!bVar1) && (suitAnimPackage != (SuitAnimPackage *)0x0)) &&
+     (bVar1 = BG_Suit_GetAnimOverrideEntry(weapDef,suitAnimPackage,suitAnim,&local_res8), bVar1)) {
     return true;
   }
   return false;
@@ -1362,148 +1361,150 @@ BG_Suit_ShouldUseSuitAnim
 
 void __cdecl
 BG_Suit_SetAnimOverride
-          (WeaponDef *param_1,SuitAnimPackage *param_2,XAnimParts **param_3,FootstepAnim *param_4)
+          (WeaponDef *weapDef,SuitAnimPackage *suitAnimPackage,XAnimParts **outXAnims,
+          FootstepAnim *outFootstepAnims)
 
 {
   bool *pbVar1;
-  weapAnimFiles_t wVar2;
-  undefined8 uVar3;
-  CinematicMotionDef *pCVar4;
-  bool *pbVar5;
-  FootstepAnimType FVar6;
-  bool *pbVar7;
-  longlong lVar8;
-  FootstepAnim *pFVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  uint *puVar13;
+  weapAnimFiles_t animIndex;
+  undefined8 uVar2;
+  CinematicMotionDef *pCVar3;
+  bool *pbVar4;
+  FootstepAnimType FVar5;
+  bool *pbVar6;
+  longlong lVar7;
+  FootstepAnim *pFVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  uint *puVar12;
   
-  if (param_1 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_3 != (XAnimParts **)0x0) {
-    if (param_4 == (FootstepAnim *)0x0) {
+  if (outXAnims != (XAnimParts **)0x0) {
+    if (outFootstepAnims == (FootstepAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x24f,
                          ASSERT_TYPE_ASSERT,"(outFootstepAnims)","%s");
     }
-    if (param_2 != (SuitAnimPackage *)0x0) {
-      if (param_2->animOverrides == (SuitAnimPerWeapClass *)0x0) {
+    if (suitAnimPackage != (SuitAnimPackage *)0x0) {
+      if (suitAnimPackage->animOverrides == (SuitAnimPerWeapClass *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",600,
                            ASSERT_TYPE_ASSERT,"(suitAnimOverrides)","%s");
       }
-      lVar12 = 5;
-      puVar13 = &param_2->animOverrides[5].numGestures;
+      lVar11 = 5;
+      puVar12 = &suitAnimPackage->animOverrides[5].numGestures;
       do {
-        if (((puVar13[-3] >> (param_1->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0) ||
-           (lVar12 == 0)) {
-          uVar11 = 0;
-          if (puVar13[-4] != 0) {
+        if (((puVar12[-3] >> (weapDef->weapClass + WEAPCLASS_SNIPER & 0x1f) & 1) != 0) ||
+           (lVar11 == 0)) {
+          uVar10 = 0;
+          if (puVar12[-4] != 0) {
             do {
-              wVar2 = ((SuitAnimPerWeapClass *)(puVar13 + -6))->anims[uVar11].animType;
-              if (param_3[(int)wVar2] == (XAnimParts *)0x0) {
-                param_3[(int)wVar2] = ((SuitAnimPerWeapClass *)(puVar13 + -6))->anims[uVar11].anim;
-                FVar6 = BG_GetFootstepFromAnim(wVar2);
-                if (FVar6 != FOOTSTEP_ANIM_INVALID) {
-                  lVar8 = 4;
-                  pbVar7 = (bool *)(puVar13 + (longlong)(int)FVar6 * 0x81 + 4);
-                  pFVar9 = param_4 + (int)FVar6;
+              animIndex = ((SuitAnimPerWeapClass *)(puVar12 + -6))->anims[uVar10].animType;
+              if (outXAnims[(int)animIndex] == (XAnimParts *)0x0) {
+                outXAnims[(int)animIndex] =
+                     ((SuitAnimPerWeapClass *)(puVar12 + -6))->anims[uVar10].anim;
+                FVar5 = BG_GetFootstepFromAnim(animIndex);
+                if (FVar5 != FOOTSTEP_ANIM_INVALID) {
+                  lVar7 = 4;
+                  pbVar6 = (bool *)(puVar12 + (longlong)(int)FVar5 * 0x81 + 4);
+                  pFVar8 = outFootstepAnims + (int)FVar5;
                   do {
-                    pbVar1 = &pFVar9->step[0xf].isLeft;
-                    uVar3 = *(undefined8 *)pbVar7;
-                    pCVar4 = *(CinematicMotionDef **)(pbVar7 + 8);
-                    pbVar5 = pbVar7 + 0x80;
-                    pFVar9->leftCount = (int)uVar3;
-                    pFVar9->step[0].time = (float)(int)((ulonglong)uVar3 >> 0x20);
-                    *(CinematicMotionDef **)&pFVar9->step[0].isLeft = pCVar4;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x18);
-                    *(undefined8 *)&pFVar9->step[1].isLeft = *(undefined8 *)(pbVar7 + 0x10);
-                    *(undefined8 *)&pFVar9->step[2].isLeft = uVar3;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x28);
-                    *(undefined8 *)&pFVar9->step[3].isLeft = *(undefined8 *)(pbVar7 + 0x20);
-                    *(undefined8 *)&pFVar9->step[4].isLeft = uVar3;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x38);
-                    *(undefined8 *)&pFVar9->step[5].isLeft = *(undefined8 *)(pbVar7 + 0x30);
-                    *(undefined8 *)&pFVar9->step[6].isLeft = uVar3;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x48);
-                    *(undefined8 *)&pFVar9->step[7].isLeft = *(undefined8 *)(pbVar7 + 0x40);
-                    *(undefined8 *)&pFVar9->step[8].isLeft = uVar3;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x58);
-                    *(undefined8 *)&pFVar9->step[9].isLeft = *(undefined8 *)(pbVar7 + 0x50);
-                    *(undefined8 *)&pFVar9->step[10].isLeft = uVar3;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x68);
-                    *(undefined8 *)&pFVar9->step[0xb].isLeft = *(undefined8 *)(pbVar7 + 0x60);
-                    *(undefined8 *)&pFVar9->step[0xc].isLeft = uVar3;
-                    uVar3 = *(undefined8 *)(pbVar7 + 0x78);
-                    *(undefined8 *)&pFVar9->step[0xd].isLeft = *(undefined8 *)(pbVar7 + 0x70);
-                    *(undefined8 *)&pFVar9->step[0xe].isLeft = uVar3;
-                    lVar8 = lVar8 + -1;
-                    pbVar7 = pbVar5;
-                    pFVar9 = (FootstepAnim *)pbVar1;
-                  } while (lVar8 != 0);
-                  *(uint *)pbVar1 = *(uint *)pbVar5;
+                    pbVar1 = &pFVar8->step[0xf].isLeft;
+                    uVar2 = *(undefined8 *)pbVar6;
+                    pCVar3 = *(CinematicMotionDef **)(pbVar6 + 8);
+                    pbVar4 = pbVar6 + 0x80;
+                    pFVar8->leftCount = (int)uVar2;
+                    pFVar8->step[0].time = (float)(int)((ulonglong)uVar2 >> 0x20);
+                    *(CinematicMotionDef **)&pFVar8->step[0].isLeft = pCVar3;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x18);
+                    *(undefined8 *)&pFVar8->step[1].isLeft = *(undefined8 *)(pbVar6 + 0x10);
+                    *(undefined8 *)&pFVar8->step[2].isLeft = uVar2;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x28);
+                    *(undefined8 *)&pFVar8->step[3].isLeft = *(undefined8 *)(pbVar6 + 0x20);
+                    *(undefined8 *)&pFVar8->step[4].isLeft = uVar2;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x38);
+                    *(undefined8 *)&pFVar8->step[5].isLeft = *(undefined8 *)(pbVar6 + 0x30);
+                    *(undefined8 *)&pFVar8->step[6].isLeft = uVar2;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x48);
+                    *(undefined8 *)&pFVar8->step[7].isLeft = *(undefined8 *)(pbVar6 + 0x40);
+                    *(undefined8 *)&pFVar8->step[8].isLeft = uVar2;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x58);
+                    *(undefined8 *)&pFVar8->step[9].isLeft = *(undefined8 *)(pbVar6 + 0x50);
+                    *(undefined8 *)&pFVar8->step[10].isLeft = uVar2;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x68);
+                    *(undefined8 *)&pFVar8->step[0xb].isLeft = *(undefined8 *)(pbVar6 + 0x60);
+                    *(undefined8 *)&pFVar8->step[0xc].isLeft = uVar2;
+                    uVar2 = *(undefined8 *)(pbVar6 + 0x78);
+                    *(undefined8 *)&pFVar8->step[0xd].isLeft = *(undefined8 *)(pbVar6 + 0x70);
+                    *(undefined8 *)&pFVar8->step[0xe].isLeft = uVar2;
+                    lVar7 = lVar7 + -1;
+                    pbVar6 = pbVar4;
+                    pFVar8 = (FootstepAnim *)pbVar1;
+                  } while (lVar7 != 0);
+                  *(uint *)pbVar1 = *(uint *)pbVar4;
                 }
               }
-              uVar10 = (int)uVar11 + 1;
-              uVar11 = (ulonglong)uVar10;
-            } while (uVar10 < puVar13[-4]);
+              uVar9 = (int)uVar10 + 1;
+              uVar10 = (ulonglong)uVar9;
+            } while (uVar9 < puVar12[-4]);
           }
-          uVar11 = 0;
-          if (*puVar13 != 0) {
+          uVar10 = 0;
+          if (*puVar12 != 0) {
             do {
-              FVar6 = BG_GetFootstepFromGesture
-                                ((*(SuitGestureEntry **)(puVar13 + -2))[uVar11].gestureAnimType);
-              if (FVar6 != FOOTSTEP_ANIM_INVALID) {
-                lVar8 = 4;
-                pbVar7 = (bool *)(puVar13 + (longlong)(int)FVar6 * 0x81 + 4);
-                pFVar9 = param_4 + (int)FVar6;
+              FVar5 = BG_GetFootstepFromGesture
+                                ((*(SuitGestureEntry **)(puVar12 + -2))[uVar10].gestureAnimType);
+              if (FVar5 != FOOTSTEP_ANIM_INVALID) {
+                lVar7 = 4;
+                pbVar6 = (bool *)(puVar12 + (longlong)(int)FVar5 * 0x81 + 4);
+                pFVar8 = outFootstepAnims + (int)FVar5;
                 do {
-                  pbVar1 = &pFVar9->step[0xf].isLeft;
-                  uVar3 = *(undefined8 *)pbVar7;
-                  pCVar4 = *(CinematicMotionDef **)(pbVar7 + 8);
-                  pbVar5 = pbVar7 + 0x80;
-                  pFVar9->leftCount = (int)uVar3;
-                  pFVar9->step[0].time = (float)(int)((ulonglong)uVar3 >> 0x20);
-                  *(CinematicMotionDef **)&pFVar9->step[0].isLeft = pCVar4;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x18);
-                  *(undefined8 *)&pFVar9->step[1].isLeft = *(undefined8 *)(pbVar7 + 0x10);
-                  *(undefined8 *)&pFVar9->step[2].isLeft = uVar3;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x28);
-                  *(undefined8 *)&pFVar9->step[3].isLeft = *(undefined8 *)(pbVar7 + 0x20);
-                  *(undefined8 *)&pFVar9->step[4].isLeft = uVar3;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x38);
-                  *(undefined8 *)&pFVar9->step[5].isLeft = *(undefined8 *)(pbVar7 + 0x30);
-                  *(undefined8 *)&pFVar9->step[6].isLeft = uVar3;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x48);
-                  *(undefined8 *)&pFVar9->step[7].isLeft = *(undefined8 *)(pbVar7 + 0x40);
-                  *(undefined8 *)&pFVar9->step[8].isLeft = uVar3;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x58);
-                  *(undefined8 *)&pFVar9->step[9].isLeft = *(undefined8 *)(pbVar7 + 0x50);
-                  *(undefined8 *)&pFVar9->step[10].isLeft = uVar3;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x68);
-                  *(undefined8 *)&pFVar9->step[0xb].isLeft = *(undefined8 *)(pbVar7 + 0x60);
-                  *(undefined8 *)&pFVar9->step[0xc].isLeft = uVar3;
-                  uVar3 = *(undefined8 *)(pbVar7 + 0x78);
-                  *(undefined8 *)&pFVar9->step[0xd].isLeft = *(undefined8 *)(pbVar7 + 0x70);
-                  *(undefined8 *)&pFVar9->step[0xe].isLeft = uVar3;
-                  lVar8 = lVar8 + -1;
-                  pbVar7 = pbVar5;
-                  pFVar9 = (FootstepAnim *)pbVar1;
-                } while (lVar8 != 0);
-                *(uint *)pbVar1 = *(uint *)pbVar5;
+                  pbVar1 = &pFVar8->step[0xf].isLeft;
+                  uVar2 = *(undefined8 *)pbVar6;
+                  pCVar3 = *(CinematicMotionDef **)(pbVar6 + 8);
+                  pbVar4 = pbVar6 + 0x80;
+                  pFVar8->leftCount = (int)uVar2;
+                  pFVar8->step[0].time = (float)(int)((ulonglong)uVar2 >> 0x20);
+                  *(CinematicMotionDef **)&pFVar8->step[0].isLeft = pCVar3;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x18);
+                  *(undefined8 *)&pFVar8->step[1].isLeft = *(undefined8 *)(pbVar6 + 0x10);
+                  *(undefined8 *)&pFVar8->step[2].isLeft = uVar2;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x28);
+                  *(undefined8 *)&pFVar8->step[3].isLeft = *(undefined8 *)(pbVar6 + 0x20);
+                  *(undefined8 *)&pFVar8->step[4].isLeft = uVar2;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x38);
+                  *(undefined8 *)&pFVar8->step[5].isLeft = *(undefined8 *)(pbVar6 + 0x30);
+                  *(undefined8 *)&pFVar8->step[6].isLeft = uVar2;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x48);
+                  *(undefined8 *)&pFVar8->step[7].isLeft = *(undefined8 *)(pbVar6 + 0x40);
+                  *(undefined8 *)&pFVar8->step[8].isLeft = uVar2;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x58);
+                  *(undefined8 *)&pFVar8->step[9].isLeft = *(undefined8 *)(pbVar6 + 0x50);
+                  *(undefined8 *)&pFVar8->step[10].isLeft = uVar2;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x68);
+                  *(undefined8 *)&pFVar8->step[0xb].isLeft = *(undefined8 *)(pbVar6 + 0x60);
+                  *(undefined8 *)&pFVar8->step[0xc].isLeft = uVar2;
+                  uVar2 = *(undefined8 *)(pbVar6 + 0x78);
+                  *(undefined8 *)&pFVar8->step[0xd].isLeft = *(undefined8 *)(pbVar6 + 0x70);
+                  *(undefined8 *)&pFVar8->step[0xe].isLeft = uVar2;
+                  lVar7 = lVar7 + -1;
+                  pbVar6 = pbVar4;
+                  pFVar8 = (FootstepAnim *)pbVar1;
+                } while (lVar7 != 0);
+                *(uint *)pbVar1 = *(uint *)pbVar4;
               }
-              uVar10 = (int)uVar11 + 1;
-              uVar11 = (ulonglong)uVar10;
-            } while (uVar10 < *puVar13);
+              uVar9 = (int)uVar10 + 1;
+              uVar10 = (ulonglong)uVar9;
+            } while (uVar9 < *puVar12);
           }
         }
-        puVar13 = puVar13 + -0x69a;
-        lVar12 = lVar12 + -1;
-      } while (-1 < lVar12);
+        puVar12 = puVar12 + -0x69a;
+        lVar11 = lVar11 + -1;
+      } while (-1 < lVar11);
     }
     return;
   }
@@ -1538,52 +1539,53 @@ BG_Suit_SetAnimOverride
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-BG_Suit_GetAnimTime(playerState_s *param_1,Weapon *param_2,weapAnimFiles_t param_3,bool param_4,
-                   bool param_5,int *param_6)
+BG_Suit_GetAnimTime(playerState_s *ps,Weapon *weapon,weapAnimFiles_t anim,bool isAlternate,
+                   bool isDualWielding,int *outInterruptTime)
 
 {
   int *piVar1;
   bool bVar2;
   SuitDef *pSVar3;
-  WeaponDef *pWVar4;
-  SuitAnimPackage *pSVar5;
+  WeaponDef *weapDef;
+  SuitAnimPackage *suitAnimPackage;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x285,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar3 = BG_GetSuitDef(param_1->suitIndex);
-  pWVar4 = BG_WeaponDef(param_2,param_4);
-  piVar1 = param_6;
+  pSVar3 = BG_GetSuitDef(ps->suitIndex);
+  weapDef = BG_WeaponDef(weapon,isAlternate);
+  piVar1 = outInterruptTime;
   if (pSVar3 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x289,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (pWVar4 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (param_6 != (int *)0x0) {
-    *param_6 = 0;
+  if (outInterruptTime != (int *)0x0) {
+    *outInterruptTime = 0;
   }
-  if (param_5) {
-    pSVar5 = pSVar3->animPackageL;
+  if (isDualWielding) {
+    suitAnimPackage = pSVar3->animPackageL;
   }
   else {
-    pSVar5 = pSVar3->animPackage;
+    suitAnimPackage = pSVar3->animPackage;
   }
   bVar2 = BG_IsAnimInWeaponPackages
-                    (param_2,param_4,param_5,(param_1->weapCommon).meleeComboSeqIdx,param_3);
-  if (((!bVar2) && (pSVar5 != (SuitAnimPackage *)0x0)) &&
-     (bVar2 = BG_Suit_GetAnimOverrideEntry(pWVar4,pSVar5,param_3,(SuitAnimEntry **)&param_6), bVar2)
-     ) {
+                    (weapon,isAlternate,isDualWielding,(ps->weapCommon).meleeComboSeqIdx,anim);
+  if (((!bVar2) && (suitAnimPackage != (SuitAnimPackage *)0x0)) &&
+     (bVar2 = BG_Suit_GetAnimOverrideEntry
+                        (weapDef,suitAnimPackage,anim,(SuitAnimEntry **)&outInterruptTime), bVar2))
+  {
     if (piVar1 != (int *)0x0) {
-      *piVar1 = param_6[3];
+      *piVar1 = outInterruptTime[3];
     }
-    return param_6[2];
+    return outInterruptTime[2];
   }
   return 0;
 }
@@ -1613,115 +1615,117 @@ BG_Suit_GetAnimTime(playerState_s *param_1,Weapon *param_2,weapAnimFiles_t param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 void __cdecl
-BG_Suit_GetOverriddenAnims(playerState_s *param_1,Weapon *param_2,RawWeaponAnimArrays *param_3)
+BG_Suit_GetOverriddenAnims(playerState_s *ps,Weapon *r_weapon,RawWeaponAnimArrays *outAnimArrays)
 
 {
   BlendSpace2DDef **ppBVar1;
   BlendSpace2DDef *pBVar2;
   BlendSpace2DDef *pBVar3;
   BlendSpace2DDef *pBVar4;
-  WeaponDef *pWVar5;
-  SuitDef *pSVar6;
-  WeaponDef *pWVar7;
-  SuitAnimPackage *pSVar8;
+  WeaponDef *weapDef;
+  SuitDef *suitDef;
+  WeaponDef *weapDef_00;
+  SuitAnimPackage *pSVar5;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x2b5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (RawWeaponAnimArrays *)0x0) {
+  if (outAnimArrays == (RawWeaponAnimArrays *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,"(outAnimArrays)","%s");
   }
-  pWVar5 = BG_WeaponDef(param_2,false);
-  pSVar6 = BG_GetSuitDef(param_1->suitIndex);
-  pWVar7 = BG_WeaponDef(param_2,true);
-  if (pWVar5->szXAnims != (WeaponAnimPackage *)0x0) {
-    pSVar8 = BG_Suit_GetAnimPackageWithDemeanor(param_1,pSVar6);
-    memcpy(param_3,pWVar5->szXAnims->anims,0x1330);
-    memcpy(param_3->footsteps,pWVar5->szXAnims->footstep,0x1a34);
-    BG_Suit_SetAnimOverride(pWVar5,pSVar8,param_3->xAnims,param_3->footsteps);
-    ppBVar1 = pWVar5->szXAnims->blendSpaces;
+  weapDef = BG_WeaponDef(r_weapon,false);
+  suitDef = BG_GetSuitDef(ps->suitIndex);
+  weapDef_00 = BG_WeaponDef(r_weapon,true);
+  if (weapDef->szXAnims != (WeaponAnimPackage *)0x0) {
+    pSVar5 = BG_Suit_GetAnimPackageWithDemeanor(ps,suitDef);
+    memcpy(outAnimArrays,weapDef->szXAnims->anims,0x1330);
+    memcpy(outAnimArrays->footsteps,weapDef->szXAnims->footstep,0x1a34);
+    BG_Suit_SetAnimOverride(weapDef,pSVar5,outAnimArrays->xAnims,outAnimArrays->footsteps);
+    ppBVar1 = weapDef->szXAnims->blendSpaces;
     pBVar2 = ppBVar1[1];
     pBVar3 = ppBVar1[2];
     pBVar4 = ppBVar1[3];
-    param_3->blendSpaces[0] = *ppBVar1;
-    param_3->blendSpaces[1] = pBVar2;
-    param_3->blendSpaces[2] = pBVar3;
-    param_3->blendSpaces[3] = pBVar4;
+    outAnimArrays->blendSpaces[0] = *ppBVar1;
+    outAnimArrays->blendSpaces[1] = pBVar2;
+    outAnimArrays->blendSpaces[2] = pBVar3;
+    outAnimArrays->blendSpaces[3] = pBVar4;
     pBVar2 = ppBVar1[5];
     pBVar3 = ppBVar1[6];
     pBVar4 = ppBVar1[7];
-    param_3->blendSpaces[4] = ppBVar1[4];
-    param_3->blendSpaces[5] = pBVar2;
-    param_3->blendSpaces[6] = pBVar3;
-    param_3->blendSpaces[7] = pBVar4;
-    if (pWVar5->szXAnims != (WeaponAnimPackage *)0x0) {
-      pSVar8 = BG_Suit_GetAnimPackageWithDemeanor(param_1,pSVar6);
-      memcpy(param_3->xAnimsAlt,pWVar7->szXAnims->anims,0x1330);
-      memcpy(param_3->footstepsAlt,pWVar5->szXAnims->footstep,0x1a34);
-      BG_Suit_SetAnimOverride(pWVar7,pSVar8,param_3->xAnimsAlt,param_3->footstepsAlt);
-      ppBVar1 = pWVar5->szXAnims->blendSpaces;
+    outAnimArrays->blendSpaces[4] = ppBVar1[4];
+    outAnimArrays->blendSpaces[5] = pBVar2;
+    outAnimArrays->blendSpaces[6] = pBVar3;
+    outAnimArrays->blendSpaces[7] = pBVar4;
+    if (weapDef->szXAnims != (WeaponAnimPackage *)0x0) {
+      pSVar5 = BG_Suit_GetAnimPackageWithDemeanor(ps,suitDef);
+      memcpy(outAnimArrays->xAnimsAlt,weapDef_00->szXAnims->anims,0x1330);
+      memcpy(outAnimArrays->footstepsAlt,weapDef->szXAnims->footstep,0x1a34);
+      BG_Suit_SetAnimOverride
+                (weapDef_00,pSVar5,outAnimArrays->xAnimsAlt,outAnimArrays->footstepsAlt);
+      ppBVar1 = weapDef->szXAnims->blendSpaces;
       pBVar2 = ppBVar1[1];
       pBVar3 = ppBVar1[2];
       pBVar4 = ppBVar1[3];
-      param_3->blendSpaces[0] = *ppBVar1;
-      param_3->blendSpaces[1] = pBVar2;
-      param_3->blendSpaces[2] = pBVar3;
-      param_3->blendSpaces[3] = pBVar4;
+      outAnimArrays->blendSpaces[0] = *ppBVar1;
+      outAnimArrays->blendSpaces[1] = pBVar2;
+      outAnimArrays->blendSpaces[2] = pBVar3;
+      outAnimArrays->blendSpaces[3] = pBVar4;
       pBVar2 = ppBVar1[5];
       pBVar3 = ppBVar1[6];
       pBVar4 = ppBVar1[7];
-      param_3->blendSpaces[4] = ppBVar1[4];
-      param_3->blendSpaces[5] = pBVar2;
-      param_3->blendSpaces[6] = pBVar3;
-      param_3->blendSpaces[7] = pBVar4;
+      outAnimArrays->blendSpaces[4] = ppBVar1[4];
+      outAnimArrays->blendSpaces[5] = pBVar2;
+      outAnimArrays->blendSpaces[6] = pBVar3;
+      outAnimArrays->blendSpaces[7] = pBVar4;
     }
   }
-  if (pWVar5->szXAnimsRightHanded != (WeaponAnimPackage *)0x0) {
-    memcpy(param_3->xAnimsRightHanded,pWVar5->szXAnimsRightHanded->anims,0x1330);
-    memcpy(param_3->footstepsRightHanded,pWVar5->szXAnimsRightHanded->footstep,0x1a34);
+  if (weapDef->szXAnimsRightHanded != (WeaponAnimPackage *)0x0) {
+    memcpy(outAnimArrays->xAnimsRightHanded,weapDef->szXAnimsRightHanded->anims,0x1330);
+    memcpy(outAnimArrays->footstepsRightHanded,weapDef->szXAnimsRightHanded->footstep,0x1a34);
     BG_Suit_SetAnimOverride
-              (pWVar5,pSVar6->animPackageR,param_3->xAnimsRightHanded,param_3->footstepsRightHanded)
-    ;
-    ppBVar1 = pWVar5->szXAnimsRightHanded->blendSpaces;
+              (weapDef,suitDef->animPackageR,outAnimArrays->xAnimsRightHanded,
+               outAnimArrays->footstepsRightHanded);
+    ppBVar1 = weapDef->szXAnimsRightHanded->blendSpaces;
     pBVar2 = ppBVar1[1];
     pBVar3 = ppBVar1[2];
     pBVar4 = ppBVar1[3];
-    param_3->blendSpacesRightHanded[0] = *ppBVar1;
-    param_3->blendSpacesRightHanded[1] = pBVar2;
-    param_3->blendSpacesRightHanded[2] = pBVar3;
-    param_3->blendSpacesRightHanded[3] = pBVar4;
+    outAnimArrays->blendSpacesRightHanded[0] = *ppBVar1;
+    outAnimArrays->blendSpacesRightHanded[1] = pBVar2;
+    outAnimArrays->blendSpacesRightHanded[2] = pBVar3;
+    outAnimArrays->blendSpacesRightHanded[3] = pBVar4;
     pBVar2 = ppBVar1[5];
     pBVar3 = ppBVar1[6];
     pBVar4 = ppBVar1[7];
-    param_3->blendSpacesRightHanded[4] = ppBVar1[4];
-    param_3->blendSpacesRightHanded[5] = pBVar2;
-    param_3->blendSpacesRightHanded[6] = pBVar3;
-    param_3->blendSpacesRightHanded[7] = pBVar4;
+    outAnimArrays->blendSpacesRightHanded[4] = ppBVar1[4];
+    outAnimArrays->blendSpacesRightHanded[5] = pBVar2;
+    outAnimArrays->blendSpacesRightHanded[6] = pBVar3;
+    outAnimArrays->blendSpacesRightHanded[7] = pBVar4;
   }
-  if (pWVar5->szXAnimsLeftHanded != (WeaponAnimPackage *)0x0) {
-    memcpy(param_3->xAnimsLeftHanded,pWVar5->szXAnimsLeftHanded->anims,0x1330);
-    memcpy(param_3->footstepsLeftHanded,pWVar5->szXAnimsLeftHanded->footstep,0x1a34);
+  if (weapDef->szXAnimsLeftHanded != (WeaponAnimPackage *)0x0) {
+    memcpy(outAnimArrays->xAnimsLeftHanded,weapDef->szXAnimsLeftHanded->anims,0x1330);
+    memcpy(outAnimArrays->footstepsLeftHanded,weapDef->szXAnimsLeftHanded->footstep,0x1a34);
     BG_Suit_SetAnimOverride
-              (pWVar5,pSVar6->animPackageL,param_3->xAnimsLeftHanded,param_3->footstepsLeftHanded);
-    ppBVar1 = pWVar5->szXAnimsLeftHanded->blendSpaces;
+              (weapDef,suitDef->animPackageL,outAnimArrays->xAnimsLeftHanded,
+               outAnimArrays->footstepsLeftHanded);
+    ppBVar1 = weapDef->szXAnimsLeftHanded->blendSpaces;
     pBVar2 = ppBVar1[1];
     pBVar3 = ppBVar1[2];
     pBVar4 = ppBVar1[3];
-    param_3->blendSpacesLeftHanded[0] = *ppBVar1;
-    param_3->blendSpacesLeftHanded[1] = pBVar2;
-    param_3->blendSpacesLeftHanded[2] = pBVar3;
-    param_3->blendSpacesLeftHanded[3] = pBVar4;
+    outAnimArrays->blendSpacesLeftHanded[0] = *ppBVar1;
+    outAnimArrays->blendSpacesLeftHanded[1] = pBVar2;
+    outAnimArrays->blendSpacesLeftHanded[2] = pBVar3;
+    outAnimArrays->blendSpacesLeftHanded[3] = pBVar4;
     pBVar2 = ppBVar1[5];
     pBVar3 = ppBVar1[6];
     pBVar4 = ppBVar1[7];
-    param_3->blendSpacesLeftHanded[4] = ppBVar1[4];
-    param_3->blendSpacesLeftHanded[5] = pBVar2;
-    param_3->blendSpacesLeftHanded[6] = pBVar3;
-    param_3->blendSpacesLeftHanded[7] = pBVar4;
+    outAnimArrays->blendSpacesLeftHanded[4] = ppBVar1[4];
+    outAnimArrays->blendSpacesLeftHanded[5] = pBVar2;
+    outAnimArrays->blendSpacesLeftHanded[6] = pBVar3;
+    outAnimArrays->blendSpacesLeftHanded[7] = pBVar4;
   }
   return;
 }
@@ -1747,24 +1751,24 @@ BG_Suit_GetOverriddenAnims(playerState_s *param_1,Weapon *param_2,RawWeaponAnimA
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-Bounds * __cdecl BG_Suit_GetBounds(int param_1,EffectiveStance param_2)
+Bounds * __cdecl BG_Suit_GetBounds(int suitIndex,EffectiveStance effStance)
 
 {
   SuitDef *pSVar1;
   
-  pSVar1 = BG_GetSuitDef(param_1);
+  pSVar1 = BG_GetSuitDef(suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x2eb,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (param_2 == PM_EFF_STANCE_DEFAULT) {
+  if (effStance == PM_EFF_STANCE_DEFAULT) {
     return &pSVar1->bounds_stand;
   }
-  if (param_2 == PM_EFF_STANCE_PRONE) {
+  if (effStance == PM_EFF_STANCE_PRONE) {
     return &pSVar1->bounds_prone;
   }
-  if (param_2 - PM_EFF_STANCE_DUCKED < 2) {
+  if (effStance - PM_EFF_STANCE_DUCKED < 2) {
     return &pSVar1->bounds_crouch;
   }
                     /* WARNING: Subroutine does not return */
@@ -1796,27 +1800,27 @@ Bounds * __cdecl BG_Suit_GetBounds(int param_1,EffectiveStance param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl BG_Suit_GetBoundsHeight(playerState_s *param_1,EffectiveStance param_2)
+float __cdecl BG_Suit_GetBoundsHeight(playerState_s *ps,EffectiveStance effStance)
 
 {
   SuitDef *pSVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x303,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x305,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if (param_2 == PM_EFF_STANCE_DEFAULT) {
+  if (effStance == PM_EFF_STANCE_DEFAULT) {
     return (float)pSVar1->bounds_height_stand;
   }
-  if (param_2 != PM_EFF_STANCE_PRONE) {
-    if (param_2 - PM_EFF_STANCE_DUCKED < 2) {
+  if (effStance != PM_EFF_STANCE_PRONE) {
+    if (effStance - PM_EFF_STANCE_DUCKED < 2) {
       return (float)pSVar1->bounds_height_crouch;
     }
                     /* WARNING: Subroutine does not return */
@@ -1850,17 +1854,17 @@ float __cdecl BG_Suit_GetBoundsHeight(playerState_s *param_1,EffectiveStance par
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl BG_Suit_GetBoundsRadius(playerState_s *param_1)
+float __cdecl BG_Suit_GetBoundsRadius(playerState_s *ps)
 
 {
   SuitDef *pSVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",799,
@@ -1893,17 +1897,17 @@ float __cdecl BG_Suit_GetBoundsRadius(playerState_s *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl BG_Suit_IsSmallBoundsRadius(playerState_s *param_1)
+bool __cdecl BG_Suit_IsSmallBoundsRadius(playerState_s *ps)
 
 {
   SuitDef *pSVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar1 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",799,
@@ -1935,25 +1939,25 @@ bool __cdecl BG_Suit_IsSmallBoundsRadius(playerState_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl BG_Suit_GetProneViewHeight(SuitDef *param_1)
+int __cdecl BG_Suit_GetProneViewHeight(SuitDef *suitDef)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
+  dvar_t *dvar;
+  bool bVar1;
   
-  if (param_1 == (SuitDef *)0x0) {
+  if (suitDef == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_suit.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  bVar2 = BG_WorldStreaming_IsEnabled();
-  pdVar1 = DVARINT_playerProneViewheightAdjust;
-  if (bVar2) {
-    pdVar1 = DVARINT_playerProneViewheightAdjust_worldStreamingMap;
+  bVar1 = BG_WorldStreaming_IsEnabled();
+  dvar = DVARINT_playerProneViewheightAdjust;
+  if (bVar1) {
+    dvar = DVARINT_playerProneViewheightAdjust_worldStreamingMap;
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    return param_1->viewheight_prone + (pdVar1->current).integer;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return suitDef->viewheight_prone + (dvar->current).integer;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,

@@ -2,7 +2,7 @@
 
 // 140F78600  CL_GetRankForXpTable  (qcommon/com_rank.cpp:17)
 
-int __cdecl CL_GetRankForXpTable(int param_1,int param_2,char *param_3)
+int __cdecl CL_GetRankForXpTable(int xp,int maxRank,char *rankTableFile)
 
 {
   int iVar1;
@@ -10,15 +10,15 @@ int __cdecl CL_GetRankForXpTable(int param_1,int param_2,char *param_3)
   int iVar3;
   int iVar4;
   char *pcVar5;
-  int iVar6;
+  int row;
   StringTable *local_res18;
   
-  if (param_3 == (char *)0x0) {
+  if (rankTableFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(rankTableFile)","%s");
   }
-  StringTable_GetAsset(param_3,&local_res18);
+  StringTable_GetAsset(rankTableFile,&local_res18);
   if (local_res18 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x1c,
@@ -38,30 +38,30 @@ int __cdecl CL_GetRankForXpTable(int param_1,int param_2,char *param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(toprow >= bottomrow)","%s");
   }
-  iVar6 = iVar1 + (iVar2 - iVar1) / 2;
+  row = iVar1 + (iVar2 - iVar1) / 2;
   if (iVar1 < iVar2) {
     do {
-      pcVar5 = StringTable_GetColumnValueForRow(local_res18,iVar6,2);
+      pcVar5 = StringTable_GetColumnValueForRow(local_res18,row,2);
       iVar3 = atoi(pcVar5);
-      pcVar5 = StringTable_GetColumnValueForRow(local_res18,iVar6,7);
+      pcVar5 = StringTable_GetColumnValueForRow(local_res18,row,7);
       iVar4 = atoi(pcVar5);
       if (iVar4 < iVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x2c,
                            ASSERT_TYPE_ASSERT,"(maxxp >= minxp)","%s");
       }
-      if (param_1 < iVar3) {
-        iVar2 = iVar6 + -1;
+      if (xp < iVar3) {
+        iVar2 = row + -1;
       }
       else {
-        if (param_1 < iVar4) break;
-        iVar1 = iVar6 + 1;
+        if (xp < iVar4) break;
+        iVar1 = row + 1;
       }
-      iVar6 = iVar1 + (iVar2 - iVar1) / 2;
+      row = iVar1 + (iVar2 - iVar1) / 2;
     } while (iVar1 < iVar2);
   }
-  if ((-1 < iVar6) && (iVar6 < local_res18->rowCount)) {
-    pcVar5 = StringTable_GetColumnValueForRow(local_res18,iVar6,0);
+  if ((-1 < row) && (row < local_res18->rowCount)) {
+    pcVar5 = StringTable_GetColumnValueForRow(local_res18,row,0);
     iVar1 = atoi(pcVar5);
     return iVar1;
   }
@@ -87,7 +87,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140F78D80  Com_GetRankForXpMP  (qcommon/com_rank.cpp:62)
 
-int __cdecl Com_GetRankForXpMP(int param_1)
+int __cdecl Com_GetRankForXpMP(int xp)
 
 {
   int iVar1;
@@ -102,14 +102,14 @@ int __cdecl Com_GetRankForXpMP(int param_1)
   }
   _Str = StringTable_Lookup(local_res10[0],0,"maxrank",1);
   iVar1 = atoi(_Str);
-  iVar1 = CL_GetRankForXpTable(param_1,iVar1 + 1,"mp/rankTable.csv");
+  iVar1 = CL_GetRankForXpTable(xp,iVar1 + 1,"mp/rankTable.csv");
   return iVar1;
 }
 
 
 // 140F78CC0  Com_GetRankForXpAlien  (qcommon/com_rank.cpp:68)
 
-int __cdecl Com_GetRankForXpAlien(int param_1)
+int __cdecl Com_GetRankForXpAlien(int xp)
 
 {
   int iVar1;
@@ -124,14 +124,14 @@ int __cdecl Com_GetRankForXpAlien(int param_1)
   }
   _Str = StringTable_Lookup(local_res10[0],0,"maxrank",1);
   iVar1 = atoi(_Str);
-  iVar1 = CL_GetRankForXpTable(param_1,iVar1 + 1,"cp/zombies/rankTable.csv");
+  iVar1 = CL_GetRankForXpTable(xp,iVar1 + 1,"cp/zombies/rankTable.csv");
   return iVar1;
 }
 
 
 // 140F79080  Com_GetXpForRankMP  (qcommon/com_rank.cpp:96)
 
-int __cdecl Com_GetXpForRankMP(int param_1)
+int __cdecl Com_GetXpForRankMP(int rank)
 
 {
   int iVar1;
@@ -156,7 +156,7 @@ int __cdecl Com_GetXpForRankMP(int param_1)
 
 // 140F78FC0  Com_GetXpForRankAlien  (qcommon/com_rank.cpp:102)
 
-int __cdecl Com_GetXpForRankAlien(int param_1)
+int __cdecl Com_GetXpForRankAlien(int rank)
 
 {
   int iVar1;
@@ -181,56 +181,56 @@ int __cdecl Com_GetXpForRankAlien(int param_1)
 
 // 140F784B0  CL_GetRankDataFromTable  (qcommon/com_rank.cpp:108)
 
-char * __cdecl CL_GetRankDataFromTable(int param_1,rankTableColumns_t param_2,char *param_3)
+char * __cdecl CL_GetRankDataFromTable(int rank,rankTableColumns_t column,char *rankTableFile)
 
 {
   char *pcVar1;
   char local_res10 [8];
   StringTable *local_res18 [2];
   
-  if (RANKTABLE_UNLOCKSTRING < param_2) {
+  if (RANKTABLE_UNLOCKSTRING < column) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( column ) < (unsigned)( RANKTABLE_COUNT )",
                        "column doesn\'t index RANKTABLE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3 == (char *)0x0) {
+  if (rankTableFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(rankTableFile)","%s");
   }
-  StringTable_GetAsset(param_3,local_res18);
+  StringTable_GetAsset(rankTableFile,local_res18);
   if (local_res18[0] == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
   Com_sprintf(local_res10,4,"%i");
-  pcVar1 = StringTable_Lookup(local_res18[0],0,local_res10,param_2);
+  pcVar1 = StringTable_Lookup(local_res18[0],0,local_res10,column);
   return pcVar1;
 }
 
 
 // 140F78CB0  Com_GetRankDataMP  (qcommon/com_rank.cpp:127)
 
-char * __cdecl Com_GetRankDataMP(int param_1,rankTableColumns_t param_2)
+char * __cdecl Com_GetRankDataMP(int rank,rankTableColumns_t column)
 
 {
   char *pcVar1;
   
-  pcVar1 = CL_GetRankDataFromTable(param_1,param_2,"mp/rankTable.csv");
+  pcVar1 = CL_GetRankDataFromTable(rank,column,"mp/rankTable.csv");
   return pcVar1;
 }
 
 
 // 140F78CA0  Com_GetRankDataAlien  (qcommon/com_rank.cpp:133)
 
-char * __cdecl Com_GetRankDataAlien(int param_1,rankTableColumns_t param_2)
+char * __cdecl Com_GetRankDataAlien(int rank,rankTableColumns_t column)
 
 {
   char *pcVar1;
   
-  pcVar1 = CL_GetRankDataFromTable(param_1,param_2,"cp/zombies/rankTable.csv");
+  pcVar1 = CL_GetRankDataFromTable(rank,column,"cp/zombies/rankTable.csv");
   return pcVar1;
 }
 
@@ -240,34 +240,34 @@ char * __cdecl Com_GetRankDataAlien(int param_1,rankTableColumns_t param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl Com_GetRankIconForFile(char *param_1,int param_2,int param_3)
+GfxImage * __cdecl Com_GetRankIconForFile(char *rankFile,int rank,int prestige)
 
 {
-  char *pcVar1;
-  GfxImage *pGVar2;
+  char *imageName;
+  GfxImage *pGVar1;
   char local_res10 [8];
   StringTable *local_res20;
   
-  if (param_2 < 0) {
+  if (rank < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"( ( rank >= 0 ) )","( rank ) = %i");
   }
-  if (param_3 < 0) {
+  if (prestige < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"( ( prestige >= 0 ) )","( prestige ) = %i");
   }
-  StringTable_GetAsset(param_1,&local_res20);
+  StringTable_GetAsset(rankFile,&local_res20);
   if (local_res20 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
   Com_sprintf(local_res10,4,"%i");
-  pcVar1 = StringTable_Lookup(local_res20,0,local_res10,1);
-  pGVar2 = Image_Register(pcVar1,IMAGE_TRACK_HUD);
-  return pGVar2;
+  imageName = StringTable_Lookup(local_res20,0,local_res10,1);
+  pGVar1 = Image_Register(imageName,IMAGE_TRACK_HUD);
+  return pGVar1;
 }
 
 
@@ -276,12 +276,12 @@ GfxImage * __cdecl Com_GetRankIconForFile(char *param_1,int param_2,int param_3)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl Com_GetRankIcon(int param_1,int param_2)
+GfxImage * __cdecl Com_GetRankIcon(int rank,int prestige)
 
 {
   GfxImage *pGVar1;
   
-  pGVar1 = Com_GetRankIconForFile("mp/rankIconTable.csv",param_1,param_2);
+  pGVar1 = Com_GetRankIconForFile("mp/rankIconTable.csv",rank,prestige);
   return pGVar1;
 }
 
@@ -291,12 +291,12 @@ GfxImage * __cdecl Com_GetRankIcon(int param_1,int param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl Com_GetAlienRankIcon(int param_1,int param_2)
+GfxImage * __cdecl Com_GetAlienRankIcon(int rank,int prestige)
 
 {
   GfxImage *pGVar1;
   
-  pGVar1 = Com_GetRankIconForFile("cp/zombies/rankIconTable.csv",param_1,param_2);
+  pGVar1 = Com_GetRankIconForFile("cp/zombies/rankIconTable.csv",rank,prestige);
   return pGVar1;
 }
 
@@ -366,19 +366,19 @@ int __cdecl Com_GetMaxPrestigeMP(void)
 
 // 140F783A0  CL_GetMaxXPFromFile  (qcommon/com_rank.cpp:223)
 
-int __cdecl CL_GetMaxXPFromFile(char *param_1)
+int __cdecl CL_GetMaxXPFromFile(char *rankTableFile)
 
 {
   int iVar1;
   char *pcVar2;
   StringTable *local_res8;
   
-  if (param_1 == (char *)0x0) {
+  if (rankTableFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(rankTableFile)","%s");
   }
-  StringTable_GetAsset(param_1,&local_res8);
+  StringTable_GetAsset(rankTableFile,&local_res8);
   if (local_res8 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_rank.cpp",0xe7,

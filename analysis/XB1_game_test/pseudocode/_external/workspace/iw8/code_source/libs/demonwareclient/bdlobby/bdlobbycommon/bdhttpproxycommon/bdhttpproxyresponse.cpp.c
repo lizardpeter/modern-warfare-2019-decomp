@@ -36,8 +36,8 @@ void __thiscall bdHTTPProxyResponse::reset(bdHTTPProxyResponse *this)
 
 bool __thiscall
 bdHTTPProxyResponse::deserializeHeaders
-          (bdHTTPProxyResponse *this,bdStructBufferDeserializer *param_1,
-          bdStructFixedSizeArray<bdHTTPProxyHeader,4> *param_2)
+          (bdHTTPProxyResponse *this,bdStructBufferDeserializer *deserializer,
+          bdStructFixedSizeArray<bdHTTPProxyHeader,4> *headers)
 
 {
   uint uVar1;
@@ -51,7 +51,7 @@ bdHTTPProxyResponse::deserializeHeaders
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_8f8;
   bVar3 = true;
-  param_2->m_size = 0;
+  headers->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -60,14 +60,14 @@ bdHTTPProxyResponse::deserializeHeaders
     bdHTTPProxyHeader::bdHTTPProxyHeader((bdHTTPProxyHeader *)local_898);
     if ((bVar3) &&
        (bVar3 = bdStructBufferDeserializer::readObject
-                          (param_1,1,(bdStructBufferSerializable *)local_898), bVar3)) {
+                          (deserializer,1,(bdStructBufferSerializable *)local_898), bVar3)) {
       bVar3 = true;
-      bVar4 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar4 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (3 < param_2->m_size) {
+        if (3 < headers->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -78,10 +78,10 @@ bdHTTPProxyResponse::deserializeHeaders
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdHTTPProxyHeader,4>::pushBack",0x40,
                        "No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = headers->m_size;
         if (uVar1 < 4) {
-          param_2->m_size = uVar1 + 1;
-          bdHTTPProxyHeader::operator=(param_2->m_elements + uVar1,(bdHTTPProxyHeader *)local_898);
+          headers->m_size = uVar1 + 1;
+          bdHTTPProxyHeader::operator=(headers->m_elements + uVar1,(bdHTTPProxyHeader *)local_898);
         }
       }
     }
@@ -103,14 +103,14 @@ LAB_1435af8d5:
 
 bool __thiscall
 bdHTTPProxyResponse::deserializeStatusCode
-          (bdHTTPProxyResponse *this,bdStructBufferDeserializer *param_1,uint *param_2)
+          (bdHTTPProxyResponse *this,bdStructBufferDeserializer *deserializer,uint *status_code)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,2,local_res18);
-  *param_2 = local_res18[0];
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,2,local_res18);
+  *status_code = local_res18[0];
   return bVar1;
 }
 
@@ -119,12 +119,13 @@ bdHTTPProxyResponse::deserializeStatusCode
 
 bool __thiscall
 bdHTTPProxyResponse::deserializeBody
-          (bdHTTPProxyResponse *this,bdStructBufferDeserializer *param_1,char *param_2,uint param_3)
+          (bdHTTPProxyResponse *this,bdStructBufferDeserializer *deserializer,char *body,
+          uint bodySize)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,3,param_2,param_3);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,3,body,bodySize);
   return bVar1;
 }
 
@@ -136,8 +137,8 @@ bdHTTPProxyResponse::deserializeBody
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdHTTPProxyHeader,4>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdHTTPProxyHeader,4> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdHTTPProxyHeader,4> *objects)
 
 {
   uint uVar1;
@@ -151,22 +152,21 @@ bdStructBufferDeserializer::readObjectArray<bdHTTPProxyHeader,4>
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_908;
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
       return bVar3;
     }
     bdHTTPProxyHeader::bdHTTPProxyHeader((bdHTTPProxyHeader *)local_8a8);
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_8a8), bVar3)
-       ) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_8a8), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (3 < param_2->m_size) {
+        if (3 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -177,10 +177,10 @@ bdStructBufferDeserializer::readObjectArray<bdHTTPProxyHeader,4>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdHTTPProxyHeader,4>::pushBack",0x40,
                        "No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 4) {
-          param_2->m_size = uVar1 + 1;
-          bdHTTPProxyHeader::operator=(param_2->m_elements + uVar1,(bdHTTPProxyHeader *)local_8a8);
+          objects->m_size = uVar1 + 1;
+          bdHTTPProxyHeader::operator=(objects->m_elements + uVar1,(bdHTTPProxyHeader *)local_8a8);
         }
       }
     }
@@ -201,7 +201,7 @@ LAB_1435af164:
 // 1435AF320  operator=  (line unknown)
 
 bdHTTPProxyHeader * __thiscall
-bdHTTPProxyHeader::operator=(bdHTTPProxyHeader *this,bdHTTPProxyHeader *param_1)
+bdHTTPProxyHeader::operator=(bdHTTPProxyHeader *this,bdHTTPProxyHeader *__that)
 
 {
   char *pcVar1;
@@ -211,112 +211,112 @@ bdHTTPProxyHeader::operator=(bdHTTPProxyHeader *this,bdHTTPProxyHeader *param_1)
             ((bdReferencable *)
              (this->m_key + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8),
              (bdReferencable *)
-             (param_1->m_key + (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8));
-  this->m_key[0] = param_1->m_key[0];
-  this->m_key[1] = param_1->m_key[1];
-  this->m_key[2] = param_1->m_key[2];
-  this->m_key[3] = param_1->m_key[3];
-  this->m_key[4] = param_1->m_key[4];
-  this->m_key[5] = param_1->m_key[5];
-  this->m_key[6] = param_1->m_key[6];
-  this->m_key[7] = param_1->m_key[7];
-  this->m_key[8] = param_1->m_key[8];
-  this->m_key[9] = param_1->m_key[9];
-  this->m_key[10] = param_1->m_key[10];
-  this->m_key[0xb] = param_1->m_key[0xb];
-  this->m_key[0xc] = param_1->m_key[0xc];
-  this->m_key[0xd] = param_1->m_key[0xd];
-  this->m_key[0xe] = param_1->m_key[0xe];
-  this->m_key[0xf] = param_1->m_key[0xf];
-  this->m_key[0x10] = param_1->m_key[0x10];
-  this->m_key[0x11] = param_1->m_key[0x11];
-  this->m_key[0x12] = param_1->m_key[0x12];
-  this->m_key[0x13] = param_1->m_key[0x13];
-  this->m_key[0x14] = param_1->m_key[0x14];
-  this->m_key[0x15] = param_1->m_key[0x15];
-  this->m_key[0x16] = param_1->m_key[0x16];
-  this->m_key[0x17] = param_1->m_key[0x17];
-  this->m_key[0x18] = param_1->m_key[0x18];
-  this->m_key[0x19] = param_1->m_key[0x19];
-  this->m_key[0x1a] = param_1->m_key[0x1a];
-  this->m_key[0x1b] = param_1->m_key[0x1b];
-  this->m_key[0x1c] = param_1->m_key[0x1c];
-  this->m_key[0x1d] = param_1->m_key[0x1d];
-  this->m_key[0x1e] = param_1->m_key[0x1e];
-  this->m_key[0x1f] = param_1->m_key[0x1f];
-  this->m_key[0x20] = param_1->m_key[0x20];
-  this->m_key[0x21] = param_1->m_key[0x21];
-  this->m_key[0x22] = param_1->m_key[0x22];
-  this->m_key[0x23] = param_1->m_key[0x23];
-  this->m_key[0x24] = param_1->m_key[0x24];
-  this->m_key[0x25] = param_1->m_key[0x25];
-  this->m_key[0x26] = param_1->m_key[0x26];
-  this->m_key[0x27] = param_1->m_key[0x27];
-  this->m_key[0x28] = param_1->m_key[0x28];
-  this->m_key[0x29] = param_1->m_key[0x29];
-  this->m_key[0x2a] = param_1->m_key[0x2a];
-  this->m_key[0x2b] = param_1->m_key[0x2b];
-  this->m_key[0x2c] = param_1->m_key[0x2c];
-  this->m_key[0x2d] = param_1->m_key[0x2d];
-  this->m_key[0x2e] = param_1->m_key[0x2e];
-  this->m_key[0x2f] = param_1->m_key[0x2f];
-  this->m_key[0x30] = param_1->m_key[0x30];
-  this->m_key[0x31] = param_1->m_key[0x31];
-  this->m_key[0x32] = param_1->m_key[0x32];
-  this->m_key[0x33] = param_1->m_key[0x33];
-  this->m_key[0x34] = param_1->m_key[0x34];
-  this->m_key[0x35] = param_1->m_key[0x35];
-  this->m_key[0x36] = param_1->m_key[0x36];
-  this->m_key[0x37] = param_1->m_key[0x37];
-  this->m_key[0x38] = param_1->m_key[0x38];
-  this->m_key[0x39] = param_1->m_key[0x39];
-  this->m_key[0x3a] = param_1->m_key[0x3a];
-  this->m_key[0x3b] = param_1->m_key[0x3b];
-  this->m_key[0x3c] = param_1->m_key[0x3c];
-  this->m_key[0x3d] = param_1->m_key[0x3d];
-  this->m_key[0x3e] = param_1->m_key[0x3e];
-  this->m_key[0x3f] = param_1->m_key[0x3f];
-  this->m_key[0x40] = param_1->m_key[0x40];
-  this->m_key[0x41] = param_1->m_key[0x41];
-  this->m_key[0x42] = param_1->m_key[0x42];
-  this->m_key[0x43] = param_1->m_key[0x43];
-  this->m_key[0x44] = param_1->m_key[0x44];
-  this->m_key[0x45] = param_1->m_key[0x45];
-  this->m_key[0x46] = param_1->m_key[0x46];
-  this->m_key[0x47] = param_1->m_key[0x47];
-  this->m_key[0x48] = param_1->m_key[0x48];
-  this->m_key[0x49] = param_1->m_key[0x49];
-  this->m_key[0x4a] = param_1->m_key[0x4a];
-  this->m_key[0x4b] = param_1->m_key[0x4b];
-  this->m_key[0x4c] = param_1->m_key[0x4c];
+             (__that->m_key + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -8));
+  this->m_key[0] = __that->m_key[0];
+  this->m_key[1] = __that->m_key[1];
+  this->m_key[2] = __that->m_key[2];
+  this->m_key[3] = __that->m_key[3];
+  this->m_key[4] = __that->m_key[4];
+  this->m_key[5] = __that->m_key[5];
+  this->m_key[6] = __that->m_key[6];
+  this->m_key[7] = __that->m_key[7];
+  this->m_key[8] = __that->m_key[8];
+  this->m_key[9] = __that->m_key[9];
+  this->m_key[10] = __that->m_key[10];
+  this->m_key[0xb] = __that->m_key[0xb];
+  this->m_key[0xc] = __that->m_key[0xc];
+  this->m_key[0xd] = __that->m_key[0xd];
+  this->m_key[0xe] = __that->m_key[0xe];
+  this->m_key[0xf] = __that->m_key[0xf];
+  this->m_key[0x10] = __that->m_key[0x10];
+  this->m_key[0x11] = __that->m_key[0x11];
+  this->m_key[0x12] = __that->m_key[0x12];
+  this->m_key[0x13] = __that->m_key[0x13];
+  this->m_key[0x14] = __that->m_key[0x14];
+  this->m_key[0x15] = __that->m_key[0x15];
+  this->m_key[0x16] = __that->m_key[0x16];
+  this->m_key[0x17] = __that->m_key[0x17];
+  this->m_key[0x18] = __that->m_key[0x18];
+  this->m_key[0x19] = __that->m_key[0x19];
+  this->m_key[0x1a] = __that->m_key[0x1a];
+  this->m_key[0x1b] = __that->m_key[0x1b];
+  this->m_key[0x1c] = __that->m_key[0x1c];
+  this->m_key[0x1d] = __that->m_key[0x1d];
+  this->m_key[0x1e] = __that->m_key[0x1e];
+  this->m_key[0x1f] = __that->m_key[0x1f];
+  this->m_key[0x20] = __that->m_key[0x20];
+  this->m_key[0x21] = __that->m_key[0x21];
+  this->m_key[0x22] = __that->m_key[0x22];
+  this->m_key[0x23] = __that->m_key[0x23];
+  this->m_key[0x24] = __that->m_key[0x24];
+  this->m_key[0x25] = __that->m_key[0x25];
+  this->m_key[0x26] = __that->m_key[0x26];
+  this->m_key[0x27] = __that->m_key[0x27];
+  this->m_key[0x28] = __that->m_key[0x28];
+  this->m_key[0x29] = __that->m_key[0x29];
+  this->m_key[0x2a] = __that->m_key[0x2a];
+  this->m_key[0x2b] = __that->m_key[0x2b];
+  this->m_key[0x2c] = __that->m_key[0x2c];
+  this->m_key[0x2d] = __that->m_key[0x2d];
+  this->m_key[0x2e] = __that->m_key[0x2e];
+  this->m_key[0x2f] = __that->m_key[0x2f];
+  this->m_key[0x30] = __that->m_key[0x30];
+  this->m_key[0x31] = __that->m_key[0x31];
+  this->m_key[0x32] = __that->m_key[0x32];
+  this->m_key[0x33] = __that->m_key[0x33];
+  this->m_key[0x34] = __that->m_key[0x34];
+  this->m_key[0x35] = __that->m_key[0x35];
+  this->m_key[0x36] = __that->m_key[0x36];
+  this->m_key[0x37] = __that->m_key[0x37];
+  this->m_key[0x38] = __that->m_key[0x38];
+  this->m_key[0x39] = __that->m_key[0x39];
+  this->m_key[0x3a] = __that->m_key[0x3a];
+  this->m_key[0x3b] = __that->m_key[0x3b];
+  this->m_key[0x3c] = __that->m_key[0x3c];
+  this->m_key[0x3d] = __that->m_key[0x3d];
+  this->m_key[0x3e] = __that->m_key[0x3e];
+  this->m_key[0x3f] = __that->m_key[0x3f];
+  this->m_key[0x40] = __that->m_key[0x40];
+  this->m_key[0x41] = __that->m_key[0x41];
+  this->m_key[0x42] = __that->m_key[0x42];
+  this->m_key[0x43] = __that->m_key[0x43];
+  this->m_key[0x44] = __that->m_key[0x44];
+  this->m_key[0x45] = __that->m_key[0x45];
+  this->m_key[0x46] = __that->m_key[0x46];
+  this->m_key[0x47] = __that->m_key[0x47];
+  this->m_key[0x48] = __that->m_key[0x48];
+  this->m_key[0x49] = __that->m_key[0x49];
+  this->m_key[0x4a] = __that->m_key[0x4a];
+  this->m_key[0x4b] = __that->m_key[0x4b];
+  this->m_key[0x4c] = __that->m_key[0x4c];
   lVar2 = 1000;
-  this->m_key[0x4d] = param_1->m_key[0x4d];
-  this->m_key[0x4e] = param_1->m_key[0x4e];
-  this->m_key[0x4f] = param_1->m_key[0x4f];
-  this->m_key[0x50] = param_1->m_key[0x50];
-  this->m_key[0x51] = param_1->m_key[0x51];
-  this->m_key[0x52] = param_1->m_key[0x52];
-  this->m_key[0x53] = param_1->m_key[0x53];
-  this->m_key[0x54] = param_1->m_key[0x54];
-  this->m_key[0x55] = param_1->m_key[0x55];
-  this->m_key[0x56] = param_1->m_key[0x56];
-  this->m_key[0x57] = param_1->m_key[0x57];
-  this->m_key[0x58] = param_1->m_key[0x58];
-  this->m_key[0x59] = param_1->m_key[0x59];
-  this->m_key[0x5a] = param_1->m_key[0x5a];
-  this->m_key[0x5b] = param_1->m_key[0x5b];
-  this->m_key[0x5c] = param_1->m_key[0x5c];
-  this->m_key[0x5d] = param_1->m_key[0x5d];
-  this->m_key[0x5e] = param_1->m_key[0x5e];
-  this->m_key[0x5f] = param_1->m_key[0x5f];
-  this->m_key[0x60] = param_1->m_key[0x60];
-  this->m_key[0x61] = param_1->m_key[0x61];
-  this->m_key[0x62] = param_1->m_key[0x62];
-  this->m_key[99] = param_1->m_key[99];
+  this->m_key[0x4d] = __that->m_key[0x4d];
+  this->m_key[0x4e] = __that->m_key[0x4e];
+  this->m_key[0x4f] = __that->m_key[0x4f];
+  this->m_key[0x50] = __that->m_key[0x50];
+  this->m_key[0x51] = __that->m_key[0x51];
+  this->m_key[0x52] = __that->m_key[0x52];
+  this->m_key[0x53] = __that->m_key[0x53];
+  this->m_key[0x54] = __that->m_key[0x54];
+  this->m_key[0x55] = __that->m_key[0x55];
+  this->m_key[0x56] = __that->m_key[0x56];
+  this->m_key[0x57] = __that->m_key[0x57];
+  this->m_key[0x58] = __that->m_key[0x58];
+  this->m_key[0x59] = __that->m_key[0x59];
+  this->m_key[0x5a] = __that->m_key[0x5a];
+  this->m_key[0x5b] = __that->m_key[0x5b];
+  this->m_key[0x5c] = __that->m_key[0x5c];
+  this->m_key[0x5d] = __that->m_key[0x5d];
+  this->m_key[0x5e] = __that->m_key[0x5e];
+  this->m_key[0x5f] = __that->m_key[0x5f];
+  this->m_key[0x60] = __that->m_key[0x60];
+  this->m_key[0x61] = __that->m_key[0x61];
+  this->m_key[0x62] = __that->m_key[0x62];
+  this->m_key[99] = __that->m_key[99];
   pcVar1 = this->m_value;
   do {
-    *pcVar1 = pcVar1[(longlong)param_1 - (longlong)this];
-    pcVar1[1] = pcVar1[((longlong)param_1 - (longlong)this) + 1];
+    *pcVar1 = pcVar1[(longlong)__that - (longlong)this];
+    pcVar1[1] = pcVar1[((longlong)__that - (longlong)this) + 1];
     pcVar1 = pcVar1 + 2;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);

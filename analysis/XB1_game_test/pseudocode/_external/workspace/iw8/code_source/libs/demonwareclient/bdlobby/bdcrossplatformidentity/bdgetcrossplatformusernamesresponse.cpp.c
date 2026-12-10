@@ -13,14 +13,14 @@ bdGetCrossPlatformUsernamesResponse::getNumUsers(bdGetCrossPlatformUsernamesResp
 // 14369BCC0  getUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetcrossplatformusernamesresponse.cpp:17)
 
 bdUserDetails * __thiscall
-bdGetCrossPlatformUsernamesResponse::getUser(bdGetCrossPlatformUsernamesResponse *this,uint param_1)
+bdGetCrossPlatformUsernamesResponse::getUser(bdGetCrossPlatformUsernamesResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_users).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_users).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdUserDetails,200>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_users).m_elements + param_1;
+  return (this->m_users).m_elements + index;
 }
 
 
@@ -44,13 +44,13 @@ bdGetCrossPlatformUsernamesResponse::reset(bdGetCrossPlatformUsernamesResponse *
 
 bdHandleStatus __thiscall
 bdGetCrossPlatformUsernamesResponse::handleReplySuccess
-          (bdGetCrossPlatformUsernamesResponse *this,bdRESTResponseMessage *param_1)
+          (bdGetCrossPlatformUsernamesResponse *this,bdRESTResponseMessage *reply)
 
 {
   uint uVar1;
   bool bVar2;
-  uint uVar3;
-  bool bVar4;
+  uint index;
+  bool bVar3;
   undefined1 auStackY_1f8 [32];
   ulong64 local_1c8;
   bdJSONDeserializer local_1c0;
@@ -64,22 +64,22 @@ bdGetCrossPlatformUsernamesResponse::handleReplySuccess
   local_180 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1f8;
   bdJSONDeserializer::bdJSONDeserializer(&local_178);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_178);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_178);
   bdJSONDeserializer::bdJSONDeserializer(&local_1a0);
   bVar2 = bdJSONDeserializer::getArray(&local_178,"users",&local_1a0);
-  uVar3 = 0;
+  index = 0;
   if (bVar2) {
     bVar2 = (this->m_users).m_size + local_1a0.m_count < 0xc9;
     if (local_1a0.m_count != 0) {
       do {
-        bVar4 = true;
+        bVar3 = true;
         if (!bVar2) goto LAB_14369bf55;
         bdJSONDeserializer::bdJSONDeserializer(&local_1c0);
         local_1c8 = 0;
         local_d8._16_8_ = 0;
         local_d8._24_2_ = 0;
         memset(&local_d8.m_userID,0,0x61);
-        bVar2 = bdJSONDeserializer::getObject(&local_1a0,uVar3,&local_1c0);
+        bVar2 = bdJSONDeserializer::getObject(&local_1a0,index,&local_1c0);
         if ((((bVar2) &&
              (bVar2 = bdJSONDeserializer::getUInt64(&local_1c0,"userID",&local_1c8), bVar2)) &&
             (bVar2 = bdJSONDeserializer::getString(&local_1c0,"accountType",&local_d8.field_0x10,10)
@@ -107,18 +107,18 @@ bdGetCrossPlatformUsernamesResponse::handleReplySuccess
           bdReferencable::~bdReferencable((bdReferencable *)(local_158 + 0x80));
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_1c0);
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < local_1a0.m_count);
+        index = index + 1;
+      } while (index < local_1a0.m_count);
     }
   }
   else {
     bVar2 = false;
   }
-  bVar4 = !bVar2;
+  bVar3 = !bVar2;
 LAB_14369bf55:
   bdJSONDeserializer::~bdJSONDeserializer(&local_1a0);
   bdJSONDeserializer::~bdJSONDeserializer(&local_178);
-  return (bdHandleStatus)!bVar4;
+  return (bdHandleStatus)!bVar3;
 }
 
 

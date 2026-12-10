@@ -27,14 +27,14 @@ void __cdecl `dynamic_initializer_for_'hkConcurrency::singletonEntry__(void)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkConcurrency,hkConcurrency>(hkRefPtr<hkConcurrency> *param_1)
+hkSingletonUtil::initWith<hkConcurrency,hkConcurrency>(hkRefPtr<hkConcurrency> *ptr)
 
 {
   hkConcurrency *this;
   hkMemoryRouter *phVar1;
   hkConcurrency *phVar2;
   
-  if (param_1->m_ptr == (hkConcurrency *)0x0) {
+  if (ptr->m_ptr == (hkConcurrency *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -46,12 +46,12 @@ hkSingletonUtil::initWith<hkConcurrency,hkConcurrency>(hkRefPtr<hkConcurrency> *
     else {
       phVar2 = hkConcurrency::hkConcurrency(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkConcurrency *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -135,95 +135,95 @@ void __thiscall hkConcurrency::~hkConcurrency(hkConcurrency *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkConcurrency::setTaskQueue(hkConcurrency *this,hkTaskQueue *param_1)
+void __thiscall hkConcurrency::setTaskQueue(hkConcurrency *this,hkTaskQueue *taskQueue)
 
 {
-  hkArray<hkScopedPtr<hkSemaphore>,hkContainerHeapAllocator> *phVar1;
-  hkMemoryAllocator *phVar2;
-  hkMemoryRouter *phVar3;
-  hkSemaphore *phVar4;
-  hkSemaphore *phVar5;
-  uint uVar6;
-  undefined8 *puVar7;
-  int iVar8;
-  longlong lVar9;
-  longlong lVar10;
-  hkSemaphore *phVar11;
-  uint uVar12;
+  hkArray<hkScopedPtr<hkSemaphore>,hkContainerHeapAllocator> *array;
+  hkMemoryAllocator *mem;
+  hkMemoryRouter *phVar1;
+  hkSemaphore *phVar2;
+  hkSemaphore *phVar3;
+  uint uVar4;
+  undefined8 *puVar5;
+  int iVar6;
+  longlong lVar7;
+  longlong lVar8;
+  hkSemaphore *phVar9;
+  uint numElem;
   
-  iVar8 = *(int *)&(this->m_semaphores).field_0x8;
-  this->m_taskQueue = param_1;
+  iVar6 = *(int *)&(this->m_semaphores).field_0x8;
+  this->m_taskQueue = taskQueue;
   this->m_singleThreaded = false;
-  if (iVar8 == 0) {
-    phVar1 = &this->m_semaphores;
-    phVar2 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_semaphores).field_0xc & 0x3fffffff;
-    if (uVar6 < 0x10) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+  if (iVar6 == 0) {
+    array = &this->m_semaphores;
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_semaphores).field_0xc & 0x3fffffff;
+    if (uVar4 < 0x10) {
+      uVar4 = uVar4 * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar12 = 0x10;
-      if (0x10 < uVar6) {
-        uVar12 = uVar6;
+      numElem = 0x10;
+      if (0x10 < uVar4) {
+        numElem = uVar4;
       }
-      hkArrayUtil::_reserve(phVar2,phVar1,uVar12,8);
+      hkArrayUtil::_reserve(mem,array,numElem,8);
     }
-    iVar8 = *(int *)&(this->m_semaphores).field_0x8;
-    lVar9 = *(longlong *)phVar1;
-    lVar10 = (longlong)(iVar8 + -0x11);
-    if (-1 < iVar8 + -0x11) {
+    iVar6 = *(int *)&(this->m_semaphores).field_0x8;
+    lVar7 = *(longlong *)array;
+    lVar8 = (longlong)(iVar6 + -0x11);
+    if (-1 < iVar6 + -0x11) {
       do {
-        phVar11 = *(hkSemaphore **)(lVar9 + 0x80 + lVar10 * 8);
-        if (phVar11 != (hkSemaphore *)0x0) {
-          hkSemaphore::~hkSemaphore(phVar11);
-          phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-          if (phVar3 == (hkMemoryRouter *)0x0) {
-            phVar3 = hkMemoryRouter::s_fallbackRouter;
+        phVar9 = *(hkSemaphore **)(lVar7 + 0x80 + lVar8 * 8);
+        if (phVar9 != (hkSemaphore *)0x0) {
+          hkSemaphore::~hkSemaphore(phVar9);
+          phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+          if (phVar1 == (hkMemoryRouter *)0x0) {
+            phVar1 = hkMemoryRouter::s_fallbackRouter;
           }
-          (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,phVar11,8);
+          (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,phVar9,8);
         }
-        lVar10 = lVar10 + -1;
-      } while (-1 < lVar10);
-      iVar8 = *(int *)&(this->m_semaphores).field_0x8;
-      lVar9 = *(longlong *)phVar1;
+        lVar8 = lVar8 + -1;
+      } while (-1 < lVar8);
+      iVar6 = *(int *)&(this->m_semaphores).field_0x8;
+      lVar7 = *(longlong *)array;
     }
-    puVar7 = (undefined8 *)(lVar9 + (longlong)iVar8 * 8);
-    lVar9 = (longlong)(0x10 - iVar8);
-    if (0 < 0x10 - iVar8) {
+    puVar5 = (undefined8 *)(lVar7 + (longlong)iVar6 * 8);
+    lVar7 = (longlong)(0x10 - iVar6);
+    if (0 < 0x10 - iVar6) {
       do {
-        if (puVar7 != (undefined8 *)0x0) {
-          *puVar7 = 0;
+        if (puVar5 != (undefined8 *)0x0) {
+          *puVar5 = 0;
         }
-        puVar7 = puVar7 + 1;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        puVar5 = puVar5 + 1;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
     }
     *(undefined4 *)&(this->m_semaphores).field_0x8 = 0x10;
-    phVar11 = (hkSemaphore *)0x0;
+    phVar9 = (hkSemaphore *)0x0;
     do {
-      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar3 == (hkMemoryRouter *)0x0) {
-        phVar3 = hkMemoryRouter::s_fallbackRouter;
+      phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar1 == (hkMemoryRouter *)0x0) {
+        phVar1 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar4 = (hkSemaphore *)(**(code **)((longlong)*phVar3->m_heap + 8))();
-      phVar5 = (hkSemaphore *)0x0;
-      if (phVar4 != (hkSemaphore *)0x0) {
-        phVar5 = hkSemaphore::hkSemaphore(phVar4,0,1000,0);
+      phVar2 = (hkSemaphore *)(**(code **)((longlong)*phVar1->m_heap + 8))();
+      phVar3 = (hkSemaphore *)0x0;
+      if (phVar2 != (hkSemaphore *)0x0) {
+        phVar3 = hkSemaphore::hkSemaphore(phVar2,0,1000,0);
       }
-      lVar9 = *(longlong *)phVar1;
-      phVar4 = *(hkSemaphore **)((longlong)&phVar11->m_semaphore + lVar9);
-      if (phVar4 != (hkSemaphore *)0x0) {
-        hkSemaphore::~hkSemaphore(phVar4);
-        phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar3 == (hkMemoryRouter *)0x0) {
-          phVar3 = hkMemoryRouter::s_fallbackRouter;
+      lVar7 = *(longlong *)array;
+      phVar2 = *(hkSemaphore **)((longlong)&phVar9->m_semaphore + lVar7);
+      if (phVar2 != (hkSemaphore *)0x0) {
+        hkSemaphore::~hkSemaphore(phVar2);
+        phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar1 == (hkMemoryRouter *)0x0) {
+          phVar1 = hkMemoryRouter::s_fallbackRouter;
         }
-        (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,phVar4,8);
+        (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,phVar2,8);
       }
-      *(hkSemaphore **)((longlong)&phVar11->m_semaphore + lVar9) = phVar5;
-      phVar11 = phVar11 + 1;
-    } while ((longlong)phVar11 < 0x80);
+      *(hkSemaphore **)((longlong)&phVar9->m_semaphore + lVar7) = phVar3;
+      phVar9 = phVar9 + 1;
+    } while ((longlong)phVar9 < 0x80);
   }
   return;
 }
@@ -233,14 +233,14 @@ void __thiscall hkConcurrency::setTaskQueue(hkConcurrency *this,hkTaskQueue *par
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hkConcurrency>(hkRefPtr<hkConcurrency> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hkConcurrency>(hkRefPtr<hkConcurrency> *ptr)
 
 {
   hkConcurrency *this;
   hkMemoryRouter *phVar1;
   hkConcurrency *phVar2;
   
-  if (param_1->m_ptr == (hkConcurrency *)0x0) {
+  if (ptr->m_ptr == (hkConcurrency *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -252,12 +252,12 @@ hkResult __cdecl hkSingletonUtil::init<hkConcurrency>(hkRefPtr<hkConcurrency> *p
     else {
       phVar2 = hkConcurrency::hkConcurrency(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkConcurrency *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -267,22 +267,22 @@ hkResult __cdecl hkSingletonUtil::init<hkConcurrency>(hkRefPtr<hkConcurrency> *p
 
 // 1438DADA0  quit<hkConcurrency>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkConcurrency>(hkRefPtr<hkConcurrency> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkConcurrency>(hkRefPtr<hkConcurrency> *ptr)
 
 {
   hkConcurrency *this;
   hkConcurrency *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkConcurrency *)0x0;
   if (this != (hkConcurrency *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkConcurrency *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkConcurrency *)0x0;
+  ptr->m_ptr = (hkConcurrency *)0x0;
   if (this != (hkConcurrency *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -292,10 +292,10 @@ hkResult __cdecl hkSingletonUtil::quit<hkConcurrency>(hkRefPtr<hkConcurrency> *p
 
 // 1438DB100  setSingleThreaded  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/concurrency/hkconcurrency.cpp:43)
 
-void __thiscall hkConcurrency::setSingleThreaded(hkConcurrency *this,bool param_1)
+void __thiscall hkConcurrency::setSingleThreaded(hkConcurrency *this,bool singleThreaded)
 
 {
-  this->m_singleThreaded = param_1;
+  this->m_singleThreaded = singleThreaded;
   return;
 }
 
@@ -312,22 +312,22 @@ bool __thiscall hkConcurrency::isSingleThreaded(hkConcurrency *this)
 // 1438DB070  await  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/concurrency/hkconcurrency.cpp:53)
 // global singleton 156783150 HighGlobal RefPtrNoDtor<hkConcurrency> (8)
 
-bool __cdecl hkConcurrency::await(_Handle **param_1,bool param_2)
+bool __cdecl hkConcurrency::await(_Handle **asyncHandle,bool blocking)
 
 {
   longlong *plVar1;
   char cVar2;
   
-  if (*param_1 != (_Handle *)0x0) {
+  if (*asyncHandle != (_Handle *)0x0) {
     plVar1 = *(longlong **)((longlong)singleton + 0x50);
-    if (!param_2) {
+    if (!blocking) {
       cVar2 = (**(code **)(*plVar1 + 0x58))(plVar1);
       if (cVar2 == '\0') {
         return false;
       }
     }
-    (**(code **)(*plVar1 + 0x68))(plVar1,*param_1);
-    *param_1 = (_Handle *)0x0;
+    (**(code **)(*plVar1 + 0x68))(plVar1,*asyncHandle);
+    *asyncHandle = (_Handle *)0x0;
   }
   return true;
 }

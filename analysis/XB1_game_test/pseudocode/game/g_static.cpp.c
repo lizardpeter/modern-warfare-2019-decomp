@@ -11,7 +11,7 @@ bool __thiscall GStatic::WeaponModelLoadStatusMaybeDirtyThisFrame(GStatic *this)
 
 // 140CEB660  IsWeaponWorldModelLoaded  (game/g_static.cpp:19)
 
-bool __thiscall GStatic::IsWeaponWorldModelLoaded(GStatic *this,Weapon *param_1)
+bool __thiscall GStatic::IsWeaponWorldModelLoaded(GStatic *this,Weapon *r_weapon)
 
 {
   return true;
@@ -35,23 +35,23 @@ bool __thiscall GStatic::IsWeaponWorldModelLoaded(GStatic *this,Weapon *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __thiscall GStatic::CreateWeaponPhysics(GStatic *this,DObj *param_1,Weapon *param_2)
+void __thiscall GStatic::CreateWeaponPhysics(GStatic *this,DObj *obj,Weapon *heldWeapon)
 
 {
   bool bVar1;
   int iVar2;
   ushort uVar3;
   
-  bVar1 = BG_IsRiotShield(param_2,false);
-  if ((bVar1) && (uVar3 = 0, param_1->numModels != '\0')) {
-    while (iVar2 = BG_Weapons_IsRiotShieldModel(param_1->models[uVar3]), iVar2 == 0) {
+  bVar1 = BG_IsRiotShield(heldWeapon,false);
+  if ((bVar1) && (uVar3 = 0, obj->numModels != '\0')) {
+    while (iVar2 = BG_Weapons_IsRiotShieldModel(obj->models[uVar3]), iVar2 == 0) {
       uVar3 = uVar3 + 1;
-      if (param_1->numModels <= uVar3) {
+      if (obj->numModels <= uVar3) {
         return;
       }
     }
-    G_Weapon_DestroyRiotShieldPhysics(param_1->entnum - 1);
-    G_Weapon_CreateRiotShieldPhysics(param_1,(uint)uVar3,param_1->entnum - 1);
+    G_Weapon_DestroyRiotShieldPhysics(obj->entnum - 1);
+    G_Weapon_CreateRiotShieldPhysics(obj,(uint)uVar3,obj->entnum - 1);
   }
   return;
 }
@@ -103,7 +103,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 XModel * __thiscall GStatic::GetLeftHandIKTargetModel(GStatic *this)
 
 {
-  return level.tagIKTargetModelLeft;
+  return ::level.tagIKTargetModelLeft;
 }
 
 
@@ -139,7 +139,7 @@ XModel * __thiscall GStatic::GetLeftHandIKTargetModel(GStatic *this)
 XModel * __thiscall GStatic::GetRightHandIKTargetModel(GStatic *this)
 
 {
-  return level.tagIKTargetModelRight;
+  return ::level.tagIKTargetModelRight;
 }
 
 
@@ -162,21 +162,21 @@ XModel * __thiscall GStatic::GetRightHandIKTargetModel(GStatic *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GStatic::GetOrigin(GStatic *this,int param_1,vec3_t *param_2)
+void __thiscall GStatic::GetOrigin(GStatic *this,int entIndex,vec3_t *outOrigin)
 
 {
   gentity_s *pgVar1;
   
   pgVar1 = g_entities;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  param_2->v[0] = g_entities[param_1].r.currentOrigin.v[0];
-  param_2->v[1] = pgVar1[param_1].r.currentOrigin.v[1];
-  param_2->v[2] = pgVar1[param_1].r.currentOrigin.v[2];
+  outOrigin->v[0] = g_entities[entIndex].r.currentOrigin.v[0];
+  outOrigin->v[1] = pgVar1[entIndex].r.currentOrigin.v[1];
+  outOrigin->v[2] = pgVar1[entIndex].r.currentOrigin.v[2];
   return;
 }
 
@@ -198,12 +198,12 @@ void __thiscall GStatic::GetOrigin(GStatic *this,int param_1,vec3_t *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __thiscall GStatic::GetDObj(GStatic *this,int param_1)
+DObj * __thiscall GStatic::GetDObj(GStatic *this,int handle)
 
 {
   DObj *pDVar1;
   
-  pDVar1 = Com_GetServerDObjForEntnum(param_1);
+  pDVar1 = Com_GetServerDObjForEntnum(handle);
   return pDVar1;
 }
 

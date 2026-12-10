@@ -2,14 +2,14 @@
 
 // 142BCF2C0  beat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncheartbeat.cpp:14)
 
-void __cdecl hkAsyncHeartbeat::beat(uint param_1)
+void __cdecl hkAsyncHeartbeat::beat(uint id)
 
 {
   hkAsyncThreadPool *this;
   
   this = hkAsyncThreadPool::getCurrentThreadPool();
   if (this != (hkAsyncThreadPool *)0x0) {
-    hkAsyncThreadPool::tendToThreadPool(this,param_1);
+    hkAsyncThreadPool::tendToThreadPool(this,id);
     return;
   }
   return;

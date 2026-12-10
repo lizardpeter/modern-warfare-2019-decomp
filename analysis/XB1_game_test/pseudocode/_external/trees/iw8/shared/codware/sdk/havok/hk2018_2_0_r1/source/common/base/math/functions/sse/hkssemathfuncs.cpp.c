@@ -268,7 +268,7 @@ __m128 * __cdecl hkMath::quadCos(__m128 *__return_storage_ptr__,__m128 *param_1)
 // global hkSse_intOne 144575c80 HighGlobal uint[4] (16)
 // global hkSse_floatOne 144575c40 HighGlobal uint[4] (16)
 
-void __cdecl hkMath::quadSinCos(__m128 *param_1,__m128 *param_2,__m128 *param_3)
+void __cdecl hkMath::quadSinCos(__m128 *inX,__m128 *s,__m128 *c)
 
 {
   undefined1 auVar1 [16];
@@ -297,13 +297,13 @@ void __cdecl hkMath::quadSinCos(__m128 *param_1,__m128 *param_2,__m128 *param_3)
   undefined1 auVar24 [16];
   
   uVar8 = hkSse_intOne[0];
-  auVar1._0_4_ = (int)(ABS(param_1->m128_f32[0]) * (float)0x3fa2f983) + uVar8;
+  auVar1._0_4_ = (int)(ABS(inX->m128_f32[0]) * (float)0x3fa2f983) + uVar8;
   uVar11 = hkSse_intOne[1];
-  auVar1._4_4_ = (int)(ABS(param_1->m128_f32[1]) * (float)0x3fa2f983) + uVar11;
+  auVar1._4_4_ = (int)(ABS(inX->m128_f32[1]) * (float)0x3fa2f983) + uVar11;
   uVar12 = hkSse_intOne[2];
-  auVar1._8_4_ = (int)(ABS(param_1->m128_f32[2]) * (float)0x3fa2f983) + uVar12;
+  auVar1._8_4_ = (int)(ABS(inX->m128_f32[2]) * (float)0x3fa2f983) + uVar12;
   uVar13 = hkSse_intOne[3];
-  auVar1._12_4_ = (int)(ABS(param_1->m128_f32[3]) * (float)0x3fa2f983) + uVar13;
+  auVar1._12_4_ = (int)(ABS(inX->m128_f32[3]) * (float)0x3fa2f983) + uVar13;
   auVar3 = vpandn_avx((undefined1  [16])hkSse_intOne,auVar1);
   auVar2._4_4_ = uVar11 * 2;
   auVar2._0_4_ = uVar8 * 2;
@@ -323,13 +323,13 @@ void __cdecl hkMath::quadSinCos(__m128 *param_1,__m128 *param_2,__m128 *param_3)
   auVar24 = vpslld_avx(auVar1,0x1d);
   auVar1 = vpand_avx(auVar3,auVar23);
   auVar23 = vpslld_avx(auVar1,0x1d);
-  fVar19 = fVar14 * (float)0xbf490000 + ABS(param_1->m128_f32[0]) + fVar14 * (float)0xb97da000 +
+  fVar19 = fVar14 * (float)0xbf490000 + ABS(inX->m128_f32[0]) + fVar14 * (float)0xb97da000 +
            fVar14 * (float)0xb3222169;
-  fVar20 = fVar15 * (float)0xbf490000 + ABS(param_1->m128_f32[1]) + fVar15 * (float)0xb97da000 +
+  fVar20 = fVar15 * (float)0xbf490000 + ABS(inX->m128_f32[1]) + fVar15 * (float)0xb97da000 +
            fVar15 * (float)0xb3222169;
-  fVar21 = fVar16 * (float)0xbf490000 + ABS(param_1->m128_f32[2]) + fVar16 * (float)0xb97da000 +
+  fVar21 = fVar16 * (float)0xbf490000 + ABS(inX->m128_f32[2]) + fVar16 * (float)0xb97da000 +
            fVar16 * (float)0xb3222169;
-  fVar22 = fVar17 * (float)0xbf490000 + ABS(param_1->m128_f32[3]) + fVar17 * (float)0xb97da000 +
+  fVar22 = fVar17 * (float)0xbf490000 + ABS(inX->m128_f32[3]) + fVar17 * (float)0xb97da000 +
            fVar17 * (float)0xb3222169;
   fVar14 = fVar19 * fVar19;
   fVar15 = fVar20 * fVar20;
@@ -382,22 +382,22 @@ void __cdecl hkMath::quadSinCos(__m128 *param_1,__m128 *param_2,__m128 *param_3)
   auVar5._8_4_ = auVar2._8_4_ + auVar1._8_4_;
   auVar5._12_4_ = auVar2._12_4_ + auVar1._12_4_;
   auVar1 = vminps_avx(auVar5,(undefined1  [16])hkSse_floatOne);
-  uVar8 = param_1->m128_u32[1];
-  uVar11 = param_1->m128_u32[2];
-  uVar12 = param_1->m128_u32[3];
+  uVar8 = inX->m128_u32[1];
+  uVar11 = inX->m128_u32[2];
+  uVar12 = inX->m128_u32[3];
   auVar3._0_4_ = auVar6._0_4_ + auVar7._0_4_;
   auVar3._4_4_ = auVar6._4_4_ + auVar7._4_4_;
   auVar3._8_4_ = auVar6._8_4_ + auVar7._8_4_;
   auVar3._12_4_ = auVar6._12_4_ + auVar7._12_4_;
   auVar2 = vminps_avx(auVar3,(undefined1  [16])hkSse_floatOne);
-  param_2->m128_u32[0] = auVar2._0_4_ ^ param_1->m128_u32[0] & 0x80000000 ^ auVar23._0_4_;
-  param_2->m128_u32[1] = auVar2._4_4_ ^ uVar8 & 0x80000000 ^ auVar23._4_4_;
-  param_2->m128_u32[2] = auVar2._8_4_ ^ uVar11 & 0x80000000 ^ auVar23._8_4_;
-  param_2->m128_u32[3] = auVar2._12_4_ ^ uVar12 & 0x80000000 ^ auVar23._12_4_;
-  param_3->m128_u32[0] = auVar1._0_4_ ^ auVar24._0_4_;
-  param_3->m128_u32[1] = auVar1._4_4_ ^ auVar24._4_4_;
-  param_3->m128_u32[2] = auVar1._8_4_ ^ auVar24._8_4_;
-  param_3->m128_u32[3] = auVar1._12_4_ ^ auVar24._12_4_;
+  s->m128_u32[0] = auVar2._0_4_ ^ inX->m128_u32[0] & 0x80000000 ^ auVar23._0_4_;
+  s->m128_u32[1] = auVar2._4_4_ ^ uVar8 & 0x80000000 ^ auVar23._4_4_;
+  s->m128_u32[2] = auVar2._8_4_ ^ uVar11 & 0x80000000 ^ auVar23._8_4_;
+  s->m128_u32[3] = auVar2._12_4_ ^ uVar12 & 0x80000000 ^ auVar23._12_4_;
+  c->m128_u32[0] = auVar1._0_4_ ^ auVar24._0_4_;
+  c->m128_u32[1] = auVar1._4_4_ ^ auVar24._4_4_;
+  c->m128_u32[2] = auVar1._8_4_ ^ auVar24._8_4_;
+  c->m128_u32[3] = auVar1._12_4_ ^ auVar24._12_4_;
   return;
 }
 

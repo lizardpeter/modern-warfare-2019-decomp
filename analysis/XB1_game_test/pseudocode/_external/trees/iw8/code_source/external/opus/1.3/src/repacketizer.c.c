@@ -11,11 +11,11 @@ int __cdecl opus_repacketizer_get_size(void)
 
 // 1434FDB10  opus_repacketizer_init  (<external>/trees/iw8/code_source/external/opus/1.3/src/repacketizer.c:43)
 
-OpusRepacketizer * __cdecl opus_repacketizer_init(OpusRepacketizer *param_1)
+OpusRepacketizer * __cdecl opus_repacketizer_init(OpusRepacketizer *rp)
 
 {
-  param_1->nb_frames = 0;
-  return param_1;
+  rp->nb_frames = 0;
+  return rp;
 }
 
 
@@ -37,30 +37,29 @@ OpusRepacketizer * __cdecl opus_repacketizer_create(void)
 
 // 1434FD9A0  opus_repacketizer_cat_impl  (<external>/trees/iw8/code_source/external/opus/1.3/src/repacketizer.c:62)
 
-int __cdecl
-opus_repacketizer_cat_impl(OpusRepacketizer *param_1,uchar *param_2,int param_3,int param_4)
+int __cdecl opus_repacketizer_cat_impl(OpusRepacketizer *rp,uchar *data,int len,int self_delimited)
 
 {
   int iVar1;
   int iVar2;
   uchar local_res18 [16];
   
-  if (0 < param_3) {
-    if (param_1->nb_frames == 0) {
-      param_1->toc = *param_2;
-      iVar1 = opus_packet_get_samples_per_frame(param_2,8000);
-      param_1->framesize = iVar1;
+  if (0 < len) {
+    if (rp->nb_frames == 0) {
+      rp->toc = *data;
+      iVar1 = opus_packet_get_samples_per_frame(data,8000);
+      rp->framesize = iVar1;
     }
-    else if (((param_1->toc ^ *param_2) & 0xfc) != 0) {
+    else if (((rp->toc ^ *data) & 0xfc) != 0) {
       return -4;
     }
-    iVar1 = opus_packet_get_nb_frames(param_2,param_3);
-    if ((0 < iVar1) && (iVar2 = param_1->nb_frames, (iVar2 + iVar1) * param_1->framesize < 0x3c1)) {
+    iVar1 = opus_packet_get_nb_frames(data,len);
+    if ((0 < iVar1) && (iVar2 = rp->nb_frames, (iVar2 + iVar1) * rp->framesize < 0x3c1)) {
       iVar2 = opus_packet_parse_impl
-                        (param_2,param_3,param_4,local_res18,param_1->frames + iVar2,
-                         param_1->len + iVar2,(int *)0x0,(int *)0x0);
+                        (data,len,self_delimited,local_res18,rp->frames + iVar2,rp->len + iVar2,
+                         (int *)0x0,(int *)0x0);
       if (0 < iVar2) {
-        param_1->nb_frames = param_1->nb_frames + iVar1;
+        rp->nb_frames = rp->nb_frames + iVar1;
         return 0;
       }
       return iVar2;
@@ -72,22 +71,22 @@ opus_repacketizer_cat_impl(OpusRepacketizer *param_1,uchar *param_2,int param_3,
 
 // 1434FD990  opus_repacketizer_cat  (<external>/trees/iw8/code_source/external/opus/1.3/src/repacketizer.c:93)
 
-int __cdecl opus_repacketizer_cat(OpusRepacketizer *param_1,uchar *param_2,int param_3)
+int __cdecl opus_repacketizer_cat(OpusRepacketizer *rp,uchar *data,int len)
 
 {
   int iVar1;
   
-  iVar1 = opus_repacketizer_cat_impl(param_1,param_2,param_3,0);
+  iVar1 = opus_repacketizer_cat_impl(rp,data,len,0);
   return iVar1;
 }
 
 
 // 1434FDAF0  opus_repacketizer_get_nb_frames  (<external>/trees/iw8/code_source/external/opus/1.3/src/repacketizer.c:98)
 
-int __cdecl opus_repacketizer_get_nb_frames(OpusRepacketizer *param_1)
+int __cdecl opus_repacketizer_get_nb_frames(OpusRepacketizer *rp)
 
 {
-  return param_1->nb_frames;
+  return rp->nb_frames;
 }
 
 
@@ -95,8 +94,7 @@ int __cdecl opus_repacketizer_get_nb_frames(OpusRepacketizer *param_1)
 
 int __cdecl
 opus_repacketizer_out_range_impl
-          (OpusRepacketizer *param_1,int param_2,int param_3,uchar *param_4,int param_5,int param_6,
-          int param_7)
+          (OpusRepacketizer *rp,int begin,int end,uchar *data,int maxlen,int self_delimited,int pad)
 
 {
   short sVar1;
@@ -114,27 +112,27 @@ opus_repacketizer_out_range_impl
   uchar *puVar13;
   uchar **ppuVar14;
   
-  if (((param_2 < 0) || (param_3 <= param_2)) || (param_1->nb_frames < param_3)) {
+  if (((begin < 0) || (end <= begin)) || (rp->nb_frames < end)) {
     return -1;
   }
-  uVar9 = param_3 - param_2;
+  uVar9 = end - begin;
   uVar10 = (ulonglong)uVar9;
   iVar8 = 0;
-  psVar11 = param_1->len + param_2;
-  ppuVar14 = param_1->frames + param_2;
-  if (param_6 != 0) {
+  psVar11 = rp->len + begin;
+  ppuVar14 = rp->frames + begin;
+  if (self_delimited != 0) {
     iVar8 = (0xfb < psVar11[(longlong)(int)uVar9 + -1]) + 1;
   }
   if (uVar9 == 1) {
     iVar8 = iVar8 + 1 + (int)*psVar11;
-    if (param_5 < iVar8) goto LAB_1434fdd4d;
-    *param_4 = param_1->toc & 0xfc;
-    puVar13 = param_4 + 1;
+    if (maxlen < iVar8) goto LAB_1434fdd4d;
+    *data = rp->toc & 0xfc;
+    puVar13 = data + 1;
 LAB_1434fdcef:
-    if ((param_7 != 0) && (iVar8 < param_5)) {
+    if ((pad != 0) && (iVar8 < maxlen)) {
 LAB_1434fdd01:
       iVar8 = 0;
-      if (param_6 != 0) {
+      if (self_delimited != 0) {
         iVar8 = (0xfb < psVar11[(longlong)(int)uVar9 + -1]) + 1;
       }
       iVar5 = 1;
@@ -158,32 +156,32 @@ LAB_1434fdd2b:
           } while (uVar12 != 0);
         }
         iVar8 = iVar8 + psVar11[(longlong)(int)uVar9 + -1];
-        if (param_5 < iVar8) goto LAB_1434fdd4d;
+        if (maxlen < iVar8) goto LAB_1434fdd4d;
         bVar4 = bVar4 | 0x80;
         goto LAB_1434fddd7;
       }
 LAB_1434fdd3a:
       iVar8 = iVar8 + 2 + (int)*psVar11 * uVar9;
-      if (param_5 < iVar8) goto LAB_1434fdd4d;
+      if (maxlen < iVar8) goto LAB_1434fdd4d;
 LAB_1434fddd7:
-      puVar13 = param_4 + 2;
-      *param_4 = param_1->toc | 3;
-      param_4[1] = bVar4;
-      iVar5 = param_5 - iVar8;
-      if (param_7 == 0) {
+      puVar13 = data + 2;
+      *data = rp->toc | 3;
+      data[1] = bVar4;
+      iVar5 = maxlen - iVar8;
+      if (pad == 0) {
         iVar5 = 0;
       }
       if (iVar5 != 0) {
-        puVar13 = param_4 + 2;
-        param_4[1] = bVar4 | 0x40;
+        puVar13 = data + 2;
+        data[1] = bVar4 | 0x40;
         iVar2 = (iVar5 + -1) / 0xff;
         if (0 < iVar2) {
-          puVar13 = param_4 + 2;
+          puVar13 = data + 2;
           for (lVar6 = (longlong)iVar2; lVar6 != 0; lVar6 = lVar6 + -1) {
             *puVar13 = 0xff;
             puVar13 = puVar13 + 1;
           }
-          puVar13 = param_4 + (longlong)iVar2 + 2;
+          puVar13 = data + (longlong)iVar2 + 2;
         }
         *puVar13 = (char)iVar5 + -1 + (char)iVar2;
         puVar13 = puVar13 + 1;
@@ -197,7 +195,7 @@ LAB_1434fddd7:
         } while (lVar6 < (int)(uVar9 - 1));
       }
     }
-    if (param_6 != 0) {
+    if (self_delimited != 0) {
       iVar5 = encode_size((int)psVar11[(longlong)(int)uVar9 + -1],puVar13);
       puVar13 = puVar13 + iVar5;
     }
@@ -210,9 +208,9 @@ LAB_1434fddd7:
         uVar10 = uVar10 - 1;
       } while (uVar10 != 0);
     }
-    if (param_7 != 0) {
-      lVar6 = (longlong)(param_4 + param_5) - (longlong)puVar13;
-      if (param_4 + param_5 < puVar13) {
+    if (pad != 0) {
+      lVar6 = (longlong)(data + maxlen) - (longlong)puVar13;
+      if (data + maxlen < puVar13) {
         lVar6 = 0;
       }
       if (lVar6 != 0) {
@@ -225,25 +223,25 @@ LAB_1434fddd7:
   }
   else {
     if (uVar9 != 2) {
-      puVar13 = param_4;
+      puVar13 = data;
       if ((int)uVar9 < 3) goto LAB_1434fdcef;
       goto LAB_1434fdd01;
     }
     sVar1 = *psVar11;
     if (psVar11[1] == sVar1) {
       iVar8 = iVar8 + 1 + sVar1 * 2;
-      if (iVar8 <= param_5) {
-        *param_4 = param_1->toc & 0xfd | 1;
-        puVar13 = param_4 + 1;
+      if (iVar8 <= maxlen) {
+        *data = rp->toc & 0xfd | 1;
+        puVar13 = data + 1;
         goto LAB_1434fdcef;
       }
     }
     else {
       iVar8 = iVar8 + (int)psVar11[1] + (0xfb < sVar1) + 2 + (int)sVar1;
-      if (iVar8 <= param_5) {
-        *param_4 = param_1->toc & 0xfe | 2;
-        iVar5 = encode_size((int)*psVar11,param_4 + 1);
-        puVar13 = param_4 + 1 + iVar5;
+      if (iVar8 <= maxlen) {
+        *data = rp->toc & 0xfe | 2;
+        iVar5 = encode_size((int)*psVar11,data + 1);
+        puVar13 = data + 1 + iVar5;
         goto LAB_1434fdcef;
       }
     }
@@ -261,25 +259,24 @@ code_r0x0001434fdd30:
 // 1434FDB50  opus_repacketizer_out_range  (<external>/trees/iw8/code_source/external/opus/1.3/src/repacketizer.c:231)
 
 int __cdecl
-opus_repacketizer_out_range
-          (OpusRepacketizer *param_1,int param_2,int param_3,uchar *param_4,int param_5)
+opus_repacketizer_out_range(OpusRepacketizer *rp,int begin,int end,uchar *data,int maxlen)
 
 {
   int iVar1;
   
-  iVar1 = opus_repacketizer_out_range_impl(param_1,param_2,param_3,param_4,param_5,0,0);
+  iVar1 = opus_repacketizer_out_range_impl(rp,begin,end,data,maxlen,0,0);
   return iVar1;
 }
 
 
 // 1434FDB20  opus_repacketizer_out  (<external>/trees/iw8/code_source/external/opus/1.3/src/repacketizer.c:236)
 
-int __cdecl opus_repacketizer_out(OpusRepacketizer *param_1,uchar *param_2,int param_3)
+int __cdecl opus_repacketizer_out(OpusRepacketizer *rp,uchar *data,int maxlen)
 
 {
   int iVar1;
   
-  iVar1 = opus_repacketizer_out_range_impl(param_1,0,param_1->nb_frames,param_2,param_3,0,0);
+  iVar1 = opus_repacketizer_out_range_impl(rp,0,rp->nb_frames,data,maxlen,0,0);
   return iVar1;
 }
 
@@ -289,7 +286,7 @@ int __cdecl opus_repacketizer_out(OpusRepacketizer *param_1,uchar *param_2,int p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opus_packet_pad(uchar *param_1,int param_2,int param_3)
+int __cdecl opus_packet_pad(uchar *data,int len,int new_len)
 
 {
   int iVar1;
@@ -298,22 +295,21 @@ int __cdecl opus_packet_pad(uchar *param_1,int param_2,int param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_258;
-  if (param_2 < 1) {
+  if (len < 1) {
 LAB_1434fd873:
     iVar1 = -1;
   }
   else {
-    if (param_2 != param_3) {
-      if (param_3 <= param_2) goto LAB_1434fd873;
+    if (len != new_len) {
+      if (new_len <= len) goto LAB_1434fd873;
       local_218.nb_frames = 0;
-      memmove(param_1 + ((longlong)param_3 - (longlong)param_2),param_1,(longlong)param_2);
+      memmove(data + ((longlong)new_len - (longlong)len),data,(longlong)len);
       iVar1 = opus_repacketizer_cat_impl
-                        (&local_218,param_1 + ((longlong)param_3 - (longlong)param_2),param_2,0);
+                        (&local_218,data + ((longlong)new_len - (longlong)len),len,0);
       if (iVar1 != 0) {
         return iVar1;
       }
-      iVar1 = opus_repacketizer_out_range_impl(&local_218,0,local_218.nb_frames,param_1,param_3,0,1)
-      ;
+      iVar1 = opus_repacketizer_out_range_impl(&local_218,0,local_218.nb_frames,data,new_len,0,1);
       if (iVar1 < 1) {
         return iVar1;
       }
@@ -329,7 +325,7 @@ LAB_1434fd873:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opus_packet_unpad(uchar *param_1,int param_2)
+int __cdecl opus_packet_unpad(uchar *data,int len)
 
 {
   int iVar1;
@@ -338,15 +334,14 @@ int __cdecl opus_packet_unpad(uchar *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  if (param_2 < 1) {
+  if (len < 1) {
     iVar1 = -1;
   }
   else {
     local_208.nb_frames = 0;
-    iVar1 = opus_repacketizer_cat_impl(&local_208,param_1,param_2,0);
+    iVar1 = opus_repacketizer_cat_impl(&local_208,data,len,0);
     if (-1 < iVar1) {
-      iVar1 = opus_repacketizer_out_range_impl(&local_208,0,local_208.nb_frames,param_1,param_2,0,0)
-      ;
+      iVar1 = opus_repacketizer_out_range_impl(&local_208,0,local_208.nb_frames,data,len,0,0);
     }
   }
   return iVar1;
@@ -358,7 +353,7 @@ int __cdecl opus_packet_unpad(uchar *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opus_multistream_packet_pad(uchar *param_1,int param_2,int param_3,int param_4)
+int __cdecl opus_multistream_packet_pad(uchar *data,int len,int new_len,int nb_streams)
 
 {
   int iVar1;
@@ -372,44 +367,42 @@ int __cdecl opus_multistream_packet_pad(uchar *param_1,int param_2,int param_3,i
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  if (0 < param_2) {
-    if (param_2 == param_3) {
+  if (0 < len) {
+    if (len == new_len) {
       return 0;
     }
-    if (param_2 <= param_3) {
+    if (len <= new_len) {
       iVar2 = 0;
-      iVar3 = param_3 - param_2;
-      if (0 < param_4 + -1) {
+      iVar3 = new_len - len;
+      if (0 < nb_streams + -1) {
         do {
-          if (param_2 < 1) {
+          if (len < 1) {
             return -4;
           }
           iVar1 = opus_packet_parse_impl
-                            (param_1,param_2,1,local_298,(uchar **)0x0,local_98,(int *)0x0,local_294
-                            );
+                            (data,len,1,local_298,(uchar **)0x0,local_98,(int *)0x0,local_294);
           if (iVar1 < 0) {
             return iVar1;
           }
           iVar2 = iVar2 + 1;
-          param_1 = param_1 + local_294[0];
-          param_2 = param_2 - local_294[0];
-        } while (iVar2 < param_4 + -1);
+          data = data + local_294[0];
+          len = len - local_294[0];
+        } while (iVar2 < nb_streams + -1);
       }
-      iVar3 = iVar3 + param_2;
-      if (0 < param_2) {
-        if (param_2 == iVar3) {
+      iVar3 = iVar3 + len;
+      if (0 < len) {
+        if (len == iVar3) {
           return 0;
         }
-        if (param_2 < iVar3) {
+        if (len < iVar3) {
           local_288.nb_frames = 0;
-          memmove(param_1 + ((longlong)iVar3 - (longlong)param_2),param_1,(longlong)param_2);
+          memmove(data + ((longlong)iVar3 - (longlong)len),data,(longlong)len);
           iVar2 = opus_repacketizer_cat_impl
-                            (&local_288,param_1 + ((longlong)iVar3 - (longlong)param_2),param_2,0);
+                            (&local_288,data + ((longlong)iVar3 - (longlong)len),len,0);
           if (iVar2 != 0) {
             return iVar2;
           }
-          iVar2 = opus_repacketizer_out_range_impl
-                            (&local_288,0,local_288.nb_frames,param_1,iVar3,0,1);
+          iVar2 = opus_repacketizer_out_range_impl(&local_288,0,local_288.nb_frames,data,iVar3,0,1);
           if (iVar2 < 1) {
             return iVar2;
           }
@@ -428,14 +421,14 @@ int __cdecl opus_multistream_packet_pad(uchar *param_1,int param_2,int param_3,i
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opus_multistream_packet_unpad(uchar *param_1,int param_2,int param_3)
+int __cdecl opus_multistream_packet_unpad(uchar *data,int len,int nb_streams)
 
 {
   int iVar1;
   int iVar2;
-  uint uVar3;
-  uchar *puVar4;
-  int iVar5;
+  uint self_delimited;
+  uchar *data_00;
+  int iVar3;
   undefined1 auStackY_2e8 [32];
   uchar local_2a8 [4];
   int local_2a4 [3];
@@ -444,39 +437,39 @@ int __cdecl opus_multistream_packet_unpad(uchar *param_1,int param_2,int param_3
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  if (param_2 < 1) {
+  if (len < 1) {
     iVar2 = -1;
   }
   else {
     iVar2 = 0;
-    if (0 < param_3) {
-      puVar4 = param_1;
-      iVar5 = iVar2;
-      while (0 < param_2) {
+    if (0 < nb_streams) {
+      data_00 = data;
+      iVar3 = iVar2;
+      while (0 < len) {
         local_298.nb_frames = 0;
-        uVar3 = (uint)(iVar2 != param_3 + -1);
+        self_delimited = (uint)(iVar2 != nb_streams + -1);
         iVar1 = opus_packet_parse_impl
-                          (param_1,param_2,uVar3,local_2a8,(uchar **)0x0,local_a8,(int *)0x0,
+                          (data,len,self_delimited,local_2a8,(uchar **)0x0,local_a8,(int *)0x0,
                            local_2a4);
         if (iVar1 < 0) {
           return iVar1;
         }
-        iVar1 = opus_repacketizer_cat_impl(&local_298,param_1,local_2a4[0],uVar3);
+        iVar1 = opus_repacketizer_cat_impl(&local_298,data,local_2a4[0],self_delimited);
         if (iVar1 < 0) {
           return iVar1;
         }
         iVar1 = opus_repacketizer_out_range_impl
-                          (&local_298,0,local_298.nb_frames,puVar4,param_2,uVar3,0);
+                          (&local_298,0,local_298.nb_frames,data_00,len,self_delimited,0);
         if (iVar1 < 0) {
           return iVar1;
         }
-        iVar5 = iVar5 + iVar1;
-        param_1 = param_1 + local_2a4[0];
-        param_2 = param_2 - local_2a4[0];
-        puVar4 = puVar4 + iVar1;
+        iVar3 = iVar3 + iVar1;
+        data = data + local_2a4[0];
+        len = len - local_2a4[0];
+        data_00 = data_00 + iVar1;
         iVar2 = iVar2 + 1;
-        if (param_3 <= iVar2) {
-          return iVar5;
+        if (nb_streams <= iVar2) {
+          return iVar3;
         }
       }
       iVar2 = -4;

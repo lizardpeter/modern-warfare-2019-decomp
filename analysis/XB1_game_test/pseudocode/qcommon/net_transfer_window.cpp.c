@@ -2,32 +2,32 @@
 
 // 1413F5DC0  Init  (qcommon/net_transfer_window.cpp:7)
 
-void __thiscall NetTransferWindow::Init(NetTransferWindow *this,uchar *param_1,int param_2)
+void __thiscall NetTransferWindow::Init(NetTransferWindow *this,uchar *buffer,int capacity)
 
 {
-  if ((param_2 & param_2 - 1U) != 0) {
+  if ((capacity & capacity - 1U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",8,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( capacity ))",
                        "%s\n\tTransfer window capacity %d must be power of two");
   }
-  if (0x40000 < param_2) {
+  if (0x40000 < capacity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",9,
                        ASSERT_TYPE_ASSERT,"(capacity <= MAX_CAPACITY)",
                        "%s\n\tTransfer window capacity %d may not exceed %d");
   }
-  DebugWipe(param_1,(longlong)param_2);
+  DebugWipe(buffer,(longlong)capacity);
   memset(this->m_fragments,0,0x9e4);
-  this->m_buffer = param_1;
+  this->m_buffer = buffer;
   this->m_dropCount = 0;
   this->m_oooCount = 0;
   this->m_windowNext = 0;
   this->m_windowStart = 0;
   this->m_windowEnd = 0;
-  this->m_capacity = param_2;
-  this->m_windowSize = param_2 / 0x4d5;
-  if (0xd1 < param_2 / 0x4d5 - 2U) {
+  this->m_capacity = capacity;
+  this->m_windowSize = capacity / 0x4d5;
+  if (0xd1 < capacity / 0x4d5 - 2U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x17
                        ,ASSERT_TYPE_ASSERT,
@@ -42,7 +42,7 @@ void __thiscall NetTransferWindow::Init(NetTransferWindow *this,uchar *param_1,i
 
 void __thiscall
 NetTransferWindow::Write
-          (NetTransferWindow *this,int param_1,Type param_2,uchar *param_3,int param_4,uint param_5)
+          (NetTransferWindow *this,int sequence,Type type,uchar *data,int size,uint offset)
 
 {
   NetFragment *pNVar1;
@@ -50,25 +50,25 @@ NetTransferWindow::Write
   uchar *_Dst;
   int iVar3;
   
-  if (param_1 < 0) {
+  if (sequence < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x1d
                        ,ASSERT_TYPE_ASSERT,"(sequence >= 0)","%s\n\tSequence wrapped");
   }
-  if (0x4d9 < (uint)param_4) {
+  if (0x4d9 < (uint)size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x1e
                        ,ASSERT_TYPE_ASSERT,
                        "(size <= ( ( 1270 - 16 - 2 ) - ( 3 * 4 + 2 + 1 ) ) + sizeof( int ))",
                        "%s\n\tFragment size too large %d");
   }
-  if ((uint)this->m_windowSize <= (uint)(param_1 - this->m_windowStart)) {
+  if ((uint)this->m_windowSize <= (uint)(sequence - this->m_windowStart)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x1f
                        ,ASSERT_TYPE_ASSERT,"(IsWithin( sequence ))",
                        "%s\n\tSequence not within transfer window %d");
   }
-  iVar3 = param_1 % this->m_windowSize;
+  iVar3 = sequence % this->m_windowSize;
   pNVar1 = this->m_fragments + iVar3;
   if (this->m_fragments[iVar3].occupied != false) {
                     /* WARNING: Subroutine does not return */
@@ -77,26 +77,26 @@ NetTransferWindow::Write
   }
   pNVar1->occupied = true;
   pNVar1->next = this->m_windowNext;
-  if ((-1 < param_4) && ((uint)param_4 < 0x10000)) {
-    pNVar1->offset = param_5;
-    pNVar1->size = (ushort)param_4;
-    pNVar1->type = param_2;
+  if ((-1 < size) && ((uint)size < 0x10000)) {
+    pNVar1->offset = offset;
+    pNVar1->size = (ushort)size;
+    pNVar1->type = type;
     uVar2 = this->m_capacity;
     _Dst = this->m_buffer;
-    if ((int)uVar2 < param_4) {
+    if ((int)uVar2 < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x4e,
                          ASSERT_TYPE_ASSERT,"(length <= circCapacity)","%s");
     }
-    iVar3 = uVar2 - (int)((ulonglong)param_5 % (ulonglong)uVar2);
-    if (param_4 < iVar3) {
-      iVar3 = param_4;
+    iVar3 = uVar2 - (int)((ulonglong)offset % (ulonglong)uVar2);
+    if (size < iVar3) {
+      iVar3 = size;
     }
-    memcpy(_Dst + (ulonglong)param_5 % (ulonglong)uVar2,param_3,(longlong)iVar3);
-    memcpy(_Dst,param_3 + iVar3,(longlong)(param_4 - iVar3));
+    memcpy(_Dst + (ulonglong)offset % (ulonglong)uVar2,data,(longlong)iVar3);
+    memcpy(_Dst,data + iVar3,(longlong)(size - iVar3));
     iVar3 = this->m_windowEnd;
-    if (-1 < param_1 - this->m_windowEnd) {
-      iVar3 = param_1 + 1;
+    if (-1 < sequence - this->m_windowEnd) {
+      iVar3 = sequence + 1;
     }
     this->m_windowEnd = iVar3;
     iVar3 = FindFirstFree(this,this->m_windowNext,iVar3);
@@ -111,23 +111,23 @@ NetTransferWindow::Write
 
 // 1413F6280  Touch  (qcommon/net_transfer_window.cpp:50)
 
-void __thiscall NetTransferWindow::Touch(NetTransferWindow *this,int param_1)
+void __thiscall NetTransferWindow::Touch(NetTransferWindow *this,int sequence)
 
 {
   int iVar1;
   
-  if (param_1 < 0) {
+  if (sequence < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x33
                        ,ASSERT_TYPE_ASSERT,"(sequence >= 0)","%s\n\tSequence wrapped");
   }
-  if ((uint)this->m_windowSize <= (uint)(param_1 - this->m_windowStart)) {
+  if ((uint)this->m_windowSize <= (uint)(sequence - this->m_windowStart)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x34
                        ,ASSERT_TYPE_ASSERT,"(IsWithin( sequence ))",
                        "%s\n\tIndex not within transfer window %d");
   }
-  iVar1 = param_1 % this->m_windowSize;
+  iVar1 = sequence % this->m_windowSize;
   if (this->m_fragments[iVar1].occupied != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x37
@@ -137,8 +137,8 @@ void __thiscall NetTransferWindow::Touch(NetTransferWindow *this,int param_1)
   this->m_fragments[iVar1].next = this->m_windowNext;
   this->m_fragments[iVar1].type = TYPE_UNFRAGMENTED;
   iVar1 = this->m_windowEnd;
-  if (-1 < param_1 - this->m_windowEnd) {
-    iVar1 = param_1 + 1;
+  if (-1 < sequence - this->m_windowEnd) {
+    iVar1 = sequence + 1;
   }
   this->m_windowEnd = iVar1;
   iVar1 = FindFirstFree(this,this->m_windowNext,iVar1);
@@ -149,14 +149,14 @@ void __thiscall NetTransferWindow::Touch(NetTransferWindow *this,int param_1)
 
 // 1413F63F0  Update  (qcommon/net_transfer_window.cpp:66)
 
-void __thiscall NetTransferWindow::Update(NetTransferWindow *this,int param_1)
+void __thiscall NetTransferWindow::Update(NetTransferWindow *this,int sequence)
 
 {
   int iVar1;
   
   iVar1 = this->m_windowEnd;
-  if (-1 < param_1 - this->m_windowEnd) {
-    iVar1 = param_1 + 1;
+  if (-1 < sequence - this->m_windowEnd) {
+    iVar1 = sequence + 1;
   }
   this->m_windowEnd = iVar1;
   iVar1 = FindFirstFree(this,this->m_windowNext,iVar1);
@@ -167,22 +167,24 @@ void __thiscall NetTransferWindow::Update(NetTransferWindow *this,int param_1)
 
 // 1413F5A60  FindFirstFree  (qcommon/net_transfer_window.cpp:75)
 
-int __thiscall NetTransferWindow::FindFirstFree(NetTransferWindow *this,int param_1,int param_2)
+int __thiscall
+NetTransferWindow::FindFirstFree(NetTransferWindow *this,int searchStart,int searchEnd)
 
 {
-  if ((uint)(this->m_windowEnd - this->m_windowStart) < (uint)(param_2 - param_1)) {
+  if ((uint)(this->m_windowEnd - this->m_windowStart) < (uint)(searchEnd - searchStart)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x4e
                        ,ASSERT_TYPE_ASSERT,
                        "(static_cast< uint >( searchEnd - searchStart ) <= static_cast< uint >( m_windowEnd - m_windowStart ))"
                        ,"%s");
   }
-  if ((uint)(param_1 - this->m_windowStart) <= (uint)(this->m_windowEnd - this->m_windowStart)) {
-    while ((param_1 != param_2 &&
-           (this->m_fragments[param_1 % this->m_windowSize].occupied != false))) {
-      param_1 = param_1 + 1;
+  if ((uint)(searchStart - this->m_windowStart) <= (uint)(this->m_windowEnd - this->m_windowStart))
+  {
+    while ((searchStart != searchEnd &&
+           (this->m_fragments[searchStart % this->m_windowSize].occupied != false))) {
+      searchStart = searchStart + 1;
     }
-    return param_1;
+    return searchStart;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0x4f,
@@ -194,7 +196,7 @@ int __thiscall NetTransferWindow::FindFirstFree(NetTransferWindow *this,int para
 
 // 1413F6010  Read  (qcommon/net_transfer_window.cpp:96)
 
-int __thiscall NetTransferWindow::Read(NetTransferWindow *this,uchar *param_1,int param_2)
+int __thiscall NetTransferWindow::Read(NetTransferWindow *this,uchar *buffer,int size)
 
 {
   NetFragment *pNVar1;
@@ -246,7 +248,7 @@ LAB_1413f61e7:
         if (bVar3) {
           iVar4 = uVar5 + pNVar1->size;
           Flush(this,iVar6 + 1);
-          if (param_2 < iVar4) {
+          if (size < iVar4) {
             return -1;
           }
           uVar5 = this->m_capacity;
@@ -256,8 +258,8 @@ LAB_1413f61e7:
             if (iVar4 < iVar6) {
               iVar6 = iVar4;
             }
-            memcpy(param_1,_Src + (ulonglong)uVar7 % (ulonglong)uVar5,(longlong)iVar6);
-            memcpy(param_1 + iVar6,_Src,(longlong)(iVar4 - iVar6));
+            memcpy(buffer,_Src + (ulonglong)uVar7 % (ulonglong)uVar5,(longlong)iVar6);
+            memcpy(buffer + iVar6,_Src,(longlong)(iVar4 - iVar6));
             return iVar4;
           }
                     /* WARNING: Subroutine does not return */
@@ -285,7 +287,7 @@ LAB_1413f61e7:
 
 // 1413F5BA0  Flush  (qcommon/net_transfer_window.cpp:161)
 
-void __thiscall NetTransferWindow::Flush(NetTransferWindow *this,int param_1)
+void __thiscall NetTransferWindow::Flush(NetTransferWindow *this,int sequence)
 
 {
   uint uVar1;
@@ -297,8 +299,8 @@ void __thiscall NetTransferWindow::Flush(NetTransferWindow *this,int param_1)
   
   iVar6 = this->m_windowStart;
   uVar1 = this->m_windowSize;
-  iVar4 = param_1;
-  if (this->m_windowEnd - iVar6 < param_1 - iVar6) {
+  iVar4 = sequence;
+  if (this->m_windowEnd - iVar6 < sequence - iVar6) {
     iVar4 = this->m_windowEnd;
   }
   iVar5 = iVar6;
@@ -321,8 +323,8 @@ void __thiscall NetTransferWindow::Flush(NetTransferWindow *this,int param_1)
       this->m_fragments[iVar6 % (int)uVar1].occupied = false;
     }
   }
-  iVar4 = param_1 - this->m_windowEnd;
-  this->m_windowStart = param_1;
+  iVar4 = sequence - this->m_windowEnd;
+  this->m_windowStart = sequence;
   iVar6 = 0;
   if (0 < iVar4) {
     iVar6 = iVar4;
@@ -330,7 +332,7 @@ void __thiscall NetTransferWindow::Flush(NetTransferWindow *this,int param_1)
   this->m_dropCount = this->m_dropCount + iVar6;
   iVar6 = this->m_windowEnd + iVar6;
   this->m_windowEnd = iVar6;
-  if (iVar6 - param_1 <= this->m_windowSize) {
+  if (iVar6 - sequence <= this->m_windowSize) {
     iVar6 = FindFirstFree(this,this->m_windowStart,this->m_windowEnd);
     this->m_windowNext = iVar6;
     if ((uint)(iVar6 - this->m_windowStart) < (uint)this->m_windowSize) {
@@ -348,33 +350,33 @@ void __thiscall NetTransferWindow::Flush(NetTransferWindow *this,int param_1)
 
 // 1413F5F60  IsBelow  (qcommon/net_transfer_window.cpp:206)
 
-bool __thiscall NetTransferWindow::IsBelow(NetTransferWindow *this,int param_1)
+bool __thiscall NetTransferWindow::IsBelow(NetTransferWindow *this,int sequence)
 
 {
-  return SUB41((uint)(param_1 - this->m_windowStart) >> 0x1f,0);
+  return SUB41((uint)(sequence - this->m_windowStart) >> 0x1f,0);
 }
 
 
 // 1413F6000  IsWithin  (qcommon/net_transfer_window.cpp:212)
 
-bool __thiscall NetTransferWindow::IsWithin(NetTransferWindow *this,int param_1)
+bool __thiscall NetTransferWindow::IsWithin(NetTransferWindow *this,int sequence)
 
 {
-  return (uint)(param_1 - this->m_windowStart) < (uint)this->m_windowSize;
+  return (uint)(sequence - this->m_windowStart) < (uint)this->m_windowSize;
 }
 
 
 // 1413F5F70  IsDuplicate  (qcommon/net_transfer_window.cpp:218)
 
-bool __thiscall NetTransferWindow::IsDuplicate(NetTransferWindow *this,int param_1)
+bool __thiscall NetTransferWindow::IsDuplicate(NetTransferWindow *this,int sequence)
 
 {
-  if ((uint)this->m_windowSize <= (uint)(param_1 - this->m_windowStart)) {
+  if ((uint)this->m_windowSize <= (uint)(sequence - this->m_windowStart)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_transfer_window.cpp",0xdb
                        ,ASSERT_TYPE_ASSERT,"(IsWithin( sequence ))","%s");
   }
-  return this->m_fragments[param_1 % this->m_windowSize].occupied;
+  return this->m_fragments[sequence % this->m_windowSize].occupied;
 }
 
 

@@ -2,14 +2,14 @@
 
 // 14364EDF0  deletePlatformUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdplatformuser.cpp:16)
 
-void __cdecl bdPlatformUser::deletePlatformUser(bdPlatformUser param_1)
+void __cdecl bdPlatformUser::deletePlatformUser(bdPlatformUser user)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  puVar3 = *(undefined8 **)param_1.m_user.m_ptr;
+  puVar3 = *(undefined8 **)user.m_user.m_ptr;
   if (puVar3 != (undefined8 *)0x0) {
     LOCK();
     *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
@@ -24,18 +24,18 @@ void __cdecl bdPlatformUser::deletePlatformUser(bdPlatformUser param_1)
       (**(code **)*puVar3)(puVar3,1);
     }
   }
-  if (*(longlong *)param_1.m_user.m_ptr != 0) {
+  if (*(longlong *)user.m_user.m_ptr != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)param_1.m_user.m_ptr + 8);
+    piVar1 = (int *)(*(longlong *)user.m_user.m_ptr + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = *(undefined8 **)param_1.m_user.m_ptr;
+      puVar3 = *(undefined8 **)user.m_user.m_ptr;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      *(undefined8 *)param_1.m_user.m_ptr = 0;
+      *(undefined8 *)user.m_user.m_ptr = 0;
     }
   }
   return;
@@ -55,7 +55,7 @@ bdPlatformUser * __thiscall bdPlatformUser::bdPlatformUser(bdPlatformUser *this)
 // 14364ED30  bdPlatformUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdplatformuser.cpp:27)
 
 bdPlatformUser * __thiscall
-bdPlatformUser::bdPlatformUser(bdPlatformUser *this,bdReference<bdWinRTPtr> param_1)
+bdPlatformUser::bdPlatformUser(bdPlatformUser *this,bdReference<bdWinRTPtr> user)
 
 {
   int *piVar1;
@@ -64,8 +64,8 @@ bdPlatformUser::bdPlatformUser(bdPlatformUser *this,bdReference<bdWinRTPtr> para
   undefined8 *puVar4;
   
   (this->m_user).m_ptr = (bdWinRTPtr *)0x0;
-  if (param_1.m_ptr != (bdWinRTPtr *)this) {
-    pbVar3 = (bdWinRTPtr *)(param_1.m_ptr)->_padding_;
+  if (user.m_ptr != (bdWinRTPtr *)this) {
+    pbVar3 = (bdWinRTPtr *)(user.m_ptr)->_padding_;
     (this->m_user).m_ptr = pbVar3;
     if (pbVar3 != (bdWinRTPtr *)0x0) {
       LOCK();
@@ -73,18 +73,18 @@ bdPlatformUser::bdPlatformUser(bdPlatformUser *this,bdReference<bdWinRTPtr> para
       UNLOCK();
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((user.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((user.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(user.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (user.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -120,11 +120,11 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
   longlong lVar2;
   bdWinRTPtr *pbVar3;
   int iVar4;
-  long lVar5;
-  bdWinRTPtr *pbVar6;
+  long __hrArg;
+  bdWinRTPtr *pbVar5;
   bdReference<bdWinRTPtr> in_RCX;
-  bdWinRTPtr *pbVar7;
-  bdWinRTPtr *pbVar8;
+  bdWinRTPtr *ptr;
+  bdWinRTPtr *pbVar6;
   char local_res10 [8];
   uint local_res18 [2];
   bdWinRTPtr *local_res20;
@@ -142,7 +142,7 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
   undefined8 local_58;
   
   local_58 = 0xfffffffffffffffe;
-  pbVar6 = (bdWinRTPtr *)0x0;
+  pbVar5 = (bdWinRTPtr *)0x0;
   local_88 = 0;
   local_res20 = (bdWinRTPtr *)0x0;
   local_b8.__a = 0xb4f23a93;
@@ -159,8 +159,8 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
   local_a8._8_8_ = (longlong *)0x0;
   iVar4 = __winRT::__getActivationFactoryByPCWSTR
                     (L"Windows.Xbox.System.User",&local_b8,(void **)(local_a8 + 8));
-  pbVar7 = pbVar6;
-  pbVar8 = pbVar6;
+  ptr = pbVar5;
+  pbVar6 = pbVar5;
   while( true ) {
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -199,17 +199,17 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
       __abi_WinRTraiseException(iVar4);
     }
     (**(code **)(*plVar1 + 0x10))(plVar1);
-    if (local_res18[0] <= (uint)pbVar8) break;
+    if (local_res18[0] <= (uint)pbVar6) break;
     local_a8._16_4_ = 0xb4f23a93;
     local_94 = 0x4a507fc6;
     local_90 = 0x9553b1;
     local_8c = 0x509e3816;
     local_70 = (longlong *)0x0;
-    lVar5 = __winRT::__getActivationFactoryByPCWSTR
-                      (L"Windows.Xbox.System.User",(Guid *)(local_a8 + 0x10),&local_70);
-    if (lVar5 < 0) {
+    __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                        (L"Windows.Xbox.System.User",(Guid *)(local_a8 + 0x10),&local_70);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar5);
+      __abi_WinRTraiseException(__hrArg);
     }
     local_78 = (longlong *)0x0;
     iVar4 = (**(code **)(*local_70 + 0x48))(local_70,&local_78);
@@ -239,7 +239,7 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
     }
     local_a8._0_8_ = plVar1;
     local_68 = (bdWinRTPtr *)0x0;
-    iVar4 = (**(code **)(*plVar1 + 0x30))(plVar1,pbVar8,&local_68);
+    iVar4 = (**(code **)(*plVar1 + 0x30))(plVar1,pbVar6,&local_68);
     pbVar3 = local_68;
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -252,27 +252,27 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
       (**(code **)(local_68->_padding_ + 0x10))();
     }
     local_60 = pbVar3;
-    if (pbVar3 != pbVar7) {
+    if (pbVar3 != ptr) {
       if (pbVar3 != (bdWinRTPtr *)0x0) {
         (**(code **)(pbVar3->_padding_ + 8))(pbVar3);
       }
-      if (pbVar7 != (bdWinRTPtr *)0x0) {
-        (**(code **)(pbVar7->_padding_ + 0x10))(pbVar7);
+      if (ptr != (bdWinRTPtr *)0x0) {
+        (**(code **)(ptr->_padding_ + 0x10))(ptr);
       }
       local_res20 = pbVar3;
-      pbVar7 = pbVar3;
+      ptr = pbVar3;
     }
     if (pbVar3 != (bdWinRTPtr *)0x0) {
       (**(code **)(pbVar3->_padding_ + 0x10))(pbVar3);
     }
     (**(code **)(*plVar1 + 0x10))(plVar1);
-    iVar4 = (**(code **)(pbVar7->_padding_ + 0x58))(pbVar7,local_res10);
+    iVar4 = (**(code **)(ptr->_padding_ + 0x58))(ptr,local_res10);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
     if (local_res10[0] != '\0') break;
-    pbVar8 = (bdWinRTPtr *)(ulonglong)((uint)pbVar8 + 1);
+    pbVar6 = (bdWinRTPtr *)(ulonglong)((uint)pbVar6 + 1);
     local_b8.__a = 0xb4f23a93;
     local_b8.__b = 0x7fc6;
     local_b8.__c = 0x4a50;
@@ -290,56 +290,56 @@ bdPlatformUser __cdecl bdPlatformUser::getPlatformUser(void)
   }
   local_60 = bdMemory::allocate(0x18);
   if (local_60 != (bdWinRTPtr *)0x0) {
-    pbVar6 = bdWinRTPtr::bdWinRTPtr(local_60,(IUnknown *)pbVar7);
+    pbVar5 = bdWinRTPtr::bdWinRTPtr(local_60,(IUnknown *)ptr);
   }
-  if (pbVar6 != (bdWinRTPtr *)0x0) {
+  if (pbVar5 != (bdWinRTPtr *)0x0) {
     LOCK();
-    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+    *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    pbVar7 = local_res20;
-    if (pbVar6 != (bdWinRTPtr *)0x0) {
+    ptr = local_res20;
+    if (pbVar5 != (bdWinRTPtr *)0x0) {
       LOCK();
-      *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
       UNLOCK();
     }
   }
   (in_RCX.m_ptr)->_padding_ = 0;
   if ((bdWinRTPtr *)local_a8 != in_RCX.m_ptr) {
-    (in_RCX.m_ptr)->_padding_ = (longlong)pbVar6;
-    if (pbVar6 == (bdWinRTPtr *)0x0) goto LAB_14364f210;
+    (in_RCX.m_ptr)->_padding_ = (longlong)pbVar5;
+    if (pbVar5 == (bdWinRTPtr *)0x0) goto LAB_14364f210;
     LOCK();
-    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+    *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
-    pbVar7 = local_res20;
+    ptr = local_res20;
   }
-  if (pbVar6 != (bdWinRTPtr *)0x0) {
+  if (pbVar5 != (bdWinRTPtr *)0x0) {
     LOCK();
-    plVar1 = &pbVar6->_padding_;
+    plVar1 = &pbVar5->_padding_;
     lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    pbVar7 = local_res20;
+    ptr = local_res20;
     if ((int)lVar2 == 1) {
-      (**(code **)pbVar6->_padding_)(pbVar6,1);
-      pbVar7 = local_res20;
+      (**(code **)pbVar5->_padding_)(pbVar5,1);
+      ptr = local_res20;
     }
   }
 LAB_14364f210:
   local_88 = 1;
-  if (pbVar6 != (bdWinRTPtr *)0x0) {
+  if (pbVar5 != (bdWinRTPtr *)0x0) {
     LOCK();
-    plVar1 = &pbVar6->_padding_;
+    plVar1 = &pbVar5->_padding_;
     lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    pbVar7 = local_res20;
+    ptr = local_res20;
     if ((int)lVar2 == 1) {
-      (**(code **)pbVar6->_padding_)(pbVar6,1);
-      pbVar7 = local_res20;
+      (**(code **)pbVar5->_padding_)(pbVar5,1);
+      ptr = local_res20;
     }
   }
-  if (pbVar7 != (bdWinRTPtr *)0x0) {
-    (**(code **)(pbVar7->_padding_ + 0x10))(pbVar7);
+  if (ptr != (bdWinRTPtr *)0x0) {
+    (**(code **)(ptr->_padding_ + 0x10))(ptr);
   }
   return (bdPlatformUser)(bdReference<bdWinRTPtr>)in_RCX.m_ptr;
 }

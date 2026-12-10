@@ -30,15 +30,15 @@
 
 void __thiscall
 DB_AssetEntryPool::ForEachInBlock<XModelFixupCheckFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          XModelFixupCheckFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          XModelFixupCheckFunctor *functor)
 
 {
   uint uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x4b,
                        ASSERT_TYPE_ASSERT,
@@ -46,9 +46,9 @@ DB_AssetEntryPool::ForEachInBlock<XModelFixupCheckFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar1 = (int)LZCOUNT(param_2) + param_3;
+      uVar1 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -74,7 +74,7 @@ DB_AssetEntryPool::ForEachInBlock<XModelFixupCheckFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
+      if (((flags->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x54,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -85,10 +85,10 @@ DB_AssetEntryPool::ForEachInBlock<XModelFixupCheckFunctor>
                            ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
       XModelFixupCheckFunctor::operator()
-                (param_4,(DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14));
-      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar3 = uVar2 != param_2;
-      param_2 = param_2 ^ uVar2;
+                (functor,(DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14));
+      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar3 = uVar2 != blockData;
+      blockData = blockData ^ uVar2;
     } while (bVar3);
   }
   return;
@@ -98,12 +98,12 @@ DB_AssetEntryPool::ForEachInBlock<XModelFixupCheckFunctor>
 // 140C1B130  GetNodeIndex  (database/db_modelfixup.cpp:94)
 
 ushort __thiscall
-XModelLookupTable::XModelNodeFreeList::GetNodeIndex(XModelNodeFreeList *this,XModelNode *param_1)
+XModelLookupTable::XModelNodeFreeList::GetNodeIndex(XModelNodeFreeList *this,XModelNode *node)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (longlong)param_1 - (longlong)this >> 2;
+  uVar1 = (longlong)node - (longlong)this >> 2;
   if ((-1 < (longlong)uVar1) && (uVar1 < 0x10000)) {
     if ((ushort)uVar1 == 0xffff) {
                     /* WARNING: Subroutine does not return */
@@ -137,16 +137,16 @@ XModelLookupTable::XModelNodeFreeList::GetNodeIndex(XModelNodeFreeList *this,XMo
 
 void __thiscall
 DB_AssetEntryPool::MutableForEachInBlock<XModelFixupFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          XModelFixupFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          XModelFixupFunctor *functor)
 
 {
-  XModel *pXVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  bool bVar4;
+  XModel *model;
+  uint uVar1;
+  ulonglong uVar2;
+  bool bVar3;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x7e,
                        ASSERT_TYPE_ASSERT,
@@ -154,10 +154,10 @@ DB_AssetEntryPool::MutableForEachInBlock<XModelFixupFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar2 = (int)LZCOUNT(param_2) + param_3;
-      if (0x5d9ff < uVar2) {
+      uVar1 = (int)LZCOUNT(blockData) + blockOffset;
+      if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x85,ASSERT_TYPE_ASSERT,
@@ -166,45 +166,45 @@ DB_AssetEntryPool::MutableForEachInBlock<XModelFixupFunctor>
                            "assetIndex doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                           );
       }
-      if (0x5d9ff < uVar2) {
+      if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      uVar3 = 0x8000000000000000 >> ((byte)uVar2 & 0x3f);
-      if (((this->m_allocatedFlags).m_flags.m_data[uVar2 >> 6] & uVar3) == 0) {
+      uVar2 = 0x8000000000000000 >> ((byte)uVar1 & 0x3f);
+      if (((this->m_allocatedFlags).m_flags.m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x86,ASSERT_TYPE_ASSERT,"(m_allocatedFlags.Test( assetIndex ))","%s");
       }
-      if (0x5d9ff < uVar2) {
+      if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar2 >> 6] & uVar3) == 0) {
+      if (((flags->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x87,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
       }
-      if (0x5d9ff < uVar2) {
+      if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
-      if ((&(this->m_pool).field_0x11)[(ulonglong)uVar2 * 0x14] == '\t') {
-        pXVar1 = *(XModel **)(&(this->m_pool).field_0x0 + (ulonglong)uVar2 * 0x14);
-        if (pXVar1 == (XModel *)0x0) {
+      if ((&(this->m_pool).field_0x11)[(ulonglong)uVar1 * 0x14] == '\t') {
+        model = *(XModel **)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14);
+        if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x35b,ASSERT_TYPE_ASSERT,"(model)","%s");
         }
-        DB_ModelFixup_FixXModel(pXVar1);
+        DB_ModelFixup_FixXModel(model);
       }
-      uVar3 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar4 = uVar3 != param_2;
-      param_2 = param_2 ^ uVar3;
-    } while (bVar4);
+      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar3 = uVar2 != blockData;
+      blockData = blockData ^ uVar2;
+    } while (bVar3);
   }
   return;
 }
@@ -227,7 +227,7 @@ DB_AssetEntryPool::MutableForEachInBlock<XModelFixupFunctor>
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<XModel_const_*>(XModel **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<XModel_const_*>(XModel **__formal)
 
 {
   return;
@@ -237,16 +237,16 @@ void __cdecl NOWARN_UNUSED_VARIABLE<XModel_const_*>(XModel **param_1)
 // 140C17790  AddXModelLookup  (database/db_modelfixup.cpp:201)
 
 void __thiscall
-XModelLookupTable::AddXModelLookup(XModelLookupTable *this,uint param_1,uint param_2)
+XModelLookupTable::AddXModelLookup(XModelLookupTable *this,uint xmodelSurfsIndex,uint xmodelIndex)
 
 {
   uint *puVar1;
-  XModelNode *pXVar2;
-  ushort *puVar3;
+  XModelNode *node;
+  ushort *puVar2;
+  ushort uVar3;
   ushort uVar4;
-  ushort uVar5;
   
-  if (0xafff < param_1) {
+  if (0xafff < xmodelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -255,48 +255,48 @@ XModelLookupTable::AddXModelLookup(XModelLookupTable *this,uint param_1,uint par
                        "xmodelSurfsIndex doesn\'t index XMODEL_SURFS_POOL_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  if (0x5fff < param_2) {
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( xmodelIndex ) < (unsigned)( (24064 + 512) )",
                        "xmodelIndex doesn\'t index XMODEL_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (0xafff < param_1) {
+  if (0xafff < xmodelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( xmodelSurfsIndex ) < (unsigned)( ( sizeof( *array_counter( m_table ) ) + 0 ) )"
                        ,"xmodelSurfsIndex doesn\'t index m_table\n\t%i not in [0, %i)");
   }
-  if (0x5fff < param_2) {
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( xmodelIndex ) < (unsigned)( (24064 + 512) )",
                        "xmodelIndex doesn\'t index XMODEL_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (0xafff < param_1) {
+  if (0xafff < xmodelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( xmodelSurfsIndex ) < (unsigned)( ( sizeof( *array_counter( m_table ) ) + 0 ) )"
                        ,"xmodelSurfsIndex doesn\'t index m_table\n\t%i not in [0, %i)");
   }
-  puVar3 = this->m_table + param_1;
-  for (uVar4 = *puVar3; uVar4 != 0xffff; uVar4 = (this->m_nodePool).nodes[uVar4].next) {
-    if (uVar4 == 0xffff) {
+  puVar2 = this->m_table + xmodelSurfsIndex;
+  for (uVar3 = *puVar2; uVar3 != 0xffff; uVar3 = (this->m_nodePool).nodes[uVar3].next) {
+    if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x71,
                          ASSERT_TYPE_ASSERT,"(IsValidNodeIndex( nodeIndex ))","%s");
     }
-    if ((this->m_nodePool).nodes[uVar4].xmodelIndex == param_2) {
+    if ((this->m_nodePool).nodes[uVar3].xmodelIndex == xmodelIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xcd,
                          ASSERT_TYPE_ASSERT,"( !FindXModel( xmodelSurfsIndex, xmodelIndex ) )",
                          "AddXModelLookup: xmodelSurfsIndex %u, xmodelIndex %u already found");
     }
   }
-  uVar4 = (this->m_nodePool).freeHead;
-  if (uVar4 == 0xffff) {
+  uVar3 = (this->m_nodePool).freeHead;
+  if (uVar3 == 0xffff) {
     if ((this->m_nodePool).allocCount != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x7c,
@@ -305,27 +305,27 @@ XModelLookupTable::AddXModelLookup(XModelLookupTable *this,uint param_1,uint par
     Sys_Error((ObfuscateErrorText)0x143dfe3c0);
   }
   else {
-    if (uVar4 == 0xffff) {
+    if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x82,
                          ASSERT_TYPE_ASSERT,"(IsValidNodeIndex( freeHead ))","%s");
     }
-    uVar4 = (this->m_nodePool).freeHead;
-    pXVar2 = (this->m_nodePool).nodes + uVar4;
-    uVar4 = (this->m_nodePool).nodes[uVar4].next;
+    uVar3 = (this->m_nodePool).freeHead;
+    node = (this->m_nodePool).nodes + uVar3;
+    uVar3 = (this->m_nodePool).nodes[uVar3].next;
     puVar1 = &(this->m_nodePool).allocCount;
     *puVar1 = *puVar1 + 1;
-    (this->m_nodePool).freeHead = uVar4;
-    uVar4 = XModelNodeFreeList::GetNodeIndex(&this->m_nodePool,pXVar2);
-    if (uVar4 == 0xffff) {
+    (this->m_nodePool).freeHead = uVar3;
+    uVar3 = XModelNodeFreeList::GetNodeIndex(&this->m_nodePool,node);
+    if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xd4,
                          ASSERT_TYPE_ASSERT,"(newNodeIndex != INVALID_NODE)","%s");
     }
-    uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-    pXVar2->xmodelIndex = uVar5;
-    pXVar2->next = *puVar3;
-    *puVar3 = uVar4;
+    uVar4 = truncate_cast<unsigned_short,unsigned_int>(xmodelIndex);
+    node->xmodelIndex = uVar4;
+    node->next = *puVar2;
+    *puVar2 = uVar3;
   }
   return;
 }
@@ -334,21 +334,22 @@ XModelLookupTable::AddXModelLookup(XModelLookupTable *this,uint param_1,uint par
 // 140C1AE60  FreeXModelInXModelSurfEntry  (database/db_modelfixup.cpp:226)
 
 void __thiscall
-XModelLookupTable::FreeXModelInXModelSurfEntry(XModelLookupTable *this,uint param_1,uint param_2)
+XModelLookupTable::FreeXModelInXModelSurfEntry
+          (XModelLookupTable *this,uint xmodelSurfsIndex,uint xmodelIndex)
 
 {
   ushort *puVar1;
   uint *puVar2;
-  XModelNode *pXVar3;
-  ushort uVar4;
+  XModelNode *node;
+  ushort uVar3;
   
-  if (0x5fff < param_2) {
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( xmodelIndex ) < (unsigned)( (24064 + 512) )",
                        "xmodelIndex doesn\'t index XMODEL_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (0xafff < param_1) {
+  if (0xafff < xmodelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,
@@ -357,35 +358,35 @@ XModelLookupTable::FreeXModelInXModelSurfEntry(XModelLookupTable *this,uint para
                        "xmodelSurfsIndex doesn\'t index XMODEL_SURFS_POOL_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = this->m_table + param_1;
-  uVar4 = *puVar1;
+  puVar1 = this->m_table + xmodelSurfsIndex;
+  uVar3 = *puVar1;
   while( true ) {
-    if (uVar4 == 0xffff) {
+    if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0xfe,
                          ASSERT_TYPE_ASSERT,"( found )",
                          "FreeXModelInXModelSurfEntry: xmodelIndex %u not found");
     }
-    if (uVar4 == 0xffff) {
+    if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x69,
                          ASSERT_TYPE_ASSERT,"(IsValidNodeIndex( nodeIndex ))","%s");
     }
-    pXVar3 = (this->m_nodePool).nodes + uVar4;
-    if ((this->m_nodePool).nodes[uVar4].xmodelIndex == param_2) break;
-    puVar1 = &pXVar3->next;
-    uVar4 = pXVar3->next;
+    node = (this->m_nodePool).nodes + uVar3;
+    if ((this->m_nodePool).nodes[uVar3].xmodelIndex == xmodelIndex) break;
+    puVar1 = &node->next;
+    uVar3 = node->next;
   }
-  *puVar1 = pXVar3->next;
-  uVar4 = XModelNodeFreeList::GetNodeIndex(&this->m_nodePool,pXVar3);
-  if (uVar4 == 0xffff) {
+  *puVar1 = node->next;
+  uVar3 = XModelNodeFreeList::GetNodeIndex(&this->m_nodePool,node);
+  if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(freeIndex != INVALID_NODE)","%s");
   }
-  pXVar3->xmodelIndex = 0x6000;
-  pXVar3->next = (this->m_nodePool).freeHead;
-  (this->m_nodePool).freeHead = uVar4;
+  node->xmodelIndex = 0x6000;
+  node->next = (this->m_nodePool).freeHead;
+  (this->m_nodePool).freeHead = uVar3;
   if ((this->m_nodePool).allocCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x98,
@@ -442,18 +443,18 @@ void __cdecl DB_ModelFixup_Init(void)
 
 // 140C18800  DB_MarkXModelSurfsForFixup  (database/db_modelfixup.cpp:310)
 
-void __cdecl DB_MarkXModelSurfsForFixup(XModelSurfs *param_1)
+void __cdecl DB_MarkXModelSurfsForFixup(XModelSurfs *modelSurfs)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
   }
-  uVar2 = DB_GetXModelSurfsIndex(param_1);
+  uVar2 = DB_GetXModelSurfsIndex(modelSurfs);
   if (0xafff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -483,41 +484,41 @@ void __cdecl DB_MarkXModelSurfsForFixup(XModelSurfs *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl DB_CheckAllXModelLookups_WithIndex(XModel *param_1,uint param_2)
+bool __cdecl DB_CheckAllXModelLookups_WithIndex(XModel *model,uint xmodelIndex)
 
 {
   ushort uVar1;
-  XModelSurfs *pXVar2;
-  bool bVar3;
-  uint uVar4;
-  int iVar5;
-  XModelLodInfo *pXVar6;
+  XModelSurfs *modelSurfs;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  XModelLodInfo *pXVar5;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  iVar5 = 0;
-  if (param_1->numLods != '\0') {
-    pXVar6 = param_1->lodInfo;
+  iVar4 = 0;
+  if (model->numLods != '\0') {
+    pXVar5 = model->lodInfo;
     do {
-      if (pXVar6 == (XModelLodInfo *)0x0) {
+      if (pXVar5 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21,
                            ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
       }
-      pXVar2 = pXVar6->modelSurfsStaging;
-      if (pXVar2 != (XModelSurfs *)0x0) {
-        bVar3 = DB_IsXModelSurfsInPool(pXVar2);
-        if (!bVar3) {
+      modelSurfs = pXVar5->modelSurfsStaging;
+      if (modelSurfs != (XModelSurfs *)0x0) {
+        bVar2 = DB_IsXModelSurfsInPool(modelSurfs);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x17d,ASSERT_TYPE_ASSERT,"(DB_IsXModelSurfsInPool( modelSurfs ))","%s")
           ;
         }
-        uVar4 = DB_GetXModelSurfsIndex(pXVar2);
-        if (0xafff < uVar4) {
+        uVar3 = DB_GetXModelSurfsIndex(modelSurfs);
+        if (0xafff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0xb1,ASSERT_TYPE_ASSERT,
@@ -526,21 +527,21 @@ bool __cdecl DB_CheckAllXModelLookups_WithIndex(XModel *param_1,uint param_2)
                              "xmodelSurfsIndex doesn\'t index XMODEL_SURFS_POOL_SIZE\n\t%i not in [0, %i)"
                             );
         }
-        if (0x5fff < param_2) {
+        if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0xb2,ASSERT_TYPE_ASSERT,
                              "(unsigned)( xmodelIndex ) < (unsigned)( (24064 + 512) )",
                              "xmodelIndex doesn\'t index XMODEL_POOL_SIZE\n\t%i not in [0, %i)");
         }
-        if (0xafff < uVar4) {
+        if (0xafff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0xb3,ASSERT_TYPE_ASSERT,
                              "(unsigned)( xmodelSurfsIndex ) < (unsigned)( ( sizeof( *array_counter( m_table ) ) + 0 ) )"
                              ,"xmodelSurfsIndex doesn\'t index m_table\n\t%i not in [0, %i)");
         }
-        uVar1 = s_modelFixup.xmodelLookupTable.m_table[uVar4];
+        uVar1 = s_modelFixup.xmodelLookupTable.m_table[uVar3];
         while( true ) {
           if (uVar1 == 0xffff) {
             return false;
@@ -550,14 +551,15 @@ bool __cdecl DB_CheckAllXModelLookups_WithIndex(XModel *param_1,uint param_2)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                                0x71,ASSERT_TYPE_ASSERT,"(IsValidNodeIndex( nodeIndex ))","%s");
           }
-          if (s_modelFixup.xmodelLookupTable.m_nodePool.nodes[uVar1].xmodelIndex == param_2) break;
+          if (s_modelFixup.xmodelLookupTable.m_nodePool.nodes[uVar1].xmodelIndex == xmodelIndex)
+          break;
           uVar1 = (((XModelLookupTable *)(&s_modelFixup.validXModelBits + 1))->m_nodePool).nodes
                   [uVar1].next;
         }
       }
-      iVar5 = iVar5 + 1;
-      pXVar6 = pXVar6 + 1;
-    } while (iVar5 < (int)(uint)param_1->numLods);
+      iVar4 = iVar4 + 1;
+      pXVar5 = pXVar5 + 1;
+    } while (iVar4 < (int)(uint)model->numLods);
   }
   return true;
 }
@@ -580,41 +582,41 @@ bool __cdecl DB_CheckAllXModelLookups_WithIndex(XModel *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl DB_CheckAnyXModelLookups_WithIndex(XModel *param_1,uint param_2)
+bool __cdecl DB_CheckAnyXModelLookups_WithIndex(XModel *model,uint xmodelIndex)
 
 {
   ushort uVar1;
-  XModelSurfs *pXVar2;
-  bool bVar3;
-  uint uVar4;
-  int iVar5;
-  XModelLodInfo *pXVar6;
+  XModelSurfs *modelSurfs;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  XModelLodInfo *pXVar5;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  iVar5 = 0;
-  if (param_1->numLods != '\0') {
-    pXVar6 = param_1->lodInfo;
+  iVar4 = 0;
+  if (model->numLods != '\0') {
+    pXVar5 = model->lodInfo;
     do {
-      if (pXVar6 == (XModelLodInfo *)0x0) {
+      if (pXVar5 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21,
                            ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
       }
-      pXVar2 = pXVar6->modelSurfsStaging;
-      if (pXVar2 != (XModelSurfs *)0x0) {
-        bVar3 = DB_IsXModelSurfsInPool(pXVar2);
-        if (!bVar3) {
+      modelSurfs = pXVar5->modelSurfsStaging;
+      if (modelSurfs != (XModelSurfs *)0x0) {
+        bVar2 = DB_IsXModelSurfsInPool(modelSurfs);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x197,ASSERT_TYPE_ASSERT,"(DB_IsXModelSurfsInPool( modelSurfs ))","%s")
           ;
         }
-        uVar4 = DB_GetXModelSurfsIndex(pXVar2);
-        if (0xafff < uVar4) {
+        uVar3 = DB_GetXModelSurfsIndex(modelSurfs);
+        if (0xafff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0xb1,ASSERT_TYPE_ASSERT,
@@ -623,21 +625,21 @@ bool __cdecl DB_CheckAnyXModelLookups_WithIndex(XModel *param_1,uint param_2)
                              "xmodelSurfsIndex doesn\'t index XMODEL_SURFS_POOL_SIZE\n\t%i not in [0, %i)"
                             );
         }
-        if (0x5fff < param_2) {
+        if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0xb2,ASSERT_TYPE_ASSERT,
                              "(unsigned)( xmodelIndex ) < (unsigned)( (24064 + 512) )",
                              "xmodelIndex doesn\'t index XMODEL_POOL_SIZE\n\t%i not in [0, %i)");
         }
-        if (0xafff < uVar4) {
+        if (0xafff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0xb3,ASSERT_TYPE_ASSERT,
                              "(unsigned)( xmodelSurfsIndex ) < (unsigned)( ( sizeof( *array_counter( m_table ) ) + 0 ) )"
                              ,"xmodelSurfsIndex doesn\'t index m_table\n\t%i not in [0, %i)");
         }
-        for (uVar1 = s_modelFixup.xmodelLookupTable.m_table[uVar4]; uVar1 != 0xffff;
+        for (uVar1 = s_modelFixup.xmodelLookupTable.m_table[uVar3]; uVar1 != 0xffff;
             uVar1 = (((XModelLookupTable *)(&s_modelFixup.validXModelBits + 1))->m_nodePool).nodes
                     [uVar1].next) {
           if (uVar1 == 0xffff) {
@@ -645,14 +647,14 @@ bool __cdecl DB_CheckAnyXModelLookups_WithIndex(XModel *param_1,uint param_2)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                                0x71,ASSERT_TYPE_ASSERT,"(IsValidNodeIndex( nodeIndex ))","%s");
           }
-          if (s_modelFixup.xmodelLookupTable.m_nodePool.nodes[uVar1].xmodelIndex == param_2) {
+          if (s_modelFixup.xmodelLookupTable.m_nodePool.nodes[uVar1].xmodelIndex == xmodelIndex) {
             return true;
           }
         }
       }
-      iVar5 = iVar5 + 1;
-      pXVar6 = pXVar6 + 1;
-    } while (iVar5 < (int)(uint)param_1->numLods);
+      iVar4 = iVar4 + 1;
+      pXVar5 = pXVar5 + 1;
+    } while (iVar4 < (int)(uint)model->numLods);
   }
   return false;
 }
@@ -675,63 +677,64 @@ bool __cdecl DB_CheckAnyXModelLookups_WithIndex(XModel *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_AllocXModelLookups_WithIndex(XModel *param_1,uint param_2)
+void __cdecl DB_AllocXModelLookups_WithIndex(XModel *model,uint xmodelIndex)
 
 {
   uint *puVar1;
-  XModelSurfs *pXVar2;
-  bool bVar3;
-  uint uVar4;
-  XModelLodInfo *pXVar5;
-  int iVar6;
-  uint uVar7;
+  XModelSurfs *modelSurfs;
+  bool bVar2;
+  uint xmodelSurfsIndex;
+  XModelLodInfo *pXVar3;
+  int iVar4;
+  uint uVar5;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (0x5fff < param_2) {
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar7 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  puVar1 = s_modelFixup.validXModelBits.array + (param_2 >> 5);
-  if ((*puVar1 & uVar7) != 0) {
+  uVar5 = 0x80000000 >> ((byte)xmodelIndex & 0x1f);
+  puVar1 = s_modelFixup.validXModelBits.array + (xmodelIndex >> 5);
+  if ((*puVar1 & uVar5) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"(!s_modelFixup.validXModelBits.testBit( xmodelIndex ))",
                        "%s");
   }
-  iVar6 = 0;
-  if (param_1->numLods != '\0') {
-    pXVar5 = param_1->lodInfo;
+  iVar4 = 0;
+  if (model->numLods != '\0') {
+    pXVar3 = model->lodInfo;
     do {
-      if (pXVar5 == (XModelLodInfo *)0x0) {
+      if (pXVar3 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21,
                            ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
       }
-      pXVar2 = pXVar5->modelSurfsStaging;
-      if (pXVar2 != (XModelSurfs *)0x0) {
-        bVar3 = DB_IsXModelSurfsInPool(pXVar2);
-        if (!bVar3) {
+      modelSurfs = pXVar3->modelSurfsStaging;
+      if (modelSurfs != (XModelSurfs *)0x0) {
+        bVar2 = DB_IsXModelSurfsInPool(modelSurfs);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x1b4,ASSERT_TYPE_ASSERT,"(DB_IsXModelSurfsInPool( modelSurfs ))","%s")
           ;
         }
-        uVar4 = DB_GetXModelSurfsIndex(pXVar2);
-        XModelLookupTable::AddXModelLookup(&s_modelFixup.xmodelLookupTable,uVar4,param_2);
+        xmodelSurfsIndex = DB_GetXModelSurfsIndex(modelSurfs);
+        XModelLookupTable::AddXModelLookup
+                  (&s_modelFixup.xmodelLookupTable,xmodelSurfsIndex,xmodelIndex);
       }
-      iVar6 = iVar6 + 1;
-      pXVar5 = pXVar5 + 1;
-    } while (iVar6 < (int)(uint)param_1->numLods);
+      iVar4 = iVar4 + 1;
+      pXVar3 = pXVar3 + 1;
+    } while (iVar4 < (int)(uint)model->numLods);
   }
-  if (param_2 < 0x6000) {
-    *puVar1 = *puVar1 | uVar7;
+  if (xmodelIndex < 0x6000) {
+    *puVar1 = *puVar1 | uVar5;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -757,65 +760,65 @@ void __cdecl DB_AllocXModelLookups_WithIndex(XModel *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_FreeXModelLookups_WithIndex(XModel *param_1,uint param_2)
+void __cdecl DB_FreeXModelLookups_WithIndex(XModel *model,uint xmodelIndex)
 
 {
   uint *puVar1;
-  XModelSurfs *pXVar2;
-  bool bVar3;
-  uint uVar4;
-  uint uVar5;
-  XModelLodInfo *pXVar6;
-  int iVar7;
+  XModelSurfs *modelSurfs;
+  bool bVar2;
+  uint uVar3;
+  uint xmodelSurfsIndex;
+  XModelLodInfo *pXVar4;
+  int iVar5;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1c2,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar4 = DB_GetXModelIndex(param_1);
-  if (uVar4 != param_2) {
+  uVar3 = DB_GetXModelIndex(model);
+  if (uVar3 != xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(DB_GetXModelIndex( model ) == xmodelIndex)","%s");
   }
-  if (0x5fff < param_2) {
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar4 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  puVar1 = s_modelFixup.validXModelBits.array + (param_2 >> 5);
-  if ((*puVar1 & uVar4) != 0) {
-    iVar7 = 0;
-    if (param_1->numLods != '\0') {
-      pXVar6 = param_1->lodInfo;
+  uVar3 = 0x80000000 >> ((byte)xmodelIndex & 0x1f);
+  puVar1 = s_modelFixup.validXModelBits.array + (xmodelIndex >> 5);
+  if ((*puVar1 & uVar3) != 0) {
+    iVar5 = 0;
+    if (model->numLods != '\0') {
+      pXVar4 = model->lodInfo;
       do {
-        if (pXVar6 == (XModelLodInfo *)0x0) {
+        if (pXVar4 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x21,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
         }
-        pXVar2 = pXVar6->modelSurfsStaging;
-        if (pXVar2 != (XModelSurfs *)0x0) {
-          bVar3 = DB_IsXModelSurfsInPool(pXVar2);
-          if (!bVar3) {
+        modelSurfs = pXVar4->modelSurfsStaging;
+        if (modelSurfs != (XModelSurfs *)0x0) {
+          bVar2 = DB_IsXModelSurfsInPool(modelSurfs);
+          if (!bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                                0x1ce,ASSERT_TYPE_ASSERT,"(DB_IsXModelSurfsInPool( modelSurfs ))",
                                "%s");
           }
-          uVar5 = DB_GetXModelSurfsIndex(pXVar2);
+          xmodelSurfsIndex = DB_GetXModelSurfsIndex(modelSurfs);
           XModelLookupTable::FreeXModelInXModelSurfEntry
-                    (&s_modelFixup.xmodelLookupTable,uVar5,param_2);
+                    (&s_modelFixup.xmodelLookupTable,xmodelSurfsIndex,xmodelIndex);
         }
-        iVar7 = iVar7 + 1;
-        pXVar6 = pXVar6 + 1;
-      } while (iVar7 < (int)(uint)param_1->numLods);
+        iVar5 = iVar5 + 1;
+        pXVar4 = pXVar4 + 1;
+      } while (iVar5 < (int)(uint)model->numLods);
     }
-    if (param_2 < 0x6000) {
-      *puVar1 = *puVar1 & ~uVar4;
+    if (xmodelIndex < 0x6000) {
+      *puVar1 = *puVar1 & ~uVar3;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -860,93 +863,93 @@ void __cdecl DB_FreeXModelLookups_WithIndex(XModel *param_1,uint param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_XModelLookups_Create(XModel *param_1)
+void __cdecl DB_XModelLookups_Create(XModel *model)
 
 {
   uint *puVar1;
-  XModelSurfs *pXVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  uint uVar5;
-  uint uVar6;
-  XAssetHeader *pXVar7;
-  int iVar8;
-  XModelLodInfo *pXVar9;
+  XModelSurfs *modelSurfs;
+  dvar_t *pdVar2;
+  bool bVar3;
+  uint xmodelIndex;
+  uint uVar4;
+  XAssetHeader *pXVar5;
+  int iVar6;
+  XModelLodInfo *pXVar7;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar5 = DB_GetXModelIndex(param_1);
-  DB_AllocXModelLookups_WithIndex(param_1,uVar5);
-  if (param_1 == (XModel *)0x0) {
+  xmodelIndex = DB_GetXModelIndex(model);
+  DB_AllocXModelLookups_WithIndex(model,xmodelIndex);
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  iVar8 = 0;
-  if (param_1->numLods != '\0') {
-    pXVar9 = param_1->lodInfo;
+  iVar6 = 0;
+  if (model->numLods != '\0') {
+    pXVar7 = model->lodInfo;
     do {
-      if (pXVar9 == (XModelLodInfo *)0x0) {
+      if (pXVar7 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21,
                            ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
       }
-      pXVar2 = pXVar9->modelSurfsStaging;
-      if (pXVar2 != (XModelSurfs *)0x0) {
-        bVar4 = DB_IsXModelSurfsInPool(pXVar2);
-        if (!bVar4) {
+      modelSurfs = pXVar7->modelSurfsStaging;
+      if (modelSurfs != (XModelSurfs *)0x0) {
+        bVar3 = DB_IsXModelSurfsInPool(modelSurfs);
+        if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x14a,ASSERT_TYPE_ASSERT,"(DB_IsXModelSurfsInPool( modelSurfs ))","%s")
           ;
         }
-        uVar6 = DB_GetXModelSurfsIndex(pXVar2);
-        if (0xafff < uVar6) {
+        uVar4 = DB_GetXModelSurfsIndex(modelSurfs);
+        if (0xafff < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = s_modelFixup.dirtyModelSurfBits.array + (uVar6 >> 5);
-        *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar6 & 0x1f);
+        puVar1 = s_modelFixup.dirtyModelSurfBits.array + (uVar4 >> 5);
+        *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar4 & 0x1f);
       }
-      iVar8 = iVar8 + 1;
-      pXVar9 = pXVar9 + 1;
-    } while (iVar8 < (int)(uint)param_1->numLods);
+      iVar6 = iVar6 + 1;
+      pXVar7 = pXVar7 + 1;
+    } while (iVar6 < (int)(uint)model->numLods);
   }
-  pdVar3 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
-  iVar8 = 0;
+  pdVar2 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
+  iVar6 = 0;
   if (DCONST_DVARBOOL_db_comprehensiveSanityChecks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_comprehensiveSanityChecks);
-  if ((pdVar3->current).enabled != false) {
-    if (param_1->numLods != '\0') {
-      pXVar7 = (XAssetHeader *)param_1->lodInfo;
+  if ((pdVar2->current).enabled != false) {
+    if (model->numLods != '\0') {
+      pXVar5 = (XAssetHeader *)model->lodInfo;
       do {
-        if (pXVar7 == (XAssetHeader *)0x0) {
+        if (pXVar5 == (XAssetHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x21,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
         }
-        if (((*pXVar7).physicsLibrary != (PhysicsLibrary *)0x0) &&
-           (bVar4 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_XMODEL_SURFS,*pXVar7), !bVar4)) {
+        if (((*pXVar5).physicsLibrary != (PhysicsLibrary *)0x0) &&
+           (bVar3 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_XMODEL_SURFS,*pXVar5), !bVar3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x1e9,ASSERT_TYPE_ASSERT,
                              "(DB_CheckAllXModelSurfsAreLiveHeadAssets( model ))","%s");
         }
-        iVar8 = iVar8 + 1;
-        pXVar7 = pXVar7 + 8;
-      } while (iVar8 < (int)(uint)param_1->numLods);
+        iVar6 = iVar6 + 1;
+        pXVar5 = pXVar5 + 8;
+      } while (iVar6 < (int)(uint)model->numLods);
     }
-    bVar4 = DB_CheckAllXModelLookups_WithIndex(param_1,uVar5);
-    if (!bVar4) {
+    bVar3 = DB_CheckAllXModelLookups_WithIndex(model,xmodelIndex);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1ea,
                          ASSERT_TYPE_ASSERT,
@@ -975,20 +978,20 @@ void __cdecl DB_XModelLookups_Create(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_XModelLookups_Release(XModel *param_1)
+void __cdecl DB_XModelLookups_Release(XModel *model)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
+  uint xmodelIndex;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",500,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar3 = DB_GetXModelIndex(param_1);
-  DB_FreeXModelLookups_WithIndex(param_1,uVar3);
+  xmodelIndex = DB_GetXModelIndex(model);
+  DB_FreeXModelLookups_WithIndex(model,xmodelIndex);
   pdVar1 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
   if (DCONST_DVARBOOL_db_comprehensiveSanityChecks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -997,7 +1000,7 @@ void __cdecl DB_XModelLookups_Release(XModel *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_comprehensiveSanityChecks);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = DB_CheckAnyXModelLookups_WithIndex(param_1,uVar3);
+    bVar2 = DB_CheckAnyXModelLookups_WithIndex(model,xmodelIndex);
     if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x1fd,
@@ -1026,35 +1029,35 @@ void __cdecl DB_XModelLookups_Release(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_XModelLookups_Copy(XModel *param_1,XModel *param_2)
+void __cdecl DB_XModelLookups_Copy(XModel *fromModel,XModel *toModel)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (XModel *)0x0) {
+  if (fromModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"(fromModel)","%s");
   }
-  if (param_2 == (XModel *)0x0) {
+  if (toModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x208,
                        ASSERT_TYPE_ASSERT,"(toModel)","%s");
   }
-  bVar1 = DB_IsXModelInPool(param_1);
+  bVar1 = DB_IsXModelInPool(fromModel);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"(DB_IsXModelInPool( fromModel ))","%s");
   }
-  bVar1 = DB_IsXModelInPool(param_2);
+  bVar1 = DB_IsXModelInPool(toModel);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,"(DB_IsXModelInPool( toModel ))","%s");
   }
-  uVar2 = DB_GetXModelIndex(param_1);
+  uVar2 = DB_GetXModelIndex(fromModel);
   if (0x5fff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -1067,7 +1070,7 @@ void __cdecl DB_XModelLookups_Copy(XModel *param_1,XModel *param_2)
                        ASSERT_TYPE_ASSERT,"(s_modelFixup.validXModelBits.testBit( fromIndex ))","%s"
                       );
   }
-  uVar2 = DB_GetXModelIndex(param_2);
+  uVar2 = DB_GetXModelIndex(toModel);
   if (0x5fff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -1080,7 +1083,7 @@ void __cdecl DB_XModelLookups_Copy(XModel *param_1,XModel *param_2)
                        ASSERT_TYPE_ASSERT,"(!s_modelFixup.validXModelBits.testBit( toIndex ))","%s")
     ;
   }
-  DB_AllocXModelLookups_WithIndex(param_1,uVar2);
+  DB_AllocXModelLookups_WithIndex(fromModel,uVar2);
   return;
 }
 
@@ -1103,64 +1106,66 @@ void __cdecl DB_XModelLookups_Copy(XModel *param_1,XModel *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_XModelLookups_Move(XModel *param_1,XModel *param_2)
+void __cdecl DB_XModelLookups_Move(XModel *fromModel,XModel *toModel)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
+  uint xmodelIndex;
+  uint xmodelIndex_00;
   
-  if (param_1 == (XModel *)0x0) {
+  if (fromModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(fromModel)","%s");
   }
-  if (param_2 == (XModel *)0x0) {
+  if (toModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21e,
                        ASSERT_TYPE_ASSERT,"(toModel)","%s");
   }
-  bVar2 = DB_IsXModelInPool(param_1);
+  bVar2 = DB_IsXModelInPool(fromModel);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x220,
                        ASSERT_TYPE_ASSERT,"(DB_IsXModelInPool( fromModel ))","%s");
   }
-  bVar2 = DB_IsXModelInPool(param_2);
+  bVar2 = DB_IsXModelInPool(toModel);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"(DB_IsXModelInPool( toModel ))","%s");
   }
-  uVar3 = DB_GetXModelIndex(param_1);
-  uVar4 = DB_GetXModelIndex(param_2);
-  if (0x5fff < uVar3) {
+  xmodelIndex = DB_GetXModelIndex(fromModel);
+  xmodelIndex_00 = DB_GetXModelIndex(toModel);
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_modelFixup.validXModelBits.array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) {
+  if ((s_modelFixup.validXModelBits.array[xmodelIndex >> 5] &
+      0x80000000U >> ((byte)xmodelIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"(s_modelFixup.validXModelBits.testBit( fromIndex ))","%s"
                       );
   }
-  if (0x5fff < uVar4) {
+  if (0x5fff < xmodelIndex_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_modelFixup.validXModelBits.array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
+  if ((s_modelFixup.validXModelBits.array[xmodelIndex_00 >> 5] &
+      0x80000000U >> ((byte)xmodelIndex_00 & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(!s_modelFixup.validXModelBits.testBit( toIndex ))","%s")
     ;
   }
-  DB_FreeXModelLookups_WithIndex(param_1,uVar3);
-  DB_AllocXModelLookups_WithIndex(param_1,uVar4);
+  DB_FreeXModelLookups_WithIndex(fromModel,xmodelIndex);
+  DB_AllocXModelLookups_WithIndex(fromModel,xmodelIndex_00);
   pdVar1 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
   if (DCONST_DVARBOOL_db_comprehensiveSanityChecks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1169,7 +1174,7 @@ void __cdecl DB_XModelLookups_Move(XModel *param_1,XModel *param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_comprehensiveSanityChecks);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = DB_CheckAllXModelLookups_WithIndex(param_1,uVar4);
+    bVar2 = DB_CheckAllXModelLookups_WithIndex(fromModel,xmodelIndex_00);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x231,
@@ -1199,65 +1204,67 @@ void __cdecl DB_XModelLookups_Move(XModel *param_1,XModel *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_XModelLookups_Swap(XModel *param_1,XModel *param_2)
+void __cdecl DB_XModelLookups_Swap(XModel *fromModel,XModel *toModel)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
+  uint xmodelIndex;
+  uint xmodelIndex_00;
   
-  if (param_1 == (XModel *)0x0) {
+  if (fromModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(fromModel)","%s");
   }
-  if (param_2 == (XModel *)0x0) {
+  if (toModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,"(toModel)","%s");
   }
-  bVar2 = DB_IsXModelInPool(param_1);
+  bVar2 = DB_IsXModelInPool(fromModel);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,"(DB_IsXModelInPool( fromModel ))","%s");
   }
-  bVar2 = DB_IsXModelInPool(param_2);
+  bVar2 = DB_IsXModelInPool(toModel);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x23f,
                        ASSERT_TYPE_ASSERT,"(DB_IsXModelInPool( toModel ))","%s");
   }
-  uVar3 = DB_GetXModelIndex(param_1);
-  uVar4 = DB_GetXModelIndex(param_2);
-  if (0x5fff < uVar3) {
+  xmodelIndex = DB_GetXModelIndex(fromModel);
+  xmodelIndex_00 = DB_GetXModelIndex(toModel);
+  if (0x5fff < xmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_modelFixup.validXModelBits.array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) {
+  if ((s_modelFixup.validXModelBits.array[xmodelIndex >> 5] &
+      0x80000000U >> ((byte)xmodelIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"(s_modelFixup.validXModelBits.testBit( fromIndex ))","%s"
                       );
   }
-  if (0x5fff < uVar4) {
+  if (0x5fff < xmodelIndex_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((s_modelFixup.validXModelBits.array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) {
+  if ((s_modelFixup.validXModelBits.array[xmodelIndex_00 >> 5] &
+      0x80000000U >> ((byte)xmodelIndex_00 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(s_modelFixup.validXModelBits.testBit( toIndex ))","%s");
   }
-  DB_FreeXModelLookups_WithIndex(param_1,uVar3);
-  DB_FreeXModelLookups_WithIndex(param_2,uVar4);
-  DB_AllocXModelLookups_WithIndex(param_1,uVar4);
-  DB_AllocXModelLookups_WithIndex(param_2,uVar3);
+  DB_FreeXModelLookups_WithIndex(fromModel,xmodelIndex);
+  DB_FreeXModelLookups_WithIndex(toModel,xmodelIndex_00);
+  DB_AllocXModelLookups_WithIndex(fromModel,xmodelIndex_00);
+  DB_AllocXModelLookups_WithIndex(toModel,xmodelIndex);
   pdVar1 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
   if (DCONST_DVARBOOL_db_comprehensiveSanityChecks == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1266,14 +1273,14 @@ void __cdecl DB_XModelLookups_Swap(XModel *param_1,XModel *param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_comprehensiveSanityChecks);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = DB_CheckAllXModelLookups_WithIndex(param_1,uVar4);
+    bVar2 = DB_CheckAllXModelLookups_WithIndex(fromModel,xmodelIndex_00);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x250,
                          ASSERT_TYPE_ASSERT,
                          "(DB_CheckAllXModelLookups_WithIndex( fromModel, toIndex ))","%s");
     }
-    bVar2 = DB_CheckAllXModelLookups_WithIndex(param_2,uVar3);
+    bVar2 = DB_CheckAllXModelLookups_WithIndex(toModel,xmodelIndex);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x251,
@@ -1305,7 +1312,7 @@ void __cdecl DB_XModelLookups_Swap(XModel *param_1,XModel *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl DB_XModelSurfsAreDefault(XModel *param_1,int param_2,XModelSurfs *param_3)
+bool __cdecl DB_XModelSurfsAreDefault(XModel *model,int lod,XModelSurfs *modelSurfs)
 
 {
   XModelSurfs *pXVar1;
@@ -1314,17 +1321,17 @@ bool __cdecl DB_XModelSurfsAreDefault(XModel *param_1,int param_2,XModelSurfs *p
   bool bVar4;
   
   pdVar2 = DVARBOOL_g_hideMissingXmodels;
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x26b,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_3 == (XModelSurfs *)0x0) {
+  if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x26c,
                        ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
   }
-  if (param_3->numsurfs == 0) {
+  if (modelSurfs->numsurfs == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x26d,
                        ASSERT_TYPE_ASSERT,"(modelSurfs->numsurfs > 0)","%s");
@@ -1334,29 +1341,29 @@ bool __cdecl DB_XModelSurfsAreDefault(XModel *param_1,int param_2,XModelSurfs *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x26e,
                        ASSERT_TYPE_ASSERT,"(s_modelFixup.defaultSurfs)","%s");
   }
-  if ((param_1->flags & 0x8000) != 0) {
-    if (param_1->numsurfs != 1) {
+  if ((model->flags & 0x8000) != 0) {
+    if (model->numsurfs != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x274,
                          ASSERT_TYPE_ASSERT,"(model->numsurfs == 1)","%s");
     }
-    if (param_1->numLods != '\x01') {
+    if (model->numLods != '\x01') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x275,
                          ASSERT_TYPE_ASSERT,"(model->numLods == 1)","%s");
     }
-    if (param_3->surfs != s_modelFixup.defaultSurfs) {
+    if (modelSurfs->surfs != s_modelFixup.defaultSurfs) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x276,
                          ASSERT_TYPE_ASSERT,"(&modelSurfs->surfs[0] == s_modelFixup.defaultSurfs)",
                          "%s");
     }
-    if (param_1->lodInfo == (XModelLodInfo *)0x0) {
+    if (model->lodInfo == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21,
                          ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
     }
-    pXVar1 = param_1->lodInfo[0].modelSurfsStaging;
+    pXVar1 = model->lodInfo[0].modelSurfsStaging;
     if (pXVar1 == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x278,
@@ -1379,22 +1386,22 @@ bool __cdecl DB_XModelSurfsAreDefault(XModel *param_1,int param_2,XModelSurfs *p
     }
   }
   pdVar2 = DVARINT_db_maxUsableXModelLods;
-  bVar4 = param_3->surfs == s_modelFixup.defaultSurfs;
-  if ((!bVar4) && (iVar3 = 1, 1 < param_3->numsurfs)) {
+  bVar4 = modelSurfs->surfs == s_modelFixup.defaultSurfs;
+  if ((!bVar4) && (iVar3 = 1, 1 < modelSurfs->numsurfs)) {
     do {
-      if (param_3->surfs + iVar3 == s_modelFixup.defaultSurfs) {
+      if (modelSurfs->surfs + iVar3 == s_modelFixup.defaultSurfs) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x289
                            ,ASSERT_TYPE_ASSERT,
                            "(&modelSurfs->surfs[i] != s_modelFixup.defaultSurfs)","%s");
       }
       iVar3 = iVar3 + 1;
-    } while (iVar3 < (int)(uint)param_3->numsurfs);
+    } while (iVar3 < (int)(uint)modelSurfs->numsurfs);
   }
   if (DVARINT_db_maxUsableXModelLods != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_db_maxUsableXModelLods);
-    if ((uint)param_2 < (uint)param_1->numLods) {
-      return (pdVar2->current).integer < (int)((uint)param_1->numLods - param_2) || bVar4;
+    if ((uint)lod < (uint)model->numLods) {
+      return (pdVar2->current).integer < (int)((uint)model->numLods - lod) || bVar4;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x291,
@@ -1438,28 +1445,28 @@ bool __cdecl DB_XModelSurfsAreDefault(XModel *param_1,int param_2,XModelSurfs *p
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __thiscall
-XModelFixupCheckFunctor::operator()(XModelFixupCheckFunctor *this,DB_AssetEntry *param_1)
+XModelFixupCheckFunctor::operator()(XModelFixupCheckFunctor *this,DB_AssetEntry *assetEntry)
 
 {
   longlong lVar1;
   byte bVar2;
-  XModel *pXVar3;
-  XModelSurfs *pXVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  dvar_t *pdVar7;
-  bool bVar8;
-  uint uVar9;
-  uint uVar10;
-  XSurface **ppXVar11;
-  ulonglong uVar12;
+  XModel *model;
+  XModelSurfs *modelSurfs;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
+  bool bVar6;
+  uint uVar7;
+  uint uVar8;
+  XSurface **ppXVar9;
+  ulonglong uVar10;
   uint local_res10;
   int local_res18;
   
-  pdVar7 = DVARBOOL_db_deltaModelFixupEnable;
-  if (param_1->m_type == '\t') {
-    pXVar3 = (param_1->m_header).model;
-    if (pXVar3 == (XModel *)0x0) {
+  pdVar5 = DVARBOOL_db_deltaModelFixupEnable;
+  if (assetEntry->m_type == '\t') {
+    model = (assetEntry->m_header).model;
+    if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x2ac,
                          ASSERT_TYPE_ASSERT,"(model)","%s");
@@ -1470,124 +1477,124 @@ XModelFixupCheckFunctor::operator()(XModelFixupCheckFunctor *this,DB_AssetEntry 
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_db_deltaModelFixupEnable);
-    if ((pdVar7->current).enabled != false) {
-      uVar9 = DB_GetXModelIndex(pXVar3);
-      if (0x5fff < uVar9) {
+    if ((pdVar5->current).enabled != false) {
+      uVar7 = DB_GetXModelIndex(model);
+      if (0x5fff < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if (((s_modelFixup.validXModelBits.array[uVar9 >> 5] & 0x80000000U >> ((byte)uVar9 & 0x1f)) !=
-           0) && (bVar8 = DB_CheckAllXModelLookups_WithIndex(pXVar3,uVar9), !bVar8)) {
+      if (((s_modelFixup.validXModelBits.array[uVar7 >> 5] & 0x80000000U >> ((byte)uVar7 & 0x1f)) !=
+           0) && (bVar6 = DB_CheckAllXModelLookups_WithIndex(model,uVar7), !bVar6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x2b5
                            ,ASSERT_TYPE_ASSERT,
                            "(DB_CheckAllXModelLookups_WithIndex( model, xmodelIndex ))","%s");
       }
     }
-    uVar10 = 0;
+    uVar8 = 0;
     local_res10 = 0;
     local_res18 = 0;
     bVar2 = 0;
-    uVar9 = 0;
-    if (pXVar3->numLods != '\0') {
-      ppXVar11 = &pXVar3->lodInfo[0].surfs;
+    uVar7 = 0;
+    if (model->numLods != '\0') {
+      ppXVar9 = &model->lodInfo[0].surfs;
       do {
-        if ((XModelLodInfo *)(ppXVar11 + -1) == (XModelLodInfo *)0x0) {
+        if ((XModelLodInfo *)(ppXVar9 + -1) == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                              0x21,ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
         }
-        pXVar4 = ((XModelLodInfo *)(ppXVar11 + -1))->modelSurfsStaging;
-        if (pXVar4 != (XModelSurfs *)0x0) {
-          bVar8 = DB_XModelSurfsAreDefault(pXVar3,local_res18,pXVar4);
-          if (bVar8) {
-            if (*ppXVar11 != (XSurface *)0x0) {
+        modelSurfs = ((XModelLodInfo *)(ppXVar9 + -1))->modelSurfsStaging;
+        if (modelSurfs != (XModelSurfs *)0x0) {
+          bVar6 = DB_XModelSurfsAreDefault(model,local_res18,modelSurfs);
+          if (bVar6) {
+            if (*ppXVar9 != (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                  ,0x2c8,ASSERT_TYPE_ASSERT,"(lodInfo->surfs == nullptr)","%s");
             }
-            if ((pXVar3->flags & 0x10000) == 0) {
+            if ((model->flags & 0x10000) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                  ,0x2c9,ASSERT_TYPE_ASSERT,
                                  "(model->flags & XMODEL_FLAG_HAS_ANY_DEFAULT_SURFS)","%s");
             }
-            uVar10 = uVar10 + 1;
+            uVar8 = uVar8 + 1;
           }
           else {
-            if (*ppXVar11 != pXVar4->surfs) {
+            if (*ppXVar9 != modelSurfs->surfs) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                  ,0x2ce,ASSERT_TYPE_ASSERT,"(lodInfo->surfs == modelSurfs->surfs)",
                                  "%s");
             }
-            if ((pXVar3->flags & 0x20000) != 0) {
+            if ((model->flags & 0x20000) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                  ,0x2cf,ASSERT_TYPE_ASSERT,
                                  "(( model->flags & XMODEL_FLAG_HAS_ALL_DEFAULT_SURFS ) == 0)","%s")
               ;
             }
-            uVar9 = 0;
+            uVar7 = 0;
             do {
-              auVar5 = vlddqu_avx(*(undefined1 (*) [16])
-                                   (&(pXVar4->partBits).field_0x0 + (ulonglong)uVar9 * 0x10));
-              if (1 < uVar9) {
+              auVar3 = vlddqu_avx(*(undefined1 (*) [16])
+                                   (&(modelSurfs->partBits).field_0x0 + (ulonglong)uVar7 * 0x10));
+              if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348
                                    ,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                    "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
               }
-              auVar6 = vlddqu_avx(*(undefined1 (*) [16])(ppXVar11 + (ulonglong)uVar9 * 2 + 2));
-              auVar5 = vpcmpeqb_avx(auVar6,auVar5);
-              if ((ushort)((ushort)(SUB161(auVar5 >> 7,0) & 1) |
-                           (ushort)(SUB161(auVar5 >> 0xf,0) & 1) << 1 |
-                           (ushort)(SUB161(auVar5 >> 0x17,0) & 1) << 2 |
-                           (ushort)(SUB161(auVar5 >> 0x1f,0) & 1) << 3 |
-                           (ushort)(SUB161(auVar5 >> 0x27,0) & 1) << 4 |
-                           (ushort)(SUB161(auVar5 >> 0x2f,0) & 1) << 5 |
-                           (ushort)(SUB161(auVar5 >> 0x37,0) & 1) << 6 |
-                           (ushort)(SUB161(auVar5 >> 0x3f,0) & 1) << 7 |
-                           (ushort)(SUB161(auVar5 >> 0x47,0) & 1) << 8 |
-                           (ushort)(SUB161(auVar5 >> 0x4f,0) & 1) << 9 |
-                           (ushort)(SUB161(auVar5 >> 0x57,0) & 1) << 10 |
-                           (ushort)(SUB161(auVar5 >> 0x5f,0) & 1) << 0xb |
-                           (ushort)(SUB161(auVar5 >> 0x67,0) & 1) << 0xc |
-                           (ushort)(SUB161(auVar5 >> 0x6f,0) & 1) << 0xd |
-                           (ushort)(SUB161(auVar5 >> 0x77,0) & 1) << 0xe |
-                          (ushort)(byte)(auVar5[0xf] >> 7) << 0xf) != 0xffff) {
-                uVar9 = 0;
-                uVar12 = 0;
+              auVar4 = vlddqu_avx(*(undefined1 (*) [16])(ppXVar9 + (ulonglong)uVar7 * 2 + 2));
+              auVar3 = vpcmpeqb_avx(auVar4,auVar3);
+              if ((ushort)((ushort)(SUB161(auVar3 >> 7,0) & 1) |
+                           (ushort)(SUB161(auVar3 >> 0xf,0) & 1) << 1 |
+                           (ushort)(SUB161(auVar3 >> 0x17,0) & 1) << 2 |
+                           (ushort)(SUB161(auVar3 >> 0x1f,0) & 1) << 3 |
+                           (ushort)(SUB161(auVar3 >> 0x27,0) & 1) << 4 |
+                           (ushort)(SUB161(auVar3 >> 0x2f,0) & 1) << 5 |
+                           (ushort)(SUB161(auVar3 >> 0x37,0) & 1) << 6 |
+                           (ushort)(SUB161(auVar3 >> 0x3f,0) & 1) << 7 |
+                           (ushort)(SUB161(auVar3 >> 0x47,0) & 1) << 8 |
+                           (ushort)(SUB161(auVar3 >> 0x4f,0) & 1) << 9 |
+                           (ushort)(SUB161(auVar3 >> 0x57,0) & 1) << 10 |
+                           (ushort)(SUB161(auVar3 >> 0x5f,0) & 1) << 0xb |
+                           (ushort)(SUB161(auVar3 >> 0x67,0) & 1) << 0xc |
+                           (ushort)(SUB161(auVar3 >> 0x6f,0) & 1) << 0xd |
+                           (ushort)(SUB161(auVar3 >> 0x77,0) & 1) << 0xe |
+                          (ushort)(byte)(auVar3[0xf] >> 7) << 0xf) != 0xffff) {
+                uVar7 = 0;
+                uVar10 = 0;
                 do {
-                  if (0xff < uVar9) {
+                  if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  uVar10 = 0x80000000 >> ((byte)uVar9 & 0x1f);
-                  lVar1 = (uVar12 >> 5) * 4;
-                  if (0xff < uVar9) {
+                  uVar8 = 0x80000000 >> ((byte)uVar7 & 0x1f);
+                  lVar1 = (uVar10 >> 5) * 4;
+                  if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  if (((*(uint *)((longlong)ppXVar11 + lVar1 + 0x10) & uVar10) != 0) !=
-                      ((*(uint *)(&(pXVar4->partBits).field_0x0 + lVar1) & uVar10) != 0)) {
-                    if (0xff < uVar9) {
+                  if (((*(uint *)((longlong)ppXVar9 + lVar1 + 0x10) & uVar8) != 0) !=
+                      ((*(uint *)(&(modelSurfs->partBits).field_0x0 + lVar1) & uVar8) != 0)) {
+                    if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                          ,0x101,ASSERT_TYPE_ASSERT,
                                          "( pos ) < ( impl()->getBitCount() )",
                                          "pos < impl()->getBitCount()\n\t%i, %i");
                     }
-                    if (0xff < uVar9) {
+                    if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                          ,0x101,ASSERT_TYPE_ASSERT,
@@ -1596,9 +1603,9 @@ XModelFixupCheckFunctor::operator()(XModelFixupCheckFunctor *this,DB_AssetEntry 
                     }
                     Com_Printf(0,"\tIndex %d differs : (lodInfo)%d != (surf)%d\n");
                   }
-                  uVar9 = uVar9 + 1;
-                  uVar12 = uVar12 + 1;
-                  if (0xff < uVar9) {
+                  uVar7 = uVar7 + 1;
+                  uVar10 = uVar10 + 1;
+                  if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                        ,0x2db,ASSERT_TYPE_ASSERT,"",
@@ -1606,8 +1613,8 @@ XModelFixupCheckFunctor::operator()(XModelFixupCheckFunctor *this,DB_AssetEntry 
                   }
                 } while( true );
               }
-              uVar9 = uVar9 + 1;
-            } while (uVar9 < 2);
+              uVar7 = uVar7 + 1;
+            } while (uVar7 < 2);
           }
           if (0xffff < local_res10) {
                     /* WARNING: Subroutine does not return */
@@ -1615,39 +1622,39 @@ XModelFixupCheckFunctor::operator()(XModelFixupCheckFunctor *this,DB_AssetEntry 
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          if (*(ushort *)((longlong)ppXVar11 + 0xe) != (ushort)local_res10) {
+          if (*(ushort *)((longlong)ppXVar9 + 0xe) != (ushort)local_res10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                                0x2df,ASSERT_TYPE_ASSERT,
                                "(lodInfo->surfIndex == truncate_cast<ushort>( numSurfs ))","%s");
           }
-          local_res10 = local_res10 + *(ushort *)((longlong)ppXVar11 + 0xc);
+          local_res10 = local_res10 + *(ushort *)((longlong)ppXVar9 + 0xc);
         }
-        bVar2 = pXVar3->numLods;
+        bVar2 = model->numLods;
         local_res18 = local_res18 + 1;
-        ppXVar11 = ppXVar11 + 8;
-        uVar9 = local_res10;
+        ppXVar9 = ppXVar9 + 8;
+        uVar7 = local_res10;
       } while (local_res18 < (int)(uint)bVar2);
     }
-    if ((uVar10 == bVar2) && ((pXVar3->flags & 0x20000) == 0)) {
+    if ((uVar8 == bVar2) && ((model->flags & 0x20000) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x2e5,
                          ASSERT_TYPE_ASSERT,"(model->flags & XMODEL_FLAG_HAS_ALL_DEFAULT_SURFS)",
                          "%s");
     }
-    if ((uVar10 == 0) && ((pXVar3->flags & 0x10000) != 0)) {
+    if ((uVar8 == 0) && ((model->flags & 0x10000) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x2e9,
                          ASSERT_TYPE_ASSERT,
                          "(( model->flags & XMODEL_FLAG_HAS_ANY_DEFAULT_SURFS ) == 0)","%s");
     }
-    if (0xffff < uVar9) {
+    if (0xffff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (pXVar3->numsurfs != (ushort)uVar9) {
-      if (0xffff < uVar9) {
+    if (model->numsurfs != (ushort)uVar7) {
+      if (0xffff < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -1676,7 +1683,7 @@ void __cdecl DB_ModelFixup_CheckFixupAll(void)
   DB_AssetEntryPool *pDVar2;
   uint uVar3;
   DB_AssetEntryFlags *pDVar4;
-  uint uVar5;
+  uint blockOffset;
   XModelFixupCheckFunctor local_res8 [8];
   
   pdVar1 = DCONST_DVARBOOL_db_comprehensiveSanityChecks;
@@ -1687,13 +1694,14 @@ void __cdecl DB_ModelFixup_CheckFixupAll(void)
       DB_ValidateRegistryState();
       this = DB_GetAssetEntryPool();
       pDVar2 = DB_GetAssetEntryPool();
-      uVar5 = 0;
+      blockOffset = 0;
       uVar3 = 0;
       pDVar4 = &pDVar2->m_allocatedFlags;
       do {
         DB_AssetEntryPool::ForEachInBlock<XModelFixupCheckFunctor>
-                  (this,&pDVar2->m_allocatedFlags,(pDVar4->m_flags).m_data[0],uVar5,local_res8);
-        uVar5 = uVar5 + 0x40;
+                  (this,&pDVar2->m_allocatedFlags,(pDVar4->m_flags).m_data[0],blockOffset,local_res8
+                  );
+        blockOffset = blockOffset + 0x40;
         uVar3 = uVar3 + 1;
         pDVar4 = (DB_AssetEntryFlags *)((pDVar4->m_flags).m_data + 1);
       } while (uVar3 < 0x1768);
@@ -1724,65 +1732,65 @@ void __cdecl DB_ModelFixup_CheckFixupAll(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_ModelFixup_FixXModel(XModel *param_1)
+void __cdecl DB_ModelFixup_FixXModel(XModel *model)
 
 {
   byte bVar1;
-  XModelSurfs *pXVar2;
-  bool bVar3;
-  XSurface **ppXVar4;
-  uint uVar5;
-  uint uVar6;
+  XModelSurfs *modelSurfs;
+  bool bVar2;
+  XSurface **ppXVar3;
+  uint lod;
+  uint uVar4;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x303,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
   DB_ValidateRegistryState();
-  uVar5 = 0;
-  param_1->flags = param_1->flags & 0xfffcffff;
-  uVar6 = 0;
+  lod = 0;
+  model->flags = model->flags & 0xfffcffff;
+  uVar4 = 0;
   bVar1 = 0;
-  if (param_1->numLods != '\0') {
-    ppXVar4 = &param_1->lodInfo[0].surfs;
-    uVar6 = uVar5;
+  if (model->numLods != '\0') {
+    ppXVar3 = &model->lodInfo[0].surfs;
+    uVar4 = lod;
     do {
-      if ((XModelLodInfo *)(ppXVar4 + -1) == (XModelLodInfo *)0x0) {
+      if ((XModelLodInfo *)(ppXVar3 + -1) == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x21,
                            ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
       }
-      pXVar2 = ((XModelLodInfo *)(ppXVar4 + -1))->modelSurfsStaging;
-      if (pXVar2 == (XModelSurfs *)0x0) {
-        *ppXVar4 = (XSurface *)0x0;
+      modelSurfs = ((XModelLodInfo *)(ppXVar3 + -1))->modelSurfsStaging;
+      if (modelSurfs == (XModelSurfs *)0x0) {
+        *ppXVar3 = (XSurface *)0x0;
       }
       else {
-        bVar3 = DB_XModelSurfsAreDefault(param_1,uVar5,pXVar2);
-        if (bVar3) {
-          *ppXVar4 = (XSurface *)0x0;
-          *(long *)(ppXVar4 + 6) = 0;
-          param_1->flags = param_1->flags | 0x10000;
-          uVar6 = uVar6 + 1;
+        bVar2 = DB_XModelSurfsAreDefault(model,lod,modelSurfs);
+        if (bVar2) {
+          *ppXVar3 = (XSurface *)0x0;
+          *(long *)(ppXVar3 + 6) = 0;
+          model->flags = model->flags | 0x10000;
+          uVar4 = uVar4 + 1;
         }
         else {
-          *ppXVar4 = pXVar2->surfs;
-          R_UGB_EnqueueXModelSurfs(pXVar2);
+          *ppXVar3 = modelSurfs->surfs;
+          R_UGB_EnqueueXModelSurfs(modelSurfs);
         }
       }
-      bVar1 = param_1->numLods;
-      uVar5 = uVar5 + 1;
-      ppXVar4 = ppXVar4 + 8;
-    } while ((int)uVar5 < (int)(uint)bVar1);
+      bVar1 = model->numLods;
+      lod = lod + 1;
+      ppXVar3 = ppXVar3 + 8;
+    } while ((int)lod < (int)(uint)bVar1);
   }
-  if (uVar6 == bVar1) {
-    param_1->flags = param_1->flags | 0x20000;
+  if (uVar4 == bVar1) {
+    model->flags = model->flags | 0x20000;
   }
-  bVar3 = DB_IsLoadingDebugZone();
-  if (!bVar3) {
+  bVar2 = DB_IsLoadingDebugZone();
+  if (!bVar2) {
     return;
   }
-  XModelSetupForNewSurfaces(param_1);
+  XModelSetupForNewSurfaces(model);
   return;
 }
 
@@ -1805,48 +1813,48 @@ void __cdecl DB_ModelFixup_FixXModel(XModel *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-DB_ModelFixup_FixXModelSurf(XModel *param_1,XModelLodInfo *param_2,XModelSurfs *param_3)
+DB_ModelFixup_FixXModelSurf(XModel *model,XModelLodInfo *lodInfo,XModelSurfs *modelSurfs)
 
 {
   bool bVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint lod;
+  longlong lVar2;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_2 == (XModelLodInfo *)0x0) {
+  if (lodInfo == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
   }
-  if (param_3 == (XModelSurfs *)0x0) {
+  if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x33d,
                        ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
   }
   DB_ValidateRegistryState();
-  lVar3 = (longlong)param_2 + (-0xe0 - (longlong)param_1) >> 6;
-  uVar2 = (uint)lVar3;
-  if (0xffffffff < lVar3 + 0x80000000U) {
+  lVar2 = (longlong)lodInfo + (-0xe0 - (longlong)model) >> 6;
+  lod = (uint)lVar2;
+  if (0xffffffff < lVar2 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if (param_1->numLods <= uVar2) {
+  if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lodIndex ) < (unsigned)( model->numLods )",
                        "lodIndex doesn\'t index model->numLods\n\t%i not in [0, %i)");
   }
-  bVar1 = DB_XModelSurfsAreDefault(param_1,uVar2,param_3);
+  bVar1 = DB_XModelSurfsAreDefault(model,lod,modelSurfs);
   if (bVar1) {
-    param_2->surfs = (XSurface *)0x0;
+    lodInfo->surfs = (XSurface *)0x0;
   }
   else {
-    param_2->surfs = param_3->surfs;
+    lodInfo->surfs = modelSurfs->surfs;
   }
   return;
 }
@@ -1872,28 +1880,28 @@ DB_ModelFixup_FixXModelSurf(XModel *param_1,XModelLodInfo *param_2,XModelSurfs *
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_ModelFixup_FixupAll(bool param_1)
+void __cdecl DB_ModelFixup_FixupAll(bool deltaFixup)
 
 {
   dvar_t *pdVar1;
-  XModelSurfs *pXVar2;
-  XModel *pXVar3;
-  longlong lVar4;
+  XModelSurfs *modelSurfs;
+  XModel *model;
+  longlong lVar2;
   DB_AssetEntryPool *this;
-  DB_AssetEntryPool *pDVar5;
-  ModelFixupGlob *pMVar6;
+  DB_AssetEntryPool *pDVar3;
+  ModelFixupGlob *pMVar4;
+  uint uVar5;
+  ushort uVar6;
   uint uVar7;
-  ushort uVar8;
+  DB_AssetEntryFlags *pDVar8;
   uint uVar9;
-  DB_AssetEntryFlags *pDVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  ulonglong uVar10;
   uint local_res8 [2];
   
   Sys_ProfBeginNamedEvent(0xffc71585,"DB_ModelFixup_FixupAll");
   DB_ValidateRegistryState();
   pdVar1 = DVARBOOL_db_deltaModelFixupEnable;
-  if (param_1) {
+  if (deltaFixup) {
     if (DVARBOOL_db_deltaModelFixupEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1901,33 +1909,33 @@ void __cdecl DB_ModelFixup_FixupAll(bool param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_db_deltaModelFixupEnable);
     if ((pdVar1->current).enabled != false) {
-      uVar12 = 0;
+      uVar10 = 0;
       local_res8[0] = 0;
-      uVar11 = s_modelFixup.dirtyModelSurfBits.array[0];
+      uVar9 = s_modelFixup.dirtyModelSurfBits.array[0];
       while( true ) {
-        while (uVar11 != 0) {
-          uVar7 = LZCOUNT(uVar11);
-          if (0x1f < uVar7) {
+        while (uVar9 != 0) {
+          uVar5 = LZCOUNT(uVar9);
+          if (0x1f < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar9 = 0x80000000 >> ((byte)uVar7 & 0x1f);
-          if ((uVar9 & uVar11) == 0) {
+          uVar7 = 0x80000000 >> ((byte)uVar5 & 0x1f);
+          if ((uVar7 & uVar9) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                                0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
           }
-          uVar11 = uVar11 & ~uVar9;
-          pXVar2 = DB_GetXModelSurfsAtIndex((int)uVar12 * 0x20 + uVar7);
-          if (pXVar2 == (XModelSurfs *)0x0) {
+          uVar9 = uVar9 & ~uVar7;
+          modelSurfs = DB_GetXModelSurfsAtIndex((int)uVar10 * 0x20 + uVar5);
+          if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                                900,ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
           }
-          uVar7 = DB_GetXModelSurfsIndex(pXVar2);
-          if (0xafff < uVar7) {
+          uVar5 = DB_GetXModelSurfsIndex(modelSurfs);
+          if (0xafff < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp",
                                0x105,ASSERT_TYPE_ASSERT,
@@ -1936,71 +1944,71 @@ void __cdecl DB_ModelFixup_FixupAll(bool param_1)
                                "xmodelSurfsIndex doesn\'t index XMODEL_SURFS_POOL_SIZE\n\t%i not in [0, %i)"
                               );
           }
-          uVar8 = s_modelFixup.xmodelLookupTable.m_table[uVar7];
-          if (uVar8 != 0xffff) {
+          uVar6 = s_modelFixup.xmodelLookupTable.m_table[uVar5];
+          if (uVar6 != 0xffff) {
             do {
-              if (uVar8 == 0xffff) {
+              if (uVar6 == 0xffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                    ,0x71,ASSERT_TYPE_ASSERT,"(IsValidNodeIndex( nodeIndex ))","%s");
               }
-              pXVar3 = DB_GetXModelAtIndex((uint)s_modelFixup.xmodelLookupTable.m_nodePool.nodes
-                                                 [uVar8].xmodelIndex);
-              if (pXVar3 == (XModel *)0x0) {
+              model = DB_GetXModelAtIndex((uint)s_modelFixup.xmodelLookupTable.m_nodePool.nodes
+                                                [uVar6].xmodelIndex);
+              if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_modelfixup.cpp"
                                    ,0x10f,ASSERT_TYPE_ASSERT,"(model)","%s");
               }
-              DB_ModelFixup_FixXModel(pXVar3);
-              uVar8 = (((XModelLookupTable *)(&s_modelFixup.validXModelBits + 1))->m_nodePool).nodes
-                      [uVar8].next;
-            } while (uVar8 != 0xffff);
-            uVar12 = (ulonglong)local_res8[0];
+              DB_ModelFixup_FixXModel(model);
+              uVar6 = (((XModelLookupTable *)(&s_modelFixup.validXModelBits + 1))->m_nodePool).nodes
+                      [uVar6].next;
+            } while (uVar6 != 0xffff);
+            uVar10 = (ulonglong)local_res8[0];
           }
         }
-        local_res8[0] = (int)uVar12 + 1;
-        uVar12 = (ulonglong)local_res8[0];
+        local_res8[0] = (int)uVar10 + 1;
+        uVar10 = (ulonglong)local_res8[0];
         if (0x57f < local_res8[0]) break;
-        uVar11 = s_modelFixup.dirtyModelSurfBits.array[uVar12];
+        uVar9 = s_modelFixup.dirtyModelSurfBits.array[uVar10];
       }
-      lVar4 = 0x58;
-      pMVar6 = &s_modelFixup;
+      lVar2 = 0x58;
+      pMVar4 = &s_modelFixup;
       do {
-        (pMVar6->dirtyModelSurfBits).array[0] = 0;
-        (pMVar6->dirtyModelSurfBits).array[1] = 0;
-        (pMVar6->dirtyModelSurfBits).array[2] = 0;
-        (pMVar6->dirtyModelSurfBits).array[3] = 0;
-        (pMVar6->dirtyModelSurfBits).array[4] = 0;
-        (pMVar6->dirtyModelSurfBits).array[5] = 0;
-        (pMVar6->dirtyModelSurfBits).array[6] = 0;
-        (pMVar6->dirtyModelSurfBits).array[7] = 0;
-        (pMVar6->dirtyModelSurfBits).array[8] = 0;
-        (pMVar6->dirtyModelSurfBits).array[9] = 0;
-        (pMVar6->dirtyModelSurfBits).array[10] = 0;
-        (pMVar6->dirtyModelSurfBits).array[0xb] = 0;
-        (pMVar6->dirtyModelSurfBits).array[0xc] = 0;
-        (pMVar6->dirtyModelSurfBits).array[0xd] = 0;
-        (pMVar6->dirtyModelSurfBits).array[0xe] = 0;
-        (pMVar6->dirtyModelSurfBits).array[0xf] = 0;
-        lVar4 = lVar4 + -1;
-        pMVar6 = (ModelFixupGlob *)((pMVar6->dirtyModelSurfBits).array + 0x10);
-      } while (lVar4 != 0);
+        (pMVar4->dirtyModelSurfBits).array[0] = 0;
+        (pMVar4->dirtyModelSurfBits).array[1] = 0;
+        (pMVar4->dirtyModelSurfBits).array[2] = 0;
+        (pMVar4->dirtyModelSurfBits).array[3] = 0;
+        (pMVar4->dirtyModelSurfBits).array[4] = 0;
+        (pMVar4->dirtyModelSurfBits).array[5] = 0;
+        (pMVar4->dirtyModelSurfBits).array[6] = 0;
+        (pMVar4->dirtyModelSurfBits).array[7] = 0;
+        (pMVar4->dirtyModelSurfBits).array[8] = 0;
+        (pMVar4->dirtyModelSurfBits).array[9] = 0;
+        (pMVar4->dirtyModelSurfBits).array[10] = 0;
+        (pMVar4->dirtyModelSurfBits).array[0xb] = 0;
+        (pMVar4->dirtyModelSurfBits).array[0xc] = 0;
+        (pMVar4->dirtyModelSurfBits).array[0xd] = 0;
+        (pMVar4->dirtyModelSurfBits).array[0xe] = 0;
+        (pMVar4->dirtyModelSurfBits).array[0xf] = 0;
+        lVar2 = lVar2 + -1;
+        pMVar4 = (ModelFixupGlob *)((pMVar4->dirtyModelSurfBits).array + 0x10);
+      } while (lVar2 != 0);
       goto LAB_140c19344;
     }
   }
   this = DB_GetAssetEntryPool();
-  pDVar5 = DB_GetAssetEntryPool();
-  uVar7 = 0;
-  uVar11 = 0;
-  pDVar10 = &pDVar5->m_allocatedFlags;
+  pDVar3 = DB_GetAssetEntryPool();
+  uVar5 = 0;
+  uVar9 = 0;
+  pDVar8 = &pDVar3->m_allocatedFlags;
   do {
     DB_AssetEntryPool::MutableForEachInBlock<XModelFixupFunctor>
-              (this,&pDVar5->m_allocatedFlags,(pDVar10->m_flags).m_data[0],uVar7,
+              (this,&pDVar3->m_allocatedFlags,(pDVar8->m_flags).m_data[0],uVar5,
                (XModelFixupFunctor *)local_res8);
-    uVar7 = uVar7 + 0x40;
-    uVar11 = uVar11 + 1;
-    pDVar10 = (DB_AssetEntryFlags *)((pDVar10->m_flags).m_data + 1);
-  } while (uVar11 < 0x1768);
+    uVar5 = uVar5 + 0x40;
+    uVar9 = uVar9 + 1;
+    pDVar8 = (DB_AssetEntryFlags *)((pDVar8->m_flags).m_data + 1);
+  } while (uVar9 < 0x1768);
 LAB_140c19344:
   DB_ModelFixup_CheckFixupAll();
   Sys_ProfEndNamedEvent();
@@ -2013,13 +2021,13 @@ LAB_140c19344:
 // global s_modelFixup unique:1000007a HighGlobal XSurface * (8)
 // global s_modelFixup 14a303822 HighGlobal bool (1)
 
-void __cdecl DB_ModelFixup_SetDefaultSurfs(XSurface *param_1)
+void __cdecl DB_ModelFixup_SetDefaultSurfs(XSurface *surface)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_g_hideMissingXmodels;
-  s_modelFixup.defaultSurfs = param_1;
+  s_modelFixup.defaultSurfs = surface;
   if (DVARBOOL_g_hideMissingXmodels == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2063,7 +2071,7 @@ void __cdecl DB_ModelFixup_TryFullFixup(void)
 // 140C19720  DB_ModelFixup_TryTransientFixup  (database/db_modelfixup.cpp:959)
 // global s_modelFixup 14a303820 HighGlobal bool (1)
 
-void __cdecl DB_ModelFixup_TryTransientFixup(DB_ZoneBitArray *param_1)
+void __cdecl DB_ModelFixup_TryTransientFixup(DB_ZoneBitArray *zones)
 
 {
   uint uVar1;
@@ -2078,7 +2086,7 @@ void __cdecl DB_ModelFixup_TryTransientFixup(DB_ZoneBitArray *param_1)
   }
   uVar2 = 0;
   s_modelFixup.needFixup = false;
-  uVar1 = (param_1->zones).array[0];
+  uVar1 = (zones->zones).array[0];
   while( true ) {
     while (uVar1 == 0) {
       uVar1 = (int)uVar2 + 1;
@@ -2086,7 +2094,7 @@ void __cdecl DB_ModelFixup_TryTransientFixup(DB_ZoneBitArray *param_1)
       if (0x3d < uVar1) {
         return;
       }
-      uVar1 = (param_1->zones).array[uVar2];
+      uVar1 = (zones->zones).array[uVar2];
     }
     uVar4 = LZCOUNT(uVar1);
     if (0x1f < uVar4) break;

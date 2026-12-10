@@ -34,51 +34,51 @@ BgEntityData * __thiscall BgEntityData::BgEntityData(BgEntityData *this)
 
 BgEntityData * __thiscall
 BgEntityData::BgEntityData
-          (BgEntityData *this,vec3_t *param_1,vec3_t *param_2,Bounds *param_3,int *param_4,
-          uchar *param_5,int param_6,int param_7,entityState_t *param_8,
-          GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *param_9,
-          BgEntityComponents *param_10,BgEntityComponentData *param_11)
+          (BgEntityData *this,vec3_t *origin,vec3_t *angles,Bounds *box,int *clipMask,uchar *handler
+          ,int parentEntNum,int ownerEntNum,entityState_t *entState,
+          GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *flags,
+          BgEntityComponents *components,BgEntityComponentData *componentData)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_parentEntNum = param_6;
-  this->m_origin = param_1;
-  this->m_ownerEntNum = param_7;
-  this->m_componentData = param_11;
-  this->m_angles = param_2;
-  this->m_box = param_3;
-  this->m_clipMask = param_4;
-  this->m_entityState = param_8;
-  this->m_flags = param_9;
-  this->m_components = param_10;
-  this->m_handler = param_5;
-  if (param_8 == (entityState_t *)0x0) {
+  this->m_parentEntNum = parentEntNum;
+  this->m_origin = origin;
+  this->m_ownerEntNum = ownerEntNum;
+  this->m_componentData = componentData;
+  this->m_angles = angles;
+  this->m_box = box;
+  this->m_clipMask = clipMask;
+  this->m_entityState = entState;
+  this->m_flags = flags;
+  this->m_components = components;
+  this->m_handler = handler;
+  if (entState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(entState)","%s");
   }
-  if (param_9 ==
-      (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0) {
+  if (flags == (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(flags)","%s");
   }
-  if (param_10 == (BgEntityComponents *)0x0) {
+  if (components == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  if (param_3 == (Bounds *)0x0) {
+  if (box == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(box)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (clipMask == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(clipMask)","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (handler == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
@@ -184,10 +184,10 @@ int __thiscall BgEntityData::GetClipMask(BgEntityData *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgEntityData::SetClipMask(BgEntityData *this,int param_1)
+void __thiscall BgEntityData::SetClipMask(BgEntityData *this,int newClipMask)
 
 {
-  *this->m_clipMask = param_1;
+  *this->m_clipMask = newClipMask;
   return;
 }
 
@@ -211,10 +211,10 @@ uchar __thiscall BgEntityData::GetHandler(BgEntityData *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgEntityData::SetHandler(BgEntityData *this,uchar param_1)
+void __thiscall BgEntityData::SetHandler(BgEntityData *this,uchar handler)
 
 {
-  *this->m_handler = param_1;
+  *this->m_handler = handler;
   return;
 }
 
@@ -238,10 +238,10 @@ int __thiscall BgEntityData::GetParentEntNum(BgEntityData *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgEntityData::SetParentEntNum(BgEntityData *this,int param_1)
+void __thiscall BgEntityData::SetParentEntNum(BgEntityData *this,int parentEntNum)
 
 {
-  this->m_parentEntNum = param_1;
+  this->m_parentEntNum = parentEntNum;
   return;
 }
 
@@ -265,10 +265,10 @@ int __thiscall BgEntityData::GetOwnerEntNum(BgEntityData *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgEntityData::SetOwnerEntNum(BgEntityData *this,int param_1)
+void __thiscall BgEntityData::SetOwnerEntNum(BgEntityData *this,int ownerEntNum)
 
 {
-  this->m_ownerEntNum = param_1;
+  this->m_ownerEntNum = ownerEntNum;
   return;
 }
 
@@ -385,15 +385,16 @@ BgEntityComponentData * __thiscall BgEntityData::GetComponentData(BgEntityData *
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgEntityData::SetComponentData(BgEntityData *this,BgEntityComponentData *param_1)
+void __thiscall
+BgEntityData::SetComponentData(BgEntityData *this,BgEntityComponentData *componentData)
 
 {
-  if (param_1 == (BgEntityComponentData *)0x0) {
+  if (componentData == (BgEntityComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitydata.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(componentData)","%s");
   }
-  this->m_componentData = param_1;
+  this->m_componentData = componentData;
   return;
 }
 
@@ -414,10 +415,10 @@ BgEntityMissileComponentData::BgEntityMissileComponentData(BgEntityMissileCompon
 
 BgEntityMissileComponentData * __thiscall
 BgEntityMissileComponentData::BgEntityMissileComponentData
-          (BgEntityMissileComponentData *this,int param_1)
+          (BgEntityMissileComponentData *this,int missileTargetEnt)
 
 {
-  this->m_missileTargetEnt = param_1;
+  this->m_missileTargetEnt = missileTargetEnt;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -435,10 +436,11 @@ int __thiscall BgEntityMissileComponentData::GetMissileTargetEnt(BgEntityMissile
 // 1402A7340  SetMissileTargetEnt  (bgame/bg_entitydata.cpp:224)
 
 void __thiscall
-BgEntityMissileComponentData::SetMissileTargetEnt(BgEntityMissileComponentData *this,int param_1)
+BgEntityMissileComponentData::SetMissileTargetEnt
+          (BgEntityMissileComponentData *this,int missileTargetEnt)
 
 {
-  this->m_missileTargetEnt = param_1;
+  this->m_missileTargetEnt = missileTargetEnt;
   return;
 }
 

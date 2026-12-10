@@ -87,18 +87,18 @@ void __cdecl DB_AssetUsage_ResetValues(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_AssetUsage_SetMyChangesDefault(DB_AssetEntry *param_1)
+void __cdecl DB_AssetUsage_SetMyChangesDefault(DB_AssetEntry *assetEntry)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   
-  if (param_1 == (DB_AssetEntry *)0x0) {
+  if (assetEntry == (DB_AssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(assetEntry)","%s");
   }
-  uVar2 = DB_GetAssetEntryIndex(param_1);
+  uVar2 = DB_GetAssetEntryIndex(assetEntry);
   if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xb5,
@@ -138,18 +138,18 @@ void __cdecl DB_AssetUsage_SetMyChangesDefault(DB_AssetEntry *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_AssetUsage_ResetMyChangesDefault(DB_AssetEntry *param_1)
+void __cdecl DB_AssetUsage_ResetMyChangesDefault(DB_AssetEntry *assetEntry)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   
-  if (param_1 == (DB_AssetEntry *)0x0) {
+  if (assetEntry == (DB_AssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(assetEntry)","%s");
   }
-  uVar2 = DB_GetAssetEntryIndex(param_1);
+  uVar2 = DB_GetAssetEntryIndex(assetEntry);
   if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xd1,
@@ -189,17 +189,17 @@ void __cdecl DB_AssetUsage_ResetMyChangesDefault(DB_AssetEntry *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl DB_AssetUsage_TestMyChangesDefault(DB_AssetEntry *param_1)
+bool __cdecl DB_AssetUsage_TestMyChangesDefault(DB_AssetEntry *assetEntry)
 
 {
   uint uVar1;
   
-  if (param_1 == (DB_AssetEntry *)0x0) {
+  if (assetEntry == (DB_AssetEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(assetEntry)","%s");
   }
-  uVar1 = DB_GetAssetEntryIndex(param_1);
+  uVar1 = DB_GetAssetEntryIndex(assetEntry);
   if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -215,13 +215,13 @@ bool __cdecl DB_AssetUsage_TestMyChangesDefault(DB_AssetEntry *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_AssetUsage_AddEntry(XAssetType param_1,uint param_2)
+void __cdecl DB_AssetUsage_AddEntry(XAssetType type,uint zoneIndex)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = DB_Zones_IsDevZoneIndex(param_2);
+  bVar1 = DB_Zones_IsDevZoneIndex(zoneIndex);
   if (!bVar1) {
     s_assetUsageCount.entryUsedCount = s_assetUsageCount.entryUsedCount + 1;
     uVar2 = s_assetUsageCount.entryUsedCount;
@@ -229,7 +229,7 @@ void __cdecl DB_AssetUsage_AddEntry(XAssetType param_1,uint param_2)
       uVar2 = s_assetUsageCount.entryMaxUsedCount;
     }
     s_assetUsageCount.entryMaxUsedCount = uVar2;
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x51,
                          ASSERT_TYPE_ASSERT,
@@ -238,8 +238,7 @@ void __cdecl DB_AssetUsage_AddEntry(XAssetType param_1,uint param_2)
                          "type doesn\'t index ARRAY_COUNT( s_assetUsageCount.typeUsedCount )\n\t%i not in [0, %i)"
                         );
     }
-    s_assetUsageCount.typeUsedCount[(int)param_1] =
-         s_assetUsageCount.typeUsedCount[(int)param_1] + 1;
+    s_assetUsageCount.typeUsedCount[(int)type] = s_assetUsageCount.typeUsedCount[(int)type] + 1;
   }
   return;
 }
@@ -274,7 +273,7 @@ void __cdecl DB_AssetUsage_AddEntry(XAssetType param_1,uint param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_AssetUsage_RemoveEntry(DB_AssetEntry *param_1)
+void __cdecl DB_AssetUsage_RemoveEntry(DB_AssetEntry *assetEntry)
 
 {
   ulong64 *puVar1;
@@ -282,9 +281,9 @@ void __cdecl DB_AssetUsage_RemoveEntry(DB_AssetEntry *param_1)
   bool bVar3;
   uint uVar4;
   
-  bVar3 = DB_Zones_IsDevZoneIndex(param_1->m_zoneIndex);
+  bVar3 = DB_Zones_IsDevZoneIndex(assetEntry->m_zoneIndex);
   if (!bVar3) {
-    uVar4 = DB_GetAssetEntryIndex(param_1);
+    uVar4 = DB_GetAssetEntryIndex(assetEntry);
     if (0x5d9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -298,7 +297,7 @@ void __cdecl DB_AssetUsage_RemoveEntry(DB_AssetEntry *param_1)
                            ASSERT_TYPE_ASSERT,"(s_assetUsageCount.entryUsedCount > 0)","%s");
       }
       s_assetUsageCount.entryUsedCount = s_assetUsageCount.entryUsedCount - 1;
-      bVar2 = param_1->m_type;
+      bVar2 = assetEntry->m_type;
       if (0x70 < bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x67,
@@ -316,7 +315,7 @@ void __cdecl DB_AssetUsage_RemoveEntry(DB_AssetEntry *param_1)
       s_assetUsageCount.typeUsedCount[bVar2] = s_assetUsageCount.typeUsedCount[bVar2] - 1;
     }
     else {
-      uVar4 = DB_GetAssetEntryIndex(param_1);
+      uVar4 = DB_GetAssetEntryIndex(assetEntry);
       if (0x5d9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xd1,
@@ -334,10 +333,10 @@ void __cdecl DB_AssetUsage_RemoveEntry(DB_AssetEntry *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_AssetUsage_AddExternalHeader(XAssetType param_1)
+void __cdecl DB_AssetUsage_AddExternalHeader(XAssetType type)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x71,
                        ASSERT_TYPE_ASSERT,
@@ -346,7 +345,7 @@ void __cdecl DB_AssetUsage_AddExternalHeader(XAssetType param_1)
                        "type doesn\'t index ARRAY_COUNT( s_assetUsageCount.typeUsedCount )\n\t%i not in [0, %i)"
                       );
   }
-  s_assetUsageCount.typeUsedCount[(int)param_1] = s_assetUsageCount.typeUsedCount[(int)param_1] + 1;
+  s_assetUsageCount.typeUsedCount[(int)type] = s_assetUsageCount.typeUsedCount[(int)type] + 1;
   return;
 }
 
@@ -355,10 +354,10 @@ void __cdecl DB_AssetUsage_AddExternalHeader(XAssetType param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_AssetUsage_RemoveExternalHeader(XAssetType param_1)
+void __cdecl DB_AssetUsage_RemoveExternalHeader(XAssetType type)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,
@@ -367,12 +366,12 @@ void __cdecl DB_AssetUsage_RemoveExternalHeader(XAssetType param_1)
                        "type doesn\'t index ARRAY_COUNT( s_assetUsageCount.typeUsedCount )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetUsageCount.typeUsedCount[(int)param_1] == 0) {
+  if (s_assetUsageCount.typeUsedCount[(int)type] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(s_assetUsageCount.typeUsedCount[type] > 0)","%s");
   }
-  s_assetUsageCount.typeUsedCount[(int)param_1] = s_assetUsageCount.typeUsedCount[(int)param_1] - 1;
+  s_assetUsageCount.typeUsedCount[(int)type] = s_assetUsageCount.typeUsedCount[(int)type] - 1;
   return;
 }
 
@@ -401,10 +400,10 @@ uint __cdecl DB_AssetUsage_GetMaxAssetEntriesUsed(void)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_AssetUsage_GetAssetsUsedByType(XAssetType param_1)
+uint __cdecl DB_AssetUsage_GetAssetsUsedByType(XAssetType type)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetusage.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,
@@ -413,6 +412,6 @@ uint __cdecl DB_AssetUsage_GetAssetsUsedByType(XAssetType param_1)
                        "type doesn\'t index ARRAY_COUNT( s_assetUsageCount.typeUsedCount )\n\t%i not in [0, %i)"
                       );
   }
-  return s_assetUsageCount.typeUsedCount[(int)param_1];
+  return s_assetUsageCount.typeUsedCount[(int)type];
 }
 

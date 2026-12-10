@@ -16,17 +16,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1409E0BC0  ASM_Load_Alloc  (game/ai/ai_asm_load_obj.cpp:42)
 
-void * __cdecl ASM_Load_Alloc(ulong64 param_1)
+void * __cdecl ASM_Load_Alloc(ulong64 size)
 
 {
   void *pvVar1;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  pvVar1 = Mem_HunkDebug_Alloc(param_1,"ASM_LoadAlloc");
+  pvVar1 = Mem_HunkDebug_Alloc(size,"ASM_LoadAlloc");
   return pvVar1;
 }
 
@@ -37,13 +37,13 @@ void * __cdecl ASM_Load_Alloc(ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl AI_ASM_FileOpen(char *param_1,fileHandle_t *param_2,ScrThreadMode param_3)
+long64 __cdecl AI_ASM_FileOpen(char *filename,fileHandle_t *file,ScrThreadMode threadMode)
 
 {
   dvar_t *pdVar1;
-  char *pcVar2;
+  char *base;
+  long64 lVar2;
   long64 lVar3;
-  long64 lVar4;
   undefined1 auStackY_168 [32];
   char local_128 [256];
   ulonglong local_28;
@@ -63,19 +63,19 @@ long64 __cdecl AI_ASM_FileOpen(char *param_1,fileHandle_t *param_2,ScrThreadMode
                        "(Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_developer_looseScriptLoadConsole, \"developer_looseScriptLoadConsole\" ))"
                        ,"%s");
   }
-  if (param_2 == (fileHandle_t *)0x0) {
+  if (file == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  pcVar2 = Sys_DefaultInstallPath();
-  FS_BuildOSPath(pcVar2,"main_shared",param_1,&local_128);
-  lVar3 = FS_FOpenFileRead(local_128,param_2);
-  lVar4 = -1;
-  if ((param_2->handle).handle != -1) {
-    lVar4 = lVar3;
+  base = Sys_DefaultInstallPath();
+  FS_BuildOSPath(base,"main_shared",filename,&local_128);
+  lVar2 = FS_FOpenFileRead(local_128,file);
+  lVar3 = -1;
+  if ((file->handle).handle != -1) {
+    lVar3 = lVar2;
   }
-  return lVar4;
+  return lVar3;
 }
 
 
@@ -84,7 +84,7 @@ long64 __cdecl AI_ASM_FileOpen(char *param_1,fileHandle_t *param_2,ScrThreadMode
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl ASM_TranslateStateFlags(ASM_Mode param_1,char *param_2)
+int __cdecl ASM_TranslateStateFlags(ASM_Mode asmMode,char *szflags)
 
 {
   byte bVar1;
@@ -105,19 +105,19 @@ int __cdecl ASM_TranslateStateFlags(ASM_Mode param_1,char *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  Core_strcpy(local_148,0x100,param_2);
+  Core_strcpy(local_148,0x100,szflags);
   uVar6 = 0;
-  if (ASM_MODE_PLAYER < param_1) {
+  if (ASM_MODE_PLAYER < asmMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(unsigned)( asmMode ) < (unsigned)( ASM_MODE_COUNT )",
                        "asmMode doesn\'t index ASM_MODE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == ASM_MODE_AI) {
+  if (asmMode == ASM_MODE_AI) {
     ppcVar11 = g_AIASMFlagNames;
     local_158 = 4;
   }
-  else if (param_1 == ASM_MODE_PLAYER) {
+  else if (asmMode == ASM_MODE_PLAYER) {
     ppcVar11 = g_PlayerASMStateFlagNames;
     local_158 = 3;
   }
@@ -201,8 +201,8 @@ LAB_1409e25cf:
 
 ASM_Function_Param * __cdecl
 AI_ASM_TranslateFunctionParams
-          (ASM_Mode param_1,ASM_Function *param_2,char *param_3,int param_4,int *param_5,
-          PlayerASM_ConditionMask *param_6,bool param_7)
+          (ASM_Mode mode,ASM_Function *pFunc,char *paramBuf,int startIdx,int *numParams,
+          PlayerASM_ConditionMask *conditionMask,bool enforceMaskedFunctions)
 
 {
   byte bVar1;
@@ -221,7 +221,7 @@ AI_ASM_TranslateFunctionParams
   ASM_Function_Param *pAVar14;
   longlong lVar15;
   uint uVar16;
-  char *_Str;
+  char *s0;
   ASM_Function_Param_Type *pAVar17;
   double dVar18;
   undefined1 auStackY_d8 [32];
@@ -233,19 +233,19 @@ AI_ASM_TranslateFunctionParams
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (*param_5 == 0) {
+  if (*numParams == 0) {
     pAVar9 = (ASM_Function_Param *)0x0;
   }
   else {
-    if (param_3 == (char *)0x0) {
+    if (paramBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0xbe,
                          ASSERT_TYPE_ASSERT,"(paramBuf)","%s");
     }
-    if ((((param_1 == ASM_MODE_PLAYER) && (param_2 != (ASM_Function *)0x0)) &&
-        (param_2->m_bBuiltin != false)) &&
-       ((param_2->m_FuncID != -1 &&
-        (s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetConditionFunc !=
+    if ((((mode == ASM_MODE_PLAYER) && (pFunc != (ASM_Function *)0x0)) &&
+        (pFunc->m_bBuiltin != false)) &&
+       ((pFunc->m_FuncID != -1 &&
+        (s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetConditionFunc !=
          (_func___cdecl_void_char_ptr_uint_ptr *)0x0)))) {
       bVar6 = true;
       local_68 = 0;
@@ -255,18 +255,18 @@ AI_ASM_TranslateFunctionParams
       local_50 = 0;
     }
     else {
-      uVar16 = *param_5;
+      uVar16 = *numParams;
       bVar6 = false;
     }
     pAVar9 = ASM_Load_Alloc((longlong)(int)uVar16 << 3);
     local_94 = 0;
-    if (0 < *param_5) {
+    if (0 < *numParams) {
       pAVar17 = &pAVar9->m_Type;
-      _Str = param_3 + (longlong)param_4 * 0x50;
+      s0 = paramBuf + (longlong)startIdx * 0x50;
       do {
         pcVar10 = "undefined";
         if (bVar6) {
-          if (0xc6 < (uint)param_2->m_FuncID) {
+          if (0xc6 < (uint)pFunc->m_FuncID) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp"
                                ,0xd7,ASSERT_TYPE_ASSERT,
@@ -275,9 +275,9 @@ AI_ASM_TranslateFunctionParams
                                "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                               );
           }
-          (*s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetConditionFunc)(_Str,(uint *)&local_68);
+          (*s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetConditionFunc)(s0,(uint *)&local_68);
           pAVar13 = (ASM_Function_Param_Value *)&local_68;
-          p_Var5 = s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetConditionFunc;
+          p_Var5 = s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetConditionFunc;
           uVar12 = 0;
           pAVar14 = pAVar9;
           do {
@@ -304,14 +304,14 @@ AI_ASM_TranslateFunctionParams
                                "(unsigned)( iParam ) < (unsigned)( numParamsStored )",
                                "iParam doesn\'t index numParamsStored\n\t%i not in [0, %i)");
           }
-          if (_Str == (char *)0x0) {
+          if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
           lVar15 = 0x7fffffff;
           do {
-            bVar1 = (_Str + -0x143d73ca8)[(longlong)pcVar10];
+            bVar1 = (s0 + -0x143d73ca8)[(longlong)pcVar10];
             uVar12 = (uint)bVar1;
             bVar2 = *pcVar10;
             pcVar10 = pcVar10 + 1;
@@ -326,40 +326,40 @@ AI_ASM_TranslateFunctionParams
                 uVar11 = (uint)bVar2;
               }
               if (uVar12 != uVar11) {
-                iVar7 = I_stricmp(_Str,"true");
+                iVar7 = I_stricmp(s0,"true");
                 if (iVar7 == 0) {
                   *pAVar17 = ParamType_Bool;
                   (((ASM_Function_Param *)(pAVar17 + -1))->u).m_Bool = true;
                 }
                 else {
-                  iVar7 = I_stricmp(_Str,"false");
+                  iVar7 = I_stricmp(s0,"false");
                   if (iVar7 == 0) {
                     *pAVar17 = ParamType_Bool;
                     (((ASM_Function_Param *)(pAVar17 + -1))->u).m_Bool = false;
                   }
                   else {
-                    cVar3 = *_Str;
+                    cVar3 = *s0;
                     if (((byte)(cVar3 - 0x30U) < 10) ||
                        (((cVar3 - 0x2bU & 0xfc) == 0 && (cVar3 != ',')))) {
-                      pcVar10 = I_stristr(_Str,".");
+                      pcVar10 = I_stristr(s0,".");
                       if (pcVar10 == (char *)0x0) {
                         *pAVar17 = ParamType_Int;
-                        iVar7 = atoi(_Str);
+                        iVar7 = atoi(s0);
                         (((ASM_Function_Param *)(pAVar17 + -1))->u).m_Int = iVar7;
                       }
                       else {
                         *pAVar17 = ParamType_Float;
-                        dVar18 = atof(_Str);
+                        dVar18 = atof(s0);
                         (((ASM_Function_Param *)(pAVar17 + -1))->u).m_Float = (float)dVar18;
                       }
                     }
                     else {
                       *pAVar17 = ParamType_String;
-                      if (*_Str == '\0') {
+                      if (*s0 == '\0') {
                         (((ASM_Function_Param *)(pAVar17 + -1))->u).m_Int = 0;
                       }
                       else {
-                        sVar8 = SL_GetString(_Str,0);
+                        sVar8 = SL_GetString(s0,0);
                         (((ASM_Function_Param *)(pAVar17 + -1))->u).m_String = sVar8;
                       }
                     }
@@ -373,8 +373,8 @@ AI_ASM_TranslateFunctionParams
           *pAVar17 = ParamType_Undefined;
         }
 LAB_1409e0427:
-        if (param_6 != (PlayerASM_ConditionMask *)0x0) {
-          if (0xc6 < (uint)param_2->m_FuncID) {
+        if (conditionMask != (PlayerASM_ConditionMask *)0x0) {
+          if (0xc6 < (uint)pFunc->m_FuncID) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp"
                                ,0x110,ASSERT_TYPE_ASSERT,
@@ -383,25 +383,25 @@ LAB_1409e0427:
                                "pFunc->m_FuncID doesn\'t index ARRAY_COUNT( s_PlayerASMBuiltinFuncs )\n\t%i not in [0, %i)"
                               );
           }
-          if ((((param_1 == ASM_MODE_PLAYER) && (param_2->m_bBuiltin != false)) &&
-              (param_2->m_FuncID != -1)) &&
-             (s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetMaskFunc !=
+          if ((((mode == ASM_MODE_PLAYER) && (pFunc->m_bBuiltin != false)) &&
+              (pFunc->m_FuncID != -1)) &&
+             (s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetMaskFunc !=
               (_func___cdecl_void_PlayerASM_ConditionMask_ptr *)0x0)) {
-            (*s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetMaskFunc)(param_6);
+            (*s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetMaskFunc)(conditionMask);
           }
           else {
-            param_6->invalidMask = true;
-            if (param_7) {
+            conditionMask->invalidMask = true;
+            if (enforceMaskedFunctions) {
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d73cc0);
             }
           }
         }
         local_94 = local_94 + 1;
-        _Str = _Str + 0x50;
+        s0 = s0 + 0x50;
         pAVar17 = pAVar17 + 2;
-      } while ((int)local_94 < *param_5);
+      } while ((int)local_94 < *numParams);
     }
-    *param_5 = uVar16;
+    *numParams = uVar16;
   }
   return pAVar9;
 }
@@ -431,8 +431,8 @@ LAB_1409e0427:
 
 void __cdecl
 AI_ASM_TranslateFunction
-          (ASM_Mode param_1,ASM_Function *param_2,ASMB_Function *param_3,char *param_4,
-          scr_string_t param_5,PlayerASM_ConditionMask *param_6)
+          (ASM_Mode mode,ASM_Function *pFunc,ASMB_Function *pASMBFunc,char *paramBuf,
+          scr_string_t stateName,PlayerASM_ConditionMask *conditionMask)
 
 {
   byte bVar1;
@@ -447,31 +447,31 @@ AI_ASM_TranslateFunction
   BgPlayer_BuiltinFuncEntry *pBVar10;
   AI_ASM_BuiltinFuncEntry *pAVar11;
   
-  iVar4 = param_3->m_ID;
-  param_2->m_FuncID = iVar4;
-  param_2->m_NumParams = param_3->m_NumParams;
-  if ((iVar4 < 0) && (param_3->m_Name[0] != '\0')) {
+  iVar4 = pASMBFunc->m_ID;
+  pFunc->m_FuncID = iVar4;
+  pFunc->m_NumParams = pASMBFunc->m_NumParams;
+  if ((iVar4 < 0) && (pASMBFunc->m_Name[0] != '\0')) {
     bVar3 = true;
   }
   else {
     bVar3 = false;
   }
   pBVar10 = s_PlayerASMBuiltinFuncs;
-  param_2->m_bBuiltin = bVar3;
-  param_2->m_Flags = '\0';
+  pFunc->m_bBuiltin = bVar3;
+  pFunc->m_Flags = '\0';
   if (bVar3 != false) {
     iVar4 = 0;
-    if (param_1 != ASM_MODE_AI) {
+    if (mode != ASM_MODE_AI) {
 LAB_1409dfe9d:
       if (pBVar10->m_Name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      pAVar8 = param_3;
+      pAVar8 = pASMBFunc;
       lVar9 = 0x7fffffff;
       do {
-        bVar1 = *(byte *)(((longlong)pBVar10->m_Name - (longlong)param_3) + (longlong)pAVar8);
+        bVar1 = *(byte *)(((longlong)pBVar10->m_Name - (longlong)pASMBFunc) + (longlong)pAVar8);
         uVar7 = (uint)bVar1;
         bVar2 = pAVar8->m_Name[0];
         pAVar8 = (ASMB_Function *)(pAVar8->m_Name + 1);
@@ -498,10 +498,10 @@ LAB_1409dfdec:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    pAVar8 = param_3;
+    pAVar8 = pASMBFunc;
     lVar9 = 0x7fffffff;
     do {
-      bVar1 = *(byte *)(((longlong)pAVar11->m_Name - (longlong)param_3) + (longlong)pAVar8);
+      bVar1 = *(byte *)(((longlong)pAVar11->m_Name - (longlong)pASMBFunc) + (longlong)pAVar8);
       uVar7 = (uint)bVar1;
       bVar2 = pAVar8->m_Name[0];
       pAVar8 = (ASMB_Function *)(pAVar8->m_Name + 1);
@@ -523,27 +523,27 @@ LAB_1409dfdec:
   }
 LAB_1409dff80:
   pAVar5 = AI_ASM_TranslateFunctionParams
-                     (param_1,param_2,param_4,param_3->m_ParamsStartIdx,&param_2->m_NumParams,
-                      param_6,false);
-  param_2->m_Params = pAVar5;
-  if (((param_1 == ASM_MODE_PLAYER) && (param_2->m_NumParams == 0)) &&
-     (param_6 != (PlayerASM_ConditionMask *)0x0)) {
-    if (s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetMaskFunc ==
+                     (mode,pFunc,paramBuf,pASMBFunc->m_ParamsStartIdx,&pFunc->m_NumParams,
+                      conditionMask,false);
+  pFunc->m_Params = pAVar5;
+  if (((mode == ASM_MODE_PLAYER) && (pFunc->m_NumParams == 0)) &&
+     (conditionMask != (PlayerASM_ConditionMask *)0x0)) {
+    if (s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetMaskFunc ==
         (_func___cdecl_void_PlayerASM_ConditionMask_ptr *)0x0) {
-      param_6->invalidMask = true;
+      conditionMask->invalidMask = true;
     }
     else {
-      (*s_PlayerASMBuiltinFuncs[param_2->m_FuncID].m_SetMaskFunc)(param_6);
-      iVar4 = BG_CheckAnyOn(param_6->animConditions);
+      (*s_PlayerASMBuiltinFuncs[pFunc->m_FuncID].m_SetMaskFunc)(conditionMask);
+      iVar4 = BG_CheckAnyOn(conditionMask->animConditions);
       if (iVar4 != 0) {
-        param_2->m_Flags = param_2->m_Flags | 2;
+        pFunc->m_Flags = pFunc->m_Flags | 2;
       }
-      iVar4 = BG_CheckAnyOn(param_6->animEvents);
+      iVar4 = BG_CheckAnyOn(conditionMask->animEvents);
       if (iVar4 != 0) {
-        param_2->m_Flags = param_2->m_Flags | 1;
+        pFunc->m_Flags = pFunc->m_Flags | 1;
       }
-      if (param_6->usesNotetrackEvents != false) {
-        param_2->m_Flags = param_2->m_Flags | 4;
+      if (conditionMask->usesNotetrackEvents != false) {
+        pFunc->m_Flags = pFunc->m_Flags | 4;
       }
     }
   }
@@ -561,9 +561,9 @@ LAB_1409dfe7b:
 LAB_1409dff3b:
   iVar4 = -1;
 LAB_1409dff40:
-  param_2->m_FuncID = iVar4;
+  pFunc->m_FuncID = iVar4;
   if (iVar4 == -1) {
-    if (param_1 != ASM_MODE_AI) {
+    if (mode != ASM_MODE_AI) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d73e00);
       return;
     }
@@ -575,7 +575,7 @@ LAB_1409dff40:
 
 // 1409E14F0  ASM_ReadStates  (game/ai/ai_asm_load_obj.cpp:381)
 
-void __cdecl ASM_ReadStates(fileHandle_t param_1,ASM *param_2,char *param_3)
+void __cdecl ASM_ReadStates(fileHandle_t file,ASM *pASM,char *paramBuf)
 
 {
   longlong lVar1;
@@ -583,161 +583,161 @@ void __cdecl ASM_ReadStates(fileHandle_t param_1,ASM *param_2,char *param_3)
   byte bVar3;
   scr_string_t sVar4;
   int iVar5;
-  void *pvVar6;
-  ASM_State *pAVar7;
-  scr_string_t *psVar8;
-  ASM_Function_Param *pAVar9;
-  AI_ASM_State *pAVar10;
-  uint uVar11;
-  byte *pbVar12;
-  char *pcVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  char **ppcVar16;
-  longlong lVar17;
-  ulonglong uVar18;
-  longlong lVar19;
-  scr_string_t sVar20;
-  ulonglong uVar21;
+  void *buffer;
+  ASM_State *pAVar6;
+  scr_string_t *psVar7;
+  ASM_Function_Param *pAVar8;
+  AI_ASM_State *pAVar9;
+  uint uVar10;
+  byte *pbVar11;
+  char *pcVar12;
+  ulonglong uVar13;
+  uint uVar14;
+  char **ppcVar15;
+  longlong lVar16;
+  ulonglong uVar17;
+  longlong lVar18;
+  scr_string_t sVar19;
+  ulonglong uVar20;
   int local_res20 [2];
   longlong local_48;
   
-  FS_Read(local_res20,4,param_1);
-  param_2->m_NumStates = local_res20[0];
+  FS_Read(local_res20,4,file);
+  pASM->m_NumStates = local_res20[0];
   if (local_res20[0] == 0) {
-    param_2->m_States = (ASM_State *)0x0;
+    pASM->m_States = (ASM_State *)0x0;
     return;
   }
-  if ((param_2->m_Mode == ASM_MODE_PLAYER) && (0x13f < local_res20[0])) {
-    SL_ConvertToString(param_2->m_Name);
+  if ((pASM->m_Mode == ASM_MODE_PLAYER) && (0x13f < local_res20[0])) {
+    SL_ConvertToString(pASM->m_Name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d73e70);
     return;
   }
-  pvVar6 = ASM_Load_Alloc((longlong)(local_res20[0] * 0x768));
-  FS_Read(pvVar6,(longlong)(local_res20[0] * 0x768),param_1);
-  pAVar7 = ASM_Load_Alloc((longlong)param_2->m_NumStates * 0xf8);
-  param_2->m_States = pAVar7;
-  if (pAVar7 == (ASM_State *)0x0) {
+  buffer = ASM_Load_Alloc((longlong)(local_res20[0] * 0x768));
+  FS_Read(buffer,(longlong)(local_res20[0] * 0x768),file);
+  pAVar6 = ASM_Load_Alloc((longlong)pASM->m_NumStates * 0xf8);
+  pASM->m_States = pAVar6;
+  if (pAVar6 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(pASM->m_States)","%s");
   }
-  uVar21 = 0;
-  sVar20 = 0;
+  uVar20 = 0;
+  sVar19 = 0;
   local_res20[0] = 0;
-  if (param_2->m_NumStates < 1) {
+  if (pASM->m_NumStates < 1) {
     return;
   }
   local_48 = 0;
 LAB_1409e162a:
-  pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 100);
-  pAVar7 = param_2->m_States + local_48;
-  sVar4 = sVar20;
-  if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-    sVar4 = SL_GetString(pcVar13,0);
+  pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 100);
+  pAVar6 = pASM->m_States + local_48;
+  sVar4 = sVar19;
+  if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+    sVar4 = SL_GetString(pcVar12,0);
   }
-  pAVar7->m_Name = sVar4;
-  lVar1 = (longlong)pvVar6 + local_48 * 0x768 + 0xb8;
-  ppcVar16 = g_ASMStateTypeNames;
-  pAVar7->m_ID = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0xb4);
-  pAVar7->m_NumTransitions = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x60);
-  pAVar7->m_Transitions = (ASM_Transition *)0x0;
-  uVar14 = uVar21;
+  pAVar6->m_Name = sVar4;
+  lVar1 = (longlong)buffer + local_48 * 0x768 + 0xb8;
+  ppcVar15 = g_ASMStateTypeNames;
+  pAVar6->m_ID = *(int *)((longlong)buffer + local_48 * 0x768 + 0xb4);
+  pAVar6->m_NumTransitions = *(int *)((longlong)buffer + local_48 * 0x768 + 0x60);
+  pAVar6->m_Transitions = (ASM_Transition *)0x0;
+  uVar13 = uVar20;
 LAB_1409e168b:
-  sVar4 = (scr_string_t)uVar14;
-  pbVar12 = (byte *)*ppcVar16;
+  sVar4 = (scr_string_t)uVar13;
+  pbVar11 = (byte *)*ppcVar15;
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar12 == (byte *)0x0) {
+  if (pbVar11 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar19 = lVar1 - (longlong)pbVar12;
-  lVar17 = 0x7fffffff;
+  lVar18 = lVar1 - (longlong)pbVar11;
+  lVar16 = 0x7fffffff;
   do {
-    bVar2 = pbVar12[lVar19];
-    uVar15 = (uint)bVar2;
-    bVar3 = *pbVar12;
-    pbVar12 = pbVar12 + 1;
-    if (lVar17 == 0) goto LAB_1409e1772;
+    bVar2 = pbVar11[lVar18];
+    uVar14 = (uint)bVar2;
+    bVar3 = *pbVar11;
+    pbVar11 = pbVar11 + 1;
+    if (lVar16 == 0) goto LAB_1409e1772;
     if ((uint)bVar2 != (uint)bVar3) {
-      uVar15 = bVar2 + 0x20;
+      uVar14 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar15 = (uint)bVar2;
+        uVar14 = (uint)bVar2;
       }
-      uVar11 = bVar3 + 0x20;
+      uVar10 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar11 = (uint)bVar3;
+        uVar10 = (uint)bVar3;
       }
-      if (uVar15 != uVar11) break;
+      if (uVar14 != uVar10) break;
     }
-    lVar17 = lVar17 + -1;
-    if (uVar15 == 0) goto LAB_1409e1772;
+    lVar16 = lVar16 + -1;
+    if (uVar14 == 0) goto LAB_1409e1772;
   } while( true );
-  uVar14 = (ulonglong)(sVar4 + 1);
-  ppcVar16 = ppcVar16 + 1;
-  sVar4 = sVar20;
-  if (0x145081def < (longlong)ppcVar16) goto LAB_1409e1772;
+  uVar13 = (ulonglong)(sVar4 + 1);
+  ppcVar15 = ppcVar15 + 1;
+  sVar4 = sVar19;
+  if (0x145081def < (longlong)ppcVar15) goto LAB_1409e1772;
   goto LAB_1409e168b;
 LAB_1409e1772:
-  pAVar7->m_Type = sVar4;
-  lVar1 = (longlong)pvVar6 + local_48 * 0x768 + 0x108;
-  ppcVar16 = g_ASMStanceNames;
-  uVar14 = uVar21;
+  pAVar6->m_Type = sVar4;
+  lVar1 = (longlong)buffer + local_48 * 0x768 + 0x108;
+  ppcVar15 = g_ASMStanceNames;
+  uVar13 = uVar20;
 LAB_1409e1787:
-  iVar5 = (int)uVar14;
-  pbVar12 = (byte *)*ppcVar16;
+  iVar5 = (int)uVar13;
+  pbVar11 = (byte *)*ppcVar15;
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar12 == (byte *)0x0) {
+  if (pbVar11 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar19 = lVar1 - (longlong)pbVar12;
-  lVar17 = 0x7fffffff;
+  lVar18 = lVar1 - (longlong)pbVar11;
+  lVar16 = 0x7fffffff;
   do {
-    bVar2 = pbVar12[lVar19];
-    uVar15 = (uint)bVar2;
-    bVar3 = *pbVar12;
-    pbVar12 = pbVar12 + 1;
-    if (lVar17 == 0) goto LAB_1409e186e;
+    bVar2 = pbVar11[lVar18];
+    uVar14 = (uint)bVar2;
+    bVar3 = *pbVar11;
+    pbVar11 = pbVar11 + 1;
+    if (lVar16 == 0) goto LAB_1409e186e;
     if ((uint)bVar2 != (uint)bVar3) {
-      uVar15 = bVar2 + 0x20;
+      uVar14 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar15 = (uint)bVar2;
+        uVar14 = (uint)bVar2;
       }
-      uVar11 = bVar3 + 0x20;
+      uVar10 = bVar3 + 0x20;
       if (0x19 < bVar3 - 0x41) {
-        uVar11 = (uint)bVar3;
+        uVar10 = (uint)bVar3;
       }
-      if (uVar15 != uVar11) break;
+      if (uVar14 != uVar10) break;
     }
-    lVar17 = lVar17 + -1;
-    if (uVar15 == 0) goto LAB_1409e186e;
+    lVar16 = lVar16 + -1;
+    if (uVar14 == 0) goto LAB_1409e186e;
   } while( true );
-  uVar14 = (ulonglong)(iVar5 + 1);
-  ppcVar16 = ppcVar16 + 1;
+  uVar13 = (ulonglong)(iVar5 + 1);
+  ppcVar15 = ppcVar15 + 1;
   iVar5 = 0;
-  if (0x145081e0f < (longlong)ppcVar16) goto LAB_1409e186e;
+  if (0x145081e0f < (longlong)ppcVar15) goto LAB_1409e186e;
   goto LAB_1409e1787;
 LAB_1409e186e:
-  pAVar7->m_Stance = iVar5;
+  pAVar6->m_Stance = iVar5;
   iVar5 = ASM_TranslateStateFlags
-                    (param_2->m_Mode,(char *)((longlong)pvVar6 + local_48 * 0x768 + 0x158));
-  pAVar7->m_Flags = iVar5;
-  pAVar7->m_LogicGroupID = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x1f8);
-  iVar5 = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x33c);
-  pAVar7->m_NumSubtrees = iVar5;
+                    (pASM->m_Mode,(char *)((longlong)buffer + local_48 * 0x768 + 0x158));
+  pAVar6->m_Flags = iVar5;
+  pAVar6->m_LogicGroupID = *(int *)((longlong)buffer + local_48 * 0x768 + 0x1f8);
+  iVar5 = *(int *)((longlong)buffer + local_48 * 0x768 + 0x33c);
+  pAVar6->m_NumSubtrees = iVar5;
   if (iVar5 == 0) {
-    pAVar7->m_Subtrees = (scr_string_t *)0x0;
+    pAVar6->m_Subtrees = (scr_string_t *)0x0;
   }
   else {
     if ((longlong)iVar5 << 2 == 0) {
@@ -745,141 +745,141 @@ LAB_1409e186e:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2b,
                          ASSERT_TYPE_ASSERT,"(size > 0)","%s");
     }
-    psVar8 = Mem_HunkDebug_Alloc((longlong)iVar5 << 2,"ASM_LoadAlloc");
-    pAVar7->m_Subtrees = psVar8;
-    if (0 < pAVar7->m_NumSubtrees) {
-      pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x1fc);
-      uVar14 = uVar21;
-      uVar18 = uVar21;
+    psVar7 = Mem_HunkDebug_Alloc((longlong)iVar5 << 2,"ASM_LoadAlloc");
+    pAVar6->m_Subtrees = psVar7;
+    if (0 < pAVar6->m_NumSubtrees) {
+      pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x1fc);
+      uVar13 = uVar20;
+      uVar17 = uVar20;
       do {
-        sVar4 = sVar20;
-        if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-          sVar4 = SL_GetString(pcVar13,0);
+        sVar4 = sVar19;
+        if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+          sVar4 = SL_GetString(pcVar12,0);
         }
-        uVar15 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar15;
-        pcVar13 = pcVar13 + 0x50;
-        *(scr_string_t *)(uVar18 + (longlong)pAVar7->m_Subtrees) = sVar4;
-        uVar18 = uVar18 + 4;
-      } while ((int)uVar15 < pAVar7->m_NumSubtrees);
+        uVar14 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar14;
+        pcVar12 = pcVar12 + 0x50;
+        *(scr_string_t *)(uVar17 + (longlong)pAVar6->m_Subtrees) = sVar4;
+        uVar17 = uVar17 + 4;
+      } while ((int)uVar14 < pAVar6->m_NumSubtrees);
     }
   }
   AI_ASM_TranslateFunction
-            (param_2->m_Mode,&pAVar7->m_PlayAnim,
-             (ASMB_Function *)((longlong)pvVar6 + local_48 * 0x768 + 0x340),param_3,0,
+            (pASM->m_Mode,&pAVar6->m_PlayAnim,
+             (ASMB_Function *)((longlong)buffer + local_48 * 0x768 + 0x340),paramBuf,0,
              (PlayerASM_ConditionMask *)0x0);
   AI_ASM_TranslateFunction
-            (param_2->m_Mode,&pAVar7->m_PlayAnimNoteHandler,
-             (ASMB_Function *)((longlong)pvVar6 + local_48 * 0x768 + 0x39c),param_3,0,
+            (pASM->m_Mode,&pAVar6->m_PlayAnimNoteHandler,
+             (ASMB_Function *)((longlong)buffer + local_48 * 0x768 + 0x39c),paramBuf,0,
              (PlayerASM_ConditionMask *)0x0);
   AI_ASM_TranslateFunction
-            (param_2->m_Mode,&pAVar7->m_ChooseAnimFunc,
-             (ASMB_Function *)((longlong)pvVar6 + local_48 * 0x768 + 0x3f8),param_3,0,
+            (pASM->m_Mode,&pAVar6->m_ChooseAnimFunc,
+             (ASMB_Function *)((longlong)buffer + local_48 * 0x768 + 0x3f8),paramBuf,0,
              (PlayerASM_ConditionMask *)0x0);
   AI_ASM_TranslateFunction
-            (param_2->m_Mode,&pAVar7->m_TerminateFunc,
-             (ASMB_Function *)((longlong)pvVar6 + local_48 * 0x768 + 0x454),param_3,0,
+            (pASM->m_Mode,&pAVar6->m_TerminateFunc,
+             (ASMB_Function *)((longlong)buffer + local_48 * 0x768 + 0x454),paramBuf,0,
              (PlayerASM_ConditionMask *)0x0);
-  pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x4b0);
-  sVar4 = sVar20;
-  if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-    sVar4 = SL_GetString(pcVar13,0);
+  pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x4b0);
+  sVar4 = sVar19;
+  if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+    sVar4 = SL_GetString(pcVar12,0);
   }
-  pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x500);
-  pAVar7->m_ExitNotify = sVar4;
-  sVar4 = sVar20;
-  if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-    sVar4 = SL_GetString(pcVar13,0);
+  pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x500);
+  pAVar6->m_ExitNotify = sVar4;
+  sVar4 = sVar19;
+  if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+    sVar4 = SL_GetString(pcVar12,0);
   }
-  pAVar7->m_FacialState = sVar4;
-  pAVar7->m_DeathState = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x550);
-  pAVar7->m_DeathNumParams = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x560);
-  pAVar9 = AI_ASM_TranslateFunctionParams
-                     (param_2->m_Mode,(ASM_Function *)0x0,param_3,
-                      *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x564),
-                      &pAVar7->m_DeathNumParams,(PlayerASM_ConditionMask *)0x0,false);
-  pAVar7->m_DeathParams = pAVar9;
-  pAVar7->m_PainState = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x568);
-  pAVar7->m_PainNumParams = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x578);
-  pAVar9 = AI_ASM_TranslateFunctionParams
-                     (param_2->m_Mode,(ASM_Function *)0x0,param_3,
-                      *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x57c),&pAVar7->m_PainNumParams
+  pAVar6->m_FacialState = sVar4;
+  pAVar6->m_DeathState = *(int *)((longlong)buffer + local_48 * 0x768 + 0x550);
+  pAVar6->m_DeathNumParams = *(int *)((longlong)buffer + local_48 * 0x768 + 0x560);
+  pAVar8 = AI_ASM_TranslateFunctionParams
+                     (pASM->m_Mode,(ASM_Function *)0x0,paramBuf,
+                      *(int *)((longlong)buffer + local_48 * 0x768 + 0x564),
+                      &pAVar6->m_DeathNumParams,(PlayerASM_ConditionMask *)0x0,false);
+  pAVar6->m_DeathParams = pAVar8;
+  pAVar6->m_PainState = *(int *)((longlong)buffer + local_48 * 0x768 + 0x568);
+  pAVar6->m_PainNumParams = *(int *)((longlong)buffer + local_48 * 0x768 + 0x578);
+  pAVar8 = AI_ASM_TranslateFunctionParams
+                     (pASM->m_Mode,(ASM_Function *)0x0,paramBuf,
+                      *(int *)((longlong)buffer + local_48 * 0x768 + 0x57c),&pAVar6->m_PainNumParams
                       ,(PlayerASM_ConditionMask *)0x0,false);
-  pAVar7->m_PainParams = pAVar9;
-  pAVar7->m_ExecutionState = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x580);
-  pAVar7->m_ExecutionNumParams = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x590);
-  pAVar9 = AI_ASM_TranslateFunctionParams
-                     (param_2->m_Mode,(ASM_Function *)0x0,param_3,
-                      *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x594),
-                      &pAVar7->m_ExecutionNumParams,(PlayerASM_ConditionMask *)0x0,false);
-  pAVar7->m_ExecutionParams = pAVar9;
-  if (param_2->m_Mode == ASM_MODE_AI) {
-    pAVar10 = Mem_HunkDebug_Alloc(0x20,"ASM_LoadAlloc");
-    (pAVar7->u).m_AIState = pAVar10;
-    pAVar10->m_PowerDownState = *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x598);
-    ((pAVar7->u).m_AIState)->m_PowerDownNumParams =
-         *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x5a8);
-    pAVar9 = AI_ASM_TranslateFunctionParams
-                       (param_2->m_Mode,(ASM_Function *)0x0,param_3,
-                        *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x5ac),
-                        &((pAVar7->u).m_AIState)->m_PowerDownNumParams,
+  pAVar6->m_PainParams = pAVar8;
+  pAVar6->m_ExecutionState = *(int *)((longlong)buffer + local_48 * 0x768 + 0x580);
+  pAVar6->m_ExecutionNumParams = *(int *)((longlong)buffer + local_48 * 0x768 + 0x590);
+  pAVar8 = AI_ASM_TranslateFunctionParams
+                     (pASM->m_Mode,(ASM_Function *)0x0,paramBuf,
+                      *(int *)((longlong)buffer + local_48 * 0x768 + 0x594),
+                      &pAVar6->m_ExecutionNumParams,(PlayerASM_ConditionMask *)0x0,false);
+  pAVar6->m_ExecutionParams = pAVar8;
+  if (pASM->m_Mode == ASM_MODE_AI) {
+    pAVar9 = Mem_HunkDebug_Alloc(0x20,"ASM_LoadAlloc");
+    (pAVar6->u).m_AIState = pAVar9;
+    pAVar9->m_PowerDownState = *(int *)((longlong)buffer + local_48 * 0x768 + 0x598);
+    ((pAVar6->u).m_AIState)->m_PowerDownNumParams =
+         *(int *)((longlong)buffer + local_48 * 0x768 + 0x5a8);
+    pAVar8 = AI_ASM_TranslateFunctionParams
+                       (pASM->m_Mode,(ASM_Function *)0x0,paramBuf,
+                        *(int *)((longlong)buffer + local_48 * 0x768 + 0x5ac),
+                        &((pAVar6->u).m_AIState)->m_PowerDownNumParams,
                         (PlayerASM_ConditionMask *)0x0,false);
-    ((pAVar7->u).m_AIState)->m_PowerDownParams = pAVar9;
-    pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x5b0);
-    sVar4 = sVar20;
-    if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-      sVar4 = SL_GetString(pcVar13,0);
+    ((pAVar6->u).m_AIState)->m_PowerDownParams = pAVar8;
+    pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x5b0);
+    sVar4 = sVar19;
+    if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+      sVar4 = SL_GetString(pcVar12,0);
     }
-    ((pAVar7->u).m_AIState)->m_AnimMode = sVar4;
-    pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x600);
-    sVar4 = sVar20;
-    if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-      sVar4 = SL_GetString(pcVar13,0);
+    ((pAVar6->u).m_AIState)->m_AnimMode = sVar4;
+    pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x600);
+    sVar4 = sVar19;
+    if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+      sVar4 = SL_GetString(pcVar12,0);
     }
-    ((pAVar7->u).m_AIState)->m_OrientMode = sVar4;
-    pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x650);
-    sVar4 = sVar20;
-    if ((pcVar13 != (char *)0x0) && (*pcVar13 != '\0')) {
-      sVar4 = SL_GetString(pcVar13,0);
+    ((pAVar6->u).m_AIState)->m_OrientMode = sVar4;
+    pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x650);
+    sVar4 = sVar19;
+    if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
+      sVar4 = SL_GetString(pcVar12,0);
     }
-    ((pAVar7->u).m_AIState)->m_AnimModeMP = sVar4;
-    pcVar13 = (char *)((longlong)pvVar6 + local_48 * 0x768 + 0x6a0);
-    if ((pcVar13 == (char *)0x0) || (*pcVar13 == '\0')) {
-      ((pAVar7->u).m_AIState)->m_OrientModeMP = 0;
+    ((pAVar6->u).m_AIState)->m_AnimModeMP = sVar4;
+    pcVar12 = (char *)((longlong)buffer + local_48 * 0x768 + 0x6a0);
+    if ((pcVar12 == (char *)0x0) || (*pcVar12 == '\0')) {
+      ((pAVar6->u).m_AIState)->m_OrientModeMP = 0;
     }
     else {
-      sVar4 = SL_GetString(pcVar13,0);
-      ((pAVar7->u).m_AIState)->m_OrientModeMP = sVar4;
+      sVar4 = SL_GetString(pcVar12,0);
+      ((pAVar6->u).m_AIState)->m_OrientModeMP = sVar4;
     }
   }
   else {
-    if (param_2->m_Mode != ASM_MODE_PLAYER) {
+    if (pASM->m_Mode != ASM_MODE_PLAYER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x1d8
                          ,ASSERT_TYPE_ASSERT,"(pASM->m_Mode == ASM_MODE_PLAYER)","%s");
     }
-    pAVar10 = Mem_HunkDebug_Alloc(0x40,"ASM_LoadAlloc");
-    (pAVar7->u).m_AIState = pAVar10;
-    pAVar10->m_PowerDownState = 0;
-    pAVar10->m_PowerDownNumParams = 0;
+    pAVar9 = Mem_HunkDebug_Alloc(0x40,"ASM_LoadAlloc");
+    (pAVar6->u).m_AIState = pAVar9;
+    pAVar9->m_PowerDownState = 0;
+    pAVar9->m_PowerDownNumParams = 0;
     AI_ASM_TranslateFunction
-              (param_2->m_Mode,(ASM_Function *)(pAVar7->u).m_AIState,
-               (ASMB_Function *)((longlong)pvVar6 + local_48 * 0x768 + 0x6f0),param_3,0,
+              (pASM->m_Mode,(ASM_Function *)(pAVar6->u).m_AIState,
+               (ASMB_Function *)((longlong)buffer + local_48 * 0x768 + 0x6f0),paramBuf,0,
                (PlayerASM_ConditionMask *)0x0);
-    ((pAVar7->u).m_PlayerState)->m_ScriptedAnimState =
-         *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x750);
-    ((pAVar7->u).m_PlayerState)->m_ScriptedAnimNumParams =
-         *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x760);
-    pAVar9 = AI_ASM_TranslateFunctionParams
-                       (param_2->m_Mode,(ASM_Function *)0x0,param_3,
-                        *(int *)((longlong)pvVar6 + local_48 * 0x768 + 0x764),
-                        &((pAVar7->u).m_PlayerState)->m_ScriptedAnimNumParams,
+    ((pAVar6->u).m_PlayerState)->m_ScriptedAnimState =
+         *(int *)((longlong)buffer + local_48 * 0x768 + 0x750);
+    ((pAVar6->u).m_PlayerState)->m_ScriptedAnimNumParams =
+         *(int *)((longlong)buffer + local_48 * 0x768 + 0x760);
+    pAVar8 = AI_ASM_TranslateFunctionParams
+                       (pASM->m_Mode,(ASM_Function *)0x0,paramBuf,
+                        *(int *)((longlong)buffer + local_48 * 0x768 + 0x764),
+                        &((pAVar6->u).m_PlayerState)->m_ScriptedAnimNumParams,
                         (PlayerASM_ConditionMask *)0x0,false);
-    ((pAVar7->u).m_PlayerState)->m_ScriptedAnimParams = pAVar9;
+    ((pAVar6->u).m_PlayerState)->m_ScriptedAnimParams = pAVar8;
   }
   local_res20[0] = local_res20[0] + 1;
   local_48 = local_48 + 1;
-  if (param_2->m_NumStates <= local_res20[0]) {
+  if (pASM->m_NumStates <= local_res20[0]) {
     return;
   }
   goto LAB_1409e162a;
@@ -911,7 +911,7 @@ LAB_1409e186e:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ASM_ReadTransitions(fileHandle_t param_1,ASM *param_2,char *param_3)
+void __cdecl ASM_ReadTransitions(fileHandle_t file,ASM *pASM,char *paramBuf)
 
 {
   ASM_Mode AVar1;
@@ -922,15 +922,15 @@ void __cdecl ASM_ReadTransitions(fileHandle_t param_1,ASM *param_2,char *param_3
   ASM *pAVar6;
   int iVar7;
   int iVar8;
-  void *pvVar9;
-  _func___cdecl_int_PlayerASM_Context_ptr_PlayerASM_Parameters_ptr *p_Var10;
-  ASM_Function *pAVar11;
-  int *piVar12;
-  ASMB_Function *pAVar13;
-  ASM_State *pAVar14;
-  int iVar15;
-  ulonglong uVar16;
-  PlayerASM_ConditionMask *pPVar17;
+  void *buffer;
+  _func___cdecl_int_PlayerASM_Context_ptr_PlayerASM_Parameters_ptr *p_Var9;
+  ASM_Function *pFunc;
+  int *piVar10;
+  ASMB_Function *pASMBFunc;
+  ASM_State *pAVar11;
+  int iVar12;
+  ulonglong uVar13;
+  PlayerASM_ConditionMask *conditionMask;
   undefined1 auStackY_108 [32];
   uint local_c8 [2];
   ASM *local_c0;
@@ -941,58 +941,58 @@ void __cdecl ASM_ReadTransitions(fileHandle_t param_1,ASM *param_2,char *param_3
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_c0 = param_2;
-  local_a8 = param_3;
-  FS_Read(local_c8,4,param_1);
+  local_c0 = pASM;
+  local_a8 = paramBuf;
+  FS_Read(local_c8,4,file);
   uVar5 = local_c8[0];
-  uVar16 = (ulonglong)(int)local_c8[0];
+  uVar13 = (ulonglong)(int)local_c8[0];
   iVar7 = local_c8[0] * 0x6c;
   if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  pvVar9 = Mem_HunkDebug_Alloc((longlong)iVar7,"ASM_LoadAlloc");
-  local_b0 = pvVar9;
-  FS_Read(pvVar9,(longlong)iVar7,param_1);
-  if (uVar16 * 0x30 == 0) {
+  buffer = Mem_HunkDebug_Alloc((longlong)iVar7,"ASM_LoadAlloc");
+  local_b0 = buffer;
+  FS_Read(buffer,(longlong)iVar7,file);
+  if (uVar13 * 0x30 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  local_b8 = Mem_HunkDebug_Alloc(uVar16 * 0x30,"ASM_LoadAlloc");
+  local_b8 = Mem_HunkDebug_Alloc(uVar13 * 0x30,"ASM_LoadAlloc");
   AVar1 = local_c0->m_Mode;
   if (0 < (int)uVar5) {
-    pAVar11 = (ASM_Function *)((longlong)local_b8 + 8);
-    pPVar17 = &local_98;
+    pFunc = (ASM_Function *)((longlong)local_b8 + 8);
+    conditionMask = &local_98;
     if (AVar1 != ASM_MODE_PLAYER) {
-      pPVar17 = (PlayerASM_ConditionMask *)0x0;
+      conditionMask = (PlayerASM_ConditionMask *)0x0;
     }
-    pAVar13 = (ASMB_Function *)((longlong)pvVar9 + 8);
+    pASMBFunc = (ASMB_Function *)((longlong)buffer + 8);
     do {
       pAVar6 = local_c0;
       memset(&local_98,0,0x50);
-      *(int *)(pAVar11[-1].padding + 2) = pAVar13[-1].m_ID;
-      iVar7 = pAVar13[-1].m_NumParams;
-      pAVar14 = pAVar6->m_States;
-      AI_ASM_TranslateFunction(pAVar6->m_Mode,pAVar11,pAVar13,param_3,pAVar14[iVar7].m_Name,pPVar17)
-      ;
+      *(int *)(pFunc[-1].padding + 2) = pASMBFunc[-1].m_ID;
+      iVar7 = pASMBFunc[-1].m_NumParams;
+      pAVar11 = pAVar6->m_States;
+      AI_ASM_TranslateFunction
+                (pAVar6->m_Mode,pFunc,pASMBFunc,paramBuf,pAVar11[iVar7].m_Name,conditionMask);
       if ((((AVar1 == ASM_MODE_PLAYER) && (local_98.usesNotetrackEvents != false)) &&
-          ((~(byte)((uint)pAVar14[iVar7].m_Flags >> 2) & 1) != 0)) &&
-         ((pAVar11->m_bBuiltin != false && (pAVar11->m_FuncID != -1)))) {
-        p_Var10 = PlayerASM_GetBuiltinFunc(pAVar11->m_FuncID);
-        if (p_Var10 == PlayerASM_AnimationFinished) {
+          ((~(byte)((uint)pAVar11[iVar7].m_Flags >> 2) & 1) != 0)) &&
+         ((pFunc->m_bBuiltin != false && (pFunc->m_FuncID != -1)))) {
+        p_Var9 = PlayerASM_GetBuiltinFunc(pFunc->m_FuncID);
+        if (p_Var9 == PlayerASM_AnimationFinished) {
 LAB_1409e2206:
-          pAVar14[iVar7].m_Flags = pAVar14[iVar7].m_Flags | 2;
+          pAVar11[iVar7].m_Flags = pAVar11[iVar7].m_Flags | 2;
         }
-        else if (p_Var10 == PlayerASM_EventFired) {
-          pAVar3 = pAVar11->m_Params;
+        else if (p_Var9 == PlayerASM_EventFired) {
+          pAVar3 = pFunc->m_Params;
           if (pAVar3 == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                                ,0x2be,ASSERT_TYPE_ASSERT,"(pParams)","%s");
           }
-          if (pAVar11->m_NumParams == 0) {
+          if (pFunc->m_NumParams == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                                ,0x2bf,ASSERT_TYPE_ASSERT,
@@ -1008,44 +1008,44 @@ LAB_1409e2206:
           if ((pAVar3->u).m_Int == scr_const.end) goto LAB_1409e2206;
         }
       }
-      pAVar11[1].m_FuncID = *(int *)pAVar13[1].m_Name;
-      pAVar4 = pAVar13 + 1;
-      pAVar13 = (ASMB_Function *)(pAVar13[1].m_Name + 0x10);
-      pAVar11->m_bNegate = (bool)pAVar4->m_Name[4];
-      pAVar11 = (ASM_Function *)&pAVar11[1].m_bBuiltin;
-      uVar16 = uVar16 - 1;
-      param_3 = local_a8;
-    } while (uVar16 != 0);
-    uVar16 = (ulonglong)local_c8[0];
-    pvVar9 = local_b0;
+      pFunc[1].m_FuncID = *(int *)pASMBFunc[1].m_Name;
+      pAVar4 = pASMBFunc + 1;
+      pASMBFunc = (ASMB_Function *)(pASMBFunc[1].m_Name + 0x10);
+      pFunc->m_bNegate = (bool)pAVar4->m_Name[4];
+      pFunc = (ASM_Function *)&pFunc[1].m_bBuiltin;
+      uVar13 = uVar13 - 1;
+      paramBuf = local_a8;
+    } while (uVar13 != 0);
+    uVar13 = (ulonglong)local_c8[0];
+    buffer = local_b0;
   }
   iVar7 = 0;
-  if (0 < (int)uVar16) {
+  if (0 < (int)uVar13) {
     do {
-      iVar15 = 0;
-      piVar12 = (int *)((longlong)iVar7 * 0x6c + (longlong)pvVar9);
-      iVar2 = *piVar12;
-      pAVar14 = local_c0->m_States + iVar2;
-      pAVar14->m_Transitions = (ASM_Transition *)((longlong)iVar7 * 0x30 + (longlong)local_b8);
-      iVar8 = pAVar14->m_NumTransitions;
+      iVar12 = 0;
+      piVar10 = (int *)((longlong)iVar7 * 0x6c + (longlong)buffer);
+      iVar2 = *piVar10;
+      pAVar11 = local_c0->m_States + iVar2;
+      pAVar11->m_Transitions = (ASM_Transition *)((longlong)iVar7 * 0x30 + (longlong)local_b8);
+      iVar8 = pAVar11->m_NumTransitions;
       if (0 < iVar8) {
         do {
-          if (*piVar12 != iVar2) {
+          if (*piVar10 != iVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp"
                                ,0x21f,ASSERT_TYPE_ASSERT,
                                "(pASMBTransitions[ iTransition + i ].m_FromStateID == fromStateID)",
                                "%s");
           }
-          iVar8 = pAVar14->m_NumTransitions;
-          iVar15 = iVar15 + 1;
-          piVar12 = piVar12 + 0x1b;
-        } while (iVar15 < iVar8);
-        uVar16 = (ulonglong)local_c8[0];
+          iVar8 = pAVar11->m_NumTransitions;
+          iVar12 = iVar12 + 1;
+          piVar10 = piVar10 + 0x1b;
+        } while (iVar12 < iVar8);
+        uVar13 = (ulonglong)local_c8[0];
       }
       iVar7 = iVar7 + iVar8;
-      pvVar9 = local_b0;
-    } while (iVar7 < (int)uVar16);
+      buffer = local_b0;
+    } while (iVar7 < (int)uVar13);
   }
   return;
 }
@@ -1053,17 +1053,17 @@ LAB_1409e2206:
 
 // 1409E1490  ASM_ReadServices_Dummy  (game/ai/ai_asm_load_obj.cpp:554)
 
-void __cdecl ASM_ReadServices_Dummy(fileHandle_t param_1)
+void __cdecl ASM_ReadServices_Dummy(fileHandle_t file)
 
 {
   ulonglong uVar1;
   uint local_res10 [6];
   
-  FS_Read(local_res10,4,param_1);
+  FS_Read(local_res10,4,file);
   if (0 < (int)local_res10[0]) {
     uVar1 = (ulonglong)local_res10[0];
     do {
-      FS_Read(local_res10,4,param_1);
+      FS_Read(local_res10,4,file);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -1077,15 +1077,15 @@ void __cdecl ASM_ReadServices_Dummy(fileHandle_t param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ASM_ReadLogicGroups(fileHandle_t param_1,ASM *param_2,char *param_3)
+void __cdecl ASM_ReadLogicGroups(fileHandle_t file,ASM *pASM,char *paramBuf)
 
 {
   ASM_LogicGroup *pAVar1;
   uchar *puVar2;
-  ASMB_Function *pAVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ASMB_Function *pASMBFunc;
+  ulonglong uVar3;
+  uint uVar4;
+  ulonglong uVar5;
   undefined1 auStackY_3098 [32];
   int local_3058 [4];
   undefined1 local_3048 [8];
@@ -1093,10 +1093,10 @@ void __cdecl ASM_ReadLogicGroups(fileHandle_t param_1,ASM *param_2,char *param_3
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_3098;
-  FS_Read(local_3058,4,param_1);
-  param_2->m_NumLogicGroups = local_3058[0];
+  FS_Read(local_3058,4,file);
+  pASM->m_NumLogicGroups = local_3058[0];
   if (local_3058[0] == 0) {
-    param_2->m_LogicGroups = (ASM_LogicGroup *)0x0;
+    pASM->m_LogicGroups = (ASM_LogicGroup *)0x0;
   }
   else {
     if (0x3f < local_3058[0]) {
@@ -1105,33 +1105,33 @@ void __cdecl ASM_ReadLogicGroups(fileHandle_t param_1,ASM *param_2,char *param_3
                          ,ASSERT_TYPE_ASSERT,"(pASM->m_NumLogicGroups < cMaxLogicGroups)",
                          "%s\n\texceeded max number of logic groups %d");
     }
-    FS_Read(local_3048,(longlong)(param_2->m_NumLogicGroups * 0xc0),param_1);
-    pAVar1 = ASM_Load_Alloc((longlong)param_2->m_NumLogicGroups * 0x48);
-    param_2->m_LogicGroups = pAVar1;
+    FS_Read(local_3048,(longlong)(pASM->m_NumLogicGroups * 0xc0),file);
+    pAVar1 = ASM_Load_Alloc((longlong)pASM->m_NumLogicGroups * 0x48);
+    pASM->m_LogicGroups = pAVar1;
     if (pAVar1 == (ASM_LogicGroup *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",600,
                          ASSERT_TYPE_ASSERT,"(pASM->m_LogicGroups)","%s");
     }
-    uVar4 = 0;
-    if (0 < param_2->m_NumLogicGroups) {
-      pAVar3 = local_3040;
-      uVar6 = uVar4;
+    uVar3 = 0;
+    if (0 < pASM->m_NumLogicGroups) {
+      pASMBFunc = local_3040;
+      uVar5 = uVar3;
       do {
-        puVar2 = (param_2->m_LogicGroups->m_InitFunc).padding + (uVar6 - 0x1e);
-        *(int *)puVar2 = pAVar3[-1].m_NumParams;
-        *(int *)(puVar2 + 4) = pAVar3[-1].m_ID;
+        puVar2 = (pASM->m_LogicGroups->m_InitFunc).padding + (uVar5 - 0x1e);
+        *(int *)puVar2 = pASMBFunc[-1].m_NumParams;
+        *(int *)(puVar2 + 4) = pASMBFunc[-1].m_ID;
         AI_ASM_TranslateFunction
-                  (param_2->m_Mode,(ASM_Function *)(puVar2 + 8),pAVar3,param_3,0,
+                  (pASM->m_Mode,(ASM_Function *)(puVar2 + 8),pASMBFunc,paramBuf,0,
                    (PlayerASM_ConditionMask *)0x0);
         AI_ASM_TranslateFunction
-                  (param_2->m_Mode,(ASM_Function *)(puVar2 + 0x28),pAVar3 + 1,param_3,0,
+                  (pASM->m_Mode,(ASM_Function *)(puVar2 + 0x28),pASMBFunc + 1,paramBuf,0,
                    (PlayerASM_ConditionMask *)0x0);
-        uVar5 = (int)uVar4 + 1;
-        uVar4 = (ulonglong)uVar5;
-        uVar6 = uVar6 + 0x48;
-        pAVar3 = (ASMB_Function *)(pAVar3[2].m_Name + 8);
-      } while ((int)uVar5 < param_2->m_NumLogicGroups);
+        uVar4 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar4;
+        uVar5 = uVar5 + 0x48;
+        pASMBFunc = (ASMB_Function *)(pASMBFunc[2].m_Name + 8);
+      } while ((int)uVar4 < pASM->m_NumLogicGroups);
     }
   }
   return;
@@ -1144,7 +1144,7 @@ void __cdecl ASM_ReadLogicGroups(fileHandle_t param_1,ASM *param_2,char *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ASM * __cdecl ASM_Load_LoadObj(char *param_1,ScrThreadMode param_2)
+ASM * __cdecl ASM_Load_LoadObj(char *name,ScrThreadMode threadMode)
 
 {
   byte bVar1;
@@ -1155,19 +1155,19 @@ ASM * __cdecl ASM_Load_LoadObj(char *param_1,ScrThreadMode param_2)
   int iVar6;
   scr_string_t sVar7;
   char *pcVar8;
-  ASM *pAVar9;
-  AI_ASM *pAVar10;
+  ASM *pASM;
+  AI_ASM *pAVar9;
+  int *piVar10;
   int *piVar11;
-  int *piVar12;
-  uint uVar13;
-  byte *pbVar14;
-  uint uVar15;
-  char **ppcVar16;
-  longlong lVar17;
-  int *piVar18;
-  ulonglong uVar19;
-  ulong64 uVar20;
-  ASM_Mode AVar21;
+  uint uVar12;
+  byte *pbVar13;
+  uint uVar14;
+  char **ppcVar15;
+  longlong lVar16;
+  int *piVar17;
+  ulonglong uVar18;
+  ulong64 size;
+  ASM_Mode AVar19;
   undefined1 auStackY_238 [32];
   fileHandle_t local_1f8;
   int local_1f0;
@@ -1204,18 +1204,18 @@ ASM * __cdecl ASM_Load_LoadObj(char *param_1,ScrThreadMode param_2)
     FS_BuildOSPath(pcVar8,"main_shared",local_1c8,&local_138);
     FS_FOpenFileRead(local_138,&local_1f8);
     if (local_1f8.handle.handle != -1) {
-      pAVar9 = Mem_HunkDebug_Alloc(0x50,"ASM_LoadAlloc");
-      if (pAVar9 == (ASM *)0x0) {
+      pASM = Mem_HunkDebug_Alloc(0x50,"ASM_LoadAlloc");
+      if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",
                            0x294,ASSERT_TYPE_ASSERT,"(pASM)","%s");
       }
-      pAVar9->m_szName = param_1;
-      sVar7 = SL_GetString(param_1,0);
+      pASM->m_szName = name;
+      sVar7 = SL_GetString(name,0);
       fVar5.handle.handle = local_1f8.handle.handle;
-      pAVar9->m_Name = sVar7;
+      pASM->m_Name = sVar7;
       FS_Read(&local_1f0,4,local_1f8);
-      piVar12 = (int *)0x0;
+      piVar11 = (int *)0x0;
       if (local_1f0 == 0) {
         local_1d8 = (char *)0x0;
       }
@@ -1224,110 +1224,110 @@ ASM * __cdecl ASM_Load_LoadObj(char *param_1,ScrThreadMode param_2)
         FS_Read(local_1d8,(longlong)(local_1f0 * 0x50),fVar5);
       }
       FS_Read(local_188,0x50,local_1f8);
-      uVar20 = 1;
-      ppcVar16 = g_ASMModeNames;
-      piVar11 = piVar12;
+      size = 1;
+      ppcVar15 = g_ASMModeNames;
+      piVar10 = piVar11;
 LAB_1409e0e89:
-      AVar21 = (ASM_Mode)piVar11;
-      pbVar14 = (byte *)*ppcVar16;
-      if (pbVar14 == (byte *)0x0) {
+      AVar19 = (ASM_Mode)piVar10;
+      pbVar13 = (byte *)*ppcVar15;
+      if (pbVar13 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar3 = -(longlong)pbVar14;
-      lVar17 = 0x7fffffff;
+      lVar3 = -(longlong)pbVar13;
+      lVar16 = 0x7fffffff;
       do {
-        bVar1 = pbVar14[(longlong)(local_188 + lVar3)];
-        uVar15 = (uint)bVar1;
-        bVar2 = *pbVar14;
-        pbVar14 = pbVar14 + 1;
-        if (lVar17 == 0) goto LAB_1409e0f33;
+        bVar1 = pbVar13[(longlong)(local_188 + lVar3)];
+        uVar14 = (uint)bVar1;
+        bVar2 = *pbVar13;
+        pbVar13 = pbVar13 + 1;
+        if (lVar16 == 0) goto LAB_1409e0f33;
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar15 = bVar1 + 0x20;
+          uVar14 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar15 = (uint)bVar1;
+            uVar14 = (uint)bVar1;
           }
-          uVar13 = bVar2 + 0x20;
+          uVar12 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar13 = (uint)bVar2;
+            uVar12 = (uint)bVar2;
           }
-          if (uVar15 != uVar13) goto LAB_1409e0f19;
+          if (uVar14 != uVar12) goto LAB_1409e0f19;
         }
-        lVar17 = lVar17 + -1;
-        if (uVar15 == 0) goto LAB_1409e0f33;
+        lVar16 = lVar16 + -1;
+        if (uVar14 == 0) goto LAB_1409e0f33;
       } while( true );
     }
   }
   return (ASM *)0x0;
 LAB_1409e0f19:
-  piVar11 = (int *)(ulonglong)(AVar21 + ASM_MODE_PLAYER);
-  ppcVar16 = ppcVar16 + 1;
-  AVar21 = ASM_MODE_AI;
-  if (0x145081e57 < (longlong)ppcVar16) {
+  piVar10 = (int *)(ulonglong)(AVar19 + ASM_MODE_PLAYER);
+  ppcVar15 = ppcVar15 + 1;
+  AVar19 = ASM_MODE_AI;
+  if (0x145081e57 < (longlong)ppcVar15) {
 LAB_1409e0f33:
-    pAVar9->m_Mode = AVar21;
-    if (AVar21 == ASM_MODE_AI) {
-      uVar20 = 0x10;
+    pASM->m_Mode = AVar19;
+    if (AVar19 == ASM_MODE_AI) {
+      size = 0x10;
     }
-    else if (AVar21 != ASM_MODE_PLAYER) {
+    else if (AVar19 != ASM_MODE_PLAYER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2a6
                          ,ASSERT_TYPE_ASSERT,"(pASM->m_Mode == ASM_MODE_PLAYER)","%s");
     }
-    pAVar10 = Mem_HunkDebug_Alloc(uVar20,"ASM_LoadAlloc");
+    pAVar9 = Mem_HunkDebug_Alloc(size,"ASM_LoadAlloc");
     pcVar8 = local_1d8;
-    (pAVar9->u).m_AIASM = pAVar10;
-    ASM_ReadStates(local_1f8,pAVar9,local_1d8);
-    ASM_ReadTransitions(local_1f8,pAVar9,pcVar8);
+    (pASM->u).m_AIASM = pAVar9;
+    ASM_ReadStates(local_1f8,pASM,local_1d8);
+    ASM_ReadTransitions(local_1f8,pASM,pcVar8);
     fVar5.handle.handle = local_1f8.handle.handle;
-    if (pAVar9->m_Mode == ASM_MODE_AI) {
+    if (pASM->m_Mode == ASM_MODE_AI) {
       FS_Read(&local_1ec,4,local_1f8);
-      ((pAVar9->u).m_AIASM)->m_NumServices = local_1ec;
-      iVar6 = ((pAVar9->u).m_AIASM)->m_NumServices;
+      ((pASM->u).m_AIASM)->m_NumServices = local_1ec;
+      iVar6 = ((pASM->u).m_AIASM)->m_NumServices;
       if (iVar6 == 0) {
-        ((pAVar9->u).m_AIASM)->m_Services = (int *)0x0;
+        ((pASM->u).m_AIASM)->m_Services = (int *)0x0;
       }
       else {
-        piVar11 = ASM_Load_Alloc((longlong)iVar6 << 2);
-        ((pAVar9->u).m_AIASM)->m_Services = piVar11;
-        piVar11 = piVar12;
-        piVar18 = piVar12;
-        if (0 < ((pAVar9->u).m_AIASM)->m_NumServices) {
+        piVar10 = ASM_Load_Alloc((longlong)iVar6 << 2);
+        ((pASM->u).m_AIASM)->m_Services = piVar10;
+        piVar10 = piVar11;
+        piVar17 = piVar11;
+        if (0 < ((pASM->u).m_AIASM)->m_NumServices) {
           do {
             FS_Read(&local_1e8,4,fVar5);
-            uVar15 = (int)piVar11 + 1;
-            *(undefined4 *)((longlong)piVar18 + (longlong)((pAVar9->u).m_AIASM)->m_Services) =
+            uVar14 = (int)piVar10 + 1;
+            *(undefined4 *)((longlong)piVar17 + (longlong)((pASM->u).m_AIASM)->m_Services) =
                  local_1e8;
-            piVar11 = (int *)(ulonglong)uVar15;
-            piVar18 = piVar18 + 1;
-          } while ((int)uVar15 < ((pAVar9->u).m_AIASM)->m_NumServices);
+            piVar10 = (int *)(ulonglong)uVar14;
+            piVar17 = piVar17 + 1;
+          } while ((int)uVar14 < ((pASM->u).m_AIASM)->m_NumServices);
         }
       }
     }
     else {
       FS_Read(&local_1e4,4,local_1f8);
       if (0 < (int)local_1e4) {
-        uVar19 = (ulonglong)local_1e4;
+        uVar18 = (ulonglong)local_1e4;
         do {
           FS_Read(local_1d0,4,fVar5);
-          uVar19 = uVar19 - 1;
-        } while (uVar19 != 0);
+          uVar18 = uVar18 - 1;
+        } while (uVar18 != 0);
       }
     }
     ASM_ReadServices_Dummy(local_1f8);
-    ASM_ReadLogicGroups(local_1f8,pAVar9,pcVar8);
+    ASM_ReadLogicGroups(local_1f8,pASM,pcVar8);
     fVar5.handle.handle = local_1f8.handle.handle;
     FS_Read(&local_1e0,4,local_1f8);
-    pAVar9->m_StartState = local_1e0;
+    pASM->m_StartState = local_1e0;
     FS_Read(&local_1dc,4,fVar5);
-    pAVar9->m_NumFuncIDs = local_1dc;
+    pASM->m_NumFuncIDs = local_1dc;
     if (0 < local_1dc) {
-      piVar12 = ASM_Load_Alloc((longlong)local_1dc << 2);
+      piVar11 = ASM_Load_Alloc((longlong)local_1dc << 2);
     }
-    pAVar9->m_FuncIDs = piVar12;
+    pASM->m_FuncIDs = piVar11;
     FS_FCloseFile(local_1f8);
-    return pAVar9;
+    return pASM;
   }
   goto LAB_1409e0e89;
 }
@@ -1362,12 +1362,12 @@ LAB_1409e0f33:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ASM * __cdecl ASM_Load_FastFile(char *param_1,ScrThreadMode param_2)
+ASM * __cdecl ASM_Load_FastFile(char *filename,ScrThreadMode threadMode)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ASM,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ASM,filename,0);
   if (XVar1.physicsLibrary == (PhysicsLibrary *)0x0) {
     Com_PrintError(1,"File %s not found!");
     XVar1.physicsLibrary = (PhysicsLibrary *)0x0;
@@ -1405,12 +1405,12 @@ ASM * __cdecl ASM_Load_FastFile(char *param_1,ScrThreadMode param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ASM * __cdecl ASM_Load(char *param_1)
+ASM * __cdecl ASM_Load(char *filename)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ASM,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ASM,filename,0);
   if (XVar1.physicsLibrary == (PhysicsLibrary *)0x0) {
     Com_PrintError(1,"File %s not found!");
     XVar1.physicsLibrary = (PhysicsLibrary *)0x0;
@@ -1451,25 +1451,25 @@ ASM * __cdecl ASM_Load(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ASM_LoadAll(ASM_Mode param_1,ScrThreadMode param_2)
+void __cdecl ASM_LoadAll(ASM_Mode mode,ScrThreadMode threadMode)
 
 {
   bool bVar1;
   DB_AssetEntryPool *this;
-  ASM *pAVar2;
-  uint uVar3;
-  ulonglong uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  DB_AssetEntryFlags *pDVar8;
+  ASM *pASM;
+  uint uVar2;
+  ulonglong uVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  DB_AssetEntryFlags *pDVar7;
   undefined1 auStackY_1a8 [32];
   GetAllXAssetFunctor local_160;
   XAssetHeader local_148 [32];
   ulonglong local_48;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (ASM_MODE_PLAYER < param_1) {
+  if (ASM_MODE_PLAYER < mode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,
@@ -1478,52 +1478,52 @@ void __cdecl ASM_LoadAll(ASM_Mode param_1,ScrThreadMode param_2)
   }
   local_160.assets = local_148;
   local_160.type = ASSET_TYPE_ASM;
-  uVar7 = 0;
+  uVar6 = 0;
   local_160.assetCount = 0;
   local_160.maxCount = 0x20;
   DB_LockHashRead();
   this = DB_GetAssetEntryPool();
-  pDVar8 = &s_assetManager.table.m_headEntries;
-  uVar4 = uVar7;
-  uVar5 = uVar7;
+  pDVar7 = &s_assetManager.table.m_headEntries;
+  uVar3 = uVar6;
+  uVar4 = uVar6;
   do {
     DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
-              (this,&s_assetManager.table.m_headEntries,(pDVar8->m_flags).m_data[0],(uint)uVar5,
+              (this,&s_assetManager.table.m_headEntries,(pDVar7->m_flags).m_data[0],(uint)uVar4,
                &local_160);
-    uVar5 = (ulonglong)((uint)uVar5 + 0x40);
-    uVar3 = (int)uVar4 + 1;
-    uVar4 = (ulonglong)uVar3;
-    pDVar8 = (DB_AssetEntryFlags *)((pDVar8->m_flags).m_data + 1);
-  } while (uVar3 < 0x1768);
+    uVar4 = (ulonglong)((uint)uVar4 + 0x40);
+    uVar2 = (int)uVar3 + 1;
+    uVar3 = (ulonglong)uVar2;
+    pDVar7 = (DB_AssetEntryFlags *)((pDVar7->m_flags).m_data + 1);
+  } while (uVar2 < 0x1768);
   DB_UnlockHashRead();
-  lVar6 = (longlong)local_160.assetCount;
-  if (0 < lVar6) {
+  lVar5 = (longlong)local_160.assetCount;
+  if (0 < lVar5) {
     do {
       if (*(ASM_Mode *)
-           &((local_148[uVar7].physicsDebugData)->worldMeshDebugData).
-            generalWorldMeshDebugDrawBuffers == param_1) {
+           &((local_148[uVar6].physicsDebugData)->worldMeshDebugData).
+            generalWorldMeshDebugDrawBuffers == mode) {
         bVar1 = Common_Asm::ShouldLooseFileLoad();
         if (bVar1) {
           Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
-          pAVar2 = ASM_Load_LoadObj((local_148[uVar7].physicsLibrary)->name,param_2);
+          pASM = ASM_Load_LoadObj((local_148[uVar6].physicsLibrary)->name,threadMode);
           Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-          if (pAVar2 == (ASM *)0x0) goto LAB_1409e0aa9;
+          if (pASM == (ASM *)0x0) goto LAB_1409e0aa9;
         }
         else {
 LAB_1409e0aa9:
-          pAVar2 = local_148[uVar7].asmAsset;
+          pASM = local_148[uVar6].asmAsset;
         }
-        memset(pAVar2->m_FuncIDs,-1,(longlong)pAVar2->m_NumFuncIDs << 2);
-        if (pAVar2->m_Mode == ASM_MODE_AI) {
-          ((pAVar2->u).m_AIASM)->m_ScriptHandler = -1;
-          Ai_Asm::Register(pAVar2,pAVar2 != (ASM *)local_148[uVar7].physicsLibrary);
+        memset(pASM->m_FuncIDs,-1,(longlong)pASM->m_NumFuncIDs << 2);
+        if (pASM->m_Mode == ASM_MODE_AI) {
+          ((pASM->u).m_AIASM)->m_ScriptHandler = -1;
+          Ai_Asm::Register(pASM,pASM != (ASM *)local_148[uVar6].physicsLibrary);
         }
-        else if (pAVar2->m_Mode == ASM_MODE_PLAYER) {
-          BgPlayer_Asm::Register(pAVar2,pAVar2 != (ASM *)local_148[uVar7].physicsLibrary);
+        else if (pASM->m_Mode == ASM_MODE_PLAYER) {
+          BgPlayer_Asm::Register(pASM,pASM != (ASM *)local_148[uVar6].physicsLibrary);
         }
       }
-      uVar7 = uVar7 + 1;
-    } while ((longlong)uVar7 < lVar6);
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 < lVar5);
   }
   return;
 }
@@ -1531,32 +1531,32 @@ LAB_1409e0aa9:
 
 // 1409E07A0  ASM_GetStateFlagDefs  (game/ai/ai_asm_load_obj.cpp:766)
 
-void __cdecl ASM_GetStateFlagDefs(ASM_Mode param_1,char ***param_2,uint *param_3)
+void __cdecl ASM_GetStateFlagDefs(ASM_Mode asmMode,char ***flagNameArray,uint *numFlags)
 
 {
-  if (param_2 == (char ***)0x0) {
+  if (flagNameArray == (char ***)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"(flagNameArray)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (numFlags == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(numFlags)","%s");
   }
-  if (ASM_MODE_PLAYER < param_1) {
+  if (ASM_MODE_PLAYER < asmMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_load_obj.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(unsigned)( asmMode ) < (unsigned)( ASM_MODE_COUNT )",
                        "asmMode doesn\'t index ASM_MODE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == ASM_MODE_AI) {
-    *param_2 = g_AIASMFlagNames;
-    *param_3 = 4;
+  if (asmMode == ASM_MODE_AI) {
+    *flagNameArray = g_AIASMFlagNames;
+    *numFlags = 4;
   }
-  else if (param_1 == ASM_MODE_PLAYER) {
-    *param_2 = g_PlayerASMStateFlagNames;
-    *param_3 = 3;
+  else if (asmMode == ASM_MODE_PLAYER) {
+    *flagNameArray = g_PlayerASMStateFlagNames;
+    *numFlags = 3;
   }
   return;
 }

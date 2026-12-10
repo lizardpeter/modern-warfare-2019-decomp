@@ -2,7 +2,7 @@
 
 // 1426F2D10  SD_DecoderLockREV  (snd/sd_decode_rev.cpp:12)
 
-void __cdecl SD_DecoderLockREV(sd_decoder *param_1)
+void __cdecl SD_DecoderLockREV(sd_decoder *decoder)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl SD_DecoderLockREV(sd_decoder *param_1)
 
 // 1426F2FE0  SD_DecoderUnlockREV  (snd/sd_decode_rev.cpp:19)
 
-void __cdecl SD_DecoderUnlockREV(sd_decoder *param_1)
+void __cdecl SD_DecoderUnlockREV(sd_decoder *decoder)
 
 {
   return;
@@ -20,16 +20,16 @@ void __cdecl SD_DecoderUnlockREV(sd_decoder *param_1)
 
 // 1426F2D20  SD_DecoderQueryAvailableDataREV  (snd/sd_decode_rev.cpp:26)
 
-uint __cdecl SD_DecoderQueryAvailableDataREV(sd_decoder *param_1,uint param_2)
+uint __cdecl SD_DecoderQueryAvailableDataREV(sd_decoder *decoder,uint desired)
 
 {
-  return ((param_1->instance).rev)->outputBufferCount;
+  return ((decoder->instance).rev)->outputBufferCount;
 }
 
 
 // 1426F2060  SD_DecoderBufferCompleteREV  (snd/sd_decode_rev.cpp:35)
 
-bool __cdecl SD_DecoderBufferCompleteREV(sd_decoder *param_1,void *param_2)
+bool __cdecl SD_DecoderBufferCompleteREV(sd_decoder *decoder,void *buffer)
 
 {
   return true;
@@ -38,7 +38,7 @@ bool __cdecl SD_DecoderBufferCompleteREV(sd_decoder *param_1,void *param_2)
 
 // 1426F2070  SD_DecoderBufferReadyREV  (snd/sd_decode_rev.cpp:44)
 
-bool __cdecl SD_DecoderBufferReadyREV(sd_decoder *param_1)
+bool __cdecl SD_DecoderBufferReadyREV(sd_decoder *decoder)
 
 {
   return true;
@@ -49,8 +49,8 @@ bool __cdecl SD_DecoderBufferReadyREV(sd_decoder *param_1)
 
 void __cdecl
 SD_DecoderBufferSubmitREV
-          (sd_decoder *param_1,uchar *param_2,long64 param_3,bool param_4,long64 param_5,
-          long64 param_6,long64 param_7)
+          (sd_decoder *decoder,uchar *data,long64 size,bool eos,long64 decodePos,long64 frameSkip,
+          long64 filePos)
 
 {
   return;
@@ -59,7 +59,7 @@ SD_DecoderBufferSubmitREV
 
 // 1426F2090  SD_DecoderConsumeREV  (snd/sd_decode_rev.cpp:64)
 
-void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,float *param_4)
+void __cdecl SD_DecoderConsumeREV(sd_decoder *decoder,uint channelCount,uint count,float *frames)
 
 {
   long *plVar1;
@@ -72,33 +72,33 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
   uint uVar8;
   
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderConsumeREV");
-  psVar2 = (param_1->instance).rev;
-  if (0x7fffffff < param_2) {
+  psVar2 = (decoder->instance).rev;
+  if (0x7fffffff < channelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   uVar3 = (**(code **)((longlong)*psVar2->vehicle->player + 0x28))();
-  if (uVar3 != param_2) {
+  if (uVar3 != channelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x45,
                        ASSERT_TYPE_ASSERT,
                        "(rev->vehicle->player->getNumberChannels() == truncate_cast<int>( channelCount ))"
                        ,"%s");
   }
-  if ((uint)((param_1->instance).rev)->outputBufferCount < param_3) {
+  if ((uint)((decoder->instance).rev)->outputBufferCount < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(count <= SD_DecoderQueryAvailableDataREV( decoder, 0 ))"
                        ,"%s");
   }
-  if (0x7fffffff < param_2) {
+  if (0x7fffffff < channelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   plVar1 = &psVar2->outputBufferCount;
-  iVar4 = (int)(0x400 / (longlong)(int)param_2);
+  iVar4 = (int)(0x400 / (longlong)(int)channelCount);
   if (iVar4 < *plVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x47,
@@ -106,7 +106,7 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
                        "(rev->outputBufferCount <= ( 4 * 256 ) / truncate_cast<int>( channelCount ))"
                        ,"%s");
   }
-  uVar3 = (uint)(0x400 / (ulonglong)param_2);
+  uVar3 = (uint)(0x400 / (ulonglong)channelCount);
   if (uVar3 <= psVar2->outputBufferReadHead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x48,
@@ -114,11 +114,11 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
                        ,"%s");
   }
   uVar7 = 0;
-  if (param_3 != 0) {
+  if (count != 0) {
     do {
       uVar6 = uVar3 - psVar2->outputBufferReadHead;
-      uVar8 = param_3 - uVar7;
-      if (param_3 < uVar8) {
+      uVar8 = count - uVar7;
+      if (count < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x51,
                            ASSERT_TYPE_ASSERT,"(toWrite <= count)","%s");
@@ -136,11 +136,12 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x59,
                            ASSERT_TYPE_ASSERT,"(toWrite <= ( 4 * 256 ) / channelCount)","%s");
       }
-      memcpy(param_4 + uVar7 * param_2,psVar2->outputBuffer + param_2 * psVar2->outputBufferReadHead
-             ,(ulonglong)(uVar6 * param_2) << 2);
+      memcpy(frames + uVar7 * channelCount,
+             psVar2->outputBuffer + channelCount * psVar2->outputBufferReadHead,
+             (ulonglong)(uVar6 * channelCount) << 2);
       uVar7 = uVar7 + uVar6;
       uVar6 = (uint)((ulonglong)(psVar2->outputBufferReadHead + uVar6) %
-                    (0x400 / (ulonglong)param_2));
+                    (0x400 / (ulonglong)channelCount));
       psVar2->outputBufferReadHead = uVar6;
       if (uVar3 <= uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -153,15 +154,15 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x61,
                            ASSERT_TYPE_ASSERT,"(written <= ( 4 * 256 ) / channelCount)","%s");
       }
-      if (param_3 < uVar7) {
+      if (count < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0x62,
                            ASSERT_TYPE_ASSERT,"(written <= count)","%s");
       }
-    } while (uVar7 < param_3);
+    } while (uVar7 < count);
   }
-  param_1->framesDecoded = param_1->framesDecoded + (ulonglong)param_3;
-  iVar5 = truncate_cast<int,unsigned_int>(param_3);
+  decoder->framesDecoded = decoder->framesDecoded + (ulonglong)count;
+  iVar5 = truncate_cast<int,unsigned_int>(count);
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -171,7 +172,7 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
   LOCK();
   *plVar1 = *plVar1 - iVar5;
   UNLOCK();
-  if (param_2 < 0x80000000) {
+  if (channelCount < 0x80000000) {
     if (*plVar1 <= iVar4) {
       Sys_ProfEndNamedEvent();
       return;
@@ -190,7 +191,7 @@ void __cdecl SD_DecoderConsumeREV(sd_decoder *param_1,uint param_2,uint param_3,
 
 // 1426F2B10  SD_DecoderFreeREV  (snd/sd_decode_rev.cpp:111)
 
-sd_decoder_state __cdecl SD_DecoderFreeREV(sd_decoder *param_1)
+sd_decoder_state __cdecl SD_DecoderFreeREV(sd_decoder *decoder)
 
 {
   return SD_DECODER_FREED;
@@ -206,43 +207,42 @@ sd_decoder_state __cdecl SD_DecoderFreeREV(sd_decoder *param_1)
 void __cdecl SD_DecoderInitREV(void)
 
 {
-  int iVar1;
-  PhysicsSimulator *pPVar2;
-  IREVPlayer *pIVar3;
-  PhysicsSimulator *pPVar4;
-  uint uVar5;
-  sd_decoder_rev *psVar6;
-  uint uVar7;
-  sd_vehicle *psVar8;
-  sd_decoder_instance *psVar9;
+  int size;
+  PhysicsSimulator *pPVar1;
+  IREVPlayer *pIVar2;
+  PhysicsSimulator *pPVar3;
+  uint uVar4;
+  sd_decoder_rev *psVar5;
+  uint size_00;
+  sd_vehicle *psVar6;
+  sd_decoder_instance *psVar7;
   
   memset(g_sd.revPool,0,0xa820);
-  iVar1 = CrankcaseAudio::IREVPlayer::getMemoryFootprint();
-  uVar7 = iVar1 * 5 + 0x140;
-  pPVar2 = (PhysicsSimulator *)SD_Alloc("Vehicle Ram",uVar7,0x10);
-  if (pPVar2 != (PhysicsSimulator *)0x0) {
-    uVar5 = 0;
-    psVar6 = (sd_decoder_rev *)0x15512ce00;
-    psVar8 = g_sd.vehicles;
-    psVar9 = &g_sd.revPool[0].instance;
-    g_sd.revMemory = (uchar *)pPVar2;
-    g_sd.revMemorySize = uVar7;
+  size = CrankcaseAudio::IREVPlayer::getMemoryFootprint();
+  size_00 = size * 5 + 0x140;
+  pPVar1 = (PhysicsSimulator *)SD_Alloc("Vehicle Ram",size_00,0x10);
+  if (pPVar1 != (PhysicsSimulator *)0x0) {
+    uVar4 = 0;
+    psVar5 = (sd_decoder_rev *)0x15512ce00;
+    psVar6 = g_sd.vehicles;
+    psVar7 = &g_sd.revPool[0].instance;
+    g_sd.revMemory = (uchar *)pPVar1;
+    g_sd.revMemorySize = size_00;
     do {
-      pIVar3 = CrankcaseAudio::IREVPlayer::construct(pPVar2,iVar1);
-      pPVar2 = (PhysicsSimulator *)
-               ((longlong)(pPVar2->mVehiclePhysicsControlData).GearRatios + (longlong)iVar1 + -0x18)
-      ;
-      psVar8->player = pIVar3;
-      pPVar4 = (PhysicsSimulator *)CrankcaseAudio::PhysicsSimulator::PhysicsSimulator(pPVar2);
-      psVar8->physicsSim = pPVar4;
-      psVar6->vehicle = psVar8;
-      pPVar2 = pPVar2 + 1;
-      psVar9->rev = psVar6;
-      uVar5 = uVar5 + 1;
+      pIVar2 = CrankcaseAudio::IREVPlayer::construct(pPVar1,size);
+      pPVar1 = (PhysicsSimulator *)
+               ((longlong)(pPVar1->mVehiclePhysicsControlData).GearRatios + (longlong)size + -0x18);
+      psVar6->player = pIVar2;
+      pPVar3 = (PhysicsSimulator *)CrankcaseAudio::PhysicsSimulator::PhysicsSimulator(pPVar1);
+      psVar6->physicsSim = pPVar3;
+      psVar5->vehicle = psVar6;
+      pPVar1 = pPVar1 + 1;
+      psVar7->rev = psVar5;
+      uVar4 = uVar4 + 1;
+      psVar5 = psVar5 + 1;
       psVar6 = psVar6 + 1;
-      psVar8 = psVar8 + 1;
-      psVar9 = psVar9 + 0x230;
-    } while (uVar5 < 5);
+      psVar7 = psVar7 + 0x230;
+    } while (uVar4 < 5);
   }
   return;
 }
@@ -262,88 +262,88 @@ void __cdecl SD_DecoderShutdownREV(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SD_DecoderCreateREV(sd_decoder *param_1,SndAssetBankEntry *param_2)
+void __cdecl SD_DecoderCreateREV(sd_decoder *decoder,SndAssetBankEntry *entry)
 
 {
   sd_decoder_rev *_Dst;
-  sd_vehicle *psVar1;
-  uchar *puVar2;
-  int iVar3;
-  uint uVar4;
-  IREVPlayer *pIVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
+  sd_vehicle *vehicle;
+  uchar *puVar1;
+  int size;
+  uint uVar2;
+  IREVPlayer *pIVar3;
+  float fVar4;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
   undefined1 auStackY_98 [32];
   VehiclePhysicsControlData local_48;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderCreateREV");
-  if (param_1 == (sd_decoder *)0x0) {
+  if (decoder == (sd_decoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(decoder)","%s");
   }
-  if ((param_1->source->loaded).data == (uchar *)0x0) {
+  if ((decoder->source->loaded).data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(decoder->source->loaded.data)","%s");
   }
-  if (param_2->format != '\f') {
+  if (entry->format != '\f') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(entry->format == SND_ASSET_FORMAT_REV)","%s");
   }
-  if (((param_1->instance).rev)->vehicle == (sd_vehicle *)0x0) {
+  if (((decoder->instance).rev)->vehicle == (sd_vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(decoder->instance.rev->vehicle)","%s");
   }
-  if (((ulonglong)(param_1->source->loaded).data & 0xf) != 0) {
+  if (((ulonglong)(decoder->source->loaded).data & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( ( ( uintptr_t )( decoder->source->loaded.data ) ) & 15 ) == 0 ) )",
                        "( ( ( uintptr_t )decoder->source->loaded.data ) ) = 0x%llx");
   }
-  _Dst = (param_1->instance).rev;
-  psVar1 = _Dst->vehicle;
-  puVar2 = (param_1->source->loaded).data;
-  iVar3 = CrankcaseAudio::IREVPlayer::getMemoryFootprint();
-  pIVar5 = CrankcaseAudio::IREVPlayer::construct(psVar1->player,iVar3);
-  psVar1->player = pIVar5;
-  (**(code **)*pIVar5)(pIVar5,puVar2);
-  uVar4 = (**(code **)((longlong)*psVar1->player + 0x28))();
-  if (param_2->channelCount != uVar4) {
+  _Dst = (decoder->instance).rev;
+  vehicle = _Dst->vehicle;
+  puVar1 = (decoder->source->loaded).data;
+  size = CrankcaseAudio::IREVPlayer::getMemoryFootprint();
+  pIVar3 = CrankcaseAudio::IREVPlayer::construct(vehicle->player,size);
+  vehicle->player = pIVar3;
+  (**(code **)*pIVar3)(pIVar3,puVar1);
+  uVar2 = (**(code **)((longlong)*vehicle->player + 0x28))();
+  if (entry->channelCount != uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,
                        "(entry->channelCount == vehicle->player->getNumberChannels())","%s");
   }
-  fVar6 = (float)(**(code **)((longlong)*psVar1->player + 0x30))();
-  auVar8._4_8_ = SUB128(ZEXT812(0),4);
-  auVar8._0_4_ = fVar6 + 0.5;
-  auVar8._12_4_ = 0;
-  auVar7._0_12_ = ZEXT812(0);
-  auVar7._12_4_ = 0;
-  auVar7 = vroundss_avx(auVar7,auVar8,1);
-  if (param_2->frameRate != (int)auVar7._0_4_) {
+  fVar4 = (float)(**(code **)((longlong)*vehicle->player + 0x30))();
+  auVar6._4_8_ = SUB128(ZEXT812(0),4);
+  auVar6._0_4_ = fVar4 + 0.5;
+  auVar6._12_4_ = 0;
+  auVar5._0_12_ = ZEXT812(0);
+  auVar5._12_4_ = 0;
+  auVar5 = vroundss_avx(auVar5,auVar6,1);
+  if (entry->frameRate != (int)auVar5._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_rev.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,
                        "(entry->frameRate == FastRound( vehicle->player->getSampleRate() ))","%s");
   }
-  (**(code **)((longlong)*psVar1->player + 0x10))(psVar1->player,0);
-  CrankcaseAudio::GetREVPhysicsControlData(&local_48,puVar2);
-  CrankcaseAudio::PhysicsSimulator::Initialize(psVar1->physicsSim,&local_48);
-  CrankcaseAudio::PhysicsSimulator::Reset(psVar1->physicsSim);
+  (**(code **)((longlong)*vehicle->player + 0x10))(vehicle->player,0);
+  CrankcaseAudio::GetREVPhysicsControlData(&local_48,puVar1);
+  CrankcaseAudio::PhysicsSimulator::Initialize(vehicle->physicsSim,&local_48);
+  CrankcaseAudio::PhysicsSimulator::Reset(vehicle->physicsSim);
   memset(_Dst,0,0x1000);
   _Dst->outputBufferReadHead = 0;
   _Dst->outputBufferWriteHead = 0;
   _Dst->outputBufferCount = 0;
-  _Dst->channelCount = (uint)param_2->channelCount;
-  SD_VehicleInit(psVar1);
+  _Dst->channelCount = (uint)entry->channelCount;
+  SD_VehicleInit(vehicle);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -356,15 +356,15 @@ void __cdecl SD_DecoderCreateREV(sd_decoder *param_1,SndAssetBankEntry *param_2)
 void __cdecl SD_DecoderFrameREV(void)
 
 {
-  sd_decoder *psVar1;
+  sd_decoder *decoder;
   
-  psVar1 = g_sd.revPool;
+  decoder = g_sd.revPool;
   do {
-    if (psVar1->state == SD_DECODER_RUNNING) {
-      SD_DecoderUpdate(psVar1);
+    if (decoder->state == SD_DECODER_RUNNING) {
+      SD_DecoderUpdate(decoder);
     }
-    psVar1 = psVar1 + 1;
-  } while ((longlong)psVar1 < 0x15512ce00);
+    decoder = decoder + 1;
+  } while ((longlong)decoder < 0x15512ce00);
   return;
 }
 
@@ -374,7 +374,7 @@ void __cdecl SD_DecoderFrameREV(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SD_DecodeREVRead(sd_decoder *param_1)
+bool __cdecl SD_DecodeREVRead(sd_decoder *decoder)
 
 {
   uint uVar1;
@@ -389,7 +389,7 @@ bool __cdecl SD_DecodeREVRead(sd_decoder *param_1)
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecodeREVRead");
-  psVar2 = (param_1->instance).rev;
+  psVar2 = (decoder->instance).rev;
   if (((psVar2 == (sd_decoder_rev *)0x0) || (psVar2->vehicle == (sd_vehicle *)0x0)) ||
      (psVar2->vehicle->player == (IREVPlayer *)0x0)) {
     Sys_ProfEndNamedEvent();
@@ -507,7 +507,7 @@ void __cdecl SD_DecoderThreadUpdateREV(void)
 
 // 1426F2AB0  SD_DecoderFrameCountREV  (snd/sd_decode_rev.cpp:287)
 
-uint __cdecl SD_DecoderFrameCountREV(sd_decoder *param_1)
+uint __cdecl SD_DecoderFrameCountREV(sd_decoder *decoder)
 
 {
   return 0x20000;
@@ -516,23 +516,23 @@ uint __cdecl SD_DecoderFrameCountREV(sd_decoder *param_1)
 
 // 1426F2C50  SD_DecoderInterfaceInitRev  (snd/sd_decode_rev.cpp:293)
 
-void __cdecl SD_DecoderInterfaceInitRev(sd_decoder_interface *param_1)
+void __cdecl SD_DecoderInterfaceInitRev(sd_decoder_interface *api)
 
 {
-  param_1->Init = SD_DecoderInitREV;
-  param_1->Shutdown = SD_DecoderShutdownREV;
-  param_1->Lock = SD_DecoderLockREV;
-  param_1->Unlock = SD_DecoderUnlockREV;
-  param_1->QueryAvailableData = SD_DecoderQueryAvailableDataREV;
-  param_1->BufferComplete = SD_DecoderBufferCompleteREV;
-  param_1->BufferReady = SD_DecoderBufferReadyREV;
-  param_1->BufferSubmit = SD_DecoderBufferSubmitREV;
-  param_1->Consume = SD_DecoderConsumeREV;
-  param_1->Free = SD_DecoderFreeREV;
-  param_1->Create = SD_DecoderCreateREV;
-  param_1->ThreadUpdate = SD_DecoderThreadUpdateREV;
-  param_1->Frame = SD_DecoderFrameREV;
-  param_1->DecodeFrameCount = SD_DecoderFrameCountREV;
+  api->Init = SD_DecoderInitREV;
+  api->Shutdown = SD_DecoderShutdownREV;
+  api->Lock = SD_DecoderLockREV;
+  api->Unlock = SD_DecoderUnlockREV;
+  api->QueryAvailableData = SD_DecoderQueryAvailableDataREV;
+  api->BufferComplete = SD_DecoderBufferCompleteREV;
+  api->BufferReady = SD_DecoderBufferReadyREV;
+  api->BufferSubmit = SD_DecoderBufferSubmitREV;
+  api->Consume = SD_DecoderConsumeREV;
+  api->Free = SD_DecoderFreeREV;
+  api->Create = SD_DecoderCreateREV;
+  api->ThreadUpdate = SD_DecoderThreadUpdateREV;
+  api->Frame = SD_DecoderFrameREV;
+  api->DecodeFrameCount = SD_DecoderFrameCountREV;
   return;
 }
 

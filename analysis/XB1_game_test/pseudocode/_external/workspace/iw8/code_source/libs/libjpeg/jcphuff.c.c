@@ -2,7 +2,7 @@
 
 // 14386CF50  start_pass_phuff  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:107)
 
-void __cdecl start_pass_phuff(jpeg_compress_struct *param_1,uchar param_2)
+void __cdecl start_pass_phuff(jpeg_compress_struct *cinfo,uchar gather_statistics)
 
 {
   int iVar1;
@@ -11,15 +11,15 @@ void __cdecl start_pass_phuff(jpeg_compress_struct *param_1,uchar param_2)
   code *pcVar4;
   _func___cdecl_void_jpeg_compress_struct_ptr_uchar *p_Var5;
   int iVar6;
-  uint uVar7;
-  _func___cdecl_void_jpeg_compress_struct_ptr **pp_Var8;
-  jpeg_component_info **ppjVar9;
+  uint tblno;
+  _func___cdecl_void_jpeg_compress_struct_ptr **pp_Var7;
+  jpeg_component_info **ppjVar8;
   
-  pjVar2 = param_1->entropy;
-  pjVar2[2].encode_mcu = (_func___cdecl_uchar_jpeg_compress_struct_ptr_short_64__ptr_ptr *)param_1;
-  *(uchar *)&pjVar2[1].start_pass = param_2;
-  iVar1 = param_1->Ss;
-  if (param_1->Ah == 0) {
+  pjVar2 = cinfo->entropy;
+  pjVar2[2].encode_mcu = (_func___cdecl_uchar_jpeg_compress_struct_ptr_short_64__ptr_ptr *)cinfo;
+  *(uchar *)&pjVar2[1].start_pass = gather_statistics;
+  iVar1 = cinfo->Ss;
+  if (cinfo->Ah == 0) {
     pcVar4 = encode_mcu_DC_first;
     if (iVar1 != 0) {
       pcVar4 = encode_mcu_AC_first;
@@ -33,59 +33,59 @@ void __cdecl start_pass_phuff(jpeg_compress_struct *param_1,uchar param_2)
     p_Var5 = pjVar2[4].start_pass;
     pjVar2->encode_mcu = encode_mcu_AC_refine;
     if (p_Var5 == (_func___cdecl_void_jpeg_compress_struct_ptr_uchar *)0x0) {
-      p_Var5 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,1000);
+      p_Var5 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,1000);
       pjVar2[4].start_pass = p_Var5;
     }
   }
   pcVar4 = finish_pass_gather_phuff;
-  if (param_2 == '\0') {
+  if (gather_statistics == '\0') {
     pcVar4 = finish_pass_phuff;
   }
   iVar6 = 0;
   pjVar2->finish_pass = pcVar4;
-  if (0 < param_1->comps_in_scan) {
-    pp_Var8 = &pjVar2[2].finish_pass;
-    ppjVar9 = param_1->cur_comp_info;
+  if (0 < cinfo->comps_in_scan) {
+    pp_Var7 = &pjVar2[2].finish_pass;
+    ppjVar8 = cinfo->cur_comp_info;
     do {
-      pjVar3 = *ppjVar9;
-      *(undefined4 *)pp_Var8 = 0;
+      pjVar3 = *ppjVar8;
+      *(undefined4 *)pp_Var7 = 0;
       if (iVar1 == 0) {
-        if (param_1->Ah == 0) {
-          uVar7 = pjVar3->dc_tbl_no;
+        if (cinfo->Ah == 0) {
+          tblno = pjVar3->dc_tbl_no;
           goto LAB_14386d04b;
         }
       }
       else {
-        uVar7 = pjVar3->ac_tbl_no;
-        *(uint *)&pjVar2[3].encode_mcu = uVar7;
+        tblno = pjVar3->ac_tbl_no;
+        *(uint *)&pjVar2[3].encode_mcu = tblno;
 LAB_14386d04b:
-        if (param_2 == '\0') {
+        if (gather_statistics == '\0') {
           jpeg_make_c_derived_tbl
-                    (param_1,iVar1 == 0,uVar7,
-                     (c_derived_tbl **)(&pjVar2[4].finish_pass + (int)uVar7));
+                    (cinfo,iVar1 == 0,tblno,(c_derived_tbl **)(&pjVar2[4].finish_pass + (int)tblno))
+          ;
         }
         else {
-          if (3 < uVar7) {
-            param_1->err->msg_code = 0x32;
-            (param_1->err->msg_parm).i[0] = uVar7;
-            (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          if (3 < tblno) {
+            cinfo->err->msg_code = 0x32;
+            (cinfo->err->msg_parm).i[0] = tblno;
+            (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
           }
-          p_Var5 = (&pjVar2[6].start_pass)[(int)uVar7];
+          p_Var5 = (&pjVar2[6].start_pass)[(int)tblno];
           if (p_Var5 == (_func___cdecl_void_jpeg_compress_struct_ptr_uchar *)0x0) {
-            p_Var5 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x404);
-            (&pjVar2[6].start_pass)[(int)uVar7] = p_Var5;
+            p_Var5 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x404);
+            (&pjVar2[6].start_pass)[(int)tblno] = p_Var5;
           }
           memset(p_Var5,0,0x404);
         }
       }
       iVar6 = iVar6 + 1;
-      ppjVar9 = ppjVar9 + 1;
-      pp_Var8 = (_func___cdecl_void_jpeg_compress_struct_ptr **)((longlong)pp_Var8 + 4);
-    } while (iVar6 < param_1->comps_in_scan);
+      ppjVar8 = ppjVar8 + 1;
+      pp_Var7 = (_func___cdecl_void_jpeg_compress_struct_ptr **)((longlong)pp_Var7 + 4);
+    } while (iVar6 < cinfo->comps_in_scan);
   }
   *(undefined8 *)((longlong)&pjVar2[3].encode_mcu + 4) = 0;
   pjVar2[2].start_pass = (_func___cdecl_void_jpeg_compress_struct_ptr_uchar *)0x0;
-  *(uint *)&pjVar2[4].encode_mcu = param_1->restart_interval;
+  *(uint *)&pjVar2[4].encode_mcu = cinfo->restart_interval;
   *(undefined4 *)((longlong)&pjVar2[4].encode_mcu + 4) = 0;
   return;
 }
@@ -93,27 +93,27 @@ LAB_14386d04b:
 
 // 14386BD60  dump_buffer  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:207)
 
-void __cdecl dump_buffer(phuff_entropy_encoder *param_1)
+void __cdecl dump_buffer(phuff_entropy_encoder *entropy)
 
 {
   jpeg_destination_mgr *pjVar1;
   uchar uVar2;
   
-  pjVar1 = param_1->cinfo->dest;
-  uVar2 = (*pjVar1->empty_output_buffer)(param_1->cinfo);
+  pjVar1 = entropy->cinfo->dest;
+  uVar2 = (*pjVar1->empty_output_buffer)(entropy->cinfo);
   if (uVar2 == '\0') {
-    param_1->cinfo->err->msg_code = 0x18;
-    (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+    entropy->cinfo->err->msg_code = 0x18;
+    (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
   }
-  param_1->next_output_byte = pjVar1->next_output_byte;
-  param_1->free_in_buffer = pjVar1->free_in_buffer;
+  entropy->next_output_byte = pjVar1->next_output_byte;
+  entropy->free_in_buffer = pjVar1->free_in_buffer;
   return;
 }
 
 
 // 14386BDC0  emit_bits  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:230)
 
-void __cdecl emit_bits(phuff_entropy_encoder *param_1,uint param_2,int param_3)
+void __cdecl emit_bits(phuff_entropy_encoder *entropy,uint code,int size)
 
 {
   ulong64 *puVar1;
@@ -125,57 +125,57 @@ void __cdecl emit_bits(phuff_entropy_encoder *param_1,uint param_2,int param_3)
   uint uVar7;
   uint uVar8;
   
-  iVar2 = param_1->put_bits;
-  if (param_3 == 0) {
-    param_1->cinfo->err->msg_code = 0x28;
-    (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+  iVar2 = entropy->put_bits;
+  if (size == 0) {
+    entropy->cinfo->err->msg_code = 0x28;
+    (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
   }
-  if (param_1->gather_statistics == '\0') {
-    uVar8 = iVar2 + param_3;
-    uVar7 = ((1 << ((byte)param_3 & 0x1f)) - 1U & param_2) << (0x18U - (char)uVar8 & 0x1f) |
-            param_1->put_buffer;
+  if (entropy->gather_statistics == '\0') {
+    uVar8 = iVar2 + size;
+    uVar7 = ((1 << ((byte)size & 0x1f)) - 1U & code) << (0x18U - (char)uVar8 & 0x1f) |
+            entropy->put_buffer;
     if (7 < (int)uVar8) {
       uVar6 = (ulonglong)(uVar8 >> 3);
       uVar8 = uVar8 + (uVar8 >> 3) * -8;
       do {
-        *param_1->next_output_byte = (uchar)(uVar7 >> 0x10);
-        puVar5 = param_1->next_output_byte + 1;
-        puVar1 = &param_1->free_in_buffer;
+        *entropy->next_output_byte = (uchar)(uVar7 >> 0x10);
+        puVar5 = entropy->next_output_byte + 1;
+        puVar1 = &entropy->free_in_buffer;
         *puVar1 = *puVar1 - 1;
-        param_1->next_output_byte = puVar5;
+        entropy->next_output_byte = puVar5;
         if (*puVar1 == 0) {
-          pjVar3 = param_1->cinfo->dest;
-          uVar4 = (*pjVar3->empty_output_buffer)(param_1->cinfo);
+          pjVar3 = entropy->cinfo->dest;
+          uVar4 = (*pjVar3->empty_output_buffer)(entropy->cinfo);
           if (uVar4 == '\0') {
-            param_1->cinfo->err->msg_code = 0x18;
-            (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+            entropy->cinfo->err->msg_code = 0x18;
+            (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
           }
           puVar5 = pjVar3->next_output_byte;
-          param_1->next_output_byte = puVar5;
-          param_1->free_in_buffer = pjVar3->free_in_buffer;
+          entropy->next_output_byte = puVar5;
+          entropy->free_in_buffer = pjVar3->free_in_buffer;
         }
         if (((int)uVar7 >> 0x10 & 0xffU) == 0xff) {
           *puVar5 = '\0';
-          param_1->next_output_byte = param_1->next_output_byte + 1;
-          puVar1 = &param_1->free_in_buffer;
+          entropy->next_output_byte = entropy->next_output_byte + 1;
+          puVar1 = &entropy->free_in_buffer;
           *puVar1 = *puVar1 - 1;
           if (*puVar1 == 0) {
-            pjVar3 = param_1->cinfo->dest;
-            uVar4 = (*pjVar3->empty_output_buffer)(param_1->cinfo);
+            pjVar3 = entropy->cinfo->dest;
+            uVar4 = (*pjVar3->empty_output_buffer)(entropy->cinfo);
             if (uVar4 == '\0') {
-              param_1->cinfo->err->msg_code = 0x18;
-              (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+              entropy->cinfo->err->msg_code = 0x18;
+              (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
             }
-            param_1->next_output_byte = pjVar3->next_output_byte;
-            param_1->free_in_buffer = pjVar3->free_in_buffer;
+            entropy->next_output_byte = pjVar3->next_output_byte;
+            entropy->free_in_buffer = pjVar3->free_in_buffer;
           }
         }
         uVar7 = uVar7 << 8;
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    param_1->put_buffer = uVar7;
-    param_1->put_bits = uVar8;
+    entropy->put_buffer = uVar7;
+    entropy->put_bits = uVar8;
   }
   return;
 }
@@ -183,7 +183,7 @@ void __cdecl emit_bits(phuff_entropy_encoder *param_1,uint param_2,int param_3)
 
 // 14386BF70  emit_buffered_bits  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:299)
 
-void __cdecl emit_buffered_bits(phuff_entropy_encoder *param_1,char *param_2,uint param_3)
+void __cdecl emit_buffered_bits(phuff_entropy_encoder *entropy,char *bufstart,uint nbits)
 
 {
   ulong64 *puVar1;
@@ -194,55 +194,55 @@ void __cdecl emit_buffered_bits(phuff_entropy_encoder *param_1,char *param_2,uin
   ulonglong uVar6;
   uint uVar7;
   
-  if (param_1->gather_statistics == '\0') {
-    for (; param_3 != 0; param_3 = param_3 - 1) {
-      if (param_1->gather_statistics == '\0') {
-        uVar7 = param_1->put_bits + 1;
-        uVar5 = ((int)*param_2 & 1U) << (0x18U - (char)uVar7 & 0x1f) | param_1->put_buffer;
+  if (entropy->gather_statistics == '\0') {
+    for (; nbits != 0; nbits = nbits - 1) {
+      if (entropy->gather_statistics == '\0') {
+        uVar7 = entropy->put_bits + 1;
+        uVar5 = ((int)*bufstart & 1U) << (0x18U - (char)uVar7 & 0x1f) | entropy->put_buffer;
         if (7 < (int)uVar7) {
           uVar6 = (ulonglong)(uVar7 >> 3);
           uVar7 = uVar7 + (uVar7 >> 3) * -8;
           do {
-            *param_1->next_output_byte = (uchar)(uVar5 >> 0x10);
-            puVar4 = param_1->next_output_byte + 1;
-            puVar1 = &param_1->free_in_buffer;
+            *entropy->next_output_byte = (uchar)(uVar5 >> 0x10);
+            puVar4 = entropy->next_output_byte + 1;
+            puVar1 = &entropy->free_in_buffer;
             *puVar1 = *puVar1 - 1;
-            param_1->next_output_byte = puVar4;
+            entropy->next_output_byte = puVar4;
             if (*puVar1 == 0) {
-              pjVar2 = param_1->cinfo->dest;
-              uVar3 = (*pjVar2->empty_output_buffer)(param_1->cinfo);
+              pjVar2 = entropy->cinfo->dest;
+              uVar3 = (*pjVar2->empty_output_buffer)(entropy->cinfo);
               if (uVar3 == '\0') {
-                param_1->cinfo->err->msg_code = 0x18;
-                (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+                entropy->cinfo->err->msg_code = 0x18;
+                (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
               }
               puVar4 = pjVar2->next_output_byte;
-              param_1->next_output_byte = puVar4;
-              param_1->free_in_buffer = pjVar2->free_in_buffer;
+              entropy->next_output_byte = puVar4;
+              entropy->free_in_buffer = pjVar2->free_in_buffer;
             }
             if (((int)uVar5 >> 0x10 & 0xffU) == 0xff) {
               *puVar4 = '\0';
-              param_1->next_output_byte = param_1->next_output_byte + 1;
-              puVar1 = &param_1->free_in_buffer;
+              entropy->next_output_byte = entropy->next_output_byte + 1;
+              puVar1 = &entropy->free_in_buffer;
               *puVar1 = *puVar1 - 1;
               if (*puVar1 == 0) {
-                pjVar2 = param_1->cinfo->dest;
-                uVar3 = (*pjVar2->empty_output_buffer)(param_1->cinfo);
+                pjVar2 = entropy->cinfo->dest;
+                uVar3 = (*pjVar2->empty_output_buffer)(entropy->cinfo);
                 if (uVar3 == '\0') {
-                  param_1->cinfo->err->msg_code = 0x18;
-                  (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+                  entropy->cinfo->err->msg_code = 0x18;
+                  (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
                 }
-                param_1->next_output_byte = pjVar2->next_output_byte;
-                param_1->free_in_buffer = pjVar2->free_in_buffer;
+                entropy->next_output_byte = pjVar2->next_output_byte;
+                entropy->free_in_buffer = pjVar2->free_in_buffer;
               }
             }
             uVar5 = uVar5 << 8;
             uVar6 = uVar6 - 1;
           } while (uVar6 != 0);
         }
-        param_1->put_buffer = uVar5;
-        param_1->put_bits = uVar7;
+        entropy->put_buffer = uVar5;
+        entropy->put_bits = uVar7;
       }
-      param_2 = param_2 + 1;
+      bufstart = bufstart + 1;
     }
   }
   return;
@@ -251,40 +251,40 @@ void __cdecl emit_buffered_bits(phuff_entropy_encoder *param_1,char *param_2,uin
 
 // 14386C130  emit_eobrun  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:317)
 
-void __cdecl emit_eobrun(phuff_entropy_encoder *param_1)
+void __cdecl emit_eobrun(phuff_entropy_encoder *entropy)
 
 {
   int iVar1;
-  int iVar2;
+  int size;
   
-  if (param_1->EOBRUN != 0) {
-    iVar2 = 0;
-    iVar1 = (int)param_1->EOBRUN >> 1;
+  if (entropy->EOBRUN != 0) {
+    size = 0;
+    iVar1 = (int)entropy->EOBRUN >> 1;
     if (iVar1 != 0) {
       do {
-        iVar2 = iVar2 + 1;
+        size = size + 1;
         iVar1 = iVar1 >> 1;
       } while (iVar1 != 0);
-      if (0xe < iVar2) {
-        param_1->cinfo->err->msg_code = 0x28;
-        (*param_1->cinfo->err->error_exit)((jpeg_common_struct *)param_1->cinfo);
+      if (0xe < size) {
+        entropy->cinfo->err->msg_code = 0x28;
+        (*entropy->cinfo->err->error_exit)((jpeg_common_struct *)entropy->cinfo);
       }
     }
-    iVar1 = iVar2 << 4;
-    if (param_1->gather_statistics == '\0') {
-      emit_bits(param_1,param_1->derived_tbls[param_1->ac_tbl_no]->ehufco[iVar1],
-                (int)param_1->derived_tbls[param_1->ac_tbl_no]->ehufsi[iVar1]);
+    iVar1 = size << 4;
+    if (entropy->gather_statistics == '\0') {
+      emit_bits(entropy,entropy->derived_tbls[entropy->ac_tbl_no]->ehufco[iVar1],
+                (int)entropy->derived_tbls[entropy->ac_tbl_no]->ehufsi[iVar1]);
     }
     else {
-      param_1->count_ptrs[param_1->ac_tbl_no][iVar1] =
-           param_1->count_ptrs[param_1->ac_tbl_no][iVar1] + 1;
+      entropy->count_ptrs[entropy->ac_tbl_no][iVar1] =
+           entropy->count_ptrs[entropy->ac_tbl_no][iVar1] + 1;
     }
-    if (iVar2 != 0) {
-      emit_bits(param_1,param_1->EOBRUN,iVar2);
+    if (size != 0) {
+      emit_bits(entropy,entropy->EOBRUN,size);
     }
-    param_1->EOBRUN = 0;
-    emit_buffered_bits(param_1,param_1->bit_buffer,param_1->BE);
-    param_1->BE = 0;
+    entropy->EOBRUN = 0;
+    emit_buffered_bits(entropy,entropy->bit_buffer,entropy->BE);
+    entropy->BE = 0;
   }
   return;
 }
@@ -292,7 +292,7 @@ void __cdecl emit_eobrun(phuff_entropy_encoder *param_1)
 
 // 14386C220  emit_restart  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:348)
 
-void __cdecl emit_restart(phuff_entropy_encoder *param_1,int param_2)
+void __cdecl emit_restart(phuff_entropy_encoder *entropy,int restart_num)
 
 {
   ulong64 *puVar1;
@@ -300,43 +300,43 @@ void __cdecl emit_restart(phuff_entropy_encoder *param_1,int param_2)
   int *piVar3;
   int iVar4;
   
-  emit_eobrun(param_1);
+  emit_eobrun(entropy);
   iVar4 = 0;
-  if (param_1->gather_statistics == '\0') {
-    emit_bits(param_1,0x7f,7);
-    param_1->put_buffer = 0;
-    param_1->put_bits = 0;
-    *param_1->next_output_byte = 0xff;
-    param_1->next_output_byte = param_1->next_output_byte + 1;
-    puVar1 = &param_1->free_in_buffer;
+  if (entropy->gather_statistics == '\0') {
+    emit_bits(entropy,0x7f,7);
+    entropy->put_buffer = 0;
+    entropy->put_bits = 0;
+    *entropy->next_output_byte = 0xff;
+    entropy->next_output_byte = entropy->next_output_byte + 1;
+    puVar1 = &entropy->free_in_buffer;
     *puVar1 = *puVar1 - 1;
-    puVar2 = param_1->next_output_byte;
+    puVar2 = entropy->next_output_byte;
     if (*puVar1 == 0) {
-      dump_buffer(param_1);
-      puVar2 = param_1->next_output_byte;
+      dump_buffer(entropy);
+      puVar2 = entropy->next_output_byte;
     }
-    *puVar2 = (char)param_2 + 0xd0;
-    param_1->next_output_byte = param_1->next_output_byte + 1;
-    puVar1 = &param_1->free_in_buffer;
+    *puVar2 = (char)restart_num + 0xd0;
+    entropy->next_output_byte = entropy->next_output_byte + 1;
+    puVar1 = &entropy->free_in_buffer;
     *puVar1 = *puVar1 - 1;
     if (*puVar1 == 0) {
-      dump_buffer(param_1);
+      dump_buffer(entropy);
     }
   }
-  if (param_1->cinfo->Ss == 0) {
-    if (0 < param_1->cinfo->comps_in_scan) {
-      piVar3 = param_1->last_dc_val;
+  if (entropy->cinfo->Ss == 0) {
+    if (0 < entropy->cinfo->comps_in_scan) {
+      piVar3 = entropy->last_dc_val;
       do {
         *piVar3 = 0;
         piVar3 = piVar3 + 1;
         iVar4 = iVar4 + 1;
-      } while (iVar4 < param_1->cinfo->comps_in_scan);
+      } while (iVar4 < entropy->cinfo->comps_in_scan);
       return;
     }
   }
   else {
-    param_1->EOBRUN = 0;
-    param_1->BE = 0;
+    entropy->EOBRUN = 0;
+    entropy->BE = 0;
   }
   return;
 }
@@ -344,84 +344,84 @@ void __cdecl emit_restart(phuff_entropy_encoder *param_1,int param_2)
 
 // 14386C9C0  encode_mcu_DC_first  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:378)
 
-uchar __cdecl encode_mcu_DC_first(jpeg_compress_struct *param_1,short (**param_2) [64])
+uchar __cdecl encode_mcu_DC_first(jpeg_compress_struct *cinfo,short (**MCU_data) [64])
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
-  phuff_entropy_encoder *ppVar4;
-  jpeg_component_info *pjVar5;
+  phuff_entropy_encoder *entropy;
+  jpeg_component_info *pjVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
+  int iVar7;
   int iVar8;
-  int iVar9;
-  longlong lVar10;
-  int iVar11;
-  int *piVar12;
+  longlong lVar9;
+  int iVar10;
+  int *piVar11;
   
-  ppVar4 = (phuff_entropy_encoder *)param_1->entropy;
-  iVar1 = param_1->Al;
-  ppVar4->next_output_byte = param_1->dest->next_output_byte;
-  ppVar4->free_in_buffer = param_1->dest->free_in_buffer;
-  if ((param_1->restart_interval != 0) && (ppVar4->restarts_to_go == 0)) {
-    emit_restart(ppVar4,ppVar4->next_restart_num);
+  entropy = (phuff_entropy_encoder *)cinfo->entropy;
+  iVar1 = cinfo->Al;
+  entropy->next_output_byte = cinfo->dest->next_output_byte;
+  entropy->free_in_buffer = cinfo->dest->free_in_buffer;
+  if ((cinfo->restart_interval != 0) && (entropy->restarts_to_go == 0)) {
+    emit_restart(entropy,entropy->next_restart_num);
   }
-  iVar9 = 0;
-  if (0 < param_1->blocks_in_MCU) {
-    piVar12 = param_1->MCU_membership;
+  iVar8 = 0;
+  if (0 < cinfo->blocks_in_MCU) {
+    piVar11 = cinfo->MCU_membership;
     do {
-      iVar8 = *piVar12;
-      pjVar5 = param_1->cur_comp_info[iVar8];
-      iVar11 = (int)(**param_2)[0] >> ((byte)iVar1 & 0x1f);
-      iVar2 = ppVar4->last_dc_val[iVar8];
-      uVar6 = iVar11 - iVar2;
-      ppVar4->last_dc_val[iVar8] = iVar11;
-      uVar3 = uVar6 - 1;
-      uVar7 = iVar2 - iVar11;
-      if (-1 < (int)uVar6) {
-        uVar3 = uVar6;
-        uVar7 = uVar6;
+      iVar7 = *piVar11;
+      pjVar4 = cinfo->cur_comp_info[iVar7];
+      iVar10 = (int)(**MCU_data)[0] >> ((byte)iVar1 & 0x1f);
+      iVar2 = entropy->last_dc_val[iVar7];
+      uVar5 = iVar10 - iVar2;
+      entropy->last_dc_val[iVar7] = iVar10;
+      uVar3 = uVar5 - 1;
+      uVar6 = iVar2 - iVar10;
+      if (-1 < (int)uVar5) {
+        uVar3 = uVar5;
+        uVar6 = uVar5;
       }
-      iVar8 = 0;
-      lVar10 = 0;
-      if (uVar7 != 0) {
+      iVar7 = 0;
+      lVar9 = 0;
+      if (uVar6 != 0) {
         do {
-          iVar8 = iVar8 + 1;
-          lVar10 = lVar10 + 1;
-          uVar7 = (int)uVar7 >> 1;
-        } while (uVar7 != 0);
-        if (0xb < iVar8) {
-          param_1->err->msg_code = 6;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          iVar7 = iVar7 + 1;
+          lVar9 = lVar9 + 1;
+          uVar6 = (int)uVar6 >> 1;
+        } while (uVar6 != 0);
+        if (0xb < iVar7) {
+          cinfo->err->msg_code = 6;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
       }
-      iVar2 = pjVar5->dc_tbl_no;
-      if (ppVar4->gather_statistics == '\0') {
-        emit_bits(ppVar4,ppVar4->derived_tbls[iVar2]->ehufco[lVar10],
-                  (int)ppVar4->derived_tbls[iVar2]->ehufsi[lVar10]);
+      iVar2 = pjVar4->dc_tbl_no;
+      if (entropy->gather_statistics == '\0') {
+        emit_bits(entropy,entropy->derived_tbls[iVar2]->ehufco[lVar9],
+                  (int)entropy->derived_tbls[iVar2]->ehufsi[lVar9]);
       }
       else {
-        ppVar4->count_ptrs[iVar2][lVar10] = ppVar4->count_ptrs[iVar2][lVar10] + 1;
+        entropy->count_ptrs[iVar2][lVar9] = entropy->count_ptrs[iVar2][lVar9] + 1;
       }
-      if (iVar8 != 0) {
-        emit_bits(ppVar4,uVar3,iVar8);
+      if (iVar7 != 0) {
+        emit_bits(entropy,uVar3,iVar7);
       }
-      iVar9 = iVar9 + 1;
-      piVar12 = piVar12 + 1;
-      param_2 = param_2 + 1;
-    } while (iVar9 < param_1->blocks_in_MCU);
+      iVar8 = iVar8 + 1;
+      piVar11 = piVar11 + 1;
+      MCU_data = MCU_data + 1;
+    } while (iVar8 < cinfo->blocks_in_MCU);
   }
-  param_1->dest->next_output_byte = ppVar4->next_output_byte;
-  param_1->dest->free_in_buffer = ppVar4->free_in_buffer;
-  uVar3 = param_1->restart_interval;
+  cinfo->dest->next_output_byte = entropy->next_output_byte;
+  cinfo->dest->free_in_buffer = entropy->free_in_buffer;
+  uVar3 = cinfo->restart_interval;
   if (uVar3 != 0) {
-    uVar7 = ppVar4->restarts_to_go;
-    if (ppVar4->restarts_to_go == 0) {
-      ppVar4->next_restart_num = ppVar4->next_restart_num + 1U & 7;
-      uVar7 = uVar3;
+    uVar6 = entropy->restarts_to_go;
+    if (entropy->restarts_to_go == 0) {
+      entropy->next_restart_num = entropy->next_restart_num + 1U & 7;
+      uVar6 = uVar3;
     }
-    ppVar4->restarts_to_go = uVar7 - 1;
+    entropy->restarts_to_go = uVar6 - 1;
   }
   return '\x01';
 }
@@ -429,115 +429,115 @@ uchar __cdecl encode_mcu_DC_first(jpeg_compress_struct *param_1,short (**param_2
 
 // 14386C320  encode_mcu_AC_first  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:465)
 
-uchar __cdecl encode_mcu_AC_first(jpeg_compress_struct *param_1,short (**param_2) [64])
+uchar __cdecl encode_mcu_AC_first(jpeg_compress_struct *cinfo,short (**MCU_data) [64])
 
 {
   short sVar1;
   int iVar2;
   int iVar3;
-  phuff_entropy_encoder *ppVar4;
-  short (*pasVar5) [64];
-  uint uVar6;
-  byte bVar7;
-  int iVar8;
-  int iVar9;
-  ulonglong uVar10;
+  phuff_entropy_encoder *entropy;
+  short (*pasVar4) [64];
+  uint uVar5;
+  byte bVar6;
+  int iVar7;
+  int size;
+  ulonglong uVar8;
+  uint uVar9;
+  int iVar10;
   uint uVar11;
-  int iVar12;
-  uint uVar13;
-  longlong lVar14;
+  longlong lVar12;
   
-  ppVar4 = (phuff_entropy_encoder *)param_1->entropy;
-  iVar2 = param_1->Se;
-  iVar3 = param_1->Al;
-  ppVar4->next_output_byte = param_1->dest->next_output_byte;
-  ppVar4->free_in_buffer = param_1->dest->free_in_buffer;
-  if ((param_1->restart_interval != 0) && (ppVar4->restarts_to_go == 0)) {
-    emit_restart(ppVar4,ppVar4->next_restart_num);
+  entropy = (phuff_entropy_encoder *)cinfo->entropy;
+  iVar2 = cinfo->Se;
+  iVar3 = cinfo->Al;
+  entropy->next_output_byte = cinfo->dest->next_output_byte;
+  entropy->free_in_buffer = cinfo->dest->free_in_buffer;
+  if ((cinfo->restart_interval != 0) && (entropy->restarts_to_go == 0)) {
+    emit_restart(entropy,entropy->next_restart_num);
   }
-  lVar14 = (longlong)param_1->Ss;
-  iVar8 = 0;
-  pasVar5 = *param_2;
-  if (lVar14 <= iVar2) {
+  lVar12 = (longlong)cinfo->Ss;
+  iVar7 = 0;
+  pasVar4 = *MCU_data;
+  if (lVar12 <= iVar2) {
     do {
-      sVar1 = (*pasVar5)[*(int *)(&jpeg_natural_order + lVar14 * 4)];
+      sVar1 = (*pasVar4)[*(int *)(&jpeg_natural_order + lVar12 * 4)];
       if (sVar1 == 0) {
-        iVar8 = iVar8 + 1;
+        iVar7 = iVar7 + 1;
       }
       else {
-        bVar7 = (byte)iVar3;
+        bVar6 = (byte)iVar3;
         if (sVar1 < 0) {
-          uVar11 = -(int)sVar1 >> (bVar7 & 0x1f);
-          uVar13 = ~uVar11;
+          uVar9 = -(int)sVar1 >> (bVar6 & 0x1f);
+          uVar11 = ~uVar9;
         }
         else {
-          uVar11 = (int)sVar1 >> (bVar7 & 0x1f);
-          uVar13 = uVar11;
+          uVar9 = (int)sVar1 >> (bVar6 & 0x1f);
+          uVar11 = uVar9;
         }
-        if (uVar11 == 0) {
-          iVar8 = iVar8 + 1;
+        if (uVar9 == 0) {
+          iVar7 = iVar7 + 1;
         }
         else {
-          if (ppVar4->EOBRUN != 0) {
-            emit_eobrun(ppVar4);
+          if (entropy->EOBRUN != 0) {
+            emit_eobrun(entropy);
           }
-          if (0xf < iVar8) {
-            uVar6 = (iVar8 - 0x10U >> 4) + 1;
-            uVar10 = (ulonglong)uVar6;
-            iVar8 = iVar8 + uVar6 * -0x10;
+          if (0xf < iVar7) {
+            uVar5 = (iVar7 - 0x10U >> 4) + 1;
+            uVar8 = (ulonglong)uVar5;
+            iVar7 = iVar7 + uVar5 * -0x10;
             do {
-              if (ppVar4->gather_statistics == '\0') {
-                emit_bits(ppVar4,ppVar4->derived_tbls[ppVar4->ac_tbl_no]->ehufco[0xf0],
-                          (int)ppVar4->derived_tbls[ppVar4->ac_tbl_no]->ehufsi[0xf0]);
+              if (entropy->gather_statistics == '\0') {
+                emit_bits(entropy,entropy->derived_tbls[entropy->ac_tbl_no]->ehufco[0xf0],
+                          (int)entropy->derived_tbls[entropy->ac_tbl_no]->ehufsi[0xf0]);
               }
               else {
-                ppVar4->count_ptrs[ppVar4->ac_tbl_no][0xf0] =
-                     ppVar4->count_ptrs[ppVar4->ac_tbl_no][0xf0] + 1;
+                entropy->count_ptrs[entropy->ac_tbl_no][0xf0] =
+                     entropy->count_ptrs[entropy->ac_tbl_no][0xf0] + 1;
               }
-              uVar10 = uVar10 - 1;
-            } while (uVar10 != 0);
+              uVar8 = uVar8 - 1;
+            } while (uVar8 != 0);
           }
-          iVar12 = (int)uVar11 >> 1;
-          iVar9 = 1;
-          if (iVar12 != 0) {
+          iVar10 = (int)uVar9 >> 1;
+          size = 1;
+          if (iVar10 != 0) {
             do {
-              iVar9 = iVar9 + 1;
-              iVar12 = iVar12 >> 1;
-            } while (iVar12 != 0);
-            if (10 < iVar9) {
-              param_1->err->msg_code = 6;
-              (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+              size = size + 1;
+              iVar10 = iVar10 >> 1;
+            } while (iVar10 != 0);
+            if (10 < size) {
+              cinfo->err->msg_code = 6;
+              (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
             }
           }
-          iVar8 = iVar8 * 0x10 + iVar9;
-          if (ppVar4->gather_statistics == '\0') {
-            emit_bits(ppVar4,ppVar4->derived_tbls[ppVar4->ac_tbl_no]->ehufco[iVar8],
-                      (int)ppVar4->derived_tbls[ppVar4->ac_tbl_no]->ehufsi[iVar8]);
+          iVar7 = iVar7 * 0x10 + size;
+          if (entropy->gather_statistics == '\0') {
+            emit_bits(entropy,entropy->derived_tbls[entropy->ac_tbl_no]->ehufco[iVar7],
+                      (int)entropy->derived_tbls[entropy->ac_tbl_no]->ehufsi[iVar7]);
           }
           else {
-            ppVar4->count_ptrs[ppVar4->ac_tbl_no][iVar8] =
-                 ppVar4->count_ptrs[ppVar4->ac_tbl_no][iVar8] + 1;
+            entropy->count_ptrs[entropy->ac_tbl_no][iVar7] =
+                 entropy->count_ptrs[entropy->ac_tbl_no][iVar7] + 1;
           }
-          emit_bits(ppVar4,uVar13,iVar9);
-          iVar8 = 0;
+          emit_bits(entropy,uVar11,size);
+          iVar7 = 0;
         }
       }
-      lVar14 = lVar14 + 1;
-    } while (lVar14 <= iVar2);
-    if ((0 < iVar8) && (ppVar4->EOBRUN = ppVar4->EOBRUN + 1, ppVar4->EOBRUN == 0x7fff)) {
-      emit_eobrun(ppVar4);
+      lVar12 = lVar12 + 1;
+    } while (lVar12 <= iVar2);
+    if ((0 < iVar7) && (entropy->EOBRUN = entropy->EOBRUN + 1, entropy->EOBRUN == 0x7fff)) {
+      emit_eobrun(entropy);
     }
   }
-  param_1->dest->next_output_byte = ppVar4->next_output_byte;
-  param_1->dest->free_in_buffer = ppVar4->free_in_buffer;
-  uVar13 = param_1->restart_interval;
-  if (uVar13 != 0) {
-    uVar11 = ppVar4->restarts_to_go;
-    if (ppVar4->restarts_to_go == 0) {
-      ppVar4->next_restart_num = ppVar4->next_restart_num + 1U & 7;
-      uVar11 = uVar13;
+  cinfo->dest->next_output_byte = entropy->next_output_byte;
+  cinfo->dest->free_in_buffer = entropy->free_in_buffer;
+  uVar11 = cinfo->restart_interval;
+  if (uVar11 != 0) {
+    uVar9 = entropy->restarts_to_go;
+    if (entropy->restarts_to_go == 0) {
+      entropy->next_restart_num = entropy->next_restart_num + 1U & 7;
+      uVar9 = uVar11;
     }
-    ppVar4->restarts_to_go = uVar11 - 1;
+    entropy->restarts_to_go = uVar9 - 1;
   }
   return '\x01';
 }
@@ -545,40 +545,40 @@ uchar __cdecl encode_mcu_AC_first(jpeg_compress_struct *param_1,short (**param_2
 
 // 14386CBE0  encode_mcu_DC_refine  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:572)
 
-uchar __cdecl encode_mcu_DC_refine(jpeg_compress_struct *param_1,short (**param_2) [64])
+uchar __cdecl encode_mcu_DC_refine(jpeg_compress_struct *cinfo,short (**MCU_data) [64])
 
 {
   int iVar1;
   uint uVar2;
-  phuff_entropy_encoder *ppVar3;
-  uint uVar4;
-  int iVar5;
+  phuff_entropy_encoder *entropy;
+  uint uVar3;
+  int iVar4;
   
-  ppVar3 = (phuff_entropy_encoder *)param_1->entropy;
-  iVar1 = param_1->Al;
-  ppVar3->next_output_byte = param_1->dest->next_output_byte;
-  ppVar3->free_in_buffer = param_1->dest->free_in_buffer;
-  if ((param_1->restart_interval != 0) && (ppVar3->restarts_to_go == 0)) {
-    emit_restart(ppVar3,ppVar3->next_restart_num);
+  entropy = (phuff_entropy_encoder *)cinfo->entropy;
+  iVar1 = cinfo->Al;
+  entropy->next_output_byte = cinfo->dest->next_output_byte;
+  entropy->free_in_buffer = cinfo->dest->free_in_buffer;
+  if ((cinfo->restart_interval != 0) && (entropy->restarts_to_go == 0)) {
+    emit_restart(entropy,entropy->next_restart_num);
   }
-  iVar5 = 0;
-  if (0 < param_1->blocks_in_MCU) {
+  iVar4 = 0;
+  if (0 < cinfo->blocks_in_MCU) {
     do {
-      emit_bits(ppVar3,(int)((**param_2)[0] >> ((byte)iVar1 & 0x1f)),1);
-      iVar5 = iVar5 + 1;
-      param_2 = param_2 + 1;
-    } while (iVar5 < param_1->blocks_in_MCU);
+      emit_bits(entropy,(int)((**MCU_data)[0] >> ((byte)iVar1 & 0x1f)),1);
+      iVar4 = iVar4 + 1;
+      MCU_data = MCU_data + 1;
+    } while (iVar4 < cinfo->blocks_in_MCU);
   }
-  param_1->dest->next_output_byte = ppVar3->next_output_byte;
-  param_1->dest->free_in_buffer = ppVar3->free_in_buffer;
-  uVar2 = param_1->restart_interval;
+  cinfo->dest->next_output_byte = entropy->next_output_byte;
+  cinfo->dest->free_in_buffer = entropy->free_in_buffer;
+  uVar2 = cinfo->restart_interval;
   if (uVar2 != 0) {
-    uVar4 = ppVar3->restarts_to_go;
-    if (ppVar3->restarts_to_go == 0) {
-      ppVar3->next_restart_num = ppVar3->next_restart_num + 1U & 7;
-      uVar4 = uVar2;
+    uVar3 = entropy->restarts_to_go;
+    if (entropy->restarts_to_go == 0) {
+      entropy->next_restart_num = entropy->next_restart_num + 1U & 7;
+      uVar3 = uVar2;
     }
-    ppVar3->restarts_to_go = uVar4 - 1;
+    entropy->restarts_to_go = uVar3 - 1;
   }
   return '\x01';
 }
@@ -589,22 +589,22 @@ uchar __cdecl encode_mcu_DC_refine(jpeg_compress_struct *param_1,short (**param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar __cdecl encode_mcu_AC_refine(jpeg_compress_struct *param_1,short (**param_2) [64])
+uchar __cdecl encode_mcu_AC_refine(jpeg_compress_struct *cinfo,short (**MCU_data) [64])
 
 {
-  phuff_entropy_encoder *ppVar1;
+  phuff_entropy_encoder *entropy;
+  int iVar1;
   int iVar2;
-  int iVar3;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  int iVar6;
-  longlong lVar7;
-  int iVar8;
-  longlong lVar9;
+  int iVar5;
+  longlong lVar6;
+  int iVar7;
+  longlong lVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  char *pcVar13;
+  char *bufstart;
   undefined1 auStack_188 [32];
   short (*local_168) [64];
   longlong local_160;
@@ -615,112 +615,112 @@ uchar __cdecl encode_mcu_AC_refine(jpeg_compress_struct *param_1,short (**param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_188;
-  ppVar1 = (phuff_entropy_encoder *)param_1->entropy;
-  lVar7 = (longlong)param_1->Se;
-  iVar8 = param_1->Al;
-  ppVar1->next_output_byte = param_1->dest->next_output_byte;
-  ppVar1->free_in_buffer = param_1->dest->free_in_buffer;
-  local_158 = ppVar1;
-  local_148 = param_1;
-  if ((param_1->restart_interval != 0) && (ppVar1->restarts_to_go == 0)) {
-    emit_restart(ppVar1,ppVar1->next_restart_num);
+  entropy = (phuff_entropy_encoder *)cinfo->entropy;
+  lVar6 = (longlong)cinfo->Se;
+  iVar7 = cinfo->Al;
+  entropy->next_output_byte = cinfo->dest->next_output_byte;
+  entropy->free_in_buffer = cinfo->dest->free_in_buffer;
+  local_158 = entropy;
+  local_148 = cinfo;
+  if ((cinfo->restart_interval != 0) && (entropy->restarts_to_go == 0)) {
+    emit_restart(entropy,entropy->next_restart_num);
   }
-  local_168 = *param_2;
-  uVar11 = (ulonglong)param_1->Ss;
-  uVar12 = uVar11;
-  iVar2 = 0;
-  for (uVar10 = uVar11; (longlong)uVar10 <= lVar7; uVar10 = uVar10 + 1) {
-    iVar6 = (int)(*local_168)[*(int *)(&jpeg_natural_order + uVar10 * 4)];
-    if ((*local_168)[*(int *)(&jpeg_natural_order + uVar10 * 4)] < 0) {
-      iVar6 = -iVar6;
+  local_168 = *MCU_data;
+  uVar10 = (ulonglong)cinfo->Ss;
+  uVar11 = uVar10;
+  iVar1 = 0;
+  for (uVar9 = uVar10; (longlong)uVar9 <= lVar6; uVar9 = uVar9 + 1) {
+    iVar5 = (int)(*local_168)[*(int *)(&jpeg_natural_order + uVar9 * 4)];
+    if ((*local_168)[*(int *)(&jpeg_natural_order + uVar9 * 4)] < 0) {
+      iVar5 = -iVar5;
     }
-    iVar6 = iVar6 >> ((byte)iVar8 & 0x1f);
-    aiStack_138[uVar10] = iVar6;
-    iVar3 = (int)uVar12;
-    if (iVar6 != 1) {
-      iVar3 = iVar2;
+    iVar5 = iVar5 >> ((byte)iVar7 & 0x1f);
+    aiStack_138[uVar9] = iVar5;
+    iVar2 = (int)uVar11;
+    if (iVar5 != 1) {
+      iVar2 = iVar1;
     }
-    uVar12 = (ulonglong)((int)uVar12 + 1);
-    ppVar1 = local_158;
-    iVar2 = iVar3;
+    uVar11 = (ulonglong)((int)uVar11 + 1);
+    entropy = local_158;
+    iVar1 = iVar2;
   }
-  iVar8 = 0;
-  pcVar13 = ppVar1->bit_buffer + ppVar1->BE;
-  uVar10 = 0;
-  if ((longlong)uVar11 <= lVar7) {
-    lVar9 = 0;
-    local_160 = lVar7;
-    local_150 = uVar11;
+  iVar7 = 0;
+  bufstart = entropy->bit_buffer + entropy->BE;
+  uVar9 = 0;
+  if ((longlong)uVar10 <= lVar6) {
+    lVar8 = 0;
+    local_160 = lVar6;
+    local_150 = uVar10;
     do {
-      iVar6 = aiStack_138[uVar11];
-      if (iVar6 == 0) {
-        iVar8 = iVar8 + 1;
-        lVar9 = lVar9 + 1;
+      iVar5 = aiStack_138[uVar10];
+      if (iVar5 == 0) {
+        iVar7 = iVar7 + 1;
+        lVar8 = lVar8 + 1;
       }
       else {
-        while ((uVar5 = (uint)uVar10, 0xf < lVar9 &&
-               (lVar7 = local_160, (longlong)uVar11 <= (longlong)iVar2))) {
-          emit_eobrun(ppVar1);
-          if (ppVar1->gather_statistics == '\0') {
-            emit_bits(ppVar1,ppVar1->derived_tbls[ppVar1->ac_tbl_no]->ehufco[0xf0],
-                      (int)ppVar1->derived_tbls[ppVar1->ac_tbl_no]->ehufsi[0xf0]);
+        while ((uVar4 = (uint)uVar9, 0xf < lVar8 &&
+               (lVar6 = local_160, (longlong)uVar10 <= (longlong)iVar1))) {
+          emit_eobrun(entropy);
+          if (entropy->gather_statistics == '\0') {
+            emit_bits(entropy,entropy->derived_tbls[entropy->ac_tbl_no]->ehufco[0xf0],
+                      (int)entropy->derived_tbls[entropy->ac_tbl_no]->ehufsi[0xf0]);
           }
           else {
-            ppVar1->count_ptrs[ppVar1->ac_tbl_no][0xf0] =
-                 ppVar1->count_ptrs[ppVar1->ac_tbl_no][0xf0] + 1;
+            entropy->count_ptrs[entropy->ac_tbl_no][0xf0] =
+                 entropy->count_ptrs[entropy->ac_tbl_no][0xf0] + 1;
           }
-          iVar8 = iVar8 + -0x10;
-          lVar9 = lVar9 + -0x10;
-          emit_buffered_bits(ppVar1,pcVar13,uVar5);
-          pcVar13 = ppVar1->bit_buffer;
-          uVar10 = 0;
-          lVar7 = local_160;
+          iVar7 = iVar7 + -0x10;
+          lVar8 = lVar8 + -0x10;
+          emit_buffered_bits(entropy,bufstart,uVar4);
+          bufstart = entropy->bit_buffer;
+          uVar9 = 0;
+          lVar6 = local_160;
         }
-        if (iVar6 < 2) {
-          emit_eobrun(ppVar1);
-          if (ppVar1->gather_statistics == '\0') {
-            emit_bits(ppVar1,ppVar1->derived_tbls[ppVar1->ac_tbl_no]->ehufco[lVar9 * 0x10 + 1],
-                      (int)ppVar1->derived_tbls[ppVar1->ac_tbl_no]->ehufsi[lVar9 * 0x10 + 1]);
+        if (iVar5 < 2) {
+          emit_eobrun(entropy);
+          if (entropy->gather_statistics == '\0') {
+            emit_bits(entropy,entropy->derived_tbls[entropy->ac_tbl_no]->ehufco[lVar8 * 0x10 + 1],
+                      (int)entropy->derived_tbls[entropy->ac_tbl_no]->ehufsi[lVar8 * 0x10 + 1]);
           }
           else {
-            ppVar1->count_ptrs[ppVar1->ac_tbl_no][lVar9 * 0x10 + 1] =
-                 ppVar1->count_ptrs[ppVar1->ac_tbl_no][lVar9 * 0x10 + 1] + 1;
+            entropy->count_ptrs[entropy->ac_tbl_no][lVar8 * 0x10 + 1] =
+                 entropy->count_ptrs[entropy->ac_tbl_no][lVar8 * 0x10 + 1] + 1;
           }
-          emit_bits(ppVar1,(uint)((ushort)~(*local_168)[*(int *)(&jpeg_natural_order + uVar11 * 4)]
-                                 >> 0xf),1);
-          emit_buffered_bits(ppVar1,pcVar13,uVar5);
-          pcVar13 = ppVar1->bit_buffer;
-          uVar10 = 0;
-          iVar8 = 0;
-          lVar9 = 0;
-          lVar7 = local_160;
+          emit_bits(entropy,(uint)((ushort)~(*local_168)[*(int *)(&jpeg_natural_order + uVar10 * 4)]
+                                  >> 0xf),1);
+          emit_buffered_bits(entropy,bufstart,uVar4);
+          bufstart = entropy->bit_buffer;
+          uVar9 = 0;
+          iVar7 = 0;
+          lVar8 = 0;
+          lVar6 = local_160;
         }
         else {
-          pcVar13[uVar10] = (byte)iVar6 & 1;
-          uVar10 = (ulonglong)(uVar5 + 1);
+          bufstart[uVar9] = (byte)iVar5 & 1;
+          uVar9 = (ulonglong)(uVar4 + 1);
         }
       }
-      uVar11 = uVar11 + 1;
-    } while ((longlong)uVar11 <= lVar7);
-    if ((0 < iVar8) || ((int)uVar10 != 0)) {
-      ppVar1->EOBRUN = ppVar1->EOBRUN + 1;
-      uVar5 = ppVar1->BE + (int)uVar10;
-      ppVar1->BE = uVar5;
-      if ((ppVar1->EOBRUN == 0x7fff) || (0x3a9 < uVar5)) {
-        emit_eobrun(ppVar1);
+      uVar10 = uVar10 + 1;
+    } while ((longlong)uVar10 <= lVar6);
+    if ((0 < iVar7) || ((int)uVar9 != 0)) {
+      entropy->EOBRUN = entropy->EOBRUN + 1;
+      uVar4 = entropy->BE + (int)uVar9;
+      entropy->BE = uVar4;
+      if ((entropy->EOBRUN == 0x7fff) || (0x3a9 < uVar4)) {
+        emit_eobrun(entropy);
       }
     }
   }
-  local_148->dest->next_output_byte = ppVar1->next_output_byte;
-  local_148->dest->free_in_buffer = ppVar1->free_in_buffer;
-  uVar5 = local_148->restart_interval;
-  if (uVar5 != 0) {
-    uVar4 = ppVar1->restarts_to_go;
-    if (ppVar1->restarts_to_go == 0) {
-      ppVar1->next_restart_num = ppVar1->next_restart_num + 1U & 7;
-      uVar4 = uVar5;
+  local_148->dest->next_output_byte = entropy->next_output_byte;
+  local_148->dest->free_in_buffer = entropy->free_in_buffer;
+  uVar4 = local_148->restart_interval;
+  if (uVar4 != 0) {
+    uVar3 = entropy->restarts_to_go;
+    if (entropy->restarts_to_go == 0) {
+      entropy->next_restart_num = entropy->next_restart_num + 1U & 7;
+      uVar3 = uVar4;
     }
-    ppVar1->restarts_to_go = uVar4 - 1;
+    entropy->restarts_to_go = uVar3 - 1;
   }
   return '\x01';
 }
@@ -728,77 +728,77 @@ uchar __cdecl encode_mcu_AC_refine(jpeg_compress_struct *param_1,short (**param_
 
 // 14386CE30  finish_pass_phuff  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:747)
 
-void __cdecl finish_pass_phuff(jpeg_compress_struct *param_1)
+void __cdecl finish_pass_phuff(jpeg_compress_struct *cinfo)
 
 {
-  phuff_entropy_encoder *ppVar1;
+  phuff_entropy_encoder *entropy;
   
-  ppVar1 = (phuff_entropy_encoder *)param_1->entropy;
-  ppVar1->next_output_byte = param_1->dest->next_output_byte;
-  ppVar1->free_in_buffer = param_1->dest->free_in_buffer;
-  emit_eobrun(ppVar1);
-  emit_bits(ppVar1,0x7f,7);
-  ppVar1->put_buffer = 0;
-  ppVar1->put_bits = 0;
-  param_1->dest->next_output_byte = ppVar1->next_output_byte;
-  param_1->dest->free_in_buffer = ppVar1->free_in_buffer;
+  entropy = (phuff_entropy_encoder *)cinfo->entropy;
+  entropy->next_output_byte = cinfo->dest->next_output_byte;
+  entropy->free_in_buffer = cinfo->dest->free_in_buffer;
+  emit_eobrun(entropy);
+  emit_bits(entropy,0x7f,7);
+  entropy->put_buffer = 0;
+  entropy->put_bits = 0;
+  cinfo->dest->next_output_byte = entropy->next_output_byte;
+  cinfo->dest->free_in_buffer = entropy->free_in_buffer;
   return;
 }
 
 
 // 14386CD10  finish_pass_gather_phuff  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:768)
 
-void __cdecl finish_pass_gather_phuff(jpeg_compress_struct *param_1)
+void __cdecl finish_pass_gather_phuff(jpeg_compress_struct *cinfo)
 
 {
   int iVar1;
-  phuff_entropy_encoder *ppVar2;
-  longlong lVar3;
-  JHUFF_TBL *pJVar4;
-  int iVar5;
-  longlong lVar6;
-  jpeg_component_info **ppjVar7;
-  int iVar8;
+  phuff_entropy_encoder *entropy;
+  longlong lVar2;
+  JHUFF_TBL *htbl;
+  int iVar3;
+  longlong lVar4;
+  jpeg_component_info **ppjVar5;
+  int iVar6;
   char local_res8 [8];
   
-  ppVar2 = (phuff_entropy_encoder *)param_1->entropy;
-  emit_eobrun(ppVar2);
-  iVar1 = param_1->Ss;
-  iVar8 = 0;
+  entropy = (phuff_entropy_encoder *)cinfo->entropy;
+  emit_eobrun(entropy);
+  iVar1 = cinfo->Ss;
+  iVar6 = 0;
   local_res8[0] = '\0';
   local_res8[1] = '\0';
   local_res8[2] = '\0';
   local_res8[3] = '\0';
-  if (0 < param_1->comps_in_scan) {
-    ppjVar7 = param_1->cur_comp_info;
+  if (0 < cinfo->comps_in_scan) {
+    ppjVar5 = cinfo->cur_comp_info;
     do {
       if (iVar1 == 0) {
-        if (param_1->Ah == 0) {
-          iVar5 = (*ppjVar7)->dc_tbl_no;
+        if (cinfo->Ah == 0) {
+          iVar3 = (*ppjVar5)->dc_tbl_no;
           goto LAB_14386cd80;
         }
       }
       else {
-        iVar5 = (*ppjVar7)->ac_tbl_no;
+        iVar3 = (*ppjVar5)->ac_tbl_no;
 LAB_14386cd80:
-        lVar6 = (longlong)iVar5;
-        if (local_res8[lVar6] == '\0') {
-          lVar3 = 0x90;
+        lVar4 = (longlong)iVar3;
+        if (local_res8[lVar4] == '\0') {
+          lVar2 = 0x90;
           if (iVar1 != 0) {
-            lVar3 = 0xb0;
+            lVar2 = 0xb0;
           }
-          pJVar4 = *(JHUFF_TBL **)((longlong)param_1->quant_tbl_ptrs + lVar6 * 8 + lVar3 + -0x70);
-          if (pJVar4 == (JHUFF_TBL *)0x0) {
-            pJVar4 = jpeg_alloc_huff_table((jpeg_common_struct *)param_1);
-            *(JHUFF_TBL **)((longlong)param_1->quant_tbl_ptrs + lVar6 * 8 + lVar3 + -0x70) = pJVar4;
+          htbl = *(JHUFF_TBL **)((longlong)cinfo->quant_tbl_ptrs + lVar4 * 8 + lVar2 + -0x70);
+          if (htbl == (JHUFF_TBL *)0x0) {
+            htbl = jpeg_alloc_huff_table((jpeg_common_struct *)cinfo);
+            *(JHUFF_TBL **)((longlong)cinfo->quant_tbl_ptrs + lVar4 * 8 + lVar2 + -0x70) = htbl;
           }
-          jpeg_gen_optimal_table(param_1,pJVar4,ppVar2->count_ptrs[lVar6]);
-          local_res8[lVar6] = '\x01';
+          jpeg_gen_optimal_table(cinfo,htbl,entropy->count_ptrs[lVar4]);
+          local_res8[lVar4] = '\x01';
         }
       }
-      iVar8 = iVar8 + 1;
-      ppjVar7 = ppjVar7 + 1;
-    } while (iVar8 < param_1->comps_in_scan);
+      iVar6 = iVar6 + 1;
+      ppjVar5 = ppjVar5 + 1;
+    } while (iVar6 < cinfo->comps_in_scan);
   }
   return;
 }
@@ -806,13 +806,13 @@ LAB_14386cd80:
 
 // 14386CEC0  jinit_phuff_encoder  (<external>/workspace/iw8/code_source/libs/libjpeg/jcphuff.c:815)
 
-void __cdecl jinit_phuff_encoder(jpeg_compress_struct *param_1)
+void __cdecl jinit_phuff_encoder(jpeg_compress_struct *cinfo)
 
 {
   jpeg_entropy_encoder *pjVar1;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0xb0);
-  param_1->entropy = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0xb0);
+  cinfo->entropy = pjVar1;
   pjVar1->start_pass = start_pass_phuff;
   pjVar1[4].finish_pass = (_func___cdecl_void_jpeg_compress_struct_ptr *)0x0;
   pjVar1[6].start_pass = (_func___cdecl_void_jpeg_compress_struct_ptr_uchar *)0x0;

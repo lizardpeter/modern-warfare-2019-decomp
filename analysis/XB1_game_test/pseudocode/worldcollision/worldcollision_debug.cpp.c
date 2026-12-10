@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 WorldCollision_Debug_DrawString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5)
+          (ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor)
 
 {
   dvar_t *pdVar1;
@@ -28,8 +28,8 @@ WorldCollision_Debug_DrawString
   float fVar3;
   float fVar4;
   
-  if ((0.0 < param_3) && (param_3 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2,param_3,param_4,param_5,0,1,6.0,0);
+  if ((0.0 < y) && (y < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x,y,string,setColor,0,1,6.0,0);
   }
   pdVar2 = DVARBOOL_worldCollision_debugDump;
   if (DVARBOOL_worldCollision_debugDump != (dvar_t *)0x0) {
@@ -44,12 +44,12 @@ WorldCollision_Debug_DrawString
       }
       Dvar_CheckFrontendServerThread(DVARINT_worldCollision_debugDisplayOffsetX);
       fVar3 = (float)(pdVar1->current).integer + 8.0;
-      if (fVar3 < param_2) {
+      if (fVar3 < x) {
         fVar4 = -6.0;
         do {
           Com_Printf(0xe," ");
-          param_2 = param_2 + fVar4;
-        } while (fVar3 < param_2);
+          x = x + fVar4;
+        } while (fVar3 < x);
       }
       Com_Printf(0xe,"%s");
       Com_Printf(0xe,"\n");
@@ -69,8 +69,8 @@ WorldCollision_Debug_DrawString
 
 void __cdecl
 WorldCollision_Debug_DrawShapeListShapeSummary
-          (ScreenPlacement *param_1,float *param_2,float *param_3,HavokPhysicsShapeList *param_4,
-          int param_5,hknpShape *param_6)
+          (ScreenPlacement *scrPlace,float *x,float *y,HavokPhysicsShapeList *shapeList,int shapeIdx
+          ,hknpShape *inShape)
 
 {
   int iVar1;
@@ -80,23 +80,23 @@ WorldCollision_Debug_DrawShapeListShapeSummary
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_6 == (hknpShape *)0x0) {
-    param_6 = Physics_GetShapeFromShapeList(param_4,param_5);
+  if (inShape == (hknpShape *)0x0) {
+    inShape = Physics_GetShapeFromShapeList(shapeList,shapeIdx);
   }
-  iVar1 = Physics_GetNumShapeNamesInShapeList(param_4);
-  if (param_5 < iVar1) {
-    Physics_GetShapeNameFromShapeList(param_4,param_5);
+  iVar1 = Physics_GetNumShapeNamesInShapeList(shapeList);
+  if (shapeIdx < iVar1) {
+    Physics_GetShapeNameFromShapeList(shapeList,shapeIdx);
   }
-  if (param_6 == (hknpShape *)0x0) {
+  if (inShape == (hknpShape *)0x0) {
     Com_sprintf<256>(&local_158,"%i: NULL Shape - check iwmap errors %s");
-    WorldCollision_Debug_DrawString(param_1,*param_2,*param_3,local_158,&colorWhite);
+    WorldCollision_Debug_DrawString(scrPlace,*x,*y,local_158,&colorWhite);
   }
   else {
-    Physics_GetContentsFromShapeList(param_4,param_5);
-    Physics_GetShapeTypeName(param_6);
-    iVar1 = Physics_GetShapeVertCountFromShapeList(param_4,param_5);
-    Physics_GetShapeTriCountFromShapeList(param_4,param_5);
-    iVar2 = Physics_GetShapeConvexCountFromShapeList(param_4,param_5);
+    Physics_GetContentsFromShapeList(shapeList,shapeIdx);
+    Physics_GetShapeTypeName(inShape);
+    iVar1 = Physics_GetShapeVertCountFromShapeList(shapeList,shapeIdx);
+    Physics_GetShapeTriCountFromShapeList(shapeList,shapeIdx);
+    iVar2 = Physics_GetShapeConvexCountFromShapeList(shapeList,shapeIdx);
     if (iVar1 < 1) {
       if (iVar2 < 1) {
         Com_sprintf<256>(&local_158,"%i: contents:%8x type:%s %s");
@@ -111,9 +111,9 @@ WorldCollision_Debug_DrawShapeListShapeSummary
     else {
       Com_sprintf<256>(&local_158,"%i: contents:%8x type:%s verts:%i tris:%i convex:%i %s");
     }
-    WorldCollision_Debug_DrawString(param_1,*param_2,*param_3,local_158,&colorWhite);
+    WorldCollision_Debug_DrawString(scrPlace,*x,*y,local_158,&colorWhite);
   }
-  *param_3 = *param_3 + 6.0;
+  *y = *y + 6.0;
   return;
 }
 
@@ -125,8 +125,7 @@ WorldCollision_Debug_DrawShapeListShapeSummary
 
 void __cdecl
 WorldCollision_Debug_DrawSummary
-          (ScreenPlacement *param_1,float *param_2,float *param_3,int param_4,char *param_5,
-          uint param_6)
+          (ScreenPlacement *scrPlace,float *x,float *y,int shapeCount,char *name,uint memorySize)
 
 {
   undefined1 auStackY_158 [32];
@@ -135,8 +134,8 @@ WorldCollision_Debug_DrawSummary
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
   Com_sprintf<256>(&local_128,"%i %s Shape List Shapes - %i bytes");
-  WorldCollision_Debug_DrawString(param_1,*param_2,*param_3,local_128,&colorWhite);
-  *param_3 = *param_3 + 6.0;
+  WorldCollision_Debug_DrawString(scrPlace,*x,*y,local_128,&colorWhite);
+  *y = *y + 6.0;
   return;
 }
 
@@ -148,38 +147,38 @@ WorldCollision_Debug_DrawSummary
 
 void __cdecl
 WorldCollision_Debug_DrawShapeList
-          (ScreenPlacement *param_1,float *param_2,float *param_3,HavokPhysicsShapeList *param_4,
-          char *param_5,uint param_6)
+          (ScreenPlacement *scrPlace,float *x,float *y,HavokPhysicsShapeList *shapeList,char *name,
+          uint memorySize)
 
 {
-  int iVar1;
-  int iVar2;
-  float fVar3;
+  int shapeCount;
+  int shapeIdx;
+  float fVar1;
   undefined1 auStackY_178 [32];
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_4 == (HavokPhysicsShapeList *)0x0) {
+  if (shapeList == (HavokPhysicsShapeList *)0x0) {
     Com_sprintf<256>(&local_148,"No %s Shape List");
-    WorldCollision_Debug_DrawString(param_1,*param_2,*param_3,local_148,&colorWhite);
-    *param_3 = *param_3 + 6.0;
+    WorldCollision_Debug_DrawString(scrPlace,*x,*y,local_148,&colorWhite);
+    *y = *y + 6.0;
   }
   else {
-    iVar1 = Physics_GetNumShapesInShapeList(param_4);
-    WorldCollision_Debug_DrawSummary(param_1,param_2,param_3,iVar1,param_5,param_6);
-    fVar3 = *param_2 + 6.0;
-    iVar2 = 0;
-    *param_2 = fVar3;
-    if (0 < iVar1) {
+    shapeCount = Physics_GetNumShapesInShapeList(shapeList);
+    WorldCollision_Debug_DrawSummary(scrPlace,x,y,shapeCount,name,memorySize);
+    fVar1 = *x + 6.0;
+    shapeIdx = 0;
+    *x = fVar1;
+    if (0 < shapeCount) {
       do {
         WorldCollision_Debug_DrawShapeListShapeSummary
-                  (param_1,param_2,param_3,param_4,iVar2,(hknpShape *)0x0);
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < iVar1);
-      fVar3 = *param_2;
+                  (scrPlace,x,y,shapeList,shapeIdx,(hknpShape *)0x0);
+        shapeIdx = shapeIdx + 1;
+      } while (shapeIdx < shapeCount);
+      fVar1 = *x;
     }
-    *param_2 = fVar3 - 6.0;
+    *x = fVar1 - 6.0;
   }
   return;
 }
@@ -187,36 +186,36 @@ WorldCollision_Debug_DrawShapeList
 
 // 1418B6340  WorldCollision_Debug_Draw_GetTileColor  (worldcollision/worldcollision_debug.cpp:238)
 
-void __cdecl WorldCollision_Debug_Draw_GetTileColor(int param_1,vec4_t *param_2)
+void __cdecl WorldCollision_Debug_Draw_GetTileColor(int tileIdx,vec4_t *color)
 
 {
   uint uVar1;
   
-  if (g_worldCollision_CollisionTiles[param_1] == (CollisionTile *)0x0) {
+  if (g_worldCollision_CollisionTiles[tileIdx] == (CollisionTile *)0x0) {
     uVar1 = 0;
   }
   else {
-    uVar1 = g_worldCollision_CollisionTiles[param_1]->havokTileShapeDataSize;
+    uVar1 = g_worldCollision_CollisionTiles[tileIdx]->havokTileShapeDataSize;
   }
-  param_2->v[0] = 0.0;
-  param_2->v[1] = 0.5;
-  param_2->v[2] = 0.0;
+  color->v[0] = 0.0;
+  color->v[1] = 0.5;
+  color->v[2] = 0.0;
   if (0x700000 < uVar1) {
-    param_2->v[0] = 1.0;
-    param_2->v[1] = 0.0;
-    param_2->v[2] = 0.0;
+    color->v[0] = 1.0;
+    color->v[1] = 0.0;
+    color->v[2] = 0.0;
     return;
   }
   if (6606028.5 < (float)(int)uVar1) {
-    param_2->v[0] = 1.0;
-    param_2->v[1] = 1.0;
-    param_2->v[2] = 0.0;
+    color->v[0] = 1.0;
+    color->v[1] = 1.0;
+    color->v[2] = 0.0;
     return;
   }
   if (5505024.0 < (float)(int)uVar1) {
-    param_2->v[0] = 0.0;
-    param_2->v[1] = 1.0;
-    param_2->v[2] = 0.0;
+    color->v[0] = 0.0;
+    color->v[1] = 1.0;
+    color->v[2] = 0.0;
   }
   return;
 }
@@ -252,107 +251,106 @@ void __cdecl WorldCollision_Debug_Draw_GetTileColor(int param_1,vec4_t *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl
-WorldCollision_Debug_DrawTileMap(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl WorldCollision_Debug_DrawTileMap(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
-  uint uVar1;
-  HavokPhysicsShapeList *pHVar2;
-  int iVar3;
-  cg_t *pcVar4;
-  char *pcVar5;
+  uint shapeIdx;
+  HavokPhysicsShapeList *shapeList;
+  int iVar1;
+  cg_t *pcVar2;
+  char *pcVar3;
+  uint uVar4;
+  RefdefViewOrg *pRVar5;
   uint uVar6;
-  RefdefViewOrg *pRVar7;
-  uint uVar8;
-  float fVar9;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
   float fVar10;
-  undefined1 auVar11 [64];
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
+  undefined1 auVar14 [64];
   float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
   undefined1 auStackY_168 [32];
   vec4_t local_e8;
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_168;
-  pcVar4 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  if (pcVar4 != (cg_t *)0x0) {
-    pcVar5 = va("World Collision Budget is %iMB per tile.  Numbers below in MB");
-    WorldCollision_Debug_DrawString(param_1,*param_2,*param_3,pcVar5,&colorWhite);
-    fVar15 = *param_3;
-    auVar16 = ZEXT464(0x43c00000);
-    *param_3 = fVar15 + 6.0;
-    UI_FillRect(param_1,*param_2,fVar15 + 6.0,384.0,384.0,1,1,&colorBlack);
-    fVar17 = 192.0;
-    fVar15 = 1.0;
-    if (pcVar4->compassMapMaterial != (Material *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+  if (pcVar2 != (cg_t *)0x0) {
+    pcVar3 = va("World Collision Budget is %iMB per tile.  Numbers below in MB");
+    WorldCollision_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+    fVar13 = *y;
+    auVar14 = ZEXT464(0x43c00000);
+    *y = fVar13 + 6.0;
+    UI_FillRect(scrPlace,*x,fVar13 + 6.0,384.0,384.0,1,1,&colorBlack);
+    fVar15 = 192.0;
+    fVar13 = 1.0;
+    if (pcVar2->compassMapMaterial != (Material *)0x0) {
       CL_DrawRotatedStretchPicWithoutSplitScreenScaling
-                (param_1,(pcVar4->compassMapUpperLeft).v[0] * 0.0014648438 + 192.0 + *param_2,
-                 (192.0 - (pcVar4->compassMapUpperLeft).v[1] * 0.0014648438) + *param_3,
-                 (pcVar4->compassMapWorldSize).v[0] * 0.0014648438,
-                 (pcVar4->compassMapWorldSize).v[1] * 0.0014648438,1,1,0.0,0.0,1.0,1.0,0.0,false,
-                 &colorWhite,pcVar4->compassMapMaterial);
+                (scrPlace,(pcVar2->compassMapUpperLeft).v[0] * 0.0014648438 + 192.0 + *x,
+                 (192.0 - (pcVar2->compassMapUpperLeft).v[1] * 0.0014648438) + *y,
+                 (pcVar2->compassMapWorldSize).v[0] * 0.0014648438,
+                 (pcVar2->compassMapWorldSize).v[1] * 0.0014648438,1,1,0.0,0.0,1.0,1.0,0.0,false,
+                 &colorWhite,pcVar2->compassMapMaterial);
     }
-    fVar9 = 12.0;
-    fVar14 = 0.3;
-    fVar10 = 0.5;
-    auVar11 = ZEXT464(0x41300000);
-    uVar8 = 0;
+    fVar7 = 12.0;
+    fVar12 = 0.3;
+    fVar8 = 0.5;
+    auVar9 = ZEXT464(0x41300000);
     uVar6 = 0;
+    uVar4 = 0;
     do {
-      pHVar2 = g_worldCollision_WorldShapeList;
-      fVar12 = (float)(uVar6 & 0x1f) * fVar9 + *param_2;
-      fVar13 = (float)(0x1f - (uVar6 >> 5)) * fVar9 + *param_3;
+      shapeList = g_worldCollision_WorldShapeList;
+      fVar10 = (float)(uVar4 & 0x1f) * fVar7 + *x;
+      fVar11 = (float)(0x1f - (uVar4 >> 5)) * fVar7 + *y;
       if ((g_worldCollision_WorldShapeList != (HavokPhysicsShapeList *)0x0) &&
-         (g_worldCollision_CollisionTiles[(int)uVar6] != (CollisionTile *)0x0)) {
-        uVar1 = g_worldCollision_CollisionTiles[(int)uVar6]->worldCollisionShapeIdx;
-        iVar3 = Physics_GetNumVertCountsInShapeList(g_worldCollision_WorldShapeList);
-        if (((int)uVar1 < iVar3) &&
-           (iVar3 = Physics_GetShapeVertCountFromShapeList(pHVar2,uVar1), iVar3 != 0)) {
-          local_e8.v[3] = fVar14;
-          WorldCollision_Debug_Draw_GetTileColor(uVar6,&local_e8);
-          UI_FillRect(param_1,fVar12 + fVar10,fVar13 + fVar10,auVar11._0_4_,auVar11._0_4_,1,1,
-                      &local_e8);
+         (g_worldCollision_CollisionTiles[(int)uVar4] != (CollisionTile *)0x0)) {
+        shapeIdx = g_worldCollision_CollisionTiles[(int)uVar4]->worldCollisionShapeIdx;
+        iVar1 = Physics_GetNumVertCountsInShapeList(g_worldCollision_WorldShapeList);
+        if (((int)shapeIdx < iVar1) &&
+           (iVar1 = Physics_GetShapeVertCountFromShapeList(shapeList,shapeIdx), iVar1 != 0)) {
+          local_e8.v[3] = fVar12;
+          WorldCollision_Debug_Draw_GetTileColor(uVar4,&local_e8);
+          UI_FillRect(scrPlace,fVar10 + fVar8,fVar11 + fVar8,auVar9._0_4_,auVar9._0_4_,1,1,&local_e8
+                     );
         }
+      }
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < 0x400);
+    do {
+      fVar8 = (float)(uVar6 & 0x1f) * fVar7 + *x;
+      auVar9 = ZEXT464((uint)((float)(0x1f - (uVar6 >> 5)) * fVar7 + *y));
+      if ((g_worldCollision_CollisionTiles[(int)uVar6] != (CollisionTile *)0x0) &&
+         (g_worldCollision_CollisionTiles[(int)uVar6]->havokTileShapeDataSize != 0)) {
+        local_e8.v[3] = fVar13;
+        WorldCollision_Debug_Draw_GetTileColor(uVar6,&local_e8);
+        pcVar3 = va("%i");
+        WorldCollision_Debug_DrawString(scrPlace,fVar8,auVar9._0_4_,pcVar3,&local_e8);
       }
       uVar6 = uVar6 + 1;
     } while (uVar6 < 0x400);
-    do {
-      fVar10 = (float)(uVar8 & 0x1f) * fVar9 + *param_2;
-      auVar11 = ZEXT464((uint)((float)(0x1f - (uVar8 >> 5)) * fVar9 + *param_3));
-      if ((g_worldCollision_CollisionTiles[(int)uVar8] != (CollisionTile *)0x0) &&
-         (g_worldCollision_CollisionTiles[(int)uVar8]->havokTileShapeDataSize != 0)) {
-        local_e8.v[3] = fVar15;
-        WorldCollision_Debug_Draw_GetTileColor(uVar8,&local_e8);
-        pcVar5 = va("%i");
-        WorldCollision_Debug_DrawString(param_1,fVar10,auVar11._0_4_,pcVar5,&local_e8);
-      }
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < 0x400);
-    pcVar4 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    if (pcVar4 == (cg_t *)0xffffffffffff96d0) {
+    pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    if (pcVar2 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar6 = (pcVar4->refdef).view.refdefViewOrg_aab;
-    pRVar7 = &(pcVar4->refdef).view.org;
-    if (pRVar7 == (RefdefViewOrg *)0x0) {
+    uVar4 = (pcVar2->refdef).view.refdefViewOrg_aab;
+    pRVar5 = &(pcVar2->refdef).view.org;
+    if (pRVar5 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar8 = (uint)pRVar7 ^ uVar6;
-    uVar6 = (int)pcVar4 + 0x693cU ^ uVar6;
-    local_e8.v[0] = (float)((uVar8 + 2) * uVar8 ^ (uint)(pRVar7->org).v[0]);
-    local_e8.v[1] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pcVar4->refdef).view.org.org.v[1]);
-    UI_FillRect(param_1,(local_e8.v[0] * 0.00012207031 * fVar9 + fVar17 + *param_2) - 2.0,
-                ((fVar17 - local_e8.v[1] * 0.00012207031 * fVar9) + *param_3) - 2.0,4.0,4.0,1,1,
-                &colorBlue);
-    *param_3 = auVar16._0_4_ + *param_3;
+    uVar6 = (uint)pRVar5 ^ uVar4;
+    uVar4 = (int)pcVar2 + 0x693cU ^ uVar4;
+    local_e8.v[0] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar5->org).v[0]);
+    local_e8.v[1] = (float)((uVar4 + 2) * uVar4 ^ (uint)(pcVar2->refdef).view.org.org.v[1]);
+    UI_FillRect(scrPlace,(local_e8.v[0] * 0.00012207031 * fVar7 + fVar15 + *x) - 2.0,
+                ((fVar15 - local_e8.v[1] * 0.00012207031 * fVar7) + *y) - 2.0,4.0,4.0,1,1,&colorBlue
+               );
+    *y = auVar14._0_4_ + *y;
   }
   return;
 }
@@ -405,7 +403,7 @@ WorldCollision_Debug_DrawTileMap(ScreenPlacement *param_1,float *param_2,float *
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
+void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *scrPlace)
 
 {
   longlong lVar1;
@@ -416,19 +414,19 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   bool bVar6;
   cg_t *pcVar7;
   char *pcVar8;
-  vec4_t *pvVar9;
+  vec4_t *setColor;
+  playerState_s *ppVar9;
   playerState_s *ppVar10;
-  playerState_s *ppVar11;
-  CollisionTile **ppCVar12;
-  uint uVar13;
-  longlong lVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  undefined4 uVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [64];
-  float fVar21;
+  CollisionTile **ppCVar11;
+  uint uVar12;
+  longlong lVar13;
+  float fVar14;
+  undefined1 auVar15 [64];
+  undefined4 uVar16;
+  undefined1 auVar17 [64];
+  float fVar18;
+  undefined1 auVar19 [64];
+  float fVar20;
   undefined1 auStackY_308 [32];
   float local_2c8;
   float local_2c4;
@@ -453,7 +451,7 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   pdVar4 = DVARINT_worldCollision_debugDisplayOffsetY;
   local_2c8 = 8.0;
   local_2c4 = (float)(pdVar3->current).integer + 8.0;
-  auVar16 = ZEXT464((uint)local_2c4);
+  auVar15 = ZEXT464((uint)local_2c4);
   if (DVARINT_worldCollision_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -462,28 +460,28 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   Dvar_CheckFrontendServerThread(DVARINT_worldCollision_debugDisplayOffsetY);
   pdVar3 = DVARBOOL_worldCollision_DebugShowPlayerLoadedStatus;
   local_2c8 = (float)(pdVar4->current).integer + local_2c8;
-  auVar18 = ZEXT464((uint)local_2c8);
+  auVar17 = ZEXT464((uint)local_2c8);
   if (DVARBOOL_worldCollision_DebugShowPlayerLoadedStatus == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_worldCollision_DebugShowPlayerLoadedStatus);
-  fVar19 = 6.0;
-  ppVar11 = (playerState_s *)0x0;
+  fVar18 = 6.0;
+  ppVar10 = (playerState_s *)0x0;
   if ((pdVar3->current).enabled != false) {
     pcVar7 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    ppVar10 = &pcVar7->predictedPlayerState;
+    ppVar9 = &pcVar7->predictedPlayerState;
     if (pcVar7 == (cg_t *)0x0) {
-      ppVar10 = ppVar11;
+      ppVar9 = ppVar10;
     }
     local_2c8 = 9.18355e-41;
-    if (ppVar10 == (playerState_s *)0x0) {
+    if (ppVar9 == (playerState_s *)0x0) {
       bVar6 = false;
     }
     else {
       bVar6 = WorldCollision_IsCollisionReadyAt
-                        (PHYSICS_WORLD_ID_CLIENT0_FIRST,(vec2_t *)&ppVar10->origin,
+                        (PHYSICS_WORLD_ID_CLIENT0_FIRST,(vec2_t *)&ppVar9->origin,
                          (short *)&local_2c8);
     }
     pcVar8 = "World Collision Not Loaded at player location Grid %i, %i";
@@ -491,13 +489,13 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
       pcVar8 = "World Collision Loaded at player location: Grid %i, %i";
     }
     pcVar8 = va(pcVar8);
-    pvVar9 = &colorRed;
+    setColor = &colorRed;
     if (bVar6 != false) {
-      pvVar9 = &colorWhite;
+      setColor = &colorWhite;
     }
-    WorldCollision_Debug_DrawString(param_1,auVar16._0_4_,auVar18._0_4_,pcVar8,pvVar9);
-    local_2c8 = auVar18._0_4_ + fVar19;
-    auVar18 = ZEXT464((uint)local_2c8);
+    WorldCollision_Debug_DrawString(scrPlace,auVar15._0_4_,auVar17._0_4_,pcVar8,setColor);
+    local_2c8 = auVar17._0_4_ + fVar18;
+    auVar17 = ZEXT464((uint)local_2c8);
   }
   pdVar3 = DVARBOOL_worldCollision_DebugWorldShapeList;
   if (DVARBOOL_worldCollision_DebugWorldShapeList == (dvar_t *)0x0) {
@@ -508,10 +506,10 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   Dvar_CheckFrontendServerThread(DVARBOOL_worldCollision_DebugWorldShapeList);
   if ((pdVar3->current).enabled != false) {
     WorldCollision_Debug_DrawShapeList
-              (param_1,&local_2c4,&local_2c8,g_worldCollision_WorldShapeList,"World",
+              (scrPlace,&local_2c4,&local_2c8,g_worldCollision_WorldShapeList,"World",
                cm.havokWorldShapeDataSize);
-    auVar16 = ZEXT464((uint)local_2c4);
-    auVar18 = ZEXT464((uint)local_2c8);
+    auVar15 = ZEXT464((uint)local_2c4);
+    auVar17 = ZEXT464((uint)local_2c8);
   }
   pdVar3 = DVARBOOL_worldCollision_DebugCollisionTilesShapeLists;
   if (DVARBOOL_worldCollision_DebugCollisionTilesShapeLists == (dvar_t *)0x0) {
@@ -520,39 +518,39 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_worldCollision_DebugCollisionTilesShapeLists);
-  ppCVar12 = g_worldCollision_CollisionTiles;
-  lVar14 = 0x400;
+  ppCVar11 = g_worldCollision_CollisionTiles;
+  lVar13 = 0x400;
   if ((pdVar3->current).enabled != false) {
-    local_2c8 = auVar18._0_4_ + fVar19;
-    auVar20 = ZEXT464((uint)local_2c8);
-    fVar21 = -6.0;
+    local_2c8 = auVar17._0_4_ + fVar18;
+    auVar19 = ZEXT464((uint)local_2c8);
+    fVar20 = -6.0;
     local_2c4 = 0.0;
-    fVar15 = auVar16._0_4_ + fVar19;
-    ppVar10 = ppVar11;
+    fVar14 = auVar15._0_4_ + fVar18;
+    ppVar9 = ppVar10;
     do {
-      if ((*(longlong *)((longlong)(ppVar11 + 0x4044f) + 0xf04) != 0) &&
-         (lVar1 = *(longlong *)((longlong)(ppVar11 + 0x4044e) + 0x4298), lVar1 != 0)) {
+      if ((*(longlong *)((longlong)(ppVar10 + 0x4044f) + 0xf04) != 0) &&
+         (lVar1 = *(longlong *)((longlong)(ppVar10 + 0x4044e) + 0x4298), lVar1 != 0)) {
         va("CollisionTile-%i");
         fVar5 = local_2c4;
         Com_sprintf<256>(&local_288,"%i %s Shape List Shapes - %i bytes");
-        WorldCollision_Debug_DrawString(param_1,fVar15,auVar20._0_4_,local_288,&colorWhite);
-        local_2c8 = auVar20._0_4_ + fVar19;
-        local_2c4 = fVar15 + fVar19;
+        WorldCollision_Debug_DrawString(scrPlace,fVar14,auVar19._0_4_,local_288,&colorWhite);
+        local_2c8 = auVar19._0_4_ + fVar18;
+        local_2c4 = fVar14 + fVar18;
         WorldCollision_Debug_DrawShapeListShapeSummary
-                  (param_1,&local_2c4,&local_2c8,g_worldCollision_WorldShapeList,
-                   *(int *)(lVar1 + 0x40),*(hknpShape **)((longlong)(ppVar11 + 0x4044f) + 0xf04));
-        fVar15 = fVar21 + local_2c4;
-        auVar20 = ZEXT464((uint)local_2c8);
+                  (scrPlace,&local_2c4,&local_2c8,g_worldCollision_WorldShapeList,
+                   *(int *)(lVar1 + 0x40),*(hknpShape **)((longlong)(ppVar10 + 0x4044f) + 0xf04));
+        fVar14 = fVar20 + local_2c4;
+        auVar19 = ZEXT464((uint)local_2c8);
         local_2c4 = (float)((int)fVar5 + 1);
       }
-      uVar13 = (int)ppVar10 + 1;
-      ppVar10 = (playerState_s *)(ulonglong)uVar13;
-      ppVar11 = (playerState_s *)&ppVar11->inputTime;
-    } while (uVar13 < 0x400);
-    fVar15 = fVar15 + fVar21;
-    local_2c4 = fVar15;
+      uVar12 = (int)ppVar9 + 1;
+      ppVar9 = (playerState_s *)(ulonglong)uVar12;
+      ppVar10 = (playerState_s *)&ppVar10->inputTime;
+    } while (uVar12 < 0x400);
+    fVar14 = fVar14 + fVar20;
+    local_2c4 = fVar14;
     Com_sprintf<256>(&local_188,"%i Collision Tile Shape Lists");
-    WorldCollision_Debug_DrawString(param_1,fVar15,auVar18._0_4_,local_188,&colorWhite);
+    WorldCollision_Debug_DrawString(scrPlace,fVar14,auVar17._0_4_,local_188,&colorWhite);
   }
   pdVar3 = DVARBOOL_worldCollision_DebugMapEntsShapeList;
   if (DVARBOOL_worldCollision_DebugMapEntsShapeList == (dvar_t *)0x0) {
@@ -563,7 +561,7 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   Dvar_CheckFrontendServerThread(DVARBOOL_worldCollision_DebugMapEntsShapeList);
   if ((pdVar3->current).enabled != false) {
     WorldCollision_Debug_DrawShapeList
-              (param_1,&local_2c4,&local_2c8,g_worldCollision_MapEntsShapeList,"Map-Ents",
+              (scrPlace,&local_2c4,&local_2c8,g_worldCollision_MapEntsShapeList,"Map-Ents",
                (cm.mapEnts)->havokEntsShapeDataSize);
   }
   pdVar3 = DVARBOOL_worldCollision_debugTiles;
@@ -574,7 +572,7 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_worldCollision_debugTiles);
   if ((pdVar3->current).enabled != false) {
-    WorldCollision_Debug_DrawTileMap(param_1,&local_2c4,&local_2c8);
+    WorldCollision_Debug_DrawTileMap(scrPlace,&local_2c4,&local_2c8);
   }
   pdVar3 = DVARBOOL_worldCollision_debugTilesWorld;
   if (DVARBOOL_worldCollision_debugTilesWorld == (dvar_t *)0x0) {
@@ -586,11 +584,11 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
   if ((pdVar3->current).enabled != false) {
     pcVar7 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
     if (pcVar7 != (cg_t *)0x0) {
-      uVar17 = 0x45800000;
-      fVar19 = 10.0;
-      auVar16 = ZEXT1264(ZEXT812(0));
+      uVar16 = 0x45800000;
+      fVar18 = 10.0;
+      auVar15 = ZEXT1264(ZEXT812(0));
       do {
-        pCVar2 = *ppCVar12;
+        pCVar2 = *ppCVar11;
         if ((pCVar2 != (CollisionTile *)0x0) && (pCVar2->havokTileShapeDataSize != 0)) {
           bVar6 = WorldCollision_HasCollisionTileCollision
                             (PHYSICS_WORLD_ID_CLIENT0_FIRST,(uint)pCVar2->gridId[0],
@@ -600,19 +598,19 @@ void __cdecl WorldCollision_Debug_Draw(ScreenPlacement *param_1)
             local_298._8_8_ = 0x3f80000000000000;
             local_2b0.v[0] = (pCVar2->origin).v[0];
             local_2b0.v[1] = (pCVar2->origin).v[1];
-            local_2c0.v[0] = (float)auVar16._0_4_;
+            local_2c0.v[0] = (float)auVar15._0_4_;
             local_2c0.v[1] = local_2c0.v[0];
             local_2c0.v[2] = local_2c0.v[0];
-            local_2b0.v[2] = fVar19;
-            local_2a4 = uVar17;
-            local_2a0 = uVar17;
+            local_2b0.v[2] = fVar18;
+            local_2a4 = uVar16;
+            local_2a0 = uVar16;
             local_29c = local_2c0.v[0];
             CG_DebugBox(&local_2c0,(Bounds *)&local_2b0._s_1,local_2c0.v[0],&local_298,0,0);
           }
         }
-        ppCVar12 = ppCVar12 + 1;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
+        ppCVar11 = ppCVar11 + 1;
+        lVar13 = lVar13 + -1;
+      } while (lVar13 != 0);
     }
   }
   pdVar3 = DVARBOOL_worldCollision_debugDump;

@@ -29,7 +29,7 @@ bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
 
 bdMarketplacePurchaseSkusSkuOrder * __thiscall
 bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
-          (bdMarketplacePurchaseSkusSkuOrder *this,bdMarketplacePurchaseSkusSkuOrder *param_1)
+          (bdMarketplacePurchaseSkusSkuOrder *this,bdMarketplacePurchaseSkusSkuOrder *skuOrder)
 
 {
   int in_R8D;
@@ -43,9 +43,9 @@ bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_skuId = param_1->m_skuId;
-  this->m_skuQuantity = param_1->m_skuQuantity;
-  this->m_discountId = param_1->m_discountId;
+  this->m_skuId = skuOrder->m_skuId;
+  this->m_skuQuantity = skuOrder->m_skuQuantity;
+  this->m_discountId = skuOrder->m_discountId;
   return this;
 }
 
@@ -54,7 +54,7 @@ bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
 
 bdMarketplacePurchaseSkusSkuOrder * __thiscall
 bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
-          (bdMarketplacePurchaseSkusSkuOrder *this,uint param_1,uint param_2,uint param_3)
+          (bdMarketplacePurchaseSkusSkuOrder *this,uint skuId,uint skuQuantity,uint discountId)
 
 {
   int in_stack_00000028;
@@ -68,9 +68,9 @@ bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_skuId = param_1;
-  this->m_skuQuantity = param_2;
-  this->m_discountId = param_3;
+  this->m_skuId = skuId;
+  this->m_skuQuantity = skuQuantity;
+  this->m_discountId = discountId;
   return this;
 }
 
@@ -117,16 +117,16 @@ bdMarketplacePurchaseSkusSkuOrder::serializedSizeOf(bdMarketplacePurchaseSkusSku
 
 bool __thiscall
 bdMarketplacePurchaseSkusSkuOrder::serialize
-          (bdMarketplacePurchaseSkusSkuOrder *this,bdByteBuffer *param_1)
+          (bdMarketplacePurchaseSkusSkuOrder *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt32(param_1,this->m_skuId);
+  bVar1 = bdByteBuffer::writeUInt32(buffer,this->m_skuId);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,this->m_skuQuantity);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,this->m_skuQuantity);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeUInt32(param_1,this->m_discountId);
+      bVar1 = bdByteBuffer::writeUInt32(buffer,this->m_discountId);
       if (bVar1) {
         return true;
       }

@@ -7,8 +7,8 @@
 
 int __cdecl
 XAnimBonePhysics_TestCapsuleSphere
-          (XAnimCapsuleCollisionShape *param_1,XAnimSphereCollisionShape *param_2,bool param_3,
-          vec3_t *param_4,vec3_t *param_5,vec3_t *param_6)
+          (XAnimCapsuleCollisionShape *capsule,XAnimSphereCollisionShape *sphere,bool flipNormalSign
+          ,vec3_t *outPointA,vec3_t *outPointB,vec3_t *outNormal)
 
 {
   float fVar1;
@@ -25,17 +25,17 @@ XAnimBonePhysics_TestCapsuleSphere
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_88.v[0] = ((param_1->end).v[0] - (param_1->start).v[0]) * 0.5;
-  local_88.v[1] = ((param_1->end).v[1] - (param_1->start).v[1]) * 0.5;
-  local_78.v[0] = local_88.v[0] + (param_1->start).v[0];
-  local_88.v[2] = ((param_1->end).v[2] - (param_1->start).v[2]) * 0.5;
-  local_78.v[1] = local_88.v[1] + (param_1->start).v[1];
-  local_78.v[2] = local_88.v[2] + (param_1->start).v[2];
-  SegmentPointClosestToPoint(&param_2->center,&local_78,&local_88,&local_98);
-  fVar4 = (param_2->center).v[0] - local_98.v[0];
-  fVar5 = (param_2->center).v[1] - local_98.v[1];
-  fVar6 = (param_2->center).v[2] - local_98.v[2];
-  fVar7 = param_1->radius + param_2->radius;
+  local_88.v[0] = ((capsule->end).v[0] - (capsule->start).v[0]) * 0.5;
+  local_88.v[1] = ((capsule->end).v[1] - (capsule->start).v[1]) * 0.5;
+  local_78.v[0] = local_88.v[0] + (capsule->start).v[0];
+  local_88.v[2] = ((capsule->end).v[2] - (capsule->start).v[2]) * 0.5;
+  local_78.v[1] = local_88.v[1] + (capsule->start).v[1];
+  local_78.v[2] = local_88.v[2] + (capsule->start).v[2];
+  SegmentPointClosestToPoint(&sphere->center,&local_78,&local_88,&local_98);
+  fVar4 = (sphere->center).v[0] - local_98.v[0];
+  fVar5 = (sphere->center).v[1] - local_98.v[1];
+  fVar6 = (sphere->center).v[2] - local_98.v[2];
+  fVar7 = capsule->radius + sphere->radius;
   fVar1 = fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6;
   if (fVar1 <= fVar7 * fVar7) {
     if (0.001 <= fVar1) {
@@ -51,21 +51,21 @@ XAnimBonePhysics_TestCapsuleSphere
       fVar6 = 0.0;
       fVar5 = 0.0;
     }
-    param_6->v[0] = fVar4;
-    param_6->v[1] = fVar5;
-    param_6->v[2] = fVar6;
-    fVar7 = param_1->radius;
-    param_4->v[0] = fVar4 * fVar7 + local_98.v[0];
-    param_4->v[1] = fVar7 * param_6->v[1] + local_98.v[1];
-    param_4->v[2] = fVar7 * param_6->v[2] + local_98.v[2];
-    fVar7 = -param_2->radius;
-    param_5->v[0] = fVar7 * param_6->v[0] + (param_2->center).v[0];
-    param_5->v[1] = fVar7 * param_6->v[1] + (param_2->center).v[1];
-    param_5->v[2] = fVar7 * param_6->v[2] + (param_2->center).v[2];
-    if (param_3) {
-      param_6->v[0] = -param_6->v[0];
-      param_6->v[2] = -param_6->v[2];
-      param_6->v[1] = -param_6->v[1];
+    outNormal->v[0] = fVar4;
+    outNormal->v[1] = fVar5;
+    outNormal->v[2] = fVar6;
+    fVar7 = capsule->radius;
+    outPointA->v[0] = fVar4 * fVar7 + local_98.v[0];
+    outPointA->v[1] = fVar7 * outNormal->v[1] + local_98.v[1];
+    outPointA->v[2] = fVar7 * outNormal->v[2] + local_98.v[2];
+    fVar7 = -sphere->radius;
+    outPointB->v[0] = fVar7 * outNormal->v[0] + (sphere->center).v[0];
+    outPointB->v[1] = fVar7 * outNormal->v[1] + (sphere->center).v[1];
+    outPointB->v[2] = fVar7 * outNormal->v[2] + (sphere->center).v[2];
+    if (flipNormalSign) {
+      outNormal->v[0] = -outNormal->v[0];
+      outNormal->v[2] = -outNormal->v[2];
+      outNormal->v[1] = -outNormal->v[1];
     }
     iVar3 = 1;
   }
@@ -83,8 +83,8 @@ XAnimBonePhysics_TestCapsuleSphere
 
 int __cdecl
 XAnimBonePhysics_TestCapsuleCapsule
-          (XAnimCapsuleCollisionShape *param_1,XAnimCapsuleCollisionShape *param_2,
-          XAnimCollisionContact *param_3,int param_4)
+          (XAnimCapsuleCollisionShape *capsuleA,XAnimCapsuleCollisionShape *capsuleB,
+          XAnimCollisionContact *outContacts,int maxContacts)
 
 {
   undefined1 auVar1 [16];
@@ -119,29 +119,30 @@ XAnimBonePhysics_TestCapsuleCapsule
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (0 < param_4) {
-    fVar10 = (param_1->end).v[0];
-    fVar9 = (param_1->start).v[0];
-    fVar6 = (param_1->end).v[1];
-    fVar5 = (param_1->start).v[1];
-    fVar12 = (param_1->end).v[2];
-    fVar4 = (param_1->start).v[2];
-    fVar8 = (param_2->end).v[0] - (param_2->start).v[0];
-    fVar14 = (param_2->end).v[2] - (param_2->start).v[2];
-    fVar13 = (param_2->end).v[1] - (param_2->start).v[1];
+  if (0 < maxContacts) {
+    fVar10 = (capsuleA->end).v[0];
+    fVar9 = (capsuleA->start).v[0];
+    fVar6 = (capsuleA->end).v[1];
+    fVar5 = (capsuleA->start).v[1];
+    fVar12 = (capsuleA->end).v[2];
+    fVar4 = (capsuleA->start).v[2];
+    fVar8 = (capsuleB->end).v[0] - (capsuleB->start).v[0];
+    fVar14 = (capsuleB->end).v[2] - (capsuleB->start).v[2];
+    fVar13 = (capsuleB->end).v[1] - (capsuleB->start).v[1];
     local_130 = fVar13;
     local_12c = fVar14;
     ClosestPointsTwoSegs
-              (&param_1->start,&param_1->end,&param_2->start,&param_2->end,&local_138,&local_134);
-    local_128 = (fVar10 - fVar9) * local_138 + (param_1->start).v[0];
-    local_124 = (fVar6 - fVar5) * local_138 + (param_1->start).v[1];
-    local_120 = (fVar12 - fVar4) * local_138 + (param_1->start).v[2];
-    local_11c = fVar8 * local_134 + (param_2->start).v[0];
-    local_118 = fVar13 * local_134 + (param_2->start).v[1];
-    local_114 = fVar14 * local_134 + (param_2->start).v[2];
+              (&capsuleA->start,&capsuleA->end,&capsuleB->start,&capsuleB->end,&local_138,&local_134
+              );
+    local_128 = (fVar10 - fVar9) * local_138 + (capsuleA->start).v[0];
+    local_124 = (fVar6 - fVar5) * local_138 + (capsuleA->start).v[1];
+    local_120 = (fVar12 - fVar4) * local_138 + (capsuleA->start).v[2];
+    local_11c = fVar8 * local_134 + (capsuleB->start).v[0];
+    local_118 = fVar13 * local_134 + (capsuleB->start).v[1];
+    local_114 = fVar14 * local_134 + (capsuleB->start).v[2];
     fVar6 = local_114 - local_120;
     fVar12 = local_11c - local_128;
-    fVar10 = param_1->radius + param_2->radius;
+    fVar10 = capsuleA->radius + capsuleB->radius;
     fVar5 = local_118 - local_124;
     fVar10 = fVar10 * fVar10;
     fVar9 = fVar5 * fVar5 + fVar12 * fVar12 + fVar6 * fVar6;
@@ -150,17 +151,17 @@ XAnimBonePhysics_TestCapsuleCapsule
       local_f0.v[1] = local_130 * 0.5;
       local_f0.v[2] = local_12c * 0.5;
       local_f0.v[0] = fVar8 * 0.5;
-      local_e0.v[0] = local_f0.v[0] + (param_2->start).v[0];
-      local_e0.v[2] = local_f0.v[2] + (param_2->start).v[2];
-      local_e0.v[1] = local_f0.v[1] + (param_2->start).v[1];
-      SegmentPointClosestToPoint(&param_1->start,&local_e0,&local_f0,&local_100);
-      SegmentPointClosestToPoint(&param_1->end,&local_e0,&local_f0,&local_110);
-      fVar14 = local_100.v[0] - (param_1->start).v[0];
-      fVar8 = local_100.v[1] - (param_1->start).v[1];
-      fVar4 = local_100.v[2] - (param_1->start).v[2];
-      fVar13 = local_110.v[0] - (param_1->end).v[0];
-      fVar2 = local_110.v[1] - (param_1->end).v[1];
-      fVar3 = local_110.v[2] - (param_1->end).v[2];
+      local_e0.v[0] = local_f0.v[0] + (capsuleB->start).v[0];
+      local_e0.v[2] = local_f0.v[2] + (capsuleB->start).v[2];
+      local_e0.v[1] = local_f0.v[1] + (capsuleB->start).v[1];
+      SegmentPointClosestToPoint(&capsuleA->start,&local_e0,&local_f0,&local_100);
+      SegmentPointClosestToPoint(&capsuleA->end,&local_e0,&local_f0,&local_110);
+      fVar14 = local_100.v[0] - (capsuleA->start).v[0];
+      fVar8 = local_100.v[1] - (capsuleA->start).v[1];
+      fVar4 = local_100.v[2] - (capsuleA->start).v[2];
+      fVar13 = local_110.v[0] - (capsuleA->end).v[0];
+      fVar2 = local_110.v[1] - (capsuleA->end).v[1];
+      fVar3 = local_110.v[2] - (capsuleA->end).v[2];
       fVar9 = fVar8 * fVar8 + fVar14 * fVar14 + fVar4 * fVar4;
       if ((fVar10 < fVar9) || (fVar10 < fVar2 * fVar2 + fVar13 * fVar13 + fVar3 * fVar3)) {
         fVar10 = 1.0;
@@ -178,17 +179,17 @@ XAnimBonePhysics_TestCapsuleCapsule
           fVar6 = 0.0;
           fVar5 = 0.0;
         }
-        (param_3->normal).v[0] = fVar10;
-        (param_3->normal).v[1] = fVar5;
-        (param_3->normal).v[2] = fVar6;
-        fVar10 = param_1->radius;
-        (param_3->pointA).v[0] = fVar10 * (param_3->normal).v[0] + local_128;
-        (param_3->pointA).v[1] = fVar10 * (param_3->normal).v[1] + local_124;
-        (param_3->pointA).v[2] = fVar10 * (param_3->normal).v[2] + local_120;
-        fVar10 = -param_2->radius;
-        (param_3->pointB).v[0] = fVar10 * (param_3->normal).v[0] + local_11c;
-        (param_3->pointB).v[1] = fVar10 * (param_3->normal).v[1] + local_118;
-        (param_3->pointB).v[2] = fVar10 * (param_3->normal).v[2] + local_114;
+        (outContacts->normal).v[0] = fVar10;
+        (outContacts->normal).v[1] = fVar5;
+        (outContacts->normal).v[2] = fVar6;
+        fVar10 = capsuleA->radius;
+        (outContacts->pointA).v[0] = fVar10 * (outContacts->normal).v[0] + local_128;
+        (outContacts->pointA).v[1] = fVar10 * (outContacts->normal).v[1] + local_124;
+        (outContacts->pointA).v[2] = fVar10 * (outContacts->normal).v[2] + local_120;
+        fVar10 = -capsuleB->radius;
+        (outContacts->pointB).v[0] = fVar10 * (outContacts->normal).v[0] + local_11c;
+        (outContacts->pointB).v[1] = fVar10 * (outContacts->normal).v[1] + local_118;
+        (outContacts->pointB).v[2] = fVar10 * (outContacts->normal).v[2] + local_114;
         return 1;
       }
       fVar10 = 0.0;
@@ -206,23 +207,23 @@ XAnimBonePhysics_TestCapsuleCapsule
         fVar8 = 0.0;
         fVar9 = 1.0;
       }
-      (param_3->normal).v[0] = fVar9;
-      (param_3->normal).v[1] = fVar8;
-      (param_3->normal).v[2] = fVar4;
-      fVar9 = param_1->radius;
-      (param_3->pointA).v[0] = fVar9 * (param_3->normal).v[0] + (param_1->start).v[0];
-      (param_3->pointA).v[1] = fVar9 * (param_3->normal).v[1] + (param_1->start).v[1];
-      (param_3->pointA).v[2] = fVar9 * (param_3->normal).v[2] + (param_1->start).v[2];
-      fVar9 = -param_2->radius;
-      (param_3->pointB).v[0] = fVar9 * (param_3->normal).v[0] + local_100.v[0];
-      (param_3->pointB).v[1] = fVar9 * (param_3->normal).v[1] + local_100.v[1];
-      (param_3->pointB).v[2] = fVar9 * (param_3->normal).v[2] + local_100.v[2];
-      if (param_4 < 2) {
+      (outContacts->normal).v[0] = fVar9;
+      (outContacts->normal).v[1] = fVar8;
+      (outContacts->normal).v[2] = fVar4;
+      fVar9 = capsuleA->radius;
+      (outContacts->pointA).v[0] = fVar9 * (outContacts->normal).v[0] + (capsuleA->start).v[0];
+      (outContacts->pointA).v[1] = fVar9 * (outContacts->normal).v[1] + (capsuleA->start).v[1];
+      (outContacts->pointA).v[2] = fVar9 * (outContacts->normal).v[2] + (capsuleA->start).v[2];
+      fVar9 = -capsuleB->radius;
+      (outContacts->pointB).v[0] = fVar9 * (outContacts->normal).v[0] + local_100.v[0];
+      (outContacts->pointB).v[1] = fVar9 * (outContacts->normal).v[1] + local_100.v[1];
+      (outContacts->pointB).v[2] = fVar9 * (outContacts->normal).v[2] + local_100.v[2];
+      if (maxContacts < 2) {
         return 1;
       }
-      fVar12 = local_110.v[0] - (param_1->end).v[0];
-      fVar4 = local_110.v[2] - (param_1->end).v[2];
-      fVar5 = local_110.v[1] - (param_1->end).v[1];
+      fVar12 = local_110.v[0] - (capsuleA->end).v[0];
+      fVar4 = local_110.v[2] - (capsuleA->end).v[2];
+      fVar5 = local_110.v[1] - (capsuleA->end).v[1];
       fVar9 = fVar5 * fVar5 + fVar12 * fVar12 + fVar4 * fVar4;
       if (0.001 <= fVar9) {
         auVar7 = ZEXT416((uint)SQRT(fVar9));
@@ -236,17 +237,17 @@ XAnimBonePhysics_TestCapsuleCapsule
       else {
         fVar5 = 0.0;
       }
-      param_3[1].normal.v[0] = fVar6;
-      param_3[1].normal.v[1] = fVar5;
-      param_3[1].normal.v[2] = fVar10;
-      fVar10 = param_1->radius;
-      param_3[1].pointA.v[0] = fVar10 * param_3[1].normal.v[0] + (param_1->end).v[0];
-      param_3[1].pointA.v[1] = fVar10 * param_3[1].normal.v[1] + (param_1->end).v[1];
-      param_3[1].pointA.v[2] = fVar10 * param_3[1].normal.v[2] + (param_1->end).v[2];
-      fVar10 = -param_2->radius;
-      param_3[1].pointB.v[0] = fVar10 * param_3[1].normal.v[0] + local_110.v[0];
-      param_3[1].pointB.v[1] = fVar10 * param_3[1].normal.v[1] + local_110.v[1];
-      param_3[1].pointB.v[2] = fVar10 * param_3[1].normal.v[2] + local_110.v[2];
+      outContacts[1].normal.v[0] = fVar6;
+      outContacts[1].normal.v[1] = fVar5;
+      outContacts[1].normal.v[2] = fVar10;
+      fVar10 = capsuleA->radius;
+      outContacts[1].pointA.v[0] = fVar10 * outContacts[1].normal.v[0] + (capsuleA->end).v[0];
+      outContacts[1].pointA.v[1] = fVar10 * outContacts[1].normal.v[1] + (capsuleA->end).v[1];
+      outContacts[1].pointA.v[2] = fVar10 * outContacts[1].normal.v[2] + (capsuleA->end).v[2];
+      fVar10 = -capsuleB->radius;
+      outContacts[1].pointB.v[0] = fVar10 * outContacts[1].normal.v[0] + local_110.v[0];
+      outContacts[1].pointB.v[1] = fVar10 * outContacts[1].normal.v[1] + local_110.v[1];
+      outContacts[1].pointB.v[2] = fVar10 * outContacts[1].normal.v[2] + local_110.v[2];
       return 2;
     }
   }
@@ -259,7 +260,8 @@ XAnimBonePhysics_TestCapsuleCapsule
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-FindNearestPointOnAlignedBoxFace(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+FindNearestPointOnAlignedBoxFace
+          (vec3_t *p,vec3_t *extents,vec3_t *outFaceNormal,vec3_t *outContactPoint)
 
 {
   float fVar1;
@@ -280,12 +282,12 @@ FindNearestPointOnAlignedBoxFace(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
   float local_64;
   undefined4 local_60;
   
-  local_74 = param_1->v[0];
-  fVar1 = param_2->v[0];
-  local_7c = param_1->v[1];
-  local_78 = param_1->v[2];
-  fVar2 = param_2->v[1];
-  fVar3 = param_2->v[2];
+  local_74 = p->v[0];
+  fVar1 = extents->v[0];
+  local_7c = p->v[1];
+  local_78 = p->v[2];
+  fVar2 = extents->v[1];
+  fVar3 = extents->v[2];
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
   auVar4 = vcmpss_avx(ZEXT416((uint)local_74),auVar7,1);
@@ -317,14 +319,14 @@ FindNearestPointOnAlignedBoxFace(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
   else {
     pfVar6 = &local_80;
   }
-  param_4->v[0] = *pfVar6;
-  param_4->v[1] = pfVar6[1];
-  param_4->v[2] = pfVar6[2];
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  auVar4 = vcmpss_avx(auVar7,ZEXT416(*(uint *)(lVar5 + (longlong)param_4)),2);
+  outContactPoint->v[0] = *pfVar6;
+  outContactPoint->v[1] = pfVar6[1];
+  outContactPoint->v[2] = pfVar6[2];
+  *(undefined8 *)outFaceNormal = 0;
+  outFaceNormal->v[2] = 0.0;
+  auVar4 = vcmpss_avx(auVar7,ZEXT416(*(uint *)(lVar5 + (longlong)outContactPoint)),2);
   auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0xbf800000),0),auVar4);
-  *(int *)((longlong)param_3 + lVar5) = auVar4._0_4_;
+  *(int *)((longlong)outFaceNormal + lVar5) = auVar4._0_4_;
   return *(float *)((longlong)local_90 + lVar5);
 }
 
@@ -336,8 +338,8 @@ FindNearestPointOnAlignedBoxFace(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
 
 float __cdecl
 FindNearestPointSegmentAlignedBoxEdge
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (vec3_t *segStart,vec3_t *segEnd,vec3_t *segMidPoint,vec3_t *extents,vec3_t *outNormal,
+          vec3_t *outContactPointSeg,vec3_t *outContactPointBox)
 
 {
   float fVar1;
@@ -381,12 +383,12 @@ FindNearestPointSegmentAlignedBoxEdge
   local_d0 = __security_cookie ^ (ulonglong)auStackY_178;
   auVar10._0_12_ = ZEXT812(0);
   auVar10._12_4_ = 0;
-  auVar2 = vcmpss_avx(ZEXT416((uint)param_3->v[0]),auVar10,1);
-  auVar2 = vblendvps_avx(ZEXT416(*(uint *)param_4),ZEXT416(*(uint *)param_4 ^ 0x80000000),auVar2);
-  auVar8 = vcmpss_avx(ZEXT416((uint)param_3->v[1]),auVar10,1);
-  auVar8 = vblendvps_avx(ZEXT416((uint)param_4->v[1]),ZEXT416((uint)-param_4->v[1]),auVar8);
-  auVar10 = vcmpss_avx(ZEXT416((uint)param_3->v[2]),auVar10,1);
-  auVar10 = vblendvps_avx(ZEXT416((uint)param_4->v[2]),ZEXT416((uint)-param_4->v[2]),auVar10);
+  auVar2 = vcmpss_avx(ZEXT416((uint)segMidPoint->v[0]),auVar10,1);
+  auVar2 = vblendvps_avx(ZEXT416(*(uint *)extents),ZEXT416(*(uint *)extents ^ 0x80000000),auVar2);
+  auVar8 = vcmpss_avx(ZEXT416((uint)segMidPoint->v[1]),auVar10,1);
+  auVar8 = vblendvps_avx(ZEXT416((uint)extents->v[1]),ZEXT416((uint)-extents->v[1]),auVar8);
+  auVar10 = vcmpss_avx(ZEXT416((uint)segMidPoint->v[2]),auVar10,1);
+  auVar10 = vblendvps_avx(ZEXT416((uint)extents->v[2]),ZEXT416((uint)-extents->v[2]),auVar10);
   local_110.v[0] = (float)auVar2._0_4_;
   local_100.v[0] = -local_110.v[0];
   local_110.v[1] = (float)auVar8._0_4_;
@@ -400,28 +402,28 @@ FindNearestPointSegmentAlignedBoxEdge
   local_f0.v[2] = local_148;
   local_e0.v[0] = local_110.v[0];
   local_e0.v[1] = local_110.v[1];
-  ClosestPointsTwoSegs(&local_110,&local_100,param_1,param_2,&local_134,&local_138);
+  ClosestPointsTwoSegs(&local_110,&local_100,segStart,segEnd,&local_134,&local_138);
   fVar5 = (local_100.v[0] - local_110.v[0]) * local_134 + local_110.v[0];
   fVar7 = (local_100.v[1] - local_110.v[1]) * local_134 + local_110.v[1];
   fVar6 = (local_100.v[2] - local_110.v[2]) * local_134 + local_110.v[2];
-  fVar18 = (param_2->v[0] - param_1->v[0]) * local_138 + param_1->v[0];
-  fVar16 = (param_2->v[1] - param_1->v[1]) * local_138 + param_1->v[1];
-  fVar14 = (param_2->v[2] - param_1->v[2]) * local_138 + param_1->v[2];
-  ClosestPointsTwoSegs(&local_110,&local_f0,param_1,param_2,&local_13c,&local_140);
+  fVar18 = (segEnd->v[0] - segStart->v[0]) * local_138 + segStart->v[0];
+  fVar16 = (segEnd->v[1] - segStart->v[1]) * local_138 + segStart->v[1];
+  fVar14 = (segEnd->v[2] - segStart->v[2]) * local_138 + segStart->v[2];
+  ClosestPointsTwoSegs(&local_110,&local_f0,segStart,segEnd,&local_13c,&local_140);
   fVar4 = (local_f0.v[0] - local_110.v[0]) * local_13c + local_110.v[0];
   local_12c = (local_f0.v[1] - local_110.v[1]) * local_13c + local_110.v[1];
   local_130 = (local_f0.v[2] - local_110.v[2]) * local_13c + local_110.v[2];
-  local_120 = (param_2->v[0] - param_1->v[0]) * local_140 + param_1->v[0];
-  local_124 = (param_2->v[1] - param_1->v[1]) * local_140 + param_1->v[1];
-  local_128 = (param_2->v[2] - param_1->v[2]) * local_140 + param_1->v[2];
+  local_120 = (segEnd->v[0] - segStart->v[0]) * local_140 + segStart->v[0];
+  local_124 = (segEnd->v[1] - segStart->v[1]) * local_140 + segStart->v[1];
+  local_128 = (segEnd->v[2] - segStart->v[2]) * local_140 + segStart->v[2];
   local_11c = fVar4;
-  ClosestPointsTwoSegs(&local_110,&local_e0,param_1,param_2,&local_144,&local_148);
+  ClosestPointsTwoSegs(&local_110,&local_e0,segStart,segEnd,&local_144,&local_148);
   fVar13 = (local_e0.v[0] - local_110.v[0]) * local_144 + local_110.v[0];
   fVar12 = (local_e0.v[1] - local_110.v[1]) * local_144 + local_110.v[1];
   fVar11 = (local_e0.v[2] - local_110.v[2]) * local_144 + local_110.v[2];
-  fVar19 = (param_2->v[0] - param_1->v[0]) * local_148 + param_1->v[0];
-  fVar17 = (param_2->v[1] - param_1->v[1]) * local_148 + param_1->v[1];
-  fVar15 = (param_2->v[2] - param_1->v[2]) * local_148 + param_1->v[2];
+  fVar19 = (segEnd->v[0] - segStart->v[0]) * local_148 + segStart->v[0];
+  fVar17 = (segEnd->v[1] - segStart->v[1]) * local_148 + segStart->v[1];
+  fVar15 = (segEnd->v[2] - segStart->v[2]) * local_148 + segStart->v[2];
   fVar9 = (fVar7 - fVar16) * (fVar7 - fVar16) + (fVar5 - fVar18) * (fVar5 - fVar18) +
           (fVar6 - fVar14) * (fVar6 - fVar14);
   fVar4 = (local_12c - local_124) * (local_12c - local_124) +
@@ -434,9 +436,9 @@ FindNearestPointSegmentAlignedBoxEdge
     if (fVar1 <= fVar4) {
       fVar9 = SQRT(fVar1);
       fVar5 = 1.0 / fVar9;
-      param_5->v[0] = (fVar13 - fVar19) * fVar5;
-      param_5->v[2] = fVar3 * fVar5;
-      param_5->v[1] = (fVar12 - fVar17) * fVar5;
+      outNormal->v[0] = (fVar13 - fVar19) * fVar5;
+      outNormal->v[2] = fVar3 * fVar5;
+      outNormal->v[1] = (fVar12 - fVar17) * fVar5;
     }
     else {
       fVar9 = SQRT(fVar4);
@@ -457,9 +459,9 @@ FindNearestPointSegmentAlignedBoxEdge
         fVar7 = fVar6 * (local_130 - local_128);
         fVar6 = fVar6 * (local_12c - local_124);
       }
-      param_5->v[0] = fVar5;
-      param_5->v[1] = fVar6;
-      param_5->v[2] = fVar7;
+      outNormal->v[0] = fVar5;
+      outNormal->v[1] = fVar6;
+      outNormal->v[2] = fVar7;
       fVar19 = local_120;
       fVar17 = local_124;
       fVar15 = local_128;
@@ -482,23 +484,23 @@ FindNearestPointSegmentAlignedBoxEdge
       auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
       auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
       fVar5 = 1.0 / auVar2._0_4_;
-      param_5->v[0] = local_110.v[0] * fVar5;
-      param_5->v[1] = local_110.v[1] * fVar5;
-      param_5->v[2] = local_110.v[2] * fVar5;
+      outNormal->v[0] = local_110.v[0] * fVar5;
+      outNormal->v[1] = local_110.v[1] * fVar5;
+      outNormal->v[2] = local_110.v[2] * fVar5;
     }
     else {
       fVar4 = 1.0 / fVar9;
-      param_5->v[0] = fVar4 * (fVar5 - fVar18);
-      param_5->v[1] = fVar4 * (fVar7 - fVar16);
-      param_5->v[2] = fVar4 * (fVar6 - fVar14);
+      outNormal->v[0] = fVar4 * (fVar5 - fVar18);
+      outNormal->v[1] = fVar4 * (fVar7 - fVar16);
+      outNormal->v[2] = fVar4 * (fVar6 - fVar14);
     }
   }
-  param_6->v[0] = fVar19;
-  param_6->v[1] = fVar17;
-  param_6->v[2] = fVar15;
-  param_7->v[0] = fVar13;
-  param_7->v[1] = fVar12;
-  param_7->v[2] = fVar11;
+  outContactPointSeg->v[0] = fVar19;
+  outContactPointSeg->v[1] = fVar17;
+  outContactPointSeg->v[2] = fVar15;
+  outContactPointBox->v[0] = fVar13;
+  outContactPointBox->v[1] = fVar12;
+  outContactPointBox->v[2] = fVar11;
   return fVar9;
 }
 
@@ -508,7 +510,7 @@ FindNearestPointSegmentAlignedBoxEdge
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl TestSegmentAlignedBoxAtOrigin(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl TestSegmentAlignedBoxAtOrigin(vec3_t *segStart,vec3_t *segEnd,vec3_t *boxExtents)
 
 {
   float fVar1;
@@ -528,18 +530,19 @@ bool __cdecl TestSegmentAlignedBoxAtOrigin(vec3_t *param_1,vec3_t *param_2,vec3_
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStack_f8;
-  fVar7 = param_1->v[1];
-  fVar8 = param_1->v[2];
+  fVar7 = segStart->v[1];
+  fVar8 = segStart->v[2];
   uVar6 = 0x7fffffff;
-  fVar1 = param_1->v[0];
-  fVar2 = (param_2->v[0] - fVar1) * 0.5 + fVar1;
-  fVar3 = (param_2->v[1] - fVar7) * 0.5 + fVar7;
-  fVar4 = (param_2->v[2] - fVar8) * 0.5 + fVar8;
+  fVar1 = segStart->v[0];
+  fVar2 = (segEnd->v[0] - fVar1) * 0.5 + fVar1;
+  fVar3 = (segEnd->v[1] - fVar7) * 0.5 + fVar7;
+  fVar4 = (segEnd->v[2] - fVar8) * 0.5 + fVar8;
   fVar7 = fVar3 - fVar7;
   fVar1 = fVar2 - fVar1;
   fVar8 = fVar4 - fVar8;
-  if (((ABS(fVar2) <= ABS(fVar1) + param_3->v[0]) && (ABS(fVar3) <= ABS(fVar7) + param_3->v[1])) &&
-     (ABS(fVar4) <= ABS(fVar8) + param_3->v[2])) {
+  if (((ABS(fVar2) <= ABS(fVar1) + boxExtents->v[0]) &&
+      (ABS(fVar3) <= ABS(fVar7) + boxExtents->v[1])) &&
+     (ABS(fVar4) <= ABS(fVar8) + boxExtents->v[2])) {
     fVar10 = ABS(fVar7) + 0.001;
     fVar11 = ABS(fVar8) + 0.001;
     fVar9 = ABS(fVar1) + 0.001;
@@ -549,10 +552,10 @@ bool __cdecl TestSegmentAlignedBoxAtOrigin(vec3_t *param_1,vec3_t *param_2,vec3_
     local_d8.v[0] = fVar9;
     local_d8.v[1] = fVar10;
     local_d8.v[2] = fVar11;
-    Vec3Cross(param_3,&local_d8,&local_c8);
-    if ((((float)((uint)fVar5 & uVar6) <= param_3->v[2] * fVar10 + param_3->v[1] * fVar11) &&
-        ((float)((uint)fVar8 & uVar6) <= fVar11 * param_3->v[0] + param_3->v[2] * fVar9)) &&
-       ((float)((uint)fVar7 & uVar6) <= fVar9 * param_3->v[1] + fVar10 * param_3->v[0])) {
+    Vec3Cross(boxExtents,&local_d8,&local_c8);
+    if ((((float)((uint)fVar5 & uVar6) <= boxExtents->v[2] * fVar10 + boxExtents->v[1] * fVar11) &&
+        ((float)((uint)fVar8 & uVar6) <= fVar11 * boxExtents->v[0] + boxExtents->v[2] * fVar9)) &&
+       ((float)((uint)fVar7 & uVar6) <= fVar9 * boxExtents->v[1] + fVar10 * boxExtents->v[0])) {
       return true;
     }
   }
@@ -567,8 +570,8 @@ bool __cdecl TestSegmentAlignedBoxAtOrigin(vec3_t *param_1,vec3_t *param_2,vec3_
 
 int __cdecl
 XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
-          (XAnimCapsuleCollisionShape *param_1,vec3_t *param_2,XAnimCollisionContact *param_3,
-          int param_4)
+          (XAnimCapsuleCollisionShape *capsule,vec3_t *boxExtents,XAnimCollisionContact *outContacts
+          ,int maxContacts)
 
 {
   undefined1 auVar1 [16];
@@ -614,36 +617,36 @@ XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1b0._0_8_ = param_3;
-  local_1a0._0_8_ = param_1;
-  if (param_4 < 1) {
+  local_1b0._0_8_ = outContacts;
+  local_1a0._0_8_ = capsule;
+  if (maxContacts < 1) {
     return 0;
   }
-  uVar13 = *(uint *)param_2;
-  auVar1 = vminss_avx(ZEXT416(uVar13),ZEXT416((uint)(param_1->start).v[0]));
-  fVar17 = param_2->v[1];
-  fVar20 = param_2->v[2];
+  uVar13 = *(uint *)boxExtents;
+  auVar1 = vminss_avx(ZEXT416(uVar13),ZEXT416((uint)(capsule->start).v[0]));
+  fVar17 = boxExtents->v[1];
+  fVar20 = boxExtents->v[2];
   uVar22 = 0x80000000;
   auVar1 = vmaxss_avx(auVar1,ZEXT416(uVar13 ^ 0x80000000));
-  auVar21 = vminss_avx(ZEXT416((uint)fVar17),ZEXT416((uint)(param_1->start).v[1]));
+  auVar21 = vminss_avx(ZEXT416((uint)fVar17),ZEXT416((uint)(capsule->start).v[1]));
   auVar21 = vmaxss_avx(auVar21,ZEXT416((uint)-fVar17));
   fVar15 = auVar21._0_4_;
   local_1c0.v[1] = fVar15;
-  auVar21 = vminss_avx(ZEXT416((uint)fVar20),ZEXT416((uint)(param_1->start).v[2]));
+  auVar21 = vminss_avx(ZEXT416((uint)fVar20),ZEXT416((uint)(capsule->start).v[2]));
   auVar21 = vmaxss_avx(auVar21,ZEXT416((uint)-fVar20));
   fVar16 = auVar21._0_4_;
   local_1c0.v[2] = fVar16;
-  auVar21 = vminss_avx(ZEXT416((uint)(param_1->end).v[0]),ZEXT416(uVar13));
+  auVar21 = vminss_avx(ZEXT416((uint)(capsule->end).v[0]),ZEXT416(uVar13));
   auVar21 = vmaxss_avx(auVar21,ZEXT416(uVar13 ^ 0x80000000));
   auVar23 = ZEXT1664(auVar21);
   local_130[2] = ABS(fVar16);
   local_1c0.v[0] = (float)auVar1._0_4_;
-  auVar1 = vminss_avx(ZEXT416((uint)(param_1->end).v[1]),ZEXT416((uint)fVar17));
+  auVar1 = vminss_avx(ZEXT416((uint)(capsule->end).v[1]),ZEXT416((uint)fVar17));
   auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)-fVar17));
   auVar24 = ZEXT1664(auVar1);
   local_170.v[1] = (float)auVar1._0_4_;
   local_110[1] = ABS(local_170.v[1]);
-  auVar1 = vminss_avx(ZEXT416((uint)(param_1->end).v[2]),ZEXT416((uint)fVar20));
+  auVar1 = vminss_avx(ZEXT416((uint)(capsule->end).v[2]),ZEXT416((uint)fVar20));
   auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)-fVar20));
   local_130[0] = ABS(local_1c0.v[0]);
   local_130[1] = ABS(fVar15);
@@ -652,19 +655,19 @@ XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
   local_170.v[2] = (float)auVar1._0_4_;
   local_110[2] = ABS(local_170.v[2]);
   local_120.v[0] = (local_170.v[0] - local_1c0.v[0]) * 0.5 + local_1c0.v[0];
-  fVar5 = fVar16 - (param_1->start).v[2];
+  fVar5 = fVar16 - (capsule->start).v[2];
   local_120.v[1] = (local_170.v[1] - fVar15) * 0.5 + fVar15;
-  fVar6 = local_1c0.v[0] - (param_1->start).v[0];
+  fVar6 = local_1c0.v[0] - (capsule->start).v[0];
   fVar18 = fVar6 * fVar6;
-  fVar7 = fVar15 - (param_1->start).v[1];
+  fVar7 = fVar15 - (capsule->start).v[1];
   fVar19 = fVar7 * fVar7;
   local_120.v[2] = (local_170.v[2] - fVar16) * 0.5 + fVar16;
-  fVar8 = local_170.v[1] - (param_1->end).v[1];
+  fVar8 = local_170.v[1] - (capsule->end).v[1];
   fVar2 = fVar5 * fVar5;
   fVar17 = fVar18 + fVar19 + fVar2;
   fVar3 = fVar8 * fVar8;
-  fVar9 = local_170.v[0] - (param_1->end).v[0];
-  fVar10 = local_170.v[2] - (param_1->end).v[2];
+  fVar9 = local_170.v[0] - (capsule->end).v[0];
+  fVar10 = local_170.v[2] - (capsule->end).v[2];
   iVar14 = 0;
   bVar11 = false;
   local_1e8 = 0;
@@ -687,7 +690,7 @@ XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)((longlong)param_2 + lVar12) == *(float *)((longlong)local_130 + lVar12)) {
+      if (*(float *)((longlong)boxExtents + lVar12) == *(float *)((longlong)local_130 + lVar12)) {
         bVar11 = true;
       }
     }
@@ -698,7 +701,7 @@ XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (*(float *)((longlong)param_2 + lVar12) == *(float *)((longlong)local_130 + lVar12)) {
+    if (*(float *)((longlong)boxExtents + lVar12) == *(float *)((longlong)local_130 + lVar12)) {
       iVar14 = iVar14 + 1;
     }
     if (2 < uVar13) {
@@ -708,81 +711,81 @@ XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (*(float *)((longlong)param_2 + lVar12) == *(float *)((longlong)local_110 + lVar12)) {
+    if (*(float *)((longlong)boxExtents + lVar12) == *(float *)((longlong)local_110 + lVar12)) {
       local_1e8 = local_1e8 + 1;
     }
     uVar13 = uVar13 + 1;
     lVar12 = lVar12 + 4;
   } while ((int)uVar13 < 3);
   if (bVar11) {
-    fVar4 = param_1->radius * param_1->radius;
+    fVar4 = capsule->radius * capsule->radius;
     auVar1 = vminss_avx(ZEXT416((uint)fVar20),ZEXT416((uint)fVar17));
     if (auVar1._0_4_ <= fVar4) {
       if ((fVar17 < fVar4) && (fVar20 < fVar4)) {
-        (param_3->pointB).v[0] = local_1c0.v[0];
-        (param_3->pointB).v[1] = fVar15;
-        (param_3->pointB).v[2] = fVar16;
+        (outContacts->pointB).v[0] = local_1c0.v[0];
+        (outContacts->pointB).v[1] = fVar15;
+        (outContacts->pointB).v[2] = fVar16;
         auVar21 = ZEXT416((uint)SQRT(fVar18 + fVar19 + fVar2));
         auVar1 = vcmpss_avx(auVar21,SUB6416(ZEXT464(0x80000000),0),2);
         auVar1 = vblendvps_avx(auVar21,SUB6416(ZEXT464(0x3f800000),0),auVar1);
         fVar20 = 1.0 / auVar1._0_4_;
-        (param_3->normal).v[1] = fVar20 * fVar7;
-        (param_3->normal).v[2] = fVar20 * fVar5;
-        (param_3->normal).v[0] = fVar20 * fVar6;
-        fVar17 = param_1->radius;
-        (param_3->pointA).v[0] = fVar17 * fVar20 * fVar6 + (param_1->start).v[0];
-        (param_3->pointA).v[1] = fVar17 * (param_3->normal).v[1] + (param_1->start).v[1];
-        (param_3->pointA).v[2] = fVar17 * (param_3->normal).v[2] + (param_1->start).v[2];
-        if (1 < param_4) {
-          param_3[1].pointB.v[0] = local_170.v[0];
-          param_3[1].pointB.v[1] = local_170.v[1];
-          param_3[1].pointB.v[2] = local_170.v[2];
+        (outContacts->normal).v[1] = fVar20 * fVar7;
+        (outContacts->normal).v[2] = fVar20 * fVar5;
+        (outContacts->normal).v[0] = fVar20 * fVar6;
+        fVar17 = capsule->radius;
+        (outContacts->pointA).v[0] = fVar17 * fVar20 * fVar6 + (capsule->start).v[0];
+        (outContacts->pointA).v[1] = fVar17 * (outContacts->normal).v[1] + (capsule->start).v[1];
+        (outContacts->pointA).v[2] = fVar17 * (outContacts->normal).v[2] + (capsule->start).v[2];
+        if (1 < maxContacts) {
+          outContacts[1].pointB.v[0] = local_170.v[0];
+          outContacts[1].pointB.v[1] = local_170.v[1];
+          outContacts[1].pointB.v[2] = local_170.v[2];
           auVar21 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar3 + fVar10 * fVar10));
           auVar1 = vcmpss_avx(auVar21,SUB6416(ZEXT464(0x80000000),0),2);
           auVar1 = vblendvps_avx(auVar21,SUB6416(ZEXT464(0x3f800000),0),auVar1);
           fVar20 = 1.0 / auVar1._0_4_;
-          param_3[1].normal.v[1] = fVar20 * fVar8;
-          param_3[1].normal.v[0] = fVar9 * fVar20;
-          param_3[1].normal.v[2] = fVar20 * fVar10;
-          fVar17 = param_1->radius;
-          param_3[1].pointA.v[0] = fVar17 * fVar9 * fVar20 + (param_1->end).v[0];
-          param_3[1].pointA.v[1] = fVar17 * param_3[1].normal.v[1] + (param_1->end).v[1];
-          param_3[1].pointA.v[2] = fVar17 * param_3[1].normal.v[2] + (param_1->end).v[2];
+          outContacts[1].normal.v[1] = fVar20 * fVar8;
+          outContacts[1].normal.v[0] = fVar9 * fVar20;
+          outContacts[1].normal.v[2] = fVar20 * fVar10;
+          fVar17 = capsule->radius;
+          outContacts[1].pointA.v[0] = fVar17 * fVar9 * fVar20 + (capsule->end).v[0];
+          outContacts[1].pointA.v[1] = fVar17 * outContacts[1].normal.v[1] + (capsule->end).v[1];
+          outContacts[1].pointA.v[2] = fVar17 * outContacts[1].normal.v[2] + (capsule->end).v[2];
           return 2;
         }
         return 1;
       }
       if (fVar20 <= fVar17) {
-        (param_3->pointB).v[0] = local_170.v[0];
-        (param_3->pointB).v[1] = local_170.v[1];
-        (param_3->pointB).v[2] = local_170.v[2];
+        (outContacts->pointB).v[0] = local_170.v[0];
+        (outContacts->pointB).v[1] = local_170.v[1];
+        (outContacts->pointB).v[2] = local_170.v[2];
         auVar21 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar3 + fVar10 * fVar10));
         auVar1 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
         auVar1 = vblendvps_avx(auVar21,SUB6416(ZEXT464(0x3f800000),0),auVar1);
         fVar20 = 1.0 / auVar1._0_4_;
-        (param_3->normal).v[1] = fVar20 * fVar8;
-        (param_3->normal).v[0] = fVar9 * fVar20;
-        (param_3->normal).v[2] = fVar20 * fVar10;
-        fVar17 = param_1->radius;
-        (param_3->pointA).v[0] = fVar17 * fVar9 * fVar20 + (param_1->end).v[0];
-        (param_3->pointA).v[1] = fVar17 * (param_3->normal).v[1] + (param_1->end).v[1];
-        (param_3->pointA).v[2] = fVar17 * (param_3->normal).v[2] + (param_1->end).v[2];
+        (outContacts->normal).v[1] = fVar20 * fVar8;
+        (outContacts->normal).v[0] = fVar9 * fVar20;
+        (outContacts->normal).v[2] = fVar20 * fVar10;
+        fVar17 = capsule->radius;
+        (outContacts->pointA).v[0] = fVar17 * fVar9 * fVar20 + (capsule->end).v[0];
+        (outContacts->pointA).v[1] = fVar17 * (outContacts->normal).v[1] + (capsule->end).v[1];
+        (outContacts->pointA).v[2] = fVar17 * (outContacts->normal).v[2] + (capsule->end).v[2];
         return 1;
       }
-      (param_3->pointB).v[0] = local_1c0.v[0];
-      (param_3->pointB).v[1] = fVar15;
-      (param_3->pointB).v[2] = fVar16;
+      (outContacts->pointB).v[0] = local_1c0.v[0];
+      (outContacts->pointB).v[1] = fVar15;
+      (outContacts->pointB).v[2] = fVar16;
       auVar21 = ZEXT416((uint)SQRT(fVar18 + fVar19 + fVar2));
       auVar1 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
       auVar1 = vblendvps_avx(auVar21,SUB6416(ZEXT464(0x3f800000),0),auVar1);
       fVar20 = 1.0 / auVar1._0_4_;
-      (param_3->normal).v[1] = fVar20 * fVar7;
-      (param_3->normal).v[0] = fVar20 * fVar6;
-      (param_3->normal).v[2] = fVar20 * fVar5;
-      fVar17 = param_1->radius;
-      (param_3->pointA).v[0] = fVar17 * fVar20 * fVar6 + (param_1->start).v[0];
-      (param_3->pointA).v[1] = fVar17 * (param_3->normal).v[1] + (param_1->start).v[1];
-      (param_3->pointA).v[2] = fVar17 * (param_3->normal).v[2] + (param_1->start).v[2];
+      (outContacts->normal).v[1] = fVar20 * fVar7;
+      (outContacts->normal).v[0] = fVar20 * fVar6;
+      (outContacts->normal).v[2] = fVar20 * fVar5;
+      fVar17 = capsule->radius;
+      (outContacts->pointA).v[0] = fVar17 * fVar20 * fVar6 + (capsule->start).v[0];
+      (outContacts->pointA).v[1] = fVar17 * (outContacts->normal).v[1] + (capsule->start).v[1];
+      (outContacts->pointA).v[2] = fVar17 * (outContacts->normal).v[2] + (capsule->start).v[2];
       return 1;
     }
     if ((local_1e8 == 1) && (iVar14 == 1)) {
@@ -791,72 +794,72 @@ XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
   }
   if ((0.001 <= fVar17) && (0.001 <= fVar20)) {
     fVar17 = FindNearestPointSegmentAlignedBoxEdge
-                       (&param_1->start,&param_1->end,&local_120,param_2,&local_160,&local_150,
+                       (&capsule->start,&capsule->end,&local_120,boxExtents,&local_160,&local_150,
                         &local_140);
-    bVar11 = TestSegmentAlignedBoxAtOrigin(&param_1->start,&param_1->end,param_2);
+    bVar11 = TestSegmentAlignedBoxAtOrigin(&capsule->start,&capsule->end,boxExtents);
     if (bVar11) {
-      fVar20 = FindNearestPointOnAlignedBoxFace(&local_120,param_2,&local_100,&local_f0);
+      fVar20 = FindNearestPointOnAlignedBoxFace(&local_120,boxExtents,&local_100,&local_f0);
       if (fVar17 <= fVar20) {
-        (param_3->normal).v[0] = (float)((uint)local_160.v[0] ^ uVar22);
-        (param_3->normal).v[1] = (float)((uint)local_160.v[1] ^ uVar22);
-        (param_3->normal).v[2] = (float)((uint)local_160.v[2] ^ uVar22);
-        (param_3->pointB).v[1] = local_140.v[1];
-        (param_3->pointB).v[0] = local_140.v[0];
-        (param_3->pointB).v[2] = local_140.v[2];
-        fVar17 = param_1->radius;
-        (param_3->pointA).v[0] = fVar17 * (param_3->normal).v[0] + local_150.v[0];
-        (param_3->pointA).v[1] = fVar17 * (param_3->normal).v[1] + local_150.v[1];
-        (param_3->pointA).v[2] = fVar17 * (param_3->normal).v[2] + local_150.v[2];
+        (outContacts->normal).v[0] = (float)((uint)local_160.v[0] ^ uVar22);
+        (outContacts->normal).v[1] = (float)((uint)local_160.v[1] ^ uVar22);
+        (outContacts->normal).v[2] = (float)((uint)local_160.v[2] ^ uVar22);
+        (outContacts->pointB).v[1] = local_140.v[1];
+        (outContacts->pointB).v[0] = local_140.v[0];
+        (outContacts->pointB).v[2] = local_140.v[2];
+        fVar17 = capsule->radius;
+        (outContacts->pointA).v[0] = fVar17 * (outContacts->normal).v[0] + local_150.v[0];
+        (outContacts->pointA).v[1] = fVar17 * (outContacts->normal).v[1] + local_150.v[1];
+        (outContacts->pointA).v[2] = fVar17 * (outContacts->normal).v[2] + local_150.v[2];
         return 1;
       }
-      (param_3->normal).v[0] = local_100.v[0];
-      (param_3->normal).v[2] = local_100.v[2];
-      (param_3->normal).v[1] = local_100.v[1];
-      (param_3->pointB).v[0] = local_f0.v[0];
-      (param_3->pointB).v[2] = local_f0.v[2];
-      (param_3->pointB).v[1] = local_f0.v[1];
-      fVar20 = fVar20 + param_1->radius;
-      (param_3->pointA).v[0] = fVar20 * (param_3->normal).v[0] + (param_3->pointB).v[0];
-      (param_3->pointA).v[1] = fVar20 * (param_3->normal).v[1] + (param_3->pointB).v[1];
-      (param_3->pointA).v[2] = fVar20 * (param_3->normal).v[2] + (param_3->pointB).v[2];
+      (outContacts->normal).v[0] = local_100.v[0];
+      (outContacts->normal).v[2] = local_100.v[2];
+      (outContacts->normal).v[1] = local_100.v[1];
+      (outContacts->pointB).v[0] = local_f0.v[0];
+      (outContacts->pointB).v[2] = local_f0.v[2];
+      (outContacts->pointB).v[1] = local_f0.v[1];
+      fVar20 = fVar20 + capsule->radius;
+      (outContacts->pointA).v[0] = fVar20 * (outContacts->normal).v[0] + (outContacts->pointB).v[0];
+      (outContacts->pointA).v[1] = fVar20 * (outContacts->normal).v[1] + (outContacts->pointB).v[1];
+      (outContacts->pointA).v[2] = fVar20 * (outContacts->normal).v[2] + (outContacts->pointB).v[2];
       return 1;
     }
-    if (param_1->radius < fVar17) {
+    if (capsule->radius < fVar17) {
       return 0;
     }
-    (param_3->normal).v[0] = local_160.v[0];
-    (param_3->normal).v[1] = local_160.v[1];
-    (param_3->normal).v[2] = local_160.v[2];
-    fVar17 = param_1->radius;
-    (param_3->pointA).v[0] = local_160.v[0] * fVar17 + local_150.v[0];
-    (param_3->pointA).v[1] = local_160.v[1] * fVar17 + local_150.v[1];
-    (param_3->pointA).v[2] = local_160.v[2] * fVar17 + local_150.v[2];
-    (param_3->pointB).v[0] = local_140.v[0];
-    (param_3->pointB).v[2] = local_140.v[2];
-    (param_3->pointB).v[1] = local_140.v[1];
+    (outContacts->normal).v[0] = local_160.v[0];
+    (outContacts->normal).v[1] = local_160.v[1];
+    (outContacts->normal).v[2] = local_160.v[2];
+    fVar17 = capsule->radius;
+    (outContacts->pointA).v[0] = local_160.v[0] * fVar17 + local_150.v[0];
+    (outContacts->pointA).v[1] = local_160.v[1] * fVar17 + local_150.v[1];
+    (outContacts->pointA).v[2] = local_160.v[2] * fVar17 + local_150.v[2];
+    (outContacts->pointB).v[0] = local_140.v[0];
+    (outContacts->pointB).v[2] = local_140.v[2];
+    (outContacts->pointB).v[1] = local_140.v[1];
     return 1;
   }
-  fVar18 = FindNearestPointOnAlignedBoxFace(&local_1c0,param_2,&local_1b0,&local_1a0);
-  fVar19 = FindNearestPointOnAlignedBoxFace(&local_170,param_2,&local_190,&local_180);
+  fVar18 = FindNearestPointOnAlignedBoxFace(&local_1c0,boxExtents,&local_1b0,&local_1a0);
+  fVar19 = FindNearestPointOnAlignedBoxFace(&local_170,boxExtents,&local_190,&local_180);
   if (0.001 <= fVar17) {
     fVar17 = (auVar24._0_4_ - local_1a0.v[1]) * local_1b0.v[1] +
              (auVar23._0_4_ - local_1a0.v[0]) * local_1b0.v[0] +
              (local_170.v[2] - local_1a0.v[2]) * local_1b0.v[2];
     if (fVar17 < fVar19) {
-      (param_3->normal).v[2] = local_1b0.v[2];
-      (param_3->normal).v[0] = local_1b0.v[0];
-      (param_3->normal).v[1] = local_1b0.v[1];
+      (outContacts->normal).v[2] = local_1b0.v[2];
+      (outContacts->normal).v[0] = local_1b0.v[0];
+      (outContacts->normal).v[1] = local_1b0.v[1];
       fVar20 = (float)((uint)fVar17 ^ uVar22);
-      (param_3->pointB).v[0] = fVar20 * local_1b0.v[0] + auVar23._0_4_;
-      (param_3->pointB).v[1] = fVar20 * (param_3->normal).v[1] + auVar24._0_4_;
-      (param_3->pointB).v[2] = fVar20 * (param_3->normal).v[2] + local_170.v[2];
+      (outContacts->pointB).v[0] = fVar20 * local_1b0.v[0] + auVar23._0_4_;
+      (outContacts->pointB).v[1] = fVar20 * (outContacts->normal).v[1] + auVar24._0_4_;
+      (outContacts->pointB).v[2] = fVar20 * (outContacts->normal).v[2] + local_170.v[2];
       goto LAB_141916dd1;
     }
 LAB_141916d91:
-    (param_3->normal).v[0] = local_190.v[0];
-    (param_3->normal).v[1] = local_190.v[1];
-    (param_3->normal).v[2] = local_190.v[2];
-    (param_3->pointB).v[0] = local_180.v[0];
+    (outContacts->normal).v[0] = local_190.v[0];
+    (outContacts->normal).v[1] = local_190.v[1];
+    (outContacts->normal).v[2] = local_190.v[2];
+    (outContacts->pointB).v[0] = local_180.v[0];
     local_1a0.v[1] = local_180.v[1];
     local_1a0.v[2] = local_180.v[2];
     fVar17 = fVar19;
@@ -867,30 +870,30 @@ LAB_141916d91:
                (local_1c0.v[0] - local_180.v[0]) * local_190.v[0] +
                (fVar16 - local_180.v[2]) * local_190.v[2];
       if (fVar17 < fVar18) {
-        (param_3->normal).v[2] = local_190.v[2];
-        (param_3->normal).v[0] = local_190.v[0];
-        (param_3->normal).v[1] = local_190.v[1];
+        (outContacts->normal).v[2] = local_190.v[2];
+        (outContacts->normal).v[0] = local_190.v[0];
+        (outContacts->normal).v[1] = local_190.v[1];
         fVar20 = (float)((uint)fVar17 ^ uVar22);
-        (param_3->pointB).v[0] = fVar20 * local_190.v[0] + local_1c0.v[0];
-        (param_3->pointB).v[1] = fVar20 * (param_3->normal).v[1] + fVar15;
-        (param_3->pointB).v[2] = fVar20 * (param_3->normal).v[2] + fVar16;
+        (outContacts->pointB).v[0] = fVar20 * local_190.v[0] + local_1c0.v[0];
+        (outContacts->pointB).v[1] = fVar20 * (outContacts->normal).v[1] + fVar15;
+        (outContacts->pointB).v[2] = fVar20 * (outContacts->normal).v[2] + fVar16;
         goto LAB_141916dd1;
       }
     }
     else if (fVar18 <= fVar19) goto LAB_141916d91;
-    (param_3->normal).v[0] = local_1b0.v[0];
-    (param_3->normal).v[1] = local_1b0.v[1];
-    (param_3->normal).v[2] = local_1b0.v[2];
-    (param_3->pointB).v[0] = local_1a0.v[0];
+    (outContacts->normal).v[0] = local_1b0.v[0];
+    (outContacts->normal).v[1] = local_1b0.v[1];
+    (outContacts->normal).v[2] = local_1b0.v[2];
+    (outContacts->pointB).v[0] = local_1a0.v[0];
     fVar17 = fVar18;
   }
-  (param_3->pointB).v[2] = local_1a0.v[2];
-  (param_3->pointB).v[1] = local_1a0.v[1];
+  (outContacts->pointB).v[2] = local_1a0.v[2];
+  (outContacts->pointB).v[1] = local_1a0.v[1];
 LAB_141916dd1:
-  fVar17 = fVar17 + param_1->radius;
-  (param_3->pointA).v[0] = fVar17 * (param_3->normal).v[0] + (param_3->pointB).v[0];
-  (param_3->pointA).v[1] = fVar17 * (param_3->normal).v[1] + (param_3->pointB).v[1];
-  (param_3->pointA).v[2] = fVar17 * (param_3->normal).v[2] + (param_3->pointB).v[2];
+  fVar17 = fVar17 + capsule->radius;
+  (outContacts->pointA).v[0] = fVar17 * (outContacts->normal).v[0] + (outContacts->pointB).v[0];
+  (outContacts->pointA).v[1] = fVar17 * (outContacts->normal).v[1] + (outContacts->pointB).v[1];
+  (outContacts->pointA).v[2] = fVar17 * (outContacts->normal).v[2] + (outContacts->pointB).v[2];
   return 1;
 }
 
@@ -902,8 +905,8 @@ LAB_141916dd1:
 
 int __cdecl
 XAnimBonePhysics_TestCapsuleOrientedBox
-          (XAnimCapsuleCollisionShape *param_1,XAnimBoxCollisionShape *param_2,vec4_t *param_3,
-          vec3_t *param_4,bool param_5,XAnimCollisionContact *param_6,int param_7)
+          (XAnimCapsuleCollisionShape *capsule,XAnimBoxCollisionShape *box,vec4_t *boxQuat,
+          vec3_t *boxTrans,bool flipNormalSign,XAnimCollisionContact *outContacts,int maxContacts)
 
 {
   int iVar1;
@@ -922,32 +925,33 @@ XAnimBonePhysics_TestCapsuleOrientedBox
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_128;
-  if (param_7 < 1) {
+  if (maxContacts < 1) {
     iVar1 = 0;
   }
   else {
-    local_c0 = param_1->radius;
-    QuatTrans_TransformPoint(param_3,param_4,&param_2->center,&local_108);
-    QuatTrans_Inverse(param_3,&local_108,&local_e8,&local_f8);
-    QuatTrans_TransformPoint(&local_e8,&local_f8,&param_1->start,&local_d8);
-    QuatTrans_TransformPoint(&local_e8,&local_f8,&param_1->end,&local_cc);
+    local_c0 = capsule->radius;
+    QuatTrans_TransformPoint(boxQuat,boxTrans,&box->center,&local_108);
+    QuatTrans_Inverse(boxQuat,&local_108,&local_e8,&local_f8);
+    QuatTrans_TransformPoint(&local_e8,&local_f8,&capsule->start,&local_d8);
+    QuatTrans_TransformPoint(&local_e8,&local_f8,&capsule->end,&local_cc);
     iVar1 = 2;
-    if (param_7 < 2) {
-      iVar1 = param_7;
+    if (maxContacts < 2) {
+      iVar1 = maxContacts;
     }
     iVar1 = XAnimBonePhysics_TestCapsuleAxisAlignedBoxAtOrigin
-                      ((XAnimCapsuleCollisionShape *)&local_d8._s_1,&param_2->extents,local_b8,iVar1
-                      );
+                      ((XAnimCapsuleCollisionShape *)&local_d8._s_1,&box->extents,local_b8,iVar1);
     iVar2 = 0;
     lVar4 = (longlong)iVar1;
     if (0 < iVar1) {
-      pfVar3 = (param_6->normal).v + 2;
+      pfVar3 = (outContacts->normal).v + 2;
       uVar5 = 0x80000000;
       do {
-        QuatTrans_TransformPoint(param_3,&local_108,&local_b8[iVar2].pointA,&param_6[iVar2].pointA);
-        QuatTrans_TransformPoint(param_3,&local_108,&local_b8[iVar2].pointB,&param_6[iVar2].pointB);
-        QuatTransform(param_3,&local_b8[iVar2].normal,&param_6[iVar2].normal);
-        if (param_5) {
+        QuatTrans_TransformPoint
+                  (boxQuat,&local_108,&local_b8[iVar2].pointA,&outContacts[iVar2].pointA);
+        QuatTrans_TransformPoint
+                  (boxQuat,&local_108,&local_b8[iVar2].pointB,&outContacts[iVar2].pointB);
+        QuatTransform(boxQuat,&local_b8[iVar2].normal,&outContacts[iVar2].normal);
+        if (flipNormalSign) {
           pfVar3[-2] = (float)((uint)pfVar3[-2] ^ uVar5);
           pfVar3[-1] = (float)((uint)pfVar3[-1] ^ uVar5);
           *pfVar3 = (float)((uint)*pfVar3 ^ uVar5);
@@ -969,8 +973,8 @@ XAnimBonePhysics_TestCapsuleOrientedBox
 
 bool __cdecl
 XAnimBonePhysics_TestSphereAxisAlignedBox
-          (XAnimSphereCollisionShape *param_1,XAnimBoxCollisionShape *param_2,bool param_3,
-          vec3_t *param_4,vec3_t *param_5,vec3_t *param_6)
+          (XAnimSphereCollisionShape *sphere,XAnimBoxCollisionShape *box,bool flipNormalSign,
+          vec3_t *outPointA,vec3_t *outPointB,vec3_t *outNormal)
 
 {
   uint uVar1;
@@ -998,20 +1002,20 @@ XAnimBonePhysics_TestSphereAxisAlignedBox
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  pvVar12 = &param_2->extents;
+  pvVar12 = &box->extents;
   auVar18 = ZEXT464(0x7f7fffff);
   uVar11 = 0;
-  lVar14 = (longlong)param_1 - (longlong)pvVar12;
-  lVar13 = (longlong)param_2 - (longlong)pvVar12;
+  lVar14 = (longlong)sphere - (longlong)pvVar12;
+  lVar13 = (longlong)box - (longlong)pvVar12;
   iVar10 = 0;
-  lVar8 = (longlong)param_5 - (longlong)pvVar12;
+  lVar8 = (longlong)outPointB - (longlong)pvVar12;
   auVar17._0_12_ = ZEXT812(0);
   auVar17._12_4_ = 0;
   fVar16 = 0.0;
   uVar9 = 0;
   do {
-    local_a8 = param_4;
-    local_a0 = param_1;
+    local_a8 = outPointA;
+    local_a0 = sphere;
     if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -1083,7 +1087,7 @@ XAnimBonePhysics_TestSphereAxisAlignedBox
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x2a5,ASSERT_TYPE_ASSERT,"(normalAxis != 0)","%s");
   }
-  if ((iVar10 != 6) && (param_1->radius * param_1->radius < fVar16)) {
+  if ((iVar10 != 6) && (sphere->radius * sphere->radius < fVar16)) {
     return false;
   }
   local_a0 = (XAnimSphereCollisionShape *)0x0;
@@ -1109,29 +1113,29 @@ XAnimBonePhysics_TestSphereAxisAlignedBox
     *(undefined4 *)((longlong)&local_a8 + (longlong)(int)uVar11 * 4 + 4) = 0xbf800000;
   }
   if (iVar10 != 6) {
-    fVar2 = param_5->v[0] - (param_1->center).v[0];
-    fVar5 = param_5->v[2] - (param_1->center).v[2];
-    fVar3 = param_5->v[1] - (param_1->center).v[1];
+    fVar2 = outPointB->v[0] - (sphere->center).v[0];
+    fVar5 = outPointB->v[2] - (sphere->center).v[2];
+    fVar3 = outPointB->v[1] - (sphere->center).v[1];
     fVar16 = fVar3 * fVar3 + fVar2 * fVar2 + fVar5 * fVar5;
     if (0.001 <= fVar16) {
       auVar15 = ZEXT416((uint)SQRT(fVar16));
       auVar17 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
       auVar17 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar17);
       local_a0._4_4_ = 1.0 / auVar17._0_4_;
-      param_6->v[0] = local_a0._4_4_ * fVar2;
+      outNormal->v[0] = local_a0._4_4_ * fVar2;
       local_98 = local_a0._4_4_ * fVar5;
       local_a0._4_4_ = fVar3 * local_a0._4_4_;
       goto LAB_1419185b6;
     }
   }
-  param_6->v[0] = (float)local_a0;
+  outNormal->v[0] = (float)local_a0;
 LAB_1419185b6:
-  param_6->v[2] = local_98;
-  param_6->v[1] = local_a0._4_4_;
-  fVar16 = param_1->radius;
-  param_4->v[0] = fVar16 * param_6->v[0] + (param_1->center).v[0];
-  param_4->v[1] = fVar16 * param_6->v[1] + (param_1->center).v[1];
-  param_4->v[2] = fVar16 * param_6->v[2] + (param_1->center).v[2];
+  outNormal->v[2] = local_98;
+  outNormal->v[1] = local_a0._4_4_;
+  fVar16 = sphere->radius;
+  outPointA->v[0] = fVar16 * outNormal->v[0] + (sphere->center).v[0];
+  outPointA->v[1] = fVar16 * outNormal->v[1] + (sphere->center).v[1];
+  outPointA->v[2] = fVar16 * outNormal->v[2] + (sphere->center).v[2];
   return true;
 }
 
@@ -1143,8 +1147,9 @@ LAB_1419185b6:
 
 int __cdecl
 XAnimBonePhysics_TestSphereOrientedBox
-          (XAnimSphereCollisionShape *param_1,XAnimBoxCollisionShape *param_2,vec4_t *param_3,
-          vec3_t *param_4,bool param_5,vec3_t *param_6,vec3_t *param_7,vec3_t *param_8)
+          (XAnimSphereCollisionShape *sphere,XAnimBoxCollisionShape *box,vec4_t *boxQuat,
+          vec3_t *boxTrans,bool flipNormalSign,vec3_t *outPointA,vec3_t *outPointB,vec3_t *outNormal
+          )
 
 {
   bool bVar1;
@@ -1159,16 +1164,16 @@ XAnimBonePhysics_TestSphereOrientedBox
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_9c = param_1->radius;
-  QuatTrans_Inverse(param_3,param_4,&local_58,&local_98);
-  QuatTrans_TransformPoint(&local_58,&local_98,&param_1->center,&local_a8);
+  local_9c = sphere->radius;
+  QuatTrans_Inverse(boxQuat,boxTrans,&local_58,&local_98);
+  QuatTrans_TransformPoint(&local_58,&local_98,&sphere->center,&local_a8);
   bVar1 = XAnimBonePhysics_TestSphereAxisAlignedBox
-                    ((XAnimSphereCollisionShape *)&local_a8._s_1,param_2,param_5,&local_88,&local_78
-                     ,&local_68);
+                    ((XAnimSphereCollisionShape *)&local_a8._s_1,box,flipNormalSign,&local_88,
+                     &local_78,&local_68);
   if (bVar1) {
-    QuatTrans_TransformPoint(param_3,param_4,&local_88,param_6);
-    QuatTrans_TransformPoint(param_3,param_4,&local_78,param_7);
-    QuatTransform(param_3,&local_68,param_8);
+    QuatTrans_TransformPoint(boxQuat,boxTrans,&local_88,outPointA);
+    QuatTrans_TransformPoint(boxQuat,boxTrans,&local_78,outPointB);
+    QuatTransform(boxQuat,&local_68,outNormal);
   }
   return (uint)bVar1;
 }
@@ -1178,8 +1183,8 @@ XAnimBonePhysics_TestSphereOrientedBox
 
 int __cdecl
 XAnimBonePhysics_TestCapsulePlane
-          (XAnimCapsuleCollisionShape *param_1,vec4_t *param_2,XAnimCollisionContact *param_3,
-          int param_4)
+          (XAnimCapsuleCollisionShape *capsule,vec4_t *planeNormalDistance,
+          XAnimCollisionContact *outContacts,int maxContacts)
 
 {
   float fVar1;
@@ -1187,67 +1192,67 @@ XAnimBonePhysics_TestCapsulePlane
   float fVar3;
   float fVar4;
   
-  if (param_4 < 1) {
+  if (maxContacts < 1) {
     return 0;
   }
-  fVar2 = param_2->v[0];
-  fVar3 = (fVar2 * (param_1->start).v[0] + param_2->v[1] * (param_1->start).v[1] +
-          param_2->v[2] * (param_1->start).v[2]) - param_2->v[3];
-  fVar4 = (param_2->v[1] * (param_1->end).v[1] + fVar2 * (param_1->end).v[0] +
-          param_2->v[2] * (param_1->end).v[2]) - param_2->v[3];
-  fVar1 = param_1->radius;
+  fVar2 = planeNormalDistance->v[0];
+  fVar3 = (fVar2 * (capsule->start).v[0] + planeNormalDistance->v[1] * (capsule->start).v[1] +
+          planeNormalDistance->v[2] * (capsule->start).v[2]) - planeNormalDistance->v[3];
+  fVar4 = (planeNormalDistance->v[1] * (capsule->end).v[1] + fVar2 * (capsule->end).v[0] +
+          planeNormalDistance->v[2] * (capsule->end).v[2]) - planeNormalDistance->v[3];
+  fVar1 = capsule->radius;
   if (((fVar3 < 0.0 == fVar4 < 0.0) && (fVar1 < fVar3)) && (fVar1 < fVar4)) {
     return 0;
   }
-  (param_3->normal).v[0] = -fVar2;
-  (param_3->normal).v[1] = -param_2->v[1];
-  (param_3->normal).v[2] = -param_2->v[2];
+  (outContacts->normal).v[0] = -fVar2;
+  (outContacts->normal).v[1] = -planeNormalDistance->v[1];
+  (outContacts->normal).v[2] = -planeNormalDistance->v[2];
   if ((fVar1 < fVar3) || (fVar1 < fVar4)) {
-    fVar2 = -param_1->radius;
+    fVar2 = -capsule->radius;
     if (fVar4 <= fVar3) {
-      (param_3->pointA).v[0] = param_2->v[0] * fVar2 + (param_1->end).v[0];
-      (param_3->pointA).v[1] = fVar2 * param_2->v[1] + (param_1->end).v[1];
-      (param_3->pointA).v[2] = fVar2 * param_2->v[2] + (param_1->end).v[2];
+      (outContacts->pointA).v[0] = planeNormalDistance->v[0] * fVar2 + (capsule->end).v[0];
+      (outContacts->pointA).v[1] = fVar2 * planeNormalDistance->v[1] + (capsule->end).v[1];
+      (outContacts->pointA).v[2] = fVar2 * planeNormalDistance->v[2] + (capsule->end).v[2];
       fVar4 = -fVar4;
-      (param_3->pointB).v[0] = fVar4 * param_2->v[0] + (param_1->end).v[0];
-      (param_3->pointB).v[1] = fVar4 * param_2->v[1] + (param_1->end).v[1];
-      fVar2 = fVar4 * param_2->v[2] + (param_1->end).v[2];
+      (outContacts->pointB).v[0] = fVar4 * planeNormalDistance->v[0] + (capsule->end).v[0];
+      (outContacts->pointB).v[1] = fVar4 * planeNormalDistance->v[1] + (capsule->end).v[1];
+      fVar2 = fVar4 * planeNormalDistance->v[2] + (capsule->end).v[2];
     }
     else {
-      (param_3->pointA).v[0] = param_2->v[0] * fVar2 + (param_1->start).v[0];
-      (param_3->pointA).v[1] = fVar2 * param_2->v[1] + (param_1->start).v[1];
-      (param_3->pointA).v[2] = fVar2 * param_2->v[2] + (param_1->start).v[2];
+      (outContacts->pointA).v[0] = planeNormalDistance->v[0] * fVar2 + (capsule->start).v[0];
+      (outContacts->pointA).v[1] = fVar2 * planeNormalDistance->v[1] + (capsule->start).v[1];
+      (outContacts->pointA).v[2] = fVar2 * planeNormalDistance->v[2] + (capsule->start).v[2];
       fVar3 = -fVar3;
-      (param_3->pointB).v[0] = fVar3 * param_2->v[0] + (param_1->start).v[0];
-      (param_3->pointB).v[1] = fVar3 * param_2->v[1] + (param_1->start).v[1];
-      fVar2 = fVar3 * param_2->v[2] + (param_1->start).v[2];
+      (outContacts->pointB).v[0] = fVar3 * planeNormalDistance->v[0] + (capsule->start).v[0];
+      (outContacts->pointB).v[1] = fVar3 * planeNormalDistance->v[1] + (capsule->start).v[1];
+      fVar2 = fVar3 * planeNormalDistance->v[2] + (capsule->start).v[2];
     }
-    (param_3->pointB).v[2] = fVar2;
+    (outContacts->pointB).v[2] = fVar2;
   }
   else {
-    (param_3->normal).v[0] = -param_2->v[0];
-    (param_3->normal).v[1] = -param_2->v[1];
-    (param_3->normal).v[2] = -param_2->v[2];
-    fVar2 = -param_1->radius;
-    (param_3->pointA).v[0] = fVar2 * param_2->v[0] + (param_1->start).v[0];
-    (param_3->pointA).v[1] = fVar2 * param_2->v[1] + (param_1->start).v[1];
-    (param_3->pointA).v[2] = fVar2 * param_2->v[2] + (param_1->start).v[2];
+    (outContacts->normal).v[0] = -planeNormalDistance->v[0];
+    (outContacts->normal).v[1] = -planeNormalDistance->v[1];
+    (outContacts->normal).v[2] = -planeNormalDistance->v[2];
+    fVar2 = -capsule->radius;
+    (outContacts->pointA).v[0] = fVar2 * planeNormalDistance->v[0] + (capsule->start).v[0];
+    (outContacts->pointA).v[1] = fVar2 * planeNormalDistance->v[1] + (capsule->start).v[1];
+    (outContacts->pointA).v[2] = fVar2 * planeNormalDistance->v[2] + (capsule->start).v[2];
     fVar3 = -fVar3;
-    (param_3->pointB).v[0] = fVar3 * param_2->v[0] + (param_1->start).v[0];
-    (param_3->pointB).v[1] = fVar3 * param_2->v[1] + (param_1->start).v[1];
-    (param_3->pointB).v[2] = fVar3 * param_2->v[2] + (param_1->start).v[2];
-    if (param_4 != 1) {
-      param_3[1].normal.v[0] = -param_2->v[0];
-      param_3[1].normal.v[1] = -param_2->v[1];
-      param_3[1].normal.v[2] = -param_2->v[2];
-      fVar2 = -param_1->radius;
-      param_3[1].pointA.v[0] = fVar2 * param_2->v[0] + (param_1->end).v[0];
-      param_3[1].pointA.v[1] = fVar2 * param_2->v[1] + (param_1->end).v[1];
-      param_3[1].pointA.v[2] = fVar2 * param_2->v[2] + (param_1->end).v[2];
+    (outContacts->pointB).v[0] = fVar3 * planeNormalDistance->v[0] + (capsule->start).v[0];
+    (outContacts->pointB).v[1] = fVar3 * planeNormalDistance->v[1] + (capsule->start).v[1];
+    (outContacts->pointB).v[2] = fVar3 * planeNormalDistance->v[2] + (capsule->start).v[2];
+    if (maxContacts != 1) {
+      outContacts[1].normal.v[0] = -planeNormalDistance->v[0];
+      outContacts[1].normal.v[1] = -planeNormalDistance->v[1];
+      outContacts[1].normal.v[2] = -planeNormalDistance->v[2];
+      fVar2 = -capsule->radius;
+      outContacts[1].pointA.v[0] = fVar2 * planeNormalDistance->v[0] + (capsule->end).v[0];
+      outContacts[1].pointA.v[1] = fVar2 * planeNormalDistance->v[1] + (capsule->end).v[1];
+      outContacts[1].pointA.v[2] = fVar2 * planeNormalDistance->v[2] + (capsule->end).v[2];
       fVar4 = -fVar4;
-      param_3[1].pointB.v[0] = fVar4 * param_2->v[0] + (param_1->end).v[0];
-      param_3[1].pointB.v[1] = fVar4 * param_2->v[1] + (param_1->end).v[1];
-      param_3[1].pointB.v[2] = fVar4 * param_2->v[2] + (param_1->end).v[2];
+      outContacts[1].pointB.v[0] = fVar4 * planeNormalDistance->v[0] + (capsule->end).v[0];
+      outContacts[1].pointB.v[1] = fVar4 * planeNormalDistance->v[1] + (capsule->end).v[1];
+      outContacts[1].pointB.v[2] = fVar4 * planeNormalDistance->v[2] + (capsule->end).v[2];
       return 2;
     }
   }
@@ -1259,39 +1264,38 @@ XAnimBonePhysics_TestCapsulePlane
 
 void __cdecl
 XAnimBonePhysics_TransformCollisionShape
-          (XAnimCollisionShape *param_1,vec4_t *param_2,vec3_t *param_3,XAnimCollisionShape *param_4
-          )
+          (XAnimCollisionShape *srcShape,vec4_t *quat,vec3_t *trans,XAnimCollisionShape *outShape)
 
 {
   XAnimCollisionShapeType XVar1;
   undefined8 uVar2;
   
-  if (param_1 == (XAnimCollisionShape *)0x0) {
+  if (srcShape == (XAnimCollisionShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x354,ASSERT_TYPE_ASSERT,"(srcShape != 0)","%s");
   }
-  if (param_4 == (XAnimCollisionShape *)0x0) {
+  if (outShape == (XAnimCollisionShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x355,ASSERT_TYPE_ASSERT,"(outShape != 0)","%s");
   }
-  param_4->type = param_1->type;
-  XVar1 = param_1->type;
+  outShape->type = srcShape->type;
+  XVar1 = srcShape->type;
   if (XVar1 == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
-    QuatTrans_TransformPoint(param_2,param_3,(vec3_t *)&param_1->u,(vec3_t *)&param_4->u);
-    (param_4->u).sphere.radius = (param_1->u).sphere.radius;
+    QuatTrans_TransformPoint(quat,trans,(vec3_t *)&srcShape->u,(vec3_t *)&outShape->u);
+    (outShape->u).sphere.radius = (srcShape->u).sphere.radius;
   }
   else if (XVar1 == XANIM_COLLISION_SHAPE_TYPE_CAPSULE) {
-    QuatTrans_TransformPoint(param_2,param_3,(vec3_t *)&param_1->u,(vec3_t *)&param_4->u);
-    QuatTrans_TransformPoint(param_2,param_3,&(param_1->u).capsule.end,&(param_4->u).capsule.end);
-    (param_4->u).capsule.radius = (param_1->u).capsule.radius;
+    QuatTrans_TransformPoint(quat,trans,(vec3_t *)&srcShape->u,(vec3_t *)&outShape->u);
+    QuatTrans_TransformPoint(quat,trans,&(srcShape->u).capsule.end,&(outShape->u).capsule.end);
+    (outShape->u).capsule.radius = (srcShape->u).capsule.radius;
   }
   else if (XVar1 == XANIM_COLLISION_SHAPE_TYPE_BOX) {
-    uVar2 = *(undefined8 *)((longlong)&param_1->u + 8);
-    *(undefined8 *)&param_4->u = *(undefined8 *)&param_1->u;
-    *(undefined8 *)((longlong)&param_4->u + 8) = uVar2;
-    *(undefined8 *)((longlong)&param_4->u + 0x10) = *(undefined8 *)((longlong)&param_1->u + 0x10);
+    uVar2 = *(undefined8 *)((longlong)&srcShape->u + 8);
+    *(undefined8 *)&outShape->u = *(undefined8 *)&srcShape->u;
+    *(undefined8 *)((longlong)&outShape->u + 8) = uVar2;
+    *(undefined8 *)((longlong)&outShape->u + 0x10) = *(undefined8 *)((longlong)&srcShape->u + 0x10);
   }
   return;
 }
@@ -1319,8 +1323,8 @@ XAnimBonePhysics_TransformCollisionShape
 
 void __cdecl
 XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
-          (XAnimProcNodeCalcParams *param_1,DObjProceduralBones *param_2,DObjAnimMat *param_3,
-          uint param_4)
+          (XAnimProcNodeCalcParams *params,DObjProceduralBones *procBones,DObjAnimMat *outTransforms
+          ,uint maxTransforms)
 
 {
   vec4_t *pvVar1;
@@ -1353,7 +1357,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1d8;
   uVar12 = 0;
-  if (param_4 < param_2->numCollidableBones) {
+  if (maxTransforms < procBones->numCollidableBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x375,ASSERT_TYPE_ASSERT,
@@ -1362,35 +1366,35 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
                        "procBones->numCollidableBones not in [0, maxTransforms]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_1->obj == (DObj *)0x0) {
+  if (params->obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x376,ASSERT_TYPE_ASSERT,"(params->obj != 0)","%s");
   }
-  if (param_3 == (DObjAnimMat *)0x0) {
+  if (outTransforms == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x378,ASSERT_TYPE_ASSERT,"(outTransforms != 0)","%s");
   }
-  if (param_2->numCollidableBones <= param_4) {
-    param_4 = param_2->numCollidableBones;
+  if (procBones->numCollidableBones <= maxTransforms) {
+    maxTransforms = procBones->numCollidableBones;
   }
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,0,(float4 *)&local_148,
+            (params->animCalcInfo,params->obj,params->destBuffer,0,(float4 *)&local_148,
              (float4 *)&local_138);
   local_178.v[0] = (float)local_138.m128_f32[0];
   local_178.v[1] = (float)vextractps_avx((undefined1  [16])local_138,1);
   local_178.v[2] = (float)vextractps_avx((undefined1  [16])local_138,2);
   local_128 = local_148;
   QuatTrans_Inverse((vec4_t *)&local_128,&local_178,&local_198,&local_158);
-  if (param_4 != 0) {
-    pfVar10 = (param_3->trans).v + 2;
+  if (maxTransforms != 0) {
+    pfVar10 = (outTransforms->trans).v + 2;
     fVar15 = 1.0;
     uVar13 = uVar12;
     do {
-      uVar2 = *(ushort *)((longlong)&param_2->collidableBoneInfo->boneIndex + uVar13);
+      uVar2 = *(ushort *)((longlong)&procBones->collidableBoneInfo->boneIndex + uVar13);
       if (uVar2 != 0xff) {
-        bVar9 = DObjIsValidBoneIndex(param_1->obj,(uint)uVar2);
+        bVar9 = DObjIsValidBoneIndex(params->obj,(uint)uVar2);
         if (!bVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
@@ -1399,7 +1403,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
                              "( boneIndex ) = %i");
         }
         XAnimGetLocalBoneTransform
-                  (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)uVar2,
+                  (params->animCalcInfo,params->obj,params->destBuffer,(uint)uVar2,
                    (float4 *)&local_118,(float4 *)&local_108);
         pvVar1 = (vec4_t *)(pfVar10 + -6);
         local_168.v[0] = (float)local_108.m128_f32[0];
@@ -1454,7 +1458,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
       uVar12 = (ulonglong)uVar11;
       uVar13 = uVar13 + 4;
       pfVar10 = pfVar10 + 8;
-    } while (uVar11 < param_4);
+    } while (uVar11 < maxTransforms);
   }
   return;
 }
@@ -1481,7 +1485,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseProcNodeParams
 
 void __cdecl
 XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
-          (DObj *param_1,DObjProceduralBones *param_2,DObjAnimMat *param_3,uint param_4)
+          (DObj *dobj,DObjProceduralBones *procBones,DObjAnimMat *outTransforms,uint maxTransforms)
 
 {
   vec4_t *pvVar1;
@@ -1508,7 +1512,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_138;
   uVar11 = 0;
-  if (param_4 < param_2->numCollidableBones) {
+  if (maxTransforms < procBones->numCollidableBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x3b1,ASSERT_TYPE_ASSERT,
@@ -1517,20 +1521,20 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
                        "procBones->numCollidableBones not in [0, maxTransforms]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x3b2,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
   }
-  if (param_3 == (DObjAnimMat *)0x0) {
+  if (outTransforms == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,0x3b4,ASSERT_TYPE_ASSERT,"(outTransforms != 0)","%s");
   }
-  pDVar7 = DObjGetRotTransArray(param_1);
+  pDVar7 = DObjGetRotTransArray(dobj);
   fVar15 = 1.0;
-  if (param_2->numCollidableBones <= param_4) {
-    param_4 = param_2->numCollidableBones;
+  if (procBones->numCollidableBones <= maxTransforms) {
+    maxTransforms = procBones->numCollidableBones;
   }
   local_d0.v[0] = (pDVar7->trans).v[0];
   fVar2 = (pDVar7->quat).v[0];
@@ -1556,13 +1560,13 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
   local_f0.v[0] = (float)((uint)local_f0.v[0] ^ uVar10);
   local_f0.v[1] = (float)((uint)local_f0.v[1] ^ uVar10);
   local_f0.v[2] = (float)((uint)local_f0.v[2] ^ uVar10);
-  if (param_4 != 0) {
-    pfVar9 = (param_3->quat).v + 1;
+  if (maxTransforms != 0) {
+    pfVar9 = (outTransforms->quat).v + 1;
     uVar12 = uVar11;
     do {
-      uVar5 = *(ushort *)((longlong)&param_2->collidableBoneInfo->boneIndex + uVar12);
+      uVar5 = *(ushort *)((longlong)&procBones->collidableBoneInfo->boneIndex + uVar12);
       if (uVar5 != 0xff) {
-        bVar6 = DObjIsValidBoneIndex(param_1,(uint)uVar5);
+        bVar6 = DObjIsValidBoneIndex(dobj,(uint)uVar5);
         if (!bVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
@@ -1570,7 +1574,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
                              "( ( DObjIsValidBoneIndex( dobj, boneIndex ) ) )","( boneIndex ) = %i")
           ;
         }
-        pvVar8 = &DObjGetSkelBoneMatrix(param_1,(uint)uVar5)->quat;
+        pvVar8 = &DObjGetSkelBoneMatrix(dobj,(uint)uVar5)->quat;
         pvVar1 = (vec4_t *)(pfVar9 + -1);
         if (pvVar8 == pvVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1615,7 +1619,7 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
       uVar11 = (ulonglong)uVar10;
       uVar12 = uVar12 + 4;
       pfVar9 = pfVar9 + 8;
-    } while (uVar10 < param_4);
+    } while (uVar10 < maxTransforms);
   }
   return;
 }
@@ -1625,8 +1629,8 @@ XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj
 
 void __cdecl
 XAnimBonePhysics_PreTransformCollidableBoneShapes
-          (DObjProceduralBones *param_1,DObjAnimMat *param_2,XAnimCollisionShape *param_3,
-          uint param_4)
+          (DObjProceduralBones *procBones,DObjAnimMat *collidableBoneTransforms,
+          XAnimCollisionShape *outShapes,uint maxShapes)
 
 {
   byte bVar1;
@@ -1639,12 +1643,12 @@ XAnimBonePhysics_PreTransformCollidableBoneShapes
   uint uVar8;
   uint uVar9;
   longlong lVar10;
-  XAnimCollisionShape *pXVar11;
+  XAnimCollisionShape *outShape;
   uint local_74;
   longlong local_60;
   
-  bVar1 = param_1->numModels;
-  if (param_4 <= param_1->numCollidableBoneCollisionShapes) {
+  bVar1 = procBones->numModels;
+  if (maxShapes <= procBones->numCollidableBoneCollisionShapes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                        ,1000,ASSERT_TYPE_ASSERT,
@@ -1653,11 +1657,11 @@ XAnimBonePhysics_PreTransformCollidableBoneShapes
                        "procBones->numCollidableBoneCollisionShapes doesn\'t index maxShapes\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_1->numCollidableBones != 0) && (local_74 = 0, bVar1 != 0)) {
+  if ((procBones->numCollidableBones != 0) && (local_74 = 0, bVar1 != 0)) {
     local_60 = 0;
-    pXVar11 = param_3;
+    outShape = outShapes;
     do {
-      pDVar3 = param_1->modelInfo;
+      pDVar3 = procBones->modelInfo;
       lVar4 = *(longlong *)((longlong)&pDVar3->dynamicBonesAsset + local_60);
       if ((lVar4 != 0) && (uVar2 = *(uint *)(lVar4 + 0x18), uVar2 != 0)) {
         lVar5 = *(longlong *)(lVar4 + 0x30);
@@ -1666,9 +1670,9 @@ XAnimBonePhysics_PreTransformCollidableBoneShapes
           lVar10 = 0;
           do {
             uVar7 = (&pDVar3->firstCollidableBoneIndex)[local_60] + uVar9;
-            if (param_1->collidableBoneInfo[uVar7].boneIndex != 0xff) {
+            if (procBones->collidableBoneInfo[uVar7].boneIndex != 0xff) {
               lVar6 = *(longlong *)(lVar4 + 0x20);
-              if (param_1->numCollidableBones <= uVar7) {
+              if (procBones->numCollidableBones <= uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                                    ,0x409,ASSERT_TYPE_ASSERT,
@@ -1683,9 +1687,11 @@ XAnimBonePhysics_PreTransformCollidableBoneShapes
                   XAnimBonePhysics_TransformCollisionShape
                             ((XAnimCollisionShape *)
                              ((ulonglong)(*(int *)(lVar6 + 4 + lVar10) + uVar8) * 0x20 + lVar5),
-                             &param_2[uVar7].quat,&(&param_2[uVar7].quat)[1].xyz,pXVar11);
-                  pXVar11 = pXVar11 + 1;
-                  if ((longlong)(ulonglong)param_4 <= (longlong)pXVar11 - (longlong)param_3 >> 5) {
+                             &collidableBoneTransforms[uVar7].quat,
+                             &(&collidableBoneTransforms[uVar7].quat)[1].xyz,outShape);
+                  outShape = outShape + 1;
+                  if ((longlong)(ulonglong)maxShapes <=
+                      (longlong)outShape - (longlong)outShapes >> 5) {
                     return;
                   }
                   uVar8 = uVar8 + 1;
@@ -1713,57 +1719,58 @@ XAnimBonePhysics_PreTransformCollidableBoneShapes
 
 int __cdecl
 XAnimBonePhysics_FindCollisions
-          (DObjProceduralBones *param_1,uint param_2,uint param_3,XAnimCollisionShape *param_4,
-          DObjAnimMat *param_5,XAnimCollisionContact *param_6,int param_7)
+          (DObjProceduralBones *procBones,uint firstPhysicsBoneIndex,uint endPhysicsBoneIndex,
+          XAnimCollisionShape *collidableBoneCollisionShapes,DObjAnimMat *collidableBoneTransforms,
+          XAnimCollisionContact *outContacts,int maxContacts)
 
 {
-  XAnimDynamicBoneState *pXVar1;
-  XAnimCollisionContact *pXVar2;
-  byte bVar3;
-  bool bVar4;
-  byte bVar5;
+  XAnimDynamicBoneState *quat;
+  XAnimCollisionContact *pXVar1;
+  byte bVar2;
+  bool bVar3;
+  byte bVar4;
+  char cVar5;
   char cVar6;
-  char cVar7;
-  XAnimCollisionShapeType XVar8;
-  uint uVar9;
-  XAnimPhysicsBone *pXVar10;
-  DObjProceduralBonesModelInfo *pDVar11;
-  longlong lVar12;
-  XAnimCollidableBoneInfo *pXVar13;
-  undefined1 auVar14 [16];
+  XAnimCollisionShapeType XVar7;
+  uint uVar8;
+  XAnimPhysicsBone *pXVar9;
+  DObjProceduralBonesModelInfo *pDVar10;
+  longlong lVar11;
+  XAnimCollidableBoneInfo *pXVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  uint uVar18;
-  uchar uVar19;
-  int iVar20;
-  XAnimDynamicBoneProperties *pXVar21;
+  uint uVar17;
+  uchar uVar18;
+  int iVar19;
+  XAnimDynamicBoneProperties *pXVar20;
+  uint uVar21;
+  XAnimSphereCollisionShape *sphere;
   uint uVar22;
-  XAnimSphereCollisionShape *pXVar23;
-  uint uVar24;
-  XAnimBoxCollisionShape *pXVar25;
-  char *pcVar26;
-  float *pfVar27;
-  XAnimCollisionShape *pXVar28;
-  longlong lVar29;
-  int iVar30;
-  XAnimDynamicBoneState *pXVar31;
-  longlong lVar32;
-  vec4_t *pvVar33;
-  vec4_t *pvVar34;
+  XAnimBoxCollisionShape *box;
+  char *pcVar23;
+  float *pfVar24;
+  XAnimCollisionShape *pXVar25;
+  longlong lVar26;
+  int iVar27;
+  XAnimDynamicBoneState *quat_00;
+  longlong lVar28;
+  vec4_t *boxQuat;
+  vec4_t *boxTrans;
+  uint uVar29;
+  XAnimPhysicsBone *pXVar30;
+  uint uVar31;
+  vec4_t *boxQuat_00;
+  float fVar32;
+  undefined1 auVar33 [16];
+  float fVar34;
   uint uVar35;
-  XAnimPhysicsBone *pXVar36;
-  uint uVar37;
-  vec4_t *pvVar38;
-  float fVar39;
-  undefined1 auVar40 [16];
-  float fVar41;
-  uint uVar42;
-  float fVar43;
-  undefined1 auVar44 [64];
-  undefined1 auVar45 [64];
+  float fVar36;
+  undefined1 auVar37 [64];
+  undefined1 auVar38 [64];
   undefined1 auStackY_208 [32];
-  bool bVar46;
+  bool flipNormalSign;
   uint local_1b0;
   uint local_194;
   uint local_190;
@@ -1779,23 +1786,24 @@ XAnimBonePhysics_FindCollisions
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (((param_6 == (XAnimCollisionContact *)0x0) || (param_7 == 0)) || (param_3 < param_2)) {
-    iVar30 = 0;
+  if (((outContacts == (XAnimCollisionContact *)0x0) || (maxContacts == 0)) ||
+     (endPhysicsBoneIndex < firstPhysicsBoneIndex)) {
+    iVar27 = 0;
   }
   else {
-    if (param_1 == (DObjProceduralBones *)0x0) {
+    if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                          ,0x42b,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
     }
-    pXVar10 = param_1->physicsBones;
-    bVar3 = param_1->numModels;
-    uVar9 = param_1->numCollidableBones;
-    bVar4 = (param_1->physicsState).groundPlaneEnabled;
-    if (bVar4 != false) {
-      XAnimBonePhysics_GetModelSpaceGroundPlane(param_1,&local_f8);
+    pXVar9 = procBones->physicsBones;
+    bVar2 = procBones->numModels;
+    uVar8 = procBones->numCollidableBones;
+    bVar3 = (procBones->physicsState).groundPlaneEnabled;
+    if (bVar3 != false) {
+      XAnimBonePhysics_GetModelSpaceGroundPlane(procBones,&local_f8);
     }
-    if (param_1->numPhysicsBones <= param_2) {
+    if (procBones->numPhysicsBones <= firstPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                          ,0x437,ASSERT_TYPE_ASSERT,
@@ -1804,7 +1812,7 @@ XAnimBonePhysics_FindCollisions
                          "firstPhysicsBoneIndex doesn\'t index procBones->numPhysicsBones\n\t%i not in [0, %i)"
                         );
     }
-    if (param_1->numPhysicsBones < param_3) {
+    if (procBones->numPhysicsBones < endPhysicsBoneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                          ,0x438,ASSERT_TYPE_ASSERT,
@@ -1812,164 +1820,164 @@ XAnimBonePhysics_FindCollisions
                          "endPhysicsBoneIndex not in [0, procBones->numPhysicsBones]\n\t%u not in [0, %u]"
                         );
     }
-    iVar30 = 0;
+    iVar27 = 0;
     local_1b0 = 0;
-    if (bVar3 != 0) {
-      uVar42 = 0x80000000;
-      auVar45 = ZEXT464(0x80000000);
-      auVar44 = ZEXT464(0x3f800000);
+    if (bVar2 != 0) {
+      uVar35 = 0x80000000;
+      auVar38 = ZEXT464(0x80000000);
+      auVar37 = ZEXT464(0x3f800000);
       local_160 = 0;
-      fVar43 = 0.0;
+      fVar36 = 0.0;
       do {
-        pDVar11 = param_1->modelInfo;
-        if ((&pDVar11->numPhysicsBones)[local_160] != 0) {
-          if (*(longlong *)((longlong)&pDVar11->dynamicBonesAsset + local_160) == 0) {
+        pDVar10 = procBones->modelInfo;
+        if ((&pDVar10->numPhysicsBones)[local_160] != 0) {
+          if (*(longlong *)((longlong)&pDVar10->dynamicBonesAsset + local_160) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                                ,0x445,ASSERT_TYPE_ASSERT,"(modelInfo->dynamicBonesAsset != 0)","%s")
             ;
           }
-          bVar5 = (&pDVar11->firstPhysicsBoneIndex)[local_160];
-          uVar24 = (uint)(&pDVar11->numPhysicsBones)[local_160] + (uint)bVar5;
-          lVar12 = *(longlong *)
-                    (*(longlong *)((longlong)&pDVar11->dynamicBonesAsset + local_160) + 0x30);
-          if (param_2 < uVar24) {
-            if (param_3 <= bVar5) {
-              return iVar30;
+          bVar4 = (&pDVar10->firstPhysicsBoneIndex)[local_160];
+          uVar22 = (uint)(&pDVar10->numPhysicsBones)[local_160] + (uint)bVar4;
+          lVar11 = *(longlong *)
+                    (*(longlong *)((longlong)&pDVar10->dynamicBonesAsset + local_160) + 0x30);
+          if (firstPhysicsBoneIndex < uVar22) {
+            if (endPhysicsBoneIndex <= bVar4) {
+              return iVar27;
             }
-            uVar37 = (uint)bVar5;
-            uVar18 = param_3 - uVar37;
-            if (uVar24 <= param_3) {
-              uVar18 = (uint)(&pDVar11->numPhysicsBones)[local_160];
+            uVar31 = (uint)bVar4;
+            uVar17 = endPhysicsBoneIndex - uVar31;
+            if (uVar22 <= endPhysicsBoneIndex) {
+              uVar17 = (uint)(&pDVar10->numPhysicsBones)[local_160];
             }
-            uVar24 = param_2 - uVar37;
-            if (param_2 <= uVar37) {
-              uVar24 = 0;
+            uVar22 = firstPhysicsBoneIndex - uVar31;
+            if (firstPhysicsBoneIndex <= uVar31) {
+              uVar22 = 0;
             }
-            for (; uVar24 < uVar18; uVar24 = uVar24 + 1) {
-              uVar37 = (&pDVar11->firstPhysicsBoneIndex)[local_160] + uVar24;
-              if (uVar37 == 0) {
+            for (; uVar22 < uVar17; uVar22 = uVar22 + 1) {
+              uVar31 = (&pDVar10->firstPhysicsBoneIndex)[local_160] + uVar22;
+              if (uVar31 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                                    ,0x460,ASSERT_TYPE_ASSERT,
                                    "( physicsBoneIndex ) >= ( XANIM_NUM_RESERVED_PHYSICS_BONES )",
                                    "%s >= %s\n\t%i, %i");
               }
-              pXVar36 = pXVar10 + uVar37;
-              if ((short)pXVar36->_padding_ != 0xff) {
-                if ((pXVar36->flags & 4) == 0) {
-                  pXVar1 = &pXVar36->state;
-                  local_e8.v[0] = (float)((uint)(pXVar1->rotationQuat).v[0] ^ uVar42);
-                  local_e8.v[1] = (float)((uint)(pXVar36->state).rotationQuat.v[1] ^ uVar42);
-                  local_e8.v[2] = (float)((uint)(pXVar36->state).rotationQuat.v[2] ^ uVar42);
-                  local_e8.v[3] = (pXVar36->state).rotationQuat.v[3];
-                  QuatTransform(&pXVar1->rotationQuat,&pXVar36->jointOffset,&local_108.xyz);
-                  local_108.v[0] = local_108.v[0] + (pXVar36->state).position.v[0];
-                  local_108.v[1] = local_108.v[1] + (pXVar36->state).position.v[1];
-                  local_108.v[2] = local_108.v[2] + (pXVar36->state).position.v[2];
-                  pXVar21 = pXVar36->properties;
+              pXVar30 = pXVar9 + uVar31;
+              if ((short)pXVar30->_padding_ != 0xff) {
+                if ((pXVar30->flags & 4) == 0) {
+                  quat = &pXVar30->state;
+                  local_e8.v[0] = (float)((uint)(quat->rotationQuat).v[0] ^ uVar35);
+                  local_e8.v[1] = (float)((uint)(pXVar30->state).rotationQuat.v[1] ^ uVar35);
+                  local_e8.v[2] = (float)((uint)(pXVar30->state).rotationQuat.v[2] ^ uVar35);
+                  local_e8.v[3] = (pXVar30->state).rotationQuat.v[3];
+                  QuatTransform(&quat->rotationQuat,&pXVar30->jointOffset,&local_108.xyz);
+                  local_108.v[0] = local_108.v[0] + (pXVar30->state).position.v[0];
+                  local_108.v[1] = local_108.v[1] + (pXVar30->state).position.v[1];
+                  local_108.v[2] = local_108.v[2] + (pXVar30->state).position.v[2];
+                  pXVar20 = pXVar30->properties;
                   local_190 = 0;
-                  if (pXVar21->numCollisionShapes != 0) {
+                  if (pXVar20->numCollisionShapes != 0) {
                     do {
-                      pXVar31 = &pXVar36->state;
-                      pcVar26 = (char *)((ulonglong)(pXVar21->firstCollisionShapeIndex + local_190)
-                                         * 0x20 + lVar12);
-                      if (pcVar26 == (char *)0x0) {
+                      quat_00 = &pXVar30->state;
+                      pcVar23 = (char *)((ulonglong)(pXVar20->firstCollisionShapeIndex + local_190)
+                                         * 0x20 + lVar11);
+                      if (pcVar23 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                                            ,0x354,ASSERT_TYPE_ASSERT,"(srcShape != 0)","%s");
                       }
-                      cVar6 = *pcVar26;
-                      cVar7 = *pcVar26;
-                      if (cVar7 == '\0') {
+                      cVar5 = *pcVar23;
+                      cVar6 = *pcVar23;
+                      if (cVar6 == '\0') {
                         QuatTrans_TransformPoint
-                                  (&pXVar31->rotationQuat,&local_108.xyz,(vec3_t *)(pcVar26 + 4),
+                                  (&quat_00->rotationQuat,&local_108.xyz,(vec3_t *)(pcVar23 + 4),
                                    &local_124);
-                        afStack_118[0] = *(float *)(pcVar26 + 0x10);
+                        afStack_118[0] = *(float *)(pcVar23 + 0x10);
                       }
-                      else if (cVar7 == '\x01') {
+                      else if (cVar6 == '\x01') {
                         QuatTrans_TransformPoint
-                                  (&pXVar31->rotationQuat,&local_108.xyz,(vec3_t *)(pcVar26 + 4),
+                                  (&quat_00->rotationQuat,&local_108.xyz,(vec3_t *)(pcVar23 + 4),
                                    &local_124);
                         QuatTrans_TransformPoint
-                                  (&pXVar31->rotationQuat,&local_108.xyz,(vec3_t *)(pcVar26 + 0x10),
+                                  (&quat_00->rotationQuat,&local_108.xyz,(vec3_t *)(pcVar23 + 0x10),
                                    (vec3_t *)afStack_118);
-                        local_10c = *(float *)(pcVar26 + 0x1c);
+                        local_10c = *(float *)(pcVar23 + 0x1c);
                       }
-                      else if (cVar7 == '\x02') {
-                        _local_124 = *(XAnimSphereCollisionShape *)(pcVar26 + 4);
-                        afStack_118._4_8_ = *(undefined8 *)(pcVar26 + 0x14);
+                      else if (cVar6 == '\x02') {
+                        _local_124 = *(XAnimSphereCollisionShape *)(pcVar23 + 4);
+                        afStack_118._4_8_ = *(undefined8 *)(pcVar23 + 0x14);
                       }
-                      if (bVar4 != false) {
-                        pXVar2 = param_6 + iVar30;
-                        if (cVar6 == '\0') {
-                          fVar39 = (local_f8.v[0] * local_124.v[0] + local_f8.v[1] * local_124.v[1]
+                      if (bVar3 != false) {
+                        pXVar1 = outContacts + iVar27;
+                        if (cVar5 == '\0') {
+                          fVar32 = (local_f8.v[0] * local_124.v[0] + local_f8.v[1] * local_124.v[1]
                                    + local_f8.v[2] * local_124.v[2]) - local_f8.v[3];
-                          if (fVar39 <= afStack_118[0]) {
-                            (pXVar2->normal).v[0] = (float)((uint)local_f8.v[0] ^ uVar42);
-                            (pXVar2->normal).v[1] = (float)((uint)local_f8.v[1] ^ uVar42);
-                            (pXVar2->normal).v[2] = (float)((uint)local_f8.v[2] ^ uVar42);
-                            fVar41 = (float)((uint)afStack_118[0] ^ uVar42);
-                            (pXVar2->pointA).v[0] = fVar41 * local_f8.v[0] + local_124.v[0];
-                            (pXVar2->pointA).v[1] = fVar41 * local_f8.v[1] + local_124.v[1];
-                            (pXVar2->pointA).v[2] = fVar41 * local_f8.v[2] + local_124.v[2];
-                            fVar39 = (float)((uint)fVar39 ^ uVar42);
-                            (pXVar2->pointB).v[0] = fVar39 * local_f8.v[0] + local_124.v[0];
-                            (pXVar2->pointB).v[1] = fVar39 * local_f8.v[1] + local_124.v[1];
-                            (pXVar2->pointB).v[2] = fVar39 * local_f8.v[2] + local_124.v[2];
-                            iVar20 = 1;
+                          if (fVar32 <= afStack_118[0]) {
+                            (pXVar1->normal).v[0] = (float)((uint)local_f8.v[0] ^ uVar35);
+                            (pXVar1->normal).v[1] = (float)((uint)local_f8.v[1] ^ uVar35);
+                            (pXVar1->normal).v[2] = (float)((uint)local_f8.v[2] ^ uVar35);
+                            fVar34 = (float)((uint)afStack_118[0] ^ uVar35);
+                            (pXVar1->pointA).v[0] = fVar34 * local_f8.v[0] + local_124.v[0];
+                            (pXVar1->pointA).v[1] = fVar34 * local_f8.v[1] + local_124.v[1];
+                            (pXVar1->pointA).v[2] = fVar34 * local_f8.v[2] + local_124.v[2];
+                            fVar32 = (float)((uint)fVar32 ^ uVar35);
+                            (pXVar1->pointB).v[0] = fVar32 * local_f8.v[0] + local_124.v[0];
+                            (pXVar1->pointB).v[1] = fVar32 * local_f8.v[1] + local_124.v[1];
+                            (pXVar1->pointB).v[2] = fVar32 * local_f8.v[2] + local_124.v[2];
+                            iVar19 = 1;
                             goto LAB_1419149fc;
                           }
                         }
-                        else if ((cVar6 == '\x01') &&
-                                (iVar20 = XAnimBonePhysics_TestCapsulePlane
+                        else if ((cVar5 == '\x01') &&
+                                (iVar19 = XAnimBonePhysics_TestCapsulePlane
                                                     ((XAnimCapsuleCollisionShape *)&local_124,
-                                                     &local_f8,pXVar2,param_7 - iVar30), 0 < iVar20)
-                                ) {
+                                                     &local_f8,pXVar1,maxContacts - iVar27),
+                                0 < iVar19)) {
 LAB_1419149fc:
-                          iVar30 = iVar30 + iVar20;
-                          if (param_7 < iVar30) {
+                          iVar27 = iVar27 + iVar19;
+                          if (maxContacts < iVar27) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                                                ,0x496,ASSERT_TYPE_ASSERT,
                                                "(numShapeContacts + numContacts <= maxContacts)",
                                                "%s");
                           }
-                          lVar32 = (longlong)iVar20;
-                          if (0 < lVar32) {
-                            pfVar27 = (pXVar2->pointA).v + 2;
+                          lVar28 = (longlong)iVar19;
+                          if (0 < lVar28) {
+                            pfVar24 = (pXVar1->pointA).v + 2;
                             do {
-                              uVar19 = truncate_cast<unsigned_char,unsigned_int>(uVar37);
-                              *(uchar *)(pfVar27 + -3) = uVar19;
-                              *(undefined1 *)((longlong)pfVar27 + -0xb) = 1;
+                              uVar18 = truncate_cast<unsigned_char,unsigned_int>(uVar31);
+                              *(uchar *)(pfVar24 + -3) = uVar18;
+                              *(undefined1 *)((longlong)pfVar24 + -0xb) = 1;
                               local_d8.v[0] =
-                                   ((vec3_t *)(pfVar27 + -2))->v[0] - (pXVar36->state).position.v[0]
+                                   ((vec3_t *)(pfVar24 + -2))->v[0] - (pXVar30->state).position.v[0]
                               ;
-                              local_d8.v[1] = pfVar27[-1] - (pXVar36->state).position.v[1];
-                              local_d8.v[2] = *pfVar27 - (pXVar36->state).position.v[2];
-                              QuatTransform(&local_e8,&local_d8,(vec3_t *)(pfVar27 + -2));
-                              pfVar27 = pfVar27 + 10;
-                              lVar32 = lVar32 + -1;
-                            } while (lVar32 != 0);
+                              local_d8.v[1] = pfVar24[-1] - (pXVar30->state).position.v[1];
+                              local_d8.v[2] = *pfVar24 - (pXVar30->state).position.v[2];
+                              QuatTransform(&local_e8,&local_d8,(vec3_t *)(pfVar24 + -2));
+                              pfVar24 = pfVar24 + 10;
+                              lVar28 = lVar28 + -1;
+                            } while (lVar28 != 0);
                           }
-                          if (param_7 <= iVar30) {
-                            return iVar30;
+                          if (maxContacts <= iVar27) {
+                            return iVar27;
                           }
                         }
                       }
                       local_194 = 0;
-                      if (uVar9 != 0) {
-                        lVar32 = 0;
+                      if (uVar8 != 0) {
+                        lVar28 = 0;
                         do {
-                          pXVar13 = param_1->collidableBoneInfo;
-                          if (*(short *)((longlong)&pXVar13->boneIndex + lVar32) != 0xff) {
-                            uVar35 = 0;
-                            pvVar38 = &param_5[local_194].quat;
-                            if ((&pXVar13->numCollisionShapes)[lVar32] != '\0') {
+                          pXVar12 = procBones->collidableBoneInfo;
+                          if (*(short *)((longlong)&pXVar12->boneIndex + lVar28) != 0xff) {
+                            uVar29 = 0;
+                            boxQuat_00 = &collidableBoneTransforms[local_194].quat;
+                            if ((&pXVar12->numCollisionShapes)[lVar28] != '\0') {
                               do {
-                                uVar22 = (&pXVar13->firstCollisionShapeIndex)[lVar32] + uVar35;
-                                pXVar28 = param_4 + uVar22;
-                                if (param_1->numCollidableBoneCollisionShapes <= uVar22) {
+                                uVar21 = (&pXVar12->firstCollisionShapeIndex)[lVar28] + uVar29;
+                                pXVar25 = collidableBoneCollisionShapes + uVar21;
+                                if (procBones->numCollidableBoneCollisionShapes <= uVar21) {
                     /* WARNING: Subroutine does not return */
                                   CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
@@ -1979,112 +1987,113 @@ LAB_1419149fc:
                                                   "collidableBoneInfo->firstCollisionShapeIndex + collisionShapeIndex doesn\'t index procBones->numCollidableBoneCollisionShapes\n\t%i not in [0, %i)"
                                                   );
                                 }
-                                pXVar2 = param_6 + iVar30;
-                                if (cVar6 == '\x01') {
-                                  XVar8 = pXVar28->type;
-                                  if (XVar8 == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
-                                    iVar20 = XAnimBonePhysics_TestCapsuleSphere
+                                pXVar1 = outContacts + iVar27;
+                                if (cVar5 == '\x01') {
+                                  XVar7 = pXVar25->type;
+                                  if (XVar7 == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
+                                    iVar19 = XAnimBonePhysics_TestCapsuleSphere
                                                        ((XAnimCapsuleCollisionShape *)&local_124,
-                                                        &(pXVar28->u).sphere,false,&pXVar2->pointA,
-                                                        &pXVar2->pointB,&pXVar2->normal);
+                                                        &(pXVar25->u).sphere,false,&pXVar1->pointA,
+                                                        &pXVar1->pointB,&pXVar1->normal);
                                   }
-                                  else if (XVar8 == XANIM_COLLISION_SHAPE_TYPE_CAPSULE) {
-                                    iVar20 = XAnimBonePhysics_TestCapsuleCapsule
+                                  else if (XVar7 == XANIM_COLLISION_SHAPE_TYPE_CAPSULE) {
+                                    iVar19 = XAnimBonePhysics_TestCapsuleCapsule
                                                        ((XAnimCapsuleCollisionShape *)&local_124,
-                                                        &(pXVar28->u).capsule,pXVar2,
-                                                        param_7 - iVar30);
+                                                        &(pXVar25->u).capsule,pXVar1,
+                                                        maxContacts - iVar27);
                                   }
                                   else {
-                                    if (XVar8 != XANIM_COLLISION_SHAPE_TYPE_BOX) goto LAB_141914ef5;
-                                    iVar20 = XAnimBonePhysics_TestCapsuleOrientedBox
+                                    if (XVar7 != XANIM_COLLISION_SHAPE_TYPE_BOX) goto LAB_141914ef5;
+                                    iVar19 = XAnimBonePhysics_TestCapsuleOrientedBox
                                                        ((XAnimCapsuleCollisionShape *)&local_124,
-                                                        &(pXVar28->u).box,pvVar38,&pvVar38[1].xyz,
-                                                        false,pXVar2,param_7 - iVar30);
+                                                        &(pXVar25->u).box,boxQuat_00,
+                                                        &boxQuat_00[1].xyz,false,pXVar1,
+                                                        maxContacts - iVar27);
                                   }
                                   goto LAB_141914dd2;
                                 }
-                                if (cVar6 == '\0') {
-                                  XVar8 = pXVar28->type;
-                                  if (XVar8 == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
-                                    fVar15 = *(float *)&pXVar28->u - local_124.v[0];
-                                    fVar16 = *(float *)((longlong)&pXVar28->u + 4) - local_124.v[1];
-                                    fVar17 = *(float *)((longlong)&pXVar28->u + 8) - local_124.v[2];
-                                    fVar39 = (pXVar28->u).sphere.radius;
-                                    fVar41 = fVar16 * fVar16 + fVar15 * fVar15 + fVar17 * fVar17;
-                                    if (fVar41 - (fVar39 * fVar39 + afStack_118[0] * afStack_118[0])
-                                        < fVar43) {
-                                      auVar40 = ZEXT416((uint)SQRT(fVar41));
-                                      auVar14 = vcmpss_avx(auVar40,auVar45._0_16_,2);
-                                      auVar14 = vblendvps_avx(auVar40,auVar44._0_16_,auVar14);
-                                      fVar39 = auVar44._0_4_ / auVar14._0_4_;
-                                      (pXVar2->normal).v[0] = fVar39 * fVar15;
-                                      (pXVar2->normal).v[1] = fVar39 * fVar16;
-                                      (pXVar2->normal).v[2] = fVar39 * fVar17;
-                                      (pXVar2->pointA).v[0] =
-                                           fVar39 * fVar15 * afStack_118[0] + local_124.v[0];
-                                      (pXVar2->pointA).v[1] =
-                                           afStack_118[0] * (pXVar2->normal).v[1] + local_124.v[1];
-                                      (pXVar2->pointA).v[2] =
-                                           afStack_118[0] * (pXVar2->normal).v[2] + local_124.v[2];
-                                      fVar39 = (float)((uint)(pXVar28->u).sphere.radius ^ uVar42);
-                                      (pXVar2->pointB).v[0] =
-                                           fVar39 * (pXVar2->normal).v[0] + *(float *)&pXVar28->u;
-                                      (pXVar2->pointB).v[1] =
-                                           fVar39 * (pXVar2->normal).v[1] +
-                                           *(float *)((longlong)&pXVar28->u + 4);
-                                      (pXVar2->pointB).v[2] =
-                                           fVar39 * (pXVar2->normal).v[2] +
-                                           *(float *)((longlong)&pXVar28->u + 8);
-                                      iVar20 = 1;
+                                if (cVar5 == '\0') {
+                                  XVar7 = pXVar25->type;
+                                  if (XVar7 == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
+                                    fVar14 = *(float *)&pXVar25->u - local_124.v[0];
+                                    fVar15 = *(float *)((longlong)&pXVar25->u + 4) - local_124.v[1];
+                                    fVar16 = *(float *)((longlong)&pXVar25->u + 8) - local_124.v[2];
+                                    fVar32 = (pXVar25->u).sphere.radius;
+                                    fVar34 = fVar15 * fVar15 + fVar14 * fVar14 + fVar16 * fVar16;
+                                    if (fVar34 - (fVar32 * fVar32 + afStack_118[0] * afStack_118[0])
+                                        < fVar36) {
+                                      auVar33 = ZEXT416((uint)SQRT(fVar34));
+                                      auVar13 = vcmpss_avx(auVar33,auVar38._0_16_,2);
+                                      auVar13 = vblendvps_avx(auVar33,auVar37._0_16_,auVar13);
+                                      fVar32 = auVar37._0_4_ / auVar13._0_4_;
+                                      (pXVar1->normal).v[0] = fVar32 * fVar14;
+                                      (pXVar1->normal).v[1] = fVar32 * fVar15;
+                                      (pXVar1->normal).v[2] = fVar32 * fVar16;
+                                      (pXVar1->pointA).v[0] =
+                                           fVar32 * fVar14 * afStack_118[0] + local_124.v[0];
+                                      (pXVar1->pointA).v[1] =
+                                           afStack_118[0] * (pXVar1->normal).v[1] + local_124.v[1];
+                                      (pXVar1->pointA).v[2] =
+                                           afStack_118[0] * (pXVar1->normal).v[2] + local_124.v[2];
+                                      fVar32 = (float)((uint)(pXVar25->u).sphere.radius ^ uVar35);
+                                      (pXVar1->pointB).v[0] =
+                                           fVar32 * (pXVar1->normal).v[0] + *(float *)&pXVar25->u;
+                                      (pXVar1->pointB).v[1] =
+                                           fVar32 * (pXVar1->normal).v[1] +
+                                           *(float *)((longlong)&pXVar25->u + 4);
+                                      (pXVar1->pointB).v[2] =
+                                           fVar32 * (pXVar1->normal).v[2] +
+                                           *(float *)((longlong)&pXVar25->u + 8);
+                                      iVar19 = 1;
                                       goto LAB_141914ddc;
                                     }
                                   }
                                   else {
-                                    if (XVar8 == XANIM_COLLISION_SHAPE_TYPE_CAPSULE) {
-                                      iVar20 = XAnimBonePhysics_TestCapsuleSphere
-                                                         (&(pXVar28->u).capsule,
+                                    if (XVar7 == XANIM_COLLISION_SHAPE_TYPE_CAPSULE) {
+                                      iVar19 = XAnimBonePhysics_TestCapsuleSphere
+                                                         (&(pXVar25->u).capsule,
                                                           (XAnimSphereCollisionShape *)&local_124,
-                                                          true,&pXVar2->pointB,&pXVar2->pointA,
-                                                          &pXVar2->normal);
+                                                          true,&pXVar1->pointB,&pXVar1->pointA,
+                                                          &pXVar1->normal);
                                       goto LAB_141914dd2;
                                     }
-                                    if (XVar8 == XANIM_COLLISION_SHAPE_TYPE_BOX) {
-                                      pXVar25 = (XAnimBoxCollisionShape *)&pXVar28->u;
-                                      pXVar23 = (XAnimSphereCollisionShape *)&local_124;
-                                      bVar46 = false;
-                                      pvVar33 = pvVar38;
-                                      pvVar34 = pvVar38 + 1;
+                                    if (XVar7 == XANIM_COLLISION_SHAPE_TYPE_BOX) {
+                                      box = (XAnimBoxCollisionShape *)&pXVar25->u;
+                                      sphere = (XAnimSphereCollisionShape *)&local_124;
+                                      flipNormalSign = false;
+                                      boxQuat = boxQuat_00;
+                                      boxTrans = boxQuat_00 + 1;
                                       goto LAB_141914dcd;
                                     }
                                   }
                                 }
-                                else if (cVar6 == '\x02') {
-                                  if (pXVar28->type == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
-                                    pXVar23 = (XAnimSphereCollisionShape *)&pXVar28->u;
-                                    pXVar25 = (XAnimBoxCollisionShape *)&local_124;
-                                    bVar46 = true;
-                                    pvVar33 = &pXVar1->rotationQuat;
-                                    pvVar34 = &local_108;
+                                else if (cVar5 == '\x02') {
+                                  if (pXVar25->type == XANIM_COLLISION_SHAPE_TYPE_SPHERE) {
+                                    sphere = (XAnimSphereCollisionShape *)&pXVar25->u;
+                                    box = (XAnimBoxCollisionShape *)&local_124;
+                                    flipNormalSign = true;
+                                    boxQuat = &quat->rotationQuat;
+                                    boxTrans = &local_108;
 LAB_141914dcd:
-                                    iVar20 = XAnimBonePhysics_TestSphereOrientedBox
-                                                       (pXVar23,pXVar25,pvVar33,&pvVar34->xyz,bVar46
-                                                        ,&pXVar2->pointA,&pXVar2->pointB,
-                                                        &pXVar2->normal);
+                                    iVar19 = XAnimBonePhysics_TestSphereOrientedBox
+                                                       (sphere,box,boxQuat,&boxTrans->xyz,
+                                                        flipNormalSign,&pXVar1->pointA,
+                                                        &pXVar1->pointB,&pXVar1->normal);
                                   }
                                   else {
-                                    if (pXVar28->type != XANIM_COLLISION_SHAPE_TYPE_CAPSULE)
+                                    if (pXVar25->type != XANIM_COLLISION_SHAPE_TYPE_CAPSULE)
                                     goto LAB_141914ef5;
-                                    iVar20 = XAnimBonePhysics_TestCapsuleOrientedBox
-                                                       (&(pXVar28->u).capsule,
+                                    iVar19 = XAnimBonePhysics_TestCapsuleOrientedBox
+                                                       (&(pXVar25->u).capsule,
                                                         (XAnimBoxCollisionShape *)&local_124,
-                                                        &pXVar1->rotationQuat,&local_108.xyz,true,
-                                                        pXVar2,param_7 - iVar30);
+                                                        &quat->rotationQuat,&local_108.xyz,true,
+                                                        pXVar1,maxContacts - iVar27);
                                   }
 LAB_141914dd2:
-                                  if (0 < iVar20) {
+                                  if (0 < iVar19) {
 LAB_141914ddc:
-                                    iVar30 = iVar30 + iVar20;
-                                    if (param_7 < iVar30) {
+                                    iVar27 = iVar27 + iVar19;
+                                    if (maxContacts < iVar27) {
                     /* WARNING: Subroutine does not return */
                                       CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
@@ -2092,50 +2101,50 @@ LAB_141914ddc:
                                                   "(numShapeContacts + numContacts <= maxContacts)",
                                                   "%s");
                                     }
-                                    lVar29 = (longlong)iVar20;
-                                    if (0 < lVar29) {
-                                      pfVar27 = (pXVar2->pointA).v + 2;
+                                    lVar26 = (longlong)iVar19;
+                                    if (0 < lVar26) {
+                                      pfVar24 = (pXVar1->pointA).v + 2;
                                       do {
-                                        if (0xff < uVar37) {
+                                        if (0xff < uVar31) {
                     /* WARNING: Subroutine does not return */
                                           CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h"
                                                   ,0x181,ASSERT_TYPE_ASSERT,"",
                                                   "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                                         }
-                                        *(char *)(pfVar27 + -3) = (char)uVar37;
-                                        *(undefined1 *)((longlong)pfVar27 + -0xb) = 0;
+                                        *(char *)(pfVar24 + -3) = (char)uVar31;
+                                        *(undefined1 *)((longlong)pfVar24 + -0xb) = 0;
                                         local_c8.v[0] =
-                                             ((vec3_t *)(pfVar27 + -2))->v[0] -
-                                             (pXVar36->state).position.v[0];
-                                        local_c8.v[1] = pfVar27[-1] - (pXVar36->state).position.v[1]
+                                             ((vec3_t *)(pfVar24 + -2))->v[0] -
+                                             (pXVar30->state).position.v[0];
+                                        local_c8.v[1] = pfVar24[-1] - (pXVar30->state).position.v[1]
                                         ;
-                                        local_c8.v[2] = *pfVar27 - (pXVar36->state).position.v[2];
-                                        QuatTransform(&local_e8,&local_c8,(vec3_t *)(pfVar27 + -2));
-                                        pfVar27 = pfVar27 + 10;
-                                        lVar29 = lVar29 + -1;
-                                      } while (lVar29 != 0);
+                                        local_c8.v[2] = *pfVar24 - (pXVar30->state).position.v[2];
+                                        QuatTransform(&local_e8,&local_c8,(vec3_t *)(pfVar24 + -2));
+                                        pfVar24 = pfVar24 + 10;
+                                        lVar26 = lVar26 + -1;
+                                      } while (lVar26 != 0);
                                     }
-                                    if (param_7 <= iVar30) {
-                                      return iVar30;
+                                    if (maxContacts <= iVar27) {
+                                      return iVar27;
                                     }
                                   }
                                 }
 LAB_141914ef5:
-                                uVar35 = uVar35 + 1;
-                              } while (uVar35 < (&pXVar13->numCollisionShapes)[lVar32]);
+                                uVar29 = uVar29 + 1;
+                              } while (uVar29 < (&pXVar12->numCollisionShapes)[lVar28]);
                             }
                           }
                           local_194 = local_194 + 1;
-                          lVar32 = lVar32 + 4;
-                        } while (local_194 < uVar9);
+                          lVar28 = lVar28 + 4;
+                        } while (local_194 < uVar8);
                       }
-                      pXVar21 = pXVar36->properties;
+                      pXVar20 = pXVar30->properties;
                       local_190 = local_190 + 1;
-                    } while (local_190 < pXVar21->numCollisionShapes);
+                    } while (local_190 < pXVar20->numCollisionShapes);
                   }
                 }
-                else if (pXVar36->properties->numCollisionShapes != 0) {
+                else if (pXVar30->properties->numCollisionShapes != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_physics_collision.cpp"
                                      ,0x46b,ASSERT_TYPE_ASSERT,
@@ -2148,9 +2157,9 @@ LAB_141914ef5:
         }
         local_1b0 = local_1b0 + 1;
         local_160 = local_160 + 0x20;
-      } while (local_1b0 < bVar3);
+      } while (local_1b0 < bVar2);
     }
   }
-  return iVar30;
+  return iVar27;
 }
 

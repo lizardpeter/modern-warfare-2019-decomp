@@ -18,16 +18,16 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl Ent_Name(gentity_s *param_1)
+char * __cdecl Ent_Name(gentity_s *ent)
 
 {
-  if (param_1->client != (gclient_s *)0x0) {
-    return (param_1->client->sess).cs.name;
+  if (ent->client != (gclient_s *)0x0) {
+    return (ent->client->sess).cs.name;
   }
-  if (param_1->agent == (gagent_s *)0x0) {
+  if (ent->agent == (gagent_s *)0x0) {
     return "<unknown_ent>";
   }
-  if ((param_1->agent->agentState).name == 0) {
+  if ((ent->agent->agentState).name == 0) {
     return "<agent>";
   }
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -36,8 +36,7 @@ char * __cdecl Ent_Name(gentity_s *param_1)
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
   (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x10))
-            (GConfigStrings::ms_gConfigStrings,(param_1->agent->agentState).name,s_configString,
-             0x400);
+            (GConfigStrings::ms_gConfigStrings,(ent->agent->agentState).name,s_configString,0x400);
   return s_configString;
 }
 
@@ -80,82 +79,82 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetFlag(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetFlag(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  int iVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  int value;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar5 = Scr_GetString(param_1,0);
-    iVar3 = Bot_GetScriptFlagType(pcVar5);
-    if (iVar3 == 0x19) {
-      pcVar5 = va("Illegal call to BotSetFlag(). Invalid flag type \'%s\'.");
-      Scr_Error(COM_ERR_1681,param_1,pcVar5);
+    pcVar3 = Scr_GetString(scrContext,0);
+    iVar2 = Bot_GetScriptFlagType(pcVar3);
+    if (iVar2 == 0x19) {
+      pcVar3 = va("Illegal call to BotSetFlag(). Invalid flag type \'%s\'.");
+      Scr_Error(COM_ERR_1681,scrContext,pcVar3);
     }
     else {
-      iVar4 = Scr_GetInt(param_1,1);
-      Bot_SetScriptFlag(pbVar6,iVar3,iVar4);
+      value = Scr_GetInt(scrContext,1);
+      Bot_SetScriptFlag(botData,iVar2,value);
     }
   }
   return;
@@ -187,90 +186,90 @@ void __cdecl PlayerCmd_BotSetFlag(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetStance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetStance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  scr_string_t stringValue;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    pbVar4 = Bot_GetEntityData(ent_00);
+    if (pbVar4 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    sVar4 = Scr_GetConstString(param_1,0);
-    if (sVar4 == scr_const.stand) {
-      (pbVar6->field1_0x8).botInfo.currentForceStance = '\x01';
+    stringValue = Scr_GetConstString(scrContext,0);
+    if (stringValue == scr_const.stand) {
+      (pbVar4->field1_0x8).botInfo.currentForceStance = '\x01';
     }
-    else if (sVar4 == scr_const.crouch) {
-      (pbVar6->field1_0x8).botInfo.currentForceStance = '\x02';
+    else if (stringValue == scr_const.crouch) {
+      (pbVar4->field1_0x8).botInfo.currentForceStance = '\x02';
     }
-    else if (sVar4 == scr_const.prone) {
-      (pbVar6->field1_0x8).botInfo.currentForceStance = '\x04';
+    else if (stringValue == scr_const.prone) {
+      (pbVar4->field1_0x8).botInfo.currentForceStance = '\x04';
     }
-    else if (sVar4 == scr_const.none) {
-      (pbVar6->field1_0x8).botInfo.currentForceStance = '\a';
+    else if (stringValue == scr_const.none) {
+      (pbVar4->field1_0x8).botInfo.currentForceStance = '\a';
     }
     else {
-      SL_ConvertToString(sVar4);
-      pcVar5 = va("BotSetStance() - invalid stance \'%s\'");
-      Scr_Error(COM_ERR_1682,param_1,pcVar5);
+      SL_ConvertToString(stringValue);
+      pcVar3 = va("BotSetStance() - invalid stance \'%s\'");
+      Scr_Error(COM_ERR_1682,scrContext,pcVar3);
     }
   }
   return;
@@ -301,120 +300,120 @@ void __cdecl PlayerCmd_BotSetStance(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetScriptMove(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetScriptMove(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  VariableType VVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  char *pcVar7;
-  bot_data_t *pbVar8;
-  gentity_s *pgVar9;
-  float fVar10;
+  gentity_s *ent;
+  VariableType VVar2;
+  int iVar3;
+  uint uVar4;
+  int moveStickSwap;
+  char *pcVar5;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  float fVar6;
   undefined1 extraout_var [60];
-  undefined1 auVar11 [64];
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [64];
+  undefined1 auVar7 [64];
+  float speed;
+  undefined1 auVar8 [64];
+  float yaw;
+  undefined1 auVar9 [64];
   undefined1 extraout_var_00 [60];
   
-  pgVar9 = (gentity_s *)0x0;
-  iVar6 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  ent_00 = (gentity_s *)0x0;
+  moveStickSwap = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xdd,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar7 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar7);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar7 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
   }
-  iVar4 = SV_BotIsBotEnt(pgVar9);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar9);
-    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar7);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar8 = Bot_GetEntityData(pgVar9);
-    if (pbVar8 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar9);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xdd,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar8->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar9);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xdd,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar8->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xdd,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 < 2) {
-      Scr_Error(COM_ERR_1683,param_1,
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 < 2) {
+      Scr_Error(COM_ERR_1683,scrContext,
                 "Illegal call to BotSetScriptMove(). Requires yawAngle and seconds.");
     }
     else {
-      auVar13._0_4_ = Scr_GetFloat(param_1,0);
-      auVar13._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar13._0_16_);
-      fVar10 = Scr_GetFloat(param_1,1);
-      auVar13 = ZEXT464(0x3f800000);
-      uVar5 = Scr_GetNumParam(param_1);
-      if ((2 < uVar5) && (VVar3 = Scr_GetType(param_1,2), VVar3 != VAR_UNDEFINED)) {
-        auVar11._0_4_ = Scr_GetFloat(param_1,2);
-        auVar11._4_60_ = extraout_var_00;
-        auVar13 = ZEXT1664(auVar11._0_16_);
+      auVar8._0_4_ = Scr_GetFloat(scrContext,0);
+      auVar8._4_60_ = extraout_var;
+      auVar9 = ZEXT1664(auVar8._0_16_);
+      fVar6 = Scr_GetFloat(scrContext,1);
+      auVar8 = ZEXT464(0x3f800000);
+      uVar4 = Scr_GetNumParam(scrContext);
+      if ((2 < uVar4) && (VVar2 = Scr_GetType(scrContext,2), VVar2 != VAR_UNDEFINED)) {
+        auVar7._0_4_ = Scr_GetFloat(scrContext,2);
+        auVar7._4_60_ = extraout_var_00;
+        auVar8 = ZEXT1664(auVar7._0_16_);
       }
-      iVar4 = 0;
-      uVar5 = Scr_GetNumParam(param_1);
-      if ((3 < uVar5) && (VVar3 = Scr_GetType(param_1,3), VVar3 != VAR_UNDEFINED)) {
-        iVar4 = Scr_GetInt(param_1,3);
+      iVar3 = 0;
+      uVar4 = Scr_GetNumParam(scrContext);
+      if ((3 < uVar4) && (VVar2 = Scr_GetType(scrContext,3), VVar2 != VAR_UNDEFINED)) {
+        iVar3 = Scr_GetInt(scrContext,3);
       }
-      uVar5 = Scr_GetNumParam(param_1);
-      fVar14 = auVar15._0_4_;
-      fVar12 = auVar13._0_4_;
-      if (4 < uVar5) {
-        VVar3 = Scr_GetType(param_1,4);
-        fVar14 = auVar15._0_4_;
-        fVar12 = auVar13._0_4_;
-        if (VVar3 != VAR_UNDEFINED) {
-          iVar6 = Scr_GetInt(param_1,4);
-          fVar14 = auVar15._0_4_;
-          fVar12 = auVar13._0_4_;
+      uVar4 = Scr_GetNumParam(scrContext);
+      yaw = auVar9._0_4_;
+      speed = auVar8._0_4_;
+      if (4 < uVar4) {
+        VVar2 = Scr_GetType(scrContext,4);
+        yaw = auVar9._0_4_;
+        speed = auVar8._0_4_;
+        if (VVar2 != VAR_UNDEFINED) {
+          moveStickSwap = Scr_GetInt(scrContext,4);
+          yaw = auVar9._0_4_;
+          speed = auVar8._0_4_;
         }
       }
-      Bot_SetScriptMove(pbVar8,fVar14,(int)(fVar10 * 1000.0),fVar12,iVar4,iVar6);
+      Bot_SetScriptMove(botData,yaw,(int)(fVar6 * 1000.0),speed,iVar3,moveStickSwap);
     }
   }
   return;
@@ -447,126 +446,126 @@ void __cdecl PlayerCmd_BotSetScriptMove(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotLookAtPoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotLookAtPoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  VariableType VVar5;
-  int iVar6;
-  uint uVar7;
-  bot_look_t bVar8;
-  char *pcVar9;
-  bot_data_t *pbVar10;
-  gentity_s *pgVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  gentity_s *ent;
+  undefined1 auVar2 [16];
+  float fVar3;
+  VariableType VVar4;
+  int iVar5;
+  uint uVar6;
+  bot_look_t type;
+  char *pcVar7;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  float fVar8;
+  undefined1 auVar9 [16];
   undefined1 auStackY_c8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x111,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar11->client == (gclient_s *)0x0) && (pgVar11->agent == (gagent_s *)0x0)) {
-      pcVar9 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar9);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar7 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar7);
     }
-    sVar1 = (pgVar11->s).number;
-    iVar6 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar6) {
-      pcVar9 = va(
+    sVar1 = (ent_00->s).number;
+    iVar5 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar5) {
+      pcVar7 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar9);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar7);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar11 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar6 = SV_BotIsBotEnt(pgVar11);
-  if (iVar6 == 0) {
-    Ent_Name(pgVar11);
-    pcVar9 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar9);
+  iVar5 = SV_BotIsBotEnt(ent_00);
+  if (iVar5 == 0) {
+    Ent_Name(ent_00);
+    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar7);
   }
   else {
-    pbVar10 = Bot_GetEntityData(pgVar11);
-    if (pbVar10 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar11);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x111,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar10->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar11);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x111,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar10->field1_0x8).botInfo._padding_;
-    if (pgVar11 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar11);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x111,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar7 = Scr_GetNumParam(param_1);
-    if ((uVar7 == 0) || (VVar5 = Scr_GetType(param_1,0), VVar5 != VAR_UNDEFINED)) {
-      uVar7 = Scr_GetNumParam(param_1);
-      if (uVar7 < 2) {
-        Scr_Error(COM_ERR_1684,param_1,
+    uVar6 = Scr_GetNumParam(scrContext);
+    if ((uVar6 == 0) || (VVar4 = Scr_GetType(scrContext,0), VVar4 != VAR_UNDEFINED)) {
+      uVar6 = Scr_GetNumParam(scrContext);
+      if (uVar6 < 2) {
+        Scr_Error(COM_ERR_1684,scrContext,
                   "Illegal call to BotLookAtPoint(). Requires <point> and <seconds>.");
       }
       else {
-        Scr_GetVector(param_1,0,&local_68);
-        fVar12 = Scr_GetFloat(param_1,1);
-        bVar8 = BOT_LOOK_SCRIPT_SEARCH;
-        uVar7 = Scr_GetNumParam(param_1);
-        if (2 < uVar7) {
-          pcVar9 = Scr_GetString(param_1,2);
-          bVar8 = Bot_GetLookType(pcVar9);
-          if (((bVar8 - BOT_LOOK_SCRIPT_SEARCH & 0xfffffff9) != 0) || (bVar8 == 8)) {
-            pcVar9 = va("Illegal call to BotLookAtPoint(). Type \'%s\' is not allowed");
-            Scr_Error(COM_ERR_1685,param_1,pcVar9);
+        Scr_GetVector(scrContext,0,&local_68);
+        fVar8 = Scr_GetFloat(scrContext,1);
+        type = BOT_LOOK_SCRIPT_SEARCH;
+        uVar6 = Scr_GetNumParam(scrContext);
+        if (2 < uVar6) {
+          pcVar7 = Scr_GetString(scrContext,2);
+          type = Bot_GetLookType(pcVar7);
+          if (((type - BOT_LOOK_SCRIPT_SEARCH & 0xfffffff9) != 0) || (type == 8)) {
+            pcVar7 = va("Illegal call to BotLookAtPoint(). Type \'%s\' is not allowed");
+            Scr_Error(COM_ERR_1685,scrContext,pcVar7);
             return;
           }
         }
-        Sentient_GetEyePosition((sentient_s *)(pbVar10->field1_0x8).botInfo._padding_,&local_78);
-        fVar4 = local_68.v[2] - local_78.v[2];
-        auVar13 = ZEXT416((uint)SQRT((local_68.v[1] - local_78.v[1]) *
-                                     (local_68.v[1] - local_78.v[1]) +
-                                     (local_68.v[0] - local_78.v[0]) *
-                                     (local_68.v[0] - local_78.v[0]) + fVar4 * fVar4));
-        auVar3 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-        auVar3 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-        if (fVar4 / auVar3._0_4_ <= 0.939693) {
-          Bot_LookAtPoint(pbVar10,&local_68,(int)(fVar12 * 1000.0),bVar8);
+        Sentient_GetEyePosition((sentient_s *)(botData->field1_0x8).botInfo._padding_,&local_78);
+        fVar3 = local_68.v[2] - local_78.v[2];
+        auVar9 = ZEXT416((uint)SQRT((local_68.v[1] - local_78.v[1]) *
+                                    (local_68.v[1] - local_78.v[1]) +
+                                    (local_68.v[0] - local_78.v[0]) *
+                                    (local_68.v[0] - local_78.v[0]) + fVar3 * fVar3));
+        auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+        if (fVar3 / auVar2._0_4_ <= 0.939693) {
+          Bot_LookAtPoint(botData,&local_68,(int)(fVar8 * 1000.0),type);
         }
         else {
-          pcVar9 = va(
+          pcVar7 = va(
                      "Illegal call to BotLookAtPoint(). Bot at location (%f %f %f) looking directly up at point (%f %f %f)"
                      );
-          Scr_Error(COM_ERR_1686,param_1,pcVar9);
+          Scr_Error(COM_ERR_1686,scrContext,pcVar7);
         }
       }
     }
     else {
-      Bot_LookAtPoint(pbVar10,(vec3_t *)0x0,0,BOT_LOOK_CODE_PATH);
+      Bot_LookAtPoint(botData,(vec3_t *)0x0,0,BOT_LOOK_CODE_PATH);
     }
   }
   return;
@@ -599,24 +598,24 @@ void __cdecl PlayerCmd_BotLookAtPoint(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetScriptGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetScriptGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  VariableType VVar3;
-  int iVar4;
-  bot_scr_goal_t bVar5;
-  uint uVar6;
-  char *pcVar7;
-  bot_data_t *pbVar8;
-  gentity_s *pgVar9;
-  gentity_s *pgVar10;
-  uint uVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [64];
+  gentity_s *ent;
+  VariableType VVar2;
+  int iVar3;
+  bot_scr_goal_t goalType;
+  uint uVar4;
+  char *pcVar5;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  gentity_s *goalYaw;
+  uint shortTermGoal;
+  float objectiveRadius;
+  undefined1 auVar6 [64];
+  float fVar7;
+  undefined1 auVar8 [64];
   undefined1 auStackY_c8 [32];
   float local_78 [2];
   vec3_t local_70;
@@ -624,118 +623,120 @@ void __cdecl PlayerCmd_BotSetScriptGoal(scrContext_t *param_1,scr_entref_t param
   undefined1 extraout_var [60];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pgVar10 = (gentity_s *)0x0;
-  uVar11 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  goalYaw = (gentity_s *)0x0;
+  shortTermGoal = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x161,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar7 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar7);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar7 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar9 = pgVar10;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = goalYaw;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar9);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar9);
-    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar7);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar8 = Bot_GetEntityData(pgVar9);
-    if (pbVar8 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar9);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x161,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar8->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar9);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x161,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar8->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x161,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Scr_GetVector(param_1,0,&local_70);
-    fVar14 = 0.0;
+    Scr_GetVector(scrContext,0,&local_70);
+    fVar7 = 0.0;
     if (((local_70.v[0] == 0.0) && (local_70.v[1] == 0.0)) && (local_70.v[2] == 0.0)) {
-      Scr_Error(COM_ERR_6377,param_1,"Illegal call to BotSetScriptGoal(). Goal cannot be (0,0,0)");
+      Scr_Error(COM_ERR_6377,scrContext,"Illegal call to BotSetScriptGoal(). Goal cannot be (0,0,0)"
+               );
     }
     else {
-      auVar13._0_4_ = Scr_GetFloat(param_1,1);
-      auVar13._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar13._0_16_);
-      if (fVar14 <= auVar13._0_4_) {
-        fVar12 = -1.0;
-        local_78[0] = fVar14;
-        pcVar7 = Scr_GetString(param_1,2);
-        bVar5 = Bot_GetGoalType(pcVar7);
-        if (bVar5 == BOT_SCR_GOAL_NONE) {
-          Scr_Error(COM_ERR_1688,param_1,"Illegal call to BotSetScriptGoal(). Type is required");
+      auVar6._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar6._4_60_ = extraout_var;
+      auVar8 = ZEXT1664(auVar6._0_16_);
+      if (fVar7 <= auVar6._0_4_) {
+        objectiveRadius = -1.0;
+        local_78[0] = fVar7;
+        pcVar5 = Scr_GetString(scrContext,2);
+        goalType = Bot_GetGoalType(pcVar5);
+        if (goalType == BOT_SCR_GOAL_NONE) {
+          Scr_Error(COM_ERR_1688,scrContext,"Illegal call to BotSetScriptGoal(). Type is required");
         }
         else {
-          uVar6 = Scr_GetNumParam(param_1);
-          if ((3 < uVar6) && (VVar3 = Scr_GetType(param_1,3), VVar3 != VAR_UNDEFINED)) {
-            local_78[0] = Scr_GetFloat(param_1,3);
-            pgVar10 = (gentity_s *)local_78;
+          uVar4 = Scr_GetNumParam(scrContext);
+          if ((3 < uVar4) && (VVar2 = Scr_GetType(scrContext,3), VVar2 != VAR_UNDEFINED)) {
+            local_78[0] = Scr_GetFloat(scrContext,3);
+            goalYaw = (gentity_s *)local_78;
           }
-          uVar6 = Scr_GetNumParam(param_1);
-          if ((4 < uVar6) && (VVar3 = Scr_GetType(param_1,4), VVar3 != VAR_UNDEFINED)) {
-            if (bVar5 != BOT_SCR_GOAL_OBJECTIVE) {
-              Scr_Error(COM_ERR_1689,param_1,
+          uVar4 = Scr_GetNumParam(scrContext);
+          if ((4 < uVar4) && (VVar2 = Scr_GetType(scrContext,4), VVar2 != VAR_UNDEFINED)) {
+            if (goalType != BOT_SCR_GOAL_OBJECTIVE) {
+              Scr_Error(COM_ERR_1689,scrContext,
                         "<objective_radius> parameter only works with \'objective\'-type goals");
               return;
             }
-            fVar12 = Scr_GetFloat(param_1,4);
-            if (fVar12 <= fVar14) {
-              Scr_Error(COM_ERR_1690,param_1,"<objective_radius> parameter needs to be > 0");
+            objectiveRadius = Scr_GetFloat(scrContext,4);
+            if (objectiveRadius <= fVar7) {
+              Scr_Error(COM_ERR_1690,scrContext,"<objective_radius> parameter needs to be > 0");
               return;
             }
           }
-          uVar6 = Scr_GetNumParam(param_1);
-          fVar14 = auVar15._0_4_;
-          if (5 < uVar6) {
-            VVar3 = Scr_GetType(param_1,5);
-            fVar14 = auVar15._0_4_;
-            if (VVar3 != VAR_UNDEFINED) {
-              iVar4 = Scr_GetInt(param_1,5);
-              fVar14 = auVar15._0_4_;
-              uVar11 = (uint)(iVar4 != 0);
+          uVar4 = Scr_GetNumParam(scrContext);
+          fVar7 = auVar8._0_4_;
+          if (5 < uVar4) {
+            VVar2 = Scr_GetType(scrContext,5);
+            fVar7 = auVar8._0_4_;
+            if (VVar2 != VAR_UNDEFINED) {
+              iVar3 = Scr_GetInt(scrContext,5);
+              fVar7 = auVar8._0_4_;
+              shortTermGoal = (uint)(iVar3 != 0);
             }
           }
-          iVar4 = Bot_SetScriptGoal(pbVar8,&local_70,fVar14,bVar5,(float *)pgVar10,fVar12,uVar11);
-          Scr_AddBool(param_1,iVar4);
+          iVar3 = Bot_SetScriptGoal(botData,&local_70,fVar7,goalType,(float *)goalYaw,
+                                    objectiveRadius,shortTermGoal);
+          Scr_AddBool(scrContext,iVar3);
         }
       }
       else {
-        pcVar7 = va("Illegal call to BotSetScriptGoal(). Radius \'%f\' is not >= 0");
-        Scr_Error(COM_ERR_1687,param_1,pcVar7);
+        pcVar5 = va("Illegal call to BotSetScriptGoal(). Radius \'%f\' is not >= 0");
+        Scr_Error(COM_ERR_1687,scrContext,pcVar5);
       }
     }
   }
@@ -767,131 +768,134 @@ void __cdecl PlayerCmd_BotSetScriptGoal(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetScriptGoalNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetScriptGoalNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  VariableType VVar3;
-  ushort uVar4;
-  int iVar5;
-  uint uVar6;
-  bot_scr_goal_t bVar7;
-  char *pcVar8;
-  bot_data_t *pbVar9;
-  pathnode_t *ppVar10;
-  gentity_s *pgVar11;
-  gentity_s *pgVar12;
-  uint uVar13;
-  float fVar14;
-  float fVar15;
+  gentity_s *ent;
+  VariableType VVar2;
+  ushort pathNodeNum;
+  int iVar3;
+  uint uVar4;
+  bot_scr_goal_t goalType;
+  char *pcVar5;
+  bot_data_t *botData;
+  pathnode_t *node;
+  gentity_s *ent_00;
+  gentity_s *goalYaw;
+  uint shortTermGoal;
+  float objectiveRadius;
+  float fVar6;
   float local_res10;
   
-  pgVar12 = (gentity_s *)0x0;
-  uVar13 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  goalYaw = (gentity_s *)0x0;
+  shortTermGoal = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x1bd,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar11->client == (gclient_s *)0x0) && (pgVar11->agent == (gagent_s *)0x0)) {
-      pcVar8 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar8);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = (pgVar11->s).number;
-    iVar5 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar5) {
-      pcVar8 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar8);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar11 = pgVar12;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = goalYaw;
   }
-  iVar5 = SV_BotIsBotEnt(pgVar11);
-  if (iVar5 == 0) {
-    Ent_Name(pgVar11);
-    pcVar8 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar8);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar9 = Bot_GetEntityData(pgVar11);
-    if (pbVar9 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar11);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x1bd,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar9->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar11);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x1bd,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar9->field1_0x8).botInfo._padding_;
-    if (pgVar11 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar11);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x1bd,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    fVar14 = -1.0;
-    fVar15 = 0.0;
+    objectiveRadius = -1.0;
+    fVar6 = 0.0;
     local_res10 = 0.0;
-    uVar6 = Scr_GetNumParam(param_1);
-    if (uVar6 == 0) {
-      Scr_Error(COM_ERR_1691,param_1,
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 == 0) {
+      Scr_Error(COM_ERR_1691,scrContext,
                 "Illegal call to BotSetScriptGoalNode(). A path node is required.");
     }
     else {
-      ppVar10 = Scr_GetPathnode(param_1,0);
-      if (ppVar10 == (pathnode_t *)0x0) {
-        Scr_Error(COM_ERR_1692,param_1,"Illegal call to BotSetScriptGoalNode(). Node is invalid.");
+      node = Scr_GetPathnode(scrContext,0);
+      if (node == (pathnode_t *)0x0) {
+        Scr_Error(COM_ERR_1692,scrContext,"Illegal call to BotSetScriptGoalNode(). Node is invalid."
+                 );
       }
       else {
-        pcVar8 = Scr_GetString(param_1,1);
-        bVar7 = Bot_GetGoalType(pcVar8);
-        if (bVar7 == BOT_SCR_GOAL_NONE) {
-          Scr_Error(COM_ERR_1693,param_1,"Illegal call to BotSetScriptGoalNode(). Type is required")
-          ;
+        pcVar5 = Scr_GetString(scrContext,1);
+        goalType = Bot_GetGoalType(pcVar5);
+        if (goalType == BOT_SCR_GOAL_NONE) {
+          Scr_Error(COM_ERR_1693,scrContext,
+                    "Illegal call to BotSetScriptGoalNode(). Type is required");
         }
         else {
-          uVar6 = Scr_GetNumParam(param_1);
-          if ((2 < uVar6) && (VVar3 = Scr_GetType(param_1,2), VVar3 != VAR_UNDEFINED)) {
-            local_res10 = Scr_GetFloat(param_1,2);
-            pgVar12 = (gentity_s *)&local_res10;
+          uVar4 = Scr_GetNumParam(scrContext);
+          if ((2 < uVar4) && (VVar2 = Scr_GetType(scrContext,2), VVar2 != VAR_UNDEFINED)) {
+            local_res10 = Scr_GetFloat(scrContext,2);
+            goalYaw = (gentity_s *)&local_res10;
           }
-          uVar6 = Scr_GetNumParam(param_1);
-          if ((3 < uVar6) && (VVar3 = Scr_GetType(param_1,3), VVar3 != VAR_UNDEFINED)) {
-            if (bVar7 != BOT_SCR_GOAL_OBJECTIVE) {
-              Scr_Error(COM_ERR_1694,param_1,
+          uVar4 = Scr_GetNumParam(scrContext);
+          if ((3 < uVar4) && (VVar2 = Scr_GetType(scrContext,3), VVar2 != VAR_UNDEFINED)) {
+            if (goalType != BOT_SCR_GOAL_OBJECTIVE) {
+              Scr_Error(COM_ERR_1694,scrContext,
                         "<objective_radius> parameter only works with \'objective\'-type goals");
               return;
             }
-            fVar14 = Scr_GetFloat(param_1,3);
-            if (fVar14 <= fVar15) {
-              Scr_Error(COM_ERR_1695,param_1,"<objective_radius> parameter needs to be > 0");
+            objectiveRadius = Scr_GetFloat(scrContext,3);
+            if (objectiveRadius <= fVar6) {
+              Scr_Error(COM_ERR_1695,scrContext,"<objective_radius> parameter needs to be > 0");
               return;
             }
           }
-          uVar6 = Scr_GetNumParam(param_1);
-          if ((4 < uVar6) && (VVar3 = Scr_GetType(param_1,4), VVar3 != VAR_UNDEFINED)) {
-            iVar5 = Scr_GetInt(param_1,4);
-            uVar13 = (uint)(iVar5 != 0);
+          uVar4 = Scr_GetNumParam(scrContext);
+          if ((4 < uVar4) && (VVar2 = Scr_GetType(scrContext,4), VVar2 != VAR_UNDEFINED)) {
+            iVar3 = Scr_GetInt(scrContext,4);
+            shortTermGoal = (uint)(iVar3 != 0);
           }
-          uVar4 = Path_ConvertNodeToIndex(ppVar10);
-          iVar5 = Bot_SetScriptGoalNode(pbVar9,uVar4,0.0,bVar7,(float *)pgVar12,fVar14,uVar13);
-          Scr_AddBool(param_1,iVar5);
+          pathNodeNum = Path_ConvertNodeToIndex(node);
+          iVar3 = Bot_SetScriptGoalNode
+                            (botData,pathNodeNum,0.0,goalType,(float *)goalYaw,objectiveRadius,
+                             shortTermGoal);
+          Scr_AddBool(scrContext,iVar3);
         }
       }
     }
@@ -924,73 +928,73 @@ void __cdecl PlayerCmd_BotSetScriptGoalNode(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotClearScriptGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotClearScriptGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x202,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x202,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x202,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x202,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Bot_ClearScriptGoal(pbVar5);
+    Bot_ClearScriptGoal(botData);
   }
   return;
 }
@@ -1020,80 +1024,80 @@ void __cdecl PlayerCmd_BotClearScriptGoal(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetScriptEnemy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetScriptEnemy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *pgVar4;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x215,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    pgVar4 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (pgVar4->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar4 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(pgVar4);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar4);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(pgVar4);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x215,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x215,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar4 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x215,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pgVar6 = GScr_GetEntity(0);
-    iVar3 = AI_IsAlliedSentient((sentient_s *)(pbVar5->field1_0x8).botInfo._padding_,
-                                pgVar6->sentient);
-    if (iVar3 == 0) {
-      Bot_SetScriptEnemy(pbVar5,pgVar6);
+    pgVar4 = GScr_GetEntity(0);
+    iVar2 = AI_IsAlliedSentient((sentient_s *)(botData->field1_0x8).botInfo._padding_,
+                                pgVar4->sentient);
+    if (iVar2 == 0) {
+      Bot_SetScriptEnemy(botData,pgVar4);
     }
     else {
-      Scr_Error(COM_ERR_1696,param_1,"BotSetScriptEnemy - cannot set an enemy of the same team");
+      Scr_Error(COM_ERR_1696,scrContext,"BotSetScriptEnemy - cannot set an enemy of the same team");
     }
   }
   return;
@@ -1124,81 +1128,81 @@ void __cdecl PlayerCmd_BotSetScriptEnemy(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetPersonality(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetPersonality(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  bot_personality_t bVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  bot_personality_t botPersonality;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x233,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x233,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x233,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x233,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar5 = Scr_GetString(param_1,0);
-    bVar4 = Bot_PersonalityFromString(pcVar5);
-    if (bVar4 == BOT_PERSONALITY_DEFAULT) {
-      pcVar5 = va("BotSetPersonality - invalid personality \'%s\'");
-      Scr_Error(COM_ERR_1697,param_1,pcVar5);
+    pcVar3 = Scr_GetString(scrContext,0);
+    botPersonality = Bot_PersonalityFromString(pcVar3);
+    if (botPersonality == BOT_PERSONALITY_DEFAULT) {
+      pcVar3 = va("BotSetPersonality - invalid personality \'%s\'");
+      Scr_Error(COM_ERR_1697,scrContext,pcVar3);
     }
     else {
-      Bot_SetPersonality(pbVar6,bVar4);
+      Bot_SetPersonality(botData,botPersonality);
     }
   }
   return;
@@ -1229,81 +1233,81 @@ void __cdecl PlayerCmd_BotSetPersonality(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetDifficulty(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetDifficulty(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  bot_difficulty_t bVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  bot_difficulty_t botDifficulty;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x251,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x251,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x251,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x251,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar5 = Scr_GetString(param_1,0);
-    bVar4 = Bot_DifficultyFromString(pcVar5);
-    if (bVar4 == BOT_DIFFICULTY_COUNT) {
-      pcVar5 = va("BotSetDifficulty - invalid difficulty \'%s\'");
-      Scr_Error(COM_ERR_1698,param_1,pcVar5);
+    pcVar3 = Scr_GetString(scrContext,0);
+    botDifficulty = Bot_DifficultyFromString(pcVar3);
+    if (botDifficulty == BOT_DIFFICULTY_COUNT) {
+      pcVar3 = va("BotSetDifficulty - invalid difficulty \'%s\'");
+      Scr_Error(COM_ERR_1698,scrContext,pcVar3);
     }
     else {
-      Bot_SetDifficulty(pbVar6,bVar4);
+      Bot_SetDifficulty(botData,botDifficulty);
     }
   }
   return;
@@ -1334,81 +1338,81 @@ void __cdecl PlayerCmd_BotSetDifficulty(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetDifficultySetting(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetDifficultySetting(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  char *settingValue;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2b1,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar7);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2b1,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2b1,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2b1,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar4 = Scr_GetString(param_1,0);
-    pcVar6 = Scr_GetString(param_1,1);
-    iVar3 = Bot_SetDifficultySetting(pbVar5,pcVar4,pcVar6);
-    if (iVar3 == 0) {
-      pcVar4 = va("BotSetDifficultySetting - could not set \'%s\' to %s");
-      Scr_Error(COM_ERR_1699,param_1,pcVar4);
+    pcVar3 = Scr_GetString(scrContext,0);
+    settingValue = Scr_GetString(scrContext,1);
+    iVar2 = Bot_SetDifficultySetting(botData,pcVar3,settingValue);
+    if (iVar2 == 0) {
+      pcVar3 = va("BotSetDifficultySetting - could not set \'%s\' to %s");
+      Scr_Error(COM_ERR_1699,scrContext,pcVar3);
     }
-    Bot_ValidateMatchData(pbVar5);
+    Bot_ValidateMatchData(botData);
   }
   return;
 }
@@ -1438,85 +1442,85 @@ void __cdecl PlayerCmd_BotSetDifficultySetting(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetDifficultySetting(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetDifficultySetting(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
-  float fVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  float value;
   undefined1 extraout_var [12];
-  undefined1 auVar8 [64];
+  undefined1 auVar4 [64];
   int local_res10 [2];
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2d0,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
     return;
   }
-  pbVar5 = Bot_GetEntityData(pgVar6);
-  if (pbVar5 == (bot_data_t *)0x0) {
-    Ent_Name(pgVar6);
+  botData = Bot_GetEntityData(ent_00);
+  if (botData == (bot_data_t *)0x0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(botData)",
                        "%s\n\tNo botData for Entity %i with name \'%s\'");
   }
-  if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-    Ent_Name(pgVar6);
+  if ((botData->field1_0x8).botInfo._padding_ == 0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                        "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
   }
-  pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-  if (pgVar6 != pgVar2) {
-    Ent_Name(pgVar2);
-    Ent_Name(pgVar6);
+  ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+  if (ent_00 != ent) {
+    Ent_Name(ent);
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                        "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                       );
   }
-  pcVar4 = Scr_GetString(param_1,0);
-  fVar7 = Bot_GetDifficultySetting(pbVar5,pcVar4,local_res10);
-  auVar8 = ZEXT1664(CONCAT124(extraout_var,fVar7));
+  pcVar3 = Scr_GetString(scrContext,0);
+  value = Bot_GetDifficultySetting(botData,pcVar3,local_res10);
+  auVar4 = ZEXT1664(CONCAT124(extraout_var,value));
   if (local_res10[0] == 0) {
-    pcVar4 = va("BotGetDifficultySetting - could not get \'%s\'");
-    Scr_Error(COM_ERR_1700,param_1,pcVar4);
-    fVar7 = auVar8._0_4_;
+    pcVar3 = va("BotGetDifficultySetting - could not get \'%s\'");
+    Scr_Error(COM_ERR_1700,scrContext,pcVar3);
+    value = auVar4._0_4_;
   }
-  Scr_AddFloat(param_1,fVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1545,73 +1549,73 @@ void __cdecl PlayerCmd_BotGetDifficultySetting(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotClearScriptEnemy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotClearScriptEnemy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2e8,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2e8,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2e8,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2e8,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Bot_ClearScriptEnemy(pbVar5);
+    Bot_ClearScriptEnemy(botData);
   }
   return;
 }
@@ -1641,92 +1645,92 @@ void __cdecl PlayerCmd_BotClearScriptEnemy(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetPathingStyle(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetPathingStyle(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  VariableType VVar3;
-  int iVar4;
-  uint uVar5;
-  bot_path_style_t bVar6;
-  char *pcVar7;
-  bot_data_t *pbVar8;
-  gentity_s *pgVar9;
+  gentity_s *ent;
+  VariableType VVar2;
+  int iVar3;
+  uint uVar4;
+  bot_path_style_t bVar5;
+  char *pcVar6;
+  bot_data_t *pbVar7;
+  gentity_s *ent_00;
   
-  pgVar9 = (gentity_s *)0x0;
-  bVar6 = BOT_PATH_STYLE_UNDEFINED;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  ent_00 = (gentity_s *)0x0;
+  bVar5 = BOT_PATH_STYLE_UNDEFINED;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2fa,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar7 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar7);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar6 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar6);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar7 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar6 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar6);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
   }
-  iVar4 = SV_BotIsBotEnt(pgVar9);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar9);
-    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar7);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar6);
     return;
   }
-  pbVar8 = Bot_GetEntityData(pgVar9);
-  if (pbVar8 == (bot_data_t *)0x0) {
-    Ent_Name(pgVar9);
+  pbVar7 = Bot_GetEntityData(ent_00);
+  if (pbVar7 == (bot_data_t *)0x0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(botData)",
                        "%s\n\tNo botData for Entity %i with name \'%s\'");
   }
-  if ((pbVar8->field1_0x8).botInfo._padding_ != 0) {
-    pgVar2 = (gentity_s *)(pbVar8->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+  if ((pbVar7->field1_0x8).botInfo._padding_ != 0) {
+    ent = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2fa,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if ((uVar5 != 0) && (VVar3 = Scr_GetType(param_1,0), VVar3 != VAR_UNDEFINED)) {
-      pcVar7 = Scr_GetString(param_1,0);
-      if (pcVar7 == (char *)0x0) {
-        Scr_Error(COM_ERR_1701,param_1,
+    uVar4 = Scr_GetNumParam(scrContext);
+    if ((uVar4 != 0) && (VVar2 = Scr_GetType(scrContext,0), VVar2 != VAR_UNDEFINED)) {
+      pcVar6 = Scr_GetString(scrContext,0);
+      if (pcVar6 == (char *)0x0) {
+        Scr_Error(COM_ERR_1701,scrContext,
                   "Illegal call to BotSetPathingStyle(). Must pass a string value");
         return;
       }
-      bVar6 = Bot_GetPathingStyleFromString(pcVar7);
-      if (bVar6 == BOT_PATH_STYLE_COUNT) {
-        pcVar7 = va("Illegal call to BotSetPathingStyle(). <%s> is not recognized");
-        Scr_Error(COM_ERR_1702,param_1,pcVar7);
+      bVar5 = Bot_GetPathingStyleFromString(pcVar6);
+      if (bVar5 == BOT_PATH_STYLE_COUNT) {
+        pcVar6 = va("Illegal call to BotSetPathingStyle(). <%s> is not recognized");
+        Scr_Error(COM_ERR_1702,scrContext,pcVar6);
         return;
       }
     }
-    if ((pbVar8->field1_0x8).botInfo.scriptPathStyle != bVar6) {
-      (**(code **)(**(longlong **)((longlong)&pbVar8->field1_0x8 + 0x188) + 0x1f0))();
+    if ((pbVar7->field1_0x8).botInfo.scriptPathStyle != bVar5) {
+      (**(code **)(**(longlong **)((longlong)&pbVar7->field1_0x8 + 0x188) + 0x1f0))();
     }
-    (pbVar8->field1_0x8).botInfo.scriptPathStyle = bVar6;
+    (pbVar7->field1_0x8).botInfo.scriptPathStyle = bVar5;
     return;
   }
-  Ent_Name(pgVar9);
+  Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x2fa,
                      ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
@@ -1758,74 +1762,74 @@ void __cdecl PlayerCmd_BotSetPathingStyle(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetAttacker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetAttacker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *pgVar4;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x325,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    pgVar4 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (pgVar4->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar4 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(pgVar4);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar4);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(pgVar4);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x325,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x325,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar4 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x325,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pgVar6 = GScr_GetEntity(0);
-    Bot_SetAttacker(pbVar5,pgVar6);
+    pgVar4 = GScr_GetEntity(0);
+    Bot_SetAttacker(botData,pgVar4);
   }
   return;
 }
@@ -1855,79 +1859,79 @@ void __cdecl PlayerCmd_BotSetAttacker(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotSetAwareness(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotSetAwareness(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
-  float fVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  float awareness;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x33a,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x33a,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x33a,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x33a,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    fVar7 = Scr_GetFloat(param_1,0);
-    if (0.0 <= fVar7) {
-      Bot_SetAwareness(pbVar5,fVar7);
+    awareness = Scr_GetFloat(scrContext,0);
+    if (0.0 <= awareness) {
+      Bot_SetAwareness(botData,awareness);
     }
     else {
-      Scr_Error(COM_ERR_1703,param_1,
+      Scr_Error(COM_ERR_1703,scrContext,
                 "Illegal call to BotSetAwareness(). <awareness> cannot be less than 0");
     }
   }
@@ -1959,94 +1963,94 @@ void __cdecl PlayerCmd_BotSetAwareness(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotPressButton(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotPressButton(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  bot_scr_buttons_t bVar4;
-  uint uVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  gentity_s *pgVar8;
-  int iVar9;
-  float fVar10;
+  gentity_s *ent;
+  int iVar2;
+  bot_scr_buttons_t button;
+  uint uVar3;
+  char *pcVar4;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  int msec;
+  float fVar5;
   
-  pgVar8 = (gentity_s *)0x0;
-  iVar9 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  ent_00 = (gentity_s *)0x0;
+  msec = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x35a,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar8->client == (gclient_s *)0x0) && (pgVar8->agent == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar8->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar6 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
   }
-  iVar3 = SV_BotIsBotEnt(pgVar8);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar8);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
   }
   else {
-    pbVar7 = Bot_GetEntityData(pgVar8);
-    if (pbVar7 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar8);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x35a,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar8);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x35a,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
-    if (pgVar8 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar8);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x35a,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar6 = Scr_GetString(param_1,0);
-    bVar4 = Bot_GetScriptButtonType(pcVar6);
-    if (bVar4 == BOT_SCR_BUTTON_COUNT) {
-      pcVar6 = va("Illegal call to BotPressButton(). Unsupported button \'%s\'.");
-      Scr_Error(COM_ERR_1704,param_1,pcVar6);
+    pcVar4 = Scr_GetString(scrContext,0);
+    button = Bot_GetScriptButtonType(pcVar4);
+    if (button == BOT_SCR_BUTTON_COUNT) {
+      pcVar4 = va("Illegal call to BotPressButton(). Unsupported button \'%s\'.");
+      Scr_Error(COM_ERR_1704,scrContext,pcVar4);
     }
     else {
-      uVar5 = Scr_GetNumParam(param_1);
-      if (1 < uVar5) {
-        fVar10 = Scr_GetFloat(param_1,1);
-        iVar9 = (int)(fVar10 * 1000.0);
-        if (iVar9 < 0) {
-          Scr_Error(COM_ERR_1705,param_1,"\'Invalid <time> parameter - needs to be >= 0");
+      uVar3 = Scr_GetNumParam(scrContext);
+      if (1 < uVar3) {
+        fVar5 = Scr_GetFloat(scrContext,1);
+        msec = (int)(fVar5 * 1000.0);
+        if (msec < 0) {
+          Scr_Error(COM_ERR_1705,scrContext,"\'Invalid <time> parameter - needs to be >= 0");
           return;
         }
       }
-      Bot_PressButton(pbVar7,bVar4,iVar9);
+      Bot_PressButton(botData,button,msec);
     }
   }
   return;
@@ -2077,81 +2081,81 @@ void __cdecl PlayerCmd_BotPressButton(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotClearButton(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotClearButton(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  bot_scr_buttons_t bVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  bot_scr_buttons_t button;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x388,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x388,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x388,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x388,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar5 = Scr_GetString(param_1,0);
-    bVar4 = Bot_GetScriptButtonType(pcVar5);
-    if (bVar4 == BOT_SCR_BUTTON_COUNT) {
-      pcVar5 = va("Illegal call to BotClearButton(). Unsupported button \'%s\'.");
-      Scr_Error(COM_ERR_1706,param_1,pcVar5);
+    pcVar3 = Scr_GetString(scrContext,0);
+    button = Bot_GetScriptButtonType(pcVar3);
+    if (button == BOT_SCR_BUTTON_COUNT) {
+      pcVar3 = va("Illegal call to BotClearButton(). Unsupported button \'%s\'.");
+      Scr_Error(COM_ERR_1706,scrContext,pcVar3);
     }
     else {
-      Bot_ClearButton(pbVar6,bVar4);
+      Bot_ClearButton(botData,button);
     }
   }
   return;
@@ -2196,111 +2200,111 @@ void __cdecl PlayerCmd_BotClearButton(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotThrowScriptedGrenade(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotThrowScriptedGrenade(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int *piVar1;
   short sVar2;
-  gentity_s *pgVar3;
-  playerState_s *ppVar4;
-  VariableType VVar5;
-  int iVar6;
-  uint uVar7;
-  bot_grenade_type_t bVar8;
-  char *pcVar9;
-  bot_data_t *pbVar10;
-  gentity_s *pgVar11;
+  gentity_s *ent;
+  playerState_s *ps;
+  VariableType VVar3;
+  int iVar4;
+  uint uVar5;
+  bot_grenade_type_t bVar6;
+  char *pcVar7;
+  bot_data_t *pbVar8;
+  gentity_s *ent_00;
   undefined1 auStackY_c8 [32];
   vec3_t local_78;
   Weapon local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar11->client == (gclient_s *)0x0) && (pgVar11->agent == (gagent_s *)0x0)) {
-      pcVar9 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar9);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar7 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar7);
     }
-    sVar2 = (pgVar11->s).number;
-    iVar6 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar2 != iVar6) {
-      pcVar9 = va(
+    sVar2 = (ent_00->s).number;
+    iVar4 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar2 != iVar4) {
+      pcVar7 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar9);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar7);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar11 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar6 = SV_BotIsBotEnt(pgVar11);
-  if (iVar6 == 0) {
-    Ent_Name(pgVar11);
-    pcVar9 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar9);
+  iVar4 = SV_BotIsBotEnt(ent_00);
+  if (iVar4 == 0) {
+    Ent_Name(ent_00);
+    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar7);
   }
   else {
-    pbVar10 = Bot_GetEntityData(pgVar11);
-    if (pbVar10 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar11);
+    pbVar8 = Bot_GetEntityData(ent_00);
+    if (pbVar8 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar10->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar11);
+    if ((pbVar8->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar3 = (gentity_s *)(pbVar10->field1_0x8).botInfo._padding_;
-    if (pgVar11 != pgVar3) {
-      Ent_Name(pgVar3);
-      Ent_Name(pgVar11);
+    ent = (gentity_s *)(pbVar8->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    ppVar4 = (pbVar10->field1_0x8).botInfo.playerState;
-    (pbVar10->field1_0x8).botInfo.grenadeFlags =
-         (pbVar10->field1_0x8).botInfo.grenadeFlags & 0xfffffffbU | 2;
-    Scr_GetVector(param_1,0,&local_78);
-    *(float *)((longlong)&pbVar10->field1_0x8 + 0x231c) = local_78.v[0];
-    *(float *)((longlong)&pbVar10->field1_0x8 + 0x2320) = local_78.v[1];
-    *(float *)((longlong)&pbVar10->field1_0x8 + 0x2324) = local_78.v[2];
-    (pbVar10->field1_0x8).botInfo.scriptedGrenadeType = BOT_GRENADE_TYPE_NONE;
-    (pbVar10->field1_0x8).botInfo.scriptedGrenadeTime = level.time;
-    uVar7 = Scr_GetNumParam(param_1);
-    if ((1 < uVar7) && (VVar5 = Scr_GetType(param_1,1), VVar5 != VAR_UNDEFINED)) {
-      pcVar9 = Scr_GetString(param_1,1);
-      bVar8 = Bot_GetScriptedGrenadeType(pcVar9);
-      if (bVar8 == BOT_GRENADE_TYPE_COUNT) {
-        pcVar9 = va("BotThrowScriptedGrenade() Invalid grenade type \'%s\'");
-        Scr_Error(COM_ERR_1707,param_1,pcVar9);
+    ps = (pbVar8->field1_0x8).botInfo.playerState;
+    (pbVar8->field1_0x8).botInfo.grenadeFlags =
+         (pbVar8->field1_0x8).botInfo.grenadeFlags & 0xfffffffbU | 2;
+    Scr_GetVector(scrContext,0,&local_78);
+    *(float *)((longlong)&pbVar8->field1_0x8 + 0x231c) = local_78.v[0];
+    *(float *)((longlong)&pbVar8->field1_0x8 + 0x2320) = local_78.v[1];
+    *(float *)((longlong)&pbVar8->field1_0x8 + 0x2324) = local_78.v[2];
+    (pbVar8->field1_0x8).botInfo.scriptedGrenadeType = BOT_GRENADE_TYPE_NONE;
+    (pbVar8->field1_0x8).botInfo.scriptedGrenadeTime = level.time;
+    uVar5 = Scr_GetNumParam(scrContext);
+    if ((1 < uVar5) && (VVar3 = Scr_GetType(scrContext,1), VVar3 != VAR_UNDEFINED)) {
+      pcVar7 = Scr_GetString(scrContext,1);
+      bVar6 = Bot_GetScriptedGrenadeType(pcVar7);
+      if (bVar6 == BOT_GRENADE_TYPE_COUNT) {
+        pcVar7 = va("BotThrowScriptedGrenade() Invalid grenade type \'%s\'");
+        Scr_Error(COM_ERR_1707,scrContext,pcVar7);
         return;
       }
-      (pbVar10->field1_0x8).botInfo.scriptedGrenadeType = bVar8;
+      (pbVar8->field1_0x8).botInfo.scriptedGrenadeType = bVar6;
     }
-    uVar7 = Scr_GetNumParam(param_1);
-    if (((2 < uVar7) && (VVar5 = Scr_GetType(param_1,2), VVar5 != VAR_UNDEFINED)) &&
-       (iVar6 = Scr_GetInt(param_1,2), iVar6 != 0)) {
-      piVar1 = &(pbVar10->field1_0x8).botInfo.grenadeFlags;
+    uVar5 = Scr_GetNumParam(scrContext);
+    if (((2 < uVar5) && (VVar3 = Scr_GetType(scrContext,2), VVar3 != VAR_UNDEFINED)) &&
+       (iVar4 = Scr_GetInt(scrContext,2), iVar4 != 0)) {
+      piVar1 = &(pbVar8->field1_0x8).botInfo.grenadeFlags;
       *piVar1 = *piVar1 | 0x10;
     }
-    iVar6 = Bot_Weap_GrenadePick(&(pbVar10->field1_0x8).botInfo,ppVar4,&local_68);
-    if (iVar6 == 0) {
-      Bot_ClearScriptedGrenade(&(pbVar10->field1_0x8).botInfo);
+    iVar4 = Bot_Weap_GrenadePick(&(pbVar8->field1_0x8).botInfo,ps,&local_68);
+    if (iVar4 == 0) {
+      Bot_ClearScriptedGrenade(&(pbVar8->field1_0x8).botInfo);
     }
   }
   return;
@@ -2331,73 +2335,73 @@ void __cdecl PlayerCmd_BotThrowScriptedGrenade(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotIsThrowingScriptedGrenade(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotIsThrowingScriptedGrenade(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3d9,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    pbVar4 = Bot_GetEntityData(ent_00);
+    if (pbVar4 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3d9,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3d9,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3d9,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Scr_AddInt(param_1,(uint)((*(byte *)((longlong)&pbVar5->field1_0x8 + 0x6e44) & 2) != 0));
+    Scr_AddInt(scrContext,(uint)((*(byte *)((longlong)&pbVar4->field1_0x8 + 0x6e44) & 2) != 0));
   }
   return;
 }
@@ -2429,122 +2433,122 @@ void __cdecl PlayerCmd_BotIsThrowingScriptedGrenade(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotFirstAvailableGrenade(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotFirstAvailableGrenade(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  playerState_s *ppVar3;
-  int iVar4;
-  uint uVar5;
-  bot_grenade_type_t bVar6;
-  char *pcVar7;
-  bot_data_t *pbVar8;
-  Weapon *pWVar9;
-  ComErrorCode CVar10;
-  gentity_s *pgVar11;
+  gentity_s *ent;
+  playerState_s *ps;
+  int iVar2;
+  uint uVar3;
+  bot_grenade_type_t typeDesired;
+  char *pcVar4;
+  bot_data_t *pbVar5;
+  Weapon *pWVar6;
+  ComErrorCode uniqueErrorCode;
+  gentity_s *ent_00;
   undefined1 auStackY_b8 [32];
   Weapon local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3f5,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar11->client == (gclient_s *)0x0) && (pgVar11->agent == (gagent_s *)0x0)) {
-      pcVar7 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar7);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar11->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar7 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar11 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar11);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar11);
-    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    CVar10 = COM_ERR_1680;
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    uniqueErrorCode = COM_ERR_1680;
   }
   else {
-    pbVar8 = Bot_GetEntityData(pgVar11);
-    if (pbVar8 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar11);
+    pbVar5 = Bot_GetEntityData(ent_00);
+    if (pbVar5 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3f5,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar8->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar11);
+    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3f5,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar8->field1_0x8).botInfo._padding_;
-    if (pgVar11 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar11);
+    ent = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x3f5,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pWVar9 = Bot_Weap_None();
-    local_68.weaponIdx = pWVar9->weaponIdx;
-    local_68.stickerIndices[0] = pWVar9->stickerIndices[0];
-    local_68.stickerIndices[1] = pWVar9->stickerIndices[1];
-    local_68.stickerIndices[2] = pWVar9->stickerIndices[2];
-    local_68._8_8_ = *(undefined8 *)(pWVar9->stickerIndices + 3);
-    local_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 2);
-    local_68._24_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 10);
+    pWVar6 = Bot_Weap_None();
+    local_68.weaponIdx = pWVar6->weaponIdx;
+    local_68.stickerIndices[0] = pWVar6->stickerIndices[0];
+    local_68.stickerIndices[1] = pWVar6->stickerIndices[1];
+    local_68.stickerIndices[2] = pWVar6->stickerIndices[2];
+    local_68._8_8_ = *(undefined8 *)(pWVar6->stickerIndices + 3);
+    local_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 2);
+    local_68._24_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 10);
     local_68.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
     local_68.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
     local_68.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
-    local_68.weaponCamo = pWVar9->weaponCamo;
-    local_68.weaponLootId = pWVar9->weaponLootId;
-    local_68.scopeVariation = pWVar9->scopeVariation;
-    local_68.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
-    ppVar3 = (pbVar8->field1_0x8).botInfo.playerState;
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 == 1) {
-      pcVar7 = Scr_GetString(param_1,0);
-      bVar6 = Bot_GetScriptedGrenadeType(pcVar7);
-      if ((bVar6 != BOT_GRENADE_TYPE_NONE) && (bVar6 != BOT_GRENADE_TYPE_COUNT)) {
-        iVar4 = Bot_Weap_FirstAvailableOfType(ppVar3,bVar6,&local_68);
-        if (iVar4 != 0) {
-          GScr_Weapon_AddParam(param_1,&local_68,false);
+         *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
+    local_68.weaponCamo = pWVar6->weaponCamo;
+    local_68.weaponLootId = pWVar6->weaponLootId;
+    local_68.scopeVariation = pWVar6->scopeVariation;
+    local_68.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
+    ps = (pbVar5->field1_0x8).botInfo.playerState;
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 == 1) {
+      pcVar4 = Scr_GetString(scrContext,0);
+      typeDesired = Bot_GetScriptedGrenadeType(pcVar4);
+      if ((typeDesired != BOT_GRENADE_TYPE_NONE) && (typeDesired != BOT_GRENADE_TYPE_COUNT)) {
+        iVar2 = Bot_Weap_FirstAvailableOfType(ps,typeDesired,&local_68);
+        if (iVar2 != 0) {
+          GScr_Weapon_AddParam(scrContext,&local_68,false);
           return;
         }
-        Scr_AddUndefined(param_1);
+        Scr_AddUndefined(scrContext);
         return;
       }
-      pcVar7 = va("BotFirstAvailableGrenade() Invalid grenade type \'%s\'");
-      CVar10 = COM_ERR_1709;
+      pcVar4 = va("BotFirstAvailableGrenade() Invalid grenade type \'%s\'");
+      uniqueErrorCode = COM_ERR_1709;
     }
     else {
-      pcVar7 = "BotFirstAvailableGrenade() requires grenade type \'lethal\' or \'tactical\'";
-      CVar10 = COM_ERR_1708;
+      pcVar4 = "BotFirstAvailableGrenade() requires grenade type \'lethal\' or \'tactical\'";
+      uniqueErrorCode = COM_ERR_1708;
     }
   }
-  Scr_Error(CVar10,param_1,pcVar7);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar4);
   return;
 }
 
@@ -2587,85 +2591,85 @@ void __cdecl PlayerCmd_BotFirstAvailableGrenade(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotPredictEnemyCampSpots(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotPredictEnemyCampSpots(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
+  gentity_s *ent;
+  int iVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  vec3_t *pvVar8;
-  gentity_s *pgVar9;
-  ulonglong uVar10;
+  char *pcVar5;
+  bot_data_t *botData;
+  vec3_t *value;
+  gentity_s *ent_00;
+  ulonglong uVar6;
   undefined1 auStackY_538 [32];
   vec3_t local_4e8 [100];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_538;
-  pgVar9 = (gentity_s *)0x0;
-  uVar5 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  ent_00 = (gentity_s *)0x0;
+  uVar4 = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x428,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar6 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
   }
-  iVar3 = SV_BotIsBotEnt(pgVar9);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar9);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar7 = Bot_GetEntityData(pgVar9);
-    if (pbVar7 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar9);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x428,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar9);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x428,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x428,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar4 = Scr_GetNumParam(param_1);
-    if (uVar4 != 0) {
-      iVar3 = Scr_GetInt(param_1,0);
-      uVar5 = (uint)(iVar3 != 0);
+    uVar3 = Scr_GetNumParam(scrContext);
+    if (uVar3 != 0) {
+      iVar2 = Scr_GetInt(scrContext,0);
+      uVar4 = (uint)(iVar2 != 0);
     }
     if (100 < level.maxclients / 2) {
                     /* WARNING: Subroutine does not return */
@@ -2673,20 +2677,20 @@ void __cdecl PlayerCmd_BotPredictEnemyCampSpots(scrContext_t *param_1,scr_entref
                          ASSERT_TYPE_ASSERT,"( maxSpots ) <= ( STATIC_MAX_SPOTS )",
                          "maxSpots <= STATIC_MAX_SPOTS\n\t%i, %i");
     }
-    uVar5 = Bot_PredictEnemyCampSpots(pbVar7,uVar5,local_4e8,level.maxclients / 2);
-    uVar10 = (ulonglong)uVar5;
-    if ((int)uVar5 < 1) {
-      Scr_AddUndefined(param_1);
+    uVar4 = Bot_PredictEnemyCampSpots(botData,uVar4,local_4e8,level.maxclients / 2);
+    uVar6 = (ulonglong)uVar4;
+    if ((int)uVar4 < 1) {
+      Scr_AddUndefined(scrContext);
     }
     else {
-      Scr_MakeArray(param_1);
-      pvVar8 = local_4e8;
+      Scr_MakeArray(scrContext);
+      value = local_4e8;
       do {
-        Scr_AddVector(param_1,pvVar8->v);
-        Scr_AddArray(param_1);
-        pvVar8 = (vec3_t *)(pvVar8->v + 3);
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        Scr_AddVector(scrContext,value->v);
+        Scr_AddArray(scrContext);
+        value = (vec3_t *)(value->v + 3);
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
   }
   return;
@@ -2717,74 +2721,74 @@ void __cdecl PlayerCmd_BotPredictEnemyCampSpots(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotHasScriptGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotHasScriptGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x44f,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x44f,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x44f,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x44f,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_HasScriptGoal(pbVar5);
-    Scr_AddBool(param_1,iVar3);
+    iVar2 = Bot_HasScriptGoal(botData);
+    Scr_AddBool(scrContext,iVar2);
   }
   return;
 }
@@ -2816,88 +2820,88 @@ void __cdecl PlayerCmd_BotHasScriptGoal(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetScriptGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetScriptGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *pgVar4;
   undefined1 auStackY_88 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x461,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    pgVar4 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (pgVar4->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar4 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(pgVar4);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar4);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(pgVar4);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x461,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x461,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar4 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x461,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_HasScriptGoal(pbVar5);
-    if (iVar3 == 0) {
-      pgVar6 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-      if (pgVar6 != (gentity_s *)0x0) {
-        Ent_Name(pgVar6);
+    iVar2 = Bot_HasScriptGoal(botData);
+    if (iVar2 == 0) {
+      pgVar4 = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+      if (pgVar4 != (gentity_s *)0x0) {
+        Ent_Name(pgVar4);
       }
-      pcVar4 = va("Illegal call to BotGetScriptGoal(). Bot \'%s\' has no Script Goal.");
-      Scr_Error(COM_ERR_1710,param_1,pcVar4);
+      pcVar3 = va("Illegal call to BotGetScriptGoal(). Bot \'%s\' has no Script Goal.");
+      Scr_Error(COM_ERR_1710,scrContext,pcVar3);
     }
     else {
-      Bot_GetScriptGoal(pbVar5,&local_38);
-      Scr_AddVector(param_1,local_38.v);
+      Bot_GetScriptGoal(botData,&local_38);
+      Scr_AddVector(scrContext,local_38.v);
     }
   }
   return;
@@ -2928,86 +2932,86 @@ void __cdecl PlayerCmd_BotGetScriptGoal(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetScriptGoalNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetScriptGoalNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  pathnode_t *ppVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  pathnode_t *node;
+  gentity_s *pgVar4;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x47c,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    pgVar4 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (pgVar4->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar4 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(pgVar4);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar4);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar7);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(pgVar4);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x47c,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x47c,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar4 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x47c,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_HasScriptGoal(pbVar5);
-    if (iVar3 == 0) {
-      pgVar7 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-      if (pgVar7 != (gentity_s *)0x0) {
-        Ent_Name(pgVar7);
+    iVar2 = Bot_HasScriptGoal(botData);
+    if (iVar2 == 0) {
+      pgVar4 = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+      if (pgVar4 != (gentity_s *)0x0) {
+        Ent_Name(pgVar4);
       }
-      pcVar4 = va("Illegal call to BotGetScriptGoalNode(). Bot \'%s\' has no Script Goal.");
-      Scr_Error(COM_ERR_1711,param_1,pcVar4);
+      pcVar3 = va("Illegal call to BotGetScriptGoalNode(). Bot \'%s\' has no Script Goal.");
+      Scr_Error(COM_ERR_1711,scrContext,pcVar3);
     }
     else {
-      ppVar6 = Bot_GetScriptGoalNode(pbVar5);
-      if (ppVar6 != (pathnode_t *)0x0) {
-        Scr_AddPathnode(ppVar6);
+      node = Bot_GetScriptGoalNode(botData);
+      if (node != (pathnode_t *)0x0) {
+        Scr_AddPathnode(node);
       }
     }
   }
@@ -3039,75 +3043,75 @@ void __cdecl PlayerCmd_BotGetScriptGoalNode(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetScriptGoalRadius(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetScriptGoalRadius(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
-  float fVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  float value;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x498,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x498,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x498,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x498,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    fVar7 = Bot_GetScriptGoalRadius(pbVar5);
-    Scr_AddFloat(param_1,fVar7);
+    value = Bot_GetScriptGoalRadius(botData);
+    Scr_AddFloat(scrContext,value);
   }
   return;
 }
@@ -3137,75 +3141,75 @@ void __cdecl PlayerCmd_BotGetScriptGoalRadius(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetScriptGoalYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetScriptGoalYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
-  float fVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
+  float value;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4a9,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4a9,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4a9,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4a9,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    fVar7 = Bot_GetScriptGoalYaw(pbVar5);
-    Scr_AddFloat(param_1,fVar7);
+    value = Bot_GetScriptGoalYaw(botData);
+    Scr_AddFloat(scrContext,value);
   }
   return;
 }
@@ -3235,74 +3239,74 @@ void __cdecl PlayerCmd_BotGetScriptGoalYaw(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetScriptGoalType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetScriptGoalType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ba,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ba,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ba,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ba,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar4 = Bot_GetScriptGoalTypeName(pbVar5);
-    Scr_AddString(param_1,pcVar4);
+    pcVar3 = Bot_GetScriptGoalTypeName(botData);
+    Scr_AddString(scrContext,pcVar3);
   }
   return;
 }
@@ -3332,84 +3336,84 @@ void __cdecl PlayerCmd_BotGetScriptGoalType(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotPursuingScriptGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotPursuingScriptGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *pgVar4;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ca,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    pgVar4 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar4->client == (gclient_s *)0x0) && (pgVar4->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (pgVar4->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar4 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(pgVar4);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar4);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(pgVar4);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ca,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ca,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar4 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar4);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4ca,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_HasScriptGoal(pbVar5);
-    if (iVar3 == 0) {
-      pgVar6 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-      if (pgVar6 != (gentity_s *)0x0) {
-        Ent_Name(pgVar6);
+    iVar2 = Bot_HasScriptGoal(botData);
+    if (iVar2 == 0) {
+      pgVar4 = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+      if (pgVar4 != (gentity_s *)0x0) {
+        Ent_Name(pgVar4);
       }
-      pcVar4 = va("Illegal call to BotPursuingScriptGoal(). Bot \'%s\' has no Script Goal.");
-      Scr_Error(COM_ERR_1712,param_1,pcVar4);
+      pcVar3 = va("Illegal call to BotPursuingScriptGoal(). Bot \'%s\' has no Script Goal.");
+      Scr_Error(COM_ERR_1712,scrContext,pcVar3);
     }
     else {
-      iVar3 = Bot_PursuingScriptGoal(pbVar5);
-      Scr_AddBool(param_1,iVar3);
+      iVar2 = Bot_PursuingScriptGoal(botData);
+      Scr_AddBool(scrContext,iVar2);
     }
   }
   return;
@@ -3428,7 +3432,7 @@ void __cdecl PlayerCmd_BotPursuingScriptGoal(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetWorldSize(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetWorldSize(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   undefined1 auStack_48 [32];
@@ -3437,7 +3441,7 @@ void __cdecl PlayerCmd_BotGetWorldSize(scrContext_t *param_1,scr_entref_t param_
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   Bot_GetWorldSize(&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -3468,95 +3472,95 @@ void __cdecl PlayerCmd_BotGetWorldSize(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetWorldClosestEdge(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetWorldClosestEdge(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  vec3_t *pvVar2;
-  VariableType VVar3;
-  int iVar4;
-  uint uVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  vec3_t *pvVar8;
-  vec3_t *pvVar9;
+  vec3_t *ent;
+  VariableType VVar2;
+  int iVar3;
+  uint uVar4;
+  char *pcVar5;
+  bot_data_t *botData;
+  vec3_t *ent_00;
+  vec3_t *point;
   undefined1 auStackY_a8 [32];
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pvVar9 = (vec3_t *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  point = (vec3_t *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4f5,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pvVar8 = (vec3_t *)(g_entities + ((ulonglong)param_2 & 0xffffffff));
-    if ((*(gclient_s **)(pvVar8 + 0x1c) == (gclient_s *)0x0) &&
-       (*(gagent_s **)(pvVar8 + 0x1e) == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    ent_00 = (vec3_t *)(g_entities + ((ulonglong)entref & 0xffffffff));
+    if ((*(gclient_s **)(ent_00 + 0x1c) == (gclient_s *)0x0) &&
+       (*(gagent_s **)(ent_00 + 0x1e) == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = *(short *)pvVar8;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar6 = va(
+    sVar1 = *(short *)ent_00;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pvVar8 = pvVar9;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = point;
   }
-  iVar4 = SV_BotIsBotEnt((gentity_s *)&pvVar8->_s_1);
-  if (iVar4 == 0) {
-    Ent_Name((gentity_s *)&pvVar8->_s_1);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar3 = SV_BotIsBotEnt((gentity_s *)&ent_00->_s_1);
+  if (iVar3 == 0) {
+    Ent_Name((gentity_s *)&ent_00->_s_1);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar7 = Bot_GetEntityData((gentity_s *)&pvVar8->_s_1);
-    if (pbVar7 == (bot_data_t *)0x0) {
-      Ent_Name((gentity_s *)&pvVar8->_s_1);
+    botData = Bot_GetEntityData((gentity_s *)&ent_00->_s_1);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name((gentity_s *)&ent_00->_s_1);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4f5,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name((gentity_s *)&pvVar8->_s_1);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name((gentity_s *)&ent_00->_s_1);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4f5,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pvVar2 = (vec3_t *)(pbVar7->field1_0x8).botInfo._padding_;
-    if (pvVar8 != pvVar2) {
-      Ent_Name((gentity_s *)&pvVar2->_s_1);
-      Ent_Name((gentity_s *)&pvVar8->_s_1);
+    ent = (vec3_t *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name((gentity_s *)&ent->_s_1);
+      Ent_Name((gentity_s *)&ent_00->_s_1);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x4f5,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 == 1) {
-      VVar3 = Scr_GetType(param_1,0);
-      if (VVar3 != VAR_VECTOR) {
-        Scr_Error(COM_ERR_1713,param_1,
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 == 1) {
+      VVar2 = Scr_GetType(scrContext,0);
+      if (VVar2 != VAR_VECTOR) {
+        Scr_Error(COM_ERR_1713,scrContext,
                   "BotGetWorldClosestEdge() requires vector for point if provided.\n");
         return;
       }
-      Scr_GetVector(param_1,0,&local_58);
-      pvVar9 = &local_58;
+      Scr_GetVector(scrContext,0,&local_58);
+      point = &local_58;
     }
-    Bot_GetWorldClosestEdge(pbVar7,pvVar9,&local_48,(vec3_t *)0x0);
-    Scr_AddVector(param_1,local_48.v);
+    Bot_GetWorldClosestEdge(botData,point,&local_48,(vec3_t *)0x0);
+    Scr_AddVector(scrContext,local_48.v);
   }
   return;
 }
@@ -3586,85 +3590,84 @@ void __cdecl PlayerCmd_BotGetWorldClosestEdge(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotNodeAvailable(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotNodeAvailable(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  pathnode_t *ppVar8;
-  gentity_s *pgVar9;
+  gentity_s *ent;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
+  char *pcVar5;
+  bot_data_t *pbVar6;
+  pathnode_t *node;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x51d,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar6 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar9 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar9);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar9);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar7 = Bot_GetEntityData(pgVar9);
-    if (pbVar7 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar9);
+    pbVar6 = Bot_GetEntityData(ent_00);
+    if (pbVar6 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x51d,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar9);
+    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x51d,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+    ent = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x51d,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 == 0) {
-      Scr_Error(COM_ERR_1714,param_1,"Illegal call to BotNodeAvailable(). A path node is required.")
-      ;
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 == 0) {
+      Scr_Error(COM_ERR_1714,scrContext,
+                "Illegal call to BotNodeAvailable(). A path node is required.");
     }
     else {
-      ppVar8 = Scr_GetPathnode(param_1,0);
-      bVar3 = Path_NodeUnclaimedByOther(ppVar8,(sentient_s *)(pbVar7->field1_0x8).botInfo._padding_)
-      ;
-      Scr_AddBool(param_1,(uint)bVar3);
+      node = Scr_GetPathnode(scrContext,0);
+      bVar2 = Path_NodeUnclaimedByOther(node,(sentient_s *)(pbVar6->field1_0x8).botInfo._padding_);
+      Scr_AddBool(scrContext,(uint)bVar2);
     }
   }
   return;
@@ -3681,40 +3684,40 @@ void __cdecl PlayerCmd_BotNodeAvailable(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_BotNodeAvailableToTeam(scrContext_t *param_1)
+void __cdecl Scr_BotNodeAvailableToTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  pathnode_t *ppVar5;
+  scr_string_t team;
+  int nodeTeam;
+  pathnode_t *node;
   int local_res10 [6];
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 2) {
-    Scr_Error(COM_ERR_5291,param_1,
+    Scr_Error(COM_ERR_5291,scrContext,
               "Illegal call to BotNodeAvailableToTeam(). A path node and team is required.");
     return;
   }
-  ppVar5 = Scr_GetPathnode(param_1,0);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,(team_t *)local_res10);
+  node = Scr_GetPathnode(scrContext,0);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,(team_t *)local_res10);
   if (!bVar1) {
-    Scr_Error(COM_ERR_5292,param_1,
+    Scr_Error(COM_ERR_5292,scrContext,
               "Illegal call to BotNodeAvailableToTeam(). Only supporting \'axis\' and \'allies\' right now"
              );
     return;
   }
   if (1 < local_res10[0] - 1U) {
-    Scr_Error(COM_ERR_5293,param_1,
+    Scr_Error(COM_ERR_5293,scrContext,
               "Illegal call to BotNodeAvailableToTeam(). Only supporting \'axis\' and \'allies\' right now"
              );
     return;
   }
-  iVar4 = Path_GetNodeTeam((team_t)local_res10[0]);
-  bVar1 = Path_NodeUnclaimedByNodeTeam(ppVar5,iVar4);
-  Scr_AddBool(param_1,(uint)bVar1);
+  nodeTeam = Path_GetNodeTeam((team_t)local_res10[0]);
+  bVar1 = Path_NodeUnclaimedByNodeTeam(node,nodeTeam);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -3745,80 +3748,80 @@ void __cdecl Scr_BotNodeAvailableToTeam(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotFindRandomGoal(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotFindRandomGoal(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  int iVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  bool bVar2;
+  int iVar3;
+  char *pcVar4;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   undefined1 auStackY_88 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x561,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar7);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x561,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x561,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x561,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    bVar3 = SV_BotFindRandomGoal(pbVar6,(vec3_t *)0x0,(vec3_t *)0x0,&local_38);
-    if (bVar3) {
-      Scr_AddVector(param_1,local_38.v);
+    bVar2 = SV_BotFindRandomGoal(botData,(vec3_t *)0x0,(vec3_t *)0x0,&local_38);
+    if (bVar2) {
+      Scr_AddVector(scrContext,local_38.v);
     }
   }
   return;
@@ -3851,21 +3854,21 @@ void __cdecl PlayerCmd_BotFindRandomGoal(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotMemoryEvent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotMemoryEvent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  gentity_s *pgVar1;
-  VariableType VVar2;
-  int iVar3;
-  uint uVar4;
-  bot_mem_type_t bVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  Weapon *pWVar8;
-  gentity_s *pgVar9;
-  ComErrorCode CVar10;
-  short sVar11;
-  float fVar12;
+  gentity_s *ent;
+  VariableType VVar1;
+  int iVar2;
+  uint uVar3;
+  bot_mem_type_t type;
+  char *pcVar4;
+  bot_data_t *botData;
+  Weapon *pWVar5;
+  gentity_s *pgVar6;
+  ComErrorCode uniqueErrorCode;
+  short sVar7;
+  float fVar8;
   undefined1 auStackY_148 [32];
   Weapon local_f8;
   vec3_t local_b8;
@@ -3874,178 +3877,178 @@ void __cdecl PlayerCmd_BotMemoryEvent(scrContext_t *param_1,scr_entref_t param_2
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x583,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    pgVar6 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar11 = (pgVar9->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar11 != iVar3) {
-      pcVar6 = va(
+    sVar7 = (pgVar6->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar7 != iVar2) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar9 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar6 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar9);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar9);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar2 = SV_BotIsBotEnt(pgVar6);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar6);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
     return;
   }
-  pbVar7 = Bot_GetEntityData(pgVar9);
-  if (pbVar7 == (bot_data_t *)0x0) {
-    Ent_Name(pgVar9);
+  botData = Bot_GetEntityData(pgVar6);
+  if (botData == (bot_data_t *)0x0) {
+    Ent_Name(pgVar6);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x583,
                        ASSERT_TYPE_ASSERT,"(botData)",
                        "%s\n\tNo botData for Entity %i with name \'%s\'");
   }
-  if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-    Ent_Name(pgVar9);
+  if ((botData->field1_0x8).botInfo._padding_ == 0) {
+    Ent_Name(pgVar6);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x583,
                        ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                        "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
   }
-  pgVar1 = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
-  if (pgVar9 != pgVar1) {
-    Ent_Name(pgVar1);
-    Ent_Name(pgVar9);
+  ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+  if (pgVar6 != ent) {
+    Ent_Name(ent);
+    Ent_Name(pgVar6);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x583,
                        ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                        "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                       );
   }
-  fVar12 = 3.4028235e+38;
+  fVar8 = 3.4028235e+38;
   local_b8.v[0] = 3.4028235e+38;
   local_b8.v[1] = 3.4028235e+38;
   local_b8.v[2] = 3.4028235e+38;
   local_a8.v[0] = 3.4028235e+38;
   local_a8.v[1] = 3.4028235e+38;
   local_a8.v[2] = 3.4028235e+38;
-  bVar5 = BOT_MEM_TYPE_COUNT;
-  pWVar8 = Bot_Weap_None();
-  sVar11 = 0x7ff;
-  local_98.weaponIdx = pWVar8->weaponIdx;
-  local_98.stickerIndices[0] = pWVar8->stickerIndices[0];
-  local_98.stickerIndices[1] = pWVar8->stickerIndices[1];
-  local_98.stickerIndices[2] = pWVar8->stickerIndices[2];
-  local_98._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
-  local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-  local_98._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
+  type = BOT_MEM_TYPE_COUNT;
+  pWVar5 = Bot_Weap_None();
+  sVar7 = 0x7ff;
+  local_98.weaponIdx = pWVar5->weaponIdx;
+  local_98.stickerIndices[0] = pWVar5->stickerIndices[0];
+  local_98.stickerIndices[1] = pWVar5->stickerIndices[1];
+  local_98.stickerIndices[2] = pWVar5->stickerIndices[2];
+  local_98._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
+  local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
+  local_98._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
   local_98.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
   local_98.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
   local_98.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-  local_98.weaponCamo = pWVar8->weaponCamo;
-  local_98.weaponLootId = pWVar8->weaponLootId;
-  local_98.scopeVariation = pWVar8->scopeVariation;
-  local_98.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 == 0) {
-    Scr_Error(COM_ERR_1715,param_1,
+       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+  local_98.weaponCamo = pWVar5->weaponCamo;
+  local_98.weaponLootId = pWVar5->weaponLootId;
+  local_98.scopeVariation = pWVar5->scopeVariation;
+  local_98.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 == 0) {
+    Scr_Error(COM_ERR_1715,scrContext,
               "Illegal call to BotMemoryEvent(). Requires an event type string.");
     return;
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 0) {
-    pcVar6 = Scr_GetString(param_1,0);
-    bVar5 = Bot_GetMemEventType(pcVar6);
-    if (bVar5 == BOT_MEM_TYPE_COUNT) {
-      pcVar6 = va("Illegal call to BotMemoryEvent(). Invalid event type \'%s\'.");
-      Scr_Error(COM_ERR_1716,param_1,pcVar6);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 0) {
+    pcVar4 = Scr_GetString(scrContext,0);
+    type = Bot_GetMemEventType(pcVar4);
+    if (type == BOT_MEM_TYPE_COUNT) {
+      pcVar4 = va("Illegal call to BotMemoryEvent(). Invalid event type \'%s\'.");
+      Scr_Error(COM_ERR_1716,scrContext,pcVar4);
       return;
     }
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((1 < uVar4) && (VVar2 = Scr_GetType(param_1,1), VVar2 != VAR_UNDEFINED)) {
-    pcVar6 = Scr_GetString(param_1,1);
-    pWVar8 = Bot_Weap_WeaponForName(&local_f8,pcVar6);
-    local_98.weaponIdx = pWVar8->weaponIdx;
-    local_98.stickerIndices[0] = pWVar8->stickerIndices[0];
-    local_98.stickerIndices[1] = pWVar8->stickerIndices[1];
-    local_98.stickerIndices[2] = pWVar8->stickerIndices[2];
-    local_98._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
-    local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-    local_98._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((1 < uVar3) && (VVar1 = Scr_GetType(scrContext,1), VVar1 != VAR_UNDEFINED)) {
+    pcVar4 = Scr_GetString(scrContext,1);
+    pWVar5 = Bot_Weap_WeaponForName(&local_f8,pcVar4);
+    local_98.weaponIdx = pWVar5->weaponIdx;
+    local_98.stickerIndices[0] = pWVar5->stickerIndices[0];
+    local_98.stickerIndices[1] = pWVar5->stickerIndices[1];
+    local_98.stickerIndices[2] = pWVar5->stickerIndices[2];
+    local_98._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
+    local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
+    local_98._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
     local_98.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
     local_98.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
     local_98.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-    local_98.weaponCamo = pWVar8->weaponCamo;
-    local_98.weaponLootId = pWVar8->weaponLootId;
-    local_98.scopeVariation = pWVar8->scopeVariation;
-    local_98.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
+         *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+    local_98.weaponCamo = pWVar5->weaponCamo;
+    local_98.weaponLootId = pWVar5->weaponLootId;
+    local_98.scopeVariation = pWVar5->scopeVariation;
+    local_98.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((2 < uVar4) && (VVar2 = Scr_GetType(param_1,2), VVar2 != VAR_UNDEFINED)) {
-    Scr_GetVector(param_1,2,&local_b8);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((2 < uVar3) && (VVar1 = Scr_GetType(scrContext,2), VVar1 != VAR_UNDEFINED)) {
+    Scr_GetVector(scrContext,2,&local_b8);
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if ((3 < uVar4) && (VVar2 = Scr_GetType(param_1,3), VVar2 != VAR_UNDEFINED)) {
-    Scr_GetVector(param_1,3,&local_a8);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((3 < uVar3) && (VVar1 = Scr_GetType(scrContext,3), VVar1 != VAR_UNDEFINED)) {
+    Scr_GetVector(scrContext,3,&local_a8);
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if (((4 < uVar4) && (VVar2 = Scr_GetType(param_1,4), VVar2 != VAR_UNDEFINED)) &&
-     (pgVar9 = GScr_GetEntity(4), pgVar9 != (gentity_s *)0x0)) {
-    sVar11 = (pgVar9->s).number;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (((4 < uVar3) && (VVar1 = Scr_GetType(scrContext,4), VVar1 != VAR_UNDEFINED)) &&
+     (pgVar6 = GScr_GetEntity(4), pgVar6 != (gentity_s *)0x0)) {
+    sVar7 = (pgVar6->s).number;
   }
-  if (bVar5 == BOT_MEM_KNOWN_ENEMY) {
+  if (type == BOT_MEM_KNOWN_ENEMY) {
     if ((((local_b8.v[0] != 0.0) || (local_b8.v[1] != 0.0)) || (local_b8.v[2] != 0.0)) &&
-       (local_b8.v[0] < fVar12)) {
+       (local_b8.v[0] < fVar8)) {
       if (((local_b8.v[0] == 0.0) && (local_b8.v[1] == 0.0)) && (local_b8.v[2] == 0.0)) {
-        iVar3 = 0x5ce;
-        pcVar6 = "( Vec3NotZero( loc1 ) )";
+        iVar2 = 0x5ce;
+        pcVar4 = "( Vec3NotZero( loc1 ) )";
 LAB_1416479c2:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",iVar3,
-                           ASSERT_TYPE_ASSERT,pcVar6,"%s");
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",iVar2,
+                           ASSERT_TYPE_ASSERT,pcVar4,"%s");
       }
 LAB_1416479e0:
-      Bot_MemoryWriteEvent(pbVar7,bVar5,&local_98,&local_b8,&local_a8,sVar11);
+      Bot_MemoryWriteEvent(botData,type,&local_98,&local_b8,&local_a8,sVar7);
       return;
     }
-    pcVar6 = "Bot Memory Event \'known_enemy\' needs location1 specified";
-    CVar10 = COM_ERR_1717;
+    pcVar4 = "Bot Memory Event \'known_enemy\' needs location1 specified";
+    uniqueErrorCode = COM_ERR_1717;
   }
   else if ((((local_b8.v[0] == 0.0) && (local_b8.v[1] == 0.0)) && (local_b8.v[2] == 0.0)) ||
-          (fVar12 <= local_b8.v[0])) {
-    pcVar6 = "Bot memory event needs location1 specified";
-    CVar10 = COM_ERR_1718;
+          (fVar8 <= local_b8.v[0])) {
+    pcVar4 = "Bot memory event needs location1 specified";
+    uniqueErrorCode = COM_ERR_1718;
   }
   else {
     if ((((local_a8.v[0] != 0.0) || (local_a8.v[1] != 0.0)) || (local_a8.v[2] != 0.0)) &&
-       (local_a8.v[0] < fVar12)) {
+       (local_a8.v[0] < fVar8)) {
       if ((((local_b8.v[0] == 0.0) && (local_b8.v[1] == 0.0)) && (local_b8.v[2] == 0.0)) ||
          (((local_a8.v[0] == 0.0 && (local_a8.v[1] == 0.0)) && (local_a8.v[2] == 0.0)))) {
-        iVar3 = 0x5d0;
-        pcVar6 = "( Vec3NotZero( loc1 ) && Vec3NotZero( loc2 ) )";
+        iVar2 = 0x5d0;
+        pcVar4 = "( Vec3NotZero( loc1 ) && Vec3NotZero( loc2 ) )";
         goto LAB_1416479c2;
       }
       goto LAB_1416479e0;
     }
-    pcVar6 = "Bot memory event needs location2 specified";
-    CVar10 = COM_ERR_1719;
+    pcVar4 = "Bot memory event needs location2 specified";
+    uniqueErrorCode = COM_ERR_1719;
   }
-  Scr_Error(CVar10,param_1,pcVar6);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar4);
   return;
 }
 
@@ -4063,8 +4066,7 @@ LAB_1416479e0:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-int __cdecl
-BotNodePick_ParseNodesArray(scrContext_t *param_1,bot_score_item_s *param_2,uint param_3)
+int __cdecl BotNodePick_ParseNodesArray(scrContext_t *scrContext,bot_score_item_s *items,uint index)
 
 {
   bool bVar1;
@@ -4073,9 +4075,9 @@ BotNodePick_ParseNodesArray(scrContext_t *param_1,bot_score_item_s *param_2,uint
   char *pcVar4;
   scr_entref_t sVar5;
   pathnode_t *ppVar6;
-  ComErrorCode CVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  ComErrorCode uniqueErrorCode;
+  uint uVar7;
+  ulonglong uVar8;
   undefined1 auStackY_1098 [32];
   VariableType local_1058 [4];
   uint local_1054;
@@ -4084,32 +4086,32 @@ BotNodePick_ParseNodesArray(scrContext_t *param_1,bot_score_item_s *param_2,uint
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1098;
-  uVar2 = BGScr_Main_GetArrayObject(param_1,param_3);
-  local_1054 = GetArraySize(param_1,uVar2);
+  uVar2 = BGScr_Main_GetArrayObject(scrContext,index);
+  local_1054 = GetArraySize(scrContext,uVar2);
   if (0x400 < local_1054) {
     pcVar4 = va("array is too large (%u > %zu)");
-    Scr_ParamError(COM_ERR_1720,param_1,3,pcVar4);
+    Scr_ParamError(COM_ERR_1720,scrContext,3,pcVar4);
   }
-  iVar3 = Scr_GetEntityArray(param_1,uVar2,0x400,local_1048,&local_1054,local_1050,local_1058);
+  iVar3 = Scr_GetEntityArray(scrContext,uVar2,0x400,local_1048,&local_1054,local_1050,local_1058);
   if (iVar3 == 0) {
     Scr_GetNameForType(local_1058[0]);
     pcVar4 = va("element %u of array: type %s is not an entity");
-    Scr_ParamError(COM_ERR_1721,param_1,3,pcVar4);
+    Scr_ParamError(COM_ERR_1721,scrContext,3,pcVar4);
   }
   uVar2 = Path_NodeCount();
-  uVar9 = 0;
+  uVar8 = 0;
   if (local_1054 != 0) {
     do {
-      sVar5 = Scr_GetEntityIdRef(param_1,local_1048[uVar9]);
+      sVar5 = Scr_GetEntityIdRef(scrContext,local_1048[uVar8]);
       if (uVar2 <= sVar5.entnum) {
         pcVar4 = va("element %u of array is not a valid pathnode");
-        CVar7 = COM_ERR_1723;
+        uniqueErrorCode = COM_ERR_1723;
         goto LAB_141640f53;
       }
       bVar1 = Path_NodeValid((ushort)sVar5.entnum);
       if (!bVar1) {
         pcVar4 = va("element %u of array is a despawned pathnode.");
-        CVar7 = COM_ERR_1722;
+        uniqueErrorCode = COM_ERR_1722;
         goto LAB_141640f53;
       }
       ppVar6 = Path_ConvertIndexToNode((ushort)sVar5.entnum);
@@ -4118,10 +4120,10 @@ BotNodePick_ParseNodesArray(scrContext_t *param_1,bot_score_item_s *param_2,uint
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x5f5,
                            ASSERT_TYPE_ASSERT,"(Path_ConvertIndexToNode( nodeNum ))","%s");
       }
-      param_2[uVar9].object = sVar5.entnum;
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < local_1054);
+      items[uVar8].object = sVar5.entnum;
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < local_1054);
     if (local_1054 != 0) {
       return local_1054;
     }
@@ -4129,9 +4131,9 @@ BotNodePick_ParseNodesArray(scrContext_t *param_1,bot_score_item_s *param_2,uint
   pcVar4 = 
   "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). <nodes> array is empty or invalid"
   ;
-  CVar7 = COM_ERR_1724;
+  uniqueErrorCode = COM_ERR_1724;
 LAB_141640f53:
-  Scr_Error(CVar7,param_1,pcVar4);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar4);
   return -1;
 }
 
@@ -4145,7 +4147,7 @@ LAB_141640f53:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl BotNodePick_GetSelectCount(scrContext_t *param_1,int param_2,uint param_3)
+int __cdecl BotNodePick_GetSelectCount(scrContext_t *scrContext,int entityCount,uint index)
 
 {
   VariableType VVar1;
@@ -4153,20 +4155,20 @@ int __cdecl BotNodePick_GetSelectCount(scrContext_t *param_1,int param_2,uint pa
   int iVar3;
   float fVar4;
   
-  VVar1 = Scr_GetType(param_1,param_3);
+  VVar1 = Scr_GetType(scrContext,index);
   if (VVar1 == VAR_END_REF) {
-    fVar4 = Scr_GetFloat(param_1,param_3);
+    fVar4 = Scr_GetFloat(scrContext,index);
     iVar3 = (int)fVar4;
   }
   else {
-    iVar3 = Scr_GetInt(param_1,param_3);
+    iVar3 = Scr_GetInt(scrContext,index);
   }
-  iVar2 = param_2;
-  if (iVar3 < param_2) {
+  iVar2 = entityCount;
+  if (iVar3 < entityCount) {
     iVar2 = iVar3;
   }
-  if ((iVar2 < 1) && (iVar2 = 1, param_2 < 1)) {
-    iVar2 = param_2;
+  if ((iVar2 < 1) && (iVar2 = 1, entityCount < 1)) {
+    iVar2 = entityCount;
   }
   return iVar2;
 }
@@ -4190,70 +4192,70 @@ int __cdecl BotNodePick_GetSelectCount(scrContext_t *param_1,int param_2,uint pa
 
 int __cdecl
 BotNodePick_SetParmsData
-          (scrContext_t *param_1,bot_data_t *param_2,uint param_3,bot_score_parms_s *param_4)
+          (scrContext_t *scrContext,bot_data_t *botData,uint index,bot_score_parms_s *parms)
 
 {
   VariableType VVar1;
   ushort uVar2;
-  bot_score_type_t bVar3;
-  int iVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  uint uVar7;
-  uint uVar8;
-  bot_score_flag_t bVar9;
-  char *pcVar10;
-  pathnode_t *ppVar11;
-  pathnode_t *ppVar12;
-  VariableUnion *pVVar13;
-  ulonglong uVar14;
-  ComErrorCode CVar15;
-  uint uVar16;
-  uint uVar17;
-  uint uVar18;
-  undefined8 *puVar19;
-  uint uVar20;
+  bot_score_type_t scoreType;
+  int iVar3;
+  uint uVar4;
+  scr_string_t sVar5;
+  uint uVar6;
+  uint id;
+  bot_score_flag_t bVar7;
+  char *pcVar8;
+  pathnode_t *ppVar9;
+  pathnode_t *node;
+  VariableUnion *pVVar10;
+  ulonglong uVar11;
+  ComErrorCode CVar12;
+  uint uVar13;
+  uint unsignedValue;
+  uint index_00;
+  undefined8 *puVar14;
+  uint uVar15;
   undefined1 auStackY_128 [32];
   vec3_t local_e8;
   undefined8 auStack_d8 [16];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_2 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x639,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  uVar18 = param_3 + 1;
-  uVar16 = param_3 + 2;
-  pcVar10 = Scr_GetString(param_1,param_3);
-  bVar3 = Bot_GetScoreType(pcVar10);
-  if ((bVar3 == BOT_SCORE_NONE) || (0x10 < (int)bVar3)) {
-    pcVar10 = va(
-                "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). Invalid score type \'%s\'."
-                );
-    Scr_Error(COM_ERR_1726,param_1,pcVar10);
+  index_00 = index + 1;
+  uVar13 = index + 2;
+  pcVar8 = Scr_GetString(scrContext,index);
+  scoreType = Bot_GetScoreType(pcVar8);
+  if ((scoreType == BOT_SCORE_NONE) || (0x10 < (int)scoreType)) {
+    pcVar8 = va(
+               "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). Invalid score type \'%s\'."
+               );
+    Scr_Error(COM_ERR_1726,scrContext,pcVar8);
     return 0;
   }
-  Bot_Score_ScoreNodesInitParms(param_2,param_4,bVar3);
+  Bot_Score_ScoreNodesInitParms(botData,parms,scoreType);
   local_e8.v[0] = 0.0;
   local_e8.v[1] = 0.0;
   local_e8.v[2] = 0.0;
-  switch(bVar3) {
+  switch(scoreType) {
   case BOT_SCORE_NODE_CAPTURE:
-    VVar1 = Scr_GetType(param_1,uVar18);
+    VVar1 = Scr_GetType(scrContext,index_00);
     if (VVar1 != VAR_UNDEFINED) {
-      Scr_GetVector(param_1,uVar18,&local_e8);
-      (param_4->vector1).v[0] = local_e8.v[0];
-      (param_4->vector1).v[2] = local_e8.v[2];
-      (param_4->vector1).v[1] = local_e8.v[1];
+      Scr_GetVector(scrContext,index_00,&local_e8);
+      (parms->vector1).v[0] = local_e8.v[0];
+      (parms->vector1).v[2] = local_e8.v[2];
+      (parms->vector1).v[1] = local_e8.v[1];
     }
-    VVar1 = Scr_GetType(param_1,uVar16);
+    VVar1 = Scr_GetType(scrContext,uVar13);
     if (VVar1 != VAR_UNDEFINED) {
-      Scr_GetVector(param_1,uVar16,&local_e8);
-      (param_4->vector2).v[0] = local_e8.v[0];
-      (param_4->vector2).v[2] = local_e8.v[2];
-      (param_4->vector2).v[1] = local_e8.v[1];
+      Scr_GetVector(scrContext,uVar13,&local_e8);
+      (parms->vector2).v[0] = local_e8.v[0];
+      (parms->vector2).v[2] = local_e8.v[2];
+      (parms->vector2).v[1] = local_e8.v[1];
     }
     break;
   case BOT_SCORE_NODE_PROTECT:
@@ -4262,25 +4264,25 @@ BotNodePick_SetParmsData
   case BOT_SCORE_NODE_AMBUSH:
   case BOT_SCORE_NODE_SENTRY:
   case BOT_SCORE_NODE_CAMP:
-    uVar16 = Scr_GetNumParam(param_1);
-    if (uVar16 <= uVar18) {
-      if (bVar3 == BOT_SCORE_NODE_CAMP) {
-        CVar15 = COM_ERR_1727;
-        pcVar10 = "Score type \'%s\' requires vector parm: <direction>";
+    uVar13 = Scr_GetNumParam(scrContext);
+    if (uVar13 <= index_00) {
+      if (scoreType == BOT_SCORE_NODE_CAMP) {
+        CVar12 = COM_ERR_1727;
+        pcVar8 = "Score type \'%s\' requires vector parm: <direction>";
       }
       else {
-        CVar15 = COM_ERR_1728;
-        pcVar10 = "Score type \'%s\' requires vector parm: <point>";
+        CVar12 = COM_ERR_1728;
+        pcVar8 = "Score type \'%s\' requires vector parm: <point>";
       }
-      pcVar10 = va(pcVar10);
-      Scr_Error(CVar15,param_1,pcVar10);
+      pcVar8 = va(pcVar8);
+      Scr_Error(CVar12,scrContext,pcVar8);
       return 0;
     }
-    Scr_GetVector(param_1,uVar18,&local_e8);
-    (param_4->vector1).v[0] = local_e8.v[0];
-    (param_4->vector1).v[2] = local_e8.v[2];
-    (param_4->vector1).v[1] = local_e8.v[1];
-    uVar18 = param_3 + 2;
+    Scr_GetVector(scrContext,index_00,&local_e8);
+    (parms->vector1).v[0] = local_e8.v[0];
+    (parms->vector1).v[2] = local_e8.v[2];
+    (parms->vector1).v[1] = local_e8.v[1];
+    index_00 = index + 2;
   case BOT_SCORE_NODE_TRAFFIC:
   case BOT_SCORE_NODE_EXPOSED:
   case BOT_SCORE_NODE_HIDE:
@@ -4289,146 +4291,146 @@ BotNodePick_SetParmsData
     goto switchD_141641133_caseD_7;
   case BOT_SCORE_NODE_HIDE_FROM:
   case BOT_SCORE_NODE_COMBAT:
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 <= uVar16) {
-      pcVar10 = va("Score type \'%s\' requires parms: <target_node>, <max_range>");
-      Scr_Error(COM_ERR_1729,param_1,pcVar10);
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 <= uVar13) {
+      pcVar8 = va("Score type \'%s\' requires parms: <target_node>, <max_range>");
+      Scr_Error(COM_ERR_1729,scrContext,pcVar8);
       return 0;
     }
-    ppVar11 = Scr_GetPathnode(param_1,uVar18);
-    uVar2 = Path_ConvertNodeToIndex(ppVar11);
-    param_4->integer1 = (uint)uVar2;
-    iVar4 = Scr_GetInt(param_1,uVar16);
-    param_4->integer2 = iVar4;
+    ppVar9 = Scr_GetPathnode(scrContext,index_00);
+    uVar2 = Path_ConvertNodeToIndex(ppVar9);
+    parms->integer1 = (uint)uVar2;
+    iVar3 = Scr_GetInt(scrContext,uVar13);
+    parms->integer2 = iVar3;
     break;
   case BOT_SCORE_NODE_TRAP:
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 <= uVar16) {
-      pcVar10 = va("Score type \'%s\' requires node parms: <bait_node>, <entrance_node>");
-      Scr_Error(COM_ERR_1730,param_1,pcVar10);
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 <= uVar13) {
+      pcVar8 = va("Score type \'%s\' requires node parms: <bait_node>, <entrance_node>");
+      Scr_Error(COM_ERR_1730,scrContext,pcVar8);
       return 0;
     }
-    ppVar11 = Scr_GetPathnode(param_1,uVar18);
-    ppVar12 = Scr_GetPathnode(param_1,uVar16);
-    uVar2 = Path_ConvertNodeToIndex(ppVar11);
-    param_4->integer1 = (uint)uVar2;
-    uVar2 = Path_ConvertNodeToIndex(ppVar12);
-    param_4->integer2 = (uint)uVar2;
+    ppVar9 = Scr_GetPathnode(scrContext,index_00);
+    node = Scr_GetPathnode(scrContext,uVar13);
+    uVar2 = Path_ConvertNodeToIndex(ppVar9);
+    parms->integer1 = (uint)uVar2;
+    uVar2 = Path_ConvertNodeToIndex(node);
+    parms->integer2 = (uint)uVar2;
     break;
   case BOT_SCORE_NODE_EXPOSURE_VIS:
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 <= uVar16) {
-      pcVar10 = va("Score type \'%s\' requires node parms: <point>, <stance>");
-      Scr_Error(COM_ERR_1731,param_1,pcVar10);
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 <= uVar13) {
+      pcVar8 = va("Score type \'%s\' requires node parms: <point>, <stance>");
+      Scr_Error(COM_ERR_1731,scrContext,pcVar8);
       return 0;
     }
-    Scr_GetVector(param_1,uVar18,&param_4->vector1);
-    sVar6 = Scr_GetConstString(param_1,uVar16);
-    if (sVar6 == scr_const.crouch) {
-      iVar4 = 2;
+    Scr_GetVector(scrContext,index_00,&parms->vector1);
+    sVar5 = Scr_GetConstString(scrContext,uVar13);
+    if (sVar5 == scr_const.crouch) {
+      iVar3 = 2;
     }
-    else if (sVar6 == scr_const.prone) {
-      iVar4 = 4;
+    else if (sVar5 == scr_const.prone) {
+      iVar3 = 4;
     }
     else {
-      if (sVar6 != scr_const.stand) {
-        Scr_Error(COM_ERR_1725,param_1,"Unknown stance. Must be \'stand\', \'prone\', or \'crouch\'"
-                 );
+      if (sVar5 != scr_const.stand) {
+        Scr_Error(COM_ERR_1725,scrContext,
+                  "Unknown stance. Must be \'stand\', \'prone\', or \'crouch\'");
       }
-      iVar4 = 1;
+      iVar3 = 1;
     }
-    param_4->integer1 = iVar4;
+    parms->integer1 = iVar3;
     break;
   default:
-    pcVar10 = va(
-                "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). Score type \'%s\' not supported for nodes."
-                );
-    Scr_Error(COM_ERR_1732,param_1,pcVar10);
+    pcVar8 = va(
+               "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). Score type \'%s\' not supported for nodes."
+               );
+    Scr_Error(COM_ERR_1732,scrContext,pcVar8);
     return 0;
   }
-  uVar18 = param_3 + 3;
+  index_00 = index + 3;
 switchD_141641133_caseD_7:
-  uVar20 = 0;
-  uVar5 = 0;
-  uVar16 = Scr_GetNumParam(param_1);
-  if (uVar18 < uVar16) {
+  uVar15 = 0;
+  uVar4 = 0;
+  uVar13 = Scr_GetNumParam(scrContext);
+  if (index_00 < uVar13) {
     do {
-      VVar1 = Scr_GetType(param_1,uVar18);
+      VVar1 = Scr_GetType(scrContext,index_00);
       if (VVar1 == VAR_BEGIN_REF) {
-        uVar16 = BGScr_Main_GetArrayObject(param_1,uVar18);
-        uVar7 = GetArraySize(param_1,uVar16);
-        uVar17 = 0;
-        if (uVar7 != 0) {
+        uVar13 = BGScr_Main_GetArrayObject(scrContext,index_00);
+        uVar6 = GetArraySize(scrContext,uVar13);
+        unsignedValue = 0;
+        if (uVar6 != 0) {
           do {
-            uVar8 = GetArrayVariable(param_1,uVar16,uVar17);
-            VVar1 = GetValueType(param_1,uVar8);
+            id = GetArrayVariable(scrContext,uVar13,unsignedValue);
+            VVar1 = GetValueType(scrContext,id);
             if (VVar1 != VAR_STRING) {
-              pcVar10 = va("element %u of bot score flags array is not a string");
-              Scr_ParamError(COM_ERR_5654,param_1,uVar18,pcVar10);
+              pcVar8 = va("element %u of bot score flags array is not a string");
+              Scr_ParamError(COM_ERR_5654,scrContext,index_00,pcVar8);
               goto LAB_1416414fc;
             }
-            if (0xf < uVar5) {
+            if (0xf < uVar4) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",
                                  0x6cb,ASSERT_TYPE_ASSERT,"( numScoreFlags < 16 )","%s");
             }
-            pVVar13 = GetVariableValueAddress(param_1,uVar8);
-            pcVar10 = SL_ConvertToString(pVVar13->uintValue);
-            uVar14 = (ulonglong)uVar5;
-            uVar17 = uVar17 + 1;
-            uVar5 = uVar5 + 1;
-            auStack_d8[uVar14] = pcVar10;
-          } while (uVar17 < uVar7);
+            pVVar10 = GetVariableValueAddress(scrContext,id);
+            pcVar8 = SL_ConvertToString(pVVar10->uintValue);
+            uVar11 = (ulonglong)uVar4;
+            unsignedValue = unsignedValue + 1;
+            uVar4 = uVar4 + 1;
+            auStack_d8[uVar11] = pcVar8;
+          } while (unsignedValue < uVar6);
         }
       }
       else {
-        VVar1 = Scr_GetType(param_1,uVar18);
+        VVar1 = Scr_GetType(scrContext,index_00);
         if (VVar1 == VAR_STRING) {
-          if (0xf < uVar5) {
+          if (0xf < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",
                                0x6d2,ASSERT_TYPE_ASSERT,"( numScoreFlags < 16 )","%s");
           }
-          pcVar10 = Scr_GetString(param_1,uVar18);
-          uVar14 = (ulonglong)uVar5;
-          uVar5 = uVar5 + 1;
-          auStack_d8[uVar14] = pcVar10;
+          pcVar8 = Scr_GetString(scrContext,index_00);
+          uVar11 = (ulonglong)uVar4;
+          uVar4 = uVar4 + 1;
+          auStack_d8[uVar11] = pcVar8;
         }
       }
-      uVar18 = uVar18 + 1;
-      uVar16 = Scr_GetNumParam(param_1);
-    } while (uVar18 < uVar16);
+      index_00 = index_00 + 1;
+      uVar13 = Scr_GetNumParam(scrContext);
+    } while (index_00 < uVar13);
   }
-  if (uVar5 != 0) {
-    puVar19 = auStack_d8;
+  if (uVar4 != 0) {
+    puVar14 = auStack_d8;
     do {
-      bVar9 = Bot_GetScoreFlag((char *)*puVar19);
-      if (bVar9 == BOT_SCORE_FLAG_COUNT) {
-        pcVar10 = va(
-                    "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). Invalid score flag \'%s\'."
-                    );
-        CVar15 = COM_ERR_1733;
+      bVar7 = Bot_GetScoreFlag((char *)*puVar14);
+      if (bVar7 == BOT_SCORE_FLAG_COUNT) {
+        pcVar8 = va(
+                   "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). Invalid score flag \'%s\'."
+                   );
+        CVar12 = COM_ERR_1733;
         goto LAB_1416414f7;
       }
-      uVar20 = uVar20 + 1;
-      puVar19 = puVar19 + 1;
-      param_4->flags = param_4->flags | 1 << (bVar9 & 0x1f);
-    } while (uVar20 < uVar5);
+      uVar15 = uVar15 + 1;
+      puVar14 = puVar14 + 1;
+      parms->flags = parms->flags | 1 << (bVar7 & 0x1f);
+    } while (uVar15 < uVar4);
   }
-  if (((byte)param_4->flags & 6) == 6) {
-    pcVar10 = va(
-                "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). ignore_sky and ignore_no_sky are mutually exclusive."
-                );
-    CVar15 = COM_ERR_1734;
+  if (((byte)parms->flags & 6) == 6) {
+    pcVar8 = va(
+               "Illegal call to BotNodePick(), BotNodePickMultiple(), or BotNodeScoreMultiple(). ignore_sky and ignore_no_sky are mutually exclusive."
+               );
+    CVar12 = COM_ERR_1734;
 LAB_1416414f7:
-    Scr_Error(CVar15,param_1,pcVar10);
+    Scr_Error(CVar12,scrContext,pcVar8);
 LAB_1416414fc:
-    iVar4 = 0;
+    iVar3 = 0;
   }
   else {
-    iVar4 = 1;
+    iVar3 = 1;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -4459,18 +4461,18 @@ LAB_1416414fc:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotNodePick(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotNodePick(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
+  int iVar2;
+  int selectCount;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  pathnode_t *ppVar8;
-  gentity_s *pgVar9;
+  char *pcVar4;
+  bot_data_t *botData;
+  pathnode_t *node;
+  gentity_s *ent_00;
   undefined1 auStackY_30a8 [32];
   bot_score_parms_s local_3058;
   ushort local_3028 [2048];
@@ -4480,72 +4482,72 @@ void __cdecl PlayerCmd_BotNodePick(scrContext_t *param_1,scr_entref_t param_2)
   
   uStack_20 = 0x141647f52;
   local_28 = __security_cookie ^ (ulonglong)auStackY_30a8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x707,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar6 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar9 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar9);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar9);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
   }
   else {
-    pbVar7 = Bot_GetEntityData(pgVar9);
-    if (pbVar7 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar9);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x707,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar9);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x707,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x707,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = BotNodePick_ParseNodesArray(param_1,local_2028,0);
-    if (iVar3 != -1) {
-      iVar4 = BotNodePick_GetSelectCount(param_1,iVar3,1);
-      iVar5 = BotNodePick_SetParmsData(param_1,pbVar7,2,&local_3058);
-      if ((iVar5 != 0) &&
-         (iVar3 = Bot_Score_ScoreNodesPick
-                            (pbVar7,local_2028,iVar3,iVar4,&local_3058,1,(int *)local_3028),
-         iVar3 == 1)) {
-        ppVar8 = Path_ConvertIndexToNode(local_3028[0]);
-        Scr_AddPathnode(ppVar8);
+    iVar2 = BotNodePick_ParseNodesArray(scrContext,local_2028,0);
+    if (iVar2 != -1) {
+      selectCount = BotNodePick_GetSelectCount(scrContext,iVar2,1);
+      iVar3 = BotNodePick_SetParmsData(scrContext,botData,2,&local_3058);
+      if ((iVar3 != 0) &&
+         (iVar2 = Bot_Score_ScoreNodesPick
+                            (botData,local_2028,iVar2,selectCount,&local_3058,1,(int *)local_3028),
+         iVar2 == 1)) {
+        node = Path_ConvertIndexToNode(local_3028[0]);
+        Scr_AddPathnode(node);
       }
     }
   }
@@ -4580,20 +4582,20 @@ void __cdecl PlayerCmd_BotNodePick(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotNodePickMultiple(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotNodePickMultiple(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
+  int iVar2;
+  int selectCount;
+  int nodesToPick;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  char *pcVar7;
-  bot_data_t *pbVar8;
-  pathnode_t *ppVar9;
-  gentity_s *pgVar10;
-  gentity_s *pgVar11;
+  char *pcVar4;
+  bot_data_t *botData;
+  pathnode_t *node;
+  gentity_s *pgVar5;
+  gentity_s *ent_00;
   undefined1 auStackY_30b8 [32];
   bot_score_parms_s local_3068;
   ushort local_3038 [2048];
@@ -4603,89 +4605,90 @@ void __cdecl PlayerCmd_BotNodePickMultiple(scrContext_t *param_1,scr_entref_t pa
   
   uStack_30 = 0x141648351;
   local_38 = __security_cookie ^ (ulonglong)auStackY_30b8;
-  pgVar10 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  pgVar5 = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x733,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar11->client == (gclient_s *)0x0) && (pgVar11->agent == (gagent_s *)0x0)) {
-      pcVar7 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar7);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar11->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar7 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar7);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar11 = pgVar10;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = pgVar5;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar11);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar11);
-    pcVar7 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar7);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
   }
   else {
-    pbVar8 = Bot_GetEntityData(pgVar11);
-    if (pbVar8 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar11);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x733,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar8->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar11);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x733,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar8->field1_0x8).botInfo._padding_;
-    if (pgVar11 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar11);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x733,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = BotNodePick_ParseNodesArray(param_1,local_2038,0);
-    if (iVar3 != -1) {
-      iVar4 = BotNodePick_GetSelectCount(param_1,iVar3,1);
-      iVar5 = Scr_GetInt(param_1,2);
-      if (iVar4 < iVar5) {
-        Scr_Error(COM_ERR_1735,param_1,
+    iVar2 = BotNodePick_ParseNodesArray(scrContext,local_2038,0);
+    if (iVar2 != -1) {
+      selectCount = BotNodePick_GetSelectCount(scrContext,iVar2,1);
+      nodesToPick = Scr_GetInt(scrContext,2);
+      if (selectCount < nodesToPick) {
+        Scr_Error(COM_ERR_1735,scrContext,
                   "Illegal call to BotNodePickMultiple(). <top_pick_count> must be equal to or greater than <num_to_pick>"
                  );
       }
-      else if (iVar5 < 1) {
-        Scr_Error(COM_ERR_1736,param_1,
+      else if (nodesToPick < 1) {
+        Scr_Error(COM_ERR_1736,scrContext,
                   "Illegal call to BotNodePickMultiple(). <num_to_pick> must be > 0");
       }
       else {
-        iVar6 = BotNodePick_SetParmsData(param_1,pbVar8,3,&local_3068);
-        if (iVar6 != 0) {
-          iVar3 = Bot_Score_ScoreNodesPick
-                            (pbVar8,local_2038,iVar3,iVar4,&local_3068,iVar5,(int *)local_3038);
-          Scr_MakeArray(param_1);
-          if (0 < (longlong)iVar3) {
+        iVar3 = BotNodePick_SetParmsData(scrContext,botData,3,&local_3068);
+        if (iVar3 != 0) {
+          iVar2 = Bot_Score_ScoreNodesPick
+                            (botData,local_2038,iVar2,selectCount,&local_3068,nodesToPick,
+                             (int *)local_3038);
+          Scr_MakeArray(scrContext);
+          if (0 < (longlong)iVar2) {
             do {
-              ppVar9 = Path_ConvertIndexToNode(local_3038[(longlong)pgVar10 * 2]);
-              Scr_AddPathnode(ppVar9);
-              Scr_AddArray(param_1);
-              pgVar10 = (gentity_s *)((longlong)&(pgVar10->s).number + 1);
-            } while ((longlong)pgVar10 < (longlong)iVar3);
+              node = Path_ConvertIndexToNode(local_3038[(longlong)pgVar5 * 2]);
+              Scr_AddPathnode(node);
+              Scr_AddArray(scrContext);
+              pgVar5 = (gentity_s *)((longlong)&(pgVar5->s).number + 1);
+            } while ((longlong)pgVar5 < (longlong)iVar2);
           }
         }
       }
@@ -4722,18 +4725,18 @@ void __cdecl PlayerCmd_BotNodePickMultiple(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotNodeScoreMultiple(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotNodeScoreMultiple(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  pathnode_t *ppVar7;
-  gentity_s *pgVar8;
-  gentity_s *pgVar9;
+  char *pcVar4;
+  bot_data_t *botData;
+  pathnode_t *node;
+  gentity_s *pgVar5;
+  gentity_s *pgVar6;
   undefined1 auStackY_30b8 [32];
   bot_score_parms_s local_3068;
   ushort local_3038 [2048];
@@ -4743,86 +4746,86 @@ void __cdecl PlayerCmd_BotNodeScoreMultiple(scrContext_t *param_1,scr_entref_t p
   
   uStack_30 = 0x1416487c1;
   local_38 = __security_cookie ^ (ulonglong)auStackY_30b8;
-  pgVar8 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  pgVar5 = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x76e,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar9 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar9->client == (gclient_s *)0x0) && (pgVar9->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    pgVar6 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar9->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (pgVar6->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar9 = pgVar8;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar6 = pgVar5;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar9);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar9);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(pgVar6);
+  if (iVar2 == 0) {
+    Ent_Name(pgVar6);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar9);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar9);
+    botData = Bot_GetEntityData(pgVar6);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar6);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x76e,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar9);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar6);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x76e,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar9 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar9);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar6 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar6);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x76e,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = BotNodePick_ParseNodesArray(param_1,local_2038,0);
-    if ((iVar3 != -1) &&
-       (iVar4 = BotNodePick_SetParmsData(param_1,pbVar6,1,&local_3068), iVar4 != 0)) {
-      iVar3 = Bot_Score_ScoreNodesSort(pbVar6,local_2038,iVar3,&local_3068,(int *)local_3038);
-      Scr_MakeArray(param_1);
-      pgVar9 = pgVar8;
-      if (0 < iVar3) {
+    iVar2 = BotNodePick_ParseNodesArray(scrContext,local_2038,0);
+    if ((iVar2 != -1) &&
+       (iVar3 = BotNodePick_SetParmsData(scrContext,botData,1,&local_3068), iVar3 != 0)) {
+      iVar2 = Bot_Score_ScoreNodesSort(botData,local_2038,iVar2,&local_3068,(int *)local_3038);
+      Scr_MakeArray(scrContext);
+      pgVar6 = pgVar5;
+      if (0 < iVar2) {
         do {
-          if (0x3ff < (uint)pgVar9) {
+          if (0x3ff < (uint)pgVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",
                                0x77d,ASSERT_TYPE_ASSERT,
                                "(unsigned)( nodeIndex ) < (unsigned)( 1024 )",
                                "nodeIndex doesn\'t index BOT_SCORE_MAX\n\t%i not in [0, %i)");
           }
-          if (0 < local_2038[(longlong)pgVar8].score) {
-            ppVar7 = Path_ConvertIndexToNode(local_3038[(longlong)pgVar8 * 2]);
-            Scr_AddPathnode(ppVar7);
-            Scr_AddArray(param_1);
+          if (0 < local_2038[(longlong)pgVar5].score) {
+            node = Path_ConvertIndexToNode(local_3038[(longlong)pgVar5 * 2]);
+            Scr_AddPathnode(node);
+            Scr_AddArray(scrContext);
           }
-          pgVar8 = (gentity_s *)((longlong)&(pgVar8->s).number + 1);
-          pgVar9 = (gentity_s *)(ulonglong)((uint)pgVar9 + 1);
-        } while ((longlong)pgVar8 < (longlong)iVar3);
+          pgVar5 = (gentity_s *)((longlong)&(pgVar5->s).number + 1);
+          pgVar6 = (gentity_s *)(ulonglong)((uint)pgVar6 + 1);
+        } while ((longlong)pgVar5 < (longlong)iVar2);
       }
     }
   }
@@ -4854,74 +4857,74 @@ void __cdecl PlayerCmd_BotNodeScoreMultiple(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetPersonality(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetPersonality(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x793,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x793,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x793,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x793,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    pcVar4 = Bot_GetPersonalityName(pbVar5);
-    Scr_AddString(param_1,pcVar4);
+    pcVar3 = Bot_GetPersonalityName(botData);
+    Scr_AddString(scrContext,pcVar3);
   }
   return;
 }
@@ -4951,76 +4954,76 @@ void __cdecl PlayerCmd_BotGetPersonality(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetDifficulty(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetDifficulty(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  bot_difficulty_t bVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
+  int iVar2;
+  bot_difficulty_t difficulty;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7a4,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar7);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7a4,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7a4,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7a4,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    bVar4 = Bot_GetDifficulty(pbVar6);
-    pcVar5 = Bot_GetDifficultyName(bVar4);
-    Scr_AddString(param_1,pcVar5);
+    difficulty = Bot_GetDifficulty(botData);
+    pcVar3 = Bot_GetDifficultyName(difficulty);
+    Scr_AddString(scrContext,pcVar3);
   }
   return;
 }
@@ -5052,100 +5055,100 @@ void __cdecl PlayerCmd_BotGetDifficulty(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotPredictSeePoint(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotPredictSeePoint(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  char *pcVar6;
-  bot_data_t *pbVar7;
-  gentity_s *pgVar8;
+  gentity_s *ent;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
+  char *pcVar5;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   undefined1 auStackY_a8 [32];
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ba,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar8->client == (gclient_s *)0x0) && (pgVar8->agent == (gagent_s *)0x0)) {
-      pcVar6 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar6);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar5 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar5);
     }
-    sVar1 = (pgVar8->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar6 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar5 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar8 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar8);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar8);
-    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar6);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar5);
   }
   else {
-    pbVar7 = Bot_GetEntityData(pgVar8);
-    if (pbVar7 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar8);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ba,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar7->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar8);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ba,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar7->field1_0x8).botInfo._padding_;
-    if (pgVar8 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar8);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ba,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 == 0) {
-      Scr_Error(COM_ERR_1737,param_1,
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 == 0) {
+      Scr_Error(COM_ERR_1737,scrContext,
                 "Illegal call to BotPredictSeePoint(). Requires a point vector.");
     }
     else {
-      Scr_GetVector(param_1,0,&local_58);
-      bVar3 = SV_BotRequirePathnodes(pbVar7);
-      if (bVar3) {
-        bVar3 = Bot_PredictSeePointUsingNode
-                          (&(pbVar7->field1_0x8).botInfo,&local_58,(pathnode_t *)0x0,&local_48);
+      Scr_GetVector(scrContext,0,&local_58);
+      bVar2 = SV_BotRequirePathnodes(botData);
+      if (bVar2) {
+        bVar2 = Bot_PredictSeePointUsingNode
+                          (&(botData->field1_0x8).botInfo,&local_58,(pathnode_t *)0x0,&local_48);
       }
       else {
-        bVar3 = Bot_PredictSeePointUsingTacPoint
-                          (&(pbVar7->field1_0x8).botInfo,&local_58,(tacpoint_t *)0x0,&local_48);
+        bVar2 = Bot_PredictSeePointUsingTacPoint
+                          (&(botData->field1_0x8).botInfo,&local_58,(tacpoint_t *)0x0,&local_48);
       }
-      if (bVar3 == false) {
-        Scr_AddUndefined(param_1);
+      if (bVar2 == false) {
+        Scr_AddUndefined(scrContext);
       }
       else {
-        Scr_AddVector(param_1,local_48.v);
+        Scr_AddVector(scrContext,local_48.v);
       }
     }
   }
@@ -5177,74 +5180,74 @@ void __cdecl PlayerCmd_BotPredictSeePoint(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotEnemyFacesBot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotEnemyFacesBot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7e7,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7e7,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7e7,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7e7,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_EnemyFacesBot(pbVar5);
-    Scr_AddBool(param_1,iVar3);
+    iVar2 = Bot_EnemyFacesBot(botData);
+    Scr_AddBool(scrContext,iVar2);
   }
   return;
 }
@@ -5274,91 +5277,92 @@ void __cdecl PlayerCmd_BotEnemyFacesBot(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotCanSeeEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotCanSeeEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  sentient_s *psVar3;
-  bool bVar4;
+  gentity_s *ent;
+  sentient_s *otherSent;
+  bool bVar2;
   AICommonInterface *this;
-  VariableType VVar5;
-  int iVar6;
-  uint uVar7;
-  uint uVar8;
-  char *pcVar9;
-  bot_data_t *pbVar10;
-  gentity_s *pgVar11;
+  VariableType VVar3;
+  int iVar4;
+  uint uVar5;
+  uint value;
+  char *pcVar6;
+  bot_data_t *botData;
+  gentity_s *pgVar7;
   undefined1 local_a8 [32];
   AIAgentInterface local_88;
   AICommonInterface local_68;
   AICommonInterface local_50;
   AICommonInterface *local_38;
   
-  pgVar11 = (gentity_s *)0x0;
-  uVar8 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  pgVar7 = (gentity_s *)0x0;
+  value = 0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ff,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar11->client == (gclient_s *)0x0) && (pgVar11->agent == (gagent_s *)0x0)) {
-      pcVar9 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar9);
+    pgVar7 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
+      pcVar6 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar6);
     }
-    sVar1 = (pgVar11->s).number;
-    iVar6 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar6) {
-      pcVar9 = va(
+    sVar1 = (pgVar7->s).number;
+    iVar4 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar4) {
+      pcVar6 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar9);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar6);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
   }
-  iVar6 = SV_BotIsBotEnt(pgVar11);
-  if (iVar6 == 0) {
-    Ent_Name(pgVar11);
-    pcVar9 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar9);
+  iVar4 = SV_BotIsBotEnt(pgVar7);
+  if (iVar4 == 0) {
+    Ent_Name(pgVar7);
+    pcVar6 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar6);
     return;
   }
-  pbVar10 = Bot_GetEntityData(pgVar11);
-  if (pbVar10 == (bot_data_t *)0x0) {
-    Ent_Name(pgVar11);
+  botData = Bot_GetEntityData(pgVar7);
+  if (botData == (bot_data_t *)0x0) {
+    Ent_Name(pgVar7);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ff,
                        ASSERT_TYPE_ASSERT,"(botData)",
                        "%s\n\tNo botData for Entity %i with name \'%s\'");
   }
-  if ((pbVar10->field1_0x8).botInfo._padding_ == 0) {
-    Ent_Name(pgVar11);
+  if ((botData->field1_0x8).botInfo._padding_ == 0) {
+    Ent_Name(pgVar7);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ff,
                        ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                        "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
   }
-  pgVar2 = (gentity_s *)(pbVar10->field1_0x8).botInfo._padding_;
-  if (pgVar11 != pgVar2) {
-    Ent_Name(pgVar2);
-    Ent_Name(pgVar11);
+  ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+  if (pgVar7 != ent) {
+    Ent_Name(ent);
+    Ent_Name(pgVar7);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x7ff,
                        ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                        "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                       );
   }
-  uVar7 = Scr_GetNumParam(param_1);
-  if (1 < uVar7) {
-    bVar4 = true;
-    VVar5 = Scr_GetType(param_1,1);
-    if ((VVar5 != VAR_UNDEFINED) && (iVar6 = Scr_GetInt(param_1,1), iVar6 != 0)) goto LAB_141641b8b;
+  uVar5 = Scr_GetNumParam(scrContext);
+  if (1 < uVar5) {
+    bVar2 = true;
+    VVar3 = Scr_GetType(scrContext,1);
+    if ((VVar3 != VAR_UNDEFINED) && (iVar4 = Scr_GetInt(scrContext,1), iVar4 != 0))
+    goto LAB_141641b8b;
   }
-  bVar4 = false;
+  bVar2 = false;
 LAB_141641b8b:
   AIActorInterface::AIActorInterface((AIActorInterface *)local_a8);
   AIAgentInterface::AIAgentInterface(&local_88);
@@ -5368,27 +5372,27 @@ LAB_141641b8b:
   AICommonInterface::AICommonInterface(&local_50);
   local_38 = (AICommonInterface *)0x0;
   local_50._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  pgVar11 = GetEntity(param_2);
-  AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar11);
+  pgVar7 = GetEntity(entref);
+  AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar7);
   this = local_38;
   if (local_38 != (AICommonInterface *)0x0) {
-    uVar7 = Scr_GetNumParam(param_1);
-    if ((uVar7 != 0) && (pgVar11 = GScr_GetEntity(0), pgVar11 != (gentity_s *)0x0)) {
-      psVar3 = pgVar11->sentient;
-      if (psVar3 == (sentient_s *)0x0) {
-        uVar8 = AICommonInterface::CanSeeEntity(this,pgVar11);
+    uVar5 = Scr_GetNumParam(scrContext);
+    if ((uVar5 != 0) && (pgVar7 = GScr_GetEntity(0), pgVar7 != (gentity_s *)0x0)) {
+      otherSent = pgVar7->sentient;
+      if (otherSent == (sentient_s *)0x0) {
+        value = AICommonInterface::CanSeeEntity(this,pgVar7);
       }
-      else if (bVar4) {
-        iVar6 = AICommonInterface::CanSeeSentient
-                          (this,psVar3,*(int *)((longlong)&pbVar10->field1_0x8 + 0xb0));
-        uVar8 = (uint)(iVar6 == 1);
+      else if (bVar2) {
+        iVar4 = AICommonInterface::CanSeeSentient
+                          (this,otherSent,*(int *)((longlong)&botData->field1_0x8 + 0xb0));
+        value = (uint)(iVar4 == 1);
       }
       else {
-        iVar6 = Bot_CanSeeSentient(pbVar10,psVar3);
-        uVar8 = (uint)(iVar6 == 1);
+        iVar4 = Bot_CanSeeSentient(botData,otherSent);
+        value = (uint)(iVar4 == 1);
       }
     }
-    Scr_AddBool(param_1,uVar8);
+    Scr_AddBool(scrContext,value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -5407,15 +5411,15 @@ LAB_141641b8b:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetNodesOnPath(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetNodesOnPath(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   VariableValue *pVVar2;
   
-  pVVar2 = IncInParam(param_1);
+  pVVar2 = IncInParam(scrContext);
   pVVar2->type = VAR_BEGIN_REF;
-  uVar1 = Scr_AllocArray(param_1);
+  uVar1 = Scr_AllocArray(scrContext);
   (pVVar2->u).uintValue = uVar1;
   return;
 }
@@ -5445,78 +5449,78 @@ void __cdecl PlayerCmd_BotGetNodesOnPath(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetNegotiationStartNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetNegotiationStartNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  int iVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  pathnode_t *ppVar7;
-  gentity_s *pgVar8;
+  gentity_s *ent;
+  bool bVar2;
+  int iVar3;
+  char *pcVar4;
+  bot_data_t *pbVar5;
+  pathnode_t *node;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x84a,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar8->client == (gclient_s *)0x0) && (pgVar8->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar8->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar5 = va(
+    sVar1 = (ent_00->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar8 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar8);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar8);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar3 = SV_BotIsBotEnt(ent_00);
+  if (iVar3 == 0) {
+    Ent_Name(ent_00);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
     return;
   }
-  pbVar6 = Bot_GetEntityData(pgVar8);
-  if (pbVar6 == (bot_data_t *)0x0) {
-    Ent_Name(pgVar8);
+  pbVar5 = Bot_GetEntityData(ent_00);
+  if (pbVar5 == (bot_data_t *)0x0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x84a,
                        ASSERT_TYPE_ASSERT,"(botData)",
                        "%s\n\tNo botData for Entity %i with name \'%s\'");
   }
-  if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-    Ent_Name(pgVar8);
+  if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x84a,
                        ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                        "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
   }
-  pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-  if (pgVar8 != pgVar2) {
-    Ent_Name(pgVar2);
-    Ent_Name(pgVar8);
+  ent = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
+  if (ent_00 != ent) {
+    Ent_Name(ent);
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x84a,
                        ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                        "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                       );
   }
-  bVar3 = Bot_PathHasNegotiation(&(pbVar6->field1_0x8).botInfo);
-  if (bVar3) {
-    ppVar7 = Bot_PathGetNegotiationStartNode(&(pbVar6->field1_0x8).botInfo);
-    Scr_AddPathnode(ppVar7);
+  bVar2 = Bot_PathHasNegotiation(&(pbVar5->field1_0x8).botInfo);
+  if (bVar2) {
+    node = Bot_PathGetNegotiationStartNode(&(pbVar5->field1_0x8).botInfo);
+    Scr_AddPathnode(node);
   }
   return;
 }
@@ -5546,81 +5550,81 @@ void __cdecl PlayerCmd_BotGetNegotiationStartNode(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetPathDist(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetPathDist(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
-  float fVar7;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
+  float value;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x85f,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
     return;
   }
-  pbVar5 = Bot_GetEntityData(pgVar6);
-  if (pbVar5 == (bot_data_t *)0x0) {
-    Ent_Name(pgVar6);
+  pbVar4 = Bot_GetEntityData(ent_00);
+  if (pbVar4 == (bot_data_t *)0x0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x85f,
                        ASSERT_TYPE_ASSERT,"(botData)",
                        "%s\n\tNo botData for Entity %i with name \'%s\'");
   }
-  if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-    Ent_Name(pgVar6);
+  if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x85f,
                        ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                        "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
   }
-  pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-  if (pgVar6 != pgVar2) {
-    Ent_Name(pgVar2);
-    Ent_Name(pgVar6);
+  ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+  if (ent_00 != ent) {
+    Ent_Name(ent);
+    Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x85f,
                        ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                        "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                       );
   }
-  iVar3 = Bot_PathExists(&(pbVar5->field1_0x8).botInfo);
-  if (iVar3 == 0) {
-    fVar7 = -1.0;
+  iVar2 = Bot_PathExists(&(pbVar4->field1_0x8).botInfo);
+  if (iVar2 == 0) {
+    value = -1.0;
   }
   else {
-    fVar7 = Nav_GetPathDistToGoal((AINavigator *)(pbVar5->field1_0x8).botInfo._padding_);
+    value = Nav_GetPathDistToGoal((AINavigator *)(pbVar4->field1_0x8).botInfo._padding_);
   }
-  Scr_AddFloat(param_1,fVar7);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -5649,74 +5653,74 @@ void __cdecl PlayerCmd_BotGetPathDist(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotPathExists(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotPathExists(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x87a,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    pbVar4 = Bot_GetEntityData(ent_00);
+    if (pbVar4 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x87a,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x87a,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x87a,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_PathExists(&(pbVar5->field1_0x8).botInfo);
-    Scr_AddBool(param_1,iVar3);
+    iVar2 = Bot_PathExists(&(pbVar4->field1_0x8).botInfo);
+    Scr_AddBool(scrContext,iVar2);
   }
   return;
 }
@@ -5746,73 +5750,73 @@ void __cdecl PlayerCmd_BotPathExists(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetFovDot(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetFovDot(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88c,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    pbVar4 = Bot_GetEntityData(ent_00);
+    if (pbVar4 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88c,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88c,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x88c,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Scr_AddFloat(param_1,*(float *)((longlong)&pbVar5->field1_0x8 + 0x98));
+    Scr_AddFloat(scrContext,*(float *)((longlong)&pbVar4->field1_0x8 + 0x98));
   }
   return;
 }
@@ -5842,73 +5846,73 @@ void __cdecl PlayerCmd_BotGetFovDot(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetFovDotZ(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetFovDotZ(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8a0,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    pbVar4 = Bot_GetEntityData(ent_00);
+    if (pbVar4 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8a0,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8a0,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8a0,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Scr_AddFloat(param_1,*(float *)((longlong)&pbVar5->field1_0x8 + 0xa0));
+    Scr_AddFloat(scrContext,*(float *)((longlong)&pbVar4->field1_0x8 + 0xa0));
   }
   return;
 }
@@ -5952,104 +5956,104 @@ void __cdecl PlayerCmd_BotGetFovDotZ(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotGetImperfectEnemyInfo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotGetImperfectEnemyInfo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
-  int iVar4;
-  char *pcVar5;
-  bot_data_t *pbVar6;
-  gentity_s *pgVar7;
-  sentient_info_t *psVar8;
-  pathnode_t *ppVar9;
-  tacpoint_t *ptVar10;
+  gentity_s *ent;
+  longlong lVar2;
+  int iVar3;
+  char *pcVar4;
+  bot_data_t *botData;
+  gentity_s *pgVar5;
+  sentient_info_t *pInfo;
+  pathnode_t *ppVar6;
+  tacpoint_t *pPoint;
   undefined1 auStackY_c8 [32];
   AIBotWrapper local_78;
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8b6,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar7->client == (gclient_s *)0x0) && (pgVar7->agent == (gagent_s *)0x0)) {
-      pcVar5 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar5);
+    pgVar5 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((pgVar5->client == (gclient_s *)0x0) && (pgVar5->agent == (gagent_s *)0x0)) {
+      pcVar4 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar4);
     }
-    sVar1 = (pgVar7->s).number;
-    iVar4 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar4) {
-      pcVar5 = va(
+    sVar1 = (pgVar5->s).number;
+    iVar3 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar3) {
+      pcVar4 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    pgVar5 = (gentity_s *)0x0;
   }
-  iVar4 = SV_BotIsBotEnt(pgVar7);
-  if (iVar4 == 0) {
-    Ent_Name(pgVar7);
-    pcVar5 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar5);
+  iVar3 = SV_BotIsBotEnt(pgVar5);
+  if (iVar3 == 0) {
+    Ent_Name(pgVar5);
+    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar4);
   }
   else {
-    pbVar6 = Bot_GetEntityData(pgVar7);
-    if (pbVar6 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar7);
+    botData = Bot_GetEntityData(pgVar5);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(pgVar5);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8b6,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar6->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar7);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(pgVar5);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8b6,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar6->field1_0x8).botInfo._padding_;
-    if (pgVar7 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar7);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (pgVar5 != ent) {
+      Ent_Name(ent);
+      Ent_Name(pgVar5);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8b6,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    lVar3 = (pbVar6->field1_0x8).botInfo._padding_;
-    pgVar7 = GScr_GetEntity(0);
-    Scr_GetVector(param_1,1,&local_40);
-    if ((((pgVar7 != (gentity_s *)0x0) && (0 < pgVar7->health)) &&
-        (pgVar7->sentient != (sentient_s *)0x0)) &&
-       (psVar8 = Sentient_GetSentientInfo(*(sentient_s **)(lVar3 + 0x158),pgVar7->sentient),
-       1000 < level.time - psVar8->lastKnownPosTime)) {
-      psVar8->lastKnownPosTime = level.time;
-      SentientInfo_SetLastKnownPos(psVar8,pgVar7->sentient,&local_40);
-      ppVar9 = Path_NearestNode(&local_40,pgVar7->clipmask,(PathBlockPlanes *)0x0);
-      psVar8->pLastKnownNode = ppVar9;
-      ptVar10 = TacGraph_FindClosestPoint(&local_40);
-      tacpoint_ref_t::SetPoint(&psVar8->lastKnownTacPoint,ptVar10);
-      psVar8->lastKnownReason = '\x14';
-      AIBotWrapper::AIBotWrapper(&local_78,pbVar6);
+    lVar2 = (botData->field1_0x8).botInfo._padding_;
+    pgVar5 = GScr_GetEntity(0);
+    Scr_GetVector(scrContext,1,&local_40);
+    if ((((pgVar5 != (gentity_s *)0x0) && (0 < pgVar5->health)) &&
+        (pgVar5->sentient != (sentient_s *)0x0)) &&
+       (pInfo = Sentient_GetSentientInfo(*(sentient_s **)(lVar2 + 0x158),pgVar5->sentient),
+       1000 < level.time - pInfo->lastKnownPosTime)) {
+      pInfo->lastKnownPosTime = level.time;
+      SentientInfo_SetLastKnownPos(pInfo,pgVar5->sentient,&local_40);
+      ppVar6 = Path_NearestNode(&local_40,pgVar5->clipmask,(PathBlockPlanes *)0x0);
+      pInfo->pLastKnownNode = ppVar6;
+      pPoint = TacGraph_FindClosestPoint(&local_40);
+      tacpoint_ref_t::SetPoint(&pInfo->lastKnownTacPoint,pPoint);
+      pInfo->lastKnownReason = '\x14';
+      AIBotWrapper::AIBotWrapper(&local_78,botData);
       if (local_78.m_pAI == (AIBotInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8d4,
                            ASSERT_TYPE_ASSERT,"(pAI)","%s");
       }
       AICommonInterface::NotifyKnownEvent
-                ((AICommonInterface *)local_78.m_pAI,pgVar7,&local_40,psVar8->lastKnownReason,
-                 psVar8->lastKnownPosTime);
+                ((AICommonInterface *)local_78.m_pAI,pgVar5,&local_40,pInfo->lastKnownReason,
+                 pInfo->lastKnownPosTime);
     }
   }
   return;
@@ -6080,74 +6084,74 @@ void __cdecl PlayerCmd_BotGetImperfectEnemyInfo(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotIsRandomized(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotIsRandomized(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *botData;
+  gentity_s *ent_00;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8e8,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
+    ent_00 = (gentity_s *)0x0;
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    botData = Bot_GetEntityData(ent_00);
+    if (botData == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8e8,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((botData->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8e8,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8e8,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    iVar3 = Bot_IsRandomized(pbVar5);
-    Scr_AddBool(param_1,iVar3);
+    iVar2 = Bot_IsRandomized(botData);
+    Scr_AddBool(scrContext,iVar2);
   }
   return;
 }
@@ -6177,73 +6181,73 @@ void __cdecl PlayerCmd_BotIsRandomized(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PlayerCmd_BotIsDoingAISearch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl PlayerCmd_BotIsDoingAISearch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  int iVar3;
-  char *pcVar4;
-  bot_data_t *pbVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
+  int iVar2;
+  char *pcVar3;
+  bot_data_t *pbVar4;
+  gentity_s *ent_00;
   
-  pgVar6 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  ent_00 = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8f9,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar6->client == (gclient_s *)0x0) && (pgVar6->agent == (gagent_s *)0x0)) {
-      pcVar4 = va("entity %u is not a player or agent");
-      Scr_ObjectError(COM_ERR_1678,param_1,pcVar4);
+    ent_00 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent_00->client == (gclient_s *)0x0) && (ent_00->agent == (gagent_s *)0x0)) {
+      pcVar3 = va("entity %u is not a player or agent");
+      Scr_ObjectError(COM_ERR_1678,scrContext,pcVar3);
     }
-    sVar1 = (pgVar6->s).number;
-    iVar3 = truncate_cast<int,unsigned_int>(param_2.entnum);
-    if (sVar1 != iVar3) {
-      pcVar4 = va(
+    sVar1 = (ent_00->s).number;
+    iVar2 = truncate_cast<int,unsigned_int>(entref.entnum);
+    if (sVar1 != iVar2) {
+      pcVar3 = va(
                  "entity somehow has the wrong entity number: entref.entum = %u, pSelf->s.number = %i"
                  );
-      Scr_ObjectError(COM_ERR_5657,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_5657,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_1679,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_1679,scrContext,"not an entity");
   }
-  iVar3 = SV_BotIsBotEnt(pgVar6);
-  if (iVar3 == 0) {
-    Ent_Name(pgVar6);
-    pcVar4 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
-    Scr_Error(COM_ERR_1680,param_1,pcVar4);
+  iVar2 = SV_BotIsBotEnt(ent_00);
+  if (iVar2 == 0) {
+    Ent_Name(ent_00);
+    pcVar3 = va("Illegal call to %s(). Entity #%u with name \'%s\' is not a bot.");
+    Scr_Error(COM_ERR_1680,scrContext,pcVar3);
   }
   else {
-    pbVar5 = Bot_GetEntityData(pgVar6);
-    if (pbVar5 == (bot_data_t *)0x0) {
-      Ent_Name(pgVar6);
+    pbVar4 = Bot_GetEntityData(ent_00);
+    if (pbVar4 == (bot_data_t *)0x0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8f9,
                          ASSERT_TYPE_ASSERT,"(botData)",
                          "%s\n\tNo botData for Entity %i with name \'%s\'");
     }
-    if ((pbVar5->field1_0x8).botInfo._padding_ == 0) {
-      Ent_Name(pgVar6);
+    if ((pbVar4->field1_0x8).botInfo._padding_ == 0) {
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8f9,
                          ASSERT_TYPE_ASSERT,"(botData->botInfo.ent)",
                          "%s\n\tNo botData->botInfo.ent defined for Entity %i with name \'%s\'");
     }
-    pgVar2 = (gentity_s *)(pbVar5->field1_0x8).botInfo._padding_;
-    if (pgVar6 != pgVar2) {
-      Ent_Name(pgVar2);
-      Ent_Name(pgVar6);
+    ent = (gentity_s *)(pbVar4->field1_0x8).botInfo._padding_;
+    if (ent_00 != ent) {
+      Ent_Name(ent);
+      Ent_Name(ent_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x8f9,
                          ASSERT_TYPE_ASSERT,"(pSelf == botData->botInfo.ent)",
                          "%s\n\tWrong botData->botInfo.ent for Entity. pSelf->s.number = %i with name \'%s\', botData->botInfo.ent->s.number = %i with name \'%s\'"
                         );
     }
-    Scr_AddBool(param_1,(uint)(*(short *)((longlong)&pbVar5->field1_0x8 + 0x6ef2) != 0));
+    Scr_AddBool(scrContext,(uint)(*(short *)((longlong)&pbVar4->field1_0x8 + 0x6ef2) != 0));
   }
   return;
 }
@@ -6272,7 +6276,7 @@ void __cdecl PlayerCmd_BotIsDoingAISearch(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_BotGetClosestNavigablePoint(scrContext_t *param_1)
+void __cdecl Scr_BotGetClosestNavigablePoint(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -6288,14 +6292,14 @@ void __cdecl Scr_BotGetClosestNavigablePoint(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  Scr_GetVector(param_1,0,&local_48);
-  fVar5 = Scr_GetFloat(param_1,1);
+  Scr_GetVector(scrContext,0,&local_48);
+  fVar5 = Scr_GetFloat(scrContext,1);
   iVar3 = 0x2014011;
   auVar6 = ZEXT1664(CONCAT124(extraout_var,fVar5));
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   fVar5 = auVar6._0_4_;
   if (2 < uVar2) {
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     fVar5 = auVar6._0_4_;
     if (VVar1 != VAR_UNDEFINED) {
       pgVar4 = GScr_GetEntity(2);
@@ -6305,7 +6309,7 @@ void __cdecl Scr_BotGetClosestNavigablePoint(scrContext_t *param_1)
   }
   iVar3 = Bot_GetClosestNavigablePoint(&local_48,fVar5,iVar3,&local_38,0x7ff);
   if (iVar3 != 0) {
-    Scr_AddVector(param_1,local_38.v);
+    Scr_AddVector(scrContext,local_38.v);
   }
   return;
 }
@@ -6320,27 +6324,27 @@ void __cdecl Scr_BotGetClosestNavigablePoint(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_BotMemoryFlags(scrContext_t *param_1)
+void __cdecl Scr_BotMemoryFlags(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  char *pcVar2;
-  uint uVar3;
-  uint uVar4;
+  char *strFlag;
+  uint index;
+  uint value;
   
-  uVar4 = 0;
-  uVar3 = 0;
-  uVar1 = Scr_GetNumParam(param_1);
+  value = 0;
+  index = 0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
     do {
-      pcVar2 = Scr_GetString(param_1,uVar3);
-      uVar1 = Bot_GetMemFlag(pcVar2);
-      uVar4 = uVar4 | uVar1;
-      uVar3 = uVar3 + 1;
-      uVar1 = Scr_GetNumParam(param_1);
-    } while (uVar3 < uVar1);
+      strFlag = Scr_GetString(scrContext,index);
+      uVar1 = Bot_GetMemFlag(strFlag);
+      value = value | uVar1;
+      index = index + 1;
+      uVar1 = Scr_GetNumParam(scrContext);
+    } while (index < uVar1);
   }
-  Scr_AddInt(param_1,uVar4);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -6383,25 +6387,25 @@ void __cdecl Scr_BotMemoryFlags(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_BotFlagMemoryEvents(scrContext_t *param_1)
+void __cdecl Scr_BotFlagMemoryEvents(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
-  int iVar3;
+  int timeNewest;
+  int timeOldest;
+  int locationNumber;
+  bot_mem_type_t bVar3;
+  int flags;
   int iVar4;
-  int iVar5;
-  bot_mem_type_t bVar6;
-  int iVar7;
-  int iVar8;
-  char *pcVar9;
-  gentity_s *pgVar10;
-  bot_data_t *pbVar11;
-  bitarray<224> *pbVar12;
-  ulonglong uVar13;
-  int iVar14;
-  ulonglong uVar15;
-  float fVar16;
+  char *pcVar5;
+  gentity_s *pgVar6;
+  bot_data_t *pbVar7;
+  bitarray<224> *pbVar8;
+  ulonglong uVar9;
+  int typeFlags;
+  ulonglong uVar10;
+  float radius;
   undefined1 auStackY_d8 [32];
   undefined8 local_90;
   undefined8 uStack_88;
@@ -6412,53 +6416,54 @@ void __cdecl Scr_BotFlagMemoryEvents(scrContext_t *param_1)
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar13 = 0;
+  uVar9 = 0;
   local_90 = 0;
   uStack_88 = 0;
   local_80 = 0;
   local_78 = 0;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 8) {
-    Scr_Error(COM_ERR_1738,param_1,"Incorrect number of parameters");
+    Scr_Error(COM_ERR_1738,scrContext,"Incorrect number of parameters");
   }
   else {
-    iVar3 = Scr_GetInt(param_1,0);
-    iVar4 = Scr_GetInt(param_1,1);
-    iVar5 = Scr_GetInt(param_1,2);
-    Scr_GetVector(param_1,3,&local_70);
-    fVar16 = Scr_GetFloat(param_1,4);
-    pcVar9 = Scr_GetString(param_1,5);
-    bVar6 = Bot_GetMemEventType(pcVar9);
-    if (bVar6 == BOT_MEM_TYPE_COUNT) {
-      pcVar9 = va("Illegal call to BotGetMemoryEvents(). Invalid event type \'%s\'.");
-      Scr_Error(COM_ERR_1739,param_1,pcVar9);
+    timeNewest = Scr_GetInt(scrContext,0);
+    timeOldest = Scr_GetInt(scrContext,1);
+    locationNumber = Scr_GetInt(scrContext,2);
+    Scr_GetVector(scrContext,3,&local_70);
+    radius = Scr_GetFloat(scrContext,4);
+    pcVar5 = Scr_GetString(scrContext,5);
+    bVar3 = Bot_GetMemEventType(pcVar5);
+    if (bVar3 == BOT_MEM_TYPE_COUNT) {
+      pcVar5 = va("Illegal call to BotGetMemoryEvents(). Invalid event type \'%s\'.");
+      Scr_Error(COM_ERR_1739,scrContext,pcVar5);
     }
     else {
-      iVar14 = 1 << ((byte)bVar6 & 0x1f);
-      iVar7 = Scr_GetInt(param_1,6);
-      VVar1 = Scr_GetType(param_1,7);
-      if ((VVar1 == VAR_BEGIN_REF) && (VVar1 = Scr_GetPointerType(param_1,7), VVar1 == VAR_ENTITY))
-      {
-        pgVar10 = GScr_GetEntity(7);
-        if (pgVar10 != (gentity_s *)0x0) {
-          pbVar11 = Bot_GetEntityData(pgVar10);
-          Bot_MemoryFlagAllNear(pbVar11,iVar3,iVar4,iVar14,iVar5,&local_70,fVar16,iVar7);
+      typeFlags = 1 << ((byte)bVar3 & 0x1f);
+      flags = Scr_GetInt(scrContext,6);
+      VVar1 = Scr_GetType(scrContext,7);
+      if ((VVar1 == VAR_BEGIN_REF) &&
+         (VVar1 = Scr_GetPointerType(scrContext,7), VVar1 == VAR_ENTITY)) {
+        pgVar6 = GScr_GetEntity(7);
+        if (pgVar6 != (gentity_s *)0x0) {
+          pbVar7 = Bot_GetEntityData(pgVar6);
+          Bot_MemoryFlagAllNear
+                    (pbVar7,timeNewest,timeOldest,typeFlags,locationNumber,&local_70,radius,flags);
           return;
         }
       }
       else {
-        pbVar12 = Scr_GetTeamFlags(&local_60,param_1,7);
-        local_90 = *(undefined8 *)pbVar12->array;
-        uStack_88 = *(undefined8 *)(pbVar12->array + 2);
-        local_80 = *(undefined8 *)(pbVar12->array + 4);
-        local_78 = pbVar12->array[6];
+        pbVar8 = Scr_GetTeamFlags(&local_60,scrContext,7);
+        local_90 = *(undefined8 *)pbVar8->array;
+        uStack_88 = *(undefined8 *)(pbVar8->array + 2);
+        local_80 = *(undefined8 *)(pbVar8->array + 4);
+        local_78 = pbVar8->array[6];
       }
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      uVar15 = uVar13;
+      uVar10 = uVar9;
       if (0x800 < (int)ComCharacterLimits::ms_gameData.m_characterCount) {
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -6477,11 +6482,11 @@ void __cdecl Scr_BotFlagMemoryEvents(scrContext_t *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar13) break;
-        pgVar10 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar15);
-        iVar8 = SV_BotIsBotEnt(pgVar10);
-        if ((iVar8 != 0) && (iVar8 = Bot_IsCharacterActive(pgVar10), iVar8 != 0)) {
-          uVar2 = *(uint *)&pgVar10->sentient->eTeam;
+        if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar9) break;
+        pgVar6 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar10);
+        iVar4 = SV_BotIsBotEnt(pgVar6);
+        if ((iVar4 != 0) && (iVar4 = Bot_IsCharacterActive(pgVar6), iVar4 != 0)) {
+          uVar2 = *(uint *)&pgVar6->sentient->eTeam;
           if (0xdf < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -6490,12 +6495,14 @@ void __cdecl Scr_BotFlagMemoryEvents(scrContext_t *param_1)
           }
           if ((*(uint *)((longlong)&local_90 + (ulonglong)(uVar2 >> 5) * 4) &
               0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
-            pbVar11 = Bot_GetEntityData(pgVar10);
-            Bot_MemoryFlagAllNear(pbVar11,iVar3,iVar4,iVar14,iVar5,&local_70,fVar16,iVar7);
+            pbVar7 = Bot_GetEntityData(pgVar6);
+            Bot_MemoryFlagAllNear
+                      (pbVar7,timeNewest,timeOldest,typeFlags,locationNumber,&local_70,radius,flags)
+            ;
           }
         }
-        uVar13 = (ulonglong)((int)uVar13 + 1);
-        uVar15 = uVar15 + 0x5b0;
+        uVar9 = (ulonglong)((int)uVar9 + 1);
+        uVar10 = uVar10 + 0x5b0;
       }
     }
   }
@@ -6542,28 +6549,28 @@ void __cdecl Scr_BotFlagMemoryEvents(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_BotGetMemoryEvents(scrContext_t *param_1)
+void __cdecl Scr_BotGetMemoryEvents(scrContext_t *scrContext)
 
 {
   uint uVar1;
   VariableType VVar2;
   uint uVar3;
+  int timeNewest;
   int iVar4;
   int iVar5;
-  int iVar6;
-  bot_mem_type_t bVar7;
-  int iVar8;
-  char *pcVar9;
-  gentity_s *pgVar10;
-  bot_data_t *pbVar11;
-  bitarray<224> *pbVar12;
-  vec3_t *pvVar13;
-  ulonglong uVar14;
-  vec3_t *pvVar15;
-  uint uVar16;
-  int iVar17;
-  float fVar18;
-  float fVar19;
+  bot_mem_type_t bVar6;
+  int flagsExclude;
+  char *pcVar7;
+  gentity_s *pgVar8;
+  bot_data_t *pbVar9;
+  bitarray<224> *pbVar10;
+  vec3_t *pvVar11;
+  ulonglong uVar12;
+  vec3_t *value;
+  uint numPositionsStart;
+  int typeFlags;
+  float fVar13;
+  float fVar14;
   undefined1 auStackY_1908 [32];
   uint local_18b8;
   int local_18b4;
@@ -6578,57 +6585,58 @@ void __cdecl Scr_BotGetMemoryEvents(scrContext_t *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1908;
-  uVar16 = 0;
+  numPositionsStart = 0;
   local_18a0 = 0;
   uStack_1898 = 0;
   local_1890 = 0;
   local_1888 = 0;
-  local_18a8 = param_1;
-  uVar3 = Scr_GetNumParam(param_1);
+  local_18a8 = scrContext;
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 6) {
-    Scr_Error(COM_ERR_1740,param_1,"Incorrect number of parameters");
+    Scr_Error(COM_ERR_1740,scrContext,"Incorrect number of parameters");
     return;
   }
   memset(local_1858,0,0x1800);
   local_18b8 = 0;
-  iVar4 = Scr_GetInt(param_1,0);
-  iVar5 = Scr_GetInt(param_1,1);
-  local_18b0 = iVar5;
-  iVar6 = Scr_GetInt(param_1,2);
-  local_18b4 = iVar6;
-  pcVar9 = Scr_GetString(param_1,3);
-  bVar7 = Bot_GetMemEventType(pcVar9);
-  if (bVar7 == BOT_MEM_TYPE_COUNT) {
-    pcVar9 = va("Illegal call to BotGetMemoryEvents(). Invalid event type \'%s\'.");
-    Scr_Error(COM_ERR_1741,param_1,pcVar9);
+  timeNewest = Scr_GetInt(scrContext,0);
+  iVar4 = Scr_GetInt(scrContext,1);
+  local_18b0 = iVar4;
+  iVar5 = Scr_GetInt(scrContext,2);
+  local_18b4 = iVar5;
+  pcVar7 = Scr_GetString(scrContext,3);
+  bVar6 = Bot_GetMemEventType(pcVar7);
+  if (bVar6 == BOT_MEM_TYPE_COUNT) {
+    pcVar7 = va("Illegal call to BotGetMemoryEvents(). Invalid event type \'%s\'.");
+    Scr_Error(COM_ERR_1741,scrContext,pcVar7);
     return;
   }
-  iVar17 = 1 << ((byte)bVar7 & 0x1f);
-  iVar8 = Scr_GetInt(param_1,4);
-  VVar2 = Scr_GetType(param_1,5);
-  if ((VVar2 == VAR_BEGIN_REF) && (VVar2 = Scr_GetPointerType(param_1,5), VVar2 == VAR_ENTITY)) {
-    pgVar10 = GScr_GetEntity(5);
-    pbVar11 = Bot_GetEntityData(pgVar10);
-    if (pbVar11 == (bot_data_t *)0x0) {
-      pcVar9 = va("Entity %d is not a bot or agent");
-      Scr_Error(COM_ERR_1742,param_1,pcVar9);
+  typeFlags = 1 << ((byte)bVar6 & 0x1f);
+  flagsExclude = Scr_GetInt(scrContext,4);
+  VVar2 = Scr_GetType(scrContext,5);
+  if ((VVar2 == VAR_BEGIN_REF) && (VVar2 = Scr_GetPointerType(scrContext,5), VVar2 == VAR_ENTITY)) {
+    pgVar8 = GScr_GetEntity(5);
+    pbVar9 = Bot_GetEntityData(pgVar8);
+    if (pbVar9 == (bot_data_t *)0x0) {
+      pcVar7 = va("Entity %d is not a bot or agent");
+      Scr_Error(COM_ERR_1742,scrContext,pcVar7);
       return;
     }
-    if (pgVar10 != (gentity_s *)0x0) {
+    if (pgVar8 != (gentity_s *)0x0) {
       Bot_MemoryGetAllPositions
-                (pbVar11,iVar4,iVar5,iVar17,iVar6,local_1858,0,0x200,(int *)&local_18b8,iVar8);
-      uVar16 = local_18b8;
+                (pbVar9,timeNewest,iVar4,typeFlags,iVar5,local_1858,0,0x200,(int *)&local_18b8,
+                 flagsExclude);
+      numPositionsStart = local_18b8;
       goto LAB_14164de31;
     }
   }
   else {
-    pbVar12 = Scr_GetTeamFlags(&local_1880,param_1,5);
-    local_18a0 = *(undefined8 *)pbVar12->array;
-    uStack_1898 = *(undefined8 *)(pbVar12->array + 2);
-    local_1890 = *(undefined8 *)(pbVar12->array + 4);
-    local_1888 = pbVar12->array[6];
+    pbVar10 = Scr_GetTeamFlags(&local_1880,scrContext,5);
+    local_18a0 = *(undefined8 *)pbVar10->array;
+    uStack_1898 = *(undefined8 *)(pbVar10->array + 2);
+    local_1890 = *(undefined8 *)(pbVar10->array + 4);
+    local_1888 = pbVar10->array[6];
   }
-  iVar5 = local_18b4;
+  iVar4 = local_18b4;
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
@@ -6653,12 +6661,12 @@ void __cdecl Scr_BotGetMemoryEvents(scrContext_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    param_1 = local_18a8;
+    scrContext = local_18a8;
     if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar3) break;
-    pgVar10 = level.gentities + uVar3;
-    iVar6 = SV_BotIsBotEnt(pgVar10);
-    if ((iVar6 != 0) && (iVar6 = Bot_IsCharacterActive(pgVar10), iVar6 != 0)) {
-      uVar1 = *(uint *)&pgVar10->sentient->eTeam;
+    pgVar8 = level.gentities + uVar3;
+    iVar5 = SV_BotIsBotEnt(pgVar8);
+    if ((iVar5 != 0) && (iVar5 = Bot_IsCharacterActive(pgVar8), iVar5 != 0)) {
+      uVar1 = *(uint *)&pgVar8->sentient->eTeam;
       if (0xdf < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -6668,48 +6676,48 @@ void __cdecl Scr_BotGetMemoryEvents(scrContext_t *param_1)
       if ((*(uint *)((longlong)&local_18a0 + (ulonglong)(uVar1 >> 5) * 4) &
           0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
         local_18b8 = 0;
-        pbVar11 = Bot_GetEntityData(pgVar10);
+        pbVar9 = Bot_GetEntityData(pgVar8);
         Bot_MemoryGetAllPositions
-                  (pbVar11,iVar4,local_18b0,iVar17,iVar5,local_1858,uVar16,0x200,(int *)&local_18b8,
-                   iVar8);
-        uVar16 = uVar16 + local_18b8;
+                  (pbVar9,timeNewest,local_18b0,typeFlags,iVar4,local_1858,numPositionsStart,0x200,
+                   (int *)&local_18b8,flagsExclude);
+        numPositionsStart = numPositionsStart + local_18b8;
       }
     }
     uVar3 = uVar3 + 1;
   }
 LAB_14164de31:
-  if (0x200 < uVar16) {
+  if (0x200 < numPositionsStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x9f4,
                        ASSERT_TYPE_ASSERT,
                        "( numPositionsTotal <= ( sizeof( *array_counter( positions ) ) + 0 ) )","%s"
                       );
   }
-  Scr_MakeArray(param_1);
-  if (0 < (int)uVar16) {
-    pvVar13 = local_1858;
-    pvVar15 = local_1858;
-    fVar19 = 3.4028235e+38;
-    uVar14 = (ulonglong)uVar16;
-    fVar18 = 0.0;
+  Scr_MakeArray(scrContext);
+  if (0 < (int)numPositionsStart) {
+    pvVar11 = local_1858;
+    value = local_1858;
+    fVar14 = 3.4028235e+38;
+    uVar12 = (ulonglong)numPositionsStart;
+    fVar13 = 0.0;
     do {
-      if (fVar19 <= pvVar13->v[0]) {
+      if (fVar14 <= pvVar11->v[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x9f9,
                            ASSERT_TYPE_ASSERT,"( positions[positionsIndex][0] < 3.402823466e+38F )",
                            "%s");
       }
-      if (((fVar18 == pvVar13->v[0]) && (fVar18 == pvVar13->v[1])) && (fVar18 == pvVar13->v[2])) {
+      if (((fVar13 == pvVar11->v[0]) && (fVar13 == pvVar11->v[1])) && (fVar13 == pvVar11->v[2])) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0x9fa,
                            ASSERT_TYPE_ASSERT,"( Vec3NotZero( positions[positionsIndex] ) )","%s");
       }
-      Scr_AddVector(param_1,pvVar15->v);
-      Scr_AddArray(param_1);
-      pvVar15 = (vec3_t *)(pvVar15->v + 3);
-      pvVar13 = (vec3_t *)(pvVar13->v + 3);
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      Scr_AddVector(scrContext,value->v);
+      Scr_AddArray(scrContext);
+      value = (vec3_t *)(value->v + 3);
+      pvVar11 = (vec3_t *)(pvVar11->v + 3);
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
   return;
 }
@@ -6724,7 +6732,7 @@ LAB_14164de31:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_BotSystemStatus(scrContext_t *param_1)
+void __cdecl Scr_BotSystemStatus(scrContext_t *scrContext)
 
 {
   byte bVar1;
@@ -6746,7 +6754,7 @@ void __cdecl Scr_BotSystemStatus(scrContext_t *param_1)
                        "botConnectType doesn\'t index bot_SystemStatus->domain.enumeration.stringCount\n\t%i not in [0, %i)"
                       );
   }
-  Scr_AddString(param_1,(pdVar2->domain).enumeration.strings[bVar1]);
+  Scr_AddString(scrContext,(pdVar2->domain).enumeration.strings[bVar1]);
   return;
 }
 
@@ -6761,34 +6769,34 @@ void __cdecl Scr_BotSystemStatus(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_BotZoneSetTeam(scrContext_t *param_1)
+void __cdecl Scr_BotZoneSetTeam(scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   scr_string_t sVar4;
-  char *pcVar5;
+  char *error;
   team_t local_res10 [24];
   
   iVar2 = Path_ZoneCount();
   if (iVar2 < 1) {
-    Scr_Error(COM_ERR_1743,param_1,"Invalid call to BotZoneSetTeam() in map without zones");
+    Scr_Error(COM_ERR_1743,scrContext,"Invalid call to BotZoneSetTeam() in map without zones");
     return;
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 2) {
-    Scr_Error(COM_ERR_1744,param_1,"BotZoneSetTeam() requires <zone_index> and <team>");
+    Scr_Error(COM_ERR_1744,scrContext,"BotZoneSetTeam() requires <zone_index> and <team>");
     return;
   }
-  iVar2 = Scr_GetInt(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
+  iVar2 = Scr_GetInt(scrContext,0);
+  sVar4 = Scr_GetConstString(scrContext,1);
   bVar1 = Com_Teams_TeamFromString(sVar4,local_res10);
   if (!bVar1) {
-    sVar4 = Scr_GetConstString(param_1,1);
+    sVar4 = Scr_GetConstString(scrContext,1);
     SL_ConvertToString(sVar4);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_1745,param_1,pcVar5);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_1745,scrContext,error);
     return;
   }
   Bot_ZoneSetTeam(iVar2,local_res10[0]);
@@ -6806,65 +6814,66 @@ void __cdecl Scr_BotZoneSetTeam(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_BotZoneGetCount(scrContext_t *param_1)
+void __cdecl Scr_BotZoneGetCount(scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  int iVar4;
-  scr_string_t sVar5;
-  bot_zone_count_t bVar6;
-  char *pcVar7;
-  ComErrorCode CVar8;
+  int zone;
+  scr_string_t sVar4;
+  bot_zone_count_t type;
+  char *pcVar5;
+  ComErrorCode uniqueErrorCode;
   team_t local_res10 [8];
   
   iVar2 = Path_ZoneCount();
   if (iVar2 < 1) {
-    Scr_Error(COM_ERR_1746,param_1,"Invalid call to BotZoneGetCount() in map without zones");
+    Scr_Error(COM_ERR_1746,scrContext,"Invalid call to BotZoneGetCount() in map without zones");
     return;
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (2 < uVar3) {
-    iVar4 = Scr_GetInt(param_1,0);
-    sVar5 = Scr_GetConstString(param_1,1);
-    bVar1 = Com_Teams_TeamFromString(sVar5,local_res10);
+    zone = Scr_GetInt(scrContext,0);
+    sVar4 = Scr_GetConstString(scrContext,1);
+    bVar1 = Com_Teams_TeamFromString(sVar4,local_res10);
     if (!bVar1) {
-      sVar5 = Scr_GetConstString(param_1,1);
-      SL_ConvertToString(sVar5);
-      pcVar7 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_1748,param_1,pcVar7);
+      sVar4 = Scr_GetConstString(scrContext,1);
+      SL_ConvertToString(sVar4);
+      pcVar5 = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_1748,scrContext,pcVar5);
       return;
     }
-    pcVar7 = Scr_GetString(param_1,2);
-    bVar6 = Bot_GetZoneCountType(pcVar7);
-    if ((iVar4 < 0) || (iVar2 + -1 < iVar4)) {
-      pcVar7 = va("BotZoneGetCount() Invalid zone index: %d");
-      CVar8 = COM_ERR_1749;
+    pcVar5 = Scr_GetString(scrContext,2);
+    type = Bot_GetZoneCountType(pcVar5);
+    if ((zone < 0) || (iVar2 + -1 < zone)) {
+      pcVar5 = va("BotZoneGetCount() Invalid zone index: %d");
+      uniqueErrorCode = COM_ERR_1749;
     }
     else {
       iVar2 = Path_GetNodeTeam(local_res10[0]);
       if ((iVar2 < 0) || (iVar2 = Path_GetNodeTeam(local_res10[0]), 2 < iVar2)) {
-        Scr_GetString(param_1,1);
-        pcVar7 = va("BotZoneGetCount() Invalid team: %s");
-        CVar8 = COM_ERR_1750;
+        Scr_GetString(scrContext,1);
+        pcVar5 = va("BotZoneGetCount() Invalid team: %s");
+        uniqueErrorCode = COM_ERR_1750;
       }
       else {
-        if (bVar6 != BOT_ZONE_COUNT_COUNT) {
+        if (type != BOT_ZONE_COUNT_COUNT) {
           iVar2 = Path_GetNodeTeam(local_res10[0]);
-          iVar2 = Bot_ZoneGetCount(iVar4,iVar2,bVar6);
-          Scr_AddInt(param_1,iVar2);
+          iVar2 = Bot_ZoneGetCount(zone,iVar2,type);
+          Scr_AddInt(scrContext,iVar2);
           return;
         }
-        Scr_GetString(param_1,2);
-        pcVar7 = va("BotZoneGetCount() Invalid count type: %s");
-        CVar8 = COM_ERR_1751;
+        Scr_GetString(scrContext,2);
+        pcVar5 = va("BotZoneGetCount() Invalid count type: %s");
+        uniqueErrorCode = COM_ERR_1751;
       }
     }
-    Scr_Error(CVar8,param_1,pcVar7);
+    Scr_Error(uniqueErrorCode,scrContext,pcVar5);
     return;
   }
-  Scr_Error(COM_ERR_1747,param_1,"BotZoneGetCount() requires <zone_index>, <team>, <count_type>");
+  Scr_Error(COM_ERR_1747,scrContext,"BotZoneGetCount() requires <zone_index>, <team>, <count_type>")
+  ;
   return;
 }
 
@@ -6878,30 +6887,30 @@ void __cdecl Scr_BotZoneGetCount(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_BotZoneGetIndoorPercent(scrContext_t *param_1)
+void __cdecl Scr_BotZoneGetIndoorPercent(scrContext_t *scrContext)
 
 {
   int iVar1;
   int iVar2;
-  char *pcVar3;
-  float fVar4;
+  char *error;
+  float value;
   
   iVar1 = Path_ZoneCount();
   if (iVar1 < 1) {
-    Scr_Error(COM_ERR_1752,param_1,"Invalid call to BotZoneGetCount() in map without zones");
+    Scr_Error(COM_ERR_1752,scrContext,"Invalid call to BotZoneGetCount() in map without zones");
     return;
   }
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if (-1 < iVar1) {
     iVar2 = Path_ZoneCount();
     if (iVar1 < iVar2) {
-      fVar4 = SV_BotZoneGetIndoorPercent(iVar1);
-      Scr_AddFloat(param_1,fVar4);
+      value = SV_BotZoneGetIndoorPercent(iVar1);
+      Scr_AddFloat(scrContext,value);
       return;
     }
   }
-  pcVar3 = va("BotZoneGetCount() Invalid zone index: %d");
-  Scr_Error(COM_ERR_1753,param_1,pcVar3);
+  error = va("BotZoneGetCount() Invalid zone index: %d");
+  Scr_Error(COM_ERR_1753,scrContext,error);
   return;
 }
 
@@ -6918,23 +6927,23 @@ void __cdecl Scr_BotZoneGetIndoorPercent(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_BotZoneNearestCount(scrContext_t *param_1)
+void __cdecl Scr_BotZoneNearestCount(scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  int iVar4;
-  scr_string_t sVar5;
-  int iVar6;
-  uint uVar7;
-  bot_zone_count_t bVar8;
-  uint uVar9;
-  bot_zone_count_cmp_type_t bVar10;
-  char *pcVar11;
-  ComErrorCode CVar12;
-  int iVar13;
-  bot_zone_count_cmp_type_t *pbVar14;
+  int zone;
+  scr_string_t team;
+  int steps;
+  uint uVar4;
+  bot_zone_count_t bVar5;
+  uint uVar6;
+  bot_zone_count_cmp_type_t bVar7;
+  char *pcVar8;
+  ComErrorCode uniqueErrorCode;
+  int numCompares;
+  bot_zone_count_cmp_type_t *pbVar9;
   undefined1 auStackY_88 [32];
   team_t local_58 [8];
   bot_zone_count_cmp_t local_50 [4];
@@ -6942,97 +6951,97 @@ void __cdecl Scr_BotZoneNearestCount(scrContext_t *param_1)
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
   iVar2 = Path_ZoneCount();
-  iVar13 = 0;
+  numCompares = 0;
   if (iVar2 < 1) {
-    Scr_Error(COM_ERR_1754,param_1,"Invalid call to BotZoneNearestCount() in map without zones");
+    Scr_Error(COM_ERR_1754,scrContext,"Invalid call to BotZoneNearestCount() in map without zones");
   }
   else {
-    uVar3 = Scr_GetNumParam(param_1);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 4) {
-      Scr_Error(COM_ERR_1755,param_1,
+      Scr_Error(COM_ERR_1755,scrContext,
                 "BotZoneNearestCount() requires <zone_index>, <team>, <maxSteps>, [<count_type>, <condition>, <value>], ..."
                );
     }
     else {
-      iVar4 = Scr_GetInt(param_1,0);
-      sVar5 = Scr_GetConstString(param_1,1);
-      bVar1 = Com_Teams_TeamFromString(sVar5,local_58);
+      zone = Scr_GetInt(scrContext,0);
+      team = Scr_GetConstString(scrContext,1);
+      bVar1 = Com_Teams_TeamFromString(team,local_58);
       if (bVar1) {
-        iVar6 = Scr_GetInt(param_1,2);
+        steps = Scr_GetInt(scrContext,2);
         uVar3 = 3;
-        if ((iVar4 < 0) || (iVar2 + -1 < iVar4)) {
-          pcVar11 = va("BotZoneNearestCount() Invalid zone index: %d");
-          CVar12 = COM_ERR_1757;
+        if ((zone < 0) || (iVar2 + -1 < zone)) {
+          pcVar8 = va("BotZoneNearestCount() Invalid zone index: %d");
+          uniqueErrorCode = COM_ERR_1757;
         }
         else {
           iVar2 = Path_GetNodeTeam((team_t)local_58._0_4_);
           if ((-1 < iVar2) && (iVar2 = Path_GetNodeTeam((team_t)local_58._0_4_), iVar2 < 3)) {
-            uVar7 = Scr_GetNumParam(param_1);
-            if (3 < uVar7) {
-              pbVar14 = &local_50[0].type;
+            uVar4 = Scr_GetNumParam(scrContext);
+            if (3 < uVar4) {
+              pbVar9 = &local_50[0].type;
               do {
-                if (iVar13 == 4) {
-                  pcVar11 = va("BotZoneNearestCount() limit of %d comparisons exceeded");
-                  CVar12 = COM_ERR_1759;
+                if (numCompares == 4) {
+                  pcVar8 = va("BotZoneNearestCount() limit of %d comparisons exceeded");
+                  uniqueErrorCode = COM_ERR_1759;
                   goto LAB_14164efdf;
                 }
-                local_50[iVar13].count = BOT_ZONE_COUNT_ALLY;
-                local_50[iVar13].type = BOT_ZONE_COUNT_CMP_GREATER;
-                local_50[iVar13].value = 0;
-                pcVar11 = Scr_GetString(param_1,uVar3);
-                bVar8 = Bot_GetZoneCountType(pcVar11);
-                ((bot_zone_count_cmp_t *)(pbVar14 + -1))->count = bVar8;
-                if (bVar8 == BOT_ZONE_COUNT_COUNT) {
-                  Scr_GetString(param_1,uVar3);
-                  pcVar11 = va("BotZoneNearestCount() Invalid count type: %s");
-                  CVar12 = COM_ERR_1760;
+                local_50[numCompares].count = BOT_ZONE_COUNT_ALLY;
+                local_50[numCompares].type = BOT_ZONE_COUNT_CMP_GREATER;
+                local_50[numCompares].value = 0;
+                pcVar8 = Scr_GetString(scrContext,uVar3);
+                bVar5 = Bot_GetZoneCountType(pcVar8);
+                ((bot_zone_count_cmp_t *)(pbVar9 + -1))->count = bVar5;
+                if (bVar5 == BOT_ZONE_COUNT_COUNT) {
+                  Scr_GetString(scrContext,uVar3);
+                  pcVar8 = va("BotZoneNearestCount() Invalid count type: %s");
+                  uniqueErrorCode = COM_ERR_1760;
                   goto LAB_14164efdf;
                 }
-                uVar7 = uVar3 + 1;
-                uVar9 = Scr_GetNumParam(param_1);
-                if (uVar7 < uVar9) {
-                  pcVar11 = Scr_GetString(param_1,uVar7);
-                  bVar10 = Bot_GetZoneCountCompareType(pcVar11);
-                  *pbVar14 = bVar10;
-                  if (bVar10 == BOT_ZONE_COUNT_CMP_COUNT) {
-                    Scr_GetString(param_1,uVar7);
-                    pcVar11 = va("BotZoneNearestCount() Invalid compare type: %s");
-                    CVar12 = COM_ERR_1761;
+                uVar4 = uVar3 + 1;
+                uVar6 = Scr_GetNumParam(scrContext);
+                if (uVar4 < uVar6) {
+                  pcVar8 = Scr_GetString(scrContext,uVar4);
+                  bVar7 = Bot_GetZoneCountCompareType(pcVar8);
+                  *pbVar9 = bVar7;
+                  if (bVar7 == BOT_ZONE_COUNT_CMP_COUNT) {
+                    Scr_GetString(scrContext,uVar4);
+                    pcVar8 = va("BotZoneNearestCount() Invalid compare type: %s");
+                    uniqueErrorCode = COM_ERR_1761;
                     goto LAB_14164efdf;
                   }
-                  uVar7 = uVar3 + 2;
+                  uVar4 = uVar3 + 2;
                 }
-                uVar3 = uVar7;
-                uVar7 = Scr_GetNumParam(param_1);
-                if (uVar3 < uVar7) {
-                  iVar2 = Scr_GetInt(param_1,uVar3);
-                  pbVar14[1] = iVar2;
+                uVar3 = uVar4;
+                uVar4 = Scr_GetNumParam(scrContext);
+                if (uVar3 < uVar4) {
+                  iVar2 = Scr_GetInt(scrContext,uVar3);
+                  pbVar9[1] = iVar2;
                   uVar3 = uVar3 + 1;
                 }
-                iVar13 = iVar13 + 1;
-                pbVar14 = pbVar14 + 3;
-                uVar7 = Scr_GetNumParam(param_1);
-              } while (uVar3 < uVar7);
+                numCompares = numCompares + 1;
+                pbVar9 = pbVar9 + 3;
+                uVar4 = Scr_GetNumParam(scrContext);
+              } while (uVar3 < uVar4);
             }
             iVar2 = Path_GetNodeTeam(local_58[0]);
-            iVar2 = Bot_ZoneNearestCount(iVar4,iVar2,iVar6,local_50,iVar13);
+            iVar2 = Bot_ZoneNearestCount(zone,iVar2,steps,local_50,numCompares);
             if (iVar2 == 0xff) {
               return;
             }
-            Scr_AddInt(param_1,iVar2);
+            Scr_AddInt(scrContext,iVar2);
             return;
           }
-          Scr_GetString(param_1,1);
-          pcVar11 = va("BotZoneNearestCount() Invalid team: %s");
-          CVar12 = COM_ERR_1758;
+          Scr_GetString(scrContext,1);
+          pcVar8 = va("BotZoneNearestCount() Invalid team: %s");
+          uniqueErrorCode = COM_ERR_1758;
         }
 LAB_14164efdf:
-        Scr_Error(CVar12,param_1,pcVar11);
+        Scr_Error(uniqueErrorCode,scrContext,pcVar8);
       }
       else {
-        SL_ConvertToString(sVar5);
-        pcVar11 = va("unknown team \'%s\'");
-        Scr_Error(COM_ERR_1756,param_1,pcVar11);
+        SL_ConvertToString(team);
+        pcVar8 = va("unknown team \'%s\'");
+        Scr_Error(COM_ERR_1756,scrContext,pcVar8);
       }
     }
   }
@@ -7065,7 +7074,7 @@ LAB_14164efdf:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_BotDebugDrawTrigger(scrContext_t *param_1)
+void __cdecl Scr_BotDebugDrawTrigger(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -7082,14 +7091,14 @@ void __cdecl Scr_BotDebugDrawTrigger(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   pgVar4 = GScr_GetEntity(1);
   iVar3 = 1;
   local_38 = (undefined1  [16])colorRed;
   if (iVar2 != 0) {
-    Scr_GetVector(param_1,2,(vec3_t *)local_38);
+    Scr_GetVector(scrContext,2,(vec3_t *)local_38);
     local_38._12_4_ = 0x3f800000;
-    iVar3 = Scr_GetInt(param_1,3);
+    iVar3 = Scr_GetInt(scrContext,3);
   }
   bVar1 = false;
   iVar9 = 0;
@@ -7182,7 +7191,7 @@ void __cdecl Scr_BotDebugDrawTrigger(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_BotSentientSwap(scrContext_t *param_1)
+void __cdecl Scr_BotSentientSwap(scrContext_t *scrContext)
 
 {
   undefined8 *puVar1;
@@ -7205,17 +7214,17 @@ void __cdecl Scr_BotSentientSwap(scrContext_t *param_1)
   short sVar18;
   bool bVar19;
   int iVar20;
+  gentity_s *enemy;
   gentity_s *pgVar21;
-  gentity_s *pgVar22;
-  bitarray<224> *pbVar23;
-  sentient_s *psVar24;
-  sentient_info_t *psVar25;
-  sentient_info_t *psVar26;
-  gentity_s *pgVar27;
-  bot_data_t *pbVar28;
-  bot_mem_event_t *pbVar29;
-  longlong lVar30;
-  longlong lVar31;
+  bitarray<224> *pbVar22;
+  sentient_s *self;
+  sentient_info_t *psVar23;
+  sentient_info_t *psVar24;
+  gentity_s *pgVar25;
+  bot_data_t *botData;
+  bot_mem_event_t *pbVar26;
+  longlong lVar27;
+  longlong lVar28;
   undefined1 auStackY_2f8 [32];
   undefined1 local_2c8 [32];
   AIAgentInterface local_2a8;
@@ -7227,85 +7236,85 @@ void __cdecl Scr_BotSentientSwap(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  pgVar21 = GScr_GetEntity(0);
-  pgVar22 = GScr_GetEntity(1);
-  if (pgVar22 == (gentity_s *)0x0) {
+  enemy = GScr_GetEntity(0);
+  pgVar21 = GScr_GetEntity(1);
+  if (pgVar21 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xb6e,
                        ASSERT_TYPE_ASSERT,"( prevEnt )","%s");
   }
-  if (pgVar22->sentient == (sentient_s *)0x0) {
+  if (pgVar21->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xb6f,
                        ASSERT_TYPE_ASSERT,"( prevEnt->sentient )","%s");
   }
-  if (pgVar21 == (gentity_s *)0x0) {
+  if (enemy == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xb70,
                        ASSERT_TYPE_ASSERT,"( newEnt )","%s");
   }
-  if (pgVar21->sentient != (sentient_s *)0x0) {
+  if (enemy->sentient != (sentient_s *)0x0) {
     bVar19 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar19) {
-      pbVar23 = Com_TeamsSP_GetAllTeamFlags();
+      pbVar22 = Com_TeamsSP_GetAllTeamFlags();
     }
     else {
-      pbVar23 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar22 = Com_TeamsMP_GetAllTeamFlags();
     }
-    local_248.array._0_8_ = *(undefined8 *)pbVar23->array;
-    local_248.array._8_8_ = *(undefined8 *)(pbVar23->array + 2);
-    local_248.array._16_8_ = *(undefined8 *)(pbVar23->array + 4);
-    local_248.array[6] = pbVar23->array[6];
-    psVar24 = Sentient_FirstSentient(&local_248);
+    local_248.array._0_8_ = *(undefined8 *)pbVar22->array;
+    local_248.array._8_8_ = *(undefined8 *)(pbVar22->array + 2);
+    local_248.array._16_8_ = *(undefined8 *)(pbVar22->array + 4);
+    local_248.array[6] = pbVar22->array[6];
+    self = Sentient_FirstSentient(&local_248);
     do {
-      if (psVar24 == (sentient_s *)0x0) {
+      if (self == (sentient_s *)0x0) {
         return;
       }
-      if (psVar24->ai != (ai_common_t *)0x0) {
-        if (psVar24->ent == (gentity_s *)0x0) {
+      if (self->ai != (ai_common_t *)0x0) {
+        if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",0xb79
                              ,ASSERT_TYPE_ASSERT,"( currentSent->ent )","%s");
         }
-        iVar20 = Bot_IsCharacterActive(psVar24->ent);
+        iVar20 = Bot_IsCharacterActive(self->ent);
         if (iVar20 != 0) {
-          psVar25 = Sentient_GetSentientInfo(psVar24,pgVar22->sentient);
-          psVar26 = Sentient_GetSentientInfo(psVar24,pgVar21->sentient);
-          bVar19 = (psVar25->VisCache).bObscured;
-          bVar8 = (psVar25->VisCache).bPeripherallyVisible;
-          uVar9 = (psVar25->VisCache).field_0x3;
-          iVar20 = (psVar25->VisCache).iLastUpdateTime;
-          iVar10 = (psVar25->VisCache).iLastVisTime;
-          iVar11 = (psVar25->VisCache).iFirstVisTime;
-          iVar12 = psVar25->iLastAttackMeTime;
-          iVar13 = psVar25->lastKnownPosTime;
-          iVar14 = psVar25->attackTime;
-          fVar15 = psVar25->threatSight;
-          (psVar26->VisCache).bVisible = (psVar25->VisCache).bVisible;
-          (psVar26->VisCache).bObscured = bVar19;
-          (psVar26->VisCache).bPeripherallyVisible = bVar8;
-          (psVar26->VisCache).field_0x3 = uVar9;
-          (psVar26->VisCache).iLastUpdateTime = iVar20;
-          (psVar26->VisCache).iLastVisTime = iVar10;
-          (psVar26->VisCache).iFirstVisTime = iVar11;
-          psVar26->iLastAttackMeTime = iVar12;
-          psVar26->lastKnownPosTime = iVar13;
-          psVar26->attackTime = iVar14;
-          psVar26->threatSight = fVar15;
-          uVar4 = *(undefined8 *)((longlong)&psVar25->vLastKnownLocalPos + 8);
-          ppVar7 = psVar25->pLastKnownNode;
-          tVar16 = psVar25->lastKnownTacPoint;
-          bVar19 = psVar25->surprised;
-          uVar17 = psVar25->lastKnownReason;
-          sVar18 = psVar25->lastKnownGroundEntNum;
-          *(undefined8 *)&psVar26->vLastKnownLocalPos = *(undefined8 *)&psVar25->vLastKnownLocalPos;
-          *(undefined8 *)((longlong)&psVar26->vLastKnownLocalPos + 8) = uVar4;
-          psVar26->pLastKnownNode = ppVar7;
-          psVar26->lastKnownTacPoint = tVar16;
-          psVar26->surprised = bVar19;
-          psVar26->lastKnownReason = uVar17;
-          psVar26->lastKnownGroundEntNum = sVar18;
-          paVar3 = psVar24->ai;
+          psVar23 = Sentient_GetSentientInfo(self,pgVar21->sentient);
+          psVar24 = Sentient_GetSentientInfo(self,enemy->sentient);
+          bVar19 = (psVar23->VisCache).bObscured;
+          bVar8 = (psVar23->VisCache).bPeripherallyVisible;
+          uVar9 = (psVar23->VisCache).field_0x3;
+          iVar20 = (psVar23->VisCache).iLastUpdateTime;
+          iVar10 = (psVar23->VisCache).iLastVisTime;
+          iVar11 = (psVar23->VisCache).iFirstVisTime;
+          iVar12 = psVar23->iLastAttackMeTime;
+          iVar13 = psVar23->lastKnownPosTime;
+          iVar14 = psVar23->attackTime;
+          fVar15 = psVar23->threatSight;
+          (psVar24->VisCache).bVisible = (psVar23->VisCache).bVisible;
+          (psVar24->VisCache).bObscured = bVar19;
+          (psVar24->VisCache).bPeripherallyVisible = bVar8;
+          (psVar24->VisCache).field_0x3 = uVar9;
+          (psVar24->VisCache).iLastUpdateTime = iVar20;
+          (psVar24->VisCache).iLastVisTime = iVar10;
+          (psVar24->VisCache).iFirstVisTime = iVar11;
+          psVar24->iLastAttackMeTime = iVar12;
+          psVar24->lastKnownPosTime = iVar13;
+          psVar24->attackTime = iVar14;
+          psVar24->threatSight = fVar15;
+          uVar4 = *(undefined8 *)((longlong)&psVar23->vLastKnownLocalPos + 8);
+          ppVar7 = psVar23->pLastKnownNode;
+          tVar16 = psVar23->lastKnownTacPoint;
+          bVar19 = psVar23->surprised;
+          uVar17 = psVar23->lastKnownReason;
+          sVar18 = psVar23->lastKnownGroundEntNum;
+          *(undefined8 *)&psVar24->vLastKnownLocalPos = *(undefined8 *)&psVar23->vLastKnownLocalPos;
+          *(undefined8 *)((longlong)&psVar24->vLastKnownLocalPos + 8) = uVar4;
+          psVar24->pLastKnownNode = ppVar7;
+          psVar24->lastKnownTacPoint = tVar16;
+          psVar24->surprised = bVar19;
+          psVar24->lastKnownReason = uVar17;
+          psVar24->lastKnownGroundEntNum = sVar18;
+          paVar3 = self->ai;
           AIActorInterface::AIActorInterface((AIActorInterface *)local_2c8);
           AIAgentInterface::AIAgentInterface(&local_2a8);
           local_2a8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -7322,52 +7331,52 @@ void __cdecl Scr_BotSentientSwap(scrContext_t *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",
                                0xb82,ASSERT_TYPE_ASSERT,"(pAI)","%s");
           }
-          pgVar27 = AICommonInterface::GetTargetEntity(local_258);
-          if (pgVar27 == pgVar22) {
-            Sentient_SetEnemy(psVar24,pgVar21,0,0);
+          pgVar25 = AICommonInterface::GetTargetEntity(local_258);
+          if (pgVar25 == pgVar21) {
+            Sentient_SetEnemy(self,enemy,0,0);
           }
-          iVar20 = SV_BotIsBotEnt(psVar24->ent);
+          iVar20 = SV_BotIsBotEnt(self->ent);
           if (iVar20 != 0) {
-            pbVar28 = Bot_GetEntityData(psVar24->ent);
-            if (pbVar28 == (bot_data_t *)0x0) {
+            botData = Bot_GetEntityData(self->ent);
+            if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_scr.cpp",
                                  0xb8a,ASSERT_TYPE_ASSERT,"( botData )","%s");
             }
-            lVar30 = (longlong)pgVar22->sentient - (longlong)level.sentients;
-            lVar30 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar30),8) + lVar30;
-            lVar31 = (longlong)pgVar21->sentient - (longlong)level.sentients;
-            lVar30 = ((lVar30 >> 7) - (lVar30 >> 0x3f)) * 0x3c;
-            puVar1 = (undefined8 *)(lVar30 + 0x2d84 + (longlong)pbVar28);
+            lVar27 = (longlong)pgVar21->sentient - (longlong)level.sentients;
+            lVar27 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar27),8) + lVar27;
+            lVar28 = (longlong)enemy->sentient - (longlong)level.sentients;
+            lVar27 = ((lVar27 >> 7) - (lVar27 >> 0x3f)) * 0x3c;
+            puVar1 = (undefined8 *)(lVar27 + 0x2d84 + (longlong)botData);
             uVar4 = puVar1[1];
             uVar5 = puVar1[2];
             uVar6 = puVar1[3];
-            lVar31 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar31),8) + lVar31;
+            lVar28 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar28),8) + lVar28;
             puVar2 = (undefined8 *)
-                     (((lVar31 >> 7) - (lVar31 >> 0x3f)) * 0x3c + 0x2d84 + (longlong)pbVar28);
+                     (((lVar28 >> 7) - (lVar28 >> 0x3f)) * 0x3c + 0x2d84 + (longlong)botData);
             *puVar2 = *puVar1;
             puVar2[1] = uVar4;
             puVar2[2] = uVar5;
             puVar2[3] = uVar6;
-            puVar1 = (undefined8 *)(lVar30 + 0x2da4 + (longlong)pbVar28);
+            puVar1 = (undefined8 *)(lVar27 + 0x2da4 + (longlong)botData);
             uVar4 = puVar1[1];
             puVar2[4] = *puVar1;
             puVar2[5] = uVar4;
-            puVar2[6] = *(undefined8 *)(lVar30 + 0x2db4 + (longlong)pbVar28);
-            *(undefined4 *)(puVar2 + 7) = *(undefined4 *)(lVar30 + 0x2dbc + (longlong)pbVar28);
+            puVar2[6] = *(undefined8 *)(lVar27 + 0x2db4 + (longlong)botData);
+            *(undefined4 *)(puVar2 + 7) = *(undefined4 *)(lVar27 + 0x2dbc + (longlong)botData);
             Bot_MemoryIterateInit(&local_228);
-            pbVar29 = Bot_MemoryIterate(pbVar28,level.time,0,&local_228);
-            while (pbVar29 != (bot_mem_event_t *)0x0) {
-              if (pbVar29->entNum == (pgVar22->s).number) {
-                pbVar29->entNum = (pgVar21->s).number;
+            pbVar26 = Bot_MemoryIterate(botData,level.time,0,&local_228);
+            while (pbVar26 != (bot_mem_event_t *)0x0) {
+              if (pbVar26->entNum == (pgVar21->s).number) {
+                pbVar26->entNum = (enemy->s).number;
               }
-              pbVar29 = Bot_MemoryIterate(pbVar28,level.time,0,&local_228);
+              pbVar26 = Bot_MemoryIterate(botData,level.time,0,&local_228);
             }
           }
-          SentientInfo_Clear(psVar24,pgVar22->sentient);
+          SentientInfo_Clear(self,pgVar21->sentient);
         }
       }
-      psVar24 = Sentient_NextSentient(psVar24,&local_248);
+      self = Sentient_NextSentient(self,&local_248);
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -7385,24 +7394,24 @@ void __cdecl Scr_BotSentientSwap(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_BotGetTeamLimit(scrContext_t *param_1)
+void __cdecl Scr_BotGetTeamLimit(scrContext_t *scrContext)
 
 {
   byte bVar1;
   uint uVar2;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    Scr_Error(COM_ERR_1762,param_1,"BotGetTeamLimit() requires a team (0 or 1)");
+    Scr_Error(COM_ERR_1762,scrContext,"BotGetTeamLimit() requires a team (0 or 1)");
     return;
   }
-  uVar2 = Scr_GetInt(param_1,0);
+  uVar2 = Scr_GetInt(scrContext,0);
   if (uVar2 < 2) {
     bVar1 = SV_BotTeamLimit(uVar2);
-    Scr_AddInt(param_1,(uint)bVar1);
+    Scr_AddInt(scrContext,(uint)bVar1);
     return;
   }
-  Scr_Error(COM_ERR_1763,param_1,"BotGetTeamLimit() team must be 0 or 1");
+  Scr_Error(COM_ERR_1763,scrContext,"BotGetTeamLimit() team must be 0 or 1");
   return;
 }
 
@@ -7416,26 +7425,26 @@ void __cdecl Scr_BotGetTeamLimit(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_BotGetTeamDifficulty(scrContext_t *param_1)
+void __cdecl Scr_BotGetTeamDifficulty(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  bot_difficulty_t bVar2;
-  char *pcVar3;
+  bot_difficulty_t difficulty;
+  char *value;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_1764,param_1,"BotGetTeamDifficulty() requires a team (0 or 1)");
+    Scr_Error(COM_ERR_1764,scrContext,"BotGetTeamDifficulty() requires a team (0 or 1)");
     return;
   }
-  uVar1 = Scr_GetInt(param_1,0);
+  uVar1 = Scr_GetInt(scrContext,0);
   if (uVar1 < 2) {
-    bVar2 = Bot_GetTeamDifficulty(uVar1);
-    pcVar3 = Bot_GetDifficultyName(bVar2);
-    Scr_AddString(param_1,pcVar3);
+    difficulty = Bot_GetTeamDifficulty(uVar1);
+    value = Bot_GetDifficultyName(difficulty);
+    Scr_AddString(scrContext,value);
     return;
   }
-  Scr_Error(COM_ERR_1765,param_1,"BotGetTeamDifficulty() team must be 0 or 1");
+  Scr_Error(COM_ERR_1765,scrContext,"BotGetTeamDifficulty() team must be 0 or 1");
   return;
 }
 

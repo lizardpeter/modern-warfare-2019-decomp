@@ -197,46 +197,46 @@ void __cdecl XB3XMemAlloc_UpdateIWMemAllocations(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void * __cdecl XB3XMemAlloc_Alloc(ulong64 param_1,ulong64 param_2)
+void * __cdecl XB3XMemAlloc_Alloc(ulong64 size,ulong64 allocAttributes)
 
 {
   byte bVar1;
-  ushort uVar2;
+  ushort _Arg0;
   Online_VideoStreaming *this;
-  void *_Dst;
-  uint uVar3;
+  void *_Arg1;
+  uint uVar2;
   
   Sys_ProfBeginNamedEvent(0xff808000,"XB3XMemAlloc_Alloc");
   this = Online_VideoStreaming::GetInstance();
-  _Dst = Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoAlloc(this,param_1,param_2);
-  if (_Dst == (void *)0x0) {
-    _Dst = (void *)XMemAllocDefault(param_1);
-    uVar3 = (uint)(param_2 >> 0x1d) & 0xf;
-    bVar1 = (byte)(param_2 >> 0x10);
-    if (uVar3 - 1 < 6) {
-      if (0x20000 < param_1) {
-        uVar3 = 0xbad;
+  _Arg1 = Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoAlloc(this,size,allocAttributes);
+  if (_Arg1 == (void *)0x0) {
+    _Arg1 = (void *)XMemAllocDefault(size);
+    uVar2 = (uint)(allocAttributes >> 0x1d) & 0xf;
+    bVar1 = (byte)(allocAttributes >> 0x10);
+    if (uVar2 - 1 < 6) {
+      if (0x20000 < size) {
+        uVar2 = 0xbad;
       }
     }
     else {
-      uVar3 = 0xff;
+      uVar2 = 0xff;
     }
-    uVar2 = truncate_cast<unsigned_short,unsigned___int64>((ulonglong)bVar1);
+    _Arg0 = truncate_cast<unsigned_short,unsigned___int64>((ulonglong)bVar1);
     if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryAllocation,uVar2,_Dst,param_1,
-                       (ulonglong)uVar3);
+      McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryAllocation,_Arg0,_Arg1,size,
+                       (ulonglong)uVar2);
     }
-    if ((bVar1 == 0x80) && (((uint)param_2 & 0x3fff) == 0x9a)) {
-      if (param_1 != 0x1000) {
+    if ((bVar1 == 0x80) && (((uint)allocAttributes & 0x3fff) == 0x9a)) {
+      if (size != 0x1000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x12a,
                            ASSERT_TYPE_ASSERT,"(size == 4 * KB)","%s");
       }
-      memset(_Dst,0,0x1000);
+      memset(_Arg1,0,0x1000);
     }
   }
   Sys_ProfEndNamedEvent();
-  return _Dst;
+  return _Arg1;
 }
 
 
@@ -246,23 +246,23 @@ void * __cdecl XB3XMemAlloc_Alloc(ulong64 param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl XB3XMemAlloc_Free(void *param_1,ulong64 param_2)
+void __cdecl XB3XMemAlloc_Free(void *mem,ulong64 allocAttributes)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort _Arg0;
   Online_VideoStreaming *this;
   
   Sys_ProfBeginNamedEvent(0xff808000,"XB3XMemAlloc_Free");
-  if (param_1 != (void *)0x0) {
+  if (mem != (void *)0x0) {
     this = Online_VideoStreaming::GetInstance();
-    bVar1 = Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoFree(this,param_1,param_2);
+    bVar1 = Online_VideoStreaming::XB3XMemAlloc_TryMFTVideoFree(this,mem,allocAttributes);
     if (!bVar1) {
-      uVar2 = truncate_cast<unsigned_short,unsigned___int64>(param_2 >> 0x10 & 0xff);
+      _Arg0 = truncate_cast<unsigned_short,unsigned___int64>(allocAttributes >> 0x10 & 0xff);
       if (((byte)Microsoft_Xbox_Tools_PIXEnableBits[0] & 1) != 0) {
-        McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,uVar2,param_1,0,0);
+        McTemplateU0hpxx(&PIX_ETW_PROVIDER_Context,&PIXTrackMemoryFree,_Arg0,mem,0,0);
       }
-      XMemFreeDefault(param_1,param_2);
+      XMemFreeDefault(mem,allocAttributes);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -275,7 +275,7 @@ void __cdecl XB3XMemAlloc_Free(void *param_1,ulong64 param_2)
 // global s_swapBufferChunkAlloc 1564a1bf0 HighGlobal void * (8)
 // global s_catchDVRSwapChain 1564a1b48 HighGlobal int (4)
 
-void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
+void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 size,ulong64 allocAttributes)
 
 {
   XB3ConsoleType XVar1;
@@ -286,11 +286,11 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
   char cStackX_12;
   
   XVar1 = Sys_GetXB3ConsoleType();
-  uVar2 = (uint)param_2;
-  cStackX_12 = (char)(param_2 >> 0x10);
+  uVar2 = (uint)allocAttributes;
+  cStackX_12 = (char)(allocAttributes >> 0x10);
   if (XVar1 == XB3_CONSOLE_DURANGO) {
     Com_Printf(8,"D3DSwapChain XMemAlloc(%d): %d, %d, %d, %d, %d\n");
-    if (param_1 == 0x886000) {
+    if (size == 0x886000) {
       if ((uVar2 & 0x3fff) != 0x13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x177,
@@ -312,7 +312,7 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x17a,
                            ASSERT_TYPE_ASSERT,"(xattr->s.dwAlignment == 0x10)","%s");
       }
-      if ((param_2 & 0x1e0000000) != 0x20000000) {
+      if ((allocAttributes & 0x1e0000000) != 0x20000000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x17b,
                            ASSERT_TYPE_ASSERT,"(xattr->s.dwMemoryType == 0x1)","%s");
@@ -327,7 +327,7 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
           if (s_catchDVRSwapChain != 0) {
             uVar4 = 0x2240000;
           }
-          pvVar3 = XB3XMemAlloc_Alloc(uVar4,param_2);
+          pvVar3 = XB3XMemAlloc_Alloc(uVar4,allocAttributes);
           s_swapBufferChunkAlloc = (void *)((longlong)pvVar3 + 0x890000);
           return pvVar3;
         }
@@ -394,7 +394,7 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
       ;
     }
     Com_Printf(8,"D3DSwapChain XMemAlloc(%d): %d, %d, %d, %d, %d\n");
-    if (param_1 == 0x2214000) {
+    if (size == 0x2214000) {
       if ((uVar2 & 0x3fff) != 0x13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x1b9,
@@ -416,7 +416,7 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x1bc,
                            ASSERT_TYPE_ASSERT,"(xattr->s.dwAlignment == 0x10)","%s");
       }
-      if ((param_2 & 0x1e0000000) != 0x20000000) {
+      if ((allocAttributes & 0x1e0000000) != 0x20000000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x1bd,
                            ASSERT_TYPE_ASSERT,"(xattr->s.dwMemoryType == 0x1)","%s");
@@ -431,7 +431,7 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
           if (s_catchDVRSwapChain != 0) {
             uVar4 = 0x8880000;
           }
-          pvVar3 = XB3XMemAlloc_Alloc(uVar4,param_2);
+          pvVar3 = XB3XMemAlloc_Alloc(uVar4,allocAttributes);
           s_swapBufferChunkAlloc = (void *)((longlong)pvVar3 + 0x2220000);
           return pvVar3;
         }
@@ -490,7 +490,7 @@ void * __cdecl XB3XMemAlloc_Alloc_D3DSwapChain(ulong64 param_1,ulong64 param_2)
     }
   }
 LAB_1428e6eac:
-  pvVar3 = XB3XMemAlloc_Alloc(param_1,param_2);
+  pvVar3 = XB3XMemAlloc_Alloc(size,allocAttributes);
   return pvVar3;
 }
 
@@ -549,20 +549,20 @@ void __cdecl XB3AddExecutableToIWMem(void)
 
 {
   uint *puVar1;
-  char *pcVar2;
-  ushort uVar3;
-  int iVar4;
-  longlong lVar5;
-  HMODULE pHVar6;
-  ulonglong uVar7;
+  char *src;
+  ushort uVar2;
+  int iVar3;
+  longlong lVar4;
+  HMODULE ptr;
+  ulonglong uVar5;
+  ulonglong uVar6;
+  int iVar7;
   ulonglong uVar8;
-  int iVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  uint uVar12;
+  longlong lVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  int *piVar12;
   ulonglong uVar13;
-  int *piVar14;
-  ulonglong uVar15;
   undefined1 auStackY_b8 [32];
   IWMemID local_88 [2];
   char local_78 [64];
@@ -571,57 +571,57 @@ void __cdecl XB3AddExecutableToIWMem(void)
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
   IWMem_Allocator_CreateFixed
             (local_88,"Root System Memory",SystemRoot,(void *)0x0,0xffffffffffffffff);
-  uVar13 = 0;
-  pHVar6 = GetModuleHandleW((LPCWSTR)0x0);
-  if (pHVar6 != (HMODULE)0x0) {
-    iVar4 = pHVar6[0xf].unused;
-    uVar7 = (ulonglong)*(ushort *)((longlong)&pHVar6[5].unused + (longlong)iVar4);
-    uVar3 = *(ushort *)((longlong)&pHVar6[1].unused + (longlong)iVar4 + 2);
-    uVar8 = uVar13;
-    if (uVar3 != 0) {
-      piVar14 = (int *)((longlong)&pHVar6[8].unused + (longlong)iVar4 + uVar7);
-      uVar15 = (ulonglong)uVar3;
-      uVar10 = uVar13;
+  uVar11 = 0;
+  ptr = GetModuleHandleW((LPCWSTR)0x0);
+  if (ptr != (HMODULE)0x0) {
+    iVar3 = ptr[0xf].unused;
+    uVar5 = (ulonglong)*(ushort *)((longlong)&ptr[5].unused + (longlong)iVar3);
+    uVar2 = *(ushort *)((longlong)&ptr[1].unused + (longlong)iVar3 + 2);
+    uVar6 = uVar11;
+    if (uVar2 != 0) {
+      piVar12 = (int *)((longlong)&ptr[8].unused + (longlong)iVar3 + uVar5);
+      uVar13 = (ulonglong)uVar2;
+      uVar8 = uVar11;
       do {
-        iVar9 = *piVar14;
-        puVar1 = (uint *)(piVar14 + 1);
-        piVar14 = piVar14 + 10;
-        uVar8 = ((ulonglong)(iVar9 + 0xfff) & 0xfffff000) + (ulonglong)*puVar1;
-        if (uVar8 < uVar10) {
-          uVar8 = uVar10;
+        iVar7 = *piVar12;
+        puVar1 = (uint *)(piVar12 + 1);
+        piVar12 = piVar12 + 10;
+        uVar6 = ((ulonglong)(iVar7 + 0xfff) & 0xfffff000) + (ulonglong)*puVar1;
+        if (uVar6 < uVar8) {
+          uVar6 = uVar8;
         }
-        uVar15 = uVar15 - 1;
-        uVar10 = uVar8;
-      } while (uVar15 != 0);
+        uVar13 = uVar13 - 1;
+        uVar8 = uVar6;
+      } while (uVar13 != 0);
     }
-    IWMem_Allocator_CreateFixed(&s_iwMemExecutable,"Executable",Manual,pHVar6,uVar8);
+    IWMem_Allocator_CreateFixed(&s_iwMemExecutable,"Executable",Manual,ptr,uVar6);
     s_executableSectionNames.m_bufferInsertOffset = 0;
-    if (*(short *)((longlong)&pHVar6[1].unused + (longlong)iVar4 + 2) != 0) {
+    if (*(short *)((longlong)&ptr[1].unused + (longlong)iVar3 + 2) != 0) {
       do {
-        pcVar2 = (char *)((longlong)&pHVar6[uVar13 * 10 + 6].unused + (longlong)iVar4 + uVar7);
-        Core_strncpy(local_78,0x40,pcVar2,8);
-        lVar5 = -1;
+        src = (char *)((longlong)&ptr[uVar11 * 10 + 6].unused + (longlong)iVar3 + uVar5);
+        Core_strncpy(local_78,0x40,src,8);
+        lVar4 = -1;
         do {
-          lVar11 = lVar5;
-          lVar5 = lVar11 + 1;
-        } while (local_78[lVar11 + 1] != '\0');
-        iVar9 = (int)(lVar11 + 1);
-        if ((int)(0xfff - s_executableSectionNames.m_bufferInsertOffset) <= iVar9) {
+          lVar9 = lVar4;
+          lVar4 = lVar9 + 1;
+        } while (local_78[lVar9 + 1] != '\0');
+        iVar7 = (int)(lVar9 + 1);
+        if ((int)(0xfff - s_executableSectionNames.m_bufferInsertOffset) <= iVar7) {
           Sys_Error((ObfuscateErrorText)0x143dc7df8);
         }
-        uVar8 = (ulonglong)s_executableSectionNames.m_bufferInsertOffset;
-        Core_strcpy(s_executableSectionNames.m_buffer + uVar8,(longlong)((int)lVar11 + 2),local_78);
+        uVar6 = (ulonglong)s_executableSectionNames.m_bufferInsertOffset;
+        Core_strcpy(s_executableSectionNames.m_buffer + uVar6,(longlong)((int)lVar9 + 2),local_78);
         s_executableSectionNames.m_bufferInsertOffset =
-             s_executableSectionNames.m_bufferInsertOffset + 1 + iVar9;
-        iVar9 = *(int *)(pcVar2 + 8);
-        uVar12 = *(uint *)(pcVar2 + 0xc);
-        IWMem_Profile_Push(s_executableSectionNames.m_buffer + uVar8);
-        IWMem_Alloc(s_iwMemExecutable,(void *)((longlong)&pHVar6->unused + (ulonglong)uVar12),
-                    (ulonglong)(iVar9 + 0xfff) & 0xfffff000);
+             s_executableSectionNames.m_bufferInsertOffset + 1 + iVar7;
+        iVar7 = *(int *)(src + 8);
+        uVar10 = *(uint *)(src + 0xc);
+        IWMem_Profile_Push(s_executableSectionNames.m_buffer + uVar6);
+        IWMem_Alloc(s_iwMemExecutable,(void *)((longlong)&ptr->unused + (ulonglong)uVar10),
+                    (ulonglong)(iVar7 + 0xfff) & 0xfffff000);
         IWMem_Profile_Pop();
-        uVar12 = (int)uVar13 + 1;
-        uVar13 = (ulonglong)uVar12;
-      } while (uVar12 < *(ushort *)((longlong)&pHVar6[1].unused + (longlong)iVar4 + 2));
+        uVar10 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar10;
+      } while (uVar10 < *(ushort *)((longlong)&ptr[1].unused + (longlong)iVar3 + 2));
     }
     return;
   }
@@ -842,29 +842,29 @@ bool __cdecl XB3XMem_HasAuxMem(void)
 // global s_auxContext 1564a2c08 HighGlobal void * (8)
 // global s_iwMemAuxMem 1564a1b40 HighGlobal IWMemID (8)
 
-uchar * __cdecl XB3XMem_AuxMemAlloc(ulong64 param_1,ulong64 param_2)
+uchar * __cdecl XB3XMem_AuxMemAlloc(ulong64 allocSize,ulong64 allocAlignment)
 
 {
-  uchar *puVar1;
-  ulong64 uVar2;
+  uchar *ptr;
+  ulong64 alignment;
   
-  if (param_1 == 0) {
+  if (allocSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x289,
                        ASSERT_TYPE_ASSERT,"(allocSize)","%s");
   }
   if (s_auxContext != (void *)0x0) {
     EnterCriticalSection((LPCRITICAL_SECTION)&s_auxMemCS);
-    uVar2 = 4;
-    if (4 < param_2) {
-      uVar2 = param_2;
+    alignment = 4;
+    if (4 < allocAlignment) {
+      alignment = allocAlignment;
     }
-    puVar1 = ntl::nxheap::allocate((nxheap *)&s_auxMemHeap,param_1,uVar2,false);
-    if (puVar1 != (uchar *)0x0) {
-      IWMem_Alloc(s_iwMemAuxMem,puVar1,param_1);
+    ptr = ntl::nxheap::allocate((nxheap *)&s_auxMemHeap,allocSize,alignment,false);
+    if (ptr != (uchar *)0x0) {
+      IWMem_Alloc(s_iwMemAuxMem,ptr,allocSize);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&s_auxMemCS);
-    return puVar1;
+    return ptr;
   }
   return (uchar *)0x0;
 }
@@ -873,13 +873,13 @@ uchar * __cdecl XB3XMem_AuxMemAlloc(ulong64 param_1,ulong64 param_2)
 // 1428E8350  XB3XMem_IsInAuxMem  (xb3/xb3_xmemalloc.cpp:671)
 // global s_auxContext 1564a2c08 HighGlobal void * (8)
 
-bool __cdecl XB3XMem_IsInAuxMem(void *param_1)
+bool __cdecl XB3XMem_IsInAuxMem(void *ptr)
 
 {
   bool bVar1;
   
   if (s_auxContext != (void *)0x0) {
-    bVar1 = ntl::nxheap::is_ptr_in_region((nxheap *)&s_auxMemHeap,param_1);
+    bVar1 = ntl::nxheap::is_ptr_in_region((nxheap *)&s_auxMemHeap,ptr);
     return bVar1;
   }
   return false;
@@ -984,10 +984,10 @@ void __cdecl XB3XMemAlloc_SetDefaultHooks(void)
 // 1428E7530  XB3XMemAlloc_SetD3DSwapChainHooks  (xb3/xb3_xmemalloc.cpp:732)
 // global s_catchDVRSwapChain unique:10000019 HighGlobal int (4)
 
-void __cdecl XB3XMemAlloc_SetD3DSwapChainHooks(int param_1)
+void __cdecl XB3XMemAlloc_SetD3DSwapChainHooks(int catchDVR)
 
 {
-  s_catchDVRSwapChain = param_1;
+  s_catchDVRSwapChain = catchDVR;
                     /* WARNING: Could not recover jumptable at 0x0001428e7544. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   XMemSetAllocationHooks(XB3XMemAlloc_Alloc_D3DSwapChain,XB3XMemAlloc_Free);
@@ -1130,10 +1130,10 @@ int __cdecl XB3GetNumXMemHeaps(void)
 
 // 1428E57F0  XB3GetXMemHeapName  (xb3/xb3_xmemalloc.cpp:855)
 
-char * __cdecl XB3GetXMemHeapName(int param_1)
+char * __cdecl XB3GetXMemHeapName(int heapIdx)
 
 {
-  if (0xb < (uint)param_1) {
+  if (0xb < (uint)heapIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x358,
                        ASSERT_TYPE_ASSERT,
@@ -1142,27 +1142,28 @@ char * __cdecl XB3GetXMemHeapName(int param_1)
                        "heapIdx doesn\'t index ARRAY_COUNT( s_xb3XMemHeapInfos )\n\t%i not in [0, %i)"
                       );
   }
-  return s_xb3XMemHeapInfos[param_1].heapName;
+  return s_xb3XMemHeapInfos[heapIdx].heapName;
 }
 
 
 // 1428E5870  XB3GetXMemHeapStats  (xb3/xb3_xmemalloc.cpp:863)
 
-int __cdecl XB3GetXMemHeapStats(int param_1,_XMEM_HEAP_STATISTICS *param_2,ulong64 *param_3)
+int __cdecl
+XB3GetXMemHeapStats(int heapIdx,_XMEM_HEAP_STATISTICS *statistics,ulong64 *heapHysteresis)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  if ((uint)param_1 < 0xc) {
+  if ((uint)heapIdx < 0xc) {
     iVar1 = XMemGetAllocationStatistics
-                      (s_xb3XMemHeapInfos[param_1].gfxMemType,
-                       s_xb3XMemHeapInfos[param_1].isLargeHeap,param_2);
+                      (s_xb3XMemHeapInfos[heapIdx].gfxMemType,
+                       s_xb3XMemHeapInfos[heapIdx].isLargeHeap,statistics);
     if (iVar1 != 0) {
       uVar2 = XMemGetAllocationHysteresis
-                        (s_xb3XMemHeapInfos[param_1].gfxMemType,
-                         s_xb3XMemHeapInfos[param_1].isLargeHeap);
-      *param_3 = uVar2;
+                        (s_xb3XMemHeapInfos[heapIdx].gfxMemType,
+                         s_xb3XMemHeapInfos[heapIdx].isLargeHeap);
+      *heapHysteresis = uVar2;
     }
     return (uint)(iVar1 != 0);
   }
@@ -1398,7 +1399,7 @@ void __cdecl XB3XMemAlloc_InitCommands(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Sys_ForEachSysMemAllocator(_func___cdecl_void_char_ptr_ulong64 *param_1)
+void __cdecl Sys_ForEachSysMemAllocator(_func___cdecl_void_char_ptr_ulong64 *callback)
 
 {
   ulong64 uVar1;
@@ -1414,7 +1415,7 @@ void __cdecl Sys_ForEachSysMemAllocator(_func___cdecl_void_char_ptr_ulong64 *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (_func___cdecl_void_char_ptr_ulong64 *)0x0) {
+  if (callback == (_func___cdecl_void_char_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_xmemalloc.cpp",0x433,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -1447,13 +1448,13 @@ void __cdecl Sys_ForEachSysMemAllocator(_func___cdecl_void_char_ptr_ulong64 *par
   }
   IWMem_Allocator_SetFreeMem(s_iwMemSysFree,local_58);
   uVar1 = IWMem_Allocator_GetUsedSize(s_iwMemExecutable);
-  (*param_1)("ExecutableSize",uVar1);
+  (*callback)("ExecutableSize",uVar1);
   uVar1 = IWMem_Allocator_GetUsedSize(s_iwMemMSAllocs);
-  (*param_1)("MicrosoftAllocations",uVar1);
+  (*callback)("MicrosoftAllocations",uVar1);
   uVar1 = IWMem_Allocator_GetUsedSize(s_iwMemSysFree);
-  (*param_1)("SystemMemFree",uVar1);
+  (*callback)("SystemMemFree",uVar1);
   if (s_auxContext != (void *)0x0) {
-    (*param_1)("AuxMemUsed",s_auxMemHeap._padding_);
+    (*callback)("AuxMemUsed",s_auxMemHeap._padding_);
     puVar2 = (ulonglong *)s_auxMemHeap._padding_;
     if (*(longlong *)(s_auxMemHeap._padding_ + 0x10) != 0) {
       puVar2 = (ulonglong *)(*(longlong *)(s_auxMemHeap._padding_ + 0x10) + 0x10);
@@ -1469,7 +1470,7 @@ void __cdecl Sys_ForEachSysMemAllocator(_func___cdecl_void_char_ptr_ulong64 *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.inl"
                          ,0x39,ASSERT_TYPE_ASSERT,"( top >= bot )","%s");
     }
-    (*param_1)("AuxMemFree",(s_auxMemHeap._padding_ - *puVar2) + uVar3);
+    (*callback)("AuxMemFree",(s_auxMemHeap._padding_ - *puVar2) + uVar3);
   }
   return;
 }

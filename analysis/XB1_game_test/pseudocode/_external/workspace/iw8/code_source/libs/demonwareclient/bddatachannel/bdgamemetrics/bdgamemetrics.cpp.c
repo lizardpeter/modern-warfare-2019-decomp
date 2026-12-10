@@ -47,54 +47,54 @@ bdMetricsRingBuffer * __thiscall bdMetricsRingBuffer::bdMetricsRingBuffer(bdMetr
 
 // 1435602F0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:30)
 
-bool __thiscall bdMetricsRingBuffer::init(bdMetricsRingBuffer *this,uint param_1)
+bool __thiscall bdMetricsRingBuffer::init(bdMetricsRingBuffer *this,uint numberOfEntries)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  bool bVar4;
+  uint size;
+  longlong lVar2;
+  bool bVar3;
+  bdByteBuffer *pbVar4;
   bdByteBuffer *pbVar5;
-  bdByteBuffer *pbVar6;
-  longlong lVar7;
-  bdReference<bdByteBuffer> *pbVar8;
+  longlong lVar6;
+  bdReference<bdByteBuffer> *pbVar7;
   bdByteBuffer *local_res8;
   
-  pbVar8 = &this->m_ringBuffer[0].metricsBuffer;
-  lVar7 = 2;
+  pbVar7 = &this->m_ringBuffer[0].metricsBuffer;
+  lVar6 = 2;
   do {
-    ((bdGameMetricsBuffer *)(pbVar8 + -1))->byteBufferSize = param_1 * 0x90;
-    pbVar5 = bdMemory::allocate(0x38);
-    pbVar6 = (bdByteBuffer *)0x0;
-    if (pbVar5 != (bdByteBuffer *)0x0) {
-      uVar2 = ((bdGameMetricsBuffer *)(pbVar8 + -1))->byteBufferSize;
-      *(undefined4 *)&pbVar5->_padding_ = 0;
-      pbVar5->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-      pbVar5->m_size = uVar2;
-      pbVar5->m_data = (uchar *)0x0;
-      pbVar5->m_typeChecked = false;
-      pbVar5->m_typeCheckedCopy = false;
-      pbVar5->m_allocatedData = false;
-      bdByteBuffer::init(pbVar5,uVar2);
-      pbVar6 = pbVar5;
+    ((bdGameMetricsBuffer *)(pbVar7 + -1))->byteBufferSize = numberOfEntries * 0x90;
+    pbVar4 = bdMemory::allocate(0x38);
+    pbVar5 = (bdByteBuffer *)0x0;
+    if (pbVar4 != (bdByteBuffer *)0x0) {
+      size = ((bdGameMetricsBuffer *)(pbVar7 + -1))->byteBufferSize;
+      *(undefined4 *)&pbVar4->_padding_ = 0;
+      pbVar4->_padding_ = (longlong)&bdByteBuffer::_vftable_;
+      pbVar4->m_size = size;
+      pbVar4->m_data = (uchar *)0x0;
+      pbVar4->m_typeChecked = false;
+      pbVar4->m_typeCheckedCopy = false;
+      pbVar4->m_allocatedData = false;
+      bdByteBuffer::init(pbVar4,size);
+      pbVar5 = pbVar4;
     }
-    if (pbVar8->m_ptr != (bdByteBuffer *)0x0) {
+    if (pbVar7->m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
-      plVar1 = &pbVar8->m_ptr->_padding_;
-      lVar3 = *plVar1;
+      plVar1 = &pbVar7->m_ptr->_padding_;
+      lVar2 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar3 == 1) && (pbVar5 = pbVar8->m_ptr, pbVar5 != (bdByteBuffer *)0x0)) {
-        (**(code **)pbVar5->_padding_)(pbVar5,1);
+      if (((int)lVar2 == 1) && (pbVar4 = pbVar7->m_ptr, pbVar4 != (bdByteBuffer *)0x0)) {
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
-    pbVar8->m_ptr = pbVar6;
+    pbVar7->m_ptr = pbVar5;
     local_res8 = (bdByteBuffer *)0x0;
-    if (pbVar6 != (bdByteBuffer *)0x0) {
+    if (pbVar5 != (bdByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
       UNLOCK();
-      local_res8 = pbVar8->m_ptr;
+      local_res8 = pbVar7->m_ptr;
     }
     if (local_res8 != (bdByteBuffer *)0x0) {
       LOCK();
@@ -102,19 +102,19 @@ bool __thiscall bdMetricsRingBuffer::init(bdMetricsRingBuffer *this,uint param_1
       UNLOCK();
     }
     bdStructSerializationOutputStream::prepare
-              ((bdStructSerializationOutputStream *)(pbVar8 + 1),(bdByteBuffer *)&local_res8,
-               param_1 * 0x90);
-    pbVar8 = pbVar8 + 5;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+              ((bdStructSerializationOutputStream *)(pbVar7 + 1),(bdByteBuffer *)&local_res8,
+               numberOfEntries * 0x90);
+    pbVar7 = pbVar7 + 5;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   if ((this->m_ringBuffer[0].metricsBuffer.m_ptr == (bdByteBuffer *)0x0) ||
      (this->m_ringBuffer[1].metricsBuffer.m_ptr == (bdByteBuffer *)0x0)) {
-    bVar4 = false;
+    bVar3 = false;
   }
   else {
-    bVar4 = true;
+    bVar3 = true;
   }
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -122,7 +122,7 @@ bool __thiscall bdMetricsRingBuffer::init(bdMetricsRingBuffer *this,uint param_1
 
 bool __thiscall
 bdMetricsRingBuffer::writeMetric
-          (bdMetricsRingBuffer *this,ulong64 param_1,char *param_2,double param_3,ulong64 param_4)
+          (bdMetricsRingBuffer *this,ulong64 timestamp,char *name,double value,ulong64 metrictype)
 
 {
   int *piVar1;
@@ -177,23 +177,23 @@ bdMetricsRingBuffer::writeMetric
   local_58 = plVar10;
   bdStructSerializationOutputStream::prepare(&local_40,(bdByteBuffer *)&local_58,0x100);
   bVar6 = bdProtobufHelper::encodeTag(&local_40,1,WIRETYPE_VARINT);
-  if ((bVar6) && (bVar6 = bdProtobufHelper::encodeVarInt(&local_40,param_1), bVar6)) {
+  if ((bVar6) && (bVar6 = bdProtobufHelper::encodeVarInt(&local_40,timestamp), bVar6)) {
     bVar6 = true;
   }
   else {
     bVar6 = false;
   }
-  pvVar9 = memchr(param_2,0,0x80);
+  pvVar9 = memchr(name,0,0x80);
   uVar7 = 0x80;
   if (pvVar9 != (void *)0x0) {
-    uVar7 = (int)pvVar9 - (int)param_2;
+    uVar7 = (int)pvVar9 - (int)name;
   }
   if (((((bVar6) && (bVar6 = bdProtobufHelper::encodeTag(&local_40,2,WIRETYPE_STRING), bVar6)) &&
-       (bVar6 = bdProtobufHelper::encodeString(&local_40,param_2,uVar7), bVar6)) &&
+       (bVar6 = bdProtobufHelper::encodeString(&local_40,name,uVar7), bVar6)) &&
       ((bVar6 = bdProtobufHelper::encodeTag(&local_40,3,WIRETYPE_64BIT), bVar6 &&
-       (bVar6 = bdProtobufHelper::encode64bits(&local_40,param_3), bVar6)))) &&
+       (bVar6 = bdProtobufHelper::encode64bits(&local_40,value), bVar6)))) &&
      ((bVar6 = bdProtobufHelper::encodeTag(&local_40,4,WIRETYPE_VARINT), bVar6 &&
-      (bVar6 = bdProtobufHelper::encodeVarInt(&local_40,param_4), bVar6)))) {
+      (bVar6 = bdProtobufHelper::encodeVarInt(&local_40,metrictype), bVar6)))) {
     bVar6 = true;
   }
   else {
@@ -277,26 +277,26 @@ void __thiscall bdMetricsRingBuffer::swap(bdMetricsRingBuffer *this)
 
 {
   ushort uVar1;
-  uint uVar2;
-  bdByteBuffer *pbVar3;
-  bool bVar4;
+  uint bufferSize;
+  bdByteBuffer *pbVar2;
+  bool bVar3;
   bdByteBuffer *local_res8 [4];
   
-  bVar4 = this->m_activeRing == 0;
-  this->m_activeRing = (ushort)bVar4;
-  pbVar3 = this->m_ringBuffer[bVar4].metricsBuffer.m_ptr;
-  pbVar3->m_writePtr = pbVar3->m_data;
-  pbVar3->m_readPtr = pbVar3->m_data;
+  bVar3 = this->m_activeRing == 0;
+  this->m_activeRing = (ushort)bVar3;
+  pbVar2 = this->m_ringBuffer[bVar3].metricsBuffer.m_ptr;
+  pbVar2->m_writePtr = pbVar2->m_data;
+  pbVar2->m_readPtr = pbVar2->m_data;
   uVar1 = this->m_activeRing;
   local_res8[0] = this->m_ringBuffer[uVar1].metricsBuffer.m_ptr;
-  uVar2 = this->m_ringBuffer[uVar1].byteBufferSize;
+  bufferSize = this->m_ringBuffer[uVar1].byteBufferSize;
   if (local_res8[0] != (bdByteBuffer *)0x0) {
     LOCK();
     *(int *)&local_res8[0]->_padding_ = (int)local_res8[0]->_padding_ + 1;
     UNLOCK();
   }
   bdStructSerializationOutputStream::prepare
-            (&this->m_ringBuffer[uVar1].metricStream,(bdByteBuffer *)local_res8,uVar2);
+            (&this->m_ringBuffer[uVar1].metricStream,(bdByteBuffer *)local_res8,bufferSize);
   return;
 }
 
@@ -305,8 +305,8 @@ void __thiscall bdMetricsRingBuffer::swap(bdMetricsRingBuffer *this)
 
 bdGameMetrics * __thiscall
 bdGameMetrics::bdGameMetrics
-          (bdGameMetrics *this,char *param_1,char *param_2,char *param_3,char *param_4,char *param_5
-          ,ulong64 param_6)
+          (bdGameMetrics *this,char *ingestionEndpoint,char *authToken,char *bucket,char *category,
+          char *client,ulong64 userid)
 
 {
   longlong *plVar1;
@@ -314,8 +314,8 @@ bdGameMetrics::bdGameMetrics
   longlong lVar3;
   
   bdDataChannelDispatch::bdDataChannelDispatch
-            ((bdDataChannelDispatch *)this,param_1,param_2,param_3,param_4,param_5,param_6,
-             BD_CONTENT_TYPE_PROTO,false);
+            ((bdDataChannelDispatch *)this,ingestionEndpoint,authToken,bucket,category,client,userid
+             ,BD_CONTENT_TYPE_PROTO,false);
   this->_padding_ = (longlong)&_vftable_;
   _eh_vector_constructor_iterator_
             (&this->m_items,0x28,2,bdGameMetricsBuffer::bdGameMetricsBuffer,
@@ -358,60 +358,60 @@ bdGameMetrics::bdGameMetrics
 
 // 143560140  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:113)
 
-bool __thiscall bdGameMetrics::init(bdGameMetrics *this,uint param_1)
+bool __thiscall bdGameMetrics::init(bdGameMetrics *this,uint count)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  bool bVar4;
+  uint size;
+  longlong lVar2;
+  bool bVar3;
+  bdByteBuffer *pbVar4;
   bdByteBuffer *pbVar5;
-  bdByteBuffer *pbVar6;
-  longlong lVar7;
-  bdReference<bdByteBuffer> *pbVar8;
+  longlong lVar6;
+  bdReference<bdByteBuffer> *pbVar7;
   bdByteBuffer *local_res18;
   bdByteBuffer *local_res20;
   
-  bVar4 = bdDataChannelDispatch::init((bdDataChannelDispatch *)this);
-  if ((bVar4) &&
-     (bVar4 = bdDataChannelDispatch::setStatus
-                        ((bdDataChannelDispatch *)this,BD_DISPATCH_STATUS_OK,"No Error"), bVar4)) {
-    lVar7 = 2;
-    pbVar8 = &(this->m_items).m_ringBuffer[0].metricsBuffer;
+  bVar3 = bdDataChannelDispatch::init((bdDataChannelDispatch *)this);
+  if ((bVar3) &&
+     (bVar3 = bdDataChannelDispatch::setStatus
+                        ((bdDataChannelDispatch *)this,BD_DISPATCH_STATUS_OK,"No Error"), bVar3)) {
+    lVar6 = 2;
+    pbVar7 = &(this->m_items).m_ringBuffer[0].metricsBuffer;
     do {
-      ((bdGameMetricsBuffer *)(pbVar8 + -1))->byteBufferSize = param_1 * 0x90;
-      pbVar5 = bdMemory::allocate(0x38);
-      pbVar6 = (bdByteBuffer *)0x0;
-      local_res20 = pbVar5;
-      if (pbVar5 != (bdByteBuffer *)0x0) {
-        uVar2 = ((bdGameMetricsBuffer *)(pbVar8 + -1))->byteBufferSize;
-        *(undefined4 *)&pbVar5->_padding_ = 0;
-        pbVar5->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-        pbVar5->m_size = uVar2;
-        pbVar5->m_data = (uchar *)0x0;
-        pbVar5->m_typeChecked = false;
-        pbVar5->m_typeCheckedCopy = false;
-        pbVar5->m_allocatedData = false;
-        bdByteBuffer::init(pbVar5,uVar2);
-        pbVar6 = pbVar5;
+      ((bdGameMetricsBuffer *)(pbVar7 + -1))->byteBufferSize = count * 0x90;
+      pbVar4 = bdMemory::allocate(0x38);
+      pbVar5 = (bdByteBuffer *)0x0;
+      local_res20 = pbVar4;
+      if (pbVar4 != (bdByteBuffer *)0x0) {
+        size = ((bdGameMetricsBuffer *)(pbVar7 + -1))->byteBufferSize;
+        *(undefined4 *)&pbVar4->_padding_ = 0;
+        pbVar4->_padding_ = (longlong)&bdByteBuffer::_vftable_;
+        pbVar4->m_size = size;
+        pbVar4->m_data = (uchar *)0x0;
+        pbVar4->m_typeChecked = false;
+        pbVar4->m_typeCheckedCopy = false;
+        pbVar4->m_allocatedData = false;
+        bdByteBuffer::init(pbVar4,size);
+        pbVar5 = pbVar4;
       }
-      if (pbVar8->m_ptr != (bdByteBuffer *)0x0) {
+      if (pbVar7->m_ptr != (bdByteBuffer *)0x0) {
         LOCK();
-        plVar1 = &pbVar8->m_ptr->_padding_;
-        lVar3 = *plVar1;
+        plVar1 = &pbVar7->m_ptr->_padding_;
+        lVar2 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar3 == 1) && (pbVar5 = pbVar8->m_ptr, pbVar5 != (bdByteBuffer *)0x0)) {
-          (**(code **)pbVar5->_padding_)(pbVar5,1);
+        if (((int)lVar2 == 1) && (pbVar4 = pbVar7->m_ptr, pbVar4 != (bdByteBuffer *)0x0)) {
+          (**(code **)pbVar4->_padding_)(pbVar4,1);
         }
       }
-      pbVar8->m_ptr = pbVar6;
+      pbVar7->m_ptr = pbVar5;
       local_res18 = (bdByteBuffer *)0x0;
-      if (pbVar6 != (bdByteBuffer *)0x0) {
+      if (pbVar5 != (bdByteBuffer *)0x0) {
         LOCK();
-        *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+        *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
         UNLOCK();
-        local_res18 = pbVar8->m_ptr;
+        local_res18 = pbVar7->m_ptr;
       }
       if (local_res18 != (bdByteBuffer *)0x0) {
         LOCK();
@@ -419,11 +419,11 @@ bool __thiscall bdGameMetrics::init(bdGameMetrics *this,uint param_1)
         UNLOCK();
       }
       bdStructSerializationOutputStream::prepare
-                ((bdStructSerializationOutputStream *)(pbVar8 + 1),(bdByteBuffer *)&local_res18,
-                 param_1 * 0x90);
-      pbVar8 = pbVar8 + 5;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+                ((bdStructSerializationOutputStream *)(pbVar7 + 1),(bdByteBuffer *)&local_res18,
+                 count * 0x90);
+      pbVar7 = pbVar7 + 5;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
     if (((this->m_items).m_ringBuffer[0].metricsBuffer.m_ptr != (bdByteBuffer *)0x0) &&
        ((this->m_items).m_ringBuffer[1].metricsBuffer.m_ptr != (bdByteBuffer *)0x0)) {
       return true;
@@ -436,12 +436,12 @@ bool __thiscall bdGameMetrics::init(bdGameMetrics *this,uint param_1)
 // 143560090  enqueue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:123)
 
 bool __thiscall
-bdGameMetrics::enqueue(bdGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bdGameMetrics::enqueue(bdGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   bool bVar1;
   
-  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,param_1,param_2,param_3,1);
+  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,timestamp,name,value,1);
   return bVar1;
 }
 
@@ -449,50 +449,48 @@ bdGameMetrics::enqueue(bdGameMetrics *this,ulong64 param_1,char *param_2,double 
 // 143560060  counter  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:130)
 
 bool __thiscall
-bdGameMetrics::counter(bdGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bdGameMetrics::counter(bdGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   bool bVar1;
   
-  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,param_1,param_2,param_3,1);
+  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,timestamp,name,value,1);
   return bVar1;
 }
 
 
 // 1435600C0  gauge  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:137)
 
-bool __thiscall
-bdGameMetrics::gauge(bdGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bool __thiscall bdGameMetrics::gauge(bdGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   bool bVar1;
   
-  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,param_1,param_2,param_3,2);
+  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,timestamp,name,value,2);
   return bVar1;
 }
 
 
 // 143560670  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:145)
 
-bool __thiscall bdGameMetrics::set(bdGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bool __thiscall bdGameMetrics::set(bdGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   bool bVar1;
   
-  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,param_1,param_2,param_3,3);
+  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,timestamp,name,value,3);
   return bVar1;
 }
 
 
 // 143560750  timing  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:152)
 
-bool __thiscall
-bdGameMetrics::timing(bdGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bool __thiscall bdGameMetrics::timing(bdGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   bool bVar1;
   
-  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,param_1,param_2,param_3,4);
+  bVar1 = bdMetricsRingBuffer::writeMetric(&this->m_items,timestamp,name,value,4);
   return bVar1;
 }
 
@@ -563,11 +561,11 @@ bool __thiscall bdGameMetrics::prepare(bdGameMetrics *this)
 
 // 1435606A0  setUpdateInterval  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.cpp:187)
 
-bool __thiscall bdGameMetrics::setUpdateInterval(bdGameMetrics *this,uint param_1)
+bool __thiscall bdGameMetrics::setUpdateInterval(bdGameMetrics *this,uint interval)
 
 {
-  if (param_1 != 0) {
-    this->m_minimumPostInterval = (ulonglong)param_1;
+  if (interval != 0) {
+    this->m_minimumPostInterval = (ulonglong)interval;
     return true;
   }
   return false;

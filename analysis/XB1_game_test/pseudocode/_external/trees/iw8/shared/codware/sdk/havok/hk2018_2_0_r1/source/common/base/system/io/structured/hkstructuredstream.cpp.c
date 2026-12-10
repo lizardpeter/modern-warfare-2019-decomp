@@ -2,56 +2,56 @@
 
 // 142BFF830  writeRaw  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.inl:10)
 
-long64 __thiscall hkIo::WriteBuffer::writeRaw(WriteBuffer *this,void *param_1,long64 param_2)
+long64 __thiscall hkIo::WriteBuffer::writeRaw(WriteBuffer *this,void *p,long64 n)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  long64 lVar3;
+  void *dst;
+  long64 lVar2;
   
-  pvVar2 = (this->m_state).m_cur;
-  pvVar1 = (void *)((longlong)pvVar2 + param_2);
+  dst = (this->m_state).m_cur;
+  pvVar1 = (void *)((longlong)dst + n);
   if (pvVar1 <= (this->m_state).m_end) {
-    hkMemUtil::memCpy(pvVar2,param_1,param_2);
+    hkMemUtil::memCpy(dst,p,n);
     (this->m_state).m_cur = pvVar1;
-    return param_2;
+    return n;
   }
-  lVar3 = implWriteRaw(this,param_1,param_2);
-  return lVar3;
+  lVar2 = implWriteRaw(this,p,n);
+  return lVar2;
 }
 
 
 // 142BFF3F0  openScope  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:12)
 
-void __thiscall hkSerialize::HffWriter::openScope(HffWriter *this,ScopeType param_1,uint param_2)
+void __thiscall hkSerialize::HffWriter::openScope(HffWriter *this,ScopeType s,uint id)
 
 {
   uint *puVar1;
   WriteBuffer *pWVar2;
-  hkMemoryAllocator *phVar3;
+  hkMemoryAllocator *mem;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   int local_res10 [2];
   uint local_res18 [4];
   
   pWVar2 = this->m_buf;
-  uVar5 = ((int)(pWVar2->m_state).m_offsetAtStart - *(int *)&(pWVar2->m_state).m_start) +
+  uVar4 = ((int)(pWVar2->m_state).m_offsetAtStart - *(int *)&(pWVar2->m_state).m_start) +
           *(int *)&(pWVar2->m_state).m_cur;
-  local_res18[0] = param_2;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = (uint)(this->m_scopes)._padding_;
-  if (uVar4 == (*(uint *)((longlong)&(this->m_scopes)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,4);
-    uVar4 = (uint)(this->m_scopes)._padding_;
+  local_res18[0] = id;
+  mem = hkMemHeapAllocator();
+  uVar3 = (uint)(this->m_scopes)._padding_;
+  if (uVar3 == (*(uint *)((longlong)&(this->m_scopes)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,4);
+    uVar3 = (uint)(this->m_scopes)._padding_;
   }
-  puVar1 = (uint *)((this->m_scopes)._padding_ + (longlong)(int)uVar4 * 4);
+  puVar1 = (uint *)((this->m_scopes)._padding_ + (longlong)(int)uVar3 * 4);
   if (puVar1 != (uint *)0x0) {
-    *puVar1 = (uVar5 | param_1 << 0x1e) >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 |
-              uVar5 * 0x1000000;
-    uVar4 = (uint)(this->m_scopes)._padding_;
+    *puVar1 = (uVar4 | s << 0x1e) >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 |
+              uVar4 * 0x1000000;
+    uVar3 = (uint)(this->m_scopes)._padding_;
   }
   local_res10[0] = -1;
-  *(uint *)&(this->m_scopes)._padding_ = uVar4 + 1;
+  *(uint *)&(this->m_scopes)._padding_ = uVar3 + 1;
   hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>(this->m_buf,local_res10);
   hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>
             (this->m_buf,local_res18);
@@ -87,25 +87,24 @@ void __thiscall hkSerialize::HffWriter::closeScope(HffWriter *this)
 
 // 142BFF7A0  writeLeaf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:29)
 
-void __thiscall
-hkSerialize::HffWriter::writeLeaf(HffWriter *this,uint param_1,void *param_2,int param_3)
+void __thiscall hkSerialize::HffWriter::writeLeaf(HffWriter *this,uint id,void *buf,int len)
 
 {
   void *pvVar1;
   WriteBuffer *this_00;
-  void *pvVar2;
-  longlong lVar3;
+  void *dst;
+  longlong n;
   
-  lVar3 = (longlong)param_3;
-  openScope(this,LEAF,param_1);
+  n = (longlong)len;
+  openScope(this,LEAF,id);
   this_00 = this->m_buf;
-  pvVar2 = (this_00->m_state).m_cur;
-  pvVar1 = (void *)((longlong)pvVar2 + lVar3);
+  dst = (this_00->m_state).m_cur;
+  pvVar1 = (void *)((longlong)dst + n);
   if ((this_00->m_state).m_end < pvVar1) {
-    hkIo::WriteBuffer::implWriteRaw(this_00,param_2,lVar3);
+    hkIo::WriteBuffer::implWriteRaw(this_00,buf,n);
   }
   else {
-    hkMemUtil::memCpy(pvVar2,param_2,lVar3);
+    hkMemUtil::memCpy(dst,buf,n);
     (this_00->m_state).m_cur = pvVar1;
   }
   closeScope(this);
@@ -197,18 +196,18 @@ void __thiscall hkSerialize::HffMemoryBuilder::reset(HffMemoryBuilder *this)
 
 // 142BFEBB0  writePod<char,int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.inl:66)
 
-void __thiscall hkIo::WriteBuffer::writePod<char,int>(WriteBuffer *this,int *param_1)
+void __thiscall hkIo::WriteBuffer::writePod<char,int>(WriteBuffer *this,int *s)
 
 {
   void *pvVar1;
-  void *pvVar2;
+  void *dst;
   undefined1 local_res8 [8];
   
-  local_res8[0] = (undefined1)*param_1;
-  pvVar2 = (this->m_state).m_cur;
-  pvVar1 = (void *)((longlong)pvVar2 + 1);
+  local_res8[0] = (undefined1)*s;
+  dst = (this->m_state).m_cur;
+  pvVar1 = (void *)((longlong)dst + 1);
   if (pvVar1 <= (this->m_state).m_end) {
-    hkMemUtil::memCpy(pvVar2,local_res8,1);
+    hkMemUtil::memCpy(dst,local_res8,1);
     (this->m_state).m_cur = pvVar1;
     return;
   }
@@ -220,21 +219,20 @@ void __thiscall hkIo::WriteBuffer::writePod<char,int>(WriteBuffer *this,int *par
 // 142BFEC20  writePod<hkEndian::EndianType<unsigned_int,0>,int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.inl:66)
 
 void __thiscall
-hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>
-          (WriteBuffer *this,int *param_1)
+hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>(WriteBuffer *this,int *s)
 
 {
   void *pvVar1;
   uint uVar2;
-  void *pvVar3;
+  void *dst;
   uint local_res8 [2];
   
-  uVar2 = *param_1;
-  pvVar3 = (this->m_state).m_cur;
+  uVar2 = *s;
+  dst = (this->m_state).m_cur;
   local_res8[0] = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
-  pvVar1 = (void *)((longlong)pvVar3 + 4);
+  pvVar1 = (void *)((longlong)dst + 4);
   if (pvVar1 <= (this->m_state).m_end) {
-    hkMemUtil::memCpy(pvVar3,local_res8,4);
+    hkMemUtil::memCpy(dst,local_res8,4);
     (this->m_state).m_cur = pvVar1;
     return;
   }
@@ -247,20 +245,20 @@ hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>
 
 void __thiscall
 hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>
-          (WriteBuffer *this,uint *param_1)
+          (WriteBuffer *this,uint *s)
 
 {
   void *pvVar1;
   uint uVar2;
-  void *pvVar3;
+  void *dst;
   uint local_res8 [2];
   
-  uVar2 = *param_1;
-  pvVar3 = (this->m_state).m_cur;
+  uVar2 = *s;
+  dst = (this->m_state).m_cur;
   local_res8[0] = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
-  pvVar1 = (void *)((longlong)pvVar3 + 4);
+  pvVar1 = (void *)((longlong)dst + 4);
   if (pvVar1 <= (this->m_state).m_end) {
-    hkMemUtil::memCpy(pvVar3,local_res8,4);
+    hkMemUtil::memCpy(dst,local_res8,4);
     (this->m_state).m_cur = pvVar1;
     return;
   }
@@ -271,29 +269,28 @@ hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>
 
 // 142BFF180  openBranch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:67)
 
-int __thiscall
-hkSerialize::HffMemoryBuilder::openBranch(HffMemoryBuilder *this,int param_1,uint param_2)
+int __thiscall hkSerialize::HffMemoryBuilder::openBranch(HffMemoryBuilder *this,int parent,uint id)
 
 {
   int iVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  undefined8 *puVar4;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  undefined8 *puVar3;
   
   iVar1 = *(int *)&(this->m_nodes).field_0x8;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_nodes).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_nodes).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_nodes,0x10);
-    uVar3 = *(uint *)&(this->m_nodes).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_nodes).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_nodes).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_nodes,0x10);
+    uVar2 = *(uint *)&(this->m_nodes).field_0x8;
   }
-  puVar4 = (undefined8 *)((longlong)(int)uVar3 * 0x10 + *(longlong *)&this->m_nodes);
-  if (puVar4 != (undefined8 *)0x0) {
-    *puVar4 = CONCAT44(param_1,param_2);
-    puVar4[1] = 0;
-    uVar3 = *(uint *)&(this->m_nodes).field_0x8;
+  puVar3 = (undefined8 *)((longlong)(int)uVar2 * 0x10 + *(longlong *)&this->m_nodes);
+  if (puVar3 != (undefined8 *)0x0) {
+    *puVar3 = CONCAT44(parent,id);
+    puVar3[1] = 0;
+    uVar2 = *(uint *)&(this->m_nodes).field_0x8;
   }
-  *(uint *)&(this->m_nodes).field_0x8 = uVar3 + 1;
+  *(uint *)&(this->m_nodes).field_0x8 = uVar2 + 1;
   return iVar1;
 }
 
@@ -302,24 +299,24 @@ hkSerialize::HffMemoryBuilder::openBranch(HffMemoryBuilder *this,int param_1,uin
 
 void __thiscall
 hkIo::WriteBuffer::writePodAt<hkEndian::EndianType<unsigned_int,0>,int>
-          (WriteBuffer *this,long64 param_1,int *param_2)
+          (WriteBuffer *this,long64 off,int *s)
 
 {
   uint uVar1;
   longlong lVar2;
-  void *pvVar3;
+  void *dst;
   uint local_res8 [8];
   
-  uVar1 = *param_2;
-  lVar2 = param_1 - (this->m_state).m_offsetAtStart;
+  uVar1 = *s;
+  lVar2 = off - (this->m_state).m_offsetAtStart;
   local_res8[0] = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
   if ((-1 < lVar2) &&
-     (pvVar3 = (void *)((longlong)(this->m_state).m_start + lVar2),
-     (void *)((longlong)pvVar3 + 4U) <= (this->m_state).m_end)) {
-    hkMemUtil::memCpy(pvVar3,local_res8,4);
+     (dst = (void *)((longlong)(this->m_state).m_start + lVar2),
+     (void *)((longlong)dst + 4U) <= (this->m_state).m_end)) {
+    hkMemUtil::memCpy(dst,local_res8,4);
     return;
   }
-  implWriteRawAt(this,param_1,local_res8,4);
+  implWriteRawAt(this,off,local_res8,4);
   return;
 }
 
@@ -329,15 +326,15 @@ hkIo::WriteBuffer::writePodAt<hkEndian::EndianType<unsigned_int,0>,int>
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 WriteBuffer * __thiscall
-hkSerialize::HffMemoryBuilder::openLeaf(HffMemoryBuilder *this,int param_1,uint param_2)
+hkSerialize::HffMemoryBuilder::openLeaf(HffMemoryBuilder *this,int parent,uint id)
 
 {
   hkMemoryRouter *phVar1;
   WriteBuffer *this_00;
   hkReferencedObject *this_01;
-  hkMemoryAllocator *phVar2;
-  undefined8 *puVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar2;
+  uint uVar3;
   undefined1 local_38 [24];
   long64 *local_20;
   
@@ -374,36 +371,36 @@ hkSerialize::HffMemoryBuilder::openLeaf(HffMemoryBuilder *this,int param_1,uint 
       hkReferencedObject::removeReference((hkReferencedObject *)local_38._0_8_);
     }
   }
-  local_38._4_4_ = param_1;
-  local_38._0_4_ = param_2;
+  local_38._4_4_ = parent;
+  local_38._0_4_ = id;
   local_38._8_8_ = this_00;
-  phVar2 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_nodes).field_0x8;
-  if (uVar4 == (*(uint *)&(this->m_nodes).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_nodes,0x10);
-    uVar4 = *(uint *)&(this->m_nodes).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_nodes).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_nodes).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_nodes,0x10);
+    uVar3 = *(uint *)&(this->m_nodes).field_0x8;
   }
-  puVar3 = (undefined8 *)((longlong)(int)uVar4 * 0x10 + *(longlong *)&this->m_nodes);
-  if (puVar3 != (undefined8 *)0x0) {
-    *puVar3 = local_38._0_8_;
-    puVar3[1] = local_38._8_8_;
-    uVar4 = *(uint *)&(this->m_nodes).field_0x8;
+  puVar2 = (undefined8 *)((longlong)(int)uVar3 * 0x10 + *(longlong *)&this->m_nodes);
+  if (puVar2 != (undefined8 *)0x0) {
+    *puVar2 = local_38._0_8_;
+    puVar2[1] = local_38._8_8_;
+    uVar3 = *(uint *)&(this->m_nodes).field_0x8;
   }
-  *(uint *)&(this->m_nodes).field_0x8 = uVar4 + 1;
+  *(uint *)&(this->m_nodes).field_0x8 = uVar3 + 1;
   return this_00;
 }
 
 
 // 142BFF3D0  openRoot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.h:85)
 
-int __thiscall hkSerialize::HffBuilder::openRoot(HffBuilder *this,uint param_1)
+int __thiscall hkSerialize::HffBuilder::openRoot(HffBuilder *this,uint id)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142bff3db. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*this + 0x10))(this,0xffffffff,param_1);
+  iVar1 = (**(code **)((longlong)*this + 0x10))(this,0xffffffff,id);
   return iVar1;
 }
 
@@ -421,21 +418,21 @@ void __thiscall hkSerialize::HffMemoryBuilder::close(HffMemoryBuilder *this)
 // 142BFF8A0  writeTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:103)
 
 void __thiscall
-hkSerialize::HffMemoryBuilder::writeTo(HffMemoryBuilder *this,WriteBufferAdapter *param_1)
+hkSerialize::HffMemoryBuilder::writeTo(HffMemoryBuilder *this,WriteBufferAdapter *sink)
 
 {
   longlong *plVar1;
   int iVar2;
-  void *pvVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  undefined4 *puVar6;
-  uint uVar7;
+  void *p;
+  int iVar3;
+  hkMemoryAllocator *phVar4;
+  undefined4 *puVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  uint *puVar10;
-  ulonglong uVar11;
-  longlong lVar12;
+  uint *puVar9;
+  ulonglong uVar10;
+  longlong lVar11;
   uint local_res8 [2];
   void *local_78;
   int local_70;
@@ -447,94 +444,94 @@ hkSerialize::HffMemoryBuilder::writeTo(HffMemoryBuilder *this,WriteBufferAdapter
   if (*(int *)&(this->m_nodes).field_0x8 != 0) {
     hkIo::Detail::WriteBufferState::WriteBufferState((WriteBufferState *)local_58);
     local_58._48_16_ = (undefined1  [16])0x0;
-    hkIo::WriteBuffer::attach((WriteBuffer *)local_58,param_1);
+    hkIo::WriteBuffer::attach((WriteBuffer *)local_58,sink);
     iVar2 = *(int *)&(this->m_nodes).field_0x8;
-    uVar9 = 0;
+    uVar8 = 0;
     local_78 = (void *)0x0;
     local_70 = 0;
     local_6c = 0x80000000;
     if (0 < iVar2) {
-      iVar4 = iVar2;
+      iVar3 = iVar2;
       if (iVar2 < 0) {
-        iVar4 = 0;
+        iVar3 = 0;
       }
       hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_78,iVar4,0x18);
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_78,iVar3,0x18);
     }
-    iVar4 = (local_70 - iVar2) + -1;
-    lVar12 = (longlong)iVar4;
-    if (-1 < iVar4) {
-      puVar10 = (uint *)((longlong)local_78 + lVar12 * 0x18 + (longlong)iVar2 * 0x18 + 0xc);
+    iVar3 = (local_70 - iVar2) + -1;
+    lVar11 = (longlong)iVar3;
+    if (-1 < iVar3) {
+      puVar9 = (uint *)((longlong)local_78 + lVar11 * 0x18 + (longlong)iVar2 * 0x18 + 0xc);
       do {
-        phVar5 = hkMemHeapAllocator();
-        puVar10[-1] = 0;
-        if (-1 < (int)*puVar10) {
-          hkMemoryAllocator::bufFree2(phVar5,*(void **)(puVar10 + -3),4,*puVar10 & 0x3fffffff);
+        phVar4 = hkMemHeapAllocator();
+        puVar9[-1] = 0;
+        if (-1 < (int)*puVar9) {
+          hkMemoryAllocator::bufFree2(phVar4,*(void **)(puVar9 + -3),4,*puVar9 & 0x3fffffff);
         }
-        puVar10[-3] = 0;
-        puVar10[-2] = 0;
-        *puVar10 = 0x80000000;
-        puVar10 = puVar10 + -6;
-        lVar12 = lVar12 + -1;
-      } while (-1 < lVar12);
+        puVar9[-3] = 0;
+        puVar9[-2] = 0;
+        *puVar9 = 0x80000000;
+        puVar9 = puVar9 + -6;
+        lVar11 = lVar11 + -1;
+      } while (-1 < lVar11);
     }
-    lVar12 = (longlong)(iVar2 - local_70);
+    lVar11 = (longlong)(iVar2 - local_70);
     if (0 < iVar2 - local_70) {
-      puVar6 = (undefined4 *)((longlong)local_78 + (longlong)local_70 * 0x18 + 0xc);
+      puVar5 = (undefined4 *)((longlong)local_78 + (longlong)local_70 * 0x18 + 0xc);
       do {
-        if ((undefined8 *)(puVar6 + -3) != (undefined8 *)0x0) {
-          *(undefined8 *)(puVar6 + -3) = 0;
-          puVar6[-1] = 0;
-          *puVar6 = 0x80000000;
-          *(undefined8 *)(puVar6 + 1) = 0;
+        if ((undefined8 *)(puVar5 + -3) != (undefined8 *)0x0) {
+          *(undefined8 *)(puVar5 + -3) = 0;
+          puVar5[-1] = 0;
+          *puVar5 = 0x80000000;
+          *(undefined8 *)(puVar5 + 1) = 0;
         }
-        puVar6 = puVar6 + 6;
-        lVar12 = lVar12 + -1;
-      } while (lVar12 != 0);
+        puVar5 = puVar5 + 6;
+        lVar11 = lVar11 + -1;
+      } while (lVar11 != 0);
     }
-    uVar8 = uVar9;
-    uVar11 = uVar9;
+    uVar7 = uVar8;
+    uVar10 = uVar8;
     local_70 = iVar2;
     if (0 < *(int *)&(this->m_nodes).field_0x8) {
       do {
-        iVar2 = *(int *)(uVar11 + 4 + *(longlong *)&this->m_nodes);
+        iVar2 = *(int *)(uVar10 + 4 + *(longlong *)&this->m_nodes);
         if (iVar2 != -1) {
           plVar1 = (longlong *)((longlong)local_78 + (longlong)iVar2 * 0x18);
-          phVar5 = hkMemHeapAllocator();
-          uVar7 = *(uint *)(plVar1 + 1);
-          if (uVar7 == (*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar5,plVar1,4);
-            uVar7 = *(uint *)(plVar1 + 1);
+          phVar4 = hkMemHeapAllocator();
+          uVar6 = *(uint *)(plVar1 + 1);
+          if (uVar6 == (*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar4,plVar1,4);
+            uVar6 = *(uint *)(plVar1 + 1);
           }
-          *(int *)(*plVar1 + (longlong)(int)uVar7 * 4) = (int)uVar8;
+          *(int *)(*plVar1 + (longlong)(int)uVar6 * 4) = (int)uVar7;
           *(int *)(plVar1 + 1) = (int)plVar1[1] + 1;
         }
-        uVar7 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar7;
-        uVar11 = uVar11 + 0x10;
-      } while ((int)uVar7 < *(int *)&(this->m_nodes).field_0x8);
+        uVar6 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar6;
+        uVar10 = uVar10 + 0x10;
+      } while ((int)uVar6 < *(int *)&(this->m_nodes).field_0x8);
     }
     local_68 = &this->m_nodes;
     local_60 = &local_78;
     `hkSerialize::HffMemoryBuilder::writeTo'::__l2::Local::computeSize(&local_68,0);
-    puVar10 = *(uint **)local_68;
+    puVar9 = *(uint **)local_68;
     plVar1 = *local_60;
     if (plVar1[2] != 0) {
       local_res8[0] = (uint)plVar1[2];
-      if (*(longlong *)(puVar10 + 2) == 0) {
+      if (*(longlong *)(puVar9 + 2) == 0) {
         hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>
                   ((WriteBuffer *)local_58,(int *)local_res8);
         hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>
-                  ((WriteBuffer *)local_58,puVar10);
-        uVar8 = uVar9;
+                  ((WriteBuffer *)local_58,puVar9);
+        uVar7 = uVar8;
         if (0 < (int)plVar1[1]) {
           do {
             `hkSerialize::HffMemoryBuilder::writeTo'::__l2::Local::write
-                      (&local_68,(WriteBuffer *)local_58,*(int *)(uVar9 + *plVar1));
-            uVar7 = (int)uVar8 + 1;
-            uVar9 = uVar9 + 4;
-            uVar8 = (ulonglong)uVar7;
-          } while ((int)uVar7 < (int)plVar1[1]);
+                      (&local_68,(WriteBuffer *)local_58,*(int *)(uVar8 + *plVar1));
+            uVar6 = (int)uVar7 + 1;
+            uVar8 = uVar8 + 4;
+            uVar7 = (ulonglong)uVar6;
+          } while ((int)uVar6 < (int)plVar1[1]);
         }
       }
       else {
@@ -542,34 +539,34 @@ hkSerialize::HffMemoryBuilder::writeTo(HffMemoryBuilder *this,WriteBufferAdapter
         hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>
                   ((WriteBuffer *)local_58,(int *)local_res8);
         hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>
-                  ((WriteBuffer *)local_58,puVar10);
-        lVar12 = (longlong)*(int *)(*(longlong *)(puVar10 + 2) + 0x48);
-        pvVar3 = *(void **)(*(longlong *)(puVar10 + 2) + 0x40);
-        if ((ulonglong)local_58._8_8_ < (void *)(local_58._0_8_ + lVar12)) {
-          hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_58,pvVar3,lVar12);
+                  ((WriteBuffer *)local_58,puVar9);
+        lVar11 = (longlong)*(int *)(*(longlong *)(puVar9 + 2) + 0x48);
+        p = *(void **)(*(longlong *)(puVar9 + 2) + 0x40);
+        if ((ulonglong)local_58._8_8_ < (void *)(local_58._0_8_ + lVar11)) {
+          hkIo::WriteBuffer::implWriteRaw((WriteBuffer *)local_58,p,lVar11);
         }
         else {
-          hkMemUtil::memCpy((void *)local_58._0_8_,pvVar3,lVar12);
-          local_58._0_8_ = (void *)(local_58._0_8_ + lVar12);
+          hkMemUtil::memCpy((void *)local_58._0_8_,p,lVar11);
+          local_58._0_8_ = (void *)(local_58._0_8_ + lVar11);
         }
       }
     }
     reset(this);
-    lVar12 = (longlong)(local_70 + -1);
+    lVar11 = (longlong)(local_70 + -1);
     if (-1 < local_70 + -1) {
-      puVar10 = (uint *)((longlong)local_78 + lVar12 * 0x18 + 0xc);
+      puVar9 = (uint *)((longlong)local_78 + lVar11 * 0x18 + 0xc);
       do {
-        phVar5 = hkMemHeapAllocator();
-        puVar10[-1] = 0;
-        if (-1 < (int)*puVar10) {
-          hkMemoryAllocator::bufFree2(phVar5,*(void **)(puVar10 + -3),4,*puVar10 & 0x3fffffff);
+        phVar4 = hkMemHeapAllocator();
+        puVar9[-1] = 0;
+        if (-1 < (int)*puVar9) {
+          hkMemoryAllocator::bufFree2(phVar4,*(void **)(puVar9 + -3),4,*puVar9 & 0x3fffffff);
         }
-        puVar10[-3] = 0;
-        puVar10[-2] = 0;
-        *puVar10 = 0x80000000;
-        puVar10 = puVar10 + -6;
-        lVar12 = lVar12 + -1;
-      } while (-1 < lVar12);
+        puVar9[-3] = 0;
+        puVar9[-2] = 0;
+        *puVar9 = 0x80000000;
+        puVar9 = puVar9 + -6;
+        lVar11 = lVar11 + -1;
+      } while (-1 < lVar11);
     }
     local_70 = 0;
     if (-1 < (int)local_6c) {
@@ -588,7 +585,7 @@ hkSerialize::HffMemoryBuilder::writeTo(HffMemoryBuilder *this,WriteBufferAdapter
 // 142BFF080  computeSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:133)
 
 ulong64 __thiscall
-`hkSerialize::HffMemoryBuilder::writeTo'::__l2::Local::computeSize(void *this,int param_1)
+`hkSerialize::HffMemoryBuilder::writeTo'::__l2::Local::computeSize(void *this,int curIdx)
 
 {
   longlong *plVar1;
@@ -600,9 +597,9 @@ ulong64 __thiscall
   ulonglong uVar6;
   ulonglong uVar7;
   
-  lVar3 = (longlong)param_1 * 0x10 + **(longlong **)this;
+  lVar3 = (longlong)curIdx * 0x10 + **(longlong **)this;
   this_00 = *(WriteBuffer **)(lVar3 + 8);
-  plVar1 = (longlong *)(**(longlong **)((longlong)this + 8) + (longlong)param_1 * 0x18);
+  plVar1 = (longlong *)(**(longlong **)((longlong)this + 8) + (longlong)curIdx * 0x18);
   if (this_00 == (WriteBuffer *)0x0) {
     uVar4 = 0;
     uVar6 = uVar4;
@@ -637,43 +634,39 @@ ulong64 __thiscall
 // 142BFF690  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:164)
 
 void __thiscall
-`hkSerialize::HffMemoryBuilder::writeTo'::__l2::Local::write
-          (void *this,WriteBuffer *param_1,int param_2)
+`hkSerialize::HffMemoryBuilder::writeTo'::__l2::Local::write(void *this,WriteBuffer *wb,int curIdx)
 
 {
   longlong *plVar1;
   int iVar2;
-  uint *puVar3;
-  longlong lVar4;
+  uint *s;
+  longlong lVar3;
   uint local_res18 [4];
   
-  lVar4 = (longlong)param_2;
-  puVar3 = (uint *)(lVar4 * 0x10 + **(longlong **)this);
-  plVar1 = (longlong *)(**(longlong **)((longlong)this + 8) + lVar4 * 0x18);
-  lVar4 = *(longlong *)(**(longlong **)((longlong)this + 8) + 0x10 + lVar4 * 0x18);
-  if (lVar4 != 0) {
-    local_res18[0] = (uint)lVar4;
-    if (*(longlong *)(puVar3 + 2) != 0) {
+  lVar3 = (longlong)curIdx;
+  s = (uint *)(lVar3 * 0x10 + **(longlong **)this);
+  plVar1 = (longlong *)(**(longlong **)((longlong)this + 8) + lVar3 * 0x18);
+  lVar3 = *(longlong *)(**(longlong **)((longlong)this + 8) + 0x10 + lVar3 * 0x18);
+  if (lVar3 != 0) {
+    local_res18[0] = (uint)lVar3;
+    if (*(longlong *)(s + 2) != 0) {
       local_res18[0] = local_res18[0] | 0x40000000;
-      hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>
-                (param_1,(int *)local_res18);
-      hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>(param_1,puVar3)
-      ;
+      hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>(wb,(int *)local_res18);
+      hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>(wb,s);
       hkIo::WriteBuffer::writeRaw
-                (param_1,*(void **)(*(longlong *)(puVar3 + 2) + 0x40),
-                 (longlong)*(int *)(*(longlong *)(puVar3 + 2) + 0x48));
+                (wb,*(void **)(*(longlong *)(s + 2) + 0x40),
+                 (longlong)*(int *)(*(longlong *)(s + 2) + 0x48));
       return;
     }
-    hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>
-              (param_1,(int *)local_res18);
-    hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>(param_1,puVar3);
+    hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,int>(wb,(int *)local_res18);
+    hkIo::WriteBuffer::writePod<hkEndian::EndianType<unsigned_int,0>,unsigned_int>(wb,s);
     iVar2 = 0;
     if (0 < (int)plVar1[1]) {
-      lVar4 = 0;
+      lVar3 = 0;
       do {
-        write(this,param_1,*(int *)(*plVar1 + lVar4));
+        write(this,wb,*(int *)(*plVar1 + lVar3));
         iVar2 = iVar2 + 1;
-        lVar4 = lVar4 + 4;
+        lVar3 = lVar3 + 4;
       } while (iVar2 < (int)plVar1[1]);
     }
   }
@@ -685,8 +678,7 @@ void __thiscall
 
 void __thiscall
 hkSerialize::HffMemoryBuilder::walkOver
-          (HffMemoryBuilder *this,_func___cdecl_void_uint_void_ptr_long64_void_ptr *param_1,
-          void *param_2)
+          (HffMemoryBuilder *this,_func___cdecl_void_uint_void_ptr_long64_void_ptr *cb,void *cbArg)
 
 {
   longlong *plVar1;
@@ -699,8 +691,8 @@ hkSerialize::HffMemoryBuilder::walkOver
     do {
       plVar1 = *(longlong **)(lVar3 + 8 + *(longlong *)&this->m_nodes);
       if (plVar1 != (longlong *)0x0) {
-        (*param_1)(*(uint *)(lVar3 + *(longlong *)&this->m_nodes),(void *)plVar1[8],
-                   (plVar1[4] - plVar1[2]) + *plVar1,param_2);
+        (*cb)(*(uint *)(lVar3 + *(longlong *)&this->m_nodes),(void *)plVar1[8],
+              (plVar1[4] - plVar1[2]) + *plVar1,cbArg);
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 0x10;
@@ -713,54 +705,54 @@ hkSerialize::HffMemoryBuilder::walkOver
 // 142BFEEA0  _index  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/structured/hkstructuredstream.cpp:219)
 
 hkResult __cdecl
-_index(hkArray<hkSerialize::Detail::HffSection,hkContainerHeapAllocator> *param_1,void *param_2,
-      long64 param_3,uint param_4)
+_index(hkArray<hkSerialize::Detail::HffSection,hkContainerHeapAllocator> *out,void *buf,long64 len,
+      uint off)
 
 {
   ulonglong uVar1;
   uint uVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  uint *puVar5;
-  ulonglong uVar6;
+  hkMemoryAllocator *mem;
+  uint *puVar4;
+  ulonglong uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
   while( true ) {
-    if ((ulonglong)param_3 < 8) {
-      return (hkResult)(-(uint)(param_3 != 0) & 0x80040200);
+    if ((ulonglong)len < 8) {
+      return (hkResult)(-(uint)(len != 0) & 0x80040200);
     }
-    uVar3 = *(uint *)param_2;
-    uVar2 = *(uint *)((longlong)param_2 + 4);
-    uVar8 = uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8;
-    uVar7 = uVar8 | uVar3 << 0x18;
-    uVar8 = uVar8 | uVar3 << 0x18 & 0x3fffffff;
-    if ((1 < (uVar3 & 0xff) >> 6) || (uVar9 = (ulonglong)uVar8, param_3 < (longlong)uVar9)) break;
-    phVar4 = hkMemHeapAllocator();
-    uVar3 = *(uint *)&param_1->field_0x8;
-    if (uVar3 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,param_1,0x10);
-      uVar3 = *(uint *)&param_1->field_0x8;
+    uVar3 = *(uint *)buf;
+    uVar2 = *(uint *)((longlong)buf + 4);
+    uVar7 = uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8;
+    uVar6 = uVar7 | uVar3 << 0x18;
+    uVar7 = uVar7 | uVar3 << 0x18 & 0x3fffffff;
+    if ((1 < (uVar3 & 0xff) >> 6) || (uVar8 = (ulonglong)uVar7, len < (longlong)uVar8)) break;
+    mem = hkMemHeapAllocator();
+    uVar3 = *(uint *)&out->field_0x8;
+    if (uVar3 == (*(uint *)&out->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,out,0x10);
+      uVar3 = *(uint *)&out->field_0x8;
     }
-    puVar5 = (uint *)((longlong)(int)uVar3 * 0x10 + *(longlong *)param_1);
-    *(uint *)&param_1->field_0x8 = uVar3 + 1;
-    *puVar5 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
-    *(bool *)(puVar5 + 3) = uVar7 >= 0x40000000;
-    puVar5[2] = uVar8;
-    puVar5[1] = param_4;
-    uVar6 = uVar9;
-    if (uVar7 < 0x40000000) {
-      uVar8 = 8;
-      uVar6 = 8;
+    puVar4 = (uint *)((longlong)(int)uVar3 * 0x10 + *(longlong *)out);
+    *(uint *)&out->field_0x8 = uVar3 + 1;
+    *puVar4 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
+    *(bool *)(puVar4 + 3) = uVar6 >= 0x40000000;
+    puVar4[2] = uVar7;
+    puVar4[1] = off;
+    uVar5 = uVar8;
+    if (uVar6 < 0x40000000) {
+      uVar7 = 8;
+      uVar5 = 8;
     }
-    uVar1 = param_3 - 8;
-    param_3 = param_3 - uVar9;
-    if (uVar7 < 0x40000000) {
-      param_3 = uVar1;
+    uVar1 = len - 8;
+    len = len - uVar8;
+    if (uVar6 < 0x40000000) {
+      len = uVar1;
     }
-    param_4 = param_4 + uVar8;
-    param_2 = (void *)((longlong)param_2 + uVar6);
+    off = off + uVar7;
+    buf = (void *)((longlong)buf + uVar5);
   }
   return (hkResult)-0x7ffbfe00;
 }
@@ -770,13 +762,13 @@ _index(hkArray<hkSerialize::Detail::HffSection,hkContainerHeapAllocator> *param_
 
 hkResult __cdecl
 hkSerialize::Detail::indexHff
-          (hkArray<hkSerialize::Detail::HffSection,hkContainerHeapAllocator> *param_1,void *param_2,
-          long64 param_3)
+          (hkArray<hkSerialize::Detail::HffSection,hkContainerHeapAllocator> *out,void *buf,
+          long64 len)
 
 {
   hkResult hVar1;
   
-  hVar1 = _index(param_1,param_2,param_3,0);
+  hVar1 = _index(out,buf,len,0);
   return (hkResult)hVar1.m_code;
 }
 

@@ -2,30 +2,30 @@
 
 // 140B9EC00  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdenablecrossplatformprogression.h:19)
 
-void __cdecl bdEnableCrossplatformProgression::operator_delete(void *param_1)
+void __cdecl bdEnableCrossplatformProgression::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140B9EC40  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdrenamecrossplatformuserresponse.h:19)
 
-void __cdecl bdRenameCrossPlatformUserResponse::operator_delete(void *param_1)
+void __cdecl bdRenameCrossPlatformUserResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140B9EC80  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeanonunoaccresponse.h:19)
 
-void __cdecl bdUpgradeAnonUnoAccResponse::operator_delete(void *param_1)
+void __cdecl bdUpgradeAnonUnoAccResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -58,20 +58,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B9EC60  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunoaccountinfo.h:37)
 
-void __cdecl bdUnoAccountInfo::operator_delete(void *param_1)
+void __cdecl bdUnoAccountInfo::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140B9EC20  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginresult.h:47)
 
-void __cdecl bdLoginResult::operator_delete(void *param_1)
+void __cdecl bdLoginResult::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -91,10 +91,10 @@ void __cdecl `dynamic_initializer_for_'Online_AccountRegistration::s_instance__(
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_AccountRegistration::StartRegistration(Online_AccountRegistration *this,int param_1)
+Online_AccountRegistration::StartRegistration(Online_AccountRegistration *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x4f,ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -107,7 +107,7 @@ Online_AccountRegistration::StartRegistration(Online_AccountRegistration *this,i
     return false;
   }
   Com_Printf(0x19,"[LOGINREG] Starting account registration step on controller(%u).\n");
-  this->m_pendingRegistrationController = param_1;
+  this->m_pendingRegistrationController = controllerIndex;
   return true;
 }
 
@@ -163,7 +163,7 @@ void __thiscall Online_AccountRegistration::Uninit(Online_AccountRegistration *t
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_AccountRegistration::ControllerFrame(Online_AccountRegistration *this,int param_1)
+Online_AccountRegistration::ControllerFrame(Online_AccountRegistration *this,int controllerIndex)
 
 {
   return;
@@ -175,7 +175,7 @@ Online_AccountRegistration::ControllerFrame(Online_AccountRegistration *this,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_AccountRegistration::OnDisconnect(Online_AccountRegistration *this,ONLINE_DISCONNECT param_1)
+Online_AccountRegistration::OnDisconnect(Online_AccountRegistration *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -187,7 +187,7 @@ Online_AccountRegistration::OnDisconnect(Online_AccountRegistration *this,ONLINE
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_AccountRegistration::OutputCurrentState(Online_AccountRegistration *this,int param_1)
+Online_AccountRegistration::OutputCurrentState(Online_AccountRegistration *this,int controllerIndex)
 
 {
   return;
@@ -202,7 +202,7 @@ Online_AccountRegistration::OutputCurrentState(Online_AccountRegistration *this,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_AccountRegistration::CreateAnonymous(Online_AccountRegistration *this,int param_1)
+Online_AccountRegistration::CreateAnonymous(Online_AccountRegistration *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -220,19 +220,19 @@ Online_AccountRegistration::CreateAnonymous(Online_AccountRegistration *this,int
   
   uStack_20 = 0x140ba330e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_4358;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0xb5,ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == this->m_pendingRegistrationController) {
+  if (controllerIndex == this->m_pendingRegistrationController) {
     pDVar2 = DWServicesAccess::GetInstance();
-    pDVar3 = DWServicesAccess::GetLogin(pDVar2,param_1);
+    pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     bVar1 = DWLogin::hasStarted(pDVar3);
     if (bVar1) {
       pDVar2 = DWServicesAccess::GetInstance();
-      pDVar3 = DWServicesAccess::GetLogin(pDVar2,param_1);
+      pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
       bVar1 = DWLogin::isPending(pDVar3);
       if (bVar1) {
         Com_PrintError(0x19,
@@ -249,10 +249,10 @@ Online_AccountRegistration::CreateAnonymous(Online_AccountRegistration *this,int
           pbVar4 = (bdLoginResumeConfig *)((longlong)&(pbVar4->m_accountInfo)._padding_ + 1);
         }
         pDVar2 = DWServicesAccess::GetInstance();
-        pDVar3 = DWServicesAccess::GetLogin(pDVar2,param_1);
+        pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
         pbVar4 = bdLoginResumeConfig::bdLoginResumeConfig(&local_4308,&local_1678);
         DWLogin::resume(pDVar3,BD_LOGIN_CREATE_ANONYMOUS_ACCOUNT,pbVar4);
-        Live_GetLocalClientName(param_1);
+        Live_GetLocalClientName(controllerIndex);
         Com_Printf(0x19,
                    "[LOGINREG] Logging in with anonymous account for controller(%u), Platform User Name is(%s).\n"
                   );
@@ -284,7 +284,7 @@ Online_AccountRegistration::CreateAnonymous(Online_AccountRegistration *this,int
 
 void __thiscall
 Online_AccountRegistration::LoginExisting
-          (Online_AccountRegistration *this,int param_1,LoginInfo *param_2)
+          (Online_AccountRegistration *this,int controllerIndex,LoginInfo *loginInfo)
 
 {
   bool bVar1;
@@ -303,19 +303,19 @@ Online_AccountRegistration::LoginExisting
   
   uStack_40 = 0x140ba44e5;
   local_48 = __security_cookie ^ (ulonglong)auStackY_5988;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0xd2,ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == this->m_pendingRegistrationController) {
+  if (controllerIndex == this->m_pendingRegistrationController) {
     pDVar2 = DWServicesAccess::GetInstance();
-    pDVar3 = DWServicesAccess::GetLogin(pDVar2,param_1);
+    pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     bVar1 = DWLogin::hasStarted(pDVar3);
     if (bVar1) {
       pDVar2 = DWServicesAccess::GetInstance();
-      pDVar3 = DWServicesAccess::GetLogin(pDVar2,param_1);
+      pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
       bVar1 = DWLogin::isPending(pDVar3);
       if (bVar1) {
         Com_PrintError(0x19,
@@ -324,9 +324,9 @@ Online_AccountRegistration::LoginExisting
       }
       else {
         bdUnoAccountInfo::bdUnoAccountInfo(&local_2ca8);
-        bdUnoAccountInfo::setEmail(&local_2ca8,param_2->email);
-        bdUnoAccountInfo::setUsername(&local_2ca8,param_2->username);
-        bdUnoAccountInfo::setPassword(&local_2ca8,param_2->password);
+        bdUnoAccountInfo::setEmail(&local_2ca8,loginInfo->email);
+        bdUnoAccountInfo::setUsername(&local_2ca8,loginInfo->username);
+        bdUnoAccountInfo::setPassword(&local_2ca8,loginInfo->password);
         bdLoginResumeConfig::bdLoginResumeConfig(&local_1698);
         bdLoginResumeConfig::setAccountInfo(&local_1698,&local_2ca8);
         puVar6 = local_42f0;
@@ -337,7 +337,7 @@ Online_AccountRegistration::LoginExisting
           pbVar4 = (bdLoginResumeConfig *)((longlong)&(pbVar4->m_accountInfo)._padding_ + 1);
         }
         pDVar2 = DWServicesAccess::GetInstance();
-        pDVar3 = DWServicesAccess::GetLogin(pDVar2,param_1);
+        pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
         pbVar4 = bdLoginResumeConfig::bdLoginResumeConfig(&local_5938,&local_1698);
         DWLogin::resume(pDVar3,BD_LOGIN_EXISTING_USER_LOGIN,pbVar4);
         Com_Printf(0x19,
@@ -365,20 +365,20 @@ Online_AccountRegistration::LoginExisting
 
 // 140BA6700  setUsername  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunoaccountinfo.inl:212)
 
-bool __thiscall bdUnoAccountInfo::setUsername(bdUnoAccountInfo *this,char *param_1)
+bool __thiscall bdUnoAccountInfo::setUsername(bdUnoAccountInfo *this,char *username)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(username != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (username[uVar1] != '\0');
   if (uVar1 < 0x98) {
-    bdStrlcpy(this->m_username,param_1,0x97);
+    bdStrlcpy(this->m_username,username,0x97);
     return true;
   }
   return false;
@@ -387,20 +387,20 @@ bool __thiscall bdUnoAccountInfo::setUsername(bdUnoAccountInfo *this,char *param
 
 // 140BA6640  setPassword  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunoaccountinfo.inl:224)
 
-bool __thiscall bdUnoAccountInfo::setPassword(bdUnoAccountInfo *this,char *param_1)
+bool __thiscall bdUnoAccountInfo::setPassword(bdUnoAccountInfo *this,char *password)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(password != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (password[uVar1] != '\0');
   if (uVar1 < 0x66) {
-    bdStrlcpy(this->m_password,param_1,0x65);
+    bdStrlcpy(this->m_password,password,0x65);
     return true;
   }
   return false;
@@ -409,20 +409,20 @@ bool __thiscall bdUnoAccountInfo::setPassword(bdUnoAccountInfo *this,char *param
 
 // 140BA6580  setEmail  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunoaccountinfo.inl:236)
 
-bool __thiscall bdUnoAccountInfo::setEmail(bdUnoAccountInfo *this,char *param_1)
+bool __thiscall bdUnoAccountInfo::setEmail(bdUnoAccountInfo *this,char *email)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(email != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (email[uVar1] != '\0');
   if (uVar1 < 0x101) {
-    bdStrlcpy(this->m_email,param_1,0x100);
+    bdStrlcpy(this->m_email,email,0x100);
     return true;
   }
   return false;
@@ -431,26 +431,26 @@ bool __thiscall bdUnoAccountInfo::setEmail(bdUnoAccountInfo *this,char *param_1)
 
 // 140BA6490  bdStrlcpy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.inl:238)
 
-ulong64 __cdecl bdStrlcpy(char *param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl bdStrlcpy(char *dst,char *src,ulong64 size)
 
 {
   ulonglong uVar1;
   ulonglong _Size;
   
-  bdHandleAssert(param_2 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(src != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_2[uVar1] != '\0');
-  if ((param_3 != 0) && (param_1 != (char *)0x0)) {
+  } while (src[uVar1] != '\0');
+  if ((size != 0) && (dst != (char *)0x0)) {
     _Size = uVar1;
-    if (param_3 - 1 <= uVar1) {
-      _Size = param_3 - 1;
+    if (size - 1 <= uVar1) {
+      _Size = size - 1;
     }
-    memcpy(param_1,param_2,_Size);
-    param_1[_Size] = '\0';
+    memcpy(dst,src,_Size);
+    dst[_Size] = '\0';
   }
   return uVar1;
 }
@@ -466,7 +466,7 @@ ulong64 __cdecl bdStrlcpy(char *param_1,char *param_2,ulong64 param_3)
 
 void __thiscall
 Online_AccountRegistration::CreateFull
-          (Online_AccountRegistration *this,int param_1,CreateInfo *param_2)
+          (Online_AccountRegistration *this,int controllerIndex,CreateInfo *createInfo)
 
 {
   dvar_t *pdVar1;
@@ -486,19 +486,19 @@ Online_AccountRegistration::CreateFull
   
   uStack_30 = 0x140ba3541;
   local_38 = __security_cookie ^ (ulonglong)auStackY_5978;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0xf5,ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1 == this->m_pendingRegistrationController) {
+  if (controllerIndex == this->m_pendingRegistrationController) {
     pDVar3 = DWServicesAccess::GetInstance();
-    pDVar4 = DWServicesAccess::GetLogin(pDVar3,param_1);
+    pDVar4 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
     bVar2 = DWLogin::hasStarted(pDVar4);
     if (bVar2) {
       pDVar3 = DWServicesAccess::GetInstance();
-      pDVar4 = DWServicesAccess::GetLogin(pDVar3,param_1);
+      pDVar4 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
       bVar2 = DWLogin::isPending(pDVar4);
       pdVar1 = DVARBOOL_accountreg_create_profanity_check;
       if (bVar2) {
@@ -515,15 +515,15 @@ Online_AccountRegistration::CreateFull
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_accountreg_create_profanity_check);
         if (((pdVar1->current).enabled != false) &&
-           (bVar2 = ProfanityFilter_IsBadWord(param_1,param_2->username), bVar2)) {
+           (bVar2 = ProfanityFilter_IsBadWord(controllerIndex,createInfo->username), bVar2)) {
           Com_PrintError(0x19,
                          "[LOGINREG] CreateFull called with inappropriate username (%s) for controller(%u)\n."
                         );
-          SendFailureToLua(this,param_1,"AccountRegistrationFailure",USERNAME_PROFANITY,0);
+          SendFailureToLua(this,controllerIndex,"AccountRegistrationFailure",USERNAME_PROFANITY,0);
           return;
         }
         bdUnoAccountInfo::bdUnoAccountInfo(&local_2c98);
-        FillUnoAccountInfo(param_2,&local_2c98);
+        FillUnoAccountInfo(createInfo,&local_2c98);
         bdLoginResumeConfig::bdLoginResumeConfig(&local_1688);
         bdLoginResumeConfig::setAccountInfo(&local_1688,&local_2c98);
         puVar7 = local_42e0;
@@ -534,7 +534,7 @@ Online_AccountRegistration::CreateFull
           pbVar5 = (bdLoginResumeConfig *)((longlong)&(pbVar5->m_accountInfo)._padding_ + 1);
         }
         pDVar3 = DWServicesAccess::GetInstance();
-        pDVar4 = DWServicesAccess::GetLogin(pDVar3,param_1);
+        pDVar4 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
         pbVar5 = bdLoginResumeConfig::bdLoginResumeConfig(&local_5928,&local_1688);
         DWLogin::resume(pDVar4,BD_LOGIN_CREATE_FULL_ACCOUNT,pbVar5);
         Com_Printf(0x19,
@@ -563,25 +563,26 @@ Online_AccountRegistration::CreateFull
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_AccountRegistration::Cancel(Online_AccountRegistration *this,int param_1)
+void __thiscall
+Online_AccountRegistration::Cancel(Online_AccountRegistration *this,int controllerIndex)
 
 {
   DWServicesAccess *this_00;
   DWLogin *this_01;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x11d,ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   if ((this->m_pendingRegistrationController != -1) &&
-     (this->m_pendingRegistrationController == param_1)) {
+     (this->m_pendingRegistrationController == controllerIndex)) {
     Com_Printf(0x19,"[LOGINREG] Cancelling account registration for controller(%u).\n");
     this_00 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetLogin(this_00,param_1);
+    this_01 = DWServicesAccess::GetLogin(this_00,controllerIndex);
     DWLogin::abort(this_01);
-    SendFailureToLua(this,param_1,"AccountRegistrationFailure",CANCELLED,0);
+    SendFailureToLua(this,controllerIndex,"AccountRegistrationFailure",CANCELLED,0);
     return;
   }
   Com_PrintError(0x19,
@@ -598,7 +599,7 @@ void __thiscall Online_AccountRegistration::Cancel(Online_AccountRegistration *t
 
 bool __thiscall
 Online_AccountRegistration::UpgradeToFull
-          (Online_AccountRegistration *this,int param_1,CreateInfo *param_2)
+          (Online_AccountRegistration *this,int controllerIndex,CreateInfo *createInfo)
 
 {
   dvar_t *pdVar1;
@@ -610,7 +611,7 @@ Online_AccountRegistration::UpgradeToFull
   bdLoginResult *this_02;
   bdEnableCrossplatformProgression *this_03;
   bdLoginResult *pbVar5;
-  AccountRegistrationErrorCode AVar6;
+  AccountRegistrationErrorCode errorCode;
   
   if (this->m_pendingRegistrationController != -1) {
                     /* WARNING: Subroutine does not return */
@@ -623,7 +624,7 @@ Online_AccountRegistration::UpgradeToFull
                        ,0x12e,ASSERT_TYPE_SANITY,"( m_crossPlatformProgression == nullptr )","%s");
   }
   pDVar3 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetLogin(pDVar3,param_1);
+  this_00 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
   bVar2 = DWLogin::succeeded(this_00);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -632,11 +633,11 @@ Online_AccountRegistration::UpgradeToFull
                        "( DWServicesAccess::GetInstance().GetLogin( controllerIndex ).succeeded() )"
                        ,"%s");
   }
-  bVar2 = Live_UserIsGuest(param_1);
+  bVar2 = Live_UserIsGuest(controllerIndex);
   pdVar1 = DVARBOOL_accountreg_rename_profanity_check;
   if (bVar2) {
     Com_PrintError(0x19,"[LOGINREG] UpgradeToFull called with guest account for controller(%u)\n.");
-    AVar6 = GUEST_ACCOUNT;
+    errorCode = GUEST_ACCOUNT;
   }
   else {
     if (DVARBOOL_accountreg_rename_profanity_check == (dvar_t *)0x0) {
@@ -646,7 +647,7 @@ Online_AccountRegistration::UpgradeToFull
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_accountreg_rename_profanity_check);
     if (((pdVar1->current).enabled == false) ||
-       (bVar2 = ProfanityFilter_IsBadWord(param_1,param_2->username), !bVar2)) {
+       (bVar2 = ProfanityFilter_IsBadWord(controllerIndex,createInfo->username), !bVar2)) {
       this_01 = bdMemory::allocate(0x1610);
       pbVar5 = (bdLoginResult *)0x0;
       pbVar4 = pbVar5;
@@ -654,7 +655,7 @@ Online_AccountRegistration::UpgradeToFull
         pbVar4 = (bdLoginResult *)bdUnoAccountInfo::bdUnoAccountInfo(this_01);
       }
       this->m_tempAccountInfo = (bdUnoAccountInfo *)pbVar4;
-      FillUnoAccountInfo(param_2,(bdUnoAccountInfo *)pbVar4);
+      FillUnoAccountInfo(createInfo,(bdUnoAccountInfo *)pbVar4);
       this_02 = bdMemory::allocate(0xab60);
       pbVar4 = pbVar5;
       if (this_02 != (bdLoginResult *)0x0) {
@@ -662,9 +663,9 @@ Online_AccountRegistration::UpgradeToFull
       }
       this->m_tempLoginResult = pbVar4;
       pDVar3 = DWServicesAccess::GetInstance();
-      pbVar4 = DWServicesAccess::getLoginResult(pDVar3,param_1);
+      pbVar4 = DWServicesAccess::getLoginResult(pDVar3,controllerIndex);
       bdLoginResult::operator=(this->m_tempLoginResult,pbVar4);
-      this->m_pendingRegistrationController = param_1;
+      this->m_pendingRegistrationController = controllerIndex;
       this_03 = bdMemory::allocate(0x590);
       if (this_03 != (bdEnableCrossplatformProgression *)0x0) {
         pbVar5 = (bdLoginResult *)
@@ -682,49 +683,49 @@ Online_AccountRegistration::UpgradeToFull
     Com_PrintError(0x19,
                    "[LOGINREG] UpgradeToFull called with inappropriate username (%s) for controller(%u)\n."
                   );
-    AVar6 = USERNAME_PROFANITY;
+    errorCode = USERNAME_PROFANITY;
   }
-  SendFailureToLua(this,param_1,"AccountRegistrationFailure",AVar6,0);
+  SendFailureToLua(this,controllerIndex,"AccountRegistrationFailure",errorCode,0);
   return false;
 }
 
 
 // 140B9E010  Core_strcpy<3>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<3>(char (*param_1) [3],char *param_2)
+void __cdecl Core_strcpy<3>(char (*dest) [3],char *src)
 
 {
-  Core_strcpy(*param_1,3,param_2);
+  Core_strcpy(*dest,3,src);
   return;
 }
 
 
 // 140B9E020  Core_strcpy<21>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<21>(char (*param_1) [21],char *param_2)
+void __cdecl Core_strcpy<21>(char (*dest) [21],char *src)
 
 {
-  Core_strcpy(*param_1,0x15,param_2);
+  Core_strcpy(*dest,0x15,src);
   return;
 }
 
 
 // 140B9E030  Core_strcpy<26>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<26>(char (*param_1) [26],char *param_2)
+void __cdecl Core_strcpy<26>(char (*dest) [26],char *src)
 
 {
-  Core_strcpy(*param_1,0x1a,param_2);
+  Core_strcpy(*dest,0x1a,src);
   return;
 }
 
 
 // 140B9E040  Core_strcpy<101>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<101>(char (*param_1) [101],char *param_2)
+void __cdecl Core_strcpy<101>(char (*dest) [101],char *src)
 
 {
-  Core_strcpy(*param_1,0x65,param_2);
+  Core_strcpy(*dest,0x65,src);
   return;
 }
 
@@ -735,7 +736,7 @@ void __cdecl Core_strcpy<101>(char (*param_1) [101],char *param_2)
 
 bool __thiscall
 Online_AccountRegistration::UpgradeFromExisting
-          (Online_AccountRegistration *this,int param_1,LoginInfo *param_2)
+          (Online_AccountRegistration *this,int controllerIndex,LoginInfo *loginInfo)
 
 {
   bool bVar1;
@@ -753,15 +754,15 @@ Online_AccountRegistration::UpgradeFromExisting
   }
   if (this->m_crossPlatformProgression == (bdEnableCrossplatformProgression *)0x0) {
     pDVar2 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetLogin(pDVar2,param_1);
+    this_00 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     bVar1 = DWLogin::succeeded(this_00);
     if (bVar1) {
-      bVar1 = Live_UserIsGuest(param_1);
+      bVar1 = Live_UserIsGuest(controllerIndex);
       if (bVar1) {
         Com_PrintError(0x19,
                        "[LOGINREG] UpgradeFromExisting called with guest account for controller(%u)\n."
                       );
-        SendFailureToLua(this,param_1,"AccountRegistrationFailure",GUEST_ACCOUNT,0);
+        SendFailureToLua(this,controllerIndex,"AccountRegistrationFailure",GUEST_ACCOUNT,0);
         bVar1 = false;
       }
       else {
@@ -773,14 +774,14 @@ Online_AccountRegistration::UpgradeFromExisting
         }
         this->m_tempLoginResult = pbVar3;
         pDVar2 = DWServicesAccess::GetInstance();
-        pbVar3 = DWServicesAccess::getLoginResult(pDVar2,param_1);
+        pbVar3 = DWServicesAccess::getLoginResult(pDVar2,controllerIndex);
         bdLoginResult::operator=(this->m_tempLoginResult,pbVar3);
-        this->m_pendingRegistrationController = param_1;
+        this->m_pendingRegistrationController = controllerIndex;
         this_02 = bdMemory::allocate(0x590);
         if (this_02 != (bdEnableCrossplatformProgression *)0x0) {
           pbVar4 = (bdLoginResult *)
                    bdEnableCrossplatformProgression::bdEnableCrossplatformProgression
-                             (this_02,this->m_tempLoginResult,param_2->email,param_2->password);
+                             (this_02,this->m_tempLoginResult,loginInfo->email,loginInfo->password);
         }
         this->m_crossPlatformProgression = (bdEnableCrossplatformProgression *)pbVar4;
         bdLoginResult::getUserID(this->m_tempLoginResult);
@@ -818,7 +819,8 @@ Online_AccountRegistration::UpgradeFromExisting
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_AccountRegistration::Rename(Online_AccountRegistration *this,int param_1,char *param_2)
+Online_AccountRegistration::Rename
+          (Online_AccountRegistration *this,int controllerIndex,char *newAccountName)
 
 {
   undefined8 *puVar1;
@@ -834,12 +836,12 @@ Online_AccountRegistration::Rename(Online_AccountRegistration *this,int param_1,
   bdRenameCrossPlatformUserResponse *pbVar9;
   DWServicesAccess *pDVar10;
   bdLoginResult *this_02;
-  ulong64 uVar11;
-  bdUmbrellaCrossplayAccessInfo *pbVar12;
+  ulong64 unoID;
+  bdUmbrellaCrossplayAccessInfo *pbVar11;
   DWCrossPlatformIdentity *this_03;
-  bdReference<bdRemoteTask> bVar13;
+  bdReference<bdRemoteTask> bVar12;
   TaskManager *this_04;
-  AccountRegistrationErrorCode AVar14;
+  AccountRegistrationErrorCode errorCode;
   undefined1 auStackY_1bd8 [32];
   undefined1 local_1b98 [20];
   char local_1b84 [4];
@@ -854,13 +856,13 @@ Online_AccountRegistration::Rename(Online_AccountRegistration *this,int param_1,
   uStack_40 = 0x140ba48de;
   local_1b68._32_8_ = (bdByteBuffer *)0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1bd8;
-  bVar6 = Live_UserIsGuest(param_1);
+  bVar6 = Live_UserIsGuest(controllerIndex);
   pdVar5 = DVARBOOL_accountreg_rename_profanity_check;
   if (bVar6) {
     Com_PrintError(0x19,"[LOGINREG] Rename called with guest account for controller(%u)\n.");
-    AVar14 = GUEST_ACCOUNT;
+    errorCode = GUEST_ACCOUNT;
 LAB_140ba492f:
-    SendFailureToLua(this,param_1,"AccountRenameFailure",AVar14,0);
+    SendFailureToLua(this,controllerIndex,"AccountRenameFailure",errorCode,0);
     return false;
   }
   if (DVARBOOL_accountreg_rename_profanity_check == (dvar_t *)0x0) {
@@ -870,11 +872,11 @@ LAB_140ba492f:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_accountreg_rename_profanity_check);
   if (((pdVar5->current).enabled != false) &&
-     (bVar6 = ProfanityFilter_IsBadWord(param_1,param_2), bVar6)) {
+     (bVar6 = ProfanityFilter_IsBadWord(controllerIndex,newAccountName), bVar6)) {
     Com_PrintError(0x19,
                    "[LOGINREG] Rename called with inappropriate username (%s) for controller(%u)\n."
                   );
-    AVar14 = USERNAME_PROFANITY;
+    errorCode = USERNAME_PROFANITY;
     goto LAB_140ba492f;
   }
   this_00 = Online_Loot::GetInstance();
@@ -885,7 +887,7 @@ LAB_140ba492f:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_accountreg_rename_token_id);
-  uVar7 = Online_Loot::GetItemQuantity(this_00,param_1,(pdVar5->current).unsignedInt);
+  uVar7 = Online_Loot::GetItemQuantity(this_00,controllerIndex,(pdVar5->current).unsignedInt);
   pdVar5 = DVARBOOL_accountreg_rename_use_currency;
   uVar8 = (ulonglong)uVar7;
   if (DVARBOOL_accountreg_rename_use_currency == (dvar_t *)0x0) {
@@ -903,13 +905,13 @@ LAB_140ba492f:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_accountreg_rename_currency_id);
-    uVar8 = Online_Commerce::GetCurrencyAmount(this_01,param_1,(pdVar5->current).integer);
+    uVar8 = Online_Commerce::GetCurrencyAmount(this_01,controllerIndex,(pdVar5->current).integer);
   }
   if ((longlong)uVar8 < 1) {
     Com_PrintError(0x19,
                    "[LOGINREG] Rename called for controller (%u) but you don\'t have any rename tokens available."
                   );
-    AVar14 = NO_RENAME_TOKEN;
+    errorCode = NO_RENAME_TOKEN;
     goto LAB_140ba492f;
   }
   bdRenameCrossPlatformUserRequest::bdRenameCrossPlatformUserRequest(&local_1b28);
@@ -923,7 +925,7 @@ LAB_140ba492f:
                    "[LOGINREG] Rename called for controller (%u) but we already have a rename task in flight."
                   );
     bVar6 = false;
-    SendFailureToLua(this,param_1,"AccountRenameFailure",BUSY,0);
+    SendFailureToLua(this,controllerIndex,"AccountRenameFailure",BUSY,0);
     goto LAB_140ba4d83;
   }
   local_1b98._0_8_ = bdMemory::allocate(0x30);
@@ -935,7 +937,7 @@ LAB_140ba492f:
   }
   this->m_renameResponse = pbVar9;
   pDVar10 = DWServicesAccess::GetInstance();
-  this_02 = DWServicesAccess::getLoginResult(pDVar10,param_1);
+  this_02 = DWServicesAccess::getLoginResult(pDVar10,controllerIndex);
   local_1b78[8] = '\0';
   local_1b78[9] = '\0';
   local_1b78[10] = '\0';
@@ -961,19 +963,19 @@ LAB_140ba492f:
   local_1b68[0x18] = '\x01';
   local_1b68._28_4_ = BD_EMPTY;
   local_1b68._8_8_ = RenameComplete;
-  local_1b98._16_4_ = param_1;
+  local_1b98._16_4_ = controllerIndex;
   local_1b80 = this;
-  uVar11 = bdLoginResult::getUserID(this_02);
-  bdRenameCrossPlatformUserRequest::setUnoID(&local_1b28,uVar11);
-  pbVar12 = bdLoginResult::getCrossplayAccessInfo(this_02);
-  bdRenameCrossPlatformUserRequest::setAuthToken(&local_1b28,pbVar12->m_accessToken);
-  bdRenameCrossPlatformUserRequest::setUsername(&local_1b28,param_2);
+  unoID = bdLoginResult::getUserID(this_02);
+  bdRenameCrossPlatformUserRequest::setUnoID(&local_1b28,unoID);
+  pbVar11 = bdLoginResult::getCrossplayAccessInfo(this_02);
+  bdRenameCrossPlatformUserRequest::setAuthToken(&local_1b28,pbVar11->m_accessToken);
+  bdRenameCrossPlatformUserRequest::setUsername(&local_1b28,newAccountName);
   pDVar10 = DWServicesAccess::GetInstance();
-  this_03 = DWServicesAccess::GetCrossPlatformIdentity(pDVar10,param_1);
-  bVar13 = DWCrossPlatformIdentity::renameUser
+  this_03 = DWServicesAccess::GetCrossPlatformIdentity(pDVar10,controllerIndex);
+  bVar12 = DWCrossPlatformIdentity::renameUser
                      (this_03,(bdRenameCrossPlatformUserRequest *)local_1b98,
                       (bdRenameCrossPlatformUserResponse *)&local_1b28);
-  if (bVar13.m_ptr != (bdRemoteTask *)local_1b68) {
+  if (bVar12.m_ptr != (bdRemoteTask *)local_1b68) {
     if ((undefined8 *)local_1b68._0_8_ != (undefined8 *)0x0) {
       LOCK();
       puVar1 = (undefined8 *)(local_1b68._0_8_ + 8);
@@ -984,7 +986,7 @@ LAB_140ba492f:
         (*(code *)**(undefined8 **)local_1b68._0_8_)(local_1b68._0_8_,1);
       }
     }
-    local_1b68._0_8_ = (bVar13.m_ptr)->_padding_;
+    local_1b68._0_8_ = (bVar12.m_ptr)->_padding_;
     if ((undefined8 *)local_1b68._0_8_ != (undefined8 *)0x0) {
       LOCK();
       *(int *)(local_1b68._0_8_ + 8) = *(int *)(local_1b68._0_8_ + 8) + 1;
@@ -1047,7 +1049,8 @@ LAB_140ba4d83:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_AccountRegistration::ChangeEmail(Online_AccountRegistration *this,int param_1,char *param_2)
+Online_AccountRegistration::ChangeEmail
+          (Online_AccountRegistration *this,int controllerIndex,char *newEmail)
 
 {
   undefined8 *puVar1;
@@ -1059,10 +1062,10 @@ Online_AccountRegistration::ChangeEmail(Online_AccountRegistration *this,int par
   DWServicesAccess *pDVar7;
   bdLoginResult *this_00;
   ulonglong uVar8;
-  ulong64 uVar9;
-  bdUmbrellaCrossplayAccessInfo *pbVar10;
+  ulong64 unoID;
+  bdUmbrellaCrossplayAccessInfo *pbVar9;
   DWCrossPlatformIdentity *this_01;
-  bdReference<bdRemoteTask> bVar11;
+  bdReference<bdRemoteTask> bVar10;
   TaskManager *this_02;
   undefined1 auStackY_5648 [32];
   undefined1 local_5618 [20];
@@ -1081,10 +1084,10 @@ Online_AccountRegistration::ChangeEmail(Online_AccountRegistration *this,int par
   uStack_40 = 0x140ba272e;
   local_55e8._32_8_ = (bdByteBuffer *)0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_5648;
-  bVar5 = Live_UserIsGuest(param_1);
+  bVar5 = Live_UserIsGuest(controllerIndex);
   if (bVar5) {
     Com_PrintError(0x19,"[LOGINREG] Change email called with guest account for controller(%u)\n.");
-    SendFailureToLua(this,param_1,"ChangeEmailFailure",GUEST_ACCOUNT,0);
+    SendFailureToLua(this,controllerIndex,"ChangeEmailFailure",GUEST_ACCOUNT,0);
     return false;
   }
   bdUpgradeAnonUnoAccRequest::bdUpgradeAnonUnoAccRequest(&local_3208);
@@ -1107,7 +1110,7 @@ Online_AccountRegistration::ChangeEmail(Online_AccountRegistration *this,int par
   }
   this->m_changeEmailResponse = pbVar6;
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::getLoginResult(pDVar7,param_1);
+  this_00 = DWServicesAccess::getLoginResult(pDVar7,controllerIndex);
   local_55f0 = (longlong *)0x0;
   local_55e8._0_8_ = (undefined8 *)0x0;
   local_5604[0] = -1;
@@ -1126,29 +1129,29 @@ Online_AccountRegistration::ChangeEmail(Online_AccountRegistration *this,int par
   local_55e8[0x18] = '\x01';
   local_55e8._28_4_ = BD_EMPTY;
   local_55e8._8_8_ = ChangeEmailComplete;
-  local_5618._16_4_ = param_1;
+  local_5618._16_4_ = controllerIndex;
   local_5600 = this;
-  bdHandleAssert(param_2 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(newEmail != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar8 = 0xffffffffffffffff;
   do {
     uVar8 = uVar8 + 1;
-  } while (param_2[uVar8] != '\0');
+  } while (newEmail[uVar8] != '\0');
   if (uVar8 < 0x101) {
-    bdStrlcpy(local_4818.m_email,param_2,0x100);
+    bdStrlcpy(local_4818.m_email,newEmail,0x100);
   }
-  uVar9 = bdLoginResult::getUserID(this_00);
-  bdUpgradeAnonUnoAccRequest::setUnoID(&local_3208,uVar9);
-  pbVar10 = bdLoginResult::getCrossplayAccessInfo(this_00);
-  bdUpgradeAnonUnoAccRequest::setAuthToken(&local_3208,pbVar10->m_accessToken);
+  unoID = bdLoginResult::getUserID(this_00);
+  bdUpgradeAnonUnoAccRequest::setUnoID(&local_3208,unoID);
+  pbVar9 = bdLoginResult::getCrossplayAccessInfo(this_00);
+  bdUpgradeAnonUnoAccRequest::setAuthToken(&local_3208,pbVar9->m_accessToken);
   bdUpgradeAnonUnoAccRequest::setAccountInfo(&local_3208,&local_4818);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetCrossPlatformIdentity(pDVar7,param_1);
-  bVar11 = DWCrossPlatformIdentity::upgradeAnonAccToFull
+  this_01 = DWServicesAccess::GetCrossPlatformIdentity(pDVar7,controllerIndex);
+  bVar10 = DWCrossPlatformIdentity::upgradeAnonAccToFull
                      (this_01,(bdUpgradeAnonUnoAccRequest *)local_5618,
                       (bdUpgradeAnonUnoAccResponse *)&local_3208);
-  if (bVar11.m_ptr != (bdRemoteTask *)local_55e8) {
+  if (bVar10.m_ptr != (bdRemoteTask *)local_55e8) {
     if ((undefined8 *)local_55e8._0_8_ != (undefined8 *)0x0) {
       LOCK();
       puVar1 = (undefined8 *)(local_55e8._0_8_ + 8);
@@ -1159,7 +1162,7 @@ Online_AccountRegistration::ChangeEmail(Online_AccountRegistration *this,int par
         (*(code *)**(undefined8 **)local_55e8._0_8_)(local_55e8._0_8_,1);
       }
     }
-    local_55e8._0_8_ = (bVar11.m_ptr)->_padding_;
+    local_55e8._0_8_ = (bVar10.m_ptr)->_padding_;
     if ((undefined8 *)local_55e8._0_8_ != (undefined8 *)0x0) {
       LOCK();
       *(int *)(local_55e8._0_8_ + 8) = *(int *)(local_55e8._0_8_ + 8) + 1;
@@ -1250,7 +1253,7 @@ LAB_140ba2aa0:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-Online_AccountRegistration::IsFullAccount(Online_AccountRegistration *this,int param_1)
+Online_AccountRegistration::IsFullAccount(Online_AccountRegistration *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -1264,12 +1267,12 @@ Online_AccountRegistration::IsFullAccount(Online_AccountRegistration *this,int p
   
   local_18 = __security_cookie ^ (ulonglong)auStack_dc8;
   pDVar2 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetLogin(pDVar2,param_1);
+  this_00 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
   bVar1 = DWLogin::succeeded(this_00);
   bVar3 = false;
   if (bVar1) {
     pDVar2 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::getLoginResult(pDVar2,param_1);
+    this_01 = DWServicesAccess::getLoginResult(pDVar2,controllerIndex);
     bdLoginResult::getCrossPlatformAccountInfo(this_01,&local_da8);
     bdCrossPlatformAccountInfo::~bdCrossPlatformAccountInfo(&local_da8);
     bVar3 = local_da8._8_4_ == 0;
@@ -1308,7 +1311,8 @@ Online_AccountRegistration::GetPendingRegistrationController(Online_AccountRegis
 
 bool __thiscall
 Online_AccountRegistration::CheckUsername
-          (Online_AccountRegistration *this,char *param_1,int *param_2,bool param_3)
+          (Online_AccountRegistration *this,char *usernameString,int *firstIllegalByteIndex,
+          bool allowHash)
 
 {
   int iVar1;
@@ -1324,7 +1328,7 @@ Online_AccountRegistration::CheckUsername
   uint uVar9;
   StringTable *local_res8;
   
-  *param_2 = -1;
+  *firstIllegalByteIndex = -1;
   if (this->m_legalGlyphRangesLoaded < '\0') {
     StringTable_GetAsset(GLYPH_RANGE_TABLE,&local_res8);
     iVar1 = StringTable_GetRowCount(local_res8);
@@ -1364,8 +1368,8 @@ Online_AccountRegistration::CheckUsername
                         );
     }
   }
-  bVar6 = *param_1;
-  pbVar8 = (byte *)param_1;
+  bVar6 = *usernameString;
+  pbVar8 = (byte *)usernameString;
   do {
     if (bVar6 == 0) {
       return true;
@@ -1386,8 +1390,8 @@ Online_AccountRegistration::CheckUsername
         uVar9 = ((bVar6 & 0xf) << 6 | pbVar8[1] & 0x7f) << 6 | pbVar8[2] & 0x7f;
         if ((0xcfff < uVar9 - 0x800) && (uVar9 < 0xe000)) {
 LAB_140ba31f3:
-          iVar1 = truncate_cast<int,__int64>((longlong)pbVar8 - (longlong)param_1);
-          *param_2 = iVar1;
+          iVar1 = truncate_cast<int,__int64>((longlong)pbVar8 - (longlong)usernameString);
+          *firstIllegalByteIndex = iVar1;
           Com_PrintError(0x19,"Could not parse usernameString %s into valid glyphs.\n");
           return false;
         }
@@ -1407,12 +1411,12 @@ LAB_140ba31f3:
     if (0xffff < uVar9) {
       uVar9 = 0x20;
     }
-    if ((!param_3) || (uVar9 != 0x23)) {
+    if ((!allowHash) || (uVar9 != 0x23)) {
       uVar5 = 0;
       if (this->m_legalGlyphRangesLoaded < 1) {
 LAB_140ba31b9:
-        iVar1 = truncate_cast<int,__int64>((longlong)pbVar8 - (longlong)param_1);
-        *param_2 = iVar1;
+        iVar1 = truncate_cast<int,__int64>((longlong)pbVar8 - (longlong)usernameString);
+        *firstIllegalByteIndex = iVar1;
         return false;
       }
       while ((uVar9 < this->m_legalGlyphRanges[uVar5].start ||
@@ -1432,7 +1436,7 @@ LAB_140ba31b9:
 // 140BA5120  SanitizeUTF8String  (online/online_account_registration.cpp:592)
 
 void __cdecl
-Online_AccountRegistration::SanitizeUTF8String(char *param_1,char *param_2,uint param_3)
+Online_AccountRegistration::SanitizeUTF8String(char *inString,char *outString,uint outStringSize)
 
 {
   byte bVar1;
@@ -1445,12 +1449,12 @@ Online_AccountRegistration::SanitizeUTF8String(char *param_1,char *param_2,uint 
   byte *_Src;
   char *_Dst;
   
-  if (param_1 == (char *)0x0) {
+  if (inString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x251,ASSERT_TYPE_SANITY,"( inString )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x252,ASSERT_TYPE_SANITY,"( outString )","%s");
@@ -1459,39 +1463,39 @@ Online_AccountRegistration::SanitizeUTF8String(char *param_1,char *param_2,uint 
   lVar3 = -1;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
-  if (param_3 <= (uint)lVar3) {
+  } while (inString[lVar3] != '\0');
+  if (outStringSize <= (uint)lVar3) {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
+    } while (inString[lVar3] != '\0');
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x253,ASSERT_TYPE_SANITY,"( I_strlen( inString ) ) < ( outStringSize )",
                        "I_strlen( inString ) < outStringSize\n\t%i, %i");
   }
-  bVar1 = *param_1;
-  _Src = (byte *)param_1;
-  _Dst = param_2;
+  bVar1 = *inString;
+  _Src = (byte *)inString;
+  _Dst = outString;
   do {
     if (bVar1 == 0) {
       lVar3 = -1;
       *_Dst = '\0';
       do {
         lVar3 = lVar3 + 1;
-      } while (param_1[lVar3] != '\0');
+      } while (inString[lVar3] != '\0');
       lVar4 = -1;
       do {
         lVar4 = lVar4 + 1;
-      } while (param_2[lVar4] != '\0');
+      } while (outString[lVar4] != '\0');
       if ((uint)lVar3 < (uint)lVar4) {
         lVar3 = -1;
         do {
           lVar3 = lVar3 + 1;
-        } while (param_2[lVar3] != '\0');
+        } while (outString[lVar3] != '\0');
         do {
           lVar5 = lVar5 + 1;
-        } while (param_1[lVar5] != '\0');
+        } while (inString[lVar5] != '\0');
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                            ,0x26c,ASSERT_TYPE_SANITY,
@@ -1568,22 +1572,22 @@ LAB_140ba534f:
 
 void __thiscall
 Online_AccountRegistration::SendSuccessToLua
-          (Online_AccountRegistration *this,int param_1,char *param_2)
+          (Online_AccountRegistration *this,int controllerIndex,char *eventHandlerName)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
   Com_Printf(0x19,
              "[LOGINREG] Sending account registration success to LUA for controller(%u), eventHandler(%s).\n"
             );
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,param_2,plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,eventHandlerName,luaVM);
+  if (bVar1) {
     LUI_BeginTable("options",0,2,LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -1594,10 +1598,10 @@ Online_AccountRegistration::SendSuccessToLua
 // 140BA4790  MapLoginErrorToLUIError  (online/online_account_registration.cpp:646)
 
 AccountRegistrationErrorCode __cdecl
-Online_AccountRegistration::MapLoginErrorToLUIError(uint param_1)
+Online_AccountRegistration::MapLoginErrorToLUIError(uint dwErrorCode)
 
 {
-  switch(param_1) {
+  switch(dwErrorCode) {
   case 0x36bf:
     return MERGE_CONFLICT;
   default:
@@ -1623,29 +1627,30 @@ Online_AccountRegistration::MapLoginErrorToLUIError(uint param_1)
 // 140BA3B20  FillUnoAccountInfo  (online/online_account_registration.cpp:672)
 
 void __cdecl
-Online_AccountRegistration::FillUnoAccountInfo(CreateInfo *param_1,bdUnoAccountInfo *param_2)
+Online_AccountRegistration::FillUnoAccountInfo
+          (CreateInfo *createInfo,bdUnoAccountInfo *unoAccountInfo)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
+  char *src;
+  ulonglong uVar1;
   
-  param_2->m_accountType = BD_UNO_ACCOUNT_FULL;
-  bdUnoAccountInfo::setUsername(param_2,param_1->username);
-  bdUnoAccountInfo::setPassword(param_2,param_1->password);
-  bdUnoAccountInfo::setEmail(param_2,param_1->email);
-  pcVar1 = param_1->countrycode;
-  bdHandleAssert(pcVar1 != (char *)0x0,"s != BD_NULL",
+  unoAccountInfo->m_accountType = BD_UNO_ACCOUNT_FULL;
+  bdUnoAccountInfo::setUsername(unoAccountInfo,createInfo->username);
+  bdUnoAccountInfo::setPassword(unoAccountInfo,createInfo->password);
+  bdUnoAccountInfo::setEmail(unoAccountInfo,createInfo->email);
+  src = createInfo->countrycode;
+  bdHandleAssert(src != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar2 = 0xffffffffffffffff;
+  uVar1 = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (pcVar1[uVar2] != '\0');
-  if (uVar2 < 4) {
-    bdStrlcpy(param_2->m_country,pcVar1,3);
+    uVar1 = uVar1 + 1;
+  } while (src[uVar1] != '\0');
+  if (uVar1 < 4) {
+    bdStrlcpy(unoAccountInfo->m_country,src,3);
   }
-  param_2->m_over18 = param_1->isOver18;
-  param_2->m_subscriptionOptIn = param_1->marketingOptIn;
+  unoAccountInfo->m_over18 = createInfo->isOver18;
+  unoAccountInfo->m_subscriptionOptIn = createInfo->marketingOptIn;
   return;
 }
 
@@ -1658,25 +1663,25 @@ Online_AccountRegistration::FillUnoAccountInfo(CreateInfo *param_1,bdUnoAccountI
 
 void __thiscall
 Online_AccountRegistration::SendFailureToLua
-          (Online_AccountRegistration *this,int param_1,char *param_2,
-          AccountRegistrationErrorCode param_3,uint param_4)
+          (Online_AccountRegistration *this,int controllerIndex,char *eventHandlerName,
+          AccountRegistrationErrorCode errorCode,uint detailErrorCode)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
   Com_Printf(0x19,
              "[LOGINREG] Sending account registration failure to LUA for controller(%u), eventHandler(%s), error(%i).\n"
             );
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,param_2,plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,eventHandlerName,luaVM);
+  if (bVar1) {
     LUI_BeginTable("options",0,2,LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableInt("errorCode",(longlong)(int)param_3,LUI_luaVM);
-    LUI_SetTableInt("detailErrorCode",(ulonglong)param_4,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableInt("errorCode",(longlong)(int)errorCode,LUI_luaVM);
+    LUI_SetTableInt("detailErrorCode",(ulonglong)detailErrorCode,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -1689,16 +1694,16 @@ Online_AccountRegistration::SendFailureToLua
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_AccountRegistration::RenameComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+Online_AccountRegistration::RenameComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   Online_AccountRegistration *this;
   bdRenameCrossPlatformUserResponse *pbVar1;
-  bdLobbyErrorCode bVar2;
-  AccountRegistrationErrorCode AVar3;
+  bdLobbyErrorCode dwErrorCode;
+  AccountRegistrationErrorCode errorCode;
   Online_Commerce *this_00;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   if ((Online_AccountRegistration *)
       ((ulonglong)((longlong)&this->_padding_ + 7U) & 0xfffffffffffffff8) != this) {
                     /* WARNING: Subroutine does not return */
@@ -1717,23 +1722,23 @@ Online_AccountRegistration::RenameComplete(GenericTask *param_1,eTaskManagerTask
                        ,0x2c6,ASSERT_TYPE_SANITY,"( registration->m_renameResponse != nullptr )",
                        "%s");
   }
-  bVar2 = BD_NO_ERROR;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    SendSuccessToLua(this,param_1->m_controllerIndex,"AccountRenameSuccess");
+  dwErrorCode = BD_NO_ERROR;
+  if (taskState == TASKSTATE_SUCCESS) {
+    SendSuccessToLua(this,task->m_controllerIndex,"AccountRenameSuccess");
     this_00 = Online_Commerce::GetInstance();
-    Online_Commerce::GetCurrency(this_00,param_1->m_controllerIndex);
+    Online_Commerce::GetCurrency(this_00,task->m_controllerIndex);
   }
   else {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+    if (1 < taskState - TASKSTATE_ERROR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                          ,0x2dd,ASSERT_TYPE_SANITY,"","Unhandled taskState.");
     }
     if (this->m_renameResponse != (bdRenameCrossPlatformUserResponse *)0x0) {
-      bVar2 = bdRenameCrossPlatformUserResponse::getErrorCode(this->m_renameResponse);
+      dwErrorCode = bdRenameCrossPlatformUserResponse::getErrorCode(this->m_renameResponse);
     }
-    AVar3 = MapLoginErrorToLUIError(bVar2);
-    SendFailureToLua(this,param_1->m_controllerIndex,"AccountRenameFailure",AVar3,bVar2);
+    errorCode = MapLoginErrorToLUIError(dwErrorCode);
+    SendFailureToLua(this,task->m_controllerIndex,"AccountRenameFailure",errorCode,dwErrorCode);
   }
   pbVar1 = this->m_renameResponse;
   if (pbVar1 != (bdRenameCrossPlatformUserResponse *)0x0) {
@@ -1749,15 +1754,15 @@ Online_AccountRegistration::RenameComplete(GenericTask *param_1,eTaskManagerTask
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_AccountRegistration::ChangeEmailComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+Online_AccountRegistration::ChangeEmailComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   Online_AccountRegistration *this;
   bdUpgradeAnonUnoAccResponse *pbVar1;
-  bdLobbyErrorCode bVar2;
-  AccountRegistrationErrorCode AVar3;
+  bdLobbyErrorCode dwErrorCode;
+  AccountRegistrationErrorCode errorCode;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   if ((Online_AccountRegistration *)
       ((ulonglong)((longlong)&this->_padding_ + 7U) & 0xfffffffffffffff8) != this) {
                     /* WARNING: Subroutine does not return */
@@ -1776,21 +1781,21 @@ Online_AccountRegistration::ChangeEmailComplete(GenericTask *param_1,eTaskManage
                        ,0x2ea,ASSERT_TYPE_SANITY,
                        "( registration->m_changeEmailResponse != nullptr )","%s");
   }
-  bVar2 = BD_NO_ERROR;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    SendSuccessToLua(this,param_1->m_controllerIndex,"ChangeEmailSuccess");
+  dwErrorCode = BD_NO_ERROR;
+  if (taskState == TASKSTATE_SUCCESS) {
+    SendSuccessToLua(this,task->m_controllerIndex,"ChangeEmailSuccess");
   }
   else {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+    if (1 < taskState - TASKSTATE_ERROR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                          ,0x300,ASSERT_TYPE_SANITY,"","Unhandled taskState.");
     }
     if (this->m_changeEmailResponse != (bdUpgradeAnonUnoAccResponse *)0x0) {
-      bVar2 = bdUpgradeAnonUnoAccResponse::getErrorCode(this->m_changeEmailResponse);
+      dwErrorCode = bdUpgradeAnonUnoAccResponse::getErrorCode(this->m_changeEmailResponse);
     }
-    AVar3 = MapLoginErrorToLUIError(bVar2);
-    SendFailureToLua(this,param_1->m_controllerIndex,"ChangeEmailFailure",AVar3,bVar2);
+    errorCode = MapLoginErrorToLUIError(dwErrorCode);
+    SendFailureToLua(this,task->m_controllerIndex,"ChangeEmailFailure",errorCode,dwErrorCode);
   }
   pbVar1 = this->m_changeEmailResponse;
   if (pbVar1 != (bdUpgradeAnonUnoAccResponse *)0x0) {
@@ -1939,14 +1944,15 @@ void __thiscall Online_AccountRegistration::Frame(Online_AccountRegistration *th
 
 void __thiscall
 Online_AccountRegistration::OnSignedIn
-          (Online_AccountRegistration *this,int param_1,GenericSignInState param_2)
+          (Online_AccountRegistration *this,int controllerIndex,GenericSignInState signinState)
 
 {
-  int iVar1;
+  int controllerIndex_00;
   
-  if (((param_2 == SignedInToLocalClient) &&
-      (iVar1 = this->m_pendingRegistrationController, iVar1 != -1)) && (param_1 != iVar1)) {
-    Live_DisconnectFromWebServices(iVar1);
+  if (((signinState == SignedInToLocalClient) &&
+      (controllerIndex_00 = this->m_pendingRegistrationController, controllerIndex_00 != -1)) &&
+     (controllerIndex != controllerIndex_00)) {
+    Live_DisconnectFromWebServices(controllerIndex_00);
     this->m_pendingRegistrationController = -1;
   }
   return;
@@ -1959,14 +1965,14 @@ Online_AccountRegistration::OnSignedIn
 
 void __thiscall
 Online_AccountRegistration::OnSignedOut
-          (Online_AccountRegistration *this,int param_1,GenericSignOutState param_2)
+          (Online_AccountRegistration *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  int iVar1;
+  int controllerIndex_00;
   
-  iVar1 = this->m_pendingRegistrationController;
-  if ((iVar1 != -1) && (param_1 == iVar1)) {
-    Live_DisconnectFromWebServices(iVar1);
+  controllerIndex_00 = this->m_pendingRegistrationController;
+  if ((controllerIndex_00 != -1) && (controllerIndex == controllerIndex_00)) {
+    Live_DisconnectFromWebServices(controllerIndex_00);
     this->m_pendingRegistrationController = -1;
   }
   return;
@@ -2000,28 +2006,28 @@ Online_AccountRegistration * __cdecl Online_AccountRegistration::GetInstance(voi
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetPendingRegistrationController(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPendingRegistrationController(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: AccountRegistration.GetPendingRegistrationController()");
+    luaL_error(luaVM,"USAGE: AccountRegistration.GetPendingRegistrationController()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar1 = -1;
   if (iVar2 == 0) {
     iVar1 = Online_AccountRegistration::s_instance.m_pendingRegistrationController;
   }
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2033,29 +2039,29 @@ int __cdecl LUI_CoD_LuaCall_GetPendingRegistrationController(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_CreateAnonymous(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CreateAnonymous(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
+          iVar1 = lui_tointeger32(luaVM,1);
           Online_AccountRegistration::CreateAnonymous(&Online_AccountRegistration::s_instance,iVar1)
           ;
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2063,7 +2069,7 @@ int __cdecl LUI_CoD_LuaCall_CreateAnonymous(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.CreateAnonymous( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.CreateAnonymous( <controllerIndex> )");
 }
 
 
@@ -2073,7 +2079,7 @@ int __cdecl LUI_CoD_LuaCall_CreateAnonymous(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_LoginExisting(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_LoginExisting(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2083,32 +2089,32 @@ int __cdecl LUI_CoD_LuaCall_LoginExisting(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isstring(param_1,4);
+          iVar1 = lua_isstring(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isnumber(param_1,1);
+              iVar1 = lua_isnumber(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isstring(param_1,2);
+                iVar1 = lua_isstring(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isstring(param_1,3);
+                  iVar1 = lua_isstring(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isstring(param_1,4);
+                    iVar1 = lua_isstring(luaVM,4);
                     if (iVar1 != 0) {
-                      iVar1 = lui_tointeger32(param_1,1);
-                      pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+                      iVar1 = lui_tointeger32(luaVM,1);
+                      pcVar2 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
                       Core_strcpy(local_198.email,0x100,pcVar2);
-                      pcVar2 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                      pcVar2 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                       Core_strcpy(local_198.username,0x1a,pcVar2);
-                      pcVar2 = lua_tolstring(param_1,4,(ulong64 *)0x0);
+                      pcVar2 = lua_tolstring(luaVM,4,(ulong64 *)0x0);
                       Core_strcpy(local_198.password,0x65,pcVar2);
                       Online_AccountRegistration::LoginExisting
                                 (&Online_AccountRegistration::s_instance,iVar1,&local_198);
@@ -2117,11 +2123,11 @@ int __cdecl LUI_CoD_LuaCall_LoginExisting(lua_State *param_1)
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -2132,7 +2138,7 @@ int __cdecl LUI_CoD_LuaCall_LoginExisting(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: AccountRegistration.LoginExisting( <controllerIndex>, <email>, <username>, <password> )"
             );
 }
@@ -2140,18 +2146,18 @@ int __cdecl LUI_CoD_LuaCall_LoginExisting(lua_State *param_1)
 
 // 140B9D050  LUI_CoD_LuaCall_CreateFull  (online/online_account_registration.cpp:967)
 
-int __cdecl LUI_CoD_LuaCall_CreateFull(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CreateFull(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_CreateFull_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_CreateFull_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2165,7 +2171,7 @@ int __cdecl LUI_CoD_LuaCall_CreateFull(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_CreateFull_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CreateFull_impl(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2176,44 +2182,44 @@ int __cdecl LUI_CoD_LuaCall_CreateFull_impl(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1c8;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 6) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isstring(param_1,4);
+          iVar1 = lua_isstring(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_isstring(param_1,5);
+            iVar1 = lua_isstring(luaVM,5);
             if (iVar1 != 0) {
-              iVar1 = lua_type(param_1,6);
+              iVar1 = lua_type(luaVM,6);
               if (iVar1 == 1) {
-                iVar1 = lua_gettop(param_1);
+                iVar1 = lua_gettop(luaVM);
                 if (iVar1 == 6) {
-                  iVar1 = lua_isnumber(param_1,1);
+                  iVar1 = lua_isnumber(luaVM,1);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isstring(param_1,2);
+                    iVar1 = lua_isstring(luaVM,2);
                     if (iVar1 != 0) {
-                      iVar1 = lua_isstring(param_1,3);
+                      iVar1 = lua_isstring(luaVM,3);
                       if (iVar1 != 0) {
-                        iVar1 = lua_isstring(param_1,4);
+                        iVar1 = lua_isstring(luaVM,4);
                         if (iVar1 != 0) {
-                          iVar1 = lua_isstring(param_1,5);
+                          iVar1 = lua_isstring(luaVM,5);
                           if (iVar1 != 0) {
-                            iVar1 = lua_type(param_1,6);
+                            iVar1 = lua_type(luaVM,6);
                             if (iVar1 == 1) {
-                              iVar1 = lui_tointeger32(param_1,1);
-                              pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+                              iVar1 = lui_tointeger32(luaVM,1);
+                              pcVar3 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
                               Core_strcpy(local_1a8.email,0x100,pcVar3);
-                              pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                              pcVar3 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                               Core_strcpy(local_1a8.username,0x1a,pcVar3);
-                              pcVar3 = lua_tolstring(param_1,4,(ulong64 *)0x0);
+                              pcVar3 = lua_tolstring(luaVM,4,(ulong64 *)0x0);
                               Core_strcpy(local_1a8.password,0x65,pcVar3);
-                              pcVar3 = lua_tolstring(param_1,5,(ulong64 *)0x0);
+                              pcVar3 = lua_tolstring(luaVM,5,(ulong64 *)0x0);
                               Core_strcpy(local_1a8.countrycode,3,pcVar3);
-                              iVar2 = lua_toboolean(param_1,6);
+                              iVar2 = lua_toboolean(luaVM,6);
                               local_1a8.marketingOptIn = iVar2 != 0;
                               local_1a8.isOver18 = true;
                               Online_AccountRegistration::CreateFull
@@ -2234,7 +2240,7 @@ int __cdecl LUI_CoD_LuaCall_CreateFull_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: AccountRegistration.CreateFull( <controllerIndex>, <email>, <username>, <password>, <countrycode>, <marketinOptIn> )"
             );
 }
@@ -2246,24 +2252,24 @@ int __cdecl LUI_CoD_LuaCall_CreateFull_impl(lua_State *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_Cancel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_Cancel(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
+  uint controllerIndex;
   DWServicesAccess *this;
   DWLogin *this_00;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          uVar2 = lui_tointeger32(param_1,1);
-          if (7 < uVar2) {
+          controllerIndex = lui_tointeger32(luaVM,1);
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                                ,0x11d,ASSERT_TYPE_SANITY,
@@ -2272,7 +2278,8 @@ int __cdecl LUI_CoD_LuaCall_Cancel(lua_State *param_1)
             ;
           }
           if ((Online_AccountRegistration::s_instance.m_pendingRegistrationController == -1) ||
-             (Online_AccountRegistration::s_instance.m_pendingRegistrationController != uVar2)) {
+             (Online_AccountRegistration::s_instance.m_pendingRegistrationController !=
+              controllerIndex)) {
             Com_PrintError(0x19,
                            "[LOGINREG] Attempting to cancel account registration when it is not pending on controller(%u).\n"
                           );
@@ -2280,21 +2287,21 @@ int __cdecl LUI_CoD_LuaCall_Cancel(lua_State *param_1)
           else {
             Com_Printf(0x19,"[LOGINREG] Cancelling account registration for controller(%u).\n");
             this = DWServicesAccess::GetInstance();
-            this_00 = DWServicesAccess::GetLogin(this,uVar2);
+            this_00 = DWServicesAccess::GetLogin(this,controllerIndex);
             DWLogin::abort(this_00);
             Online_AccountRegistration::SendFailureToLua
-                      (&Online_AccountRegistration::s_instance,uVar2,"AccountRegistrationFailure",
-                       CANCELLED,0);
+                      (&Online_AccountRegistration::s_instance,controllerIndex,
+                       "AccountRegistrationFailure",CANCELLED,0);
           }
           InviteJoinHSM::Handle_CancelInvitationAfterAccountRegistrationCancel
                     ((InviteJoinHSM *)&g_invitationHSM);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2302,7 +2309,7 @@ int __cdecl LUI_CoD_LuaCall_Cancel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.Cancel( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.Cancel( <controllerIndex> )");
 }
 
 
@@ -2313,32 +2320,32 @@ int __cdecl LUI_CoD_LuaCall_Cancel(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetAccountInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetAccountInfo(lua_State *luaVM)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
+  lua_State *luaVM_00;
+  bool value;
+  int iVar1;
+  uint controllerIndex;
   DWServicesAccess *this;
   DWLogin *this_00;
-  bdLoginResult *pbVar5;
-  char *pcVar6;
+  bdLoginResult *pbVar2;
+  char *value_00;
   undefined1 auStackY_df8 [32];
   bdCrossPlatformAccountInfo local_da8;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_df8;
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 1) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_gettop(param_1);
-      if (iVar3 == 1) {
-        iVar3 = lua_isnumber(param_1,1);
-        if (iVar3 != 0) {
-          uVar4 = lui_tointeger32(param_1,1);
-          if (7 < uVar4) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 1) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lua_gettop(luaVM);
+      if (iVar1 == 1) {
+        iVar1 = lua_isnumber(luaVM,1);
+        if (iVar1 != 0) {
+          controllerIndex = lui_tointeger32(luaVM,1);
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                                ,0x3f6,ASSERT_TYPE_SANITY,
@@ -2346,28 +2353,28 @@ int __cdecl LUI_CoD_LuaCall_GetAccountInfo(lua_State *param_1)
                                "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)")
             ;
           }
-          lua_createtable(param_1,0,0);
+          lua_createtable(luaVM,0,0);
           this = DWServicesAccess::GetInstance();
-          this_00 = DWServicesAccess::GetLogin(this,uVar4);
-          bVar2 = DWLogin::succeeded(this_00);
-          if (bVar2) {
-            pbVar5 = DWLogin::getResult(this_00);
-            bdLoginResult::getCrossPlatformAccountInfo(pbVar5,&local_da8);
-            plVar1 = LUI_luaVM;
-            pbVar5 = DWLogin::getResult(this_00);
-            pcVar6 = bdLoginResult::getUsername(pbVar5);
-            LUI_SetTableString("username",pcVar6,plVar1);
+          this_00 = DWServicesAccess::GetLogin(this,controllerIndex);
+          value = DWLogin::succeeded(this_00);
+          if (value) {
+            pbVar2 = DWLogin::getResult(this_00);
+            bdLoginResult::getCrossPlatformAccountInfo(pbVar2,&local_da8);
+            luaVM_00 = LUI_luaVM;
+            pbVar2 = DWLogin::getResult(this_00);
+            value_00 = bdLoginResult::getUsername(pbVar2);
+            LUI_SetTableString("username",value_00,luaVM_00);
             LUI_SetTableString("email",local_da8.m_email,LUI_luaVM);
             bdCrossPlatformAccountInfo::~bdCrossPlatformAccountInfo(&local_da8);
           }
-          LUI_SetTableBool("success",bVar2,LUI_luaVM);
+          LUI_SetTableBool("success",value,LUI_luaVM);
         }
       }
-      iVar3 = lua_gettop(param_1);
-      if (iVar3 < 1) {
-        lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
+      if (iVar1 < 1) {
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2375,7 +2382,7 @@ int __cdecl LUI_CoD_LuaCall_GetAccountInfo(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.GetAccountInfo( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.GetAccountInfo( <controllerIndex> )");
 }
 
 
@@ -2384,7 +2391,7 @@ int __cdecl LUI_CoD_LuaCall_GetAccountInfo(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetAutoFillInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetAutoFillInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2396,33 +2403,33 @@ int __cdecl LUI_CoD_LuaCall_GetAutoFillInfo(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          lua_tonumber(param_1,1);
-          lua_createtable(param_1,0,0);
+          lua_tonumber(luaVM,1);
+          lua_createtable(luaVM,0,0);
           iVar1 = GetUserDefaultLocaleName(local_c8,0x55);
           if (iVar1 != 0) {
             sVar2 = wcstombs(local_128,local_c8,0x55);
             if (sVar2 != 0) {
               pcVar3 = I_strstr(local_128,"-");
               if (pcVar3 != (char *)0x0) {
-                LUI_SetTableString("countryCode",pcVar3 + 1,param_1);
+                LUI_SetTableString("countryCode",pcVar3 + 1,luaVM);
               }
             }
           }
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2430,30 +2437,30 @@ int __cdecl LUI_CoD_LuaCall_GetAutoFillInfo(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.GetAutoFillInfo( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.GetAutoFillInfo( <controllerIndex> )");
 }
 
 
 // 140B9D630  LUI_CoD_LuaCall_IsAutoRegistrationEnabled  (online/online_account_registration.cpp:1079)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_IsAutoRegistrationEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsAutoRegistrationEnabled(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x439,ASSERT_TYPE_ASSERT,"(lua_gettop(luaVM) == 0)","%s");
   }
   lua_pushboolean(LUI_luaVM,0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2463,22 +2470,22 @@ int __cdecl LUI_CoD_LuaCall_IsAutoRegistrationEnabled(lua_State *param_1)
 
 // 140B9D6F0  LUI_CoD_LuaCall_GetAutoRegistrationState  (online/online_account_registration.cpp:1092)
 
-int __cdecl LUI_CoD_LuaCall_GetAutoRegistrationState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetAutoRegistrationState(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
                        ,0x446,ASSERT_TYPE_ASSERT,"(lua_gettop(luaVM) == 0)","%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2488,18 +2495,18 @@ int __cdecl LUI_CoD_LuaCall_GetAutoRegistrationState(lua_State *param_1)
 
 // 140B9D790  LUI_CoD_LuaCall_UpgradeToFull  (online/online_account_registration.cpp:1104)
 
-int __cdecl LUI_CoD_LuaCall_UpgradeToFull(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_UpgradeToFull(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_UpgradeToFull_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_UpgradeToFull_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2513,66 +2520,66 @@ int __cdecl LUI_CoD_LuaCall_UpgradeToFull(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_UpgradeToFull_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_UpgradeToFull_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   char *pcVar4;
-  uint uVar5;
+  uint b;
   undefined1 auStack_1c8 [32];
   CreateInfo local_1a8;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1c8;
-  uVar5 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 5) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_isstring(param_1,4);
+          iVar2 = lua_isstring(luaVM,4);
           if (iVar2 != 0) {
-            iVar2 = lua_type(param_1,5);
+            iVar2 = lua_type(luaVM,5);
             if (iVar2 == 1) {
-              iVar2 = lua_gettop(param_1);
+              iVar2 = lua_gettop(luaVM);
               if (iVar2 == 5) {
-                iVar2 = lua_isnumber(param_1,1);
+                iVar2 = lua_isnumber(luaVM,1);
                 if (iVar2 != 0) {
-                  iVar2 = lua_isstring(param_1,2);
+                  iVar2 = lua_isstring(luaVM,2);
                   if (iVar2 != 0) {
-                    iVar2 = lua_isstring(param_1,3);
+                    iVar2 = lua_isstring(luaVM,3);
                     if (iVar2 != 0) {
-                      iVar2 = lua_isstring(param_1,4);
+                      iVar2 = lua_isstring(luaVM,4);
                       if (iVar2 != 0) {
-                        iVar2 = lua_type(param_1,5);
+                        iVar2 = lua_type(luaVM,5);
                         if (iVar2 == 1) {
-                          iVar2 = lui_tointeger32(param_1,1);
-                          pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+                          iVar2 = lui_tointeger32(luaVM,1);
+                          pcVar4 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
                           Core_strcpy(local_1a8.email,0x100,pcVar4);
-                          pcVar4 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                          pcVar4 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                           Core_strcpy(local_1a8.password,0x65,pcVar4);
-                          pcVar4 = lua_tolstring(param_1,4,(ulong64 *)0x0);
+                          pcVar4 = lua_tolstring(luaVM,4,(ulong64 *)0x0);
                           Core_strcpy(local_1a8.countrycode,3,pcVar4);
-                          iVar3 = lua_toboolean(param_1,5);
+                          iVar3 = lua_toboolean(luaVM,5);
                           local_1a8.marketingOptIn = iVar3 != 0;
                           Core_strcpy(local_1a8.username,0x1a,"");
                           local_1a8.isOver18 = true;
                           bVar1 = Online_AccountRegistration::UpgradeToFull
                                             (&Online_AccountRegistration::s_instance,iVar2,
                                              &local_1a8);
-                          uVar5 = (uint)bVar1;
+                          b = (uint)bVar1;
                         }
                       }
                     }
                   }
                 }
               }
-              lua_pushboolean(param_1,uVar5);
+              lua_pushboolean(luaVM,b);
               return 1;
             }
           }
@@ -2581,7 +2588,7 @@ int __cdecl LUI_CoD_LuaCall_UpgradeToFull_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: AccountRegistration.UpgradeToFull( <controllerIndex>, <email>, <password>, <countrycode>, <marketingOptIn> )"
             );
 }
@@ -2593,53 +2600,53 @@ int __cdecl LUI_CoD_LuaCall_UpgradeToFull_impl(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_UpgradeFromExisting(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_UpgradeFromExisting(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
-  uint uVar4;
+  uint b;
   undefined1 auStack_1b8 [32];
   LoginInfo local_198;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  uVar4 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isstring(param_1,3);
+        iVar2 = lua_isstring(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isstring(param_1,2);
+              iVar2 = lua_isstring(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isstring(param_1,3);
+                iVar2 = lua_isstring(luaVM,3);
                 if (iVar2 != 0) {
-                  iVar2 = lui_tointeger32(param_1,1);
-                  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+                  iVar2 = lui_tointeger32(luaVM,1);
+                  pcVar3 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
                   Core_strcpy(local_198.email,0x100,pcVar3);
-                  pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+                  pcVar3 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
                   Core_strcpy(local_198.password,0x65,pcVar3);
                   bVar1 = Online_AccountRegistration::UpgradeFromExisting
                                     (&Online_AccountRegistration::s_instance,iVar2,&local_198);
-                  uVar4 = (uint)bVar1;
+                  b = (uint)bVar1;
                 }
               }
             }
           }
-          lua_pushboolean(param_1,uVar4);
-          iVar2 = lua_gettop(param_1);
+          lua_pushboolean(luaVM,b);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 < 1) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -2649,7 +2656,7 @@ int __cdecl LUI_CoD_LuaCall_UpgradeFromExisting(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: AccountRegistration.UpgradeFromExisting( <controllerIndex>, <email>, <password> )"
             );
 }
@@ -2659,41 +2666,41 @@ int __cdecl LUI_CoD_LuaCall_UpgradeFromExisting(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RenameAccount(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RenameAccount(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  uint uVar4;
+  char *newAccountName;
+  uint b;
   
-  uVar4 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isnumber(param_1,1);
+          iVar2 = lua_isnumber(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isstring(param_1,2);
+            iVar2 = lua_isstring(luaVM,2);
             if (iVar2 != 0) {
-              iVar2 = lui_tointeger32(param_1,1);
-              pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+              iVar2 = lui_tointeger32(luaVM,1);
+              newAccountName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
               bVar1 = Online_AccountRegistration::Rename
-                                (&Online_AccountRegistration::s_instance,iVar2,pcVar3);
-              uVar4 = (uint)bVar1;
+                                (&Online_AccountRegistration::s_instance,iVar2,newAccountName);
+              b = (uint)bVar1;
             }
           }
         }
-        lua_pushboolean(param_1,uVar4);
-        iVar2 = lua_gettop(param_1);
+        lua_pushboolean(luaVM,b);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 1) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2702,7 +2709,7 @@ int __cdecl LUI_CoD_LuaCall_RenameAccount(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.RenameAccount( <controllerIndex>, <newName> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.RenameAccount( <controllerIndex>, <newName> )");
 }
 
 
@@ -2710,41 +2717,41 @@ int __cdecl LUI_CoD_LuaCall_RenameAccount(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_ChangeEmail(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ChangeEmail(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  uint uVar4;
+  char *newEmail;
+  uint b;
   
-  uVar4 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isnumber(param_1,1);
+          iVar2 = lua_isnumber(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isstring(param_1,2);
+            iVar2 = lua_isstring(luaVM,2);
             if (iVar2 != 0) {
-              iVar2 = lui_tointeger32(param_1,1);
-              pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+              iVar2 = lui_tointeger32(luaVM,1);
+              newEmail = lua_tolstring(luaVM,2,(ulong64 *)0x0);
               bVar1 = Online_AccountRegistration::ChangeEmail
-                                (&Online_AccountRegistration::s_instance,iVar2,pcVar3);
-              uVar4 = (uint)bVar1;
+                                (&Online_AccountRegistration::s_instance,iVar2,newEmail);
+              b = (uint)bVar1;
             }
           }
         }
-        lua_pushboolean(param_1,uVar4);
-        iVar2 = lua_gettop(param_1);
+        lua_pushboolean(luaVM,b);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 1) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2753,7 +2760,7 @@ int __cdecl LUI_CoD_LuaCall_ChangeEmail(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.ChangeEmail( <controllerIndex>, <newEmail> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.ChangeEmail( <controllerIndex>, <newEmail> )");
 }
 
 
@@ -2761,34 +2768,34 @@ int __cdecl LUI_CoD_LuaCall_ChangeEmail(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsFullAccount(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsFullAccount(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   
-  uVar3 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 == 1) {
-        iVar2 = lua_isnumber(param_1,1);
+        iVar2 = lua_isnumber(luaVM,1);
         if (iVar2 != 0) {
-          iVar2 = lui_tointeger32(param_1,1);
+          iVar2 = lui_tointeger32(luaVM,1);
           bVar1 = Online_AccountRegistration::IsFullAccount
                             (&Online_AccountRegistration::s_instance,iVar2);
-          uVar3 = (uint)bVar1;
+          b = (uint)bVar1;
         }
       }
-      lua_pushboolean(param_1,uVar3);
-      iVar2 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,b);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2796,7 +2803,7 @@ int __cdecl LUI_CoD_LuaCall_IsFullAccount(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.IsFullAccount( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.IsFullAccount( <controllerIndex> )");
 }
 
 
@@ -2805,49 +2812,50 @@ int __cdecl LUI_CoD_LuaCall_IsFullAccount(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_CheckUsernameString(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CheckUsernameString(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  char *pcVar3;
-  bool bVar4;
+  char *usernameString;
+  bool bVar3;
   int local_res10 [2];
   
   local_res10[0] = -1;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 3) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       iVar1 = -1;
-      bVar4 = false;
+      bVar3 = false;
       if (iVar2 < 3) {
-        iVar2 = lua_isstring(param_1,1);
-        bVar4 = false;
+        iVar2 = lua_isstring(luaVM,1);
+        bVar3 = false;
         if (iVar2 != 0) {
-          pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-          iVar1 = lua_gettop(param_1);
+          usernameString = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 2) {
-            iVar1 = lua_toboolean(param_1,2);
-            bVar4 = iVar1 != 0;
+            iVar1 = lua_toboolean(luaVM,2);
+            bVar3 = iVar1 != 0;
           }
           else {
-            bVar4 = false;
+            bVar3 = false;
           }
-          bVar4 = Online_AccountRegistration::CheckUsername
-                            (&Online_AccountRegistration::s_instance,pcVar3,local_res10,bVar4);
+          bVar3 = Online_AccountRegistration::CheckUsername
+                            (&Online_AccountRegistration::s_instance,usernameString,local_res10,
+                             bVar3);
           iVar1 = local_res10[0];
         }
       }
-      lua_createtable(param_1,0,0);
-      LUI_SetTableBool("legal",bVar4,LUI_luaVM);
+      lua_createtable(luaVM,0,0);
+      LUI_SetTableBool("legal",bVar3,LUI_luaVM);
       LUI_SetTableInt("illegalByteIndex",(longlong)iVar1,LUI_luaVM);
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2855,7 +2863,7 @@ int __cdecl LUI_CoD_LuaCall_CheckUsernameString(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.CheckUsernameString( <userName> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.CheckUsernameString( <userName> )");
 }
 
 
@@ -2864,34 +2872,34 @@ int __cdecl LUI_CoD_LuaCall_CheckUsernameString(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_SanitizeUTF8String(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SanitizeUTF8String(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *inString;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isstring(param_1,1);
+        iVar1 = lua_isstring(luaVM,1);
         if (iVar1 != 0) {
-          pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-          Online_AccountRegistration::SanitizeUTF8String(pcVar2,local_418,0x400);
+          inString = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+          Online_AccountRegistration::SanitizeUTF8String(inString,local_418,0x400);
         }
       }
-      lua_pushstring(param_1,local_418);
-      iVar1 = lua_gettop(param_1);
+      lua_pushstring(luaVM,local_418);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2899,24 +2907,24 @@ int __cdecl LUI_CoD_LuaCall_SanitizeUTF8String(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: AccountRegistration.SanitizeUTF8String( <string> )");
+  luaL_error(luaVM,"USAGE: AccountRegistration.SanitizeUTF8String( <string> )");
 }
 
 
 // 140B9DFB0  LUI_CoD_LuaCall_GetAccountAge  (online/online_account_registration.cpp:1238)
 
-int __cdecl LUI_CoD_LuaCall_GetAccountAge(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetAccountAge(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetAccountAge_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetAccountAge_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2930,7 +2938,7 @@ int __cdecl LUI_CoD_LuaCall_GetAccountAge(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetAccountAge_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetAccountAge_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2948,14 +2956,14 @@ int __cdecl LUI_CoD_LuaCall_GetAccountAge_impl(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_e28;
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: AccountRegistration.GetAccountAge( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: AccountRegistration.GetAccountAge( <controllerIndex> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    uVar3 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    uVar3 = lui_tointeger32(luaVM,1);
     if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_account_registration.cpp"
@@ -2985,7 +2993,7 @@ int __cdecl LUI_CoD_LuaCall_GetAccountAge_impl(lua_State *param_1)
         _Time2 = _mktime64(&local_de0);
         uVar3 = LiveStorage_GetUTC();
         dVar4 = _difftime64((ulonglong)uVar3,_Time2);
-        lua_pushnumber(param_1,(double)(int)dVar4);
+        lua_pushnumber(luaVM,(double)(int)dVar4);
       }
       else {
         Com_PrintError(0x19,"AccountRegistration.GetAccountAge error parsing created timestamp: %s")
@@ -3004,12 +3012,11 @@ int __cdecl LUI_CoD_LuaCall_GetAccountAge_impl(lua_State *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_AccountRegistration::RegisterLuaFunctions
-          (Online_AccountRegistration *this,lua_State *param_1)
+Online_AccountRegistration::RegisterLuaFunctions(Online_AccountRegistration *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"AccountRegistration",AccountRegistration_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"AccountRegistration",AccountRegistration_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -3021,10 +3028,11 @@ Online_AccountRegistration::RegisterLuaFunctions
 void __cdecl TestCreateAnonymous(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = Cmd_ArgInt(1);
-  Online_AccountRegistration::CreateAnonymous(&Online_AccountRegistration::s_instance,iVar1);
+  controllerIndex = Cmd_ArgInt(1);
+  Online_AccountRegistration::CreateAnonymous
+            (&Online_AccountRegistration::s_instance,controllerIndex);
   return;
 }
 
@@ -3039,39 +3047,39 @@ void __cdecl TestCreateAnonymous(void)
 void __cdecl TestLoginExisting(void)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
+  char *pcVar2;
   char *pcVar3;
-  char *pcVar4;
-  LoginInfo *pLVar5;
-  ulong64 uVar6;
+  LoginInfo *dest;
+  ulong64 destsize;
   undefined1 auStack_1b8 [32];
   LoginInfo local_198;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar1 = Cmd_ArgInt(1);
-  pcVar3 = Cmd_Argv(2);
-  pcVar4 = I_strstr(pcVar3,"@");
-  if (pcVar4 == (char *)0x0) {
-    pLVar5 = &local_198;
-    uVar6 = 0x1a;
+  controllerIndex = Cmd_ArgInt(1);
+  pcVar2 = Cmd_Argv(2);
+  pcVar3 = I_strstr(pcVar2,"@");
+  if (pcVar3 == (char *)0x0) {
+    dest = &local_198;
+    destsize = 0x1a;
   }
   else {
-    pLVar5 = (LoginInfo *)local_198.email;
-    uVar6 = 0x100;
+    dest = (LoginInfo *)local_198.email;
+    destsize = 0x100;
   }
-  Core_strcpy(pLVar5->username,uVar6,pcVar3);
-  iVar2 = Cmd_Argc();
-  if (iVar2 == 4) {
-    pcVar3 = Cmd_Argv(3);
+  Core_strcpy(dest->username,destsize,pcVar2);
+  iVar1 = Cmd_Argc();
+  if (iVar1 == 4) {
+    pcVar2 = Cmd_Argv(3);
   }
   else {
-    pcVar3 = "password1234";
+    pcVar2 = "password1234";
   }
-  Core_strcpy(local_198.password,0x65,pcVar3);
+  Core_strcpy(local_198.password,0x65,pcVar2);
   Online_AccountRegistration::LoginExisting
-            (&Online_AccountRegistration::s_instance,iVar1,&local_198);
+            (&Online_AccountRegistration::s_instance,controllerIndex,&local_198);
   return;
 }
 
@@ -3085,32 +3093,33 @@ void __cdecl TestLoginExisting(void)
 void __cdecl TestCreateFull(void)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
-  char *pcVar3;
-  char *pcVar4;
+  char *src;
+  char *src_00;
   undefined1 auStack_1c8 [32];
   CreateInfo local_1a8;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1c8;
-  iVar1 = Cmd_ArgInt(1);
-  pcVar3 = Cmd_Argv(2);
-  iVar2 = Cmd_Argc();
-  if (iVar2 == 4) {
-    pcVar4 = Cmd_Argv(3);
+  controllerIndex = Cmd_ArgInt(1);
+  src = Cmd_Argv(2);
+  iVar1 = Cmd_Argc();
+  if (iVar1 == 4) {
+    src_00 = Cmd_Argv(3);
   }
   else {
     I_irand(0,10000);
-    pcVar4 = va("%s%u@fakeemaildomain.com");
+    src_00 = va("%s%u@fakeemaildomain.com");
   }
   Core_strcpy(local_1a8.countrycode,3,"US");
   Core_strcpy(local_1a8.password,0x65,"password1234");
-  Core_strcpy(local_1a8.username,0x1a,pcVar3);
-  Core_strcpy(local_1a8.email,0x100,pcVar4);
+  Core_strcpy(local_1a8.username,0x1a,src);
+  Core_strcpy(local_1a8.email,0x100,src_00);
   local_1a8.isOver18 = true;
   local_1a8.marketingOptIn = true;
-  Online_AccountRegistration::CreateFull(&Online_AccountRegistration::s_instance,iVar1,&local_1a8);
+  Online_AccountRegistration::CreateFull
+            (&Online_AccountRegistration::s_instance,controllerIndex,&local_1a8);
   return;
 }
 
@@ -3222,32 +3231,32 @@ LAB_140ba39df:
 void __cdecl TestUpgradeFull(void)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
-  char *pcVar3;
-  char *pcVar4;
+  char *src;
+  char *src_00;
   undefined1 auStack_1c8 [32];
   CreateInfo local_1a8;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1c8;
-  iVar1 = Cmd_ArgInt(1);
-  pcVar3 = Cmd_Argv(2);
-  iVar2 = Cmd_Argc();
-  if (iVar2 == 4) {
-    pcVar4 = Cmd_Argv(3);
+  controllerIndex = Cmd_ArgInt(1);
+  src = Cmd_Argv(2);
+  iVar1 = Cmd_Argc();
+  if (iVar1 == 4) {
+    src_00 = Cmd_Argv(3);
   }
   else {
-    pcVar4 = va("%s@fakeemaildomain.com");
+    src_00 = va("%s@fakeemaildomain.com");
   }
   Core_strcpy(local_1a8.countrycode,3,"US");
   Core_strcpy(local_1a8.password,0x65,"password1234");
-  Core_strcpy(local_1a8.username,0x1a,pcVar3);
-  Core_strcpy(local_1a8.email,0x100,pcVar4);
+  Core_strcpy(local_1a8.username,0x1a,src);
+  Core_strcpy(local_1a8.email,0x100,src_00);
   local_1a8.isOver18 = true;
   local_1a8.marketingOptIn = true;
   Online_AccountRegistration::UpgradeToFull
-            (&Online_AccountRegistration::s_instance,iVar1,&local_1a8);
+            (&Online_AccountRegistration::s_instance,controllerIndex,&local_1a8);
   return;
 }
 
@@ -3261,19 +3270,19 @@ void __cdecl TestUpgradeFull(void)
 void __cdecl TestUpgradeFromExisting(void)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int controllerIndex;
+  char *src;
   undefined1 auStack_1b8 [32];
   LoginInfo local_198;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar1 = Cmd_ArgInt(1);
-  pcVar2 = Cmd_Argv(2);
-  Core_strcpy(local_198.email,0x100,pcVar2);
+  controllerIndex = Cmd_ArgInt(1);
+  src = Cmd_Argv(2);
+  Core_strcpy(local_198.email,0x100,src);
   Core_strcpy(local_198.password,0x65,"password1234");
   Online_AccountRegistration::UpgradeFromExisting
-            (&Online_AccountRegistration::s_instance,iVar1,&local_198);
+            (&Online_AccountRegistration::s_instance,controllerIndex,&local_198);
   return;
 }
 
@@ -3285,12 +3294,13 @@ void __cdecl TestUpgradeFromExisting(void)
 void __cdecl TestRename(void)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int controllerIndex;
+  char *newAccountName;
   
-  iVar1 = Cmd_ArgInt(1);
-  pcVar2 = Cmd_Argv(2);
-  Online_AccountRegistration::Rename(&Online_AccountRegistration::s_instance,iVar1,pcVar2);
+  controllerIndex = Cmd_ArgInt(1);
+  newAccountName = Cmd_Argv(2);
+  Online_AccountRegistration::Rename
+            (&Online_AccountRegistration::s_instance,controllerIndex,newAccountName);
   return;
 }
 
@@ -3302,12 +3312,13 @@ void __cdecl TestRename(void)
 void __cdecl TestChangeEmail(void)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int controllerIndex;
+  char *newEmail;
   
-  iVar1 = Cmd_ArgInt(1);
-  pcVar2 = Cmd_Argv(2);
-  Online_AccountRegistration::ChangeEmail(&Online_AccountRegistration::s_instance,iVar1,pcVar2);
+  controllerIndex = Cmd_ArgInt(1);
+  newEmail = Cmd_Argv(2);
+  Online_AccountRegistration::ChangeEmail
+            (&Online_AccountRegistration::s_instance,controllerIndex,newEmail);
   return;
 }
 
@@ -3319,10 +3330,11 @@ void __cdecl TestChangeEmail(void)
 void __cdecl TestIsFull(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = Cmd_ArgInt(1);
-  Online_AccountRegistration::IsFullAccount(&Online_AccountRegistration::s_instance,iVar1);
+  controllerIndex = Cmd_ArgInt(1);
+  Online_AccountRegistration::IsFullAccount(&Online_AccountRegistration::s_instance,controllerIndex)
+  ;
   Com_Printf(0x19,"TestIsFull (%u) is %s.\n");
   return;
 }
@@ -3336,10 +3348,10 @@ void __cdecl TestCheckUsername(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *usernameString;
   int local_res8 [8];
   
-  pcVar2 = Cmd_Argv(1);
+  usernameString = Cmd_Argv(1);
   iVar1 = Cmd_Argc();
   if (iVar1 == 3) {
     iVar1 = Cmd_ArgInt(2);
@@ -3348,7 +3360,7 @@ void __cdecl TestCheckUsername(void)
     iVar1 = 0;
   }
   Online_AccountRegistration::CheckUsername
-            (&Online_AccountRegistration::s_instance,pcVar2,local_res8,iVar1 != 0);
+            (&Online_AccountRegistration::s_instance,usernameString,local_res8,iVar1 != 0);
   Com_Printf(0x19,"CheckUsername returned %s, with problem index(%i).\n");
   return;
 }
@@ -3362,14 +3374,14 @@ void __cdecl TestCheckUsername(void)
 void __cdecl TestSanitizeUTF8(void)
 
 {
-  char *pcVar1;
+  char *inString;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  pcVar1 = Cmd_Argv(1);
-  Online_AccountRegistration::SanitizeUTF8String(pcVar1,local_418,0x400);
+  inString = Cmd_Argv(1);
+  Online_AccountRegistration::SanitizeUTF8String(inString,local_418,0x400);
   return;
 }
 
@@ -3394,18 +3406,18 @@ Online_AccountRegistration::_scalar_deleting_destructor_
 // 140B9E050  bdLoginResumeConfig  (line unknown)
 
 bdLoginResumeConfig * __thiscall
-bdLoginResumeConfig::bdLoginResumeConfig(bdLoginResumeConfig *this,bdLoginResumeConfig *param_1)
+bdLoginResumeConfig::bdLoginResumeConfig(bdLoginResumeConfig *this,bdLoginResumeConfig *__that)
 
 {
-  bdUnoAccountInfo::bdUnoAccountInfo(&this->m_accountInfo,&param_1->m_accountInfo);
-  this->m_subscriptions = param_1->m_subscriptions;
-  this->m_numSubscriptions = param_1->m_numSubscriptions;
-  this->m_termsOfService = param_1->m_termsOfService;
-  *(undefined4 *)this->m_locale = *(undefined4 *)param_1->m_locale;
-  *(undefined2 *)(this->m_locale + 4) = *(undefined2 *)(param_1->m_locale + 4);
-  this->m_fields = param_1->m_fields;
-  this->m_source = param_1->m_source;
-  this->m_initialized = param_1->m_initialized;
+  bdUnoAccountInfo::bdUnoAccountInfo(&this->m_accountInfo,&__that->m_accountInfo);
+  this->m_subscriptions = __that->m_subscriptions;
+  this->m_numSubscriptions = __that->m_numSubscriptions;
+  this->m_termsOfService = __that->m_termsOfService;
+  *(undefined4 *)this->m_locale = *(undefined4 *)__that->m_locale;
+  *(undefined2 *)(this->m_locale + 4) = *(undefined2 *)(__that->m_locale + 4);
+  this->m_fields = __that->m_fields;
+  this->m_source = __that->m_source;
+  this->m_initialized = __that->m_initialized;
   return this;
 }
 
@@ -3413,7 +3425,7 @@ bdLoginResumeConfig::bdLoginResumeConfig(bdLoginResumeConfig *this,bdLoginResume
 // 140B9E110  bdUnoAccountInfo  (line unknown)
 
 bdUnoAccountInfo * __thiscall
-bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
+bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *__that)
 
 {
   undefined8 uVar1;
@@ -3429,68 +3441,68 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   
   this->_padding_ = (longlong)&_vftable_;
   lVar10 = 2;
-  this->m_userID = param_1->m_userID;
-  this->m_accountType = param_1->m_accountType;
-  uVar1 = *(undefined8 *)(param_1->m_username + 8);
-  uVar2 = *(undefined8 *)(param_1->m_username + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_username + 0x18);
-  *(undefined8 *)this->m_username = *(undefined8 *)param_1->m_username;
+  this->m_userID = __that->m_userID;
+  this->m_accountType = __that->m_accountType;
+  uVar1 = *(undefined8 *)(__that->m_username + 8);
+  uVar2 = *(undefined8 *)(__that->m_username + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_username + 0x18);
+  *(undefined8 *)this->m_username = *(undefined8 *)__that->m_username;
   *(undefined8 *)(this->m_username + 8) = uVar1;
   *(undefined8 *)(this->m_username + 0x10) = uVar2;
   *(undefined8 *)(this->m_username + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_username + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_username + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_username + 0x38);
-  *(undefined8 *)(this->m_username + 0x20) = *(undefined8 *)(param_1->m_username + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_username + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_username + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_username + 0x38);
+  *(undefined8 *)(this->m_username + 0x20) = *(undefined8 *)(__that->m_username + 0x20);
   *(undefined8 *)(this->m_username + 0x28) = uVar1;
   *(undefined8 *)(this->m_username + 0x30) = uVar2;
   *(undefined8 *)(this->m_username + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_username + 0x48);
-  uVar2 = *(undefined8 *)(param_1->m_username + 0x50);
-  uVar3 = *(undefined8 *)(param_1->m_username + 0x58);
-  *(undefined8 *)(this->m_username + 0x40) = *(undefined8 *)(param_1->m_username + 0x40);
+  uVar1 = *(undefined8 *)(__that->m_username + 0x48);
+  uVar2 = *(undefined8 *)(__that->m_username + 0x50);
+  uVar3 = *(undefined8 *)(__that->m_username + 0x58);
+  *(undefined8 *)(this->m_username + 0x40) = *(undefined8 *)(__that->m_username + 0x40);
   *(undefined8 *)(this->m_username + 0x48) = uVar1;
   *(undefined8 *)(this->m_username + 0x50) = uVar2;
   *(undefined8 *)(this->m_username + 0x58) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_username + 0x68);
-  uVar2 = *(undefined8 *)(param_1->m_username + 0x70);
-  uVar3 = *(undefined8 *)(param_1->m_username + 0x78);
-  *(undefined8 *)(this->m_username + 0x60) = *(undefined8 *)(param_1->m_username + 0x60);
+  uVar1 = *(undefined8 *)(__that->m_username + 0x68);
+  uVar2 = *(undefined8 *)(__that->m_username + 0x70);
+  uVar3 = *(undefined8 *)(__that->m_username + 0x78);
+  *(undefined8 *)(this->m_username + 0x60) = *(undefined8 *)(__that->m_username + 0x60);
   *(undefined8 *)(this->m_username + 0x68) = uVar1;
   *(undefined8 *)(this->m_username + 0x70) = uVar2;
   *(undefined8 *)(this->m_username + 0x78) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_username + 0x88);
-  *(undefined8 *)(this->m_username + 0x80) = *(undefined8 *)(param_1->m_username + 0x80);
+  uVar1 = *(undefined8 *)(__that->m_username + 0x88);
+  *(undefined8 *)(this->m_username + 0x80) = *(undefined8 *)(__that->m_username + 0x80);
   *(undefined8 *)(this->m_username + 0x88) = uVar1;
-  *(undefined4 *)(this->m_username + 0x90) = *(undefined4 *)(param_1->m_username + 0x90);
-  *(undefined2 *)(this->m_username + 0x94) = *(undefined2 *)(param_1->m_username + 0x94);
-  this->m_username[0x96] = param_1->m_username[0x96];
-  uVar1 = *(undefined8 *)(param_1->m_password + 8);
-  uVar2 = *(undefined8 *)(param_1->m_password + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_password + 0x18);
-  *(undefined8 *)this->m_password = *(undefined8 *)param_1->m_password;
+  *(undefined4 *)(this->m_username + 0x90) = *(undefined4 *)(__that->m_username + 0x90);
+  *(undefined2 *)(this->m_username + 0x94) = *(undefined2 *)(__that->m_username + 0x94);
+  this->m_username[0x96] = __that->m_username[0x96];
+  uVar1 = *(undefined8 *)(__that->m_password + 8);
+  uVar2 = *(undefined8 *)(__that->m_password + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_password + 0x18);
+  *(undefined8 *)this->m_password = *(undefined8 *)__that->m_password;
   *(undefined8 *)(this->m_password + 8) = uVar1;
   *(undefined8 *)(this->m_password + 0x10) = uVar2;
   *(undefined8 *)(this->m_password + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_password + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_password + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_password + 0x38);
-  *(undefined8 *)(this->m_password + 0x20) = *(undefined8 *)(param_1->m_password + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_password + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_password + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_password + 0x38);
+  *(undefined8 *)(this->m_password + 0x20) = *(undefined8 *)(__that->m_password + 0x20);
   *(undefined8 *)(this->m_password + 0x28) = uVar1;
   *(undefined8 *)(this->m_password + 0x30) = uVar2;
   *(undefined8 *)(this->m_password + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_password + 0x48);
-  uVar2 = *(undefined8 *)(param_1->m_password + 0x50);
-  uVar3 = *(undefined8 *)(param_1->m_password + 0x58);
-  *(undefined8 *)(this->m_password + 0x40) = *(undefined8 *)(param_1->m_password + 0x40);
+  uVar1 = *(undefined8 *)(__that->m_password + 0x48);
+  uVar2 = *(undefined8 *)(__that->m_password + 0x50);
+  uVar3 = *(undefined8 *)(__that->m_password + 0x58);
+  *(undefined8 *)(this->m_password + 0x40) = *(undefined8 *)(__that->m_password + 0x40);
   *(undefined8 *)(this->m_password + 0x48) = uVar1;
   *(undefined8 *)(this->m_password + 0x50) = uVar2;
   *(undefined8 *)(this->m_password + 0x58) = uVar3;
-  *(undefined4 *)(this->m_password + 0x60) = *(undefined4 *)(param_1->m_password + 0x60);
-  this->m_password[100] = param_1->m_password[100];
+  *(undefined4 *)(this->m_password + 0x60) = *(undefined4 *)(__that->m_password + 0x60);
+  this->m_password[100] = __that->m_password[100];
   lVar8 = 2;
   pcVar5 = this->m_email;
-  pcVar7 = param_1->m_email;
+  pcVar7 = __that->m_email;
   do {
     uVar1 = *(undefined8 *)(pcVar7 + 8);
     *(undefined8 *)pcVar5 = *(undefined8 *)pcVar7;
@@ -3522,7 +3534,7 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   } while (lVar8 != 0);
   lVar9 = 3;
   lVar8 = 3;
-  pcVar5 = param_1->m_firstName;
+  pcVar5 = __that->m_firstName;
   pcVar7 = this->m_firstName;
   do {
     pcVar6 = pcVar7;
@@ -3560,7 +3572,7 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   *(undefined8 *)(pcVar6 + 0x88) = uVar1;
   lVar8 = 3;
   pcVar6[0x90] = pcVar4[0x90];
-  pcVar5 = param_1->m_lastName;
+  pcVar5 = __that->m_lastName;
   pcVar7 = this->m_lastName;
   do {
     pcVar6 = pcVar7;
@@ -3597,13 +3609,13 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   *(undefined8 *)(pcVar6 + 0x80) = *(undefined8 *)(pcVar4 + 0x80);
   *(undefined8 *)(pcVar6 + 0x88) = uVar1;
   pcVar6[0x90] = pcVar4[0x90];
-  *(undefined8 *)this->m_dateOfBirth = *(undefined8 *)param_1->m_dateOfBirth;
-  *(undefined4 *)(this->m_dateOfBirth + 8) = *(undefined4 *)(param_1->m_dateOfBirth + 8);
-  this->m_dateOfBirth[0xc] = param_1->m_dateOfBirth[0xc];
-  this->m_over18 = param_1->m_over18;
-  this->m_isChild = param_1->m_isChild;
+  *(undefined8 *)this->m_dateOfBirth = *(undefined8 *)__that->m_dateOfBirth;
+  *(undefined4 *)(this->m_dateOfBirth + 8) = *(undefined4 *)(__that->m_dateOfBirth + 8);
+  this->m_dateOfBirth[0xc] = __that->m_dateOfBirth[0xc];
+  this->m_over18 = __that->m_over18;
+  this->m_isChild = __that->m_isChild;
   pcVar5 = this->m_parentEmail;
-  pcVar7 = param_1->m_parentEmail;
+  pcVar7 = __that->m_parentEmail;
   do {
     uVar1 = *(undefined8 *)(pcVar7 + 8);
     *(undefined8 *)pcVar5 = *(undefined8 *)pcVar7;
@@ -3633,12 +3645,12 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
     pcVar5 = pcVar5 + 0x80;
     pcVar7 = pcVar7 + 0x80;
   } while (lVar10 != 0);
-  this->m_gender = param_1->m_gender;
+  this->m_gender = __that->m_gender;
   lVar8 = 3;
-  this->m_emailVerified = param_1->m_emailVerified;
-  this->m_parentEmailVerified = param_1->m_parentEmailVerified;
-  this->m_dateOfBirthValidated = param_1->m_dateOfBirthValidated;
-  pcVar5 = param_1->m_address1;
+  this->m_emailVerified = __that->m_emailVerified;
+  this->m_parentEmailVerified = __that->m_parentEmailVerified;
+  this->m_dateOfBirthValidated = __that->m_dateOfBirthValidated;
+  pcVar5 = __that->m_address1;
   pcVar7 = this->m_address1;
   do {
     pcVar6 = pcVar7;
@@ -3676,7 +3688,7 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   *(undefined8 *)(pcVar6 + 0x88) = uVar1;
   pcVar6[0x90] = pcVar4[0x90];
   lVar8 = 3;
-  pcVar5 = param_1->m_address2;
+  pcVar5 = __that->m_address2;
   pcVar7 = this->m_address2;
   do {
     pcVar6 = pcVar7;
@@ -3714,7 +3726,7 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   *(undefined8 *)(pcVar6 + 0x88) = uVar1;
   pcVar6[0x90] = pcVar4[0x90];
   lVar8 = 3;
-  pcVar5 = param_1->m_state;
+  pcVar5 = __that->m_state;
   pcVar7 = this->m_state;
   do {
     pcVar6 = pcVar7;
@@ -3751,45 +3763,45 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   *(undefined8 *)(pcVar6 + 0x80) = *(undefined8 *)(pcVar4 + 0x80);
   *(undefined8 *)(pcVar6 + 0x88) = uVar1;
   pcVar6[0x90] = pcVar4[0x90];
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 8);
-  *(undefined8 *)this->m_zipCode = *(undefined8 *)param_1->m_zipCode;
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 8);
+  *(undefined8 *)this->m_zipCode = *(undefined8 *)__that->m_zipCode;
   *(undefined8 *)(this->m_zipCode + 8) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x18);
-  *(undefined8 *)(this->m_zipCode + 0x10) = *(undefined8 *)(param_1->m_zipCode + 0x10);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x18);
+  *(undefined8 *)(this->m_zipCode + 0x10) = *(undefined8 *)(__that->m_zipCode + 0x10);
   *(undefined8 *)(this->m_zipCode + 0x18) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x28);
-  *(undefined8 *)(this->m_zipCode + 0x20) = *(undefined8 *)(param_1->m_zipCode + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x28);
+  *(undefined8 *)(this->m_zipCode + 0x20) = *(undefined8 *)(__that->m_zipCode + 0x20);
   *(undefined8 *)(this->m_zipCode + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x38);
-  *(undefined8 *)(this->m_zipCode + 0x30) = *(undefined8 *)(param_1->m_zipCode + 0x30);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x38);
+  *(undefined8 *)(this->m_zipCode + 0x30) = *(undefined8 *)(__that->m_zipCode + 0x30);
   *(undefined8 *)(this->m_zipCode + 0x38) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x48);
-  *(undefined8 *)(this->m_zipCode + 0x40) = *(undefined8 *)(param_1->m_zipCode + 0x40);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x48);
+  *(undefined8 *)(this->m_zipCode + 0x40) = *(undefined8 *)(__that->m_zipCode + 0x40);
   *(undefined8 *)(this->m_zipCode + 0x48) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x58);
-  *(undefined8 *)(this->m_zipCode + 0x50) = *(undefined8 *)(param_1->m_zipCode + 0x50);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x58);
+  *(undefined8 *)(this->m_zipCode + 0x50) = *(undefined8 *)(__that->m_zipCode + 0x50);
   *(undefined8 *)(this->m_zipCode + 0x58) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x68);
-  *(undefined8 *)(this->m_zipCode + 0x60) = *(undefined8 *)(param_1->m_zipCode + 0x60);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x68);
+  *(undefined8 *)(this->m_zipCode + 0x60) = *(undefined8 *)(__that->m_zipCode + 0x60);
   *(undefined8 *)(this->m_zipCode + 0x68) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x78);
-  *(undefined8 *)(this->m_zipCode + 0x70) = *(undefined8 *)(param_1->m_zipCode + 0x70);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x78);
+  *(undefined8 *)(this->m_zipCode + 0x70) = *(undefined8 *)(__that->m_zipCode + 0x70);
   *(undefined8 *)(this->m_zipCode + 0x78) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x88);
-  *(undefined8 *)(this->m_zipCode + 0x80) = *(undefined8 *)(param_1->m_zipCode + 0x80);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x88);
+  *(undefined8 *)(this->m_zipCode + 0x80) = *(undefined8 *)(__that->m_zipCode + 0x80);
   *(undefined8 *)(this->m_zipCode + 0x88) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0x98);
-  *(undefined8 *)(this->m_zipCode + 0x90) = *(undefined8 *)(param_1->m_zipCode + 0x90);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0x98);
+  *(undefined8 *)(this->m_zipCode + 0x90) = *(undefined8 *)(__that->m_zipCode + 0x90);
   *(undefined8 *)(this->m_zipCode + 0x98) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0xa8);
-  *(undefined8 *)(this->m_zipCode + 0xa0) = *(undefined8 *)(param_1->m_zipCode + 0xa0);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0xa8);
+  *(undefined8 *)(this->m_zipCode + 0xa0) = *(undefined8 *)(__that->m_zipCode + 0xa0);
   *(undefined8 *)(this->m_zipCode + 0xa8) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_zipCode + 0xb8);
-  *(undefined8 *)(this->m_zipCode + 0xb0) = *(undefined8 *)(param_1->m_zipCode + 0xb0);
+  uVar1 = *(undefined8 *)(__that->m_zipCode + 0xb8);
+  *(undefined8 *)(this->m_zipCode + 0xb0) = *(undefined8 *)(__that->m_zipCode + 0xb0);
   *(undefined8 *)(this->m_zipCode + 0xb8) = uVar1;
-  *(undefined8 *)(this->m_zipCode + 0xc0) = *(undefined8 *)(param_1->m_zipCode + 0xc0);
-  this->m_zipCode[200] = param_1->m_zipCode[200];
-  pcVar5 = param_1->m_city;
+  *(undefined8 *)(this->m_zipCode + 0xc0) = *(undefined8 *)(__that->m_zipCode + 0xc0);
+  this->m_zipCode[200] = __that->m_zipCode[200];
+  pcVar5 = __that->m_city;
   pcVar7 = this->m_city;
   do {
     pcVar6 = pcVar7;
@@ -3828,45 +3840,45 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
   lVar8 = 8;
   pcVar6[0x90] = pcVar4[0x90];
   lVar10 = 8;
-  *(undefined2 *)this->m_country = *(undefined2 *)param_1->m_country;
-  this->m_country[2] = param_1->m_country[2];
-  uVar1 = *(undefined8 *)(param_1->m_mobile + 8);
-  uVar2 = *(undefined8 *)(param_1->m_mobile + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_mobile + 0x18);
-  *(undefined8 *)this->m_mobile = *(undefined8 *)param_1->m_mobile;
+  *(undefined2 *)this->m_country = *(undefined2 *)__that->m_country;
+  this->m_country[2] = __that->m_country[2];
+  uVar1 = *(undefined8 *)(__that->m_mobile + 8);
+  uVar2 = *(undefined8 *)(__that->m_mobile + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_mobile + 0x18);
+  *(undefined8 *)this->m_mobile = *(undefined8 *)__that->m_mobile;
   *(undefined8 *)(this->m_mobile + 8) = uVar1;
   *(undefined8 *)(this->m_mobile + 0x10) = uVar2;
   *(undefined8 *)(this->m_mobile + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_mobile + 0x28);
-  *(undefined8 *)(this->m_mobile + 0x20) = *(undefined8 *)(param_1->m_mobile + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_mobile + 0x28);
+  *(undefined8 *)(this->m_mobile + 0x20) = *(undefined8 *)(__that->m_mobile + 0x20);
   *(undefined8 *)(this->m_mobile + 0x28) = uVar1;
-  *(undefined2 *)(this->m_mobile + 0x30) = *(undefined2 *)(param_1->m_mobile + 0x30);
-  this->m_mobile[0x32] = param_1->m_mobile[0x32];
-  uVar1 = *(undefined8 *)(param_1->m_phone + 8);
-  uVar2 = *(undefined8 *)(param_1->m_phone + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_phone + 0x18);
-  *(undefined8 *)this->m_phone = *(undefined8 *)param_1->m_phone;
+  *(undefined2 *)(this->m_mobile + 0x30) = *(undefined2 *)(__that->m_mobile + 0x30);
+  this->m_mobile[0x32] = __that->m_mobile[0x32];
+  uVar1 = *(undefined8 *)(__that->m_phone + 8);
+  uVar2 = *(undefined8 *)(__that->m_phone + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_phone + 0x18);
+  *(undefined8 *)this->m_phone = *(undefined8 *)__that->m_phone;
   *(undefined8 *)(this->m_phone + 8) = uVar1;
   *(undefined8 *)(this->m_phone + 0x10) = uVar2;
   *(undefined8 *)(this->m_phone + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_phone + 0x28);
-  *(undefined8 *)(this->m_phone + 0x20) = *(undefined8 *)(param_1->m_phone + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_phone + 0x28);
+  *(undefined8 *)(this->m_phone + 0x20) = *(undefined8 *)(__that->m_phone + 0x20);
   *(undefined8 *)(this->m_phone + 0x28) = uVar1;
-  *(undefined2 *)(this->m_phone + 0x30) = *(undefined2 *)(param_1->m_phone + 0x30);
-  this->m_phone[0x32] = param_1->m_phone[0x32];
-  uVar1 = *(undefined8 *)(param_1->m_createdTime + 8);
-  *(undefined8 *)this->m_createdTime = *(undefined8 *)param_1->m_createdTime;
+  *(undefined2 *)(this->m_phone + 0x30) = *(undefined2 *)(__that->m_phone + 0x30);
+  this->m_phone[0x32] = __that->m_phone[0x32];
+  uVar1 = *(undefined8 *)(__that->m_createdTime + 8);
+  *(undefined8 *)this->m_createdTime = *(undefined8 *)__that->m_createdTime;
   *(undefined8 *)(this->m_createdTime + 8) = uVar1;
-  *(undefined4 *)(this->m_createdTime + 0x10) = *(undefined4 *)(param_1->m_createdTime + 0x10);
-  this->m_createdTime[0x14] = param_1->m_createdTime[0x14];
-  uVar1 = *(undefined8 *)(param_1->m_updatedTime + 8);
-  *(undefined8 *)this->m_updatedTime = *(undefined8 *)param_1->m_updatedTime;
+  *(undefined4 *)(this->m_createdTime + 0x10) = *(undefined4 *)(__that->m_createdTime + 0x10);
+  this->m_createdTime[0x14] = __that->m_createdTime[0x14];
+  uVar1 = *(undefined8 *)(__that->m_updatedTime + 8);
+  *(undefined8 *)this->m_updatedTime = *(undefined8 *)__that->m_updatedTime;
   *(undefined8 *)(this->m_updatedTime + 8) = uVar1;
-  *(undefined4 *)(this->m_updatedTime + 0x10) = *(undefined4 *)(param_1->m_updatedTime + 0x10);
-  this->m_updatedTime[0x14] = param_1->m_updatedTime[0x14];
+  *(undefined4 *)(this->m_updatedTime + 0x10) = *(undefined4 *)(__that->m_updatedTime + 0x10);
+  this->m_updatedTime[0x14] = __that->m_updatedTime[0x14];
   (this->m_tokens)._padding_ = (longlong)&bdUnoTokens::_vftable_;
   pcVar5 = (this->m_tokens).m_accessToken;
-  pcVar7 = (param_1->m_tokens).m_accessToken;
+  pcVar7 = (__that->m_tokens).m_accessToken;
   do {
     uVar1 = *(undefined8 *)(pcVar7 + 8);
     *(undefined8 *)pcVar5 = *(undefined8 *)pcVar7;
@@ -3896,9 +3908,9 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
     pcVar5 = pcVar5 + 0x80;
     pcVar7 = pcVar7 + 0x80;
   } while (lVar10 != 0);
-  (this->m_tokens).m_accessTokenExpiry = (param_1->m_tokens).m_accessTokenExpiry;
+  (this->m_tokens).m_accessTokenExpiry = (__that->m_tokens).m_accessTokenExpiry;
   pcVar5 = (this->m_tokens).m_refreshToken;
-  pcVar7 = (param_1->m_tokens).m_refreshToken;
+  pcVar7 = (__that->m_tokens).m_refreshToken;
   do {
     uVar1 = *(undefined8 *)(pcVar7 + 8);
     *(undefined8 *)pcVar5 = *(undefined8 *)pcVar7;
@@ -3928,8 +3940,8 @@ bdUnoAccountInfo::bdUnoAccountInfo(bdUnoAccountInfo *this,bdUnoAccountInfo *para
     pcVar5 = pcVar5 + 0x80;
     pcVar7 = pcVar7 + 0x80;
   } while (lVar8 != 0);
-  (this->m_tokens).m_refreshTokenExpiry = (param_1->m_tokens).m_refreshTokenExpiry;
-  this->m_subscriptionOptIn = param_1->m_subscriptionOptIn;
+  (this->m_tokens).m_refreshTokenExpiry = (__that->m_tokens).m_refreshTokenExpiry;
+  this->m_subscriptionOptIn = __that->m_subscriptionOptIn;
   return this;
 }
 
@@ -3962,7 +3974,7 @@ bdUpgradeAnonUnoAccRequest::~bdUpgradeAnonUnoAccRequest(bdUpgradeAnonUnoAccReque
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginResult *param_1)
+bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginResult *__that)
 
 {
   ulong64 uVar1;
@@ -3990,9 +4002,9 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
   longlong lVar23;
   longlong lVar24;
   
-  this->m_titleID = param_1->m_titleID;
+  this->m_titleID = __that->m_titleID;
   pcVar20 = this->m_platformToken;
-  lVar24 = (longlong)param_1 - (longlong)this;
+  lVar24 = (longlong)__that - (longlong)this;
   lVar21 = 0xd40;
   do {
     *pcVar20 = pcVar20[lVar24];
@@ -4000,294 +4012,294 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
     pcVar20 = pcVar20 + 2;
     lVar21 = lVar21 + -1;
   } while (lVar21 != 0);
-  this->m_IVSeed = param_1->m_IVSeed;
-  this->m_data[0] = param_1->m_data[0];
-  this->m_data[1] = param_1->m_data[1];
-  this->m_data[2] = param_1->m_data[2];
-  this->m_data[3] = param_1->m_data[3];
-  this->m_data[4] = param_1->m_data[4];
-  this->m_data[5] = param_1->m_data[5];
-  this->m_data[6] = param_1->m_data[6];
-  this->m_data[7] = param_1->m_data[7];
-  this->m_data[8] = param_1->m_data[8];
-  this->m_data[9] = param_1->m_data[9];
-  this->m_data[10] = param_1->m_data[10];
-  this->m_data[0xb] = param_1->m_data[0xb];
-  this->m_data[0xc] = param_1->m_data[0xc];
-  this->m_data[0xd] = param_1->m_data[0xd];
-  this->m_data[0xe] = param_1->m_data[0xe];
-  this->m_data[0xf] = param_1->m_data[0xf];
-  this->m_data[0x10] = param_1->m_data[0x10];
-  this->m_data[0x11] = param_1->m_data[0x11];
-  this->m_data[0x12] = param_1->m_data[0x12];
-  this->m_data[0x13] = param_1->m_data[0x13];
-  this->m_data[0x14] = param_1->m_data[0x14];
-  this->m_data[0x15] = param_1->m_data[0x15];
-  this->m_data[0x16] = param_1->m_data[0x16];
-  this->m_data[0x17] = param_1->m_data[0x17];
-  this->m_data[0x18] = param_1->m_data[0x18];
-  this->m_data[0x19] = param_1->m_data[0x19];
-  this->m_data[0x1a] = param_1->m_data[0x1a];
-  this->m_data[0x1b] = param_1->m_data[0x1b];
-  this->m_data[0x1c] = param_1->m_data[0x1c];
-  this->m_data[0x1d] = param_1->m_data[0x1d];
-  this->m_data[0x1e] = param_1->m_data[0x1e];
-  this->m_data[0x1f] = param_1->m_data[0x1f];
-  this->m_data[0x20] = param_1->m_data[0x20];
-  this->m_data[0x21] = param_1->m_data[0x21];
-  this->m_data[0x22] = param_1->m_data[0x22];
-  this->m_data[0x23] = param_1->m_data[0x23];
-  this->m_data[0x24] = param_1->m_data[0x24];
-  this->m_data[0x25] = param_1->m_data[0x25];
-  this->m_data[0x26] = param_1->m_data[0x26];
-  this->m_data[0x27] = param_1->m_data[0x27];
-  this->m_data[0x28] = param_1->m_data[0x28];
-  this->m_data[0x29] = param_1->m_data[0x29];
-  this->m_data[0x2a] = param_1->m_data[0x2a];
-  this->m_data[0x2b] = param_1->m_data[0x2b];
-  this->m_data[0x2c] = param_1->m_data[0x2c];
-  this->m_data[0x2d] = param_1->m_data[0x2d];
-  this->m_data[0x2e] = param_1->m_data[0x2e];
-  this->m_data[0x2f] = param_1->m_data[0x2f];
-  this->m_data[0x30] = param_1->m_data[0x30];
-  this->m_data[0x31] = param_1->m_data[0x31];
-  this->m_data[0x32] = param_1->m_data[0x32];
-  this->m_data[0x33] = param_1->m_data[0x33];
-  this->m_data[0x34] = param_1->m_data[0x34];
-  this->m_data[0x35] = param_1->m_data[0x35];
-  this->m_data[0x36] = param_1->m_data[0x36];
-  this->m_data[0x37] = param_1->m_data[0x37];
-  this->m_data[0x38] = param_1->m_data[0x38];
-  this->m_data[0x39] = param_1->m_data[0x39];
-  this->m_data[0x3a] = param_1->m_data[0x3a];
-  this->m_data[0x3b] = param_1->m_data[0x3b];
-  this->m_data[0x3c] = param_1->m_data[0x3c];
-  this->m_data[0x3d] = param_1->m_data[0x3d];
-  this->m_data[0x3e] = param_1->m_data[0x3e];
-  this->m_data[0x3f] = param_1->m_data[0x3f];
-  this->m_data[0x40] = param_1->m_data[0x40];
-  this->m_data[0x41] = param_1->m_data[0x41];
-  this->m_data[0x42] = param_1->m_data[0x42];
-  this->m_data[0x43] = param_1->m_data[0x43];
-  this->m_data[0x44] = param_1->m_data[0x44];
-  this->m_data[0x45] = param_1->m_data[0x45];
-  this->m_data[0x46] = param_1->m_data[0x46];
-  this->m_data[0x47] = param_1->m_data[0x47];
-  this->m_data[0x48] = param_1->m_data[0x48];
-  this->m_data[0x49] = param_1->m_data[0x49];
-  this->m_data[0x4a] = param_1->m_data[0x4a];
-  this->m_data[0x4b] = param_1->m_data[0x4b];
-  this->m_data[0x4c] = param_1->m_data[0x4c];
-  this->m_data[0x4d] = param_1->m_data[0x4d];
-  this->m_data[0x4e] = param_1->m_data[0x4e];
-  this->m_data[0x4f] = param_1->m_data[0x4f];
-  this->m_data[0x50] = param_1->m_data[0x50];
-  this->m_data[0x51] = param_1->m_data[0x51];
-  this->m_data[0x52] = param_1->m_data[0x52];
-  this->m_data[0x53] = param_1->m_data[0x53];
-  this->m_data[0x54] = param_1->m_data[0x54];
-  this->m_data[0x55] = param_1->m_data[0x55];
-  this->m_data[0x56] = param_1->m_data[0x56];
-  this->m_data[0x57] = param_1->m_data[0x57];
-  this->m_data[0x58] = param_1->m_data[0x58];
-  this->m_data[0x59] = param_1->m_data[0x59];
-  this->m_data[0x5a] = param_1->m_data[0x5a];
-  this->m_data[0x5b] = param_1->m_data[0x5b];
-  this->m_data[0x5c] = param_1->m_data[0x5c];
-  this->m_data[0x5d] = param_1->m_data[0x5d];
-  this->m_data[0x5e] = param_1->m_data[0x5e];
-  this->m_data[0x5f] = param_1->m_data[0x5f];
-  this->m_data[0x60] = param_1->m_data[0x60];
-  this->m_data[0x61] = param_1->m_data[0x61];
-  this->m_data[0x62] = param_1->m_data[0x62];
-  this->m_data[99] = param_1->m_data[99];
-  this->m_data[100] = param_1->m_data[100];
-  this->m_data[0x65] = param_1->m_data[0x65];
-  this->m_data[0x66] = param_1->m_data[0x66];
-  this->m_data[0x67] = param_1->m_data[0x67];
-  this->m_data[0x68] = param_1->m_data[0x68];
-  this->m_data[0x69] = param_1->m_data[0x69];
-  this->m_data[0x6a] = param_1->m_data[0x6a];
-  this->m_data[0x6b] = param_1->m_data[0x6b];
-  this->m_data[0x6c] = param_1->m_data[0x6c];
-  this->m_data[0x6d] = param_1->m_data[0x6d];
-  this->m_data[0x6e] = param_1->m_data[0x6e];
-  this->m_data[0x6f] = param_1->m_data[0x6f];
-  this->m_data[0x70] = param_1->m_data[0x70];
-  this->m_data[0x71] = param_1->m_data[0x71];
-  this->m_data[0x72] = param_1->m_data[0x72];
-  this->m_data[0x73] = param_1->m_data[0x73];
-  this->m_data[0x74] = param_1->m_data[0x74];
-  this->m_data[0x75] = param_1->m_data[0x75];
-  this->m_data[0x76] = param_1->m_data[0x76];
-  this->m_data[0x77] = param_1->m_data[0x77];
-  this->m_data[0x78] = param_1->m_data[0x78];
-  this->m_data[0x79] = param_1->m_data[0x79];
-  this->m_data[0x7a] = param_1->m_data[0x7a];
-  this->m_data[0x7b] = param_1->m_data[0x7b];
-  this->m_data[0x7c] = param_1->m_data[0x7c];
-  this->m_data[0x7d] = param_1->m_data[0x7d];
-  this->m_data[0x7e] = param_1->m_data[0x7e];
-  this->m_data[0x7f] = param_1->m_data[0x7f];
-  this->m_sessionKey[0] = param_1->m_sessionKey[0];
-  this->m_sessionKey[1] = param_1->m_sessionKey[1];
-  this->m_sessionKey[2] = param_1->m_sessionKey[2];
-  this->m_sessionKey[3] = param_1->m_sessionKey[3];
-  this->m_sessionKey[4] = param_1->m_sessionKey[4];
-  this->m_sessionKey[5] = param_1->m_sessionKey[5];
-  this->m_sessionKey[6] = param_1->m_sessionKey[6];
-  this->m_sessionKey[7] = param_1->m_sessionKey[7];
-  this->m_sessionKey[8] = param_1->m_sessionKey[8];
-  this->m_sessionKey[9] = param_1->m_sessionKey[9];
-  this->m_sessionKey[10] = param_1->m_sessionKey[10];
-  this->m_sessionKey[0xb] = param_1->m_sessionKey[0xb];
-  this->m_sessionKey[0xc] = param_1->m_sessionKey[0xc];
-  this->m_sessionKey[0xd] = param_1->m_sessionKey[0xd];
-  this->m_sessionKey[0xe] = param_1->m_sessionKey[0xe];
-  this->m_sessionKey[0xf] = param_1->m_sessionKey[0xf];
-  this->m_sessionKey[0x10] = param_1->m_sessionKey[0x10];
-  this->m_sessionKey[0x11] = param_1->m_sessionKey[0x11];
-  this->m_sessionKey[0x12] = param_1->m_sessionKey[0x12];
-  this->m_sessionKey[0x13] = param_1->m_sessionKey[0x13];
-  this->m_sessionKey[0x14] = param_1->m_sessionKey[0x14];
-  this->m_sessionKey[0x15] = param_1->m_sessionKey[0x15];
-  this->m_sessionKey[0x16] = param_1->m_sessionKey[0x16];
-  this->m_sessionKey[0x17] = param_1->m_sessionKey[0x17];
-  this->m_clientID[0] = param_1->m_clientID[0];
-  this->m_clientID[1] = param_1->m_clientID[1];
-  this->m_clientID[2] = param_1->m_clientID[2];
-  this->m_clientID[3] = param_1->m_clientID[3];
-  this->m_clientID[4] = param_1->m_clientID[4];
-  this->m_clientID[5] = param_1->m_clientID[5];
-  this->m_clientID[6] = param_1->m_clientID[6];
-  this->m_clientID[7] = param_1->m_clientID[7];
-  this->m_clientID[8] = param_1->m_clientID[8];
-  this->m_clientID[9] = param_1->m_clientID[9];
-  this->m_clientID[10] = param_1->m_clientID[10];
-  this->m_clientID[0xb] = param_1->m_clientID[0xb];
-  this->m_clientID[0xc] = param_1->m_clientID[0xc];
-  this->m_clientID[0xd] = param_1->m_clientID[0xd];
-  this->m_clientID[0xe] = param_1->m_clientID[0xe];
-  this->m_clientID[0xf] = param_1->m_clientID[0xf];
-  this->m_clientID[0x10] = param_1->m_clientID[0x10];
-  this->m_clientID[0x11] = param_1->m_clientID[0x11];
-  this->m_clientID[0x12] = param_1->m_clientID[0x12];
-  this->m_clientID[0x13] = param_1->m_clientID[0x13];
-  this->m_clientID[0x14] = param_1->m_clientID[0x14];
-  this->m_clientID[0x15] = param_1->m_clientID[0x15];
-  this->m_clientID[0x16] = param_1->m_clientID[0x16];
-  this->m_clientID[0x17] = param_1->m_clientID[0x17];
-  this->m_clientID[0x18] = param_1->m_clientID[0x18];
-  this->m_clientID[0x19] = param_1->m_clientID[0x19];
-  this->m_clientID[0x1a] = param_1->m_clientID[0x1a];
-  this->m_clientID[0x1b] = param_1->m_clientID[0x1b];
-  this->m_clientID[0x1c] = param_1->m_clientID[0x1c];
-  this->m_clientID[0x1d] = param_1->m_clientID[0x1d];
-  this->m_clientID[0x1e] = param_1->m_clientID[0x1e];
-  this->m_clientID[0x1f] = param_1->m_clientID[0x1f];
-  this->m_clientID[0x20] = param_1->m_clientID[0x20];
-  this->m_clientID[0x21] = param_1->m_clientID[0x21];
-  this->m_clientID[0x22] = param_1->m_clientID[0x22];
-  this->m_clientID[0x23] = param_1->m_clientID[0x23];
-  this->m_clientID[0x24] = param_1->m_clientID[0x24];
-  this->m_clientID[0x25] = param_1->m_clientID[0x25];
-  this->m_clientID[0x26] = param_1->m_clientID[0x26];
-  this->m_clientID[0x27] = param_1->m_clientID[0x27];
-  this->m_clientID[0x28] = param_1->m_clientID[0x28];
-  this->m_clientID[0x29] = param_1->m_clientID[0x29];
-  this->m_clientID[0x2a] = param_1->m_clientID[0x2a];
-  this->m_clientID[0x2b] = param_1->m_clientID[0x2b];
-  this->m_clientID[0x2c] = param_1->m_clientID[0x2c];
-  this->m_clientID[0x2d] = param_1->m_clientID[0x2d];
-  this->m_clientID[0x2e] = param_1->m_clientID[0x2e];
-  this->m_clientID[0x2f] = param_1->m_clientID[0x2f];
-  this->m_clientID[0x30] = param_1->m_clientID[0x30];
-  this->m_clientID[0x31] = param_1->m_clientID[0x31];
-  this->m_clientID[0x32] = param_1->m_clientID[0x32];
-  this->m_clientID[0x33] = param_1->m_clientID[0x33];
-  this->m_clientID[0x34] = param_1->m_clientID[0x34];
-  this->m_clientID[0x35] = param_1->m_clientID[0x35];
-  this->m_clientID[0x36] = param_1->m_clientID[0x36];
-  this->m_clientID[0x37] = param_1->m_clientID[0x37];
-  this->m_clientID[0x38] = param_1->m_clientID[0x38];
-  this->m_clientID[0x39] = param_1->m_clientID[0x39];
-  this->m_clientID[0x3a] = param_1->m_clientID[0x3a];
-  this->m_clientID[0x3b] = param_1->m_clientID[0x3b];
-  this->m_clientID[0x3c] = param_1->m_clientID[0x3c];
-  this->m_clientID[0x3d] = param_1->m_clientID[0x3d];
-  this->m_clientID[0x3e] = param_1->m_clientID[0x3e];
-  this->m_clientID[0x3f] = param_1->m_clientID[0x3f];
-  bdUserAccountID::operator=(&this->m_userAccount,&param_1->m_userAccount);
-  this->m_firstPartyUsername[0] = param_1->m_firstPartyUsername[0];
-  this->m_firstPartyUsername[1] = param_1->m_firstPartyUsername[1];
-  this->m_firstPartyUsername[2] = param_1->m_firstPartyUsername[2];
-  this->m_firstPartyUsername[3] = param_1->m_firstPartyUsername[3];
-  this->m_firstPartyUsername[4] = param_1->m_firstPartyUsername[4];
-  this->m_firstPartyUsername[5] = param_1->m_firstPartyUsername[5];
-  this->m_firstPartyUsername[6] = param_1->m_firstPartyUsername[6];
-  this->m_firstPartyUsername[7] = param_1->m_firstPartyUsername[7];
-  this->m_firstPartyUsername[8] = param_1->m_firstPartyUsername[8];
-  this->m_firstPartyUsername[9] = param_1->m_firstPartyUsername[9];
-  this->m_firstPartyUsername[10] = param_1->m_firstPartyUsername[10];
-  this->m_firstPartyUsername[0xb] = param_1->m_firstPartyUsername[0xb];
-  this->m_firstPartyUsername[0xc] = param_1->m_firstPartyUsername[0xc];
-  this->m_firstPartyUsername[0xd] = param_1->m_firstPartyUsername[0xd];
-  this->m_firstPartyUsername[0xe] = param_1->m_firstPartyUsername[0xe];
-  this->m_firstPartyUsername[0xf] = param_1->m_firstPartyUsername[0xf];
-  this->m_firstPartyUsername[0x10] = param_1->m_firstPartyUsername[0x10];
-  this->m_firstPartyUsername[0x11] = param_1->m_firstPartyUsername[0x11];
-  this->m_firstPartyUsername[0x12] = param_1->m_firstPartyUsername[0x12];
-  this->m_firstPartyUsername[0x13] = param_1->m_firstPartyUsername[0x13];
-  this->m_firstPartyUsername[0x14] = param_1->m_firstPartyUsername[0x14];
-  this->m_firstPartyUsername[0x15] = param_1->m_firstPartyUsername[0x15];
-  this->m_firstPartyUsername[0x16] = param_1->m_firstPartyUsername[0x16];
-  this->m_firstPartyUsername[0x17] = param_1->m_firstPartyUsername[0x17];
-  this->m_firstPartyUsername[0x18] = param_1->m_firstPartyUsername[0x18];
-  this->m_firstPartyUsername[0x19] = param_1->m_firstPartyUsername[0x19];
-  this->m_firstPartyUsername[0x1a] = param_1->m_firstPartyUsername[0x1a];
-  this->m_firstPartyUsername[0x1b] = param_1->m_firstPartyUsername[0x1b];
-  this->m_firstPartyUsername[0x1c] = param_1->m_firstPartyUsername[0x1c];
-  this->m_firstPartyUsername[0x1d] = param_1->m_firstPartyUsername[0x1d];
-  this->m_firstPartyUsername[0x1e] = param_1->m_firstPartyUsername[0x1e];
-  this->m_firstPartyUsername[0x1f] = param_1->m_firstPartyUsername[0x1f];
-  this->m_firstPartyUsername[0x20] = param_1->m_firstPartyUsername[0x20];
-  this->m_firstPartyUsername[0x21] = param_1->m_firstPartyUsername[0x21];
-  this->m_firstPartyUsername[0x22] = param_1->m_firstPartyUsername[0x22];
-  this->m_firstPartyUsername[0x23] = param_1->m_firstPartyUsername[0x23];
-  this->m_firstPartyUsername[0x24] = param_1->m_firstPartyUsername[0x24];
-  this->m_firstPartyUsername[0x25] = param_1->m_firstPartyUsername[0x25];
-  this->m_firstPartyUsername[0x26] = param_1->m_firstPartyUsername[0x26];
-  this->m_firstPartyUsername[0x27] = param_1->m_firstPartyUsername[0x27];
-  this->m_firstPartyUsername[0x28] = param_1->m_firstPartyUsername[0x28];
-  this->m_firstPartyUsername[0x29] = param_1->m_firstPartyUsername[0x29];
-  this->m_firstPartyUsername[0x2a] = param_1->m_firstPartyUsername[0x2a];
-  this->m_firstPartyUsername[0x2b] = param_1->m_firstPartyUsername[0x2b];
-  this->m_firstPartyUsername[0x2c] = param_1->m_firstPartyUsername[0x2c];
-  this->m_firstPartyUsername[0x2d] = param_1->m_firstPartyUsername[0x2d];
-  this->m_firstPartyUsername[0x2e] = param_1->m_firstPartyUsername[0x2e];
-  this->m_firstPartyUsername[0x2f] = param_1->m_firstPartyUsername[0x2f];
-  this->m_firstPartyUsername[0x30] = param_1->m_firstPartyUsername[0x30];
-  this->m_firstPartyUsername[0x31] = param_1->m_firstPartyUsername[0x31];
-  this->m_firstPartyUsername[0x32] = param_1->m_firstPartyUsername[0x32];
-  this->m_firstPartyUsername[0x33] = param_1->m_firstPartyUsername[0x33];
-  this->m_firstPartyUsername[0x34] = param_1->m_firstPartyUsername[0x34];
-  this->m_firstPartyUsername[0x35] = param_1->m_firstPartyUsername[0x35];
-  this->m_firstPartyUsername[0x36] = param_1->m_firstPartyUsername[0x36];
-  this->m_firstPartyUsername[0x37] = param_1->m_firstPartyUsername[0x37];
-  this->m_firstPartyUsername[0x38] = param_1->m_firstPartyUsername[0x38];
-  this->m_firstPartyUsername[0x39] = param_1->m_firstPartyUsername[0x39];
-  this->m_firstPartyUsername[0x3a] = param_1->m_firstPartyUsername[0x3a];
-  this->m_firstPartyUsername[0x3b] = param_1->m_firstPartyUsername[0x3b];
-  this->m_firstPartyUsername[0x3c] = param_1->m_firstPartyUsername[0x3c];
-  this->m_firstPartyUsername[0x3d] = param_1->m_firstPartyUsername[0x3d];
-  this->m_firstPartyUsername[0x3e] = param_1->m_firstPartyUsername[0x3e];
-  this->m_firstPartyUsername[0x3f] = param_1->m_firstPartyUsername[0x3f];
-  this->m_firstPartyUserID = param_1->m_firstPartyUserID;
+  this->m_IVSeed = __that->m_IVSeed;
+  this->m_data[0] = __that->m_data[0];
+  this->m_data[1] = __that->m_data[1];
+  this->m_data[2] = __that->m_data[2];
+  this->m_data[3] = __that->m_data[3];
+  this->m_data[4] = __that->m_data[4];
+  this->m_data[5] = __that->m_data[5];
+  this->m_data[6] = __that->m_data[6];
+  this->m_data[7] = __that->m_data[7];
+  this->m_data[8] = __that->m_data[8];
+  this->m_data[9] = __that->m_data[9];
+  this->m_data[10] = __that->m_data[10];
+  this->m_data[0xb] = __that->m_data[0xb];
+  this->m_data[0xc] = __that->m_data[0xc];
+  this->m_data[0xd] = __that->m_data[0xd];
+  this->m_data[0xe] = __that->m_data[0xe];
+  this->m_data[0xf] = __that->m_data[0xf];
+  this->m_data[0x10] = __that->m_data[0x10];
+  this->m_data[0x11] = __that->m_data[0x11];
+  this->m_data[0x12] = __that->m_data[0x12];
+  this->m_data[0x13] = __that->m_data[0x13];
+  this->m_data[0x14] = __that->m_data[0x14];
+  this->m_data[0x15] = __that->m_data[0x15];
+  this->m_data[0x16] = __that->m_data[0x16];
+  this->m_data[0x17] = __that->m_data[0x17];
+  this->m_data[0x18] = __that->m_data[0x18];
+  this->m_data[0x19] = __that->m_data[0x19];
+  this->m_data[0x1a] = __that->m_data[0x1a];
+  this->m_data[0x1b] = __that->m_data[0x1b];
+  this->m_data[0x1c] = __that->m_data[0x1c];
+  this->m_data[0x1d] = __that->m_data[0x1d];
+  this->m_data[0x1e] = __that->m_data[0x1e];
+  this->m_data[0x1f] = __that->m_data[0x1f];
+  this->m_data[0x20] = __that->m_data[0x20];
+  this->m_data[0x21] = __that->m_data[0x21];
+  this->m_data[0x22] = __that->m_data[0x22];
+  this->m_data[0x23] = __that->m_data[0x23];
+  this->m_data[0x24] = __that->m_data[0x24];
+  this->m_data[0x25] = __that->m_data[0x25];
+  this->m_data[0x26] = __that->m_data[0x26];
+  this->m_data[0x27] = __that->m_data[0x27];
+  this->m_data[0x28] = __that->m_data[0x28];
+  this->m_data[0x29] = __that->m_data[0x29];
+  this->m_data[0x2a] = __that->m_data[0x2a];
+  this->m_data[0x2b] = __that->m_data[0x2b];
+  this->m_data[0x2c] = __that->m_data[0x2c];
+  this->m_data[0x2d] = __that->m_data[0x2d];
+  this->m_data[0x2e] = __that->m_data[0x2e];
+  this->m_data[0x2f] = __that->m_data[0x2f];
+  this->m_data[0x30] = __that->m_data[0x30];
+  this->m_data[0x31] = __that->m_data[0x31];
+  this->m_data[0x32] = __that->m_data[0x32];
+  this->m_data[0x33] = __that->m_data[0x33];
+  this->m_data[0x34] = __that->m_data[0x34];
+  this->m_data[0x35] = __that->m_data[0x35];
+  this->m_data[0x36] = __that->m_data[0x36];
+  this->m_data[0x37] = __that->m_data[0x37];
+  this->m_data[0x38] = __that->m_data[0x38];
+  this->m_data[0x39] = __that->m_data[0x39];
+  this->m_data[0x3a] = __that->m_data[0x3a];
+  this->m_data[0x3b] = __that->m_data[0x3b];
+  this->m_data[0x3c] = __that->m_data[0x3c];
+  this->m_data[0x3d] = __that->m_data[0x3d];
+  this->m_data[0x3e] = __that->m_data[0x3e];
+  this->m_data[0x3f] = __that->m_data[0x3f];
+  this->m_data[0x40] = __that->m_data[0x40];
+  this->m_data[0x41] = __that->m_data[0x41];
+  this->m_data[0x42] = __that->m_data[0x42];
+  this->m_data[0x43] = __that->m_data[0x43];
+  this->m_data[0x44] = __that->m_data[0x44];
+  this->m_data[0x45] = __that->m_data[0x45];
+  this->m_data[0x46] = __that->m_data[0x46];
+  this->m_data[0x47] = __that->m_data[0x47];
+  this->m_data[0x48] = __that->m_data[0x48];
+  this->m_data[0x49] = __that->m_data[0x49];
+  this->m_data[0x4a] = __that->m_data[0x4a];
+  this->m_data[0x4b] = __that->m_data[0x4b];
+  this->m_data[0x4c] = __that->m_data[0x4c];
+  this->m_data[0x4d] = __that->m_data[0x4d];
+  this->m_data[0x4e] = __that->m_data[0x4e];
+  this->m_data[0x4f] = __that->m_data[0x4f];
+  this->m_data[0x50] = __that->m_data[0x50];
+  this->m_data[0x51] = __that->m_data[0x51];
+  this->m_data[0x52] = __that->m_data[0x52];
+  this->m_data[0x53] = __that->m_data[0x53];
+  this->m_data[0x54] = __that->m_data[0x54];
+  this->m_data[0x55] = __that->m_data[0x55];
+  this->m_data[0x56] = __that->m_data[0x56];
+  this->m_data[0x57] = __that->m_data[0x57];
+  this->m_data[0x58] = __that->m_data[0x58];
+  this->m_data[0x59] = __that->m_data[0x59];
+  this->m_data[0x5a] = __that->m_data[0x5a];
+  this->m_data[0x5b] = __that->m_data[0x5b];
+  this->m_data[0x5c] = __that->m_data[0x5c];
+  this->m_data[0x5d] = __that->m_data[0x5d];
+  this->m_data[0x5e] = __that->m_data[0x5e];
+  this->m_data[0x5f] = __that->m_data[0x5f];
+  this->m_data[0x60] = __that->m_data[0x60];
+  this->m_data[0x61] = __that->m_data[0x61];
+  this->m_data[0x62] = __that->m_data[0x62];
+  this->m_data[99] = __that->m_data[99];
+  this->m_data[100] = __that->m_data[100];
+  this->m_data[0x65] = __that->m_data[0x65];
+  this->m_data[0x66] = __that->m_data[0x66];
+  this->m_data[0x67] = __that->m_data[0x67];
+  this->m_data[0x68] = __that->m_data[0x68];
+  this->m_data[0x69] = __that->m_data[0x69];
+  this->m_data[0x6a] = __that->m_data[0x6a];
+  this->m_data[0x6b] = __that->m_data[0x6b];
+  this->m_data[0x6c] = __that->m_data[0x6c];
+  this->m_data[0x6d] = __that->m_data[0x6d];
+  this->m_data[0x6e] = __that->m_data[0x6e];
+  this->m_data[0x6f] = __that->m_data[0x6f];
+  this->m_data[0x70] = __that->m_data[0x70];
+  this->m_data[0x71] = __that->m_data[0x71];
+  this->m_data[0x72] = __that->m_data[0x72];
+  this->m_data[0x73] = __that->m_data[0x73];
+  this->m_data[0x74] = __that->m_data[0x74];
+  this->m_data[0x75] = __that->m_data[0x75];
+  this->m_data[0x76] = __that->m_data[0x76];
+  this->m_data[0x77] = __that->m_data[0x77];
+  this->m_data[0x78] = __that->m_data[0x78];
+  this->m_data[0x79] = __that->m_data[0x79];
+  this->m_data[0x7a] = __that->m_data[0x7a];
+  this->m_data[0x7b] = __that->m_data[0x7b];
+  this->m_data[0x7c] = __that->m_data[0x7c];
+  this->m_data[0x7d] = __that->m_data[0x7d];
+  this->m_data[0x7e] = __that->m_data[0x7e];
+  this->m_data[0x7f] = __that->m_data[0x7f];
+  this->m_sessionKey[0] = __that->m_sessionKey[0];
+  this->m_sessionKey[1] = __that->m_sessionKey[1];
+  this->m_sessionKey[2] = __that->m_sessionKey[2];
+  this->m_sessionKey[3] = __that->m_sessionKey[3];
+  this->m_sessionKey[4] = __that->m_sessionKey[4];
+  this->m_sessionKey[5] = __that->m_sessionKey[5];
+  this->m_sessionKey[6] = __that->m_sessionKey[6];
+  this->m_sessionKey[7] = __that->m_sessionKey[7];
+  this->m_sessionKey[8] = __that->m_sessionKey[8];
+  this->m_sessionKey[9] = __that->m_sessionKey[9];
+  this->m_sessionKey[10] = __that->m_sessionKey[10];
+  this->m_sessionKey[0xb] = __that->m_sessionKey[0xb];
+  this->m_sessionKey[0xc] = __that->m_sessionKey[0xc];
+  this->m_sessionKey[0xd] = __that->m_sessionKey[0xd];
+  this->m_sessionKey[0xe] = __that->m_sessionKey[0xe];
+  this->m_sessionKey[0xf] = __that->m_sessionKey[0xf];
+  this->m_sessionKey[0x10] = __that->m_sessionKey[0x10];
+  this->m_sessionKey[0x11] = __that->m_sessionKey[0x11];
+  this->m_sessionKey[0x12] = __that->m_sessionKey[0x12];
+  this->m_sessionKey[0x13] = __that->m_sessionKey[0x13];
+  this->m_sessionKey[0x14] = __that->m_sessionKey[0x14];
+  this->m_sessionKey[0x15] = __that->m_sessionKey[0x15];
+  this->m_sessionKey[0x16] = __that->m_sessionKey[0x16];
+  this->m_sessionKey[0x17] = __that->m_sessionKey[0x17];
+  this->m_clientID[0] = __that->m_clientID[0];
+  this->m_clientID[1] = __that->m_clientID[1];
+  this->m_clientID[2] = __that->m_clientID[2];
+  this->m_clientID[3] = __that->m_clientID[3];
+  this->m_clientID[4] = __that->m_clientID[4];
+  this->m_clientID[5] = __that->m_clientID[5];
+  this->m_clientID[6] = __that->m_clientID[6];
+  this->m_clientID[7] = __that->m_clientID[7];
+  this->m_clientID[8] = __that->m_clientID[8];
+  this->m_clientID[9] = __that->m_clientID[9];
+  this->m_clientID[10] = __that->m_clientID[10];
+  this->m_clientID[0xb] = __that->m_clientID[0xb];
+  this->m_clientID[0xc] = __that->m_clientID[0xc];
+  this->m_clientID[0xd] = __that->m_clientID[0xd];
+  this->m_clientID[0xe] = __that->m_clientID[0xe];
+  this->m_clientID[0xf] = __that->m_clientID[0xf];
+  this->m_clientID[0x10] = __that->m_clientID[0x10];
+  this->m_clientID[0x11] = __that->m_clientID[0x11];
+  this->m_clientID[0x12] = __that->m_clientID[0x12];
+  this->m_clientID[0x13] = __that->m_clientID[0x13];
+  this->m_clientID[0x14] = __that->m_clientID[0x14];
+  this->m_clientID[0x15] = __that->m_clientID[0x15];
+  this->m_clientID[0x16] = __that->m_clientID[0x16];
+  this->m_clientID[0x17] = __that->m_clientID[0x17];
+  this->m_clientID[0x18] = __that->m_clientID[0x18];
+  this->m_clientID[0x19] = __that->m_clientID[0x19];
+  this->m_clientID[0x1a] = __that->m_clientID[0x1a];
+  this->m_clientID[0x1b] = __that->m_clientID[0x1b];
+  this->m_clientID[0x1c] = __that->m_clientID[0x1c];
+  this->m_clientID[0x1d] = __that->m_clientID[0x1d];
+  this->m_clientID[0x1e] = __that->m_clientID[0x1e];
+  this->m_clientID[0x1f] = __that->m_clientID[0x1f];
+  this->m_clientID[0x20] = __that->m_clientID[0x20];
+  this->m_clientID[0x21] = __that->m_clientID[0x21];
+  this->m_clientID[0x22] = __that->m_clientID[0x22];
+  this->m_clientID[0x23] = __that->m_clientID[0x23];
+  this->m_clientID[0x24] = __that->m_clientID[0x24];
+  this->m_clientID[0x25] = __that->m_clientID[0x25];
+  this->m_clientID[0x26] = __that->m_clientID[0x26];
+  this->m_clientID[0x27] = __that->m_clientID[0x27];
+  this->m_clientID[0x28] = __that->m_clientID[0x28];
+  this->m_clientID[0x29] = __that->m_clientID[0x29];
+  this->m_clientID[0x2a] = __that->m_clientID[0x2a];
+  this->m_clientID[0x2b] = __that->m_clientID[0x2b];
+  this->m_clientID[0x2c] = __that->m_clientID[0x2c];
+  this->m_clientID[0x2d] = __that->m_clientID[0x2d];
+  this->m_clientID[0x2e] = __that->m_clientID[0x2e];
+  this->m_clientID[0x2f] = __that->m_clientID[0x2f];
+  this->m_clientID[0x30] = __that->m_clientID[0x30];
+  this->m_clientID[0x31] = __that->m_clientID[0x31];
+  this->m_clientID[0x32] = __that->m_clientID[0x32];
+  this->m_clientID[0x33] = __that->m_clientID[0x33];
+  this->m_clientID[0x34] = __that->m_clientID[0x34];
+  this->m_clientID[0x35] = __that->m_clientID[0x35];
+  this->m_clientID[0x36] = __that->m_clientID[0x36];
+  this->m_clientID[0x37] = __that->m_clientID[0x37];
+  this->m_clientID[0x38] = __that->m_clientID[0x38];
+  this->m_clientID[0x39] = __that->m_clientID[0x39];
+  this->m_clientID[0x3a] = __that->m_clientID[0x3a];
+  this->m_clientID[0x3b] = __that->m_clientID[0x3b];
+  this->m_clientID[0x3c] = __that->m_clientID[0x3c];
+  this->m_clientID[0x3d] = __that->m_clientID[0x3d];
+  this->m_clientID[0x3e] = __that->m_clientID[0x3e];
+  this->m_clientID[0x3f] = __that->m_clientID[0x3f];
+  bdUserAccountID::operator=(&this->m_userAccount,&__that->m_userAccount);
+  this->m_firstPartyUsername[0] = __that->m_firstPartyUsername[0];
+  this->m_firstPartyUsername[1] = __that->m_firstPartyUsername[1];
+  this->m_firstPartyUsername[2] = __that->m_firstPartyUsername[2];
+  this->m_firstPartyUsername[3] = __that->m_firstPartyUsername[3];
+  this->m_firstPartyUsername[4] = __that->m_firstPartyUsername[4];
+  this->m_firstPartyUsername[5] = __that->m_firstPartyUsername[5];
+  this->m_firstPartyUsername[6] = __that->m_firstPartyUsername[6];
+  this->m_firstPartyUsername[7] = __that->m_firstPartyUsername[7];
+  this->m_firstPartyUsername[8] = __that->m_firstPartyUsername[8];
+  this->m_firstPartyUsername[9] = __that->m_firstPartyUsername[9];
+  this->m_firstPartyUsername[10] = __that->m_firstPartyUsername[10];
+  this->m_firstPartyUsername[0xb] = __that->m_firstPartyUsername[0xb];
+  this->m_firstPartyUsername[0xc] = __that->m_firstPartyUsername[0xc];
+  this->m_firstPartyUsername[0xd] = __that->m_firstPartyUsername[0xd];
+  this->m_firstPartyUsername[0xe] = __that->m_firstPartyUsername[0xe];
+  this->m_firstPartyUsername[0xf] = __that->m_firstPartyUsername[0xf];
+  this->m_firstPartyUsername[0x10] = __that->m_firstPartyUsername[0x10];
+  this->m_firstPartyUsername[0x11] = __that->m_firstPartyUsername[0x11];
+  this->m_firstPartyUsername[0x12] = __that->m_firstPartyUsername[0x12];
+  this->m_firstPartyUsername[0x13] = __that->m_firstPartyUsername[0x13];
+  this->m_firstPartyUsername[0x14] = __that->m_firstPartyUsername[0x14];
+  this->m_firstPartyUsername[0x15] = __that->m_firstPartyUsername[0x15];
+  this->m_firstPartyUsername[0x16] = __that->m_firstPartyUsername[0x16];
+  this->m_firstPartyUsername[0x17] = __that->m_firstPartyUsername[0x17];
+  this->m_firstPartyUsername[0x18] = __that->m_firstPartyUsername[0x18];
+  this->m_firstPartyUsername[0x19] = __that->m_firstPartyUsername[0x19];
+  this->m_firstPartyUsername[0x1a] = __that->m_firstPartyUsername[0x1a];
+  this->m_firstPartyUsername[0x1b] = __that->m_firstPartyUsername[0x1b];
+  this->m_firstPartyUsername[0x1c] = __that->m_firstPartyUsername[0x1c];
+  this->m_firstPartyUsername[0x1d] = __that->m_firstPartyUsername[0x1d];
+  this->m_firstPartyUsername[0x1e] = __that->m_firstPartyUsername[0x1e];
+  this->m_firstPartyUsername[0x1f] = __that->m_firstPartyUsername[0x1f];
+  this->m_firstPartyUsername[0x20] = __that->m_firstPartyUsername[0x20];
+  this->m_firstPartyUsername[0x21] = __that->m_firstPartyUsername[0x21];
+  this->m_firstPartyUsername[0x22] = __that->m_firstPartyUsername[0x22];
+  this->m_firstPartyUsername[0x23] = __that->m_firstPartyUsername[0x23];
+  this->m_firstPartyUsername[0x24] = __that->m_firstPartyUsername[0x24];
+  this->m_firstPartyUsername[0x25] = __that->m_firstPartyUsername[0x25];
+  this->m_firstPartyUsername[0x26] = __that->m_firstPartyUsername[0x26];
+  this->m_firstPartyUsername[0x27] = __that->m_firstPartyUsername[0x27];
+  this->m_firstPartyUsername[0x28] = __that->m_firstPartyUsername[0x28];
+  this->m_firstPartyUsername[0x29] = __that->m_firstPartyUsername[0x29];
+  this->m_firstPartyUsername[0x2a] = __that->m_firstPartyUsername[0x2a];
+  this->m_firstPartyUsername[0x2b] = __that->m_firstPartyUsername[0x2b];
+  this->m_firstPartyUsername[0x2c] = __that->m_firstPartyUsername[0x2c];
+  this->m_firstPartyUsername[0x2d] = __that->m_firstPartyUsername[0x2d];
+  this->m_firstPartyUsername[0x2e] = __that->m_firstPartyUsername[0x2e];
+  this->m_firstPartyUsername[0x2f] = __that->m_firstPartyUsername[0x2f];
+  this->m_firstPartyUsername[0x30] = __that->m_firstPartyUsername[0x30];
+  this->m_firstPartyUsername[0x31] = __that->m_firstPartyUsername[0x31];
+  this->m_firstPartyUsername[0x32] = __that->m_firstPartyUsername[0x32];
+  this->m_firstPartyUsername[0x33] = __that->m_firstPartyUsername[0x33];
+  this->m_firstPartyUsername[0x34] = __that->m_firstPartyUsername[0x34];
+  this->m_firstPartyUsername[0x35] = __that->m_firstPartyUsername[0x35];
+  this->m_firstPartyUsername[0x36] = __that->m_firstPartyUsername[0x36];
+  this->m_firstPartyUsername[0x37] = __that->m_firstPartyUsername[0x37];
+  this->m_firstPartyUsername[0x38] = __that->m_firstPartyUsername[0x38];
+  this->m_firstPartyUsername[0x39] = __that->m_firstPartyUsername[0x39];
+  this->m_firstPartyUsername[0x3a] = __that->m_firstPartyUsername[0x3a];
+  this->m_firstPartyUsername[0x3b] = __that->m_firstPartyUsername[0x3b];
+  this->m_firstPartyUsername[0x3c] = __that->m_firstPartyUsername[0x3c];
+  this->m_firstPartyUsername[0x3d] = __that->m_firstPartyUsername[0x3d];
+  this->m_firstPartyUsername[0x3e] = __that->m_firstPartyUsername[0x3e];
+  this->m_firstPartyUsername[0x3f] = __that->m_firstPartyUsername[0x3f];
+  this->m_firstPartyUserID = __that->m_firstPartyUserID;
   lVar21 = 0x800;
   (this->m_umbrellaAccount).m_accessInfo.m_umbrellaID =
-       (param_1->m_umbrellaAccount).m_accessInfo.m_umbrellaID;
+       (__that->m_umbrellaAccount).m_accessInfo.m_umbrellaID;
   pcVar20 = (this->m_umbrellaAccount).m_accessInfo.m_accessToken;
-  lVar22 = (longlong)param_1 + (0x1bf8 - (longlong)&(this->m_umbrellaAccount).m_accessInfo);
+  lVar22 = (longlong)__that + (0x1bf8 - (longlong)&(this->m_umbrellaAccount).m_accessInfo);
   do {
     *pcVar20 = pcVar20[lVar22];
     pcVar20[1] = pcVar20[lVar22 + 1];
@@ -4295,9 +4307,9 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
     lVar21 = lVar21 + -1;
   } while (lVar21 != 0);
   (this->m_umbrellaAccount).m_accessInfo.m_tokenExpiry =
-       (param_1->m_umbrellaAccount).m_accessInfo.m_tokenExpiry;
-  lVar21 = (longlong)param_1 + (0x1bf0 - (longlong)&this->m_umbrellaAccount);
-  (this->m_umbrellaAccount).m_numLinkedAccounts = (param_1->m_umbrellaAccount).m_numLinkedAccounts;
+       (__that->m_umbrellaAccount).m_accessInfo.m_tokenExpiry;
+  lVar21 = (longlong)__that + (0x1bf0 - (longlong)&this->m_umbrellaAccount);
+  (this->m_umbrellaAccount).m_numLinkedAccounts = (__that->m_umbrellaAccount).m_numLinkedAccounts;
   pbVar18 = &(this->m_umbrellaAccount).m_linkedAccounts[0].m_authorized;
   lVar22 = 0x10;
   do {
@@ -4325,16 +4337,16 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
     pbVar18 = pbVar18 + 0x120;
     lVar22 = lVar22 + -1;
   } while (lVar22 != 0);
-  bdUmbrellaCrossplayAccount::operator=(&this->m_crossplayAccount,&param_1->m_crossplayAccount);
-  this->m_authTransactionId = param_1->m_authTransactionId;
-  uVar5 = (param_1->m_authTicket).m_type;
-  uVar6 = *(undefined3 *)&(param_1->m_authTicket).field_0x5;
-  uVar7 = (param_1->m_authTicket).m_titleID;
-  uVar8 = (param_1->m_authTicket).m_timeIssued;
-  uVar9 = (param_1->m_authTicket).m_timeExpires;
-  uVar10 = *(undefined4 *)&(param_1->m_authTicket).field_0x14;
-  uVar1 = (param_1->m_authTicket).m_licenseID;
-  (this->m_authTicket).m_magicNumber = (param_1->m_authTicket).m_magicNumber;
+  bdUmbrellaCrossplayAccount::operator=(&this->m_crossplayAccount,&__that->m_crossplayAccount);
+  this->m_authTransactionId = __that->m_authTransactionId;
+  uVar5 = (__that->m_authTicket).m_type;
+  uVar6 = *(undefined3 *)&(__that->m_authTicket).field_0x5;
+  uVar7 = (__that->m_authTicket).m_titleID;
+  uVar8 = (__that->m_authTicket).m_timeIssued;
+  uVar9 = (__that->m_authTicket).m_timeExpires;
+  uVar10 = *(undefined4 *)&(__that->m_authTicket).field_0x14;
+  uVar1 = (__that->m_authTicket).m_licenseID;
+  (this->m_authTicket).m_magicNumber = (__that->m_authTicket).m_magicNumber;
   (this->m_authTicket).m_type = uVar5;
   *(undefined3 *)&(this->m_authTicket).field_0x5 = uVar6;
   (this->m_authTicket).m_titleID = uVar7;
@@ -4342,38 +4354,37 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
   (this->m_authTicket).m_timeExpires = uVar9;
   *(undefined4 *)&(this->m_authTicket).field_0x14 = uVar10;
   (this->m_authTicket).m_licenseID = uVar1;
-  uVar2 = *(undefined8 *)(param_1->m_authTicket).m_username;
-  uVar3 = *(undefined8 *)((param_1->m_authTicket).m_username + 8);
-  uVar4 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x10);
-  (this->m_authTicket).m_userID = (param_1->m_authTicket).m_userID;
+  uVar2 = *(undefined8 *)(__that->m_authTicket).m_username;
+  uVar3 = *(undefined8 *)((__that->m_authTicket).m_username + 8);
+  uVar4 = *(undefined8 *)((__that->m_authTicket).m_username + 0x10);
+  (this->m_authTicket).m_userID = (__that->m_authTicket).m_userID;
   *(undefined8 *)(this->m_authTicket).m_username = uVar2;
   *(undefined8 *)((this->m_authTicket).m_username + 8) = uVar3;
   *(undefined8 *)((this->m_authTicket).m_username + 0x10) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x20);
-  uVar3 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x28);
-  uVar4 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x30);
+  uVar2 = *(undefined8 *)((__that->m_authTicket).m_username + 0x20);
+  uVar3 = *(undefined8 *)((__that->m_authTicket).m_username + 0x28);
+  uVar4 = *(undefined8 *)((__that->m_authTicket).m_username + 0x30);
   *(undefined8 *)((this->m_authTicket).m_username + 0x18) =
-       *(undefined8 *)((param_1->m_authTicket).m_username + 0x18);
+       *(undefined8 *)((__that->m_authTicket).m_username + 0x18);
   *(undefined8 *)((this->m_authTicket).m_username + 0x20) = uVar2;
   *(undefined8 *)((this->m_authTicket).m_username + 0x28) = uVar3;
   *(undefined8 *)((this->m_authTicket).m_username + 0x30) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_authTicket).m_sessionKey;
-  uVar3 = *(undefined8 *)((param_1->m_authTicket).m_sessionKey + 8);
-  uVar4 = *(undefined8 *)((param_1->m_authTicket).m_sessionKey + 0x10);
+  uVar2 = *(undefined8 *)(__that->m_authTicket).m_sessionKey;
+  uVar3 = *(undefined8 *)((__that->m_authTicket).m_sessionKey + 8);
+  uVar4 = *(undefined8 *)((__that->m_authTicket).m_sessionKey + 0x10);
   *(undefined8 *)((this->m_authTicket).m_username + 0x38) =
-       *(undefined8 *)((param_1->m_authTicket).m_username + 0x38);
+       *(undefined8 *)((__that->m_authTicket).m_username + 0x38);
   *(undefined8 *)(this->m_authTicket).m_sessionKey = uVar2;
   *(undefined8 *)((this->m_authTicket).m_sessionKey + 8) = uVar3;
   *(undefined8 *)((this->m_authTicket).m_sessionKey + 0x10) = uVar4;
-  uVar5 = (param_1->m_authTicket).m_usingHashMagicNumber[1];
-  uVar11 = (param_1->m_authTicket).m_usingHashMagicNumber[2];
-  uVar12 = (param_1->m_authTicket).m_hash[0];
-  uVar13 = (param_1->m_authTicket).m_hash[1];
-  uVar14 = (param_1->m_authTicket).m_hash[2];
-  uVar15 = (param_1->m_authTicket).m_hash[3];
-  uVar16 = (param_1->m_authTicket).field_0x87;
-  (this->m_authTicket).m_usingHashMagicNumber[0] = (param_1->m_authTicket).m_usingHashMagicNumber[0]
-  ;
+  uVar5 = (__that->m_authTicket).m_usingHashMagicNumber[1];
+  uVar11 = (__that->m_authTicket).m_usingHashMagicNumber[2];
+  uVar12 = (__that->m_authTicket).m_hash[0];
+  uVar13 = (__that->m_authTicket).m_hash[1];
+  uVar14 = (__that->m_authTicket).m_hash[2];
+  uVar15 = (__that->m_authTicket).m_hash[3];
+  uVar16 = (__that->m_authTicket).field_0x87;
+  (this->m_authTicket).m_usingHashMagicNumber[0] = (__that->m_authTicket).m_usingHashMagicNumber[0];
   (this->m_authTicket).m_usingHashMagicNumber[1] = uVar5;
   (this->m_authTicket).m_usingHashMagicNumber[2] = uVar11;
   (this->m_authTicket).m_hash[0] = uVar12;
@@ -4381,81 +4392,79 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
   (this->m_authTicket).m_hash[2] = uVar14;
   (this->m_authTicket).m_hash[3] = uVar15;
   (this->m_authTicket).field_0x87 = uVar16;
-  this->m_authSessionKeyKDF = param_1->m_authSessionKeyKDF;
-  this->m_lobbyService = param_1->m_lobbyService;
+  this->m_authSessionKeyKDF = __that->m_authSessionKeyKDF;
+  this->m_lobbyService = __that->m_lobbyService;
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_consoleID).m_id +
              (longlong)*(int *)(*(longlong *)&(this->m_consoleID).field_0x8 + 4) + -0x18),
              (bdReferencable *)
-             ((param_1->m_consoleID).m_id +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_consoleID).field_0x8 + 4) + -0x18));
+             ((__that->m_consoleID).m_id +
+             (longlong)*(int *)(*(longlong *)&(__that->m_consoleID).field_0x8 + 4) + -0x18));
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_consoleID).m_id +
              (longlong)*(int *)(*(longlong *)&(this->m_consoleID).field_0x18 + 4) + -8),
              (bdReferencable *)
-             ((param_1->m_consoleID).m_id +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_consoleID).field_0x18 + 4) + -8));
-  (this->m_consoleID).m_id[0] = (param_1->m_consoleID).m_id[0];
-  (this->m_consoleID).m_id[1] = (param_1->m_consoleID).m_id[1];
-  (this->m_consoleID).m_id[2] = (param_1->m_consoleID).m_id[2];
-  (this->m_consoleID).m_id[3] = (param_1->m_consoleID).m_id[3];
-  (this->m_consoleID).m_id[4] = (param_1->m_consoleID).m_id[4];
-  (this->m_consoleID).m_id[5] = (param_1->m_consoleID).m_id[5];
-  (this->m_consoleID).m_id[6] = (param_1->m_consoleID).m_id[6];
-  (this->m_consoleID).m_id[7] = (param_1->m_consoleID).m_id[7];
-  (this->m_consoleID).m_id[8] = (param_1->m_consoleID).m_id[8];
-  (this->m_consoleID).m_id[9] = (param_1->m_consoleID).m_id[9];
-  (this->m_consoleID).m_id[10] = (param_1->m_consoleID).m_id[10];
-  (this->m_consoleID).m_id[0xb] = (param_1->m_consoleID).m_id[0xb];
-  (this->m_consoleID).m_id[0xc] = (param_1->m_consoleID).m_id[0xc];
-  (this->m_consoleID).m_id[0xd] = (param_1->m_consoleID).m_id[0xd];
-  (this->m_consoleID).m_id[0xe] = (param_1->m_consoleID).m_id[0xe];
-  (this->m_consoleID).m_id[0xf] = (param_1->m_consoleID).m_id[0xf];
-  (this->m_consoleID).m_id[0x10] = (param_1->m_consoleID).m_id[0x10];
-  (this->m_consoleID).m_id[0x11] = (param_1->m_consoleID).m_id[0x11];
-  (this->m_consoleID).m_id[0x12] = (param_1->m_consoleID).m_id[0x12];
-  (this->m_consoleID).m_id[0x13] = (param_1->m_consoleID).m_id[0x13];
+             ((__that->m_consoleID).m_id +
+             (longlong)*(int *)(*(longlong *)&(__that->m_consoleID).field_0x18 + 4) + -8));
+  (this->m_consoleID).m_id[0] = (__that->m_consoleID).m_id[0];
+  (this->m_consoleID).m_id[1] = (__that->m_consoleID).m_id[1];
+  (this->m_consoleID).m_id[2] = (__that->m_consoleID).m_id[2];
+  (this->m_consoleID).m_id[3] = (__that->m_consoleID).m_id[3];
+  (this->m_consoleID).m_id[4] = (__that->m_consoleID).m_id[4];
+  (this->m_consoleID).m_id[5] = (__that->m_consoleID).m_id[5];
+  (this->m_consoleID).m_id[6] = (__that->m_consoleID).m_id[6];
+  (this->m_consoleID).m_id[7] = (__that->m_consoleID).m_id[7];
+  (this->m_consoleID).m_id[8] = (__that->m_consoleID).m_id[8];
+  (this->m_consoleID).m_id[9] = (__that->m_consoleID).m_id[9];
+  (this->m_consoleID).m_id[10] = (__that->m_consoleID).m_id[10];
+  (this->m_consoleID).m_id[0xb] = (__that->m_consoleID).m_id[0xb];
+  (this->m_consoleID).m_id[0xc] = (__that->m_consoleID).m_id[0xc];
+  (this->m_consoleID).m_id[0xd] = (__that->m_consoleID).m_id[0xd];
+  (this->m_consoleID).m_id[0xe] = (__that->m_consoleID).m_id[0xe];
+  (this->m_consoleID).m_id[0xf] = (__that->m_consoleID).m_id[0xf];
+  (this->m_consoleID).m_id[0x10] = (__that->m_consoleID).m_id[0x10];
+  (this->m_consoleID).m_id[0x11] = (__that->m_consoleID).m_id[0x11];
+  (this->m_consoleID).m_id[0x12] = (__that->m_consoleID).m_id[0x12];
+  (this->m_consoleID).m_id[0x13] = (__that->m_consoleID).m_id[0x13];
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_extendedAuthInfo).field_0x8 +
              *(int *)(*(longlong *)&(this->m_extendedAuthInfo).field_0x8 + 4)),
              (bdReferencable *)
-             (&((bdLoginExtendedAuthInfo *)(&param_1->m_consoleID + 1))->field_0x20 +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_extendedAuthInfo).field_0x8 + 4) + -0x18))
-  ;
+             (&((bdLoginExtendedAuthInfo *)(&__that->m_consoleID + 1))->field_0x20 +
+             (longlong)*(int *)(*(longlong *)&(__that->m_extendedAuthInfo).field_0x8 + 4) + -0x18));
   lVar21 = 0x1001;
   puVar19 = &(this->m_extendedAuthInfo).field_0x10;
   do {
-    *puVar19 = puVar19[(longlong)param_1 + (0x7300 - (longlong)&this->m_extendedAuthInfo)];
+    *puVar19 = puVar19[(longlong)__that + (0x7300 - (longlong)&this->m_extendedAuthInfo)];
     puVar19 = puVar19 + 1;
     lVar21 = lVar21 + -1;
   } while (lVar21 != 0);
-  (this->m_extendedAuthInfo).field_0x1011 = (param_1->m_extendedAuthInfo).field_0x1011;
-  this->m_responseTask = param_1->m_responseTask;
-  this->m_crossplayEnabled = param_1->m_crossplayEnabled;
-  this->m_crossPlatformProgressionEnabled = param_1->m_crossPlatformProgressionEnabled;
-  this->m_loginQueueEnabled = param_1->m_loginQueueEnabled;
-  this->m_queueID = param_1->m_queueID;
-  this->m_loginResumeFlow = param_1->m_loginResumeFlow;
+  (this->m_extendedAuthInfo).field_0x1011 = (__that->m_extendedAuthInfo).field_0x1011;
+  this->m_responseTask = __that->m_responseTask;
+  this->m_crossplayEnabled = __that->m_crossplayEnabled;
+  this->m_crossPlatformProgressionEnabled = __that->m_crossPlatformProgressionEnabled;
+  this->m_loginQueueEnabled = __that->m_loginQueueEnabled;
+  this->m_queueID = __that->m_queueID;
+  this->m_loginResumeFlow = __that->m_loginResumeFlow;
   bdUnoAccountInfo::operator=
-            (&(this->m_loginResumeConfig).m_accountInfo,
-             &(param_1->m_loginResumeConfig).m_accountInfo);
-  (this->m_loginResumeConfig).m_subscriptions = (param_1->m_loginResumeConfig).m_subscriptions;
-  (this->m_loginResumeConfig).m_numSubscriptions = (param_1->m_loginResumeConfig).m_numSubscriptions
-  ;
-  (this->m_loginResumeConfig).m_termsOfService = (param_1->m_loginResumeConfig).m_termsOfService;
-  (this->m_loginResumeConfig).m_locale[0] = (param_1->m_loginResumeConfig).m_locale[0];
-  (this->m_loginResumeConfig).m_locale[1] = (param_1->m_loginResumeConfig).m_locale[1];
-  (this->m_loginResumeConfig).m_locale[2] = (param_1->m_loginResumeConfig).m_locale[2];
-  (this->m_loginResumeConfig).m_locale[3] = (param_1->m_loginResumeConfig).m_locale[3];
-  (this->m_loginResumeConfig).m_locale[4] = (param_1->m_loginResumeConfig).m_locale[4];
-  (this->m_loginResumeConfig).m_locale[5] = (param_1->m_loginResumeConfig).m_locale[5];
-  (this->m_loginResumeConfig).m_fields = (param_1->m_loginResumeConfig).m_fields;
-  (this->m_loginResumeConfig).m_source = (param_1->m_loginResumeConfig).m_source;
-  (this->m_loginResumeConfig).m_initialized = (param_1->m_loginResumeConfig).m_initialized;
-  memcpy(&this->m_crossPlatformAccountInfo,&param_1->m_crossPlatformAccountInfo,0xd90);
+            (&(this->m_loginResumeConfig).m_accountInfo,&(__that->m_loginResumeConfig).m_accountInfo
+            );
+  (this->m_loginResumeConfig).m_subscriptions = (__that->m_loginResumeConfig).m_subscriptions;
+  (this->m_loginResumeConfig).m_numSubscriptions = (__that->m_loginResumeConfig).m_numSubscriptions;
+  (this->m_loginResumeConfig).m_termsOfService = (__that->m_loginResumeConfig).m_termsOfService;
+  (this->m_loginResumeConfig).m_locale[0] = (__that->m_loginResumeConfig).m_locale[0];
+  (this->m_loginResumeConfig).m_locale[1] = (__that->m_loginResumeConfig).m_locale[1];
+  (this->m_loginResumeConfig).m_locale[2] = (__that->m_loginResumeConfig).m_locale[2];
+  (this->m_loginResumeConfig).m_locale[3] = (__that->m_loginResumeConfig).m_locale[3];
+  (this->m_loginResumeConfig).m_locale[4] = (__that->m_loginResumeConfig).m_locale[4];
+  (this->m_loginResumeConfig).m_locale[5] = (__that->m_loginResumeConfig).m_locale[5];
+  (this->m_loginResumeConfig).m_fields = (__that->m_loginResumeConfig).m_fields;
+  (this->m_loginResumeConfig).m_source = (__that->m_loginResumeConfig).m_source;
+  (this->m_loginResumeConfig).m_initialized = (__that->m_loginResumeConfig).m_initialized;
+  memcpy(&this->m_crossPlatformAccountInfo,&__that->m_crossPlatformAccountInfo,0xd90);
   pcVar20 = this->m_lsgAddress;
   lVar21 = 0x200;
   do {
@@ -4464,81 +4473,81 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
     pcVar20 = pcVar20 + 2;
     lVar21 = lVar21 + -1;
   } while (lVar21 != 0);
-  this->m_serviceLevel[0] = param_1->m_serviceLevel[0];
-  this->m_serviceLevel[1] = param_1->m_serviceLevel[1];
-  this->m_serviceLevel[2] = param_1->m_serviceLevel[2];
-  this->m_serviceLevel[3] = param_1->m_serviceLevel[3];
-  this->m_serviceLevel[4] = param_1->m_serviceLevel[4];
-  uVar16 = param_1->field_0xab19;
-  sVar17 = param_1->_padding_;
-  this->m_environment = param_1->m_environment;
+  this->m_serviceLevel[0] = __that->m_serviceLevel[0];
+  this->m_serviceLevel[1] = __that->m_serviceLevel[1];
+  this->m_serviceLevel[2] = __that->m_serviceLevel[2];
+  this->m_serviceLevel[3] = __that->m_serviceLevel[3];
+  this->m_serviceLevel[4] = __that->m_serviceLevel[4];
+  uVar16 = __that->field_0xab19;
+  sVar17 = __that->_padding_;
+  this->m_environment = __that->m_environment;
   this->field_0xab19 = uVar16;
   this->_padding_ = sVar17;
-  this->m_machineId[0] = param_1->m_machineId[0];
-  this->m_machineId[1] = param_1->m_machineId[1];
-  this->m_machineId[2] = param_1->m_machineId[2];
-  this->m_machineId[3] = param_1->m_machineId[3];
-  this->m_machineId[4] = param_1->m_machineId[4];
-  this->m_machineId[5] = param_1->m_machineId[5];
-  this->m_machineId[6] = param_1->m_machineId[6];
-  this->m_machineId[7] = param_1->m_machineId[7];
-  this->m_machineId[8] = param_1->m_machineId[8];
-  this->m_machineId[9] = param_1->m_machineId[9];
-  this->m_machineId[10] = param_1->m_machineId[10];
-  this->m_machineId[0xb] = param_1->m_machineId[0xb];
-  this->m_machineId[0xc] = param_1->m_machineId[0xc];
-  this->m_machineId[0xd] = param_1->m_machineId[0xd];
-  this->m_machineId[0xe] = param_1->m_machineId[0xe];
-  this->m_machineId[0xf] = param_1->m_machineId[0xf];
-  this->m_machineId[0x10] = param_1->m_machineId[0x10];
-  this->m_machineId[0x11] = param_1->m_machineId[0x11];
-  this->m_machineId[0x12] = param_1->m_machineId[0x12];
-  this->m_machineId[0x13] = param_1->m_machineId[0x13];
-  this->m_machineId[0x14] = param_1->m_machineId[0x14];
-  this->m_machineId[0x15] = param_1->m_machineId[0x15];
-  this->m_machineId[0x16] = param_1->m_machineId[0x16];
-  this->m_machineId[0x17] = param_1->m_machineId[0x17];
-  this->m_machineId[0x18] = param_1->m_machineId[0x18];
-  this->m_machineId[0x19] = param_1->m_machineId[0x19];
-  this->m_machineId[0x1a] = param_1->m_machineId[0x1a];
-  this->m_machineId[0x1b] = param_1->m_machineId[0x1b];
-  this->m_machineId[0x1c] = param_1->m_machineId[0x1c];
-  this->m_machineId[0x1d] = param_1->m_machineId[0x1d];
-  this->m_machineId[0x1e] = param_1->m_machineId[0x1e];
-  this->m_machineId[0x1f] = param_1->m_machineId[0x1f];
-  this->m_machineId[0x20] = param_1->m_machineId[0x20];
-  this->m_machineId[0x21] = param_1->m_machineId[0x21];
-  this->m_machineId[0x22] = param_1->m_machineId[0x22];
-  this->m_machineId[0x23] = param_1->m_machineId[0x23];
-  this->m_machineId[0x24] = param_1->m_machineId[0x24];
-  this->m_machineId[0x25] = param_1->m_machineId[0x25];
-  this->m_machineId[0x26] = param_1->m_machineId[0x26];
-  this->m_machineId[0x27] = param_1->m_machineId[0x27];
-  this->m_machineId[0x28] = param_1->m_machineId[0x28];
-  this->m_machineId[0x29] = param_1->m_machineId[0x29];
-  this->m_machineId[0x2a] = param_1->m_machineId[0x2a];
-  this->m_machineId[0x2b] = param_1->m_machineId[0x2b];
-  this->m_machineId[0x2c] = param_1->m_machineId[0x2c];
-  this->m_machineId[0x2d] = param_1->m_machineId[0x2d];
-  this->m_machineId[0x2e] = param_1->m_machineId[0x2e];
-  this->m_machineId[0x2f] = param_1->m_machineId[0x2f];
-  this->m_machineId[0x30] = param_1->m_machineId[0x30];
-  this->m_machineId[0x31] = param_1->m_machineId[0x31];
-  this->m_machineId[0x32] = param_1->m_machineId[0x32];
-  this->m_machineId[0x33] = param_1->m_machineId[0x33];
-  this->m_machineId[0x34] = param_1->m_machineId[0x34];
-  this->m_machineId[0x35] = param_1->m_machineId[0x35];
-  this->m_machineId[0x36] = param_1->m_machineId[0x36];
-  this->m_machineId[0x37] = param_1->m_machineId[0x37];
-  this->m_machineId[0x38] = param_1->m_machineId[0x38];
-  this->m_machineId[0x39] = param_1->m_machineId[0x39];
-  this->m_machineId[0x3a] = param_1->m_machineId[0x3a];
-  this->m_machineId[0x3b] = param_1->m_machineId[0x3b];
-  this->m_machineId[0x3c] = param_1->m_machineId[0x3c];
-  this->m_machineId[0x3d] = param_1->m_machineId[0x3d];
-  this->m_machineId[0x3e] = param_1->m_machineId[0x3e];
-  this->m_machineId[0x3f] = param_1->m_machineId[0x3f];
-  this->m_taskErrorCode = param_1->m_taskErrorCode;
+  this->m_machineId[0] = __that->m_machineId[0];
+  this->m_machineId[1] = __that->m_machineId[1];
+  this->m_machineId[2] = __that->m_machineId[2];
+  this->m_machineId[3] = __that->m_machineId[3];
+  this->m_machineId[4] = __that->m_machineId[4];
+  this->m_machineId[5] = __that->m_machineId[5];
+  this->m_machineId[6] = __that->m_machineId[6];
+  this->m_machineId[7] = __that->m_machineId[7];
+  this->m_machineId[8] = __that->m_machineId[8];
+  this->m_machineId[9] = __that->m_machineId[9];
+  this->m_machineId[10] = __that->m_machineId[10];
+  this->m_machineId[0xb] = __that->m_machineId[0xb];
+  this->m_machineId[0xc] = __that->m_machineId[0xc];
+  this->m_machineId[0xd] = __that->m_machineId[0xd];
+  this->m_machineId[0xe] = __that->m_machineId[0xe];
+  this->m_machineId[0xf] = __that->m_machineId[0xf];
+  this->m_machineId[0x10] = __that->m_machineId[0x10];
+  this->m_machineId[0x11] = __that->m_machineId[0x11];
+  this->m_machineId[0x12] = __that->m_machineId[0x12];
+  this->m_machineId[0x13] = __that->m_machineId[0x13];
+  this->m_machineId[0x14] = __that->m_machineId[0x14];
+  this->m_machineId[0x15] = __that->m_machineId[0x15];
+  this->m_machineId[0x16] = __that->m_machineId[0x16];
+  this->m_machineId[0x17] = __that->m_machineId[0x17];
+  this->m_machineId[0x18] = __that->m_machineId[0x18];
+  this->m_machineId[0x19] = __that->m_machineId[0x19];
+  this->m_machineId[0x1a] = __that->m_machineId[0x1a];
+  this->m_machineId[0x1b] = __that->m_machineId[0x1b];
+  this->m_machineId[0x1c] = __that->m_machineId[0x1c];
+  this->m_machineId[0x1d] = __that->m_machineId[0x1d];
+  this->m_machineId[0x1e] = __that->m_machineId[0x1e];
+  this->m_machineId[0x1f] = __that->m_machineId[0x1f];
+  this->m_machineId[0x20] = __that->m_machineId[0x20];
+  this->m_machineId[0x21] = __that->m_machineId[0x21];
+  this->m_machineId[0x22] = __that->m_machineId[0x22];
+  this->m_machineId[0x23] = __that->m_machineId[0x23];
+  this->m_machineId[0x24] = __that->m_machineId[0x24];
+  this->m_machineId[0x25] = __that->m_machineId[0x25];
+  this->m_machineId[0x26] = __that->m_machineId[0x26];
+  this->m_machineId[0x27] = __that->m_machineId[0x27];
+  this->m_machineId[0x28] = __that->m_machineId[0x28];
+  this->m_machineId[0x29] = __that->m_machineId[0x29];
+  this->m_machineId[0x2a] = __that->m_machineId[0x2a];
+  this->m_machineId[0x2b] = __that->m_machineId[0x2b];
+  this->m_machineId[0x2c] = __that->m_machineId[0x2c];
+  this->m_machineId[0x2d] = __that->m_machineId[0x2d];
+  this->m_machineId[0x2e] = __that->m_machineId[0x2e];
+  this->m_machineId[0x2f] = __that->m_machineId[0x2f];
+  this->m_machineId[0x30] = __that->m_machineId[0x30];
+  this->m_machineId[0x31] = __that->m_machineId[0x31];
+  this->m_machineId[0x32] = __that->m_machineId[0x32];
+  this->m_machineId[0x33] = __that->m_machineId[0x33];
+  this->m_machineId[0x34] = __that->m_machineId[0x34];
+  this->m_machineId[0x35] = __that->m_machineId[0x35];
+  this->m_machineId[0x36] = __that->m_machineId[0x36];
+  this->m_machineId[0x37] = __that->m_machineId[0x37];
+  this->m_machineId[0x38] = __that->m_machineId[0x38];
+  this->m_machineId[0x39] = __that->m_machineId[0x39];
+  this->m_machineId[0x3a] = __that->m_machineId[0x3a];
+  this->m_machineId[0x3b] = __that->m_machineId[0x3b];
+  this->m_machineId[0x3c] = __that->m_machineId[0x3c];
+  this->m_machineId[0x3d] = __that->m_machineId[0x3d];
+  this->m_machineId[0x3e] = __that->m_machineId[0x3e];
+  this->m_machineId[0x3f] = __that->m_machineId[0x3f];
+  this->m_taskErrorCode = __that->m_taskErrorCode;
   return this;
 }
 
@@ -4547,7 +4556,7 @@ bdLoginResult * __thiscall bdLoginResult::operator=(bdLoginResult *this,bdLoginR
 
 bdUmbrellaCrossplayAccount * __thiscall
 bdUmbrellaCrossplayAccount::operator=
-          (bdUmbrellaCrossplayAccount *this,bdUmbrellaCrossplayAccount *param_1)
+          (bdUmbrellaCrossplayAccount *this,bdUmbrellaCrossplayAccount *__that)
 
 {
   char *pcVar1;
@@ -4559,18 +4568,18 @@ bdUmbrellaCrossplayAccount::operator=
   
   pcVar1 = (this->m_crossplayInfo).m_username;
   lVar4 = 0x97;
-  lVar3 = (longlong)param_1 + (8 - (longlong)&this->m_crossplayInfo);
+  lVar3 = (longlong)__that + (8 - (longlong)&this->m_crossplayInfo);
   do {
     *pcVar1 = pcVar1[lVar3];
     pcVar1 = pcVar1 + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   bdUserAccountID::operator=
-            (&(this->m_crossplayInfo).m_userInfo,&(param_1->m_crossplayInfo).m_userInfo);
+            (&(this->m_crossplayInfo).m_userInfo,&(__that->m_crossplayInfo).m_userInfo);
   lVar5 = 0x800;
   lVar4 = 0x800;
   pcVar1 = (this->m_crossplayInfo).m_accessInfo.m_accessToken;
-  lVar6 = (longlong)param_1 + (0xf0 - (longlong)&(this->m_crossplayInfo).m_accessInfo);
+  lVar6 = (longlong)__that + (0xf0 - (longlong)&(this->m_crossplayInfo).m_accessInfo);
   do {
     *pcVar1 = pcVar1[lVar6];
     pcVar1[1] = pcVar1[lVar6 + 1];
@@ -4579,48 +4588,48 @@ bdUmbrellaCrossplayAccount::operator=
   } while (lVar4 != 0);
   pcVar1 = (this->m_crossplayInfo).m_authTicketB64;
   (this->m_crossplayInfo).m_accessInfo.m_tokenExpiry =
-       (param_1->m_crossplayInfo).m_accessInfo.m_tokenExpiry;
+       (__that->m_crossplayInfo).m_accessInfo.m_tokenExpiry;
   lVar4 = 0xad;
   (this->m_crossplayInfo).m_accessInfo.m_tokenIssuedAt =
-       (param_1->m_crossplayInfo).m_accessInfo.m_tokenIssuedAt;
+       (__that->m_crossplayInfo).m_accessInfo.m_tokenIssuedAt;
   do {
     *pcVar1 = pcVar1[lVar3];
     pcVar1 = pcVar1 + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   pcVar1 = (this->m_crossplayInfo).m_refreshToken;
-  (this->m_crossplayInfo).m_IVSeedB64Str[0] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0];
-  (this->m_crossplayInfo).m_IVSeedB64Str[1] = (param_1->m_crossplayInfo).m_IVSeedB64Str[1];
-  (this->m_crossplayInfo).m_IVSeedB64Str[2] = (param_1->m_crossplayInfo).m_IVSeedB64Str[2];
-  (this->m_crossplayInfo).m_IVSeedB64Str[3] = (param_1->m_crossplayInfo).m_IVSeedB64Str[3];
-  (this->m_crossplayInfo).m_IVSeedB64Str[4] = (param_1->m_crossplayInfo).m_IVSeedB64Str[4];
-  (this->m_crossplayInfo).m_IVSeedB64Str[5] = (param_1->m_crossplayInfo).m_IVSeedB64Str[5];
-  (this->m_crossplayInfo).m_IVSeedB64Str[6] = (param_1->m_crossplayInfo).m_IVSeedB64Str[6];
-  (this->m_crossplayInfo).m_IVSeedB64Str[7] = (param_1->m_crossplayInfo).m_IVSeedB64Str[7];
-  (this->m_crossplayInfo).m_IVSeedB64Str[8] = (param_1->m_crossplayInfo).m_IVSeedB64Str[8];
-  (this->m_crossplayInfo).m_IVSeedB64Str[9] = (param_1->m_crossplayInfo).m_IVSeedB64Str[9];
-  (this->m_crossplayInfo).m_IVSeedB64Str[10] = (param_1->m_crossplayInfo).m_IVSeedB64Str[10];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0xb] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0xb];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0xc] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0xc];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0xd] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0xd];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0xe] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0xe];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0xf] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0xf];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x10] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x10];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x11] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x11];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x12] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x12];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x13] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x13];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x14] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x14];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x15] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x15];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x16] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x16];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x17] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x17];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x18] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x18];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x19] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x19];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x1a] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x1a];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x1b] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x1b];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x1c] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x1c];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x1d] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x1d];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x1e] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x1e];
-  (this->m_crossplayInfo).m_IVSeedB64Str[0x1f] = (param_1->m_crossplayInfo).m_IVSeedB64Str[0x1f];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0] = (__that->m_crossplayInfo).m_IVSeedB64Str[0];
+  (this->m_crossplayInfo).m_IVSeedB64Str[1] = (__that->m_crossplayInfo).m_IVSeedB64Str[1];
+  (this->m_crossplayInfo).m_IVSeedB64Str[2] = (__that->m_crossplayInfo).m_IVSeedB64Str[2];
+  (this->m_crossplayInfo).m_IVSeedB64Str[3] = (__that->m_crossplayInfo).m_IVSeedB64Str[3];
+  (this->m_crossplayInfo).m_IVSeedB64Str[4] = (__that->m_crossplayInfo).m_IVSeedB64Str[4];
+  (this->m_crossplayInfo).m_IVSeedB64Str[5] = (__that->m_crossplayInfo).m_IVSeedB64Str[5];
+  (this->m_crossplayInfo).m_IVSeedB64Str[6] = (__that->m_crossplayInfo).m_IVSeedB64Str[6];
+  (this->m_crossplayInfo).m_IVSeedB64Str[7] = (__that->m_crossplayInfo).m_IVSeedB64Str[7];
+  (this->m_crossplayInfo).m_IVSeedB64Str[8] = (__that->m_crossplayInfo).m_IVSeedB64Str[8];
+  (this->m_crossplayInfo).m_IVSeedB64Str[9] = (__that->m_crossplayInfo).m_IVSeedB64Str[9];
+  (this->m_crossplayInfo).m_IVSeedB64Str[10] = (__that->m_crossplayInfo).m_IVSeedB64Str[10];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0xb] = (__that->m_crossplayInfo).m_IVSeedB64Str[0xb];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0xc] = (__that->m_crossplayInfo).m_IVSeedB64Str[0xc];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0xd] = (__that->m_crossplayInfo).m_IVSeedB64Str[0xd];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0xe] = (__that->m_crossplayInfo).m_IVSeedB64Str[0xe];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0xf] = (__that->m_crossplayInfo).m_IVSeedB64Str[0xf];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x10] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x10];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x11] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x11];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x12] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x12];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x13] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x13];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x14] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x14];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x15] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x15];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x16] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x16];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x17] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x17];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x18] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x18];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x19] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x19];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x1a] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x1a];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x1b] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x1b];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x1c] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x1c];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x1d] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x1d];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x1e] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x1e];
+  (this->m_crossplayInfo).m_IVSeedB64Str[0x1f] = (__that->m_crossplayInfo).m_IVSeedB64Str[0x1f];
   do {
     *pcVar1 = pcVar1[lVar3];
     pcVar1[1] = pcVar1[lVar3 + 1];
@@ -4628,15 +4637,15 @@ bdUmbrellaCrossplayAccount::operator=
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
   pbVar2 = &this->m_linkedAccounts[0].m_authorized;
-  (this->m_crossplayInfo).m_refreshTokenExpiry = (param_1->m_crossplayInfo).m_refreshTokenExpiry;
+  (this->m_crossplayInfo).m_refreshTokenExpiry = (__that->m_crossplayInfo).m_refreshTokenExpiry;
   lVar4 = 0x10;
   (this->m_crossplayInfo).m_tokenAgeTimer.m_start =
-       (param_1->m_crossplayInfo).m_tokenAgeTimer.m_start;
+       (__that->m_crossplayInfo).m_tokenAgeTimer.m_start;
   (this->m_crossplayInfo).m_accessTokenValidilitySeconds =
-       (param_1->m_crossplayInfo).m_accessTokenValidilitySeconds;
-  (this->m_crossplayInfo).m_umbrellaID = (param_1->m_crossplayInfo).m_umbrellaID;
-  lVar3 = (longlong)param_1 - (longlong)this;
-  this->m_numLinkedAccounts = param_1->m_numLinkedAccounts;
+       (__that->m_crossplayInfo).m_accessTokenValidilitySeconds;
+  (this->m_crossplayInfo).m_umbrellaID = (__that->m_crossplayInfo).m_umbrellaID;
+  lVar3 = (longlong)__that - (longlong)this;
+  this->m_numLinkedAccounts = __that->m_numLinkedAccounts;
   do {
     lVar5 = 0x80;
     *(ulong64 *)(pbVar2 + -0x113) = *(ulong64 *)(pbVar2 + lVar3 + -0x113);
@@ -4669,7 +4678,7 @@ bdUmbrellaCrossplayAccount::operator=
 // 140BA10E0  operator=  (line unknown)
 
 bdUnoAccountInfo * __thiscall
-bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
+bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *__that)
 
 {
   longlong lVar1;
@@ -4679,119 +4688,119 @@ bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
   longlong lVar5;
   
   pcVar2 = this->m_username;
-  this->m_userID = param_1->m_userID;
-  lVar1 = (longlong)param_1 - (longlong)this;
-  this->m_accountType = param_1->m_accountType;
+  this->m_userID = __that->m_userID;
+  lVar1 = (longlong)__that - (longlong)this;
+  this->m_accountType = __that->m_accountType;
   lVar3 = 0x97;
   do {
     *pcVar2 = pcVar2[lVar1];
     pcVar2 = pcVar2 + 1;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  this->m_password[0] = param_1->m_password[0];
-  this->m_password[1] = param_1->m_password[1];
-  this->m_password[2] = param_1->m_password[2];
-  this->m_password[3] = param_1->m_password[3];
-  this->m_password[4] = param_1->m_password[4];
-  this->m_password[5] = param_1->m_password[5];
-  this->m_password[6] = param_1->m_password[6];
-  this->m_password[7] = param_1->m_password[7];
-  this->m_password[8] = param_1->m_password[8];
-  this->m_password[9] = param_1->m_password[9];
-  this->m_password[10] = param_1->m_password[10];
-  this->m_password[0xb] = param_1->m_password[0xb];
-  this->m_password[0xc] = param_1->m_password[0xc];
-  this->m_password[0xd] = param_1->m_password[0xd];
-  this->m_password[0xe] = param_1->m_password[0xe];
-  this->m_password[0xf] = param_1->m_password[0xf];
-  this->m_password[0x10] = param_1->m_password[0x10];
-  this->m_password[0x11] = param_1->m_password[0x11];
-  this->m_password[0x12] = param_1->m_password[0x12];
-  this->m_password[0x13] = param_1->m_password[0x13];
-  this->m_password[0x14] = param_1->m_password[0x14];
-  this->m_password[0x15] = param_1->m_password[0x15];
-  this->m_password[0x16] = param_1->m_password[0x16];
-  this->m_password[0x17] = param_1->m_password[0x17];
-  this->m_password[0x18] = param_1->m_password[0x18];
-  this->m_password[0x19] = param_1->m_password[0x19];
-  this->m_password[0x1a] = param_1->m_password[0x1a];
-  this->m_password[0x1b] = param_1->m_password[0x1b];
-  this->m_password[0x1c] = param_1->m_password[0x1c];
-  this->m_password[0x1d] = param_1->m_password[0x1d];
-  this->m_password[0x1e] = param_1->m_password[0x1e];
-  this->m_password[0x1f] = param_1->m_password[0x1f];
-  this->m_password[0x20] = param_1->m_password[0x20];
-  this->m_password[0x21] = param_1->m_password[0x21];
-  this->m_password[0x22] = param_1->m_password[0x22];
-  this->m_password[0x23] = param_1->m_password[0x23];
-  this->m_password[0x24] = param_1->m_password[0x24];
-  this->m_password[0x25] = param_1->m_password[0x25];
-  this->m_password[0x26] = param_1->m_password[0x26];
-  this->m_password[0x27] = param_1->m_password[0x27];
-  this->m_password[0x28] = param_1->m_password[0x28];
-  this->m_password[0x29] = param_1->m_password[0x29];
-  this->m_password[0x2a] = param_1->m_password[0x2a];
-  this->m_password[0x2b] = param_1->m_password[0x2b];
-  this->m_password[0x2c] = param_1->m_password[0x2c];
-  this->m_password[0x2d] = param_1->m_password[0x2d];
-  this->m_password[0x2e] = param_1->m_password[0x2e];
-  this->m_password[0x2f] = param_1->m_password[0x2f];
-  this->m_password[0x30] = param_1->m_password[0x30];
-  this->m_password[0x31] = param_1->m_password[0x31];
-  this->m_password[0x32] = param_1->m_password[0x32];
-  this->m_password[0x33] = param_1->m_password[0x33];
-  this->m_password[0x34] = param_1->m_password[0x34];
-  this->m_password[0x35] = param_1->m_password[0x35];
-  this->m_password[0x36] = param_1->m_password[0x36];
-  this->m_password[0x37] = param_1->m_password[0x37];
-  this->m_password[0x38] = param_1->m_password[0x38];
-  this->m_password[0x39] = param_1->m_password[0x39];
-  this->m_password[0x3a] = param_1->m_password[0x3a];
-  this->m_password[0x3b] = param_1->m_password[0x3b];
-  this->m_password[0x3c] = param_1->m_password[0x3c];
-  this->m_password[0x3d] = param_1->m_password[0x3d];
-  this->m_password[0x3e] = param_1->m_password[0x3e];
-  this->m_password[0x3f] = param_1->m_password[0x3f];
-  this->m_password[0x40] = param_1->m_password[0x40];
-  this->m_password[0x41] = param_1->m_password[0x41];
-  this->m_password[0x42] = param_1->m_password[0x42];
-  this->m_password[0x43] = param_1->m_password[0x43];
-  this->m_password[0x44] = param_1->m_password[0x44];
-  this->m_password[0x45] = param_1->m_password[0x45];
-  this->m_password[0x46] = param_1->m_password[0x46];
-  this->m_password[0x47] = param_1->m_password[0x47];
-  this->m_password[0x48] = param_1->m_password[0x48];
-  this->m_password[0x49] = param_1->m_password[0x49];
-  this->m_password[0x4a] = param_1->m_password[0x4a];
-  this->m_password[0x4b] = param_1->m_password[0x4b];
-  this->m_password[0x4c] = param_1->m_password[0x4c];
-  this->m_password[0x4d] = param_1->m_password[0x4d];
-  this->m_password[0x4e] = param_1->m_password[0x4e];
-  this->m_password[0x4f] = param_1->m_password[0x4f];
-  this->m_password[0x50] = param_1->m_password[0x50];
+  this->m_password[0] = __that->m_password[0];
+  this->m_password[1] = __that->m_password[1];
+  this->m_password[2] = __that->m_password[2];
+  this->m_password[3] = __that->m_password[3];
+  this->m_password[4] = __that->m_password[4];
+  this->m_password[5] = __that->m_password[5];
+  this->m_password[6] = __that->m_password[6];
+  this->m_password[7] = __that->m_password[7];
+  this->m_password[8] = __that->m_password[8];
+  this->m_password[9] = __that->m_password[9];
+  this->m_password[10] = __that->m_password[10];
+  this->m_password[0xb] = __that->m_password[0xb];
+  this->m_password[0xc] = __that->m_password[0xc];
+  this->m_password[0xd] = __that->m_password[0xd];
+  this->m_password[0xe] = __that->m_password[0xe];
+  this->m_password[0xf] = __that->m_password[0xf];
+  this->m_password[0x10] = __that->m_password[0x10];
+  this->m_password[0x11] = __that->m_password[0x11];
+  this->m_password[0x12] = __that->m_password[0x12];
+  this->m_password[0x13] = __that->m_password[0x13];
+  this->m_password[0x14] = __that->m_password[0x14];
+  this->m_password[0x15] = __that->m_password[0x15];
+  this->m_password[0x16] = __that->m_password[0x16];
+  this->m_password[0x17] = __that->m_password[0x17];
+  this->m_password[0x18] = __that->m_password[0x18];
+  this->m_password[0x19] = __that->m_password[0x19];
+  this->m_password[0x1a] = __that->m_password[0x1a];
+  this->m_password[0x1b] = __that->m_password[0x1b];
+  this->m_password[0x1c] = __that->m_password[0x1c];
+  this->m_password[0x1d] = __that->m_password[0x1d];
+  this->m_password[0x1e] = __that->m_password[0x1e];
+  this->m_password[0x1f] = __that->m_password[0x1f];
+  this->m_password[0x20] = __that->m_password[0x20];
+  this->m_password[0x21] = __that->m_password[0x21];
+  this->m_password[0x22] = __that->m_password[0x22];
+  this->m_password[0x23] = __that->m_password[0x23];
+  this->m_password[0x24] = __that->m_password[0x24];
+  this->m_password[0x25] = __that->m_password[0x25];
+  this->m_password[0x26] = __that->m_password[0x26];
+  this->m_password[0x27] = __that->m_password[0x27];
+  this->m_password[0x28] = __that->m_password[0x28];
+  this->m_password[0x29] = __that->m_password[0x29];
+  this->m_password[0x2a] = __that->m_password[0x2a];
+  this->m_password[0x2b] = __that->m_password[0x2b];
+  this->m_password[0x2c] = __that->m_password[0x2c];
+  this->m_password[0x2d] = __that->m_password[0x2d];
+  this->m_password[0x2e] = __that->m_password[0x2e];
+  this->m_password[0x2f] = __that->m_password[0x2f];
+  this->m_password[0x30] = __that->m_password[0x30];
+  this->m_password[0x31] = __that->m_password[0x31];
+  this->m_password[0x32] = __that->m_password[0x32];
+  this->m_password[0x33] = __that->m_password[0x33];
+  this->m_password[0x34] = __that->m_password[0x34];
+  this->m_password[0x35] = __that->m_password[0x35];
+  this->m_password[0x36] = __that->m_password[0x36];
+  this->m_password[0x37] = __that->m_password[0x37];
+  this->m_password[0x38] = __that->m_password[0x38];
+  this->m_password[0x39] = __that->m_password[0x39];
+  this->m_password[0x3a] = __that->m_password[0x3a];
+  this->m_password[0x3b] = __that->m_password[0x3b];
+  this->m_password[0x3c] = __that->m_password[0x3c];
+  this->m_password[0x3d] = __that->m_password[0x3d];
+  this->m_password[0x3e] = __that->m_password[0x3e];
+  this->m_password[0x3f] = __that->m_password[0x3f];
+  this->m_password[0x40] = __that->m_password[0x40];
+  this->m_password[0x41] = __that->m_password[0x41];
+  this->m_password[0x42] = __that->m_password[0x42];
+  this->m_password[0x43] = __that->m_password[0x43];
+  this->m_password[0x44] = __that->m_password[0x44];
+  this->m_password[0x45] = __that->m_password[0x45];
+  this->m_password[0x46] = __that->m_password[0x46];
+  this->m_password[0x47] = __that->m_password[0x47];
+  this->m_password[0x48] = __that->m_password[0x48];
+  this->m_password[0x49] = __that->m_password[0x49];
+  this->m_password[0x4a] = __that->m_password[0x4a];
+  this->m_password[0x4b] = __that->m_password[0x4b];
+  this->m_password[0x4c] = __that->m_password[0x4c];
+  this->m_password[0x4d] = __that->m_password[0x4d];
+  this->m_password[0x4e] = __that->m_password[0x4e];
+  this->m_password[0x4f] = __that->m_password[0x4f];
+  this->m_password[0x50] = __that->m_password[0x50];
   pcVar2 = this->m_email;
-  this->m_password[0x51] = param_1->m_password[0x51];
+  this->m_password[0x51] = __that->m_password[0x51];
   lVar3 = 0x80;
   lVar4 = 0x80;
-  this->m_password[0x52] = param_1->m_password[0x52];
-  this->m_password[0x53] = param_1->m_password[0x53];
-  this->m_password[0x54] = param_1->m_password[0x54];
-  this->m_password[0x55] = param_1->m_password[0x55];
-  this->m_password[0x56] = param_1->m_password[0x56];
-  this->m_password[0x57] = param_1->m_password[0x57];
-  this->m_password[0x58] = param_1->m_password[0x58];
-  this->m_password[0x59] = param_1->m_password[0x59];
-  this->m_password[0x5a] = param_1->m_password[0x5a];
-  this->m_password[0x5b] = param_1->m_password[0x5b];
-  this->m_password[0x5c] = param_1->m_password[0x5c];
-  this->m_password[0x5d] = param_1->m_password[0x5d];
-  this->m_password[0x5e] = param_1->m_password[0x5e];
-  this->m_password[0x5f] = param_1->m_password[0x5f];
-  this->m_password[0x60] = param_1->m_password[0x60];
-  this->m_password[0x61] = param_1->m_password[0x61];
-  this->m_password[0x62] = param_1->m_password[0x62];
-  this->m_password[99] = param_1->m_password[99];
-  this->m_password[100] = param_1->m_password[100];
+  this->m_password[0x52] = __that->m_password[0x52];
+  this->m_password[0x53] = __that->m_password[0x53];
+  this->m_password[0x54] = __that->m_password[0x54];
+  this->m_password[0x55] = __that->m_password[0x55];
+  this->m_password[0x56] = __that->m_password[0x56];
+  this->m_password[0x57] = __that->m_password[0x57];
+  this->m_password[0x58] = __that->m_password[0x58];
+  this->m_password[0x59] = __that->m_password[0x59];
+  this->m_password[0x5a] = __that->m_password[0x5a];
+  this->m_password[0x5b] = __that->m_password[0x5b];
+  this->m_password[0x5c] = __that->m_password[0x5c];
+  this->m_password[0x5d] = __that->m_password[0x5d];
+  this->m_password[0x5e] = __that->m_password[0x5e];
+  this->m_password[0x5f] = __that->m_password[0x5f];
+  this->m_password[0x60] = __that->m_password[0x60];
+  this->m_password[0x61] = __that->m_password[0x61];
+  this->m_password[0x62] = __that->m_password[0x62];
+  this->m_password[99] = __that->m_password[99];
+  this->m_password[100] = __that->m_password[100];
   do {
     *pcVar2 = pcVar2[lVar1];
     pcVar2[1] = pcVar2[lVar1 + 1];
@@ -4814,21 +4823,21 @@ bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
   pcVar2 = this->m_parentEmail;
-  this->m_dateOfBirth[0] = param_1->m_dateOfBirth[0];
-  this->m_dateOfBirth[1] = param_1->m_dateOfBirth[1];
-  this->m_dateOfBirth[2] = param_1->m_dateOfBirth[2];
-  this->m_dateOfBirth[3] = param_1->m_dateOfBirth[3];
-  this->m_dateOfBirth[4] = param_1->m_dateOfBirth[4];
-  this->m_dateOfBirth[5] = param_1->m_dateOfBirth[5];
-  this->m_dateOfBirth[6] = param_1->m_dateOfBirth[6];
-  this->m_dateOfBirth[7] = param_1->m_dateOfBirth[7];
-  this->m_dateOfBirth[8] = param_1->m_dateOfBirth[8];
-  this->m_dateOfBirth[9] = param_1->m_dateOfBirth[9];
-  this->m_dateOfBirth[10] = param_1->m_dateOfBirth[10];
-  this->m_dateOfBirth[0xb] = param_1->m_dateOfBirth[0xb];
-  this->m_dateOfBirth[0xc] = param_1->m_dateOfBirth[0xc];
-  this->m_over18 = param_1->m_over18;
-  this->m_isChild = param_1->m_isChild;
+  this->m_dateOfBirth[0] = __that->m_dateOfBirth[0];
+  this->m_dateOfBirth[1] = __that->m_dateOfBirth[1];
+  this->m_dateOfBirth[2] = __that->m_dateOfBirth[2];
+  this->m_dateOfBirth[3] = __that->m_dateOfBirth[3];
+  this->m_dateOfBirth[4] = __that->m_dateOfBirth[4];
+  this->m_dateOfBirth[5] = __that->m_dateOfBirth[5];
+  this->m_dateOfBirth[6] = __that->m_dateOfBirth[6];
+  this->m_dateOfBirth[7] = __that->m_dateOfBirth[7];
+  this->m_dateOfBirth[8] = __that->m_dateOfBirth[8];
+  this->m_dateOfBirth[9] = __that->m_dateOfBirth[9];
+  this->m_dateOfBirth[10] = __that->m_dateOfBirth[10];
+  this->m_dateOfBirth[0xb] = __that->m_dateOfBirth[0xb];
+  this->m_dateOfBirth[0xc] = __that->m_dateOfBirth[0xc];
+  this->m_over18 = __that->m_over18;
+  this->m_isChild = __that->m_isChild;
   do {
     *pcVar2 = pcVar2[lVar1];
     pcVar2[1] = pcVar2[lVar1 + 1];
@@ -4836,11 +4845,11 @@ bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
   pcVar2 = this->m_address1;
-  this->m_gender = param_1->m_gender;
+  this->m_gender = __that->m_gender;
   lVar3 = 0x191;
-  this->m_emailVerified = param_1->m_emailVerified;
-  this->m_parentEmailVerified = param_1->m_parentEmailVerified;
-  this->m_dateOfBirthValidated = param_1->m_dateOfBirthValidated;
+  this->m_emailVerified = __that->m_emailVerified;
+  this->m_parentEmailVerified = __that->m_parentEmailVerified;
+  this->m_dateOfBirthValidated = __that->m_dateOfBirthValidated;
   do {
     *pcVar2 = pcVar2[lVar1];
     pcVar2 = pcVar2 + 1;
@@ -4873,157 +4882,157 @@ bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
     pcVar2 = pcVar2 + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  this->m_country[0] = param_1->m_country[0];
-  this->m_country[1] = param_1->m_country[1];
-  this->m_country[2] = param_1->m_country[2];
-  this->m_mobile[0] = param_1->m_mobile[0];
-  this->m_mobile[1] = param_1->m_mobile[1];
-  this->m_mobile[2] = param_1->m_mobile[2];
-  this->m_mobile[3] = param_1->m_mobile[3];
-  this->m_mobile[4] = param_1->m_mobile[4];
-  this->m_mobile[5] = param_1->m_mobile[5];
-  this->m_mobile[6] = param_1->m_mobile[6];
-  this->m_mobile[7] = param_1->m_mobile[7];
-  this->m_mobile[8] = param_1->m_mobile[8];
-  this->m_mobile[9] = param_1->m_mobile[9];
-  this->m_mobile[10] = param_1->m_mobile[10];
-  this->m_mobile[0xb] = param_1->m_mobile[0xb];
-  this->m_mobile[0xc] = param_1->m_mobile[0xc];
-  this->m_mobile[0xd] = param_1->m_mobile[0xd];
-  this->m_mobile[0xe] = param_1->m_mobile[0xe];
-  this->m_mobile[0xf] = param_1->m_mobile[0xf];
-  this->m_mobile[0x10] = param_1->m_mobile[0x10];
-  this->m_mobile[0x11] = param_1->m_mobile[0x11];
-  this->m_mobile[0x12] = param_1->m_mobile[0x12];
-  this->m_mobile[0x13] = param_1->m_mobile[0x13];
-  this->m_mobile[0x14] = param_1->m_mobile[0x14];
-  this->m_mobile[0x15] = param_1->m_mobile[0x15];
-  this->m_mobile[0x16] = param_1->m_mobile[0x16];
-  this->m_mobile[0x17] = param_1->m_mobile[0x17];
-  this->m_mobile[0x18] = param_1->m_mobile[0x18];
-  this->m_mobile[0x19] = param_1->m_mobile[0x19];
-  this->m_mobile[0x1a] = param_1->m_mobile[0x1a];
-  this->m_mobile[0x1b] = param_1->m_mobile[0x1b];
-  this->m_mobile[0x1c] = param_1->m_mobile[0x1c];
-  this->m_mobile[0x1d] = param_1->m_mobile[0x1d];
-  this->m_mobile[0x1e] = param_1->m_mobile[0x1e];
-  this->m_mobile[0x1f] = param_1->m_mobile[0x1f];
-  this->m_mobile[0x20] = param_1->m_mobile[0x20];
-  this->m_mobile[0x21] = param_1->m_mobile[0x21];
-  this->m_mobile[0x22] = param_1->m_mobile[0x22];
-  this->m_mobile[0x23] = param_1->m_mobile[0x23];
-  this->m_mobile[0x24] = param_1->m_mobile[0x24];
-  this->m_mobile[0x25] = param_1->m_mobile[0x25];
-  this->m_mobile[0x26] = param_1->m_mobile[0x26];
-  this->m_mobile[0x27] = param_1->m_mobile[0x27];
-  this->m_mobile[0x28] = param_1->m_mobile[0x28];
-  this->m_mobile[0x29] = param_1->m_mobile[0x29];
-  this->m_mobile[0x2a] = param_1->m_mobile[0x2a];
-  this->m_mobile[0x2b] = param_1->m_mobile[0x2b];
-  this->m_mobile[0x2c] = param_1->m_mobile[0x2c];
-  this->m_mobile[0x2d] = param_1->m_mobile[0x2d];
-  this->m_mobile[0x2e] = param_1->m_mobile[0x2e];
-  this->m_mobile[0x2f] = param_1->m_mobile[0x2f];
-  this->m_mobile[0x30] = param_1->m_mobile[0x30];
-  this->m_mobile[0x31] = param_1->m_mobile[0x31];
-  this->m_mobile[0x32] = param_1->m_mobile[0x32];
-  this->m_phone[0] = param_1->m_phone[0];
-  this->m_phone[1] = param_1->m_phone[1];
-  this->m_phone[2] = param_1->m_phone[2];
-  this->m_phone[3] = param_1->m_phone[3];
-  this->m_phone[4] = param_1->m_phone[4];
-  this->m_phone[5] = param_1->m_phone[5];
-  this->m_phone[6] = param_1->m_phone[6];
-  this->m_phone[7] = param_1->m_phone[7];
-  this->m_phone[8] = param_1->m_phone[8];
-  this->m_phone[9] = param_1->m_phone[9];
-  this->m_phone[10] = param_1->m_phone[10];
-  this->m_phone[0xb] = param_1->m_phone[0xb];
-  this->m_phone[0xc] = param_1->m_phone[0xc];
-  this->m_phone[0xd] = param_1->m_phone[0xd];
-  this->m_phone[0xe] = param_1->m_phone[0xe];
-  this->m_phone[0xf] = param_1->m_phone[0xf];
-  this->m_phone[0x10] = param_1->m_phone[0x10];
-  this->m_phone[0x11] = param_1->m_phone[0x11];
-  this->m_phone[0x12] = param_1->m_phone[0x12];
-  this->m_phone[0x13] = param_1->m_phone[0x13];
-  this->m_phone[0x14] = param_1->m_phone[0x14];
-  this->m_phone[0x15] = param_1->m_phone[0x15];
-  this->m_phone[0x16] = param_1->m_phone[0x16];
-  this->m_phone[0x17] = param_1->m_phone[0x17];
-  this->m_phone[0x18] = param_1->m_phone[0x18];
-  this->m_phone[0x19] = param_1->m_phone[0x19];
-  this->m_phone[0x1a] = param_1->m_phone[0x1a];
-  this->m_phone[0x1b] = param_1->m_phone[0x1b];
-  this->m_phone[0x1c] = param_1->m_phone[0x1c];
-  this->m_phone[0x1d] = param_1->m_phone[0x1d];
-  this->m_phone[0x1e] = param_1->m_phone[0x1e];
-  this->m_phone[0x1f] = param_1->m_phone[0x1f];
-  this->m_phone[0x20] = param_1->m_phone[0x20];
-  this->m_phone[0x21] = param_1->m_phone[0x21];
-  this->m_phone[0x22] = param_1->m_phone[0x22];
-  this->m_phone[0x23] = param_1->m_phone[0x23];
-  this->m_phone[0x24] = param_1->m_phone[0x24];
-  this->m_phone[0x25] = param_1->m_phone[0x25];
-  this->m_phone[0x26] = param_1->m_phone[0x26];
-  this->m_phone[0x27] = param_1->m_phone[0x27];
-  this->m_phone[0x28] = param_1->m_phone[0x28];
-  this->m_phone[0x29] = param_1->m_phone[0x29];
-  this->m_phone[0x2a] = param_1->m_phone[0x2a];
-  this->m_phone[0x2b] = param_1->m_phone[0x2b];
-  this->m_phone[0x2c] = param_1->m_phone[0x2c];
-  this->m_phone[0x2d] = param_1->m_phone[0x2d];
-  this->m_phone[0x2e] = param_1->m_phone[0x2e];
-  this->m_phone[0x2f] = param_1->m_phone[0x2f];
-  this->m_phone[0x30] = param_1->m_phone[0x30];
-  this->m_phone[0x31] = param_1->m_phone[0x31];
-  this->m_phone[0x32] = param_1->m_phone[0x32];
-  this->m_createdTime[0] = param_1->m_createdTime[0];
-  this->m_createdTime[1] = param_1->m_createdTime[1];
-  this->m_createdTime[2] = param_1->m_createdTime[2];
-  this->m_createdTime[3] = param_1->m_createdTime[3];
-  this->m_createdTime[4] = param_1->m_createdTime[4];
-  this->m_createdTime[5] = param_1->m_createdTime[5];
-  this->m_createdTime[6] = param_1->m_createdTime[6];
-  this->m_createdTime[7] = param_1->m_createdTime[7];
-  this->m_createdTime[8] = param_1->m_createdTime[8];
-  this->m_createdTime[9] = param_1->m_createdTime[9];
-  this->m_createdTime[10] = param_1->m_createdTime[10];
-  this->m_createdTime[0xb] = param_1->m_createdTime[0xb];
-  this->m_createdTime[0xc] = param_1->m_createdTime[0xc];
-  this->m_createdTime[0xd] = param_1->m_createdTime[0xd];
-  this->m_createdTime[0xe] = param_1->m_createdTime[0xe];
-  this->m_createdTime[0xf] = param_1->m_createdTime[0xf];
-  this->m_createdTime[0x10] = param_1->m_createdTime[0x10];
-  this->m_createdTime[0x11] = param_1->m_createdTime[0x11];
+  this->m_country[0] = __that->m_country[0];
+  this->m_country[1] = __that->m_country[1];
+  this->m_country[2] = __that->m_country[2];
+  this->m_mobile[0] = __that->m_mobile[0];
+  this->m_mobile[1] = __that->m_mobile[1];
+  this->m_mobile[2] = __that->m_mobile[2];
+  this->m_mobile[3] = __that->m_mobile[3];
+  this->m_mobile[4] = __that->m_mobile[4];
+  this->m_mobile[5] = __that->m_mobile[5];
+  this->m_mobile[6] = __that->m_mobile[6];
+  this->m_mobile[7] = __that->m_mobile[7];
+  this->m_mobile[8] = __that->m_mobile[8];
+  this->m_mobile[9] = __that->m_mobile[9];
+  this->m_mobile[10] = __that->m_mobile[10];
+  this->m_mobile[0xb] = __that->m_mobile[0xb];
+  this->m_mobile[0xc] = __that->m_mobile[0xc];
+  this->m_mobile[0xd] = __that->m_mobile[0xd];
+  this->m_mobile[0xe] = __that->m_mobile[0xe];
+  this->m_mobile[0xf] = __that->m_mobile[0xf];
+  this->m_mobile[0x10] = __that->m_mobile[0x10];
+  this->m_mobile[0x11] = __that->m_mobile[0x11];
+  this->m_mobile[0x12] = __that->m_mobile[0x12];
+  this->m_mobile[0x13] = __that->m_mobile[0x13];
+  this->m_mobile[0x14] = __that->m_mobile[0x14];
+  this->m_mobile[0x15] = __that->m_mobile[0x15];
+  this->m_mobile[0x16] = __that->m_mobile[0x16];
+  this->m_mobile[0x17] = __that->m_mobile[0x17];
+  this->m_mobile[0x18] = __that->m_mobile[0x18];
+  this->m_mobile[0x19] = __that->m_mobile[0x19];
+  this->m_mobile[0x1a] = __that->m_mobile[0x1a];
+  this->m_mobile[0x1b] = __that->m_mobile[0x1b];
+  this->m_mobile[0x1c] = __that->m_mobile[0x1c];
+  this->m_mobile[0x1d] = __that->m_mobile[0x1d];
+  this->m_mobile[0x1e] = __that->m_mobile[0x1e];
+  this->m_mobile[0x1f] = __that->m_mobile[0x1f];
+  this->m_mobile[0x20] = __that->m_mobile[0x20];
+  this->m_mobile[0x21] = __that->m_mobile[0x21];
+  this->m_mobile[0x22] = __that->m_mobile[0x22];
+  this->m_mobile[0x23] = __that->m_mobile[0x23];
+  this->m_mobile[0x24] = __that->m_mobile[0x24];
+  this->m_mobile[0x25] = __that->m_mobile[0x25];
+  this->m_mobile[0x26] = __that->m_mobile[0x26];
+  this->m_mobile[0x27] = __that->m_mobile[0x27];
+  this->m_mobile[0x28] = __that->m_mobile[0x28];
+  this->m_mobile[0x29] = __that->m_mobile[0x29];
+  this->m_mobile[0x2a] = __that->m_mobile[0x2a];
+  this->m_mobile[0x2b] = __that->m_mobile[0x2b];
+  this->m_mobile[0x2c] = __that->m_mobile[0x2c];
+  this->m_mobile[0x2d] = __that->m_mobile[0x2d];
+  this->m_mobile[0x2e] = __that->m_mobile[0x2e];
+  this->m_mobile[0x2f] = __that->m_mobile[0x2f];
+  this->m_mobile[0x30] = __that->m_mobile[0x30];
+  this->m_mobile[0x31] = __that->m_mobile[0x31];
+  this->m_mobile[0x32] = __that->m_mobile[0x32];
+  this->m_phone[0] = __that->m_phone[0];
+  this->m_phone[1] = __that->m_phone[1];
+  this->m_phone[2] = __that->m_phone[2];
+  this->m_phone[3] = __that->m_phone[3];
+  this->m_phone[4] = __that->m_phone[4];
+  this->m_phone[5] = __that->m_phone[5];
+  this->m_phone[6] = __that->m_phone[6];
+  this->m_phone[7] = __that->m_phone[7];
+  this->m_phone[8] = __that->m_phone[8];
+  this->m_phone[9] = __that->m_phone[9];
+  this->m_phone[10] = __that->m_phone[10];
+  this->m_phone[0xb] = __that->m_phone[0xb];
+  this->m_phone[0xc] = __that->m_phone[0xc];
+  this->m_phone[0xd] = __that->m_phone[0xd];
+  this->m_phone[0xe] = __that->m_phone[0xe];
+  this->m_phone[0xf] = __that->m_phone[0xf];
+  this->m_phone[0x10] = __that->m_phone[0x10];
+  this->m_phone[0x11] = __that->m_phone[0x11];
+  this->m_phone[0x12] = __that->m_phone[0x12];
+  this->m_phone[0x13] = __that->m_phone[0x13];
+  this->m_phone[0x14] = __that->m_phone[0x14];
+  this->m_phone[0x15] = __that->m_phone[0x15];
+  this->m_phone[0x16] = __that->m_phone[0x16];
+  this->m_phone[0x17] = __that->m_phone[0x17];
+  this->m_phone[0x18] = __that->m_phone[0x18];
+  this->m_phone[0x19] = __that->m_phone[0x19];
+  this->m_phone[0x1a] = __that->m_phone[0x1a];
+  this->m_phone[0x1b] = __that->m_phone[0x1b];
+  this->m_phone[0x1c] = __that->m_phone[0x1c];
+  this->m_phone[0x1d] = __that->m_phone[0x1d];
+  this->m_phone[0x1e] = __that->m_phone[0x1e];
+  this->m_phone[0x1f] = __that->m_phone[0x1f];
+  this->m_phone[0x20] = __that->m_phone[0x20];
+  this->m_phone[0x21] = __that->m_phone[0x21];
+  this->m_phone[0x22] = __that->m_phone[0x22];
+  this->m_phone[0x23] = __that->m_phone[0x23];
+  this->m_phone[0x24] = __that->m_phone[0x24];
+  this->m_phone[0x25] = __that->m_phone[0x25];
+  this->m_phone[0x26] = __that->m_phone[0x26];
+  this->m_phone[0x27] = __that->m_phone[0x27];
+  this->m_phone[0x28] = __that->m_phone[0x28];
+  this->m_phone[0x29] = __that->m_phone[0x29];
+  this->m_phone[0x2a] = __that->m_phone[0x2a];
+  this->m_phone[0x2b] = __that->m_phone[0x2b];
+  this->m_phone[0x2c] = __that->m_phone[0x2c];
+  this->m_phone[0x2d] = __that->m_phone[0x2d];
+  this->m_phone[0x2e] = __that->m_phone[0x2e];
+  this->m_phone[0x2f] = __that->m_phone[0x2f];
+  this->m_phone[0x30] = __that->m_phone[0x30];
+  this->m_phone[0x31] = __that->m_phone[0x31];
+  this->m_phone[0x32] = __that->m_phone[0x32];
+  this->m_createdTime[0] = __that->m_createdTime[0];
+  this->m_createdTime[1] = __that->m_createdTime[1];
+  this->m_createdTime[2] = __that->m_createdTime[2];
+  this->m_createdTime[3] = __that->m_createdTime[3];
+  this->m_createdTime[4] = __that->m_createdTime[4];
+  this->m_createdTime[5] = __that->m_createdTime[5];
+  this->m_createdTime[6] = __that->m_createdTime[6];
+  this->m_createdTime[7] = __that->m_createdTime[7];
+  this->m_createdTime[8] = __that->m_createdTime[8];
+  this->m_createdTime[9] = __that->m_createdTime[9];
+  this->m_createdTime[10] = __that->m_createdTime[10];
+  this->m_createdTime[0xb] = __that->m_createdTime[0xb];
+  this->m_createdTime[0xc] = __that->m_createdTime[0xc];
+  this->m_createdTime[0xd] = __that->m_createdTime[0xd];
+  this->m_createdTime[0xe] = __that->m_createdTime[0xe];
+  this->m_createdTime[0xf] = __that->m_createdTime[0xf];
+  this->m_createdTime[0x10] = __that->m_createdTime[0x10];
+  this->m_createdTime[0x11] = __that->m_createdTime[0x11];
   pcVar2 = (this->m_tokens).m_accessToken;
   lVar3 = 0x200;
-  this->m_createdTime[0x12] = param_1->m_createdTime[0x12];
-  lVar1 = (longlong)param_1 + (0xdf0 - (longlong)&this->m_tokens);
+  this->m_createdTime[0x12] = __that->m_createdTime[0x12];
+  lVar1 = (longlong)__that + (0xdf0 - (longlong)&this->m_tokens);
   lVar4 = 0x200;
-  this->m_createdTime[0x13] = param_1->m_createdTime[0x13];
-  this->m_createdTime[0x14] = param_1->m_createdTime[0x14];
-  this->m_updatedTime[0] = param_1->m_updatedTime[0];
-  this->m_updatedTime[1] = param_1->m_updatedTime[1];
-  this->m_updatedTime[2] = param_1->m_updatedTime[2];
-  this->m_updatedTime[3] = param_1->m_updatedTime[3];
-  this->m_updatedTime[4] = param_1->m_updatedTime[4];
-  this->m_updatedTime[5] = param_1->m_updatedTime[5];
-  this->m_updatedTime[6] = param_1->m_updatedTime[6];
-  this->m_updatedTime[7] = param_1->m_updatedTime[7];
-  this->m_updatedTime[8] = param_1->m_updatedTime[8];
-  this->m_updatedTime[9] = param_1->m_updatedTime[9];
-  this->m_updatedTime[10] = param_1->m_updatedTime[10];
-  this->m_updatedTime[0xb] = param_1->m_updatedTime[0xb];
-  this->m_updatedTime[0xc] = param_1->m_updatedTime[0xc];
-  this->m_updatedTime[0xd] = param_1->m_updatedTime[0xd];
-  this->m_updatedTime[0xe] = param_1->m_updatedTime[0xe];
-  this->m_updatedTime[0xf] = param_1->m_updatedTime[0xf];
-  this->m_updatedTime[0x10] = param_1->m_updatedTime[0x10];
-  this->m_updatedTime[0x11] = param_1->m_updatedTime[0x11];
-  this->m_updatedTime[0x12] = param_1->m_updatedTime[0x12];
-  this->m_updatedTime[0x13] = param_1->m_updatedTime[0x13];
-  this->m_updatedTime[0x14] = param_1->m_updatedTime[0x14];
+  this->m_createdTime[0x13] = __that->m_createdTime[0x13];
+  this->m_createdTime[0x14] = __that->m_createdTime[0x14];
+  this->m_updatedTime[0] = __that->m_updatedTime[0];
+  this->m_updatedTime[1] = __that->m_updatedTime[1];
+  this->m_updatedTime[2] = __that->m_updatedTime[2];
+  this->m_updatedTime[3] = __that->m_updatedTime[3];
+  this->m_updatedTime[4] = __that->m_updatedTime[4];
+  this->m_updatedTime[5] = __that->m_updatedTime[5];
+  this->m_updatedTime[6] = __that->m_updatedTime[6];
+  this->m_updatedTime[7] = __that->m_updatedTime[7];
+  this->m_updatedTime[8] = __that->m_updatedTime[8];
+  this->m_updatedTime[9] = __that->m_updatedTime[9];
+  this->m_updatedTime[10] = __that->m_updatedTime[10];
+  this->m_updatedTime[0xb] = __that->m_updatedTime[0xb];
+  this->m_updatedTime[0xc] = __that->m_updatedTime[0xc];
+  this->m_updatedTime[0xd] = __that->m_updatedTime[0xd];
+  this->m_updatedTime[0xe] = __that->m_updatedTime[0xe];
+  this->m_updatedTime[0xf] = __that->m_updatedTime[0xf];
+  this->m_updatedTime[0x10] = __that->m_updatedTime[0x10];
+  this->m_updatedTime[0x11] = __that->m_updatedTime[0x11];
+  this->m_updatedTime[0x12] = __that->m_updatedTime[0x12];
+  this->m_updatedTime[0x13] = __that->m_updatedTime[0x13];
+  this->m_updatedTime[0x14] = __that->m_updatedTime[0x14];
   do {
     *pcVar2 = pcVar2[lVar1];
     pcVar2[1] = pcVar2[lVar1 + 1];
@@ -5031,15 +5040,15 @@ bdUnoAccountInfo::operator=(bdUnoAccountInfo *this,bdUnoAccountInfo *param_1)
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   pcVar2 = (this->m_tokens).m_refreshToken;
-  (this->m_tokens).m_accessTokenExpiry = (param_1->m_tokens).m_accessTokenExpiry;
+  (this->m_tokens).m_accessTokenExpiry = (__that->m_tokens).m_accessTokenExpiry;
   do {
     *pcVar2 = pcVar2[lVar1];
     pcVar2[1] = pcVar2[lVar1 + 1];
     pcVar2 = pcVar2 + 2;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  (this->m_tokens).m_refreshTokenExpiry = (param_1->m_tokens).m_refreshTokenExpiry;
-  this->m_subscriptionOptIn = param_1->m_subscriptionOptIn;
+  (this->m_tokens).m_refreshTokenExpiry = (__that->m_tokens).m_refreshTokenExpiry;
+  this->m_subscriptionOptIn = __that->m_subscriptionOptIn;
   return this;
 }
 

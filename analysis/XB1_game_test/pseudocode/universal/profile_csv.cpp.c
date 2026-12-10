@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Profile_BeginCSV(int param_1)
+void __cdecl Profile_BeginCSV(int index)
 
 {
   int iVar1;
@@ -30,8 +30,8 @@ void __cdecl Profile_BeginCSV(int param_1)
   
   lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
   iVar1 = *(int *)(lVar2 + 0x430);
-  pCVar6 = g_CSVThread[iVar1].timer + param_1;
-  pCVar5 = g_CSVThread[iVar1].activeTimer + param_1;
+  pCVar6 = g_CSVThread[iVar1].timer + index;
+  pCVar5 = g_CSVThread[iVar1].activeTimer + index;
   if ((CSVProfileTimer *)*(undefined1 **)(lVar2 + 0x438) == pCVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x85,
@@ -53,7 +53,7 @@ void __cdecl Profile_BeginCSV(int param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Profile_EndCSV(int param_1)
+void __cdecl Profile_EndCSV(int index)
 
 {
   int iVar1;
@@ -65,8 +65,8 @@ void __cdecl Profile_EndCSV(int param_1)
   pvVar4 = ThreadLocalStoragePointer;
   lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
   iVar1 = *(int *)(lVar2 + 0x430);
-  pCVar5 = g_CSVThread[iVar1].activeTimer + param_1;
-  if (g_CSVThread[iVar1].timer + param_1 != (CSVProfileTimer *)*(undefined1 **)(lVar2 + 0x438)) {
+  pCVar5 = g_CSVThread[iVar1].activeTimer + index;
+  if (g_CSVThread[iVar1].timer + index != (CSVProfileTimer *)*(undefined1 **)(lVar2 + 0x438)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(&thread->timer[index] == g_CSVTLS.currentTimer)","%s");
@@ -83,7 +83,7 @@ void __cdecl Profile_EndCSV(int param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Profile_ResetThread(int param_1)
+void __cdecl Profile_ResetThread(int threadId)
 
 {
   int iVar1;
@@ -100,7 +100,7 @@ void __cdecl Profile_ResetThread(int param_1)
   longlong lVar12;
   
   lVar12 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  *(int *)(lVar12 + 0x430) = param_1;
+  *(int *)(lVar12 + 0x430) = threadId;
   *(undefined8 *)(lVar12 + 0x438) = 0;
   iVar1 = *(int *)(lVar12 + 0x430);
   lVar12 = 3;
@@ -191,24 +191,23 @@ void __cdecl Profile_ResetThread(int param_1)
 
 // 141891DB0  R_CSV_SortHierarchy_GetStack  (universal/profile_csv.cpp:196)
 
-int __cdecl
-R_CSV_SortHierarchy_GetStack(CSVProfileTimer **param_1,int param_2,CSVProfileTimer *param_3)
+int __cdecl R_CSV_SortHierarchy_GetStack(CSVProfileTimer **stack,int index,CSVProfileTimer *item)
 
 {
   uint uVar1;
   
-  if (param_3->parent == (CSVProfileTimer *)0x0) {
-    return param_2;
+  if (item->parent == (CSVProfileTimer *)0x0) {
+    return index;
   }
-  uVar1 = R_CSV_SortHierarchy_GetStack(param_1,param_2,param_3->parent);
+  uVar1 = R_CSV_SortHierarchy_GetStack(stack,index,item->parent);
   if (0xf < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 16 )",
                        "index doesn\'t index CSVPROF_MAX_STACK_SIZE\n\t%i not in [0, %i)");
   }
-  if (param_1 != (CSVProfileTimer **)0x0) {
-    param_1[(int)uVar1] = param_3->parent;
+  if (stack != (CSVProfileTimer **)0x0) {
+    stack[(int)uVar1] = item->parent;
   }
   return uVar1 + 1;
 }
@@ -219,7 +218,7 @@ R_CSV_SortHierarchy_GetStack(CSVProfileTimer **param_1,int param_2,CSVProfileTim
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl R_CSV_SortHierarchy_Callback(void *param_1,void *param_2)
+int __cdecl R_CSV_SortHierarchy_Callback(void *a,void *b)
 
 {
   CSVProfileTimer *pCVar1;
@@ -235,7 +234,7 @@ int __cdecl R_CSV_SortHierarchy_Callback(void *param_1,void *param_2)
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(local_138,0,0x80);
   memset(local_b8,0,0x80);
-  lVar3 = *(longlong *)((longlong)param_1 + 8);
+  lVar3 = *(longlong *)((longlong)a + 8);
   iVar5 = 0;
   pCVar1 = *(CSVProfileTimer **)(lVar3 + 8);
   if (pCVar1 != (CSVProfileTimer *)0x0) {
@@ -249,7 +248,7 @@ int __cdecl R_CSV_SortHierarchy_Callback(void *param_1,void *param_2)
     local_138[(int)uVar2] = *(CSVProfileTimer **)(lVar3 + 8);
     iVar5 = uVar2 + 1;
   }
-  lVar3 = *(longlong *)((longlong)param_2 + 8);
+  lVar3 = *(longlong *)((longlong)b + 8);
   uVar2 = 0;
   pCVar1 = *(CSVProfileTimer **)(lVar3 + 8);
   if (pCVar1 != (CSVProfileTimer *)0x0) {
@@ -280,7 +279,7 @@ int __cdecl R_CSV_SortHierarchy_Callback(void *param_1,void *param_2)
       lVar3 = lVar3 + 1;
     } while ((iVar4 == iVar5) != uVar2);
   }
-  return **(int **)((longlong)param_1 + 8) - **(int **)((longlong)param_2 + 8);
+  return **(int **)((longlong)a + 8) - **(int **)((longlong)b + 8);
 }
 
 
@@ -289,7 +288,7 @@ int __cdecl R_CSV_SortHierarchy_Callback(void *param_1,void *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Profile_SortCSV(char *param_1,CSVProfileThread *param_2)
+void __cdecl Profile_SortCSV(char *threadName,CSVProfileThread *thread)
 
 {
   char cVar1;
@@ -306,29 +305,28 @@ void __cdecl Profile_SortCSV(char *param_1,CSVProfileThread *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (param_2 == (CSVProfileThread *)0x0) {
+  if (thread == (CSVProfileThread *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(thread)","%s");
   }
-  if (param_2->numHierarchyItems < 1) {
+  if (thread->numHierarchyItems < 1) {
     lVar6 = 0x18;
-    pCVar4 = param_2;
+    pCVar4 = thread;
     do {
       if ((pCVar4->timer[0].startTime != 0) && (pCVar4->timer[0].totalDuration != 0)) {
-        param_2->hierarchy[param_2->numHierarchyItems].timer = pCVar4->timer;
-        param_2->numHierarchyItems = param_2->numHierarchyItems + 1;
+        thread->hierarchy[thread->numHierarchyItems].timer = pCVar4->timer;
+        thread->numHierarchyItems = thread->numHierarchyItems + 1;
       }
       pCVar4 = (CSVProfileThread *)(pCVar4->timer + 1);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    qsort(param_2->hierarchy,(longlong)param_2->numHierarchyItems,0x10,R_CSV_SortHierarchy_Callback)
-    ;
+    qsort(thread->hierarchy,(longlong)thread->numHierarchyItems,0x10,R_CSV_SortHierarchy_Callback);
     iVar8 = 0;
-    if (0 < param_2->numHierarchyItems) {
-      ppCVar9 = &param_2->hierarchy[0].timer;
+    if (0 < thread->numHierarchyItems) {
+      ppCVar9 = &thread->hierarchy[0].timer;
       do {
-        if (0x17 < (uint)((longlong)*ppCVar9 - (longlong)param_2 >> 4)) {
+        if (0x17 < (uint)((longlong)*ppCVar9 - (longlong)thread >> 4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",
                              0x115,ASSERT_TYPE_ASSERT,
@@ -360,7 +358,7 @@ void __cdecl Profile_SortCSV(char *param_1,CSVProfileThread *param_2)
         } while (cVar1 != '\0');
         iVar8 = iVar8 + 1;
         ppCVar9 = ppCVar9 + 2;
-      } while (iVar8 < param_2->numHierarchyItems);
+      } while (iVar8 < thread->numHierarchyItems);
     }
   }
   return;
@@ -370,7 +368,7 @@ void __cdecl Profile_SortCSV(char *param_1,CSVProfileThread *param_2)
 // 1418919A0  Profile_WriteCSVThread  (universal/profile_csv.cpp:292)
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
-void __cdecl Profile_WriteCSVThread(char *param_1,CSVProfileThread *param_2)
+void __cdecl Profile_WriteCSVThread(char *threadName,CSVProfileThread *thread)
 
 {
   CSVHierarchyItem *pCVar1;
@@ -378,19 +376,19 @@ void __cdecl Profile_WriteCSVThread(char *param_1,CSVProfileThread *param_2)
   undefined1 auVar3 [16];
   float fVar4;
   
-  Profile_SortCSV(param_1,param_2);
+  Profile_SortCSV(threadName,thread);
   auVar3._8_8_ = 0;
   auVar3._0_8_ = msecPerRawTimerTick;
   iVar2 = 0;
   auVar3 = vcvtpd2ps_avx(auVar3);
   fVar4 = auVar3._0_4_ * 0.001;
-  if (0 < param_2->numHierarchyItems) {
-    pCVar1 = param_2->hierarchy;
+  if (0 < thread->numHierarchyItems) {
+    pCVar1 = thread->hierarchy;
     do {
       Com_CSVWriteMetric(pCVar1->name,(double)((float)pCVar1->timer->totalDuration * fVar4));
       iVar2 = iVar2 + 1;
       pCVar1 = pCVar1 + 1;
-    } while (iVar2 < param_2->numHierarchyItems);
+    } while (iVar2 < thread->numHierarchyItems);
   }
   return;
 }
@@ -398,43 +396,43 @@ void __cdecl Profile_WriteCSVThread(char *param_1,CSVProfileThread *param_2)
 
 // 141891A50  Profile_WriteMemoryMetricUnsigned  (universal/profile_csv.cpp:311)
 
-void __cdecl Profile_WriteMemoryMetricUnsigned(char *param_1,ulong64 param_2)
+void __cdecl Profile_WriteMemoryMetricUnsigned(char *name,ulong64 size)
 
 {
   double dVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  dVar1 = (double)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  dVar1 = (double)(longlong)size;
+  if ((longlong)size < 0) {
     dVar1 = dVar1 + 1.8446744073709552e+19;
   }
-  Com_CSVWriteMetric(param_1,dVar1 * 9.5367431640625e-07);
+  Com_CSVWriteMetric(name,dVar1 * 9.5367431640625e-07);
   return;
 }
 
 
 // 141891AF0  Profile_WriteMemoryMetricUnsignedChecked  (universal/profile_csv.cpp:319)
 
-bool __cdecl Profile_WriteMemoryMetricUnsignedChecked(char *param_1,ulong64 param_2)
+bool __cdecl Profile_WriteMemoryMetricUnsignedChecked(char *name,ulong64 size)
 
 {
   bool bVar1;
   double dVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  dVar2 = (double)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  dVar2 = (double)(longlong)size;
+  if ((longlong)size < 0) {
     dVar2 = dVar2 + 1.8446744073709552e+19;
   }
-  bVar1 = Com_CSVWriteMetricChecked(param_1,dVar2 * 9.5367431640625e-07);
+  bVar1 = Com_CSVWriteMetricChecked(name,dVar2 * 9.5367431640625e-07);
   return bVar1;
 }
 
@@ -442,36 +440,36 @@ bool __cdecl Profile_WriteMemoryMetricUnsignedChecked(char *param_1,ulong64 para
 // 141890680  Profile_ReportZoneUsage  (universal/profile_csv.cpp:372)
 // global s_separateZoneTotals 14ff0d760 HighGlobal ulong64 (8)
 
-void __cdecl Profile_ReportZoneUsage(char *param_1,uint param_2,ulong64 param_3)
+void __cdecl Profile_ReportZoneUsage(char *name,uint flags,ulong64 size)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar3;
-  uint *puVar4;
+  char *name_00;
+  uint *puVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x175,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
   uVar2 = 0;
-  puVar4 = SEPARATE_COLUMN_ZONE_FLAGS;
+  puVar3 = SEPARATE_COLUMN_ZONE_FLAGS;
   do {
-    if ((*puVar4 & param_2) != 0) {
+    if ((*puVar3 & flags) != 0) {
       if (uVar2 < 7) {
-        s_separateZoneTotals[uVar2].resident = s_separateZoneTotals[uVar2].resident + param_3;
+        s_separateZoneTotals[uVar2].resident = s_separateZoneTotals[uVar2].resident + size;
         return;
       }
       break;
     }
     uVar2 = uVar2 + 1;
-    puVar4 = puVar4 + 1;
+    puVar3 = puVar3 + 1;
   } while (uVar2 < 7);
-  pcVar3 = va("Counters.ResidentSize.%s");
-  bVar1 = Profile_WriteMemoryMetricUnsignedChecked(pcVar3,param_3);
+  name_00 = va("Counters.ResidentSize.%s");
+  bVar1 = Profile_WriteMemoryMetricUnsignedChecked(name_00,size);
   if (!bVar1) {
-    s_separateZoneTotals[6].resident = s_separateZoneTotals[6].resident + param_3;
+    s_separateZoneTotals[6].resident = s_separateZoneTotals[6].resident + size;
   }
   return;
 }
@@ -480,21 +478,21 @@ void __cdecl Profile_ReportZoneUsage(char *param_1,uint param_2,ulong64 param_3)
 // 1418904B0  Profile_ReportSDUsage  (universal/profile_csv.cpp:392)
 // global s_otherSoundBankTotal 14ff0d770 HighGlobal ulong64 (8)
 
-void __cdecl Profile_ReportSDUsage(char *param_1,ulong64 param_2)
+void __cdecl Profile_ReportSDUsage(char *name,ulong64 size)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *name_00;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x189,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  pcVar2 = va("Counters.SoundSize.%s");
-  bVar1 = Profile_WriteMemoryMetricUnsignedChecked(pcVar2,param_2);
+  name_00 = va("Counters.SoundSize.%s");
+  bVar1 = Profile_WriteMemoryMetricUnsignedChecked(name_00,size);
   if (!bVar1) {
-    s_otherSoundBankTotal = s_otherSoundBankTotal + param_2;
+    s_otherSoundBankTotal = s_otherSoundBankTotal + size;
   }
   return;
 }
@@ -502,18 +500,18 @@ void __cdecl Profile_ReportSDUsage(char *param_1,ulong64 param_2)
 
 // 141890420  Profile_ReportPMemStackUsage  (universal/profile_csv.cpp:403)
 
-void __cdecl Profile_ReportPMemStackUsage(char *param_1,ulong64 param_2)
+void __cdecl Profile_ReportPMemStackUsage(char *name,ulong64 size)
 
 {
-  char *pcVar1;
+  char *name_00;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  pcVar1 = va("Counters.PMemStack.%s");
-  Profile_WriteMemoryMetricUnsigned(pcVar1,param_2);
+  name_00 = va("Counters.PMemStack.%s");
+  Profile_WriteMemoryMetricUnsigned(name_00,size);
   return;
 }
 
@@ -521,21 +519,21 @@ void __cdecl Profile_ReportPMemStackUsage(char *param_1,ulong64 param_2)
 // 1418905E0  Profile_ReportVirtualUsage  (universal/profile_csv.cpp:412)
 // global s_otherMemVirtualTotal 14ff0d778 HighGlobal ulong64 (8)
 
-void __cdecl Profile_ReportVirtualUsage(char *param_1,ulong64 param_2)
+void __cdecl Profile_ReportVirtualUsage(char *name,ulong64 size)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *name_00;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  pcVar2 = va("Counters.MemVirtual.%s");
-  bVar1 = Profile_WriteMemoryMetricUnsignedChecked(pcVar2,param_2);
+  name_00 = va("Counters.MemVirtual.%s");
+  bVar1 = Profile_WriteMemoryMetricUnsignedChecked(name_00,size);
   if (!bVar1) {
-    s_otherMemVirtualTotal = s_otherMemVirtualTotal + param_2;
+    s_otherMemVirtualTotal = s_otherMemVirtualTotal + size;
   }
   return;
 }
@@ -543,18 +541,18 @@ void __cdecl Profile_ReportVirtualUsage(char *param_1,ulong64 param_2)
 
 // 141890550  Profile_ReportSystemAllocatorUsage  (universal/profile_csv.cpp:424)
 
-void __cdecl Profile_ReportSystemAllocatorUsage(char *param_1,ulong64 param_2)
+void __cdecl Profile_ReportSystemAllocatorUsage(char *name,ulong64 size)
 
 {
-  char *pcVar1;
+  char *name_00;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  pcVar1 = va("Counters.SysMem.%s");
-  Profile_WriteMemoryMetricUnsigned(pcVar1,param_2);
+  name_00 = va("Counters.SysMem.%s");
+  Profile_WriteMemoryMetricUnsigned(name_00,size);
   return;
 }
 
@@ -584,23 +582,23 @@ void __cdecl Profile_WriteCSVMisc(void)
   longlong lVar8;
   uint *puVar9;
   longlong lVar10;
-  MemBudget_PollType MVar11;
+  MemBudget_PollType type;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  PerZoneTotals *pPVar15;
-  SeparateZoneTotals *pSVar16;
-  longlong lVar17;
-  ulong64 *puVar18;
-  longlong lVar19;
-  XAssetType XVar20;
-  ulonglong uVar21;
-  double dVar22;
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  double dVar27;
-  double dVar28;
+  PerZoneTotals *pPVar14;
+  SeparateZoneTotals *pSVar15;
+  longlong lVar16;
+  ulong64 *puVar17;
+  longlong lVar18;
+  XAssetType type_00;
+  ulonglong uVar19;
+  double dVar20;
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
+  double dVar25;
+  double dVar26;
   undefined1 auStackY_7e38 [32];
   uint local_7df8 [2];
   longlong local_7df0;
@@ -609,63 +607,63 @@ void __cdecl Profile_WriteCSVMisc(void)
   AlwaysloadedTotals local_7dd8;
   MemBudget_PollData local_4038;
   ulonglong local_58;
-  ulonglong uVar14;
+  ulonglong uVar13;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_7e38;
-  uVar14 = 0;
+  uVar13 = 0;
   local_7df8[0] = 1;
   local_7de0 = 0;
   CG_Draw_CopyLastFrameTimesUSec(&local_7de0,1);
-  dVar28 = 1.8446744073709552e+19;
-  dVar22 = (double)(longlong)local_7de0;
+  dVar26 = 1.8446744073709552e+19;
+  dVar20 = (double)(longlong)local_7de0;
   if ((longlong)local_7de0 < 0) {
-    dVar22 = dVar22 + 1.8446744073709552e+19;
+    dVar20 = dVar20 + 1.8446744073709552e+19;
   }
-  Com_CSVWriteMetric("CPU.FrameTotal",dVar22 * 1e-06);
-  dVar22 = msecPerRawTimerTick;
+  Com_CSVWriteMetric("CPU.FrameTotal",dVar20 * 1e-06);
+  dVar20 = msecPerRawTimerTick;
   iVar2 = Com_CSVGetLastEndFrameDuration();
-  Com_CSVWriteMetric("CPU.Com_CSVEndFrame",(double)iVar2 * dVar22 * 0.0010000000474974513);
+  Com_CSVWriteMetric("CPU.Com_CSVEndFrame",(double)iVar2 * dVar20 * 0.0010000000474974513);
   memset(s_separateZoneTotals,0,0x70);
   s_otherSoundBankTotal = 0;
   s_otherMemVirtualTotal = 0;
   MemBudget_Poll_Oneoff(&local_4038);
   pMVar4 = MemBudget_Poll_GetBootPoll();
-  dVar27 = 9.5367431640625e-07;
+  dVar25 = 9.5367431640625e-07;
   Com_CSVWriteMetric("Counters.FreeMemoryForContentMB",
                      (double)pMVar4->pollValues[0] * 9.5367431640625e-07);
   MemBudget_Project_UpdateXB3Mem(&local_4038);
   lVar5 = MemBudget_Project_GetFreeXB3MemTest();
-  Com_CSVWriteMetric("Counters.FreeXB3Test",(double)lVar5 * dVar27);
+  Com_CSVWriteMetric("Counters.FreeXB3Test",(double)lVar5 * dVar25);
   lVar5 = MemBudget_Project_GetFreeXB3MemShip();
-  Com_CSVWriteMetric("Counters.FreeXB3Ship",(double)lVar5 * dVar27);
+  Com_CSVWriteMetric("Counters.FreeXB3Ship",(double)lVar5 * dVar25);
   Sys_ForEachSysMemAllocator(Profile_ReportSystemAllocatorUsage);
   uVar6 = Mem_Paged_GetTotalPhysicalSize();
-  dVar22 = (double)(longlong)uVar6;
+  dVar20 = (double)(longlong)uVar6;
   if ((longlong)uVar6 < 0) {
-    dVar22 = dVar22 + dVar28;
+    dVar20 = dVar20 + dVar26;
   }
-  Com_CSVWriteMetric("Counters.TotalPagedPhysicalSize",dVar22 * dVar27);
+  Com_CSVWriteMetric("Counters.TotalPagedPhysicalSize",dVar20 * dVar25);
   uVar6 = Mem_Paged_GetDevMemorySize();
-  dVar22 = (double)(longlong)uVar6;
+  dVar20 = (double)(longlong)uVar6;
   if ((longlong)uVar6 < 0) {
-    dVar22 = dVar22 + dVar28;
+    dVar20 = dVar20 + dVar26;
   }
-  Com_CSVWriteMetric("Counters.DevMemorySize",dVar22 * dVar27);
+  Com_CSVWriteMetric("Counters.DevMemorySize",dVar20 * dVar25);
   PMem_ForEachPMemStackSize(Profile_ReportPMemStackUsage);
   pMVar4 = MemBudget_BudgetFile_GetCurrentBudgets();
-  uVar21 = uVar14;
+  uVar19 = uVar13;
   do {
-    MVar11 = (MemBudget_PollType)uVar14;
-    lVar8 = local_4038.readings.pollValues[(int)uVar14];
-    MemBudget_GetPollTypeName(MVar11);
+    type = (MemBudget_PollType)uVar13;
+    lVar8 = local_4038.readings.pollValues[(int)uVar13];
+    MemBudget_GetPollTypeName(type);
     pcVar7 = va("Counters.BudgetUsage.%s");
     if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x149,
                          ASSERT_TYPE_ASSERT,"(name)","%s");
     }
-    Com_CSVWriteMetric(pcVar7,(double)lVar8 * dVar27);
-    if (AuxMemFree < MVar11) {
+    Com_CSVWriteMetric(pcVar7,(double)lVar8 * dVar25);
+    if (AuxMemFree < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f,
                          ASSERT_TYPE_ASSERT,
@@ -674,206 +672,206 @@ void __cdecl Profile_WriteCSVMisc(void)
                          "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                         );
     }
-    lVar17 = pMVar4->pollValues[uVar14 & 0xff];
-    if (lVar17 != 0) {
-      MemBudget_GetPollTypeName(MVar11);
+    lVar16 = pMVar4->pollValues[uVar13 & 0xff];
+    if (lVar16 != 0) {
+      MemBudget_GetPollTypeName(type);
       pcVar7 = va("Counters.BudgetUsage.%s.Budget");
       if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x149,
                            ASSERT_TYPE_ASSERT,"(name)","%s");
       }
-      Com_CSVWriteMetric(pcVar7,(double)lVar17 * dVar27);
-      if (lVar17 < lVar8) {
-        uVar21 = uVar21 + (lVar8 - lVar17);
+      Com_CSVWriteMetric(pcVar7,(double)lVar16 * dVar25);
+      if (lVar16 < lVar8) {
+        uVar19 = uVar19 + (lVar8 - lVar16);
       }
     }
-    uVar12 = (int)uVar14 + 1;
-    uVar14 = (ulonglong)uVar12;
-  } while (uVar12 < 0x26);
-  Com_CSVWriteMetric("Counters.BudgetUsage.TotalOverBudget",(double)(longlong)uVar21 * dVar27);
+    uVar11 = (int)uVar13 + 1;
+    uVar13 = (ulonglong)uVar11;
+  } while (uVar11 < 0x26);
+  Com_CSVWriteMetric("Counters.BudgetUsage.TotalOverBudget",(double)(longlong)uVar19 * dVar25);
   puVar9 = local_4038.zoneSizes.devPatchSavings + 1;
   lVar10 = 0;
-  lVar19 = 4;
+  lVar18 = 4;
   lVar8 = lVar10;
-  lVar17 = lVar10;
-  uVar12 = local_7df8[0];
+  lVar16 = lVar10;
+  uVar11 = local_7df8[0];
   do {
-    uVar14 = (ulonglong)((MemBudget_PollZoneSizes *)(puVar9 + -0x23))->zoneFlagSizes[0];
-    if ((uVar12 & 0xff000) == 0) {
-      if ((uVar12 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[-1] + uVar14;
+    uVar13 = (ulonglong)((MemBudget_PollZoneSizes *)(puVar9 + -0x23))->zoneFlagSizes[0];
+    if ((uVar11 & 0xff000) == 0) {
+      if ((uVar11 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[-1] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x22];
-    if ((uVar12 << 1 & 0xff000) == 0) {
-      if ((uVar12 << 1 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + *puVar9 + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x22];
+    if ((uVar11 << 1 & 0xff000) == 0) {
+      if ((uVar11 << 1 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + *puVar9 + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x21];
-    if ((uVar12 << 2 & 0xff000) == 0) {
-      if ((uVar12 << 2 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[1] + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x21];
+    if ((uVar11 << 2 & 0xff000) == 0) {
+      if ((uVar11 << 2 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[1] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x20];
-    if ((uVar12 << 3 & 0xff000) == 0) {
-      if ((uVar12 << 3 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[2] + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x20];
+    if ((uVar11 << 3 & 0xff000) == 0) {
+      if ((uVar11 << 3 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[2] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x1f];
-    if ((uVar12 << 4 & 0xff000) == 0) {
-      if ((uVar12 << 4 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[3] + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x1f];
+    if ((uVar11 << 4 & 0xff000) == 0) {
+      if ((uVar11 << 4 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[3] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x1e];
-    if ((uVar12 << 5 & 0xff000) == 0) {
-      if ((uVar12 << 5 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[4] + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x1e];
+    if ((uVar11 << 5 & 0xff000) == 0) {
+      if ((uVar11 << 5 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[4] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x1d];
-    if ((uVar12 << 6 & 0xff000) == 0) {
-      if ((uVar12 << 6 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[5] + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x1d];
+    if ((uVar11 << 6 & 0xff000) == 0) {
+      if ((uVar11 << 6 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[5] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
-    uVar14 = (ulonglong)puVar9[-0x1c];
-    if ((uVar12 << 7 & 0xff000) == 0) {
-      if ((uVar12 << 7 & 0x3f00000) == 0) {
-        lVar10 = lVar10 + puVar9[6] + uVar14;
+    uVar13 = (ulonglong)puVar9[-0x1c];
+    if ((uVar11 << 7 & 0xff000) == 0) {
+      if ((uVar11 << 7 & 0x3f00000) == 0) {
+        lVar10 = lVar10 + puVar9[6] + uVar13;
       }
       else {
-        lVar8 = lVar8 + uVar14;
+        lVar8 = lVar8 + uVar13;
       }
     }
     else {
-      lVar17 = lVar17 + uVar14;
+      lVar16 = lVar16 + uVar13;
     }
     puVar9 = puVar9 + 8;
-    uVar12 = uVar12 << 8 | uVar12 >> 0x18;
-    lVar19 = lVar19 + -1;
-  } while (lVar19 != 0);
-  Com_CSVWriteMetric("Counters.Fastfiles.Regular",(double)lVar10 * dVar27);
-  Com_CSVWriteMetric("Counters.Fastfiles.Transient",(double)lVar17 * dVar27);
-  Com_CSVWriteMetric("Counters.Fastfiles.Preload",(double)lVar8 * dVar27);
-  Com_CSVWriteMetric("Counters.Fastfiles.Dev",(double)local_4038.readings.pollValues[0x15] * dVar27)
+    uVar11 = uVar11 << 8 | uVar11 >> 0x18;
+    lVar18 = lVar18 + -1;
+  } while (lVar18 != 0);
+  Com_CSVWriteMetric("Counters.Fastfiles.Regular",(double)lVar10 * dVar25);
+  Com_CSVWriteMetric("Counters.Fastfiles.Transient",(double)lVar16 * dVar25);
+  Com_CSVWriteMetric("Counters.Fastfiles.Preload",(double)lVar8 * dVar25);
+  Com_CSVWriteMetric("Counters.Fastfiles.Dev",(double)local_4038.readings.pollValues[0x15] * dVar25)
   ;
-  auVar25 = ZEXT1664((undefined1  [16])0x0);
-  auVar26 = ZEXT1664((undefined1  [16])0x0);
+  auVar23 = ZEXT1664((undefined1  [16])0x0);
+  auVar24 = ZEXT1664((undefined1  [16])0x0);
   lVar8 = 8;
   puVar9 = local_4038.zoneSizes.devPatchSavings;
   do {
-    auVar23._8_8_ = 0;
-    auVar23._0_8_ = *(ulonglong *)puVar9;
-    auVar23 = vpmovzxdq_avx(auVar23);
-    auVar23 = vpaddq_avx(auVar23,auVar25._0_16_);
-    auVar25 = ZEXT1664(auVar23);
-    auVar24._8_8_ = 0;
-    auVar24._0_8_ = *(ulonglong *)(puVar9 + 2);
-    auVar24 = vpmovzxdq_avx(auVar24);
-    auVar24 = vpaddq_avx(auVar24,auVar26._0_16_);
-    auVar26 = ZEXT1664(auVar24);
+    auVar21._8_8_ = 0;
+    auVar21._0_8_ = *(ulonglong *)puVar9;
+    auVar21 = vpmovzxdq_avx(auVar21);
+    auVar21 = vpaddq_avx(auVar21,auVar23._0_16_);
+    auVar23 = ZEXT1664(auVar21);
+    auVar22._8_8_ = 0;
+    auVar22._0_8_ = *(ulonglong *)(puVar9 + 2);
+    auVar22 = vpmovzxdq_avx(auVar22);
+    auVar22 = vpaddq_avx(auVar22,auVar24._0_16_);
+    auVar24 = ZEXT1664(auVar22);
     lVar8 = lVar8 + -1;
     puVar9 = puVar9 + 4;
   } while (lVar8 != 0);
-  auVar23 = vpaddq_avx(auVar24,auVar23);
-  auVar24 = vpsrldq_avx(auVar23,8);
-  auVar23 = vpaddq_avx(auVar23,auVar24);
-  Com_CSVWriteMetric("Counters.Fastfiles.DevPatchSavings",(double)auVar23._0_8_ * dVar27);
+  auVar21 = vpaddq_avx(auVar22,auVar21);
+  auVar22 = vpsrldq_avx(auVar21,8);
+  auVar21 = vpaddq_avx(auVar21,auVar22);
+  Com_CSVWriteMetric("Counters.Fastfiles.DevPatchSavings",(double)auVar21._0_8_ * dVar25);
   DB_Zones_ForEachZone(Profile_ReportZoneUsage);
   local_7de8 = SEPARATE_COLUMN_ZONE_NAMES;
-  pSVar16 = s_separateZoneTotals;
+  pSVar15 = s_separateZoneTotals;
   local_7df0 = 7;
   lVar8 = 7;
   do {
-    uVar6 = pSVar16->resident;
+    uVar6 = pSVar15->resident;
     pcVar7 = va("Counters.ResidentSize.%s");
     if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"(name)","%s");
     }
-    dVar22 = (double)(longlong)uVar6;
+    dVar20 = (double)(longlong)uVar6;
     if ((longlong)uVar6 < 0) {
-      dVar22 = dVar22 + dVar28;
+      dVar20 = dVar20 + dVar26;
     }
-    Com_CSVWriteMetric(pcVar7,dVar22 * dVar27);
-    pSVar16 = pSVar16 + 1;
+    Com_CSVWriteMetric(pcVar7,dVar20 * dVar25);
+    pSVar15 = pSVar15 + 1;
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
   DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(&local_7dd8);
-  pPVar15 = local_7dd8.zoneTotals;
-  uVar12 = 0;
+  pPVar14 = local_7dd8.zoneTotals;
+  uVar11 = 0;
   do {
-    bVar1 = DB_Zones_IsValidZoneIndex(uVar12);
+    bVar1 = DB_Zones_IsValidZoneIndex(uVar11);
     if ((bVar1) &&
-       (uVar13 = pPVar15->modelSurfs + pPVar15->images, uVar14 = (ulonglong)uVar13, uVar13 != 0)) {
-      uVar13 = DB_Zones_GetZoneFlagsFromIndex(uVar12);
-      pcVar7 = DB_Zones_GetZoneNameFromIndex(uVar12);
+       (uVar12 = pPVar14->modelSurfs + pPVar14->images, uVar13 = (ulonglong)uVar12, uVar12 != 0)) {
+      uVar12 = DB_Zones_GetZoneFlagsFromIndex(uVar11);
+      pcVar7 = DB_Zones_GetZoneNameFromIndex(uVar11);
       if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x160,
                            ASSERT_TYPE_ASSERT,"(name)","%s");
       }
-      uVar21 = 0;
+      uVar19 = 0;
       puVar9 = SEPARATE_COLUMN_ZONE_FLAGS;
       do {
-        if ((*puVar9 & uVar13) != 0) {
-          if ((uint)uVar21 < 7) {
-            s_separateZoneTotals[uVar21].alwaysLoaded =
-                 s_separateZoneTotals[uVar21].alwaysLoaded + uVar14;
+        if ((*puVar9 & uVar12) != 0) {
+          if ((uint)uVar19 < 7) {
+            s_separateZoneTotals[uVar19].alwaysLoaded =
+                 s_separateZoneTotals[uVar19].alwaysLoaded + uVar13;
             goto LAB_1418914fd;
           }
           break;
         }
-        uVar3 = (uint)uVar21 + 1;
-        uVar21 = (ulonglong)uVar3;
+        uVar3 = (uint)uVar19 + 1;
+        uVar19 = (ulonglong)uVar3;
         puVar9 = puVar9 + 1;
       } while (uVar3 < 7);
       pcVar7 = va("Counters.StreamAlwaysLoaded.%s");
@@ -882,56 +880,56 @@ void __cdecl Profile_WriteCSVMisc(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",0x140,
                            ASSERT_TYPE_ASSERT,"(name)","%s");
       }
-      bVar1 = Com_CSVWriteMetricChecked(pcVar7,(double)uVar14 * dVar27);
+      bVar1 = Com_CSVWriteMetricChecked(pcVar7,(double)uVar13 * dVar25);
       if (!bVar1) {
-        s_separateZoneTotals[6].alwaysLoaded = s_separateZoneTotals[6].alwaysLoaded + uVar14;
+        s_separateZoneTotals[6].alwaysLoaded = s_separateZoneTotals[6].alwaysLoaded + uVar13;
       }
     }
 LAB_1418914fd:
-    uVar12 = uVar12 + 1;
-    pPVar15 = pPVar15 + 1;
-    if (0x7a3 < uVar12) {
-      puVar18 = &s_separateZoneTotals[0].alwaysLoaded;
+    uVar11 = uVar11 + 1;
+    pPVar14 = pPVar14 + 1;
+    if (0x7a3 < uVar11) {
+      puVar17 = &s_separateZoneTotals[0].alwaysLoaded;
       lVar8 = local_7df0;
       do {
-        uVar6 = *puVar18;
+        uVar6 = *puVar17;
         pcVar7 = va("Counters.StreamAlwaysLoaded.%s");
         if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_csv.cpp",
                              0x138,ASSERT_TYPE_ASSERT,"(name)","%s");
         }
-        dVar22 = (double)(longlong)uVar6;
+        dVar20 = (double)(longlong)uVar6;
         if ((longlong)uVar6 < 0) {
-          dVar22 = dVar22 + dVar28;
+          dVar20 = dVar20 + dVar26;
         }
-        Com_CSVWriteMetric(pcVar7,dVar22 * dVar27);
-        puVar18 = puVar18 + 2;
+        Com_CSVWriteMetric(pcVar7,dVar20 * dVar25);
+        puVar17 = puVar17 + 2;
         lVar8 = lVar8 + -1;
       } while (lVar8 != 0);
       SD_ForEachAllocation(Profile_ReportSDUsage);
-      dVar22 = (double)(longlong)s_otherSoundBankTotal;
+      dVar20 = (double)(longlong)s_otherSoundBankTotal;
       if ((longlong)s_otherSoundBankTotal < 0) {
-        dVar22 = dVar22 + dVar28;
+        dVar20 = dVar20 + dVar26;
       }
-      Com_CSVWriteMetric("Counters.SoundSize.other",dVar22 * dVar27);
+      Com_CSVWriteMetric("Counters.SoundSize.other",dVar20 * dVar25);
       Mem_Virtual_ForEachVirtualAlloc(Profile_ReportVirtualUsage);
-      dVar22 = (double)(longlong)s_otherMemVirtualTotal;
+      dVar20 = (double)(longlong)s_otherMemVirtualTotal;
       if ((longlong)s_otherMemVirtualTotal < 0) {
-        dVar22 = dVar22 + dVar28;
+        dVar20 = dVar20 + dVar26;
       }
-      Com_CSVWriteMetric("Counters.MemVirtual.other",dVar22 * dVar27);
+      Com_CSVWriteMetric("Counters.MemVirtual.other",dVar20 * dVar25);
       uVar6 = Mem_Virtual_GetCommitSize();
-      dVar22 = (double)(longlong)uVar6;
+      dVar20 = (double)(longlong)uVar6;
       if ((longlong)uVar6 < 0) {
-        dVar22 = dVar22 + dVar28;
+        dVar20 = dVar20 + dVar26;
       }
-      Com_CSVWriteMetric("Counters.MemVirtual.TotalCommitSize",dVar22 * dVar27);
-      XVar20 = ASSET_TYPE_PHYSICSLIBRARY;
+      Com_CSVWriteMetric("Counters.MemVirtual.TotalCommitSize",dVar20 * dVar25);
+      type_00 = ASSET_TYPE_PHYSICSLIBRARY;
       do {
-        DB_GetPoolUtilization(XVar20,(uint *)&local_7de8,(uint *)&local_7df0,local_7df8);
-        dVar22 = (double)local_7df8[0];
-        if (ASSET_TYPE_EDGE_LIST < XVar20) {
+        DB_GetPoolUtilization(type_00,(uint *)&local_7de8,(uint *)&local_7df0,local_7df8);
+        dVar20 = (double)local_7df8[0];
+        if (ASSET_TYPE_EDGE_LIST < type_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                              ASSERT_TYPE_ASSERT,
@@ -939,11 +937,11 @@ LAB_1418914fd:
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
         pcVar7 = va("Counters.AssetPools.%s");
-        Com_CSVWriteMetric(pcVar7,dVar22);
-        XVar20 = XVar20 + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
-      } while ((int)XVar20 < 0x71);
-      uVar12 = DB_AssetUsage_GetMaxAssetEntriesUsed();
-      Com_CSVWriteMetric("Counters.AssetPools.AssetEntries",(double)uVar12);
+        Com_CSVWriteMetric(pcVar7,dVar20);
+        type_00 = type_00 + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
+      } while ((int)type_00 < 0x71);
+      uVar11 = DB_AssetUsage_GetMaxAssetEntriesUsed();
+      Com_CSVWriteMetric("Counters.AssetPools.AssetEntries",(double)uVar11);
       return;
     }
   } while( true );

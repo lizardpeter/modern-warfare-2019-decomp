@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DumpAllocatorRow(IWMemAllocator *param_1)
+void __cdecl DumpAllocatorRow(IWMemAllocator *r_allocator)
 
 {
   IWMemAllocator *this;
@@ -17,31 +17,31 @@ void __cdecl DumpAllocatorRow(IWMemAllocator *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
   iVar1 = 0;
-  for (this = IWMemAllocator::GetParentAllocator(param_1); this != (IWMemAllocator *)0x0;
+  for (this = IWMemAllocator::GetParentAllocator(r_allocator); this != (IWMemAllocator *)0x0;
       this = IWMemAllocator::GetParentAllocator(this)) {
     iVar1 = iVar1 + 1;
   }
-  IWMem_GetAllocatorTypeName(param_1->m_type);
+  IWMem_GetAllocatorTypeName(r_allocator->m_type);
   if (0x7f < 0x28U - iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_allocator_summary.cpp"
                        ,0x2b,ASSERT_TYPE_ASSERT,"(maxChars < bufferSize)","%s");
   }
-  Core_strncpy(local_98,0x80,param_1->m_name,(ulonglong)(0x28U - iVar1));
+  Core_strncpy(local_98,0x80,r_allocator->m_name,(ulonglong)(0x28U - iVar1));
   IWMem_Printf("%*s%-*s%-10s ");
-  if (param_1->m_type == PageReserve) {
+  if (r_allocator->m_type == PageReserve) {
     IWMem_Printf("                                           ");
   }
   else {
-    IWMemAllocator::GetMinFreeSize(param_1);
-    IWMemAllocator::GetFreeSize(param_1);
-    IWMemAllocator::GetUsedSize(param_1);
-    IWMemAllocator::GetMaxUsedSize(param_1);
+    IWMemAllocator::GetMinFreeSize(r_allocator);
+    IWMemAllocator::GetFreeSize(r_allocator);
+    IWMemAllocator::GetUsedSize(r_allocator);
+    IWMemAllocator::GetMaxUsedSize(r_allocator);
     IWMem_Printf("%9zuk %9zuk %9zuk %9zuk ");
   }
-  IWMemAllocator::GetTotalSize(param_1);
+  IWMemAllocator::GetTotalSize(r_allocator);
   IWMem_Printf("%9zuk ");
-  IWMemAllocator::GetOwnedRangeReport(param_1,&local_a8);
+  IWMemAllocator::GetOwnedRangeReport(r_allocator,&local_a8);
   IWMem_Printf("%016zx-%016zx\n");
   return;
 }
@@ -195,10 +195,10 @@ void __cdecl IWMem_Dump_Summary_All(void)
 
 // 140B34820  I_strcat<128>  (<external>/workspace/iw8/shared/codware/core/core_string.h:296)
 
-void __cdecl I_strcat<128>(char (*param_1) [128],char *param_2)
+void __cdecl I_strcat<128>(char (*dest) [128],char *src)
 
 {
-  I_strcat(*param_1,0x80,param_2);
+  I_strcat(*dest,0x80,src);
   return;
 }
 

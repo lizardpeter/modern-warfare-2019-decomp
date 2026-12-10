@@ -44,7 +44,7 @@ void __cdecl Cloth_XAnimNode_Link_Init(void)
 
 // 140479AC0  Cloth_XAnimNode_Link_Destroy  (cloth/private/core/clothxanimnode.cpp:102)
 
-void __cdecl Cloth_XAnimNode_Link_Destroy(void *param_1)
+void __cdecl Cloth_XAnimNode_Link_Destroy(void *nodeData)
 
 {
   return;
@@ -83,8 +83,8 @@ void __cdecl Cloth_XAnimNode_Link_Destroy(void *param_1)
 
 void __cdecl
 Cloth_XAnimNode_Link_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   byte bVar1;
@@ -151,38 +151,38 @@ Cloth_XAnimNode_Link_Calc
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_a38;
-  local_9a8 = param_7;
-  local_9c0 = param_3;
-  local_9b0 = param_2;
-  local_988 = param_1;
-  if (param_1 == (void *)0x0) {
+  local_9a8 = destBuffer;
+  local_9c0 = dObj;
+  local_9b0 = animCalcInfo;
+  local_988 = nodeData;
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x6d,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x6e,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_3 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x6f,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  if (param_4 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x70,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (param_7 == (XAnimCalcBuffer *)0x0) {
+  if (destBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"(destBuffer)","%s");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_XAnimNode_Link_Calc");
   uVar19 = 0;
-  pDVar10 = &param_2->animPartBits;
+  pDVar10 = &animCalcInfo->animPartBits;
   local_998 = 0;
   uVar23 = uVar19;
   do {
@@ -191,10 +191,10 @@ Cloth_XAnimNode_Link_Calc
     uVar23 = (ulonglong)uVar15;
     pDVar10 = (DObjPartBits *)&pDVar10->field_0x4;
   } while (uVar15 < 8);
-  if ((*(uint *)&(param_2->animPartBits).field_0x1c >> 1 & 1) != 0) {
+  if ((*(uint *)&(animCalcInfo->animPartBits).field_0x1c >> 1 & 1) != 0) {
 LAB_140479c85:
-    bVar7 = DObjHasClientFlag(param_3);
-    local_9b4 = (uint)*(byte *)param_1;
+    bVar7 = DObjHasClientFlag(dObj);
+    local_9b4 = (uint)*(byte *)nodeData;
     local_9d8 = 0;
     uVar23 = uVar19;
     if (!bVar7) {
@@ -207,7 +207,7 @@ LAB_140479c85:
                          ,0x88,ASSERT_TYPE_ASSERT,"(s_Cloth_XAnimNode_DObjToClothFns[user])","%s");
     }
     (**(code **)((longlong)s_Cloth_XAnimNode_DObjToClothFns + uVar23))
-              (local_9b4,param_3,&local_9e8,&local_9d8);
+              (local_9b4,dObj,&local_9e8,&local_9d8);
     auVar28._0_4_ = Cloth_Update_GetCurrentTimestep(local_9e8);
     auVar28._4_60_ = extraout_var;
     local_9d0 = 0;
@@ -230,7 +230,7 @@ LAB_140479c85:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                              ,0x97,ASSERT_TYPE_ASSERT,"(writtenBones)","%s");
         }
-        pDVar10 = param_2->partBits;
+        pDVar10 = animCalcInfo->partBits;
         puVar24 = (undefined4 *)local_948;
         lVar16 = 0x18;
         if ((*(uint *)&pDVar10->field_0x1c >> 1 & 1) == 0) {
@@ -242,7 +242,7 @@ LAB_140479c85:
           local_948._16_16_ = *(undefined1 (*) [16])&pDVar10->field_0x10;
         }
         else {
-          bVar1 = param_3->numBones;
+          bVar1 = dObj->numBones;
           for (; lVar16 != 0; lVar16 = lVar16 + -1) {
             *puVar24 = 0xffffffff;
             puVar24 = puVar24 + 1;
@@ -266,7 +266,7 @@ LAB_140479c85:
               }
               uVar23 = (ulonglong)(uVar22 >> 5);
               uVar15 = 0x80000000 >> ((byte)uVar22 & 0x1f);
-              if ((*(uint *)(&param_2->partBits->field_0x0 + uVar23 * 4) & uVar15) == 0) {
+              if ((*(uint *)(&animCalcInfo->partBits->field_0x0 + uVar23 * 4) & uVar15) == 0) {
                 if (0x2ff < uVar22) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
@@ -286,7 +286,7 @@ LAB_140479c85:
               }
               uVar22 = uVar22 + 1;
               uVar15 = local_9d4;
-            } while ((int)uVar22 < (int)(uint)param_3->numBones);
+            } while ((int)uVar22 < (int)(uint)dObj->numBones);
           }
         }
         uVar23 = 0;
@@ -315,7 +315,7 @@ LAB_14047a040:
         if ((bool)local_9e4) goto LAB_14047a620;
         pbVar12 = Cloth_GetReadBones(local_9e8,uVar15);
         local_990 = pbVar12;
-        local_9e0 = DObjNumBones(param_3);
+        local_9e0 = DObjNumBones(dObj);
         local_980[0] = pbVar12->array[0];
         local_980[1] = pbVar12->array[1];
         local_980[2] = pbVar12->array[2];
@@ -502,8 +502,8 @@ LAB_14047a5d3:
           }
           goto joined_r0x00014047a38a;
         }
-        param_3 = local_9c0;
-        param_2 = local_9b0;
+        dObj = local_9c0;
+        animCalcInfo = local_9b0;
         uVar15 = local_9d4;
         if (bVar7) {
           DObjDisplayAnim(local_9c0,"AnimTree");
@@ -575,7 +575,8 @@ LAB_14047a620:
         Sys_ProfBeginNamedEvent(0xfffa8072,pCVar14->name);
         if ((*(char *)((longlong)local_988 + 1) != '\0') && (cVar4 == '\0')) {
           Cloth_Update_HideByCollapsing
-                    (local_9e8,uVar15,param_2,param_3,(bitarray<768> *)local_948,local_9a8,param_5);
+                    (local_9e8,uVar15,animCalcInfo,dObj,(bitarray<768> *)local_948,local_9a8,
+                     weightScale);
           Sys_ProfEndNamedEvent();
           break;
         }
@@ -595,14 +596,14 @@ LAB_14047a620:
           if (fVar29 < auVar28._0_4_) {
             Cloth_Update_InstanceState(local_9e8,uVar15);
             Cloth_Update_SetBoneTransforms
-                      (local_9e8,uVar15,param_2,param_3,local_9a8,(float4 *)&local_8e8);
+                      (local_9e8,uVar15,animCalcInfo,dObj,local_9a8,(float4 *)&local_8e8);
             Cloth_Update_InstanceStateTransition(local_9e8,uVar15);
           }
           Cloth_Update_Instance(local_9e8,uVar15);
         }
         Cloth_Update_GetBoneTransforms
-                  (local_9e8,uVar15,param_2,param_3,(bitarray<768> *)local_948,local_9a8,param_5,
-                   (float4 *)&local_8e8);
+                  (local_9e8,uVar15,animCalcInfo,dObj,(bitarray<768> *)local_948,local_9a8,
+                   weightScale,(float4 *)&local_8e8);
         Sys_ProfEndNamedEvent();
 LAB_14047a769:
         local_9d0 = local_9d0 + 1;
@@ -655,7 +656,7 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<Cloth_XAnimNode_Link>(void)
 
 // 14047AE20  Cloth_XAnimNode_Link_Read  (cloth/private/core/clothxanimnode.cpp:367)
 
-void __cdecl Cloth_XAnimNode_Link_Read(void *param_1,MemoryFile *param_2)
+void __cdecl Cloth_XAnimNode_Link_Read(void *nodeData,MemoryFile *memFile)
 
 {
   return;
@@ -664,7 +665,7 @@ void __cdecl Cloth_XAnimNode_Link_Read(void *param_1,MemoryFile *param_2)
 
 // 14047AE30  Cloth_XAnimNode_Link_Write  (cloth/private/core/clothxanimnode.cpp:373)
 
-void __cdecl Cloth_XAnimNode_Link_Write(void *param_1,MemoryFile *param_2)
+void __cdecl Cloth_XAnimNode_Link_Write(void *nodeData,MemoryFile *memFile)
 
 {
   return;
@@ -676,7 +677,7 @@ void __cdecl Cloth_XAnimNode_Link_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl Cloth_XAnimNode_Link_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl Cloth_XAnimNode_Link_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   return true;
@@ -689,29 +690,29 @@ bool __cdecl Cloth_XAnimNode_Link_PostParse(XAnim_s *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Cloth_XAnimNode_RegisterAnimTree(char *param_1,XAnim_s *param_2,int param_3)
+void __cdecl Cloth_XAnimNode_RegisterAnimTree(char *treeName,XAnim_s *anims,int user)
 
 {
   XAnimSubTreeID XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (treeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,"(treeName)","%s");
   }
-  if (param_2 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x187,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (1 < (uint)param_3) {
+  if (1 < (uint)user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x188,ASSERT_TYPE_ASSERT,
                        "(unsigned)( user ) < (unsigned)( SCR_XANIM_COUNT )",
                        "user doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  XVar1 = param_2->subTreeID;
+  XVar1 = anims->subTreeID;
   if (XANIM_SUBTREE_ATR_END < XVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
@@ -719,15 +720,14 @@ void __cdecl Cloth_XAnimNode_RegisterAnimTree(char *param_1,XAnim_s *param_2,int
                        "(unsigned)( treeIdx ) < (unsigned)( CLOTH_XANIMNODE_LOOKUP_SIZE )",
                        "treeIdx doesn\'t index CLOTH_XANIMNODE_LOOKUP_SIZE\n\t%i not in [0, %i)");
   }
-  if (s_Cloth_XAnimNode_Lookup[param_3][XVar1].setup != false) {
+  if (s_Cloth_XAnimNode_Lookup[user][XVar1].setup != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,400,ASSERT_TYPE_ASSERT,"(!lookup->setup)","%s");
   }
-  Scr_FindAnim(param_1,CLOTH_XANIMNODE_NAME,&s_Cloth_XAnimNode_Lookup[param_3][XVar1].clothNode,
-               param_3);
-  s_Cloth_XAnimNode_Lookup[param_3][XVar1].found = true;
-  s_Cloth_XAnimNode_Lookup[param_3][XVar1].setup = true;
+  Scr_FindAnim(treeName,CLOTH_XANIMNODE_NAME,&s_Cloth_XAnimNode_Lookup[user][XVar1].clothNode,user);
+  s_Cloth_XAnimNode_Lookup[user][XVar1].found = true;
+  s_Cloth_XAnimNode_Lookup[user][XVar1].setup = true;
   return;
 }
 
@@ -735,10 +735,10 @@ void __cdecl Cloth_XAnimNode_RegisterAnimTree(char *param_1,XAnim_s *param_2,int
 // 14047B3B0  Cloth_XAnimNode_IsClothNodeName  (cloth/private/core/clothxanimnode.cpp:413)
 // global scr_const 14c9b56d0 HighGlobal scr_string_t (4)
 
-bool __cdecl Cloth_XAnimNode_IsClothNodeName(scr_string_t param_1)
+bool __cdecl Cloth_XAnimNode_IsClothNodeName(scr_string_t nodeName)
 
 {
-  return param_1 == scr_const.clothnode;
+  return nodeName == scr_const.clothnode;
 }
 
 
@@ -747,41 +747,41 @@ bool __cdecl Cloth_XAnimNode_IsClothNodeName(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Cloth_XAnimNode_NoClothNodeFound(XAnim_s *param_1,int param_2)
+void __cdecl Cloth_XAnimNode_NoClothNodeFound(XAnim_s *anims,int user)
 
 {
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1a5,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (1 < (uint)param_2) {
+  if (1 < (uint)user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1a6,ASSERT_TYPE_ASSERT,
                        "(unsigned)( user ) < (unsigned)( SCR_XANIM_COUNT )",
                        "user doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  if (XANIM_SUBTREE_ATR_END < param_1->subTreeID) {
+  if (XANIM_SUBTREE_ATR_END < anims->subTreeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1aa,ASSERT_TYPE_ASSERT,
                        "(unsigned)( treeIdx ) < (unsigned)( CLOTH_XANIMNODE_LOOKUP_SIZE )",
                        "treeIdx doesn\'t index CLOTH_XANIMNODE_LOOKUP_SIZE\n\t%i not in [0, %i)");
   }
-  s_Cloth_XAnimNode_Lookup[param_2][param_1->subTreeID].found = false;
+  s_Cloth_XAnimNode_Lookup[user][anims->subTreeID].found = false;
   return;
 }
 
 
 // 14047B2D0  Cloth_XAnimNode_Clear  (cloth/private/core/clothxanimnode.cpp:438)
 
-void __cdecl Cloth_XAnimNode_Clear(XAnimOwner param_1)
+void __cdecl Cloth_XAnimNode_Clear(XAnimOwner owner)
 
 {
   longlong lVar1;
   
-  if (CLIENT < param_1) {
+  if (CLIENT < owner) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1b7,ASSERT_TYPE_ASSERT,
@@ -789,7 +789,7 @@ void __cdecl Cloth_XAnimNode_Clear(XAnimOwner param_1)
                        "owner doesn\'t index XAnimOwner::COUNT\n\t%i not in [0, %i)");
   }
   lVar1 = 0;
-  if (param_1 == SERVER) {
+  if (owner == SERVER) {
     lVar1 = 0xc30;
   }
   memset(&s_Cloth_XAnimNode_Lookup[0][0].setup + lVar1,0,0xc30);
@@ -852,18 +852,17 @@ void __cdecl Cloth_XAnimNode_CloneRegistry(void)
 
 void __cdecl
 Cloth_XAnimNode_SetDObjToClothFn
-          (_func___cdecl_void_LocalClientNum_t_DObj_ptr_uint_ptr_uint_ptr_uint_ptr_ptr *param_1,
-          int param_2)
+          (_func___cdecl_void_LocalClientNum_t_DObj_ptr_uint_ptr_uint_ptr_uint_ptr_ptr *fn,int user)
 
 {
-  if (1 < (uint)param_2) {
+  if (1 < (uint)user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1d2,ASSERT_TYPE_ASSERT,
                        "(unsigned)( user ) < (unsigned)( SCR_XANIM_COUNT )",
                        "user doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  s_Cloth_XAnimNode_DObjToClothFns[param_2] = param_1;
+  s_Cloth_XAnimNode_DObjToClothFns[user] = fn;
   return;
 }
 
@@ -886,30 +885,30 @@ Cloth_XAnimNode_SetDObjToClothFn
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl Cloth_AnimTreeNode_EnableClothNode(char *param_1,DObj *param_2,int param_3)
+void __cdecl Cloth_AnimTreeNode_EnableClothNode(char *ownerDesc,DObj *dobj,int user)
 
 {
   XAnimSubTreeID XVar1;
   XAnimTree *pXVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (ownerDesc == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1db,ASSERT_TYPE_ASSERT,"(ownerDesc)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1dc,ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (1 < (uint)param_3) {
+  if (1 < (uint)user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1dd,ASSERT_TYPE_ASSERT,
                        "(unsigned)( user ) < (unsigned)( SCR_XANIM_COUNT )",
                        "user doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  pXVar2 = param_2->tree;
+  pXVar2 = dobj->tree;
   if ((pXVar2 == (XAnimTree *)0x0) || (pXVar2->anims == (XAnim_s *)0x0)) {
     Sys_Error((ObfuscateErrorText)0x143d19198);
   }
@@ -921,14 +920,14 @@ void __cdecl Cloth_AnimTreeNode_EnableClothNode(char *param_1,DObj *param_2,int 
                        "(unsigned)( treeIdx ) < (unsigned)( CLOTH_XANIMNODE_LOOKUP_SIZE )",
                        "treeIdx doesn\'t index CLOTH_XANIMNODE_LOOKUP_SIZE\n\t%i not in [0, %i)");
   }
-  if (s_Cloth_XAnimNode_Lookup[param_3][XVar1].setup != false) {
-    if (s_Cloth_XAnimNode_Lookup[param_3][XVar1].found == false) {
+  if (s_Cloth_XAnimNode_Lookup[user][XVar1].setup != false) {
+    if (s_Cloth_XAnimNode_Lookup[user][XVar1].found == false) {
       Sys_Error((ObfuscateErrorText)0x143d191e0);
     }
     XAnimSetCompleteGoalWeight
-              (param_2,0,XANIM_SUBTREE_DEFAULT,
-               (uint)s_Cloth_XAnimNode_Lookup[param_3][XVar1].clothNode.field0_0x0._s_0.index,1.0,
-               0.0,1.0,0,0,1,DEFAULT,(XModelNameMap *)0x0);
+              (dobj,0,XANIM_SUBTREE_DEFAULT,
+               (uint)s_Cloth_XAnimNode_Lookup[user][XVar1].clothNode.field0_0x0._s_0.index,1.0,0.0,
+               1.0,0,0,1,DEFAULT,(XModelNameMap *)0x0);
   }
   return;
 }
@@ -952,25 +951,25 @@ void __cdecl Cloth_AnimTreeNode_EnableClothNode(char *param_1,DObj *param_2,int 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl Cloth_AnimTreeNode_DisableClothNode(DObj *param_1,int param_2)
+void __cdecl Cloth_AnimTreeNode_DisableClothNode(DObj *dobj,int user)
 
 {
   XAnimSubTreeID XVar1;
   XAnimTree *pXVar2;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1fe,ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (1 < (uint)param_2) {
+  if (1 < (uint)user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                        ,0x1ff,ASSERT_TYPE_ASSERT,
                        "(unsigned)( user ) < (unsigned)( SCR_XANIM_COUNT )",
                        "user doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  pXVar2 = param_1->tree;
+  pXVar2 = dobj->tree;
   if (((pXVar2 != (XAnimTree *)0x0) && (pXVar2->anims != (XAnim_s *)0x0)) && (pXVar2->children != 0)
      ) {
     XVar1 = pXVar2->anims->subTreeID;
@@ -981,16 +980,16 @@ void __cdecl Cloth_AnimTreeNode_DisableClothNode(DObj *param_1,int param_2)
                          "(unsigned)( treeIdx ) < (unsigned)( CLOTH_XANIMNODE_LOOKUP_SIZE )",
                          "treeIdx doesn\'t index CLOTH_XANIMNODE_LOOKUP_SIZE\n\t%i not in [0, %i)");
     }
-    if (s_Cloth_XAnimNode_Lookup[param_2][XVar1].setup == false) {
+    if (s_Cloth_XAnimNode_Lookup[user][XVar1].setup == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothxanimnode.cpp"
                          ,0x20e,ASSERT_TYPE_ASSERT,"(lookup->setup)","%s");
     }
-    if (s_Cloth_XAnimNode_Lookup[param_2][XVar1].found != false) {
+    if (s_Cloth_XAnimNode_Lookup[user][XVar1].found != false) {
       XAnimSetCompleteGoalWeight
-                (param_1,0,XANIM_SUBTREE_DEFAULT,
-                 (uint)s_Cloth_XAnimNode_Lookup[param_2][XVar1].clothNode.field0_0x0._s_0.index,0.0,
-                 0.0,1.0,0,0,1,DEFAULT,(XModelNameMap *)0x0);
+                (dobj,0,XANIM_SUBTREE_DEFAULT,
+                 (uint)s_Cloth_XAnimNode_Lookup[user][XVar1].clothNode.field0_0x0._s_0.index,0.0,0.0
+                 ,1.0,0,0,1,DEFAULT,(XModelNameMap *)0x0);
     }
   }
   return;

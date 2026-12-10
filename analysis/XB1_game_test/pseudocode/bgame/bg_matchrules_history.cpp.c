@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1402C7E50  Com_sprintf<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<1024>(char (*param_1) [1024],char *param_2)
+int __cdecl Com_sprintf<1024>(char (*dest) [1024],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x400,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x400,fmt,local_res18);
   return iVar1;
 }
 
@@ -51,44 +51,44 @@ void __cdecl BG_MatchRulesHistory_Shutdown(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "MatchRulesReturnCode": Some values do not have unique names */
 
-void __cdecl BG_MatchRulesHistory_Frame(int param_1)
+void __cdecl BG_MatchRulesHistory_Frame(int controllerIndex)
 
 {
   bool bVar1;
   MatchRulesReturnCode MVar2;
-  char *pcVar3;
-  RecipeBufferEntry *pRVar4;
-  MatchRulesSaveLocation MVar5;
+  char *xuid;
+  RecipeBufferEntry *pRVar3;
+  MatchRulesSaveLocation saveLoc;
   undefined1 auStackY_a8 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if ((bVar1) && (bVar1 = Com_GameMode_SupportsFeature(MATCH_RULES), bVar1)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x275,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (s_recipePreloadAttempted[param_1] == false) {
-      s_recipePreloadAttempted[param_1] = true;
-      pcVar3 = Live_GetLocalClientXuidString(param_1);
-      MVar5 = MR_SAVELOC_PLAYERSAVED;
-      pRVar4 = s_recipeLoadBuffer[0] + param_1;
+    if (s_recipePreloadAttempted[controllerIndex] == false) {
+      s_recipePreloadAttempted[controllerIndex] = true;
+      xuid = Live_GetLocalClientXuidString(controllerIndex);
+      saveLoc = MR_SAVELOC_PLAYERSAVED;
+      pRVar3 = s_recipeLoadBuffer[0] + controllerIndex;
       do {
-        if (pRVar4->loaded == false) {
-          BuildFilename(MVar5,pcVar3,local_68,0x40);
+        if (pRVar3->loaded == false) {
+          BuildFilename(saveLoc,xuid,local_68,0x40);
           MVar2 = BG_MatchRulesHistory_ReadFromSaveFile
-                            (local_68,param_1,&pRVar4->header,pRVar4->buffer,0xaeb8,0);
+                            (local_68,controllerIndex,&pRVar3->header,pRVar3->buffer,0xaeb8,0);
           if (MVar2 == MR_RETCODE_COMPLETE) {
-            pRVar4->loaded = true;
+            pRVar3->loaded = true;
           }
         }
-        MVar5 = MVar5 + MR_SAVELOC_PLAYERHISTORY;
-        pRVar4 = pRVar4 + 8;
-      } while (MVar5 < MR_SAVELOC_COUNT);
+        saveLoc = saveLoc + MR_SAVELOC_PLAYERHISTORY;
+        pRVar3 = pRVar3 + 8;
+      } while (saveLoc < MR_SAVELOC_COUNT);
     }
   }
   return;
@@ -97,33 +97,34 @@ void __cdecl BG_MatchRulesHistory_Frame(int param_1)
 
 // 1402CC5E0  WriteBufferToFile  (bgame/bg_matchrules_history.cpp:182)
 
-int __cdecl WriteBufferToFile(char *param_1,int param_2,uchar *param_3,ulong64 param_4,int param_5)
+int __cdecl
+WriteBufferToFile(char *filename,int controllerIndex,uchar *buffer,ulong64 len,int forceShow)
 
 {
   bool bVar1;
   int iVar2;
-  MemCardFileHandle MVar3;
-  MemcardError *pMVar4;
-  ulong64 uVar5;
+  MemCardFileHandle file;
+  MemcardError *pMVar3;
+  ulong64 val;
   
-  MVar3 = MemCard_OpenFile(param_1,MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,param_2);
-  uVar5 = 0;
-  if (MVar3.handle != 0) {
-    if (0xffffffff < param_4) {
+  file = MemCard_OpenFile(filename,MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+  val = 0;
+  if (file.handle != 0) {
+    if (0xffffffff < len) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    MemCard_WriteFile(MVar3,param_3,(uint)param_4);
-    pMVar4 = MemCard_GetWriteError();
-    bVar1 = pMVar4->isError;
-    MemCard_CloseFile(MVar3,true);
-    uVar5 = param_4;
+    MemCard_WriteFile(file,buffer,(uint)len);
+    pMVar3 = MemCard_GetWriteError();
+    bVar1 = pMVar3->isError;
+    MemCard_CloseFile(file,true);
+    val = len;
     if (bVar1 != false) {
-      uVar5 = 0;
+      val = 0;
     }
   }
-  iVar2 = truncate_cast<int,__int64>(uVar5);
+  iVar2 = truncate_cast<int,__int64>(val);
   return iVar2;
 }
 
@@ -131,71 +132,71 @@ int __cdecl WriteBufferToFile(char *param_1,int param_2,uchar *param_3,ulong64 p
 // 1402CBE40  BuildFilename  (bgame/bg_matchrules_history.cpp:230)
 
 void __cdecl
-BuildFilename(MatchRulesSaveLocation param_1,char *param_2,char *param_3,ulong64 param_4)
+BuildFilename(MatchRulesSaveLocation saveLoc,char *xuid,char *out_filename,ulong64 filenameSize)
 
 {
   int iVar1;
   longlong lVar2;
-  char *pcVar3;
+  char *src;
   
-  if (param_2 == (char *)0x0) {
+  if (xuid == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",0xe9
                        ,ASSERT_TYPE_ASSERT,"(xuid)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (out_filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",0xea
                        ,ASSERT_TYPE_ASSERT,"(out_filename)","%s");
   }
-  if (param_1 == MR_SAVELOC_PLAYERHISTORY) {
-    if (*param_2 == '\0') {
+  if (saveLoc == MR_SAVELOC_PLAYERHISTORY) {
+    if (*xuid == '\0') {
       iVar1 = 9;
     }
     else {
       lVar2 = -1;
       do {
         lVar2 = lVar2 + 1;
-      } while (param_2[lVar2] != '\0');
+      } while (xuid[lVar2] != '\0');
       iVar1 = (int)lVar2 + 10;
     }
-    if (param_4 < (ulonglong)(longlong)iVar1) {
+    if (filenameSize < (ulonglong)(longlong)iVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0xee,ASSERT_TYPE_ASSERT,
                          "(filenameSize >= static_cast< int >( sizeof( \"cmr_hist\" ) + ( xuid[0] ? I_strlen( xuid ) + 1 : 0 ) ))"
                          ,"%s");
     }
-    pcVar3 = "cmr_hist";
+    src = "cmr_hist";
   }
   else {
-    if (param_1 != MR_SAVELOC_PLAYERSAVED) {
+    if (saveLoc != MR_SAVELOC_PLAYERSAVED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0xf4,ASSERT_TYPE_ASSERT,"(saveLoc == MR_SAVELOC_PLAYERSAVED)","%s");
     }
-    if (*param_2 == '\0') {
+    if (*xuid == '\0') {
       iVar1 = 9;
     }
     else {
       lVar2 = -1;
       do {
         lVar2 = lVar2 + 1;
-      } while (param_2[lVar2] != '\0');
+      } while (xuid[lVar2] != '\0');
       iVar1 = (int)lVar2 + 10;
     }
-    if (param_4 < (ulonglong)(longlong)iVar1) {
+    if (filenameSize < (ulonglong)(longlong)iVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0xf5,ASSERT_TYPE_ASSERT,
                          "(filenameSize >= static_cast< int >( sizeof( \"cmr_save\" ) + ( xuid[0] ? I_strlen( xuid ) + 1 : 0 ) ))"
                          ,"%s");
     }
-    pcVar3 = "cmr_save";
+    src = "cmr_save";
   }
-  Core_strcpy(param_3,param_4,pcVar3);
-  if (*param_2 != '\0') {
-    Com_sprintf(param_3 + 8,param_4 - 8,"_%s");
+  Core_strcpy(out_filename,filenameSize,src);
+  if (*xuid != '\0') {
+    Com_sprintf(out_filename + 8,filenameSize - 8,"_%s");
   }
   return;
 }
@@ -203,50 +204,50 @@ BuildFilename(MatchRulesSaveLocation param_1,char *param_2,char *param_3,ulong64
 
 // 1402C8510  BG_MatchRulesHistory_GetHeaderSize  (bgame/bg_matchrules_history.cpp:301)
 
-int __cdecl BG_MatchRulesHistory_GetHeaderSize(MatchRulesSaveHeader *param_1)
+int __cdecl BG_MatchRulesHistory_GetHeaderSize(MatchRulesSaveHeader *header)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 0xc6;
-  if (param_1->slot[0].dataLen == 0) {
+  if (header->slot[0].dataLen == 0) {
     iVar2 = 0xc;
   }
   iVar1 = iVar2 + 0xba;
-  if (param_1->slot[1].dataLen == 0) {
+  if (header->slot[1].dataLen == 0) {
     iVar1 = iVar2;
   }
   iVar2 = iVar1 + 0xbc;
-  if (param_1->slot[2].dataLen == 0) {
+  if (header->slot[2].dataLen == 0) {
     iVar2 = iVar1 + 2;
   }
   iVar1 = iVar2 + 0xbc;
-  if (param_1->slot[3].dataLen == 0) {
+  if (header->slot[3].dataLen == 0) {
     iVar1 = iVar2 + 2;
   }
   iVar2 = iVar1 + 0xbc;
-  if (param_1->slot[4].dataLen == 0) {
+  if (header->slot[4].dataLen == 0) {
     iVar2 = iVar1 + 2;
   }
   iVar1 = iVar2 + 0xbc;
-  if (param_1->slot[5].dataLen == 0) {
+  if (header->slot[5].dataLen == 0) {
     iVar1 = iVar2 + 2;
   }
   iVar2 = iVar1 + 0xbc;
-  if (param_1->slot[6].dataLen == 0) {
+  if (header->slot[6].dataLen == 0) {
     iVar2 = iVar1 + 2;
   }
   iVar1 = iVar2 + 0xbc;
-  if (param_1->slot[7].dataLen == 0) {
+  if (header->slot[7].dataLen == 0) {
     iVar1 = iVar2 + 2;
   }
   iVar2 = iVar1 + 0xbc;
-  if (param_1->slot[8].dataLen == 0) {
+  if (header->slot[8].dataLen == 0) {
     iVar2 = iVar1 + 2;
   }
   iVar1 = iVar2 + 0xbc;
-  if (param_1->slot[9].dataLen == 0) {
+  if (header->slot[9].dataLen == 0) {
     iVar1 = iVar2 + 2;
   }
   return iVar1;
@@ -255,30 +256,30 @@ int __cdecl BG_MatchRulesHistory_GetHeaderSize(MatchRulesSaveHeader *param_1)
 
 // 1402C7E90  Core_strcpy<10>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<10>(char (*param_1) [10],char *param_2)
+void __cdecl Core_strcpy<10>(char (*dest) [10],char *src)
 
 {
-  Core_strcpy(*param_1,10,param_2);
+  Core_strcpy(*dest,10,src);
   return;
 }
 
 
 // 1402C7EA0  Core_strcpy<20>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<20>(char (*param_1) [20],char *param_2)
+void __cdecl Core_strcpy<20>(char (*dest) [20],char *src)
 
 {
-  Core_strcpy(*param_1,0x14,param_2);
+  Core_strcpy(*dest,0x14,src);
   return;
 }
 
 
 // 1402C7EB0  Core_strcpy<128>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<128>(char (*param_1) [128],char *param_2)
+void __cdecl Core_strcpy<128>(char (*dest) [128],char *src)
 
 {
-  Core_strcpy(*param_1,0x80,param_2);
+  Core_strcpy(*dest,0x80,src);
   return;
 }
 
@@ -288,7 +289,8 @@ void __cdecl Core_strcpy<128>(char (*param_1) [128],char *param_2)
 /* WARNING: Enum "MatchRulesReturnCode": Some values do not have unique names */
 
 MatchRulesReturnCode __cdecl
-BG_MatchRulesHistory_WriteHeaderToBuffer(MatchRulesSaveHeader *param_1,uchar *param_2,uint param_3)
+BG_MatchRulesHistory_WriteHeaderToBuffer
+          (MatchRulesSaveHeader *header,uchar *saveBuffer,uint saveBuffSize)
 
 {
   byte *pbVar1;
@@ -303,19 +305,19 @@ BG_MatchRulesHistory_WriteHeaderToBuffer(MatchRulesSaveHeader *param_1,uchar *pa
   longlong lVar10;
   longlong lVar11;
   
-  pbVar1 = param_2 + 4;
+  pbVar1 = saveBuffer + 4;
   lVar11 = 0;
   pbVar1[0] = 8;
   pbVar1[1] = 0;
   pbVar1[2] = 0;
   pbVar1[3] = 0;
-  puVar9 = &param_1->slot[0].checksum;
-  puVar6 = (uint *)(param_2 + 8);
-  lVar10 = (longlong)(param_2 + 8) - (longlong)param_2;
+  puVar9 = &header->slot[0].checksum;
+  puVar6 = (uint *)(saveBuffer + 8);
+  lVar10 = (longlong)(saveBuffer + 8) - (longlong)saveBuffer;
   do {
-    uVar4 = param_1->fileLen;
-    if (param_3 < param_1->fileLen) {
-      uVar4 = param_3;
+    uVar4 = header->fileLen;
+    if (saveBuffSize < header->fileLen) {
+      uVar4 = saveBuffSize;
     }
     iVar3 = 2;
     if (((SavedSlot *)(puVar9 + -5))->dataLen != 0) {
@@ -347,14 +349,14 @@ BG_MatchRulesHistory_WriteHeaderToBuffer(MatchRulesSaveHeader *param_1,uchar *pa
   } while (lVar11 < 10);
   uVar5 = 0xffffffff;
   uVar4 = 0xffffffff;
-  for (lVar10 = (ulonglong)param_1->fileLen - 4; lVar10 != 0; lVar10 = lVar10 + -1) {
+  for (lVar10 = (ulonglong)header->fileLen - 4; lVar10 != 0; lVar10 = lVar10 + -1) {
     bVar2 = *pbVar1;
     pbVar1 = pbVar1 + 1;
     uVar4 = g_crc32Table[uVar5 & 0xff ^ (ulonglong)bVar2] ^ (uint)(uVar5 >> 8);
     uVar5 = (ulonglong)uVar4;
   }
-  param_1->checksum = ~uVar4;
-  *(uint *)param_2 = ~uVar4;
+  header->checksum = ~uVar4;
+  *(uint *)saveBuffer = ~uVar4;
   return MR_RETCODE_COMPLETE;
 }
 
@@ -365,26 +367,26 @@ BG_MatchRulesHistory_WriteHeaderToBuffer(MatchRulesSaveHeader *param_1,uchar *pa
 
 MatchRulesReturnCode __cdecl
 BG_MatchRulesHistory_ReadFromSaveFile
-          (char *param_1,int param_2,MatchRulesSaveHeader *param_3,uchar *param_4,int param_5,
-          int param_6)
+          (char *filename,int controllerIndex,MatchRulesSaveHeader *header,uchar *saveBuffer,
+          int saveBuffSize,int saveDeviceSelected)
 
 {
   uint uVar1;
   int iVar2;
-  MemCardFileHandle MVar3;
-  long64 lVar4;
-  ulonglong uVar5;
-  char *pcVar6;
-  uint *puVar7;
-  uint *puVar8;
-  longlong lVar9;
-  longlong lVar10;
-  uint *puVar11;
-  SavedSlot *pSVar12;
-  longlong lVar13;
+  MemCardFileHandle file;
+  long64 lVar3;
+  ulonglong uVar4;
+  char *fmt;
+  uint *puVar5;
+  uint *puVar6;
+  longlong lVar7;
+  longlong lVar8;
+  uint *puVar9;
+  SavedSlot *pSVar10;
+  longlong lVar11;
   MemcardError local_38;
   
-  if (param_5 != 0xaeb8) {
+  if (saveBuffSize != 0xaeb8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x188,ASSERT_TYPE_ASSERT,
@@ -392,100 +394,100 @@ BG_MatchRulesHistory_ReadFromSaveFile
                        "%s\n\tTrying to read matchrules savefile into a buffer which isn\'t same size as \'max_matchrules_savefile\'"
                       );
   }
-  memset(param_3,0,0x830);
-  lVar10 = 0;
-  MVar3 = MemCard_OpenFile(param_1,MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,param_2);
-  lVar4 = lVar10;
-  if (MVar3.handle != 0) {
-    lVar4 = MemCard_ReadFile(MVar3,param_4,0xaeb8,&local_38);
-    if ((0xaeb8 < lVar4) || (local_38.isError != false)) {
-      lVar4 = lVar10;
+  memset(header,0,0x830);
+  lVar8 = 0;
+  file = MemCard_OpenFile(filename,MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+  lVar3 = lVar8;
+  if (file.handle != 0) {
+    lVar3 = MemCard_ReadFile(file,saveBuffer,0xaeb8,&local_38);
+    if ((0xaeb8 < lVar3) || (local_38.isError != false)) {
+      lVar3 = lVar8;
     }
-    MemCard_CloseFile(MVar3,true);
+    MemCard_CloseFile(file,true);
   }
-  uVar1 = truncate_cast<int,__int64>(lVar4);
-  param_3->fileLen = uVar1;
+  uVar1 = truncate_cast<int,__int64>(lVar3);
+  header->fileLen = uVar1;
   if (0xaeb8 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",399,
                        ASSERT_TYPE_SANITY,"( header->fileLen <= sizeof( max_matchrules_savefile ) )"
                        ,"%s");
   }
-  if (param_3->fileLen != 0) {
-    uVar5 = 0xffffffff;
+  if (header->fileLen != 0) {
+    uVar4 = 0xffffffff;
     uVar1 = 0xffffffff;
-    puVar11 = (uint *)(param_4 + 4);
-    for (lVar13 = (ulonglong)param_3->fileLen - 4; lVar13 != 0; lVar13 = lVar13 + -1) {
-      uVar1 = *puVar11;
-      puVar11 = (uint *)((longlong)puVar11 + 1);
-      uVar1 = g_crc32Table[uVar5 & 0xff ^ (ulonglong)(byte)uVar1] ^ (uint)(uVar5 >> 8);
-      uVar5 = (ulonglong)uVar1;
+    puVar9 = (uint *)(saveBuffer + 4);
+    for (lVar11 = (ulonglong)header->fileLen - 4; lVar11 != 0; lVar11 = lVar11 + -1) {
+      uVar1 = *puVar9;
+      puVar9 = (uint *)((longlong)puVar9 + 1);
+      uVar1 = g_crc32Table[uVar4 & 0xff ^ (ulonglong)(byte)uVar1] ^ (uint)(uVar4 >> 8);
+      uVar4 = (ulonglong)uVar1;
     }
-    param_3->checksum = ~uVar1;
-    if (~uVar1 != *(uint *)param_4) {
+    header->checksum = ~uVar1;
+    if (~uVar1 != *(uint *)saveBuffer) {
       Com_PrintError(0x10,"[BG_MatchRulesHistory_ReadFromSaveFile] Save file is corrupted\n");
       return MR_RETCODE_CORRUPT;
     }
-    uVar1 = *(uint *)(param_4 + 4);
-    param_3->fileVersion = uVar1;
+    uVar1 = *(uint *)(saveBuffer + 4);
+    header->fileVersion = uVar1;
     if (uVar1 == 8) {
-      puVar11 = &param_3->slot[0].checksum;
-      puVar7 = (uint *)(param_4 + 8);
-      lVar13 = (longlong)(param_4 + 8) - (longlong)param_4;
-      lVar4 = lVar10;
+      puVar9 = &header->slot[0].checksum;
+      puVar5 = (uint *)(saveBuffer + 8);
+      lVar11 = (longlong)(saveBuffer + 8) - (longlong)saveBuffer;
+      lVar3 = lVar8;
       while( true ) {
-        uVar1 = param_3->fileLen;
+        uVar1 = header->fileLen;
         if (0xaeb8 < uVar1) {
           uVar1 = 0xaeb8;
         }
         iVar2 = 2;
-        if (((SavedSlot *)(puVar11 + -5))->dataLen != 0) {
+        if (((SavedSlot *)(puVar9 + -5))->dataLen != 0) {
           iVar2 = 0xbc;
         }
-        if ((int)(uVar1 - iVar2) <= lVar13) break;
-        uVar1 = *puVar7;
-        lVar9 = lVar13 + 2;
-        puVar8 = (uint *)((longlong)puVar7 + 2);
-        ((SavedSlot *)(puVar11 + -5))->dataLen = (ushort)uVar1;
+        if ((int)(uVar1 - iVar2) <= lVar11) break;
+        uVar1 = *puVar5;
+        lVar7 = lVar11 + 2;
+        puVar6 = (uint *)((longlong)puVar5 + 2);
+        ((SavedSlot *)(puVar9 + -5))->dataLen = (ushort)uVar1;
         if ((ushort)uVar1 != 0) {
-          puVar11[-1] = *puVar8;
-          *puVar11 = *(uint *)((longlong)puVar7 + 6);
-          Core_strcpy((char *)(puVar11 + 1),10,(char *)((longlong)puVar7 + 10));
-          Core_strcpy((char *)((longlong)puVar11 + 0xe),0x14,(char *)(puVar7 + 5));
-          Core_strcpy((char *)((longlong)puVar11 + 0x22),0x14,(char *)(puVar7 + 10));
-          Core_strcpy((char *)((longlong)puVar11 + 0x36),0x80,(char *)(puVar7 + 0xf));
-          puVar8 = puVar7 + 0x2f;
-          lVar9 = lVar13 + 0xbc;
+          puVar9[-1] = *puVar6;
+          *puVar9 = *(uint *)((longlong)puVar5 + 6);
+          Core_strcpy((char *)(puVar9 + 1),10,(char *)((longlong)puVar5 + 10));
+          Core_strcpy((char *)((longlong)puVar9 + 0xe),0x14,(char *)(puVar5 + 5));
+          Core_strcpy((char *)((longlong)puVar9 + 0x22),0x14,(char *)(puVar5 + 10));
+          Core_strcpy((char *)((longlong)puVar9 + 0x36),0x80,(char *)(puVar5 + 0xf));
+          puVar6 = puVar5 + 0x2f;
+          lVar7 = lVar11 + 0xbc;
         }
-        lVar4 = lVar4 + 1;
-        puVar11 = puVar11 + 0x34;
-        puVar7 = puVar8;
-        lVar13 = lVar9;
-        if (9 < lVar4) {
-          pSVar12 = param_3->slot;
+        lVar3 = lVar3 + 1;
+        puVar9 = puVar9 + 0x34;
+        puVar5 = puVar6;
+        lVar11 = lVar7;
+        if (9 < lVar3) {
+          pSVar10 = header->slot;
           while( true ) {
-            uVar1 = param_3->fileLen;
+            uVar1 = header->fileLen;
             if (0xaeb8 < (int)uVar1) {
               uVar1 = 0xaeb8;
             }
-            if ((longlong)(int)(uVar1 - pSVar12->dataLen) < (longlong)puVar8 - (longlong)param_4)
+            if ((longlong)(int)(uVar1 - pSVar10->dataLen) < (longlong)puVar6 - (longlong)saveBuffer)
             break;
-            pSVar12->dataStart = (uchar *)puVar8;
-            lVar10 = lVar10 + 1;
-            puVar8 = (uint *)((longlong)puVar8 + (ulonglong)pSVar12->dataLen);
-            pSVar12 = pSVar12 + 1;
-            if (9 < lVar10) {
-              AssertHeaderIsValid(param_3,param_4);
+            pSVar10->dataStart = (uchar *)puVar6;
+            lVar8 = lVar8 + 1;
+            puVar6 = (uint *)((longlong)puVar6 + (ulonglong)pSVar10->dataLen);
+            pSVar10 = pSVar10 + 1;
+            if (9 < lVar8) {
+              AssertHeaderIsValid(header,saveBuffer);
               return MR_RETCODE_COMPLETE;
             }
           }
-          pcVar6 = "[BG_MatchRulesHistory_ReadFromSaveFile] Tried to read past end of savefile\n";
+          fmt = "[BG_MatchRulesHistory_ReadFromSaveFile] Tried to read past end of savefile\n";
 LAB_1402c8ebc:
-          Com_PrintError(0x10,pcVar6);
+          Com_PrintError(0x10,fmt);
           return MR_RETCODE_ERROR;
         }
       }
-      pcVar6 = "[BG_MatchRulesHistory_ReadFromSaveFile] Tried to read past end of save file\n";
+      fmt = "[BG_MatchRulesHistory_ReadFromSaveFile] Tried to read past end of save file\n";
       goto LAB_1402c8ebc;
     }
     Com_PrintError(0x10,
@@ -498,15 +500,15 @@ LAB_1402c8ebc:
 
 // 1402C7EC0  truncate_cast<int,__int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-int __cdecl truncate_cast<int,__int64>(long64 param_1)
+int __cdecl truncate_cast<int,__int64>(long64 val)
 
 {
-  if (0xffffffff < param_1 + 0x80000000U) {
+  if (0xffffffff < val + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (int)param_1;
+  return (int)val;
 }
 
 
@@ -519,8 +521,8 @@ int __cdecl truncate_cast<int,__int64>(long64 param_1)
 
 int __cdecl
 BG_MatchRulesHistory_ReadMetadataFromDisk
-          (MatchRules *param_1,int param_2,MatchRulesSaveLocation param_3,int param_4,
-          MatchRulesSaveHeaderLookup param_5,int *param_6,char *param_7,int param_8)
+          (MatchRules *matchRules,int controllerIndex,MatchRulesSaveLocation saveLoc,int slotIndex,
+          MatchRulesSaveHeaderLookup lookup,int *intResult,char *stringResult,int stringResultSize)
 
 {
   char *pcVar1;
@@ -529,7 +531,7 @@ BG_MatchRulesHistory_ReadMetadataFromDisk
   uint uVar4;
   MatchRulesReturnCode MVar5;
   int iVar6;
-  MatchRulesSaveHeader *_Dst;
+  MatchRulesSaveHeader *header;
   char *pcVar7;
   MatchRulesSaveHeader *pMVar8;
   char *pcVar9;
@@ -542,14 +544,14 @@ BG_MatchRulesHistory_ReadMetadataFromDisk
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  _Dst = &s_recipeLoadBuffer[(int)param_3][param_2].header;
-  pcVar7 = Live_GetLocalClientXuidString(param_2);
+  header = &s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header;
+  pcVar7 = Live_GetLocalClientXuidString(controllerIndex);
   pcVar10 = g_matchRulesHeader[0].xuid;
   uVar4 = 0;
   pcVar12 = pcVar7 + -0x148a8f65c;
   do {
     if ((((MatchRulesHeaderCache *)(pcVar10 + -0xc))->inUse != 0) &&
-       (param_3 == *(MatchRulesSaveLocation *)(pcVar10 + -4))) {
+       (saveLoc == *(MatchRulesSaveLocation *)(pcVar10 + -4))) {
       if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
@@ -574,30 +576,30 @@ LAB_1402c90ed:
     pcVar10 = pcVar10 + 0x880;
   } while (uVar4 < 4);
 LAB_1402c9125:
-  if (s_recipeLoadBuffer[(int)param_3][param_2].loaded == false) {
-    BuildFilename(param_3,pcVar7,local_448,0x40);
+  if (s_recipeLoadBuffer[(int)saveLoc][controllerIndex].loaded == false) {
+    BuildFilename(saveLoc,pcVar7,local_448,0x40);
     MVar5 = BG_MatchRulesHistory_ReadFromSaveFile
-                      (local_448,param_2,_Dst,s_recipeLoadBuffer[(int)param_3][param_2].buffer,
-                       0xaeb8,1);
+                      (local_448,controllerIndex,header,
+                       s_recipeLoadBuffer[(int)saveLoc][controllerIndex].buffer,0xaeb8,1);
     lastReadErrorCode = MVar5;
-    if (param_5 == RECIPE_LOOKUP_ERROR_CODE) {
-      *param_6 = MVar5;
+    if (lookup == RECIPE_LOOKUP_ERROR_CODE) {
+      *intResult = MVar5;
     }
     if (MVar5 == MR_RETCODE_CORRUPT) {
-      memset(_Dst,0,0x830);
-      HeaderCache_SaveFile(_Dst,param_3,pcVar7);
+      memset(header,0,0x830);
+      HeaderCache_SaveFile(header,saveLoc,pcVar7);
       Com_PrintWarning(0x10,"Unable to load Custom Match Rules File \'%s\' - corrupt\n");
     }
     else {
       if (MVar5 == MR_RETCODE_ERROR) {
-        memset(_Dst,0,0x830);
-        HeaderCache_SaveFile(_Dst,param_3,pcVar7);
+        memset(header,0,0x830);
+        HeaderCache_SaveFile(header,saveLoc,pcVar7);
         Com_PrintWarning(0x10,"Unable to load Custom Match Rules File \'%s\'\n");
         return 0;
       }
       if (MVar5 != MR_RETCODE_INVALID_SAVEDEVICE) goto LAB_1402c92a1;
-      memset(_Dst,0,0x830);
-      HeaderCache_SaveFile(_Dst,param_3,pcVar7);
+      memset(header,0,0x830);
+      HeaderCache_SaveFile(header,saveLoc,pcVar7);
       Com_PrintWarning(0x10,
                        "[BG_MatchRulesHistory_ReadMetadataFromDisk] No save device selected and data not previously cached.\n"
                       );
@@ -608,8 +610,8 @@ LAB_1402c91dd:
   }
   else {
 LAB_1402c92a1:
-    s_recipeLoadBuffer[(int)param_3][param_2].loaded = true;
-    pMVar8 = HeaderCache_SaveFile(_Dst,param_3,pcVar7);
+    s_recipeLoadBuffer[(int)saveLoc][controllerIndex].loaded = true;
+    pMVar8 = HeaderCache_SaveFile(header,saveLoc,pcVar7);
     if (pMVar8 == (MatchRulesSaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
@@ -617,13 +619,13 @@ LAB_1402c92a1:
     }
 LAB_1402c92fa:
     if (pMVar8->fileLen == 0) {
-      if (param_5 == RECIPE_LOOKUP_ERROR_CODE) {
-        *param_6 = lastReadErrorCode;
+      if (lookup == RECIPE_LOOKUP_ERROR_CODE) {
+        *intResult = lastReadErrorCode;
       }
-      Com_sprintf(param_7,(longlong)param_8,"");
+      Com_sprintf(stringResult,(longlong)stringResultSize,"");
       return 0;
     }
-    if (param_5 == RECIPE_LOOKUP_COUNT) {
+    if (lookup == RECIPE_LOOKUP_COUNT) {
       bVar13 = pMVar8->slot[0].dataLen != 0;
       uVar4 = bVar13 + 1;
       if (pMVar8->slot[1].dataLen == 0) {
@@ -661,21 +663,21 @@ LAB_1402c92fa:
       if (pMVar8->slot[9].dataLen == 0) {
         uVar4 = uVar3;
       }
-      *param_6 = uVar4;
+      *intResult = uVar4;
     }
     else {
-      if (9 < (uint)param_4) {
+      if (9 < (uint)slotIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x246,ASSERT_TYPE_ASSERT,"(unsigned)( slotIndex ) < (unsigned)( 10 )",
                            "slotIndex doesn\'t index MATCH_RULES_MAX_SAVESLOTS\n\t%i not in [0, %i)"
                           );
       }
-      if (pMVar8->slot[param_4].dataLen == 0) {
-        Com_sprintf(param_7,(longlong)param_8,"");
+      if (pMVar8->slot[slotIndex].dataLen == 0) {
+        Com_sprintf(stringResult,(longlong)stringResultSize,"");
       }
       else {
-        if (param_5 == RECIPE_LOOKUP_TIMESTAMP) {
+        if (lookup == RECIPE_LOOKUP_TIMESTAMP) {
           bVar13 = LiveStorage_IsTimeSynced();
           if (bVar13) {
             LiveStorage_GetUTCOffset();
@@ -683,18 +685,18 @@ LAB_1402c92fa:
           Com_sprintf<1024>(&local_448,"%d");
           pcVar7 = local_448;
         }
-        else if (param_5 == RECIPE_LOOKUP_RAW_GAMETYPE) {
-          pcVar7 = pMVar8->slot[param_4].gametype;
+        else if (lookup == RECIPE_LOOKUP_RAW_GAMETYPE) {
+          pcVar7 = pMVar8->slot[slotIndex].gametype;
         }
-        else if (param_5 == RECIPE_LOOKUP_GAMETYPE) {
-          pcVar7 = UI_GetGameTypeDisplayName(pMVar8->slot[param_4].gametype);
+        else if (lookup == RECIPE_LOOKUP_GAMETYPE) {
+          pcVar7 = UI_GetGameTypeDisplayName(pMVar8->slot[slotIndex].gametype);
         }
-        else if (param_5 == RECIPE_LOOKUP_NAME) {
-          pcVar7 = pMVar8->slot[param_4].name;
-          pcVar10 = pMVar8->slot[param_4].mlgVersion;
+        else if (lookup == RECIPE_LOOKUP_NAME) {
+          pcVar7 = pMVar8->slot[slotIndex].name;
+          pcVar10 = pMVar8->slot[slotIndex].mlgVersion;
           if ((pcVar7 == (char *)0x0) || (*pcVar7 == '\0')) {
             if ((pcVar10 == (char *)0x0) || (*pcVar10 == '\0')) {
-              pcVar7 = UI_GetCustomizedGameTypeDefaultDisplayName(pMVar8->slot[param_4].gametype);
+              pcVar7 = UI_GetCustomizedGameTypeDefaultDisplayName(pMVar8->slot[slotIndex].gametype);
             }
             else {
               pcVar7 = UI_SafeTranslateString("PATCH_MENU/MATCHRULES_MLG_RECIPE_NAME");
@@ -703,10 +705,10 @@ LAB_1402c92fa:
           }
         }
         else {
-          if (param_5 != RECIPE_LOOKUP_DESCRIPTION) goto LAB_1402c91dd;
-          pcVar7 = pMVar8->slot[param_4].description;
+          if (lookup != RECIPE_LOOKUP_DESCRIPTION) goto LAB_1402c91dd;
+          pcVar7 = pMVar8->slot[slotIndex].description;
         }
-        Core_strcpy(param_7,(longlong)param_8,pcVar7);
+        Core_strcpy(stringResult,(longlong)stringResultSize,pcVar7);
       }
     }
     iVar6 = 1;
@@ -728,16 +730,16 @@ LAB_1402c9110:
 
 // 1402C8630  BG_MatchRulesHistory_IsPreloaded  (bgame/bg_matchrules_history.cpp:628)
 
-bool __cdecl BG_MatchRulesHistory_IsPreloaded(int param_1)
+bool __cdecl BG_MatchRulesHistory_IsPreloaded(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x275,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_recipePreloadAttempted[param_1];
+  return s_recipePreloadAttempted[controllerIndex];
 }
 
 
@@ -747,47 +749,47 @@ bool __cdecl BG_MatchRulesHistory_IsPreloaded(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "MatchRulesReturnCode": Some values do not have unique names */
 
-void __cdecl BG_MatchRulesHistory_Preload(int param_1)
+void __cdecl BG_MatchRulesHistory_Preload(int controllerIndex)
 
 {
   MatchRulesReturnCode MVar1;
-  char *pcVar2;
-  RecipeBufferEntry *pRVar3;
-  MatchRulesSaveLocation MVar4;
+  char *xuid;
+  RecipeBufferEntry *pRVar2;
+  MatchRulesSaveLocation saveLoc;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  s_recipePreloadAttempted[param_1] = true;
-  pcVar2 = Live_GetLocalClientXuidString(param_1);
-  MVar4 = MR_SAVELOC_PLAYERSAVED;
-  pRVar3 = s_recipeLoadBuffer[0] + param_1;
+  s_recipePreloadAttempted[controllerIndex] = true;
+  xuid = Live_GetLocalClientXuidString(controllerIndex);
+  saveLoc = MR_SAVELOC_PLAYERSAVED;
+  pRVar2 = s_recipeLoadBuffer[0] + controllerIndex;
   do {
-    if (pRVar3->loaded == false) {
-      BuildFilename(MVar4,pcVar2,local_68,0x40);
+    if (pRVar2->loaded == false) {
+      BuildFilename(saveLoc,xuid,local_68,0x40);
       MVar1 = BG_MatchRulesHistory_ReadFromSaveFile
-                        (local_68,param_1,&pRVar3->header,pRVar3->buffer,0xaeb8,0);
+                        (local_68,controllerIndex,&pRVar2->header,pRVar2->buffer,0xaeb8,0);
       if (MVar1 == MR_RETCODE_COMPLETE) {
-        pRVar3->loaded = true;
+        pRVar2->loaded = true;
       }
     }
-    MVar4 = MVar4 + MR_SAVELOC_PLAYERHISTORY;
-    pRVar3 = pRVar3 + 8;
-  } while (MVar4 < MR_SAVELOC_COUNT);
+    saveLoc = saveLoc + MR_SAVELOC_PLAYERHISTORY;
+    pRVar2 = pRVar2 + 8;
+  } while (saveLoc < MR_SAVELOC_COUNT);
   return;
 }
 
 
 // 1402CA9F0  BG_MatchRulesHistory_Unload  (bgame/bg_matchrules_history.cpp:667)
 
-void __cdecl BG_MatchRulesHistory_Unload(int param_1)
+void __cdecl BG_MatchRulesHistory_Unload(int controllerIndex)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_1;
-  if (7 < (uint)param_1) {
+  uVar1 = (ulonglong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x29e,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -812,7 +814,7 @@ void __cdecl BG_MatchRulesHistory_Unload(int param_1)
 
 MatchRulesReturnCode __cdecl
 BG_MatchRulesHistory_ReadFromDisk
-          (MatchRules *param_1,int param_2,MatchRulesSaveLocation param_3,int param_4)
+          (MatchRules *matchRules,int controllerIndex,MatchRulesSaveLocation saveLoc,int slotIndex)
 
 {
   ushort uVar1;
@@ -820,9 +822,9 @@ BG_MatchRulesHistory_ReadFromDisk
   bool bVar2;
   MatchRulesReturnCode MVar3;
   char *pcVar4;
-  DDLDef *pDVar5;
-  RecipeBufferEntry *pRVar6;
-  MatchRulesReturnCode MVar7;
+  DDLDef *def;
+  RecipeBufferEntry *pRVar5;
+  MatchRulesReturnCode MVar6;
   undefined1 auStackY_138 [32];
   Mem_LargeLocal local_e8;
   DDLContext local_d0;
@@ -831,22 +833,23 @@ BG_MatchRulesHistory_ReadFromDisk
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
   Mem_LargeLocal::Mem_LargeLocal(&local_e8,0x1000,"MatchRulesBuffer tempBuffer");
-  pRVar6 = s_recipeLoadBuffer[(int)param_3] + param_2;
-  if (9 < (uint)param_4) {
+  pRVar5 = s_recipeLoadBuffer[(int)saveLoc] + controllerIndex;
+  if (9 < (uint)slotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",700,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slotIndex ) < (unsigned)( 10 )",
                        "slotIndex doesn\'t index MATCH_RULES_MAX_SAVESLOTS\n\t%i not in [0, %i)");
   }
-  pcVar4 = Live_GetLocalClientXuidString(param_2);
-  MVar7 = MR_RETCODE_FALSE;
-  if (pRVar6->loaded == false) {
-    BuildFilename(param_3,pcVar4,local_98,0x40);
+  pcVar4 = Live_GetLocalClientXuidString(controllerIndex);
+  MVar6 = MR_RETCODE_FALSE;
+  if (pRVar5->loaded == false) {
+    BuildFilename(saveLoc,pcVar4,local_98,0x40);
     MVar3 = BG_MatchRulesHistory_ReadFromSaveFile
-                      (local_98,param_2,&s_recipeLoadBuffer[(int)param_3][param_2].header,
-                       s_recipeLoadBuffer[(int)param_3][param_2].buffer,0xaeb8,0);
+                      (local_98,controllerIndex,
+                       &s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header,
+                       s_recipeLoadBuffer[(int)saveLoc][controllerIndex].buffer,0xaeb8,0);
     if (MVar3 == MR_RETCODE_COMPLETE) {
-      pRVar6->loaded = true;
+      pRVar5->loaded = true;
       goto LAB_1402c88cc;
     }
     if (MVar3 == MR_RETCODE_FALSE) {
@@ -857,34 +860,35 @@ BG_MatchRulesHistory_ReadFromDisk
   }
   else {
 LAB_1402c88cc:
-    if (s_recipeLoadBuffer[(int)param_3][param_2].header.fileLen == 0) {
+    if (s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x2cf,ASSERT_TYPE_ASSERT,"(header.fileLen > 0)","%s");
     }
-    uVar1 = (pRVar6->header).slot[param_4].dataLen;
-    _Src = (pRVar6->header).slot[param_4].dataStart;
+    uVar1 = (pRVar5->header).slot[slotIndex].dataLen;
+    _Src = (pRVar5->header).slot[slotIndex].dataStart;
     if (uVar1 == 0) {
       pcVar4 = "[BG_MatchRulesHistory_ReadFromDisk] Attempted loaded slot is empty.\n";
     }
     else {
-      HeaderCache_SaveFile(&s_recipeLoadBuffer[(int)param_3][param_2].header,param_3,pcVar4);
-      pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+      HeaderCache_SaveFile(&s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header,saveLoc,pcVar4)
+      ;
+      def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
       memcpy(local_e8.m_ptr,_Src,(ulonglong)uVar1);
       bVar2 = Com_DDL_CreateContext
-                        (local_e8.m_ptr,0x1000,pDVar5,&local_d0,
+                        (local_e8.m_ptr,0x1000,def,&local_d0,
                          (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0)
       ;
       if (bVar2) {
-        if (pDVar5->byteSize < 0) {
+        if (def->byteSize < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x2e9,ASSERT_TYPE_ASSERT,"(0 <= static_cast<int>(def->byteSize))",
                              "%s\n\tMemcpy has negative length. (def->byteSize)");
         }
-        if ((param_1 <= local_e8.m_ptr) &&
-           ((uchar *)((longlong)local_e8.m_ptr + (longlong)pDVar5->byteSize) <=
-            param_1->data + pDVar5->byteSize)) {
+        if ((matchRules <= local_e8.m_ptr) &&
+           ((uchar *)((longlong)local_e8.m_ptr + (longlong)def->byteSize) <=
+            matchRules->data + def->byteSize)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x2e9,ASSERT_TYPE_ASSERT,
@@ -894,14 +898,14 @@ LAB_1402c88cc:
                             );
         }
         if ((uchar *)((longlong)local_e8.m_ptr + 0x1000) <
-            (uchar *)((longlong)local_e8.m_ptr + (longlong)pDVar5->byteSize)) {
+            (uchar *)((longlong)local_e8.m_ptr + (longlong)def->byteSize)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x2e9,ASSERT_TYPE_ASSERT,
                              "(reinterpret_cast<const byte*>((tempBuffer)) >= reinterpret_cast<const byte*>((tempBuffer)) && reinterpret_cast<const byte*>((tempBuffer))+((def->byteSize)) <= reinterpret_cast<const byte*>((tempBuffer))+((sizeof( tempBuffer ))))"
                              ,"%s\n\tMemcpy from (tempBuffer) exceeded bounds of tempBuffer");
         }
-        if (param_1->data + 0x1000 < param_1->data + pDVar5->byteSize) {
+        if (matchRules->data + 0x1000 < matchRules->data + def->byteSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x2e9,ASSERT_TYPE_ASSERT,
@@ -910,8 +914,8 @@ LAB_1402c88cc:
                              "%s\n\tMemcpy to (matchRules->data) exceeded bounds of matchRules->data"
                             );
         }
-        memcpy(param_1,local_e8.m_ptr,(longlong)pDVar5->byteSize);
-        MVar7 = MR_RETCODE_COMPLETE;
+        memcpy(matchRules,local_e8.m_ptr,(longlong)def->byteSize);
+        MVar6 = MR_RETCODE_COMPLETE;
         goto LAB_1402c8ad6;
       }
       pcVar4 = 
@@ -923,35 +927,35 @@ LAB_1402c88cc:
   Com_PrintError(0xd,"Recipe Load Failed!\n");
 LAB_1402c8ad6:
   Mem_LargeLocal::~Mem_LargeLocal(&local_e8);
-  return MVar7;
+  return MVar6;
 }
 
 
 // 1402CC090  FixupDataStarts  (bgame/bg_matchrules_history.cpp:754)
 
-void __cdecl FixupDataStarts(MatchRulesSaveHeader *param_1)
+void __cdecl FixupDataStarts(MatchRulesSaveHeader *header)
 
 {
   ushort uVar1;
   uchar *puVar2;
   
-  puVar2 = param_1->slot[0].dataStart + param_1->slot[0].dataLen;
-  param_1->slot[1].dataStart = puVar2;
-  puVar2 = puVar2 + param_1->slot[1].dataLen;
-  param_1->slot[2].dataStart = puVar2;
-  puVar2 = puVar2 + param_1->slot[2].dataLen;
-  param_1->slot[3].dataStart = puVar2;
-  puVar2 = puVar2 + param_1->slot[3].dataLen;
-  param_1->slot[4].dataStart = puVar2;
-  puVar2 = puVar2 + param_1->slot[4].dataLen;
-  param_1->slot[5].dataStart = puVar2;
-  puVar2 = puVar2 + param_1->slot[5].dataLen;
-  param_1->slot[6].dataStart = puVar2;
-  puVar2 = puVar2 + param_1->slot[6].dataLen;
-  param_1->slot[7].dataStart = puVar2;
-  uVar1 = param_1->slot[7].dataLen;
-  param_1->slot[8].dataStart = puVar2 + uVar1;
-  param_1->slot[9].dataStart = puVar2 + uVar1 + param_1->slot[8].dataLen;
+  puVar2 = header->slot[0].dataStart + header->slot[0].dataLen;
+  header->slot[1].dataStart = puVar2;
+  puVar2 = puVar2 + header->slot[1].dataLen;
+  header->slot[2].dataStart = puVar2;
+  puVar2 = puVar2 + header->slot[2].dataLen;
+  header->slot[3].dataStart = puVar2;
+  puVar2 = puVar2 + header->slot[3].dataLen;
+  header->slot[4].dataStart = puVar2;
+  puVar2 = puVar2 + header->slot[4].dataLen;
+  header->slot[5].dataStart = puVar2;
+  puVar2 = puVar2 + header->slot[5].dataLen;
+  header->slot[6].dataStart = puVar2;
+  puVar2 = puVar2 + header->slot[6].dataLen;
+  header->slot[7].dataStart = puVar2;
+  uVar1 = header->slot[7].dataLen;
+  header->slot[8].dataStart = puVar2 + uVar1;
+  header->slot[9].dataStart = puVar2 + uVar1 + header->slot[8].dataLen;
   return;
 }
 
@@ -965,13 +969,13 @@ void __cdecl FixupDataStarts(MatchRulesSaveHeader *param_1)
 
 bool __cdecl
 BG_MatchRulesHistory_WriteToDisk
-          (MatchRules *param_1,int param_2,MatchRulesSaveLocation param_3,int param_4)
+          (MatchRules *matchRules,int controllerIndex,MatchRulesSaveLocation saveLoc,int slotIndex)
 
 {
   uchar **ppuVar1;
   RecipeBufferEntry *pRVar2;
-  MatchRulesSaveHeader *_Dst;
-  undefined1 *_Dst_00;
+  MatchRulesSaveHeader *header;
+  undefined1 *_Dst;
   ushort uVar3;
   ushort uVar4;
   MatchRules *pMVar5;
@@ -981,81 +985,82 @@ BG_MatchRulesHistory_WriteToDisk
   int iVar9;
   uint uVar10;
   longlong lVar11;
-  char *pcVar12;
-  DDLDef *pDVar13;
-  char *pcVar14;
-  ulonglong uVar15;
-  int iVar16;
-  uchar *puVar17;
+  char *xuid;
+  DDLDef *pDVar12;
+  char *pcVar13;
+  ulonglong uVar14;
+  int iVar15;
+  uchar *puVar16;
+  longlong lVar17;
   longlong lVar18;
-  longlong lVar19;
-  ulonglong uVar20;
-  uint *puVar21;
+  ulonglong uVar19;
+  uint *puVar20;
+  longlong lVar21;
   longlong lVar22;
-  longlong lVar23;
   undefined1 auStackY_118 [32];
   char local_98 [64];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  lVar22 = (longlong)(int)param_3;
-  lVar18 = (longlong)param_2;
-  if (param_1 == (MatchRules *)0x0) {
+  lVar21 = (longlong)(int)saveLoc;
+  lVar17 = (longlong)controllerIndex;
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x304,ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (9 < (uint)param_4) {
+  if (9 < (uint)slotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x305,ASSERT_TYPE_ASSERT,"(unsigned)( slotIndex ) < (unsigned)( 10 )",
                        "slotIndex doesn\'t index MATCH_RULES_MAX_SAVESLOTS\n\t%i not in [0, %i)");
   }
-  lVar11 = lVar18 * 0xb6f0 + lVar22 * 0x5b780;
-  pRVar2 = s_recipeLoadBuffer[lVar22] + lVar18;
-  _Dst = &s_recipeLoadBuffer[lVar22][lVar18].header;
-  pcVar12 = Live_GetLocalClientXuidString(param_2);
+  lVar11 = lVar17 * 0xb6f0 + lVar21 * 0x5b780;
+  pRVar2 = s_recipeLoadBuffer[lVar21] + lVar17;
+  header = &s_recipeLoadBuffer[lVar21][lVar17].header;
+  xuid = Live_GetLocalClientXuidString(controllerIndex);
   MVar7 = MR_RETCODE_COMPLETE;
-  BuildFilename(param_3,pcVar12,local_98,0x40);
+  BuildFilename(saveLoc,xuid,local_98,0x40);
   if (pRVar2->loaded == false) {
     MVar7 = BG_MatchRulesHistory_ReadFromSaveFile
-                      (local_98,param_2,_Dst,s_recipeLoadBuffer[lVar22][lVar18].buffer,0xaeb8,0);
+                      (local_98,controllerIndex,header,s_recipeLoadBuffer[lVar21][lVar17].buffer,
+                       0xaeb8,0);
     if ((MVar7 + 3 & 0xfffffffd) == 0) {
       Com_PrintWarning(0x10,
                        "[BG_MatchRulesHistory_WriteToDisk] Loading existing file failed, will overwrite instead.\n"
                       );
-      memset(_Dst,0,0x830);
+      memset(header,0,0x830);
     }
     pRVar2->loaded = true;
   }
-  pDVar13 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  uVar3 = _Dst->slot[param_4].dataLen;
+  pDVar12 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  uVar3 = header->slot[slotIndex].dataLen;
   uVar8 = Sys_GetTimeAsSeconds();
-  _Dst->slot[param_4].timestamp = uVar8;
-  pcVar14 = BG_MatchRulesData_GetGameType(param_1);
-  Core_strcpy(_Dst->slot[param_4].gametype,10,pcVar14);
-  pcVar14 = BG_MatchRulesData_GetMLGVersion(param_1);
-  Core_strcpy(_Dst->slot[param_4].mlgVersion,0x14,pcVar14);
-  pcVar14 = BG_MatchRulesData_GetRecipeName(param_1);
-  Core_strcpy(_Dst->slot[param_4].name,0x14,pcVar14);
-  pcVar14 = BG_MatchRulesData_GetRecipeDescription(param_1);
-  Core_strcpy(_Dst->slot[param_4].description,0x80,pcVar14);
-  _Dst->slot[param_4].checksum = param_1->checksum;
-  _Dst->slot[param_4].dataLen = (ushort)pDVar13->byteSize;
-  iVar9 = BG_MatchRulesHistory_GetHeaderSize(_Dst);
-  lVar23 = (longlong)iVar9;
+  header->slot[slotIndex].timestamp = uVar8;
+  pcVar13 = BG_MatchRulesData_GetGameType(matchRules);
+  Core_strcpy(header->slot[slotIndex].gametype,10,pcVar13);
+  pcVar13 = BG_MatchRulesData_GetMLGVersion(matchRules);
+  Core_strcpy(header->slot[slotIndex].mlgVersion,0x14,pcVar13);
+  pcVar13 = BG_MatchRulesData_GetRecipeName(matchRules);
+  Core_strcpy(header->slot[slotIndex].name,0x14,pcVar13);
+  pcVar13 = BG_MatchRulesData_GetRecipeDescription(matchRules);
+  Core_strcpy(header->slot[slotIndex].description,0x80,pcVar13);
+  header->slot[slotIndex].checksum = matchRules->checksum;
+  header->slot[slotIndex].dataLen = (ushort)pDVar12->byteSize;
+  iVar9 = BG_MatchRulesHistory_GetHeaderSize(header);
+  lVar22 = (longlong)iVar9;
   if (MVar7 == MR_RETCODE_COMPLETE) {
     iVar9 = truncate_cast<int,__int64>
                       ((longlong)pRVar2 +
-                       (lVar23 - (longlong)
-                                 s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart) +
+                       (lVar22 - (longlong)
+                                 s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart) +
                        0x838);
-    lVar19 = (longlong)iVar9;
-    iVar16 = (int)pRVar2;
-    if (uVar3 == _Dst->slot[param_4].dataLen) {
+    lVar18 = (longlong)iVar9;
+    iVar15 = (int)pRVar2;
+    if (uVar3 == header->slot[slotIndex].dataLen) {
       if (iVar9 != 0) {
-        if ((int)((iVar16 - *(int *)&s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart) +
-                  0x838 + s_recipeLoadBuffer[lVar22][lVar18].header.fileLen) < 0) {
+        if ((int)((iVar15 - *(int *)&s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart) +
+                  0x838 + s_recipeLoadBuffer[lVar21][lVar17].header.fileLen) < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x341,ASSERT_TYPE_ASSERT,
@@ -1064,11 +1069,11 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove has negative length. (&recipeBuffer->buffer[header.fileLen] - header.slot[0].dataStart)"
                             );
         }
-        puVar17 = s_recipeLoadBuffer[lVar22][lVar18].buffer;
-        if ((s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart < puVar17) ||
-           (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
+        puVar16 = s_recipeLoadBuffer[lVar21][lVar17].buffer;
+        if ((s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart < puVar16) ||
+           (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
             (RecipeBufferEntry *)
-            (pRVar2->buffer + s_recipeLoadBuffer[lVar22][lVar18].header.fileLen))) {
+            (pRVar2->buffer + s_recipeLoadBuffer[lVar21][lVar17].header.fileLen))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x341,ASSERT_TYPE_ASSERT,
@@ -1077,12 +1082,12 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove from (header.slot[0].dataStart) exceeded bounds of recipeBuffer->buffer"
                             );
         }
-        _Dst_00 = (undefined1 *)(lVar11 + 0x148a920a8 + lVar23);
-        if ((_Dst_00 < puVar17) ||
+        _Dst = (undefined1 *)(lVar11 + 0x148a920a8 + lVar22);
+        if ((_Dst < puVar16) ||
            (lVar11 + 0x148a9cf60U <
-            (ulonglong)s_recipeLoadBuffer[lVar22][lVar18].header.fileLen +
-            ((longlong)puVar17 * 2 -
-            (longlong)s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart) + lVar23)) {
+            (ulonglong)s_recipeLoadBuffer[lVar21][lVar17].header.fileLen +
+            ((longlong)puVar16 * 2 -
+            (longlong)s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart) + lVar22)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x341,ASSERT_TYPE_ASSERT,
@@ -1091,21 +1096,21 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove to (&recipeBuffer->buffer[headerSize]) exceeded bounds of recipeBuffer->buffer"
                             );
         }
-        puVar17 = s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart;
-        memmove(_Dst_00,puVar17,
+        puVar16 = s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart;
+        memmove(_Dst,puVar16,
                 (longlong)pRVar2 +
-                ((ulonglong)s_recipeLoadBuffer[lVar22][lVar18].header.fileLen - (longlong)puVar17) +
+                ((ulonglong)s_recipeLoadBuffer[lVar21][lVar17].header.fileLen - (longlong)puVar16) +
                 0x838);
       }
     }
-    else if (param_4 == 0) {
-      if (_Dst->slot[0].dataStart == (uchar *)0x0) {
+    else if (slotIndex == 0) {
+      if (header->slot[0].dataStart == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x34a,ASSERT_TYPE_ASSERT,"(slot->dataStart)","%s");
       }
-      if ((int)(((iVar16 - (uint)uVar3) - *(int *)&_Dst->slot[0].dataStart) + 0x838 +
-               s_recipeLoadBuffer[lVar22][lVar18].header.fileLen) < 0) {
+      if ((int)(((iVar15 - (uint)uVar3) - *(int *)&header->slot[0].dataStart) + 0x838 +
+               s_recipeLoadBuffer[lVar21][lVar17].header.fileLen) < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x34c,ASSERT_TYPE_ASSERT,
@@ -1114,10 +1119,10 @@ BG_MatchRulesHistory_WriteToDisk
                            "%s\n\tMemmove has negative length. (&recipeBuffer->buffer[header.fileLen] - ( slot->dataStart + oldLen ))"
                           );
       }
-      uVar20 = (ulonglong)uVar3;
-      if ((_Dst->slot[0].dataStart + uVar20 < (uchar *)(lVar11 + 0x148a920a8U)) ||
-         (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
-          (RecipeBufferEntry *)(pRVar2->buffer + s_recipeLoadBuffer[lVar22][lVar18].header.fileLen))
+      uVar19 = (ulonglong)uVar3;
+      if ((header->slot[0].dataStart + uVar19 < (uchar *)(lVar11 + 0x148a920a8U)) ||
+         (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
+          (RecipeBufferEntry *)(pRVar2->buffer + s_recipeLoadBuffer[lVar21][lVar17].header.fileLen))
          ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
@@ -1127,12 +1132,12 @@ BG_MatchRulesHistory_WriteToDisk
                            "%s\n\tMemmove from (slot->dataStart + oldLen) exceeded bounds of recipeBuffer->buffer"
                           );
       }
-      uVar15 = (ulonglong)_Dst->slot[0].dataLen;
-      if ((_Dst->slot[0].dataStart + uVar15 + lVar19 < (uchar *)(lVar11 + 0x148a920a8U)) ||
-         (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
+      uVar14 = (ulonglong)header->slot[0].dataLen;
+      if ((header->slot[0].dataStart + uVar14 + lVar18 < (uchar *)(lVar11 + 0x148a920a8U)) ||
+         (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
           (RecipeBufferEntry *)
           ((longlong)pRVar2 +
-          (s_recipeLoadBuffer[lVar22][lVar18].header.fileLen - uVar20) + lVar19 + uVar15 + 0x838)))
+          (s_recipeLoadBuffer[lVar21][lVar17].header.fileLen - uVar19) + lVar18 + uVar14 + 0x838)))
       {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
@@ -1142,26 +1147,26 @@ BG_MatchRulesHistory_WriteToDisk
                            "%s\n\tMemmove to (slot->dataStart + slot->dataLen + headerDiffOffset) exceeded bounds of recipeBuffer->buffer"
                           );
       }
-      puVar17 = _Dst->slot[0].dataStart;
-      memmove(puVar17 + (ulonglong)_Dst->slot[0].dataLen + lVar19,puVar17 + uVar20,
+      puVar16 = header->slot[0].dataStart;
+      memmove(puVar16 + (ulonglong)header->slot[0].dataLen + lVar18,puVar16 + uVar19,
               (longlong)pRVar2 +
-              ((s_recipeLoadBuffer[lVar22][lVar18].header.fileLen - uVar20) - (longlong)puVar17) +
+              ((s_recipeLoadBuffer[lVar21][lVar17].header.fileLen - uVar19) - (longlong)puVar16) +
               0x838);
     }
     else {
-      if (s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart == (uchar *)0x0) {
+      if (s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x352,ASSERT_TYPE_ASSERT,"(header.slot[0].dataStart)","%s");
       }
-      if (_Dst->slot[param_4].dataStart == (uchar *)0x0) {
+      if (header->slot[slotIndex].dataStart == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x353,ASSERT_TYPE_ASSERT,"(slot->dataStart)","%s");
       }
       if (iVar9 < 0) {
-        if (*(int *)&_Dst->slot[param_4].dataStart -
-            *(int *)&s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart < 0) {
+        if (*(int *)&header->slot[slotIndex].dataStart -
+            *(int *)&s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x358,ASSERT_TYPE_ASSERT,
@@ -1169,9 +1174,9 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove has negative length. (slot->dataStart - header.slot[0].dataStart)"
                             );
         }
-        puVar17 = s_recipeLoadBuffer[lVar22][lVar18].buffer;
-        if ((s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart < puVar17) ||
-           ((uchar *)(lVar11 + 0x148a9cf60U) < _Dst->slot[param_4].dataStart)) {
+        puVar16 = s_recipeLoadBuffer[lVar21][lVar17].buffer;
+        if ((s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart < puVar16) ||
+           ((uchar *)(lVar11 + 0x148a9cf60U) < header->slot[slotIndex].dataStart)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x358,ASSERT_TYPE_ASSERT,
@@ -1180,12 +1185,12 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove from (header.slot[0].dataStart) exceeded bounds of recipeBuffer->buffer"
                             );
         }
-        puVar6 = (uchar *)(lVar11 + 0x148a920a8 + lVar23);
-        if ((puVar6 < puVar17) ||
-           (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
+        puVar6 = (uchar *)(lVar11 + 0x148a920a8 + lVar22);
+        if ((puVar6 < puVar16) ||
+           (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
             (RecipeBufferEntry *)
-            (_Dst->slot[param_4].dataStart +
-             (lVar23 - (longlong)s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart) +
+            (header->slot[slotIndex].dataStart +
+             (lVar22 - (longlong)s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart) +
              0x838 + (longlong)(&pRVar2->header + -1) + 0x828))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
@@ -1195,11 +1200,11 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove to (&recipeBuffer->buffer[headerSize]) exceeded bounds of recipeBuffer->buffer"
                             );
         }
-        puVar17 = s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart;
-        memmove(puVar6,puVar17,(longlong)_Dst->slot[param_4].dataStart - (longlong)puVar17);
-        ppuVar1 = &s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart;
-        *ppuVar1 = *ppuVar1 + lVar19;
-        if (s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart != puVar6) {
+        puVar16 = s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart;
+        memmove(puVar6,puVar16,(longlong)header->slot[slotIndex].dataStart - (longlong)puVar16);
+        ppuVar1 = &s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart;
+        *ppuVar1 = *ppuVar1 + lVar18;
+        if (s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart != puVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x35b,ASSERT_TYPE_ASSERT,
@@ -1207,9 +1212,9 @@ BG_MatchRulesHistory_WriteToDisk
           ;
         }
       }
-      if ((uVar3 != _Dst->slot[param_4].dataLen) || (iVar9 != 0)) {
-        if ((int)(((s_recipeLoadBuffer[lVar22][lVar18].header.fileLen - (uint)uVar3) -
-                  *(int *)&_Dst->slot[param_4].dataStart) + 0x838 + iVar16) < 0) {
+      if ((uVar3 != header->slot[slotIndex].dataLen) || (iVar9 != 0)) {
+        if ((int)(((s_recipeLoadBuffer[lVar21][lVar17].header.fileLen - (uint)uVar3) -
+                  *(int *)&header->slot[slotIndex].dataStart) + 0x838 + iVar15) < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x361,ASSERT_TYPE_ASSERT,
@@ -1218,11 +1223,11 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove has negative length. (&recipeBuffer->buffer[header.fileLen] - ( slot->dataStart + oldLen ))"
                             );
         }
-        uVar20 = (ulonglong)uVar3;
-        if ((_Dst->slot[param_4].dataStart + uVar20 < (uchar *)(lVar11 + 0x148a920a8U)) ||
-           (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
+        uVar19 = (ulonglong)uVar3;
+        if ((header->slot[slotIndex].dataStart + uVar19 < (uchar *)(lVar11 + 0x148a920a8U)) ||
+           (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
             (RecipeBufferEntry *)
-            (pRVar2->buffer + s_recipeLoadBuffer[lVar22][lVar18].header.fileLen))) {
+            (pRVar2->buffer + s_recipeLoadBuffer[lVar21][lVar17].header.fileLen))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x361,ASSERT_TYPE_ASSERT,
@@ -1231,13 +1236,13 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove from (slot->dataStart + oldLen) exceeded bounds of recipeBuffer->buffer"
                             );
         }
-        uVar15 = (ulonglong)_Dst->slot[param_4].dataLen;
-        if ((_Dst->slot[param_4].dataStart + uVar15 + lVar19 < (uchar *)(lVar11 + 0x148a920a8U)) ||
-           (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
-            (RecipeBufferEntry *)
-            ((longlong)pRVar2 +
-            (s_recipeLoadBuffer[lVar22][lVar18].header.fileLen - uVar20) + lVar19 + uVar15 + 0x838))
-           ) {
+        uVar14 = (ulonglong)header->slot[slotIndex].dataLen;
+        if ((header->slot[slotIndex].dataStart + uVar14 + lVar18 < (uchar *)(lVar11 + 0x148a920a8U))
+           || (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
+               (RecipeBufferEntry *)
+               ((longlong)pRVar2 +
+               (s_recipeLoadBuffer[lVar21][lVar17].header.fileLen - uVar19) + lVar18 + uVar14 +
+               0x838))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                              ,0x361,ASSERT_TYPE_ASSERT,
@@ -1246,14 +1251,14 @@ BG_MatchRulesHistory_WriteToDisk
                              "%s\n\tMemmove to (slot->dataStart + slot->dataLen + headerDiffOffset) exceeded bounds of recipeBuffer->buffer"
                             );
         }
-        puVar17 = _Dst->slot[param_4].dataStart;
-        memmove(puVar17 + (ulonglong)_Dst->slot[param_4].dataLen + lVar19,puVar17 + uVar20,
+        puVar16 = header->slot[slotIndex].dataStart;
+        memmove(puVar16 + (ulonglong)header->slot[slotIndex].dataLen + lVar18,puVar16 + uVar19,
                 (longlong)pRVar2 +
-                ((s_recipeLoadBuffer[lVar22][lVar18].header.fileLen - uVar20) - (longlong)puVar17) +
+                ((s_recipeLoadBuffer[lVar21][lVar17].header.fileLen - uVar19) - (longlong)puVar16) +
                 0x838);
         if (0 < iVar9) {
-          if (*(int *)&_Dst->slot[param_4].dataStart -
-              *(int *)&s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart < 0) {
+          if (*(int *)&header->slot[slotIndex].dataStart -
+              *(int *)&s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                                ,0x368,ASSERT_TYPE_ASSERT,
@@ -1262,9 +1267,9 @@ BG_MatchRulesHistory_WriteToDisk
                                "%s\n\tMemmove has negative length. (slot->dataStart - header.slot[0].dataStart)"
                               );
           }
-          puVar17 = s_recipeLoadBuffer[lVar22][lVar18].buffer;
-          if ((s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart < puVar17) ||
-             ((uchar *)(lVar11 + 0x148a9cf60U) < _Dst->slot[param_4].dataStart)) {
+          puVar16 = s_recipeLoadBuffer[lVar21][lVar17].buffer;
+          if ((s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart < puVar16) ||
+             ((uchar *)(lVar11 + 0x148a9cf60U) < header->slot[slotIndex].dataStart)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                                ,0x368,ASSERT_TYPE_ASSERT,
@@ -1273,12 +1278,12 @@ BG_MatchRulesHistory_WriteToDisk
                                "%s\n\tMemmove from (header.slot[0].dataStart) exceeded bounds of recipeBuffer->buffer"
                               );
           }
-          puVar6 = (uchar *)(lVar11 + 0x148a920a8 + lVar23);
-          if ((puVar6 < puVar17) ||
-             (s_recipeLoadBuffer[lVar22] + lVar18 + 1 <
+          puVar6 = (uchar *)(lVar11 + 0x148a920a8 + lVar22);
+          if ((puVar6 < puVar16) ||
+             (s_recipeLoadBuffer[lVar21] + lVar17 + 1 <
               (RecipeBufferEntry *)
-              (_Dst->slot[param_4].dataStart +
-               (lVar23 - (longlong)s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart) +
+              (header->slot[slotIndex].dataStart +
+               (lVar22 - (longlong)s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart) +
                0x838 + (longlong)(&pRVar2->header + -1) + 0x828))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
@@ -1288,11 +1293,11 @@ BG_MatchRulesHistory_WriteToDisk
                                "%s\n\tMemmove to (&recipeBuffer->buffer[headerSize]) exceeded bounds of recipeBuffer->buffer"
                               );
           }
-          puVar17 = s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart;
-          memmove(puVar6,puVar17,(longlong)_Dst->slot[param_4].dataStart - (longlong)puVar17);
-          ppuVar1 = &s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart;
-          *ppuVar1 = *ppuVar1 + lVar19;
-          if (s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart != puVar6) {
+          puVar16 = s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart;
+          memmove(puVar6,puVar16,(longlong)header->slot[slotIndex].dataStart - (longlong)puVar16);
+          ppuVar1 = &s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart;
+          *ppuVar1 = *ppuVar1 + lVar18;
+          if (s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart != puVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp"
                                ,0x36b,ASSERT_TYPE_ASSERT,
@@ -1302,14 +1307,14 @@ BG_MatchRulesHistory_WriteToDisk
         }
       }
     }
-    puVar21 = &s_recipeLoadBuffer[lVar22][lVar18].header.fileLen;
-    uVar4 = _Dst->slot[param_4].dataLen;
-    ppuVar1 = &_Dst->slot[param_4].dataStart;
-    *ppuVar1 = *ppuVar1 + lVar19;
-    *puVar21 = *puVar21 + ((uint)uVar4 - (uint)uVar3) + iVar9;
-    FixupDataStarts(_Dst);
-    AssertHeaderIsValid(_Dst,s_recipeLoadBuffer[lVar22][lVar18].buffer);
-    if (0xaeb8 < *puVar21) {
+    puVar20 = &s_recipeLoadBuffer[lVar21][lVar17].header.fileLen;
+    uVar4 = header->slot[slotIndex].dataLen;
+    ppuVar1 = &header->slot[slotIndex].dataStart;
+    *ppuVar1 = *ppuVar1 + lVar18;
+    *puVar20 = *puVar20 + ((uint)uVar4 - (uint)uVar3) + iVar9;
+    FixupDataStarts(header);
+    AssertHeaderIsValid(header,s_recipeLoadBuffer[lVar21][lVar17].buffer);
+    if (0xaeb8 < *puVar20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x377,ASSERT_TYPE_SANITY,
@@ -1318,13 +1323,13 @@ BG_MatchRulesHistory_WriteToDisk
     }
   }
   else {
-    s_recipeLoadBuffer[lVar22][lVar18].header.slot[0].dataStart =
-         (uchar *)(lVar11 + 0x148a920a8 + lVar23);
-    puVar21 = &s_recipeLoadBuffer[lVar22][lVar18].header.fileLen;
-    *puVar21 = (uint)_Dst->slot[param_4].dataLen + iVar9;
-    FixupDataStarts(_Dst);
-    AssertHeaderIsValid(_Dst,s_recipeLoadBuffer[lVar22][lVar18].buffer);
-    if (0xaeb8 < *puVar21) {
+    s_recipeLoadBuffer[lVar21][lVar17].header.slot[0].dataStart =
+         (uchar *)(lVar11 + 0x148a920a8 + lVar22);
+    puVar20 = &s_recipeLoadBuffer[lVar21][lVar17].header.fileLen;
+    *puVar20 = (uint)header->slot[slotIndex].dataLen + iVar9;
+    FixupDataStarts(header);
+    AssertHeaderIsValid(header,s_recipeLoadBuffer[lVar21][lVar17].buffer);
+    if (0xaeb8 < *puVar20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x335,ASSERT_TYPE_SANITY,
@@ -1332,28 +1337,28 @@ BG_MatchRulesHistory_WriteToDisk
                          "%s\n\t\"headerSize=%d, dataLen=%d\"");
     }
   }
-  puVar21 = &s_recipeLoadBuffer[lVar22][lVar18].header.fileLen;
-  puVar17 = s_recipeLoadBuffer[lVar22][lVar18].buffer;
-  if (pDVar13->byteSize != (uint)_Dst->slot[param_4].dataLen) {
+  puVar20 = &s_recipeLoadBuffer[lVar21][lVar17].header.fileLen;
+  puVar16 = s_recipeLoadBuffer[lVar21][lVar17].buffer;
+  if (pDVar12->byteSize != (uint)header->slot[slotIndex].dataLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x37a,ASSERT_TYPE_ASSERT,"(def->byteSize == slot->dataLen)","%s");
   }
-  AssertMatchRulesVersionIsSet(param_1);
-  if (_Dst->slot[param_4].dataStart == (uchar *)0x0) {
+  AssertMatchRulesVersionIsSet(matchRules);
+  if (header->slot[slotIndex].dataStart == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x37d,ASSERT_TYPE_ASSERT,"(slot->dataStart)","%s");
   }
-  if (pDVar13->byteSize < 0) {
+  if (pDVar12->byteSize < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x37f,ASSERT_TYPE_ASSERT,"(0 <= static_cast<int>(def->byteSize))",
                        "%s\n\tMemcpy has negative length. (def->byteSize)");
   }
-  pMVar5 = (MatchRules *)_Dst->slot[param_4].dataStart;
-  if ((pMVar5 <= param_1) && (param_1->data + pDVar13->byteSize <= pMVar5->data + pDVar13->byteSize)
-     ) {
+  pMVar5 = (MatchRules *)header->slot[slotIndex].dataStart;
+  if ((pMVar5 <= matchRules) &&
+     (matchRules->data + pDVar12->byteSize <= pMVar5->data + pDVar12->byteSize)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x37f,ASSERT_TYPE_ASSERT,
@@ -1362,24 +1367,24 @@ BG_MatchRulesHistory_WriteToDisk
                        "%s\n\tMemcpy from (matchRules->data) to (slot->dataStart) is copying between overlapping ranges "
                       );
   }
-  if (param_1->data + 0x1000 < param_1->data + pDVar13->byteSize) {
+  if (matchRules->data + 0x1000 < matchRules->data + pDVar12->byteSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x37f,ASSERT_TYPE_ASSERT,
                        "(reinterpret_cast<const byte*>((matchRules->data)) >= reinterpret_cast<const byte*>((matchRules->data)) && reinterpret_cast<const byte*>((matchRules->data))+((def->byteSize)) <= reinterpret_cast<const byte*>((matchRules->data))+(((1024*4))))"
                        ,"%s\n\tMemcpy from (matchRules->data) exceeded bounds of matchRules->data");
   }
-  puVar6 = _Dst->slot[param_4].dataStart;
-  if ((puVar17 <= puVar6) &&
-     ((RecipeBufferEntry *)(puVar6 + pDVar13->byteSize) <= s_recipeLoadBuffer[lVar22] + lVar18 + 1))
+  puVar6 = header->slot[slotIndex].dataStart;
+  if ((puVar16 <= puVar6) &&
+     ((RecipeBufferEntry *)(puVar6 + pDVar12->byteSize) <= s_recipeLoadBuffer[lVar21] + lVar17 + 1))
   {
-    memcpy(_Dst->slot[param_4].dataStart,param_1,(longlong)pDVar13->byteSize);
-    if (*puVar21 < 0xaeb9) {
-      BG_MatchRulesHistory_WriteHeaderToBuffer(_Dst,puVar17,0xaeb8);
-      uVar10 = WriteBufferToFile(local_98,param_2,puVar17,(ulonglong)*puVar21,0);
-      uVar8 = *puVar21;
+    memcpy(header->slot[slotIndex].dataStart,matchRules,(longlong)pDVar12->byteSize);
+    if (*puVar20 < 0xaeb9) {
+      BG_MatchRulesHistory_WriteHeaderToBuffer(header,puVar16,0xaeb8);
+      uVar10 = WriteBufferToFile(local_98,controllerIndex,puVar16,(ulonglong)*puVar20,0);
+      uVar8 = *puVar20;
       if (uVar10 == uVar8) {
-        HeaderCache_SaveFile(_Dst,param_3,pcVar12);
+        HeaderCache_SaveFile(header,saveLoc,xuid);
       }
       else {
         Com_PrintError(0x10,"[BG_MatchRulesHistory_WriteToDisk] Failed to write file.\n");
@@ -1404,7 +1409,7 @@ BG_MatchRulesHistory_WriteToDisk
 
 void __cdecl
 BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
-          (int param_1,MatchRulesSaveHeader *param_2,uchar *param_3)
+          (int deleteIdx,MatchRulesSaveHeader *header,uchar *saveBuffer)
 
 {
   uchar *_Dst;
@@ -1414,19 +1419,19 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
   ulonglong uVar4;
   ushort local_108;
   
-  lVar2 = (longlong)param_1;
-  uVar4 = *(ulonglong *)(param_2->slot + lVar2);
-  _Dst = param_2->slot[lVar2].dataStart;
-  if (9 < (uint)param_1) {
+  lVar2 = (longlong)deleteIdx;
+  uVar4 = *(ulonglong *)(header->slot + lVar2);
+  _Dst = header->slot[lVar2].dataStart;
+  if (9 < (uint)deleteIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x3a0,ASSERT_TYPE_ASSERT,"(unsigned)( deleteIdx ) < (unsigned)( 10 )",
                        "deleteIdx doesn\'t index MATCH_RULES_MAX_SAVESLOTS\n\t%i not in [0, %i)");
   }
-  AssertHeaderIsValid(param_2,param_3);
+  AssertHeaderIsValid(header,saveBuffer);
   local_108 = (ushort)uVar4;
-  if (param_1 < 9) {
-    if ((9 - param_1) * 0xd0 < 0) {
+  if (deleteIdx < 9) {
+    if ((9 - deleteIdx) * 0xd0 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3a9,ASSERT_TYPE_ASSERT,
@@ -1435,9 +1440,9 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          "%s\n\tMemmove has negative length. (( MATCH_RULES_MAX_SAVESLOTS - ( deleteIdx + 1 ) ) * sizeof( MatchRulesSaveHeader::SavedSlot ))"
                         );
     }
-    lVar3 = (longlong)(9 - param_1);
-    if ((param_2->slot + (param_1 + 1) < param_2->slot) ||
-       (param_2 + 1 < (MatchRulesSaveHeader *)(param_2->slot + (param_1 + 1) + lVar3))) {
+    lVar3 = (longlong)(9 - deleteIdx);
+    if ((header->slot + (deleteIdx + 1) < header->slot) ||
+       (header + 1 < (MatchRulesSaveHeader *)(header->slot + (deleteIdx + 1) + lVar3))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3a9,ASSERT_TYPE_ASSERT,
@@ -1446,8 +1451,8 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          "%s\n\tMemmove from (&header->slot[deleteIdx + 1]) exceeded bounds of header->slot"
                         );
     }
-    if ((param_2->slot + lVar2 < param_2->slot) ||
-       (param_2 + 1 < (MatchRulesSaveHeader *)(param_2->slot + lVar2 + lVar3))) {
+    if ((header->slot + lVar2 < header->slot) ||
+       (header + 1 < (MatchRulesSaveHeader *)(header->slot + lVar2 + lVar3))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3a9,ASSERT_TYPE_ASSERT,
@@ -1456,8 +1461,8 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          "%s\n\tMemmove to (&header->slot[deleteIdx]) exceeded bounds of header->slot"
                         );
     }
-    memmove(param_2->slot + lVar2,param_2->slot + (param_1 + 1),lVar3 * 0xd0);
-    if ((int)(((param_2->fileLen - (uint)local_108) - (int)_Dst) + (int)param_3) < 0) {
+    memmove(header->slot + lVar2,header->slot + (deleteIdx + 1),lVar3 * 0xd0);
+    if ((int)(((header->fileLen - (uint)local_108) - (int)_Dst) + (int)saveBuffer) < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3ae,ASSERT_TYPE_ASSERT,
@@ -1466,7 +1471,8 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          "%s\n\tMemmove has negative length. (&saveBuffer[header->fileLen] - ( slot.dataStart + slot.dataLen ))"
                         );
     }
-    if ((_Dst + (uVar4 & 0xffff) < param_3) || (param_3 + 0xaeb8 < param_3 + param_2->fileLen)) {
+    if ((_Dst + (uVar4 & 0xffff) < saveBuffer) ||
+       (saveBuffer + 0xaeb8 < saveBuffer + header->fileLen)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3ae,ASSERT_TYPE_ASSERT,
@@ -1475,8 +1481,8 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          "%s\n\tMemmove from (slot.dataStart + slot.dataLen) exceeded bounds of saveBuffer"
                         );
     }
-    if ((_Dst < param_3) ||
-       (param_3 + 0xaeb8 < param_3 + ((ulonglong)param_2->fileLen - (uVar4 & 0xffff)))) {
+    if ((_Dst < saveBuffer) ||
+       (saveBuffer + 0xaeb8 < saveBuffer + ((ulonglong)header->fileLen - (uVar4 & 0xffff)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3ae,ASSERT_TYPE_ASSERT,
@@ -1484,17 +1490,17 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          ,"%s\n\tMemmove to (slot.dataStart) exceeded bounds of saveBuffer");
     }
     uVar4 = uVar4 & 0xffff;
-    memmove(_Dst,_Dst + uVar4,(size_t)(param_3 + ((param_2->fileLen - uVar4) - (longlong)_Dst)));
+    memmove(_Dst,_Dst + uVar4,(size_t)(saveBuffer + ((header->fileLen - uVar4) - (longlong)_Dst)));
     if (lVar2 < 9) {
       lVar3 = 9 - lVar2;
-      ppuVar1 = &param_2->slot[lVar2].dataStart;
+      ppuVar1 = &header->slot[lVar2].dataStart;
       do {
         *ppuVar1 = *ppuVar1 + -uVar4;
         ppuVar1 = ppuVar1 + 0x1a;
         lVar3 = lVar3 + -1;
       } while (lVar3 != 0);
     }
-    if ((param_2->slot[lVar2].dataLen != 0) && (param_2->slot[lVar2].dataStart != _Dst)) {
+    if ((header->slot[lVar2].dataLen != 0) && (header->slot[lVar2].dataStart != _Dst)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3b7,ASSERT_TYPE_SANITY,
@@ -1502,11 +1508,11 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
                          ,"%s\n\t\"0x%p != 0x%p\"");
     }
   }
-  memset(param_2->slot + 9,0,0xd0);
-  param_2->slot[9].dataStart = param_2->slot[8].dataStart + param_2->slot[8].dataLen;
-  param_2->fileLen = param_2->fileLen - (uint)local_108;
-  AssertHeaderIsValid(param_2,param_3);
-  if (param_2->fileLen < 0xaeb9) {
+  memset(header->slot + 9,0,0xd0);
+  header->slot[9].dataStart = header->slot[8].dataStart + header->slot[8].dataLen;
+  header->fileLen = header->fileLen - (uint)local_108;
+  AssertHeaderIsValid(header,saveBuffer);
+  if (header->fileLen < 0xaeb9) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1519,8 +1525,7 @@ BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot
 // 1402CA500  BG_MatchRulesHistory_Save_PushFirstSlot  (bgame/bg_matchrules_history.cpp:970)
 
 void __cdecl
-BG_MatchRulesHistory_Save_PushFirstSlot
-          (MatchRulesSaveHeader *param_1,DDLDef *param_2,uchar *param_3)
+BG_MatchRulesHistory_Save_PushFirstSlot(MatchRulesSaveHeader *header,DDLDef *def,uchar *saveBuffer)
 
 {
   uchar **ppuVar1;
@@ -1540,49 +1545,49 @@ BG_MatchRulesHistory_Save_PushFirstSlot
   ushort uVar14;
   int iVar15;
   
-  AssertHeaderIsValid(param_1,param_3);
-  uVar2 = param_1->slot[3].dataLen;
-  uVar3 = param_1->slot[2].dataLen;
-  uVar4 = param_1->slot[4].dataLen;
-  uVar5 = param_1->slot[5].dataLen;
-  uVar6 = param_1->slot[6].dataLen;
-  uVar7 = param_1->slot[7].dataLen;
-  uVar8 = param_1->slot[8].dataLen;
-  uVar9 = param_1->slot[1].dataLen;
-  uVar10 = param_1->slot[0].dataLen;
+  AssertHeaderIsValid(header,saveBuffer);
+  uVar2 = header->slot[3].dataLen;
+  uVar3 = header->slot[2].dataLen;
+  uVar4 = header->slot[4].dataLen;
+  uVar5 = header->slot[5].dataLen;
+  uVar6 = header->slot[6].dataLen;
+  uVar7 = header->slot[7].dataLen;
+  uVar8 = header->slot[8].dataLen;
+  uVar9 = header->slot[1].dataLen;
+  uVar10 = header->slot[0].dataLen;
   iVar15 = (uint)uVar9 + (uint)uVar10 + (uint)uVar3 + (uint)uVar2 + (uint)uVar4 + (uint)uVar5 +
            (uint)uVar6 + (uint)uVar7 + (uint)uVar8;
   if (iVar15 != 0) {
-    param_1->fileLen = param_1->fileLen - (uint)param_1->slot[9].dataLen;
-    if (0xaeb8 < param_1->fileLen) {
+    header->fileLen = header->fileLen - (uint)header->slot[9].dataLen;
+    if (0xaeb8 < header->fileLen) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3dc,ASSERT_TYPE_SANITY,
                          "(header->fileLen <= sizeof( max_matchrules_savefile ))",
                          "%s\n\t\"dataLen=%d\"");
     }
-    memmove(param_1->slot + 1,param_1->slot,0x750);
+    memmove(header->slot + 1,header->slot,0x750);
   }
-  uVar14 = (ushort)param_2->byteSize;
-  param_1->slot[0].dataLen = uVar14;
-  iVar11 = BG_MatchRulesHistory_GetHeaderSize(param_1);
-  if (param_1->slot[1].dataLen == 0) {
+  uVar14 = (ushort)def->byteSize;
+  header->slot[0].dataLen = uVar14;
+  iVar11 = BG_MatchRulesHistory_GetHeaderSize(header);
+  if (header->slot[1].dataLen == 0) {
     iVar12 = 0;
   }
   else {
-    if (param_1->slot[1].dataStart <= param_3) {
+    if (header->slot[1].dataStart <= saveBuffer) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3ea,ASSERT_TYPE_ASSERT,"(header->slot[1].dataStart > saveBuffer)","%s");
     }
     iVar12 = truncate_cast<int,__int64>
-                       ((long64)(param_3 + ((longlong)iVar11 - (longlong)param_1->slot[1].dataStart)
-                                ));
-    uVar14 = param_1->slot[0].dataLen;
+                       ((long64)(saveBuffer +
+                                ((longlong)iVar11 - (longlong)header->slot[1].dataStart)));
+    uVar14 = header->slot[0].dataLen;
   }
-  param_1->slot[0].dataStart = param_3 + iVar11;
-  param_1->fileLen = param_1->fileLen + (uint)uVar14 + iVar12;
-  if (0xaeb8 < param_1->fileLen) {
+  header->slot[0].dataStart = saveBuffer + iVar11;
+  header->fileLen = header->fileLen + (uint)uVar14 + iVar12;
+  if (0xaeb8 < header->fileLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x3f5,ASSERT_TYPE_SANITY,
@@ -1590,16 +1595,16 @@ BG_MatchRulesHistory_Save_PushFirstSlot
                        "%s\n\t\"dataLen=%d, headerDiffOffset=%d\"");
   }
   if (iVar15 != 0) {
-    if (param_1->slot[0].dataStart == (uchar *)0x0) {
+    if (header->slot[0].dataStart == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3fa,ASSERT_TYPE_ASSERT,"(header->slot[0].dataStart)","%s");
     }
-    puVar13 = param_1->slot[1].dataStart;
+    puVar13 = header->slot[1].dataStart;
     _Size = (ulonglong)uVar9 + (ulonglong)uVar10 + (ulonglong)uVar6 + (ulonglong)uVar7 +
             (ulonglong)uVar5 + (ulonglong)uVar2 + (ulonglong)uVar3 + (ulonglong)uVar8 +
             (ulonglong)uVar4;
-    if ((puVar13 < param_3) || (param_3 + 0xaeb8 < puVar13 + _Size)) {
+    if ((puVar13 < saveBuffer) || (saveBuffer + 0xaeb8 < puVar13 + _Size)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3fc,ASSERT_TYPE_ASSERT,
@@ -1608,8 +1613,8 @@ BG_MatchRulesHistory_Save_PushFirstSlot
                          "%s\n\tMemmove from (header->slot[1].dataStart) exceeded bounds of saveBuffer"
                         );
     }
-    puVar13 = param_1->slot[0].dataStart + param_1->slot[0].dataLen;
-    if ((puVar13 < param_3) || (param_3 + 0xaeb8 < puVar13 + _Size)) {
+    puVar13 = header->slot[0].dataStart + header->slot[0].dataLen;
+    if ((puVar13 < saveBuffer) || (saveBuffer + 0xaeb8 < puVar13 + _Size)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x3fc,ASSERT_TYPE_ASSERT,
@@ -1618,27 +1623,27 @@ BG_MatchRulesHistory_Save_PushFirstSlot
                          "%s\n\tMemmove to (header->slot[0].dataStart + header->slot[0].dataLen) exceeded bounds of saveBuffer"
                         );
     }
-    memmove(param_1->slot[0].dataStart + param_1->slot[0].dataLen,param_1->slot[1].dataStart,_Size);
+    memmove(header->slot[0].dataStart + header->slot[0].dataLen,header->slot[1].dataStart,_Size);
   }
-  ppuVar1 = &param_1->slot[1].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[2].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[3].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[4].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[5].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[6].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[7].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[8].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  ppuVar1 = &param_1->slot[9].dataStart;
-  *ppuVar1 = *ppuVar1 + (int)((uint)param_1->slot[0].dataLen + iVar12);
-  AssertHeaderIsValid(param_1,param_3);
+  ppuVar1 = &header->slot[1].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[2].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[3].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[4].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[5].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[6].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[7].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[8].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  ppuVar1 = &header->slot[9].dataStart;
+  *ppuVar1 = *ppuVar1 + (int)((uint)header->slot[0].dataLen + iVar12);
+  AssertHeaderIsValid(header,saveBuffer);
   return;
 }
 
@@ -1648,14 +1653,14 @@ BG_MatchRulesHistory_Save_PushFirstSlot
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl BG_MatchRulesHistory_Save(LocalClientNum_t param_1)
+void __cdecl BG_MatchRulesHistory_Save(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
-  GameStateInfo *pGVar4;
-  char *pcVar5;
+  int controllerIndex;
+  GameStateInfo *pGVar3;
+  char *gameType;
   
   pdVar1 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
@@ -1671,30 +1676,31 @@ void __cdecl BG_MatchRulesHistory_Save(LocalClientNum_t param_1)
       return;
     }
   }
-  pGVar4 = GameStateInfo_Get();
-  if (pGVar4 == (GameStateInfo *)0x0) {
+  pGVar3 = GameStateInfo_Get();
+  if (pGVar3 == (GameStateInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x415,ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  if (pGVar4->usingRecipe == false) {
+  if (pGVar3->usingRecipe == false) {
     Com_PrintWarning(0x10,
                      "BG_SaveMatchRulesToHistory while not using custom match rules -- ignoring\n");
     return;
   }
-  if (pGVar4->matchRules == (MatchRules *)0x0) {
+  if (pGVar3->matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x41b,ASSERT_TYPE_ASSERT,"(gInfo->matchRules)","%s");
   }
-  pcVar5 = BG_MatchRulesData_GetGameType(pGVar4->matchRules);
-  bVar2 = Com_GameMode_IsCoopGameType(pcVar5);
+  gameType = BG_MatchRulesData_GetGameType(pGVar3->matchRules);
+  bVar2 = Com_GameMode_IsCoopGameType(gameType);
   if (bVar2) {
     Com_Printf(0x10,"BG_SaveMatchRulesToHistory, not saving CP game %s. -- ignoring\n");
     return;
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  BG_MatchRulesHistory_SaveAppendToFront(pGVar4->matchRules,iVar3,MR_SAVELOC_PLAYERHISTORY,1);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  BG_MatchRulesHistory_SaveAppendToFront
+            (pGVar3->matchRules,controllerIndex,MR_SAVELOC_PLAYERHISTORY,1);
   return;
 }
 
@@ -1706,34 +1712,36 @@ void __cdecl BG_MatchRulesHistory_Save(LocalClientNum_t param_1)
 /* WARNING: Enum "MatchRulesReturnCode": Some values do not have unique names */
 
 void __cdecl
-BG_MatchRulesHistory_DeleteSaveSlot(int param_1,int param_2,MatchRulesSaveLocation param_3)
+BG_MatchRulesHistory_DeleteSaveSlot
+          (int controllerIndex,int slotIndex,MatchRulesSaveLocation saveLoc)
 
 {
-  MatchRulesSaveHeader *pMVar1;
-  uchar *puVar2;
-  uint uVar3;
-  char *pcVar4;
+  MatchRulesSaveHeader *header;
+  uchar *saveBuffer;
+  uint uVar1;
+  char *xuid;
   undefined1 auStackY_b8 [32];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (9 < (uint)param_2) {
+  if (9 < (uint)slotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x42d,ASSERT_TYPE_ASSERT,"(unsigned)( slotIndex ) < (unsigned)( 10 )",
                        "slotIndex doesn\'t index MATCH_RULES_MAX_SAVESLOTS\n\t%i not in [0, %i)");
   }
-  puVar2 = s_recipeLoadBuffer[(int)param_3][param_1].buffer;
-  pMVar1 = &s_recipeLoadBuffer[(int)param_3][param_1].header;
-  BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot(param_2,pMVar1,puVar2);
-  pcVar4 = Live_GetLocalClientXuidString(param_1);
-  BuildFilename(param_3,pcVar4,local_78,0x40);
-  BG_MatchRulesHistory_WriteHeaderToBuffer(pMVar1,puVar2,0x5b780);
-  uVar3 = WriteBufferToFile(local_78,param_1,puVar2,
-                            (ulonglong)s_recipeLoadBuffer[(int)param_3][param_1].header.fileLen,0);
-  if (uVar3 == s_recipeLoadBuffer[(int)param_3][param_1].header.fileLen) {
-    HeaderCache_SaveFile(pMVar1,param_3,pcVar4);
+  saveBuffer = s_recipeLoadBuffer[(int)saveLoc][controllerIndex].buffer;
+  header = &s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header;
+  BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot(slotIndex,header,saveBuffer);
+  xuid = Live_GetLocalClientXuidString(controllerIndex);
+  BuildFilename(saveLoc,xuid,local_78,0x40);
+  BG_MatchRulesHistory_WriteHeaderToBuffer(header,saveBuffer,0x5b780);
+  uVar1 = WriteBufferToFile(local_78,controllerIndex,saveBuffer,
+                            (ulonglong)
+                            s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen,0);
+  if (uVar1 == s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen) {
+    HeaderCache_SaveFile(header,saveLoc,xuid);
   }
   else {
     Com_PrintError(0x10,"[BG_MatchRulesHistory_DeleteSaveSlot] Failed to write file.\n");
@@ -1750,70 +1758,73 @@ BG_MatchRulesHistory_DeleteSaveSlot(int param_1,int param_2,MatchRulesSaveLocati
 
 void __cdecl
 BG_MatchRulesHistory_SaveAppendToFront
-          (MatchRules *param_1,int param_2,MatchRulesSaveLocation param_3,int param_4)
+          (MatchRules *matchRules,int controllerIndex,MatchRulesSaveLocation saveLoc,
+          int saveDeviceSelected)
 
 {
-  MatchRulesSaveHeader *_Dst;
-  uchar *puVar1;
-  ushort uVar2;
-  MatchRules *pMVar3;
-  uchar *puVar4;
-  MatchRulesReturnCode MVar5;
-  int iVar6;
-  uint uVar7;
-  DDLDef *pDVar8;
-  char *pcVar9;
-  char *pcVar10;
-  char *pcVar11;
-  char *pcVar12;
-  char *pcVar13;
-  SavedSlot *pSVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
+  MatchRulesSaveHeader *header;
+  uchar *saveBuffer;
+  ushort uVar1;
+  MatchRules *pMVar2;
+  uchar *puVar3;
+  MatchRulesReturnCode MVar4;
+  int iVar5;
+  uint uVar6;
+  DDLDef *def;
+  char *src;
+  char *src_00;
+  char *src_01;
+  char *src_02;
+  char *xuid;
+  SavedSlot *pSVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
   undefined1 auStackY_108 [32];
   char local_88 [64];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x45c,ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  puVar1 = s_recipeLoadBuffer[(int)param_3][param_2].buffer;
-  _Dst = &s_recipeLoadBuffer[(int)param_3][param_2].header;
-  pDVar8 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  pcVar9 = BG_MatchRulesData_GetGameType(param_1);
-  pcVar10 = BG_MatchRulesData_GetMLGVersion(param_1);
-  pcVar11 = BG_MatchRulesData_GetRecipeName(param_1);
-  pcVar12 = BG_MatchRulesData_GetRecipeDescription(param_1);
-  pcVar13 = Live_GetLocalClientXuidString(param_2);
-  BuildFilename(param_3,pcVar13,local_88,0x40);
-  if (s_recipeLoadBuffer[(int)param_3][param_2].loaded == false) {
-    MVar5 = BG_MatchRulesHistory_ReadFromSaveFile(local_88,param_2,_Dst,puVar1,0xaeb8,param_4);
-    if (((param_4 != 0) && (MVar5 == MR_RETCODE_INVALID_SAVEDEVICE)) ||
-       (MVar5 == MR_RETCODE_CORRUPT)) {
+  saveBuffer = s_recipeLoadBuffer[(int)saveLoc][controllerIndex].buffer;
+  header = &s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header;
+  def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  src = BG_MatchRulesData_GetGameType(matchRules);
+  src_00 = BG_MatchRulesData_GetMLGVersion(matchRules);
+  src_01 = BG_MatchRulesData_GetRecipeName(matchRules);
+  src_02 = BG_MatchRulesData_GetRecipeDescription(matchRules);
+  xuid = Live_GetLocalClientXuidString(controllerIndex);
+  BuildFilename(saveLoc,xuid,local_88,0x40);
+  if (s_recipeLoadBuffer[(int)saveLoc][controllerIndex].loaded == false) {
+    MVar4 = BG_MatchRulesHistory_ReadFromSaveFile
+                      (local_88,controllerIndex,header,saveBuffer,0xaeb8,saveDeviceSelected);
+    if (((saveDeviceSelected != 0) && (MVar4 == MR_RETCODE_INVALID_SAVEDEVICE)) ||
+       (MVar4 == MR_RETCODE_CORRUPT)) {
       Com_PrintWarning(0x10,
                        "[BG_MatchRulesHistory_WriteToDiskAppendToFront] No save device selected or file is corrupt.\n"
                       );
       return;
     }
-    s_recipeLoadBuffer[(int)param_3][param_2].loaded = true;
-    if (MVar5 != MR_RETCODE_COMPLETE) {
-      if (MVar5 == MR_RETCODE_ERROR) {
+    s_recipeLoadBuffer[(int)saveLoc][controllerIndex].loaded = true;
+    if (MVar4 != MR_RETCODE_COMPLETE) {
+      if (MVar4 == MR_RETCODE_ERROR) {
         Com_PrintWarning(0x10,
                          "[BG_MatchRulesHistory_WriteToDiskAppendToFront] Loading existing file failed, will overwrite instead.\n"
                         );
-        memset(_Dst,0,0x830);
+        memset(header,0,0x830);
       }
-      uVar2 = (ushort)pDVar8->byteSize;
-      uVar7 = (uint)uVar2;
-      s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].dataLen = uVar2;
-      iVar6 = BG_MatchRulesHistory_GetHeaderSize(_Dst);
-      s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].dataStart = puVar1 + iVar6;
-      s_recipeLoadBuffer[(int)param_3][param_2].header.fileLen = iVar6 + uVar7;
-      FixupDataStarts(_Dst);
-      if (0xaeb8 < s_recipeLoadBuffer[(int)param_3][param_2].header.fileLen) {
+      uVar1 = (ushort)def->byteSize;
+      uVar6 = (uint)uVar1;
+      s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].dataLen = uVar1;
+      iVar5 = BG_MatchRulesHistory_GetHeaderSize(header);
+      s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].dataStart =
+           saveBuffer + iVar5;
+      s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen = iVar5 + uVar6;
+      FixupDataStarts(header);
+      if (0xaeb8 < s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x487,ASSERT_TYPE_SANITY,
@@ -1823,51 +1834,53 @@ BG_MatchRulesHistory_SaveAppendToFront
       goto LAB_1402c9b09;
     }
   }
-  uVar15 = 0;
-  pSVar14 = s_recipeLoadBuffer[(int)param_3][param_2].header.slot;
-  uVar16 = uVar15;
+  uVar8 = 0;
+  pSVar7 = s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot;
+  uVar9 = uVar8;
   do {
-    if ((pSVar14->dataLen != 0) && (param_1->checksum == pSVar14->checksum)) {
+    if ((pSVar7->dataLen != 0) && (matchRules->checksum == pSVar7->checksum)) {
       Com_Printf(0xd,
                  "[BG_MatchRulesHistory_WriteToDiskAppendToFront] Tried to add custom matchrules recipe to front of file but identical recipe was already in history--removing duplicate.\n"
                 );
-      BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot((int)uVar16,_Dst,puVar1);
+      BG_MatchRulesHistory_SaveAppendToFront_DeleteSaveSlot((int)uVar9,header,saveBuffer);
       break;
     }
-    uVar16 = (ulonglong)((int)uVar16 + 1);
-    uVar15 = uVar15 + 1;
-    pSVar14 = pSVar14 + 1;
-  } while ((longlong)uVar15 < 10);
-  BG_MatchRulesHistory_Save_PushFirstSlot(_Dst,pDVar8,puVar1);
+    uVar9 = (ulonglong)((int)uVar9 + 1);
+    uVar8 = uVar8 + 1;
+    pSVar7 = pSVar7 + 1;
+  } while ((longlong)uVar8 < 10);
+  BG_MatchRulesHistory_Save_PushFirstSlot(header,def,saveBuffer);
 LAB_1402c9b09:
-  if (0x5b780 < s_recipeLoadBuffer[(int)param_3][param_2].header.fileLen) {
+  if (0x5b780 < s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x49a,ASSERT_TYPE_ASSERT,
                        "( header.fileLen ) <= ( sizeof( s_recipeLoadBuffer[saveLoc] ) )",
                        "%s <= %s\n\t%i, %i");
   }
-  uVar7 = Sys_GetTimeAsSeconds();
-  s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].timestamp = uVar7;
-  Core_strcpy(s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].gametype,10,pcVar9);
-  Core_strcpy(s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].mlgVersion,0x14,pcVar10);
-  Core_strcpy(s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].name,0x14,pcVar11);
-  Core_strcpy(s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].description,0x80,pcVar12);
-  s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].checksum = param_1->checksum;
-  AssertMatchRulesVersionIsSet(param_1);
-  if (s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].dataStart == (uchar *)0x0) {
+  uVar6 = Sys_GetTimeAsSeconds();
+  s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].timestamp = uVar6;
+  Core_strcpy(s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].gametype,10,src);
+  Core_strcpy(s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].mlgVersion,0x14,
+              src_00);
+  Core_strcpy(s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].name,0x14,src_01);
+  Core_strcpy(s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].description,0x80,
+              src_02);
+  s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].checksum = matchRules->checksum;
+  AssertMatchRulesVersionIsSet(matchRules);
+  if (s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].dataStart == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x4a6,ASSERT_TYPE_ASSERT,"(header.slot[0].dataStart)","%s");
   }
-  if (pDVar8->byteSize < 0) {
+  if (def->byteSize < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x4a8,ASSERT_TYPE_ASSERT,"(0 <= static_cast<int>(def->byteSize))",
                        "%s\n\tMemcpy has negative length. (def->byteSize)");
   }
-  pMVar3 = (MatchRules *)s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].dataStart;
-  if ((pMVar3 <= param_1) && (param_1->data + pDVar8->byteSize <= pMVar3->data + pDVar8->byteSize))
+  pMVar2 = (MatchRules *)s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].dataStart;
+  if ((pMVar2 <= matchRules) && (matchRules->data + def->byteSize <= pMVar2->data + def->byteSize))
   {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
@@ -1877,25 +1890,26 @@ LAB_1402c9b09:
                        "%s\n\tMemcpy from (matchRules->data) to (header.slot[0].dataStart) is copying between overlapping ranges "
                       );
   }
-  if (param_1->data + 0x1000 < param_1->data + pDVar8->byteSize) {
+  if (matchRules->data + 0x1000 < matchRules->data + def->byteSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x4a8,ASSERT_TYPE_ASSERT,
                        "(reinterpret_cast<const byte*>((matchRules->data)) >= reinterpret_cast<const byte*>((matchRules->data)) && reinterpret_cast<const byte*>((matchRules->data))+((def->byteSize)) <= reinterpret_cast<const byte*>((matchRules->data))+(((1024*4))))"
                        ,"%s\n\tMemcpy from (matchRules->data) exceeded bounds of matchRules->data");
   }
-  puVar4 = s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].dataStart;
-  if ((puVar1 <= puVar4) &&
-     (puVar4 + pDVar8->byteSize <= s_recipeLoadBuffer[(longlong)(int)param_3 + 1][param_2].buffer))
-  {
-    memcpy(s_recipeLoadBuffer[(int)param_3][param_2].header.slot[0].dataStart,param_1,
-           (longlong)pDVar8->byteSize);
-    BG_MatchRulesHistory_WriteHeaderToBuffer(_Dst,puVar1,0x5b780);
-    uVar7 = WriteBufferToFile(local_88,param_2,puVar1,
-                              (ulonglong)s_recipeLoadBuffer[(int)param_3][param_2].header.fileLen,
-                              param_4);
-    if (uVar7 == s_recipeLoadBuffer[(int)param_3][param_2].header.fileLen) {
-      HeaderCache_SaveFile(_Dst,param_3,pcVar13);
+  puVar3 = s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].dataStart;
+  if ((saveBuffer <= puVar3) &&
+     (puVar3 + def->byteSize <=
+      s_recipeLoadBuffer[(longlong)(int)saveLoc + 1][controllerIndex].buffer)) {
+    memcpy(s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.slot[0].dataStart,matchRules,
+           (longlong)def->byteSize);
+    BG_MatchRulesHistory_WriteHeaderToBuffer(header,saveBuffer,0x5b780);
+    uVar6 = WriteBufferToFile(local_88,controllerIndex,saveBuffer,
+                              (ulonglong)
+                              s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen,
+                              saveDeviceSelected);
+    if (uVar6 == s_recipeLoadBuffer[(int)saveLoc][controllerIndex].header.fileLen) {
+      HeaderCache_SaveFile(header,saveLoc,xuid);
     }
     else {
       Com_PrintError(0x10,"[BG_MatchRulesHistory_WriteToDiskAppendToFront] Failed to write file.\n")
@@ -1926,7 +1940,7 @@ void __cdecl BG_MatchRulesHistory_ClearHeaderCache(void)
 // global g_matchRulesHeader 148a8fed4 HighGlobal uint (4)
 
 MatchRulesSaveHeader * __cdecl
-HeaderCache_SaveFile(MatchRulesSaveHeader *param_1,MatchRulesSaveLocation param_2,char *param_3)
+HeaderCache_SaveFile(MatchRulesSaveHeader *header,MatchRulesSaveLocation location,char *xuid)
 
 {
   char *pcVar1;
@@ -1941,19 +1955,19 @@ HeaderCache_SaveFile(MatchRulesSaveHeader *param_1,MatchRulesSaveLocation param_
   char *pcVar10;
   char *pcVar11;
   
-  if (param_1 == (MatchRulesSaveHeader *)0x0) {
+  if (header == (MatchRulesSaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x4cd,ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (xuid == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                        0x4ce,ASSERT_TYPE_ASSERT,"(xuid)","%s");
   }
   uVar8 = 0;
   pcVar10 = g_matchRulesHeader[0].xuid;
-  pcVar11 = param_3 + -0x148a8f65c;
+  pcVar11 = xuid + -0x148a8f65c;
   uVar9 = 4;
   do {
     uVar4 = uVar9;
@@ -1963,8 +1977,8 @@ HeaderCache_SaveFile(MatchRulesSaveHeader *param_1,MatchRulesSaveLocation param_
         uVar4 = uVar9;
       }
     }
-    else if (param_2 == *(MatchRulesSaveLocation *)(pcVar10 + -4)) {
-      if (param_3 == (char *)0x0) {
+    else if (location == *(MatchRulesSaveLocation *)(pcVar10 + -4)) {
+      if (xuid == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2023,8 +2037,8 @@ LAB_1402cc318:
                          "(unsigned)( cacheIndex ) < (unsigned)( MAX_CACHED )",
                          "cacheIndex doesn\'t index MAX_CACHED\n\t%i not in [0, %i)");
     }
-    Core_strcpy(g_matchRulesHeader[(int)uVar8].xuid,0x40,param_3);
-    g_matchRulesHeader[(int)uVar8].saveLocation = param_2;
+    Core_strcpy(g_matchRulesHeader[(int)uVar8].xuid,0x40,xuid);
+    g_matchRulesHeader[(int)uVar8].saveLocation = location;
     g_matchRulesHeader[(int)uVar8].inUse = 1;
   }
   if (0x21ff < uVar8) {
@@ -2037,17 +2051,17 @@ LAB_1402cc318:
   }
   lVar5 = (longlong)(int)uVar8;
   if (g_matchRulesHeader[lVar5].inUse != 0) {
-    lVar6 = (lVar5 * 0x880 + 0x148a8f65c) - (longlong)param_3;
+    lVar6 = (lVar5 * 0x880 + 0x148a8f65c) - (longlong)xuid;
     do {
-      cVar2 = *param_3;
-      cVar3 = param_3[lVar6];
+      cVar2 = *xuid;
+      cVar3 = xuid[lVar6];
       if (cVar2 != cVar3) break;
-      param_3 = param_3 + 1;
+      xuid = xuid + 1;
     } while (cVar3 != '\0');
-    if ((cVar2 == cVar3) && (param_2 == g_matchRulesHeader[lVar5].saveLocation)) {
+    if ((cVar2 == cVar3) && (location == g_matchRulesHeader[lVar5].saveLocation)) {
       uVar8 = Sys_GetTimeAsSeconds();
       g_matchRulesHeader[lVar5].lastAccessedTime = uVar8;
-      memcpy(&g_matchRulesHeader[lVar5].header,param_1,0x830);
+      memcpy(&g_matchRulesHeader[lVar5].header,header,0x830);
       return &g_matchRulesHeader[lVar5].header;
     }
   }
@@ -2078,16 +2092,16 @@ void __cdecl HeaderCache_Reset(void)
 void __cdecl MatchRules_PrintSaveFileMetaData(void)
 
 {
-  MatchRulesSaveLocation MVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  int iVar4;
-  longlong lVar5;
-  longlong lVar6;
-  int *piVar7;
-  char *pcVar8;
-  longlong lVar9;
-  int iVar10;
+  MatchRulesSaveLocation saveLoc;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
+  int iVar1;
+  longlong lVar2;
+  longlong lVar3;
+  int *intResult;
+  char *dest;
+  longlong lVar4;
+  int slotIndex;
   undefined1 auStackY_cb8 [32];
   MatchRulesSaveLocation local_c78 [2];
   char *local_c70;
@@ -2100,60 +2114,60 @@ void __cdecl MatchRules_PrintSaveFileMetaData(void)
   local_38 = __security_cookie ^ (ulonglong)auStackY_cb8;
   local_c78[1] = 1;
   local_c70 = "Player Save";
-  lVar9 = 0;
+  lVar4 = 0;
   local_c78[0] = MR_SAVELOC_PLAYERSAVED;
   local_c68 = "Player History";
   local_c60[0] = RECIPE_LOOKUP_TIMESTAMP;
   local_c60[1] = 2;
   local_c60[2] = 3;
-  LVar2 = Cmd_LocalClientNum();
-  iVar3 = CL_Mgr_GetControllerFromClient(LVar2);
+  clientNum = Cmd_LocalClientNum();
+  controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
   do {
     Com_Printf(0x10,"[MR] SLOTS IN %s *******************\n");
-    MVar1 = local_c78[lVar9];
-    iVar10 = 0;
+    saveLoc = local_c78[lVar4];
+    slotIndex = 0;
     do {
-      lVar5 = 0;
-      piVar7 = local_c50;
-      pcVar8 = local_c38;
-      lVar6 = 3;
+      lVar2 = 0;
+      intResult = local_c50;
+      dest = local_c38;
+      lVar3 = 3;
       do {
-        *(undefined4 *)((longlong)local_c50 + lVar5) = 0;
-        Com_sprintf(pcVar8,0x400,"");
-        iVar4 = BG_MatchRulesHistory_ReadMetadataFromDisk
-                          ((MatchRules *)0x0,iVar3,MVar1,iVar10,
-                           *(MatchRulesSaveHeaderLookup *)((longlong)local_c60 + lVar5),piVar7,
-                           pcVar8,0x400);
-        if (iVar4 == 0) {
+        *(undefined4 *)((longlong)local_c50 + lVar2) = 0;
+        Com_sprintf(dest,0x400,"");
+        iVar1 = BG_MatchRulesHistory_ReadMetadataFromDisk
+                          ((MatchRules *)0x0,controllerIndex,saveLoc,slotIndex,
+                           *(MatchRulesSaveHeaderLookup *)((longlong)local_c60 + lVar2),intResult,
+                           dest,0x400);
+        if (iVar1 == 0) {
           Com_Printf(0x10,"[MR] Unable to load file.\n");
         }
-        pcVar8 = pcVar8 + 0x400;
-        piVar7 = piVar7 + 1;
-        lVar5 = lVar5 + 4;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
+        dest = dest + 0x400;
+        intResult = intResult + 1;
+        lVar2 = lVar2 + 4;
+        lVar3 = lVar3 + -1;
+      } while (lVar3 != 0);
       Com_Printf(0x10,"[MR] %d. <%d> %s \"%s\"\n");
-      iVar10 = iVar10 + 1;
-    } while (iVar10 < 10);
+      slotIndex = slotIndex + 1;
+    } while (slotIndex < 10);
     Com_Printf(0x10,"\n\n");
-    lVar9 = lVar9 + 1;
-  } while (lVar9 < 2);
+    lVar4 = lVar4 + 1;
+  } while (lVar4 < 2);
   return;
 }
 
 
 // 1402C7F60  AssertHeaderIsValid  (bgame/bg_matchrules_history.cpp:1347)
 
-void __cdecl AssertHeaderIsValid(MatchRulesSaveHeader *param_1,uchar *param_2)
+void __cdecl AssertHeaderIsValid(MatchRulesSaveHeader *header,uchar *bufferStart)
 
 {
   uchar **ppuVar1;
   int iVar2;
   
-  ppuVar1 = &param_1->slot[0].dataStart;
+  ppuVar1 = &header->slot[0].dataStart;
   iVar2 = 0;
   while( true ) {
-    if (*ppuVar1 <= param_2) {
+    if (*ppuVar1 <= bufferStart) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                          0x547,ASSERT_TYPE_SANITY,
@@ -2164,7 +2178,7 @@ void __cdecl AssertHeaderIsValid(MatchRulesSaveHeader *param_1,uchar *param_2)
     iVar2 = iVar2 + 1;
     ppuVar1 = ppuVar1 + 0x1a;
     if (8 < iVar2) {
-      if (param_2 + param_1->fileLen != param_1->slot[9].dataStart + param_1->slot[9].dataLen) {
+      if (bufferStart + header->fileLen != header->slot[9].dataStart + header->slot[9].dataLen) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules_history.cpp",
                            0x54b,ASSERT_TYPE_ASSERT,
@@ -2184,7 +2198,7 @@ void __cdecl AssertHeaderIsValid(MatchRulesSaveHeader *param_1,uchar *param_2)
 
 // 1402C8110  AssertMatchRulesVersionIsSet  (bgame/bg_matchrules_history.cpp:1362)
 
-void __cdecl AssertMatchRulesVersionIsSet(MatchRules *param_1)
+void __cdecl AssertMatchRulesVersionIsSet(MatchRules *matchRules)
 
 {
   DDLDef *pDVar1;
@@ -2192,7 +2206,7 @@ void __cdecl AssertMatchRulesVersionIsSet(MatchRules *param_1)
   DDLHeader local_28;
   
   pDVar1 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  pDVar2 = DDL_GetHeader(&local_28,param_1,false);
+  pDVar2 = DDL_GetHeader(&local_28,matchRules,false);
   if (pDVar2->version == pDVar1->version) {
     return;
   }

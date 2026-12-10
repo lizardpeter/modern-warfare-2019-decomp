@@ -2,7 +2,7 @@
 
 // 143536370  LPC_inverse_pred_gain_QA_c  (<external>/trees/iw8/code_source/external/opus/1.3/silk/lpc_inv_pred_gain.c:46)
 
-int __cdecl LPC_inverse_pred_gain_QA_c(int *param_1,int param_2)
+int __cdecl LPC_inverse_pred_gain_QA_c(int *A_QA,int order)
 
 {
   uint uVar1;
@@ -22,10 +22,10 @@ int __cdecl LPC_inverse_pred_gain_QA_c(int *param_1,int param_2)
   int iVar15;
   int local_res10;
   
-  local_res10 = param_2 + -1;
+  local_res10 = order + -1;
   iVar15 = 0x40000000;
   if (0 < local_res10) {
-    puVar13 = (uint *)(param_1 + local_res10);
+    puVar13 = (uint *)(A_QA + local_res10);
     do {
       if (0x1ffdf3c < *puVar13 + 0xffef9e) goto LAB_143536740;
       lVar14 = (longlong)(int)(*puVar13 * -0x80);
@@ -99,12 +99,12 @@ LAB_1435364b7:
         iVar11 = 0;
       }
       lVar7 = 0;
-      if (0 < param_2 >> 1) {
+      if (0 < order >> 1) {
         puVar8 = puVar13;
         do {
           puVar8 = puVar8 + -1;
           uVar9 = *puVar8;
-          uVar1 = param_1[lVar7];
+          uVar1 = A_QA[lVar7];
           uVar4 = (uint)(((int)uVar9 * lVar14 >> 0x1e) + 1 >> 1);
           iVar12 = uVar1 - uVar4;
           if (iVar3 == 1) {
@@ -150,7 +150,7 @@ LAB_1435364b7:
             lVar5 = ((longlong)iVar12 * (longlong)iVar11 >> ((char)iVar3 - 1U & 0x3f)) + 1 >> 1;
           }
           if (0xffffffff < lVar5 + 0x80000000U) goto LAB_143536740;
-          param_1[lVar7] = (int)lVar5;
+          A_QA[lVar7] = (int)lVar5;
           uVar1 = (uint)(((int)uVar1 * lVar14 >> 0x1e) + 1 >> 1);
           iVar12 = uVar9 - uVar1;
           if (iVar3 == 1) {
@@ -198,19 +198,19 @@ LAB_1435364b7:
           if (0xffffffff < lVar5 + 0x80000000U) goto LAB_143536740;
           *puVar8 = (uint)lVar5;
           lVar7 = lVar7 + 1;
-        } while (lVar7 < param_2 >> 1);
+        } while (lVar7 < order >> 1);
       }
-      param_2 = param_2 + -1;
+      order = order + -1;
       local_res10 = local_res10 + -1;
       puVar13 = puVar13 + -1;
     } while (0 < local_res10);
   }
-  if ((0x1ffdf3c < param_1[local_res10] + 0xffef9eU) ||
+  if ((0x1ffdf3c < A_QA[local_res10] + 0xffef9eU) ||
      (iVar15 = (int)((ulonglong)
                      ((longlong)
                       (0x40000000 -
-                      (int)((ulonglong)((longlong)(*param_1 * -0x80) * (longlong)(*param_1 * -0x80))
-                           >> 0x20)) * (longlong)iVar15) >> 0x20) * 4, iVar15 < 0x1a36e)) {
+                      (int)((ulonglong)((longlong)(*A_QA * -0x80) * (longlong)(*A_QA * -0x80)) >>
+                           0x20)) * (longlong)iVar15) >> 0x20) * 4, iVar15 < 0x1a36e)) {
 LAB_143536740:
     iVar15 = 0;
   }
@@ -223,7 +223,7 @@ LAB_143536740:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl silk_LPC_inverse_pred_gain_c(short *param_1,int param_2)
+int __cdecl silk_LPC_inverse_pred_gain_c(short *A_Q12,int order)
 
 {
   undefined1 auVar1 [16];
@@ -250,8 +250,8 @@ int __cdecl silk_LPC_inverse_pred_gain_c(short *param_1,int param_2)
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
   iVar7 = 0;
   iVar8 = iVar7;
-  if ((0 < param_2) && (7 < (uint)param_2)) {
-    uVar3 = param_2 & 0x80000007;
+  if ((0 < order) && (7 < (uint)order)) {
+    uVar3 = order & 0x80000007;
     if ((int)uVar3 < 0) {
       uVar3 = (uVar3 - 1 | 0xfffffff8) + 1;
     }
@@ -264,7 +264,7 @@ int __cdecl silk_LPC_inverse_pred_gain_c(short *param_1,int param_2)
     iVar15 = 0;
     iVar16 = 0;
     iVar17 = 0;
-    puVar6 = (ulonglong *)param_1;
+    puVar6 = (ulonglong *)A_Q12;
     do {
       auVar10._8_8_ = 0;
       auVar10._0_8_ = *puVar6;
@@ -287,7 +287,7 @@ int __cdecl silk_LPC_inverse_pred_gain_c(short *param_1,int param_2)
       iVar15 = auVar10._4_4_ + iVar15;
       iVar16 = auVar10._8_4_ + iVar16;
       iVar17 = auVar10._12_4_ + iVar17;
-    } while (iVar8 < (int)(param_2 - uVar3));
+    } while (iVar8 < (int)(order - uVar3));
     auVar1._0_4_ = iVar14 + iVar7;
     auVar1._4_4_ = iVar15 + iVar11;
     auVar1._8_4_ = iVar16 + iVar12;
@@ -300,12 +300,12 @@ int __cdecl silk_LPC_inverse_pred_gain_c(short *param_1,int param_2)
     auVar10 = vpsrldq_avx(auVar2,4);
     iVar7 = auVar2._0_4_ + auVar10._0_4_;
   }
-  for (lVar5 = (longlong)iVar8; lVar5 < param_2; lVar5 = lVar5 + 1) {
-    iVar7 = iVar7 + param_1[lVar5];
-    local_78[lVar5] = (int)param_1[lVar5] << 0xc;
+  for (lVar5 = (longlong)iVar8; lVar5 < order; lVar5 = lVar5 + 1) {
+    iVar7 = iVar7 + A_Q12[lVar5];
+    local_78[lVar5] = (int)A_Q12[lVar5] << 0xc;
   }
   if (iVar7 < 0x1000) {
-    iVar7 = LPC_inverse_pred_gain_QA_c(local_78,param_2);
+    iVar7 = LPC_inverse_pred_gain_QA_c(local_78,order);
     return iVar7;
   }
   return 0;

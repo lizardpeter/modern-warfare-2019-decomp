@@ -2,7 +2,7 @@
 
 // 14352B830  silk_k2a_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/k2a_flp.c:40)
 
-void __cdecl silk_k2a_FLP(float *param_1,float *param_2,int param_3)
+void __cdecl silk_k2a_FLP(float *A,float *rc,int order)
 
 {
   float fVar1;
@@ -18,20 +18,20 @@ void __cdecl silk_k2a_FLP(float *param_1,float *param_2,int param_3)
   longlong lVar11;
   float *pfVar12;
   
-  if (0 < param_3) {
+  if (0 < order) {
     lVar8 = 0;
     iVar10 = 0;
-    lVar9 = (longlong)param_1 - (longlong)param_2;
+    lVar9 = (longlong)A - (longlong)rc;
     do {
       iVar10 = iVar10 + 1;
-      fVar1 = *param_2;
+      fVar1 = *rc;
       lVar6 = 0;
       lVar11 = (longlong)iVar10 >> 1;
       if (3 < lVar11) {
         lVar5 = (lVar11 - 4U >> 2) + 1;
         lVar6 = lVar5 * 4;
-        pfVar7 = param_1 + 2;
-        pfVar12 = (float *)(lVar9 + -8 + (longlong)param_2);
+        pfVar7 = A + 2;
+        pfVar12 = (float *)(lVar9 + -8 + (longlong)rc);
         do {
           fVar2 = pfVar12[1];
           fVar3 = pfVar7[-2];
@@ -55,20 +55,20 @@ void __cdecl silk_k2a_FLP(float *param_1,float *param_2,int param_3)
         } while (lVar5 != 0);
       }
       if (lVar6 < lVar11) {
-        pfVar7 = param_1 + (lVar8 - lVar6) + -1;
+        pfVar7 = A + (lVar8 - lVar6) + -1;
         do {
           fVar2 = *pfVar7;
-          fVar3 = param_1[lVar6];
-          param_1[lVar6] = fVar1 * fVar2 + fVar3;
+          fVar3 = A[lVar6];
+          A[lVar6] = fVar1 * fVar2 + fVar3;
           lVar6 = lVar6 + 1;
           *pfVar7 = fVar1 * fVar3 + fVar2;
           pfVar7 = pfVar7 + -1;
         } while (lVar6 < lVar11);
       }
-      *(float *)(lVar9 + (longlong)param_2) = -fVar1;
-      param_2 = param_2 + 1;
+      *(float *)(lVar9 + (longlong)rc) = -fVar1;
+      rc = rc + 1;
       lVar8 = lVar8 + 1;
-    } while (lVar8 < param_3);
+    } while (lVar8 < order);
   }
   return;
 }

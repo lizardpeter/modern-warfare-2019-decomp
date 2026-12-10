@@ -11,15 +11,15 @@ PatchInfoCache * __thiscall hkReflect::Version::Patcher::getPatchInfoCache(Patch
 
 // 142B2A1D0  Patcher  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkreflectversionpatcher.cpp:103)
 
-Patcher * __thiscall hkReflect::Version::Patcher::Patcher(Patcher *this,PatchRegistry *param_1)
+Patcher * __thiscall hkReflect::Version::Patcher::Patcher(Patcher *this,PatchRegistry *patchReg)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  (this->m_patchReg).m_ptr = param_1;
-  if (param_1 != (PatchRegistry *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_patchReg).m_ptr = patchReg;
+  if (patchReg != (PatchRegistry *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)patchReg);
   }
   (this->m_patchInfoCache).m_ptr = (PatchInfoCache *)0x0;
   (this->m_patchSet).m_ptr = (PatchSet *)0x0;
@@ -36,8 +36,8 @@ Patcher * __thiscall hkReflect::Version::Patcher::Patcher(Patcher *this,PatchReg
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
 hkReflect::Version::Patcher::applyPatchesTo
-          (Patcher *this,hkViewPtr<hkSerialize::Bundle> param_1,MutableTypeReg *param_2,
-          PatchRegistry *param_3,bool param_4)
+          (Patcher *this,hkViewPtr<hkSerialize::Bundle> bundleIn,MutableTypeReg *typeReg,
+          PatchRegistry *patchReg,bool failIfVersioningRequired)
 
 {
   RefPtrNoDtor<hkReflect::Version::PatchRegistry> RVar1;
@@ -53,23 +53,23 @@ hkReflect::Version::Patcher::applyPatchesTo
   undefined8 *puVar9;
   hkReferencedObject *phVar10;
   PatchSet *pPVar11;
-  RefPtrNoDtor<hkReflect::Version::PatchRegistry> RVar12;
+  RefPtrNoDtor<hkReflect::Version::PatchRegistry> reg;
   undefined1 local_res8 [8];
   undefined3 in_stack_00000029;
   undefined4 in_stack_0000002c;
   char in_stack_00000030;
   hkArrayView<hkReflect::Version::PatchInfo_const_*> local_38;
   
-  if (param_3 == (PatchRegistry *)0x0) {
-    param_3 = (PatchRegistry *)getTypeReg();
+  if (patchReg == (PatchRegistry *)0x0) {
+    patchReg = (PatchRegistry *)getTypeReg();
   }
-  RVar12._4_4_ = in_stack_0000002c;
-  RVar12._0_4_ = _param_4;
-  if ((RVar12 == (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)0x0) &&
+  reg._4_4_ = in_stack_0000002c;
+  reg._0_4_ = _failIfVersioningRequired;
+  if ((reg == (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)0x0) &&
      (RVar1 = (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)(this->m_patchReg).m_ptr,
-     RVar12 = PatchRegistry::singleton,
-     RVar1 != (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)0x0)) {
-    RVar12 = RVar1;
+     reg = PatchRegistry::singleton, RVar1 != (RefPtrNoDtor<hkReflect::Version::PatchRegistry>)0x0))
+  {
+    reg = RVar1;
   }
   pPVar11 = (PatchSet *)0x0;
   if ((this->m_patchInfoCache).m_ptr == (PatchInfoCache *)0x0) {
@@ -98,7 +98,7 @@ hkReflect::Version::Patcher::applyPatchesTo
     pPVar5 = (PatchSet *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x90);
     pPVar4 = pPVar11;
     if (pPVar5 != (PatchSet *)0x0) {
-      pPVar4 = PatchSet::PatchSet(pPVar5,(PatchRegistry *)RVar12,(TypeReg *)param_3,
+      pPVar4 = PatchSet::PatchSet(pPVar5,(PatchRegistry *)reg,(TypeReg *)patchReg,
                                   (this->m_patchInfoCache).m_ptr,USE_OLDEST_VERSION);
     }
     pPVar5 = (this->m_patchSet).m_ptr;
@@ -109,15 +109,16 @@ hkReflect::Version::Patcher::applyPatchesTo
       (this->m_patchSet).m_ptr = pPVar4;
       pPVar5 = pPVar4;
     }
-    local_38.m_begin = *(PatchInfo ***)&param_2->field_0x8;
-    local_38.m_end = local_38.m_begin + *(int *)&param_2->field_0x10;
-    PatchSet::addPatchesNeededFor(pPVar5,(hkArrayView<hkReflect::Type_const_*> *)&param_4);
-    if (_param_4 < 0) goto LAB_142b2a7d5;
+    local_38.m_begin = *(PatchInfo ***)&typeReg->field_0x8;
+    local_38.m_end = local_38.m_begin + *(int *)&typeReg->field_0x10;
+    PatchSet::addPatchesNeededFor
+              (pPVar5,(hkArrayView<hkReflect::Type_const_*> *)&failIfVersioningRequired);
+    if (_failIfVersioningRequired < 0) goto LAB_142b2a7d5;
   }
   pPVar4 = (this->m_patchSet).m_ptr;
   if ((pPVar4->m_containsCompatPatches == false) && (pPVar4->m_containsV2Patches == false)) {
-    (param_1.m_ptr)->_padding_ = (longlong)param_2;
-    return (hkViewPtr<hkSerialize::Bundle>)param_1.m_ptr;
+    (bundleIn.m_ptr)->_padding_ = (longlong)typeReg;
+    return (hkViewPtr<hkSerialize::Bundle>)bundleIn.m_ptr;
   }
   if (in_stack_00000030 == '\0') {
     pIVar2 = this->m_impl;
@@ -161,7 +162,7 @@ hkReflect::Version::Patcher::applyPatchesTo
       if (pVVar6 != (VersionBundle *)0x0) {
         pPVar7 = (PatchSet *)
                  hkSerialize::VersionBundle::VersionBundle
-                           (pVVar6,pPVar5->m_reg,(MutableTypeReg *)param_3);
+                           (pVVar6,pPVar5->m_reg,(MutableTypeReg *)patchReg);
       }
       this_00 = (PatchSet *)((hkPropertyBag *)&pPVar4->_padding_)->m_bag;
       if (pPVar7 != this_00) {
@@ -176,14 +177,14 @@ hkReflect::Version::Patcher::applyPatchesTo
           (_func___cdecl_PatcherInterface2014_ptr_TypeReg_ptr_PatchSet_ptr *)0x0)
       goto LAB_142b2a7d5;
       if (pPVar5->m_containsV2Patches != false) {
-        param_3 = (PatchRegistry *)
-                  hkSerialize::VersionBundle::createBackwardCompatibleTypeReg
-                            ((VersionBundle *)((hkPropertyBag *)&pPVar4->_padding_)->m_bag);
+        patchReg = (PatchRegistry *)
+                   hkSerialize::VersionBundle::createBackwardCompatibleTypeReg
+                             ((VersionBundle *)((hkPropertyBag *)&pPVar4->_padding_)->m_bag);
       }
       phVar10 = (hkReferencedObject *)pPVar4->_padding_;
       if ((hkReferencedObject *)pPVar4->_padding_ == (hkReferencedObject *)0x0) {
         phVar8 = (hkReferencedObject *)
-                 (*PatcherInterface2014::s_createPatcher)((TypeReg *)param_3,pPVar5);
+                 (*PatcherInterface2014::s_createPatcher)((TypeReg *)patchReg,pPVar5);
         phVar10 = (hkReferencedObject *)pPVar4->_padding_;
         if (phVar8 != phVar10) {
           if (phVar10 != (hkReferencedObject *)0x0) {
@@ -194,20 +195,20 @@ hkReflect::Version::Patcher::applyPatchesTo
         }
       }
       puVar9 = (undefined8 *)
-               (**(code **)(phVar10->_padding_ + 0x18))(phVar10,local_res8,param_2,pPVar5);
-      param_2 = (MutableTypeReg *)*puVar9;
+               (**(code **)(phVar10->_padding_ + 0x18))(phVar10,local_res8,typeReg,pPVar5);
+      typeReg = (MutableTypeReg *)*puVar9;
     }
-    pPVar11 = (PatchSet *)param_2;
+    pPVar11 = (PatchSet *)typeReg;
     if (pPVar5->m_containsV2Patches != false) {
       hkSerialize::VersionBundle::applyPatchesTo
-                ((VersionBundle *)((hkPropertyBag *)&pPVar4->_padding_)->m_bag,(Bundle *)&param_4,
-                 SUB81(pPVar11,0));
-      pPVar11 = (PatchSet *)CONCAT44(in_stack_0000002c,_param_4);
+                ((VersionBundle *)((hkPropertyBag *)&pPVar4->_padding_)->m_bag,
+                 (Bundle *)&failIfVersioningRequired,SUB81(pPVar11,0));
+      pPVar11 = (PatchSet *)CONCAT44(in_stack_0000002c,_failIfVersioningRequired);
     }
   }
 LAB_142b2a7d5:
-  (param_1.m_ptr)->_padding_ = (longlong)pPVar11;
-  return (hkViewPtr<hkSerialize::Bundle>)param_1.m_ptr;
+  (bundleIn.m_ptr)->_padding_ = (longlong)pPVar11;
+  return (hkViewPtr<hkSerialize::Bundle>)bundleIn.m_ptr;
 }
 
 
@@ -266,7 +267,7 @@ void __thiscall hkReflect::Version::Patcher::~Patcher(Patcher *this)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkRefPtr<hkReflect::Version::PatcherInterface> __cdecl
-s_createPatcherImplementation(PatchRegistry *param_1)
+s_createPatcherImplementation(PatchRegistry *patchReg)
 
 {
   hkMemoryRouter *phVar1;
@@ -281,11 +282,11 @@ s_createPatcherImplementation(PatchRegistry *param_1)
   pPVar2 = (Patcher *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
   if (pPVar2 != (Patcher *)0x0) {
     pPVar2 = hkReflect::Version::Patcher::Patcher(pPVar2,in_RDX);
-    param_1->_padding_ = (longlong)pPVar2;
-    return (hkRefPtr<hkReflect::Version::PatcherInterface>)(PatcherInterface *)param_1;
+    patchReg->_padding_ = (longlong)pPVar2;
+    return (hkRefPtr<hkReflect::Version::PatcherInterface>)(PatcherInterface *)patchReg;
   }
-  param_1->_padding_ = 0;
-  return (hkRefPtr<hkReflect::Version::PatcherInterface>)(PatcherInterface *)param_1;
+  patchReg->_padding_ = 0;
+  return (hkRefPtr<hkReflect::Version::PatcherInterface>)(PatcherInterface *)patchReg;
 }
 
 
@@ -306,11 +307,11 @@ hkRefPtr<hkReflect::Version::PatcherInterface> * __thiscall
 hkRefPtr<hkReflect::Version::PatcherInterface>::
 hkRefPtr<hkReflect::Version::PatcherInterface><hkReflect::Version::Patcher>
           (hkRefPtr<hkReflect::Version::PatcherInterface> *this,
-          hkRefPtr<hkReflect::Version::Patcher> *param_1)
+          hkRefPtr<hkReflect::Version::Patcher> *rp)
 
 {
-  this->m_ptr = (PatcherInterface *)param_1->m_ptr;
-  param_1->m_ptr = (Patcher *)0x0;
+  this->m_ptr = (PatcherInterface *)rp->m_ptr;
+  rp->m_ptr = (Patcher *)0x0;
   return this;
 }
 

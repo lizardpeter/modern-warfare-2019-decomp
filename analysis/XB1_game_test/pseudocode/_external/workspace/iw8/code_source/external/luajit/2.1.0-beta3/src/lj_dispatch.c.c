@@ -2,7 +2,7 @@
 
 // 14381C160  lj_dispatch_init  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:61)
 
-void __cdecl lj_dispatch_init(GG_State *param_1)
+void __cdecl lj_dispatch_init(GG_State *GG)
 
 {
   ushort uVar1;
@@ -11,10 +11,10 @@ void __cdecl lj_dispatch_init(GG_State *param_1)
   ushort *puVar4;
   longlong lVar5;
   
-  pp_Var3 = param_1->dispatch;
+  pp_Var3 = GG->dispatch;
   lVar5 = 0x59;
   puVar4 = lj_bc_ofs;
-  pp_Var2 = param_1->dispatch + 0x9a;
+  pp_Var2 = GG->dispatch + 0x9a;
   do {
     uVar1 = *puVar4;
     puVar4 = puVar4 + 1;
@@ -24,142 +24,142 @@ void __cdecl lj_dispatch_init(GG_State *param_1)
     lVar5 = lVar5 + -1;
     pp_Var2 = pp_Var2 + 1;
   } while (lVar5 != 0);
-  param_1->dispatch[0x59] = lj_BC_FUNCF;
-  param_1->dispatch[0x5a] = lj_BC_FUNCF;
-  param_1->dispatch[0x5b] = lj_BC_JFUNCF;
-  param_1->dispatch[0x5c] = lj_BC_JFUNCF;
-  param_1->dispatch[0x5d] = lj_BC_JFUNCF;
-  param_1->dispatch[0x5e] = lj_BC_JFUNCV;
-  param_1->dispatch[0x5f] = lj_BC_JFUNCV;
-  param_1->dispatch[0x60] = lj_BC_FUNCCW;
-  param_1->dispatch[0x61] = lj_ff_assert;
-  param_1->dispatch[0x62] = lj_ff_type;
-  param_1->dispatch[99] = lj_ff_next;
-  param_1->dispatch[100] = lj_ff_pairs;
-  param_1->dispatch[0x65] = lj_ff_ipairs_aux;
-  param_1->dispatch[0x66] = lj_ff_ipairs;
-  param_1->dispatch[0x67] = lj_ff_getmetatable;
-  param_1->dispatch[0x68] = lj_ff_setmetatable;
-  param_1->dispatch[0x69] = lj_ff_rawget;
-  param_1->dispatch[0x6a] = lj_ff_tonumber;
-  param_1->dispatch[0x6b] = lj_ff_tostring;
-  param_1->dispatch[0x6c] = lj_ff_pcall;
-  param_1->dispatch[0x6d] = lj_ff_xpcall;
-  param_1->dispatch[0x6e] = lj_ff_coroutine_yield;
-  param_1->dispatch[0x6f] = lj_ff_coroutine_resume;
-  param_1->dispatch[0x70] = lj_ff_coroutine_wrap_aux;
-  param_1->dispatch[0x71] = lj_ff_math_abs;
-  param_1->dispatch[0x72] = lj_ff_math_floor;
-  param_1->dispatch[0x73] = lj_ff_math_ceil;
-  param_1->dispatch[0x74] = lj_ff_math_sqrt;
-  param_1->dispatch[0x75] = lj_ff_math_log10;
-  param_1->dispatch[0x76] = lj_ff_math_exp;
-  param_1->dispatch[0x77] = lj_ff_math_sin;
-  param_1->dispatch[0x78] = lj_ff_math_cos;
-  param_1->dispatch[0x79] = lj_ff_math_tan;
-  param_1->dispatch[0x7a] = lj_ff_math_asin;
-  param_1->dispatch[0x7b] = lj_ff_math_acos;
-  param_1->dispatch[0x7c] = lj_ff_math_atan;
-  param_1->dispatch[0x7d] = lj_ff_math_sinh;
-  param_1->dispatch[0x7e] = lj_ff_math_cosh;
-  param_1->dispatch[0x7f] = lj_ff_math_tanh;
-  param_1->dispatch[0x80] = lj_ff_math_frexp;
-  param_1->dispatch[0x81] = lj_ff_math_modf;
-  param_1->dispatch[0x82] = lj_ff_math_log;
-  param_1->dispatch[0x83] = lj_ff_math_atan2;
-  param_1->dispatch[0x84] = lj_ff_math_pow;
-  param_1->dispatch[0x85] = lj_ff_math_fmod;
-  param_1->dispatch[0x86] = lj_ff_math_ldexp;
-  param_1->dispatch[0x87] = lj_ff_math_min;
-  param_1->dispatch[0x88] = lj_ff_math_max;
-  param_1->dispatch[0x89] = lj_ff_bit_tobit;
-  param_1->dispatch[0x8a] = lj_ff_bit_bnot;
-  param_1->dispatch[0x8b] = lj_ff_bit_bswap;
-  param_1->dispatch[0x8c] = lj_ff_bit_lshift;
-  param_1->dispatch[0x8d] = lj_ff_bit_rshift;
-  param_1->dispatch[0x8e] = lj_ff_bit_arshift;
-  param_1->dispatch[0x8f] = lj_ff_bit_rol;
-  param_1->dispatch[0x90] = lj_ff_bit_ror;
-  param_1->dispatch[0x91] = lj_ff_bit_band;
-  param_1->dispatch[0x92] = lj_ff_bit_bor;
-  param_1->dispatch[0x93] = lj_ff_bit_bxor;
-  param_1->dispatch[0x94] = lj_ff_string_byte;
-  param_1->dispatch[0x95] = lj_ff_string_char;
-  param_1->dispatch[0x96] = lj_ff_string_sub;
-  param_1->dispatch[0x97] = lj_ff_string_reverse;
-  param_1->dispatch[0x98] = lj_ff_string_lower;
-  param_1->dispatch[0x99] = lj_ff_string_upper;
-  param_1->dispatch[0x4f] = param_1->dispatch[0x50];
-  param_1->dispatch[0x52] = param_1->dispatch[0x53];
-  param_1->dispatch[0x55] = param_1->dispatch[0x56];
-  param_1->dispatch[0x59] = param_1->dispatch[0x5a];
-  param_1->dispatch[0x5c] = param_1->dispatch[0x5d];
-  (param_1->g).bc_cfunc_int = 0x145f;
-  (param_1->g).bc_cfunc_ext = 0x145f;
-  param_1->bcff[0] = 0x61;
-  param_1->bcff[1] = 0x62;
-  param_1->bcff[2] = 99;
-  param_1->bcff[3] = 100;
-  param_1->bcff[4] = 0x65;
-  param_1->bcff[5] = 0x66;
-  param_1->bcff[6] = 0x67;
-  param_1->bcff[7] = 0x68;
-  param_1->bcff[8] = 0x69;
-  param_1->bcff[9] = 0x6a;
-  param_1->bcff[10] = 0x6b;
-  param_1->bcff[0xb] = 0x6c;
-  param_1->bcff[0xc] = 0x6d;
-  param_1->bcff[0xd] = 0x6e;
-  param_1->bcff[0xe] = 0x6f;
-  param_1->bcff[0xf] = 0x70;
-  param_1->bcff[0x10] = 0x71;
-  param_1->bcff[0x11] = 0x72;
-  param_1->bcff[0x12] = 0x73;
-  param_1->bcff[0x13] = 0x74;
-  param_1->bcff[0x14] = 0x75;
-  param_1->bcff[0x15] = 0x76;
-  param_1->bcff[0x16] = 0x77;
-  param_1->bcff[0x17] = 0x78;
-  param_1->bcff[0x18] = 0x79;
-  param_1->bcff[0x19] = 0x7a;
-  param_1->bcff[0x1a] = 0x7b;
-  param_1->bcff[0x1b] = 0x7c;
-  param_1->bcff[0x1c] = 0x7d;
-  param_1->bcff[0x1d] = 0x7e;
-  param_1->bcff[0x1e] = 0x7f;
-  param_1->bcff[0x1f] = 0x80;
-  param_1->bcff[0x20] = 0x81;
-  param_1->bcff[0x21] = 0x82;
-  param_1->bcff[0x22] = 0x83;
-  param_1->bcff[0x23] = 0x84;
-  param_1->bcff[0x24] = 0x85;
-  param_1->bcff[0x25] = 0x86;
-  param_1->bcff[0x26] = 0x87;
-  param_1->bcff[0x27] = 0x88;
-  param_1->bcff[0x28] = 0x89;
-  param_1->bcff[0x29] = 0x8a;
-  param_1->bcff[0x2a] = 0x8b;
-  param_1->bcff[0x2b] = 0x8c;
-  param_1->bcff[0x2c] = 0x8d;
-  param_1->bcff[0x2d] = 0x8e;
-  param_1->bcff[0x2e] = 0x8f;
-  param_1->bcff[0x2f] = 0x90;
-  param_1->bcff[0x30] = 0x91;
-  param_1->bcff[0x31] = 0x92;
-  param_1->bcff[0x32] = 0x93;
-  param_1->bcff[0x33] = 0x94;
-  param_1->bcff[0x34] = 0x95;
-  param_1->bcff[0x35] = 0x96;
-  param_1->bcff[0x36] = 0x97;
-  param_1->bcff[0x37] = 0x98;
-  param_1->bcff[0x38] = 0x99;
+  GG->dispatch[0x59] = lj_BC_FUNCF;
+  GG->dispatch[0x5a] = lj_BC_FUNCF;
+  GG->dispatch[0x5b] = lj_BC_JFUNCF;
+  GG->dispatch[0x5c] = lj_BC_JFUNCF;
+  GG->dispatch[0x5d] = lj_BC_JFUNCF;
+  GG->dispatch[0x5e] = lj_BC_JFUNCV;
+  GG->dispatch[0x5f] = lj_BC_JFUNCV;
+  GG->dispatch[0x60] = lj_BC_FUNCCW;
+  GG->dispatch[0x61] = lj_ff_assert;
+  GG->dispatch[0x62] = lj_ff_type;
+  GG->dispatch[99] = lj_ff_next;
+  GG->dispatch[100] = lj_ff_pairs;
+  GG->dispatch[0x65] = lj_ff_ipairs_aux;
+  GG->dispatch[0x66] = lj_ff_ipairs;
+  GG->dispatch[0x67] = lj_ff_getmetatable;
+  GG->dispatch[0x68] = lj_ff_setmetatable;
+  GG->dispatch[0x69] = lj_ff_rawget;
+  GG->dispatch[0x6a] = lj_ff_tonumber;
+  GG->dispatch[0x6b] = lj_ff_tostring;
+  GG->dispatch[0x6c] = lj_ff_pcall;
+  GG->dispatch[0x6d] = lj_ff_xpcall;
+  GG->dispatch[0x6e] = lj_ff_coroutine_yield;
+  GG->dispatch[0x6f] = lj_ff_coroutine_resume;
+  GG->dispatch[0x70] = lj_ff_coroutine_wrap_aux;
+  GG->dispatch[0x71] = lj_ff_math_abs;
+  GG->dispatch[0x72] = lj_ff_math_floor;
+  GG->dispatch[0x73] = lj_ff_math_ceil;
+  GG->dispatch[0x74] = lj_ff_math_sqrt;
+  GG->dispatch[0x75] = lj_ff_math_log10;
+  GG->dispatch[0x76] = lj_ff_math_exp;
+  GG->dispatch[0x77] = lj_ff_math_sin;
+  GG->dispatch[0x78] = lj_ff_math_cos;
+  GG->dispatch[0x79] = lj_ff_math_tan;
+  GG->dispatch[0x7a] = lj_ff_math_asin;
+  GG->dispatch[0x7b] = lj_ff_math_acos;
+  GG->dispatch[0x7c] = lj_ff_math_atan;
+  GG->dispatch[0x7d] = lj_ff_math_sinh;
+  GG->dispatch[0x7e] = lj_ff_math_cosh;
+  GG->dispatch[0x7f] = lj_ff_math_tanh;
+  GG->dispatch[0x80] = lj_ff_math_frexp;
+  GG->dispatch[0x81] = lj_ff_math_modf;
+  GG->dispatch[0x82] = lj_ff_math_log;
+  GG->dispatch[0x83] = lj_ff_math_atan2;
+  GG->dispatch[0x84] = lj_ff_math_pow;
+  GG->dispatch[0x85] = lj_ff_math_fmod;
+  GG->dispatch[0x86] = lj_ff_math_ldexp;
+  GG->dispatch[0x87] = lj_ff_math_min;
+  GG->dispatch[0x88] = lj_ff_math_max;
+  GG->dispatch[0x89] = lj_ff_bit_tobit;
+  GG->dispatch[0x8a] = lj_ff_bit_bnot;
+  GG->dispatch[0x8b] = lj_ff_bit_bswap;
+  GG->dispatch[0x8c] = lj_ff_bit_lshift;
+  GG->dispatch[0x8d] = lj_ff_bit_rshift;
+  GG->dispatch[0x8e] = lj_ff_bit_arshift;
+  GG->dispatch[0x8f] = lj_ff_bit_rol;
+  GG->dispatch[0x90] = lj_ff_bit_ror;
+  GG->dispatch[0x91] = lj_ff_bit_band;
+  GG->dispatch[0x92] = lj_ff_bit_bor;
+  GG->dispatch[0x93] = lj_ff_bit_bxor;
+  GG->dispatch[0x94] = lj_ff_string_byte;
+  GG->dispatch[0x95] = lj_ff_string_char;
+  GG->dispatch[0x96] = lj_ff_string_sub;
+  GG->dispatch[0x97] = lj_ff_string_reverse;
+  GG->dispatch[0x98] = lj_ff_string_lower;
+  GG->dispatch[0x99] = lj_ff_string_upper;
+  GG->dispatch[0x4f] = GG->dispatch[0x50];
+  GG->dispatch[0x52] = GG->dispatch[0x53];
+  GG->dispatch[0x55] = GG->dispatch[0x56];
+  GG->dispatch[0x59] = GG->dispatch[0x5a];
+  GG->dispatch[0x5c] = GG->dispatch[0x5d];
+  (GG->g).bc_cfunc_int = 0x145f;
+  (GG->g).bc_cfunc_ext = 0x145f;
+  GG->bcff[0] = 0x61;
+  GG->bcff[1] = 0x62;
+  GG->bcff[2] = 99;
+  GG->bcff[3] = 100;
+  GG->bcff[4] = 0x65;
+  GG->bcff[5] = 0x66;
+  GG->bcff[6] = 0x67;
+  GG->bcff[7] = 0x68;
+  GG->bcff[8] = 0x69;
+  GG->bcff[9] = 0x6a;
+  GG->bcff[10] = 0x6b;
+  GG->bcff[0xb] = 0x6c;
+  GG->bcff[0xc] = 0x6d;
+  GG->bcff[0xd] = 0x6e;
+  GG->bcff[0xe] = 0x6f;
+  GG->bcff[0xf] = 0x70;
+  GG->bcff[0x10] = 0x71;
+  GG->bcff[0x11] = 0x72;
+  GG->bcff[0x12] = 0x73;
+  GG->bcff[0x13] = 0x74;
+  GG->bcff[0x14] = 0x75;
+  GG->bcff[0x15] = 0x76;
+  GG->bcff[0x16] = 0x77;
+  GG->bcff[0x17] = 0x78;
+  GG->bcff[0x18] = 0x79;
+  GG->bcff[0x19] = 0x7a;
+  GG->bcff[0x1a] = 0x7b;
+  GG->bcff[0x1b] = 0x7c;
+  GG->bcff[0x1c] = 0x7d;
+  GG->bcff[0x1d] = 0x7e;
+  GG->bcff[0x1e] = 0x7f;
+  GG->bcff[0x1f] = 0x80;
+  GG->bcff[0x20] = 0x81;
+  GG->bcff[0x21] = 0x82;
+  GG->bcff[0x22] = 0x83;
+  GG->bcff[0x23] = 0x84;
+  GG->bcff[0x24] = 0x85;
+  GG->bcff[0x25] = 0x86;
+  GG->bcff[0x26] = 0x87;
+  GG->bcff[0x27] = 0x88;
+  GG->bcff[0x28] = 0x89;
+  GG->bcff[0x29] = 0x8a;
+  GG->bcff[0x2a] = 0x8b;
+  GG->bcff[0x2b] = 0x8c;
+  GG->bcff[0x2c] = 0x8d;
+  GG->bcff[0x2d] = 0x8e;
+  GG->bcff[0x2e] = 0x8f;
+  GG->bcff[0x2f] = 0x90;
+  GG->bcff[0x30] = 0x91;
+  GG->bcff[0x31] = 0x92;
+  GG->bcff[0x32] = 0x93;
+  GG->bcff[0x33] = 0x94;
+  GG->bcff[0x34] = 0x95;
+  GG->bcff[0x35] = 0x96;
+  GG->bcff[0x36] = 0x97;
+  GG->bcff[0x37] = 0x98;
+  GG->bcff[0x38] = 0x99;
   return;
 }
 
 
 // 14381C8C0  lj_dispatch_update  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:105)
 
-void __cdecl lj_dispatch_update(global_State *param_1)
+void __cdecl lj_dispatch_update(global_State *g)
 
 {
   uchar *puVar1;
@@ -185,34 +185,34 @@ void __cdecl lj_dispatch_update(global_State *param_1)
   byte bVar21;
   longlong lVar22;
   
-  bVar2 = param_1->hookmask;
-  bVar3 = param_1->dispatchmode;
+  bVar2 = g->hookmask;
+  bVar3 = g->dispatchmode;
   bVar15 = (char)bVar2 >> 7;
   bVar20 = -((bVar2 & 0xc) != 0) & 4;
   bVar21 = bVar20 | bVar15 & 0x44 | bVar2 & 3;
   if (bVar3 == bVar21) {
     return;
   }
-  param_1->dispatchmode = bVar21;
-  pgVar18 = param_1 + 1;
-  uVar4 = param_1[3].gcroot[0x12].gcptr64;
+  g->dispatchmode = bVar21;
+  pgVar18 = g + 1;
+  uVar4 = g[3].gcroot[0x12].gcptr64;
   bVar21 = bVar21 ^ bVar3;
-  uVar5 = param_1[3].gcroot[0x15].gcptr64;
-  uVar6 = param_1[3].gcroot[0x18].gcptr64;
-  param_1[3].gcroot[0x11].gcptr64 = uVar4;
-  param_1[3].gcroot[0x14].gcptr64 = uVar5;
-  param_1[3].gcroot[0x17].gcptr64 = uVar6;
+  uVar5 = g[3].gcroot[0x15].gcptr64;
+  uVar6 = g[3].gcroot[0x18].gcptr64;
+  g[3].gcroot[0x11].gcptr64 = uVar4;
+  g[3].gcroot[0x14].gcptr64 = uVar5;
+  g[3].gcroot[0x17].gcptr64 = uVar6;
   if ((bVar21 & 100) == 0) {
     if (bVar20 != 0 || (bVar15 & 4) != 0) goto LAB_14381cac9;
-    param_1[1].gcroot[0x1f].gcptr64 = uVar4;
-    param_1[1].gcroot[0x22].gcptr64 = uVar5;
-    param_1[2].strmask = (int)uVar6;
-    param_1[2].strnum = (int)(uVar6 >> 0x20);
+    g[1].gcroot[0x1f].gcptr64 = uVar4;
+    g[1].gcroot[0x22].gcptr64 = uVar5;
+    g[2].strmask = (int)uVar6;
+    g[2].strnum = (int)(uVar6 >> 0x20);
     if ((bVar2 & 2) != 0) goto LAB_14381ca00;
-    param_1[1].gcroot[0x19].gcptr64 = param_1[3].gcroot[0xb].gcptr64;
-    param_1[1].gcroot[0x1a].gcptr64 = param_1[3].gcroot[0xc].gcptr64;
-    param_1[1].gcroot[0x1b].gcptr64 = param_1[3].gcroot[0xd].gcptr64;
-    pcVar17 = (code *)param_1[3].gcroot[0xe].gcptr64;
+    g[1].gcroot[0x19].gcptr64 = g[3].gcroot[0xb].gcptr64;
+    g[1].gcroot[0x1a].gcptr64 = g[3].gcroot[0xc].gcptr64;
+    g[1].gcroot[0x1b].gcptr64 = g[3].gcroot[0xd].gcptr64;
+    pcVar17 = (code *)g[3].gcroot[0xe].gcptr64;
   }
   else {
     if (bVar20 != 0 || (bVar15 & 4) != 0) {
@@ -238,7 +238,7 @@ void __cdecl lj_dispatch_update(global_State *param_1)
       goto LAB_14381cac9;
     }
     lVar22 = 5;
-    pGVar14 = param_1[2].gcroot + 0x16;
+    pGVar14 = g[2].gcroot + 0x16;
     do {
       pgVar19 = pgVar18;
       pGVar16 = pGVar14;
@@ -304,152 +304,152 @@ void __cdecl lj_dispatch_update(global_State *param_1)
     if ((bVar2 & 2) == 0) goto LAB_14381cac9;
 LAB_14381ca00:
     pcVar17 = lj_vm_record;
-    param_1[1].gcroot[0x19].gcptr64 = (ulong64)lj_vm_record;
-    param_1[1].gcroot[0x1a].gcptr64 = (ulong64)lj_vm_record;
-    param_1[1].gcroot[0x1b].gcptr64 = (ulong64)lj_vm_record;
+    g[1].gcroot[0x19].gcptr64 = (ulong64)lj_vm_record;
+    g[1].gcroot[0x1a].gcptr64 = (ulong64)lj_vm_record;
+    g[1].gcroot[0x1b].gcptr64 = (ulong64)lj_vm_record;
   }
-  param_1[1].gcroot[0x1c].gcptr64 = (ulong64)pcVar17;
+  g[1].gcroot[0x1c].gcptr64 = (ulong64)pcVar17;
 LAB_14381cac9:
   if ((bVar21 & 1) != 0) {
     if ((bVar2 & 1) == 0) {
-      param_1[2].loadfiled = lj_BC_FUNCF;
-      param_1[2].gc.total = (ulong64)lj_BC_FUNCF;
-      param_1[2].gc.threshold = (ulong64)lj_BC_JFUNCF;
-      *(code **)&param_1[2].gc.currentwhite = lj_BC_JFUNCF;
-      param_1[2].gc.root.gcptr64 = (ulong64)lj_BC_JFUNCF;
-      param_1[2].gc.sweep.ptr64 = (ulong64)lj_BC_JFUNCV;
-      param_1[2].gc.gray.gcptr64 = (ulong64)lj_BC_JFUNCV;
-      param_1[2].gc.grayagain.gcptr64 = (ulong64)lj_BC_FUNCCW;
-      param_1[2].gc.weak.gcptr64 = (ulong64)lj_ff_assert;
-      param_1[2].gc.mmudata.gcptr64 = (ulong64)lj_ff_type;
-      param_1[2].gc.debt = (ulong64)lj_ff_next;
-      param_1[2].gc.estimate = (ulong64)lj_ff_pairs;
-      *(code **)&param_1[2].gc.stepmul = lj_ff_ipairs_aux;
-      *(code **)&param_1[2].vmstate = lj_ff_ipairs;
-      param_1[2].tmpbuf.p.ptr64 = (ulong64)lj_ff_getmetatable;
-      param_1[2].tmpbuf.e.ptr64 = (ulong64)lj_ff_setmetatable;
-      param_1[2].tmpbuf.b.ptr64 = (ulong64)lj_ff_rawget;
-      param_1[2].tmpbuf.L.ptr64 = (ulong64)lj_ff_tonumber;
-      param_1[2].strempty.nextgc.gcptr64 = (ulong64)lj_ff_tostring;
-      *(code **)&param_1[2].strempty.marked = lj_ff_pcall;
-      *(code **)&param_1[2].strempty.len = lj_ff_xpcall;
-      *(code **)&param_1[2].stremptyz = lj_ff_coroutine_yield;
-      param_1[2].mainthref.gcptr64 = (ulong64)lj_ff_coroutine_resume;
-      param_1[2].registrytv.n = (double)lj_ff_coroutine_wrap_aux;
-      param_1[2].tmptv.n = (double)lj_ff_math_abs;
-      param_1[2].tmptv2.n = (double)lj_ff_math_floor;
-      param_1[2].nilnode.val = (TValue)lj_ff_math_ceil;
-      param_1[2].nilnode.key.n = (double)lj_ff_math_sqrt;
-      param_1[2].nilnode.next.ptr64 = (ulong64)lj_ff_math_log10;
-      param_1[2].uvhead.nextgc.gcptr64 = (ulong64)lj_ff_math_exp;
-      *(code **)&param_1[2].uvhead.marked = lj_ff_math_sin;
-      param_1[2].uvhead.field5_0x10 = (GCupval_u_16)lj_ff_math_cos;
-      param_1[2].uvhead.next.gcptr64 = (ulong64)lj_ff_math_tan;
-      param_1[2].uvhead.v.ptr64 = (ulong64)lj_ff_math_asin;
-      *(code **)&param_1[2].uvhead.dhash = lj_ff_math_acos;
-      *(code **)&param_1[2].hookcount = lj_ff_math_atan;
-      param_1[2].hookf = lj_ff_math_sinh;
-      param_1[2].wrapf = lj_ff_math_cosh;
-      param_1[2].panic = lj_ff_math_tanh;
-      *(code **)&param_1[2].bc_cfunc_int = lj_ff_math_frexp;
-      param_1[2].cur_L.gcptr64 = (ulong64)lj_ff_math_modf;
-      param_1[2].jit_base.ptr64 = (ulong64)lj_ff_math_log;
-      param_1[2].ctype_state.ptr64 = (ulong64)lj_ff_math_atan2;
-      param_1[2].gcroot[0].gcptr64 = (ulong64)lj_ff_math_pow;
-      param_1[2].gcroot[1].gcptr64 = (ulong64)lj_ff_math_fmod;
-      param_1[2].gcroot[2].gcptr64 = (ulong64)lj_ff_math_ldexp;
-      param_1[2].gcroot[3].gcptr64 = (ulong64)lj_ff_math_min;
-      param_1[2].gcroot[4].gcptr64 = (ulong64)lj_ff_math_max;
-      param_1[2].gcroot[5].gcptr64 = (ulong64)lj_ff_bit_tobit;
-      param_1[2].gcroot[6].gcptr64 = (ulong64)lj_ff_bit_bnot;
-      param_1[2].gcroot[7].gcptr64 = (ulong64)lj_ff_bit_bswap;
-      param_1[2].gcroot[8].gcptr64 = (ulong64)lj_ff_bit_lshift;
-      param_1[2].gcroot[9].gcptr64 = (ulong64)lj_ff_bit_rshift;
-      param_1[2].gcroot[10].gcptr64 = (ulong64)lj_ff_bit_arshift;
-      param_1[2].gcroot[0xb].gcptr64 = (ulong64)lj_ff_bit_rol;
-      param_1[2].gcroot[0xc].gcptr64 = (ulong64)lj_ff_bit_ror;
-      param_1[2].gcroot[0xd].gcptr64 = (ulong64)lj_ff_bit_band;
-      param_1[2].gcroot[0xe].gcptr64 = (ulong64)lj_ff_bit_bor;
-      param_1[2].gcroot[0xf].gcptr64 = (ulong64)lj_ff_bit_bxor;
-      param_1[2].gcroot[0x10].gcptr64 = (ulong64)lj_ff_string_byte;
-      param_1[2].gcroot[0x11].gcptr64 = (ulong64)lj_ff_string_char;
-      param_1[2].gcroot[0x12].gcptr64 = (ulong64)lj_ff_string_sub;
-      param_1[2].gcroot[0x13].gcptr64 = (ulong64)lj_ff_string_reverse;
-      param_1[2].gcroot[0x14].gcptr64 = (ulong64)lj_ff_string_lower;
+      g[2].loadfiled = lj_BC_FUNCF;
+      g[2].gc.total = (ulong64)lj_BC_FUNCF;
+      g[2].gc.threshold = (ulong64)lj_BC_JFUNCF;
+      *(code **)&g[2].gc.currentwhite = lj_BC_JFUNCF;
+      g[2].gc.root.gcptr64 = (ulong64)lj_BC_JFUNCF;
+      g[2].gc.sweep.ptr64 = (ulong64)lj_BC_JFUNCV;
+      g[2].gc.gray.gcptr64 = (ulong64)lj_BC_JFUNCV;
+      g[2].gc.grayagain.gcptr64 = (ulong64)lj_BC_FUNCCW;
+      g[2].gc.weak.gcptr64 = (ulong64)lj_ff_assert;
+      g[2].gc.mmudata.gcptr64 = (ulong64)lj_ff_type;
+      g[2].gc.debt = (ulong64)lj_ff_next;
+      g[2].gc.estimate = (ulong64)lj_ff_pairs;
+      *(code **)&g[2].gc.stepmul = lj_ff_ipairs_aux;
+      *(code **)&g[2].vmstate = lj_ff_ipairs;
+      g[2].tmpbuf.p.ptr64 = (ulong64)lj_ff_getmetatable;
+      g[2].tmpbuf.e.ptr64 = (ulong64)lj_ff_setmetatable;
+      g[2].tmpbuf.b.ptr64 = (ulong64)lj_ff_rawget;
+      g[2].tmpbuf.L.ptr64 = (ulong64)lj_ff_tonumber;
+      g[2].strempty.nextgc.gcptr64 = (ulong64)lj_ff_tostring;
+      *(code **)&g[2].strempty.marked = lj_ff_pcall;
+      *(code **)&g[2].strempty.len = lj_ff_xpcall;
+      *(code **)&g[2].stremptyz = lj_ff_coroutine_yield;
+      g[2].mainthref.gcptr64 = (ulong64)lj_ff_coroutine_resume;
+      g[2].registrytv.n = (double)lj_ff_coroutine_wrap_aux;
+      g[2].tmptv.n = (double)lj_ff_math_abs;
+      g[2].tmptv2.n = (double)lj_ff_math_floor;
+      g[2].nilnode.val = (TValue)lj_ff_math_ceil;
+      g[2].nilnode.key.n = (double)lj_ff_math_sqrt;
+      g[2].nilnode.next.ptr64 = (ulong64)lj_ff_math_log10;
+      g[2].uvhead.nextgc.gcptr64 = (ulong64)lj_ff_math_exp;
+      *(code **)&g[2].uvhead.marked = lj_ff_math_sin;
+      g[2].uvhead.field5_0x10 = (GCupval_u_16)lj_ff_math_cos;
+      g[2].uvhead.next.gcptr64 = (ulong64)lj_ff_math_tan;
+      g[2].uvhead.v.ptr64 = (ulong64)lj_ff_math_asin;
+      *(code **)&g[2].uvhead.dhash = lj_ff_math_acos;
+      *(code **)&g[2].hookcount = lj_ff_math_atan;
+      g[2].hookf = lj_ff_math_sinh;
+      g[2].wrapf = lj_ff_math_cosh;
+      g[2].panic = lj_ff_math_tanh;
+      *(code **)&g[2].bc_cfunc_int = lj_ff_math_frexp;
+      g[2].cur_L.gcptr64 = (ulong64)lj_ff_math_modf;
+      g[2].jit_base.ptr64 = (ulong64)lj_ff_math_log;
+      g[2].ctype_state.ptr64 = (ulong64)lj_ff_math_atan2;
+      g[2].gcroot[0].gcptr64 = (ulong64)lj_ff_math_pow;
+      g[2].gcroot[1].gcptr64 = (ulong64)lj_ff_math_fmod;
+      g[2].gcroot[2].gcptr64 = (ulong64)lj_ff_math_ldexp;
+      g[2].gcroot[3].gcptr64 = (ulong64)lj_ff_math_min;
+      g[2].gcroot[4].gcptr64 = (ulong64)lj_ff_math_max;
+      g[2].gcroot[5].gcptr64 = (ulong64)lj_ff_bit_tobit;
+      g[2].gcroot[6].gcptr64 = (ulong64)lj_ff_bit_bnot;
+      g[2].gcroot[7].gcptr64 = (ulong64)lj_ff_bit_bswap;
+      g[2].gcroot[8].gcptr64 = (ulong64)lj_ff_bit_lshift;
+      g[2].gcroot[9].gcptr64 = (ulong64)lj_ff_bit_rshift;
+      g[2].gcroot[10].gcptr64 = (ulong64)lj_ff_bit_arshift;
+      g[2].gcroot[0xb].gcptr64 = (ulong64)lj_ff_bit_rol;
+      g[2].gcroot[0xc].gcptr64 = (ulong64)lj_ff_bit_ror;
+      g[2].gcroot[0xd].gcptr64 = (ulong64)lj_ff_bit_band;
+      g[2].gcroot[0xe].gcptr64 = (ulong64)lj_ff_bit_bor;
+      g[2].gcroot[0xf].gcptr64 = (ulong64)lj_ff_bit_bxor;
+      g[2].gcroot[0x10].gcptr64 = (ulong64)lj_ff_string_byte;
+      g[2].gcroot[0x11].gcptr64 = (ulong64)lj_ff_string_char;
+      g[2].gcroot[0x12].gcptr64 = (ulong64)lj_ff_string_sub;
+      g[2].gcroot[0x13].gcptr64 = (ulong64)lj_ff_string_reverse;
+      g[2].gcroot[0x14].gcptr64 = (ulong64)lj_ff_string_lower;
       pcVar17 = lj_ff_string_upper;
     }
     else {
       pcVar17 = lj_vm_hotloop;
-      param_1[2].loadfiled = lj_vm_hotloop;
-      param_1[2].gc.total = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.threshold = (ulong64)lj_vm_hotloop;
-      *(code **)&param_1[2].gc.currentwhite = lj_vm_hotloop;
-      param_1[2].gc.root.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.sweep.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.gray.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.grayagain.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.weak.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.mmudata.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.debt = (ulong64)lj_vm_hotloop;
-      param_1[2].gc.estimate = (ulong64)lj_vm_hotloop;
-      *(code **)&param_1[2].gc.stepmul = lj_vm_hotloop;
-      *(code **)&param_1[2].vmstate = lj_vm_hotloop;
-      param_1[2].tmpbuf.p.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].tmpbuf.e.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].tmpbuf.b.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].tmpbuf.L.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].strempty.nextgc.gcptr64 = (ulong64)lj_vm_hotloop;
-      *(code **)&param_1[2].strempty.marked = lj_vm_hotloop;
-      *(code **)&param_1[2].strempty.len = lj_vm_hotloop;
-      *(code **)&param_1[2].stremptyz = lj_vm_hotloop;
-      param_1[2].mainthref.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].registrytv.n = (double)lj_vm_hotloop;
-      param_1[2].tmptv.n = (double)lj_vm_hotloop;
-      param_1[2].tmptv2.n = (double)lj_vm_hotloop;
-      param_1[2].nilnode.val = (TValue)lj_vm_hotloop;
-      param_1[2].nilnode.key.n = (double)lj_vm_hotloop;
-      param_1[2].nilnode.next.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].uvhead.nextgc.gcptr64 = (ulong64)lj_vm_hotloop;
-      *(code **)&param_1[2].uvhead.marked = lj_vm_hotloop;
-      param_1[2].uvhead.field5_0x10 = (GCupval_u_16)lj_vm_hotloop;
-      param_1[2].uvhead.next.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].uvhead.v.ptr64 = (ulong64)lj_vm_hotloop;
-      *(code **)&param_1[2].uvhead.dhash = lj_vm_hotloop;
-      *(code **)&param_1[2].hookcount = lj_vm_hotloop;
-      param_1[2].hookf = lj_vm_hotloop;
-      param_1[2].wrapf = lj_vm_hotloop;
-      param_1[2].panic = lj_vm_hotloop;
-      *(code **)&param_1[2].bc_cfunc_int = lj_vm_hotloop;
-      param_1[2].cur_L.gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].jit_base.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].ctype_state.ptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[1].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[2].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[3].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[4].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[5].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[6].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[7].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[8].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[9].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[10].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0xb].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0xc].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0xd].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0xe].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0xf].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0x10].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0x11].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0x12].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0x13].gcptr64 = (ulong64)lj_vm_hotloop;
-      param_1[2].gcroot[0x14].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].loadfiled = lj_vm_hotloop;
+      g[2].gc.total = (ulong64)lj_vm_hotloop;
+      g[2].gc.threshold = (ulong64)lj_vm_hotloop;
+      *(code **)&g[2].gc.currentwhite = lj_vm_hotloop;
+      g[2].gc.root.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gc.sweep.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gc.gray.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gc.grayagain.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gc.weak.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gc.mmudata.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gc.debt = (ulong64)lj_vm_hotloop;
+      g[2].gc.estimate = (ulong64)lj_vm_hotloop;
+      *(code **)&g[2].gc.stepmul = lj_vm_hotloop;
+      *(code **)&g[2].vmstate = lj_vm_hotloop;
+      g[2].tmpbuf.p.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].tmpbuf.e.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].tmpbuf.b.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].tmpbuf.L.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].strempty.nextgc.gcptr64 = (ulong64)lj_vm_hotloop;
+      *(code **)&g[2].strempty.marked = lj_vm_hotloop;
+      *(code **)&g[2].strempty.len = lj_vm_hotloop;
+      *(code **)&g[2].stremptyz = lj_vm_hotloop;
+      g[2].mainthref.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].registrytv.n = (double)lj_vm_hotloop;
+      g[2].tmptv.n = (double)lj_vm_hotloop;
+      g[2].tmptv2.n = (double)lj_vm_hotloop;
+      g[2].nilnode.val = (TValue)lj_vm_hotloop;
+      g[2].nilnode.key.n = (double)lj_vm_hotloop;
+      g[2].nilnode.next.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].uvhead.nextgc.gcptr64 = (ulong64)lj_vm_hotloop;
+      *(code **)&g[2].uvhead.marked = lj_vm_hotloop;
+      g[2].uvhead.field5_0x10 = (GCupval_u_16)lj_vm_hotloop;
+      g[2].uvhead.next.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].uvhead.v.ptr64 = (ulong64)lj_vm_hotloop;
+      *(code **)&g[2].uvhead.dhash = lj_vm_hotloop;
+      *(code **)&g[2].hookcount = lj_vm_hotloop;
+      g[2].hookf = lj_vm_hotloop;
+      g[2].wrapf = lj_vm_hotloop;
+      g[2].panic = lj_vm_hotloop;
+      *(code **)&g[2].bc_cfunc_int = lj_vm_hotloop;
+      g[2].cur_L.gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].jit_base.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].ctype_state.ptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[1].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[2].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[3].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[4].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[5].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[6].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[7].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[8].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[9].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[10].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0xb].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0xc].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0xd].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0xe].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0xf].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0x10].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0x11].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0x12].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0x13].gcptr64 = (ulong64)lj_vm_hotloop;
+      g[2].gcroot[0x14].gcptr64 = (ulong64)lj_vm_hotloop;
     }
-    param_1[2].gcroot[0x15].gcptr64 = (ulong64)pcVar17;
+    g[2].gcroot[0x15].gcptr64 = (ulong64)pcVar17;
   }
   if ((bVar2 & 1) == 0) {
-    param_1[2].loadfiled = lj_BC_FUNCF;
-    *(code **)&param_1[2].gc.currentwhite = lj_BC_JFUNCF;
+    g[2].loadfiled = lj_BC_FUNCF;
+    *(code **)&g[2].gc.currentwhite = lj_BC_JFUNCF;
   }
   return;
 }
@@ -457,20 +457,20 @@ LAB_14381cac9:
 
 // 14381D540  luaJIT_setmode  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:240)
 
-int __cdecl luaJIT_setmode(lua_State *param_1,int param_2,int param_3)
+int __cdecl luaJIT_setmode(lua_State *L,int idx,int mode)
 
 {
   ulong64 uVar1;
   TValue *pTVar2;
   uint uVar3;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if ((*(byte *)(uVar1 + 0xd1) & 0x40) != 0) {
                     /* WARNING: Subroutine does not return */
-    lj_err_caller(param_1,LJ_ERR_NOGCMM);
+    lj_err_caller(L,LJ_ERR_NOGCMM);
   }
-  uVar3 = param_3 & 0xff;
-  if ((char)param_3 != '\0') {
+  uVar3 = mode & 0xff;
+  if ((char)mode != '\0') {
     if (uVar3 < 2) {
       return 0;
     }
@@ -478,28 +478,28 @@ int __cdecl luaJIT_setmode(lua_State *param_1,int param_2,int param_3)
       if (uVar3 != 0x10) {
         return 0;
       }
-      if (((uint)param_3 >> 8 & 1) == 0) {
+      if (((uint)mode >> 8 & 1) == 0) {
         *(undefined4 *)(uVar1 + 0x164) = 0x5f;
         return 1;
       }
-      if (param_2 == 0) {
+      if (idx == 0) {
         return 0;
       }
-      if (param_2 < 1) {
-        pTVar2 = param_1->top;
+      if (idx < 1) {
+        pTVar2 = L->top;
       }
       else {
-        pTVar2 = param_1->base + -1;
+        pTVar2 = L->base + -1;
       }
-      if ((int)pTVar2[param_2]._s_4.it >> 0xf != -4) {
+      if ((int)pTVar2[idx]._s_4.it >> 0xf != -4) {
         return 0;
       }
-      *(ulonglong *)(uVar1 + 0x150) = (ulonglong)pTVar2[param_2]._s_4 & 0x7fffffffffff;
+      *(ulonglong *)(uVar1 + 0x150) = (ulonglong)pTVar2[idx]._s_4 & 0x7fffffffffff;
       *(undefined4 *)(uVar1 + 0x164) = 0x60;
       return 1;
     }
   }
-  if (((uint)param_3 >> 8 & 1) != 0) {
+  if (((uint)mode >> 8 & 1) != 0) {
     return 0;
   }
   return 1;
@@ -518,54 +518,52 @@ void __cdecl luaJIT_version_2_1_0_beta3(void)
 // 14381C0A0  lua_sethook  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:331)
 
 int __cdecl
-lua_sethook(lua_State *param_1,_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *param_2,int param_3,
-           int param_4)
+lua_sethook(lua_State *L,_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *func,int mask,int count)
 
 {
-  global_State *pgVar1;
-  byte bVar2;
+  global_State *g;
+  byte bVar1;
   
-  pgVar1 = (global_State *)(param_1->glref).ptr64;
-  bVar2 = (byte)(param_3 & 0xfU);
-  if ((param_2 == (_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *)0x0) || ((param_3 & 0xfU) == 0))
-  {
-    param_2 = (_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *)0x0;
-    bVar2 = 0;
+  g = (global_State *)(L->glref).ptr64;
+  bVar1 = (byte)(mask & 0xfU);
+  if ((func == (_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *)0x0) || ((mask & 0xfU) == 0)) {
+    func = (_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *)0x0;
+    bVar1 = 0;
   }
-  pgVar1->hookmask = pgVar1->hookmask & 0xf0;
-  pgVar1->hookmask = pgVar1->hookmask | bVar2;
-  pgVar1->hookf = param_2;
-  pgVar1->hookcstart = param_4;
-  pgVar1->hookcount = param_4;
-  lj_dispatch_update(pgVar1);
+  g->hookmask = g->hookmask & 0xf0;
+  g->hookmask = g->hookmask | bVar1;
+  g->hookf = func;
+  g->hookcstart = count;
+  g->hookcount = count;
+  lj_dispatch_update(g);
   return 1;
 }
 
 
 // 14381C100  lua_gethook  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:344)
 
-_func___cdecl_void_lua_State_ptr_lua_Debug_ptr * __cdecl lua_gethook(lua_State *param_1)
+_func___cdecl_void_lua_State_ptr_lua_Debug_ptr * __cdecl lua_gethook(lua_State *L)
 
 {
-  return *(_func___cdecl_void_lua_State_ptr_lua_Debug_ptr **)((param_1->glref).ptr64 + 0x148);
+  return *(_func___cdecl_void_lua_State_ptr_lua_Debug_ptr **)((L->glref).ptr64 + 0x148);
 }
 
 
 // 14381C120  lua_gethookmask  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:349)
 
-int __cdecl lua_gethookmask(lua_State *param_1)
+int __cdecl lua_gethookmask(lua_State *L)
 
 {
-  return *(byte *)((param_1->glref).ptr64 + 0xd1) & 0xf;
+  return *(byte *)((L->glref).ptr64 + 0xd1) & 0xf;
 }
 
 
 // 14381C140  lua_gethookcount  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:354)
 
-int __cdecl lua_gethookcount(lua_State *param_1)
+int __cdecl lua_gethookcount(lua_State *L)
 
 {
-  return *(int *)((param_1->glref).ptr64 + 0x144);
+  return *(int *)((L->glref).ptr64 + 0x144);
 }
 
 
@@ -574,42 +572,42 @@ int __cdecl lua_gethookcount(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl callhook(lua_State *param_1,int param_2,int param_3)
+void __cdecl callhook(lua_State *L,int event,int line)
 
 {
-  global_State *pgVar1;
-  _func___cdecl_void_lua_State_ptr_lua_Debug_ptr *p_Var2;
-  code *pcVar3;
-  int iVar4;
+  global_State *g;
+  _func___cdecl_void_lua_State_ptr_lua_Debug_ptr *p_Var1;
+  code *pcVar2;
+  int iVar3;
   undefined1 auStack_c8 [32];
   lua_Debug local_a8;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  pgVar1 = (global_State *)(param_1->glref).ptr64;
-  p_Var2 = pgVar1->hookf;
-  if ((p_Var2 != (_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *)0x0) &&
-     ((pgVar1->hookmask & 0x10) == 0)) {
-    local_a8.i_ci = (int)((longlong)((longlong)param_1->base + (-8 - (param_1->stack).ptr64)) >> 3);
-    local_a8.event = param_2;
-    local_a8.currentline = param_3;
-    if ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->top) < 0xa9) {
-      lj_state_growstack(param_1,0x15);
+  g = (global_State *)(L->glref).ptr64;
+  p_Var1 = g->hookf;
+  if ((p_Var1 != (_func___cdecl_void_lua_State_ptr_lua_Debug_ptr *)0x0) &&
+     ((g->hookmask & 0x10) == 0)) {
+    local_a8.i_ci = (int)((longlong)((longlong)L->base + (-8 - (L->stack).ptr64)) >> 3);
+    local_a8.event = event;
+    local_a8.currentline = line;
+    if ((longlong)((L->maxstack).ptr64 - (longlong)L->top) < 0xa9) {
+      lj_state_growstack(L,0x15);
     }
-    lj_profile_hook_enter(pgVar1);
-    (*p_Var2)(param_1,&local_a8);
-    if ((pgVar1->hookmask & 0x10) == 0) {
-      iVar4 = CoreAssert_Handler_AssertTypeAssert
+    lj_profile_hook_enter(g);
+    (*p_Var1)(L,&local_a8);
+    if ((g->hookmask & 0x10) == 0) {
+      iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_dispatch.c"
                          ,0x179,"((g)->hookmask & 0x10)");
-      if (iVar4 != 0) {
-        pcVar3 = (code *)swi(3);
-        (*pcVar3)();
+      if (iVar3 != 0) {
+        pcVar2 = (code *)swi(3);
+        (*pcVar2)();
         return;
       }
     }
-    (pgVar1->cur_L).gcptr64 = (ulong64)param_1;
-    lj_profile_hook_leave(pgVar1);
+    (g->cur_L).gcptr64 = (ulong64)L;
+    lj_profile_hook_leave(g);
   }
   return;
 }
@@ -617,33 +615,33 @@ void __cdecl callhook(lua_State *param_1,int param_2,int param_3)
 
 // 14381DCB0  cur_topslot  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:391)
 
-uint __cdecl cur_topslot(GCproto *param_1,uint *param_2,uint param_3)
+uint __cdecl cur_topslot(GCproto *pt,uint *pc,uint nres)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_2[-1];
+  uVar2 = pc[-1];
   if ((char)uVar2 == '2') {
-    uVar2 = param_2[(ulonglong)(uVar2 >> 0x10) - 0x8000];
+    uVar2 = pc[(ulonglong)(uVar2 >> 0x10) - 0x8000];
   }
   uVar1 = uVar2 & 0xff;
   if (uVar1 == 0x3f) {
-    return ((uVar2 >> 8 & 0xff) - 1) + param_3;
+    return ((uVar2 >> 8 & 0xff) - 1) + nres;
   }
   if ((uVar1 - 0x41 & 0xfffffffd) == 0) {
-    return (uVar2 >> 8 & 0xff) + 1 + (uVar2 >> 0x10 & 0xff) + param_3;
+    return (uVar2 >> 8 & 0xff) + 1 + (uVar2 >> 0x10 & 0xff) + nres;
   }
   if (uVar1 != 0x49) {
-    return (uint)param_1->framesize;
+    return (uint)pt->framesize;
   }
-  return ((uVar2 >> 0x10) - 1) + (uVar2 >> 8 & 0xff) + param_3;
+  return ((uVar2 >> 0x10) - 1) + (uVar2 >> 8 & 0xff) + nres;
 }
 
 
 // 14381D140  lj_dispatch_ins  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:405)
 
-void __cdecl lj_dispatch_ins(lua_State *param_1,uint *param_2)
+void __cdecl lj_dispatch_ins(lua_State *L,uint *pc)
 
 {
   longlong lVar1;
@@ -654,12 +652,12 @@ void __cdecl lj_dispatch_ins(lua_State *param_1,uint *param_2)
   int iVar6;
   uint uVar7;
   int iVar8;
-  GCproto *pGVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  GCproto *pt;
+  uint pc_00;
+  ulonglong uVar9;
   
-  uVar11 = param_1->base[-2].u64 & 0x7fffffffffff;
-  if ((*(char *)(uVar11 + 10) != '\0') &&
+  uVar9 = L->base[-2].u64 & 0x7fffffffffff;
+  if ((*(char *)(uVar9 + 10) != '\0') &&
      (iVar6 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_dispatch.c"
                          ,0x198,"((fn)->c.ffid == 0)"), iVar6 != 0)) {
@@ -667,32 +665,32 @@ void __cdecl lj_dispatch_ins(lua_State *param_1,uint *param_2)
     (*pcVar4)();
     return;
   }
-  lVar1 = *(longlong *)(uVar11 + 0x20);
-  uVar11 = (ulonglong)param_1->cframe & 0xfffffffffffffffc;
-  uVar2 = (param_1->glref).ptr64;
-  pGVar9 = (GCproto *)(lVar1 + -0x68);
-  puVar3 = *(uint **)(uVar11 + 0x60);
-  *(uint **)(uVar11 + 0x60) = param_2;
-  uVar7 = cur_topslot(pGVar9,param_2,*(uint *)(uVar11 + 0x20));
-  param_1->top = param_1->base + uVar7;
+  lVar1 = *(longlong *)(uVar9 + 0x20);
+  uVar9 = (ulonglong)L->cframe & 0xfffffffffffffffc;
+  uVar2 = (L->glref).ptr64;
+  pt = (GCproto *)(lVar1 + -0x68);
+  puVar3 = *(uint **)(uVar9 + 0x60);
+  *(uint **)(uVar9 + 0x60) = pc;
+  uVar7 = cur_topslot(pt,pc,*(uint *)(uVar9 + 0x20));
+  L->top = L->base + uVar7;
   bVar5 = *(byte *)(uVar2 + 0xd1);
   if (((bVar5 & 8) != 0) && (*(int *)(uVar2 + 0x140) == 0)) {
     *(undefined4 *)(uVar2 + 0x140) = *(undefined4 *)(uVar2 + 0x144);
-    callhook(param_1,3,-1);
-    param_1->top = param_1->base + uVar7;
+    callhook(L,3,-1);
+    L->top = L->base + uVar7;
     bVar5 = *(byte *)(uVar2 + 0xd1);
   }
   if ((bVar5 & 4) != 0) {
-    uVar10 = (int)((longlong)puVar3 + (-0x68 - (longlong)pGVar9) >> 2) - 1;
-    iVar6 = lj_debug_line(pGVar9,(int)((longlong)param_2 + (-0x68 - (longlong)pGVar9) >> 2) - 1);
-    if (((param_2 <= puVar3) || (*(uint *)(lVar1 + -0x5c) <= uVar10)) ||
-       (iVar8 = lj_debug_line(pGVar9,uVar10), iVar6 != iVar8)) {
-      callhook(param_1,2,iVar6);
-      param_1->top = param_1->base + uVar7;
+    pc_00 = (int)((longlong)puVar3 + (-0x68 - (longlong)pt) >> 2) - 1;
+    iVar6 = lj_debug_line(pt,(int)((longlong)pc + (-0x68 - (longlong)pt) >> 2) - 1);
+    if (((pc <= puVar3) || (*(uint *)(lVar1 + -0x5c) <= pc_00)) ||
+       (iVar8 = lj_debug_line(pt,pc_00), iVar6 != iVar8)) {
+      callhook(L,2,iVar6);
+      L->top = L->base + uVar7;
     }
   }
-  if (((*(byte *)(uVar2 + 0xd1) & 2) != 0) && ((byte)param_2[-1] - 0x49 < 4)) {
-    callhook(param_1,1,-1);
+  if (((*(byte *)(uVar2 + 0xd1) & 2) != 0) && ((byte)pc[-1] - 0x49 < 4)) {
+    callhook(L,1,-1);
   }
   return;
 }
@@ -700,7 +698,7 @@ void __cdecl lj_dispatch_ins(lua_State *param_1,uint *param_2)
 
 // 14381D300  lj_dispatch_call  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:468)
 
-_func___cdecl_void * __cdecl lj_dispatch_call(lua_State *param_1,uint *param_2)
+_func___cdecl_void * __cdecl lj_dispatch_call(lua_State *L,uint *pc)
 
 {
   byte bVar1;
@@ -712,18 +710,18 @@ _func___cdecl_void * __cdecl lj_dispatch_call(lua_State *param_1,uint *param_2)
   int iVar7;
   uint uVar8;
   
-  uVar2 = (param_1->glref).ptr64;
-  uVar4 = param_1->base[-2].u64 & 0x7fffffffffff;
+  uVar2 = (L->glref).ptr64;
+  uVar4 = L->base[-2].u64 & 0x7fffffffffff;
   if (*(char *)(uVar4 + 10) == '\0') {
     lVar3 = *(longlong *)(uVar4 + 0x20);
     bVar1 = *(byte *)(lVar3 + -0x5e);
     uVar4 = (ulonglong)*(byte *)(lVar3 + -0x5d);
-    iVar7 = (int)((longlong)param_1->top - (longlong)param_1->base >> 3);
+    iVar7 = (int)((longlong)L->top - (longlong)L->base >> 3);
     if ((*(byte *)(lVar3 + -0x2b) & 2) != 0) {
       uVar4 = (ulonglong)(*(byte *)(lVar3 + -0x5d) + 1 + iVar7);
     }
-    if ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->top) <= (longlong)(uVar4 << 3)) {
-      lj_state_growstack(param_1,(uint)uVar4);
+    if ((longlong)((L->maxstack).ptr64 - (longlong)L->top) <= (longlong)(uVar4 << 3)) {
+      lj_state_growstack(L,(uint)uVar4);
     }
     uVar6 = (uint)bVar1 - iVar7;
     uVar8 = 0;
@@ -732,8 +730,8 @@ _func___cdecl_void * __cdecl lj_dispatch_call(lua_State *param_1,uint *param_2)
     }
   }
   else {
-    if ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->top) < 0xa1) {
-      lj_state_growstack(param_1,0x14);
+    if ((longlong)((L->maxstack).ptr64 - (longlong)L->top) < 0xa1) {
+      lj_state_growstack(L,0x14);
     }
     uVar8 = 0;
   }
@@ -741,29 +739,29 @@ _func___cdecl_void * __cdecl lj_dispatch_call(lua_State *param_1,uint *param_2)
     if (0 < (int)uVar8) {
       uVar4 = (ulonglong)uVar8;
       do {
-        param_1->top->u64 = 0xffffffffffffffff;
-        param_1->top = param_1->top + 1;
+        L->top->u64 = 0xffffffffffffffff;
+        L->top = L->top + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    callhook(param_1,0,-1);
+    callhook(L,0,-1);
     if (0 < (int)uVar8) {
-      pTVar5 = param_1->top;
+      pTVar5 = L->top;
       do {
         pTVar5 = pTVar5 + -1;
         uVar8 = uVar8 - 1;
         if (pTVar5->u64 != 0xffffffffffffffff) break;
-        param_1->top = pTVar5;
+        L->top = pTVar5;
       } while (0 < (int)uVar8);
     }
   }
-  return lj_vm_asm_begin + lj_bc_ofs[(byte)param_2[-1]];
+  return lj_vm_asm_begin + lj_bc_ofs[(byte)pc[-1]];
 }
 
 
 // 14381D460  lj_dispatch_profile  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_dispatch.c:540)
 
-void __cdecl lj_dispatch_profile(lua_State *param_1,uint *param_2)
+void __cdecl lj_dispatch_profile(lua_State *L,uint *pc)
 
 {
   longlong lVar1;
@@ -774,7 +772,7 @@ void __cdecl lj_dispatch_profile(lua_State *param_1,uint *param_2)
   uint uVar6;
   ulonglong uVar7;
   
-  uVar7 = param_1->base[-2].u64 & 0x7fffffffffff;
+  uVar7 = L->base[-2].u64 & 0x7fffffffffff;
   if (*(char *)(uVar7 + 10) != '\0') {
     iVar5 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_dispatch.c"
@@ -786,15 +784,15 @@ void __cdecl lj_dispatch_profile(lua_State *param_1,uint *param_2)
     }
   }
   lVar1 = *(longlong *)(uVar7 + 0x20);
-  uVar7 = (ulonglong)param_1->cframe & 0xfffffffffffffffc;
+  uVar7 = (ulonglong)L->cframe & 0xfffffffffffffffc;
   uVar2 = *(undefined8 *)(uVar7 + 0x60);
-  *(uint **)(uVar7 + 0x60) = param_2;
-  uVar6 = cur_topslot((GCproto *)(lVar1 + -0x68),param_2,*(uint *)(uVar7 + 0x20));
-  param_1->top = param_1->base + uVar6;
-  lj_profile_interpreter(param_1);
+  *(uint **)(uVar7 + 0x60) = pc;
+  uVar6 = cur_topslot((GCproto *)(lVar1 + -0x68),pc,*(uint *)(uVar7 + 0x20));
+  L->top = L->base + uVar6;
+  lj_profile_interpreter(L);
   *(undefined8 *)(uVar7 + 0x60) = uVar2;
-  uVar3 = (param_1->glref).ptr64;
-  *(lua_State **)(uVar3 + 0x168) = param_1;
+  uVar3 = (L->glref).ptr64;
+  *(lua_State **)(uVar3 + 0x168) = L;
   *(undefined4 *)(uVar3 + 0x90) = 0xffffffff;
   return;
 }

@@ -2,8 +2,7 @@
 
 // 14308AED0  hkVehicleFrictionDescriptionInitValues  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/vehiclefriction/hkpvehiclefrictionsolver.cpp:55)
 
-void __cdecl
-hkVehicleFrictionDescriptionInitValues(Cinfo *param_1,hkpVehicleFrictionDescription *param_2)
+void __cdecl hkVehicleFrictionDescriptionInitValues(Cinfo *ci,hkpVehicleFrictionDescription *out)
 
 {
   undefined1 auVar1 [16];
@@ -29,53 +28,53 @@ hkVehicleFrictionDescriptionInitValues(Cinfo *param_1,hkpVehicleFrictionDescript
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   float fVar23;
+  float s;
   float fVar24;
-  float fVar25;
   float local_res10 [2];
   
-  param_2->m_chassisMassInv = param_1->m_chassisMassInv;
-  param_2->m_axleDescr[0].m_wheelRadius = param_1->m_wheelRadius[0];
-  param_2->m_axleDescr[1].m_wheelRadius = param_1->m_wheelRadius[1];
-  fVar25 = 1.0;
-  fVar9 = 1.0 / param_1->m_wheelRadius[0];
-  param_2->m_axleDescr[0].m_wheelRadiusInv = fVar9;
-  fVar18 = 1.0 / param_1->m_wheelRadius[1];
-  param_2->m_axleDescr[1].m_wheelRadiusInv = fVar18;
-  fVar9 = fVar9 * param_1->m_wheelAxleAngularInertia[0];
-  param_2->m_axleDescr[0].m_wheelSurfaceInertia = fVar9;
-  fVar18 = fVar18 * param_1->m_wheelAxleAngularInertia[1];
-  param_2->m_axleDescr[1].m_wheelSurfaceInertia = fVar18;
-  param_2->m_axleDescr[0].m_wheelSurfaceInertiaInv = 1.0 / fVar9;
-  param_2->m_axleDescr[1].m_wheelSurfaceInertiaInv = 1.0 / fVar18;
-  auVar17 = vdpps_avx((undefined1  [16])param_1->m_wheelPosition[0].m_quad,
-                      (undefined1  [16])(param_1->m_directionFront).m_quad,0x7f);
-  auVar1 = vdpps_avx((undefined1  [16])param_1->m_wheelPosition[1].m_quad,
-                     (undefined1  [16])(param_1->m_directionFront).m_quad,0x7f);
+  out->m_chassisMassInv = ci->m_chassisMassInv;
+  out->m_axleDescr[0].m_wheelRadius = ci->m_wheelRadius[0];
+  out->m_axleDescr[1].m_wheelRadius = ci->m_wheelRadius[1];
+  fVar24 = 1.0;
+  fVar9 = 1.0 / ci->m_wheelRadius[0];
+  out->m_axleDescr[0].m_wheelRadiusInv = fVar9;
+  fVar18 = 1.0 / ci->m_wheelRadius[1];
+  out->m_axleDescr[1].m_wheelRadiusInv = fVar18;
+  fVar9 = fVar9 * ci->m_wheelAxleAngularInertia[0];
+  out->m_axleDescr[0].m_wheelSurfaceInertia = fVar9;
+  fVar18 = fVar18 * ci->m_wheelAxleAngularInertia[1];
+  out->m_axleDescr[1].m_wheelSurfaceInertia = fVar18;
+  out->m_axleDescr[0].m_wheelSurfaceInertiaInv = 1.0 / fVar9;
+  out->m_axleDescr[1].m_wheelSurfaceInertiaInv = 1.0 / fVar18;
+  auVar17 = vdpps_avx((undefined1  [16])ci->m_wheelPosition[0].m_quad,
+                      (undefined1  [16])(ci->m_directionFront).m_quad,0x7f);
+  auVar1 = vdpps_avx((undefined1  [16])ci->m_wheelPosition[1].m_quad,
+                     (undefined1  [16])(ci->m_directionFront).m_quad,0x7f);
   fVar9 = ABS(auVar17._0_4_ - auVar1._0_4_);
-  param_2->m_wheelDistance = fVar9;
+  out->m_wheelDistance = fVar9;
   fVar9 = 1.0 / fVar9;
-  param_2->m_axleDescr[0].m_wheelDownForceFactor = 1.0 - param_1->m_frictionEqualizer;
-  param_2->m_axleDescr[0].m_wheelDownForceSumFactor =
-       ABS(-(fVar9 * auVar1._0_4_)) * param_1->m_frictionEqualizer;
-  param_2->m_axleDescr[1].m_wheelDownForceFactor = 1.0 - param_1->m_frictionEqualizer;
-  param_2->m_axleDescr[1].m_wheelDownForceSumFactor =
-       ABS(fVar9 * auVar17._0_4_) * param_1->m_frictionEqualizer;
-  auVar12._0_4_ = -param_1->m_wheelRadius[0];
-  auVar17 = *(undefined1 (*) [16])(param_1->m_directionRight).m_quad.m128_f32;
-  fVar9 = (param_1->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[0];
-  fVar18 = (param_1->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[1];
-  fVar10 = (param_1->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[2];
-  fVar11 = (param_1->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[3];
+  out->m_axleDescr[0].m_wheelDownForceFactor = 1.0 - ci->m_frictionEqualizer;
+  out->m_axleDescr[0].m_wheelDownForceSumFactor =
+       ABS(-(fVar9 * auVar1._0_4_)) * ci->m_frictionEqualizer;
+  out->m_axleDescr[1].m_wheelDownForceFactor = 1.0 - ci->m_frictionEqualizer;
+  out->m_axleDescr[1].m_wheelDownForceSumFactor =
+       ABS(fVar9 * auVar17._0_4_) * ci->m_frictionEqualizer;
+  auVar12._0_4_ = -ci->m_wheelRadius[0];
+  auVar17 = *(undefined1 (*) [16])(ci->m_directionRight).m_quad.m128_f32;
+  fVar9 = (ci->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[0];
+  fVar18 = (ci->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[1];
+  fVar10 = (ci->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[2];
+  fVar11 = (ci->m_chassisFrictionInertiaInv).m_col2.m_quad.m128_f32[3];
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar12._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar2 = vsubps_avx((undefined1  [16])param_1->m_wheelPosition[0].m_quad,
-                      (undefined1  [16])(param_1->m_chassisCenterOfMass).m_quad);
+  auVar2 = vsubps_avx((undefined1  [16])ci->m_wheelPosition[0].m_quad,
+                      (undefined1  [16])(ci->m_chassisCenterOfMass).m_quad);
   auVar1 = vshufps_avx(auVar12,auVar12,0);
-  auVar13._0_4_ = auVar1._0_4_ * (param_1->m_directionUp).m_quad.m128_f32[0] + auVar2._0_4_;
-  auVar13._4_4_ = auVar1._4_4_ * (param_1->m_directionUp).m_quad.m128_f32[1] + auVar2._4_4_;
-  auVar13._8_4_ = auVar1._8_4_ * (param_1->m_directionUp).m_quad.m128_f32[2] + auVar2._8_4_;
-  auVar13._12_4_ = auVar1._12_4_ * (param_1->m_directionUp).m_quad.m128_f32[3] + auVar2._12_4_;
+  auVar13._0_4_ = auVar1._0_4_ * (ci->m_directionUp).m_quad.m128_f32[0] + auVar2._0_4_;
+  auVar13._4_4_ = auVar1._4_4_ * (ci->m_directionUp).m_quad.m128_f32[1] + auVar2._4_4_;
+  auVar13._8_4_ = auVar1._8_4_ * (ci->m_directionUp).m_quad.m128_f32[2] + auVar2._8_4_;
+  auVar13._12_4_ = auVar1._12_4_ * (ci->m_directionUp).m_quad.m128_f32[3] + auVar2._12_4_;
   auVar1 = vshufps_avx(auVar13,auVar13,0xc9);
   auVar19._0_4_ = auVar1._0_4_ * auVar17._0_4_;
   auVar19._4_4_ = auVar1._4_4_ * auVar17._4_4_;
@@ -92,35 +91,35 @@ hkVehicleFrictionDescriptionInitValues(Cinfo *param_1,hkpVehicleFrictionDescript
   auVar12 = vshufps_avx(auVar1,auVar1,0x55);
   auVar13 = vshufps_avx(auVar1,auVar1,0xaa);
   auVar20._0_4_ =
-       auVar3._0_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[0] +
-       auVar12._0_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[0] +
+       auVar3._0_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[0] +
+       auVar12._0_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[0] +
        auVar13._0_4_ * fVar9;
   auVar20._4_4_ =
-       auVar3._4_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[1] +
-       auVar12._4_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[1] +
+       auVar3._4_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[1] +
+       auVar12._4_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[1] +
        auVar13._4_4_ * fVar18;
   auVar20._8_4_ =
-       auVar3._8_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[2] +
-       auVar12._8_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[2] +
+       auVar3._8_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[2] +
+       auVar12._8_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[2] +
        auVar13._8_4_ * fVar10;
   auVar20._12_4_ =
-       auVar3._12_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[3] +
-       auVar12._12_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[3] +
+       auVar3._12_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[3] +
+       auVar12._12_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[3] +
        auVar13._12_4_ * fVar11;
   auVar1 = vdpps_avx(auVar20,auVar1,0x7f);
-  fVar24 = 0.06666667;
-  local_res10[0] = auVar1._0_4_ + param_2->m_chassisMassInv;
+  s = 0.06666667;
+  local_res10[0] = auVar1._0_4_ + out->m_chassisMassInv;
   auVar3._8_8_ = 0;
   auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar15._4_12_ = SUB1612(auVar3 << 0x40,4);
-  auVar15._0_4_ = -param_1->m_wheelRadius[1];
-  auVar3 = vsubps_avx((undefined1  [16])param_1->m_wheelPosition[1].m_quad,
-                      (undefined1  [16])(param_1->m_chassisCenterOfMass).m_quad);
+  auVar15._0_4_ = -ci->m_wheelRadius[1];
+  auVar3 = vsubps_avx((undefined1  [16])ci->m_wheelPosition[1].m_quad,
+                      (undefined1  [16])(ci->m_chassisCenterOfMass).m_quad);
   auVar1 = vshufps_avx(auVar15,auVar15,0);
-  auVar16._0_4_ = auVar1._0_4_ * (param_1->m_directionUp).m_quad.m128_f32[0] + auVar3._0_4_;
-  auVar16._4_4_ = auVar1._4_4_ * (param_1->m_directionUp).m_quad.m128_f32[1] + auVar3._4_4_;
-  auVar16._8_4_ = auVar1._8_4_ * (param_1->m_directionUp).m_quad.m128_f32[2] + auVar3._8_4_;
-  auVar16._12_4_ = auVar1._12_4_ * (param_1->m_directionUp).m_quad.m128_f32[3] + auVar3._12_4_;
+  auVar16._0_4_ = auVar1._0_4_ * (ci->m_directionUp).m_quad.m128_f32[0] + auVar3._0_4_;
+  auVar16._4_4_ = auVar1._4_4_ * (ci->m_directionUp).m_quad.m128_f32[1] + auVar3._4_4_;
+  auVar16._8_4_ = auVar1._8_4_ * (ci->m_directionUp).m_quad.m128_f32[2] + auVar3._8_4_;
+  auVar16._12_4_ = auVar1._12_4_ * (ci->m_directionUp).m_quad.m128_f32[3] + auVar3._12_4_;
   auVar1 = vshufps_avx(auVar16,auVar16,0xc9);
   auVar21._0_4_ = auVar1._0_4_ * auVar17._0_4_;
   auVar21._4_4_ = auVar1._4_4_ * auVar17._4_4_;
@@ -137,39 +136,39 @@ hkVehicleFrictionDescriptionInitValues(Cinfo *param_1,hkpVehicleFrictionDescript
   auVar2 = vshufps_avx(auVar17,auVar17,0x55);
   auVar3 = vshufps_avx(auVar17,auVar17,0xaa);
   auVar22._0_4_ =
-       auVar1._0_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[0] +
-       auVar2._0_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[0] +
+       auVar1._0_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[0] +
+       auVar2._0_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[0] +
        auVar3._0_4_ * fVar9;
   auVar22._4_4_ =
-       auVar1._4_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[1] +
-       auVar2._4_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[1] +
+       auVar1._4_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[1] +
+       auVar2._4_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[1] +
        auVar3._4_4_ * fVar18;
   auVar22._8_4_ =
-       auVar1._8_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[2] +
-       auVar2._8_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[2] +
+       auVar1._8_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[2] +
+       auVar2._8_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[2] +
        auVar3._8_4_ * fVar10;
   auVar22._12_4_ =
-       auVar1._12_4_ * (param_1->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[3] +
-       auVar2._12_4_ * (param_1->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[3] +
+       auVar1._12_4_ * (ci->m_chassisFrictionInertiaInv).m_col0.m_quad.m128_f32[3] +
+       auVar2._12_4_ * (ci->m_chassisFrictionInertiaInv).m_col1.m_quad.m128_f32[3] +
        auVar3._12_4_ * fVar11;
   auVar17 = vdpps_avx(auVar22,auVar17,0x7f);
-  local_res10[1] = auVar17._0_4_ + param_2->m_chassisMassInv;
+  local_res10[1] = auVar17._0_4_ + out->m_chassisMassInv;
   lVar5 = 0;
-  pfVar6 = &param_2->m_axleDescr[0].m_wheelChassisMassRatio;
-  pfVar8 = param_2->m_axleDescr[0].m_frictionCircleYtab + 0xf;
+  pfVar6 = &out->m_axleDescr[0].m_wheelChassisMassRatio;
+  pfVar8 = out->m_axleDescr[0].m_frictionCircleYtab + 0xf;
   do {
     fVar9 = local_res10[lVar5] * pfVar6[-2];
     fVar18 = fVar9 * fVar23;
     *pfVar6 = fVar9;
     pfVar6[-3] = fVar18;
-    fVar10 = hkMath::pow(fVar25 / fVar18,fVar24);
+    fVar10 = hkMath::pow(fVar24 / fVar18,s);
     pfVar6[-4] = fVar10;
-    fVar9 = fVar25 / fVar9;
+    fVar9 = fVar24 / fVar9;
     lVar7 = 0xf;
     pAVar4 = (AxisDescription *)(pfVar6 + -0x14);
     do {
-      fVar11 = hkMath::pow(fVar25 - fVar18,fVar9);
-      pAVar4->m_frictionCircleYtab[0] = fVar25 - fVar11;
+      fVar11 = hkMath::pow(fVar24 - fVar18,fVar9);
+      pAVar4->m_frictionCircleYtab[0] = fVar24 - fVar11;
       fVar18 = fVar18 * fVar10;
       lVar7 = lVar7 + -1;
       pAVar4 = (AxisDescription *)(pAVar4->m_frictionCircleYtab + 1);
@@ -187,7 +186,7 @@ hkVehicleFrictionDescriptionInitValues(Cinfo *param_1,hkpVehicleFrictionDescript
 
 void __cdecl
 hkCalculateFrictionalEllipsoidScale
-          (AxisDescription *param_1,float param_2,float param_3,float *param_4,float *param_5)
+          (AxisDescription *adesc,float xs,float ys,float *scaleXOut,float *scaleYOut)
 
 {
   undefined1 auVar1 [16];
@@ -205,16 +204,16 @@ hkCalculateFrictionalEllipsoidScale
   undefined1 auVar13 [16];
   float fVar14;
   
-  fVar11 = param_2 * param_1->m_xStart;
-  fVar14 = param_3 * param_1->m_frictionCircleYtab[0];
+  fVar11 = xs * adesc->m_xStart;
+  fVar14 = ys * adesc->m_frictionCircleYtab[0];
   fVar10 = fVar14 * fVar14 + fVar11 * fVar11;
   lVar6 = 0;
   fVar7 = 0.0;
   fVar8 = 0.0;
   fVar9 = 0.0;
   while ((fVar5 = fVar10, fVar4 = fVar14, fVar3 = fVar11, fVar5 <= 1.0 && (lVar6 + 1 < 0x10))) {
-    fVar11 = fVar3 * param_1->m_xStep;
-    fVar14 = param_3 * param_1->m_frictionCircleYtab[lVar6 + 1];
+    fVar11 = fVar3 * adesc->m_xStep;
+    fVar14 = ys * adesc->m_frictionCircleYtab[lVar6 + 1];
     fVar10 = fVar14 * fVar14 + fVar11 * fVar11;
     lVar6 = lVar6 + 1;
     fVar7 = fVar5;
@@ -233,14 +232,14 @@ hkCalculateFrictionalEllipsoidScale
   auVar12._0_4_ = fVar11 * fVar8 + fVar14 * fVar3;
   auVar1 = vmaxss_avx(auVar12,ZEXT416(0xbf8ccccd));
   auVar1 = vminss_avx(auVar1,ZEXT416(0x3f8ccccd));
-  *param_4 = auVar1._0_4_;
+  *scaleXOut = auVar1._0_4_;
   auVar2._8_8_ = 0;
   auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar13._4_12_ = SUB1612(auVar2 << 0x40,4);
   auVar13._0_4_ = fVar14 * fVar4 + fVar11 * fVar9;
   auVar1 = vmaxss_avx(auVar13,ZEXT416(0xbf8ccccd));
   auVar1 = vminss_avx(auVar1,ZEXT416(0x3f8ccccd));
-  *param_5 = auVar1._0_4_;
+  *scaleYOut = auVar1._0_4_;
   return;
 }
 
@@ -256,8 +255,8 @@ hkCalculateFrictionalEllipsoidScale
 
 void __cdecl
 hkVehicleFrictionApplyVehicleFriction
-          (hkpVehicleStepInfo *param_1,hkpVehicleFrictionDescription *param_2,
-          hkpVehicleFrictionSolverParams *param_3,hkpVehicleFrictionStatus *param_4)
+          (hkpVehicleStepInfo *stepInfo,hkpVehicleFrictionDescription *descr,
+          hkpVehicleFrictionSolverParams *params,hkpVehicleFrictionStatus *status)
 
 {
   uchar uVar1;
@@ -274,24 +273,27 @@ hkVehicleFrictionApplyVehicleFriction
   hkpVehicleFrictionSolverParams *phVar12;
   hkpVehicleFrictionDescription *phVar13;
   ulonglong uVar14;
-  hkp1Lin2AngJacobian *phVar15;
-  __m128 *p_Var16;
-  float *pfVar17;
-  float *pfVar18;
-  hkpVelocityAccumulator **pphVar19;
-  hkpVelocityAccumulator *phVar20;
+  hkp1Lin2AngJacobian *jac;
+  __m128 *jac_00;
+  float *pfVar15;
+  float *pfVar16;
+  hkpVelocityAccumulator **pphVar17;
+  hkpVelocityAccumulator *phVar18;
+  longlong lVar19;
+  ulonglong uVar20;
   longlong lVar21;
-  ulonglong uVar22;
-  longlong lVar23;
-  hkVector4f *phVar24;
-  longlong lVar25;
-  float *pfVar26;
+  hkVector4f *direction;
+  longlong lVar22;
+  float *pfVar23;
+  float fVar24;
+  float fVar25;
+  float fVar26;
   float fVar27;
-  float fVar28;
+  undefined1 auVar28 [12];
   float fVar29;
-  float fVar30;
-  undefined1 auVar31 [12];
-  float fVar32;
+  undefined1 auVar30 [16];
+  undefined1 auVar31 [16];
+  undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
@@ -302,24 +304,21 @@ hkVehicleFrictionApplyVehicleFriction
   undefined1 auVar40 [16];
   undefined1 auVar41 [16];
   undefined1 auVar42 [16];
-  undefined1 auVar43 [16];
-  undefined1 auVar44 [16];
-  undefined1 auVar45 [16];
-  float fVar46;
+  float fVar43;
+  undefined1 auVar44 [64];
+  float fVar45;
+  undefined1 auVar46 [16];
   undefined1 auVar47 [64];
   float fVar48;
   undefined1 auVar49 [16];
   undefined1 auVar50 [64];
   float fVar51;
-  undefined1 auVar52 [16];
+  float fVar52;
   undefined1 auVar53 [64];
-  float fVar54;
-  float fVar55;
-  undefined1 auVar56 [64];
+  undefined1 auVar54 [64];
+  undefined1 auVar55 [64];
+  uint uVar56;
   undefined1 auVar57 [64];
-  undefined1 auVar58 [64];
-  uint uVar59;
-  undefined1 auVar60 [64];
   undefined1 auStackY_2e8 [32];
   undefined8 local_2b8;
   hkpVelocityAccumulator *local_2b0;
@@ -373,392 +372,392 @@ hkVehicleFrictionApplyVehicleFriction
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  auVar56 = ZEXT464(0x3f800000);
-  local_2b0 = &param_3->m_chassis;
-  local_288 = &param_3->m_chassisAtLastIntegration;
-  pfVar17 = &param_2->m_axleDescr[0].m_wheelSurfaceInertiaInv;
-  pfVar18 = &param_4->m_axis[0].m_forwardRhs;
-  pfVar26 = local_1c8 + 7;
-  phVar24 = &param_3->m_axleParams[0].m_forwardDirWs;
+  auVar53 = ZEXT464(0x3f800000);
+  local_2b0 = &params->m_chassis;
+  local_288 = &params->m_chassisAtLastIntegration;
+  pfVar15 = &descr->m_axleDescr[0].m_wheelSurfaceInertiaInv;
+  pfVar16 = &status->m_axis[0].m_forwardRhs;
+  pfVar23 = local_1c8 + 7;
+  direction = &params->m_axleParams[0].m_forwardDirWs;
   local_2a8[0] = 2;
-  local_298 = param_1;
-  local_290 = param_4;
-  local_280 = param_3;
-  local_278 = param_2;
-  local_258 = pfVar18;
+  local_298 = stepInfo;
+  local_290 = status;
+  local_280 = params;
+  local_278 = descr;
+  local_258 = pfVar16;
   do {
-    phVar20 = *(hkpVelocityAccumulator **)(phVar24 + 1);
-    local_2b8 = pfVar17;
+    phVar18 = *(hkpVelocityAccumulator **)(direction + 1);
+    local_2b8 = pfVar15;
     hkVehicleFrictionSolver_buildJacobian
-              (local_2b0,phVar20,(hkVector4f *)(phVar24 + -2),phVar24,
-               (hkp1Lin2AngJacobian *)(pfVar26 + -0x1f));
-    fVar27 = *pfVar17;
-    pfVar26[-1] = auVar56._0_4_ / (pfVar26[-0x14] + fVar27);
-    *pfVar26 = pfVar26[-0x14] + fVar27;
+              (local_2b0,phVar18,(hkVector4f *)(direction + -2),direction,
+               (hkp1Lin2AngJacobian *)(pfVar23 + -0x1f));
+    fVar24 = *pfVar15;
+    pfVar23[-1] = auVar53._0_4_ / (pfVar23[-0x14] + fVar24);
+    *pfVar23 = pfVar23[-0x14] + fVar24;
     hkVehicleFrictionSolver_buildJacobian
-              (local_2b0,phVar20,(hkVector4f *)(phVar24 + -2),phVar24 + -1,
-               (hkp1Lin2AngJacobian *)(pfVar26 + -0x13));
-    phVar20 = *(hkpVelocityAccumulator **)((longlong)(phVar24 + 1) + 8);
-    pfVar26[-3] = pfVar26[-0xc];
-    pfVar26[-2] = pfVar26[-8];
-    fVar27 = hkVehicleFrictionSolver_getVelocity
-                       ((hkp1Lin2AngJacobian *)(pfVar26 + -0x1f),local_288,phVar20);
-    fVar28 = hkVehicleFrictionSolver_getVelocity
-                       ((hkp1Lin2AngJacobian *)(pfVar26 + -0x13),local_288,phVar20);
+              (local_2b0,phVar18,(hkVector4f *)(direction + -2),direction + -1,
+               (hkp1Lin2AngJacobian *)(pfVar23 + -0x13));
+    phVar18 = *(hkpVelocityAccumulator **)((longlong)(direction + 1) + 8);
+    pfVar23[-3] = pfVar23[-0xc];
+    pfVar23[-2] = pfVar23[-8];
+    fVar24 = hkVehicleFrictionSolver_getVelocity
+                       ((hkp1Lin2AngJacobian *)(pfVar23 + -0x1f),local_288,phVar18);
+    fVar25 = hkVehicleFrictionSolver_getVelocity
+                       ((hkp1Lin2AngJacobian *)(pfVar23 + -0x13),local_288,phVar18);
     phVar12 = local_280;
-    phVar20 = local_2b0;
-    phVar24 = phVar24 + 6;
-    pfVar17 = local_2b8 + 0x19;
+    phVar18 = local_2b0;
+    direction = direction + 6;
+    pfVar15 = local_2b8 + 0x19;
     local_2a8[0] = local_2a8[0] + -1;
-    pfVar26 = pfVar26 + 0x28;
-    *pfVar18 = fVar27 + *pfVar18;
-    pfVar18[-1] = fVar28 + pfVar18[-1];
-    pfVar18 = pfVar18 + 9;
+    pfVar23 = pfVar23 + 0x28;
+    *pfVar16 = fVar24 + *pfVar16;
+    pfVar16[-1] = fVar25 + pfVar16[-1];
+    pfVar16 = pfVar16 + 9;
   } while (local_2a8[0] != 0);
   phVar2 = local_280->m_axleParams[0].m_groundObject;
-  pphVar19 = &local_280->m_axleParams[0].m_groundObject;
+  pphVar17 = &local_280->m_axleParams[0].m_groundObject;
   if (phVar2 == local_280->m_axleParams[1].m_groundObject) {
-    auVar52 = *(undefined1 (*) [16])(local_280->m_chassis).m_invMasses.m_quad.m128_f32;
-    auVar44 = *(undefined1 (*) [16])(phVar2->m_invMasses).m_quad.m128_f32;
-    auVar43 = vshufps_avx(auVar52,auVar52,0xff);
-    auVar3 = vshufps_avx(auVar44,auVar44,0xff);
-    auVar38._0_4_ =
-         auVar43._0_4_ * local_158 * local_1f8.m128_f32[0] +
+    auVar49 = *(undefined1 (*) [16])(local_280->m_chassis).m_invMasses.m_quad.m128_f32;
+    auVar41 = *(undefined1 (*) [16])(phVar2->m_invMasses).m_quad.m128_f32;
+    auVar40 = vshufps_avx(auVar49,auVar49,0xff);
+    auVar3 = vshufps_avx(auVar41,auVar41,0xff);
+    auVar35._0_4_ =
+         auVar40._0_4_ * local_158 * local_1f8.m128_f32[0] +
          auVar3._0_4_ * local_158 * local_1f8.m128_f32[0] +
-         local_138 * local_1d8 * auVar44._0_4_ + local_148 * local_1e8 * auVar52._0_4_;
-    auVar38._4_4_ =
-         auVar43._4_4_ * fStack_154 * local_1f8.m128_f32[1] +
+         local_138 * local_1d8 * auVar41._0_4_ + local_148 * local_1e8 * auVar49._0_4_;
+    auVar35._4_4_ =
+         auVar40._4_4_ * fStack_154 * local_1f8.m128_f32[1] +
          auVar3._4_4_ * fStack_154 * local_1f8.m128_f32[1] +
-         fStack_134 * fStack_1d4 * auVar44._4_4_ + fStack_144 * fStack_1e4 * auVar52._4_4_;
-    auVar38._8_4_ =
-         auVar43._8_4_ * fStack_150 * local_1f8.m128_f32[2] +
+         fStack_134 * fStack_1d4 * auVar41._4_4_ + fStack_144 * fStack_1e4 * auVar49._4_4_;
+    auVar35._8_4_ =
+         auVar40._8_4_ * fStack_150 * local_1f8.m128_f32[2] +
          auVar3._8_4_ * fStack_150 * local_1f8.m128_f32[2] +
-         fStack_130 * fStack_1d0 * auVar44._8_4_ + fStack_140 * fStack_1e0 * auVar52._8_4_;
-    auVar38._12_4_ =
-         auVar43._12_4_ * fStack_14c * local_1f8.m128_f32[3] +
+         fStack_130 * fStack_1d0 * auVar41._8_4_ + fStack_140 * fStack_1e0 * auVar49._8_4_;
+    auVar35._12_4_ =
+         auVar40._12_4_ * fStack_14c * local_1f8.m128_f32[3] +
          auVar3._12_4_ * fStack_14c * local_1f8.m128_f32[3] +
-         fStack_12c * fStack_1cc * auVar44._12_4_ + fStack_13c * fStack_1dc * auVar52._12_4_;
-    local_268 = vdpps_avx(auVar38,(undefined1  [16])g_vectorfConstants[6],0x7f);
+         fStack_12c * fStack_1cc * auVar41._12_4_ + fStack_13c * fStack_1dc * auVar49._12_4_;
+    local_268 = vdpps_avx(auVar35,(undefined1  [16])g_vectorfConstants[6],0x7f);
   }
   else {
-    auVar52 = *(undefined1 (*) [16])(local_280->m_chassis).m_invMasses.m_quad.m128_f32;
-    auVar44 = vshufps_avx(auVar52,auVar52,0xff);
-    auVar43._0_4_ =
-         auVar44._0_4_ * local_158 * local_1f8.m128_f32[0] + local_148 * local_1e8 * auVar52._0_4_;
-    auVar43._4_4_ =
-         auVar44._4_4_ * fStack_154 * local_1f8.m128_f32[1] +
-         fStack_144 * fStack_1e4 * auVar52._4_4_;
-    auVar43._8_4_ =
-         auVar44._8_4_ * fStack_150 * local_1f8.m128_f32[2] +
-         fStack_140 * fStack_1e0 * auVar52._8_4_;
-    auVar43._12_4_ =
-         auVar44._12_4_ * fStack_14c * local_1f8.m128_f32[3] +
-         fStack_13c * fStack_1dc * auVar52._12_4_;
-    local_268 = vdpps_avx(auVar43,(undefined1  [16])g_vectorfConstants[6],0x7f);
+    auVar49 = *(undefined1 (*) [16])(local_280->m_chassis).m_invMasses.m_quad.m128_f32;
+    auVar41 = vshufps_avx(auVar49,auVar49,0xff);
+    auVar40._0_4_ =
+         auVar41._0_4_ * local_158 * local_1f8.m128_f32[0] + local_148 * local_1e8 * auVar49._0_4_;
+    auVar40._4_4_ =
+         auVar41._4_4_ * fStack_154 * local_1f8.m128_f32[1] +
+         fStack_144 * fStack_1e4 * auVar49._4_4_;
+    auVar40._8_4_ =
+         auVar41._8_4_ * fStack_150 * local_1f8.m128_f32[2] +
+         fStack_140 * fStack_1e0 * auVar49._8_4_;
+    auVar40._12_4_ =
+         auVar41._12_4_ * fStack_14c * local_1f8.m128_f32[3] +
+         fStack_13c * fStack_1dc * auVar49._12_4_;
+    local_268 = vdpps_avx(auVar40,(undefined1  [16])g_vectorfConstants[6],0x7f);
   }
-  phVar15 = &local_228;
-  pfVar18 = &local_290->m_axis[0].m_delayed_forward_impulse;
+  jac = &local_228;
+  pfVar16 = &local_290->m_axis[0].m_delayed_forward_impulse;
   local_2a8[0] = (ulonglong)(uint)local_1c8[5];
   local_238 = local_1c8[5];
-  local_2b8._4_4_ = (undefined4)((ulonglong)pfVar17 >> 0x20);
+  local_2b8._4_4_ = (undefined4)((ulonglong)pfVar15 >> 0x20);
   local_2b8 = (float *)CONCAT44(local_2b8._4_4_,local_114);
   fStack_22c = local_114;
   fStack_234 = local_268._0_4_;
-  auVar53 = ZEXT1264(ZEXT812(0));
-  lVar25 = 2;
-  local_288 = (hkpVelocityAccumulator *)pphVar19;
+  auVar50 = ZEXT1264(ZEXT812(0));
+  lVar22 = 2;
+  local_288 = (hkpVelocityAccumulator *)pphVar17;
   fStack_230 = fStack_234;
   do {
-    fVar27 = *pfVar18;
-    local_248.m128_i32[1] = (int)fVar27;
-    local_248.m128_i32[0] = (int)fVar27;
-    local_248.m128_i32[2] = (int)fVar27;
-    local_248.m128_i32[3] = (int)fVar27;
-    auVar52 = vcmpss_avx((undefined1  [16])local_248,auVar53._0_16_,0);
-    if ((auVar52._0_4_ & 1) == 0) {
-      hkVehicleFrictionSolver_applyImpulse((hkSimdFloat32 *)&local_248,phVar15,phVar20,*pphVar19);
+    fVar24 = *pfVar16;
+    local_248.m128_i32[1] = (int)fVar24;
+    local_248.m128_i32[0] = (int)fVar24;
+    local_248.m128_i32[2] = (int)fVar24;
+    local_248.m128_i32[3] = (int)fVar24;
+    auVar49 = vcmpss_avx((undefined1  [16])local_248,auVar50._0_16_,0);
+    if ((auVar49._0_4_ & 1) == 0) {
+      hkVehicleFrictionSolver_applyImpulse((hkSimdFloat32 *)&local_248,jac,phVar18,*pphVar17);
     }
     phVar9 = local_298;
     phVar2 = local_2b0;
-    pfVar18 = pfVar18 + 9;
-    phVar15 = (hkp1Lin2AngJacobian *)phVar15[3].m_angular;
-    pphVar19 = pphVar19 + 0xc;
-    lVar25 = lVar25 + -1;
-  } while (lVar25 != 0);
-  fVar27 = phVar12->m_axleParams[0].m_wheelDownForce;
-  pfVar18 = &phVar12->m_axleParams[0].m_forwardForce;
-  fVar28 = phVar12->m_axleParams[1].m_wheelDownForce;
-  pfVar17 = local_1c8 + 2;
-  uVar59 = 0x80000000;
-  fVar32 = 0.5;
-  fVar29 = fVar28 + fVar27;
-  local_1c8[3] = fVar29 * local_278->m_axleDescr[0].m_wheelDownForceSumFactor +
-                 fVar27 * local_278->m_axleDescr[0].m_wheelDownForceFactor;
-  local_11c = fVar29 * local_278->m_axleDescr[1].m_wheelDownForceSumFactor +
-              fVar28 * local_278->m_axleDescr[1].m_wheelDownForceFactor;
+    pfVar16 = pfVar16 + 9;
+    jac = (hkp1Lin2AngJacobian *)jac[3].m_angular;
+    pphVar17 = pphVar17 + 0xc;
+    lVar22 = lVar22 + -1;
+  } while (lVar22 != 0);
+  fVar24 = phVar12->m_axleParams[0].m_wheelDownForce;
+  pfVar16 = &phVar12->m_axleParams[0].m_forwardForce;
+  fVar25 = phVar12->m_axleParams[1].m_wheelDownForce;
+  pfVar15 = local_1c8 + 2;
+  uVar56 = 0x80000000;
+  fVar29 = 0.5;
+  fVar26 = fVar25 + fVar24;
+  local_1c8[3] = fVar26 * local_278->m_axleDescr[0].m_wheelDownForceSumFactor +
+                 fVar24 * local_278->m_axleDescr[0].m_wheelDownForceFactor;
+  local_11c = fVar26 * local_278->m_axleDescr[1].m_wheelDownForceSumFactor +
+              fVar25 * local_278->m_axleDescr[1].m_wheelDownForceFactor;
   local_290->m_axis[0].m_skid_energy_density = 0.0;
   local_290->m_axis[1].m_skid_energy_density = 0.0;
-  lVar25 = 2;
-  auVar53 = ZEXT1264(ZEXT812(0));
-  pfVar26 = local_258;
+  lVar22 = 2;
+  auVar50 = ZEXT1264(ZEXT812(0));
+  pfVar23 = local_258;
   do {
-    fVar55 = 0.25;
-    phVar20 = *(hkpVelocityAccumulator **)(pfVar18 + -8);
-    fVar27 = hkVehicleFrictionSolver_getVelocity
-                       ((hkp1Lin2AngJacobian *)(pfVar17 + -0x1a),phVar2,phVar20);
-    pfVar17[-2] = fVar27;
-    fVar29 = hkVehicleFrictionSolver_getVelocity
-                       ((hkp1Lin2AngJacobian *)(pfVar17 + -0xe),phVar2,phVar20);
+    fVar52 = 0.25;
+    phVar18 = *(hkpVelocityAccumulator **)(pfVar16 + -8);
+    fVar24 = hkVehicleFrictionSolver_getVelocity
+                       ((hkp1Lin2AngJacobian *)(pfVar15 + -0x1a),phVar2,phVar18);
+    pfVar15[-2] = fVar24;
+    fVar26 = hkVehicleFrictionSolver_getVelocity
+                       ((hkp1Lin2AngJacobian *)(pfVar15 + -0xe),phVar2,phVar18);
     phVar13 = local_278;
     phVar11 = local_290;
     phVar10 = local_298;
-    uVar1 = *(uchar *)(pfVar18 + 2);
-    fVar27 = phVar9->m_deltaTime;
-    fVar28 = *pfVar18;
-    fVar29 = fVar55 * pfVar26[-1] + fVar29;
-    fVar55 = ABS(pfVar17[1]) * fVar27;
-    *pfVar17 = fVar29;
-    fVar54 = auVar53._0_4_;
-    auVar52 = auVar53._0_16_;
+    uVar1 = *(uchar *)(pfVar16 + 2);
+    fVar24 = phVar9->m_deltaTime;
+    fVar25 = *pfVar16;
+    fVar26 = fVar52 * pfVar23[-1] + fVar26;
+    fVar52 = ABS(pfVar15[1]) * fVar24;
+    *pfVar15 = fVar26;
+    fVar51 = auVar50._0_4_;
+    auVar49 = auVar50._0_16_;
     if (uVar1 == '\0') {
-      *pfVar26 = 0.0;
-      fVar30 = ((AxisStatus *)(pfVar26 + -6))->m_forward_slip_velocity;
-      fVar48 = pfVar18[-4];
-      fVar27 = phVar9->m_deltaTime;
-      fVar51 = fVar30;
+      *pfVar23 = 0.0;
+      fVar27 = ((AxisStatus *)(pfVar23 + -6))->m_forward_slip_velocity;
+      fVar45 = pfVar16[-4];
+      fVar24 = phVar9->m_deltaTime;
+      fVar48 = fVar27;
     }
     else {
-      fVar48 = pfVar18[-4];
-      fVar51 = (float)((uint)pfVar17[-2] ^ uVar59);
-      fVar46 = (fVar32 * *pfVar26 + pfVar17[-2]) * pfVar17[5] * pfVar17[2] * fVar32;
-      fVar30 = fVar48 * fVar55 * pfVar17[5];
-      pfVar17[-1] = fVar51;
-      fVar28 = fVar54;
-      if (fVar30 < ABS(fVar46)) {
-        if (fVar54 < fVar46) {
-          fVar30 = fVar51 - fVar30;
+      fVar45 = pfVar16[-4];
+      fVar48 = (float)((uint)pfVar15[-2] ^ uVar56);
+      fVar43 = (fVar29 * *pfVar23 + pfVar15[-2]) * pfVar15[5] * pfVar15[2] * fVar29;
+      fVar27 = fVar45 * fVar52 * pfVar15[5];
+      pfVar15[-1] = fVar48;
+      fVar25 = fVar51;
+      if (fVar27 < ABS(fVar43)) {
+        if (fVar51 < fVar43) {
+          fVar27 = fVar48 - fVar27;
           goto LAB_14308a190;
         }
-        fVar46 = (float)((uint)fVar30 ^ uVar59);
+        fVar43 = (float)((uint)fVar27 ^ uVar56);
       }
-      fVar30 = fVar51 - fVar46;
+      fVar27 = fVar48 - fVar43;
     }
 LAB_14308a190:
-    pfVar17[-1] = fVar30;
-    if (pfVar18[-3] != fVar54) {
-      auVar44 = vminss_avx(ZEXT416((uint)(pfVar18[-3] * SQRT(fVar51 * fVar51 + fVar29 * fVar29) +
-                                         fVar48)),ZEXT416((uint)pfVar18[-2]));
+    pfVar15[-1] = fVar27;
+    if (pfVar16[-3] != fVar51) {
+      auVar41 = vminss_avx(ZEXT416((uint)(pfVar16[-3] * SQRT(fVar48 * fVar48 + fVar26 * fVar26) +
+                                         fVar45)),ZEXT416((uint)pfVar16[-2]));
       auVar3._8_8_ = 0;
       auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar49._4_12_ = SUB1612(auVar3 << 0x40,4);
-      auVar49._0_4_ = fVar54;
-      auVar44 = vmaxss_avx(auVar49,auVar44);
-      fVar48 = auVar44._0_4_;
+      auVar46._4_12_ = SUB1612(auVar3 << 0x40,4);
+      auVar46._0_4_ = fVar51;
+      auVar41 = vmaxss_avx(auVar46,auVar41);
+      fVar45 = auVar41._0_4_;
     }
-    fVar48 = fVar48 * fVar55;
-    pfVar17[8] = fVar48;
-    pfVar17[10] = fVar48;
-    fVar55 = auVar56._0_4_;
-    fVar29 = fVar55 / (fVar48 + 1.4210855e-14);
-    pfVar17[9] = fVar29;
-    pfVar17[0xb] = fVar29;
-    pfVar17[6] = pfVar17[4] * pfVar17[-1] + fVar28 * fVar27;
-    pfVar17 = pfVar17 + 0x28;
-    pfVar18 = pfVar18 + 0x18;
-    pfVar26 = pfVar26 + 9;
-    lVar25 = lVar25 + -1;
-  } while (lVar25 != 0);
-  fVar27 = local_280->m_axleParams[1].m_slipVelocityFactor;
-  fVar28 = local_280->m_axleParams[0].m_slipVelocityFactor;
-  fVar29 = (float)local_268._0_4_;
-  if (fVar54 < fVar28 + fVar27) {
-    fVar29 = (ABS(local_280->m_axleParams[1].m_wheelDownForce) +
+    fVar45 = fVar45 * fVar52;
+    pfVar15[8] = fVar45;
+    pfVar15[10] = fVar45;
+    fVar52 = auVar53._0_4_;
+    fVar26 = fVar52 / (fVar45 + 1.4210855e-14);
+    pfVar15[9] = fVar26;
+    pfVar15[0xb] = fVar26;
+    pfVar15[6] = pfVar15[4] * pfVar15[-1] + fVar25 * fVar24;
+    pfVar15 = pfVar15 + 0x28;
+    pfVar16 = pfVar16 + 0x18;
+    pfVar23 = pfVar23 + 9;
+    lVar22 = lVar22 + -1;
+  } while (lVar22 != 0);
+  fVar24 = local_280->m_axleParams[1].m_slipVelocityFactor;
+  fVar25 = local_280->m_axleParams[0].m_slipVelocityFactor;
+  fVar26 = (float)local_268._0_4_;
+  if (fVar51 < fVar25 + fVar24) {
+    fVar26 = (ABS(local_280->m_axleParams[1].m_wheelDownForce) +
              ABS(local_280->m_axleParams[0].m_wheelDownForce)) * local_278->m_chassisMassInv *
              local_298->m_deltaTime;
-    if (fVar29 == fVar54) {
-      fVar28 = 10000.0;
+    if (fVar26 == fVar51) {
+      fVar25 = 10000.0;
     }
     else {
-      auVar44._8_8_ = 0;
-      auVar44._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar31 = SUB1612(auVar44 << 0x40,4);
-      auVar33._4_12_ = auVar31;
-      auVar33._0_4_ = fVar54;
-      auVar44 = vmaxss_avx(ZEXT416((uint)fVar28),auVar33);
-      fVar28 = fVar55;
-      if (fVar29 < auVar44._0_4_) {
-        fVar28 = auVar44._0_4_ / fVar29;
+      auVar41._8_8_ = 0;
+      auVar41._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+      auVar28 = SUB1612(auVar41 << 0x40,4);
+      auVar30._4_12_ = auVar28;
+      auVar30._0_4_ = fVar51;
+      auVar41 = vmaxss_avx(ZEXT416((uint)fVar25),auVar30);
+      fVar25 = fVar52;
+      if (fVar26 < auVar41._0_4_) {
+        fVar25 = auVar41._0_4_ / fVar26;
       }
-      auVar34._4_12_ = auVar31;
-      auVar34._0_4_ = fVar28;
-      auVar44 = vminss_avx(SUB6416(ZEXT464(0x461c4000),0),auVar34);
-      fVar28 = auVar44._0_4_;
+      auVar31._4_12_ = auVar28;
+      auVar31._0_4_ = fVar25;
+      auVar41 = vminss_avx(SUB6416(ZEXT464(0x461c4000),0),auVar31);
+      fVar25 = auVar41._0_4_;
     }
-    fVar32 = 10000.0;
-    if (fVar29 != fVar54) {
-      auVar44 = vmaxss_avx(ZEXT416((uint)fVar27),ZEXT416((uint)fVar54));
-      fVar27 = fVar55;
-      if (fVar29 < auVar44._0_4_) {
-        fVar27 = auVar44._0_4_ / fVar29;
+    fVar29 = 10000.0;
+    if (fVar26 != fVar51) {
+      auVar41 = vmaxss_avx(ZEXT416((uint)fVar24),ZEXT416((uint)fVar51));
+      fVar24 = fVar52;
+      if (fVar26 < auVar41._0_4_) {
+        fVar24 = auVar41._0_4_ / fVar26;
       }
-      auVar44 = vminss_avx(SUB6416(ZEXT464(0x461c4000),0),ZEXT416((uint)fVar27));
-      fVar32 = auVar44._0_4_;
+      auVar41 = vminss_avx(SUB6416(ZEXT464(0x461c4000),0),ZEXT416((uint)fVar24));
+      fVar29 = auVar41._0_4_;
     }
-    fStack_22c = fVar32 * (float)local_2b8;
-    local_238 = fVar28 * (float)local_2a8[0];
-    fStack_234 = SQRT(fVar32 * fVar28) * (float)local_268._0_4_;
+    fStack_22c = fVar29 * (float)local_2b8;
+    local_238 = fVar25 * (float)local_2a8[0];
+    fStack_234 = SQRT(fVar29 * fVar25) * (float)local_268._0_4_;
     local_2b8 = (float *)((ulonglong)local_2b8 & 0xffffffff00000000);
-    local_1c8[5] = fVar28 * local_1c8[5];
-    local_118 = local_118 / fVar32;
-    local_1c8[4] = local_1c8[4] / fVar28;
-    local_114 = fVar32 * local_114;
-    fVar29 = fStack_234;
+    local_1c8[5] = fVar25 * local_1c8[5];
+    local_118 = local_118 / fVar29;
+    local_1c8[4] = local_1c8[4] / fVar25;
+    local_114 = fVar29 * local_114;
+    fVar26 = fStack_234;
     fStack_230 = fStack_234;
   }
   auVar8._4_4_ = fStack_234;
   auVar8._0_4_ = local_238;
   auVar8._8_4_ = fStack_230;
   auVar8._12_4_ = fStack_22c;
-  auVar44 = vshufps_avx(auVar8,auVar8,0xbb);
-  auVar39._0_4_ = auVar44._0_4_ * local_238;
-  auVar39._4_4_ = auVar44._4_4_ * fStack_234;
-  auVar39._8_4_ = auVar44._8_4_ * fStack_230;
-  auVar39._12_4_ = auVar44._12_4_ * fStack_22c;
-  auVar44 = vshufps_avx(auVar39,auVar39,0x55);
-  auVar43 = vshufps_avx(auVar39,auVar39,0);
-  auVar43 = vsubps_avx(auVar43,auVar44);
-  auVar44 = ___xmm_3f80000000000000000000003f800000;
-  if (g_vectorfConstants[5].m128_f32[0] < ABS(auVar43._0_4_)) {
-    auVar3 = vrcpps_avx(auVar43);
-    auVar35._0_4_ = auVar3._0_4_ * auVar43._0_4_;
-    auVar35._4_4_ = auVar3._4_4_ * auVar43._4_4_;
-    auVar35._8_4_ = auVar3._8_4_ * auVar43._8_4_;
-    auVar35._12_4_ = auVar3._12_4_ * auVar43._12_4_;
-    auVar38 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar35);
-    auVar44 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-    auVar44 = vpshufd_avx(auVar44,0x50);
-    auVar43 = vshufps_avx(auVar8,auVar8,0x39);
-    auVar40._0_4_ = (float)(auVar43._0_4_ ^ auVar44._0_4_) * auVar38._0_4_ * auVar3._0_4_;
-    auVar40._4_4_ = (float)(auVar43._4_4_ ^ auVar44._4_4_) * auVar38._4_4_ * auVar3._4_4_;
-    auVar40._8_4_ = (float)(auVar43._8_4_ ^ auVar44._8_4_) * auVar38._8_4_ * auVar3._8_4_;
-    auVar40._12_4_ = (float)(auVar43._12_4_ ^ auVar44._12_4_) * auVar38._12_4_ * auVar3._12_4_;
-    auVar44 = vshufps_avx(auVar40,auVar40,0xc6);
+  auVar41 = vshufps_avx(auVar8,auVar8,0xbb);
+  auVar36._0_4_ = auVar41._0_4_ * local_238;
+  auVar36._4_4_ = auVar41._4_4_ * fStack_234;
+  auVar36._8_4_ = auVar41._8_4_ * fStack_230;
+  auVar36._12_4_ = auVar41._12_4_ * fStack_22c;
+  auVar41 = vshufps_avx(auVar36,auVar36,0x55);
+  auVar40 = vshufps_avx(auVar36,auVar36,0);
+  auVar40 = vsubps_avx(auVar40,auVar41);
+  auVar41 = ___xmm_3f80000000000000000000003f800000;
+  if (g_vectorfConstants[5].m128_f32[0] < ABS(auVar40._0_4_)) {
+    auVar3 = vrcpps_avx(auVar40);
+    auVar32._0_4_ = auVar3._0_4_ * auVar40._0_4_;
+    auVar32._4_4_ = auVar3._4_4_ * auVar40._4_4_;
+    auVar32._8_4_ = auVar3._8_4_ * auVar40._8_4_;
+    auVar32._12_4_ = auVar3._12_4_ * auVar40._12_4_;
+    auVar35 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar32);
+    auVar41 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+    auVar41 = vpshufd_avx(auVar41,0x50);
+    auVar40 = vshufps_avx(auVar8,auVar8,0x39);
+    auVar37._0_4_ = (float)(auVar40._0_4_ ^ auVar41._0_4_) * auVar35._0_4_ * auVar3._0_4_;
+    auVar37._4_4_ = (float)(auVar40._4_4_ ^ auVar41._4_4_) * auVar35._4_4_ * auVar3._4_4_;
+    auVar37._8_4_ = (float)(auVar40._8_4_ ^ auVar41._8_4_) * auVar35._8_4_ * auVar3._8_4_;
+    auVar37._12_4_ = (float)(auVar40._12_4_ ^ auVar41._12_4_) * auVar35._12_4_ * auVar3._12_4_;
+    auVar41 = vshufps_avx(auVar37,auVar37,0xc6);
   }
-  auVar43 = vshufps_avx(auVar44,auVar44,0x55);
-  local_1c8[9] = (float)((uint)(auVar44._0_4_ * local_1c8[2] + auVar43._0_4_ * local_120) ^ uVar59);
-  auVar43 = vshufps_avx(auVar44,auVar44,0xaa);
-  auVar44 = vshufps_avx(auVar44,auVar44,0xff);
+  auVar40 = vshufps_avx(auVar41,auVar41,0x55);
+  local_1c8[9] = (float)((uint)(auVar41._0_4_ * local_1c8[2] + auVar40._0_4_ * local_120) ^ uVar56);
+  auVar40 = vshufps_avx(auVar41,auVar41,0xaa);
+  auVar41 = vshufps_avx(auVar41,auVar41,0xff);
   local_1c8[0xb] = local_1c8[0xb] * local_1c8[8];
-  local_104 = (float)((uint)(auVar43._0_4_ * local_1c8[2] + auVar44._0_4_ * local_120) ^ uVar59);
-  fVar32 = local_1c8[9] * local_1c8[0xd];
-  fVar27 = fVar32 * fVar32 + local_1c8[0xb] * local_1c8[0xb];
+  local_104 = (float)((uint)(auVar40._0_4_ * local_1c8[2] + auVar41._0_4_ * local_120) ^ uVar56);
+  fVar29 = local_1c8[9] * local_1c8[0xd];
+  fVar24 = fVar29 * fVar29 + local_1c8[0xb] * local_1c8[0xb];
   local_fc = local_fc * local_108;
-  fVar28 = local_104 * local_f4 * local_104 * local_f4 + local_fc * local_fc;
+  fVar25 = local_104 * local_f4 * local_104 * local_f4 + local_fc * local_fc;
   local_2b8 = (float *)CONCAT44(local_2b8._4_4_,local_1c8[0]);
-  pfVar17 = &local_290->m_axis[0].m_forwardRhs;
+  pfVar15 = &local_290->m_axis[0].m_forwardRhs;
   if (local_280->m_maxVelocityForPositionalFriction <= ABS(local_1c8[0])) {
     local_290->m_axis[0].m_sideRhs = 0.0;
-    *pfVar17 = 0.0;
+    *pfVar15 = 0.0;
     local_290->m_axis[1].m_sideRhs = 0.0;
     local_290->m_axis[1].m_forwardRhs = 0.0;
   }
-  if (fVar55 < fVar27) {
+  if (fVar52 < fVar24) {
 LAB_14308a7d6:
-    *pfVar17 = (fVar55 / fVar27) * *pfVar17;
-    local_290->m_axis[0].m_sideRhs = (fVar55 / fVar27) * local_290->m_axis[0].m_sideRhs;
+    *pfVar15 = (fVar52 / fVar24) * *pfVar15;
+    local_290->m_axis[0].m_sideRhs = (fVar52 / fVar24) * local_290->m_axis[0].m_sideRhs;
   }
   else {
-    if (fVar28 <= fVar55) {
-      if (fVar27 < fVar55) {
-        local_1c8[9] = (float)((uint)(local_1c8[4] * local_1c8[2]) ^ uVar59);
+    if (fVar25 <= fVar52) {
+      if (fVar24 < fVar52) {
+        local_1c8[9] = (float)((uint)(local_1c8[4] * local_1c8[2]) ^ uVar56);
       }
       else {
-        fVar32 = fVar32 * local_278->m_axleDescr[0].m_xStart;
-        fVar27 = local_1c8[0xb] * local_278->m_axleDescr[0].m_frictionCircleYtab[0];
-        fVar30 = fVar27 * fVar27 + fVar32 * fVar32;
-        lVar25 = 0;
-        fVar27 = fVar54;
-        fVar48 = fVar54;
-        auVar44 = auVar52;
-        auVar43 = auVar52;
-        while (fVar46 = fVar30, fVar51 = fVar32, fVar46 <= fVar55) {
-          fVar48 = auVar44._0_4_;
-          fVar27 = auVar43._0_4_;
-          if (0xf < lVar25 + 1) break;
-          fVar27 = local_1c8[0xb] * local_278->m_axleDescr[0].m_frictionCircleYtab[lVar25 + 1];
-          auVar44 = ZEXT416((uint)fVar51);
-          fVar32 = fVar51 * local_278->m_axleDescr[0].m_xStep;
-          auVar43 = ZEXT416((uint)fVar46);
-          fVar30 = fVar27 * fVar27 + fVar32 * fVar32;
-          lVar25 = lVar25 + 1;
-          fVar27 = fVar46;
-          fVar48 = fVar51;
+        fVar29 = fVar29 * local_278->m_axleDescr[0].m_xStart;
+        fVar24 = local_1c8[0xb] * local_278->m_axleDescr[0].m_frictionCircleYtab[0];
+        fVar27 = fVar24 * fVar24 + fVar29 * fVar29;
+        lVar22 = 0;
+        fVar24 = fVar51;
+        fVar45 = fVar51;
+        auVar41 = auVar49;
+        auVar40 = auVar49;
+        while (fVar43 = fVar27, fVar48 = fVar29, fVar43 <= fVar52) {
+          fVar45 = auVar41._0_4_;
+          fVar24 = auVar40._0_4_;
+          if (0xf < lVar22 + 1) break;
+          fVar24 = local_1c8[0xb] * local_278->m_axleDescr[0].m_frictionCircleYtab[lVar22 + 1];
+          auVar41 = ZEXT416((uint)fVar48);
+          fVar29 = fVar48 * local_278->m_axleDescr[0].m_xStep;
+          auVar40 = ZEXT416((uint)fVar43);
+          fVar27 = fVar24 * fVar24 + fVar29 * fVar29;
+          lVar22 = lVar22 + 1;
+          fVar24 = fVar43;
+          fVar45 = fVar48;
         }
-        fVar32 = (SQRT(fVar46) - fVar55) - (SQRT(fVar27) - fVar55);
-        auVar44 = vpcmpeqd_avx(ZEXT116(ABS(fVar32 - fVar54) <= 1.1920929e-07),ZEXT416(0));
-        auVar44 = vblendvps_avx(SUB6416(ZEXT464(0x34000000),0),ZEXT416((uint)fVar32),auVar44);
-        fVar32 = fVar55 / auVar44._0_4_;
+        fVar29 = (SQRT(fVar43) - fVar52) - (SQRT(fVar24) - fVar52);
+        auVar41 = vpcmpeqd_avx(ZEXT116(ABS(fVar29 - fVar51) <= 1.1920929e-07),ZEXT416(0));
+        auVar41 = vblendvps_avx(SUB6416(ZEXT464(0x34000000),0),ZEXT416((uint)fVar29),auVar41);
+        fVar29 = fVar52 / auVar41._0_4_;
         auVar4._8_8_ = 0;
         auVar4._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar41._4_12_ = SUB1612(auVar4 << 0x40,4);
-        auVar41._0_4_ =
-             fVar32 * (SQRT(fVar46) - fVar55) * fVar48 - fVar32 * (SQRT(fVar27) - fVar55) * fVar51;
-        auVar44 = vmaxss_avx(auVar41,ZEXT416(0xbf8ccccd));
-        auVar44 = vminss_avx(auVar44,ZEXT416(0x3f8ccccd));
-        fVar27 = ABS(local_1c8[0xc] * auVar44._0_4_);
+        auVar38._4_12_ = SUB1612(auVar4 << 0x40,4);
+        auVar38._0_4_ =
+             fVar29 * (SQRT(fVar43) - fVar52) * fVar45 - fVar29 * (SQRT(fVar24) - fVar52) * fVar48;
+        auVar41 = vmaxss_avx(auVar38,ZEXT416(0xbf8ccccd));
+        auVar41 = vminss_avx(auVar41,ZEXT416(0x3f8ccccd));
+        fVar24 = ABS(local_1c8[0xc] * auVar41._0_4_);
         auVar5._8_8_ = 0;
         auVar5._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar36._4_12_ = SUB1612(auVar5 << 0x40,4);
-        auVar36._0_4_ = (uint)fVar27 ^ uVar59;
-        auVar44 = vmaxss_avx(ZEXT416((uint)local_1c8[9]),auVar36);
-        auVar44 = vminss_avx(auVar44,ZEXT416((uint)fVar27));
-        local_1c8[9] = auVar44._0_4_;
+        auVar33._4_12_ = SUB1612(auVar5 << 0x40,4);
+        auVar33._0_4_ = (uint)fVar24 ^ uVar56;
+        auVar41 = vmaxss_avx(ZEXT416((uint)local_1c8[9]),auVar33);
+        auVar41 = vminss_avx(auVar41,ZEXT416((uint)fVar24));
+        local_1c8[9] = auVar41._0_4_;
       }
-      local_120 = local_1c8[9] * fVar29 + local_120;
+      local_120 = local_1c8[9] * fVar26 + local_120;
       local_2a8[0] = CONCAT44(local_2a8[0]._4_4_,local_120);
-      if (fVar28 < fVar55) {
-        local_104 = (float)((uint)(local_120 * local_118) ^ uVar59);
+      if (fVar25 < fVar52) {
+        local_104 = (float)((uint)(local_120 * local_118) ^ uVar56);
       }
       else {
-        fVar27 = local_104 * local_f4 * local_278->m_axleDescr[1].m_xStart;
-        fVar28 = local_fc * local_278->m_axleDescr[1].m_frictionCircleYtab[0];
-        fVar48 = fVar28 * fVar28 + fVar27 * fVar27;
-        lVar25 = 0;
-        fVar28 = fVar54;
-        fVar32 = fVar54;
-        auVar44 = auVar52;
-        while (fVar51 = fVar48, fVar30 = fVar27, fVar51 <= fVar55) {
-          fVar32 = auVar52._0_4_;
-          fVar28 = auVar44._0_4_;
-          if (0xf < lVar25 + 1) break;
-          fVar28 = local_fc * local_278->m_axleDescr[1].m_frictionCircleYtab[lVar25 + 1];
-          auVar52 = ZEXT416((uint)fVar30);
-          fVar27 = fVar30 * local_278->m_axleDescr[1].m_xStep;
-          auVar44 = ZEXT416((uint)fVar51);
-          fVar48 = fVar28 * fVar28 + fVar27 * fVar27;
-          lVar25 = lVar25 + 1;
-          fVar28 = fVar51;
-          fVar32 = fVar30;
+        fVar24 = local_104 * local_f4 * local_278->m_axleDescr[1].m_xStart;
+        fVar25 = local_fc * local_278->m_axleDescr[1].m_frictionCircleYtab[0];
+        fVar45 = fVar25 * fVar25 + fVar24 * fVar24;
+        lVar22 = 0;
+        fVar25 = fVar51;
+        fVar29 = fVar51;
+        auVar41 = auVar49;
+        while (fVar48 = fVar45, fVar27 = fVar24, fVar48 <= fVar52) {
+          fVar29 = auVar49._0_4_;
+          fVar25 = auVar41._0_4_;
+          if (0xf < lVar22 + 1) break;
+          fVar25 = local_fc * local_278->m_axleDescr[1].m_frictionCircleYtab[lVar22 + 1];
+          auVar49 = ZEXT416((uint)fVar27);
+          fVar24 = fVar27 * local_278->m_axleDescr[1].m_xStep;
+          auVar41 = ZEXT416((uint)fVar48);
+          fVar45 = fVar25 * fVar25 + fVar24 * fVar24;
+          lVar22 = lVar22 + 1;
+          fVar25 = fVar48;
+          fVar29 = fVar27;
         }
-        fVar27 = (SQRT(fVar51) - fVar55) - (SQRT(fVar28) - fVar55);
-        auVar52 = vpcmpeqd_avx(ZEXT116(ABS(fVar27 - fVar54) <= 1.1920929e-07),ZEXT416(0));
-        auVar52 = vblendvps_avx(SUB6416(ZEXT464(0x34000000),0),ZEXT416((uint)fVar27),auVar52);
-        fVar27 = fVar55 / auVar52._0_4_;
-        auVar52._8_8_ = 0;
-        auVar52._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar42._4_12_ = SUB1612(auVar52 << 0x40,4);
-        auVar42._0_4_ =
-             fVar27 * (SQRT(fVar51) - fVar55) * fVar32 - fVar27 * (SQRT(fVar28) - fVar55) * fVar30;
-        auVar52 = vmaxss_avx(auVar42,ZEXT416(0xbf8ccccd));
-        auVar52 = vminss_avx(auVar52,ZEXT416(0x3f8ccccd));
-        fVar27 = ABS(local_f8 * auVar52._0_4_);
+        fVar24 = (SQRT(fVar48) - fVar52) - (SQRT(fVar25) - fVar52);
+        auVar49 = vpcmpeqd_avx(ZEXT116(ABS(fVar24 - fVar51) <= 1.1920929e-07),ZEXT416(0));
+        auVar49 = vblendvps_avx(SUB6416(ZEXT464(0x34000000),0),ZEXT416((uint)fVar24),auVar49);
+        fVar24 = fVar52 / auVar49._0_4_;
+        auVar49._8_8_ = 0;
+        auVar49._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+        auVar39._4_12_ = SUB1612(auVar49 << 0x40,4);
+        auVar39._0_4_ =
+             fVar24 * (SQRT(fVar48) - fVar52) * fVar29 - fVar24 * (SQRT(fVar25) - fVar52) * fVar27;
+        auVar49 = vmaxss_avx(auVar39,ZEXT416(0xbf8ccccd));
+        auVar49 = vminss_avx(auVar49,ZEXT416(0x3f8ccccd));
+        fVar24 = ABS(local_f8 * auVar49._0_4_);
         auVar6._8_8_ = 0;
         auVar6._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar37._4_12_ = SUB1612(auVar6 << 0x40,4);
-        auVar37._0_4_ = (uint)fVar27 ^ uVar59;
-        auVar52 = vmaxss_avx(ZEXT416((uint)local_104),auVar37);
-        auVar52 = vminss_avx(auVar52,ZEXT416((uint)fVar27));
-        local_104 = auVar52._0_4_;
+        auVar34._4_12_ = SUB1612(auVar6 << 0x40,4);
+        auVar34._0_4_ = (uint)fVar24 ^ uVar56;
+        auVar49 = vmaxss_avx(ZEXT416((uint)local_104),auVar34);
+        auVar49 = vminss_avx(auVar49,ZEXT416((uint)fVar24));
+        local_104 = auVar49._0_4_;
       }
       local_290->m_axis[0].m_relativeSideForce = local_1c8[9] * local_1c8[0xd];
       local_290->m_axis[0].m_relativeForwardForce = local_1c8[0xb];
@@ -766,108 +765,108 @@ LAB_14308a7d6:
       local_290->m_axis[1].m_relativeForwardForce = local_fc;
       local_290->m_axis[0].m_side_slip_velocity = 0.0;
       local_290->m_axis[1].m_side_slip_velocity = 0.0;
-      local_120 = local_104 * fVar29 + local_120;
-      local_10c = fVar54;
+      local_120 = local_104 * fVar26 + local_120;
+      local_10c = fVar51;
       goto LAB_14308aa55;
     }
-    if (fVar55 < fVar27) goto LAB_14308a7d6;
+    if (fVar52 < fVar24) goto LAB_14308a7d6;
   }
-  if (fVar55 < fVar28) {
-    fVar32 = local_290->m_axis[1].m_sideRhs;
-    local_290->m_axis[1].m_forwardRhs = (fVar55 / fVar28) * local_290->m_axis[1].m_forwardRhs;
-    local_290->m_axis[1].m_sideRhs = (fVar55 / fVar28) * fVar32;
+  if (fVar52 < fVar25) {
+    fVar29 = local_290->m_axis[1].m_sideRhs;
+    local_290->m_axis[1].m_forwardRhs = (fVar52 / fVar25) * local_290->m_axis[1].m_forwardRhs;
+    local_290->m_axis[1].m_sideRhs = (fVar52 / fVar25) * fVar29;
   }
-  auVar57 = ZEXT464(0x34000000);
-  lVar25 = 2;
-  uVar14 = (ulonglong)(fVar27 <= fVar28);
-  lVar23 = (ulonglong)(fVar28 < fVar27) * 0xa0;
+  auVar54 = ZEXT464(0x34000000);
+  lVar22 = 2;
+  uVar14 = (ulonglong)(fVar24 <= fVar25);
+  lVar21 = (ulonglong)(fVar25 < fVar24) * 0xa0;
   local_2b8 = (float *)CONCAT44(local_2b8._4_4_,0x5f7ffff0);
   local_248 = SUB6416(ZEXT464(0xdf7ffff0),0);
-  auVar58 = ZEXT1664((undefined1  [16])local_248);
+  auVar55 = ZEXT1664((undefined1  [16])local_248);
   local_268 = SUB6416(ZEXT464(0x5f7ffff0),0);
-  auVar60 = ZEXT1664(local_268);
-  auVar47 = ZEXT1664((undefined1  [16])local_248);
-  auVar50 = ZEXT1664(local_268);
-  uVar22 = (ulonglong)(fVar28 < fVar27);
+  auVar57 = ZEXT1664(local_268);
+  auVar44 = ZEXT1664((undefined1  [16])local_248);
+  auVar47 = ZEXT1664(local_268);
+  uVar20 = (ulonglong)(fVar25 < fVar24);
   do {
-    lVar21 = uVar14 * 0xa0;
-    fVar27 = (float)((uint)(local_1c8[uVar14 * 0x28 + 4] * local_1c8[uVar14 * 0x28 + 2]) ^ uVar59);
-    local_1c8[uVar14 * 0x28 + 9] = fVar27;
+    lVar19 = uVar14 * 0xa0;
+    fVar24 = (float)((uint)(local_1c8[uVar14 * 0x28 + 4] * local_1c8[uVar14 * 0x28 + 2]) ^ uVar56);
+    local_1c8[uVar14 * 0x28 + 9] = fVar24;
     auVar7._8_8_ = 0;
     auVar7._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar45._4_12_ = SUB1612(auVar7 << 0x40,4);
-    auVar45._0_4_ = fVar27 * local_1c8[uVar14 * 0x28 + 0xd];
-    auVar52 = vmaxss_avx(ZEXT416((uint)(local_1c8[uVar14 * 0x28 + 0xb] *
-                                       local_1c8[uVar14 * 0x28 + 8])),auVar47._0_16_);
-    auVar44 = vminss_avx(auVar52,auVar50._0_16_);
-    auVar52 = vmaxss_avx(auVar45,auVar58._0_16_);
-    auVar52 = vminss_avx(auVar52,auVar60._0_16_);
-    fVar27 = auVar44._0_4_;
-    fVar28 = auVar52._0_4_;
-    phVar11->m_axis[uVar14].m_relativeSideForce = fVar28;
-    phVar11->m_axis[uVar14].m_relativeForwardForce = fVar27;
-    if (auVar56._0_4_ <= fVar27 * fVar27 + fVar28 * fVar28) {
+    auVar42._4_12_ = SUB1612(auVar7 << 0x40,4);
+    auVar42._0_4_ = fVar24 * local_1c8[uVar14 * 0x28 + 0xd];
+    auVar49 = vmaxss_avx(ZEXT416((uint)(local_1c8[uVar14 * 0x28 + 0xb] *
+                                       local_1c8[uVar14 * 0x28 + 8])),auVar44._0_16_);
+    auVar41 = vminss_avx(auVar49,auVar47._0_16_);
+    auVar49 = vmaxss_avx(auVar42,auVar55._0_16_);
+    auVar49 = vminss_avx(auVar49,auVar57._0_16_);
+    fVar24 = auVar41._0_4_;
+    fVar25 = auVar49._0_4_;
+    phVar11->m_axis[uVar14].m_relativeSideForce = fVar25;
+    phVar11->m_axis[uVar14].m_relativeForwardForce = fVar24;
+    if (auVar53._0_4_ <= fVar24 * fVar24 + fVar25 * fVar25) {
       hkCalculateFrictionalEllipsoidScale
-                (phVar13->m_axleDescr + uVar14,fVar28,fVar27,(float *)&local_2b8,(float *)local_2a8)
+                (phVar13->m_axleDescr + uVar14,fVar25,fVar24,(float *)&local_2b8,(float *)local_2a8)
       ;
-      fVar27 = *(float *)((longlong)local_1c8 + lVar21 + 0x24);
-      fVar28 = *(float *)((longlong)local_1c8 + lVar21 + 0x30);
-      fVar32 = *(float *)((longlong)local_1c8 + lVar21 + 0x28);
-      fVar54 = fVar28 * (float)local_2b8;
-      fVar48 = fVar32 * (float)local_2a8[0];
-      fVar30 = *(float *)((longlong)local_1c8 + lVar21 + 0x20) - fVar48;
-      fVar55 = *(float *)((longlong)local_1c8 + lVar21 + 8);
-      *(float *)((longlong)local_1c8 + lVar21 + 0x24) = fVar54;
-      *(float *)((longlong)local_1c8 + lVar21 + 0x20) = fVar48;
-      fVar55 = *(float *)((longlong)local_1c8 + lVar21) * *(float *)((longlong)local_1c8 + lVar21) +
-               fVar55 * fVar55;
-      *(float *)((longlong)local_1c8 + lVar21 + 0x38) = fVar30;
-      auVar52 = vpcmpeqd_avx(ZEXT116(ABS(fVar55 - auVar53._0_4_) <= auVar57._0_4_),ZEXT416(0));
-      auVar50 = ZEXT1664(local_268);
-      auVar52 = vblendvps_avx(auVar57._0_16_,ZEXT416((uint)fVar55),auVar52);
-      fVar32 = fVar30 * *(float *)((longlong)local_1c8 + lVar21 + 0x1c) * fVar32;
-      fVar28 = (fVar27 - fVar54) * *(float *)((longlong)local_1c8 + lVar21 + 0x14) * fVar28;
-      auVar47 = ZEXT1664((undefined1  [16])local_248);
+      fVar24 = *(float *)((longlong)local_1c8 + lVar19 + 0x24);
+      fVar25 = *(float *)((longlong)local_1c8 + lVar19 + 0x30);
+      fVar29 = *(float *)((longlong)local_1c8 + lVar19 + 0x28);
+      fVar51 = fVar25 * (float)local_2b8;
+      fVar45 = fVar29 * (float)local_2a8[0];
+      fVar27 = *(float *)((longlong)local_1c8 + lVar19 + 0x20) - fVar45;
+      fVar52 = *(float *)((longlong)local_1c8 + lVar19 + 8);
+      *(float *)((longlong)local_1c8 + lVar19 + 0x24) = fVar51;
+      *(float *)((longlong)local_1c8 + lVar19 + 0x20) = fVar45;
+      fVar52 = *(float *)((longlong)local_1c8 + lVar19) * *(float *)((longlong)local_1c8 + lVar19) +
+               fVar52 * fVar52;
+      *(float *)((longlong)local_1c8 + lVar19 + 0x38) = fVar27;
+      auVar49 = vpcmpeqd_avx(ZEXT116(ABS(fVar52 - auVar50._0_4_) <= auVar54._0_4_),ZEXT416(0));
+      auVar47 = ZEXT1664(local_268);
+      auVar49 = vblendvps_avx(auVar54._0_16_,ZEXT416((uint)fVar52),auVar49);
+      fVar29 = fVar27 * *(float *)((longlong)local_1c8 + lVar19 + 0x1c) * fVar29;
+      fVar25 = (fVar24 - fVar51) * *(float *)((longlong)local_1c8 + lVar19 + 0x14) * fVar25;
+      auVar44 = ZEXT1664((undefined1  [16])local_248);
       phVar11->m_axis[uVar14].m_skid_energy_density =
-           SQRT((fVar28 * fVar28 + fVar32 * fVar32) / auVar52._0_4_);
-      uVar14 = uVar22;
+           SQRT((fVar25 * fVar25 + fVar29 * fVar29) / auVar49._0_4_);
+      uVar14 = uVar20;
     }
     else {
       local_1c8[uVar14 * 0x28 + 0xe] = 0.0;
-      uVar14 = uVar22;
+      uVar14 = uVar20;
     }
-    *(float *)((longlong)local_1c8 + lVar23 + 8) =
-         fVar29 * *(float *)((longlong)local_1c8 + lVar21 + 0x24) +
-         *(float *)((longlong)local_1c8 + lVar23 + 8);
-    lVar25 = lVar25 + -1;
-    uVar22 = uVar14;
-  } while (lVar25 != 0);
+    *(float *)((longlong)local_1c8 + lVar21 + 8) =
+         fVar26 * *(float *)((longlong)local_1c8 + lVar19 + 0x24) +
+         *(float *)((longlong)local_1c8 + lVar21 + 8);
+    lVar22 = lVar22 + -1;
+    uVar20 = uVar14;
+  } while (lVar22 != 0);
   phVar11->m_axis[0].m_side_slip_velocity = local_1c8[2];
   local_10c = local_10c * local_f0;
   phVar11->m_axis[1].m_side_slip_velocity = local_120;
-  fVar54 = local_1c8[7] * local_1c8[0xe];
+  fVar51 = local_1c8[7] * local_1c8[0xe];
 LAB_14308aa55:
-  lVar25 = 2;
-  p_Var16 = &local_1f8;
-  phVar11->m_axis[0].m_forward_slip_velocity = fVar54;
+  lVar22 = 2;
+  jac_00 = &local_1f8;
+  phVar11->m_axis[0].m_forward_slip_velocity = fVar51;
   phVar11->m_axis[1].m_forward_slip_velocity = local_10c;
   phVar11->m_axis[0].m_delayed_forward_impulse = local_1c8[8];
   phVar11->m_axis[1].m_delayed_forward_impulse = local_108;
   phVar11->m_axis[0].m_side_force = local_1c8[9] * phVar10->m_invDeltaTime;
   phVar11->m_axis[1].m_side_force = local_104 * phVar10->m_invDeltaTime;
-  phVar20 = local_288;
+  phVar18 = local_288;
   do {
-    local_248.m128_f32[1] = (float)p_Var16->m128_i32[0x15];
+    local_248.m128_f32[1] = (float)jac_00->m128_i32[0x15];
     local_248.m128_i32[0] = local_248.m128_i32[1];
     local_248.m128_i32[2] = local_248.m128_i32[1];
     local_248.m128_i32[3] = local_248.m128_i32[1];
     hkVehicleFrictionSolver_applyImpulse
-              ((hkSimdFloat32 *)&local_248,(hkp1Lin2AngJacobian *)p_Var16,phVar2,
-               *(hkpVelocityAccumulator **)phVar20);
-    p_Var16 = (__m128 *)(p_Var16->m128_f32 + 0x28);
-    phVar20 = (hkpVelocityAccumulator *)((longlong)phVar20 + 0x60);
-    lVar25 = lVar25 + -1;
-  } while (lVar25 != 0);
+              ((hkSimdFloat32 *)&local_248,(hkp1Lin2AngJacobian *)jac_00,phVar2,
+               *(hkpVelocityAccumulator **)phVar18);
+    jac_00 = (__m128 *)(jac_00->m128_f32 + 0x28);
+    phVar18 = (hkpVelocityAccumulator *)((longlong)phVar18 + 0x60);
+    lVar22 = lVar22 + -1;
+  } while (lVar22 != 0);
   return;
 }
 

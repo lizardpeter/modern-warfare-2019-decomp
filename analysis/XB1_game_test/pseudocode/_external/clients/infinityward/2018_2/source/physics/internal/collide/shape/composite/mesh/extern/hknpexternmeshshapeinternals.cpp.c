@@ -36,9 +36,9 @@ void __thiscall hknpExternMeshShapeData::afterReflectNew(hknpExternMeshShapeData
 
 hknpExternMeshShapeData * __cdecl
 hknpExternMeshShape::buildBoundingVolume
-          (hknpExternMeshShapeGeometry *param_1,BuildConfig *param_2,
-          hkArray<int,hkContainerHeapAllocator> *param_3,
-          hkArray<int,hkContainerHeapAllocator> *param_4)
+          (hknpExternMeshShapeGeometry *geometry,BuildConfig *config,
+          hkArray<int,hkContainerHeapAllocator> *degenerateTrianglesOut,
+          hkArray<int,hkContainerHeapAllocator> *degenerateQuadsOut)
 
 {
   float fVar1;
@@ -55,11 +55,11 @@ hknpExternMeshShape::buildBoundingVolume
   uint uVar11;
   hknpExternMeshShapeBuildContext *phVar12;
   longlong lVar13;
-  uint uVar14;
-  hknpExternMeshShapeBuildContext *phVar15;
-  hkAabb *phVar16;
-  uint uVar17;
-  longlong lVar18;
+  uint numElem;
+  hknpExternMeshShapeBuildContext *phVar14;
+  hkAabb *phVar15;
+  uint uVar16;
+  longlong lVar17;
   undefined1 auStack_118 [32];
   uint local_f8 [2];
   int local_f0;
@@ -80,18 +80,18 @@ hknpExternMeshShape::buildBoundingVolume
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_118;
-  local_d8._0_8_ = param_2;
-  local_c8 = param_1;
-  local_a8 = param_4;
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x18))();
+  local_d8._0_8_ = config;
+  local_c8 = geometry;
+  local_a8 = degenerateQuadsOut;
+  iVar6 = (**(code **)(*(longlong *)geometry + 0x18))();
   local_f0 = iVar6;
-  local_e0 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1);
-  fVar1 = param_2->m_triangleDegeneracyTolerance;
+  local_e0 = (**(code **)(*(longlong *)geometry + 0x38))(geometry);
+  fVar1 = config->m_triangleDegeneracyTolerance;
   local_98.m128_i32[1] = (int)fVar1;
   local_98.m128_i32[0] = (int)fVar1;
   local_98.m128_i32[2] = (int)fVar1;
   local_98.m128_i32[3] = (int)fVar1;
-  uVar17 = local_e0 + iVar6;
+  uVar16 = local_e0 + iVar6;
   phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar7 == (hkMemoryRouter *)0x0) {
     phVar7 = hkMemoryRouter::s_fallbackRouter;
@@ -99,7 +99,7 @@ hknpExternMeshShape::buildBoundingVolume
   phVar8 = (hknpExternMeshShapeBuildContext *)
            (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x38);
   phVar12 = (hknpExternMeshShapeBuildContext *)0x0;
-  phVar15 = phVar12;
+  phVar14 = phVar12;
   if (phVar8 != (hknpExternMeshShapeBuildContext *)0x0) {
     phVar8->_padding_ = 0;
     *(undefined4 *)&phVar8->_padding_ = 0x1ffff;
@@ -111,11 +111,11 @@ hknpExternMeshShape::buildBoundingVolume
     uVar11 = *(uint *)((longlong)&phVar8->_padding_ + 4) & 0x3fffffff;
     if (uVar11 < 2) {
       uVar11 = uVar11 * 2;
-      uVar14 = 2;
+      numElem = 2;
       if (2 < uVar11) {
-        uVar14 = uVar11;
+        numElem = uVar11;
       }
-      hkArrayUtil::_reserve(phVar9,&phVar8->_padding_,uVar14,0x80);
+      hkArrayUtil::_reserve(phVar9,&phVar8->_padding_,numElem,0x80);
     }
     *(undefined4 *)&phVar8->_padding_ = 2;
     p_Var2 = (__m128 *)phVar8->_padding_;
@@ -127,20 +127,20 @@ hknpExternMeshShape::buildBoundingVolume
     p_Var2[5] = g_vectorfConstants[0x29];
     p_Var2[6] = (__m128)0x0;
     p_Var2[7].m128_i16[0] = 0;
-    lVar18 = phVar8->_padding_;
-    *(__m128 *)(lVar18 + 0x80) = g_vectorfConstants[0x24];
-    *(__m128 *)(lVar18 + 0xa0) = g_vectorfConstants[0x24];
-    *(__m128 *)(lVar18 + 0xc0) = g_vectorfConstants[0x24];
-    *(__m128 *)(lVar18 + 0x90) = g_vectorfConstants[0x29];
-    *(__m128 *)(lVar18 + 0xb0) = g_vectorfConstants[0x29];
-    *(__m128 *)(lVar18 + 0xd0) = g_vectorfConstants[0x29];
-    *(undefined1 (*) [16])(lVar18 + 0xe0) = (undefined1  [16])0x0;
-    *(undefined2 *)(lVar18 + 0xf0) = 0;
+    lVar17 = phVar8->_padding_;
+    *(__m128 *)(lVar17 + 0x80) = g_vectorfConstants[0x24];
+    *(__m128 *)(lVar17 + 0xa0) = g_vectorfConstants[0x24];
+    *(__m128 *)(lVar17 + 0xc0) = g_vectorfConstants[0x24];
+    *(__m128 *)(lVar17 + 0x90) = g_vectorfConstants[0x29];
+    *(__m128 *)(lVar17 + 0xb0) = g_vectorfConstants[0x29];
+    *(__m128 *)(lVar17 + 0xd0) = g_vectorfConstants[0x29];
+    *(undefined1 (*) [16])(lVar17 + 0xe0) = (undefined1  [16])0x0;
+    *(undefined2 *)(lVar17 + 0xf0) = 0;
     phVar8->_padding_ = 0;
-    phVar15 = phVar8;
+    phVar14 = phVar8;
   }
-  local_f8[0] = uVar17;
-  if (uVar17 == 0) {
+  local_f8[0] = uVar16;
+  if (uVar16 == 0) {
     local_e8 = (hkAabb *)0x0;
   }
   else {
@@ -162,37 +162,37 @@ hknpExternMeshShape::buildBoundingVolume
     memset(this,0,0x70);
     phVar8 = hknpExternMeshShapeBuildContext::hknpExternMeshShapeBuildContext(this);
   }
-  phVar15->_padding_ = (longlong)phVar8;
+  phVar14->_padding_ = (longlong)phVar8;
   phVar9 = hkMemHeapAllocator();
   uVar11 = *(uint *)((longlong)&phVar8->_padding_ + 4) & 0x3fffffff;
-  if ((int)uVar11 < (int)uVar17) {
+  if ((int)uVar11 < (int)uVar16) {
     uVar11 = uVar11 * 2;
-    if ((int)uVar17 < (int)uVar11) {
-      uVar17 = uVar11;
+    if ((int)uVar16 < (int)uVar11) {
+      uVar16 = uVar11;
     }
-    hkArrayUtil::_reserve(phVar9,&phVar8->_padding_,uVar17,0x10);
+    hkArrayUtil::_reserve(phVar9,&phVar8->_padding_,uVar16,0x10);
   }
   if (*(int *)local_d8._0_8_ == 0) {
-    (**(code **)(*(longlong *)param_1 + 0x78))(param_1);
-    *(undefined4 *)(phVar15->_padding_ + 0xc) = 2;
+    (**(code **)(*(longlong *)geometry + 0x78))(geometry);
+    *(undefined4 *)(phVar14->_padding_ + 0xc) = 2;
   }
   else {
-    *(undefined4 *)(phVar15->_padding_ + 0xc) = 0;
+    *(undefined4 *)(phVar14->_padding_ + 0xc) = 0;
   }
   phVar5 = local_c8;
-  lVar18 = (longlong)local_f0;
-  local_b8._0_8_ = lVar18;
-  phVar16 = local_e8;
+  lVar17 = (longlong)local_f0;
+  local_b8._0_8_ = lVar17;
+  phVar15 = local_e8;
   phVar8 = phVar12;
-  if (0 < lVar18) {
+  if (0 < lVar17) {
     do {
       uVar11 = (uint)phVar8;
       (**(code **)(*(longlong *)phVar5 + 0x20))(phVar5,phVar8,&local_88);
-      uVar17 = hkcdTriangleUtil::isDegenerate
+      uVar16 = hkcdTriangleUtil::isDegenerate
                          ((hkVector4f *)&local_88,(hkVector4f *)&local_78,(hkVector4f *)&local_68,
                           (hkSimdFloat32 *)&local_98);
-      if (uVar17 == 0) {
-        lVar13 = phVar15->_padding_;
+      if (uVar16 == 0) {
+        lVar13 = phVar14->_padding_;
         auVar4 = vminps_avx((undefined1  [16])local_88,(undefined1  [16])local_78);
         auVar3 = vmaxps_avx((undefined1  [16])local_88,(undefined1  [16])local_78);
         auVar4 = vminps_avx(auVar4,(undefined1  [16])local_68);
@@ -207,38 +207,38 @@ hknpExternMeshShape::buildBoundingVolume
         *puVar10 = local_d8._0_8_;
         puVar10[1] = stack0xffffffffffffff30;
         *(int *)(lVar13 + 0x28) = *(int *)(lVar13 + 0x28) + 1;
-        *(undefined1 (*) [16])(phVar16->m_min).m_quad.m128_f32 = auVar4;
-        *(undefined1 (*) [16])(phVar16->m_max).m_quad.m128_f32 = auVar3;
+        *(undefined1 (*) [16])(phVar15->m_min).m_quad.m128_f32 = auVar4;
+        *(undefined1 (*) [16])(phVar15->m_max).m_quad.m128_f32 = auVar3;
       }
-      else if (param_3 != (hkArray<int,hkContainerHeapAllocator> *)0x0) {
+      else if (degenerateTrianglesOut != (hkArray<int,hkContainerHeapAllocator> *)0x0) {
         phVar9 = hkMemHeapAllocator();
-        uVar17 = *(uint *)&param_3->field_0x8;
-        if (uVar17 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar9,param_3,4);
-          uVar17 = *(uint *)&param_3->field_0x8;
+        uVar16 = *(uint *)&degenerateTrianglesOut->field_0x8;
+        if (uVar16 == (*(uint *)&degenerateTrianglesOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar9,degenerateTrianglesOut,4);
+          uVar16 = *(uint *)&degenerateTrianglesOut->field_0x8;
         }
-        *(uint *)(*(longlong *)param_3 + (longlong)(int)uVar17 * 4) = uVar11;
-        *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
+        *(uint *)(*(longlong *)degenerateTrianglesOut + (longlong)(int)uVar16 * 4) = uVar11;
+        *(int *)&degenerateTrianglesOut->field_0x8 = *(int *)&degenerateTrianglesOut->field_0x8 + 1;
       }
-      lVar18 = lVar18 + -1;
-      phVar16 = phVar16 + 1;
+      lVar17 = lVar17 + -1;
+      phVar15 = phVar15 + 1;
       phVar8 = (hknpExternMeshShapeBuildContext *)(ulonglong)(uVar11 + 1);
-    } while (lVar18 != 0);
-    param_4 = local_a8;
-    param_1 = local_c8;
-    lVar18 = local_b8._0_8_;
+    } while (lVar17 != 0);
+    degenerateQuadsOut = local_a8;
+    geometry = local_c8;
+    lVar17 = local_b8._0_8_;
   }
   lVar13 = (longlong)local_e0;
   if (0 < lVar13) {
-    phVar16 = local_e8 + lVar18;
+    phVar15 = local_e8 + lVar17;
     do {
       iVar6 = (int)phVar12;
-      (**(code **)(*(longlong *)param_1 + 0x40))(param_1,phVar12,&local_88);
-      uVar17 = hkcdTriangleUtil::isDegenerate
+      (**(code **)(*(longlong *)geometry + 0x40))(geometry,phVar12,&local_88);
+      uVar16 = hkcdTriangleUtil::isDegenerate
                          ((hkVector4f *)&local_88,(hkVector4f *)&local_78,(hkVector4f *)&local_68,
                           (hkSimdFloat32 *)&local_98);
-      if (uVar17 == 0) {
-        lVar18 = phVar15->_padding_;
+      if (uVar16 == 0) {
+        lVar17 = phVar14->_padding_;
         auVar4 = vminps_avx((undefined1  [16])local_88,(undefined1  [16])local_78);
         auVar3 = vmaxps_avx((undefined1  [16])local_88,(undefined1  [16])local_78);
         auVar4 = vminps_avx(auVar4,(undefined1  [16])local_68);
@@ -251,37 +251,37 @@ hknpExternMeshShape::buildBoundingVolume
         local_b8._8_4_ = (auVar3._8_4_ + auVar4._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
         uStack_ac = local_f0 + iVar6 | 0x3f000000;
         puVar10 = (undefined8 *)
-                  ((longlong)*(int *)(lVar18 + 0x28) * 0x10 + *(longlong *)(lVar18 + 0x20));
+                  ((longlong)*(int *)(lVar17 + 0x28) * 0x10 + *(longlong *)(lVar17 + 0x20));
         *puVar10 = local_b8._0_8_;
         puVar10[1] = stack0xffffffffffffff50;
-        *(int *)(lVar18 + 0x28) = *(int *)(lVar18 + 0x28) + 1;
-        *(undefined1 (*) [16])(phVar16->m_min).m_quad.m128_f32 = auVar4;
-        *(undefined1 (*) [16])(phVar16->m_max).m_quad.m128_f32 = auVar3;
+        *(int *)(lVar17 + 0x28) = *(int *)(lVar17 + 0x28) + 1;
+        *(undefined1 (*) [16])(phVar15->m_min).m_quad.m128_f32 = auVar4;
+        *(undefined1 (*) [16])(phVar15->m_max).m_quad.m128_f32 = auVar3;
       }
-      else if (param_4 != (hkArray<int,hkContainerHeapAllocator> *)0x0) {
+      else if (degenerateQuadsOut != (hkArray<int,hkContainerHeapAllocator> *)0x0) {
         phVar9 = hkMemHeapAllocator();
-        uVar17 = *(uint *)&param_4->field_0x8;
-        if (uVar17 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar9,param_4,4);
-          uVar17 = *(uint *)&param_4->field_0x8;
+        uVar16 = *(uint *)&degenerateQuadsOut->field_0x8;
+        if (uVar16 == (*(uint *)&degenerateQuadsOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar9,degenerateQuadsOut,4);
+          uVar16 = *(uint *)&degenerateQuadsOut->field_0x8;
         }
-        *(int *)(*(longlong *)param_4 + (longlong)(int)uVar17 * 4) = iVar6;
-        *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+        *(int *)(*(longlong *)degenerateQuadsOut + (longlong)(int)uVar16 * 4) = iVar6;
+        *(int *)&degenerateQuadsOut->field_0x8 = *(int *)&degenerateQuadsOut->field_0x8 + 1;
       }
       phVar12 = (hknpExternMeshShapeBuildContext *)(ulonglong)(iVar6 + 1);
-      phVar16 = phVar16 + 1;
+      phVar15 = phVar15 + 1;
       lVar13 = lVar13 + -1;
     } while (lVar13 != 0);
   }
-  phVar16 = local_e8;
+  phVar15 = local_e8;
   hkcdSimdTree::buildFromAabbs
-            ((hkcdSimdTree *)&phVar15->_padding_,(BuildContext *)phVar15->_padding_,local_e8);
+            ((hkcdSimdTree *)&phVar14->_padding_,(BuildContext *)phVar14->_padding_,local_e8);
   if (-1 < (int)local_dc) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,phVar16,0x20,
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,phVar15,0x20,
                local_dc & 0x3fffffff);
   }
-  return (hknpExternMeshShapeData *)phVar15;
+  return (hknpExternMeshShapeData *)phVar14;
 }
 
 
@@ -296,49 +296,50 @@ hknpExternMeshShape::buildBoundingVolume
 hkResult __thiscall
 hknpExternMeshShape::rebuild
           (hknpExternMeshShape *this,
-          hkFlags<hknpExternMeshShape::RebuildFlagsEnum,unsigned_int> param_1,float param_2)
+          hkFlags<hknpExternMeshShape::RebuildFlagsEnum,unsigned_int> flags,
+          float degenerateTriangleTolerance)
 
 {
-  BuildContext *pBVar1;
-  hkVector4f *phVar2;
-  undefined8 *puVar3;
-  __m128 *p_Var4;
-  code *pcVar5;
-  __m128 _Var6;
-  undefined8 uVar7;
-  uint auVar8 [4];
-  hknpExternMeshShape *phVar9;
-  undefined4 *puVar10;
+  BuildContext *array;
+  hkVector4f *phVar1;
+  undefined8 *puVar2;
+  __m128 *p_Var3;
+  code *pcVar4;
+  __m128 _Var5;
+  undefined8 uVar6;
+  uint auVar7 [4];
+  hknpExternMeshShape *phVar8;
+  undefined4 *puVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  uint uVar13;
-  Partition PVar14;
-  hkMemoryAllocator *phVar15;
-  hkAabb *phVar16;
-  hkMonitorStream *phVar17;
-  longlong lVar18;
-  Mode MVar19;
-  undefined1 (*pauVar20) [16];
-  undefined8 *puVar21;
+  uint uVar12;
+  Partition PVar13;
+  hkMemoryAllocator *phVar14;
+  hkAabb *phVar15;
+  hkMonitorStream *phVar16;
+  longlong lVar17;
+  Mode MVar18;
+  undefined1 (*pauVar19) [16];
+  undefined8 *puVar20;
   undefined4 in_register_00000014;
+  longlong lVar21;
   longlong lVar22;
-  longlong lVar23;
-  ulonglong uVar24;
-  hkAabb *phVar25;
-  BuildContext *pBVar26;
-  Mode MVar27;
-  uint uVar28;
+  ulonglong uVar23;
+  hkAabb *phVar24;
+  BuildContext *pBVar25;
+  Mode numElem;
+  uint uVar26;
   ulonglong in_R8;
-  ulonglong uVar29;
-  uint uVar30;
-  Mode MVar31;
-  hkReferencedObject *phVar32;
+  ulonglong uVar27;
+  uint uVar28;
+  Mode MVar29;
+  hkReferencedObject *phVar30;
+  undefined1 auVar31 [16];
+  undefined1 auVar32 [16];
   undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [16];
   float in_XMM3_Da;
-  undefined1 auVar36 [64];
-  undefined1 auVar37 [64];
+  undefined1 auVar34 [64];
+  undefined1 auVar35 [64];
   undefined1 auStack_348 [32];
   char local_328;
   uint local_320 [2];
@@ -361,7 +362,7 @@ hknpExternMeshShape::rebuild
   char local_268 [512];
   ulonglong local_68;
   
-  local_2d8 = (undefined4 *)CONCAT44(in_register_00000014,param_1.m_storage);
+  local_2d8 = (undefined4 *)CONCAT44(in_register_00000014,flags.m_storage);
   local_68 = __security_cookie ^ (ulonglong)auStack_348;
   local_318 = (uint)in_R8;
   local_2f8 = this;
@@ -370,89 +371,89 @@ hknpExternMeshShape::rebuild
     hkMonitorStream::timerBegin(local_2d0,"TthknpExternMeshShape::rebuild");
   }
   local_300 = this->m_boundingVolumeData;
-  pBVar26 = (BuildContext *)local_300[2]._padding_;
-  pBVar26->m_buildMode = (Mode)(in_R8 >> 1) & BUILD_REFIT_ONLY;
-  local_2e8 = pBVar26;
-  iVar11 = (**(code **)(*(longlong *)this->m_geometry + 0x18))();
-  uVar24 = (ulonglong)iVar11;
-  iVar12 = (**(code **)(*(longlong *)this->m_geometry + 0x38))();
-  lVar22 = (longlong)iVar12;
-  uVar30 = iVar12 + iVar11;
-  local_308 = uVar30;
-  if ((1 << (*(byte *)((longlong)&this->_padding_ + 3) & 0x1f)) + -1 < (int)uVar30) {
+  pBVar25 = (BuildContext *)local_300[2]._padding_;
+  pBVar25->m_buildMode = (Mode)(in_R8 >> 1) & BUILD_REFIT_ONLY;
+  local_2e8 = pBVar25;
+  iVar10 = (**(code **)(*(longlong *)this->m_geometry + 0x18))();
+  uVar23 = (ulonglong)iVar10;
+  iVar11 = (**(code **)(*(longlong *)this->m_geometry + 0x38))();
+  lVar21 = (longlong)iVar11;
+  uVar28 = iVar11 + iVar10;
+  local_308 = uVar28;
+  if ((1 << (*(byte *)((longlong)&this->_padding_ + 3) & 0x1f)) + -1 < (int)uVar28) {
     hkErrStream::hkErrStream((hkErrStream *)&local_2c8,local_268,0x200);
     hkOstream::operator<<
               (&local_2c8,
                "Not enough bits reserved for shape keys. Make sure the mesh was created with enough triangles."
               );
-    iVar12 = hkErrorFwd::messageError
+    iVar11 = hkErrorFwd::messageError
                        (-0x33340893,local_268,
                         "Collide\\Shape\\Composite\\Mesh\\Extern\\hknpExternMeshShapeInternals.cpp",
                         0x7d);
-    if (iVar12 != 0) {
-      pcVar5 = (code *)swi(3);
-      iVar11 = (*pcVar5)();
-      return (hkResult)iVar11;
+    if (iVar11 != 0) {
+      pcVar4 = (code *)swi(3);
+      iVar10 = (*pcVar4)();
+      return (hkResult)iVar10;
     }
     hkErrStream::~hkErrStream((hkErrStream *)&local_2c8);
   }
-  local_2f0 = lVar22;
-  if (uVar30 != *(uint *)&(pBVar26->m_points).field_0x8) {
-    phVar15 = hkMemHeapAllocator();
-    uVar13 = *(uint *)&(pBVar26->m_points).field_0xc & 0x3fffffff;
-    if ((int)uVar13 < (int)uVar30) {
-      uVar13 = uVar13 * 2;
-      uVar28 = uVar30;
-      if ((int)uVar30 < (int)uVar13) {
-        uVar28 = uVar13;
+  local_2f0 = lVar21;
+  if (uVar28 != *(uint *)&(pBVar25->m_points).field_0x8) {
+    phVar14 = hkMemHeapAllocator();
+    uVar12 = *(uint *)&(pBVar25->m_points).field_0xc & 0x3fffffff;
+    if ((int)uVar12 < (int)uVar28) {
+      uVar12 = uVar12 * 2;
+      uVar26 = uVar28;
+      if ((int)uVar28 < (int)uVar12) {
+        uVar26 = uVar12;
       }
-      hkArrayUtil::_reserve(phVar15,&pBVar26->m_points,uVar28,0x10);
+      hkArrayUtil::_reserve(phVar14,&pBVar25->m_points,uVar26,0x10);
     }
-    *(uint *)&(pBVar26->m_points).field_0x8 = uVar30;
-    if (0 < iVar11) {
-      lVar23 = 0;
-      uVar29 = uVar24;
-      uVar13 = 0;
+    *(uint *)&(pBVar25->m_points).field_0x8 = uVar28;
+    if (0 < iVar10) {
+      lVar22 = 0;
+      uVar27 = uVar23;
+      uVar12 = 0;
       do {
-        *(uint *)(lVar23 + 0xc + *(longlong *)&pBVar26->m_points) = uVar13 | 0x3f000000;
-        uVar29 = uVar29 - 1;
-        lVar23 = lVar23 + 0x10;
-        uVar13 = uVar13 + 1;
-      } while (uVar29 != 0);
+        *(uint *)(lVar22 + 0xc + *(longlong *)&pBVar25->m_points) = uVar12 | 0x3f000000;
+        uVar27 = uVar27 - 1;
+        lVar22 = lVar22 + 0x10;
+        uVar12 = uVar12 + 1;
+      } while (uVar27 != 0);
     }
-    if (0 < lVar22) {
-      lVar23 = uVar24 << 4;
-      uVar29 = uVar24;
+    if (0 < lVar21) {
+      lVar22 = uVar23 << 4;
+      uVar27 = uVar23;
       do {
-        uVar13 = (uint)uVar29;
-        uVar29 = (ulonglong)(uVar13 + 1);
-        *(uint *)(lVar23 + 0xc + *(longlong *)&pBVar26->m_points) = uVar13 | 0x3f000000;
-        lVar22 = lVar22 + -1;
-        lVar23 = lVar23 + 0x10;
-      } while (lVar22 != 0);
+        uVar12 = (uint)uVar27;
+        uVar27 = (ulonglong)(uVar12 + 1);
+        *(uint *)(lVar22 + 0xc + *(longlong *)&pBVar25->m_points) = uVar12 | 0x3f000000;
+        lVar21 = lVar21 + -1;
+        lVar22 = lVar22 + 0x10;
+      } while (lVar21 != 0);
     }
-    pBVar26->m_buildMode = BUILD_FULL;
+    pBVar25->m_buildMode = BUILD_FULL;
   }
   local_328 = '\0';
-  local_320[0] = uVar30;
-  phVar15 = hkMemHeapAllocator();
+  local_320[0] = uVar28;
+  phVar14 = hkMemHeapAllocator();
   if (local_320[0] == 0) {
-    phVar16 = (hkAabb *)0x0;
+    phVar15 = (hkAabb *)0x0;
   }
   else {
-    phVar16 = hkMemoryAllocator::bufAlloc2(phVar15,0x20,(int *)local_320);
+    phVar15 = hkMemoryAllocator::bufAlloc2(phVar14,0x20,(int *)local_320);
   }
   local_304 = 0x80000000;
   if (local_320[0] != 0) {
     local_304 = local_320[0];
   }
-  local_310 = phVar16;
+  local_310 = phVar15;
   local_2e0 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (local_2e0 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(local_2e0,"TtGather AABBs");
   }
-  phVar9 = local_2f8;
-  auVar36 = ZEXT1664(CONCAT412(g_vectorfConstants[0x26].m128_f32[3] *
+  phVar8 = local_2f8;
+  auVar34 = ZEXT1664(CONCAT412(g_vectorfConstants[0x26].m128_f32[3] *
                                g_vectorfConstants[7].m128_f32[3],
                                CONCAT48(g_vectorfConstants[0x26].m128_f32[2] *
                                         g_vectorfConstants[7].m128_f32[2],
@@ -460,299 +461,299 @@ hknpExternMeshShape::rebuild
                                                  g_vectorfConstants[7].m128_f32[1],
                                                  g_vectorfConstants[0x26].m128_f32[0] *
                                                  g_vectorfConstants[7].m128_f32[0]))));
-  iVar11 = 0;
-  uVar30 = (uint)in_R8;
-  if (0 < (longlong)uVar24) {
-    lVar22 = 0;
-    auVar33 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-    auVar33 = vblendps_avx((undefined1  [16])0x0,auVar33,7);
-    auVar37 = ZEXT1664(auVar33);
+  iVar10 = 0;
+  uVar28 = (uint)in_R8;
+  if (0 < (longlong)uVar23) {
+    lVar21 = 0;
+    auVar31 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
+    auVar31 = vblendps_avx((undefined1  [16])0x0,auVar31,7);
+    auVar35 = ZEXT1664(auVar31);
     do {
-      (**(code **)(*(longlong *)phVar9->m_geometry + 0x20))(phVar9->m_geometry,iVar11,&local_2a8);
-      auVar33 = vminps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
-      _Var6.m128_f32 = (float  [4])vminps_avx(auVar33,local_288.m128_f32);
-      (phVar16->m_min).m_quad = _Var6;
-      auVar33 = vmaxps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
-      _Var6.m128_f32 = (float  [4])vmaxps_avx(auVar33,local_288.m128_f32);
-      auVar33 = vcmpps_avx((undefined1  [16])local_298,(undefined1  [16])local_2a8,0);
-      (phVar16->m_max).m_quad = _Var6;
-      auVar33 = vpand_avx(auVar33,auVar37._0_16_);
-      if (((auVar37._0_16_ & ~auVar33) == (undefined1  [16])0x0) ||
+      (**(code **)(*(longlong *)phVar8->m_geometry + 0x20))(phVar8->m_geometry,iVar10,&local_2a8);
+      auVar31 = vminps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
+      _Var5.m128_f32 = (float  [4])vminps_avx(auVar31,local_288.m128_f32);
+      (phVar15->m_min).m_quad = _Var5;
+      auVar31 = vmaxps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
+      _Var5.m128_f32 = (float  [4])vmaxps_avx(auVar31,local_288.m128_f32);
+      auVar31 = vcmpps_avx((undefined1  [16])local_298,(undefined1  [16])local_2a8,0);
+      (phVar15->m_max).m_quad = _Var5;
+      auVar31 = vpand_avx(auVar31,auVar35._0_16_);
+      if (((auVar35._0_16_ & ~auVar31) == (undefined1  [16])0x0) ||
          ((0.0 < in_XMM3_Da &&
-          (uVar30 = hkcdTriangleUtil::isDegenerate
+          (uVar28 = hkcdTriangleUtil::isDegenerate
                               ((hkVector4f *)&local_2a8,(hkVector4f *)&local_298,
-                               (hkVector4f *)&local_288,(hkSimdFloat32 *)&local_2c8), uVar30 != 0)))
+                               (hkVector4f *)&local_288,(hkSimdFloat32 *)&local_2c8), uVar28 != 0)))
          ) {
-        auVar33._0_4_ =
-             ((phVar16->m_min).m_quad.m128_f32[0] + (phVar16->m_max).m_quad.m128_f32[0]) *
+        auVar31._0_4_ =
+             ((phVar15->m_min).m_quad.m128_f32[0] + (phVar15->m_max).m_quad.m128_f32[0]) *
              g_vectorfConstants[0x15].m128_f32[0];
-        auVar33._4_4_ =
-             ((phVar16->m_min).m_quad.m128_f32[1] + (phVar16->m_max).m_quad.m128_f32[1]) *
+        auVar31._4_4_ =
+             ((phVar15->m_min).m_quad.m128_f32[1] + (phVar15->m_max).m_quad.m128_f32[1]) *
              g_vectorfConstants[0x15].m128_f32[1];
-        auVar33._8_4_ =
-             ((phVar16->m_min).m_quad.m128_f32[2] + (phVar16->m_max).m_quad.m128_f32[2]) *
+        auVar31._8_4_ =
+             ((phVar15->m_min).m_quad.m128_f32[2] + (phVar15->m_max).m_quad.m128_f32[2]) *
              g_vectorfConstants[0x15].m128_f32[2];
-        auVar33._12_4_ =
-             ((phVar16->m_min).m_quad.m128_f32[3] + (phVar16->m_max).m_quad.m128_f32[3]) *
+        auVar31._12_4_ =
+             ((phVar15->m_min).m_quad.m128_f32[3] + (phVar15->m_max).m_quad.m128_f32[3]) *
              g_vectorfConstants[0x15].m128_f32[3];
-        _Var6 = (__m128)vsubps_avx(auVar33,auVar36._0_16_);
-        (phVar16->m_min).m_quad.m128_f32[0] = auVar33._0_4_ + auVar36._0_4_;
-        (phVar16->m_min).m_quad.m128_f32[1] = auVar33._4_4_ + auVar36._4_4_;
-        (phVar16->m_min).m_quad.m128_f32[2] = auVar33._8_4_ + auVar36._8_4_;
-        (phVar16->m_min).m_quad.m128_f32[3] = auVar33._12_4_ + auVar36._12_4_;
-        (phVar16->m_max).m_quad = _Var6;
+        _Var5 = (__m128)vsubps_avx(auVar31,auVar34._0_16_);
+        (phVar15->m_min).m_quad.m128_f32[0] = auVar31._0_4_ + auVar34._0_4_;
+        (phVar15->m_min).m_quad.m128_f32[1] = auVar31._4_4_ + auVar34._4_4_;
+        (phVar15->m_min).m_quad.m128_f32[2] = auVar31._8_4_ + auVar34._8_4_;
+        (phVar15->m_min).m_quad.m128_f32[3] = auVar31._12_4_ + auVar34._12_4_;
+        (phVar15->m_max).m_quad = _Var5;
         local_328 = '\x01';
       }
-      iVar11 = iVar11 + 1;
-      lVar22 = lVar22 + 1;
-      phVar16 = phVar16 + 1;
-      uVar30 = local_318;
-    } while (lVar22 < (longlong)uVar24);
+      iVar10 = iVar10 + 1;
+      lVar21 = lVar21 + 1;
+      phVar15 = phVar15 + 1;
+      uVar28 = local_318;
+    } while (lVar21 < (longlong)uVar23);
   }
-  lVar22 = local_2f0;
-  phVar16 = local_310;
-  iVar11 = 0;
+  lVar21 = local_2f0;
+  phVar15 = local_310;
+  iVar10 = 0;
   if (0 < local_2f0) {
-    lVar23 = 0;
-    auVar33 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-    auVar33 = vblendps_avx((undefined1  [16])0x0,auVar33,7);
-    auVar37 = ZEXT1664(auVar33);
+    lVar22 = 0;
+    auVar31 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
+    auVar31 = vblendps_avx((undefined1  [16])0x0,auVar31,7);
+    auVar35 = ZEXT1664(auVar31);
     do {
       (**(code **)(*(longlong *)local_2f8->m_geometry + 0x40))
-                (local_2f8->m_geometry,iVar11,&local_2a8);
-      auVar33 = vminps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
-      auVar33 = vminps_avx(auVar33,(undefined1  [16])local_288);
-      _Var6 = (__m128)vminps_avx(auVar33,local_278);
-      auVar33 = vmaxps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
-      auVar34 = vmaxps_avx(auVar33,(undefined1  [16])local_288);
-      phVar25 = phVar16 + lVar23 + uVar24;
-      auVar33 = vcmpps_avx((undefined1  [16])local_298,(undefined1  [16])local_2a8,0);
-      (phVar25->m_min).m_quad = _Var6;
-      _Var6 = (__m128)vmaxps_avx(auVar34,local_278);
-      (phVar25->m_max).m_quad = _Var6;
-      auVar33 = vpand_avx(auVar33,auVar37._0_16_);
-      if (((auVar37._0_16_ & ~auVar33) == (undefined1  [16])0x0) ||
+                (local_2f8->m_geometry,iVar10,&local_2a8);
+      auVar31 = vminps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
+      auVar31 = vminps_avx(auVar31,(undefined1  [16])local_288);
+      _Var5 = (__m128)vminps_avx(auVar31,local_278);
+      auVar31 = vmaxps_avx((undefined1  [16])local_2a8,(undefined1  [16])local_298);
+      auVar32 = vmaxps_avx(auVar31,(undefined1  [16])local_288);
+      phVar24 = phVar15 + lVar22 + uVar23;
+      auVar31 = vcmpps_avx((undefined1  [16])local_298,(undefined1  [16])local_2a8,0);
+      (phVar24->m_min).m_quad = _Var5;
+      _Var5 = (__m128)vmaxps_avx(auVar32,local_278);
+      (phVar24->m_max).m_quad = _Var5;
+      auVar31 = vpand_avx(auVar31,auVar35._0_16_);
+      if (((auVar35._0_16_ & ~auVar31) == (undefined1  [16])0x0) ||
          ((0.0 < in_XMM3_Da &&
-          (uVar30 = hkcdTriangleUtil::isDegenerate
+          (uVar28 = hkcdTriangleUtil::isDegenerate
                               ((hkVector4f *)&local_2a8,(hkVector4f *)&local_298,
-                               (hkVector4f *)&local_288,(hkSimdFloat32 *)&local_2c8), uVar30 != 0)))
+                               (hkVector4f *)&local_288,(hkSimdFloat32 *)&local_2c8), uVar28 != 0)))
          ) {
-        auVar34._0_4_ =
-             ((phVar25->m_max).m_quad.m128_f32[0] + (phVar25->m_min).m_quad.m128_f32[0]) *
+        auVar32._0_4_ =
+             ((phVar24->m_max).m_quad.m128_f32[0] + (phVar24->m_min).m_quad.m128_f32[0]) *
              g_vectorfConstants[0x15].m128_f32[0];
-        auVar34._4_4_ =
-             ((phVar25->m_max).m_quad.m128_f32[1] + (phVar25->m_min).m_quad.m128_f32[1]) *
+        auVar32._4_4_ =
+             ((phVar24->m_max).m_quad.m128_f32[1] + (phVar24->m_min).m_quad.m128_f32[1]) *
              g_vectorfConstants[0x15].m128_f32[1];
-        auVar34._8_4_ =
-             ((phVar25->m_max).m_quad.m128_f32[2] + (phVar25->m_min).m_quad.m128_f32[2]) *
+        auVar32._8_4_ =
+             ((phVar24->m_max).m_quad.m128_f32[2] + (phVar24->m_min).m_quad.m128_f32[2]) *
              g_vectorfConstants[0x15].m128_f32[2];
-        auVar34._12_4_ =
-             ((phVar25->m_max).m_quad.m128_f32[3] + (phVar25->m_min).m_quad.m128_f32[3]) *
+        auVar32._12_4_ =
+             ((phVar24->m_max).m_quad.m128_f32[3] + (phVar24->m_min).m_quad.m128_f32[3]) *
              g_vectorfConstants[0x15].m128_f32[3];
-        _Var6 = (__m128)vsubps_avx(auVar34,auVar36._0_16_);
-        (phVar25->m_min).m_quad.m128_f32[0] = auVar34._0_4_ + auVar36._0_4_;
-        (phVar25->m_min).m_quad.m128_f32[1] = auVar34._4_4_ + auVar36._4_4_;
-        (phVar25->m_min).m_quad.m128_f32[2] = auVar34._8_4_ + auVar36._8_4_;
-        (phVar25->m_min).m_quad.m128_f32[3] = auVar34._12_4_ + auVar36._12_4_;
-        (phVar25->m_max).m_quad = _Var6;
+        _Var5 = (__m128)vsubps_avx(auVar32,auVar34._0_16_);
+        (phVar24->m_min).m_quad.m128_f32[0] = auVar32._0_4_ + auVar34._0_4_;
+        (phVar24->m_min).m_quad.m128_f32[1] = auVar32._4_4_ + auVar34._4_4_;
+        (phVar24->m_min).m_quad.m128_f32[2] = auVar32._8_4_ + auVar34._8_4_;
+        (phVar24->m_min).m_quad.m128_f32[3] = auVar32._12_4_ + auVar34._12_4_;
+        (phVar24->m_max).m_quad = _Var5;
         local_328 = '\x01';
       }
-      iVar11 = iVar11 + 1;
-      lVar23 = lVar23 + 1;
-      pBVar26 = local_2e8;
-      uVar30 = local_318;
-    } while (lVar23 < lVar22);
+      iVar10 = iVar10 + 1;
+      lVar22 = lVar22 + 1;
+      pBVar25 = local_2e8;
+      uVar28 = local_318;
+    } while (lVar22 < lVar21);
   }
   if (local_2e0 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(local_2e0,"Et");
   }
-  if (pBVar26->m_buildMode != BUILD_REFIT_ONLY) {
-    phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar17,"TtPrepare");
+  if (pBVar25->m_buildMode != BUILD_REFIT_ONLY) {
+    phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar16,"TtPrepare");
     }
-    _Var6 = g_vectorfConstants[0x15];
-    lVar22 = (longlong)(int)local_308;
-    pauVar20 = *(undefined1 (**) [16])&pBVar26->m_points;
-    if (0 < lVar22) {
+    _Var5 = g_vectorfConstants[0x15];
+    lVar21 = (longlong)(int)local_308;
+    pauVar19 = *(undefined1 (**) [16])&pBVar25->m_points;
+    if (0 < lVar21) {
       do {
-        uVar24 = (longlong)*(int *)(*pauVar20 + 0xc) & 0xffffffffc0ffffff;
-        phVar2 = &local_310[uVar24].m_max;
-        phVar16 = local_310 + uVar24;
-        auVar35._0_4_ =
-             ((phVar2->m_quad).m128_f32[0] + (phVar16->m_min).m_quad.m128_f32[0]) *
-             _Var6.m128_f32[0];
-        auVar35._4_4_ =
-             ((phVar2->m_quad).m128_f32[1] + (phVar16->m_min).m_quad.m128_f32[1]) *
-             _Var6.m128_f32[1];
-        auVar35._8_4_ =
-             ((phVar2->m_quad).m128_f32[2] + (phVar16->m_min).m_quad.m128_f32[2]) *
-             _Var6.m128_f32[2];
-        auVar35._12_4_ =
-             ((phVar2->m_quad).m128_f32[3] + (phVar16->m_min).m_quad.m128_f32[3]) *
-             _Var6.m128_f32[3];
-        auVar33 = vblendps_avx(auVar35,*pauVar20,8);
-        *pauVar20 = auVar33;
-        lVar22 = lVar22 + -1;
-        pauVar20 = pauVar20 + 1;
-      } while (lVar22 != 0);
+        uVar23 = (longlong)*(int *)(*pauVar19 + 0xc) & 0xffffffffc0ffffff;
+        phVar1 = &local_310[uVar23].m_max;
+        phVar15 = local_310 + uVar23;
+        auVar33._0_4_ =
+             ((phVar1->m_quad).m128_f32[0] + (phVar15->m_min).m_quad.m128_f32[0]) *
+             _Var5.m128_f32[0];
+        auVar33._4_4_ =
+             ((phVar1->m_quad).m128_f32[1] + (phVar15->m_min).m_quad.m128_f32[1]) *
+             _Var5.m128_f32[1];
+        auVar33._8_4_ =
+             ((phVar1->m_quad).m128_f32[2] + (phVar15->m_min).m_quad.m128_f32[2]) *
+             _Var5.m128_f32[2];
+        auVar33._12_4_ =
+             ((phVar1->m_quad).m128_f32[3] + (phVar15->m_min).m_quad.m128_f32[3]) *
+             _Var5.m128_f32[3];
+        auVar31 = vblendps_avx(auVar33,*pauVar19,8);
+        *pauVar19 = auVar31;
+        lVar21 = lVar21 + -1;
+        pauVar19 = pauVar19 + 1;
+      } while (lVar21 != 0);
     }
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar17,"Et");
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar16,"Et");
     }
   }
-  phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar17 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(phVar17,"TtRebuild");
+  phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar16 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(phVar16,"TtRebuild");
   }
-  if ((uVar30 & 1) == 0) {
-    pBVar1 = pBVar26 + 1;
-    phVar15 = hkMemHeapAllocator();
-    PVar14 = pBVar26[1].m_partitionMethod & 0x3fffffff;
-    if (PVar14 < PARTION_SAH_3_AXIS) {
-      uVar13 = PVar14 * 2;
-      uVar28 = 2;
-      if (2 < uVar13) {
-        uVar28 = uVar13;
+  if ((uVar28 & 1) == 0) {
+    array = pBVar25 + 1;
+    phVar14 = hkMemHeapAllocator();
+    PVar13 = pBVar25[1].m_partitionMethod & 0x3fffffff;
+    if (PVar13 < PARTION_SAH_3_AXIS) {
+      uVar12 = PVar13 * 2;
+      uVar26 = 2;
+      if (2 < uVar12) {
+        uVar26 = uVar12;
       }
-      hkArrayUtil::_reserve(phVar15,pBVar1,uVar28,0x80);
+      hkArrayUtil::_reserve(phVar14,array,uVar26,0x80);
     }
-    phVar32 = local_300;
-    phVar16 = local_310;
-    pBVar26[1].m_buildMode = 2;
-    p_Var4 = (__m128 *)pBVar1->_padding_;
-    *p_Var4 = g_vectorfConstants[0x24];
-    p_Var4[2] = g_vectorfConstants[0x24];
-    p_Var4[4] = g_vectorfConstants[0x24];
-    p_Var4[1] = g_vectorfConstants[0x29];
-    p_Var4[3] = g_vectorfConstants[0x29];
-    p_Var4[5] = g_vectorfConstants[0x29];
-    p_Var4[6] = (__m128)0x0;
-    p_Var4[7].m128_i16[0] = 0;
-    lVar22 = pBVar1->_padding_;
-    *(__m128 *)(lVar22 + 0x80) = g_vectorfConstants[0x24];
-    *(__m128 *)(lVar22 + 0xa0) = g_vectorfConstants[0x24];
-    *(__m128 *)(lVar22 + 0xc0) = g_vectorfConstants[0x24];
-    *(__m128 *)(lVar22 + 0x90) = g_vectorfConstants[0x29];
-    *(__m128 *)(lVar22 + 0xb0) = g_vectorfConstants[0x29];
-    *(__m128 *)(lVar22 + 0xd0) = g_vectorfConstants[0x29];
-    *(undefined1 (*) [16])(lVar22 + 0xe0) = (undefined1  [16])0x0;
-    *(undefined2 *)(lVar22 + 0xf0) = 0;
-    hkcdSimdTree::buildFromAabbs((hkcdSimdTree *)(local_300 + 1),pBVar26,local_310);
+    phVar30 = local_300;
+    phVar15 = local_310;
+    pBVar25[1].m_buildMode = 2;
+    p_Var3 = (__m128 *)array->_padding_;
+    *p_Var3 = g_vectorfConstants[0x24];
+    p_Var3[2] = g_vectorfConstants[0x24];
+    p_Var3[4] = g_vectorfConstants[0x24];
+    p_Var3[1] = g_vectorfConstants[0x29];
+    p_Var3[3] = g_vectorfConstants[0x29];
+    p_Var3[5] = g_vectorfConstants[0x29];
+    p_Var3[6] = (__m128)0x0;
+    p_Var3[7].m128_i16[0] = 0;
+    lVar21 = array->_padding_;
+    *(__m128 *)(lVar21 + 0x80) = g_vectorfConstants[0x24];
+    *(__m128 *)(lVar21 + 0xa0) = g_vectorfConstants[0x24];
+    *(__m128 *)(lVar21 + 0xc0) = g_vectorfConstants[0x24];
+    *(__m128 *)(lVar21 + 0x90) = g_vectorfConstants[0x29];
+    *(__m128 *)(lVar21 + 0xb0) = g_vectorfConstants[0x29];
+    *(__m128 *)(lVar21 + 0xd0) = g_vectorfConstants[0x29];
+    *(undefined1 (*) [16])(lVar21 + 0xe0) = (undefined1  [16])0x0;
+    *(undefined2 *)(lVar21 + 0xf0) = 0;
+    hkcdSimdTree::buildFromAabbs((hkcdSimdTree *)(local_300 + 1),pBVar25,local_310);
     hkSignal2<hknpShape_const_*,unsigned_char>::fire
-              ((hkSignal2<hknpShape_const_*,unsigned_char> *)&pBVar26[1].m_numLevelToUnfold,
+              ((hkSignal2<hknpShape_const_*,unsigned_char> *)&pBVar25[1].m_numLevelToUnfold,
                (hknpShape *)local_2f8,'\x03');
   }
   else {
-    if (pBVar26->m_buildMode == BUILD_REFIT_ONLY) {
-      pBVar26[1].m_buildMode = BUILD_FULL;
-      iVar11 = *(int *)&local_300[1].m_propertyBag.m_bag;
-      lVar23 = (longlong)iVar11;
-      lVar22 = local_300[1]._padding_;
-      phVar15 = hkMemHeapAllocator();
-      MVar19 = pBVar26[1].m_buildMode;
-      PVar14 = pBVar26[1].m_partitionMethod & 0x3fffffff;
-      MVar31 = MVar19 + iVar11;
-      if ((int)PVar14 < (int)MVar31) {
-        MVar19 = PVar14 * 2;
-        MVar27 = MVar31;
-        if ((int)MVar31 < (int)MVar19) {
-          MVar27 = MVar19;
+    if (pBVar25->m_buildMode == BUILD_REFIT_ONLY) {
+      pBVar25[1].m_buildMode = BUILD_FULL;
+      iVar10 = *(int *)&local_300[1].m_propertyBag.m_bag;
+      lVar22 = (longlong)iVar10;
+      lVar21 = local_300[1]._padding_;
+      phVar14 = hkMemHeapAllocator();
+      MVar18 = pBVar25[1].m_buildMode;
+      PVar13 = pBVar25[1].m_partitionMethod & 0x3fffffff;
+      MVar29 = MVar18 + iVar10;
+      if ((int)PVar13 < (int)MVar29) {
+        MVar18 = PVar13 * 2;
+        numElem = MVar29;
+        if ((int)MVar29 < (int)MVar18) {
+          numElem = MVar18;
         }
-        hkArrayUtil::_reserve(phVar15,pBVar26 + 1,MVar27,0x80);
-        MVar19 = pBVar26[1].m_buildMode;
+        hkArrayUtil::_reserve(phVar14,pBVar25 + 1,numElem,0x80);
+        MVar18 = pBVar25[1].m_buildMode;
       }
-      lVar18 = (longlong)(int)MVar19 * 0x80 + pBVar26[1]._padding_;
-      if (0 < iVar11) {
-        puVar21 = (undefined8 *)(lVar18 + 0x10);
-        lVar22 = lVar22 - lVar18;
+      lVar17 = (longlong)(int)MVar18 * 0x80 + pBVar25[1]._padding_;
+      if (0 < iVar10) {
+        puVar20 = (undefined8 *)(lVar17 + 0x10);
+        lVar21 = lVar21 - lVar17;
         do {
-          if (puVar21 + -2 != (undefined8 *)0x0) {
-            puVar3 = (undefined8 *)((longlong)puVar21 + lVar22 + -0x10);
-            uVar7 = puVar3[1];
-            puVar21[-2] = *puVar3;
-            puVar21[-1] = uVar7;
-            uVar7 = ((undefined8 *)((longlong)puVar21 + lVar22))[1];
-            *puVar21 = *(undefined8 *)((longlong)puVar21 + lVar22);
-            puVar21[1] = uVar7;
-            puVar3 = (undefined8 *)((longlong)puVar21 + lVar22 + 0x10);
-            uVar7 = puVar3[1];
-            puVar21[2] = *puVar3;
-            puVar21[3] = uVar7;
-            puVar3 = (undefined8 *)((longlong)puVar21 + lVar22 + 0x20);
-            uVar7 = puVar3[1];
-            puVar21[4] = *puVar3;
-            puVar21[5] = uVar7;
-            puVar3 = (undefined8 *)((longlong)puVar21 + lVar22 + 0x30);
-            uVar7 = puVar3[1];
-            puVar21[6] = *puVar3;
-            puVar21[7] = uVar7;
-            *(undefined1 (*) [16])(puVar21 + 8) =
-                 *(undefined1 (*) [16])((longlong)puVar21 + lVar22 + 0x40);
-            *(undefined4 *)(puVar21 + 10) = *(undefined4 *)((longlong)puVar21 + lVar22 + 0x50);
-            *(undefined4 *)((longlong)puVar21 + 0x54) =
-                 *(undefined4 *)((longlong)puVar21 + lVar22 + 0x54);
-            *(undefined4 *)(puVar21 + 0xb) = *(undefined4 *)((longlong)puVar21 + lVar22 + 0x58);
-            *(undefined4 *)((longlong)puVar21 + 0x5c) =
-                 *(undefined4 *)((longlong)puVar21 + lVar22 + 0x5c);
-            *(undefined1 *)(puVar21 + 0xc) = *(undefined1 *)((longlong)puVar21 + lVar22 + 0x60);
+          if (puVar20 + -2 != (undefined8 *)0x0) {
+            puVar2 = (undefined8 *)((longlong)puVar20 + lVar21 + -0x10);
+            uVar6 = puVar2[1];
+            puVar20[-2] = *puVar2;
+            puVar20[-1] = uVar6;
+            uVar6 = ((undefined8 *)((longlong)puVar20 + lVar21))[1];
+            *puVar20 = *(undefined8 *)((longlong)puVar20 + lVar21);
+            puVar20[1] = uVar6;
+            puVar2 = (undefined8 *)((longlong)puVar20 + lVar21 + 0x10);
+            uVar6 = puVar2[1];
+            puVar20[2] = *puVar2;
+            puVar20[3] = uVar6;
+            puVar2 = (undefined8 *)((longlong)puVar20 + lVar21 + 0x20);
+            uVar6 = puVar2[1];
+            puVar20[4] = *puVar2;
+            puVar20[5] = uVar6;
+            puVar2 = (undefined8 *)((longlong)puVar20 + lVar21 + 0x30);
+            uVar6 = puVar2[1];
+            puVar20[6] = *puVar2;
+            puVar20[7] = uVar6;
+            *(undefined1 (*) [16])(puVar20 + 8) =
+                 *(undefined1 (*) [16])((longlong)puVar20 + lVar21 + 0x40);
+            *(undefined4 *)(puVar20 + 10) = *(undefined4 *)((longlong)puVar20 + lVar21 + 0x50);
+            *(undefined4 *)((longlong)puVar20 + 0x54) =
+                 *(undefined4 *)((longlong)puVar20 + lVar21 + 0x54);
+            *(undefined4 *)(puVar20 + 0xb) = *(undefined4 *)((longlong)puVar20 + lVar21 + 0x58);
+            *(undefined4 *)((longlong)puVar20 + 0x5c) =
+                 *(undefined4 *)((longlong)puVar20 + lVar21 + 0x5c);
+            *(undefined1 *)(puVar20 + 0xc) = *(undefined1 *)((longlong)puVar20 + lVar21 + 0x60);
           }
-          puVar21 = puVar21 + 0x10;
-          lVar23 = lVar23 + -1;
-        } while (lVar23 != 0);
+          puVar20 = puVar20 + 0x10;
+          lVar22 = lVar22 + -1;
+        } while (lVar22 != 0);
       }
-      pBVar26[1].m_buildMode = MVar31;
+      pBVar25[1].m_buildMode = MVar29;
     }
-    phVar16 = local_310;
-    hkcdSimdTree::buildFromAabbs((hkcdSimdTree *)(pBVar26 + 1),pBVar26,local_310);
-    phVar32 = local_300;
+    phVar15 = local_310;
+    hkcdSimdTree::buildFromAabbs((hkcdSimdTree *)(pBVar25 + 1),pBVar25,local_310);
+    phVar30 = local_300;
   }
-  if (phVar17 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar17,"Et");
+  if (phVar16 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar16,"Et");
   }
   if (local_328 != '\0') {
-    phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar17,"TtDisable invalid nodes");
+    phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar16,"TtDisable invalid nodes");
     }
-    auVar8 = g_intVectorConstants[1];
-    pBVar26 = pBVar26 + 1;
-    if ((uVar30 & 1) == 0) {
-      pBVar26 = (BuildContext *)(phVar32 + 1);
+    auVar7 = g_intVectorConstants[1];
+    pBVar25 = pBVar25 + 1;
+    if ((uVar28 & 1) == 0) {
+      pBVar25 = (BuildContext *)(phVar30 + 1);
     }
-    lVar22 = (longlong)*(int *)&((hkPropertyBag *)&pBVar26->m_buildMode)->m_bag;
-    if (1 < lVar22) {
-      lVar22 = lVar22 + -1;
-      lVar23 = 0x80;
+    lVar21 = (longlong)*(int *)&((hkPropertyBag *)&pBVar25->m_buildMode)->m_bag;
+    if (1 < lVar21) {
+      lVar21 = lVar21 + -1;
+      lVar22 = 0x80;
       do {
-        lVar18 = pBVar26->_padding_;
-        auVar33 = vcmpps_avx(*(undefined1 (*) [16])(lVar23 + 0x30 + lVar18),
-                             *(undefined1 (*) [16])(lVar23 + 0x20 + lVar18),1);
-        auVar34 = vcmpps_avx(*(undefined1 (*) [16])(lVar23 + 0x10 + lVar18),
-                             *(undefined1 (*) [16])(lVar23 + lVar18),1);
-        auVar35 = vcmpps_avx(*(undefined1 (*) [16])(lVar23 + 0x50 + lVar18),
-                             *(undefined1 (*) [16])(lVar23 + 0x40 + lVar18),1);
-        auVar33 = vpblendvb_avx(*(undefined1 (*) [16])(lVar23 + 0x60 + lVar18),
-                                (undefined1  [16])auVar8,auVar33 | auVar34 | auVar35);
-        *(undefined1 (*) [16])(lVar23 + 0x60 + lVar18) = auVar33;
-        lVar22 = lVar22 + -1;
-        lVar23 = lVar23 + 0x80;
-      } while (lVar22 != 0);
+        lVar17 = pBVar25->_padding_;
+        auVar31 = vcmpps_avx(*(undefined1 (*) [16])(lVar22 + 0x30 + lVar17),
+                             *(undefined1 (*) [16])(lVar22 + 0x20 + lVar17),1);
+        auVar32 = vcmpps_avx(*(undefined1 (*) [16])(lVar22 + 0x10 + lVar17),
+                             *(undefined1 (*) [16])(lVar22 + lVar17),1);
+        auVar33 = vcmpps_avx(*(undefined1 (*) [16])(lVar22 + 0x50 + lVar17),
+                             *(undefined1 (*) [16])(lVar22 + 0x40 + lVar17),1);
+        auVar31 = vpblendvb_avx(*(undefined1 (*) [16])(lVar22 + 0x60 + lVar17),
+                                (undefined1  [16])auVar7,auVar31 | auVar32 | auVar33);
+        *(undefined1 (*) [16])(lVar22 + 0x60 + lVar17) = auVar31;
+        lVar21 = lVar21 + -1;
+        lVar22 = lVar22 + 0x80;
+      } while (lVar21 != 0);
     }
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar17,"Et");
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar16,"Et");
     }
   }
-  puVar10 = local_2d8;
+  puVar9 = local_2d8;
   *local_2d8 = 0;
-  phVar15 = hkMemHeapAllocator();
+  phVar14 = hkMemHeapAllocator();
   if (-1 < (int)local_304) {
-    hkMemoryAllocator::bufFree2(phVar15,phVar16,0x20,local_304 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar14,phVar15,0x20,local_304 & 0x3fffffff);
   }
   if (local_2d0 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(local_2d0,"Et");
   }
-  return (hkResult)(int)puVar10;
+  return (hkResult)(int)puVar9;
 }
 
 
@@ -794,9 +795,9 @@ hknpExternMeshShapeBuildContext::hknpExternMeshShapeBuildContext
 {
   __m128 *p_Var1;
   longlong lVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  uint numElem;
   
   *(undefined4 *)&this->_padding_ = 1;
   *(undefined2 *)((longlong)&this->_padding_ + 4) = 1;
@@ -813,15 +814,15 @@ hknpExternMeshShapeBuildContext::hknpExternMeshShapeBuildContext
   *(undefined8 *)&(this->m_backBuffer).m_nodes = 0;
   *(undefined4 *)&(this->m_backBuffer).m_nodes.field_0x8 = 0;
   *(undefined4 *)&(this->m_backBuffer).m_nodes.field_0xc = 0x80000000;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_backBuffer).m_nodes.field_0xc & 0x3fffffff;
-  if (uVar4 < 2) {
-    uVar4 = uVar4 * 2;
-    uVar5 = 2;
-    if (2 < uVar4) {
-      uVar5 = uVar4;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_backBuffer).m_nodes.field_0xc & 0x3fffffff;
+  if (uVar3 < 2) {
+    uVar3 = uVar3 * 2;
+    numElem = 2;
+    if (2 < uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_backBuffer,uVar5,0x80);
+    hkArrayUtil::_reserve(mem,&this->m_backBuffer,numElem,0x80);
   }
   *(undefined4 *)&(this->m_backBuffer).m_nodes.field_0x8 = 2;
   p_Var1 = *(__m128 **)&(this->m_backBuffer).m_nodes;

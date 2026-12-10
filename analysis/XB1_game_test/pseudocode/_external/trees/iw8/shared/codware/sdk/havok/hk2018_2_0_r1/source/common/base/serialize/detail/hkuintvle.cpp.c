@@ -2,7 +2,7 @@
 
 // 142BFE720  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkuintvle.cpp:21)
 
-ulong64 __cdecl hkUintVle::read(uchar *param_1,int *param_2)
+ulong64 __cdecl hkUintVle::read(uchar *p,int *nOut)
 
 {
   byte bVar1;
@@ -16,12 +16,12 @@ ulong64 __cdecl hkUintVle::read(uchar *param_1,int *param_2)
   uint uVar9;
   ulonglong uVar10;
   
-  bVar1 = *param_1;
+  bVar1 = *p;
   if (-1 < (char)bVar1) {
-    *param_2 = 1;
+    *nOut = 1;
     return (ulonglong)bVar1;
   }
-  uVar2 = *(ulonglong *)param_1;
+  uVar2 = *(ulonglong *)p;
   uVar4 = (uVar2 & 0xff0000000000) >> 0x18;
   uVar5 = (uVar2 & 0xff00000000) >> 8;
   uVar6 = (uVar2 & 0xff000000) << 8;
@@ -40,36 +40,36 @@ ulong64 __cdecl hkUintVle::read(uchar *param_1,int *param_2)
   case 0x15:
   case 0x16:
   case 0x17:
-    *param_2 = 2;
+    *nOut = 2;
     return (ulonglong)((ushort)(uVar10 >> 0x30) & 0x3fff);
   case 0x18:
   case 0x19:
   case 0x1a:
   case 0x1b:
-    *param_2 = 3;
+    *nOut = 3;
     return (ulonglong)(uVar9 >> 8 & 0x1fffff);
   case 0x1c:
-    *param_2 = 4;
+    *nOut = 4;
     return (ulonglong)(uVar9 & 0x7ffffff);
   case 0x1d:
-    *param_2 = 5;
+    *nOut = 5;
     return uVar10 >> 0x18 & 0x7ffffffff;
   case 0x1e:
-    *param_2 = 8;
+    *nOut = 8;
     return uVar3 | uVar2 << 0x38 & 0x7ffffffffffffff;
   case 0x1f:
     if ((bVar1 & 7) == 0) {
-      *param_2 = 6;
+      *nOut = 6;
       return (uVar4 | uVar5 | uVar6 | uVar7 | uVar8) >> 0x10;
     }
     if ((bVar1 & 7) == 1) {
-      uVar2 = *(ulonglong *)(param_1 + 1);
-      *param_2 = 9;
+      uVar2 = *(ulonglong *)(p + 1);
+      *nOut = 9;
       return uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
              (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
              (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
     }
-    *param_2 = 0;
+    *nOut = 0;
   }
   return 0;
 }
@@ -90,78 +90,78 @@ int __thiscall hkUintVle::numBytesNeeded(hkUintVle *this)
 
 // 142BFE8B0  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkuintvle.cpp:128)
 
-int __thiscall hkUintVle::write(hkUintVle *this,uchar *param_1)
+int __thiscall hkUintVle::write(hkUintVle *this,uchar *p)
 
 {
   ulonglong uVar1;
   
   uVar1 = this->m_i;
   if (uVar1 < 0x80) {
-    *param_1 = (uchar)uVar1;
+    *p = (uchar)uVar1;
     return 1;
   }
   if (uVar1 < 0x4000) {
-    *param_1 = (byte)(uVar1 >> 8) | 0x80;
-    param_1[1] = (uchar)this->m_i;
+    *p = (byte)(uVar1 >> 8) | 0x80;
+    p[1] = (uchar)this->m_i;
     return 2;
   }
   if (uVar1 < 0x200000) {
-    *param_1 = (byte)(uVar1 >> 0x10) | 0xc0;
-    param_1[1] = *(uchar *)((longlong)&this->m_i + 1);
-    param_1[2] = (uchar)this->m_i;
+    *p = (byte)(uVar1 >> 0x10) | 0xc0;
+    p[1] = *(uchar *)((longlong)&this->m_i + 1);
+    p[2] = (uchar)this->m_i;
     return 3;
   }
   if (uVar1 < 0x8000000) {
-    *param_1 = (byte)(uVar1 >> 0x18) | 0xe0;
-    param_1[1] = *(uchar *)((longlong)&this->m_i + 2);
-    param_1[2] = *(uchar *)((longlong)&this->m_i + 1);
-    param_1[3] = (uchar)this->m_i;
+    *p = (byte)(uVar1 >> 0x18) | 0xe0;
+    p[1] = *(uchar *)((longlong)&this->m_i + 2);
+    p[2] = *(uchar *)((longlong)&this->m_i + 1);
+    p[3] = (uchar)this->m_i;
     return 4;
   }
   if (uVar1 < 0x800000000) {
-    *param_1 = (byte)(uVar1 >> 0x20) | 0xe8;
-    param_1[1] = *(uchar *)((longlong)&this->m_i + 3);
-    param_1[2] = *(uchar *)((longlong)&this->m_i + 2);
-    param_1[3] = *(uchar *)((longlong)&this->m_i + 1);
-    param_1[4] = (uchar)this->m_i;
+    *p = (byte)(uVar1 >> 0x20) | 0xe8;
+    p[1] = *(uchar *)((longlong)&this->m_i + 3);
+    p[2] = *(uchar *)((longlong)&this->m_i + 2);
+    p[3] = *(uchar *)((longlong)&this->m_i + 1);
+    p[4] = (uchar)this->m_i;
     return 5;
   }
   if (uVar1 < 0x10000000000) {
-    *param_1 = 0xf8;
-    param_1[1] = *(uchar *)((longlong)&this->m_i + 4);
-    param_1[2] = *(uchar *)((longlong)&this->m_i + 3);
-    param_1[3] = *(uchar *)((longlong)&this->m_i + 2);
-    param_1[4] = *(uchar *)((longlong)&this->m_i + 1);
-    param_1[5] = (uchar)this->m_i;
+    *p = 0xf8;
+    p[1] = *(uchar *)((longlong)&this->m_i + 4);
+    p[2] = *(uchar *)((longlong)&this->m_i + 3);
+    p[3] = *(uchar *)((longlong)&this->m_i + 2);
+    p[4] = *(uchar *)((longlong)&this->m_i + 1);
+    p[5] = (uchar)this->m_i;
     return 6;
   }
   if (uVar1 < 0x800000000000000) {
-    *param_1 = (byte)(uVar1 >> 0x38) | 0xf0;
-    param_1[1] = *(uchar *)((longlong)&this->m_i + 6);
-    param_1[2] = *(uchar *)((longlong)&this->m_i + 5);
-    param_1[3] = *(uchar *)((longlong)&this->m_i + 4);
-    param_1[4] = *(uchar *)((longlong)&this->m_i + 3);
-    param_1[5] = *(uchar *)((longlong)&this->m_i + 2);
-    param_1[6] = *(uchar *)((longlong)&this->m_i + 1);
-    param_1[7] = (uchar)this->m_i;
+    *p = (byte)(uVar1 >> 0x38) | 0xf0;
+    p[1] = *(uchar *)((longlong)&this->m_i + 6);
+    p[2] = *(uchar *)((longlong)&this->m_i + 5);
+    p[3] = *(uchar *)((longlong)&this->m_i + 4);
+    p[4] = *(uchar *)((longlong)&this->m_i + 3);
+    p[5] = *(uchar *)((longlong)&this->m_i + 2);
+    p[6] = *(uchar *)((longlong)&this->m_i + 1);
+    p[7] = (uchar)this->m_i;
     return 8;
   }
-  *param_1 = 0xf9;
-  param_1[1] = *(uchar *)((longlong)&this->m_i + 7);
-  param_1[2] = *(uchar *)((longlong)&this->m_i + 6);
-  param_1[3] = *(uchar *)((longlong)&this->m_i + 5);
-  param_1[4] = *(uchar *)((longlong)&this->m_i + 4);
-  param_1[5] = *(uchar *)((longlong)&this->m_i + 3);
-  param_1[6] = *(uchar *)((longlong)&this->m_i + 2);
-  param_1[7] = *(uchar *)((longlong)&this->m_i + 1);
-  param_1[8] = (uchar)this->m_i;
+  *p = 0xf9;
+  p[1] = *(uchar *)((longlong)&this->m_i + 7);
+  p[2] = *(uchar *)((longlong)&this->m_i + 6);
+  p[3] = *(uchar *)((longlong)&this->m_i + 5);
+  p[4] = *(uchar *)((longlong)&this->m_i + 4);
+  p[5] = *(uchar *)((longlong)&this->m_i + 3);
+  p[6] = *(uchar *)((longlong)&this->m_i + 2);
+  p[7] = *(uchar *)((longlong)&this->m_i + 1);
+  p[8] = (uchar)this->m_i;
   return 9;
 }
 
 
 // 142BFE6D0  encodeSigned  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkuintvle.cpp:210)
 
-hkUintVle __cdecl hkUintVle::encodeSigned(long64 param_1)
+hkUintVle __cdecl hkUintVle::encodeSigned(long64 s)
 
 {
   ulonglong uVar1;
@@ -171,19 +171,19 @@ hkUintVle __cdecl hkUintVle::encodeSigned(long64 param_1)
   if (-1 < in_RDX) {
     uVar1 = in_RDX * 2;
   }
-  *(ulonglong *)param_1 = uVar1;
-  return (hkUintVle)param_1;
+  *(ulonglong *)s = uVar1;
+  return (hkUintVle)s;
 }
 
 
 // 142BFE6B0  decodeSigned  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkuintvle.cpp:227)
 
-long64 __cdecl hkUintVle::decodeSigned(hkUintVle param_1)
+long64 __cdecl hkUintVle::decodeSigned(hkUintVle v)
 
 {
-  if ((param_1.m_i & 1) == 0) {
-    return param_1.m_i >> 1;
+  if ((v.m_i & 1) == 0) {
+    return v.m_i >> 1;
   }
-  return -1 - (param_1.m_i >> 1);
+  return -1 - (v.m_i >> 1);
 }
 

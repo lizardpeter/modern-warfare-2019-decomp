@@ -4,11 +4,11 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgMissileMP * __thiscall CgMissileMP::CgMissileMP(CgMissileMP *this,LocalClientNum_t param_1)
+CgMissileMP * __thiscall CgMissileMP::CgMissileMP(CgMissileMP *this,LocalClientNum_t localClientNum)
 
 {
   BgMissile::BgMissile((BgMissile *)this);
-  *(LocalClientNum_t *)&this->field_0x18 = param_1;
+  *(LocalClientNum_t *)&this->field_0x18 = localClientNum;
   *(undefined ***)this = &_vftable_;
   *(undefined4 *)&this->field_0x1c = 0x10101;
   this->field_0xb = 0;
@@ -26,18 +26,18 @@ CgMissileMP * __thiscall CgMissileMP::CgMissileMP(CgMissileMP *this,LocalClientN
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgMissileMP::ShouldImpactBounceCopySurfaceFlags(CgMissileMP *this,int param_1)
+bool __thiscall CgMissileMP::ShouldImpactBounceCopySurfaceFlags(CgMissileMP *this,int entNum)
 
 {
   centity_t *pcVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetEntity(*(LocalClientNum_t *)&this->field_0x18,param_1);
+  pcVar1 = CG_GetEntity(*(LocalClientNum_t *)&this->field_0x18,entNum);
   if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x54,
@@ -58,8 +58,8 @@ bool __thiscall CgMissileMP::ShouldImpactBounceCopySurfaceFlags(CgMissileMP *thi
 
 void __thiscall
 CgMissileMP::AddMissileTrajectoryEvent
-          (CgMissileMP *this,BgEntityData *param_1,vec3_t *param_2,ushort param_3,
-          scr_string_t param_4)
+          (CgMissileMP *this,BgEntityData *entityData,vec3_t *hitPos,ushort hitEntNum,
+          scr_string_t hitPartName)
 
 {
   bool bVar1;

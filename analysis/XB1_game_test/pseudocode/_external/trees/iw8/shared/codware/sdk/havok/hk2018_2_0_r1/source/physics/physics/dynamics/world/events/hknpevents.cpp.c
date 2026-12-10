@@ -6,14 +6,14 @@
 
 void __thiscall
 hknpBodyExitedBroadPhaseEvent::printCommand
-          (hknpBodyExitedBroadPhaseEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpBodyExitedBroadPhaseEvent *this,hknpWorld *world,hkOstream *out)
 
 {
   uint uVar1;
   hkOstream *this_00;
   
   uVar1 = *(uint *)&this->field_0x8;
-  this_00 = hkOstream::operator<<(param_2,"BodyExitedBroadPhaseEvent id=");
+  this_00 = hkOstream::operator<<(out,"BodyExitedBroadPhaseEvent id=");
   hkOstream::operator<<(this_00,uVar1 & 0xffffff);
   return;
 }
@@ -25,7 +25,7 @@ hknpBodyExitedBroadPhaseEvent::printCommand
 
 void __thiscall
 hknpBinaryBodyDebugEvent::printCommand
-          (hknpBinaryBodyDebugEvent *this,hknpWorld *param_1,hkOstream *param_2)
+          (hknpBinaryBodyDebugEvent *this,hknpWorld *world,hkOstream *out)
 
 {
   uint uVar1;
@@ -34,12 +34,12 @@ hknpBinaryBodyDebugEvent::printCommand
   
   uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
   lVar2 = this->_padding_;
-  phVar3 = hkOstream::operator<<(param_2,"BinaryBodyDebugEvent id[0]=");
+  phVar3 = hkOstream::operator<<(out,"BinaryBodyDebugEvent id[0]=");
   phVar3 = hkOstream::operator<<(phVar3,(uint)lVar2 & 0xffffff);
   phVar3 = hkOstream::operator<<(phVar3,", id[1]=");
   phVar3 = hkOstream::operator<<(phVar3,uVar1 & 0xffffff);
   hkOstream::operator<<(phVar3,": ");
-  hkOstream::operator<<(param_2,this->m_debugText);
+  hkOstream::operator<<(out,this->m_debugText);
   return;
 }
 
@@ -49,18 +49,17 @@ hknpBinaryBodyDebugEvent::printCommand
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpUnaryBodyDebugEvent::printCommand
-          (hknpUnaryBodyDebugEvent *this,hknpWorld *param_1,hkOstream *param_2)
+hknpUnaryBodyDebugEvent::printCommand(hknpUnaryBodyDebugEvent *this,hknpWorld *world,hkOstream *out)
 
 {
   uint uVar1;
   hkOstream *phVar2;
   
   uVar1 = *(uint *)&this->field_0x8;
-  phVar2 = hkOstream::operator<<(param_2,"UnaryBodyDebugEvent id=");
+  phVar2 = hkOstream::operator<<(out,"UnaryBodyDebugEvent id=");
   phVar2 = hkOstream::operator<<(phVar2,uVar1 & 0xffffff);
   hkOstream::operator<<(phVar2,": ");
-  hkOstream::operator<<(param_2,this->m_debugText);
+  hkOstream::operator<<(out,this->m_debugText);
   return;
 }
 

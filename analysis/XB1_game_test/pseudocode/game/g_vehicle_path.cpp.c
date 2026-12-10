@@ -16,30 +16,30 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140D3B730  G_VehiclePath_CopyNode  (game/g_vehicle_path.cpp:303)
 
-void __cdecl G_VehiclePath_CopyNode(VehiclePathNode *param_1,VehiclePathNode *param_2)
+void __cdecl G_VehiclePath_CopyNode(VehiclePathNode *src,VehiclePathNode *dst)
 
 {
-  Scr_SetString(&param_2->name,param_1->name);
-  Scr_SetString(&param_2->target,param_1->target);
-  Scr_SetString(&param_2->script_linkname,param_1->script_linkname);
-  Scr_SetString(&param_2->script_noteworthy,param_1->script_noteworthy);
-  param_2->index = param_1->index;
-  param_2->flags = param_1->flags;
-  param_2->speed = param_1->speed;
-  param_2->lookAhead = param_1->lookAhead;
-  (param_2->origin).v[0] = (param_1->origin).v[0];
-  (param_2->origin).v[1] = (param_1->origin).v[1];
-  (param_2->origin).v[2] = (param_1->origin).v[2];
-  (param_2->dir).v[0] = (param_1->dir).v[0];
-  (param_2->dir).v[1] = (param_1->dir).v[1];
-  (param_2->dir).v[2] = (param_1->dir).v[2];
-  (param_2->angles).v[0] = (param_1->angles).v[0];
-  (param_2->angles).v[1] = (param_1->angles).v[1];
-  (param_2->angles).v[2] = (param_1->angles).v[2];
-  param_2->length = param_1->length;
-  param_2->nextIdx = param_1->nextIdx;
-  param_2->prevIdx = param_1->prevIdx;
-  param_2->notifyIdx = param_1->notifyIdx;
+  Scr_SetString(&dst->name,src->name);
+  Scr_SetString(&dst->target,src->target);
+  Scr_SetString(&dst->script_linkname,src->script_linkname);
+  Scr_SetString(&dst->script_noteworthy,src->script_noteworthy);
+  dst->index = src->index;
+  dst->flags = src->flags;
+  dst->speed = src->speed;
+  dst->lookAhead = src->lookAhead;
+  (dst->origin).v[0] = (src->origin).v[0];
+  (dst->origin).v[1] = (src->origin).v[1];
+  (dst->origin).v[2] = (src->origin).v[2];
+  (dst->dir).v[0] = (src->dir).v[0];
+  (dst->dir).v[1] = (src->dir).v[1];
+  (dst->dir).v[2] = (src->dir).v[2];
+  (dst->angles).v[0] = (src->angles).v[0];
+  (dst->angles).v[1] = (src->angles).v[1];
+  (dst->angles).v[2] = (src->angles).v[2];
+  dst->length = src->length;
+  dst->nextIdx = src->nextIdx;
+  dst->prevIdx = src->prevIdx;
+  dst->notifyIdx = src->notifyIdx;
   return;
 }
 
@@ -47,7 +47,7 @@ void __cdecl G_VehiclePath_CopyNode(VehiclePathNode *param_1,VehiclePathNode *pa
 // 140D3B3A0  G_VehiclePath_CalcNodeSpeed  (game/g_vehicle_path.cpp:390)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-float __cdecl G_VehiclePath_CalcNodeSpeed(int param_1)
+float __cdecl G_VehiclePath_CalcNodeSpeed(int nodeIdx)
 
 {
   short sVar1;
@@ -61,7 +61,7 @@ float __cdecl G_VehiclePath_CalcNodeSpeed(int param_1)
   float fVar9;
   float fVar10;
   
-  lVar2 = (longlong)param_1;
+  lVar2 = (longlong)nodeIdx;
   if ((s_nodes[lVar2].flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x189,
@@ -85,7 +85,7 @@ float __cdecl G_VehiclePath_CalcNodeSpeed(int param_1)
           fVar9 = s_nodes[sVar1].speed;
           fVar6 = fVar5;
           if (((0.0 <= s_nodes[sVar1].speed) ||
-              (sVar1 = s_nodes[sVar1].prevIdx, fVar9 = fVar8, sVar1 < 0)) || (sVar1 == param_1))
+              (sVar1 = s_nodes[sVar1].prevIdx, fVar9 = fVar8, sVar1 < 0)) || (sVar1 == nodeIdx))
           break;
         } while (iVar4 < s_numNodes);
       }
@@ -98,7 +98,7 @@ float __cdecl G_VehiclePath_CalcNodeSpeed(int param_1)
         iVar3 = iVar3 + 1;
         fVar7 = s_nodes[lVar2].speed;
         if (((0.0 <= s_nodes[lVar2].speed) ||
-            (sVar1 = s_nodes[lVar2].nextIdx, fVar7 = fVar8, sVar1 < 0)) || (sVar1 == param_1))
+            (sVar1 = s_nodes[lVar2].nextIdx, fVar7 = fVar8, sVar1 < 0)) || (sVar1 == nodeIdx))
         break;
         fVar10 = fVar10 + s_nodes[lVar2].length;
         lVar2 = (longlong)sVar1;
@@ -125,7 +125,7 @@ float __cdecl G_VehiclePath_CalcNodeSpeed(int param_1)
 // 140D3B1B0  G_VehiclePath_CalcNodeLookAhead  (game/g_vehicle_path.cpp:496)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-float __cdecl G_VehiclePath_CalcNodeLookAhead(int param_1)
+float __cdecl G_VehiclePath_CalcNodeLookAhead(int nodeIdx)
 
 {
   short sVar1;
@@ -139,7 +139,7 @@ float __cdecl G_VehiclePath_CalcNodeLookAhead(int param_1)
   float fVar9;
   float fVar10;
   
-  lVar2 = (longlong)param_1;
+  lVar2 = (longlong)nodeIdx;
   if ((s_nodes[lVar2].flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",499,
@@ -163,7 +163,7 @@ float __cdecl G_VehiclePath_CalcNodeLookAhead(int param_1)
           fVar9 = s_nodes[sVar1].lookAhead;
           fVar6 = fVar5;
           if (((0.0 < s_nodes[sVar1].lookAhead) ||
-              (sVar1 = s_nodes[sVar1].prevIdx, fVar9 = fVar8, sVar1 < 0)) || (sVar1 == param_1))
+              (sVar1 = s_nodes[sVar1].prevIdx, fVar9 = fVar8, sVar1 < 0)) || (sVar1 == nodeIdx))
           break;
         } while (iVar4 < s_numNodes);
       }
@@ -176,7 +176,7 @@ float __cdecl G_VehiclePath_CalcNodeLookAhead(int param_1)
         iVar3 = iVar3 + 1;
         fVar7 = s_nodes[lVar2].lookAhead;
         if (((0.0 < s_nodes[lVar2].lookAhead) ||
-            (sVar1 = s_nodes[lVar2].nextIdx, fVar7 = fVar8, sVar1 < 0)) || (sVar1 == param_1))
+            (sVar1 = s_nodes[lVar2].nextIdx, fVar7 = fVar8, sVar1 < 0)) || (sVar1 == nodeIdx))
         break;
         fVar10 = fVar10 + s_nodes[lVar2].length;
         lVar2 = (longlong)sVar1;
@@ -204,7 +204,7 @@ float __cdecl G_VehiclePath_CalcNodeLookAhead(int param_1)
 // global s_invalidAngles 147928f90 HighGlobal partialunion (4)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-void __cdecl G_VehiclePath_CalcNodeAngles(int param_1,vec3_t *param_2)
+void __cdecl G_VehiclePath_CalcNodeAngles(int nodeIdx,vec3_t *outAngles)
 
 {
   short sVar1;
@@ -228,7 +228,7 @@ void __cdecl G_VehiclePath_CalcNodeAngles(int param_1,vec3_t *param_2)
   undefined4 uVar19;
   undefined4 uVar20;
   
-  lVar6 = (longlong)param_1;
+  lVar6 = (longlong)nodeIdx;
   if ((s_nodes[lVar6].flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x25a,
@@ -237,9 +237,9 @@ void __cdecl G_VehiclePath_CalcNodeAngles(int param_1,vec3_t *param_2)
   if (((s_nodes[lVar6].angles.v[0] != s_invalidAngles.v[0]) ||
       (s_invalidAngles.v[1] != s_nodes[lVar6].angles.v[1])) ||
      (s_invalidAngles.v[2] != s_nodes[lVar6].angles.v[2])) {
-    param_2->v[0] = s_nodes[lVar6].angles.v[0];
-    param_2->v[1] = s_nodes[lVar6].angles.v[1];
-    param_2->v[2] = s_nodes[lVar6].angles.v[2];
+    outAngles->v[0] = s_nodes[lVar6].angles.v[0];
+    outAngles->v[1] = s_nodes[lVar6].angles.v[1];
+    outAngles->v[2] = s_nodes[lVar6].angles.v[2];
     return;
   }
   sVar1 = s_nodes[lVar6].prevIdx;
@@ -259,7 +259,7 @@ void __cdecl G_VehiclePath_CalcNodeAngles(int param_1,vec3_t *param_2)
          ((s_invalidAngles.v[1] != s_nodes[sVar1].angles.v[1] ||
           (s_invalidAngles.v[2] != s_nodes[sVar1].angles.v[2])))) break;
       sVar1 = s_nodes[sVar1].prevIdx;
-      if (((sVar1 < 0) || (sVar1 == param_1)) || (s_numNodes <= iVar7)) goto LAB_140d3ae78;
+      if (((sVar1 < 0) || (sVar1 == nodeIdx)) || (s_numNodes <= iVar7)) goto LAB_140d3ae78;
     }
     uVar19 = s_nodes[sVar1].angles.v[1];
     uVar20 = s_nodes[sVar1].angles.v[2];
@@ -276,7 +276,7 @@ LAB_140d3ae78:
           (s_invalidAngles.v[1] != s_nodes[lVar6].angles.v[1])) ||
          (s_invalidAngles.v[2] != s_nodes[lVar6].angles.v[2])) break;
       sVar1 = s_nodes[lVar6].nextIdx;
-      if ((sVar1 < 0) || (sVar1 == param_1)) goto LAB_140d3aeee;
+      if ((sVar1 < 0) || (sVar1 == nodeIdx)) goto LAB_140d3aeee;
       fVar15 = fVar15 + s_nodes[lVar6].length;
       lVar6 = (longlong)sVar1;
       if (s_numNodes <= iVar5) goto LAB_140d3aeee;
@@ -293,17 +293,17 @@ LAB_140d3aeee:
     goto LAB_140d3afd8;
     if (((float)uVar18 == s_invalidAngles.v[0]) &&
        (((float)uVar19 == s_invalidAngles.v[1] && ((float)uVar20 == s_invalidAngles.v[2])))) {
-      param_2->v[0] = (float)uVar8;
-      param_2->v[1] = (float)uVar12;
-      param_2->v[2] = (float)uVar17;
+      outAngles->v[0] = (float)uVar8;
+      outAngles->v[1] = (float)uVar12;
+      outAngles->v[2] = (float)uVar17;
       return;
     }
   }
   if ((((float)uVar8 == s_invalidAngles.v[0]) && ((float)uVar12 == s_invalidAngles.v[1])) &&
      ((float)uVar17 == s_invalidAngles.v[2])) {
-    param_2->v[0] = (float)uVar18;
-    param_2->v[1] = (float)uVar19;
-    param_2->v[2] = (float)uVar20;
+    outAngles->v[0] = (float)uVar18;
+    outAngles->v[1] = (float)uVar19;
+    outAngles->v[2] = (float)uVar20;
     return;
   }
   if (0.0 < fVar15 + fVar16) {
@@ -316,26 +316,26 @@ LAB_140d3aeee:
     auVar14._0_12_ = ZEXT812(0);
     auVar14._12_4_ = 0;
     auVar2 = vroundss_avx(auVar14,auVar11,1);
-    param_2->v[0] = (fVar13 - auVar2._0_4_) * 360.0 * fVar16 + (float)uVar18;
+    outAngles->v[0] = (fVar13 - auVar2._0_4_) * 360.0 * fVar16 + (float)uVar18;
     auVar3._8_8_ = 0;
     auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     fVar13 = ((float)uVar12 - (float)uVar19) * 0.0027777778;
     auVar9._4_12_ = SUB1612(auVar3 << 0x40,4);
     auVar9._0_4_ = fVar13 + 0.5;
     auVar2 = vroundss_avx(auVar14,auVar9,1);
-    param_2->v[1] = (fVar13 - auVar2._0_4_) * 360.0 * fVar16 + (float)uVar19;
+    outAngles->v[1] = (fVar13 - auVar2._0_4_) * 360.0 * fVar16 + (float)uVar19;
     fVar13 = ((float)uVar17 - (float)uVar20) * 0.0027777778;
     auVar4._8_8_ = 0;
     auVar4._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     auVar10._4_12_ = SUB1612(auVar4 << 0x40,4);
     auVar10._0_4_ = fVar13 + 0.5;
     auVar2 = vroundss_avx(auVar14,auVar10,1);
-    param_2->v[2] = (fVar13 - auVar2._0_4_) * 360.0 * fVar16 + (float)uVar20;
+    outAngles->v[2] = (fVar13 - auVar2._0_4_) * 360.0 * fVar16 + (float)uVar20;
     return;
   }
 LAB_140d3afd8:
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
+  *(undefined8 *)outAngles = 0;
+  outAngles->v[2] = 0.0;
   return;
 }
 
@@ -365,23 +365,23 @@ void __cdecl G_VehiclePath_Init(void)
 void __cdecl G_VehiclePath_Free(void)
 
 {
-  scrContext_t *psVar1;
-  scr_string_t *psVar2;
-  int iVar3;
+  scrContext_t *scrContext;
+  scr_string_t *to;
+  int iVar1;
   
-  psVar1 = ScriptContext_Server();
-  iVar3 = 0;
+  scrContext = ScriptContext_Server();
+  iVar1 = 0;
   if (0 < s_numNodes) {
-    psVar2 = &s_nodes[0].target;
+    to = &s_nodes[0].target;
     do {
-      Scr_FreeEntityNum(psVar1,(int)*(short *)(psVar2 + 3),ENTITY_CLASS_VEHICLENODE);
-      Scr_SetString((scr_string_t *)(psVar2 + -1),0);
-      Scr_SetString(psVar2,0);
-      Scr_SetString(psVar2 + 1,0);
-      Scr_SetString(psVar2 + 2,0);
-      iVar3 = iVar3 + 1;
-      psVar2 = psVar2 + 0x13;
-    } while (iVar3 < s_numNodes);
+      Scr_FreeEntityNum(scrContext,(int)*(short *)(to + 3),ENTITY_CLASS_VEHICLENODE);
+      Scr_SetString((scr_string_t *)(to + -1),0);
+      Scr_SetString(to,0);
+      Scr_SetString(to + 1,0);
+      Scr_SetString(to + 2,0);
+      iVar1 = iVar1 + 1;
+      to = to + 0x13;
+    } while (iVar1 < s_numNodes);
   }
   s_numNodes = 0;
   return;
@@ -603,10 +603,10 @@ LAB_140d3f657:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_VehiclePath_DebugLine(vec3_t *param_1,vec3_t *param_2,bool param_3)
+void __cdecl G_VehiclePath_DebugLine(vec3_t *start,vec3_t *end,bool mainPath)
 
 {
-  vec4_t *pvVar1;
+  vec4_t *color;
   undefined1 auStack_58 [32];
   vec4_t local_38;
   vec4_t local_28;
@@ -615,13 +615,13 @@ void __cdecl G_VehiclePath_DebugLine(vec3_t *param_1,vec3_t *param_2,bool param_
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   local_38._0_8_ = 0x3f800000;
   local_38._8_8_ = 0x3f80000000000000;
-  pvVar1 = &local_38;
-  if (!param_3) {
-    pvVar1 = &local_28;
+  color = &local_38;
+  if (!mainPath) {
+    color = &local_28;
   }
   local_28._0_8_ = 0x3f800000;
   local_28._8_8_ = 0x3f8000003f800000;
-  G_DebugLine(param_1,param_2,pvVar1,1);
+  G_DebugLine(start,end,color,1);
   return;
 }
 
@@ -635,7 +635,7 @@ void __cdecl G_VehiclePath_DebugLine(vec3_t *param_1,vec3_t *param_2,bool param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_VehiclePath_PathDebugLine(vec3_t *param_1,vec3_t *param_2,int param_3)
+void __cdecl G_VehiclePath_PathDebugLine(vec3_t *start,vec3_t *end,int forceDraw)
 
 {
   undefined1 auVar1 [16];
@@ -649,9 +649,9 @@ void __cdecl G_VehiclePath_PathDebugLine(vec3_t *param_1,vec3_t *param_2,int par
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_98;
-  fVar4 = param_2->v[1] - param_1->v[1];
-  fVar6 = param_2->v[2] - param_1->v[2];
-  fVar5 = param_2->v[0] - param_1->v[0];
+  fVar4 = end->v[1] - start->v[1];
+  fVar6 = end->v[2] - start->v[2];
+  fVar5 = end->v[0] - start->v[0];
   auVar3 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6));
   auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar3,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -660,34 +660,35 @@ void __cdecl G_VehiclePath_PathDebugLine(vec3_t *param_1,vec3_t *param_2,int par
   fVar4 = fVar4 * fVar2;
   fVar6 = fVar6 * fVar2;
   if (s_newDebugLine == 0) {
-    if ((fVar4 * s_dir.v[1] + fVar5 * s_dir.v[0] + fVar6 * s_dir.v[2] < 0.9999) || (param_3 != 0)) {
+    if ((fVar4 * s_dir.v[1] + fVar5 * s_dir.v[0] + fVar6 * s_dir.v[2] < 0.9999) || (forceDraw != 0))
+    {
       local_78._0_8_ = 0x3f800000;
       local_78._8_8_ = 0x3f80000000000000;
       G_DebugLine(&s_start,&s_end,&local_78,1);
-      s_start.v[0] = param_1->v[0];
-      s_start.v[1] = param_1->v[1];
-      s_start.v[2] = param_1->v[2];
-      s_end.v[0] = param_2->v[0];
-      s_end.v[1] = param_2->v[1];
-      s_end.v[2] = param_2->v[2];
+      s_start.v[0] = start->v[0];
+      s_start.v[1] = start->v[1];
+      s_start.v[2] = start->v[2];
+      s_end.v[0] = end->v[0];
+      s_end.v[1] = end->v[1];
+      s_end.v[2] = end->v[2];
       s_dir.v[0] = fVar5;
       s_dir.v[1] = fVar4;
       s_dir.v[2] = fVar6;
     }
     else {
-      s_end.v[1] = param_2->v[1];
-      s_end.v[2] = param_2->v[2];
-      s_end.v[0] = param_2->v[0];
+      s_end.v[1] = end->v[1];
+      s_end.v[2] = end->v[2];
+      s_end.v[0] = end->v[0];
     }
   }
   else {
-    s_start.v[1] = param_1->v[1];
-    s_start.v[2] = param_1->v[2];
-    s_end.v[0] = param_2->v[0];
-    s_end.v[1] = param_2->v[1];
-    s_end.v[2] = param_2->v[2];
+    s_start.v[1] = start->v[1];
+    s_start.v[2] = start->v[2];
+    s_end.v[0] = end->v[0];
+    s_end.v[1] = end->v[1];
+    s_end.v[2] = end->v[2];
     s_newDebugLine = 0;
-    s_start.v[0] = param_1->v[0];
+    s_start.v[0] = start->v[0];
     s_dir.v[0] = fVar5;
     s_dir.v[1] = fVar4;
     s_dir.v[2] = fVar6;
@@ -698,7 +699,7 @@ void __cdecl G_VehiclePath_PathDebugLine(vec3_t *param_1,vec3_t *param_2,int par
 
 // 140D3B930  G_VehiclePath_DebugArrow  (game/g_vehicle_path.cpp:1008)
 
-void __cdecl G_VehiclePath_DebugArrow(vec3_t *param_1,vec3_t *param_2)
+void __cdecl G_VehiclePath_DebugArrow(vec3_t *pos,vec3_t *angles)
 
 {
   return;
@@ -741,7 +742,7 @@ void __cdecl G_VehiclePath_DebugArrow(vec3_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehiclePath_DrawPath(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_DrawPath(VehiclePathPos *vpp)
 
 {
   ushort uVar1;
@@ -753,18 +754,18 @@ void __cdecl G_VehiclePath_DrawPath(VehiclePathPos *param_1)
   ulonglong uVar7;
   ulonglong uVar8;
   int iVar9;
-  vec4_t *pvVar10;
-  int iVar11;
+  vec4_t *color;
+  int iVar10;
+  short sVar11;
   short sVar12;
-  short sVar13;
-  bool bVar14;
+  bool bVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  undefined4 uVar18;
+  undefined1 auVar16 [16];
+  undefined4 uVar17;
+  float fVar18;
   float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_328 [32];
   vec4_t local_2e0;
   undefined4 local_2d0;
@@ -777,105 +778,102 @@ void __cdecl G_VehiclePath_DrawPath(VehiclePathPos *param_1)
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_328;
-  local_298.switchNode[1].length = param_1->switchNode[1].length;
-  local_298.switchNode[1].nextIdx = param_1->switchNode[1].nextIdx;
-  local_298.switchNode[1].prevIdx = param_1->switchNode[1].prevIdx;
-  local_298.nodeIdx = param_1->nodeIdx;
-  local_298.flags = param_1->flags;
-  local_298.frac = param_1->frac;
-  local_298.speed = param_1->speed;
-  local_298.speedOverride = param_1->speedOverride;
-  local_298._16_8_ = *(undefined8 *)&param_1->lookAhead;
-  local_298.origin._4_8_ = *(undefined8 *)((longlong)&param_1->origin + 4);
-  local_298.switchNode[0]._60_8_ = *(undefined8 *)((longlong)&param_1->switchNode[0].angles + 8);
-  local_298.switchNode[0].nextIdx = param_1->switchNode[0].nextIdx;
-  local_298.switchNode[0].prevIdx = param_1->switchNode[0].prevIdx;
-  local_298.switchNode[0].notifyIdx = param_1->switchNode[0].notifyIdx;
-  local_298.switchNode[0]._74_2_ = *(undefined2 *)&param_1->switchNode[0].field_0x4a;
-  local_298.switchNode[1].name = param_1->switchNode[1].name;
-  local_298.switchNode[1].target = param_1->switchNode[1].target;
-  local_298.switchNode[1].script_linkname = param_1->switchNode[1].script_linkname;
-  local_298.switchNode[1].script_noteworthy = param_1->switchNode[1].script_noteworthy;
-  local_298.angles._0_8_ = *(undefined8 *)&param_1->angles;
-  local_298._40_8_ = *(undefined8 *)((longlong)&param_1->angles + 8);
-  local_298.lookPos._4_8_ = *(undefined8 *)((longlong)&param_1->lookPos + 4);
-  local_298.driftOffset._0_8_ = *(undefined8 *)&param_1->driftOffset;
-  local_298._64_8_ = *(undefined8 *)((longlong)&param_1->driftOffset + 8);
-  local_298.switchNode[0].target = param_1->switchNode[0].target;
-  local_298.switchNode[0].script_linkname = param_1->switchNode[0].script_linkname;
-  local_298.switchNode[0].script_noteworthy = param_1->switchNode[0].script_noteworthy;
-  local_298.switchNode[0].index = param_1->switchNode[0].index;
-  local_298.switchNode[0].flags = param_1->switchNode[0].flags;
-  local_298.switchNode[0].speed = param_1->switchNode[0].speed;
-  local_298.switchNode[0].lookAhead = param_1->switchNode[0].lookAhead;
-  local_298.switchNode[0].origin._0_8_ = *(undefined8 *)&param_1->switchNode[0].origin;
-  local_298.switchNode[0]._36_8_ = *(undefined8 *)((longlong)&param_1->switchNode[0].origin + 8);
-  local_298.switchNode[0].dir._4_8_ = *(undefined8 *)((longlong)&param_1->switchNode[0].dir + 4);
-  local_298.switchNode[0].angles._0_8_ = *(undefined8 *)&param_1->switchNode[0].angles;
-  local_1b8.nodeIdx = param_1->nodeIdx;
-  local_1b8.flags = param_1->flags;
-  local_1b8.frac = param_1->frac;
-  local_1b8.speed = param_1->speed;
-  local_1b8.speedOverride = param_1->speedOverride;
-  local_1b8._16_8_ = *(undefined8 *)&param_1->lookAhead;
-  local_1b8.origin._4_8_ = *(undefined8 *)((longlong)&param_1->origin + 4);
-  fVar21 = 0.001;
-  local_298.switchNode[1].index = param_1->switchNode[1].index;
-  local_298.switchNode[1].flags = param_1->switchNode[1].flags;
-  local_298.switchNode[1].speed = param_1->switchNode[1].speed;
-  local_298.switchNode[1]._24_8_ = *(undefined8 *)&param_1->switchNode[1].lookAhead;
-  local_298.switchNode[1].origin._4_8_ =
-       *(undefined8 *)((longlong)&param_1->switchNode[1].origin + 4);
-  local_298.switchNode[1].dir._0_8_ = *(undefined8 *)&param_1->switchNode[1].dir;
-  sVar13 = -1;
-  local_298.switchNode[1]._48_8_ = *(undefined8 *)((longlong)&param_1->switchNode[1].dir + 8);
-  local_298.switchNode[1].angles._4_8_ =
-       *(undefined8 *)((longlong)&param_1->switchNode[1].angles + 4);
-  bVar3 = false;
-  iVar11 = 0;
-  iVar9 = 0;
-  local_298.switchNode[1].notifyIdx = param_1->switchNode[1].notifyIdx;
-  local_298.switchNode[1]._74_2_ = *(undefined2 *)&param_1->switchNode[1].field_0x4a;
+  local_298.switchNode[1].length = vpp->switchNode[1].length;
+  local_298.switchNode[1].nextIdx = vpp->switchNode[1].nextIdx;
+  local_298.switchNode[1].prevIdx = vpp->switchNode[1].prevIdx;
+  local_298.nodeIdx = vpp->nodeIdx;
+  local_298.flags = vpp->flags;
+  local_298.frac = vpp->frac;
+  local_298.speed = vpp->speed;
+  local_298.speedOverride = vpp->speedOverride;
+  local_298._16_8_ = *(undefined8 *)&vpp->lookAhead;
+  local_298.origin._4_8_ = *(undefined8 *)((longlong)&vpp->origin + 4);
+  local_298.switchNode[0]._60_8_ = *(undefined8 *)((longlong)&vpp->switchNode[0].angles + 8);
+  local_298.switchNode[0].nextIdx = vpp->switchNode[0].nextIdx;
+  local_298.switchNode[0].prevIdx = vpp->switchNode[0].prevIdx;
+  local_298.switchNode[0].notifyIdx = vpp->switchNode[0].notifyIdx;
+  local_298.switchNode[0]._74_2_ = *(undefined2 *)&vpp->switchNode[0].field_0x4a;
+  local_298.switchNode[1].name = vpp->switchNode[1].name;
+  local_298.switchNode[1].target = vpp->switchNode[1].target;
+  local_298.switchNode[1].script_linkname = vpp->switchNode[1].script_linkname;
+  local_298.switchNode[1].script_noteworthy = vpp->switchNode[1].script_noteworthy;
+  local_298.angles._0_8_ = *(undefined8 *)&vpp->angles;
+  local_298._40_8_ = *(undefined8 *)((longlong)&vpp->angles + 8);
+  local_298.lookPos._4_8_ = *(undefined8 *)((longlong)&vpp->lookPos + 4);
+  local_298.driftOffset._0_8_ = *(undefined8 *)&vpp->driftOffset;
+  local_298._64_8_ = *(undefined8 *)((longlong)&vpp->driftOffset + 8);
+  local_298.switchNode[0].target = vpp->switchNode[0].target;
+  local_298.switchNode[0].script_linkname = vpp->switchNode[0].script_linkname;
+  local_298.switchNode[0].script_noteworthy = vpp->switchNode[0].script_noteworthy;
+  local_298.switchNode[0].index = vpp->switchNode[0].index;
+  local_298.switchNode[0].flags = vpp->switchNode[0].flags;
+  local_298.switchNode[0].speed = vpp->switchNode[0].speed;
+  local_298.switchNode[0].lookAhead = vpp->switchNode[0].lookAhead;
+  local_298.switchNode[0].origin._0_8_ = *(undefined8 *)&vpp->switchNode[0].origin;
+  local_298.switchNode[0]._36_8_ = *(undefined8 *)((longlong)&vpp->switchNode[0].origin + 8);
+  local_298.switchNode[0].dir._4_8_ = *(undefined8 *)((longlong)&vpp->switchNode[0].dir + 4);
+  local_298.switchNode[0].angles._0_8_ = *(undefined8 *)&vpp->switchNode[0].angles;
+  local_1b8.nodeIdx = vpp->nodeIdx;
+  local_1b8.flags = vpp->flags;
+  local_1b8.frac = vpp->frac;
+  local_1b8.speed = vpp->speed;
+  local_1b8.speedOverride = vpp->speedOverride;
+  local_1b8._16_8_ = *(undefined8 *)&vpp->lookAhead;
+  local_1b8.origin._4_8_ = *(undefined8 *)((longlong)&vpp->origin + 4);
+  fVar20 = 0.001;
+  local_298.switchNode[1].index = vpp->switchNode[1].index;
+  local_298.switchNode[1].flags = vpp->switchNode[1].flags;
+  local_298.switchNode[1].speed = vpp->switchNode[1].speed;
+  local_298.switchNode[1]._24_8_ = *(undefined8 *)&vpp->switchNode[1].lookAhead;
+  local_298.switchNode[1].origin._4_8_ = *(undefined8 *)((longlong)&vpp->switchNode[1].origin + 4);
+  local_298.switchNode[1].dir._0_8_ = *(undefined8 *)&vpp->switchNode[1].dir;
   sVar12 = -1;
-  local_1b8.switchNode[1].length = param_1->switchNode[1].length;
-  local_1b8.switchNode[1].nextIdx = param_1->switchNode[1].nextIdx;
-  local_1b8.switchNode[1].prevIdx = param_1->switchNode[1].prevIdx;
-  local_1b8.angles._0_8_ = *(undefined8 *)&param_1->angles;
-  local_1b8._40_8_ = *(undefined8 *)((longlong)&param_1->angles + 8);
-  local_1b8.lookPos._4_8_ = *(undefined8 *)((longlong)&param_1->lookPos + 4);
-  local_1b8.driftOffset._0_8_ = *(undefined8 *)&param_1->driftOffset;
-  local_1b8._64_8_ = *(undefined8 *)((longlong)&param_1->driftOffset + 8);
-  local_1b8.switchNode[0].target = param_1->switchNode[0].target;
-  local_1b8.switchNode[0].script_linkname = param_1->switchNode[0].script_linkname;
-  local_1b8.switchNode[0].script_noteworthy = param_1->switchNode[0].script_noteworthy;
-  local_1b8.switchNode[0].index = param_1->switchNode[0].index;
-  local_1b8.switchNode[0].flags = param_1->switchNode[0].flags;
-  local_1b8.switchNode[0].speed = param_1->switchNode[0].speed;
-  local_1b8.switchNode[0].lookAhead = param_1->switchNode[0].lookAhead;
-  local_1b8.switchNode[0].origin._0_8_ = *(undefined8 *)&param_1->switchNode[0].origin;
-  local_1b8.switchNode[0]._36_8_ = *(undefined8 *)((longlong)&param_1->switchNode[0].origin + 8);
-  local_1b8.switchNode[0].dir._4_8_ = *(undefined8 *)((longlong)&param_1->switchNode[0].dir + 4);
-  local_1b8.switchNode[0].angles._0_8_ = *(undefined8 *)&param_1->switchNode[0].angles;
-  local_1b8.switchNode[0]._60_8_ = *(undefined8 *)((longlong)&param_1->switchNode[0].angles + 8);
-  local_1b8.switchNode[0].nextIdx = param_1->switchNode[0].nextIdx;
-  local_1b8.switchNode[0].prevIdx = param_1->switchNode[0].prevIdx;
-  local_1b8.switchNode[0].notifyIdx = param_1->switchNode[0].notifyIdx;
-  local_1b8.switchNode[0]._74_2_ = *(undefined2 *)&param_1->switchNode[0].field_0x4a;
-  local_1b8.switchNode[1].name = param_1->switchNode[1].name;
-  local_1b8.switchNode[1].target = param_1->switchNode[1].target;
-  local_1b8.switchNode[1].script_linkname = param_1->switchNode[1].script_linkname;
-  local_1b8.switchNode[1].script_noteworthy = param_1->switchNode[1].script_noteworthy;
-  local_1b8.switchNode[1].index = param_1->switchNode[1].index;
-  local_1b8.switchNode[1].flags = param_1->switchNode[1].flags;
-  local_1b8.switchNode[1].speed = param_1->switchNode[1].speed;
-  local_1b8.switchNode[1]._24_8_ = *(undefined8 *)&param_1->switchNode[1].lookAhead;
-  local_1b8.switchNode[1].origin._4_8_ =
-       *(undefined8 *)((longlong)&param_1->switchNode[1].origin + 4);
-  local_1b8.switchNode[1].dir._0_8_ = *(undefined8 *)&param_1->switchNode[1].dir;
-  local_1b8.switchNode[1].notifyIdx = param_1->switchNode[1].notifyIdx;
-  local_1b8.switchNode[1]._74_2_ = *(undefined2 *)&param_1->switchNode[1].field_0x4a;
+  local_298.switchNode[1]._48_8_ = *(undefined8 *)((longlong)&vpp->switchNode[1].dir + 8);
+  local_298.switchNode[1].angles._4_8_ = *(undefined8 *)((longlong)&vpp->switchNode[1].angles + 4);
+  bVar3 = false;
+  iVar10 = 0;
+  iVar9 = 0;
+  local_298.switchNode[1].notifyIdx = vpp->switchNode[1].notifyIdx;
+  local_298.switchNode[1]._74_2_ = *(undefined2 *)&vpp->switchNode[1].field_0x4a;
+  sVar11 = -1;
+  local_1b8.switchNode[1].length = vpp->switchNode[1].length;
+  local_1b8.switchNode[1].nextIdx = vpp->switchNode[1].nextIdx;
+  local_1b8.switchNode[1].prevIdx = vpp->switchNode[1].prevIdx;
+  local_1b8.angles._0_8_ = *(undefined8 *)&vpp->angles;
+  local_1b8._40_8_ = *(undefined8 *)((longlong)&vpp->angles + 8);
+  local_1b8.lookPos._4_8_ = *(undefined8 *)((longlong)&vpp->lookPos + 4);
+  local_1b8.driftOffset._0_8_ = *(undefined8 *)&vpp->driftOffset;
+  local_1b8._64_8_ = *(undefined8 *)((longlong)&vpp->driftOffset + 8);
+  local_1b8.switchNode[0].target = vpp->switchNode[0].target;
+  local_1b8.switchNode[0].script_linkname = vpp->switchNode[0].script_linkname;
+  local_1b8.switchNode[0].script_noteworthy = vpp->switchNode[0].script_noteworthy;
+  local_1b8.switchNode[0].index = vpp->switchNode[0].index;
+  local_1b8.switchNode[0].flags = vpp->switchNode[0].flags;
+  local_1b8.switchNode[0].speed = vpp->switchNode[0].speed;
+  local_1b8.switchNode[0].lookAhead = vpp->switchNode[0].lookAhead;
+  local_1b8.switchNode[0].origin._0_8_ = *(undefined8 *)&vpp->switchNode[0].origin;
+  local_1b8.switchNode[0]._36_8_ = *(undefined8 *)((longlong)&vpp->switchNode[0].origin + 8);
+  local_1b8.switchNode[0].dir._4_8_ = *(undefined8 *)((longlong)&vpp->switchNode[0].dir + 4);
+  local_1b8.switchNode[0].angles._0_8_ = *(undefined8 *)&vpp->switchNode[0].angles;
+  local_1b8.switchNode[0]._60_8_ = *(undefined8 *)((longlong)&vpp->switchNode[0].angles + 8);
+  local_1b8.switchNode[0].nextIdx = vpp->switchNode[0].nextIdx;
+  local_1b8.switchNode[0].prevIdx = vpp->switchNode[0].prevIdx;
+  local_1b8.switchNode[0].notifyIdx = vpp->switchNode[0].notifyIdx;
+  local_1b8.switchNode[0]._74_2_ = *(undefined2 *)&vpp->switchNode[0].field_0x4a;
+  local_1b8.switchNode[1].name = vpp->switchNode[1].name;
+  local_1b8.switchNode[1].target = vpp->switchNode[1].target;
+  local_1b8.switchNode[1].script_linkname = vpp->switchNode[1].script_linkname;
+  local_1b8.switchNode[1].script_noteworthy = vpp->switchNode[1].script_noteworthy;
+  local_1b8.switchNode[1].index = vpp->switchNode[1].index;
+  local_1b8.switchNode[1].flags = vpp->switchNode[1].flags;
+  local_1b8.switchNode[1].speed = vpp->switchNode[1].speed;
+  local_1b8.switchNode[1]._24_8_ = *(undefined8 *)&vpp->switchNode[1].lookAhead;
+  local_1b8.switchNode[1].origin._4_8_ = *(undefined8 *)((longlong)&vpp->switchNode[1].origin + 4);
+  local_1b8.switchNode[1].dir._0_8_ = *(undefined8 *)&vpp->switchNode[1].dir;
+  local_1b8.switchNode[1].notifyIdx = vpp->switchNode[1].notifyIdx;
+  local_1b8.switchNode[1]._74_2_ = *(undefined2 *)&vpp->switchNode[1].field_0x4a;
   s_newDebugLine = 1;
-  uVar18 = s_end.v[0];
+  uVar17 = s_end.v[0];
   uVar4 = s_end.v[1];
   uVar5 = s_end.v[2];
   local_1b8.switchNode[1]._48_8_ = local_298.switchNode[1]._48_8_;
@@ -884,13 +882,13 @@ LAB_140d3c1f0:
   do {
     s_end.v[2] = (float)uVar5;
     s_end.v[1] = (float)uVar4;
-    s_end.v[0] = (float)uVar18;
-    iVar11 = iVar11 + 1;
-    if (50000 < iVar11) {
+    s_end.v[0] = (float)uVar17;
+    iVar10 = iVar10 + 1;
+    if (50000 < iVar10) {
       Com_PrintWarning(0x10,"WARNING: Invalid vehicle path.  Possible infinite loop\n");
       goto LAB_140d3c5c9;
     }
-    bVar14 = local_298.nodeIdx != param_1->nodeIdx;
+    bVar13 = local_298.nodeIdx != vpp->nodeIdx;
     local_298.nodeIdx = local_1b8.nodeIdx;
     local_298.flags = local_1b8.flags;
     local_298.frac = local_1b8.frac;
@@ -929,8 +927,8 @@ LAB_140d3c1f0:
     local_298.switchNode[1]._24_8_ = local_1b8.switchNode[1]._24_8_;
     local_298.switchNode[1].origin._4_8_ = local_1b8.switchNode[1].origin._4_8_;
     local_298.switchNode[1].dir._0_8_ = local_1b8.switchNode[1].dir._0_8_;
-    if (bVar14) {
-      sVar13 = param_1->nodeIdx;
+    if (bVar13) {
+      sVar12 = vpp->nodeIdx;
     }
     local_298.switchNode[1]._48_8_ = local_1b8.switchNode[1]._48_8_;
     local_298.switchNode[1].angles._4_8_ = local_1b8.switchNode[1].angles._4_8_;
@@ -945,8 +943,8 @@ LAB_140d3c1f0:
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    G_VehiclePath_UpdatePathPos(&local_1b8,VEH_PATH_FORWARD,(float)level.frameDuration * fVar21);
-    bVar14 = false;
+    G_VehiclePath_UpdatePathPos(&local_1b8,VEH_PATH_FORWARD,(float)level.frameDuration * fVar20);
+    bVar13 = false;
     G_VehiclePath_BeginSwitchNode(&local_298);
     if (local_298.nodeIdx == local_1b8.nodeIdx) {
       if ((ushort)s_numNodes <= (ushort)local_298.nodeIdx) {
@@ -958,43 +956,43 @@ LAB_140d3c1f0:
       }
       lVar6 = (longlong)local_298.nodeIdx;
       if (-1 < s_nodes[lVar6].notifyIdx) {
-        fVar15 = G_VehiclePath_GetNotifyFraction(s_nodes + lVar6);
-        if ((local_298.frac < fVar15) && (fVar15 <= local_1b8.frac)) {
+        fVar14 = G_VehiclePath_GetNotifyFraction(s_nodes + lVar6);
+        if ((local_298.frac < fVar14) && (fVar14 <= local_1b8.frac)) {
           G_VehiclePath_ProcessNotify
                     (s_nodes[lVar6].notifyIdx,0x7ff,&local_1b8.origin,VEH_PATH_NOTIFY_DRAW);
         }
       }
     }
     else {
-      bVar14 = G_VehiclePath_ProcessNotify_Forward
-                         (&local_298,&local_1b8,VEH_PATH_NOTIFY_DRAW,local_298.nodeIdx,(int)sVar13,
+      bVar13 = G_VehiclePath_ProcessNotify_Forward
+                         (&local_298,&local_1b8,VEH_PATH_NOTIFY_DRAW,local_298.nodeIdx,(int)sVar12,
                           0x7ff);
     }
     G_VehiclePath_EndSwitchNode(&local_298);
     if ((local_1b8._0_8_ & 0x10000) != 0) {
       bVar3 = true;
     }
-    if (((0 < iVar9) && (local_1b8.nodeIdx != sVar12)) &&
-       (iVar9 = iVar9 + -1, sVar12 = local_1b8.nodeIdx, iVar9 == 0)) {
+    if (((0 < iVar9) && (local_1b8.nodeIdx != sVar11)) &&
+       (iVar9 = iVar9 + -1, sVar11 = local_1b8.nodeIdx, iVar9 == 0)) {
       bVar3 = true;
     }
-    if ((bVar14 != false) && (iVar9 == 0)) {
+    if ((bVar13 != false) && (iVar9 == 0)) {
       iVar9 = 2;
-      sVar12 = local_1b8.nodeIdx;
+      sVar11 = local_1b8.nodeIdx;
     }
-    fVar15 = local_1b8.origin.v[0] - local_298.origin.v[0];
-    fVar19 = local_1b8.origin.v[1] - local_298.origin.v[1];
-    fVar20 = local_1b8.origin.v[2] - local_298.origin.v[2];
-    auVar17 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar15 * fVar15 + fVar20 * fVar20));
-    auVar2 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar17,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar16 = 1.0 / auVar2._0_4_;
-    fVar15 = fVar15 * fVar16;
-    fVar19 = fVar19 * fVar16;
-    fVar20 = fVar20 * fVar16;
+    fVar14 = local_1b8.origin.v[0] - local_298.origin.v[0];
+    fVar18 = local_1b8.origin.v[1] - local_298.origin.v[1];
+    fVar19 = local_1b8.origin.v[2] - local_298.origin.v[2];
+    auVar16 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar14 * fVar14 + fVar19 * fVar19));
+    auVar2 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar15 = 1.0 / auVar2._0_4_;
+    fVar14 = fVar14 * fVar15;
+    fVar18 = fVar18 * fVar15;
+    fVar19 = fVar19 * fVar15;
     if (s_newDebugLine == 0) {
-      if ((0.9999 <= fVar19 * s_dir.v[1] + fVar15 * s_dir.v[0] + fVar20 * s_dir.v[2]) &&
-         (uVar18 = local_1b8.origin.v[0], uVar4 = local_1b8.origin.v[1],
+      if ((0.9999 <= fVar18 * s_dir.v[1] + fVar14 * s_dir.v[0] + fVar19 * s_dir.v[2]) &&
+         (uVar17 = local_1b8.origin.v[0], uVar4 = local_1b8.origin.v[1],
          uVar5 = local_1b8.origin.v[2], !bVar3)) goto LAB_140d3c1f0;
       local_2e0._0_8_ = 0x3f800000;
       local_2e0._8_8_ = 0x3f80000000000000;
@@ -1015,16 +1013,16 @@ LAB_140d3c1f0:
       s_end.v[2] = local_1b8.origin.v[2];
       s_newDebugLine = 0;
     }
-    uVar18 = s_end.v[0];
+    uVar17 = s_end.v[0];
     uVar4 = s_end.v[1];
     uVar5 = s_end.v[2];
-    s_dir.v[0] = fVar15;
-    s_dir.v[1] = fVar19;
-    s_dir.v[2] = fVar20;
+    s_dir.v[0] = fVar14;
+    s_dir.v[1] = fVar18;
+    s_dir.v[2] = fVar19;
     if (bVar3) {
 LAB_140d3c5c9:
       iVar9 = 0;
-      uVar8 = (ulonglong)param_1->nodeIdx;
+      uVar8 = (ulonglong)vpp->nodeIdx;
       local_2b8._0_8_ = 0x3f80000000000000;
       local_2b8._8_8_ = 0x3f80000000000000;
       local_2c8._0_8_ = 0;
@@ -1032,20 +1030,20 @@ LAB_140d3c5c9:
       local_2a8._0_8_ = 0x3f80000000000000;
       local_2a8._8_8_ = 0x3f8000003f800000;
       if (0 < s_numNodes) {
-        uVar18 = 0x40800000;
+        uVar17 = 0x40800000;
         uVar7 = uVar8;
         do {
           iVar9 = iVar9 + 1;
-          pvVar10 = &local_2c8;
+          color = &local_2c8;
           if (s_nodes + uVar7 == s_nodes + (short)uVar8) {
-            pvVar10 = &local_2b8;
+            color = &local_2b8;
           }
           local_2e0._0_8_ = 0;
           local_2e0._8_8_ = 0x4080000000000000;
-          local_2d0 = uVar18;
-          local_2cc = uVar18;
+          local_2d0 = uVar17;
+          local_2cc = uVar17;
           G_DebugBox(&s_nodes[uVar7].origin,(Bounds *)&local_2e0._s_1,s_nodes[uVar7].angles.v[1],
-                     pvVar10,1,0);
+                     color,1,0);
           if (-1 < s_nodes[uVar7].notifyIdx) {
             if ((ushort)s_numNodes <= (ushort)s_nodes[uVar7].notifyIdx) {
                     /* WARNING: Subroutine does not return */
@@ -1059,7 +1057,7 @@ LAB_140d3c5c9:
           }
           uVar1 = s_nodes[uVar7].nextIdx;
         } while (((-1 < (short)uVar1) &&
-                 (uVar8 = (ulonglong)(ushort)param_1->nodeIdx, uVar1 != param_1->nodeIdx)) &&
+                 (uVar8 = (ulonglong)(ushort)vpp->nodeIdx, uVar1 != vpp->nodeIdx)) &&
                 (uVar7 = (ulonglong)(short)uVar1, iVar9 < s_numNodes));
       }
       return;
@@ -1071,72 +1069,72 @@ LAB_140d3c5c9:
 // 140D3DBD0  G_VehiclePath_InitPathPos  (game/g_vehicle_path.cpp:1148)
 // global s_invalidAngles 147928f90 HighGlobal partialunion (4)
 
-void __cdecl G_VehiclePath_InitPathPos(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_InitPathPos(VehiclePathPos *vpp)
 
 {
-  param_1->nodeIdx = -1;
-  param_1->flags = 0;
-  param_1->frac = 0.0;
-  param_1->speed = 0.0;
-  *(undefined8 *)&param_1->lookAhead = 0;
-  param_1->speedOverride = -1.0;
-  *(undefined8 *)((longlong)&param_1->origin + 4) = 0;
-  *(undefined8 *)&param_1->angles = 0;
-  *(undefined8 *)((longlong)&param_1->angles + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->lookPos + 4) = 0;
-  param_1->switchNode[0].name = 0;
-  param_1->switchNode[0].target = 0;
-  param_1->switchNode[0].script_linkname = 0;
-  param_1->switchNode[0].script_noteworthy = 0;
-  param_1->switchNode[0].index = -1;
-  param_1->switchNode[0].flags = 0;
-  param_1->switchNode[0].speed = -1.0;
-  param_1->switchNode[0].lookAhead = -1.0;
-  *(undefined8 *)&param_1->switchNode[0].origin = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[0].origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[0].dir + 4) = 0;
-  param_1->switchNode[0].angles.v[0] = s_invalidAngles.v[0];
-  param_1->switchNode[0].angles.v[1] = s_invalidAngles.v[1];
-  param_1->switchNode[0].angles.v[2] = s_invalidAngles.v[2];
-  param_1->switchNode[0].length = 0.0;
-  param_1->switchNode[0].nextIdx = -1;
-  param_1->switchNode[0].prevIdx = -1;
-  param_1->switchNode[0].notifyIdx = -1;
-  param_1->switchNode[1].name = 0;
-  param_1->switchNode[1].target = 0;
-  param_1->switchNode[1].script_linkname = 0;
-  param_1->switchNode[1].script_noteworthy = 0;
-  param_1->switchNode[1].index = -1;
-  param_1->switchNode[1].flags = 0;
-  param_1->switchNode[1].speed = -1.0;
-  param_1->switchNode[1].lookAhead = -1.0;
-  *(undefined8 *)&param_1->switchNode[1].origin = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[1].origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[1].dir + 4) = 0;
-  param_1->switchNode[1].angles.v[0] = s_invalidAngles.v[0];
-  param_1->switchNode[1].angles.v[1] = s_invalidAngles.v[1];
-  param_1->switchNode[1].angles.v[2] = s_invalidAngles.v[2];
-  param_1->switchNode[1].length = 0.0;
-  param_1->switchNode[1].nextIdx = -1;
-  param_1->switchNode[1].prevIdx = -1;
-  param_1->switchNode[1].notifyIdx = -1;
+  vpp->nodeIdx = -1;
+  vpp->flags = 0;
+  vpp->frac = 0.0;
+  vpp->speed = 0.0;
+  *(undefined8 *)&vpp->lookAhead = 0;
+  vpp->speedOverride = -1.0;
+  *(undefined8 *)((longlong)&vpp->origin + 4) = 0;
+  *(undefined8 *)&vpp->angles = 0;
+  *(undefined8 *)((longlong)&vpp->angles + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->lookPos + 4) = 0;
+  vpp->switchNode[0].name = 0;
+  vpp->switchNode[0].target = 0;
+  vpp->switchNode[0].script_linkname = 0;
+  vpp->switchNode[0].script_noteworthy = 0;
+  vpp->switchNode[0].index = -1;
+  vpp->switchNode[0].flags = 0;
+  vpp->switchNode[0].speed = -1.0;
+  vpp->switchNode[0].lookAhead = -1.0;
+  *(undefined8 *)&vpp->switchNode[0].origin = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[0].origin + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[0].dir + 4) = 0;
+  vpp->switchNode[0].angles.v[0] = s_invalidAngles.v[0];
+  vpp->switchNode[0].angles.v[1] = s_invalidAngles.v[1];
+  vpp->switchNode[0].angles.v[2] = s_invalidAngles.v[2];
+  vpp->switchNode[0].length = 0.0;
+  vpp->switchNode[0].nextIdx = -1;
+  vpp->switchNode[0].prevIdx = -1;
+  vpp->switchNode[0].notifyIdx = -1;
+  vpp->switchNode[1].name = 0;
+  vpp->switchNode[1].target = 0;
+  vpp->switchNode[1].script_linkname = 0;
+  vpp->switchNode[1].script_noteworthy = 0;
+  vpp->switchNode[1].index = -1;
+  vpp->switchNode[1].flags = 0;
+  vpp->switchNode[1].speed = -1.0;
+  vpp->switchNode[1].lookAhead = -1.0;
+  *(undefined8 *)&vpp->switchNode[1].origin = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[1].origin + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[1].dir + 4) = 0;
+  vpp->switchNode[1].angles.v[0] = s_invalidAngles.v[0];
+  vpp->switchNode[1].angles.v[1] = s_invalidAngles.v[1];
+  vpp->switchNode[1].angles.v[2] = s_invalidAngles.v[2];
+  vpp->switchNode[1].length = 0.0;
+  vpp->switchNode[1].nextIdx = -1;
+  vpp->switchNode[1].prevIdx = -1;
+  vpp->switchNode[1].notifyIdx = -1;
   return;
 }
 
 
 // 140D3CBB0  G_VehiclePath_FreePathPos  (game/g_vehicle_path.cpp:1172)
 
-void __cdecl G_VehiclePath_FreePathPos(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_FreePathPos(VehiclePathPos *vpp)
 
 {
-  Scr_SetString(&param_1->switchNode[0].name,0);
-  Scr_SetString(&param_1->switchNode[0].target,0);
-  Scr_SetString(&param_1->switchNode[0].script_linkname,0);
-  Scr_SetString(&param_1->switchNode[0].script_noteworthy,0);
-  Scr_SetString(&param_1->switchNode[1].name,0);
-  Scr_SetString(&param_1->switchNode[1].target,0);
-  Scr_SetString(&param_1->switchNode[1].script_linkname,0);
-  Scr_SetString(&param_1->switchNode[1].script_noteworthy,0);
+  Scr_SetString(&vpp->switchNode[0].name,0);
+  Scr_SetString(&vpp->switchNode[0].target,0);
+  Scr_SetString(&vpp->switchNode[0].script_linkname,0);
+  Scr_SetString(&vpp->switchNode[0].script_noteworthy,0);
+  Scr_SetString(&vpp->switchNode[1].name,0);
+  Scr_SetString(&vpp->switchNode[1].target,0);
+  Scr_SetString(&vpp->switchNode[1].script_linkname,0);
+  Scr_SetString(&vpp->switchNode[1].script_noteworthy,0);
   return;
 }
 
@@ -1145,128 +1143,128 @@ void __cdecl G_VehiclePath_FreePathPos(VehiclePathPos *param_1)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 // global s_invalidAngles 147928f90 HighGlobal partialunion (4)
 
-bool __cdecl G_VehiclePath_AttachPathPos(VehiclePathPos *param_1,short param_2)
+bool __cdecl G_VehiclePath_AttachPathPos(VehiclePathPos *vpp,short nodeIdx)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x4a1,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  if ((ushort)s_numNodes <= (ushort)param_2) {
+  if ((ushort)s_numNodes <= (ushort)nodeIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x4a2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeIdx ) < (unsigned)( s_numNodes )",
                        "nodeIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
   }
-  if ((s_nodes[param_2].flags & 4) != 0) {
+  if ((s_nodes[nodeIdx].flags & 4) != 0) {
     return false;
   }
-  param_1->nodeIdx = param_2;
-  param_1->flags = 0;
-  param_1->frac = 0.0;
-  param_1->speed = s_nodes[param_2].speed;
-  param_1->speedOverride = -1.0;
-  param_1->lookAhead = s_nodes[param_2].lookAhead;
-  (param_1->origin).v[0] = s_nodes[param_2].origin.v[0];
-  (param_1->origin).v[1] = s_nodes[param_2].origin.v[1];
-  (param_1->origin).v[2] = s_nodes[param_2].origin.v[2];
-  (param_1->angles).v[0] = s_nodes[param_2].angles.v[0];
-  (param_1->angles).v[1] = s_nodes[param_2].angles.v[1];
-  (param_1->angles).v[2] = s_nodes[param_2].angles.v[2];
-  (param_1->lookPos).v[0] = s_nodes[param_2].origin.v[0];
-  (param_1->lookPos).v[1] = s_nodes[param_2].origin.v[1];
-  (param_1->lookPos).v[2] = s_nodes[param_2].origin.v[2];
-  param_1->switchNode[0].name = 0;
-  param_1->switchNode[0].target = 0;
-  param_1->switchNode[0].script_linkname = 0;
-  param_1->switchNode[0].script_noteworthy = 0;
-  param_1->switchNode[0].index = -1;
-  param_1->switchNode[0].flags = 0;
-  param_1->switchNode[0].speed = -1.0;
-  param_1->switchNode[0].lookAhead = -1.0;
-  *(undefined8 *)&param_1->switchNode[0].origin = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[0].origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[0].dir + 4) = 0;
-  param_1->switchNode[0].angles.v[0] = s_invalidAngles.v[0];
-  param_1->switchNode[0].angles.v[1] = s_invalidAngles.v[1];
-  param_1->switchNode[0].angles.v[2] = s_invalidAngles.v[2];
-  param_1->switchNode[0].notifyIdx = -1;
-  param_1->switchNode[0].length = 0.0;
-  param_1->switchNode[0].nextIdx = -1;
-  param_1->switchNode[0].prevIdx = -1;
-  param_1->switchNode[1].name = 0;
-  param_1->switchNode[1].target = 0;
-  param_1->switchNode[1].script_linkname = 0;
-  param_1->switchNode[1].script_noteworthy = 0;
-  param_1->switchNode[1].index = -1;
-  param_1->switchNode[1].flags = 0;
-  param_1->switchNode[1].speed = -1.0;
-  param_1->switchNode[1].lookAhead = -1.0;
-  *(undefined8 *)&param_1->switchNode[1].origin = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[1].origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[1].dir + 4) = 0;
-  param_1->switchNode[1].angles.v[0] = s_invalidAngles.v[0];
-  param_1->switchNode[1].angles.v[1] = s_invalidAngles.v[1];
-  param_1->switchNode[1].angles.v[2] = s_invalidAngles.v[2];
-  param_1->switchNode[1].notifyIdx = -1;
-  param_1->switchNode[1].length = 0.0;
-  param_1->switchNode[1].nextIdx = -1;
-  param_1->switchNode[1].prevIdx = -1;
+  vpp->nodeIdx = nodeIdx;
+  vpp->flags = 0;
+  vpp->frac = 0.0;
+  vpp->speed = s_nodes[nodeIdx].speed;
+  vpp->speedOverride = -1.0;
+  vpp->lookAhead = s_nodes[nodeIdx].lookAhead;
+  (vpp->origin).v[0] = s_nodes[nodeIdx].origin.v[0];
+  (vpp->origin).v[1] = s_nodes[nodeIdx].origin.v[1];
+  (vpp->origin).v[2] = s_nodes[nodeIdx].origin.v[2];
+  (vpp->angles).v[0] = s_nodes[nodeIdx].angles.v[0];
+  (vpp->angles).v[1] = s_nodes[nodeIdx].angles.v[1];
+  (vpp->angles).v[2] = s_nodes[nodeIdx].angles.v[2];
+  (vpp->lookPos).v[0] = s_nodes[nodeIdx].origin.v[0];
+  (vpp->lookPos).v[1] = s_nodes[nodeIdx].origin.v[1];
+  (vpp->lookPos).v[2] = s_nodes[nodeIdx].origin.v[2];
+  vpp->switchNode[0].name = 0;
+  vpp->switchNode[0].target = 0;
+  vpp->switchNode[0].script_linkname = 0;
+  vpp->switchNode[0].script_noteworthy = 0;
+  vpp->switchNode[0].index = -1;
+  vpp->switchNode[0].flags = 0;
+  vpp->switchNode[0].speed = -1.0;
+  vpp->switchNode[0].lookAhead = -1.0;
+  *(undefined8 *)&vpp->switchNode[0].origin = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[0].origin + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[0].dir + 4) = 0;
+  vpp->switchNode[0].angles.v[0] = s_invalidAngles.v[0];
+  vpp->switchNode[0].angles.v[1] = s_invalidAngles.v[1];
+  vpp->switchNode[0].angles.v[2] = s_invalidAngles.v[2];
+  vpp->switchNode[0].notifyIdx = -1;
+  vpp->switchNode[0].length = 0.0;
+  vpp->switchNode[0].nextIdx = -1;
+  vpp->switchNode[0].prevIdx = -1;
+  vpp->switchNode[1].name = 0;
+  vpp->switchNode[1].target = 0;
+  vpp->switchNode[1].script_linkname = 0;
+  vpp->switchNode[1].script_noteworthy = 0;
+  vpp->switchNode[1].index = -1;
+  vpp->switchNode[1].flags = 0;
+  vpp->switchNode[1].speed = -1.0;
+  vpp->switchNode[1].lookAhead = -1.0;
+  *(undefined8 *)&vpp->switchNode[1].origin = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[1].origin + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[1].dir + 4) = 0;
+  vpp->switchNode[1].angles.v[0] = s_invalidAngles.v[0];
+  vpp->switchNode[1].angles.v[1] = s_invalidAngles.v[1];
+  vpp->switchNode[1].angles.v[2] = s_invalidAngles.v[2];
+  vpp->switchNode[1].notifyIdx = -1;
+  vpp->switchNode[1].length = 0.0;
+  vpp->switchNode[1].nextIdx = -1;
+  vpp->switchNode[1].prevIdx = -1;
   return true;
 }
 
 
 // 140D3F9E0  G_VehiclePath_StartPathPos  (game/g_vehicle_path.cpp:1219)
 
-void __cdecl G_VehiclePath_StartPathPos(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_StartPathPos(VehiclePathPos *vpp)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x4c5,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  param_1->flags = param_1->flags & 0xfffe;
+  vpp->flags = vpp->flags & 0xfffe;
   return;
 }
 
 
 // 140D3DD40  G_VehiclePath_IsEndOfPath  (game/g_vehicle_path.cpp:1230)
 
-bool __cdecl G_VehiclePath_IsEndOfPath(VehiclePathPos *param_1)
+bool __cdecl G_VehiclePath_IsEndOfPath(VehiclePathPos *vpp)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x4d0,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  return (bool)((byte)param_1->flags & 1);
+  return (bool)((byte)vpp->flags & 1);
 }
 
 
 // 140D3F060  G_VehiclePath_SetSpeedOverride  (game/g_vehicle_path.cpp:1240)
 
-void __cdecl G_VehiclePath_SetSpeedOverride(VehiclePathPos *param_1,float param_2)
+void __cdecl G_VehiclePath_SetSpeedOverride(VehiclePathPos *vpp,float newSpeedOverride)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x4d9,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  param_1->speedOverride = param_2;
+  vpp->speedOverride = newSpeedOverride;
   return;
 }
 
 
 // 140D3D230  G_VehiclePath_GetNode  (game/g_vehicle_path.cpp:1248)
 
-VehiclePathNode * __cdecl G_VehiclePath_GetNode(short param_1)
+VehiclePathNode * __cdecl G_VehiclePath_GetNode(short nodeIdx)
 
 {
-  return s_nodes + param_1;
+  return s_nodes + nodeIdx;
 }
 
 
@@ -1283,12 +1281,12 @@ short __cdecl G_VehiclePath_GetNumTotalNodes(void)
 // 140D3CA40  G_VehiclePath_FindNodeForPathName  (game/g_vehicle_path.cpp:1262)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-short __cdecl G_VehiclePath_FindNodeForPathName(scr_string_t *param_1)
+short __cdecl G_VehiclePath_FindNodeForPathName(scr_string_t *pathname)
 
 {
   short sVar1;
   
-  if (param_1 == (scr_string_t *)0x0) {
+  if (pathname == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x4ef,
                        ASSERT_TYPE_SANITY,"( pathname )","%s");
@@ -1296,7 +1294,7 @@ short __cdecl G_VehiclePath_FindNodeForPathName(scr_string_t *param_1)
   sVar1 = 0;
   if (0 < s_numNodes) {
     do {
-      if (s_nodes[sVar1].name == *param_1) {
+      if (s_nodes[sVar1].name == *pathname) {
         return sVar1;
       }
       sVar1 = sVar1 + 1;
@@ -1309,24 +1307,24 @@ short __cdecl G_VehiclePath_FindNodeForPathName(scr_string_t *param_1)
 // 140D3B820  G_VehiclePath_CountNumNodesForPath  (game/g_vehicle_path.cpp:1296)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-short __cdecl G_VehiclePath_CountNumNodesForPath(short param_1)
+short __cdecl G_VehiclePath_CountNumNodesForPath(short startNodeIdx)
 
 {
   short sVar1;
   short sVar2;
   
-  if ((param_1 < 0) || (s_numNodes <= param_1)) {
+  if ((startNodeIdx < 0) || (s_numNodes <= startNodeIdx)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x511,
                        ASSERT_TYPE_SANITY,"( startNodeIdx >= 0 && startNodeIdx < s_numNodes )","%s")
     ;
   }
   sVar2 = 0;
-  sVar1 = param_1;
-  if (-1 < param_1) {
-    while (param_1 < s_numNodes) {
+  sVar1 = startNodeIdx;
+  if (-1 < startNodeIdx) {
+    while (startNodeIdx < s_numNodes) {
       sVar2 = sVar2 + 1;
-      param_1 = s_nodes[param_1].nextIdx;
+      startNodeIdx = s_nodes[startNodeIdx].nextIdx;
       if ((sVar1 < 0) || (s_numNodes <= sVar1)) {
         sVar1 = -1;
       }
@@ -1336,10 +1334,10 @@ short __cdecl G_VehiclePath_CountNumNodesForPath(short param_1)
           sVar1 = s_nodes[sVar1].nextIdx;
         }
       }
-      if (param_1 == sVar1) {
+      if (startNodeIdx == sVar1) {
         return sVar2;
       }
-      if (param_1 < 0) {
+      if (startNodeIdx < 0) {
         return sVar2;
       }
     }
@@ -1351,10 +1349,10 @@ short __cdecl G_VehiclePath_CountNumNodesForPath(short param_1)
 // 140D3DDB0  G_VehiclePath_IsValidNode  (game/g_vehicle_path.cpp:1320)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-bool __cdecl G_VehiclePath_IsValidNode(short param_1)
+bool __cdecl G_VehiclePath_IsValidNode(short nodeIdx)
 
 {
-  if ((-1 < param_1) && (param_1 < s_numNodes)) {
+  if ((-1 < nodeIdx) && (nodeIdx < s_numNodes)) {
     return true;
   }
   return false;
@@ -1364,7 +1362,7 @@ bool __cdecl G_VehiclePath_IsValidNode(short param_1)
 // 140D3AC40  G_VehiclePath_BeginSwitchNode  (game/g_vehicle_path.cpp:1327)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-void __cdecl G_VehiclePath_BeginSwitchNode(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_BeginSwitchNode(VehiclePathPos *vpp)
 
 {
   scr_string_t sVar1;
@@ -1373,7 +1371,7 @@ void __cdecl G_VehiclePath_BeginSwitchNode(VehiclePathPos *param_1)
   ulonglong uVar4;
   ulonglong uVar5;
   
-  sVar1 = param_1->switchNode[0].name;
+  sVar1 = vpp->switchNode[0].name;
   if (sVar1 != 0) {
     uVar4 = 0;
     if (0 < (longlong)s_numNodes) {
@@ -1389,7 +1387,7 @@ void __cdecl G_VehiclePath_BeginSwitchNode(VehiclePathPos *param_1)
       }
       sVar2 = truncate_cast<short,int>((int)uVar5);
       if (-1 < sVar2) {
-        G_VehiclePath_CopyNode(param_1->switchNode,s_nodes + sVar2);
+        G_VehiclePath_CopyNode(vpp->switchNode,s_nodes + sVar2);
       }
     }
   }
@@ -1400,32 +1398,32 @@ void __cdecl G_VehiclePath_BeginSwitchNode(VehiclePathPos *param_1)
 // 140D3C980  G_VehiclePath_EndSwitchNode  (game/g_vehicle_path.cpp:1339)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-void __cdecl G_VehiclePath_EndSwitchNode(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_EndSwitchNode(VehiclePathPos *vpp)
 
 {
   scr_string_t sVar1;
   short sVar2;
   VehiclePathNode *pVVar3;
-  int iVar4;
-  longlong lVar5;
+  int val;
+  longlong lVar4;
   
-  sVar1 = param_1->switchNode[0].name;
+  sVar1 = vpp->switchNode[0].name;
   if (sVar1 != 0) {
-    iVar4 = 0;
+    val = 0;
     if (0 < (longlong)s_numNodes) {
-      lVar5 = 0;
+      lVar4 = 0;
       pVVar3 = s_nodes;
       while (pVVar3->name != sVar1) {
-        iVar4 = iVar4 + 1;
-        lVar5 = lVar5 + 1;
+        val = val + 1;
+        lVar4 = lVar4 + 1;
         pVVar3 = pVVar3 + 1;
-        if (s_numNodes <= lVar5) {
+        if (s_numNodes <= lVar4) {
           return;
         }
       }
-      sVar2 = truncate_cast<short,int>(iVar4);
+      sVar2 = truncate_cast<short,int>(val);
       if (-1 < sVar2) {
-        G_VehiclePath_CopyNode(param_1->switchNode + 1,s_nodes + sVar2);
+        G_VehiclePath_CopyNode(vpp->switchNode + 1,s_nodes + sVar2);
       }
     }
   }
@@ -1437,7 +1435,8 @@ void __cdecl G_VehiclePath_EndSwitchNode(VehiclePathPos *param_1)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
 void __cdecl
-G_VehiclePath_GetForwardLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,float param_3)
+G_VehiclePath_GetForwardLookAheadOrigin
+          (VehiclePathPos *vpp,vec3_t *outLookXYZ,float lookAheadOffset)
 
 {
   float fVar1;
@@ -1445,18 +1444,18 @@ G_VehiclePath_GetForwardLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,
   int iVar3;
   float fVar4;
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x549,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  fVar4 = param_1->speedOverride;
-  pVVar2 = s_nodes + param_1->nodeIdx;
+  fVar4 = vpp->speedOverride;
+  pVVar2 = s_nodes + vpp->nodeIdx;
   if (fVar4 < 0.0) {
-    fVar4 = param_1->speed;
+    fVar4 = vpp->speed;
   }
   iVar3 = 0;
-  fVar4 = s_nodes[param_1->nodeIdx].length * param_1->frac + param_1->lookAhead * fVar4 + param_3;
+  fVar4 = s_nodes[vpp->nodeIdx].length * vpp->frac + vpp->lookAhead * fVar4 + lookAheadOffset;
   if (0 < s_numNodes) {
     do {
       iVar3 = iVar3 + 1;
@@ -1466,9 +1465,9 @@ G_VehiclePath_GetForwardLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,
       pVVar2 = s_nodes + pVVar2->nextIdx;
     } while (iVar3 < s_numNodes);
   }
-  param_2->v[0] = fVar4 * (pVVar2->dir).v[0] + (pVVar2->origin).v[0];
-  param_2->v[1] = fVar4 * (pVVar2->dir).v[1] + (pVVar2->origin).v[1];
-  param_2->v[2] = fVar4 * (pVVar2->dir).v[2] + (pVVar2->origin).v[2];
+  outLookXYZ->v[0] = fVar4 * (pVVar2->dir).v[0] + (pVVar2->origin).v[0];
+  outLookXYZ->v[1] = fVar4 * (pVVar2->dir).v[1] + (pVVar2->origin).v[1];
+  outLookXYZ->v[2] = fVar4 * (pVVar2->dir).v[2] + (pVVar2->origin).v[2];
   return;
 }
 
@@ -1476,7 +1475,8 @@ G_VehiclePath_GetForwardLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,
 // 140D3B590  G_VehiclePath_ComputeLookAhead  (game/g_vehicle_path.cpp:1392)
 
 void __cdecl
-G_VehiclePath_ComputeLookAhead(short param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+G_VehiclePath_ComputeLookAhead
+          (short nodeIdx,vec3_t *curPos,float lookAheadDist,vec3_t *outLookAhead)
 
 {
   short sVar1;
@@ -1486,29 +1486,29 @@ G_VehiclePath_ComputeLookAhead(short param_1,vec3_t *param_2,float param_3,vec3_
   VehiclePathPos local_108;
   
   auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_3;
+  auVar3._0_4_ = lookAheadDist;
   auVar3 = ZEXT1664(auVar3._0_16_);
-  if (param_1 == -1) {
+  if (nodeIdx == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x571,
                        ASSERT_TYPE_SANITY,"( nodeIdx != -1 )","%s");
   }
   local_108.lookAhead = 0.0;
-  sVar1 = s_nodes[param_1].nextIdx;
-  local_108.nodeIdx = param_1;
-  if ((sVar1 == -1) || (s_nodes[param_1].length <= 0.0)) {
+  sVar1 = s_nodes[nodeIdx].nextIdx;
+  local_108.nodeIdx = nodeIdx;
+  if ((sVar1 == -1) || (s_nodes[nodeIdx].length <= 0.0)) {
     local_108.frac = 0.0;
   }
   else {
     fVar2 = 1.0;
     local_108.frac =
-         I_fclamp(ABS((s_nodes[sVar1].origin.v[1] - param_2->v[1]) * s_nodes[param_1].dir.v[1] +
-                      (s_nodes[sVar1].origin.v[0] - param_2->v[0]) * s_nodes[param_1].dir.v[0]) /
-                  s_nodes[param_1].length,0.0,1.0);
-    param_3 = auVar3._0_4_;
+         I_fclamp(ABS((s_nodes[sVar1].origin.v[1] - curPos->v[1]) * s_nodes[nodeIdx].dir.v[1] +
+                      (s_nodes[sVar1].origin.v[0] - curPos->v[0]) * s_nodes[nodeIdx].dir.v[0]) /
+                  s_nodes[nodeIdx].length,0.0,1.0);
+    lookAheadDist = auVar3._0_4_;
     local_108.frac = fVar2 - local_108.frac;
   }
-  G_VehiclePath_GetForwardLookAheadOrigin(&local_108,param_4,param_3);
+  G_VehiclePath_GetForwardLookAheadOrigin(&local_108,outLookAhead,lookAheadDist);
   return;
 }
 
@@ -1522,25 +1522,25 @@ void __cdecl G_VehiclePath_DrawCurrentPath(void)
 
 {
   dvar_t *pdVar1;
-  vec3_t *pvVar2;
-  short sVar3;
-  float fVar4;
+  vec3_t *start;
+  short sVar2;
+  float radius;
   
   pdVar1 = DCONST_DVARINT_bg_vehicleDebug;
   if (DCONST_DVARINT_bg_vehicleDebug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-    if (((pdVar1->current).integer != 0) && (sVar3 = 0, 0 < s_numNodes)) {
-      fVar4 = 3.5;
+    if (((pdVar1->current).integer != 0) && (sVar2 = 0, 0 < s_numNodes)) {
+      radius = 3.5;
       do {
-        pvVar2 = &s_nodes[sVar3].origin;
-        if ((int)sVar3 < s_numNodes + -1) {
-          G_DebugLine(pvVar2,&s_nodes[sVar3 + 1].origin,&colorYellow,1);
+        start = &s_nodes[sVar2].origin;
+        if ((int)sVar2 < s_numNodes + -1) {
+          G_DebugLine(start,&s_nodes[sVar2 + 1].origin,&colorYellow,1);
         }
-        G_DebugSphere(pvVar2,fVar4,&colorCyan,0,0);
+        G_DebugSphere(start,radius,&colorCyan,0,0);
         Com_sprintf(tmp,0x10,"%d");
-        CL_AddDebugString(pvVar2,&colorWhite,textScale,tmp,1,0);
-        sVar3 = sVar3 + 1;
-      } while (sVar3 < s_numNodes);
+        CL_AddDebugString(start,&colorWhite,textScale,tmp,1,0);
+        sVar2 = sVar2 + 1;
+      } while (sVar2 < s_numNodes);
     }
     return;
   }
@@ -1554,7 +1554,8 @@ void __cdecl G_VehiclePath_DrawCurrentPath(void)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
 void __cdecl
-G_VehiclePath_GetReverseLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,float param_3)
+G_VehiclePath_GetReverseLookAheadOrigin
+          (VehiclePathPos *vpp,vec3_t *outLookXYZ,float lookAheadOffset)
 
 {
   short sVar1;
@@ -1562,18 +1563,18 @@ G_VehiclePath_GetReverseLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,
   int iVar3;
   float fVar4;
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x5aa,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  fVar4 = param_1->speedOverride;
-  pVVar2 = s_nodes + param_1->nodeIdx;
+  fVar4 = vpp->speedOverride;
+  pVVar2 = s_nodes + vpp->nodeIdx;
   if (fVar4 < 0.0) {
-    fVar4 = param_1->speed;
+    fVar4 = vpp->speed;
   }
   iVar3 = 0;
-  fVar4 = s_nodes[param_1->nodeIdx].length * param_1->frac - (param_1->lookAhead * fVar4 + param_3);
+  fVar4 = s_nodes[vpp->nodeIdx].length * vpp->frac - (vpp->lookAhead * fVar4 + lookAheadOffset);
   if (0 < s_numNodes) {
     do {
       iVar3 = iVar3 + 1;
@@ -1583,9 +1584,9 @@ G_VehiclePath_GetReverseLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,
       fVar4 = fVar4 + s_nodes[sVar1].length;
     } while (iVar3 < s_numNodes);
   }
-  param_2->v[0] = fVar4 * (pVVar2->dir).v[0] + (pVVar2->origin).v[0];
-  param_2->v[1] = fVar4 * (pVVar2->dir).v[1] + (pVVar2->origin).v[1];
-  param_2->v[2] = fVar4 * (pVVar2->dir).v[2] + (pVVar2->origin).v[2];
+  outLookXYZ->v[0] = fVar4 * (pVVar2->dir).v[0] + (pVVar2->origin).v[0];
+  outLookXYZ->v[1] = fVar4 * (pVVar2->dir).v[1] + (pVVar2->origin).v[1];
+  outLookXYZ->v[2] = fVar4 * (pVVar2->dir).v[2] + (pVVar2->origin).v[2];
   return;
 }
 
@@ -1598,8 +1599,7 @@ G_VehiclePath_GetReverseLookAheadOrigin(VehiclePathPos *param_1,vec3_t *param_2,
 
 void __cdecl
 G_VehiclePath_GetSmoothedPathNodeInfo
-          (VehiclePathPos *param_1,vec3_t *param_2,VehiclePathNode *param_3,
-          SmoothedPathNodeInfo *param_4)
+          (VehiclePathPos *vpp,vec3_t *dir,VehiclePathNode *cnode,SmoothedPathNodeInfo *params)
 
 {
   undefined1 auVar1 [16];
@@ -1625,22 +1625,22 @@ G_VehiclePath_GetSmoothedPathNodeInfo
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
-  if ((param_3->nextIdx == -1) && (param_3->prevIdx == -1)) {
+  if ((cnode->nextIdx == -1) && (cnode->prevIdx == -1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x5d8,
                        ASSERT_TYPE_SANITY,"( cnode->nextIdx != -1 || cnode->prevIdx != -1 )","%s");
   }
   pVVar3 = (VehiclePathNode *)0x0;
   pVVar4 = pVVar3;
-  if (param_3->prevIdx != -1) {
-    pVVar4 = s_nodes + param_3->prevIdx;
+  if (cnode->prevIdx != -1) {
+    pVVar4 = s_nodes + cnode->prevIdx;
   }
-  if (param_3->nextIdx != -1) {
-    pVVar3 = s_nodes + param_3->nextIdx;
+  if (cnode->nextIdx != -1) {
+    pVVar3 = s_nodes + cnode->nextIdx;
   }
-  fVar6 = (param_3->origin).v[0];
-  fVar11 = (param_3->origin).v[1];
-  fVar9 = (param_3->origin).v[2];
+  fVar6 = (cnode->origin).v[0];
+  fVar11 = (cnode->origin).v[1];
+  fVar9 = (cnode->origin).v[2];
   if (pVVar4 == (VehiclePathNode *)0x0) {
     fVar12 = fVar6 - (pVVar3->origin).v[0];
     fVar7 = fVar11 - (pVVar3->origin).v[1];
@@ -1674,45 +1674,45 @@ G_VehiclePath_GetSmoothedPathNodeInfo
   local_f8.v[1] = fVar11 * fVar5;
   local_f8.v[0] = fVar6 * fVar5;
   local_f8.v[2] = fVar9 * fVar5;
-  (param_4->normalizedBisector).v[0] = fVar12 * fVar10 + local_f8.v[0];
-  (param_4->normalizedBisector).v[1] = fVar7 * fVar10 + local_f8.v[1];
-  (param_4->normalizedBisector).v[2] = fVar13 * fVar10 + local_f8.v[2];
-  param_4->straightLine = false;
-  fVar6 = (param_4->normalizedBisector).v[2];
-  fVar11 = (param_4->normalizedBisector).v[1];
-  if (SQRT((param_4->normalizedBisector).v[0] * (param_4->normalizedBisector).v[0] + fVar11 * fVar11
-           + fVar6 * fVar6) < 1e-05) {
-    Vec3Cross(&local_f8,&s_vehiclePathUpAxis,&param_4->normalizedBisector);
-    param_4->straightLine = true;
-    fVar11 = (param_4->normalizedBisector).v[1];
-    fVar6 = (param_4->normalizedBisector).v[2];
+  (params->normalizedBisector).v[0] = fVar12 * fVar10 + local_f8.v[0];
+  (params->normalizedBisector).v[1] = fVar7 * fVar10 + local_f8.v[1];
+  (params->normalizedBisector).v[2] = fVar13 * fVar10 + local_f8.v[2];
+  params->straightLine = false;
+  fVar6 = (params->normalizedBisector).v[2];
+  fVar11 = (params->normalizedBisector).v[1];
+  if (SQRT((params->normalizedBisector).v[0] * (params->normalizedBisector).v[0] + fVar11 * fVar11 +
+           fVar6 * fVar6) < 1e-05) {
+    Vec3Cross(&local_f8,&s_vehiclePathUpAxis,&params->normalizedBisector);
+    params->straightLine = true;
+    fVar11 = (params->normalizedBisector).v[1];
+    fVar6 = (params->normalizedBisector).v[2];
   }
-  fVar9 = (param_4->normalizedBisector).v[0];
+  fVar9 = (params->normalizedBisector).v[0];
   auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar9 * fVar9 + fVar6 * fVar6));
   auVar1 = vcmpss_avx(auVar8,auVar15._0_16_,2);
   auVar1 = vblendvps_avx(auVar8,auVar14._0_16_,auVar1);
   fVar6 = auVar14._0_4_ / auVar1._0_4_;
-  (param_4->normalizedBisector).v[0] = fVar9 * fVar6;
-  (param_4->normalizedBisector).v[1] = fVar6 * (param_4->normalizedBisector).v[1];
-  (param_4->normalizedBisector).v[2] = fVar6 * (param_4->normalizedBisector).v[2];
-  Vec3Cross(&param_4->normalizedBisector,&local_f8,&local_e8.xyz);
-  Vec3Cross(&local_e8.xyz,&param_4->normalizedBisector,&param_4->frontPlane);
-  fVar11 = (param_1->origin).v[0] - (param_3->origin).v[0];
-  fVar12 = (param_1->origin).v[1] - (param_3->origin).v[1];
-  fVar9 = (param_1->origin).v[2] - (param_3->origin).v[2];
-  fVar6 = fVar12 * (param_4->normalizedBisector).v[1] + fVar11 * (param_4->normalizedBisector).v[0]
-          + fVar9 * (param_4->normalizedBisector).v[2];
-  fVar11 = fVar6 * (param_4->normalizedBisector).v[0] - fVar11;
-  fVar9 = fVar6 * (param_4->normalizedBisector).v[2] - fVar9;
-  fVar12 = fVar6 * (param_4->normalizedBisector).v[1] - fVar12;
+  (params->normalizedBisector).v[0] = fVar9 * fVar6;
+  (params->normalizedBisector).v[1] = fVar6 * (params->normalizedBisector).v[1];
+  (params->normalizedBisector).v[2] = fVar6 * (params->normalizedBisector).v[2];
+  Vec3Cross(&params->normalizedBisector,&local_f8,&local_e8.xyz);
+  Vec3Cross(&local_e8.xyz,&params->normalizedBisector,&params->frontPlane);
+  fVar11 = (vpp->origin).v[0] - (cnode->origin).v[0];
+  fVar12 = (vpp->origin).v[1] - (cnode->origin).v[1];
+  fVar9 = (vpp->origin).v[2] - (cnode->origin).v[2];
+  fVar6 = fVar12 * (params->normalizedBisector).v[1] + fVar11 * (params->normalizedBisector).v[0] +
+          fVar9 * (params->normalizedBisector).v[2];
+  fVar11 = fVar6 * (params->normalizedBisector).v[0] - fVar11;
+  fVar9 = fVar6 * (params->normalizedBisector).v[2] - fVar9;
+  fVar12 = fVar6 * (params->normalizedBisector).v[1] - fVar12;
   fVar7 = SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar9 * fVar9);
   auVar1 = vcmpss_avx(ZEXT416((uint)fVar7),auVar15._0_16_,2);
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar7),auVar14._0_16_,auVar1);
   fVar6 = auVar14._0_4_ / auVar1._0_4_;
-  (param_4->perpToBisector).v[0] = fVar6 * fVar11;
-  (param_4->perpToBisector).v[2] = fVar6 * fVar9;
-  (param_4->perpToBisector).v[1] = fVar6 * fVar12;
-  param_4->distanceToBisector = fVar7;
+  (params->perpToBisector).v[0] = fVar6 * fVar11;
+  (params->perpToBisector).v[2] = fVar6 * fVar9;
+  (params->perpToBisector).v[1] = fVar6 * fVar12;
+  params->distanceToBisector = fVar7;
   pdVar2 = DVARBOOL_vehicle_pathsmoothdebug;
   if (DVARBOOL_vehicle_pathsmoothdebug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_vehicle_pathsmoothdebug);
@@ -1724,19 +1724,19 @@ G_VehiclePath_GetSmoothedPathNodeInfo
       local_c8._8_8_ = 0x3f8000003f800000;
       local_d8._0_8_ = 0x3f8000003f800000;
       local_d8._8_8_ = 0x3f8000003f800000;
-      local_f8.v[0] = (param_4->normalizedBisector).v[0] * 300.0 + (param_3->origin).v[0];
-      local_f8.v[1] = (param_4->normalizedBisector).v[1] * 300.0 + (param_3->origin).v[1];
-      local_f8.v[2] = (param_4->normalizedBisector).v[2] * 300.0 + (param_3->origin).v[2];
-      G_DebugLine(&param_3->origin,&local_f8,&local_e8,1);
-      fVar6 = param_4->distanceToBisector;
-      local_f8.v[0] = fVar6 * (param_4->perpToBisector).v[0] + (param_1->origin).v[0];
-      local_f8.v[1] = fVar6 * (param_4->perpToBisector).v[1] + (param_1->origin).v[1];
-      local_f8.v[2] = fVar6 * (param_4->perpToBisector).v[2] + (param_1->origin).v[2];
-      G_DebugLine(&param_1->origin,&local_f8,&local_d8,1);
-      local_f8.v[0] = fVar11 * (param_4->frontPlane).v[0] + (param_3->origin).v[0];
-      local_f8.v[1] = fVar11 * (param_4->frontPlane).v[1] + (param_3->origin).v[1];
-      local_f8.v[2] = fVar11 * (param_4->frontPlane).v[2] + (param_3->origin).v[2];
-      G_DebugLine(&param_3->origin,&local_f8,&local_c8,1);
+      local_f8.v[0] = (params->normalizedBisector).v[0] * 300.0 + (cnode->origin).v[0];
+      local_f8.v[1] = (params->normalizedBisector).v[1] * 300.0 + (cnode->origin).v[1];
+      local_f8.v[2] = (params->normalizedBisector).v[2] * 300.0 + (cnode->origin).v[2];
+      G_DebugLine(&cnode->origin,&local_f8,&local_e8,1);
+      fVar6 = params->distanceToBisector;
+      local_f8.v[0] = fVar6 * (params->perpToBisector).v[0] + (vpp->origin).v[0];
+      local_f8.v[1] = fVar6 * (params->perpToBisector).v[1] + (vpp->origin).v[1];
+      local_f8.v[2] = fVar6 * (params->perpToBisector).v[2] + (vpp->origin).v[2];
+      G_DebugLine(&vpp->origin,&local_f8,&local_d8,1);
+      local_f8.v[0] = fVar11 * (params->frontPlane).v[0] + (cnode->origin).v[0];
+      local_f8.v[1] = fVar11 * (params->frontPlane).v[1] + (cnode->origin).v[1];
+      local_f8.v[2] = fVar11 * (params->frontPlane).v[2] + (cnode->origin).v[2];
+      G_DebugLine(&cnode->origin,&local_f8,&local_c8,1);
     }
     return;
   }
@@ -1751,7 +1751,7 @@ G_VehiclePath_GetSmoothedPathNodeInfo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
+void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *vpp,vec3_t *outAngles)
 
 {
   short sVar1;
@@ -1768,14 +1768,14 @@ void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
-  sVar1 = param_1->nodeIdx;
+  sVar1 = vpp->nodeIdx;
   sVar2 = s_nodes[sVar1].nextIdx;
   uVar7 = s_nodes[sVar1].flags & 2;
   if (sVar2 < 0) {
     if (uVar7 != 0) {
-      param_2->v[0] = s_nodes[sVar1].angles.v[0];
-      param_2->v[1] = s_nodes[sVar1].angles.v[1];
-      param_2->v[2] = s_nodes[sVar1].angles.v[2];
+      outAngles->v[0] = s_nodes[sVar1].angles.v[0];
+      outAngles->v[1] = s_nodes[sVar1].angles.v[1];
+      outAngles->v[2] = s_nodes[sVar1].angles.v[2];
     }
   }
   else if ((uVar7 != 0) || ((s_nodes[sVar2].flags & 2) != 0)) {
@@ -1783,15 +1783,15 @@ void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
       local_98[0] = s_nodes[sVar1].angles.v[0];
       local_98[1] = s_nodes[sVar1].angles.v[1];
       local_98[2] = s_nodes[sVar1].angles.v[2];
-      local_a8[0] = param_2->v[0];
-      local_a8[1] = param_2->v[1];
-      local_a8[2] = param_2->v[2];
+      local_a8[0] = outAngles->v[0];
+      local_a8[1] = outAngles->v[1];
+      local_a8[2] = outAngles->v[2];
     }
     else {
       if (uVar7 == 0) {
-        local_98[1] = param_2->v[1];
-        local_98[0] = param_2->v[0];
-        local_98[2] = param_2->v[2];
+        local_98[1] = outAngles->v[1];
+        local_98[0] = outAngles->v[0];
+        local_98[2] = outAngles->v[2];
       }
       else {
         local_98[1] = s_nodes[sVar1].angles.v[1];
@@ -1831,8 +1831,8 @@ void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)(lVar6 + (longlong)param_2) =
-           (fVar3 - auVar4._0_4_) * 360.0 * param_1->frac + *(float *)((longlong)local_98 + lVar6);
+      *(float *)(lVar6 + (longlong)outAngles) =
+           (fVar3 - auVar4._0_4_) * 360.0 * vpp->frac + *(float *)((longlong)local_98 + lVar6);
       if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -1840,7 +1840,7 @@ void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar3 = *(float *)(lVar6 + (longlong)param_2) * 0.0027777778;
+      fVar3 = *(float *)(lVar6 + (longlong)outAngles) * 0.0027777778;
       auVar4 = vroundss_avx(auVar8,ZEXT416((uint)(fVar3 + 0.5)),1);
       if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -1849,7 +1849,7 @@ void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)(lVar6 + (longlong)param_2) = (fVar3 - auVar4._0_4_) * 360.0;
+      *(float *)(lVar6 + (longlong)outAngles) = (fVar3 - auVar4._0_4_) * 360.0;
       lVar6 = lVar6 + 4;
       uVar5 = uVar5 + 1;
     } while ((int)uVar5 < 3);
@@ -1864,7 +1864,7 @@ void __cdecl G_VehiclePath_GetAngles(VehiclePathPos *param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_VehiclePath_AdvancePathPosForward(VehiclePathPos *param_1,vec3_t *param_2)
+void __cdecl G_VehiclePath_AdvancePathPosForward(VehiclePathPos *vpp,vec3_t *dir)
 
 {
   undefined1 auVar1 [16];
@@ -1874,13 +1874,13 @@ void __cdecl G_VehiclePath_AdvancePathPosForward(VehiclePathPos *param_1,vec3_t 
   uint uVar5;
   ushort uVar6;
   uint uVar7;
-  uint uVar8;
-  int iVar9;
+  uint val;
+  int iVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
   undefined1 auStackY_118 [32];
   vec3_t local_d0;
   float local_c4;
@@ -1892,31 +1892,31 @@ void __cdecl G_VehiclePath_AdvancePathPosForward(VehiclePathPos *param_1,vec3_t 
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x690,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
   uVar5 = (uint)s_numNodes;
-  iVar9 = 0;
+  iVar8 = 0;
   if (0 < (int)uVar5) {
-    auVar13 = ZEXT464(0x3f800000);
-    auVar14 = ZEXT464(0xbf800000);
-    uVar8 = (int)param_1->nodeIdx;
-    fVar11 = 0.0;
-    fVar12 = param_1->frac;
+    auVar12 = ZEXT464(0x3f800000);
+    auVar13 = ZEXT464(0xbf800000);
+    val = (int)vpp->nodeIdx;
+    fVar10 = 0.0;
+    fVar11 = vpp->frac;
     do {
-      fVar10 = fVar11;
-      uVar7 = uVar8;
-      iVar9 = iVar9 + 1;
+      fVar9 = fVar10;
+      uVar7 = val;
+      iVar8 = iVar8 + 1;
       if (uVar5 <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x6a1,
                            ASSERT_TYPE_ASSERT,"(unsigned)( nodeIdx ) < (unsigned)( s_numNodes )",
                            "nodeIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
       }
-      uVar8 = uVar7;
-      if ((s_nodes[(int)uVar7].nextIdx < 0) || (fVar10 == s_nodes[(int)uVar7].length)) break;
+      val = uVar7;
+      if ((s_nodes[(int)uVar7].nextIdx < 0) || (fVar9 == s_nodes[(int)uVar7].length)) break;
       if ((ushort)s_numNodes <= (ushort)s_nodes[(int)uVar7].nextIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x6ac,
@@ -1925,51 +1925,51 @@ void __cdecl G_VehiclePath_AdvancePathPosForward(VehiclePathPos *param_1,vec3_t 
                            "currentNode->nextIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
       }
       sVar4 = s_nodes[(int)uVar7].nextIdx;
-      G_VehiclePath_GetSmoothedPathNodeInfo(param_1,param_2,s_nodes + (int)uVar7,&local_a0);
-      fVar11 = fVar10;
-      fVar10 = fVar12;
+      G_VehiclePath_GetSmoothedPathNodeInfo(vpp,dir,s_nodes + (int)uVar7,&local_a0);
+      fVar10 = fVar9;
+      fVar9 = fVar11;
       G_VehiclePath_GetSmoothedPathNodeInfo
-                (param_1,param_2,s_nodes + sVar4,(SmoothedPathNodeInfo *)&local_d0._s_1);
+                (vpp,dir,s_nodes + sVar4,(SmoothedPathNodeInfo *)&local_d0._s_1);
       if (local_b4 == '\0') {
-        fVar12 = local_d0.v[1] * local_ac + local_d0.v[0] * local_b0 + local_d0.v[2] * local_a8;
+        fVar11 = local_d0.v[1] * local_ac + local_d0.v[0] * local_b0 + local_d0.v[2] * local_a8;
       }
       else {
-        fVar12 = (param_1->origin).v[0] - s_nodes[(int)uVar7].origin.v[0];
-        fVar2 = (param_1->origin).v[1] - s_nodes[(int)uVar7].origin.v[1];
-        fVar3 = (param_1->origin).v[2] - s_nodes[(int)uVar7].origin.v[2];
+        fVar11 = (vpp->origin).v[0] - s_nodes[(int)uVar7].origin.v[0];
+        fVar2 = (vpp->origin).v[1] - s_nodes[(int)uVar7].origin.v[1];
+        fVar3 = (vpp->origin).v[2] - s_nodes[(int)uVar7].origin.v[2];
         auVar1 = vcmpss_avx(ZEXT416((uint)s_nodes[(int)uVar7].length),
-                            ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar12 * fVar12 + fVar3 * fVar3)),1);
-        auVar1 = vblendvps_avx(auVar13._0_16_,auVar14._0_16_,auVar1);
-        fVar12 = auVar1._0_4_;
+                            ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar11 * fVar11 + fVar3 * fVar3)),1);
+        auVar1 = vblendvps_avx(auVar12._0_16_,auVar13._0_16_,auVar1);
+        fVar11 = auVar1._0_4_;
       }
-      if (fVar11 <= fVar12) {
-        fVar10 = I_fclamp(local_a0.distanceToBisector / (local_a0.distanceToBisector + local_c4),
-                          fVar11,auVar13._0_4_);
+      if (fVar10 <= fVar11) {
+        fVar9 = I_fclamp(local_a0.distanceToBisector / (local_a0.distanceToBisector + local_c4),
+                         fVar10,auVar12._0_4_);
         break;
       }
       uVar5 = (uint)s_numNodes;
-      uVar8 = (uint)s_nodes[(int)uVar7].nextIdx;
-      fVar12 = fVar10;
-    } while (iVar9 < (int)uVar5);
+      val = (uint)s_nodes[(int)uVar7].nextIdx;
+      fVar11 = fVar9;
+    } while (iVar8 < (int)uVar5);
     if (s_nodes + (int)uVar7 != (VehiclePathNode *)0x0) {
-      uVar6 = param_1->flags | 1;
+      uVar6 = vpp->flags | 1;
       if (-1 < s_nodes[(int)uVar7].nextIdx) {
-        uVar6 = param_1->flags & 0xfffe;
+        uVar6 = vpp->flags & 0xfffe;
       }
-      param_1->flags = uVar6;
-      sVar4 = truncate_cast<short,int>(uVar8);
-      param_1->nodeIdx = sVar4;
-      param_1->frac = fVar10;
-      fVar11 = s_nodes[sVar4].speed;
+      vpp->flags = uVar6;
+      sVar4 = truncate_cast<short,int>(val);
+      vpp->nodeIdx = sVar4;
+      vpp->frac = fVar9;
+      fVar10 = s_nodes[sVar4].speed;
       if (-1 < s_nodes[sVar4].nextIdx) {
-        fVar11 = (s_nodes[s_nodes[sVar4].nextIdx].speed - fVar11) * fVar10 + fVar11;
+        fVar10 = (s_nodes[s_nodes[sVar4].nextIdx].speed - fVar10) * fVar9 + fVar10;
       }
-      param_1->speed = fVar11;
-      fVar11 = s_nodes[sVar4].lookAhead;
+      vpp->speed = fVar10;
+      fVar10 = s_nodes[sVar4].lookAhead;
       if (-1 < s_nodes[sVar4].nextIdx) {
-        fVar11 = (s_nodes[s_nodes[sVar4].nextIdx].lookAhead - fVar11) * fVar10 + fVar11;
+        fVar10 = (s_nodes[s_nodes[sVar4].nextIdx].lookAhead - fVar10) * fVar9 + fVar10;
       }
-      param_1->lookAhead = fVar11;
+      vpp->lookAhead = fVar10;
     }
   }
   return;
@@ -1979,7 +1979,7 @@ void __cdecl G_VehiclePath_AdvancePathPosForward(VehiclePathPos *param_1,vec3_t 
 // 140D3A430  G_VehiclePath_AdvancePathPosReverse  (game/g_vehicle_path.cpp:1763)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-void __cdecl G_VehiclePath_AdvancePathPosReverse(VehiclePathPos *param_1,vec3_t *param_2)
+void __cdecl G_VehiclePath_AdvancePathPosReverse(VehiclePathPos *vpp,vec3_t *dir)
 
 {
   float fVar1;
@@ -1988,37 +1988,37 @@ void __cdecl G_VehiclePath_AdvancePathPosReverse(VehiclePathPos *param_1,vec3_t 
   float fVar4;
   short sVar5;
   longlong lVar6;
-  uint uVar7;
-  int iVar8;
+  uint val;
+  int iVar7;
   undefined1 extraout_var [60];
-  float fVar9;
-  float fVar12;
-  undefined1 auVar13 [64];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
+  float fVar8;
+  float fVar11;
+  undefined1 auVar12 [64];
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x6e5,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  iVar8 = 0;
-  uVar7 = (uint)param_1->nodeIdx;
-  auVar13 = ZEXT464((uint)param_1->frac);
+  iVar7 = 0;
+  val = (uint)vpp->nodeIdx;
+  auVar12 = ZEXT464((uint)vpp->frac);
   if (0 < s_numNodes) {
-    auVar10._0_12_ = ZEXT812(0);
-    auVar10._12_4_ = 0;
-    auVar11 = ZEXT1664(auVar10);
-    fVar9 = 0.0;
+    auVar9._0_12_ = ZEXT812(0);
+    auVar9._12_4_ = 0;
+    auVar10 = ZEXT1664(auVar9);
+    fVar8 = 0.0;
     do {
-      iVar8 = iVar8 + 1;
-      if ((uint)(int)s_numNodes <= uVar7) {
+      iVar7 = iVar7 + 1;
+      if ((uint)(int)s_numNodes <= val) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x6f6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( nodeIdx ) < (unsigned)( s_numNodes )",
                            "nodeIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
       }
-      lVar6 = (longlong)(int)uVar7;
+      lVar6 = (longlong)(int)val;
       if ((-1 < s_nodes[lVar6].nextIdx) && (s_nodes[lVar6].length != 0.0)) {
         if ((ushort)s_numNodes <= (ushort)s_nodes[lVar6].nextIdx) {
                     /* WARNING: Subroutine does not return */
@@ -2028,15 +2028,15 @@ void __cdecl G_VehiclePath_AdvancePathPosReverse(VehiclePathPos *param_1,vec3_t 
                              "currentNode->nextIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
         }
         sVar5 = s_nodes[lVar6].nextIdx;
-        fVar12 = (param_1->origin).v[1];
-        fVar1 = (param_1->origin).v[0];
-        fVar2 = (param_1->origin).v[2];
-        fVar3 = (fVar12 - s_nodes[sVar5].origin.v[1]) * param_2->v[1] +
-                (fVar1 - s_nodes[sVar5].origin.v[0]) * param_2->v[0] +
-                (fVar2 - s_nodes[sVar5].origin.v[2]) * param_2->v[2];
-        fVar4 = (s_nodes[lVar6].origin.v[1] - fVar12) * param_2->v[1] +
-                (s_nodes[lVar6].origin.v[0] - fVar1) * param_2->v[0] +
-                (s_nodes[lVar6].origin.v[2] - fVar2) * param_2->v[2];
+        fVar11 = (vpp->origin).v[1];
+        fVar1 = (vpp->origin).v[0];
+        fVar2 = (vpp->origin).v[2];
+        fVar3 = (fVar11 - s_nodes[sVar5].origin.v[1]) * dir->v[1] +
+                (fVar1 - s_nodes[sVar5].origin.v[0]) * dir->v[0] +
+                (fVar2 - s_nodes[sVar5].origin.v[2]) * dir->v[2];
+        fVar4 = (s_nodes[lVar6].origin.v[1] - fVar11) * dir->v[1] +
+                (s_nodes[lVar6].origin.v[0] - fVar1) * dir->v[0] +
+                (s_nodes[lVar6].origin.v[2] - fVar2) * dir->v[2];
         if ((fVar3 != 0.0) || (fVar4 != 0.0)) {
           if (0.0 <= fVar3) {
             if (0.0 <= fVar4) {
@@ -2045,14 +2045,14 @@ void __cdecl G_VehiclePath_AdvancePathPosReverse(VehiclePathPos *param_1,vec3_t 
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",
                                    0x739,ASSERT_TYPE_SANITY,"( currentNode->length != 0.0f )","%s");
               }
-              auVar13._0_4_ =
-                   I_fclamp(((fVar12 - s_nodes[lVar6].origin.v[1]) * s_nodes[lVar6].dir.v[1] +
+              auVar12._0_4_ =
+                   I_fclamp(((fVar11 - s_nodes[lVar6].origin.v[1]) * s_nodes[lVar6].dir.v[1] +
                              (fVar1 - s_nodes[lVar6].origin.v[0]) * s_nodes[lVar6].dir.v[0] +
                             (fVar2 - s_nodes[lVar6].origin.v[2]) * s_nodes[lVar6].dir.v[2]) /
                             s_nodes[lVar6].length,0.0,1.0);
-              fVar9 = auVar11._0_4_;
-              auVar13._4_60_ = extraout_var;
-              auVar13 = ZEXT1664(auVar13._0_16_);
+              fVar8 = auVar10._0_4_;
+              auVar12._4_60_ = extraout_var;
+              auVar12 = ZEXT1664(auVar12._0_16_);
               break;
             }
           }
@@ -2061,36 +2061,36 @@ void __cdecl G_VehiclePath_AdvancePathPosReverse(VehiclePathPos *param_1,vec3_t 
           if (-1 < sVar5) goto LAB_140d3a710;
         }
 LAB_140d3a666:
-        auVar13 = ZEXT1664(auVar10);
+        auVar12 = ZEXT1664(auVar9);
         break;
       }
       sVar5 = s_nodes[lVar6].prevIdx;
       if (sVar5 < 0) goto LAB_140d3a666;
-      auVar13 = ZEXT464(0x3f800000);
+      auVar12 = ZEXT464(0x3f800000);
 LAB_140d3a710:
-      uVar7 = (uint)sVar5;
-    } while (iVar8 < s_numNodes);
+      val = (uint)sVar5;
+    } while (iVar7 < s_numNodes);
     if (lVar6 * 0x4c != -0x14ad45490) {
-      if ((s_nodes[lVar6].prevIdx < 0) && (auVar13._0_4_ == fVar9)) {
-        param_1->flags = param_1->flags | 1;
+      if ((s_nodes[lVar6].prevIdx < 0) && (auVar12._0_4_ == fVar8)) {
+        vpp->flags = vpp->flags | 1;
       }
       else {
-        param_1->flags = param_1->flags & 0xfffe;
+        vpp->flags = vpp->flags & 0xfffe;
       }
-      sVar5 = truncate_cast<short,int>(uVar7);
-      param_1->nodeIdx = sVar5;
-      fVar12 = auVar13._0_4_;
-      param_1->frac = fVar12;
-      fVar9 = s_nodes[sVar5].speed;
+      sVar5 = truncate_cast<short,int>(val);
+      vpp->nodeIdx = sVar5;
+      fVar11 = auVar12._0_4_;
+      vpp->frac = fVar11;
+      fVar8 = s_nodes[sVar5].speed;
       if (-1 < s_nodes[sVar5].nextIdx) {
-        fVar9 = (s_nodes[s_nodes[sVar5].nextIdx].speed - fVar9) * fVar12 + fVar9;
+        fVar8 = (s_nodes[s_nodes[sVar5].nextIdx].speed - fVar8) * fVar11 + fVar8;
       }
-      param_1->speed = fVar9;
-      fVar9 = s_nodes[sVar5].lookAhead;
+      vpp->speed = fVar8;
+      fVar8 = s_nodes[sVar5].lookAhead;
       if (-1 < s_nodes[sVar5].nextIdx) {
-        fVar9 = (s_nodes[s_nodes[sVar5].nextIdx].lookAhead - fVar9) * fVar12 + fVar9;
+        fVar8 = (s_nodes[s_nodes[sVar5].nextIdx].lookAhead - fVar8) * fVar11 + fVar8;
       }
-      param_1->lookAhead = fVar9;
+      vpp->lookAhead = fVar8;
     }
   }
   return;
@@ -2101,7 +2101,7 @@ LAB_140d3a710:
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 // global DCONST_DVARINT_bg_vehiclePathLookAheadNodeCount 14bb274a8 HighGlobal dvar_t * (8)
 
-void __cdecl G_VehiclePath_AdvanceAnimPathPosForward(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_AdvanceAnimPathPosForward(VehiclePathPos *vpp)
 
 {
   float fVar1;
@@ -2125,48 +2125,47 @@ void __cdecl G_VehiclePath_AdvanceAnimPathPosForward(VehiclePathPos *param_1)
   ushort uVar19;
   VehiclePathNode *pVVar20;
   int iVar21;
-  uint uVar22;
-  VehiclePathNode *pVVar23;
-  ulonglong uVar24;
-  int iVar25;
+  uint val;
+  VehiclePathNode *pVVar22;
+  ulonglong uVar23;
+  int iVar24;
+  float fVar25;
   float fVar26;
   float fVar27;
-  float fVar28;
-  undefined1 auVar29 [64];
+  undefined1 auVar28 [64];
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x753,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
   uVar16 = (uint)s_numNodes;
-  iVar25 = 0;
-  uVar22 = (uint)param_1->nodeIdx;
+  iVar24 = 0;
+  val = (uint)vpp->nodeIdx;
   bVar13 = true;
-  fVar27 = param_1->frac;
+  fVar26 = vpp->frac;
   if (0 < (int)uVar16) {
     do {
       pdVar14 = DCONST_DVARINT_bg_vehiclePathLookAheadNodeCount;
-      iVar25 = iVar25 + 1;
-      if (uVar16 <= uVar22) {
+      iVar24 = iVar24 + 1;
+      if (uVar16 <= val) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x766,
                            ASSERT_TYPE_ASSERT,"(unsigned)( nodeIdx ) < (unsigned)( s_numNodes )",
                            "nodeIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
       }
-      lVar17 = (longlong)(int)uVar22;
+      lVar17 = (longlong)(int)val;
       sVar15 = s_nodes[lVar17].nextIdx;
       if (sVar15 < 0) {
 LAB_140d399a4:
-        fVar27 = 0.0;
+        fVar26 = 0.0;
         break;
       }
-      fVar26 = 0.0;
+      fVar25 = 0.0;
       if ((s_nodes[lVar17].length == 0.0) ||
-         (fVar7 = ((param_1->origin).v[1] - s_nodes[lVar17].origin.v[1]) * s_nodes[lVar17].dir.v[1]
-                  + ((param_1->origin).v[0] - s_nodes[lVar17].origin.v[0]) *
-                    s_nodes[lVar17].dir.v[0] +
-                  ((param_1->origin).v[2] - s_nodes[lVar17].origin.v[2]) * s_nodes[lVar17].dir.v[2],
+         (fVar7 = ((vpp->origin).v[1] - s_nodes[lVar17].origin.v[1]) * s_nodes[lVar17].dir.v[1] +
+                  ((vpp->origin).v[0] - s_nodes[lVar17].origin.v[0]) * s_nodes[lVar17].dir.v[0] +
+                  ((vpp->origin).v[2] - s_nodes[lVar17].origin.v[2]) * s_nodes[lVar17].dir.v[2],
          fVar7 <= 0.0)) goto LAB_140d399a4;
       if (fVar7 <= s_nodes[lVar17].length) {
         if (bVar13) {
@@ -2179,83 +2178,83 @@ LAB_140d399a4:
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehiclePathLookAheadNodeCount);
           iVar6 = (pdVar14->current).integer;
           iVar21 = 0;
-          fVar1 = (param_1->origin).v[0];
-          fVar2 = (param_1->origin).v[1];
-          fVar3 = (param_1->origin).v[2];
+          fVar1 = (vpp->origin).v[0];
+          fVar2 = (vpp->origin).v[1];
+          fVar3 = (vpp->origin).v[2];
           fVar10 = s_nodes[lVar17].origin.v[0] - fVar1;
-          fVar28 = s_nodes[lVar17].origin.v[1] - fVar2;
+          fVar27 = s_nodes[lVar17].origin.v[1] - fVar2;
           pVVar20 = s_nodes + s_nodes[lVar17].nextIdx;
           fVar11 = s_nodes[lVar17].origin.v[2] - fVar3;
-          auVar29 = ZEXT464((uint)(fVar28 * fVar28 + fVar10 * fVar10 + fVar11 * fVar11));
+          auVar28 = ZEXT464((uint)(fVar27 * fVar27 + fVar10 * fVar10 + fVar11 * fVar11));
           pVVar18 = pVVar20;
           if (3 < iVar6) {
             uVar16 = (iVar6 - 4U >> 2) + 1;
-            uVar24 = (ulonglong)uVar16;
+            uVar23 = (ulonglong)uVar16;
             iVar21 = uVar16 * 4;
             do {
               sVar15 = pVVar20->nextIdx;
               sVar4 = s_nodes[sVar15].nextIdx;
-              fVar26 = (pVVar20->origin).v[0] - fVar1;
+              fVar25 = (pVVar20->origin).v[0] - fVar1;
               fVar10 = (pVVar20->origin).v[2] - fVar3;
-              fVar28 = (pVVar20->origin).v[1] - fVar2;
+              fVar27 = (pVVar20->origin).v[1] - fVar2;
               fVar11 = s_nodes[sVar15].origin.v[1] - fVar2;
-              fVar26 = fVar28 * fVar28 + fVar26 * fVar26 + fVar10 * fVar10;
+              fVar25 = fVar27 * fVar27 + fVar25 * fVar25 + fVar10 * fVar10;
               fVar10 = s_nodes[sVar15].origin.v[0] - fVar1;
-              fVar28 = s_nodes[sVar15].origin.v[2] - fVar3;
+              fVar27 = s_nodes[sVar15].origin.v[2] - fVar3;
               sVar5 = s_nodes[sVar4].nextIdx;
-              fVar10 = fVar11 * fVar11 + fVar10 * fVar10 + fVar28 * fVar28;
-              auVar8 = vminss_avx(ZEXT416((uint)fVar26),auVar29._0_16_);
-              fVar28 = s_nodes[sVar4].origin.v[0] - fVar1;
+              fVar10 = fVar11 * fVar11 + fVar10 * fVar10 + fVar27 * fVar27;
+              auVar8 = vminss_avx(ZEXT416((uint)fVar25),auVar28._0_16_);
+              fVar27 = s_nodes[sVar4].origin.v[0] - fVar1;
               fVar11 = s_nodes[sVar4].origin.v[1] - fVar2;
               fVar12 = s_nodes[sVar4].origin.v[2] - fVar3;
-              if (auVar29._0_4_ <= fVar26) {
+              if (auVar28._0_4_ <= fVar25) {
                 pVVar20 = pVVar18;
               }
-              fVar26 = fVar11 * fVar11 + fVar28 * fVar28 + fVar12 * fVar12;
+              fVar25 = fVar11 * fVar11 + fVar27 * fVar27 + fVar12 * fVar12;
               pVVar18 = s_nodes + sVar15;
               if (auVar8._0_4_ <= fVar10) {
                 pVVar18 = pVVar20;
               }
-              fVar28 = s_nodes[sVar5].origin.v[0] - fVar1;
+              fVar27 = s_nodes[sVar5].origin.v[0] - fVar1;
               fVar11 = s_nodes[sVar5].origin.v[1] - fVar2;
               auVar8 = vminss_avx(ZEXT416((uint)fVar10),auVar8);
-              auVar9 = vminss_avx(ZEXT416((uint)fVar26),auVar8);
+              auVar9 = vminss_avx(ZEXT416((uint)fVar25),auVar8);
               pVVar20 = s_nodes + sVar4;
-              if (auVar8._0_4_ <= fVar26) {
+              if (auVar8._0_4_ <= fVar25) {
                 pVVar20 = pVVar18;
               }
-              fVar26 = s_nodes[sVar5].origin.v[2] - fVar3;
-              fVar26 = fVar11 * fVar11 + fVar28 * fVar28 + fVar26 * fVar26;
-              auVar8 = vminss_avx(ZEXT416((uint)fVar26),auVar9);
-              auVar29 = ZEXT1664(auVar8);
+              fVar25 = s_nodes[sVar5].origin.v[2] - fVar3;
+              fVar25 = fVar11 * fVar11 + fVar27 * fVar27 + fVar25 * fVar25;
+              auVar8 = vminss_avx(ZEXT416((uint)fVar25),auVar9);
+              auVar28 = ZEXT1664(auVar8);
               pVVar18 = s_nodes + sVar5;
-              if (auVar9._0_4_ <= fVar26) {
+              if (auVar9._0_4_ <= fVar25) {
                 pVVar18 = pVVar20;
               }
               pVVar20 = s_nodes + s_nodes[sVar5].nextIdx;
-              uVar24 = uVar24 - 1;
-            } while (uVar24 != 0);
-            fVar26 = 0.0;
+              uVar23 = uVar23 - 1;
+            } while (uVar23 != 0);
+            fVar25 = 0.0;
           }
           if (iVar21 < iVar6) {
-            uVar24 = (ulonglong)(uint)(iVar6 - iVar21);
-            pVVar23 = pVVar18;
+            uVar23 = (ulonglong)(uint)(iVar6 - iVar21);
+            pVVar22 = pVVar18;
             do {
               fVar10 = (pVVar20->origin).v[0] - fVar1;
-              fVar28 = (pVVar20->origin).v[1] - fVar2;
+              fVar27 = (pVVar20->origin).v[1] - fVar2;
               fVar11 = (pVVar20->origin).v[2] - fVar3;
-              fVar10 = fVar28 * fVar28 + fVar10 * fVar10 + fVar11 * fVar11;
-              fVar28 = auVar29._0_4_;
-              auVar8 = vminss_avx(ZEXT416((uint)fVar10),auVar29._0_16_);
-              auVar29 = ZEXT1664(auVar8);
+              fVar10 = fVar27 * fVar27 + fVar10 * fVar10 + fVar11 * fVar11;
+              fVar27 = auVar28._0_4_;
+              auVar8 = vminss_avx(ZEXT416((uint)fVar10),auVar28._0_16_);
+              auVar28 = ZEXT1664(auVar8);
               pVVar18 = pVVar20;
-              if (fVar28 <= fVar10) {
-                pVVar18 = pVVar23;
+              if (fVar27 <= fVar10) {
+                pVVar18 = pVVar22;
               }
               pVVar20 = s_nodes + pVVar20->nextIdx;
-              uVar24 = uVar24 - 1;
-              pVVar23 = pVVar18;
-            } while (uVar24 != 0);
+              uVar23 = uVar23 - 1;
+              pVVar22 = pVVar18;
+            } while (uVar23 != 0);
           }
           sVar15 = pVVar18->index;
           if (s_nodes[sVar15].prevIdx != s_nodes[lVar17].index) {
@@ -2263,37 +2262,37 @@ LAB_140d399a4:
             goto LAB_140d39925;
           }
         }
-        if (fVar26 == s_nodes[lVar17].length) {
+        if (fVar25 == s_nodes[lVar17].length) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x7aa,
                              ASSERT_TYPE_SANITY,"( cnode->length != 0.0f )","%s");
         }
-        fVar27 = fVar7 / s_nodes[lVar17].length;
+        fVar26 = fVar7 / s_nodes[lVar17].length;
         break;
       }
 LAB_140d39925:
       uVar16 = (uint)s_numNodes;
-      uVar22 = (uint)sVar15;
-    } while (iVar25 < (int)uVar16);
+      val = (uint)sVar15;
+    } while (iVar24 < (int)uVar16);
     if (lVar17 * 0x4c != -0x14ad45490) {
-      uVar19 = param_1->flags | 1;
+      uVar19 = vpp->flags | 1;
       if (-1 < s_nodes[lVar17].nextIdx) {
-        uVar19 = param_1->flags & 0xfffe;
+        uVar19 = vpp->flags & 0xfffe;
       }
-      param_1->flags = uVar19;
-      sVar15 = truncate_cast<short,int>(uVar22);
-      param_1->nodeIdx = sVar15;
-      param_1->frac = fVar27;
-      fVar26 = s_nodes[sVar15].speed;
+      vpp->flags = uVar19;
+      sVar15 = truncate_cast<short,int>(val);
+      vpp->nodeIdx = sVar15;
+      vpp->frac = fVar26;
+      fVar25 = s_nodes[sVar15].speed;
       if (-1 < s_nodes[sVar15].nextIdx) {
-        fVar26 = (s_nodes[s_nodes[sVar15].nextIdx].speed - fVar26) * fVar27 + fVar26;
+        fVar25 = (s_nodes[s_nodes[sVar15].nextIdx].speed - fVar25) * fVar26 + fVar25;
       }
-      param_1->speed = fVar26;
-      fVar26 = s_nodes[sVar15].lookAhead;
+      vpp->speed = fVar25;
+      fVar25 = s_nodes[sVar15].lookAhead;
       if (-1 < s_nodes[sVar15].nextIdx) {
-        fVar26 = (s_nodes[s_nodes[sVar15].nextIdx].lookAhead - fVar26) * fVar27 + fVar26;
+        fVar25 = (s_nodes[s_nodes[sVar15].nextIdx].lookAhead - fVar25) * fVar26 + fVar25;
       }
-      param_1->lookAhead = fVar26;
+      vpp->lookAhead = fVar25;
     }
   }
   return;
@@ -2303,87 +2302,87 @@ LAB_140d39925:
 // 140D39C40  G_VehiclePath_AdvanceAnimPathPosReverse  (game/g_vehicle_path.cpp:1986)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-void __cdecl G_VehiclePath_AdvanceAnimPathPosReverse(VehiclePathPos *param_1)
+void __cdecl G_VehiclePath_AdvanceAnimPathPosReverse(VehiclePathPos *vpp)
 
 {
   short sVar1;
   longlong lVar2;
   int iVar3;
-  uint uVar4;
+  uint val;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x7c4,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
   iVar3 = 0;
-  uVar4 = (uint)param_1->nodeIdx;
-  auVar7 = ZEXT464((uint)param_1->frac);
+  val = (uint)vpp->nodeIdx;
+  auVar6 = ZEXT464((uint)vpp->frac);
   if (0 < s_numNodes) {
     do {
       iVar3 = iVar3 + 1;
-      if ((uint)(int)s_numNodes <= uVar4) {
+      if ((uint)(int)s_numNodes <= val) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x7d6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( nodeIdx ) < (unsigned)( s_numNodes )",
                            "nodeIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
       }
-      lVar2 = (longlong)(int)uVar4;
-      if ((s_nodes[lVar2].nextIdx < 0) || (fVar5 = s_nodes[lVar2].length, fVar5 == 0.0)) {
+      lVar2 = (longlong)(int)val;
+      if ((s_nodes[lVar2].nextIdx < 0) || (fVar4 = s_nodes[lVar2].length, fVar4 == 0.0)) {
         sVar1 = s_nodes[lVar2].prevIdx;
         if (sVar1 < 0) {
 LAB_140d39da1:
-          auVar7 = ZEXT1264(ZEXT812(0));
+          auVar6 = ZEXT1264(ZEXT812(0));
           break;
         }
-        auVar7 = ZEXT1664(SUB6416(ZEXT464(0x3f800000),0));
+        auVar6 = ZEXT1664(SUB6416(ZEXT464(0x3f800000),0));
       }
       else {
-        fVar6 = ((param_1->origin).v[1] - s_nodes[lVar2].origin.v[1]) * s_nodes[lVar2].dir.v[1] +
-                ((param_1->origin).v[0] - s_nodes[lVar2].origin.v[0]) * s_nodes[lVar2].dir.v[0] +
-                ((param_1->origin).v[2] - s_nodes[lVar2].origin.v[2]) * s_nodes[lVar2].dir.v[2];
-        if (fVar5 < fVar6) {
-          auVar7 = ZEXT1664(SUB6416(ZEXT464(0x3f800000),0));
+        fVar5 = ((vpp->origin).v[1] - s_nodes[lVar2].origin.v[1]) * s_nodes[lVar2].dir.v[1] +
+                ((vpp->origin).v[0] - s_nodes[lVar2].origin.v[0]) * s_nodes[lVar2].dir.v[0] +
+                ((vpp->origin).v[2] - s_nodes[lVar2].origin.v[2]) * s_nodes[lVar2].dir.v[2];
+        if (fVar4 < fVar5) {
+          auVar6 = ZEXT1664(SUB6416(ZEXT464(0x3f800000),0));
           break;
         }
-        if (0.0 < fVar6) {
-          if (fVar5 == 0.0) {
+        if (0.0 < fVar5) {
+          if (fVar4 == 0.0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",
                                0x809,ASSERT_TYPE_SANITY,"( cnode->length != 0.0f )","%s");
           }
-          auVar7 = ZEXT464((uint)(fVar6 / s_nodes[lVar2].length));
+          auVar6 = ZEXT464((uint)(fVar5 / s_nodes[lVar2].length));
           break;
         }
         sVar1 = s_nodes[lVar2].prevIdx;
         if (sVar1 < 0) goto LAB_140d39da1;
       }
-      uVar4 = (uint)sVar1;
+      val = (uint)sVar1;
     } while (iVar3 < s_numNodes);
     if (lVar2 * 0x4c != -0x14ad45490) {
-      if ((s_nodes[lVar2].prevIdx < 0) && (auVar7._0_4_ == 0.0)) {
-        param_1->flags = param_1->flags | 1;
+      if ((s_nodes[lVar2].prevIdx < 0) && (auVar6._0_4_ == 0.0)) {
+        vpp->flags = vpp->flags | 1;
       }
       else {
-        param_1->flags = param_1->flags & 0xfffe;
+        vpp->flags = vpp->flags & 0xfffe;
       }
-      sVar1 = truncate_cast<short,int>(uVar4);
-      param_1->nodeIdx = sVar1;
-      fVar6 = auVar7._0_4_;
-      param_1->frac = fVar6;
-      fVar5 = s_nodes[sVar1].speed;
+      sVar1 = truncate_cast<short,int>(val);
+      vpp->nodeIdx = sVar1;
+      fVar5 = auVar6._0_4_;
+      vpp->frac = fVar5;
+      fVar4 = s_nodes[sVar1].speed;
       if (-1 < s_nodes[sVar1].nextIdx) {
-        fVar5 = (s_nodes[s_nodes[sVar1].nextIdx].speed - fVar5) * fVar6 + fVar5;
+        fVar4 = (s_nodes[s_nodes[sVar1].nextIdx].speed - fVar4) * fVar5 + fVar4;
       }
-      param_1->speed = fVar5;
-      fVar5 = s_nodes[sVar1].lookAhead;
+      vpp->speed = fVar4;
+      fVar4 = s_nodes[sVar1].lookAhead;
       if (-1 < s_nodes[sVar1].nextIdx) {
-        fVar5 = (s_nodes[s_nodes[sVar1].nextIdx].lookAhead - fVar5) * fVar6 + fVar5;
+        fVar4 = (s_nodes[s_nodes[sVar1].nextIdx].lookAhead - fVar4) * fVar5 + fVar4;
       }
-      param_1->lookAhead = fVar5;
+      vpp->lookAhead = fVar4;
     }
   }
   return;
@@ -2419,7 +2418,7 @@ LAB_140d39da1:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir param_2)
+void __cdecl G_VehiclePath_UpdatePathPos(VehiclePathPos *vpp,VehiclePathDir pathDir)
 
 {
   if (level.frameDuration == 0) {
@@ -2428,7 +2427,7 @@ void __cdecl G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir 
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  G_VehiclePath_UpdatePathPos(param_1,param_2,(float)level.frameDuration * 0.001);
+  G_VehiclePath_UpdatePathPos(vpp,pathDir,(float)level.frameDuration * 0.001);
   return;
 }
 
@@ -2438,8 +2437,7 @@ void __cdecl G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir param_2,float param_3)
+void __cdecl G_VehiclePath_UpdatePathPos(VehiclePathPos *vpp,VehiclePathDir pathDir,float deltaTime)
 
 {
   undefined1 auVar1 [16];
@@ -2455,18 +2453,18 @@ G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir param_2,float
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_98;
-  if ((param_1->flags & 1) == 0) {
-    G_VehiclePath_BeginSwitchNode(param_1);
+  if ((vpp->flags & 1) == 0) {
+    G_VehiclePath_BeginSwitchNode(vpp);
     fVar8 = 0.0;
-    if (param_2 == VEH_PATH_FORWARD) {
-      G_VehiclePath_GetForwardLookAheadOrigin(param_1,&param_1->lookPos,0.0);
+    if (pathDir == VEH_PATH_FORWARD) {
+      G_VehiclePath_GetForwardLookAheadOrigin(vpp,&vpp->lookPos,0.0);
     }
     else {
-      G_VehiclePath_GetReverseLookAheadOrigin(param_1,&param_1->lookPos,0.0);
+      G_VehiclePath_GetReverseLookAheadOrigin(vpp,&vpp->lookPos,0.0);
     }
-    fVar5 = (param_1->lookPos).v[0] - (param_1->origin).v[0];
-    fVar2 = (param_1->lookPos).v[1] - (param_1->origin).v[1];
-    fVar3 = (param_1->lookPos).v[2] - (param_1->origin).v[2];
+    fVar5 = (vpp->lookPos).v[0] - (vpp->origin).v[0];
+    fVar2 = (vpp->lookPos).v[1] - (vpp->origin).v[1];
+    fVar3 = (vpp->lookPos).v[2] - (vpp->origin).v[2];
     fVar6 = SQRT(fVar2 * fVar2 + fVar5 * fVar5 + fVar3 * fVar3);
     auVar1 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -2475,38 +2473,38 @@ G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir param_2,float
     local_78.v[2] = fVar3 * fVar4;
     local_78.v[1] = fVar2 * fVar4;
     if (fVar6 <= fVar8) {
-      param_1->flags = param_1->flags | 1;
+      vpp->flags = vpp->flags | 1;
     }
     else {
-      vectoangles(&local_78,&param_1->angles);
-      fVar5 = (param_1->angles).v[0] * 0.0027777778;
+      vectoangles(&local_78,&vpp->angles);
+      fVar5 = (vpp->angles).v[0] * 0.0027777778;
       auVar7._0_12_ = ZEXT812(0);
       auVar7._12_4_ = 0;
       auVar1 = vroundss_avx(auVar7,ZEXT416((uint)(fVar5 + 0.5)),1);
-      (param_1->angles).v[0] = (fVar5 - auVar1._0_4_) * 360.0;
-      fVar5 = (param_1->angles).v[1] * 0.0027777778;
+      (vpp->angles).v[0] = (fVar5 - auVar1._0_4_) * 360.0;
+      fVar5 = (vpp->angles).v[1] * 0.0027777778;
       auVar1 = vroundss_avx(auVar7,ZEXT416((uint)(fVar5 + 0.5)),1);
-      (param_1->angles).v[1] = (fVar5 - auVar1._0_4_) * 360.0;
-      fVar5 = (param_1->angles).v[2] * 0.0027777778;
+      (vpp->angles).v[1] = (fVar5 - auVar1._0_4_) * 360.0;
+      fVar5 = (vpp->angles).v[2] * 0.0027777778;
       auVar1 = vroundss_avx(auVar7,ZEXT416((uint)(fVar5 + 0.5)),1);
-      (param_1->angles).v[2] = (fVar5 - auVar1._0_4_) * 360.0;
-      fVar5 = param_1->speedOverride;
+      (vpp->angles).v[2] = (fVar5 - auVar1._0_4_) * 360.0;
+      fVar5 = vpp->speedOverride;
       if (fVar5 < fVar8) {
-        fVar5 = param_1->speed;
+        fVar5 = vpp->speed;
       }
-      fVar5 = fVar5 * param_3;
-      (param_1->origin).v[0] = fVar5 * local_78.v[0] + (param_1->origin).v[0];
-      (param_1->origin).v[1] = fVar5 * local_78.v[1] + (param_1->origin).v[1];
-      (param_1->origin).v[2] = fVar5 * local_78.v[2] + (param_1->origin).v[2];
-      if (param_2 == VEH_PATH_FORWARD) {
-        G_VehiclePath_AdvancePathPosForward(param_1,&local_78);
+      fVar5 = fVar5 * deltaTime;
+      (vpp->origin).v[0] = fVar5 * local_78.v[0] + (vpp->origin).v[0];
+      (vpp->origin).v[1] = fVar5 * local_78.v[1] + (vpp->origin).v[1];
+      (vpp->origin).v[2] = fVar5 * local_78.v[2] + (vpp->origin).v[2];
+      if (pathDir == VEH_PATH_FORWARD) {
+        G_VehiclePath_AdvancePathPosForward(vpp,&local_78);
       }
       else {
-        G_VehiclePath_AdvancePathPosReverse(param_1,&local_78);
+        G_VehiclePath_AdvancePathPosReverse(vpp,&local_78);
       }
-      G_VehiclePath_GetAngles(param_1,&param_1->angles);
+      G_VehiclePath_GetAngles(vpp,&vpp->angles);
     }
-    G_VehiclePath_EndSwitchNode(param_1);
+    G_VehiclePath_EndSwitchNode(vpp);
   }
   return;
 }
@@ -2514,26 +2512,25 @@ G_VehiclePath_UpdatePathPos(VehiclePathPos *param_1,VehiclePathDir param_2,float
 
 // 140D3FDD0  G_VehiclePath_UpdatePathPosAnimated  (game/g_vehicle_path.cpp:2149)
 
-void __cdecl
-G_VehiclePath_UpdatePathPosAnimated(VehiclePathPos *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_VehiclePath_UpdatePathPosAnimated(VehiclePathPos *vpp,vec3_t *origin,vec3_t *angles)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x867,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  if ((param_1->flags & 1) == 0) {
-    G_VehiclePath_BeginSwitchNode(param_1);
-    G_VehiclePath_GetForwardLookAheadOrigin(param_1,&param_1->lookPos,0.0);
-    (param_1->origin).v[0] = param_2->v[0];
-    (param_1->origin).v[1] = param_2->v[1];
-    (param_1->origin).v[2] = param_2->v[2];
-    (param_1->angles).v[0] = param_3->v[0];
-    (param_1->angles).v[1] = param_3->v[1];
-    (param_1->angles).v[2] = param_3->v[2];
-    G_VehiclePath_AdvanceAnimPathPosForward(param_1);
-    G_VehiclePath_EndSwitchNode(param_1);
+  if ((vpp->flags & 1) == 0) {
+    G_VehiclePath_BeginSwitchNode(vpp);
+    G_VehiclePath_GetForwardLookAheadOrigin(vpp,&vpp->lookPos,0.0);
+    (vpp->origin).v[0] = origin->v[0];
+    (vpp->origin).v[1] = origin->v[1];
+    (vpp->origin).v[2] = origin->v[2];
+    (vpp->angles).v[0] = angles->v[0];
+    (vpp->angles).v[1] = angles->v[1];
+    (vpp->angles).v[2] = angles->v[2];
+    G_VehiclePath_AdvanceAnimPathPosForward(vpp);
+    G_VehiclePath_EndSwitchNode(vpp);
   }
   return;
 }
@@ -2543,29 +2540,29 @@ G_VehiclePath_UpdatePathPosAnimated(VehiclePathPos *param_1,vec3_t *param_2,vec3
 
 void __cdecl
 G_VehiclePath_UpdatePathPosPhysics
-          (VehiclePathPos *param_1,vec3_t *param_2,vec3_t *param_3,VehiclePathDir param_4)
+          (VehiclePathPos *vpp,vec3_t *origin,vec3_t *angles,VehiclePathDir pathDir)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x885,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  if ((param_1->flags & 1) == 0) {
-    G_VehiclePath_BeginSwitchNode(param_1);
-    (param_1->origin).v[0] = param_2->v[0];
-    (param_1->origin).v[1] = param_2->v[1];
-    (param_1->origin).v[2] = param_2->v[2];
-    (param_1->angles).v[0] = param_3->v[0];
-    (param_1->angles).v[1] = param_3->v[1];
-    (param_1->angles).v[2] = param_3->v[2];
-    if (param_4 == VEH_PATH_FORWARD) {
-      G_VehiclePath_AdvanceAnimPathPosForward(param_1);
+  if ((vpp->flags & 1) == 0) {
+    G_VehiclePath_BeginSwitchNode(vpp);
+    (vpp->origin).v[0] = origin->v[0];
+    (vpp->origin).v[1] = origin->v[1];
+    (vpp->origin).v[2] = origin->v[2];
+    (vpp->angles).v[0] = angles->v[0];
+    (vpp->angles).v[1] = angles->v[1];
+    (vpp->angles).v[2] = angles->v[2];
+    if (pathDir == VEH_PATH_FORWARD) {
+      G_VehiclePath_AdvanceAnimPathPosForward(vpp);
     }
     else {
-      G_VehiclePath_AdvanceAnimPathPosReverse(param_1);
+      G_VehiclePath_AdvanceAnimPathPosReverse(vpp);
     }
-    G_VehiclePath_EndSwitchNode(param_1);
+    G_VehiclePath_EndSwitchNode(vpp);
   }
   return;
 }
@@ -2574,22 +2571,23 @@ G_VehiclePath_UpdatePathPosPhysics
 // 140D3FEC0  G_VehiclePath_UpdatePathPosLookAhead  (game/g_vehicle_path.cpp:2211)
 
 void __cdecl
-G_VehiclePath_UpdatePathPosLookAhead(VehiclePathPos *param_1,float param_2,VehiclePathDir param_3)
+G_VehiclePath_UpdatePathPosLookAhead
+          (VehiclePathPos *vpp,float lookAheadOffset,VehiclePathDir pathDir)
 
 {
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (vpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8a4,
                        ASSERT_TYPE_SANITY,"( vpp )","%s");
   }
-  G_VehiclePath_BeginSwitchNode(param_1);
-  if (param_3 == VEH_PATH_FORWARD) {
-    G_VehiclePath_GetForwardLookAheadOrigin(param_1,&param_1->lookPos,param_2);
+  G_VehiclePath_BeginSwitchNode(vpp);
+  if (pathDir == VEH_PATH_FORWARD) {
+    G_VehiclePath_GetForwardLookAheadOrigin(vpp,&vpp->lookPos,lookAheadOffset);
   }
   else {
-    G_VehiclePath_GetReverseLookAheadOrigin(param_1,&param_1->lookPos,param_2);
+    G_VehiclePath_GetReverseLookAheadOrigin(vpp,&vpp->lookPos,lookAheadOffset);
   }
-  G_VehiclePath_EndSwitchNode(param_1);
+  G_VehiclePath_EndSwitchNode(vpp);
   return;
 }
 
@@ -2597,33 +2595,33 @@ G_VehiclePath_UpdatePathPosLookAhead(VehiclePathPos *param_1,float param_2,Vehic
 // 140D3D250  G_VehiclePath_GetNotifyFraction  (game/g_vehicle_path.cpp:2230)
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 
-float __cdecl G_VehiclePath_GetNotifyFraction(VehiclePathNode *param_1)
+float __cdecl G_VehiclePath_GetNotifyFraction(VehiclePathNode *node)
 
 {
   short sVar1;
   float fVar2;
   
-  if (param_1 == (VehiclePathNode *)0x0) {
+  if (node == (VehiclePathNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8b8,
                        ASSERT_TYPE_SANITY,"( node )","%s");
   }
-  if ((ushort)s_numNodes <= (ushort)param_1->notifyIdx) {
+  if ((ushort)s_numNodes <= (ushort)node->notifyIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8bb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( node->notifyIdx ) < (unsigned)( s_numNodes )"
                        ,"node->notifyIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
   }
-  sVar1 = param_1->notifyIdx;
-  if (param_1->length == 0.0) {
+  sVar1 = node->notifyIdx;
+  if (node->length == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8c6,
                        ASSERT_TYPE_SANITY,"( node->length != 0.0f )","%s");
   }
-  fVar2 = I_fclamp(((s_nodes[sVar1].origin.v[1] - (param_1->origin).v[1]) * (param_1->dir).v[1] +
-                    (s_nodes[sVar1].origin.v[0] - (param_1->origin).v[0]) * (param_1->dir).v[0] +
-                   (s_nodes[sVar1].origin.v[2] - (param_1->origin).v[2]) * (param_1->dir).v[2]) /
-                   param_1->length,0.0,1.0);
+  fVar2 = I_fclamp(((s_nodes[sVar1].origin.v[1] - (node->origin).v[1]) * (node->dir).v[1] +
+                    (s_nodes[sVar1].origin.v[0] - (node->origin).v[0]) * (node->dir).v[0] +
+                   (s_nodes[sVar1].origin.v[2] - (node->origin).v[2]) * (node->dir).v[2]) /
+                   node->length,0.0,1.0);
   return fVar2;
 }
 
@@ -2659,26 +2657,27 @@ float __cdecl G_VehiclePath_GetNotifyFraction(VehiclePathNode *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-G_VehiclePath_ProcessNotify(short param_1,int param_2,vec3_t *param_3,VehiclePathNotifyMode param_4)
+G_VehiclePath_ProcessNotify
+          (short nodeIndex,int entIndex,vec3_t *origin,VehiclePathNotifyMode notifyMode)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  if ((uint)(int)s_numNodes <= (uint)(int)param_1) {
+  if ((uint)(int)s_numNodes <= (uint)(int)nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8d2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeIndex ) < (unsigned)( s_numNodes )",
                        "nodeIndex doesn\'t index s_numNodes\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8d3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_2 != 0x7ff) {
-    if (0x7ff < (uint)param_2) {
+  if (entIndex != 0x7ff) {
+    if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2689,34 +2688,34 @@ G_VehiclePath_ProcessNotify(short param_1,int param_2,vec3_t *param_3,VehiclePat
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+    if (g_entities[entIndex].r.isInUse != g_entityIsInUse[entIndex]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[param_2] == '\0') {
+    if (g_entityIsInUse[entIndex] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8d8,
                          ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( entIndex ) ) )",
                          "( entIndex ) = %i");
     }
-    iVar1 = G_IsEntityInUse(param_2);
+    iVar1 = G_IsEntityInUse(entIndex);
     if (iVar1 != 0) {
-      if (param_4 == VEH_PATH_NOTIFY_SCRIPT) {
-        psVar2 = ScriptContext_Server();
-        Scr_AddEntityNum(psVar2,param_2,ENTITY_CLASS_GENTITY);
-        Scr_NotifyNum(psVar2,(int)param_1,ENTITY_CLASS_VEHICLENODE,scr_const.trigger,1,
+      if (notifyMode == VEH_PATH_NOTIFY_SCRIPT) {
+        scrContext = ScriptContext_Server();
+        Scr_AddEntityNum(scrContext,entIndex,ENTITY_CLASS_GENTITY);
+        Scr_NotifyNum(scrContext,(int)nodeIndex,ENTITY_CLASS_VEHICLENODE,scr_const.trigger,1,
                       LOCAL_CLIENT_0);
       }
       else {
-        if (param_4 != VEH_PATH_NOTIFY_DRAW) {
+        if (notifyMode != VEH_PATH_NOTIFY_DRAW) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x8fb,
                              ASSERT_TYPE_ASSERT,"","VehPath_ProcessNotify: Unknown notify mode");
         }
-        G_VehiclePath_DebugLine(&s_nodes[param_1].origin,param_3,false);
+        G_VehiclePath_DebugLine(&s_nodes[nodeIndex].origin,origin,false);
       }
     }
   }
@@ -2729,57 +2728,57 @@ G_VehiclePath_ProcessNotify(short param_1,int param_2,vec3_t *param_3,VehiclePat
 
 bool __cdecl
 G_VehiclePath_ProcessNotify_Forward
-          (VehiclePathPos *param_1,VehiclePathPos *param_2,VehiclePathNotifyMode param_3,
-          short param_4,int param_5,int param_6)
+          (VehiclePathPos *prevVpp,VehiclePathPos *nextVpp,VehiclePathNotifyMode notifyMode,
+          short nodeIndex,int waitNode,int entIndex)
 
 {
   bool bVar1;
-  short sVar2;
-  float fVar3;
+  short nodeIndex_00;
+  float fVar2;
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (prevVpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x904,
                        ASSERT_TYPE_SANITY,"( prevVpp )","%s");
   }
-  if (param_2 == (VehiclePathPos *)0x0) {
+  if (nextVpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x905,
                        ASSERT_TYPE_SANITY,"( nextVpp )","%s");
   }
   bVar1 = false;
-  if (param_4 < 0) {
+  if (nodeIndex < 0) {
     return false;
   }
-  if ((uint)(int)s_numNodes <= (uint)(int)param_4) {
+  if ((uint)(int)s_numNodes <= (uint)(int)nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x911,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeIndex ) < (unsigned)( s_numNodes )",
                        "nodeIndex doesn\'t index s_numNodes\n\t%i not in [0, %i)");
   }
-  if ((param_4 != param_2->nodeIdx) && (s_nodes[param_4].nextIdx != param_1->nodeIdx)) {
+  if ((nodeIndex != nextVpp->nodeIdx) && (s_nodes[nodeIndex].nextIdx != prevVpp->nodeIdx)) {
     bVar1 = G_VehiclePath_ProcessNotify_Forward
-                      (param_1,param_2,param_3,s_nodes[param_4].nextIdx,param_5,param_6);
+                      (prevVpp,nextVpp,notifyMode,s_nodes[nodeIndex].nextIdx,waitNode,entIndex);
   }
-  sVar2 = s_nodes[param_4].notifyIdx;
-  if (sVar2 < 0) goto LAB_140d3ea2c;
-  if (param_2->nodeIdx == param_4) {
-    fVar3 = G_VehiclePath_GetNotifyFraction(s_nodes + param_4);
-    if (param_2->frac < fVar3) goto LAB_140d3ea2c;
+  nodeIndex_00 = s_nodes[nodeIndex].notifyIdx;
+  if (nodeIndex_00 < 0) goto LAB_140d3ea2c;
+  if (nextVpp->nodeIdx == nodeIndex) {
+    fVar2 = G_VehiclePath_GetNotifyFraction(s_nodes + nodeIndex);
+    if (nextVpp->frac < fVar2) goto LAB_140d3ea2c;
 LAB_140d3ea19:
-    sVar2 = s_nodes[param_4].notifyIdx;
+    nodeIndex_00 = s_nodes[nodeIndex].notifyIdx;
   }
-  else if (param_1->nodeIdx == param_4) {
-    fVar3 = G_VehiclePath_GetNotifyFraction(s_nodes + param_4);
-    if (fVar3 <= param_1->frac) goto LAB_140d3ea2c;
+  else if (prevVpp->nodeIdx == nodeIndex) {
+    fVar2 = G_VehiclePath_GetNotifyFraction(s_nodes + nodeIndex);
+    if (fVar2 <= prevVpp->frac) goto LAB_140d3ea2c;
     goto LAB_140d3ea19;
   }
-  G_VehiclePath_ProcessNotify(sVar2,param_6,&param_2->origin,param_3);
+  G_VehiclePath_ProcessNotify(nodeIndex_00,entIndex,&nextVpp->origin,notifyMode);
 LAB_140d3ea2c:
-  if (param_4 != param_1->nodeIdx) {
-    G_VehiclePath_ProcessNotify(param_4,param_6,&param_2->origin,param_3);
+  if (nodeIndex != prevVpp->nodeIdx) {
+    G_VehiclePath_ProcessNotify(nodeIndex,entIndex,&nextVpp->origin,notifyMode);
   }
-  if (param_4 == param_5) {
+  if (nodeIndex == waitNode) {
     bVar1 = true;
   }
   return bVar1;
@@ -2791,55 +2790,55 @@ LAB_140d3ea2c:
 
 bool __cdecl
 G_VehiclePath_ProcessNotify_Reverse
-          (VehiclePathPos *param_1,VehiclePathPos *param_2,VehiclePathNotifyMode param_3,
-          short param_4,int param_5,int param_6)
+          (VehiclePathPos *prevVpp,VehiclePathPos *nextVpp,VehiclePathNotifyMode notifyMode,
+          short nodeIndex,int waitNode,int entIndex)
 
 {
   bool bVar1;
   short sVar2;
   float fVar3;
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (prevVpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x943,
                        ASSERT_TYPE_SANITY,"( prevVpp )","%s");
   }
-  if (param_2 == (VehiclePathPos *)0x0) {
+  if (nextVpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x944,
                        ASSERT_TYPE_SANITY,"( nextVpp )","%s");
   }
   bVar1 = false;
-  if (param_4 < 0) {
+  if (nodeIndex < 0) {
     return false;
   }
-  if ((uint)(int)s_numNodes <= (uint)(int)param_4) {
+  if ((uint)(int)s_numNodes <= (uint)(int)nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x950,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeIndex ) < (unsigned)( s_numNodes )",
                        "nodeIndex doesn\'t index s_numNodes\n\t%i not in [0, %i)");
   }
-  sVar2 = s_nodes[param_4].prevIdx;
-  if ((sVar2 != param_2->nodeIdx) && (sVar2 != param_1->nodeIdx)) {
-    bVar1 = G_VehiclePath_ProcessNotify_Reverse(param_1,param_2,param_3,sVar2,param_5,param_6);
+  sVar2 = s_nodes[nodeIndex].prevIdx;
+  if ((sVar2 != nextVpp->nodeIdx) && (sVar2 != prevVpp->nodeIdx)) {
+    bVar1 = G_VehiclePath_ProcessNotify_Reverse(prevVpp,nextVpp,notifyMode,sVar2,waitNode,entIndex);
   }
-  sVar2 = s_nodes[param_4].notifyIdx;
+  sVar2 = s_nodes[nodeIndex].notifyIdx;
   if (sVar2 < 0) goto LAB_140d3ec7d;
-  if (param_2->nodeIdx == param_4) {
-    fVar3 = G_VehiclePath_GetNotifyFraction(s_nodes + param_4);
-    if (fVar3 <= param_2->frac) goto LAB_140d3ec7d;
+  if (nextVpp->nodeIdx == nodeIndex) {
+    fVar3 = G_VehiclePath_GetNotifyFraction(s_nodes + nodeIndex);
+    if (fVar3 <= nextVpp->frac) goto LAB_140d3ec7d;
 LAB_140d3ec6a:
-    sVar2 = s_nodes[param_4].notifyIdx;
+    sVar2 = s_nodes[nodeIndex].notifyIdx;
   }
-  else if (param_1->nodeIdx == param_4) {
-    fVar3 = G_VehiclePath_GetNotifyFraction(s_nodes + param_4);
-    if (param_1->frac < fVar3) goto LAB_140d3ec7d;
+  else if (prevVpp->nodeIdx == nodeIndex) {
+    fVar3 = G_VehiclePath_GetNotifyFraction(s_nodes + nodeIndex);
+    if (prevVpp->frac < fVar3) goto LAB_140d3ec7d;
     goto LAB_140d3ec6a;
   }
-  G_VehiclePath_ProcessNotify(sVar2,param_6,&param_2->origin,param_3);
+  G_VehiclePath_ProcessNotify(sVar2,entIndex,&nextVpp->origin,notifyMode);
 LAB_140d3ec7d:
-  G_VehiclePath_ProcessNotify(param_4,param_6,&param_2->origin,param_3);
-  if (param_4 == param_5) {
+  G_VehiclePath_ProcessNotify(nodeIndex,entIndex,&nextVpp->origin,notifyMode);
+  if (nodeIndex == waitNode) {
     bVar1 = true;
   }
   return bVar1;
@@ -2851,73 +2850,77 @@ LAB_140d3ec7d:
 
 bool __cdecl
 G_VehiclePath_UpdatePathPosNotifies
-          (VehiclePathPos *param_1,VehiclePathPos *param_2,int param_3,short param_4,
-          VehiclePathNotifyMode param_5,VehiclePathDir param_6)
+          (VehiclePathPos *prevVpp,VehiclePathPos *nextVpp,int entIndex,short waitNode,
+          VehiclePathNotifyMode notifyMode,VehiclePathDir pathDir)
 
 {
-  ushort uVar1;
-  short sVar2;
-  bool bVar3;
-  float fVar4;
+  ushort nodeIndex;
+  short nodeIndex_00;
+  bool bVar1;
+  float fVar2;
   
-  if (param_1 == (VehiclePathPos *)0x0) {
+  if (prevVpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x97f,
                        ASSERT_TYPE_SANITY,"( prevVpp )","%s");
   }
-  if (param_2 == (VehiclePathPos *)0x0) {
+  if (nextVpp == (VehiclePathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x980,
                        ASSERT_TYPE_SANITY,"( nextVpp )","%s");
   }
-  if (0x7ff < (uint)param_3) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x981,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  bVar3 = false;
-  G_VehiclePath_BeginSwitchNode(param_1);
-  uVar1 = param_1->nodeIdx;
-  if (uVar1 == param_2->nodeIdx) {
-    if ((ushort)s_numNodes <= uVar1) {
+  bVar1 = false;
+  G_VehiclePath_BeginSwitchNode(prevVpp);
+  nodeIndex = prevVpp->nodeIdx;
+  if (nodeIndex == nextVpp->nodeIdx) {
+    if ((ushort)s_numNodes <= nodeIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0x98c,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( prevVpp->nodeIdx ) < (unsigned)( s_numNodes )",
                          "prevVpp->nodeIdx doesn\'t index s_numNodes\n\t%i not in [0, %i)");
     }
-    sVar2 = param_1->nodeIdx;
-    if ((((param_6 == VEH_PATH_REVERSE) && (s_nodes[sVar2].prevIdx < 0)) && (0.0 < param_1->frac))
-       && (param_2->frac == 0.0)) {
-      G_VehiclePath_ProcessNotify(sVar2,param_3,&param_2->origin,param_5);
+    nodeIndex_00 = prevVpp->nodeIdx;
+    if ((((pathDir == VEH_PATH_REVERSE) && (s_nodes[nodeIndex_00].prevIdx < 0)) &&
+        (0.0 < prevVpp->frac)) && (nextVpp->frac == 0.0)) {
+      G_VehiclePath_ProcessNotify(nodeIndex_00,entIndex,&nextVpp->origin,notifyMode);
     }
-    if (-1 < s_nodes[sVar2].notifyIdx) {
-      fVar4 = G_VehiclePath_GetNotifyFraction(s_nodes + sVar2);
-      if (param_6 == VEH_PATH_FORWARD) {
-        if ((fVar4 <= param_1->frac) || (param_2->frac < fVar4)) goto LAB_140d401b1;
+    if (-1 < s_nodes[nodeIndex_00].notifyIdx) {
+      fVar2 = G_VehiclePath_GetNotifyFraction(s_nodes + nodeIndex_00);
+      if (pathDir == VEH_PATH_FORWARD) {
+        if ((fVar2 <= prevVpp->frac) || (nextVpp->frac < fVar2)) goto LAB_140d401b1;
       }
-      else if (((param_6 != VEH_PATH_REVERSE) || (param_1->frac <= fVar4)) ||
-              (fVar4 < param_2->frac)) goto LAB_140d401b1;
-      G_VehiclePath_ProcessNotify(s_nodes[sVar2].notifyIdx,param_3,&param_2->origin,param_5);
+      else if (((pathDir != VEH_PATH_REVERSE) || (prevVpp->frac <= fVar2)) ||
+              (fVar2 < nextVpp->frac)) goto LAB_140d401b1;
+      G_VehiclePath_ProcessNotify
+                (s_nodes[nodeIndex_00].notifyIdx,entIndex,&nextVpp->origin,notifyMode);
     }
   }
-  else if (param_6 == VEH_PATH_FORWARD) {
-    bVar3 = G_VehiclePath_ProcessNotify_Forward(param_1,param_2,param_5,uVar1,(int)param_4,param_3);
+  else if (pathDir == VEH_PATH_FORWARD) {
+    bVar1 = G_VehiclePath_ProcessNotify_Forward
+                      (prevVpp,nextVpp,notifyMode,nodeIndex,(int)waitNode,entIndex);
   }
-  else if (param_6 == VEH_PATH_REVERSE) {
-    bVar3 = G_VehiclePath_ProcessNotify_Reverse(param_1,param_2,param_5,uVar1,(int)param_4,param_3);
+  else if (pathDir == VEH_PATH_REVERSE) {
+    bVar1 = G_VehiclePath_ProcessNotify_Reverse
+                      (prevVpp,nextVpp,notifyMode,nodeIndex,(int)waitNode,entIndex);
   }
 LAB_140d401b1:
-  G_VehiclePath_EndSwitchNode(param_1);
-  return bVar3;
+  G_VehiclePath_EndSwitchNode(prevVpp);
+  return bVar1;
 }
 
 
 // 140D3ED40  G_VehiclePath_SetPathPosSwitchNode  (game/g_vehicle_path.cpp:2487)
 // global s_invalidAngles 147928f90 HighGlobal partialunion (4)
 
-void __cdecl G_VehiclePath_SetPathPosSwitchNode(VehiclePathPos *param_1,short param_2,short param_3)
+void __cdecl
+G_VehiclePath_SetPathPosSwitchNode(VehiclePathPos *vpp,short srcNodeIdx,short dstNodeIdx)
 
 {
   undefined1 auVar1 [16];
@@ -2925,68 +2928,68 @@ void __cdecl G_VehiclePath_SetPathPosSwitchNode(VehiclePathPos *param_1,short pa
   float fVar3;
   float fVar4;
   
-  Scr_SetString(&param_1->switchNode[0].name,0);
-  Scr_SetString(&param_1->switchNode[0].target,0);
-  Scr_SetString(&param_1->switchNode[0].script_linkname,0);
-  Scr_SetString(&param_1->switchNode[0].script_noteworthy,0);
-  Scr_SetString(&param_1->switchNode[1].name,0);
-  Scr_SetString(&param_1->switchNode[1].target,0);
-  Scr_SetString(&param_1->switchNode[1].script_linkname,0);
-  Scr_SetString(&param_1->switchNode[1].script_noteworthy,0);
-  param_1->switchNode[0].index = -1;
-  param_1->switchNode[0].flags = 0;
-  param_1->switchNode[0].name = 0;
-  param_1->switchNode[0].target = 0;
-  param_1->switchNode[0].script_linkname = 0;
-  param_1->switchNode[0].script_noteworthy = 0;
-  param_1->switchNode[0].speed = -1.0;
-  param_1->switchNode[0].lookAhead = -1.0;
-  *(undefined8 *)&param_1->switchNode[0].origin = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[0].origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[0].dir + 4) = 0;
-  param_1->switchNode[0].angles.v[0] = s_invalidAngles.v[0];
-  param_1->switchNode[0].angles.v[1] = s_invalidAngles.v[1];
-  param_1->switchNode[0].angles.v[2] = s_invalidAngles.v[2];
-  param_1->switchNode[0].length = 0.0;
-  param_1->switchNode[0].nextIdx = -1;
-  param_1->switchNode[0].prevIdx = -1;
-  param_1->switchNode[0].notifyIdx = -1;
-  param_1->switchNode[1].name = 0;
-  param_1->switchNode[1].target = 0;
-  param_1->switchNode[1].script_linkname = 0;
-  param_1->switchNode[1].script_noteworthy = 0;
-  param_1->switchNode[1].index = -1;
-  param_1->switchNode[1].flags = 0;
-  param_1->switchNode[1].speed = -1.0;
-  param_1->switchNode[1].lookAhead = -1.0;
-  *(undefined8 *)&param_1->switchNode[1].origin = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[1].origin + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->switchNode[1].dir + 4) = 0;
-  param_1->switchNode[1].angles.v[0] = s_invalidAngles.v[0];
-  param_1->switchNode[1].angles.v[1] = s_invalidAngles.v[1];
-  param_1->switchNode[1].angles.v[2] = s_invalidAngles.v[2];
-  param_1->switchNode[1].length = 0.0;
-  param_1->switchNode[1].nextIdx = -1;
-  param_1->switchNode[1].prevIdx = -1;
-  param_1->switchNode[1].notifyIdx = -1;
-  if ((-1 < param_2) && (-1 < param_3)) {
-    G_VehiclePath_CopyNode(s_nodes + param_2,param_1->switchNode);
-    G_VehiclePath_CopyNode(s_nodes + param_2,param_1->switchNode + 1);
-    param_1->switchNode[0].nextIdx = param_3;
-    fVar2 = s_nodes[param_3].origin.v[0] - s_nodes[param_2].origin.v[0];
-    param_1->switchNode[0].dir.v[0] = fVar2;
-    fVar3 = s_nodes[param_3].origin.v[1] - s_nodes[param_2].origin.v[1];
-    param_1->switchNode[0].dir.v[1] = fVar3;
-    fVar4 = s_nodes[param_3].origin.v[2] - s_nodes[param_2].origin.v[2];
-    param_1->switchNode[0].dir.v[2] = fVar4;
+  Scr_SetString(&vpp->switchNode[0].name,0);
+  Scr_SetString(&vpp->switchNode[0].target,0);
+  Scr_SetString(&vpp->switchNode[0].script_linkname,0);
+  Scr_SetString(&vpp->switchNode[0].script_noteworthy,0);
+  Scr_SetString(&vpp->switchNode[1].name,0);
+  Scr_SetString(&vpp->switchNode[1].target,0);
+  Scr_SetString(&vpp->switchNode[1].script_linkname,0);
+  Scr_SetString(&vpp->switchNode[1].script_noteworthy,0);
+  vpp->switchNode[0].index = -1;
+  vpp->switchNode[0].flags = 0;
+  vpp->switchNode[0].name = 0;
+  vpp->switchNode[0].target = 0;
+  vpp->switchNode[0].script_linkname = 0;
+  vpp->switchNode[0].script_noteworthy = 0;
+  vpp->switchNode[0].speed = -1.0;
+  vpp->switchNode[0].lookAhead = -1.0;
+  *(undefined8 *)&vpp->switchNode[0].origin = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[0].origin + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[0].dir + 4) = 0;
+  vpp->switchNode[0].angles.v[0] = s_invalidAngles.v[0];
+  vpp->switchNode[0].angles.v[1] = s_invalidAngles.v[1];
+  vpp->switchNode[0].angles.v[2] = s_invalidAngles.v[2];
+  vpp->switchNode[0].length = 0.0;
+  vpp->switchNode[0].nextIdx = -1;
+  vpp->switchNode[0].prevIdx = -1;
+  vpp->switchNode[0].notifyIdx = -1;
+  vpp->switchNode[1].name = 0;
+  vpp->switchNode[1].target = 0;
+  vpp->switchNode[1].script_linkname = 0;
+  vpp->switchNode[1].script_noteworthy = 0;
+  vpp->switchNode[1].index = -1;
+  vpp->switchNode[1].flags = 0;
+  vpp->switchNode[1].speed = -1.0;
+  vpp->switchNode[1].lookAhead = -1.0;
+  *(undefined8 *)&vpp->switchNode[1].origin = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[1].origin + 8) = 0;
+  *(undefined8 *)((longlong)&vpp->switchNode[1].dir + 4) = 0;
+  vpp->switchNode[1].angles.v[0] = s_invalidAngles.v[0];
+  vpp->switchNode[1].angles.v[1] = s_invalidAngles.v[1];
+  vpp->switchNode[1].angles.v[2] = s_invalidAngles.v[2];
+  vpp->switchNode[1].length = 0.0;
+  vpp->switchNode[1].nextIdx = -1;
+  vpp->switchNode[1].prevIdx = -1;
+  vpp->switchNode[1].notifyIdx = -1;
+  if ((-1 < srcNodeIdx) && (-1 < dstNodeIdx)) {
+    G_VehiclePath_CopyNode(s_nodes + srcNodeIdx,vpp->switchNode);
+    G_VehiclePath_CopyNode(s_nodes + srcNodeIdx,vpp->switchNode + 1);
+    vpp->switchNode[0].nextIdx = dstNodeIdx;
+    fVar2 = s_nodes[dstNodeIdx].origin.v[0] - s_nodes[srcNodeIdx].origin.v[0];
+    vpp->switchNode[0].dir.v[0] = fVar2;
+    fVar3 = s_nodes[dstNodeIdx].origin.v[1] - s_nodes[srcNodeIdx].origin.v[1];
+    vpp->switchNode[0].dir.v[1] = fVar3;
+    fVar4 = s_nodes[dstNodeIdx].origin.v[2] - s_nodes[srcNodeIdx].origin.v[2];
+    vpp->switchNode[0].dir.v[2] = fVar4;
     fVar4 = SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4);
     auVar1 = vcmpss_avx(ZEXT416((uint)fVar4),ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(ZEXT416((uint)fVar4),SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar3 = 1.0 / auVar1._0_4_;
-    param_1->switchNode[0].dir.v[0] = fVar2 * fVar3;
-    param_1->switchNode[0].dir.v[1] = fVar3 * param_1->switchNode[0].dir.v[1];
-    param_1->switchNode[0].dir.v[2] = fVar3 * param_1->switchNode[0].dir.v[2];
-    param_1->switchNode[0].length = fVar4;
+    vpp->switchNode[0].dir.v[0] = fVar2 * fVar3;
+    vpp->switchNode[0].dir.v[1] = fVar3 * vpp->switchNode[0].dir.v[1];
+    vpp->switchNode[0].dir.v[2] = fVar3 * vpp->switchNode[0].dir.v[2];
+    vpp->switchNode[0].length = fVar4;
   }
   return;
 }
@@ -3031,23 +3034,23 @@ void __cdecl G_VehiclePath_SetPathPosSwitchNode(VehiclePathPos *param_1,short pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehiclePath_ParseAllFields(VehiclePathNode *param_1)
+void __cdecl G_VehiclePath_ParseAllFields(VehiclePathNode *node)
 
 {
   VehicleNodeField *pVVar1;
-  char *_String;
+  char *_Buffer;
   scr_string_t *psVar2;
   scr_string_t sVar3;
   uint uVar4;
   int iVar5;
-  scrContext_t *psVar6;
-  char *pcVar7;
-  VehicleNodeField *pVVar8;
-  char *(*papcVar9) [2];
-  int iVar10;
-  float fVar11;
-  double dVar12;
-  float fVar13;
+  scrContext_t *scrContext;
+  char *pcVar6;
+  VehicleNodeField *pVVar7;
+  char *(*papcVar8) [2];
+  int iVar9;
+  float fVar10;
+  double dVar11;
+  float fVar12;
   undefined1 auStackY_98 [32];
   VariableType local_68 [8];
   float fStack_60;
@@ -3064,98 +3067,98 @@ void __cdecl G_VehiclePath_ParseAllFields(VehiclePathNode *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0xa68,
                        ASSERT_TYPE_SANITY,"( level.spawnVar.spawnVarsValid )","%s");
   }
-  iVar10 = 0;
+  iVar9 = 0;
   if (0 < level.spawnVar.numSpawnVars) {
-    papcVar9 = level.spawnVar.spawnVars;
-    fVar13 = 0.0;
+    papcVar8 = level.spawnVar.spawnVars;
+    fVar12 = 0.0;
     do {
-      pcVar7 = (*papcVar9)[0];
-      _String = (*papcVar9)[1];
-      sVar3 = SL_FindString(pcVar7);
-      pVVar8 = vehicleNodeFields;
+      pcVar6 = (*papcVar8)[0];
+      _Buffer = (*papcVar8)[1];
+      sVar3 = SL_FindString(pcVar6);
+      pVVar7 = vehicleNodeFields;
       psVar2 = vehicleNodeFields[0].name;
       while (psVar2 != (scr_string_t *)0x0) {
         if (*psVar2 == sVar3) {
-          switch(pVVar8->type) {
+          switch(pVVar7->type) {
           case F_INT:
-            iVar5 = atoi(_String);
-            *(int *)((longlong)&param_1->name + pVVar8->ofs) = iVar5;
+            iVar5 = atoi(_Buffer);
+            *(int *)((longlong)&node->name + pVVar7->ofs) = iVar5;
             break;
           case F_SHORT:
-            iVar5 = atoi(_String);
-            *(short *)((longlong)&param_1->name + pVVar8->ofs) = (short)iVar5;
+            iVar5 = atoi(_Buffer);
+            *(short *)((longlong)&node->name + pVVar7->ofs) = (short)iVar5;
             break;
           case F_BYTE:
-            iVar5 = atoi(_String);
-            *(char *)((longlong)&param_1->name + pVVar8->ofs) = (char)iVar5;
+            iVar5 = atoi(_Buffer);
+            *(char *)((longlong)&node->name + pVVar7->ofs) = (char)iVar5;
             break;
           case F_FLOAT:
-            dVar12 = atof(_String);
-            *(float *)((longlong)&param_1->name + pVVar8->ofs) = (float)dVar12;
+            dVar11 = atof(_Buffer);
+            *(float *)((longlong)&node->name + pVVar7->ofs) = (float)dVar11;
             break;
           case F_STRING:
-            Scr_SetString((scr_string_t *)((longlong)&param_1->name + pVVar8->ofs),0);
-            sVar3 = Scr_NewString(_String);
-            *(scr_string_t *)((longlong)&param_1->name + pVVar8->ofs) = sVar3;
+            Scr_SetString((scr_string_t *)((longlong)&node->name + pVVar7->ofs),0);
+            sVar3 = Scr_NewString(_Buffer);
+            *(scr_string_t *)((longlong)&node->name + pVVar7->ofs) = sVar3;
             break;
           case F_VECTOR:
-            fStack_60 = fVar13;
-            fStack_5c = fVar13;
-            fStack_58 = fVar13;
-            sscanf(_String,"%f %f %f");
-            *(float *)((longlong)&param_1->name + pVVar8->ofs) = fStack_60;
-            *(float *)((longlong)&param_1->target + pVVar8->ofs) = fStack_5c;
-            *(float *)((longlong)&param_1->script_linkname + pVVar8->ofs) = fStack_58;
+            fStack_60 = fVar12;
+            fStack_5c = fVar12;
+            fStack_58 = fVar12;
+            sscanf(_Buffer,"%f %f %f");
+            *(float *)((longlong)&node->name + pVVar7->ofs) = fStack_60;
+            *(float *)((longlong)&node->target + pVVar7->ofs) = fStack_5c;
+            *(float *)((longlong)&node->script_linkname + pVVar7->ofs) = fStack_58;
             break;
           case F_ANGLES_YAW:
-            fStack_60 = fVar13;
-            fStack_5c = fVar13;
-            fStack_58 = fVar13;
-            sscanf(_String,"%f %f %f");
-            fVar11 = AngleNormalize360(fStack_5c);
-            *(float *)((longlong)&param_1->name + pVVar8->ofs) = fVar11;
+            fStack_60 = fVar12;
+            fStack_5c = fVar12;
+            fStack_58 = fVar12;
+            sscanf(_Buffer,"%f %f %f");
+            fVar10 = AngleNormalize360(fStack_5c);
+            *(float *)((longlong)&node->name + pVVar7->ofs) = fVar10;
           }
           goto switchD_140d3df6f_caseD_2;
         }
-        pVVar1 = pVVar8 + 1;
-        pVVar8 = pVVar8 + 1;
+        pVVar1 = pVVar7 + 1;
+        pVVar7 = pVVar7 + 1;
         psVar2 = pVVar1->name;
       }
-      uVar4 = SL_GetCanonicalString(pcVar7);
-      psVar6 = ScriptContext_Server();
-      uVar4 = Scr_FindField(psVar6,uVar4,local_68);
+      uVar4 = SL_GetCanonicalString(pcVar6);
+      scrContext = ScriptContext_Server();
+      uVar4 = Scr_FindField(scrContext,uVar4,local_68);
       if (uVar4 != 0) {
         if (local_68[0] == VAR_STRING) {
-          Scr_AddString(psVar6,_String);
+          Scr_AddString(scrContext,_Buffer);
         }
         else if (local_68[0] == VAR_VECTOR) {
-          local_50 = fVar13;
-          local_4c = fVar13;
-          local_48 = fVar13;
-          sscanf(_String,"%f %f %f");
-          Scr_AddVector(psVar6,&local_50);
+          local_50 = fVar12;
+          local_4c = fVar12;
+          local_48 = fVar12;
+          sscanf(_Buffer,"%f %f %f");
+          Scr_AddVector(scrContext,&local_50);
         }
         else if (local_68[0] == VAR_END_REF) {
-          dVar12 = atof(_String);
-          Scr_AddFloat(psVar6,(float)dVar12);
+          dVar11 = atof(_Buffer);
+          Scr_AddFloat(scrContext,(float)dVar11);
         }
         else {
           if (local_68[0] != VAR_INTEGER) {
             Scr_GetNameForType(local_68[0]);
-            pcVar7 = va("G_VehiclePath_SetScriptVariable: unsupported type %s");
-            Scr_Error(COM_ERR_2948,psVar6,pcVar7);
+            pcVar6 = va("G_VehiclePath_SetScriptVariable: unsupported type %s");
+            Scr_Error(COM_ERR_2948,scrContext,pcVar6);
             goto switchD_140d3df6f_caseD_2;
           }
-          iVar5 = atoi(_String);
-          Scr_AddInt(psVar6,iVar5);
+          iVar5 = atoi(_Buffer);
+          Scr_AddInt(scrContext,iVar5);
         }
         Scr_SetDynamicEntityField
-                  (psVar6,LOCAL_CLIENT_0,(int)param_1->index,ENTITY_CLASS_VEHICLENODE,uVar4);
+                  (scrContext,LOCAL_CLIENT_0,(int)node->index,ENTITY_CLASS_VEHICLENODE,uVar4);
       }
 switchD_140d3df6f_caseD_2:
-      iVar10 = iVar10 + 1;
-      papcVar9 = papcVar9 + 1;
-    } while (iVar10 < level.spawnVar.numSpawnVars);
+      iVar9 = iVar9 + 1;
+      papcVar8 = papcVar8 + 1;
+    } while (iVar9 < level.spawnVar.numSpawnVars);
   }
   return;
 }
@@ -3165,14 +3168,14 @@ switchD_140d3df6f_caseD_2:
 // global s_numNodes 14ad8f810 HighGlobal short (2)
 // global s_invalidAngles 147928f94 HighGlobal partialunion (4)
 
-void __cdecl G_VehiclePath_SpawnNode(char *param_1)
+void __cdecl G_VehiclePath_SpawnNode(char *className)
 
 {
   undefined4 uVar1;
   undefined4 uVar2;
   int iVar3;
   short sVar4;
-  VehiclePathNode *pVVar5;
+  VehiclePathNode *node;
   
   sVar4 = s_numNodes;
   if (3999 < s_numNodes) {
@@ -3182,9 +3185,9 @@ void __cdecl G_VehiclePath_SpawnNode(char *param_1)
   uVar2 = s_invalidAngles.v[1];
   uVar1 = s_invalidAngles.v[0];
   s_numNodes = sVar4 + 1;
-  pVVar5 = s_nodes + sVar4;
-  pVVar5->name = 0;
-  pVVar5->target = 0;
+  node = s_nodes + sVar4;
+  node->name = 0;
+  node->target = 0;
   s_nodes[sVar4].script_linkname = 0;
   s_nodes[sVar4].script_noteworthy = 0;
   s_nodes[sVar4].flags = 0;
@@ -3201,19 +3204,19 @@ void __cdecl G_VehiclePath_SpawnNode(char *param_1)
   s_nodes[sVar4].notifyIdx = -1;
   s_nodes[sVar4].nextIdx = -1;
   s_nodes[sVar4].prevIdx = -1;
-  G_VehiclePath_ParseAllFields(pVVar5);
+  G_VehiclePath_ParseAllFields(node);
   if ((s_nodes[sVar4].flags & 1) != 0) {
     s_nodes[sVar4].flags = 1;
   }
-  iVar3 = IsParentClassname(param_1,"info_vehicle_node_rotate");
+  iVar3 = IsParentClassname(className,"info_vehicle_node_rotate");
   if (iVar3 != 0) {
     s_nodes[sVar4].flags = s_nodes[sVar4].flags | 2;
   }
-  iVar3 = IsParentClassname(param_1,"info_vehicle_node_notify");
+  iVar3 = IsParentClassname(className,"info_vehicle_node_notify");
   if (iVar3 != 0) {
     s_nodes[sVar4].flags = s_nodes[sVar4].flags | 4;
   }
-  if (pVVar5->name == 0) {
+  if (node->name == 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e3a590);
   }
   if (0.0 <= s_nodes[sVar4].speed) {
@@ -3237,19 +3240,19 @@ void __cdecl G_VehiclePath_SpawnNode(char *param_1)
 void __cdecl G_VehiclePathScr_FreeScriptInfo(void)
 
 {
-  scrContext_t *psVar1;
-  int iVar2;
-  short *psVar3;
+  scrContext_t *scrContext;
+  int iVar1;
+  short *psVar2;
   
-  psVar1 = ScriptContext_Server();
-  iVar2 = 0;
+  scrContext = ScriptContext_Server();
+  iVar1 = 0;
   if (0 < s_numNodes) {
-    psVar3 = &s_nodes[0].index;
+    psVar2 = &s_nodes[0].index;
     do {
-      Scr_FreeEntityNum(psVar1,(int)*psVar3,ENTITY_CLASS_VEHICLENODE);
-      psVar3 = psVar3 + 0x26;
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < s_numNodes);
+      Scr_FreeEntityNum(scrContext,(int)*psVar2,ENTITY_CLASS_VEHICLENODE);
+      psVar2 = psVar2 + 0x26;
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < s_numNodes);
   }
   return;
 }
@@ -3266,15 +3269,15 @@ void __cdecl G_VehiclePathScr_FreeScriptInfo(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-short __cdecl G_VehiclePathScr_GetNodeIndex(scrContext_t *param_1,uint param_2)
+short __cdecl G_VehiclePathScr_GetNodeIndex(scrContext_t *scrContext,uint scriptParamIndex)
 
 {
   short sVar1;
   scr_entref_t sVar2;
   
-  sVar2 = Scr_GetEntityRef(param_1,param_2);
+  sVar2 = Scr_GetEntityRef(scrContext,scriptParamIndex);
   if (sVar2.entclass != ENTITY_CLASS_VEHICLENODE) {
-    Scr_ParamError(COM_ERR_2949,param_1,param_2,"Not a vehicle node");
+    Scr_ParamError(COM_ERR_2949,scrContext,scriptParamIndex,"Not a vehicle node");
     return -1;
   }
   sVar1 = truncate_cast<short,unsigned_int>(sVar2.entnum);
@@ -3298,7 +3301,7 @@ short __cdecl G_VehiclePathScr_GetNodeIndex(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehiclePathScr_AddFieldsForNode(scrContext_t *param_1)
+void __cdecl G_VehiclePathScr_AddFieldsForNode(scrContext_t *scrContext)
 
 {
   scr_string_t *psVar1;
@@ -3313,7 +3316,7 @@ void __cdecl G_VehiclePathScr_AddFieldsForNode(scrContext_t *param_1)
     }
     uVar3 = (longlong)(pVVar2 + -0xa3c947d) >> 5 & 0xffff;
     if ((longlong)(pVVar2 + -0xa3c947d) >> 5 != uVar3) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_VEHICLENODE,*pVVar2->name,pVVar2->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_VEHICLENODE,*pVVar2->name,pVVar2->canonicalString,
                       (uint)uVar3);
     pVVar2 = pVVar2 + 1;
     psVar1 = pVVar2->name;
@@ -3336,12 +3339,12 @@ void __cdecl G_VehiclePathScr_AddFieldsForNode(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehiclePathScr_GetNodeField(int param_1,int param_2)
+void __cdecl G_VehiclePathScr_GetNodeField(int nodeIndex,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (8 < (uint)param_2) {
+  if (8 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0xad9,
                        ASSERT_TYPE_ASSERT,
@@ -3350,15 +3353,15 @@ void __cdecl G_VehiclePathScr_GetNodeField(int param_1,int param_2)
                        "offset doesn\'t index ARRAY_COUNT( vehicleNodeFields ) - 1\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)(int)s_numNodes <= (uint)param_1) {
+  if ((uint)(int)s_numNodes <= (uint)nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_path.cpp",0xada,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeIndex ) < (unsigned)( s_numNodes )",
                        "nodeIndex doesn\'t index s_numNodes\n\t%i not in [0, %i)");
   }
-  psVar1 = ScriptContext_Server();
-  Scr_GetGenericField(psVar1,(uchar *)(s_nodes + param_1),vehicleNodeFields[param_2].type,
-                      vehicleNodeFields[param_2].ofs);
+  scrContext = ScriptContext_Server();
+  Scr_GetGenericField(scrContext,(uchar *)(s_nodes + nodeIndex),vehicleNodeFields[offset].type,
+                      vehicleNodeFields[offset].ofs);
   return;
 }
 
@@ -3374,23 +3377,23 @@ void __cdecl G_VehiclePathScr_GetNodeField(int param_1,int param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehiclePathCmd_GetNode(scrContext_t *param_1)
+void __cdecl G_VehiclePathCmd_GetNode(scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
   scr_string_t sVar2;
   uint uVar3;
-  char *pcVar4;
+  char *name;
+  VehiclePathNode *pVVar4;
   VehiclePathNode *pVVar5;
-  VehiclePathNode *pVVar6;
-  uint uVar7;
-  short sVar9;
-  bool bVar10;
-  VehiclePathNode *pVVar8;
+  uint uVar6;
+  short sVar8;
+  bool bVar9;
+  VehiclePathNode *pVVar7;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  pcVar4 = Scr_GetString(param_1,1);
-  uVar3 = Scr_GetOffset(param_1,ENTITY_CLASS_VEHICLENODE,pcVar4);
+  sVar2 = Scr_GetConstString(scrContext,0);
+  name = Scr_GetString(scrContext,1);
+  uVar3 = Scr_GetOffset(scrContext,ENTITY_CLASS_VEHICLENODE,name);
   if (-1 < (int)uVar3) {
     if (8 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -3402,26 +3405,26 @@ void __cdecl G_VehiclePathCmd_GetNode(scrContext_t *param_1)
                         );
     }
     if (vehicleNodeFields[(int)uVar3].type != F_STRING) {
-      Scr_ParamError(COM_ERR_2950,param_1,1,"key is not internally a string");
+      Scr_ParamError(COM_ERR_2950,scrContext,1,"key is not internally a string");
     }
-    pVVar5 = (VehiclePathNode *)0x0;
+    pVVar4 = (VehiclePathNode *)0x0;
     if (0 < s_numNodes) {
-      pVVar6 = s_nodes;
-      pVVar8 = pVVar5;
-      sVar9 = s_numNodes;
+      pVVar5 = s_nodes;
+      pVVar7 = pVVar4;
+      sVar8 = s_numNodes;
       do {
-        sVar1 = *(scr_string_t *)((longlong)&pVVar6->name + vehicleNodeFields[(int)uVar3].ofs);
+        sVar1 = *(scr_string_t *)((longlong)&pVVar5->name + vehicleNodeFields[(int)uVar3].ofs);
         if (((sVar1 != 0) && (sVar1 == sVar2)) &&
-           (bVar10 = pVVar5 != (VehiclePathNode *)0x0, pVVar5 = pVVar6, bVar10)) {
-          Scr_Error(COM_ERR_2951,param_1,"GetVehicleNode used with more than one node");
-          sVar9 = s_numNodes;
+           (bVar9 = pVVar4 != (VehiclePathNode *)0x0, pVVar4 = pVVar5, bVar9)) {
+          Scr_Error(COM_ERR_2951,scrContext,"GetVehicleNode used with more than one node");
+          sVar8 = s_numNodes;
         }
-        uVar7 = (int)pVVar8 + 1;
-        pVVar8 = (VehiclePathNode *)(ulonglong)uVar7;
-        pVVar6 = pVVar6 + 1;
-      } while ((int)uVar7 < (int)sVar9);
-      if (pVVar5 != (VehiclePathNode *)0x0) {
-        Scr_AddEntityNum(param_1,(int)pVVar5->index,ENTITY_CLASS_VEHICLENODE);
+        uVar6 = (int)pVVar7 + 1;
+        pVVar7 = (VehiclePathNode *)(ulonglong)uVar6;
+        pVVar5 = pVVar5 + 1;
+      } while ((int)uVar6 < (int)sVar8);
+      if (pVVar4 != (VehiclePathNode *)0x0) {
+        Scr_AddEntityNum(scrContext,(int)pVVar4->index,ENTITY_CLASS_VEHICLENODE);
       }
     }
   }
@@ -3440,20 +3443,20 @@ void __cdecl G_VehiclePathCmd_GetNode(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehiclePathCmd_GetNodeArray(scrContext_t *param_1)
+void __cdecl G_VehiclePathCmd_GetNodeArray(scrContext_t *scrContext)
 
 {
   scr_string_t sVar1;
   scr_string_t sVar2;
   uint uVar3;
-  char *pcVar4;
-  short sVar5;
-  VehiclePathNode *pVVar6;
-  int iVar7;
+  char *name;
+  short sVar4;
+  VehiclePathNode *pVVar5;
+  int iVar6;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  pcVar4 = Scr_GetString(param_1,1);
-  uVar3 = Scr_GetOffset(param_1,ENTITY_CLASS_VEHICLENODE,pcVar4);
+  sVar2 = Scr_GetConstString(scrContext,0);
+  name = Scr_GetString(scrContext,1);
+  uVar3 = Scr_GetOffset(scrContext,ENTITY_CLASS_VEHICLENODE,name);
   if (-1 < (int)uVar3) {
     if (8 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -3465,23 +3468,23 @@ void __cdecl G_VehiclePathCmd_GetNodeArray(scrContext_t *param_1)
                         );
     }
     if (vehicleNodeFields[(int)uVar3].type != F_STRING) {
-      Scr_ParamError(COM_ERR_2952,param_1,1,"key is not internally a string");
+      Scr_ParamError(COM_ERR_2952,scrContext,1,"key is not internally a string");
     }
-    Scr_MakeArray(param_1);
-    iVar7 = 0;
+    Scr_MakeArray(scrContext);
+    iVar6 = 0;
     if (0 < s_numNodes) {
-      pVVar6 = s_nodes;
-      sVar5 = s_numNodes;
+      pVVar5 = s_nodes;
+      sVar4 = s_numNodes;
       do {
-        sVar1 = *(scr_string_t *)((longlong)&pVVar6->name + vehicleNodeFields[(int)uVar3].ofs);
+        sVar1 = *(scr_string_t *)((longlong)&pVVar5->name + vehicleNodeFields[(int)uVar3].ofs);
         if ((sVar1 != 0) && (sVar1 == sVar2)) {
-          Scr_AddEntityNum(param_1,(int)pVVar6->index,ENTITY_CLASS_VEHICLENODE);
-          Scr_AddArray(param_1);
-          sVar5 = s_numNodes;
+          Scr_AddEntityNum(scrContext,(int)pVVar5->index,ENTITY_CLASS_VEHICLENODE);
+          Scr_AddArray(scrContext);
+          sVar4 = s_numNodes;
         }
-        iVar7 = iVar7 + 1;
-        pVVar6 = pVVar6 + 1;
-      } while (iVar7 < sVar5);
+        iVar6 = iVar6 + 1;
+        pVVar5 = pVVar5 + 1;
+      } while (iVar6 < sVar4);
     }
   }
   return;
@@ -3499,19 +3502,19 @@ void __cdecl G_VehiclePathCmd_GetNodeArray(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_VehiclePathCmd_GetAllNodes(scrContext_t *param_1)
+void __cdecl G_VehiclePathCmd_GetAllNodes(scrContext_t *scrContext)
 
 {
   int iVar1;
   short *psVar2;
   
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   iVar1 = 0;
   if (0 < s_numNodes) {
     psVar2 = &s_nodes[0].index;
     do {
-      Scr_AddEntityNum(param_1,(int)*psVar2,ENTITY_CLASS_VEHICLENODE);
-      Scr_AddArray(param_1);
+      Scr_AddEntityNum(scrContext,(int)*psVar2,ENTITY_CLASS_VEHICLENODE);
+      Scr_AddArray(scrContext);
       psVar2 = psVar2 + 0x26;
       iVar1 = iVar1 + 1;
     } while (iVar1 < s_numNodes);
@@ -3538,20 +3541,20 @@ void __cdecl G_VehiclePath_DrawDebug(void)
   dvar_t *pdVar5;
   dvar_t *pdVar6;
   bool bVar7;
-  short sVar8;
-  char *pcVar9;
-  uint uVar10;
-  longlong lVar11;
-  byte *pbVar12;
-  int iVar13;
-  ulonglong uVar14;
+  short nodeIdx;
+  char *pcVar8;
+  uint uVar9;
+  longlong lVar10;
+  byte *pbVar11;
+  int val;
+  ulonglong uVar12;
+  longlong lVar13;
+  VehiclePathNode *pVVar14;
   longlong lVar15;
-  VehiclePathNode *pVVar16;
-  longlong lVar17;
-  uint uVar18;
-  ulonglong uVar19;
-  short *psVar20;
-  undefined1 auVar21 [64];
+  uint uVar16;
+  ulonglong uVar17;
+  short *psVar18;
+  undefined1 auVar19 [64];
   undefined1 auStackY_7d88 [32];
   undefined1 local_7d48 [32000];
   ulonglong local_48;
@@ -3573,68 +3576,68 @@ void __cdecl G_VehiclePath_DrawDebug(void)
     }
     Dvar_CheckFrontendServerThread(DVARSTR_g_vehicleDrawPath);
     if (*(pdVar6->current).string != '0') {
-      uVar14 = 0;
+      uVar12 = 0;
       if (0 < s_numNodes) {
-        psVar20 = &s_nodes[0].flags;
-        auVar21 = ZEXT464(0x3f800000);
-        uVar19 = uVar14;
+        psVar18 = &s_nodes[0].flags;
+        auVar19 = ZEXT464(0x3f800000);
+        uVar17 = uVar12;
         do {
-          lVar11 = 0;
-          if ((*psVar20 & 1) != 0) {
-            pcVar9 = SL_ConvertToString(((VehiclePathNode *)(psVar20 + -9))->name);
-            if (0 < (longlong)uVar19) {
+          lVar10 = 0;
+          if ((*psVar18 & 1) != 0) {
+            pcVar8 = SL_ConvertToString(((VehiclePathNode *)(psVar18 + -9))->name);
+            if (0 < (longlong)uVar17) {
 LAB_140d3bd0f:
-              pbVar12 = *(byte **)(local_7d48 + lVar11 * 8);
-              if (pcVar9 == (char *)0x0) {
+              pbVar11 = *(byte **)(local_7d48 + lVar10 * 8);
+              if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                    ASSERT_TYPE_SANITY,"( s0 )","%s");
               }
-              if (pbVar12 == (byte *)0x0) {
+              if (pbVar11 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                    ASSERT_TYPE_SANITY,"( s1 )","%s");
               }
-              lVar17 = (longlong)pcVar9 - (longlong)pbVar12;
-              lVar15 = 0x7fffffff;
+              lVar15 = (longlong)pcVar8 - (longlong)pbVar11;
+              lVar13 = 0x7fffffff;
               do {
-                bVar1 = pbVar12[lVar17];
-                uVar18 = (uint)bVar1;
-                bVar2 = *pbVar12;
-                pbVar12 = pbVar12 + 1;
-                if (lVar15 == 0) goto LAB_140d3be0e;
+                bVar1 = pbVar11[lVar15];
+                uVar16 = (uint)bVar1;
+                bVar2 = *pbVar11;
+                pbVar11 = pbVar11 + 1;
+                if (lVar13 == 0) goto LAB_140d3be0e;
                 if ((uint)bVar1 != (uint)bVar2) {
-                  uVar18 = bVar1 + 0x20;
+                  uVar16 = bVar1 + 0x20;
                   if (0x19 < bVar1 - 0x41) {
-                    uVar18 = (uint)bVar1;
+                    uVar16 = (uint)bVar1;
                   }
-                  uVar10 = bVar2 + 0x20;
+                  uVar9 = bVar2 + 0x20;
                   if (0x19 < bVar2 - 0x41) {
-                    uVar10 = (uint)bVar2;
+                    uVar9 = (uint)bVar2;
                   }
-                  if (uVar18 != uVar10) goto LAB_140d3bdd1;
+                  if (uVar16 != uVar9) goto LAB_140d3bdd1;
                 }
-                lVar15 = lVar15 + -1;
-                if (uVar18 == 0) goto LAB_140d3be0e;
+                lVar13 = lVar13 + -1;
+                if (uVar16 == 0) goto LAB_140d3be0e;
               } while( true );
             }
 LAB_140d3bddd:
-            CL_AddDebugString((vec3_t *)(psVar20 + 5),&colorRed,auVar21._0_4_,pcVar9,1,1);
-            *(char **)(local_7d48 + uVar19 * 8) = pcVar9;
-            uVar19 = uVar19 + 1;
+            CL_AddDebugString((vec3_t *)(psVar18 + 5),&colorRed,auVar19._0_4_,pcVar8,1,1);
+            *(char **)(local_7d48 + uVar17 * 8) = pcVar8;
+            uVar17 = uVar17 + 1;
           }
 LAB_140d3be0e:
-          uVar18 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar18;
-          psVar20 = psVar20 + 0x26;
-        } while ((int)uVar18 < (int)s_numNodes);
+          uVar16 = (int)uVar12 + 1;
+          uVar12 = (ulonglong)uVar16;
+          psVar18 = psVar18 + 0x26;
+        } while ((int)uVar16 < (int)s_numNodes);
       }
-      iVar13 = 0;
+      val = 0;
       if (0 < s_numNodes) {
-        pVVar16 = s_nodes;
+        pVVar14 = s_nodes;
         do {
-          if ((pVVar16->flags & 4) == 0) {
-            pcVar9 = SL_ConvertToString(pVVar16->name);
+          if ((pVVar14->flags & 4) == 0) {
+            pcVar8 = SL_ConvertToString(pVVar14->name);
             pdVar5 = DVARSTR_g_vehicleDrawPath;
             if (DVARSTR_g_vehicleDrawPath == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3643,12 +3646,12 @@ LAB_140d3be0e:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARSTR_g_vehicleDrawPath);
-            lVar11 = (longlong)(pdVar5->current).string - (longlong)pcVar9;
+            lVar10 = (longlong)(pdVar5->current).string - (longlong)pcVar8;
             do {
-              cVar3 = *pcVar9;
-              cVar4 = pcVar9[lVar11];
+              cVar3 = *pcVar8;
+              cVar4 = pcVar8[lVar10];
               if (cVar3 != cVar4) break;
-              pcVar9 = pcVar9 + 1;
+              pcVar8 = pcVar8 + 1;
             } while (cVar4 != '\0');
             if (cVar3 == cVar4) {
               local_7d48._68_4_ = 0;
@@ -3656,8 +3659,8 @@ LAB_140d3be0e:
               local_7d48._76_4_ = 0;
               local_7d48._80_4_ = 0;
               local_7d48._144_16_ = (undefined1  [16])0x0;
-              sVar8 = truncate_cast<short,int>(iVar13);
-              bVar7 = G_VehiclePath_AttachPathPos((VehiclePathPos *)local_7d48,sVar8);
+              nodeIdx = truncate_cast<short,int>(val);
+              bVar7 = G_VehiclePath_AttachPathPos((VehiclePathPos *)local_7d48,nodeIdx);
               if (!bVar7) {
                 return;
               }
@@ -3665,16 +3668,16 @@ LAB_140d3be0e:
               return;
             }
           }
-          iVar13 = iVar13 + 1;
-          pVVar16 = pVVar16 + 1;
-        } while (iVar13 < s_numNodes);
+          val = val + 1;
+          pVVar14 = pVVar14 + 1;
+        } while (val < s_numNodes);
       }
     }
   }
   return;
 LAB_140d3bdd1:
-  lVar11 = lVar11 + 1;
-  if ((longlong)uVar19 <= lVar11) goto LAB_140d3bddd;
+  lVar10 = lVar10 + 1;
+  if ((longlong)uVar17 <= lVar10) goto LAB_140d3bddd;
   goto LAB_140d3bd0f;
 }
 

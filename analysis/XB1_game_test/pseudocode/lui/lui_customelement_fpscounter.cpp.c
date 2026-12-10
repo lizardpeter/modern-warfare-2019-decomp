@@ -15,14 +15,14 @@
 
 void __cdecl
 LUIElement_FPSCounter_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   uint uVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  char *pcVar4;
+  char *text;
   undefined1 auStackY_138 [32];
   int local_98 [2];
   undefined1 local_90 [56];
@@ -50,12 +50,12 @@ LUIElement_FPSCounter_Render
   }
   if ((pdVar2->current).enabled != false) {
     CG_Draw_GetFPS(local_98,(float *)0x0,false);
-    if (param_2->customElementData == (void *)0x0) {
+    if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                          ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
     }
-    pcVar4 = UI_ReplaceConversionInt(*(char **)param_2->customElementData,local_98[0]);
+    text = UI_ReplaceConversionInt(*(char **)element->customElementData,local_98[0]);
     local_90._32_16_ = (undefined1  [16])0x0;
     local_90._0_4_ = -0.2;
     local_90._24_4_ = 0.0;
@@ -66,17 +66,17 @@ LUIElement_FPSCounter_Render
     local_90._28_4_ = 1.0;
     local_90._12_4_ = -0.001;
     local_90._8_4_ = -0.001;
-    bVar3 = LUIElement_IsTextLike(param_2);
+    bVar3 = LUIElement_IsTextLike(element);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_fpscounter.cpp"
                          ,0x25,ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
     }
     LUI_Interface_DrawText
-              (param_1,param_3,param_2,param_2->right,param_2->bottom,param_5,param_6,param_7,
-               param_4,pcVar4,(param_2->field36_0x110).textData.font,param_2->bottom - param_2->top,
-               -1.0,'\0','\0',(param_2->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
-               (FontGlowStyle *)local_90,(AutoScrollStyle *)0x0,param_8);
+              (localClientNum,root,element,element->right,element->bottom,red,green,blue,alpha,text,
+               (element->field36_0x110).textData.font,element->bottom - element->top,-1.0,'\0','\0',
+               (element->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
+               (FontGlowStyle *)local_90,(AutoScrollStyle *)0x0,luaVM);
   }
   return;
 }
@@ -118,53 +118,53 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupFPSCounter__(void
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupFPSCounter(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupFPSCounter(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  undefined8 *puVar4;
-  char *pcVar5;
+  LUIElement *element;
+  undefined8 *puVar3;
+  char *pcVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-  pLVar3->renderFunction = LUIElement_FPSCounter_Render;
-  LUIElement_InitTextLikeElement(pLVar3);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_FPSCounter_Render;
+  LUIElement_InitTextLikeElement(element);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  puVar4 = lua_newuserdata(param_1,8);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  puVar3 = lua_newuserdata(luaVM,8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = puVar4;
-  *puVar4 = 0;
-  pcVar5 = SEH_StringEd_GetString("LUA_MENU/FPS");
-  *puVar4 = pcVar5;
-  iVar2 = lua_gettop(param_1);
+  element->customElementData = puVar3;
+  *puVar3 = 0;
+  pcVar4 = SEH_StringEd_GetString("LUA_MENU/FPS");
+  *puVar3 = pcVar4;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -182,28 +182,28 @@ int __cdecl LUI_LuaCall_LUIElement_SetupFPSCounter(lua_State *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 FPSCounterData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<FPSCounterData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<FPSCounterData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   FPSCounterData *pFVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pFVar2 = lua_newuserdata(param_2,8);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pFVar2 = lua_newuserdata(luaVM,8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pFVar2;
+  element->customElementData = pFVar2;
   pFVar2->FPSCounterText = (char *)0x0;
   return pFVar2;
 }
@@ -219,14 +219,14 @@ LUI_LUIElement_AllocateCustomElementData<FPSCounterData>(LUIElement *param_1,lua
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 FPSCounterData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<FPSCounterData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<FPSCounterData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 

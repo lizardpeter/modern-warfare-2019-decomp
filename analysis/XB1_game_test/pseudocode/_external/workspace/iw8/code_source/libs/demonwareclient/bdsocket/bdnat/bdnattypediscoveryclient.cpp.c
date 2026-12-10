@@ -35,8 +35,8 @@ void __thiscall bdNATTypeDiscoveryClient::~bdNATTypeDiscoveryClient(bdNATTypeDis
 
 bool __thiscall
 bdNATTypeDiscoveryClient::init
-          (bdNATTypeDiscoveryClient *this,bdSocket *param_1,bdAddr *param_2,
-          bdNATTypeDiscoveryConfig param_3)
+          (bdNATTypeDiscoveryClient *this,bdSocket *socket,bdAddr *serverAddr,
+          bdNATTypeDiscoveryConfig config)
 
 {
   uint uVar1;
@@ -65,51 +65,51 @@ bdNATTypeDiscoveryClient::init
   _Src = bdNATTypeDiscoveryTelemetry::bdNATTypeDiscoveryTelemetry(&local_f08);
   memcpy(&this->m_telemetry,_Src,0xee0);
   if (this->m_state == BD_NTDCS_UNINITIALIZED) {
-    if (param_1 != (bdSocket *)0x0) {
-      this->m_socket = param_1;
+    if (socket != (bdSocket *)0x0) {
+      this->m_socket = socket;
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/nat",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdnattypediscoveryclient.cpp"
                    ,"bdNATTypeDiscoveryClient::init",0x55,"NAT discovery client initialized");
-      lVar4 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-      uVar6 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
+      lVar4 = (serverAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+      uVar5 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x10);
+      uVar6 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x18);
       *(undefined8 *)&(this->m_serverAddr1).m_address.inUn =
-           *(undefined8 *)&(param_2->m_address).inUn;
+           *(undefined8 *)&(serverAddr->m_address).inUn;
       (this->m_serverAddr1).m_address.inUn.m_sockaddrStorage.__ss_align = lVar4;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x10) = uVar5;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x18) = uVar6;
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-      uVar6 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-      uVar7 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
+      uVar5 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x28);
+      uVar6 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x30);
+      uVar7 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x38);
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x20) =
-           *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
+           *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x20);
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x28) = uVar5;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x30) = uVar6;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x38) = uVar7;
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-      uVar6 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-      uVar7 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
+      uVar5 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x48);
+      uVar6 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x50);
+      uVar7 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x58);
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x40) =
-           *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
+           *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x40);
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x48) = uVar5;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x50) = uVar6;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x58) = uVar7;
-      uVar5 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
-      uVar6 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-      uVar7 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
+      uVar5 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x68);
+      uVar6 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x70);
+      uVar7 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x78);
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x60) =
-           *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
+           *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x60);
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x68) = uVar5;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x70) = uVar6;
       *(undefined8 *)((longlong)&(this->m_serverAddr1).m_address.inUn + 0x78) = uVar7;
-      uVar1 = (param_2->m_relayRoute).m_relayRoutingID;
-      uVar13 = *(undefined4 *)&(param_2->m_relayRoute).field_0xc;
-      (this->m_serverAddr1).m_relayRoute.m_relayID = (param_2->m_relayRoute).m_relayID;
+      uVar1 = (serverAddr->m_relayRoute).m_relayRoutingID;
+      uVar13 = *(undefined4 *)&(serverAddr->m_relayRoute).field_0xc;
+      (this->m_serverAddr1).m_relayRoute.m_relayID = (serverAddr->m_relayRoute).m_relayID;
       (this->m_serverAddr1).m_relayRoute.m_relayRoutingID = uVar1;
       *(undefined4 *)&(this->m_serverAddr1).m_relayRoute.field_0xc = uVar13;
-      bVar14 = param_2->m_type;
-      uVar13 = *(undefined4 *)&param_2->field_0x94;
-      this->m_config = param_3;
+      bVar14 = serverAddr->m_type;
+      uVar13 = *(undefined4 *)&serverAddr->field_0x94;
+      this->m_config = config;
       (this->m_serverAddr1).m_type = bVar14;
       *(undefined4 *)&(this->m_serverAddr1).field_0x94 = uVar13;
       bdNATTypeDiscoveryConfig::sanityCheckConfig(&this->m_config);
@@ -195,12 +195,12 @@ bdNATTypeDiscoveryClient::init
 
 void __thiscall
 bdNATTypeDiscoveryClient::pump
-          (bdNATTypeDiscoveryClient *this,bdAddr *param_1,uchar *param_2,int param_3)
+          (bdNATTypeDiscoveryClient *this,bdAddr *fromAddr,uchar *data,int dataSize)
 
 {
   bool bVar1;
   uchar uVar2;
-  bdAddr *pbVar3;
+  bdAddr *addr;
   undefined1 auStackY_258 [32];
   uint local_218 [2];
   bdAddr local_210;
@@ -209,14 +209,14 @@ bdNATTypeDiscoveryClient::pump
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_258;
   if (this->m_state - BD_NTDCS_RUN_TEST_1 < 3) {
-    pbVar3 = bdAddr::bdAddr(&local_210,param_1);
-    if (0 < param_3) {
+    addr = bdAddr::bdAddr(&local_210,fromAddr);
+    if (0 < dataSize) {
       bdNATTypeDiscoveryPacketReply::bdNATTypeDiscoveryPacketReply(&local_178);
-      bVar1 = bdNATTypeDiscoveryPacketReply::deserialize(&local_178,param_2,param_3,0,local_218);
+      bVar1 = bdNATTypeDiscoveryPacketReply::deserialize(&local_178,data,dataSize,0,local_218);
       if (bVar1) {
         uVar2 = bdNATTypeDiscoveryPacketReply::getType(&local_178);
         if (uVar2 == '\x15') {
-          handleResponse(this,pbVar3,&local_178);
+          handleResponse(this,addr,&local_178);
         }
       }
     }
@@ -290,12 +290,12 @@ bdNATTypeDiscoveryClient::getStatus(bdNATTypeDiscoveryClient *this)
 // 143754B00  setStateFinished  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdnattypediscoveryclient.cpp:193)
 
 void __thiscall
-bdNATTypeDiscoveryClient::setStateFinished(bdNATTypeDiscoveryClient *this,bdNATType param_1)
+bdNATTypeDiscoveryClient::setStateFinished(bdNATTypeDiscoveryClient *this,bdNATType natType)
 
 {
-  this->m_NATType = param_1;
+  this->m_NATType = natType;
   this->m_state = BD_NTDCS_FINI;
-  bdNATTypeDiscoveryTelemetry::setResultSuccess(&this->m_telemetry,param_1);
+  bdNATTypeDiscoveryTelemetry::setResultSuccess(&this->m_telemetry,natType);
   bdTelemetry::addNatTypeDiscovery(&this->m_telemetry);
   return;
 }
@@ -371,7 +371,7 @@ bool __thiscall bdNATTypeDiscoveryClient::sendForTest3(bdNATTypeDiscoveryClient 
 
 void __thiscall
 bdNATTypeDiscoveryClient::handleResponse
-          (bdNATTypeDiscoveryClient *this,bdAddr *param_1,bdNATTypeDiscoveryPacketReply *param_2)
+          (bdNATTypeDiscoveryClient *this,bdAddr *addr,bdNATTypeDiscoveryPacketReply *reply)
 
 {
   bdNATTypeDiscoveryClientState bVar1;
@@ -385,8 +385,8 @@ bdNATTypeDiscoveryClient::handleResponse
   ushort uVar9;
   uint uVar10;
   bdAddr *pbVar11;
-  char *pcVar12;
-  bdNATType bVar13;
+  char *format;
+  bdNATType natType;
   undefined1 auStackY_c8 [32];
   char local_78 [24];
   char local_60 [24];
@@ -395,8 +395,8 @@ bdNATTypeDiscoveryClient::handleResponse
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
   bVar1 = this->m_state;
   if (bVar1 == BD_NTDCS_RUN_TEST_1) {
-    bdNATTypeDiscoveryTelemetry::setTest1Result(&this->m_telemetry,param_1,param_2);
-    pbVar11 = bdNATTypeDiscoveryPacketReply::getSecAddr(param_2);
+    bdNATTypeDiscoveryTelemetry::setTest1Result(&this->m_telemetry,addr,reply);
+    pbVar11 = bdNATTypeDiscoveryPacketReply::getSecAddr(reply);
     lVar2 = (pbVar11->m_address).inUn.m_sockaddrStorage.__ss_align;
     uVar3 = *(undefined8 *)((longlong)&(pbVar11->m_address).inUn + 0x10);
     uVar4 = *(undefined8 *)((longlong)&(pbVar11->m_address).inUn + 0x18);
@@ -437,7 +437,7 @@ bdNATTypeDiscoveryClient::handleResponse
     uVar6 = *(undefined4 *)&pbVar11->field_0x94;
     (this->m_serverAddr2).m_type = pbVar11->m_type;
     *(undefined4 *)&(this->m_serverAddr2).field_0x94 = uVar6;
-    pbVar11 = bdNATTypeDiscoveryPacketReply::getMappedAddr(param_2);
+    pbVar11 = bdNATTypeDiscoveryPacketReply::getMappedAddr(reply);
     lVar2 = (pbVar11->m_address).inUn.m_sockaddrStorage.__ss_align;
     uVar3 = *(undefined8 *)((longlong)&(pbVar11->m_address).inUn + 0x10);
     uVar4 = *(undefined8 *)((longlong)&(pbVar11->m_address).inUn + 0x18);
@@ -493,9 +493,9 @@ bdNATTypeDiscoveryClient::handleResponse
     }
   }
   else if (bVar1 == BD_NTDCS_RUN_TEST_2) {
-    bdNATTypeDiscoveryTelemetry::setTest2Result(&this->m_telemetry,param_1);
-    bVar7 = bdSockAddr::compare(&param_1->m_address,&(this->m_serverAddr2).m_address,false);
-    uVar8 = bdSockAddr::getPort(&param_1->m_address);
+    bdNATTypeDiscoveryTelemetry::setTest2Result(&this->m_telemetry,addr);
+    bVar7 = bdSockAddr::compare(&addr->m_address,&(this->m_serverAddr2).m_address,false);
+    uVar8 = bdSockAddr::getPort(&addr->m_address);
     uVar9 = bdSockAddr::getPort(&(this->m_serverAddr2).m_address);
     if (bVar7) {
       if (uVar8 != uVar9) {
@@ -511,7 +511,7 @@ bdNATTypeDiscoveryClient::handleResponse
       }
     }
     else if (!bVar7) {
-      bdAddr::toString(param_1,local_60,0x16);
+      bdAddr::toString(addr,local_60,0x16);
       bdAddr::toString(&this->m_serverAddr2,local_78,0x16);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/nat",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdnattypediscoveryclient.cpp"
@@ -527,25 +527,25 @@ bdNATTypeDiscoveryClient::handleResponse
     }
   }
   else if (bVar1 == BD_NTDCS_RUN_TEST_3) {
-    bdNATTypeDiscoveryTelemetry::setTest3Result(&this->m_telemetry,param_1,param_2);
-    pbVar11 = bdNATTypeDiscoveryPacketReply::getMappedAddr(param_2);
+    bdNATTypeDiscoveryTelemetry::setTest3Result(&this->m_telemetry,addr,reply);
+    pbVar11 = bdNATTypeDiscoveryPacketReply::getMappedAddr(reply);
     bVar7 = bdSockAddr::compare(&(this->m_mappedAddr).m_address,&pbVar11->m_address,true);
     if (bVar7) {
-      bVar13 = BD_NAT_MODERATE;
-      pcVar12 = "Reply for test 3. Moderate NAT.";
+      natType = BD_NAT_MODERATE;
+      format = "Reply for test 3. Moderate NAT.";
       uVar10 = 0x137;
     }
     else {
-      bVar13 = BD_NAT_STRICT;
-      pcVar12 = "Reply for test 3. Strict NAT.";
+      natType = BD_NAT_STRICT;
+      format = "Reply for test 3. Strict NAT.";
       uVar10 = 0x13c;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/nat",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdnattypediscoveryclient.cpp"
-                 ,"bdNATTypeDiscoveryClient::handleResponse",uVar10,pcVar12);
-    this->m_NATType = bVar13;
+                 ,"bdNATTypeDiscoveryClient::handleResponse",uVar10,format);
+    this->m_NATType = natType;
     this->m_state = BD_NTDCS_FINI;
-    bdNATTypeDiscoveryTelemetry::setResultSuccess(&this->m_telemetry,bVar13);
+    bdNATTypeDiscoveryTelemetry::setResultSuccess(&this->m_telemetry,natType);
     bdTelemetry::addNatTypeDiscovery(&this->m_telemetry);
   }
   return;
@@ -559,50 +559,51 @@ bdNATTypeDiscoveryClient::handleResponse
 
 bool __thiscall
 bdNATTypeDiscoveryClient::sendNATTypeDiscoveryPacket
-          (bdNATTypeDiscoveryClient *this,bdNATTypeDiscoveryPacketRequest param_1,bdAddr *param_2)
+          (bdNATTypeDiscoveryClient *this,bdNATTypeDiscoveryPacketRequest packetType,
+          bdAddr *serverAddr)
 
 {
   bool bVar1;
   uint uVar2;
-  bool bVar3;
+  bool sendSuccess;
   undefined1 auStackY_588 [32];
-  char *pcVar4;
+  char *format;
   uint local_548 [2];
   bdNATTypeDiscoveryPacket local_540;
   undefined1 local_538 [1296];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_588;
-  bVar3 = false;
-  bdNATTypeDiscoveryPacket::bdNATTypeDiscoveryPacket(&local_540,param_1);
+  sendSuccess = false;
+  bdNATTypeDiscoveryPacket::bdNATTypeDiscoveryPacket(&local_540,packetType);
   local_548[0] = 0;
   bVar1 = bdNATTypeDiscoveryPacket::serialize(&local_540,local_538,0x508,0,local_548);
   if (bVar1) {
     uVar2 = (**(code **)(this->m_socket->_padding_ + 0x38))
-                      (this->m_socket,param_2,local_538,local_548[0]);
+                      (this->m_socket,serverAddr,local_538,local_548[0]);
     if ((int)uVar2 < 1) {
-      pcVar4 = "Failed to send NTDC packet";
+      format = "Failed to send NTDC packet";
       uVar2 = 0x164;
     }
     else {
       if (uVar2 == local_548[0]) {
-        bVar3 = true;
+        sendSuccess = true;
         goto LAB_143754a32;
       }
-      pcVar4 = "Sent packet length does not match packet length !";
+      format = "Sent packet length does not match packet length !";
       uVar2 = 0x15e;
     }
   }
   else {
-    pcVar4 = "Failed to serialize NTDC packet.";
+    format = "Failed to serialize NTDC packet.";
     uVar2 = 0x169;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/nat",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdnat\\bdnattypediscoveryclient.cpp"
-               ,"bdNATTypeDiscoveryClient::sendNATTypeDiscoveryPacket",uVar2,pcVar4);
+               ,"bdNATTypeDiscoveryClient::sendNATTypeDiscoveryPacket",uVar2,format);
 LAB_143754a32:
-  bdNATTypeDiscoveryTelemetry::addSend(&this->m_telemetry,param_1,param_2,bVar3);
-  return bVar3;
+  bdNATTypeDiscoveryTelemetry::addSend(&this->m_telemetry,packetType,serverAddr,sendSuccess);
+  return sendSuccess;
 }
 
 
@@ -613,7 +614,7 @@ LAB_143754a32:
 
 void __thiscall
 bdNATTypeDiscoveryClient::receiveReplies
-          (bdNATTypeDiscoveryClient *this,bdAddr *param_1,uchar *param_2,int param_3)
+          (bdNATTypeDiscoveryClient *this,bdAddr *fromAddr,uchar *data,int dataSize)
 
 {
   bool bVar1;
@@ -623,12 +624,12 @@ bdNATTypeDiscoveryClient::receiveReplies
   bdNATTypeDiscoveryPacketReply local_178;
   ulonglong local_38;
   
-  if (0 < param_3) {
+  if (0 < dataSize) {
     local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
     bdNATTypeDiscoveryPacketReply::bdNATTypeDiscoveryPacketReply(&local_178);
-    bVar1 = bdNATTypeDiscoveryPacketReply::deserialize(&local_178,param_2,param_3,0,local_188);
+    bVar1 = bdNATTypeDiscoveryPacketReply::deserialize(&local_178,data,dataSize,0,local_188);
     if ((bVar1) && (uVar2 = bdNATTypeDiscoveryPacketReply::getType(&local_178), uVar2 == '\x15')) {
-      handleResponse(this,param_1,&local_178);
+      handleResponse(this,fromAddr,&local_178);
     }
   }
   return;

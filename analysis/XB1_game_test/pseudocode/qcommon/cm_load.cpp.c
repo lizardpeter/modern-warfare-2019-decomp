@@ -45,16 +45,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CM_LoadMap(char *param_1,int *param_2)
+void __cdecl CM_LoadMap(char *name,int *checksum)
 
 {
   XAssetHeader XVar1;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((name == (char *)0x0) || (*name == '\0')) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ffc7e0);
   }
   ProfLoad_Begin("CM_LoadMapData");
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_CLIPMAP,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_CLIPMAP,name,1);
   if ((clipMap_t *)XVar1.physicsLibrary != &cm) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x87,
@@ -66,7 +66,7 @@ void __cdecl CM_LoadMap(char *param_1,int *param_2)
                        ASSERT_TYPE_ASSERT,"(cm.isInUse)","%s");
   }
   ProfLoad_End();
-  *param_2 = cm.checksum;
+  *checksum = cm.checksum;
   return;
 }
 
@@ -109,7 +109,7 @@ void __cdecl CM_LoadMap(char *param_1,int *param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CM_LoadAddOnMapEnts(char *param_1)
+void __cdecl CM_LoadAddOnMapEnts(char *name)
 
 {
   MapEnts *pMVar1;
@@ -119,7 +119,7 @@ void __cdecl CM_LoadAddOnMapEnts(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar2 = Com_IsAddonMap(param_1,(char **)0x0);
+  bVar2 = Com_IsAddonMap(name,(char **)0x0);
   if (bVar2) {
     Com_sprintf(local_58,0x40,"maps/%s.mapents");
     g_addonMapEnts = (AddonMapEnts *)DB_FindXAssetHeader(ASSET_TYPE_ADDON_MAP_ENTS,local_58,0);
@@ -169,20 +169,20 @@ void __cdecl CM_LoadAddOnMapEnts(char *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CM_Unload(clipMap_t *param_1)
+void __cdecl CM_Unload(clipMap_t *clipMap)
 
 {
   char *pcVar1;
   
-  if (param_1->isInUse == 0) {
+  if (clipMap->isInUse == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(clipMap->isInUse)","%s");
   }
-  pcVar1 = param_1->name;
+  pcVar1 = clipMap->name;
   memset(&cm,0,0xf8);
-  param_1->name = pcVar1;
-  if (param_1->isInUse != 0) {
+  clipMap->name = pcVar1;
+  if (clipMap->isInUse != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(!clipMap->isInUse)","%s");
@@ -214,14 +214,14 @@ void __cdecl CM_Unload(clipMap_t *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CM_BrushModelBounds(uint param_1,Bounds *param_2)
+void __cdecl CM_BrushModelBounds(uint bmodelIndex,Bounds *bounds)
 
 {
   cmodel_t *pcVar1;
   cmodel_t *pcVar2;
   undefined8 uVar3;
   
-  if ((cm.mapEnts)->numSubModels <= param_1) {
+  if ((cm.mapEnts)->numSubModels <= bmodelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,
@@ -229,12 +229,12 @@ void __cdecl CM_BrushModelBounds(uint param_1,Bounds *param_2)
                        "bmodelIndex doesn\'t index cm.mapEnts->numSubModels\n\t%i not in [0, %i)");
   }
   pcVar2 = (cm.mapEnts)->cmodels;
-  pcVar1 = pcVar2 + param_1;
+  pcVar1 = pcVar2 + bmodelIndex;
   uVar3 = *(undefined8 *)((longlong)&(pcVar1->bounds).midPoint + 8);
-  *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(pcVar1->bounds).midPoint;
-  *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar3;
-  *(undefined8 *)((longlong)&param_2->halfSize + 4) =
-       *(undefined8 *)((longlong)&pcVar2[param_1].bounds.halfSize + 4);
+  *(undefined8 *)&bounds->midPoint = *(undefined8 *)&(pcVar1->bounds).midPoint;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar3;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) =
+       *(undefined8 *)((longlong)&pcVar2[bmodelIndex].bounds.halfSize + 4);
   return;
 }
 
@@ -335,7 +335,7 @@ uint __cdecl CM_TriggerModelTotalCount(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CM_TriggerModelBounds(uint param_1,Bounds *param_2)
+void __cdecl CM_TriggerModelBounds(uint tmodelIndex,Bounds *bounds)
 
 {
   float fVar1;
@@ -358,13 +358,13 @@ void __cdecl CM_TriggerModelBounds(uint param_1,Bounds *param_2)
   undefined1 local_48 [16];
   
   pMVar7 = &(cm.mapEnts)->trigger;
-  if (pMVar7->count <= param_1) {
+  if (pMVar7->count <= tmodelIndex) {
     if (g_addonMapEnts == (AddonMapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"(g_addonMapEnts)","%s");
     }
-    if ((g_addonMapEnts->trigger).count <= param_1 - ((cm.mapEnts)->trigger).count) {
+    if ((g_addonMapEnts->trigger).count <= tmodelIndex - ((cm.mapEnts)->trigger).count) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x13b,
                          ASSERT_TYPE_ASSERT,
@@ -374,29 +374,29 @@ void __cdecl CM_TriggerModelBounds(uint param_1,Bounds *param_2)
     }
     pMVar7 = &g_addonMapEnts->trigger;
   }
-  pTVar3 = CM_GetTriggerModel(param_1);
+  pTVar3 = CM_GetTriggerModel(tmodelIndex);
   if (pTVar3->hullCount != 0) {
     uVar6 = 1;
     pTVar4 = pMVar7->hulls + pTVar3->firstHull;
     uVar2 = *(undefined8 *)((longlong)&(pTVar4->bounds).midPoint + 8);
-    *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(pTVar4->bounds).midPoint;
-    *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar2;
-    *(undefined8 *)((longlong)&param_2->halfSize + 4) =
+    *(undefined8 *)&bounds->midPoint = *(undefined8 *)&(pTVar4->bounds).midPoint;
+    *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar2;
+    *(undefined8 *)((longlong)&bounds->halfSize + 4) =
          *(undefined8 *)((longlong)&(pTVar4->bounds).halfSize + 4);
     if (1 < pTVar3->hullCount) {
       pfVar5 = (pTVar4->bounds).halfSize.v + 2;
       do {
         uVar6 = uVar6 + 1;
         auVar14._4_8_ = local_78._4_8_;
-        auVar14._0_4_ = (param_2->midPoint).v[0];
+        auVar14._0_4_ = (bounds->midPoint).v[0];
         auVar14._12_4_ = 0;
-        auVar10 = vinsertps_avx(auVar14,ZEXT416((uint)(param_2->midPoint).v[1]),0x10);
-        local_78 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->midPoint).v[2]),0x20);
+        auVar10 = vinsertps_avx(auVar14,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+        local_78 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
         auVar10._4_8_ = local_68._4_8_;
-        auVar10._0_4_ = (param_2->halfSize).v[0];
+        auVar10._0_4_ = (bounds->halfSize).v[0];
         auVar10._12_4_ = 0;
-        auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->halfSize).v[1]),0x10);
-        local_68 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->halfSize).v[2]),0x20);
+        auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+        local_68 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
         auVar14 = vsubps_avx(local_78,local_68);
         auVar13._4_8_ = local_58._4_8_;
         auVar13._0_4_ = pfVar5[3];
@@ -423,17 +423,17 @@ void __cdecl CM_TriggerModelBounds(uint param_1,Bounds *param_2)
         auVar9._4_4_ = (auVar10._4_4_ + auVar14._4_4_) * g_oneHalf.v._4_4_;
         auVar9._8_4_ = (auVar10._8_4_ + auVar14._8_4_) * g_oneHalf.v._8_4_;
         auVar9._12_4_ = (auVar10._12_4_ + auVar14._12_4_) * g_oneHalf.v._12_4_;
-        (param_2->midPoint).v[0] = auVar9._0_4_;
+        (bounds->midPoint).v[0] = auVar9._0_4_;
         fVar1 = (float)vextractps_avx(auVar9,1);
-        (param_2->midPoint).v[1] = fVar1;
+        (bounds->midPoint).v[1] = fVar1;
         fVar1 = (float)vextractps_avx(auVar9,2);
-        (param_2->midPoint).v[2] = fVar1;
+        (bounds->midPoint).v[2] = fVar1;
         auVar10 = vsubps_avx(auVar9,auVar14);
-        (param_2->halfSize).v[0] = auVar10._0_4_;
+        (bounds->halfSize).v[0] = auVar10._0_4_;
         fVar1 = (float)vextractps_avx(auVar10,1);
-        (param_2->halfSize).v[1] = fVar1;
+        (bounds->halfSize).v[1] = fVar1;
         fVar1 = (float)vextractps_avx(auVar10,2);
-        (param_2->halfSize).v[2] = fVar1;
+        (bounds->halfSize).v[2] = fVar1;
         pfVar5 = pfVar5 + 8;
       } while (uVar6 < pTVar3->hullCount);
     }
@@ -469,7 +469,7 @@ void __cdecl CM_TriggerModelBounds(uint param_1,Bounds *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CM_TriggerModelIsValid(uint param_1)
+bool __cdecl CM_TriggerModelIsValid(uint tmodelIndex)
 
 {
   uint uVar1;
@@ -481,7 +481,7 @@ bool __cdecl CM_TriggerModelIsValid(uint param_1)
   if (g_addonMapEnts != (AddonMapEnts *)0x0) {
     uVar1 = uVar1 + (g_addonMapEnts->trigger).count;
   }
-  return param_1 < uVar1;
+  return tmodelIndex < uVar1;
 }
 
 
@@ -511,19 +511,19 @@ bool __cdecl CM_TriggerModelIsValid(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-MapTriggers * __cdecl CM_TriggerSource(uint param_1)
+MapTriggers * __cdecl CM_TriggerSource(uint triggerIndex)
 
 {
   MapTriggers *pMVar1;
   
   pMVar1 = &(cm.mapEnts)->trigger;
-  if (pMVar1->count <= param_1) {
+  if (pMVar1->count <= triggerIndex) {
     if (g_addonMapEnts == (AddonMapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"(g_addonMapEnts)","%s");
     }
-    if ((g_addonMapEnts->trigger).count <= param_1 - ((cm.mapEnts)->trigger).count) {
+    if ((g_addonMapEnts->trigger).count <= triggerIndex - ((cm.mapEnts)->trigger).count) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x13b,
                          ASSERT_TYPE_ASSERT,
@@ -564,20 +564,20 @@ MapTriggers * __cdecl CM_TriggerSource(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-TriggerModel * __cdecl CM_GetTriggerModel(uint param_1)
+TriggerModel * __cdecl CM_GetTriggerModel(uint triggerIndex)
 
 {
   uint uVar1;
   
-  if (param_1 < ((cm.mapEnts)->trigger).count) {
-    return ((cm.mapEnts)->trigger).models + param_1;
+  if (triggerIndex < ((cm.mapEnts)->trigger).count) {
+    return ((cm.mapEnts)->trigger).models + triggerIndex;
   }
   if (g_addonMapEnts == (AddonMapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(g_addonMapEnts)","%s");
   }
-  uVar1 = param_1 - ((cm.mapEnts)->trigger).count;
+  uVar1 = triggerIndex - ((cm.mapEnts)->trigger).count;
   if ((g_addonMapEnts->trigger).count <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x14e,
@@ -616,7 +616,7 @@ TriggerModel * __cdecl CM_GetTriggerModel(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CM_ClientTriggerModelBounds(uint param_1,Bounds *param_2)
+void __cdecl CM_ClientTriggerModelBounds(uint tmodelIndex,Bounds *bounds)
 
 {
   float fVar1;
@@ -639,37 +639,37 @@ void __cdecl CM_ClientTriggerModelBounds(uint param_1,Bounds *param_2)
   undefined1 local_68 [16];
   undefined1 local_58 [16];
   
-  uVar8 = (ulonglong)param_1;
-  if (param_2 == (Bounds *)0x0) {
+  uVar8 = (ulonglong)tmodelIndex;
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load.cpp",0x15d,
                        ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_1 < ((cm.mapEnts)->clientTrigger).trigger.count) {
+  if (tmodelIndex < ((cm.mapEnts)->clientTrigger).trigger.count) {
     pCVar2 = ((cm.mapEnts)->clientTrigger).trigger.models;
     pvVar3 = ((cm.mapEnts)->clientTrigger).origins;
     if (pCVar2[uVar8].hullCount != 0) {
       uVar7 = 1;
       pCVar5 = ((cm.mapEnts)->clientTrigger).trigger.hulls + pCVar2[uVar8].firstHull;
       uVar4 = *(undefined8 *)((longlong)&(pCVar5->triggerSpaceBounds).midPoint + 8);
-      *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(pCVar5->triggerSpaceBounds).midPoint;
-      *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar4;
-      *(undefined8 *)((longlong)&param_2->halfSize + 4) =
+      *(undefined8 *)&bounds->midPoint = *(undefined8 *)&(pCVar5->triggerSpaceBounds).midPoint;
+      *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar4;
+      *(undefined8 *)((longlong)&bounds->halfSize + 4) =
            *(undefined8 *)((longlong)&(pCVar5->triggerSpaceBounds).halfSize + 4);
       if (1 < pCVar2[uVar8].hullCount) {
         pfVar6 = (pCVar5->triggerSpaceBounds).halfSize.v + 2;
         do {
           uVar7 = uVar7 + 1;
           auVar15._4_8_ = local_88._4_8_;
-          auVar15._0_4_ = (param_2->midPoint).v[0];
+          auVar15._0_4_ = (bounds->midPoint).v[0];
           auVar15._12_4_ = 0;
-          auVar11 = vinsertps_avx(auVar15,ZEXT416((uint)(param_2->midPoint).v[1]),0x10);
-          local_88 = vinsertps_avx(auVar11,ZEXT416((uint)(param_2->midPoint).v[2]),0x20);
+          auVar11 = vinsertps_avx(auVar15,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+          local_88 = vinsertps_avx(auVar11,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
           auVar11._4_8_ = local_78._4_8_;
-          auVar11._0_4_ = (param_2->halfSize).v[0];
+          auVar11._0_4_ = (bounds->halfSize).v[0];
           auVar11._12_4_ = 0;
-          auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(param_2->halfSize).v[1]),0x10);
-          local_78 = vinsertps_avx(auVar11,ZEXT416((uint)(param_2->halfSize).v[2]),0x20);
+          auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+          local_78 = vinsertps_avx(auVar11,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
           auVar15 = vsubps_avx(local_88,local_78);
           auVar14._4_8_ = local_68._4_8_;
           auVar14._0_4_ = pfVar6[3];
@@ -696,25 +696,25 @@ void __cdecl CM_ClientTriggerModelBounds(uint param_1,Bounds *param_2)
           auVar10._4_4_ = (auVar11._4_4_ + auVar15._4_4_) * g_oneHalf.v._4_4_;
           auVar10._8_4_ = (auVar11._8_4_ + auVar15._8_4_) * g_oneHalf.v._8_4_;
           auVar10._12_4_ = (auVar11._12_4_ + auVar15._12_4_) * g_oneHalf.v._12_4_;
-          (param_2->midPoint).v[0] = auVar10._0_4_;
+          (bounds->midPoint).v[0] = auVar10._0_4_;
           fVar1 = (float)vextractps_avx(auVar10,1);
-          (param_2->midPoint).v[1] = fVar1;
+          (bounds->midPoint).v[1] = fVar1;
           fVar1 = (float)vextractps_avx(auVar10,2);
-          (param_2->midPoint).v[2] = fVar1;
+          (bounds->midPoint).v[2] = fVar1;
           auVar11 = vsubps_avx(auVar10,auVar15);
-          (param_2->halfSize).v[0] = auVar11._0_4_;
+          (bounds->halfSize).v[0] = auVar11._0_4_;
           fVar1 = (float)vextractps_avx(auVar11,1);
-          (param_2->halfSize).v[1] = fVar1;
+          (bounds->halfSize).v[1] = fVar1;
           fVar1 = (float)vextractps_avx(auVar11,2);
-          (param_2->halfSize).v[2] = fVar1;
+          (bounds->halfSize).v[2] = fVar1;
           pfVar6 = pfVar6 + 8;
         } while (uVar7 < pCVar2[uVar8].hullCount);
       }
-      (param_2->midPoint).v[0] = pvVar3[uVar8].v[0] + (param_2->midPoint).v[0];
-      (param_2->midPoint).v[1] =
-           *(float *)((longlong)pvVar3 + uVar8 * 0xc + 4) + (param_2->midPoint).v[1];
-      (param_2->midPoint).v[2] =
-           *(float *)((longlong)pvVar3 + uVar8 * 0xc + 8) + (param_2->midPoint).v[2];
+      (bounds->midPoint).v[0] = pvVar3[uVar8].v[0] + (bounds->midPoint).v[0];
+      (bounds->midPoint).v[1] =
+           *(float *)((longlong)pvVar3 + uVar8 * 0xc + 4) + (bounds->midPoint).v[1];
+      (bounds->midPoint).v[2] =
+           *(float *)((longlong)pvVar3 + uVar8 * 0xc + 8) + (bounds->midPoint).v[2];
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -750,21 +750,21 @@ void __cdecl CM_ClientTriggerModelBounds(uint param_1,Bounds *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CM_ClientTriggerModelIsValid(uint param_1)
+bool __cdecl CM_ClientTriggerModelIsValid(uint tmodelIndex)
 
 {
-  return param_1 < ((cm.mapEnts)->clientTrigger).trigger.count;
+  return tmodelIndex < ((cm.mapEnts)->clientTrigger).trigger.count;
 }
 
 
 // 14138C6A0  CM_ContentsOfTriggerModel  (qcommon/cm_load.cpp:374)
 
-int __cdecl CM_ContentsOfTriggerModel(uint param_1)
+int __cdecl CM_ContentsOfTriggerModel(uint tmodelIndex)
 
 {
   TriggerModel *pTVar1;
   
-  pTVar1 = CM_GetTriggerModel(param_1);
+  pTVar1 = CM_GetTriggerModel(tmodelIndex);
   return pTVar1->contents;
 }
 

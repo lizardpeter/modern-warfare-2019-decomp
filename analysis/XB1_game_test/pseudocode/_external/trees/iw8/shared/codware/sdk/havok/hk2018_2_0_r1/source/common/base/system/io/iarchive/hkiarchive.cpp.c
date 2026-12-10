@@ -2,20 +2,19 @@
 
 // 1438CF560  hkIArchive  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/iarchive/hkiarchive.cpp:16)
 
-hkIArchive * __thiscall
-hkIArchive::hkIArchive(hkIArchive *this,hkStreamReader *param_1,bool param_2)
+hkIArchive * __thiscall hkIArchive::hkIArchive(hkIArchive *this,hkStreamReader *sb,bool bs)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  (this->m_streamReader).m_ptr = param_1;
-  if (param_1 != (hkStreamReader *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
-    (this->m_byteSwap).m_bool = param_2;
+  (this->m_streamReader).m_ptr = sb;
+  if (sb != (hkStreamReader *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)sb);
+    (this->m_byteSwap).m_bool = bs;
     return this;
   }
-  (this->m_byteSwap).m_bool = param_2;
+  (this->m_byteSwap).m_bool = bs;
   return this;
 }
 
@@ -25,7 +24,7 @@ hkIArchive::hkIArchive(hkIArchive *this,hkStreamReader *param_1,bool param_2)
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-hkIArchive * __thiscall hkIArchive::hkIArchive(hkIArchive *this,char *param_1,bool param_2)
+hkIArchive * __thiscall hkIArchive::hkIArchive(hkIArchive *this,char *filename,bool bs)
 
 {
   hkReferencedObject *this_00;
@@ -37,9 +36,9 @@ hkIArchive * __thiscall hkIArchive::hkIArchive(hkIArchive *this,char *param_1,bo
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   (this->m_streamReader).m_ptr = (hkStreamReader *)0x0;
-  (this->m_byteSwap).m_bool = param_2;
+  (this->m_byteSwap).m_bool = bs;
   hVar2 = hkFileSystem::openReader
-                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)param_1);
+                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)filename);
   this_00 = (hkReferencedObject *)(this->m_streamReader).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
@@ -56,8 +55,7 @@ hkIArchive * __thiscall hkIArchive::hkIArchive(hkIArchive *this,char *param_1,bo
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkIArchive * __thiscall
-hkIArchive::hkIArchive(hkIArchive *this,void *param_1,int param_2,bool param_3)
+hkIArchive * __thiscall hkIArchive::hkIArchive(hkIArchive *this,void *mem,int memSize,bool byteswap)
 
 {
   hkMemoryRouter *phVar1;
@@ -69,7 +67,7 @@ hkIArchive::hkIArchive(hkIArchive *this,void *param_1,int param_2,bool param_3)
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
   (this->m_streamReader).m_ptr = (hkStreamReader *)0x0;
-  (this->m_byteSwap).m_bool = param_3;
+  (this->m_byteSwap).m_bool = byteswap;
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -77,7 +75,7 @@ hkIArchive::hkIArchive(hkIArchive *this,void *param_1,int param_2,bool param_3)
   phVar2 = (hkMemoryStreamReader *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38)
   ;
   if (phVar2 != (hkMemoryStreamReader *)0x0) {
-    phVar3 = hkMemoryStreamReader::hkMemoryStreamReader(phVar2,param_1,param_2,MEMORY_INPLACE,0);
+    phVar3 = hkMemoryStreamReader::hkMemoryStreamReader(phVar2,mem,memSize,MEMORY_INPLACE,0);
   }
   phVar2 = (hkMemoryStreamReader *)(this->m_streamReader).m_ptr;
   if (phVar3 != phVar2) {
@@ -109,7 +107,7 @@ void __thiscall hkIArchive::~hkIArchive(hkIArchive *this)
 
 // 1438CFB60  readString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/iarchive/hkiarchive.cpp:43)
 
-int __thiscall hkIArchive::readString(hkIArchive *this,char *param_1,int param_2)
+int __thiscall hkIArchive::readString(hkIArchive *this,char *buf,int bufSize)
 
 {
   int iVar1;
@@ -117,8 +115,8 @@ int __thiscall hkIArchive::readString(hkIArchive *this,char *param_1,int param_2
   char local_res18 [8];
   
   iVar1 = 0;
-  if (0 < param_2) {
-    pcVar2 = param_1 + -1;
+  if (0 < bufSize) {
+    pcVar2 = buf + -1;
     do {
       pcVar2 = pcVar2 + 1;
       readArrayGeneric(this,local_res18,1,1);
@@ -127,7 +125,7 @@ int __thiscall hkIArchive::readString(hkIArchive *this,char *param_1,int param_2
       if (local_res18[0] == '\0') {
         return iVar1;
       }
-    } while (iVar1 < param_2);
+    } while (iVar1 < bufSize);
   }
   return iVar1;
 }
@@ -138,41 +136,41 @@ int __thiscall hkIArchive::readString(hkIArchive *this,char *param_1,int param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkIArchive::readString(hkIArchive *this,hkStringBuf *param_1)
+int __thiscall hkIArchive::readString(hkIArchive *this,hkStringBuf *buf)
 
 {
-  int iVar1;
+  int len;
   undefined1 auStack_b8 [32];
   char local_98 [127];
   char local_19;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  hkStringBuf::clear(param_1);
+  hkStringBuf::clear(buf);
   do {
-    iVar1 = readString(this,local_98,0x80);
-    hkStringBuf::append(param_1,local_98,iVar1);
-    if (iVar1 != 0x80) break;
+    len = readString(this,local_98,0x80);
+    hkStringBuf::append(buf,local_98,len);
+    if (len != 0x80) break;
   } while (local_19 != '\0');
-  return (int)(param_1->m_string)._padding_ + -1;
+  return (int)(buf->m_string)._padding_ + -1;
 }
 
 
 // 1438CF8B0  readArrayFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/iarchive/hkiarchive.cpp:73)
 
-void __thiscall hkIArchive::readArrayFloat32(hkIArchive *this,double *param_1,int param_2)
+void __thiscall hkIArchive::readArrayFloat32(hkIArchive *this,double *buf,int nelem)
 
 {
   longlong lVar1;
   float local_res18 [2];
   
-  if (0 < param_2) {
+  if (0 < nelem) {
     lVar1 = 0;
     do {
       readArrayGeneric(this,local_res18,4,1);
-      param_1[lVar1] = (double)local_res18[0];
+      buf[lVar1] = (double)local_res18[0];
       lVar1 = lVar1 + 1;
-    } while (lVar1 < param_2);
+    } while (lVar1 < nelem);
   }
   return;
 }
@@ -180,7 +178,8 @@ void __thiscall hkIArchive::readArrayFloat32(hkIArchive *this,double *param_1,in
 
 // 1438CF940  readArrayGeneric  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/iarchive/hkiarchive.cpp:82)
 
-void __thiscall hkIArchive::readArrayGeneric(hkIArchive *this,void *param_1,int param_2,int param_3)
+void __thiscall
+hkIArchive::readArrayGeneric(hkIArchive *this,void *array,int elemsize,int arraySize)
 
 {
   undefined1 uVar1;
@@ -188,24 +187,24 @@ void __thiscall hkIArchive::readArrayGeneric(hkIArchive *this,void *param_1,int 
   ulonglong uVar3;
   undefined1 *puVar4;
   
-  uVar3 = (ulonglong)(uint)param_3;
+  uVar3 = (ulonglong)(uint)arraySize;
   phVar2 = (this->m_streamReader).m_ptr;
-  (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,param_1,param_2 * param_3);
+  (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,array,elemsize * arraySize);
   if ((this->m_byteSwap).m_bool != '\0') {
-    if (param_2 == 2) {
-      if (0 < param_3) {
+    if (elemsize == 2) {
+      if (0 < arraySize) {
         do {
-          uVar1 = *(undefined1 *)param_1;
-          *(undefined1 *)param_1 = *(undefined1 *)((longlong)param_1 + 1);
-          *(undefined1 *)((longlong)param_1 + 1) = uVar1;
-          param_1 = (void *)((longlong)param_1 + 2);
+          uVar1 = *(undefined1 *)array;
+          *(undefined1 *)array = *(undefined1 *)((longlong)array + 1);
+          *(undefined1 *)((longlong)array + 1) = uVar1;
+          array = (void *)((longlong)array + 2);
           uVar3 = uVar3 - 1;
         } while (uVar3 != 0);
       }
     }
-    else if (param_2 == 4) {
-      if (0 < param_3) {
-        puVar4 = (undefined1 *)((longlong)param_1 + 2);
+    else if (elemsize == 4) {
+      if (0 < arraySize) {
+        puVar4 = (undefined1 *)((longlong)array + 2);
         do {
           uVar1 = puVar4[-2];
           puVar4[-2] = puVar4[1];
@@ -218,8 +217,8 @@ void __thiscall hkIArchive::readArrayGeneric(hkIArchive *this,void *param_1,int 
         } while (uVar3 != 0);
       }
     }
-    else if ((param_2 == 8) && (0 < param_3)) {
-      puVar4 = (undefined1 *)((longlong)param_1 + 6);
+    else if ((elemsize == 8) && (0 < arraySize)) {
+      puVar4 = (undefined1 *)((longlong)array + 6);
       do {
         uVar1 = puVar4[-6];
         puVar4[-6] = puVar4[1];
@@ -244,7 +243,7 @@ void __thiscall hkIArchive::readArrayGeneric(hkIArchive *this,void *param_1,int 
 
 // 1438CFA90  readRaw  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/iarchive/hkiarchive.cpp:148)
 
-int __thiscall hkIArchive::readRaw(hkIArchive *this,void *param_1,int param_2)
+int __thiscall hkIArchive::readRaw(hkIArchive *this,void *buf,int nbytes)
 
 {
   int iVar1;
@@ -290,19 +289,19 @@ hkStreamReader * __thiscall hkIArchive::getStreamReader(hkIArchive *this)
 
 // 1438CFBF0  setStreamReader  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/iarchive/hkiarchive.cpp:163)
 
-void __thiscall hkIArchive::setStreamReader(hkIArchive *this,hkStreamReader *param_1)
+void __thiscall hkIArchive::setStreamReader(hkIArchive *this,hkStreamReader *newBuf)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_1 != (hkStreamReader *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (newBuf != (hkStreamReader *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)newBuf);
   }
   this_00 = (hkReferencedObject *)(this->m_streamReader).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_streamReader).m_ptr = param_1;
+  (this->m_streamReader).m_ptr = newBuf;
   return;
 }
 

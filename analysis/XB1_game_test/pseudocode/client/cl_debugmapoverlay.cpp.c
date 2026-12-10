@@ -59,11 +59,11 @@ void __thiscall CL_DebugMapOverlay::~CL_DebugMapOverlay(CL_DebugMapOverlay *this
 
 void __thiscall
 CL_DebugMapOverlay::GetDefaultScreenBounds
-          (CL_DebugMapOverlay *this,LocalClientNum_t param_1,bool param_2,vec2_t *param_3,
-          vec2_t *param_4)
+          (CL_DebugMapOverlay *this,LocalClientNum_t localClientNum,bool fullOverlay,
+          vec2_t *screenBoundsMin,vec2_t *screenBoundsMax)
 
 {
-  if (!param_2) {
+  if (!fullOverlay) {
     if (cl_maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x150,
@@ -71,18 +71,18 @@ CL_DebugMapOverlay::GetDefaultScreenBounds
                          "%s\n\tMust be called after client allocation");
     }
     if (cls.m_localClientsActive.activeCount != 1) {
-      *param_3 = (vec2_t)0x41a0000041a00000;
-      *param_4 = (vec2_t)0x4352000043520000;
-      if (param_1 == LOCAL_CLIENT_0) {
+      *screenBoundsMin = (vec2_t)0x41a0000041a00000;
+      *screenBoundsMax = (vec2_t)0x4352000043520000;
+      if (localClientNum == LOCAL_CLIENT_0) {
         return;
       }
-      param_3->v[1] = param_3->v[1] + 230.0;
-      param_4->v[1] = param_4->v[1] + 230.0;
+      screenBoundsMin->v[1] = screenBoundsMin->v[1] + 230.0;
+      screenBoundsMax->v[1] = screenBoundsMax->v[1] + 230.0;
       return;
     }
   }
-  *param_3 = (vec2_t)0x41a0000041a00000;
-  *param_4 = (vec2_t)0x43c8000043c80000;
+  *screenBoundsMin = (vec2_t)0x41a0000041a00000;
+  *screenBoundsMax = (vec2_t)0x43c8000043c80000;
   return;
 }
 
@@ -116,15 +116,15 @@ CL_DebugMapOverlay::GetDefaultScreenBounds
 
 void __thiscall
 CL_DebugMapOverlay::GetPlayerViewAngles
-          (CL_DebugMapOverlay *this,LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3)
+          (CL_DebugMapOverlay *this,LocalClientNum_t localClient,vec3_t *viewPos,vec3_t *viewAngles)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  *(undefined8 *)param_2 = *(undefined8 *)&(pcVar1->refdef).viewOffset;
-  param_2->v[2] = (pcVar1->refdef).viewOffset.v[2];
-  AxisToAngles(&(pcVar1->refdef).view.axis,param_3);
+  pcVar1 = CG_GetLocalClientGlobals(localClient);
+  *(undefined8 *)viewPos = *(undefined8 *)&(pcVar1->refdef).viewOffset;
+  viewPos->v[2] = (pcVar1->refdef).viewOffset.v[2];
+  AxisToAngles(&(pcVar1->refdef).view.axis,viewAngles);
   return;
 }
 
@@ -193,8 +193,8 @@ float __cdecl GetCompassNorthYaw(void)
 
 void __thiscall
 CL_DebugMapOverlay::Init
-          (CL_DebugMapOverlay *this,ScreenPlacement *param_1,vec2_t *param_2,vec2_t *param_3,
-          Bounds *param_4)
+          (CL_DebugMapOverlay *this,ScreenPlacement *scrPlace,vec2_t *screenBoundsMin,
+          vec2_t *screenBoundsMax,Bounds *worldBounds)
 
 {
   float fVar1;
@@ -224,41 +224,41 @@ CL_DebugMapOverlay::Init
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_3->v[0] <= param_2->v[0]) {
+  if (screenBoundsMax->v[0] <= screenBoundsMin->v[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(screenBoundsMin.x < screenBoundsMax.x)","%s");
   }
-  if (param_3->v[1] <= param_2->v[1]) {
+  if (screenBoundsMax->v[1] <= screenBoundsMin->v[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(screenBoundsMin.y < screenBoundsMax.y)","%s");
   }
-  if ((param_4->halfSize).v[0] <= 0.0) {
+  if ((worldBounds->halfSize).v[0] <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(worldBounds.halfSize.x > 0.0f)","%s");
   }
-  if (0.0 < (param_4->halfSize).v[1]) {
+  if (0.0 < (worldBounds->halfSize).v[1]) {
     fVar15 = GetCompassNorthYaw();
     FastSinCos(fVar15 * 0.017453292,&local_d4,&local_d8);
     fVar18 = local_d4;
     fVar19 = local_d8;
     fVar15 = GetCompassNorthYaw();
     FastSinCos(fVar15 * 0.017453292,&local_d8,&local_d4);
-    fVar15 = (param_4->halfSize).v[1];
-    fVar1 = (param_4->halfSize).v[0];
-    fVar2 = param_3->v[0];
-    fVar3 = param_2->v[0];
-    fVar4 = (param_4->halfSize).v[1];
-    fVar5 = (param_4->halfSize).v[0];
+    fVar15 = (worldBounds->halfSize).v[1];
+    fVar1 = (worldBounds->halfSize).v[0];
+    fVar2 = screenBoundsMax->v[0];
+    fVar3 = screenBoundsMin->v[0];
+    fVar4 = (worldBounds->halfSize).v[1];
+    fVar5 = (worldBounds->halfSize).v[0];
     auVar17 = ZEXT464(0x7f7fffff);
-    fVar6 = param_3->v[1];
-    fVar7 = param_2->v[1];
-    this->m_scrPlace = param_1;
+    fVar6 = screenBoundsMax->v[1];
+    fVar7 = screenBoundsMin->v[1];
+    this->m_scrPlace = scrPlace;
     uVar11 = 0;
-    this->m_screenBoundsMin = *param_2;
-    this->m_screenBoundsMax = *param_3;
+    this->m_screenBoundsMin = *screenBoundsMin;
+    this->m_screenBoundsMax = *screenBoundsMax;
     uVar12 = 0xffffffff;
     auVar16 = vminss_avx(ZEXT416((uint)((0.5 / (ABS(local_d8) * fVar1 + ABS(local_d4) * fVar15)) *
                                        ((fVar2 - fVar3) - 2.0))),
@@ -272,13 +272,13 @@ CL_DebugMapOverlay::Init
     this->m_uniformScale = fVar15;
     this->m_transformOffset = (vec2_t)0x0;
     uVar14 = 1;
-    fVar15 = (param_4->halfSize).v[0];
-    fVar1 = (param_4->halfSize).v[1];
+    fVar15 = (worldBounds->halfSize).v[0];
+    fVar1 = (worldBounds->halfSize).v[1];
     fVar2 = this->m_transformScale[0].v[1];
     fVar3 = *(float *)((longlong)this->m_transformScale + 0xc);
     fVar4 = this->m_transformScale[0].v[0] + this->m_transformScale[1].v[0];
-    fStack_cc = (float)((ulonglong)*(undefined8 *)&param_4->midPoint >> 0x20);
-    local_d0 = (float)*(undefined8 *)&param_4->midPoint;
+    fStack_cc = (float)((ulonglong)*(undefined8 *)&worldBounds->midPoint >> 0x20);
+    local_d0 = (float)*(undefined8 *)&worldBounds->midPoint;
     local_d8 = 3.4028235e+38;
     uVar13 = uVar11;
     do {
@@ -331,17 +331,18 @@ CL_DebugMapOverlay::Init
       local_d8 = auVar9._0_4_;
     } while (uVar13 < 4);
     auVar16._8_8_ = 0;
-    auVar16._0_8_ = *(ulonglong *)&param_4->midPoint;
+    auVar16._0_8_ = *(ulonglong *)&worldBounds->midPoint;
     if ((uVar11 & 2) != 0) {
       uVar12 = uVar14;
     }
-    fVar15 = (float)(int)((uVar11 & 1) * 2 + -1) * fVar15 + (float)*(ulonglong *)&param_4->midPoint;
+    fVar15 = (float)(int)((uVar11 & 1) * 2 + -1) * fVar15 +
+             (float)*(ulonglong *)&worldBounds->midPoint;
     auVar16 = vshufps_avx(auVar16,auVar16,0x55);
     fVar1 = (float)(int)uVar12 * fVar1 + auVar16._0_4_;
     (this->m_transformOffset).v[0] =
-         param_2->v[0] - (fVar1 * fVar2 + fVar15 * this->m_transformScale[0].v[0]);
+         screenBoundsMin->v[0] - (fVar1 * fVar2 + fVar15 * this->m_transformScale[0].v[0]);
     (this->m_transformOffset).v[1] =
-         param_2->v[1] - (fVar1 * fVar3 + fVar15 * this->m_transformScale[1].v[0]);
+         screenBoundsMin->v[1] - (fVar1 * fVar3 + fVar15 * this->m_transformScale[1].v[0]);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -354,8 +355,8 @@ CL_DebugMapOverlay::Init
 
 void __thiscall
 CL_DebugMapOverlay::InitFromScale
-          (CL_DebugMapOverlay *this,ScreenPlacement *param_1,vec2_t *param_2,float param_3,
-          Bounds *param_4)
+          (CL_DebugMapOverlay *this,ScreenPlacement *scrPlace,vec2_t *screenBoundsMin,
+          float desiredWorldToScreenScale,Bounds *worldBounds)
 
 {
   float fVar1;
@@ -366,12 +367,12 @@ CL_DebugMapOverlay::InitFromScale
   FastSinCos(fVar1 * 0.017453292,local_58.v,local_50);
   fVar1 = ABS(local_58.v[0]);
   local_58.v[0] =
-       (ABS(local_50[0]) * (param_4->halfSize).v[1] + fVar1 * (param_4->halfSize).v[0]) * 2.0 *
-       param_3 + param_2->v[0];
+       (ABS(local_50[0]) * (worldBounds->halfSize).v[1] + fVar1 * (worldBounds->halfSize).v[0]) *
+       2.0 * desiredWorldToScreenScale + screenBoundsMin->v[0];
   local_58.v[1] =
-       (ABS(local_50[0]) * (param_4->halfSize).v[0] + fVar1 * (param_4->halfSize).v[1]) * 2.0 *
-       param_3 + param_2->v[1];
-  Init(this,param_1,param_2,&local_58,param_4);
+       (ABS(local_50[0]) * (worldBounds->halfSize).v[0] + fVar1 * (worldBounds->halfSize).v[1]) *
+       2.0 * desiredWorldToScreenScale + screenBoundsMin->v[1];
+  Init(this,scrPlace,screenBoundsMin,&local_58,worldBounds);
   return;
 }
 
@@ -379,15 +380,15 @@ CL_DebugMapOverlay::InitFromScale
 // 140437D10  TransformPos  (client/cl_debugmapoverlay.cpp:183)
 
 void __thiscall
-CL_DebugMapOverlay::TransformPos(CL_DebugMapOverlay *this,vec3_t *param_1,vec2_t *param_2)
+CL_DebugMapOverlay::TransformPos(CL_DebugMapOverlay *this,vec3_t *inPos3D,vec2_t *outPos2D)
 
 {
-  param_2->v[0] =
-       this->m_transformScale[0].v[1] * param_1->v[1] +
-       this->m_transformScale[0].v[0] * param_1->v[0] + (this->m_transformOffset).v[0];
-  param_2->v[1] =
-       *(float *)((longlong)this->m_transformScale + 0xc) * param_1->v[1] +
-       this->m_transformScale[1].v[0] * param_1->v[0] + (this->m_transformOffset).v[1];
+  outPos2D->v[0] =
+       this->m_transformScale[0].v[1] * inPos3D->v[1] +
+       this->m_transformScale[0].v[0] * inPos3D->v[0] + (this->m_transformOffset).v[0];
+  outPos2D->v[1] =
+       *(float *)((longlong)this->m_transformScale + 0xc) * inPos3D->v[1] +
+       this->m_transformScale[1].v[0] * inPos3D->v[0] + (this->m_transformOffset).v[1];
   return;
 }
 
@@ -396,35 +397,36 @@ CL_DebugMapOverlay::TransformPos(CL_DebugMapOverlay *this,vec3_t *param_1,vec2_t
 
 void __thiscall
 CL_DebugMapOverlay::TransformBox
-          (CL_DebugMapOverlay *this,vec3_t *param_1,vec3_t *param_2,vec2_t *param_3,vec2_t *param_4)
+          (CL_DebugMapOverlay *this,vec3_t *inMin3D,vec3_t *inMax3D,vec2_t *outMin2D,
+          vec2_t *outMax2D)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  param_3->v[0] =
-       this->m_transformScale[0].v[1] * param_1->v[1] +
-       param_1->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
-  param_3->v[1] =
-       *(float *)((longlong)this->m_transformScale + 0xc) * param_1->v[1] +
-       param_1->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
-  fVar2 = this->m_transformScale[0].v[1] * param_2->v[1] +
-          param_2->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
-  param_4->v[0] = fVar2;
-  fVar3 = *(float *)((longlong)this->m_transformScale + 0xc) * param_2->v[1] +
-          this->m_transformScale[1].v[0] * param_2->v[0] + (this->m_transformOffset).v[1];
-  param_4->v[1] = fVar3;
-  fVar1 = param_3->v[0];
+  outMin2D->v[0] =
+       this->m_transformScale[0].v[1] * inMin3D->v[1] +
+       inMin3D->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
+  outMin2D->v[1] =
+       *(float *)((longlong)this->m_transformScale + 0xc) * inMin3D->v[1] +
+       inMin3D->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
+  fVar2 = this->m_transformScale[0].v[1] * inMax3D->v[1] +
+          inMax3D->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
+  outMax2D->v[0] = fVar2;
+  fVar3 = *(float *)((longlong)this->m_transformScale + 0xc) * inMax3D->v[1] +
+          this->m_transformScale[1].v[0] * inMax3D->v[0] + (this->m_transformOffset).v[1];
+  outMax2D->v[1] = fVar3;
+  fVar1 = outMin2D->v[0];
   if (fVar2 < fVar1) {
-    param_3->v[0] = fVar2;
-    param_4->v[0] = fVar1;
-    fVar3 = param_4->v[1];
+    outMin2D->v[0] = fVar2;
+    outMax2D->v[0] = fVar1;
+    fVar3 = outMax2D->v[1];
   }
-  fVar1 = param_3->v[1];
+  fVar1 = outMin2D->v[1];
   if (fVar3 < fVar1) {
-    param_3->v[1] = fVar3;
-    param_4->v[1] = fVar1;
+    outMin2D->v[1] = fVar3;
+    outMax2D->v[1] = fVar1;
   }
   return;
 }
@@ -437,7 +439,8 @@ CL_DebugMapOverlay::TransformBox
 
 void __thiscall
 CL_DebugMapOverlay::DrawBox
-          (CL_DebugMapOverlay *this,Bounds *param_1,int param_2,vec4_t *param_3,ClipMode param_4)
+          (CL_DebugMapOverlay *this,Bounds *bounds,int borderPadding,vec4_t *color,ClipMode clipMode
+          )
 
 {
   undefined1 auStackY_68 [32];
@@ -448,13 +451,13 @@ CL_DebugMapOverlay::DrawBox
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_38.v[0] = (param_1->midPoint).v[0] - (param_1->halfSize).v[0];
-  local_2c = (param_1->midPoint).v[0] + (param_1->halfSize).v[0];
-  local_38.v[1] = (param_1->midPoint).v[1] - (param_1->halfSize).v[1];
-  local_38.v[2] = (param_1->midPoint).v[2] - (param_1->halfSize).v[2];
-  local_28 = (param_1->midPoint).v[1] + (param_1->halfSize).v[1];
-  local_24 = (param_1->midPoint).v[2] + (param_1->halfSize).v[2];
-  DrawExtBox(this,(ExtentBounds *)&local_38._s_1,param_2,param_3,param_4);
+  local_38.v[0] = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  local_2c = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  local_38.v[1] = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  local_38.v[2] = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+  local_28 = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+  local_24 = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+  DrawExtBox(this,(ExtentBounds *)&local_38._s_1,borderPadding,color,clipMode);
   return;
 }
 
@@ -465,8 +468,8 @@ CL_DebugMapOverlay::DrawBox
 
 void __thiscall
 CL_DebugMapOverlay::DrawExtBox
-          (CL_DebugMapOverlay *this,ExtentBounds *param_1,int param_2,vec4_t *param_3,
-          ClipMode param_4)
+          (CL_DebugMapOverlay *this,ExtentBounds *bounds,int borderPadding,vec4_t *color,
+          ClipMode clipMode)
 
 {
   GfxColor GVar1;
@@ -489,16 +492,16 @@ CL_DebugMapOverlay::DrawExtBox
   
   fVar9 = *(float *)((longlong)this->m_transformScale + 0xc);
   GVar12 = (GfxColor)
-           (this->m_transformScale[0].v[0] * (param_1->mins).v[0] +
-            this->m_transformScale[0].v[1] * (param_1->mins).v[1] + (this->m_transformOffset).v[0]);
+           (this->m_transformScale[0].v[0] * (bounds->mins).v[0] +
+            this->m_transformScale[0].v[1] * (bounds->mins).v[1] + (this->m_transformOffset).v[0]);
   GVar1 = (GfxColor)
-          (this->m_transformScale[1].v[0] * (param_1->mins).v[0] + fVar9 * (param_1->mins).v[1] +
+          (this->m_transformScale[1].v[0] * (bounds->mins).v[0] + fVar9 * (bounds->mins).v[1] +
           (this->m_transformOffset).v[1]);
   GVar2 = (GfxColor)
-          (this->m_transformScale[0].v[0] * (param_1->maxs).v[0] +
-           this->m_transformScale[0].v[1] * (param_1->maxs).v[1] + (this->m_transformOffset).v[0]);
+          (this->m_transformScale[0].v[0] * (bounds->maxs).v[0] +
+           this->m_transformScale[0].v[1] * (bounds->maxs).v[1] + (this->m_transformOffset).v[0]);
   GVar8 = (GfxColor)
-          (this->m_transformScale[1].v[0] * (param_1->maxs).v[0] + fVar9 * (param_1->maxs).v[1] +
+          (this->m_transformScale[1].v[0] * (bounds->maxs).v[0] + fVar9 * (bounds->maxs).v[1] +
           (this->m_transformOffset).v[1]);
   GVar10 = GVar2;
   GVar7 = GVar12;
@@ -513,12 +516,12 @@ CL_DebugMapOverlay::DrawExtBox
     GVar8 = GVar1;
     local_88 = GVar1;
   }
-  local_84 = (float)param_2;
+  local_84 = (float)borderPadding;
   local_78[0] = (float)GVar7 - local_84;
   local_7c = (float)GVar12 - local_84;
   local_80 = local_84 + (float)GVar10;
   local_84 = local_84 + (float)GVar8;
-  if (param_4 == Clipped) {
+  if (clipMode == Clipped) {
     if ((this->m_screenBoundsMax).v[0] < local_78[0]) {
       return;
     }
@@ -548,7 +551,7 @@ CL_DebugMapOverlay::DrawExtBox
   uVar4 = 0;
   pGVar5 = &local_88;
   do {
-    fVar6 = I_fclamp(param_3->v[(int)uVar4],0.0,fVar9);
+    fVar6 = I_fclamp(color->v[(int)uVar4],0.0,fVar9);
     pGVar5->array[0] = (uchar)(int)(fVar6 * fVar11);
     uVar4 = uVar4 + 1;
     pGVar5 = (GfxColor *)(pGVar5->array + 1);
@@ -565,7 +568,8 @@ CL_DebugMapOverlay::DrawExtBox
 
 void __thiscall
 CL_DebugMapOverlay::DrawFilledBox
-          (CL_DebugMapOverlay *this,Bounds *param_1,int param_2,vec4_t *param_3,ClipMode param_4)
+          (CL_DebugMapOverlay *this,Bounds *bounds,int borderPadding,vec4_t *color,ClipMode clipMode
+          )
 
 {
   undefined1 auStackY_68 [32];
@@ -576,13 +580,13 @@ CL_DebugMapOverlay::DrawFilledBox
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_38.v[0] = (param_1->midPoint).v[0] - (param_1->halfSize).v[0];
-  local_2c = (param_1->midPoint).v[0] + (param_1->halfSize).v[0];
-  local_38.v[1] = (param_1->midPoint).v[1] - (param_1->halfSize).v[1];
-  local_38.v[2] = (param_1->midPoint).v[2] - (param_1->halfSize).v[2];
-  local_28 = (param_1->midPoint).v[1] + (param_1->halfSize).v[1];
-  local_24 = (param_1->midPoint).v[2] + (param_1->halfSize).v[2];
-  DrawFilledExtBox(this,(ExtentBounds *)&local_38._s_1,param_2,param_3,param_4);
+  local_38.v[0] = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  local_2c = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  local_38.v[1] = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  local_38.v[2] = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+  local_28 = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+  local_24 = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+  DrawFilledExtBox(this,(ExtentBounds *)&local_38._s_1,borderPadding,color,clipMode);
   return;
 }
 
@@ -593,8 +597,8 @@ CL_DebugMapOverlay::DrawFilledBox
 
 void __thiscall
 CL_DebugMapOverlay::DrawFilledExtBox
-          (CL_DebugMapOverlay *this,ExtentBounds *param_1,int param_2,vec4_t *param_3,
-          ClipMode param_4)
+          (CL_DebugMapOverlay *this,ExtentBounds *bounds,int borderPadding,vec4_t *color,
+          ClipMode clipMode)
 
 {
   float fVar1;
@@ -611,13 +615,13 @@ CL_DebugMapOverlay::DrawFilledExtBox
   GfxColor local_88 [28];
   
   fVar5 = *(float *)((longlong)this->m_transformScale + 0xc);
-  fVar6 = this->m_transformScale[0].v[0] * (param_1->mins).v[0] +
-          this->m_transformScale[0].v[1] * (param_1->mins).v[1] + (this->m_transformOffset).v[0];
-  fVar4 = this->m_transformScale[1].v[0] * (param_1->mins).v[0] + fVar5 * (param_1->mins).v[1] +
+  fVar6 = this->m_transformScale[0].v[0] * (bounds->mins).v[0] +
+          this->m_transformScale[0].v[1] * (bounds->mins).v[1] + (this->m_transformOffset).v[0];
+  fVar4 = this->m_transformScale[1].v[0] * (bounds->mins).v[0] + fVar5 * (bounds->mins).v[1] +
           (this->m_transformOffset).v[1];
-  fVar1 = this->m_transformScale[0].v[0] * (param_1->maxs).v[0] +
-          this->m_transformScale[0].v[1] * (param_1->maxs).v[1] + (this->m_transformOffset).v[0];
-  fVar8 = this->m_transformScale[1].v[0] * (param_1->maxs).v[0] + fVar5 * (param_1->maxs).v[1] +
+  fVar1 = this->m_transformScale[0].v[0] * (bounds->maxs).v[0] +
+          this->m_transformScale[0].v[1] * (bounds->maxs).v[1] + (this->m_transformOffset).v[0];
+  fVar8 = this->m_transformScale[1].v[0] * (bounds->maxs).v[0] + fVar5 * (bounds->maxs).v[1] +
           (this->m_transformOffset).v[1];
   fVar7 = fVar1;
   fVar5 = fVar6;
@@ -632,12 +636,12 @@ CL_DebugMapOverlay::DrawFilledExtBox
     fVar8 = fVar4;
     local_res18[0] = fVar4;
   }
-  fVar4 = (float)param_2;
+  fVar4 = (float)borderPadding;
   fVar7 = fVar7 + fVar4;
   fVar6 = fVar6 - fVar4;
   fVar8 = fVar8 + fVar4;
   fVar5 = fVar5 - fVar4;
-  if (param_4 == Clipped) {
+  if (clipMode == Clipped) {
     fVar5 = I_fclamp(fVar5,(this->m_screenBoundsMin).v[0],(this->m_screenBoundsMax).v[0]);
     fVar6 = I_fclamp(fVar6,(this->m_screenBoundsMin).v[1],(this->m_screenBoundsMax).v[1]);
     fVar7 = I_fclamp(fVar7,(this->m_screenBoundsMin).v[0],(this->m_screenBoundsMax).v[0]);
@@ -650,21 +654,21 @@ CL_DebugMapOverlay::DrawFilledExtBox
     }
   }
   local_res18[0] = fVar7 - fVar5;
-  param_4 = (ClipMode)(fVar8 - fVar6);
+  clipMode = (ClipMode)(fVar8 - fVar6);
   local_res8[0] = fVar6;
   local_res10[0] = fVar5;
-  ScrPlace_ApplyRect(this->m_scrPlace,local_res10,local_res8,local_res18,(float *)&param_4,1,1);
+  ScrPlace_ApplyRect(this->m_scrPlace,local_res10,local_res8,local_res18,(float *)&clipMode,1,1);
   fVar5 = 1.0;
   fVar6 = 255.0;
   uVar2 = 0;
   pGVar3 = local_88;
   do {
-    fVar4 = I_fclamp(param_3->v[(int)uVar2],0.0,fVar5);
+    fVar4 = I_fclamp(color->v[(int)uVar2],0.0,fVar5);
     pGVar3->array[0] = (uchar)(int)(fVar4 * fVar6);
     uVar2 = uVar2 + 1;
     pGVar3 = (GfxColor *)(pGVar3->array + 1);
   } while (uVar2 < 4);
-  R_AddCmdDrawRect2D(local_res10[0],local_res8[0],local_res18[0],(float)param_4,local_88,true);
+  R_AddCmdDrawRect2D(local_res10[0],local_res8[0],local_res18[0],(float)clipMode,local_88,true);
   return;
 }
 
@@ -676,7 +680,7 @@ CL_DebugMapOverlay::DrawFilledExtBox
 
 void __thiscall
 CL_DebugMapOverlay::DrawCircle
-          (CL_DebugMapOverlay *this,vec3_t *param_1,float param_2,vec4_t *param_3,ClipMode param_4)
+          (CL_DebugMapOverlay *this,vec3_t *centre,float radius,vec4_t *color,ClipMode clipMode)
 
 {
   undefined1 auVar1 [16];
@@ -696,12 +700,12 @@ CL_DebugMapOverlay::DrawCircle
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_c8;
-  fVar9 = param_1->v[1] * this->m_transformScale[0].v[1] +
-          param_1->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
-  fVar8 = param_1->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
-          param_1->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
-  fVar10 = param_2 * this->m_uniformScale;
-  if ((param_4 != Clipped) ||
+  fVar9 = centre->v[1] * this->m_transformScale[0].v[1] +
+          centre->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
+  fVar8 = centre->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
+          centre->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
+  fVar10 = radius * this->m_uniformScale;
+  if ((clipMode != Clipped) ||
      ((((fVar9 - fVar10 <= (this->m_screenBoundsMax).v[0] &&
         (fVar8 - fVar10 <= (this->m_screenBoundsMax).v[1])) &&
        ((this->m_screenBoundsMin).v[0] <= fVar9 + fVar10)) &&
@@ -736,7 +740,7 @@ CL_DebugMapOverlay::DrawCircle
         pfVar5[-1] = auVar1._0_4_ * auVar7._0_4_ + fVar9;
         pfVar5 = pfVar5 + 2;
       } while (uVar2 < 2);
-      DrawLine2D(this,(vec2_t *)&local_98,&local_90,param_3,param_4);
+      DrawLine2D(this,(vec2_t *)&local_98,&local_90,color,clipMode);
       uVar4 = uVar4 + 1;
     } while (uVar4 < uVar3);
   }
@@ -754,8 +758,8 @@ CL_DebugMapOverlay::DrawCircle
 
 void __thiscall
 CL_DebugMapOverlay::DrawImage
-          (CL_DebugMapOverlay *this,vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,
-          ClipMode param_5,Material *param_6)
+          (CL_DebugMapOverlay *this,vec3_t *pos,vec3_t *angles,float size2D,vec4_t *color,
+          ClipMode clipMode,Material *icon)
 
 {
   float fVar1;
@@ -764,25 +768,25 @@ CL_DebugMapOverlay::DrawImage
   float fVar4;
   float fVar5;
   
-  fVar3 = param_2->v[1];
-  fVar5 = param_1->v[1] * this->m_transformScale[0].v[1] +
-          param_1->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
-  fVar4 = param_1->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
-          param_1->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
+  fVar3 = angles->v[1];
+  fVar5 = pos->v[1] * this->m_transformScale[0].v[1] + pos->v[0] * this->m_transformScale[0].v[0] +
+          (this->m_transformOffset).v[0];
+  fVar4 = pos->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
+          pos->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
   fVar1 = GetCompassNorthYaw();
   fVar3 = (fVar1 - fVar3) * 0.0027777778;
   auVar2._4_8_ = SUB128(ZEXT812(0),4);
   auVar2._0_4_ = fVar3 + 0.5;
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(ZEXT816(0),auVar2,1);
-  if ((param_6 != (Material *)0x0) &&
-     ((param_5 != Clipped ||
+  if ((icon != (Material *)0x0) &&
+     ((clipMode != Clipped ||
       (((((this->m_screenBoundsMin).v[0] <= fVar5 && (fVar5 <= (this->m_screenBoundsMax).v[0])) &&
         ((this->m_screenBoundsMin).v[1] <= fVar4)) && (fVar4 <= (this->m_screenBoundsMax).v[1]))))))
   {
     CL_DrawRotatedStretchPicWithoutSplitScreenScaling
-              (this->m_scrPlace,param_3 * -0.5 + fVar5,param_3 * -0.5 + fVar4,param_3,param_3,1,1,
-               0.0,0.0,1.0,1.0,(fVar3 - auVar2._0_4_) * 360.0,false,param_4,param_6);
+              (this->m_scrPlace,size2D * -0.5 + fVar5,size2D * -0.5 + fVar4,size2D,size2D,1,1,0.0,
+               0.0,1.0,1.0,(fVar3 - auVar2._0_4_) * 360.0,false,color,icon);
   }
   return;
 }
@@ -819,7 +823,7 @@ CL_DebugMapOverlay::DrawImage
 
 void __thiscall
 CL_DebugMapOverlay::DrawPlayerArrow
-          (CL_DebugMapOverlay *this,LocalClientNum_t param_1,ClipMode param_2)
+          (CL_DebugMapOverlay *this,LocalClientNum_t localClientNum,ClipMode clipMode)
 
 {
   cg_t *pcVar1;
@@ -829,7 +833,7 @@ CL_DebugMapOverlay::DrawPlayerArrow
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",0x110,
                        ASSERT_TYPE_ASSERT,
@@ -838,11 +842,11 @@ CL_DebugMapOverlay::DrawPlayerArrow
                        "static_cast<uint>( localClientNum ) doesn\'t index ARRAY_COUNT( PLAYER_ARROW_COLOR )\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   local_38.v[2] = (pcVar1->refdef).viewOffset.v[2];
   local_38._0_8_ = *(undefined8 *)&(pcVar1->refdef).viewOffset;
   AxisToAngles(&(pcVar1->refdef).view.axis,&local_28);
-  DrawArrow(this,&local_38,&local_28,10.0,PLAYER_ARROW_COLOR + (int)param_1,param_2);
+  DrawArrow(this,&local_38,&local_28,10.0,PLAYER_ARROW_COLOR + (int)localClientNum,clipMode);
   return;
 }
 
@@ -869,22 +873,22 @@ CL_DebugMapOverlay::DrawPlayerArrow
 
 void __thiscall
 CL_DebugMapOverlay::DrawArrow
-          (CL_DebugMapOverlay *this,vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,
-          ClipMode param_5)
+          (CL_DebugMapOverlay *this,vec3_t *pos,vec3_t *angles,float size,vec4_t *color,
+          ClipMode clipMode)
 
 {
-  Material *pMVar1;
+  Material *material;
+  float fVar1;
   float fVar2;
-  float fVar3;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
   undefined1 auStackY_158 [32];
   float local_d8 [2];
   vec2_t local_d0;
@@ -892,69 +896,69 @@ CL_DebugMapOverlay::DrawArrow
   vec2_t local_c0;
   vec2_t local_b8;
   ulonglong local_b0;
-  undefined1 auVar13 [64];
+  undefined1 auVar12 [64];
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_158;
-  fVar6 = param_2->v[1];
-  fVar2 = GetCompassNorthYaw();
-  pMVar1 = cgMedia.streamingPlayerIcon;
-  fVar9 = 0.0027777778;
-  fVar10 = 0.5;
-  fVar6 = (fVar2 - fVar6) * 0.0027777778;
-  auVar4._4_8_ = SUB128(ZEXT812(0),4);
-  auVar4._0_4_ = fVar6 + 0.5;
-  auVar4._12_4_ = 0;
-  auVar12._0_12_ = ZEXT812(0);
-  auVar12._12_4_ = 0;
-  auVar13 = ZEXT1664(auVar12);
-  auVar4 = vroundss_avx(auVar12,auVar4,1);
+  fVar5 = angles->v[1];
+  fVar1 = GetCompassNorthYaw();
+  material = cgMedia.streamingPlayerIcon;
+  fVar8 = 0.0027777778;
+  fVar9 = 0.5;
+  fVar5 = (fVar1 - fVar5) * 0.0027777778;
+  auVar3._4_8_ = SUB128(ZEXT812(0),4);
+  auVar3._0_4_ = fVar5 + 0.5;
+  auVar3._12_4_ = 0;
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar12 = ZEXT1664(auVar11);
+  auVar3 = vroundss_avx(auVar11,auVar3,1);
   if (cgMedia.streamingPlayerIcon == (Material *)0x0) {
-    fVar2 = (fVar6 - auVar4._0_4_) * 6.2831855;
-    fVar10 = param_3 * -0.5;
-    fVar6 = param_1->v[1] * this->m_transformScale[0].v[1] +
-            param_1->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
-    fVar9 = param_1->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
-            param_1->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
-    local_b8.v[0] = fVar6;
-    local_b8.v[1] = fVar9;
-    FastSinCos(fVar2,local_c8.v,local_c0.v);
-    fVar8 = param_3 * 0.25;
-    FastSinCos(fVar2,local_d0.v,local_d8);
-    fVar3 = fVar8 * local_d8[0];
-    fVar7 = fVar8 * local_d0.v[0];
-    fVar11 = param_3 * -0.25;
-    FastSinCos(fVar2,local_d8,local_d0.v);
-    local_c8.v[0] = fVar6 - fVar10 * local_c8.v[0];
-    local_c8.v[1] = fVar10 * local_c0.v[0] + fVar9;
-    local_c0.v[0] = (fVar3 - fVar7) + fVar6;
-    local_c0.v[1] = fVar7 + fVar3 + fVar9;
-    local_d0.v[1] = fVar8 * local_d0.v[0] + fVar11 * local_d8[0] + fVar9;
-    local_d0.v[0] = (fVar11 * local_d0.v[0] - fVar8 * local_d8[0]) + fVar6;
-    DrawLine2D(this,&local_c8,&local_c0,param_4,param_5);
-    DrawLine2D(this,&local_c0,&local_b8,param_4,param_5);
-    DrawLine2D(this,&local_b8,&local_d0,param_4,param_5);
-    DrawLine2D(this,&local_d0,&local_c8,param_4,param_5);
+    fVar1 = (fVar5 - auVar3._0_4_) * 6.2831855;
+    fVar9 = size * -0.5;
+    fVar5 = pos->v[1] * this->m_transformScale[0].v[1] + pos->v[0] * this->m_transformScale[0].v[0]
+            + (this->m_transformOffset).v[0];
+    fVar8 = pos->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
+            pos->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
+    local_b8.v[0] = fVar5;
+    local_b8.v[1] = fVar8;
+    FastSinCos(fVar1,local_c8.v,local_c0.v);
+    fVar7 = size * 0.25;
+    FastSinCos(fVar1,local_d0.v,local_d8);
+    fVar2 = fVar7 * local_d8[0];
+    fVar6 = fVar7 * local_d0.v[0];
+    fVar10 = size * -0.25;
+    FastSinCos(fVar1,local_d8,local_d0.v);
+    local_c8.v[0] = fVar5 - fVar9 * local_c8.v[0];
+    local_c8.v[1] = fVar9 * local_c0.v[0] + fVar8;
+    local_c0.v[0] = (fVar2 - fVar6) + fVar5;
+    local_c0.v[1] = fVar6 + fVar2 + fVar8;
+    local_d0.v[1] = fVar7 * local_d0.v[0] + fVar10 * local_d8[0] + fVar8;
+    local_d0.v[0] = (fVar10 * local_d0.v[0] - fVar7 * local_d8[0]) + fVar5;
+    DrawLine2D(this,&local_c8,&local_c0,color,clipMode);
+    DrawLine2D(this,&local_c0,&local_b8,color,clipMode);
+    DrawLine2D(this,&local_b8,&local_d0,color,clipMode);
+    DrawLine2D(this,&local_d0,&local_c8,color,clipMode);
   }
   else {
-    fVar6 = param_2->v[1];
-    fVar2 = param_1->v[1] * this->m_transformScale[0].v[1] +
-            param_1->v[0] * this->m_transformScale[0].v[0] + (this->m_transformOffset).v[0];
-    fVar8 = param_1->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
-            param_1->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
-    fVar3 = GetCompassNorthYaw();
-    fVar9 = (fVar3 - fVar6) * fVar9;
-    auVar5._4_8_ = SUB128(ZEXT812(0),4);
-    auVar5._0_4_ = fVar9 + fVar10;
-    auVar5._12_4_ = 0;
-    auVar4 = vroundss_avx(auVar13._0_16_,auVar5,1);
-    if ((pMVar1 != (Material *)0x0) &&
-       ((param_5 != Clipped ||
-        (((((this->m_screenBoundsMin).v[0] <= fVar2 && (fVar2 <= (this->m_screenBoundsMax).v[0])) &&
-          ((this->m_screenBoundsMin).v[1] <= fVar8)) && (fVar8 <= (this->m_screenBoundsMax).v[1]))))
+    fVar5 = angles->v[1];
+    fVar1 = pos->v[1] * this->m_transformScale[0].v[1] + pos->v[0] * this->m_transformScale[0].v[0]
+            + (this->m_transformOffset).v[0];
+    fVar7 = pos->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
+            pos->v[0] * this->m_transformScale[1].v[0] + (this->m_transformOffset).v[1];
+    fVar2 = GetCompassNorthYaw();
+    fVar8 = (fVar2 - fVar5) * fVar8;
+    auVar4._4_8_ = SUB128(ZEXT812(0),4);
+    auVar4._0_4_ = fVar8 + fVar9;
+    auVar4._12_4_ = 0;
+    auVar3 = vroundss_avx(auVar12._0_16_,auVar4,1);
+    if ((material != (Material *)0x0) &&
+       ((clipMode != Clipped ||
+        (((((this->m_screenBoundsMin).v[0] <= fVar1 && (fVar1 <= (this->m_screenBoundsMax).v[0])) &&
+          ((this->m_screenBoundsMin).v[1] <= fVar7)) && (fVar7 <= (this->m_screenBoundsMax).v[1]))))
        )) {
       CL_DrawRotatedStretchPicWithoutSplitScreenScaling
-                (this->m_scrPlace,fVar2 + param_3 * -0.5,param_3 * -0.5 + fVar8,param_3,param_3,1,1,
-                 0.0,0.0,1.0,1.0,(fVar9 - auVar4._0_4_) * 360.0,false,param_4,pMVar1);
+                (this->m_scrPlace,fVar1 + size * -0.5,size * -0.5 + fVar7,size,size,1,1,0.0,0.0,1.0,
+                 1.0,(fVar8 - auVar3._0_4_) * 360.0,false,color,material);
     }
   }
   return;
@@ -965,28 +969,27 @@ CL_DebugMapOverlay::DrawArrow
 
 void __thiscall
 CL_DebugMapOverlay::DrawLine
-          (CL_DebugMapOverlay *this,vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,ClipMode param_4
-          )
+          (CL_DebugMapOverlay *this,vec3_t *startPos,vec3_t *endPos,vec4_t *color,ClipMode clipMode)
 
 {
   vec2_t local_res8;
   vec2_t local_res10 [3];
   
   local_res10[0]._0_4_ =
-       this->m_transformScale[0].v[0] * param_1->v[0] +
-       param_1->v[1] * this->m_transformScale[0].v[1] + (this->m_transformOffset).v[0];
+       this->m_transformScale[0].v[0] * startPos->v[0] +
+       startPos->v[1] * this->m_transformScale[0].v[1] + (this->m_transformOffset).v[0];
   local_res10[0]._4_4_ =
-       this->m_transformScale[1].v[0] * param_1->v[0] +
-       param_1->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
+       this->m_transformScale[1].v[0] * startPos->v[0] +
+       startPos->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
        (this->m_transformOffset).v[1];
   local_res8.v[0] =
-       this->m_transformScale[0].v[0] * param_2->v[0] +
-       param_2->v[1] * this->m_transformScale[0].v[1] + (this->m_transformOffset).v[0];
+       this->m_transformScale[0].v[0] * endPos->v[0] + endPos->v[1] * this->m_transformScale[0].v[1]
+       + (this->m_transformOffset).v[0];
   local_res8.v[1] =
-       this->m_transformScale[1].v[0] * param_2->v[0] +
-       param_2->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
+       this->m_transformScale[1].v[0] * endPos->v[0] +
+       endPos->v[1] * *(float *)((longlong)this->m_transformScale + 0xc) +
        (this->m_transformOffset).v[1];
-  DrawLine2D(this,local_res10,&local_res8,param_3,param_4);
+  DrawLine2D(this,local_res10,&local_res8,color,clipMode);
   return;
 }
 
@@ -999,27 +1002,26 @@ CL_DebugMapOverlay::DrawLine
 
 void __thiscall
 CL_DebugMapOverlay::DrawLine2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,vec2_t *param_2,vec4_t *param_3,ClipMode param_4
-          )
+          (CL_DebugMapOverlay *this,vec2_t *startPos,vec2_t *endPos,vec4_t *color,ClipMode clipMode)
 
 {
   vec2_t *this_00;
   vec2_t *this_01;
   float fVar1;
-  ScreenPlacement *pSVar2;
-  longlong lVar3;
+  ScreenPlacement *scrPlace;
+  longlong lVar2;
+  float *pfVar3;
   float *pfVar4;
-  float *pfVar5;
+  longlong lVar5;
   longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  uint uVar9;
-  float *pfVar10;
+  uint idx;
+  float *pfVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  float min;
   undefined1 auStackY_128 [32];
   float local_d8 [4];
   vec2_t_s_1 local_c8;
@@ -1030,236 +1032,236 @@ CL_DebugMapOverlay::DrawLine2D
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_128;
-  uVar9 = 0;
-  local_c8 = param_1->_s_1;
-  local_c0 = param_2->_s_1;
-  lVar7 = 2;
-  fVar15 = 0.0;
-  if (param_4 == Clipped) {
+  idx = 0;
+  local_c8 = startPos->_s_1;
+  local_c0 = endPos->_s_1;
+  lVar6 = 2;
+  min = 0.0;
+  if (clipMode == Clipped) {
     this_00 = &this->m_screenBoundsMin;
-    fVar13 = 0.01;
+    fVar11 = 0.01;
     do {
-      lVar8 = (longlong)(int)uVar9;
-      fVar14 = (&local_c8.x)[lVar8];
-      fVar12 = (&local_c0.x)[lVar8];
-      lVar6 = 0;
-      if (fVar14 <= fVar12) {
-        lVar6 = 8;
+      lVar7 = (longlong)(int)idx;
+      fVar12 = (&local_c8.x)[lVar7];
+      fVar10 = (&local_c0.x)[lVar7];
+      lVar5 = 0;
+      if (fVar12 <= fVar10) {
+        lVar5 = 8;
       }
-      pfVar10 = (float *)((longlong)&local_c8.x + lVar6);
-      if (1 < uVar9) {
+      pfVar8 = (float *)((longlong)&local_c8.x + lVar5);
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (pfVar10[lVar8] < *(float *)((longlong)this_00 + lVar8 * 4)) {
+      if (pfVar8[lVar7] < *(float *)((longlong)this_00 + lVar7 * 4)) {
         return;
       }
-      lVar3 = 8;
-      if (fVar14 <= fVar12) {
-        lVar3 = 0;
+      lVar2 = 8;
+      if (fVar12 <= fVar10) {
+        lVar2 = 0;
       }
-      this_01 = (vec2_t *)((longlong)&local_c8.x + lVar3);
-      if (1 < uVar9) {
+      this_01 = (vec2_t *)((longlong)&local_c8.x + lVar2);
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)((longlong)this->m_transformScale + lVar8 * 4 + -8) <
-          *(float *)(this_01 + lVar8 * 4)) {
+      if (*(float *)((longlong)this->m_transformScale + lVar7 * 4 + -8) <
+          *(float *)(this_01 + lVar7 * 4)) {
         return;
       }
-      if (1 < uVar9) {
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)(this_01 + lVar8 * 4) < *(float *)((longlong)this_00 + lVar8 * 4)) {
-        local_d8[0] = *pfVar10 - *(float *)this_01;
-        local_d8[1] = *(float *)((longlong)&local_c8.y + lVar6) -
-                      *(float *)((longlong)&local_c8.y + lVar3);
-        pfVar4 = vec2_t::operator[]((vec2_t *)&this_00->_s_1,uVar9);
-        pfVar5 = vec2_t::operator[](this_01,uVar9);
-        fVar11 = *pfVar4 - *pfVar5;
-        if (1 < uVar9) {
+      if (*(float *)(this_01 + lVar7 * 4) < *(float *)((longlong)this_00 + lVar7 * 4)) {
+        local_d8[0] = *pfVar8 - *(float *)this_01;
+        local_d8[1] = *(float *)((longlong)&local_c8.y + lVar5) -
+                      *(float *)((longlong)&local_c8.y + lVar2);
+        pfVar3 = vec2_t::operator[]((vec2_t *)&this_00->_s_1,idx);
+        pfVar4 = vec2_t::operator[](this_01,idx);
+        fVar9 = *pfVar3 - *pfVar4;
+        if (1 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (fVar15 == local_d8[lVar8]) {
+        if (min == local_d8[lVar7]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                              0x157,ASSERT_TYPE_ASSERT,"(along[dim] != 0.0f)","%s");
         }
-        if (fVar11 < fVar15) {
+        if (fVar9 < min) {
 LAB_140436020:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                              0x158,ASSERT_TYPE_ASSERT,"(amount >= 0.0f && amount <= along[dim])",
                              "%s");
         }
-        if (1 < uVar9) {
+        if (1 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (local_d8[lVar8] < fVar11) goto LAB_140436020;
-        if (1 < uVar9) {
+        if (local_d8[lVar7] < fVar9) goto LAB_140436020;
+        if (1 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar1 = local_d8[lVar8];
-        *(float *)this_01 = (*pfVar10 - *(float *)this_01) * (fVar11 / fVar1) + *(float *)this_01;
-        *(float *)((longlong)&local_c8.y + lVar3) =
-             (*(float *)((longlong)&local_c8.y + lVar6) - *(float *)((longlong)&local_c8.y + lVar3))
-             * (fVar11 / fVar1) + *(float *)((longlong)&local_c8.y + lVar3);
+        fVar1 = local_d8[lVar7];
+        *(float *)this_01 = (*pfVar8 - *(float *)this_01) * (fVar9 / fVar1) + *(float *)this_01;
+        *(float *)((longlong)&local_c8.y + lVar2) =
+             (*(float *)((longlong)&local_c8.y + lVar5) - *(float *)((longlong)&local_c8.y + lVar2))
+             * (fVar9 / fVar1) + *(float *)((longlong)&local_c8.y + lVar2);
       }
-      lVar6 = 0;
-      if (fVar14 <= fVar12) {
-        lVar6 = 8;
+      lVar5 = 0;
+      if (fVar12 <= fVar10) {
+        lVar5 = 8;
       }
-      pfVar10 = (float *)((longlong)&local_c8.x + lVar6);
-      if (1 < uVar9) {
+      pfVar8 = (float *)((longlong)&local_c8.x + lVar5);
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)((longlong)this->m_transformScale + lVar8 * 4 + -8) < pfVar10[lVar8]) {
-        local_d8[2] = *pfVar10 - *(float *)this_01;
-        local_d8[3] = *(float *)((longlong)&local_c8.y + lVar6) -
-                      *(float *)((longlong)&local_c8.y + lVar3);
-        pfVar4 = vec2_t::operator[]((vec2_t *)&(this->m_screenBoundsMax)._s_1,uVar9);
-        pfVar5 = vec2_t::operator[](this_01,uVar9);
-        fVar14 = *pfVar4 - *pfVar5;
-        if (1 < uVar9) {
+      if (*(float *)((longlong)this->m_transformScale + lVar7 * 4 + -8) < pfVar8[lVar7]) {
+        local_d8[2] = *pfVar8 - *(float *)this_01;
+        local_d8[3] = *(float *)((longlong)&local_c8.y + lVar5) -
+                      *(float *)((longlong)&local_c8.y + lVar2);
+        pfVar3 = vec2_t::operator[]((vec2_t *)&(this->m_screenBoundsMax)._s_1,idx);
+        pfVar4 = vec2_t::operator[](this_01,idx);
+        fVar12 = *pfVar3 - *pfVar4;
+        if (1 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (fVar15 == local_d8[lVar8 + 2]) {
+        if (min == local_d8[lVar7 + 2]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                              0x160,ASSERT_TYPE_ASSERT,"(along[dim] != 0.0f)","%s");
         }
-        if (fVar14 < fVar15) {
+        if (fVar12 < min) {
 LAB_140436245:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                              0x161,ASSERT_TYPE_ASSERT,"(amount >= 0.0f && amount <= along[dim])",
                              "%s");
         }
-        if (1 < uVar9) {
+        if (1 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (local_d8[lVar8 + 2] < fVar14) goto LAB_140436245;
-        if (1 < uVar9) {
+        if (local_d8[lVar7 + 2] < fVar12) goto LAB_140436245;
+        if (1 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar12 = local_d8[lVar8 + 2];
-        *pfVar10 = (*pfVar10 - *(float *)this_01) * (fVar14 / fVar12) + *(float *)this_01;
-        *(float *)((longlong)&local_c8.y + lVar6) =
-             (*(float *)((longlong)&local_c8.y + lVar6) - *(float *)((longlong)&local_c8.y + lVar3))
-             * (fVar14 / fVar12) + *(float *)((longlong)&local_c8.y + lVar3);
+        fVar10 = local_d8[lVar7 + 2];
+        *pfVar8 = (*pfVar8 - *(float *)this_01) * (fVar12 / fVar10) + *(float *)this_01;
+        *(float *)((longlong)&local_c8.y + lVar5) =
+             (*(float *)((longlong)&local_c8.y + lVar5) - *(float *)((longlong)&local_c8.y + lVar2))
+             * (fVar12 / fVar10) + *(float *)((longlong)&local_c8.y + lVar2);
       }
-      if (1 < uVar9) {
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (pfVar10[lVar8] < *(float *)(this_01 + lVar8 * 4)) {
+      if (pfVar8[lVar7] < *(float *)(this_01 + lVar7 * 4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                            0x164,ASSERT_TYPE_ASSERT,"(points[minIdx][dim] <= points[maxIdx][dim])",
                            "%s");
       }
-      if (1 < uVar9) {
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)(this_01 + lVar8 * 4) < *(float *)((longlong)this_00 + lVar8 * 4) - fVar13) {
+      if (*(float *)(this_01 + lVar7 * 4) < *(float *)((longlong)this_00 + lVar7 * 4) - fVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                            0x165,ASSERT_TYPE_ASSERT,
                            "(points[minIdx][dim] >= m_screenBoundsMin[dim] - TOLERANCE)","%s");
       }
-      if (1 < uVar9) {
+      if (1 < idx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (fVar13 + *(float *)((longlong)this->m_transformScale + lVar8 * 4 + -8) < pfVar10[lVar8]) {
+      if (fVar11 + *(float *)((longlong)this->m_transformScale + lVar7 * 4 + -8) < pfVar8[lVar7]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                            0x166,ASSERT_TYPE_ASSERT,
                            "(points[maxIdx][dim] <= m_screenBoundsMax[dim] + TOLERANCE)","%s");
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < 2);
+      idx = idx + 1;
+    } while (idx < 2);
     if ((local_c0.y - local_c8.y) * (local_c0.y - local_c8.y) +
-        (local_c0.x - local_c8.x) * (local_c0.x - local_c8.x) < fVar13) {
+        (local_c0.x - local_c8.x) * (local_c0.x - local_c8.x) < fVar11) {
       return;
     }
   }
-  fVar13 = 1.0;
-  fVar14 = 255.0;
-  pfVar10 = &local_c8.y;
-  pfVar4 = local_b4;
+  fVar11 = 1.0;
+  fVar12 = 255.0;
+  pfVar8 = &local_c8.y;
+  pfVar3 = local_b4;
   do {
-    fVar11 = ScrPlace_ApplyX(this->m_scrPlace,((vec2_t_s_1 *)(pfVar10 + -1))->x,1);
-    fVar12 = *pfVar10;
-    pSVar2 = this->m_scrPlace;
-    pfVar4[-1] = fVar11;
-    fVar12 = ScrPlace_ApplyY(pSVar2,fVar12,1);
-    *pfVar4 = fVar12;
-    fVar12 = param_3->v[0];
-    pfVar4[1] = 0.0;
-    fVar11 = I_fclamp(fVar12,fVar15,fVar13);
-    fVar12 = param_3->v[1];
-    *(char *)(pfVar4 + 2) = (char)(int)(fVar11 * fVar14);
-    fVar11 = I_fclamp(fVar12,fVar15,fVar13);
-    fVar12 = param_3->v[2];
-    *(char *)((longlong)pfVar4 + 9) = (char)(int)(fVar11 * fVar14);
-    fVar11 = I_fclamp(fVar12,fVar15,fVar13);
-    fVar12 = param_3->v[3];
-    *(char *)((longlong)pfVar4 + 10) = (char)(int)(fVar11 * fVar14);
-    fVar12 = I_fclamp(fVar12,fVar15,fVar13);
-    pfVar10 = pfVar10 + 2;
-    *(char *)((longlong)pfVar4 + 0xb) = (char)(int)(fVar12 * fVar14);
-    lVar7 = lVar7 + -1;
-    pfVar4 = pfVar4 + 4;
-  } while (lVar7 != 0);
+    fVar9 = ScrPlace_ApplyX(this->m_scrPlace,((vec2_t_s_1 *)(pfVar8 + -1))->x,1);
+    fVar10 = *pfVar8;
+    scrPlace = this->m_scrPlace;
+    pfVar3[-1] = fVar9;
+    fVar10 = ScrPlace_ApplyY(scrPlace,fVar10,1);
+    *pfVar3 = fVar10;
+    fVar10 = color->v[0];
+    pfVar3[1] = 0.0;
+    fVar9 = I_fclamp(fVar10,min,fVar11);
+    fVar10 = color->v[1];
+    *(char *)(pfVar3 + 2) = (char)(int)(fVar9 * fVar12);
+    fVar9 = I_fclamp(fVar10,min,fVar11);
+    fVar10 = color->v[2];
+    *(char *)((longlong)pfVar3 + 9) = (char)(int)(fVar9 * fVar12);
+    fVar9 = I_fclamp(fVar10,min,fVar11);
+    fVar10 = color->v[3];
+    *(char *)((longlong)pfVar3 + 10) = (char)(int)(fVar9 * fVar12);
+    fVar10 = I_fclamp(fVar10,min,fVar11);
+    pfVar8 = pfVar8 + 2;
+    *(char *)((longlong)pfVar3 + 0xb) = (char)(int)(fVar10 * fVar12);
+    lVar6 = lVar6 + -1;
+    pfVar3 = pfVar3 + 4;
+  } while (lVar6 != 0);
   R_AddCmdDrawLines2D(1,'\x01',(GfxPointVertex *)local_b8);
   return;
 }
@@ -1273,8 +1275,7 @@ LAB_140436245:
 
 void __thiscall
 CL_DebugMapOverlay::DrawRect2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,vec2_t *param_2,vec4_t *param_3,ClipMode param_4
-          )
+          (CL_DebugMapOverlay *this,vec2_t *minPos,vec2_t *maxPos,vec4_t *color,ClipMode clipMode)
 
 {
   undefined1 auVar1 [16];
@@ -1286,8 +1287,8 @@ CL_DebugMapOverlay::DrawRect2D
   GfxColor GVar7;
   float fVar8;
   GfxColor GVar9;
+  float max;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_a8 [32];
   float local_68;
   float local_64;
@@ -1299,31 +1300,31 @@ CL_DebugMapOverlay::DrawRect2D
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_4 == Clipped) {
-    if ((this->m_screenBoundsMax).v[0] < param_1->v[0]) {
+  if (clipMode == Clipped) {
+    if ((this->m_screenBoundsMax).v[0] < minPos->v[0]) {
       return;
     }
-    if ((this->m_screenBoundsMax).v[1] < param_1->v[1]) {
+    if ((this->m_screenBoundsMax).v[1] < minPos->v[1]) {
       return;
     }
-    if (param_2->v[0] < (this->m_screenBoundsMin).v[0]) {
+    if (maxPos->v[0] < (this->m_screenBoundsMin).v[0]) {
       return;
     }
-    if (param_2->v[1] < (this->m_screenBoundsMin).v[1]) {
+    if (maxPos->v[1] < (this->m_screenBoundsMin).v[1]) {
       return;
     }
-    auVar1 = vmaxss_avx(ZEXT416((uint)param_1->v[0]),ZEXT416((uint)(this->m_screenBoundsMin).v[0]));
-    auVar2 = vmaxss_avx(ZEXT416((uint)(this->m_screenBoundsMin).v[1]),ZEXT416((uint)param_1->v[1]));
-    auVar3 = vminss_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)(this->m_screenBoundsMax).v[0]));
-    auVar4 = vminss_avx(ZEXT416((uint)(this->m_screenBoundsMax).v[1]),ZEXT416((uint)param_2->v[1]));
+    auVar1 = vmaxss_avx(ZEXT416((uint)minPos->v[0]),ZEXT416((uint)(this->m_screenBoundsMin).v[0]));
+    auVar2 = vmaxss_avx(ZEXT416((uint)(this->m_screenBoundsMin).v[1]),ZEXT416((uint)minPos->v[1]));
+    auVar3 = vminss_avx(ZEXT416((uint)maxPos->v[0]),ZEXT416((uint)(this->m_screenBoundsMax).v[0]));
+    auVar4 = vminss_avx(ZEXT416((uint)(this->m_screenBoundsMax).v[1]),ZEXT416((uint)maxPos->v[1]));
     GVar7.packed = auVar3._0_4_;
     GVar9.packed = auVar1._0_4_;
     local_60[0] = auVar2._0_4_;
     local_68 = auVar4._0_4_;
   }
   else {
-    _local_50 = param_1->_s_1;
-    _local_58 = param_2->_s_1;
+    _local_50 = minPos->_s_1;
+    _local_58 = maxPos->_s_1;
     GVar7.packed = local_58.packed;
     GVar9.packed = local_50.packed;
     local_60[0] = fStack_4c;
@@ -1333,13 +1334,13 @@ CL_DebugMapOverlay::DrawRect2D
   local_68 = local_68 - local_60[0];
   _local_58 = (vec2_t_s_1)CONCAT44(fStack_54,GVar9.packed);
   ScrPlace_ApplyRect(this->m_scrPlace,(float *)&local_58,local_60,&local_64,&local_68,1,1);
-  fVar10 = 1.0;
-  fVar11 = 255.0;
+  max = 1.0;
+  fVar10 = 255.0;
   uVar5 = 0;
   pGVar6 = &local_50;
   do {
-    fVar8 = I_fclamp(param_3->v[(int)uVar5],0.0,fVar10);
-    pGVar6->array[0] = (uchar)(int)(fVar8 * fVar11);
+    fVar8 = I_fclamp(color->v[(int)uVar5],0.0,max);
+    pGVar6->array[0] = (uchar)(int)(fVar8 * fVar10);
     uVar5 = uVar5 + 1;
     pGVar6 = (GfxColor *)(pGVar6->array + 1);
   } while (uVar5 < 4);
@@ -1354,8 +1355,8 @@ CL_DebugMapOverlay::DrawRect2D
 
 void __thiscall
 CL_DebugMapOverlay::DrawFilledRect2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,vec2_t *param_2,vec4_t *param_3,ClipMode param_4
-          )
+          (CL_DebugMapOverlay *this,vec2_t *minPos2D,vec2_t *maxPos2D,vec4_t *color,
+          ClipMode clipMode)
 
 {
   uint uVar1;
@@ -1371,9 +1372,9 @@ CL_DebugMapOverlay::DrawFilledRect2D
   vec2_t_s_1 local_60;
   vec2_t_s_1 local_58;
   
-  local_60 = param_1->_s_1;
-  local_58 = param_2->_s_1;
-  if (param_4 == Clipped) {
+  local_60 = minPos2D->_s_1;
+  local_58 = maxPos2D->_s_1;
+  if (clipMode == Clipped) {
     fVar3 = I_fclamp(local_60.x,(this->m_screenBoundsMin).v[0],(this->m_screenBoundsMax).v[0]);
     fVar4 = I_fclamp(local_60.y,(this->m_screenBoundsMin).v[1],(this->m_screenBoundsMax).v[1]);
     fVar5 = I_fclamp(local_58.x,(this->m_screenBoundsMin).v[0],(this->m_screenBoundsMax).v[0]);
@@ -1392,21 +1393,21 @@ CL_DebugMapOverlay::DrawFilledRect2D
     fVar4 = local_60.y;
   }
   local_res10[0] = fVar5 - fVar3;
-  param_4 = (ClipMode)(fVar6 - fVar4);
+  clipMode = (ClipMode)(fVar6 - fVar4);
   local_res18[0] = fVar4;
   local_68 = fVar3;
-  ScrPlace_ApplyRect(this->m_scrPlace,&local_68,local_res18,local_res10,(float *)&param_4,1,1);
+  ScrPlace_ApplyRect(this->m_scrPlace,&local_68,local_res18,local_res10,(float *)&clipMode,1,1);
   fVar6 = 1.0;
   fVar3 = 255.0;
   uVar1 = 0;
   pGVar2 = &local_64;
   do {
-    fVar5 = I_fclamp(param_3->v[(int)uVar1],0.0,fVar6);
+    fVar5 = I_fclamp(color->v[(int)uVar1],0.0,fVar6);
     pGVar2->array[0] = (uchar)(int)(fVar5 * fVar3);
     uVar1 = uVar1 + 1;
     pGVar2 = (GfxColor *)(pGVar2->array + 1);
   } while (uVar1 < 4);
-  R_AddCmdDrawRect2D(local_68,local_res18[0],local_res10[0],(float)param_4,&local_64,true);
+  R_AddCmdDrawRect2D(local_68,local_res18[0],local_res10[0],(float)clipMode,&local_64,true);
   return;
 }
 
@@ -1418,7 +1419,7 @@ CL_DebugMapOverlay::DrawFilledRect2D
 
 void __thiscall
 CL_DebugMapOverlay::DrawCircle2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,float param_2,vec4_t *param_3,ClipMode param_4)
+          (CL_DebugMapOverlay *this,vec2_t *centre,float radius,vec4_t *color,ClipMode clipMode)
 
 {
   undefined1 auVar1 [16];
@@ -1439,13 +1440,13 @@ CL_DebugMapOverlay::DrawCircle2D
   ulonglong local_98;
   
   auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = radius;
   local_98 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if ((param_4 != Clipped) ||
-     ((((param_1->v[0] - param_2 <= (this->m_screenBoundsMax).v[0] &&
-        (param_1->v[1] - param_2 <= (this->m_screenBoundsMax).v[1])) &&
-       ((this->m_screenBoundsMin).v[0] <= param_1->v[0] + param_2)) &&
-      ((this->m_screenBoundsMin).v[1] <= param_1->v[1] + param_2)))) {
+  if ((clipMode != Clipped) ||
+     ((((centre->v[0] - radius <= (this->m_screenBoundsMax).v[0] &&
+        (centre->v[1] - radius <= (this->m_screenBoundsMax).v[1])) &&
+       ((this->m_screenBoundsMin).v[0] <= centre->v[0] + radius)) &&
+      ((this->m_screenBoundsMin).v[1] <= centre->v[1] + radius)))) {
     auVar1 = vmaxss_avx(auVar7._0_16_,SUB6416(ZEXT464(0x3f800000),0));
     auVar7 = ZEXT1664(auVar1);
     if (1.0 < auVar1._0_4_) {
@@ -1465,8 +1466,8 @@ CL_DebugMapOverlay::DrawCircle2D
     fVar11 = 6.2831855;
     fVar10 = 1.0 / (float)uVar5;
     do {
-      fVar8 = param_1->v[0];
-      fVar9 = param_1->v[1];
+      fVar8 = centre->v[0];
+      fVar9 = centre->v[1];
       uVar2 = 0;
       pfVar4 = (float *)((longlong)&local_a8 + 4);
       do {
@@ -1478,7 +1479,7 @@ CL_DebugMapOverlay::DrawCircle2D
         pfVar4[-1] = auVar1._0_4_ * auVar7._0_4_ + fVar8;
         pfVar4 = pfVar4 + 2;
       } while (uVar2 < 2);
-      DrawLine2D(this,(vec2_t *)&local_a8,&local_a0,param_3,param_4);
+      DrawLine2D(this,(vec2_t *)&local_a8,&local_a0,color,clipMode);
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar5);
   }
@@ -1496,19 +1497,19 @@ CL_DebugMapOverlay::DrawCircle2D
 
 void __thiscall
 CL_DebugMapOverlay::DrawImage2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,float param_2,float param_3,vec4_t *param_4,
-          ClipMode param_5,Material *param_6)
+          (CL_DebugMapOverlay *this,vec2_t *pos2D,float facingAngle,float size2D,vec4_t *color,
+          ClipMode clipMode,Material *icon)
 
 {
-  if ((param_6 != (Material *)0x0) &&
-     ((param_5 != Clipped ||
-      (((((this->m_screenBoundsMin).v[0] <= param_1->v[0] &&
-         (param_1->v[0] <= (this->m_screenBoundsMax).v[0])) &&
-        ((this->m_screenBoundsMin).v[1] <= param_1->v[1])) &&
-       (param_1->v[1] <= (this->m_screenBoundsMax).v[1])))))) {
+  if ((icon != (Material *)0x0) &&
+     ((clipMode != Clipped ||
+      (((((this->m_screenBoundsMin).v[0] <= pos2D->v[0] &&
+         (pos2D->v[0] <= (this->m_screenBoundsMax).v[0])) &&
+        ((this->m_screenBoundsMin).v[1] <= pos2D->v[1])) &&
+       (pos2D->v[1] <= (this->m_screenBoundsMax).v[1])))))) {
     CL_DrawRotatedStretchPicWithoutSplitScreenScaling
-              (this->m_scrPlace,param_3 * -0.5 + param_1->v[0],param_3 * -0.5 + param_1->v[1],
-               param_3,param_3,1,1,0.0,0.0,1.0,1.0,param_2,false,param_4,param_6);
+              (this->m_scrPlace,size2D * -0.5 + pos2D->v[0],size2D * -0.5 + pos2D->v[1],size2D,
+               size2D,1,1,0.0,0.0,1.0,1.0,facingAngle,false,color,icon);
   }
   return;
 }
@@ -1518,40 +1519,39 @@ CL_DebugMapOverlay::DrawImage2D
 
 void __thiscall
 CL_DebugMapOverlay::DrawText2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,vec2_t *param_2,float param_3,vec4_t *param_4,
-          ClipMode param_5,char *param_6)
+          (CL_DebugMapOverlay *this,vec2_t *pos,vec2_t *anchor,float fontScale,vec4_t *color,
+          ClipMode clipMode,char *label)
 
 {
   int iVar1;
   int iVar2;
-  GfxFont *pGVar3;
+  GfxFont *font;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  if ((param_5 != Clipped) ||
-     (((((this->m_screenBoundsMin).v[0] <= param_1->v[0] &&
-        (param_1->v[0] <= (this->m_screenBoundsMax).v[0])) &&
-       ((this->m_screenBoundsMin).v[1] <= param_1->v[1])) &&
-      (param_1->v[1] <= (this->m_screenBoundsMax).v[1])))) {
-    pGVar3 = UI_GetFontHandle(this->m_scrPlace,5,param_3);
-    if (pGVar3 == (GfxFont *)0x0) {
+  if ((clipMode != Clipped) ||
+     (((((this->m_screenBoundsMin).v[0] <= pos->v[0] &&
+        (pos->v[0] <= (this->m_screenBoundsMax).v[0])) &&
+       ((this->m_screenBoundsMin).v[1] <= pos->v[1])) &&
+      (pos->v[1] <= (this->m_screenBoundsMax).v[1])))) {
+    font = UI_GetFontHandle(this->m_scrPlace,5,fontScale);
+    if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                          0x202,ASSERT_TYPE_ASSERT,"(font)","%s");
     }
-    lVar5 = -1;
     lVar4 = -1;
+    lVar3 = -1;
+    do {
+      lVar3 = lVar3 + 1;
+    } while (label[lVar3] != '\0');
+    iVar1 = UI_TextWidth(label,(int)lVar3,font,fontScale);
+    iVar2 = UI_TextHeight(font,fontScale);
     do {
       lVar4 = lVar4 + 1;
-    } while (param_6[lVar4] != '\0');
-    iVar1 = UI_TextWidth(param_6,(int)lVar4,pGVar3,param_3);
-    iVar2 = UI_TextHeight(pGVar3,param_3);
-    do {
-      lVar5 = lVar5 + 1;
-    } while (param_6[lVar5] != '\0');
-    UI_DrawText(this->m_scrPlace,param_6,(int)lVar5,pGVar3,
-                param_1->v[0] - (float)iVar1 * param_2->v[0],
-                (1.0 - param_2->v[1]) * (float)iVar2 + param_1->v[1],1,1,param_3,param_4,3);
+    } while (label[lVar4] != '\0');
+    UI_DrawText(this->m_scrPlace,label,(int)lVar4,font,pos->v[0] - (float)iVar1 * anchor->v[0],
+                (1.0 - anchor->v[1]) * (float)iVar2 + pos->v[1],1,1,fontScale,color,3);
   }
   return;
 }
@@ -1564,50 +1564,49 @@ CL_DebugMapOverlay::DrawText2D
 
 void __thiscall
 CL_DebugMapOverlay::DrawTextf2D
-          (CL_DebugMapOverlay *this,vec2_t *param_1,vec2_t *param_2,float param_3,vec4_t *param_4,
-          ClipMode param_5,char *param_6)
+          (CL_DebugMapOverlay *this,vec2_t *pos2D,vec2_t *anchor,float fontScale,vec4_t *color,
+          ClipMode clipMode,char *fmt)
 
 {
   longlong lVar1;
   int iVar2;
   int iVar3;
-  GfxFont *pGVar4;
-  longlong lVar5;
+  GfxFont *font;
+  longlong lVar4;
   undefined1 auStackY_2c8 [32];
   char local_258 [512];
   ulonglong local_58;
-  longlong lVar6;
+  longlong lVar5;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  Com_vsprintf_truncate(local_258,0x200,0x200,param_6,&stack0x00000040);
-  if ((param_5 != Clipped) ||
-     (((((this->m_screenBoundsMin).v[0] <= param_1->v[0] &&
-        (param_1->v[0] <= (this->m_screenBoundsMax).v[0])) &&
-       ((this->m_screenBoundsMin).v[1] <= param_1->v[1])) &&
-      (param_1->v[1] <= (this->m_screenBoundsMax).v[1])))) {
-    pGVar4 = UI_GetFontHandle(this->m_scrPlace,5,param_3);
-    if (pGVar4 == (GfxFont *)0x0) {
+  Com_vsprintf_truncate(local_258,0x200,0x200,fmt,&stack0x00000040);
+  if ((clipMode != Clipped) ||
+     (((((this->m_screenBoundsMin).v[0] <= pos2D->v[0] &&
+        (pos2D->v[0] <= (this->m_screenBoundsMax).v[0])) &&
+       ((this->m_screenBoundsMin).v[1] <= pos2D->v[1])) &&
+      (pos2D->v[1] <= (this->m_screenBoundsMax).v[1])))) {
+    font = UI_GetFontHandle(this->m_scrPlace,5,fontScale);
+    if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugmapoverlay.cpp",
                          0x202,ASSERT_TYPE_ASSERT,"(font)","%s");
     }
-    lVar6 = -1;
+    lVar5 = -1;
     do {
-      lVar5 = lVar6 + 1;
-      lVar1 = lVar6 + 1;
-      lVar6 = lVar5;
+      lVar4 = lVar5 + 1;
+      lVar1 = lVar5 + 1;
+      lVar5 = lVar4;
     } while (local_258[lVar1] != '\0');
-    iVar2 = UI_TextWidth(local_258,(int)lVar5,pGVar4,param_3);
-    iVar3 = UI_TextHeight(pGVar4,param_3);
-    lVar6 = -1;
+    iVar2 = UI_TextWidth(local_258,(int)lVar4,font,fontScale);
+    iVar3 = UI_TextHeight(font,fontScale);
+    lVar5 = -1;
     do {
-      lVar5 = lVar6 + 1;
-      lVar1 = lVar6 + 1;
-      lVar6 = lVar5;
+      lVar4 = lVar5 + 1;
+      lVar1 = lVar5 + 1;
+      lVar5 = lVar4;
     } while (local_258[lVar1] != '\0');
-    UI_DrawText(this->m_scrPlace,local_258,(int)lVar5,pGVar4,
-                param_1->v[0] - (float)iVar2 * param_2->v[0],
-                (1.0 - param_2->v[1]) * (float)iVar3 + param_1->v[1],1,1,param_3,param_4,3);
+    UI_DrawText(this->m_scrPlace,local_258,(int)lVar4,font,pos2D->v[0] - (float)iVar2 * anchor->v[0]
+                ,(1.0 - anchor->v[1]) * (float)iVar3 + pos2D->v[1],1,1,fontScale,color,3);
   }
   return;
 }

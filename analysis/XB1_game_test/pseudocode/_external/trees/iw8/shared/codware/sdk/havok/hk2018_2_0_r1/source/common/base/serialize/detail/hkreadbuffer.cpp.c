@@ -3,11 +3,11 @@
 // 142BBAAE0  _rewind  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:24)
 
 hkResult __thiscall
-hkIo::Detail::ReadBufferImpl::_rewind(ReadBufferImpl *this,ReadBufferState *param_1,long64 param_2)
+hkIo::Detail::ReadBufferImpl::_rewind(ReadBufferImpl *this,ReadBufferState *rs,long64 offset)
 
 {
-  *(undefined4 *)&param_1->m_cur = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&rs->m_cur = 0x80040200;
+  return (hkResult)(int)rs;
 }
 
 
@@ -25,17 +25,17 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 // 142BBA550  _attachTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:56)
 
 void __thiscall
-hkIo::Detail::StreamReaderImpl::_attachTo(StreamReaderImpl *this,ReadBufferState *param_1)
+hkIo::Detail::StreamReaderImpl::_attachTo(StreamReaderImpl *this,ReadBufferState *rs)
 
 {
   int iVar1;
   longlong *plVar2;
   
-  param_1->m_offsetAtStart = 0;
+  rs->m_offsetAtStart = 0;
   plVar2 = (longlong *)(**(code **)(*(longlong *)(this->m_stream).m_ptr + 0x38))();
   if (plVar2 != (longlong *)0x0) {
     iVar1 = (**(code **)(*plVar2 + 0x50))(plVar2);
-    param_1->m_offsetAtStart = (longlong)iVar1;
+    rs->m_offsetAtStart = (longlong)iVar1;
   }
   return;
 }
@@ -45,7 +45,7 @@ hkIo::Detail::StreamReaderImpl::_attachTo(StreamReaderImpl *this,ReadBufferState
 // global s_debugLog 1564ae468 HighGlobal byte (1)
 
 void __thiscall
-hkIo::Detail::StreamReaderImpl::_detachFrom(StreamReaderImpl *this,ReadBufferState *param_1)
+hkIo::Detail::StreamReaderImpl::_detachFrom(StreamReaderImpl *this,ReadBufferState *rs)
 
 {
   longlong *plVar1;
@@ -54,11 +54,11 @@ hkIo::Detail::StreamReaderImpl::_detachFrom(StreamReaderImpl *this,ReadBufferSta
   undefined1 local_res10 [8];
   Message local_48;
   
-  lVar3 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
+  lVar3 = (longlong)rs->m_end - (longlong)rs->m_cur;
   if (lVar3 != 0) {
     plVar1 = (longlong *)(**(code **)(*(longlong *)(this->m_stream).m_ptr + 0x38))();
     if (plVar1 == (longlong *)0x0) {
-      (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 4;
+      (rs->m_status).m_flags.m_storage = (rs->m_status).m_flags.m_storage | 4;
       if (1 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message(&local_48,(Origin *)&::s_debugLog,Warning);
         pMVar2 = hkLog::Message::setText
@@ -76,11 +76,11 @@ hkIo::Detail::StreamReaderImpl::_detachFrom(StreamReaderImpl *this,ReadBufferSta
       (**(code **)(*plVar1 + 0x48))(plVar1,local_res10,-(int)lVar3,1);
     }
   }
-  param_1->m_rewind = (void *)0x0;
-  param_1->m_start = (void *)0x0;
-  param_1->m_end = (void *)0x0;
-  param_1->m_cur = (void *)0x0;
-  param_1->m_offsetAtStart = 0;
+  rs->m_rewind = (void *)0x0;
+  rs->m_start = (void *)0x0;
+  rs->m_end = (void *)0x0;
+  rs->m_cur = (void *)0x0;
+  rs->m_offsetAtStart = 0;
   return;
 }
 
@@ -88,109 +88,108 @@ hkIo::Detail::StreamReaderImpl::_detachFrom(StreamReaderImpl *this,ReadBufferSta
 // 142BBA6B0  _prefetch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:84)
 
 long64 __thiscall
-hkIo::Detail::StreamReaderImpl::_prefetch
-          (StreamReaderImpl *this,ReadBufferState *param_1,long64 param_2)
+hkIo::Detail::StreamReaderImpl::_prefetch(StreamReaderImpl *this,ReadBufferState *rs,long64 n)
 
 {
-  void *pvVar1;
-  hkStreamReader *phVar2;
-  longlong lVar3;
-  hkMemoryAllocator *phVar4;
+  void *dst;
+  hkStreamReader *phVar1;
+  longlong lVar2;
+  hkMemoryAllocator *mem;
+  void *pvVar3;
+  uint uVar4;
   void *pvVar5;
   uint uVar6;
-  void *pvVar7;
-  uint uVar8;
-  int iVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  longlong lVar14;
+  int iVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  uint numElem;
+  ulonglong uVar10;
+  longlong nbytes;
   
-  pvVar7 = param_1->m_cur;
-  pvVar5 = pvVar7;
-  if (param_1->m_rewind != (void *)0x0) {
-    pvVar5 = param_1->m_rewind;
+  pvVar5 = rs->m_cur;
+  pvVar3 = pvVar5;
+  if (rs->m_rewind != (void *)0x0) {
+    pvVar3 = rs->m_rewind;
   }
-  pvVar1 = param_1->m_start;
-  lVar14 = (longlong)param_1->m_end - (longlong)pvVar5;
-  if (pvVar1 != pvVar5) {
-    param_1->m_offsetAtStart = (longlong)pvVar5 + (param_1->m_offsetAtStart - (longlong)pvVar1);
-    hkMemUtil::memMove(pvVar1,pvVar5,lVar14);
+  dst = rs->m_start;
+  nbytes = (longlong)rs->m_end - (longlong)pvVar3;
+  if (dst != pvVar3) {
+    rs->m_offsetAtStart = (longlong)pvVar3 + (rs->m_offsetAtStart - (longlong)dst);
+    hkMemUtil::memMove(dst,pvVar3,nbytes);
   }
-  lVar10 = (longlong)pvVar7 + (param_2 - (longlong)pvVar5);
+  lVar8 = (longlong)pvVar5 + (n - (longlong)pvVar3);
   if (this->m_readLimit != -1) {
-    lVar3 = 0x10000;
-    if (0x10000 < lVar10) {
-      lVar3 = lVar10;
+    lVar2 = 0x10000;
+    if (0x10000 < lVar8) {
+      lVar2 = lVar8;
     }
-    lVar10 = this->m_readLimit - param_1->m_offsetAtStart;
-    if (lVar3 < lVar10) {
-      lVar10 = lVar3;
+    lVar8 = this->m_readLimit - rs->m_offsetAtStart;
+    if (lVar2 < lVar8) {
+      lVar8 = lVar2;
     }
   }
-  uVar8 = (uint)lVar10;
-  if (*(int *)&(this->m_buf).field_0x8 < lVar10) {
-    phVar4 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-    if ((int)uVar6 < (int)uVar8) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+  uVar6 = (uint)lVar8;
+  if (*(int *)&(this->m_buf).field_0x8 < lVar8) {
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
+    if ((int)uVar4 < (int)uVar6) {
+      uVar4 = uVar4 * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar12 = uVar8;
-      if ((int)uVar8 < (int)uVar6) {
-        uVar12 = uVar6;
+      numElem = uVar6;
+      if ((int)uVar6 < (int)uVar4) {
+        numElem = uVar4;
       }
-      hkArrayUtil::_reserve(phVar4,&this->m_buf,uVar12,1);
+      hkArrayUtil::_reserve(mem,&this->m_buf,numElem,1);
     }
-    *(uint *)&(this->m_buf).field_0x8 = uVar8;
-    param_1->m_start = *(void **)&this->m_buf;
+    *(uint *)&(this->m_buf).field_0x8 = uVar6;
+    rs->m_start = *(void **)&this->m_buf;
   }
-  iVar9 = uVar8 - (int)lVar14;
-  uVar13 = (ulonglong)iVar9;
-  lVar10 = lVar14 + *(longlong *)&this->m_buf;
-  uVar11 = uVar13;
-  if (iVar9 != 0) {
+  iVar7 = uVar6 - (int)nbytes;
+  uVar10 = (ulonglong)iVar7;
+  lVar8 = nbytes + *(longlong *)&this->m_buf;
+  uVar9 = uVar10;
+  if (iVar7 != 0) {
     do {
-      phVar2 = (this->m_stream).m_ptr;
-      iVar9 = (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,lVar10,uVar11 & 0xffffffff);
-      if (iVar9 < 1) {
-        uVar13 = uVar13 - uVar11;
+      phVar1 = (this->m_stream).m_ptr;
+      iVar7 = (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,lVar8,uVar9 & 0xffffffff);
+      if (iVar7 < 1) {
+        uVar10 = uVar10 - uVar9;
         break;
       }
-      lVar10 = lVar10 + iVar9;
-      uVar11 = uVar11 - (longlong)iVar9;
-    } while (uVar11 != 0);
+      lVar8 = lVar8 + iVar7;
+      uVar9 = uVar9 - (longlong)iVar7;
+    } while (uVar9 != 0);
   }
-  if (uVar13 == 0) {
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+  if (uVar10 == 0) {
+    (rs->m_status).m_flags.m_storage = (rs->m_status).m_flags.m_storage | 1;
   }
-  pvVar7 = (void *)((longlong)pvVar7 + (*(longlong *)&this->m_buf - (longlong)pvVar5));
-  param_1->m_cur = pvVar7;
-  pvVar5 = (void *)(*(longlong *)&this->m_buf + uVar13 + lVar14);
-  param_1->m_end = pvVar5;
-  if (param_1->m_rewind != (void *)0x0) {
-    param_1->m_rewind = *(void **)&this->m_buf;
+  pvVar5 = (void *)((longlong)pvVar5 + (*(longlong *)&this->m_buf - (longlong)pvVar3));
+  rs->m_cur = pvVar5;
+  pvVar3 = (void *)(*(longlong *)&this->m_buf + uVar10 + nbytes);
+  rs->m_end = pvVar3;
+  if (rs->m_rewind != (void *)0x0) {
+    rs->m_rewind = *(void **)&this->m_buf;
   }
-  return (longlong)pvVar5 - (longlong)pvVar7;
+  return (longlong)pvVar3 - (longlong)pvVar5;
 }
 
 
 // 142BBA870  _prefetchAll  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:136)
 
 long64 __thiscall
-hkIo::Detail::StreamReaderImpl::_prefetchAll(StreamReaderImpl *this,ReadBufferState *param_1)
+hkIo::Detail::StreamReaderImpl::_prefetchAll(StreamReaderImpl *this,ReadBufferState *rs)
 
 {
   int iVar1;
   int iVar2;
   longlong *plVar3;
   long64 lVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  ulonglong uVar6;
+  uint numElem;
   undefined1 local_res8 [8];
   
   plVar3 = (longlong *)(**(code **)(*(longlong *)(this->m_stream).m_ptr + 0x38))();
@@ -200,37 +199,36 @@ hkIo::Detail::StreamReaderImpl::_prefetchAll(StreamReaderImpl *this,ReadBufferSt
     iVar2 = (**(code **)(*plVar3 + 0x50))(plVar3);
     (**(code **)(*plVar3 + 0x48))(plVar3,local_res8,iVar1,0);
     lVar4 = (**(code **)(this->_padding_ + 0x18))
-                      (this,param_1,
-                       (longlong)param_1->m_end +
-                       (((longlong)iVar2 - (longlong)iVar1) - (longlong)param_1->m_cur));
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+                      (this,rs,(longlong)rs->m_end +
+                               (((longlong)iVar2 - (longlong)iVar1) - (longlong)rs->m_cur));
+    (rs->m_status).m_flags.m_storage = (rs->m_status).m_flags.m_storage | 1;
     return lVar4;
   }
   if ((*(uint *)&(this->m_buf).field_0xc & 0x3fffffff) == 0) {
-    phVar5 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-    if (uVar6 < 0x10000) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar5 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
+    if (uVar5 < 0x10000) {
+      uVar5 = uVar5 * 2;
+      if (0x3ffffffe < uVar5) {
+        uVar5 = 0x3ffffffe;
       }
-      uVar8 = 0x10000;
-      if (0x10000 < uVar6) {
-        uVar8 = uVar6;
+      numElem = 0x10000;
+      if (0x10000 < uVar5) {
+        numElem = uVar5;
       }
-      hkArrayUtil::_reserve(phVar5,&this->m_buf,uVar8,1);
+      hkArrayUtil::_reserve(mem,&this->m_buf,numElem,1);
     }
   }
-  uVar6 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-  uVar7 = (ulonglong)uVar6;
-  lVar4 = (**(code **)(this->_padding_ + 0x18))(this,param_1,uVar6);
-  if ((longlong)uVar7 <= lVar4) {
+  uVar5 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
+  uVar6 = (ulonglong)uVar5;
+  lVar4 = (**(code **)(this->_padding_ + 0x18))(this,rs,uVar5);
+  if ((longlong)uVar6 <= lVar4) {
     do {
-      uVar7 = uVar7 * 2;
-      lVar4 = (**(code **)(this->_padding_ + 0x18))(this,param_1,uVar7);
-    } while ((longlong)uVar7 <= lVar4);
+      uVar6 = uVar6 * 2;
+      lVar4 = (**(code **)(this->_padding_ + 0x18))(this,rs,uVar6);
+    } while ((longlong)uVar6 <= lVar4);
   }
-  (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+  (rs->m_status).m_flags.m_storage = (rs->m_status).m_flags.m_storage | 1;
   return lVar4;
 }
 
@@ -238,8 +236,7 @@ hkIo::Detail::StreamReaderImpl::_prefetchAll(StreamReaderImpl *this,ReadBufferSt
 // 142BBAB40  _skip  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:169)
 
 long64 __thiscall
-hkIo::Detail::StreamReaderImpl::_skip
-          (StreamReaderImpl *this,ReadBufferState *param_1,long64 param_2)
+hkIo::Detail::StreamReaderImpl::_skip(StreamReaderImpl *this,ReadBufferState *rs,long64 n)
 
 {
   void *pvVar1;
@@ -251,39 +248,39 @@ hkIo::Detail::StreamReaderImpl::_skip
   ulonglong uVar7;
   ulonglong uVar8;
   
-  pvVar1 = param_1->m_end;
-  lVar6 = (longlong)pvVar1 - (longlong)param_1->m_cur;
-  if (param_2 <= lVar6) {
-    param_1->m_cur = (void *)((longlong)param_1->m_cur + param_2);
-    return param_2;
+  pvVar1 = rs->m_end;
+  lVar6 = (longlong)pvVar1 - (longlong)rs->m_cur;
+  if (n <= lVar6) {
+    rs->m_cur = (void *)((longlong)rs->m_cur + n);
+    return n;
   }
-  if (param_1->m_rewind == (void *)0x0) {
-    uVar7 = param_2 - lVar6;
-    param_1->m_cur = pvVar1;
+  if (rs->m_rewind == (void *)0x0) {
+    uVar7 = n - lVar6;
+    rs->m_cur = pvVar1;
     uVar8 = uVar7;
     if ((this->m_readLimit != -1) &&
-       (uVar5 = (longlong)param_1->m_start +
-                this->m_readLimit + (-(longlong)pvVar1 - param_1->m_offsetAtStart),
+       (uVar5 = (longlong)rs->m_start +
+                this->m_readLimit + (-(longlong)pvVar1 - rs->m_offsetAtStart),
        (longlong)uVar5 < (longlong)uVar7)) {
       uVar8 = uVar5;
     }
     phVar2 = (this->m_stream).m_ptr;
     iVar3 = (**(code **)(*(longlong *)phVar2 + 0x28))(phVar2,uVar8 & 0xffffffff);
     lVar4 = (longlong)iVar3;
-    param_1->m_offsetAtStart = param_1->m_offsetAtStart + lVar4;
+    rs->m_offsetAtStart = rs->m_offsetAtStart + lVar4;
     if (lVar4 < (longlong)uVar7) {
-      (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+      (rs->m_status).m_flags.m_storage = (rs->m_status).m_flags.m_storage | 1;
     }
     lVar4 = lVar4 + lVar6;
   }
   else {
-    lVar4 = (**(code **)(this->_padding_ + 0x18))(this,param_1);
-    if (param_2 < lVar4) {
-      lVar4 = param_2;
+    lVar4 = (**(code **)(this->_padding_ + 0x18))(this,rs);
+    if (n < lVar4) {
+      lVar4 = n;
     }
-    param_1->m_cur = (void *)((longlong)param_1->m_cur + lVar4);
-    if (lVar4 < param_2) {
-      (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+    rs->m_cur = (void *)((longlong)rs->m_cur + lVar4);
+    if (lVar4 < n) {
+      (rs->m_status).m_flags.m_storage = (rs->m_status).m_flags.m_storage | 1;
       return lVar4;
     }
   }
@@ -304,39 +301,38 @@ void __thiscall hkIo::Detail::ReadBufferImpl::~ReadBufferImpl(ReadBufferImpl *th
 // 142BBAA00  _read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:215)
 
 long64 __thiscall
-hkIo::Detail::StreamReaderImpl::_read
-          (StreamReaderImpl *this,ReadBufferState *param_1,void *param_2,long64 param_3)
+hkIo::Detail::StreamReaderImpl::_read(StreamReaderImpl *this,ReadBufferState *rs,void *buf,long64 n)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar1 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
-  lVar2 = param_3;
-  if (lVar1 < param_3) {
+  lVar1 = (longlong)rs->m_end - (longlong)rs->m_cur;
+  lVar2 = n;
+  if (lVar1 < n) {
     lVar2 = lVar1;
   }
-  hkMemUtil::memCpy(param_2,param_1->m_cur,lVar2);
-  param_1->m_cur = (void *)((longlong)param_1->m_cur + lVar2);
+  hkMemUtil::memCpy(buf,rs->m_cur,lVar2);
+  rs->m_cur = (void *)((longlong)rs->m_cur + lVar2);
   lVar1 = lVar2;
-  if (lVar2 != param_3) {
+  if (lVar2 != n) {
     do {
-      param_3 = param_3 - lVar2;
-      param_2 = (void *)((longlong)param_2 + lVar2);
-      lVar2 = (**(code **)(this->_padding_ + 0x18))(this,param_1,param_3);
+      n = n - lVar2;
+      buf = (void *)((longlong)buf + lVar2);
+      lVar2 = (**(code **)(this->_padding_ + 0x18))(this,rs,n);
       if (lVar2 == 0) {
         return lVar1;
       }
-      lVar3 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
-      lVar2 = param_3;
-      if (lVar3 < param_3) {
+      lVar3 = (longlong)rs->m_end - (longlong)rs->m_cur;
+      lVar2 = n;
+      if (lVar3 < n) {
         lVar2 = lVar3;
       }
-      hkMemUtil::memCpy(param_2,param_1->m_cur,lVar2);
-      param_1->m_cur = (void *)((longlong)param_1->m_cur + lVar2);
+      hkMemUtil::memCpy(buf,rs->m_cur,lVar2);
+      rs->m_cur = (void *)((longlong)rs->m_cur + lVar2);
       lVar1 = lVar1 + lVar2;
-    } while (lVar2 != param_3);
+    } while (lVar2 != n);
   }
   return lVar1;
 }
@@ -345,26 +341,24 @@ hkIo::Detail::StreamReaderImpl::_read
 // 142BBAAF0  _setReadLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:257)
 
 hkResult __thiscall
-hkIo::Detail::StreamReaderImpl::_setReadLimit
-          (StreamReaderImpl *this,ReadBufferState *param_1,long64 param_2)
+hkIo::Detail::StreamReaderImpl::_setReadLimit(StreamReaderImpl *this,ReadBufferState *rs,long64 n)
 
 {
   hkResult hVar1;
   longlong in_R9;
   
-  hVar1.m_code = (int)param_1;
+  hVar1.m_code = (int)rs;
   if (in_R9 == -1) {
     this->m_readLimit = -1;
-    *(undefined4 *)&param_1->m_cur = 0;
+    *(undefined4 *)&rs->m_cur = 0;
     return (hkResult)hVar1.m_code;
   }
-  if ((*(longlong *)(param_2 + 0x28) - *(longlong *)(param_2 + 0x10)) + *(longlong *)(param_2 + 8)
-      <= in_R9) {
+  if ((*(longlong *)(n + 0x28) - *(longlong *)(n + 0x10)) + *(longlong *)(n + 8) <= in_R9) {
     this->m_readLimit = in_R9;
-    *(undefined4 *)&param_1->m_cur = 0;
+    *(undefined4 *)&rs->m_cur = 0;
     return (hkResult)hVar1.m_code;
   }
-  *(undefined4 *)&param_1->m_cur = 0x80040200;
+  *(undefined4 *)&rs->m_cur = 0x80040200;
   return (hkResult)hVar1.m_code;
 }
 
@@ -372,7 +366,7 @@ hkIo::Detail::StreamReaderImpl::_setReadLimit
 // 142BBA6A0  _getReadLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:275)
 
 long64 __thiscall
-hkIo::Detail::StreamReaderImpl::_getReadLimit(StreamReaderImpl *this,ReadBufferState *param_1)
+hkIo::Detail::StreamReaderImpl::_getReadLimit(StreamReaderImpl *this,ReadBufferState *rs)
 
 {
   return this->m_readLimit;
@@ -384,7 +378,7 @@ hkIo::Detail::StreamReaderImpl::_getReadLimit(StreamReaderImpl *this,ReadBufferS
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(char *param_1)
+ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(char *filename)
 
 {
   hkReferencedObject *this;
@@ -393,7 +387,7 @@ ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(char *param_1)
   char local_res10 [24];
   
   hVar1 = hkFileSystem::openReader
-                    ((hkFileSystem *)hkFileSystem::singleton,local_res10,(OpenFlags)param_1);
+                    ((hkFileSystem *)hkFileSystem::singleton,local_res10,(OpenFlags)filename);
   this = *(hkReferencedObject **)hVar1.m_ptr;
   *(undefined8 *)hVar1.m_ptr = 0;
   if (this != (hkReferencedObject *)0x0) {
@@ -409,13 +403,13 @@ ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(char *param_1)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(hkStreamReader *param_1)
+ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(hkStreamReader *reader)
 
 {
   hkMemoryRouter *phVar1;
   ReadBufferImpl *pRVar2;
   
-  if (param_1 == (hkStreamReader *)0x0) {
+  if (reader == (hkStreamReader *)0x0) {
     return (ReadBufferImpl *)0x0;
   }
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -425,8 +419,8 @@ ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(hkStreamReader *param_1)
   pRVar2 = (ReadBufferImpl *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x28);
   if (pRVar2 != (ReadBufferImpl *)0x0) {
     *pRVar2 = (ReadBufferImpl)StreamReaderImpl::vftable;
-    pRVar2[1] = (ReadBufferImpl)param_1;
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+    pRVar2[1] = (ReadBufferImpl)reader;
+    hkReferencedObject::addReference((hkReferencedObject *)reader);
     pRVar2[2] = (ReadBufferImpl)0x0;
     *(undefined4 *)(pRVar2 + 3) = 0;
     *(undefined4 *)&pRVar2[3].field_0x4 = 0x80000000;
@@ -439,7 +433,7 @@ ReadBufferImpl * __cdecl hkIo::Detail::createReaderImpl(hkStreamReader *param_1)
 
 // 142BBA330  ReadBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:314)
 
-ReadBuffer * __thiscall hkIo::ReadBuffer::ReadBuffer(ReadBuffer *this,void *param_1,long64 param_2)
+ReadBuffer * __thiscall hkIo::ReadBuffer::ReadBuffer(ReadBuffer *this,void *buf,long64 len)
 
 {
   (this->m_state).m_status.m_flags.m_storage = '\0';
@@ -450,20 +444,20 @@ ReadBuffer * __thiscall hkIo::ReadBuffer::ReadBuffer(ReadBuffer *this,void *para
   (this->m_state).m_offsetAtStart = 0;
   (this->m_attached).m_bool = '\0';
   (this->m_impl).m_object = (ReadBufferImpl *)0x0;
-  attach(this,param_1,param_2);
+  attach(this,buf,len);
   return this;
 }
 
 
 // 142BBACE0  attach  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:319)
 
-void __thiscall hkIo::ReadBuffer::attach(ReadBuffer *this,void *param_1,long64 param_2)
+void __thiscall hkIo::ReadBuffer::attach(ReadBuffer *this,void *buf,long64 len)
 
 {
   detach(this);
-  (this->m_state).m_cur = param_1;
-  (this->m_state).m_end = (void *)((longlong)param_1 + param_2);
-  (this->m_state).m_start = param_1;
+  (this->m_state).m_cur = buf;
+  (this->m_state).m_end = (void *)((longlong)buf + len);
+  (this->m_state).m_start = buf;
   (this->m_attached).m_bool = '\x01';
   (this->m_state).m_offsetAtStart = 0;
   return;
@@ -491,7 +485,7 @@ void __thiscall hkIo::ReadBuffer::~ReadBuffer(ReadBuffer *this)
 
 // 142BBAC40  attach  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:336)
 
-void __thiscall hkIo::ReadBuffer::attach(ReadBuffer *this,ReadBufferAdapter *param_1)
+void __thiscall hkIo::ReadBuffer::attach(ReadBuffer *this,ReadBufferAdapter *source)
 
 {
   ReadBufferImpl *pRVar1;
@@ -499,18 +493,18 @@ void __thiscall hkIo::ReadBuffer::attach(ReadBuffer *this,ReadBufferAdapter *par
   void *pvVar3;
   
   detach(this);
-  pRVar1 = (param_1->m_impl).m_object;
-  (param_1->m_impl).m_object = (ReadBufferImpl *)0x0;
+  pRVar1 = (source->m_impl).m_object;
+  (source->m_impl).m_object = (ReadBufferImpl *)0x0;
   pRVar2 = (this->m_impl).m_object;
   if (pRVar2 != (ReadBufferImpl *)0x0) {
     (**(code **)*pRVar2)(pRVar2,1);
   }
   (this->m_impl).m_object = pRVar1;
   if (pRVar1 == (ReadBufferImpl *)0x0) {
-    pvVar3 = param_1->m_data;
+    pvVar3 = source->m_data;
     (this->m_state).m_start = pvVar3;
     (this->m_state).m_cur = pvVar3;
-    (this->m_state).m_end = (void *)((longlong)pvVar3 + param_1->m_dataSize);
+    (this->m_state).m_end = (void *)((longlong)pvVar3 + source->m_dataSize);
   }
   else {
     (**(code **)((longlong)*pRVar1 + 8))(pRVar1,this);
@@ -564,7 +558,7 @@ long64 __thiscall hkIo::ReadBuffer::prefetchAll(ReadBuffer *this)
 
 // 142BBB040  setReadLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:384)
 
-hkResult __thiscall hkIo::ReadBuffer::setReadLimit(ReadBuffer *this,long64 param_1)
+hkResult __thiscall hkIo::ReadBuffer::setReadLimit(ReadBuffer *this,long64 n)
 
 {
   ReadBufferImpl *pRVar1;
@@ -574,11 +568,11 @@ hkResult __thiscall hkIo::ReadBuffer::setReadLimit(ReadBuffer *this,long64 param
   pRVar1 = (this->m_impl).m_object;
   if (pRVar1 != (ReadBufferImpl *)0x0) {
     puVar2 = (undefined4 *)(**(code **)((longlong)*pRVar1 + 0x38))(pRVar1,local_res8,this);
-    *(undefined4 *)param_1 = *puVar2;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)n = *puVar2;
+    return (hkResult)(int)n;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)n = 0x80040200;
+  return (hkResult)(int)n;
 }
 
 
@@ -603,7 +597,7 @@ long64 __thiscall hkIo::ReadBuffer::getReadLimit(ReadBuffer *this)
 
 // 142BBAF10  implPrefetch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:400)
 
-long64 __thiscall hkIo::ReadBuffer::implPrefetch(ReadBuffer *this,long64 param_1)
+long64 __thiscall hkIo::ReadBuffer::implPrefetch(ReadBuffer *this,long64 n)
 
 {
   ReadBufferImpl *pRVar1;
@@ -613,7 +607,7 @@ long64 __thiscall hkIo::ReadBuffer::implPrefetch(ReadBuffer *this,long64 param_1
   if (pRVar1 != (ReadBufferImpl *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142bbaf22. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    lVar2 = (**(code **)((longlong)*pRVar1 + 0x18))(pRVar1,this,param_1);
+    lVar2 = (**(code **)((longlong)*pRVar1 + 0x18))(pRVar1,this,n);
     return lVar2;
   }
   return 0;
@@ -622,7 +616,7 @@ long64 __thiscall hkIo::ReadBuffer::implPrefetch(ReadBuffer *this,long64 param_1
 
 // 142BBAFF0  implSkip  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:407)
 
-long64 __thiscall hkIo::ReadBuffer::implSkip(ReadBuffer *this,long64 param_1)
+long64 __thiscall hkIo::ReadBuffer::implSkip(ReadBuffer *this,long64 n)
 
 {
   ReadBufferImpl *pRVar1;
@@ -632,7 +626,7 @@ long64 __thiscall hkIo::ReadBuffer::implSkip(ReadBuffer *this,long64 param_1)
   if (pRVar1 != (ReadBufferImpl *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142bbb002. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    lVar2 = (**(code **)((longlong)*pRVar1 + 0x28))(pRVar1,this,param_1);
+    lVar2 = (**(code **)((longlong)*pRVar1 + 0x28))(pRVar1,this,n);
     return lVar2;
   }
   return 0;
@@ -641,32 +635,32 @@ long64 __thiscall hkIo::ReadBuffer::implSkip(ReadBuffer *this,long64 param_1)
 
 // 142BBAF30  implRead  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:414)
 
-long64 __thiscall hkIo::ReadBuffer::implRead(ReadBuffer *this,void *param_1,long64 param_2)
+long64 __thiscall hkIo::ReadBuffer::implRead(ReadBuffer *this,void *buf,long64 n)
 
 {
   ReadBufferImpl *pRVar1;
-  void *pvVar2;
-  long64 lVar3;
-  longlong lVar4;
+  void *src;
+  long64 lVar2;
+  longlong nbytes;
   
   pRVar1 = (this->m_impl).m_object;
   if (pRVar1 != (ReadBufferImpl *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142bbaf56. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    lVar3 = (**(code **)((longlong)*pRVar1 + 0x30))(pRVar1,this,param_1,param_2);
-    return lVar3;
+    lVar2 = (**(code **)((longlong)*pRVar1 + 0x30))(pRVar1,this,buf,n);
+    return lVar2;
   }
-  pvVar2 = (this->m_state).m_cur;
-  lVar4 = (longlong)(this->m_state).m_end - (longlong)pvVar2;
-  hkMemUtil::memCpy(param_1,pvVar2,lVar4);
+  src = (this->m_state).m_cur;
+  nbytes = (longlong)(this->m_state).m_end - (longlong)src;
+  hkMemUtil::memCpy(buf,src,nbytes);
   (this->m_state).m_cur = (this->m_state).m_end;
-  return lVar4;
+  return nbytes;
 }
 
 
 // 142BBAFA0  implRewind  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkreadbuffer.cpp:438)
 
-hkResult __thiscall hkIo::ReadBuffer::implRewind(ReadBuffer *this,long64 param_1)
+hkResult __thiscall hkIo::ReadBuffer::implRewind(ReadBuffer *this,long64 offset)
 
 {
   ReadBufferImpl *pRVar1;
@@ -676,11 +670,11 @@ hkResult __thiscall hkIo::ReadBuffer::implRewind(ReadBuffer *this,long64 param_1
   pRVar1 = (this->m_impl).m_object;
   if (pRVar1 != (ReadBufferImpl *)0x0) {
     puVar2 = (undefined4 *)(**(code **)((longlong)*pRVar1 + 0x48))(pRVar1,local_res8,this);
-    *(undefined4 *)param_1 = *puVar2;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)offset = *puVar2;
+    return (hkResult)(int)offset;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)offset = 0x80040200;
+  return (hkResult)(int)offset;
 }
 
 

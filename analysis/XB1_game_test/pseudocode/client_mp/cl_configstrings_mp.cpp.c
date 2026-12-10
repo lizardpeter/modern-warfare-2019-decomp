@@ -32,7 +32,8 @@ ClConfigStringsMP * __thiscall ClConfigStringsMP::ClConfigStringsMP(ClConfigStri
 
 // 141A7EF40  GetConfigStringImpl  (client_mp/cl_configstrings_mp.cpp:30)
 
-char * __thiscall ClConfigStringsMP::GetConfigStringImpl(ClConfigStringsMP *this,int param_1)
+char * __thiscall
+ClConfigStringsMP::GetConfigStringImpl(ClConfigStringsMP *this,int configStringIndex)
 
 {
   char *pcVar1;
@@ -41,7 +42,7 @@ char * __thiscall ClConfigStringsMP::GetConfigStringImpl(ClConfigStringsMP *this
   bool bVar4;
   longlong lVar5;
   
-  if (0x2fd < (uint)param_1) {
+  if (0x2fd < (uint)configStringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_configstrings_mp.cpp",
                        0x1f,ASSERT_TYPE_ASSERT,
@@ -64,7 +65,7 @@ char * __thiscall ClConfigStringsMP::GetConfigStringImpl(ClConfigStringsMP *this
                        "%s\n\tDefault string value is not properly set to empty string for MP client ConfigStrings"
                       );
   }
-  uVar2 = (this->m_gameState).stringOffsets[param_1];
+  uVar2 = (this->m_gameState).stringOffsets[configStringIndex];
   if (0x243d7 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_configstrings_mp.cpp",
@@ -106,7 +107,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __cdecl CL_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType param_1,uint param_2)
+char * __cdecl CL_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType type,uint index)
 
 {
   bool bVar1;
@@ -119,8 +120,8 @@ char * __cdecl CL_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType param_
                        0x39,ASSERT_TYPE_ASSERT,"(!NetConstStrings_IsPrecacheAllowed())",
                        "%s\n\tNetConstString type \'%i\' does not support non-precached access");
   }
-  if ((param_2 != 0) &&
-     (bVar1 = NetConstStrings_GetNameFromIndexPlusOne(param_1,param_2,local_res18), bVar1)) {
+  if ((index != 0) &&
+     (bVar1 = NetConstStrings_GetNameFromIndexPlusOne(type,index,local_res18), bVar1)) {
     return local_res18[0];
   }
   return "";
@@ -131,7 +132,7 @@ char * __cdecl CL_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType param_
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __cdecl CL_ConfigStringsMP_GetNcsIndexForString(NetConstStringType param_1,char *param_2)
+uint __cdecl CL_ConfigStringsMP_GetNcsIndexForString(NetConstStringType type,char *string)
 
 {
   bool bVar1;
@@ -145,7 +146,7 @@ uint __cdecl CL_ConfigStringsMP_GetNcsIndexForString(NetConstStringType param_1,
                        0x4b,ASSERT_TYPE_ASSERT,"(!NetConstStrings_IsPrecacheAllowed())",
                        "%s\n\tNetConstString type \'%i\' does not support non-precached access");
   }
-  bVar1 = NetConstStrings_GetIndexPlusOneFromName(param_1,param_2,local_res18);
+  bVar1 = NetConstStrings_GetIndexPlusOneFromName(type,string,local_res18);
   uVar2 = 0;
   if (bVar1) {
     uVar2 = local_res18[0];
@@ -158,12 +159,12 @@ uint __cdecl CL_ConfigStringsMP_GetNcsIndexForString(NetConstStringType param_1,
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __thiscall ClConfigStringsMP::GetLocalizedString(ClConfigStringsMP *this,int param_1)
+char * __thiscall ClConfigStringsMP::GetLocalizedString(ClConfigStringsMP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_LOCSTRING,param_1);
+  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_LOCSTRING,stringIndex);
   return pcVar1;
 }
 
@@ -172,12 +173,12 @@ char * __thiscall ClConfigStringsMP::GetLocalizedString(ClConfigStringsMP *this,
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __thiscall ClConfigStringsMP::GetHintString(ClConfigStringsMP *this,int param_1)
+char * __thiscall ClConfigStringsMP::GetHintString(ClConfigStringsMP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_HINTSTRING,param_1);
+  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_HINTSTRING,stringIndex);
   return pcVar1;
 }
 
@@ -187,7 +188,7 @@ char * __thiscall ClConfigStringsMP::GetHintString(ClConfigStringsMP *this,int p
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __thiscall ClConfigStringsMP::GetModelString(ClConfigStringsMP *this,int param_1)
+char * __thiscall ClConfigStringsMP::GetModelString(ClConfigStringsMP *this,int stringIndex)
 
 {
   code *UNRECOVERED_JUMPTABLE;
@@ -196,10 +197,10 @@ char * __thiscall ClConfigStringsMP::GetModelString(ClConfigStringsMP *this,int 
   
   bVar1 = NetConstStrings_IsPrecacheAllowed();
   if (!bVar1) {
-    pcVar2 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_XMODEL,param_1);
+    pcVar2 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_XMODEL,stringIndex);
     return pcVar2;
   }
-  if (0xff < (uint)param_1) {
+  if (0xff < (uint)stringIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_configstrings_mp.cpp",
                        0x6a,ASSERT_TYPE_ASSERT,
@@ -230,7 +231,7 @@ char * __thiscall ClConfigStringsMP::GetModelString(ClConfigStringsMP *this,int 
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1 + 0x10U) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= stringIndex + 0x10U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                        ASSERT_TYPE_ASSERT,
@@ -239,7 +240,7 @@ char * __thiscall ClConfigStringsMP::GetModelString(ClConfigStringsMP *this,int 
   }
                     /* WARNING: Could not recover jumptable at 0x000141a7f302. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar2 = (char *)(*UNRECOVERED_JUMPTABLE)(this,param_1 + 0x10U);
+  pcVar2 = (char *)(*UNRECOVERED_JUMPTABLE)(this,stringIndex + 0x10U);
   return pcVar2;
 }
 
@@ -248,12 +249,12 @@ char * __thiscall ClConfigStringsMP::GetModelString(ClConfigStringsMP *this,int 
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __thiscall ClConfigStringsMP::GetClientTagString(ClConfigStringsMP *this,int param_1)
+char * __thiscall ClConfigStringsMP::GetClientTagString(ClConfigStringsMP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_CLIENT_TAGS,param_1);
+  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_CLIENT_TAGS,stringIndex);
   return pcVar1;
 }
 
@@ -262,12 +263,12 @@ char * __thiscall ClConfigStringsMP::GetClientTagString(ClConfigStringsMP *this,
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __thiscall ClConfigStringsMP::GetStickerMaterialName(ClConfigStringsMP *this,int param_1)
+char * __thiscall ClConfigStringsMP::GetStickerMaterialName(ClConfigStringsMP *this,int stringIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_STICKER,param_1);
+  pcVar1 = CL_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_STICKER,stringIndex);
   return pcVar1;
 }
 
@@ -276,12 +277,12 @@ char * __thiscall ClConfigStringsMP::GetStickerMaterialName(ClConfigStringsMP *t
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall ClConfigStringsMP::GetEffectId(ClConfigStringsMP *this,char *param_1)
+uint __thiscall ClConfigStringsMP::GetEffectId(ClConfigStringsMP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = CL_ConfigStringsMP_GetNcsIndexForString(NETCONSTSTRINGTYPE_VFX,param_1);
+  uVar1 = CL_ConfigStringsMP_GetNcsIndexForString(NETCONSTSTRINGTYPE_VFX,string);
   return uVar1;
 }
 
@@ -290,12 +291,12 @@ uint __thiscall ClConfigStringsMP::GetEffectId(ClConfigStringsMP *this,char *par
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall ClConfigStringsMP::GetLocalizedStringIndex(ClConfigStringsMP *this,char *param_1)
+uint __thiscall ClConfigStringsMP::GetLocalizedStringIndex(ClConfigStringsMP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = CL_ConfigStringsMP_GetNcsIndexForString(NETCONSTSTRINGTYPE_LOCSTRING,param_1);
+  uVar1 = CL_ConfigStringsMP_GetNcsIndexForString(NETCONSTSTRINGTYPE_LOCSTRING,string);
   return uVar1;
 }
 
@@ -304,7 +305,7 @@ uint __thiscall ClConfigStringsMP::GetLocalizedStringIndex(ClConfigStringsMP *th
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall ClConfigStringsMP::GetStickerMaterialIndex(ClConfigStringsMP *this,char *param_1)
+uint __thiscall ClConfigStringsMP::GetStickerMaterialIndex(ClConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
@@ -314,7 +315,7 @@ uint __thiscall ClConfigStringsMP::GetStickerMaterialIndex(ClConfigStringsMP *th
   if (bVar1) {
     return 0;
   }
-  uVar2 = CL_ConfigStringsMP_GetNcsIndexForString(NETCONSTSTRINGTYPE_STICKER,param_1);
+  uVar2 = CL_ConfigStringsMP_GetNcsIndexForString(NETCONSTSTRINGTYPE_STICKER,string);
   return uVar2;
 }
 
@@ -332,7 +333,7 @@ bool __thiscall ClConfigStringsMP::AreConfigStringsReady(ClConfigStringsMP *this
 // 141A7F730  UpdateConfigStringData  (client_mp/cl_configstrings_mp.cpp:159)
 
 void __thiscall
-ClConfigStringsMP::UpdateConfigStringData(ClConfigStringsMP *this,uint param_1,char *param_2)
+ClConfigStringsMP::UpdateConfigStringData(ClConfigStringsMP *this,uint index,char *newString)
 
 {
   char *pcVar1;
@@ -352,11 +353,11 @@ ClConfigStringsMP::UpdateConfigStringData(ClConfigStringsMP *this,uint param_1,c
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    pcVar5 = param_2;
+  if (newString != (char *)0x0) {
+    pcVar5 = newString;
     lVar7 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + (lVar3 - (longlong)param_2);
+      pcVar1 = pcVar5 + (lVar3 - (longlong)newString);
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       if (lVar7 == 0) {
@@ -375,8 +376,8 @@ ClConfigStringsMP::UpdateConfigStringData(ClConfigStringsMP *this,uint param_1,c
     (this->m_gameState).dataCount = 1;
     uVar6 = 0;
     do {
-      pcVar5 = param_2;
-      if (uVar6 != param_1) {
+      pcVar5 = newString;
+      if (uVar6 != index) {
         pcVar5 = (char *)((longlong)
                           *(int *)((longlong)local_50.m_ptr + (-8 - (longlong)this) + (longlong)_Dst
                                   ) + 0xbfc + (longlong)local_50.m_ptr);
@@ -422,21 +423,21 @@ ClConfigStringsMP::UpdateConfigStringData(ClConfigStringsMP *this,uint param_1,c
 
 void __thiscall
 ClConfigStringsMP::ConfigStringModified
-          (ClConfigStringsMP *this,LocalClientNum_t param_1,uint param_2,char *param_3)
+          (ClConfigStringsMP *this,LocalClientNum_t localClientNum,uint index,char *newString)
 
 {
-  if (param_2 == 0x211) {
+  if (index == 0x211) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_configstrings_mp.cpp",
                        0xcc,ASSERT_TYPE_ASSERT,"(index != CS_SYSTEMINFO)",
                        "%s\n\tCannot modify System Info config string!");
   }
-  UpdateConfigStringData(this,param_2,param_3);
-  if (param_2 == 0x212) {
-    CL_ParseMP_ServerIdChanged(param_1);
+  UpdateConfigStringData(this,index,newString);
+  if (index == 0x212) {
+    CL_ParseMP_ServerIdChanged(localClientNum);
   }
-  else if (param_2 == 0x218) {
-    CL_ParseMP_MatchIdChanged(param_1);
+  else if (index == 0x218) {
+    CL_ParseMP_MatchIdChanged(localClientNum);
   }
   return;
 }
@@ -449,7 +450,7 @@ ClConfigStringsMP::ConfigStringModified
 
 void __thiscall
 ClConfigStringsMP::ParseConfigStrings
-          (ClConfigStringsMP *this,LocalClientNum_t param_1,msg_t *param_2)
+          (ClConfigStringsMP *this,LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   uint uVar1;
@@ -464,13 +465,13 @@ ClConfigStringsMP::ParseConfigStrings
   memset((this->m_gameState).stringOffsets,0,0xbf8);
   (this->m_gameState).dataCount = 1;
   uVar5 = 0xffffffff;
-  uVar1 = MSG_ReadShort(param_2);
+  uVar1 = MSG_ReadShort(msg);
   if (uVar1 != 0) {
     uVar6 = (ulonglong)uVar1;
     do {
-      iVar2 = MSG_ReadBit(param_2);
+      iVar2 = MSG_ReadBit(msg);
       if (iVar2 == 0) {
-        uVar5 = MSG_ReadBits(param_2,10);
+        uVar5 = MSG_ReadBits(msg,10);
         if (0xffffffff < uVar5 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -484,7 +485,7 @@ ClConfigStringsMP::ParseConfigStrings
         Com_PrintError(0xe,"Config string index %i is out of bounds.\n");
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442110d0);
       }
-      _Src = MSG_ReadBigString(param_2);
+      _Src = MSG_ReadBigString(msg);
       lVar3 = -1;
       do {
         lVar4 = lVar3;

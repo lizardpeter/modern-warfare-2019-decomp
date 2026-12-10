@@ -28,91 +28,91 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_TargetMarkerGroups_Update(gentity_s *param_1)
+void __cdecl G_TargetMarkerGroups_Update(gentity_s *player)
 
 {
   byte *pbVar1;
   undefined2 uVar2;
   byte *pbVar3;
   bool bVar4;
-  playerState_s *ppVar5;
+  playerState_s *ps;
   red_black_tree_node_base *this;
-  short *psVar6;
-  uint uVar7;
-  longlong lVar8;
-  byte *pbVar9;
-  TargetMarkerGroupView *pTVar10;
+  short *psVar5;
+  uint uVar6;
+  longlong lVar7;
+  byte *pbVar8;
+  TargetMarkerGroupView *pTVar9;
   TargetMarkerGroupView *_Dst;
-  TargetMarkerGroupFlags *pTVar11;
-  bool *pbVar12;
+  TargetMarkerGroupFlags *pTVar10;
+  bool *pbVar11;
   longlong local_res8;
   short *local_res10;
   TargetMarkerGroupView *local_res18;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  ppVar5 = G_GetEntityPlayerState(param_1);
-  _Dst = ppVar5->targetMarkerGroups;
+  ps = G_GetEntityPlayerState(player);
+  _Dst = ps->targetMarkerGroups;
   memset(_Dst,0,0xb0);
-  lVar8 = 0;
-  psVar6 = ppVar5->targetMarkerGroups[0].entityNumbers + 1;
+  lVar7 = 0;
+  psVar5 = ps->targetMarkerGroups[0].entityNumbers + 1;
   local_res8 = 0;
-  pTVar11 = &level.targetMarkerGroups[0].flags;
-  local_res10 = psVar6;
+  pTVar10 = &level.targetMarkerGroups[0].flags;
+  local_res10 = psVar5;
   local_res18 = _Dst;
   do {
-    if (pTVar11 == (TargetMarkerGroupFlags *)0x6b4) {
+    if (pTVar10 == (TargetMarkerGroupFlags *)0x6b4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",0x15,
                          ASSERT_TYPE_ASSERT,"(targetMarkerGroup)","%s");
     }
-    if (((*pTVar11 & ALLOCATED) == NONE) ||
-       (bVar4 = G_PlayerMask_IsPlayerInMask((PlayerMask *)(pTVar11 + 1),ppVar5,(team_t *)0x0),
-       !bVar4)) {
+    if (((*pTVar10 & ALLOCATED) == NONE) ||
+       (bVar4 = G_PlayerMask_IsPlayerInMask((PlayerMask *)(pTVar10 + 1),ps,(team_t *)0x0), !bVar4))
+    {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
-    if (lVar8 < 2) {
-      psVar6[-1] = 0x7ff;
-      psVar6[0] = 0x7ff;
-      psVar6[1] = 0x7ff;
-      psVar6[2] = 0x7ff;
-      psVar6[3] = 0x7ff;
-      psVar6[4] = 0x7ff;
-      psVar6[5] = 0x7ff;
-      psVar6[6] = 0x7ff;
-      psVar6[7] = 0x7ff;
-      psVar6[8] = 0x7ff;
-      psVar6[9] = 0x7ff;
-      psVar6[10] = 0x7ff;
-      psVar6[0xb] = 0x7ff;
-      psVar6[0xc] = 0x7ff;
-      psVar6[0xd] = 0x7ff;
-      psVar6[0xe] = 0x7ff;
-      psVar6[0xf] = 0x7ff;
-      psVar6[0x10] = 0x7ff;
-      psVar6[0x11] = 0x7ff;
-      psVar6[0x12] = 0x7ff;
+    if (lVar7 < 2) {
+      psVar5[-1] = 0x7ff;
+      psVar5[0] = 0x7ff;
+      psVar5[1] = 0x7ff;
+      psVar5[2] = 0x7ff;
+      psVar5[3] = 0x7ff;
+      psVar5[4] = 0x7ff;
+      psVar5[5] = 0x7ff;
+      psVar5[6] = 0x7ff;
+      psVar5[7] = 0x7ff;
+      psVar5[8] = 0x7ff;
+      psVar5[9] = 0x7ff;
+      psVar5[10] = 0x7ff;
+      psVar5[0xb] = 0x7ff;
+      psVar5[0xc] = 0x7ff;
+      psVar5[0xd] = 0x7ff;
+      psVar5[0xe] = 0x7ff;
+      psVar5[0xf] = 0x7ff;
+      psVar5[0x10] = 0x7ff;
+      psVar5[0x11] = 0x7ff;
+      psVar5[0x12] = 0x7ff;
     }
     if (bVar4) {
-      if (1 < lVar8) {
+      if (1 < lVar7) {
         Com_PrintWarning(0xd,
                          "Too many target marker groups on client %d. A maximum of %d per client are supported. Talk to UI Engineering for an increase in limits.\n"
                         );
         return;
       }
-      this = *(red_black_tree_node_base **)(pTVar11 + -0xdf);
-      uVar7 = 0;
-      pTVar10 = _Dst;
-      if (this != (red_black_tree_node_base *)(pTVar11 + -0xe3)) {
-        pbVar12 = _Dst->extraStates;
+      this = *(red_black_tree_node_base **)(pTVar10 + -0xdf);
+      uVar6 = 0;
+      pTVar9 = _Dst;
+      if (this != (red_black_tree_node_base *)(pTVar10 + -0xe3)) {
+        pbVar11 = _Dst->extraStates;
         do {
-          if (0x13 < uVar7) {
+          if (0x13 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",
                                0x42,ASSERT_TYPE_ASSERT,
@@ -134,47 +134,47 @@ void __cdecl G_TargetMarkerGroups_Update(gentity_s *param_1)
                                "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
           }
           _Dst->entityNumbers[0] = uVar2;
-          pbVar1 = (byte *)(pTVar11 + -0xd);
-          pbVar12[-0x14] = *(bool *)((longlong)&this[1].m_color + 2);
-          pbVar9 = pbVar1;
-          pbVar3 = *(byte **)(pTVar11 + -0xb);
+          pbVar1 = (byte *)(pTVar10 + -0xd);
+          pbVar11[-0x14] = *(bool *)((longlong)&this[1].m_color + 2);
+          pbVar8 = pbVar1;
+          pbVar3 = *(byte **)(pTVar10 + -0xb);
           while (pbVar3 != (byte *)0x0) {
             if (*(short *)(pbVar3 + 0x20) < (short)uVar2) {
               pbVar3 = *(byte **)(pbVar3 + 0x18);
             }
             else {
-              pbVar9 = pbVar3;
+              pbVar8 = pbVar3;
               pbVar3 = *(byte **)(pbVar3 + 0x10);
             }
           }
-          if ((pbVar9 != pbVar1) && ((short)uVar2 < *(short *)(pbVar9 + 0x20))) {
-            pbVar9 = pbVar1;
+          if ((pbVar8 != pbVar1) && ((short)uVar2 < *(short *)(pbVar8 + 0x20))) {
+            pbVar8 = pbVar1;
           }
-          if (pbVar9 == (byte *)0x0) {
+          if (pbVar8 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          *pbVar12 = (bool)pbVar9[0x22];
-          uVar7 = uVar7 + 1;
-          pbVar12 = pbVar12 + 1;
+          *pbVar11 = (bool)pbVar8[0x22];
+          uVar6 = uVar6 + 1;
+          pbVar11 = pbVar11 + 1;
           _Dst = (TargetMarkerGroupView *)(_Dst->entityNumbers + 1);
           this = ntl::red_black_tree_node_base::get_next(this);
-          lVar8 = local_res8;
-          pTVar10 = local_res18;
-        } while (this != (red_black_tree_node_base *)(pTVar11 + -0xe3));
+          lVar7 = local_res8;
+          pTVar9 = local_res18;
+        } while (this != (red_black_tree_node_base *)(pTVar10 + -0xe3));
       }
-      lVar8 = lVar8 + 1;
-      psVar6 = local_res10 + 0x2c;
-      pTVar10->widgetName = pTVar11[-1];
-      pTVar10->flags = *pTVar11;
-      _Dst = pTVar10 + 1;
-      local_res8 = lVar8;
-      local_res10 = psVar6;
+      lVar7 = lVar7 + 1;
+      psVar5 = local_res10 + 0x2c;
+      pTVar9->widgetName = pTVar10[-1];
+      pTVar9->flags = *pTVar10;
+      _Dst = pTVar9 + 1;
+      local_res8 = lVar7;
+      local_res10 = psVar5;
       local_res18 = _Dst;
     }
-    pTVar11 = pTVar11 + 0x1b8;
-    if (0x14a674aa3 < (longlong)pTVar11) {
+    pTVar10 = pTVar10 + 0x1b8;
+    if (0x14a674aa3 < (longlong)pTVar10) {
       return;
     }
   } while( true );
@@ -227,25 +227,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-TargetMarkerGroup * __cdecl G_TargetMarkerGroups_Get(scrContext_t *param_1,int param_2)
+TargetMarkerGroup * __cdecl G_TargetMarkerGroups_Get(scrContext_t *scrContext,int markerGroupIndex)
 
 {
-  if (0x31 < (uint)param_2) {
+  if (0x31 < (uint)markerGroupIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( markerGroupIndex ) < (unsigned)( 50 )",
                        "markerGroupIndex doesn\'t index MAX_TARGET_MARKER_GROUPS\n\t%i not in [0, %i)"
                       );
   }
-  if (level.targetMarkerGroups + param_2 == (TargetMarkerGroup *)0x0) {
+  if (level.targetMarkerGroups + markerGroupIndex == (TargetMarkerGroup *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",
-                       param_2 * 0x6e0 + 0x4a65ec45,ASSERT_TYPE_ASSERT,"(targetMarkerGroup)","%s");
+                       markerGroupIndex * 0x6e0 + 0x4a65ec45,ASSERT_TYPE_ASSERT,
+                       "(targetMarkerGroup)","%s");
   }
-  if ((level.targetMarkerGroups[param_2].flags & ALLOCATED) == NONE) {
-    Scr_Error(COM_ERR_5217,param_1,"Attempted to access an invalid target marker group slot.\n");
+  if ((level.targetMarkerGroups[markerGroupIndex].flags & ALLOCATED) == NONE) {
+    Scr_Error(COM_ERR_5217,scrContext,"Attempted to access an invalid target marker group slot.\n");
   }
-  return level.targetMarkerGroups + param_2;
+  return level.targetMarkerGroups + markerGroupIndex;
 }
 
 
@@ -277,7 +278,7 @@ TargetMarkerGroup * __cdecl G_TargetMarkerGroups_Get(scrContext_t *param_1,int p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
+void __cdecl G_TargetMarkerGroups_Save(MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -289,7 +290,7 @@ void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
   uint local_res8 [2];
   uint local_res10;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -315,7 +316,7 @@ void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
                          "( entityStateNodeCount ) = %i");
     }
     local_res8[0] = uVar1;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     prVar2 = (red_black_tree_node_base *)*puVar4;
     if (0 < (int)uVar1) {
       do {
@@ -330,9 +331,9 @@ void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         local_res8[0] = CONCAT22(local_res8[0]._2_2_,(short)prVar2[1].m_color);
-        MemFile_WriteData(param_1,2,local_res8);
+        MemFile_WriteData(memFile,2,local_res8);
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(byte *)((longlong)&prVar2[1].m_color + 2));
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         prVar2 = ntl::red_black_tree_node_base::get_next(prVar2);
         uVar3 = uVar3 - 1;
         uVar5 = local_res10;
@@ -347,7 +348,7 @@ void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
                          "( extraStateNodeCount ) = %i");
     }
     local_res8[0] = uVar1;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     prVar2 = (red_black_tree_node_base *)puVar4[0x6b];
     if (0 < (int)uVar1) {
       do {
@@ -362,17 +363,17 @@ void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         local_res8[0] = CONCAT22(local_res8[0]._2_2_,(short)prVar2[1].m_color);
-        MemFile_WriteData(param_1,2,local_res8);
+        MemFile_WriteData(memFile,2,local_res8);
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(byte *)((longlong)&prVar2[1].m_color + 2));
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         prVar2 = ntl::red_black_tree_node_base::get_next(prVar2);
         uVar3 = uVar3 - 1;
         uVar5 = local_res10;
       } while (uVar3 != 0);
     }
-    MemFile_WriteData(param_1,4,puVar4 + 0x6f);
-    MemFile_WriteData(param_1,4,(void *)((longlong)puVar4 + 0x37c));
-    MemFile_WriteData(param_1,0x24,puVar4 + 0x70);
+    MemFile_WriteData(memFile,4,puVar4 + 0x6f);
+    MemFile_WriteData(memFile,4,(void *)((longlong)puVar4 + 0x37c));
+    MemFile_WriteData(memFile,0x24,puVar4 + 0x70);
     local_res10 = uVar5 + 1;
     puVar4 = puVar4 + 0xdc;
     bVar6 = local_res10 < 0x32;
@@ -411,7 +412,7 @@ void __cdecl G_TargetMarkerGroups_Save(MemoryFile *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_TargetMarkerGroups_Load(MemoryFile *param_1)
+void __cdecl G_TargetMarkerGroups_Load(MemoryFile *memFile)
 
 {
   pair<short,bool> *ppVar1;
@@ -437,7 +438,7 @@ void __cdecl G_TargetMarkerGroups_Load(MemoryFile *param_1)
   undefined1 local_70 [16];
   red_black_tree_node_base local_60;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_target_markers.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -488,7 +489,7 @@ void __cdecl G_TargetMarkerGroups_Load(MemoryFile *param_1)
     *(pair<short,bool> **)(ppVar6 + 4) = ppVar6;
     *(pair<short,bool> **)(ppVar6 + 6) = ppVar6;
     local_7c = 0x14;
-    MemFile_ReadData(param_1,4,&local_78);
+    MemFile_ReadData(memFile,4,&local_78);
     uVar8 = 0x14;
     if ((int)local_78 < 0x14) {
       uVar8 = local_78;
@@ -502,8 +503,8 @@ void __cdecl G_TargetMarkerGroups_Load(MemoryFile *param_1)
                              "(unsigned)( i ) < (unsigned)( entityStateNodeCount )",
                              "i doesn\'t index entityStateNodeCount\n\t%i not in [0, %i)");
         }
-        MemFile_ReadData(param_1,2,local_res20);
-        MemFile_ReadData(param_1,1,local_res10);
+        MemFile_ReadData(memFile,2,local_res20);
+        MemFile_ReadData(memFile,1,local_res10);
         bVar9 = true;
         local_84 = local_res20[0];
         local_82 = local_res10[0];
@@ -579,7 +580,7 @@ LAB_140a614ad:
     }
     uVar8 = 0;
     local_7c = 0x14;
-    MemFile_ReadData(param_1,4,&local_74);
+    MemFile_ReadData(memFile,4,&local_74);
     uVar7 = 0x14;
     if ((int)local_74 < 0x14) {
       uVar7 = local_74;
@@ -593,8 +594,8 @@ LAB_140a614ad:
                              "(unsigned)( i ) < (unsigned)( extraStateNodeCount )",
                              "i doesn\'t index extraStateNodeCount\n\t%i not in [0, %i)");
         }
-        MemFile_ReadData(param_1,2,local_88);
-        MemFile_ReadData(param_1,1,local_res18);
+        MemFile_ReadData(memFile,2,local_88);
+        MemFile_ReadData(memFile,1,local_res18);
         bVar9 = true;
         local_7e = local_res18[0];
         local_80 = local_88[0];
@@ -668,9 +669,9 @@ LAB_140a616ad:
         uVar8 = uVar8 + 1;
       } while ((int)uVar8 < (int)uVar7);
     }
-    MemFile_ReadData(param_1,4,ppVar6 + 0xc);
-    MemFile_ReadData(param_1,4,ppVar6 + 0xd);
-    MemFile_ReadData(param_1,0x24,ppVar6 + 0xe);
+    MemFile_ReadData(memFile,4,ppVar6 + 0xc);
+    MemFile_ReadData(memFile,4,ppVar6 + 0xd);
+    MemFile_ReadData(memFile,0x24,ppVar6 + 0xe);
     ppVar6 = ppVar6 + 0x1b8;
     if (0x14a674a6f < (longlong)ppVar6) {
       return;
@@ -712,7 +713,7 @@ LAB_140a616ad:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl ScrCmd_CreateTargetMarkerGroup(scrContext_t *param_1)
+void __cdecl ScrCmd_CreateTargetMarkerGroup(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -722,12 +723,12 @@ void __cdecl ScrCmd_CreateTargetMarkerGroup(scrContext_t *param_1)
   undefined1 *puVar5;
   undefined8 *puVar7;
   longlong lVar8;
-  int iVar9;
+  int markerGroupIndex;
   uint local_res10 [2];
   undefined1 *puVar6;
   
-  pcVar2 = Scr_GetString(param_1,0);
-  iVar9 = 0;
+  pcVar2 = Scr_GetString(scrContext,0);
+  markerGroupIndex = 0;
   lVar8 = 0x14a65ec30;
   while( true ) {
     if (lVar8 == 0) {
@@ -736,13 +737,13 @@ void __cdecl ScrCmd_CreateTargetMarkerGroup(scrContext_t *param_1)
                          ASSERT_TYPE_ASSERT,"(targetMarkerGroup)","%s");
     }
     if ((*(byte *)(lVar8 + 0x6b4) & 1) == 0) break;
-    iVar9 = iVar9 + 1;
+    markerGroupIndex = markerGroupIndex + 1;
     lVar8 = lVar8 + 0x6e0;
     if (0x14a6743ef < lVar8) {
-      Scr_Error(COM_ERR_5216,param_1,"Too many target marker groups are in use.\n");
-      iVar9 = -1;
+      Scr_Error(COM_ERR_5216,scrContext,"Too many target marker groups are in use.\n");
+      markerGroupIndex = -1;
 LAB_140a62421:
-      pTVar3 = G_TargetMarkerGroups_Get(param_1,iVar9);
+      pTVar3 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
       *(undefined8 *)&pTVar3->entityState = 0;
       puVar5 = &(pTVar3->entityState).field_0x320;
       do {
@@ -787,10 +788,10 @@ LAB_140a62421:
         pcVar2 = va(
                    "\'%s\' is not a valid target marker widget. Please make sure it is included in the correct ncsluistrings.txt file."
                    );
-        Scr_Error(COM_ERR_5218,param_1,pcVar2);
+        Scr_Error(COM_ERR_5218,scrContext,pcVar2);
       }
       pTVar3->widgetName = local_res10[0];
-      Scr_AddInt(param_1,iVar9);
+      Scr_AddInt(scrContext,markerGroupIndex);
       return;
     }
   }
@@ -809,14 +810,14 @@ LAB_140a62421:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl ScrCmd_DeleteTargetMarkerGroup(scrContext_t *param_1)
+void __cdecl ScrCmd_DeleteTargetMarkerGroup(scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int markerGroupIndex;
   TargetMarkerGroup *_Dst;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  _Dst = G_TargetMarkerGroups_Get(param_1,iVar1);
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  _Dst = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
   memset(_Dst,0,0x6e0);
   return;
 }
@@ -843,43 +844,43 @@ void __cdecl ScrCmd_DeleteTargetMarkerGroup(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_TargetMarkerGroupAddEntity(scrContext_t *param_1)
+void __cdecl ScrCmd_TargetMarkerGroupAddEntity(scrContext_t *scrContext)
 
 {
   pair<short,bool> *ppVar1;
-  int iVar2;
-  gentity_s *pgVar3;
+  int markerGroupIndex;
+  gentity_s *pgVar2;
   TargetMarkerGroup *this;
+  pair<short,bool> *ppVar3;
   pair<short,bool> *ppVar4;
-  pair<short,bool> *ppVar5;
-  bool bVar6;
+  bool bVar5;
   short local_res10;
   undefined1 local_res12;
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pgVar3 = GScr_GetEntity(1);
-  this = G_TargetMarkerGroups_Get(param_1,iVar2);
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pgVar2 = GScr_GetEntity(1);
+  this = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
   if (*(longlong *)&(this->entityState).field_0x348 == 0x14) {
-    Scr_Error(COM_ERR_5219,param_1,"Too many entities in this target marker group.\n");
+    Scr_Error(COM_ERR_5219,scrContext,"Too many entities in this target marker group.\n");
     return;
   }
-  bVar6 = true;
-  local_res10 = (pgVar3->s).number;
+  bVar5 = true;
+  local_res10 = (pgVar2->s).number;
   local_res12 = 0;
-  ppVar5 = *(pair<short,bool> **)&(this->entityState).field_0x330;
+  ppVar4 = *(pair<short,bool> **)&(this->entityState).field_0x330;
   ppVar1 = (pair<short,bool> *)&(this->entityState).field_0x328;
-  while (ppVar5 != (pair<short,bool> *)0x0) {
-    bVar6 = local_res10 < ppVar5[8].first;
-    ppVar1 = ppVar5;
-    if (local_res10 < ppVar5[8].first) {
-      ppVar5 = *(pair<short,bool> **)(ppVar5 + 4);
+  while (ppVar4 != (pair<short,bool> *)0x0) {
+    bVar5 = local_res10 < ppVar4[8].first;
+    ppVar1 = ppVar4;
+    if (local_res10 < ppVar4[8].first) {
+      ppVar4 = *(pair<short,bool> **)(ppVar4 + 4);
     }
     else {
-      ppVar5 = *(pair<short,bool> **)(ppVar5 + 6);
+      ppVar4 = *(pair<short,bool> **)(ppVar4 + 6);
     }
   }
-  ppVar5 = ppVar1;
-  if (bVar6) {
+  ppVar4 = ppVar1;
+  if (bVar5) {
     if (ppVar1 != *(pair<short,bool> **)&(this->entityState).field_0x338) {
       if (ppVar1 == (pair<short,bool> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -888,69 +889,69 @@ void __cdecl ScrCmd_TargetMarkerGroupAddEntity(scrContext_t *param_1)
       }
       if ((*ppVar1 == (pair<short,bool>)0x0) &&
          (*(pair<short,bool> **)(*(longlong *)(ppVar1 + 2) + 8) == ppVar1)) {
-        ppVar5 = *(pair<short,bool> **)(ppVar1 + 6);
+        ppVar4 = *(pair<short,bool> **)(ppVar1 + 6);
       }
       else {
-        ppVar5 = *(pair<short,bool> **)(ppVar1 + 4);
-        if (ppVar5 == (pair<short,bool> *)0x0) {
-          ppVar5 = *(pair<short,bool> **)(ppVar1 + 2);
-          ppVar4 = ppVar5;
-          if (ppVar1 == *(pair<short,bool> **)(ppVar5 + 4)) {
+        ppVar4 = *(pair<short,bool> **)(ppVar1 + 4);
+        if (ppVar4 == (pair<short,bool> *)0x0) {
+          ppVar4 = *(pair<short,bool> **)(ppVar1 + 2);
+          ppVar3 = ppVar4;
+          if (ppVar1 == *(pair<short,bool> **)(ppVar4 + 4)) {
             do {
-              ppVar5 = *(pair<short,bool> **)(ppVar4 + 2);
-              bVar6 = ppVar4 == *(pair<short,bool> **)(ppVar5 + 4);
-              ppVar4 = ppVar5;
-            } while (bVar6);
+              ppVar4 = *(pair<short,bool> **)(ppVar3 + 2);
+              bVar5 = ppVar3 == *(pair<short,bool> **)(ppVar4 + 4);
+              ppVar3 = ppVar4;
+            } while (bVar5);
           }
         }
         else {
-          for (ppVar4 = *(pair<short,bool> **)(ppVar5 + 6); ppVar4 != (pair<short,bool> *)0x0;
-              ppVar4 = *(pair<short,bool> **)(ppVar4 + 6)) {
-            ppVar5 = ppVar4;
+          for (ppVar3 = *(pair<short,bool> **)(ppVar4 + 6); ppVar3 != (pair<short,bool> *)0x0;
+              ppVar3 = *(pair<short,bool> **)(ppVar3 + 6)) {
+            ppVar4 = ppVar3;
           }
         }
       }
       goto LAB_140a629ad;
     }
-    bVar6 = true;
+    bVar5 = true;
 LAB_140a629ea:
     ntl::
     red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
     ::insert_node((red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
                    *)this,(red_black_tree_node_base *)&stack0x00000018,ppVar1,SUB81(&local_res10,0),
-                  bVar6);
+                  bVar5);
   }
   else {
 LAB_140a629ad:
-    if (ppVar5 == (pair<short,bool> *)0x0) {
+    if (ppVar4 == (pair<short,bool> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (ppVar5[8].first < local_res10) {
-      bVar6 = false;
+    if (ppVar4[8].first < local_res10) {
+      bVar5 = false;
       goto LAB_140a629ea;
     }
   }
-  local_res10 = (pgVar3->s).number;
-  bVar6 = true;
+  local_res10 = (pgVar2->s).number;
+  bVar5 = true;
   local_res12 = 0;
-  ppVar5 = *(pair<short,bool> **)&(this->extraState).field_0x330;
+  ppVar4 = *(pair<short,bool> **)&(this->extraState).field_0x330;
   ppVar1 = (pair<short,bool> *)&(this->extraState).field_0x328;
-  while (ppVar5 != (pair<short,bool> *)0x0) {
-    bVar6 = local_res10 < ppVar5[8].first;
-    ppVar1 = ppVar5;
-    if (local_res10 < ppVar5[8].first) {
-      ppVar5 = *(pair<short,bool> **)(ppVar5 + 4);
+  while (ppVar4 != (pair<short,bool> *)0x0) {
+    bVar5 = local_res10 < ppVar4[8].first;
+    ppVar1 = ppVar4;
+    if (local_res10 < ppVar4[8].first) {
+      ppVar4 = *(pair<short,bool> **)(ppVar4 + 4);
     }
     else {
-      ppVar5 = *(pair<short,bool> **)(ppVar5 + 6);
+      ppVar4 = *(pair<short,bool> **)(ppVar4 + 6);
     }
   }
-  ppVar5 = ppVar1;
-  if (bVar6) {
+  ppVar4 = ppVar1;
+  if (bVar5) {
     if (ppVar1 == *(pair<short,bool> **)&(this->extraState).field_0x338) {
-      bVar6 = true;
+      bVar5 = true;
       goto LAB_140a62b16;
     }
     if (ppVar1 == (pair<short,bool> *)0x0) {
@@ -960,44 +961,44 @@ LAB_140a629ad:
     }
     if ((*ppVar1 == (pair<short,bool>)0x0) &&
        (*(pair<short,bool> **)(*(longlong *)(ppVar1 + 2) + 8) == ppVar1)) {
-      ppVar5 = *(pair<short,bool> **)(ppVar1 + 6);
+      ppVar4 = *(pair<short,bool> **)(ppVar1 + 6);
     }
     else {
-      ppVar5 = *(pair<short,bool> **)(ppVar1 + 4);
-      if (ppVar5 == (pair<short,bool> *)0x0) {
-        ppVar5 = *(pair<short,bool> **)(ppVar1 + 2);
-        ppVar4 = ppVar5;
-        if (ppVar1 == *(pair<short,bool> **)(ppVar5 + 4)) {
+      ppVar4 = *(pair<short,bool> **)(ppVar1 + 4);
+      if (ppVar4 == (pair<short,bool> *)0x0) {
+        ppVar4 = *(pair<short,bool> **)(ppVar1 + 2);
+        ppVar3 = ppVar4;
+        if (ppVar1 == *(pair<short,bool> **)(ppVar4 + 4)) {
           do {
-            ppVar5 = *(pair<short,bool> **)(ppVar4 + 2);
-            bVar6 = ppVar4 == *(pair<short,bool> **)(ppVar5 + 4);
-            ppVar4 = ppVar5;
-          } while (bVar6);
+            ppVar4 = *(pair<short,bool> **)(ppVar3 + 2);
+            bVar5 = ppVar3 == *(pair<short,bool> **)(ppVar4 + 4);
+            ppVar3 = ppVar4;
+          } while (bVar5);
         }
       }
       else {
-        for (ppVar4 = *(pair<short,bool> **)(ppVar5 + 6); ppVar4 != (pair<short,bool> *)0x0;
-            ppVar4 = *(pair<short,bool> **)(ppVar4 + 6)) {
-          ppVar5 = ppVar4;
+        for (ppVar3 = *(pair<short,bool> **)(ppVar4 + 6); ppVar3 != (pair<short,bool> *)0x0;
+            ppVar3 = *(pair<short,bool> **)(ppVar3 + 6)) {
+          ppVar4 = ppVar3;
         }
       }
     }
   }
-  if (ppVar5 == (pair<short,bool> *)0x0) {
+  if (ppVar4 == (pair<short,bool> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (local_res10 <= ppVar5[8].first) {
+  if (local_res10 <= ppVar4[8].first) {
     return;
   }
-  bVar6 = false;
+  bVar5 = false;
 LAB_140a62b16:
   ntl::
   red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
   ::insert_node((red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
                  *)&this->extraState,(red_black_tree_node_base *)&stack0x00000018,ppVar1,
-                SUB81(&local_res10,0),bVar6);
+                SUB81(&local_res10,0),bVar5);
   return;
 }
 
@@ -1023,127 +1024,127 @@ LAB_140a62b16:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_TargetMarkerGroupRemoveEntity(scrContext_t *param_1)
+void __cdecl ScrCmd_TargetMarkerGroupRemoveEntity(scrContext_t *scrContext)
 
 {
   undefined1 *puVar1;
   undefined4 uVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  TargetMarkerGroup *pTVar5;
+  int markerGroupIndex;
+  gentity_s *pgVar3;
+  TargetMarkerGroup *pTVar4;
+  red_black_tree_node_base *prVar5;
   red_black_tree_node_base *prVar6;
   red_black_tree_node_base *prVar7;
-  red_black_tree_node_base *prVar8;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  pgVar4 = GScr_GetEntity(1);
-  pTVar5 = G_TargetMarkerGroups_Get(param_1,iVar3);
-  prVar6 = *(red_black_tree_node_base **)&(pTVar5->entityState).field_0x330;
-  puVar1 = &(pTVar5->entityState).field_0x328;
-  prVar8 = (red_black_tree_node_base *)puVar1;
-  if (prVar6 != (red_black_tree_node_base *)0x0) {
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pgVar3 = GScr_GetEntity(1);
+  pTVar4 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  prVar5 = *(red_black_tree_node_base **)&(pTVar4->entityState).field_0x330;
+  puVar1 = &(pTVar4->entityState).field_0x328;
+  prVar7 = (red_black_tree_node_base *)puVar1;
+  if (prVar5 != (red_black_tree_node_base *)0x0) {
     do {
-      if ((short)prVar6[1].m_color < (pgVar4->s).number) {
-        prVar7 = prVar6->mp_right;
+      if ((short)prVar5[1].m_color < (pgVar3->s).number) {
+        prVar6 = prVar5->mp_right;
       }
       else {
-        prVar7 = prVar6->mp_left;
-        prVar8 = prVar6;
+        prVar6 = prVar5->mp_left;
+        prVar7 = prVar5;
       }
-      prVar6 = prVar7;
-    } while (prVar7 != (red_black_tree_node_base *)0x0);
+      prVar5 = prVar6;
+    } while (prVar6 != (red_black_tree_node_base *)0x0);
   }
-  if ((prVar8 != (red_black_tree_node_base *)puVar1) &&
-     ((short)prVar8[1].m_color <= (pgVar4->s).number)) {
-    if (*(longlong *)&(pTVar5->entityState).field_0x348 == 0) {
+  if ((prVar7 != (red_black_tree_node_base *)puVar1) &&
+     ((short)prVar7[1].m_color <= (pgVar3->s).number)) {
+    if (*(longlong *)&(pTVar4->entityState).field_0x348 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
                          ASSERT_TYPE_ASSERT,"( !empty() )","%s");
     }
-    if (prVar8 == (red_black_tree_node_base *)0x0) {
+    if (prVar7 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",100,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    ntl::red_black_tree_node_base::get_next(prVar8);
-    if (prVar8 == (red_black_tree_node_base *)0x0) {
+    ntl::red_black_tree_node_base::get_next(prVar7);
+    if (prVar7 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x20c,
                          ASSERT_TYPE_ASSERT,"( p_node )","%s");
     }
-    if (prVar8 == (red_black_tree_node_base *)puVar1) {
+    if (prVar7 == (red_black_tree_node_base *)puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x20f,
                          ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
     }
     ntl::red_black_tree_node_base::rebalance_for_erase
-              (prVar8,(red_black_tree_node_base **)&(pTVar5->entityState).field_0x330,
-               (red_black_tree_node_base **)&(pTVar5->entityState).field_0x338,
-               (red_black_tree_node_base **)&(pTVar5->entityState).field_0x340);
-    if (prVar8 == (red_black_tree_node_base *)0x0) {
+              (prVar7,(red_black_tree_node_base **)&(pTVar4->entityState).field_0x330,
+               (red_black_tree_node_base **)&(pTVar4->entityState).field_0x338,
+               (red_black_tree_node_base **)&(pTVar4->entityState).field_0x340);
+    if (prVar7 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    uVar2 = *(undefined4 *)&(pTVar5->entityState).field_0x324;
-    prVar8->m_color = *(undefined4 *)&(pTVar5->entityState).field_0x320;
-    *(undefined4 *)&prVar8->field_0x4 = uVar2;
-    *(red_black_tree_node_base **)&(pTVar5->entityState).field_0x320 = prVar8;
-    puVar1 = &(pTVar5->entityState).field_0x348;
+    uVar2 = *(undefined4 *)&(pTVar4->entityState).field_0x324;
+    prVar7->m_color = *(undefined4 *)&(pTVar4->entityState).field_0x320;
+    *(undefined4 *)&prVar7->field_0x4 = uVar2;
+    *(red_black_tree_node_base **)&(pTVar4->entityState).field_0x320 = prVar7;
+    puVar1 = &(pTVar4->entityState).field_0x348;
     *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
   }
-  prVar6 = *(red_black_tree_node_base **)&(pTVar5->extraState).field_0x330;
-  puVar1 = &(pTVar5->extraState).field_0x328;
-  prVar8 = (red_black_tree_node_base *)puVar1;
-  if (prVar6 != (red_black_tree_node_base *)0x0) {
+  prVar5 = *(red_black_tree_node_base **)&(pTVar4->extraState).field_0x330;
+  puVar1 = &(pTVar4->extraState).field_0x328;
+  prVar7 = (red_black_tree_node_base *)puVar1;
+  if (prVar5 != (red_black_tree_node_base *)0x0) {
     do {
-      if ((short)prVar6[1].m_color < (pgVar4->s).number) {
-        prVar7 = prVar6->mp_right;
+      if ((short)prVar5[1].m_color < (pgVar3->s).number) {
+        prVar6 = prVar5->mp_right;
       }
       else {
-        prVar7 = prVar6->mp_left;
-        prVar8 = prVar6;
+        prVar6 = prVar5->mp_left;
+        prVar7 = prVar5;
       }
-      prVar6 = prVar7;
-    } while (prVar7 != (red_black_tree_node_base *)0x0);
+      prVar5 = prVar6;
+    } while (prVar6 != (red_black_tree_node_base *)0x0);
   }
-  if ((prVar8 != (red_black_tree_node_base *)puVar1) &&
-     ((short)prVar8[1].m_color <= (pgVar4->s).number)) {
-    if (*(longlong *)&(pTVar5->extraState).field_0x348 == 0) {
+  if ((prVar7 != (red_black_tree_node_base *)puVar1) &&
+     ((short)prVar7[1].m_color <= (pgVar3->s).number)) {
+    if (*(longlong *)&(pTVar4->extraState).field_0x348 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
                          ASSERT_TYPE_ASSERT,"( !empty() )","%s");
     }
-    if (prVar8 == (red_black_tree_node_base *)0x0) {
+    if (prVar7 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",100,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    ntl::red_black_tree_node_base::get_next(prVar8);
-    if (prVar8 == (red_black_tree_node_base *)0x0) {
+    ntl::red_black_tree_node_base::get_next(prVar7);
+    if (prVar7 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x20c,
                          ASSERT_TYPE_ASSERT,"( p_node )","%s");
     }
-    if (prVar8 == (red_black_tree_node_base *)puVar1) {
+    if (prVar7 == (red_black_tree_node_base *)puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x20f,
                          ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
     }
     ntl::red_black_tree_node_base::rebalance_for_erase
-              (prVar8,(red_black_tree_node_base **)&(pTVar5->extraState).field_0x330,
-               (red_black_tree_node_base **)&(pTVar5->extraState).field_0x338,
-               (red_black_tree_node_base **)&(pTVar5->extraState).field_0x340);
-    if (prVar8 == (red_black_tree_node_base *)0x0) {
+              (prVar7,(red_black_tree_node_base **)&(pTVar4->extraState).field_0x330,
+               (red_black_tree_node_base **)&(pTVar4->extraState).field_0x338,
+               (red_black_tree_node_base **)&(pTVar4->extraState).field_0x340);
+    if (prVar7 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    uVar2 = *(undefined4 *)&(pTVar5->extraState).field_0x324;
-    prVar8->m_color = *(undefined4 *)&(pTVar5->extraState).field_0x320;
-    *(undefined4 *)&prVar8->field_0x4 = uVar2;
-    *(red_black_tree_node_base **)&(pTVar5->extraState).field_0x320 = prVar8;
-    puVar1 = &(pTVar5->extraState).field_0x348;
+    uVar2 = *(undefined4 *)&(pTVar4->extraState).field_0x324;
+    prVar7->m_color = *(undefined4 *)&(pTVar4->extraState).field_0x320;
+    *(undefined4 *)&prVar7->field_0x4 = uVar2;
+    *(red_black_tree_node_base **)&(pTVar4->extraState).field_0x320 = prVar7;
+    puVar1 = &(pTVar4->extraState).field_0x348;
     *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
   }
   return;
@@ -1171,63 +1172,63 @@ void __cdecl ScrCmd_TargetMarkerGroupRemoveEntity(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_TargetMarkerGroupSetEntityState(scrContext_t *param_1)
+void __cdecl ScrCmd_TargetMarkerGroupSetEntityState(scrContext_t *scrContext)
 
 {
   undefined1 *puVar1;
   short sVar2;
+  int markerGroupIndex;
   int iVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  TargetMarkerGroup *pTVar6;
+  gentity_s *pgVar4;
+  TargetMarkerGroup *pTVar5;
+  undefined1 *puVar6;
   undefined1 *puVar7;
   undefined1 *puVar8;
   undefined1 *puVar9;
-  undefined1 *puVar10;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  pgVar5 = GScr_GetEntity(1);
-  iVar4 = Scr_GetInt(param_1,2);
-  pTVar6 = G_TargetMarkerGroups_Get(param_1,iVar3);
-  puVar7 = *(undefined1 **)&(pTVar6->entityState).field_0x330;
-  puVar1 = &(pTVar6->entityState).field_0x328;
-  puVar10 = puVar1;
-  if (puVar7 != (undefined1 *)0x0) {
-    puVar8 = puVar7;
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pgVar4 = GScr_GetEntity(1);
+  iVar3 = Scr_GetInt(scrContext,2);
+  pTVar5 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  puVar6 = *(undefined1 **)&(pTVar5->entityState).field_0x330;
+  puVar1 = &(pTVar5->entityState).field_0x328;
+  puVar9 = puVar1;
+  if (puVar6 != (undefined1 *)0x0) {
+    puVar7 = puVar6;
     do {
-      if (*(short *)(puVar8 + 0x20) < (pgVar5->s).number) {
-        puVar9 = *(undefined1 **)(puVar8 + 0x18);
+      if (*(short *)(puVar7 + 0x20) < (pgVar4->s).number) {
+        puVar8 = *(undefined1 **)(puVar7 + 0x18);
       }
       else {
-        puVar9 = *(undefined1 **)(puVar8 + 0x10);
-        puVar10 = puVar8;
+        puVar8 = *(undefined1 **)(puVar7 + 0x10);
+        puVar9 = puVar7;
       }
-      puVar8 = puVar9;
-    } while (puVar9 != (undefined1 *)0x0);
+      puVar7 = puVar8;
+    } while (puVar8 != (undefined1 *)0x0);
   }
-  if ((puVar10 != puVar1) && (sVar2 = (pgVar5->s).number, *(short *)(puVar10 + 0x20) <= sVar2)) {
-    puVar10 = puVar1;
-    if (puVar7 != (undefined1 *)0x0) {
+  if ((puVar9 != puVar1) && (sVar2 = (pgVar4->s).number, *(short *)(puVar9 + 0x20) <= sVar2)) {
+    puVar9 = puVar1;
+    if (puVar6 != (undefined1 *)0x0) {
       do {
-        if (*(short *)(puVar7 + 0x20) < sVar2) {
-          puVar8 = *(undefined1 **)(puVar7 + 0x18);
+        if (*(short *)(puVar6 + 0x20) < sVar2) {
+          puVar7 = *(undefined1 **)(puVar6 + 0x18);
         }
         else {
-          puVar8 = *(undefined1 **)(puVar7 + 0x10);
-          puVar10 = puVar7;
+          puVar7 = *(undefined1 **)(puVar6 + 0x10);
+          puVar9 = puVar6;
         }
-        puVar7 = puVar8;
-      } while (puVar8 != (undefined1 *)0x0);
-      if ((puVar10 != puVar1) && (sVar2 < *(short *)(puVar10 + 0x20))) {
-        puVar10 = puVar1;
+        puVar6 = puVar7;
+      } while (puVar7 != (undefined1 *)0x0);
+      if ((puVar9 != puVar1) && (sVar2 < *(short *)(puVar9 + 0x20))) {
+        puVar9 = puVar1;
       }
     }
-    if (puVar10 == (undefined1 *)0x0) {
+    if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    puVar10[0x22] = iVar4 != 0;
+    puVar9[0x22] = iVar3 != 0;
   }
   return;
 }
@@ -1254,66 +1255,66 @@ void __cdecl ScrCmd_TargetMarkerGroupSetEntityState(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_TargetMarkerGroupSetExtraState(scrContext_t *param_1)
+void __cdecl ScrCmd_TargetMarkerGroupSetExtraState(scrContext_t *scrContext)
 
 {
   undefined1 *puVar1;
+  int markerGroupIndex;
   int iVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  TargetMarkerGroup *pTVar5;
+  gentity_s *pgVar3;
+  TargetMarkerGroup *pTVar4;
+  undefined1 *puVar5;
   undefined1 *puVar6;
   undefined1 *puVar7;
   undefined1 *puVar8;
-  undefined1 *puVar9;
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pgVar4 = GScr_GetEntity(1);
-  iVar3 = Scr_GetInt(param_1,2);
-  pTVar5 = G_TargetMarkerGroups_Get(param_1,iVar2);
-  puVar6 = *(undefined1 **)&(pTVar5->extraState).field_0x330;
-  puVar1 = &(pTVar5->extraState).field_0x328;
-  puVar9 = puVar1;
-  if (puVar6 != (undefined1 *)0x0) {
-    puVar7 = puVar6;
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pgVar3 = GScr_GetEntity(1);
+  iVar2 = Scr_GetInt(scrContext,2);
+  pTVar4 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  puVar5 = *(undefined1 **)&(pTVar4->extraState).field_0x330;
+  puVar1 = &(pTVar4->extraState).field_0x328;
+  puVar8 = puVar1;
+  if (puVar5 != (undefined1 *)0x0) {
+    puVar6 = puVar5;
     do {
-      if (*(short *)(puVar7 + 0x20) < (pgVar4->s).number) {
-        puVar8 = *(undefined1 **)(puVar7 + 0x18);
+      if (*(short *)(puVar6 + 0x20) < (pgVar3->s).number) {
+        puVar7 = *(undefined1 **)(puVar6 + 0x18);
       }
       else {
-        puVar8 = *(undefined1 **)(puVar7 + 0x10);
-        puVar9 = puVar7;
+        puVar7 = *(undefined1 **)(puVar6 + 0x10);
+        puVar8 = puVar6;
       }
-      puVar7 = puVar8;
-    } while (puVar8 != (undefined1 *)0x0);
+      puVar6 = puVar7;
+    } while (puVar7 != (undefined1 *)0x0);
   }
-  if (puVar9 != puVar1) {
-    if ((pgVar4->s).number < *(short *)(puVar9 + 0x20)) {
-      puVar9 = puVar1;
+  if (puVar8 != puVar1) {
+    if ((pgVar3->s).number < *(short *)(puVar8 + 0x20)) {
+      puVar8 = puVar1;
     }
-    if (puVar9 != puVar1) {
-      puVar9 = puVar1;
-      if (puVar6 != (undefined1 *)0x0) {
+    if (puVar8 != puVar1) {
+      puVar8 = puVar1;
+      if (puVar5 != (undefined1 *)0x0) {
         do {
-          if (*(short *)(puVar6 + 0x20) < (pgVar4->s).number) {
-            puVar7 = *(undefined1 **)(puVar6 + 0x18);
+          if (*(short *)(puVar5 + 0x20) < (pgVar3->s).number) {
+            puVar6 = *(undefined1 **)(puVar5 + 0x18);
           }
           else {
-            puVar7 = *(undefined1 **)(puVar6 + 0x10);
-            puVar9 = puVar6;
+            puVar6 = *(undefined1 **)(puVar5 + 0x10);
+            puVar8 = puVar5;
           }
-          puVar6 = puVar7;
-        } while (puVar7 != (undefined1 *)0x0);
+          puVar5 = puVar6;
+        } while (puVar6 != (undefined1 *)0x0);
       }
-      if ((puVar9 != puVar1) && ((pgVar4->s).number < *(short *)(puVar9 + 0x20))) {
-        puVar9 = puVar1;
+      if ((puVar8 != puVar1) && ((pgVar3->s).number < *(short *)(puVar8 + 0x20))) {
+        puVar8 = puVar1;
       }
-      if (puVar9 == (undefined1 *)0x0) {
+      if (puVar8 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      puVar9[0x22] = iVar3 != 0;
+      puVar8[0x22] = iVar2 != 0;
     }
   }
   return;
@@ -1341,20 +1342,20 @@ void __cdecl ScrCmd_TargetMarkerGroupSetExtraState(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_AddClientToTargetMarkerGroupMask(scrContext_t *param_1)
+void __cdecl ScrCmd_AddClientToTargetMarkerGroupMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  TargetMarkerGroup *pTVar2;
-  gentity_s *pgVar3;
+  int markerGroupIndex;
+  TargetMarkerGroup *pTVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pTVar2 = G_TargetMarkerGroups_Get(param_1,iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_5220,param_1,"Entity must be a player or a bot.");
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pTVar1 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_5220,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_AddClient(&pTVar2->visData,(pgVar3->s).clientNum);
+  G_PlayerMask_AddClient(&pTVar1->visData,(pgVar2->s).clientNum);
   return;
 }
 
@@ -1370,27 +1371,27 @@ void __cdecl ScrCmd_AddClientToTargetMarkerGroupMask(scrContext_t *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_AddTeamToTargetMarkerGroupMask(scrContext_t *param_1)
+void __cdecl ScrCmd_AddTeamToTargetMarkerGroupMask(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  TargetMarkerGroup *pTVar4;
-  char *pcVar5;
+  int markerGroupIndex;
+  scr_string_t team;
+  TargetMarkerGroup *pTVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pTVar4 = G_TargetMarkerGroups_Get(param_1,iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pTVar2 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_5221,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_5221,scrContext,error);
     return;
   }
-  G_PlayerMask_AddTeam(&pTVar4->visData,local_res10[0]);
+  G_PlayerMask_AddTeam(&pTVar2->visData,local_res10[0]);
   return;
 }
 
@@ -1416,20 +1417,20 @@ void __cdecl ScrCmd_AddTeamToTargetMarkerGroupMask(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ScrCmd_RemoveClientFromTargetMarkerGroupMask(scrContext_t *param_1)
+void __cdecl ScrCmd_RemoveClientFromTargetMarkerGroupMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  TargetMarkerGroup *pTVar2;
-  gentity_s *pgVar3;
+  int markerGroupIndex;
+  TargetMarkerGroup *pTVar1;
+  gentity_s *pgVar2;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pTVar2 = G_TargetMarkerGroups_Get(param_1,iVar1);
-  pgVar3 = GScr_GetEntity(1);
-  if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0)) {
-    Scr_Error(COM_ERR_5222,param_1,"Entity must be a player or a bot.");
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pTVar1 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  pgVar2 = GScr_GetEntity(1);
+  if ((pgVar2->client == (gclient_s *)0x0) && (pgVar2->agent == (gagent_s *)0x0)) {
+    Scr_Error(COM_ERR_5222,scrContext,"Entity must be a player or a bot.");
   }
-  G_PlayerMask_RemoveClient(&pTVar2->visData,(pgVar3->s).clientNum);
+  G_PlayerMask_RemoveClient(&pTVar1->visData,(pgVar2->s).clientNum);
   return;
 }
 
@@ -1445,27 +1446,27 @@ void __cdecl ScrCmd_RemoveClientFromTargetMarkerGroupMask(scrContext_t *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScrCmd_RemoveTeamFromTargetMarkerGroupMask(scrContext_t *param_1)
+void __cdecl ScrCmd_RemoveTeamFromTargetMarkerGroupMask(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
-  scr_string_t sVar3;
-  TargetMarkerGroup *pTVar4;
-  char *pcVar5;
+  int markerGroupIndex;
+  scr_string_t team;
+  TargetMarkerGroup *pTVar2;
+  char *error;
   team_t local_res10 [8];
   
-  iVar2 = Scr_GetInt(param_1,0);
-  pTVar4 = G_TargetMarkerGroups_Get(param_1,iVar2);
-  sVar3 = Scr_GetConstString(param_1,1);
-  bVar1 = Com_Teams_TeamFromString(sVar3,local_res10);
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pTVar2 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  team = Scr_GetConstString(scrContext,1);
+  bVar1 = Com_Teams_TeamFromString(team,local_res10);
   if (!bVar1) {
-    SL_ConvertToString(sVar3);
-    pcVar5 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_5223,param_1,pcVar5);
+    SL_ConvertToString(team);
+    error = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_5223,scrContext,error);
     return;
   }
-  G_PlayerMask_RemoveTeam(&pTVar4->visData,local_res10[0]);
+  G_PlayerMask_RemoveTeam(&pTVar2->visData,local_res10[0]);
   return;
 }
 
@@ -1480,15 +1481,15 @@ void __cdecl ScrCmd_RemoveTeamFromTargetMarkerGroupMask(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl ScrCmd_ShowTargetMarkerGroupToPlayersInMask(scrContext_t *param_1)
+void __cdecl ScrCmd_ShowTargetMarkerGroupToPlayersInMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  TargetMarkerGroup *pTVar2;
+  int markerGroupIndex;
+  TargetMarkerGroup *pTVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pTVar2 = G_TargetMarkerGroups_Get(param_1,iVar1);
-  G_PlayerMask_SetInverted(&pTVar2->visData,false);
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pTVar1 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  G_PlayerMask_SetInverted(&pTVar1->visData,false);
   return;
 }
 
@@ -1503,15 +1504,15 @@ void __cdecl ScrCmd_ShowTargetMarkerGroupToPlayersInMask(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl ScrCmd_HideTargetMarkerGroupFromPlayersInMask(scrContext_t *param_1)
+void __cdecl ScrCmd_HideTargetMarkerGroupFromPlayersInMask(scrContext_t *scrContext)
 
 {
-  int iVar1;
-  TargetMarkerGroup *pTVar2;
+  int markerGroupIndex;
+  TargetMarkerGroup *pTVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
-  pTVar2 = G_TargetMarkerGroups_Get(param_1,iVar1);
-  G_PlayerMask_SetInverted(&pTVar2->visData,true);
+  markerGroupIndex = Scr_GetInt(scrContext,0);
+  pTVar1 = G_TargetMarkerGroups_Get(scrContext,markerGroupIndex);
+  G_PlayerMask_SetInverted(&pTVar1->visData,true);
   return;
 }
 
@@ -1523,19 +1524,19 @@ red_black_tree_iterator<short,ntl::red_black_tree_node<ntl::pair<short,bool>_>,n
 ntl::
 red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
 ::insert_node(red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
-              *this,red_black_tree_node_base *param_1,pair<short,bool> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<short,bool> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
   undefined4 uVar2;
-  red_black_tree_node_base *prVar3;
+  red_black_tree_node_base *p_node;
   undefined7 in_register_00000089;
   char in_stack_00000030;
   uint uStack_44;
   undefined4 uStack_24;
   
-  if (param_2 == (pair<short,bool> *)0x0) {
+  if (r_element == (pair<short,bool> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1553,37 +1554,38 @@ red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_bl
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar3 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar3;
-  uVar2 = *(undefined4 *)CONCAT71(in_register_00000089,param_3);
-  *(ulonglong *)prVar3 = (ulonglong)uStack_44 << 0x20;
-  prVar3->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar3->mp_left = (red_black_tree_node_base *)0x0;
-  prVar3->mp_right = (red_black_tree_node_base *)0x0;
-  *(ulonglong *)(prVar3 + 1) = CONCAT44(uStack_24,uVar2);
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar3;
-    (this->m_endNodeBase).mp_parent = prVar3;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = *(undefined4 *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  *(ulonglong *)(p_node + 1) = CONCAT44(uStack_24,uVar2);
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || (*(short *)CONCAT71(in_register_00000089,param_3) < param_2[8].first)))) {
-      *(red_black_tree_node_base **)(param_2 + 4) = prVar3;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar3;
+       ((hintInsertLessElement ||
+        (*(short *)CONCAT71(in_register_00000089,hintElementLessInsert) < r_element[8].first)))) {
+      *(red_black_tree_node_base **)(r_element + 4) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_140a63573;
     }
-    *(red_black_tree_node_base **)(param_2 + 6) = prVar3;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_140a63573;
+    *(red_black_tree_node_base **)(r_element + 6) = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_140a63573;
   }
-  (this->m_endNodeBase).mp_right = prVar3;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_140a63573:
-  red_black_tree_node_base::rebalance(prVar3,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar3;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<short,ntl::red_black_tree_node<ntl::pair<short,bool>_>,ntl::pair<short,bool>_*,ntl::pair<short,bool>_&>
-          )(red_black_tree_node<ntl::pair<short,bool>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<short,bool>_> *)p_insert;
 }
 
 
@@ -1593,17 +1595,17 @@ void __thiscall
 ntl::
 red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
 ::erase_tree(red_black_tree<short,ntl::pair<short,bool>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<short,bool>_>,20,8>,ntl::return_pair_first<short,bool>,ntl::less<short,short>_>
-             *this,red_black_tree_node<ntl::pair<short,bool>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<short,bool>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<short,bool>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<short,bool>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<short,bool>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<short,bool>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<short,bool>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<short,bool>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<short,bool>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

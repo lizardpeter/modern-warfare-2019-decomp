@@ -6,7 +6,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_SelectTarget(LocalClientNum_t param_1,eTargetSelection param_2)
+bool __cdecl ATClient_SelectTarget(LocalClientNum_t localClientNum,eTargetSelection selection)
 
 {
   dvar_t *pdVar1;
@@ -20,7 +20,7 @@ bool __cdecl ATClient_SelectTarget(LocalClientNum_t param_1,eTargetSelection par
   
   pdVar1 = DVARFLT_ATClient_ChanceHuntRandomEnemy;
   iVar4 = -1;
-  if (param_2 == eTargetSelection_Roll) {
+  if (selection == eTargetSelection_Roll) {
     if (DVARFLT_ATClient_ChanceHuntRandomEnemy == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -44,18 +44,18 @@ bool __cdecl ATClient_SelectTarget(LocalClientNum_t param_1,eTargetSelection par
     iVar3 = rand();
     if ((float)iVar3 * 3.051851e-05 <= fVar8) {
 LAB_140230a3c:
-      iVar4 = ATClient_GetRandomEnemy(param_1);
+      iVar4 = ATClient_GetRandomEnemy(localClientNum);
       goto LAB_140230a67;
     }
     if (fVar7 * fVar6 + fVar8 < (float)iVar3 * 3.051851e-05) goto LAB_140230a67;
   }
   else {
-    if (param_2 == eTargetSelection_Random) goto LAB_140230a3c;
-    if (param_2 != eTargetSelection_Closest) goto LAB_140230a67;
+    if (selection == eTargetSelection_Random) goto LAB_140230a3c;
+    if (selection != eTargetSelection_Closest) goto LAB_140230a67;
   }
-  iVar4 = ATClient_GetClosestEnemyToLocalPlayer(param_1);
+  iVar4 = ATClient_GetClosestEnemyToLocalPlayer(localClientNum);
 LAB_140230a67:
-  pAVar5 = ATClient_GetBlackboard(param_1);
+  pAVar5 = ATClient_GetBlackboard(localClientNum);
   pAVar5->targetEnemyClientNum = iVar4;
   return iVar4 != -1;
 }
@@ -80,13 +80,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineHuntEnemyEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineHuntEnemyEnter(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinehuntenemy.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,
@@ -95,7 +95,7 @@ void __cdecl ATClient_StateMachineHuntEnemyEnter(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationMS )\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ATClient_SelectTarget(param_1,eTargetSelection_Roll);
+  bVar2 = ATClient_SelectTarget(localClientNum,eTargetSelection_Roll);
   pdVar1 = DVARINT_ATClient_HuntEnemyDurationMS;
   if (bVar2) {
     if (DVARINT_ATClient_HuntEnemyDurationMS == (dvar_t *)0x0) {
@@ -104,10 +104,10 @@ void __cdecl ATClient_StateMachineHuntEnemyEnter(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ATClient_HuntEnemyDurationMS);
-    s_durationMS[(int)param_1] = (pdVar1->current).integer;
+    s_durationMS[(int)localClientNum] = (pdVar1->current).integer;
     return;
   }
-  s_durationMS[(int)param_1] = 0;
+  s_durationMS[(int)localClientNum] = 0;
   return;
 }
 
@@ -131,7 +131,7 @@ void __cdecl ATClient_StateMachineHuntEnemyEnter(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   trajectory_t_secure *ptVar1;
@@ -152,7 +152,7 @@ void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int p
   
   pdVar2 = DVARBOOL_ATClient_SwitchToClosestEnemyOnDamageReceived;
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinehuntenemy.cpp"
                        ,0x65,ASSERT_TYPE_ASSERT,
@@ -161,7 +161,7 @@ void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int p
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationMS )\n\t%i not in [0, %i)"
                       );
   }
-  s_durationMS[(int)param_1] = s_durationMS[(int)param_1] - param_2;
+  s_durationMS[(int)localClientNum] = s_durationMS[(int)localClientNum] - msec;
   if (pdVar2 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -169,18 +169,19 @@ void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int p
   }
   Dvar_CheckFrontendServerThread(pdVar2);
   if ((pdVar2->current).enabled != false) {
-    pCVar5 = ClActiveClientMP::GetClientMP(param_1);
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
     lVar6 = (**(code **)(pCVar5->_padding_ + 8))(pCVar5);
-    if ((*(char *)(lVar6 + 0x250) != (&DAT_1489b7ffc)[(int)param_1]) &&
-       (iVar3 = *(int *)(lVar6 + 0x254), (&DAT_1489b7ffc)[(int)param_1] = *(char *)(lVar6 + 0x250),
-       iVar3 == 0)) {
+    if ((*(char *)(lVar6 + 0x250) != (&DAT_1489b7ffc)[(int)localClientNum]) &&
+       (iVar3 = *(int *)(lVar6 + 0x254),
+       (&DAT_1489b7ffc)[(int)localClientNum] = *(char *)(lVar6 + 0x250), iVar3 == 0)) {
       Com_Printf(0xe,"Received blood damage %d\n");
-      iVar3 = ATClient_GetClosestEnemyToLocalPlayer(param_1);
-      pAVar7 = ATClient_GetBlackboard(param_1);
+      iVar3 = ATClient_GetClosestEnemyToLocalPlayer(localClientNum);
+      pAVar7 = ATClient_GetBlackboard(localClientNum);
       pAVar7->targetEnemyClientNum = iVar3;
     }
   }
-  s_timeSinceLastInputInMS[(int)param_1] = s_timeSinceLastInputInMS[(int)param_1] + param_2;
+  s_timeSinceLastInputInMS[(int)localClientNum] =
+       s_timeSinceLastInputInMS[(int)localClientNum] + msec;
   pdVar2 = DVARINT_ATClient_MoveToTargetInputDurationMS;
   if (DVARINT_ATClient_MoveToTargetInputDurationMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -188,11 +189,11 @@ void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int p
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_MoveToTargetInputDurationMS);
-  if ((pdVar2->current).integer <= s_timeSinceLastInputInMS[(int)param_1]) {
-    pAVar7 = ATClient_GetBlackboard(param_1);
+  if ((pdVar2->current).integer <= s_timeSinceLastInputInMS[(int)localClientNum]) {
+    pAVar7 = ATClient_GetBlackboard(localClientNum);
     iVar3 = pAVar7->targetEnemyClientNum;
     if (iVar3 != -1) {
-      pCVar5 = ClActiveClientMP::GetClientMP(param_1);
+      pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
       peVar8 = ATClient_GetRemotePlayerEntityState(pCVar5,iVar3);
       if (peVar8 != (entityState_t *)0x0) {
         ptVar1 = &(peVar8->lerp).pos;
@@ -232,10 +233,10 @@ void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int p
         }
         local_58._0_8_ = CONCAT44(fStack_44,local_48);
         local_58.v[2] = local_40;
-        ATClient_WalkTo(param_1,&local_58);
+        ATClient_WalkTo(localClientNum,&local_58);
       }
     }
-    s_timeSinceLastInputInMS[(int)param_1] = 0;
+    s_timeSinceLastInputInMS[(int)localClientNum] = 0;
   }
   return;
 }
@@ -247,14 +248,15 @@ void __cdecl ATClient_StateMachineHuntEnemyUpdate(LocalClientNum_t param_1,int p
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineHuntEnemyTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineHuntEnemyTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
   ATClientBlackboard *pAVar2;
-  clientState_t *pcVar3;
+  clientState_t *clientState;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinehuntenemy.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,
@@ -263,14 +265,15 @@ bool __cdecl ATClient_StateMachineHuntEnemyTransition(LocalClientNum_t param_1,u
                        "localClientNum doesn\'t index ARRAY_COUNT( s_durationMS )\n\t%i not in [0, %i)"
                       );
   }
-  if (0 < s_durationMS[(int)param_1]) {
-    pAVar2 = ATClient_GetBlackboard(param_1);
+  if (0 < s_durationMS[(int)localClientNum]) {
+    pAVar2 = ATClient_GetBlackboard(localClientNum);
     if (pAVar2->targetEnemyClientNum != -1) {
-      pcVar3 = ATClient_GetRemotePlayerClientState(param_1,pAVar2->targetEnemyClientNum);
-      if (pcVar3 != (clientState_t *)0x0) {
-        bVar1 = ATClient_IsClientAlive(pcVar3);
+      clientState = ATClient_GetRemotePlayerClientState(localClientNum,pAVar2->targetEnemyClientNum)
+      ;
+      if (clientState != (clientState_t *)0x0) {
+        bVar1 = ATClient_IsClientAlive(clientState);
         if (bVar1) {
-          bVar1 = ATClient_IsLocalClientSkydiving(param_1);
+          bVar1 = ATClient_IsLocalClientSkydiving(localClientNum);
           if (!bVar1) {
             return false;
           }
@@ -278,9 +281,9 @@ bool __cdecl ATClient_StateMachineHuntEnemyTransition(LocalClientNum_t param_1,u
       }
     }
   }
-  pAVar2 = ATClient_GetBlackboard(param_1);
+  pAVar2 = ATClient_GetBlackboard(localClientNum);
   pAVar2->targetEnemyClientNum = -1;
-  *param_2 = 0;
+  *outNewState = 0;
   return true;
 }
 

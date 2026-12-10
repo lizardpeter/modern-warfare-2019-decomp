@@ -3,8 +3,7 @@
 // 14379DFE0  ctr_start  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/modes/ctr/ctr_start.c:35)
 
 int __cdecl
-ctr_start(int param_1,uchar *param_2,uchar *param_3,int param_4,int param_5,int param_6,
-         symmetric_CTR *param_7)
+ctr_start(int cipher,uchar *IV,uchar *key,int keylen,int num_rounds,int ctr_mode,symmetric_CTR *ctr)
 
 {
   int iVar1;
@@ -13,65 +12,64 @@ ctr_start(int param_1,uchar *param_2,uchar *param_3,int param_4,int param_5,int 
   int iVar4;
   int iVar5;
   
-  iVar1 = cipher_is_valid(param_1);
+  iVar1 = cipher_is_valid(cipher);
   if (iVar1 == 0) {
-    uVar3 = param_6 & 0xff;
-    if ((char)param_6 == '\0') {
-      uVar3 = cipher_descriptor[param_1].block_length;
+    uVar3 = ctr_mode & 0xff;
+    if ((char)ctr_mode == '\0') {
+      uVar3 = cipher_descriptor[cipher].block_length;
     }
-    param_7->ctrlen = uVar3;
-    if (cipher_descriptor[param_1].block_length < (int)uVar3) {
+    ctr->ctrlen = uVar3;
+    if (cipher_descriptor[cipher].block_length < (int)uVar3) {
       iVar1 = 0x10;
     }
     else {
-      if ((param_6 & 0x1000U) != 0) {
-        param_7->ctrlen = cipher_descriptor[param_1].block_length - uVar3;
+      if ((ctr_mode & 0x1000U) != 0) {
+        ctr->ctrlen = cipher_descriptor[cipher].block_length - uVar3;
       }
-      iVar1 = (*cipher_descriptor[param_1].setup)(param_3,param_4,param_5,&param_7->key);
+      iVar1 = (*cipher_descriptor[cipher].setup)(key,keylen,num_rounds,&ctr->key);
       if (iVar1 == 0) {
         iVar4 = 0;
-        iVar1 = cipher_descriptor[param_1].block_length;
+        iVar1 = cipher_descriptor[cipher].block_length;
         iVar5 = 0;
-        param_7->blocklen = iVar1;
-        param_7->cipher = param_1;
-        param_7->padlen = 0;
-        param_7->mode = param_6 & 0x1000U;
+        ctr->blocklen = iVar1;
+        ctr->cipher = cipher;
+        ctr->padlen = 0;
+        ctr->mode = ctr_mode & 0x1000U;
         if (0 < iVar1) {
-          puVar2 = param_7->ctr;
+          puVar2 = ctr->ctr;
           do {
             iVar5 = iVar5 + 1;
-            *puVar2 = puVar2[(longlong)(param_2 + (-0x14 - (longlong)param_7))];
+            *puVar2 = puVar2[(longlong)(IV + (-0x14 - (longlong)ctr))];
             puVar2 = puVar2 + 1;
-            iVar1 = param_7->blocklen;
+            iVar1 = ctr->blocklen;
           } while (iVar5 < iVar1);
         }
-        if ((param_6 & 0x2000U) != 0) {
-          if (param_7->mode == 0) {
-            if (0 < param_7->ctrlen) {
-              puVar2 = param_7->ctr;
+        if ((ctr_mode & 0x2000U) != 0) {
+          if (ctr->mode == 0) {
+            if (0 < ctr->ctrlen) {
+              puVar2 = ctr->ctr;
               do {
                 *puVar2 = *puVar2 + '\x01';
                 if (*puVar2 != '\0') break;
                 iVar4 = iVar4 + 1;
                 puVar2 = puVar2 + 1;
-              } while (iVar4 < param_7->ctrlen);
+              } while (iVar4 < ctr->ctrlen);
             }
           }
           else {
             iVar4 = iVar1 + -1;
-            if (param_7->ctrlen < iVar1) {
-              puVar2 = param_7->ctr + iVar4;
+            if (ctr->ctrlen < iVar1) {
+              puVar2 = ctr->ctr + iVar4;
               do {
                 *puVar2 = *puVar2 + '\x01';
                 if (*puVar2 != '\0') break;
                 iVar4 = iVar4 + -1;
                 puVar2 = puVar2 + -1;
-              } while (param_7->ctrlen <= iVar4);
+              } while (ctr->ctrlen <= iVar4);
             }
           }
         }
-        iVar1 = (*cipher_descriptor[param_7->cipher].ecb_encrypt)
-                          (param_7->ctr,param_7->pad,&param_7->key);
+        iVar1 = (*cipher_descriptor[ctr->cipher].ecb_encrypt)(ctr->ctr,ctr->pad,&ctr->key);
       }
     }
   }

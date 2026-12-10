@@ -40,12 +40,12 @@ bdRejectFriendRequest::bdRejectFriendRequest(bdRejectFriendRequest *this)
 
 bdRejectFriendRequest * __thiscall
 bdRejectFriendRequest::bdRejectFriendRequest
-          (bdRejectFriendRequest *this,char *param_1,bdUserAccountID *param_2)
+          (bdRejectFriendRequest *this,char *context,bdUserAccountID *user)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_user,user);
   return this;
 }
 
@@ -68,10 +68,10 @@ void __thiscall bdRejectFriendRequest::~bdRejectFriendRequest(bdRejectFriendRequ
 
 // 143674440  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdrejectfriendrequest.cpp:31)
 
-void __thiscall bdRejectFriendRequest::setContext(bdRejectFriendRequest *this,char *param_1)
+void __thiscall bdRejectFriendRequest::setContext(bdRejectFriendRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -80,8 +80,8 @@ void __thiscall bdRejectFriendRequest::setContext(bdRejectFriendRequest *this,ch
 
 bool __thiscall
 bdRESTURI::formatPath<char_[10],unsigned___int64,char_[10],unsigned___int64>
-          (bdRESTURI *this,char *param_1,char (*param_2) [10],ulong64 *param_3,char (*param_4) [10],
-          ulong64 *param_5)
+          (bdRESTURI *this,char *formatString,char (*arg0) [10],ulong64 *arg1,char (*arg2) [10],
+          ulong64 *arg3)
 
 {
   bool bVar1;
@@ -90,15 +90,15 @@ bdRESTURI::formatPath<char_[10],unsigned___int64,char_[10],unsigned___int64>
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_5);
+  operator<<(this,*arg3);
   appendNextBlock(this,&local_res10);
   operator<<(this,local_res8);
   appendNextBlock(this,&local_res10);
@@ -120,7 +120,7 @@ bdRESTURI::formatPath<char_[10],unsigned___int64,char_[10],unsigned___int64>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdRejectFriendRequest::setUser(bdRejectFriendRequest *this,bdUserAccountID *param_1)
+void __thiscall bdRejectFriendRequest::setUser(bdRejectFriendRequest *this,bdUserAccountID *user)
 
 {
   undefined1 auStack_a8 [32];
@@ -131,7 +131,7 @@ void __thiscall bdRejectFriendRequest::setUser(bdRejectFriendRequest *this,bdUse
   
   local_88 = 0xfffffffffffffffe;
   local_30._24_8_ = __security_cookie ^ (ulonglong)auStack_a8;
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_78,param_1);
+  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_78,user);
   bdUserAccountID::operator=((bdUserAccountID *)&this->m_user,(bdUserAccountID *)local_78);
   bdReferencable::operator=
             ((bdReferencable *)
@@ -150,8 +150,8 @@ void __thiscall bdRejectFriendRequest::setUser(bdRejectFriendRequest *this,bdUse
 
 bool __thiscall
 bdRESTURI::formatPath<char_[10],unsigned___int64,char_[10],unsigned___int64,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char (*param_2) [10],ulong64 *param_3,char (*param_4) [10],
-          ulong64 *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char (*arg0) [10],ulong64 *arg1,char (*arg2) [10],
+          ulong64 *arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -159,17 +159,17 @@ bdRESTURI::formatPath<char_[10],unsigned___int64,char_[10],unsigned___int64,bdRE
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_5);
+  operator<<(this,*arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -191,7 +191,7 @@ bdRESTURI::formatPath<char_[10],unsigned___int64,char_[10],unsigned___int64,bdRE
 
 bool __thiscall
 bdRejectFriendRequest::restSerializeRequest
-          (bdRejectFriendRequest *this,bdRESTRequestBuilder *param_1)
+          (bdRejectFriendRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -202,13 +202,13 @@ bdRejectFriendRequest::restSerializeRequest
   bdDummyArg local_res18 [8];
   char *local_res20;
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"friends");
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"friends");
   if (bVar1) {
-    bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_DELETE);
+    bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_DELETE);
     if (bVar1) {
-      bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Friends","reject_friend_request");
+      bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Friends","reject_friend_request");
       if (bVar1) {
-        this_00 = bdRESTRequestBuilder::headers(param_1);
+        this_00 = bdRESTRequestBuilder::headers(builder);
         bVar1 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
         if (bVar1) {
           bVar1 = true;
@@ -219,10 +219,10 @@ bdRejectFriendRequest::restSerializeRequest
   }
   bVar1 = false;
 LAB_1436741f1:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_01);
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     local_res20 = "/v1/friends/{account_type}-{user_id}/{account_type}-{user_id}/";
     pbVar3->m_path[0] = '\0';
     pbVar3->m_pathLength = 0;
@@ -248,13 +248,13 @@ LAB_1436741f1:
     }
     bVar1 = bdRESTURI::isOK(pbVar3);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar3,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar2->m_clientID);
         if (bVar1) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar2->m_titleID);
           if (bVar1) {
             return true;

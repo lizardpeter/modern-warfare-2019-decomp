@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -181,32 +181,32 @@ fixed_hash_map<short,TrainCarInfo,9,29,ntl::hash<short>,ntl::equal_to<short>_>
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Train_Init(LocalClientNum_t param_1)
+void __cdecl CG_Train_Init(LocalClientNum_t localClientNum)
 
 {
   undefined8 *puVar1;
   undefined8 *puVar2;
   undefined8 *puVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  puVar3 = (undefined8 *)&s_TrainCarInfoMap[(int)param_1].field_0x170;
+  puVar3 = (undefined8 *)&s_TrainCarInfoMap[(int)localClientNum].field_0x170;
   do {
-    if (puVar3 == (undefined8 *)&s_TrainCarInfoMap[(int)param_1].field_0x258) {
-      *(undefined8 *)&s_TrainCarInfoMap[(int)param_1].field_0x258 = 0;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 0) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 2) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 4) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 6) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 8) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 10) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 0xc) = 0x7ff;
-      *(short *)((longlong)(s_TrainCarEntNums + (int)param_1) + 0xe) = 0x7ff;
+    if (puVar3 == (undefined8 *)&s_TrainCarInfoMap[(int)localClientNum].field_0x258) {
+      *(undefined8 *)&s_TrainCarInfoMap[(int)localClientNum].field_0x258 = 0;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 0) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 2) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 4) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 6) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 8) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 10) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 0xc) = 0x7ff;
+      *(short *)((longlong)(s_TrainCarEntNums + (int)localClientNum) + 0xe) = 0x7ff;
       return;
     }
     puVar2 = (undefined8 *)*puVar3;
@@ -222,8 +222,8 @@ void __cdecl CG_Train_Init(LocalClientNum_t param_1)
                            ,0x5d,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
       puVar1 = (undefined8 *)*puVar2;
-      *puVar2 = *(undefined8 *)&s_TrainCarInfoMap[(int)param_1].field_0x168;
-      *(undefined8 **)&s_TrainCarInfoMap[(int)param_1].field_0x168 = puVar2;
+      *puVar2 = *(undefined8 *)&s_TrainCarInfoMap[(int)localClientNum].field_0x168;
+      *(undefined8 **)&s_TrainCarInfoMap[(int)localClientNum].field_0x168 = puVar2;
       puVar2 = puVar1;
     }
     *puVar3 = puVar3;
@@ -237,21 +237,21 @@ void __cdecl CG_Train_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Train_SnapshotFinishSetNextSnap(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_Train_SnapshotFinishSetNextSnap(LocalClientNum_t localClientNum,int snapshotTime)
 
 {
+  hash_table_node<short,TrainCarInfo> *p_node;
   hash_table_node<short,TrainCarInfo> *phVar1;
-  hash_table_node<short,TrainCarInfo> *phVar2;
-  dvar_t *pdVar3;
-  int *piVar4;
+  dvar_t *pdVar2;
+  int *piVar3;
   hash_table_iterator<ntl::pair<short,TrainCarInfo>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,29>,ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,ntl::internal::hash_table_node<short,TrainCarInfo>,ntl::pair<short,TrainCarInfo>_*,ntl::pair<short,TrainCarInfo>_&>
   local_88;
   hash_table_iterator<ntl::pair<short,TrainCarInfo>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,29>,ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,ntl::internal::hash_table_node<short,TrainCarInfo>,ntl::pair<short,TrainCarInfo>_*,ntl::pair<short,TrainCarInfo>_&>
   local_70 [2];
   hash_table_node<short,TrainCarInfo> *local_30;
   
-  pdVar3 = DVARBOOL_cg_train_killswitch_enabled;
-  if (LOCAL_CLIENT_1 < param_1) {
+  pdVar2 = DVARBOOL_cg_train_killswitch_enabled;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -264,99 +264,99 @@ void __cdecl CG_Train_SnapshotFinishSetNextSnap(LocalClientNum_t param_1,int par
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_train_killswitch_enabled);
-  if ((pdVar3->current).enabled != false) {
+  if ((pdVar2->current).enabled != false) {
     local_88.mp_array =
          (fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,29>
-          *)&s_TrainCarInfoMap[(int)param_1].field_0x170;
+          *)&s_TrainCarInfoMap[(int)localClientNum].field_0x170;
     for (local_88.mp_bucket =
               (intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_> *)
               local_88.mp_array;
         local_88.mp_bucket !=
         (intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_> *)
-        &s_TrainCarInfoMap[(int)param_1].field_0x258;
+        &s_TrainCarInfoMap[(int)localClientNum].field_0x258;
         local_88.mp_bucket =
              (intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_> *)
              &((hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket)->field_0x8) {
-      phVar1 = *(hash_table_node<short,TrainCarInfo> **)local_88.mp_bucket;
-      if (phVar1 != (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket) {
-        phVar2 = (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket;
-        if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+      p_node = *(hash_table_node<short,TrainCarInfo> **)local_88.mp_bucket;
+      if (p_node != (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket) {
+        phVar1 = (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket;
+        if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x131,ASSERT_TYPE_ASSERT,"( p_node )","%s");
         }
         while( true ) {
           while( true ) {
-            if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+            if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
               return;
             }
-            piVar4 = (int *)&phVar1->field_0x1c;
-            if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
-              piVar4 = (int *)&DAT_00000014;
+            piVar3 = (int *)&p_node->field_0x1c;
+            if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
+              piVar3 = (int *)&DAT_00000014;
             }
-            local_88.mp_node = phVar1;
-            if (*piVar4 != param_2) break;
-            if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+            local_88.mp_node = p_node;
+            if (*piVar3 != snapshotTime) break;
+            if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                  ,0x7f,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            local_88.mp_node = *(hash_table_node<short,TrainCarInfo> **)phVar1;
-            if (phVar2 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+            local_88.mp_node = *(hash_table_node<short,TrainCarInfo> **)p_node;
+            if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                  ,0x82,ASSERT_TYPE_ASSERT,"( mp_bucket )","%s");
             }
-            if (*(hash_table_node<short,TrainCarInfo> **)phVar2 == phVar2) {
+            if (*(hash_table_node<short,TrainCarInfo> **)phVar1 == phVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                  ,0x83,ASSERT_TYPE_ASSERT,"( mp_bucket->empty() == false )","%s");
             }
-            phVar1 = local_88.mp_node;
-            if (local_88.mp_node == phVar2) {
+            p_node = local_88.mp_node;
+            if (local_88.mp_node == phVar1) {
               ntl::internal::
               hash_table_iterator<ntl::pair<short,TrainCarInfo>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,29>,ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,ntl::internal::hash_table_node<short,TrainCarInfo>,ntl::pair<short,TrainCarInfo>_*,ntl::pair<short,TrainCarInfo>_&>
               ::set_next_used_bucket(&local_88);
-              phVar1 = local_88.mp_node;
-              phVar2 = (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket;
+              p_node = local_88.mp_node;
+              phVar1 = (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket;
             }
           }
-          if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+          if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          piVar4 = (int *)&phVar1->field_0x18;
-          if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
-            piVar4 = (int *)&DAT_00000010;
+          piVar3 = (int *)&p_node->field_0x18;
+          if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
+            piVar3 = (int *)&DAT_00000010;
           }
-          if (-1 < *piVar4) {
-            if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+          if (-1 < *piVar3) {
+            if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                  ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            piVar4 = (int *)&phVar1->field_0x18;
-            if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
-              piVar4 = (int *)&DAT_00000010;
+            piVar3 = (int *)&p_node->field_0x18;
+            if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
+              piVar3 = (int *)&DAT_00000010;
             }
-            s_TrainCarEntNums[(int)param_1][*piVar4] = 0x7ff;
+            s_TrainCarEntNums[(int)localClientNum][*piVar3] = 0x7ff;
           }
           local_30 = (hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket;
-          if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+          if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table.h"
                                ,0xc9,ASSERT_TYPE_ASSERT,"( it != end() )","%s");
           }
           local_70[0].mp_array = local_88.mp_array;
           local_70[0].mp_bucket = local_88.mp_bucket;
-          if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
-            local_70[0].mp_node = phVar1;
+          if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
+            local_70[0].mp_node = p_node;
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                ,0x91,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          local_70[0].mp_node = *(hash_table_node<short,TrainCarInfo> **)phVar1;
+          local_70[0].mp_node = *(hash_table_node<short,TrainCarInfo> **)p_node;
           if ((hash_table_node<short,TrainCarInfo> *)local_88.mp_bucket ==
               (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -374,24 +374,25 @@ void __cdecl CG_Train_SnapshotFinishSetNextSnap(LocalClientNum_t param_1,int par
             hash_table_iterator<ntl::pair<short,TrainCarInfo>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,29>,ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>,ntl::internal::hash_table_node<short,TrainCarInfo>,ntl::pair<short,TrainCarInfo>_*,ntl::pair<short,TrainCarInfo>_&>
             ::set_next_used_bucket(local_70);
           }
-          if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) break;
+          if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) break;
           ntl::internal::slist_head_base<ntl::internal::hash_table_node<short,TrainCarInfo>_>::
           remove((slist_head_base<ntl::internal::hash_table_node<short,TrainCarInfo>_> *)local_30,
-                 phVar1);
-          *(undefined8 *)phVar1 = 0;
-          if (phVar1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+                 p_node);
+          *(undefined8 *)p_node = 0;
+          if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
           }
-          *(undefined8 *)phVar1 = *(undefined8 *)&s_TrainCarInfoMap[(int)param_1].field_0x168;
-          *(hash_table_node<short,TrainCarInfo> **)&s_TrainCarInfoMap[(int)param_1].field_0x168 =
-               phVar1;
-          *(longlong *)&s_TrainCarInfoMap[(int)param_1].field_0x258 =
-               *(longlong *)&s_TrainCarInfoMap[(int)param_1].field_0x258 + -1;
+          *(undefined8 *)p_node = *(undefined8 *)&s_TrainCarInfoMap[(int)localClientNum].field_0x168
+          ;
+          *(hash_table_node<short,TrainCarInfo> **)
+           &s_TrainCarInfoMap[(int)localClientNum].field_0x168 = p_node;
+          *(longlong *)&s_TrainCarInfoMap[(int)localClientNum].field_0x258 =
+               *(longlong *)&s_TrainCarInfoMap[(int)localClientNum].field_0x258 + -1;
           local_88.mp_array = local_70[0].mp_array;
-          phVar1 = local_70[0].mp_node;
-          phVar2 = (hash_table_node<short,TrainCarInfo> *)local_70[0].mp_bucket;
+          p_node = local_70[0].mp_node;
+          phVar1 = (hash_table_node<short,TrainCarInfo> *)local_70[0].mp_bucket;
           local_88.mp_bucket = local_70[0].mp_bucket;
         }
                     /* WARNING: Subroutine does not return */
@@ -416,7 +417,8 @@ void __cdecl CG_Train_SnapshotFinishSetNextSnap(LocalClientNum_t param_1,int par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_Train_EvalSnapshotEnt(LocalClientNum_t param_1,centity_t *param_2,int param_3)
+void __cdecl
+CG_Train_EvalSnapshotEnt(LocalClientNum_t localClientNum,centity_t *cent,int snapshotTime)
 
 {
   longlong *plVar1;
@@ -427,13 +429,13 @@ void __cdecl CG_Train_EvalSnapshotEnt(LocalClientNum_t param_1,centity_t *param_
   dvar_t *pdVar6;
   int iVar7;
   int iVar8;
-  char *pcVar9;
-  longlong lVar10;
-  undefined8 *puVar11;
-  ulonglong uVar12;
-  longlong lVar13;
+  char *s1;
+  longlong lVar9;
+  undefined8 *puVar10;
+  ulonglong uVar11;
+  longlong lVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
   undefined1 auStackY_d8 [32];
   bool local_98 [8];
   undefined8 local_90;
@@ -453,15 +455,15 @@ void __cdecl CG_Train_EvalSnapshotEnt(LocalClientNum_t param_1,centity_t *param_
   
   pdVar6 = DVARBOOL_cg_train_killswitch_enabled;
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  lVar13 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar12 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -472,54 +474,54 @@ void __cdecl CG_Train_EvalSnapshotEnt(LocalClientNum_t param_1,centity_t *param_
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_train_killswitch_enabled);
-  if ((((pdVar6->current).enabled != false) && ((param_2->nextState).eType == ET_SCRIPTMOVER)) &&
-     (((param_2->nextState).staticState.vehiclePlayer.playerIndex & 0x20) != 0)) {
-    sVar2 = (param_2->nextState).number;
+  if ((((pdVar6->current).enabled != false) && ((cent->nextState).eType == ET_SCRIPTMOVER)) &&
+     (((cent->nextState).staticState.vehiclePlayer.playerIndex & 0x20) != 0)) {
+    sVar2 = (cent->nextState).number;
     local_98[0] = false;
-    pcVar9 = CG_EntityMP_GetFirstModelName(param_1,param_2,local_98);
-    if ((pcVar9 != (char *)0x0) && (*pcVar9 != '\0')) {
-      local_78 = lVar13 * 0x268;
-      uVar15 = CONCAT44(0,(int)sVar2);
+    s1 = CG_EntityMP_GetFirstModelName(localClientNum,cent,local_98);
+    if ((s1 != (char *)0x0) && (*s1 != '\0')) {
+      local_78 = lVar12 * 0x268;
+      uVar14 = CONCAT44(0,(int)sVar2);
       auVar5._8_8_ = 0;
-      auVar5._0_8_ = uVar15;
-      lVar10 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar5,8);
-      uVar15 = uVar15 + (((ulonglong)(uint)(int)sVar2 - lVar10 >> 1) + lVar10 >> 4) * -0x1d;
-      local_70 = lVar13;
-      if (0x1c < uVar15) {
+      auVar5._0_8_ = uVar14;
+      lVar9 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar5,8);
+      uVar14 = uVar14 + (((ulonglong)(uint)(int)sVar2 - lVar9 >> 1) + lVar9 >> 4) * -0x1d;
+      local_70 = lVar12;
+      if (0x1c < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      for (puVar11 = *(undefined8 **)(local_78 + 0x148c4fff0 + uVar15 * 8);
-          puVar11 != (undefined8 *)(local_78 + 0x148c4fff0 + uVar15 * 8);
-          puVar11 = (undefined8 *)*puVar11) {
-        if (puVar11 == (undefined8 *)0x0) {
+      for (puVar10 = *(undefined8 **)(local_78 + 0x148c4fff0 + uVar14 * 8);
+          puVar10 != (undefined8 *)(local_78 + 0x148c4fff0 + uVar14 * 8);
+          puVar10 = (undefined8 *)*puVar10) {
+        if (puVar10 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                              ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(short *)(puVar11 + 1) == sVar2) goto LAB_1403ef0f8;
+        if (*(short *)(puVar10 + 1) == sVar2) goto LAB_1403ef0f8;
       }
-      puVar11 = (undefined8 *)0x0;
+      puVar10 = (undefined8 *)0x0;
 LAB_1403ef0f8:
-      if (puVar11 == (undefined8 *)0x0) {
-        uVar14 = 0xffffffff;
-        uVar12 = 0;
+      if (puVar10 == (undefined8 *)0x0) {
+        uVar13 = 0xffffffff;
+        uVar11 = 0;
         do {
-          iVar7 = I_strcmp(TRAIN_MODEL_NAMES[uVar12],pcVar9);
+          iVar7 = I_strcmp(TRAIN_MODEL_NAMES[uVar11],s1);
           if (iVar7 == 0) {
-            uVar14 = uVar12 & 0xffffffff;
+            uVar13 = uVar11 & 0xffffffff;
           }
-          uVar12 = uVar12 + 1;
-        } while (uVar12 < 8);
-        iVar7 = (int)uVar14;
+          uVar11 = uVar11 + 1;
+        } while (uVar11 < 8);
+        iVar7 = (int)uVar13;
         if (iVar7 == -1) {
-          uVar12 = 0;
+          uVar11 = 0;
           do {
-            iVar8 = I_strcmp(*(char **)((longlong)IGNORED_TRAIN_MODEL_NAMES + uVar12),pcVar9);
+            iVar8 = I_strcmp(*(char **)((longlong)IGNORED_TRAIN_MODEL_NAMES + uVar11),s1);
             if (iVar8 == 0) goto LAB_1403ef19f;
-            uVar12 = uVar12 + 8;
-          } while (uVar12 < 8);
+            uVar11 = uVar11 + 8;
+          } while (uVar11 < 8);
         }
         else if (-1 < iVar7) {
 LAB_1403ef19f:
@@ -530,8 +532,8 @@ LAB_1403ef19f:
                                "( s_TrainCarInfoMap[localClientNum].size() < MAX_TRACKED_TRAIN_ENTS )"
                                ,"Received more entities with train cars than expected.");
           }
-          lStack_88 = uVar14 << 0x20;
-          local_80 = (ulonglong)(uint)param_3;
+          lStack_88 = uVar13 << 0x20;
+          local_80 = (ulonglong)(uint)snapshotTime;
           local_90 = 0;
           uStack_64 = 0;
           uStack_60 = 0;
@@ -539,14 +541,14 @@ LAB_1403ef19f:
           uStack_50 = 0;
           local_68 = sVar2;
           iStack_58 = iVar7;
-          iStack_54 = param_3;
-          if (0x1c < uVar15) {
+          iStack_54 = snapshotTime;
+          if (0x1c < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          plVar1 = (longlong *)(local_78 + 0x148c4fff0 + uVar15 * 8);
-          for (plVar3 = *(longlong **)(local_78 + 0x148c4fff0 + uVar15 * 8); plVar3 != plVar1;
+          plVar1 = (longlong *)(local_78 + 0x148c4fff0 + uVar14 * 8);
+          for (plVar3 = *(longlong **)(local_78 + 0x148c4fff0 + uVar14 * 8); plVar3 != plVar1;
               plVar3 = (longlong *)*plVar3) {
             if (plVar3 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -572,7 +574,7 @@ LAB_1403ef19f:
           *plVar3 = *plVar4;
           plVar4[1] = (ulonglong)CONCAT22(uStack_66,sVar2);
           plVar4[2] = 0;
-          plVar4[3] = CONCAT44(param_3,iVar7);
+          plVar4[3] = CONCAT44(snapshotTime,iVar7);
           *plVar4 = 0;
           *(undefined4 *)(plVar4 + 4) = 0;
           *plVar4 = *plVar1;
@@ -591,7 +593,7 @@ LAB_1403ef3b8:
                            ASSERT_TYPE_ASSERT,"( foundInIgnoredList || (trainCarIndex >= 0) )",
                            "Unknown train model \'%s\' used in entity %u.");
       }
-      *(int *)((longlong)puVar11 + 0x1c) = param_3;
+      *(int *)((longlong)puVar10 + 0x1c) = snapshotTime;
     }
   }
   return;
@@ -603,14 +605,14 @@ LAB_1403ef3b8:
 void __thiscall
 ntl::internal::slist_head_base<ntl::internal::hash_table_node<short,TrainCarInfo>_>::remove
           (slist_head_base<ntl::internal::hash_table_node<short,TrainCarInfo>_> *this,
-          hash_table_node<short,TrainCarInfo> *param_1)
+          hash_table_node<short,TrainCarInfo> *p_node)
 
 {
   hash_table_node<short,TrainCarInfo> *phVar1;
   hash_table_node<short,TrainCarInfo> *phVar2;
   hash_table_node<short,TrainCarInfo> *phVar3;
   
-  if (param_1 == (hash_table_node<short,TrainCarInfo> *)0x0) {
+  if (p_node == (hash_table_node<short,TrainCarInfo> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0x8a,
                        ASSERT_TYPE_ASSERT,"( p_node )","%s");
@@ -630,12 +632,12 @@ ntl::internal::slist_head_base<ntl::internal::hash_table_node<short,TrainCarInfo
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0x98
                          ,ASSERT_TYPE_ASSERT,"( 0 )","Node does not exist in this list");
     }
-    if (phVar1 == param_1) break;
+    if (phVar1 == p_node) break;
     phVar3 = (hash_table_node<short,TrainCarInfo> *)((slist_node_base *)&phVar1->field_0x0)->mp_next
     ;
     phVar2 = phVar1;
   }
-  ((slist_node_base *)&phVar2->field_0x0)->mp_next = *(slist_node_base **)param_1;
+  ((slist_node_base *)&phVar2->field_0x0)->mp_next = *(slist_node_base **)p_node;
   return;
 }
 
@@ -650,7 +652,7 @@ ntl::internal::slist_head_base<ntl::internal::hash_table_node<short,TrainCarInfo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-short __cdecl CG_Train_GetParent(LocalClientNum_t param_1,centity_t *param_2)
+short __cdecl CG_Train_GetParent(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   undefined8 *puVar1;
@@ -662,19 +664,19 @@ short __cdecl CG_Train_GetParent(LocalClientNum_t param_1,centity_t *param_2)
   undefined8 *puVar7;
   
   pdVar4 = DVARBOOL_cg_train_killswitch_enabled;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->nextState).eType != ET_SCRIPTMOVER) {
+  if ((cent->nextState).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_SCRIPTMOVER)","%s");
@@ -686,8 +688,8 @@ short __cdecl CG_Train_GetParent(LocalClientNum_t param_1,centity_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_train_killswitch_enabled);
   if (((pdVar4->current).enabled != false) &&
-     (((param_2->nextState).staticState.vehiclePlayer.playerIndex & 0x20) != 0)) {
-    uVar6 = CONCAT44(0,(int)(param_2->nextState).number);
+     (((cent->nextState).staticState.vehiclePlayer.playerIndex & 0x20) != 0)) {
+    uVar6 = CONCAT44(0,(int)(cent->nextState).number);
     auVar3._8_8_ = 0;
     auVar3._0_8_ = uVar6;
     lVar5 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar3,8);
@@ -697,14 +699,14 @@ short __cdecl CG_Train_GetParent(LocalClientNum_t param_1,centity_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar1 = (undefined8 *)((longlong)(int)param_1 * 0x268 + 0x148c4fff0 + uVar6 * 8);
+    puVar1 = (undefined8 *)((longlong)(int)localClientNum * 0x268 + 0x148c4fff0 + uVar6 * 8);
     for (puVar7 = (undefined8 *)*puVar1; puVar7 != puVar1; puVar7 = (undefined8 *)*puVar7) {
       if (puVar7 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (*(short *)(puVar7 + 1) == (param_2->nextState).number) goto LAB_1403ef776;
+      if (*(short *)(puVar7 + 1) == (cent->nextState).number) goto LAB_1403ef776;
     }
     puVar7 = (undefined8 *)0x0;
 LAB_1403ef776:
@@ -713,7 +715,7 @@ LAB_1403ef776:
       if (0 < iVar2) {
         if (iVar2 - 1U < 8) {
           return *(short *)(&s_TrainCarInfoMap[1].field_0x266 +
-                           ((longlong)iVar2 + (longlong)(int)param_1 * 8) * 2);
+                           ((longlong)iVar2 + (longlong)(int)localClientNum * 8) * 2);
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xdc,
@@ -832,7 +834,7 @@ hash_table_iterator<ntl::pair<short,TrainCarInfo>,ntl::fixed_array<ntl::intrusiv
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Train_PreRender(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Train_PreRender(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   undefined8 *puVar1;
@@ -846,8 +848,8 @@ void __cdecl CG_Train_PreRender(LocalClientNum_t param_1,centity_t *param_2)
   ulonglong uVar9;
   undefined8 *puVar10;
   uint uVar11;
-  DObj *pDVar12;
-  vec3_t *pvVar13;
+  DObj *obj;
+  vec3_t *out;
   undefined1 auStackY_f8 [32];
   byte local_b8 [4];
   int local_b4;
@@ -858,19 +860,19 @@ void __cdecl CG_Train_PreRender(LocalClientNum_t param_1,centity_t *param_2)
   
   pdVar3 = DVARBOOL_cg_train_killswitch_enabled;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
@@ -882,7 +884,7 @@ void __cdecl CG_Train_PreRender(LocalClientNum_t param_1,centity_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_train_killswitch_enabled);
   if ((pdVar3->current).enabled != false) {
-    uVar9 = CONCAT44(0,(int)(param_2->nextState).number);
+    uVar9 = CONCAT44(0,(int)(cent->nextState).number);
     auVar2._8_8_ = 0;
     auVar2._0_8_ = uVar9;
     lVar8 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar2,8);
@@ -892,23 +894,23 @@ void __cdecl CG_Train_PreRender(LocalClientNum_t param_1,centity_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    puVar1 = (undefined8 *)((longlong)(int)param_1 * 0x268 + 0x148c4fff0 + uVar9 * 8);
+    puVar1 = (undefined8 *)((longlong)(int)localClientNum * 0x268 + 0x148c4fff0 + uVar9 * 8);
     for (puVar10 = (undefined8 *)*puVar1; puVar10 != puVar1; puVar10 = (undefined8 *)*puVar10) {
       if (puVar10 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (*(short *)(puVar10 + 1) == (param_2->nextState).number) goto LAB_1403efcc7;
+      if (*(short *)(puVar10 + 1) == (cent->nextState).number) goto LAB_1403efcc7;
     }
     puVar10 = (undefined8 *)0x0;
 LAB_1403efcc7:
     if (puVar10 != (undefined8 *)0x0) {
       *(undefined1 *)(puVar10 + 4) = 0;
-      sVar4 = CG_Train_GetParent(param_1,param_2);
+      sVar4 = CG_Train_GetParent(localClientNum,cent);
       if (sVar4 != 0x7ff) {
         uVar11 = (uint)sVar4;
-        pcVar6 = CG_GetEntity(param_1,uVar11);
+        pcVar6 = CG_GetEntity(localClientNum,uVar11);
         if ((pcVar6->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0xfe,
@@ -921,7 +923,7 @@ LAB_1403efcc7:
                              "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                              ,"%s\n\t( handle ) = %i");
         }
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a
                              ,ASSERT_TYPE_ASSERT,
@@ -929,7 +931,7 @@ LAB_1403efcc7:
                              "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        uVar11 = uVar11 + param_1 * 0x9e5;
+        uVar11 = uVar11 + localClientNum * 0x9e5;
         if (0x13c9 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e
@@ -946,14 +948,14 @@ LAB_1403efcc7:
                                "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                                "%s\n\t( objIndex ) = %i");
           }
-          pDVar12 = (DObj *)(s_objBuf + (uint)(int)sVar4);
-          if (pDVar12 != (DObj *)0x0) {
+          obj = (DObj *)(s_objBuf + (uint)(int)sVar4);
+          if (obj != (DObj *)0x0) {
             local_b8[0] = 0xfe;
-            iVar5 = DObjGetBoneIndexInternal(pDVar12,scr_const.tag_rear_connect,local_b8,&local_b4);
+            iVar5 = DObjGetBoneIndexInternal(obj,scr_const.tag_rear_connect,local_b8,&local_b4);
             if (iVar5 != 0) {
               CG_DObjGetWorldBoneBindPose
-                        (&pcVar6->pose,pDVar12,(uint)local_b8[0],(tmat43_t<vec3_t> *)local_70);
-              pcVar6 = CG_GetEntity(param_1,(int)(param_2->nextState).number);
+                        (&pcVar6->pose,obj,(uint)local_b8[0],(tmat43_t<vec3_t> *)local_70);
+              pcVar6 = CG_GetEntity(localClientNum,(int)(cent->nextState).number);
               if ((pcVar6->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x111
@@ -982,11 +984,11 @@ LAB_1403efcc7:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
                                    ,0x75,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              pvVar13 = (vec3_t *)((longlong)puVar10 + 0xc);
+              out = (vec3_t *)((longlong)puVar10 + 0xc);
               if (puVar10 == (undefined8 *)0x0) {
-                pvVar13 = (vec3_t *)&DAT_00000004;
+                out = (vec3_t *)&DAT_00000004;
               }
-              MatrixTransposeTransformVector43((vec3_t *)(local_70 + 0x24),&local_a0,pvVar13);
+              MatrixTransposeTransformVector43((vec3_t *)(local_70 + 0x24),&local_a0,out);
               if (puVar10 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
@@ -1068,7 +1070,7 @@ ntl::intrusive_slist<ntl::internal::hash_table_node<short,TrainCarInfo>_>::
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_Train_TryDoTrainPoseController(cpose_t *param_1,DObj *param_2,DObjPartBits *param_3)
+bool __cdecl CG_Train_TryDoTrainPoseController(cpose_t *pose,DObj *obj,DObjPartBits *partBits)
 
 {
   uint uVar1;
@@ -1118,7 +1120,7 @@ bool __cdecl CG_Train_TryDoTrainPoseController(cpose_t *param_1,DObj *param_2,DO
   
   pdVar7 = DVARBOOL_cg_train_killswitch_enabled;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -1138,16 +1140,16 @@ bool __cdecl CG_Train_TryDoTrainPoseController(cpose_t *param_1,DObj *param_2,DO
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_train_killswitch_enable_pose_controller);
     if ((pdVar8->current).enabled != false) {
-      uVar1 = (int)(short)param_2->entnum - 1;
+      uVar1 = (int)(short)obj->entnum - 1;
       uVar14 = CONCAT44(0,uVar1);
-      sVar16 = param_2->entnum - 1;
+      sVar16 = obj->entnum - 1;
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_train.cpp",0x130,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityNum ) < (unsigned)( ( 2048 ) )",
                            "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      LVar10 = CG_Entity_GetLocalClientNumForDobj((int)sVar16,param_2);
+      LVar10 = CG_Entity_GetLocalClientNumForDobj((int)sVar16,obj);
       if (LVar10 != LOCAL_CLIENT_INVALID) {
         auVar3._8_8_ = 0;
         auVar3._0_8_ = uVar14;
@@ -1172,31 +1174,29 @@ LAB_1403f0adc:
         if ((puVar15 != (undefined8 *)0x0) && (*(char *)(puVar15 + 4) != '\0')) {
           local_260 = 0xfe;
           iVar11 = DObjGetBoneIndexInternal
-                             (param_2,scr_const.tag_front_link_start,&local_260,(int *)&local_264);
+                             (obj,scr_const.tag_front_link_start,&local_260,(int *)&local_264);
           if (iVar11 != 0) {
             local_25f = 0xfe;
             iVar11 = DObjGetBoneIndexInternal
-                               (param_2,scr_const.tag_front_link_end,&local_25f,(int *)&local_264);
+                               (obj,scr_const.tag_front_link_end,&local_25f,(int *)&local_264);
             if (iVar11 != 0) {
               local_268[0] = 0xfe;
               iVar11 = DObjGetBoneIndexInternal
-                                 (param_2,scr_const.tag_front_base,local_268,(int *)&local_264);
+                                 (obj,scr_const.tag_front_base,local_268,(int *)&local_264);
               if (iVar11 != 0) {
                 local_25e[0] = 0xfe;
                 iVar11 = DObjGetBoneIndexInternal
-                                   (param_2,scr_const.tag_front_connect,local_25e,(int *)&local_264)
-                ;
+                                   (obj,scr_const.tag_front_connect,local_25e,(int *)&local_264);
                 if (iVar11 != 0) {
-                  DObjGetBasePoseMatrix(param_2,(ushort)local_260,&local_198);
+                  DObjGetBasePoseMatrix(obj,(ushort)local_260,&local_198);
                   local_250.v[0] = local_198.trans.v[0];
                   local_250.v[2] = local_198.trans.v[2];
                   local_250.v[1] = local_198.trans.v[1];
-                  DObjGetBasePoseMatrix(param_2,(ushort)local_25f,&local_178);
+                  DObjGetBasePoseMatrix(obj,(ushort)local_25f,&local_178);
                   local_240.v[0] = local_178.trans.v[0];
                   local_240.v[2] = local_178.trans.v[2];
                   local_240.v[1] = local_178.trans.v[1];
-                  DObjGetBasePoseMatrix(param_2,(ushort)local_268[0],(DObjAnimMat *)&local_218._s_1)
-                  ;
+                  DObjGetBasePoseMatrix(obj,(ushort)local_268[0],(DObjAnimMat *)&local_218._s_1);
                   local_264 = local_218.v[0];
                   if ((((((uint)local_218.v[0] & 0x7f800000) == 0x7f800000) ||
                        (local_264 = local_218.v[1],
@@ -1233,7 +1233,7 @@ LAB_1403f0adc:
                   local_1e8._36_4_ = local_208;
                   local_1e8._40_4_ = local_204;
                   local_1e8._44_4_ = local_200;
-                  DObjGetBasePoseMatrix(param_2,(ushort)local_25e[0],&local_158);
+                  DObjGetBasePoseMatrix(obj,(ushort)local_25e[0],&local_158);
                   if (puVar15 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table_iterator.h"
@@ -1271,7 +1271,7 @@ LAB_1403f0adc:
                     MatrixInverseOrthogonal43(&local_1e8,&local_d8);
                     MatrixMultiply43(&local_138,&local_d8,(tmat43_t<vec3_t> *)local_108);
                     AxisToAngles((tmat33_t<vec3_t> *)local_108,&local_1a8);
-                    DObjSetLocalTag(param_2,param_3,(uint)local_268[0],(vec3_t *)(local_108 + 0x24),
+                    DObjSetLocalTag(obj,partBits,(uint)local_268[0],(vec3_t *)(local_108 + 0x24),
                                     &local_1a8);
                     return true;
                   }

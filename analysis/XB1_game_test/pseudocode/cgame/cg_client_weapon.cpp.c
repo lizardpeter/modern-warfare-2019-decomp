@@ -73,34 +73,34 @@ void __cdecl CG_ClientWeapon_FindAnims(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientWeapon_ClearVFXState(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientWeapon_ClearVFXState(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   uint uVar1;
-  ParticleSystemHandle PVar2;
-  scr_string_t sVar3;
+  ParticleSystemHandle handle;
+  scr_string_t sVar2;
   
-  uVar1 = (param_2->nextState).staticState.turret.carrierEntNum;
+  uVar1 = (cent->nextState).staticState.turret.carrierEntNum;
   if (0x31 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  PVar2 = s_clientWeaponVFX[(int)param_1][uVar1].handle;
-  if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-    FX_KillEffect(param_1,PVar2);
-    s_clientWeaponVFX[(int)param_1][uVar1].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
+  handle = s_clientWeaponVFX[(int)localClientNum][uVar1].handle;
+  if (handle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+    FX_KillEffect(localClientNum,handle);
+    s_clientWeaponVFX[(int)localClientNum][uVar1].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
-  sVar3 = s_clientWeaponVFX[(int)param_1][uVar1].vfxName;
-  if (sVar3 != 0) {
-    SL_RemoveRefToString(sVar3);
-    s_clientWeaponVFX[(int)param_1][uVar1].vfxName = 0;
+  sVar2 = s_clientWeaponVFX[(int)localClientNum][uVar1].vfxName;
+  if (sVar2 != 0) {
+    SL_RemoveRefToString(sVar2);
+    s_clientWeaponVFX[(int)localClientNum][uVar1].vfxName = 0;
   }
-  sVar3 = s_clientWeaponVFX[(int)param_1][uVar1].tagName;
-  if (sVar3 != 0) {
-    SL_RemoveRefToString(sVar3);
-    s_clientWeaponVFX[(int)param_1][uVar1].tagName = 0;
+  sVar2 = s_clientWeaponVFX[(int)localClientNum][uVar1].tagName;
+  if (sVar2 != 0) {
+    SL_RemoveRefToString(sVar2);
+    s_clientWeaponVFX[(int)localClientNum][uVar1].tagName = 0;
   }
   return;
 }
@@ -110,7 +110,7 @@ void __cdecl CG_ClientWeapon_ClearVFXState(LocalClientNum_t param_1,centity_t *p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientWeapon_Init(LocalClientNum_t param_1)
+void __cdecl CG_ClientWeapon_Init(LocalClientNum_t localClientNum)
 
 {
   scr_string_t *psVar1;
@@ -118,7 +118,7 @@ void __cdecl CG_ClientWeapon_Init(LocalClientNum_t param_1)
   
   memset(s_clientWeaponState,0,6000);
   uVar2 = 0;
-  psVar1 = &s_clientWeaponVFX[(int)param_1][1].vfxName;
+  psVar1 = &s_clientWeaponVFX[(int)localClientNum][1].vfxName;
   do {
     uVar2 = uVar2 + 0x19;
     *(undefined8 *)(psVar1 + -4) = 0;
@@ -177,19 +177,19 @@ void __cdecl CG_ClientWeapon_Shutdown(void)
 {
   scr_string_t *psVar1;
   scr_string_t *psVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  uint uVar3;
   
   s_clientWeaponAnims.initialized = false;
   DebugWipe(s_clientWeaponState,6000);
   psVar2 = &s_clientWeaponVFX[0][0].tagName;
-  LVar3 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    uVar4 = 0;
+    uVar3 = 0;
     psVar1 = psVar2;
     do {
       if (((ClientWeaponVFXState *)(psVar1 + -2))->handle != PARTICLE_SYSTEM_INVALID_HANDLE) {
-        FX_KillEffect(LVar3,((ClientWeaponVFXState *)(psVar1 + -2))->handle);
+        FX_KillEffect(localClientNum,((ClientWeaponVFXState *)(psVar1 + -2))->handle);
         ((ClientWeaponVFXState *)(psVar1 + -2))->handle = PARTICLE_SYSTEM_INVALID_HANDLE;
       }
       if (psVar1[-1] != 0) {
@@ -200,12 +200,12 @@ void __cdecl CG_ClientWeapon_Shutdown(void)
         SL_RemoveRefToString(*psVar1);
         *psVar1 = 0;
       }
-      uVar4 = uVar4 + 1;
+      uVar3 = uVar3 + 1;
       psVar1 = psVar1 + 3;
-    } while (uVar4 < 0x32);
-    LVar3 = LVar3 + LOCAL_CLIENT_1;
+    } while (uVar3 < 0x32);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
     psVar2 = psVar2 + 0x96;
-  } while ((int)LVar3 < 2);
+  } while ((int)localClientNum < 2);
   return;
 }
 
@@ -226,142 +226,147 @@ void __cdecl CG_ClientWeapon_Shutdown(void)
 
 void __cdecl
 CG_ClientWeapon_GetWeaponState
-          (LocalClientNum_t param_1,centity_t *param_2,CgClientWeaponState *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientWeaponState *outWeaponState)
 
 {
-  uint uVar1;
+  uint weaponIndex;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
   bool bVar4;
   bool bVar5;
   bool bVar6;
-  bool bVar7;
-  char *pcVar8;
-  Weapon *pWVar9;
+  char *pcVar7;
+  Weapon *pWVar8;
   undefined1 auStackY_108 [32];
   Weapon local_c8;
   Weapon local_88;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).eType != ET_SCRIPTMOVER) {
+  if ((cent->nextState).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_SCRIPTMOVER)","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 5) {
+  if ((cent->nextState).un.scriptMoverType != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ClientWeapon)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (param_2->nextState).staticState.turret.carrierEntNum;
-  if (0x31 < uVar1) {
+  weaponIndex = (cent->nextState).staticState.turret.carrierEntNum;
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  pcVar8 = CL_UIWeapon_GetWeapon(param_1,uVar1);
-  if (pcVar8 == (char *)0x0) {
+  pcVar7 = CL_UIWeapon_GetWeapon(localClientNum,weaponIndex);
+  if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(weaponName)","%s");
   }
-  pWVar9 = CG_Weapons_GetWeaponForName(&local_c8,pcVar8);
-  local_88.weaponIdx = pWVar9->weaponIdx;
-  local_88.stickerIndices[0] = pWVar9->stickerIndices[0];
-  local_88.stickerIndices[1] = pWVar9->stickerIndices[1];
-  local_88.stickerIndices[2] = pWVar9->stickerIndices[2];
-  local_88._8_8_ = *(undefined8 *)(pWVar9->stickerIndices + 3);
-  local_88.weaponAttachments._2_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 2);
-  local_88._24_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 10);
+  pWVar8 = CG_Weapons_GetWeaponForName(&local_c8,pcVar7);
+  local_88.weaponIdx = pWVar8->weaponIdx;
+  local_88.stickerIndices[0] = pWVar8->stickerIndices[0];
+  local_88.stickerIndices[1] = pWVar8->stickerIndices[1];
+  local_88.stickerIndices[2] = pWVar8->stickerIndices[2];
+  local_88._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
+  local_88.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
+  local_88._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
   local_88.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
   local_88.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
   local_88.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
-  local_88.weaponCamo = pWVar9->weaponCamo;
-  local_88.weaponLootId = pWVar9->weaponLootId;
-  local_88.scopeVariation = pWVar9->scopeVariation;
-  local_88.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
-  bVar2 = CL_UIWeapon_GetIsViewModel(param_1,uVar1);
-  bVar3 = CL_UIWeapon_GetAllowDefault(param_1,uVar1);
-  bVar4 = CL_UIWeapon_GetShowDanglyBits(param_1,uVar1);
-  bVar5 = CL_UIWeapon_GetVisible(param_1,uVar1);
-  if (bVar5) {
-    bVar5 = CG_Entity_IsNoDraw(param_1,&param_2->nextState,(playerState_s *)0x0);
-    if ((!bVar5) && (local_88.weaponIdx != 0)) {
-      bVar5 = true;
+       *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
+  local_88.weaponCamo = pWVar8->weaponCamo;
+  local_88.weaponLootId = pWVar8->weaponLootId;
+  local_88.scopeVariation = pWVar8->scopeVariation;
+  local_88.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
+  bVar1 = CL_UIWeapon_GetIsViewModel(localClientNum,weaponIndex);
+  bVar2 = CL_UIWeapon_GetAllowDefault(localClientNum,weaponIndex);
+  bVar3 = CL_UIWeapon_GetShowDanglyBits(localClientNum,weaponIndex);
+  bVar4 = CL_UIWeapon_GetVisible(localClientNum,weaponIndex);
+  if (bVar4) {
+    bVar4 = CG_Entity_IsNoDraw(localClientNum,&cent->nextState,(playerState_s *)0x0);
+    if ((!bVar4) && (local_88.weaponIdx != 0)) {
+      bVar4 = true;
       goto LAB_141c0782c;
     }
   }
-  bVar5 = false;
+  bVar4 = false;
 LAB_141c0782c:
-  bVar6 = CL_UIWeapon_GetIsWristwatch(param_1,uVar1);
-  bVar7 = CL_UIWeapon_GetWeaponLoaded(param_1,uVar1,&local_88);
-  (param_3->weapon).weaponIdx = local_88.weaponIdx;
-  (param_3->weapon).stickerIndices[0] = local_88.stickerIndices[0];
-  (param_3->weapon).stickerIndices[1] = local_88.stickerIndices[1];
-  (param_3->weapon).stickerIndices[2] = local_88.stickerIndices[2];
-  (param_3->weapon).stickerIndices[3] = local_88.stickerIndices[3];
-  (param_3->weapon).weaponClientLoadout = local_88.weaponClientLoadout;
-  (param_3->weapon).weaponOthers = local_88.weaponOthers;
-  *(undefined2 *)(param_3->weapon).weaponAttachments = local_88.weaponAttachments._0_2_;
-  *(undefined2 *)((param_3->weapon).weaponAttachments + 2) = local_88.weaponAttachments._2_2_;
-  *(undefined2 *)((param_3->weapon).weaponAttachments + 4) = local_88.weaponAttachments._4_2_;
-  *(undefined2 *)((param_3->weapon).weaponAttachments + 6) = local_88.weaponAttachments._6_2_;
-  *(undefined2 *)((param_3->weapon).weaponAttachments + 8) = local_88.weaponAttachments._8_2_;
-  *(undefined2 *)((param_3->weapon).weaponAttachments + 10) = local_88.weaponAttachments._10_2_;
-  *(undefined2 *)((param_3->weapon).weaponAttachments + 0xc) = local_88._26_2_;
-  *(undefined2 *)((param_3->weapon).attachmentVariationIndices + 1) =
+  bVar5 = CL_UIWeapon_GetIsWristwatch(localClientNum,weaponIndex);
+  bVar6 = CL_UIWeapon_GetWeaponLoaded(localClientNum,weaponIndex,&local_88);
+  (outWeaponState->weapon).weaponIdx = local_88.weaponIdx;
+  (outWeaponState->weapon).stickerIndices[0] = local_88.stickerIndices[0];
+  (outWeaponState->weapon).stickerIndices[1] = local_88.stickerIndices[1];
+  (outWeaponState->weapon).stickerIndices[2] = local_88.stickerIndices[2];
+  (outWeaponState->weapon).stickerIndices[3] = local_88.stickerIndices[3];
+  (outWeaponState->weapon).weaponClientLoadout = local_88.weaponClientLoadout;
+  (outWeaponState->weapon).weaponOthers = local_88.weaponOthers;
+  *(undefined2 *)(outWeaponState->weapon).weaponAttachments = local_88.weaponAttachments._0_2_;
+  *(undefined2 *)((outWeaponState->weapon).weaponAttachments + 2) = local_88.weaponAttachments._2_2_
+  ;
+  *(undefined2 *)((outWeaponState->weapon).weaponAttachments + 4) = local_88.weaponAttachments._4_2_
+  ;
+  *(undefined2 *)((outWeaponState->weapon).weaponAttachments + 6) = local_88.weaponAttachments._6_2_
+  ;
+  *(undefined2 *)((outWeaponState->weapon).weaponAttachments + 8) = local_88.weaponAttachments._8_2_
+  ;
+  *(undefined2 *)((outWeaponState->weapon).weaponAttachments + 10) =
+       local_88.weaponAttachments._10_2_;
+  *(undefined2 *)((outWeaponState->weapon).weaponAttachments + 0xc) = local_88._26_2_;
+  *(undefined2 *)((outWeaponState->weapon).attachmentVariationIndices + 1) =
        local_88.attachmentVariationIndices._1_2_;
-  *(undefined2 *)((param_3->weapon).attachmentVariationIndices + 3) =
+  *(undefined2 *)((outWeaponState->weapon).attachmentVariationIndices + 3) =
        local_88.attachmentVariationIndices._3_2_;
-  *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 5) =
+  *(undefined8 *)((outWeaponState->weapon).attachmentVariationIndices + 5) =
        local_88.attachmentVariationIndices._5_8_;
-  *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0xd) =
+  *(undefined8 *)((outWeaponState->weapon).attachmentVariationIndices + 0xd) =
        local_88.attachmentVariationIndices._13_8_;
-  param_3->isWeaponLoaded = bVar7;
-  param_3->isViewModel = bVar2;
-  param_3->isWristwatch = bVar6;
-  param_3->showDanglyBits = bVar4;
-  param_3->isVisible = bVar5;
-  *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x15) =
+  outWeaponState->isWeaponLoaded = bVar6;
+  outWeaponState->isViewModel = bVar1;
+  outWeaponState->isWristwatch = bVar5;
+  outWeaponState->showDanglyBits = bVar3;
+  outWeaponState->isVisible = bVar4;
+  *(undefined8 *)((outWeaponState->weapon).attachmentVariationIndices + 0x15) =
        local_88.attachmentVariationIndices._21_8_;
-  (param_3->weapon).weaponCamo = local_88.weaponCamo;
-  (param_3->weapon).weaponLootId = local_88.weaponLootId;
-  (param_3->weapon).scopeVariation = local_88.scopeVariation;
-  (param_3->weapon).visualAttachmentHighAddr = local_88.visualAttachmentHighAddr;
+  (outWeaponState->weapon).weaponCamo = local_88.weaponCamo;
+  (outWeaponState->weapon).weaponLootId = local_88.weaponLootId;
+  (outWeaponState->weapon).scopeVariation = local_88.scopeVariation;
+  (outWeaponState->weapon).visualAttachmentHighAddr = local_88.visualAttachmentHighAddr;
   if (local_88.weaponIdx == 0) {
-    param_3->isDefaultModel = false;
+    outWeaponState->isDefaultModel = false;
   }
   else {
-    if ((bVar7) || (!bVar3)) {
-      bVar2 = false;
+    if ((bVar6) || (!bVar2)) {
+      bVar1 = false;
     }
     else {
-      bVar2 = true;
+      bVar1 = true;
     }
-    param_3->isDefaultModel = bVar2;
+    outWeaponState->isDefaultModel = bVar1;
   }
   return;
 }
@@ -393,8 +398,8 @@ LAB_141c0782c:
 
 bool __cdecl
 CG_ClientWeapon_IsDObjDirty
-          (LocalClientNum_t param_1,centity_t *param_2,CgClientWeaponState *param_3,bool *param_4,
-          bool param_5)
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientWeaponState *weaponState,
+          bool *outResetDynamicBonesHint,bool validate)
 
 {
   byte bVar1;
@@ -402,76 +407,76 @@ CG_ClientWeapon_IsDObjDirty
   int iVar3;
   uint uVar4;
   int iVar5;
-  DObj *pDVar6;
-  char *pcVar7;
-  WeaponDef *pWVar8;
-  XModel *pXVar9;
-  ulonglong uVar10;
-  byte *pbVar11;
-  uint uVar12;
-  WeaponAttachment **ppWVar13;
+  DObj *obj;
+  char *fmt;
+  WeaponDef *pWVar6;
+  XModel *pXVar7;
+  ulonglong uVar8;
+  byte *pbVar9;
+  uint uVar10;
+  WeaponAttachment **ppWVar11;
   undefined1 auStackY_1b8 [32];
   WeaponAttachment *local_168 [30];
   byte local_78 [32];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (param_3 == (CgClientWeaponState *)0x0) {
+  if (weaponState == (CgClientWeaponState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(weaponState)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_4 == (bool *)0x0) {
+  if (outResetDynamicBonesHint == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,"(outResetDynamicBonesHint != nullptr)","%s");
   }
-  *param_4 = false;
-  pDVar6 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar6 == (DObj *)0x0) {
-    if (!param_5) {
+  *outResetDynamicBonesHint = false;
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (obj == (DObj *)0x0) {
+    if (!validate) {
       return true;
     }
     iVar3 = 0x181;
-    pcVar7 = "%s\n\tCG_ClientWeapon_IsDObjDirty: CG_ClientWeapon has no dobj.";
+    fmt = "%s\n\tCG_ClientWeapon_IsDObjDirty: CG_ClientWeapon has no dobj.";
   }
   else {
-    bVar1 = pDVar6->numModels;
-    if ((param_3->isWeaponLoaded == false) && (param_3->isDefaultModel == false)) {
-      if (!param_5) {
+    bVar1 = obj->numModels;
+    if ((weaponState->isWeaponLoaded == false) && (weaponState->isDefaultModel == false)) {
+      if (!validate) {
         return true;
       }
       iVar3 = 0x179;
-      pcVar7 = 
+      fmt = 
       "%s\n\tCG_ClientWeapon_IsDObjDirty: The cached weapon says no weapon model is available, but we have a dobj built with one that needs to be freed"
       ;
     }
     else {
-      uVar4 = (param_2->nextState).staticState.turret.carrierEntNum;
+      uVar4 = (cent->nextState).staticState.turret.carrierEntNum;
       if (0x31 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xaa,
                            ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                            "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xac,
                            ASSERT_TYPE_ASSERT,
@@ -488,30 +493,31 @@ CG_ClientWeapon_IsDObjDirty
                            "weaponIndex doesn\'t index s_clientWeaponState[localClientNum]\n\t%i not in [0, %i)"
                           );
       }
-      iVar3 = memcmp(s_clientWeaponState[(int)param_1] + uVar4,param_3,0x3c);
+      iVar3 = memcmp(s_clientWeaponState[(int)localClientNum] + uVar4,weaponState,0x3c);
       if (iVar3 == 0) {
-        pWVar8 = BG_WeaponDef(&param_3->weapon,false);
-        bVar2 = BG_WeaponIsDualWield(&param_3->weapon);
-        if ((bVar2) && (pWVar8->dualWieldType != DUAL_WIELD_TYPE_ALT_MODE)) {
+        pWVar6 = BG_WeaponDef(&weaponState->weapon,false);
+        bVar2 = BG_WeaponIsDualWield(&weaponState->weapon);
+        if ((bVar2) && (pWVar6->dualWieldType != DUAL_WIELD_TYPE_ALT_MODE)) {
           bVar2 = true;
         }
         else {
           bVar2 = false;
         }
-        pXVar9 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,&param_3->weapon,param_3->isViewModel,
-                                    param_3->isDefaultModel,bVar2,false,false);
-        if (pXVar9 == (XModel *)0x0) {
-          if (!param_5) {
+        pXVar7 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,&weaponState->weapon,
+                                    weaponState->isViewModel,weaponState->isDefaultModel,bVar2,false
+                                    ,false);
+        if (pXVar7 == (XModel *)0x0) {
+          if (!validate) {
             return true;
           }
           iVar3 = 0x127;
-          pcVar7 = 
+          fmt = 
           "%s\n\tCG_ClientWeapon_IsDObjDirty: No weapon model is available, dobj needs to be freed";
         }
         else {
-          iVar3 = DObjGetModelIndex(pDVar6,pXVar9);
+          iVar3 = DObjGetModelIndex(obj,pXVar7);
           if (iVar3 < 0) {
-            if (!param_5) {
+            if (!validate) {
               return true;
             }
                     /* WARNING: Subroutine does not return */
@@ -526,28 +532,28 @@ CG_ClientWeapon_IsDObjDirty
                                0x131,ASSERT_TYPE_ASSERT,"(modelCount > 0)","%s");
           }
           iVar3 = bVar1 - 1;
-          uVar4 = BG_GetAllWeaponAttachmentsWithIds(&param_3->weapon,local_168,local_78);
-          uVar12 = 0;
+          uVar4 = BG_GetAllWeaponAttachmentsWithIds(&weaponState->weapon,local_168,local_78);
+          uVar10 = 0;
           if (uVar4 != 0) {
-            pbVar11 = local_78;
-            ppWVar13 = local_168;
+            pbVar9 = local_78;
+            ppWVar11 = local_168;
             do {
-              pXVar9 = BG_GetAttachmentModel
-                                 (*ppWVar13,
-                                  (uint)(param_3->weapon).attachmentVariationIndices[*pbVar11],
-                                  param_3->isViewModel);
-              if (pXVar9 != (XModel *)0x0) {
-                iVar5 = DObjGetModelIndex(pDVar6,pXVar9);
+              pXVar7 = BG_GetAttachmentModel
+                                 (*ppWVar11,
+                                  (uint)(weaponState->weapon).attachmentVariationIndices[*pbVar9],
+                                  weaponState->isViewModel);
+              if (pXVar7 != (XModel *)0x0) {
+                iVar5 = DObjGetModelIndex(obj,pXVar7);
                 if (iVar5 < 0) {
-                  bVar2 = DObjHasProceduralBones(pDVar6);
+                  bVar2 = DObjHasProceduralBones(obj);
                   if (!bVar2) goto LAB_141c08082;
-                  if ((pXVar9->dynamicBones != (XAnimDynamicBones *)0x0) &&
-                     (pXVar9->dynamicBones->numCollidableBoneCollisionShapes != 0))
+                  if ((pXVar7->dynamicBones != (XAnimDynamicBones *)0x0) &&
+                     (pXVar7->dynamicBones->numCollidableBoneCollisionShapes != 0))
                   goto LAB_141c0805e;
-                  uVar10 = (ulonglong)(uVar12 + 1);
-                  if (uVar4 <= uVar12 + 1) goto LAB_141c08082;
-                  pbVar11 = local_78 + uVar10;
-                  ppWVar13 = local_168 + uVar10;
+                  uVar8 = (ulonglong)(uVar10 + 1);
+                  if (uVar4 <= uVar10 + 1) goto LAB_141c08082;
+                  pbVar9 = local_78 + uVar8;
+                  ppWVar11 = local_168 + uVar8;
                   goto LAB_141c08010;
                 }
                 if (iVar3 == 0) {
@@ -557,54 +563,54 @@ CG_ClientWeapon_IsDObjDirty
                 }
                 iVar3 = iVar3 + -1;
               }
-              uVar12 = uVar12 + 1;
-              pbVar11 = pbVar11 + 1;
-              ppWVar13 = ppWVar13 + 1;
-            } while (uVar12 < uVar4);
+              uVar10 = uVar10 + 1;
+              pbVar9 = pbVar9 + 1;
+              ppWVar11 = ppWVar11 + 1;
+            } while (uVar10 < uVar4);
           }
           if (iVar3 == 0) {
             return false;
           }
-          if (!param_5) {
+          if (!validate) {
             return true;
           }
           iVar3 = 0x173;
-          pcVar7 = "%s\n\tCG_ClientWeapon_IsDObjDirty: DObj contains extra models";
+          fmt = "%s\n\tCG_ClientWeapon_IsDObjDirty: DObj contains extra models";
         }
       }
       else {
-        if (!param_5) {
+        if (!validate) {
           return true;
         }
         iVar3 = 0x11c;
-        pcVar7 = "%s\n\tCG_ClientWeapon_IsDObjDirty: Weapon structs do not match!";
+        fmt = "%s\n\tCG_ClientWeapon_IsDObjDirty: Weapon structs do not match!";
       }
     }
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",iVar3,
-                     ASSERT_TYPE_ASSERT,"(!validate)",pcVar7);
+                     ASSERT_TYPE_ASSERT,"(!validate)",fmt);
 LAB_141c0805e:
-  if (45.0 < ABS((param_2->pose).angles.v[2])) {
-    *param_4 = true;
+  if (45.0 < ABS((cent->pose).angles.v[2])) {
+    *outResetDynamicBonesHint = true;
   }
   goto LAB_141c08082;
   while( true ) {
-    uVar12 = (int)uVar10 + 1;
-    uVar10 = (ulonglong)uVar12;
-    pbVar11 = pbVar11 + 1;
-    ppWVar13 = ppWVar13 + 1;
-    if (uVar4 <= uVar12) break;
+    uVar10 = (int)uVar8 + 1;
+    uVar8 = (ulonglong)uVar10;
+    pbVar9 = pbVar9 + 1;
+    ppWVar11 = ppWVar11 + 1;
+    if (uVar4 <= uVar10) break;
 LAB_141c08010:
-    pXVar9 = BG_GetAttachmentModel
-                       (*ppWVar13,(uint)(param_3->weapon).attachmentVariationIndices[*pbVar11],
-                        param_3->isViewModel);
-    if ((((pXVar9 != (XModel *)0x0) && (iVar3 = DObjGetModelIndex(pDVar6,pXVar9), iVar3 < 0)) &&
-        (pXVar9->dynamicBones != (XAnimDynamicBones *)0x0)) &&
-       (pXVar9->dynamicBones->numCollidableBoneCollisionShapes != 0)) goto LAB_141c0805e;
+    pXVar7 = BG_GetAttachmentModel
+                       (*ppWVar11,(uint)(weaponState->weapon).attachmentVariationIndices[*pbVar9],
+                        weaponState->isViewModel);
+    if ((((pXVar7 != (XModel *)0x0) && (iVar3 = DObjGetModelIndex(obj,pXVar7), iVar3 < 0)) &&
+        (pXVar7->dynamicBones != (XAnimDynamicBones *)0x0)) &&
+       (pXVar7->dynamicBones->numCollidableBoneCollisionShapes != 0)) goto LAB_141c0805e;
   }
 LAB_141c08082:
-  if (!param_5) {
+  if (!validate) {
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -640,16 +646,17 @@ LAB_141c08082:
 
 bool __cdecl
 CG_ClientWeapon_IsDObjMaterialDirty
-          (LocalClientNum_t param_1,centity_t *param_2,CgClientWeaponState *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientWeaponState *weaponState,
+          bool validate)
 
 {
   bool bVar1;
-  DObj *pDVar2;
-  char *pcVar3;
-  DObjStickerSlotList *pDVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  int iVar7;
+  DObj *obj;
+  char *fmt;
+  DObjStickerSlotList *pDVar2;
+  uint uVar3;
+  ulonglong uVar4;
+  int line;
   undefined1 auStackY_258 [32];
   DObjStickerSlotList local_218;
   undefined8 local_178;
@@ -675,89 +682,90 @@ CG_ClientWeapon_IsDObjMaterialDirty
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_258;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (param_3 == (CgClientWeaponState *)0x0) {
+  if (weaponState == (CgClientWeaponState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(weaponState)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",399,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if ((pDVar2 == (DObj *)0x0) ||
-     ((param_3->isWeaponLoaded == false && (param_3->isDefaultModel == false)))) {
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if ((obj == (DObj *)0x0) ||
+     ((weaponState->isWeaponLoaded == false && (weaponState->isDefaultModel == false)))) {
 LAB_141c0856b:
     bVar1 = false;
   }
   else {
-    if ((uint)(param_3->weapon).weaponCamo == (param_2->typeData).flightDurationMs) {
-      if (pDVar2->modelMaterialOverrides != (XModelMaterialOverride *)0x0) {
-        pDVar4 = CG_Weapons_BuildStickerSlotList
-                           (&local_218,param_1,(CharacterModelType *)0x0,0,&param_3->weapon);
-        local_178 = *(undefined8 *)pDVar4->modelTypeToApply;
-        uStack_170 = *(undefined8 *)(pDVar4->modelTypeToApply + 8);
-        uStack_168 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x10);
-        uStack_160 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x18);
-        local_158 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x20);
-        uStack_150 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x28);
-        uStack_148 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x30);
-        uStack_140 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x38);
-        local_138 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x40);
-        uStack_130 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x48);
-        uStack_128 = *(undefined8 *)(pDVar4->modelTypeToApply + 0x50);
-        DStack_120.blankMaterial = pDVar4->slots[0].blankMaterial;
-        DStack_120.overrideMaterial = pDVar4->slots[0].overrideMaterial;
-        pMStack_110 = pDVar4->slots[1].blankMaterial;
-        pMStack_108 = pDVar4->slots[1].overrideMaterial;
-        pMStack_100 = pDVar4->slots[2].blankMaterial;
-        local_f8 = pDVar4->slots[2].overrideMaterial;
-        pMStack_f0 = pDVar4->slots[3].blankMaterial;
-        local_e8 = pDVar4->slots[3].overrideMaterial;
+    if ((uint)(weaponState->weapon).weaponCamo == (cent->typeData).flightDurationMs) {
+      if (obj->modelMaterialOverrides != (XModelMaterialOverride *)0x0) {
+        pDVar2 = CG_Weapons_BuildStickerSlotList
+                           (&local_218,localClientNum,(CharacterModelType *)0x0,0,
+                            &weaponState->weapon);
+        local_178 = *(undefined8 *)pDVar2->modelTypeToApply;
+        uStack_170 = *(undefined8 *)(pDVar2->modelTypeToApply + 8);
+        uStack_168 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x10);
+        uStack_160 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x18);
+        local_158 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x20);
+        uStack_150 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x28);
+        uStack_148 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x30);
+        uStack_140 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x38);
+        local_138 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x40);
+        uStack_130 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x48);
+        uStack_128 = *(undefined8 *)(pDVar2->modelTypeToApply + 0x50);
+        DStack_120.blankMaterial = pDVar2->slots[0].blankMaterial;
+        DStack_120.overrideMaterial = pDVar2->slots[0].overrideMaterial;
+        pMStack_110 = pDVar2->slots[1].blankMaterial;
+        pMStack_108 = pDVar2->slots[1].overrideMaterial;
+        pMStack_100 = pDVar2->slots[2].blankMaterial;
+        local_f8 = pDVar2->slots[2].overrideMaterial;
+        pMStack_f0 = pDVar2->slots[3].blankMaterial;
+        local_e8 = pDVar2->slots[3].overrideMaterial;
         std::
         _Sort_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
                   (&DStack_120,(DObjStickerSlot *)local_e0,4,DObjStickerSlotGreaterThan);
         DObjGetStickerMaterialOverrides
-                  (pDVar2,(CharacterModelType *)0x0,(DObjStickerSlotList *)(local_e0 + 8));
-        uVar6 = 0;
+                  (obj,(CharacterModelType *)0x0,(DObjStickerSlotList *)(local_e0 + 8));
+        uVar4 = 0;
         do {
-          if (((&DStack_120)[uVar6].blankMaterial != (Material *)local_80[uVar6 * 2]) ||
-             ((&DStack_120)[uVar6].overrideMaterial != (Material *)local_80[uVar6 * 2 + 1])) {
-            if (!param_4) goto LAB_141c085c8;
-            iVar7 = 0x1ae;
-            pcVar3 = "%s\n\tSticker does not match!";
+          if (((&DStack_120)[uVar4].blankMaterial != (Material *)local_80[uVar4 * 2]) ||
+             ((&DStack_120)[uVar4].overrideMaterial != (Material *)local_80[uVar4 * 2 + 1])) {
+            if (!validate) goto LAB_141c085c8;
+            line = 0x1ae;
+            fmt = "%s\n\tSticker does not match!";
             goto LAB_141c085a8;
           }
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < 4);
+          uVar3 = (int)uVar4 + 1;
+          uVar4 = (ulonglong)uVar3;
+        } while (uVar3 < 4);
         goto LAB_141c0856b;
       }
-      if (param_4) {
-        iVar7 = 0x1a0;
-        pcVar3 = 
+      if (validate) {
+        line = 0x1a0;
+        fmt = 
         "%s\n\tThis dobj has not allocated material overrides as should have been done in DObjSetCamoMaterialOverride."
         ;
 LAB_141c085a8:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",iVar7
-                           ,ASSERT_TYPE_ASSERT,"(!validate)",pcVar3);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",line,
+                           ASSERT_TYPE_ASSERT,"(!validate)",fmt);
       }
     }
-    else if (param_4) {
+    else if (validate) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x198,
                          ASSERT_TYPE_ASSERT,"(!validate)",
@@ -790,48 +798,48 @@ LAB_141c085c8:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientWeapon_FreeTree(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientWeapon_FreeTree(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  XAnimTree *pXVar1;
-  DObj *pDVar2;
+  XAnimTree *animTree;
+  DObj *obj;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1d2,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar2 == (DObj *)0x0) {
-    if (param_2->tree != (XAnimTree *)0x0) {
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (obj == (DObj *)0x0) {
+    if (cent->tree != (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1d8,
                          ASSERT_TYPE_ASSERT,"( nullptr ) == ( cent->tree )","%s == %s\n\t%p, %p");
     }
   }
   else {
-    if (pDVar2->tree != param_2->tree) {
+    if (obj->tree != cent->tree) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1de,
                          ASSERT_TYPE_ASSERT,"( obj->tree ) == ( cent->tree )","%s == %s\n\t%p, %p");
     }
-    pXVar1 = pDVar2->tree;
-    if (pXVar1 != (XAnimTree *)0x0) {
-      DObjSetTree(pDVar2,(XAnimTree *)0x0);
-      param_2->tree = (XAnimTree *)0x0;
-      XAnimFreeAnimTreeByType(pXVar1);
+    animTree = obj->tree;
+    if (animTree != (XAnimTree *)0x0) {
+      DObjSetTree(obj,(XAnimTree *)0x0);
+      cent->tree = (XAnimTree *)0x0;
+      XAnimFreeAnimTreeByType(animTree);
     }
   }
   return;
@@ -868,28 +876,29 @@ void __cdecl CG_ClientWeapon_FreeTree(LocalClientNum_t param_1,centity_t *param_
 
 void __cdecl
 CG_ClientWeapon_BuildDObj
-          (LocalClientNum_t param_1,centity_t *param_2,CgClientWeaponState *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientWeaponState *weaponState,
+          bool refreshOverridesOnly)
 
 {
   ClientWeaponState *pCVar1;
-  bool bVar2;
-  short sVar3;
+  bool useViewModel;
+  short sVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
+  ushort uVar6;
   ushort uVar7;
   ushort uVar8;
-  ushort uVar9;
+  uchar uVar9;
   uchar uVar10;
   uchar uVar11;
-  uchar uVar12;
-  bool bVar13;
-  WeaponDef *pWVar14;
-  DObj *pDVar15;
-  DObjStickerSlotList *pDVar16;
-  uint uVar17;
-  uint uVar18;
-  int iVar19;
+  bool bVar12;
+  WeaponDef *pWVar13;
+  DObj *obj;
+  DObjStickerSlotList *pDVar14;
+  uint uVar15;
+  uint uVar16;
+  int entnum;
   undefined1 auStackY_bf8 [32];
   ushort local_b98 [2];
   bool local_b94;
@@ -899,71 +908,71 @@ CG_ClientWeapon_BuildDObj
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_bf8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",499,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (!param_4) {
-    CG_ClientWeapon_ClearVFXState(param_1,param_2);
-    CG_ClientWeapon_FreeTree(param_1,param_2);
-    Com_SafeClientDObjFree((int)(param_2->nextState).number,param_1);
+  if (!refreshOverridesOnly) {
+    CG_ClientWeapon_ClearVFXState(localClientNum,cent);
+    CG_ClientWeapon_FreeTree(localClientNum,cent);
+    Com_SafeClientDObjFree((int)(cent->nextState).number,localClientNum);
   }
-  uVar18 = 0;
-  if ((param_3->isWeaponLoaded == false) && (param_3->isDefaultModel == false)) {
-    uVar17 = (uint)(param_2->nextState).number;
-    if (0x9e4 < uVar17) {
+  uVar16 = 0;
+  if ((weaponState->isWeaponLoaded == false) && (weaponState->isDefaultModel == false)) {
+    uVar15 = (uint)(cent->nextState).number;
+    if (0x9e4 < uVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar17 = uVar17 + param_1 * 0x9e5;
-    if (0x13c9 < uVar17) {
+    uVar15 = uVar15 + localClientNum * 0x9e5;
+    if (0x13c9 < uVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar3 = clientObjMap[(int)uVar17];
-    if (sVar3 != 0) {
-      if (s_objCount <= (uint)(int)sVar3) {
+    sVar2 = clientObjMap[(int)uVar15];
+    if (sVar2 != 0) {
+      if (s_objCount <= (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40,
                            ASSERT_TYPE_ASSERT,
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      if (s_objBuf + (uint)(int)sVar3 != (char (*) [336])0x0) {
-        uVar18 = (uint)(param_2->nextState).number;
-        if (0x9e4 < uVar18) {
+      if (s_objBuf + (uint)(int)sVar2 != (char (*) [336])0x0) {
+        uVar16 = (uint)(cent->nextState).number;
+        if (0x9e4 < uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37
                              ,ASSERT_TYPE_ASSERT,
                              "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                              ,"%s\n\t( handle ) = %i");
         }
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a
                              ,ASSERT_TYPE_ASSERT,
@@ -971,15 +980,15 @@ CG_ClientWeapon_BuildDObj
                              "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        uVar18 = uVar18 + param_1 * 0x9e5;
-        if (0x13c9 < uVar18) {
+        uVar16 = uVar16 + localClientNum * 0x9e5;
+        if (0x13c9 < uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e
                              ,ASSERT_TYPE_ASSERT,
                              "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                              ,"%s\n\t( handle ) = %i");
         }
-        if ((clientObjMap[(int)uVar18] != 0) && (s_objCount <= (uint)(int)clientObjMap[(int)uVar18])
+        if ((clientObjMap[(int)uVar16] != 0) && (s_objCount <= (uint)(int)clientObjMap[(int)uVar16])
            ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40
@@ -996,21 +1005,21 @@ CG_ClientWeapon_BuildDObj
     }
   }
   else {
-    local_b94 = param_3->isDefaultModel;
-    bVar2 = param_3->isViewModel;
-    pWVar14 = BG_WeaponDef(&param_3->weapon,false);
-    bVar13 = BG_WeaponIsDualWield(&param_3->weapon);
-    if ((bVar13) && (pWVar14->dualWieldType != DUAL_WIELD_TYPE_ALT_MODE)) {
-      bVar13 = true;
+    local_b94 = weaponState->isDefaultModel;
+    useViewModel = weaponState->isViewModel;
+    pWVar13 = BG_WeaponDef(&weaponState->weapon,false);
+    bVar12 = BG_WeaponIsDualWield(&weaponState->weapon);
+    if ((bVar12) && (pWVar13->dualWieldType != DUAL_WIELD_TYPE_ALT_MODE)) {
+      bVar12 = true;
     }
     else {
-      bVar13 = false;
+      bVar12 = false;
     }
-    pDVar15 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
     local_b98[0] = 0;
     CG_Weapons_BuildDObj
-              (WEAPON_HAND_DEFAULT,&param_3->weapon,bVar2,false,local_b94,bVar13,0,0x20,local_a48,
-               local_b98,(XAnimWeaponIKModelsContainer *)0x0);
+              (WEAPON_HAND_DEFAULT,&weaponState->weapon,useViewModel,false,local_b94,bVar12,0,0x20,
+               local_a48,local_b98,(XAnimWeaponIKModelsContainer *)0x0);
     if (0x1f < (ushort)(local_b98[0] - 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x20a,
@@ -1019,121 +1028,126 @@ CG_ClientWeapon_BuildDObj
                          "dobjModelCount not in [1, DOBJ_MAX_CHARACTER_SUBMODELS]\n\t%i not in [%i, %i]"
                         );
     }
-    if ((param_4) && (pDVar15 != (DObj *)0x0)) {
-      DObjFreeMaterialOverrides(pDVar15);
-      DObjFreeMaterialData(pDVar15);
+    if ((refreshOverridesOnly) && (obj != (DObj *)0x0)) {
+      DObjFreeMaterialOverrides(obj);
+      DObjFreeMaterialData(obj);
     }
     else {
-      iVar19 = (int)(param_2->nextState).number;
-      pDVar15 = Com_ClientDObjCreate
-                          (local_a48,local_b98[0],(XAnimTree *)0x0,iVar19,param_1,false,iVar19);
+      entnum = (int)(cent->nextState).number;
+      obj = Com_ClientDObjCreate
+                      (local_a48,local_b98[0],(XAnimTree *)0x0,entnum,localClientNum,false,entnum);
     }
-    if (pDVar15 == (DObj *)0x0) {
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x217,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if (pDVar15->numModels != local_b98[0]) {
+    if (obj->numModels != local_b98[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x218,
                          ASSERT_TYPE_ASSERT,"( obj->numModels ) == ( dobjModelCount )",
                          "%s == %s\n\t%i, %i");
     }
-    if (pDVar15->tree != param_2->tree) {
+    if (obj->tree != cent->tree) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x219,
                          ASSERT_TYPE_ASSERT,"( obj->tree ) == ( cent->tree )","%s == %s\n\t%p, %p");
     }
-    DObjSetCamoMaterialOverride(pDVar15,local_a48,(uint)local_b98[0]);
-    pDVar16 = CG_Weapons_BuildStickerSlotList
-                        (&local_b88,param_1,(CharacterModelType *)0x0,0,&param_3->weapon);
-    local_ae8.modelTypeToApply._0_8_ = *(undefined8 *)pDVar16->modelTypeToApply;
-    local_ae8.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 8);
-    local_ae8.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x10);
-    local_ae8.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x18);
-    local_ae8.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x20);
-    local_ae8.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x28);
-    local_ae8.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x30);
-    local_ae8.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x38);
-    local_ae8.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x40);
-    local_ae8.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x48);
-    local_ae8._80_8_ = *(undefined8 *)(pDVar16->modelTypeToApply + 0x50);
-    local_ae8.slots[0].blankMaterial = pDVar16->slots[0].blankMaterial;
-    local_ae8.slots[0].overrideMaterial = pDVar16->slots[0].overrideMaterial;
-    local_ae8.slots[1].blankMaterial = pDVar16->slots[1].blankMaterial;
-    local_ae8.slots[1].overrideMaterial = pDVar16->slots[1].overrideMaterial;
-    local_ae8.slots[2].blankMaterial = pDVar16->slots[2].blankMaterial;
-    local_ae8.slots[2].overrideMaterial = pDVar16->slots[2].overrideMaterial;
-    local_ae8.slots[3].blankMaterial = pDVar16->slots[3].blankMaterial;
-    local_ae8.slots[3].overrideMaterial = pDVar16->slots[3].overrideMaterial;
-    DObjSetStickerMaterialOverrides(pDVar15,(CharacterModelType *)0x0,&local_ae8);
-    BG_UpdateWeaponHidePartBitsForDObj(pDVar15,&param_3->weapon,false,0);
-    BG_UpdatedWeaponBones(&param_3->weapon,pDVar15,0);
-    if (param_3->showDanglyBits == false) {
-      BG_HideBone(scr_const.tag_zerog_off,pDVar15,&pDVar15->hidePartBits,0);
-      BG_HideBone(scr_const.tag_zerog_off2,pDVar15,&pDVar15->hidePartBits,0);
-      BG_HideBone(scr_const.j_loose_round,pDVar15,&pDVar15->hidePartBits,0);
-      BG_HideBone(scr_const.tag_mag_spring_hide,pDVar15,&pDVar15->hidePartBits,0);
-      BG_HideBone(scr_const.j_mag_spring,pDVar15,&pDVar15->hidePartBits,0);
+    DObjSetCamoMaterialOverride(obj,local_a48,(uint)local_b98[0]);
+    pDVar14 = CG_Weapons_BuildStickerSlotList
+                        (&local_b88,localClientNum,(CharacterModelType *)0x0,0,&weaponState->weapon)
+    ;
+    local_ae8.modelTypeToApply._0_8_ = *(undefined8 *)pDVar14->modelTypeToApply;
+    local_ae8.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 8);
+    local_ae8.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x10);
+    local_ae8.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x18);
+    local_ae8.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x20);
+    local_ae8.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x28);
+    local_ae8.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x30);
+    local_ae8.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x38);
+    local_ae8.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x40);
+    local_ae8.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x48);
+    local_ae8._80_8_ = *(undefined8 *)(pDVar14->modelTypeToApply + 0x50);
+    local_ae8.slots[0].blankMaterial = pDVar14->slots[0].blankMaterial;
+    local_ae8.slots[0].overrideMaterial = pDVar14->slots[0].overrideMaterial;
+    local_ae8.slots[1].blankMaterial = pDVar14->slots[1].blankMaterial;
+    local_ae8.slots[1].overrideMaterial = pDVar14->slots[1].overrideMaterial;
+    local_ae8.slots[2].blankMaterial = pDVar14->slots[2].blankMaterial;
+    local_ae8.slots[2].overrideMaterial = pDVar14->slots[2].overrideMaterial;
+    local_ae8.slots[3].blankMaterial = pDVar14->slots[3].blankMaterial;
+    local_ae8.slots[3].overrideMaterial = pDVar14->slots[3].overrideMaterial;
+    DObjSetStickerMaterialOverrides(obj,(CharacterModelType *)0x0,&local_ae8);
+    BG_UpdateWeaponHidePartBitsForDObj(obj,&weaponState->weapon,false,0);
+    BG_UpdatedWeaponBones(&weaponState->weapon,obj,0);
+    if (weaponState->showDanglyBits == false) {
+      BG_HideBone(scr_const.tag_zerog_off,obj,&obj->hidePartBits,0);
+      BG_HideBone(scr_const.tag_zerog_off2,obj,&obj->hidePartBits,0);
+      BG_HideBone(scr_const.j_loose_round,obj,&obj->hidePartBits,0);
+      BG_HideBone(scr_const.tag_mag_spring_hide,obj,&obj->hidePartBits,0);
+      BG_HideBone(scr_const.j_mag_spring,obj,&obj->hidePartBits,0);
     }
     else {
-      BG_ShowBone(scr_const.tag_zerog_off,pDVar15,&pDVar15->hidePartBits,0);
-      BG_ShowBone(scr_const.tag_zerog_off2,pDVar15,&pDVar15->hidePartBits,0);
-      BG_ShowBone(scr_const.j_loose_round,pDVar15,&pDVar15->hidePartBits,0);
-      BG_ShowBone(scr_const.tag_mag_spring_hide,pDVar15,&pDVar15->hidePartBits,0);
-      BG_ShowBone(scr_const.j_mag_spring,pDVar15,&pDVar15->hidePartBits,0);
+      BG_ShowBone(scr_const.tag_zerog_off,obj,&obj->hidePartBits,0);
+      BG_ShowBone(scr_const.tag_zerog_off2,obj,&obj->hidePartBits,0);
+      BG_ShowBone(scr_const.j_loose_round,obj,&obj->hidePartBits,0);
+      BG_ShowBone(scr_const.tag_mag_spring_hide,obj,&obj->hidePartBits,0);
+      BG_ShowBone(scr_const.j_mag_spring,obj,&obj->hidePartBits,0);
     }
   }
-  if (param_3->isWeaponLoaded != false) {
-    uVar18 = (uint)(param_3->weapon).weaponCamo;
+  if (weaponState->isWeaponLoaded != false) {
+    uVar16 = (uint)(weaponState->weapon).weaponCamo;
   }
-  (param_2->typeData).flightDurationMs = uVar18;
-  uVar18 = (param_2->nextState).staticState.turret.carrierEntNum;
-  if (0x31 < uVar18) {
+  (cent->typeData).flightDurationMs = uVar16;
+  uVar16 = (cent->nextState).staticState.turret.carrierEntNum;
+  if (0x31 < uVar16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( s_clientWeaponState ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index s_clientWeaponState\n\t%i not in [0, %i)");
   }
-  if (uVar18 < 0x32) {
-    uVar7 = (param_3->weapon).stickerIndices[0];
-    uVar8 = (param_3->weapon).stickerIndices[1];
-    uVar9 = (param_3->weapon).stickerIndices[2];
-    uVar4 = *(undefined8 *)((param_3->weapon).stickerIndices + 3);
-    uVar5 = *(undefined8 *)((param_3->weapon).weaponAttachments + 2);
-    uVar6 = *(undefined8 *)((param_3->weapon).weaponAttachments + 10);
-    pCVar1 = s_clientWeaponState[(int)param_1] + uVar18;
-    (pCVar1->weapon).weaponIdx = (param_3->weapon).weaponIdx;
-    (pCVar1->weapon).stickerIndices[0] = uVar7;
-    (pCVar1->weapon).stickerIndices[1] = uVar8;
-    (pCVar1->weapon).stickerIndices[2] = uVar9;
-    *(undefined8 *)(s_clientWeaponState[(int)param_1][uVar18].weapon.stickerIndices + 3) = uVar4;
-    *(undefined8 *)(s_clientWeaponState[(int)param_1][uVar18].weapon.weaponAttachments + 2) = uVar5;
-    *(undefined8 *)(s_clientWeaponState[(int)param_1][uVar18].weapon.weaponAttachments + 10) = uVar6
-    ;
-    uVar4 = *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0xd);
-    *(undefined8 *)(s_clientWeaponState[(int)param_1][uVar18].weapon.attachmentVariationIndices + 5)
-         = *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 5);
+  if (uVar16 < 0x32) {
+    uVar6 = (weaponState->weapon).stickerIndices[0];
+    uVar7 = (weaponState->weapon).stickerIndices[1];
+    uVar8 = (weaponState->weapon).stickerIndices[2];
+    uVar3 = *(undefined8 *)((weaponState->weapon).stickerIndices + 3);
+    uVar4 = *(undefined8 *)((weaponState->weapon).weaponAttachments + 2);
+    uVar5 = *(undefined8 *)((weaponState->weapon).weaponAttachments + 10);
+    pCVar1 = s_clientWeaponState[(int)localClientNum] + uVar16;
+    (pCVar1->weapon).weaponIdx = (weaponState->weapon).weaponIdx;
+    (pCVar1->weapon).stickerIndices[0] = uVar6;
+    (pCVar1->weapon).stickerIndices[1] = uVar7;
+    (pCVar1->weapon).stickerIndices[2] = uVar8;
+    *(undefined8 *)(s_clientWeaponState[(int)localClientNum][uVar16].weapon.stickerIndices + 3) =
+         uVar3;
+    *(undefined8 *)(s_clientWeaponState[(int)localClientNum][uVar16].weapon.weaponAttachments + 2) =
+         uVar4;
+    *(undefined8 *)(s_clientWeaponState[(int)localClientNum][uVar16].weapon.weaponAttachments + 10)
+         = uVar5;
+    uVar3 = *(undefined8 *)((weaponState->weapon).attachmentVariationIndices + 0xd);
     *(undefined8 *)
-     (s_clientWeaponState[(int)param_1][uVar18].weapon.attachmentVariationIndices + 0xd) = uVar4;
+     (s_clientWeaponState[(int)localClientNum][uVar16].weapon.attachmentVariationIndices + 5) =
+         *(undefined8 *)((weaponState->weapon).attachmentVariationIndices + 5);
     *(undefined8 *)
-     (s_clientWeaponState[(int)param_1][uVar18].weapon.attachmentVariationIndices + 0x15) =
-         *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x15);
-    uVar10 = (param_3->weapon).weaponLootId;
-    uVar11 = (param_3->weapon).scopeVariation;
-    uVar12 = (param_3->weapon).visualAttachmentHighAddr;
-    pCVar1 = s_clientWeaponState[(int)param_1] + uVar18;
-    (pCVar1->weapon).weaponCamo = (param_3->weapon).weaponCamo;
-    (pCVar1->weapon).weaponLootId = uVar10;
-    (pCVar1->weapon).scopeVariation = uVar11;
-    (pCVar1->weapon).visualAttachmentHighAddr = uVar12;
+     (s_clientWeaponState[(int)localClientNum][uVar16].weapon.attachmentVariationIndices + 0xd) =
+         uVar3;
+    *(undefined8 *)
+     (s_clientWeaponState[(int)localClientNum][uVar16].weapon.attachmentVariationIndices + 0x15) =
+         *(undefined8 *)((weaponState->weapon).attachmentVariationIndices + 0x15);
+    uVar9 = (weaponState->weapon).weaponLootId;
+    uVar10 = (weaponState->weapon).scopeVariation;
+    uVar11 = (weaponState->weapon).visualAttachmentHighAddr;
+    pCVar1 = s_clientWeaponState[(int)localClientNum] + uVar16;
+    (pCVar1->weapon).weaponCamo = (weaponState->weapon).weaponCamo;
+    (pCVar1->weapon).weaponLootId = uVar9;
+    (pCVar1->weapon).scopeVariation = uVar10;
+    (pCVar1->weapon).visualAttachmentHighAddr = uVar11;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1173,76 +1187,76 @@ CG_ClientWeapon_BuildDObj
 
 void __cdecl
 CG_ClientWeapon_UpdateAnims
-          (LocalClientNum_t param_1,CgClientWeaponState *param_2,centity_t *param_3)
+          (LocalClientNum_t localClientNum,CgClientWeaponState *weaponState,centity_t *cent)
 
 {
   bool bVar1;
-  DObj *pDVar2;
-  XAnimTree *pXVar3;
+  DObj *obj;
+  XAnimTree *tree;
   
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pDVar2 = Com_GetClientDObj((int)(param_3->nextState).number,param_1);
-  if (pDVar2 == (DObj *)0x0) {
-    if (param_3->tree != (XAnimTree *)0x0) {
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (obj == (DObj *)0x0) {
+    if (cent->tree != (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x268,
                          ASSERT_TYPE_ASSERT,"( nullptr ) == ( cent->tree )","%s == %s\n\t%p, %p");
     }
   }
   else {
-    if ((param_3->nextState).un.scriptMoverType != 5) {
+    if ((cent->nextState).un.scriptMoverType != 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x26e,
                          ASSERT_TYPE_ASSERT,
                          "( cent->nextState.un.scriptMoverType ) == ( ScriptMoverType_ClientWeapon )"
                          ,"%s == %s\n\t%i, %i");
     }
-    if (pDVar2->tree != param_3->tree) {
+    if (obj->tree != cent->tree) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x272,
                          ASSERT_TYPE_ASSERT,"( obj->tree ) == ( cent->tree )","%s == %s\n\t%p, %p");
     }
-    if ((param_2->isWristwatch == false) || (s_clientWeaponAnims.initialized == false)) {
+    if ((weaponState->isWristwatch == false) || (s_clientWeaponAnims.initialized == false)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    if (pDVar2->tree == (XAnimTree *)0x0) {
+    if (obj->tree == (XAnimTree *)0x0) {
       if (bVar1) {
-        pXVar3 = Com_XAnimCreateSmallTree(&s_clientWeaponAnims.xanim,CLIENT);
-        if (pXVar3 == (XAnimTree *)0x0) {
+        tree = Com_XAnimCreateSmallTree(&s_clientWeaponAnims.xanim,CLIENT);
+        if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                              0x27d,ASSERT_TYPE_ASSERT,"(animTree)","%s");
         }
-        DObjSetTree(pDVar2,pXVar3);
-        param_3->tree = pXVar3;
+        DObjSetTree(obj,tree);
+        cent->tree = tree;
       }
     }
     else if (!bVar1) {
-      CG_ClientWeapon_FreeTree(param_1,param_3);
+      CG_ClientWeapon_FreeTree(localClientNum,cent);
     }
-    if (pDVar2->tree != (XAnimTree *)0x0) {
-      XAnimSetGoalWeight(pDVar2,0,XANIM_SUBTREE_DEFAULT,1,1.0,0.0,1.0,0,1,0,DEFAULT,
+    if (obj->tree != (XAnimTree *)0x0) {
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,1,1.0,0.0,1.0,0,1,0,DEFAULT,
                          (XModelNameMap *)0x0);
-      CG_WristWatch_CalcXAnimParameters(pDVar2,param_1,(playerState_s *)0x0,0,1,2,3);
+      CG_WristWatch_CalcXAnimParameters(obj,localClientNum,(playerState_s *)0x0,0,1,2,3);
     }
   }
   return;
@@ -1281,7 +1295,7 @@ CG_ClientWeapon_UpdateAnims
 
 void __cdecl
 CG_ClientWeapon_ProcessDObj
-          (LocalClientNum_t param_1,centity_t *param_2,CgClientWeaponState *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientWeaponState *weaponState)
 
 {
   bool bVar1;
@@ -1295,28 +1309,28 @@ CG_ClientWeapon_ProcessDObj
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2fc8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x290,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x291,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((param_3->weapon).weaponIdx == 0) ||
-     ((param_3->isDefaultModel == false && (param_3->isWeaponLoaded == false)))) {
-    if (param_3->isVisible != false) {
+  if (((weaponState->weapon).weaponIdx == 0) ||
+     ((weaponState->isDefaultModel == false && (weaponState->isWeaponLoaded == false)))) {
+    if (weaponState->isVisible != false) {
       iVar3 = Sys_Milliseconds();
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x29d
                            ,ASSERT_TYPE_ASSERT,
@@ -1325,24 +1339,24 @@ CG_ClientWeapon_ProcessDObj
                            "localClientNum doesn\'t index ARRAY_COUNT( s_lastPrintTime )\n\t%i not in [0, %i)"
                           );
       }
-      if (500 < (uint)(iVar3 - s_lastPrintTime[(int)param_1])) {
-        CL_UIWeapon_GetWeapon(param_1,(param_2->nextState).staticState.turret.carrierEntNum);
+      if (500 < (uint)(iVar3 - s_lastPrintTime[(int)localClientNum])) {
+        CL_UIWeapon_GetWeapon(localClientNum,(cent->nextState).staticState.turret.carrierEntNum);
         Com_PrintWarning(0xe,
                          "WARNING: CG_ClientWeapon aborting DObj update due to missing models. Attempted to build DObj for weapon \'%s\' without loaded models and defaults disabled. This likely indicates that the client weapon was set before the models completed loading, or there is a content issue. Try using \'cl_uistreaming_verbose 1\' and \'cl_streaming_devVerbose 1\' for more details.\n"
                         );
-        s_lastPrintTime[(int)param_1] = iVar3;
+        s_lastPrintTime[(int)localClientNum] = iVar3;
       }
     }
-    CG_ClientWeapon_ClearVFXState(param_1,param_2);
-    CG_ClientWeapon_FreeTree(param_1,param_2);
-    Com_SafeClientDObjFree((int)(param_2->nextState).number,param_1);
+    CG_ClientWeapon_ClearVFXState(localClientNum,cent);
+    CG_ClientWeapon_FreeTree(localClientNum,cent);
+    Com_SafeClientDObjFree((int)(cent->nextState).number,localClientNum);
   }
   else {
-    bVar1 = CG_ClientWeapon_IsDObjDirty(param_1,param_2,param_3,local_2f88,false);
-    bVar2 = CG_ClientWeapon_IsDObjMaterialDirty(param_1,param_2,param_3,false);
+    bVar1 = CG_ClientWeapon_IsDObjDirty(localClientNum,cent,weaponState,local_2f88,false);
+    bVar2 = CG_ClientWeapon_IsDObjMaterialDirty(localClientNum,cent,weaponState,false);
     if (bVar2 || bVar1) {
       if (local_2f88[0] == false) {
-        pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+        pDVar4 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
         XAnimBonePhysicsSaveState(pDVar4,&local_2f78);
       }
       if ((!bVar2) || (bVar1)) {
@@ -1351,13 +1365,13 @@ CG_ClientWeapon_ProcessDObj
       else {
         bVar1 = true;
       }
-      CG_ClientWeapon_BuildDObj(param_1,param_2,param_3,bVar1);
+      CG_ClientWeapon_BuildDObj(localClientNum,cent,weaponState,bVar1);
       if (local_2f88[0] == false) {
-        pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+        pDVar4 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
         XAnimBonePhysicsRestoreState(pDVar4,&local_2f78);
       }
     }
-    bVar1 = CG_ClientWeapon_IsDObjDirty(param_1,param_2,param_3,local_2f88,true);
+    bVar1 = CG_ClientWeapon_IsDObjDirty(localClientNum,cent,weaponState,local_2f88,true);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x2d3,
@@ -1365,7 +1379,7 @@ CG_ClientWeapon_ProcessDObj
                          "(!CG_ClientWeapon_IsDObjDirty( localClientNum, cent, &weaponState, &resetDynamicBonesCheck, true ))"
                          ,"%s");
     }
-    bVar1 = CG_ClientWeapon_IsDObjMaterialDirty(param_1,param_2,param_3,true);
+    bVar1 = CG_ClientWeapon_IsDObjMaterialDirty(localClientNum,cent,weaponState,true);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x2d4,
@@ -1374,25 +1388,25 @@ CG_ClientWeapon_ProcessDObj
                          ,"%s");
     }
     bVar1 = CL_UIWeapon_GetResetDynBones
-                      (param_1,(param_2->nextState).staticState.turret.carrierEntNum);
+                      (localClientNum,(cent->nextState).staticState.turret.carrierEntNum);
     if (bVar1) {
-      pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+      pDVar4 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
       if (pDVar4 != (DObj *)0x0) {
         XAnimBonePhysicsReset(pDVar4);
       }
       CL_UIWeapon_SetResetDynBones
-                (param_1,(param_2->nextState).staticState.turret.carrierEntNum,false);
+                (localClientNum,(cent->nextState).staticState.turret.carrierEntNum,false);
     }
-    CG_ClientWeapon_UpdateAnims(param_1,param_3,param_2);
-    pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
+    CG_ClientWeapon_UpdateAnims(localClientNum,weaponState,cent);
+    pDVar4 = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
     if (pDVar4 != (DObj *)0x0) {
       bVar1 = DObjHasProceduralBones(pDVar4);
       if (bVar1) {
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
+        pcVar5 = CG_GetLocalClientGlobals(localClientNum);
         XAnimBonePhysicsUpdateTime(pDVar4,(float)pcVar5->frametime * 0.001);
       }
     }
-    CG_Ents_TouchModelFrontEndScene(param_1,param_2);
+    CG_Ents_TouchModelFrontEndScene(localClientNum,cent);
   }
   return;
 }
@@ -1428,21 +1442,21 @@ CG_ClientWeapon_ProcessDObj
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClientWeapon_ProcessPose(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientWeapon_ProcessPose(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  uint uVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  bool bVar4;
-  cg_t *pcVar5;
-  DObj *pDVar6;
-  longlong lVar7;
-  vec3_t *pvVar8;
+  uint weaponIndex;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  bool bVar3;
+  cg_t *pcVar4;
+  DObj *dobj;
+  longlong lVar5;
+  vec3_t *pvVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  undefined4 uVar12;
+  undefined4 uVar10;
   undefined1 auStackY_1c8 [32];
   vec3_t local_188;
   undefined8 local_178;
@@ -1457,63 +1471,63 @@ void __cdecl CG_ClientWeapon_ProcessPose(LocalClientNum_t param_1,centity_t *par
   
   local_178 = 0xfffffffffffffffe;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if (param_2 == (centity_t *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_2->nextState).un.scriptMoverType != 5) {
+  if ((cent->nextState).un.scriptMoverType != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x302,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ClientWeapon)","%s");
   }
-  uVar1 = (param_2->nextState).staticState.turret.carrierEntNum;
-  if (0x31 < uVar1) {
+  weaponIndex = (cent->nextState).staticState.turret.carrierEntNum;
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x305,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                        "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
   }
-  CL_UIWeapon_GetOriginOffset(param_1,uVar1,&local_160);
-  CG_GetPoseOrigin(&param_2->pose,&local_188);
+  CL_UIWeapon_GetOriginOffset(localClientNum,weaponIndex,&local_160);
+  CG_GetPoseOrigin(&cent->pose,&local_188);
   local_188.v[0] = local_188.v[0] + local_160.v[0];
   local_188.v[1] = local_188.v[1] + local_160.v[1];
-  uVar12 = local_188.v[2];
+  uVar10 = local_188.v[2];
   local_188.v[2] = local_188.v[2] + local_160.v[2];
-  CL_UIWeapon_GetAngleOffset(param_1,uVar1,&local_170);
-  CL_UIWeapon_GetAngleOffsetGoal(param_1,uVar1,&local_150);
-  auVar2 = vminss_avx(ZEXT416((uint)((float)pcVar5->frametime * 0.01)),ZEXT416(0x3f800000));
-  fVar9 = auVar2._0_4_;
-  local_170.v[0] = (local_150.v[0] - local_170.v[0]) * fVar9 + local_170.v[0];
-  local_170.v[1] = (local_150.v[1] - local_170.v[1]) * fVar9 + local_170.v[1];
-  local_170.v[2] = (local_150.v[2] - local_170.v[2]) * fVar9 + local_170.v[2];
-  CL_UIWeapon_SetAngleOffset(param_1,uVar1,&local_170);
+  CL_UIWeapon_GetAngleOffset(localClientNum,weaponIndex,&local_170);
+  CL_UIWeapon_GetAngleOffsetGoal(localClientNum,weaponIndex,&local_150);
+  auVar1 = vminss_avx(ZEXT416((uint)((float)pcVar4->frametime * 0.01)),ZEXT416(0x3f800000));
+  fVar7 = auVar1._0_4_;
+  local_170.v[0] = (local_150.v[0] - local_170.v[0]) * fVar7 + local_170.v[0];
+  local_170.v[1] = (local_150.v[1] - local_170.v[1]) * fVar7 + local_170.v[1];
+  local_170.v[2] = (local_150.v[2] - local_170.v[2]) * fVar7 + local_170.v[2];
+  CL_UIWeapon_SetAngleOffset(localClientNum,weaponIndex,&local_170);
   AnglesToAxis(&local_170,&local_e0);
-  AnglesToAxis(&(param_2->pose).angles,&local_130);
+  AnglesToAxis(&(cent->pose).angles,&local_130);
   MatrixMultiply(&local_e0,&local_130,&local_108);
-  AxisToAngles(&local_108,&(param_2->pose).angles);
-  CL_UIWeapon_GetRotationCenter(param_1,uVar1,&local_140);
-  pdVar3 = DCONST_DVARBOOL_cg_clientWeaponDrawRotationCenter;
-  fVar9 = local_140.v[1] * (float)local_108._12_4_ + local_140.v[0] * (float)local_108._0_4_ +
+  AxisToAngles(&local_108,&(cent->pose).angles);
+  CL_UIWeapon_GetRotationCenter(localClientNum,weaponIndex,&local_140);
+  pdVar2 = DCONST_DVARBOOL_cg_clientWeaponDrawRotationCenter;
+  fVar7 = local_140.v[1] * (float)local_108._12_4_ + local_140.v[0] * (float)local_108._0_4_ +
           local_140.v[2] * (float)local_108._24_4_;
-  fVar11 = local_140.v[1] * (float)local_108._16_4_ + local_140.v[0] * (float)local_108._4_4_ +
-           local_140.v[2] * (float)local_108._28_4_;
-  fVar10 = local_140.v[1] * (float)local_108._20_4_ + local_140.v[0] * (float)local_108._8_4_ +
-           local_140.v[2] * (float)local_108._32_4_;
+  fVar9 = local_140.v[1] * (float)local_108._16_4_ + local_140.v[0] * (float)local_108._4_4_ +
+          local_140.v[2] * (float)local_108._28_4_;
+  fVar8 = local_140.v[1] * (float)local_108._20_4_ + local_140.v[0] * (float)local_108._8_4_ +
+          local_140.v[2] * (float)local_108._32_4_;
   local_188.v[0] =
        local_140.v[1] * (float)local_130._12_4_ + local_140.v[0] * (float)local_130._0_4_ +
        local_140.v[2] * (float)local_130._24_4_ + local_188.v[0];
@@ -1529,31 +1543,31 @@ void __cdecl CG_ClientWeapon_ProcessPose(LocalClientNum_t param_1,centity_t *par
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientWeaponDrawRotationCenter);
-  if ((pdVar3->current).enabled != false) {
+  if ((pdVar2->current).enabled != false) {
     CG_DebugSphere(&local_188,1.0,&colorRed,1,1);
   }
-  local_188.v[0] = local_188.v[0] - fVar9;
-  local_188.v[1] = local_188.v[1] - fVar11;
-  local_188.v[2] = local_188.v[2] - fVar10;
-  pDVar6 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar6 != (DObj *)0x0) {
-    bVar4 = DObjHasProceduralBones(pDVar6);
-    if (bVar4) {
-      DObjTouchProceduralBones(pDVar6);
-      XAnimBonePhysicsSetDObjMatrix(pDVar6,&local_188,&(param_2->pose).angles);
-      fVar9 = CL_UIWeapon_GetCollisionPlaneHeightOffset(param_1,uVar1);
-      fVar9 = fVar9 + (float)uVar12;
-      bVar4 = CL_UIWeapon_GetCollisionPlaneEnabled(param_1,uVar1);
-      XAnimBonePhysicsSetGroundPlaneEnabled(pDVar6,bVar4);
-      XAnimBonePhysicsSetGroundPlaneHeight(pDVar6,fVar9);
-      XAnimBonePhysicsClearLinearVelocity(pDVar6);
+  local_188.v[0] = local_188.v[0] - fVar7;
+  local_188.v[1] = local_188.v[1] - fVar9;
+  local_188.v[2] = local_188.v[2] - fVar8;
+  dobj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (dobj != (DObj *)0x0) {
+    bVar3 = DObjHasProceduralBones(dobj);
+    if (bVar3) {
+      DObjTouchProceduralBones(dobj);
+      XAnimBonePhysicsSetDObjMatrix(dobj,&local_188,&(cent->pose).angles);
+      fVar7 = CL_UIWeapon_GetCollisionPlaneHeightOffset(localClientNum,weaponIndex);
+      fVar7 = fVar7 + (float)uVar10;
+      bVar3 = CL_UIWeapon_GetCollisionPlaneEnabled(localClientNum,weaponIndex);
+      XAnimBonePhysicsSetGroundPlaneEnabled(dobj,bVar3);
+      XAnimBonePhysicsSetGroundPlaneHeight(dobj,fVar7);
+      XAnimBonePhysicsClearLinearVelocity(dobj);
     }
   }
-  CG_SetPoseOrigin(&param_2->pose,&local_188);
-  pvVar8 = &local_188;
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *(undefined1 *)pvVar8 = 0;
-    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+  CG_SetPoseOrigin(&cent->pose,&local_188);
+  pvVar6 = &local_188;
+  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)pvVar6 = 0;
+    pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
   }
   return;
 }
@@ -1587,75 +1601,77 @@ void __cdecl CG_ClientWeapon_ProcessPose(LocalClientNum_t param_1,centity_t *par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ClientWeapon_ProcessVFX(LocalClientNum_t param_1,centity_t *param_2,CgClientWeaponState *param_3)
+CG_ClientWeapon_ProcessVFX
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientWeaponState *weaponState)
 
 {
-  uint uVar1;
+  uint weaponIndex;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  int iVar4;
-  ParticleSystemHandle PVar5;
-  char *pcVar6;
-  cg_t *pcVar7;
-  scr_string_t sVar8;
-  scr_string_t sVar9;
+  int iVar3;
+  ParticleSystemHandle PVar4;
+  char *effectName;
+  cg_t *pcVar5;
+  scr_string_t sVar6;
+  scr_string_t sVar7;
   scr_string_t local_res8 [2];
   FXRegisteredDef local_res10;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x343,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x345,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_2->nextState).un.scriptMoverType == 5) {
-    uVar1 = (param_2->nextState).staticState.turret.carrierEntNum;
-    if (0x31 < uVar1) {
+  if ((cent->nextState).un.scriptMoverType == 5) {
+    weaponIndex = (cent->nextState).staticState.turret.carrierEntNum;
+    if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 50 )",
                          "weaponIndex doesn\'t index MAX_CLIENT_UI_WEAPONS\n\t%i not in [0, %i)");
     }
-    if (s_clientWeaponVFX[(int)param_1][uVar1].vfxName == 0) {
-      PVar5 = s_clientWeaponVFX[(int)param_1][uVar1].handle;
-      if (PVar5 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-        FX_KillEffect(param_1,PVar5);
-        sVar8 = s_clientWeaponVFX[(int)param_1][uVar1].vfxName;
-        s_clientWeaponVFX[(int)param_1][uVar1].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (sVar8 != 0) {
-          SL_RemoveRefToString(sVar8);
-          s_clientWeaponVFX[(int)param_1][uVar1].vfxName = 0;
+    if (s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName == 0) {
+      PVar4 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle;
+      if (PVar4 != PARTICLE_SYSTEM_INVALID_HANDLE) {
+        FX_KillEffect(localClientNum,PVar4);
+        sVar6 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName;
+        s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (sVar6 != 0) {
+          SL_RemoveRefToString(sVar6);
+          s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName = 0;
         }
-        sVar8 = s_clientWeaponVFX[(int)param_1][uVar1].tagName;
-        if (sVar8 != 0) {
-          SL_RemoveRefToString(sVar8);
-          s_clientWeaponVFX[(int)param_1][uVar1].tagName = 0;
+        sVar6 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName;
+        if (sVar6 != 0) {
+          SL_RemoveRefToString(sVar6);
+          s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName = 0;
         }
-        if (s_clientWeaponVFX[(int)param_1][uVar1].handle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+        if (s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle !=
+            PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                              0x354,ASSERT_TYPE_ASSERT,
                              "(state.handle == PARTICLE_SYSTEM_INVALID_HANDLE)","%s");
         }
       }
-      if (s_clientWeaponVFX[(int)param_1][uVar1].vfxName != 0) {
+      if (s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x355
                            ,ASSERT_TYPE_ASSERT,
                            "(state.vfxName == ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      if (s_clientWeaponVFX[(int)param_1][uVar1].tagName != 0) {
+      if (s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x356
                            ,ASSERT_TYPE_ASSERT,
@@ -1665,7 +1681,7 @@ CG_ClientWeapon_ProcessVFX(LocalClientNum_t param_1,centity_t *param_2,CgClientW
     local_res8[0] = 0;
     local_res10.m_particleSystemDef =
          (ParticleSystemDef *)((ulonglong)local_res10.m_particleSystemDef._4_4_ << 0x20);
-    CL_UIWeapon_GetPlayVFX(param_1,uVar1,local_res8,(scr_string_t *)&local_res10);
+    CL_UIWeapon_GetPlayVFX(localClientNum,weaponIndex,local_res8,(scr_string_t *)&local_res10);
     if (local_res8[0] != 0) {
       if ((scr_string_t)local_res10.m_particleSystemDef == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1673,77 +1689,80 @@ CG_ClientWeapon_ProcessVFX(LocalClientNum_t param_1,centity_t *param_2,CgClientW
                            ,ASSERT_TYPE_ASSERT,
                            "(newTagName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      sVar8 = s_clientWeaponVFX[(int)param_1][uVar1].vfxName;
-      if ((sVar8 != local_res8[0]) ||
-         (s_clientWeaponVFX[(int)param_1][uVar1].tagName !=
+      sVar6 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName;
+      if ((sVar6 != local_res8[0]) ||
+         (s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName !=
           (scr_string_t)local_res10.m_particleSystemDef)) {
-        PVar5 = s_clientWeaponVFX[(int)param_1][uVar1].handle;
-        if (PVar5 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-          FX_KillEffect(param_1,PVar5);
-          sVar8 = s_clientWeaponVFX[(int)param_1][uVar1].vfxName;
-          s_clientWeaponVFX[(int)param_1][uVar1].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
+        PVar4 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle;
+        if (PVar4 != PARTICLE_SYSTEM_INVALID_HANDLE) {
+          FX_KillEffect(localClientNum,PVar4);
+          sVar6 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName;
+          s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle =
+               PARTICLE_SYSTEM_INVALID_HANDLE;
         }
-        if (sVar8 != 0) {
-          SL_RemoveRefToString(sVar8);
-          s_clientWeaponVFX[(int)param_1][uVar1].vfxName = 0;
+        if (sVar6 != 0) {
+          SL_RemoveRefToString(sVar6);
+          s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName = 0;
         }
-        sVar9 = 0;
-        sVar8 = s_clientWeaponVFX[(int)param_1][uVar1].tagName;
-        if (sVar8 != 0) {
-          SL_RemoveRefToString(sVar8);
-          sVar9 = s_clientWeaponVFX[(int)param_1][uVar1].vfxName;
-          s_clientWeaponVFX[(int)param_1][uVar1].tagName = 0;
+        sVar7 = 0;
+        sVar6 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName;
+        if (sVar6 != 0) {
+          SL_RemoveRefToString(sVar6);
+          sVar7 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName;
+          s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName = 0;
         }
-        if (sVar9 != 0) {
+        if (sVar7 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                              0x367,ASSERT_TYPE_ASSERT,
                              "(state.vfxName == ( static_cast< scr_string_t >( 0 ) ))","%s");
         }
-        s_clientWeaponVFX[(int)param_1][uVar1].vfxName = local_res8[0];
+        s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName = local_res8[0];
         SL_AddRefToString(local_res8[0]);
-        if (s_clientWeaponVFX[(int)param_1][uVar1].tagName != 0) {
+        if (s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                              0x36b,ASSERT_TYPE_ASSERT,
                              "(state.tagName == ( static_cast< scr_string_t >( 0 ) ))","%s");
         }
-        s_clientWeaponVFX[(int)param_1][uVar1].tagName =
+        s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName =
              (scr_string_t)local_res10.m_particleSystemDef;
         SL_AddRefToString((scr_string_t)local_res10.m_particleSystemDef);
       }
     }
-    CL_UIWeapon_ClearPlayVFX(param_1,uVar1);
-    sVar8 = s_clientWeaponVFX[(int)param_1][uVar1].vfxName;
-    if (sVar8 != 0) {
-      if ((param_3->isVisible == false) ||
-         (s_clientWeaponVFX[(int)param_1][uVar1].handle != PARTICLE_SYSTEM_INVALID_HANDLE)) {
-        bVar2 = false;
+    CL_UIWeapon_ClearPlayVFX(localClientNum,weaponIndex);
+    sVar6 = s_clientWeaponVFX[(int)localClientNum][weaponIndex].vfxName;
+    if (sVar6 != 0) {
+      if ((weaponState->isVisible == false) ||
+         (s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle !=
+          PARTICLE_SYSTEM_INVALID_HANDLE)) {
+        bVar1 = false;
       }
       else {
+        bVar1 = true;
+      }
+      if ((weaponState->isVisible == false) &&
+         (s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle !=
+          PARTICLE_SYSTEM_INVALID_HANDLE)) {
         bVar2 = true;
       }
-      if ((param_3->isVisible == false) &&
-         (s_clientWeaponVFX[(int)param_1][uVar1].handle != PARTICLE_SYSTEM_INVALID_HANDLE)) {
-        bVar3 = true;
-      }
       else {
-        bVar3 = false;
+        bVar2 = false;
       }
-      if (bVar2) {
+      if (bVar1) {
         local_res10.m_particleSystemDef = (ParticleSystemDef *)0x0;
-        pcVar6 = SL_ConvertToString(sVar8);
-        if (pcVar6 == (char *)0x0) {
+        effectName = SL_ConvertToString(sVar6);
+        if (effectName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                              0x37e,ASSERT_TYPE_ASSERT,"(vfxNameStr != nullptr)","%s");
         }
-        FX_LoadEffect(pcVar6,&local_res10);
+        FX_LoadEffect(effectName,&local_res10);
         local_res8[0] = CONCAT22(local_res8[0]._2_2_,0xfe);
-        iVar4 = CG_GetBoneIndex(param_1,(int)(param_2->nextState).number,
-                                s_clientWeaponVFX[(int)param_1][uVar1].tagName,(ushort *)local_res8)
-        ;
-        if ((local_res10.m_particleSystemDef != (ParticleSystemDef *)0x0) && (iVar4 != 0)) {
+        iVar3 = CG_GetBoneIndex(localClientNum,(int)(cent->nextState).number,
+                                s_clientWeaponVFX[(int)localClientNum][weaponIndex].tagName,
+                                (ushort *)local_res8);
+        if ((local_res10.m_particleSystemDef != (ParticleSystemDef *)0x0) && (iVar3 != 0)) {
           if ((undefined2)local_res8[0] == 0xfe) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
@@ -1754,21 +1773,22 @@ CG_ClientWeapon_ProcessVFX(LocalClientNum_t param_1,centity_t *param_2,CgClientW
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                                0x387,ASSERT_TYPE_ASSERT,"(boneIndex != 255)","%s");
           }
-          if (s_clientWeaponVFX[(int)param_1][uVar1].handle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+          if (s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle !=
+              PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                                0x389,ASSERT_TYPE_ASSERT,
                                "(state.handle == PARTICLE_SYSTEM_INVALID_HANDLE)","%s");
           }
-          pcVar7 = CG_GetLocalClientGlobals(param_1);
-          PVar5 = FX_PlayBoltedEffect(param_1,&local_res10,pcVar7->time,
-                                      (int)(param_2->nextState).number,local_res8[0] & 0xffff,0);
-          s_clientWeaponVFX[(int)param_1][uVar1].handle = PVar5;
+          pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+          PVar4 = FX_PlayBoltedEffect(localClientNum,&local_res10,pcVar5->time,
+                                      (int)(cent->nextState).number,local_res8[0] & 0xffff,0);
+          s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle = PVar4;
         }
       }
-      else if (bVar3) {
-        FX_KillEffect(param_1,s_clientWeaponVFX[(int)param_1][uVar1].handle);
-        s_clientWeaponVFX[(int)param_1][uVar1].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
+      else if (bVar2) {
+        FX_KillEffect(localClientNum,s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle);
+        s_clientWeaponVFX[(int)localClientNum][weaponIndex].handle = PARTICLE_SYSTEM_INVALID_HANDLE;
       }
     }
     return;
@@ -1812,23 +1832,23 @@ CG_ClientWeapon_ProcessVFX(LocalClientNum_t param_1,centity_t *param_2,CgClientW
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   centity_t *pcVar1;
-  short sVar2;
-  ushort uVar3;
-  uint uVar4;
-  float fVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  short sVar8;
-  DObj *pDVar9;
-  cg_t *pcVar10;
-  GfxSceneHudOutlineInfo *pGVar11;
-  undefined8 *puVar12;
-  longlong lVar13;
-  vec3_t *pvVar14;
+  short entityNum;
+  ushort uVar2;
+  uint weaponIndex;
+  float fVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  short sVar6;
+  DObj *obj;
+  cg_t *pcVar7;
+  GfxSceneHudOutlineInfo *pGVar8;
+  undefined8 *puVar9;
+  longlong lVar10;
+  vec3_t *pvVar11;
   undefined1 auStackY_188 [32];
   vec3_t local_138;
   GfxSceneHudOutlineInfo local_128;
@@ -1840,81 +1860,81 @@ void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *p
   
   local_c8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x399,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_2->nextState).eType != ET_SCRIPTMOVER) {
+  if ((cent->nextState).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_SCRIPTMOVER)","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 5) {
+  if ((cent->nextState).un.scriptMoverType != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ClientWeapon)","%s");
   }
-  CG_ClientWeapon_GetWeaponState(param_1,param_2,&local_b8);
-  if ((param_2->flags & 1) == 0) {
+  CG_ClientWeapon_GetWeaponState(localClientNum,cent,&local_b8);
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = (param_2->nextState).staticState.turret.carrierEntNum;
-  sVar8 = CL_UIWeapon_GetEntityNum(param_1,uVar4);
-  sVar2 = (param_2->nextState).number;
-  if (sVar8 != sVar2) {
-    CL_UIWeapon_SetEntityNum(param_1,uVar4,sVar2);
+  weaponIndex = (cent->nextState).staticState.turret.carrierEntNum;
+  sVar6 = CL_UIWeapon_GetEntityNum(localClientNum,weaponIndex);
+  entityNum = (cent->nextState).number;
+  if (sVar6 != entityNum) {
+    CL_UIWeapon_SetEntityNum(localClientNum,weaponIndex,entityNum);
   }
-  CG_ClientWeapon_ProcessDObj(param_1,param_2,&local_b8);
-  CG_ClientWeapon_ProcessPose(param_1,param_2);
-  CG_ClientWeapon_ProcessVFX(param_1,param_2,&local_b8);
+  CG_ClientWeapon_ProcessDObj(localClientNum,cent,&local_b8);
+  CG_ClientWeapon_ProcessPose(localClientNum,cent);
+  CG_ClientWeapon_ProcessVFX(localClientNum,cent,&local_b8);
   if (local_b8.isVisible != false) {
-    pDVar9 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-    if (pDVar9 != (DObj *)0x0) {
-      CG_GetPoseOrigin(&param_2->pose,&local_138);
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+    if (obj != (DObj *)0x0) {
+      CG_GetPoseOrigin(&cent->pose,&local_138);
       local_138.v[2] = local_138.v[2] + 4.0;
-      pcVar10 = CG_GetLocalClientGlobals(param_1);
-      pGVar11 = CG_Entity_GetHudOutlineInfo(&local_128,pcVar10,param_2);
-      local_f8.color = pGVar11->color;
-      local_f8.scopeStencil = pGVar11->scopeStencil;
-      local_f8.drawOccludedPixels = pGVar11->drawOccludedPixels;
-      local_f8.drawNonOccludedPixels = pGVar11->drawNonOccludedPixels;
-      local_f8.fill = pGVar11->fill;
-      local_f8.useAlternateColor = pGVar11->useAlternateColor;
-      local_f8.forSpectator = pGVar11->forSpectator;
-      local_f8.specialActive = pGVar11->specialActive;
-      local_f8.renderMode = pGVar11->renderMode;
-      local_f8.lineWidth = pGVar11->lineWidth;
-      local_f8.temperatureSet = pGVar11->temperatureSet;
-      local_f8._17_3_ = *(undefined3 *)&pGVar11->field_0x11;
-      local_f8.mapEntLookup = pGVar11->mapEntLookup;
-      local_f8.temperatureBase = pGVar11->temperatureBase;
-      local_f8.temperatureScale = pGVar11->temperatureScale;
-      fVar5 = pGVar11->characterEVOffset;
-      uVar3 = (param_2->nextState).otherEntityNum;
-      if (uVar3 == 0x7ff) {
+      pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+      pGVar8 = CG_Entity_GetHudOutlineInfo(&local_128,pcVar7,cent);
+      local_f8.color = pGVar8->color;
+      local_f8.scopeStencil = pGVar8->scopeStencil;
+      local_f8.drawOccludedPixels = pGVar8->drawOccludedPixels;
+      local_f8.drawNonOccludedPixels = pGVar8->drawNonOccludedPixels;
+      local_f8.fill = pGVar8->fill;
+      local_f8.useAlternateColor = pGVar8->useAlternateColor;
+      local_f8.forSpectator = pGVar8->forSpectator;
+      local_f8.specialActive = pGVar8->specialActive;
+      local_f8.renderMode = pGVar8->renderMode;
+      local_f8.lineWidth = pGVar8->lineWidth;
+      local_f8.temperatureSet = pGVar8->temperatureSet;
+      local_f8._17_3_ = *(undefined3 *)&pGVar8->field_0x11;
+      local_f8.mapEntLookup = pGVar8->mapEntLookup;
+      local_f8.temperatureBase = pGVar8->temperatureBase;
+      local_f8.temperatureScale = pGVar8->temperatureScale;
+      fVar3 = pGVar8->characterEVOffset;
+      uVar2 = (cent->nextState).otherEntityNum;
+      if (uVar2 == 0x7ff) {
         local_128.color = 0;
         local_128.scopeStencil = 0.0;
         local_128._8_8_ = 0;
@@ -1931,7 +1951,7 @@ void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *p
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -1939,21 +1959,22 @@ void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *p
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar3) {
+        if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (short)uVar3;
+        pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+                 (short)uVar2;
         if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
@@ -1964,26 +1985,26 @@ void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *p
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",
                              0x3c2,ASSERT_TYPE_ASSERT,"(CENextValid( parentEnt ))","%s");
         }
-        puVar12 = (undefined8 *)
-                  (**(code **)(*(longlong *)pcVar10 + 0x88))
-                            (pcVar10,local_68,(pcVar1->nextState).clientNum,&local_b8);
-        local_128._0_8_ = *puVar12;
-        local_128._8_8_ = puVar12[1];
-        local_128._16_8_ = puVar12[2];
-        local_128._24_8_ = puVar12[3];
-        local_128.characterEVOffset = *(float *)(puVar12 + 4);
+        puVar9 = (undefined8 *)
+                 (**(code **)(*(longlong *)pcVar7 + 0x88))
+                           (pcVar7,local_68,(pcVar1->nextState).clientNum,&local_b8);
+        local_128._0_8_ = *puVar9;
+        local_128._8_8_ = puVar9[1];
+        local_128._16_8_ = puVar9[2];
+        local_128._24_8_ = puVar9[3];
+        local_128.characterEVOffset = *(float *)(puVar9 + 4);
       }
-      bVar7 = DObjVerifyNumBones(pDVar9);
-      if (!bVar7) {
+      bVar5 = DObjVerifyNumBones(obj);
+      if (!bVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_weapon.cpp",0x3ca
                            ,ASSERT_TYPE_ASSERT,"(DObjVerifyNumBones( obj ))","%s");
       }
-      local_f8.characterEVOffset = fVar5;
+      local_f8.characterEVOffset = fVar3;
       CG_Entity_AddDObjToScene
-                (param_1,pDVar9,&param_2->pose,(int)(param_2->nextState).number,0,
+                (localClientNum,obj,&cent->pose,(int)(cent->nextState).number,0,
                  (shaderOverride_t *)&local_128,&local_f8,&local_138,0.0,0);
-      pdVar6 = DCONST_DVARBOOL_xanim_drawViewModelDynamicBones;
+      pdVar4 = DCONST_DVARBOOL_xanim_drawViewModelDynamicBones;
       if (DCONST_DVARBOOL_xanim_drawViewModelDynamicBones == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1991,13 +2012,13 @@ void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *p
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_drawViewModelDynamicBones);
-      if ((pdVar6->current).enabled != false) {
-        XAnimDebugDrawDynamicBones(pDVar9,&param_2->pose);
+      if ((pdVar4->current).enabled != false) {
+        XAnimDebugDrawDynamicBones(obj,&cent->pose);
       }
-      pvVar14 = &local_138;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)pvVar14 = 0;
-        pvVar14 = (vec3_t *)((longlong)pvVar14 + 1);
+      pvVar11 = &local_138;
+      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
       }
     }
   }
@@ -2016,8 +2037,8 @@ void __cdecl CG_ClientWeapon_ProcessEntity(LocalClientNum_t param_1,centity_t *p
 void __cdecl
 std::
 _Pop_heap_hole_by_index<DObjStickerSlot_*,DObjStickerSlot,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-          (DObjStickerSlot *param_1,long64 param_2,long64 param_3,DObjStickerSlot *param_4,
-          _func___cdecl_bool_DObjStickerSlot_ptr_DObjStickerSlot_ptr *param_5)
+          (DObjStickerSlot *_First,long64 _Hole,long64 _Bottom,DObjStickerSlot *_Val,
+          _func___cdecl_bool_DObjStickerSlot_ptr_DObjStickerSlot_ptr *_Pred)
 
 {
   Material *pMVar1;
@@ -2027,38 +2048,38 @@ _Pop_heap_hole_by_index<DObjStickerSlot_*,DObjStickerSlot,bool_(__cdecl*)(DObjSt
   DObjStickerSlot *pDVar5;
   longlong lVar6;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar4) {
     lVar6 = lVar2 * 2 + 2;
-    bVar3 = (*param_5)(param_1 + lVar6,param_1 + lVar6 + -1);
+    bVar3 = (*_Pred)(_First + lVar6,_First + lVar6 + -1);
     if (bVar3) {
       lVar6 = lVar2 * 2 + 1;
     }
-    pMVar1 = param_1[lVar6].overrideMaterial;
-    param_1[lVar2].blankMaterial = param_1[lVar6].blankMaterial;
-    param_1[lVar2].overrideMaterial = pMVar1;
+    pMVar1 = _First[lVar6].overrideMaterial;
+    _First[lVar2].blankMaterial = _First[lVar6].blankMaterial;
+    _First[lVar2].overrideMaterial = pMVar1;
     lVar2 = lVar6;
   }
-  if ((lVar2 == lVar4) && ((param_3 & 1U) == 0)) {
-    pMVar1 = param_1[param_3 + -1].overrideMaterial;
-    param_1[lVar2].blankMaterial = param_1[param_3 + -1].blankMaterial;
-    param_1[lVar2].overrideMaterial = pMVar1;
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar4) && ((_Bottom & 1U) == 0)) {
+    pMVar1 = _First[_Bottom + -1].overrideMaterial;
+    _First[lVar2].blankMaterial = _First[_Bottom + -1].blankMaterial;
+    _First[lVar2].overrideMaterial = pMVar1;
+    lVar2 = _Bottom + -1;
   }
-  while (param_2 < lVar2) {
+  while (_Hole < lVar2) {
     lVar4 = lVar2 + -1 >> 1;
-    pDVar5 = param_1 + lVar4;
-    bVar3 = (*param_5)(pDVar5,param_4);
+    pDVar5 = _First + lVar4;
+    bVar3 = (*_Pred)(pDVar5,_Val);
     if (!bVar3) break;
     pMVar1 = pDVar5->overrideMaterial;
-    param_1[lVar2].blankMaterial = pDVar5->blankMaterial;
-    param_1[lVar2].overrideMaterial = pMVar1;
+    _First[lVar2].blankMaterial = pDVar5->blankMaterial;
+    _First[lVar2].overrideMaterial = pMVar1;
     lVar2 = lVar4;
   }
-  pMVar1 = param_4->overrideMaterial;
-  param_1[lVar2].blankMaterial = param_4->blankMaterial;
-  param_1[lVar2].overrideMaterial = pMVar1;
+  pMVar1 = _Val->overrideMaterial;
+  _First[lVar2].blankMaterial = _Val->blankMaterial;
+  _First[lVar2].overrideMaterial = pMVar1;
   return;
 }
 
@@ -2074,8 +2095,8 @@ _Pop_heap_hole_by_index<DObjStickerSlot_*,DObjStickerSlot,bool_(__cdecl*)(DObjSt
 void __cdecl
 std::
 _Med3_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-          (DObjStickerSlot *param_1,DObjStickerSlot *param_2,DObjStickerSlot *param_3,
-          _func___cdecl_bool_DObjStickerSlot_ptr_DObjStickerSlot_ptr *param_4)
+          (DObjStickerSlot *_First,DObjStickerSlot *_Mid,DObjStickerSlot *_Last,
+          _func___cdecl_bool_DObjStickerSlot_ptr_DObjStickerSlot_ptr *_Pred)
 
 {
   Material *pMVar1;
@@ -2083,34 +2104,34 @@ _Med3_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjSt
   Material *pMVar3;
   bool bVar4;
   
-  bVar4 = (*param_4)(param_2,param_1);
+  bVar4 = (*_Pred)(_Mid,_First);
   if (bVar4) {
-    pMVar1 = param_1->overrideMaterial;
-    pMVar2 = param_2->blankMaterial;
-    pMVar3 = param_2->overrideMaterial;
-    param_2->blankMaterial = param_1->blankMaterial;
-    param_2->overrideMaterial = pMVar1;
-    param_1->blankMaterial = pMVar2;
-    param_1->overrideMaterial = pMVar3;
+    pMVar1 = _First->overrideMaterial;
+    pMVar2 = _Mid->blankMaterial;
+    pMVar3 = _Mid->overrideMaterial;
+    _Mid->blankMaterial = _First->blankMaterial;
+    _Mid->overrideMaterial = pMVar1;
+    _First->blankMaterial = pMVar2;
+    _First->overrideMaterial = pMVar3;
   }
-  bVar4 = (*param_4)(param_3,param_2);
+  bVar4 = (*_Pred)(_Last,_Mid);
   if (bVar4) {
-    pMVar1 = param_2->overrideMaterial;
-    pMVar2 = param_3->blankMaterial;
-    pMVar3 = param_3->overrideMaterial;
-    param_3->blankMaterial = param_2->blankMaterial;
-    param_3->overrideMaterial = pMVar1;
-    param_2->blankMaterial = pMVar2;
-    param_2->overrideMaterial = pMVar3;
-    bVar4 = (*param_4)(param_2,param_1);
+    pMVar1 = _Mid->overrideMaterial;
+    pMVar2 = _Last->blankMaterial;
+    pMVar3 = _Last->overrideMaterial;
+    _Last->blankMaterial = _Mid->blankMaterial;
+    _Last->overrideMaterial = pMVar1;
+    _Mid->blankMaterial = pMVar2;
+    _Mid->overrideMaterial = pMVar3;
+    bVar4 = (*_Pred)(_Mid,_First);
     if (bVar4) {
-      pMVar1 = param_1->overrideMaterial;
-      pMVar2 = param_2->blankMaterial;
-      pMVar3 = param_2->overrideMaterial;
-      param_2->blankMaterial = param_1->blankMaterial;
-      param_2->overrideMaterial = pMVar1;
-      param_1->blankMaterial = pMVar2;
-      param_1->overrideMaterial = pMVar3;
+      pMVar1 = _First->overrideMaterial;
+      pMVar2 = _Mid->blankMaterial;
+      pMVar3 = _Mid->overrideMaterial;
+      _Mid->blankMaterial = _First->blankMaterial;
+      _Mid->overrideMaterial = pMVar1;
+      _First->blankMaterial = pMVar2;
+      _First->overrideMaterial = pMVar3;
     }
   }
   return;
@@ -2141,15 +2162,15 @@ _Partition_by_median_guess_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStick
   DObjStickerSlot *pDVar6;
   longlong lVar7;
   DObjStickerSlot *pDVar8;
+  DObjStickerSlot *_Mid;
   DObjStickerSlot *pDVar9;
   DObjStickerSlot *pDVar10;
   DObjStickerSlot *pDVar11;
-  DObjStickerSlot *pDVar12;
   
-  pDVar9 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
   lVar7 = (longlong)param_2 + (-0x10 - (longlong)param_1) >> 4;
   if (lVar7 < 0x29) {
-    pDVar12 = param_2 + -1;
+    pDVar11 = param_2 + -1;
     pDVar6 = param_1;
   }
   else {
@@ -2157,132 +2178,132 @@ _Partition_by_median_guess_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStick
     _Med3_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
               (param_1,param_1 + lVar7,param_1 + lVar7 * 2,param_3);
     _Med3_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-              (pDVar9 + -lVar7,pDVar9,pDVar9 + lVar7,param_3);
-    pDVar12 = param_2 + (-1 - lVar7);
+              (_Mid + -lVar7,_Mid,_Mid + lVar7,param_3);
+    pDVar11 = param_2 + (-1 - lVar7);
     _Med3_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-              (param_2 + lVar7 * -2 + -1,pDVar12,param_2 + -1,param_3);
+              (param_2 + lVar7 * -2 + -1,pDVar11,param_2 + -1,param_3);
     pDVar6 = param_1 + lVar7;
   }
   _Med3_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-            (pDVar6,pDVar9,pDVar12,param_3);
-  pDVar12 = pDVar9;
-  while (pDVar6 = pDVar12, param_1 < pDVar6) {
-    pDVar12 = pDVar6 + -1;
-    bVar5 = (*param_3)(pDVar12,pDVar6);
-    if ((bVar5) || (bVar5 = (*param_3)(pDVar6,pDVar12), bVar5)) break;
+            (pDVar6,_Mid,pDVar11,param_3);
+  pDVar11 = _Mid;
+  while (pDVar6 = pDVar11, param_1 < pDVar6) {
+    pDVar11 = pDVar6 + -1;
+    bVar5 = (*param_3)(pDVar11,pDVar6);
+    if ((bVar5) || (bVar5 = (*param_3)(pDVar6,pDVar11), bVar5)) break;
   }
   do {
-    pDVar9 = pDVar9 + 1;
-    pDVar12 = pDVar9;
-    pDVar10 = pDVar6;
-    if (param_2 <= pDVar9) break;
-    bVar5 = (*param_3)(pDVar9,pDVar6);
-    if ((bVar5) || (bVar5 = (*param_3)(pDVar6,pDVar9), bVar5)) break;
+    _Mid = _Mid + 1;
+    pDVar11 = _Mid;
+    pDVar9 = pDVar6;
+    if (param_2 <= _Mid) break;
+    bVar5 = (*param_3)(_Mid,pDVar6);
+    if ((bVar5) || (bVar5 = (*param_3)(pDVar6,_Mid), bVar5)) break;
   } while( true );
 joined_r0x000141c05ddc:
   pDVar4 = pDVar6;
-  if (param_2 <= pDVar9) {
+  if (param_2 <= _Mid) {
 joined_r0x000141c05e1d:
     for (; param_1 < pDVar4; pDVar4 = pDVar4 + -1) {
       pDVar8 = pDVar6 + -1;
-      bVar5 = (*param_3)(pDVar8,pDVar10);
-      pDVar11 = pDVar10;
+      bVar5 = (*param_3)(pDVar8,pDVar9);
+      pDVar10 = pDVar9;
       if (!bVar5) {
-        bVar5 = (*param_3)(pDVar10,pDVar8);
+        bVar5 = (*param_3)(pDVar9,pDVar8);
         if (bVar5) break;
-        pDVar11 = pDVar10 + -1;
-        if (pDVar11 != pDVar8) {
+        pDVar10 = pDVar9 + -1;
+        if (pDVar10 != pDVar8) {
           pMVar1 = pDVar6[-1].overrideMaterial;
-          pMVar2 = pDVar11->blankMaterial;
-          pMVar3 = pDVar10[-1].overrideMaterial;
-          pDVar11->blankMaterial = pDVar8->blankMaterial;
-          pDVar10[-1].overrideMaterial = pMVar1;
+          pMVar2 = pDVar10->blankMaterial;
+          pMVar3 = pDVar9[-1].overrideMaterial;
+          pDVar10->blankMaterial = pDVar8->blankMaterial;
+          pDVar9[-1].overrideMaterial = pMVar1;
           pDVar8->blankMaterial = pMVar2;
           pDVar6[-1].overrideMaterial = pMVar3;
         }
       }
       pDVar6 = pDVar8;
-      pDVar10 = pDVar11;
+      pDVar9 = pDVar10;
     }
     if (pDVar4 == param_1) {
-      if (pDVar9 == param_2) {
-        __return_storage_ptr__->first = pDVar10;
-        __return_storage_ptr__->second = pDVar12;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pDVar9;
+        __return_storage_ptr__->second = pDVar11;
         return __return_storage_ptr__;
       }
-      if (pDVar12 != pDVar9) {
-        pMVar1 = pDVar12->overrideMaterial;
-        pMVar2 = pDVar10->blankMaterial;
-        pMVar3 = pDVar10->overrideMaterial;
-        pDVar10->blankMaterial = pDVar12->blankMaterial;
-        pDVar10->overrideMaterial = pMVar1;
-        pDVar12->blankMaterial = pMVar2;
-        pDVar12->overrideMaterial = pMVar3;
+      if (pDVar11 != _Mid) {
+        pMVar1 = pDVar11->overrideMaterial;
+        pMVar2 = pDVar9->blankMaterial;
+        pMVar3 = pDVar9->overrideMaterial;
+        pDVar9->blankMaterial = pDVar11->blankMaterial;
+        pDVar9->overrideMaterial = pMVar1;
+        pDVar11->blankMaterial = pMVar2;
+        pDVar11->overrideMaterial = pMVar3;
       }
-      pMVar1 = pDVar9->overrideMaterial;
-      pMVar2 = pDVar10->blankMaterial;
-      pMVar3 = pDVar10->overrideMaterial;
-      pDVar10->blankMaterial = pDVar9->blankMaterial;
-      pDVar10->overrideMaterial = pMVar1;
-      pDVar9->blankMaterial = pMVar2;
-      pDVar9->overrideMaterial = pMVar3;
-      pDVar9 = pDVar9 + 1;
-      pDVar12 = pDVar12 + 1;
+      pMVar1 = _Mid->overrideMaterial;
+      pMVar2 = pDVar9->blankMaterial;
+      pMVar3 = pDVar9->overrideMaterial;
+      pDVar9->blankMaterial = _Mid->blankMaterial;
+      pDVar9->overrideMaterial = pMVar1;
+      _Mid->blankMaterial = pMVar2;
+      _Mid->overrideMaterial = pMVar3;
+      _Mid = _Mid + 1;
+      pDVar11 = pDVar11 + 1;
       pDVar6 = pDVar4;
-      pDVar10 = pDVar10 + 1;
+      pDVar9 = pDVar9 + 1;
     }
     else {
       pDVar6 = pDVar4 + -1;
-      if (pDVar9 == param_2) {
-        pDVar11 = pDVar10 + -1;
-        if (pDVar6 != pDVar11) {
-          pMVar1 = pDVar10[-1].overrideMaterial;
+      if (_Mid == param_2) {
+        pDVar10 = pDVar9 + -1;
+        if (pDVar6 != pDVar10) {
+          pMVar1 = pDVar9[-1].overrideMaterial;
           pMVar2 = pDVar6->blankMaterial;
           pMVar3 = pDVar4[-1].overrideMaterial;
-          pDVar6->blankMaterial = pDVar11->blankMaterial;
+          pDVar6->blankMaterial = pDVar10->blankMaterial;
           pDVar4[-1].overrideMaterial = pMVar1;
-          pDVar11->blankMaterial = pMVar2;
-          pDVar10[-1].overrideMaterial = pMVar3;
+          pDVar10->blankMaterial = pMVar2;
+          pDVar9[-1].overrideMaterial = pMVar3;
         }
-        pMVar1 = pDVar12[-1].overrideMaterial;
-        pMVar2 = pDVar11->blankMaterial;
-        pMVar3 = pDVar10[-1].overrideMaterial;
-        pDVar11->blankMaterial = pDVar12[-1].blankMaterial;
-        pDVar10[-1].overrideMaterial = pMVar1;
-        pDVar12[-1].blankMaterial = pMVar2;
-        pDVar12[-1].overrideMaterial = pMVar3;
-        pDVar12 = pDVar12 + -1;
-        pDVar10 = pDVar11;
+        pMVar1 = pDVar11[-1].overrideMaterial;
+        pMVar2 = pDVar10->blankMaterial;
+        pMVar3 = pDVar9[-1].overrideMaterial;
+        pDVar10->blankMaterial = pDVar11[-1].blankMaterial;
+        pDVar9[-1].overrideMaterial = pMVar1;
+        pDVar11[-1].blankMaterial = pMVar2;
+        pDVar11[-1].overrideMaterial = pMVar3;
+        pDVar11 = pDVar11 + -1;
+        pDVar9 = pDVar10;
       }
       else {
-        pMVar2 = pDVar9->blankMaterial;
-        pMVar3 = pDVar9->overrideMaterial;
+        pMVar2 = _Mid->blankMaterial;
+        pMVar3 = _Mid->overrideMaterial;
         pMVar1 = pDVar4[-1].overrideMaterial;
-        pDVar9->blankMaterial = pDVar6->blankMaterial;
-        pDVar9->overrideMaterial = pMVar1;
+        _Mid->blankMaterial = pDVar6->blankMaterial;
+        _Mid->overrideMaterial = pMVar1;
         pDVar6->blankMaterial = pMVar2;
         pDVar4[-1].overrideMaterial = pMVar3;
-        pDVar9 = pDVar9 + 1;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x000141c05ddc;
   }
-  bVar5 = (*param_3)(pDVar10,pDVar9);
+  bVar5 = (*param_3)(pDVar9,_Mid);
   if (!bVar5) {
-    bVar5 = (*param_3)(pDVar9,pDVar10);
+    bVar5 = (*param_3)(_Mid,pDVar9);
     if (bVar5) goto joined_r0x000141c05e1d;
-    if (pDVar12 != pDVar9) {
-      pMVar1 = pDVar9->overrideMaterial;
-      pMVar2 = pDVar12->blankMaterial;
-      pMVar3 = pDVar12->overrideMaterial;
-      pDVar12->blankMaterial = pDVar9->blankMaterial;
-      pDVar12->overrideMaterial = pMVar1;
-      pDVar9->blankMaterial = pMVar2;
-      pDVar9->overrideMaterial = pMVar3;
+    if (pDVar11 != _Mid) {
+      pMVar1 = _Mid->overrideMaterial;
+      pMVar2 = pDVar11->blankMaterial;
+      pMVar3 = pDVar11->overrideMaterial;
+      pDVar11->blankMaterial = _Mid->blankMaterial;
+      pDVar11->overrideMaterial = pMVar1;
+      _Mid->blankMaterial = pMVar2;
+      _Mid->overrideMaterial = pMVar3;
     }
-    pDVar12 = pDVar12 + 1;
+    pDVar11 = pDVar11 + 1;
   }
-  pDVar9 = pDVar9 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141c05ddc;
 }
 
@@ -2298,8 +2319,8 @@ joined_r0x000141c05e1d:
 void __cdecl
 std::
 _Sort_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-          (DObjStickerSlot *param_1,DObjStickerSlot *param_2,long64 param_3,
-          _func___cdecl_bool_DObjStickerSlot_ptr_DObjStickerSlot_ptr *param_4)
+          (DObjStickerSlot *_First,DObjStickerSlot *_Last,long64 _Ideal,
+          _func___cdecl_bool_DObjStickerSlot_ptr_DObjStickerSlot_ptr *_Pred)
 
 {
   undefined8 *puVar1;
@@ -2320,26 +2341,26 @@ _Sort_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjSt
   Material *local_res10;
   DObjStickerSlot local_48;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = (Material *)param_2;
+  lVar6 = (longlong)_Last - (longlong)_First;
+  local_res10 = (Material *)_Last;
   do {
     lVar6 = lVar6 >> 4;
     if (lVar6 < 0x21) {
 LAB_141c061d5:
       if ((1 < lVar6) &&
-         (pMVar3 = (Material *)param_1, pMVar11 = (Material *)param_1, param_1 != param_2)) {
-        while (pMVar11 = (Material *)&pMVar11->maxDisplacement, pMVar11 != (Material *)param_2) {
+         (pMVar3 = (Material *)_First, pMVar11 = (Material *)_First, _First != _Last)) {
+        while (pMVar11 = (Material *)&pMVar11->maxDisplacement, pMVar11 != (Material *)_Last) {
           local_48.blankMaterial = *(Material **)pMVar11;
           local_48.overrideMaterial = *(Material **)((longlong)pMVar11 + 8);
-          bVar5 = (*param_4)(&local_48,param_1);
+          bVar5 = (*_Pred)(&local_48,_First);
           if (bVar5) {
-            memmove((void *)((longlong)pMVar3 + (0x20 - ((longlong)pMVar11 - (longlong)param_1))),
-                    param_1,(longlong)pMVar11 - (longlong)param_1);
-            ((Material *)param_1)->name = (char *)local_48.blankMaterial;
-            *(Material **)&((Material *)param_1)->contents = local_48.overrideMaterial;
+            memmove((void *)((longlong)pMVar3 + (0x20 - ((longlong)pMVar11 - (longlong)_First))),
+                    _First,(longlong)pMVar11 - (longlong)_First);
+            ((Material *)_First)->name = (char *)local_48.blankMaterial;
+            *(Material **)&((Material *)_First)->contents = local_48.overrideMaterial;
           }
           else {
-            bVar5 = (*param_4)(&local_48,(DObjStickerSlot *)pMVar3);
+            bVar5 = (*_Pred)(&local_48,(DObjStickerSlot *)pMVar3);
             pMVar4 = pMVar3;
             pMVar8 = pMVar11;
             pMVar9 = pMVar11;
@@ -2349,7 +2370,7 @@ LAB_141c061d5:
                 pMVar4 = *(Material **)&pMVar9->contents;
                 pMVar8->name = (char *)pMVar9->name;
                 *(Material **)&pMVar8->contents = pMVar4;
-                bVar5 = (*param_4)(&local_48,(DObjStickerSlot *)&pMVar9[-1].constantBufferTable);
+                bVar5 = (*_Pred)(&local_48,(DObjStickerSlot *)&pMVar9[-1].constantBufferTable);
                 pMVar4 = (Material *)&pMVar9[-1].constantBufferTable;
                 pMVar8 = pMVar9;
               } while (bVar5);
@@ -2362,13 +2383,13 @@ LAB_141c061d5:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar6) {
-        uVar13 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar13 = (longlong)_Last - (longlong)_First >> 4;
+        lVar6 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar6) {
           lVar14 = (longlong)(uVar13 - 1) >> 1;
-          ppMVar12 = (Material **)(&((Material *)param_1)->name + lVar6 * 2);
+          ppMVar12 = (Material **)(&((Material *)_First)->name + lVar6 * 2);
           do {
             lVar6 = lVar6 + -1;
             local_48.blankMaterial = ppMVar12[-2];
@@ -2376,82 +2397,82 @@ LAB_141c061d5:
             lVar2 = lVar6;
             while (lVar2 < lVar14) {
               lVar10 = lVar2 * 2 + 2;
-              bVar5 = (*param_4)((DObjStickerSlot *)
-                                 (&((Material *)param_1)->packedAtlasDataSize + lVar2 * 0x10),
-                                 (DObjStickerSlot *)
-                                 (&((Material *)param_1)->packedAtlasDataSize + lVar2 * 0x10) + -1);
+              bVar5 = (*_Pred)((DObjStickerSlot *)
+                               (&((Material *)_First)->packedAtlasDataSize + lVar2 * 0x10),
+                               (DObjStickerSlot *)
+                               (&((Material *)_First)->packedAtlasDataSize + lVar2 * 0x10) + -1);
               if (bVar5) {
                 lVar10 = lVar2 * 2 + 1;
               }
-              pMVar11 = (Material *)(&((Material *)param_1)->name + lVar10 * 2)[1];
-              (&((Material *)param_1)->name)[lVar2 * 2] =
-                   (char *)(&((Material *)param_1)->name)[lVar10 * 2];
-              (&((Material *)param_1)->name + lVar2 * 2)[1] = (char *)pMVar11;
+              pMVar11 = (Material *)(&((Material *)_First)->name + lVar10 * 2)[1];
+              (&((Material *)_First)->name)[lVar2 * 2] =
+                   (char *)(&((Material *)_First)->name)[lVar10 * 2];
+              (&((Material *)_First)->name + lVar2 * 2)[1] = (char *)pMVar11;
               lVar2 = lVar10;
             }
             if ((lVar2 == lVar14) && ((uVar13 & 1) == 0)) {
-              puVar1 = (undefined8 *)((longlong)param_1 + uVar13 * 0x10 + -0x10);
+              puVar1 = (undefined8 *)((longlong)_First + uVar13 * 0x10 + -0x10);
               pMVar11 = (Material *)puVar1[1];
-              (&((Material *)param_1)->name)[lVar2 * 2] = (char *)*puVar1;
-              (&((Material *)param_1)->name + lVar2 * 2)[1] = (char *)pMVar11;
+              (&((Material *)_First)->name)[lVar2 * 2] = (char *)*puVar1;
+              (&((Material *)_First)->name + lVar2 * 2)[1] = (char *)pMVar11;
               lVar2 = uVar13 - 1;
             }
             while (lVar6 < lVar2) {
               lVar10 = lVar2 + -1 >> 1;
-              pDVar15 = (DObjStickerSlot *)(&((Material *)param_1)->name + lVar10 * 2);
-              bVar5 = (*param_4)(pDVar15,&local_48);
+              pDVar15 = (DObjStickerSlot *)(&((Material *)_First)->name + lVar10 * 2);
+              bVar5 = (*_Pred)(pDVar15,&local_48);
               if (!bVar5) break;
               pMVar11 = pDVar15->overrideMaterial;
-              (&((Material *)param_1)->name)[lVar2 * 2] = (char *)pDVar15->blankMaterial;
-              (&((Material *)param_1)->name + lVar2 * 2)[1] = (char *)pMVar11;
+              (&((Material *)_First)->name)[lVar2 * 2] = (char *)pDVar15->blankMaterial;
+              (&((Material *)_First)->name + lVar2 * 2)[1] = (char *)pMVar11;
               lVar2 = lVar10;
             }
-            (&((Material *)param_1)->name)[lVar2 * 2] = (char *)local_48.blankMaterial;
-            (&((Material *)param_1)->name + lVar2 * 2)[1] = (char *)local_48.overrideMaterial;
-            param_2 = (DObjStickerSlot *)local_res10;
+            (&((Material *)_First)->name)[lVar2 * 2] = (char *)local_48.blankMaterial;
+            (&((Material *)_First)->name + lVar2 * 2)[1] = (char *)local_48.overrideMaterial;
+            _Last = (DObjStickerSlot *)local_res10;
             ppMVar12 = ppMVar12 + -2;
           } while (0 < lVar6);
         }
         if ((longlong)uVar13 < 2) {
           return;
         }
-        ppMVar7 = &((Material *)((longlong)param_2 + -0x78))->constantBufferTable;
+        ppMVar7 = &((Material *)((longlong)_Last + -0x78))->constantBufferTable;
         do {
           if (1 < (longlong)uVar13) {
             local_48.blankMaterial = (Material *)*ppMVar7;
             local_48.overrideMaterial = (Material *)ppMVar7[1];
-            pMVar11 = *(Material **)&((Material *)param_1)->contents;
-            *ppMVar7 = (MaterialConstantBufferDef *)((Material *)param_1)->name;
+            pMVar11 = *(Material **)&((Material *)_First)->contents;
+            *ppMVar7 = (MaterialConstantBufferDef *)((Material *)_First)->name;
             ppMVar7[1] = (MaterialConstantBufferDef *)pMVar11;
             _Pop_heap_hole_by_index<DObjStickerSlot_*,DObjStickerSlot,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-                      (param_1,0,(longlong)ppMVar7 - (longlong)param_1 >> 4,&local_48,param_4);
+                      (_First,0,(longlong)ppMVar7 - (longlong)_First >> 4,&local_48,_Pred);
           }
           ppMVar7 = ppMVar7 + -2;
-          uVar13 = (longlong)ppMVar7 + (0x10 - (longlong)param_1) >> 4;
+          uVar13 = (longlong)ppMVar7 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar13);
         return;
       }
       goto LAB_141c061d5;
     }
     _Partition_by_median_guess_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-              ((pair<DObjStickerSlot_*,DObjStickerSlot_*> *)&local_48,param_1,param_2,param_4);
+              ((pair<DObjStickerSlot_*,DObjStickerSlot_*> *)&local_48,_First,_Last,_Pred);
     pMVar3 = local_48.overrideMaterial;
     pMVar11 = local_48.blankMaterial;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.blankMaterial - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)local_48.overrideMaterial & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.blankMaterial - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)local_48.overrideMaterial & 0xfffffffffffffff0U)) {
       _Sort_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-                (param_1,(DObjStickerSlot *)local_48.blankMaterial,param_3,param_4);
-      param_1 = (DObjStickerSlot *)pMVar3;
-      pMVar11 = (Material *)param_2;
+                (_First,(DObjStickerSlot *)local_48.blankMaterial,_Ideal,_Pred);
+      _First = (DObjStickerSlot *)pMVar3;
+      pMVar11 = (Material *)_Last;
     }
     else {
       _Sort_unchecked<DObjStickerSlot_*,bool_(__cdecl*)(DObjStickerSlot_const_&,DObjStickerSlot_const_&)>
-                ((DObjStickerSlot *)local_48.overrideMaterial,param_2,param_3,param_4);
+                ((DObjStickerSlot *)local_48.overrideMaterial,_Last,_Ideal,_Pred);
       local_res10 = pMVar11;
     }
-    lVar6 = (longlong)pMVar11 - (longlong)param_1;
-    param_2 = (DObjStickerSlot *)pMVar11;
+    lVar6 = (longlong)pMVar11 - (longlong)_First;
+    _Last = (DObjStickerSlot *)pMVar11;
   } while( true );
 }
 

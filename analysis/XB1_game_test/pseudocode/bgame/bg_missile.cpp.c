@@ -18,20 +18,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl BG_Missile_SticksToPlayer(BgEntityComponents *param_1,Weapon *param_2,bool param_3)
+bool __cdecl BG_Missile_SticksToPlayer(BgEntityComponents *c,Weapon *weapon,bool isUsingAlternate)
 
 {
   bool bVar1;
   
-  if (param_1 == (BgEntityComponents *)0x0) {
+  if (c == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  if (((param_1->missile).flags & 0x4000U) != 0) {
+  if (((c->missile).flags & 0x4000U) != 0) {
     return false;
   }
-  bVar1 = BG_WeaponSticksToPlayers(param_2,param_3);
+  bVar1 = BG_WeaponSticksToPlayers(weapon,isUsingAlternate);
   return bVar1;
 }
 
@@ -48,17 +48,17 @@ void __thiscall BgMissile::~BgMissile(BgMissile *this)
 
 // 1402CC750  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:52)
 
-float * __thiscall vec3_t::operator[](vec3_t *this,int param_1)
+float * __thiscall vec3_t::operator[](vec3_t *this,int idx)
 
 {
-  if (2 < (uint)param_1) {
+  if (2 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)(this + (longlong)param_1 * 4);
+  return (float *)(this + (longlong)idx * 4);
 }
 
 
@@ -72,18 +72,18 @@ float * __thiscall vec3_t::operator[](vec3_t *this,int param_1)
 
 bool __cdecl
 BgMissile::ShouldBePredicted
-          (BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3,bool param_4)
+          (BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_grenadeWeapon,bool isAlternate)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if ((param_2 == (playerState_s *)0x0) || (bVar2 = BG_IsThirdPersonMode(param_1,param_2), bVar2)) {
+  if ((ps == (playerState_s *)0x0) || (bVar2 = BG_IsThirdPersonMode(weaponMap,ps), bVar2)) {
     return false;
   }
   bVar2 = Com_GameMode_SupportsFeature(PLAYER_THIRD_PERSON);
@@ -99,7 +99,7 @@ BgMissile::ShouldBePredicted
       return false;
     }
   }
-  bVar2 = BG_IsPredictedProjectileWeapon(param_3,param_4);
+  bVar2 = BG_IsPredictedProjectileWeapon(r_grenadeWeapon,isAlternate);
   return bVar2;
 }
 
@@ -111,7 +111,7 @@ BgMissile::ShouldBePredicted
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Trajectory_SetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
+void __cdecl Trajectory_SetTrBase(trajectory_t_secure *traj,vec3_t *trBase)
 
 {
   float fVar1;
@@ -122,23 +122,23 @@ void __cdecl Trajectory_SetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
   float *pfVar6;
   float local_res8 [2];
   
-  if (param_1 == (trajectory_t_secure *)0x0) {
+  if (traj == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x52,
                        ASSERT_TYPE_ASSERT,"(traj)","%s");
   }
-  local_res8[0] = param_2->v[0];
-  if (*(int *)param_1 == 4) {
+  local_res8[0] = trBase->v[0];
+  if (*(int *)traj == 4) {
     if (((((uint)local_res8[0] & 0x7f800000) != 0x7f800000) &&
-        (local_res8[0] = param_2->v[1], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) &&
-       (local_res8[0] = param_2->v[2], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) {
+        (local_res8[0] = trBase->v[1], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) &&
+       (local_res8[0] = trBase->v[2], ((uint)local_res8[0] & 0x7f800000) != 0x7f800000)) {
       uVar5 = ~s_trbase_aab_X;
-      fVar1 = param_2->v[0];
-      uVar2 = (uint)param_2->v[2] ^ s_trbase_aab_Z;
-      uVar3 = (uint)param_2->v[1] ^ s_trbase_aab_Y ^ uVar5 ^ (uint)fVar1;
-      *(uint *)((longlong)&param_1->trBase + 4) = uVar3;
-      (param_1->trBase).v[2] = (float)(uVar2 ^ uVar3);
-      *(uint *)&param_1->trBase = uVar5 ^ (uint)fVar1;
+      fVar1 = trBase->v[0];
+      uVar2 = (uint)trBase->v[2] ^ s_trbase_aab_Z;
+      uVar3 = (uint)trBase->v[1] ^ s_trbase_aab_Y ^ uVar5 ^ (uint)fVar1;
+      *(uint *)((longlong)&traj->trBase + 4) = uVar3;
+      (traj->trBase).v[2] = (float)(uVar2 ^ uVar3);
+      *(uint *)&traj->trBase = uVar5 ^ (uint)fVar1;
       pfVar6 = local_res8;
       for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
         *(undefined1 *)pfVar6 = 0;
@@ -152,9 +152,9 @@ void __cdecl Trajectory_SetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
                        "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                        ,"%s");
   }
-  (param_1->trBase).v[0] = local_res8[0];
-  (param_1->trBase).v[1] = param_2->v[1];
-  (param_1->trBase).v[2] = param_2->v[2];
+  (traj->trBase).v[0] = local_res8[0];
+  (traj->trBase).v[1] = trBase->v[1];
+  (traj->trBase).v[2] = trBase->v[2];
   return;
 }
 
@@ -163,16 +163,16 @@ void __cdecl Trajectory_SetTrBase(trajectory_t_secure *param_1,vec3_t *param_2)
 
 bool __thiscall
 GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-TestFlag(void *this,BgEntityFlagsCommon param_1)
+TestFlag(void *this,BgEntityFlagsCommon index)
 
 {
-  if ((DISABLE_PHYSICS_ON_INIT|SUPPORTS_ANIMSCRIPTED) < param_1) {
+  if ((DISABLE_PHYSICS_ON_INIT|SUPPORTS_ANIMSCRIPTED) < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x100,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  return (*(uint *)((longlong)this + (ulonglong)(param_1 >> 5) * 4) >>
-          (param_1 & SUPPORTS_ANIMSCRIPTED) & 1) != 0;
+  return (*(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) >> (index & SUPPORTS_ANIMSCRIPTED)
+         & 1) != 0;
 }
 
 
@@ -210,7 +210,8 @@ bool __thiscall BgMissile::AllowBoltForVehicles(BgMissile *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-BgMissile::PreSimulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,bool *param_3)
+BgMissile::PreSimulate
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,bool *outRestoreAntiLag)
 
 {
   return;
@@ -224,7 +225,8 @@ BgMissile::PreSimulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-BgMissile::PostSimulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,bool param_3)
+BgMissile::PostSimulate
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,bool restoreAntiLag)
 
 {
   return;
@@ -238,20 +240,20 @@ BgMissile::PostSimulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-BgMissile::Tick(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4,
-               int param_5)
+BgMissile::Tick(BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,
+               int lastSimulationTime,int simulationTime,int timeDeltaMsec)
 
 {
   char cVar1;
   entityState_t *peVar2;
   undefined1 local_res18 [8];
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar2 = BgEntityData::GetEntityState(param_2);
+  peVar2 = BgEntityData::GetEntityState(entityData);
   if (peVar2 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x92,
@@ -268,12 +270,12 @@ BgMissile::Tick(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int p
       (peVar2->lerp).u.anonymous.data[5] = 0x7ff;
     }
   }
-  cVar1 = (**(code **)(param_2->_padding_ + 0x10))(param_2);
+  cVar1 = (**(code **)(entityData->_padding_ + 0x10))(entityData);
   if (cVar1 == '\0') {
     local_res18[0] = 0;
-    (**(code **)(this->_padding_ + 0x98))(this,param_1,param_2,local_res18);
-    Simulate(this,param_1,param_2,param_3,param_4,param_5);
-    (**(code **)(this->_padding_ + 0xa0))(this,param_1,param_2,local_res18[0]);
+    (**(code **)(this->_padding_ + 0x98))(this,weaponMap,entityData,local_res18);
+    Simulate(this,weaponMap,entityData,lastSimulationTime,simulationTime,timeDeltaMsec);
+    (**(code **)(this->_padding_ + 0xa0))(this,weaponMap,entityData,local_res18[0]);
   }
   else {
     (**(code **)(this->_padding_ + 0x90))();
@@ -290,28 +292,28 @@ BgMissile::Tick(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int p
 
 void __thiscall
 BgMissile::SetEntityWeapon
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,Weapon *param_3)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,Weapon *weapon)
 
 {
   entityState_t *peVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar1 = BgEntityData::GetEntityState(param_2);
+  peVar1 = BgEntityData::GetEntityState(entityData);
   if (peVar1 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1bf,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
@@ -323,7 +325,7 @@ BgMissile::SetEntityWeapon
   }
                     /* WARNING: Could not recover jumptable at 0x0001402de9db. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,&peVar1->weaponHandle,param_3);
+  (**(code **)(weaponMap->_padding_ + 0x10))(weaponMap,&peVar1->weaponHandle,weapon);
   return;
 }
 
@@ -334,18 +336,18 @@ BgMissile::SetEntityWeapon
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgMissile::FlushInvalidTargets(BgMissile *this,BgEntityData *param_1)
+void __thiscall BgMissile::FlushInvalidTargets(BgMissile *this,BgEntityData *entityData)
 
 {
   char cVar1;
   entityState_t *peVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar2 = BgEntityData::GetEntityState(param_1);
+  peVar2 = BgEntityData::GetEntityState(entityData);
   if (peVar2 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x92,
@@ -391,8 +393,8 @@ void __thiscall BgMissile::FlushInvalidTargets(BgMissile *this,BgEntityData *par
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgMissile::Simulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,
-                   int param_4,int param_5)
+BgMissile::Simulate(BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,
+                   int lastSimulationTime,int simulationTime,int timeDeltaMsec)
 
 {
   code *pcVar1;
@@ -402,28 +404,28 @@ BgMissile::Simulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,i
   trType_t tVar5;
   bool bVar6;
   bool bVar7;
+  int passEntityNum;
   int iVar8;
+  Physics_WorldId worldId;
   int iVar9;
-  Physics_WorldId PVar10;
-  int iVar11;
-  weapClass_t wVar12;
-  weapType_t wVar13;
-  entityState_t *peVar14;
-  Weapon *pWVar15;
-  BgEntityComponents *pBVar16;
-  entityState_t *peVar17;
-  vec3_t *pvVar18;
-  Bounds *pBVar19;
+  weapClass_t wVar10;
+  weapType_t wVar11;
+  entityState_t *es;
+  Weapon *r_weapon;
+  BgEntityComponents *pBVar12;
+  entityState_t *peVar13;
+  vec3_t *pvVar14;
+  Bounds *pBVar15;
   undefined7 extraout_var;
-  vec3_t *pvVar20;
-  longlong lVar21;
-  uint uVar22;
+  vec3_t *pvVar16;
+  longlong lVar17;
+  uint uVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
+  float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
+  undefined1 auVar24 [64];
   undefined1 auStackY_2e8 [32];
   uint local_284;
   int local_280;
@@ -451,235 +453,236 @@ BgMissile::Simulate(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,i
   
   local_220 = 0xfffffffffffffffe;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  local_258 = param_1;
-  local_250 = param_3;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  local_258 = weaponMap;
+  local_250 = lastSimulationTime;
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  (**(code **)(this->_padding_ + 0x1f8))(this,param_2);
-  (**(code **)(this->_padding_ + 0x208))(this,param_2);
-  peVar14 = BgEntityData::GetEntityState(param_2);
-  if (peVar14 == (entityState_t *)0x0) {
+  (**(code **)(this->_padding_ + 0x1f8))(this,entityData);
+  (**(code **)(this->_padding_ + 0x208))(this,entityData);
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  local_238 = BgEntityData::GetComponents(param_2);
+  local_238 = BgEntityData::GetComponents(entityData);
   if (local_238 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  local_230 = BgEntityData::GetFlags(param_2);
+  local_230 = BgEntityData::GetFlags(entityData);
   if (local_230 ==
       (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(entFlags)","%s");
   }
-  bVar7 = peVar14->inAltWeaponMode;
-  pWVar15 = BG_GetWeaponForEntity(param_1,peVar14);
-  local_260 = BG_WeaponDef(pWVar15,bVar7);
+  bVar7 = es->inAltWeaponMode;
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  local_260 = BG_WeaponDef(r_weapon,bVar7);
   if (local_260 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  bVar3 = BG_WeaponRadiusDamageDetailTrace(pWVar15,bVar7);
-  BG_GetExplosionDamageRangeInfo(pWVar15,bVar7,&local_e8);
-  local_280 = GetLastHitCharacter(this,param_2);
-  if (param_2 == (BgEntityData *)0x0) {
+  bVar3 = BG_WeaponRadiusDamageDetailTrace(r_weapon,bVar7);
+  BG_GetExplosionDamageRangeInfo(r_weapon,bVar7,&local_e8);
+  local_280 = GetLastHitCharacter(this,entityData);
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar16 = BgEntityData::GetComponents(param_2);
-  if (pBVar16 == (BgEntityComponents *)0x0) {
+  pBVar12 = BgEntityData::GetComponents(entityData);
+  if (pBVar12 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x201,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  if (((pBVar16->missile).doorScriptableIndex != 0xffffffff) &&
-     (peVar17 = BgEntityData::GetEntityState(param_2), *(int *)&(peVar17->lerp).pos == 0)) {
-    fVar24 = (pBVar16->missile).doorInitialAngle;
-    fVar23 = (float)(**(code **)(this->_padding_ + 0x220))(this,param_2);
-    fVar24 = AngleDelta(fVar23,fVar24);
-    if (0.1 < ABS(fVar24)) {
-      (peVar17->lerp).pos.trTime = param_4;
-      *(undefined4 *)&(peVar17->lerp).pos = 6;
+  if (((pBVar12->missile).doorScriptableIndex != 0xffffffff) &&
+     (peVar13 = BgEntityData::GetEntityState(entityData), *(int *)&(peVar13->lerp).pos == 0)) {
+    fVar20 = (pBVar12->missile).doorInitialAngle;
+    fVar19 = (float)(**(code **)(this->_padding_ + 0x220))(this,entityData);
+    fVar20 = AngleDelta(fVar19,fVar20);
+    if (0.1 < ABS(fVar20)) {
+      (peVar13->lerp).pos.trTime = simulationTime;
+      *(undefined4 *)&(peVar13->lerp).pos = 6;
     }
-    (**(code **)(this->_padding_ + 0x178))(this,param_2);
+    (**(code **)(this->_padding_ + 0x178))(this,entityData);
     return;
   }
-  local_284 = BgEntityData::GetClipMask(param_2);
-  iVar8 = BgEntityData::GetOwnerEntNum(param_2);
-  local_268 = iVar8;
-  iVar9 = BgEntityData::GetParentEntNum(param_2);
-  iVar11 = *(int *)&(peVar14->lerp).pos;
-  auVar28 = ZEXT464(0x3f800000);
-  local_27c = iVar9;
-  if ((iVar11 == 0) && (peVar14->groundEntityNum != 0x7fe)) {
-    pvVar18 = BgEntityData::GetOrigin(param_2);
+  local_284 = BgEntityData::GetClipMask(entityData);
+  passEntityNum = BgEntityData::GetOwnerEntNum(entityData);
+  local_268 = passEntityNum;
+  iVar8 = BgEntityData::GetParentEntNum(entityData);
+  iVar9 = *(int *)&(es->lerp).pos;
+  auVar24 = ZEXT464(0x3f800000);
+  local_27c = iVar8;
+  if ((iVar9 == 0) && (es->groundEntityNum != 0x7fe)) {
+    pvVar14 = BgEntityData::GetOrigin(entityData);
     local_218.v[0] =
-         pvVar18->v[0] - *(float *)(local_238->item[0].weapon.stickerIndices + 1) * 4.635;
+         pvVar14->v[0] - *(float *)(local_238->item[0].weapon.stickerIndices + 1) * 4.635;
     local_218.v[1] =
-         pvVar18->v[1] - *(float *)(local_238->item[0].weapon.stickerIndices + 3) * 4.635;
-    local_218.v[2] = pvVar18->v[2] - *(float *)&local_238->item[0].weapon.weaponOthers * 4.635;
-    pBVar19 = BgEntityData::GetBox(param_2);
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    MissileTrace(this,param_2,&local_1a8,pvVar18,&local_218,pBVar19,iVar8,local_280,local_284,bVar3)
-    ;
-    iVar9 = local_27c;
-    if (local_1a8.fraction == auVar28._0_4_) {
-      *(undefined4 *)&(peVar14->lerp).pos = 6;
-      (peVar14->lerp).pos.trTime = param_4;
-      (peVar14->lerp).pos.trDuration = 0;
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      Trajectory_SetTrBase(&(peVar14->lerp).pos,pvVar18);
-      *(undefined8 *)&(peVar14->lerp).pos.trDelta = 0;
-      (peVar14->lerp).pos.trDelta.v[2] = 0.0;
-      iVar9 = local_27c;
+         pvVar14->v[1] - *(float *)(local_238->item[0].weapon.stickerIndices + 3) * 4.635;
+    local_218.v[2] = pvVar14->v[2] - *(float *)&local_238->item[0].weapon.weaponOthers * 4.635;
+    pBVar15 = BgEntityData::GetBox(entityData);
+    pvVar14 = BgEntityData::GetOrigin(entityData);
+    MissileTrace(this,entityData,&local_1a8,pvVar14,&local_218,pBVar15,passEntityNum,local_280,
+                 local_284,bVar3);
+    iVar8 = local_27c;
+    if (local_1a8.fraction == auVar24._0_4_) {
+      *(undefined4 *)&(es->lerp).pos = 6;
+      (es->lerp).pos.trTime = simulationTime;
+      (es->lerp).pos.trDuration = 0;
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      Trajectory_SetTrBase(&(es->lerp).pos,pvVar14);
+      *(undefined8 *)&(es->lerp).pos.trDelta = 0;
+      (es->lerp).pos.trDelta.v[2] = 0.0;
+      iVar8 = local_27c;
     }
   }
-  else if ((local_260->isRollingGrenade != false) && (iVar11 == 1)) {
-    tVar5 = GetGrenadeTrType(this,param_2);
-    *(int *)&(peVar14->lerp).pos = (int)CONCAT71(extraout_var,tVar5);
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    Trajectory_SetTrBase(&(peVar14->lerp).pos,pvVar18);
+  else if ((local_260->isRollingGrenade != false) && (iVar9 == 1)) {
+    tVar5 = GetGrenadeTrType(this,entityData);
+    *(int *)&(es->lerp).pos = (int)CONCAT71(extraout_var,tVar5);
+    pvVar14 = BgEntityData::GetOrigin(entityData);
+    Trajectory_SetTrBase(&(es->lerp).pos,pvVar14);
   }
-  pvVar18 = BgEntityData::GetOrigin(param_2);
-  local_1e8.v[0] = pvVar18->v[0];
-  local_1e8.v[1] = pvVar18->v[1];
-  local_1e8.v[2] = pvVar18->v[2];
-  MissileTrajectory(this,local_258,param_4,param_5,param_2,&local_218,(int *)&local_284);
+  pvVar14 = BgEntityData::GetOrigin(entityData);
+  local_1e8.v[0] = pvVar14->v[0];
+  local_1e8.v[1] = pvVar14->v[1];
+  local_1e8.v[2] = pvVar14->v[2];
+  MissileTrajectory(this,local_258,simulationTime,timeDeltaMsec,entityData,&local_218,
+                    (int *)&local_284);
   (**(code **)(this->_padding_ + 600))(this,&local_218);
-  Trajectory_GetTrBase(&(peVar14->lerp).pos,&local_278);
+  Trajectory_GetTrBase(&(es->lerp).pos,&local_278);
   (**(code **)(this->_padding_ + 600))(this,&local_278);
-  Trajectory_SetTrBase(&(peVar14->lerp).pos,&local_278);
-  pvVar18 = BgEntityData::GetOrigin(param_2);
-  fVar24 = local_218.v[0] - pvVar18->v[0];
-  fVar23 = local_218.v[1] - pvVar18->v[1];
-  fVar27 = local_218.v[2] - pvVar18->v[2];
-  local_1d8.v[0] = fVar24 + local_218.v[0];
-  local_1d8.v[1] = fVar23 + local_218.v[1];
-  local_1d8.v[2] = fVar27 + local_218.v[2];
-  fVar26 = SQRT(fVar23 * fVar23 + fVar24 * fVar24 + fVar27 * fVar27);
-  auVar2 = vcmpss_avx(ZEXT416((uint)fVar26),ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(ZEXT416((uint)fVar26),auVar28._0_16_,auVar2);
-  fVar25 = auVar28._0_4_ / auVar2._0_4_;
-  local_1b8.v[0] = fVar25 * fVar24;
-  local_1b8.v[1] = fVar25 * fVar23;
-  local_1b8.v[2] = fVar25 * fVar27;
-  if (0.001 <= fVar26) {
-    if ((((this->m_remoteCameraCollisionPrediction != false) && (iVar8 != 0x7ff)) &&
-        (iVar9 != 0x7ff)) &&
-       ((cVar4 = (**(code **)(this->_padding_ + 0xc0))(this,iVar9), cVar4 != '\0' &&
-        (cVar4 = (**(code **)(this->_padding_ + 0xd8))(this,iVar9), cVar4 != '\0')))) {
-      pBVar19 = BgEntityData::GetBox(param_2);
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      MissileTrace(this,param_2,&local_1a8,pvVar18,&local_1d8,pBVar19,iVar8,local_280,local_284,
-                   bVar3);
-      if (local_1a8.fraction < auVar28._0_4_) {
-        fVar24 = local_1a8.fraction;
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        local_208.v[0] = (local_1d8.v[0] - pvVar18->v[0]) * fVar24 + pvVar18->v[0];
-        local_208.v[1] = (local_1d8.v[1] - pvVar18->v[1]) * fVar24 + pvVar18->v[1];
-        local_208.v[2] = (local_1d8.v[2] - pvVar18->v[2]) * fVar24 + pvVar18->v[2];
-        (**(code **)(this->_padding_ + 0x1b0))(this,local_27c,pWVar15,&local_208);
+  Trajectory_SetTrBase(&(es->lerp).pos,&local_278);
+  pvVar14 = BgEntityData::GetOrigin(entityData);
+  fVar20 = local_218.v[0] - pvVar14->v[0];
+  fVar19 = local_218.v[1] - pvVar14->v[1];
+  fVar23 = local_218.v[2] - pvVar14->v[2];
+  local_1d8.v[0] = fVar20 + local_218.v[0];
+  local_1d8.v[1] = fVar19 + local_218.v[1];
+  local_1d8.v[2] = fVar23 + local_218.v[2];
+  fVar22 = SQRT(fVar19 * fVar19 + fVar20 * fVar20 + fVar23 * fVar23);
+  auVar2 = vcmpss_avx(ZEXT416((uint)fVar22),ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(ZEXT416((uint)fVar22),auVar24._0_16_,auVar2);
+  fVar21 = auVar24._0_4_ / auVar2._0_4_;
+  local_1b8.v[0] = fVar21 * fVar20;
+  local_1b8.v[1] = fVar21 * fVar19;
+  local_1b8.v[2] = fVar21 * fVar23;
+  if (0.001 <= fVar22) {
+    if ((((this->m_remoteCameraCollisionPrediction != false) && (passEntityNum != 0x7ff)) &&
+        (iVar8 != 0x7ff)) &&
+       ((cVar4 = (**(code **)(this->_padding_ + 0xc0))(this,iVar8), cVar4 != '\0' &&
+        (cVar4 = (**(code **)(this->_padding_ + 0xd8))(this,iVar8), cVar4 != '\0')))) {
+      pBVar15 = BgEntityData::GetBox(entityData);
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      MissileTrace(this,entityData,&local_1a8,pvVar14,&local_1d8,pBVar15,passEntityNum,local_280,
+                   local_284,bVar3);
+      if (local_1a8.fraction < auVar24._0_4_) {
+        fVar20 = local_1a8.fraction;
+        pvVar14 = BgEntityData::GetOrigin(entityData);
+        local_208.v[0] = (local_1d8.v[0] - pvVar14->v[0]) * fVar20 + pvVar14->v[0];
+        local_208.v[1] = (local_1d8.v[1] - pvVar14->v[1]) * fVar20 + pvVar14->v[1];
+        local_208.v[2] = (local_1d8.v[2] - pvVar14->v[2]) * fVar20 + pvVar14->v[2];
+        (**(code **)(this->_padding_ + 0x1b0))(this,local_27c,r_weapon,&local_208);
       }
     }
-    if ((local_260->bProjImpactExplode != false) || (ABS((peVar14->lerp).pos.trDelta.v[2]) <= 30.0))
-    {
+    if ((local_260->bProjImpactExplode != false) || (ABS((es->lerp).pos.trDelta.v[2]) <= 30.0)) {
 LAB_1402df4f1:
-      pBVar19 = BgEntityData::GetBox(param_2);
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      uVar22 = local_284;
+      pBVar15 = BgEntityData::GetBox(entityData);
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      uVar18 = local_284;
     }
     else {
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      PVar10 = (**(code **)(this->_padding_ + 0x18))(this);
-      iVar11 = PhysicsQuery_LegacyGetPointContents(PVar10,pvVar18,-1,0x20);
-      uVar22 = local_284;
-      if (iVar11 != 0) goto LAB_1402df4f1;
-      pBVar19 = BgEntityData::GetBox(param_2);
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      iVar8 = local_268;
-      uVar22 = uVar22 | 0x20;
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      worldId = (**(code **)(this->_padding_ + 0x18))(this);
+      iVar9 = PhysicsQuery_LegacyGetPointContents(worldId,pvVar14,-1,0x20);
+      uVar18 = local_284;
+      if (iVar9 != 0) goto LAB_1402df4f1;
+      pBVar15 = BgEntityData::GetBox(entityData);
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      passEntityNum = local_268;
+      uVar18 = uVar18 | 0x20;
     }
-    MissileTrace(this,param_2,&local_1a8,pvVar18,&local_218,pBVar19,iVar8,local_280,uVar22,bVar3);
+    MissileTrace(this,entityData,&local_1a8,pvVar14,&local_218,pBVar15,passEntityNum,local_280,
+                 uVar18,bVar3);
     if ((local_1a8.surfaceFlags & 0x1f80000U) == 0xa80000) {
-      (**(code **)(this->_padding_ + 0x1a8))(this,param_2,&local_1a8,&local_218);
-      pBVar19 = BgEntityData::GetBox(param_2);
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      MissileTrace(this,param_2,&local_1a8,pvVar18,&local_218,pBVar19,iVar8,local_280,local_284,
-                   bVar3);
+      (**(code **)(this->_padding_ + 0x1a8))(this,entityData,&local_1a8,&local_218);
+      pBVar15 = BgEntityData::GetBox(entityData);
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      MissileTrace(this,entityData,&local_1a8,pvVar14,&local_218,pBVar15,passEntityNum,local_280,
+                   local_284,bVar3);
     }
     bVar6 = Com_IsSurfaceTypeBreakableGlass(local_1a8.surfaceFlags);
-    uVar22 = local_284;
+    uVar18 = local_284;
     if (bVar6) {
       bVar6 = local_260->alwaysShatterGlassOnImpact;
-      iVar11 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,pWVar15,bVar7);
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      uVar22 = local_284;
-      PenetrateGlass(this,local_258,param_2,local_284,param_4,param_5,&local_1a8,pvVar18,&local_218,
-                     iVar11,false,bVar6);
+      iVar9 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,r_weapon,bVar7);
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      uVar18 = local_284;
+      PenetrateGlass(this,local_258,entityData,local_284,simulationTime,timeDeltaMsec,&local_1a8,
+                     pvVar14,&local_218,iVar9,false,bVar6);
     }
-    fVar24 = local_1a8.fraction;
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    local_208.v[0] = (local_218.v[0] - pvVar18->v[0]) * fVar24 + pvVar18->v[0];
-    local_208.v[1] = (local_218.v[1] - pvVar18->v[1]) * fVar24 + pvVar18->v[1];
-    local_208.v[2] = (local_218.v[2] - pvVar18->v[2]) * fVar24 + pvVar18->v[2];
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    pvVar18->v[0] = local_208.v[0];
-    pvVar18->v[1] = local_208.v[1];
-    pvVar18->v[2] = local_208.v[2];
+    fVar20 = local_1a8.fraction;
+    pvVar14 = BgEntityData::GetOrigin(entityData);
+    local_208.v[0] = (local_218.v[0] - pvVar14->v[0]) * fVar20 + pvVar14->v[0];
+    local_208.v[1] = (local_218.v[1] - pvVar14->v[1]) * fVar20 + pvVar14->v[1];
+    local_208.v[2] = (local_218.v[2] - pvVar14->v[2]) * fVar20 + pvVar14->v[2];
+    pvVar14 = BgEntityData::GetOrigin(entityData);
+    pvVar14->v[0] = local_208.v[0];
+    pvVar14->v[1] = local_208.v[1];
+    pvVar14->v[2] = local_208.v[2];
     if ((local_230->m_flags[0] >> 0x12 & 1) != 0) {
-      if (local_1a8.fraction == auVar28._0_4_) {
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        local_1f8.v[0] = pvVar18->v[0];
-        local_1f8.v[1] = pvVar18->v[1];
-        local_1f8.v[2] = pvVar18->v[2];
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        local_218.v[0] = pvVar18->v[0];
-        local_218.v[1] = pvVar18->v[1];
+      if (local_1a8.fraction == auVar24._0_4_) {
+        pvVar14 = BgEntityData::GetOrigin(entityData);
+        local_1f8.v[0] = pvVar14->v[0];
+        local_1f8.v[1] = pvVar14->v[1];
+        local_1f8.v[2] = pvVar14->v[2];
+        pvVar14 = BgEntityData::GetOrigin(entityData);
+        local_218.v[0] = pvVar14->v[0];
+        local_218.v[1] = pvVar14->v[1];
         local_1f8.v[2] = local_1f8.v[2] + 0.135;
-        local_218.v[2] = pvVar18->v[2] - 1.5;
+        local_218.v[2] = pvVar14->v[2] - 1.5;
       }
       else {
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        local_1f8.v[0] = local_1a8.normal.v[0] * 0.135 + pvVar18->v[0];
-        local_1f8.v[1] = local_1a8.normal.v[1] * 0.135 + pvVar18->v[1];
-        local_1f8.v[2] = local_1a8.normal.v[2] * 0.135 + pvVar18->v[2];
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        local_218.v[0] = pvVar18->v[0] - local_1a8.normal.v[0] * 1.5;
-        local_218.v[1] = pvVar18->v[1] - local_1a8.normal.v[1] * 1.5;
-        local_218.v[2] = pvVar18->v[2] - local_1a8.normal.v[2] * 1.5;
+        pvVar14 = BgEntityData::GetOrigin(entityData);
+        local_1f8.v[0] = local_1a8.normal.v[0] * 0.135 + pvVar14->v[0];
+        local_1f8.v[1] = local_1a8.normal.v[1] * 0.135 + pvVar14->v[1];
+        local_1f8.v[2] = local_1a8.normal.v[2] * 0.135 + pvVar14->v[2];
+        pvVar14 = BgEntityData::GetOrigin(entityData);
+        local_218.v[0] = pvVar14->v[0] - local_1a8.normal.v[0] * 1.5;
+        local_218.v[1] = pvVar14->v[1] - local_1a8.normal.v[1] * 1.5;
+        local_218.v[2] = pvVar14->v[2] - local_1a8.normal.v[2] * 1.5;
         if (local_1a8.hitType == TRACE_HITTYPE_SCRIPTABLE) {
           cVar4 = (**(code **)(this->_padding_ + 0x228))(this,local_1a8.hitId);
           if (cVar4 != '\0') {
-            pvVar18 = BgEntityData::GetOrigin(param_2);
-            pvVar20 = BgEntityData::GetOrigin(param_2);
-            pvVar18->v[0] = local_1a8.normal.v[0] * 0.0001 + pvVar20->v[0];
-            pvVar18->v[1] = local_1a8.normal.v[1] * 0.0001 + pvVar20->v[1];
-            pvVar18->v[2] = local_1a8.normal.v[2] * 0.0001 + pvVar20->v[2];
+            pvVar14 = BgEntityData::GetOrigin(entityData);
+            pvVar16 = BgEntityData::GetOrigin(entityData);
+            pvVar14->v[0] = local_1a8.normal.v[0] * 0.0001 + pvVar16->v[0];
+            pvVar14->v[1] = local_1a8.normal.v[1] * 0.0001 + pvVar16->v[1];
+            pvVar14->v[2] = local_1a8.normal.v[2] * 0.0001 + pvVar16->v[2];
           }
         }
       }
-      if ((local_1a8.fraction != auVar28._0_4_) ||
-         ((bVar6 = BG_WeaponSticksToWalls(pWVar15,bVar7), !bVar6 &&
-          (bVar6 = BG_WeaponSticksToFloors(pWVar15,bVar7), !bVar6)))) {
-        pBVar19 = BgEntityData::GetBox(param_2);
-        iVar11 = local_268;
-        MissileTrace(this,param_2,&local_148,&local_1f8,&local_218,pBVar19,local_268,local_280,
-                     uVar22,bVar3);
-        if (local_148.fraction != auVar28._0_4_) {
+      if ((local_1a8.fraction != auVar24._0_4_) ||
+         ((bVar6 = BG_WeaponSticksToWalls(r_weapon,bVar7), !bVar6 &&
+          (bVar6 = BG_WeaponSticksToFloors(r_weapon,bVar7), !bVar6)))) {
+        pBVar15 = BgEntityData::GetBox(entityData);
+        iVar9 = local_268;
+        MissileTrace(this,entityData,&local_148,&local_1f8,&local_218,pBVar15,local_268,local_280,
+                     uVar18,bVar3);
+        if (local_148.fraction != auVar24._0_4_) {
           local_1a8._0_8_ = ZEXT48((uint)local_148.fraction);
           local_1a8.position._4_8_ = local_148.position._4_8_;
           local_1a8.normal._0_8_ = local_148.normal._0_8_;
@@ -698,51 +701,51 @@ LAB_1402df4f1:
           local_1a8.surfaceIndex = local_148.surfaceIndex;
           local_1a8._77_3_ = local_148._77_3_;
           local_1a8.debugHitName = local_148.debugHitName;
-          pvVar18 = BgEntityData::GetOrigin(param_2);
-          local_1c8.v[0] = pvVar18->v[0];
-          local_1c8.v[1] = pvVar18->v[1];
-          local_1c8.v[2] = pvVar18->v[2];
-          Trajectory_GetTrBase(&(peVar14->lerp).pos,&local_278);
+          pvVar14 = BgEntityData::GetOrigin(entityData);
+          local_1c8.v[0] = pvVar14->v[0];
+          local_1c8.v[1] = pvVar14->v[1];
+          local_1c8.v[2] = pvVar14->v[2];
+          Trajectory_GetTrBase(&(es->lerp).pos,&local_278);
           local_248.v[0] = local_278.v[0];
           local_248.v[1] = local_278.v[1];
           local_248.v[2] = local_278.v[2];
           local_208.v[0] = (local_218.v[0] - local_1f8.v[0]) * local_1a8.fraction + local_1f8.v[0];
           local_208.v[1] = (local_218.v[1] - local_1f8.v[1]) * local_1a8.fraction + local_1f8.v[1];
           local_208.v[2] = (local_218.v[2] - local_1f8.v[2]) * local_1a8.fraction + local_1f8.v[2];
-          fVar24 = local_208.v[0] - local_218.v[0];
-          fVar23 = local_208.v[1] - local_218.v[1];
-          fVar27 = local_208.v[2] - local_218.v[2];
-          local_278.v[0] = local_278.v[0] + fVar24;
-          local_278.v[1] = local_278.v[1] + fVar23;
-          local_278.v[2] = local_278.v[2] + fVar27;
-          Trajectory_SetTrBase(&(peVar14->lerp).pos,&local_278);
-          pvVar18 = BgEntityData::GetOrigin(param_2);
-          pvVar18->v[0] = fVar24 + local_208.v[0];
-          pvVar18->v[1] = fVar23 + local_208.v[1];
-          pvVar18->v[2] = fVar27 + local_208.v[2];
-          pBVar19 = BgEntityData::GetBox(param_2);
-          pvVar18 = BgEntityData::GetOrigin(param_2);
-          MissileTrace(this,param_2,&local_148,&local_1c8,pvVar18,pBVar19,iVar11,local_280,local_284
-                       ,bVar3);
-          if (((local_148.fraction != auVar28._0_4_) || (local_148.startsolid != false)) ||
+          fVar20 = local_208.v[0] - local_218.v[0];
+          fVar19 = local_208.v[1] - local_218.v[1];
+          fVar23 = local_208.v[2] - local_218.v[2];
+          local_278.v[0] = local_278.v[0] + fVar20;
+          local_278.v[1] = local_278.v[1] + fVar19;
+          local_278.v[2] = local_278.v[2] + fVar23;
+          Trajectory_SetTrBase(&(es->lerp).pos,&local_278);
+          pvVar14 = BgEntityData::GetOrigin(entityData);
+          pvVar14->v[0] = fVar20 + local_208.v[0];
+          pvVar14->v[1] = fVar19 + local_208.v[1];
+          pvVar14->v[2] = fVar23 + local_208.v[2];
+          pBVar15 = BgEntityData::GetBox(entityData);
+          pvVar14 = BgEntityData::GetOrigin(entityData);
+          MissileTrace(this,entityData,&local_148,&local_1c8,pvVar14,pBVar15,iVar9,local_280,
+                       local_284,bVar3);
+          if (((local_148.fraction != auVar24._0_4_) || (local_148.startsolid != false)) ||
              (local_148.allsolid != false)) {
-            pvVar18 = BgEntityData::GetOrigin(param_2);
-            pvVar18->v[0] = local_1c8.v[0];
-            pvVar18->v[1] = local_1c8.v[1];
-            pvVar18->v[2] = local_1c8.v[2];
-            Trajectory_SetTrBase(&(peVar14->lerp).pos,&local_248);
+            pvVar14 = BgEntityData::GetOrigin(entityData);
+            pvVar14->v[0] = local_1c8.v[0];
+            pvVar14->v[1] = local_1c8.v[1];
+            pvVar14->v[2] = local_1c8.v[2];
+            Trajectory_SetTrBase(&(es->lerp).pos,&local_248);
           }
-          pvVar18 = &local_248;
-          for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-            *(undefined1 *)pvVar18 = 0;
-            pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+          pvVar14 = &local_248;
+          for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+            *(undefined1 *)pvVar14 = 0;
+            pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
           }
         }
       }
     }
-    (**(code **)(this->_padding_ + 0xe0))(this,(int)peVar14->number);
-    iVar11 = BG_ProjectileActivateDist(pWVar15,bVar7);
-    if (0 < iVar11) {
+    (**(code **)(this->_padding_ + 0xe0))(this,(int)es->number);
+    iVar9 = BG_ProjectileActivateDist(r_weapon,bVar7);
+    if (0 < iVar9) {
       (local_238->missile).travelDist =
            SQRT((local_208.v[1] - local_1e8.v[1]) * (local_208.v[1] - local_1e8.v[1]) +
                 (local_208.v[0] - local_1e8.v[0]) * (local_208.v[0] - local_1e8.v[0]) +
@@ -750,30 +753,30 @@ LAB_1402df4f1:
            (local_238->missile).travelDist;
     }
     pcVar1 = *(code **)(this->_padding_ + 0x160);
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    (*pcVar1)(this,(int)peVar14->number,&local_1e8,pvVar18);
-    wVar12 = BG_GetWeaponClass(pWVar15,bVar7);
-    fVar24 = auVar28._0_4_;
-    if (wVar12 == WEAPCLASS_ROCKETLAUNCHER) {
+    pvVar14 = BgEntityData::GetOrigin(entityData);
+    (*pcVar1)(this,(int)es->number,&local_1e8,pvVar14);
+    wVar10 = BG_GetWeaponClass(r_weapon,bVar7);
+    fVar20 = auVar24._0_4_;
+    if (wVar10 == WEAPCLASS_ROCKETLAUNCHER) {
       pcVar1 = *(code **)(this->_padding_ + 0x170);
-      pvVar18 = BgEntityData::GetOrigin(param_2);
-      (*pcVar1)(this,param_2,&local_1e8,pvVar18);
-      fVar24 = auVar28._0_4_;
-      if (peVar14->eType != ET_MISSILE) goto LAB_1402dfdd4;
+      pvVar14 = BgEntityData::GetOrigin(entityData);
+      (*pcVar1)(this,entityData,&local_1e8,pvVar14);
+      fVar20 = auVar24._0_4_;
+      if (es->eType != ET_MISSILE) goto LAB_1402dfdd4;
     }
-    if (local_1a8.fraction == fVar24) {
-      fVar24 = (peVar14->lerp).pos.trDelta.v[1];
-      fVar23 = (peVar14->lerp).pos.trDelta.v[0];
-      fVar27 = (peVar14->lerp).pos.trDelta.v[2];
-      if (SQRT(fVar23 * fVar23 + fVar24 * fVar24 + fVar27 * fVar27) != 0.0) {
-        peVar14->groundEntityNum = 0x7ff;
-        wVar12 = BG_GetWeaponClass(pWVar15,bVar7);
-        if ((wVar12 == WEAPCLASS_ROCKETLAUNCHER) &&
+    if (local_1a8.fraction == fVar20) {
+      fVar20 = (es->lerp).pos.trDelta.v[1];
+      fVar19 = (es->lerp).pos.trDelta.v[0];
+      fVar23 = (es->lerp).pos.trDelta.v[2];
+      if (SQRT(fVar19 * fVar19 + fVar20 * fVar20 + fVar23 * fVar23) != 0.0) {
+        es->groundEntityNum = 0x7ff;
+        wVar10 = BG_GetWeaponClass(r_weapon,bVar7);
+        if ((wVar10 == WEAPCLASS_ROCKETLAUNCHER) &&
            ((local_260->guidedMissileType == MISSILE_GUIDANCE_NONE ||
             ((local_260->guidedMissileType == MISSILE_GUIDANCE_SOFTLOCKON &&
-             (bVar3 = IsMissileLockedOn(this,param_2), !bVar3)))))) {
-          wVar13 = BG_GetWeaponType(pWVar15,bVar7);
-          if (wVar13 != WEAPTYPE_PROJECTILE) {
+             (bVar3 = IsMissileLockedOn(this,entityData), !bVar3)))))) {
+          wVar11 = BG_GetWeaponType(r_weapon,bVar7);
+          if (wVar11 != WEAPTYPE_PROJECTILE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1a6,
                                ASSERT_TYPE_ASSERT,
@@ -783,46 +786,46 @@ LAB_1402df4f1:
           bVar7 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
                   ::TestFlag(local_230,STABLE_MISSILES);
           if (!bVar7) {
-            MissileDestabilize(this,local_258,param_2,param_4,param_5);
+            MissileDestabilize(this,local_258,entityData,simulationTime,timeDeltaMsec);
           }
-          (**(code **)(this->_padding_ + 0x158))(this,param_2);
+          (**(code **)(this->_padding_ + 0x158))(this,entityData);
         }
       }
     }
     else {
       if (((uint)local_1a8.surfaceFlags >> 2 & 1) != 0) {
-        (**(code **)(this->_padding_ + 0x1c8))(this,param_2);
-        (**(code **)(this->_padding_ + 0x118))(this,param_2);
+        (**(code **)(this->_padding_ + 0x1c8))(this,entityData);
+        (**(code **)(this->_padding_ + 0x118))(this,entityData);
         goto LAB_1402dfdd4;
       }
-      MissileImpact(this,local_258,param_2,local_250,param_4,param_5,&local_1e8,&local_1a8,
-                    &local_1b8,&local_208);
-      if (peVar14->eType != ET_MISSILE) goto LAB_1402dfdd4;
+      MissileImpact(this,local_258,entityData,local_250,simulationTime,timeDeltaMsec,&local_1e8,
+                    &local_1a8,&local_1b8,&local_208);
+      if (es->eType != ET_MISSILE) goto LAB_1402dfdd4;
       if (((local_260->isRollingGrenade != false) && (0.7 < local_1a8.normal.v[2])) &&
-         (iVar11 = *(int *)&(peVar14->lerp).pos, iVar11 != 0)) {
-        if (1 < iVar11 - 6U) {
+         (iVar9 = *(int *)&(es->lerp).pos, iVar9 != 0)) {
+        if (1 < iVar9 - 6U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x19a,
                              ASSERT_TYPE_ASSERT,
                              "( ( es->lerp.pos.trType == TR_GRAVITY || es->lerp.pos.trType == TR_LOW_GRAVITY ) )"
                              ,"( es->lerp.pos.trType ) = %i");
         }
-        *(undefined4 *)&(peVar14->lerp).pos = 1;
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        Trajectory_SetTrBase(&(peVar14->lerp).pos,pvVar18);
+        *(undefined4 *)&(es->lerp).pos = 1;
+        pvVar14 = BgEntityData::GetOrigin(entityData);
+        Trajectory_SetTrBase(&(es->lerp).pos,pvVar14);
       }
     }
     pcVar1 = *(code **)(this->_padding_ + 0x68);
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    (*pcVar1)(this,param_2,&local_1e8,pvVar18);
+    pvVar14 = BgEntityData::GetOrigin(entityData);
+    (*pcVar1)(this,entityData,&local_1e8,pvVar14);
     (**(code **)(this->_padding_ + 0x70))(this);
   }
-  (**(code **)(this->_padding_ + 0x178))(this,param_2);
+  (**(code **)(this->_padding_ + 0x178))(this,entityData);
 LAB_1402dfdd4:
-  pvVar18 = &local_278;
-  for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-    *(undefined1 *)pvVar18 = 0;
-    pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+  pvVar14 = &local_278;
+  for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+    *(undefined1 *)pvVar14 = 0;
+    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
   }
   return;
 }
@@ -832,18 +835,18 @@ LAB_1402dfdd4:
 
 void __thiscall
 GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-::SetFlagInternal(void *this,FlagMode param_1,uint param_2)
+::SetFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
   uint *puVar1;
   
-  if (0x1f < param_2) {
+  if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x106,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  puVar1 = (uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4);
-  *puVar1 = *puVar1 | param_1 << ((byte)param_2 & 0x1f);
+  puVar1 = (uint *)((longlong)this + (ulonglong)(index >> 5) * 4);
+  *puVar1 = *puVar1 | modeValue << ((byte)index & 0x1f);
   return;
 }
 
@@ -853,22 +856,22 @@ GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_E
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-Weapon * __cdecl BG_GetWeaponForEntity(BgWeaponMap *param_1,entityState_t *param_2)
+Weapon * __cdecl BG_GetWeaponForEntity(BgWeaponMap *weaponMap,entityState_t *es)
 
 {
   Weapon *pWVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar1 = BgWeaponMap::GetWeapon(param_1,(BgWeaponHandle)(param_2->weaponHandle).m_mapEntryId);
+  pWVar1 = BgWeaponMap::GetWeapon(weaponMap,(BgWeaponHandle)(es->weaponHandle).m_mapEntryId);
   return pWVar1;
 }
 
@@ -879,19 +882,19 @@ Weapon * __cdecl BG_GetWeaponForEntity(BgWeaponMap *param_1,entityState_t *param
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __thiscall BgMissile::GetLastHitCharacter(BgMissile *this,BgEntityData *param_1)
+int __thiscall BgMissile::GetLastHitCharacter(BgMissile *this,BgEntityData *entityData)
 
 {
   int iVar1;
   char cVar2;
   BgEntityComponents *pBVar3;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar3 = BgEntityData::GetComponents(param_1);
+  pBVar3 = BgEntityData::GetComponents(entityData);
   if (pBVar3 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1c0,
@@ -915,19 +918,19 @@ int __thiscall BgMissile::GetLastHitCharacter(BgMissile *this,BgEntityData *para
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __thiscall BgMissile::GetLastHitCharacterConst(BgMissile *this,BgEntityData *param_1)
+int __thiscall BgMissile::GetLastHitCharacterConst(BgMissile *this,BgEntityData *entityData)
 
 {
   int iVar1;
   char cVar2;
   BgEntityComponents *pBVar3;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar3 = BgEntityData::GetComponents(param_1);
+  pBVar3 = BgEntityData::GetComponents(entityData);
   if (pBVar3 != (BgEntityComponents *)0x0) {
     if ((pBVar3->missile).lastHitCharacter != 0) {
       iVar1 = (pBVar3->missile).lastHitCharacter + -1;
@@ -950,23 +953,24 @@ int __thiscall BgMissile::GetLastHitCharacterConst(BgMissile *this,BgEntityData 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgMissile::SetDoorScriptable(BgMissile *this,BgEntityData *param_1,uint param_2)
+void __thiscall
+BgMissile::SetDoorScriptable(BgMissile *this,BgEntityData *entityData,uint scriptableIndex)
 
 {
   BgEntityComponents *pBVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_1);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  (pBVar1->missile).doorScriptableIndex = param_2;
+  (pBVar1->missile).doorScriptableIndex = scriptableIndex;
   return;
 }
 
@@ -977,25 +981,26 @@ void __thiscall BgMissile::SetDoorScriptable(BgMissile *this,BgEntityData *param
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgMissile::StickToDoor(BgMissile *this,BgEntityData *param_1,uint param_2)
+void __thiscall
+BgMissile::StickToDoor(BgMissile *this,BgEntityData *entityData,uint scriptableIndex)
 
 {
   BgEntityComponents *pBVar1;
   float fVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_1);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  (pBVar1->missile).doorScriptableIndex = param_2;
-  fVar2 = (float)(**(code **)(this->_padding_ + 0x220))(this,param_1);
+  (pBVar1->missile).doorScriptableIndex = scriptableIndex;
+  fVar2 = (float)(**(code **)(this->_padding_ + 0x220))(this,entityData);
   (pBVar1->missile).doorInitialAngle = fVar2;
   return;
 }
@@ -1007,31 +1012,32 @@ void __thiscall BgMissile::StickToDoor(BgMissile *this,BgEntityData *param_1,uin
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::StuckToDoorUpdate(BgMissile *this,BgEntityData *param_1,int param_2)
+bool __thiscall
+BgMissile::StuckToDoorUpdate(BgMissile *this,BgEntityData *entityData,int simulationTime)
 
 {
   BgEntityComponents *pBVar1;
   entityState_t *peVar2;
+  float angle1;
   float fVar3;
-  float fVar4;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_1);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 != (BgEntityComponents *)0x0) {
     if (((pBVar1->missile).doorScriptableIndex != 0xffffffff) &&
-       (peVar2 = BgEntityData::GetEntityState(param_1), *(int *)&(peVar2->lerp).pos == 0)) {
-      fVar4 = (pBVar1->missile).doorInitialAngle;
-      fVar3 = (float)(**(code **)(this->_padding_ + 0x220))(this,param_1);
-      fVar4 = AngleDelta(fVar3,fVar4);
-      if (0.1 < ABS(fVar4)) {
-        (peVar2->lerp).pos.trTime = param_2;
+       (peVar2 = BgEntityData::GetEntityState(entityData), *(int *)&(peVar2->lerp).pos == 0)) {
+      fVar3 = (pBVar1->missile).doorInitialAngle;
+      angle1 = (float)(**(code **)(this->_padding_ + 0x220))(this,entityData);
+      fVar3 = AngleDelta(angle1,fVar3);
+      if (0.1 < ABS(fVar3)) {
+        (peVar2->lerp).pos.trTime = simulationTime;
         *(undefined4 *)&(peVar2->lerp).pos = 6;
       }
-      (**(code **)(this->_padding_ + 0x178))(this,param_1);
+      (**(code **)(this->_padding_ + 0x178))(this,entityData);
       return true;
     }
     return false;
@@ -1048,20 +1054,20 @@ bool __thiscall BgMissile::StuckToDoorUpdate(BgMissile *this,BgEntityData *param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::TraceHitCharacterOrCorpse(BgMissile *this,trace_t *param_1)
+bool __thiscall BgMissile::TraceHitCharacterOrCorpse(BgMissile *this,trace_t *trace)
 
 {
   bool bVar1;
   ushort uVar2;
-  entityState_t *peVar3;
+  entityState_t *es;
   
-  uVar2 = Trace_GetEntityHitId(param_1);
-  peVar3 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar2);
-  if (peVar3 != (entityState_t *)0x0) {
-    bVar1 = BG_IsCharacterEntity(peVar3);
+  uVar2 = Trace_GetEntityHitId(trace);
+  es = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar2);
+  if (es != (entityState_t *)0x0) {
+    bVar1 = BG_IsCharacterEntity(es);
     if ((bVar1) ||
-       ((peVar3->eType < ET_PHYSICS_CHILD &&
-        ((0x240004U >> ((int)(short)peVar3->eType & 0x1fU) & 1) != 0)))) {
+       ((es->eType < ET_PHYSICS_CHILD && ((0x240004U >> ((int)(short)es->eType & 0x1fU) & 1) != 0)))
+       ) {
       return true;
     }
   }
@@ -1106,35 +1112,35 @@ bool __thiscall BgMissile::TraceHitCharacterOrCorpse(BgMissile *this,trace_t *pa
 
 void __thiscall
 BgMissile::MissileTrace
-          (BgMissile *this,BgEntityData *param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          Bounds *param_5,int param_6,int param_7,int param_8,bool param_9)
+          (BgMissile *this,BgEntityData *missileEntData,trace_t *results,vec3_t *start,vec3_t *end,
+          Bounds *bounds,int passEntityNum,int passEntityNum2,int contentmask,bool detailTrace)
 
 {
   float fVar1;
-  team_t tVar2;
-  dvar_t *pdVar3;
-  char cVar4;
-  bool bVar5;
-  ushort uVar6;
-  uint uVar7;
-  Physics_WorldId PVar8;
-  Physics_WorldId PVar9;
-  entityState_t *peVar10;
-  BgStatic *pBVar11;
+  team_t skipTeamCharacters;
+  dvar_t *pdVar2;
+  char cVar3;
+  bool bVar4;
+  ushort uVar5;
+  uint characterIndex;
+  Physics_WorldId PVar6;
+  Physics_WorldId PVar7;
+  entityState_t *peVar8;
+  BgStatic *pBVar9;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar12;
-  longlong lVar13;
-  int iVar14;
-  int iVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  float fVar25;
-  float fVar26;
+  characterInfo_t *pcVar10;
+  longlong lVar11;
+  int iVar12;
+  int iVar13;
+  float fVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
+  float fVar18;
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [64];
+  float fVar23;
+  float fVar24;
   undefined1 auStackY_1d8 [32];
   int local_168;
   vec3_t local_158;
@@ -1145,59 +1151,58 @@ BgMissile::MissileTrace
   int local_d4;
   undefined4 local_d0;
   ulonglong local_c8;
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [64];
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (((param_4->v[0] == param_3->v[0]) && (param_4->v[1] == param_3->v[1])) &&
-     (param_4->v[2] == param_3->v[2])) {
-    memset(&param_2->position,0,0x54);
-    param_2->fraction = 1.0;
+  if (((end->v[0] == start->v[0]) && (end->v[1] == start->v[1])) && (end->v[2] == start->v[2])) {
+    memset(&results->position,0,0x54);
+    results->fraction = 1.0;
   }
   else {
     local_168 = 0x7ff;
-    if (param_1 != (BgEntityData *)0x0) {
-      peVar10 = BgEntityData::GetEntityState(param_1);
-      if (peVar10 == (entityState_t *)0x0) {
+    if (missileEntData != (BgEntityData *)0x0) {
+      peVar8 = BgEntityData::GetEntityState(missileEntData);
+      if (peVar8 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x248,
                            ASSERT_TYPE_ASSERT,"(missileEntState)","%s");
       }
-      local_168 = (int)peVar10->number;
+      local_168 = (int)peVar8->number;
     }
-    local_d8 = param_6;
-    local_d4 = param_7;
-    local_d0 = (**(code **)(this->_padding_ + 0x230))(this,param_1);
-    pBVar11 = BgStatic::GetActiveStatics();
-    if (pBVar11 == (BgStatic *)0x0) {
+    local_d8 = passEntityNum;
+    local_d4 = passEntityNum2;
+    local_d0 = (**(code **)(this->_padding_ + 0x230))(this,missileEntData);
+    pBVar9 = BgStatic::GetActiveStatics();
+    if (pBVar9 == (BgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x252,
                          ASSERT_TYPE_ASSERT,"(bgStatic)","%s");
     }
-    uVar7 = BgEntityData::GetOwnerEntNum(param_1);
-    cVar4 = (**(code **)((longlong)*pBVar11 + 0x18))(pBVar11,uVar7);
-    if (cVar4 == '\0') {
-      tVar2 = TEAM_BAD;
+    characterIndex = BgEntityData::GetOwnerEntNum(missileEntData);
+    cVar3 = (**(code **)((longlong)*pBVar9 + 0x18))(pBVar9,characterIndex);
+    if (cVar3 == '\0') {
+      skipTeamCharacters = TEAM_BAD;
     }
     else {
-      cVar4 = (**(code **)((longlong)*pBVar11 + 0xa0))(pBVar11);
-      if (cVar4 == '\0') {
-        pcVar12 = (characterInfo_t *)(**(code **)((longlong)*pBVar11 + 0xd8))(pBVar11,uVar7);
+      cVar3 = (**(code **)((longlong)*pBVar9 + 0xa0))(pBVar9);
+      if (cVar3 == '\0') {
+        pcVar10 = (characterInfo_t *)(**(code **)((longlong)*pBVar9 + 0xd8))(pBVar9,characterIndex);
       }
       else {
-        this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(pBVar11 + 1));
+        this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(*(LocalClientNum_t *)(pBVar9 + 1));
         if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar4 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-        if (cVar4 == '\0') {
-          pcVar12 = CgGlobalsSP::GetCharacterInfo(this_00,uVar7);
+        cVar3 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+        if (cVar3 == '\0') {
+          pcVar10 = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
         }
         else {
           if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar7) {
+              characterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0x13,ASSERT_TYPE_ASSERT,
@@ -1206,160 +1211,160 @@ BgMissile::MissileTrace
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar12 = (characterInfo_t *)
-                    ((longlong)(int)uVar7 * 0x39c8 +
+          pcVar10 = (characterInfo_t *)
+                    ((longlong)(int)characterIndex * 0x39c8 +
                     *(longlong *)
                      (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
         }
       }
-      if (pcVar12 == (characterInfo_t *)0x0) {
+      if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",600,
                            ASSERT_TYPE_ASSERT,"(ownerCharacterInfo)","%s");
       }
-      tVar2 = pcVar12->team;
+      skipTeamCharacters = pcVar10->team;
     }
-    pdVar3 = DCONST_DVARFLT_bg_missileMaxShapeCastDistance;
+    pdVar2 = DCONST_DVARFLT_bg_missileMaxShapeCastDistance;
     if (DCONST_DVARFLT_bg_missileMaxShapeCastDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileMaxShapeCastDistance);
-    fVar25 = param_4->v[0] - param_3->v[0];
-    fVar17 = param_4->v[1] - param_3->v[1];
-    fVar26 = param_4->v[2] - param_3->v[2];
-    fVar1 = (pdVar3->current).value;
-    auVar24 = ZEXT464(0x3f800000);
-    fVar20 = fVar17 * fVar17 + fVar25 * fVar25 + fVar26 * fVar26;
-    if (fVar1 * fVar1 < fVar20) {
-      fVar20 = SQRT(fVar20);
-      auVar21 = ZEXT416((uint)fVar20);
-      auVar22 = ZEXT1664(auVar21);
-      auVar23 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
-      auVar23 = vblendvps_avx(auVar21,auVar24._0_16_,auVar23);
-      fVar16 = 1.0 / auVar23._0_4_;
-      iVar15 = 0;
-      fVar25 = fVar25 * fVar16;
-      fVar17 = fVar17 * fVar16;
-      fVar26 = fVar26 * fVar16;
-      if (fVar20 <= 0.0) {
+    fVar23 = end->v[0] - start->v[0];
+    fVar15 = end->v[1] - start->v[1];
+    fVar24 = end->v[2] - start->v[2];
+    fVar1 = (pdVar2->current).value;
+    auVar22 = ZEXT464(0x3f800000);
+    fVar18 = fVar15 * fVar15 + fVar23 * fVar23 + fVar24 * fVar24;
+    if (fVar1 * fVar1 < fVar18) {
+      fVar18 = SQRT(fVar18);
+      auVar19 = ZEXT416((uint)fVar18);
+      auVar20 = ZEXT1664(auVar19);
+      auVar21 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+      auVar21 = vblendvps_avx(auVar19,auVar22._0_16_,auVar21);
+      fVar14 = 1.0 / auVar21._0_4_;
+      iVar13 = 0;
+      fVar23 = fVar23 * fVar14;
+      fVar15 = fVar15 * fVar14;
+      fVar24 = fVar24 * fVar14;
+      if (fVar18 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x26d,
                            ASSERT_TYPE_ASSERT,"(traceLength > 0.0f)","%s");
       }
-      local_148._0_8_ = *(undefined8 *)param_3;
-      local_148.v[2] = param_3->v[2];
-      local_158.v[0] = fVar25 * fVar1 + param_3->v[0];
-      local_158.v[1] = fVar17 * fVar1 + param_3->v[1];
-      local_158.v[2] = fVar26 * fVar1 + local_148.v[2];
-      fVar20 = fVar1;
+      local_148._0_8_ = *(undefined8 *)start;
+      local_148.v[2] = start->v[2];
+      local_158.v[0] = fVar23 * fVar1 + start->v[0];
+      local_158.v[1] = fVar15 * fVar1 + start->v[1];
+      local_158.v[2] = fVar24 * fVar1 + local_148.v[2];
+      fVar18 = fVar1;
       do {
-        auVar19 = ZEXT464((uint)fVar1);
-        iVar14 = iVar15;
+        auVar17 = ZEXT464((uint)fVar1);
+        iVar12 = iVar13;
         while( true ) {
-          PVar8 = (**(code **)(this->_padding_ + 0x20))(this);
-          PVar9 = (**(code **)(this->_padding_ + 0x18))(this);
+          PVar6 = (**(code **)(this->_padding_ + 0x20))(this);
+          PVar7 = (**(code **)(this->_padding_ + 0x18))(this);
           PhysicsQuery_LegacyGrenadeTrace
-                    ((trace_t *)local_138,&local_148,&local_158,param_5,local_168,&local_d8,3,tVar2,
-                     param_8,All,param_9,PVar9,PVar8);
-          auVar23 = auVar24._0_16_;
-          iVar15 = iVar14 + 1;
-          if (MAX_STEPS < iVar15) {
+                    ((trace_t *)local_138,&local_148,&local_158,bounds,local_168,&local_d8,3,
+                     skipTeamCharacters,contentmask,All,detailTrace,PVar7,PVar6);
+          auVar21 = auVar22._0_16_;
+          iVar13 = iVar12 + 1;
+          if (MAX_STEPS < iVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x27a,
                                ASSERT_TYPE_ASSERT,"(stepCount <= MAX_STEPS)","%s");
           }
-          *(ulonglong *)param_2 = CONCAT44(local_138._4_4_,local_138._0_4_);
-          *(undefined8 *)((longlong)&param_2->position + 4) = local_138._8_8_;
-          *(undefined8 *)&param_2->normal = local_138._16_8_;
-          *(undefined8 *)((longlong)&param_2->normal + 8) = local_138._24_8_;
-          param_2->contents = local_138._32_4_;
-          param_2->hitType = local_138._36_4_;
-          param_2->hitSubType = local_138._40_4_;
-          param_2->hitId = local_138._44_4_;
-          param_2->fractionForHitType = (float)local_138._48_4_;
-          param_2->modelIndex = local_138._52_2_;
-          *(undefined2 *)&param_2->field_0x36 = local_138._54_2_;
-          param_2->partName = local_138._56_4_;
-          param_2->partGroup = local_138._60_2_;
-          param_2->subTypeData = (TraceHitSubTypeData)local_138._62_2_;
-          param_2->allsolid = local_138[0x40];
-          param_2->startsolid = local_138[0x41];
-          param_2->walkable = (bool)local_138[0x42];
-          param_2->getPenetration = (bool)local_138[0x43];
-          param_2->removePitchAndRollRotations = (bool)local_138[0x44];
-          *(int3 *)&param_2->field_0x45 = local_138._69_3_;
-          param_2->closestPointsPenetration = (float)local_138._72_4_;
-          param_2->surfaceIndex = local_138[0x4c];
-          *(int3 *)&param_2->field_0x4d = local_138._77_3_;
-          param_2->debugHitName = local_e8;
+          *(ulonglong *)results = CONCAT44(local_138._4_4_,local_138._0_4_);
+          *(undefined8 *)((longlong)&results->position + 4) = local_138._8_8_;
+          *(undefined8 *)&results->normal = local_138._16_8_;
+          *(undefined8 *)((longlong)&results->normal + 8) = local_138._24_8_;
+          results->contents = local_138._32_4_;
+          results->hitType = local_138._36_4_;
+          results->hitSubType = local_138._40_4_;
+          results->hitId = local_138._44_4_;
+          results->fractionForHitType = (float)local_138._48_4_;
+          results->modelIndex = local_138._52_2_;
+          *(undefined2 *)&results->field_0x36 = local_138._54_2_;
+          results->partName = local_138._56_4_;
+          results->partGroup = local_138._60_2_;
+          results->subTypeData = (TraceHitSubTypeData)local_138._62_2_;
+          results->allsolid = local_138[0x40];
+          results->startsolid = local_138[0x41];
+          results->walkable = (bool)local_138[0x42];
+          results->getPenetration = (bool)local_138[0x43];
+          results->removePitchAndRollRotations = (bool)local_138[0x44];
+          *(int3 *)&results->field_0x45 = local_138._69_3_;
+          results->closestPointsPenetration = (float)local_138._72_4_;
+          results->surfaceIndex = local_138[0x4c];
+          *(int3 *)&results->field_0x4d = local_138._77_3_;
+          results->debugHitName = local_e8;
           if (local_138[0x40] != false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x283,
                                ASSERT_TYPE_ASSERT,"(!segmentedTrace.allsolid)","%s");
           }
           if (local_138[0x41] != false) goto LAB_1402dca5f;
-          fVar16 = auVar22._0_4_;
-          if ((float)local_138._0_4_ < auVar24._0_4_) {
-            fVar1 = param_3->v[0] -
+          fVar14 = auVar20._0_4_;
+          if ((float)local_138._0_4_ < auVar22._0_4_) {
+            fVar1 = start->v[0] -
                     ((local_158.v[0] - local_148.v[0]) * (float)local_138._0_4_ + local_148.v[0]);
-            fVar20 = param_3->v[1] -
+            fVar18 = start->v[1] -
                      ((local_158.v[1] - local_148.v[1]) * (float)local_138._0_4_ + local_148.v[1]);
-            fVar25 = param_3->v[2] -
+            fVar23 = start->v[2] -
                      ((local_158.v[2] - local_148.v[2]) * (float)local_138._0_4_ + local_148.v[2]);
-            param_2->fraction =
-                 SQRT(fVar20 * fVar20 + fVar1 * fVar1 + fVar25 * fVar25) * (auVar24._0_4_ / fVar16);
+            results->fraction =
+                 SQRT(fVar18 * fVar18 + fVar1 * fVar1 + fVar23 * fVar23) * (auVar22._0_4_ / fVar14);
             goto LAB_1402dca5f;
           }
-          if (fVar16 <= auVar19._0_4_) {
-            param_2->fraction = 1.0;
+          if (fVar14 <= auVar17._0_4_) {
+            results->fraction = 1.0;
             goto LAB_1402dca5f;
           }
           local_148.v[2] = local_158.v[2];
           local_148._0_8_ = CONCAT44(local_158.v[1],local_158.v[0]);
-          fVar1 = auVar19._0_4_ + fVar20;
-          if ((iVar14 + 2 < MAX_STEPS) && (fVar1 <= fVar16)) break;
-          local_158.v[0] = param_4->v[0];
-          local_158.v[1] = param_4->v[1];
-          local_158.v[2] = param_4->v[2];
-          auVar19 = ZEXT1664(auVar22._0_16_);
-          iVar14 = iVar15;
+          fVar1 = auVar17._0_4_ + fVar18;
+          if ((iVar12 + 2 < MAX_STEPS) && (fVar1 <= fVar14)) break;
+          local_158.v[0] = end->v[0];
+          local_158.v[1] = end->v[1];
+          local_158.v[2] = end->v[2];
+          auVar17 = ZEXT1664(auVar20._0_16_);
+          iVar12 = iVar13;
         }
-        local_158.v[0] = fVar25 * fVar1 + param_3->v[0];
-        local_158.v[1] = fVar17 * fVar1 + param_3->v[1];
-        local_158.v[2] = fVar26 * fVar1 + param_3->v[2];
+        local_158.v[0] = fVar23 * fVar1 + start->v[0];
+        local_158.v[1] = fVar15 * fVar1 + start->v[1];
+        local_158.v[2] = fVar24 * fVar1 + start->v[2];
       } while( true );
     }
-    PVar8 = (**(code **)(this->_padding_ + 0x20))(this);
-    PVar9 = (**(code **)(this->_padding_ + 0x18))(this);
+    PVar6 = (**(code **)(this->_padding_ + 0x20))(this);
+    PVar7 = (**(code **)(this->_padding_ + 0x18))(this);
     PhysicsQuery_LegacyGrenadeTrace
-              (param_2,param_3,param_4,param_5,local_168,&local_d8,3,tVar2,param_8,All,param_9,PVar9
-               ,PVar8);
-    auVar23 = auVar24._0_16_;
+              (results,start,end,bounds,local_168,&local_d8,3,skipTeamCharacters,contentmask,All,
+               detailTrace,PVar7,PVar6);
+    auVar21 = auVar22._0_16_;
 LAB_1402dca5f:
-    if (param_2->startsolid != false) {
-      param_2->fraction = 0.0;
-      fVar1 = param_3->v[0] - param_4->v[0];
-      fVar20 = param_3->v[1] - param_4->v[1];
-      fVar25 = param_3->v[2] - param_4->v[2];
-      auVar18 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar1 * fVar1 + fVar25 * fVar25));
-      auVar21 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
-      auVar21 = vblendvps_avx(auVar18,auVar23,auVar21);
-      fVar17 = auVar23._0_4_ / auVar21._0_4_;
-      (param_2->normal).v[0] = fVar17 * fVar1;
-      (param_2->normal).v[2] = fVar17 * fVar25;
-      (param_2->normal).v[1] = fVar17 * fVar20;
+    if (results->startsolid != false) {
+      results->fraction = 0.0;
+      fVar1 = start->v[0] - end->v[0];
+      fVar18 = start->v[1] - end->v[1];
+      fVar23 = start->v[2] - end->v[2];
+      auVar16 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar1 * fVar1 + fVar23 * fVar23));
+      auVar19 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+      auVar19 = vblendvps_avx(auVar16,auVar21,auVar19);
+      fVar15 = auVar21._0_4_ / auVar19._0_4_;
+      (results->normal).v[0] = fVar15 * fVar1;
+      (results->normal).v[2] = fVar15 * fVar23;
+      (results->normal).v[1] = fVar15 * fVar18;
     }
-    if (param_2->fraction < auVar23._0_4_) {
-      uVar6 = Trace_GetEntityHitId(param_2);
-      peVar10 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar6);
-      if ((peVar10 != (entityState_t *)0x0) &&
-         ((bVar5 = BG_IsCharacterEntity(peVar10), bVar5 ||
-          ((peVar10->eType < ET_PHYSICS_CHILD && ((0x240004U >> (peVar10->eType & 0x1f) & 1) != 0)))
-          ))) {
-        lVar13 = (**(code **)(this->_padding_ + 0xa8))(this,param_2->hitId);
-        if (0x3f < *(byte *)(lVar13 + 10)) {
+    if (results->fraction < auVar21._0_4_) {
+      uVar5 = Trace_GetEntityHitId(results);
+      peVar8 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar5);
+      if ((peVar8 != (entityState_t *)0x0) &&
+         ((bVar4 = BG_IsCharacterEntity(peVar8), bVar4 ||
+          ((peVar8->eType < ET_PHYSICS_CHILD && ((0x240004U >> (peVar8->eType & 0x1f) & 1) != 0)))))
+         ) {
+        lVar11 = (**(code **)(this->_padding_ + 0xa8))(this,results->hitId);
+        if (0x3f < *(byte *)(lVar11 + 10)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x2c1,
                              ASSERT_TYPE_ASSERT,
@@ -1367,7 +1372,7 @@ LAB_1402dca5f:
                              "hitEntState->surfType doesn\'t index SURF_TYPECOUNT\n\t%i not in [0, %i)"
                             );
         }
-        param_2->surfaceFlags = (*(byte *)(lVar13 + 10) & 0x3f) << 0x13;
+        results->surfaceFlags = (*(byte *)(lVar11 + 10) & 0x3f) << 0x13;
       }
     }
   }
@@ -1381,7 +1386,7 @@ LAB_1402dca5f:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *param_1)
+trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *entityData)
 
 {
   code *pcVar1;
@@ -1389,13 +1394,13 @@ trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *pa
   int iVar3;
   longlong lVar4;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
   pcVar1 = *(code **)(this->_padding_ + 0xa8);
-  iVar3 = BgEntityData::GetParentEntNum(param_1);
+  iVar3 = BgEntityData::GetParentEntNum(entityData);
   lVar4 = (*pcVar1)(this,iVar3);
   if ((lVar4 == 0) || (tVar2 = TR_LOW_GRAVITY, *(short *)(lVar4 + 8) != 0x13)) {
     tVar2 = TR_GRAVITY;
@@ -1406,31 +1411,27 @@ trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *pa
 
 // 1402DDD90  QuatMultiply  (<external>/workspace/iw8/shared/codware/core/core_math.h:721)
 
-void __cdecl QuatMultiply(vec4_t *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl QuatMultiply(vec4_t *in1,vec4_t *in2,vec4_t *out)
 
 {
-  if (param_1 == param_3) {
+  if (in1 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  if (param_2 == param_3) {
+  if (in2 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d3,
                        ASSERT_TYPE_SANITY,"( &in2 != &out )","%s");
   }
-  param_3->v[0] =
-       (param_1->v[0] * param_2->v[3] + param_1->v[3] * param_2->v[0] +
-       param_2->v[1] * param_1->v[2]) - param_2->v[2] * param_1->v[1];
-  param_3->v[1] =
-       (param_1->v[1] * param_2->v[3] - param_1->v[2] * param_2->v[0]) +
-       param_1->v[3] * param_2->v[1] + param_2->v[2] * param_1->v[0];
-  param_3->v[2] =
-       ((param_1->v[1] * param_2->v[0] + param_1->v[2] * param_2->v[3]) -
-       param_2->v[1] * param_1->v[0]) + param_1->v[3] * param_2->v[2];
-  param_3->v[3] =
-       ((param_1->v[3] * param_2->v[3] - param_1->v[0] * param_2->v[0]) -
-       param_2->v[1] * param_1->v[1]) - param_2->v[2] * param_1->v[2];
+  out->v[0] = (in1->v[0] * in2->v[3] + in1->v[3] * in2->v[0] + in2->v[1] * in1->v[2]) -
+              in2->v[2] * in1->v[1];
+  out->v[1] = (in1->v[1] * in2->v[3] - in1->v[2] * in2->v[0]) + in1->v[3] * in2->v[1] +
+              in2->v[2] * in1->v[0];
+  out->v[2] = ((in1->v[1] * in2->v[0] + in1->v[2] * in2->v[3]) - in2->v[1] * in1->v[0]) +
+              in1->v[3] * in2->v[2];
+  out->v[3] = ((in1->v[3] * in2->v[3] - in1->v[0] * in2->v[0]) - in2->v[1] * in1->v[1]) -
+              in2->v[2] * in1->v[2];
   return;
 }
 
@@ -1459,8 +1460,8 @@ void __cdecl QuatMultiply(vec4_t *param_1,vec4_t *param_2,vec4_t *param_3)
 
 void __thiscall
 BgMissile::MissileTrajectory
-          (BgMissile *this,BgWeaponMap *param_1,int param_2,int param_3,BgEntityData *param_4,
-          vec3_t *param_5,int *param_6)
+          (BgMissile *this,BgWeaponMap *weaponMap,int simulationTime,int timeDeltaMsec,
+          BgEntityData *entityData,vec3_t *outResult,int *outMissileClipMask)
 
 {
   float fVar1;
@@ -1468,17 +1469,17 @@ BgMissile::MissileTrajectory
   float fVar3;
   uchar uVar4;
   bool bVar5;
-  entityState_t *peVar6;
-  BgEntityComponents *pBVar7;
-  WeaponDef *pWVar8;
+  entityState_t *es;
+  BgEntityComponents *pBVar6;
+  WeaponDef *pWVar7;
+  vec3_t *pvVar8;
   vec3_t *pvVar9;
-  vec3_t *pvVar10;
-  longlong lVar11;
-  int iVar12;
-  undefined1 *puVar13;
+  longlong lVar10;
+  int simulationTime_00;
+  undefined1 *puVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_118 [32];
   undefined1 local_d0 [16];
   int local_c0;
@@ -1497,125 +1498,123 @@ BgMissile::MissileTrajectory
   
   local_98 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d0._0_8_ = param_6;
-  local_c0 = param_3;
-  local_bc = param_2;
-  local_b8 = param_1;
+  local_d0._0_8_ = outMissileClipMask;
+  local_c0 = timeDeltaMsec;
+  local_bc = simulationTime;
+  local_b8 = weaponMap;
   Sys_ProfBeginNamedEvent(0xffff0000,"MissileTrajectory");
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x2e3,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_4 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x2e4,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (outMissileClipMask == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x2e5,
                        ASSERT_TYPE_ASSERT,"(outMissileClipMask)","%s");
   }
-  peVar6 = BgEntityData::GetEntityState(param_4);
-  if (peVar6 != (entityState_t *)0x0) {
-    pBVar7 = BgEntityData::GetComponents(param_4);
-    if (pBVar7 == (BgEntityComponents *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es != (entityState_t *)0x0) {
+    pBVar6 = BgEntityData::GetComponents(entityData);
+    if (pBVar6 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x2eb,
                          ASSERT_TYPE_ASSERT,"(components)","%s");
     }
-    local_a8 = BG_GetWeaponForEntity(param_1,peVar6);
-    pWVar8 = BG_WeaponDef(local_a8,peVar6->inAltWeaponMode);
-    local_a0 = pWVar8;
-    if (pWVar8 != (WeaponDef *)0x0) {
-      BG_GetProjectileSpeed(local_a8,peVar6->inAltWeaponMode,&local_b0,&local_ac);
-      uVar4 = BgEntityData::GetHandler(param_4);
-      if ((((param_2 <= (peVar6->lerp).u.anonymous.data[2]) ||
-           (bVar5 = BgTrajectory::IsTrackingTrajectory(&(peVar6->lerp).pos), bVar5)) ||
-          (*(int *)&(peVar6->lerp).pos == 2)) || (uVar4 != '\f')) {
-        (**(code **)(this->_padding_ + 0x238))(this,param_4,param_2,param_5);
+    local_a8 = BG_GetWeaponForEntity(weaponMap,es);
+    pWVar7 = BG_WeaponDef(local_a8,es->inAltWeaponMode);
+    local_a0 = pWVar7;
+    if (pWVar7 != (WeaponDef *)0x0) {
+      BG_GetProjectileSpeed(local_a8,es->inAltWeaponMode,&local_b0,&local_ac);
+      uVar4 = BgEntityData::GetHandler(entityData);
+      if ((((simulationTime <= (es->lerp).u.anonymous.data[2]) ||
+           (bVar5 = BgTrajectory::IsTrackingTrajectory(&(es->lerp).pos), bVar5)) ||
+          (*(int *)&(es->lerp).pos == 2)) || (uVar4 != '\f')) {
+        (**(code **)(this->_padding_ + 0x238))(this,entityData,simulationTime,outResult);
       }
-      else if ((pBVar7->item[0].weapon.attachmentVariationIndices[5] & 0x80) == 0) {
-        fVar15 = (float)local_c0 * 0.001;
-        fVar16 = 0.0;
-        if (0.0 < pWVar8->timeToAccelerate) {
-          pvVar9 = BgEntityData::GetAngles(param_4);
-          AngleVectors(pvVar9,&local_90,(vec3_t *)0x0,(vec3_t *)0x0);
-          fVar1 = (peVar6->lerp).pos.trDelta.v[0];
-          fVar3 = local_90.v[1] * (peVar6->lerp).pos.trDelta.v[1] + fVar1 * local_90.v[0] +
-                  local_90.v[2] * (peVar6->lerp).pos.trDelta.v[2];
-          fVar14 = (float)local_b0;
-          if (fVar3 < fVar14) {
-            fVar14 = (fVar14 / pWVar8->timeToAccelerate) * fVar15;
+      else if ((pBVar6->item[0].weapon.attachmentVariationIndices[5] & 0x80) == 0) {
+        fVar13 = (float)local_c0 * 0.001;
+        fVar14 = 0.0;
+        if (0.0 < pWVar7->timeToAccelerate) {
+          pvVar8 = BgEntityData::GetAngles(entityData);
+          AngleVectors(pvVar8,&local_90,(vec3_t *)0x0,(vec3_t *)0x0);
+          fVar1 = (es->lerp).pos.trDelta.v[0];
+          fVar3 = local_90.v[1] * (es->lerp).pos.trDelta.v[1] + fVar1 * local_90.v[0] +
+                  local_90.v[2] * (es->lerp).pos.trDelta.v[2];
+          fVar12 = (float)local_b0;
+          if (fVar3 < fVar12) {
+            fVar12 = (fVar12 / pWVar7->timeToAccelerate) * fVar13;
           }
           else {
-            fVar14 = fVar14 - fVar3;
+            fVar12 = fVar12 - fVar3;
           }
-          (peVar6->lerp).pos.trDelta.v[0] = local_90.v[0] * fVar14 + fVar1;
-          (peVar6->lerp).pos.trDelta.v[1] = fVar14 * local_90.v[1] + (peVar6->lerp).pos.trDelta.v[1]
-          ;
-          (peVar6->lerp).pos.trDelta.v[2] = fVar14 * local_90.v[2] + (peVar6->lerp).pos.trDelta.v[2]
-          ;
+          (es->lerp).pos.trDelta.v[0] = local_90.v[0] * fVar12 + fVar1;
+          (es->lerp).pos.trDelta.v[1] = fVar12 * local_90.v[1] + (es->lerp).pos.trDelta.v[1];
+          (es->lerp).pos.trDelta.v[2] = fVar12 * local_90.v[2] + (es->lerp).pos.trDelta.v[2];
         }
-        bVar5 = IsGrenade(this,local_b8,param_4);
+        bVar5 = IsGrenade(this,local_b8,entityData);
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x315,
                              ASSERT_TYPE_ASSERT,"(!IsGrenade( weaponMap, entityData ))","%s");
         }
-        pvVar9 = &(peVar6->lerp).pos.trDelta;
-        if (fVar16 < pWVar8->projectileCurvature) {
-          pvVar9->v[0] = fVar15 * (pBVar7->mover).angle.pos1.v[0] + pvVar9->v[0];
-          (peVar6->lerp).pos.trDelta.v[1] =
-               fVar15 * (pBVar7->mover).angle.pos1.v[1] + (peVar6->lerp).pos.trDelta.v[1];
-          (peVar6->lerp).pos.trDelta.v[2] =
-               fVar15 * (pBVar7->mover).angle.pos1.v[2] + (peVar6->lerp).pos.trDelta.v[2];
+        pvVar8 = &(es->lerp).pos.trDelta;
+        if (fVar14 < pWVar7->projectileCurvature) {
+          pvVar8->v[0] = fVar13 * (pBVar6->mover).angle.pos1.v[0] + pvVar8->v[0];
+          (es->lerp).pos.trDelta.v[1] =
+               fVar13 * (pBVar6->mover).angle.pos1.v[1] + (es->lerp).pos.trDelta.v[1];
+          (es->lerp).pos.trDelta.v[2] =
+               fVar13 * (pBVar6->mover).angle.pos1.v[2] + (es->lerp).pos.trDelta.v[2];
         }
         bVar5 = IsDebugDrawEnabled(this);
         if (bVar5) {
-          pvVar10 = BgEntityData::GetOrigin(param_4);
-          local_80 = pvVar10->v[0];
-          local_7c = pvVar10->v[1];
-          local_78 = pvVar10->v[2];
+          pvVar9 = BgEntityData::GetOrigin(entityData);
+          local_80 = pvVar9->v[0];
+          local_7c = pvVar9->v[1];
+          local_78 = pvVar9->v[2];
         }
-        GuidedMissileSteering(this,local_b8,param_4,local_bc,local_c0,(int *)local_d0._0_8_);
-        iVar12 = local_bc;
-        if ((pWVar8->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) &&
-           (*(int *)(pBVar7->item[1].weapon.attachmentVariationIndices + 1) == 0)) {
-          (**(code **)(this->_padding_ + 0x238))(this,param_4,local_bc,param_5);
+        GuidedMissileSteering(this,local_b8,entityData,local_bc,local_c0,(int *)local_d0._0_8_);
+        simulationTime_00 = local_bc;
+        if ((pWVar7->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) &&
+           (*(int *)(pBVar6->item[1].weapon.attachmentVariationIndices + 1) == 0)) {
+          (**(code **)(this->_padding_ + 0x238))(this,entityData,local_bc,outResult);
         }
         else {
-          Trajectory_GetTrBase(&(peVar6->lerp).pos,(vec3_t *)local_d0);
-          local_d0._4_4_ = fVar15 * (peVar6->lerp).pos.trDelta.v[1] + (float)local_d0._4_4_;
-          local_d0._0_4_ = fVar15 * pvVar9->v[0] + (float)local_d0._0_4_;
-          local_d0._8_4_ = fVar15 * (peVar6->lerp).pos.trDelta.v[2] + (float)local_d0._8_4_;
-          Trajectory_SetTrBase(&(peVar6->lerp).pos,(vec3_t *)local_d0);
-          param_5->v[0] = (float)local_d0._0_4_;
-          param_5->v[1] = (float)local_d0._4_4_;
-          param_5->v[2] = (float)local_d0._8_4_;
-          puVar13 = local_d0;
-          for (lVar11 = 0xc; iVar12 = local_bc, lVar11 != 0; lVar11 = lVar11 + -1) {
-            *puVar13 = 0;
-            puVar13 = puVar13 + 1;
+          Trajectory_GetTrBase(&(es->lerp).pos,(vec3_t *)local_d0);
+          local_d0._4_4_ = fVar13 * (es->lerp).pos.trDelta.v[1] + (float)local_d0._4_4_;
+          local_d0._0_4_ = fVar13 * pvVar8->v[0] + (float)local_d0._0_4_;
+          local_d0._8_4_ = fVar13 * (es->lerp).pos.trDelta.v[2] + (float)local_d0._8_4_;
+          Trajectory_SetTrBase(&(es->lerp).pos,(vec3_t *)local_d0);
+          outResult->v[0] = (float)local_d0._0_4_;
+          outResult->v[1] = (float)local_d0._4_4_;
+          outResult->v[2] = (float)local_d0._8_4_;
+          puVar11 = local_d0;
+          for (lVar10 = 0xc; simulationTime_00 = local_bc, lVar10 != 0; lVar10 = lVar10 + -1) {
+            *puVar11 = 0;
+            puVar11 = puVar11 + 1;
           }
         }
-        if ((*(int *)&(peVar6->lerp).apos == 1) &&
-           (bVar5 = MissileIsReadyForSteering(this,local_b8,param_4,iVar12), bVar5)) {
-          pvVar10 = BgEntityData::GetAngles(param_4);
-          vectoangles(pvVar9,pvVar10);
+        if ((*(int *)&(es->lerp).apos == 1) &&
+           (bVar5 = MissileIsReadyForSteering(this,local_b8,entityData,simulationTime_00), bVar5)) {
+          pvVar9 = BgEntityData::GetAngles(entityData);
+          vectoangles(pvVar8,pvVar9);
           pcVar2 = *(code **)(this->_padding_ + 0x270);
-          pvVar9 = BgEntityData::GetAngles(param_4);
-          (*pcVar2)(this,param_4,pvVar9,1);
-          *(undefined4 *)&(peVar6->lerp).apos = 1;
+          pvVar8 = BgEntityData::GetAngles(entityData);
+          (*pcVar2)(this,entityData,pvVar8,1);
+          *(undefined4 *)&(es->lerp).apos = 1;
         }
         bVar5 = IsDebugDrawEnabled(this);
         if (bVar5) {
-          (**(code **)(this->_padding_ + 0x60))(this,param_4,&local_80,param_5);
+          (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_80,outResult);
         }
       }
       else {
-        (**(code **)(this->_padding_ + 0x250))(this,local_b8,param_2,local_c0);
+        (**(code **)(this->_padding_ + 0x250))(this,local_b8,simulationTime,local_c0);
       }
       Sys_ProfEndNamedEvent();
       return;
@@ -1636,31 +1635,32 @@ BgMissile::MissileTrajectory
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::IsGrenade(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2)
+bool __thiscall
+BgMissile::IsGrenade(BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData)
 
 {
   weapClass_t wVar1;
-  entityState_t *peVar2;
-  Weapon *pWVar3;
+  entityState_t *es;
+  Weapon *r_weapon;
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar2 = BgEntityData::GetEntityState(param_2);
-  if (peVar2 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x353,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (peVar2->eType != ET_MISSILE) {
+  if (es->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x355,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  pWVar3 = BG_GetWeaponForEntity(param_1,peVar2);
-  wVar1 = BG_GetWeaponClass(pWVar3,peVar2->inAltWeaponMode);
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  wVar1 = BG_GetWeaponClass(r_weapon,es->inAltWeaponMode);
   return wVar1 == WEAPCLASS_GRENADE;
 }
 
@@ -1687,27 +1687,27 @@ bool __thiscall BgMissile::IsGrenade(BgMissile *this,BgWeaponMap *param_1,BgEnti
 
 bool __thiscall
 BgMissile::MissileIsReadyForSteering
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int simulationTime)
 
 {
-  entityState_t *peVar1;
-  Weapon *pWVar2;
-  WeaponDef *pWVar3;
+  entityState_t *es;
+  Weapon *r_weapon;
+  WeaponDef *pWVar1;
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x362,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar1 = BgEntityData::GetEntityState(param_2);
-  if (peVar1 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x365,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar2 = BG_GetWeaponForEntity(param_1,peVar1);
-  pWVar3 = BG_WeaponDef(pWVar2,peVar1->inAltWeaponMode);
-  return pWVar3->timeToAccelerate - (float)(param_3 - (peVar1->lerp).pos.trTime) * 0.001 <= 0.0;
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  pWVar1 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
+  return pWVar1->timeToAccelerate - (float)(simulationTime - (es->lerp).pos.trTime) * 0.001 <= 0.0;
 }
 
 
@@ -1739,40 +1739,40 @@ BgMissile::MissileIsReadyForSteering
 
 void __thiscall
 BgMissile::GuidedMissileSteering
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4,
-          int *param_5)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int simulationTime,
+          int timeDeltaMsec,int *outMissileClipMask)
 
 {
   char cVar1;
   ushort uVar2;
-  int iVar3;
-  bool bVar4;
-  char cVar5;
-  int iVar6;
-  int iVar7;
-  entityState_t *peVar8;
-  BgEntityComponents *pBVar9;
-  Weapon *pWVar10;
-  Bounds *pBVar11;
-  uint uVar12;
-  longlong lVar13;
-  WeaponDef *pWVar14;
-  char *pcVar15;
-  BgWeaponMap *pBVar16;
-  vec3_t *pvVar17;
-  int iVar18;
-  float fVar19;
-  float fVar20;
+  int contentmask;
+  bool bVar3;
+  char cVar4;
+  int passEntityNum2;
+  int passEntityNum;
+  entityState_t *es;
+  BgEntityComponents *pBVar5;
+  Weapon *r_weapon;
+  Bounds *bounds;
+  uint uVar6;
+  longlong lVar7;
+  WeaponDef *pWVar8;
+  char *pcVar9;
+  BgWeaponMap *weaponMap_00;
+  vec3_t *pvVar10;
+  int iVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
   float fVar21;
-  float fVar22;
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [64];
-  float fVar28;
-  undefined1 auVar29 [64];
-  float fVar30;
+  undefined1 auVar22 [64];
+  float fVar23;
   undefined1 auStackY_208 [32];
   byte local_1b0;
   vec3_t local_1a8;
@@ -1789,44 +1789,45 @@ BgMissile::GuidedMissileSteering
   
   local_178 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_180 = param_5;
-  local_198 = param_1;
-  if (param_2 == (BgEntityData *)0x0) {
+  local_180 = outMissileClipMask;
+  local_198 = weaponMap;
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x37b,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outMissileClipMask == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,"(outMissileClipMask)","%s");
   }
-  peVar8 = BgEntityData::GetEntityState(param_2);
-  if (peVar8 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x37f,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar9 = BgEntityData::GetComponents(param_2);
-  if (pBVar9 == (BgEntityComponents *)0x0) {
+  pBVar5 = BgEntityData::GetComponents(entityData);
+  if (pBVar5 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x382,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  local_170._0_8_ = BgEntityData::GetComponentData(param_2);
+  local_170._0_8_ = BgEntityData::GetComponentData(entityData);
   if ((BgEntityMissileComponentData *)local_170._0_8_ == (BgEntityMissileComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x385,
                        ASSERT_TYPE_ASSERT,"(missileData)","%s");
   }
-  pWVar10 = BG_GetWeaponForEntity(param_1,peVar8);
-  local_188 = pWVar10;
-  local_190 = BG_WeaponDef(pWVar10,peVar8->inAltWeaponMode);
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  local_188 = r_weapon;
+  local_190 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
   if ((((local_190->guidedMissileType != MISSILE_GUIDANCE_NONE) &&
-       (bVar4 = IsMissileLockedOn(this,param_2), bVar4)) &&
-      (bVar4 = MissileIsReadyForSteering(this,param_1,param_2,param_3), pBVar16 = local_198, bVar4))
-     && ((pBVar9->item[0].weapon.attachmentVariationIndices[5] & 0x10) == 0)) {
-    uVar2 = pWVar10->weaponIdx;
+       (bVar3 = IsMissileLockedOn(this,entityData), bVar3)) &&
+      (bVar3 = MissileIsReadyForSteering(this,weaponMap,entityData,simulationTime),
+      weaponMap_00 = local_198, bVar3)) &&
+     ((pBVar5->item[0].weapon.attachmentVariationIndices[5] & 0x10) == 0)) {
+    uVar2 = r_weapon->weaponIdx;
     if (bg_lastParsedWeaponIndex < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
@@ -1838,205 +1839,204 @@ BgMissile::GuidedMissileSteering
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c3,
                          ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
     }
-    pcVar15 = "uplinkball_tracking_mp";
+    pcVar9 = "uplinkball_tracking_mp";
     if (bg_weaponCompleteDefs[uVar2]->szInternalName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar13 = 0x7fffffff;
+    lVar7 = 0x7fffffff;
     while( true ) {
-      cVar5 = pcVar15[(longlong)(bg_weaponCompleteDefs[uVar2]->szInternalName + -0x143cc22d0)];
-      cVar1 = *pcVar15;
-      pcVar15 = pcVar15 + 1;
-      if (lVar13 == 0) break;
-      if (cVar5 != cVar1) {
-        iVar18 = 1;
-        if (cVar5 < cVar1) {
-          iVar18 = -1;
+      cVar4 = pcVar9[(longlong)(bg_weaponCompleteDefs[uVar2]->szInternalName + -0x143cc22d0)];
+      cVar1 = *pcVar9;
+      pcVar9 = pcVar9 + 1;
+      if (lVar7 == 0) break;
+      if (cVar4 != cVar1) {
+        iVar11 = 1;
+        if (cVar4 < cVar1) {
+          iVar11 = -1;
         }
         goto LAB_1402d2895;
       }
-      lVar13 = lVar13 + -1;
-      if (cVar5 == '\0') break;
+      lVar7 = lVar7 + -1;
+      if (cVar4 == '\0') break;
     }
-    iVar18 = 0;
+    iVar11 = 0;
 LAB_1402d2895:
-    CalcTargetPosition(this,local_198,param_2);
-    if ((iVar18 == 0) || (bVar4 = MissilePassedTarget(this,pBVar16,param_2), !bVar4)) {
-      pWVar14 = local_190;
+    CalcTargetPosition(this,local_198,entityData);
+    if ((iVar11 == 0) || (bVar3 = MissilePassedTarget(this,weaponMap_00,entityData), !bVar3)) {
+      pWVar8 = local_190;
       if (local_190->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
-        JavelinSteering(this,pBVar16,param_2,local_188,param_3,param_4);
+        JavelinSteering(this,weaponMap_00,entityData,local_188,simulationTime,timeDeltaMsec);
       }
       else if (local_190->guidedMissileType == MISSILE_GUIDANCE_ROBOTECH) {
-        RobotechSteering(this,param_2,local_190,param_3,param_4);
+        RobotechSteering(this,entityData,local_190,simulationTime,timeDeltaMsec);
       }
       else {
-        bVar4 = IsGrenade(this,pBVar16,param_2);
-        if (bVar4) {
+        bVar3 = IsGrenade(this,weaponMap_00,entityData);
+        if (bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x3b6,
                              ASSERT_TYPE_ASSERT,"(!IsGrenade( weaponMap, entityData ))","%s");
         }
-        fVar22 = (peVar8->lerp).pos.trDelta.v[1];
-        fVar20 = (peVar8->lerp).pos.trDelta.v[0];
-        auVar26 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar22 * fVar22));
-        auVar27 = ZEXT1664(auVar26);
-        auVar29 = ZEXT464(0x80000000);
-        auVar23 = vcmpss_avx(auVar26,auVar29._0_16_,2);
-        auVar25 = ZEXT464(0x3f800000);
-        auVar23 = vblendvps_avx(auVar26,auVar25._0_16_,auVar23);
-        fVar19 = 1.0 / auVar23._0_4_;
-        fVar20 = fVar20 * fVar19;
-        fVar22 = fVar22 * fVar19;
-        fVar19 = -fVar20;
-        local_150.v[0] = fVar22;
-        local_150.v[1] = fVar19;
-        Trajectory_GetTrBase(&(peVar8->lerp).pos,&local_1a8);
-        bVar4 = IsDebugDrawEnabled(this);
-        auVar23 = auVar29._0_16_;
-        if (bVar4) {
+        fVar15 = (es->lerp).pos.trDelta.v[1];
+        fVar13 = (es->lerp).pos.trDelta.v[0];
+        auVar19 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar15 * fVar15));
+        auVar20 = ZEXT1664(auVar19);
+        auVar22 = ZEXT464(0x80000000);
+        auVar16 = vcmpss_avx(auVar19,auVar22._0_16_,2);
+        auVar18 = ZEXT464(0x3f800000);
+        auVar16 = vblendvps_avx(auVar19,auVar18._0_16_,auVar16);
+        fVar12 = 1.0 / auVar16._0_4_;
+        fVar13 = fVar13 * fVar12;
+        fVar15 = fVar15 * fVar12;
+        fVar12 = -fVar13;
+        local_150.v[0] = fVar15;
+        local_150.v[1] = fVar12;
+        Trajectory_GetTrBase(&(es->lerp).pos,&local_1a8);
+        bVar3 = IsDebugDrawEnabled(this);
+        auVar16 = auVar22._0_16_;
+        if (bVar3) {
           (**(code **)(this->_padding_ + 0x60))
-                    (this,param_2,&local_1a8,pBVar9->item[1].clipAmmoCount);
-          auVar23 = auVar29._0_16_;
+                    (this,entityData,&local_1a8,pBVar5->item[1].clipAmmoCount);
+          auVar16 = auVar22._0_16_;
         }
-        fVar28 = (pBVar9->mover).angle.pos3.v[0] - local_1a8.v[0];
-        fVar30 = (pBVar9->mover).angle.pos3.v[1] - local_1a8.v[1];
-        fVar21 = (pBVar9->mover).angle.pos3.v[2] - local_1a8.v[2];
-        local_160.v[0] = fVar22 * fVar30 + fVar20 * fVar28;
-        local_160.v[1] = fVar19 * fVar30 + fVar22 * fVar28;
-        fVar22 = fVar21 * fVar21;
-        auVar26 = ZEXT416((uint)SQRT(fVar30 * fVar30 + fVar28 * fVar28 + fVar22));
-        auVar29 = ZEXT1664(auVar26);
-        auVar23 = vcmpss_avx(auVar26,auVar23,2);
-        auVar23 = vblendvps_avx(auVar26,auVar25._0_16_,auVar23);
-        fVar20 = auVar25._0_4_ / auVar23._0_4_;
-        fVar28 = fVar20 * fVar28;
-        fVar30 = fVar20 * fVar30;
-        fVar20 = fVar20 * fVar21;
-        uVar12 = (uint)(pBVar9->missile).flags >> 0xd;
-        local_1b0 = (byte)uVar12;
+        fVar21 = (pBVar5->mover).angle.pos3.v[0] - local_1a8.v[0];
+        fVar23 = (pBVar5->mover).angle.pos3.v[1] - local_1a8.v[1];
+        fVar14 = (pBVar5->mover).angle.pos3.v[2] - local_1a8.v[2];
+        local_160.v[0] = fVar15 * fVar23 + fVar13 * fVar21;
+        local_160.v[1] = fVar12 * fVar23 + fVar15 * fVar21;
+        fVar15 = fVar14 * fVar14;
+        auVar19 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar21 * fVar21 + fVar15));
+        auVar22 = ZEXT1664(auVar19);
+        auVar16 = vcmpss_avx(auVar19,auVar16,2);
+        auVar16 = vblendvps_avx(auVar19,auVar18._0_16_,auVar16);
+        fVar13 = auVar18._0_4_ / auVar16._0_4_;
+        fVar21 = fVar13 * fVar21;
+        fVar23 = fVar13 * fVar23;
+        fVar13 = fVar13 * fVar14;
+        uVar6 = (uint)(pBVar5->missile).flags >> 0xd;
+        local_1b0 = (byte)uVar6;
         local_1b0 = local_1b0 & 1;
-        local_160.v[2] = fVar21;
-        if (((uVar12 & 1) == 0) && (iVar18 == 0)) {
-          auVar24 = ZEXT464((uint)(local_160.v[0] * local_160.v[0] + local_160.v[1] * local_160.v[1]
+        local_160.v[2] = fVar14;
+        if (((uVar6 & 1) == 0) && (iVar11 == 0)) {
+          auVar17 = ZEXT464((uint)(local_160.v[0] * local_160.v[0] + local_160.v[1] * local_160.v[1]
                                   ));
-          cVar5 = (**(code **)(this->_padding_ + 0x50))(this);
-          if (cVar5 != '\0') {
+          cVar4 = (**(code **)(this->_padding_ + 0x50))(this);
+          if (cVar4 != '\0') {
             (**(code **)(this->_padding_ + 0x58))
                       (this,"Missile distances: h: %.4f v: %.4f d: %.4f\n",
-                       (double)SQRT(auVar24._0_4_),(double)ABS(fVar21));
+                       (double)SQRT(auVar17._0_4_),(double)ABS(fVar14));
           }
-          fVar19 = Dvar_GetFloat_Internal_DebugName
+          fVar12 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_missileHorDistToTargetToStartLerp,
                               "bg_missileHorDistToTargetToStartLerp");
-          fVar21 = Dvar_GetFloat_Internal_DebugName
+          fVar14 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_missileVerDistToTargetToStartLerp,
                               "bg_missileVerDistToTargetToStartLerp");
-          if ((auVar24._0_4_ <= fVar19 * fVar19) && (fVar22 <= fVar21 * fVar21)) {
-            bVar4 = BG_WeaponRadiusDamageDetailTrace(local_188,peVar8->inAltWeaponMode);
-            iVar6 = BgEntityMissileComponentData::GetMissileTargetEnt
-                              ((BgEntityMissileComponentData *)local_170._0_8_);
-            if (iVar6 == 0x7ff) {
+          if ((auVar17._0_4_ <= fVar12 * fVar12) && (fVar15 <= fVar14 * fVar14)) {
+            bVar3 = BG_WeaponRadiusDamageDetailTrace(local_188,es->inAltWeaponMode);
+            passEntityNum2 =
+                 BgEntityMissileComponentData::GetMissileTargetEnt
+                           ((BgEntityMissileComponentData *)local_170._0_8_);
+            if (passEntityNum2 == 0x7ff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x3e4
                                  ,ASSERT_TYPE_ASSERT,"(targetEntNum != ENTITYNUM_NONE)","%s");
             }
-            Trajectory_GetTrBase(&(peVar8->lerp).pos,&local_1a8);
-            iVar3 = *local_180;
-            iVar7 = BgEntityData::GetOwnerEntNum(param_2);
-            pBVar11 = BgEntityData::GetBox(param_2);
-            pvVar17 = &(pBVar9->missile).field13_0x3c.nonGrenade.targetPos;
-            MissileTrace(this,param_2,&local_148,&local_1a8,pvVar17,pBVar11,iVar7,iVar6,iVar3,bVar4)
-            ;
-            cVar5 = (**(code **)(this->_padding_ + 0x50))(this);
-            if (cVar5 != '\0') {
+            Trajectory_GetTrBase(&(es->lerp).pos,&local_1a8);
+            contentmask = *local_180;
+            passEntityNum = BgEntityData::GetOwnerEntNum(entityData);
+            bounds = BgEntityData::GetBox(entityData);
+            pvVar10 = &(pBVar5->missile).field13_0x3c.nonGrenade.targetPos;
+            MissileTrace(this,entityData,&local_148,&local_1a8,pvVar10,bounds,passEntityNum,
+                         passEntityNum2,contentmask,bVar3);
+            cVar4 = (**(code **)(this->_padding_ + 0x50))(this);
+            if (cVar4 != '\0') {
               (**(code **)(this->_padding_ + 0x58))
                         (this,"Line of sight result: ss: %d as: %d f: %.4f\n",local_148.startsolid,
                          local_148.allsolid);
             }
             if (((local_148.startsolid == false) && (local_148.allsolid == false)) &&
-               (local_148.fraction == auVar25._0_4_)) {
-              (pBVar9->missile).flags = (pBVar9->missile).flags | 0x2000;
-              (pBVar9->missile).missileLerpToTargetStartTime = param_3 - param_4;
+               (local_148.fraction == auVar18._0_4_)) {
+              (pBVar5->missile).flags = (pBVar5->missile).flags | 0x2000;
+              (pBVar5->missile).missileLerpToTargetStartTime = simulationTime - timeDeltaMsec;
               local_1b0 = 1;
-              fVar22 = (peVar8->lerp).pos.trDelta.v[1];
-              fVar19 = (peVar8->lerp).pos.trDelta.v[0];
-              fVar21 = (peVar8->lerp).pos.trDelta.v[2];
-              (pBVar9->missile).missileLerpTime =
-                   (int)((1000.0 / SQRT(fVar19 * fVar19 + fVar22 * fVar22 + fVar21 * fVar21)) *
-                        auVar29._0_4_);
-              pWVar14 = local_190;
-              pBVar16 = local_198;
+              fVar15 = (es->lerp).pos.trDelta.v[1];
+              fVar12 = (es->lerp).pos.trDelta.v[0];
+              fVar14 = (es->lerp).pos.trDelta.v[2];
+              (pBVar5->missile).missileLerpTime =
+                   (int)((1000.0 / SQRT(fVar12 * fVar12 + fVar15 * fVar15 + fVar14 * fVar14)) *
+                        auVar22._0_4_);
+              pWVar8 = local_190;
+              weaponMap_00 = local_198;
             }
             else {
-              bVar4 = IsDebugDrawEnabled(this);
-              pWVar14 = local_190;
-              pBVar16 = local_198;
-              if (bVar4) {
-                (**(code **)(this->_padding_ + 0x60))(this,param_2,&local_1a8,pvVar17);
-                pWVar14 = local_190;
-                pBVar16 = local_198;
+              bVar3 = IsDebugDrawEnabled(this);
+              pWVar8 = local_190;
+              weaponMap_00 = local_198;
+              if (bVar3) {
+                (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_1a8,pvVar10);
+                pWVar8 = local_190;
+                weaponMap_00 = local_198;
               }
             }
           }
         }
-        fVar22 = (float)param_4 * 0.001;
+        fVar15 = (float)timeDeltaMsec * 0.001;
         if (local_1b0 == 0) {
           local_170._0_8_ = (BgEntityMissileComponentData *)0x0;
           local_170.v[2] = 0.0;
-          HorzSteerToTarget(this,pBVar16,param_2,&local_150,(vec2_t *)&local_160,auVar27._0_4_,
-                            &local_170);
-          VerticalSteering(this,pBVar16,param_2,param_4,&local_160,auVar27._0_4_,iVar18 == 0,
-                           &local_170);
-          fVar19 = auVar29._0_4_;
-          (peVar8->lerp).pos.trDelta.v[0] =
-               fVar22 * local_170.v[0] + (peVar8->lerp).pos.trDelta.v[0];
-          (peVar8->lerp).pos.trDelta.v[1] =
-               fVar22 * local_170.v[1] + (peVar8->lerp).pos.trDelta.v[1];
-          (peVar8->lerp).pos.trDelta.v[2] =
-               fVar22 * local_170.v[2] + (peVar8->lerp).pos.trDelta.v[2];
+          HorzSteerToTarget(this,weaponMap_00,entityData,&local_150,(vec2_t *)&local_160,
+                            auVar20._0_4_,&local_170);
+          VerticalSteering(this,weaponMap_00,entityData,timeDeltaMsec,&local_160,auVar20._0_4_,
+                           iVar11 == 0,&local_170);
+          fVar12 = auVar22._0_4_;
+          (es->lerp).pos.trDelta.v[0] = fVar15 * local_170.v[0] + (es->lerp).pos.trDelta.v[0];
+          (es->lerp).pos.trDelta.v[1] = fVar15 * local_170.v[1] + (es->lerp).pos.trDelta.v[1];
+          (es->lerp).pos.trDelta.v[2] = fVar15 * local_170.v[2] + (es->lerp).pos.trDelta.v[2];
         }
         else {
           *local_180 = 0x2004000;
-          iVar18 = (pBVar9->missile).missileLerpTime;
-          auVar23 = auVar25._0_16_;
-          if (0 < iVar18) {
-            auVar23._0_4_ =
-                 (float)(param_3 - (pBVar9->missile).missileLerpToTargetStartTime) / (float)iVar18;
-            auVar23._4_8_ = SUB128(ZEXT812(0),4);
-            auVar23._12_4_ = 0;
+          iVar11 = (pBVar5->missile).missileLerpTime;
+          auVar16 = auVar18._0_16_;
+          if (0 < iVar11) {
+            auVar16._0_4_ =
+                 (float)(simulationTime - (pBVar5->missile).missileLerpToTargetStartTime) /
+                 (float)iVar11;
+            auVar16._4_8_ = SUB128(ZEXT812(0),4);
+            auVar16._12_4_ = 0;
           }
-          auVar27 = ZEXT1664(auVar23);
-          cVar5 = (**(code **)(this->_padding_ + 0x50))(this);
-          if (cVar5 != '\0') {
+          auVar20 = ZEXT1664(auVar16);
+          cVar4 = (**(code **)(this->_padding_ + 0x50))(this);
+          if (cVar4 != '\0') {
             (**(code **)(this->_padding_ + 0x58))
                       (this,"Lerping to target ratio: %.4f. Total lerp time: %d\n",
-                       (double)auVar27._0_4_,iVar18);
+                       (double)auVar20._0_4_,iVar11);
           }
-          Trajectory_GetTrBase(&(peVar8->lerp).pos,&local_1a8);
-          fVar19 = auVar29._0_4_;
-          fVar21 = fVar19 * auVar27._0_4_;
-          fVar22 = auVar25._0_4_ / fVar22;
-          (peVar8->lerp).pos.trDelta.v[0] =
-               ((fVar28 * fVar21 + local_1a8.v[0]) - local_1a8.v[0]) * fVar22;
-          (peVar8->lerp).pos.trDelta.v[1] =
-               ((fVar21 * fVar30 + local_1a8.v[1]) - local_1a8.v[1]) * fVar22;
-          (peVar8->lerp).pos.trDelta.v[2] =
-               fVar22 * ((fVar20 * fVar21 + local_1a8.v[2]) - local_1a8.v[2]);
+          Trajectory_GetTrBase(&(es->lerp).pos,&local_1a8);
+          fVar12 = auVar22._0_4_;
+          fVar14 = fVar12 * auVar20._0_4_;
+          fVar15 = auVar18._0_4_ / fVar15;
+          (es->lerp).pos.trDelta.v[0] =
+               ((fVar21 * fVar14 + local_1a8.v[0]) - local_1a8.v[0]) * fVar15;
+          (es->lerp).pos.trDelta.v[1] =
+               ((fVar14 * fVar23 + local_1a8.v[1]) - local_1a8.v[1]) * fVar15;
+          (es->lerp).pos.trDelta.v[2] =
+               fVar15 * ((fVar13 * fVar14 + local_1a8.v[2]) - local_1a8.v[2]);
         }
-        if (fVar19 < (float)pWVar14->iProjectileDetonationRadius) {
-          (**(code **)(this->_padding_ + 0x180))(this,param_2);
+        if (fVar12 < (float)pWVar8->iProjectileDetonationRadius) {
+          (**(code **)(this->_padding_ + 0x180))(this,entityData);
         }
-        pvVar17 = &local_1a8;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar17 = 0;
-          pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+        pvVar10 = &local_1a8;
+        for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+          *(undefined1 *)pvVar10 = 0;
+          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
         }
       }
     }
     else {
-      (pBVar9->missile).flags = (pBVar9->missile).flags | 0x10;
+      (pBVar5->missile).flags = (pBVar5->missile).flags | 0x10;
     }
   }
   return;
@@ -2049,17 +2049,17 @@ LAB_1402d2895:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::IsMissileLockedOn(BgMissile *this,BgEntityData *param_1)
+bool __thiscall BgMissile::IsMissileLockedOn(BgMissile *this,BgEntityData *entityData)
 
 {
   BgEntityComponents *pBVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x43c,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_1);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x43f,
@@ -2078,7 +2078,7 @@ bool __thiscall BgMissile::IsMissileLockedOn(BgMissile *this,BgEntityData *param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-BgMissile::CalcTargetPosition(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2)
+BgMissile::CalcTargetPosition(BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData)
 
 {
   vec3_t *pvVar1;
@@ -2099,12 +2099,12 @@ BgMissile::CalcTargetPosition(BgMissile *this,BgWeaponMap *param_1,BgEntityData 
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x44e,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar7 = BgEntityData::GetEntityState(param_2);
+  peVar7 = BgEntityData::GetEntityState(entityData);
   if (peVar7 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x452,
@@ -2115,13 +2115,13 @@ BgMissile::CalcTargetPosition(BgMissile *this,BgWeaponMap *param_1,BgEntityData 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x454,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  pBVar8 = BgEntityData::GetComponents(param_2);
+  pBVar8 = BgEntityData::GetComponents(entityData);
   if (pBVar8 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x458,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  this_00 = (BgEntityMissileComponentData *)BgEntityData::GetComponentData(param_2);
+  this_00 = (BgEntityMissileComponentData *)BgEntityData::GetComponentData(entityData);
   if (this_00 == (BgEntityMissileComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x45b,
@@ -2144,7 +2144,7 @@ BgMissile::CalcTargetPosition(BgMissile *this,BgWeaponMap *param_1,BgEntityData 
       }
       else {
         AnglesToAxis(&local_40,&local_68);
-        bVar5 = IsGrenade(this,param_1,param_2);
+        bVar5 = IsGrenade(this,weaponMap,entityData);
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x474,
@@ -2202,24 +2202,24 @@ BgMissile::CalcTargetPosition(BgMissile *this,BgWeaponMap *param_1,BgEntityData 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::MissilePassedTarget(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2)
+BgMissile::MissilePassedTarget(BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData)
 
 {
   guidedMissileType_t gVar1;
   undefined1 auVar2 [16];
   bool bVar3;
-  entityState_t *peVar4;
-  BgEntityComponents *pBVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  vec3_t *pvVar8;
-  longlong lVar9;
-  undefined1 auVar10 [16];
+  entityState_t *es;
+  BgEntityComponents *pBVar4;
+  Weapon *r_weapon;
+  WeaponDef *pWVar5;
+  vec3_t *pvVar6;
+  longlong lVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
+  undefined1 auVar13 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_a8 [2];
   undefined8 local_90;
@@ -2228,65 +2228,65 @@ BgMissile::MissilePassedTarget(BgMissile *this,BgWeaponMap *param_1,BgEntityData
   
   local_90 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar4 = BgEntityData::GetEntityState(param_2);
-  if (peVar4 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar5 = BgEntityData::GetComponents(param_2);
-  if (pBVar5 == (BgEntityComponents *)0x0) {
+  pBVar4 = BgEntityData::GetComponents(entityData);
+  if (pBVar4 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x48c,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  if (peVar4->eType != ET_MISSILE) {
+  if (es->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x48e,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  bVar3 = IsGrenade(this,param_1,param_2);
+  bVar3 = IsGrenade(this,weaponMap,entityData);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x48f,
                        ASSERT_TYPE_ASSERT,"(!IsGrenade( weaponMap, entityData ))","%s");
   }
-  pWVar6 = BG_GetWeaponForEntity(param_1,peVar4);
-  pWVar7 = BG_WeaponDef(pWVar6,peVar4->inAltWeaponMode);
-  gVar1 = pWVar7->guidedMissileType;
-  Trajectory_GetTrBase(&(peVar4->lerp).pos,local_a8);
-  fVar12 = (pBVar5->mover).angle.pos3.v[0] - (float)local_a8[0]._0_4_;
-  fVar13 = (pBVar5->mover).angle.pos3.v[1] - (float)local_a8[0]._4_4_;
-  fVar14 = (pBVar5->mover).angle.pos3.v[2] - (float)local_a8[0]._8_4_;
-  fVar11 = fVar13 * fVar13 + fVar12 * fVar12 + fVar14 * fVar14;
-  auVar15 = ZEXT464((uint)fVar11);
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  pWVar5 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
+  gVar1 = pWVar5->guidedMissileType;
+  Trajectory_GetTrBase(&(es->lerp).pos,local_a8);
+  fVar10 = (pBVar4->mover).angle.pos3.v[0] - (float)local_a8[0]._0_4_;
+  fVar11 = (pBVar4->mover).angle.pos3.v[1] - (float)local_a8[0]._4_4_;
+  fVar12 = (pBVar4->mover).angle.pos3.v[2] - (float)local_a8[0]._8_4_;
+  fVar9 = fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12;
+  auVar13 = ZEXT464((uint)fVar9);
   auVar2 = vpcmpeqd_avx(ZEXT416(gVar1),ZEXT416(3));
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x471c4000),0),SUB6416(ZEXT464(0x47afc800),0),auVar2);
-  if (fVar11 <= auVar2._0_4_) {
-    pvVar8 = BgEntityData::GetAngles(param_2);
-    AngleVectors(pvVar8,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
-    auVar10._0_4_ = SQRT(auVar15._0_4_);
-    auVar10._4_12_ = auVar15._4_12_;
-    auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar11 = 1.0 / auVar2._0_4_;
-    if (fVar13 * fVar11 * local_88.v[1] + fVar12 * fVar11 * local_88.v[0] +
-        fVar14 * fVar11 * local_88.v[2] < -0.2) {
+  if (fVar9 <= auVar2._0_4_) {
+    pvVar6 = BgEntityData::GetAngles(entityData);
+    AngleVectors(pvVar6,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
+    auVar8._0_4_ = SQRT(auVar13._0_4_);
+    auVar8._4_12_ = auVar13._4_12_;
+    auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar9 = 1.0 / auVar2._0_4_;
+    if (fVar11 * fVar9 * local_88.v[1] + fVar10 * fVar9 * local_88.v[0] +
+        fVar12 * fVar9 * local_88.v[2] < -0.2) {
       bVar3 = true;
       goto LAB_1402da8d0;
     }
   }
   bVar3 = false;
 LAB_1402da8d0:
-  pvVar8 = local_a8;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar8 = 0;
-    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+  pvVar6 = local_a8;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar6 = 0;
+    pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
   }
   return bVar3;
 }
@@ -2329,8 +2329,8 @@ bool __cdecl UseJavelinSteeringRewrite(void)
 
 void __thiscall
 BgMissile::JavelinSteering
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,Weapon *param_3,int param_4,
-          int param_5)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,Weapon *weapon,
+          int simulationTime,int timeDeltaMsec)
 
 {
   undefined1 auVar1 [16];
@@ -2361,28 +2361,28 @@ BgMissile::JavelinSteering
   
   local_d0 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x4c3,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar9 = BgEntityData::GetEntityState(param_2);
+  peVar9 = BgEntityData::GetEntityState(entityData);
   if (peVar9 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar10 = BgEntityData::GetComponents(param_2);
+  pBVar10 = BgEntityData::GetComponents(entityData);
   if (pBVar10 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x4c9,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  bVar6 = IsGrenade(this,param_1,param_2);
+  bVar6 = IsGrenade(this,weaponMap,entityData);
   if (!bVar6) {
     if (*(int *)(pBVar10->item[1].weapon.attachmentVariationIndices + 1) == 0) {
-      iVar8 = BG_ProjIgnitionDelay(param_3,false);
-      if (param_4 - (peVar9->lerp).u.anonymous.data[2] < iVar8) {
+      iVar8 = BG_ProjIgnitionDelay(weapon,false);
+      if (simulationTime - (peVar9->lerp).u.anonymous.data[2] < iVar8) {
         cVar7 = (**(code **)(this->_padding_ + 0x50))(this);
         if (cVar7 == '\0') {
           return;
@@ -2396,7 +2396,7 @@ BgMissile::JavelinSteering
       (piVar4->weapon).attachmentVariationIndices[3] = '\0';
       (piVar4->weapon).attachmentVariationIndices[4] = '\0';
       *(undefined4 *)&(peVar9->lerp).pos = 1;
-      pvVar11 = BgEntityData::GetOrigin(param_2);
+      pvVar11 = BgEntityData::GetOrigin(entityData);
       Trajectory_SetTrBase(&(peVar9->lerp).pos,pvVar11);
       bVar6 = UseJavelinSteeringRewrite();
       pdVar5 = DCONST_DVARFLT_bg_missileJavAccelMinInitialUpVel;
@@ -2417,7 +2417,7 @@ BgMissile::JavelinSteering
     local_c8.v[1] = (pBVar10->mover).angle.pos3.v[1];
     local_c8.v[2] = (pBVar10->mover).angle.pos3.v[2];
     if (*(int *)(pBVar10->item[1].weapon.attachmentVariationIndices + 1) == 1) {
-      bVar6 = JavelinClimbEnd(this,param_2,&local_c8);
+      bVar6 = JavelinClimbEnd(this,entityData,&local_c8);
       if (bVar6) {
         piVar4 = pBVar10->item + 1;
         (piVar4->weapon).attachmentVariationIndices[1] = '\x02';
@@ -2426,7 +2426,7 @@ BgMissile::JavelinSteering
         (piVar4->weapon).attachmentVariationIndices[4] = '\0';
       }
       else {
-        JavelinClimbOffset(this,param_2,&local_c8);
+        JavelinClimbOffset(this,entityData,&local_c8);
       }
     }
     uVar17 = local_c8.v[2];
@@ -2444,11 +2444,11 @@ BgMissile::JavelinSteering
     local_b8.v[1] = fVar2 * fVar14;
     local_b8.v[2] = fVar3 * fVar14;
     pvVar11 = &(peVar9->lerp).pos.trDelta;
-    JavelinRotateVelocity(this,param_1,param_2,param_5,pvVar11,&local_b8,pvVar11);
+    JavelinRotateVelocity(this,weaponMap,entityData,timeDeltaMsec,pvVar11,&local_b8,pvVar11);
     cVar7 = (**(code **)(this->_padding_ + 0x50))(this);
     if (cVar7 != '\0') {
       fVar16 = (float)local_e8[0]._8_4_ - (float)uVar17;
-      JavelinClimbCeiling(this,param_2);
+      JavelinClimbCeiling(this,entityData);
       pcVar13 = "D";
       if (*(int *)(pBVar10->item[1].weapon.attachmentVariationIndices + 1) == 1) {
         pcVar13 = "A";
@@ -2475,7 +2475,8 @@ BgMissile::JavelinSteering
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *param_1,vec3_t *param_2)
+bool __thiscall
+BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *entityData,vec3_t *targetPos)
 
 {
   bool bVar1;
@@ -2490,24 +2491,24 @@ bool __thiscall BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *param_1
   undefined8 local_58;
   
   local_58 = 0xfffffffffffffffe;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x50a,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar3 = BgEntityData::GetComponents(param_1);
+  pBVar3 = BgEntityData::GetComponents(entityData);
   if (pBVar3 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x50d,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
   if ((pBVar3->item[0].weapon.attachmentVariationIndices[5] & 8) == 0) {
-    if (param_1 == (BgEntityData *)0x0) {
+    if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x523,
                          ASSERT_TYPE_ASSERT,"(entityData)","%s");
     }
-    peVar4 = BgEntityData::GetEntityState(param_1);
+    peVar4 = BgEntityData::GetEntityState(entityData);
     if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x526,
@@ -2519,8 +2520,8 @@ bool __thiscall BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *param_1
                          ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
     }
     Trajectory_GetTrBase(&(peVar4->lerp).pos,&local_68);
-    fVar8 = local_68.v[2] - param_2->v[2];
-    fVar7 = JavelinClimbCeiling(this,param_1);
+    fVar8 = local_68.v[2] - targetPos->v[2];
+    fVar7 = JavelinClimbCeiling(this,entityData);
     pvVar6 = &local_68;
     for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
       *(undefined1 *)pvVar6 = 0;
@@ -2529,14 +2530,14 @@ bool __thiscall BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *param_1
     if (fVar8 <= fVar7) {
       return false;
     }
-    bVar1 = JavelinClimbExceededAngle(this,param_1,param_2);
+    bVar1 = JavelinClimbExceededAngle(this,entityData,targetPos);
     if (!bVar1) {
-      if (param_1 == (BgEntityData *)0x0) {
+      if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x57f,
                            ASSERT_TYPE_ASSERT,"(entityData)","%s");
       }
-      peVar4 = BgEntityData::GetEntityState(param_1);
+      peVar4 = BgEntityData::GetEntityState(entityData);
       if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x582,
@@ -2549,8 +2550,8 @@ bool __thiscall BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *param_1
       }
       Trajectory_GetTrBase(&(peVar4->lerp).pos,&local_68);
       if (160000.0 <=
-          (param_2->v[1] - local_68.v[1]) * (param_2->v[1] - local_68.v[1]) +
-          (param_2->v[0] - local_68.v[0]) * (param_2->v[0] - local_68.v[0])) {
+          (targetPos->v[1] - local_68.v[1]) * (targetPos->v[1] - local_68.v[1]) +
+          (targetPos->v[0] - local_68.v[0]) * (targetPos->v[0] - local_68.v[0])) {
         pvVar6 = &local_68;
         for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
           *(undefined1 *)pvVar6 = 0;
@@ -2580,7 +2581,7 @@ bool __thiscall BgMissile::JavelinClimbEnd(BgMissile *this,BgEntityData *param_1
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::JavelinClimbIsAboveCeiling(BgMissile *this,BgEntityData *param_1,vec3_t *param_2)
+BgMissile::JavelinClimbIsAboveCeiling(BgMissile *this,BgEntityData *entityData,vec3_t *targetPos)
 
 {
   entityState_t *peVar1;
@@ -2590,12 +2591,12 @@ BgMissile::JavelinClimbIsAboveCeiling(BgMissile *this,BgEntityData *param_1,vec3
   float fVar5;
   vec3_t local_30 [3];
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x523,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar1 = BgEntityData::GetEntityState(param_1);
+  peVar1 = BgEntityData::GetEntityState(entityData);
   if (peVar1 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x526,
@@ -2607,8 +2608,8 @@ BgMissile::JavelinClimbIsAboveCeiling(BgMissile *this,BgEntityData *param_1,vec3
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
   Trajectory_GetTrBase(&(peVar1->lerp).pos,local_30);
-  fVar5 = (float)local_30[0]._8_4_ - param_2->v[2];
-  fVar4 = JavelinClimbCeiling(this,param_1);
+  fVar5 = (float)local_30[0]._8_4_ - targetPos->v[2];
+  fVar4 = JavelinClimbCeiling(this,entityData);
   pvVar3 = local_30;
   for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)pvVar3 = 0;
@@ -2626,40 +2627,40 @@ BgMissile::JavelinClimbIsAboveCeiling(BgMissile *this,BgEntityData *param_1,vec3
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __thiscall BgMissile::JavelinClimbCeiling(BgMissile *this,BgEntityData *param_1)
+float __thiscall BgMissile::JavelinClimbCeiling(BgMissile *this,BgEntityData *entityData)
 
 {
   int iVar1;
-  dvar_t *pdVar2;
-  entityState_t *peVar3;
+  dvar_t *dvar;
+  entityState_t *peVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x538,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar3 = BgEntityData::GetEntityState(param_1);
-  if (peVar3 == (entityState_t *)0x0) {
+  peVar2 = BgEntityData::GetEntityState(entityData);
+  if (peVar2 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x53b,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (peVar3->eType != ET_MISSILE) {
+  if (peVar2->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x53d,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  iVar1 = (peVar3->lerp).u.anonymous.data[3];
-  pdVar2 = DCONST_DVARFLT_bg_missileJavClimbCeilingDirect;
-  if ((iVar1 != 1) && (pdVar2 = DCONST_DVARFLT_bg_missileJavClimbCeilingTop, iVar1 != 0)) {
+  iVar1 = (peVar2->lerp).u.anonymous.data[3];
+  dvar = DCONST_DVARFLT_bg_missileJavClimbCeilingDirect;
+  if ((iVar1 != 1) && (dvar = DCONST_DVARFLT_bg_missileJavClimbCeilingTop, iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x545,
                        ASSERT_TYPE_ASSERT,"(es->lerp.u.missile.flightMode == MISSILEFLIGHTMODE_TOP)"
                        ,"%s");
   }
-  if (pdVar2 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar2);
-    return (pdVar2->current).value;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).value;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2676,81 +2677,81 @@ float __thiscall BgMissile::JavelinClimbCeiling(BgMissile *this,BgEntityData *pa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::JavelinClimbExceededAngle(BgMissile *this,BgEntityData *param_1,vec3_t *param_2)
+BgMissile::JavelinClimbExceededAngle(BgMissile *this,BgEntityData *entityData,vec3_t *targetPos)
 
 {
   int iVar1;
   undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  char cVar4;
-  entityState_t *peVar5;
-  longlong lVar6;
-  bool bVar7;
-  vec3_t *pvVar8;
+  dvar_t *dvar;
+  char cVar3;
+  entityState_t *peVar4;
+  longlong lVar5;
+  bool bVar6;
+  vec3_t *pvVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  undefined1 auVar10 [16];
+  float fVar11;
   float fVar12;
-  float fVar13;
   vec3_t local_68 [2];
   undefined8 local_50;
   
   local_50 = 0xfffffffffffffffe;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x553,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar5 = BgEntityData::GetEntityState(param_1);
-  if (peVar5 == (entityState_t *)0x0) {
+  peVar4 = BgEntityData::GetEntityState(entityData);
+  if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x556,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (peVar5->eType != ET_MISSILE) {
+  if (peVar4->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x558,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  iVar1 = (peVar5->lerp).u.anonymous.data[3];
-  pdVar3 = DCONST_DVARFLT_bg_missileJavClimbAngleTop;
-  if ((iVar1 != 0) && (pdVar3 = DCONST_DVARFLT_bg_missileJavClimbAngleDirect, iVar1 != 1)) {
+  iVar1 = (peVar4->lerp).u.anonymous.data[3];
+  dvar = DCONST_DVARFLT_bg_missileJavClimbAngleTop;
+  if ((iVar1 != 0) && (dvar = DCONST_DVARFLT_bg_missileJavClimbAngleDirect, iVar1 != 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x560,
                        ASSERT_TYPE_ASSERT,
                        "(es->lerp.u.missile.flightMode == MISSILEFLIGHTMODE_DIRECT)","%s");
   }
-  if (pdVar3 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar3);
-    fVar13 = (pdVar3->current).value;
-    fVar10 = (peVar5->lerp).pos.trDelta.v[1];
-    fVar12 = (peVar5->lerp).pos.trDelta.v[0];
-    auVar11 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar10 * fVar10));
-    auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar9 = 1.0 / auVar2._0_4_;
-    fVar12 = fVar12 * fVar9;
-    fVar10 = fVar10 * fVar9;
-    Trajectory_GetTrBase(&(peVar5->lerp).pos,local_68);
-    fVar10 = atanf(((param_2->v[1] - (float)local_68[0]._4_4_) * fVar10 +
-                   (param_2->v[0] - (float)local_68[0]._0_4_) * fVar12) /
-                   (param_2->v[2] - (float)local_68[0]._8_4_));
-    if (fVar13 <= ABS(fVar10 * 57.295776)) {
-      bVar7 = false;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    fVar12 = (dvar->current).value;
+    fVar9 = (peVar4->lerp).pos.trDelta.v[1];
+    fVar11 = (peVar4->lerp).pos.trDelta.v[0];
+    auVar10 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar9 * fVar9));
+    auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar8 = 1.0 / auVar2._0_4_;
+    fVar11 = fVar11 * fVar8;
+    fVar9 = fVar9 * fVar8;
+    Trajectory_GetTrBase(&(peVar4->lerp).pos,local_68);
+    fVar9 = atanf(((targetPos->v[1] - (float)local_68[0]._4_4_) * fVar9 +
+                  (targetPos->v[0] - (float)local_68[0]._0_4_) * fVar11) /
+                  (targetPos->v[2] - (float)local_68[0]._8_4_));
+    if (fVar12 <= ABS(fVar9 * 57.295776)) {
+      bVar6 = false;
     }
     else {
-      cVar4 = (**(code **)(this->_padding_ + 0x50))(this);
-      if (cVar4 != '\0') {
+      cVar3 = (**(code **)(this->_padding_ + 0x50))(this);
+      if (cVar3 != '\0') {
         (**(code **)(this->_padding_ + 0x58))(this,"Javelin: *** Exceeded climb angle ***\n");
       }
-      bVar7 = true;
+      bVar6 = true;
     }
-    pvVar8 = local_68;
-    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-      *(undefined1 *)pvVar8 = 0;
-      pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+    pvVar7 = local_68;
+    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+      *(undefined1 *)pvVar7 = 0;
+      pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
     }
-    return bVar7;
+    return bVar6;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2765,7 +2766,7 @@ BgMissile::JavelinClimbExceededAngle(BgMissile *this,BgEntityData *param_1,vec3_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::JavelinClimbWithin2DDistance(BgMissile *this,BgEntityData *param_1,vec3_t *param_2)
+BgMissile::JavelinClimbWithin2DDistance(BgMissile *this,BgEntityData *entityData,vec3_t *targetPos)
 
 {
   char cVar1;
@@ -2777,12 +2778,12 @@ BgMissile::JavelinClimbWithin2DDistance(BgMissile *this,BgEntityData *param_1,ve
   undefined8 local_28;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x57f,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar2 = BgEntityData::GetEntityState(param_1);
+  peVar2 = BgEntityData::GetEntityState(entityData);
   if (peVar2 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x582,
@@ -2795,8 +2796,8 @@ BgMissile::JavelinClimbWithin2DDistance(BgMissile *this,BgEntityData *param_1,ve
   }
   Trajectory_GetTrBase(&(peVar2->lerp).pos,&local_38);
   if (160000.0 <=
-      (param_2->v[1] - local_38.v[1]) * (param_2->v[1] - local_38.v[1]) +
-      (param_2->v[0] - local_38.v[0]) * (param_2->v[0] - local_38.v[0])) {
+      (targetPos->v[1] - local_38.v[1]) * (targetPos->v[1] - local_38.v[1]) +
+      (targetPos->v[0] - local_38.v[0]) * (targetPos->v[0] - local_38.v[0])) {
     bVar4 = false;
   }
   else {
@@ -2824,7 +2825,8 @@ BgMissile::JavelinClimbWithin2DDistance(BgMissile *this,BgEntityData *param_1,ve
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *param_1,vec3_t *param_2)
+void __thiscall
+BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *entityData,vec3_t *inOutTargetPos)
 
 {
   undefined1 auVar1 [16];
@@ -2843,12 +2845,12 @@ void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *para
   undefined8 local_60;
   
   local_60 = 0xfffffffffffffffe;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x59b,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar6 = BgEntityData::GetEntityState(param_1);
+  peVar6 = BgEntityData::GetEntityState(entityData);
   pdVar3 = DCONST_DVARFLT_bg_missileJavClimbHeightDirect;
   pdVar2 = DCONST_DVARFLT_bg_missileJavClimbHeightTop;
   if (peVar6 == (entityState_t *)0x0) {
@@ -2869,7 +2871,7 @@ void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileJavClimbHeightTop);
-    param_2->v[2] = (pdVar2->current).value + param_2->v[2];
+    inOutTargetPos->v[2] = (pdVar2->current).value + inOutTargetPos->v[2];
   }
   else {
     if (iVar5 != 1) {
@@ -2884,11 +2886,11 @@ void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileJavClimbHeightDirect);
-    param_2->v[2] = (pdVar3->current).value + param_2->v[2];
+    inOutTargetPos->v[2] = (pdVar3->current).value + inOutTargetPos->v[2];
     local_78[0].v[0] = 0.0;
     local_78[0].v[1] = 0.0;
     local_78[0].v[2] = 0.0;
-    iVar5 = BgEntityData::GetOwnerEntNum(param_1);
+    iVar5 = BgEntityData::GetOwnerEntNum(entityData);
     if (iVar5 != 0x7ff) {
       cVar4 = (**(code **)(this->_padding_ + 0xb8))(this,iVar5);
       if (cVar4 != '\0') {
@@ -2902,8 +2904,8 @@ void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *para
       }
     }
     pdVar2 = DCONST_DVARFLT_bg_missileJavClimbToOwner;
-    fVar11 = (float)local_78[0]._0_4_ - param_2->v[0];
-    fVar12 = (float)local_78[0]._4_4_ - param_2->v[1];
+    fVar11 = (float)local_78[0]._0_4_ - inOutTargetPos->v[0];
+    fVar12 = (float)local_78[0]._4_4_ - inOutTargetPos->v[1];
     auVar10 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11));
     auVar1 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -2917,8 +2919,8 @@ void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *para
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileJavClimbToOwner);
     fVar9 = (pdVar2->current).value;
-    param_2->v[0] = fVar11 * (pdVar2->current).value + param_2->v[0];
-    param_2->v[1] = fVar12 * fVar9 + param_2->v[1];
+    inOutTargetPos->v[0] = fVar11 * (pdVar2->current).value + inOutTargetPos->v[0];
+    inOutTargetPos->v[1] = fVar12 * fVar9 + inOutTargetPos->v[1];
     pvVar8 = local_78;
     for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
       *(undefined1 *)pvVar8 = 0;
@@ -2945,8 +2947,8 @@ void __thiscall BgMissile::JavelinClimbOffset(BgMissile *this,BgEntityData *para
 
 void __thiscall
 BgMissile::JavelinRotateVelocity
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int timeDeltaMsec,
+          vec3_t *currentVel,vec3_t *targetDir,vec3_t *resultVel)
 
 {
   int iVar1;
@@ -2969,27 +2971,27 @@ BgMissile::JavelinRotateVelocity
   undefined1 auVar10 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x5c5,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar6 = BgEntityData::GetComponents(param_2);
+  pBVar6 = BgEntityData::GetComponents(entityData);
   if (pBVar6 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x5c8,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  bVar5 = IsGrenade(this,param_1,param_2);
+  bVar5 = IsGrenade(this,weaponMap,entityData);
   if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(!IsGrenade( weaponMap, entityData ))","%s");
   }
   auVar13 = ZEXT464(0x3f800000);
-  fVar7 = param_4->v[1];
-  fVar12 = param_4->v[0];
-  fVar9 = param_4->v[2];
+  fVar7 = currentVel->v[1];
+  fVar12 = currentVel->v[0];
+  fVar9 = currentVel->v[2];
   auVar10 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar7 * fVar7 + fVar9 * fVar9));
   auVar11 = ZEXT1664(auVar10);
   auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
@@ -2998,13 +3000,13 @@ BgMissile::JavelinRotateVelocity
   local_b8.v[0] = fVar12 * fVar8;
   local_b8.v[2] = fVar9 * fVar8;
   local_b8.v[1] = fVar7 * fVar8;
-  fVar7 = JavelinRotateDir(this,param_2,param_3,&local_b8,param_5,&local_a8);
+  fVar7 = JavelinRotateDir(this,entityData,timeDeltaMsec,&local_b8,targetDir,&local_a8);
   pdVar4 = DCONST_DVARFLT_bg_missileJavAccelDescend;
   pdVar3 = DCONST_DVARFLT_bg_missileJavAccelClimb;
   if (fVar7 < 30.0) {
     iVar1 = *(int *)(pBVar6->item[1].weapon.attachmentVariationIndices + 1);
-    fVar12 = (float)param_3 * 0.001;
-    if ((iVar1 == 1) || (0.0 < param_4->v[2])) {
+    fVar12 = (float)timeDeltaMsec * 0.001;
+    if ((iVar1 == 1) || (0.0 < currentVel->v[2])) {
       if (DCONST_DVARFLT_bg_missileJavAccelClimb == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3090,9 +3092,9 @@ BgMissile::JavelinRotateVelocity
     fVar12 = (pdVar3->current).value;
   }
   fVar9 = fVar9 * (fVar8 - fVar7 * 0.0055555557 * fVar12);
-  param_6->v[0] = fVar9 * local_a8.v[0];
-  param_6->v[1] = fVar9 * local_a8.v[1];
-  param_6->v[2] = fVar9 * local_a8.v[2];
+  resultVel->v[0] = fVar9 * local_a8.v[0];
+  resultVel->v[1] = fVar9 * local_a8.v[1];
+  resultVel->v[2] = fVar9 * local_a8.v[2];
   return;
 }
 
@@ -3107,8 +3109,8 @@ BgMissile::JavelinRotateVelocity
 
 float __thiscall
 BgMissile::JavelinRotateDir_Legacy
-          (BgMissile *this,BgEntityData *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (BgMissile *this,BgEntityData *entityData,int timeDeltaMsec,vec3_t *currentDir,
+          vec3_t *targetDir,vec3_t *resultDir)
 
 {
   float fVar1;
@@ -3134,21 +3136,21 @@ BgMissile::JavelinRotateDir_Legacy
   
   local_108 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x5fa,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar4 = BgEntityData::GetEntityState(param_1);
+  peVar4 = BgEntityData::GetEntityState(entityData);
   if (peVar4 != (entityState_t *)0x0) {
-    auVar10._0_4_ = JavelinMaxDPS(this,param_1);
+    auVar10._0_4_ = JavelinMaxDPS(this,entityData);
     auVar10._4_60_ = extraout_var;
     auVar9 = ZEXT1664(auVar10._0_16_);
-    fVar7 = param_4->v[0];
-    fVar8 = 90.0 - (param_3->v[1] * param_4->v[1] + fVar7 * param_3->v[0] +
-                   param_3->v[2] * param_4->v[2]) * 90.0;
+    fVar7 = targetDir->v[0];
+    fVar8 = 90.0 - (currentDir->v[1] * targetDir->v[1] + fVar7 * currentDir->v[0] +
+                   currentDir->v[2] * targetDir->v[2]) * 90.0;
     if (0.1 < fVar8) {
-      fVar1 = (1000.0 / (float)param_2) * fVar8;
+      fVar1 = (1000.0 / (float)timeDeltaMsec) * fVar8;
       if (auVar10._0_4_ <= fVar1) {
         auVar10 = ZEXT1664(CONCAT124(extraout_var._0_12_,auVar10._0_4_ / fVar1));
         cVar2 = (**(code **)(this->_padding_ + 0x50))(this);
@@ -3156,32 +3158,32 @@ BgMissile::JavelinRotateDir_Legacy
           (**(code **)(this->_padding_ + 0x58))
                     (this,"dot:%.2f frac:%.2f =%.0f/%.0f ",(double)fVar8,(double)auVar10._0_4_);
         }
-        vectoangles(param_3,&local_100);
+        vectoangles(currentDir,&local_100);
         AnglesToAxis(&local_100,&local_c0);
         AxisToQuat(&local_c0,&local_e0);
-        vectoangles(param_4,&local_100);
+        vectoangles(targetDir,&local_100);
         AnglesToAxis(&local_100,&local_c0);
         AxisToQuat(&local_c0,&local_f0);
         QuatSlerp(&local_e0,&local_f0,auVar10._0_4_,&local_d0);
-        UnitQuatToForward(&local_d0,param_5);
+        UnitQuatToForward(&local_d0,resultDir);
         bVar3 = IsDebugDrawEnabled(this);
         if (!bVar3) {
           return fVar8;
         }
         Trajectory_GetTrBase(&(peVar4->lerp).pos,&local_118);
         fVar7 = 100.0;
-        local_100.v[0] = param_3->v[0] * 100.0 + local_118.v[0];
-        local_100.v[1] = param_3->v[1] * 100.0 + local_118.v[1];
-        local_100.v[2] = param_3->v[2] * 100.0 + local_118.v[2];
-        (**(code **)(this->_padding_ + 0x60))(this,param_1,&local_118,&local_100);
-        local_100.v[0] = fVar7 * param_4->v[0] + local_118.v[0];
-        local_100.v[1] = fVar7 * param_4->v[1] + local_118.v[1];
-        local_100.v[2] = fVar7 * param_4->v[2] + local_118.v[2];
-        (**(code **)(this->_padding_ + 0x60))(this,param_1,&local_118,&local_100);
-        local_100.v[0] = fVar7 * param_5->v[0] + local_118.v[0];
-        local_100.v[1] = fVar7 * param_5->v[1] + local_118.v[1];
-        local_100.v[2] = fVar7 * param_5->v[2] + local_118.v[2];
-        (**(code **)(this->_padding_ + 0x60))(this,param_1,&local_118,&local_100);
+        local_100.v[0] = currentDir->v[0] * 100.0 + local_118.v[0];
+        local_100.v[1] = currentDir->v[1] * 100.0 + local_118.v[1];
+        local_100.v[2] = currentDir->v[2] * 100.0 + local_118.v[2];
+        (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_118,&local_100);
+        local_100.v[0] = fVar7 * targetDir->v[0] + local_118.v[0];
+        local_100.v[1] = fVar7 * targetDir->v[1] + local_118.v[1];
+        local_100.v[2] = fVar7 * targetDir->v[2] + local_118.v[2];
+        (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_118,&local_100);
+        local_100.v[0] = fVar7 * resultDir->v[0] + local_118.v[0];
+        local_100.v[1] = fVar7 * resultDir->v[1] + local_118.v[1];
+        local_100.v[2] = fVar7 * resultDir->v[2] + local_118.v[2];
+        (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_118,&local_100);
         pvVar6 = &local_118;
         for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
           *(undefined1 *)pvVar6 = 0;
@@ -3189,9 +3191,9 @@ BgMissile::JavelinRotateDir_Legacy
         }
         return fVar8;
       }
-      param_5->v[0] = fVar7;
-      param_5->v[1] = param_4->v[1];
-      param_5->v[2] = param_4->v[2];
+      resultDir->v[0] = fVar7;
+      resultDir->v[1] = targetDir->v[1];
+      resultDir->v[2] = targetDir->v[2];
       cVar2 = (**(code **)(this->_padding_ + 0x50))();
       if (cVar2 != '\0') {
         (**(code **)(this->_padding_ + 0x58))
@@ -3200,9 +3202,9 @@ BgMissile::JavelinRotateDir_Legacy
       }
     }
     else {
-      param_5->v[0] = fVar7;
-      param_5->v[1] = param_4->v[1];
-      param_5->v[2] = param_4->v[2];
+      resultDir->v[0] = fVar7;
+      resultDir->v[1] = targetDir->v[1];
+      resultDir->v[2] = targetDir->v[2];
       cVar2 = (**(code **)(this->_padding_ + 0x50))();
       if (cVar2 != '\0') {
         (**(code **)(this->_padding_ + 0x58))(this,"dot:%.2f ",(double)fVar8);
@@ -3226,8 +3228,8 @@ BgMissile::JavelinRotateDir_Legacy
 
 float __thiscall
 BgMissile::JavelinRotateDir
-          (BgMissile *this,BgEntityData *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (BgMissile *this,BgEntityData *entityData,int timeDeltaMsec,vec3_t *currentDir,
+          vec3_t *targetDir,vec3_t *resultDir)
 
 {
   float fVar1;
@@ -3257,7 +3259,7 @@ BgMissile::JavelinRotateDir
   
   local_e0 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x644,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
@@ -3267,31 +3269,31 @@ BgMissile::JavelinRotateDir
     auVar13 = ZEXT464(0x3f800000);
     uVar14 = 0x7fffffff;
     fVar10 = 0.002;
-    if (0.002 <= ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-                     param_3->v[2] * param_3->v[2]) - 1.0)) {
+    if (0.002 <= ABS((currentDir->v[0] * currentDir->v[0] + currentDir->v[1] * currentDir->v[1] +
+                     currentDir->v[2] * currentDir->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x64d,
                          ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( currentDir ) )",
                          "(%g, %g, %g) len %g");
     }
-    if (0.002 <= ABS((param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                     param_4->v[2] * param_4->v[2]) - 1.0)) {
+    if (0.002 <= ABS((targetDir->v[0] * targetDir->v[0] + targetDir->v[1] * targetDir->v[1] +
+                     targetDir->v[2] * targetDir->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x64e,
                          ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( targetDir ) )",
                          "(%g, %g, %g) len %g");
     }
-    fVar11 = param_4->v[0] * param_3->v[0] + param_3->v[1] * param_4->v[1] +
-             param_3->v[2] * param_4->v[2];
+    fVar11 = targetDir->v[0] * currentDir->v[0] + currentDir->v[1] * targetDir->v[1] +
+             currentDir->v[2] * targetDir->v[2];
     auVar15 = ZEXT464((uint)fVar11);
     if (fVar11 < 0.999) {
       if (fVar11 <= -0.999) {
-        if (param_1 == (BgEntityData *)0x0) {
+        if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x662,
                              ASSERT_TYPE_ASSERT,"(entityData)","%s");
         }
-        pBVar6 = BgEntityData::GetComponents(param_1);
+        pBVar6 = BgEntityData::GetComponents(entityData);
         fVar11 = auVar15._0_4_;
         if (pBVar6 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3299,16 +3301,16 @@ BgMissile::JavelinRotateDir
                              ASSERT_TYPE_ASSERT,"(components)","%s");
         }
         pvVar9 = &(pBVar6->missile).field13_0x3c.nonGrenade.launchDir;
-        fVar1 = param_4->v[1];
-        fVar2 = param_4->v[0];
-        fVar3 = param_4->v[2];
+        fVar1 = targetDir->v[1];
+        fVar2 = targetDir->v[0];
+        fVar3 = targetDir->v[2];
         if (0.999 <= (float)((uint)(fVar1 * *(float *)(pBVar6->item[1].weapon.weaponAttachments + 6)
                                     + fVar2 * pvVar9->v[0] +
                                    fVar3 * *(float *)(pBVar6->item[1].weapon.weaponAttachments + 10)
                                    ) & uVar14)) {
-          local_d8.v[2] = param_3->v[0];
-          local_d8.v[1] = param_3->v[1];
-          local_d8.v[0] = param_3->v[2];
+          local_d8.v[2] = currentDir->v[0];
+          local_d8.v[1] = currentDir->v[1];
+          local_d8.v[0] = currentDir->v[2];
           if (fVar10 <= (float)((uint)((fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) -
                                       auVar13._0_4_) & uVar14)) {
                     /* WARNING: Subroutine does not return */
@@ -3318,12 +3320,12 @@ BgMissile::JavelinRotateDir
           }
         }
         else {
-          Vec3Cross(pvVar9,param_4,&local_d8);
+          Vec3Cross(pvVar9,targetDir,&local_d8);
           fVar11 = auVar15._0_4_;
         }
       }
       else {
-        Vec3Cross(param_3,param_4,&local_d8);
+        Vec3Cross(currentDir,targetDir,&local_d8);
         fVar11 = auVar15._0_4_;
       }
       auVar12 = ZEXT416((uint)SQRT(local_d8.v[1] * local_d8.v[1] + local_d8.v[0] * local_d8.v[0] +
@@ -3336,8 +3338,8 @@ BgMissile::JavelinRotateDir
       local_d8.v[2] = local_d8.v[2] * fVar10;
       fVar10 = I_fclamp(fVar11,-1.0,auVar13._0_4_);
       fVar10 = acosf(fVar10);
-      fVar11 = JavelinMaxDPS(this,param_1);
-      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_2));
+      fVar11 = JavelinMaxDPS(this,entityData);
+      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)timeDeltaMsec));
       if ((float)((uint)fVar10 & uVar14) <= 1e-06) {
         fVar11 = 0.0;
       }
@@ -3346,10 +3348,10 @@ BgMissile::JavelinRotateDir
       }
       AngleRadAxisToQuat(fVar10,&local_d8,&local_b8);
       QuatSlerp(&quat_identity,&local_b8,fVar11,&local_b8);
-      QuatTransform(&local_b8,param_3,param_5);
+      QuatTransform(&local_b8,currentDir,resultDir);
       bVar5 = IsDebugDrawEnabled(this);
       if (bVar5) {
-        peVar7 = BgEntityData::GetEntityState(param_1);
+        peVar7 = BgEntityData::GetEntityState(entityData);
         if (peVar7 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x688,
@@ -3357,18 +3359,18 @@ BgMissile::JavelinRotateDir
         }
         Trajectory_GetTrBase(&(peVar7->lerp).pos,local_f8);
         fVar11 = 100.0;
-        local_c8 = param_3->v[0] * 100.0 + (float)local_f8[0]._0_4_;
-        local_c4 = param_3->v[1] * 100.0 + (float)local_f8[0]._4_4_;
-        local_c0 = param_3->v[2] * 100.0 + (float)local_f8[0]._8_4_;
-        (**(code **)(this->_padding_ + 0x60))(this,param_1,local_f8,&local_c8);
-        local_c8 = fVar11 * param_4->v[0] + (float)local_f8[0]._0_4_;
-        local_c4 = fVar11 * param_4->v[1] + (float)local_f8[0]._4_4_;
-        local_c0 = fVar11 * param_4->v[2] + (float)local_f8[0]._8_4_;
-        (**(code **)(this->_padding_ + 0x60))(this,param_1,local_f8,&local_c8);
-        local_c8 = fVar11 * param_5->v[0] + (float)local_f8[0]._0_4_;
-        local_c4 = fVar11 * param_5->v[1] + (float)local_f8[0]._4_4_;
-        local_c0 = fVar11 * param_5->v[2] + (float)local_f8[0]._8_4_;
-        (**(code **)(this->_padding_ + 0x60))(this,param_1,local_f8,&local_c8);
+        local_c8 = currentDir->v[0] * 100.0 + (float)local_f8[0]._0_4_;
+        local_c4 = currentDir->v[1] * 100.0 + (float)local_f8[0]._4_4_;
+        local_c0 = currentDir->v[2] * 100.0 + (float)local_f8[0]._8_4_;
+        (**(code **)(this->_padding_ + 0x60))(this,entityData,local_f8,&local_c8);
+        local_c8 = fVar11 * targetDir->v[0] + (float)local_f8[0]._0_4_;
+        local_c4 = fVar11 * targetDir->v[1] + (float)local_f8[0]._4_4_;
+        local_c0 = fVar11 * targetDir->v[2] + (float)local_f8[0]._8_4_;
+        (**(code **)(this->_padding_ + 0x60))(this,entityData,local_f8,&local_c8);
+        local_c8 = fVar11 * resultDir->v[0] + (float)local_f8[0]._0_4_;
+        local_c4 = fVar11 * resultDir->v[1] + (float)local_f8[0]._4_4_;
+        local_c0 = fVar11 * resultDir->v[2] + (float)local_f8[0]._8_4_;
+        (**(code **)(this->_padding_ + 0x60))(this,entityData,local_f8,&local_c8);
         pvVar9 = local_f8;
         for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
           *(undefined1 *)pvVar9 = 0;
@@ -3378,14 +3380,14 @@ BgMissile::JavelinRotateDir
       fVar10 = fVar10 * 57.295776;
     }
     else {
-      param_5->v[0] = param_4->v[0];
-      param_5->v[1] = param_4->v[1];
-      param_5->v[2] = param_4->v[2];
+      resultDir->v[0] = targetDir->v[0];
+      resultDir->v[1] = targetDir->v[1];
+      resultDir->v[2] = targetDir->v[2];
       fVar10 = 0.0;
     }
   }
   else {
-    fVar10 = JavelinRotateDir_Legacy(this,param_1,param_2,param_3,param_4,param_5);
+    fVar10 = JavelinRotateDir_Legacy(this,entityData,timeDeltaMsec,currentDir,targetDir,resultDir);
   }
   return fVar10;
 }
@@ -3400,37 +3402,37 @@ BgMissile::JavelinRotateDir
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __thiscall BgMissile::JavelinMaxDPS(BgMissile *this,BgEntityData *param_1)
+float __thiscall BgMissile::JavelinMaxDPS(BgMissile *this,BgEntityData *entityData)
 
 {
   int iVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  entityState_t *peVar5;
+  dvar_t *dvar;
+  bool bVar3;
+  entityState_t *peVar4;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x69f,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar5 = BgEntityData::GetEntityState(param_1);
-  if (peVar5 == (entityState_t *)0x0) {
+  peVar4 = BgEntityData::GetEntityState(entityData);
+  if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6a2,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (peVar5->eType != ET_MISSILE) {
+  if (peVar4->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6a4,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  iVar1 = (peVar5->lerp).u.anonymous.data[3];
+  iVar1 = (peVar4->lerp).u.anonymous.data[3];
   if (iVar1 == 0) {
-    bVar4 = UseJavelinSteeringRewrite();
+    bVar3 = UseJavelinSteeringRewrite();
     pdVar2 = DCONST_DVARFLT_bg_missileJavTurnRateTop;
-    pdVar3 = DCONST_DVARFLT_bg_missileJavTurnRateTop_legacy;
-    if (!bVar4) goto joined_r0x0001402d5766;
+    dvar = DCONST_DVARFLT_bg_missileJavTurnRateTop_legacy;
+    if (!bVar3) goto joined_r0x0001402d5766;
   }
   else {
     pdVar2 = DCONST_DVARMPSPFLT_bg_missileJavTurnRateDirect;
@@ -3441,11 +3443,11 @@ float __thiscall BgMissile::JavelinMaxDPS(BgMissile *this,BgEntityData *param_1)
                          "(es->lerp.u.missile.flightMode == MISSILEFLIGHTMODE_DIRECT)","%s");
     }
   }
-  pdVar3 = pdVar2;
+  dvar = pdVar2;
 joined_r0x0001402d5766:
-  if (pdVar3 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar3);
-    return (pdVar3->current).value;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).value;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3458,7 +3460,7 @@ joined_r0x0001402d5766:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BgMissile::VecToQuat(vec3_t *param_1,vec4_t *param_2)
+void __cdecl BgMissile::VecToQuat(vec3_t *vec,vec4_t *quat)
 
 {
   undefined1 auStack_68 [32];
@@ -3467,9 +3469,9 @@ void __cdecl BgMissile::VecToQuat(vec3_t *param_1,vec4_t *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  vectoangles(param_1,&local_48);
+  vectoangles(vec,&local_48);
   AnglesToAxis(&local_48,&local_38);
-  AxisToQuat(&local_38,param_2);
+  AxisToQuat(&local_38,quat);
   return;
 }
 
@@ -3498,7 +3500,8 @@ void __cdecl BgMissile::VecToQuat(vec3_t *param_1,vec4_t *param_2)
 
 void __thiscall
 BgMissile::RobotechSteering
-          (BgMissile *this,BgEntityData *param_1,WeaponDef *param_2,int param_3,int param_4)
+          (BgMissile *this,BgEntityData *entityData,WeaponDef *weapDef,int simulationTime,
+          int timeDeltaMsec)
 
 {
   code *pcVar1;
@@ -3530,29 +3533,29 @@ BgMissile::RobotechSteering
   
   local_108 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6bd,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar4 = BgEntityData::GetEntityState(param_1);
+  peVar4 = BgEntityData::GetEntityState(entityData);
   if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6c0,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar5 = BgEntityData::GetComponents(param_1);
+  pBVar5 = BgEntityData::GetComponents(entityData);
   if (pBVar5 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6c3,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  GetTargetPosition(this,param_1,&local_d0);
+  GetTargetPosition(this,entityData,&local_d0);
   if (((local_d0.v[0] != 0.0) || (local_d0.v[1] != 0.0)) || (local_d0.v[2] != 0.0)) {
     uVar10 = local_d0.v[2];
     uVar11 = local_d0.v[1];
     uVar12 = local_d0.v[0];
-    iVar3 = BgEntityData::GetParentEntNum(param_1);
+    iVar3 = BgEntityData::GetParentEntNum(entityData);
     if (iVar3 == 0x7ff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6ce,
@@ -3560,7 +3563,7 @@ BgMissile::RobotechSteering
                         );
     }
     pcVar1 = *(code **)(this->_padding_ + 0xa8);
-    iVar3 = BgEntityData::GetParentEntNum(param_1);
+    iVar3 = BgEntityData::GetParentEntNum(entityData);
     lVar6 = (*pcVar1)(this,iVar3);
     if (lVar6 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -3586,27 +3589,27 @@ BgMissile::RobotechSteering
     local_100.v[1] = local_100.v[1] * fVar9;
     local_100.v[2] = local_100.v[2] * fVar9;
     vectoangles(&local_100,&local_e0);
-    FastSinCos(((param_2->robotechFrequency +
+    FastSinCos(((weapDef->robotechFrequency +
                 *(float *)(pBVar5->item[1].weapon.attachmentVariationIndices + 9)) *
-                (float)(param_3 - pBVar5->item[0].clipAmmoCount[1]) +
+                (float)(simulationTime - pBVar5->item[0].clipAmmoCount[1]) +
                (float)(pBVar5->item[0].ammoCount % 0x168)) * 0.017453292,&local_118,local_114);
     fVar13 = auVar16._0_4_ / fVar13;
     local_e0.v[0] =
-         (param_2->robotechMaxPitch +
+         (weapDef->robotechMaxPitch +
          *(float *)(pBVar5->item[1].weapon.attachmentVariationIndices + 1)) * fVar13 * local_118 +
          local_e0.v[0];
     local_e0.v[1] =
-         (param_2->robotechMaxYaw +
+         (weapDef->robotechMaxYaw +
          *(float *)(pBVar5->item[1].weapon.attachmentVariationIndices + 5)) * fVar13 * local_114[0]
          + local_e0.v[1];
     AngleVectors(&local_e0,&local_f0,(vec3_t *)0x0,(vec3_t *)0x0);
-    fVar9 = (float)param_2->iProjectileSpeed;
+    fVar9 = (float)weapDef->iProjectileSpeed;
     local_f0.v[0] = fVar9 * local_f0.v[0];
     local_f0.v[1] = fVar9 * local_f0.v[1];
     local_f0.v[2] = fVar9 * local_f0.v[2];
-    fVar9 = (float)param_4 * 0.001;
-    fVar13 = I_fclamp(((float)(param_3 - pBVar5->item[0].clipAmmoCount[1]) - fVar9) * 0.01,0.0,
-                      auVar14._0_4_);
+    fVar9 = (float)timeDeltaMsec * 0.001;
+    fVar13 = I_fclamp(((float)(simulationTime - pBVar5->item[0].clipAmmoCount[1]) - fVar9) * 0.01,
+                      0.0,auVar14._0_4_);
     fVar13 = fVar13 * 10.0;
     fVar8 = DiffTrack(local_f0.v[1],(peVar4->lerp).pos.trDelta.v[1],fVar13,fVar9);
     (peVar4->lerp).pos.trDelta.v[1] = fVar8;
@@ -3614,8 +3617,8 @@ BgMissile::RobotechSteering
     (peVar4->lerp).pos.trDelta.v[0] = fVar8;
     fVar9 = DiffTrack(local_f0.v[2],(peVar4->lerp).pos.trDelta.v[2],fVar13,fVar9);
     (peVar4->lerp).pos.trDelta.v[2] = fVar9;
-    if (auVar16._0_4_ < (float)param_2->iProjectileDetonationRadius) {
-      (**(code **)(this->_padding_ + 0x180))(this,param_1);
+    if (auVar16._0_4_ < (float)weapDef->iProjectileDetonationRadius) {
+      (**(code **)(this->_padding_ + 0x180))(this,entityData);
     }
     pvVar7 = &local_128;
     for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
@@ -3635,7 +3638,8 @@ BgMissile::RobotechSteering
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgMissile::GetTargetPosition(BgMissile *this,BgEntityData *param_1,vec3_t *param_2)
+void __thiscall
+BgMissile::GetTargetPosition(BgMissile *this,BgEntityData *entityData,vec3_t *outResult)
 
 {
   float fVar1;
@@ -3653,12 +3657,12 @@ void __thiscall BgMissile::GetTargetPosition(BgMissile *this,BgEntityData *param
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x6fe,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar4 = BgEntityData::GetEntityState(param_1);
+  peVar4 = BgEntityData::GetEntityState(entityData);
   if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x702,
@@ -3669,9 +3673,9 @@ void __thiscall BgMissile::GetTargetPosition(BgMissile *this,BgEntityData *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x704,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  this_00 = (BgEntityMissileComponentData *)BgEntityData::GetComponentData(param_1);
+  this_00 = (BgEntityMissileComponentData *)BgEntityData::GetComponentData(entityData);
   if (this_00 != (BgEntityMissileComponentData *)0x0) {
-    pBVar5 = BgEntityData::GetComponents(param_1);
+    pBVar5 = BgEntityData::GetComponents(entityData);
     if (pBVar5 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x70b,
@@ -3682,32 +3686,32 @@ void __thiscall BgMissile::GetTargetPosition(BgMissile *this,BgEntityData *param
        (cVar2 = (**(code **)(this->_padding_ + 0xb0))(this,iVar3,&local_88,&local_50), cVar2 != '\0'
        )) {
       AnglesToAxis(&local_50,&local_78);
-      param_2->v[0] = local_88;
-      param_2->v[1] = local_84;
-      param_2->v[2] = local_80;
+      outResult->v[0] = local_88;
+      outResult->v[1] = local_84;
+      outResult->v[2] = local_80;
       fVar1 = (pBVar5->mover).angle.pos2.v[0];
       local_88 = fVar1 * (float)local_78._0_4_ + local_88;
       local_84 = fVar1 * (float)local_78._4_4_ + local_84;
-      param_2->v[0] = local_88;
-      param_2->v[1] = local_84;
+      outResult->v[0] = local_88;
+      outResult->v[1] = local_84;
       local_80 = fVar1 * (float)local_78._8_4_ + local_80;
-      param_2->v[2] = local_80;
+      outResult->v[2] = local_80;
       fVar1 = (pBVar5->mover).angle.pos2.v[1];
       local_84 = fVar1 * (float)local_78._16_4_ + local_84;
       local_80 = fVar1 * (float)local_78._20_4_ + local_80;
-      param_2->v[1] = local_84;
+      outResult->v[1] = local_84;
       local_88 = fVar1 * (float)local_78._12_4_ + local_88;
-      param_2->v[0] = local_88;
-      param_2->v[2] = local_80;
+      outResult->v[0] = local_88;
+      outResult->v[2] = local_80;
       fVar1 = (pBVar5->mover).angle.pos2.v[2];
-      param_2->v[0] = fVar1 * (float)local_78._24_4_ + local_88;
-      param_2->v[1] = fVar1 * (float)local_78._28_4_ + local_84;
-      param_2->v[2] = fVar1 * (float)local_78._32_4_ + local_80;
+      outResult->v[0] = fVar1 * (float)local_78._24_4_ + local_88;
+      outResult->v[1] = fVar1 * (float)local_78._28_4_ + local_84;
+      outResult->v[2] = fVar1 * (float)local_78._32_4_ + local_80;
       return;
     }
-    param_2->v[0] = (float)pBVar5->item[1].clipAmmoCount[0];
-    param_2->v[1] = (float)pBVar5->item[1].clipAmmoCount[1];
-    param_2->v[2] = (pBVar5->mover).angle.pos3.v[2];
+    outResult->v[0] = (float)pBVar5->item[1].clipAmmoCount[0];
+    outResult->v[1] = (float)pBVar5->item[1].clipAmmoCount[1];
+    outResult->v[2] = (pBVar5->mover).angle.pos3.v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3738,66 +3742,66 @@ void __thiscall BgMissile::GetTargetPosition(BgMissile *this,BgEntityData *param
 
 void __thiscall
 BgMissile::HorzSteerToTarget
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,vec2_t *param_3,
-          vec2_t *param_4,float param_5,vec3_t *param_6)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,vec2_t *currentRight,
+          vec2_t *toTargetRelative,float currentHorzSpeed,vec3_t *inOutSteer)
 
 {
-  entityState_t *peVar1;
-  Weapon *pWVar2;
-  WeaponDef *pWVar3;
+  entityState_t *es;
+  Weapon *r_weapon;
+  WeaponDef *pWVar1;
+  float fVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
   int local_res18 [2];
   int local_48 [12];
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x72a,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar1 = BgEntityData::GetEntityState(param_2);
-  if (peVar1 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x72d,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar2 = BG_GetWeaponForEntity(param_1,peVar1);
-  pWVar3 = BG_WeaponDef(pWVar2,peVar1->inAltWeaponMode);
-  BG_GetProjectileSpeed(pWVar2,peVar1->inAltWeaponMode,local_res18,local_48);
-  fVar4 = param_4->v[1];
-  if (fVar4 == 0.0) {
-    fVar4 = 3.4028235e+38;
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  pWVar1 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
+  BG_GetProjectileSpeed(r_weapon,es->inAltWeaponMode,local_res18,local_48);
+  fVar2 = toTargetRelative->v[1];
+  if (fVar2 == 0.0) {
+    fVar2 = 3.4028235e+38;
   }
   else {
-    fVar4 = (param_4->v[0] * param_4->v[0] + fVar4 * fVar4) * (0.5 / fVar4);
+    fVar2 = (toTargetRelative->v[0] * toTargetRelative->v[0] + fVar2 * fVar2) * (0.5 / fVar2);
   }
-  if (pWVar3->maxSteeringAccel <= 0.0) {
+  if (pWVar1->maxSteeringAccel <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x73c,
                        ASSERT_TYPE_ASSERT,"(weapDef->maxSteeringAccel > 0)","%s");
   }
-  fVar5 = pWVar3->maxSteeringAccel;
-  fVar6 = ((float)local_res18[0] * (float)local_res18[0]) / fVar5;
-  if (param_4->v[0] <= 0.0) {
-    if (fVar6 + 60.0 <= ABS(fVar4)) {
-      if (param_4->v[1] <= 0.0) {
-        fVar5 = -fVar5;
+  fVar3 = pWVar1->maxSteeringAccel;
+  fVar4 = ((float)local_res18[0] * (float)local_res18[0]) / fVar3;
+  if (toTargetRelative->v[0] <= 0.0) {
+    if (fVar4 + 60.0 <= ABS(fVar2)) {
+      if (toTargetRelative->v[1] <= 0.0) {
+        fVar3 = -fVar3;
       }
-      param_6->v[0] = param_3->v[0] * fVar5;
-      param_6->v[1] = fVar5 * param_3->v[1];
+      inOutSteer->v[0] = currentRight->v[0] * fVar3;
+      inOutSteer->v[1] = fVar3 * currentRight->v[1];
     }
   }
-  else if ((param_4->v[1] != 0.0) && (fVar6 <= ABS(fVar4))) {
-    if (fVar4 == 0.0) {
+  else if ((toTargetRelative->v[1] != 0.0) && (fVar4 <= ABS(fVar2))) {
+    if (fVar2 == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x747,
                          ASSERT_TYPE_ASSERT,"(radius != 0)","%s");
     }
-    fVar4 = I_fclamp((param_5 * param_5 * 2.0) / fVar4,-pWVar3->maxSteeringAccel,
-                     pWVar3->maxSteeringAccel);
-    param_6->v[0] = fVar4 * param_3->v[0];
-    param_6->v[1] = fVar4 * param_3->v[1];
+    fVar2 = I_fclamp((currentHorzSpeed * currentHorzSpeed * 2.0) / fVar2,-pWVar1->maxSteeringAccel,
+                     pWVar1->maxSteeringAccel);
+    inOutSteer->v[0] = fVar2 * currentRight->v[0];
+    inOutSteer->v[1] = fVar2 * currentRight->v[1];
   }
   return;
 }
@@ -3825,43 +3829,44 @@ BgMissile::HorzSteerToTarget
 
 void __thiscall
 BgMissile::VerticalSteerToTarget
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,vec2_t *param_4,
-          float param_5,float param_6,float param_7,bool param_8,vec3_t *param_9)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int timeDeltaMsec,
+          vec2_t *toTargetHorzRelDir,float horzDistToTarg,float vertDistToTarg,
+          float currentHorzSpeed,bool usePersistentTracking,vec3_t *inOutSteer)
 
 {
-  entityState_t *peVar1;
-  Weapon *pWVar2;
-  WeaponDef *pWVar3;
-  float fVar4;
+  entityState_t *es;
+  Weapon *r_weapon;
+  WeaponDef *pWVar1;
+  float fVar2;
   
-  fVar4 = 0.0;
-  if (param_5 <= 0.0) {
+  fVar2 = 0.0;
+  if (horzDistToTarg <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x761,
                        ASSERT_TYPE_ASSERT,"(horzDistToTarg > 0)","%s");
   }
-  if ((param_8) || (0.0 <= param_4->v[0])) {
-    if (param_2 == (BgEntityData *)0x0) {
+  if ((usePersistentTracking) || (0.0 <= toTargetHorzRelDir->v[0])) {
+    if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x766,
                          ASSERT_TYPE_ASSERT,"(entityData)","%s");
     }
-    peVar1 = BgEntityData::GetEntityState(param_2);
-    if (peVar1 == (entityState_t *)0x0) {
+    es = BgEntityData::GetEntityState(entityData);
+    if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x769,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    pWVar2 = BG_GetWeaponForEntity(param_1,peVar1);
-    pWVar3 = BG_WeaponDef(pWVar2,peVar1->inAltWeaponMode);
-    if (0 < param_3) {
-      fVar4 = 1000.0 / (float)param_3;
+    r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+    pWVar1 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
+    if (0 < timeDeltaMsec) {
+      fVar2 = 1000.0 / (float)timeDeltaMsec;
     }
-    fVar4 = ((ABS(param_7 * param_4->v[0]) * param_6) / param_5 - (peVar1->lerp).pos.trDelta.v[2]) *
-            fVar4;
-    param_9->v[2] = fVar4;
-    fVar4 = I_fclamp(fVar4,-pWVar3->maxSteeringAccel,pWVar3->maxSteeringAccel);
-    param_9->v[2] = fVar4;
+    fVar2 = ((ABS(currentHorzSpeed * toTargetHorzRelDir->v[0]) * vertDistToTarg) / horzDistToTarg -
+            (es->lerp).pos.trDelta.v[2]) * fVar2;
+    inOutSteer->v[2] = fVar2;
+    fVar2 = I_fclamp(fVar2,-pWVar1->maxSteeringAccel,pWVar1->maxSteeringAccel);
+    inOutSteer->v[2] = fVar2;
   }
   return;
 }
@@ -3893,21 +3898,22 @@ BgMissile::VerticalSteerToTarget
 
 void __thiscall
 BgMissile::VerticalSteering
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,vec3_t *param_4,
-          float param_5,bool param_6,vec3_t *param_7)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int timeDeltaMsec,
+          vec3_t *toTargetRelative,float currentHorzSpeed,bool usePersistentTracking,
+          vec3_t *inOutSteer)
 
 {
   guidedMissileType_t gVar1;
   undefined1 auVar2 [16];
-  entityState_t *peVar3;
-  Weapon *pWVar4;
-  WeaponDef *pWVar5;
+  entityState_t *es;
+  Weapon *r_weapon;
+  WeaponDef *pWVar3;
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
+  undefined1 auVar8 [64];
   float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
   undefined1 auStackY_d8 [32];
   int local_88;
   int local_84;
@@ -3915,69 +3921,69 @@ BgMissile::VerticalSteering
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x780,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar3 = BgEntityData::GetEntityState(param_2);
-  if (peVar3 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x783,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar4 = BG_GetWeaponForEntity(param_1,peVar3);
-  pWVar5 = BG_WeaponDef(pWVar4,peVar3->inAltWeaponMode);
-  BG_GetProjectileSpeed(pWVar4,peVar3->inAltWeaponMode,&local_88,&local_84);
-  fVar11 = 0.0;
-  fVar7 = param_4->v[1];
-  fVar6 = param_4->v[0];
-  fVar9 = SQRT(fVar6 * fVar6 + fVar7 * fVar7);
-  auVar2 = vcmpss_avx(ZEXT416((uint)fVar9),ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(ZEXT416((uint)fVar9),SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar8 = 1.0 / auVar2._0_4_;
-  local_80.v[0] = fVar6 * fVar8;
-  local_80.v[1] = fVar7 * fVar8;
-  param_7->v[2] = 0.0;
-  if (fVar9 == 0.0) {
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  pWVar3 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
+  BG_GetProjectileSpeed(r_weapon,es->inAltWeaponMode,&local_88,&local_84);
+  fVar9 = 0.0;
+  fVar5 = toTargetRelative->v[1];
+  fVar4 = toTargetRelative->v[0];
+  fVar7 = SQRT(fVar4 * fVar4 + fVar5 * fVar5);
+  auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(ZEXT416((uint)fVar7),SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_80.v[0] = fVar4 * fVar6;
+  local_80.v[1] = fVar5 * fVar6;
+  inOutSteer->v[2] = 0.0;
+  if (fVar7 == 0.0) {
     return;
   }
-  gVar1 = pWVar5->guidedMissileType;
+  gVar1 = pWVar3->guidedMissileType;
   if (gVar1 != MISSILE_GUIDANCE_SIDEWINDER) {
     if (gVar1 == MISSILE_GUIDANCE_HELLFIRE) {
-      if ((peVar3->lerp).pos.trDuration == 0) {
-        if ((param_4->v[0] <= 0.0) || (param_5 == 0.0)) {
+      if ((es->lerp).pos.trDuration == 0) {
+        if ((toTargetRelative->v[0] <= 0.0) || (currentHorzSpeed == 0.0)) {
           if (local_88 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x7a2,
                                ASSERT_TYPE_ASSERT,"(projectileSpeed != 0)","%s");
           }
-          fVar9 = fVar9 / (float)local_88;
+          fVar7 = fVar7 / (float)local_88;
         }
         else {
-          fVar9 = param_4->v[0] / (float)local_88;
+          fVar7 = toTargetRelative->v[0] / (float)local_88;
         }
-        if (0.0 < fVar9) {
-          auVar10 = ZEXT464((uint)((param_4->v[2] / fVar9 + pWVar5->maxSteeringAccel * 0.5 * fVar9)
-                                  * 0.9));
-          fVar6 = Dvar_GetFloat_Internal_DebugName
+        if (0.0 < fVar7) {
+          auVar8 = ZEXT464((uint)((toTargetRelative->v[2] / fVar7 +
+                                  pWVar3->maxSteeringAccel * 0.5 * fVar7) * 0.9));
+          fVar4 = Dvar_GetFloat_Internal_DebugName
                             (DCONST_DVARFLT_bg_missileHellfireMaxSlope,"bg_missileHellfireMaxSlope")
           ;
-          fVar7 = (peVar3->lerp).pos.trDelta.v[2];
-          auVar2 = vminss_avx(ZEXT416((uint)(fVar6 * param_5)),auVar10._0_16_);
-          if (fVar7 < auVar2._0_4_) {
-            if (0 < param_3) {
-              fVar11 = 1000.0 / (float)param_3;
+          fVar5 = (es->lerp).pos.trDelta.v[2];
+          auVar2 = vminss_avx(ZEXT416((uint)(fVar4 * currentHorzSpeed)),auVar8._0_16_);
+          if (fVar5 < auVar2._0_4_) {
+            if (0 < timeDeltaMsec) {
+              fVar9 = 1000.0 / (float)timeDeltaMsec;
             }
-            param_7->v[2] = (auVar2._0_4_ - fVar7) * fVar11;
-            fVar7 = Dvar_GetFloat_Internal_DebugName
+            inOutSteer->v[2] = (auVar2._0_4_ - fVar5) * fVar9;
+            fVar5 = Dvar_GetFloat_Internal_DebugName
                               (DCONST_DVARFLT_bg_missileHellfireUpAccel,"bg_missileHellfireUpAccel")
             ;
-            fVar7 = I_fclamp(param_7->v[2],-pWVar5->maxSteeringAccel,fVar7);
-            param_7->v[2] = fVar7;
+            fVar5 = I_fclamp(inOutSteer->v[2],-pWVar3->maxSteeringAccel,fVar5);
+            inOutSteer->v[2] = fVar5;
             return;
           }
-          (peVar3->lerp).pos.trDuration = 1;
+          (es->lerp).pos.trDuration = 1;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -3990,7 +3996,8 @@ BgMissile::VerticalSteering
     }
   }
   VerticalSteerToTarget
-            (this,param_1,param_2,param_3,&local_80,fVar9,param_4->v[2],param_5,param_6,param_7);
+            (this,weaponMap,entityData,timeDeltaMsec,&local_80,fVar7,toTargetRelative->v[2],
+             currentHorzSpeed,usePersistentTracking,inOutSteer);
   return;
 }
 
@@ -4007,9 +4014,9 @@ BgMissile::VerticalSteering
 
 void __thiscall
 BgMissile::PenetrateGlass
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4,
-          int param_5,trace_t *param_6,vec3_t *param_7,vec3_t *param_8,int param_9,bool param_10,
-          bool param_11)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int missileClipMask,
+          int simulationTime,int timeDeltaMsec,trace_t *results,vec3_t *start,vec3_t *end,int damage
+          ,bool predicted,bool alwaysShatterOnImpact)
 
 {
   code *pcVar1;
@@ -4021,13 +4028,13 @@ BgMissile::PenetrateGlass
   undefined2 uVar7;
   int iVar8;
   int iVar9;
-  entityState_t *peVar10;
-  BgEntityComponents *pBVar11;
-  Weapon *pWVar12;
-  Bounds *pBVar13;
-  longlong lVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  entityState_t *es;
+  BgEntityComponents *pBVar10;
+  Weapon *r_weapon;
+  Bounds *pBVar11;
+  longlong lVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
   undefined1 auStackY_168 [32];
   float local_a8;
   float local_a4;
@@ -4041,68 +4048,68 @@ BgMissile::PenetrateGlass
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_6 == (trace_t *)0x0) {
+  if (results == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x7cc,
                        ASSERT_TYPE_ASSERT,"(results)","%s");
   }
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x7cd,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar10 = BgEntityData::GetEntityState(param_2);
-  if (peVar10 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",2000,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar11 = BgEntityData::GetComponents(param_2);
-  pWVar12 = BG_GetWeaponForEntity(param_1,peVar10);
-  bVar4 = BG_IsChargeShotWeapon(pWVar12,peVar10->inAltWeaponMode);
-  if ((bVar4) && (((pBVar11->missile).flags & 0x1000U) != 0)) {
-    fVar15 = BG_WeaponCharge_GetFireAtMaxDamageMultiplier(pWVar12,peVar10->inAltWeaponMode);
-    param_9 = (int)(fVar15 * (float)param_9);
+  pBVar10 = BgEntityData::GetComponents(entityData);
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  bVar4 = BG_IsChargeShotWeapon(r_weapon,es->inAltWeaponMode);
+  if ((bVar4) && (((pBVar10->missile).flags & 0x1000U) != 0)) {
+    fVar13 = BG_WeaponCharge_GetFireAtMaxDamageMultiplier(r_weapon,es->inAltWeaponMode);
+    damage = (int)(fVar13 * (float)damage);
   }
-  uVar6 = Trace_GetEntityHitId(param_6);
+  uVar6 = Trace_GetEntityHitId(results);
   if (uVar6 < 0x7fe) {
-    lVar14 = (**(code **)(this->_padding_ + 0xa8))(this,uVar6);
-    if ((((lVar14 == 0) ||
+    lVar12 = (**(code **)(this->_padding_ + 0xa8))(this,uVar6);
+    if ((((lVar12 == 0) ||
          (bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagInternal((void *)(lVar14 + 0xc),ACTIVE,0x10), bVar4)) && (param_9 != 0))
+                  ::TestFlagInternal((void *)(lVar12 + 0xc),ACTIVE,0x10), bVar4)) && (damage != 0))
        && ((cVar5 = (**(code **)(this->_padding_ + 0xd0))(this,uVar6), cVar5 == '\0' &&
-           ((**(code **)(this->_padding_ + 0x240))(this,param_2,param_4,&local_a8),
+           ((**(code **)(this->_padding_ + 0x240))(this,entityData,simulationTime,&local_a8),
            1.0 <= local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0)))) {
-      if (!param_10) {
+      if (!predicted) {
         pcVar1 = *(code **)(this->_padding_ + 0x188);
-        BgEntityData::GetOrigin(param_2);
-        iVar8 = BgEntityData::GetOwnerEntNum(param_2);
-        (*pcVar1)(this,uVar6,(int)peVar10->number,iVar8);
+        BgEntityData::GetOrigin(entityData);
+        iVar8 = BgEntityData::GetOwnerEntNum(entityData);
+        (*pcVar1)(this,uVar6,(int)es->number,iVar8);
       }
-      iVar8 = GetLastHitCharacterConst(this,param_2);
-      bVar4 = BG_WeaponRadiusDamageDetailTrace(pWVar12,peVar10->inAltWeaponMode);
-      iVar9 = BgEntityData::GetOwnerEntNum(param_2);
-      pBVar13 = BgEntityData::GetBox(param_2);
-      MissileTrace(this,param_2,param_6,param_7,param_8,pBVar13,iVar9,iVar8,param_3,bVar4);
+      iVar8 = GetLastHitCharacterConst(this,entityData);
+      bVar4 = BG_WeaponRadiusDamageDetailTrace(r_weapon,es->inAltWeaponMode);
+      iVar9 = BgEntityData::GetOwnerEntNum(entityData);
+      pBVar11 = BgEntityData::GetBox(entityData);
+      MissileTrace(this,entityData,results,start,end,pBVar11,iVar9,iVar8,missileClipMask,bVar4);
     }
   }
   else {
-    uVar6 = Trace_GetGlassHitId(param_6);
+    uVar6 = Trace_GetGlassHitId(results);
     if (uVar6 != 0) {
-      if (*(int *)&(peVar10->lerp).pos == 1) {
-        local_a8 = param_8->v[0] - param_7->v[0];
-        local_a4 = param_8->v[1] - param_7->v[1];
-        local_a0 = param_8->v[2] - param_7->v[2];
-        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)param_5));
-        fVar15 = (local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0) *
+      if (*(int *)&(es->lerp).pos == 1) {
+        local_a8 = end->v[0] - start->v[0];
+        local_a4 = end->v[1] - start->v[1];
+        local_a0 = end->v[2] - start->v[2];
+        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)timeDeltaMsec));
+        fVar13 = (local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0) *
                  (1e+06 / (auVar2._0_4_ * auVar2._0_4_));
       }
       else {
-        (**(code **)(this->_padding_ + 0x240))(this,param_2,param_4,&local_a8);
-        fVar15 = local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0;
+        (**(code **)(this->_padding_ + 0x240))(this,entityData,simulationTime,&local_a8);
+        fVar13 = local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0;
       }
       pdVar3 = DCONST_DVARFLT_bg_missileGlassShatterVel;
-      if (!param_11) {
+      if (!alwaysShatterOnImpact) {
         if (DCONST_DVARFLT_bg_missileGlassShatterVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4110,35 +4117,35 @@ BgMissile::PenetrateGlass
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileGlassShatterVel);
-        if (fVar15 < (pdVar3->current).value * (pdVar3->current).value) {
+        if (fVar13 < (pdVar3->current).value * (pdVar3->current).value) {
           return;
         }
       }
-      if (param_10) {
+      if (predicted) {
         uVar7 = (**(code **)(this->_padding_ + 0x1e0))(this,uVar6 - 1);
       }
       else {
-        auVar16 = ZEXT416((uint)SQRT(local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0
+        auVar14 = ZEXT416((uint)SQRT(local_a4 * local_a4 + local_a8 * local_a8 + local_a0 * local_a0
                                     ));
-        auVar2 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
-        auVar2 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+        auVar2 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar2);
         local_90 = 1.0 / auVar2._0_4_;
         local_94 = local_a4 * local_90;
-        fVar15 = param_6->fraction;
+        fVar13 = results->fraction;
         local_98 = local_a8 * local_90;
         local_90 = local_a0 * local_90;
-        local_88 = (param_8->v[0] - param_7->v[0]) * fVar15 + param_7->v[0];
-        local_84 = (param_8->v[1] - param_7->v[1]) * fVar15 + param_7->v[1];
-        local_80 = (param_8->v[2] - param_7->v[2]) * fVar15 + param_7->v[2];
+        local_88 = (end->v[0] - start->v[0]) * fVar13 + start->v[0];
+        local_84 = (end->v[1] - start->v[1]) * fVar13 + start->v[1];
+        local_80 = (end->v[2] - start->v[2]) * fVar13 + start->v[2];
         (**(code **)(this->_padding_ + 0x1e8))(this,uVar6 - 1,&local_88,&local_98);
         uVar7 = 0;
       }
-      iVar8 = GetLastHitCharacterConst(this,param_2);
-      bVar4 = BG_WeaponRadiusDamageDetailTrace(pWVar12,peVar10->inAltWeaponMode);
-      iVar9 = BgEntityData::GetOwnerEntNum(param_2);
-      pBVar13 = BgEntityData::GetBox(param_2);
-      MissileTrace(this,param_2,param_6,param_7,param_8,pBVar13,iVar9,iVar8,param_3,bVar4);
-      if (param_10) {
+      iVar8 = GetLastHitCharacterConst(this,entityData);
+      bVar4 = BG_WeaponRadiusDamageDetailTrace(r_weapon,es->inAltWeaponMode);
+      iVar9 = BgEntityData::GetOwnerEntNum(entityData);
+      pBVar11 = BgEntityData::GetBox(entityData);
+      MissileTrace(this,entityData,results,start,end,pBVar11,iVar9,iVar8,missileClipMask,bVar4);
+      if (predicted) {
         (**(code **)(this->_padding_ + 0x1f0))(this,uVar6 - 1,uVar7);
       }
     }
@@ -4157,7 +4164,8 @@ BgMissile::PenetrateGlass
 
 void __thiscall
 BgMissile::MissileDestabilize
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int simulationTime,
+          int timeDeltaMsec)
 
 {
   uchar *puVar1;
@@ -4165,19 +4173,19 @@ BgMissile::MissileDestabilize
   bool bVar3;
   bool bVar4;
   int iVar5;
-  entityState_t *peVar6;
-  BgEntityComponents *pBVar7;
-  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *pGVar8;
-  Weapon *pWVar9;
-  vec3_t *pvVar10;
-  uint uVar11;
-  float *pfVar12;
-  uint *puVar13;
+  entityState_t *es;
+  BgEntityComponents *pBVar6;
+  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *pGVar7;
+  Weapon *r_weapon;
+  vec3_t *trBase;
+  uint uVar8;
+  float *pfVar9;
+  uint *puVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
   undefined1 auStackY_138 [32];
   uint local_f0;
   int local_ec;
@@ -4192,163 +4200,160 @@ BgMissile::MissileDestabilize
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
   local_e8 = this;
-  local_e0 = param_2;
+  local_e0 = entityData;
   Sys_ProfBeginNamedEvent(0xffff0000,"MissileDestabilize");
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x833,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x834,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar6 = BgEntityData::GetEntityState(param_2);
-  if (peVar6 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x837,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar7 = BgEntityData::GetComponents(param_2);
-  if (pBVar7 == (BgEntityComponents *)0x0) {
+  pBVar6 = BgEntityData::GetComponents(entityData);
+  if (pBVar6 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x83a,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  bVar3 = IsGrenade(this,param_1,param_2);
+  bVar3 = IsGrenade(this,weaponMap,entityData);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x83c,
                        ASSERT_TYPE_ASSERT,"(!IsGrenade( weaponMap, entityData ))","%s");
   }
-  if (peVar6->eType != ET_MISSILE) {
+  if (es->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x83d,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  pGVar8 = BgEntityData::GetFlags(param_2);
-  if (pGVar8 == (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0
+  pGVar7 = BgEntityData::GetFlags(entityData);
+  if (pGVar7 == (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0
      ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x841,
                        ASSERT_TYPE_ASSERT,"(entFlags)","%s");
   }
-  if ((pGVar8->m_flags[0] >> 0xe & 1) != 0) {
+  if ((pGVar7->m_flags[0] >> 0xe & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x843,
                        ASSERT_TYPE_ASSERT,
                        "(!entFlags->TestFlag( BgEntityFlagsCommon::STABLE_MISSILES ))","%s");
   }
-  fVar16 = (float)param_4 * 0.001;
-  pWVar9 = BG_GetWeaponForEntity(param_1,peVar6);
-  bVar3 = peVar6->inAltWeaponMode;
-  local_d0 = pWVar9;
-  BG_GetProjectileSpeed(pWVar9,bVar3,&local_ec,local_d8);
-  if ((int)(pBVar7->missile).time + (peVar6->lerp).pos.trTime < param_3) {
-    bVar4 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(peVar6->lerp).u);
+  fVar13 = (float)timeDeltaMsec * 0.001;
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  bVar3 = es->inAltWeaponMode;
+  local_d0 = r_weapon;
+  BG_GetProjectileSpeed(r_weapon,bVar3,&local_ec,local_d8);
+  if ((int)(pBVar6->missile).time + (es->lerp).pos.trTime < simulationTime) {
+    bVar4 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(es->lerp).u);
     if (!bVar4) {
-      iVar5 = BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(peVar6->lerp).u);
-      local_f0 = iVar5 + *(int *)(pBVar7->item[1].weapon.attachmentVariationIndices + 0xd) * 0xbae3;
+      iVar5 = BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(es->lerp).u);
+      local_f0 = iVar5 + *(int *)(pBVar6->item[1].weapon.attachmentVariationIndices + 0xd) * 0xbae3;
       BG_srand(&local_f0);
     }
-    fVar14 = BG_DestabilizationCurvatureMax(pWVar9,bVar3);
+    fVar11 = BG_DestabilizationCurvatureMax(r_weapon,bVar3);
     pBVar2 = local_e8;
-    fVar17 = 0.0;
-    if ((1e+09 <= fVar14) || (fVar14 < 0.0)) {
+    fVar14 = 0.0;
+    if ((1e+09 <= fVar11) || (fVar11 < 0.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x89b,
                          ASSERT_TYPE_ASSERT,
                          "( ( destabilizationCurvatureMax < 1000000000.0f && destabilizationCurvatureMax >= 0.0f ) )"
                          ,"( destabilizationCurvatureMax ) = %g");
     }
-    pfVar12 = local_c8;
-    uVar11 = 0;
-    if ((pBVar7->item[0].weapon.attachmentVariationIndices[5] & 1) == 0) {
-      fVar17 = 1.0;
-      fVar18 = -1.0;
+    pfVar9 = local_c8;
+    uVar8 = 0;
+    if ((pBVar6->item[0].weapon.attachmentVariationIndices[5] & 1) == 0) {
+      fVar14 = 1.0;
+      fVar15 = -1.0;
       do {
-        puVar13 = &local_f0;
+        puVar10 = &local_f0;
         if (bVar4) {
-          puVar13 = &pBVar2->m_holdRand;
+          puVar10 = &pBVar2->m_holdRand;
         }
-        fVar15 = BG_flrand(fVar18,fVar17,puVar13);
-        if (2 < uVar11) {
+        fVar12 = BG_flrand(fVar15,fVar14,puVar10);
+        if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *pfVar12 = fVar15 * fVar14;
-        pfVar12 = pfVar12 + 1;
-        uVar11 = uVar11 + 1;
-      } while ((int)uVar11 < 3);
+        *pfVar9 = fVar12 * fVar11;
+        pfVar9 = pfVar9 + 1;
+        uVar8 = uVar8 + 1;
+      } while ((int)uVar8 < 3);
     }
     else {
-      fVar18 = 1.0;
+      fVar15 = 1.0;
       do {
-        puVar13 = &local_f0;
+        puVar10 = &local_f0;
         if (bVar4) {
-          puVar13 = &pBVar2->m_holdRand;
+          puVar10 = &pBVar2->m_holdRand;
         }
-        fVar15 = BG_flrand(fVar17,fVar18,puVar13);
-        if (2 < uVar11) {
+        fVar12 = BG_flrand(fVar14,fVar15,puVar10);
+        if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *pfVar12 = fVar15 * fVar14;
-        pfVar12 = pfVar12 + 1;
-        uVar11 = uVar11 + 1;
-      } while ((int)uVar11 < 3);
-      if ((pBVar7->mover).angle.pos1.v[1] < fVar17) {
+        *pfVar9 = fVar12 * fVar11;
+        pfVar9 = pfVar9 + 1;
+        uVar8 = uVar8 + 1;
+      } while ((int)uVar8 < 3);
+      if ((pBVar6->mover).angle.pos1.v[1] < fVar14) {
         local_c8[0] = -local_c8[0];
       }
-      if (fVar17 < (pBVar7->mover).angle.pos1.v[0]) {
+      if (fVar14 < (pBVar6->mover).angle.pos1.v[0]) {
         local_c8[1] = -local_c8[1];
       }
     }
-    param_2 = local_e0;
-    (pBVar7->mover).angle.pos1.v[2] = local_c8[2];
-    (pBVar7->mover).angle.pos1.v[0] = local_c8[0];
-    (pBVar7->mover).angle.pos1.v[1] = local_c8[1];
-    (peVar6->lerp).pos.trTime = param_3;
-    fVar14 = BG_DestabilizationRateTime(local_d0,bVar3);
-    (pBVar7->missile).flags = (pBVar7->missile).flags | 1;
-    puVar1 = pBVar7->item[1].weapon.attachmentVariationIndices + 0xd;
+    entityData = local_e0;
+    (pBVar6->mover).angle.pos1.v[2] = local_c8[2];
+    (pBVar6->mover).angle.pos1.v[0] = local_c8[0];
+    (pBVar6->mover).angle.pos1.v[1] = local_c8[1];
+    (es->lerp).pos.trTime = simulationTime;
+    fVar11 = BG_DestabilizationRateTime(local_d0,bVar3);
+    (pBVar6->missile).flags = (pBVar6->missile).flags | 1;
+    puVar1 = pBVar6->item[1].weapon.attachmentVariationIndices + 0xd;
     *(int *)puVar1 = *(int *)puVar1 + 1;
-    (pBVar7->missile).time = fVar14 * 1000.0;
+    (pBVar6->missile).time = fVar11 * 1000.0;
     this = local_e8;
   }
-  else if ((pBVar7->item[0].weapon.attachmentVariationIndices[5] & 1) == 0) goto LAB_1402d7932;
-  local_b8.v[0] =
-       fVar16 * (pBVar7->mover).angle.pos1.v[0] + *(float *)&(peVar6->lerp).apos.field_0xc;
-  local_b8.v[1] =
-       fVar16 * (pBVar7->mover).angle.pos1.v[1] + *(float *)&(peVar6->lerp).apos.field_0x10;
-  local_b8.v[2] =
-       fVar16 * (pBVar7->mover).angle.pos1.v[2] + *(float *)&(peVar6->lerp).apos.field_0x14;
-  (**(code **)(this->_padding_ + 0x270))(this,param_2);
+  else if ((pBVar6->item[0].weapon.attachmentVariationIndices[5] & 1) == 0) goto LAB_1402d7932;
+  local_b8.v[0] = fVar13 * (pBVar6->mover).angle.pos1.v[0] + *(float *)&(es->lerp).apos.field_0xc;
+  local_b8.v[1] = fVar13 * (pBVar6->mover).angle.pos1.v[1] + *(float *)&(es->lerp).apos.field_0x10;
+  local_b8.v[2] = fVar13 * (pBVar6->mover).angle.pos1.v[2] + *(float *)&(es->lerp).apos.field_0x14;
+  (**(code **)(this->_padding_ + 0x270))(this,entityData);
   AngleVectors(&local_b8,&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
-  fVar16 = (float)local_ec;
-  (peVar6->lerp).pos.trDelta.v[0] = fVar16 * local_a8.v[0];
-  (peVar6->lerp).pos.trDelta.v[1] = fVar16 * local_a8.v[1];
-  (peVar6->lerp).pos.trDelta.v[2] = fVar16 * local_a8.v[2];
-  if (((((uint)(fVar16 * local_a8.v[0]) & 0x7f800000) == 0x7f800000) ||
-      (((uint)(fVar16 * local_a8.v[1]) & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(fVar16 * local_a8.v[2]) & 0x7f800000) == 0x7f800000)) {
+  fVar13 = (float)local_ec;
+  (es->lerp).pos.trDelta.v[0] = fVar13 * local_a8.v[0];
+  (es->lerp).pos.trDelta.v[1] = fVar13 * local_a8.v[1];
+  (es->lerp).pos.trDelta.v[2] = fVar13 * local_a8.v[2];
+  if (((((uint)(fVar13 * local_a8.v[0]) & 0x7f800000) == 0x7f800000) ||
+      (((uint)(fVar13 * local_a8.v[1]) & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(fVar13 * local_a8.v[2]) & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x890,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( es->lerp.pos.trDelta )[0] ) && !IS_NAN( ( es->lerp.pos.trDelta )[1] ) && !IS_NAN( ( es->lerp.pos.trDelta )[2] ) )"
                        ,"%s");
   }
-  pvVar10 = BgEntityData::GetOrigin(param_2);
-  Trajectory_SetTrBase(&(peVar6->lerp).pos,pvVar10);
-  *(undefined4 *)&(peVar6->lerp).pos = 1;
-  *(undefined4 *)&(peVar6->lerp).apos = 1;
+  trBase = BgEntityData::GetOrigin(entityData);
+  Trajectory_SetTrBase(&(es->lerp).pos,trBase);
+  *(undefined4 *)&(es->lerp).pos = 1;
+  *(undefined4 *)&(es->lerp).apos = 1;
 LAB_1402d7932:
   Sys_ProfEndNamedEvent();
   return;
@@ -4357,11 +4362,11 @@ LAB_1402d7932:
 
 // 1402D1790  GetPerturbation  (bgame/bg_missile.cpp:2202)
 
-float __thiscall BgMissile::GetPerturbation(BgMissile *this,float param_1)
+float __thiscall BgMissile::GetPerturbation(BgMissile *this,float destabilizationCurvatureMax)
 
 {
-  if ((param_1 < 1e+09) && (0.0 <= param_1)) {
-    return param_1;
+  if ((destabilizationCurvatureMax < 1e+09) && (0.0 <= destabilizationCurvatureMax)) {
+    return destabilizationCurvatureMax;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x89b,
@@ -4405,8 +4410,9 @@ float __thiscall BgMissile::GetPerturbation(BgMissile *this,float param_1)
 
 void __thiscall
 BgMissile::MissileImpact
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4,
-          int param_5,vec3_t *param_6,trace_t *param_7,vec3_t *param_8,vec3_t *param_9)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int lastSimulationTime,
+          int simulationTime,int timeDeltaMsec,vec3_t *originAtSimStart,trace_t *trace,vec3_t *dir,
+          vec3_t *endpos)
 
 {
   LerpEntityState *this_00;
@@ -4424,32 +4430,32 @@ BgMissile::MissileImpact
   Physics_WorldId PVar12;
   BounceMissileResult BVar13;
   weapClass_t wVar14;
-  entityState_t *peVar15;
-  Weapon *pWVar16;
+  entityState_t *es;
+  Weapon *pWVar15;
   undefined6 extraout_var;
-  BgEntityComponents *pBVar17;
-  vec3_t *pvVar18;
-  entityState_t *peVar19;
-  vec3_t *pvVar20;
-  longlong lVar21;
-  uint uVar22;
-  int iVar23;
-  code *pcVar24;
-  vec3_t *pvVar25;
-  undefined8 uVar26;
-  trace_t *ptVar27;
+  BgEntityComponents *pBVar16;
+  vec3_t *pvVar17;
+  entityState_t *peVar18;
+  vec3_t *pvVar19;
+  longlong lVar20;
+  uint uVar21;
+  int iVar22;
+  code *pcVar23;
+  vec3_t *pvVar24;
+  undefined8 uVar25;
+  trace_t *ptVar26;
+  float fVar27;
   float fVar28;
-  float fVar29;
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
-  undefined1 auVar30 [16];
+  undefined1 auVar29 [16];
+  float fVar30;
   float fVar31;
-  float fVar32;
+  undefined1 auVar33 [64];
   undefined1 auVar34 [64];
   undefined1 auVar35 [64];
-  undefined1 auVar36 [64];
-  float fVar37;
+  float fVar36;
   undefined1 auStackY_318 [32];
   float local_2a4;
   undefined1 local_2a0;
@@ -4488,34 +4494,34 @@ BgMissile::MissileImpact
   trace_t local_178;
   trace_t local_118;
   ulonglong local_b8;
-  undefined1 auVar33 [16];
+  undefined1 auVar32 [16];
   
   local_1f0 = 0xfffffffffffffffe;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_318;
-  local_288 = param_7;
-  local_240 = param_8;
-  local_248 = param_9;
-  local_290 = param_3;
-  local_250 = param_1;
+  local_288 = trace;
+  local_240 = dir;
+  local_248 = endpos;
+  local_290 = lastSimulationTime;
+  local_250 = weaponMap;
   Sys_ProfBeginNamedEvent(0xffff0000,"Missile_Impact");
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8bd,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar15 = BgEntityData::GetEntityState(param_2);
-  if (peVar15 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8c0,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  local_258 = BgEntityData::GetComponents(param_2);
+  local_258 = BgEntityData::GetComponents(entityData);
   if (local_258 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8c3,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  local_218._0_8_ = BgEntityData::GetFlags(param_2);
+  local_218._0_8_ = BgEntityData::GetFlags(entityData);
   if ((GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)
       local_218._0_8_ ==
       (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0) {
@@ -4523,81 +4529,81 @@ BgMissile::MissileImpact
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8c6,
                        ASSERT_TYPE_ASSERT,"(entFlags)","%s");
   }
-  _local_1e8 = BgEntityData::GetComponentData(param_2);
+  _local_1e8 = BgEntityData::GetComponentData(entityData);
   if ((BgEntityMissileComponentData *)_local_1e8 == (BgEntityMissileComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8c9,
                        ASSERT_TYPE_ASSERT,"(missileData)","%s");
   }
-  if (peVar15->eType != ET_MISSILE) {
+  if (es->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8cb,
                        ASSERT_TYPE_ASSERT,"(es->eType == ET_MISSILE)","%s");
   }
-  pWVar16 = BG_GetWeaponForEntity(param_1,peVar15);
-  local_298 = pWVar16;
-  if (pWVar16->weaponIdx == 0) {
+  pWVar15 = BG_GetWeaponForEntity(weaponMap,es);
+  local_298 = pWVar15;
+  if (pWVar15->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8ce,
                        ASSERT_TYPE_ASSERT,"(weapon.weaponIdx != 0)","%s");
   }
-  pcVar24 = *(code **)(this->_padding_ + 0xa8);
-  iVar10 = BgEntityData::GetOwnerEntNum(param_2);
-  local_238._0_8_ = (*pcVar24)(this,iVar10);
-  uVar9 = Trace_GetEntityHitId(param_7);
+  pcVar23 = *(code **)(this->_padding_ + 0xa8);
+  iVar10 = BgEntityData::GetOwnerEntNum(entityData);
+  local_238._0_8_ = (*pcVar23)(this,iVar10);
+  uVar9 = Trace_GetEntityHitId(trace);
   local_27c = (uint)CONCAT62(extraout_var,uVar9);
   local_208 = (**(code **)(this->_padding_ + 0xa8))(this,uVar9);
-  local_260 = BG_WeaponDef(pWVar16,peVar15->inAltWeaponMode);
+  local_260 = BG_WeaponDef(pWVar15,es->inAltWeaponMode);
   if (local_260 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x8d6,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  bVar3 = BG_ProjImpactExplode(pWVar16,peVar15->inAltWeaponMode);
+  bVar3 = BG_ProjImpactExplode(pWVar15,es->inAltWeaponMode);
   local_278 = (uint)bVar3;
-  local_268 = BG_ProjExplosionType(pWVar16,peVar15->inAltWeaponMode);
-  peVar15->surfType = (byte)(param_7->surfaceFlags >> 0x13) & 0x3f;
-  Trajectory_GetTrBase(&(peVar15->lerp).pos,&local_228);
-  bVar3 = IsGrenade(this,local_250,param_2);
+  local_268 = BG_ProjExplosionType(pWVar15,es->inAltWeaponMode);
+  es->surfType = (byte)(trace->surfaceFlags >> 0x13) & 0x3f;
+  Trajectory_GetTrBase(&(es->lerp).pos,&local_228);
+  bVar3 = IsGrenade(this,local_250,entityData);
   if (bVar3) {
 LAB_1402d7e73:
     bVar3 = true;
   }
   else {
-    wVar11 = BG_GetWeaponType(pWVar16,peVar15->inAltWeaponMode);
+    wVar11 = BG_GetWeaponType(pWVar15,es->inAltWeaponMode);
     bVar3 = false;
     if (wVar11 == WEAPTYPE_GRENADE) goto LAB_1402d7e73;
   }
-  auVar35._0_4_ =
+  auVar34._0_4_ =
        BG_GetADSDamageRangeScale
-                 ((BgWeaponMap *)0x0,(playerState_s *)0x0,pWVar16,peVar15->inAltWeaponMode);
-  auVar35._4_60_ = extraout_var_00;
-  auVar35 = ZEXT1664(auVar35._0_16_);
+                 ((BgWeaponMap *)0x0,(playerState_s *)0x0,pWVar15,es->inAltWeaponMode);
+  auVar34._4_60_ = extraout_var_00;
+  auVar34 = ZEXT1664(auVar34._0_16_);
   local_2a4 = (float)(**(code **)(this->_padding_ + 0x88))(this,local_238._0_8_);
   local_274 = 0;
   local_270 = 0;
-  bVar4 = peVar15->inAltWeaponMode;
-  if (param_2 == (BgEntityData *)0x0) {
+  bVar4 = es->inAltWeaponMode;
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xa90,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar17 = BgEntityData::GetComponents(param_2);
-  if (pBVar17 == (BgEntityComponents *)0x0) {
+  pBVar16 = BgEntityData::GetComponents(entityData);
+  if (pBVar16 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xa93,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  iVar10 = BG_ProjectileActivateDist(pWVar16,bVar4);
-  if ((iVar10 < 1) || ((float)iVar10 <= (pBVar17->missile).travelDist)) {
-    if (param_2 == (BgEntityData *)0x0) {
+  iVar10 = BG_ProjectileActivateDist(pWVar15,bVar4);
+  if ((iVar10 < 1) || ((float)iVar10 <= (pBVar16->missile).travelDist)) {
+    if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaa3,
                          ASSERT_TYPE_ASSERT,"(entityData)","%s");
     }
-    pBVar17 = BgEntityData::GetComponents(param_2);
+    pBVar16 = BgEntityData::GetComponents(entityData);
     pdVar2 = DCONST_DVARBOOL_bg_missileJavDuds;
-    if (pBVar17 == (BgEntityComponents *)0x0) {
+    if (pBVar16 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaa6,
                          ASSERT_TYPE_ASSERT,"(components)","%s");
@@ -4614,79 +4620,79 @@ LAB_1402d7e73:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_missileJavDuds);
     if (((pdVar2->current).enabled != false) &&
-       (bVar4 = JavelinProjectile(this,param_2,local_260), bVar4)) {
-      bVar4 = IsGrenade(this,local_250,param_2);
+       (bVar4 = JavelinProjectile(this,entityData,local_260), bVar4)) {
+      bVar4 = IsGrenade(this,local_250,entityData);
       if (bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaaf,
                            ASSERT_TYPE_ASSERT,"(!IsGrenade( weaponMap, entityData ))","%s");
       }
-      if (*(int *)(pBVar17->item[1].weapon.attachmentVariationIndices + 1) == 0) goto LAB_1402d80d8;
+      if (*(int *)(pBVar16->item[1].weapon.attachmentVariationIndices + 1) == 0) goto LAB_1402d80d8;
     }
-    fVar28 = local_2a4;
+    fVar27 = local_2a4;
     if (local_278 == 0) {
       iVar10 = BG_GetImpactDamageAndModForProjectile
-                         ((WeaponDamageCalcType)local_2a4,pWVar16,peVar15->inAltWeaponMode,
-                          auVar35._0_4_,&local_228,param_9,&local_280);
-      fVar32 = auVar35._0_4_;
-      auVar30._0_4_ = (float)iVar10;
-      auVar30._4_8_ = SUB128(ZEXT812(0),4);
-      auVar30._12_4_ = 0;
-      auVar33 = auVar30;
+                         ((WeaponDamageCalcType)local_2a4,pWVar15,es->inAltWeaponMode,auVar34._0_4_,
+                          &local_228,endpos,&local_280);
+      fVar31 = auVar34._0_4_;
+      auVar29._0_4_ = (float)iVar10;
+      auVar29._4_8_ = SUB128(ZEXT812(0),4);
+      auVar29._12_4_ = 0;
+      auVar32 = auVar29;
     }
     else {
-      local_280 = (**(code **)(this->_padding_ + 0x140))(this,param_2);
-      fVar28 = local_2a4;
-      BG_GetMinMaxDamage((WeaponDamageCalcType)local_2a4,pWVar16,peVar15->inAltWeaponMode,&local_274
-                         ,&local_270);
-      fVar32 = auVar35._0_4_;
-      auVar33._0_4_ = (float)local_274;
-      auVar33._4_8_ = SUB128(ZEXT812(0),4);
-      auVar33._12_4_ = 0;
-      auVar30._0_4_ = (float)local_270;
-      auVar30._4_8_ = SUB128(ZEXT812(0),4);
-      auVar30._12_4_ = 0;
+      local_280 = (**(code **)(this->_padding_ + 0x140))(this,entityData);
+      fVar27 = local_2a4;
+      BG_GetMinMaxDamage((WeaponDamageCalcType)local_2a4,pWVar15,es->inAltWeaponMode,&local_274,
+                         &local_270);
+      fVar31 = auVar34._0_4_;
+      auVar32._0_4_ = (float)local_274;
+      auVar32._4_8_ = SUB128(ZEXT812(0),4);
+      auVar32._12_4_ = 0;
+      auVar29._0_4_ = (float)local_270;
+      auVar29._4_8_ = SUB128(ZEXT812(0),4);
+      auVar29._12_4_ = 0;
     }
   }
   else {
 LAB_1402d80d8:
-    fVar28 = local_2a4;
+    fVar27 = local_2a4;
     local_268 = WEAPPROJEXP_DUD;
     local_278 = 0;
     (local_258->spawner).count = -0x2feafd07;
     local_280 = MOD_IMPACT;
-    BG_GetMinMaxDamage((WeaponDamageCalcType)local_2a4,pWVar16,peVar15->inAltWeaponMode,&local_274,
+    BG_GetMinMaxDamage((WeaponDamageCalcType)local_2a4,pWVar15,es->inAltWeaponMode,&local_274,
                        &local_270);
-    fVar32 = auVar35._0_4_;
-    auVar33._0_4_ = (float)local_274;
-    auVar33._4_8_ = SUB128(ZEXT812(0),4);
-    auVar33._12_4_ = 0;
-    auVar30._0_4_ = (float)local_270;
-    auVar30._4_8_ = SUB128(ZEXT812(0),4);
-    auVar30._12_4_ = 0;
+    fVar31 = auVar34._0_4_;
+    auVar32._0_4_ = (float)local_274;
+    auVar32._4_8_ = SUB128(ZEXT812(0),4);
+    auVar32._12_4_ = 0;
+    auVar29._0_4_ = (float)local_270;
+    auVar29._4_8_ = SUB128(ZEXT812(0),4);
+    auVar29._12_4_ = 0;
   }
-  auVar34 = ZEXT1664(auVar33);
-  auVar35 = ZEXT1664(auVar30);
-  fVar31 = auVar30._0_4_;
-  fVar37 = 0.0;
-  auVar36 = ZEXT464(0x3f800000);
+  auVar33 = ZEXT1664(auVar32);
+  auVar34 = ZEXT1664(auVar29);
+  fVar30 = auVar29._0_4_;
+  fVar36 = 0.0;
+  auVar35 = ZEXT464(0x3f800000);
   if (!bVar3) {
     local_2a4 = 0.0;
     local_29c = 0.0;
-    BG_GetDamageRange((WeaponDamageCalcType)fVar28,pWVar16,peVar15->inAltWeaponMode,fVar32,
-                      &local_29c,&local_2a4);
-    fVar28 = auVar36._0_4_;
+    BG_GetDamageRange((WeaponDamageCalcType)fVar27,pWVar15,es->inAltWeaponMode,fVar31,&local_29c,
+                      &local_2a4);
+    fVar27 = auVar35._0_4_;
     if (local_2a4 < local_29c) {
-      fVar28 = (SQRT((param_9->v[1] - local_228.v[1]) * (param_9->v[1] - local_228.v[1]) +
-                     (param_9->v[0] - local_228.v[0]) * (param_9->v[0] - local_228.v[0]) +
-                     (param_9->v[2] - local_228.v[2]) * (param_9->v[2] - local_228.v[2])) -
-               local_2a4) / (local_29c - local_2a4);
+      fVar27 = (SQRT((endpos->v[1] - local_228.v[1]) * (endpos->v[1] - local_228.v[1]) +
+                     (endpos->v[0] - local_228.v[0]) * (endpos->v[0] - local_228.v[0]) +
+                     (endpos->v[2] - local_228.v[2]) * (endpos->v[2] - local_228.v[2])) - local_2a4)
+               / (local_29c - local_2a4);
     }
-    fVar28 = I_fclamp(fVar28,0.0,auVar36._0_4_);
-    fVar28 = auVar36._0_4_ - fVar28;
-    fVar31 = (auVar36._0_4_ - fVar28) * auVar34._0_4_ + fVar28 * auVar35._0_4_;
+    fVar27 = I_fclamp(fVar27,0.0,auVar35._0_4_);
+    fVar27 = auVar35._0_4_ - fVar27;
+    fVar30 = (auVar35._0_4_ - fVar27) * auVar33._0_4_ + fVar27 * auVar34._0_4_;
   }
-  local_26c = (int)fVar31;
+  local_26c = (int)fVar30;
   local_29c = (float)(uint)local_288->partGroup;
   if ((local_280 == MOD_IMPACT) &&
      (bVar3 = local_29c != 2.66247e-44, local_29c = (float)(uint)local_288->partGroup, bVar3)) {
@@ -4694,100 +4700,100 @@ LAB_1402d80d8:
   }
   if (local_238._0_8_ != 0) {
     Trajectory_GetTrBase((trajectory_t_secure *)(local_238._0_8_ + 0x10),&local_238);
-    pcVar24 = *(code **)(this->_padding_ + 0x150);
-    bVar3 = peVar15->inAltWeaponMode;
-    iVar10 = BgEntityData::GetOwnerEntNum(param_2);
-    (*pcVar24)(this,iVar10,local_298,bVar3);
-    pvVar18 = &local_238;
-    for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-      *(undefined1 *)pvVar18 = 0;
-      pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+    pcVar23 = *(code **)(this->_padding_ + 0x150);
+    bVar3 = es->inAltWeaponMode;
+    iVar10 = BgEntityData::GetOwnerEntNum(entityData);
+    (*pcVar23)(this,iVar10,local_298,bVar3);
+    pvVar17 = &local_238;
+    for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
+      *(undefined1 *)pvVar17 = 0;
+      pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
     }
   }
   bVar3 = true;
-  auVar35 = ZEXT464(0x80000000);
-  if (*(int *)&(peVar15->lerp).pos == 1) {
-    fVar28 = (peVar15->lerp).pos.trDelta.v[1];
-    local_1c8 = (peVar15->lerp).pos.trDelta.v[0];
-    fVar32 = (peVar15->lerp).pos.trDelta.v[2];
-    auVar30 = ZEXT416((uint)SQRT(local_1c8 * local_1c8 + fVar28 * fVar28 + fVar32 * fVar32));
-    auVar33 = vcmpss_avx(auVar30,auVar35._0_16_,2);
-    auVar33 = vblendvps_avx(auVar30,auVar36._0_16_,auVar33);
-    local_2a4 = auVar33._0_4_;
-    local_1c0 = auVar36._0_4_ / local_2a4;
+  auVar34 = ZEXT464(0x80000000);
+  if (*(int *)&(es->lerp).pos == 1) {
+    fVar27 = (es->lerp).pos.trDelta.v[1];
+    local_1c8 = (es->lerp).pos.trDelta.v[0];
+    fVar31 = (es->lerp).pos.trDelta.v[2];
+    auVar29 = ZEXT416((uint)SQRT(local_1c8 * local_1c8 + fVar27 * fVar27 + fVar31 * fVar31));
+    auVar32 = vcmpss_avx(auVar29,auVar34._0_16_,2);
+    auVar32 = vblendvps_avx(auVar29,auVar35._0_16_,auVar32);
+    local_2a4 = auVar32._0_4_;
+    local_1c0 = auVar35._0_4_ / local_2a4;
     local_1c8 = local_1c8 * local_1c0;
-    local_1c4 = local_1c0 * (peVar15->lerp).pos.trDelta.v[1];
-    local_1c0 = local_1c0 * (peVar15->lerp).pos.trDelta.v[2];
+    local_1c4 = local_1c0 * (es->lerp).pos.trDelta.v[1];
+    local_1c0 = local_1c0 * (es->lerp).pos.trDelta.v[2];
   }
   else {
-    (**(code **)(this->_padding_ + 0x240))(this,param_2,param_4,&local_1c8);
+    (**(code **)(this->_padding_ + 0x240))(this,entityData,simulationTime,&local_1c8);
   }
-  pvVar18 = BgEntityData::GetOrigin(param_2);
+  pvVar17 = BgEntityData::GetOrigin(entityData);
   PVar12 = (**(code **)(this->_padding_ + 0x18))(this);
-  iVar10 = PhysicsQuery_LegacyGetPointContents(PVar12,pvVar18,-1,0x20);
+  iVar10 = PhysicsQuery_LegacyGetPointContents(PVar12,pvVar17,-1,0x20);
   bVar4 = iVar10 != 0;
   local_2a4 = (float)((uint)local_2a4 & 0xffffff00);
-  pWVar16 = local_298;
-  pvVar18 = param_9;
+  pWVar15 = local_298;
+  pvVar17 = endpos;
   if (((*(uint *)local_218._0_8_ >> 0x12 & 1) != 0) &&
-     (((local_260->enableMissileRicochet != false || (pvVar18 = param_9, local_278 == 0)) &&
-      (iVar10 = CheckCrumpleMissile(this,local_250,local_260,param_2,local_290,param_4,param_5,
-                                    param_6,local_288), ptVar27 = local_288, pWVar16 = local_298,
-      pvVar18 = local_248, iVar10 == 0)))) {
+     (((local_260->enableMissileRicochet != false || (pvVar17 = endpos, local_278 == 0)) &&
+      (iVar10 = CheckCrumpleMissile(this,local_250,local_260,entityData,local_290,simulationTime,
+                                    timeDeltaMsec,originAtSimStart,local_288), ptVar26 = local_288,
+      pWVar15 = local_298, pvVar17 = local_248, iVar10 == 0)))) {
     if ((local_288->surfaceFlags == 0) &&
        (cVar5 = (**(code **)(this->_padding_ + 8))(this,local_27c & 0xffff), cVar5 != '\0')) {
       if (local_29c == 2.66247e-44) {
-        ptVar27->surfaceFlags = 0xe80000;
+        ptVar26->surfaceFlags = 0xe80000;
       }
       else {
         iVar10 = 0;
         if (local_208 != 0) {
           iVar10 = (uint)*(byte *)(local_208 + 10) << 0x13;
         }
-        ptVar27->surfaceFlags = iVar10;
+        ptVar26->surfaceFlags = iVar10;
       }
     }
-    BVar13 = BounceMissile(this,local_250,param_2,local_290,param_4,param_5,param_6,ptVar27,
-                           local_248);
-    ptVar27 = local_288;
+    BVar13 = BounceMissile(this,local_250,entityData,local_290,simulationTime,timeDeltaMsec,
+                           originAtSimStart,ptVar26,local_248);
+    ptVar26 = local_288;
     if (BVar13 == BOUNCE_RESULT_BOUNCE) {
       if (local_288->hitType == TRACE_HITTYPE_ENTITY) {
-        uVar22 = local_288->hitId;
-        lVar21 = (**(code **)(this->_padding_ + 0xa8))(this,uVar22);
-        cVar5 = (**(code **)(this->_padding_ + 200))(this,uVar22);
+        uVar21 = local_288->hitId;
+        lVar20 = (**(code **)(this->_padding_ + 0xa8))(this,uVar21);
+        cVar5 = (**(code **)(this->_padding_ + 200))(this,uVar21);
         if ((cVar5 == '\0') &&
-           (((lVar21 == 0 || (*(short *)(lVar21 + 8) != 6)) || (*(short *)(lVar21 + 200) != 1))))
+           (((lVar20 == 0 || (*(short *)(lVar20 + 8) != 6)) || (*(short *)(lVar20 + 200) != 1))))
         goto LAB_1402d8545;
 LAB_1402d854b:
-        SetMissileLastHitCharacter(this,param_2,uVar22);
-        ptVar27 = local_288;
+        SetMissileLastHitCharacter(this,entityData,uVar21);
+        ptVar26 = local_288;
       }
       else {
-        SetMissileLastHitCharacter(this,param_2,0x800);
+        SetMissileLastHitCharacter(this,entityData,0x800);
       }
     }
     else if (BVar13 != BOUNCE_RESULT_IGNORE) {
       if (BVar13 == BOUNCE_RESULT_STICK) {
-        wVar14 = BG_GetWeaponClass(local_298,peVar15->inAltWeaponMode);
+        wVar14 = BG_GetWeaponClass(local_298,es->inAltWeaponMode);
         local_2a4 = (float)((uint)local_2a4 & 0xff);
         if (wVar14 == WEAPCLASS_THROWINGKNIFE) {
           local_2a4 = 1.4013e-45;
         }
       }
 LAB_1402d8545:
-      uVar22 = 0x800;
+      uVar21 = 0x800;
       goto LAB_1402d854b;
     }
-    if (((!bVar4) && (BVar13 != BOUNCE_RESULT_IGNORE)) && (ptVar27->startsolid == false)) {
-      fVar32 = ABS(local_1c4 * (ptVar27->normal).v[1] + local_1c8 * (ptVar27->normal).v[0] +
-                   local_1c0 * (ptVar27->normal).v[2]);
-      fVar28 = Dvar_GetFloat_Internal_DebugName
+    if (((!bVar4) && (BVar13 != BOUNCE_RESULT_IGNORE)) && (ptVar26->startsolid == false)) {
+      fVar31 = ABS(local_1c4 * (ptVar26->normal).v[1] + local_1c8 * (ptVar26->normal).v[0] +
+                   local_1c0 * (ptVar26->normal).v[2]);
+      fVar27 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_bg_bounceIntensityHeavy,"bg_bounceIntensityHeavy");
-      if (fVar32 <= fVar28) {
-        fVar28 = Dvar_GetFloat_Internal_DebugName
+      if (fVar31 <= fVar27) {
+        fVar27 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_bg_bounceIntensityMedium,"bg_bounceIntensityMedium");
         iVar10 = 0;
-        if (fVar28 < fVar32) {
+        if (fVar27 < fVar31) {
           iVar10 = 1;
         }
       }
@@ -4795,50 +4801,50 @@ LAB_1402d8545:
         iVar10 = 2;
       }
       if (BVar13 == BOUNCE_RESULT_BOUNCE) {
-        iVar23 = 0x67;
+        iVar22 = 0x67;
       }
       else if (BVar13 == BOUNCE_RESULT_STICK) {
-        iVar23 = 0x68;
+        iVar22 = 0x68;
       }
       else if (BVar13 == BOUNCE_RESULT_ROLL) {
-        iVar23 = 0x6a;
+        iVar22 = 0x6a;
       }
       else {
-        iVar23 = 0x69;
+        iVar22 = 0x69;
       }
-      local_218._0_8_ = *(undefined8 *)&ptVar27->normal;
-      local_218.v[2] = (ptVar27->normal).v[2];
+      local_218._0_8_ = *(undefined8 *)&ptVar26->normal;
+      local_218.v[2] = (ptVar26->normal).v[2];
       bVar6 = DirToByte(&local_218);
-      uVar22 = iVar10 << 8;
-      if (iVar23 != 0x67) {
-        uVar22 = 0;
+      uVar21 = iVar10 << 8;
+      if (iVar22 != 0x67) {
+        uVar21 = 0;
       }
-      if (iVar23 - 0x67U < 3) {
-        if (ptVar27->partGroup == 0x13) {
-          peVar19 = BgEntityData::GetEntityState(param_2);
-          if (peVar19 == (entityState_t *)0x0) {
+      if (iVar22 - 0x67U < 3) {
+        if (ptVar26->partGroup == 0x13) {
+          peVar18 = BgEntityData::GetEntityState(entityData);
+          if (peVar18 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x993,
                                ASSERT_TYPE_ASSERT,"(entityDataEntityState)","%s");
           }
-          peVar19->surfType = '\x1d';
+          peVar18->surfType = '\x1d';
         }
-        (**(code **)(this->_padding_ + 0x130))(this,param_2,ptVar27,iVar23);
+        (**(code **)(this->_padding_ + 0x130))(this,entityData,ptVar26,iVar22);
       }
       else {
-        (**(code **)(this->_padding_ + 0x128))(this,param_2,iVar23,bVar6 | uVar22);
+        (**(code **)(this->_padding_ + 0x128))(this,entityData,iVar22,bVar6 | uVar21);
       }
     }
-    pWVar16 = local_298;
-    iVar10 = BG_ProjectileActivateDist(local_298,peVar15->inAltWeaponMode);
-    if ((0 < iVar10) && (*(int *)&(peVar15->lerp).pos == 0)) {
-      pcVar24 = *(code **)(this->_padding_ + 0x128);
-      uVar7 = DirToByte(&ptVar27->normal);
-      (*pcVar24)(this,param_2,0x75,uVar7);
-      (**(code **)(this->_padding_ + 0x120))(this,param_2);
+    pWVar15 = local_298;
+    iVar10 = BG_ProjectileActivateDist(local_298,es->inAltWeaponMode);
+    if ((0 < iVar10) && (*(int *)&(es->lerp).pos == 0)) {
+      pcVar23 = *(code **)(this->_padding_ + 0x128);
+      uVar7 = DirToByte(&ptVar26->normal);
+      (*pcVar23)(this,entityData,0x75,uVar7);
+      (**(code **)(this->_padding_ + 0x120))(this,entityData);
     }
     bVar3 = false;
-    pvVar18 = local_248;
+    pvVar17 = local_248;
   }
   bVar8 = false;
   if (local_208 != 0) {
@@ -4847,15 +4853,15 @@ LAB_1402d8545:
   }
   local_2a0 = 0;
   if (bVar8 != false) {
-    (peVar15->lerp).u.coverWall.coverGrid[5] = local_27c & 0xffff;
-    (**(code **)(this->_padding_ + 0x1a0))(this,param_2,local_27c & 0xffff,local_29c);
+    (es->lerp).u.coverWall.coverGrid[5] = local_27c & 0xffff;
+    (**(code **)(this->_padding_ + 0x1a0))(this,entityData,local_27c & 0xffff,local_29c);
   }
-  lVar21 = (**(code **)(this->_padding_ + 0xa8))(this,local_27c & 0xffff);
-  if (lVar21 == 0) {
+  lVar20 = (**(code **)(this->_padding_ + 0xa8))(this,local_27c & 0xffff);
+  if (lVar20 == 0) {
     local_27c = 0x7ff;
   }
   local_29c = (float)(local_27c & 0xffff);
-  (**(code **)(this->_padding_ + 0x1c0))(this,param_2);
+  (**(code **)(this->_padding_ + 0x1c0))(this,entityData);
   if (!bVar3) {
     if (local_2a4._0_1_ != '\0') {
       (local_258->missile).flags = (local_258->missile).flags | 0x4000;
@@ -4863,24 +4869,24 @@ LAB_1402d8545:
     Sys_ProfEndNamedEvent();
     goto LAB_1402d913a;
   }
-  local_290 = BgEntityData::GetOwnerEntNum(param_2);
+  local_290 = BgEntityData::GetOwnerEntNum(entityData);
   iVar10 = local_26c;
   if (local_26c != 0) {
-    bVar3 = BG_IsChargeShotWeapon(pWVar16,peVar15->inAltWeaponMode);
+    bVar3 = BG_IsChargeShotWeapon(pWVar15,es->inAltWeaponMode);
     if ((bVar3) && (((local_258->missile).flags & 0x1000U) != 0)) {
-      fVar28 = BG_WeaponCharge_GetFireAtMaxDamageMultiplier(pWVar16,peVar15->inAltWeaponMode);
-      local_26c = (int)(fVar28 * (float)iVar10);
+      fVar27 = BG_WeaponCharge_GetFireAtMaxDamageMultiplier(pWVar15,es->inAltWeaponMode);
+      local_26c = (int)(fVar27 * (float)iVar10);
     }
-    pcVar24 = *(code **)(this->_padding_ + 0x168);
-    pvVar20 = BgEntityData::GetOrigin(param_2);
-    (*pcVar24)(this,local_290,1,pvVar20);
+    pcVar23 = *(code **)(this->_padding_ + 0x168);
+    pvVar19 = BgEntityData::GetOrigin(entityData);
+    (*pcVar23)(this,local_290,1,pvVar19);
   }
   pdVar2 = DCONST_DVARFLT_bg_missileWaterMaxDepth;
   bVar3 = true;
   if (bVar4) {
-    local_1d8.v[0] = pvVar18->v[0];
-    local_1d8.v[1] = pvVar18->v[1];
-    local_1d8.v[2] = pvVar18->v[2];
+    local_1d8.v[0] = pvVar17->v[0];
+    local_1d8.v[1] = pvVar17->v[1];
+    local_1d8.v[2] = pvVar17->v[2];
     if (DCONST_DVARFLT_bg_missileWaterMaxDepth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4888,115 +4894,115 @@ LAB_1402d8545:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileWaterMaxDepth);
     local_1d8.v[2] = local_1d8.v[2] + (pdVar2->current).value;
-    sVar1 = peVar15->number;
+    sVar1 = es->number;
     PVar12 = (**(code **)(this->_padding_ + 0x18))(this);
     PhysicsQuery_LegacyTrace
-              (PVar12,&local_178,&local_1d8,pvVar18,&bounds_origin,(int)sVar1,1,0x20,0,(uchar *)0x0,
+              (PVar12,&local_178,&local_1d8,pvVar17,&bounds_origin,(int)sVar1,1,0x20,0,(uchar *)0x0,
                All);
-    if ((local_178.startsolid != false) || (auVar36._0_4_ <= local_178.fraction)) {
+    if ((local_178.startsolid != false) || (auVar35._0_4_ <= local_178.fraction)) {
       bVar3 = false;
     }
     else {
       local_1a8.v[0] = local_178.normal.v[0];
       local_1a8.v[1] = local_178.normal.v[1];
       local_1a8.v[2] = local_178.normal.v[2];
-      local_1b8.v[0] = (pvVar18->v[0] - local_1d8.v[0]) * local_178.fraction + local_1d8.v[0];
-      local_1b8.v[1] = (pvVar18->v[1] - local_1d8.v[1]) * local_178.fraction + local_1d8.v[1];
-      local_1b8.v[2] = (pvVar18->v[2] - local_1d8.v[2]) * local_178.fraction + local_1d8.v[2];
+      local_1b8.v[0] = (pvVar17->v[0] - local_1d8.v[0]) * local_178.fraction + local_1d8.v[0];
+      local_1b8.v[1] = (pvVar17->v[1] - local_1d8.v[1]) * local_178.fraction + local_1d8.v[1];
+      local_1b8.v[2] = (pvVar17->v[2] - local_1d8.v[2]) * local_178.fraction + local_1d8.v[2];
     }
   }
-  fVar28 = (float)BgEntityMissileComponentData::GetMissileTargetEnt
+  fVar27 = (float)BgEntityMissileComponentData::GetMissileTargetEnt
                             ((BgEntityMissileComponentData *)_local_1e8);
   if ((bVar4) && (bVar3)) {
-    pvVar20 = &local_1a8;
+    pvVar19 = &local_1a8;
   }
-  else if ((peVar15->eType == ET_MISSILE) &&
+  else if ((es->eType == ET_MISSILE) &&
           ((((local_260->guidedMissileType == MISSILE_GUIDANCE_JAVELIN &&
-             ((peVar15->lerp).u.anonymous.data[3] == 0)) &&
+             ((es->lerp).u.anonymous.data[3] == 0)) &&
             ((local_258->item[0].weapon.attachmentVariationIndices[5] & 2) != 0)) &&
-           ((fVar28 != 2.86846e-42 && (fVar28 == local_29c)))))) {
-    pvVar20 = &MY_STRAIGHTUPNORMAL;
+           ((fVar27 != 2.86846e-42 && (fVar27 == local_29c)))))) {
+    pvVar19 = &MY_STRAIGHTUPNORMAL;
   }
   else {
-    bVar8 = BG_ProjExplosionEffectForceNormalUp(pWVar16,peVar15->inAltWeaponMode);
+    bVar8 = BG_ProjExplosionEffectForceNormalUp(pWVar15,es->inAltWeaponMode);
     if (bVar8) {
-      pvVar20 = &MY_STRAIGHTUPNORMAL;
+      pvVar19 = &MY_STRAIGHTUPNORMAL;
     }
     else {
-      bVar8 = BG_ProjExplosionEffectInheritParentDirection(pWVar16,peVar15->inAltWeaponMode);
-      pvVar20 = local_240;
+      bVar8 = BG_ProjExplosionEffectInheritParentDirection(pWVar15,es->inAltWeaponMode);
+      pvVar19 = local_240;
       if (!bVar8) {
-        pvVar20 = &local_288->normal;
+        pvVar19 = &local_288->normal;
       }
     }
   }
-  BG_GetExplosionDamageRangeInfo(local_298,peVar15->inAltWeaponMode,&local_198);
-  fVar28 = (peVar15->lerp).pos.trDelta.v[0];
-  fVar32 = (peVar15->lerp).pos.trDelta.v[1];
-  fVar31 = (peVar15->lerp).pos.trDelta.v[2];
+  BG_GetExplosionDamageRangeInfo(local_298,es->inAltWeaponMode,&local_198);
+  fVar27 = (es->lerp).pos.trDelta.v[0];
+  fVar31 = (es->lerp).pos.trDelta.v[1];
+  fVar30 = (es->lerp).pos.trDelta.v[2];
   if ((bVar4) && (bVar3)) {
-    (**(code **)(this->_padding_ + 0x138))(this,param_2,&local_1b8,0x7fe);
-    pvVar25 = &local_1b8;
+    (**(code **)(this->_padding_ + 0x138))(this,entityData,&local_1b8,0x7fe);
+    pvVar24 = &local_1b8;
   }
   else {
-    (**(code **)(this->_padding_ + 0x138))(this,param_2,pvVar18,(undefined2)local_27c);
-    pvVar25 = pvVar18;
+    (**(code **)(this->_padding_ + 0x138))(this,entityData,pvVar17,(undefined2)local_27c);
+    pvVar24 = pvVar17;
   }
-  (**(code **)(this->_padding_ + 0x268))(this,param_2,pvVar25,1);
+  (**(code **)(this->_padding_ + 0x268))(this,entityData,pvVar24,1);
   if ((bVar4) && (!bVar3)) {
-    pcVar24 = *(code **)(this->_padding_ + 0x128);
-    uVar7 = DirToByte(pvVar20);
-    uVar26 = 0x76;
+    pcVar23 = *(code **)(this->_padding_ + 0x128);
+    uVar7 = DirToByte(pvVar19);
+    uVar25 = 0x76;
     goto LAB_1402d8b7e;
   }
   if ((local_268 == WEAPPROJEXP_GRENADE) || (local_268 == WEAPPROJEXP_HEAVY)) {
-    pcVar24 = *(code **)(this->_padding_ + 0x130);
-    DirToByte(pvVar20);
-    (*pcVar24)(this,param_2,local_288,0x6d);
+    pcVar23 = *(code **)(this->_padding_ + 0x130);
+    DirToByte(pvVar19);
+    (*pcVar23)(this,entityData,local_288,0x6d);
 LAB_1402d8c15:
-    pWVar16 = local_298;
-    (**(code **)(this->_padding_ + 400))(this,pvVar18,local_198.outerRadius,local_290);
+    pWVar15 = local_298;
+    (**(code **)(this->_padding_ + 400))(this,pvVar17,local_198.outerRadius,local_290);
   }
   else {
     if (local_268 == WEAPPROJEXP_ROCKET) {
-      pcVar24 = *(code **)(this->_padding_ + 0x130);
-      DirToByte(pvVar20);
-      (*pcVar24)(this,param_2,local_288,0x71);
+      pcVar23 = *(code **)(this->_padding_ + 0x130);
+      DirToByte(pvVar19);
+      (*pcVar23)(this,entityData,local_288,0x71);
       goto LAB_1402d8c15;
     }
     if (local_268 == WEAPPROJEXP_NONE) {
-      pcVar24 = *(code **)(this->_padding_ + 0x128);
-      uVar7 = DirToByte(pvVar20);
-      (*pcVar24)(this,param_2,0x74,uVar7);
+      pcVar23 = *(code **)(this->_padding_ + 0x128);
+      uVar7 = DirToByte(pvVar19);
+      (*pcVar23)(this,entityData,0x74,uVar7);
       goto LAB_1402d8c15;
     }
     if (local_268 == WEAPPROJEXP_FLASHBANG) {
-      pcVar24 = *(code **)(this->_padding_ + 0x128);
-      uVar7 = DirToByte(pvVar20);
-      uVar26 = 0x73;
+      pcVar23 = *(code **)(this->_padding_ + 0x128);
+      uVar7 = DirToByte(pvVar19);
+      uVar25 = 0x73;
 LAB_1402d8b7e:
-      (*pcVar24)(this,param_2,uVar26,uVar7);
-      pWVar16 = local_298;
+      (*pcVar23)(this,entityData,uVar25,uVar7);
+      pWVar15 = local_298;
     }
     else {
-      pWVar16 = local_298;
+      pWVar15 = local_298;
       if (local_268 == WEAPPROJEXP_DUD) {
-        bVar3 = JavelinProjectile(this,param_2,local_260);
-        pcVar24 = *(code **)(this->_padding_ + 0x128);
+        bVar3 = JavelinProjectile(this,entityData,local_260);
+        pcVar23 = *(code **)(this->_padding_ + 0x128);
         if (bVar3) {
-          auVar30 = ZEXT416((uint)SQRT(fVar32 * fVar32 + fVar28 * fVar28 + fVar31 * fVar31));
-          auVar33 = vcmpss_avx(auVar30,auVar35._0_16_,2);
-          auVar33 = vblendvps_avx(auVar30,auVar36._0_16_,auVar33);
-          fVar29 = auVar36._0_4_ / auVar33._0_4_;
-          fStack_1e4 = -(fVar29 * fVar32);
-          local_1e8 = -(fVar29 * fVar28);
-          local_1e0 = -(fVar29 * fVar31);
+          auVar29 = ZEXT416((uint)SQRT(fVar31 * fVar31 + fVar27 * fVar27 + fVar30 * fVar30));
+          auVar32 = vcmpss_avx(auVar29,auVar34._0_16_,2);
+          auVar32 = vblendvps_avx(auVar29,auVar35._0_16_,auVar32);
+          fVar28 = auVar35._0_4_ / auVar32._0_4_;
+          fStack_1e4 = -(fVar28 * fVar31);
+          local_1e8 = -(fVar28 * fVar27);
+          local_1e0 = -(fVar28 * fVar30);
           uVar7 = DirToByte((vec3_t *)&local_1e8);
-          uVar26 = 0x77;
+          uVar25 = 0x77;
         }
         else {
-          uVar7 = DirToByte(pvVar20);
-          uVar26 = 0x77;
+          uVar7 = DirToByte(pvVar19);
+          uVar25 = 0x77;
         }
         goto LAB_1402d8b7e;
       }
@@ -5008,22 +5014,22 @@ LAB_1402d8b7e:
   else {
     bVar6 = (byte)(local_288->surfaceFlags >> 0x13) & 0x3f;
   }
-  peVar15->surfType = bVar6;
-  (**(code **)(this->_padding_ + 0x1c8))(this,param_2);
-  (**(code **)(this->_padding_ + 0x120))(this,param_2);
+  es->surfType = bVar6;
+  (**(code **)(this->_padding_ + 0x1c8))(this,entityData);
+  (**(code **)(this->_padding_ + 0x120))(this,entityData);
   if (this->m_changeEntityTypeOnImpact != false) {
-    peVar15->eType = ET_FIRST;
+    es->eType = ET_FIRST;
   }
-  wVar11 = BG_GetWeaponType(pWVar16,peVar15->inAltWeaponMode);
+  wVar11 = BG_GetWeaponType(pWVar15,es->inAltWeaponMode);
   if ((wVar11 == WEAPTYPE_GRENADE) && (iVar10 = BG_ActorOrAgentSystemEnabled(), iVar10 != 0)) {
-    (**(code **)(this->_padding_ + 0x210))(this,param_2);
+    (**(code **)(this->_padding_ + 0x210))(this,entityData);
   }
-  this_00 = &peVar15->lerp;
+  this_00 = &es->lerp;
   (this_00->eFlags).m_flags[0] = (this_00->eFlags).m_flags[0] ^ 4;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
   ::SetFlagInternal(this_00,ACTIVE,0xc);
   pdVar2 = DCONST_DVARFLT_bg_missileExplosionLiftDistance;
-  fVar28 = auVar36._0_4_;
+  fVar27 = auVar35._0_4_;
   if (local_278 != 0) {
     if (local_260->bigExplosion != false) {
       if (DCONST_DVARFLT_bg_missileExplosionLiftDistance == (dvar_t *)0x0) {
@@ -5033,68 +5039,68 @@ LAB_1402d8b7e:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_missileExplosionLiftDistance);
-      fVar28 = (pdVar2->current).value;
+      fVar27 = (pdVar2->current).value;
     }
-    fVar32 = 0.5;
+    fVar31 = 0.5;
     if ((local_288->normal).v[1] <= 0.5) {
-      fVar28 = fVar28 * 2.0;
-      fStack_1e4 = fVar28 * (local_288->normal).v[1] + pvVar18->v[1];
-      local_1e8 = fVar28 * (local_288->normal).v[0] + pvVar18->v[0];
-      local_1e0 = fVar28 * (local_288->normal).v[2] + pvVar18->v[2];
+      fVar27 = fVar27 * 2.0;
+      fStack_1e4 = fVar27 * (local_288->normal).v[1] + pvVar17->v[1];
+      local_1e8 = fVar27 * (local_288->normal).v[0] + pvVar17->v[0];
+      local_1e0 = fVar27 * (local_288->normal).v[2] + pvVar17->v[2];
     }
     else {
-      local_1e0 = fVar28 * 2.0 + pvVar18->v[2];
-      _local_1e8 = *(undefined8 *)pvVar18;
+      local_1e0 = fVar27 * 2.0 + pvVar17->v[2];
+      _local_1e8 = *(undefined8 *)pvVar17;
     }
-    iVar10 = BgEntityData::GetClipMask(param_2);
-    sVar1 = peVar15->number;
+    iVar10 = BgEntityData::GetClipMask(entityData);
+    sVar1 = es->number;
     PVar12 = (**(code **)(this->_padding_ + 0x18))(this);
     PhysicsQuery_LegacyTrace
-              (PVar12,&local_118,pvVar18,(vec3_t *)&local_1e8,&bounds_origin,(int)sVar1,1,iVar10,0,
+              (PVar12,&local_118,pvVar17,(vec3_t *)&local_1e8,&bounds_origin,(int)sVar1,1,iVar10,0,
                (uchar *)0x0,All);
-    fVar32 = fVar32 * local_118.fraction;
-    pvVar18->v[0] = (local_1e8 - pvVar18->v[0]) * fVar32 + pvVar18->v[0];
-    pvVar18->v[1] = (fStack_1e4 - pvVar18->v[1]) * fVar32 + pvVar18->v[1];
-    pvVar18->v[2] = ((float)local_1e0 - pvVar18->v[2]) * fVar32 + pvVar18->v[2];
-    (**(code **)(this->_padding_ + 0x1d0))(this,param_2,local_29c,&local_1c8);
-    pWVar16 = local_298;
+    fVar31 = fVar31 * local_118.fraction;
+    pvVar17->v[0] = (local_1e8 - pvVar17->v[0]) * fVar31 + pvVar17->v[0];
+    pvVar17->v[1] = (fStack_1e4 - pvVar17->v[1]) * fVar31 + pvVar17->v[1];
+    pvVar17->v[2] = ((float)local_1e0 - pvVar17->v[2]) * fVar31 + pvVar17->v[2];
+    (**(code **)(this->_padding_ + 0x1d0))(this,entityData,local_29c,&local_1c8);
+    pWVar15 = local_298;
   }
-  iVar10 = BgEntityData::GetParentEntNum(param_2);
+  iVar10 = BgEntityData::GetParentEntNum(entityData);
   if ((local_278 != 0) && (iVar10 != 0x7ff)) {
-    if (fVar37 < local_198.outerRadius) {
-      auVar34._0_4_ = BG_DamageConeAngle(pWVar16,peVar15->inAltWeaponMode);
-      auVar34._4_60_ = extraout_var_01;
-      auVar35 = ZEXT1664(auVar34._0_16_);
-      (**(code **)(this->_padding_ + 0x148))(this,param_2);
-      auVar36._0_4_ = cosf(auVar35._0_4_ * 0.017453292);
-      auVar36._4_60_ = extraout_var_02;
-      auVar33 = vcmpss_avx(SUB6416(ZEXT464(0x43340000),0),auVar35._0_16_,2);
-      vblendvps_avx(auVar36._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar33);
-      (**(code **)(this->_padding_ + 0x198))(this,pvVar18,(int)peVar15->number,iVar10);
+    if (fVar36 < local_198.outerRadius) {
+      auVar33._0_4_ = BG_DamageConeAngle(pWVar15,es->inAltWeaponMode);
+      auVar33._4_60_ = extraout_var_01;
+      auVar34 = ZEXT1664(auVar33._0_16_);
+      (**(code **)(this->_padding_ + 0x148))(this,entityData);
+      auVar35._0_4_ = cosf(auVar34._0_4_ * 0.017453292);
+      auVar35._4_60_ = extraout_var_02;
+      auVar32 = vcmpss_avx(SUB6416(ZEXT464(0x43340000),0),auVar34._0_16_,2);
+      vblendvps_avx(auVar35._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar32);
+      (**(code **)(this->_padding_ + 0x198))(this,pvVar17,(int)es->number,iVar10);
     }
-    (**(code **)(this->_padding_ + 0x1b8))(this,iVar10,local_298,pvVar18);
+    (**(code **)(this->_padding_ + 0x1b8))(this,iVar10,local_298,pvVar17);
   }
-  pcVar24 = *(code **)(this->_padding_ + 600);
-  pvVar18 = BgEntityData::GetOrigin(param_2);
-  (*pcVar24)(this,pvVar18);
-  Trajectory_GetTrBase(&(peVar15->lerp).pos,&local_200);
+  pcVar23 = *(code **)(this->_padding_ + 600);
+  pvVar17 = BgEntityData::GetOrigin(entityData);
+  (*pcVar23)(this,pvVar17);
+  Trajectory_GetTrBase(&(es->lerp).pos,&local_200);
   (**(code **)(this->_padding_ + 600))(this,&local_200);
-  Trajectory_SetTrBase(&(peVar15->lerp).pos,&local_200);
-  (**(code **)(this->_padding_ + 0xe0))(this,(int)peVar15->number);
+  Trajectory_SetTrBase(&(es->lerp).pos,&local_200);
+  (**(code **)(this->_padding_ + 0xe0))(this,(int)es->number);
   if (local_2a4._0_1_ != '\0') {
     (local_258->missile).flags = (local_258->missile).flags | 0x4000;
   }
   Sys_ProfEndNamedEvent();
-  pvVar18 = &local_200;
-  for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-    *(undefined1 *)pvVar18 = 0;
-    pvVar18 = (vec3_t *)((longlong)pvVar18 + 1);
+  pvVar17 = &local_200;
+  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
+    *(undefined1 *)pvVar17 = 0;
+    pvVar17 = (vec3_t *)((longlong)pvVar17 + 1);
   }
 LAB_1402d913a:
-  pvVar18 = &local_228;
-  for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-    *(undefined1 *)pvVar18 = 0;
-    pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+  pvVar17 = &local_228;
+  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
+    *(undefined1 *)pvVar17 = 0;
+    pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
   }
   return;
 }
@@ -5107,25 +5113,25 @@ LAB_1402d913a:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::GrenadeDud(BgMissile *this,BgEntityData *param_1,Weapon *param_2,bool param_3)
+BgMissile::GrenadeDud(BgMissile *this,BgEntityData *entityData,Weapon *weapon,bool isAlternate)
 
 {
   bool bVar1;
   int iVar2;
   BgEntityComponents *pBVar3;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xa90,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar3 = BgEntityData::GetComponents(param_1);
+  pBVar3 = BgEntityData::GetComponents(entityData);
   if (pBVar3 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xa93,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  iVar2 = BG_ProjectileActivateDist(param_2,param_3);
+  iVar2 = BG_ProjectileActivateDist(weapon,isAlternate);
   if ((iVar2 < 1) || ((float)iVar2 <= (pBVar3->missile).travelDist)) {
     bVar1 = false;
   }
@@ -5158,26 +5164,27 @@ BgMissile::GrenadeDud(BgMissile *this,BgEntityData *param_1,Weapon *param_2,bool
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::JavelinDud(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,WeaponDef *param_3)
+BgMissile::JavelinDud
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,WeaponDef *weapDef)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   BgEntityComponents *pBVar3;
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaa3,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar3 = BgEntityData::GetComponents(param_2);
+  pBVar3 = BgEntityData::GetComponents(entityData);
   pdVar1 = DCONST_DVARBOOL_bg_missileJavDuds;
   if (pBVar3 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaa6,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  if (param_3 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaa8,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
@@ -5185,8 +5192,8 @@ BgMissile::JavelinDud(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2
   if (DCONST_DVARBOOL_bg_missileJavDuds != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_missileJavDuds);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = JavelinProjectile(this,param_2,param_3), bVar2)) {
-      bVar2 = IsGrenade(this,param_1,param_2);
+       (bVar2 = JavelinProjectile(this,entityData,weapDef), bVar2)) {
+      bVar2 = IsGrenade(this,weaponMap,entityData);
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xaaf,
@@ -5225,28 +5232,28 @@ BgMissile::JavelinDud(BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-BgMissile::JavelinProjectile(BgMissile *this,BgEntityData *param_1,WeaponDef *param_2)
+BgMissile::JavelinProjectile(BgMissile *this,BgEntityData *entityData,WeaponDef *weapDef)
 
 {
   entityState_t *peVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xab9,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar1 = BgEntityData::GetEntityState(param_1);
+  peVar1 = BgEntityData::GetEntityState(entityData);
   if (peVar1 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xabc,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xabe,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if ((peVar1->eType == ET_MISSILE) && (param_2->guidedMissileType == MISSILE_GUIDANCE_JAVELIN)) {
+  if ((peVar1->eType == ET_MISSILE) && (weapDef->guidedMissileType == MISSILE_GUIDANCE_JAVELIN)) {
     return true;
   }
   return false;
@@ -5280,22 +5287,23 @@ BgMissile::JavelinProjectile(BgMissile *this,BgEntityData *param_1,WeaponDef *pa
 
 int __thiscall
 BgMissile::CheckCrumpleMissile
-          (BgMissile *this,BgWeaponMap *param_1,WeaponDef *param_2,BgEntityData *param_3,int param_4
-          ,int param_5,int param_6,vec3_t *param_7,trace_t *param_8)
+          (BgMissile *this,BgWeaponMap *weaponMap,WeaponDef *weapDef,BgEntityData *entityData,
+          int lastSimulationTime,int simulationTime,int timeDeltaMsec,vec3_t *originAtSimStart,
+          trace_t *trace)
 
 {
-  bool bVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  bool bVar4;
-  weapType_t wVar5;
-  entityState_t *peVar6;
-  Weapon *pWVar7;
-  undefined1 auVar8 [16];
+  bool isAlternate;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  bool bVar3;
+  weapType_t wVar4;
+  entityState_t *es;
+  Weapon *r_weapon;
+  undefined1 auVar5 [16];
+  float fVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
   undefined1 auStackY_f8 [32];
   float local_b8;
   float local_b4;
@@ -5310,92 +5318,92 @@ BgMissile::CheckCrumpleMissile
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_3 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xacf,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  if (param_2 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xad0,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  peVar6 = BgEntityData::GetEntityState(param_3);
-  if (peVar6 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xad3,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_8 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xad5,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  pWVar7 = BG_GetWeaponForEntity(param_1,peVar6);
-  if (pWVar7->weaponIdx == 0) {
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  if (r_weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xad8,
                        ASSERT_TYPE_ASSERT,"(weapon.weaponIdx != 0)","%s");
   }
-  bVar1 = peVar6->inAltWeaponMode;
-  bVar4 = BG_DisableProjectileCrumpleCheck(pWVar7,bVar1);
-  if ((!bVar4) && (wVar5 = BG_GetWeaponType(pWVar7,bVar1), wVar5 == WEAPTYPE_PROJECTILE)) {
-    if (param_8->surfaceFlags == 0x380000) {
+  isAlternate = es->inAltWeaponMode;
+  bVar3 = BG_DisableProjectileCrumpleCheck(r_weapon,isAlternate);
+  if ((!bVar3) && (wVar4 = BG_GetWeaponType(r_weapon,isAlternate), wVar4 == WEAPTYPE_PROJECTILE)) {
+    if (trace->surfaceFlags == 0x380000) {
       return 1;
     }
     CalculateMissileVelocity
-              (this,param_1,param_3,param_7,
-               (int)((float)(param_5 - param_4) * param_8->fraction) + param_4,param_8->fraction,
-               param_6,&local_a8);
-    pdVar3 = DCONST_DVARBOOL_bg_missileCrumpleDebugDraw;
+              (this,weaponMap,entityData,originAtSimStart,
+               (int)((float)(simulationTime - lastSimulationTime) * trace->fraction) +
+               lastSimulationTime,trace->fraction,timeDeltaMsec,&local_a8);
+    pdVar2 = DCONST_DVARBOOL_bg_missileCrumpleDebugDraw;
     if (DCONST_DVARBOOL_bg_missileCrumpleDebugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_missileCrumpleDebugDraw);
-    if ((pdVar3->current).enabled != false) {
-      local_b8 = (param_8->position).v[0];
-      local_b4 = (param_8->position).v[1];
-      local_b0 = (param_8->position).v[2];
-      local_98 = DEBUG_LINE_LENGTH * (param_8->normal).v[0] + local_b8;
-      local_94 = DEBUG_LINE_LENGTH * (param_8->normal).v[1] + local_b4;
-      local_90 = DEBUG_LINE_LENGTH * (param_8->normal).v[2] + local_b0;
-      (**(code **)(this->_padding_ + 0x60))(this,param_3,&local_b8,&local_98);
-      fVar10 = -local_a8.v[0];
-      fVar11 = -local_a8.v[1];
-      fVar12 = -local_a8.v[2];
-      auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12));
-      auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar9 = 1.0 / auVar2._0_4_;
-      local_88 = fVar10 * fVar9 * DEBUG_LINE_LENGTH + local_b8;
-      local_84 = fVar11 * fVar9 * DEBUG_LINE_LENGTH + local_b4;
-      local_80 = fVar12 * fVar9 * DEBUG_LINE_LENGTH + local_b0;
-      (**(code **)(this->_padding_ + 0x60))(this,param_3,&local_b8,&local_88);
+    if ((pdVar2->current).enabled != false) {
+      local_b8 = (trace->position).v[0];
+      local_b4 = (trace->position).v[1];
+      local_b0 = (trace->position).v[2];
+      local_98 = DEBUG_LINE_LENGTH * (trace->normal).v[0] + local_b8;
+      local_94 = DEBUG_LINE_LENGTH * (trace->normal).v[1] + local_b4;
+      local_90 = DEBUG_LINE_LENGTH * (trace->normal).v[2] + local_b0;
+      (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_b8,&local_98);
+      fVar7 = -local_a8.v[0];
+      fVar8 = -local_a8.v[1];
+      fVar9 = -local_a8.v[2];
+      auVar5 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9));
+      auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar6 = 1.0 / auVar1._0_4_;
+      local_88 = fVar7 * fVar6 * DEBUG_LINE_LENGTH + local_b8;
+      local_84 = fVar8 * fVar6 * DEBUG_LINE_LENGTH + local_b4;
+      local_80 = fVar9 * fVar6 * DEBUG_LINE_LENGTH + local_b0;
+      (**(code **)(this->_padding_ + 0x60))(this,entityData,&local_b8,&local_88);
     }
-    fVar9 = SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
+    fVar6 = SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
                  local_a8.v[2] * local_a8.v[2]);
-    if (param_2->enableMissileRicochet == false) {
-      fVar10 = 500.0;
+    if (weapDef->enableMissileRicochet == false) {
+      fVar7 = 500.0;
     }
     else {
-      if (fVar9 <= 1e-06) {
+      if (fVar6 <= 1e-06) {
         return 1;
       }
-      fVar10 = param_2->missileCrumpleMinSpeed;
+      fVar7 = weapDef->missileCrumpleMinSpeed;
     }
-    if (fVar10 <= fVar9) {
-      fVar9 = -1.0 / fVar9;
-      fVar10 = local_a8.v[1] * fVar9 * (param_8->normal).v[1] +
-               local_a8.v[0] * fVar9 * (param_8->normal).v[0];
-      fVar9 = local_a8.v[2] * fVar9 * (param_8->normal).v[2];
-      if (param_2->enableMissileRicochet == false) {
-        return (uint)(0.707 < fVar10 + fVar9);
+    if (fVar7 <= fVar6) {
+      fVar6 = -1.0 / fVar6;
+      fVar7 = local_a8.v[1] * fVar6 * (trace->normal).v[1] +
+              local_a8.v[0] * fVar6 * (trace->normal).v[0];
+      fVar6 = local_a8.v[2] * fVar6 * (trace->normal).v[2];
+      if (weapDef->enableMissileRicochet == false) {
+        return (uint)(0.707 < fVar7 + fVar6);
       }
-      fVar10 = fVar10 + fVar9;
-      fVar9 = cosf(param_2->missileRicochetMinAngleOfIncidence * 0.017453292);
-      return (uint)(fVar9 < fVar10);
+      fVar7 = fVar7 + fVar6;
+      fVar6 = cosf(weapDef->missileRicochetMinAngleOfIncidence * 0.017453292);
+      return (uint)(fVar6 < fVar7);
     }
   }
   return 0;
@@ -5409,26 +5417,27 @@ BgMissile::CheckCrumpleMissile
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-BgMissile::SetMissileLastHitCharacter(BgMissile *this,BgEntityData *param_1,int param_2)
+BgMissile::SetMissileLastHitCharacter
+          (BgMissile *this,BgEntityData *entityData,int lastHitCharacterEntNum)
 
 {
   BgEntityComponents *pBVar1;
   int iVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb24,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_1);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb27,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
   iVar2 = 0;
-  if (param_2 < 0x800) {
-    iVar2 = param_2 + 1;
+  if (lastHitCharacterEntNum < 0x800) {
+    iVar2 = lastHitCharacterEntNum + 1;
   }
   (pBVar1->missile).lastHitCharacter = iVar2;
   return;
@@ -5443,76 +5452,76 @@ BgMissile::SetMissileLastHitCharacter(BgMissile *this,BgEntityData *param_1,int 
 
 void __thiscall
 BgMissile::CalculateMissileVelocity
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,vec3_t *param_3,int param_4,
-          float param_5,int param_6,vec3_t *param_7)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,vec3_t *originAtSimStart,
+          int hitTime,float hitFraction,int timeDeltaMsec,vec3_t *outVelocity)
 
 {
   undefined1 auVar1 [16];
-  entityState_t *peVar2;
-  vec3_t *pvVar3;
-  Weapon *pWVar4;
+  entityState_t *es;
+  vec3_t *pvVar2;
+  Weapon *r_weapon;
+  float fVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
+  undefined1 auVar7 [16];
   float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
-  undefined1 auVar11 [64];
+  undefined1 auVar9 [64];
   uint local_88 [20];
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb32,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar2 = BgEntityData::GetEntityState(param_2);
-  if (peVar2 != (entityState_t *)0x0) {
-    if (*(int *)&(peVar2->lerp).pos == 1) {
-      pvVar3 = BgEntityData::GetOrigin(param_2);
-      auVar11 = ZEXT464(0x3f800000);
-      fVar8 = pvVar3->v[0] - param_3->v[0];
-      fVar6 = pvVar3->v[2] - param_3->v[2];
-      fVar7 = pvVar3->v[1] - param_3->v[1];
-      auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
-      fVar5 = auVar1._0_4_ * 0.001 * param_5;
-      if (1e-06 < fVar5) {
-        fVar5 = 1.0 / fVar5;
-        fVar6 = fVar6 * fVar5;
-        fVar7 = fVar7 * fVar5;
-        fVar8 = fVar8 * fVar5;
+  es = BgEntityData::GetEntityState(entityData);
+  if (es != (entityState_t *)0x0) {
+    if (*(int *)&(es->lerp).pos == 1) {
+      pvVar2 = BgEntityData::GetOrigin(entityData);
+      auVar9 = ZEXT464(0x3f800000);
+      fVar6 = pvVar2->v[0] - originAtSimStart->v[0];
+      fVar4 = pvVar2->v[2] - originAtSimStart->v[2];
+      fVar5 = pvVar2->v[1] - originAtSimStart->v[1];
+      auVar1 = vcvtdq2ps_avx(ZEXT416((uint)timeDeltaMsec));
+      fVar3 = auVar1._0_4_ * 0.001 * hitFraction;
+      if (1e-06 < fVar3) {
+        fVar3 = 1.0 / fVar3;
+        fVar4 = fVar4 * fVar3;
+        fVar5 = fVar5 * fVar3;
+        fVar6 = fVar6 * fVar3;
       }
-      param_7->v[0] = fVar8;
-      param_7->v[1] = fVar7;
-      param_7->v[2] = fVar6;
-      pWVar4 = BG_GetWeaponForEntity(param_1,peVar2);
-      if (pWVar4->weaponIdx == 0) {
+      outVelocity->v[0] = fVar6;
+      outVelocity->v[1] = fVar5;
+      outVelocity->v[2] = fVar4;
+      r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+      if (r_weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb48,
                            ASSERT_TYPE_ASSERT,"(weapon.weaponIdx != 0)","%s");
       }
-      fVar5 = param_7->v[1];
-      fVar6 = param_7->v[0];
-      fVar7 = param_7->v[2];
+      fVar3 = outVelocity->v[1];
+      fVar4 = outVelocity->v[0];
+      fVar5 = outVelocity->v[2];
       local_88[0] = 0;
       local_88[1] = 0;
-      BG_GetProjectileSpeed(pWVar4,peVar2->inAltWeaponMode,(int *)local_88,(int *)(local_88 + 1));
-      if ((float)(int)(local_88[0] * local_88[0]) < fVar5 * fVar5 + fVar6 * fVar6 + fVar7 * fVar7) {
-        fVar5 = param_7->v[1];
-        fVar6 = param_7->v[0];
-        fVar7 = param_7->v[2];
-        auVar9 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7));
-        auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-        auVar1 = vblendvps_avx(auVar9,auVar11._0_16_,auVar1);
-        fVar10 = auVar11._0_4_ / auVar1._0_4_;
+      BG_GetProjectileSpeed(r_weapon,es->inAltWeaponMode,(int *)local_88,(int *)(local_88 + 1));
+      if ((float)(int)(local_88[0] * local_88[0]) < fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5) {
+        fVar3 = outVelocity->v[1];
+        fVar4 = outVelocity->v[0];
+        fVar5 = outVelocity->v[2];
+        auVar7 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
+        auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+        auVar1 = vblendvps_avx(auVar7,auVar9._0_16_,auVar1);
+        fVar8 = auVar9._0_4_ / auVar1._0_4_;
         auVar1 = vcvtdq2ps_avx(ZEXT416(local_88[0]));
-        fVar8 = auVar1._0_4_;
-        param_7->v[0] = fVar6 * fVar10 * fVar8;
-        param_7->v[2] = fVar7 * fVar10 * fVar8;
-        param_7->v[1] = fVar5 * fVar10 * fVar8;
+        fVar6 = auVar1._0_4_;
+        outVelocity->v[0] = fVar4 * fVar8 * fVar6;
+        outVelocity->v[2] = fVar5 * fVar8 * fVar6;
+        outVelocity->v[1] = fVar3 * fVar8 * fVar6;
       }
     }
     else {
-      (**(code **)(this->_padding_ + 0x240))(this,param_2,param_4,param_7);
+      (**(code **)(this->_padding_ + 0x240))(this,entityData,hitTime,outVelocity);
     }
     return;
   }
@@ -5559,8 +5568,9 @@ BgMissile::CalculateMissileVelocity
 
 BounceMissileResult __thiscall
 BgMissile::BounceMissile
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4,
-          int param_5,vec3_t *param_6,trace_t *param_7,vec3_t *param_8)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int lastSimulationTime,
+          int simulationTime,int timeDeltaMsec,vec3_t *originAtSimStart,trace_t *trace,
+          vec3_t *endPos)
 
 {
   uint uVar1;
@@ -5570,37 +5580,37 @@ BgMissile::BounceMissile
   char cVar5;
   bool bVar6;
   ushort uVar7;
-  Physics_WorldId PVar8;
+  Physics_WorldId worldId;
+  int iVar8;
   int iVar9;
   int iVar10;
-  int iVar11;
-  WeapStickinessType WVar12;
-  BounceMissileResult BVar13;
-  entityState_t *peVar14;
-  BgEntityComponents *pBVar15;
-  vec3_t *pvVar16;
-  Bounds *pBVar17;
+  WeapStickinessType WVar11;
+  BounceMissileResult BVar12;
+  entityState_t *peVar13;
+  BgEntityComponents *pBVar14;
+  vec3_t *pvVar15;
+  Bounds *pBVar16;
+  vec3_t *pvVar17;
   vec3_t *pvVar18;
-  vec3_t *pvVar19;
-  char *pcVar20;
-  trace_t *ptVar21;
-  Weapon *pWVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
+  char *pcVar19;
+  trace_t *trace_00;
+  Weapon *weapon;
+  float fVar20;
+  float fVar21;
+  float fVar22;
   undefined1 extraout_var [60];
-  float fVar26;
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
-  float fVar30;
-  undefined4 uVar31;
-  undefined4 uVar32;
-  undefined1 auVar33 [64];
-  undefined1 auVar34 [16];
-  undefined4 uVar36;
-  float fVar37;
-  float fVar38;
+  float fVar23;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
+  float fVar27;
+  undefined4 uVar28;
+  undefined4 uVar29;
+  undefined1 auVar30 [64];
+  undefined1 auVar31 [16];
+  undefined4 uVar33;
+  float fVar34;
+  float fVar35;
   undefined1 auStackY_2f8 [32];
   bool local_2a7;
   BounceMissileResult local_2a4;
@@ -5629,72 +5639,73 @@ BgMissile::BounceMissile
   trace_t local_1a8;
   trace_t local_148;
   ulonglong local_e8;
-  undefined1 auVar35 [64];
+  undefined1 auVar32 [64];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  local_280 = param_7;
-  local_268 = param_1;
+  local_280 = trace;
+  local_268 = weaponMap;
   Sys_ProfBeginNamedEvent(0xffff0000,"BounceMissile");
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb78,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar14 = BgEntityData::GetEntityState(param_2);
-  local_260 = peVar14;
-  if (peVar14 == (entityState_t *)0x0) {
+  peVar13 = BgEntityData::GetEntityState(entityData);
+  local_260 = peVar13;
+  if (peVar13 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb7b,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pBVar15 = BgEntityData::GetComponents(param_2);
-  local_240 = pBVar15;
-  if (pBVar15 == (BgEntityComponents *)0x0) {
+  pBVar14 = BgEntityData::GetComponents(entityData);
+  local_240 = pBVar14;
+  if (pBVar14 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb7e,
                        ASSERT_TYPE_ASSERT,"(components)","%s");
   }
-  local_250 = BgEntityData::GetFlags(param_2);
+  local_250 = BgEntityData::GetFlags(entityData);
   if (local_250 ==
       (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb81,
                        ASSERT_TYPE_ASSERT,"(entFlags)","%s");
   }
-  if (param_7 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb83,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  local_290 = BG_GetWeaponForEntity(param_1,peVar14);
+  local_290 = BG_GetWeaponForEntity(weaponMap,peVar13);
   if (local_290->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb86,
                        ASSERT_TYPE_ASSERT,"(weapon.weaponIdx != 0)","%s");
   }
-  bVar6 = peVar14->inAltWeaponMode;
+  bVar6 = peVar13->inAltWeaponMode;
   local_270 = BG_WeaponDef(local_290,bVar6);
   if (local_270 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xb8b,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  pvVar16 = BgEntityData::GetOrigin(param_2);
-  PVar8 = (**(code **)(this->_padding_ + 0x18))(this);
-  local_278 = PhysicsQuery_LegacyGetPointContents(PVar8,pvVar16,-1,0x20);
-  local_288 = (dvar_t *)
-              (CONCAT44(local_288._4_4_,param_7->surfaceFlags >> 0x13) & 0xffffffff0000003f);
-  fVar38 = (float)(param_4 - param_3);
+  pvVar15 = BgEntityData::GetOrigin(entityData);
+  worldId = (**(code **)(this->_padding_ + 0x18))(this);
+  local_278 = PhysicsQuery_LegacyGetPointContents(worldId,pvVar15,-1,0x20);
+  local_288 = (dvar_t *)(CONCAT44(local_288._4_4_,trace->surfaceFlags >> 0x13) & 0xffffffff0000003f)
+  ;
+  fVar35 = (float)(simulationTime - lastSimulationTime);
   CalculateMissileVelocity
-            (this,local_268,param_2,param_6,(int)(fVar38 * param_7->fraction) + param_3,
-             param_7->fraction,param_5,&local_238);
-  pvVar16 = &param_7->normal;
-  pvVar18 = &(peVar14->lerp).pos.trDelta;
+            (this,local_268,entityData,originAtSimStart,
+             (int)(fVar35 * trace->fraction) + lastSimulationTime,trace->fraction,timeDeltaMsec,
+             &local_238);
+  pvVar15 = &trace->normal;
+  pvVar17 = &(peVar13->lerp).pos.trDelta;
   local_298 = DCONST_DVARBOOL_bg_grenadeRollingEnabled;
-  fVar25 = local_238.v[0] * pvVar16->v[0] + local_238.v[1] * (param_7->normal).v[1] +
-           local_238.v[2] * (param_7->normal).v[2];
-  local_258 = pvVar16;
-  local_248 = pvVar18;
+  fVar22 = local_238.v[0] * pvVar15->v[0] + local_238.v[1] * (trace->normal).v[1] +
+           local_238.v[2] * (trace->normal).v[2];
+  local_258 = pvVar15;
+  local_248 = pvVar17;
   if (DCONST_DVARBOOL_bg_grenadeRollingEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5708,17 +5719,17 @@ BgMissile::BounceMissile
     bVar4 = true;
   }
   if (bVar4) {
-    fVar26 = -fVar25;
+    fVar23 = -fVar22;
   }
   else {
-    fVar26 = fVar25 * -2.0;
+    fVar23 = fVar22 * -2.0;
   }
-  pvVar18->v[0] = fVar26 * pvVar16->v[0] + local_238.v[0];
-  (peVar14->lerp).pos.trDelta.v[1] = fVar26 * (param_7->normal).v[1] + local_238.v[1];
-  (peVar14->lerp).pos.trDelta.v[2] = fVar26 * (param_7->normal).v[2] + local_238.v[2];
-  if (((((uint)pvVar18->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(peVar14->lerp).pos.trDelta.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(peVar14->lerp).pos.trDelta.v[2] & 0x7f800000) == 0x7f800000)) {
+  pvVar17->v[0] = fVar23 * pvVar15->v[0] + local_238.v[0];
+  (peVar13->lerp).pos.trDelta.v[1] = fVar23 * (trace->normal).v[1] + local_238.v[1];
+  (peVar13->lerp).pos.trDelta.v[2] = fVar23 * (trace->normal).v[2] + local_238.v[2];
+  if (((((uint)pvVar17->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(peVar13->lerp).pos.trDelta.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(peVar13->lerp).pos.trDelta.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xc7d,
                        ASSERT_TYPE_SANITY,
@@ -5726,96 +5737,97 @@ BgMissile::BounceMissile
                        ,"%s");
   }
   bVar4 = BG_WeaponSticksToWalls(local_290,bVar6);
-  fVar26 = 0.7;
-  if ((bVar4) || (0.7 < (param_7->normal).v[2])) {
-    uVar7 = Trace_GetEntityHitId(param_7);
-    peVar14->groundEntityNum = uVar7;
+  fVar23 = 0.7;
+  if ((bVar4) || (0.7 < (trace->normal).v[2])) {
+    uVar7 = Trace_GetEntityHitId(trace);
+    peVar13->groundEntityNum = uVar7;
     (**(code **)(this->_padding_ + 0x110))(this,(int)(short)uVar7,0x15);
   }
-  fVar37 = 25.0;
+  fVar34 = 25.0;
   local_2a7 = false;
-  auVar34._0_12_ = ZEXT812(0);
-  auVar34._12_4_ = 0;
-  auVar35 = ZEXT1664(auVar34);
+  auVar31._0_12_ = ZEXT812(0);
+  auVar31._12_4_ = 0;
+  auVar32 = ZEXT1664(auVar31);
   if ((local_250->m_flags[0] >> 0x12 & 1) == 0) {
 LAB_1402cdeef:
-    fVar25 = pvVar16->v[0] * 0.1;
-    fVar38 = pvVar16->v[1] * 0.1;
-    auVar27 = vcmpss_avx(auVar34,ZEXT416((uint)(pvVar16->v[2] * 0.1)),1);
-    auVar34 = vblendvps_avx(ZEXT416((uint)(pvVar16->v[2] * 0.1)),auVar34,auVar27);
-    auVar35 = ZEXT1664(auVar34);
-    pvVar16 = BgEntityData::GetOrigin(param_2);
-    local_208.v[0] = fVar25 + pvVar16->v[0];
-    local_208.v[1] = fVar38 + pvVar16->v[1];
-    local_208.v[2] = auVar35._0_4_ + pvVar16->v[2];
-    iVar9 = GetLastHitCharacter(this,param_2);
-    bVar6 = BG_WeaponRadiusDamageDetailTrace(local_290,peVar14->inAltWeaponMode);
-    iVar10 = BgEntityData::GetClipMask(param_2);
-    iVar11 = BgEntityData::GetOwnerEntNum(param_2);
-    pBVar17 = BgEntityData::GetBox(param_2);
-    pvVar16 = BgEntityData::GetOrigin(param_2);
-    MissileTrace(this,param_2,&local_148,pvVar16,&local_208,pBVar17,iVar11,iVar9,iVar10,bVar6);
-    pvVar16 = BgEntityData::GetOrigin(param_2);
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    pvVar16->v[0] = (local_208.v[0] - pvVar18->v[0]) * local_148.fraction + pvVar18->v[0];
-    pvVar16->v[1] = (local_208.v[1] - pvVar18->v[1]) * local_148.fraction + pvVar18->v[1];
-    pvVar16->v[2] = (local_208.v[2] - pvVar18->v[2]) * local_148.fraction + pvVar18->v[2];
-    pvVar16 = BgEntityData::GetOrigin(param_2);
-    peVar14 = local_260;
-    Trajectory_SetTrBase(&(local_260->lerp).pos,pvVar16);
-    ptVar21 = local_280;
-    (peVar14->lerp).pos.trTime = param_4;
+    fVar22 = pvVar15->v[0] * 0.1;
+    fVar35 = pvVar15->v[1] * 0.1;
+    auVar24 = vcmpss_avx(auVar31,ZEXT416((uint)(pvVar15->v[2] * 0.1)),1);
+    auVar31 = vblendvps_avx(ZEXT416((uint)(pvVar15->v[2] * 0.1)),auVar31,auVar24);
+    auVar32 = ZEXT1664(auVar31);
+    pvVar15 = BgEntityData::GetOrigin(entityData);
+    local_208.v[0] = fVar22 + pvVar15->v[0];
+    local_208.v[1] = fVar35 + pvVar15->v[1];
+    local_208.v[2] = auVar32._0_4_ + pvVar15->v[2];
+    iVar8 = GetLastHitCharacter(this,entityData);
+    bVar6 = BG_WeaponRadiusDamageDetailTrace(local_290,peVar13->inAltWeaponMode);
+    iVar9 = BgEntityData::GetClipMask(entityData);
+    iVar10 = BgEntityData::GetOwnerEntNum(entityData);
+    pBVar16 = BgEntityData::GetBox(entityData);
+    pvVar15 = BgEntityData::GetOrigin(entityData);
+    MissileTrace(this,entityData,&local_148,pvVar15,&local_208,pBVar16,iVar10,iVar8,iVar9,bVar6);
+    pvVar15 = BgEntityData::GetOrigin(entityData);
+    pvVar17 = BgEntityData::GetOrigin(entityData);
+    pvVar15->v[0] = (local_208.v[0] - pvVar17->v[0]) * local_148.fraction + pvVar17->v[0];
+    pvVar15->v[1] = (local_208.v[1] - pvVar17->v[1]) * local_148.fraction + pvVar17->v[1];
+    pvVar15->v[2] = (local_208.v[2] - pvVar17->v[2]) * local_148.fraction + pvVar17->v[2];
+    pvVar15 = BgEntityData::GetOrigin(entityData);
+    peVar13 = local_260;
+    Trajectory_SetTrBase(&(local_260->lerp).pos,pvVar15);
+    trace_00 = local_280;
+    (peVar13->lerp).pos.trTime = simulationTime;
     if (local_2a7 == false) {
-      if (fVar37 < (peVar14->lerp).pos.trDelta.v[1] * local_258->v[1] +
-                   local_258->v[0] * (peVar14->lerp).pos.trDelta.v[0] +
-                   (peVar14->lerp).pos.trDelta.v[2] * local_258->v[2]) {
-        MissileLandAngles(this,param_2,local_280,&local_228,0,0,param_3,param_4);
-        *(float *)&(peVar14->lerp).apos.field_0xc = local_228.v[0];
-        *(float *)&(peVar14->lerp).apos.field_0x10 = local_228.v[1];
-        *(float *)&(peVar14->lerp).apos.field_0x14 = local_228.v[2];
-        *(int *)&(peVar14->lerp).apos.field_0x4 = param_4;
+      if (fVar34 < (peVar13->lerp).pos.trDelta.v[1] * local_258->v[1] +
+                   local_258->v[0] * (peVar13->lerp).pos.trDelta.v[0] +
+                   (peVar13->lerp).pos.trDelta.v[2] * local_258->v[2]) {
+        MissileLandAngles(this,entityData,local_280,&local_228,0,0,lastSimulationTime,simulationTime
+                         );
+        *(float *)&(peVar13->lerp).apos.field_0xc = local_228.v[0];
+        *(float *)&(peVar13->lerp).apos.field_0x10 = local_228.v[1];
+        *(float *)&(peVar13->lerp).apos.field_0x14 = local_228.v[2];
+        *(int *)&(peVar13->lerp).apos.field_0x4 = simulationTime;
       }
     }
     else {
-      pvVar16 = BgEntityData::GetAngles(param_2);
-      ptVar21 = local_280;
-      MissileRollAngles(this,param_2,local_280,&(peVar14->lerp).apos,param_3,param_4,param_5,pvVar16
-                       );
+      pvVar15 = BgEntityData::GetAngles(entityData);
+      trace_00 = local_280;
+      MissileRollAngles(this,entityData,local_280,&(peVar13->lerp).apos,lastSimulationTime,
+                        simulationTime,timeDeltaMsec,pvVar15);
     }
-    bVar6 = IsGrenade(this,local_268,param_2);
-    if ((bVar6) && (iVar9 = BG_ActorOrAgentSystemEnabled(), iVar9 != 0)) {
-      uVar7 = Trace_GetEntityHitId(ptVar21);
-      (**(code **)(this->_padding_ + 0x218))(this,param_2,uVar7);
+    bVar6 = IsGrenade(this,local_268,entityData);
+    if ((bVar6) && (iVar8 = BG_ActorOrAgentSystemEnabled(), iVar8 != 0)) {
+      uVar7 = Trace_GetEntityHitId(trace_00);
+      (**(code **)(this->_padding_ + 0x218))(this,entityData,uVar7);
     }
     if (local_278 == 0) {
-      fVar25 = (peVar14->lerp).pos.trDelta.v[0] - local_238.v[0];
-      fVar38 = (peVar14->lerp).pos.trDelta.v[1] - local_238.v[1];
-      fVar26 = (peVar14->lerp).pos.trDelta.v[2] - local_238.v[2];
-      local_238.v[0] = fVar25;
-      local_238.v[1] = fVar38;
-      local_238.v[2] = fVar26;
+      fVar22 = (peVar13->lerp).pos.trDelta.v[0] - local_238.v[0];
+      fVar35 = (peVar13->lerp).pos.trDelta.v[1] - local_238.v[1];
+      fVar23 = (peVar13->lerp).pos.trDelta.v[2] - local_238.v[2];
+      local_238.v[0] = fVar22;
+      local_238.v[1] = fVar35;
+      local_238.v[2] = fVar23;
       Sys_ProfEndNamedEvent();
-      if (fVar38 * fVar38 + fVar25 * fVar25 + fVar26 * fVar26 <= 10000.0) {
-        BVar13 = -(uint)(local_2a7 != false) & BOUNCE_RESULT_ROLL;
+      if (fVar35 * fVar35 + fVar22 * fVar22 + fVar23 * fVar23 <= 10000.0) {
+        BVar12 = -(uint)(local_2a7 != false) & BOUNCE_RESULT_ROLL;
       }
       else {
-        BVar13 = BOUNCE_RESULT_BOUNCE;
+        BVar12 = BOUNCE_RESULT_BOUNCE;
       }
     }
     else {
       Sys_ProfEndNamedEvent();
-      BVar13 = BOUNCE_RESULT_IGNORE;
+      BVar12 = BOUNCE_RESULT_IGNORE;
     }
-    return BVar13;
+    return BVar12;
   }
-  uVar7 = Trace_GetEntityHitId(param_7);
+  uVar7 = Trace_GetEntityHitId(trace);
   local_2a7 = GrenadeBounceVelocity
-                        (this,&local_238,fVar25,pvVar16,(int)local_288,local_270,
-                         &(peVar14->lerp).pos,(float *)&local_298,&local_1b8,(uint)uVar7);
-  auVar33 = ZEXT464(0x3f800000);
-  if ((local_2a7) && (bVar4 = IsGrenade(this,local_268,param_2), bVar4)) {
-    fVar25 = (float)param_5 * 0.001;
-    fVar23 = BG_random(&this->m_holdRand);
+                        (this,&local_238,fVar22,pvVar15,(int)local_288,local_270,
+                         &(peVar13->lerp).pos,(float *)&local_298,&local_1b8,(uint)uVar7);
+  auVar30 = ZEXT464(0x3f800000);
+  if ((local_2a7) && (bVar4 = IsGrenade(this,local_268,entityData), bVar4)) {
+    fVar22 = (float)timeDeltaMsec * 0.001;
+    fVar20 = BG_random(&this->m_holdRand);
     local_288 = DCONST_DVARFLT_bg_grenadeBumpFreq;
     if (DCONST_DVARFLT_bg_grenadeBumpFreq == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5823,18 +5835,18 @@ LAB_1402cdeef:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_grenadeBumpFreq);
-    fVar30 = local_298._0_4_;
-    if (fVar23 < (local_288->current).value) {
-      fVar23 = Dvar_GetFloat_Internal_DebugName
+    fVar27 = local_298._0_4_;
+    if (fVar20 < (local_288->current).value) {
+      fVar20 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_bg_grenadeBumpMag,"bg_grenadeBumpMag");
-      auVar28 = ZEXT464((uint)(fVar23 * fVar30));
-      auVar29._0_4_ =
+      auVar25 = ZEXT464((uint)(fVar20 * fVar27));
+      auVar26._0_4_ =
            Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_grenadeBumpMax,"bg_grenadeBumpMax");
-      auVar29._4_60_ = extraout_var;
-      auVar34 = vminss_avx(auVar29._0_16_,auVar28._0_16_);
-      auVar29 = ZEXT1664(auVar34);
+      auVar26._4_60_ = extraout_var;
+      auVar31 = vminss_avx(auVar26._0_16_,auVar25._0_16_);
+      auVar26 = ZEXT1664(auVar31);
       bVar4 = Com_GameMode_SupportsFeature(GRAVITY_CHANGE_ALLOWED);
-      fVar23 = auVar29._0_4_;
+      fVar20 = auVar26._0_4_;
       if (bVar4) {
         local_298 = DVARFLT_bg_gravity;
         if (DVARFLT_bg_gravity == (dvar_t *)0x0) {
@@ -5844,91 +5856,92 @@ LAB_1402cdeef:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_bg_gravity);
-        fVar23 = auVar29._0_4_;
-        fVar24 = (local_298->current).value;
+        fVar20 = auVar26._0_4_;
+        fVar21 = (local_298->current).value;
       }
       else {
-        fVar24 = 800.0;
+        fVar21 = 800.0;
       }
-      if (fVar24 * fVar25 < fVar23) {
-        pvVar18->v[0] = fVar23 * pvVar16->v[0] + pvVar18->v[0];
-        (peVar14->lerp).pos.trDelta.v[1] =
-             fVar23 * (param_7->normal).v[1] + (peVar14->lerp).pos.trDelta.v[1];
-        (peVar14->lerp).pos.trDelta.v[2] =
-             fVar23 * (param_7->normal).v[2] + (peVar14->lerp).pos.trDelta.v[2];
+      if (fVar21 * fVar22 < fVar20) {
+        pvVar17->v[0] = fVar20 * pvVar15->v[0] + pvVar17->v[0];
+        (peVar13->lerp).pos.trDelta.v[1] =
+             fVar20 * (trace->normal).v[1] + (peVar13->lerp).pos.trDelta.v[1];
+        (peVar13->lerp).pos.trDelta.v[2] =
+             fVar20 * (trace->normal).v[2] + (peVar13->lerp).pos.trDelta.v[2];
       }
     }
-    if ((local_1b8.v[2] < fVar37) && (fVar26 < (param_7->normal).v[2])) {
-      fVar23 = Dvar_GetFloat_Internal_DebugName
+    if ((local_1b8.v[2] < fVar34) && (fVar23 < (trace->normal).v[2])) {
+      fVar20 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_bg_grenadeWobbleFreq,"bg_grenadeWobbleFreq");
-      fVar26 = (pBVar15->mover).angle.pos2.v[1];
-      fVar25 = fVar23 * fVar30 * fVar25 * 6.2831855 + fVar26;
-      (pBVar15->mover).angle.pos2.v[1] = fVar25;
-      if (6.2831855 < fVar25) {
+      fVar23 = (pBVar14->mover).angle.pos2.v[1];
+      fVar22 = fVar20 * fVar27 * fVar22 * 6.2831855 + fVar23;
+      (pBVar14->mover).angle.pos2.v[1] = fVar22;
+      if (6.2831855 < fVar22) {
         do {
-          fVar25 = fVar25 + -6.2831855;
-        } while (6.2831855 < fVar25);
-        (pBVar15->mover).angle.pos2.v[1] = fVar25;
+          fVar22 = fVar22 + -6.2831855;
+        } while (6.2831855 < fVar22);
+        (pBVar14->mover).angle.pos2.v[1] = fVar22;
       }
-      fVar25 = sinf(fVar25);
-      fVar26 = sinf(fVar26);
-      fVar25 = fVar25 - fVar26;
-      if (0.01 < fVar30) {
-        fVar26 = Dvar_GetFloat_Internal_DebugName
+      fVar22 = sinf(fVar22);
+      fVar23 = sinf(fVar23);
+      fVar22 = fVar22 - fVar23;
+      if (0.01 < fVar27) {
+        fVar23 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_bg_grenadeWobbleFwdMag,"bg_grenadeWobbleFwdMag");
-        fVar26 = (fVar26 * fVar25 + fVar30) / fVar30;
-        pvVar18->v[0] = fVar26 * pvVar18->v[0];
-        (peVar14->lerp).pos.trDelta.v[1] = fVar26 * (peVar14->lerp).pos.trDelta.v[1];
-        (peVar14->lerp).pos.trDelta.v[2] = fVar26 * (peVar14->lerp).pos.trDelta.v[2];
+        fVar23 = (fVar23 * fVar22 + fVar27) / fVar27;
+        pvVar17->v[0] = fVar23 * pvVar17->v[0];
+        (peVar13->lerp).pos.trDelta.v[1] = fVar23 * (peVar13->lerp).pos.trDelta.v[1];
+        (peVar13->lerp).pos.trDelta.v[2] = fVar23 * (peVar13->lerp).pos.trDelta.v[2];
       }
-      Vec3Cross(&local_1b8,pvVar16,&local_1f8);
-      fVar26 = Dvar_GetFloat_Internal_DebugName
+      Vec3Cross(&local_1b8,pvVar15,&local_1f8);
+      fVar23 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_bg_grenadeWobbleSideDamp,"bg_grenadeWobbleSideDamp");
-      auVar34 = vmaxss_avx(ZEXT416((uint)(auVar33._0_4_ - fVar26 * fVar30)),auVar35._0_16_);
-      auVar29 = ZEXT1664(auVar34);
-      uVar31 = local_1f8.v[2];
-      uVar32 = local_1f8.v[1];
-      uVar36 = local_1f8.v[0];
-      if (auVar35._0_4_ < auVar34._0_4_) {
-        fVar26 = Dvar_GetFloat_Internal_DebugName
+      auVar31 = vmaxss_avx(ZEXT416((uint)(auVar30._0_4_ - fVar23 * fVar27)),auVar32._0_16_);
+      auVar26 = ZEXT1664(auVar31);
+      uVar28 = local_1f8.v[2];
+      uVar29 = local_1f8.v[1];
+      uVar33 = local_1f8.v[0];
+      if (auVar32._0_4_ < auVar31._0_4_) {
+        fVar23 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_bg_grenadeWobbleSideMag,"bg_grenadeWobbleSideMag");
-        fVar25 = fVar26 * fVar25 * auVar29._0_4_;
-        pvVar16 = BgEntityData::GetOrigin(param_2);
-        local_218.v[0] = fVar25 * (float)uVar36 + pvVar16->v[0];
-        local_218.v[1] = fVar25 * (float)uVar32 + pvVar16->v[1];
-        local_218.v[2] = fVar25 * (float)uVar31 + pvVar16->v[2];
-        iVar9 = GetLastHitCharacter(this,param_2);
-        bVar4 = BG_WeaponRadiusDamageDetailTrace(local_290,peVar14->inAltWeaponMode);
-        iVar10 = BgEntityData::GetClipMask(param_2);
-        iVar11 = BgEntityData::GetOwnerEntNum(param_2);
-        pBVar17 = BgEntityData::GetBox(param_2);
-        pvVar16 = BgEntityData::GetOrigin(param_2);
-        MissileTrace(this,param_2,&local_1a8,pvVar16,&local_218,pBVar17,iVar11,iVar9,iVar10,bVar4);
-        pvVar16 = BgEntityData::GetOrigin(param_2);
-        pvVar18 = BgEntityData::GetOrigin(param_2);
-        pvVar16->v[0] = (local_218.v[0] - pvVar18->v[0]) * local_1a8.fraction + pvVar18->v[0];
-        pvVar16->v[1] = (local_218.v[1] - pvVar18->v[1]) * local_1a8.fraction + pvVar18->v[1];
-        pvVar16->v[2] = (local_218.v[2] - pvVar18->v[2]) * local_1a8.fraction + pvVar18->v[2];
-        pvVar18 = local_248;
-        pvVar16 = local_258;
-        param_7 = local_280;
-        peVar14 = local_260;
-        pBVar15 = local_240;
+        fVar22 = fVar23 * fVar22 * auVar26._0_4_;
+        pvVar15 = BgEntityData::GetOrigin(entityData);
+        local_218.v[0] = fVar22 * (float)uVar33 + pvVar15->v[0];
+        local_218.v[1] = fVar22 * (float)uVar29 + pvVar15->v[1];
+        local_218.v[2] = fVar22 * (float)uVar28 + pvVar15->v[2];
+        iVar8 = GetLastHitCharacter(this,entityData);
+        bVar4 = BG_WeaponRadiusDamageDetailTrace(local_290,peVar13->inAltWeaponMode);
+        iVar9 = BgEntityData::GetClipMask(entityData);
+        iVar10 = BgEntityData::GetOwnerEntNum(entityData);
+        pBVar16 = BgEntityData::GetBox(entityData);
+        pvVar15 = BgEntityData::GetOrigin(entityData);
+        MissileTrace(this,entityData,&local_1a8,pvVar15,&local_218,pBVar16,iVar10,iVar8,iVar9,bVar4)
+        ;
+        pvVar15 = BgEntityData::GetOrigin(entityData);
+        pvVar17 = BgEntityData::GetOrigin(entityData);
+        pvVar15->v[0] = (local_218.v[0] - pvVar17->v[0]) * local_1a8.fraction + pvVar17->v[0];
+        pvVar15->v[1] = (local_218.v[1] - pvVar17->v[1]) * local_1a8.fraction + pvVar17->v[1];
+        pvVar15->v[2] = (local_218.v[2] - pvVar17->v[2]) * local_1a8.fraction + pvVar17->v[2];
+        pvVar17 = local_248;
+        pvVar15 = local_258;
+        trace = local_280;
+        peVar13 = local_260;
+        pBVar14 = local_240;
       }
-      if (auVar35._0_4_ == (pBVar15->mover).angle.pos2.v[2]) {
-        fVar25 = BG_random(&this->m_holdRand);
-        (pBVar15->mover).angle.pos2.v[2] = fVar25 * 2.0 - auVar33._0_4_;
+      if (auVar32._0_4_ == (pBVar14->mover).angle.pos2.v[2]) {
+        fVar22 = BG_random(&this->m_holdRand);
+        (pBVar14->mover).angle.pos2.v[2] = fVar22 * 2.0 - auVar30._0_4_;
       }
-      fVar25 = Dvar_GetFloat_Internal_DebugName
+      fVar22 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_bg_grenadeCurveMax,"bg_grenadeCurveMax");
-      fVar25 = fVar25 * (pBVar15->mover).angle.pos2.v[2];
-      pvVar18->v[0] = fVar25 * (float)uVar36 + pvVar18->v[0];
-      pvVar18->v[1] = fVar25 * (float)uVar32 + pvVar18->v[1];
-      pvVar18->v[2] = fVar25 * (float)uVar31 + pvVar18->v[2];
+      fVar22 = fVar22 * (pBVar14->mover).angle.pos2.v[2];
+      pvVar17->v[0] = fVar22 * (float)uVar33 + pvVar17->v[0];
+      pvVar17->v[1] = fVar22 * (float)uVar29 + pvVar17->v[1];
+      pvVar17->v[2] = fVar22 * (float)uVar28 + pvVar17->v[2];
     }
-    pvVar19 = BgEntityData::GetOrigin(param_2);
-    local_298 = (dvar_t *)CONCAT44(local_298._4_4_,*(uint *)pvVar19);
-    if ((*(uint *)pvVar19 & 0x7f800000) == 0x7f800000) {
+    pvVar18 = BgEntityData::GetOrigin(entityData);
+    local_298 = (dvar_t *)CONCAT44(local_298._4_4_,*(uint *)pvVar18);
+    if ((*(uint *)pvVar18 & 0x7f800000) == 0x7f800000) {
 LAB_1402cd8fa:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xbd6,
@@ -5936,88 +5949,90 @@ LAB_1402cd8fa:
                          "( !IS_NAN( ( entityData->GetOrigin() )[0] ) && !IS_NAN( ( entityData->GetOrigin() )[1] ) && !IS_NAN( ( entityData->GetOrigin() )[2] ) )"
                          ,"%s");
     }
-    pvVar19 = BgEntityData::GetOrigin(param_2);
-    local_298 = (dvar_t *)CONCAT44(local_298._4_4_,pvVar19->v[1]);
-    if (((uint)pvVar19->v[1] & 0x7f800000) == 0x7f800000) goto LAB_1402cd8fa;
-    pvVar19 = BgEntityData::GetOrigin(param_2);
-    local_298 = (dvar_t *)CONCAT44(local_298._4_4_,pvVar19->v[2]);
-    if (((uint)pvVar19->v[2] & 0x7f800000) == 0x7f800000) goto LAB_1402cd8fa;
+    pvVar18 = BgEntityData::GetOrigin(entityData);
+    local_298 = (dvar_t *)CONCAT44(local_298._4_4_,pvVar18->v[1]);
+    if (((uint)pvVar18->v[1] & 0x7f800000) == 0x7f800000) goto LAB_1402cd8fa;
+    pvVar18 = BgEntityData::GetOrigin(entityData);
+    local_298 = (dvar_t *)CONCAT44(local_298._4_4_,pvVar18->v[2]);
+    if (((uint)pvVar18->v[2] & 0x7f800000) == 0x7f800000) goto LAB_1402cd8fa;
   }
-  WVar12 = BG_WeaponStickinessType(local_290,bVar6);
-  bVar4 = MissileShouldStopAtImpact(this,local_290,bVar6,param_7,pvVar18,param_2);
-  auVar34 = auVar35._0_16_;
+  WVar11 = BG_WeaponStickinessType(local_290,bVar6);
+  bVar4 = MissileShouldStopAtImpact(this,local_290,bVar6,trace,pvVar17,entityData);
+  auVar31 = auVar32._0_16_;
   if (!bVar4) {
-    if (WVar12 == WEAPSTICKINESS_KNIFE) {
-      fVar25 = pvVar18->v[1];
-      fVar38 = pvVar18->v[0];
-      local_1c0 = pvVar18->v[2];
-      auVar27 = ZEXT416((uint)SQRT(fVar38 * fVar38 + fVar25 * fVar25 + local_1c0 * local_1c0));
-      auVar34 = vcmpss_avx(auVar27,ZEXT416(0x80000000),2);
-      auVar34 = vblendvps_avx(auVar27,auVar33._0_16_,auVar34);
-      fVar26 = auVar33._0_4_ / auVar34._0_4_;
-      local_1c8.v[0] = fVar38 * fVar26;
-      local_1c0 = local_1c0 * fVar26;
-      local_1c8.v[1] = fVar25 * fVar26;
-      fVar25 = vectoyaw(&local_1c8);
-      auVar34 = auVar35._0_16_;
-      *(float *)&(peVar14->lerp).apos.field_0x10 = fVar25;
+    if (WVar11 == WEAPSTICKINESS_KNIFE) {
+      fVar22 = pvVar17->v[1];
+      fVar35 = pvVar17->v[0];
+      local_1c0 = pvVar17->v[2];
+      auVar24 = ZEXT416((uint)SQRT(fVar35 * fVar35 + fVar22 * fVar22 + local_1c0 * local_1c0));
+      auVar31 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
+      auVar31 = vblendvps_avx(auVar24,auVar30._0_16_,auVar31);
+      fVar23 = auVar30._0_4_ / auVar31._0_4_;
+      local_1c8.v[0] = fVar35 * fVar23;
+      local_1c0 = local_1c0 * fVar23;
+      local_1c8.v[1] = fVar22 * fVar23;
+      fVar22 = vectoyaw(&local_1c8);
+      auVar31 = auVar32._0_16_;
+      *(float *)&(peVar13->lerp).apos.field_0x10 = fVar22;
     }
     goto LAB_1402cdeef;
   }
-  local_2a4 = (WVar12 != WEAPSTICKINESS_NONE) + BOUNCE_RESULT_REST;
-  if (WVar12 == WEAPSTICKINESS_GROUND_WITH_YAW) {
-    if (param_2 == (BgEntityData *)0x0) {
+  local_2a4 = (WVar11 != WEAPSTICKINESS_NONE) + BOUNCE_RESULT_REST;
+  if (WVar11 == WEAPSTICKINESS_GROUND_WITH_YAW) {
+    if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd4e,
                          ASSERT_TYPE_ASSERT,"(entityData)","%s");
     }
     (**(code **)(this->_padding_ + 0x248))
-              (this,param_2,(int)(fVar38 * param_7->fraction) + param_3,&local_228);
-    local_228.v[0] = PitchForYawOnNormal(local_228.v[1],pvVar16);
-    local_228.v[2] = (float)auVar35._0_4_;
+              (this,entityData,(int)(fVar35 * trace->fraction) + lastSimulationTime,&local_228);
+    local_228.v[0] = PitchForYawOnNormal(local_228.v[1],pvVar15);
+    local_228.v[2] = (float)auVar32._0_4_;
     AngleVectors(&local_228,(vec3_t *)0x0,&local_1e8,&local_1d8);
-    fVar25 = atan2f(pvVar16->v[0] * local_1e8.v[0] + pvVar16->v[1] * local_1e8.v[1] +
-                    pvVar16->v[2] * local_1e8.v[2],
-                    pvVar16->v[0] * local_1d8.v[0] + pvVar16->v[1] * local_1d8.v[1] +
-                    pvVar16->v[2] * local_1d8.v[2]);
-    local_228.v[2] = fVar25 * 57.295776;
-    pWVar22 = local_290;
+    fVar22 = atan2f(pvVar15->v[0] * local_1e8.v[0] + pvVar15->v[1] * local_1e8.v[1] +
+                    pvVar15->v[2] * local_1e8.v[2],
+                    pvVar15->v[0] * local_1d8.v[0] + pvVar15->v[1] * local_1d8.v[1] +
+                    pvVar15->v[2] * local_1d8.v[2]);
+    local_228.v[2] = fVar22 * 57.295776;
+    weapon = local_290;
   }
-  else if (WVar12 == WEAPSTICKINESS_KNIFE) {
-    pvVar18 = BgEntityData::GetOrigin(param_2);
-    pWVar22 = local_290;
+  else if (WVar11 == WEAPSTICKINESS_KNIFE) {
+    pvVar17 = BgEntityData::GetOrigin(entityData);
+    weapon = local_290;
     local_2a4 = MissileLandAnglesKnife
-                          (this,param_2,local_290,bVar6,param_7,&local_228,pvVar18,param_3,param_4);
+                          (this,entityData,local_290,bVar6,trace,&local_228,pvVar17,
+                           lastSimulationTime,simulationTime);
   }
-  else if ((WVar12 == WEAPSTICKINESS_ALL_ORIENT) || (WVar12 == WEAPSTICKINESS_GROUND_ORIENT)) {
-    MissileLandAnglesFlat(this,param_2,param_7,&local_228,param_3,param_4);
-    pWVar22 = local_290;
+  else if ((WVar11 == WEAPSTICKINESS_ALL_ORIENT) || (WVar11 == WEAPSTICKINESS_GROUND_ORIENT)) {
+    MissileLandAnglesFlat(this,entityData,trace,&local_228,lastSimulationTime,simulationTime);
+    weapon = local_290;
   }
-  else if (WVar12 == WEAPSTICKINESS_ALL) {
-    pvVar18 = BgEntityData::GetAngles(param_2);
-    local_228.v[0] = pvVar18->v[0];
-    local_228.v[1] = pvVar18->v[1];
-    local_228.v[2] = pvVar18->v[2];
-    pWVar22 = local_290;
+  else if (WVar11 == WEAPSTICKINESS_ALL) {
+    pvVar17 = BgEntityData::GetAngles(entityData);
+    local_228.v[0] = pvVar17->v[0];
+    local_228.v[1] = pvVar17->v[1];
+    local_228.v[2] = pvVar17->v[2];
+    weapon = local_290;
   }
   else {
-    MissileLandAngles(this,param_2,param_7,&local_228,1,
-                      -(uint)(local_270->thrownSideways != false) & 2,param_3,param_4);
-    pWVar22 = local_290;
+    MissileLandAngles(this,entityData,trace,&local_228,1,
+                      -(uint)(local_270->thrownSideways != false) & 2,lastSimulationTime,
+                      simulationTime);
+    weapon = local_290;
   }
   pcVar2 = *(code **)(this->_padding_ + 0x278);
-  pvVar18 = BgEntityData::GetOrigin(param_2);
-  (*pcVar2)(this,param_2,pvVar18,&local_228);
-  *(float *)(pBVar15->item[0].weapon.stickerIndices + 1) = pvVar16->v[0];
-  *(float *)(pBVar15->item[0].weapon.stickerIndices + 3) = pvVar16->v[1];
-  *(float *)&pBVar15->item[0].weapon.weaponOthers = pvVar16->v[2];
-  uVar7 = Trace_GetEntityHitId(param_7);
-  uVar1 = param_7->hitId;
+  pvVar17 = BgEntityData::GetOrigin(entityData);
+  (*pcVar2)(this,entityData,pvVar17,&local_228);
+  *(float *)(pBVar14->item[0].weapon.stickerIndices + 1) = pvVar15->v[0];
+  *(float *)(pBVar14->item[0].weapon.stickerIndices + 3) = pvVar15->v[1];
+  *(float *)&pBVar14->item[0].weapon.weaponOthers = pvVar15->v[2];
+  uVar7 = Trace_GetEntityHitId(trace);
+  uVar1 = trace->hitId;
   local_298 = (dvar_t *)CONCAT44(local_298._4_4_,uVar1);
-  if ((param_7->hitType == TRACE_HITTYPE_SCRIPTABLE) &&
+  if ((trace->hitType == TRACE_HITTYPE_SCRIPTABLE) &&
      (cVar5 = (**(code **)(this->_padding_ + 0x228))(this,uVar1), cVar5 != '\0')) {
     bVar4 = true;
-    if ((pBVar15->missile).doorScriptableIndex != uVar1) {
+    if ((pBVar14->missile).doorScriptableIndex != uVar1) {
       bVar3 = true;
       goto LAB_1402cdbff;
     }
@@ -6026,18 +6041,18 @@ LAB_1402cd8fa:
     bVar4 = false;
   }
   bVar3 = false;
-  if ((!bVar4) && ((pBVar15->missile).doorScriptableIndex != 0xffffffff)) {
-    SetDoorScriptable(this,param_2,0xffffffff);
+  if ((!bVar4) && ((pBVar14->missile).doorScriptableIndex != 0xffffffff)) {
+    SetDoorScriptable(this,entityData,0xffffffff);
   }
 LAB_1402cdbff:
-  bVar4 = BG_Missile_SticksToPlayer(pBVar15,pWVar22,bVar6);
-  if (((((bVar4) && (bVar4 = TraceHitCharacter(this,param_7), bVar4)) ||
-       ((bVar4 = BG_WeaponSticksToVehicles(pWVar22,bVar6), bVar4 &&
-        (bVar4 = TraceHitType(this,param_7,0xe), bVar4)))) ||
-      ((bVar4 = BG_WeaponSticksToVehicles(pWVar22,bVar6), bVar4 &&
-       (bVar4 = TraceHitType(this,param_7,0xc), bVar4)))) ||
-     ((bVar4 = BG_WeaponSticksToTurrets(pWVar22,bVar6), bVar4 &&
-      (bVar4 = TraceHitType(this,param_7,0xb), bVar4)))) {
+  bVar4 = BG_Missile_SticksToPlayer(pBVar14,weapon,bVar6);
+  if (((((bVar4) && (bVar4 = TraceHitCharacter(this,trace), bVar4)) ||
+       ((bVar4 = BG_WeaponSticksToVehicles(weapon,bVar6), bVar4 &&
+        (bVar4 = TraceHitType(this,trace,0xe), bVar4)))) ||
+      ((bVar4 = BG_WeaponSticksToVehicles(weapon,bVar6), bVar4 &&
+       (bVar4 = TraceHitType(this,trace,0xc), bVar4)))) ||
+     ((bVar4 = BG_WeaponSticksToTurrets(weapon,bVar6), bVar4 &&
+      (bVar4 = TraceHitType(this,trace,0xb), bVar4)))) {
     if (0x7fd < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xc0e,
@@ -6045,39 +6060,39 @@ LAB_1402cdbff:
                          "(unsigned)( hitEntId ) < (unsigned)( ENTITYNUM_ORDINARY_END )",
                          "hitEntId doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)");
     }
-    (**(code **)(this->_padding_ + 0x280))(this,param_2,uVar7,param_7->partName);
+    (**(code **)(this->_padding_ + 0x280))(this,entityData,uVar7,trace->partName);
     cVar5 = (**(code **)(this->_padding_ + 0x50))(this);
     if (cVar5 != '\0') {
       pcVar2 = *(code **)(this->_padding_ + 0x58);
-      pcVar20 = SL_ConvertToString(param_7->partName);
-      (*pcVar2)(this,"Linked missile to tag %s on entity %i\n",pcVar20,uVar7);
+      pcVar19 = SL_ConvertToString(trace->partName);
+      (*pcVar2)(this,"Linked missile to tag %s on entity %i\n",pcVar19,uVar7);
     }
   }
   else if (bVar3) {
-    if (param_2 == (BgEntityData *)0x0) {
+    if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1f2,
                          ASSERT_TYPE_ASSERT,"(entityData)","%s");
     }
-    pBVar15 = BgEntityData::GetComponents(param_2);
-    if (pBVar15 == (BgEntityComponents *)0x0) {
+    pBVar14 = BgEntityData::GetComponents(entityData);
+    if (pBVar14 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1f5,
                          ASSERT_TYPE_ASSERT,"(c)","%s");
     }
-    (pBVar15->missile).doorScriptableIndex = (uint)local_298._0_4_;
-    fVar25 = (float)(**(code **)(this->_padding_ + 0x220))(this,param_2);
-    (pBVar15->missile).doorInitialAngle = fVar25;
+    (pBVar14->missile).doorScriptableIndex = (uint)local_298._0_4_;
+    fVar22 = (float)(**(code **)(this->_padding_ + 0x220))(this,entityData);
+    (pBVar14->missile).doorInitialAngle = fVar22;
   }
   else {
-    (**(code **)(this->_padding_ + 0x200))(this,param_2,param_7);
+    (**(code **)(this->_padding_ + 0x200))(this,entityData,trace);
   }
-  bVar6 = BG_TimedDetonation(pWVar22,bVar6);
+  bVar6 = BG_TimedDetonation(weapon,bVar6);
   if (!bVar6) {
-    (**(code **)(this->_padding_ + 0x260))(this,param_2,0);
+    (**(code **)(this->_padding_ + 0x260))(this,entityData,0);
   }
-  (**(code **)(this->_padding_ + 0x288))(this,param_2);
-  (**(code **)(this->_padding_ + 0x1d8))(this,param_2,uVar7,param_7->partName);
+  (**(code **)(this->_padding_ + 0x288))(this,entityData);
+  (**(code **)(this->_padding_ + 0x1d8))(this,entityData,uVar7,trace->partName);
   Sys_ProfEndNamedEvent();
   return local_2a4;
 }
@@ -6103,7 +6118,7 @@ LAB_1402cdbff:
 
 float __thiscall
 BgMissile::GrenadeBounceMirrorVelocity
-          (BgMissile *this,vec3_t *param_1,vec3_t *param_2,WeaponDef *param_3,vec3_t *param_4)
+          (BgMissile *this,vec3_t *velocity,vec3_t *normal,WeaponDef *weapDef,vec3_t *result)
 
 {
   bool bVar1;
@@ -6112,15 +6127,15 @@ BgMissile::GrenadeBounceMirrorVelocity
   float fVar4;
   
   pdVar2 = DCONST_DVARBOOL_bg_grenadeRollingEnabled;
-  fVar4 = param_1->v[0] * param_2->v[0] + param_2->v[1] * param_1->v[1] +
-          param_2->v[2] * param_1->v[2];
+  fVar4 = velocity->v[0] * normal->v[0] + normal->v[1] * velocity->v[1] +
+          normal->v[2] * velocity->v[2];
   if (DCONST_DVARBOOL_bg_grenadeRollingEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_grenadeRollingEnabled);
-  if (((pdVar2->current).enabled == false) || (param_3->isRollingGrenade == false)) {
+  if (((pdVar2->current).enabled == false) || (weapDef->isRollingGrenade == false)) {
     bVar1 = false;
   }
   else {
@@ -6132,12 +6147,12 @@ BgMissile::GrenadeBounceMirrorVelocity
   else {
     fVar3 = fVar4 * -2.0;
   }
-  param_4->v[0] = param_2->v[0] * fVar3 + param_1->v[0];
-  param_4->v[1] = fVar3 * param_2->v[1] + param_1->v[1];
-  fVar3 = fVar3 * param_2->v[2] + param_1->v[2];
-  param_4->v[2] = fVar3;
-  if (((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
+  result->v[0] = normal->v[0] * fVar3 + velocity->v[0];
+  result->v[1] = fVar3 * normal->v[1] + velocity->v[1];
+  fVar3 = fVar3 * normal->v[2] + velocity->v[2];
+  result->v[2] = fVar3;
+  if (((((uint)result->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)result->v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)fVar3 & 0x7f800000) != 0x7f800000)) {
     return fVar4;
   }
@@ -6175,39 +6190,40 @@ BgMissile::GrenadeBounceMirrorVelocity
 
 bool __thiscall
 BgMissile::GrenadeBounceVelocity
-          (BgMissile *this,vec3_t *param_1,float param_2,vec3_t *param_3,int param_4,
-          WeaponDef *param_5,trajectory_t_secure *param_6,float *param_7,vec3_t *param_8,int param_9
-          )
+          (BgMissile *this,vec3_t *preBounceVelocity,float dot,vec3_t *normal,int surfType,
+          WeaponDef *weapDef,trajectory_t_secure *pos,float *outRollSlideSpeed,
+          vec3_t *outRollSlideDir,int hitEntNum)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   char cVar3;
   bool bVar4;
-  entityState_t *peVar5;
-  dvar_t *pdVar6;
-  char *pcVar7;
+  entityState_t *es;
+  dvar_t *pdVar5;
+  char *dvarName;
   undefined1 extraout_var [60];
-  float fVar8;
-  float fVar9;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar9 [64];
+  float fVar10;
   undefined1 auVar11 [64];
   float fVar12;
   undefined1 auVar13 [64];
   float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
-  undefined1 auVar10 [16];
+  undefined1 auVar8 [16];
   
-  pdVar6 = DCONST_DVARBOOL_bg_grenadeRollingEnabled;
-  fVar9 = SQRT(param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-               param_1->v[2] * param_1->v[2]);
-  if ((fVar9 <= 0.0) || (0.0 < param_2)) {
-    if (((uint)param_9 < 0x7fe) &&
-       (((cVar3 = (**(code **)(this->_padding_ + 0xb8))(0,param_9), cVar3 != '\0' &&
-         (peVar5 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,param_9),
-         peVar5 != (entityState_t *)0x0)) && (bVar4 = BG_IsCharacterEntity(peVar5), bVar4)))) {
-      *(undefined8 *)&param_6->trDelta = 0;
-      (param_6->trDelta).v[2] = 0.0;
+  pdVar5 = DCONST_DVARBOOL_bg_grenadeRollingEnabled;
+  fVar7 = SQRT(preBounceVelocity->v[0] * preBounceVelocity->v[0] +
+               preBounceVelocity->v[1] * preBounceVelocity->v[1] +
+               preBounceVelocity->v[2] * preBounceVelocity->v[2]);
+  if ((fVar7 <= 0.0) || (0.0 < dot)) {
+    if (((uint)hitEntNum < 0x7fe) &&
+       (((cVar3 = (**(code **)(this->_padding_ + 0xb8))(0,hitEntNum), cVar3 != '\0' &&
+         (es = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,hitEntNum),
+         es != (entityState_t *)0x0)) && (bVar4 = BG_IsCharacterEntity(es), bVar4)))) {
+      *(undefined8 *)&pos->trDelta = 0;
+      (pos->trDelta).v[2] = 0.0;
     }
   }
   else {
@@ -6218,26 +6234,26 @@ BgMissile::GrenadeBounceVelocity
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_grenadeRollingEnabled);
     pdVar2 = DCONST_DVARMPFLT_bg_grenadeFrictionThresh;
-    if (((pdVar6->current).enabled == false) || (param_5->isRollingGrenade == false)) {
-      fVar9 = (param_5->parallelBounce[param_4] - param_5->perpendicularBounce[param_4]) *
-              (param_2 / fVar9) + param_5->parallelBounce[param_4];
-      (param_6->trDelta).v[0] = fVar9 * (param_6->trDelta).v[0];
-      (param_6->trDelta).v[1] = fVar9 * (param_6->trDelta).v[1];
-      (param_6->trDelta).v[2] = fVar9 * (param_6->trDelta).v[2];
+    if (((pdVar5->current).enabled == false) || (weapDef->isRollingGrenade == false)) {
+      fVar7 = (weapDef->parallelBounce[surfType] - weapDef->perpendicularBounce[surfType]) *
+              (dot / fVar7) + weapDef->parallelBounce[surfType];
+      (pos->trDelta).v[0] = fVar7 * (pos->trDelta).v[0];
+      (pos->trDelta).v[1] = fVar7 * (pos->trDelta).v[1];
+      (pos->trDelta).v[2] = fVar7 * (pos->trDelta).v[2];
     }
     else {
-      fVar9 = (param_6->trDelta).v[1];
-      fVar12 = (param_6->trDelta).v[0];
-      fVar16 = (param_6->trDelta).v[2];
-      auVar15 = ZEXT464(0x3f800000);
-      auVar10 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar9 * fVar9 + fVar16 * fVar16));
-      auVar11 = ZEXT1664(auVar10);
-      auVar1 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(auVar10,auVar15._0_16_,auVar1);
-      fVar8 = 1.0 / auVar1._0_4_;
-      fVar12 = fVar12 * fVar8;
-      fVar9 = fVar9 * fVar8;
-      fVar16 = fVar16 * fVar8;
+      fVar7 = (pos->trDelta).v[1];
+      fVar10 = (pos->trDelta).v[0];
+      fVar14 = (pos->trDelta).v[2];
+      auVar13 = ZEXT464(0x3f800000);
+      auVar8 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar7 * fVar7 + fVar14 * fVar14));
+      auVar9 = ZEXT1664(auVar8);
+      auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar8,auVar13._0_16_,auVar1);
+      fVar6 = 1.0 / auVar1._0_4_;
+      fVar10 = fVar10 * fVar6;
+      fVar7 = fVar7 * fVar6;
+      fVar14 = fVar14 * fVar6;
       if (DCONST_DVARMPFLT_bg_grenadeFrictionThresh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6245,46 +6261,45 @@ BgMissile::GrenadeBounceVelocity
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_grenadeFrictionThresh);
-      if (auVar11._0_4_ <= (pdVar2->current).value) {
-        pcVar7 = "bg_grenadeFrictionLow";
-        pdVar6 = DCONST_DVARMPFLT_bg_grenadeFrictionLow;
+      if (auVar9._0_4_ <= (pdVar2->current).value) {
+        dvarName = "bg_grenadeFrictionLow";
+        pdVar5 = DCONST_DVARMPFLT_bg_grenadeFrictionLow;
       }
       else {
-        pcVar7 = "bg_grenadeFrictionHigh";
-        pdVar6 = DCONST_DVARMPFLT_bg_grenadeFrictionHigh;
+        dvarName = "bg_grenadeFrictionHigh";
+        pdVar5 = DCONST_DVARMPFLT_bg_grenadeFrictionHigh;
       }
-      fVar8 = Dvar_GetFloat_Internal_DebugName(pdVar6,pcVar7);
-      fVar14 = auVar15._0_4_;
-      fVar8 = fVar14 - fVar8;
-      (param_6->trDelta).v[0] = fVar8 * (param_6->trDelta).v[0];
-      (param_6->trDelta).v[1] = fVar8 * (param_6->trDelta).v[1];
-      (param_6->trDelta).v[2] = fVar8 * (param_6->trDelta).v[2];
-      if (ABS(param_2) < 25.0) {
-        *param_7 = auVar11._0_4_;
-        param_8->v[0] = fVar12;
-        param_8->v[1] = fVar9;
-        param_8->v[2] = fVar16;
+      fVar6 = Dvar_GetFloat_Internal_DebugName(pdVar5,dvarName);
+      fVar12 = auVar13._0_4_;
+      fVar6 = fVar12 - fVar6;
+      (pos->trDelta).v[0] = fVar6 * (pos->trDelta).v[0];
+      (pos->trDelta).v[1] = fVar6 * (pos->trDelta).v[1];
+      (pos->trDelta).v[2] = fVar6 * (pos->trDelta).v[2];
+      if (ABS(dot) < 25.0) {
+        *outRollSlideSpeed = auVar9._0_4_;
+        outRollSlideDir->v[0] = fVar10;
+        outRollSlideDir->v[1] = fVar7;
+        outRollSlideDir->v[2] = fVar14;
         return true;
       }
-      auVar13 = ZEXT464((uint)param_5->perpendicularBounce[param_4]);
-      auVar15 = ZEXT464((uint)(fVar14 - (fVar14 - param_5->perpendicularBounce[param_4]) *
-                                        param_3->v[2]));
-      auVar11._0_4_ =
-           Dvar_GetFloat_Internal_DebugName
-                     (DCONST_DVARFLT_bg_grenadeBounceRestitutionMax,"bg_grenadeBounceRestitutionMax"
-                     );
-      auVar11._4_60_ = extraout_var;
-      auVar1 = vmaxss_avx(auVar11._0_16_,auVar13._0_16_);
-      auVar1 = vminss_avx(auVar1,auVar15._0_16_);
-      fVar9 = -(auVar1._0_4_ * param_2);
-      (param_6->trDelta).v[0] = fVar9 * param_3->v[0] + (param_6->trDelta).v[0];
-      (param_6->trDelta).v[1] = fVar9 * param_3->v[1] + (param_6->trDelta).v[1];
-      (param_6->trDelta).v[2] = fVar9 * param_3->v[2] + (param_6->trDelta).v[2];
+      auVar11 = ZEXT464((uint)weapDef->perpendicularBounce[surfType]);
+      auVar13 = ZEXT464((uint)(fVar12 - (fVar12 - weapDef->perpendicularBounce[surfType]) *
+                                        normal->v[2]));
+      auVar9._0_4_ = Dvar_GetFloat_Internal_DebugName
+                               (DCONST_DVARFLT_bg_grenadeBounceRestitutionMax,
+                                "bg_grenadeBounceRestitutionMax");
+      auVar9._4_60_ = extraout_var;
+      auVar1 = vmaxss_avx(auVar9._0_16_,auVar11._0_16_);
+      auVar1 = vminss_avx(auVar1,auVar13._0_16_);
+      fVar7 = -(auVar1._0_4_ * dot);
+      (pos->trDelta).v[0] = fVar7 * normal->v[0] + (pos->trDelta).v[0];
+      (pos->trDelta).v[1] = fVar7 * normal->v[1] + (pos->trDelta).v[1];
+      (pos->trDelta).v[2] = fVar7 * normal->v[2] + (pos->trDelta).v[2];
     }
   }
-  if (((((uint)(param_6->trDelta).v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)(param_6->trDelta).v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_6->trDelta).v[2] & 0x7f800000) != 0x7f800000)) {
+  if (((((uint)(pos->trDelta).v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)(pos->trDelta).v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(pos->trDelta).v[2] & 0x7f800000) != 0x7f800000)) {
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -6305,8 +6320,8 @@ BgMissile::GrenadeBounceVelocity
 
 bool __thiscall
 BgMissile::MissileShouldStopAtImpact
-          (BgMissile *this,Weapon *param_1,bool param_2,trace_t *param_3,vec3_t *param_4,
-          BgEntityData *param_5)
+          (BgMissile *this,Weapon *weapon,bool isAlternate,trace_t *trace,vec3_t *velocity,
+          BgEntityData *entityData)
 
 {
   undefined1 auVar1 [16];
@@ -6314,31 +6329,31 @@ BgMissile::MissileShouldStopAtImpact
   bool bVar3;
   ushort uVar4;
   ushort uVar5;
-  int iVar6;
-  WeapStickinessType WVar7;
-  BgEntityComponents *pBVar8;
-  entityState_t *peVar9;
-  longlong lVar10;
+  int firstCharEntNum;
+  WeapStickinessType WVar6;
+  BgEntityComponents *c;
+  entityState_t *peVar7;
+  longlong lVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  float fVar16;
-  float fVar17;
-  undefined1 auVar15 [64];
+  undefined1 auVar12 [16];
+  float fVar14;
+  float fVar15;
+  undefined1 auVar13 [64];
   
-  if (param_5 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xcc7,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar8 = BgEntityData::GetComponents(param_5);
-  if (pBVar8 == (BgEntityComponents *)0x0) {
+  c = BgEntityData::GetComponents(entityData);
+  if (c == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xcca,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  uVar4 = Trace_GetEntityHitId(param_3);
+  uVar4 = Trace_GetEntityHitId(trace);
   if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xccd,
@@ -6346,84 +6361,85 @@ BgMissile::MissileShouldStopAtImpact
                        "entityId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   cVar2 = (**(code **)(this->_padding_ + 0xf8))(this,uVar4,0xc);
-  if ((cVar2 == '\0') || (bVar3 = BG_WeaponSticksToNonStick(param_1,param_2), bVar3)) {
-    uVar5 = Trace_GetEntityHitId(param_3);
-    peVar9 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar5);
-    if ((peVar9 != (entityState_t *)0x0) && (bVar3 = BG_IsCharacterEntity(peVar9), bVar3)) {
-      bVar3 = BG_IsThrowingAxe(param_1);
-      if ((bVar3) && (iVar6 = BgEntityData::GetOwnerEntNum(param_5), iVar6 != 0x7ff)) {
-        cVar2 = (**(code **)(this->_padding_ + 0xb8))(this,iVar6);
+  if ((cVar2 == '\0') || (bVar3 = BG_WeaponSticksToNonStick(weapon,isAlternate), bVar3)) {
+    uVar5 = Trace_GetEntityHitId(trace);
+    peVar7 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar5);
+    if ((peVar7 != (entityState_t *)0x0) && (bVar3 = BG_IsCharacterEntity(peVar7), bVar3)) {
+      bVar3 = BG_IsThrowingAxe(weapon);
+      if ((bVar3) &&
+         (firstCharEntNum = BgEntityData::GetOwnerEntNum(entityData), firstCharEntNum != 0x7ff)) {
+        cVar2 = (**(code **)(this->_padding_ + 0xb8))(this,firstCharEntNum);
         if (cVar2 == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xcdf,
                              ASSERT_TYPE_ASSERT,"(IsEntityValid( attackerEntNum ))","%s");
         }
-        peVar9 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,iVar6);
-        bVar3 = BG_IsCharacterEntity(peVar9);
-        if ((bVar3) && (bVar3 = CharactersOnSameTeam(this,iVar6,(uint)uVar4), bVar3)) {
+        peVar7 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,firstCharEntNum);
+        bVar3 = BG_IsCharacterEntity(peVar7);
+        if ((bVar3) && (bVar3 = CharactersOnSameTeam(this,firstCharEntNum,(uint)uVar4), bVar3)) {
           return false;
         }
       }
-      bVar3 = BG_Missile_SticksToPlayer(pBVar8,param_1,param_2);
+      bVar3 = BG_Missile_SticksToPlayer(c,weapon,isAlternate);
       return bVar3;
     }
-    uVar5 = Trace_GetEntityHitId(param_3);
-    lVar10 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
-    if (((lVar10 == 0) || (*(short *)(lVar10 + 8) != 0xe)) ||
-       (bVar3 = BG_WeaponSticksToVehicles(param_1,param_2), bVar3)) {
-      uVar5 = Trace_GetEntityHitId(param_3);
-      lVar10 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
-      if (((lVar10 == 0) || (*(short *)(lVar10 + 8) != 0xb)) ||
-         (bVar3 = BG_WeaponSticksToTurrets(param_1,param_2), bVar3)) {
-        uVar5 = Trace_GetEntityHitId(param_3);
-        lVar10 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
-        if (((lVar10 == 0) || (*(short *)(lVar10 + 8) != 0xc)) ||
-           (bVar3 = BG_WeaponSticksToVehicles(param_1,param_2), bVar3)) {
-          uVar5 = Trace_GetEntityHitId(param_3);
-          lVar10 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
-          if ((((lVar10 == 0) || (*(short *)(lVar10 + 8) != 6)) ||
+    uVar5 = Trace_GetEntityHitId(trace);
+    lVar8 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
+    if (((lVar8 == 0) || (*(short *)(lVar8 + 8) != 0xe)) ||
+       (bVar3 = BG_WeaponSticksToVehicles(weapon,isAlternate), bVar3)) {
+      uVar5 = Trace_GetEntityHitId(trace);
+      lVar8 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
+      if (((lVar8 == 0) || (*(short *)(lVar8 + 8) != 0xb)) ||
+         (bVar3 = BG_WeaponSticksToTurrets(weapon,isAlternate), bVar3)) {
+        uVar5 = Trace_GetEntityHitId(trace);
+        lVar8 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
+        if (((lVar8 == 0) || (*(short *)(lVar8 + 8) != 0xc)) ||
+           (bVar3 = BG_WeaponSticksToVehicles(weapon,isAlternate), bVar3)) {
+          uVar5 = Trace_GetEntityHitId(trace);
+          lVar8 = (**(code **)(this->_padding_ + 0xa8))(this,uVar5);
+          if ((((lVar8 == 0) || (*(short *)(lVar8 + 8) != 6)) ||
               (cVar2 = (**(code **)(this->_padding_ + 0xe8))(this,(uint)uVar4,0x21), cVar2 == '\0'))
-             && (param_3->hitId != (pBVar8->missile).doorScriptableIndex)) {
-            WVar7 = BG_WeaponStickinessType(param_1,param_2);
-            if (WVar7 - WEAPSTICKINESS_ALL < 2) {
+             && (trace->hitId != (c->missile).doorScriptableIndex)) {
+            WVar6 = BG_WeaponStickinessType(weapon,isAlternate);
+            if (WVar6 - WEAPSTICKINESS_ALL < 2) {
               return true;
             }
-            if (WVar7 == WEAPSTICKINESS_KNIFE) {
-              fVar16 = 0.7;
-              fVar11 = param_4->v[1];
-              fVar13 = param_4->v[0];
-              fVar17 = param_4->v[2];
-              auVar14 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar11 * fVar11 + fVar17 * fVar17));
-              auVar15 = ZEXT1664(auVar14);
-              auVar1 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-              auVar1 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-              fVar12 = 1.0 / auVar1._0_4_;
-              fVar13 = fVar13 * fVar12;
-              fVar11 = fVar11 * fVar12;
-              fVar17 = fVar17 * fVar12;
-              if ((0.7 < (param_3->normal).v[2]) &&
-                 (fVar16 = 0.7,
-                 fVar12 = Dvar_GetFloat_Internal_DebugName
+            if (WVar6 == WEAPSTICKINESS_KNIFE) {
+              fVar14 = 0.7;
+              fVar9 = velocity->v[1];
+              fVar11 = velocity->v[0];
+              fVar15 = velocity->v[2];
+              auVar12 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar9 * fVar9 + fVar15 * fVar15));
+              auVar13 = ZEXT1664(auVar12);
+              auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+              auVar1 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+              fVar10 = 1.0 / auVar1._0_4_;
+              fVar11 = fVar11 * fVar10;
+              fVar9 = fVar9 * fVar10;
+              fVar15 = fVar15 * fVar10;
+              if ((0.7 < (trace->normal).v[2]) &&
+                 (fVar14 = 0.7,
+                 fVar10 = Dvar_GetFloat_Internal_DebugName
                                     (DCONST_DVARMPFLT_bg_grenadeRestThreshold,
-                                     "bg_grenadeRestThreshold"), auVar15._0_4_ < fVar12)) {
+                                     "bg_grenadeRestThreshold"), auVar13._0_4_ < fVar10)) {
                 return true;
               }
-              if (fVar16 < fVar11 * (param_3->normal).v[1] + fVar13 * (param_3->normal).v[0] +
-                           fVar17 * (param_3->normal).v[2]) {
+              if (fVar14 < fVar9 * (trace->normal).v[1] + fVar11 * (trace->normal).v[0] +
+                           fVar15 * (trace->normal).v[2]) {
                 return true;
               }
             }
-            else if (0.7 < (param_3->normal).v[2]) {
-              bVar3 = BG_WeaponSticksToFloors(param_1,param_2);
+            else if (0.7 < (trace->normal).v[2]) {
+              bVar3 = BG_WeaponSticksToFloors(weapon,isAlternate);
               if (bVar3) {
                 return true;
               }
-              fVar13 = SQRT(param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                            param_4->v[2] * param_4->v[2]);
-              fVar11 = Dvar_GetFloat_Internal_DebugName
-                                 (DCONST_DVARMPFLT_bg_grenadeRestThreshold,"bg_grenadeRestThreshold"
-                                 );
-              if (fVar13 < fVar11) {
+              fVar11 = SQRT(velocity->v[0] * velocity->v[0] + velocity->v[1] * velocity->v[1] +
+                            velocity->v[2] * velocity->v[2]);
+              fVar9 = Dvar_GetFloat_Internal_DebugName
+                                (DCONST_DVARMPFLT_bg_grenadeRestThreshold,"bg_grenadeRestThreshold")
+              ;
+              if (fVar11 < fVar9) {
                 return true;
               }
               return false;
@@ -6441,22 +6457,22 @@ BgMissile::MissileShouldStopAtImpact
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __thiscall BgMissile::TraceHitMovingPlatform(BgMissile *this,trace_t *param_1)
+bool __thiscall BgMissile::TraceHitMovingPlatform(BgMissile *this,trace_t *trace)
 
 {
   ushort uVar1;
   int iVar2;
   longlong lVar3;
   
-  if (param_1 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd26,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  if ((param_1->fraction < 1.0) && (param_1->hitType == TRACE_HITTYPE_ENTITY)) {
-    iVar2 = BGMovingPlatforms::IsMovingPlatform(param_1->hitId);
+  if ((trace->fraction < 1.0) && (trace->hitType == TRACE_HITTYPE_ENTITY)) {
+    iVar2 = BGMovingPlatforms::IsMovingPlatform(trace->hitId);
     if (iVar2 != 0) {
-      uVar1 = Trace_GetEntityHitId(param_1);
+      uVar1 = Trace_GetEntityHitId(trace);
       lVar3 = (**(code **)(this->_padding_ + 0xa8))(this,uVar1);
       if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -6477,17 +6493,17 @@ bool __thiscall BgMissile::TraceHitMovingPlatform(BgMissile *this,trace_t *param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::TraceHitCharacter(BgMissile *this,trace_t *param_1)
+bool __thiscall BgMissile::TraceHitCharacter(BgMissile *this,trace_t *trace)
 
 {
   bool bVar1;
   ushort uVar2;
-  entityState_t *peVar3;
+  entityState_t *es;
   
-  uVar2 = Trace_GetEntityHitId(param_1);
-  peVar3 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar2);
-  if (peVar3 != (entityState_t *)0x0) {
-    bVar1 = BG_IsCharacterEntity(peVar3);
+  uVar2 = Trace_GetEntityHitId(trace);
+  es = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar2);
+  if (es != (entityState_t *)0x0) {
+    bVar1 = BG_IsCharacterEntity(es);
     if (bVar1) {
       return true;
     }
@@ -6500,15 +6516,15 @@ bool __thiscall BgMissile::TraceHitCharacter(BgMissile *this,trace_t *param_1)
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __thiscall BgMissile::TraceHitType(BgMissile *this,trace_t *param_1,int param_2)
+bool __thiscall BgMissile::TraceHitType(BgMissile *this,trace_t *trace,int entType)
 
 {
   ushort uVar1;
   longlong lVar2;
   
-  uVar1 = Trace_GetEntityHitId(param_1);
+  uVar1 = Trace_GetEntityHitId(trace);
   lVar2 = (**(code **)(this->_padding_ + 0xa8))(this,uVar1);
-  if ((lVar2 != 0) && (*(short *)(lVar2 + 8) == param_2)) {
+  if ((lVar2 != 0) && (*(short *)(lVar2 + 8) == entType)) {
     return true;
   }
   return false;
@@ -6526,8 +6542,8 @@ bool __thiscall BgMissile::TraceHitType(BgMissile *this,trace_t *param_1,int par
 
 void __thiscall
 BgMissile::MissileLandAnglesFlatMaintainingDirection
-          (BgMissile *this,BgEntityData *param_1,trace_t *param_2,vec3_t *param_3,int param_4,
-          int param_5)
+          (BgMissile *this,BgEntityData *entityData,trace_t *trace,vec3_t *angles,
+          int lastSimulationTime,int simulationTime)
 
 {
   float fVar1;
@@ -6537,27 +6553,29 @@ BgMissile::MissileLandAnglesFlatMaintainingDirection
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd4e,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  if (param_2 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd4f,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
   (**(code **)(this->_padding_ + 0x248))
-            (this,param_1,(int)((float)(param_5 - param_4) * param_2->fraction) + param_4,param_3);
-  fVar1 = PitchForYawOnNormal(param_3->v[1],&param_2->normal);
-  param_3->v[2] = 0.0;
-  param_3->v[0] = fVar1;
-  AngleVectors(param_3,(vec3_t *)0x0,&local_58,&local_48);
-  fVar1 = atan2f((param_2->normal).v[0] * local_58.v[0] + (param_2->normal).v[1] * local_58.v[1] +
-                 (param_2->normal).v[2] * local_58.v[2],
-                 (param_2->normal).v[0] * local_48.v[0] + (param_2->normal).v[1] * local_48.v[1] +
-                 (param_2->normal).v[2] * local_48.v[2]);
-  param_3->v[2] = fVar1 * 57.295776;
+            (this,entityData,
+             (int)((float)(simulationTime - lastSimulationTime) * trace->fraction) +
+             lastSimulationTime,angles);
+  fVar1 = PitchForYawOnNormal(angles->v[1],&trace->normal);
+  angles->v[2] = 0.0;
+  angles->v[0] = fVar1;
+  AngleVectors(angles,(vec3_t *)0x0,&local_58,&local_48);
+  fVar1 = atan2f((trace->normal).v[0] * local_58.v[0] + (trace->normal).v[1] * local_58.v[1] +
+                 (trace->normal).v[2] * local_58.v[2],
+                 (trace->normal).v[0] * local_48.v[0] + (trace->normal).v[1] * local_48.v[1] +
+                 (trace->normal).v[2] * local_48.v[2]);
+  angles->v[2] = fVar1 * 57.295776;
   return;
 }
 
@@ -6574,8 +6592,8 @@ BgMissile::MissileLandAnglesFlatMaintainingDirection
 
 BounceMissileResult __thiscall
 BgMissile::MissileLandAnglesKnife
-          (BgMissile *this,BgEntityData *param_1,Weapon *param_2,bool param_3,trace_t *param_4,
-          vec3_t *param_5,vec3_t *param_6,int param_7,int param_8)
+          (BgMissile *this,BgEntityData *entityData,Weapon *weapon,bool isAlternate,trace_t *trace,
+          vec3_t *angles,vec3_t *origin,int lastSimulationTime,int simulationTime)
 
 {
   undefined1 auVar1 [16];
@@ -6583,89 +6601,89 @@ BgMissile::MissileLandAnglesKnife
   bool bVar3;
   ushort uVar4;
   entityState_t *peVar5;
-  entityState_t *peVar6;
-  BgEntityComponents *pBVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  entityState_t *es;
+  BgEntityComponents *c;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar8 [16];
+  float fVar10;
+  undefined1 auVar11 [64];
   float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   ulonglong local_88;
-  undefined1 auVar11 [64];
+  undefined1 auVar9 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd67,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar5 = BgEntityData::GetEntityState(param_1);
+  peVar5 = BgEntityData::GetEntityState(entityData);
   if (peVar5 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd6a,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_4 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd6c,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  (**(code **)(this->_padding_ + 0x248))(this,param_1);
-  uVar4 = Trace_GetEntityHitId(param_4);
-  peVar6 = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar4);
-  if ((peVar6 != (entityState_t *)0x0) && (bVar3 = BG_IsCharacterEntity(peVar6), bVar3)) {
-    pBVar7 = BgEntityData::GetComponents(param_1);
-    bVar3 = BG_Missile_SticksToPlayer(pBVar7,param_2,param_3);
+  (**(code **)(this->_padding_ + 0x248))(this,entityData);
+  uVar4 = Trace_GetEntityHitId(trace);
+  es = (entityState_t *)(**(code **)(this->_padding_ + 0xa8))(this,uVar4);
+  if ((es != (entityState_t *)0x0) && (bVar3 = BG_IsCharacterEntity(es), bVar3)) {
+    c = BgEntityData::GetComponents(entityData);
+    bVar3 = BG_Missile_SticksToPlayer(c,weapon,isAlternate);
     if (bVar3) goto LAB_1402da429;
   }
   pdVar2 = DCONST_DVARMPFLT_bg_grenadeRestThreshold;
-  fVar9 = (peVar5->lerp).pos.trDelta.v[1];
-  fVar12 = (peVar5->lerp).pos.trDelta.v[0];
-  fVar8 = (peVar5->lerp).pos.trDelta.v[2];
-  auVar13 = ZEXT464(0x3f800000);
-  fVar14 = 0.7;
-  auVar10 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar9 * fVar9 + fVar8 * fVar8));
-  auVar11 = ZEXT1664(auVar10);
-  auVar1 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar10,auVar13._0_16_,auVar1);
-  fVar9 = 1.0 / auVar1._0_4_;
-  local_98.v[0] = fVar12 * fVar9;
-  local_98.v[1] = fVar9 * (peVar5->lerp).pos.trDelta.v[1];
-  local_98.v[2] = fVar9 * (peVar5->lerp).pos.trDelta.v[2];
-  if (0.7 < (param_4->normal).v[2]) {
+  fVar7 = (peVar5->lerp).pos.trDelta.v[1];
+  fVar10 = (peVar5->lerp).pos.trDelta.v[0];
+  fVar6 = (peVar5->lerp).pos.trDelta.v[2];
+  auVar11 = ZEXT464(0x3f800000);
+  fVar12 = 0.7;
+  auVar8 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar7 * fVar7 + fVar6 * fVar6));
+  auVar9 = ZEXT1664(auVar8);
+  auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar8,auVar11._0_16_,auVar1);
+  fVar7 = 1.0 / auVar1._0_4_;
+  local_98.v[0] = fVar10 * fVar7;
+  local_98.v[1] = fVar7 * (peVar5->lerp).pos.trDelta.v[1];
+  local_98.v[2] = fVar7 * (peVar5->lerp).pos.trDelta.v[2];
+  if (0.7 < (trace->normal).v[2]) {
     if (DCONST_DVARMPFLT_bg_grenadeRestThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_grenadeRestThreshold);
-    if ((auVar11._0_4_ < (pdVar2->current).value) ||
-       (local_98.v[1] * (param_4->normal).v[1] + local_98.v[0] * (param_4->normal).v[0] +
-        local_98.v[2] * (param_4->normal).v[2] < fVar14)) {
-      MissileLandAnglesFlat(this,param_1,param_4,param_5,param_7,param_8);
-      param_6->v[2] = param_6->v[2] - auVar13._0_4_;
-      param_5->v[2] = param_5->v[2] + 90.0;
+    if ((auVar9._0_4_ < (pdVar2->current).value) ||
+       (local_98.v[1] * (trace->normal).v[1] + local_98.v[0] * (trace->normal).v[0] +
+        local_98.v[2] * (trace->normal).v[2] < fVar12)) {
+      MissileLandAnglesFlat(this,entityData,trace,angles,lastSimulationTime,simulationTime);
+      origin->v[2] = origin->v[2] - auVar11._0_4_;
+      angles->v[2] = angles->v[2] + 90.0;
       return BOUNCE_RESULT_REST;
     }
   }
 LAB_1402da429:
-  fVar9 = (param_4->normal).v[1];
-  fVar12 = (param_4->normal).v[0];
-  fVar8 = BG_random(&this->m_holdRand);
-  fVar9 = atan2f((param_4->normal).v[2],SQRT(fVar9 * fVar9 + fVar12 * fVar12));
-  param_5->v[0] = (fVar9 * 57.295776 + fVar8 * 30.0) - 15.0;
-  AngleVectors(param_5,&local_98,(vec3_t *)0x0,(vec3_t *)0x0);
-  fVar12 = param_6->v[0] - (param_4->normal).v[0] * 1.5;
-  param_6->v[0] = fVar12;
-  fVar8 = param_6->v[1] - (param_4->normal).v[1] * 1.5;
-  param_6->v[1] = fVar8;
-  fVar9 = (param_4->normal).v[2];
-  param_6->v[0] = fVar12 - local_98.v[0] * 4.5;
-  param_6->v[1] = fVar8 - local_98.v[1] * 4.5;
-  param_6->v[2] = (param_6->v[2] - fVar9 * 1.5) - local_98.v[2] * 4.5;
+  fVar7 = (trace->normal).v[1];
+  fVar10 = (trace->normal).v[0];
+  fVar6 = BG_random(&this->m_holdRand);
+  fVar7 = atan2f((trace->normal).v[2],SQRT(fVar7 * fVar7 + fVar10 * fVar10));
+  angles->v[0] = (fVar7 * 57.295776 + fVar6 * 30.0) - 15.0;
+  AngleVectors(angles,&local_98,(vec3_t *)0x0,(vec3_t *)0x0);
+  fVar10 = origin->v[0] - (trace->normal).v[0] * 1.5;
+  origin->v[0] = fVar10;
+  fVar6 = origin->v[1] - (trace->normal).v[1] * 1.5;
+  origin->v[1] = fVar6;
+  fVar7 = (trace->normal).v[2];
+  origin->v[0] = fVar10 - local_98.v[0] * 4.5;
+  origin->v[1] = fVar6 - local_98.v[1] * 4.5;
+  origin->v[2] = (origin->v[2] - fVar7 * 1.5) - local_98.v[2] * 4.5;
   return BOUNCE_RESULT_STICK;
 }
 
@@ -6681,8 +6699,8 @@ LAB_1402da429:
 
 void __thiscall
 BgMissile::MissileLandAnglesFlat
-          (BgMissile *this,BgEntityData *param_1,trace_t *param_2,vec3_t *param_3,int param_4,
-          int param_5)
+          (BgMissile *this,BgEntityData *entityData,trace_t *trace,vec3_t *angles,
+          int lastSimulationTime,int simulationTime)
 
 {
   float fVar1;
@@ -6692,30 +6710,32 @@ BgMissile::MissileLandAnglesFlat
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd91,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  if (param_2 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd92,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
   (**(code **)(this->_padding_ + 0x248))
-            (this,param_1,(int)((float)(param_5 - param_4) * param_2->fraction) + param_4,param_3);
-  NearestPitchAndYawOnPlane(param_3,&param_2->normal,param_3);
-  if (param_3->v[2] != 0.0) {
+            (this,entityData,
+             (int)((float)(simulationTime - lastSimulationTime) * trace->fraction) +
+             lastSimulationTime,angles);
+  NearestPitchAndYawOnPlane(angles,&trace->normal,angles);
+  if (angles->v[2] != 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xd9c,
                        ASSERT_TYPE_ASSERT,"(angles[ROLL] == 0.f)","%s");
   }
-  AngleVectors(param_3,(vec3_t *)0x0,&local_58,&local_48);
-  fVar1 = atan2f((param_2->normal).v[0] * local_58.v[0] + (param_2->normal).v[1] * local_58.v[1] +
-                 (param_2->normal).v[2] * local_58.v[2],
-                 (param_2->normal).v[0] * local_48.v[0] + (param_2->normal).v[1] * local_48.v[1] +
-                 (param_2->normal).v[2] * local_48.v[2]);
-  param_3->v[2] = fVar1 * 57.295776;
+  AngleVectors(angles,(vec3_t *)0x0,&local_58,&local_48);
+  fVar1 = atan2f((trace->normal).v[0] * local_58.v[0] + (trace->normal).v[1] * local_58.v[1] +
+                 (trace->normal).v[2] * local_58.v[2],
+                 (trace->normal).v[0] * local_48.v[0] + (trace->normal).v[1] * local_48.v[1] +
+                 (trace->normal).v[2] * local_48.v[2]);
+  angles->v[2] = fVar1 * 57.295776;
   return;
 }
 
@@ -6729,8 +6749,8 @@ BgMissile::MissileLandAnglesFlat
 
 void __thiscall
 BgMissile::MissileLandAngles
-          (BgMissile *this,BgEntityData *param_1,trace_t *param_2,vec3_t *param_3,int param_4,
-          int param_5,int param_6,int param_7)
+          (BgMissile *this,BgEntityData *entityData,trace_t *trace,vec3_t *vAngles,int bForceAlign,
+          int rotateDir,int lastSimulationTime,int simulationTime)
 
 {
   undefined1 auVar1 [16];
@@ -6747,39 +6767,40 @@ BgMissile::MissileLandAngles
   undefined1 auVar12 [16];
   undefined1 auVar13 [64];
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xdad,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar3 = BgEntityData::GetEntityState(param_1);
+  peVar3 = BgEntityData::GetEntityState(entityData);
   if (peVar3 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xdb0,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  iVar6 = (int)((float)(param_7 - param_6) * param_2->fraction) + param_6;
-  (**(code **)(this->_padding_ + 0x248))(this,param_1,iVar6,param_3);
-  if ((param_2->normal).v[2] <= 0.1) {
-    if ((param_4 == 0) && (*(int *)&(peVar3->lerp).apos != 10)) {
+  iVar6 = (int)((float)(simulationTime - lastSimulationTime) * trace->fraction) + lastSimulationTime
+  ;
+  (**(code **)(this->_padding_ + 0x248))(this,entityData,iVar6,vAngles);
+  if ((trace->normal).v[2] <= 0.1) {
+    if ((bForceAlign == 0) && (*(int *)&(peVar3->lerp).apos != 10)) {
       uVar2 = BG_rand(&this->m_holdRand);
-      pfVar4 = vec3_t::operator[]((vec3_t *)&(peVar3->lerp).apos.field_0x18,param_5);
+      pfVar4 = vec3_t::operator[]((vec3_t *)&(peVar3->lerp).apos.field_0x18,rotateDir);
       fVar7 = AngleNormalize360((float)(int)((uVar2 & 0x7f) - 0x3f) + *pfVar4);
-      pfVar4 = vec3_t::operator[]((vec3_t *)&(peVar3->lerp).apos.field_0x18,param_5);
+      pfVar4 = vec3_t::operator[]((vec3_t *)&(peVar3->lerp).apos.field_0x18,rotateDir);
       *pfVar4 = fVar7;
     }
   }
   else {
-    fVar7 = PitchForYawOnNormal(param_3->v[1],&param_2->normal);
-    lVar5 = (longlong)param_5;
-    if (2 < (uint)param_5) {
+    fVar7 = PitchForYawOnNormal(vAngles->v[1],&trace->normal);
+    lVar5 = (longlong)rotateDir;
+    if (2 < (uint)rotateDir) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar11 = (fVar7 - param_3->v[lVar5]) * 0.0027777778;
+    fVar11 = (fVar7 - vAngles->v[lVar5]) * 0.0027777778;
     auVar1._8_8_ = 0;
     auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     auVar9._4_12_ = SUB1612(auVar1 << 0x40,4);
@@ -6790,13 +6811,13 @@ BgMissile::MissileLandAngles
     auVar1 = vroundss_avx(auVar12,auVar9,1);
     fVar11 = (fVar11 - auVar1._0_4_) * 360.0;
     fVar10 = ABS(fVar11);
-    if ((param_4 == 0) && (*(int *)&(peVar3->lerp).apos != 10)) {
-      *(float *)&(peVar3->lerp).apos.field_0xc = param_3->v[0];
-      *(float *)&(peVar3->lerp).apos.field_0x10 = param_3->v[1];
-      *(float *)&(peVar3->lerp).apos.field_0x14 = param_3->v[2];
+    if ((bForceAlign == 0) && (*(int *)&(peVar3->lerp).apos != 10)) {
+      *(float *)&(peVar3->lerp).apos.field_0xc = vAngles->v[0];
+      *(float *)&(peVar3->lerp).apos.field_0x10 = vAngles->v[1];
+      *(float *)&(peVar3->lerp).apos.field_0x14 = vAngles->v[2];
       *(int *)&(peVar3->lerp).apos.field_0x4 = iVar6;
       fVar8 = BG_random(&this->m_holdRand);
-      pfVar4 = vec3_t::operator[]((vec3_t *)&(peVar3->lerp).apos.field_0x18,param_5);
+      pfVar4 = vec3_t::operator[]((vec3_t *)&(peVar3->lerp).apos.field_0x18,rotateDir);
       auVar12 = auVar13._0_16_;
       if (80.0 <= fVar10) {
         *pfVar4 = (fVar8 * 0.3 + 0.85) * *pfVar4;
@@ -6805,37 +6826,37 @@ BgMissile::MissileLandAngles
         *pfVar4 = (-0.85 - fVar8 * 0.3) * *pfVar4;
       }
     }
-    if (2 < (uint)param_5) {
+    if (2 < (uint)rotateDir) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    auVar1 = vroundss_avx(auVar12,ZEXT416((uint)(param_3->v[lVar5] * 0.0027777778 + 0.5)),1);
-    if (2 < (uint)param_5) {
+    auVar1 = vroundss_avx(auVar12,ZEXT416((uint)(vAngles->v[lVar5] * 0.0027777778 + 0.5)),1);
+    if (2 < (uint)rotateDir) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_3->v[lVar5] = (param_3->v[lVar5] * 0.0027777778 - auVar1._0_4_) * 360.0;
-    if ((param_4 != 0) || (fVar10 < 45.0)) {
-      pfVar4 = vec3_t::operator[]((vec3_t *)&param_3->_s_1,param_5);
+    vAngles->v[lVar5] = (vAngles->v[lVar5] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    if ((bForceAlign != 0) || (fVar10 < 45.0)) {
+      pfVar4 = vec3_t::operator[]((vec3_t *)&vAngles->_s_1,rotateDir);
       if (90.0 < ABS(*pfVar4)) {
         fVar7 = fVar7 + 180.0;
       }
     }
     else {
-      pfVar4 = vec3_t::operator[]((vec3_t *)&param_3->_s_1,param_5);
+      pfVar4 = vec3_t::operator[]((vec3_t *)&vAngles->_s_1,rotateDir);
       fVar7 = *pfVar4;
       if (fVar10 < 80.0) {
         fVar7 = fVar11 * 0.25 + fVar7;
       }
     }
     fVar7 = AngleNormalize360(fVar7);
-    pfVar4 = vec3_t::operator[]((vec3_t *)&param_3->_s_1,param_5);
+    pfVar4 = vec3_t::operator[]((vec3_t *)&vAngles->_s_1,rotateDir);
     *pfVar4 = fVar7;
   }
   return;
@@ -6854,8 +6875,8 @@ BgMissile::MissileLandAngles
 
 void __thiscall
 BgMissile::MissileRollAngles
-          (BgMissile *this,BgEntityData *param_1,trace_t *param_2,trajectory_t *param_3,int param_4,
-          int param_5,int param_6,vec3_t *param_7)
+          (BgMissile *this,BgEntityData *entityData,trace_t *trace,trajectory_t *outAngleTraj,
+          int lastSimulationTime,int simulationTime,int timeDeltaMsec,vec3_t *outAngles)
 
 {
   undefined1 auVar1 [16];
@@ -6896,52 +6917,52 @@ BgMissile::MissileRollAngles
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xde7,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  peVar3 = BgEntityData::GetEntityState(param_1);
+  peVar3 = BgEntityData::GetEntityState(entityData);
   if (peVar3 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xdea,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xdec,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
   auVar15 = ZEXT464(0x3f800000);
-  if (1.0 <= param_2->fraction) {
+  if (1.0 <= trace->fraction) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xded,
                        ASSERT_TYPE_ASSERT,"(trace->fraction < 1.0f)","%s");
   }
-  if (param_3 == (trajectory_t *)0x0) {
+  if (outAngleTraj == (trajectory_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xdee,
                        ASSERT_TYPE_ASSERT,"(outAngleTraj)","%s");
   }
-  pvVar4 = BgEntityData::GetAngles(param_1);
+  pvVar4 = BgEntityData::GetAngles(entityData);
   if (((((uint)pvVar4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (pvVar4 = BgEntityData::GetAngles(param_1), ((uint)pvVar4->v[1] & 0x7f800000) == 0x7f800000))
-     || (pvVar4 = BgEntityData::GetAngles(param_1), ((uint)pvVar4->v[2] & 0x7f800000) == 0x7f800000)
-     ) {
+      (pvVar4 = BgEntityData::GetAngles(entityData), ((uint)pvVar4->v[1] & 0x7f800000) == 0x7f800000
+      )) || (pvVar4 = BgEntityData::GetAngles(entityData),
+            ((uint)pvVar4->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xdf3,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( entityData->GetAngles() )[0] ) && !IS_NAN( ( entityData->GetAngles() )[1] ) && !IS_NAN( ( entityData->GetAngles() )[2] ) )"
                        ,"%s");
   }
-  *(int *)&param_3->field_0x4 = param_5;
-  *(undefined4 *)param_3 = 1;
-  pvVar4 = BgEntityData::GetAngles(param_1);
-  *(float *)&param_3->field_0xc = pvVar4->v[0];
-  *(float *)&param_3->field_0x10 = pvVar4->v[1];
-  *(float *)&param_3->field_0x14 = pvVar4->v[2];
-  *(undefined8 *)&param_3->field_0x18 = 0;
-  *(undefined4 *)&param_3->field_0x20 = 0;
+  *(int *)&outAngleTraj->field_0x4 = simulationTime;
+  *(undefined4 *)outAngleTraj = 1;
+  pvVar4 = BgEntityData::GetAngles(entityData);
+  *(float *)&outAngleTraj->field_0xc = pvVar4->v[0];
+  *(float *)&outAngleTraj->field_0x10 = pvVar4->v[1];
+  *(float *)&outAngleTraj->field_0x14 = pvVar4->v[2];
+  *(undefined8 *)&outAngleTraj->field_0x18 = 0;
+  *(undefined4 *)&outAngleTraj->field_0x20 = 0;
   fVar13 = (peVar3->lerp).pos.trDelta.v[1];
   fVar14 = (peVar3->lerp).pos.trDelta.v[0];
   fVar10 = (peVar3->lerp).pos.trDelta.v[2];
@@ -6952,10 +6973,10 @@ BgMissile::MissileRollAngles
     local_168.v[1] = fVar13 * fVar6;
     local_168.v[0] = fVar14 * fVar6;
     local_168.v[2] = fVar10 * fVar6;
-    if (0.001 <= ABS(ABS(local_168.v[1] * (param_2->normal).v[1] +
-                         local_168.v[0] * (param_2->normal).v[0] +
-                         local_168.v[2] * (param_2->normal).v[2]) - auVar15._0_4_)) {
-      Vec3Cross(&param_2->normal,&local_168,&local_15c);
+    if (0.001 <= ABS(ABS(local_168.v[1] * (trace->normal).v[1] +
+                         local_168.v[0] * (trace->normal).v[0] +
+                         local_168.v[2] * (trace->normal).v[2]) - auVar15._0_4_)) {
+      Vec3Cross(&trace->normal,&local_168,&local_15c);
       auVar12 = ZEXT416((uint)SQRT(local_15c.v[0] * local_15c.v[0] + local_15c.v[1] * local_15c.v[1]
                                    + local_15c.v[2] * local_15c.v[2]));
       auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
@@ -6976,7 +6997,7 @@ BgMissile::MissileRollAngles
       local_150.v[0] = fVar13;
       local_150.v[1] = fVar14;
       local_150.v[2] = fVar10;
-      pvVar4 = BgEntityData::GetAngles(param_1);
+      pvVar4 = BgEntityData::GetAngles(entityData);
       AnglesToQuat(pvVar4,&local_1a8);
       local_118._0_4_ = local_1a8.v[0];
       local_118._4_4_ = local_1a8.v[1];
@@ -7094,7 +7115,7 @@ BgMissile::MissileRollAngles
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_grenadeMaxTurnRate);
-        fVar10 = (float)param_6 * (pdVar2->current).value * 1.7453292e-05;
+        fVar10 = (float)timeDeltaMsec * (pdVar2->current).value * 1.7453292e-05;
         fVar6 = (float)((uint)fVar10 ^ uVar17);
         fVar13 = acosf(fVar13);
         fVar13 = I_fclamp(fVar13,fVar6,fVar10);
@@ -7115,7 +7136,7 @@ BgMissile::MissileRollAngles
                            "( !IS_NAN( ( missileQuat )[0] ) && !IS_NAN( ( missileQuat )[1] ) && !IS_NAN( ( missileQuat )[2] ) && !IS_NAN( ( missileQuat )[3] ) )"
                            ,"%s");
       }
-      pBVar5 = BgEntityData::GetBox(param_1);
+      pBVar5 = BgEntityData::GetBox(entityData);
       fVar13 = (float)((uint)(pBVar5->midPoint).v[0] & uVar16) + (pBVar5->halfSize).v[0];
       fVar10 = (float)((uint)(pBVar5->midPoint).v[1] & uVar16) + (pBVar5->halfSize).v[1];
       fVar6 = (float)((uint)(pBVar5->midPoint).v[2] & uVar16) + (pBVar5->halfSize).v[2];
@@ -7132,7 +7153,7 @@ BgMissile::MissileRollAngles
       auVar1 = vcmpss_avx(auVar12,auVar18._0_16_,2);
       auVar1 = vblendvps_avx(auVar12,auVar15._0_16_,auVar1);
       fVar10 = auVar15._0_4_ / auVar1._0_4_;
-      auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
+      auVar1 = vcvtdq2ps_avx(ZEXT416((uint)timeDeltaMsec));
       auVar18 = ZEXT1664(auVar1);
       AngleRadAxisToQuat(((local_168.v[0] / fVar13) * fVar9 * (float)local_198._0_4_ * fVar10 +
                           (((float)local_198._4_4_ * fVar10) / fVar13) * fVar9 * local_168.v[1] +
@@ -7165,17 +7186,17 @@ BgMissile::MissileRollAngles
                            "( !IS_NAN( ( trSlerpDeltaQuat )[0] ) && !IS_NAN( ( trSlerpDeltaQuat )[1] ) && !IS_NAN( ( trSlerpDeltaQuat )[2] ) && !IS_NAN( ( trSlerpDeltaQuat )[3] ) )"
                            ,"%s");
       }
-      if (param_5 < param_6) {
+      if (simulationTime < timeDeltaMsec) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xe8d,
                            ASSERT_TYPE_ASSERT,"(simulationTime >= frameDuration)","%s");
       }
-      *(undefined4 *)param_3 = 10;
-      *(int *)&param_3->field_0x4 = param_5 - param_6;
-      pvVar4 = BgEntityData::GetAngles(param_1);
-      *(float *)&param_3->field_0xc = pvVar4->v[0];
-      *(float *)&param_3->field_0x10 = pvVar4->v[1];
-      *(float *)&param_3->field_0x14 = pvVar4->v[2];
+      *(undefined4 *)outAngleTraj = 10;
+      *(int *)&outAngleTraj->field_0x4 = simulationTime - timeDeltaMsec;
+      pvVar4 = BgEntityData::GetAngles(entityData);
+      *(float *)&outAngleTraj->field_0xc = pvVar4->v[0];
+      *(float *)&outAngleTraj->field_0x10 = pvVar4->v[1];
+      *(float *)&outAngleTraj->field_0x14 = pvVar4->v[2];
       if (0.002 <= (float)((uint)((local_178.v[0] * local_178.v[0] + local_178.v[1] * local_178.v[1]
                                    + local_178.v[2] * local_178.v[2] +
                                   local_178.v[3] * local_178.v[3]) - auVar15._0_4_) & uVar16)) {
@@ -7184,34 +7205,34 @@ BgMissile::MissileRollAngles
                            ,ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )",
                            "(%g, %g, %g, %g) len: %g");
       }
-      *(float *)&param_3->field_0x20 = local_178.v[2];
-      *(float *)&param_3->field_0x18 = local_178.v[0];
-      *(float *)&param_3->field_0x1c = local_178.v[1];
+      *(float *)&outAngleTraj->field_0x20 = local_178.v[2];
+      *(float *)&outAngleTraj->field_0x18 = local_178.v[0];
+      *(float *)&outAngleTraj->field_0x1c = local_178.v[1];
       if (local_178.v[3] < fVar14) {
-        *(float *)&param_3->field_0x18 = local_178.v[0] + 4.0;
+        *(float *)&outAngleTraj->field_0x18 = local_178.v[0] + 4.0;
       }
-      if ((((*(uint *)&param_3->field_0xc & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)&param_3->field_0x10 & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)&param_3->field_0x14 & 0x7f800000) == 0x7f800000)) {
+      if ((((*(uint *)&outAngleTraj->field_0xc & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)&outAngleTraj->field_0x10 & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)&outAngleTraj->field_0x14 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xe92,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( outAngleTraj->trBase )[0] ) && !IS_NAN( ( outAngleTraj->trBase )[1] ) && !IS_NAN( ( outAngleTraj->trBase )[2] ) )"
                            ,"%s");
       }
-      if ((((*(uint *)&param_3->field_0x18 & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)&param_3->field_0x1c & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)&param_3->field_0x20 & 0x7f800000) == 0x7f800000)) {
+      if ((((*(uint *)&outAngleTraj->field_0x18 & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)&outAngleTraj->field_0x1c & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)&outAngleTraj->field_0x20 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xe93,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( outAngleTraj->trDelta )[0] ) && !IS_NAN( ( outAngleTraj->trDelta )[1] ) && !IS_NAN( ( outAngleTraj->trDelta )[2] ) )"
                            ,"%s");
       }
-      AxisToAngles((tmat33_t<vec3_t> *)local_140,param_7);
-      if (((((uint)param_7->v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)param_7->v[1] & 0x7f800000) != 0x7f800000)) &&
-         (((uint)param_7->v[2] & 0x7f800000) != 0x7f800000)) {
+      AxisToAngles((tmat33_t<vec3_t> *)local_140,outAngles);
+      if (((((uint)outAngles->v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)outAngles->v[1] & 0x7f800000) != 0x7f800000)) &&
+         (((uint)outAngles->v[2] & 0x7f800000) != 0x7f800000)) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -7221,7 +7242,7 @@ BgMissile::MissileRollAngles
                          ,"%s");
     }
   }
-  *(undefined4 *)param_3 = 0;
+  *(undefined4 *)outAngleTraj = 0;
   return;
 }
 
@@ -7244,32 +7265,32 @@ BgMissile::MissileRollAngles
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __thiscall
-BgMissile::UseOffhand(BgMissile *this,int param_1,int param_2,BgWeaponParms *param_3)
+BgMissile::UseOffhand(BgMissile *this,int creatorEntNum,int gameTime,BgWeaponParms *wp)
 
 {
   int iVar1;
   weapType_t wVar2;
   
-  if (param_3 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xea0,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
   }
-  if ((param_3->weapon).weaponIdx == 0) {
+  if ((wp->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xea1,
                        ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( wp->weapon ))","%s");
   }
-  iVar1 = BG_IsOffhandWeaponType(&param_3->weapon,param_3->isAlternate);
+  iVar1 = BG_IsOffhandWeaponType(&wp->weapon,wp->isAlternate);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xea2,
                        ASSERT_TYPE_ASSERT,"(BG_IsOffhandWeaponType( wp->weapon, wp->isAlternate ))",
                        "%s");
   }
-  wVar2 = BG_GetWeaponType(&param_3->weapon,param_3->isAlternate);
+  wVar2 = BG_GetWeaponType(&wp->weapon,wp->isAlternate);
   if (wVar2 == WEAPTYPE_GRENADE) {
-    (**(code **)(this->_padding_ + 0x28))(this,param_1,param_2,param_3);
+    (**(code **)(this->_padding_ + 0x28))(this,creatorEntNum,gameTime,wp);
   }
   return;
 }
@@ -7294,8 +7315,8 @@ BgMissile::UseOffhand(BgMissile *this,int param_1,int param_2,BgWeaponParms *par
 
 void __thiscall
 BgMissile::CalculateRocketLaunchTransform
-          (BgMissile *this,BgWeaponParms *param_1,int param_2,float param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (BgMissile *this,BgWeaponParms *wp,int seed,float spread,vec3_t *outLaunchPos,
+          vec3_t *outLaunchDir)
 
 {
   undefined1 auVar1 [16];
@@ -7309,15 +7330,15 @@ BgMissile::CalculateRocketLaunchTransform
   uint local_res18 [2];
   float local_res20 [2];
   
-  if (param_1 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xead,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
   }
-  fVar2 = tanf(param_3 * 0.017453292);
+  fVar2 = tanf(spread * 0.017453292);
   fVar7 = 16.0;
   fVar2 = fVar2 * 16.0;
-  local_res18[0] = param_2;
+  local_res18[0] = seed;
   BG_srand(local_res18);
   fVar3 = BG_random(local_res18);
   fVar3 = fVar3 * 360.0;
@@ -7325,33 +7346,33 @@ BgMissile::CalculateRocketLaunchTransform
   FastSinCos(fVar3 * 0.017453292,local_res10,local_res20);
   fVar5 = fVar4 * local_res10[0] * fVar2;
   fVar2 = fVar4 * local_res20[0] * fVar2;
-  fVar3 = fVar7 * (param_1->forward).v[0];
-  param_5->v[0] = fVar3;
-  fVar4 = fVar7 * (param_1->forward).v[1];
-  param_5->v[1] = fVar4;
-  fVar7 = fVar7 * (param_1->forward).v[2];
-  param_5->v[2] = fVar7;
-  fVar3 = fVar2 * (param_1->right).v[0] + fVar3;
-  param_5->v[0] = fVar3;
-  fVar4 = fVar2 * (param_1->right).v[1] + fVar4;
-  param_5->v[1] = fVar4;
-  fVar7 = fVar2 * (param_1->right).v[2] + fVar7;
-  param_5->v[2] = fVar7;
-  fVar3 = fVar5 * (param_1->up).v[0] + fVar3;
-  param_5->v[0] = fVar3;
-  fVar4 = fVar5 * (param_1->up).v[1] + fVar4;
-  param_5->v[1] = fVar4;
-  fVar7 = fVar5 * (param_1->up).v[2] + fVar7;
+  fVar3 = fVar7 * (wp->forward).v[0];
+  outLaunchDir->v[0] = fVar3;
+  fVar4 = fVar7 * (wp->forward).v[1];
+  outLaunchDir->v[1] = fVar4;
+  fVar7 = fVar7 * (wp->forward).v[2];
+  outLaunchDir->v[2] = fVar7;
+  fVar3 = fVar2 * (wp->right).v[0] + fVar3;
+  outLaunchDir->v[0] = fVar3;
+  fVar4 = fVar2 * (wp->right).v[1] + fVar4;
+  outLaunchDir->v[1] = fVar4;
+  fVar7 = fVar2 * (wp->right).v[2] + fVar7;
+  outLaunchDir->v[2] = fVar7;
+  fVar3 = fVar5 * (wp->up).v[0] + fVar3;
+  outLaunchDir->v[0] = fVar3;
+  fVar4 = fVar5 * (wp->up).v[1] + fVar4;
+  outLaunchDir->v[1] = fVar4;
+  fVar7 = fVar5 * (wp->up).v[2] + fVar7;
   auVar6 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar7 * fVar7));
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar5 = 1.0 / auVar1._0_4_;
-  param_5->v[0] = fVar3 * fVar5;
-  param_5->v[1] = fVar4 * fVar5;
-  param_5->v[2] = fVar7 * fVar5;
-  param_4->v[0] = (param_1->muzzleTrace).v[0];
-  param_4->v[1] = (param_1->muzzleTrace).v[1];
-  param_4->v[2] = (param_1->muzzleTrace).v[2];
+  outLaunchDir->v[0] = fVar3 * fVar5;
+  outLaunchDir->v[1] = fVar4 * fVar5;
+  outLaunchDir->v[2] = fVar7 * fVar5;
+  outLaunchPos->v[0] = (wp->muzzleTrace).v[0];
+  outLaunchPos->v[1] = (wp->muzzleTrace).v[1];
+  outLaunchPos->v[2] = (wp->muzzleTrace).v[2];
   return;
 }
 
@@ -7363,15 +7384,15 @@ BgMissile::CalculateRocketLaunchTransform
 
 void __thiscall
 BgMissile::TraceCapsule
-          (BgMissile *this,trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,
-          int param_5,int param_6)
+          (BgMissile *this,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int passEntityNum,int contentmask)
 
 {
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
   
-  PVar1 = (**(code **)(this->_padding_ + 0x18))();
+  worldId = (**(code **)(this->_padding_ + 0x18))();
   PhysicsQuery_LegacyTrace
-            (PVar1,param_1,param_2,param_3,param_4,param_5,1,param_6,0,(uchar *)0x0,All);
+            (worldId,results,start,end,bounds,passEntityNum,1,contentmask,0,(uchar *)0x0,All);
   return;
 }
 
@@ -7380,15 +7401,16 @@ BgMissile::TraceCapsule
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-int __thiscall BgMissile::GetPointContents(BgMissile *this,vec3_t *param_1,int param_2,int param_3)
+int __thiscall
+BgMissile::GetPointContents(BgMissile *this,vec3_t *pos,int skipEntity,int contentMask)
 
 {
-  Physics_WorldId PVar1;
-  int iVar2;
+  Physics_WorldId worldId;
+  int iVar1;
   
-  PVar1 = (**(code **)(this->_padding_ + 0x18))();
-  iVar2 = PhysicsQuery_LegacyGetPointContents(PVar1,param_1,param_2,param_3);
-  return iVar2;
+  worldId = (**(code **)(this->_padding_ + 0x18))();
+  iVar1 = PhysicsQuery_LegacyGetPointContents(worldId,pos,skipEntity,contentMask);
+  return iVar1;
 }
 
 
@@ -7398,7 +7420,7 @@ int __thiscall BgMissile::GetPointContents(BgMissile *this,vec3_t *param_1,int p
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *param_1)
+trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *entityData)
 
 {
   code *pcVar1;
@@ -7406,13 +7428,13 @@ trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *pa
   int iVar3;
   longlong lVar4;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xecf,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
   pcVar1 = *(code **)(this->_padding_ + 0xa8);
-  iVar3 = BgEntityData::GetParentEntNum(param_1);
+  iVar3 = BgEntityData::GetParentEntNum(entityData);
   lVar4 = (*pcVar1)(this,iVar3);
   if ((lVar4 == 0) || (tVar2 = TR_LOW_GRAVITY, *(short *)(lVar4 + 8) != 0x13)) {
     tVar2 = TR_GRAVITY;
@@ -7427,7 +7449,7 @@ trType_t __thiscall BgMissile::GetGrenadeTrType(BgMissile *this,BgEntityData *pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 WeaponDamageCalcType __thiscall
-BgMissile::GetDamageCalcType(BgMissile *this,entityState_t *param_1,entityState_t *param_2)
+BgMissile::GetDamageCalcType(BgMissile *this,entityState_t *missileOwnerEnt,entityState_t *hitEnt)
 
 {
   return WEAP_DMG_CALC_TYPE_DEFAULT;
@@ -7437,24 +7459,24 @@ BgMissile::GetDamageCalcType(BgMissile *this,entityState_t *param_1,entityState_
 // 1402D1860  GetRotationDirMultiplier  (bgame/bg_missile.cpp:3840)
 
 float __thiscall
-BgMissile::GetRotationDirMultiplier(BgMissile *this,GrenadeRotationDirection param_1)
+BgMissile::GetRotationDirMultiplier(BgMissile *this,GrenadeRotationDirection rotationDir)
 
 {
   int iVar1;
   
-  if (2 < (int)param_1) {
+  if (2 < (int)rotationDir) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf01,
                        ASSERT_TYPE_ASSERT,"(rotationDir < GRD_COUNT)","%s");
   }
-  if (param_1 == GRD_RANDOM) {
+  if (rotationDir == GRD_RANDOM) {
     iVar1 = BG_irand(0,2,&this->m_holdRand);
     return (float)(iVar1 * 2 + -1);
   }
-  if (param_1 == GRD_CLOCKWISE) {
+  if (rotationDir == GRD_CLOCKWISE) {
     return -1.0;
   }
-  if (param_1 != GRD_COUNTERCLOCKWISE) {
+  if (rotationDir != GRD_COUNTERCLOCKWISE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf0c,
                        ASSERT_TYPE_ASSERT,"(0)","%s\n\tUnknown rotationDir: %d");
@@ -7485,7 +7507,8 @@ BgMissile::GetRotationDirMultiplier(BgMissile *this,GrenadeRotationDirection par
 
 void __thiscall
 BgMissile::InitGrenadeEntity
-          (BgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4)
+          (BgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int parentEntNum,
+          int serverTime)
 
 {
   undefined1 auVar1 [16];
@@ -7493,142 +7516,142 @@ BgMissile::InitGrenadeEntity
   undefined8 uVar3;
   short sVar4;
   BgEntityComponents *pBVar5;
-  entityState_t *peVar6;
-  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *pGVar7;
-  Bounds *pBVar8;
-  BgEntityComponentData *pBVar9;
-  Weapon *pWVar10;
-  WeaponDef *pWVar11;
-  XModel *pXVar12;
-  longlong lVar13;
-  longlong lVar14;
+  entityState_t *es;
+  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *pGVar6;
+  Bounds *pBVar7;
+  BgEntityComponentData *pBVar8;
+  Weapon *r_weapon;
+  WeaponDef *pWVar9;
+  XModel *pXVar10;
+  longlong lVar11;
+  longlong lVar12;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"BgMissile::InitGrenadeEntity");
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf16,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar5 = BgEntityData::GetComponents(param_2);
+  pBVar5 = BgEntityData::GetComponents(entityData);
   if (pBVar5 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf19,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  peVar6 = BgEntityData::GetEntityState(param_2);
-  if (peVar6 == (entityState_t *)0x0) {
+  es = BgEntityData::GetEntityState(entityData);
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf1c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pGVar7 = BgEntityData::GetFlags(param_2);
-  if (pGVar7 == (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0
+  pGVar6 = BgEntityData::GetFlags(entityData);
+  if (pGVar6 == (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0
      ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf1f,
                        ASSERT_TYPE_ASSERT,"(entFlags)","%s");
   }
-  pBVar8 = BgEntityData::GetBox(param_2);
-  if (pBVar8 == (Bounds *)0x0) {
+  pBVar7 = BgEntityData::GetBox(entityData);
+  if (pBVar7 == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf22,
                        ASSERT_TYPE_ASSERT,"(entBox)","%s");
   }
-  pBVar9 = BgEntityData::GetComponentData(param_2);
-  if (pBVar9 == (BgEntityComponentData *)0x0) {
+  pBVar8 = BgEntityData::GetComponentData(entityData);
+  if (pBVar8 == (BgEntityComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf25,
                        ASSERT_TYPE_ASSERT,"(missileData)","%s");
   }
-  pWVar10 = BG_GetWeaponForEntity(param_1,peVar6);
-  if (pWVar10->weaponIdx == 0) {
+  r_weapon = BG_GetWeaponForEntity(weaponMap,es);
+  if (r_weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf2b,
                        ASSERT_TYPE_ASSERT,"(weapon.weaponIdx != 0)","%s");
   }
-  pWVar11 = BG_WeaponDef(pWVar10,peVar6->inAltWeaponMode);
-  if (pWVar11 == (WeaponDef *)0x0) {
+  pWVar9 = BG_WeaponDef(r_weapon,es->inAltWeaponMode);
+  if (pWVar9 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf2e,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  pXVar12 = BG_ProjectileModel(pWVar10,peVar6->inAltWeaponMode);
-  peVar6->eType = ET_MISSILE;
-  (peVar6->lerp).eFlags.m_flags[0] = 0;
-  (peVar6->lerp).u.anonymous.data[2] = param_4;
-  (peVar6->lerp).u.anonymous.data[5] = 0x7ff;
-  (peVar6->staticState).mover.moverFlags = param_3;
-  pGVar7->m_flags[0] = pGVar7->m_flags[0] | 0x40200;
-  if ((pWVar11->offhandClass == OFFHAND_CLASS_NONE) && (pXVar12 != (XModel *)0x0)) {
-    uVar3 = *(undefined8 *)((longlong)&(pXVar12->bounds).midPoint + 8);
-    *(undefined8 *)&pBVar8->midPoint = *(undefined8 *)&(pXVar12->bounds).midPoint;
-    *(undefined8 *)((longlong)&pBVar8->midPoint + 8) = uVar3;
-    *(undefined8 *)((longlong)&pBVar8->halfSize + 4) =
-         *(undefined8 *)((longlong)&(pXVar12->bounds).halfSize + 4);
-    fVar2 = (pBVar8->midPoint).v[2] - (pBVar8->halfSize).v[2];
+  pXVar10 = BG_ProjectileModel(r_weapon,es->inAltWeaponMode);
+  es->eType = ET_MISSILE;
+  (es->lerp).eFlags.m_flags[0] = 0;
+  (es->lerp).u.anonymous.data[2] = serverTime;
+  (es->lerp).u.anonymous.data[5] = 0x7ff;
+  (es->staticState).mover.moverFlags = parentEntNum;
+  pGVar6->m_flags[0] = pGVar6->m_flags[0] | 0x40200;
+  if ((pWVar9->offhandClass == OFFHAND_CLASS_NONE) && (pXVar10 != (XModel *)0x0)) {
+    uVar3 = *(undefined8 *)((longlong)&(pXVar10->bounds).midPoint + 8);
+    *(undefined8 *)&pBVar7->midPoint = *(undefined8 *)&(pXVar10->bounds).midPoint;
+    *(undefined8 *)((longlong)&pBVar7->midPoint + 8) = uVar3;
+    *(undefined8 *)((longlong)&pBVar7->halfSize + 4) =
+         *(undefined8 *)((longlong)&(pXVar10->bounds).halfSize + 4);
+    fVar2 = (pBVar7->midPoint).v[2] - (pBVar7->halfSize).v[2];
     if (fVar2 < 0.0) {
       fVar2 = fVar2 * -0.5;
-      (pBVar8->midPoint).v[2] = fVar2 + (pBVar8->midPoint).v[2];
-      (pBVar8->halfSize).v[2] = (pBVar8->halfSize).v[2] - fVar2;
+      (pBVar7->midPoint).v[2] = fVar2 + (pBVar7->midPoint).v[2];
+      (pBVar7->halfSize).v[2] = (pBVar7->halfSize).v[2] - fVar2;
     }
-    if ((pBVar8->halfSize).v[0] < 0.0) {
+    if ((pBVar7->halfSize).v[0] < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x357,
                          ASSERT_TYPE_ASSERT,"( bounds->halfSize[0] ) >= ( 0.0f )",
                          "%s >= %s\n\t%g, %g");
     }
-    if ((pBVar8->halfSize).v[1] < 0.0) {
+    if ((pBVar7->halfSize).v[1] < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x358,
                          ASSERT_TYPE_ASSERT,"( bounds->halfSize[1] ) >= ( 0.0f )",
                          "%s >= %s\n\t%g, %g");
     }
-    if ((pBVar8->halfSize).v[2] < 0.0) {
+    if ((pBVar7->halfSize).v[2] < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x359,
                          ASSERT_TYPE_ASSERT,"( bounds->halfSize[2] ) >= ( 0.0f )",
                          "%s >= %s\n\t%g, %g");
     }
-    auVar1 = vminss_avx(ZEXT416((uint)(pBVar8->halfSize).v[0]),
-                        ZEXT416((uint)(pBVar8->halfSize).v[2]));
-    (pBVar8->halfSize).v[0] = auVar1._0_4_;
-    auVar1 = vminss_avx(ZEXT416((uint)(pBVar8->halfSize).v[1]),
-                        ZEXT416((uint)(pBVar8->halfSize).v[2]));
-    (pBVar8->halfSize).v[1] = auVar1._0_4_;
+    auVar1 = vminss_avx(ZEXT416((uint)(pBVar7->halfSize).v[0]),
+                        ZEXT416((uint)(pBVar7->halfSize).v[2]));
+    (pBVar7->halfSize).v[0] = auVar1._0_4_;
+    auVar1 = vminss_avx(ZEXT416((uint)(pBVar7->halfSize).v[1]),
+                        ZEXT416((uint)(pBVar7->halfSize).v[2]));
+    (pBVar7->halfSize).v[1] = auVar1._0_4_;
   }
   else {
-    *(undefined8 *)&pBVar8->midPoint = 0;
-    (pBVar8->midPoint).v[2] = 0.0;
-    (pBVar8->halfSize).v[0] = 4.5;
-    (pBVar8->halfSize).v[1] = 4.5;
-    (pBVar8->halfSize).v[2] = 4.5;
+    *(undefined8 *)&pBVar7->midPoint = 0;
+    (pBVar7->midPoint).v[2] = 0.0;
+    (pBVar7->halfSize).v[0] = 4.5;
+    (pBVar7->halfSize).v[1] = 4.5;
+    (pBVar7->halfSize).v[2] = 4.5;
   }
   (pBVar5->mover).angle.midTime = 0.0;
-  SetMissileLastHitCharacter(this,param_2,0x800);
-  (**(code **)(this->_padding_ + 0x298))(this,param_2,param_3,param_4);
-  SetDoorScriptable(this,param_2,0xffffffff);
-  lVar13 = (**(code **)(this->_padding_ + 0x290))(this,param_3);
-  lVar14 = (**(code **)(this->_padding_ + 0xa8))(this,param_3);
-  if (((lVar13 == 0) || (-1 < *(int *)(lVar13 + 0x78))) || (*(short *)(lVar13 + 0x98) == 0x7ff)) {
-    (**(code **)(param_2->_padding_ + 8))(param_2,param_3);
-    (**(code **)param_2->_padding_)(param_2,param_3);
-    if ((lVar14 == 0) || (*(short *)(lVar14 + 8) != 1)) {
-      peVar6->otherEntityNum = 0x7ff;
+  SetMissileLastHitCharacter(this,entityData,0x800);
+  (**(code **)(this->_padding_ + 0x298))(this,entityData,parentEntNum,serverTime);
+  SetDoorScriptable(this,entityData,0xffffffff);
+  lVar11 = (**(code **)(this->_padding_ + 0x290))(this,parentEntNum);
+  lVar12 = (**(code **)(this->_padding_ + 0xa8))(this,parentEntNum);
+  if (((lVar11 == 0) || (-1 < *(int *)(lVar11 + 0x78))) || (*(short *)(lVar11 + 0x98) == 0x7ff)) {
+    (**(code **)(entityData->_padding_ + 8))(entityData,parentEntNum);
+    (**(code **)entityData->_padding_)(entityData,parentEntNum);
+    if ((lVar12 == 0) || (*(short *)(lVar12 + 8) != 1)) {
+      es->otherEntityNum = 0x7ff;
     }
     else {
-      sVar4 = truncate_cast<short,int>(param_3);
-      peVar6->otherEntityNum = sVar4;
+      sVar4 = truncate_cast<short,int>(parentEntNum);
+      es->otherEntityNum = sVar4;
     }
   }
   else {
-    (**(code **)(param_2->_padding_ + 8))(param_2,(int)*(short *)(lVar13 + 0x98));
-    (**(code **)param_2->_padding_)(param_2,(int)*(short *)(lVar13 + 0x98));
+    (**(code **)(entityData->_padding_ + 8))(entityData,(int)*(short *)(lVar11 + 0x98));
+    (**(code **)entityData->_padding_)(entityData,(int)*(short *)(lVar11 + 0x98));
   }
-  (**(code **)(this->_padding_ + 0x2a0))(this,param_2,param_3);
-  BgEntityData::SetClipMask(param_2,0x2806191);
-  BgEntityData::SetHandler(param_2,'\n');
-  (**(code **)((longlong)*pBVar9 + 8))(pBVar9,0x7ff);
-  (**(code **)(this->_padding_ + 0x48))(this,param_2,param_3,pWVar11);
+  (**(code **)(this->_padding_ + 0x2a0))(this,entityData,parentEntNum);
+  BgEntityData::SetClipMask(entityData,0x2806191);
+  BgEntityData::SetHandler(entityData,'\n');
+  (**(code **)((longlong)*pBVar8 + 8))(pBVar8,0x7ff);
+  (**(code **)(this->_padding_ + 0x48))(this,entityData,parentEntNum,pWVar9);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -7656,8 +7679,8 @@ BgMissile::InitGrenadeEntity
 
 void __thiscall
 BgMissile::InitGrenadeMovement
-          (BgMissile *this,BgEntityData *param_1,vec3_t *param_2,vec3_t *param_3,Weapon *param_4,
-          bool param_5,int param_6)
+          (BgMissile *this,BgEntityData *entityData,vec3_t *start,vec3_t *dir,Weapon *weapon,
+          bool rotate,int serverTime)
 
 {
   float fVar1;
@@ -7673,47 +7696,47 @@ BgMissile::InitGrenadeMovement
   float fVar10;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"BgMissile::InitGrenadeMovement");
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf7c,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar5 = BgEntityData::GetComponents(param_1);
+  pBVar5 = BgEntityData::GetComponents(entityData);
   if (pBVar5 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf7f,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  peVar6 = BgEntityData::GetEntityState(param_1);
+  peVar6 = BgEntityData::GetEntityState(entityData);
   if (peVar6 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf82,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar7 = BG_WeaponDef(param_4,peVar6->inAltWeaponMode);
+  pWVar7 = BG_WeaponDef(weapon,peVar6->inAltWeaponMode);
   if (pWVar7 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xf85,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
   (pBVar5->spawner).count = 0;
-  tVar2 = GetGrenadeTrType(this,param_1);
+  tVar2 = GetGrenadeTrType(this,entityData);
   *(int *)&(peVar6->lerp).pos = (int)CONCAT71(extraout_var,tVar2);
-  (peVar6->lerp).pos.trTime = param_6;
-  pvVar8 = BgEntityData::GetOrigin(param_1);
-  pvVar8->v[0] = param_2->v[0];
-  pvVar8->v[1] = param_2->v[1];
-  pvVar8->v[2] = param_2->v[2];
-  Trajectory_SetTrBase(&(peVar6->lerp).pos,param_2);
-  fVar10 = param_3->v[0];
+  (peVar6->lerp).pos.trTime = serverTime;
+  pvVar8 = BgEntityData::GetOrigin(entityData);
+  pvVar8->v[0] = start->v[0];
+  pvVar8->v[1] = start->v[1];
+  pvVar8->v[2] = start->v[2];
+  Trajectory_SetTrBase(&(peVar6->lerp).pos,start);
+  fVar10 = dir->v[0];
   (peVar6->lerp).pos.trDelta.v[0] = fVar10;
-  (peVar6->lerp).pos.trDelta.v[1] = param_3->v[1];
-  (peVar6->lerp).pos.trDelta.v[2] = param_3->v[2];
+  (peVar6->lerp).pos.trDelta.v[1] = dir->v[1];
+  (peVar6->lerp).pos.trDelta.v[2] = dir->v[2];
   if (((((uint)fVar10 & 0x7f800000) != 0x7f800000) &&
       (((uint)(peVar6->lerp).pos.trDelta.v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)(peVar6->lerp).pos.trDelta.v[2] & 0x7f800000) != 0x7f800000)) {
-    pvVar8 = BgEntityData::GetAngles(param_1);
-    vectoangles(param_3,pvVar8);
+    pvVar8 = BgEntityData::GetAngles(entityData);
+    vectoangles(dir,pvVar8);
     pvVar8->v[1] = (pWVar7->rotationParams).initialYaw + pvVar8->v[1];
     pvVar8->v[0] = (pWVar7->rotationParams).initialPitch;
     pvVar8->v[2] = (pWVar7->rotationParams).initialRoll;
@@ -7725,9 +7748,9 @@ BgMissile::InitGrenadeMovement
       (peVar6->lerp).pos.trDelta.v[1] = (float)(int)fVar10;
       (peVar6->lerp).pos.trDelta.v[2] = (float)(int)fVar1;
     }
-    bVar3 = BG_IsThrowingAxe(param_4);
-    if ((bVar3) || (param_5)) {
-      *(int *)&(peVar6->lerp).apos.field_0x4 = param_6;
+    bVar3 = BG_IsThrowingAxe(weapon);
+    if ((bVar3) || (rotate)) {
+      *(int *)&(peVar6->lerp).apos.field_0x4 = serverTime;
       *(undefined4 *)&(peVar6->lerp).apos = 2;
       *(float *)&(peVar6->lerp).apos.field_0xc = pvVar8->v[0];
       pGVar9 = (GrenadeRotationParams *)&DAT_143cc4038;
@@ -7759,7 +7782,7 @@ BgMissile::InitGrenadeMovement
       pvVar8->v[2] = *(float *)&(peVar6->lerp).apos.field_0x14;
     }
     else {
-      (**(code **)(this->_padding_ + 0x270))(this,param_1,pvVar8,1,1);
+      (**(code **)(this->_padding_ + 0x270))(this,entityData,pvVar8,1,1);
     }
     Sys_ProfEndNamedEvent();
     return;
@@ -7781,13 +7804,15 @@ BgMissile::InitGrenadeMovement
 
 void __thiscall
 BgMissile::FireGrenade
-          (BgMissile *this,BgWeaponMap *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,
-          Weapon *param_5,bool param_6,PlayerHandIndex param_7,bool param_8,int param_9,int param_10
-          ,bool param_11,BgEntityData *param_12,BgEntityComponentData *param_13)
+          (BgMissile *this,BgWeaponMap *weaponMap,int parentEntNum,vec3_t *start,vec3_t *dir,
+          Weapon *r_grenadeWeapon,bool isAlternate,PlayerHandIndex hand,bool rotate,int serverTime,
+          int fuseTime,bool applyNoDrawTime,BgEntityData *outEntityData,
+          BgEntityComponentData *outComponentData)
 
 {
-  FireGrenadeRethrow(this,param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10,param_11,(BgEntityData *)0x0,param_12,param_13);
+  FireGrenadeRethrow(this,weaponMap,parentEntNum,start,dir,r_grenadeWeapon,isAlternate,hand,rotate,
+                     serverTime,fuseTime,applyNoDrawTime,(BgEntityData *)0x0,outEntityData,
+                     outComponentData);
   return;
 }
 
@@ -7818,10 +7843,10 @@ BgMissile::FireGrenade
 
 void __thiscall
 BgMissile::FireGrenadeRethrow
-          (BgMissile *this,BgWeaponMap *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,
-          Weapon *param_5,bool param_6,PlayerHandIndex param_7,bool param_8,int param_9,int param_10
-          ,bool param_11,BgEntityData *param_12,BgEntityData *param_13,
-          BgEntityComponentData *param_14)
+          (BgMissile *this,BgWeaponMap *weaponMap,int parentEntNum,vec3_t *start,vec3_t *dir,
+          Weapon *r_grenadeWeapon,bool isAlternate,PlayerHandIndex hand,bool rotate,int serverTime,
+          int fuseTime,bool applyNoDrawTime,BgEntityData *rethrowEntityData,
+          BgEntityData *outEntityData,BgEntityComponentData *outComponentData)
 
 {
   int *piVar1;
@@ -7831,27 +7856,28 @@ BgMissile::FireGrenadeRethrow
   WeaponDef *pWVar5;
   entityState_t *peVar6;
   longlong lVar7;
-  playerState_s *ppVar8;
+  playerState_s *ps;
   ulonglong in_stack_ffffffffffffff58;
   
-  pWVar5 = BG_WeaponDef(param_5,param_6);
+  pWVar5 = BG_WeaponDef(r_grenadeWeapon,isAlternate);
   if (pWVar5 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xfdc,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
   if (this->m_setProjectileModel != false) {
-    BG_ProjectileModel(param_5,param_6);
+    BG_ProjectileModel(r_grenadeWeapon,isAlternate);
   }
   bVar3 = false;
-  if (param_12 == (BgEntityData *)0x0) {
+  if (rethrowEntityData == (BgEntityData *)0x0) {
     (**(code **)(this->_padding_ + 0x2b0))
-              (this,param_2,param_5,param_6,in_stack_ffffffffffffff58 & 0xffffffffffffff00,param_9,
-               param_13,param_14);
+              (this,parentEntNum,r_grenadeWeapon,isAlternate,
+               in_stack_ffffffffffffff58 & 0xffffffffffffff00,serverTime,outEntityData,
+               outComponentData);
     bVar3 = true;
   }
   else {
-    peVar6 = BgEntityData::GetEntityState(param_12);
+    peVar6 = BgEntityData::GetEntityState(rethrowEntityData);
     if (peVar6->eType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xfef,
@@ -7860,19 +7886,19 @@ BgMissile::FireGrenadeRethrow
                          "%s\n\tBgMissile::FireGrenadeRethrow(): provided rethrow entity type is not ET_MISSILE."
                         );
     }
-    (**(code **)(this->_padding_ + 0x80))(this,param_13);
+    (**(code **)(this->_padding_ + 0x80))(this,outEntityData);
   }
-  if (param_13 != (BgEntityData *)0x0) {
-    peVar6 = BgEntityData::GetEntityState(param_13);
+  if (outEntityData != (BgEntityData *)0x0) {
+    peVar6 = BgEntityData::GetEntityState(outEntityData);
     if (peVar6 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0xff6,
                          ASSERT_TYPE_ASSERT,"(grenadeEs)","%s");
     }
-    (**(code **)(this->_padding_ + 0x78))(this,param_1,param_13,param_5);
-    peVar6->inAltWeaponMode = param_6;
-    InitGrenadeEntity(this,param_1,param_13,param_2,param_9);
-    iVar4 = param_9;
+    (**(code **)(this->_padding_ + 0x78))(this,weaponMap,outEntityData,r_grenadeWeapon);
+    peVar6->inAltWeaponMode = isAlternate;
+    InitGrenadeEntity(this,weaponMap,outEntityData,parentEntNum,serverTime);
+    iVar4 = serverTime;
     if ((bVar3) &&
        (bVar3 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(peVar6->lerp).u), !bVar3)) {
       iVar4 = BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(peVar6->lerp).u);
@@ -7884,21 +7910,21 @@ BgMissile::FireGrenadeRethrow
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_missilePredictionMaxFastForwardTimeMs);
-      if ((pdVar2->current).integer < param_9 - iVar4) {
-        iVar4 = param_9 - (pdVar2->current).integer;
+      if ((pdVar2->current).integer < serverTime - iVar4) {
+        iVar4 = serverTime - (pdVar2->current).integer;
       }
     }
-    if ((param_8) && ((pWVar5->rotationParams).rotate != false)) {
+    if ((rotate) && ((pWVar5->rotationParams).rotate != false)) {
       bVar3 = true;
     }
     else {
       bVar3 = false;
     }
-    InitGrenadeMovement(this,param_13,param_3,param_4,param_5,bVar3,iVar4);
-    lVar7 = (**(code **)(this->_padding_ + 0xa8))(this,param_2);
-    if (((param_11) && (lVar7 != 0)) && ((*(short *)(lVar7 + 8) - 1U & 0xffef) == 0)) {
-      iVar4 = (int)(85.0 - SQRT(param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                                param_4->v[2] * param_4->v[2]) * 0.058333334);
+    InitGrenadeMovement(this,outEntityData,start,dir,r_grenadeWeapon,bVar3,iVar4);
+    lVar7 = (**(code **)(this->_padding_ + 0xa8))(this,parentEntNum);
+    if (((applyNoDrawTime) && (lVar7 != 0)) && ((*(short *)(lVar7 + 8) - 1U & 0xffef) == 0)) {
+      iVar4 = (int)(85.0 - SQRT(dir->v[0] * dir->v[0] + dir->v[1] * dir->v[1] +
+                                dir->v[2] * dir->v[2]) * 0.058333334);
       if (0x32 < iVar4) {
         iVar4 = 0x32;
       }
@@ -7908,16 +7934,17 @@ BgMissile::FireGrenadeRethrow
       piVar1 = (peVar6->lerp).u.anonymous.data + 2;
       *piVar1 = *piVar1 + iVar4;
     }
-    iVar4 = BG_ProjectileActivateDist(param_5,param_6);
+    iVar4 = BG_ProjectileActivateDist(r_grenadeWeapon,isAlternate);
     if (((lVar7 != 0) && (iVar4 == 0)) &&
-       (ppVar8 = (playerState_s *)(**(code **)(this->_padding_ + 0x290))(this,param_2),
-       ppVar8 != (playerState_s *)0x0)) {
-      BG_GetCookingGrenadeCookPercentage(param_5,param_6,ppVar8);
+       (ps = (playerState_s *)(**(code **)(this->_padding_ + 0x290))(this,parentEntNum),
+       ps != (playerState_s *)0x0)) {
+      BG_GetCookingGrenadeCookPercentage(r_grenadeWeapon,isAlternate,ps);
     }
-    (**(code **)(this->_padding_ + 0x2a8))(this,param_13,param_2,param_5,param_6,param_9,param_10);
+    (**(code **)(this->_padding_ + 0x2a8))
+              (this,outEntityData,parentEntNum,r_grenadeWeapon,isAlternate,serverTime,fuseTime);
                     /* WARNING: Could not recover jumptable at 0x0001402cff3c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(this->_padding_ + 0x2b8))(this,param_1,param_13,param_5);
+    (**(code **)(this->_padding_ + 0x2b8))(this,weaponMap,outEntityData,r_grenadeWeapon);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7952,36 +7979,36 @@ BgMissile::FireGrenadeRethrow
 
 void __thiscall
 BgMissile::FireRocket
-          (BgMissile *this,BgWeaponMap *param_1,int param_2,Weapon *param_3,bool param_4,
-          PlayerHandIndex param_5,vec3_t *param_6,vec3_t *param_7,vec3_t *param_8,
-          BgMissileFireParms *param_9,bool param_10,int param_11,BgEntityData *param_12,
-          BgEntityComponentData *param_13)
+          (BgMissile *this,BgWeaponMap *weaponMap,int parentEntNum,Weapon *r_weapon,bool isAlternate
+          ,PlayerHandIndex hand,vec3_t *start,vec3_t *dir,vec3_t *gunVel,
+          BgMissileFireParms *fireParms,bool magicBullet,int serverTime,BgEntityData *outEntityData,
+          BgEntityComponentData *outComponentData)
 
 {
   code *pcVar1;
   undefined1 auVar2 [16];
   item_ent_t *piVar3;
-  Weapon *pWVar4;
+  Weapon *r_weapon_00;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  char cVar7;
-  short sVar8;
-  int iVar9;
-  WeaponDef *pWVar10;
-  entityState_t *peVar11;
-  BgEntityComponents *pBVar12;
-  BgEntityComponentData *pBVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
+  char cVar6;
+  short sVar7;
+  int iVar8;
+  WeaponDef *pWVar9;
+  entityState_t *peVar10;
+  BgEntityComponents *pBVar11;
+  BgEntityComponentData *pBVar12;
+  longlong lVar13;
+  vec3_t *pvVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  uint uVar21;
-  float fVar22;
+  undefined1 auVar19 [16];
+  uint uVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
   undefined1 auStackY_198 [32];
   uint local_144;
   int local_140;
@@ -8005,71 +8032,71 @@ BgMissile::FireRocket
   
   local_e0 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_11c = param_5;
-  local_110 = param_9;
-  local_140 = param_2;
-  local_108 = param_1;
-  local_100 = param_3;
+  local_11c = hand;
+  local_110 = fireParms;
+  local_140 = parentEntNum;
+  local_108 = weaponMap;
+  local_100 = r_weapon;
   Sys_ProfBeginNamedEvent(0xffff0000,"BgMissile::FireRocket");
-  if (param_2 == 0x7ff) {
+  if (parentEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x102d,
                        ASSERT_TYPE_ASSERT,"(parentEntNum != ENTITYNUM_NONE)","%s");
   }
-  pWVar10 = BG_WeaponDef(param_3,param_4);
-  if (pWVar10 == (WeaponDef *)0x0) {
+  pWVar9 = BG_WeaponDef(r_weapon,isAlternate);
+  if (pWVar9 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1030,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  (**(code **)(this->_padding_ + 0x40))(this,param_2,param_3,param_4);
+  (**(code **)(this->_padding_ + 0x40))(this,parentEntNum,r_weapon,isAlternate);
   if (this->m_setProjectileModel == false) {
     local_f0 = (XModel *)0x0;
   }
   else {
-    local_f0 = BG_ProjectileModel(param_3,param_4);
+    local_f0 = BG_ProjectileModel(r_weapon,isAlternate);
   }
-  local_130.v[0] = param_6->v[0];
-  local_130.v[1] = param_6->v[1];
-  local_130.v[2] = param_6->v[2];
-  fVar22 = param_7->v[1];
-  fVar17 = param_7->v[0];
-  fVar19 = param_7->v[2];
-  auVar20 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar22 * fVar22 + fVar19 * fVar19));
-  auVar24 = ZEXT464(0x80000000);
-  auVar2 = vcmpss_avx(auVar20,auVar24._0_16_,2);
-  auVar23 = ZEXT464(0x3f800000);
-  auVar2 = vblendvps_avx(auVar20,auVar23._0_16_,auVar2);
+  local_130.v[0] = start->v[0];
+  local_130.v[1] = start->v[1];
+  local_130.v[2] = start->v[2];
+  fVar21 = dir->v[1];
+  fVar16 = dir->v[0];
+  fVar18 = dir->v[2];
+  auVar19 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar21 * fVar21 + fVar18 * fVar18));
+  auVar23 = ZEXT464(0x80000000);
+  auVar2 = vcmpss_avx(auVar19,auVar23._0_16_,2);
+  auVar22 = ZEXT464(0x3f800000);
+  auVar2 = vblendvps_avx(auVar19,auVar22._0_16_,auVar2);
   local_c8[0] = auVar2._0_4_;
-  fVar18 = 1.0 / auVar2._0_4_;
-  local_d8.v[0] = fVar17 * fVar18;
-  local_d8.v[1] = fVar22 * fVar18;
-  local_d8.v[2] = fVar19 * fVar18;
-  (**(code **)(this->_padding_ + 0x2b0))(this,param_2,param_3,param_4);
-  if (param_12 == (BgEntityData *)0x0) {
+  fVar17 = 1.0 / auVar2._0_4_;
+  local_d8.v[0] = fVar16 * fVar17;
+  local_d8.v[1] = fVar21 * fVar17;
+  local_d8.v[2] = fVar18 * fVar17;
+  (**(code **)(this->_padding_ + 0x2b0))(this,parentEntNum,r_weapon,isAlternate);
+  if (outEntityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1048,
                        ASSERT_TYPE_ASSERT,"(bolt)","%s");
   }
-  peVar11 = BgEntityData::GetEntityState(param_12);
-  if (param_12 == (BgEntityData *)0x0) {
+  peVar10 = BgEntityData::GetEntityState(outEntityData);
+  if (outEntityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x104b,
                        ASSERT_TYPE_ASSERT,"(bolt)","%s");
   }
-  pBVar12 = BgEntityData::GetComponents(param_12);
-  if (pBVar12 == (BgEntityComponents *)0x0) {
+  pBVar11 = BgEntityData::GetComponents(outEntityData);
+  if (pBVar11 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x104e,
                        ASSERT_TYPE_ASSERT,"(boltComps)","%s");
   }
-  pBVar13 = BgEntityData::GetComponentData(param_12);
-  if (pBVar13 == (BgEntityComponentData *)0x0) {
+  pBVar12 = BgEntityData::GetComponentData(outEntityData);
+  if (pBVar12 == (BgEntityComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1051,
                        ASSERT_TYPE_ASSERT,"(boltCompData)","%s");
   }
-  local_f8 = BgEntityData::GetFlags(param_12);
+  local_f8 = BgEntityData::GetFlags(outEntityData);
   if (local_f8 ==
       (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8082,11 +8109,11 @@ BgMissile::FireRocket
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1057,
                        ASSERT_TYPE_ASSERT,"(parentEs)","%s");
   }
-  local_138 = param_11;
-  bVar6 = false;
-  bVar5 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(peVar11->lerp).u);
-  if (!bVar5) {
-    local_138 = BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(peVar11->lerp).u);
+  local_138 = serverTime;
+  bVar5 = false;
+  bVar4 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(peVar10->lerp).u);
+  if (!bVar4) {
+    local_138 = BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(peVar10->lerp).u);
     local_c8._0_8_ = DCONST_DVARINT_bg_missilePredictionMaxFastForwardTimeMs;
     if (DCONST_DVARINT_bg_missilePredictionMaxFastForwardTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8094,190 +8121,189 @@ BgMissile::FireRocket
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_missilePredictionMaxFastForwardTimeMs);
-    if (((DvarValue *)(local_c8._0_8_ + 0x28))->integer < param_11 - local_138) {
-      local_138 = param_11 - ((DvarValue *)(local_c8._0_8_ + 0x28))->integer;
+    if (((DvarValue *)(local_c8._0_8_ + 0x28))->integer < serverTime - local_138) {
+      local_138 = serverTime - ((DvarValue *)(local_c8._0_8_ + 0x28))->integer;
     }
-    bVar6 = true;
+    bVar5 = true;
   }
-  peVar11->eType = ET_MISSILE;
-  (**(code **)(this->_padding_ + 0x78))(this,local_108,param_12);
-  peVar11->inAltWeaponMode = param_4;
-  (peVar11->lerp).u.anonymous.data[2] = param_11;
-  (peVar11->lerp).u.anonymous.data[5] = 0x7ff;
-  if (((*(short *)(local_118 + 8) == 1) && (!param_10)) && (!bVar6)) {
-    iVar9 = (int)(85.0 - (float)local_120 * 0.058333334);
-    if (0x32 < iVar9) {
-      iVar9 = 0x32;
+  peVar10->eType = ET_MISSILE;
+  (**(code **)(this->_padding_ + 0x78))(this,local_108,outEntityData);
+  peVar10->inAltWeaponMode = isAlternate;
+  (peVar10->lerp).u.anonymous.data[2] = serverTime;
+  (peVar10->lerp).u.anonymous.data[5] = 0x7ff;
+  if (((*(short *)(local_118 + 8) == 1) && (!magicBullet)) && (!bVar5)) {
+    iVar8 = (int)(85.0 - (float)local_120 * 0.058333334);
+    if (0x32 < iVar8) {
+      iVar8 = 0x32;
     }
-    if (iVar9 < 0x14) {
-      iVar9 = 0x14;
+    if (iVar8 < 0x14) {
+      iVar8 = 0x14;
     }
-    (peVar11->lerp).u.anonymous.data[2] = iVar9 + param_11;
+    (peVar10->lerp).u.anonymous.data[2] = iVar8 + serverTime;
   }
-  (**(code **)(param_12->_padding_ + 8))(param_12,local_140);
-  (**(code **)param_12->_padding_)(param_12,local_140);
-  BgEntityData::SetClipMask(param_12,0x2806191);
-  BgEntityData::SetHandler(param_12,'\f');
+  (**(code **)(outEntityData->_padding_ + 8))(outEntityData,local_140);
+  (**(code **)outEntityData->_padding_)(outEntityData,local_140);
+  BgEntityData::SetClipMask(outEntityData,0x2806191);
+  BgEntityData::SetHandler(outEntityData,'\f');
   if ((*(short *)(local_118 + 8) - 1U & 0xffef) == 0) {
-    sVar8 = truncate_cast<short,int>(local_140);
-    peVar11->otherEntityNum = sVar8;
+    sVar7 = truncate_cast<short,int>(local_140);
+    peVar10->otherEntityNum = sVar7;
   }
-  (peVar11->staticState).mover.moverFlags = local_140;
-  if ((pWVar10->projEnableMissileStickiness != false) || (pWVar10->enableMissileRicochet != false))
-  {
-    uVar21 = local_f8->m_flags[0];
-    local_f8->m_flags[0] = uVar21 | 0x40000;
-    if (pWVar10->projEnableMissileStickiness != false) {
-      local_f8->m_flags[0] = uVar21 | 0x40200;
+  (peVar10->staticState).mover.moverFlags = local_140;
+  if ((pWVar9->projEnableMissileStickiness != false) || (pWVar9->enableMissileRicochet != false)) {
+    uVar20 = local_f8->m_flags[0];
+    local_f8->m_flags[0] = uVar20 | 0x40000;
+    if (pWVar9->projEnableMissileStickiness != false) {
+      local_f8->m_flags[0] = uVar20 | 0x40200;
     }
   }
-  (pBVar12->spawner).count = 0;
+  (pBVar11->spawner).count = 0;
   if (this->m_canPlayerBoostRockets != false) {
-    (pBVar12->missile).flags = (pBVar12->missile).flags | 0x200;
+    (pBVar11->missile).flags = (pBVar11->missile).flags | 0x200;
   }
-  bVar6 = IsGrenade(this,local_108,param_12);
-  if (!bVar6) {
-    if ((param_9 == (BgMissileFireParms *)0x0) || (param_9->lockon == false)) {
-      if (pWVar10->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
-        (pBVar12->missile).flags = (pBVar12->missile).flags & 0xfffffffbU | 10;
-        (**(code **)((longlong)*pBVar13 + 8))();
-        *(bool *)((longlong)pBVar12 + 0x48) = false;
-        *(undefined3 *)((longlong)pBVar12 + 0x49) = 0;
-        *(int *)((longlong)pBVar12 + 0x4c) = 0;
-        pBVar12->item[1].ammoCount = 0;
-        (pBVar12->mover).angle.pos3.v[0] = local_d8.v[0] * 10000.0 + local_130.v[0];
-        (pBVar12->mover).angle.pos3.v[1] = local_d8.v[1] * 10000.0 + local_130.v[1];
-        (pBVar12->mover).angle.pos3.v[2] = local_d8.v[2] * 10000.0 + local_130.v[2];
+  bVar5 = IsGrenade(this,local_108,outEntityData);
+  if (!bVar5) {
+    if ((fireParms == (BgMissileFireParms *)0x0) || (fireParms->lockon == false)) {
+      if (pWVar9->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
+        (pBVar11->missile).flags = (pBVar11->missile).flags & 0xfffffffbU | 10;
+        (**(code **)((longlong)*pBVar12 + 8))();
+        *(bool *)((longlong)pBVar11 + 0x48) = false;
+        *(undefined3 *)((longlong)pBVar11 + 0x49) = 0;
+        *(int *)((longlong)pBVar11 + 0x4c) = 0;
+        pBVar11->item[1].ammoCount = 0;
+        (pBVar11->mover).angle.pos3.v[0] = local_d8.v[0] * 10000.0 + local_130.v[0];
+        (pBVar11->mover).angle.pos3.v[1] = local_d8.v[1] * 10000.0 + local_130.v[1];
+        (pBVar11->mover).angle.pos3.v[2] = local_d8.v[2] * 10000.0 + local_130.v[2];
       }
       else {
-        (pBVar12->missile).flags = (pBVar12->missile).flags & 0xfffffff9;
-        (**(code **)((longlong)*pBVar13 + 8))(pBVar13,0x7ff);
+        (pBVar11->missile).flags = (pBVar11->missile).flags & 0xfffffff9;
+        (**(code **)((longlong)*pBVar12 + 8))(pBVar12,0x7ff);
       }
     }
     else {
-      uVar21 = (pBVar12->missile).flags;
-      (pBVar12->missile).flags = uVar21 | 2;
-      if (param_9->targetEntNum == 0x7ff) {
-        (pBVar12->missile).flags = uVar21 & 0xfffffffb | 2;
-        (**(code **)((longlong)*pBVar13 + 8))(pBVar13,0x7ff);
-        *(bool *)((longlong)pBVar12 + 0x48) = false;
-        *(undefined3 *)((longlong)pBVar12 + 0x49) = 0;
-        *(int *)((longlong)pBVar12 + 0x4c) = 0;
-        pBVar12->item[1].ammoCount = 0;
-        pBVar12->item[1].clipAmmoCount[0] = (int)(param_9->targetPosOrOffset).v[0];
-        pBVar12->item[1].clipAmmoCount[1] = (int)(param_9->targetPosOrOffset).v[1];
-        (pBVar12->mover).angle.pos3.v[2] = (param_9->targetPosOrOffset).v[2];
+      uVar20 = (pBVar11->missile).flags;
+      (pBVar11->missile).flags = uVar20 | 2;
+      if (fireParms->targetEntNum == 0x7ff) {
+        (pBVar11->missile).flags = uVar20 & 0xfffffffb | 2;
+        (**(code **)((longlong)*pBVar12 + 8))(pBVar12,0x7ff);
+        *(bool *)((longlong)pBVar11 + 0x48) = false;
+        *(undefined3 *)((longlong)pBVar11 + 0x49) = 0;
+        *(int *)((longlong)pBVar11 + 0x4c) = 0;
+        pBVar11->item[1].ammoCount = 0;
+        pBVar11->item[1].clipAmmoCount[0] = (int)(fireParms->targetPosOrOffset).v[0];
+        pBVar11->item[1].clipAmmoCount[1] = (int)(fireParms->targetPosOrOffset).v[1];
+        (pBVar11->mover).angle.pos3.v[2] = (fireParms->targetPosOrOffset).v[2];
       }
       else {
-        lVar14 = (**(code **)(this->_padding_ + 0xa8))(this);
-        if (lVar14 == 0) {
+        lVar13 = (**(code **)(this->_padding_ + 0xa8))(this);
+        if (lVar13 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1098,
                              ASSERT_TYPE_ASSERT,"(GetEntityState( fireParms->targetEntNum ))","%s");
         }
-        (pBVar12->missile).flags = (pBVar12->missile).flags | 4;
-        (**(code **)((longlong)*pBVar13 + 8))(pBVar13,param_9->targetEntNum);
-        (pBVar12->mover).angle.pos2.v[0] = (param_9->targetPosOrOffset).v[0];
-        pBVar12->item[0].shieldHealth = (int)(param_9->targetPosOrOffset).v[1];
-        pBVar12->item[1].ammoCount = (int)(param_9->targetPosOrOffset).v[2];
-        cVar7 = (**(code **)(this->_padding_ + 0xb0))(this,param_9->targetEntNum,&local_b8);
-        if (cVar7 != '\0') {
-          pBVar12->item[1].clipAmmoCount[0] = (int)local_b8.v[0];
-          pBVar12->item[1].clipAmmoCount[1] = (int)local_b8.v[1];
-          (pBVar12->mover).angle.pos3.v[2] = local_b8.v[2];
+        (pBVar11->missile).flags = (pBVar11->missile).flags | 4;
+        (**(code **)((longlong)*pBVar12 + 8))(pBVar12,fireParms->targetEntNum);
+        (pBVar11->mover).angle.pos2.v[0] = (fireParms->targetPosOrOffset).v[0];
+        pBVar11->item[0].shieldHealth = (int)(fireParms->targetPosOrOffset).v[1];
+        pBVar11->item[1].ammoCount = (int)(fireParms->targetPosOrOffset).v[2];
+        cVar6 = (**(code **)(this->_padding_ + 0xb0))(this,fireParms->targetEntNum,&local_b8);
+        if (cVar6 != '\0') {
+          pBVar11->item[1].clipAmmoCount[0] = (int)local_b8.v[0];
+          pBVar11->item[1].clipAmmoCount[1] = (int)local_b8.v[1];
+          (pBVar11->mover).angle.pos3.v[2] = local_b8.v[2];
         }
       }
     }
     local_b8._0_8_ = (**(code **)(this->_padding_ + 0x290))(this);
     if ((local_b8._0_8_ != 0) &&
        (*(int *)(local_b8._0_8_ + 0x570 + (longlong)(int)local_11c * 0x50) != 0)) {
-      (pBVar12->missile).flags = (pBVar12->missile).flags | 0x1000;
+      (pBVar11->missile).flags = (pBVar11->missile).flags | 0x1000;
     }
-    if (pWVar10->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
-      fVar22 = this->m_javelinOffsetRight;
-      fVar17 = local_d8.v[2] + 0.3;
-      auVar20 = ZEXT416((uint)SQRT(local_d8.v[1] * local_d8.v[1] + local_d8.v[0] * local_d8.v[0] +
-                                   fVar17 * fVar17));
-      auVar2 = vcmpss_avx(auVar20,auVar24._0_16_,2);
-      auVar2 = vblendvps_avx(auVar20,auVar23._0_16_,auVar2);
+    if (pWVar9->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
+      fVar21 = this->m_javelinOffsetRight;
+      fVar16 = local_d8.v[2] + 0.3;
+      auVar19 = ZEXT416((uint)SQRT(local_d8.v[1] * local_d8.v[1] + local_d8.v[0] * local_d8.v[0] +
+                                   fVar16 * fVar16));
+      auVar2 = vcmpss_avx(auVar19,auVar23._0_16_,2);
+      auVar2 = vblendvps_avx(auVar19,auVar22._0_16_,auVar2);
       local_c8[0] = auVar2._0_4_;
-      fVar19 = auVar23._0_4_ / auVar2._0_4_;
-      local_d8.v[0] = local_d8.v[0] * fVar19;
-      local_d8.v[1] = local_d8.v[1] * fVar19;
-      local_d8.v[2] = fVar19 * fVar17;
+      fVar18 = auVar22._0_4_ / auVar2._0_4_;
+      local_d8.v[0] = local_d8.v[0] * fVar18;
+      local_d8.v[1] = local_d8.v[1] * fVar18;
+      local_d8.v[2] = fVar18 * fVar16;
       AngleVectors((vec3_t *)(local_118 + 0x40),(vec3_t *)0x0,(vec3_t *)local_c8,(vec3_t *)0x0);
-      local_130.v[0] = fVar22 * local_c8[0] + local_130.v[0];
-      local_130.v[1] = fVar22 * local_c8[1] + local_130.v[1];
-      local_130.v[2] = fVar22 * local_c8[2] + local_130.v[2];
+      local_130.v[0] = fVar21 * local_c8[0] + local_130.v[0];
+      local_130.v[1] = fVar21 * local_c8[1] + local_130.v[1];
+      local_130.v[2] = fVar21 * local_c8[2] + local_130.v[2];
     }
-    *(undefined4 *)&(peVar11->lerp).pos = 2;
-    fVar22 = 0.0;
-    if (pWVar10->timeToAccelerate <= 0.0) {
-      fVar17 = (float)local_120;
-      (peVar11->lerp).pos.trDelta.v[0] = fVar17 * local_d8.v[0];
-      (peVar11->lerp).pos.trDelta.v[1] = fVar17 * local_d8.v[1];
-      (peVar11->lerp).pos.trDelta.v[2] = fVar17 * local_d8.v[2];
+    *(undefined4 *)&(peVar10->lerp).pos = 2;
+    fVar21 = 0.0;
+    if (pWVar9->timeToAccelerate <= 0.0) {
+      fVar16 = (float)local_120;
+      (peVar10->lerp).pos.trDelta.v[0] = fVar16 * local_d8.v[0];
+      (peVar10->lerp).pos.trDelta.v[1] = fVar16 * local_d8.v[1];
+      (peVar10->lerp).pos.trDelta.v[2] = fVar16 * local_d8.v[2];
     }
     else {
-      *(undefined4 *)&(peVar11->lerp).pos = 1;
-      *(undefined8 *)&(peVar11->lerp).pos.trDelta = 0;
-      (peVar11->lerp).pos.trDelta.v[2] = 0.0;
+      *(undefined4 *)&(peVar10->lerp).pos = 1;
+      *(undefined8 *)&(peVar10->lerp).pos.trDelta = 0;
+      (peVar10->lerp).pos.trDelta.v[2] = 0.0;
     }
-    (peVar11->lerp).pos.trTime = local_138;
-    Trajectory_SetTrBase(&(peVar11->lerp).pos,&local_130);
-    fVar17 = (peVar11->lerp).pos.trDelta.v[0] + param_8->v[0];
-    (peVar11->lerp).pos.trDelta.v[0] = fVar17;
-    fVar19 = (peVar11->lerp).pos.trDelta.v[1] + param_8->v[1];
-    (peVar11->lerp).pos.trDelta.v[1] = fVar19;
-    local_13c = (peVar11->lerp).pos.trDelta.v[2] + param_8->v[2];
-    (peVar11->lerp).pos.trDelta.v[2] = local_13c;
-    if (((((uint)fVar17 & 0x7f800000) != 0x7f800000) &&
-        (fVar17 = fVar19, ((uint)fVar19 & 0x7f800000) != 0x7f800000)) &&
-       (fVar17 = local_13c, ((uint)local_13c & 0x7f800000) != 0x7f800000)) {
-      bVar6 = Com_GameMode_SupportsFeature(NETWORK_FIELD_QUANTIZATION);
-      if (bVar6) {
-        (peVar11->lerp).pos.trDelta.v[0] = (float)(int)(peVar11->lerp).pos.trDelta.v[0];
-        (peVar11->lerp).pos.trDelta.v[1] = (float)(int)(peVar11->lerp).pos.trDelta.v[1];
-        (peVar11->lerp).pos.trDelta.v[2] = (float)(int)(peVar11->lerp).pos.trDelta.v[2];
+    (peVar10->lerp).pos.trTime = local_138;
+    Trajectory_SetTrBase(&(peVar10->lerp).pos,&local_130);
+    fVar16 = (peVar10->lerp).pos.trDelta.v[0] + gunVel->v[0];
+    (peVar10->lerp).pos.trDelta.v[0] = fVar16;
+    fVar18 = (peVar10->lerp).pos.trDelta.v[1] + gunVel->v[1];
+    (peVar10->lerp).pos.trDelta.v[1] = fVar18;
+    local_13c = (peVar10->lerp).pos.trDelta.v[2] + gunVel->v[2];
+    (peVar10->lerp).pos.trDelta.v[2] = local_13c;
+    if (((((uint)fVar16 & 0x7f800000) != 0x7f800000) &&
+        (fVar16 = fVar18, ((uint)fVar18 & 0x7f800000) != 0x7f800000)) &&
+       (fVar16 = local_13c, ((uint)local_13c & 0x7f800000) != 0x7f800000)) {
+      bVar5 = Com_GameMode_SupportsFeature(NETWORK_FIELD_QUANTIZATION);
+      if (bVar5) {
+        (peVar10->lerp).pos.trDelta.v[0] = (float)(int)(peVar10->lerp).pos.trDelta.v[0];
+        (peVar10->lerp).pos.trDelta.v[1] = (float)(int)(peVar10->lerp).pos.trDelta.v[1];
+        (peVar10->lerp).pos.trDelta.v[2] = (float)(int)(peVar10->lerp).pos.trDelta.v[2];
       }
-      pvVar15 = BgEntityData::GetOrigin(param_12);
-      pvVar15->v[0] = local_130.v[0];
-      pvVar15->v[1] = local_130.v[1];
-      pvVar15->v[2] = local_130.v[2];
-      pvVar15 = BgEntityData::GetAngles(param_12);
-      vectoangles(&local_d8,pvVar15);
+      pvVar14 = BgEntityData::GetOrigin(outEntityData);
+      pvVar14->v[0] = local_130.v[0];
+      pvVar14->v[1] = local_130.v[1];
+      pvVar14->v[2] = local_130.v[2];
+      pvVar14 = BgEntityData::GetAngles(outEntityData);
+      vectoangles(&local_d8,pvVar14);
       pcVar1 = *(code **)(this->_padding_ + 0x270);
-      pvVar15 = BgEntityData::GetAngles(param_12);
-      (*pcVar1)(this,param_12,pvVar15,1);
-      local_144 = param_11;
+      pvVar14 = BgEntityData::GetAngles(outEntityData);
+      (*pcVar1)(this,outEntityData,pvVar14,1);
+      local_144 = serverTime;
       if (local_b8._0_8_ != 0) {
         local_144 = *(uint *)(local_b8._0_8_ + 4);
       }
       BG_srand(&local_144);
-      fVar17 = 360.0;
-      if (fVar22 < pWVar10->projectileCurvature) {
-        *(undefined4 *)&(peVar11->lerp).pos = 1;
-        pvVar15 = BgEntityData::GetAngles(param_12);
-        AngleVectors(pvVar15,(vec3_t *)0x0,&local_b8,&local_a8);
-        fVar19 = BG_random(&local_144);
-        fVar19 = fVar19 * fVar17;
-        fVar16 = BG_random(&local_144);
-        fVar16 = fVar16 * pWVar10->projectileCurvature;
-        FastSinCos(fVar19 * 0.017453292,(float *)&local_118,&local_13c);
-        fVar19 = fVar16 * local_13c;
-        (pBVar12->mover).angle.pos1.v[1] = fVar19 * local_b8.v[1];
-        (pBVar12->mover).angle.pos1.v[2] = fVar19 * local_b8.v[2];
-        fVar16 = fVar16 * (float)local_118;
-        fVar19 = fVar16 * local_a8.v[0] + fVar19 * local_b8.v[0];
-        (pBVar12->mover).angle.pos1.v[0] = fVar19;
-        fVar18 = fVar16 * local_a8.v[1] + (pBVar12->mover).angle.pos1.v[1];
-        (pBVar12->mover).angle.pos1.v[1] = fVar18;
-        fVar16 = fVar16 * local_a8.v[2] + (pBVar12->mover).angle.pos1.v[2];
-        (pBVar12->mover).angle.pos1.v[2] = fVar16;
-        local_c8[0] = fVar19;
-        if (((((uint)fVar19 & 0x7f800000) == 0x7f800000) ||
-            (local_c8[0] = fVar18, ((uint)fVar18 & 0x7f800000) == 0x7f800000)) ||
-           (local_c8[0] = fVar16, ((uint)fVar16 & 0x7f800000) == 0x7f800000)) {
+      fVar16 = 360.0;
+      if (fVar21 < pWVar9->projectileCurvature) {
+        *(undefined4 *)&(peVar10->lerp).pos = 1;
+        pvVar14 = BgEntityData::GetAngles(outEntityData);
+        AngleVectors(pvVar14,(vec3_t *)0x0,&local_b8,&local_a8);
+        fVar18 = BG_random(&local_144);
+        fVar18 = fVar18 * fVar16;
+        fVar15 = BG_random(&local_144);
+        fVar15 = fVar15 * pWVar9->projectileCurvature;
+        FastSinCos(fVar18 * 0.017453292,(float *)&local_118,&local_13c);
+        fVar18 = fVar15 * local_13c;
+        (pBVar11->mover).angle.pos1.v[1] = fVar18 * local_b8.v[1];
+        (pBVar11->mover).angle.pos1.v[2] = fVar18 * local_b8.v[2];
+        fVar15 = fVar15 * (float)local_118;
+        fVar18 = fVar15 * local_a8.v[0] + fVar18 * local_b8.v[0];
+        (pBVar11->mover).angle.pos1.v[0] = fVar18;
+        fVar17 = fVar15 * local_a8.v[1] + (pBVar11->mover).angle.pos1.v[1];
+        (pBVar11->mover).angle.pos1.v[1] = fVar17;
+        fVar15 = fVar15 * local_a8.v[2] + (pBVar11->mover).angle.pos1.v[2];
+        (pBVar11->mover).angle.pos1.v[2] = fVar15;
+        local_c8[0] = fVar18;
+        if (((((uint)fVar18 & 0x7f800000) == 0x7f800000) ||
+            (local_c8[0] = fVar17, ((uint)fVar17 & 0x7f800000) == 0x7f800000)) ||
+           (local_c8[0] = fVar15, ((uint)fVar15 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x10fe,
                              ASSERT_TYPE_SANITY,
@@ -8285,82 +8311,82 @@ BgMissile::FireRocket
                              ,"%s");
         }
       }
-      if (pWVar10->guidedMissileType != MISSILE_GUIDANCE_NONE) {
-        *(undefined4 *)&(peVar11->lerp).pos = 1;
-        *(undefined4 *)&(peVar11->lerp).apos = 1;
-        (peVar11->lerp).pos.trDuration = 0;
-        if (pWVar10->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
-          *(undefined4 *)&(peVar11->lerp).pos = 6;
-          (peVar11->lerp).pos.trTime = local_138;
-          piVar3 = pBVar12->item + 1;
+      if (pWVar9->guidedMissileType != MISSILE_GUIDANCE_NONE) {
+        *(undefined4 *)&(peVar10->lerp).pos = 1;
+        *(undefined4 *)&(peVar10->lerp).apos = 1;
+        (peVar10->lerp).pos.trDuration = 0;
+        if (pWVar9->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
+          *(undefined4 *)&(peVar10->lerp).pos = 6;
+          (peVar10->lerp).pos.trTime = local_138;
+          piVar3 = pBVar11->item + 1;
           (piVar3->weapon).attachmentVariationIndices[1] = '\0';
           (piVar3->weapon).attachmentVariationIndices[2] = '\0';
           (piVar3->weapon).attachmentVariationIndices[3] = '\0';
           (piVar3->weapon).attachmentVariationIndices[4] = '\0';
           if ((local_110 == (BgMissileFireParms *)0x0) || (local_110->topFire == false)) {
-            (peVar11->lerp).u.anonymous.data[3] = 1;
+            (peVar10->lerp).u.anonymous.data[3] = 1;
           }
           else {
-            (peVar11->lerp).u.anonymous.data[3] = 0;
+            (peVar10->lerp).u.anonymous.data[3] = 0;
           }
         }
-        else if (pWVar10->guidedMissileType == MISSILE_GUIDANCE_ROBOTECH) {
-          fVar19 = BG_random(&local_144);
-          fVar19 = fVar19 * fVar17;
-          if ((fVar19 < -16777216.0) || (16777216.0 < fVar19)) {
-            bVar6 = false;
-          }
-          else {
-            bVar6 = true;
-          }
-          if ((fVar19 < -2.1474836e+09) || (2.1474836e+09 < fVar19)) {
+        else if (pWVar9->guidedMissileType == MISSILE_GUIDANCE_ROBOTECH) {
+          fVar18 = BG_random(&local_144);
+          fVar18 = fVar18 * fVar16;
+          if ((fVar18 < -16777216.0) || (16777216.0 < fVar18)) {
             bVar5 = false;
           }
           else {
             bVar5 = true;
           }
-          if ((!bVar6) || (!bVar5)) {
+          if ((fVar18 < -2.1474836e+09) || (2.1474836e+09 < fVar18)) {
+            bVar4 = false;
+          }
+          else {
+            bVar4 = true;
+          }
+          if ((!bVar5) || (!bVar4)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                                ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
           }
-          pBVar12->item[0].ammoCount = (int)fVar19;
-          uVar21 = 0x80000000;
-          fVar17 = BG_flrand(-pWVar10->robotechVarianceFrequency,pWVar10->robotechVarianceFrequency,
+          pBVar11->item[0].ammoCount = (int)fVar18;
+          uVar20 = 0x80000000;
+          fVar16 = BG_flrand(-pWVar9->robotechVarianceFrequency,pWVar9->robotechVarianceFrequency,
                              &local_144);
-          *(float *)(pBVar12->item[1].weapon.attachmentVariationIndices + 9) = fVar17;
-          fVar17 = BG_flrand((float)((uint)pWVar10->robotechVariancePitch ^ uVar21),
-                             pWVar10->robotechVariancePitch,&local_144);
-          *(float *)(pBVar12->item[1].weapon.attachmentVariationIndices + 1) = fVar17;
-          fVar17 = BG_flrand((float)((uint)pWVar10->robotechVarianceYaw ^ uVar21),
-                             pWVar10->robotechVarianceYaw,&local_144);
-          *(float *)(pBVar12->item[1].weapon.attachmentVariationIndices + 5) = fVar17;
+          *(float *)(pBVar11->item[1].weapon.attachmentVariationIndices + 9) = fVar16;
+          fVar16 = BG_flrand((float)((uint)pWVar9->robotechVariancePitch ^ uVar20),
+                             pWVar9->robotechVariancePitch,&local_144);
+          *(float *)(pBVar11->item[1].weapon.attachmentVariationIndices + 1) = fVar16;
+          fVar16 = BG_flrand((float)((uint)pWVar9->robotechVarianceYaw ^ uVar20),
+                             pWVar9->robotechVarianceYaw,&local_144);
+          *(float *)(pBVar11->item[1].weapon.attachmentVariationIndices + 5) = fVar16;
         }
       }
-      pWVar4 = local_100;
+      r_weapon_00 = local_100;
       if (local_120 != 0) {
-        iVar9 = BG_DestabilizeDistance(local_100,param_4);
-        (pBVar12->missile).time = ((float)iVar9 / (float)local_120) * 1000.0;
-        pBVar12->item[0].clipAmmoCount[1] = param_11;
-        fVar17 = BG_DestabilizationRateTime(pWVar4,param_4);
-        iVar9 = local_140;
-        if ((fVar17 == fVar22) ||
-           (cVar7 = (**(code **)(this->_padding_ + 0xf8))(this,local_140,0xe), cVar7 != '\0')) {
+        iVar8 = BG_DestabilizeDistance(local_100,isAlternate);
+        (pBVar11->missile).time = ((float)iVar8 / (float)local_120) * 1000.0;
+        pBVar11->item[0].clipAmmoCount[1] = serverTime;
+        fVar16 = BG_DestabilizationRateTime(r_weapon_00,isAlternate);
+        iVar8 = local_140;
+        if ((fVar16 == fVar21) ||
+           (cVar6 = (**(code **)(this->_padding_ + 0xf8))(this,local_140,0xe), cVar6 != '\0')) {
           local_f8->m_flags[0] = local_f8->m_flags[0] | 0x4000;
         }
-        (**(code **)(this->_padding_ + 0x2c0))(this,local_108,param_12,iVar9);
-        pvVar15 = BgEntityData::GetOrigin(param_12);
-        *(float *)(pBVar12->item[1].weapon.stickerIndices + 1) = pvVar15->v[0];
-        *(float *)(pBVar12->item[1].weapon.stickerIndices + 3) = pvVar15->v[1];
-        *(float *)&pBVar12->item[1].weapon.weaponOthers = pvVar15->v[2];
-        *(float *)(pBVar12->item[1].weapon.weaponAttachments + 2) = local_d8.v[0];
-        *(float *)(pBVar12->item[1].weapon.weaponAttachments + 6) = local_d8.v[1];
-        *(float *)(pBVar12->item[1].weapon.weaponAttachments + 10) = local_d8.v[2];
+        (**(code **)(this->_padding_ + 0x2c0))(this,local_108,outEntityData,iVar8);
+        pvVar14 = BgEntityData::GetOrigin(outEntityData);
+        *(float *)(pBVar11->item[1].weapon.stickerIndices + 1) = pvVar14->v[0];
+        *(float *)(pBVar11->item[1].weapon.stickerIndices + 3) = pvVar14->v[1];
+        *(float *)&pBVar11->item[1].weapon.weaponOthers = pvVar14->v[2];
+        *(float *)(pBVar11->item[1].weapon.weaponAttachments + 2) = local_d8.v[0];
+        *(float *)(pBVar11->item[1].weapon.weaponAttachments + 6) = local_d8.v[1];
+        *(float *)(pBVar11->item[1].weapon.weaponAttachments + 10) = local_d8.v[2];
         Sys_ProfEndNamedEvent();
-        pvVar15 = &local_130;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)pvVar15 = 0;
-          pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+        pvVar14 = &local_130;
+        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+          *(undefined1 *)pvVar14 = 0;
+          pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
         }
         return;
       }
@@ -8368,7 +8394,7 @@ BgMissile::FireRocket
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x111f,
                          ASSERT_TYPE_ASSERT,"(projectileSpeed)","%s");
     }
-    local_13c = fVar17;
+    local_13c = fVar16;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x10de,
                        ASSERT_TYPE_SANITY,
@@ -8384,7 +8410,7 @@ BgMissile::FireRocket
 // 1402DDFC0  RandomPointInUnitCircle  (bgame/bg_missile.cpp:4402)
 
 void __thiscall
-BgMissile::RandomPointInUnitCircle(BgMissile *this,uint param_1,float *param_2,float *param_3)
+BgMissile::RandomPointInUnitCircle(BgMissile *this,uint seed,float *outX,float *outY)
 
 {
   float fVar1;
@@ -8393,46 +8419,46 @@ BgMissile::RandomPointInUnitCircle(BgMissile *this,uint param_1,float *param_2,f
   float local_res18 [2];
   float local_res20 [2];
   
-  if (param_2 == (float *)0x0) {
+  if (outX == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1133,
                        ASSERT_TYPE_ASSERT,"(outX)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outY == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1134,
                        ASSERT_TYPE_ASSERT,"(outY)","%s");
   }
-  local_res10[0] = param_1;
+  local_res10[0] = seed;
   BG_srand(local_res10);
   fVar1 = BG_random(local_res10);
   fVar1 = fVar1 * 360.0;
   fVar2 = BG_random(local_res10);
   FastSinCos(fVar1 * 0.017453292,local_res20,local_res18);
-  *param_2 = fVar2 * local_res18[0];
-  *param_3 = fVar2 * local_res20[0];
+  *outX = fVar2 * local_res18[0];
+  *outY = fVar2 * local_res20[0];
   return;
 }
 
 
 // 1402DE770  SRand  (bgame/bg_missile.cpp:4422)
 
-void __thiscall BgMissile::SRand(BgMissile *this,uint param_1)
+void __thiscall BgMissile::SRand(BgMissile *this,uint seed)
 
 {
-  this->m_holdRand = param_1 * -0x2200afaf + 0x98520c4;
+  this->m_holdRand = seed * -0x2200afaf + 0x98520c4;
   return;
 }
 
 
 // 1402DDF90  Rand  (bgame/bg_missile.cpp:4435)
 
-float __thiscall BgMissile::Rand(BgMissile *this,float param_1,float param_2)
+float __thiscall BgMissile::Rand(BgMissile *this,float min,float max)
 
 {
   float fVar1;
   
-  fVar1 = BG_flrand(param_1,param_2,&this->m_holdRand);
+  fVar1 = BG_flrand(min,max,&this->m_holdRand);
   return fVar1;
 }
 
@@ -8463,12 +8489,12 @@ float __thiscall BgMissile::Random(BgMissile *this)
 
 // 1402D3500  IRand  (bgame/bg_missile.cpp:4453)
 
-int __thiscall BgMissile::IRand(BgMissile *this,int param_1,int param_2)
+int __thiscall BgMissile::IRand(BgMissile *this,int min,int max)
 
 {
   int iVar1;
   
-  iVar1 = BG_irand(param_1,param_2,&this->m_holdRand);
+  iVar1 = BG_irand(min,max,&this->m_holdRand);
   return iVar1;
 }
 
@@ -8490,18 +8516,19 @@ int __thiscall BgMissile::IRand(BgMissile *this,int param_1,int param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall BgMissile::CharactersOnSameTeam(BgMissile *this,int param_1,int param_2)
+bool __thiscall
+BgMissile::CharactersOnSameTeam(BgMissile *this,int firstCharEntNum,int secondCharEntNum)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
   longlong lVar4;
-  BgStatic *pBVar5;
+  BgStatic *bgStatic;
+  characterInfo_t *pcVar5;
   characterInfo_t *pcVar6;
-  characterInfo_t *pcVar7;
   
-  if (0x7fd < (uint)param_1) {
+  if (0x7fd < (uint)firstCharEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x116c,
                        ASSERT_TYPE_ASSERT,
@@ -8509,7 +8536,7 @@ bool __thiscall BgMissile::CharactersOnSameTeam(BgMissile *this,int param_1,int 
                        "firstCharEntNum doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)")
     ;
   }
-  if (0x7fd < (uint)param_2) {
+  if (0x7fd < (uint)secondCharEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x116d,
                        ASSERT_TYPE_ASSERT,
@@ -8517,8 +8544,8 @@ bool __thiscall BgMissile::CharactersOnSameTeam(BgMissile *this,int param_1,int 
                        "secondCharEntNum doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)"
                       );
   }
-  lVar3 = (**(code **)(this->_padding_ + 0xa8))(this,param_1);
-  lVar4 = (**(code **)(this->_padding_ + 0xa8))(this,param_2);
+  lVar3 = (**(code **)(this->_padding_ + 0xa8))(this,firstCharEntNum);
+  lVar4 = (**(code **)(this->_padding_ + 0xa8))(this,secondCharEntNum);
   if ((lVar3 != 0) && (lVar4 != 0)) {
     if ((*(short *)(lVar3 + 8) - 1U & 0xffef) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -8533,30 +8560,30 @@ bool __thiscall BgMissile::CharactersOnSameTeam(BgMissile *this,int param_1,int 
     if (*(longlong *)
          (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) !=
         0) {
-      pBVar5 = BgStatic::GetActiveStatics();
-      if (pBVar5 == (BgStatic *)0x0) {
+      bgStatic = BgStatic::GetActiveStatics();
+      if (bgStatic == (BgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1180,
                            ASSERT_TYPE_ASSERT,"(bgStatic)","%s");
       }
-      pcVar6 = BG_GetCharacterInfo(pBVar5,param_1);
-      if (pcVar6 == (characterInfo_t *)0x0) {
+      pcVar5 = BG_GetCharacterInfo(bgStatic,firstCharEntNum);
+      if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1184,
                            ASSERT_TYPE_ASSERT,"(firstCharInfo)","%s");
       }
-      pcVar7 = BG_GetCharacterInfo(pBVar5,param_2);
-      if (pcVar7 == (characterInfo_t *)0x0) {
+      pcVar6 = BG_GetCharacterInfo(bgStatic,secondCharEntNum);
+      if (pcVar6 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1187,
                            ASSERT_TYPE_ASSERT,"(secondCharInfo)","%s");
       }
-      iVar2._0_1_ = pcVar6->team;
-      iVar2._1_1_ = pcVar6->field_0xd;
-      iVar2._2_2_ = pcVar6->_padding_;
+      iVar2._0_1_ = pcVar5->team;
+      iVar2._1_1_ = pcVar5->field_0xd;
+      iVar2._2_2_ = pcVar5->_padding_;
       if ((iVar2 != 0) &&
-         (iVar1._0_1_ = pcVar7->team, iVar1._1_1_ = pcVar7->field_0xd,
-         iVar1._2_2_ = pcVar7->_padding_, iVar2 == iVar1)) {
+         (iVar1._0_1_ = pcVar6->team, iVar1._1_1_ = pcVar6->field_0xd,
+         iVar1._2_2_ = pcVar6->_padding_, iVar2 == iVar1)) {
         return true;
       }
     }
@@ -8578,8 +8605,8 @@ bool __thiscall BgMissile::CharactersOnSameTeam(BgMissile *this,int param_1,int 
 
 void __thiscall
 BgMissile::AddVelocityForMover
-          (BgMissile *this,BgAntiLag *param_1,playerState_s *param_2,entityState_t *param_3,
-          int param_4,vec3_t *param_5)
+          (BgMissile *this,BgAntiLag *antiLag,playerState_s *ownerPs,entityState_t *moverEnt,
+          int gameTime,vec3_t *inOutVel)
 
 {
   bool bVar1;
@@ -8589,31 +8616,31 @@ BgMissile::AddVelocityForMover
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (BgAntiLag *)0x0) {
+  if (antiLag == (BgAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x118f,
                        ASSERT_TYPE_ASSERT,"(antiLag)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ownerPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1190,
                        ASSERT_TYPE_ASSERT,"(ownerPs)","%s");
   }
-  if (param_3 == (entityState_t *)0x0) {
+  if (moverEnt == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x1191,
                        ASSERT_TYPE_ASSERT,"(moverEnt)","%s");
   }
-  iVar2 = BGMovingPlatforms::IsMovingPlatform((int)param_3->number);
-  if ((iVar2 != 0) && (((param_3->staticState).vehiclePlayer.playerIndex & 4) != 0)) {
+  iVar2 = BGMovingPlatforms::IsMovingPlatform((int)moverEnt->number);
+  if ((iVar2 != 0) && (((moverEnt->staticState).vehiclePlayer.playerIndex & 4) != 0)) {
     local_c8.boneInfo.boneList.m_usedSize = 0;
     local_c8.boneInfo.boneList.m_maxSize = 0;
     bVar1 = BgAntiLag::GetEntityInfoAtTime
-                      (param_1,param_2->clientNum,(int)param_3->number,8,param_4,&local_c8);
+                      (antiLag,ownerPs->clientNum,(int)moverEnt->number,8,gameTime,&local_c8);
     if (bVar1) {
-      param_5->v[0] = local_c8.velocity.v[0] + param_5->v[0];
-      param_5->v[1] = local_c8.velocity.v[1] + param_5->v[1];
-      param_5->v[2] = local_c8.velocity.v[2] + param_5->v[2];
+      inOutVel->v[0] = local_c8.velocity.v[0] + inOutVel->v[0];
+      inOutVel->v[1] = local_c8.velocity.v[1] + inOutVel->v[1];
+      inOutVel->v[2] = local_c8.velocity.v[2] + inOutVel->v[2];
     }
   }
   return;
@@ -8634,8 +8661,8 @@ BgMissile::AddVelocityForMover
 
 void __thiscall
 BgMissile::AddVelocityForLinkedMover
-          (BgMissile *this,BgAntiLag *param_1,playerState_s *param_2,entityState_t *param_3,
-          int param_4,vec3_t *param_5,vec3_t *param_6)
+          (BgMissile *this,BgAntiLag *antiLag,playerState_s *ownerPs,entityState_t *moverEnt,
+          int gameTime,vec3_t *missileDir,vec3_t *inOutVel)
 
 {
   float fVar1;
@@ -8653,17 +8680,17 @@ BgMissile::AddVelocityForLinkedMover
   
   pdVar5 = DVARBOOL_addlinkedmovervelocitytomissile;
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (BgAntiLag *)0x0) {
+  if (antiLag == (BgAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x11ac,
                        ASSERT_TYPE_ASSERT,"(antiLag)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ownerPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x11ad,
                        ASSERT_TYPE_ASSERT,"(ownerPs)","%s");
   }
-  if (param_3 == (entityState_t *)0x0) {
+  if (moverEnt == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_missile.cpp",0x11ae,
                        ASSERT_TYPE_ASSERT,"(moverEnt)","%s");
@@ -8678,11 +8705,11 @@ BgMissile::AddVelocityForLinkedMover
     local_e8.boneInfo.boneList.m_usedSize = 0;
     local_e8.boneInfo.boneList.m_maxSize = 0;
     bVar6 = BgAntiLag::GetEntityInfoAtTime
-                      (param_1,param_2->clientNum,(int)param_3->number,8,param_4,&local_e8);
+                      (antiLag,ownerPs->clientNum,(int)moverEnt->number,8,gameTime,&local_e8);
     if (bVar6) {
-      fVar1 = param_5->v[1];
-      fVar2 = param_5->v[0];
-      fVar3 = param_5->v[2];
+      fVar1 = missileDir->v[1];
+      fVar2 = missileDir->v[0];
+      fVar3 = missileDir->v[2];
       auVar8 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3));
       auVar4 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
       auVar4 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar4);
@@ -8691,9 +8718,9 @@ BgMissile::AddVelocityForLinkedMover
                                          fVar2 * fVar7 * local_e8.velocity.v[0] +
                                         fVar3 * fVar7 * local_e8.velocity.v[2])),ZEXT816(0));
       fVar9 = auVar4._0_4_;
-      param_6->v[0] = fVar9 * fVar2 * fVar7 + param_6->v[0];
-      param_6->v[1] = fVar1 * fVar7 * fVar9 + param_6->v[1];
-      param_6->v[2] = fVar3 * fVar7 * fVar9 + param_6->v[2];
+      inOutVel->v[0] = fVar9 * fVar2 * fVar7 + inOutVel->v[0];
+      inOutVel->v[1] = fVar1 * fVar7 * fVar9 + inOutVel->v[1];
+      inOutVel->v[2] = fVar3 * fVar7 * fVar9 + inOutVel->v[2];
     }
   }
   return;

@@ -22,7 +22,7 @@
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Generic_Finish(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::Generic_Finish(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   return;
@@ -52,7 +52,8 @@ void __thiscall AIScriptedInterface::Generic_Finish(AIScriptedInterface *this,ai
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Generic_Suspend(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall
+AIScriptedInterface::Generic_Suspend(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   ai_scripted_t *paVar1;
@@ -86,7 +87,7 @@ void __thiscall AIScriptedInterface::Generic_Suspend(AIScriptedInterface *this,a
                     /* WARNING: Could not recover jumptable at 0x000140dc8079. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (*AIFuncTable[(int)paVar1->species][(int)paVar1->eState[paVar1->stateLevel]].pfnFinish)
-            (paVar1,param_1);
+            (paVar1,eNextState);
   return;
 }
 
@@ -128,7 +129,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Generic_Resume(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::Generic_Resume(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   ai_scripted_t *paVar1;
@@ -163,7 +164,7 @@ bool __thiscall AIScriptedInterface::Generic_Resume(AIScriptedInterface *this,ai
                     /* WARNING: Could not recover jumptable at 0x000140dc7eec. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   bVar2 = (*AIFuncTable[(int)paVar1->species][(int)paVar1->eState[paVar1->stateLevel]].pfnStart)
-                    (paVar1,param_1);
+                    (paVar1,ePrevState);
   return bVar2;
 }
 
@@ -193,8 +194,8 @@ bool __thiscall AIScriptedInterface::Generic_Resume(AIScriptedInterface *this,ai
 
 void __thiscall
 AIScriptedInterface::Generic_Pain
-          (AIScriptedInterface *this,gentity_s *param_1,int param_2,vec3_t *param_3,int param_4,
-          vec3_t *param_5,hitLocation_t param_6)
+          (AIScriptedInterface *this,gentity_s *attacker,int iDamage,vec3_t *vPoint,int iMod,
+          vec3_t *vDir,hitLocation_t hitLoc)
 
 {
   return;
@@ -236,13 +237,13 @@ AIScriptedInterface::Generic_Pain
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Generic_Touch(AIScriptedInterface *this,gentity_s *param_1)
+void __thiscall AIScriptedInterface::Generic_Touch(AIScriptedInterface *this,gentity_s *pOther)
 
 {
   int iVar1;
   
   iVar1 = (this->m_pAI->Physics).iHitEntnum;
-  if (((param_1->s).number == iVar1) && (level.gentities[iVar1].client != (gclient_s *)0x0)) {
+  if (((pOther->s).number == iVar1) && (::level.gentities[iVar1].client != (gclient_s *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000140dc80ff. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(this->_padding_ + 0xb0))();

@@ -37,14 +37,14 @@ void __thiscall PartyClientTaskService::Init(PartyClientTaskService *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall PartyClientTaskService::Start(PartyClientTaskService *this,PartyData *param_1)
+void __thiscall PartyClientTaskService::Start(PartyClientTaskService *this,PartyData *party)
 
 {
   longlong lVar1;
   
   lVar1 = 7;
   do {
-    PartyClientTaskHostResolver::Start(this->m_hostResolver,param_1);
+    PartyClientTaskHostResolver::Start(this->m_hostResolver,party);
     this = (PartyClientTaskService *)(this->m_hostResolver + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
@@ -74,7 +74,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 PartyClientTaskService::TryStartHostResolvers
-          (PartyClientTaskService *this,PartyData *param_1,bool param_2)
+          (PartyClientTaskService *this,PartyData *party,bool force)
 
 {
   bool bVar1;
@@ -82,9 +82,9 @@ PartyClientTaskService::TryStartHostResolvers
   
   lVar2 = 7;
   do {
-    if (param_2) {
+    if (force) {
 LAB_140476e54:
-      PartyClientTaskHostResolver::Start(this->m_hostResolver,param_1);
+      PartyClientTaskHostResolver::Start(this->m_hostResolver,party);
     }
     else {
       bVar1 = PartyClientTaskHostResolver::HostAssigned(this->m_hostResolver);
@@ -105,8 +105,7 @@ LAB_140476e54:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall
-PartyClientTaskService::TryStartTasks(PartyClientTaskService *this,PartyData *param_1)
+void __thiscall PartyClientTaskService::TryStartTasks(PartyClientTaskService *this,PartyData *party)
 
 {
   bool bVar1;
@@ -124,7 +123,7 @@ PartyClientTaskService::TryStartTasks(PartyClientTaskService *this,PartyData *pa
       bVar1 = PartyClientTaskHostResolver::HostAssigned(this->m_hostResolver + (char)CVar2);
       if (bVar1) {
         PartyClientTaskHostResolver::GetHost(this->m_hostResolver + (char)CVar2);
-        PartyClientTask::Start(this_00,param_1,local_res18);
+        PartyClientTask::Start(this_00,party,local_res18);
       }
     }
     this_00 = this_00 + 1;
@@ -171,32 +170,32 @@ void __thiscall PartyClientTaskService::Stop(PartyClientTaskService *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall PartyClientTaskService::Frame(PartyClientTaskService *this,PartyData *param_1)
+void __thiscall PartyClientTaskService::Frame(PartyClientTaskService *this,PartyData *party)
 
 {
   bool bVar1;
   ClientPlatform CVar2;
-  int iVar3;
+  int timeMillis;
   PartyClientTaskService *this_00;
   PartyClientTask *this_01;
-  longlong lVar4;
+  longlong lVar3;
   PartyClientTask *this_02;
-  longlong lVar5;
+  longlong lVar4;
   XUID local_res18;
   
-  lVar5 = 7;
   lVar4 = 7;
+  lVar3 = 7;
   this_00 = this;
   do {
     bVar1 = PartyClientTaskHostResolver::HostAssigned(this_00->m_hostResolver);
     if (!bVar1) {
-      PartyClientTaskHostResolver::Start(this_00->m_hostResolver,param_1);
+      PartyClientTaskHostResolver::Start(this_00->m_hostResolver,party);
     }
     this_00 = (PartyClientTaskService *)(this_00->m_hostResolver + 1);
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   this_02 = this->m_clientTasks;
-  lVar4 = 7;
+  lVar3 = 7;
   this_01 = this_02;
   do {
     bVar1 = PartyClientTask::CanStart(this_01);
@@ -205,25 +204,25 @@ void __thiscall PartyClientTaskService::Frame(PartyClientTaskService *this,Party
       bVar1 = PartyClientTaskHostResolver::HostAssigned(this->m_hostResolver + (char)CVar2);
       if (bVar1) {
         PartyClientTaskHostResolver::GetHost(this->m_hostResolver + (char)CVar2);
-        PartyClientTask::Start(this_01,param_1,local_res18);
+        PartyClientTask::Start(this_01,party,local_res18);
       }
     }
     this_01 = this_01 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  iVar3 = Sys_Milliseconds();
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  timeMillis = Sys_Milliseconds();
   do {
-    PartyClientTask::Frame(this_02,param_1,iVar3);
+    PartyClientTask::Frame(this_02,party,timeMillis);
     bVar1 = PartyClientTask::Failed(this_02);
     if (bVar1) {
       PartyClientTask::GetId(this_02);
       Com_PrintWarning(0x19,"Client task %i failed\n");
       PartyClientTask::Reset(this_02);
-      TryRestartTask(this,param_1,this_02);
+      TryRestartTask(this,party,this_02);
     }
     this_02 = this_02 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -259,45 +258,45 @@ bool __thiscall PartyClientTaskService::Completed(PartyClientTaskService *this)
 
 bool __thiscall
 PartyClientTaskService::TryRestartTask
-          (PartyClientTaskService *this,PartyData *param_1,PartyClientTask *param_2)
+          (PartyClientTaskService *this,PartyData *party,PartyClientTask *task)
 
 {
   ClientPlatform CVar1;
   bool bVar2;
   int iVar3;
-  XUID XVar4;
+  XUID xuid;
   PartyClientTaskHostResolver *this_00;
   XUID local_res8;
   XUID local_res20;
   undefined1 local_28 [16];
   
-  CVar1 = PartyClientTask::GetRequiredPlatform(param_2);
+  CVar1 = PartyClientTask::GetRequiredPlatform(task);
   this_00 = this->m_hostResolver + (char)CVar1;
   bVar2 = PartyClientTaskHostResolver::HostAssigned(this_00);
   if (!bVar2) {
-    PartyClientTask::GetId(param_2);
+    PartyClientTask::GetId(task);
     Com_PrintWarning(0x19,"Could not restart task %i - no client host assigned\n");
     return false;
   }
-  bVar2 = PartyClientTask::CanStart(param_2);
+  bVar2 = PartyClientTask::CanStart(task);
   if (!bVar2) {
-    PartyClientTask::GetId(param_2);
+    PartyClientTask::GetId(task);
     Com_PrintWarning(0x19,"Could not restart task %i - task no longer startable\n");
     return false;
   }
-  PartyClientTask::GetHost(param_2);
+  PartyClientTask::GetHost(task);
   PartyClientTaskHostResolver::GetHost(this_00);
-  iVar3 = Party_FindMemberByXUID(param_1,local_res8);
+  iVar3 = Party_FindMemberByXUID(party,local_res8);
   bVar2 = XUID::operator==(&local_res20,&local_res8);
   if ((bVar2) || (iVar3 == -1)) {
-    XVar4 = PartyClientTaskHostResolver::Next(this_00,(PartyData *)local_28);
-    XUID::operator=(&local_res8,(XUID *)XVar4.m_id);
+    xuid = PartyClientTaskHostResolver::Next(this_00,(PartyData *)local_28);
+    XUID::operator=(&local_res8,(XUID *)xuid.m_id);
   }
   bVar2 = XUID::IsValid(&local_res8);
   if (bVar2) {
-    PartyClientTask::Start(param_2,param_1,local_res8);
+    PartyClientTask::Start(task,party,local_res8);
   }
-  bVar2 = PartyClientTask::Active(param_2);
+  bVar2 = PartyClientTask::Active(task);
   return bVar2;
 }
 
@@ -310,13 +309,13 @@ PartyClientTaskService::TryRestartTask
 
 void __thiscall
 PartyClientTaskService::HandleError
-          (PartyClientTaskService *this,PartyData *param_1,PartyClientTask *param_2)
+          (PartyClientTaskService *this,PartyData *party,PartyClientTask *task)
 
 {
-  PartyClientTask::GetId(param_2);
+  PartyClientTask::GetId(task);
   Com_PrintWarning(0x19,"Client task %i failed\n");
-  PartyClientTask::Reset(param_2);
-  TryRestartTask(this,param_1,param_2);
+  PartyClientTask::Reset(task);
+  TryRestartTask(this,party,task);
   return;
 }
 
@@ -329,16 +328,16 @@ PartyClientTaskService::HandleError
 
 XUID __thiscall
 PartyClientTaskService::ResetHostForPlatform
-          (PartyClientTaskService *this,PartyData *param_1,ClientPlatform param_2)
+          (PartyClientTaskService *this,PartyData *party,ClientPlatform platform)
 
 {
   undefined7 in_register_00000081;
   char in_R9B;
   
   PartyClientTaskHostResolver::RefreshHostListFromParty
-            (this->m_hostResolver + in_R9B,(PartyData *)CONCAT71(in_register_00000081,param_2));
-  PartyClientTaskHostResolver::Next(this->m_hostResolver + in_R9B,param_1);
-  return (XUID)(ulong64)param_1;
+            (this->m_hostResolver + in_R9B,(PartyData *)CONCAT71(in_register_00000081,platform));
+  PartyClientTaskHostResolver::Next(this->m_hostResolver + in_R9B,party);
+  return (XUID)(ulong64)party;
 }
 
 
@@ -350,12 +349,12 @@ PartyClientTaskService::ResetHostForPlatform
 
 void __thiscall
 PartyClientTaskService::ResetTask
-          (PartyClientTaskService *this,PartyData *param_1,PartyClientTaskId param_2)
+          (PartyClientTaskService *this,PartyData *party,PartyClientTaskId taskId)
 
 {
   Com_Printf(0x19,"Resseting client task%i.\n");
-  PartyClientTask::Stop(this->m_clientTasks + (char)param_2);
-  TryRestartTask(this,param_1,this->m_clientTasks + (char)param_2);
+  PartyClientTask::Stop(this->m_clientTasks + (char)taskId);
+  TryRestartTask(this,party,this->m_clientTasks + (char)taskId);
   return;
 }
 
@@ -368,16 +367,16 @@ PartyClientTaskService::ResetTask
 
 void __thiscall
 PartyClientTaskService::StartTask
-          (PartyClientTaskService *this,PartyData *param_1,PartyClientTaskId param_2,msg_t *param_3)
+          (PartyClientTaskService *this,PartyData *party,PartyClientTaskId taskId,msg_t *payloadMsg)
 
 {
   PartyClientTask *this_00;
   
   Com_Printf(0x19,"Starting client task %i\n");
-  this_00 = this->m_clientTasks + (char)param_2;
-  PartyClientTask::SetPayload(this_00,param_3->data,param_3->cursize);
+  this_00 = this->m_clientTasks + (char)taskId;
+  PartyClientTask::SetPayload(this_00,payloadMsg->data,payloadMsg->cursize);
   PartyClientTask::Stop(this_00);
-  TryRestartTask(this,param_1,this_00);
+  TryRestartTask(this,party,this_00);
   return;
 }
 
@@ -389,20 +388,19 @@ PartyClientTaskService::StartTask
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-PartyClientTaskService::HandleMessage
-          (PartyClientTaskService *this,PartyData *param_1,msg_t *param_2)
+PartyClientTaskService::HandleMessage(PartyClientTaskService *this,PartyData *party,msg_t *message)
 
 {
   long64 lVar1;
   
-  lVar1 = MSG_ReadBits(param_2,3);
+  lVar1 = MSG_ReadBits(message,3);
   if (0xffffffff < lVar1 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   if ((uint)lVar1 < 8) {
-    PartyClientTask::HandleMessage(this->m_clientTasks + (int)(uint)lVar1,param_1,param_2);
+    PartyClientTask::HandleMessage(this->m_clientTasks + (int)(uint)lVar1,party,message);
   }
   else {
     Com_PrintWarning(0x19,"Failed to parse client task response - invalid task id %i\n");

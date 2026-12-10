@@ -33,20 +33,20 @@ ulong64 __thiscall bdUpgradeUmbrellaRequest::getUnoID(bdUpgradeUmbrellaRequest *
 
 // 1436F7BE0  setUnoToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeumbrellarequest.cpp:30)
 
-bool __thiscall bdUpgradeUmbrellaRequest::setUnoToken(bdUpgradeUmbrellaRequest *this,char *param_1)
+bool __thiscall bdUpgradeUmbrellaRequest::setUnoToken(bdUpgradeUmbrellaRequest *this,char *unoToken)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(unoToken != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (unoToken[uVar1] != '\0');
   if (uVar1 < 0x401) {
-    bdStrlcpy(this->m_unoToken,param_1,0x400);
+    bdStrlcpy(this->m_unoToken,unoToken,0x400);
     return true;
   }
   return false;
@@ -56,20 +56,20 @@ bool __thiscall bdUpgradeUmbrellaRequest::setUnoToken(bdUpgradeUmbrellaRequest *
 // 1436F7B00  setRefreshToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeumbrellarequest.cpp:40)
 
 bool __thiscall
-bdUpgradeUmbrellaRequest::setRefreshToken(bdUpgradeUmbrellaRequest *this,char *param_1)
+bdUpgradeUmbrellaRequest::setRefreshToken(bdUpgradeUmbrellaRequest *this,char *refreshToken)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(refreshToken != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (refreshToken[uVar1] != '\0');
   if (uVar1 < 0x1a81) {
-    bdStrlcpy(this->m_refreshToken,param_1,0x1a80);
+    bdStrlcpy(this->m_refreshToken,refreshToken,0x1a80);
     return true;
   }
   return false;
@@ -78,10 +78,10 @@ bdUpgradeUmbrellaRequest::setRefreshToken(bdUpgradeUmbrellaRequest *this,char *p
 
 // 1436F7BC0  setUnoID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeumbrellarequest.cpp:50)
 
-void __thiscall bdUpgradeUmbrellaRequest::setUnoID(bdUpgradeUmbrellaRequest *this,ulong64 param_1)
+void __thiscall bdUpgradeUmbrellaRequest::setUnoID(bdUpgradeUmbrellaRequest *this,ulong64 unoID)
 
 {
-  this->m_unoID = param_1;
+  this->m_unoID = unoID;
   return;
 }
 
@@ -95,7 +95,7 @@ void __thiscall bdUpgradeUmbrellaRequest::setUnoID(bdUpgradeUmbrellaRequest *thi
 
 bool __thiscall
 bdUpgradeUmbrellaRequest::restSerializeRequest
-          (bdUpgradeUmbrellaRequest *this,bdRESTRequestBuilder *param_1)
+          (bdUpgradeUmbrellaRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -109,15 +109,15 @@ bdUpgradeUmbrellaRequest::restSerializeRequest
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"umbrella");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_POST), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"umbrella");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_POST), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
     if (bVar1) {
-      pbVar2 = bdRESTRequestBuilder::headers(param_1);
+      pbVar2 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
       if ((bVar1) &&
-         (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Umbrella","updateUmbrellaAccount"),
+         (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Umbrella","updateUmbrellaAccount"),
          bVar1)) {
         bVar1 = true;
         goto LAB_1436f7920;
@@ -128,16 +128,16 @@ bdUpgradeUmbrellaRequest::restSerializeRequest
 LAB_1436f7920:
   bdSnprintf(local_218,0x200,"/v1.0/tokens/uno/");
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     bVar1 = bdRESTURI::formatPath(pbVar3,local_218);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
-      this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
+      this_00 = bdRESTRequestBuilder::lobbyService(builder);
       pbVar4 = bdLobbyService::getAuthInfo(this_00);
       bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar4->m_clientID);
       if (bVar1) {
         local_228[0] = (bdJSONSerializer *)0x0;
-        bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,local_228);
+        bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,local_228);
         if (((((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_228[0]), bVar1)) &&
              (bVar1 = bdJSONSerializer::writeUInt64(local_228[0],"accountID",this->m_unoID,false),
              bVar1)) &&

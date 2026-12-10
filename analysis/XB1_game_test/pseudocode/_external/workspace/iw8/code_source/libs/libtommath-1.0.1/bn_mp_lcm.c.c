@@ -2,7 +2,7 @@
 
 // 1437B8940  mp_lcm  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_lcm.c:20)
 
-int __cdecl mp_lcm(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_lcm(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
@@ -11,19 +11,19 @@ int __cdecl mp_lcm(mp_int *param_1,mp_int *param_2,mp_int *param_3)
   
   iVar1 = mp_init_multi(&local_20);
   if (iVar1 == 0) {
-    iVar1 = mp_gcd(param_1,param_2,&local_20);
+    iVar1 = mp_gcd(a,b,&local_20);
     if (iVar1 == 0) {
-      iVar1 = mp_cmp_mag(param_1,param_2);
+      iVar1 = mp_cmp_mag(a,b);
       if (iVar1 == -1) {
-        iVar1 = mp_div(param_1,&local_20,&local_38,(mp_int *)0x0);
-        param_1 = param_2;
+        iVar1 = mp_div(a,&local_20,&local_38,(mp_int *)0x0);
+        a = b;
       }
       else {
-        iVar1 = mp_div(param_2,&local_20,&local_38,(mp_int *)0x0);
+        iVar1 = mp_div(b,&local_20,&local_38,(mp_int *)0x0);
       }
       if (iVar1 == 0) {
-        iVar1 = mp_mul(param_1,&local_38,param_3);
-        param_3->sign = 0;
+        iVar1 = mp_mul(a,&local_38,c);
+        c->sign = 0;
       }
     }
     mp_clear_multi(&local_20);

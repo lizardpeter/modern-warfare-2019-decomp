@@ -2,7 +2,7 @@
 
 // 1437B6A80  der_encode_generalizedtime  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/generalizedtime/der_encode_generalizedtime.c:42)
 
-int __cdecl der_encode_generalizedtime(ltc_generalizedtime *param_1,uchar *param_2,ulong *param_3)
+int __cdecl der_encode_generalizedtime(ltc_generalizedtime *gtime,uchar *out,ulong *outlen)
 
 {
   int iVar1;
@@ -15,54 +15,54 @@ int __cdecl der_encode_generalizedtime(ltc_generalizedtime *param_1,uchar *param
   ulonglong uVar8;
   uint local_res20 [2];
   
-  iVar1 = der_length_generalizedtime(param_1,local_res20);
+  iVar1 = der_length_generalizedtime(gtime,local_res20);
   if (iVar1 == 0) {
-    if (*param_3 < local_res20[0]) {
-      *param_3 = local_res20[0];
+    if (*outlen < local_res20[0]) {
+      *outlen = local_res20[0];
       return 6;
     }
-    *param_2 = '\x18';
-    uVar8 = (ulonglong)param_1->YYYY / 1000;
+    *out = '\x18';
+    uVar8 = (ulonglong)gtime->YYYY / 1000;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[2] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->YYYY / 100;
+    out[2] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->YYYY / 100;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[3] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->YYYY / 10;
+    out[3] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->YYYY / 10;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[4] = (uchar)iVar1;
-    iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->YYYY % 10]);
-    param_2[5] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->MM / 10;
+    out[4] = (uchar)iVar1;
+    iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->YYYY % 10]);
+    out[5] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->MM / 10;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[6] = (uchar)iVar1;
-    iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->MM % 10]);
-    param_2[7] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->DD / 10;
+    out[6] = (uchar)iVar1;
+    iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->MM % 10]);
+    out[7] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->DD / 10;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[8] = (uchar)iVar1;
-    iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->DD % 10]);
-    param_2[9] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->hh / 10;
+    out[8] = (uchar)iVar1;
+    iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->DD % 10]);
+    out[9] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->hh / 10;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[10] = (uchar)iVar1;
-    iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->hh % 10]);
-    param_2[0xb] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->mm / 10;
+    out[10] = (uchar)iVar1;
+    iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->hh % 10]);
+    out[0xb] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->mm / 10;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[0xc] = (uchar)iVar1;
-    iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->mm % 10]);
-    param_2[0xd] = (uchar)iVar1;
-    uVar8 = (ulonglong)param_1->ss / 10;
+    out[0xc] = (uchar)iVar1;
+    iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->mm % 10]);
+    out[0xd] = (uchar)iVar1;
+    uVar8 = (ulonglong)gtime->ss / 10;
     iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-    param_2[0xe] = (uchar)iVar1;
-    iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->ss % 10]);
-    param_2[0xf] = (uchar)iVar1;
+    out[0xe] = (uchar)iVar1;
+    iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->ss % 10]);
+    out[0xf] = (uchar)iVar1;
     uVar8 = 0x10;
-    uVar5 = param_1->fs;
+    uVar5 = gtime->fs;
     if (uVar5 != 0) {
       iVar1 = der_ia5_char_encode(0x2e);
-      param_2[0x10] = (uchar)iVar1;
+      out[0x10] = (uchar)iVar1;
       uVar7 = 0x11;
       uVar8 = 1;
       uVar4 = 0;
@@ -76,45 +76,45 @@ int __cdecl der_encode_generalizedtime(ltc_generalizedtime *param_1,uchar *param
         uVar6 = (ulonglong)uVar3;
         do {
           uVar8 = uVar8 / 10;
-          uVar2 = param_1->fs / uVar8;
+          uVar2 = gtime->fs / uVar8;
           iVar1 = der_ia5_char_encode((int)"0123456789"
                                            [(uint)((int)uVar2 + (int)(uVar2 / 10) * -10)]);
           uVar2 = (ulonglong)uVar7;
           uVar7 = uVar7 + 1;
-          param_2[uVar2] = (uchar)iVar1;
+          out[uVar2] = (uchar)iVar1;
           uVar6 = uVar6 - 1;
         } while (uVar6 != 0);
       }
-      iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->fs % 10]);
+      iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->fs % 10]);
       uVar8 = (ulonglong)(uVar7 + 1);
-      param_2[uVar7] = (uchar)iVar1;
+      out[uVar7] = (uchar)iVar1;
     }
     uVar5 = (uint)uVar8;
-    if ((param_1->off_mm == 0) && (param_1->off_hh == 0)) {
+    if ((gtime->off_mm == 0) && (gtime->off_hh == 0)) {
       iVar1 = der_ia5_char_encode(0x5a);
-      param_2[uVar8] = (uchar)iVar1;
+      out[uVar8] = (uchar)iVar1;
     }
     else {
       iVar1 = 0x2b;
-      if (param_1->off_dir != 0) {
+      if (gtime->off_dir != 0) {
         iVar1 = 0x2d;
       }
       iVar1 = der_ia5_char_encode(iVar1);
-      param_2[uVar8] = (uchar)iVar1;
-      uVar8 = (ulonglong)param_1->off_hh / 10;
+      out[uVar8] = (uchar)iVar1;
+      uVar8 = (ulonglong)gtime->off_hh / 10;
       iVar1 = der_ia5_char_encode((int)"0123456789"[(uint)((int)uVar8 + (int)(uVar8 / 10) * -10)]);
-      param_2[uVar5 + 1] = (uchar)iVar1;
-      iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->off_hh % 10]);
-      param_2[uVar5 + 2] = (uchar)iVar1;
-      iVar1 = der_ia5_char_encode((int)"0123456789"[(param_1->off_mm / 10) % 10]);
-      param_2[uVar5 + 3] = (uchar)iVar1;
+      out[uVar5 + 1] = (uchar)iVar1;
+      iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->off_hh % 10]);
+      out[uVar5 + 2] = (uchar)iVar1;
+      iVar1 = der_ia5_char_encode((int)"0123456789"[(gtime->off_mm / 10) % 10]);
+      out[uVar5 + 3] = (uchar)iVar1;
       uVar5 = uVar5 + 4;
-      iVar1 = der_ia5_char_encode((int)"0123456789"[param_1->off_mm % 10]);
-      param_2[uVar5] = (uchar)iVar1;
+      iVar1 = der_ia5_char_encode((int)"0123456789"[gtime->off_mm % 10]);
+      out[uVar5] = (uchar)iVar1;
     }
-    param_2[1] = (char)(uVar5 + 1) + 0xfe;
+    out[1] = (char)(uVar5 + 1) + 0xfe;
     iVar1 = 0;
-    *param_3 = uVar5 + 1;
+    *outlen = uVar5 + 1;
   }
   return iVar1;
 }

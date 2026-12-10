@@ -2,14 +2,14 @@
 
 // 1437996B0  DDL_Lookup_IsArrayMember  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:46)
 
-bool __cdecl DDL::DDL_Lookup_IsArrayMember(DDLState *param_1)
+bool __cdecl DDL::DDL_Lookup_IsArrayMember(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex == -1)) &&
-     (param_1->arrayIndex != -1)) {
+     (state->arrayIndex != -1)) {
     return true;
   }
   return false;
@@ -18,14 +18,14 @@ bool __cdecl DDL::DDL_Lookup_IsArrayMember(DDLState *param_1)
 
 // 1437996E0  DDL_Lookup_IsArrayRoot  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:57)
 
-bool __cdecl DDL::DDL_Lookup_IsArrayRoot(DDLState *param_1)
+bool __cdecl DDL::DDL_Lookup_IsArrayRoot(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex == -1)) &&
-     (param_1->arrayIndex == -1)) {
+     (state->arrayIndex == -1)) {
     return true;
   }
   return false;
@@ -34,14 +34,14 @@ bool __cdecl DDL::DDL_Lookup_IsArrayRoot(DDLState *param_1)
 
 // 143799710  DDL_Lookup_IsEnumArrayMember  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:68)
 
-bool __cdecl DDL::DDL_Lookup_IsEnumArrayMember(DDLState *param_1)
+bool __cdecl DDL::DDL_Lookup_IsEnumArrayMember(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex != -1)) &&
-     (param_1->arrayIndex != -1)) {
+     (state->arrayIndex != -1)) {
     return true;
   }
   return false;
@@ -50,14 +50,14 @@ bool __cdecl DDL::DDL_Lookup_IsEnumArrayMember(DDLState *param_1)
 
 // 143799740  DDL_Lookup_IsEnumArrayRoot  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:79)
 
-bool __cdecl DDL::DDL_Lookup_IsEnumArrayRoot(DDLState *param_1)
+bool __cdecl DDL::DDL_Lookup_IsEnumArrayRoot(DDLState *state)
 
 {
   DDLMember *pDVar1;
   
-  pDVar1 = param_1->member;
+  pDVar1 = state->member;
   if ((((pDVar1 != (DDLMember *)0x0) && (pDVar1->isArray != false)) && (pDVar1->enumIndex != -1)) &&
-     (param_1->arrayIndex == -1)) {
+     (state->arrayIndex == -1)) {
     return true;
   }
   return false;
@@ -66,11 +66,10 @@ bool __cdecl DDL::DDL_Lookup_IsEnumArrayRoot(DDLState *param_1)
 
 // 143799FD0  DDL_Member_IsArray  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:90)
 
-bool __cdecl DDL::DDL_Member_IsArray(DDLMember *param_1)
+bool __cdecl DDL::DDL_Member_IsArray(DDLMember *member)
 
 {
-  if (((param_1 != (DDLMember *)0x0) && (param_1->isArray != false)) && (param_1->enumIndex == -1))
-  {
+  if (((member != (DDLMember *)0x0) && (member->isArray != false)) && (member->enumIndex == -1)) {
     return true;
   }
   return false;
@@ -79,11 +78,10 @@ bool __cdecl DDL::DDL_Member_IsArray(DDLMember *param_1)
 
 // 143799FF0  DDL_Member_IsEnumArray  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:103)
 
-bool __cdecl DDL::DDL_Member_IsEnumArray(DDLMember *param_1)
+bool __cdecl DDL::DDL_Member_IsEnumArray(DDLMember *member)
 
 {
-  if (((param_1 != (DDLMember *)0x0) && (param_1->isArray != false)) && (param_1->enumIndex != -1))
-  {
+  if (((member != (DDLMember *)0x0) && (member->isArray != false)) && (member->enumIndex != -1)) {
     return true;
   }
   return false;
@@ -93,7 +91,8 @@ bool __cdecl DDL::DDL_Member_IsEnumArray(DDLMember *param_1)
 // 14379A4F0  GetStructMemberByHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:146)
 
 DDLMember * __cdecl
-DDL::GetStructMemberByHash(char *param_1,uint param_2,DDLStruct *param_3,bool param_4)
+DDL::GetStructMemberByHash
+          (char *memberName,uint memberNameHash,DDLStruct *structDef,bool suppressErrors)
 
 {
   uint uVar1;
@@ -104,20 +103,20 @@ DDL::GetStructMemberByHash(char *param_1,uint param_2,DDLStruct *param_3,bool pa
   int iVar6;
   
   iVar6 = 0;
-  iVar4 = (param_3->hashTableUpper).count + -1;
+  iVar4 = (structDef->hashTableUpper).count + -1;
   iVar5 = 0;
   if (-1 < iVar4) {
-    pDVar2 = (param_3->hashTableUpper).list;
+    pDVar2 = (structDef->hashTableUpper).list;
     do {
       iVar3 = (iVar4 + iVar5) / 2;
       uVar1 = pDVar2[iVar3].hash;
-      if (uVar1 < param_2) {
+      if (uVar1 < memberNameHash) {
         iVar5 = iVar3 + 1;
       }
       else {
-        if (uVar1 <= param_2) {
-          if (param_3->members + pDVar2[iVar3].index != (DDLMember *)0x0) {
-            return param_3->members + pDVar2[iVar3].index;
+        if (uVar1 <= memberNameHash) {
+          if (structDef->members + pDVar2[iVar3].index != (DDLMember *)0x0) {
+            return structDef->members + pDVar2[iVar3].index;
           }
           break;
         }
@@ -125,23 +124,23 @@ DDL::GetStructMemberByHash(char *param_1,uint param_2,DDLStruct *param_3,bool pa
       }
     } while (iVar5 <= iVar4);
   }
-  iVar4 = (param_3->hashTableLower).count + -1;
+  iVar4 = (structDef->hashTableLower).count + -1;
   if (iVar4 < 0) {
     return (DDLMember *)0x0;
   }
-  pDVar2 = (param_3->hashTableLower).list;
+  pDVar2 = (structDef->hashTableLower).list;
   do {
     iVar5 = (iVar4 + iVar6) / 2;
     uVar1 = pDVar2[iVar5].hash;
-    if (uVar1 < param_2) {
+    if (uVar1 < memberNameHash) {
       iVar6 = iVar5 + 1;
     }
     else {
-      if (uVar1 <= param_2) {
-        if (param_3->members + pDVar2[iVar5].index == (DDLMember *)0x0) {
+      if (uVar1 <= memberNameHash) {
+        if (structDef->members + pDVar2[iVar5].index == (DDLMember *)0x0) {
           return (DDLMember *)0x0;
         }
-        return param_3->members + pDVar2[iVar5].index;
+        return structDef->members + pDVar2[iVar5].index;
       }
       iVar4 = iVar5 + -1;
     }
@@ -156,20 +155,20 @@ DDL::GetStructMemberByHash(char *param_1,uint param_2,DDLStruct *param_3,bool pa
 char * __cdecl DDL::GetPathFromStack(void)
 
 {
-  char (*pacVar1) [256];
-  int iVar2;
+  char (*src) [256];
+  int iVar1;
   
-  memset(path,0,0x100);
-  iVar2 = g_pathStackTop + -1;
-  if (-1 < iVar2) {
-    pacVar1 = g_pathStack + iVar2;
+  memset(::path,0,0x100);
+  iVar1 = g_pathStackTop + -1;
+  if (-1 < iVar1) {
+    src = g_pathStack + iVar1;
     do {
-      DDL_strcat(path,0x100,*pacVar1);
-      pacVar1 = pacVar1 + -1;
-      iVar2 = iVar2 + -1;
-    } while (-1 < iVar2);
+      DDL_strcat(::path,0x100,*src);
+      src = src + -1;
+      iVar1 = iVar1 + -1;
+    } while (-1 < iVar1);
   }
-  return path;
+  return ::path;
 }
 
 
@@ -180,8 +179,8 @@ char * __cdecl DDL::GetPathFromStack(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 DDLMember * __cdecl
-DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int *param_5,
-                 bool param_6)
+DDL::FindInStruct(DDLStruct *structDef,DDLDef *ddl,int parentOffset,int searchOffset,int *arrayIndex
+                 ,bool createPath)
 
 {
   int *piVar1;
@@ -198,38 +197,38 @@ DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
   iVar8 = 0;
-  if (0 < param_1->memberCount) {
+  if (0 < structDef->memberCount) {
     lVar5 = 0xc;
     do {
-      pDVar2 = param_1->members;
+      pDVar2 = structDef->members;
       piVar1 = (int *)((longlong)&pDVar2->name + lVar5);
       if (*(int *)((longlong)&pDVar2->bitSize + lVar5) == 9) {
         iVar4 = 0;
         if (0 < piVar1[7]) {
           do {
-            pDVar2 = FindInStruct(param_2->structList +
-                                  *(int *)((longlong)&pDVar2->limitSize + lVar5),param_2,
-                                  param_3 + (*(int *)((longlong)&pDVar2->name + lVar5) /
-                                            *(int *)((longlong)&pDVar2->externalIndex + lVar5)) *
-                                            iVar4 + *(int *)((longlong)&pDVar2->index + lVar5),
-                                  param_4,param_5,param_6);
+            pDVar2 = FindInStruct(ddl->structList + *(int *)((longlong)&pDVar2->limitSize + lVar5),
+                                  ddl,parentOffset +
+                                      (*(int *)((longlong)&pDVar2->name + lVar5) /
+                                      *(int *)((longlong)&pDVar2->externalIndex + lVar5)) * iVar4 +
+                                      *(int *)((longlong)&pDVar2->index + lVar5),searchOffset,
+                                  arrayIndex,createPath);
             if (pDVar2 != (DDLMember *)0x0) {
-              if (!param_6) {
+              if (!createPath) {
                 return pDVar2;
               }
               memset(local_158,0,0x100);
-              DDL_strcat(local_158,0x100,param_1->members[iVar8].name);
-              if (param_1->members[iVar8].isArray == false) {
+              DDL_strcat(local_158,0x100,structDef->members[iVar8].name);
+              if (structDef->members[iVar8].isArray == false) {
                 pcVar7 = ".";
               }
               else {
                 DDL_strcat(local_158,0x100,"[");
-                iVar8 = param_1->members[iVar8].enumIndex;
+                iVar8 = structDef->members[iVar8].enumIndex;
                 if (iVar8 < 0) {
                   pcVar7 = DDL_va("%d");
                 }
                 else {
-                  pcVar7 = param_2->enumList[iVar8].members[iVar4];
+                  pcVar7 = ddl->enumList[iVar8].members[iVar4];
                 }
                 DDL_strcat(local_158,0x100,pcVar7);
                 pcVar7 = "].";
@@ -242,7 +241,7 @@ DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int
               g_pathStackTop = g_pathStackTop + 1;
               return pDVar2;
             }
-            pDVar2 = param_1->members;
+            pDVar2 = structDef->members;
             iVar4 = iVar4 + 1;
           } while (iVar4 < *(int *)((longlong)&pDVar2->externalIndex + lVar5));
         }
@@ -251,25 +250,25 @@ DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int
         iVar4 = piVar1[7];
         iVar6 = 0;
         if (0 < iVar4) {
-          iVar3 = param_3;
+          iVar3 = parentOffset;
           do {
-            if (param_4 == piVar1[2] + iVar3) {
+            if (searchOffset == piVar1[2] + iVar3) {
               iVar4 = -1;
               if ((char)piVar1[6] != '\0') {
                 iVar4 = iVar6;
               }
-              *param_5 = iVar4;
-              if (param_6) {
+              *arrayIndex = iVar4;
+              if (createPath) {
                 memset(local_158,0,0x100);
-                DDL_strcat(local_158,0x100,param_1->members[iVar8].name);
-                if (param_1->members[iVar8].isArray != false) {
+                DDL_strcat(local_158,0x100,structDef->members[iVar8].name);
+                if (structDef->members[iVar8].isArray != false) {
                   DDL_strcat(local_158,0x100,"[");
-                  iVar4 = param_1->members[iVar8].enumIndex;
+                  iVar4 = structDef->members[iVar8].enumIndex;
                   if (iVar4 < 0) {
                     pcVar7 = DDL_va("%d");
                   }
                   else {
-                    pcVar7 = param_2->enumList[iVar4].members[*param_5];
+                    pcVar7 = ddl->enumList[iVar4].members[*arrayIndex];
                   }
                   DDL_strcat(local_158,0x100,pcVar7);
                   DDL_strcat(local_158,0x100,"]");
@@ -279,7 +278,7 @@ DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int
                   g_pathStackTop = g_pathStackTop + 1;
                 }
               }
-              return param_1->members + iVar8;
+              return structDef->members + iVar8;
             }
             iVar6 = iVar6 + 1;
             iVar3 = iVar3 + *piVar1 / iVar4;
@@ -288,7 +287,7 @@ DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int
       }
       iVar8 = iVar8 + 1;
       lVar5 = lVar5 + 0x30;
-    } while (iVar8 < param_1->memberCount);
+    } while (iVar8 < structDef->memberCount);
   }
   return (DDLMember *)0x0;
 }
@@ -296,7 +295,7 @@ DDL::FindInStruct(DDLStruct *param_1,DDLDef *param_2,int param_3,int param_4,int
 
 // 143799600  DDL_Lookup_FindEnumIndexByHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:309)
 
-int __cdecl DDL::DDL_Lookup_FindEnumIndexByHash(DDLDef *param_1,int param_2,uint param_3)
+int __cdecl DDL::DDL_Lookup_FindEnumIndexByHash(DDLDef *def,int enumIndex,uint hashValue)
 
 {
   uint uVar1;
@@ -306,17 +305,17 @@ int __cdecl DDL::DDL_Lookup_FindEnumIndexByHash(DDLDef *param_1,int param_2,uint
   int iVar5;
   
   iVar5 = 0;
-  iVar4 = param_1->enumList[param_2].hashTable.count + -1;
+  iVar4 = def->enumList[enumIndex].hashTable.count + -1;
   if (-1 < iVar4) {
-    pDVar2 = param_1->enumList[param_2].hashTable.list;
+    pDVar2 = def->enumList[enumIndex].hashTable.list;
     do {
       iVar3 = (iVar4 + iVar5) / 2;
       uVar1 = pDVar2[iVar3].hash;
-      if (uVar1 < param_3) {
+      if (uVar1 < hashValue) {
         iVar5 = iVar3 + 1;
       }
       else {
-        if (uVar1 <= param_3) {
+        if (uVar1 <= hashValue) {
           return pDVar2[iVar3].index;
         }
         iVar4 = iVar3 + -1;
@@ -329,16 +328,16 @@ int __cdecl DDL::DDL_Lookup_FindEnumIndexByHash(DDLDef *param_1,int param_2,uint
 
 // 143799660  DDL_Lookup_GetEnumString  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:367)
 
-char * __cdecl DDL::DDL_Lookup_GetEnumString(DDLState *param_1,int param_2)
+char * __cdecl DDL::DDL_Lookup_GetEnumString(DDLState *state,int enumValue)
 
 {
   int iVar1;
   DDLEnum *pDVar2;
   
-  iVar1 = param_1->member->externalIndex;
-  if (((iVar1 != -1) && (-1 < param_2)) &&
-     (pDVar2 = param_1->ddlDef->enumList, param_2 < pDVar2[iVar1].memberCount)) {
-    return pDVar2[iVar1].members[param_2];
+  iVar1 = state->member->externalIndex;
+  if (((iVar1 != -1) && (-1 < enumValue)) &&
+     (pDVar2 = state->ddlDef->enumList, enumValue < pDVar2[iVar1].memberCount)) {
+    return pDVar2[iVar1].members[enumValue];
   }
   return "";
 }
@@ -346,44 +345,44 @@ char * __cdecl DDL::DDL_Lookup_GetEnumString(DDLState *param_1,int param_2)
 
 // 14379A5E0  MoveToNextIndex  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:431)
 
-bool __cdecl DDL::MoveToNextIndex(DDLState *param_1)
+bool __cdecl DDL::MoveToNextIndex(DDLState *state)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = param_1->arrayIndex + 1;
-  iVar2 = param_1->member->arraySize;
+  iVar1 = state->arrayIndex + 1;
+  iVar2 = state->member->arraySize;
   if (iVar2 <= iVar1) {
     return false;
   }
-  if (param_1->arrayIndex != -1) {
-    param_1->offset = param_1->offset + param_1->member->bitSize / iVar2;
+  if (state->arrayIndex != -1) {
+    state->offset = state->offset + state->member->bitSize / iVar2;
   }
-  param_1->arrayIndex = iVar1;
-  param_1->isValid = true;
+  state->arrayIndex = iVar1;
+  state->isValid = true;
   return true;
 }
 
 
 // 143799790  DDL_Lookup_IsRestrictedNameHash  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:450)
 
-bool __cdecl DDL::DDL_Lookup_IsRestrictedNameHash(uint param_1)
+bool __cdecl DDL::DDL_Lookup_IsRestrictedNameHash(uint nameHash)
 
 {
   uint uVar1;
   
   uVar1 = DDL_HashString("__pad",0);
-  return param_1 == uVar1;
+  return nameHash == uVar1;
 }
 
 
 // 143799770  DDL_Lookup_IsRestrictedName  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:460)
 
-bool __cdecl DDL::DDL_Lookup_IsRestrictedName(char *param_1)
+bool __cdecl DDL::DDL_Lookup_IsRestrictedName(char *name)
 
 {
-  if ((param_1 != (char *)0x0) && (*param_1 == '_')) {
+  if ((name != (char *)0x0) && (*name == '_')) {
     return true;
   }
   return false;
@@ -393,18 +392,18 @@ bool __cdecl DDL::DDL_Lookup_IsRestrictedName(char *param_1)
 // 143799A00  DDL_Lookup_MoveToName  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:472)
 
 bool __cdecl
-DDL::DDL_Lookup_MoveToName(DDLState *param_1,DDLState *param_2,char *param_3,bool param_4)
+DDL::DDL_Lookup_MoveToName(DDLState *fromState,DDLState *toState,char *name,bool suppressErrors)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint nameHash;
   
-  if ((param_3 == (char *)0x0) || (*param_3 == '_')) {
+  if ((name == (char *)0x0) || (*name == '_')) {
     bVar1 = false;
   }
   else {
-    uVar2 = DDL_HashString(param_3,0);
-    bVar1 = DDL_Lookup_MoveToNameHash(param_1,param_2,param_3,uVar2,param_4);
+    nameHash = DDL_HashString(name,0);
+    bVar1 = DDL_Lookup_MoveToNameHash(fromState,toState,name,nameHash,suppressErrors);
   }
   return bVar1;
 }
@@ -414,7 +413,7 @@ DDL::DDL_Lookup_MoveToName(DDLState *param_1,DDLState *param_2,char *param_3,boo
 
 bool __cdecl
 DDL::DDL_Lookup_MoveToNameHash
-          (DDLState *param_1,DDLState *param_2,char *param_3,uint param_4,bool param_5)
+          (DDLState *fromState,DDLState *toState,char *name,uint nameHash,bool suppressErrors)
 
 {
   uint uVar1;
@@ -427,8 +426,8 @@ DDL::DDL_Lookup_MoveToNameHash
   int iVar8;
   int iVar9;
   
-  if (((param_1 == (DDLState *)0x0) || (param_1->isValid == false)) ||
-     (param_1->ddlDef == (DDLDef *)0x0)) {
+  if (((fromState == (DDLState *)0x0) || (fromState->isValid == false)) ||
+     (fromState->ddlDef == (DDLDef *)0x0)) {
     bVar5 = false;
   }
   else {
@@ -436,61 +435,61 @@ DDL::DDL_Lookup_MoveToNameHash
   }
   iVar9 = 0;
   bVar4 = false;
-  if (param_2 != (DDLState *)0x0) {
+  if (toState != (DDLState *)0x0) {
     bVar4 = bVar5;
   }
-  if (((bVar4) && (param_4 != 0)) &&
-     (((pDVar7 = param_1->member, pDVar7 == (DDLMember *)0x0 || (pDVar7->type - 9U < 2)) ||
-      ((pDVar7->isArray != false && (param_1->arrayIndex == -1)))))) {
-    param_2->ddlDef = param_1->ddlDef;
-    pDVar7 = param_1->member;
+  if (((bVar4) && (nameHash != 0)) &&
+     (((pDVar7 = fromState->member, pDVar7 == (DDLMember *)0x0 || (pDVar7->type - 9U < 2)) ||
+      ((pDVar7->isArray != false && (fromState->arrayIndex == -1)))))) {
+    toState->ddlDef = fromState->ddlDef;
+    pDVar7 = fromState->member;
     if (pDVar7 == (DDLMember *)0x0) {
-      pDVar7 = GetStructMemberByHash(param_3,param_4,param_1->ddlDef->structList,param_5);
-      param_2->member = pDVar7;
+      pDVar7 = GetStructMemberByHash(name,nameHash,fromState->ddlDef->structList,suppressErrors);
+      toState->member = pDVar7;
       if (pDVar7 != (DDLMember *)0x0) {
-        param_2->arrayIndex = -1;
-        param_2->offset = pDVar7->offset;
-        param_2->isValid = true;
+        toState->arrayIndex = -1;
+        toState->offset = pDVar7->offset;
+        toState->isValid = true;
         return true;
       }
     }
     else if (((pDVar7->isArray == false) || (iVar6 = pDVar7->enumIndex, iVar6 == -1)) ||
-            (param_1->arrayIndex != -1)) {
+            (fromState->arrayIndex != -1)) {
       pDVar7 = GetStructMemberByHash
-                         (param_3,param_4,param_1->ddlDef->structList + pDVar7->externalIndex,
-                          param_5);
-      param_2->member = pDVar7;
+                         (name,nameHash,fromState->ddlDef->structList + pDVar7->externalIndex,
+                          suppressErrors);
+      toState->member = pDVar7;
       if (pDVar7 != (DDLMember *)0x0) {
-        param_2->arrayIndex = -1;
-        iVar9 = pDVar7->offset + param_1->offset;
+        toState->arrayIndex = -1;
+        iVar9 = pDVar7->offset + fromState->offset;
 LAB_143799c17:
-        param_2->offset = iVar9;
-        param_2->ddlDef = param_1->ddlDef;
-        param_2->isValid = true;
+        toState->offset = iVar9;
+        toState->ddlDef = fromState->ddlDef;
+        toState->isValid = true;
         return true;
       }
     }
     else {
-      pDVar2 = param_1->ddlDef->enumList;
+      pDVar2 = fromState->ddlDef->enumList;
       iVar8 = pDVar2[iVar6].hashTable.count + -1;
       if (-1 < iVar8) {
         pDVar3 = pDVar2[iVar6].hashTable.list;
         do {
           iVar6 = (iVar8 + iVar9) / 2;
           uVar1 = pDVar3[iVar6].hash;
-          if (uVar1 < param_4) {
+          if (uVar1 < nameHash) {
             iVar9 = iVar6 + 1;
           }
           else {
-            if (uVar1 <= param_4) {
+            if (uVar1 <= nameHash) {
               iVar6 = pDVar3[iVar6].index;
               if (iVar6 == -1) {
                 return false;
               }
-              param_2->member = pDVar7;
-              iVar9 = (param_1->member->bitSize / param_1->member->arraySize) * iVar6 +
-                      param_1->offset;
-              param_2->arrayIndex = iVar6;
+              toState->member = pDVar7;
+              iVar9 = (fromState->member->bitSize / fromState->member->arraySize) * iVar6 +
+                      fromState->offset;
+              toState->arrayIndex = iVar6;
               goto LAB_143799c17;
             }
             iVar8 = iVar6 + -1;
@@ -506,18 +505,18 @@ LAB_143799c17:
 // 143799990  DDL_Lookup_MoveToIndex  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:539)
 
 bool __cdecl
-DDL::DDL_Lookup_MoveToIndex(DDLState *param_1,DDLState *param_2,int param_3,bool param_4)
+DDL::DDL_Lookup_MoveToIndex(DDLState *fromState,DDLState *toState,int index,bool suppressErrors)
 
 {
   DDLMember *pDVar1;
   
-  if ((((param_1 != (DDLState *)0x0) && (pDVar1 = param_1->member, pDVar1 != (DDLMember *)0x0)) &&
-      (param_2 != (DDLState *)0x0)) && ((param_3 < pDVar1->arraySize && (-1 < param_3)))) {
-    param_2->member = pDVar1;
-    param_2->offset = (pDVar1->bitSize / pDVar1->arraySize) * param_3 + param_1->offset;
-    param_2->arrayIndex = param_3;
-    param_2->ddlDef = param_1->ddlDef;
-    param_2->isValid = true;
+  if ((((fromState != (DDLState *)0x0) && (pDVar1 = fromState->member, pDVar1 != (DDLMember *)0x0))
+      && (toState != (DDLState *)0x0)) && ((index < pDVar1->arraySize && (-1 < index)))) {
+    toState->member = pDVar1;
+    toState->offset = (pDVar1->bitSize / pDVar1->arraySize) * index + fromState->offset;
+    toState->arrayIndex = index;
+    toState->ddlDef = fromState->ddlDef;
+    toState->isValid = true;
     return true;
   }
   return false;
@@ -529,7 +528,7 @@ DDL::DDL_Lookup_MoveToIndex(DDLState *param_1,DDLState *param_2,int param_3,bool
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL::DDL_Lookup_MoveToOffset(DDLState *param_1,DDLDef *param_2,int param_3)
+bool __cdecl DDL::DDL_Lookup_MoveToOffset(DDLState *resultState,DDLDef *ddl,int offset)
 
 {
   DDLMember *pDVar1;
@@ -538,13 +537,13 @@ bool __cdecl DDL::DDL_Lookup_MoveToOffset(DDLState *param_1,DDLDef *param_2,int 
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  param_1->ddlDef = param_2;
-  param_1->offset = 0;
-  pDVar1 = FindInStruct(param_2->structList,param_2,0,param_3,local_18,false);
-  param_1->arrayIndex = local_18[0];
-  param_1->member = pDVar1;
+  resultState->ddlDef = ddl;
+  resultState->offset = 0;
+  pDVar1 = FindInStruct(ddl->structList,ddl,0,offset,local_18,false);
+  resultState->arrayIndex = local_18[0];
+  resultState->member = pDVar1;
   if (pDVar1 != (DDLMember *)0x0) {
-    param_1->isValid = true;
+    resultState->isValid = true;
     return true;
   }
   return false;
@@ -556,45 +555,46 @@ bool __cdecl DDL::DDL_Lookup_MoveToOffset(DDLState *param_1,DDLDef *param_2,int 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL::DDL_Lookup_MoveToNextMember(DDLState *param_1,bool param_2,bool param_3)
+bool __cdecl DDL::DDL_Lookup_MoveToNextMember(DDLState *state,bool createPath,bool skipPad)
 
 {
   bool bVar1;
   bool bVar2;
   DDLMember *pDVar3;
-  int iVar4;
+  int searchOffset;
   undefined1 auStackY_58 [32];
   int local_28 [2];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (((param_1 == (DDLState *)0x0) || (param_1->isValid == false)) ||
-     (param_1->ddlDef == (DDLDef *)0x0)) {
+  if (((state == (DDLState *)0x0) || (state->isValid == false)) || (state->ddlDef == (DDLDef *)0x0))
+  {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   bVar1 = false;
-  if (param_1 != (DDLState *)0x0) {
+  if (state != (DDLState *)0x0) {
     bVar1 = bVar2;
   }
   if (bVar1) {
-    pDVar3 = param_1->member;
+    pDVar3 = state->member;
     do {
-      iVar4 = 0;
+      searchOffset = 0;
       if (pDVar3 != (DDLMember *)0x0) {
-        iVar4 = pDVar3->bitSize / pDVar3->arraySize + param_1->offset;
+        searchOffset = pDVar3->bitSize / pDVar3->arraySize + state->offset;
       }
-      pDVar3 = FindInStruct(param_1->ddlDef->structList,param_1->ddlDef,0,iVar4,local_28,param_2);
+      pDVar3 = FindInStruct(state->ddlDef->structList,state->ddlDef,0,searchOffset,local_28,
+                            createPath);
       if (pDVar3 == (DDLMember *)0x0) {
         return false;
       }
-      param_1->arrayIndex = local_28[0];
-      param_1->member = pDVar3;
-      param_1->offset = iVar4;
-      param_1->isValid = true;
-    } while ((param_3) && (pDVar3->type == 0xb));
+      state->arrayIndex = local_28[0];
+      state->member = pDVar3;
+      state->offset = searchOffset;
+      state->isValid = true;
+    } while ((skipPad) && (pDVar3->type == 0xb));
     bVar2 = true;
   }
   else {
@@ -606,7 +606,7 @@ bool __cdecl DDL::DDL_Lookup_MoveToNextMember(DDLState *param_1,bool param_2,boo
 
 // 1437997C0  DDL_Lookup_IterateArray  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_lookup.cpp:602)
 
-bool __cdecl DDL::DDL_Lookup_IterateArray(DDLState *param_1)
+bool __cdecl DDL::DDL_Lookup_IterateArray(DDLState *state)
 
 {
   int iVar1;
@@ -614,26 +614,26 @@ bool __cdecl DDL::DDL_Lookup_IterateArray(DDLState *param_1)
   bool bVar3;
   bool bVar4;
   
-  if (((param_1 == (DDLState *)0x0) || (param_1->isValid == false)) ||
-     (param_1->ddlDef == (DDLDef *)0x0)) {
+  if (((state == (DDLState *)0x0) || (state->isValid == false)) || (state->ddlDef == (DDLDef *)0x0))
+  {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   bVar3 = false;
-  if (param_1 != (DDLState *)0x0) {
+  if (state != (DDLState *)0x0) {
     bVar3 = bVar4;
   }
-  if (((bVar3) && (pDVar2 = param_1->member, pDVar2 != (DDLMember *)0x0)) &&
+  if (((bVar3) && (pDVar2 = state->member, pDVar2 != (DDLMember *)0x0)) &&
      (pDVar2->isArray != false)) {
-    iVar1 = param_1->arrayIndex + 1;
+    iVar1 = state->arrayIndex + 1;
     if (iVar1 < pDVar2->arraySize) {
-      if (param_1->arrayIndex != -1) {
-        param_1->offset = param_1->offset + pDVar2->bitSize / pDVar2->arraySize;
+      if (state->arrayIndex != -1) {
+        state->offset = state->offset + pDVar2->bitSize / pDVar2->arraySize;
       }
-      param_1->arrayIndex = iVar1;
-      param_1->isValid = true;
+      state->arrayIndex = iVar1;
+      state->isValid = true;
       return true;
     }
   }
@@ -647,61 +647,61 @@ bool __cdecl DDL::DDL_Lookup_IterateArray(DDLState *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL::DDL_Lookup_MoveNextWithPath(DDLState *param_1,char *param_2,int param_3)
+bool __cdecl DDL::DDL_Lookup_MoveNextWithPath(DDLState *state,char *path,int pathLength)
 
 {
   bool bVar1;
   bool bVar2;
   DDLMember *pDVar3;
-  char *pcVar4;
-  int iVar5;
+  char *src;
+  int searchOffset;
   undefined1 auStackY_58 [32];
   int local_28 [2];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_58;
-  iVar5 = 0;
+  searchOffset = 0;
   g_pathStackTop = 0;
-  if (((param_1 == (DDLState *)0x0) || (param_1->isValid == false)) ||
-     (param_1->ddlDef == (DDLDef *)0x0)) {
+  if (((state == (DDLState *)0x0) || (state->isValid == false)) || (state->ddlDef == (DDLDef *)0x0))
+  {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   bVar1 = false;
-  if (param_1 != (DDLState *)0x0) {
+  if (state != (DDLState *)0x0) {
     bVar1 = bVar2;
   }
   if (bVar1) {
-    if (((param_1 == (DDLState *)0x0) || (param_1->isValid == false)) ||
-       (param_1->ddlDef == (DDLDef *)0x0)) {
+    if (((state == (DDLState *)0x0) || (state->isValid == false)) ||
+       (state->ddlDef == (DDLDef *)0x0)) {
       bVar2 = false;
     }
     else {
       bVar2 = true;
     }
     bVar1 = false;
-    if (param_1 != (DDLState *)0x0) {
+    if (state != (DDLState *)0x0) {
       bVar1 = bVar2;
     }
     if (bVar1) {
-      pDVar3 = param_1->member;
+      pDVar3 = state->member;
       if (pDVar3 != (DDLMember *)0x0) {
-        iVar5 = pDVar3->bitSize / pDVar3->arraySize + param_1->offset;
+        searchOffset = pDVar3->bitSize / pDVar3->arraySize + state->offset;
       }
-      pDVar3 = FindInStruct(param_1->ddlDef->structList,param_1->ddlDef,0,iVar5,local_28,true);
+      pDVar3 = FindInStruct(state->ddlDef->structList,state->ddlDef,0,searchOffset,local_28,true);
       if (pDVar3 != (DDLMember *)0x0) {
-        param_1->member = pDVar3;
-        param_1->arrayIndex = local_28[0];
-        param_1->offset = iVar5;
-        param_1->isValid = true;
-        pcVar4 = GetPathFromStack();
-        DDL_strcpy(param_2,(longlong)param_3,pcVar4);
+        state->member = pDVar3;
+        state->arrayIndex = local_28[0];
+        state->offset = searchOffset;
+        state->isValid = true;
+        src = GetPathFromStack();
+        DDL_strcpy(path,(longlong)pathLength,src);
         return true;
       }
     }
-    memset(param_2,0,(longlong)param_3);
+    memset(path,0,(longlong)pathLength);
   }
   return false;
 }
@@ -712,7 +712,7 @@ bool __cdecl DDL::DDL_Lookup_MoveNextWithPath(DDLState *param_1,char *param_2,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DDL::DDL_Lookup_MoveToStart(DDLState *param_1,DDLDef *param_2,bool param_3)
+bool __cdecl DDL::DDL_Lookup_MoveToStart(DDLState *resultState,DDLDef *ddl,bool createPath)
 
 {
   DDLMember *pDVar1;
@@ -721,13 +721,13 @@ bool __cdecl DDL::DDL_Lookup_MoveToStart(DDLState *param_1,DDLDef *param_2,bool 
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  param_1->ddlDef = param_2;
-  param_1->offset = 0;
-  pDVar1 = FindInStruct(param_2->structList,param_2,0,0,local_18,param_3);
-  param_1->arrayIndex = local_18[0];
-  param_1->member = pDVar1;
+  resultState->ddlDef = ddl;
+  resultState->offset = 0;
+  pDVar1 = FindInStruct(ddl->structList,ddl,0,0,local_18,createPath);
+  resultState->arrayIndex = local_18[0];
+  resultState->member = pDVar1;
   if (pDVar1 != (DDLMember *)0x0) {
-    param_1->isValid = true;
+    resultState->isValid = true;
     return true;
   }
   return false;
@@ -741,29 +741,29 @@ bool __cdecl DDL::DDL_Lookup_MoveToStart(DDLState *param_1,DDLDef *param_2,bool 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DDL::DDL_Lookup_MoveToStartWithPath(DDLState *param_1,DDLDef *param_2,char *param_3,int param_4)
+DDL::DDL_Lookup_MoveToStartWithPath(DDLState *resultState,DDLDef *ddl,char *path,int pathLength)
 
 {
   DDLMember *pDVar1;
-  char *pcVar2;
+  char *src;
   undefined1 auStackY_58 [32];
   int local_28 [2];
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_58;
   g_pathStackTop = 0;
-  param_1->offset = 0;
-  param_1->ddlDef = param_2;
-  pDVar1 = FindInStruct(param_2->structList,param_2,0,0,local_28,true);
-  param_1->arrayIndex = local_28[0];
-  param_1->member = pDVar1;
+  resultState->offset = 0;
+  resultState->ddlDef = ddl;
+  pDVar1 = FindInStruct(ddl->structList,ddl,0,0,local_28,true);
+  resultState->arrayIndex = local_28[0];
+  resultState->member = pDVar1;
   if (pDVar1 == (DDLMember *)0x0) {
-    memset(param_3,0,(longlong)param_4);
+    memset(path,0,(longlong)pathLength);
   }
   else {
-    param_1->isValid = true;
-    pcVar2 = GetPathFromStack();
-    DDL_strcpy(param_3,(longlong)param_4,pcVar2);
+    resultState->isValid = true;
+    src = GetPathFromStack();
+    DDL_strcpy(path,(longlong)pathLength,src);
   }
   return pDVar1 != (DDLMember *)0x0;
 }

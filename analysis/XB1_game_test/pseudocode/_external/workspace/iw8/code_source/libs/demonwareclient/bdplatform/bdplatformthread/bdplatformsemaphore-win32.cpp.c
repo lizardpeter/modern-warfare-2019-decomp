@@ -2,49 +2,50 @@
 
 // 14372E490  createSemaphore  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsemaphore-win32.cpp:13)
 
-void * __cdecl bdPlatformSemaphore::createSemaphore(uint param_1,uint param_2)
+void * __cdecl bdPlatformSemaphore::createSemaphore(uint initialCount,uint maxCount)
 
 {
   HANDLE pvVar1;
   
-  pvVar1 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,param_1,param_2,(LPCWSTR)0x0,0,0x1f0003);
+  pvVar1 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,initialCount,maxCount,(LPCWSTR)0x0,0,
+                              0x1f0003);
   return pvVar1;
 }
 
 
 // 14372E4D0  destroy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsemaphore-win32.cpp:23)
 
-void __cdecl bdPlatformSemaphore::destroy(void **param_1)
+void __cdecl bdPlatformSemaphore::destroy(void **handle)
 
 {
-  ReleaseSemaphore(*param_1,1,(LPLONG)0x0);
+  ReleaseSemaphore(*handle,1,(LPLONG)0x0);
                     /* WARNING: Could not recover jumptable at 0x00014372e4f1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CloseHandle(*param_1);
+  CloseHandle(*handle);
   return;
 }
 
 
 // 14372E510  release  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsemaphore-win32.cpp:29)
 
-void __cdecl bdPlatformSemaphore::release(void **param_1)
+void __cdecl bdPlatformSemaphore::release(void **handle)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014372e51a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  ReleaseSemaphore(*param_1,1,(LPLONG)0x0);
+  ReleaseSemaphore(*handle,1,(LPLONG)0x0);
   return;
 }
 
 
 // 14372E530  wait  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformsemaphore-win32.cpp:34)
 
-bool __cdecl bdPlatformSemaphore::wait(void **param_1)
+bool __cdecl bdPlatformSemaphore::wait(void **handle)
 
 {
   DWORD DVar1;
   
-  DVar1 = WaitForSingleObject(*param_1,0xffffffff);
+  DVar1 = WaitForSingleObject(*handle,0xffffffff);
   return DVar1 == 0;
 }
 

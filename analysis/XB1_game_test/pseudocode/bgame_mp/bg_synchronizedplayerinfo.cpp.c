@@ -6,31 +6,31 @@
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall BG_SynchronizedPlayerInfo::Serialize(BG_SynchronizedPlayerInfo *this,msg_t *param_1)
+void __thiscall BG_SynchronizedPlayerInfo::Serialize(BG_SynchronizedPlayerInfo *this,msg_t *msg)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  pPVar2 = Live_GetGameParty();
-  bVar1 = PeerMesh_IsEnabled(pPVar2);
+  party = Live_GetGameParty();
+  bVar1 = PeerMesh_IsEnabled(party);
   if (bVar1) {
-    MSG_WriteBool(param_1,true);
-    MSG_WriteData(param_1,this,0x54);
+    MSG_WriteBool(msg,true);
+    MSG_WriteData(msg,this,0x54);
   }
   else {
-    MSG_WriteBool(param_1,false);
+    MSG_WriteBool(msg,false);
   }
-  XUID::Serialize(&this->xuid,param_1);
-  MSG_WriteBits(param_1,(longlong)this->natType,2);
-  MSG_WriteData(param_1,&this->partyId,8);
-  MSG_WriteByte(param_1,(longlong)this->localNetId);
-  MSG_WriteBool(param_1,this->isGuestAccount);
-  MSG_WriteBool(param_1,this->isHeadless);
-  MSG_WriteInt64(param_1,this->platformId);
-  MSG_WriteBits(param_1,(longlong)(char)this->clientPlatform,3);
-  MSG_WriteBool(param_1,this->shouldPauseGame);
-  MSG_WriteBool(param_1,this->pauseStatusChanged);
+  XUID::Serialize(&this->xuid,msg);
+  MSG_WriteBits(msg,(longlong)this->natType,2);
+  MSG_WriteData(msg,&this->partyId,8);
+  MSG_WriteByte(msg,(longlong)this->localNetId);
+  MSG_WriteBool(msg,this->isGuestAccount);
+  MSG_WriteBool(msg,this->isHeadless);
+  MSG_WriteInt64(msg,this->platformId);
+  MSG_WriteBits(msg,(longlong)(char)this->clientPlatform,3);
+  MSG_WriteBool(msg,this->shouldPauseGame);
+  MSG_WriteBool(msg,this->pauseStatusChanged);
   return;
 }
 
@@ -54,47 +54,46 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall
-BG_SynchronizedPlayerInfo::Deserialize(BG_SynchronizedPlayerInfo *this,msg_t *param_1)
+bool __thiscall BG_SynchronizedPlayerInfo::Deserialize(BG_SynchronizedPlayerInfo *this,msg_t *msg)
 
 {
   int iVar1;
   long64 lVar2;
   ulong64 uVar3;
   
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 != 0) {
-    MSG_ReadData(param_1,0x54,this,0x54);
+    MSG_ReadData(msg,0x54,this,0x54);
   }
-  XUID::Deserialize(&this->xuid,param_1);
-  lVar2 = MSG_ReadBits(param_1,2);
+  XUID::Deserialize(&this->xuid,msg);
+  lVar2 = MSG_ReadBits(msg,2);
   if (0xffffffff < lVar2 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   this->natType = (int)lVar2;
-  MSG_ReadData(param_1,8,&this->partyId,8);
-  iVar1 = MSG_ReadByte(param_1);
+  MSG_ReadData(msg,8,&this->partyId,8);
+  iVar1 = MSG_ReadByte(msg);
   this->localNetId = iVar1;
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   this->isGuestAccount = iVar1 != 0;
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   this->isHeadless = iVar1 != 0;
-  uVar3 = MSG_ReadInt64(param_1);
+  uVar3 = MSG_ReadInt64(msg);
   this->platformId = uVar3;
-  lVar2 = MSG_ReadBits(param_1,3);
+  lVar2 = MSG_ReadBits(msg,3);
   if (0xff < lVar2 + 0x80U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   this->clientPlatform = (ClientPlatform)lVar2;
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   this->shouldPauseGame = iVar1 != 0;
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   this->pauseStatusChanged = iVar1 != 0;
-  return param_1->overflowed == 0;
+  return msg->overflowed == 0;
 }
 
 
@@ -103,42 +102,42 @@ BG_SynchronizedPlayerInfo::Deserialize(BG_SynchronizedPlayerInfo *this,msg_t *pa
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __thiscall
-BG_SynchronizedPlayerInfo::SerializeToMemfile(BG_SynchronizedPlayerInfo *this,MemoryFile *param_1)
+BG_SynchronizedPlayerInfo::SerializeToMemfile(BG_SynchronizedPlayerInfo *this,MemoryFile *memFile)
 
 {
   uchar uVar1;
   ulong64 local_res8;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_synchronizedplayerinfo.cpp"
                        ,0x51,ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  MemFile_WriteData(param_1,0x54,this);
-  MemFile_WriteData(param_1,8,&this->xuid);
+  MemFile_WriteData(memFile,0x54,this);
+  MemFile_WriteData(memFile,8,&this->xuid);
   uVar1 = truncate_cast<unsigned_char,int>(this->natType);
   local_res8._0_1_ = uVar1;
-  MemFile_WriteData(param_1,1,&local_res8);
-  MemFile_WriteData(param_1,8,&this->partyId);
+  MemFile_WriteData(memFile,1,&local_res8);
+  MemFile_WriteData(memFile,8,&this->partyId);
   local_res8._0_1_ = truncate_cast<unsigned_char,int>(this->localNetId);
-  MemFile_WriteData(param_1,1,&local_res8);
+  MemFile_WriteData(memFile,1,&local_res8);
   local_res8._0_1_ = this->isGuestAccount;
-  MemFile_WriteData(param_1,1,&local_res8);
+  MemFile_WriteData(memFile,1,&local_res8);
   local_res8 = CONCAT71(local_res8._1_7_,this->isHeadless);
-  MemFile_WriteData(param_1,1,&local_res8);
+  MemFile_WriteData(memFile,1,&local_res8);
   local_res8 = this->platformId;
-  MemFile_WriteData(param_1,8,&local_res8);
+  MemFile_WriteData(memFile,8,&local_res8);
   if ((char)this->clientPlatform < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   local_res8._0_1_ = this->clientPlatform;
-  MemFile_WriteData(param_1,1,&local_res8);
+  MemFile_WriteData(memFile,1,&local_res8);
   local_res8._0_1_ = this->shouldPauseGame;
-  MemFile_WriteData(param_1,1,&local_res8);
+  MemFile_WriteData(memFile,1,&local_res8);
   local_res8 = CONCAT71(local_res8._1_7_,this->pauseStatusChanged);
-  MemFile_WriteData(param_1,1,&local_res8);
+  MemFile_WriteData(memFile,1,&local_res8);
   return;
 }
 
@@ -149,40 +148,40 @@ BG_SynchronizedPlayerInfo::SerializeToMemfile(BG_SynchronizedPlayerInfo *this,Me
 
 void __thiscall
 BG_SynchronizedPlayerInfo::DeserializeFromMemfile
-          (BG_SynchronizedPlayerInfo *this,MemoryFile *param_1)
+          (BG_SynchronizedPlayerInfo *this,MemoryFile *memFile)
 
 {
   bool local_res8;
   undefined7 uStackX_9;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_synchronizedplayerinfo.cpp"
                        ,0x6b,ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  MemFile_ReadData(param_1,0x54,this);
-  MemFile_ReadData(param_1,8,&this->xuid);
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,0x54,this);
+  MemFile_ReadData(memFile,8,&this->xuid);
+  MemFile_ReadData(memFile,1,&local_res8);
   this->natType = (uint)local_res8;
-  MemFile_ReadData(param_1,8,&this->partyId);
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,8,&this->partyId);
+  MemFile_ReadData(memFile,1,&local_res8);
   this->localNetId = (uint)local_res8;
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,1,&local_res8);
   this->isGuestAccount = local_res8;
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,1,&local_res8);
   this->isHeadless = local_res8;
-  MemFile_ReadData(param_1,8,&local_res8);
+  MemFile_ReadData(memFile,8,&local_res8);
   this->platformId = CONCAT71(uStackX_9,local_res8);
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,1,&local_res8);
   if (0x7f < local_res8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   this->clientPlatform = local_res8;
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,1,&local_res8);
   this->shouldPauseGame = local_res8;
-  MemFile_ReadData(param_1,1,&local_res8);
+  MemFile_ReadData(memFile,1,&local_res8);
   this->pauseStatusChanged = local_res8;
   return;
 }
@@ -193,25 +192,22 @@ BG_SynchronizedPlayerInfo::DeserializeFromMemfile
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __thiscall
-BG_SynchronizedPlayerInfo::Equals
-          (BG_SynchronizedPlayerInfo *this,BG_SynchronizedPlayerInfo *param_1)
+BG_SynchronizedPlayerInfo::Equals(BG_SynchronizedPlayerInfo *this,BG_SynchronizedPlayerInfo *rhs)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   
-  iVar3 = memcmp(this,param_1,0x54);
-  bVar1 = bdSecurityID::operator==(&this->partyId,&param_1->partyId);
-  bVar2 = XUID::operator==(&this->xuid,&param_1->xuid);
+  iVar3 = memcmp(this,rhs,0x54);
+  bVar1 = bdSecurityID::operator==(&this->partyId,&rhs->partyId);
+  bVar2 = XUID::operator==(&this->xuid,&rhs->xuid);
   if ((((((iVar3 == 0) && (bVar1)) && (bVar2)) &&
-       ((this->platformId == param_1->platformId && (this->natType == param_1->natType)))) &&
-      ((this->localNetId == param_1->localNetId &&
-       ((this->isGuestAccount == param_1->isGuestAccount &&
-        (this->isHeadless == param_1->isHeadless)))))) &&
-     ((this->clientPlatform == param_1->clientPlatform &&
-      ((this->shouldPauseGame == param_1->shouldPauseGame && (param_1->pauseStatusChanged == true)))
-      ))) {
+       ((this->platformId == rhs->platformId && (this->natType == rhs->natType)))) &&
+      ((this->localNetId == rhs->localNetId &&
+       ((this->isGuestAccount == rhs->isGuestAccount && (this->isHeadless == rhs->isHeadless))))))
+     && ((this->clientPlatform == rhs->clientPlatform &&
+         ((this->shouldPauseGame == rhs->shouldPauseGame && (rhs->pauseStatusChanged == true)))))) {
     bVar1 = true;
   }
   else {
@@ -225,19 +221,19 @@ BG_SynchronizedPlayerInfo::Equals
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl BG_SynchronizedPlayerInfo_Reset(BG_SynchronizedPlayerInfo *param_1)
+void __cdecl BG_SynchronizedPlayerInfo_Reset(BG_SynchronizedPlayerInfo *playerInfo)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
-  if (param_1 == (BG_SynchronizedPlayerInfo *)0x0) {
+  if (playerInfo == (BG_SynchronizedPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame_mp\\bg_synchronizedplayerinfo.cpp"
                        ,0xa7,ASSERT_TYPE_ASSERT,"(playerInfo)","%s");
   }
-  memset(param_1,0,0x80);
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&param_1->xuid,(XUID *)XVar1.m_id);
+  memset(playerInfo,0,0x80);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&playerInfo->xuid,(XUID *)xuid.m_id);
   return;
 }
 
@@ -248,7 +244,7 @@ void __cdecl BG_SynchronizedPlayerInfo_Reset(BG_SynchronizedPlayerInfo *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl BG_SynchronizedPlayerInfo_Print(int param_1,BG_SynchronizedPlayerInfo *param_2)
+void __cdecl BG_SynchronizedPlayerInfo_Print(int channel,BG_SynchronizedPlayerInfo *playerInfo)
 
 {
   bool bVar1;
@@ -270,15 +266,15 @@ void __cdecl BG_SynchronizedPlayerInfo_Print(int param_1,BG_SynchronizedPlayerIn
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  XNKIDToString(&param_2->partyId,local_100,0x15);
-  XNADDR::ToString(&param_2->xnaddr,local_e8);
+  XNKIDToString(&playerInfo->partyId,local_100,0x15);
+  XNADDR::ToString(&playerInfo->xnaddr,local_e8);
   Com_sprintf(local_108,2,"%i");
-  bVar1 = param_2->isGuestAccount;
-  bVar2 = param_2->isHeadless;
-  CVar3 = param_2->clientPlatform;
-  uVar5 = param_2->platformId;
-  iVar4 = param_2->localNetId;
-  XUID::ToDevString(&param_2->xuid);
+  bVar1 = playerInfo->isGuestAccount;
+  bVar2 = playerInfo->isHeadless;
+  CVar3 = playerInfo->clientPlatform;
+  uVar5 = playerInfo->platformId;
+  iVar4 = playerInfo->localNetId;
+  XUID::ToDevString(&playerInfo->xuid);
   local_140 = local_100;
   local_128 = (uint)(bVar2 != false);
   local_130 = (uint)(bVar1 != false);
@@ -286,7 +282,7 @@ void __cdecl BG_SynchronizedPlayerInfo_Print(int param_1,BG_SynchronizedPlayerIn
   local_138 = iVar4;
   local_120 = uVar5;
   local_118 = (int)(char)CVar3;
-  Com_Printf(param_1,
+  Com_Printf(channel,
              "xuid: %s, xnaddr: %s, natType: %s, partyId: %s, localNetId: %d, isGuest: %d, isHeadless: %d, platformId: %llu, platform: %d\n"
             );
   return;

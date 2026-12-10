@@ -43,51 +43,51 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl ScrAgent_ResetAgentInfo(bot_data_t *param_1,gentity_s *param_2)
+void __cdecl ScrAgent_ResetAgentInfo(bot_data_t *pBotData,gentity_s *pEnt)
 
 {
-  bot_data_t_u_8 *pbVar1;
+  bot_data_t_u_8 *self;
   void *_Dst;
-  bool bVar2;
-  int iVar3;
-  AINavigator *pAVar4;
-  ai_agent_t *paVar5;
+  bool bVar1;
+  int iVar2;
+  AINavigator *pAVar3;
+  ai_agent_t *pAI;
   AIAgentInterface local_38;
   AIAgentInterface *local_18;
   
-  pbVar1 = &param_1->field1_0x8;
-  param_1->bIsScriptedAgent = 1;
-  if (pbVar1 == (bot_data_t_u_8 *)0x0) {
+  self = &pBotData->field1_0x8;
+  pBotData->bIsScriptedAgent = 1;
+  if (self == (bot_data_t_u_8 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_scragent_mp.cpp",0x969,
                        ASSERT_TYPE_ASSERT,"( pInfo )","%s");
   }
-  AICommonInterface::RemoveEntRefs((ai_common_t *)&pbVar1->botInfo);
-  _Dst = (void *)(param_1->field1_0x8).botInfo._padding_;
+  AICommonInterface::RemoveEntRefs((ai_common_t *)&self->botInfo);
+  _Dst = (void *)(pBotData->field1_0x8).botInfo._padding_;
   memset(_Dst,0,(ulonglong)level.maxSentients << 6);
-  memset((void *)((longlong)&param_1->field1_0x8 + 8),0,0xe60);
-  (pbVar1->botInfo)._padding_ = (longlong)param_2;
-  (param_1->field1_0x8).botInfo._padding_ = (longlong)_Dst;
-  bVar2 = Nav_MeshLoaded();
-  if (bVar2) {
-    pAVar4 = (AINavigator *)(param_1->field1_0x8).botInfo._padding_;
-    if (pAVar4 != (AINavigator *)0x0) {
-      Nav_FreeNavigator(pAVar4);
+  memset((void *)((longlong)&pBotData->field1_0x8 + 8),0,0xe60);
+  (self->botInfo)._padding_ = (longlong)pEnt;
+  (pBotData->field1_0x8).botInfo._padding_ = (longlong)_Dst;
+  bVar1 = Nav_MeshLoaded();
+  if (bVar1) {
+    pAVar3 = (AINavigator *)(pBotData->field1_0x8).botInfo._padding_;
+    if (pAVar3 != (AINavigator *)0x0) {
+      Nav_FreeNavigator(pAVar3);
     }
-    pAVar4 = Nav_Create2DNavigator(param_2,NAV_LAYER_DOG);
-    *(AINavigator **)((longlong)&param_1->field1_0x8 + 0x188) = pAVar4;
-    Nav_SetLinkUsageFlags(pAVar4,4);
-    Nav_SetPos((AINavigator *)(param_1->field1_0x8).botInfo._padding_,&(param_2->r).currentOrigin);
+    pAVar3 = Nav_Create2DNavigator(pEnt,NAV_LAYER_DOG);
+    *(AINavigator **)((longlong)&pBotData->field1_0x8 + 0x188) = pAVar3;
+    Nav_SetLinkUsageFlags(pAVar3,4);
+    Nav_SetPos((AINavigator *)(pBotData->field1_0x8).botInfo._padding_,&(pEnt->r).currentOrigin);
   }
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIAgentInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  iVar3 = SV_IsAgentScripted(param_2);
-  if (iVar3 != 0) {
-    paVar5 = AIAgentInterface::GetScriptedAgentInfo(param_2);
-    if (paVar5 != (ai_agent_t *)0x0) {
+  iVar2 = SV_IsAgentScripted(pEnt);
+  if (iVar2 != 0) {
+    pAI = AIAgentInterface::GetScriptedAgentInfo(pEnt);
+    if (pAI != (ai_agent_t *)0x0) {
       local_18 = &local_38;
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_38,paVar5);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_38,pAI);
     }
   }
   if (local_18 == (AIAgentInterface *)0x0) {
@@ -117,20 +117,20 @@ void __cdecl ScrAgent_ResetAgentInfo(bot_data_t *param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScrAgent_CleanupAgentInfo(bot_data_t *param_1,gentity_s *param_2)
+void __cdecl ScrAgent_CleanupAgentInfo(bot_data_t *pBotData,gentity_s *pEnt)
 
 {
   AIAgentInterface local_38;
   AIAgentInterface *local_18;
   
-  if (param_1->bIsScriptedAgent != 0) {
+  if (pBotData->bIsScriptedAgent != 0) {
     AIAgentInterface::AIAgentInterface(&local_38);
     local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
     local_18 = (AIAgentInterface *)0x0;
-    if (&param_1->field1_0x8 != (bot_data_t_u_8 *)0x0) {
+    if (&pBotData->field1_0x8 != (bot_data_t_u_8 *)0x0) {
       local_18 = &local_38;
       AINewAgentInterface::SetAgent
-                ((AINewAgentInterface *)&local_38,&(param_1->field1_0x8).scriptedAgentInfo);
+                ((AINewAgentInterface *)&local_38,&(pBotData->field1_0x8).scriptedAgentInfo);
     }
     if (local_18 == (AIAgentInterface *)0x0) {
                     /* WARNING: Subroutine does not return */

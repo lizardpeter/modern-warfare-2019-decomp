@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkStreamReader::skip(hkStreamReader *this,int param_1)
+int __thiscall hkStreamReader::skip(hkStreamReader *this,int nbytes)
 
 {
   int iVar1;
@@ -15,7 +15,7 @@ int __thiscall hkStreamReader::skip(hkStreamReader *this,int param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_248;
-  for (iVar2 = param_1; iVar2 != 0; iVar2 = iVar2 - iVar1) {
+  for (iVar2 = nbytes; iVar2 != 0; iVar2 = iVar2 - iVar1) {
     iVar1 = iVar2;
     if (0x200 < iVar2) {
       iVar1 = 0x200;
@@ -23,13 +23,13 @@ int __thiscall hkStreamReader::skip(hkStreamReader *this,int param_1)
     iVar1 = (**(code **)(*(longlong *)this + 0x20))(this,local_228,iVar1);
     if (iVar1 == 0) break;
   }
-  return param_1 - iVar2;
+  return nbytes - iVar2;
 }
 
 
 // 142BD79A0  peek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/hkstreamreader.cpp:29)
 
-int __thiscall hkStreamReader::peek(hkStreamReader *this,void *param_1,int param_2)
+int __thiscall hkStreamReader::peek(hkStreamReader *this,void *buf,int nbytes)
 
 {
   return 0;

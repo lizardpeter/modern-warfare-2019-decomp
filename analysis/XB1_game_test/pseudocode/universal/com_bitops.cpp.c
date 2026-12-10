@@ -2,7 +2,7 @@
 
 // 141805AA0  Com_BitStreamRead  (universal/com_bitops.cpp:5)
 
-int __cdecl Com_BitStreamRead(Com_BitStream *param_1,int param_2)
+int __cdecl Com_BitStreamRead(Com_BitStream *p_bitStream,int bitCount)
 
 {
   int iVar1;
@@ -15,45 +15,45 @@ int __cdecl Com_BitStreamRead(Com_BitStream *param_1,int param_2)
   int iVar8;
   uint uVar9;
   
-  if (0x20 < param_2) {
+  if (0x20 < bitCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.cpp",6,
                        ASSERT_TYPE_ASSERT,"(bitCount <= 32)","%s");
   }
-  iVar8 = param_1->bitIndex + param_2;
-  if (param_1->bitCount < iVar8) {
+  iVar8 = p_bitStream->bitIndex + bitCount;
+  if (p_bitStream->bitCount < iVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.cpp",9,
                        ASSERT_TYPE_ASSERT,"(srcBitEnd <= p_bitStream->bitCount)","%s");
   }
-  uVar6 = param_1->bitIndex;
-  iVar5 = param_1->byteIndex;
+  uVar6 = p_bitStream->bitIndex;
+  iVar5 = p_bitStream->byteIndex;
   uVar9 = 0;
   if ((int)uVar6 < iVar8) {
     iVar7 = 0;
     do {
       uVar4 = uVar6 & 7;
       iVar2 = 8 - uVar4;
-      iVar1 = param_2;
-      if (iVar2 < param_2) {
+      iVar1 = bitCount;
+      if (iVar2 < bitCount) {
         iVar1 = iVar2;
       }
       lVar3 = (longlong)iVar5;
       uVar6 = uVar6 + iVar1;
-      param_2 = param_2 - iVar1;
+      bitCount = bitCount - iVar1;
       iVar5 = (int)uVar6 >> 3;
-      uVar9 = uVar9 | ((uint)(param_1->bitStream[lVar3] >> (sbyte)uVar4) &
+      uVar9 = uVar9 | ((uint)(p_bitStream->bitStream[lVar3] >> (sbyte)uVar4) &
                       (1 << ((byte)iVar1 & 0x1f)) - 1U) << ((byte)iVar7 & 0x1f);
       iVar7 = iVar7 + iVar1;
     } while ((int)uVar6 < iVar8);
   }
-  if (param_2 != 0) {
+  if (bitCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(srcBitRemain == 0)","%s");
   }
-  param_1->byteIndex = iVar5;
-  param_1->bitIndex = uVar6;
+  p_bitStream->byteIndex = iVar5;
+  p_bitStream->bitIndex = uVar6;
   return uVar9;
 }
 

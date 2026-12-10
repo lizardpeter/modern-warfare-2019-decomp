@@ -163,7 +163,7 @@ void __thiscall Online_InvitationManager::OnRegistered(Online_InvitationManager 
 // 140BF40A0  OnDisconnect  (online/online_invitation_manager.h:105)
 
 void __thiscall
-Online_InvitationManager::OnDisconnect(Online_InvitationManager *this,ONLINE_DISCONNECT param_1)
+Online_InvitationManager::OnDisconnect(Online_InvitationManager *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -183,7 +183,7 @@ void __thiscall Online_InvitationManager::OnUnregistered(Online_InvitationManage
 
 void __thiscall
 Online_InvitationManager::OnSignedIn
-          (Online_InvitationManager *this,int param_1,GenericSignInState param_2)
+          (Online_InvitationManager *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -194,7 +194,7 @@ Online_InvitationManager::OnSignedIn
 
 void __thiscall
 Online_InvitationManager::OnSignedOut
-          (Online_InvitationManager *this,int param_1,GenericSignOutState param_2)
+          (Online_InvitationManager *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -215,11 +215,11 @@ void __thiscall Online_InvitationManager::Frame(Online_InvitationManager *this)
   bool bVar1;
   PartyJoinState PVar2;
   int iVar3;
-  int iVar4;
-  uint uVar5;
-  int *piVar6;
+  int controllerIndex;
+  uint controllerIndex_00;
+  int *piVar4;
   XUID *this_00;
-  longlong lVar7;
+  longlong lVar5;
   undefined1 auStackY_178 [32];
   char local_138 [256];
   ulonglong local_38;
@@ -229,13 +229,13 @@ void __thiscall Online_InvitationManager::Frame(Online_InvitationManager *this)
       (bVar1 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM), !bVar1))
      && (PVar2 = PartyAtomic_GetJoinState(&g_partyJoinInfo), PVar2 == PARTYJOIN_INACTIVE)) {
     iVar3 = Sys_Milliseconds();
-    piVar6 = &this->usersJoining[0].cancelRequestTime;
+    piVar4 = &this->usersJoining[0].cancelRequestTime;
     this_00 = &this->usersJoining[0].xuidOfUserBeingJoinedOn;
-    lVar7 = 0x10;
+    lVar5 = 0x10;
     do {
       bVar1 = XUID::IsValid((XUID *)(this_00 + -1));
-      if ((bVar1) && (piVar6[1] == JOIN_INFO_REQUESTED)) {
-        if (iVar3 - *piVar6 < 1) {
+      if ((bVar1) && (piVar4[1] == JOIN_INFO_REQUESTED)) {
+        if (iVar3 - *piVar4 < 1) {
           bVar1 = XUID::IsValid(this_00);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -244,8 +244,8 @@ void __thiscall Online_InvitationManager::Frame(Online_InvitationManager *this)
                                "(usersJoining[joinerIndex].xuidOfUserBeingJoinedOn.IsValid())","%s")
             ;
           }
-          uVar5 = Live_GetControllerIndexFromXuid((XUID)this_00->m_id);
-          if (7 < uVar5) {
+          controllerIndex_00 = Live_GetControllerIndexFromXuid((XUID)this_00->m_id);
+          if (7 < controllerIndex_00) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                                ,0xb3,ASSERT_TYPE_ASSERT,
@@ -253,9 +253,9 @@ void __thiscall Online_InvitationManager::Frame(Online_InvitationManager *this)
                                "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)")
             ;
           }
-          bVar1 = Live_IsUserSignedInToDemonware(uVar5);
+          bVar1 = Live_IsUserSignedInToDemonware(controllerIndex_00);
           if (bVar1) {
-            SendJoinInfoToUser(this,uVar5,(JoinerData *)(this_00 + -1));
+            SendJoinInfoToUser(this,controllerIndex_00,(JoinerData *)(this_00 + -1));
           }
         }
         else {
@@ -264,19 +264,19 @@ void __thiscall Online_InvitationManager::Frame(Online_InvitationManager *this)
                         );
           bVar1 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
           if (bVar1) {
-            iVar4 = Live_GetControllerIndexFromXuid((XUID)this_00->m_id);
+            controllerIndex = Live_GetControllerIndexFromXuid((XUID)this_00->m_id);
             Com_sprintf(local_138,0x100,"timeout");
             Online_Telemetry_SendCommunicationEvent
-                      (iVar4,(XUID)this_00->m_id,INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_CLEARED,
-                       local_138);
+                      (controllerIndex,(XUID)this_00->m_id,
+                       INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_CLEARED,local_138);
           }
           JoinerData::Reset((JoinerData *)(this_00 + -1));
         }
       }
       this_00 = this_00 + 3;
-      piVar6 = piVar6 + 6;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      piVar4 = piVar4 + 6;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   return;
 }
@@ -285,7 +285,7 @@ void __thiscall Online_InvitationManager::Frame(Online_InvitationManager *this)
 // 140BF4090  ControllerFrame  (online/online_invitation_manager.cpp:193)
 
 void __thiscall
-Online_InvitationManager::ControllerFrame(Online_InvitationManager *this,int param_1)
+Online_InvitationManager::ControllerFrame(Online_InvitationManager *this,int controllerIndex)
 
 {
   return;
@@ -300,8 +300,8 @@ Online_InvitationManager::ControllerFrame(Online_InvitationManager *this,int par
 
 void __thiscall
 Online_InvitationManager::OnDWInstantMessage
-          (Online_InvitationManager *this,int param_1,ulong64 param_2,char *param_3,char *param_4,
-          uint param_5)
+          (Online_InvitationManager *this,int controllerIndex,ulong64 senderID,char *senderName,
+          char *message,uint messageSize)
 
 {
   char *pcVar1;
@@ -311,14 +311,14 @@ Online_InvitationManager::OnDWInstantMessage
   bool bVar5;
   int iVar6;
   XUID XVar7;
-  ulong64 uVar8;
-  XUID XVar9;
-  char *pcVar10;
-  longlong lVar11;
-  int iVar12;
+  ulong64 inviteePlatformId;
+  XUID XVar8;
+  char *pcVar9;
+  longlong lVar10;
+  int iVar11;
+  longlong lVar12;
+  OnlineTelemetryCommunicationEventType eventType;
   longlong lVar13;
-  OnlineTelemetryCommunicationEventType OVar14;
-  longlong lVar15;
   undefined1 auStackY_e8 [32];
   XUID local_a8;
   undefined1 local_a0 [8];
@@ -326,45 +326,45 @@ Online_InvitationManager::OnDWInstantMessage
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pcVar10 = "INV:";
-  lVar15 = -1;
+  pcVar9 = "INV:";
+  lVar13 = -1;
   do {
-    lVar13 = lVar15 + 1;
-    lVar11 = lVar15 + 1;
-    lVar15 = lVar13;
-  } while ("INV:"[lVar11] != '\0');
-  iVar12 = (int)lVar13;
-  lVar15 = (longlong)(iVar12 + 1);
-  if (param_4 == (char *)0x0) {
+    lVar12 = lVar13 + 1;
+    lVar10 = lVar13 + 1;
+    lVar13 = lVar12;
+  } while ("INV:"[lVar10] != '\0');
+  iVar11 = (int)lVar12;
+  lVar13 = (longlong)(iVar11 + 1);
+  if (message == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar11 = lVar15;
+  lVar10 = lVar13;
   do {
-    pcVar1 = param_4 + -0x143df5770 + (longlong)pcVar10;
-    cVar2 = *pcVar10;
-    pcVar10 = pcVar10 + 1;
-    if (lVar11 == 0) break;
+    pcVar1 = message + -0x143df5770 + (longlong)pcVar9;
+    cVar2 = *pcVar9;
+    pcVar9 = pcVar9 + 1;
+    if (lVar10 == 0) break;
     if (*pcVar1 != cVar2) {
       return;
     }
-    lVar11 = lVar11 + -1;
+    lVar10 = lVar10 + -1;
   } while (*pcVar1 != '\0');
-  iVar12 = iVar12 + 2;
-  if (param_4[lVar15] == '\0') {
+  iVar11 = iVar11 + 2;
+  if (message[lVar13] == '\0') {
     XUID::FromUniversalId((ulong64)&local_a8);
-    iVar12 = GetIndexForUserFromJoiningUsersList(this,local_a8);
-    if (iVar12 < 0) {
-      iVar12 = 0;
+    iVar11 = GetIndexForUserFromJoiningUsersList(this,local_a8);
+    if (iVar11 < 0) {
+      iVar11 = 0;
       do {
-        bVar5 = XUID::IsNull(&this->usersJoining[iVar12].xuid);
+        bVar5 = XUID::IsNull(&this->usersJoining[iVar11].xuid);
         if (bVar5) {
-          if (-1 < iVar12) goto LAB_140bf4288;
+          if (-1 < iVar11) goto LAB_140bf4288;
           break;
         }
-        iVar12 = iVar12 + 1;
-      } while (iVar12 < 0x10);
+        iVar11 = iVar11 + 1;
+      } while (iVar11 < 0x10);
       Com_PrintWarning(0x19,
                        "InviteJoinMessageType::JOIN_INFO_REQUEST : Received request, but we have no free slots to handle it\n"
                       );
@@ -372,14 +372,14 @@ Online_InvitationManager::OnDWInstantMessage
       if (!bVar5) {
         return;
       }
-      OVar14 = INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_NO_FREE_SLOTS;
+      eventType = INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_NO_FREE_SLOTS;
     }
     else {
 LAB_140bf4288:
-      XUID::operator=(&this->usersJoining[iVar12].xuid,&local_a8);
+      XUID::operator=(&this->usersJoining[iVar11].xuid,&local_a8);
       XVar7 = Live_GetXuid((int)local_a0);
-      XUID::operator=(&this->usersJoining[iVar12].xuidOfUserBeingJoinedOn,(XUID *)XVar7.m_id);
-      bVar5 = XUID::IsValid(&this->usersJoining[iVar12].xuidOfUserBeingJoinedOn);
+      XUID::operator=(&this->usersJoining[iVar11].xuidOfUserBeingJoinedOn,(XUID *)XVar7.m_id);
+      bVar5 = XUID::IsValid(&this->usersJoining[iVar11].xuidOfUserBeingJoinedOn);
       pdVar4 = DVARINT_online_join_info_request_timeout_time;
       if (!bVar5) {
                     /* WARNING: Subroutine does not return */
@@ -397,30 +397,30 @@ LAB_140bf4288:
       Dvar_CheckFrontendServerThread(DVARINT_online_join_info_request_timeout_time);
       iVar3 = (pdVar4->current).integer;
       iVar6 = Sys_Milliseconds();
-      this->usersJoining[iVar12].inviteJoinerState = JOIN_INFO_REQUESTED;
-      this->usersJoining[iVar12].cancelRequestTime = iVar6 + iVar3;
-      XUID::ToDevString(&this->usersJoining[iVar12].xuid);
+      this->usersJoining[iVar11].inviteJoinerState = JOIN_INFO_REQUESTED;
+      this->usersJoining[iVar11].cancelRequestTime = iVar6 + iVar3;
+      XUID::ToDevString(&this->usersJoining[iVar11].xuid);
       Com_Printf(0x19,"InviteJoinMessageType::JOIN_INFO_REQUEST : Received request from %s\n");
       bVar5 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
       if (!bVar5) {
         return;
       }
-      OVar14 = INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST;
+      eventType = INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST;
     }
-    Online_Telemetry_SendCommunicationEvent(param_1,local_a8,OVar14,(char *)0x0);
+    Online_Telemetry_SendCommunicationEvent(controllerIndex,local_a8,eventType,(char *)0x0);
   }
-  else if (param_4[lVar15] == '\x02') {
+  else if (message[lVar13] == '\x02') {
     Online_Invitation::Online_Invitation(&local_98);
     XVar7 = XUID::FromUniversalId((ulong64)&local_a8);
                     /* WARNING: Load size is inaccurate */
     XVar7.m_id = *XVar7.m_id;
-    uVar8 = Live_GetPlatformUserId(param_1);
-    XVar9 = Live_GetXuid((int)local_a0);
+    inviteePlatformId = Live_GetPlatformUserId(controllerIndex);
+    XVar8 = Live_GetXuid((int)local_a0);
                     /* WARNING: Load size is inaccurate */
     Online_Invitation::SetData
-              (&local_98,INVITE_DEMONWARE,(XUID)*XVar9.m_id,uVar8,XVar7,0,param_4 + iVar12,
-               param_5 - iVar12);
-    OnReceiveInvitation(this,param_1,&local_98);
+              (&local_98,INVITE_DEMONWARE,(XUID)*XVar8.m_id,inviteePlatformId,XVar7,0,
+               message + iVar11,messageSize - iVar11);
+    OnReceiveInvitation(this,controllerIndex,&local_98);
   }
   return;
 }
@@ -429,7 +429,7 @@ LAB_140bf4288:
 // 140BF4500  OutputCurrentState  (online/online_invitation_manager.cpp:264)
 
 void __thiscall
-Online_InvitationManager::OutputCurrentState(Online_InvitationManager *this,int param_1)
+Online_InvitationManager::OutputCurrentState(Online_InvitationManager *this,int controllerIndex)
 
 {
   return;
@@ -443,7 +443,7 @@ Online_InvitationManager::OutputCurrentState(Online_InvitationManager *this,int 
 
 void __thiscall
 Online_InvitationManager::OnReceiveInvitation
-          (Online_InvitationManager *this,int param_1,Online_Invitation *param_2)
+          (Online_InvitationManager *this,int controllerIndex,Online_Invitation *data)
 
 {
   Online_Invitation *this_00;
@@ -454,95 +454,95 @@ Online_InvitationManager::OnReceiveInvitation
   OnlineChatManager *this_01;
   int iVar5;
   char *pcVar6;
-  char *pcVar7;
+  char *value;
+  int iVar7;
   int iVar8;
-  int iVar9;
-  ulong64 *puVar10;
-  uint *puVar11;
-  ulong64 uVar12;
-  int iVar13;
+  ulong64 *puVar9;
+  uint *puVar10;
+  ulong64 uVar11;
+  int iVar12;
   XUID local_res8;
   
-  if (param_2 == (Online_Invitation *)0x0) {
+  if (data == (Online_Invitation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x110,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2->m_invitationType == INVITE_NONE) {
+  if (data->m_invitationType == INVITE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x111,ASSERT_TYPE_ASSERT,
                        "(data->m_invitationType != InvitationType::INVITE_NONE)","%s");
   }
-  local_res8.m_id = (param_2->m_inviterXUID).m_id;
-  puVar10 = &this->invitations[0].m_inviterPlatformId;
-  uVar12 = param_2->m_inviterPlatformId;
-  iVar13 = 0;
-  iVar8 = 0;
+  local_res8.m_id = (data->m_inviterXUID).m_id;
+  puVar9 = &this->invitations[0].m_inviterPlatformId;
+  uVar11 = data->m_inviterPlatformId;
+  iVar12 = 0;
+  iVar7 = 0;
   do {
     bVar2 = XUID::IsValid(&local_res8);
     if (((bVar2) &&
-        (bVar2 = XUID::operator==(&this->invitations[iVar8].m_inviterXUID,&local_res8), bVar2)) ||
-       ((uVar12 != 0 && (*puVar10 == uVar12)))) {
-      if (-1 < iVar8) goto LAB_140bf71a9;
+        (bVar2 = XUID::operator==(&this->invitations[iVar7].m_inviterXUID,&local_res8), bVar2)) ||
+       ((uVar11 != 0 && (*puVar9 == uVar11)))) {
+      if (-1 < iVar7) goto LAB_140bf71a9;
       break;
     }
-    iVar8 = iVar8 + 1;
-    puVar10 = puVar10 + 10;
-  } while (iVar8 < 0x10);
-  iVar9 = -1;
+    iVar7 = iVar7 + 1;
+    puVar9 = puVar9 + 10;
+  } while (iVar7 < 0x10);
+  iVar8 = -1;
   uVar3 = LiveStorage_GetUTC();
-  iVar8 = 0;
-  puVar11 = &this->invitations[0].m_timeSentUTC;
+  iVar7 = 0;
+  puVar10 = &this->invitations[0].m_timeSentUTC;
   do {
-    if (*puVar11 == 0) {
-      if (iVar8 < 0) {
+    if (*puVar10 == 0) {
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                            ,0x11a,ASSERT_TYPE_ASSERT,"(index >= 0)","%s");
       }
       goto LAB_140bf71a9;
     }
-    iVar5 = uVar3 - *puVar11;
-    iVar1 = iVar8;
-    if (iVar5 <= iVar13) {
-      iVar5 = iVar13;
-      iVar1 = iVar9;
+    iVar5 = uVar3 - *puVar10;
+    iVar1 = iVar7;
+    if (iVar5 <= iVar12) {
+      iVar5 = iVar12;
+      iVar1 = iVar8;
     }
-    iVar9 = iVar1;
-    iVar13 = iVar5;
-    iVar8 = iVar8 + 1;
-    puVar11 = puVar11 + 0x14;
-  } while (iVar8 < 0x10);
-  iVar8 = iVar9;
-  if (iVar9 < 0) {
+    iVar8 = iVar1;
+    iVar12 = iVar5;
+    iVar7 = iVar7 + 1;
+    puVar10 = puVar10 + 0x14;
+  } while (iVar7 < 0x10);
+  iVar7 = iVar8;
+  if (iVar8 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x379,ASSERT_TYPE_ASSERT,"(slotWithOldestInvitation >= 0)","%s");
   }
 LAB_140bf71a9:
-  this_00 = this->invitations + iVar8;
-  Online_Invitation::operator=(this_00,param_2);
+  this_00 = this->invitations + iVar7;
+  Online_Invitation::operator=(this_00,data);
   this_00->m_invitationId = this->nextInvitationId;
   this->nextInvitationId = this->nextInvitationId + 1;
   Online_Invitation::OnReceived(this_00);
   bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
   if (!bVar2) goto LAB_140bf72ad;
   LUI_BeginTable("options",0,3,LUI_luaVM);
-  if (param_2->m_invitationType == INVITE_BATTLENET) {
-    pcVar7 = "pcPlayerInvite";
+  if (data->m_invitationType == INVITE_BATTLENET) {
+    value = "pcPlayerInvite";
     pcVar6 = "pcEventName";
 LAB_140bf723d:
-    LUI_SetTableString(pcVar6,pcVar7,LUI_luaVM);
+    LUI_SetTableString(pcVar6,value,LUI_luaVM);
   }
-  else if (param_2->m_invitationType == INVITE_DEMONWARE) {
-    pcVar7 = "dwPlayerInvite";
+  else if (data->m_invitationType == INVITE_DEMONWARE) {
+    value = "dwPlayerInvite";
     pcVar6 = "dwEventName";
     goto LAB_140bf723d;
   }
-  LUI_SetTableString("senderName",param_2->m_inviterName,LUI_luaVM);
+  LUI_SetTableString("senderName",data->m_inviterName,LUI_luaVM);
   LUI_SetTableInt("invitationID",(ulonglong)this_00->m_invitationId,LUI_luaVM);
-  LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
+  LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
   LUI_EndTable(LUI_luaVM);
   LUI_EndEvent(LUI_luaVM);
 LAB_140bf72ad:
@@ -550,21 +550,21 @@ LAB_140bf72ad:
   if (bVar2) {
     LUI_EndEvent(LUI_luaVM);
   }
-  uVar4 = XUID::ToUint64(&param_2->m_inviterXUID);
-  uVar12 = param_2->m_inviterPlatformId;
+  uVar4 = XUID::ToUint64(&data->m_inviterXUID);
+  uVar11 = data->m_inviterPlatformId;
   pcVar6 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_GAME_INVITATION","ui string",LOCMSG_NOERR);
   if (pcVar6 != (char *)0x0) {
     if (uVar4 == 0) {
-      if (uVar12 == 0) {
+      if (uVar11 == 0) {
         return;
       }
       this_01 = OnlineChatManager::GetInstance();
     }
     else {
       this_01 = OnlineChatManager::GetInstance();
-      uVar12 = uVar4;
+      uVar11 = uVar4;
     }
-    OnlineChatManager::SendPlayerEvent(this_01,param_1,pcVar6,uVar12,param_2->m_inviterName);
+    OnlineChatManager::SendPlayerEvent(this_01,controllerIndex,pcVar6,uVar11,data->m_inviterName);
   }
   return;
 }
@@ -579,18 +579,18 @@ LAB_140bf72ad:
 
 void __thiscall
 Online_InvitationManager::OnReceiveIncomingPartyMember
-          (Online_InvitationManager *this,int param_1,XUID param_2,char *param_3,int param_4,
-          bool param_5,bool param_6)
+          (Online_InvitationManager *this,int controllerIndex,XUID xuid,char *username,int partyId,
+          bool areWeHost,bool isJoinerNewToTheParty)
 
 {
   JoinerData *this_00;
-  XUID XVar1;
-  bool bVar2;
-  XUID XVar3;
-  char *pcVar4;
+  XUID receiverXuid;
+  bool bVar1;
+  XUID XVar2;
+  char *message;
   OnlineChatManager *this_01;
-  ulong64 uVar5;
-  int iVar6;
+  ulong64 player;
+  int iVar3;
   XUID local_res18 [2];
   undefined1 auStackY_178 [32];
   XUID local_148 [2];
@@ -598,47 +598,48 @@ Online_InvitationManager::OnReceiveIncomingPartyMember
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_res18[0].m_id = param_2.m_id;
-  if (param_5) {
-    iVar6 = 0;
-    local_148[0].m_id = param_2.m_id;
+  local_res18[0].m_id = xuid.m_id;
+  if (areWeHost) {
+    iVar3 = 0;
+    local_148[0].m_id = xuid.m_id;
     do {
-      bVar2 = XUID::operator==(&this->usersJoining[iVar6].xuid,local_148);
-      XVar1.m_id = local_res18[0].m_id;
-      if (bVar2) {
-        if (-1 < iVar6) {
-          this_00 = this->usersJoining + iVar6;
-          XVar3 = XUID::NullXUID();
-          XUID::operator=(&this_00->xuid,(XUID *)XVar3.m_id);
-          XVar3 = XUID::NullXUID();
-          XUID::operator=(&this_00->xuidOfUserBeingJoinedOn,(XUID *)XVar3.m_id);
+      bVar1 = XUID::operator==(&this->usersJoining[iVar3].xuid,local_148);
+      receiverXuid.m_id = local_res18[0].m_id;
+      if (bVar1) {
+        if (-1 < iVar3) {
+          this_00 = this->usersJoining + iVar3;
+          XVar2 = XUID::NullXUID();
+          XUID::operator=(&this_00->xuid,(XUID *)XVar2.m_id);
+          XVar2 = XUID::NullXUID();
+          XUID::operator=(&this_00->xuidOfUserBeingJoinedOn,(XUID *)XVar2.m_id);
           this_00->cancelRequestTime = 0;
           this_00->inviteJoinerState = IDLE;
-          bVar2 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
-          if (bVar2) {
+          bVar1 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
+          if (bVar1) {
             Com_sprintf(local_138,0x100,"complete");
             Online_Telemetry_SendCommunicationEvent
-                      (param_1,XVar1,INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_CLEARED,local_138);
+                      (controllerIndex,receiverXuid,INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_CLEARED,
+                       local_138);
           }
         }
         break;
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 0x10);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < 0x10);
   }
-  if ((param_4 == 1) && (param_6)) {
-    pcVar4 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_JOINED_PARTY","ui string",LOCMSG_NOERR);
-    if (pcVar4 != (char *)0x0) {
+  if ((partyId == 1) && (isJoinerNewToTheParty)) {
+    message = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_JOINED_PARTY","ui string",LOCMSG_NOERR);
+    if (message != (char *)0x0) {
       this_01 = OnlineChatManager::GetInstance();
-      uVar5 = XUID::ToUint64(local_res18);
-      OnlineChatManager::SendPlayerEvent(this_01,param_1,pcVar4,uVar5,param_3);
+      player = XUID::ToUint64(local_res18);
+      OnlineChatManager::SendPlayerEvent(this_01,controllerIndex,message,player,username);
     }
-    bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
-    if (bVar2) {
+    bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
+    if (bVar1) {
       LUI_BeginTable("options",0,4,LUI_luaVM);
       LUI_SetTableString("genEventName","genReceivePartyJoin",LUI_luaVM);
-      LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-      LUI_SetTableString("joinerName",param_3,LUI_luaVM);
+      LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+      LUI_SetTableString("joinerName",username,LUI_luaVM);
       LUI_SetTableInt("partyId",1,LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
@@ -655,8 +656,8 @@ Online_InvitationManager::OnReceiveIncomingPartyMember
 
 void __thiscall
 Online_InvitationManager::UserCompletedInviteJoin
-          (Online_InvitationManager *this,int param_1,int param_2,XUID param_3,char *param_4,
-          int param_5)
+          (Online_InvitationManager *this,int controllerIndex,int joinerIndex,XUID xuid,
+          char *username,int partyId)
 
 {
   JoinerData *this_00;
@@ -667,7 +668,7 @@ Online_InvitationManager::UserCompletedInviteJoin
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  this_00 = this->usersJoining + param_2;
+  this_00 = this->usersJoining + joinerIndex;
   XVar2 = XUID::NullXUID();
   XUID::operator=(&this_00->xuid,(XUID *)XVar2.m_id);
   XVar2 = XUID::NullXUID();
@@ -678,7 +679,7 @@ Online_InvitationManager::UserCompletedInviteJoin
   if (bVar1) {
     Com_sprintf(local_128,0x100,"complete");
     Online_Telemetry_SendCommunicationEvent
-              (param_1,param_3,INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_CLEARED,local_128);
+              (controllerIndex,xuid,INVITE_JOIN_RECEIVED_JOIN_INFO_REQUEST_CLEARED,local_128);
   }
   return;
 }
@@ -691,7 +692,7 @@ Online_InvitationManager::UserCompletedInviteJoin
 
 void __thiscall
 Online_InvitationManager::ShowToastNotificationAfterUserJoinedParty
-          (Online_InvitationManager *this,int param_1,XUID param_2,char *param_3,int param_4)
+          (Online_InvitationManager *this,int controllerIndex,XUID xuid,char *username,int partyId)
 
 {
   bool bVar1;
@@ -700,9 +701,9 @@ Online_InvitationManager::ShowToastNotificationAfterUserJoinedParty
   if (bVar1) {
     LUI_BeginTable("options",0,4,LUI_luaVM);
     LUI_SetTableString("genEventName","genReceivePartyJoin",LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableString("joinerName",param_3,LUI_luaVM);
-    LUI_SetTableInt("partyId",(longlong)param_4,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableString("joinerName",username,LUI_luaVM);
+    LUI_SetTableInt("partyId",(longlong)partyId,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -717,29 +718,29 @@ Online_InvitationManager::ShowToastNotificationAfterUserJoinedParty
 
 void __thiscall
 Online_InvitationManager::OnReceiveMemberLeftParty
-          (Online_InvitationManager *this,int param_1,XUID param_2,char *param_3,int param_4)
+          (Online_InvitationManager *this,int controllerIndex,XUID xuid,char *username,int partyId)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *message;
   OnlineChatManager *this_00;
-  ulong64 uVar3;
+  ulong64 player;
   XUID local_res18;
   
-  local_res18.m_id = param_2.m_id;
-  pcVar2 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_LEFT_PARTY","ui string",LOCMSG_NOERR);
-  if (pcVar2 != (char *)0x0) {
+  local_res18.m_id = xuid.m_id;
+  message = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_LEFT_PARTY","ui string",LOCMSG_NOERR);
+  if (message != (char *)0x0) {
     this_00 = OnlineChatManager::GetInstance();
-    uVar3 = XUID::ToUint64(&local_res18);
-    OnlineChatManager::SendPlayerEvent(this_00,param_1,pcVar2,uVar3,param_3);
+    player = XUID::ToUint64(&local_res18);
+    OnlineChatManager::SendPlayerEvent(this_00,controllerIndex,message,player,username);
   }
   bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
   if (bVar1) {
     LUI_BeginTable("options",0,4,LUI_luaVM);
     LUI_SetTableString("genEventName","genReceivePartyLeave",LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableString("leaverName",param_3,LUI_luaVM);
-    LUI_SetTableInt("partyId",(longlong)param_4,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableString("leaverName",username,LUI_luaVM);
+    LUI_SetTableInt("partyId",(longlong)partyId,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -754,7 +755,7 @@ Online_InvitationManager::OnReceiveMemberLeftParty
 
 void __thiscall
 Online_InvitationManager::ShowToastNotificationAfterUserLeftParty
-          (Online_InvitationManager *this,int param_1,XUID param_2,char *param_3,int param_4)
+          (Online_InvitationManager *this,int controllerIndex,XUID xuid,char *username,int partyId)
 
 {
   bool bVar1;
@@ -763,9 +764,9 @@ Online_InvitationManager::ShowToastNotificationAfterUserLeftParty
   if (bVar1) {
     LUI_BeginTable("options",0,4,LUI_luaVM);
     LUI_SetTableString("genEventName","genReceivePartyLeave",LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableString("leaverName",param_3,LUI_luaVM);
-    LUI_SetTableInt("partyId",(longlong)param_4,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableString("leaverName",username,LUI_luaVM);
+    LUI_SetTableInt("partyId",(longlong)partyId,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -779,7 +780,7 @@ Online_InvitationManager::ShowToastNotificationAfterUserLeftParty
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_InvitationManager::OnInvitationSent(Online_InvitationManager *this,bool param_1)
+Online_InvitationManager::OnInvitationSent(Online_InvitationManager *this,bool isSuccess)
 
 {
   bool bVar1;
@@ -799,7 +800,7 @@ Online_InvitationManager::OnInvitationSent(Online_InvitationManager *this,bool p
 // 140BF4CF0  AcceptInvitation  (online/online_invitation_manager.cpp:437)
 
 bool __thiscall
-Online_InvitationManager::AcceptInvitation(Online_InvitationManager *this,int param_1)
+Online_InvitationManager::AcceptInvitation(Online_InvitationManager *this,int invitationId)
 
 {
   bool bVar1;
@@ -808,20 +809,20 @@ Online_InvitationManager::AcceptInvitation(Online_InvitationManager *this,int pa
   int iVar4;
   ulonglong uVar5;
   
-  if (0xf < (uint)param_1) {
+  if (0xf < (uint)invitationId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x1b6,ASSERT_TYPE_ASSERT,"(unsigned)( invitationId ) < (unsigned)( 16 )",
                        "invitationId doesn\'t index MAX_INVITATIONS_TO_RECEIVE\n\t%i not in [0, %i)"
                       );
   }
-  if (-1 < param_1) {
+  if (-1 < invitationId) {
     uVar3 = 0;
     puVar2 = &this->invitations[0].m_invitationId;
     uVar5 = uVar3;
     do {
       iVar4 = (int)uVar5;
-      if (*puVar2 == param_1) {
+      if (*puVar2 == invitationId) {
         if (iVar4 < 0) {
           return false;
         }
@@ -853,9 +854,9 @@ Online_InvitationManager::RefreshRecentlyInvitedUsers(Online_InvitationManager *
   int iVar1;
   dvar_t *pdVar2;
   int iVar3;
-  XUID XVar4;
-  int *piVar5;
-  longlong lVar6;
+  XUID xuid;
+  int *piVar4;
+  longlong lVar5;
   
   iVar3 = Sys_Milliseconds();
   pdVar2 = DVARINT_online_time_to_wait_before_inviting_the_same_user_again;
@@ -866,18 +867,18 @@ Online_InvitationManager::RefreshRecentlyInvitedUsers(Online_InvitationManager *
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_time_to_wait_before_inviting_the_same_user_again);
   iVar1 = (pdVar2->current).integer;
-  piVar5 = &this->recentlyInvitedUsers[0].m_timeSent;
-  lVar6 = 0x20;
+  piVar4 = &this->recentlyInvitedUsers[0].m_timeSent;
+  lVar5 = 0x20;
   do {
-    if (iVar1 < iVar3 - *piVar5) {
-      XVar4 = XUID::NullXUID();
-      XUID::operator=((XUID *)(piVar5 + -4),(XUID *)XVar4.m_id);
-      *(ulong64 *)(piVar5 + -2) = 0;
-      *piVar5 = 0;
+    if (iVar1 < iVar3 - *piVar4) {
+      xuid = XUID::NullXUID();
+      XUID::operator=((XUID *)(piVar4 + -4),(XUID *)xuid.m_id);
+      *(ulong64 *)(piVar4 + -2) = 0;
+      *piVar4 = 0;
     }
-    piVar5 = piVar5 + 6;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    piVar4 = piVar4 + 6;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   return;
 }
 
@@ -886,7 +887,7 @@ Online_InvitationManager::RefreshRecentlyInvitedUsers(Online_InvitationManager *
 
 bool __thiscall
 Online_InvitationManager::IsUserInTheRecentlyInvitedUsersList
-          (Online_InvitationManager *this,InvitedUser *param_1)
+          (Online_InvitationManager *this,InvitedUser *user)
 
 {
   ulong64 uVar1;
@@ -894,17 +895,17 @@ Online_InvitationManager::IsUserInTheRecentlyInvitedUsersList
   InvitedUserData *this_00;
   longlong lVar3;
   
-  bVar2 = XUID::IsNull(&param_1->m_xuid);
-  if ((!bVar2) || (param_1->m_platformId != 0)) {
+  bVar2 = XUID::IsNull(&user->m_xuid);
+  if ((!bVar2) || (user->m_platformId != 0)) {
     lVar3 = 0;
     this_00 = this->recentlyInvitedUsers;
     do {
       bVar2 = XUID::IsValid((XUID *)this_00);
-      if ((bVar2) && (bVar2 = XUID::operator==((XUID *)this_00,&param_1->m_xuid), bVar2)) {
+      if ((bVar2) && (bVar2 = XUID::operator==((XUID *)this_00,&user->m_xuid), bVar2)) {
         return true;
       }
       uVar1 = (this_00->m_user).m_platformId;
-      if ((uVar1 != 0) && (uVar1 == param_1->m_platformId)) {
+      if ((uVar1 != 0) && (uVar1 == user->m_platformId)) {
         return true;
       }
       lVar3 = lVar3 + 1;
@@ -965,7 +966,7 @@ Online_InvitationManager::GetAvailableSlotInTheRecentlyInvitedUsersList
 
 int __thiscall
 Online_InvitationManager::GetSlotForUserInRecentlyInvitedList
-          (Online_InvitationManager *this,InvitedUser *param_1)
+          (Online_InvitationManager *this,InvitedUser *user)
 
 {
   ulong64 uVar1;
@@ -979,11 +980,11 @@ Online_InvitationManager::GetSlotForUserInRecentlyInvitedList
   lVar4 = 0;
   while( true ) {
     bVar2 = XUID::IsValid((XUID *)this_00);
-    if ((bVar2) && (bVar2 = XUID::operator==((XUID *)this_00,&param_1->m_xuid), bVar2)) {
+    if ((bVar2) && (bVar2 = XUID::operator==((XUID *)this_00,&user->m_xuid), bVar2)) {
       return iVar3;
     }
     uVar1 = (this_00->m_user).m_platformId;
-    if ((uVar1 != 0) && (uVar1 == param_1->m_platformId)) break;
+    if ((uVar1 != 0) && (uVar1 == user->m_platformId)) break;
     iVar3 = iVar3 + 1;
     lVar4 = lVar4 + 1;
     this_00 = this_00 + 1;
@@ -999,7 +1000,7 @@ Online_InvitationManager::GetSlotForUserInRecentlyInvitedList
 
 void __thiscall
 Online_InvitationManager::AddUserToRecentlyInvitedList
-          (Online_InvitationManager *this,InvitedUser *param_1)
+          (Online_InvitationManager *this,InvitedUser *user)
 
 {
   ulong64 uVar1;
@@ -1016,8 +1017,8 @@ Online_InvitationManager::AddUserToRecentlyInvitedList
   XUID local_38;
   ulong64 uStack_30;
   
-  local_38.m_id = (param_1->m_xuid).m_id;
-  uStack_30 = param_1->m_platformId;
+  local_38.m_id = (user->m_xuid).m_id;
+  uStack_30 = user->m_platformId;
   iVar9 = 0;
   iVar4 = 0;
   this_01 = this->recentlyInvitedUsers;
@@ -1062,8 +1063,8 @@ LAB_140bf4f16:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x225,ASSERT_TYPE_ASSERT,"(slotToInsertInvitedUser >= 0)","%s");
   }
-  XUID::operator=((XUID *)(this->recentlyInvitedUsers + iVar8),&param_1->m_xuid);
-  this->recentlyInvitedUsers[iVar8].m_user.m_platformId = param_1->m_platformId;
+  XUID::operator=((XUID *)(this->recentlyInvitedUsers + iVar8),&user->m_xuid);
+  this->recentlyInvitedUsers[iVar8].m_user.m_platformId = user->m_platformId;
   iVar4 = Sys_Milliseconds();
   this->recentlyInvitedUsers[iVar8].m_timeSent = iVar4;
   return;
@@ -1087,16 +1088,16 @@ Online_InvitationManager::CanCurrentPlatformSendPlatformInvites(Online_Invitatio
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SendInvitationComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SendInvitationComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Online_InvitationManager::OnInvitationSent(&Online_InvitationManager::ms_instance,true);
     Com_Printf(0x19,"SendInvitationComplete: Invitation sent successfully\n");
     return;
   }
   Online_InvitationManager::OnInvitationSent(&Online_InvitationManager::ms_instance,false);
-  bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
   Com_PrintError(0x19,"SendInvitationComplete: Invitatin sent failed with error code %d\n");
   return;
 }
@@ -1113,7 +1114,7 @@ void __cdecl SendInvitationComplete(GenericTask *param_1,eTaskManagerTaskState p
 
 int __thiscall
 Online_InvitationManager::SendDWInvite
-          (Online_InvitationManager *this,int param_1,XUID *param_2,int param_3)
+          (Online_InvitationManager *this,int controllerIndex,XUID *xuid,int userCount)
 
 {
   longlong *plVar1;
@@ -1121,19 +1122,19 @@ Online_InvitationManager::SendDWInvite
   int iVar3;
   bool bVar4;
   PartyData *pPVar5;
-  XUID XVar6;
-  char *pcVar7;
-  void *pvVar8;
+  XUID xuid_00;
+  char *src;
+  void *message;
   DWServicesAccess *this_00;
   DWMessaging *this_01;
-  bdReference<bdRemoteTask> bVar9;
+  bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
-  uint uVar10;
-  int iVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  int iVar15;
+  uint uVar7;
+  int iVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  int iVar12;
   undefined1 auStackY_2a8 [32];
   undefined8 *local_250;
   undefined1 local_248 [40];
@@ -1156,39 +1157,39 @@ Online_InvitationManager::SendDWInvite
   local_58 = __security_cookie ^ (ulonglong)auStackY_2a8;
   local_208 = this;
   Online_Invitation::Online_Invitation(&local_1a8);
-  iVar15 = 0;
+  iVar12 = 0;
   Com_Printf(0x19,"Online_InvitationManager::SendDWInvite: Sending invite to %d users\n");
   pPVar5 = Party_GetActiveParty();
   if (pPVar5->inParty == 0) {
     Com_Printf(0x19,
                "Online_InvitationManager::SendDWInvite, party is not active, not sending invitation\n"
               );
-    iVar15 = 0;
+    iVar12 = 0;
   }
   else {
     Core_strcpy((char *)local_158,0x100,"INV:");
-    lVar14 = -1;
+    lVar11 = -1;
     do {
-      lVar12 = lVar14;
-      lVar14 = lVar12 + 1;
-    } while ("INV:"[lVar12 + 1] != '\0');
-    uVar13 = lVar12 + 2;
-    if (0xffffffff < uVar13) {
+      lVar9 = lVar11;
+      lVar11 = lVar9 + 1;
+    } while ("INV:"[lVar9 + 1] != '\0');
+    uVar10 = lVar9 + 2;
+    if (0xffffffff < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    local_158[uVar13 & 0xffffffff] = '\x02';
-    uVar10 = (int)uVar13 + 1;
-    XVar6 = Live_GetXuid((int)local_1e0);
-    XUID::operator=(&local_1a8.m_inviterXUID,(XUID *)XVar6.m_id);
-    pcVar7 = Live_GetLocalClientName(param_1);
-    Core_strcpy(local_1a8.m_inviterName,0x24,pcVar7);
+    local_158[uVar10 & 0xffffffff] = '\x02';
+    uVar7 = (int)uVar10 + 1;
+    xuid_00 = Live_GetXuid((int)local_1e0);
+    XUID::operator=(&local_1a8.m_inviterXUID,(XUID *)xuid_00.m_id);
+    src = Live_GetLocalClientName(controllerIndex);
+    Core_strcpy(local_1a8.m_inviterName,0x24,src);
     local_1a8.m_timeSentUTC = LiveStorage_GetUTC();
-    Online_Invitation::Serialize(&local_1a8,local_158 + uVar10,0x100 - uVar10);
-    iVar11 = 0;
-    if (0 < (longlong)param_3) {
-      lVar14 = 0;
+    Online_Invitation::Serialize(&local_1a8,local_158 + uVar7,0x100 - uVar7);
+    iVar8 = 0;
+    if (0 < (longlong)userCount) {
+      lVar11 = 0;
       do {
         local_248._24_8_ = (IAsyncInfo *)0x0;
         local_248._0_4_ = -1;
@@ -1200,23 +1201,23 @@ Online_InvitationManager::SendDWInvite
         local_218 = (_func___cdecl_void_GenericTask_ptr *)0x0;
         local_210 = true;
         local_20c = 0;
-        pvVar8 = (void *)XUID::GetUniversalId(param_2 + iVar11);
+        message = (void *)XUID::GetUniversalId(xuid + iVar8);
         this_00 = DWServicesAccess::GetInstance();
-        this_01 = DWServicesAccess::GetMessaging(this_00,param_1);
-        bVar9 = DWMessaging::sendGlobalInstantMessage
-                          (this_01,(ulong64)&local_250,pvVar8,(uint)local_158);
-        if (bVar9.m_ptr != (bdRemoteTask *)(local_248 + 0x20)) {
+        this_01 = DWServicesAccess::GetMessaging(this_00,controllerIndex);
+        bVar6 = DWMessaging::sendGlobalInstantMessage
+                          (this_01,(ulong64)&local_250,message,(uint)local_158);
+        if (bVar6.m_ptr != (bdRemoteTask *)(local_248 + 0x20)) {
           if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = (longlong *)(local_248._32_8_ + 8);
-            lVar12 = *plVar1;
+            lVar9 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if (((int)lVar12 == 1) && ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0)) {
+            if (((int)lVar9 == 1) && ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0)) {
               (**(code **)*(longlong *)local_248._32_8_)(local_248._32_8_,1);
             }
           }
-          local_248._32_8_ = (bVar9.m_ptr)->_padding_;
+          local_248._32_8_ = (bVar6.m_ptr)->_padding_;
           if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
             LOCK();
             *(int *)&((bdRemoteTask *)local_248._32_8_)->_padding_ =
@@ -1239,13 +1240,13 @@ Online_InvitationManager::SendDWInvite
         }
         local_1c8.m_localTaskId = 0;
         local_1c8.m_task = (GenericTask *)0x0;
-        local_248._0_4_ = param_1;
+        local_248._0_4_ = controllerIndex;
         local_220 = SendInvitationComplete;
         this_02 = TaskManager::GetInstance();
         bVar4 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_248,&local_1c8);
         if (bVar4) {
-          iVar15 = iVar15 + 1;
-          local_1f8 = param_2[lVar14].m_id;
+          iVar12 = iVar12 + 1;
+          local_1f8 = xuid[lVar11].m_id;
           uStack_1f0 = 0;
           local_1d8.m_platformId = 0;
           local_1d8.m_xuid.m_id = local_1f8;
@@ -1266,10 +1267,10 @@ Online_InvitationManager::SendDWInvite
         if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_248._32_8_ + 8);
-          lVar12 = *plVar1;
+          lVar9 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar12 == 1) {
+          if ((int)lVar9 == 1) {
             if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
               (**(code **)*(longlong *)local_248._32_8_)(local_248._32_8_,1);
             }
@@ -1279,12 +1280,12 @@ Online_InvitationManager::SendDWInvite
         if ((IAsyncInfo *)local_248._24_8_ != (IAsyncInfo *)0x0) {
           (**(code **)((longlong)*(IAsyncInfo *)local_248._24_8_ + 0x10))();
         }
-        iVar11 = iVar11 + 1;
-        lVar14 = lVar14 + 1;
-      } while (lVar14 < param_3);
+        iVar8 = iVar8 + 1;
+        lVar11 = lVar11 + 1;
+      } while (lVar11 < userCount);
     }
   }
-  return iVar15;
+  return iVar12;
 }
 
 
@@ -1295,19 +1296,20 @@ Online_InvitationManager::SendDWInvite
 
 bool __thiscall
 Online_InvitationManager::SendPlatformInvitation
-          (Online_InvitationManager *this,int param_1,ulong64 *param_2,int param_3)
+          (Online_InvitationManager *this,int controllerIndex,ulong64 *userID,int numPlayersToInvite
+          )
 
 {
   longlong lVar1;
   bool bVar2;
   ulonglong uVar3;
   void *pvVar4;
-  undefined1 auVar5 [8];
-  ulonglong uVar6;
-  ulong64 uVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  wchar_t *pwVar10;
+  undefined1 ptr [8];
+  ulonglong uVar5;
+  ulong64 size;
+  longlong lVar6;
+  ulonglong uVar7;
+  wchar_t *_Ptr;
   undefined1 auStack_e8 [32];
   undefined1 local_c8 [8];
   undefined1 local_c0 [16];
@@ -1322,43 +1324,43 @@ Online_InvitationManager::SendPlatformInvitation
   
   local_b0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_e8;
-  lVar8 = 0;
+  lVar6 = 0;
   local_c8 = (undefined1  [8])0x0;
   local_c0 = (undefined1  [16])0x0;
   uStack_98 = 0;
   uStack_90 = 7;
   local_a8[0] = (void *)((ulonglong)local_a8[0] & 0xffffffffffff0000);
-  if (0 < param_3) {
+  if (0 < numPlayersToInvite) {
     do {
-      uVar6 = uStack_90;
-      pwVar10 = local_3e;
-      uVar3 = param_2[lVar8];
+      uVar5 = uStack_90;
+      _Ptr = local_3e;
+      uVar3 = userID[lVar6];
       do {
-        pwVar10 = pwVar10 + -1;
-        uVar9 = uVar3 / 10;
-        *pwVar10 = (short)uVar3 + (short)uVar9 * -10 + L'0';
-        uVar3 = uVar9;
-      } while (uVar9 != 0);
+        _Ptr = _Ptr + -1;
+        uVar7 = uVar3 / 10;
+        *_Ptr = (short)uVar3 + (short)uVar7 * -10 + L'0';
+        uVar3 = uVar7;
+      } while (uVar7 != 0);
       local_88[0]._16_8_ = 0;
       local_88[0]._24_8_ = 7;
       local_88[0]._0_2_ = 0;
-      if (pwVar10 != local_3e) {
+      if (_Ptr != local_3e) {
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (local_88,pwVar10,(longlong)local_3e - (longlong)pwVar10 >> 1);
+                  (local_88,_Ptr,(longlong)local_3e - (longlong)_Ptr >> 1);
       }
-      if (7 < uVar6) {
-        lVar1 = uVar6 * 2;
-        uVar6 = lVar1 + 2;
+      if (7 < uVar5) {
+        lVar1 = uVar5 * 2;
+        uVar5 = lVar1 + 2;
         pvVar4 = local_a8[0];
-        if (0xfff < uVar6) {
-          uVar6 = lVar1 + 0x29;
+        if (0xfff < uVar5) {
+          uVar5 = lVar1 + 0x29;
           pvVar4 = *(void **)((longlong)local_a8[0] + -8);
           if (0x1f < (ulonglong)((longlong)local_a8[0] + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar4,uVar6);
+        ::operator_delete(pvVar4,uVar5);
       }
       local_a8[0] = (void *)CONCAT62(local_88[0]._2_6_,local_88[0]._0_2_);
       local_a8[1] = (void *)local_88[0]._8_8_;
@@ -1385,27 +1387,27 @@ Online_InvitationManager::SendPlatformInvitation
                    local_a8);
         local_c0._0_8_ = local_c0._0_8_ + 0x20;
       }
-      lVar8 = lVar8 + 1;
-    } while (lVar8 < param_3);
+      lVar6 = lVar6 + 1;
+    } while (lVar6 < numPlayersToInvite);
   }
-  uVar6 = uStack_90;
+  uVar5 = uStack_90;
   bVar2 = Xb3MultiplayerManager::InviteUsers
-                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,param_1,
+                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,controllerIndex,
                      (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                       *)local_c8);
-  if (7 < uVar6) {
-    lVar8 = uVar6 * 2;
-    uVar6 = lVar8 + 2;
+  if (7 < uVar5) {
+    lVar6 = uVar5 * 2;
+    uVar5 = lVar6 + 2;
     pvVar4 = local_a8[0];
-    if (0xfff < uVar6) {
-      uVar6 = lVar8 + 0x29;
+    if (0xfff < uVar5) {
+      uVar5 = lVar6 + 0x29;
       pvVar4 = *(void **)((longlong)local_a8[0] + -8);
       if (0x1f < (ulonglong)((longlong)local_a8[0] + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar6);
+    ::operator_delete(pvVar4,uVar5);
   }
   if (local_c8 != (undefined1  [8])0x0) {
     std::
@@ -1415,19 +1417,19 @@ Online_InvitationManager::SendPlatformInvitation
                local_c0._0_8_,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)local_c8);
-    uVar7 = local_c0._8_8_ - (longlong)local_c8 & 0xffffffffffffffe0;
-    auVar5 = local_c8;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      auVar5 = *(undefined1 (*) [8])
-                &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 ((longlong)local_c8 + -0x20))->field_0x18;
-      if (0x1f < (ulonglong)((longlong)local_c8 + (-8 - (longlong)auVar5))) {
+    size = local_c0._8_8_ - (longlong)local_c8 & 0xffffffffffffffe0;
+    ptr = local_c8;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(undefined1 (*) [8])
+             &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+              ((longlong)local_c8 + -0x20))->field_0x18;
+      if (0x1f < (ulonglong)((longlong)local_c8 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete((void *)auVar5,uVar7);
+    ::operator_delete((void *)ptr,size);
   }
   return bVar2;
 }
@@ -1440,7 +1442,8 @@ Online_InvitationManager::SendPlatformInvitation
 
 void __thiscall
 Online_InvitationManager::SendInvitation
-          (Online_InvitationManager *this,int param_1,XUID *param_2,ulong64 *param_3,int param_4)
+          (Online_InvitationManager *this,int controllerIndex,XUID *xuid,ulong64 *platformId,
+          int numPlayersToInvite)
 
 {
   XUID this_00;
@@ -1472,9 +1475,9 @@ Online_InvitationManager::SendInvitation
   local_58 = __security_cookie ^ (ulonglong)auStack_238;
   pXVar3 = local_1d8;
   lVar8 = 0x10;
-  local_218 = param_1;
-  local_210 = param_3;
-  local_208 = param_2;
+  local_218 = controllerIndex;
+  local_210 = platformId;
+  local_208 = xuid;
   local_1f8.m_xuid.m_id = (ulong64)this;
   do {
     XUID::XUID(pXVar3);
@@ -1489,14 +1492,14 @@ Online_InvitationManager::SendInvitation
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
   uVar4 = 0;
-  if (0x10 < param_4) {
+  if (0x10 < numPlayersToInvite) {
     Com_PrintWarning(0x19,
                      "Online_InvitationManager::SendInvitation: Too many invitations %d and the maximum is %d, ignoring the extra ones\n"
                     );
-    param_4 = 0x10;
+    numPlayersToInvite = 0x10;
   }
   iVar6 = local_218;
-  if (0 < param_4) {
+  if (0 < numPlayersToInvite) {
     puVar12 = local_d8;
     uVar7 = uVar4;
     uVar9 = uVar4;
@@ -1534,7 +1537,7 @@ LAB_140bf7cd3:
       iVar2 = local_218;
       uVar11 = (ulonglong)(iVar10 + 1);
       uVar4 = uVar4 + 1;
-    } while ((longlong)uVar4 < (longlong)param_4);
+    } while ((longlong)uVar4 < (longlong)numPlayersToInvite);
     lVar8 = 0;
     iVar6 = (int)uVar7;
     if (((0 < iVar6) &&
@@ -1561,20 +1564,20 @@ LAB_140bf7cd3:
 // 140BF5030  ClearInvitation  (online/online_invitation_manager.cpp:791)
 
 void __thiscall
-Online_InvitationManager::ClearInvitation(Online_InvitationManager *this,int param_1)
+Online_InvitationManager::ClearInvitation(Online_InvitationManager *this,int inviteIndex)
 
 {
-  if (0xf < (uint)param_1) {
+  if (0xf < (uint)inviteIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x318,ASSERT_TYPE_ASSERT,"(unsigned)( inviteIndex ) < (unsigned)( 16 )",
                        "inviteIndex doesn\'t index MAX_INVITATIONS_TO_RECEIVE\n\t%i not in [0, %i)")
     ;
   }
-  if (-1 < param_1) {
-    XUID::ToDevString(&this->invitations[param_1].m_inviterXUID);
+  if (-1 < inviteIndex) {
+    XUID::ToDevString(&this->invitations[inviteIndex].m_inviterXUID);
     Com_Printf(0x19,"Clearing Battle Net invitation for xuid(%s), platformId(%zu).n");
-    Online_Invitation::Reset(this->invitations + param_1);
+    Online_Invitation::Reset(this->invitations + inviteIndex);
   }
   return;
 }
@@ -1583,8 +1586,7 @@ Online_InvitationManager::ClearInvitation(Online_InvitationManager *this,int par
 // 140BF5A40  HasPendingInvitiation  (online/online_invitation_manager.cpp:801)
 
 bool __thiscall
-Online_InvitationManager::HasPendingInvitiation
-          (Online_InvitationManager *this,InvitationType param_1)
+Online_InvitationManager::HasPendingInvitiation(Online_InvitationManager *this,InvitationType type)
 
 {
   InvitationType *pIVar1;
@@ -1592,7 +1594,7 @@ Online_InvitationManager::HasPendingInvitiation
   
   lVar2 = 0;
   pIVar1 = &this->invitations[0].m_invitationType;
-  while ((pIVar1[-1] == 0 || (*pIVar1 != param_1))) {
+  while ((pIVar1[-1] == 0 || (*pIVar1 != type))) {
     lVar2 = lVar2 + 1;
     pIVar1 = pIVar1 + 0x14;
     if (0xf < lVar2) {
@@ -1606,74 +1608,74 @@ Online_InvitationManager::HasPendingInvitiation
 // 140BF5330  GetInviteCount  (online/online_invitation_manager.cpp:814)
 
 uint __thiscall
-Online_InvitationManager::GetInviteCount(Online_InvitationManager *this,InvitationType param_1)
+Online_InvitationManager::GetInviteCount(Online_InvitationManager *this,InvitationType type)
 
 {
   uint uVar1;
   
   uVar1 = 0;
   if ((this->invitations[0].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (uVar1 = 0, param_1 == this->invitations[0].m_invitationType)))) {
+     ((type == INVITE_ALL || (uVar1 = 0, type == this->invitations[0].m_invitationType)))) {
     uVar1 = 1;
   }
   if ((this->invitations[1].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[1].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[1].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[2].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[2].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[2].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[3].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[3].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[3].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[4].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[4].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[4].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[5].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[5].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[5].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[6].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[6].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[6].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[7].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[7].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[7].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[8].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[8].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[8].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[9].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[9].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[9].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[10].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[10].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[10].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[0xb].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[0xb].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[0xb].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[0xc].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[0xc].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[0xc].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[0xd].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[0xd].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[0xd].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[0xe].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[0xe].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[0xe].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   if ((this->invitations[0xf].m_timeSentUTC != 0) &&
-     ((param_1 == INVITE_ALL || (param_1 == this->invitations[0xf].m_invitationType)))) {
+     ((type == INVITE_ALL || (type == this->invitations[0xf].m_invitationType)))) {
     uVar1 = uVar1 + 1;
   }
   return uVar1;
@@ -1684,41 +1686,41 @@ Online_InvitationManager::GetInviteCount(Online_InvitationManager *this,Invitati
 
 uint __thiscall
 Online_InvitationManager::GetInvites
-          (Online_InvitationManager *this,InvitationType param_1,Online_Invitation *param_2,
-          uint param_3)
+          (Online_InvitationManager *this,InvitationType type,Online_Invitation *outInvites,
+          uint outInvitesMax)
 
 {
-  XUID *pXVar1;
-  longlong lVar2;
+  XUID *xuid;
+  longlong lVar1;
   XUID *this_00;
-  uint uVar3;
+  uint uVar2;
   
-  if (param_2 == (Online_Invitation *)0x0) {
+  if (outInvites == (Online_Invitation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x33f,ASSERT_TYPE_SANITY,"( outInvites )","%s");
   }
-  if (param_3 == 0) {
+  if (outInvitesMax == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x340,ASSERT_TYPE_SANITY,"( outInvitesMax > 0 )","%s");
   }
-  if (param_1 == INVITE_NONE) {
+  if (type == INVITE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x341,ASSERT_TYPE_ASSERT,"(type != InvitationType::INVITE_NONE)","%s");
   }
-  uVar3 = 0;
-  this_00 = &param_2->m_inviteeXUID;
-  lVar2 = 0x10;
+  uVar2 = 0;
+  this_00 = &outInvites->m_inviteeXUID;
+  lVar1 = 0x10;
   do {
-    pXVar1 = &this->invitations[0].m_inviteeXUID;
+    xuid = &this->invitations[0].m_inviteeXUID;
     if ((this->invitations[0].m_timeSentUTC != 0) &&
-       ((param_1 == INVITE_ALL || (param_1 == this->invitations[0].m_invitationType)))) {
+       ((type == INVITE_ALL || (type == this->invitations[0].m_invitationType)))) {
       ((Online_Invitation *)(this_00 + -2))->m_inviteePlatformId =
            this->invitations[0].m_inviteePlatformId;
       this_00[-1] = (XUID)this->invitations[0].m_inviterPlatformId;
-      XUID::operator=(this_00,pXVar1);
+      XUID::operator=(this_00,xuid);
       XUID::operator=(this_00 + 1,&this->invitations[0].m_inviterXUID);
       *(char *)(this_00 + 2) = this->invitations[0].m_inviterName[0];
       *(char *)((longlong)(this_00 + 2) + 1) = this->invitations[0].m_inviterName[1];
@@ -1756,16 +1758,16 @@ Online_InvitationManager::GetInvites
       *(char *)((longlong)(this_00 + 6) + 1) = this->invitations[0].m_inviterName[0x21];
       *(char *)((longlong)(this_00 + 6) + 2) = this->invitations[0].m_inviterName[0x22];
       *(char *)((longlong)(this_00 + 6) + 3) = this->invitations[0].m_inviterName[0x23];
-      uVar3 = uVar3 + 1;
+      uVar2 = uVar2 + 1;
       *(uint *)((longlong)(this_00 + 6) + 4) = this->invitations[0].m_timeSentUTC;
       *(InvitationType *)(this_00 + 7) = this->invitations[0].m_invitationType;
       *(uint *)((longlong)(this_00 + 7) + 4) = this->invitations[0].m_invitationId;
       this_00 = this_00 + 10;
     }
-    lVar2 = lVar2 + -1;
-    this = (Online_InvitationManager *)pXVar1;
-  } while (lVar2 != 0);
-  return uVar3;
+    lVar1 = lVar1 + -1;
+    this = (Online_InvitationManager *)xuid;
+  } while (lVar1 != 0);
+  return uVar2;
 }
 
 
@@ -1773,7 +1775,7 @@ Online_InvitationManager::GetInvites
 
 int __thiscall
 Online_InvitationManager::GetArrayIndexOfInviteFromInvitationId
-          (Online_InvitationManager *this,uint param_1)
+          (Online_InvitationManager *this,uint inviteIndex)
 
 {
   uint *puVar1;
@@ -1784,7 +1786,7 @@ Online_InvitationManager::GetArrayIndexOfInviteFromInvitationId
   puVar1 = &this->invitations[0].m_invitationId;
   uVar3 = uVar2;
   do {
-    if (*puVar1 == param_1) {
+    if (*puVar1 == inviteIndex) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -1849,8 +1851,8 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this !=
       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0) {
@@ -1861,17 +1863,17 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xffffffffffffffe0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xffffffffffffffe0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1884,7 +1886,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
 
 int __thiscall
 Online_InvitationManager::GetSlotForInviter
-          (Online_InvitationManager *this,XUID param_1,ulong64 param_2)
+          (Online_InvitationManager *this,XUID inviterXUID,ulong64 inviterPlatformId)
 
 {
   bool bVar1;
@@ -1894,14 +1896,14 @@ Online_InvitationManager::GetSlotForInviter
   
   puVar3 = &this->invitations[0].m_inviterPlatformId;
   iVar2 = 0;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = inviterXUID.m_id;
   while( true ) {
     bVar1 = XUID::IsValid(&local_res10);
     if ((bVar1) &&
        (bVar1 = XUID::operator==(&this->invitations[iVar2].m_inviterXUID,&local_res10), bVar1)) {
       return iVar2;
     }
-    if ((param_2 != 0) && (*puVar3 == param_2)) break;
+    if ((inviterPlatformId != 0) && (*puVar3 == inviterPlatformId)) break;
     iVar2 = iVar2 + 1;
     puVar3 = puVar3 + 10;
     if (0xf < iVar2) {
@@ -1937,7 +1939,7 @@ Online_InvitationManager::GetFreeIndexFromJoiningUsersList(Online_InvitationMana
 
 int __thiscall
 Online_InvitationManager::GetIndexForUserFromJoiningUsersList
-          (Online_InvitationManager *this,XUID param_1)
+          (Online_InvitationManager *this,XUID xuid)
 
 {
   bool bVar1;
@@ -1945,7 +1947,7 @@ Online_InvitationManager::GetIndexForUserFromJoiningUsersList
   XUID local_res10 [3];
   
   iVar2 = 0;
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   do {
     bVar1 = XUID::operator==(&this->usersJoining[iVar2].xuid,local_res10);
     if (bVar1) {
@@ -1961,17 +1963,18 @@ Online_InvitationManager::GetIndexForUserFromJoiningUsersList
 
 void __thiscall
 Online_InvitationManager::SendJoinInfoResponseComplete
-          (Online_InvitationManager *this,int param_1,JoinerData *param_2,bool param_3)
+          (Online_InvitationManager *this,int controllerIndex,JoinerData *joinerData,bool success)
 
 {
   bool bVar1;
   
   this->isJoinInfoSendInProgress = false;
-  param_2->inviteJoinerState = JOIN_INFO_SENT;
+  joinerData->inviteJoinerState = JOIN_INFO_SENT;
   bVar1 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
   if (bVar1) {
     Online_Telemetry_SendCommunicationEvent
-              (param_1,(XUID)(param_2->xuid).m_id,INVITE_JOIN_SEND_JOIN_INFO,(char *)0x0);
+              (controllerIndex,(XUID)(joinerData->xuid).m_id,INVITE_JOIN_SEND_JOIN_INFO,(char *)0x0)
+    ;
   }
   return;
 }
@@ -1985,8 +1988,8 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
 ::
 _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
           (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-           *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+           *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Whereptr
+          ,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>)
 
 {
   longlong lVar1;
@@ -1994,91 +1997,91 @@ _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::all
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  ulonglong uVar7;
-  void *pvVar8;
-  ulonglong uVar9;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_First;
+  ulonglong uVar6;
+  void *pvVar7;
+  ulonglong uVar8;
+  ulonglong size;
+  void *ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_First_00;
+  ulong64 size_00;
+  longlong lVar9;
   ulonglong uVar10;
-  void *pvVar11;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
-  ulong64 uVar13;
-  longlong lVar14;
-  ulonglong uVar15;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar16;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Dest;
   
   lVar1 = *(longlong *)this;
-  lVar14 = *(longlong *)&this->field_0x8 - lVar1 >> 5;
-  if (lVar14 == 0x7ffffffffffffff) {
+  lVar9 = *(longlong *)&this->field_0x8 - lVar1 >> 5;
+  if (lVar9 == 0x7ffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar15 = lVar14 + 1;
-  uVar9 = *(longlong *)&this->field_0x10 - lVar1 >> 5;
-  uVar7 = uVar15;
-  if ((uVar9 <= 0x7ffffffffffffff - (uVar9 >> 1)) && (uVar7 = (uVar9 >> 1) + uVar9, uVar7 < uVar15))
+  uVar10 = lVar9 + 1;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar1 >> 5;
+  uVar6 = uVar10;
+  if ((uVar8 <= 0x7ffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar10))
   {
-    uVar7 = uVar15;
+    uVar6 = uVar10;
   }
-  uVar9 = uVar7 * 0x20;
-  if (uVar7 < 0x800000000000000) {
-    if (0xfff < uVar9) goto LAB_140bf465a;
-    if (uVar9 == 0) {
-      pbVar16 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0;
+  uVar8 = uVar6 * 0x20;
+  if (uVar6 < 0x800000000000000) {
+    if (0xfff < uVar8) goto LAB_140bf465a;
+    if (uVar8 == 0) {
+      _Dest = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0;
     }
     else {
-      pbVar16 = ::operator_new(uVar9);
+      _Dest = ::operator_new(uVar8);
     }
   }
   else {
-    uVar9 = 0xffffffffffffffff;
+    uVar8 = 0xffffffffffffffff;
 LAB_140bf465a:
-    uVar10 = uVar9 + 0x27;
-    if (uVar10 <= uVar9) {
-      uVar10 = 0xffffffffffffffff;
+    size = uVar8 + 0x27;
+    if (size <= uVar8) {
+      size = 0xffffffffffffffff;
     }
-    pvVar8 = ::operator_new(uVar10);
-    if (pvVar8 == (void *)0x0) goto LAB_140bf479f;
-    pbVar16 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-              ((longlong)pvVar8 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pbVar16[-1].field_0x18 = pvVar8;
+    pvVar7 = ::operator_new(size);
+    if (pvVar7 == (void *)0x0) goto LAB_140bf479f;
+    _Dest = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+            ((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&_Dest[-1].field_0x18 = pvVar7;
   }
-  uVar9 = (longlong)param_1 - lVar1 & 0xffffffffffffffe0;
+  uVar8 = (longlong)_Whereptr - lVar1 & 0xffffffffffffffe0;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (&pbVar16->field_0x0 + uVar9),param_2);
+             (&_Dest->field_0x0 + uVar8),<_Val_0>);
   pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
             &this->field_0x8;
-  pbVar12 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this;
-  pbVar6 = pbVar16;
-  if (param_1 == pbVar2) {
-    for (; pbVar12 != pbVar2; pbVar12 = pbVar12 + 1) {
-      *(undefined8 *)&pbVar6->field_0x10 = 0;
-      *(undefined8 *)&pbVar6->field_0x18 = 0;
-      uVar3 = *(undefined8 *)&pbVar12->field_0x8;
-      uVar4 = *(undefined8 *)&pbVar12->field_0x10;
-      uVar5 = *(undefined8 *)&pbVar12->field_0x18;
-      *(undefined8 *)pbVar6 = *(undefined8 *)pbVar12;
-      *(undefined8 *)&pbVar6->field_0x8 = uVar3;
-      *(undefined8 *)&pbVar6->field_0x10 = uVar4;
-      *(undefined8 *)&pbVar6->field_0x18 = uVar5;
-      *(undefined8 *)&pbVar12->field_0x10 = 0;
-      *(undefined8 *)&pbVar12->field_0x18 = 7;
-      *(undefined2 *)pbVar12 = 0;
-      pbVar6 = pbVar6 + 1;
+  _First_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this;
+  _First = _Dest;
+  if (_Whereptr == pbVar2) {
+    for (; _First_00 != pbVar2; _First_00 = _First_00 + 1) {
+      *(undefined8 *)&_First->field_0x10 = 0;
+      *(undefined8 *)&_First->field_0x18 = 0;
+      uVar3 = *(undefined8 *)&_First_00->field_0x8;
+      uVar4 = *(undefined8 *)&_First_00->field_0x10;
+      uVar5 = *(undefined8 *)&_First_00->field_0x18;
+      *(undefined8 *)_First = *(undefined8 *)_First_00;
+      *(undefined8 *)&_First->field_0x8 = uVar3;
+      *(undefined8 *)&_First->field_0x10 = uVar4;
+      *(undefined8 *)&_First->field_0x18 = uVar5;
+      *(undefined8 *)&_First_00->field_0x10 = 0;
+      *(undefined8 *)&_First_00->field_0x18 = 7;
+      *(undefined2 *)_First_00 = 0;
+      _First = _First + 1;
     }
     _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-              (pbVar6,pbVar6,
+              (_First,_First,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)this);
   }
   else {
-    _Umove(this,pbVar12,param_1,pbVar16);
-    _Umove(this,param_1,
+    _Umove(this,_First_00,_Whereptr,_Dest);
+    _Umove(this,_Whereptr,
            *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
             &this->field_0x8,
            (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-           (&pbVar16->field_0x0 + uVar9) + 1);
+           (&_Dest->field_0x0 + uVar8) + 1);
   }
   if (*(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this !=
       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0) {
@@ -2088,27 +2091,27 @@ LAB_140bf465a:
                 &this->field_0x8,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)this);
-    pvVar8 = *(void **)this;
-    uVar13 = *(longlong *)&this->field_0x10 - (longlong)pvVar8 & 0xffffffffffffffe0;
-    pvVar11 = pvVar8;
-    if (0xfff < uVar13) {
-      pvVar11 = *(void **)((longlong)pvVar8 + -8);
-      uVar13 = uVar13 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar8 + (-8 - (longlong)pvVar11))) {
+    pvVar7 = *(void **)this;
+    size_00 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xffffffffffffffe0;
+    ptr = pvVar7;
+    if (0xfff < size_00) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      size_00 = size_00 + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
 LAB_140bf479f:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar11,uVar13);
+    ::operator_delete(ptr,size_00);
   }
-  *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this = pbVar16;
+  *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this = _Dest;
   *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)&this->field_0x8 =
-       pbVar16 + uVar15;
+       _Dest + uVar10;
   *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)&this->field_0x10 =
-       pbVar16 + uVar7;
+       _Dest + uVar6;
   return (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-         (*(longlong *)this + uVar9);
+         (*(longlong *)this + uVar8);
 }
 
 
@@ -2117,28 +2120,28 @@ LAB_140bf479f:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SendJoinInfoResponseComplete1(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SendJoinInfoResponseComplete1(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  ulong64 *puVar2;
-  bool bVar3;
+  int controllerIndex;
+  ulong64 *puVar1;
+  bool bVar2;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"SendJoinInfoRequestComplete: Invitation sent successfully\n");
   }
   else {
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"SendJoinInfoRequestComplete: Invitatin sent failed with error code %d\n");
   }
-  puVar2 = param_1->m_appData;
-  iVar1 = param_1->m_controllerIndex;
+  puVar1 = pTask->m_appData;
+  controllerIndex = pTask->m_controllerIndex;
   Online_InvitationManager::ms_instance.isJoinInfoSendInProgress = false;
-  *(undefined4 *)((longlong)puVar2 + 0x14) = 2;
-  bVar3 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
-  if (bVar3) {
+  *(undefined4 *)((longlong)puVar1 + 0x14) = 2;
+  bVar2 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
+  if (bVar2) {
     Online_Telemetry_SendCommunicationEvent
-              (iVar1,(XUID)*puVar2,INVITE_JOIN_SEND_JOIN_INFO,(char *)0x0);
+              (controllerIndex,(XUID)*puVar1,INVITE_JOIN_SEND_JOIN_INFO,(char *)0x0);
   }
   return;
 }
@@ -2156,7 +2159,7 @@ void __cdecl SendJoinInfoResponseComplete1(GenericTask *param_1,eTaskManagerTask
 
 void __thiscall
 Online_InvitationManager::SendJoinInfoToUser
-          (Online_InvitationManager *this,int param_1,JoinerData *param_2)
+          (Online_InvitationManager *this,int controllerIndex,JoinerData *joinerData)
 
 {
   longlong *plVar1;
@@ -2170,13 +2173,13 @@ Online_InvitationManager::SendJoinInfoToUser
   Online_BlockList *this_00;
   DWServicesAccess *this_01;
   DWMessaging *this_02;
-  void *pvVar9;
-  bdReference<bdRemoteTask> bVar10;
+  void *message;
+  bdReference<bdRemoteTask> bVar9;
   TaskManager *this_03;
-  longlong lVar11;
+  longlong lVar10;
   size_t _Size;
-  undefined1 uVar12;
-  JoinerData *pJVar13;
+  undefined1 uVar11;
+  JoinerData *pJVar12;
   undefined1 auStackY_428 [32];
   JoinerData *local_3e8 [2];
   undefined1 local_3d8 [40];
@@ -2208,9 +2211,9 @@ Online_InvitationManager::SendJoinInfoToUser
   local_3a8 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_3a0 = true;
   local_39c = 0;
-  local_3e8[0] = param_2;
+  local_3e8[0] = joinerData;
   local_390 = this;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x3ce,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2219,22 +2222,22 @@ Online_InvitationManager::SendJoinInfoToUser
   Core_strcpy(local_148,0x100,"INV:");
   lVar3 = -1;
   do {
-    lVar11 = lVar3;
-    lVar3 = lVar11 + 1;
-  } while ("INV:"[lVar11 + 1] != '\0');
-  iVar6 = truncate_cast<int,unsigned___int64>(lVar11 + 2);
+    lVar10 = lVar3;
+    lVar3 = lVar10 + 1;
+  } while ("INV:"[lVar10 + 1] != '\0');
+  iVar6 = truncate_cast<int,unsigned___int64>(lVar10 + 2);
   local_2d8[0] = 1;
   _Size = 1;
   pPVar8 = Party_GetActiveParty();
   bVar5 = Com_MP_GetIsLocalServerPaused();
-  pJVar13 = local_3e8[0];
+  pJVar12 = local_3e8[0];
   if (bVar5) {
-    uVar12 = 3;
+    uVar11 = 3;
   }
   else {
-    uVar12 = 1;
+    uVar11 = 1;
     if ((pPVar8->inParty != 0) &&
-       (bVar5 = Live_InAreaThatHasParties(), pJVar13 = local_3e8[0], bVar5)) {
+       (bVar5 = Live_InAreaThatHasParties(), pJVar12 = local_3e8[0], bVar5)) {
       local_398 = &local_368.communicationInfo.session.m_security;
       bdSecurityID::bdSecurityID(&local_368.communicationInfo.session.m_security.m_id);
       bdSecurityKey::bdSecurityKey
@@ -2246,14 +2249,14 @@ Online_InvitationManager::SendJoinInfoToUser
       local_368.matchmakingLobbyId =
            OnlineMatchmakerOmniscient::GetCurrentLobbyId(&OnlineMatchmakerOmniscient::ms_instance);
       this_00 = Online_BlockList::GetInstance();
-      pJVar13 = local_3e8[0];
+      pJVar12 = local_3e8[0];
       local_368.isJoinerInInvitersBlocklist =
-           Online_BlockList::IsBlocked(this_00,param_1,(XUID)(local_3e8[0]->xuid).m_id,0);
+           Online_BlockList::IsBlocked(this_00,controllerIndex,(XUID)(local_3e8[0]->xuid).m_id,0);
       local_368.tournamentId =
            OnlineMatchmakerOmniscient::GetTournamentID(&OnlineMatchmakerOmniscient::ms_instance);
       bVar5 = XSESSION_INFO::IsValidSessionId((XSESSION_INFO *)&local_368);
       if (!bVar5) {
-        uVar12 = 2;
+        uVar11 = 2;
       }
       else {
         local_2d8[1] = 1;
@@ -2262,7 +2265,7 @@ Online_InvitationManager::SendJoinInfoToUser
         uVar7 = (uint)local_2d6;
         memcpy(local_2d4,local_1d8,(ulonglong)uVar7);
         _Size = (size_t)(uVar7 + 4);
-        uVar12 = 0;
+        uVar11 = 0;
       }
       bdSecurityKey::~bdSecurityKey
                 ((bdSecurityKey *)((longlong)&local_368.communicationInfo.session.m_security + 8));
@@ -2275,17 +2278,17 @@ Online_InvitationManager::SendJoinInfoToUser
     __report_rangecheckfailure();
   }
   local_2d8[_Size] = 0;
-  local_2d8[(int)_Size + 1] = uVar12;
+  local_2d8[(int)_Size + 1] = uVar11;
   _Size = (size_t)((int)_Size + 2);
 LAB_140bf8215:
   if (iVar6 + (int)_Size < 0x8b) {
     memcpy(local_148 + iVar6,local_2d8,_Size);
     this_01 = DWServicesAccess::GetInstance();
-    this_02 = DWServicesAccess::GetMessaging(this_01,param_1);
-    pvVar9 = (void *)XUID::GetUniversalId(&pJVar13->xuid);
-    bVar10 = DWMessaging::sendGlobalInstantMessage
-                       (this_02,(ulong64)local_3e8,pvVar9,(uint)local_148);
-    if (bVar10.m_ptr != (bdRemoteTask *)(local_3d8 + 0x20)) {
+    this_02 = DWServicesAccess::GetMessaging(this_01,controllerIndex);
+    message = (void *)XUID::GetUniversalId(&pJVar12->xuid);
+    bVar9 = DWMessaging::sendGlobalInstantMessage
+                      (this_02,(ulong64)local_3e8,message,(uint)local_148);
+    if (bVar9.m_ptr != (bdRemoteTask *)(local_3d8 + 0x20)) {
       if ((bdRemoteTask *)local_3d8._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_3d8._32_8_ + 8);
@@ -2296,7 +2299,7 @@ LAB_140bf8215:
           (**(code **)*(longlong *)local_3d8._32_8_)(local_3d8._32_8_,1);
         }
       }
-      local_3d8._32_8_ = (bVar10.m_ptr)->_padding_;
+      local_3d8._32_8_ = (bVar9.m_ptr)->_padding_;
       if ((bdRemoteTask *)local_3d8._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&((bdRemoteTask *)local_3d8._32_8_)->_padding_ =
@@ -2316,9 +2319,9 @@ LAB_140bf8215:
     }
     local_380.m_localTaskId = 0;
     local_380.m_task = (GenericTask *)0x0;
-    local_3d8._0_4_ = param_1;
+    local_3d8._0_4_ = controllerIndex;
     local_3b0 = SendJoinInfoResponseComplete1;
-    local_3d8._8_8_ = pJVar13;
+    local_3d8._8_8_ = pJVar12;
     this_03 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_03,(TaskCreateRequest *)local_3d8,&local_380);
     if (bVar5) {
@@ -2364,36 +2367,36 @@ LAB_140bf8215:
 
 // 140BF8BC0  allocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xmemory0:996)
 
-wchar_t * __thiscall std::allocator<wchar_t>::allocate(allocator<wchar_t> *this,ulong64 param_1)
+wchar_t * __thiscall std::allocator<wchar_t>::allocate(allocator<wchar_t> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  wchar_t *pwVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  wchar_t *pwVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 2;
-  if (param_1 < 0x8000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pwVar3 = ::operator_new(uVar1);
-        return pwVar3;
+  size = _Count * 2;
+  if (_Count < 0x8000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pwVar2 = ::operator_new(size);
+        return pwVar2;
       }
       return (wchar_t *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pwVar3 = (wchar_t *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)(pwVar3 + -4) = pvVar2;
-    return pwVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pwVar2 = (wchar_t *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)(pwVar2 + -4) = pvVar1;
+    return pwVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -2409,51 +2412,51 @@ wchar_t * __thiscall std::allocator<wchar_t>::allocate(allocator<wchar_t> *this,
 
 bool __thiscall
 Online_InvitationManager::IsUserInvitable
-          (Online_InvitationManager *this,int param_1,XUID param_2,ulong64 param_3,
-          FriendsPopupTabs param_4,char **param_5,char **param_6)
+          (Online_InvitationManager *this,int controllerIndex,XUID xuid,ulong64 platformId,
+          FriendsPopupTabs userType,char **errorString,char **devErrorString)
 
 {
   int iVar1;
   ulong64 uVar2;
   dvar_t *pdVar3;
-  char **ppcVar4;
-  char **ppcVar5;
-  bool bVar6;
-  int iVar7;
-  XUID XVar8;
-  char *pcVar9;
-  PartyData *pPVar10;
+  char **errorString_00;
+  char **devErrorString_00;
+  bool bVar4;
+  int iVar5;
+  XUID xuid_00;
+  char *pcVar6;
+  PartyData *party;
   Online_BlockList *this_00;
-  Online_Friends *pOVar11;
+  Online_Friends *pOVar7;
   Online_MetPlayer *this_01;
-  OnlineClansManager *pOVar12;
+  OnlineClansManager *pOVar8;
   OnlineClan *this_02;
-  longlong lVar13;
-  longlong lVar14;
-  int *piVar15;
+  longlong lVar9;
+  longlong lVar10;
+  int *piVar11;
   InvitedUserData *this_03;
   XUID local_48;
   ulong64 uStack_40;
   
-  ppcVar5 = param_6;
-  ppcVar4 = param_5;
-  if (param_5 == (char **)0x0) {
+  devErrorString_00 = devErrorString;
+  errorString_00 = errorString;
+  if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x437,ASSERT_TYPE_ASSERT,"(errorString)","%s");
   }
-  if (param_6 == (char **)0x0) {
+  if (devErrorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x438,ASSERT_TYPE_ASSERT,"(devErrorString)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x439,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  iVar7 = Sys_Milliseconds();
+  iVar5 = Sys_Milliseconds();
   pdVar3 = DVARINT_online_time_to_wait_before_inviting_the_same_user_again;
   if (DVARINT_online_time_to_wait_before_inviting_the_same_user_again == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2462,130 +2465,134 @@ Online_InvitationManager::IsUserInvitable
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_time_to_wait_before_inviting_the_same_user_again);
   iVar1 = (pdVar3->current).integer;
-  lVar13 = 0x20;
-  piVar15 = &this->recentlyInvitedUsers[0].m_timeSent;
-  lVar14 = 0;
+  lVar9 = 0x20;
+  piVar11 = &this->recentlyInvitedUsers[0].m_timeSent;
+  lVar10 = 0;
   do {
-    if (iVar1 < iVar7 - *piVar15) {
-      XVar8 = XUID::NullXUID();
-      XUID::operator=((XUID *)(piVar15 + -4),(XUID *)XVar8.m_id);
-      *(ulong64 *)(piVar15 + -2) = 0;
-      *piVar15 = 0;
+    if (iVar1 < iVar5 - *piVar11) {
+      xuid_00 = XUID::NullXUID();
+      XUID::operator=((XUID *)(piVar11 + -4),(XUID *)xuid_00.m_id);
+      *(ulong64 *)(piVar11 + -2) = 0;
+      *piVar11 = 0;
     }
-    piVar15 = piVar15 + 6;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  bVar6 = Live_HasOnlineServicesAndRequirementsToInvite
-                    (param_1,ppcVar4,ppcVar5,param_4 == FRIENDS_POPUP_TAB_ONLINE_FRIENDS);
-  if (bVar6) {
-    bVar6 = Live_IsInGamemodeToInvite(ppcVar4,ppcVar5);
-    if (bVar6) {
-      bVar6 = Live_XUIDIsLocalPlayer(param_2);
-      if (bVar6) {
-        *ppcVar4 = "ONLINE/USER_IS_LOCAL";
+    piVar11 = piVar11 + 6;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  bVar4 = Live_HasOnlineServicesAndRequirementsToInvite
+                    (controllerIndex,errorString_00,devErrorString_00,
+                     userType == FRIENDS_POPUP_TAB_ONLINE_FRIENDS);
+  if (bVar4) {
+    bVar4 = Live_IsInGamemodeToInvite(errorString_00,devErrorString_00);
+    if (bVar4) {
+      bVar4 = Live_XUIDIsLocalPlayer(xuid);
+      if (bVar4) {
+        *errorString_00 = "ONLINE/USER_IS_LOCAL";
       }
       else {
-        bVar6 = Party_IsPlayerInAnyParty(param_2,(PartyType *)&param_5);
-        if (bVar6) {
-          *ppcVar4 = "ONLINE/ALREADY_IN_GAME_OR_PARTY";
-          if ((int)param_5 == 1) {
-            pcVar9 = "This user found in our private party";
+        bVar4 = Party_IsPlayerInAnyParty(xuid,(PartyType *)&errorString);
+        if (bVar4) {
+          *errorString_00 = "ONLINE/ALREADY_IN_GAME_OR_PARTY";
+          if ((int)errorString == 1) {
+            pcVar6 = "This user found in our private party";
           }
           else {
-            pcVar9 = "This user found in our game lobby";
-            if ((int)param_5 != 0) {
-              pcVar9 = "This user found in unknown party";
+            pcVar6 = "This user found in our game lobby";
+            if ((int)errorString != 0) {
+              pcVar6 = "This user found in unknown party";
             }
           }
         }
         else {
-          bVar6 = Party_IsSearchingForPlaylistsThatDisabledInviteJoins();
-          if (bVar6) {
-            *ppcVar4 = "ONLINE/PLAYLIST_INVITE_DISABLED";
+          bVar4 = Party_IsSearchingForPlaylistsThatDisabledInviteJoins();
+          if (bVar4) {
+            *errorString_00 = "ONLINE/PLAYLIST_INVITE_DISABLED";
             return false;
           }
-          pPVar10 = Party_GetActiveParty();
-          bVar6 = Party_ShouldCurrentSessionBeClosed(pPVar10);
-          if (bVar6) {
-            *ppcVar4 = "ONLINE/CANT_INVITE_CLOSED_PARTY";
+          party = Party_GetActiveParty();
+          bVar4 = Party_ShouldCurrentSessionBeClosed(party);
+          if (bVar4) {
+            *errorString_00 = "ONLINE/CANT_INVITE_CLOSED_PARTY";
             return false;
           }
           this_00 = Online_BlockList::GetInstance();
-          bVar6 = Online_BlockList::IsBlocked(this_00,param_1,param_2,param_3);
-          if (bVar6) {
-            *ppcVar4 = "ONLINE/CANT_INVITE_JOIN_USER_IN_BLOCK_LIST";
+          bVar4 = Online_BlockList::IsBlocked(this_00,controllerIndex,xuid,platformId);
+          if (bVar4) {
+            *errorString_00 = "ONLINE/CANT_INVITE_JOIN_USER_IN_BLOCK_LIST";
             return false;
           }
-          local_48.m_id = param_2.m_id;
-          uStack_40 = param_3;
-          bVar6 = XUID::IsNull(&local_48);
-          if ((!bVar6) || (uStack_40 != 0)) {
+          local_48.m_id = xuid.m_id;
+          uStack_40 = platformId;
+          bVar4 = XUID::IsNull(&local_48);
+          if ((!bVar4) || (uStack_40 != 0)) {
             this_03 = this->recentlyInvitedUsers;
             do {
-              bVar6 = XUID::IsValid((XUID *)this_03);
-              if (bVar6) {
-                bVar6 = XUID::operator==((XUID *)this_03,&local_48);
-                if (bVar6) goto LAB_140bf5e78;
+              bVar4 = XUID::IsValid((XUID *)this_03);
+              if (bVar4) {
+                bVar4 = XUID::operator==((XUID *)this_03,&local_48);
+                if (bVar4) goto LAB_140bf5e78;
               }
               uVar2 = (this_03->m_user).m_platformId;
               if ((uVar2 != 0) && (uVar2 == uStack_40)) {
 LAB_140bf5e78:
-                *ppcVar4 = "ONLINE/INVITE_SPAM_BACKOFF";
+                *errorString_00 = "ONLINE/INVITE_SPAM_BACKOFF";
                 return false;
               }
-              lVar14 = lVar14 + 1;
+              lVar10 = lVar10 + 1;
               this_03 = this_03 + 1;
-            } while (lVar14 < 0x20);
+            } while (lVar10 < 0x20);
           }
-          if (param_4 == FRIENDS_POPUP_TAB_ONLINE_FRIENDS) {
-            pOVar11 = Online_Friends::GetInstance();
-            bVar6 = Online_Friends::IsPlatformFriendInvitable
-                              (pOVar11,param_1,param_3,ppcVar4,ppcVar5);
-            return bVar6;
+          if (userType == FRIENDS_POPUP_TAB_ONLINE_FRIENDS) {
+            pOVar7 = Online_Friends::GetInstance();
+            bVar4 = Online_Friends::IsPlatformFriendInvitable
+                              (pOVar7,controllerIndex,platformId,errorString_00,devErrorString_00);
+            return bVar4;
           }
-          if (param_4 == FRIENDS_POPUP_TAB_CROSSPLAY_FRIENDS) {
-            pOVar11 = Online_Friends::GetInstance();
-            bVar6 = Online_Friends::Crossplay_FriendInvitable
-                              (pOVar11,param_1,param_2,ppcVar4,ppcVar5);
-            return bVar6;
+          if (userType == FRIENDS_POPUP_TAB_CROSSPLAY_FRIENDS) {
+            pOVar7 = Online_Friends::GetInstance();
+            bVar4 = Online_Friends::Crossplay_FriendInvitable
+                              (pOVar7,controllerIndex,xuid,errorString_00,devErrorString_00);
+            return bVar4;
           }
-          if (param_4 == FRIENDS_POPUP_TAB_RECENT_PLAYERS) {
+          if (userType == FRIENDS_POPUP_TAB_RECENT_PLAYERS) {
             this_01 = Online_MetPlayer::GetInstance();
-            bVar6 = Online_MetPlayer::IsPlayerInvitable(this_01,param_1,param_2,ppcVar4,ppcVar5);
-            return bVar6;
+            bVar4 = Online_MetPlayer::IsPlayerInvitable
+                              (this_01,controllerIndex,xuid,errorString_00,devErrorString_00);
+            return bVar4;
           }
-          if (param_4 == FRIENDS_POPUP_TAB_FAVORITE_FRIENDS) {
-            pOVar11 = Online_Friends::GetInstance();
-            bVar6 = Online_Friends::FavoriteFriends_IsEnabled(pOVar11);
-            if (!bVar6) {
+          if (userType == FRIENDS_POPUP_TAB_FAVORITE_FRIENDS) {
+            pOVar7 = Online_Friends::GetInstance();
+            bVar4 = Online_Friends::FavoriteFriends_IsEnabled(pOVar7);
+            if (!bVar4) {
               return false;
             }
-            pOVar11 = Online_Friends::GetInstance();
-            bVar6 = Online_Friends::FavoriteFriends_IsFriendsInvitable
-                              (pOVar11,param_1,param_2,ppcVar4,ppcVar5);
-            return bVar6;
+            pOVar7 = Online_Friends::GetInstance();
+            bVar4 = Online_Friends::FavoriteFriends_IsFriendsInvitable
+                              (pOVar7,controllerIndex,xuid,errorString_00,devErrorString_00);
+            return bVar4;
           }
-          if (param_4 != FRIENDS_POPUP_TAB_REGIMENTS) {
+          if (userType != FRIENDS_POPUP_TAB_REGIMENTS) {
             return false;
           }
-          pOVar12 = OnlineClansManager::GetInstance();
-          bVar6 = OnlineClansManager::GetActiveClan(pOVar12,param_1,(ulong64 *)&param_6);
-          if (bVar6) {
-            pOVar12 = OnlineClansManager::GetInstance();
-            this_02 = OnlineClansManager::GetClanById(pOVar12,param_1,(ulong64)param_6);
+          pOVar8 = OnlineClansManager::GetInstance();
+          bVar4 = OnlineClansManager::GetActiveClan
+                            (pOVar8,controllerIndex,(ulong64 *)&devErrorString);
+          if (bVar4) {
+            pOVar8 = OnlineClansManager::GetInstance();
+            this_02 = OnlineClansManager::GetClanById
+                                (pOVar8,controllerIndex,(ulong64)devErrorString);
             if (this_02 != (OnlineClan *)0x0) {
-              bVar6 = OnlineClan::IsMemberInvitable(this_02,param_2,ppcVar4,ppcVar5);
-              return bVar6;
+              bVar4 = OnlineClan::IsMemberInvitable(this_02,xuid,errorString_00,devErrorString_00);
+              return bVar4;
             }
-            *ppcVar4 = "ONLINE/CANT_INVITE_REGIMENT_NOT_ACTIVE";
-            pcVar9 = "Could not get clan by id";
+            *errorString_00 = "ONLINE/CANT_INVITE_REGIMENT_NOT_ACTIVE";
+            pcVar6 = "Could not get clan by id";
           }
           else {
-            *ppcVar4 = "ONLINE/CANT_INVITE_REGIMENT_NOT_ACTIVE";
-            pcVar9 = "GetActiveClan returned false";
+            *errorString_00 = "ONLINE/CANT_INVITE_REGIMENT_NOT_ACTIVE";
+            pcVar6 = "GetActiveClan returned false";
           }
         }
-        *ppcVar5 = pcVar9;
+        *devErrorString_00 = pcVar6;
       }
     }
   }
@@ -2598,40 +2605,40 @@ LAB_140bf5e78:
 void __cdecl
 std::
 _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_First,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Last,
           allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-          *param_3)
+          *_Al)
 
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   
   do {
-    if (param_1 == param_2) {
+    if (_First == _Last) {
       return;
     }
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pvVar1 = *(void **)param_1;
-      lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-      uVar4 = lVar2 + 2;
-      pvVar3 = pvVar1;
-      if (0xfff < uVar4) {
-        pvVar3 = *(void **)((longlong)pvVar1 + -8);
-        uVar4 = lVar2 + 0x29;
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    if (7 < *(ulonglong *)&_First->field_0x18) {
+      pvVar1 = *(void **)_First;
+      lVar2 = *(ulonglong *)&_First->field_0x18 * 2;
+      size = lVar2 + 2;
+      ptr = pvVar1;
+      if (0xfff < size) {
+        ptr = *(void **)((longlong)pvVar1 + -8);
+        size = lVar2 + 0x29;
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar3,uVar4);
+      ::operator_delete(ptr,size);
     }
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 7;
-    *(undefined2 *)param_1 = 0;
-    param_1 = param_1 + 1;
+    *(undefined8 *)&_First->field_0x10 = 0;
+    *(undefined8 *)&_First->field_0x18 = 7;
+    *(undefined2 *)_First = 0;
+    _First = _First + 1;
   } while( true );
 }
 
@@ -2641,69 +2648,69 @@ _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t
 
 bool __thiscall
 Online_InvitationManager::IsUserJoinable
-          (Online_InvitationManager *this,int param_1,XUID param_2,ulong64 param_3,
-          FriendsPopupTabs param_4,char **param_5,char **param_6)
+          (Online_InvitationManager *this,int controllerIndex,XUID xuid,ulong64 platformId,
+          FriendsPopupTabs userType,char **errorString,char **devErrorString)
 
 {
   dvar_t *pdVar1;
-  char **ppcVar2;
-  char **ppcVar3;
-  bool bVar4;
-  char *pcVar5;
+  char **errorString_00;
+  char **devErrorString_00;
+  bool bVar2;
+  char *pcVar3;
   Online_BlockList *this_00;
-  Online_Friends *pOVar6;
+  Online_Friends *pOVar4;
   Online_MetPlayer *this_01;
-  OnlineClansManager *pOVar7;
+  OnlineClansManager *pOVar5;
   OnlineClan *this_02;
   PartyType local_res10 [2];
   
-  ppcVar3 = param_6;
-  ppcVar2 = param_5;
-  if (param_5 == (char **)0x0) {
+  devErrorString_00 = devErrorString;
+  errorString_00 = errorString;
+  if (errorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x4d0,ASSERT_TYPE_ASSERT,"(errorString)","%s");
   }
-  if (param_6 == (char **)0x0) {
+  if (devErrorString == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x4d1,ASSERT_TYPE_ASSERT,"(devErrorString)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                        ,0x4d3,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar4 = Live_HasOnlineServicesAndRequirementsToJoin(param_1,param_5,param_6);
-  if (bVar4) {
-    bVar4 = Live_XUIDIsLocalPlayer(param_2);
-    if (bVar4) {
-      *ppcVar2 = "ONLINE/USER_IS_LOCAL";
+  bVar2 = Live_HasOnlineServicesAndRequirementsToJoin(controllerIndex,errorString,devErrorString);
+  if (bVar2) {
+    bVar2 = Live_XUIDIsLocalPlayer(xuid);
+    if (bVar2) {
+      *errorString_00 = "ONLINE/USER_IS_LOCAL";
     }
     else {
-      bVar4 = Party_IsPlayerInAnyParty(param_2,local_res10);
-      if (bVar4) {
-        *ppcVar2 = "ONLINE/ALREADY_IN_GAME_OR_PARTY";
+      bVar2 = Party_IsPlayerInAnyParty(xuid,local_res10);
+      if (bVar2) {
+        *errorString_00 = "ONLINE/ALREADY_IN_GAME_OR_PARTY";
         if (local_res10[0] == PRIVATE_PARTY_ID) {
-          pcVar5 = "This user found in our private party";
+          pcVar3 = "This user found in our private party";
         }
         else {
-          pcVar5 = "This user found in our game lobby";
+          pcVar3 = "This user found in our game lobby";
           if (local_res10[0] != GAME_LOBBY_ID) {
-            pcVar5 = "This user found in unknown party";
+            pcVar3 = "This user found in unknown party";
           }
         }
       }
       else {
         this_00 = Online_BlockList::GetInstance();
-        bVar4 = Online_BlockList::IsBlocked(this_00,param_1,param_2,param_3);
+        bVar2 = Online_BlockList::IsBlocked(this_00,controllerIndex,xuid,platformId);
         pdVar1 = DVARBOOL_online_platform_friends_use_dw_presence;
-        if (bVar4) {
-          *ppcVar2 = "ONLINE/CANT_INVITE_JOIN_USER_IN_BLOCK_LIST";
+        if (bVar2) {
+          *errorString_00 = "ONLINE/CANT_INVITE_JOIN_USER_IN_BLOCK_LIST";
           return false;
         }
-        if (param_4 == FRIENDS_POPUP_TAB_ONLINE_FRIENDS) {
+        if (userType == FRIENDS_POPUP_TAB_ONLINE_FRIENDS) {
           if (DVARBOOL_online_platform_friends_use_dw_presence == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2711,54 +2718,57 @@ Online_InvitationManager::IsUserJoinable
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_online_platform_friends_use_dw_presence);
-          bVar4 = (pdVar1->current).enabled;
-          pOVar6 = Online_Friends::GetInstance();
-          bVar4 = Online_Friends::IsPlatformFriendJoinable
-                            (pOVar6,param_1,param_2,param_3,bVar4,ppcVar2,ppcVar3);
-          return bVar4;
+          bVar2 = (pdVar1->current).enabled;
+          pOVar4 = Online_Friends::GetInstance();
+          bVar2 = Online_Friends::IsPlatformFriendJoinable
+                            (pOVar4,controllerIndex,xuid,platformId,bVar2,errorString_00,
+                             devErrorString_00);
+          return bVar2;
         }
-        if (param_4 == FRIENDS_POPUP_TAB_CROSSPLAY_FRIENDS) {
-          pOVar6 = Online_Friends::GetInstance();
-          bVar4 = Online_Friends::Crossplay_FriendJoinable(pOVar6,param_1,param_2,ppcVar2,ppcVar3);
-          return bVar4;
+        if (userType == FRIENDS_POPUP_TAB_CROSSPLAY_FRIENDS) {
+          pOVar4 = Online_Friends::GetInstance();
+          bVar2 = Online_Friends::Crossplay_FriendJoinable
+                            (pOVar4,controllerIndex,xuid,errorString_00,devErrorString_00);
+          return bVar2;
         }
-        if (param_4 == FRIENDS_POPUP_TAB_RECENT_PLAYERS) {
+        if (userType == FRIENDS_POPUP_TAB_RECENT_PLAYERS) {
           this_01 = Online_MetPlayer::GetInstance();
-          bVar4 = Online_MetPlayer::IsPlayerJoinable(this_01,param_1,param_2,ppcVar2,ppcVar3);
-          return bVar4;
+          bVar2 = Online_MetPlayer::IsPlayerJoinable
+                            (this_01,controllerIndex,xuid,errorString_00,devErrorString_00);
+          return bVar2;
         }
-        if (param_4 == FRIENDS_POPUP_TAB_FAVORITE_FRIENDS) {
-          pOVar6 = Online_Friends::GetInstance();
-          bVar4 = Online_Friends::FavoriteFriends_IsEnabled(pOVar6);
-          if (!bVar4) {
+        if (userType == FRIENDS_POPUP_TAB_FAVORITE_FRIENDS) {
+          pOVar4 = Online_Friends::GetInstance();
+          bVar2 = Online_Friends::FavoriteFriends_IsEnabled(pOVar4);
+          if (!bVar2) {
             return false;
           }
-          pOVar6 = Online_Friends::GetInstance();
-          bVar4 = Online_Friends::FavoriteFriends_IsFriendsJoinable
-                            (pOVar6,param_1,param_2,ppcVar2,ppcVar3);
-          return bVar4;
+          pOVar4 = Online_Friends::GetInstance();
+          bVar2 = Online_Friends::FavoriteFriends_IsFriendsJoinable
+                            (pOVar4,controllerIndex,xuid,errorString_00,devErrorString_00);
+          return bVar2;
         }
-        if (param_4 != FRIENDS_POPUP_TAB_REGIMENTS) {
+        if (userType != FRIENDS_POPUP_TAB_REGIMENTS) {
           return false;
         }
-        pOVar7 = OnlineClansManager::GetInstance();
-        bVar4 = OnlineClansManager::GetActiveClan(pOVar7,param_1,(ulong64 *)&param_5);
-        if (bVar4) {
-          pOVar7 = OnlineClansManager::GetInstance();
-          this_02 = OnlineClansManager::GetClanById(pOVar7,param_1,(ulong64)param_5);
+        pOVar5 = OnlineClansManager::GetInstance();
+        bVar2 = OnlineClansManager::GetActiveClan(pOVar5,controllerIndex,(ulong64 *)&errorString);
+        if (bVar2) {
+          pOVar5 = OnlineClansManager::GetInstance();
+          this_02 = OnlineClansManager::GetClanById(pOVar5,controllerIndex,(ulong64)errorString);
           if (this_02 != (OnlineClan *)0x0) {
-            bVar4 = OnlineClan::IsMemberJoinable(this_02,param_2,ppcVar2,ppcVar3);
-            return bVar4;
+            bVar2 = OnlineClan::IsMemberJoinable(this_02,xuid,errorString_00,devErrorString_00);
+            return bVar2;
           }
-          *ppcVar2 = "ONLINE/CANT_INVITE_JOIN_REGIMENT_NOT_ACTIVE";
-          pcVar5 = "Could not get clan by id";
+          *errorString_00 = "ONLINE/CANT_INVITE_JOIN_REGIMENT_NOT_ACTIVE";
+          pcVar3 = "Could not get clan by id";
         }
         else {
-          *ppcVar2 = "ONLINE/CANT_INVITE_JOIN_REGIMENT_NOT_ACTIVE";
-          pcVar5 = "GetActiveClan returned false";
+          *errorString_00 = "ONLINE/CANT_INVITE_JOIN_REGIMENT_NOT_ACTIVE";
+          pcVar3 = "GetActiveClan returned false";
         }
       }
-      *ppcVar3 = pcVar5;
+      *devErrorString_00 = pcVar3;
     }
   }
   return false;
@@ -2767,30 +2777,30 @@ Online_InvitationManager::IsUserJoinable
 
 // 140BF3880  LUI_CoD_LuaCall_AcceptInvitation  (online/online_invitation_manager.cpp:1352)
 
-int __cdecl LUI_CoD_LuaCall_AcceptInvitation(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_AcceptInvitation(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   uint *puVar4;
-  uint uVar5;
-  int iVar6;
+  uint b;
+  int iVar5;
   
-  iVar2 = lua_gettop(param_1);
-  iVar6 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar5 = 1;
   if (iVar2 != 1) {
 LAB_140bf38a9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Invitation.AcceptInvitation( <invitationID> )");
+    luaL_error(luaVM,"USAGE: Invitation.AcceptInvitation( <invitationID> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_140bf38a9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      uVar3 = lui_tointeger32(param_1,1);
+      uVar3 = lui_tointeger32(luaVM,1);
       if (0xf < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
@@ -2799,17 +2809,17 @@ LAB_140bf38a9:
                            "invitationId doesn\'t index MAX_INVITATIONS_TO_RECEIVE\n\t%i not in [0, %i)"
                           );
       }
-      uVar5 = 0;
+      b = 0;
       if ((int)uVar3 < 0) {
 LAB_140bf39c7:
-        lua_pushboolean(param_1,uVar5);
+        lua_pushboolean(luaVM,b);
       }
       else {
         iVar2 = 0;
         puVar4 = &Online_InvitationManager::ms_instance.invitations[0].m_invitationId;
         do {
           if (*puVar4 == uVar3) {
-            uVar5 = 0;
+            b = 0;
             if (-1 < iVar2) {
               XUID::ToDevString(&Online_InvitationManager::ms_instance.invitations[iVar2].
                                  m_inviterXUID);
@@ -2819,64 +2829,64 @@ LAB_140bf39c7:
               if (bVar1) {
                 Online_Invitation::Reset(Online_InvitationManager::ms_instance.invitations + iVar2);
               }
-              uVar5 = (uint)bVar1;
+              b = (uint)bVar1;
             }
             goto LAB_140bf39c7;
           }
           iVar2 = iVar2 + 1;
           puVar4 = puVar4 + 0x14;
         } while ((longlong)puVar4 < 0x147895ddc);
-        lua_pushboolean(param_1,0);
+        lua_pushboolean(luaVM,0);
       }
       goto LAB_140bf39dc;
     }
   }
-  iVar6 = 0;
+  iVar5 = 0;
 LAB_140bf39dc:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar6) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar6;
+  return iVar5;
 }
 
 
 // 140BF3A80  LUI_CoD_LuaCall_SendInvitation  (online/online_invitation_manager.cpp:1376)
 
-int __cdecl LUI_CoD_LuaCall_SendInvitation(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SendInvitation(lua_State *luaVM)
 
 {
   int iVar1;
-  XUID *pXVar2;
-  char *pcVar3;
+  XUID *xuid;
+  char *str;
   XUID local_res10;
   ulong64 local_res18 [2];
   
   XUID::XUID(&local_res10);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isuserdata(param_1,2);
+      iVar1 = lua_isuserdata(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isstring(param_1,3);
+        iVar1 = lua_isstring(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          pXVar2 = lua_touserdata(param_1,2);
-          XUID::operator=(&local_res10,pXVar2);
-          pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-          local_res18[0] = I_atoui64(pcVar3);
+          iVar1 = lui_tointeger32(luaVM,1);
+          xuid = lua_touserdata(luaVM,2);
+          XUID::operator=(&local_res10,xuid);
+          str = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+          local_res18[0] = I_atoui64(str);
           Online_InvitationManager::SendInvitation
                     (&Online_InvitationManager::ms_instance,iVar1,&local_res10,local_res18,1);
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -2886,24 +2896,24 @@ int __cdecl LUI_CoD_LuaCall_SendInvitation(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Invitation.SendInvitation( controllerIndex, xuid, platformID )\n");
+  luaL_error(luaVM,"USAGE: Invitation.SendInvitation( controllerIndex, xuid, platformID )\n");
 }
 
 
 // 140BF3BC0  LUI_CoD_LuaCall_BatchInviteOnlineFriends  (online/online_invitation_manager.cpp:1409)
 
-int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2916,7 +2926,7 @@ int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2924,7 +2934,7 @@ int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(lua_State *param_1)
   int iVar3;
   longlong lVar4;
   ulong64 *puVar5;
-  int iVar6;
+  int numPlayersToInvite;
   XUID *this;
   undefined1 auStackY_178 [32];
   XUID local_148 [2];
@@ -2933,16 +2943,16 @@ int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_type(param_1,2), iVar2 != 5)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_type(luaVM,2), iVar2 != 5)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Invitation.BatchInviteOnlineFriends( controllerIndex, xuids )");
+    luaL_error(luaVM,"USAGE: Invitation.BatchInviteOnlineFriends( controllerIndex, xuids )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_type(param_1,2), iVar2 == 5)) {
-    iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) &&
+     (iVar2 = lua_type(luaVM,2), iVar2 == 5)) {
+    iVar2 = lui_tointeger32(luaVM,1);
     this = local_138;
     lVar4 = 0x10;
     do {
@@ -2950,48 +2960,48 @@ int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(lua_State *param_1)
       this = this + 1;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
-    iVar6 = 0;
-    lua_pushinteger(param_1,1);
-    lua_gettable(param_1,2);
-    iVar3 = lua_type(param_1,-1);
+    numPlayersToInvite = 0;
+    lua_pushinteger(luaVM,1);
+    lua_gettable(luaVM,2);
+    iVar3 = lua_type(luaVM,-1);
     if (iVar3 != 0) {
       puVar5 = local_b8;
-      iVar6 = 0;
+      numPlayersToInvite = 0;
       do {
-        if (0xf < iVar6) {
+        if (0xf < numPlayersToInvite) {
           Com_PrintError(0x10,
                          "%s: too many xuids sent in. Could not add extra xuid into array for invite because it exceeds %i\n"
                         );
         }
-        iVar3 = lua_isstring(param_1,-1);
+        iVar3 = lua_isstring(luaVM,-1);
         if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                              ,0x59f,ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
         }
-        lua_tolstring(param_1,-1,(ulong64 *)0x0);
+        lua_tolstring(luaVM,-1,(ulong64 *)0x0);
         XUID::FromString((char *)local_148);
         bVar1 = XUID::IsValid(local_148);
         if (bVar1) {
-          XUID::operator=(local_138 + iVar6,local_148);
-          iVar6 = iVar6 + 1;
+          XUID::operator=(local_138 + numPlayersToInvite,local_148);
+          numPlayersToInvite = numPlayersToInvite + 1;
           puVar5 = puVar5 + 1;
         }
         *puVar5 = 0;
-        lua_settop(param_1,-2);
-        lua_pushinteger(param_1,(longlong)(iVar6 + 1));
-        lua_gettable(param_1,2);
-        iVar3 = lua_type(param_1,-1);
+        lua_settop(luaVM,-2);
+        lua_pushinteger(luaVM,(longlong)(numPlayersToInvite + 1));
+        lua_gettable(luaVM,2);
+        iVar3 = lua_type(luaVM,-1);
       } while (iVar3 != 0);
     }
-    lua_settop(param_1,-2);
-    if (iVar6 < 1) {
+    lua_settop(luaVM,-2);
+    if (numPlayersToInvite < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitation_manager.cpp"
                          ,0x5ae,ASSERT_TYPE_ASSERT,"(userCount > 0)","%s");
     }
     Online_InvitationManager::SendInvitation
-              (&Online_InvitationManager::ms_instance,iVar2,local_138,local_b8,iVar6);
+              (&Online_InvitationManager::ms_instance,iVar2,local_138,local_b8,numPlayersToInvite);
   }
   return 0;
 }
@@ -2999,18 +3009,18 @@ int __cdecl LUI_CoD_LuaCall_BatchInviteOnlineFriends_impl(lua_State *param_1)
 
 // 140BF3C20  LUI_CoD_LuaCall_IsUserJoinButtonDisabled  (online/online_invitation_manager.cpp:1473)
 
-int __cdecl LUI_CoD_LuaCall_IsUserJoinButtonDisabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsUserJoinButtonDisabled(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_IsUserJoinButtonDisabled_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_IsUserJoinButtonDisabled_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3021,52 +3031,52 @@ int __cdecl LUI_CoD_LuaCall_IsUserJoinButtonDisabled(lua_State *param_1)
 // 140BF6A60  LUI_CoD_LuaCall_IsUserJoinButtonDisabled_impl  (online/online_invitation_manager.cpp:1474)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_IsUserJoinButtonDisabled_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsUserJoinButtonDisabled_impl(lua_State *luaVM)
 
 {
-  XUID XVar1;
-  bool bVar2;
-  int iVar3;
-  FriendsPopupTabs FVar4;
-  ulong64 *puVar5;
-  char *pcVar6;
-  ulong64 uVar7;
+  XUID xuid;
+  bool bVar1;
+  int iVar2;
+  FriendsPopupTabs userType;
+  ulong64 *puVar3;
+  char *str;
+  ulong64 platformId;
   char *local_res10;
   char *local_res18 [2];
   
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 4) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isuserdata(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lua_isstring(param_1,3);
-        if (iVar3 != 0) {
-          iVar3 = lua_isnumber(param_1,4);
-          if (iVar3 != 0) {
-            iVar3 = lua_gettop(param_1);
-            if (iVar3 == 4) {
-              iVar3 = lua_isnumber(param_1,1);
-              if (iVar3 != 0) {
-                iVar3 = lua_isuserdata(param_1,2);
-                if (iVar3 != 0) {
-                  iVar3 = lua_isstring(param_1,3);
-                  if (iVar3 != 0) {
-                    iVar3 = lua_isnumber(param_1,4);
-                    if (iVar3 != 0) {
-                      iVar3 = lui_tointeger32(param_1,1);
-                      puVar5 = lua_touserdata(param_1,2);
-                      XVar1.m_id = *puVar5;
-                      pcVar6 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-                      uVar7 = I_atoui64(pcVar6);
-                      FVar4 = lui_tointeger32(param_1,4);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 4) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isuserdata(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_isstring(luaVM,3);
+        if (iVar2 != 0) {
+          iVar2 = lua_isnumber(luaVM,4);
+          if (iVar2 != 0) {
+            iVar2 = lua_gettop(luaVM);
+            if (iVar2 == 4) {
+              iVar2 = lua_isnumber(luaVM,1);
+              if (iVar2 != 0) {
+                iVar2 = lua_isuserdata(luaVM,2);
+                if (iVar2 != 0) {
+                  iVar2 = lua_isstring(luaVM,3);
+                  if (iVar2 != 0) {
+                    iVar2 = lua_isnumber(luaVM,4);
+                    if (iVar2 != 0) {
+                      iVar2 = lui_tointeger32(luaVM,1);
+                      puVar3 = lua_touserdata(luaVM,2);
+                      xuid.m_id = *puVar3;
+                      str = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+                      platformId = I_atoui64(str);
+                      userType = lui_tointeger32(luaVM,4);
                       local_res10 = "";
                       local_res18[0] = "";
-                      bVar2 = Online_InvitationManager::IsUserJoinable
-                                        (&Online_InvitationManager::ms_instance,iVar3,XVar1,uVar7,
-                                         FVar4,&local_res10,local_res18);
+                      bVar1 = Online_InvitationManager::IsUserJoinable
+                                        (&Online_InvitationManager::ms_instance,iVar2,xuid,
+                                         platformId,userType,&local_res10,local_res18);
                       lua_createtable(LUI_luaVM,0,3);
-                      LUI_SetTableBool("disabled",!bVar2,LUI_luaVM);
+                      LUI_SetTableBool("disabled",!bVar1,LUI_luaVM);
                       LUI_SetTableString("errorString",local_res10,LUI_luaVM);
                       LUI_SetTableString("devErrorString",local_res18[0],LUI_luaVM);
                       return 1;
@@ -3082,25 +3092,24 @@ int __cdecl LUI_CoD_LuaCall_IsUserJoinButtonDisabled_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Invitation.IsUserJoinButtonDisabled( controllerIndex, xuid, userType )"
-            );
+  luaL_error(luaVM,"USAGE: Invitation.IsUserJoinButtonDisabled( controllerIndex, xuid, userType )");
 }
 
 
 // 140BF3C80  LUI_CoD_LuaCall_IsUserInviteButtonDisabled  (online/online_invitation_manager.cpp:1529)
 
-int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3111,52 +3120,52 @@ int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled(lua_State *param_1)
 // 140BF6810  LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl  (online/online_invitation_manager.cpp:1530)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl(lua_State *luaVM)
 
 {
-  XUID XVar1;
-  bool bVar2;
-  int iVar3;
-  FriendsPopupTabs FVar4;
-  ulong64 *puVar5;
-  char *pcVar6;
-  ulong64 uVar7;
+  XUID xuid;
+  bool bVar1;
+  int iVar2;
+  FriendsPopupTabs userType;
+  ulong64 *puVar3;
+  char *str;
+  ulong64 platformId;
   char *local_res10;
   char *local_res18 [2];
   
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 4) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isuserdata(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lua_isstring(param_1,3);
-        if (iVar3 != 0) {
-          iVar3 = lua_isnumber(param_1,4);
-          if (iVar3 != 0) {
-            iVar3 = lua_gettop(param_1);
-            if (iVar3 == 4) {
-              iVar3 = lua_isnumber(param_1,1);
-              if (iVar3 != 0) {
-                iVar3 = lua_isuserdata(param_1,2);
-                if (iVar3 != 0) {
-                  iVar3 = lua_isstring(param_1,3);
-                  if (iVar3 != 0) {
-                    iVar3 = lua_isnumber(param_1,4);
-                    if (iVar3 != 0) {
-                      iVar3 = lui_tointeger32(param_1,1);
-                      puVar5 = lua_touserdata(param_1,2);
-                      XVar1.m_id = *puVar5;
-                      pcVar6 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-                      uVar7 = I_atoui64(pcVar6);
-                      FVar4 = lui_tointeger32(param_1,4);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 4) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isuserdata(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_isstring(luaVM,3);
+        if (iVar2 != 0) {
+          iVar2 = lua_isnumber(luaVM,4);
+          if (iVar2 != 0) {
+            iVar2 = lua_gettop(luaVM);
+            if (iVar2 == 4) {
+              iVar2 = lua_isnumber(luaVM,1);
+              if (iVar2 != 0) {
+                iVar2 = lua_isuserdata(luaVM,2);
+                if (iVar2 != 0) {
+                  iVar2 = lua_isstring(luaVM,3);
+                  if (iVar2 != 0) {
+                    iVar2 = lua_isnumber(luaVM,4);
+                    if (iVar2 != 0) {
+                      iVar2 = lui_tointeger32(luaVM,1);
+                      puVar3 = lua_touserdata(luaVM,2);
+                      xuid.m_id = *puVar3;
+                      str = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+                      platformId = I_atoui64(str);
+                      userType = lui_tointeger32(luaVM,4);
                       local_res10 = "";
                       local_res18[0] = "";
-                      bVar2 = Online_InvitationManager::IsUserInvitable
-                                        (&Online_InvitationManager::ms_instance,iVar3,XVar1,uVar7,
-                                         FVar4,&local_res10,local_res18);
+                      bVar1 = Online_InvitationManager::IsUserInvitable
+                                        (&Online_InvitationManager::ms_instance,iVar2,xuid,
+                                         platformId,userType,&local_res10,local_res18);
                       lua_createtable(LUI_luaVM,0,3);
-                      LUI_SetTableBool("disabled",!bVar2,LUI_luaVM);
+                      LUI_SetTableBool("disabled",!bVar1,LUI_luaVM);
                       LUI_SetTableString("errorString",local_res10,LUI_luaVM);
                       LUI_SetTableString("devErrorString",local_res18[0],LUI_luaVM);
                       return 1;
@@ -3172,7 +3181,7 @@ int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Invitation.IsUserInviteButtonDisabled( controllerIndex, xuid, platformId, userType )"
             );
 }
@@ -3181,11 +3190,11 @@ int __cdecl LUI_CoD_LuaCall_IsUserInviteButtonDisabled_impl(lua_State *param_1)
 // 140BF44C0  RegisterLuaFunctions  (online/online_invitation_manager.cpp:1587)
 
 void __thiscall
-Online_InvitationManager::RegisterLuaFunctions(Online_InvitationManager *this,lua_State *param_1)
+Online_InvitationManager::RegisterLuaFunctions(Online_InvitationManager *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Invitation",Invitation_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Invitation",Invitation_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -3196,9 +3205,9 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::
 vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
 ::_Umove(vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-         *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3)
+         *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_First,
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Last,
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Dest)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -3208,33 +3217,33 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
   longlong lVar5;
   undefined8 *puVar6;
   
-  if (param_1 != param_2) {
-    lVar5 = (longlong)param_3 - (longlong)param_1;
-    puVar6 = (undefined8 *)&param_1->field_0x18;
+  if (_First != _Last) {
+    lVar5 = (longlong)_Dest - (longlong)_First;
+    puVar6 = (undefined8 *)&_First->field_0x18;
     do {
       *(undefined8 *)(lVar5 + -8 + (longlong)puVar6) = 0;
       *(undefined8 *)(lVar5 + (longlong)puVar6) = 0;
       uVar2 = puVar6[-2];
       uVar3 = puVar6[-1];
       uVar4 = *puVar6;
-      *(undefined8 *)param_3 = puVar6[-3];
-      *(undefined8 *)&param_3->field_0x8 = uVar2;
-      *(undefined8 *)&param_3->field_0x10 = uVar3;
-      *(undefined8 *)&param_3->field_0x18 = uVar4;
+      *(undefined8 *)_Dest = puVar6[-3];
+      *(undefined8 *)&_Dest->field_0x8 = uVar2;
+      *(undefined8 *)&_Dest->field_0x10 = uVar3;
+      *(undefined8 *)&_Dest->field_0x18 = uVar4;
       puVar6[-1] = 0;
       pbVar1 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                (puVar6 + 1);
       *puVar6 = 7;
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       *(undefined2 *)(puVar6 + -3) = 0;
       puVar6 = puVar6 + 4;
-    } while (pbVar1 != param_2);
+    } while (pbVar1 != _Last);
   }
   _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (param_3,param_3,
+            (_Dest,_Dest,
              (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               *)this);
-  return param_3;
+  return _Dest;
 }
 
 
@@ -3257,7 +3266,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right)
 
 {
   ulonglong uVar1;
@@ -3267,13 +3276,13 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
   
   *(undefined8 *)&this->field_0x10 = 0;
   *(undefined8 *)&this->field_0x18 = 0;
-  uVar1 = *(ulonglong *)&param_1->field_0x10;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  uVar1 = *(ulonglong *)&_Right->field_0x10;
+  if (7 < *(ulonglong *)&_Right->field_0x18) {
+    _Right = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Right;
   }
   if (uVar1 < 8) {
-    uVar2 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)this = *(undefined8 *)param_1;
+    uVar2 = *(undefined8 *)&_Right->field_0x8;
+    *(undefined8 *)this = *(undefined8 *)_Right;
     *(undefined8 *)&this->field_0x8 = uVar2;
     uVar3 = 7;
   }
@@ -3284,7 +3293,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
     }
     _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar3 + 1);
     *(wchar_t **)this = _Dst;
-    memcpy(_Dst,param_1,uVar1 * 2 + 2);
+    memcpy(_Dst,_Right,uVar1 * 2 + 2);
   }
   *(ulonglong *)&this->field_0x10 = uVar1;
   *(ulonglong *)&this->field_0x18 = uVar3;
@@ -3302,23 +3311,23 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   
   if (7 < *(ulonglong *)&this->field_0x18) {
     pvVar1 = *(void **)this;
     lVar2 = *(ulonglong *)&this->field_0x18 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&this->field_0x18 = 7;
   *(undefined8 *)&this->field_0x10 = 0;
@@ -3332,7 +3341,7 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thiscall
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          wchar_t *param_1,ulong64 param_2)
+          wchar_t *_Ptr,ulong64 _Count)
 
 {
   ulonglong uVar1;
@@ -3340,40 +3349,40 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::a
   void *pvVar3;
   wchar_t *_Dst;
   ulonglong uVar4;
-  void *pvVar5;
-  ulonglong uVar6;
+  void *ptr;
+  ulonglong uVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Dst_00;
   
   uVar2 = *(ulonglong *)&this->field_0x18;
-  if (uVar2 < param_2) {
-    if (0x7ffffffffffffffe < param_2) {
+  if (uVar2 < _Count) {
+    if (0x7ffffffffffffffe < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlen();
     }
-    uVar4 = param_2 | 7;
-    uVar6 = 0x7ffffffffffffffe;
+    uVar4 = _Count | 7;
+    uVar5 = 0x7ffffffffffffffe;
     if (((uVar4 < 0x7fffffffffffffff) && (uVar2 <= 0x7ffffffffffffffe - (uVar2 >> 1))) &&
-       (uVar1 = (uVar2 >> 1) + uVar2, uVar6 = uVar4, uVar4 < uVar1)) {
-      uVar6 = uVar1;
+       (uVar1 = (uVar2 >> 1) + uVar2, uVar5 = uVar4, uVar4 < uVar1)) {
+      uVar5 = uVar1;
     }
-    _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar6 + 1);
-    *(ulonglong *)&this->field_0x18 = uVar6;
-    *(ulong64 *)&this->field_0x10 = param_2;
-    memcpy(_Dst,param_1,param_2 * 2);
-    _Dst[param_2] = L'\0';
+    _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar5 + 1);
+    *(ulonglong *)&this->field_0x18 = uVar5;
+    *(ulong64 *)&this->field_0x10 = _Count;
+    memcpy(_Dst,_Ptr,_Count * 2);
+    _Dst[_Count] = L'\0';
     if (7 < uVar2) {
       pvVar3 = *(void **)this;
-      uVar6 = uVar2 * 2 + 2;
-      pvVar5 = pvVar3;
-      if (0xfff < uVar6) {
-        pvVar5 = *(void **)((longlong)pvVar3 + -8);
-        uVar6 = uVar2 * 2 + 0x29;
-        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar5))) {
+      uVar5 = uVar2 * 2 + 2;
+      ptr = pvVar3;
+      if (0xfff < uVar5) {
+        ptr = *(void **)((longlong)pvVar3 + -8);
+        uVar5 = uVar2 * 2 + 0x29;
+        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar5,uVar6);
+      ::operator_delete(ptr,uVar5);
     }
     *(wchar_t **)this = _Dst;
   }
@@ -3382,9 +3391,9 @@ std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::a
     if (7 < uVar2) {
       _Dst_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this;
     }
-    *(ulong64 *)&this->field_0x10 = param_2;
-    memmove(_Dst_00,param_1,param_2 * 2);
-    *(undefined2 *)(&_Dst_00->field_0x0 + param_2 * 2) = 0;
+    *(ulong64 *)&this->field_0x10 = _Count;
+    memmove(_Dst_00,_Ptr,_Count * 2);
+    *(undefined2 *)(&_Dst_00->field_0x0 + _Count * 2) = 0;
   }
   return this;
 }
@@ -3426,52 +3435,52 @@ JoinerData * __thiscall JoinerData::JoinerData(JoinerData *this)
 // 140BF4B40  operator=  (line unknown)
 
 Online_Invitation * __thiscall
-Online_Invitation::operator=(Online_Invitation *this,Online_Invitation *param_1)
+Online_Invitation::operator=(Online_Invitation *this,Online_Invitation *__that)
 
 {
-  this->m_inviteePlatformId = param_1->m_inviteePlatformId;
-  this->m_inviterPlatformId = param_1->m_inviterPlatformId;
-  XUID::operator=(&this->m_inviteeXUID,&param_1->m_inviteeXUID);
-  XUID::operator=(&this->m_inviterXUID,&param_1->m_inviterXUID);
-  this->m_inviterName[0] = param_1->m_inviterName[0];
-  this->m_inviterName[1] = param_1->m_inviterName[1];
-  this->m_inviterName[2] = param_1->m_inviterName[2];
-  this->m_inviterName[3] = param_1->m_inviterName[3];
-  this->m_inviterName[4] = param_1->m_inviterName[4];
-  this->m_inviterName[5] = param_1->m_inviterName[5];
-  this->m_inviterName[6] = param_1->m_inviterName[6];
-  this->m_inviterName[7] = param_1->m_inviterName[7];
-  this->m_inviterName[8] = param_1->m_inviterName[8];
-  this->m_inviterName[9] = param_1->m_inviterName[9];
-  this->m_inviterName[10] = param_1->m_inviterName[10];
-  this->m_inviterName[0xb] = param_1->m_inviterName[0xb];
-  this->m_inviterName[0xc] = param_1->m_inviterName[0xc];
-  this->m_inviterName[0xd] = param_1->m_inviterName[0xd];
-  this->m_inviterName[0xe] = param_1->m_inviterName[0xe];
-  this->m_inviterName[0xf] = param_1->m_inviterName[0xf];
-  this->m_inviterName[0x10] = param_1->m_inviterName[0x10];
-  this->m_inviterName[0x11] = param_1->m_inviterName[0x11];
-  this->m_inviterName[0x12] = param_1->m_inviterName[0x12];
-  this->m_inviterName[0x13] = param_1->m_inviterName[0x13];
-  this->m_inviterName[0x14] = param_1->m_inviterName[0x14];
-  this->m_inviterName[0x15] = param_1->m_inviterName[0x15];
-  this->m_inviterName[0x16] = param_1->m_inviterName[0x16];
-  this->m_inviterName[0x17] = param_1->m_inviterName[0x17];
-  this->m_inviterName[0x18] = param_1->m_inviterName[0x18];
-  this->m_inviterName[0x19] = param_1->m_inviterName[0x19];
-  this->m_inviterName[0x1a] = param_1->m_inviterName[0x1a];
-  this->m_inviterName[0x1b] = param_1->m_inviterName[0x1b];
-  this->m_inviterName[0x1c] = param_1->m_inviterName[0x1c];
-  this->m_inviterName[0x1d] = param_1->m_inviterName[0x1d];
-  this->m_inviterName[0x1e] = param_1->m_inviterName[0x1e];
-  this->m_inviterName[0x1f] = param_1->m_inviterName[0x1f];
-  this->m_inviterName[0x20] = param_1->m_inviterName[0x20];
-  this->m_inviterName[0x21] = param_1->m_inviterName[0x21];
-  this->m_inviterName[0x22] = param_1->m_inviterName[0x22];
-  this->m_inviterName[0x23] = param_1->m_inviterName[0x23];
-  this->m_timeSentUTC = param_1->m_timeSentUTC;
-  this->m_invitationType = param_1->m_invitationType;
-  this->m_invitationId = param_1->m_invitationId;
+  this->m_inviteePlatformId = __that->m_inviteePlatformId;
+  this->m_inviterPlatformId = __that->m_inviterPlatformId;
+  XUID::operator=(&this->m_inviteeXUID,&__that->m_inviteeXUID);
+  XUID::operator=(&this->m_inviterXUID,&__that->m_inviterXUID);
+  this->m_inviterName[0] = __that->m_inviterName[0];
+  this->m_inviterName[1] = __that->m_inviterName[1];
+  this->m_inviterName[2] = __that->m_inviterName[2];
+  this->m_inviterName[3] = __that->m_inviterName[3];
+  this->m_inviterName[4] = __that->m_inviterName[4];
+  this->m_inviterName[5] = __that->m_inviterName[5];
+  this->m_inviterName[6] = __that->m_inviterName[6];
+  this->m_inviterName[7] = __that->m_inviterName[7];
+  this->m_inviterName[8] = __that->m_inviterName[8];
+  this->m_inviterName[9] = __that->m_inviterName[9];
+  this->m_inviterName[10] = __that->m_inviterName[10];
+  this->m_inviterName[0xb] = __that->m_inviterName[0xb];
+  this->m_inviterName[0xc] = __that->m_inviterName[0xc];
+  this->m_inviterName[0xd] = __that->m_inviterName[0xd];
+  this->m_inviterName[0xe] = __that->m_inviterName[0xe];
+  this->m_inviterName[0xf] = __that->m_inviterName[0xf];
+  this->m_inviterName[0x10] = __that->m_inviterName[0x10];
+  this->m_inviterName[0x11] = __that->m_inviterName[0x11];
+  this->m_inviterName[0x12] = __that->m_inviterName[0x12];
+  this->m_inviterName[0x13] = __that->m_inviterName[0x13];
+  this->m_inviterName[0x14] = __that->m_inviterName[0x14];
+  this->m_inviterName[0x15] = __that->m_inviterName[0x15];
+  this->m_inviterName[0x16] = __that->m_inviterName[0x16];
+  this->m_inviterName[0x17] = __that->m_inviterName[0x17];
+  this->m_inviterName[0x18] = __that->m_inviterName[0x18];
+  this->m_inviterName[0x19] = __that->m_inviterName[0x19];
+  this->m_inviterName[0x1a] = __that->m_inviterName[0x1a];
+  this->m_inviterName[0x1b] = __that->m_inviterName[0x1b];
+  this->m_inviterName[0x1c] = __that->m_inviterName[0x1c];
+  this->m_inviterName[0x1d] = __that->m_inviterName[0x1d];
+  this->m_inviterName[0x1e] = __that->m_inviterName[0x1e];
+  this->m_inviterName[0x1f] = __that->m_inviterName[0x1f];
+  this->m_inviterName[0x20] = __that->m_inviterName[0x20];
+  this->m_inviterName[0x21] = __that->m_inviterName[0x21];
+  this->m_inviterName[0x22] = __that->m_inviterName[0x22];
+  this->m_inviterName[0x23] = __that->m_inviterName[0x23];
+  this->m_timeSentUTC = __that->m_timeSentUTC;
+  this->m_invitationType = __that->m_invitationType;
+  this->m_invitationId = __that->m_invitationId;
   return this;
 }
 

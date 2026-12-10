@@ -4,12 +4,12 @@
 
 void __thiscall
 DLogEvent_StartMatch::SetMapSelections
-          (DLogEvent_StartMatch *this,char *param_1,char *param_2,char *param_3)
+          (DLogEvent_StartMatch *this,char *previousMap,char *alternateMap,char *randomMap)
 
 {
-  Core_strcpy(this->previous_map,0x20,param_1);
-  Core_strcpy(this->alternate_map,0x20,param_2);
-  Core_strcpy(this->random_map,0x20,param_3);
+  Core_strcpy(this->previous_map,0x20,previousMap);
+  Core_strcpy(this->alternate_map,0x20,alternateMap);
+  Core_strcpy(this->random_map,0x20,randomMap);
   return;
 }
 
@@ -26,31 +26,31 @@ DLogEvent_StartMatch::SetMapSelections
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DLogEvent_StartMatch::WriteEvent(DLogEvent_StartMatch *this,DLogContext *param_1)
+bool __thiscall DLogEvent_StartMatch::WriteEvent(DLogEvent_StartMatch *this,DLogContext *context)
 
 {
   int iVar1;
   VoteType VVar2;
   dvar_t *pdVar3;
   dvar_t *pdVar4;
-  ulong64 uVar5;
-  GameModeType GVar6;
+  ulong64 value;
+  GameModeType value_00;
+  bool bVar5;
+  bool bVar6;
   bool bVar7;
+  bool value_01;
   bool bVar8;
   bool bVar9;
   bool bVar10;
-  bool bVar11;
-  bool bVar12;
-  bool bVar13;
-  int iVar14;
-  int iVar15;
-  uint uVar16;
-  StatsSource SVar17;
-  ENTITLEMENT_STATE EVar18;
-  PartyData *pPVar19;
-  Online_Commerce *pOVar20;
+  int localControllerIndex;
+  int iVar11;
+  uint value_02;
+  StatsSource statsSource;
+  ENTITLEMENT_STATE EVar12;
+  PartyData *party;
+  Online_Commerce *pOVar13;
   DWServicesAccess *this_00;
-  bool bVar21;
+  bool value_03;
   undefined1 auStackY_e8 [32];
   bool local_a8;
   bool local_a7;
@@ -68,14 +68,14 @@ bool __thiscall DLogEvent_StartMatch::WriteEvent(DLogEvent_StartMatch *this,DLog
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_90 = this;
-  pPVar19 = Lobby_GetPartyData();
-  iVar14 = DLogEvent_Base::GetControllerIndex((DLogEvent_Base *)this);
-  VVar2 = pPVar19->vote;
-  GVar6 = Com_GameMode_GetActiveGameMode();
+  party = Lobby_GetPartyData();
+  localControllerIndex = DLogEvent_Base::GetControllerIndex((DLogEvent_Base *)this);
+  VVar2 = party->vote;
+  value_00 = Com_GameMode_GetActiveGameMode();
   local_70 = Party_GetMapName();
   local_78 = Party_GetGametype();
-  iVar1 = pPVar19->areWeHost;
-  iVar15 = Party_GetLocalMLGSpectator(pPVar19,iVar14);
+  iVar1 = party->areWeHost;
+  iVar11 = Party_GetLocalMLGSpectator(party,localControllerIndex);
   pdVar3 = DVARBOOL_xblive_competitionmatch;
   if (DVARBOOL_xblive_competitionmatch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -83,18 +83,18 @@ bool __thiscall DLogEvent_StartMatch::WriteEvent(DLogEvent_StartMatch *this,DLog
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_xblive_competitionmatch);
-  bVar13 = (pdVar3->current).enabled;
-  uVar16 = GameBattles_GetCurrentMatchId();
+  bVar10 = (pdVar3->current).enabled;
+  value_02 = GameBattles_GetCurrentMatchId();
   local_a8 = false;
-  bVar8 = false;
+  bVar6 = false;
   local_a7 = false;
   local_a6 = false;
   local_a5 = false;
   local_a4 = false;
   local_a3 = false;
-  SVar17 = LiveStorage_GetActiveStatsSource(iVar14);
-  bVar7 = LiveStorage_DoWeHaveStatsForSource(iVar14,SVar17);
-  if (!bVar7) goto LAB_14099ac68;
+  statsSource = LiveStorage_GetActiveStatsSource(localControllerIndex);
+  bVar5 = LiveStorage_DoWeHaveStatsForSource(localControllerIndex,statsSource);
+  if (!bVar5) goto LAB_14099ac68;
   local_a8 = Content_DoWeHaveContentPack(8);
   local_a7 = Content_DoWeHaveContentPack(4);
   local_a6 = Content_DoWeHaveContentPack(0x20);
@@ -117,39 +117,39 @@ bool __thiscall DLogEvent_StartMatch::WriteEvent(DLogEvent_StartMatch *this,DLog
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_com_force_premium);
     if ((pdVar4->current).enabled != false) {
-      bVar8 = true;
+      bVar6 = true;
       goto LAB_14099ac68;
     }
-    bVar7 = Content_IsEnumerationDone();
-    if ((bVar7) && (bVar7 = Content_DoWeHavePaidContentPackEntitlement(), bVar7)) {
-      bVar8 = true;
+    bVar5 = Content_IsEnumerationDone();
+    if ((bVar5) && (bVar5 = Content_DoWeHavePaidContentPackEntitlement(), bVar5)) {
+      bVar6 = true;
       goto LAB_14099ac68;
     }
-    pOVar20 = Online_Commerce::GetInstance();
-    EVar18 = Online_Commerce::GetPaidEntitlementTaskState(pOVar20,iVar14);
-    if (EVar18 == ENTITLEMENT_STATE_COMPLETE) {
+    pOVar13 = Online_Commerce::GetInstance();
+    EVar12 = Online_Commerce::GetPaidEntitlementTaskState(pOVar13,localControllerIndex);
+    if (EVar12 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_14099ac3a:
-      bVar7 = true;
+      bVar5 = true;
     }
     else {
-      pOVar20 = Online_Commerce::GetInstance();
-      EVar18 = Online_Commerce::GetPaidEntitlementTaskState(pOVar20,iVar14);
-      if (EVar18 == ENTITLEMENT_STATE_ERROR) goto LAB_14099ac3a;
-      bVar7 = false;
+      pOVar13 = Online_Commerce::GetInstance();
+      EVar12 = Online_Commerce::GetPaidEntitlementTaskState(pOVar13,localControllerIndex);
+      if (EVar12 == ENTITLEMENT_STATE_ERROR) goto LAB_14099ac3a;
+      bVar5 = false;
     }
-    pOVar20 = Online_Commerce::GetInstance();
-    bVar8 = Online_Commerce::HavePaidEntitlement(pOVar20,iVar14);
-    bVar9 = Live_IsUserSignedInToLive(iVar14);
-    if (((bVar9) && (bVar7)) && (bVar8)) {
-      bVar8 = true;
+    pOVar13 = Online_Commerce::GetInstance();
+    bVar6 = Online_Commerce::HavePaidEntitlement(pOVar13,localControllerIndex);
+    bVar7 = Live_IsUserSignedInToLive(localControllerIndex);
+    if (((bVar7) && (bVar5)) && (bVar6)) {
+      bVar6 = true;
       goto LAB_14099ac68;
     }
   }
-  bVar8 = false;
+  bVar6 = false;
 LAB_14099ac68:
-  bVar7 = Online_PlayerData_IsCrossPlayEnabled(iVar14);
-  bVar9 = Live_IsCrossPlayEnabled(iVar14);
-  bVar10 = Live_UserIsGuest(iVar14);
+  bVar5 = Online_PlayerData_IsCrossPlayEnabled(localControllerIndex);
+  bVar7 = Live_IsCrossPlayEnabled(localControllerIndex);
+  value_01 = Live_UserIsGuest(localControllerIndex);
   local_68[0] = '\0';
   local_68[1] = '\0';
   local_68[2] = '\0';
@@ -185,57 +185,57 @@ LAB_14099ac68:
   local_68[0x20] = 0;
   local_88[1] = 0;
   local_88[0] = 0;
-  bVar11 = Live_GetMachineId(local_88 + 1,local_88);
-  if (bVar11) {
+  bVar8 = Live_GetMachineId(local_88 + 1,local_88);
+  if (bVar8) {
     Com_sprintf(local_68,0x11,"%016zx");
     Com_sprintf(local_68 + 0x10,0x11,"%016zx");
   }
-  bVar11 = Live_IsOnWifi();
+  bVar8 = Live_IsOnWifi();
   this_00 = DWServicesAccess::GetInstance();
-  bVar12 = DWServicesAccess::GetConnectionID(this_00,iVar14,&local_98);
-  if (!bVar12) {
+  bVar9 = DWServicesAccess::GetConnectionID(this_00,localControllerIndex,&local_98);
+  if (!bVar9) {
     local_98 = 0;
   }
-  bVar21 = false;
-  bVar12 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
-  if ((bVar12) && (bVar12 = CL_Mgr_IsClientActive(LOCAL_CLIENT_1), bVar12)) {
-    bVar21 = true;
+  value_03 = false;
+  bVar9 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
+  if ((bVar9) && (bVar9 = CL_Mgr_IsClientActive(LOCAL_CLIENT_1), bVar9)) {
+    value_03 = true;
   }
-  uVar5 = local_98;
-  bVar12 = DLog_IsActive();
-  if (bVar12) {
-    bVar12 = DLog_BeginEvent(param_1,"dlog_event_client_match_start");
-    param_1->autoEndEvent = true;
-    if ((((((bVar12) && (bVar12 = DLog_UInt8(param_1,"vote",(char)VVar2), bVar12)) &&
-          ((bVar12 = DLog_UInt8(param_1,"game_mode",GVar6), bVar12 &&
-           (((((bVar12 = DLog_String(param_1,"game_type",local_78,false), bVar12 &&
-               (bVar12 = DLog_String(param_1,"map",local_70,false), bVar12)) &&
-              (bVar12 = DLog_String(param_1,"previous_map",local_90->previous_map,false), bVar12))
-             && ((bVar12 = DLog_String(param_1,"alternate_map",local_90->alternate_map,false),
-                 bVar12 && (bVar12 = DLog_String(param_1,"random_map",local_90->random_map,false),
-                           bVar12)))) && (bVar12 = DLog_Bool(param_1,"host",iVar1 != 0), bVar12)))))
-          ) && ((bVar12 = DLog_Bool(param_1,"mlg_spectator",iVar15 != 0), bVar12 &&
-                (bVar13 = DLog_Bool(param_1,"cod_esports_rules",bVar13), bVar13)))) &&
-        ((bVar13 = DLog_UInt32(param_1,"mlg_gamebattle_matchid",uVar16), bVar13 &&
-         ((((bVar13 = DLog_Bool(param_1,"dlc_mp_content_pack",local_a8), bVar13 &&
-            (bVar13 = DLog_Bool(param_1,"dlc_sp1_content_pack",local_a7), bVar13)) &&
-           (bVar13 = DLog_Bool(param_1,"dlc_sp2_content_pack",local_a6), bVar13)) &&
-          (((bVar13 = DLog_Bool(param_1,"dlc_cp_content_pack",local_a5), bVar13 &&
-            (bVar13 = DLog_Bool(param_1,"dlc_cp2_content_pack",local_a4), bVar13)) &&
-           ((bVar13 = DLog_Bool(param_1,"dlc_cp3_content_pack",local_a3), bVar13 &&
-            ((bVar13 = DLog_Bool(param_1,"has_crossplay_enabled",bVar7), bVar13 &&
-             (bVar13 = DLog_Bool(param_1,"crossplay_used_in_matchmaking",bVar9), bVar13))))))))))))
-       && ((bVar13 = DLog_Bool(param_1,"is_guest",bVar10), bVar13 &&
-           ((((bVar13 = DLog_String(param_1,"console_id",local_68,false), bVar13 &&
-              (bVar13 = DLog_Bool(param_1,"playing_on_wifi",bVar11), bVar13)) &&
-             (bVar13 = DLog_UInt64(param_1,"dw_connection_id",uVar5), bVar13)) &&
-            ((bVar13 = DLog_Bool(param_1,"is_paid_user",bVar8), bVar13 &&
-             (bVar13 = DLog_Bool(param_1,"is_splitscreen",bVar21), bVar13)))))))) {
+  value = local_98;
+  bVar9 = DLog_IsActive();
+  if (bVar9) {
+    bVar9 = DLog_BeginEvent(context,"dlog_event_client_match_start");
+    context->autoEndEvent = true;
+    if ((((((bVar9) && (bVar9 = DLog_UInt8(context,"vote",(char)VVar2), bVar9)) &&
+          ((bVar9 = DLog_UInt8(context,"game_mode",value_00), bVar9 &&
+           (((((bVar9 = DLog_String(context,"game_type",local_78,false), bVar9 &&
+               (bVar9 = DLog_String(context,"map",local_70,false), bVar9)) &&
+              (bVar9 = DLog_String(context,"previous_map",local_90->previous_map,false), bVar9)) &&
+             ((bVar9 = DLog_String(context,"alternate_map",local_90->alternate_map,false), bVar9 &&
+              (bVar9 = DLog_String(context,"random_map",local_90->random_map,false), bVar9)))) &&
+            (bVar9 = DLog_Bool(context,"host",iVar1 != 0), bVar9)))))) &&
+         ((bVar9 = DLog_Bool(context,"mlg_spectator",iVar11 != 0), bVar9 &&
+          (bVar10 = DLog_Bool(context,"cod_esports_rules",bVar10), bVar10)))) &&
+        ((bVar10 = DLog_UInt32(context,"mlg_gamebattle_matchid",value_02), bVar10 &&
+         ((((bVar10 = DLog_Bool(context,"dlc_mp_content_pack",local_a8), bVar10 &&
+            (bVar10 = DLog_Bool(context,"dlc_sp1_content_pack",local_a7), bVar10)) &&
+           (bVar10 = DLog_Bool(context,"dlc_sp2_content_pack",local_a6), bVar10)) &&
+          (((bVar10 = DLog_Bool(context,"dlc_cp_content_pack",local_a5), bVar10 &&
+            (bVar10 = DLog_Bool(context,"dlc_cp2_content_pack",local_a4), bVar10)) &&
+           ((bVar10 = DLog_Bool(context,"dlc_cp3_content_pack",local_a3), bVar10 &&
+            ((bVar10 = DLog_Bool(context,"has_crossplay_enabled",bVar5), bVar10 &&
+             (bVar10 = DLog_Bool(context,"crossplay_used_in_matchmaking",bVar7), bVar10))))))))))))
+       && ((bVar10 = DLog_Bool(context,"is_guest",value_01), bVar10 &&
+           ((((bVar10 = DLog_String(context,"console_id",local_68,false), bVar10 &&
+              (bVar10 = DLog_Bool(context,"playing_on_wifi",bVar8), bVar10)) &&
+             (bVar10 = DLog_UInt64(context,"dw_connection_id",value), bVar10)) &&
+            ((bVar10 = DLog_Bool(context,"is_paid_user",bVar6), bVar10 &&
+             (bVar10 = DLog_Bool(context,"is_splitscreen",value_03), bVar10)))))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -257,10 +257,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140997310  Core_strcpy<32>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<32>(char (*param_1) [32],char *param_2)
+void __cdecl Core_strcpy<32>(char (*dest) [32],char *src)
 
 {
-  Core_strcpy(*param_1,0x20,param_2);
+  Core_strcpy(*dest,0x20,src);
   return;
 }
 
@@ -269,44 +269,45 @@ void __cdecl Core_strcpy<32>(char (*param_1) [32],char *param_2)
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,uchar param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,bool param_17,
-          char *param_18,bool param_19,char *param_20,bool param_21,char *param_22,uint param_23,
-          char *param_24,bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,
-          char *param_30,bool param_31,char *param_32,bool param_33,char *param_34,bool param_35,
-          char *param_36,bool param_37,char *param_38,bool param_39,char *param_40,bool param_41,
-          char *param_42,char *param_43,char *param_44,bool param_45,char *param_46,ulong64 param_47
-          ,char *param_48,bool param_49,char *param_50,bool param_51)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,bool <args_31>,char *<args_32>,bool <args_33>,
+          char *<args_34>,bool <args_35>,char *<args_36>,bool <args_37>,char *<args_38>,
+          char *<args_39>,char *<args_40>,bool <args_41>,char *<args_42>,ulong64 <args_43>,
+          char *<args_44>,bool <args_45>,char *<args_46>,bool <args_47>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
                     bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                                      (param_1,param_20,param_21,param_22,param_23,param_24,param_25
-                                       ,param_26,param_27,param_28,param_29,param_30,param_31,
-                                       param_32,param_33,param_34,param_35,param_36,param_37,
-                                       param_38,param_39,param_40,param_41,param_42,param_43,
-                                       param_44,param_45,param_46,param_47,param_48,param_49,
-                                       param_50,param_51);
+                                      (context,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,
+                                       <args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                                       <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                                       <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                                       <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                       <args_45>,<args_46>,<args_47>);
                     if (bVar1) {
                       return true;
                     }
@@ -327,41 +328,43 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,char_const_*,
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,bool param_15,char *param_16,bool param_17,
-          char *param_18,bool param_19,char *param_20,uint param_21,char *param_22,bool param_23,
-          char *param_24,bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,
-          char *param_30,bool param_31,char *param_32,bool param_33,char *param_34,bool param_35,
-          char *param_36,bool param_37,char *param_38,bool param_39,char *param_40,char *param_41,
-          char *param_42,bool param_43,char *param_44,ulong64 param_45,char *param_46,bool param_47,
-          char *param_48,bool param_49)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,bool <args_31>,char *<args_32>,bool <args_33>,
+          char *<args_34>,bool <args_35>,char *<args_36>,char *<args_37>,char *<args_38>,
+          bool <args_39>,char *<args_40>,ulong64 <args_41>,char *<args_42>,bool <args_43>,
+          char *<args_44>,bool <args_45>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
                   bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                                    (param_1,param_18,param_19,param_20,param_21,param_22,param_23,
-                                     param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                                     param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                                     param_38,param_39,param_40,param_41,param_42,param_43,param_44,
-                                     param_45,param_46,param_47,param_48,param_49);
+                                    (context,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                                     <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                                     <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                     <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                                     <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                                     <args_43>,<args_44>,<args_45>);
                   if (bVar1) {
                     return true;
                   }
@@ -381,45 +384,45 @@ DLog_Columns<unsigned_char,char_const_*,char_const_*,char_const_*,char_const_*,c
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19,char *param_20,bool param_21,char *param_22,char *param_23,char *param_24,
-          bool param_25,char *param_26,ulong64 param_27,char *param_28,bool param_29,char *param_30,
-          bool param_31)
+          (DLogContext *context,char *name,uint value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,bool <args_21>,char *<args_22>,ulong64 <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Bool(param_1,param_20,param_21);
+                    bVar1 = DLog_Bool(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_String(param_1,param_22,param_23,false);
+                      bVar1 = DLog_String(context,<args_18>,<args_19>,false);
                       if (bVar1) {
-                        bVar1 = DLog_Bool(param_1,param_24,param_25);
+                        bVar1 = DLog_Bool(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_UInt64(param_1,param_26,param_27);
+                          bVar1 = DLog_UInt64(context,<args_22>,<args_23>);
                           if (bVar1) {
-                            bVar1 = DLog_Bool(param_1,param_28,param_29);
+                            bVar1 = DLog_Bool(context,<args_24>,<args_25>);
                             if (bVar1) {
-                              bVar1 = DLog_Bool(param_1,param_30,param_31);
+                              bVar1 = DLog_Bool(context,<args_26>,<args_27>);
                               if (bVar1) {
                                 return true;
                               }
@@ -445,34 +448,35 @@ DLog_Columns<unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,bool param_9,char *param_10,bool param_11,
-          char *param_12,bool param_13,char *param_14,uint param_15,char *param_16,bool param_17,
-          char *param_18,bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,
-          char *param_24,bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,
-          char *param_30,bool param_31,char *param_32,bool param_33,char *param_34,char *param_35,
-          char *param_36,bool param_37,char *param_38,ulong64 param_39,char *param_40,bool param_41,
-          char *param_42,bool param_43)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,char *<args_31>,char *<args_32>,bool <args_33>,
+          char *<args_34>,ulong64 <args_35>,char *<args_36>,bool <args_37>,char *<args_38>,
+          bool <args_39>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
             bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>);
             if (bVar1) {
               return true;
             }
@@ -489,31 +493,32 @@ DLog_Columns<char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,ch
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,
-          char *param_12,uint param_13,char *param_14,bool param_15,char *param_16,bool param_17,
-          char *param_18,bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,
-          char *param_24,bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,
-          char *param_30,bool param_31,char *param_32,char *param_33,char *param_34,bool param_35,
-          char *param_36,ulong64 param_37,char *param_38,bool param_39,char *param_40,bool param_41)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          char *<args_29>,char *<args_30>,bool <args_31>,char *<args_32>,ulong64 <args_33>,
+          char *<args_34>,bool <args_35>,char *<args_36>,bool <args_37>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
           bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>);
           if (bVar1) {
             return true;
           }
@@ -529,21 +534,21 @@ DLog_Columns<char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,bool param_5,char *param_6
-          ,ulong64 param_7,char *param_8,bool param_9,char *param_10,bool param_11)
+          (DLogContext *context,char *name,char *value,char *<args_0>,bool <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -559,29 +564,30 @@ DLog_Columns<char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,bool param_5,char *param_6
-          ,bool param_7,char *param_8,bool param_9,char *param_10,uint param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,char *param_24,
-          bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,char *param_30,
-          char *param_31,char *param_32,bool param_33,char *param_34,ulong64 param_35,char *param_36
-          ,bool param_37,char *param_38,bool param_39)
+          (DLogContext *context,char *name,char *value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,char *<args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,ulong64 <args_31>,char *<args_32>,bool <args_33>,
+          char *<args_34>,bool <args_35>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
         bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>);
         if (bVar1) {
           return true;
         }
@@ -596,36 +602,38 @@ DLog_Columns<char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_c
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,bool param_11,
-          char *param_12,bool param_13,char *param_14,bool param_15,char *param_16,uint param_17,
-          char *param_18,bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,
-          char *param_24,bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,
-          char *param_30,bool param_31,char *param_32,bool param_33,char *param_34,bool param_35,
-          char *param_36,char *param_37,char *param_38,bool param_39,char *param_40,ulong64 param_41
-          ,char *param_42,bool param_43,char *param_44,bool param_45)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,bool <args_31>,char *<args_32>,char *<args_33>,
+          char *<args_34>,bool <args_35>,char *<args_36>,ulong64 <args_37>,char *<args_38>,
+          bool <args_39>,char *<args_40>,bool <args_41>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
               bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45);
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>);
               if (bVar1) {
                 return true;
               }
@@ -643,38 +651,40 @@ DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,char_*,char_const_*,c
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,
-          char *param_18,uint param_19,char *param_20,bool param_21,char *param_22,bool param_23,
-          char *param_24,bool param_25,char *param_26,bool param_27,char *param_28,bool param_29,
-          char *param_30,bool param_31,char *param_32,bool param_33,char *param_34,bool param_35,
-          char *param_36,bool param_37,char *param_38,char *param_39,char *param_40,bool param_41,
-          char *param_42,ulong64 param_43,char *param_44,bool param_45,char *param_46,bool param_47)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,bool <args_31>,char *<args_32>,bool <args_33>,
+          char *<args_34>,char *<args_35>,char *<args_36>,bool <args_37>,char *<args_38>,
+          ulong64 <args_39>,char *<args_40>,bool <args_41>,char *<args_42>,bool <args_43>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
                 bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>);
                 if (bVar1) {
                   return true;
                 }
@@ -693,17 +703,17 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_*,char_con
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,bool param_5,
-          char *param_6,bool param_7)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,bool <args_1>,char *<args_2>
+          ,bool <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -717,47 +727,48 @@ DLog_Columns<unsigned___int64,char_const_*,bool,char_const_*,bool>
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,uint param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,char *param_24,
-          char *param_25,char *param_26,bool param_27,char *param_28,ulong64 param_29,char *param_30
-          ,bool param_31,char *param_32,bool param_33)
+          (DLogContext *context,char *name,bool value,char *<args_0>,uint <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,char *<args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,ulong64 <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Bool(param_1,param_20,param_21);
+                    bVar1 = DLog_Bool(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Bool(param_1,param_22,param_23);
+                      bVar1 = DLog_Bool(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_String(param_1,param_24,param_25,false);
+                        bVar1 = DLog_String(context,<args_20>,<args_21>,false);
                         if (bVar1) {
-                          bVar1 = DLog_Bool(param_1,param_26,param_27);
+                          bVar1 = DLog_Bool(context,<args_22>,<args_23>);
                           if (bVar1) {
-                            bVar1 = DLog_UInt64(param_1,param_28,param_29);
+                            bVar1 = DLog_UInt64(context,<args_24>,<args_25>);
                             if (bVar1) {
-                              bVar1 = DLog_Bool(param_1,param_30,param_31);
+                              bVar1 = DLog_Bool(context,<args_26>,<args_27>);
                               if (bVar1) {
-                                bVar1 = DLog_Bool(param_1,param_32,param_33);
+                                bVar1 = DLog_Bool(context,<args_28>,<args_29>);
                                 if (bVar1) {
                                   return true;
                                 }
@@ -784,24 +795,24 @@ DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,char *param_5,char *param_6
-          ,bool param_7,char *param_8,ulong64 param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13)
+          (DLogContext *context,char *name,bool value,char *<args_0>,char *<args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -818,19 +829,19 @@ DLog_Columns<bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,ulong64 param_5,
-          char *param_6,bool param_7,char *param_8,bool param_9)
+          (DLogContext *context,char *name,bool value,char *<args_0>,ulong64 <args_1>,char *<args_2>
+          ,bool <args_3>,char *<args_4>,bool <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -845,14 +856,14 @@ DLog_Columns<bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,b
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -865,23 +876,25 @@ DLog_Columns<bool,char_const_*,bool>
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          uint param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,char *param_24,
-          bool param_25,char *param_26,char *param_27,char *param_28,bool param_29,char *param_30,
-          ulong64 param_31,char *param_32,bool param_33,char *param_34,bool param_35)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,char *<args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,ulong64 <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,bool <args_31>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>);
     if (bVar1) {
       return true;
     }
@@ -894,26 +907,26 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          char *param_7,char *param_8,bool param_9,char *param_10,ulong64 param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,bool <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>
+          ,bool <args_9>,char *<args_10>,bool <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -931,26 +944,27 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_c
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,uint param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19,char *param_20,bool param_21,char *param_22,bool param_23,char *param_24,
-          bool param_25,char *param_26,bool param_27,char *param_28,char *param_29,char *param_30,
-          bool param_31,char *param_32,ulong64 param_33,char *param_34,bool param_35,char *param_36,
-          bool param_37)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          ulong64 <args_29>,char *<args_30>,bool <args_31>,char *<args_32>,bool <args_33>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>);
       if (bVar1) {
         return true;
       }
@@ -964,28 +978,28 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,char *param_9,char *param_10,bool param_11,char *param_12,
-          ulong64 param_13,char *param_14,bool param_15,char *param_16,bool param_17)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          ulong64 <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -1004,31 +1018,31 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_c
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,char *param_11,char *param_12,
-          bool param_13,char *param_14,ulong64 param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -1048,33 +1062,33 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_con
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          char *param_13,char *param_14,bool param_15,char *param_16,ulong64 param_17,char *param_18
-          ,bool param_19,char *param_20,bool param_21)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,bool <args_11>,char *<args_12>,ulong64 <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Bool(param_1,param_20,param_21);
+                    bVar1 = DLog_Bool(context,<args_16>,<args_17>);
                     if (bVar1) {
                       return true;
                     }
@@ -1095,35 +1109,36 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_con
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,char *param_15,char *param_16,bool param_17,char *param_18,
-          ulong64 param_19,char *param_20,bool param_21,char *param_22,bool param_23)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,ulong64 <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt64(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt64(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Bool(param_1,param_20,param_21);
+                    bVar1 = DLog_Bool(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Bool(param_1,param_22,param_23);
+                      bVar1 = DLog_Bool(context,<args_18>,<args_19>);
                       if (bVar1) {
                         return true;
                       }
@@ -1145,38 +1160,38 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_con
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,char *param_17,char *param_18,
-          bool param_19,char *param_20,ulong64 param_21,char *param_22,bool param_23,char *param_24,
-          bool param_25)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,ulong64 <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,bool <args_21>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt64(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt64(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Bool(param_1,param_22,param_23);
+                      bVar1 = DLog_Bool(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_Bool(param_1,param_24,param_25);
+                        bVar1 = DLog_Bool(context,<args_20>,<args_21>);
                         if (bVar1) {
                           return true;
                         }
@@ -1199,40 +1214,40 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_con
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          char *param_19,char *param_20,bool param_21,char *param_22,ulong64 param_23,char *param_24
-          ,bool param_25,char *param_26,bool param_27)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          ulong64 <args_19>,char *<args_20>,bool <args_21>,char *<args_22>,bool <args_23>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
-                    bVar1 = DLog_Bool(param_1,param_20,param_21);
+                    bVar1 = DLog_Bool(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt64(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt64(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_Bool(param_1,param_24,param_25);
+                        bVar1 = DLog_Bool(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_Bool(param_1,param_26,param_27);
+                          bVar1 = DLog_Bool(context,<args_22>,<args_23>);
                           if (bVar1) {
                             return true;
                           }
@@ -1256,42 +1271,43 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_con
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,bool param_5,char *param_6,
-          bool param_7,char *param_8,bool param_9,char *param_10,bool param_11,char *param_12,
-          bool param_13,char *param_14,bool param_15,char *param_16,bool param_17,char *param_18,
-          bool param_19,char *param_20,char *param_21,char *param_22,bool param_23,char *param_24,
-          ulong64 param_25,char *param_26,bool param_27,char *param_28,bool param_29)
+          (DLogContext *context,char *name,bool value,char *<args_0>,bool <args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,bool <args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          bool <args_9>,char *<args_10>,bool <args_11>,char *<args_12>,bool <args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,ulong64 <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Bool(param_1,param_6,param_7);
+      bVar1 = DLog_Bool(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Bool(param_1,param_8,param_9);
+        bVar1 = DLog_Bool(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Bool(param_1,param_10,param_11);
+          bVar1 = DLog_Bool(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Bool(param_1,param_12,param_13);
+            bVar1 = DLog_Bool(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Bool(param_1,param_14,param_15);
+              bVar1 = DLog_Bool(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Bool(param_1,param_16,param_17);
+                bVar1 = DLog_Bool(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Bool(param_1,param_18,param_19);
+                  bVar1 = DLog_Bool(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
-                      bVar1 = DLog_Bool(param_1,param_22,param_23);
+                      bVar1 = DLog_Bool(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_UInt64(param_1,param_24,param_25);
+                        bVar1 = DLog_UInt64(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_Bool(param_1,param_26,param_27);
+                          bVar1 = DLog_Bool(context,<args_22>,<args_23>);
                           if (bVar1) {
-                            bVar1 = DLog_Bool(param_1,param_28,param_29);
+                            bVar1 = DLog_Bool(context,<args_24>,<args_25>);
                             if (bVar1) {
                               return true;
                             }
@@ -1316,43 +1332,45 @@ DLog_Columns<bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_con
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_*,char_const_*,char_*,char_const_*,char_*,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          uchar param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          bool param_18,char *param_19,bool param_20,char *param_21,bool param_22,char *param_23,
-          uint param_24,char *param_25,bool param_26,char *param_27,bool param_28,char *param_29,
-          bool param_30,char *param_31,bool param_32,char *param_33,bool param_34,char *param_35,
-          bool param_36,char *param_37,bool param_38,char *param_39,bool param_40,char *param_41,
-          bool param_42,char *param_43,char *param_44,char *param_45,bool param_46,char *param_47,
-          ulong64 param_48,char *param_49,bool param_50,char *param_51,bool param_52)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,bool <args_15>,char *<args_16>,bool <args_17>,char *<args_18>,
+          bool <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,bool <args_23>,
+          char *<args_24>,bool <args_25>,char *<args_26>,bool <args_27>,char *<args_28>,
+          bool <args_29>,char *<args_30>,bool <args_31>,char *<args_32>,bool <args_33>,
+          char *<args_34>,bool <args_35>,char *<args_36>,bool <args_37>,char *<args_38>,
+          bool <args_39>,char *<args_40>,char *<args_41>,char *<args_42>,bool <args_43>,
+          char *<args_44>,ulong64 <args_45>,char *<args_46>,bool <args_47>,char *<args_48>,
+          bool <args_49>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-          (bVar1 = DLog_UInt8(param_1,param_5,param_6), bVar1)) &&
-         ((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_String(param_1,param_9,param_10,false), bVar1)))) &&
-        ((bVar1 = DLog_String(param_1,param_11,param_12,false), bVar1 &&
-         ((bVar1 = DLog_String(param_1,param_13,param_14,false), bVar1 &&
-          (bVar1 = DLog_String(param_1,param_15,param_16,false), bVar1)))))) &&
-       ((bVar1 = DLog_Bool(param_1,param_17,param_18), bVar1 &&
-        ((bVar1 = DLog_Bool(param_1,param_19,param_20), bVar1 &&
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+          (bVar1 = DLog_UInt8(context,<args_2>,<args_3>), bVar1)) &&
+         ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_String(context,<args_6>,<args_7>,false), bVar1)))) &&
+        ((bVar1 = DLog_String(context,<args_8>,<args_9>,false), bVar1 &&
+         ((bVar1 = DLog_String(context,<args_10>,<args_11>,false), bVar1 &&
+          (bVar1 = DLog_String(context,<args_12>,<args_13>,false), bVar1)))))) &&
+       ((bVar1 = DLog_Bool(context,<args_14>,<args_15>), bVar1 &&
+        ((bVar1 = DLog_Bool(context,<args_16>,<args_17>), bVar1 &&
          (bVar1 = DLog_Columns<bool,char_const_*,unsigned_int,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,bool,char_const_*,char_*,char_const_*,bool,char_const_*,unsigned___int64,char_const_*,bool,char_const_*,bool>
-                            (param_1,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                             param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35
-                             ,param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                             param_43,param_44,param_45,param_46,param_47,param_48,param_49,param_50
-                             ,param_51,param_52), bVar1)))))) {
+                            (context,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,
+                             <args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                             <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,
+                             <args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                             <args_45>,<args_46>,<args_47>,<args_48>,<args_49>), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

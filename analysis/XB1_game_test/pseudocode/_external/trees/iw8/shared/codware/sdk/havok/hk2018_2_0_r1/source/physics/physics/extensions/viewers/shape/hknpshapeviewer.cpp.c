@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
 ::_findEntry(hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
-             *this,ulong64 *param_1)
+             *this,ulong64 *item)
 
 {
   ulong64 uVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
   uint uVar5;
   uint uVar6;
   
-  uVar1 = *param_1;
+  uVar1 = *item;
   uVar6 = (int)uVar1 * -0x61c8864f;
   iVar3 = (int)(uVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -42,7 +42,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
 // 142F30270  Var<hknpShapeViewer::Options_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpShapeViewer::Options_const_>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpShapeViewer::Options_const_>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -54,13 +54,13 @@ hkReflect::Var::Var<hknpShapeViewer::Options_const_>(Var *this,Options *param_1,
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpShapeViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpShapeViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -83,7 +83,7 @@ hkReflect::Var::Var<hknpShapeViewer::Options_const_>(Var *this,Options *param_1,
 // 142F30330  Var<hknpShape_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpShape_const_>(Var *this,hknpShape *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpShape_const_>(Var *this,hknpShape *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -95,12 +95,12 @@ hkReflect::Var::Var<hknpShape_const_>(Var *this,hknpShape *param_1,UnusedType pa
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpShape *)0x0) {
+  if (addr == (hknpShape *)0x0) {
     local_18 = (undefined1  [16])0x0;
     puVar2 = (undefined8 *)local_18;
   }
   else {
-    puVar2 = (undefined8 *)(**(code **)param_1->_padding_)(param_1,local_18);
+    puVar2 = (undefined8 *)(**(code **)addr->_padding_)(addr,local_18);
   }
   pvVar1 = (void *)*puVar2;
   this_00 = (Type *)puVar2[1];
@@ -123,7 +123,7 @@ hkReflect::Var::Var<hknpShape_const_>(Var *this,hknpShape *param_1,UnusedType pa
 // 142F303F0  Var<hknpShapeViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpShapeViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpShapeViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -135,13 +135,13 @@ hkReflect::Var::Var<hknpShapeViewer::Options>(Var *this,Options *param_1,UnusedT
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpShapeViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpShapeViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -165,7 +165,7 @@ hkReflect::Var::Var<hknpShapeViewer::Options>(Var *this,Options *param_1,UnusedT
 
 Var * __thiscall
 hkReflect::Var::Var<hknpVdbShapeDisplayMarker>
-          (Var *this,hknpVdbShapeDisplayMarker *param_1,UnusedType param_2)
+          (Var *this,hknpVdbShapeDisplayMarker *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -177,13 +177,13 @@ hkReflect::Var::Var<hknpVdbShapeDisplayMarker>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbShapeDisplayMarker *)0x0) {
+  if (addr == (hknpVdbShapeDisplayMarker *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbShapeDisplayMarker::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbShapeDisplayMarker::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -281,7 +281,7 @@ void __thiscall
 hkSignal1<hknpProcessContext_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
-       *this,hknpProcessContext *param_1)
+       *this,hknpProcessContext *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f341db. Too many branches */
@@ -299,8 +299,7 @@ void __thiscall
 hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
-       *this,hknpWorld *param_1,hkRefPtr<hknpShape_const_> *param_2,uchar param_3,
-      hknpBodyId *param_4,int param_5)
+       *this,hknpWorld *p0,hkRefPtr<hknpShape_const_> *p1,uchar p2,hknpBodyId *p3,int p4)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f341fb. Too many branches */
@@ -318,7 +317,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-       *this,hknpWorld *param_1,hkVector4f *param_2)
+       *this,hknpWorld *p0,hkVector4f *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f3421b. Too many branches */
@@ -336,7 +335,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-       *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+       *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f3423b. Too many branches */
@@ -354,7 +353,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-       *this,hknpWorld *param_1,hknpBodyId param_2,hknpBodyId param_3)
+       *this,hknpWorld *p0,hknpBodyId p1,hknpBodyId p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f3425b. Too many branches */
@@ -372,7 +371,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-       *this,hknpWorld *param_1,hknpBodyId param_2)
+       *this,hknpWorld *p0,hknpBodyId p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f3427b. Too many branches */
@@ -390,7 +389,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-       *this,hknpWorld *param_1,hknpBodyId param_2,hkRefPtr<hknpShape_const_> *param_3)
+       *this,hknpWorld *p0,hknpBodyId p1,hkRefPtr<hknpShape_const_> *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f3429b. Too many branches */
@@ -408,7 +407,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
-       *this,hknpWorld *param_1,hknpBodyId param_2,ushort param_3)
+       *this,hknpWorld *p0,hknpBodyId p1,ushort p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f342bb. Too many branches */
@@ -426,7 +425,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
 ::call(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
-       *this,hknpWorld *param_1,hknpBodyId param_2,hknpMotionId param_3)
+       *this,hknpWorld *p0,hknpBodyId p1,hknpMotionId p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f342db. Too many branches */
@@ -443,7 +442,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::call(void *this,hknpWorld *param_1,hknpBodyId param_2,Enum param_3)
+::call(void *this,hknpWorld *p0,hknpBodyId p1,Enum p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f342fb. Too many branches */
@@ -460,20 +459,20 @@ uint __thiscall
 hkSignal1<hknpProcessContext_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -486,20 +485,20 @@ uint __thiscall
 hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -512,20 +511,20 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -538,20 +537,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -564,20 +563,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -590,20 +589,20 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -616,20 +615,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -642,20 +641,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -668,20 +667,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
 ::matchMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -693,20 +692,20 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
 uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::matchMethod(void *this,void *param_1,int param_2)
+::matchMethod(void *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)((longlong)this + 0x18)) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)((longlong)this + 0x20))))) {
+  if ((*(longlong *)methodData == *(longlong *)((longlong)this + 0x18)) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)((longlong)this + 0x20))))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -746,7 +745,7 @@ void __thiscall
 hkSignal1<hknpProcessContext_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
-            *this,hkSignal1<hknpProcessContext_&> *param_1)
+            *this,hkSignal1<hknpProcessContext_&> *signal)
 
 {
   pmf_c86b376f local_18;
@@ -754,7 +753,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -766,7 +765,7 @@ hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_cons
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
             *this,hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
-                  *param_1)
+                  *signal)
 
 {
   pmf_501f45d6 local_18;
@@ -774,7 +773,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -785,7 +784,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            *this,hkSignal2<hknpWorld_*,hkVector4f_const_&> *param_1)
+            *this,hkSignal2<hknpWorld_*,hkVector4f_const_&> *signal)
 
 {
   pmf_466d19e0 local_18;
@@ -793,7 +792,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -804,7 +803,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *signal)
 
 {
   pmf_4d5594dd local_18;
@@ -812,7 +811,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -823,7 +822,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *signal)
 
 {
   pmf_61d8928b local_18;
@@ -831,7 +830,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -842,7 +841,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-            *this,hkSignal2<hknpWorld_*,hknpBodyId> *param_1)
+            *this,hkSignal2<hknpWorld_*,hknpBodyId> *signal)
 
 {
   pmf_5d05195f local_18;
@@ -850,7 +849,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -861,7 +860,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *signal)
 
 {
   pmf_c62f6a32 local_18;
@@ -869,7 +868,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -880,7 +879,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *signal)
 
 {
   pmf_72ef9cbb local_18;
@@ -888,7 +887,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -899,7 +898,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
 ::subscribe(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *signal)
 
 {
   pmf_e8f1655f local_18;
@@ -907,7 +906,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
-            (param_1,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpMultithreadedShapeViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -917,7 +916,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::subscribe(void *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionType::Enum> *param_1)
+::subscribe(void *this,hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionType::Enum> *signal)
 
 {
   pmf_9ff4044e local_18;
@@ -925,8 +924,8 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
   local_18._0_8_ = *(undefined8 *)((longlong)this + 0x18);
   local_18._8_8_ = *(undefined8 *)((longlong)this + 0x20);
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-            (param_1,*(hknpMultithreadedShapeViewerEx **)((longlong)this + 0x10),&local_18,"Unnamed"
-            );
+            (signal,*(hknpMultithreadedShapeViewerEx **)((longlong)this + 0x10),&local_18,"Unnamed")
+  ;
   return;
 }
 
@@ -937,11 +936,11 @@ void __thiscall
 hkSignal1<hknpProcessContext_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -952,11 +951,11 @@ void __thiscall
 hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -967,11 +966,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -982,11 +981,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -997,11 +996,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1012,11 +1011,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1027,11 +1026,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1042,11 +1041,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1057,11 +1056,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
 ::getMethod(MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1071,11 +1070,11 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
 void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-::getMethod(void *this,void **param_1,int *param_2)
+::getMethod(void *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = (void *)((longlong)this + 0x18);
-  *param_2 = 0x10;
+  *methodDataOut = (void *)((longlong)this + 0x18);
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -1085,7 +1084,7 @@ MemberSlot<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVi
 void __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::
 clearAndDeallocate(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-                   *this,hkMemoryAllocator *param_1)
+                   *this,hkMemoryAllocator *alloc)
 
 {
   hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps> *phVar1
@@ -1094,8 +1093,7 @@ clearAndDeallocate(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9
   phVar1 = this;
   clear(this);
   if ((phVar1->m_elem != (Pair *)0x0) && (-1 < phVar1->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,phVar1->m_elem,(phVar1->m_hashMod * 3 + 3) * 8)
-    ;
+    (**(code **)((longlong)*alloc + 0x10))(alloc,phVar1->m_elem,(phVar1->m_hashMod * 3 + 3) * 8);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -1106,12 +1104,12 @@ clearAndDeallocate(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9
 
 // 142F315E0  upCast<hknpShapeViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Options * __cdecl hkReflect::upCast<hknpShapeViewer::Options,void>(void *param_1,Type *param_2)
+Options * __cdecl hkReflect::upCast<hknpShapeViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hknpShapeViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hknpShapeViewer::Options::typeData);
   return pOVar1;
 }
 
@@ -1121,7 +1119,7 @@ Options * __cdecl hkReflect::upCast<hknpShapeViewer::Options,void>(void *param_1
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
 ::_remove(hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
-          *this,Entry *param_1)
+          *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -1134,7 +1132,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
   longlong lVar8;
   ulonglong uVar9;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar6 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar6 + -1) {
     pEVar3 = _findEntry(this,(ulong64 *)
@@ -1155,17 +1153,17 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
   }
   pEVar2 = (this->m_index).m_entries;
   uVar9 = (ulonglong)(this->m_index).m_hashMod;
-  uVar5 = ((longlong)param_1 - (longlong)pEVar2 >> 3) + 1U & uVar9;
+  uVar5 = ((longlong)emptySlot - (longlong)pEVar2 >> 3) + 1U & uVar9;
   pEVar3 = pEVar2 + uVar5;
   iVar1 = pEVar2[uVar5].idx;
   while (-1 < iVar1) {
     uVar5 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >>
-         3 & uVar5) <
+    if (((longlong)emptySlot - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff))
+         >> 3 & uVar5) <
         ((longlong)pEVar3 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >> 3
         & uVar5)) {
-      *param_1 = *pEVar3;
-      param_1 = pEVar3;
+      *emptySlot = *pEVar3;
+      emptySlot = pEVar3;
     }
     pEVar2 = (this->m_index).m_entries;
     uVar9 = (ulonglong)(this->m_index).m_hashMod;
@@ -1173,7 +1171,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
     pEVar3 = pEVar2 + uVar5;
     iVar1 = pEVar2[uVar5].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -1184,70 +1182,70 @@ Iterator __thiscall
 hkHashMap<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>::
 findOrInsertKey<unsigned___int64>
           (hkHashMap<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>
-           *this,ulong64 *param_1,IdPlusRefCount *param_2)
+           *this,ulong64 *key,IdPlusRefCount *def)
 
 {
   IdPlusRefCount IVar1;
   longlong lVar2;
-  hkMemoryAllocator *phVar3;
-  ulonglong uVar4;
-  IdPlusRefCount *pIVar5;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
-  uint *puVar9;
-  uint uVar10;
+  hkMemoryAllocator *mem;
+  ulonglong uVar3;
+  IdPlusRefCount *pIVar4;
+  int iVar5;
+  uint uVar6;
+  longlong lVar7;
+  uint *puVar8;
+  uint uVar9;
   IdPlusRefCount *in_R9;
-  uint uVar11;
+  uint uVar10;
   
-  uVar11 = *(uint *)&this->field_0x18;
-  iVar6 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar11 * 2) < iVar6 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
-    uVar11 = *(uint *)&this->field_0x18;
+  uVar10 = *(uint *)&this->field_0x18;
+  iVar5 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar10 * 2) < iVar5 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar5);
+    uVar10 = *(uint *)&this->field_0x18;
   }
-  IVar1 = *param_2;
-  uVar10 = IVar1.m_id * -0x61c8864f;
-  uVar7 = IVar1.m_refCount * -0x61c8864f;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 |
-           IVar1.m_id * -0x4f000000;
-  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
+  IVar1 = *def;
+  uVar9 = IVar1.m_id * -0x61c8864f;
+  uVar6 = IVar1.m_refCount * -0x61c8864f;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | IVar1.m_id * -0x4f000000
+  ;
+  uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
           IVar1.m_refCount * -0x4f000000;
-  uVar7 = (uVar10 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar10 ^ uVar7;
+  uVar6 = (uVar9 >> 2) + 0x9e3779b9 + uVar6 * 0x40 + uVar9 ^ uVar6;
   lVar2 = *(longlong *)&this->field_0x10;
-  uVar4 = (ulonglong)(uVar7 & uVar11);
-  puVar9 = (uint *)(lVar2 + uVar4 * 8);
-  iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
-  if (-1 < iVar6) {
+  uVar3 = (ulonglong)(uVar6 & uVar10);
+  puVar8 = (uint *)(lVar2 + uVar3 * 8);
+  iVar5 = *(int *)(lVar2 + 4 + uVar3 * 8);
+  if (-1 < iVar5) {
     do {
-      lVar8 = (longlong)puVar9 - lVar2 >> 3;
-      if (*(IdPlusRefCount *)(*(longlong *)this + (longlong)iVar6 * 0x10) == IVar1) {
-        *(int *)param_1 = iVar6;
+      lVar7 = (longlong)puVar8 - lVar2 >> 3;
+      if (*(IdPlusRefCount *)(*(longlong *)this + (longlong)iVar5 * 0x10) == IVar1) {
+        *(int *)key = iVar5;
         goto LAB_142f30d89;
       }
-      uVar4 = (longlong)*(int *)&this->field_0x18 & lVar8 + 1U;
-      iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
-      puVar9 = (uint *)(lVar2 + uVar4 * 8);
-    } while (-1 < iVar6);
+      uVar3 = (longlong)*(int *)&this->field_0x18 & lVar7 + 1U;
+      iVar5 = *(int *)(lVar2 + 4 + uVar3 * 8);
+      puVar8 = (uint *)(lVar2 + uVar3 * 8);
+    } while (-1 < iVar5);
   }
-  uVar11 = *(uint *)&this->field_0x8;
-  *puVar9 = uVar7;
-  puVar9[1] = uVar11;
-  phVar3 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&this->field_0x8;
-  if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,0x10);
-    uVar7 = *(uint *)&this->field_0x8;
+  uVar10 = *(uint *)&this->field_0x8;
+  *puVar8 = uVar6;
+  puVar8[1] = uVar10;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&this->field_0x8;
+  if (uVar6 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar6 = *(uint *)&this->field_0x8;
   }
-  pIVar5 = (IdPlusRefCount *)((longlong)(int)uVar7 * 0x10 + *(longlong *)this);
-  *(uint *)param_1 = uVar11;
-  *(uint *)&this->field_0x8 = uVar7 + 1;
-  *pIVar5 = *param_2;
-  pIVar5[1] = *in_R9;
-  lVar8 = (longlong)puVar9 - *(longlong *)&this->field_0x10 >> 3;
+  pIVar4 = (IdPlusRefCount *)((longlong)(int)uVar6 * 0x10 + *(longlong *)this);
+  *(uint *)key = uVar10;
+  *(uint *)&this->field_0x8 = uVar6 + 1;
+  *pIVar4 = *def;
+  pIVar4[1] = *in_R9;
+  lVar7 = (longlong)puVar8 - *(longlong *)&this->field_0x10 >> 3;
 LAB_142f30d89:
-  *(int *)((longlong)param_1 + 4) = (int)lVar8;
-  return (Iterator)param_1;
+  *(int *)((longlong)key + 4) = (int)lVar7;
+  return (Iterator)key;
 }
 
 
@@ -1257,21 +1255,22 @@ LAB_142f30d89:
 
 hknpShape * __cdecl
 `anonymous_namespace'::defaultGetBodyShapeFunc
-          (hknpShapeViewer *param_1,hknpWorld *param_2,hknpBody *param_3)
+          (hknpShapeViewer *shapeViewer,hknpWorld *world,hknpBody *body)
 
 {
-  if ((param_1->m_options).m_levelOfDetail.m_maximum != false) {
-    return param_3->m_lodVariantTable[param_3->m_lodTypeToVariant[0].m_data & 7];
+  if ((shapeViewer->m_options).m_levelOfDetail.m_maximum != false) {
+    return body->m_lodVariantTable[body->m_lodTypeToVariant[0].m_data & 7];
   }
-  if ((param_1->m_options).m_levelOfDetail.m_high != false) {
-    return param_3->m_lodVariantTable[param_3->m_lodTypeToVariant[1].m_data & 7];
+  if ((shapeViewer->m_options).m_levelOfDetail.m_high != false) {
+    return body->m_lodVariantTable[body->m_lodTypeToVariant[1].m_data & 7];
   }
-  if ((param_1->m_options).m_levelOfDetail.m_default != false) {
-    return param_3->m_lodVariantTable[param_3->m_lodTypeToVariant[2].m_data & 7];
+  if ((shapeViewer->m_options).m_levelOfDetail.m_default != false) {
+    return body->m_lodVariantTable[body->m_lodTypeToVariant[2].m_data & 7];
   }
-  return param_3->m_lodVariantTable
-         [*(byte *)((0x94 - (ulonglong)((param_1->m_options).m_levelOfDetail.m_simplified != false))
-                   + (longlong)param_3) & 7];
+  return body->m_lodVariantTable
+         [*(byte *)((0x94 - (ulonglong)
+                            ((shapeViewer->m_options).m_levelOfDetail.m_simplified != false)) +
+                   (longlong)body) & 7];
 }
 
 
@@ -1282,8 +1281,8 @@ hknpShape * __cdecl
 Slot * __thiscall
 hkSignal1<hknpProcessContext_&>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpProcessContext_&)>
-          (hkSignal1<hknpProcessContext_&> *this,hknpMultithreadedShapeViewerEx *param_1,
-          pmf_c86b376f *param_2,char *param_3)
+          (hkSignal1<hknpProcessContext_&> *this,hknpMultithreadedShapeViewerEx *object,
+          pmf_c86b376f *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1297,11 +1296,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal1<hknpProcessContext_&>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpProcessContext_&>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1324,7 +1323,7 @@ Slot * __thiscall
 hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
           (hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
-           *this,hknpMultithreadedShapeViewerEx *param_1,pmf_501f45d6 *param_2,char *param_3)
+           *this,hknpMultithreadedShapeViewerEx *object,pmf_501f45d6 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1338,11 +1337,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
              )((ulonglong)*this & 3);
     *this = (hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
@@ -1367,8 +1366,8 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-          (hkSignal2<hknpWorld_*,hkVector4f_const_&> *this,hknpMultithreadedShapeViewerEx *param_1,
-          pmf_466d19e0 *param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hkVector4f_const_&> *this,hknpMultithreadedShapeViewerEx *object,
+          pmf_466d19e0 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1382,11 +1381,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hkVector4f_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hkVector4f_const_&>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1409,7 +1408,7 @@ Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
           (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_4d5594dd *param_2,char *param_3)
+          hknpMultithreadedShapeViewerEx *object,pmf_4d5594dd *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1423,11 +1422,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1449,8 +1448,8 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-          (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_61d8928b *param_2,char *param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *this,hknpMultithreadedShapeViewerEx *object
+          ,pmf_61d8928b *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1464,11 +1463,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1490,8 +1489,8 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hknpBodyId>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-          (hkSignal2<hknpWorld_*,hknpBodyId> *this,hknpMultithreadedShapeViewerEx *param_1,
-          pmf_5d05195f *param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hknpBodyId> *this,hknpMultithreadedShapeViewerEx *object,
+          pmf_5d05195f *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1505,11 +1504,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hknpBodyId>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hknpBodyId>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1532,7 +1531,7 @@ Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
           (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_c62f6a32 *param_2,char *param_3)
+          hknpMultithreadedShapeViewerEx *object,pmf_c62f6a32 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1546,11 +1545,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>)
             ((ulonglong)*this | (ulonglong)pSVar4);
@@ -1574,7 +1573,7 @@ Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
           (hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_72ef9cbb *param_2,char *param_3)
+          hknpMultithreadedShapeViewerEx *object,pmf_72ef9cbb *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1588,11 +1587,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>)((ulonglong)*this | (ulonglong)pSVar4)
     ;
@@ -1616,7 +1615,7 @@ Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
           (hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_e8f1655f *param_2,char *param_3)
+          hknpMultithreadedShapeViewerEx *object,pmf_e8f1655f *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1630,11 +1629,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1656,7 +1655,7 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
 subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-          (void *this,hknpMultithreadedShapeViewerEx *param_1,pmf_9ff4044e *param_2,char *param_3)
+          (void *this,hknpMultithreadedShapeViewerEx *object,pmf_9ff4044e *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1670,11 +1669,11 @@ subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeVie
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = *(ulonglong *)this & 0xfffffffffffffffc;
-    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpMultithreadedShapeViewerEx **)&pSVar4->field_0x10 = object;
     *(ulonglong *)this = *(ulonglong *)this & 3;
     *(ulonglong *)this = *(ulonglong *)this | (ulonglong)pSVar4;
     *(undefined ***)pSVar4 =
@@ -1695,7 +1694,7 @@ int __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::
 _findEmptyPositionInternal
           (hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-           *this,hkMemoryAllocator *param_1,DisplayGroupKey *param_2,uint *param_3)
+           *this,hkMemoryAllocator *alloc,DisplayGroupKey *key,uint *wasNewKeyOut)
 
 {
   Pair *pPVar1;
@@ -1704,17 +1703,17 @@ _findEmptyPositionInternal
   ulonglong uVar3;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
+  *wasNewKeyOut = 1;
   pPVar1 = this->m_elem;
-  uVar2 = ((uint)param_2->m_static + *(int *)&param_2->m_shape) * -0x61c8864f & this->m_hashMod;
+  uVar2 = ((uint)key->m_static + *(int *)&key->m_shape) * -0x61c8864f & this->m_hashMod;
   uVar3 = (ulonglong)uVar2;
   if (pPVar1[uVar3].key.m_shape != (hknpShape *)0x0) {
     do {
-      if ((pPVar1[uVar3].key.m_shape == param_2->m_shape) &&
-         (pPVar1[uVar3].key.m_static == param_2->m_static)) {
-        *param_3 = 0;
+      if ((pPVar1[uVar3].key.m_shape == key->m_shape) &&
+         (pPVar1[uVar3].key.m_static == key->m_static)) {
+        *wasNewKeyOut = 0;
         return (int)uVar3;
       }
       uVar2 = (int)uVar3 + 1U & this->m_hashMod;
@@ -1732,13 +1731,13 @@ hkBool __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 unsubscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
           (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_4d5594dd *param_2)
+          hknpMultithreadedShapeViewerEx *object,pmf_4d5594dd *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -1748,13 +1747,13 @@ hkBool __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 unsubscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
           (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *this,
-          hknpMultithreadedShapeViewerEx *param_1,pmf_c62f6a32 *param_2)
+          hknpMultithreadedShapeViewerEx *object,pmf_c62f6a32 *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -1764,8 +1763,8 @@ unsubscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeV
 
 void __thiscall
 hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::fire
-          (hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *this,
-          hknpProcessContext *param_1,hknpWorld *param_2,hknpBodyId param_3)
+          (hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *this,hknpProcessContext *p0
+          ,hknpWorld *p1,hknpBodyId p2)
 
 {
   hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> hVar1;
@@ -1786,7 +1785,7 @@ hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::fire
       phVar6 = (hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3.m_serialAndIndex);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2.m_serialAndIndex);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1816,10 +1815,10 @@ int __thiscall hknpShapeViewer::getProcessTag(hknpShapeViewer *this)
 
 // 142F35030  isValid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.cpp:160)
 
-uint __cdecl _anon_085C9B12::DisplayGroupKey::MapOps::isValid(DisplayGroupKey *param_1)
+uint __cdecl _anon_085C9B12::DisplayGroupKey::MapOps::isValid(DisplayGroupKey *key)
 
 {
-  return (uint)(param_1->m_shape != (hknpShape *)0x0);
+  return (uint)(key->m_shape != (hknpShape *)0x0);
 }
 
 
@@ -1845,7 +1844,7 @@ hkReflect::Detail::AutoCast::operator<hknpShapeViewer::Options>_hknpShapeViewer:
 uint __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::insert
           (hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-           *this,hkMemoryAllocator *param_1,DisplayGroupKey *param_2,int *param_3)
+           *this,hkMemoryAllocator *alloc,DisplayGroupKey *key,int *val)
 
 {
   Pair *pPVar1;
@@ -1855,18 +1854,18 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
   Pair *pPVar5;
   uint local_res8 [2];
   
-  iVar4 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
+  iVar4 = _findEmptyPositionInternal(this,alloc,key,local_res8);
   pPVar5 = this->m_elem;
   pPVar1 = pPVar5 + iVar4;
   if (pPVar1 != (Pair *)0x0) {
-    bVar2 = param_2->m_static;
-    uVar3 = *(undefined7 *)&param_2->field_0x9;
-    (pPVar1->key).m_shape = param_2->m_shape;
+    bVar2 = key->m_static;
+    uVar3 = *(undefined7 *)&key->field_0x9;
+    (pPVar1->key).m_shape = key->m_shape;
     (pPVar1->key).m_static = bVar2;
     *(undefined7 *)&(pPVar1->key).field_0x9 = uVar3;
     pPVar5 = this->m_elem;
   }
-  pPVar5[iVar4].val = *param_3;
+  pPVar5[iVar4].val = *val;
   return local_res8[0];
 }
 
@@ -1877,7 +1876,7 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
 
 WorldData * __thiscall
 hknpMultiThreadedShapeViewer::WorldData::WorldData
-          (WorldData *this,hknpWorld *param_1,hknpProcessContext *param_2)
+          (WorldData *this,hknpWorld *world,hknpProcessContext *context)
 
 {
   int iVar1;
@@ -1887,13 +1886,13 @@ hknpMultiThreadedShapeViewer::WorldData::WorldData
   ulonglong local_res8;
   
   uVar3 = 0;
-  this->m_world = param_1;
-  iVar1 = *(int *)&(param_2->m_worlds).field_0x8;
+  this->m_world = world;
+  iVar1 = *(int *)&(context->m_worlds).field_0x8;
   if (0 < iVar1) {
-    plVar2 = *(longlong **)&param_2->m_worlds;
+    plVar2 = *(longlong **)&context->m_worlds;
     uVar4 = uVar3;
     do {
-      if ((hknpWorld *)*plVar2 == param_1) {
+      if ((hknpWorld *)*plVar2 == world) {
         (this->m_worldId).m_value =
              (hkPackInt<4>)(((uint)uVar4 ^ (uint)local_res8) & 0xf ^ local_res8);
         goto LAB_142f3197a;
@@ -1926,7 +1925,7 @@ LAB_142f3197a:
 Dummy * __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::findKey
           (hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-           *this,DisplayGroupKey *param_1)
+           *this,DisplayGroupKey *key)
 
 {
   uint uVar1;
@@ -1937,12 +1936,12 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
     pPVar2 = this->m_elem;
-    uVar3 = ((uint)param_1->m_static + *(int *)&param_1->m_shape) * -0x61c8864f & uVar1;
+    uVar3 = ((uint)key->m_static + *(int *)&key->m_shape) * -0x61c8864f & uVar1;
     uVar4 = (ulonglong)uVar3;
     if (pPVar2[uVar4].key.m_shape != (hknpShape *)0x0) {
       do {
-        if ((pPVar2[uVar4].key.m_shape == param_1->m_shape) &&
-           (pPVar2[uVar4].key.m_static == param_1->m_static)) {
+        if ((pPVar2[uVar4].key.m_shape == key->m_shape) &&
+           (pPVar2[uVar4].key.m_static == key->m_static)) {
           return (Dummy *)(ulonglong)uVar3;
         }
         uVar3 = (int)uVar4 + 1U & uVar1;
@@ -1962,7 +1961,7 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
 void __cdecl
 hkAlgorithm::
 explicitStackQuickSort<_anonymous_namespace_::BodySortData,hkAlgorithm::less<_anonymous_namespace_::BodySortData>_>
-          (BodySortData *param_1,int param_2,less<_anonymous_namespace_::BodySortData> param_3)
+          (BodySortData *base,int numMem,less<_anonymous_namespace_::BodySortData> cmpLess)
 
 {
   hknpShape *phVar1;
@@ -1988,11 +1987,11 @@ explicitStackQuickSort<_anonymous_namespace_::BodySortData,hkAlgorithm::less<_an
   BodySortData *local_238 [64];
   ulonglong local_38;
   
-  if (1 < param_2) {
+  if (1 < numMem) {
     local_38 = __security_cookie ^ (ulonglong)local_458;
-    local_438[0] = param_1;
+    local_438[0] = base;
     lVar13 = 0;
-    local_238[0] = param_1 + (param_2 + -1);
+    local_238[0] = base + (numMem + -1);
     do {
       pBVar12 = local_438[lVar13];
       pBVar14 = local_238[lVar13];
@@ -2085,7 +2084,7 @@ LAB_142f30817:
 
 void __cdecl
 hkAlgorithm::explicitStackQuickSort<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>
-          (hknpBodyId *param_1,int param_2,less<hknpBodyId> param_3)
+          (hknpBodyId *base,int numMem,less<hknpBodyId> cmpLess)
 
 {
   uint uVar1;
@@ -2101,11 +2100,11 @@ hkAlgorithm::explicitStackQuickSort<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>
   hknpBodyId *local_238 [64];
   ulonglong local_38;
   
-  if (1 < param_2) {
+  if (1 < numMem) {
     local_38 = __security_cookie ^ (ulonglong)local_438;
     lVar5 = 0;
-    local_438[0] = param_1;
-    local_238[0] = param_1 + (param_2 + -1);
+    local_438[0] = base;
+    local_238[0] = base + (numMem + -1);
     do {
       phVar9 = local_238[lVar5];
       phVar7 = local_438[lVar5];
@@ -2168,13 +2167,13 @@ LAB_142f30aa8:
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<8>,hkPack::hkPackInt<24>_>
-          (hkPackInt<4> *param_1,hkPackInt<8> *param_2,hkPackInt<24> *param_3)
+          (hkPackInt<4> *head,hkPackInt<8> *<tail_0>,hkPackInt<24> *<tail_1>)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<24>_>(param_2,param_3);
-  return uVar1 + (param_1->m_value << 0x20);
+  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<24>_>(<tail_0>,<tail_1>);
+  return uVar1 + (head->m_value << 0x20);
 }
 
 
@@ -2182,25 +2181,25 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<8>,hkPack::
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<24>_>
-          (hkPackInt<8> *param_1,hkPackInt<24> *param_2)
+          (hkPackInt<8> *head,hkPackInt<24> *<tail_0>)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<24>_>(param_2);
-  return uVar1 + (ulonglong)param_1->m_value * 0x1000000;
+  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<24>_>(<tail_0>);
+  return uVar1 + (ulonglong)head->m_value * 0x1000000;
 }
 
 
 // 142F30600  Pack<unsigned___int64,hkPack::hkPackInt<24>_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
-ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<24>_>(hkPackInt<24> *param_1)
+ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<24>_>(hkPackInt<24> *head)
 
 {
   ulong64 uVar1;
   
   uVar1 = Pack<unsigned___int64>();
-  return uVar1 + (*(uint *)param_1 & 0xffffff);
+  return uVar1 + (*(uint *)head & 0xffffff);
 }
 
 
@@ -2208,8 +2207,8 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<24>_>(hkPackInt<
 
 uint __thiscall
 hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::getOrCreateIdInternal
-          (hkObjectIdRegistry<unsigned___int64,unsigned_int,1> *this,ulong64 *param_1,uint *param_2,
-          uint param_3)
+          (hkObjectIdRegistry<unsigned___int64,unsigned_int,1> *this,ulong64 *key,
+          uint *wasIdCreatedOut,uint initRefCount)
 
 {
   uint *puVar1;
@@ -2227,19 +2226,19 @@ hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::getOrCreateIdInternal
   }
   hkHashMap<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>::
   findOrInsertKey<unsigned___int64>
-            (&this->m_keyToIdMap,(ulong64 *)local_res18,(IdPlusRefCount *)param_1);
+            (&this->m_keyToIdMap,(ulong64 *)local_res18,(IdPlusRefCount *)key);
   puVar1 = (uint *)(*(longlong *)&this->m_keyToIdMap + 8 + (longlong)local_res18[0] * 0x10);
   uVar2 = *puVar1;
-  *param_2 = (uint)(uVar2 == uVar4);
+  *wasIdCreatedOut = (uint)(uVar2 == uVar4);
   if (uVar2 == uVar4) {
     iVar3 = *(int *)&(this->m_idPool).field_0x8;
     if (iVar3 == 0) {
       this->m_nextId = this->m_nextId + 1;
-      puVar1[1] = param_3;
+      puVar1[1] = initRefCount;
     }
     else {
       *(int *)&(this->m_idPool).field_0x8 = iVar3 + -1;
-      puVar1[1] = param_3;
+      puVar1[1] = initRefCount;
     }
   }
   else {
@@ -2254,20 +2253,20 @@ hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::getOrCreateIdInternal
 hkResult __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::get
           (hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-           *this,DisplayGroupKey *param_1,int *param_2)
+           *this,DisplayGroupKey *key,int *out)
 
 {
   Dummy *pDVar1;
   int *in_R9;
   
-  pDVar1 = findKey(this,(DisplayGroupKey *)param_2);
+  pDVar1 = findKey(this,(DisplayGroupKey *)out);
   if ((int)pDVar1 <= this->m_hashMod) {
-    *(undefined4 *)&param_1->m_shape = 0;
+    *(undefined4 *)&key->m_shape = 0;
     *in_R9 = this->m_elem[(int)pDVar1].val;
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)&param_1->m_shape = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->m_shape = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2276,13 +2275,13 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
 void __cdecl
 hkPack::
 Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (ulong64 *param_1,uchar *param_2,hkPackInt<4> *param_3,hkPackInt<1> *param_4,
-          hkPackInt<7> *param_5,hkPackInt<8> *param_6,hkPackInt<18> *param_7)
+          (ulong64 *pack,uchar *head,hkPackInt<4> *<tail_0>,hkPackInt<1> *<tail_1>,
+          hkPackInt<7> *<tail_2>,hkPackInt<8> *<tail_3>,hkPackInt<18> *<tail_4>)
 
 {
-  *param_2 = (uchar)(*param_1 >> 0x26);
+  *head = (uchar)(*pack >> 0x26);
   Unpack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-            (param_1,param_3,param_4,param_5,param_6,param_7);
+            (pack,<tail_0>,<tail_1>,<tail_2>,<tail_3>,<tail_4>);
   return;
 }
 
@@ -2292,15 +2291,15 @@ Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,
 void __cdecl
 hkPack::
 Unpack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (ulong64 *param_1,hkPackInt<1> *param_2,hkPackInt<7> *param_3,hkPackInt<8> *param_4,
-          hkPackInt<18> *param_5)
+          (ulong64 *pack,hkPackInt<1> *head,hkPackInt<7> *<tail_0>,hkPackInt<8> *<tail_1>,
+          hkPackInt<18> *<tail_2>)
 
 {
   undefined8 local_res8;
   
-  *param_2 = (hkPackInt<1>)(((uint)(*param_1 >> 0x21) ^ (uint)local_res8) & 1 ^ local_res8);
+  *head = (hkPackInt<1>)(((uint)(*pack >> 0x21) ^ (uint)local_res8) & 1 ^ local_res8);
   Unpack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-            (param_1,param_3,param_4,param_5);
+            (pack,<tail_0>,<tail_1>,<tail_2>);
   return;
 }
 
@@ -2310,15 +2309,15 @@ Unpack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPack
 void __cdecl
 hkPack::
 Unpack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (ulong64 *param_1,hkPackInt<4> *param_2,hkPackInt<1> *param_3,hkPackInt<7> *param_4,
-          hkPackInt<8> *param_5,hkPackInt<18> *param_6)
+          (ulong64 *pack,hkPackInt<4> *head,hkPackInt<1> *<tail_0>,hkPackInt<7> *<tail_1>,
+          hkPackInt<8> *<tail_2>,hkPackInt<18> *<tail_3>)
 
 {
   undefined8 local_res8;
   
-  *param_2 = (hkPackInt<4>)(((uint)(*param_1 >> 0x22) ^ (uint)local_res8) & 0xf ^ local_res8);
+  *head = (hkPackInt<4>)(((uint)(*pack >> 0x22) ^ (uint)local_res8) & 0xf ^ local_res8);
   Unpack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-            (param_1,param_3,param_4,param_5,param_6);
+            (pack,<tail_0>,<tail_1>,<tail_2>,<tail_3>);
   return;
 }
 
@@ -2327,13 +2326,13 @@ Unpack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPack
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (ulong64 *param_1,hkPackInt<7> *param_2,hkPackInt<8> *param_3,hkPackInt<18> *param_4)
+          (ulong64 *pack,hkPackInt<7> *head,hkPackInt<8> *<tail_0>,hkPackInt<18> *<tail_1>)
 
 {
   undefined8 local_res8;
   
-  *param_2 = (hkPackInt<7>)(((uint)(*param_1 >> 0x1a) ^ (uint)local_res8) & 0x7f ^ local_res8);
-  Unpack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>(param_1,param_3,param_4);
+  *head = (hkPackInt<7>)(((uint)(*pack >> 0x1a) ^ (uint)local_res8) & 0x7f ^ local_res8);
+  Unpack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>(pack,<tail_0>,<tail_1>);
   return;
 }
 
@@ -2342,13 +2341,13 @@ hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (ulong64 *param_1,hkPackInt<8> *param_2,hkPackInt<18> *param_3)
+          (ulong64 *pack,hkPackInt<8> *head,hkPackInt<18> *<tail_0>)
 
 {
   undefined8 local_res8;
   
-  *param_2 = (hkPackInt<8>)((byte)((byte)((uint)*param_1 >> 0x12) ^ (byte)local_res8) ^ local_res8);
-  Unpack<unsigned___int64,hkPack::hkPackInt<18>_>(param_1,param_3);
+  *head = (hkPackInt<8>)((byte)((byte)((uint)*pack >> 0x12) ^ (byte)local_res8) ^ local_res8);
+  Unpack<unsigned___int64,hkPack::hkPackInt<18>_>(pack,<tail_0>);
   return;
 }
 
@@ -2356,12 +2355,12 @@ hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
 // 142F30770  Unpack<unsigned___int64,hkPack::hkPackInt<18>_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:283)
 
 void __cdecl
-hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<18>_>(ulong64 *param_1,hkPackInt<18> *param_2)
+hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<18>_>(ulong64 *pack,hkPackInt<18> *head)
 
 {
   undefined8 local_res8;
   
-  *param_2 = (hkPackInt<18>)(((uint)*param_1 ^ (uint)local_res8) & 0x3ffff ^ local_res8);
+  *head = (hkPackInt<18>)(((uint)*pack ^ (uint)local_res8) & 0x3ffff ^ local_res8);
   return;
 }
 
@@ -2370,7 +2369,8 @@ hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<18>_>(ulong64 *param_1,hkPackI
 
 uint __thiscall
 hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::freeId
-          (hkObjectIdRegistry<unsigned___int64,unsigned_int,1> *this,ulong64 *param_1,uint *param_2)
+          (hkObjectIdRegistry<unsigned___int64,unsigned_int,1> *this,ulong64 *key,
+          uint *wasIdFreedOut)
 
 {
   undefined1 *puVar1;
@@ -2380,53 +2380,53 @@ hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::freeId
   longlong lVar5;
   longlong lVar6;
   Entry *pEVar7;
-  hkMemoryAllocator *phVar8;
-  uint uVar9;
-  longlong lVar10;
+  hkMemoryAllocator *mem;
+  uint uVar8;
+  longlong lVar9;
   
   pEVar7 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
            ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
-                         *)&this->m_keyToIdMap,param_1);
+                         *)&this->m_keyToIdMap,key);
   if (pEVar7 != (Entry *)0x0) {
     lVar5 = *(longlong *)&(this->m_keyToIdMap).field_0x10;
     iVar3 = pEVar7->idx;
     if (-1 < iVar3) {
       lVar6 = *(longlong *)&this->m_keyToIdMap;
-      lVar10 = (longlong)iVar3 * 0x10;
-      piVar2 = (int *)(lVar10 + 0xc + lVar6);
+      lVar9 = (longlong)iVar3 * 0x10;
+      piVar2 = (int *)(lVar9 + 0xc + lVar6);
       *piVar2 = *piVar2 + -1;
       if (*piVar2 == 0) {
-        uVar4 = *(uint *)(lVar10 + 8 + lVar6);
-        phVar8 = hkMemHeapAllocator();
-        uVar9 = *(uint *)&(this->m_idPool).field_0x8;
-        if (uVar9 == (*(uint *)&(this->m_idPool).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar8,&this->m_idPool,4);
-          uVar9 = *(uint *)&(this->m_idPool).field_0x8;
+        uVar4 = *(uint *)(lVar9 + 8 + lVar6);
+        mem = hkMemHeapAllocator();
+        uVar8 = *(uint *)&(this->m_idPool).field_0x8;
+        if (uVar8 == (*(uint *)&(this->m_idPool).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,&this->m_idPool,4);
+          uVar8 = *(uint *)&(this->m_idPool).field_0x8;
         }
-        *(uint *)(*(longlong *)&this->m_idPool + (longlong)(int)uVar9 * 4) = uVar4;
+        *(uint *)(*(longlong *)&this->m_idPool + (longlong)(int)uVar8 * 4) = uVar4;
         puVar1 = &(this->m_idPool).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
-        uVar9 = (uint)((longlong)pEVar7 - lVar5 >> 3);
-        if ((*(uint *)&(this->m_keyToIdMap).field_0x18 < uVar9) ||
+        uVar8 = (uint)((longlong)pEVar7 - lVar5 >> 3);
+        if ((*(uint *)&(this->m_keyToIdMap).field_0x18 < uVar8) ||
            (lVar5 = *(longlong *)&(this->m_keyToIdMap).field_0x10,
-           pEVar7 = (Entry *)(lVar5 + (longlong)(int)uVar9 * 8),
-           *(int *)(lVar5 + 4 + (longlong)(int)uVar9 * 8) != iVar3)) {
+           pEVar7 = (Entry *)(lVar5 + (longlong)(int)uVar8 * 8),
+           *(int *)(lVar5 + 4 + (longlong)(int)uVar8 * 8) != iVar3)) {
           pEVar7 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
                    ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
                                  *)&this->m_keyToIdMap,
-                                (ulong64 *)(*(longlong *)&this->m_keyToIdMap + lVar10));
+                                (ulong64 *)(*(longlong *)&this->m_keyToIdMap + lVar9));
         }
         hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
         ::_remove((hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::IdPlusRefCount>_>
                    *)&this->m_keyToIdMap,pEVar7);
-        *param_2 = 1;
+        *wasIdFreedOut = 1;
         return uVar4;
       }
-      *param_2 = 0;
-      return *(uint *)(lVar10 + 8 + lVar6);
+      *wasIdFreedOut = 0;
+      return *(uint *)(lVar9 + 8 + lVar6);
     }
   }
-  *param_2 = 0;
+  *wasIdFreedOut = 0;
   return 0;
 }
 
@@ -2435,7 +2435,7 @@ hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::freeId
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::removeDisplayIds
-          (hknpMultithreadedShapeViewerEx *this,hkArrayView<unsigned___int64> *param_1)
+          (hknpMultithreadedShapeViewerEx *this,hkArrayView<unsigned___int64> *displayIdsToRemove)
 
 {
   longlong *plVar1;
@@ -2444,25 +2444,26 @@ hknpMultithreadedShapeViewerEx::removeDisplayIds
   longlong lVar4;
   undefined1 local_res10 [8];
   
-  puVar2 = param_1->m_begin;
-  if (puVar2 != param_1->m_end) {
+  puVar2 = displayIdsToRemove->m_begin;
+  if (puVar2 != displayIdsToRemove->m_end) {
     if ((*(longlong *)&this->field_0x30 != 0) &&
-       (iVar3 = 0, 0 < (int)((longlong)param_1->m_end - (longlong)puVar2 >> 3))) {
+       (iVar3 = 0, 0 < (int)((longlong)displayIdsToRemove->m_end - (longlong)puVar2 >> 3))) {
       lVar4 = 0;
       do {
         (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
                   (*(longlong **)&this->field_0x30,local_res10,
                    *(undefined8 *)(lVar4 + (longlong)puVar2));
-        puVar2 = param_1->m_begin;
+        puVar2 = displayIdsToRemove->m_begin;
         lVar4 = lVar4 + 8;
         iVar3 = iVar3 + 1;
-      } while (iVar3 < (int)((longlong)param_1->m_end - (longlong)puVar2 >> 3));
+      } while (iVar3 < (int)((longlong)displayIdsToRemove->m_end - (longlong)puVar2 >> 3));
     }
     if (*(longlong *)&this->field_0x38 != 0) {
       hkServerObjectHandler::removeObjects
-                ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),param_1);
+                ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),displayIdsToRemove
+                );
       plVar1 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
-      (**(code **)(*plVar1 + 0x10))(plVar1,param_1,3);
+      (**(code **)(*plVar1 + 0x10))(plVar1,displayIdsToRemove,3);
     }
   }
   return;
@@ -2474,7 +2475,7 @@ hknpMultithreadedShapeViewerEx::removeDisplayIds
 void __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::remove
           (hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   hknpShape *phVar1;
@@ -2488,10 +2489,10 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
   ulonglong uVar7;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key.m_shape = (hknpShape *)0x0;
+  this->m_elem[(ulonglong)it & 0xffffffff].key.m_shape = (hknpShape *)0x0;
   uVar2 = this->m_hashMod;
   pPVar8 = this->m_elem;
-  uVar6 = uVar2 + (int)param_1 & uVar2;
+  uVar6 = uVar2 + (int)it & uVar2;
   uVar7 = (ulonglong)uVar6;
   phVar1 = pPVar8[uVar7].key.m_shape;
   while (phVar1 != (hknpShape *)0x0) {
@@ -2499,22 +2500,22 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
     uVar7 = (ulonglong)uVar6;
     phVar1 = pPVar8[uVar7].key.m_shape;
   }
-  pDVar5 = (Dummy *)(ulonglong)((int)param_1 + 1U & uVar2);
+  pDVar5 = (Dummy *)(ulonglong)((int)it + 1U & uVar2);
   uVar6 = uVar6 + 1 & uVar2;
   phVar1 = pPVar8[(longlong)pDVar5].key.m_shape;
   while (phVar1 != (hknpShape *)0x0) {
     uVar3 = ((uint)pPVar8[(longlong)pDVar5].key.m_static +
             *(int *)&pPVar8[(longlong)pDVar5].key.m_shape) * -0x61c8864f & uVar2;
     uVar4 = (uint)pDVar5;
-    uVar9 = (uint)param_1;
+    uVar9 = (uint)it;
     if ((((uVar4 < uVar6) || (uVar3 <= uVar9)) &&
         ((uVar9 <= uVar4 || ((uVar3 <= uVar9 && (uVar4 < uVar3)))))) &&
        ((uVar3 <= uVar9 || (uVar6 <= uVar3)))) {
-      hkMemUtil::memCpy(pPVar8 + ((ulonglong)param_1 & 0xffffffff),pPVar8 + (longlong)pDVar5,0x18);
+      hkMemUtil::memCpy(pPVar8 + ((ulonglong)it & 0xffffffff),pPVar8 + (longlong)pDVar5,0x18);
       this->m_elem[(longlong)pDVar5].key.m_shape = (hknpShape *)0x0;
       uVar2 = this->m_hashMod;
       pPVar8 = this->m_elem;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
     pDVar5 = (Dummy *)(ulonglong)(uVar4 + 1 & uVar2);
     phVar1 = pPVar8[(longlong)pDVar5].key.m_shape;
@@ -2529,8 +2530,8 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyMotionTypeChanged
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,Enum param_3,
-          Enum param_4)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId,
+          Enum oldMotionType,Enum newMotionType)
 
 {
   longlong *plVar1;
@@ -2539,7 +2540,8 @@ hknpMultithreadedShapeViewerEx::onBodyMotionTypeChanged
   int iVar4;
   ulonglong uVar5;
   
-  if (((param_4 == STATIC) || (param_3 == STATIC)) || (*(longlong *)&this->field_0xc0 != 0)) {
+  if (((newMotionType == STATIC) || (oldMotionType == STATIC)) ||
+     (*(longlong *)&this->field_0xc0 != 0)) {
                     /* WARNING: Could not recover jumptable at 0x000142f35658. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(*(longlong *)this + 0x60))();
@@ -2551,7 +2553,7 @@ hknpMultithreadedShapeViewerEx::onBodyMotionTypeChanged
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xd0 + uVar3 * 8);
       iVar4 = (int)uVar5;
-      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == param_1)) {
+      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == world)) {
         if (iVar4 == -1) {
           return;
         }
@@ -2559,12 +2561,12 @@ hknpMultithreadedShapeViewerEx::onBodyMotionTypeChanged
         if (lVar2 == 0) {
           return;
         }
-        if (*(int *)(lVar2 + 0x48) <= (int)(param_2.m_serialAndIndex & 0xffffff)) {
+        if (*(int *)(lVar2 + 0x48) <= (int)(bodyId.m_serialAndIndex & 0xffffff)) {
           return;
         }
         lVar2 = *(longlong *)
-                 (*(longlong *)(lVar2 + 0x40) + (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 8
-                 );
+                 (*(longlong *)(lVar2 + 0x40) + (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 8)
+        ;
         if (lVar2 == 0) {
           return;
         }
@@ -2584,20 +2586,20 @@ hknpMultithreadedShapeViewerEx::onBodyMotionTypeChanged
 hkResult __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::remove
           (hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-           *this,DisplayGroupKey *param_1)
+           *this,DisplayGroupKey *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   DisplayGroupKey *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    *(undefined4 *)&param_1->m_shape = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    *(undefined4 *)&key->m_shape = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)&param_1->m_shape = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->m_shape = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2605,8 +2607,7 @@ hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKe
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::addShapeToObjectHandler
-          (hknpMultithreadedShapeViewerEx *this,WorldId param_1,hknpBody *param_2,hknpShape *param_3
-          )
+          (hknpMultithreadedShapeViewerEx *this,WorldId worldId,hknpBody *body,hknpShape *shape)
 
 {
   longlong lVar1;
@@ -2624,18 +2625,18 @@ hknpMultithreadedShapeViewerEx::addShapeToObjectHandler
   Type local_60;
   Var local_50;
   
-  if (param_3 != (hknpShape *)0x0) {
+  if (shape != (hknpShape *)0x0) {
     phVar7 = (hkPackInt<8> *)
              (local_60.m_optional ^
              (byte)((byte)*(undefined4 *)&this->field_0x68 ^ (byte)local_60.m_optional));
-    local_78 = (hkPackInt<24>)param_3;
+    local_78 = (hkPackInt<24>)shape;
     local_60.m_optional = (ulong64)phVar7;
     uVar4 = hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::getOrCreateIdInternal
                       ((hkObjectIdRegistry<unsigned___int64,unsigned_int,1> *)&this->field_0x78,
                        (ulong64 *)&local_78,(uint *)&local_res20,1);
     local_78 = (hkPackInt<24>)
                ((ulonglong)local_78 ^ (ulonglong)((uVar4 ^ local_78._0_4_) & 0xffffff));
-    local_50.m_addr = (void *)param_1.m_value;
+    local_50.m_addr = (void *)worldId.m_value;
     bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpShape::typeData);
@@ -2644,7 +2645,7 @@ hknpMultithreadedShapeViewerEx::addShapeToObjectHandler
                       ((hkPackInt<4> *)&local_50,(hkPackInt<8> *)&local_60,&local_78);
     hVar8 = (hkPackInt<8>)(((ulonglong)bVar3 << 0x26) + uVar5);
     if (local_res20._0_4_ != 0) {
-      hkReflect::Var::Var<hknpShape_const_>(&local_50,param_3,(UnusedType)local_res20.m_value);
+      hkReflect::Var::Var<hknpShape_const_>(&local_50,shape,(UnusedType)local_res20.m_value);
       local_78 = (hkPackInt<24>)local_50.m_addr;
       pTStack_70 = local_50.m_type.m_type;
       local_68 = local_50.m_impl;
@@ -2668,8 +2669,8 @@ hknpMultithreadedShapeViewerEx::addShapeToObjectHandler
                   ((Impl *)((ulonglong)local_50.m_impl & 0xfffffffffffffffe));
       }
     }
-    local_res20._0_4_ = (param_2->m_id).m_serialAndIndex;
-    local_50.m_addr = (void *)param_1.m_value;
+    local_res20._0_4_ = (body->m_id).m_serialAndIndex;
+    local_50.m_addr = (void *)worldId.m_value;
     bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpVdbBody::typeData);
@@ -2692,7 +2693,7 @@ hknpMultithreadedShapeViewerEx::addShapeToObjectHandler
 hkResult __thiscall
 hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>::
 resizeTable(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-            *this,hkMemoryAllocator *param_1,int param_2)
+            *this,hkMemoryAllocator *alloc,int newcap)
 
 {
   Pair *pPVar1;
@@ -2703,25 +2704,25 @@ resizeTable(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::Di
   ulonglong uVar6;
   Pair *pPVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
-  int iVar9;
+  int iVar8;
   uint local_res8 [2];
   hkMemoryAllocator *local_res10;
   Pair *local_res18;
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   local_res20 = this->m_numElems;
   pPVar1 = this->m_elem;
   iVar2 = 8;
   if (8 < in_R9D) {
     iVar2 = in_R9D;
   }
-  iVar9 = this->m_hashMod + 1;
-  local_res10 = param_1;
+  iVar8 = this->m_hashMod + 1;
+  local_res10 = alloc;
   local_res18 = pPVar1;
-  pPVar3 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar2 * 0x18);
+  pPVar3 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar2 * 0x18);
   if (pPVar3 != (Pair *)0x0) {
     uVar6 = 0;
     this->m_elem = pPVar3;
@@ -2736,30 +2737,30 @@ resizeTable(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::Di
     }
     this->m_numElems = 0;
     this->m_hashMod = iVar2 + -1;
-    lVar5 = (longlong)iVar9;
+    lVar5 = (longlong)iVar8;
     pPVar3 = pPVar1;
     pPVar7 = pPVar1;
-    if (0 < iVar9) {
+    if (0 < iVar8) {
       do {
         if ((pPVar7->key).m_shape != (hknpShape *)0x0) {
-          iVar2 = _findEmptyPositionInternal(this,phVar8,&pPVar1[(int)uVar6].key,local_res8);
+          iVar2 = _findEmptyPositionInternal(this,alloc_00,&pPVar1[(int)uVar6].key,local_res8);
           hkMemUtil::memCpy(this->m_elem + iVar2,pPVar1 + (int)uVar6,0x18);
         }
         uVar6 = (ulonglong)((int)uVar6 + 1);
         lVar5 = lVar5 + -1;
         pPVar3 = local_res18;
         pPVar7 = pPVar7 + 1;
-        param_1 = local_res10;
+        alloc = local_res10;
       } while (lVar5 != 0);
     }
     if (-1 < local_res20) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar3,iVar9 * 0x18);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar3,iVar8 * 0x18);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -2767,8 +2768,7 @@ resizeTable(hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::Di
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::removeShapeFromObjectHandler
-          (hknpMultithreadedShapeViewerEx *this,WorldId param_1,hknpBody *param_2,hknpShape *param_3
-          )
+          (hknpMultithreadedShapeViewerEx *this,WorldId worldId,hknpBody *body,hknpShape *shape)
 
 {
   longlong lVar1;
@@ -2785,17 +2785,17 @@ hknpMultithreadedShapeViewerEx::removeShapeFromObjectHandler
   hkPackInt<4> local_30;
   undefined1 *local_28;
   
-  if (param_3 != (hknpShape *)0x0) {
+  if (shape != (hknpShape *)0x0) {
     local_38 = (hkPackInt<8>)
                ((ulonglong)local_38 ^
                (ulonglong)(byte)((byte)*(undefined4 *)&this->field_0x68 ^ local_38.m_value));
-    local_48 = (hkPackInt<24>)param_3;
+    local_48 = (hkPackInt<24>)shape;
     uVar4 = hkObjectIdRegistry<unsigned___int64,unsigned_int,1>::freeId
                       ((hkObjectIdRegistry<unsigned___int64,unsigned_int,1> *)&this->field_0x78,
                        (ulong64 *)&local_48,(uint *)&local_res20);
     local_48 = (hkPackInt<24>)
                ((ulonglong)local_48 ^ (ulonglong)((uVar4 ^ local_48._0_4_) & 0xffffff));
-    local_30 = param_1.m_value;
+    local_30 = worldId.m_value;
     bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpShape::typeData);
@@ -2810,8 +2810,8 @@ hknpMultithreadedShapeViewerEx::removeShapeFromObjectHandler
       local_res20 = hVar7;
       (**(code **)(*plVar6 + 0x28))(plVar6,&local_30);
     }
-    local_res20._0_4_ = (param_2->m_id).m_serialAndIndex;
-    local_30 = param_1.m_value;
+    local_res20._0_4_ = (body->m_id).m_serialAndIndex;
+    local_30 = worldId.m_value;
     bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpVdbBody::typeData);
@@ -2834,44 +2834,44 @@ hknpMultithreadedShapeViewerEx::removeShapeFromObjectHandler
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::addShapesToObjectHandler
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId *ids,int numIds)
 
 {
   int iVar1;
   longlong *plVar2;
-  WorldId WVar3;
+  WorldId worldId;
+  ulonglong uVar3;
+  hknpBody *body;
   ulonglong uVar4;
-  hknpBody *phVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
+  ulonglong uVar5;
   ulonglong local_res8;
   
-  uVar4 = 0;
+  uVar3 = 0;
   iVar1 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
   if (0 < iVar1) {
     plVar2 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
-    uVar6 = uVar4;
-    uVar7 = uVar4;
+    uVar4 = uVar3;
+    uVar5 = uVar3;
     do {
-      if ((hknpWorld *)*plVar2 == param_1) {
-        WVar3.m_value = (hkPackInt<4>)(((uint)uVar7 ^ (uint)local_res8) & 0xf ^ local_res8);
+      if ((hknpWorld *)*plVar2 == world) {
+        worldId.m_value = (hkPackInt<4>)(((uint)uVar5 ^ (uint)local_res8) & 0xf ^ local_res8);
         goto LAB_142f3393d;
       }
-      uVar7 = (ulonglong)((uint)uVar7 + 1);
-      uVar6 = uVar6 + 1;
-      plVar2 = plVar2 + 2;
-    } while ((longlong)uVar6 < (longlong)iVar1);
-  }
-  WVar3.m_value = (hkPackInt<4>)(local_res8 | 0xf);
-LAB_142f3393d:
-  if (0 < param_3) {
-    do {
-      phVar5 = (hknpBody *)
-               ((ulonglong)(param_2[uVar4].m_serialAndIndex & 0xffffff) * 0xb0 +
-               *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-      addShapeToObjectHandler(this,WVar3,phVar5,phVar5->m_shape);
+      uVar5 = (ulonglong)((uint)uVar5 + 1);
       uVar4 = uVar4 + 1;
-    } while ((longlong)uVar4 < (longlong)param_3);
+      plVar2 = plVar2 + 2;
+    } while ((longlong)uVar4 < (longlong)iVar1);
+  }
+  worldId.m_value = (hkPackInt<4>)(local_res8 | 0xf);
+LAB_142f3393d:
+  if (0 < numIds) {
+    do {
+      body = (hknpBody *)
+             ((ulonglong)(ids[uVar3].m_serialAndIndex & 0xffffff) * 0xb0 +
+             *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+      addShapeToObjectHandler(this,worldId,body,body->m_shape);
+      uVar3 = uVar3 + 1;
+    } while ((longlong)uVar3 < (longlong)numIds);
   }
   return;
 }
@@ -2883,7 +2883,7 @@ LAB_142f3393d:
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::removeShapesFromObjectHandler
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId *ids,int numIds)
 
 {
   int iVar1;
@@ -2916,7 +2916,7 @@ hknpMultithreadedShapeViewerEx::removeShapesFromObjectHandler
     uVar10 = uVar12;
     uVar11 = uVar12;
     do {
-      if ((hknpWorld *)*plVar6 == param_1) {
+      if ((hknpWorld *)*plVar6 == world) {
         hVar7 = (hkPackInt<8>)((ulonglong)(((uint)uVar11 ^ (uint)this) & 0xf) ^ (ulonglong)this);
         goto LAB_142f3a5c2;
       }
@@ -2929,10 +2929,10 @@ hknpMultithreadedShapeViewerEx::removeShapesFromObjectHandler
 LAB_142f3a5c2:
   hVar8 = local_90;
   hVar9 = local_88;
-  if (0 < param_3) {
+  if (0 < numIds) {
     do {
-      lVar13 = (ulonglong)(param_2[uVar12].m_serialAndIndex & 0xffffff) * 0xb0 +
-               *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
+      lVar13 = (ulonglong)(ids[uVar12].m_serialAndIndex & 0xffffff) * 0xb0 +
+               *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
       local_90 = *(hkPackInt<24> *)(lVar13 + 0x60);
       if (local_90 != (hkPackInt<24>)0x0) {
         hVar9 = (hkPackInt<8>)
@@ -2974,7 +2974,7 @@ LAB_142f3a5c2:
         (**(code **)(lVar2 + 0x20))(lVar13 + 0x28,((ulonglong)bVar3 << 0x26) + uVar5,&local_60);
       }
       uVar12 = uVar12 + 1;
-    } while ((longlong)uVar12 < (longlong)param_3);
+    } while ((longlong)uVar12 < (longlong)numIds);
   }
   return;
 }
@@ -2986,40 +2986,40 @@ LAB_142f3a5c2:
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::updateShapesInObjectHandler
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,
-          hkRefPtr<hknpShape_const_> *param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId id,
+          hkRefPtr<hknpShape_const_> *shape)
 
 {
   int iVar1;
   longlong *plVar2;
   ulonglong uVar3;
-  WorldId WVar4;
-  hknpBody *phVar5;
-  ulonglong uVar6;
+  WorldId worldId;
+  hknpBody *body;
+  ulonglong uVar4;
   ulonglong local_res8;
   
   uVar3 = 0;
   iVar1 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
   if (0 < iVar1) {
     plVar2 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
-    uVar6 = uVar3;
+    uVar4 = uVar3;
     do {
-      if ((hknpWorld *)*plVar2 == param_1) {
-        WVar4.m_value = (hkPackInt<4>)(((uint)uVar3 ^ (uint)local_res8) & 0xf ^ local_res8);
+      if ((hknpWorld *)*plVar2 == world) {
+        worldId.m_value = (hkPackInt<4>)(((uint)uVar3 ^ (uint)local_res8) & 0xf ^ local_res8);
         goto LAB_142f3cbe7;
       }
       uVar3 = (ulonglong)((uint)uVar3 + 1);
-      uVar6 = uVar6 + 1;
+      uVar4 = uVar4 + 1;
       plVar2 = plVar2 + 2;
-    } while ((longlong)uVar6 < (longlong)iVar1);
+    } while ((longlong)uVar4 < (longlong)iVar1);
   }
-  WVar4.m_value = (hkPackInt<4>)(local_res8 | 0xf);
+  worldId.m_value = (hkPackInt<4>)(local_res8 | 0xf);
 LAB_142f3cbe7:
-  phVar5 = (hknpBody *)
-           ((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 +
-           *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-  removeShapeFromObjectHandler(this,WVar4,phVar5,param_3->m_ptr);
-  addShapeToObjectHandler(this,WVar4,phVar5,phVar5->m_shape);
+  body = (hknpBody *)
+         ((ulonglong)(id.m_serialAndIndex & 0xffffff) * 0xb0 +
+         *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+  removeShapeFromObjectHandler(this,worldId,body,shape->m_ptr);
+  addShapeToObjectHandler(this,worldId,body,body->m_shape);
   return;
 }
 
@@ -3045,7 +3045,7 @@ char * __thiscall _anon_085C9B12::AddDisplayGroupsTask::getName(AddDisplayGroups
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-_anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *param_1)
+_anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *input)
 
 {
   hkPackInt<8> *phVar1;
@@ -3070,29 +3070,29 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
   uint uVar19;
   longlong lVar20;
   hkPackInt<8> hVar21;
-  ConvexRadiusDisplayMode CVar22;
-  undefined4 *puVar23;
-  longlong *plVar24;
-  ulonglong *puVar25;
-  hkPackInt<7> hVar26;
-  hkPackInt<8> hVar27;
-  void *pvVar28;
-  uint uVar29;
-  longlong lVar30;
-  hkPackInt<7> hVar31;
-  hkPackInt<8> hVar32;
+  ConvexRadiusDisplayMode radiusMode;
+  undefined4 *puVar22;
+  longlong *plVar23;
+  ulonglong *puVar24;
+  hkPackInt<7> hVar25;
+  hkPackInt<8> hVar26;
+  void *pvVar27;
+  uint uVar28;
+  longlong lVar29;
+  hkPackInt<7> hVar30;
+  hkPackInt<8> hVar31;
+  hkPackInt<18> hVar32;
   hkPackInt<18> hVar33;
-  hkPackInt<18> hVar34;
+  hkPackInt<1> hVar34;
   hkPackInt<1> hVar35;
-  hkPackInt<1> hVar36;
+  hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar36;
   hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar37;
   hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar38;
   hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar39;
   hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar40;
   hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar41;
-  hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> hVar42;
-  uint uVar43;
-  undefined4 uVar44;
+  uint uVar42;
+  undefined4 uVar43;
   undefined1 auStackY_2e8 [32];
   hkPackInt<8> local_2a8;
   hkPackInt<8> local_2a0;
@@ -3173,7 +3173,7 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  phVar14 = param_1->m_monitorStream;
+  phVar14 = input->m_monitorStream;
   local_280 = this;
   if ((phVar14 != (hkMonitorStream *)0x0) ||
      (local_138 = phVar14, phVar14 = TlsGetValue(hkMonitorStream__m_instance.m_slotID),
@@ -3182,27 +3182,27 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
     hkMonitorStream::timerBegin(phVar14,"TtShapeViewer");
     hkMonitorStream::timerBegin(phVar14,"TtAddDisplayGroups");
   }
-  hVar32 = *(hkPackInt<8> *)((longlong *)this->_padding_ + 1);
+  hVar31 = *(hkPackInt<8> *)((longlong *)this->_padding_ + 1);
   local_250 = *(longlong *)this->_padding_;
-  local_1d0 = hVar32;
+  local_1d0 = hVar31;
   local_284 = (**(code **)(*(longlong *)(this->_padding_ + 0x18) + 0x10))();
-  local_11c = param_1->m_multiplicityIndex;
+  local_11c = input->m_multiplicityIndex;
   local_130 = (IteratorContext *)&this->m_colorScheme;
   if (local_130 != (IteratorContext *)0x0) {
     local_128 = 0;
     local_120 = 0;
   }
-  uVar43 = 0x80000000;
-  uVar44 = 0;
+  uVar42 = 0x80000000;
+  uVar43 = 0;
   local_1e8 = 0;
   local_180 = local_2a0;
   local_1d8 = (hkPackInt<8>)local_298.m_begin;
   local_178._8_8_ = local_298.m_begin;
-  hVar26 = local_1c8;
-  hVar27 = (hkPackInt<8>)local_298.m_begin;
-  hVar33 = local_1b0;
-  hVar34 = local_1c0;
-  hVar35 = local_1b8;
+  hVar25 = local_1c8;
+  hVar26 = (hkPackInt<8>)local_298.m_begin;
+  hVar32 = local_1b0;
+  hVar33 = local_1c0;
+  hVar34 = local_1b8;
   do {
     hVar17 = (hkPackInt<8>)local_178._8_8_;
     if (local_128._4_4_ <= local_1e8) {
@@ -3232,13 +3232,13 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
     if (local_2a0 == (hkPackInt<8>)0x0) {
       lVar20 = local_280->_padding_;
       if (*(char *)(lVar20 + 0x71) == '\0') {
-        CVar22 = (ConvexRadiusDisplayMode)(*(char *)(lVar20 + 0x72) != '\0');
+        radiusMode = (ConvexRadiusDisplayMode)(*(char *)(lVar20 + 0x72) != '\0');
       }
       else {
-        CVar22 = CONVEX_RADIUS_DISPLAY_ROUNDED;
+        radiusMode = CONVEX_RADIUS_DISPLAY_ROUNDED;
       }
       hknpShapeUtil::buildShapeDisplayGeometries
-                ((hknpShape *)*local_270,CVar22,&local_60,*(bool *)(lVar20 + 0x74));
+                ((hknpShape *)*local_270,radiusMode,&local_60,*(bool *)(lVar20 + 0x74));
       local_2a0 = (hkPackInt<8>)&local_60;
     }
     local_260 = local_270 + 4;
@@ -3247,32 +3247,32 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
     phVar15 = hkMemHeapAllocator();
     iVar12 = (int)local_260[1];
     uVar19 = *(uint *)((longlong)local_260 + 0xc) & 0x3fffffff;
-    uVar29 = (int)local_258 + iVar12;
-    local_2a8._0_4_ = uVar29;
-    if ((int)uVar19 < (int)uVar29) {
+    uVar28 = (int)local_258 + iVar12;
+    local_2a8._0_4_ = uVar28;
+    if ((int)uVar19 < (int)uVar28) {
       uVar19 = uVar19 * 2;
       if (0x3ffffffe < uVar19) {
         uVar19 = 0x3ffffffe;
       }
-      if ((int)uVar29 < (int)uVar19) {
-        uVar29 = uVar19;
+      if ((int)uVar28 < (int)uVar19) {
+        uVar28 = uVar19;
       }
-      hkArrayUtil::_reserve(phVar15,local_260,uVar29,4);
+      hkArrayUtil::_reserve(phVar15,local_260,uVar28,4);
       iVar12 = (int)local_260[1];
-      uVar29 = local_2a8._0_4_;
+      uVar28 = local_2a8._0_4_;
     }
-    puVar23 = (undefined4 *)(*local_260 + (longlong)iVar12 * 4);
+    puVar22 = (undefined4 *)(*local_260 + (longlong)iVar12 * 4);
     lVar20 = (longlong)(int)local_258;
     if (0 < lVar20) {
-      lVar30 = (longlong)local_298.m_begin - (longlong)puVar23;
+      lVar29 = (longlong)local_298.m_begin - (longlong)puVar22;
       do {
-        *puVar23 = *(undefined4 *)(lVar30 + (longlong)puVar23);
-        puVar23 = puVar23 + 1;
+        *puVar22 = *(undefined4 *)(lVar29 + (longlong)puVar22);
+        puVar22 = puVar22 + 1;
         lVar20 = lVar20 + -1;
-        hVar32 = local_1d0;
+        hVar31 = local_1d0;
       } while (lVar20 != 0);
     }
-    *(uint *)(local_260 + 1) = uVar29;
+    *(uint *)(local_260 + 1) = uVar28;
     phVar15 = hkMemHeapAllocator();
     *(undefined4 *)(local_270 + 0xb) = 0;
     if (-1 < (int)*(uint *)((longlong)local_270 + 0x5c)) {
@@ -3284,15 +3284,15 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
     local_270[10] = 0;
     local_298.m_begin = local_270 + 7;
     phVar15 = hkMemHeapAllocator();
-    uVar29 = *(uint *)((longlong)local_298.m_begin + 0xc) & 0x3fffffff;
-    if ((int)uVar29 < (int)local_288) {
-      uVar29 = uVar29 * 2;
-      if (0x3ffffffe < uVar29) {
-        uVar29 = 0x3ffffffe;
+    uVar28 = *(uint *)((longlong)local_298.m_begin + 0xc) & 0x3fffffff;
+    if ((int)uVar28 < (int)local_288) {
+      uVar28 = uVar28 * 2;
+      if (0x3ffffffe < uVar28) {
+        uVar28 = 0x3ffffffe;
       }
       uVar19 = local_288;
-      if ((int)local_288 < (int)uVar29) {
-        uVar19 = uVar29;
+      if ((int)local_288 < (int)uVar28) {
+        uVar19 = uVar28;
       }
       hkArrayUtil::_reserve(phVar15,local_298.m_begin,uVar19,8);
     }
@@ -3304,21 +3304,21 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
     hVar21 = local_1d8;
     if (0 < (int)local_288) {
       lVar20 = 0;
-      local_1d8 = hVar32;
+      local_1d8 = hVar31;
       do {
-        hVar35 = (hkPackInt<1>)((ulonglong)hVar35 & 0xfffffffffffffffe);
-        hVar26 = (hkPackInt<7>)
-                 ((ulonglong)hVar26 ^
-                 (ulonglong)((*(uint *)(pAVar5->_padding_ + 0x68) ^ hVar26.m_value) & 0x7f));
-        uVar29 = *(uint *)(*local_260 + lVar20 * 4);
-        hVar27 = (hkPackInt<8>)
-                 ((ulonglong)(uVar29 >> 0x18) | (ulonglong)hVar27 & 0xffffffffffffff00);
-        hVar34 = (hkPackInt<18>)
-                 ((ulonglong)hVar34 ^ (ulonglong)((uVar29 ^ hVar34.m_value) & 0x3ffff));
-        local_298.m_begin = (ulong64 *)hVar27;
-        local_1c8 = hVar26;
-        local_1c0 = hVar34;
-        local_1b8 = hVar35;
+        hVar34 = (hkPackInt<1>)((ulonglong)hVar34 & 0xfffffffffffffffe);
+        hVar25 = (hkPackInt<7>)
+                 ((ulonglong)hVar25 ^
+                 (ulonglong)((*(uint *)(pAVar5->_padding_ + 0x68) ^ hVar25.m_value) & 0x7f));
+        uVar28 = *(uint *)(*local_260 + lVar20 * 4);
+        hVar26 = (hkPackInt<8>)
+                 ((ulonglong)(uVar28 >> 0x18) | (ulonglong)hVar26 & 0xffffffffffffff00);
+        hVar33 = (hkPackInt<18>)
+                 ((ulonglong)hVar33 ^ (ulonglong)((uVar28 ^ hVar33.m_value) & 0x3ffff));
+        local_298.m_begin = (ulong64 *)hVar26;
+        local_1c8 = hVar25;
+        local_1c0 = hVar33;
+        local_1b8 = hVar34;
         bVar10 = hkServerObjectSerializer::getOrCreateTypeStreamId
                            (*(hkServerObjectSerializer **)
                              (*(longlong *)(pAVar5->_padding_ + 0x38) + 0x38),
@@ -3331,9 +3331,9 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         *(ulong64 *)(*puVar3 + lVar20 * 8) = uVar16 + (longlong)local_268;
         lVar20 = lVar20 + 1;
         hVar17 = (hkPackInt<8>)local_178._8_8_;
-        hVar32 = local_1d0;
-        hVar33 = local_1b0;
-        hVar21 = hVar27;
+        hVar31 = local_1d0;
+        hVar32 = local_1b0;
+        hVar21 = hVar26;
       } while (lVar20 < local_1e0);
     }
     local_1d8 = hVar21;
@@ -3356,24 +3356,24 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       else {
         (**(code **)(*(longlong *)(local_250 + 0x20) + 0x88))
                   (local_250 + 0x20,*(undefined4 *)((longlong)local_2a8 + 0x70),
-                   CONCAT44(uVar44,(uint)local_280->_padding_ ^ uVar43),&local_b8);
+                   CONCAT44(uVar43,(uint)local_280->_padding_ ^ uVar42),&local_b8);
       }
       plVar2 = *(longlong **)((longlong)local_298.m_begin + 0xc0);
       if (plVar2 == (longlong *)0x0) {
-        hVar37._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
-        hVar37._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
-        hVar37._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
-        hVar37._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
-        local_88 = hVar37;
+        hVar36._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
+        hVar36._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
+        hVar36._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
+        hVar36._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
+        local_88 = hVar36;
       }
       else {
         (**(code **)(*plVar2 + 0x18))
                   (plVar2,local_250,*(undefined4 *)((longlong)local_2a8 + 0x70),&local_b8);
-        hVar40._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
-        hVar40._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
-        hVar40._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
-        hVar40._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
-        local_88 = hVar40;
+        hVar39._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
+        hVar39._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
+        hVar39._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
+        hVar39._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
+        local_88 = hVar39;
         (**(code **)(**(longlong **)((longlong)local_298.m_begin + 0xc0) + 0x20))
                   (*(longlong **)((longlong)local_298.m_begin + 0xc0),local_250,
                    *(undefined4 *)((longlong)local_2a8 + 0x70),&local_b8);
@@ -3392,19 +3392,19 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       lVar20 = local_280->_padding_;
       if (*(char *)(lVar20 + 0x74) == '\0') {
         (**(code **)(*local_268 + 0x28))(local_268,local_118,*(undefined8 *)local_270[7],local_2a0);
-        lVar30 = local_1e0;
+        lVar29 = local_1e0;
         lVar20 = local_250;
         plVar7 = local_260;
         puVar6 = local_270;
         pAVar5 = local_280;
         local_2a8 = (hkPackInt<8>)0x1;
-        plVar24 = plVar2;
+        plVar23 = plVar2;
         if (1 < local_1e0) {
           do {
-            uVar29 = *(uint *)(*plVar7 + (longlong)local_2a8 * 4);
+            uVar28 = *(uint *)(*plVar7 + (longlong)local_2a8 * 4);
             local_298.m_begin = (ulong64 *)pAVar5->_padding_;
             local_2a0 = (hkPackInt<8>)
-                        ((ulonglong)(uVar29 & 0xffffff) * 0xb0 + *(longlong *)(lVar20 + 0x38));
+                        ((ulonglong)(uVar28 & 0xffffff) * 0xb0 + *(longlong *)(lVar20 + 0x38));
             if (*(char *)((longlong)local_298.m_begin + 0x75) == '\0') {
               local_b8 = *(hkPackInt<8> *)local_2a0;
               hStack_b0 = *(hkPackInt<8> *)((longlong)local_2a0 + 8);
@@ -3418,24 +3418,24 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
             else {
               (**(code **)(*(longlong *)(lVar20 + 0x20) + 0x88))
                         (lVar20 + 0x20,*(undefined4 *)((longlong)local_2a0 + 0x70),
-                         CONCAT44(uVar44,(uint)pAVar5->_padding_ ^ uVar43),&local_b8);
+                         CONCAT44(uVar43,(uint)pAVar5->_padding_ ^ uVar42),&local_b8);
             }
-            plVar24 = *(longlong **)((longlong)local_298.m_begin + 0xc0);
-            if (plVar24 == (longlong *)0x0) {
-              hVar38._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
-              hVar38._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
-              hVar38._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
-              hVar38._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
-              local_88 = hVar38;
+            plVar23 = *(longlong **)((longlong)local_298.m_begin + 0xc0);
+            if (plVar23 == (longlong *)0x0) {
+              hVar37._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
+              hVar37._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
+              hVar37._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
+              hVar37._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
+              local_88 = hVar37;
             }
             else {
-              (**(code **)(*plVar24 + 0x18))
-                        (plVar24,lVar20,*(undefined4 *)((longlong)local_2a0 + 0x70),&local_b8);
-              hVar41._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
-              hVar41._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
-              hVar41._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
-              hVar41._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
-              local_88 = hVar41;
+              (**(code **)(*plVar23 + 0x18))
+                        (plVar23,lVar20,*(undefined4 *)((longlong)local_2a0 + 0x70),&local_b8);
+              hVar40._0_4_ = local_88._0_4_ + *(float *)((longlong)local_298.m_begin + 0xb0);
+              hVar40._4_4_ = local_88._4_4_ + *(float *)((longlong)local_298.m_begin + 0xb4);
+              hVar40._8_4_ = local_88._8_4_ + *(float *)((longlong)local_298.m_begin + 0xb8);
+              hVar40._12_4_ = local_88._12_4_ + *(float *)((longlong)local_298.m_begin + 0xbc);
+              local_88 = hVar40;
               (**(code **)(**(longlong **)((longlong)local_298.m_begin + 0xc0) + 0x20))
                         (*(longlong **)((longlong)local_298.m_begin + 0xc0),lVar20,
                          *(undefined4 *)((longlong)local_2a0 + 0x70),&local_b8);
@@ -3444,21 +3444,21 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
                       (plVar2,local_114,((undefined8 *)puVar6[7])[(longlong)local_2a8],
                        *(undefined8 *)puVar6[7]);
             iVar12 = (**(code **)(*(longlong *)pAVar5->_padding_ + 8))
-                               ((longlong *)pAVar5->_padding_,lVar20,uVar29,pAVar5->_padding_);
+                               ((longlong *)pAVar5->_padding_,lVar20,uVar28,pAVar5->_padding_);
             if (iVar12 != *(int *)(puVar6 + 3)) {
               (**(code **)(*plVar2 + 0x50))
                         (plVar2,local_f8,*(undefined8 *)(puVar6[7] + (longlong)local_2a8 * 8),iVar12
                         );
             }
             local_2a8 = (hkPackInt<8>)((longlong)local_2a8 + 1);
-            plVar24 = local_268;
-            hVar26 = local_1c8;
-            hVar27 = local_1d8;
-            hVar32 = local_1d0;
-            hVar33 = local_1b0;
-            hVar34 = local_1c0;
-            hVar35 = local_1b8;
-          } while ((longlong)local_2a8 < lVar30);
+            plVar23 = local_268;
+            hVar25 = local_1c8;
+            hVar26 = local_1d8;
+            hVar31 = local_1d0;
+            hVar32 = local_1b0;
+            hVar33 = local_1c0;
+            hVar34 = local_1b8;
+          } while ((longlong)local_2a8 < lVar29);
         }
       }
       else {
@@ -3473,7 +3473,7 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
                     ((ulonglong)local_168 ^
                     (ulonglong)((*(uint *)*local_260 ^ local_168.m_value) & 0x3ffff));
         this_00 = *(hkServerObjectSerializer **)(*(longlong *)(lVar20 + 0x38) + 0x38);
-        local_2a8 = hVar32;
+        local_2a8 = hVar31;
         local_178._8_8_ = local_298.m_begin;
         local_298.m_begin =
              (ulong64 *)
@@ -3492,24 +3492,24 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         local_21c = 0x80000000;
         local_2a8._0_4_ = iVar12;
         if (iVar12 == 0) {
-          uVar29 = 0;
+          uVar28 = 0;
         }
         else {
           hVar17 = (hkPackInt<8>)
                    hkMemoryAllocator::bufAlloc2
                              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,8,
                               (int *)&local_2a8);
-          uVar29 = local_2a8._0_4_;
+          uVar28 = local_2a8._0_4_;
         }
         local_21c = 0x80000000;
-        if (uVar29 != 0) {
-          local_21c = uVar29;
+        if (uVar28 != 0) {
+          local_21c = uVar28;
         }
-        lVar30 = *(longlong *)local_2a0;
+        lVar29 = *(longlong *)local_2a0;
         if (0 < iVar12) {
           hVar21 = hVar17;
           do {
-            *(longlong *)hVar21 = *(longlong *)((lVar30 - (longlong)hVar17) + (longlong)hVar21);
+            *(longlong *)hVar21 = *(longlong *)((lVar29 - (longlong)hVar17) + (longlong)hVar21);
             hVar21 = (hkPackInt<8>)((longlong)hVar21 + 8);
             lVar20 = lVar20 + -1;
           } while (lVar20 != 0);
@@ -3532,15 +3532,15 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         if (-1 < iVar12) {
           do {
             local_2a0 = local_228;
-            lVar30 = *(longlong *)((longlong)local_228 + lVar20 * 8);
-            if (*(int *)(lVar30 + 0x70) == 0xc) {
+            lVar29 = *(longlong *)((longlong)local_228 + lVar20 * 8);
+            if (*(int *)(lVar29 + 0x70) == 0xc) {
               if (local_1f0 == (local_1ec & 0x3fffffff)) {
                 hkArrayUtil::_reserveMore
                           ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_1f8,8);
-                lVar30 = *(longlong *)((longlong)local_2a0 + lVar20 * 8);
+                lVar29 = *(longlong *)((longlong)local_2a0 + lVar20 * 8);
                 iVar12 = local_2a8._0_4_;
               }
-              *(longlong *)((longlong)local_1f8 + (longlong)(int)local_1f0 * 8) = lVar30;
+              *(longlong *)((longlong)local_1f8 + (longlong)(int)local_1f0 * 8) = lVar29;
               local_1f0 = local_1f0 + 1;
               local_220 = local_220 + -1;
               if (local_220 != iVar12) {
@@ -3556,28 +3556,28 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         plVar2 = local_268;
         (**(code **)(*local_268 + 0x28))(local_268,local_fc,*(undefined8 *)local_270[7],&local_228);
         (**(code **)(*plVar2 + 0x28))(plVar2,local_100,local_298.m_begin,&local_1f8);
-        plVar24 = plVar2;
+        plVar23 = plVar2;
         if (1 < local_1e0) {
           lVar20 = 1;
           hVar17 = local_180;
-          hVar31 = local_150;
-          hVar36 = local_148;
-          local_1a8.m_addr = (void *)hVar32;
+          hVar30 = local_150;
+          hVar35 = local_148;
+          local_1a8.m_addr = (void *)hVar31;
           do {
-            hVar36 = (hkPackInt<1>)((ulonglong)hVar36 | 1);
-            uVar29 = *(uint *)(*local_260 + lVar20 * 4);
-            hVar31 = (hkPackInt<7>)
-                     ((ulonglong)hVar31 ^
-                     (ulonglong)((*(uint *)(local_280->_padding_ + 0x68) ^ hVar31.m_value) & 0x7f));
+            hVar35 = (hkPackInt<1>)((ulonglong)hVar35 | 1);
+            uVar28 = *(uint *)(*local_260 + lVar20 * 4);
+            hVar30 = (hkPackInt<7>)
+                     ((ulonglong)hVar30 ^
+                     (ulonglong)((*(uint *)(local_280->_padding_ + 0x68) ^ hVar30.m_value) & 0x7f));
             hVar17 = (hkPackInt<8>)
-                     ((ulonglong)(uVar29 >> 0x18) | (ulonglong)hVar17 & 0xffffffffffffff00);
-            hVar33 = (hkPackInt<18>)
-                     ((ulonglong)hVar33 ^ (ulonglong)((hVar33.m_value ^ uVar29) & 0x3ffff));
+                     ((ulonglong)(uVar28 >> 0x18) | (ulonglong)hVar17 & 0xffffffffffffff00);
+            hVar32 = (hkPackInt<18>)
+                     ((ulonglong)hVar32 ^ (ulonglong)((hVar32.m_value ^ uVar28) & 0x3ffff));
             local_180 = *(hkPackInt<8> *)(*(longlong *)(local_280->_padding_ + 0x38) + 0x38);
             local_2a0 = hVar17;
-            local_1b0 = hVar33;
-            local_150 = hVar31;
-            local_148 = hVar36;
+            local_1b0 = hVar32;
+            local_150 = hVar30;
+            local_148 = hVar35;
             local_2a0 = (hkPackInt<8>)
                         hkPack::
                         Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
@@ -3589,7 +3589,7 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
             local_2a0 = (hkPackInt<8>)((longlong)local_2a0 + ((ulonglong)bVar10 << 0x26));
             local_2a8 = (hkPackInt<8>)local_280->_padding_;
             local_258 = (hkPackInt<8> *)
-                        ((ulonglong)(uVar29 & 0xffffff) * 0xb0 + *(longlong *)(local_250 + 0x38));
+                        ((ulonglong)(uVar28 & 0xffffff) * 0xb0 + *(longlong *)(local_250 + 0x38));
             if (*(char *)((longlong)local_2a8 + 0x75) == '\0') {
               local_b8 = *local_258;
               hStack_b0 = local_258[1];
@@ -3602,24 +3602,24 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
             else {
               (**(code **)(*(longlong *)(local_250 + 0x20) + 0x88))
                         (local_250 + 0x20,*(undefined4 *)(local_258 + 0xe),
-                         CONCAT44(uVar44,(uint)local_280->_padding_ ^ uVar43),&local_b8);
+                         CONCAT44(uVar43,(uint)local_280->_padding_ ^ uVar42),&local_b8);
             }
-            plVar24 = *(longlong **)((longlong)local_2a8 + 0xc0);
-            if (plVar24 == (longlong *)0x0) {
-              hVar39._0_4_ = local_88._0_4_ + *(float *)((longlong)local_2a8 + 0xb0);
-              hVar39._4_4_ = local_88._4_4_ + *(float *)((longlong)local_2a8 + 0xb4);
-              hVar39._8_4_ = local_88._8_4_ + *(float *)((longlong)local_2a8 + 0xb8);
-              hVar39._12_4_ = local_88._12_4_ + *(float *)((longlong)local_2a8 + 0xbc);
-              local_88 = hVar39;
+            plVar23 = *(longlong **)((longlong)local_2a8 + 0xc0);
+            if (plVar23 == (longlong *)0x0) {
+              hVar38._0_4_ = local_88._0_4_ + *(float *)((longlong)local_2a8 + 0xb0);
+              hVar38._4_4_ = local_88._4_4_ + *(float *)((longlong)local_2a8 + 0xb4);
+              hVar38._8_4_ = local_88._8_4_ + *(float *)((longlong)local_2a8 + 0xb8);
+              hVar38._12_4_ = local_88._12_4_ + *(float *)((longlong)local_2a8 + 0xbc);
+              local_88 = hVar38;
             }
             else {
-              (**(code **)(*plVar24 + 0x18))
-                        (plVar24,local_250,*(undefined4 *)(local_258 + 0xe),&local_b8);
-              hVar42._0_4_ = local_88._0_4_ + *(float *)((longlong)local_2a8 + 0xb0);
-              hVar42._4_4_ = local_88._4_4_ + *(float *)((longlong)local_2a8 + 0xb4);
-              hVar42._8_4_ = local_88._8_4_ + *(float *)((longlong)local_2a8 + 0xb8);
-              hVar42._12_4_ = local_88._12_4_ + *(float *)((longlong)local_2a8 + 0xbc);
-              local_88 = hVar42;
+              (**(code **)(*plVar23 + 0x18))
+                        (plVar23,local_250,*(undefined4 *)(local_258 + 0xe),&local_b8);
+              hVar41._0_4_ = local_88._0_4_ + *(float *)((longlong)local_2a8 + 0xb0);
+              hVar41._4_4_ = local_88._4_4_ + *(float *)((longlong)local_2a8 + 0xb4);
+              hVar41._8_4_ = local_88._8_4_ + *(float *)((longlong)local_2a8 + 0xb8);
+              hVar41._12_4_ = local_88._12_4_ + *(float *)((longlong)local_2a8 + 0xbc);
+              local_88 = hVar41;
               (**(code **)(**(longlong **)((longlong)local_2a8 + 0xc0) + 0x20))
                         (*(longlong **)((longlong)local_2a8 + 0xc0),local_250,
                          *(undefined4 *)(local_258 + 0xe),&local_b8);
@@ -3628,22 +3628,22 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
                       (plVar2,local_104,((undefined8 *)local_270[7])[lVar20],
                        *(undefined8 *)local_270[7]);
             (**(code **)(*plVar2 + 0x30))(plVar2,local_10c,local_2a0,local_298.m_begin);
-            uVar29 = (**(code **)(*(longlong *)local_280->_padding_ + 8))
-                               ((longlong *)local_280->_padding_,local_250,uVar29,
+            uVar28 = (**(code **)(*(longlong *)local_280->_padding_ + 8))
+                               ((longlong *)local_280->_padding_,local_250,uVar28,
                                 local_280->_padding_);
-            if (uVar29 != *(uint *)(local_270 + 3)) {
+            if (uVar28 != *(uint *)(local_270 + 3)) {
               (**(code **)(*plVar2 + 0x50))
                         (plVar2,local_110,*(undefined8 *)(local_270[7] + lVar20 * 8),
-                         uVar29 >> 1 & 0x7f7f7f | uVar29 & 0xff000000);
-              (**(code **)(*plVar2 + 0x50))(plVar2,local_108,local_2a0,uVar29);
+                         uVar28 >> 1 & 0x7f7f7f | uVar28 & 0xff000000);
+              (**(code **)(*plVar2 + 0x50))(plVar2,local_108,local_2a0,uVar28);
             }
             lVar20 = lVar20 + 1;
-            plVar24 = local_268;
-            hVar26 = local_1c8;
-            hVar27 = local_1d8;
-            hVar32 = local_1d0;
-            hVar34 = local_1c0;
-            hVar35 = local_1b8;
+            plVar23 = local_268;
+            hVar25 = local_1c8;
+            hVar26 = local_1d8;
+            hVar31 = local_1d0;
+            hVar33 = local_1c0;
+            hVar34 = local_1b8;
             local_180 = hVar17;
           } while (lVar20 < local_1e0);
         }
@@ -3664,7 +3664,7 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         local_228 = (hkPackInt<8>)0x0;
         local_21c = 0x80000000;
       }
-      (**(code **)(*plVar24 + 0x178))(plVar24);
+      (**(code **)(*plVar23 + 0x178))(plVar23);
     }
     local_2a0 = *(hkPackInt<8> *)(local_280->_padding_ + 0x38);
     if (local_2a0 != (hkPackInt<8>)0x0) {
@@ -3679,18 +3679,18 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         if (phVar18 == (hkMemoryRouter *)0x0) {
           phVar18 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar29 = local_288 * 8 + 0x7f & 0xffffff80;
+        uVar28 = local_288 * 8 + 0x7f & 0xffffff80;
         hVar17 = (hkPackInt<8>)(phVar18->m_stack).m_cur;
-        pvVar28 = (void *)((longlong)(int)uVar29 + (longlong)hVar17);
-        if (((phVar18->m_stack).m_slabSize < (int)uVar29) || ((phVar18->m_stack).m_end < pvVar28)) {
-          local_b8 = (hkPackInt<8>)hkLifoAllocator::allocateFromNewSlab(&phVar18->m_stack,uVar29);
+        pvVar27 = (void *)((longlong)(int)uVar28 + (longlong)hVar17);
+        if (((phVar18->m_stack).m_slabSize < (int)uVar28) || ((phVar18->m_stack).m_end < pvVar27)) {
+          local_b8 = (hkPackInt<8>)hkLifoAllocator::allocateFromNewSlab(&phVar18->m_stack,uVar28);
         }
         else {
-          (phVar18->m_stack).m_cur = pvVar28;
+          (phVar18->m_stack).m_cur = pvVar27;
           local_b8 = hVar17;
         }
       }
-      uVar29 = local_288 | 0x80000000;
+      uVar28 = local_288 | 0x80000000;
       local_218 = (hkPackInt<8>)0x0;
       hStack_b0 = (hkPackInt<8>)(CONCAT44(local_288,hStack_b0._0_4_) | 0x8000000000000000);
       local_210 = 0;
@@ -3707,12 +3707,12 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         }
         uVar19 = local_288 * 8 + 0x7f & 0xffffff80;
         hVar17 = (hkPackInt<8>)(phVar18->m_stack).m_cur;
-        pvVar28 = (void *)((longlong)(int)uVar19 + (longlong)hVar17);
-        if (((phVar18->m_stack).m_slabSize < (int)uVar19) || ((phVar18->m_stack).m_end < pvVar28)) {
+        pvVar27 = (void *)((longlong)(int)uVar19 + (longlong)hVar17);
+        if (((phVar18->m_stack).m_slabSize < (int)uVar19) || ((phVar18->m_stack).m_end < pvVar27)) {
           local_218 = (hkPackInt<8>)hkLifoAllocator::allocateFromNewSlab(&phVar18->m_stack,uVar19);
         }
         else {
-          (phVar18->m_stack).m_cur = pvVar28;
+          (phVar18->m_stack).m_cur = pvVar27;
           local_218 = hVar17;
         }
       }
@@ -3720,7 +3720,7 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       local_240 = 0;
       local_23c = 0x80000000;
       local_230 = local_288;
-      local_20c = uVar29;
+      local_20c = uVar28;
       local_208 = local_218;
       if (local_288 == 0) {
         local_248 = (hkPackInt<8>)0x0;
@@ -3732,20 +3732,20 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
         }
         hVar17 = (hkPackInt<8>)(phVar18->m_stack).m_cur;
         uVar19 = local_288 * 0x18 + 0x7f & 0xffffff80;
-        pvVar28 = (void *)((longlong)(int)uVar19 + (longlong)hVar17);
-        if (((phVar18->m_stack).m_slabSize < (int)uVar19) || ((phVar18->m_stack).m_end < pvVar28)) {
+        pvVar27 = (void *)((longlong)(int)uVar19 + (longlong)hVar17);
+        if (((phVar18->m_stack).m_slabSize < (int)uVar19) || ((phVar18->m_stack).m_end < pvVar27)) {
           local_248 = (hkPackInt<8>)hkLifoAllocator::allocateFromNewSlab(&phVar18->m_stack,uVar19);
         }
         else {
-          (phVar18->m_stack).m_cur = pvVar28;
+          (phVar18->m_stack).m_cur = pvVar27;
           local_248 = hVar17;
         }
       }
       local_188[0] = (hknpVdbShapeDisplayMarker)0x0;
       local_2a8._0_4_ = *(undefined4 *)*local_260;
-      local_23c = uVar29;
+      local_23c = uVar28;
       local_238 = local_248;
-      local_1a8.m_addr = (void *)hVar32;
+      local_1a8.m_addr = (void *)hVar31;
       bVar10 = hkServerObjectSerializer::getOrCreateTypeStreamId
                          (*(hkServerObjectSerializer **)
                            (*(longlong *)(local_280->_padding_ + 0x38) + 0x38),
@@ -3791,10 +3791,10 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       puVar6 = local_270;
       pAVar5 = local_280;
       if (1 < local_1e0) {
-        lVar30 = 1;
-        local_298.m_begin = (ulong64 *)hVar32;
+        lVar29 = 1;
+        local_298.m_begin = (ulong64 *)hVar31;
         do {
-          local_2a8._0_4_ = *(undefined4 *)(*plVar2 + lVar30 * 4);
+          local_2a8._0_4_ = *(undefined4 *)(*plVar2 + lVar29 * 4);
           bVar10 = hkServerObjectSerializer::getOrCreateTypeStreamId
                              (*(hkServerObjectSerializer **)
                                (*(longlong *)(pAVar5->_padding_ + 0x38) + 0x38),
@@ -3814,7 +3814,7 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
             hkArrayUtil::_reserveMore(phVar15,&local_218,8);
           }
           *(ulong64 *)((longlong)local_218 + (longlong)(int)local_210 * 8) =
-               *(ulong64 *)(lVar4 + lVar30 * 8);
+               *(ulong64 *)(lVar4 + lVar29 * 8);
           local_210 = local_210 + 1;
           hkReflect::Var::Var<hknpVdbShapeDisplayMarker>(&local_1a8,local_188,local_278);
           phVar15 = hkMemHeapAllocator();
@@ -3837,13 +3837,13 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
             hkReflect::Detail::Impl::removeReference
                       ((Impl *)((ulonglong)IVar8 & 0xfffffffffffffffe));
           }
-          lVar30 = lVar30 + 1;
-          hVar26 = local_1c8;
-          hVar27 = local_1d8;
-          hVar33 = local_1b0;
-          hVar34 = local_1c0;
-          hVar35 = local_1b8;
-        } while (lVar30 < lVar20);
+          lVar29 = lVar29 + 1;
+          hVar25 = local_1c8;
+          hVar26 = local_1d8;
+          hVar32 = local_1b0;
+          hVar33 = local_1c0;
+          hVar34 = local_1b8;
+        } while (lVar29 < lVar20);
       }
       hVar17 = local_2a0;
       local_e8 = local_248;
@@ -3870,37 +3870,37 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
                      *(undefined8 *)(lVar20 + (longlong)local_b8),&local_c8,iVar12);
           iVar13 = iVar13 + 1;
           lVar20 = lVar20 + 8;
-          hVar26 = local_1c8;
-          hVar32 = local_1d0;
-          hVar34 = local_1c0;
+          hVar25 = local_1c8;
+          hVar31 = local_1d0;
+          hVar33 = local_1c0;
         } while (iVar13 < (int)hStack_b0._0_4_);
       }
       local_298.m_begin = (ulong64 *)local_238;
       if (local_238 == local_248) {
         local_2a0 = (hkPackInt<8>)(longlong)(int)(local_240 - 1);
         if (-1 < (int)(local_240 - 1)) {
-          puVar25 = (ulong64 *)((longlong)local_248 + 0x10) + (longlong)local_2a0 * 3;
+          puVar24 = (ulong64 *)((longlong)local_248 + 0x10) + (longlong)local_2a0 * 3;
           do {
-            if ((*puVar25 & 1) != 0) {
-              hkReflect::Detail::Impl::removeReference((Impl *)(*puVar25 & 0xfffffffffffffffe));
+            if ((*puVar24 & 1) != 0) {
+              hkReflect::Detail::Impl::removeReference((Impl *)(*puVar24 & 0xfffffffffffffffe));
             }
             local_2a0 = (hkPackInt<8>)((longlong)local_2a0 - 1);
-            puVar25 = puVar25 + -3;
+            puVar24 = puVar24 + -3;
           } while (-1 < (longlong)local_2a0);
         }
         local_240 = 0;
       }
-      uVar29 = local_230;
+      uVar28 = local_230;
       local_298.m_begin = (ulong64 *)local_238;
       phVar18 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar18 == (hkMemoryRouter *)0x0) {
         phVar18 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar29 = uVar29 * 0x18 + 0x7f & 0xffffff80;
-      if ((((phVar18->m_stack).m_slabSize < (int)uVar29) ||
-          ((void *)((longlong)(int)uVar29 + (longlong)local_298.m_begin) != (phVar18->m_stack).m_cur
+      uVar28 = uVar28 * 0x18 + 0x7f & 0xffffff80;
+      if ((((phVar18->m_stack).m_slabSize < (int)uVar28) ||
+          ((void *)((longlong)(int)uVar28 + (longlong)local_298.m_begin) != (phVar18->m_stack).m_cur
           )) || ((phVar18->m_stack).m_firstNonLifoEnd == local_298.m_begin)) {
-        hkLifoAllocator::slowBlockFree(&phVar18->m_stack,local_298.m_begin,uVar29);
+        hkLifoAllocator::slowBlockFree(&phVar18->m_stack,local_298.m_begin,uVar28);
       }
       else {
         (phVar18->m_stack).m_cur = local_298.m_begin;
@@ -3908,20 +3908,20 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       local_1a8.m_addr = hkMemHeapAllocator();
       local_298.m_begin = (ulong64 *)(longlong)(int)(local_240 - 1);
       if (-1 < (int)(local_240 - 1)) {
-        puVar25 = (ulong64 *)((longlong)local_248 + 0x10) + (longlong)local_298.m_begin * 3;
+        puVar24 = (ulong64 *)((longlong)local_248 + 0x10) + (longlong)local_298.m_begin * 3;
         do {
-          if ((*puVar25 & 1) != 0) {
-            hkReflect::Detail::Impl::removeReference((Impl *)(*puVar25 & 0xfffffffffffffffe));
+          if ((*puVar24 & 1) != 0) {
+            hkReflect::Detail::Impl::removeReference((Impl *)(*puVar24 & 0xfffffffffffffffe));
           }
           local_298.m_begin = (ulong64 *)((longlong)local_298.m_begin + -1);
-          puVar25 = puVar25 + -3;
+          puVar24 = puVar24 + -3;
         } while (-1 < (longlong)local_298.m_begin);
       }
       local_240 = 0;
       if (-1 < (int)local_23c) {
         hkMemoryAllocator::bufFree2(local_1a8.m_addr,(void *)local_248,0x18,local_23c & 0x3fffffff);
       }
-      uVar29 = local_200;
+      uVar28 = local_200;
       if (local_208 == local_218) {
         local_210 = 0;
       }
@@ -3932,11 +3932,11 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       if (phVar18 == (hkMemoryRouter *)0x0) {
         phVar18 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar29 = uVar29 * 8 + 0x7f & 0xffffff80;
-      if ((((phVar18->m_stack).m_slabSize < (int)uVar29) ||
-          ((void *)((longlong)(int)uVar29 + (longlong)local_298.m_begin) != (phVar18->m_stack).m_cur
+      uVar28 = uVar28 * 8 + 0x7f & 0xffffff80;
+      if ((((phVar18->m_stack).m_slabSize < (int)uVar28) ||
+          ((void *)((longlong)(int)uVar28 + (longlong)local_298.m_begin) != (phVar18->m_stack).m_cur
           )) || ((phVar18->m_stack).m_firstNonLifoEnd == local_298.m_begin)) {
-        hkLifoAllocator::slowBlockFree(&phVar18->m_stack,local_298.m_begin,uVar29);
+        hkLifoAllocator::slowBlockFree(&phVar18->m_stack,local_298.m_begin,uVar28);
       }
       else {
         (phVar18->m_stack).m_cur = local_298.m_begin;
@@ -3959,11 +3959,11 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
       if (phVar18 == (hkMemoryRouter *)0x0) {
         phVar18 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar29 = uVar9 * 8 + 0x7fU & 0xffffff80;
-      if ((((phVar18->m_stack).m_slabSize < (int)uVar29) ||
-          ((void *)((longlong)(int)uVar29 + (longlong)local_298.m_begin) != (phVar18->m_stack).m_cur
+      uVar28 = uVar9 * 8 + 0x7fU & 0xffffff80;
+      if ((((phVar18->m_stack).m_slabSize < (int)uVar28) ||
+          ((void *)((longlong)(int)uVar28 + (longlong)local_298.m_begin) != (phVar18->m_stack).m_cur
           )) || ((phVar18->m_stack).m_firstNonLifoEnd == local_298.m_begin)) {
-        hkLifoAllocator::slowBlockFree(&phVar18->m_stack,local_298.m_begin,uVar29);
+        hkLifoAllocator::slowBlockFree(&phVar18->m_stack,local_298.m_begin,uVar28);
       }
       else {
         (phVar18->m_stack).m_cur = local_298.m_begin;
@@ -3986,9 +3986,9 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
          (ulonglong)(*(uint *)(lVar20 + local_270[4]) & 0xffffff) * 8) =
              *(undefined8 *)
               (*(longlong *)(local_280->_padding_ + 0x10) + (longlong)*(int *)(local_270 + 2) * 8);
-        hVar27 = local_1d8;
+        hVar26 = local_1d8;
         lVar20 = lVar20 + 4;
-        hVar32 = local_1d0;
+        hVar31 = local_1d0;
       } while (iVar12 < *(int *)(local_270 + 5));
     }
     local_78._padding_ = (longlong)hknpMultiThreadedShapeViewer::ShapeDisplayGeometry::vftable;
@@ -4012,125 +4012,125 @@ _anon_085C9B12::AddDisplayGroupsTask::process(AddDisplayGroupsTask *this,Input *
 
 UpdateTransformsTask * __thiscall
 hknpMultiThreadedShapeViewer::UpdateTransformsTask::UpdateTransformsTask
-          (UpdateTransformsTask *this,hknpMultithreadedShapeViewerEx *param_1,int param_2)
+          (UpdateTransformsTask *this,hknpMultithreadedShapeViewerEx *viewer,int maxNumThreads)
 
 {
-  uint *puVar1;
-  uint uVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  int iVar6;
-  longlong lVar7;
-  uint *puVar8;
-  longlong lVar9;
+  uint *array;
+  uint uVar1;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  uint uVar4;
+  int iVar5;
+  longlong lVar6;
+  uint *puVar7;
+  longlong lVar8;
   
-  uVar2 = 0;
+  uVar1 = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-  this->m_viewer = param_1;
+  this->m_viewer = viewer;
   this->_padding_ = (longlong)vftable_for_hkTask_;
-  puVar8 = (this->m_threadOutputIndexPool).m_nextFree;
+  puVar7 = (this->m_threadOutputIndexPool).m_nextFree;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   do {
-    uVar5 = uVar2 + 1;
-    if (0xfe < uVar2) {
-      uVar5 = 0x1ff;
+    uVar4 = uVar1 + 1;
+    if (0xfe < uVar1) {
+      uVar4 = 0x1ff;
     }
-    *puVar8 = uVar5;
-    uVar2 = uVar2 + 1;
-    puVar8 = puVar8 + 1;
-  } while (uVar2 < 0x100);
+    *puVar7 = uVar4;
+    uVar1 = uVar1 + 1;
+    puVar7 = puVar7 + 1;
+  } while (uVar1 < 0x100);
   (this->m_threadOutputIndexPool).m_serialAndHead = 0;
   (this->m_threadOutputs)._padding_ = (longlong)&(this->m_threadOutputs).m_storage;
   *(undefined4 *)&(this->m_threadOutputs)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_threadOutputs)._padding_ + 4) = 0x80000008;
-  phVar4 = hkMemHeapAllocator();
-  uVar2 = *(uint *)((longlong)&(this->m_threadOutputs)._padding_ + 4) & 0x3fffffff;
-  if ((int)uVar2 < param_2) {
-    uVar2 = uVar2 * 2;
-    if (0x3ffffffe < uVar2) {
-      uVar2 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  uVar1 = *(uint *)((longlong)&(this->m_threadOutputs)._padding_ + 4) & 0x3fffffff;
+  if ((int)uVar1 < maxNumThreads) {
+    uVar1 = uVar1 * 2;
+    if (0x3ffffffe < uVar1) {
+      uVar1 = 0x3ffffffe;
     }
-    uVar5 = param_2;
-    if (param_2 < (int)uVar2) {
-      uVar5 = uVar2;
+    uVar4 = maxNumThreads;
+    if (maxNumThreads < (int)uVar1) {
+      uVar4 = uVar1;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_threadOutputs,uVar5,0x20);
+    hkArrayUtil::_reserve(phVar3,&this->m_threadOutputs,uVar4,0x20);
   }
-  iVar6 = (int)(this->m_threadOutputs)._padding_;
-  lVar7 = (this->m_threadOutputs)._padding_;
-  iVar3 = (iVar6 - param_2) + -1;
-  lVar9 = (longlong)iVar3;
-  if (-1 < iVar3) {
-    puVar8 = (uint *)((param_2 + lVar9) * 0x20 + 0x1c + lVar7);
+  iVar5 = (int)(this->m_threadOutputs)._padding_;
+  lVar6 = (this->m_threadOutputs)._padding_;
+  iVar2 = (iVar5 - maxNumThreads) + -1;
+  lVar8 = (longlong)iVar2;
+  if (-1 < iVar2) {
+    puVar7 = (uint *)((maxNumThreads + lVar8) * 0x20 + 0x1c + lVar6);
     do {
-      phVar4 = hkMemHeapAllocator();
-      puVar8[-1] = 0;
-      if (-1 < (int)*puVar8) {
-        hkMemoryAllocator::bufFree2(phVar4,*(void **)(puVar8 + -3),0x40,*puVar8 & 0x3fffffff);
+      phVar3 = hkMemHeapAllocator();
+      puVar7[-1] = 0;
+      if (-1 < (int)*puVar7) {
+        hkMemoryAllocator::bufFree2(phVar3,*(void **)(puVar7 + -3),0x40,*puVar7 & 0x3fffffff);
       }
-      puVar8[-3] = 0;
-      puVar8[-2] = 0;
-      *puVar8 = 0x80000000;
-      phVar4 = hkMemHeapAllocator();
-      puVar8[-5] = 0;
-      if (-1 < (int)puVar8[-4]) {
-        hkMemoryAllocator::bufFree2(phVar4,*(void **)(puVar8 + -7),8,puVar8[-4] & 0x3fffffff);
+      puVar7[-3] = 0;
+      puVar7[-2] = 0;
+      *puVar7 = 0x80000000;
+      phVar3 = hkMemHeapAllocator();
+      puVar7[-5] = 0;
+      if (-1 < (int)puVar7[-4]) {
+        hkMemoryAllocator::bufFree2(phVar3,*(void **)(puVar7 + -7),8,puVar7[-4] & 0x3fffffff);
       }
-      puVar8[-7] = 0;
-      puVar8[-6] = 0;
-      puVar8[-4] = 0x80000000;
-      puVar8 = puVar8 + -8;
-      lVar9 = lVar9 + -1;
-    } while (-1 < lVar9);
-    iVar6 = (int)(this->m_threadOutputs)._padding_;
-    lVar7 = (this->m_threadOutputs)._padding_;
+      puVar7[-7] = 0;
+      puVar7[-6] = 0;
+      puVar7[-4] = 0x80000000;
+      puVar7 = puVar7 + -8;
+      lVar8 = lVar8 + -1;
+    } while (-1 < lVar8);
+    iVar5 = (int)(this->m_threadOutputs)._padding_;
+    lVar6 = (this->m_threadOutputs)._padding_;
   }
-  lVar9 = (longlong)(param_2 - iVar6);
-  if (0 < param_2 - iVar6) {
-    puVar8 = (uint *)((longlong)iVar6 * 0x20 + 0x1c + lVar7);
+  lVar8 = (longlong)(maxNumThreads - iVar5);
+  if (0 < maxNumThreads - iVar5) {
+    puVar7 = (uint *)((longlong)iVar5 * 0x20 + 0x1c + lVar6);
     do {
-      puVar1 = puVar8 + -7;
-      if (puVar1 != (uint *)0x0) {
-        puVar1[0] = 0;
-        puVar1[1] = 0;
-        puVar8[-5] = 0;
-        puVar8[-4] = 0x80000000;
-        puVar8[-3] = 0;
-        puVar8[-2] = 0;
-        puVar8[-1] = 0;
-        *puVar8 = 0x80000000;
-        phVar4 = hkMemHeapAllocator();
-        if ((puVar8[-4] & 0x3fffffff) < 0x80) {
-          uVar2 = (puVar8[-4] & 0x3fffffff) * 2;
-          if (0x3ffffffe < uVar2) {
-            uVar2 = 0x3ffffffe;
+      array = puVar7 + -7;
+      if (array != (uint *)0x0) {
+        array[0] = 0;
+        array[1] = 0;
+        puVar7[-5] = 0;
+        puVar7[-4] = 0x80000000;
+        puVar7[-3] = 0;
+        puVar7[-2] = 0;
+        puVar7[-1] = 0;
+        *puVar7 = 0x80000000;
+        phVar3 = hkMemHeapAllocator();
+        if ((puVar7[-4] & 0x3fffffff) < 0x80) {
+          uVar1 = (puVar7[-4] & 0x3fffffff) * 2;
+          if (0x3ffffffe < uVar1) {
+            uVar1 = 0x3ffffffe;
           }
-          uVar5 = 0x80;
-          if (0x80 < uVar2) {
-            uVar5 = uVar2;
+          uVar4 = 0x80;
+          if (0x80 < uVar1) {
+            uVar4 = uVar1;
           }
-          hkArrayUtil::_reserve(phVar4,puVar1,uVar5,8);
+          hkArrayUtil::_reserve(phVar3,array,uVar4,8);
         }
-        phVar4 = hkMemHeapAllocator();
-        if ((*puVar8 & 0x3fffffff) < 0x80) {
-          uVar2 = (*puVar8 & 0x3fffffff) * 2;
-          if (0x3ffffffe < uVar2) {
-            uVar2 = 0x3ffffffe;
+        phVar3 = hkMemHeapAllocator();
+        if ((*puVar7 & 0x3fffffff) < 0x80) {
+          uVar1 = (*puVar7 & 0x3fffffff) * 2;
+          if (0x3ffffffe < uVar1) {
+            uVar1 = 0x3ffffffe;
           }
-          uVar5 = 0x80;
-          if (0x80 < uVar2) {
-            uVar5 = uVar2;
+          uVar4 = 0x80;
+          if (0x80 < uVar1) {
+            uVar4 = uVar1;
           }
-          hkArrayUtil::_reserve(phVar4,puVar8 + -3,uVar5,0x40);
+          hkArrayUtil::_reserve(phVar3,puVar7 + -3,uVar4,0x40);
         }
       }
-      puVar8 = puVar8 + 8;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      puVar7 = puVar7 + 8;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
-  *(int *)&(this->m_threadOutputs)._padding_ = param_2;
+  *(int *)&(this->m_threadOutputs)._padding_ = maxNumThreads;
   return this;
 }
 
@@ -4149,8 +4149,7 @@ hknpMultiThreadedShapeViewer::UpdateTransformsTask::getName(UpdateTransformsTask
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-hknpMultiThreadedShapeViewer::UpdateTransformsTask::process
-          (UpdateTransformsTask *this,Input *param_1)
+hknpMultiThreadedShapeViewer::UpdateTransformsTask::process(UpdateTransformsTask *this,Input *input)
 
 {
   longlong *plVar1;
@@ -4163,7 +4162,7 @@ hknpMultiThreadedShapeViewer::UpdateTransformsTask::process
   ulonglong uVar7;
   undefined1 local_res8 [8];
   
-  this_00 = param_1->m_monitorStream;
+  this_00 = input->m_monitorStream;
   if ((this_00 != (hkMonitorStream *)0x0) ||
      (this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID), this_00 != (hkMonitorStream *)0x0
      )) {
@@ -4227,71 +4226,71 @@ char * __thiscall _anon_085C9B12::ProcessDisplayGroupsTask::getName(ProcessDispl
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-_anon_085C9B12::ProcessDisplayGroupsTask::process(ProcessDisplayGroupsTask *this,Input *param_1)
+_anon_085C9B12::ProcessDisplayGroupsTask::process(ProcessDisplayGroupsTask *this,Input *input)
 
 {
-  longlong *plVar1;
-  undefined1 (*pauVar2) [16];
-  longlong lVar3;
-  hknpMultithreadedShapeViewerEx *phVar4;
+  longlong *array;
+  undefined1 (*pauVar1) [16];
+  longlong lVar2;
+  hknpMultithreadedShapeViewerEx *phVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  hkPackInt<8> *phVar7;
-  longlong *plVar8;
-  hkServerObjectSerializer *phVar9;
-  undefined8 uVar10;
-  longlong *plVar11;
-  uint uVar12;
-  int iVar13;
-  ImplPtr IVar14;
-  hkPackInt<4> hVar15;
-  byte bVar16;
-  byte bVar17;
-  int iVar18;
-  uint uVar19;
-  undefined4 uVar20;
-  longlong *plVar21;
-  hkMemoryAllocator *phVar22;
-  undefined1 (*pauVar23) [16];
-  ulong64 uVar24;
-  hkMemoryRouter *phVar25;
-  void *pvVar26;
-  ulong64 *puVar27;
-  Var *pVVar28;
-  ulong64 uVar29;
-  longlong lVar30;
-  undefined1 (*pauVar31) [16];
-  int iVar32;
-  uint uVar33;
-  undefined8 *puVar34;
-  uint *puVar35;
-  undefined1 *puVar36;
-  undefined4 *puVar37;
-  int iVar38;
-  longlong lVar39;
-  undefined8 *puVar40;
-  ImplPtr *pIVar41;
-  hkPackInt<8> hVar42;
-  hkPackInt<7> hVar43;
-  uint uVar44;
-  uint uVar45;
-  hkPackInt<4> hVar46;
-  hkPackInt<1> hVar47;
-  hkPackInt<8> hVar48;
-  hkPackInt<8> hVar49;
-  hkPackInt<7> hVar50;
-  hkPackInt<18> hVar51;
-  undefined1 (*pauVar52) [16];
-  hkPackInt<18> hVar53;
-  hkPackInt<1> hVar54;
-  bool bVar55;
+  hkPackInt<8> *phVar6;
+  longlong *plVar7;
+  hkServerObjectSerializer *phVar8;
+  undefined8 uVar9;
+  longlong *plVar10;
+  uint numElem;
+  int iVar11;
+  ImplPtr IVar12;
+  hkPackInt<4> hVar13;
+  byte bVar14;
+  byte bVar15;
+  int iVar16;
+  uint uVar17;
+  undefined4 uVar18;
+  longlong *array_00;
+  hkMemoryAllocator *phVar19;
+  undefined1 (*pauVar20) [16];
+  ulong64 uVar21;
+  hkMemoryRouter *phVar22;
+  void *pvVar23;
+  ulong64 *puVar24;
+  Var *pVVar25;
+  ulong64 uVar26;
+  longlong lVar27;
+  undefined1 (*pauVar28) [16];
+  int iVar29;
+  uint uVar30;
+  undefined8 *puVar31;
+  uint *puVar32;
+  undefined1 *puVar33;
+  undefined4 *puVar34;
+  int iVar35;
+  longlong lVar36;
+  undefined8 *puVar37;
+  ImplPtr *pIVar38;
+  hkPackInt<8> hVar39;
+  hkPackInt<7> hVar40;
+  uint uVar41;
+  uint uVar42;
+  hkPackInt<4> hVar43;
+  hkPackInt<1> hVar44;
+  hkPackInt<8> hVar45;
+  hkPackInt<8> hVar46;
+  hkPackInt<7> hVar47;
+  hkPackInt<18> hVar48;
+  undefined1 (*pauVar49) [16];
+  hkPackInt<18> hVar50;
+  hkPackInt<1> hVar51;
+  bool bVar52;
+  undefined1 auVar53 [16];
+  undefined1 auVar54 [16];
+  undefined1 auVar55 [16];
   undefined1 auVar56 [16];
   undefined1 auVar57 [16];
   undefined1 auVar58 [16];
-  undefined1 auVar59 [16];
-  undefined1 auVar60 [16];
-  undefined1 auVar61 [16];
-  undefined4 uVar62;
+  undefined4 uVar59;
   undefined1 local_3c8 [32];
   ulonglong local_388;
   undefined8 *local_368;
@@ -4385,75 +4384,75 @@ _anon_085C9B12::ProcessDisplayGroupsTask::process(ProcessDisplayGroupsTask *this
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)local_3c8;
-  local_310 = param_1->m_monitorStream;
+  local_310 = input->m_monitorStream;
   if ((local_310 != (hkMonitorStream *)0x0) ||
      (local_310 = TlsGetValue(hkMonitorStream__m_instance.m_slotID),
      local_310 != (hkMonitorStream *)0x0)) {
     hkMonitorStream::timerBegin(local_310,"TtShapeViewer");
     hkMonitorStream::timerBegin(local_310,"TtProcessGroups");
   }
-  phVar4 = this->m_viewer;
+  phVar3 = this->m_viewer;
   local_328 = 0;
-  uVar33 = *(uint *)&phVar4->field_0x38;
+  uVar30 = *(uint *)&phVar3->field_0x38;
   LOCK();
   UNLOCK();
   LOCK();
-  bVar55 = uVar33 == *(uint *)&phVar4->field_0x38;
-  if (bVar55) {
-    *(uint *)&phVar4->field_0x38 =
-         *(uint *)(&phVar4->field_0x3c + (ulonglong)(uVar33 & 0x1ff) * 4) |
-         (uVar33 & 0xfffffe00) + 0x200;
+  bVar52 = uVar30 == *(uint *)&phVar3->field_0x38;
+  if (bVar52) {
+    *(uint *)&phVar3->field_0x38 =
+         *(uint *)(&phVar3->field_0x3c + (ulonglong)(uVar30 & 0x1ff) * 4) |
+         (uVar30 & 0xfffffe00) + 0x200;
   }
   UNLOCK();
-  uVar45 = local_328;
-  while (!bVar55) {
-    for (iVar18 = 1 << ((byte)uVar45 & 0x1f); 0 < iVar18; iVar18 = iVar18 + -1) {
+  uVar42 = local_328;
+  while (!bVar52) {
+    for (iVar16 = 1 << ((byte)uVar42 & 0x1f); 0 < iVar16; iVar16 = iVar16 + -1) {
     }
-    uVar33 = *(uint *)&phVar4->field_0x38;
+    uVar30 = *(uint *)&phVar3->field_0x38;
     LOCK();
     UNLOCK();
-    uVar19 = uVar45 + 1;
-    if (7 < uVar45) {
-      uVar19 = uVar45;
+    uVar17 = uVar42 + 1;
+    if (7 < uVar42) {
+      uVar17 = uVar42;
     }
     LOCK();
-    bVar55 = uVar33 == *(uint *)&phVar4->field_0x38;
-    if (bVar55) {
-      *(uint *)&phVar4->field_0x38 =
-           *(uint *)(&phVar4->field_0x3c + (ulonglong)(uVar33 & 0x1ff) * 4) |
-           (uVar33 & 0xfffffe00) + 0x200;
+    bVar52 = uVar30 == *(uint *)&phVar3->field_0x38;
+    if (bVar52) {
+      *(uint *)&phVar3->field_0x38 =
+           *(uint *)(&phVar3->field_0x3c + (ulonglong)(uVar30 & 0x1ff) * 4) |
+           (uVar30 & 0xfffffe00) + 0x200;
     }
     UNLOCK();
-    uVar45 = uVar19;
+    uVar42 = uVar17;
   }
-  local_158 = (ulonglong)(uVar33 & 0x1ff);
-  *(undefined4 *)(&phVar4->field_0x3c + local_158 * 4) = 0x1ff;
+  local_158 = (ulonglong)(uVar30 & 0x1ff);
+  *(undefined4 *)(&phVar3->field_0x3c + local_158 * 4) = 0x1ff;
   LOCK();
   UNLOCK();
-  plVar21 = (longlong *)(*(longlong *)&this->m_viewer[2].field_0x140 + local_158 * 0x20);
-  hVar46 = *(hkPackInt<4> *)((longlong *)this->_padding_ + 1);
-  lVar5 = *(longlong *)this->_padding_;
-  local_290 = hVar46;
-  iVar18 = (**(code **)(*(longlong *)(this->_padding_ + 0x18) + 0x10))();
-  local_1b4 = param_1->m_multiplicityIndex;
+  array_00 = (longlong *)(*(longlong *)&this->m_viewer[2].field_0x140 + local_158 * 0x20);
+  hVar43 = *(hkPackInt<4> *)((longlong *)this->_padding_ + 1);
+  lVar4 = *(longlong *)this->_padding_;
+  local_290 = hVar43;
+  iVar16 = (**(code **)(*(longlong *)(this->_padding_ + 0x18) + 0x10))();
+  local_1b4 = input->m_multiplicityIndex;
   local_1c8 = (IteratorContext *)&this->m_colorScheme;
   local_350 = 0;
   if (local_1c8 != (IteratorContext *)0x0) {
     local_1c0 = 0;
     local_1b8 = 0;
   }
-  uVar33 = 0x80000000;
-  uVar62 = 0;
+  uVar30 = 0x80000000;
+  uVar59 = 0;
   local_278 = local_1d0;
   local_200 = local_1f0;
   local_288 = local_238;
   local_338 = local_220;
   local_280 = local_258;
-  hVar48 = local_220;
-  hVar42 = local_258;
-  hVar47 = local_300;
-  hVar50 = local_308;
-  hVar53 = local_2f8;
+  hVar45 = local_220;
+  hVar39 = local_258;
+  hVar44 = local_300;
+  hVar47 = local_308;
+  hVar50 = local_2f8;
   do {
     while( true ) {
       if (local_1c0._4_4_ <= local_328) {
@@ -4463,38 +4462,38 @@ _anon_085C9B12::ProcessDisplayGroupsTask::process(ProcessDisplayGroupsTask *this
           if (local_310 != (hkMonitorStream *)0x0) {
             hkMonitorStream::addValue(local_310,"MiNumGroups",(float)local_350);
           }
-          phVar4 = this->m_viewer;
-          uVar33 = *(uint *)&phVar4->field_0x38;
-          *(uint *)(&phVar4->field_0x3c + local_158 * 4) = uVar33 & 0x1ff;
+          phVar3 = this->m_viewer;
+          uVar30 = *(uint *)&phVar3->field_0x38;
+          *(uint *)(&phVar3->field_0x3c + local_158 * 4) = uVar30 & 0x1ff;
           LOCK();
           UNLOCK();
           LOCK();
-          bVar55 = uVar33 == *(uint *)&phVar4->field_0x38;
-          if (bVar55) {
-            *(uint *)&phVar4->field_0x38 = uVar33 & 0xfffffe00 | (uint)local_158;
+          bVar52 = uVar30 == *(uint *)&phVar3->field_0x38;
+          if (bVar52) {
+            *(uint *)&phVar3->field_0x38 = uVar30 & 0xfffffe00 | (uint)local_158;
           }
           UNLOCK();
-          if (!bVar55) {
-            uVar33 = 0;
+          if (!bVar52) {
+            uVar30 = 0;
             do {
-              for (iVar18 = 1 << ((byte)uVar33 & 0x1f); 0 < iVar18; iVar18 = iVar18 + -1) {
+              for (iVar16 = 1 << ((byte)uVar30 & 0x1f); 0 < iVar16; iVar16 = iVar16 + -1) {
               }
-              uVar45 = *(uint *)&phVar4->field_0x38;
-              *(uint *)(&phVar4->field_0x3c + local_158 * 4) = uVar45 & 0x1ff;
+              uVar42 = *(uint *)&phVar3->field_0x38;
+              *(uint *)(&phVar3->field_0x3c + local_158 * 4) = uVar42 & 0x1ff;
               LOCK();
               UNLOCK();
-              uVar19 = uVar33 + 1;
-              if (7 < uVar33) {
-                uVar19 = uVar33;
+              uVar17 = uVar30 + 1;
+              if (7 < uVar30) {
+                uVar17 = uVar30;
               }
-              uVar33 = uVar19;
+              uVar30 = uVar17;
               LOCK();
-              bVar55 = uVar45 == *(uint *)&phVar4->field_0x38;
-              if (bVar55) {
-                *(uint *)&phVar4->field_0x38 = uVar45 & 0xfffffe00 | (uint)local_158;
+              bVar52 = uVar42 == *(uint *)&phVar3->field_0x38;
+              if (bVar52) {
+                *(uint *)&phVar3->field_0x38 = uVar42 & 0xfffffe00 | (uint)local_158;
               }
               UNLOCK();
-            } while (!bVar55);
+            } while (!bVar52);
           }
           if (local_310 != (hkMonitorStream *)0x0) {
             hkMonitorStream::timerEnd(local_310,"Et");
@@ -4504,617 +4503,617 @@ _anon_085C9B12::ProcessDisplayGroupsTask::process(ProcessDisplayGroupsTask *this
         }
         local_328 = (uint)local_1c0;
       }
-      lVar6 = *(longlong *)(*(longlong *)(this->_padding_ + 0x10) + (longlong)(int)local_328 * 8);
-      if ((lVar6 != 0) && (*(char *)(lVar6 + 0x14) == '\0')) break;
+      lVar5 = *(longlong *)(*(longlong *)(this->_padding_ + 0x10) + (longlong)(int)local_328 * 8);
+      if ((lVar5 != 0) && (*(char *)(lVar5 + 0x14) == '\0')) break;
       local_328 = local_328 + 1;
     }
-    plVar1 = (longlong *)(lVar6 + 0x20);
-    uVar45 = *(uint *)(lVar6 + 0x28);
-    if (*(char *)(lVar6 + 0x16) != '\0') {
-      lVar39 = this->_padding_;
-      phVar7 = *(hkPackInt<8> **)(lVar39 + 0x30);
-      if (phVar7 != (hkPackInt<8> *)0x0) {
-        (**(code **)((longlong)*phVar7 + 0x170))();
-        iVar38 = 0;
-        hVar49 = local_278;
-        if (0 < *(int *)(lVar6 + 0x28)) {
+    array = (longlong *)(lVar5 + 0x20);
+    uVar42 = *(uint *)(lVar5 + 0x28);
+    if (*(char *)(lVar5 + 0x16) != '\0') {
+      lVar36 = this->_padding_;
+      phVar6 = *(hkPackInt<8> **)(lVar36 + 0x30);
+      if (phVar6 != (hkPackInt<8> *)0x0) {
+        (**(code **)((longlong)*phVar6 + 0x170))();
+        iVar35 = 0;
+        hVar46 = local_278;
+        if (0 < *(int *)(lVar5 + 0x28)) {
           local_388 = 0;
           local_368 = (undefined8 *)0x0;
-          hVar54 = local_250;
-          hVar51 = local_1b0;
-          hVar43 = local_248;
+          hVar51 = local_250;
+          hVar48 = local_1b0;
+          hVar40 = local_248;
           do {
-            uVar19 = (**(code **)(*(longlong *)this->_padding_ + 8))
-                               ((longlong *)this->_padding_,lVar5,
-                                *(undefined4 *)(*plVar1 + (longlong)iVar38 * 4),this->_padding_);
-            lVar39 = this->_padding_;
-            if (*(char *)(lVar39 + 0x74) == '\0') {
-              (**(code **)((longlong)*phVar7 + 0x50))
-                        (phVar7,local_1a0,
-                         *(undefined8 *)(*(longlong *)(lVar6 + 0x38) + (longlong)local_368),uVar19);
+            uVar17 = (**(code **)(*(longlong *)this->_padding_ + 8))
+                               ((longlong *)this->_padding_,lVar4,
+                                *(undefined4 *)(*array + (longlong)iVar35 * 4),this->_padding_);
+            lVar36 = this->_padding_;
+            if (*(char *)(lVar36 + 0x74) == '\0') {
+              (**(code **)((longlong)*phVar6 + 0x50))
+                        (phVar6,local_1a0,
+                         *(undefined8 *)(*(longlong *)(lVar5 + 0x38) + (longlong)local_368),uVar17);
             }
             else {
-              hVar54 = (hkPackInt<1>)((ulonglong)hVar54 | 1);
-              hVar43 = (hkPackInt<7>)
-                       ((ulonglong)hVar43 ^
-                       (ulonglong)((*(uint *)(lVar39 + 0x68) ^ hVar43.m_value) & 0x7f));
-              hVar49 = (hkPackInt<8>)
-                       ((ulonglong)(*(uint *)(local_388 + *plVar1) >> 0x18) |
-                       (ulonglong)hVar49 & 0xffffffffffffff00);
-              hVar51 = (hkPackInt<18>)
-                       ((ulonglong)hVar51 ^
-                       (ulonglong)((*(uint *)(local_388 + *plVar1) ^ hVar51.m_value) & 0x3ffff));
-              local_250 = hVar54;
-              local_248 = hVar43;
-              local_1d0 = hVar49;
-              local_1b0 = hVar51;
-              local_198 = hVar46;
-              bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+              hVar51 = (hkPackInt<1>)((ulonglong)hVar51 | 1);
+              hVar40 = (hkPackInt<7>)
+                       ((ulonglong)hVar40 ^
+                       (ulonglong)((*(uint *)(lVar36 + 0x68) ^ hVar40.m_value) & 0x7f));
+              hVar46 = (hkPackInt<8>)
+                       ((ulonglong)(*(uint *)(local_388 + *array) >> 0x18) |
+                       (ulonglong)hVar46 & 0xffffffffffffff00);
+              hVar48 = (hkPackInt<18>)
+                       ((ulonglong)hVar48 ^
+                       (ulonglong)((*(uint *)(local_388 + *array) ^ hVar48.m_value) & 0x3ffff));
+              local_250 = hVar51;
+              local_248 = hVar40;
+              local_1d0 = hVar46;
+              local_1b0 = hVar48;
+              local_198 = hVar43;
+              bVar14 = hkServerObjectSerializer::getOrCreateTypeStreamId
                                  (*(hkServerObjectSerializer **)
-                                   (*(longlong *)(lVar39 + 0x38) + 0x38),
+                                   (*(longlong *)(lVar36 + 0x38) + 0x38),
                                   (Type *)&hknpVdbShapeDisplayMarker::typeData);
-              (**(code **)((longlong)*phVar7 + 0x50))
-                        (phVar7,local_178,
-                         *(undefined8 *)(*(longlong *)(lVar6 + 0x38) + (longlong)local_368),
-                         uVar19 >> 1 & 0x7f7f7f | uVar19 & 0xff000000);
-              local_278 = *phVar7;
-              uVar24 = hkPack::
+              (**(code **)((longlong)*phVar6 + 0x50))
+                        (phVar6,local_178,
+                         *(undefined8 *)(*(longlong *)(lVar5 + 0x38) + (longlong)local_368),
+                         uVar17 >> 1 & 0x7f7f7f | uVar17 & 0xff000000);
+              local_278 = *phVar6;
+              uVar21 = hkPack::
                        Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
                                  (&local_198,&local_250,&local_248,&local_1d0,&local_1b0);
               (**(code **)((longlong)local_278 + 0x50))
-                        (phVar7,local_168,uVar24 + ((ulonglong)bVar16 << 0x26),uVar19);
+                        (phVar6,local_168,uVar21 + ((ulonglong)bVar14 << 0x26),uVar17);
             }
-            iVar38 = iVar38 + 1;
+            iVar35 = iVar35 + 1;
             local_368 = (undefined8 *)((longlong)local_368 + 8);
             local_388 = local_388 + 4;
-            hVar48 = local_338;
-            hVar42 = local_280;
-            hVar47 = local_300;
-            hVar50 = local_308;
-            hVar53 = local_2f8;
-          } while (iVar38 < *(int *)(lVar6 + 0x28));
+            hVar45 = local_338;
+            hVar39 = local_280;
+            hVar44 = local_300;
+            hVar47 = local_308;
+            hVar50 = local_2f8;
+          } while (iVar35 < *(int *)(lVar5 + 0x28));
         }
-        local_278 = hVar49;
-        (**(code **)((longlong)*phVar7 + 0x178))();
-        lVar39 = this->_padding_;
+        local_278 = hVar46;
+        (**(code **)((longlong)*phVar6 + 0x178))();
+        lVar36 = this->_padding_;
       }
-      uVar20 = (**(code **)(*(longlong *)this->_padding_ + 8))
-                         ((longlong *)this->_padding_,lVar5,*(undefined4 *)*plVar1,lVar39);
-      *(undefined4 *)(lVar6 + 0x18) = uVar20;
-      *(undefined1 *)(lVar6 + 0x16) = 0;
+      uVar18 = (**(code **)(*(longlong *)this->_padding_ + 8))
+                         ((longlong *)this->_padding_,lVar4,*(undefined4 *)*array,lVar36);
+      *(undefined4 *)(lVar5 + 0x18) = uVar18;
+      *(undefined1 *)(lVar5 + 0x16) = 0;
     }
-    if (*(char *)(lVar6 + 0x15) != '\0') {
+    if (*(char *)(lVar5 + 0x15) != '\0') {
       if (*(char *)(this->_padding_ + 0x74) == '\0') {
-        iVar38 = *(int *)(lVar6 + 0x40);
-        lVar39 = *(longlong *)(lVar6 + 0x38);
-        phVar22 = hkMemHeapAllocator();
-        iVar32 = (int)plVar21[1];
-        uVar19 = *(uint *)((longlong)plVar21 + 0xc) & 0x3fffffff;
-        uVar44 = iVar38 + iVar32;
-        if ((int)uVar19 < (int)uVar44) {
-          uVar19 = uVar19 * 2;
-          if (0x3ffffffe < uVar19) {
-            uVar19 = 0x3ffffffe;
+        iVar35 = *(int *)(lVar5 + 0x40);
+        lVar36 = *(longlong *)(lVar5 + 0x38);
+        phVar19 = hkMemHeapAllocator();
+        iVar29 = (int)array_00[1];
+        uVar17 = *(uint *)((longlong)array_00 + 0xc) & 0x3fffffff;
+        uVar41 = iVar35 + iVar29;
+        if ((int)uVar17 < (int)uVar41) {
+          uVar17 = uVar17 * 2;
+          if (0x3ffffffe < uVar17) {
+            uVar17 = 0x3ffffffe;
           }
-          uVar12 = uVar44;
-          if ((int)uVar44 < (int)uVar19) {
-            uVar12 = uVar19;
+          numElem = uVar41;
+          if ((int)uVar41 < (int)uVar17) {
+            numElem = uVar17;
           }
-          hkArrayUtil::_reserve(phVar22,plVar21,uVar12,8);
-          iVar32 = (int)plVar21[1];
+          hkArrayUtil::_reserve(phVar19,array_00,numElem,8);
+          iVar29 = (int)array_00[1];
         }
-        puVar40 = (undefined8 *)(*plVar21 + (longlong)iVar32 * 8);
-        lVar30 = (longlong)iVar38;
-        if (0 < lVar30) {
-          lVar39 = lVar39 - (longlong)puVar40;
+        puVar37 = (undefined8 *)(*array_00 + (longlong)iVar29 * 8);
+        lVar27 = (longlong)iVar35;
+        if (0 < lVar27) {
+          lVar36 = lVar36 - (longlong)puVar37;
           do {
-            *puVar40 = *(undefined8 *)(lVar39 + (longlong)puVar40);
-            puVar40 = puVar40 + 1;
-            lVar30 = lVar30 + -1;
-          } while (lVar30 != 0);
+            *puVar37 = *(undefined8 *)(lVar36 + (longlong)puVar37);
+            puVar37 = puVar37 + 1;
+            lVar27 = lVar27 + -1;
+          } while (lVar27 != 0);
         }
-        *(uint *)(plVar21 + 1) = uVar44;
-        phVar22 = hkMemHeapAllocator();
-        iVar38 = (int)plVar21[3];
-        uVar19 = uVar45 + iVar38;
-        uVar44 = *(uint *)((longlong)plVar21 + 0x1c) & 0x3fffffff;
-        iVar32 = iVar38;
-        if ((int)uVar44 < (int)uVar19) {
-          uVar44 = uVar44 * 2;
-          if (0x3ffffffe < uVar44) {
-            uVar44 = 0x3ffffffe;
+        *(uint *)(array_00 + 1) = uVar41;
+        phVar19 = hkMemHeapAllocator();
+        iVar35 = (int)array_00[3];
+        uVar17 = uVar42 + iVar35;
+        uVar41 = *(uint *)((longlong)array_00 + 0x1c) & 0x3fffffff;
+        iVar29 = iVar35;
+        if ((int)uVar41 < (int)uVar17) {
+          uVar41 = uVar41 * 2;
+          if (0x3ffffffe < uVar41) {
+            uVar41 = 0x3ffffffe;
           }
-          if ((int)uVar19 < (int)uVar44) {
-            uVar19 = uVar44;
+          if ((int)uVar17 < (int)uVar41) {
+            uVar17 = uVar41;
           }
-          hkArrayUtil::_reserve(phVar22,plVar21 + 2,uVar19,0x40);
-          iVar32 = (int)plVar21[3];
+          hkArrayUtil::_reserve(phVar19,array_00 + 2,uVar17,0x40);
+          iVar29 = (int)array_00[3];
         }
-        local_388 = (ulonglong)uVar45;
-        *(uint *)(plVar21 + 3) = iVar32 + uVar45;
-        puVar40 = (undefined8 *)((longlong)iVar38 * 0x40 + plVar21[2]);
-        puVar35 = (uint *)*plVar1;
-        if (0 < (int)uVar45) {
+        local_388 = (ulonglong)uVar42;
+        *(uint *)(array_00 + 3) = iVar29 + uVar42;
+        puVar37 = (undefined8 *)((longlong)iVar35 * 0x40 + array_00[2]);
+        puVar32 = (uint *)*array;
+        if (0 < (int)uVar42) {
           do {
-            lVar39 = this->_padding_;
-            puVar34 = (undefined8 *)
-                      ((ulonglong)(*puVar35 & 0xffffff) * 0xb0 + *(longlong *)(lVar5 + 0x38));
-            if (*(char *)(lVar39 + 0x75) == '\0') {
-              uVar10 = puVar34[1];
-              *puVar40 = *puVar34;
-              puVar40[1] = uVar10;
-              uVar10 = puVar34[3];
-              puVar40[2] = puVar34[2];
-              puVar40[3] = uVar10;
-              uVar10 = puVar34[5];
-              puVar40[4] = puVar34[4];
-              puVar40[5] = uVar10;
-              uVar10 = puVar34[7];
-              puVar40[6] = puVar34[6];
-              puVar40[7] = uVar10;
+            lVar36 = this->_padding_;
+            puVar31 = (undefined8 *)
+                      ((ulonglong)(*puVar32 & 0xffffff) * 0xb0 + *(longlong *)(lVar4 + 0x38));
+            if (*(char *)(lVar36 + 0x75) == '\0') {
+              uVar9 = puVar31[1];
+              *puVar37 = *puVar31;
+              puVar37[1] = uVar9;
+              uVar9 = puVar31[3];
+              puVar37[2] = puVar31[2];
+              puVar37[3] = uVar9;
+              uVar9 = puVar31[5];
+              puVar37[4] = puVar31[4];
+              puVar37[5] = uVar9;
+              uVar9 = puVar31[7];
+              puVar37[6] = puVar31[6];
+              puVar37[7] = uVar9;
             }
             else {
-              (**(code **)(*(longlong *)(lVar5 + 0x20) + 0x88))
-                        (lVar5 + 0x20,*(undefined4 *)(puVar34 + 0xe),
-                         CONCAT44(uVar62,(uint)this->_padding_ ^ uVar33),puVar40);
+              (**(code **)(*(longlong *)(lVar4 + 0x20) + 0x88))
+                        (lVar4 + 0x20,*(undefined4 *)(puVar31 + 0xe),
+                         CONCAT44(uVar59,(uint)this->_padding_ ^ uVar30),puVar37);
             }
-            plVar8 = *(longlong **)(lVar39 + 0xc0);
-            if (plVar8 == (longlong *)0x0) {
-              auVar61 = *(undefined1 (*) [16])(lVar39 + 0xb0);
-              auVar57._0_4_ = auVar61._0_4_ + *(float *)(puVar40 + 6);
-              auVar57._4_4_ = auVar61._4_4_ + *(float *)((longlong)puVar40 + 0x34);
-              auVar57._8_4_ = auVar61._8_4_ + *(float *)(puVar40 + 7);
-              auVar57._12_4_ = auVar61._12_4_ + *(float *)((longlong)puVar40 + 0x3c);
-              *(undefined1 (*) [16])(puVar40 + 6) = auVar57;
+            plVar7 = *(longlong **)(lVar36 + 0xc0);
+            if (plVar7 == (longlong *)0x0) {
+              auVar58 = *(undefined1 (*) [16])(lVar36 + 0xb0);
+              auVar54._0_4_ = auVar58._0_4_ + *(float *)(puVar37 + 6);
+              auVar54._4_4_ = auVar58._4_4_ + *(float *)((longlong)puVar37 + 0x34);
+              auVar54._8_4_ = auVar58._8_4_ + *(float *)(puVar37 + 7);
+              auVar54._12_4_ = auVar58._12_4_ + *(float *)((longlong)puVar37 + 0x3c);
+              *(undefined1 (*) [16])(puVar37 + 6) = auVar54;
             }
             else {
-              (**(code **)(*plVar8 + 0x18))(plVar8,lVar5,*(undefined4 *)(puVar34 + 0xe),puVar40);
-              auVar61 = *(undefined1 (*) [16])(lVar39 + 0xb0);
-              auVar58._0_4_ = auVar61._0_4_ + *(float *)(puVar40 + 6);
-              auVar58._4_4_ = auVar61._4_4_ + *(float *)((longlong)puVar40 + 0x34);
-              auVar58._8_4_ = auVar61._8_4_ + *(float *)(puVar40 + 7);
-              auVar58._12_4_ = auVar61._12_4_ + *(float *)((longlong)puVar40 + 0x3c);
-              *(undefined1 (*) [16])(puVar40 + 6) = auVar58;
-              (**(code **)(**(longlong **)(lVar39 + 0xc0) + 0x20))
-                        (*(longlong **)(lVar39 + 0xc0),lVar5,*(undefined4 *)(puVar34 + 0xe),puVar40)
+              (**(code **)(*plVar7 + 0x18))(plVar7,lVar4,*(undefined4 *)(puVar31 + 0xe),puVar37);
+              auVar58 = *(undefined1 (*) [16])(lVar36 + 0xb0);
+              auVar55._0_4_ = auVar58._0_4_ + *(float *)(puVar37 + 6);
+              auVar55._4_4_ = auVar58._4_4_ + *(float *)((longlong)puVar37 + 0x34);
+              auVar55._8_4_ = auVar58._8_4_ + *(float *)(puVar37 + 7);
+              auVar55._12_4_ = auVar58._12_4_ + *(float *)((longlong)puVar37 + 0x3c);
+              *(undefined1 (*) [16])(puVar37 + 6) = auVar55;
+              (**(code **)(**(longlong **)(lVar36 + 0xc0) + 0x20))
+                        (*(longlong **)(lVar36 + 0xc0),lVar4,*(undefined4 *)(puVar31 + 0xe),puVar37)
               ;
             }
-            puVar35 = puVar35 + 1;
-            puVar40 = puVar40 + 8;
+            puVar32 = puVar32 + 1;
+            puVar37 = puVar37 + 8;
             local_388 = local_388 - 1;
-            hVar46 = local_290;
-            hVar50 = local_308;
+            hVar43 = local_290;
+            hVar47 = local_308;
           } while (local_388 != 0);
         }
       }
       else {
-        iVar13 = uVar45 * 2;
-        phVar22 = hkMemHeapAllocator();
-        iVar38 = (int)plVar21[1];
-        uVar44 = *(uint *)((longlong)plVar21 + 0xc) & 0x3fffffff;
-        uVar19 = iVar38 + iVar13;
-        iVar32 = iVar38;
-        if ((int)uVar44 < (int)uVar19) {
-          uVar44 = uVar44 * 2;
-          if (0x3ffffffe < uVar44) {
-            uVar44 = 0x3ffffffe;
+        iVar11 = uVar42 * 2;
+        phVar19 = hkMemHeapAllocator();
+        iVar35 = (int)array_00[1];
+        uVar41 = *(uint *)((longlong)array_00 + 0xc) & 0x3fffffff;
+        uVar17 = iVar35 + iVar11;
+        iVar29 = iVar35;
+        if ((int)uVar41 < (int)uVar17) {
+          uVar41 = uVar41 * 2;
+          if (0x3ffffffe < uVar41) {
+            uVar41 = 0x3ffffffe;
           }
-          if ((int)uVar19 < (int)uVar44) {
-            uVar19 = uVar44;
+          if ((int)uVar17 < (int)uVar41) {
+            uVar17 = uVar41;
           }
-          hkArrayUtil::_reserve(phVar22,plVar21,uVar19,8);
-          iVar32 = (int)plVar21[1];
+          hkArrayUtil::_reserve(phVar19,array_00,uVar17,8);
+          iVar29 = (int)array_00[1];
         }
-        *(int *)(plVar21 + 1) = iVar13 + iVar32;
-        local_368 = (undefined8 *)(*plVar21 + (longlong)iVar38 * 8);
-        phVar22 = hkMemHeapAllocator();
-        iVar38 = (int)plVar21[3];
-        uVar44 = *(uint *)((longlong)plVar21 + 0x1c) & 0x3fffffff;
-        uVar19 = iVar38 + iVar13;
-        iVar32 = iVar38;
-        if ((int)uVar44 < (int)uVar19) {
-          uVar44 = uVar44 * 2;
-          if (0x3ffffffe < uVar44) {
-            uVar44 = 0x3ffffffe;
+        *(int *)(array_00 + 1) = iVar11 + iVar29;
+        local_368 = (undefined8 *)(*array_00 + (longlong)iVar35 * 8);
+        phVar19 = hkMemHeapAllocator();
+        iVar35 = (int)array_00[3];
+        uVar41 = *(uint *)((longlong)array_00 + 0x1c) & 0x3fffffff;
+        uVar17 = iVar35 + iVar11;
+        iVar29 = iVar35;
+        if ((int)uVar41 < (int)uVar17) {
+          uVar41 = uVar41 * 2;
+          if (0x3ffffffe < uVar41) {
+            uVar41 = 0x3ffffffe;
           }
-          if ((int)uVar19 < (int)uVar44) {
-            uVar19 = uVar44;
+          if ((int)uVar17 < (int)uVar41) {
+            uVar17 = uVar41;
           }
-          hkArrayUtil::_reserve(phVar22,plVar21 + 2,uVar19,0x40);
-          iVar32 = (int)plVar21[3];
+          hkArrayUtil::_reserve(phVar19,array_00 + 2,uVar17,0x40);
+          iVar29 = (int)array_00[3];
         }
-        *(int *)(plVar21 + 3) = iVar13 + iVar32;
-        pauVar23 = (undefined1 (*) [16])((longlong)iVar38 * 0x40 + plVar21[2]);
-        puVar35 = (uint *)*plVar1;
-        if (0 < (int)uVar45) {
-          lVar39 = 0;
-          pauVar52 = pauVar23 + 6;
-          hVar51 = local_1d8;
-          hVar43 = local_218;
-          hVar54 = local_210;
-          local_190 = hVar46;
+        *(int *)(array_00 + 3) = iVar11 + iVar29;
+        pauVar20 = (undefined1 (*) [16])((longlong)iVar35 * 0x40 + array_00[2]);
+        puVar32 = (uint *)*array;
+        if (0 < (int)uVar42) {
+          lVar36 = 0;
+          pauVar49 = pauVar20 + 6;
+          hVar48 = local_1d8;
+          hVar40 = local_218;
+          hVar51 = local_210;
+          local_190 = hVar43;
           do {
-            hVar54 = (hkPackInt<1>)((ulonglong)hVar54 | 1);
-            *local_368 = *(undefined8 *)(*(longlong *)(lVar6 + 0x38) + lVar39 * 8);
-            uVar19 = *puVar35;
-            hVar43 = (hkPackInt<7>)
-                     ((ulonglong)hVar43 ^
-                     (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ hVar43.m_value) & 0x7f));
-            hVar48 = (hkPackInt<8>)
-                     ((ulonglong)(uVar19 >> 0x18) | (ulonglong)hVar48 & 0xffffffffffffff00);
-            hVar51 = (hkPackInt<18>)
-                     ((ulonglong)hVar51 ^ (ulonglong)((hVar51.m_value ^ uVar19) & 0x3ffff));
-            phVar9 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
-            local_220 = hVar48;
-            local_218 = hVar43;
-            local_210 = hVar54;
-            local_1d8 = hVar51;
-            uVar24 = hkPack::
+            hVar51 = (hkPackInt<1>)((ulonglong)hVar51 | 1);
+            *local_368 = *(undefined8 *)(*(longlong *)(lVar5 + 0x38) + lVar36 * 8);
+            uVar17 = *puVar32;
+            hVar40 = (hkPackInt<7>)
+                     ((ulonglong)hVar40 ^
+                     (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ hVar40.m_value) & 0x7f));
+            hVar45 = (hkPackInt<8>)
+                     ((ulonglong)(uVar17 >> 0x18) | (ulonglong)hVar45 & 0xffffffffffffff00);
+            hVar48 = (hkPackInt<18>)
+                     ((ulonglong)hVar48 ^ (ulonglong)((hVar48.m_value ^ uVar17) & 0x3ffff));
+            phVar8 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
+            local_220 = hVar45;
+            local_218 = hVar40;
+            local_210 = hVar51;
+            local_1d8 = hVar48;
+            uVar21 = hkPack::
                      Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
                                (&local_190,&local_210,&local_218,&local_220,&local_1d8);
-            bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                               (phVar9,(Type *)&hknpVdbShapeDisplayMarker::typeData);
-            local_368[1] = uVar24 + ((ulonglong)bVar16 << 0x26);
-            lVar30 = this->_padding_;
-            pauVar31 = (undefined1 (*) [16])
-                       ((ulonglong)(uVar19 & 0xffffff) * 0xb0 + *(longlong *)(lVar5 + 0x38));
-            pauVar2 = pauVar31 + 7;
-            if (*(char *)(lVar30 + 0x75) == '\0') {
-              local_c8 = *pauVar31;
-              local_b8 = pauVar31[1];
-              local_a8 = pauVar31[2];
-              local_98 = pauVar31[3];
+            bVar14 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                               (phVar8,(Type *)&hknpVdbShapeDisplayMarker::typeData);
+            local_368[1] = uVar21 + ((ulonglong)bVar14 << 0x26);
+            lVar27 = this->_padding_;
+            pauVar28 = (undefined1 (*) [16])
+                       ((ulonglong)(uVar17 & 0xffffff) * 0xb0 + *(longlong *)(lVar4 + 0x38));
+            pauVar1 = pauVar28 + 7;
+            if (*(char *)(lVar27 + 0x75) == '\0') {
+              local_c8 = *pauVar28;
+              local_b8 = pauVar28[1];
+              local_a8 = pauVar28[2];
+              local_98 = pauVar28[3];
             }
             else {
-              (**(code **)(*(longlong *)(lVar5 + 0x20) + 0x88))
-                        (lVar5 + 0x20,*(undefined4 *)*pauVar2,
-                         CONCAT44(uVar62,(uint)this->_padding_ ^ uVar33),local_c8);
+              (**(code **)(*(longlong *)(lVar4 + 0x20) + 0x88))
+                        (lVar4 + 0x20,*(undefined4 *)*pauVar1,
+                         CONCAT44(uVar59,(uint)this->_padding_ ^ uVar30),local_c8);
             }
-            plVar8 = *(longlong **)(lVar30 + 0xc0);
-            if (plVar8 == (longlong *)0x0) {
-              auVar61._0_4_ = local_98._0_4_ + *(float *)(lVar30 + 0xb0);
-              auVar61._4_4_ = local_98._4_4_ + *(float *)(lVar30 + 0xb4);
-              auVar61._8_4_ = local_98._8_4_ + *(float *)(lVar30 + 0xb8);
-              auVar61._12_4_ = local_98._12_4_ + *(float *)(lVar30 + 0xbc);
+            plVar7 = *(longlong **)(lVar27 + 0xc0);
+            if (plVar7 == (longlong *)0x0) {
+              auVar58._0_4_ = local_98._0_4_ + *(float *)(lVar27 + 0xb0);
+              auVar58._4_4_ = local_98._4_4_ + *(float *)(lVar27 + 0xb4);
+              auVar58._8_4_ = local_98._8_4_ + *(float *)(lVar27 + 0xb8);
+              auVar58._12_4_ = local_98._12_4_ + *(float *)(lVar27 + 0xbc);
             }
             else {
-              (**(code **)(*plVar8 + 0x18))(plVar8,lVar5,*(undefined4 *)*pauVar2,local_c8);
-              auVar59._0_4_ = local_98._0_4_ + *(float *)(lVar30 + 0xb0);
-              auVar59._4_4_ = local_98._4_4_ + *(float *)(lVar30 + 0xb4);
-              auVar59._8_4_ = local_98._8_4_ + *(float *)(lVar30 + 0xb8);
-              auVar59._12_4_ = local_98._12_4_ + *(float *)(lVar30 + 0xbc);
-              local_98 = auVar59;
-              (**(code **)(**(longlong **)(lVar30 + 0xc0) + 0x20))
-                        (*(longlong **)(lVar30 + 0xc0),lVar5,*(undefined4 *)*pauVar2,local_c8);
-              auVar61 = local_98;
+              (**(code **)(*plVar7 + 0x18))(plVar7,lVar4,*(undefined4 *)*pauVar1,local_c8);
+              auVar56._0_4_ = local_98._0_4_ + *(float *)(lVar27 + 0xb0);
+              auVar56._4_4_ = local_98._4_4_ + *(float *)(lVar27 + 0xb4);
+              auVar56._8_4_ = local_98._8_4_ + *(float *)(lVar27 + 0xb8);
+              auVar56._12_4_ = local_98._12_4_ + *(float *)(lVar27 + 0xbc);
+              local_98 = auVar56;
+              (**(code **)(**(longlong **)(lVar27 + 0xc0) + 0x20))
+                        (*(longlong **)(lVar27 + 0xc0),lVar4,*(undefined4 *)*pauVar1,local_c8);
+              auVar58 = local_98;
             }
-            lVar39 = lVar39 + 1;
+            lVar36 = lVar36 + 1;
             local_368 = local_368 + 2;
-            puVar35 = puVar35 + 1;
-            *pauVar23 = local_c8;
-            pauVar52[-5] = local_b8;
-            pauVar52[-4] = local_a8;
-            pauVar52[-3] = auVar61;
-            pauVar52[-2] = local_c8;
-            pauVar52[-1] = local_b8;
-            *pauVar52 = local_a8;
-            pauVar52[1] = auVar61;
-            pauVar52 = pauVar52 + 8;
-            pauVar23 = pauVar23 + 8;
-            hVar42 = local_280;
-            hVar46 = local_290;
-            hVar47 = local_300;
-            hVar50 = local_308;
-            hVar53 = local_2f8;
-            local_338 = hVar48;
-          } while (lVar39 < (int)uVar45);
+            puVar32 = puVar32 + 1;
+            *pauVar20 = local_c8;
+            pauVar49[-5] = local_b8;
+            pauVar49[-4] = local_a8;
+            pauVar49[-3] = auVar58;
+            pauVar49[-2] = local_c8;
+            pauVar49[-1] = local_b8;
+            *pauVar49 = local_a8;
+            pauVar49[1] = auVar58;
+            pauVar49 = pauVar49 + 8;
+            pauVar20 = pauVar20 + 8;
+            hVar39 = local_280;
+            hVar43 = local_290;
+            hVar44 = local_300;
+            hVar47 = local_308;
+            hVar50 = local_2f8;
+            local_338 = hVar45;
+          } while (lVar36 < (int)uVar42);
         }
       }
-      if (*(char *)(lVar6 + 8) != '\0') {
-        *(undefined1 *)(lVar6 + 0x15) = 0;
+      if (*(char *)(lVar5 + 8) != '\0') {
+        *(undefined1 *)(lVar5 + 0x15) = 0;
       }
     }
-    uVar45 = *(uint *)(lVar6 + 0x58);
-    if (0 < (int)uVar45) {
+    uVar42 = *(uint *)(lVar5 + 0x58);
+    if (0 < (int)uVar42) {
       if (local_310 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(local_310,"TtAddInstances");
       }
-      phVar22 = hkMemHeapAllocator();
-      iVar38 = *(int *)(lVar6 + 0x40);
-      uVar44 = *(uint *)(lVar6 + 0x44) & 0x3fffffff;
-      uVar19 = uVar45 + iVar38;
-      iVar32 = iVar38;
-      if ((int)uVar44 < (int)uVar19) {
-        uVar44 = uVar44 * 2;
-        if (0x3ffffffe < uVar44) {
-          uVar44 = 0x3ffffffe;
+      phVar19 = hkMemHeapAllocator();
+      iVar35 = *(int *)(lVar5 + 0x40);
+      uVar41 = *(uint *)(lVar5 + 0x44) & 0x3fffffff;
+      uVar17 = uVar42 + iVar35;
+      iVar29 = iVar35;
+      if ((int)uVar41 < (int)uVar17) {
+        uVar41 = uVar41 * 2;
+        if (0x3ffffffe < uVar41) {
+          uVar41 = 0x3ffffffe;
         }
-        if ((int)uVar19 < (int)uVar44) {
-          uVar19 = uVar44;
+        if ((int)uVar17 < (int)uVar41) {
+          uVar17 = uVar41;
         }
-        hkArrayUtil::_reserve(phVar22,(longlong *)(lVar6 + 0x38),uVar19,8);
-        iVar32 = *(int *)(lVar6 + 0x40);
+        hkArrayUtil::_reserve(phVar19,(longlong *)(lVar5 + 0x38),uVar17,8);
+        iVar29 = *(int *)(lVar5 + 0x40);
       }
-      puVar40 = *(undefined8 **)(lVar6 + 0x38);
-      *(uint *)(lVar6 + 0x40) = iVar32 + uVar45;
-      lVar39 = (longlong)(int)uVar45;
-      puVar34 = puVar40;
-      if (0 < (int)uVar45) {
-        lVar30 = 0;
-        local_188 = hVar46;
+      puVar37 = *(undefined8 **)(lVar5 + 0x38);
+      *(uint *)(lVar5 + 0x40) = iVar29 + uVar42;
+      lVar36 = (longlong)(int)uVar42;
+      puVar31 = puVar37;
+      if (0 < (int)uVar42) {
+        lVar27 = 0;
+        local_188 = hVar43;
         do {
-          hVar47 = (hkPackInt<1>)((ulonglong)hVar47 & 0xfffffffffffffffe);
-          hVar50 = (hkPackInt<7>)
-                   ((ulonglong)hVar50 ^
-                   (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ hVar50.m_value) & 0x7f));
-          uVar19 = *(uint *)(*(longlong *)(lVar6 + 0x50) + lVar30 * 4);
-          hVar42 = (hkPackInt<8>)
-                   ((ulonglong)(uVar19 >> 0x18) | (ulonglong)hVar42 & 0xffffffffffffff00);
-          hVar53 = (hkPackInt<18>)
-                   ((ulonglong)hVar53 ^ (ulonglong)((uVar19 ^ hVar53.m_value) & 0x3ffff));
-          phVar9 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
-          local_308 = hVar50;
-          local_300 = hVar47;
-          local_2f8 = hVar53;
-          local_258 = hVar42;
-          uVar24 = hkPack::
+          hVar44 = (hkPackInt<1>)((ulonglong)hVar44 & 0xfffffffffffffffe);
+          hVar47 = (hkPackInt<7>)
+                   ((ulonglong)hVar47 ^
+                   (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ hVar47.m_value) & 0x7f));
+          uVar17 = *(uint *)(*(longlong *)(lVar5 + 0x50) + lVar27 * 4);
+          hVar39 = (hkPackInt<8>)
+                   ((ulonglong)(uVar17 >> 0x18) | (ulonglong)hVar39 & 0xffffffffffffff00);
+          hVar50 = (hkPackInt<18>)
+                   ((ulonglong)hVar50 ^ (ulonglong)((uVar17 ^ hVar50.m_value) & 0x3ffff));
+          phVar8 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
+          local_308 = hVar47;
+          local_300 = hVar44;
+          local_2f8 = hVar50;
+          local_258 = hVar39;
+          uVar21 = hkPack::
                    Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
                              (&local_188,&local_300,&local_308,&local_258,&local_2f8);
-          bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                             (phVar9,(Type *)&hknpVdbShapeDisplayMarker::typeData);
-          puVar40[iVar38 + lVar30] = uVar24 + ((ulonglong)bVar16 << 0x26);
-          lVar30 = lVar30 + 1;
-        } while (lVar30 < lVar39);
-        puVar34 = *(undefined8 **)(lVar6 + 0x38);
-        hVar46 = local_290;
-        local_280 = hVar42;
+          bVar14 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                             (phVar8,(Type *)&hknpVdbShapeDisplayMarker::typeData);
+          puVar37[iVar35 + lVar27] = uVar21 + ((ulonglong)bVar14 << 0x26);
+          lVar27 = lVar27 + 1;
+        } while (lVar27 < lVar36);
+        puVar31 = *(undefined8 **)(lVar5 + 0x38);
+        hVar43 = local_290;
+        local_280 = hVar39;
       }
-      uVar10 = *puVar34;
+      uVar9 = *puVar31;
       local_1e0.m_value = 1;
       local_1e8 = (hkPackInt<7>)
                   ((ulonglong)local_1e8 ^
                   (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ local_1e8.m_value) & 0x7f));
       local_200 = (hkPackInt<8>)
-                  ((ulonglong)(*(uint *)*plVar1 >> 0x18) | (ulonglong)local_200 & 0xffffffffffffff00
-                  );
+                  ((ulonglong)(*(uint *)*array >> 0x18) | (ulonglong)local_200 & 0xffffffffffffff00)
+      ;
       local_1f8 = (hkPackInt<18>)
                   ((ulonglong)local_1f8 ^
-                  (ulonglong)((*(uint *)*plVar1 ^ local_1f8.m_value) & 0x3ffff));
-      phVar9 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
+                  (ulonglong)((*(uint *)*array ^ local_1f8.m_value) & 0x3ffff));
+      phVar8 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
       local_1f0 = local_200;
-      local_180 = hVar46;
-      uVar24 = hkPack::
+      local_180 = hVar43;
+      uVar21 = hkPack::
                Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
                          (&local_180,&local_1e0,&local_1e8,&local_1f0,&local_1f8);
-      bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                         (phVar9,(Type *)&hknpVdbShapeDisplayMarker::typeData);
-      lVar30 = this->_padding_;
-      plVar8 = *(longlong **)(lVar30 + 0x30);
-      if (plVar8 != (longlong *)0x0) {
-        (**(code **)(*plVar8 + 0x170))(plVar8);
-        hVar48 = local_288;
-        if (0 < lVar39) {
-          lVar30 = 0;
-          hVar43 = local_228;
-          hVar51 = local_240;
-          hVar54 = local_208;
+      bVar14 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                         (phVar8,(Type *)&hknpVdbShapeDisplayMarker::typeData);
+      lVar27 = this->_padding_;
+      plVar7 = *(longlong **)(lVar27 + 0x30);
+      if (plVar7 != (longlong *)0x0) {
+        (**(code **)(*plVar7 + 0x170))(plVar7);
+        hVar45 = local_288;
+        if (0 < lVar36) {
+          lVar27 = 0;
+          hVar40 = local_228;
+          hVar48 = local_240;
+          hVar51 = local_208;
           do {
-            uVar19 = *(uint *)(*(longlong *)(lVar6 + 0x50) + lVar30 * 4);
-            local_270._8_8_ = ZEXT48(uVar19);
-            puVar34 = (undefined8 *)
-                      ((ulonglong)(uVar19 & 0xffffff) * 0xb0 + *(longlong *)(lVar5 + 0x38));
-            local_388 = puVar40[iVar38 + lVar30];
-            uVar19 = (**(code **)(*(longlong *)this->_padding_ + 8))
-                               ((longlong *)this->_padding_,lVar5,local_270._8_8_,this->_padding_);
+            uVar17 = *(uint *)(*(longlong *)(lVar5 + 0x50) + lVar27 * 4);
+            local_270._8_8_ = ZEXT48(uVar17);
+            puVar31 = (undefined8 *)
+                      ((ulonglong)(uVar17 & 0xffffff) * 0xb0 + *(longlong *)(lVar4 + 0x38));
+            local_388 = puVar37[iVar35 + lVar27];
+            uVar17 = (**(code **)(*(longlong *)this->_padding_ + 8))
+                               ((longlong *)this->_padding_,lVar4,local_270._8_8_,this->_padding_);
             local_288 = (hkPackInt<8>)this->_padding_;
             if (*(char *)((longlong)local_288 + 0x75) == '\0') {
-              local_88 = *puVar34;
-              uStack_80 = puVar34[1];
-              local_78 = puVar34[2];
-              uStack_70 = puVar34[3];
-              local_68 = puVar34[4];
-              uStack_60 = puVar34[5];
-              local_58 = *(undefined1 (*) [16])(puVar34 + 6);
+              local_88 = *puVar31;
+              uStack_80 = puVar31[1];
+              local_78 = puVar31[2];
+              uStack_70 = puVar31[3];
+              local_68 = puVar31[4];
+              uStack_60 = puVar31[5];
+              local_58 = *(undefined1 (*) [16])(puVar31 + 6);
             }
             else {
-              (**(code **)(*(longlong *)(lVar5 + 0x20) + 0x88))
-                        ((longlong *)(lVar5 + 0x20),*(undefined4 *)(puVar34 + 0xe),
-                         CONCAT44(uVar62,(uint)this->_padding_ ^ uVar33),&local_88);
+              (**(code **)(*(longlong *)(lVar4 + 0x20) + 0x88))
+                        ((longlong *)(lVar4 + 0x20),*(undefined4 *)(puVar31 + 0xe),
+                         CONCAT44(uVar59,(uint)this->_padding_ ^ uVar30),&local_88);
             }
-            plVar11 = *(longlong **)((longlong)local_288 + 0xc0);
-            if (plVar11 == (longlong *)0x0) {
-              auVar56._0_4_ = local_58._0_4_ + *(float *)((longlong)local_288 + 0xb0);
-              auVar56._4_4_ = local_58._4_4_ + *(float *)((longlong)local_288 + 0xb4);
-              auVar56._8_4_ = local_58._8_4_ + *(float *)((longlong)local_288 + 0xb8);
-              auVar56._12_4_ = local_58._12_4_ + *(float *)((longlong)local_288 + 0xbc);
-              local_58 = auVar56;
+            plVar10 = *(longlong **)((longlong)local_288 + 0xc0);
+            if (plVar10 == (longlong *)0x0) {
+              auVar53._0_4_ = local_58._0_4_ + *(float *)((longlong)local_288 + 0xb0);
+              auVar53._4_4_ = local_58._4_4_ + *(float *)((longlong)local_288 + 0xb4);
+              auVar53._8_4_ = local_58._8_4_ + *(float *)((longlong)local_288 + 0xb8);
+              auVar53._12_4_ = local_58._12_4_ + *(float *)((longlong)local_288 + 0xbc);
+              local_58 = auVar53;
             }
             else {
-              (**(code **)(*plVar11 + 0x18))(plVar11,lVar5,*(undefined4 *)(puVar34 + 0xe),&local_88)
+              (**(code **)(*plVar10 + 0x18))(plVar10,lVar4,*(undefined4 *)(puVar31 + 0xe),&local_88)
               ;
-              auVar60._0_4_ = local_58._0_4_ + *(float *)((longlong)local_288 + 0xb0);
-              auVar60._4_4_ = local_58._4_4_ + *(float *)((longlong)local_288 + 0xb4);
-              auVar60._8_4_ = local_58._8_4_ + *(float *)((longlong)local_288 + 0xb8);
-              auVar60._12_4_ = local_58._12_4_ + *(float *)((longlong)local_288 + 0xbc);
-              local_58 = auVar60;
+              auVar57._0_4_ = local_58._0_4_ + *(float *)((longlong)local_288 + 0xb0);
+              auVar57._4_4_ = local_58._4_4_ + *(float *)((longlong)local_288 + 0xb4);
+              auVar57._8_4_ = local_58._8_4_ + *(float *)((longlong)local_288 + 0xb8);
+              auVar57._12_4_ = local_58._12_4_ + *(float *)((longlong)local_288 + 0xbc);
+              local_58 = auVar57;
               (**(code **)(**(longlong **)((longlong)local_288 + 0xc0) + 0x20))
-                        (*(longlong **)((longlong)local_288 + 0xc0),lVar5,
-                         *(undefined4 *)(puVar34 + 0xe),&local_88);
+                        (*(longlong **)((longlong)local_288 + 0xc0),lVar4,
+                         *(undefined4 *)(puVar31 + 0xe),&local_88);
             }
             if (*(char *)(this->_padding_ + 0x74) == '\0') {
-              (**(code **)(*plVar8 + 0x30))(plVar8,local_150);
-              if (uVar19 != *(uint *)(lVar6 + 0x18)) {
-                puVar36 = local_14c;
+              (**(code **)(*plVar7 + 0x30))(plVar7,local_150);
+              if (uVar17 != *(uint *)(lVar5 + 0x18)) {
+                puVar33 = local_14c;
 LAB_142f3897f:
-                (**(code **)(*plVar8 + 0x50))(plVar8,puVar36,local_388);
+                (**(code **)(*plVar7 + 0x50))(plVar7,puVar33,local_388);
               }
             }
             else {
-              (**(code **)(*plVar8 + 0x30))(plVar8,local_1a4,local_388,uVar10);
-              if (uVar19 != *(uint *)(lVar6 + 0x18)) {
-                (**(code **)(*plVar8 + 0x50))
-                          (plVar8,local_1a8,local_388,uVar19 >> 1 & 0x7f7f7f | uVar19 & 0xff000000);
+              (**(code **)(*plVar7 + 0x30))(plVar7,local_1a4,local_388,uVar9);
+              if (uVar17 != *(uint *)(lVar5 + 0x18)) {
+                (**(code **)(*plVar7 + 0x50))
+                          (plVar7,local_1a8,local_388,uVar17 >> 1 & 0x7f7f7f | uVar17 & 0xff000000);
               }
-              hVar54 = (hkPackInt<1>)((ulonglong)hVar54 | 1);
-              hVar51 = (hkPackInt<18>)
-                       ((ulonglong)hVar51 ^
-                       (ulonglong)((local_270.m_current ^ hVar51.m_value) & 0x3ffff));
-              hVar43 = (hkPackInt<7>)
-                       ((ulonglong)hVar43 ^
-                       (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ hVar43.m_value) & 0x7f));
-              hVar48 = (hkPackInt<8>)
-                       ((ulonglong)local_270._8_8_ >> 0x18 | (ulonglong)hVar48 & 0xffffffffffffff00)
+              hVar51 = (hkPackInt<1>)((ulonglong)hVar51 | 1);
+              hVar48 = (hkPackInt<18>)
+                       ((ulonglong)hVar48 ^
+                       (ulonglong)((local_270.m_current ^ hVar48.m_value) & 0x3ffff));
+              hVar40 = (hkPackInt<7>)
+                       ((ulonglong)hVar40 ^
+                       (ulonglong)((*(uint *)(this->_padding_ + 0x68) ^ hVar40.m_value) & 0x7f));
+              hVar45 = (hkPackInt<8>)
+                       ((ulonglong)local_270._8_8_ >> 0x18 | (ulonglong)hVar45 & 0xffffffffffffff00)
               ;
-              phVar9 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
-              local_240 = hVar51;
-              local_238 = hVar48;
-              local_228 = hVar43;
-              local_208 = hVar54;
-              local_170 = hVar46;
-              uVar29 = hkPack::
+              phVar8 = *(hkServerObjectSerializer **)(*(longlong *)(this->_padding_ + 0x38) + 0x38);
+              local_240 = hVar48;
+              local_238 = hVar45;
+              local_228 = hVar40;
+              local_208 = hVar51;
+              local_170 = hVar43;
+              uVar26 = hkPack::
                        Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
                                  (&local_170,&local_208,&local_228,&local_238,&local_240);
-              bVar17 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                                 (phVar9,(Type *)&hknpVdbShapeDisplayMarker::typeData);
-              local_388 = uVar29 + ((ulonglong)bVar17 << 0x26);
-              (**(code **)(*plVar8 + 0x30))
-                        (plVar8,local_144,local_388,uVar24 + ((ulonglong)bVar16 << 0x26));
-              if (uVar19 != *(uint *)(lVar6 + 0x18)) {
-                puVar36 = local_148;
+              bVar15 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                                 (phVar8,(Type *)&hknpVdbShapeDisplayMarker::typeData);
+              local_388 = uVar26 + ((ulonglong)bVar15 << 0x26);
+              (**(code **)(*plVar7 + 0x30))
+                        (plVar7,local_144,local_388,uVar21 + ((ulonglong)bVar14 << 0x26));
+              if (uVar17 != *(uint *)(lVar5 + 0x18)) {
+                puVar33 = local_148;
                 goto LAB_142f3897f;
               }
             }
-            lVar30 = lVar30 + 1;
-            hVar42 = local_280;
-            hVar47 = local_300;
-            hVar50 = local_308;
-            hVar53 = local_2f8;
-          } while (lVar30 < lVar39);
+            lVar27 = lVar27 + 1;
+            hVar39 = local_280;
+            hVar44 = local_300;
+            hVar47 = local_308;
+            hVar50 = local_2f8;
+          } while (lVar27 < lVar36);
         }
-        local_288 = hVar48;
-        (**(code **)(*plVar8 + 0x178))(plVar8);
-        lVar30 = this->_padding_;
+        local_288 = hVar45;
+        (**(code **)(*plVar7 + 0x178))(plVar7);
+        lVar27 = this->_padding_;
       }
-      local_270._8_8_ = *(ulonglong *)(lVar30 + 0x38);
+      local_270._8_8_ = *(ulonglong *)(lVar27 + 0x38);
       if (local_270._8_8_ != 0) {
         local_2d0 = (void *)0x0;
         local_2c8 = 0;
         local_2c4 = 0x80000000;
-        local_2b8 = uVar45;
-        phVar25 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar25 == (hkMemoryRouter *)0x0) {
-          phVar25 = hkMemoryRouter::s_fallbackRouter;
+        local_2b8 = uVar42;
+        phVar22 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar22 == (hkMemoryRouter *)0x0) {
+          phVar22 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar19 = uVar45 * 8 + 0x7f & 0xffffff80;
-        pvVar26 = (phVar25->m_stack).m_cur;
-        if (((phVar25->m_stack).m_slabSize < (int)uVar19) ||
-           ((phVar25->m_stack).m_end < (void *)((longlong)(int)uVar19 + (longlong)pvVar26))) {
-          pvVar26 = hkLifoAllocator::allocateFromNewSlab(&phVar25->m_stack,uVar19);
+        uVar17 = uVar42 * 8 + 0x7f & 0xffffff80;
+        pvVar23 = (phVar22->m_stack).m_cur;
+        if (((phVar22->m_stack).m_slabSize < (int)uVar17) ||
+           ((phVar22->m_stack).m_end < (void *)((longlong)(int)uVar17 + (longlong)pvVar23))) {
+          pvVar23 = hkLifoAllocator::allocateFromNewSlab(&phVar22->m_stack,uVar17);
         }
         else {
-          (phVar25->m_stack).m_cur = (void *)((longlong)(int)uVar19 + (longlong)pvVar26);
+          (phVar22->m_stack).m_cur = (void *)((longlong)(int)uVar17 + (longlong)pvVar23);
         }
-        local_2c4 = uVar45 | 0x80000000;
-        uVar44 = uVar45 | 0x80000000;
+        local_2c4 = uVar42 | 0x80000000;
+        uVar41 = uVar42 | 0x80000000;
         local_2b0 = (ulong64 *)0x0;
         local_2a8 = 0;
         local_2a4 = 0x80000000;
-        local_2d0 = pvVar26;
-        local_2c0 = pvVar26;
-        local_298 = uVar45;
-        phVar25 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar25 == (hkMemoryRouter *)0x0) {
-          phVar25 = hkMemoryRouter::s_fallbackRouter;
+        local_2d0 = pvVar23;
+        local_2c0 = pvVar23;
+        local_298 = uVar42;
+        phVar22 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar22 == (hkMemoryRouter *)0x0) {
+          phVar22 = hkMemoryRouter::s_fallbackRouter;
         }
-        puVar27 = (phVar25->m_stack).m_cur;
-        if (((phVar25->m_stack).m_slabSize < (int)uVar19) ||
-           ((phVar25->m_stack).m_end < (void *)((longlong)(int)uVar19 + (longlong)puVar27))) {
-          puVar27 = hkLifoAllocator::allocateFromNewSlab(&phVar25->m_stack,uVar19);
+        puVar24 = (phVar22->m_stack).m_cur;
+        if (((phVar22->m_stack).m_slabSize < (int)uVar17) ||
+           ((phVar22->m_stack).m_end < (void *)((longlong)(int)uVar17 + (longlong)puVar24))) {
+          puVar24 = hkLifoAllocator::allocateFromNewSlab(&phVar22->m_stack,uVar17);
         }
         else {
-          (phVar25->m_stack).m_cur = (void *)((longlong)(int)uVar19 + (longlong)puVar27);
+          (phVar22->m_stack).m_cur = (void *)((longlong)(int)uVar17 + (longlong)puVar24);
         }
         local_2f0 = (Var *)0x0;
         local_2e8 = 0;
         local_2e4 = 0x80000000;
-        local_2d8 = uVar45;
-        local_2b0 = puVar27;
-        local_2a4 = uVar44;
-        local_2a0 = puVar27;
-        phVar25 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar25 == (hkMemoryRouter *)0x0) {
-          phVar25 = hkMemoryRouter::s_fallbackRouter;
+        local_2d8 = uVar42;
+        local_2b0 = puVar24;
+        local_2a4 = uVar41;
+        local_2a0 = puVar24;
+        phVar22 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar22 == (hkMemoryRouter *)0x0) {
+          phVar22 = hkMemoryRouter::s_fallbackRouter;
         }
-        pVVar28 = (phVar25->m_stack).m_cur;
-        uVar19 = uVar45 * 0x18 + 0x7f & 0xffffff80;
-        pvVar26 = (void *)((longlong)&pVVar28->m_addr + (longlong)(int)uVar19);
-        if (((phVar25->m_stack).m_slabSize < (int)uVar19) || ((phVar25->m_stack).m_end < pvVar26)) {
-          pVVar28 = hkLifoAllocator::allocateFromNewSlab(&phVar25->m_stack,uVar19);
+        pVVar25 = (phVar22->m_stack).m_cur;
+        uVar17 = uVar42 * 0x18 + 0x7f & 0xffffff80;
+        pvVar23 = (void *)((longlong)&pVVar25->m_addr + (longlong)(int)uVar17);
+        if (((phVar22->m_stack).m_slabSize < (int)uVar17) || ((phVar22->m_stack).m_end < pvVar23)) {
+          pVVar25 = hkLifoAllocator::allocateFromNewSlab(&phVar22->m_stack,uVar17);
         }
         else {
-          (phVar25->m_stack).m_cur = pvVar26;
+          (phVar22->m_stack).m_cur = pvVar23;
         }
-        lVar30 = 0;
+        lVar27 = 0;
         local_270.m_batchSize = 0;
-        local_2f0 = pVVar28;
-        local_2e4 = uVar44;
-        local_2e0 = pVVar28;
-        hVar15 = hVar46;
-        if (0 < lVar39) {
+        local_2f0 = pVVar25;
+        local_2e4 = uVar41;
+        local_2e0 = pVVar25;
+        hVar13 = hVar43;
+        if (0 < lVar36) {
           do {
-            local_160 = hVar15;
-            local_270.m_context._4_4_ = *(undefined4 *)(*(longlong *)(lVar6 + 0x50) + lVar30 * 4);
-            bVar16 = hkServerObjectSerializer::getOrCreateTypeStreamId
+            local_160 = hVar13;
+            local_270.m_context._4_4_ = *(undefined4 *)(*(longlong *)(lVar5 + 0x50) + lVar27 * 4);
+            bVar14 = hkServerObjectSerializer::getOrCreateTypeStreamId
                                (*(hkServerObjectSerializer **)
                                  (*(longlong *)(this->_padding_ + 0x38) + 0x38),
                                 (Type *)&hknpVdbBody::typeData);
-            uVar29 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
+            uVar26 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                                (&local_160,(uint *)((longlong)&local_270.m_context + 4));
-            uVar24 = puVar40[iVar38 + lVar30];
-            phVar22 = hkMemHeapAllocator();
+            uVar21 = puVar37[iVar35 + lVar27];
+            phVar19 = hkMemHeapAllocator();
             if (local_2c8 == (local_2c4 & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar22,&local_2d0,8);
+              hkArrayUtil::_reserveMore(phVar19,&local_2d0,8);
             }
             *(ulonglong *)((longlong)local_2d0 + (longlong)(int)local_2c8 * 8) =
-                 ((ulonglong)bVar16 << 0x26) + uVar29;
+                 ((ulonglong)bVar14 << 0x26) + uVar26;
             local_2c8 = local_2c8 + 1;
-            phVar22 = hkMemHeapAllocator();
+            phVar19 = hkMemHeapAllocator();
             if (local_2a8 == (local_2a4 & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar22,&local_2b0,8);
+              hkArrayUtil::_reserveMore(phVar19,&local_2b0,8);
             }
-            local_2b0[(int)local_2a8] = uVar24;
+            local_2b0[(int)local_2a8] = uVar21;
             local_2a8 = local_2a8 + 1;
             hkReflect::Var::Var<hknpVdbShapeDisplayMarker>
                       (&local_108,(hknpVdbShapeDisplayMarker *)&local_270.m_batchSize,local_358);
-            phVar22 = hkMemHeapAllocator();
+            phVar19 = hkMemHeapAllocator();
             if (local_2e8 == (local_2e4 & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar22,&local_2f0,0x18);
+              hkArrayUtil::_reserveMore(phVar19,&local_2f0,0x18);
             }
-            IVar14 = local_108.m_impl;
-            pVVar28 = local_2f0 + (int)local_2e8;
-            if (pVVar28 != (Var *)0x0) {
-              pVVar28->m_addr = local_108.m_addr;
-              (pVVar28->m_type).m_type = local_108.m_type.m_type;
-              pVVar28->m_impl = local_108.m_impl;
+            IVar12 = local_108.m_impl;
+            pVVar25 = local_2f0 + (int)local_2e8;
+            if (pVVar25 != (Var *)0x0) {
+              pVVar25->m_addr = local_108.m_addr;
+              (pVVar25->m_type).m_type = local_108.m_type.m_type;
+              pVVar25->m_impl = local_108.m_impl;
               if (((ulonglong)local_108.m_impl & 1) != 0) {
                 hkReflect::Detail::Impl::addReference
                           ((Impl *)((ulonglong)local_108.m_impl & 0xfffffffffffffffe));
               }
             }
             local_2e8 = local_2e8 + 1;
-            if (((ulonglong)IVar14 & 1) != 0) {
+            if (((ulonglong)IVar12 & 1) != 0) {
               hkReflect::Detail::Impl::removeReference
-                        ((Impl *)((ulonglong)IVar14 & 0xfffffffffffffffe));
+                        ((Impl *)((ulonglong)IVar12 & 0xfffffffffffffffe));
             }
-            lVar30 = lVar30 + 1;
-            hVar46 = local_290;
-            hVar47 = local_300;
-            hVar50 = local_308;
-            hVar53 = local_2f8;
-            hVar15 = local_160;
-          } while (lVar30 < lVar39);
+            lVar27 = lVar27 + 1;
+            hVar43 = local_290;
+            hVar44 = local_300;
+            hVar47 = local_308;
+            hVar50 = local_2f8;
+            hVar13 = local_160;
+          } while (lVar27 < lVar36);
         }
-        uVar10 = local_270._8_8_;
+        uVar9 = local_270._8_8_;
         local_138 = local_2f0;
         local_358 = (UnusedType)0x0;
         pVStack_130 = local_2f0 + (int)local_2e8;
@@ -5126,170 +5125,170 @@ LAB_142f3897f:
         local_d8.m_end = pVStack_130;
         hkServerObjectHandler::addObjects
                   ((hkServerObjectHandler *)(local_270._8_8_ + 0x20),&local_e8,&local_d8,
-                   (hkObjectFlags)0x0,iVar18);
-        iVar38 = 0;
+                   (hkObjectFlags)0x0,iVar16);
+        iVar35 = 0;
         if (0 < (int)local_2c8) {
-          lVar30 = 0;
+          lVar27 = 0;
           do {
-            local_230 = *(undefined8 *)(lVar30 + (longlong)local_2b0);
+            local_230 = *(undefined8 *)(lVar27 + (longlong)local_2b0);
             local_118 = &local_230;
             local_110 = &local_228;
-            (**(code **)(*(longlong *)(uVar10 + 0x28) + 8))
-                      ((longlong *)(uVar10 + 0x28),*(undefined8 *)(lVar30 + (longlong)local_2d0),
-                       &local_118,iVar18);
-            iVar38 = iVar38 + 1;
-            lVar30 = lVar30 + 8;
-            hVar42 = local_280;
-            hVar46 = local_290;
-            hVar47 = local_300;
-          } while (iVar38 < (int)local_2c8);
+            (**(code **)(*(longlong *)(uVar9 + 0x28) + 8))
+                      ((longlong *)(uVar9 + 0x28),*(undefined8 *)(lVar27 + (longlong)local_2d0),
+                       &local_118,iVar16);
+            iVar35 = iVar35 + 1;
+            lVar27 = lVar27 + 8;
+            hVar39 = local_280;
+            hVar43 = local_290;
+            hVar44 = local_300;
+          } while (iVar35 < (int)local_2c8);
         }
         if (local_2e0 == local_2f0) {
-          lVar30 = (longlong)(int)(local_2e8 - 1);
+          lVar27 = (longlong)(int)(local_2e8 - 1);
           if (-1 < (int)(local_2e8 - 1)) {
-            pIVar41 = &local_2f0[lVar30].m_impl;
+            pIVar38 = &local_2f0[lVar27].m_impl;
             do {
-              if ((*(byte *)pIVar41 & 1) != 0) {
+              if ((*(byte *)pIVar38 & 1) != 0) {
                 hkReflect::Detail::Impl::removeReference
-                          ((Impl *)((ulonglong)*pIVar41 & 0xfffffffffffffffe));
+                          ((Impl *)((ulonglong)*pIVar38 & 0xfffffffffffffffe));
               }
-              lVar30 = lVar30 + -1;
-              pIVar41 = pIVar41 + -3;
-            } while (-1 < lVar30);
+              lVar27 = lVar27 + -1;
+              pIVar38 = pIVar38 + -3;
+            } while (-1 < lVar27);
           }
           local_2e8 = 0;
         }
-        uVar19 = local_2d8;
-        pVVar28 = local_2e0;
-        phVar25 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar25 == (hkMemoryRouter *)0x0) {
-          phVar25 = hkMemoryRouter::s_fallbackRouter;
+        uVar17 = local_2d8;
+        pVVar25 = local_2e0;
+        phVar22 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar22 == (hkMemoryRouter *)0x0) {
+          phVar22 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar19 = uVar19 * 0x18 + 0x7f & 0xffffff80;
-        if ((((phVar25->m_stack).m_slabSize < (int)uVar19) ||
-            ((void *)((longlong)&pVVar28->m_addr + (longlong)(int)uVar19) !=
-             (phVar25->m_stack).m_cur)) || ((phVar25->m_stack).m_firstNonLifoEnd == pVVar28)) {
-          hkLifoAllocator::slowBlockFree(&phVar25->m_stack,pVVar28,uVar19);
+        uVar17 = uVar17 * 0x18 + 0x7f & 0xffffff80;
+        if ((((phVar22->m_stack).m_slabSize < (int)uVar17) ||
+            ((void *)((longlong)&pVVar25->m_addr + (longlong)(int)uVar17) !=
+             (phVar22->m_stack).m_cur)) || ((phVar22->m_stack).m_firstNonLifoEnd == pVVar25)) {
+          hkLifoAllocator::slowBlockFree(&phVar22->m_stack,pVVar25,uVar17);
         }
         else {
-          (phVar25->m_stack).m_cur = pVVar28;
+          (phVar22->m_stack).m_cur = pVVar25;
         }
-        phVar22 = hkMemHeapAllocator();
-        lVar30 = (longlong)(int)(local_2e8 - 1);
+        phVar19 = hkMemHeapAllocator();
+        lVar27 = (longlong)(int)(local_2e8 - 1);
         if (-1 < (int)(local_2e8 - 1)) {
-          pIVar41 = &local_2f0[lVar30].m_impl;
+          pIVar38 = &local_2f0[lVar27].m_impl;
           do {
-            if ((*(byte *)pIVar41 & 1) != 0) {
+            if ((*(byte *)pIVar38 & 1) != 0) {
               hkReflect::Detail::Impl::removeReference
-                        ((Impl *)((ulonglong)*pIVar41 & 0xfffffffffffffffe));
+                        ((Impl *)((ulonglong)*pIVar38 & 0xfffffffffffffffe));
             }
-            lVar30 = lVar30 + -1;
-            pIVar41 = pIVar41 + -3;
-          } while (-1 < lVar30);
+            lVar27 = lVar27 + -1;
+            pIVar38 = pIVar38 + -3;
+          } while (-1 < lVar27);
         }
         local_2e8 = 0;
         if (-1 < (int)local_2e4) {
-          hkMemoryAllocator::bufFree2(phVar22,local_2f0,0x18,local_2e4 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar19,local_2f0,0x18,local_2e4 & 0x3fffffff);
         }
-        uVar19 = local_298;
-        puVar27 = local_2a0;
+        uVar17 = local_298;
+        puVar24 = local_2a0;
         if (local_2a0 == local_2b0) {
           local_2a8 = 0;
         }
         local_2f0 = (Var *)0x0;
         local_2e4 = 0x80000000;
-        phVar25 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar25 == (hkMemoryRouter *)0x0) {
-          phVar25 = hkMemoryRouter::s_fallbackRouter;
+        phVar22 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar22 == (hkMemoryRouter *)0x0) {
+          phVar22 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar19 = uVar19 * 8 + 0x7f & 0xffffff80;
-        if ((((phVar25->m_stack).m_slabSize < (int)uVar19) ||
-            ((void *)((longlong)(int)uVar19 + (longlong)puVar27) != (phVar25->m_stack).m_cur)) ||
-           ((phVar25->m_stack).m_firstNonLifoEnd == puVar27)) {
-          hkLifoAllocator::slowBlockFree(&phVar25->m_stack,puVar27,uVar19);
+        uVar17 = uVar17 * 8 + 0x7f & 0xffffff80;
+        if ((((phVar22->m_stack).m_slabSize < (int)uVar17) ||
+            ((void *)((longlong)(int)uVar17 + (longlong)puVar24) != (phVar22->m_stack).m_cur)) ||
+           ((phVar22->m_stack).m_firstNonLifoEnd == puVar24)) {
+          hkLifoAllocator::slowBlockFree(&phVar22->m_stack,puVar24,uVar17);
         }
         else {
-          (phVar25->m_stack).m_cur = puVar27;
+          (phVar22->m_stack).m_cur = puVar24;
         }
-        phVar22 = hkMemHeapAllocator();
+        phVar19 = hkMemHeapAllocator();
         local_2a8 = 0;
         if (-1 < (int)local_2a4) {
-          hkMemoryAllocator::bufFree2(phVar22,local_2b0,8,local_2a4 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar19,local_2b0,8,local_2a4 & 0x3fffffff);
         }
-        uVar19 = local_2b8;
-        pvVar26 = local_2c0;
+        uVar17 = local_2b8;
+        pvVar23 = local_2c0;
         if (local_2c0 == local_2d0) {
           local_2c8 = 0;
         }
         local_2b0 = (ulong64 *)0x0;
         local_2a4 = 0x80000000;
-        phVar25 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar25 == (hkMemoryRouter *)0x0) {
-          phVar25 = hkMemoryRouter::s_fallbackRouter;
+        phVar22 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar22 == (hkMemoryRouter *)0x0) {
+          phVar22 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar19 = uVar19 * 8 + 0x7f & 0xffffff80;
-        if ((((phVar25->m_stack).m_slabSize < (int)uVar19) ||
-            ((void *)((longlong)(int)uVar19 + (longlong)pvVar26) != (phVar25->m_stack).m_cur)) ||
-           ((phVar25->m_stack).m_firstNonLifoEnd == pvVar26)) {
-          hkLifoAllocator::slowBlockFree(&phVar25->m_stack,pvVar26,uVar19);
+        uVar17 = uVar17 * 8 + 0x7f & 0xffffff80;
+        if ((((phVar22->m_stack).m_slabSize < (int)uVar17) ||
+            ((void *)((longlong)(int)uVar17 + (longlong)pvVar23) != (phVar22->m_stack).m_cur)) ||
+           ((phVar22->m_stack).m_firstNonLifoEnd == pvVar23)) {
+          hkLifoAllocator::slowBlockFree(&phVar22->m_stack,pvVar23,uVar17);
         }
         else {
-          (phVar25->m_stack).m_cur = pvVar26;
+          (phVar22->m_stack).m_cur = pvVar23;
         }
-        phVar22 = hkMemHeapAllocator();
+        phVar19 = hkMemHeapAllocator();
         local_2c8 = 0;
         if (-1 < (int)local_2c4) {
-          hkMemoryAllocator::bufFree2(phVar22,local_2d0,8,local_2c4 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar19,local_2d0,8,local_2c4 & 0x3fffffff);
         }
         local_2d0 = (void *)0x0;
         local_2c4 = 0x80000000;
       }
-      lVar30 = 0;
-      if (0 < lVar39) {
+      lVar27 = 0;
+      if (0 < lVar36) {
         do {
-          lVar3 = lVar30 * 4;
-          lVar30 = lVar30 + 1;
+          lVar2 = lVar27 * 4;
+          lVar27 = lVar27 + 1;
           *(longlong *)
            (*(longlong *)(this->_padding_ + 0x40) +
-           (ulonglong)(*(uint *)(*(longlong *)(lVar6 + 0x50) + lVar3) & 0xffffff) * 8) = lVar6;
-          hVar53 = local_2f8;
-        } while (lVar30 < lVar39);
+           (ulonglong)(*(uint *)(*(longlong *)(lVar5 + 0x50) + lVar2) & 0xffffff) * 8) = lVar5;
+          hVar50 = local_2f8;
+        } while (lVar27 < lVar36);
       }
-      lVar30 = *(longlong *)(lVar6 + 0x50);
-      phVar22 = hkMemHeapAllocator();
-      iVar38 = *(int *)(lVar6 + 0x28);
-      uVar19 = *(uint *)(lVar6 + 0x2c) & 0x3fffffff;
-      uVar45 = uVar45 + iVar38;
-      if ((int)uVar19 < (int)uVar45) {
-        uVar19 = uVar19 * 2;
-        if (0x3ffffffe < uVar19) {
-          uVar19 = 0x3ffffffe;
+      lVar27 = *(longlong *)(lVar5 + 0x50);
+      phVar19 = hkMemHeapAllocator();
+      iVar35 = *(int *)(lVar5 + 0x28);
+      uVar17 = *(uint *)(lVar5 + 0x2c) & 0x3fffffff;
+      uVar42 = uVar42 + iVar35;
+      if ((int)uVar17 < (int)uVar42) {
+        uVar17 = uVar17 * 2;
+        if (0x3ffffffe < uVar17) {
+          uVar17 = 0x3ffffffe;
         }
-        uVar44 = uVar45;
-        if ((int)uVar45 < (int)uVar19) {
-          uVar44 = uVar19;
+        uVar41 = uVar42;
+        if ((int)uVar42 < (int)uVar17) {
+          uVar41 = uVar17;
         }
-        hkArrayUtil::_reserve(phVar22,plVar1,uVar44,4);
-        iVar38 = *(int *)(lVar6 + 0x28);
+        hkArrayUtil::_reserve(phVar19,array,uVar41,4);
+        iVar35 = *(int *)(lVar5 + 0x28);
       }
-      puVar37 = (undefined4 *)(*plVar1 + (longlong)iVar38 * 4);
-      if (0 < lVar39) {
-        lVar30 = lVar30 - (longlong)puVar37;
+      puVar34 = (undefined4 *)(*array + (longlong)iVar35 * 4);
+      if (0 < lVar36) {
+        lVar27 = lVar27 - (longlong)puVar34;
         do {
-          *puVar37 = *(undefined4 *)(lVar30 + (longlong)puVar37);
-          puVar37 = puVar37 + 1;
-          lVar39 = lVar39 + -1;
-        } while (lVar39 != 0);
+          *puVar34 = *(undefined4 *)(lVar27 + (longlong)puVar34);
+          puVar34 = puVar34 + 1;
+          lVar36 = lVar36 + -1;
+        } while (lVar36 != 0);
       }
-      *(uint *)(lVar6 + 0x28) = uVar45;
-      *(undefined4 *)(lVar6 + 0x58) = 0;
+      *(uint *)(lVar5 + 0x28) = uVar42;
+      *(undefined4 *)(lVar5 + 0x58) = 0;
       if (local_310 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(local_310,"Et");
       }
     }
     local_350 = local_350 + 1;
     local_328 = local_328 + 1;
-    hVar48 = local_338;
+    hVar45 = local_338;
   } while( true );
 }
 
@@ -5304,8 +5303,8 @@ LAB_142f3897f:
 
 hknpMultiThreadedShapeViewer * __thiscall
 hknpMultiThreadedShapeViewer::hknpMultiThreadedShapeViewer
-          (hknpMultiThreadedShapeViewer *this,hkArrayView<hkProcessContext_*> *param_1,
-          Options *param_2)
+          (hknpMultiThreadedShapeViewer *this,hkArrayView<hkProcessContext_*> *contexts,
+          Options *options)
 
 {
   hkMemoryRouter *phVar1;
@@ -5318,7 +5317,7 @@ hknpMultiThreadedShapeViewer::hknpMultiThreadedShapeViewer
   ulonglong uStack_20;
   hkAsyncThreadPool *local_18;
   
-  hknpShapeViewer::hknpShapeViewer((hknpShapeViewer *)this,param_1,s_tag);
+  hknpShapeViewer::hknpShapeViewer((hknpShapeViewer *)this,contexts,s_tag);
   pUVar3 = (UpdateTransformsTask *)0x0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -5336,9 +5335,9 @@ hknpMultiThreadedShapeViewer::hknpMultiThreadedShapeViewer
   (this->m_defaultTaskQueue).m_ptr = (hkDefaultTaskQueue *)0x0;
   (this->m_updateTransformsTask).m_ptr = (UpdateTransformsTask *)0x0;
   hknpSpringForceUtil::hknpSpringForceUtil(&this->m_mouseSpringUtil);
-  if (param_2 != (Options *)0x0) {
-    *(undefined8 *)((longlong)&this->_padding_ + 4) = *(undefined8 *)param_2;
-    *(undefined2 *)((longlong)&this->_padding_ + 4) = *(undefined2 *)&param_2->m_drawEdges;
+  if (options != (Options *)0x0) {
+    *(undefined8 *)((longlong)&this->_padding_ + 4) = *(undefined8 *)options;
+    *(undefined2 *)((longlong)&this->_padding_ + 4) = *(undefined2 *)&options->m_drawEdges;
   }
   if ((this->_padding_ == 0) ||
      (phVar4 = *(hkTaskQueue **)(this->_padding_ + 0x78), phVar4 == (hkTaskQueue *)0x0)) {
@@ -5466,7 +5465,7 @@ hknpMultiThreadedShapeViewer::~hknpMultiThreadedShapeViewer(hknpMultiThreadedSha
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __thiscall
-hknpMultiThreadedShapeViewer::isWorldAdded(hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+hknpMultiThreadedShapeViewer::isWorldAdded(hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -5484,7 +5483,7 @@ hknpMultiThreadedShapeViewer::isWorldAdded(hknpMultiThreadedShapeViewer *this,hk
     do {
       plVar2 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar3 * 8);
       iVar4 = (int)uVar5;
-      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == param_1)) {
+      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == world)) {
         if (iVar4 != -1) {
           uVar6 = *(ulonglong *)(*(longlong *)&this->m_worldDatas + (longlong)iVar4 * 8);
         }
@@ -5505,7 +5504,7 @@ hknpMultiThreadedShapeViewer::isWorldAdded(hknpMultiThreadedShapeViewer *this,hk
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMultiThreadedShapeViewer::addWorld(hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+hknpMultiThreadedShapeViewer::addWorld(hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   undefined1 *puVar1;
@@ -5529,7 +5528,7 @@ hknpMultiThreadedShapeViewer::addWorld(hknpMultiThreadedShapeViewer *this,hknpWo
     lVar4 = 0;
     do {
       plVar7 = *(longlong **)(*(longlong *)&this->m_worldDatas + lVar4 * 8);
-      if ((plVar7 != (longlong *)0x0) && ((hknpWorld *)*plVar7 == param_1)) {
+      if ((plVar7 != (longlong *)0x0) && ((hknpWorld *)*plVar7 == world)) {
         if (iVar12 != -1) {
           pWVar6 = *(WorldData **)(*(longlong *)&this->m_worldDatas + (longlong)iVar12 * 8);
           goto LAB_142f33dab;
@@ -5549,7 +5548,7 @@ hknpMultiThreadedShapeViewer::addWorld(hknpMultiThreadedShapeViewer *this,hknpWo
     pWVar6 = (WorldData *)0x0;
   }
   else {
-    pWVar6 = WorldData::WorldData(pWVar6,param_1,(hknpProcessContext *)this->_padding_);
+    pWVar6 = WorldData::WorldData(pWVar6,world,(hknpProcessContext *)this->_padding_);
   }
   iVar2 = *(int *)&(this->m_worldDatas).field_0x8;
   iVar12 = 0;
@@ -5580,7 +5579,7 @@ LAB_142f33d41:
     *(WorldData **)(*(longlong *)&this->m_worldDatas + (longlong)iVar12 * 8) = pWVar6;
   }
 LAB_142f33dab:
-  uVar11 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
+  uVar11 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
   phVar8 = hkMemHeapAllocator();
   uVar9 = *(uint *)&(pWVar6->m_bodiesToAdd).field_0xc & 0x3fffffff;
   if ((int)uVar9 < (int)uVar11) {
@@ -5594,9 +5593,9 @@ LAB_142f33dab:
     hkArrayUtil::_reserve(phVar8,&pWVar6->m_bodiesToAdd,uVar11,4);
   }
   uVar9 = 0;
-  lVar4 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar11 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
+  lVar4 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar11 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
     if ((*(byte *)(lVar4 + 0x44) & 0xf) != 0) goto LAB_142f33e49;
     uVar9 = 1;
     if (1 < uVar11) {
@@ -5612,64 +5611,64 @@ LAB_142f33ec6:
   local_38 = hknpMultithreadedShapeViewerEx::onBodiesAddedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesAdded,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_4d5594dd *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodiesRemovedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesRemoved,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesRemoved,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_4d5594dd *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodyShapeChangedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
             ((hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *)
-             &(param_1->m_signals).m_bodyShapeChanged,(hknpMultithreadedShapeViewerEx *)this,
+             &(world->m_signals).m_bodyShapeChanged,(hknpMultithreadedShapeViewerEx *)this,
              (pmf_c62f6a32 *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodyPropertyChangedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,unsigned_short)>
             ((hkSignal3<hknpWorld_*,hknpBodyId,unsigned_short> *)
-             &(param_1->m_signals).m_bodyPropertyChanged,(hknpMultithreadedShapeViewerEx *)this,
+             &(world->m_signals).m_bodyPropertyChanged,(hknpMultithreadedShapeViewerEx *)this,
              (pmf_72ef9cbb *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodyMotionTypeChangedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,enum_hknpMotionType::Enum)>
-            (&(param_1->m_signals).m_bodyMotionTypeChanged,(hknpMultithreadedShapeViewerEx *)this,
+            (&(world->m_signals).m_bodyMotionTypeChanged,(hknpMultithreadedShapeViewerEx *)this,
              (pmf_9ff4044e *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodyAttachedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpBodyId)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *)&(param_1->m_signals).m_bodyAttached,
+            ((hkSignal3<hknpWorld_*,hknpBodyId,hknpBodyId> *)&(world->m_signals).m_bodyAttached,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_61d8928b *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodyDetachedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hknpMotionId)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *)&(param_1->m_signals).m_bodyDetached,
+            ((hkSignal3<hknpWorld_*,hknpBodyId,hknpMotionId> *)&(world->m_signals).m_bodyDetached,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_e8f1655f *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onWorldShiftedSignal;
   hkSignal2<hknpWorld_*,hkVector4f_const_&>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            ((hkSignal2<hknpWorld_*,hkVector4f_const_&> *)&(param_1->m_signals).m_worldShifted,
+            ((hkSignal2<hknpWorld_*,hkVector4f_const_&> *)&(world->m_signals).m_worldShifted,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_466d19e0 *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = hknpMultithreadedShapeViewerEx::onBodyWarpedSignal;
   hkSignal2<hknpWorld_*,hknpBodyId>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId)>
-            ((hkSignal2<hknpWorld_*,hknpBodyId> *)&(param_1->m_signals).m_bodyWarped,
+            ((hkSignal2<hknpWorld_*,hknpBodyId> *)&(world->m_signals).m_bodyWarped,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_5d05195f *)&local_38,(char *)0x0);
   uStack_30 = (ulonglong)uStack_30._4_4_ << 0x20;
   local_38 = hknpMultithreadedShapeViewerEx::onShapeMutatedSignal;
   hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int)>
             ((hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
-              *)&(param_1->m_signals).m_shapeMutated,(hknpMultithreadedShapeViewerEx *)this,
+              *)&(world->m_signals).m_shapeMutated,(hknpMultithreadedShapeViewerEx *)this,
              (pmf_501f45d6 *)&local_38,(char *)0x0);
   return;
 joined_r0x000142f33e43:
@@ -5703,7 +5702,7 @@ LAB_142f33e49:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMultiThreadedShapeViewer::removeWorld(hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+hknpMultiThreadedShapeViewer::removeWorld(hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   longlong *plVar1;
@@ -5752,22 +5751,22 @@ hknpMultiThreadedShapeViewer::removeWorld(hknpMultiThreadedShapeViewer *this,hkn
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar4 * 8);
       iVar14 = (int)uVar15;
-      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == param_1)) {
+      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == world)) {
         if (iVar14 != -1) {
           puVar13 = (ulong64 *)((longlong)iVar14 * 8);
           lVar17 = *(longlong *)((longlong)puVar13 + *(longlong *)&this->m_worldDatas);
           local_88.m_begin = puVar13;
           local_50 = lVar17;
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodiesAdded,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodiesRemoved,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyShapeChanged,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyPropertyChanged,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyMotionTypeChanged,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyAttached,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyDetached,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_worldShifted,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_bodyWarped,this);
-          hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_shapeMutated,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodiesAdded,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodiesRemoved,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyShapeChanged,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyPropertyChanged,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyMotionTypeChanged,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyAttached,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyDetached,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_worldShifted,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_bodyWarped,this);
+          hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_shapeMutated,this);
           iVar19 = *(int *)(lVar17 + 0x18);
           local_a8 = (ulong64 *)0x0;
           uVar18 = iVar19 * 5;
@@ -5999,7 +5998,7 @@ hknpMultiThreadedShapeViewer::removeWorld(hknpMultiThreadedShapeViewer *this,hkn
 
 void __thiscall
 hknpMultiThreadedShapeViewer::addBody
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   undefined1 *puVar1;
@@ -6023,7 +6022,7 @@ hknpMultiThreadedShapeViewer::addBody
     do {
       plVar6 = *(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)pWVar5 * 8);
       iVar12 = (int)pWVar4;
-      if ((plVar6 != (longlong *)0x0) && ((hknpWorld *)*plVar6 == param_1)) {
+      if ((plVar6 != (longlong *)0x0) && ((hknpWorld *)*plVar6 == world)) {
         if (iVar12 != -1) {
           pWVar5 = *(WorldData **)(*(longlong *)&this->m_worldDatas + (longlong)iVar12 * 8);
           goto LAB_142f33564;
@@ -6041,7 +6040,7 @@ hknpMultiThreadedShapeViewer::addBody
   pWVar4 = (WorldData *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x50);
   pWVar5 = pWVar9;
   if (pWVar4 != (WorldData *)0x0) {
-    pWVar5 = WorldData::WorldData(pWVar4,param_1,(hknpProcessContext *)this->_padding_);
+    pWVar5 = WorldData::WorldData(pWVar4,world,(hknpProcessContext *)this->_padding_);
   }
   iVar2 = *(int *)&(this->m_worldDatas).field_0x8;
   if (0 < iVar2) {
@@ -6078,7 +6077,7 @@ LAB_142f33564:
     puVar7 = *(uint **)&pWVar5->m_bodiesToAdd;
     pWVar4 = pWVar9;
     do {
-      if (*puVar7 == param_2.m_serialAndIndex) {
+      if (*puVar7 == bodyId.m_serialAndIndex) {
         if ((int)pWVar4 != -1) {
           return;
         }
@@ -6096,7 +6095,7 @@ LAB_142f33564:
     uVar10 = *(uint *)&(pWVar5->m_bodiesToAdd).field_0x8;
   }
   *(uint *)(*(longlong *)&pWVar5->m_bodiesToAdd + (longlong)(int)uVar10 * 4) =
-       param_2.m_serialAndIndex;
+       bodyId.m_serialAndIndex;
   puVar1 = &(pWVar5->m_bodiesToAdd).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -6109,12 +6108,12 @@ LAB_142f33564:
 
 void __thiscall
 hknpMultiThreadedShapeViewer::removeBody
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   hknpMultithreadedShapeViewerEx::tryRemoveBody
             ((hknpMultithreadedShapeViewerEx *)this,(hknpWorld *)&stack0x00000008,
-             (hknpBodyId)(uint)param_1);
+             (hknpBodyId)(uint)world);
   return;
 }
 
@@ -6125,7 +6124,7 @@ hknpMultiThreadedShapeViewer::removeBody
 
 hkResult __thiscall
 hknpMultithreadedShapeViewerEx::tryRemoveBody
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   int iVar1;
@@ -6153,7 +6152,7 @@ hknpMultithreadedShapeViewerEx::tryRemoveBody
   
   iVar1 = *(int *)&this->field_0xd8;
   uVar10 = 0;
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined4 *)world = 0x80040200;
   if (0 < iVar1) {
     uVar6 = uVar10;
     uVar12 = uVar10;
@@ -6161,7 +6160,7 @@ hknpMultithreadedShapeViewerEx::tryRemoveBody
       plVar8 = *(longlong **)(*(longlong *)&this->field_0xd0 + uVar6 * 8);
       iVar11 = (int)uVar12;
       if ((plVar8 != (longlong *)0x0) &&
-         (*plVar8 == CONCAT44(in_register_00000084,param_2.m_serialAndIndex))) {
+         (*plVar8 == CONCAT44(in_register_00000084,bodyId.m_serialAndIndex))) {
         if ((iVar11 != -1) &&
            (lVar2 = *(longlong *)(*(longlong *)&this->field_0xd0 + (longlong)iVar11 * 8), lVar2 != 0
            )) {
@@ -6216,7 +6215,7 @@ LAB_142f3c760:
     plVar8 = plVar8 + 2;
     if ((longlong)iVar1 <= (longlong)uVar10) break;
 LAB_142f3c7e4:
-    if (*plVar8 == CONCAT44(in_register_00000084,param_2.m_serialAndIndex)) {
+    if (*plVar8 == CONCAT44(in_register_00000084,bodyId.m_serialAndIndex)) {
       local_68.m_begin =
            (ulong64 *)((ulonglong)(((uint)uVar6 ^ local_res8._0_4_) & 0xf) ^ (ulonglong)local_res8);
       goto LAB_142f3c803;
@@ -6268,7 +6267,7 @@ LAB_142f3c8ba:
             *)(lVar2 + 0x30),(DisplayGroupKey *)local_res8);
     _anon_085C9B12::DisplayGroup::_scalar_deleting_destructor_(this_00,1);
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)world = 0;
 LAB_142f3c935:
   *(undefined8 *)(local_58 + *(longlong *)(lVar2 + 0x40)) = 0;
 LAB_142f3c94a:
@@ -6286,7 +6285,7 @@ LAB_142f3c94a:
             *(undefined4 *)(*(longlong *)(lVar2 + 0x20) + (longlong)iVar11 * 4) =
                  *(undefined4 *)(*(longlong *)(lVar2 + 0x20) + -4 + (longlong)iVar1 * 4);
           }
-          *(undefined4 *)param_1 = 0;
+          *(undefined4 *)world = 0;
         }
         break;
       }
@@ -6296,7 +6295,7 @@ LAB_142f3c94a:
     } while ((longlong)uVar10 < (longlong)iVar1);
   }
 LAB_142f3c9b6:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)world;
 }
 
 
@@ -6306,7 +6305,7 @@ LAB_142f3c9b6:
 
 void __thiscall
 hknpMultiThreadedShapeViewer::refreshBody
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   hkResult hVar1;
@@ -6314,9 +6313,9 @@ hknpMultiThreadedShapeViewer::refreshBody
   
   hVar1 = hknpMultithreadedShapeViewerEx::tryRemoveBody
                     ((hknpMultithreadedShapeViewerEx *)this,(hknpWorld *)&stack0x00000008,
-                     (hknpBodyId)(uint)param_1);
+                     (hknpBodyId)(uint)world);
   if (-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) {
-    (**(code **)(this->_padding_ + 0x50))(this,param_1,param_2.m_serialAndIndex);
+    (**(code **)(this->_padding_ + 0x50))(this,world,bodyId.m_serialAndIndex);
   }
   return;
 }
@@ -6328,7 +6327,7 @@ hknpMultiThreadedShapeViewer::refreshBody
 
 void __thiscall
 hknpMultiThreadedShapeViewer::refreshAllBodies
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1,hknpCollisionFlags param_2)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world,hknpCollisionFlags mask)
 
 {
   int iVar1;
@@ -6349,7 +6348,7 @@ hknpMultiThreadedShapeViewer::refreshAllBodies
     do {
       plVar2 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar5 * 8);
       iVar7 = (int)uVar8;
-      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == param_1)) {
+      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == world)) {
         if (iVar7 == -1) {
           return;
         }
@@ -6361,10 +6360,9 @@ hknpMultiThreadedShapeViewer::refreshAllBodies
         }
         do {
           if ((*(longlong *)(*(longlong *)(lVar3 + 0x40) + uVar5 * 8) != 0) &&
-             (lVar4 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects,
-             (*(uint *)(lVar4 + 0x44 + uVar6) & (uint)param_2) != 0)) {
-            (**(code **)(this->_padding_ + 0x60))
-                      (this,param_1,*(undefined4 *)(lVar4 + 0x70 + uVar6));
+             (lVar4 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects,
+             (*(uint *)(lVar4 + 0x44 + uVar6) & (uint)mask) != 0)) {
+            (**(code **)(this->_padding_ + 0x60))(this,world,*(undefined4 *)(lVar4 + 0x70 + uVar6));
           }
           uVar5 = uVar5 + 1;
           uVar6 = uVar6 + 0xb0;
@@ -6385,16 +6383,16 @@ hknpMultiThreadedShapeViewer::refreshAllBodies
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodiesAddedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < numBodyIds) {
+    uVar1 = (ulonglong)(uint)numBodyIds;
     do {
-      (**(code **)(*(longlong *)this + 0x50))(this,param_1,param_2->m_serialAndIndex);
-      param_2 = param_2 + 1;
+      (**(code **)(*(longlong *)this + 0x50))(this,world,bodyIds->m_serialAndIndex);
+      bodyIds = bodyIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -6408,16 +6406,16 @@ hknpMultithreadedShapeViewerEx::onBodiesAddedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodiesRemovedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < numBodyIds) {
+    uVar1 = (ulonglong)(uint)numBodyIds;
     do {
-      (**(code **)(*(longlong *)this + 0x58))(this,param_1,param_2->m_serialAndIndex);
-      param_2 = param_2 + 1;
+      (**(code **)(*(longlong *)this + 0x58))(this,world,bodyIds->m_serialAndIndex);
+      bodyIds = bodyIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -6431,8 +6429,8 @@ hknpMultithreadedShapeViewerEx::onBodiesRemovedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyShapeChangedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,
-          hkRefPtr<hknpShape_const_> *param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId,
+          hkRefPtr<hknpShape_const_> *originalShape)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f357e3. Too many branches */
@@ -6448,8 +6446,7 @@ hknpMultithreadedShapeViewerEx::onBodyShapeChangedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyPropertyChangedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,ushort param_3
-          )
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId,ushort key)
 
 {
   longlong *plVar1;
@@ -6459,7 +6456,7 @@ hknpMultithreadedShapeViewerEx::onBodyPropertyChangedSignal
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (param_3 == 0xf000) {
+  if (key == 0xf000) {
     uVar6 = 0;
     if (0 < *(int *)&this->field_0xd8) {
       uVar3 = uVar6;
@@ -6467,7 +6464,7 @@ hknpMultithreadedShapeViewerEx::onBodyPropertyChangedSignal
       do {
         plVar1 = *(longlong **)(*(longlong *)&this->field_0xd0 + uVar3 * 8);
         iVar4 = (int)uVar5;
-        if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == param_1)) {
+        if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == world)) {
           if (iVar4 != -1) {
             uVar6 = *(ulonglong *)(*(longlong *)&this->field_0xd0 + (longlong)iVar4 * 8);
           }
@@ -6477,10 +6474,10 @@ hknpMultithreadedShapeViewerEx::onBodyPropertyChangedSignal
         uVar3 = uVar3 + 1;
       } while ((longlong)uVar3 < (longlong)*(int *)&this->field_0xd8);
     }
-    if (((int)(param_2.m_serialAndIndex & 0xffffff) < *(int *)(uVar6 + 0x48)) &&
+    if (((int)(bodyId.m_serialAndIndex & 0xffffff) < *(int *)(uVar6 + 0x48)) &&
        (lVar2 = *(longlong *)
-                 (*(longlong *)(uVar6 + 0x40) + (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 8
-                 ), lVar2 != 0)) {
+                 (*(longlong *)(uVar6 + 0x40) + (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 8)
+       , lVar2 != 0)) {
       *(undefined1 *)(lVar2 + 0x16) = 1;
     }
   }
@@ -6494,21 +6491,22 @@ hknpMultithreadedShapeViewerEx::onBodyPropertyChangedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyMotionTypeChangedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,Enum param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId,
+          Enum originalMotionType)
 
 {
-  Enum EVar1;
-  longlong lVar2;
+  Enum newMotionType;
+  longlong lVar1;
   
-  lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                    (&param_1->field_0x20,param_2.m_serialAndIndex);
-  if ((*(uint *)(lVar2 + 0x44) & 1) == 0) {
-    EVar1 = DYNAMIC - ((*(uint *)(lVar2 + 0x44) & 4) != 0);
+  lVar1 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                    (&world->field_0x20,bodyId.m_serialAndIndex);
+  if ((*(uint *)(lVar1 + 0x44) & 1) == 0) {
+    newMotionType = DYNAMIC - ((*(uint *)(lVar1 + 0x44) & 4) != 0);
   }
   else {
-    EVar1 = STATIC;
+    newMotionType = STATIC;
   }
-  onBodyMotionTypeChanged(this,param_1,param_2,param_3,EVar1);
+  onBodyMotionTypeChanged(this,world,bodyId,originalMotionType,newMotionType);
   return;
 }
 
@@ -6519,36 +6517,36 @@ hknpMultithreadedShapeViewerEx::onBodyMotionTypeChangedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyAttachedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,
-          hknpBodyId param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId,
+          hknpBodyId targetBodyId)
 
 {
   uint uVar1;
   longlong lVar2;
-  Enum EVar3;
-  Enum EVar4;
-  char cVar5;
-  ulonglong uVar6;
+  Enum oldMotionType;
+  Enum newMotionType;
+  char cVar3;
+  ulonglong uVar4;
   
-  lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                    (&param_1->field_0x20,param_2.m_serialAndIndex);
-  EVar4 = STATIC;
+  lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                    (&world->field_0x20,bodyId.m_serialAndIndex);
+  newMotionType = STATIC;
   uVar1 = *(uint *)(lVar2 + 0x44);
-  uVar6 = (ulonglong)uVar1;
+  uVar4 = (ulonglong)uVar1;
   if ((uVar1 & 1) == 0) {
-    cVar5 = (char)((ulonglong)uVar1 & 0xffffffffffffff04);
-    uVar6 = CONCAT71((int7)(((ulonglong)uVar1 & 0xffffffffffffff04) >> 8),-cVar5);
-    EVar3 = DYNAMIC - (cVar5 != '\0');
+    cVar3 = (char)((ulonglong)uVar1 & 0xffffffffffffff04);
+    uVar4 = CONCAT71((int7)(((ulonglong)uVar1 & 0xffffffffffffff04) >> 8),-cVar3);
+    oldMotionType = DYNAMIC - (cVar3 != '\0');
   }
   else {
-    EVar3 = STATIC;
+    oldMotionType = STATIC;
   }
-  lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                    (&param_1->field_0x20,param_3.m_serialAndIndex,uVar6);
+  lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                    (&world->field_0x20,targetBodyId.m_serialAndIndex,uVar4);
   if ((*(uint *)(lVar2 + 0x44) & 1) == 0) {
-    EVar4 = DYNAMIC - ((*(uint *)(lVar2 + 0x44) & 4) != 0);
+    newMotionType = DYNAMIC - ((*(uint *)(lVar2 + 0x44) & 4) != 0);
   }
-  onBodyMotionTypeChanged(this,param_1,param_2,EVar3,EVar4);
+  onBodyMotionTypeChanged(this,world,bodyId,oldMotionType,newMotionType);
   return;
 }
 
@@ -6559,30 +6557,30 @@ hknpMultithreadedShapeViewerEx::onBodyAttachedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyDetachedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2,
-          hknpMotionId param_3)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId,
+          hknpMotionId originalMotionId)
 
 {
   int iVar1;
   longlong lVar2;
-  Enum EVar3;
-  Enum EVar4;
+  Enum oldMotionType;
+  Enum newMotionType;
   undefined8 local_res10;
   
-  lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 200))(&param_1->field_0x20,param_3);
-  EVar4 = STATIC;
-  EVar3 = EVar4;
+  lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 200))(&world->field_0x20,originalMotionId);
+  newMotionType = STATIC;
+  oldMotionType = newMotionType;
   if (*(int *)(lVar2 + 0x2c) != 0) {
     local_res10 = 0;
     iVar1 = hkString::memCmp((void *)(lVar2 + 0x20),&local_res10,8);
-    EVar3 = (iVar1 != 0) + KEYFRAMED;
+    oldMotionType = (iVar1 != 0) + KEYFRAMED;
   }
-  lVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                    (&param_1->field_0x20,param_2.m_serialAndIndex);
+  lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                    (&world->field_0x20,bodyId.m_serialAndIndex);
   if ((*(uint *)(lVar2 + 0x44) & 1) == 0) {
-    EVar4 = DYNAMIC - ((*(uint *)(lVar2 + 0x44) & 4) != 0);
+    newMotionType = DYNAMIC - ((*(uint *)(lVar2 + 0x44) & 4) != 0);
   }
-  onBodyMotionTypeChanged(this,param_1,param_2,EVar3,EVar4);
+  onBodyMotionTypeChanged(this,world,bodyId,oldMotionType,newMotionType);
   return;
 }
 
@@ -6593,7 +6591,7 @@ hknpMultithreadedShapeViewerEx::onBodyDetachedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onBodyWarpedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hknpBodyId param_2)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   longlong *plVar1;
@@ -6610,7 +6608,7 @@ hknpMultithreadedShapeViewerEx::onBodyWarpedSignal
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xd0 + uVar3 * 8);
       iVar4 = (int)uVar5;
-      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == param_1)) {
+      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == world)) {
         if (iVar4 != -1) {
           uVar6 = *(ulonglong *)(*(longlong *)&this->field_0xd0 + (longlong)iVar4 * 8);
         }
@@ -6620,9 +6618,9 @@ hknpMultithreadedShapeViewerEx::onBodyWarpedSignal
       uVar3 = uVar3 + 1;
     } while ((longlong)uVar3 < (longlong)*(int *)&this->field_0xd8);
   }
-  if (((int)(param_2.m_serialAndIndex & 0xffffff) < *(int *)(uVar6 + 0x48)) &&
+  if (((int)(bodyId.m_serialAndIndex & 0xffffff) < *(int *)(uVar6 + 0x48)) &&
      (lVar2 = *(longlong *)
-               (*(longlong *)(uVar6 + 0x40) + (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 8),
+               (*(longlong *)(uVar6 + 0x40) + (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 8),
      lVar2 != 0)) {
     *(undefined1 *)(lVar2 + 0x15) = 1;
   }
@@ -6636,7 +6634,7 @@ hknpMultithreadedShapeViewerEx::onBodyWarpedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onWorldShiftedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,hkVector4f *param_2)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hkVector4f *offset)
 
 {
   longlong *plVar1;
@@ -6656,7 +6654,7 @@ hknpMultithreadedShapeViewerEx::onWorldShiftedSignal
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xd0 + uVar3 * 8);
       iVar7 = (int)uVar8;
-      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == param_1)) {
+      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == world)) {
         if (iVar7 != -1) {
           uVar5 = *(ulonglong *)(*(longlong *)&this->field_0xd0 + (longlong)iVar7 * 8);
         }
@@ -6688,17 +6686,17 @@ hknpMultithreadedShapeViewerEx::onWorldShiftedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onShapeMutatedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpWorld *param_1,
-          hkRefPtr<hknpShape_const_> *param_2,uchar param_3,hknpBodyId *param_4,int param_5)
+          (hknpMultithreadedShapeViewerEx *this,hknpWorld *world,hkRefPtr<hknpShape_const_> *shape,
+          uchar mutationFlags,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_5) {
-    uVar1 = (ulonglong)(uint)param_5;
+  if (0 < numBodyIds) {
+    uVar1 = (ulonglong)(uint)numBodyIds;
     do {
-      (**(code **)(*(longlong *)this + 0x60))(this,param_1,param_4->m_serialAndIndex);
-      param_4 = param_4 + 1;
+      (**(code **)(*(longlong *)this + 0x60))(this,world,bodyIds->m_serialAndIndex);
+      bodyIds = bodyIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -6710,7 +6708,7 @@ hknpMultithreadedShapeViewerEx::onShapeMutatedSignal
 
 void __thiscall
 hknpMultithreadedShapeViewerEx::onColorSchemeChangedSignal
-          (hknpMultithreadedShapeViewerEx *this,hknpProcessContext *param_1)
+          (hknpMultithreadedShapeViewerEx *this,hknpProcessContext *context)
 
 {
   this->field_0xe8 = 1;
@@ -6724,11 +6722,11 @@ hknpMultithreadedShapeViewerEx::onColorSchemeChangedSignal
 
 void __thiscall
 hknpMultiThreadedShapeViewer::worldAddedCallback
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   (**(code **)(this->_padding_ + 0x38))();
-  hknpViewer::worldAddedCallback((hknpViewer *)this,param_1);
+  hknpViewer::worldAddedCallback((hknpViewer *)this,world);
   return;
 }
 
@@ -6739,11 +6737,11 @@ hknpMultiThreadedShapeViewer::worldAddedCallback
 
 void __thiscall
 hknpMultiThreadedShapeViewer::worldRemovedCallback
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   (**(code **)(this->_padding_ + 0x40))();
-  hknpViewer::worldRemovedCallback((hknpViewer *)this,param_1);
+  hknpViewer::worldRemovedCallback((hknpViewer *)this,world);
   return;
 }
 
@@ -6754,7 +6752,7 @@ hknpMultiThreadedShapeViewer::worldRemovedCallback
 
 void __thiscall
 hknpMultiThreadedShapeViewer::addToObjectHandler
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -6764,7 +6762,7 @@ hknpMultiThreadedShapeViewer::addToObjectHandler
   uint uVar5;
   uint uVar6;
   int iVar7;
-  hknpBody *phVar8;
+  hknpBody *body;
   code *local_28;
   undefined8 uStack_20;
   
@@ -6774,7 +6772,7 @@ hknpMultiThreadedShapeViewer::addToObjectHandler
     lVar4 = 0;
     do {
       plVar2 = *(longlong **)(*(longlong *)&this->m_worldDatas + lVar4 * 8);
-      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == param_1)) {
+      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == world)) {
         if (iVar7 != -1) {
           lVar4 = *(longlong *)(*(longlong *)&this->m_worldDatas + (longlong)iVar7 * 8);
           goto LAB_142f33a3c;
@@ -6791,9 +6789,9 @@ LAB_142f33a3c:
     return;
   }
   uVar5 = 0;
-  lVar3 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar6 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
+  lVar3 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar6 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
     if ((*(byte *)(lVar3 + 0x44) & 0xf) != 0) goto LAB_142f33aaf;
     uVar5 = 1;
     if (1 < uVar6) {
@@ -6809,30 +6807,30 @@ LAB_142f33b00:
   local_28 = hknpMultithreadedShapeViewerEx::addShapesToObjectHandler;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesAdded,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_4d5594dd *)&local_28,"hknpShapeViewer");
   uStack_20._0_4_ = 0;
   local_28 = hknpMultithreadedShapeViewerEx::removeShapesFromObjectHandler;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesRemoved,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesRemoved,
              (hknpMultithreadedShapeViewerEx *)this,(pmf_4d5594dd *)&local_28,"hknpShapeViewer");
   uStack_20 = (ulonglong)uStack_20._4_4_ << 0x20;
   local_28 = hknpMultithreadedShapeViewerEx::updateShapesInObjectHandler;
   hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
   subscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
             ((hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *)
-             &(param_1->m_signals).m_bodyShapeChanged,(hknpMultithreadedShapeViewerEx *)this,
+             &(world->m_signals).m_bodyShapeChanged,(hknpMultithreadedShapeViewerEx *)this,
              (pmf_c62f6a32 *)&local_28,"hknpShapeViewer");
   return;
 joined_r0x000142f33aad:
   while (uVar5 != 0xffffffff) {
 LAB_142f33aaf:
-    phVar8 = (hknpBody *)((ulonglong)uVar5 * 0xb0 + lVar3);
-    if (phVar8->m_broadPhaseId != 0xffffffff) {
+    body = (hknpBody *)((ulonglong)uVar5 * 0xb0 + lVar3);
+    if (body->m_broadPhaseId != 0xffffffff) {
       hknpMultithreadedShapeViewerEx::addShapeToObjectHandler
-                ((hknpMultithreadedShapeViewerEx *)this,(WorldId)*(hkPackInt<4> *)(lVar4 + 8),phVar8
-                 ,phVar8->m_shape);
+                ((hknpMultithreadedShapeViewerEx *)this,(WorldId)*(hkPackInt<4> *)(lVar4 + 8),body,
+                 body->m_shape);
     }
     do {
       uVar5 = uVar5 + 1;
@@ -6849,7 +6847,7 @@ LAB_142f33aaf:
 
 void __thiscall
 hknpMultiThreadedShapeViewer::removeFromObjectHandler
-          (hknpMultiThreadedShapeViewer *this,hknpWorld *param_1)
+          (hknpMultiThreadedShapeViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -6889,7 +6887,7 @@ hknpMultiThreadedShapeViewer::removeFromObjectHandler
     while( true ) {
       plVar7 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar5 * 8);
       iVar8 = (int)uVar10;
-      if ((plVar7 != (longlong *)0x0) && ((hknpWorld *)*plVar7 == param_1)) break;
+      if ((plVar7 != (longlong *)0x0) && ((hknpWorld *)*plVar7 == world)) break;
       uVar10 = (ulonglong)(iVar8 + 1);
       uVar5 = uVar5 + 1;
       if ((longlong)iVar1 <= (longlong)uVar5) {
@@ -6904,9 +6902,8 @@ hknpMultiThreadedShapeViewer::removeFromObjectHandler
       local_48 = (hkPackInt<24> *)hknpMultithreadedShapeViewerEx::addShapesToObjectHandler;
       hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
       unsubscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-                ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)
-                 &(param_1->m_signals).m_bodiesAdded,(hknpMultithreadedShapeViewerEx *)local_res18,
-                 (pmf_4d5594dd *)this);
+                ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,
+                 (hknpMultithreadedShapeViewerEx *)local_res18,(pmf_4d5594dd *)this);
       uStack_60 = 0;
       local_68 = hknpMultithreadedShapeViewerEx::removeShapesFromObjectHandler;
       phStack_40 = (hkPackInt<4> *)((ulonglong)uStack_5c << 0x20);
@@ -6914,8 +6911,8 @@ hknpMultiThreadedShapeViewer::removeFromObjectHandler
       hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
       unsubscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
                 ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)
-                 &(param_1->m_signals).m_bodiesRemoved,(hknpMultithreadedShapeViewerEx *)local_res18
-                 ,(pmf_4d5594dd *)this);
+                 &(world->m_signals).m_bodiesRemoved,(hknpMultithreadedShapeViewerEx *)local_res18,
+                 (pmf_4d5594dd *)this);
       uStack_60 = 0;
       local_68 = hknpMultithreadedShapeViewerEx::updateShapesInObjectHandler;
       phStack_40 = (hkPackInt<4> *)((ulonglong)uStack_5c << 0x20);
@@ -6923,7 +6920,7 @@ hknpMultiThreadedShapeViewer::removeFromObjectHandler
       hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
       unsubscribe<hknpMultithreadedShapeViewerEx,void_(__cdecl_hknpMultithreadedShapeViewerEx::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
                 ((hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *)
-                 &(param_1->m_signals).m_bodyShapeChanged,
+                 &(world->m_signals).m_bodyShapeChanged,
                  (hknpMultithreadedShapeViewerEx *)local_res18,(pmf_c62f6a32 *)this);
       iVar1 = *(int *)(this->_padding_ + 0x30);
       if (0 < iVar1) {
@@ -6931,7 +6928,7 @@ hknpMultiThreadedShapeViewer::removeFromObjectHandler
         uVar5 = uVar16;
         uVar10 = uVar16;
         do {
-          if ((hknpWorld *)*plVar7 == param_1) {
+          if ((hknpWorld *)*plVar7 == world) {
             hVar11 = (hkPackInt<4>)
                      ((ulonglong)(((uint)uVar10 ^ (uint)this) & 0xf) ^ (ulonglong)this);
             goto LAB_142f3a0c8;
@@ -6943,9 +6940,9 @@ hknpMultiThreadedShapeViewer::removeFromObjectHandler
       }
       hVar11 = (hkPackInt<4>)((ulonglong)this | 0xf);
 LAB_142f3a0c8:
-      pcVar14 = *(code **)&(param_1->m_bodyManager).m_bodies.m_objects;
-      uVar9 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-      if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
+      pcVar14 = *(code **)&(world->m_bodyManager).m_bodies.m_objects;
+      uVar9 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+      if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
         hVar12 = local_80;
         hVar13 = local_res20;
         local_68 = pcVar14;
@@ -7030,7 +7027,7 @@ LAB_142f3a155:
 
 void __thiscall
 hknpMultiThreadedShapeViewer::getConsumableCommands
-          (hknpMultiThreadedShapeViewer *this,uchar **param_1,int *param_2)
+          (hknpMultiThreadedShapeViewer *this,uchar **commands,int *numCommands)
 
 {
   longlong lVar1;
@@ -7041,8 +7038,8 @@ hknpMultiThreadedShapeViewer::getConsumableCommands
   if (lVar1 != 0) {
     puVar2 = _cmds;
   }
-  *param_1 = puVar2;
-  *param_2 = -(uint)(lVar1 != 0) & 3;
+  *commands = puVar2;
+  *numCommands = -(uint)(lVar1 != 0) & 3;
   return;
 }
 
@@ -7054,7 +7051,7 @@ hknpMultiThreadedShapeViewer::getConsumableCommands
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,uchar param_1)
+hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,uchar command)
 
 {
   hkBool hVar1;
@@ -7063,7 +7060,7 @@ hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,
   undefined7 extraout_var;
   undefined7 extraout_var_00;
   undefined4 extraout_var_01;
-  hkTransformf *phVar4;
+  hkTransformf *a;
   undefined1 auStack_78 [32];
   hknpBodyId *local_58;
   hknpBodyId local_44;
@@ -7073,7 +7070,7 @@ hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if (param_1 == '\x05') {
+  if (command == '\x05') {
     hkVdbIStream::readQuadVector4((hkVdbIStream *)this->_padding_,(hkVector4f *)&local_28);
     hkIArchive::readArrayGeneric((hkIArchive *)this->_padding_,&local_40,8,1);
     bVar2 = hknpShapeViewer::isOwner
@@ -7090,12 +7087,10 @@ hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,
                            ((longlong)&this[-1].m_mouseSpringUtil.m_pointOnBody.m_quad + 8),
                            (ulong64)&local_40,local_40,(hknpBodyId *)local_38.m128_f32);
         if (-1 < *(int *)CONCAT44(extraout_var_01,hVar3.m_code)) {
-          phVar4 = (hkTransformf *)
-                   (**(code **)(*(longlong *)(local_38.m128_u64[0] + 0x20) + 0x80))
-                             ((undefined1 *)(local_38.m128_u64[0] + 0x20),local_44.m_serialAndIndex)
-          ;
-          hkVector4f::setTransformedInversePos
-                    ((hkVector4f *)&local_38,phVar4,(hkVector4f *)&local_28);
+          a = (hkTransformf *)
+              (**(code **)(*(longlong *)(local_38.m128_u64[0] + 0x20) + 0x80))
+                        ((undefined1 *)(local_38.m128_u64[0] + 0x20),local_44.m_serialAndIndex);
+          hkVector4f::setTransformedInversePos((hkVector4f *)&local_38,a,(hkVector4f *)&local_28);
           (this->m_mouseSpringUtil)._padding_ = local_28.m128_u64[0];
           (this->m_mouseSpringUtil).m_pointOnBody.m_quad.m128_u64[0] = local_28.m128_u64[1];
           hknpSpringForceUtil::attachBody
@@ -7110,7 +7105,7 @@ hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,
       }
     }
   }
-  else if (param_1 == '\x06') {
+  else if (command == '\x06') {
     hkVdbIStream::readQuadVector4((hkVdbIStream *)this->_padding_,(hkVector4f *)&local_28);
     hVar1 = hkIArchive::isOk((hkIArchive *)this->_padding_);
     if (*(char *)CONCAT71(extraout_var,hVar1.m_bool) != '\0') {
@@ -7118,7 +7113,7 @@ hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,
       (this->m_mouseSpringUtil).m_pointOnBody.m_quad.m128_u64[0] = local_28.m128_u64[1];
     }
   }
-  else if (param_1 == '\a') {
+  else if (command == '\a') {
     hknpSpringForceUtil::detachBody((hknpSpringForceUtil *)&this->m_defaultTaskQueue);
     hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::fire
               ((hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *)
@@ -7140,7 +7135,8 @@ hknpMultiThreadedShapeViewer::consumeCommand(hknpMultiThreadedShapeViewer *this,
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer *this,float param_1)
+void __thiscall
+hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer *this,float deltaTime)
 
 {
   longlong *plVar1;
@@ -7171,21 +7167,21 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
   int iVar23;
   ulonglong uVar24;
   hkDefaultPropertyBag *phVar25;
-  less<_anonymous_namespace_::BodySortData> lVar26;
-  undefined8 *puVar27;
-  hkReferencedObject *phVar28;
-  uint uVar29;
-  ulonglong uVar30;
-  Enum EVar31;
-  uint *puVar32;
-  BodySortData *pBVar33;
-  less<_anonymous_namespace_::BodySortData> lVar34;
-  int iVar35;
-  hknpBodyId *phVar36;
-  undefined1 *puVar37;
+  less<_anonymous_namespace_::BodySortData> cmpLess;
+  undefined8 *puVar26;
+  hkReferencedObject *phVar27;
+  uint numElem;
+  ulonglong uVar28;
+  Enum multiplicityMode;
+  uint *puVar29;
+  BodySortData *key;
+  less<_anonymous_namespace_::BodySortData> cmpLess_00;
+  int iVar30;
+  hknpBodyId *phVar31;
+  undefined1 *puVar32;
   undefined1 in_register_00001244 [60];
-  float fVar38;
-  undefined1 auVar39 [64];
+  float fVar33;
+  undefined1 auVar34 [64];
   undefined1 auStackY_328 [32];
   undefined1 local_2f8 [12];
   int local_2ec;
@@ -7205,24 +7201,24 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
   hkTaskGraph local_268;
   ulonglong local_60;
   
-  auVar39._4_60_ = in_register_00001244;
-  auVar39._0_4_ = param_1;
+  auVar34._4_60_ = in_register_00001244;
+  auVar34._0_4_ = deltaTime;
   local_60 = __security_cookie ^ (ulonglong)auStackY_328;
-  auVar39 = ZEXT1664(auVar39._0_16_);
+  auVar34 = ZEXT1664(auVar34._0_16_);
   local_2c8 = this;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_280 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtShapeViewer");
   }
-  hknpViewer::step((hknpViewer *)this,auVar39._0_4_);
-  iVar35 = (int)this->_padding_;
+  hknpViewer::step((hknpViewer *)this,auVar34._0_4_);
+  iVar30 = (int)this->_padding_;
   local_2b8._8_8_ = (longlong)&this[-1].m_mouseSpringUtil.m_pointOnBody.m_quad + 8;
-  if (iVar35 != 0) {
+  if (iVar30 != 0) {
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 != (longlong *)0x0) {
-      (**(code **)(*plVar1 + 0x28))(plVar1,auVar39._0_8_);
-      iVar35 = (int)this->_padding_;
+      (**(code **)(*plVar1 + 0x28))(plVar1,auVar34._0_8_);
+      iVar30 = (int)this->_padding_;
     }
     lVar20 = this->_padding_;
     if (*(int *)(lVar20 + 0x50) == 0) {
@@ -7235,8 +7231,8 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
     uVar21 = 0;
     if (*(char *)&this->m_worldDatas != '\0') {
       uVar19 = uVar21;
-      uVar30 = uVar21;
-      if (0 < iVar35) {
+      uVar28 = uVar21;
+      if (0 < iVar30) {
         do {
           lVar20 = *(longlong *)(uVar19 + this->_padding_);
           if ((lVar20 != 0) && (uVar18 = uVar21, uVar24 = uVar21, 0 < *(int *)(lVar20 + 0x18))) {
@@ -7250,9 +7246,9 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
               uVar24 = (ulonglong)uVar22;
             } while ((int)uVar22 < *(int *)(lVar20 + 0x18));
           }
-          uVar22 = (int)uVar30 + 1;
+          uVar22 = (int)uVar28 + 1;
           uVar19 = uVar19 + 8;
-          uVar30 = (ulonglong)uVar22;
+          uVar28 = (ulonglong)uVar22;
         } while ((int)uVar22 < (int)this->_padding_);
       }
       *(undefined1 *)&this->m_worldDatas = 0;
@@ -7278,10 +7274,10 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
     hkTaskGraph::addTask(&local_268,(hkTask *)local_2f8,(Enum)uVar19);
     local_2d0 = 0;
     if (0 < (int)this->_padding_) {
-      fVar38 = 0.001;
+      fVar33 = 0.001;
       local_2a0 = 0;
-      lVar26 = local_2f8[0];
-      lVar34 = local_2f8[0];
+      cmpLess = local_2f8[0];
+      cmpLess_00 = local_2f8[0];
       do {
         uVar19 = 0;
         phVar25 = *(hkDefaultPropertyBag **)(this->_padding_ + local_2a0 * 8);
@@ -7289,12 +7285,12 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
         local_2d8 = phVar25;
         if (phVar25 != (hkDefaultPropertyBag *)0x0) {
           uVar22 = *(uint *)&(phVar25->m_propertyMap).field_0x18;
-          puVar37 = &(phVar25->m_propertyMap).field_0x10;
+          puVar32 = &(phVar25->m_propertyMap).field_0x10;
           local_298._8_8_ = *(undefined8 *)&phVar25->m_propertyMap;
-          local_288 = (longlong *)puVar37;
+          local_288 = (longlong *)puVar32;
           if (uVar22 != 0) {
             do {
-              if (*(longlong *)(*(longlong *)puVar37 + -8 + (longlong)(int)uVar22 * 8) != 0) break;
+              if (*(longlong *)(*(longlong *)puVar32 + -8 + (longlong)(int)uVar22 * 8) != 0) break;
               uVar17 = uVar22 - 1;
               phVar10 = hkMemHeapAllocator();
               uVar16 = *(uint *)&(phVar25->m_propertyMap).field_0x1c & 0x3fffffff;
@@ -7303,36 +7299,36 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
                 if (0x3ffffffe < uVar16) {
                   uVar16 = 0x3ffffffe;
                 }
-                uVar29 = uVar17;
+                numElem = uVar17;
                 if ((int)uVar22 <= (int)uVar16) {
-                  uVar29 = uVar16;
+                  numElem = uVar16;
                 }
-                hkArrayUtil::_reserve(phVar10,puVar37,uVar29,8);
+                hkArrayUtil::_reserve(phVar10,puVar32,numElem,8);
               }
               *(uint *)&(phVar25->m_propertyMap).field_0x18 = uVar17;
               uVar22 = uVar17;
             } while (uVar17 != 0);
-            lVar26 = local_2f8[0];
+            cmpLess = local_2f8[0];
           }
           phVar3 = local_2d8;
           uVar21 = uVar19;
           if (0 < (int)uVar22) {
             do {
-              if (*(longlong *)(uVar19 + *(longlong *)puVar37) != 0) {
-                *(undefined1 *)(*(longlong *)(uVar19 + *(longlong *)puVar37) + 0x14) = 0;
+              if (*(longlong *)(uVar19 + *(longlong *)puVar32) != 0) {
+                *(undefined1 *)(*(longlong *)(uVar19 + *(longlong *)puVar32) + 0x14) = 0;
               }
               uVar22 = (int)uVar21 + 1;
               uVar19 = uVar19 + 8;
               uVar21 = (ulonglong)uVar22;
             } while ((int)uVar22 < *(int *)&(phVar25->m_propertyMap).field_0x18);
           }
-          iVar35 = *(int *)&(local_2d8->m_transientPropertyMap).field_0x8;
+          iVar30 = *(int *)&(local_2d8->m_transientPropertyMap).field_0x8;
           phVar25 = local_2d8;
-          EVar31 = local_2e0;
-          if (iVar35 != 0) {
+          multiplicityMode = local_2e0;
+          if (iVar30 != 0) {
             hkAlgorithm::explicitStackQuickSort<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>
-                      (*(hknpBodyId **)&local_2d8->m_transientPropertyMap,iVar35,
-                       (less<hknpBodyId>)lVar34);
+                      (*(hknpBodyId **)&local_2d8->m_transientPropertyMap,iVar30,
+                       (less<hknpBodyId>)cmpLess_00);
             phVar25 = local_2d8;
             uVar22 = (*(uint *)(*(longlong *)&phVar3->m_transientPropertyMap + -4 +
                                (longlong)*(int *)&(phVar3->m_transientPropertyMap).field_0x8 * 4) &
@@ -7355,12 +7351,12 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
             }
             iVar23 = uVar22 - *(int *)&phVar25[1].m_propertyMap;
             if (0 < iVar23) {
-              puVar27 = (undefined8 *)
+              puVar26 = (undefined8 *)
                         (*(longlong *)&phVar25->m_locked +
                         (longlong)*(int *)&phVar25[1].m_propertyMap * 8);
               for (lVar20 = (longlong)iVar23; lVar20 != 0; lVar20 = lVar20 + -1) {
-                *puVar27 = 0;
-                puVar27 = puVar27 + 1;
+                *puVar26 = 0;
+                puVar26 = puVar26 + 1;
               }
             }
             *(uint *)&phVar25[1].m_propertyMap = uVar22;
@@ -7368,7 +7364,7 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
             if (phVar11 == (hkMemoryRouter *)0x0) {
               phVar11 = hkMemoryRouter::s_fallbackRouter;
             }
-            local_2b8._4_4_ = iVar35 * 0x18 + 0x7fU & 0xffffff80;
+            local_2b8._4_4_ = iVar30 * 0x18 + 0x7fU & 0xffffff80;
             local_2a8 = (phVar11->m_stack).m_cur;
             pvVar12 = (void *)((longlong)&(local_2a8->m_key).m_shape +
                               (longlong)(int)local_2b8._4_4_);
@@ -7380,25 +7376,25 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
               (phVar11->m_stack).m_cur = pvVar12;
             }
             uVar6 = local_298._8_8_;
-            iVar23 = iVar35 + -1;
-            puVar32 = *(uint **)&local_2d8->m_transientPropertyMap;
+            iVar23 = iVar30 + -1;
+            puVar29 = *(uint **)&local_2d8->m_transientPropertyMap;
             local_2ec = iVar23;
             if (-1 < iVar23) {
-              phVar36 = &local_2a8->m_bodyId;
+              phVar31 = &local_2a8->m_bodyId;
               do {
-                lVar20 = (ulonglong)(*puVar32 & 0xffffff) * 0xb0 + *(longlong *)(uVar6 + 0x38);
+                lVar20 = (ulonglong)(*puVar29 & 0xffffff) * 0xb0 + *(longlong *)(uVar6 + 0x38);
                 local_2ec = iVar23;
                 phVar13 = (hknpShape *)(*(code *)local_2c8->_padding_)(local_2b8._8_8_,uVar6,lVar20)
                 ;
                 if ((phVar13 == (hknpShape *)0x0) ||
                    (cVar7 = (**(code **)(*local_2c0 + 0x28))
-                                      (local_2c0,uVar6,*puVar32,local_2b8._8_8_), iVar23 = local_2ec
+                                      (local_2c0,uVar6,*puVar29,local_2b8._8_8_), iVar23 = local_2ec
                    , cVar7 == '\0')) {
                   local_2ec = iVar23;
-                  iVar35 = iVar35 + -1;
+                  iVar30 = iVar30 + -1;
                 }
                 else {
-                  (((BodySortData *)(phVar36 + -4))->m_key).m_shape = phVar13;
+                  (((BodySortData *)(phVar31 + -4))->m_key).m_shape = phVar13;
                   if (((*(byte *)(lVar20 + 0x44) & 1) == 0) ||
                      ((local_2c8->_padding_ != 0 &&
                       ((~*(byte *)(local_2c8->_padding_ + 0x18) & 1) == 0)))) {
@@ -7407,23 +7403,23 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
                   else {
                     bVar8 = true;
                   }
-                  *(bool *)(phVar36 + -2) = bVar8;
-                  phVar36->m_serialAndIndex = *puVar32;
-                  phVar36 = phVar36 + 6;
+                  *(bool *)(phVar31 + -2) = bVar8;
+                  phVar31->m_serialAndIndex = *puVar29;
+                  phVar31 = phVar31 + 6;
                 }
                 iVar23 = local_2ec + -1;
-                puVar32 = puVar32 + 1;
+                puVar29 = puVar29 + 1;
               } while (-1 < iVar23);
-              local_2e8 = (hkReferencedObject *)CONCAT44(local_2e8._4_4_,iVar35);
-              lVar26 = local_2f8[0];
-              lVar34 = local_2f8[0];
+              local_2e8 = (hkReferencedObject *)CONCAT44(local_2e8._4_4_,iVar30);
+              cmpLess = local_2f8[0];
+              cmpLess_00 = local_2f8[0];
               local_2ec = iVar23;
             }
-            pBVar33 = local_2a8;
+            key = local_2a8;
             phVar25 = local_2d8;
             hkAlgorithm::
             explicitStackQuickSort<_anonymous_namespace_::BodySortData,hkAlgorithm::less<_anonymous_namespace_::BodySortData>_>
-                      (local_2a8,iVar35,lVar26);
+                      (local_2a8,iVar30,cmpLess);
             phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
             if (phVar11 == (hkMemoryRouter *)0x0) {
               phVar11 = hkMemoryRouter::s_fallbackRouter;
@@ -7443,7 +7439,7 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
               local_2e8[2]._padding_ = local_2b8._8_8_;
               *(longlong **)&local_2e8[2].m_memSizeAndFlags = local_2c0;
               local_2e8[2].m_propertyBag.m_bag = phVar25;
-              *(float *)&local_2e8[3]._padding_ = auVar39._0_4_ * fVar38;
+              *(float *)&local_2e8[3]._padding_ = auVar34._0_4_ * fVar33;
               local_2e8[3].m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
               local_2e8[3].m_memSizeAndFlags = 0;
               local_2e8[3].m_refCount = 0;
@@ -7456,24 +7452,24 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
               *(undefined4 *)&local_2e8[0x35]._padding_ = 0;
               *(undefined4 *)((longlong)&local_2e8[0x35]._padding_ + 4) = 0x80000011;
             }
-            phVar28 = local_2e8;
+            phVar27 = local_2e8;
             hkTaskGraph::addReferencedTaskWithMultiplicity
                       (&local_268,(hkReferencedTask *)local_2b8,(int)local_2e8,local_2e0,1);
-            hkReferencedObject::removeReference(phVar28);
+            hkReferencedObject::removeReference(phVar27);
             hkString::memSet(&local_278,0xff,0x10);
             plVar1 = local_288;
             phVar15 = local_2e8;
             _Dst = (DisplayGroupKey *)0x0;
-            lVar20 = (longlong)iVar35;
+            lVar20 = (longlong)iVar30;
             if (0 < lVar20) {
               do {
-                if (((pBVar33->m_key).m_shape != local_278.m_shape) ||
-                   ((pBVar33->m_key).m_static != local_278.m_static)) {
-                  local_278 = pBVar33->m_key;
-                  puVar37 = &(local_2d8->m_transientPropertyMap).field_0x10;
+                if (((key->m_key).m_shape != local_278.m_shape) ||
+                   ((key->m_key).m_static != local_278.m_static)) {
+                  local_278 = key->m_key;
+                  puVar32 = &(local_2d8->m_transientPropertyMap).field_0x10;
                   hVar9 = hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
                           ::get((hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-                                 *)puVar37,&local_298,(int *)pBVar33);
+                                 *)puVar32,&local_298,(int *)key);
                   if (*(int *)CONCAT44(extraout_var,hVar9.m_code) < 0) {
                     phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
                     if (phVar11 == (hkMemoryRouter *)0x0) {
@@ -7496,31 +7492,31 @@ void __thiscall hknpMultiThreadedShapeViewer::step(hknpMultiThreadedShapeViewer 
                       *(undefined4 *)&_Dst[5].field_0xc = 0x80000001;
                     }
                     uVar21 = 0;
-                    *_Dst = pBVar33->m_key;
+                    *_Dst = key->m_key;
                     *(undefined1 *)((longlong)&_Dst[1].m_shape + 4) = 1;
-                    bVar8 = (pBVar33->m_key).m_static;
+                    bVar8 = (key->m_key).m_static;
                     *(undefined1 *)((longlong)&_Dst[1].m_shape + 6) = 0;
                     *(bool *)((longlong)&_Dst[1].m_shape + 5) = bVar8 == false;
                     if (0 < (int)plVar1[1]) {
                       plVar14 = (longlong *)*plVar1;
                       uVar19 = uVar21;
                       do {
-                        iVar35 = (int)uVar19;
+                        iVar30 = (int)uVar19;
                         if (*plVar14 == 0) goto LAB_142f3bd39;
-                        uVar19 = (ulonglong)(iVar35 + 1);
+                        uVar19 = (ulonglong)(iVar30 + 1);
                         uVar21 = uVar21 + 1;
                         plVar14 = plVar14 + 1;
                       } while ((longlong)uVar21 < (longlong)(int)plVar1[1]);
                     }
-                    iVar35 = -1;
+                    iVar30 = -1;
 LAB_142f3bd39:
-                    if (iVar35 == -1) {
-                      iVar35 = *(int *)&(local_2d8->m_propertyMap).field_0x18;
-                      local_2f8._4_4_ = iVar35;
+                    if (iVar30 == -1) {
+                      iVar30 = *(int *)&(local_2d8->m_propertyMap).field_0x18;
+                      local_2f8._4_4_ = iVar30;
                       phVar10 = hkMemHeapAllocator();
                       hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
                       ::insert((hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-                                *)puVar37,phVar10,&pBVar33->m_key,(int *)(local_2f8 + 4));
+                                *)puVar32,phVar10,&key->m_key,(int *)(local_2f8 + 4));
                       phVar10 = hkMemHeapAllocator();
                       uVar22 = *(uint *)(plVar1 + 1);
                       if (uVar22 == (*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff)) {
@@ -7531,14 +7527,14 @@ LAB_142f3bd39:
                       *(int *)(plVar1 + 1) = (int)plVar1[1] + 1;
                     }
                     else {
-                      local_2f8._4_4_ = iVar35;
+                      local_2f8._4_4_ = iVar30;
                       phVar10 = hkMemHeapAllocator();
                       hkMapBase<`anonymous_namespace'::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
                       ::insert((hkMapBase<_anonymous_namespace_::DisplayGroupKey,int,A0x085c9b12::DisplayGroupKey::MapOps>
-                                *)puVar37,phVar10,&pBVar33->m_key,(int *)(local_2f8 + 4));
-                      *(DisplayGroupKey **)(*plVar1 + (longlong)iVar35 * 8) = _Dst;
+                                *)puVar32,phVar10,&key->m_key,(int *)(local_2f8 + 4));
+                      *(DisplayGroupKey **)(*plVar1 + (longlong)iVar30 * 8) = _Dst;
                     }
-                    *(int *)&_Dst[1].m_shape = iVar35;
+                    *(int *)&_Dst[1].m_shape = iVar30;
                   }
                   else {
                     _Dst = *(DisplayGroupKey **)(*plVar1 + (longlong)(int)local_2f8._4_4_ * 8);
@@ -7559,29 +7555,29 @@ LAB_142f3bd39:
                          *(int *)&phVar15[3].m_memSizeAndFlags + 1;
                   }
                 }
-                uVar22 = (pBVar33->m_bodyId).m_serialAndIndex;
+                uVar22 = (key->m_bodyId).m_serialAndIndex;
                 phVar10 = hkMemHeapAllocator();
                 uVar17 = *(uint *)&_Dst[5].m_static;
                 if (uVar17 == (*(uint *)&_Dst[5].field_0xc & 0x3fffffff)) {
                   hkArrayUtil::_reserveMore(phVar10,_Dst + 5,4);
                   uVar17 = *(uint *)&_Dst[5].m_static;
                 }
-                pBVar33 = pBVar33 + 1;
+                key = key + 1;
                 *(uint *)((longlong)&(_Dst[5].m_shape)->_padding_ + (longlong)(int)uVar17 * 4) =
                      uVar22;
                 *(int *)&_Dst[5].m_static = *(int *)&_Dst[5].m_static + 1;
                 lVar20 = lVar20 + -1;
               } while (lVar20 != 0);
-              phVar28 = local_2e8;
-              pBVar33 = local_2a8;
-              lVar26 = local_2f8[0];
-              lVar34 = local_2f8[0];
+              phVar27 = local_2e8;
+              key = local_2a8;
+              cmpLess = local_2f8[0];
+              cmpLess_00 = local_2f8[0];
             }
-            EVar31 = local_2e0;
-            iVar35._0_2_ = phVar28[3].m_memSizeAndFlags;
-            iVar35._2_2_ = phVar28[3].m_refCount;
+            multiplicityMode = local_2e0;
+            iVar30._0_2_ = phVar27[3].m_memSizeAndFlags;
+            iVar30._2_2_ = phVar27[3].m_refCount;
             hkParallel::IteratorContext::initThreadInfo
-                      ((IteratorContext *)(phVar28 + 4),local_2e0,iVar35,1);
+                      ((IteratorContext *)(phVar27 + 4),local_2e0,iVar30,1);
             phVar25 = local_2d8;
             *(undefined4 *)&(local_2d8->m_transientPropertyMap).field_0x8 = 0;
             phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -7589,17 +7585,17 @@ LAB_142f3bd39:
               phVar11 = hkMemoryRouter::s_fallbackRouter;
             }
             if ((((phVar11->m_stack).m_slabSize < (int)local_2b8._4_4_) ||
-                ((void *)((longlong)&(pBVar33->m_key).m_shape + (longlong)(int)local_2b8._4_4_) !=
-                 (phVar11->m_stack).m_cur)) || ((phVar11->m_stack).m_firstNonLifoEnd == pBVar33)) {
-              hkLifoAllocator::slowBlockFree(&phVar11->m_stack,pBVar33,local_2b8._4_4_);
+                ((void *)((longlong)&(key->m_key).m_shape + (longlong)(int)local_2b8._4_4_) !=
+                 (phVar11->m_stack).m_cur)) || ((phVar11->m_stack).m_firstNonLifoEnd == key)) {
+              hkLifoAllocator::slowBlockFree(&phVar11->m_stack,key,local_2b8._4_4_);
               this = local_2c8;
             }
             else {
-              (phVar11->m_stack).m_cur = pBVar33;
+              (phVar11->m_stack).m_cur = key;
               this = local_2c8;
             }
           }
-          phVar28 = (hkReferencedObject *)0x0;
+          phVar27 = (hkReferencedObject *)0x0;
           phVar11 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
           if (phVar11 == (hkMemoryRouter *)0x0) {
             phVar11 = hkMemoryRouter::s_fallbackRouter;
@@ -7619,7 +7615,7 @@ LAB_142f3bd39:
             *(longlong **)&phVar15[2].m_memSizeAndFlags = local_2c0;
             phVar15->m_memSizeAndFlags = 0xffff;
             phVar15->m_refCount = 1;
-            *(float *)&phVar15[3]._padding_ = auVar39._0_4_ * fVar38;
+            *(float *)&phVar15[3]._padding_ = auVar34._0_4_ * fVar33;
             *(hkPropertyBag **)&phVar15[6].m_memSizeAndFlags = &phVar15[7].m_propertyBag;
             *(undefined4 *)&phVar15[7]._padding_ = 0;
             *(undefined4 *)((longlong)&phVar15[7]._padding_ + 4) = 0x80000011;
@@ -7627,12 +7623,13 @@ LAB_142f3bd39:
             *(undefined4 *)&phVar15[0x35]._padding_ = 0;
             *(undefined4 *)((longlong)&phVar15[0x35]._padding_ + 4) = 0x80000011;
             hkParallel::IteratorContext::initThreadInfo
-                      ((IteratorContext *)(phVar15 + 4),EVar31,
+                      ((IteratorContext *)(phVar15 + 4),multiplicityMode,
                        *(int *)&((phVar15[2].m_propertyBag.m_bag)->m_propertyMap).field_0x18,1);
-            phVar28 = phVar15;
+            phVar27 = phVar15;
           }
           hkTaskGraph::addReferencedTaskWithMultiplicity
-                    (&local_268,(hkReferencedTask *)(local_2f8 + 8),(int)phVar28,EVar31,1);
+                    (&local_268,(hkReferencedTask *)(local_2f8 + 8),(int)phVar27,multiplicityMode,1)
+          ;
           uVar5 = local_2f8._8_2_;
           uVar4 = local_2f8._0_2_;
           phVar10 = hkMemHeapAllocator();
@@ -7646,7 +7643,7 @@ LAB_142f3bd39:
                uVar5;
           ((AlignedStorage<64,2> *)local_268.m_dependencies._padding_)->m_storage[lVar20 * 2 + 1] =
                uVar4;
-          hkReferencedObject::removeReference(phVar28);
+          hkReferencedObject::removeReference(phVar27);
           uVar22 = local_2d0;
         }
         local_2d0 = uVar22 + 1;
@@ -7675,7 +7672,7 @@ LAB_142f3bd39:
 
 void __thiscall
 hknpMultiThreadedShapeViewer::precreateDisplayGeometryForShape
-          (hknpMultiThreadedShapeViewer *this,hknpShape *param_1)
+          (hknpMultiThreadedShapeViewer *this,hknpShape *shape)
 
 {
   longlong lVar1;
@@ -7686,18 +7683,18 @@ hknpMultiThreadedShapeViewer::precreateDisplayGeometryForShape
   hkMemoryAllocator *phVar5;
   uint uVar6;
   undefined8 *puVar7;
-  ConvexRadiusDisplayMode CVar8;
-  hknpShape *phVar9;
+  ConvexRadiusDisplayMode radiusMode;
+  hknpShape *phVar8;
   ulong64 local_res8;
   hknpShape *local_res10;
   hknpShape *local_res18 [2];
   
-  local_res10 = param_1;
+  local_res10 = shape;
   hVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->m_cachedGeometriesMap,&local_res8,(ulong64 *)&local_res10);
   if (*(int *)CONCAT44(extraout_var,hVar2.m_code) < 0) {
-    phVar9 = (hknpShape *)(longlong)*(int *)&(this->m_cachedGeometries).field_0x8;
+    phVar8 = (hknpShape *)(longlong)*(int *)&(this->m_cachedGeometries).field_0x8;
     phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
@@ -7721,30 +7718,30 @@ hknpMultiThreadedShapeViewer::precreateDisplayGeometryForShape
     }
     *(uint *)&(this->m_cachedGeometries).field_0x8 = uVar6 + 1;
     *(undefined8 **)(*(longlong *)&this->m_cachedGeometries + (longlong)(int)uVar6 * 8) = puVar7;
-    local_res10 = phVar9;
-    local_res18[0] = param_1;
+    local_res10 = phVar8;
+    local_res18[0] = shape;
     phVar5 = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                &this->m_cachedGeometriesMap,phVar5,(ulong64 *)local_res18,(ulong64 *)&local_res10);
   }
   else {
-    phVar9 = (hknpShape *)(longlong)(int)local_res18[0];
-    lVar1 = *(longlong *)(*(longlong *)&this->m_cachedGeometries + (longlong)phVar9 * 8);
+    phVar8 = (hknpShape *)(longlong)(int)local_res18[0];
+    lVar1 = *(longlong *)(*(longlong *)&this->m_cachedGeometries + (longlong)phVar8 * 8);
     hkReferencedObject::removeReferences
               (*(hkReferencedObject ***)(lVar1 + 0x18),*(int *)(lVar1 + 0x20),8);
     *(undefined4 *)(lVar1 + 0x20) = 0;
   }
   if (*(char *)((longlong)&this->_padding_ + 1) == '\0') {
-    CVar8 = (ConvexRadiusDisplayMode)(*(char *)((longlong)&this->_padding_ + 2) != '\0');
+    radiusMode = (ConvexRadiusDisplayMode)(*(char *)((longlong)&this->_padding_ + 2) != '\0');
   }
   else {
-    CVar8 = CONVEX_RADIUS_DISPLAY_ROUNDED;
+    radiusMode = CONVEX_RADIUS_DISPLAY_ROUNDED;
   }
   hknpShapeUtil::buildShapeDisplayGeometries
-            (param_1,CVar8,
+            (shape,radiusMode,
              (hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> *)
-             (*(longlong *)(*(longlong *)&this->m_cachedGeometries + (longlong)phVar9 * 8) + 0x18),
+             (*(longlong *)(*(longlong *)&this->m_cachedGeometries + (longlong)phVar8 * 8) + 0x18),
              false);
   return;
 }
@@ -7756,7 +7753,7 @@ hknpMultiThreadedShapeViewer::precreateDisplayGeometryForShape
 
 hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> * __thiscall
 hknpMultiThreadedShapeViewer::getPrecreatedDisplayGeometriesForShape
-          (hknpMultiThreadedShapeViewer *this,hknpShape *param_1)
+          (hknpMultiThreadedShapeViewer *this,hknpShape *shape)
 
 {
   hkResult hVar1;
@@ -7765,7 +7762,7 @@ hknpMultiThreadedShapeViewer::getPrecreatedDisplayGeometriesForShape
   hknpShape *local_res10;
   int local_res18;
   
-  local_res10 = param_1;
+  local_res10 = shape;
   hVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->m_cachedGeometriesMap,&local_res8,(ulong64 *)&local_res10);
@@ -7784,7 +7781,7 @@ hknpMultiThreadedShapeViewer::getPrecreatedDisplayGeometriesForShape
 
 void __thiscall
 hknpMultiThreadedShapeViewer::setTransformModifier
-          (hknpMultiThreadedShapeViewer *this,TransformModifier *param_1)
+          (hknpMultiThreadedShapeViewer *this,TransformModifier *transformModifier)
 
 {
   longlong *plVar1;
@@ -7801,19 +7798,20 @@ hknpMultiThreadedShapeViewer::setTransformModifier
     bVar3 = false;
 LAB_142f3b472:
     if ((bVar3) ||
-       ((param_1 == (TransformModifier *)0x0 || ((~(param_1->m_options).m_storage & 1) == 0)))) {
+       ((transformModifier == (TransformModifier *)0x0 ||
+        ((~(transformModifier->m_options).m_storage & 1) == 0)))) {
       bVar3 = false;
       goto LAB_142f3b48b;
     }
   }
   else {
     bVar3 = true;
-    if ((param_1 != (TransformModifier *)0x0) && ((~(param_1->m_options).m_storage & 1) == 0))
-    goto LAB_142f3b472;
+    if ((transformModifier != (TransformModifier *)0x0) &&
+       ((~(transformModifier->m_options).m_storage & 1) == 0)) goto LAB_142f3b472;
   }
   bVar3 = true;
 LAB_142f3b48b:
-  hknpShapeViewer::setTransformModifier((hknpShapeViewer *)this,param_1);
+  hknpShapeViewer::setTransformModifier((hknpShapeViewer *)this,transformModifier);
   if ((bVar3) && (iVar9 = 0, 0 < *(int *)&(this->m_worldDatas).field_0x8)) {
     lVar8 = 0;
     do {
@@ -7853,7 +7851,8 @@ LAB_142f3b48b:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hkProcess * __cdecl
-hknpShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+hknpShapeViewer::create
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *optionsVar)
 
 {
   hknpMultiThreadedShapeViewer *phVar1;
@@ -7865,10 +7864,10 @@ hknpShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *pa
   
   phVar4 = (hknpMultiThreadedShapeViewer *)0x0;
   phVar1 = phVar4;
-  if (param_2->m_addr != (void *)0x0) {
+  if (optionsVar->m_addr != (void *)0x0) {
     phVar1 = (hknpMultiThreadedShapeViewer *)
              hkReflect::upCast<hknpShapeViewer::Options,void>
-                       (param_2->m_addr,(param_2->m_type).m_type);
+                       (optionsVar->m_addr,(optionsVar->m_type).m_type);
   }
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
@@ -7878,8 +7877,8 @@ hknpShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *pa
          (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x180);
   phVar3 = phVar4;
   if (this != (hknpMultiThreadedShapeViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     phVar3 = hknpMultiThreadedShapeViewer::hknpMultiThreadedShapeViewer
                        (this,&local_18,(Options *)phVar1);
   }
@@ -7887,9 +7886,9 @@ hknpShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *pa
   if (phVar3 == (hknpMultiThreadedShapeViewer *)0x0) {
     phVar1 = phVar4;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&optionsVar->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)optionsVar->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar1;
 }
@@ -7898,10 +7897,10 @@ hknpShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *pa
 // 142F39C00  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.cpp:1769)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpShapeViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpShapeViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   UnusedType local_res10;
   Options local_38;
   Var local_28;
@@ -7916,10 +7915,10 @@ void __cdecl hknpShapeViewer::registerViewer(hkProcessFactory *param_1)
   local_38.m_convexRadiusDisplayMode.m_none = false;
   local_38.m_drawEdges = false;
   local_38.m_usePreIntegrationTransform = false;
-  pVVar1 = hkReflect::Var::Var<hknpShapeViewer::Options>(&local_28,&local_38,local_res10);
+  options = hkReflect::Var::Var<hknpShapeViewer::Options>(&local_28,&local_38,local_res10);
   hknpMultiThreadedShapeViewer::s_tag =
        hkProcessFactory::registerProcess
-                 (param_1,"Physics/Rigid Bodies/Shapes",create,pVVar1,(hkProcessRegisterFlags)0x0);
+                 (factory,"Physics/Rigid Bodies/Shapes",create,options,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -7928,13 +7927,13 @@ void __cdecl hknpShapeViewer::registerViewer(hkProcessFactory *param_1)
 
 hknpShapeViewer * __thiscall
 hknpShapeViewer::hknpShapeViewer
-          (hknpShapeViewer *this,hkArrayView<hkProcessContext_*> *param_1,int param_2)
+          (hknpShapeViewer *this,hkArrayView<hkProcessContext_*> *contexts,int tag)
 
 {
   __m128 _Var1;
   
-  hknpViewer::hknpViewer((hknpViewer *)this,param_1);
-  this->m_tag = param_2;
+  hknpViewer::hknpViewer((hknpViewer *)this,contexts);
+  this->m_tag = tag;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   (this->m_options).m_levelOfDetail.m_maximum = false;
@@ -7962,7 +7961,7 @@ hknpShapeViewer::hknpShapeViewer
 
 // 142F3B1E0  setOptions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.cpp:1780)
 
-void __thiscall hknpShapeViewer::setOptions(hknpShapeViewer *this,Options *param_1)
+void __thiscall hknpShapeViewer::setOptions(hknpShapeViewer *this,Options *optionsIn)
 
 {
   undefined2 uVar1;
@@ -7975,16 +7974,16 @@ void __thiscall hknpShapeViewer::setOptions(hknpShapeViewer *this,Options *param
   undefined8 local_28;
   undefined2 local_20;
   
-  local_28._0_1_ = (param_1->m_levelOfDetail).m_maximum;
-  local_28._1_1_ = (param_1->m_levelOfDetail).m_high;
-  local_28._2_1_ = (param_1->m_levelOfDetail).m_default;
-  local_28._3_1_ = (param_1->m_levelOfDetail).m_simplified;
-  local_28._4_1_ = (param_1->m_levelOfDetail).m_approximate;
-  local_28._5_1_ = (param_1->m_convexRadiusDisplayMode).m_rounded;
-  local_28._6_1_ = (param_1->m_convexRadiusDisplayMode).m_planar;
-  local_28._7_1_ = (param_1->m_convexRadiusDisplayMode).m_none;
-  local_20._0_1_ = param_1->m_drawEdges;
-  local_20._1_1_ = param_1->m_usePreIntegrationTransform;
+  local_28._0_1_ = (optionsIn->m_levelOfDetail).m_maximum;
+  local_28._1_1_ = (optionsIn->m_levelOfDetail).m_high;
+  local_28._2_1_ = (optionsIn->m_levelOfDetail).m_default;
+  local_28._3_1_ = (optionsIn->m_levelOfDetail).m_simplified;
+  local_28._4_1_ = (optionsIn->m_levelOfDetail).m_approximate;
+  local_28._5_1_ = (optionsIn->m_convexRadiusDisplayMode).m_rounded;
+  local_28._6_1_ = (optionsIn->m_convexRadiusDisplayMode).m_planar;
+  local_28._7_1_ = (optionsIn->m_convexRadiusDisplayMode).m_none;
+  local_20._0_1_ = optionsIn->m_drawEdges;
+  local_20._1_1_ = optionsIn->m_usePreIntegrationTransform;
   local_res8 = 0x10000;
   local_resc = 0;
   hkString::memSet(&local_res8,0,5);
@@ -8093,13 +8092,13 @@ LAB_142f3b34d:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpShapeViewer::refreshBody(hknpShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+hknpShapeViewer::refreshBody(hknpShapeViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   (**(code **)(*(longlong *)this + 0x58))();
                     /* WARNING: Could not recover jumptable at 0x000142f39be9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x50))(this,param_1,param_2.m_serialAndIndex);
+  (**(code **)(*(longlong *)this + 0x50))(this,world,bodyId.m_serialAndIndex);
   return;
 }
 
@@ -8107,26 +8106,26 @@ hknpShapeViewer::refreshBody(hknpShapeViewer *this,hknpWorld *param_1,hknpBodyId
 // 142F3B5A0  setTransformModifier  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.cpp:1854)
 
 void __thiscall
-hknpShapeViewer::setTransformModifier(hknpShapeViewer *this,TransformModifier *param_1)
+hknpShapeViewer::setTransformModifier(hknpShapeViewer *this,TransformModifier *transformModifier)
 
 {
   TransformModifier *this_00;
   
-  if (param_1 != (TransformModifier *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (transformModifier != (TransformModifier *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)transformModifier);
   }
   this_00 = (this->m_transformModifier).m_ptr;
   if (this_00 != (TransformModifier *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_transformModifier).m_ptr = param_1;
+  (this->m_transformModifier).m_ptr = transformModifier;
   return;
 }
 
 
 // 142F34FD0  isOwner  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.cpp:1859)
 
-bool __thiscall hknpShapeViewer::isOwner(hknpShapeViewer *this,ulong64 param_1)
+bool __thiscall hknpShapeViewer::isOwner(hknpShapeViewer *this,ulong64 displayId)
 
 {
   uchar uVar1;
@@ -8137,7 +8136,7 @@ bool __thiscall hknpShapeViewer::isOwner(hknpShapeViewer *this,ulong64 param_1)
             (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),&local_res18,
              &hknpVdbShapeDisplayMarker::typeData);
   if (-1 < (int)local_res18.m_optional) {
-    uVar1 = hkServerObjectSerializer::extractTypeStreamId(param_1);
+    uVar1 = hkServerObjectSerializer::extractTypeStreamId(displayId);
     if (uVar1 == local_res8) {
       return true;
     }
@@ -8152,7 +8151,7 @@ bool __thiscall hknpShapeViewer::isOwner(hknpShapeViewer *this,ulong64 param_1)
 
 hkResult __thiscall
 hknpShapeViewer::decomposeDisplayObjectId
-          (hknpShapeViewer *this,ulong64 param_1,hknpWorld **param_2,hknpBodyId *param_3)
+          (hknpShapeViewer *this,ulong64 id,hknpWorld **worldOut,hknpBodyId *bodyIdOut)
 
 {
   bool bVar1;
@@ -8167,9 +8166,9 @@ hknpShapeViewer::decomposeDisplayObjectId
   hkPackInt<18> local_20;
   hkPackInt<1> local_18 [2];
   
-  bVar1 = isOwner(this,(ulong64)param_2);
+  bVar1 = isOwner(this,(ulong64)worldOut);
   if (bVar1) {
-    local_40 = (ulonglong)param_2 & 0x3fffffffffff;
+    local_40 = (ulonglong)worldOut & 0x3fffffffffff;
     hkPack::
     Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
               (&local_40,local_48,&local_30,local_18,&local_38,&local_28,&local_20);
@@ -8182,17 +8181,17 @@ hknpShapeViewer::decomposeDisplayObjectId
       else {
         uVar3 = 0;
       }
-      *(undefined8 *)param_3 = uVar3;
-      *(undefined4 *)param_1 = 0;
+      *(undefined8 *)bodyIdOut = uVar3;
+      *(undefined4 *)id = 0;
       *in_stack_00000028 = (uint)local_28.m_value << 0x18 | local_20.m_value;
       goto LAB_142f347ed;
     }
   }
-  *(undefined8 *)param_3 = 0;
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined8 *)bodyIdOut = 0;
+  *(undefined4 *)id = 0x80040200;
   *in_stack_00000028 = 0xffffff;
 LAB_142f347ed:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)id;
 }
 
 
@@ -8214,13 +8213,13 @@ hknpShapeViewer::getProcessOptions(hknpShapeViewer *this,Var *__return_storage_p
 
 hkResult __thiscall
 hknpShapeViewer::tweakProcessOptions
-          (hknpShapeViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hknpShapeViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
   undefined8 *puVar2;
   Options *pOVar3;
-  Var *pVVar4;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   UnusedType local_res8;
   Options local_38;
@@ -8242,18 +8241,18 @@ hknpShapeViewer::tweakProcessOptions
     local_38.m_convexRadiusDisplayMode = pOVar3->m_convexRadiusDisplayMode;
     local_38.m_drawEdges = pOVar3->m_drawEdges;
     local_38.m_usePreIntegrationTransform = pOVar3->m_usePreIntegrationTransform;
-    pVVar4 = hkReflect::Var::Var<hknpShapeViewer::Options>(&local_28,&local_38,local_res8);
-    hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar4,in_R8);
+    object = hkReflect::Var::Var<hknpShapeViewer::Options>(&local_28,&local_38,local_res8);
+    hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
     if (-1 < hVar1.m_code) {
       setOptions((hknpShapeViewer *)((longlong)&this[-1].m_displayFromWorldOffset.m_quad + 8),
                  &local_38);
-      *(undefined4 *)param_1 = 0;
+      *(undefined4 *)tweakedValues = 0;
       goto LAB_142f3cb4b;
     }
   }
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined4 *)tweakedValues = 0x80040200;
 LAB_142f3cb4b:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)tweakedValues;
 }
 
 

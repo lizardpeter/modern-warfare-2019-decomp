@@ -2,7 +2,7 @@
 
 // 14021C3A0  KeyValuePairs_HashKey  (assets/keyvaluepairs.cpp:16)
 
-uint __cdecl KeyValuePairs_HashKey(char *param_1)
+uint __cdecl KeyValuePairs_HashKey(char *key)
 
 {
   ulonglong uVar1;
@@ -15,24 +15,24 @@ uint __cdecl KeyValuePairs_HashKey(char *param_1)
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (key[uVar1] != '\0');
   uVar5 = 0;
   uVar4 = 0;
   uVar6 = 0x40;
   if (uVar1 < 0x40) {
     uVar6 = uVar1;
   }
-  if (param_1 + uVar6 < param_1) {
+  if (key + uVar6 < key) {
     uVar6 = uVar5;
   }
-  pbVar2 = (byte *)param_1;
+  pbVar2 = (byte *)key;
   if (uVar6 != 0) {
     do {
       pbVar3 = pbVar2 + 1;
       uVar4 = (int)uVar5 * 0x1000193 ^ (uint)*pbVar2;
       uVar5 = (ulonglong)uVar4;
       pbVar2 = pbVar3;
-    } while ((longlong)pbVar3 - (longlong)param_1 != uVar6);
+    } while ((longlong)pbVar3 - (longlong)key != uVar6);
   }
   return uVar4;
 }
@@ -40,81 +40,81 @@ uint __cdecl KeyValuePairs_HashKey(char *param_1)
 
 // 14021C1E0  KeyValuePairs_GetValue  (assets/keyvaluepairs.cpp:21)
 
-bool __cdecl KeyValuePairs_GetValue(char *param_1,XHash *param_2,char **param_3)
+bool __cdecl KeyValuePairs_GetValue(char *key,XHash *namespaceKey,char **outValue)
 
 {
   KeyValuePairs *pKVar1;
-  char *pcVar2;
-  uint uVar3;
-  KeyValuePair *pKVar4;
-  int iVar5;
-  longlong lVar6;
-  int iVar7;
+  char *str;
+  uint uVar2;
+  KeyValuePair *pKVar3;
+  int iVar4;
+  longlong lVar5;
+  int iVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  char cVar11;
-  byte bVar12;
-  char *pcVar13;
-  KeyValuePairs **ppKVar14;
+  uint uVar9;
+  char cVar10;
+  byte bVar11;
+  char *pcVar12;
+  KeyValuePairs **ppKVar13;
   XHash local_38;
   
-  *param_3 = (char *)0x0;
-  uVar3 = KeyValuePairs_HashKey(param_1);
-  uVar10 = 0;
-  ppKVar14 = s_keyValuePairs;
+  *outValue = (char *)0x0;
+  uVar2 = KeyValuePairs_HashKey(key);
+  uVar9 = 0;
+  ppKVar13 = s_keyValuePairs;
   do {
-    pKVar1 = *ppKVar14;
+    pKVar1 = *ppKVar13;
     if (pKVar1 != (KeyValuePairs *)0x0) {
-      uVar9 = (param_2->field1_0x8).hashPacked & 0x7fffffffffffffff;
-      if (uVar9 != 0) {
-        pcVar2 = pKVar1->name;
+      uVar8 = (namespaceKey->field1_0x8).hashPacked & 0x7fffffffffffffff;
+      if (uVar8 != 0) {
+        str = pKVar1->name;
         local_38.field1_0x8.hashPacked = 0;
         local_38.name = (char *)0x0;
-        if (pcVar2 != (char *)0x0) {
-          cVar11 = *pcVar2;
-          if (cVar11 == '\0') {
+        if (str != (char *)0x0) {
+          cVar10 = *str;
+          if (cVar10 == '\0') {
             local_38.field1_0x8.hashPacked = 0;
           }
           else {
-            uVar8 = 0xcbf29ce484222325;
-            pcVar13 = pcVar2;
+            uVar7 = 0xcbf29ce484222325;
+            pcVar12 = str;
             do {
-              iVar5 = (int)cVar11;
-              pcVar13 = pcVar13 + 1;
-              bVar12 = cVar11 + 0xbf;
-              cVar11 = *pcVar13;
-              iVar7 = iVar5 + 0x20;
-              if (0x19 < bVar12) {
-                iVar7 = iVar5;
+              iVar4 = (int)cVar10;
+              pcVar12 = pcVar12 + 1;
+              bVar11 = cVar10 + 0xbf;
+              cVar10 = *pcVar12;
+              iVar6 = iVar4 + 0x20;
+              if (0x19 < bVar11) {
+                iVar6 = iVar4;
               }
-              uVar8 = (uVar8 ^ (longlong)iVar7) * 0x100000001b3;
-            } while (cVar11 != '\0');
-            local_38.field1_0x8.hashPacked = uVar8 & 0x7fffffffffffffff;
+              uVar7 = (uVar7 ^ (longlong)iVar6) * 0x100000001b3;
+            } while (cVar10 != '\0');
+            local_38.field1_0x8.hashPacked = uVar7 & 0x7fffffffffffffff;
           }
-          DB_SetHashDebugName(&local_38,pcVar2,true);
+          DB_SetHashDebugName(&local_38,str,true);
         }
-        if (uVar9 != (local_38.field1_0x8.hashPacked & 0x7fffffffffffffff)) goto LAB_14021c2f2;
+        if (uVar8 != (local_38.field1_0x8.hashPacked & 0x7fffffffffffffff)) goto LAB_14021c2f2;
       }
-      iVar7 = 0;
-      lVar6 = 0;
+      iVar6 = 0;
+      lVar5 = 0;
       if (0 < pKVar1->numVariables) {
-        pKVar4 = pKVar1->keyValuePairs;
+        pKVar3 = pKVar1->keyValuePairs;
         do {
-          if (pKVar4->keyHash == uVar3) {
-            *param_3 = pKVar1->keyValuePairs[iVar7].value;
+          if (pKVar3->keyHash == uVar2) {
+            *outValue = pKVar1->keyValuePairs[iVar6].value;
             return true;
           }
-          iVar7 = iVar7 + 1;
-          lVar6 = lVar6 + 1;
-          pKVar4 = pKVar4 + 1;
-        } while (lVar6 < pKVar1->numVariables);
+          iVar6 = iVar6 + 1;
+          lVar5 = lVar5 + 1;
+          pKVar3 = pKVar3 + 1;
+        } while (lVar5 < pKVar1->numVariables);
       }
     }
 LAB_14021c2f2:
-    uVar10 = uVar10 + 1;
-    ppKVar14 = ppKVar14 + 1;
-    if (0x80 < uVar10) {
+    uVar9 = uVar9 + 1;
+    ppKVar13 = ppKVar13 + 1;
+    if (0x80 < uVar9) {
       return false;
     }
   } while( true );
@@ -123,7 +123,7 @@ LAB_14021c2f2:
 
 // 14021BF40  KeyValuePairs_GetNextValue  (assets/keyvaluepairs.cpp:52)
 
-bool __cdecl KeyValuePairs_GetNextValue(char *param_1,XHash *param_2,char **param_3)
+bool __cdecl KeyValuePairs_GetNextValue(char *key,XHash *namespaceKey,char **outValue)
 
 {
   undefined8 *puVar1;
@@ -142,7 +142,7 @@ bool __cdecl KeyValuePairs_GetNextValue(char *param_1,XHash *param_2,char **para
   char *pcVar14;
   XHash local_38;
   
-  if (((param_2->field1_0x8).hashPacked & 0x7fffffffffffffff) == 0) {
+  if (((namespaceKey->field1_0x8).hashPacked & 0x7fffffffffffffff) == 0) {
     pcVar13 = "GLOBAL";
     local_38.name = (char *)0x0;
     uVar9 = 0xcbf29ce484222325;
@@ -162,17 +162,17 @@ bool __cdecl KeyValuePairs_GetNextValue(char *param_1,XHash *param_2,char **para
     DB_SetHashDebugName(&local_38,"GLOBAL",true);
   }
   else {
-    local_38.name = param_2->name;
-    local_38.field1_0x8 = param_2->field1_0x8;
+    local_38.name = namespaceKey->name;
+    local_38.field1_0x8 = namespaceKey->field1_0x8;
   }
-  param_2->name = local_38.name;
-  param_2->field1_0x8 = local_38.field1_0x8;
-  uVar3 = KeyValuePairs_HashKey(param_1);
+  namespaceKey->name = local_38.name;
+  namespaceKey->field1_0x8 = local_38.field1_0x8;
+  uVar3 = KeyValuePairs_HashKey(key);
   uVar9 = 0;
   do {
     puVar1 = *(undefined8 **)((longlong)s_keyValuePairs + uVar9);
     if (puVar1 != (undefined8 *)0x0) {
-      uVar8 = (param_2->field1_0x8).hashPacked & 0x7fffffffffffffff;
+      uVar8 = (namespaceKey->field1_0x8).hashPacked & 0x7fffffffffffffff;
       if (uVar8 != 0) {
         pcVar13 = (char *)*puVar1;
         local_38.field1_0x8.hashPacked = 0;
@@ -209,12 +209,12 @@ bool __cdecl KeyValuePairs_GetNextValue(char *param_1,XHash *param_2,char **para
         puVar4 = (uint *)puVar1[2];
         do {
           if (*puVar4 == uVar3) {
-            if ((bVar2) || (*param_3 == (char *)0x0)) {
-              *param_3 = *(char **)(puVar1[2] + 8 + (longlong)iVar12 * 0x10);
+            if ((bVar2) || (*outValue == (char *)0x0)) {
+              *outValue = *(char **)(puVar1[2] + 8 + (longlong)iVar12 * 0x10);
               return true;
             }
             bVar2 = false;
-            if (*(char **)(puVar4 + 2) == *param_3) {
+            if (*(char **)(puVar4 + 2) == *outValue) {
               bVar2 = true;
             }
           }
@@ -227,7 +227,7 @@ bool __cdecl KeyValuePairs_GetNextValue(char *param_1,XHash *param_2,char **para
 LAB_14021c106:
     uVar9 = uVar9 + 8;
     if (0x407 < uVar9) {
-      *param_3 = (char *)0x0;
+      *outValue = (char *)0x0;
       return false;
     }
   } while( true );
@@ -236,7 +236,7 @@ LAB_14021c106:
 
 // 14021BEC0  KeyValuePairs_Add  (assets/keyvaluepairs.cpp:96)
 
-void __cdecl KeyValuePairs_Add(KeyValuePairs *param_1)
+void __cdecl KeyValuePairs_Add(KeyValuePairs *kvp)
 
 {
   ulonglong uVar1;
@@ -244,7 +244,7 @@ void __cdecl KeyValuePairs_Add(KeyValuePairs *param_1)
   uVar1 = 0;
   do {
     if (s_keyValuePairs[uVar1] == (KeyValuePairs *)0x0) {
-      s_keyValuePairs[uVar1] = param_1;
+      s_keyValuePairs[uVar1] = kvp;
       return;
     }
     uVar1 = uVar1 + 1;
@@ -257,14 +257,14 @@ void __cdecl KeyValuePairs_Add(KeyValuePairs *param_1)
 
 // 14021C420  KeyValuePairs_Remove  (assets/keyvaluepairs.cpp:110)
 
-void __cdecl KeyValuePairs_Remove(KeyValuePairs *param_1)
+void __cdecl KeyValuePairs_Remove(KeyValuePairs *kvp)
 
 {
   ulonglong uVar1;
   
   uVar1 = 0;
   do {
-    if (s_keyValuePairs[uVar1] == param_1) {
+    if (s_keyValuePairs[uVar1] == kvp) {
       s_keyValuePairs[uVar1] = (KeyValuePairs *)0x0;
       return;
     }

@@ -4,13 +4,13 @@
 // global gCoreErrorCallback 1564c4c30 HighGlobal _func___cdecl_void_char_ptr_int_char_ptr * (8)
 
 _func___cdecl_void_char_ptr_int_char_ptr * __cdecl
-CoreError_SetCallbackHandler(_func___cdecl_void_char_ptr_int_char_ptr *param_1)
+CoreError_SetCallbackHandler(_func___cdecl_void_char_ptr_int_char_ptr *assertCallbackFn)
 
 {
   _func___cdecl_void_char_ptr_int_char_ptr *p_Var1;
   
   p_Var1 = gCoreErrorCallback;
-  gCoreErrorCallback = param_1;
+  gCoreErrorCallback = assertCallbackFn;
   return p_Var1;
 }
 
@@ -21,7 +21,7 @@ CoreError_SetCallbackHandler(_func___cdecl_void_char_ptr_int_char_ptr *param_1)
 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 
-void __cdecl Core_ErrorHandler(char *param_1,int param_2,char *param_3)
+void __cdecl Core_ErrorHandler(char *file,int line,char *fmt)
 
 {
   ulong64 uVar1;
@@ -43,7 +43,7 @@ void __cdecl Core_ErrorHandler(char *param_1,int param_2,char *param_3)
   local_58[0] = (undefined1 *)0x0;
   auStack_80[0] = 0x143554050;
   local_58[1] = local_res20;
-  iVar3 = __stdio_common_vsprintf(*puVar4 | 2,0,0,param_3);
+  iVar3 = __stdio_common_vsprintf(*puVar4 | 2,0,0,fmt);
   if (iVar3 < 0) {
     iVar3 = -1;
   }
@@ -58,7 +58,7 @@ void __cdecl Core_ErrorHandler(char *param_1,int param_2,char *param_3)
   *(undefined1 **)((longlong)local_58 + lVar2 + 8) = local_res20;
   *(undefined8 *)((longlong)local_58 + lVar2) = 0;
   *(undefined8 *)((longlong)auStack_80 + lVar2) = 0x1435540a2;
-  __stdio_common_vsprintf_s(uVar1,local_48 + lVar2,uVar6,param_3);
+  __stdio_common_vsprintf_s(uVar1,local_48 + lVar2,uVar6,fmt);
   local_48[0] = '\0';
   local_48[1] = '\0';
   local_48[2] = '\0';
@@ -69,7 +69,7 @@ void __cdecl Core_ErrorHandler(char *param_1,int param_2,char *param_3)
   local_48[7] = '\0';
   if (gCoreErrorCallback != (_func___cdecl_void_char_ptr_int_char_ptr *)0x0) {
     *(undefined8 *)((longlong)auStack_80 + lVar2) = 0x1435540c0;
-    (*gCoreErrorCallback)(param_1,param_2,local_48 + lVar2);
+    (*gCoreErrorCallback)(file,line,local_48 + lVar2);
     *(char **)((longlong)local_58 + lVar2) = "Error callback must terminate";
                     /* WARNING: Subroutine does not return */
     *(undefined **)((longlong)auStack_80 + lVar2) = &UNK_1435540e8;

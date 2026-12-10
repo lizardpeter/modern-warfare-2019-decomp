@@ -274,7 +274,7 @@ void __cdecl SV_Init_SetLocalServerRunning(void)
 /* WARNING: Removing unreachable block (ram,0x0001415bcb85) */
 /* WARNING: Removing unreachable block (ram,0x0001415bca02) */
 
-void __cdecl SV_ServerShutdownCommon(char *param_1)
+void __cdecl SV_ServerShutdownCommon(char *finalmsg)
 
 {
   SvPersistentGlobals *pSVar1;

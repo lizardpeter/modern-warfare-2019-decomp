@@ -3,10 +3,10 @@
 // 143586920  setAllocateFunc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:28)
 // global m_allocateFunc 1564c4ca8 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 
-void __cdecl bdMemory::setAllocateFunc(_func___cdecl_void_ptr_ulong64 *param_1)
+void __cdecl bdMemory::setAllocateFunc(_func___cdecl_void_ptr_ulong64 *allocator)
 
 {
-  m_allocateFunc = param_1;
+  m_allocateFunc = allocator;
   return;
 }
 
@@ -14,10 +14,10 @@ void __cdecl bdMemory::setAllocateFunc(_func___cdecl_void_ptr_ulong64 *param_1)
 // 143586930  setDeallocateFunc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:33)
 // global m_deallocateFunc 1564c4cb0 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl bdMemory::setDeallocateFunc(_func___cdecl_void_void_ptr *param_1)
+void __cdecl bdMemory::setDeallocateFunc(_func___cdecl_void_void_ptr *deallocator)
 
 {
-  m_deallocateFunc = param_1;
+  m_deallocateFunc = deallocator;
   return;
 }
 
@@ -25,10 +25,10 @@ void __cdecl bdMemory::setDeallocateFunc(_func___cdecl_void_void_ptr *param_1)
 // 143586940  setReallocateFunc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:38)
 // global m_reallocateFunc 1564c4cb8 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64 * (8)
 
-void __cdecl bdMemory::setReallocateFunc(_func___cdecl_void_ptr_void_ptr_ulong64 *param_1)
+void __cdecl bdMemory::setReallocateFunc(_func___cdecl_void_ptr_void_ptr_ulong64 *reallocator)
 
 {
-  m_reallocateFunc = param_1;
+  m_reallocateFunc = reallocator;
   return;
 }
 
@@ -36,10 +36,10 @@ void __cdecl bdMemory::setReallocateFunc(_func___cdecl_void_ptr_void_ptr_ulong64
 // 1435868F0  setAlignedAllocateFunc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:43)
 // global m_alignedAllocateFunc 1564c4cc0 HighGlobal _func___cdecl_void_ptr_ulong64_ulong64 * (8)
 
-void __cdecl bdMemory::setAlignedAllocateFunc(_func___cdecl_void_ptr_ulong64_ulong64 *param_1)
+void __cdecl bdMemory::setAlignedAllocateFunc(_func___cdecl_void_ptr_ulong64_ulong64 *allocator)
 
 {
-  m_alignedAllocateFunc = param_1;
+  m_alignedAllocateFunc = allocator;
   return;
 }
 
@@ -47,10 +47,10 @@ void __cdecl bdMemory::setAlignedAllocateFunc(_func___cdecl_void_ptr_ulong64_ulo
 // 143586900  setAlignedDeallocateFunc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:48)
 // global m_alignedDeallocateFunc 1564c4cc8 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl bdMemory::setAlignedDeallocateFunc(_func___cdecl_void_void_ptr *param_1)
+void __cdecl bdMemory::setAlignedDeallocateFunc(_func___cdecl_void_void_ptr *deallocator)
 
 {
-  m_alignedDeallocateFunc = param_1;
+  m_alignedDeallocateFunc = deallocator;
   return;
 }
 
@@ -59,10 +59,10 @@ void __cdecl bdMemory::setAlignedDeallocateFunc(_func___cdecl_void_void_ptr *par
 // global m_alignedReallocateFunc 1564c4cd0 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64_ulong64 * (8)
 
 void __cdecl
-bdMemory::setAlignedReallocateFunc(_func___cdecl_void_ptr_void_ptr_ulong64_ulong64 *param_1)
+bdMemory::setAlignedReallocateFunc(_func___cdecl_void_ptr_void_ptr_ulong64_ulong64 *reallocator)
 
 {
-  m_alignedReallocateFunc = param_1;
+  m_alignedReallocateFunc = reallocator;
   return;
 }
 
@@ -130,13 +130,13 @@ _func___cdecl_void_ptr_void_ptr_ulong64_ulong64 * __cdecl bdMemory::getAlignedRe
 // 1435867D0  allocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:88)
 // global m_allocateFunc 1564c4ca8 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 
-void * __cdecl bdMemory::allocate(ulong64 param_1)
+void * __cdecl bdMemory::allocate(ulong64 size)
 
 {
   void *pvVar1;
   
   if (m_allocateFunc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    pvVar1 = (*m_allocateFunc)(param_1);
+    pvVar1 = (*m_allocateFunc)(size);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
@@ -149,13 +149,13 @@ void * __cdecl bdMemory::allocate(ulong64 param_1)
 // 143586820  deallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:115)
 // global m_deallocateFunc 1564c4cb0 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl bdMemory::deallocate(void *param_1)
+void __cdecl bdMemory::deallocate(void *p)
 
 {
   if (m_deallocateFunc != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014358682c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*m_deallocateFunc)(param_1);
+    (*m_deallocateFunc)(p);
     return;
   }
   return;
@@ -165,13 +165,13 @@ void __cdecl bdMemory::deallocate(void *param_1)
 // 1435868A0  reallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:132)
 // global m_reallocateFunc 1564c4cb8 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64 * (8)
 
-void * __cdecl bdMemory::reallocate(void *param_1,ulong64 param_2)
+void * __cdecl bdMemory::reallocate(void *p,ulong64 size)
 
 {
   void *pvVar1;
   
   if (m_reallocateFunc != (_func___cdecl_void_ptr_void_ptr_ulong64 *)0x0) {
-    pvVar1 = (*m_reallocateFunc)(param_1,param_2);
+    pvVar1 = (*m_reallocateFunc)(p,size);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
@@ -184,17 +184,17 @@ void * __cdecl bdMemory::reallocate(void *param_1,ulong64 param_2)
 // 143586670  alignedAllocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:160)
 // global m_alignedAllocateFunc 1564c4cc0 HighGlobal _func___cdecl_void_ptr_ulong64_ulong64 * (8)
 
-void * __cdecl bdMemory::alignedAllocate(ulong64 param_1,ulong64 param_2)
+void * __cdecl bdMemory::alignedAllocate(ulong64 size,ulong64 align)
 
 {
   void *pvVar1;
   
   if (m_alignedAllocateFunc != (_func___cdecl_void_ptr_ulong64_ulong64 *)0x0) {
-    pvVar1 = (*m_alignedAllocateFunc)(param_1,param_2);
+    pvVar1 = (*m_alignedAllocateFunc)(size,align);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
-    bdHandleAssert(((ulonglong)pvVar1 & param_2 - 1) == 0,
+    bdHandleAssert(((ulonglong)pvVar1 & align - 1) == 0,
                    "BD_IS_MULTIPLE_OF_M(reinterpret_cast<bdUWord>(block), align)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdmemory.cpp"
                    ,"bdMemory::alignedAllocate",0xb5,"Memory block has incorrect alignment.");
@@ -207,13 +207,13 @@ void * __cdecl bdMemory::alignedAllocate(ulong64 param_1,ulong64 param_2)
 // 143586710  alignedDeallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:187)
 // global m_alignedDeallocateFunc 1564c4cc8 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl bdMemory::alignedDeallocate(void *param_1)
+void __cdecl bdMemory::alignedDeallocate(void *p)
 
 {
   if (m_alignedDeallocateFunc != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014358671c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*m_alignedDeallocateFunc)(param_1);
+    (*m_alignedDeallocateFunc)(p);
     return;
   }
   return;
@@ -223,17 +223,17 @@ void __cdecl bdMemory::alignedDeallocate(void *param_1)
 // 143586730  alignedReallocate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdmemory.cpp:205)
 // global m_alignedReallocateFunc 1564c4cd0 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64_ulong64 * (8)
 
-void * __cdecl bdMemory::alignedReallocate(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl bdMemory::alignedReallocate(void *p,ulong64 size,ulong64 align)
 
 {
   void *pvVar1;
   
   if (m_alignedReallocateFunc != (_func___cdecl_void_ptr_void_ptr_ulong64_ulong64 *)0x0) {
-    pvVar1 = (*m_alignedReallocateFunc)(param_1,param_2,param_3);
+    pvVar1 = (*m_alignedReallocateFunc)(p,size,align);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
-    bdHandleAssert(((ulonglong)pvVar1 & param_3 - 1) == 0,
+    bdHandleAssert(((ulonglong)pvVar1 & align - 1) == 0,
                    "BD_IS_MULTIPLE_OF_M(reinterpret_cast<bdUWord>(block), align)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdmemory.cpp"
                    ,"bdMemory::alignedReallocate",0xe2,"Memory block has incorrect alignment.");

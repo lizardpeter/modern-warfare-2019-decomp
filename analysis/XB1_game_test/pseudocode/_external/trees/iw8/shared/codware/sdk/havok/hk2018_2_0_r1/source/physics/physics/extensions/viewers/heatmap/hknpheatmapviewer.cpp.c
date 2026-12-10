@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-           *this,hknpCharacterProxy **param_1)
+           *this,hknpCharacterProxy **item)
 
 {
   hknpCharacterProxy *phVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_
   uint uVar5;
   uint uVar6;
   
-  phVar1 = *param_1;
+  phVar1 = *item;
   uVar6 = (int)phVar1 * -0x61c8864f;
   iVar3 = (int)((ulonglong)phVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -46,63 +46,63 @@ hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_
 
 bool __thiscall
 hkHashMap<hknpCharacterProxy_const_*,hknpWorld_const_*>::insert
-          (hkHashMap<hknpCharacterProxy_const_*,hknpWorld_const_*> *this,
-          hknpCharacterProxy **param_1,hknpWorld **param_2)
+          (hkHashMap<hknpCharacterProxy_const_*,hknpWorld_const_*> *this,hknpCharacterProxy **key,
+          hknpWorld **val)
 
 {
   hknpCharacterProxy *phVar1;
   longlong lVar2;
   uint *puVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  undefined8 *puVar6;
-  int iVar7;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  undefined8 *puVar5;
+  int iVar6;
+  uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
   
-  uVar10 = *(uint *)&this->field_0x18;
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar10 * 2) < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
-    uVar10 = *(uint *)&this->field_0x18;
+  uVar9 = *(uint *)&this->field_0x18;
+  iVar6 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar9 * 2) < iVar6 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
+    uVar9 = *(uint *)&this->field_0x18;
   }
-  phVar1 = *param_1;
+  phVar1 = *key;
   lVar2 = *(longlong *)&this->field_0x10;
-  iVar7 = (int)((ulonglong)phVar1 >> 0x20);
-  uVar8 = iVar7 * -0x61c8864f;
-  uVar9 = (int)phVar1 * -0x61c8864f;
-  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar7 * -0x4f000000;
-  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 |
+  iVar6 = (int)((ulonglong)phVar1 >> 0x20);
+  uVar7 = iVar6 * -0x61c8864f;
+  uVar8 = (int)phVar1 * -0x61c8864f;
+  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | iVar6 * -0x4f000000;
+  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 |
           (int)phVar1 * -0x4f000000;
-  uVar8 = (uVar9 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar9 ^ uVar8;
-  uVar5 = (ulonglong)(uVar8 & uVar10);
-  puVar3 = (uint *)(lVar2 + uVar5 * 8);
-  iVar7 = *(int *)(lVar2 + 4 + uVar5 * 8);
-  if (-1 < iVar7) {
+  uVar7 = (uVar8 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar8 ^ uVar7;
+  uVar4 = (ulonglong)(uVar7 & uVar9);
+  puVar3 = (uint *)(lVar2 + uVar4 * 8);
+  iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
+  if (-1 < iVar6) {
     do {
-      if (*(hknpCharacterProxy **)(*(longlong *)this + (longlong)iVar7 * 0x10) == phVar1) {
-        *(hknpWorld **)(*(longlong *)this + 8 + (longlong)iVar7 * 0x10) = *param_2;
+      if (*(hknpCharacterProxy **)(*(longlong *)this + (longlong)iVar6 * 0x10) == phVar1) {
+        *(hknpWorld **)(*(longlong *)this + 8 + (longlong)iVar6 * 0x10) = *val;
         return false;
       }
-      uVar5 = ((longlong)puVar3 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar7 = *(int *)(lVar2 + 4 + uVar5 * 8);
-      puVar3 = (uint *)(lVar2 + uVar5 * 8);
-    } while (-1 < iVar7);
+      uVar4 = ((longlong)puVar3 - lVar2 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
+      puVar3 = (uint *)(lVar2 + uVar4 * 8);
+    } while (-1 < iVar6);
   }
-  uVar10 = *(uint *)&this->field_0x8;
-  *puVar3 = uVar8;
-  puVar3[1] = uVar10;
-  phVar4 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&this->field_0x8;
-  if (uVar10 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x10);
-    uVar10 = *(uint *)&this->field_0x8;
+  uVar9 = *(uint *)&this->field_0x8;
+  *puVar3 = uVar7;
+  puVar3[1] = uVar9;
+  mem = hkMemHeapAllocator();
+  uVar9 = *(uint *)&this->field_0x8;
+  if (uVar9 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar9 = *(uint *)&this->field_0x8;
   }
-  puVar6 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)this);
-  *(uint *)&this->field_0x8 = uVar10 + 1;
-  *puVar6 = *param_1;
-  puVar6[1] = *param_2;
+  puVar5 = (undefined8 *)((longlong)(int)uVar9 * 0x10 + *(longlong *)this);
+  *(uint *)&this->field_0x8 = uVar9 + 1;
+  *puVar5 = *key;
+  puVar5[1] = *val;
   return true;
 }
 
@@ -110,8 +110,7 @@ hkHashMap<hknpCharacterProxy_const_*,hknpWorld_const_*>::insert
 // 1430146C0  Var<hknpHeatMapViewer::Options_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpHeatMapViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpHeatMapViewer::Options_const_>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -123,13 +122,13 @@ hkReflect::Var::Var<hknpHeatMapViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpHeatMapViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpHeatMapViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -152,7 +151,7 @@ hkReflect::Var::Var<hknpHeatMapViewer::Options_const_>
 // 143014780  Var<hknpHeatMapViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpHeatMapViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpHeatMapViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -164,13 +163,13 @@ hkReflect::Var::Var<hknpHeatMapViewer::Options>(Var *this,Options *param_1,Unuse
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpHeatMapViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpHeatMapViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -199,7 +198,7 @@ hkReflect::Var::Var<hknpHeatMapViewer::Options>(Var *this,Options *param_1,Unuse
 
 void __thiscall
 hknpHeatMapViewer::HeatmapCharacterProxyCallback::monitorStreamCallback
-          (HeatmapCharacterProxyCallback *this,hknpCharacterProxy *param_1)
+          (HeatmapCharacterProxyCallback *this,hknpCharacterProxy *proxy)
 
 {
   undefined8 uVar1;
@@ -217,7 +216,7 @@ hknpHeatMapViewer::HeatmapCharacterProxyCallback::monitorStreamCallback
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  phVar3 = worldForCharacter(this->m_viewer,param_1);
+  phVar3 = worldForCharacter(this->m_viewer,proxy);
   if (*(int *)&(phVar3->m_timerVolumeTags).m_characterProxies.field_0x8 != 0) {
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     uVar4 = (ulonglong)*(int *)&(phVar3->m_timerVolumeTags).m_characterProxies.field_0x8;
@@ -241,7 +240,7 @@ hknpHeatMapViewer::HeatmapCharacterProxyCallback::monitorStreamCallback
         uVar6 = uVar6 + 1;
       } while (uVar6 != uVar7);
     }
-    hknpCharacterProxy::getAabb(param_1,(hkAabb *)&local_58);
+    hknpCharacterProxy::getAabb(proxy,(hkAabb *)&local_58);
     local_68[0] = (undefined8 *)0x0;
     if ((this_00 != (hkMonitorStream *)0x0) &&
        (hkMonitorStream::monitorAddStruct
@@ -267,17 +266,17 @@ hknpHeatMapViewer::HeatmapCharacterProxyCallback::monitorStreamCallback
 
 void __thiscall
 hknpHeatMapViewer::HeatmapCharacterProxyCallback::onCharacterProxyAdded
-          (HeatmapCharacterProxyCallback *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+          (HeatmapCharacterProxyCallback *this,hknpWorld *world,hknpCharacterProxy *characterProxy)
 
 {
   hknpWorld *local_res10;
   hknpCharacterProxy *local_res18 [2];
   
-  local_res10 = param_1;
-  local_res18[0] = param_2;
+  local_res10 = world;
+  local_res18[0] = characterProxy;
   hkHashMap<hknpCharacterProxy_const_*,hknpWorld_const_*>::insert
             (&this->m_characterProxyLookup,local_res18,&local_res10);
-  hknpCharacterProxy::addListener(param_2,(hknpCharacterProxyListener *)this);
+  hknpCharacterProxy::addListener(characterProxy,(hknpCharacterProxyListener *)this);
   return;
 }
 
@@ -288,20 +287,20 @@ hknpHeatMapViewer::HeatmapCharacterProxyCallback::onCharacterProxyAdded
 
 void __thiscall
 hknpHeatMapViewer::HeatmapCharacterProxyCallback::onCharacterProxyDestroyed
-          (HeatmapCharacterProxyCallback *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+          (HeatmapCharacterProxyCallback *this,hknpWorld *world,hknpCharacterProxy *characterProxy)
 
 {
-  Entry *pEVar1;
+  Entry *emptySlot;
   hknpCharacterProxy *local_res18 [2];
   
-  local_res18[0] = param_2;
-  pEVar1 = hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::
-           _findEntry((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-                       *)&this->m_characterProxyLookup,local_res18);
-  if (pEVar1 != (Entry *)0x0) {
+  local_res18[0] = characterProxy;
+  emptySlot = hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::
+              _findEntry((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
+                          *)&this->m_characterProxyLookup,local_res18);
+  if (emptySlot != (Entry *)0x0) {
     hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::_remove
               ((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-                *)&this->m_characterProxyLookup,pEVar1);
+                *)&this->m_characterProxyLookup,emptySlot);
     return;
   }
   return;
@@ -326,7 +325,7 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::call(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-       *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+       *this,hknpWorld *p0,hknpCharacterProxy *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143015307. Too many branches */
@@ -344,7 +343,7 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::call(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-       *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+       *this,hknpWorld *p0,hknpCharacterProxy *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143015317. Too many branches */
@@ -360,10 +359,10 @@ uint __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::matchMethod(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_45d43432 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_45d43432 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -376,10 +375,10 @@ uint __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::matchMethod(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_e5b6a22b *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_e5b6a22b *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -392,11 +391,11 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::subscribe(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *param_1)
+            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *signal)
 
 {
   subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            (param_1,(HeatmapCharacterProxyCallback *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(HeatmapCharacterProxyCallback *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -407,11 +406,11 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::subscribe(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *param_1)
+            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *signal)
 
 {
   subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-            (param_1,(HeatmapCharacterProxyCallback *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(HeatmapCharacterProxyCallback *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -422,11 +421,11 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::getMethod(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -437,11 +436,11 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::getMethod(MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -453,19 +452,20 @@ MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHe
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __cdecl hknpHeatMapViewerEx::applyOptions(hknpWorld *param_1,Options *param_2,Options *param_3)
+void __cdecl
+hknpHeatMapViewerEx::applyOptions(hknpWorld *world,Options *oldOptions,Options *newOptions)
 
 {
   undefined1 *puVar1;
   hknpTimerVolumeTags **pphVar2;
   int iVar3;
   hknpTimerVolumeTags *phVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
-  int *piVar7;
-  uint uVar8;
-  int iVar9;
-  hknpTimerVolumeTags **pphVar10;
+  hkMemoryAllocator *mem;
+  longlong lVar5;
+  int *piVar6;
+  uint uVar7;
+  int iVar8;
+  hknpTimerVolumeTags **pphVar9;
   undefined1 auStack_98 [32];
   char local_78 [8];
   hknpTimerVolumeTags *local_70;
@@ -487,66 +487,66 @@ void __cdecl hknpHeatMapViewerEx::applyOptions(hknpWorld *param_1,Options *param
   hknpTimerVolumeTags *local_18 [2];
   
   local_18[0] = (hknpTimerVolumeTags *)(__security_cookie ^ (ulonglong)auStack_98);
-  local_78[0] = param_2->m_collisionDetection;
-  local_78[1] = param_3->m_collisionDetection;
-  local_70 = &param_1->m_timerVolumeTags;
-  local_68 = param_2->m_contactSolving;
-  local_67 = param_3->m_contactSolving;
-  local_60 = &(param_1->m_timerVolumeTags).m_solve;
-  local_58 = param_2->m_constraintBuilding;
-  local_57 = param_3->m_constraintBuilding;
-  local_50 = &(param_1->m_timerVolumeTags).m_atomConstraintBuilding;
-  local_48 = param_2->m_constraintSolving;
-  local_47 = param_3->m_constraintSolving;
-  local_40 = &(param_1->m_timerVolumeTags).m_atomConstraintSolving;
-  local_38 = param_2->m_particlesBodyCollision;
-  local_37 = param_3->m_particlesBodyCollision;
-  local_30 = &(param_1->m_timerVolumeTags).m_particlesBodyCollision;
-  local_28 = param_2->m_characterProxies;
-  local_27 = param_3->m_characterProxies;
-  local_20 = &(param_1->m_timerVolumeTags).m_characterProxies;
-  pphVar10 = &local_70;
+  local_78[0] = oldOptions->m_collisionDetection;
+  local_78[1] = newOptions->m_collisionDetection;
+  local_70 = &world->m_timerVolumeTags;
+  local_68 = oldOptions->m_contactSolving;
+  local_67 = newOptions->m_contactSolving;
+  local_60 = &(world->m_timerVolumeTags).m_solve;
+  local_58 = oldOptions->m_constraintBuilding;
+  local_57 = newOptions->m_constraintBuilding;
+  local_50 = &(world->m_timerVolumeTags).m_atomConstraintBuilding;
+  local_48 = oldOptions->m_constraintSolving;
+  local_47 = newOptions->m_constraintSolving;
+  local_40 = &(world->m_timerVolumeTags).m_atomConstraintSolving;
+  local_38 = oldOptions->m_particlesBodyCollision;
+  local_37 = newOptions->m_particlesBodyCollision;
+  local_30 = &(world->m_timerVolumeTags).m_particlesBodyCollision;
+  local_28 = oldOptions->m_characterProxies;
+  local_27 = newOptions->m_characterProxies;
+  local_20 = &(world->m_timerVolumeTags).m_characterProxies;
+  pphVar9 = &local_70;
   do {
-    if (*(char *)(pphVar10 + -1) == '\0') {
-      if (*(char *)((longlong)pphVar10 + -7) != '\0') {
-        phVar4 = *pphVar10;
-        phVar5 = hkMemHeapAllocator();
-        uVar8 = *(uint *)&(phVar4->m_collide).field_0x8;
-        if (uVar8 == (*(uint *)&(phVar4->m_collide).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar5,phVar4,4);
-          uVar8 = *(uint *)&(phVar4->m_collide).field_0x8;
+    if (*(char *)(pphVar9 + -1) == '\0') {
+      if (*(char *)((longlong)pphVar9 + -7) != '\0') {
+        phVar4 = *pphVar9;
+        mem = hkMemHeapAllocator();
+        uVar7 = *(uint *)&(phVar4->m_collide).field_0x8;
+        if (uVar7 == (*(uint *)&(phVar4->m_collide).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,phVar4,4);
+          uVar7 = *(uint *)&(phVar4->m_collide).field_0x8;
         }
-        *(int *)(*(longlong *)&phVar4->m_collide + (longlong)(int)uVar8 * 4) =
+        *(int *)(*(longlong *)&phVar4->m_collide + (longlong)(int)uVar7 * 4) =
              hknpHeatMapViewer::s_tag;
         puVar1 = &(phVar4->m_collide).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
       }
     }
-    else if (*(char *)((longlong)pphVar10 + -7) == '\0') {
-      phVar4 = *pphVar10;
-      iVar9 = 0;
-      lVar6 = 0;
+    else if (*(char *)((longlong)pphVar9 + -7) == '\0') {
+      phVar4 = *pphVar9;
+      iVar8 = 0;
+      lVar5 = 0;
       iVar3 = *(int *)&(phVar4->m_collide).field_0x8;
       if (0 < iVar3) {
-        piVar7 = *(int **)&phVar4->m_collide;
+        piVar6 = *(int **)&phVar4->m_collide;
         do {
-          if (*piVar7 == hknpHeatMapViewer::s_tag) goto LAB_14301523f;
-          iVar9 = iVar9 + 1;
-          lVar6 = lVar6 + 1;
-          piVar7 = piVar7 + 1;
-        } while (lVar6 < iVar3);
+          if (*piVar6 == hknpHeatMapViewer::s_tag) goto LAB_14301523f;
+          iVar8 = iVar8 + 1;
+          lVar5 = lVar5 + 1;
+          piVar6 = piVar6 + 1;
+        } while (lVar5 < iVar3);
       }
-      iVar9 = -1;
-      lVar6 = -1;
+      iVar8 = -1;
+      lVar5 = -1;
 LAB_14301523f:
       *(int *)&(phVar4->m_collide).field_0x8 = iVar3 + -1;
-      if (iVar3 + -1 != iVar9) {
-        *(undefined4 *)(*(longlong *)&phVar4->m_collide + lVar6 * 4) =
+      if (iVar3 + -1 != iVar8) {
+        *(undefined4 *)(*(longlong *)&phVar4->m_collide + lVar5 * 4) =
              *(undefined4 *)(*(longlong *)&phVar4->m_collide + -4 + (longlong)iVar3 * 4);
       }
     }
-    pphVar2 = pphVar10 + 1;
-    pphVar10 = pphVar10 + 2;
+    pphVar2 = pphVar9 + 1;
+    pphVar9 = pphVar9 + 2;
     if (pphVar2 == local_18) {
       return;
     }
@@ -556,12 +556,12 @@ LAB_14301523f:
 
 // 143014A20  upCast<hknpHeatMapViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Options * __cdecl hkReflect::upCast<hknpHeatMapViewer::Options,void>(void *param_1,Type *param_2)
+Options * __cdecl hkReflect::upCast<hknpHeatMapViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hknpHeatMapViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hknpHeatMapViewer::Options::typeData);
   return pOVar1;
 }
 
@@ -571,7 +571,7 @@ Options * __cdecl hkReflect::upCast<hknpHeatMapViewer::Options,void>(void *param
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::_remove
           (hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-           *this,Entry *param_1)
+           *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -584,7 +584,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_
   longlong lVar8;
   ulonglong uVar9;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar6 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar6 + -1) {
     pEVar3 = _findEntry(this,(hknpCharacterProxy **)
@@ -605,17 +605,17 @@ hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_
   }
   pEVar2 = (this->m_index).m_entries;
   uVar9 = (ulonglong)(this->m_index).m_hashMod;
-  uVar5 = ((longlong)param_1 - (longlong)pEVar2 >> 3) + 1U & uVar9;
+  uVar5 = ((longlong)emptySlot - (longlong)pEVar2 >> 3) + 1U & uVar9;
   pEVar3 = pEVar2 + uVar5;
   iVar1 = pEVar2[uVar5].idx;
   while (-1 < iVar1) {
     uVar5 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >>
-         3 & uVar5) <
+    if (((longlong)emptySlot - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff))
+         >> 3 & uVar5) <
         ((longlong)pEVar3 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >> 3
         & uVar5)) {
-      *param_1 = *pEVar3;
-      param_1 = pEVar3;
+      *emptySlot = *pEVar3;
+      emptySlot = pEVar3;
     }
     pEVar2 = (this->m_index).m_entries;
     uVar9 = (ulonglong)(this->m_index).m_hashMod;
@@ -623,7 +623,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_
     pEVar3 = pEVar2 + uVar5;
     iVar1 = pEVar2[uVar5].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -631,10 +631,10 @@ hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_
 // 143015910  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/heatmap/hknpheatmapviewer.cpp:127)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpHeatMapViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpHeatMapViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [4];
   Var local_28;
   
@@ -644,9 +644,9 @@ void __cdecl hknpHeatMapViewer::registerViewer(hkProcessFactory *param_1)
   local_res10[0].m_constraintSolving = false;
   local_res10[0].m_particlesBodyCollision = false;
   local_res10[0].m_characterProxies = false;
-  pVVar1 = hkReflect::Var::Var<hknpHeatMapViewer::Options>(&local_28,local_res10,(UnusedType)0x1);
+  options = hkReflect::Var::Var<hknpHeatMapViewer::Options>(&local_28,local_res10,(UnusedType)0x1);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Heat Map",create,pVVar1,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Heat Map",create,options,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -659,7 +659,7 @@ Slot * __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          HeatmapCharacterProxyCallback *param_1,pmf_45d43432 param_2,char *param_3)
+          HeatmapCharacterProxyCallback *object,pmf_45d43432 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -673,7 +673,7 @@ subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHea
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(HeatmapCharacterProxyCallback **)&pSVar2->field_0x10 = param_1;
+    *(HeatmapCharacterProxyCallback **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)
             ((ulonglong)*this | (ulonglong)pSVar2);
@@ -681,7 +681,7 @@ subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHea
          hkSignal2<hknpWorld_const*___ptr64,hknpCharacterProxy*___ptr64>::
          MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const*___ptr64,hknpCharacterProxy*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_45d43432 *)(pSVar2 + 1) = param_2;
+    *(pmf_45d43432 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -696,7 +696,7 @@ Slot * __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          HeatmapCharacterProxyCallback *param_1,pmf_e5b6a22b param_2,char *param_3)
+          HeatmapCharacterProxyCallback *object,pmf_e5b6a22b method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -710,7 +710,7 @@ subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHea
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(HeatmapCharacterProxyCallback **)&pSVar2->field_0x10 = param_1;
+    *(HeatmapCharacterProxyCallback **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)
             ((ulonglong)*this | (ulonglong)pSVar2);
@@ -718,7 +718,7 @@ subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHea
          hkSignal2<hknpWorld_const*___ptr64,hknpCharacterProxy*___ptr64>::
          MemberSlot<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const*___ptr64,hknpCharacterProxy_const*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_e5b6a22b *)(pSVar2 + 1) = param_2;
+    *(pmf_e5b6a22b *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -731,13 +731,13 @@ subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHea
 
 hkProcess * __cdecl
 hknpHeatMapViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
   hkMemoryRouter *phVar1;
   hknpHeatMapViewer *phVar2;
   hknpHeatMapViewer *this;
-  Options *pOVar3;
+  Options *options;
   
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
@@ -746,20 +746,21 @@ hknpHeatMapViewer::create
   phVar2 = (hknpHeatMapViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
   this = (hknpHeatMapViewer *)0x0;
   if (phVar2 != (hknpHeatMapViewer *)0x0) {
-    this = hknpHeatMapViewer(phVar2,param_1);
+    this = hknpHeatMapViewer(phVar2,contexts);
   }
-  if ((param_2->m_addr != (void *)0x0) &&
-     (pOVar3 = hkReflect::upCast<hknpHeatMapViewer::Options,void>
-                         (param_2->m_addr,(param_2->m_type).m_type), pOVar3 != (Options *)0x0)) {
-    setOptions(this,pOVar3);
+  if ((initialOptions->m_addr != (void *)0x0) &&
+     (options = hkReflect::upCast<hknpHeatMapViewer::Options,void>
+                          (initialOptions->m_addr,(initialOptions->m_type).m_type),
+     options != (Options *)0x0)) {
+    setOptions(this,options);
   }
   phVar2 = (hknpHeatMapViewer *)&this->_padding_;
   if (this == (hknpHeatMapViewer *)0x0) {
     phVar2 = (hknpHeatMapViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar2;
 }
@@ -771,13 +772,13 @@ void __thiscall
 hkRefPtr<hknpHeatMapViewer::HeatmapCharacterProxyCallback>::
 moveAssign<hknpHeatMapViewer::HeatmapCharacterProxyCallback>
           (hkRefPtr<hknpHeatMapViewer::HeatmapCharacterProxyCallback> *this,
-          hkRefPtr<hknpHeatMapViewer::HeatmapCharacterProxyCallback> *param_1)
+          hkRefPtr<hknpHeatMapViewer::HeatmapCharacterProxyCallback> *rp)
 
 {
   HeatmapCharacterProxyCallback *pHVar1;
   
-  pHVar1 = param_1->m_ptr;
-  param_1->m_ptr = (HeatmapCharacterProxyCallback *)0x0;
+  pHVar1 = rp->m_ptr;
+  rp->m_ptr = (HeatmapCharacterProxyCallback *)0x0;
   if (this->m_ptr != (HeatmapCharacterProxyCallback *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_ptr);
   }
@@ -811,7 +812,7 @@ void __thiscall hknpHeatMapViewer::~hknpHeatMapViewer(hknpHeatMapViewer *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpHeatMapViewer::setOptions(hknpHeatMapViewer *this,Options *param_1)
+void __thiscall hknpHeatMapViewer::setOptions(hknpHeatMapViewer *this,Options *options)
 
 {
   ulonglong *puVar1;
@@ -821,13 +822,13 @@ void __thiscall hknpHeatMapViewer::setOptions(hknpHeatMapViewer *this,Options *p
   bool bVar5;
   bool bVar6;
   bool bVar7;
-  hkMemoryAllocator *phVar8;
-  longlong lVar9;
-  int *piVar10;
-  uint uVar11;
+  hkMemoryAllocator *mem;
+  longlong lVar8;
+  int *piVar9;
+  uint uVar10;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  longlong *plVar14;
+  longlong *plVar13;
   undefined1 auStack_a8 [32];
   char local_88 [8];
   longlong local_80;
@@ -850,97 +851,97 @@ void __thiscall hknpHeatMapViewer::setOptions(hknpHeatMapViewer *this,Options *p
   
   local_28[0] = __security_cookie ^ (ulonglong)auStack_a8;
   lVar3 = this->_padding_;
-  iVar13 = 0;
+  iVar12 = 0;
   if (0 < *(int *)(lVar3 + 0x30)) {
-    lVar9 = *(longlong *)(lVar3 + 0x28);
+    lVar8 = *(longlong *)(lVar3 + 0x28);
     do {
-      if (*(longlong *)(lVar9 + (longlong)iVar13 * 0x10) != 0) {
-        if (iVar13 != -1) goto LAB_1430159f5;
+      if (*(longlong *)(lVar8 + (longlong)iVar12 * 0x10) != 0) {
+        if (iVar12 != -1) goto LAB_1430159f5;
         break;
       }
-      iVar13 = iVar13 + 1;
-    } while (iVar13 < *(int *)(lVar3 + 0x30));
+      iVar12 = iVar12 + 1;
+    } while (iVar12 < *(int *)(lVar3 + 0x30));
   }
 LAB_143015bd1:
-  bVar5 = param_1->m_contactSolving;
-  bVar6 = param_1->m_constraintBuilding;
-  bVar7 = param_1->m_constraintSolving;
-  (this->m_options).m_collisionDetection = param_1->m_collisionDetection;
+  bVar5 = options->m_contactSolving;
+  bVar6 = options->m_constraintBuilding;
+  bVar7 = options->m_constraintSolving;
+  (this->m_options).m_collisionDetection = options->m_collisionDetection;
   (this->m_options).m_contactSolving = bVar5;
   (this->m_options).m_constraintBuilding = bVar6;
   (this->m_options).m_constraintSolving = bVar7;
-  bVar5 = param_1->m_characterProxies;
-  (this->m_options).m_particlesBodyCollision = param_1->m_particlesBodyCollision;
+  bVar5 = options->m_characterProxies;
+  (this->m_options).m_particlesBodyCollision = options->m_particlesBodyCollision;
   (this->m_options).m_characterProxies = bVar5;
   return;
 LAB_1430159f5:
-  lVar9 = *(longlong *)(lVar9 + (longlong)iVar13 * 0x10);
+  lVar8 = *(longlong *)(lVar8 + (longlong)iVar12 * 0x10);
   local_88[0] = (this->m_options).m_collisionDetection;
-  local_88[1] = param_1->m_collisionDetection;
-  local_80 = lVar9 + 0xa58;
+  local_88[1] = options->m_collisionDetection;
+  local_80 = lVar8 + 0xa58;
   local_78 = (this->m_options).m_contactSolving;
-  local_77 = param_1->m_contactSolving;
-  local_70 = lVar9 + 0xa68;
+  local_77 = options->m_contactSolving;
+  local_70 = lVar8 + 0xa68;
   local_68 = (this->m_options).m_constraintBuilding;
-  local_67 = param_1->m_constraintBuilding;
-  local_60 = lVar9 + 0xa78;
+  local_67 = options->m_constraintBuilding;
+  local_60 = lVar8 + 0xa78;
   local_58 = (this->m_options).m_constraintSolving;
-  local_57 = param_1->m_constraintSolving;
-  local_50 = lVar9 + 0xa88;
+  local_57 = options->m_constraintSolving;
+  local_50 = lVar8 + 0xa88;
   local_48 = (this->m_options).m_particlesBodyCollision;
-  local_47 = param_1->m_particlesBodyCollision;
-  local_40 = lVar9 + 0xa98;
+  local_47 = options->m_particlesBodyCollision;
+  local_40 = lVar8 + 0xa98;
   local_38 = (this->m_options).m_characterProxies;
-  local_37 = param_1->m_characterProxies;
-  local_30 = lVar9 + 0xaa8;
-  plVar14 = &local_80;
+  local_37 = options->m_characterProxies;
+  local_30 = lVar8 + 0xaa8;
+  plVar13 = &local_80;
   do {
-    if ((char)plVar14[-1] == '\0') {
-      if (*(char *)((longlong)plVar14 + -7) != '\0') {
-        plVar4 = (longlong *)*plVar14;
-        phVar8 = hkMemHeapAllocator();
-        uVar11 = *(uint *)(plVar4 + 1);
-        if (uVar11 == (*(uint *)((longlong)plVar4 + 0xc) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar8,plVar4,4);
-          uVar11 = *(uint *)(plVar4 + 1);
+    if ((char)plVar13[-1] == '\0') {
+      if (*(char *)((longlong)plVar13 + -7) != '\0') {
+        plVar4 = (longlong *)*plVar13;
+        mem = hkMemHeapAllocator();
+        uVar10 = *(uint *)(plVar4 + 1);
+        if (uVar10 == (*(uint *)((longlong)plVar4 + 0xc) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,plVar4,4);
+          uVar10 = *(uint *)(plVar4 + 1);
         }
-        *(int *)(*plVar4 + (longlong)(int)uVar11 * 4) = s_tag;
+        *(int *)(*plVar4 + (longlong)(int)uVar10 * 4) = s_tag;
         *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
       }
     }
-    else if (*(char *)((longlong)plVar14 + -7) == '\0') {
-      plVar4 = (longlong *)*plVar14;
-      iVar12 = 0;
-      lVar9 = 0;
+    else if (*(char *)((longlong)plVar13 + -7) == '\0') {
+      plVar4 = (longlong *)*plVar13;
+      iVar11 = 0;
+      lVar8 = 0;
       iVar2 = (int)plVar4[1];
       if (0 < iVar2) {
-        piVar10 = (int *)*plVar4;
+        piVar9 = (int *)*plVar4;
         do {
-          if (*piVar10 == s_tag) goto LAB_143015b49;
-          iVar12 = iVar12 + 1;
-          lVar9 = lVar9 + 1;
-          piVar10 = piVar10 + 1;
-        } while (lVar9 < iVar2);
+          if (*piVar9 == s_tag) goto LAB_143015b49;
+          iVar11 = iVar11 + 1;
+          lVar8 = lVar8 + 1;
+          piVar9 = piVar9 + 1;
+        } while (lVar8 < iVar2);
       }
-      iVar12 = -1;
-      lVar9 = -1;
+      iVar11 = -1;
+      lVar8 = -1;
 LAB_143015b49:
       *(int *)(plVar4 + 1) = iVar2 + -1;
-      if (iVar2 + -1 != iVar12) {
-        *(undefined4 *)(*plVar4 + lVar9 * 4) = *(undefined4 *)(*plVar4 + -4 + (longlong)iVar2 * 4);
+      if (iVar2 + -1 != iVar11) {
+        *(undefined4 *)(*plVar4 + lVar8 * 4) = *(undefined4 *)(*plVar4 + -4 + (longlong)iVar2 * 4);
       }
     }
-    puVar1 = (ulonglong *)(plVar14 + 1);
-    plVar14 = plVar14 + 2;
+    puVar1 = (ulonglong *)(plVar13 + 1);
+    plVar13 = plVar13 + 2;
   } while (puVar1 != local_28);
-  iVar13 = iVar13 + 1;
-  if (*(int *)(lVar3 + 0x30) <= iVar13) goto LAB_143015bd1;
-  lVar9 = *(longlong *)(lVar3 + 0x28);
-  while (*(longlong *)(lVar9 + (longlong)iVar13 * 0x10) == 0) {
-    iVar13 = iVar13 + 1;
-    if (*(int *)(lVar3 + 0x30) <= iVar13) goto LAB_143015bd1;
+  iVar12 = iVar12 + 1;
+  if (*(int *)(lVar3 + 0x30) <= iVar12) goto LAB_143015bd1;
+  lVar8 = *(longlong *)(lVar3 + 0x28);
+  while (*(longlong *)(lVar8 + (longlong)iVar12 * 0x10) == 0) {
+    iVar12 = iVar12 + 1;
+    if (*(int *)(lVar3 + 0x30) <= iVar12) goto LAB_143015bd1;
   }
-  if (iVar13 == -1) goto LAB_143015bd1;
+  if (iVar12 == -1) goto LAB_143015bd1;
   goto LAB_1430159f5;
 }
 
@@ -949,50 +950,50 @@ LAB_143015b49:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpHeatMapViewer::worldAddedCallback(hknpHeatMapViewer *this,hknpWorld *param_1)
+void __thiscall hknpHeatMapViewer::worldAddedCallback(hknpHeatMapViewer *this,hknpWorld *world)
 
 {
-  HeatmapCharacterProxyCallback *pHVar1;
+  HeatmapCharacterProxyCallback *listener;
   hknpCharacterProxy *this_00;
-  hknpCharacterProxyManager *phVar2;
-  ulonglong uVar3;
-  undefined8 *puVar4;
+  hknpCharacterProxyManager *phVar1;
+  ulonglong uVar2;
+  undefined8 *puVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
   hknpWorld *local_res8;
   hknpCharacterProxy *local_res18 [2];
   
   local_res8 = (hknpWorld *)((ulonglong)local_res8 & 0xffff000000000000);
-  hknpHeatMapViewerEx::applyOptions(param_1,(Options *)&local_res8,&this->m_options);
-  phVar2 = hknpWorld::getCharacterProxyManager(param_1);
+  hknpHeatMapViewerEx::applyOptions(world,(Options *)&local_res8,&this->m_options);
+  phVar1 = hknpWorld::getCharacterProxyManager(world);
   hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
   subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            ((hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *)&phVar2->m_signals,
+            ((hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *)&phVar1->m_signals,
              (this->m_characterProxyListener).m_ptr,(pmf_45d43432)0x14001ac3f,"Heat Map");
   hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
   subscribe<hknpHeatMapViewer::HeatmapCharacterProxyCallback,void_(__cdecl_hknpHeatMapViewer::HeatmapCharacterProxyCallback::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
             ((hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *)
-             &(phVar2->m_signals).m_characterDestroyed,(this->m_characterProxyListener).m_ptr,
+             &(phVar1->m_signals).m_characterDestroyed,(this->m_characterProxyListener).m_ptr,
              (pmf_e5b6a22b)0x14008bca0,"Heat Map");
-  uVar3 = (ulonglong)*(int *)&(phVar2->m_characterProxies).field_0x8;
-  uVar5 = 0;
-  puVar4 = *(undefined8 **)&phVar2->m_characterProxies;
-  uVar6 = uVar3 & 0x1fffffffffffffff;
-  if (puVar4 + uVar3 < puVar4) {
-    uVar6 = uVar5;
+  uVar2 = (ulonglong)*(int *)&(phVar1->m_characterProxies).field_0x8;
+  uVar4 = 0;
+  puVar3 = *(undefined8 **)&phVar1->m_characterProxies;
+  uVar5 = uVar2 & 0x1fffffffffffffff;
+  if (puVar3 + uVar2 < puVar3) {
+    uVar5 = uVar4;
   }
-  local_res8 = param_1;
-  if (uVar6 != 0) {
+  local_res8 = world;
+  if (uVar5 != 0) {
     do {
-      pHVar1 = (this->m_characterProxyListener).m_ptr;
-      this_00 = (hknpCharacterProxy *)*puVar4;
+      listener = (this->m_characterProxyListener).m_ptr;
+      this_00 = (hknpCharacterProxy *)*puVar3;
       local_res18[0] = this_00;
       hkHashMap<hknpCharacterProxy_const_*,hknpWorld_const_*>::insert
-                (&pHVar1->m_characterProxyLookup,local_res18,&local_res8);
-      hknpCharacterProxy::addListener(this_00,(hknpCharacterProxyListener *)pHVar1);
-      uVar5 = uVar5 + 1;
-      puVar4 = puVar4 + 1;
-    } while (uVar5 != uVar6);
+                (&listener->m_characterProxyLookup,local_res18,&local_res8);
+      hknpCharacterProxy::addListener(this_00,(hknpCharacterProxyListener *)listener);
+      uVar4 = uVar4 + 1;
+      puVar3 = puVar3 + 1;
+    } while (uVar4 != uVar5);
   }
   return;
 }
@@ -1002,62 +1003,62 @@ void __thiscall hknpHeatMapViewer::worldAddedCallback(hknpHeatMapViewer *this,hk
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpHeatMapViewer::worldRemovedCallback(hknpHeatMapViewer *this,hknpWorld *param_1)
+void __thiscall hknpHeatMapViewer::worldRemovedCallback(hknpHeatMapViewer *this,hknpWorld *world)
 
 {
   int iVar1;
   HeatmapCharacterProxyCallback *pHVar2;
   hknpCharacterProxyManager *phVar3;
-  Entry *pEVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  undefined8 *puVar7;
-  ulonglong uVar8;
-  int iVar9;
-  ulonglong uVar10;
+  Entry *emptySlot;
+  ulonglong uVar4;
+  longlong lVar5;
+  undefined8 *puVar6;
+  ulonglong uVar7;
+  int iVar8;
+  ulonglong uVar9;
   hknpCharacterProxy *local_res8;
   
   local_res8 = (hknpCharacterProxy *)((ulonglong)local_res8 & 0xffff000000000000);
-  hknpHeatMapViewerEx::applyOptions(param_1,&this->m_options,(Options *)&local_res8);
-  phVar3 = hknpWorld::getCharacterProxyManager(param_1);
+  hknpHeatMapViewerEx::applyOptions(world,&this->m_options,(Options *)&local_res8);
+  phVar3 = hknpWorld::getCharacterProxyManager(world);
   hkSignal::unsubscribeAll((hkSignal *)&phVar3->m_signals,this);
   hkSignal::unsubscribeAll((hkSignal *)&(phVar3->m_signals).m_characterDestroyed,this);
   pHVar2 = (this->m_characterProxyListener).m_ptr;
   iVar1 = *(int *)&(pHVar2->m_characterProxyLookup).field_0x8;
-  iVar9 = iVar1 + -1;
+  iVar8 = iVar1 + -1;
   if (0 < iVar1) {
-    lVar6 = (longlong)iVar9 << 4;
+    lVar5 = (longlong)iVar8 << 4;
     do {
-      if (*(hknpWorld **)(lVar6 + 8 + *(longlong *)&pHVar2->m_characterProxyLookup) == param_1) {
-        local_res8 = *(hknpCharacterProxy **)(lVar6 + *(longlong *)&pHVar2->m_characterProxyLookup);
-        pEVar4 = hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-                 ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-                               *)&pHVar2->m_characterProxyLookup,&local_res8);
-        if (pEVar4 != (Entry *)0x0) {
+      if (*(hknpWorld **)(lVar5 + 8 + *(longlong *)&pHVar2->m_characterProxyLookup) == world) {
+        local_res8 = *(hknpCharacterProxy **)(lVar5 + *(longlong *)&pHVar2->m_characterProxyLookup);
+        emptySlot = hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
+                    ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
+                                  *)&pHVar2->m_characterProxyLookup,&local_res8);
+        if (emptySlot != (Entry *)0x0) {
           hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::
           _remove((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
-                   *)&pHVar2->m_characterProxyLookup,pEVar4);
+                   *)&pHVar2->m_characterProxyLookup,emptySlot);
         }
       }
-      lVar6 = lVar6 + -0x10;
-      iVar9 = iVar9 + -1;
-    } while (-1 < iVar9);
+      lVar5 = lVar5 + -0x10;
+      iVar8 = iVar8 + -1;
+    } while (-1 < iVar8);
   }
-  uVar5 = (ulonglong)*(int *)&(phVar3->m_characterProxies).field_0x8;
-  uVar10 = 0;
-  puVar7 = *(undefined8 **)&phVar3->m_characterProxies;
-  uVar8 = uVar5 & 0x1fffffffffffffff;
-  if (puVar7 + uVar5 < puVar7) {
-    uVar8 = uVar10;
+  uVar4 = (ulonglong)*(int *)&(phVar3->m_characterProxies).field_0x8;
+  uVar9 = 0;
+  puVar6 = *(undefined8 **)&phVar3->m_characterProxies;
+  uVar7 = uVar4 & 0x1fffffffffffffff;
+  if (puVar6 + uVar4 < puVar6) {
+    uVar7 = uVar9;
   }
-  if (uVar8 != 0) {
+  if (uVar7 != 0) {
     do {
       hknpCharacterProxy::removeListener
-                ((hknpCharacterProxy *)*puVar7,
+                ((hknpCharacterProxy *)*puVar6,
                  (hknpCharacterProxyListener *)(this->m_characterProxyListener).m_ptr);
-      uVar10 = uVar10 + 1;
-      puVar7 = puVar7 + 1;
-    } while (uVar10 != uVar8);
+      uVar9 = uVar9 + 1;
+      puVar6 = puVar6 + 1;
+    } while (uVar9 != uVar7);
   }
   return;
 }
@@ -1098,27 +1099,27 @@ hknpHeatMapViewer::getProcessOptions(hknpHeatMapViewer *this,Var *__return_stora
 
 hkResult __thiscall
 hknpHeatMapViewer::tweakProcessOptions
-          (hknpHeatMapViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hknpHeatMapViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   Options local_res8;
   Var local_28;
   
   local_res8._0_4_ = *(undefined4 *)&this->_padding_;
   local_res8._4_2_ = *(undefined2 *)((longlong)&this->_padding_ + 4);
-  pVVar2 = hkReflect::Var::Var<hknpHeatMapViewer::Options>
+  object = hkReflect::Var::Var<hknpHeatMapViewer::Options>
                      (&local_28,&local_res8,(UnusedType)local_res8.m_collisionDetection);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (-1 < hVar1.m_code) {
     setOptions((hknpHeatMapViewer *)&this[-1]._padding_,&local_res8);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)tweakedValues = 0;
+    return (hkResult)(int)tweakedValues;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)tweakedValues = 0x80040200;
+  return (hkResult)(int)tweakedValues;
 }
 
 
@@ -1127,7 +1128,7 @@ hknpHeatMapViewer::tweakProcessOptions
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpWorld * __thiscall
-hknpHeatMapViewer::worldForCharacter(hknpHeatMapViewer *this,hknpCharacterProxy *param_1)
+hknpHeatMapViewer::worldForCharacter(hknpHeatMapViewer *this,hknpCharacterProxy *characterProxy)
 
 {
   HeatmapCharacterProxyCallback *pHVar1;
@@ -1137,7 +1138,7 @@ hknpHeatMapViewer::worldForCharacter(hknpHeatMapViewer *this,hknpCharacterProxy 
   
   pHVar1 = (this->m_characterProxyListener).m_ptr;
   local_res10 = 0;
-  local_res8 = param_1;
+  local_res8 = characterProxy;
   pEVar2 = hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>::
            _findEntry((hkHashBase<hkHashMapDetail::MapTuple<hknpCharacterProxy_const_*,hknpWorld_const_*>_>
                        *)&pHVar1->m_characterProxyLookup,&local_res8);
@@ -1155,7 +1156,7 @@ hknpHeatMapViewer::worldForCharacter(hknpHeatMapViewer *this,hknpCharacterProxy 
 
 hknpHeatMapViewer * __thiscall
 hknpHeatMapViewer::hknpHeatMapViewer
-          (hknpHeatMapViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hknpHeatMapViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -1163,8 +1164,8 @@ hknpHeatMapViewer::hknpHeatMapViewer
   HeatmapCharacterProxyCallback *pHVar3;
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   pHVar3 = (HeatmapCharacterProxyCallback *)0x0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;

@@ -2,7 +2,7 @@
 
 // 1438604C0  alloc_small  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:261)
 
-void * __cdecl alloc_small(jpeg_common_struct *param_1,int param_2,ulong64 param_3)
+void * __cdecl alloc_small(jpeg_common_struct *cinfo,int pool_id,ulong64 sizeofobject)
 
 {
   longlong lVar1;
@@ -13,110 +13,110 @@ void * __cdecl alloc_small(jpeg_common_struct *param_1,int param_2,ulong64 param
   ulong64 uVar6;
   ulonglong uVar7;
   
-  pjVar2 = param_1->mem;
-  if (0x3b9ac9e8 < param_3) {
-    param_1->err->msg_code = 0x36;
-    (param_1->err->msg_parm).i[0] = 1;
-    (*param_1->err->error_exit)(param_1);
+  pjVar2 = cinfo->mem;
+  if (0x3b9ac9e8 < sizeofobject) {
+    cinfo->err->msg_code = 0x36;
+    (cinfo->err->msg_parm).i[0] = 1;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  if ((param_3 & 7) != 0) {
-    param_3 = param_3 + (8 - (ulonglong)((uint)param_3 & 7));
+  if ((sizeofobject & 7) != 0) {
+    sizeofobject = sizeofobject + (8 - (ulonglong)((uint)sizeofobject & 7));
   }
-  if (1 < (uint)param_2) {
-    param_1->err->msg_code = 0xe;
-    (param_1->err->msg_parm).i[0] = param_2;
-    (*param_1->err->error_exit)(param_1);
+  if (1 < (uint)pool_id) {
+    cinfo->err->msg_code = 0xe;
+    (cinfo->err->msg_parm).i[0] = pool_id;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  p_Var4 = (&pjVar2[1].alloc_small)[param_2];
+  p_Var4 = (&pjVar2[1].alloc_small)[pool_id];
   p_Var3 = (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0;
   while (p_Var5 = p_Var4, p_Var5 != (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0
         ) {
-    if (param_3 <= *(ulonglong *)(p_Var5 + 0x10)) goto LAB_143860611;
+    if (sizeofobject <= *(ulonglong *)(p_Var5 + 0x10)) goto LAB_143860611;
     p_Var3 = p_Var5;
     p_Var4 = *(_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 **)p_Var5;
   }
-  lVar1 = param_3 + 0x18;
+  lVar1 = sizeofobject + 0x18;
   if (p_Var3 == (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0) {
-    uVar6 = first_pool_slop[param_2];
+    uVar6 = first_pool_slop[pool_id];
   }
   else {
-    uVar6 = extra_pool_slop[param_2];
+    uVar6 = extra_pool_slop[pool_id];
   }
   uVar7 = 1000000000U - lVar1;
   if (uVar6 <= 1000000000U - lVar1) {
     uVar7 = uVar6;
   }
-  p_Var5 = jpeg_get_small(param_1,uVar7 + lVar1);
+  p_Var5 = jpeg_get_small(cinfo,uVar7 + lVar1);
   while (p_Var5 == (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0) {
     uVar7 = uVar7 >> 1;
     if (uVar7 < 0x32) {
-      param_1->err->msg_code = 0x36;
-      (param_1->err->msg_parm).i[0] = 2;
-      (*param_1->err->error_exit)(param_1);
+      cinfo->err->msg_code = 0x36;
+      (cinfo->err->msg_parm).i[0] = 2;
+      (*cinfo->err->error_exit)(cinfo);
     }
-    p_Var5 = jpeg_get_small(param_1,uVar7 + lVar1);
+    p_Var5 = jpeg_get_small(cinfo,uVar7 + lVar1);
   }
   *(int *)&pjVar2[1].realize_virt_arrays =
        *(int *)&pjVar2[1].realize_virt_arrays + (int)lVar1 + (int)uVar7;
-  *(ulonglong *)(p_Var5 + 0x10) = uVar7 + param_3;
+  *(ulonglong *)(p_Var5 + 0x10) = uVar7 + sizeofobject;
   *(undefined8 *)p_Var5 = 0;
   *(undefined8 *)(p_Var5 + 8) = 0;
   if (p_Var3 == (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0) {
-    (&pjVar2[1].alloc_small)[param_2] = p_Var5;
+    (&pjVar2[1].alloc_small)[pool_id] = p_Var5;
   }
   else {
     *(_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 **)p_Var3 = p_Var5;
   }
 LAB_143860611:
   lVar1 = *(longlong *)(p_Var5 + 8);
-  *(ulong64 *)(p_Var5 + 0x10) = *(longlong *)(p_Var5 + 0x10) - param_3;
-  *(ulong64 *)(p_Var5 + 8) = lVar1 + param_3;
+  *(ulong64 *)(p_Var5 + 0x10) = *(longlong *)(p_Var5 + 0x10) - sizeofobject;
+  *(ulong64 *)(p_Var5 + 8) = lVar1 + sizeofobject;
   return p_Var5 + lVar1 + 0x18;
 }
 
 
 // 143860280  alloc_large  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:346)
 
-void * __cdecl alloc_large(jpeg_common_struct *param_1,int param_2,ulong64 param_3)
+void * __cdecl alloc_large(jpeg_common_struct *cinfo,int pool_id,ulong64 sizeofobject)
 
 {
   jpeg_memory_mgr *pjVar1;
   _func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *p_Var2;
   
-  pjVar1 = param_1->mem;
-  if (0x3b9ac9e8 < param_3) {
-    param_1->err->msg_code = 0x36;
-    (param_1->err->msg_parm).i[0] = 3;
-    (*param_1->err->error_exit)(param_1);
+  pjVar1 = cinfo->mem;
+  if (0x3b9ac9e8 < sizeofobject) {
+    cinfo->err->msg_code = 0x36;
+    (cinfo->err->msg_parm).i[0] = 3;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  if ((param_3 & 7) != 0) {
-    param_3 = param_3 + (8 - (ulonglong)((uint)param_3 & 7));
+  if ((sizeofobject & 7) != 0) {
+    sizeofobject = sizeofobject + (8 - (ulonglong)((uint)sizeofobject & 7));
   }
-  if (1 < (uint)param_2) {
-    param_1->err->msg_code = 0xe;
-    (param_1->err->msg_parm).i[0] = param_2;
-    (*param_1->err->error_exit)(param_1);
+  if (1 < (uint)pool_id) {
+    cinfo->err->msg_code = 0xe;
+    (cinfo->err->msg_parm).i[0] = pool_id;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  p_Var2 = jpeg_get_large(param_1,param_3 + 0x18);
+  p_Var2 = jpeg_get_large(cinfo,sizeofobject + 0x18);
   if (p_Var2 == (_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *)0x0) {
-    param_1->err->msg_code = 0x36;
-    (param_1->err->msg_parm).i[0] = 4;
-    (*param_1->err->error_exit)(param_1);
+    cinfo->err->msg_code = 0x36;
+    (cinfo->err->msg_parm).i[0] = 4;
+    (*cinfo->err->error_exit)(cinfo);
   }
   *(int *)&pjVar1[1].realize_virt_arrays =
-       *(int *)&pjVar1[1].realize_virt_arrays + (int)param_3 + 0x18;
+       *(int *)&pjVar1[1].realize_virt_arrays + (int)sizeofobject + 0x18;
   *(_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint **)p_Var2 =
-       (&pjVar1[1].alloc_sarray)[param_2];
-  *(ulong64 *)(p_Var2 + 8) = param_3;
+       (&pjVar1[1].alloc_sarray)[pool_id];
+  *(ulong64 *)(p_Var2 + 8) = sizeofobject;
   *(undefined8 *)(p_Var2 + 0x10) = 0;
-  (&pjVar1[1].alloc_sarray)[param_2] = p_Var2;
+  (&pjVar1[1].alloc_sarray)[pool_id] = p_Var2;
   return p_Var2 + 0x18;
 }
 
 
 // 1438603B0  alloc_sarray  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:400)
 
-uchar ** __cdecl alloc_sarray(jpeg_common_struct *param_1,int param_2,uint param_3,uint param_4)
+uchar ** __cdecl alloc_sarray(jpeg_common_struct *cinfo,int pool_id,uint samplesperrow,uint numrows)
 
 {
   jpeg_memory_mgr *pjVar1;
@@ -129,39 +129,39 @@ uchar ** __cdecl alloc_sarray(jpeg_common_struct *param_1,int param_2,uint param
   ulonglong uVar8;
   ulonglong uVar9;
   
-  pjVar1 = param_1->mem;
+  pjVar1 = cinfo->mem;
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = (longlong)(int)param_3;
+  auVar2._0_8_ = (longlong)(int)samplesperrow;
   auVar2 = (ZEXT416(0) << 0x40 | ZEXT816(0x3b9ac9e8)) / auVar2;
   iVar3 = auVar2._0_4_;
   if (iVar3 == 0) {
-    param_1->err->msg_code = 0x46;
-    (*param_1->err->error_exit)(param_1);
+    cinfo->err->msg_code = 0x46;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  uVar9 = (ulonglong)param_4;
-  if (iVar3 < (int)param_4) {
+  uVar9 = (ulonglong)numrows;
+  if (iVar3 < (int)numrows) {
     uVar9 = auVar2._0_8_;
   }
   *(int *)((longlong)&pjVar1[1].realize_virt_arrays + 4) = (int)uVar9;
-  ppuVar4 = alloc_small(param_1,param_2,(ulonglong)param_4 << 3);
+  ppuVar4 = alloc_small(cinfo,pool_id,(ulonglong)numrows << 3);
   uVar8 = 0;
-  if (param_4 != 0) {
+  if (numrows != 0) {
     do {
-      uVar6 = param_4 - (int)uVar8;
+      uVar6 = numrows - (int)uVar8;
       if ((uint)uVar9 < uVar6) {
         uVar6 = (uint)uVar9;
       }
       uVar9 = (ulonglong)uVar6;
-      puVar5 = alloc_large(param_1,param_2,(ulonglong)uVar6 * (ulonglong)param_3);
+      puVar5 = alloc_large(cinfo,pool_id,(ulonglong)uVar6 * (ulonglong)samplesperrow);
       uVar7 = uVar9;
       while (uVar6 != 0) {
         ppuVar4[uVar8] = puVar5;
         uVar8 = (ulonglong)((uint)uVar8 + 1);
-        puVar5 = puVar5 + param_3;
+        puVar5 = puVar5 + samplesperrow;
         uVar6 = (int)uVar7 - 1;
         uVar7 = (ulonglong)uVar6;
       }
-    } while ((uint)uVar8 < param_4);
+    } while ((uint)uVar8 < numrows);
   }
   return ppuVar4;
 }
@@ -170,7 +170,7 @@ uchar ** __cdecl alloc_sarray(jpeg_common_struct *param_1,int param_2,uint param
 // 143860160  alloc_barray  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:448)
 
 short (**) [64] __cdecl
-alloc_barray(jpeg_common_struct *param_1,int param_2,uint param_3,uint param_4)
+alloc_barray(jpeg_common_struct *cinfo,int pool_id,uint blocksperrow,uint numrows)
 
 {
   jpeg_memory_mgr *pjVar1;
@@ -183,39 +183,39 @@ alloc_barray(jpeg_common_struct *param_1,int param_2,uint param_3,uint param_4)
   ulonglong uVar8;
   ulonglong uVar9;
   
-  pjVar1 = param_1->mem;
+  pjVar1 = cinfo->mem;
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = (longlong)(int)param_3 << 7;
+  auVar2._0_8_ = (longlong)(int)blocksperrow << 7;
   auVar2 = (ZEXT416(0) << 0x40 | ZEXT816(0x3b9ac9e8)) / auVar2;
   iVar3 = auVar2._0_4_;
   if (iVar3 == 0) {
-    param_1->err->msg_code = 0x46;
-    (*param_1->err->error_exit)(param_1);
+    cinfo->err->msg_code = 0x46;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  uVar9 = (ulonglong)param_4;
-  if (iVar3 < (int)param_4) {
+  uVar9 = (ulonglong)numrows;
+  if (iVar3 < (int)numrows) {
     uVar9 = auVar2._0_8_;
   }
   *(int *)((longlong)&pjVar1[1].realize_virt_arrays + 4) = (int)uVar9;
-  ppasVar4 = alloc_small(param_1,param_2,(ulonglong)param_4 << 3);
+  ppasVar4 = alloc_small(cinfo,pool_id,(ulonglong)numrows << 3);
   uVar8 = 0;
-  if (param_4 != 0) {
+  if (numrows != 0) {
     do {
-      uVar6 = param_4 - (int)uVar8;
+      uVar6 = numrows - (int)uVar8;
       if ((uint)uVar9 < uVar6) {
         uVar6 = (uint)uVar9;
       }
       uVar9 = (ulonglong)uVar6;
-      pasVar5 = alloc_large(param_1,param_2,(ulonglong)uVar6 * (ulonglong)param_3 * 0x80);
+      pasVar5 = alloc_large(cinfo,pool_id,(ulonglong)uVar6 * (ulonglong)blocksperrow * 0x80);
       uVar7 = uVar9;
       while (uVar6 != 0) {
         ppasVar4[uVar8] = pasVar5;
         uVar8 = (ulonglong)((uint)uVar8 + 1);
-        pasVar5 = pasVar5 + param_3;
+        pasVar5 = pasVar5 + blocksperrow;
         uVar6 = (int)uVar7 - 1;
         uVar7 = (ulonglong)uVar6;
       }
-    } while ((uint)uVar8 < param_4);
+    } while ((uint)uVar8 < numrows);
   }
   return ppasVar4;
 }
@@ -224,25 +224,25 @@ alloc_barray(jpeg_common_struct *param_1,int param_2,uint param_3,uint param_4)
 // 143860CC0  request_virt_sarray  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:529)
 
 jvirt_sarray_control * __cdecl
-request_virt_sarray(jpeg_common_struct *param_1,int param_2,uchar param_3,uint param_4,uint param_5,
-                   uint param_6)
+request_virt_sarray(jpeg_common_struct *cinfo,int pool_id,uchar pre_zero,uint samplesperrow,
+                   uint numrows,uint maxaccess)
 
 {
   jpeg_memory_mgr *pjVar1;
   jvirt_sarray_control *pjVar2;
   
-  pjVar1 = param_1->mem;
-  if (param_2 != 1) {
-    param_1->err->msg_code = 0xe;
-    (param_1->err->msg_parm).i[0] = param_2;
-    (*param_1->err->error_exit)(param_1);
+  pjVar1 = cinfo->mem;
+  if (pool_id != 1) {
+    cinfo->err->msg_code = 0xe;
+    (cinfo->err->msg_parm).i[0] = pool_id;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  pjVar2 = alloc_small(param_1,param_2,0x90);
-  pjVar2->rows_in_array = param_5;
-  pjVar2->samplesperrow = param_4;
-  pjVar2->maxaccess = param_6;
+  pjVar2 = alloc_small(cinfo,pool_id,0x90);
+  pjVar2->rows_in_array = numrows;
+  pjVar2->samplesperrow = samplesperrow;
+  pjVar2->maxaccess = maxaccess;
   pjVar2->mem_buffer = (uchar **)0x0;
-  pjVar2->pre_zero = param_3;
+  pjVar2->pre_zero = pre_zero;
   pjVar2->b_s_open = '\0';
   pjVar2->next = (jvirt_sarray_control *)pjVar1[1].request_virt_sarray;
   pjVar1[1].request_virt_sarray =
@@ -255,25 +255,25 @@ request_virt_sarray(jpeg_common_struct *param_1,int param_2,uchar param_3,uint p
 // 143860BF0  request_virt_barray  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:559)
 
 jvirt_barray_control * __cdecl
-request_virt_barray(jpeg_common_struct *param_1,int param_2,uchar param_3,uint param_4,uint param_5,
-                   uint param_6)
+request_virt_barray(jpeg_common_struct *cinfo,int pool_id,uchar pre_zero,uint blocksperrow,
+                   uint numrows,uint maxaccess)
 
 {
   jpeg_memory_mgr *pjVar1;
   jvirt_barray_control *pjVar2;
   
-  pjVar1 = param_1->mem;
-  if (param_2 != 1) {
-    param_1->err->msg_code = 0xe;
-    (param_1->err->msg_parm).i[0] = param_2;
-    (*param_1->err->error_exit)(param_1);
+  pjVar1 = cinfo->mem;
+  if (pool_id != 1) {
+    cinfo->err->msg_code = 0xe;
+    (cinfo->err->msg_parm).i[0] = pool_id;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  pjVar2 = alloc_small(param_1,param_2,0x90);
-  pjVar2->rows_in_array = param_5;
-  pjVar2->blocksperrow = param_4;
-  pjVar2->maxaccess = param_6;
+  pjVar2 = alloc_small(cinfo,pool_id,0x90);
+  pjVar2->rows_in_array = numrows;
+  pjVar2->blocksperrow = blocksperrow;
+  pjVar2->maxaccess = maxaccess;
   pjVar2->mem_buffer = (short (**) [64])0x0;
-  pjVar2->pre_zero = param_3;
+  pjVar2->pre_zero = pre_zero;
   pjVar2->b_s_open = '\0';
   pjVar2->next = (jvirt_barray_control *)pjVar1[1].request_virt_barray;
   pjVar1[1].request_virt_barray =
@@ -285,7 +285,7 @@ request_virt_barray(jpeg_common_struct *param_1,int param_2,uchar param_3,uint p
 
 // 1438609A0  realize_virt_arrays  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:587)
 
-void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
+void __cdecl realize_virt_arrays(jpeg_common_struct *cinfo)
 
 {
   jpeg_memory_mgr *pjVar1;
@@ -295,12 +295,12 @@ void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
   uchar **ppuVar5;
   short (**ppasVar6) [64];
   int iVar7;
-  int iVar8;
-  uint uVar9;
+  int max_bytes_needed;
+  uint uVar8;
   
-  pjVar1 = param_1->mem;
+  pjVar1 = cinfo->mem;
   iVar7 = 0;
-  iVar8 = iVar7;
+  max_bytes_needed = iVar7;
   for (p_Var2 = pjVar1[1].request_virt_sarray;
       p_Var2 != (_func___cdecl_jvirt_sarray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint
                  *)0x0;
@@ -308,7 +308,7 @@ void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
                  **)(p_Var2 + 0x28)) {
     if (*(longlong *)p_Var2 == 0) {
       iVar7 = iVar7 + *(int *)(p_Var2 + 0x10) * *(int *)(p_Var2 + 0xc);
-      iVar8 = iVar8 + *(int *)(p_Var2 + 8) * *(int *)(p_Var2 + 0xc);
+      max_bytes_needed = max_bytes_needed + *(int *)(p_Var2 + 8) * *(int *)(p_Var2 + 0xc);
     }
   }
   for (p_Var3 = pjVar1[1].request_virt_barray;
@@ -318,12 +318,13 @@ void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
                  **)(p_Var3 + 0x28)) {
     if (*(longlong *)p_Var3 == 0) {
       iVar7 = iVar7 + *(int *)(p_Var3 + 0x10) * *(int *)(p_Var3 + 0xc) * 0x80;
-      iVar8 = iVar8 + *(int *)(p_Var3 + 8) * *(int *)(p_Var3 + 0xc) * 0x80;
+      max_bytes_needed = max_bytes_needed + *(int *)(p_Var3 + 8) * *(int *)(p_Var3 + 0xc) * 0x80;
     }
   }
   if (0 < iVar7) {
-    lVar4 = jpeg_mem_available(param_1,iVar7,iVar8,*(long *)&pjVar1[1].realize_virt_arrays);
-    if (lVar4 < iVar8) {
+    lVar4 = jpeg_mem_available(cinfo,iVar7,max_bytes_needed,*(long *)&pjVar1[1].realize_virt_arrays)
+    ;
+    if (lVar4 < max_bytes_needed) {
       iVar7 = lVar4 / iVar7;
       if (iVar7 < 1) {
         iVar7 = 1;
@@ -338,19 +339,18 @@ void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
         p_Var2 = *(_func___cdecl_jvirt_sarray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint
                    **)(p_Var2 + 0x28)) {
       if (*(longlong *)p_Var2 == 0) {
-        uVar9 = *(uint *)(p_Var2 + 8);
-        if ((int)((uVar9 - 1) / *(uint *)(p_Var2 + 0x10)) < iVar7) {
-          *(uint *)(p_Var2 + 0x14) = uVar9;
+        uVar8 = *(uint *)(p_Var2 + 8);
+        if ((int)((uVar8 - 1) / *(uint *)(p_Var2 + 0x10)) < iVar7) {
+          *(uint *)(p_Var2 + 0x14) = uVar8;
         }
         else {
           *(uint *)(p_Var2 + 0x14) = *(uint *)(p_Var2 + 0x10) * iVar7;
           jpeg_open_backing_store
-                    (param_1,(backing_store_struct *)(p_Var2 + 0x30),*(int *)(p_Var2 + 0xc) * uVar9)
-          ;
-          uVar9 = *(uint *)(p_Var2 + 0x14);
+                    (cinfo,(backing_store_struct *)(p_Var2 + 0x30),*(int *)(p_Var2 + 0xc) * uVar8);
+          uVar8 = *(uint *)(p_Var2 + 0x14);
           p_Var2[0x26] = (code)0x1;
         }
-        ppuVar5 = alloc_sarray(param_1,1,*(uint *)(p_Var2 + 0xc),uVar9);
+        ppuVar5 = alloc_sarray(cinfo,1,*(uint *)(p_Var2 + 0xc),uVar8);
         *(uchar ***)p_Var2 = ppuVar5;
         *(undefined4 *)(p_Var2 + 0x18) =
              *(undefined4 *)((longlong)&pjVar1[1].realize_virt_arrays + 4);
@@ -364,19 +364,19 @@ void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
         p_Var3 = *(_func___cdecl_jvirt_barray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint
                    **)(p_Var3 + 0x28)) {
       if (*(longlong *)p_Var3 == 0) {
-        uVar9 = *(uint *)(p_Var3 + 8);
-        if ((int)((uVar9 - 1) / *(uint *)(p_Var3 + 0x10)) < iVar7) {
-          *(uint *)(p_Var3 + 0x14) = uVar9;
+        uVar8 = *(uint *)(p_Var3 + 8);
+        if ((int)((uVar8 - 1) / *(uint *)(p_Var3 + 0x10)) < iVar7) {
+          *(uint *)(p_Var3 + 0x14) = uVar8;
         }
         else {
           *(uint *)(p_Var3 + 0x14) = *(uint *)(p_Var3 + 0x10) * iVar7;
           jpeg_open_backing_store
-                    (param_1,(backing_store_struct *)(p_Var3 + 0x30),
-                     *(int *)(p_Var3 + 0xc) * uVar9 * 0x80);
-          uVar9 = *(uint *)(p_Var3 + 0x14);
+                    (cinfo,(backing_store_struct *)(p_Var3 + 0x30),
+                     *(int *)(p_Var3 + 0xc) * uVar8 * 0x80);
+          uVar8 = *(uint *)(p_Var3 + 0x14);
           p_Var3[0x26] = (code)0x1;
         }
-        ppasVar6 = alloc_barray(param_1,1,*(uint *)(p_Var3 + 0xc),uVar9);
+        ppasVar6 = alloc_barray(cinfo,1,*(uint *)(p_Var3 + 0xc),uVar8);
         *(short (***) [64])p_Var3 = ppasVar6;
         *(undefined4 *)(p_Var3 + 0x18) =
              *(undefined4 *)((longlong)&pjVar1[1].realize_virt_arrays + 4);
@@ -392,8 +392,8 @@ void __cdecl realize_virt_arrays(jpeg_common_struct *param_1)
 // 14385FE70  access_virt_sarray  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:764)
 
 uchar ** __cdecl
-access_virt_sarray(jpeg_common_struct *param_1,jvirt_sarray_control *param_2,uint param_3,
-                  uint param_4,uchar param_5)
+access_virt_sarray(jpeg_common_struct *cinfo,jvirt_sarray_control *ptr,uint start_row,uint num_rows,
+                  uchar writable)
 
 {
   uint uVar1;
@@ -407,136 +407,136 @@ access_virt_sarray(jpeg_common_struct *param_1,jvirt_sarray_control *param_2,uin
   int iVar9;
   uint uVar10;
   
-  uVar10 = param_3 + param_4;
-  if (((param_2->rows_in_array < uVar10) || (param_2->maxaccess < param_4)) ||
-     (param_2->mem_buffer == (uchar **)0x0)) {
-    param_1->err->msg_code = 0x16;
-    (*param_1->err->error_exit)(param_1);
+  uVar10 = start_row + num_rows;
+  if (((ptr->rows_in_array < uVar10) || (ptr->maxaccess < num_rows)) ||
+     (ptr->mem_buffer == (uchar **)0x0)) {
+    cinfo->err->msg_code = 0x16;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  uVar1 = param_2->cur_start_row;
-  if ((param_3 < uVar1) || (param_2->rows_in_mem + uVar1 < uVar10)) {
-    if (param_2->b_s_open == '\0') {
-      param_1->err->msg_code = 0x45;
-      (*param_1->err->error_exit)(param_1);
-      uVar1 = param_2->cur_start_row;
+  uVar1 = ptr->cur_start_row;
+  if ((start_row < uVar1) || (ptr->rows_in_mem + uVar1 < uVar10)) {
+    if (ptr->b_s_open == '\0') {
+      cinfo->err->msg_code = 0x45;
+      (*cinfo->err->error_exit)(cinfo);
+      uVar1 = ptr->cur_start_row;
     }
     iVar9 = 0;
-    if (param_2->dirty != '\0') {
-      uVar4 = param_2->samplesperrow;
+    if (ptr->dirty != '\0') {
+      uVar4 = ptr->samplesperrow;
       iVar8 = 0;
       iVar5 = uVar1 * uVar4;
-      uVar1 = param_2->rows_in_mem;
+      uVar1 = ptr->rows_in_mem;
       if (0 < (int)uVar1) {
-        uVar2 = param_2->rowsperchunk;
+        uVar2 = ptr->rowsperchunk;
         do {
           if ((int)(uVar1 - iVar8) <= (int)uVar2) {
             uVar2 = uVar1 - iVar8;
           }
-          iVar3 = param_2->cur_start_row + iVar8;
-          uVar1 = param_2->first_undef_row - iVar3;
+          iVar3 = ptr->cur_start_row + iVar8;
+          uVar1 = ptr->first_undef_row - iVar3;
           if ((int)uVar1 <= (int)uVar2) {
             uVar2 = uVar1;
           }
-          uVar1 = param_2->rows_in_array - iVar3;
+          uVar1 = ptr->rows_in_array - iVar3;
           if ((int)uVar2 < (int)uVar1) {
             uVar1 = uVar2;
           }
           if ((int)uVar1 < 1) break;
           iVar3 = uVar1 * uVar4;
-          (*(param_2->b_s_info).write_backing_store)
-                    (param_1,&param_2->b_s_info,param_2->mem_buffer[iVar8],iVar5,iVar3);
-          uVar2 = param_2->rowsperchunk;
+          (*(ptr->b_s_info).write_backing_store)
+                    (cinfo,&ptr->b_s_info,ptr->mem_buffer[iVar8],iVar5,iVar3);
+          uVar2 = ptr->rowsperchunk;
           iVar5 = iVar5 + iVar3;
-          uVar1 = param_2->rows_in_mem;
+          uVar1 = ptr->rows_in_mem;
           iVar8 = iVar8 + uVar2;
         } while (iVar8 < (int)uVar1);
       }
-      uVar1 = param_2->cur_start_row;
-      param_2->dirty = '\0';
+      uVar1 = ptr->cur_start_row;
+      ptr->dirty = '\0';
     }
-    uVar4 = param_3;
-    if (param_3 <= uVar1) {
-      uVar1 = uVar10 - param_2->rows_in_mem;
+    uVar4 = start_row;
+    if (start_row <= uVar1) {
+      uVar1 = uVar10 - ptr->rows_in_mem;
       uVar4 = 0;
       if (-1 < (int)uVar1) {
         uVar4 = uVar1;
       }
     }
-    uVar1 = param_2->samplesperrow;
-    uVar2 = param_2->rows_in_mem;
-    param_2->cur_start_row = uVar4;
+    uVar1 = ptr->samplesperrow;
+    uVar2 = ptr->rows_in_mem;
+    ptr->cur_start_row = uVar4;
     iVar5 = uVar4 * uVar1;
     if (0 < (int)uVar2) {
-      uVar4 = param_2->rowsperchunk;
+      uVar4 = ptr->rowsperchunk;
       do {
         if ((int)(uVar2 - iVar9) <= (int)uVar4) {
           uVar4 = uVar2 - iVar9;
         }
-        iVar8 = param_2->cur_start_row + iVar9;
-        uVar2 = param_2->first_undef_row - iVar8;
+        iVar8 = ptr->cur_start_row + iVar9;
+        uVar2 = ptr->first_undef_row - iVar8;
         if ((int)uVar2 <= (int)uVar4) {
           uVar4 = uVar2;
         }
-        uVar2 = param_2->rows_in_array - iVar8;
+        uVar2 = ptr->rows_in_array - iVar8;
         if ((int)uVar4 < (int)uVar2) {
           uVar2 = uVar4;
         }
         if ((int)uVar2 < 1) break;
         iVar8 = uVar2 * uVar1;
-        (*(param_2->b_s_info).read_backing_store)
-                  (param_1,&param_2->b_s_info,param_2->mem_buffer[iVar9],iVar5,iVar8);
-        uVar4 = param_2->rowsperchunk;
+        (*(ptr->b_s_info).read_backing_store)
+                  (cinfo,&ptr->b_s_info,ptr->mem_buffer[iVar9],iVar5,iVar8);
+        uVar4 = ptr->rowsperchunk;
         iVar5 = iVar5 + iVar8;
-        uVar2 = param_2->rows_in_mem;
+        uVar2 = ptr->rows_in_mem;
         iVar9 = iVar9 + uVar4;
       } while (iVar9 < (int)uVar2);
     }
   }
-  uVar1 = param_2->first_undef_row;
+  uVar1 = ptr->first_undef_row;
   if (uVar1 < uVar10) {
-    if ((uVar1 < param_3) && (uVar1 = param_3, param_5 != '\0')) {
-      param_1->err->msg_code = 0x16;
-      (*param_1->err->error_exit)(param_1);
+    if ((uVar1 < start_row) && (uVar1 = start_row, writable != '\0')) {
+      cinfo->err->msg_code = 0x16;
+      (*cinfo->err->error_exit)(cinfo);
     }
-    if (param_5 != '\0') {
-      param_2->first_undef_row = uVar10;
+    if (writable != '\0') {
+      ptr->first_undef_row = uVar10;
     }
-    if (param_2->pre_zero != '\0') {
-      uVar10 = uVar10 - param_2->cur_start_row;
-      uVar1 = uVar1 - param_2->cur_start_row;
-      uVar4 = param_2->samplesperrow;
+    if (ptr->pre_zero != '\0') {
+      uVar10 = uVar10 - ptr->cur_start_row;
+      uVar1 = uVar1 - ptr->cur_start_row;
+      uVar4 = ptr->samplesperrow;
       if (uVar1 < uVar10) {
         lVar7 = (ulonglong)uVar1 * 8;
         uVar6 = (ulonglong)(uVar10 - uVar1);
         do {
-          jzero_far(*(void **)((longlong)param_2->mem_buffer + lVar7),(ulonglong)uVar4);
+          jzero_far(*(void **)((longlong)ptr->mem_buffer + lVar7),(ulonglong)uVar4);
           lVar7 = lVar7 + 8;
           uVar6 = uVar6 - 1;
         } while (uVar6 != 0);
       }
       goto LAB_14386007c;
     }
-    if (param_5 == '\0') {
-      param_1->err->msg_code = 0x16;
-      (*param_1->err->error_exit)(param_1);
+    if (writable == '\0') {
+      cinfo->err->msg_code = 0x16;
+      (*cinfo->err->error_exit)(cinfo);
       goto LAB_143860085;
     }
   }
   else {
 LAB_14386007c:
-    if (param_5 == '\0') goto LAB_143860085;
+    if (writable == '\0') goto LAB_143860085;
   }
-  param_2->dirty = '\x01';
+  ptr->dirty = '\x01';
 LAB_143860085:
-  return param_2->mem_buffer + (param_3 - param_2->cur_start_row);
+  return ptr->mem_buffer + (start_row - ptr->cur_start_row);
 }
 
 
 // 14385FB80  access_virt_barray  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:849)
 
 short (**) [64] __cdecl
-access_virt_barray(jpeg_common_struct *param_1,jvirt_barray_control *param_2,uint param_3,
-                  uint param_4,uchar param_5)
+access_virt_barray(jpeg_common_struct *cinfo,jvirt_barray_control *ptr,uint start_row,uint num_rows,
+                  uchar writable)
 
 {
   int iVar1;
@@ -550,152 +550,152 @@ access_virt_barray(jpeg_common_struct *param_1,jvirt_barray_control *param_2,uin
   int iVar9;
   uint uVar10;
   
-  uVar10 = param_3 + param_4;
-  if (((param_2->rows_in_array < uVar10) || (param_2->maxaccess < param_4)) ||
-     (param_2->mem_buffer == (short (**) [64])0x0)) {
-    param_1->err->msg_code = 0x16;
-    (*param_1->err->error_exit)(param_1);
+  uVar10 = start_row + num_rows;
+  if (((ptr->rows_in_array < uVar10) || (ptr->maxaccess < num_rows)) ||
+     (ptr->mem_buffer == (short (**) [64])0x0)) {
+    cinfo->err->msg_code = 0x16;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  uVar2 = param_2->cur_start_row;
-  if ((param_3 < uVar2) || (param_2->rows_in_mem + uVar2 < uVar10)) {
-    if (param_2->b_s_open == '\0') {
-      param_1->err->msg_code = 0x45;
-      (*param_1->err->error_exit)(param_1);
-      uVar2 = param_2->cur_start_row;
+  uVar2 = ptr->cur_start_row;
+  if ((start_row < uVar2) || (ptr->rows_in_mem + uVar2 < uVar10)) {
+    if (ptr->b_s_open == '\0') {
+      cinfo->err->msg_code = 0x45;
+      (*cinfo->err->error_exit)(cinfo);
+      uVar2 = ptr->cur_start_row;
     }
     iVar9 = 0;
-    if (param_2->dirty != '\0') {
+    if (ptr->dirty != '\0') {
       iVar8 = 0;
-      iVar1 = param_2->blocksperrow * 0x80;
+      iVar1 = ptr->blocksperrow * 0x80;
       iVar5 = uVar2 * iVar1;
-      uVar2 = param_2->rows_in_mem;
+      uVar2 = ptr->rows_in_mem;
       if (0 < (int)uVar2) {
-        uVar4 = param_2->rowsperchunk;
+        uVar4 = ptr->rowsperchunk;
         do {
           if ((int)(uVar2 - iVar8) <= (int)uVar4) {
             uVar4 = uVar2 - iVar8;
           }
-          iVar3 = param_2->cur_start_row + iVar8;
-          uVar2 = param_2->first_undef_row - iVar3;
+          iVar3 = ptr->cur_start_row + iVar8;
+          uVar2 = ptr->first_undef_row - iVar3;
           if ((int)uVar2 <= (int)uVar4) {
             uVar4 = uVar2;
           }
-          uVar2 = param_2->rows_in_array - iVar3;
+          uVar2 = ptr->rows_in_array - iVar3;
           if ((int)uVar4 < (int)uVar2) {
             uVar2 = uVar4;
           }
           if ((int)uVar2 < 1) break;
           iVar3 = uVar2 * iVar1;
-          (*(param_2->b_s_info).write_backing_store)
-                    (param_1,&param_2->b_s_info,param_2->mem_buffer[iVar8],iVar5,iVar3);
-          uVar4 = param_2->rowsperchunk;
+          (*(ptr->b_s_info).write_backing_store)
+                    (cinfo,&ptr->b_s_info,ptr->mem_buffer[iVar8],iVar5,iVar3);
+          uVar4 = ptr->rowsperchunk;
           iVar5 = iVar5 + iVar3;
-          uVar2 = param_2->rows_in_mem;
+          uVar2 = ptr->rows_in_mem;
           iVar8 = iVar8 + uVar4;
         } while (iVar8 < (int)uVar2);
       }
-      uVar2 = param_2->cur_start_row;
-      param_2->dirty = '\0';
+      uVar2 = ptr->cur_start_row;
+      ptr->dirty = '\0';
     }
-    uVar4 = param_3;
-    if (param_3 <= uVar2) {
-      uVar2 = uVar10 - param_2->rows_in_mem;
+    uVar4 = start_row;
+    if (start_row <= uVar2) {
+      uVar2 = uVar10 - ptr->rows_in_mem;
       uVar4 = 0;
       if (-1 < (int)uVar2) {
         uVar4 = uVar2;
       }
     }
-    uVar2 = param_2->rows_in_mem;
-    iVar5 = param_2->blocksperrow * 0x80;
-    param_2->cur_start_row = uVar4;
+    uVar2 = ptr->rows_in_mem;
+    iVar5 = ptr->blocksperrow * 0x80;
+    ptr->cur_start_row = uVar4;
     iVar1 = uVar4 * iVar5;
     if (0 < (int)uVar2) {
-      uVar4 = param_2->rowsperchunk;
+      uVar4 = ptr->rowsperchunk;
       do {
         if ((int)(uVar2 - iVar9) <= (int)uVar4) {
           uVar4 = uVar2 - iVar9;
         }
-        iVar8 = param_2->cur_start_row + iVar9;
-        uVar2 = param_2->first_undef_row - iVar8;
+        iVar8 = ptr->cur_start_row + iVar9;
+        uVar2 = ptr->first_undef_row - iVar8;
         if ((int)uVar2 <= (int)uVar4) {
           uVar4 = uVar2;
         }
-        uVar2 = param_2->rows_in_array - iVar8;
+        uVar2 = ptr->rows_in_array - iVar8;
         if ((int)uVar4 < (int)uVar2) {
           uVar2 = uVar4;
         }
         if ((int)uVar2 < 1) break;
         iVar8 = uVar2 * iVar5;
-        (*(param_2->b_s_info).read_backing_store)
-                  (param_1,&param_2->b_s_info,param_2->mem_buffer[iVar9],iVar1,iVar8);
-        uVar4 = param_2->rowsperchunk;
+        (*(ptr->b_s_info).read_backing_store)
+                  (cinfo,&ptr->b_s_info,ptr->mem_buffer[iVar9],iVar1,iVar8);
+        uVar4 = ptr->rowsperchunk;
         iVar1 = iVar1 + iVar8;
-        uVar2 = param_2->rows_in_mem;
+        uVar2 = ptr->rows_in_mem;
         iVar9 = iVar9 + uVar4;
       } while (iVar9 < (int)uVar2);
     }
   }
-  uVar2 = param_2->first_undef_row;
+  uVar2 = ptr->first_undef_row;
   if (uVar2 < uVar10) {
-    if ((uVar2 < param_3) && (uVar2 = param_3, param_5 != '\0')) {
-      param_1->err->msg_code = 0x16;
-      (*param_1->err->error_exit)(param_1);
+    if ((uVar2 < start_row) && (uVar2 = start_row, writable != '\0')) {
+      cinfo->err->msg_code = 0x16;
+      (*cinfo->err->error_exit)(cinfo);
     }
-    if (param_5 != '\0') {
-      param_2->first_undef_row = uVar10;
+    if (writable != '\0') {
+      ptr->first_undef_row = uVar10;
     }
-    if (param_2->pre_zero != '\0') {
-      uVar4 = param_2->blocksperrow;
-      uVar10 = uVar10 - param_2->cur_start_row;
-      uVar2 = uVar2 - param_2->cur_start_row;
+    if (ptr->pre_zero != '\0') {
+      uVar4 = ptr->blocksperrow;
+      uVar10 = uVar10 - ptr->cur_start_row;
+      uVar2 = uVar2 - ptr->cur_start_row;
       if (uVar2 < uVar10) {
         lVar7 = (ulonglong)uVar2 * 8;
         uVar6 = (ulonglong)(uVar10 - uVar2);
         do {
-          jzero_far(*(void **)((longlong)param_2->mem_buffer + lVar7),(ulonglong)uVar4 << 7);
+          jzero_far(*(void **)((longlong)ptr->mem_buffer + lVar7),(ulonglong)uVar4 << 7);
           lVar7 = lVar7 + 8;
           uVar6 = uVar6 - 1;
         } while (uVar6 != 0);
       }
       goto LAB_14385fd97;
     }
-    if (param_5 == '\0') {
-      param_1->err->msg_code = 0x16;
-      (*param_1->err->error_exit)(param_1);
+    if (writable == '\0') {
+      cinfo->err->msg_code = 0x16;
+      (*cinfo->err->error_exit)(cinfo);
       goto LAB_14385fda0;
     }
   }
   else {
 LAB_14385fd97:
-    if (param_5 == '\0') goto LAB_14385fda0;
+    if (writable == '\0') goto LAB_14385fda0;
   }
-  param_2->dirty = '\x01';
+  ptr->dirty = '\x01';
 LAB_14385fda0:
-  return param_2->mem_buffer + (param_3 - param_2->cur_start_row);
+  return ptr->mem_buffer + (start_row - ptr->cur_start_row);
 }
 
 
 // 1438606A0  free_pool  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:933)
 
-void __cdecl free_pool(jpeg_common_struct *param_1,int param_2)
+void __cdecl free_pool(jpeg_common_struct *cinfo,int pool_id)
 
 {
   ulong64 uVar1;
   jpeg_memory_mgr *pjVar2;
   _func___cdecl_jvirt_sarray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint *p_Var3;
   _func___cdecl_jvirt_barray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint *p_Var4;
+  _func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *object;
   _func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *p_Var5;
-  _func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *p_Var6;
-  _func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *p_Var7;
-  _func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *p_Var8;
+  _func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *object_00;
+  _func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *p_Var6;
   
-  pjVar2 = param_1->mem;
-  if (1 < (uint)param_2) {
-    param_1->err->msg_code = 0xe;
-    (param_1->err->msg_parm).i[0] = param_2;
-    (*param_1->err->error_exit)(param_1);
+  pjVar2 = cinfo->mem;
+  if (1 < (uint)pool_id) {
+    cinfo->err->msg_code = 0xe;
+    (cinfo->err->msg_parm).i[0] = pool_id;
+    (*cinfo->err->error_exit)(cinfo);
   }
-  if (param_2 == 1) {
+  if (pool_id == 1) {
     for (p_Var3 = pjVar2[1].request_virt_sarray;
         p_Var3 != (_func___cdecl_jvirt_sarray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint
                    *)0x0;
@@ -705,7 +705,7 @@ void __cdecl free_pool(jpeg_common_struct *param_1,int param_2)
           (_func___cdecl_jvirt_sarray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint)
           0x0) {
         p_Var3[0x26] = (code)0x0;
-        (**(code **)(p_Var3 + 0x40))(param_1,p_Var3 + 0x30);
+        (**(code **)(p_Var3 + 0x40))(cinfo,p_Var3 + 0x30);
       }
     }
     p_Var4 = pjVar2[1].request_virt_barray;
@@ -720,32 +720,32 @@ void __cdecl free_pool(jpeg_common_struct *param_1,int param_2)
           (_func___cdecl_jvirt_barray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint)
           0x0) {
         p_Var4[0x26] = (code)0x0;
-        (**(code **)(p_Var4 + 0x40))(param_1,p_Var4 + 0x30);
+        (**(code **)(p_Var4 + 0x40))(cinfo,p_Var4 + 0x30);
       }
     }
     pjVar2[1].request_virt_barray =
          (_func___cdecl_jvirt_barray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint *)
          0x0;
   }
-  p_Var5 = (&pjVar2[1].alloc_sarray)[param_2];
-  (&pjVar2[1].alloc_sarray)[param_2] =
+  object = (&pjVar2[1].alloc_sarray)[pool_id];
+  (&pjVar2[1].alloc_sarray)[pool_id] =
        (_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *)0x0;
-  while (p_Var5 != (_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *)0x0) {
-    p_Var6 = *(_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint **)p_Var5;
-    uVar1 = *(longlong *)(p_Var5 + 0x10) + 0x18 + *(longlong *)(p_Var5 + 8);
-    jpeg_free_large(param_1,p_Var5,uVar1);
+  while (object != (_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint *)0x0) {
+    p_Var5 = *(_func___cdecl_uchar_ptr_ptr_jpeg_common_struct_ptr_int_uint_uint **)object;
+    uVar1 = *(longlong *)(object + 0x10) + 0x18 + *(longlong *)(object + 8);
+    jpeg_free_large(cinfo,object,uVar1);
     *(int *)&pjVar2[1].realize_virt_arrays = *(int *)&pjVar2[1].realize_virt_arrays - (int)uVar1;
-    p_Var5 = p_Var6;
+    object = p_Var5;
   }
-  p_Var7 = (&pjVar2[1].alloc_small)[param_2];
-  (&pjVar2[1].alloc_small)[param_2] =
+  object_00 = (&pjVar2[1].alloc_small)[pool_id];
+  (&pjVar2[1].alloc_small)[pool_id] =
        (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0;
-  while (p_Var7 != (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0) {
-    p_Var8 = *(_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 **)p_Var7;
-    uVar1 = *(longlong *)(p_Var7 + 0x10) + 0x18 + *(longlong *)(p_Var7 + 8);
-    jpeg_free_small(param_1,p_Var7,uVar1);
+  while (object_00 != (_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 *)0x0) {
+    p_Var6 = *(_func___cdecl_void_ptr_jpeg_common_struct_ptr_int_ulong64 **)object_00;
+    uVar1 = *(longlong *)(object_00 + 0x10) + 0x18 + *(longlong *)(object_00 + 8);
+    jpeg_free_small(cinfo,object_00,uVar1);
     *(int *)&pjVar2[1].realize_virt_arrays = *(int *)&pjVar2[1].realize_virt_arrays - (int)uVar1;
-    p_Var7 = p_Var8;
+    object_00 = p_Var6;
   }
   return;
 }
@@ -753,7 +753,7 @@ void __cdecl free_pool(jpeg_common_struct *param_1,int param_2)
 
 // 143860D90  self_destruct  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:1005)
 
-void __cdecl self_destruct(jpeg_common_struct *param_1)
+void __cdecl self_destruct(jpeg_common_struct *cinfo)
 
 {
   ulong64 uVar1;
@@ -768,11 +768,11 @@ void __cdecl self_destruct(jpeg_common_struct *param_1)
   uVar7 = 1;
   lVar8 = 0x68;
   do {
-    pjVar2 = param_1->mem;
+    pjVar2 = cinfo->mem;
     if (1 < uVar7) {
-      param_1->err->msg_code = 0xe;
-      (param_1->err->msg_parm).i[0] = uVar7;
-      (*param_1->err->error_exit)(param_1);
+      cinfo->err->msg_code = 0xe;
+      (cinfo->err->msg_parm).i[0] = uVar7;
+      (*cinfo->err->error_exit)(cinfo);
     }
     if (uVar7 == 1) {
       for (p_Var3 = pjVar2[1].request_virt_sarray;
@@ -784,7 +784,7 @@ void __cdecl self_destruct(jpeg_common_struct *param_1)
             (_func___cdecl_jvirt_sarray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint)
             0x0) {
           p_Var3[0x26] = (code)0x0;
-          (**(code **)(p_Var3 + 0x40))(param_1,p_Var3 + 0x30);
+          (**(code **)(p_Var3 + 0x40))(cinfo,p_Var3 + 0x30);
         }
       }
       p_Var4 = pjVar2[1].request_virt_barray;
@@ -799,7 +799,7 @@ void __cdecl self_destruct(jpeg_common_struct *param_1)
             (_func___cdecl_jvirt_barray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint)
             0x0) {
           p_Var4[0x26] = (code)0x0;
-          (**(code **)(p_Var4 + 0x40))(param_1,p_Var4 + 0x30);
+          (**(code **)(p_Var4 + 0x40))(cinfo,p_Var4 + 0x30);
         }
       }
       pjVar2[1].request_virt_barray =
@@ -811,7 +811,7 @@ void __cdecl self_destruct(jpeg_common_struct *param_1)
     while (puVar5 != (undefined8 *)0x0) {
       puVar6 = (undefined8 *)*puVar5;
       uVar1 = puVar5[2] + 0x18 + puVar5[1];
-      jpeg_free_large(param_1,puVar5,uVar1);
+      jpeg_free_large(cinfo,puVar5,uVar1);
       *(int *)&pjVar2[1].realize_virt_arrays = *(int *)&pjVar2[1].realize_virt_arrays - (int)uVar1;
       puVar5 = puVar6;
     }
@@ -820,36 +820,36 @@ void __cdecl self_destruct(jpeg_common_struct *param_1)
     while (puVar5 != (undefined8 *)0x0) {
       puVar6 = (undefined8 *)*puVar5;
       uVar1 = puVar5[2] + 0x18 + puVar5[1];
-      jpeg_free_small(param_1,puVar5,uVar1);
+      jpeg_free_small(cinfo,puVar5,uVar1);
       *(int *)&pjVar2[1].realize_virt_arrays = *(int *)&pjVar2[1].realize_virt_arrays - (int)uVar1;
       puVar5 = puVar6;
     }
     lVar8 = lVar8 + -8;
     uVar7 = uVar7 - 1;
   } while (-1 < (int)uVar7);
-  jpeg_free_small(param_1,param_1->mem,0x98);
-  param_1->mem = (jpeg_memory_mgr *)0x0;
-  jpeg_mem_term(param_1);
+  jpeg_free_small(cinfo,cinfo->mem,0x98);
+  cinfo->mem = (jpeg_memory_mgr *)0x0;
+  jpeg_mem_term(cinfo);
   return;
 }
 
 
 // 143860820  jinit_memory_mgr  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemmgr.c:1031)
 
-void __cdecl jinit_memory_mgr(jpeg_common_struct *param_1)
+void __cdecl jinit_memory_mgr(jpeg_common_struct *cinfo)
 
 {
   long lVar1;
   jpeg_memory_mgr *pjVar2;
   
-  param_1->mem = (jpeg_memory_mgr *)0x0;
-  lVar1 = jpeg_mem_init(param_1);
-  pjVar2 = jpeg_get_small(param_1,0x98);
+  cinfo->mem = (jpeg_memory_mgr *)0x0;
+  lVar1 = jpeg_mem_init(cinfo);
+  pjVar2 = jpeg_get_small(cinfo,0x98);
   if (pjVar2 == (jpeg_memory_mgr *)0x0) {
-    jpeg_mem_term(param_1);
-    param_1->err->msg_code = 0x36;
-    (param_1->err->msg_parm).i[0] = 0;
-    (*param_1->err->error_exit)(param_1);
+    jpeg_mem_term(cinfo);
+    cinfo->err->msg_code = 0x36;
+    (cinfo->err->msg_parm).i[0] = 0;
+    (*cinfo->err->error_exit)(cinfo);
   }
   pjVar2->max_memory_to_use = lVar1;
   pjVar2->alloc_small = alloc_small;
@@ -876,7 +876,7 @@ void __cdecl jinit_memory_mgr(jpeg_common_struct *param_1)
        (_func___cdecl_jvirt_barray_control_ptr_jpeg_common_struct_ptr_int_uchar_uint_uint_uint *)0x0
   ;
   *(undefined4 *)&pjVar2[1].realize_virt_arrays = 0x98;
-  param_1->mem = pjVar2;
+  cinfo->mem = pjVar2;
   return;
 }
 

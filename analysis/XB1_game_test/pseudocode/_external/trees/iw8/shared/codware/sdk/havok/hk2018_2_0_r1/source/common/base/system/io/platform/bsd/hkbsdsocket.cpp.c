@@ -60,13 +60,13 @@ void __cdecl hkBsdNetworkQuit(void)
 
 // 142C174C0  hkBsdSocket  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/bsd/hkbsdsocket.cpp:77)
 
-hkBsdSocket * __thiscall hkBsdSocket::hkBsdSocket(hkBsdSocket *this,ulong64 param_1)
+hkBsdSocket * __thiscall hkBsdSocket::hkBsdSocket(hkBsdSocket *this,ulong64 s)
 
 {
   hkSocket::hkSocket((hkSocket *)this);
-  this->m_socket = param_1;
+  this->m_socket = s;
   this->_padding_ = (longlong)vftable;
-  if (param_1 == 0xffffffffffffffff) {
+  if (s == 0xffffffffffffffff) {
     createSocket(this);
   }
   return this;
@@ -134,12 +134,12 @@ void __thiscall hkBsdSocket::~hkBsdSocket(hkBsdSocket *this)
 
 // 142C18900  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/bsd/hkbsdsocket.cpp:170)
 
-int __thiscall hkBsdSocket::read(hkBsdSocket *this,void *param_1,int param_2)
+int __thiscall hkBsdSocket::read(hkBsdSocket *this,void *buf,int nbytes)
 
 {
   int iVar1;
   
-  if ((this->m_socket != 0xffffffffffffffff) && (0 < param_2)) {
+  if ((this->m_socket != 0xffffffffffffffff) && (0 < nbytes)) {
     iVar1 = Ordinal_16();
     if (0 < iVar1) {
       return iVar1;
@@ -155,12 +155,12 @@ int __thiscall hkBsdSocket::read(hkBsdSocket *this,void *param_1,int param_2)
 
 // 142C18B00  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/bsd/hkbsdsocket.cpp:198)
 
-int __thiscall hkBsdSocket::write(hkBsdSocket *this,void *param_1,int param_2)
+int __thiscall hkBsdSocket::write(hkBsdSocket *this,void *buf,int nbytes)
 
 {
   int iVar1;
   
-  if ((this->m_socket != 0xffffffffffffffff) && (0 < param_2)) {
+  if ((this->m_socket != 0xffffffffffffffff) && (0 < nbytes)) {
     iVar1 = Ordinal_19();
     if (0 < iVar1) {
       return iVar1;
@@ -176,14 +176,14 @@ int __thiscall hkBsdSocket::write(hkBsdSocket *this,void *param_1,int param_2)
 
 // 142C18400  hkIsDigit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/bsd/hkbsdsocket.cpp:239)
 
-hkBool __cdecl hkIsDigit(int param_1)
+hkBool __cdecl hkIsDigit(int c)
 
 {
   undefined4 in_register_0000000c;
   int in_EDX;
   
-  *(bool *)CONCAT44(in_register_0000000c,param_1) = in_EDX - 0x30U < 10;
-  return (hkBool)(char)param_1;
+  *(bool *)CONCAT44(in_register_0000000c,c) = in_EDX - 0x30U < 10;
+  return (hkBool)(char)c;
 }
 
 
@@ -192,7 +192,7 @@ hkBool __cdecl hkIsDigit(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkBsdSocket::connect(hkBsdSocket *this,char *param_1,int param_2)
+hkResult __thiscall hkBsdSocket::connect(hkBsdSocket *this,char *servername,int portNumber)
 
 {
   hkBool hVar1;
@@ -237,13 +237,13 @@ hkResult __thiscall hkBsdSocket::connect(hkBsdSocket *this,char *param_1,int par
     local_d8.m_string._padding_._0_4_ = 1;
     local_d8.m_string.m_storage.m_storage.m_storage[0] = '\0';
     hkStringBuf::printf(&local_d8,"%d");
-    iVar2 = getaddrinfo(CONCAT44(in_register_00000084,param_2),local_d8.m_string._padding_,
+    iVar2 = getaddrinfo(CONCAT44(in_register_00000084,portNumber),local_d8.m_string._padding_,
                         &local_118,&local_120);
     if (iVar2 != 0) {
-      param_1[0] = '\0';
-      param_1[1] = '\x02';
-      param_1[2] = '\x04';
-      param_1[3] = -0x80;
+      servername[0] = '\0';
+      servername[1] = '\x02';
+      servername[2] = '\x04';
+      servername[3] = -0x80;
       local_d8.m_string._padding_._0_4_ = 0;
       if (-1 < (int)local_d8.m_string._padding_._4_4_) {
         hkMemoryAllocator::bufFree2
@@ -285,25 +285,25 @@ LAB_142c17b51:
         goto LAB_142c17ba1;
       }
     }
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
+    servername[0] = '\0';
+    servername[1] = '\0';
+    servername[2] = '\0';
+    servername[3] = '\0';
   }
   else {
-    iVar2 = inet_pton(2,CONCAT44(in_register_00000084,param_2),&local_120);
+    iVar2 = inet_pton(2,CONCAT44(in_register_00000084,portNumber),&local_120);
     if (iVar2 == 1) {
       local_e4[0] = local_120;
       goto LAB_142c17b51;
     }
 LAB_142c17ba1:
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
+    servername[0] = '\0';
+    servername[1] = '\x02';
+    servername[2] = '\x04';
+    servername[3] = -0x80;
   }
 LAB_142c17bdf:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)servername;
 }
 
 
@@ -313,7 +313,7 @@ LAB_142c17bdf:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkBsdSocket::connect(hkBsdSocket *this,hkInetAddr param_1)
+hkResult __thiscall hkBsdSocket::connect(hkBsdSocket *this,hkInetAddr remoteAddr)
 
 {
   int iVar1;
@@ -353,13 +353,13 @@ hkResult __thiscall hkBsdSocket::connect(hkBsdSocket *this,hkInetAddr param_1)
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
       }
       (**(code **)(this->_padding_ + 0x20))(this);
-      *(undefined4 *)param_1 = 0x80040200;
+      *(undefined4 *)remoteAddr = 0x80040200;
       goto LAB_142c17d8f;
     }
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)remoteAddr = 0;
 LAB_142c17d8f:
-  return (hkResult)param_1.m_ipAddress;
+  return (hkResult)remoteAddr.m_ipAddress;
 }
 
 
@@ -369,7 +369,7 @@ LAB_142c17d8f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkBsdSocket::listen(hkBsdSocket *this,int param_1)
+hkResult __thiscall hkBsdSocket::listen(hkBsdSocket *this,int port)
 
 {
   hkResult hVar1;
@@ -394,7 +394,7 @@ hkResult __thiscall hkBsdSocket::listen(hkBsdSocket *this,int param_1)
   undefined1 local_a8 [128];
   ulonglong local_28;
   
-  puVar4 = (undefined4 *)CONCAT44(in_register_00000014,param_1);
+  puVar4 = (undefined4 *)CONCAT44(in_register_00000014,port);
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
   local_118[0] = in_R8W;
   hVar1 = createSocket(this);
@@ -446,7 +446,7 @@ hkResult __thiscall hkBsdSocket::listen(hkBsdSocket *this,int param_1)
       }
     }
   }
-  return (hkResult)param_1;
+  return (hkResult)port;
 }
 
 
@@ -456,7 +456,7 @@ hkResult __thiscall hkBsdSocket::listen(hkBsdSocket *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkBsdSocket::getAddress(hkBsdSocket *this,hkStringBuf *param_1,int *param_2)
+void __thiscall hkBsdSocket::getAddress(hkBsdSocket *this,hkStringBuf *hostOut,int *portOut)
 
 {
   ushort uVar1;
@@ -468,12 +468,12 @@ void __thiscall hkBsdSocket::getAddress(hkBsdSocket *this,hkStringBuf *param_1,i
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  (*hkSocket::s_platformGetAddressString)(param_1);
+  (*hkSocket::s_platformGetAddressString)(hostOut);
   local_28[0] = 0x10;
   iVar2 = Ordinal_6(this->m_socket,local_20,local_28);
   if (iVar2 != -1) {
     uVar1 = Ordinal_15(local_1e);
-    *param_2 = (uint)uVar1;
+    *portOut = (uint)uVar1;
   }
   return;
 }
@@ -545,17 +545,17 @@ bool __thiscall hkBsdSocket::canRead(hkBsdSocket *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkSocket * __thiscall hkBsdSocket::pollForNewClient(hkBsdSocket *this,hkInetAddr *param_1)
+hkSocket * __thiscall hkBsdSocket::pollForNewClient(hkBsdSocket *this,hkInetAddr *remoteAddr)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   int iVar3;
-  ulong64 uVar4;
-  longlong lVar5;
-  Message *pMVar6;
-  hkMemoryRouter *phVar7;
-  hkBsdSocket *phVar8;
+  ulong64 s;
+  longlong lVar4;
+  Message *pMVar5;
+  hkMemoryRouter *phVar6;
+  hkBsdSocket *phVar7;
   undefined1 auStack_528 [32];
   undefined8 *local_508;
   undefined8 local_500;
@@ -584,46 +584,46 @@ hkSocket * __thiscall hkBsdSocket::pollForNewClient(hkBsdSocket *this,hkInetAddr
     iVar3 = Ordinal_18((int)local_490 + 1,local_498,0,local_288);
     if ((0 < iVar3) && (iVar3 = __WSAFDIsSet(this->m_socket,local_498), iVar3 != 0)) {
       local_4f4 = 0x10;
-      uVar4 = Ordinal_1(this->m_socket,local_4b0,&local_4f4);
-      if (param_1 != (hkInetAddr *)0x0) {
-        param_1->m_ipAddress = local_4ac[0];
+      s = Ordinal_1(this->m_socket,local_4b0,&local_4f4);
+      if (remoteAddr != (hkInetAddr *)0x0) {
+        remoteAddr->m_ipAddress = local_4ac[0];
         uVar1 = Ordinal_15(local_4ae);
-        param_1->m_port = uVar1;
+        remoteAddr->m_port = uVar1;
       }
-      lVar5 = inet_ntop(2,local_4ac,local_78);
-      if (lVar5 != 0) {
+      lVar4 = inet_ntop(2,local_4ac,local_78);
+      if (lVar4 != 0) {
         uVar2 = Ordinal_15(local_4ae);
         local_4f8 = CONCAT22(local_4f8._2_2_,uVar2);
         if (2 < (byte)::s_debugLog._padding_) {
           hkLog::Message::Message(&local_4e8,(Origin *)&::s_debugLog,Info);
           local_508 = (undefined8 *)&local_4f8;
           local_500 = 0;
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_4e8,"Socket got connection from [{}:{}]",
                               (VarArgsTypeArray<0> *)
                               &hkVarArgs::Detail::VarArgsTypesOf<void,char_[65],unsigned_short>::
                                typesArray);
-          pMVar6->m_locFilename = "System\\Io\\Platform\\Bsd\\hkBsdSocket.cpp";
-          pMVar6->m_locLine = 0x1ff;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locFilename = "System\\Io\\Platform\\Bsd\\hkBsdSocket.cpp";
+          pMVar5->m_locLine = 0x1ff;
+          pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_4e8);
         }
       }
-      if (uVar4 != 0xffffffffffffffff) {
+      if (s != 0xffffffffffffffff) {
         local_4f8 = 1;
         local_508 = (undefined8 *)CONCAT44(local_508._4_4_,4);
-        Ordinal_21(uVar4,6,1,&local_4f8);
-        phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar7 == (hkMemoryRouter *)0x0) {
-          phVar7 = hkMemoryRouter::s_fallbackRouter;
+        Ordinal_21(s,6,1,&local_4f8);
+        phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar6 == (hkMemoryRouter *)0x0) {
+          phVar6 = hkMemoryRouter::s_fallbackRouter;
         }
-        phVar8 = (hkBsdSocket *)(**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x60);
-        if (phVar8 == (hkBsdSocket *)0x0) {
+        phVar7 = (hkBsdSocket *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x60);
+        if (phVar7 == (hkBsdSocket *)0x0) {
           return (hkSocket *)0x0;
         }
-        phVar8 = hkBsdSocket(phVar8,uVar4);
-        return (hkSocket *)phVar8;
+        phVar7 = hkBsdSocket(phVar7,s);
+        return (hkSocket *)phVar7;
       }
     }
   }
@@ -633,7 +633,7 @@ hkSocket * __thiscall hkBsdSocket::pollForNewClient(hkBsdSocket *this,hkInetAddr
 
 // 142C18AB0  setBlocking  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/bsd/hkbsdsocket.cpp:547)
 
-hkResult __thiscall hkBsdSocket::setBlocking(hkBsdSocket *this,hkBool param_1)
+hkResult __thiscall hkBsdSocket::setBlocking(hkBsdSocket *this,hkBool blocking)
 
 {
   int iVar1;
@@ -643,8 +643,8 @@ hkResult __thiscall hkBsdSocket::setBlocking(hkBsdSocket *this,hkBool param_1)
   
   local_res18[0] = (uint)(in_R8B == '\0');
   iVar1 = Ordinal_10(this->m_socket,0x8004667e,local_res18);
-  *(uint *)CONCAT71(in_register_00000011,param_1.m_bool) = -(uint)(iVar1 != 0) & 0x80040200;
-  return (hkResult)(int)(uint *)CONCAT71(in_register_00000011,param_1.m_bool);
+  *(uint *)CONCAT71(in_register_00000011,blocking.m_bool) = -(uint)(iVar1 != 0) & 0x80040200;
+  return (hkResult)(int)(uint *)CONCAT71(in_register_00000011,blocking.m_bool);
 }
 
 
@@ -666,35 +666,35 @@ void __cdecl
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkBsdGetAddressString(hkStringBuf *param_1)
+void __cdecl hkBsdGetAddressString(hkStringBuf *addrString)
 
 {
   undefined8 *puVar1;
   undefined4 *puVar2;
   int iVar3;
   longlong lVar4;
-  char *pcVar5;
+  char *s;
   undefined1 auStack_148 [32];
   hkStringBuf local_128;
   char local_98 [128];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  hkStringBuf::operator=(param_1,"unknown");
+  hkStringBuf::operator=(addrString,"unknown");
   iVar3 = Ordinal_57(local_98,0x80);
   if (-1 < iVar3) {
-    hkStringBuf::operator=(param_1,local_98);
+    hkStringBuf::operator=(addrString,local_98);
     hkStringBuf::hkStringBuf(&local_128,local_98);
     lVar4 = Ordinal_52(local_128.m_string._padding_);
     if (lVar4 != 0) {
       puVar1 = *(undefined8 **)(lVar4 + 0x18);
       puVar2 = (undefined4 *)*puVar1;
       while (puVar2 != (undefined4 *)0x0) {
-        pcVar5 = (char *)Ordinal_12(*puVar2);
+        s = (char *)Ordinal_12(*puVar2);
         puVar1 = puVar1 + 1;
-        hkStringBuf::operator+=(param_1," [");
-        hkStringBuf::operator+=(param_1,pcVar5);
-        hkStringBuf::operator+=(param_1,"]");
+        hkStringBuf::operator+=(addrString," [");
+        hkStringBuf::operator+=(addrString,s);
+        hkStringBuf::operator+=(addrString,"]");
         puVar2 = (undefined4 *)*puVar1;
       }
     }
@@ -715,7 +715,7 @@ void __cdecl hkBsdGetAddressString(hkStringBuf *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkBsdSocket::createDatagramSocket(hkBsdSocket *this,int param_1,int param_2)
+hkResult __thiscall hkBsdSocket::createDatagramSocket(hkBsdSocket *this,int port,int listenAddress)
 
 {
   int iVar1;
@@ -736,7 +736,7 @@ hkResult __thiscall hkBsdSocket::createDatagramSocket(hkBsdSocket *this,int para
   this->m_socket = uVar2;
   if (uVar2 != 0xffffffffffffffff) {
     local_48 = 2;
-    local_46 = Ordinal_9(param_2 & 0xffff);
+    local_46 = Ordinal_9(listenAddress & 0xffff);
     local_58 = 1;
     local_68 = 4;
     iVar1 = Ordinal_21(this->m_socket,0xffff,0x20,&local_58);
@@ -747,14 +747,14 @@ hkResult __thiscall hkBsdSocket::createDatagramSocket(hkBsdSocket *this,int para
       (**(code **)(this->_padding_ + 0xa0))(this,local_50,0);
       iVar1 = Ordinal_2(this->m_socket,&local_48,0x10);
       if (iVar1 != -1) {
-        *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-        return (hkResult)param_1;
+        *(undefined4 *)CONCAT44(in_register_00000014,port) = 0;
+        return (hkResult)port;
       }
       (**(code **)(this->_padding_ + 0x20))(this);
     }
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,port) = 0x80040200;
+  return (hkResult)port;
 }
 
 
@@ -763,7 +763,7 @@ hkResult __thiscall hkBsdSocket::createDatagramSocket(hkBsdSocket *this,int para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkBsdSocket::sendTo(hkBsdSocket *this,void *param_1,int param_2,hkInetAddr *param_3)
+int __thiscall hkBsdSocket::sendTo(hkBsdSocket *this,void *buf,int nbytes,hkInetAddr *toAddress)
 
 {
   int iVar1;
@@ -778,11 +778,11 @@ int __thiscall hkBsdSocket::sendTo(hkBsdSocket *this,void *param_1,int param_2,h
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
   hkString::memSet(&local_48,0,0x10);
   local_48 = 2;
-  local_46 = Ordinal_9(param_3->m_port);
-  local_44 = param_3->m_ipAddress;
+  local_46 = Ordinal_9(toAddress->m_port);
+  local_44 = toAddress->m_ipAddress;
   local_58 = &local_48;
   local_50 = 0x10;
-  iVar1 = Ordinal_20(this->m_socket,param_1,param_2,0);
+  iVar1 = Ordinal_20(this->m_socket,buf,nbytes,0);
   return iVar1;
 }
 
@@ -793,7 +793,7 @@ int __thiscall hkBsdSocket::sendTo(hkBsdSocket *this,void *param_1,int param_2,h
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-hkBsdSocket::receiveFrom(hkBsdSocket *this,void *param_1,int param_2,hkInetAddr *param_3)
+hkBsdSocket::receiveFrom(hkBsdSocket *this,void *buf,int nbytes,hkInetAddr *fromAddress)
 
 {
   ushort uVar1;
@@ -811,10 +811,10 @@ hkBsdSocket::receiveFrom(hkBsdSocket *this,void *param_1,int param_2,hkInetAddr 
   local_40 = local_38;
   local_48 = local_30;
   local_38[0] = 0x10;
-  iVar2 = Ordinal_17(this->m_socket,param_1,param_2,0);
-  param_3->m_ipAddress = local_2c;
+  iVar2 = Ordinal_17(this->m_socket,buf,nbytes,0);
+  fromAddress->m_ipAddress = local_2c;
   uVar1 = Ordinal_15(local_2e);
-  param_3->m_port = uVar1;
+  fromAddress->m_port = uVar1;
   return iVar2;
 }
 
@@ -858,7 +858,7 @@ int __thiscall hkBsdSocket::getLastError(hkBsdSocket *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkBsdSocket::bind(hkBsdSocket *this,int param_1)
+hkResult __thiscall hkBsdSocket::bind(hkBsdSocket *this,int port)
 
 {
   int iVar1;
@@ -916,12 +916,12 @@ hkResult __thiscall hkBsdSocket::bind(hkBsdSocket *this,int param_1)
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_68);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
+    *(undefined4 *)CONCAT44(in_register_00000014,port) = 0x80040200;
   }
   else {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
+    *(undefined4 *)CONCAT44(in_register_00000014,port) = 0;
   }
-  return (hkResult)param_1;
+  return (hkResult)port;
 }
 
 
@@ -930,7 +930,7 @@ hkResult __thiscall hkBsdSocket::bind(hkBsdSocket *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkBsdSocket::getInetAddr(hkBsdSocket *this,hkInetAddr *param_1)
+hkResult __thiscall hkBsdSocket::getInetAddr(hkBsdSocket *this,hkInetAddr *inetAddr)
 
 {
   undefined2 uVar1;
@@ -947,15 +947,15 @@ hkResult __thiscall hkBsdSocket::getInetAddr(hkBsdSocket *this,hkInetAddr *param
   local_28[0] = 0x10;
   iVar2 = Ordinal_6(this->m_socket,local_20,local_28);
   if (iVar2 == -1) {
-    param_1->m_ipAddress = -0x7ffbfe00;
+    inetAddr->m_ipAddress = -0x7ffbfe00;
   }
   else {
     *in_R8 = local_1c;
     uVar1 = Ordinal_15(local_1e);
     *(undefined2 *)(in_R8 + 1) = uVar1;
-    param_1->m_ipAddress = 0;
+    inetAddr->m_ipAddress = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)inetAddr;
 }
 
 

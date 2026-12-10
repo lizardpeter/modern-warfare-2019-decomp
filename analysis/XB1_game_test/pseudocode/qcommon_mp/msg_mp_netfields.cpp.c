@@ -4,36 +4,36 @@
 
 /* WARNING: Enum "NetFieldList_ID": Some values do not have unique names */
 
-NetFieldList * __cdecl MSG_GetNetFieldList(char *param_1,NetFieldList_ID param_2)
+NetFieldList * __cdecl MSG_GetNetFieldList(char *gameType,NetFieldList_ID listID)
 
 {
   int iVar1;
   NetFieldList *pNVar2;
   
-  iVar1 = I_strcmp(param_1,"br");
+  iVar1 = I_strcmp(gameType,"br");
   if (iVar1 != 0) {
-    iVar1 = I_strcmp(param_1,"brtdm");
+    iVar1 = I_strcmp(gameType,"brtdm");
     if (iVar1 != 0) {
-      pNVar2 = MSG_GetNetFieldListForListSet(NetFieldListSet_ID_default,param_2);
+      pNVar2 = MSG_GetNetFieldListForListSet(NetFieldListSet_ID_default,listID);
       return pNVar2;
     }
   }
-  pNVar2 = MSG_GetNetFieldListForListSet(NetFieldListSet_ID_br,param_2);
+  pNVar2 = MSG_GetNetFieldListForListSet(NetFieldListSet_ID_br,listID);
   return pNVar2;
 }
 
 
 // 141432140  MSG_GetNetFieldListsNameForGameType  (qcommon_mp/msg_mp_netfields.cpp:24)
 
-char * __cdecl MSG_GetNetFieldListsNameForGameType(char *param_1)
+char * __cdecl MSG_GetNetFieldListsNameForGameType(char *gameType)
 
 {
   int iVar1;
   char *pcVar2;
   
-  iVar1 = I_strcmp(param_1,"br");
+  iVar1 = I_strcmp(gameType,"br");
   if (iVar1 != 0) {
-    iVar1 = I_strcmp(param_1,"brtdm");
+    iVar1 = I_strcmp(gameType,"brtdm");
     if (iVar1 != 0) {
       pcVar2 = MSG_GetNetFieldListsNameForListSet(NetFieldListSet_ID_default);
       return pcVar2;

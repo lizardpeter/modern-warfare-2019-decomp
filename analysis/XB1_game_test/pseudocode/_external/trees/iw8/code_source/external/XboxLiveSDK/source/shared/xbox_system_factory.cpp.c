@@ -98,7 +98,7 @@ xbox::services::system::xbox_system_factory::get_factory
 
 void __cdecl
 xbox::services::system::xbox_system_factory::set_factory
-          (shared_ptr<xbox::services::system::xbox_system_factory> *param_1)
+          (shared_ptr<xbox::services::system::xbox_system_factory> *factory)
 
 {
   int *piVar1;
@@ -117,14 +117,14 @@ xbox::services::system::xbox_system_factory::set_factory
     std::_Throw_C_error(iVar6);
   }
   uVar7 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&factory->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&factory->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar7 = *(undefined8 *)&param_1->field_0x8;
+    uVar7 = *(undefined8 *)&factory->field_0x8;
   }
-  *(undefined8 *)(local_20._0_8_ + 0x530) = *(undefined8 *)param_1;
+  *(undefined8 *)(local_20._0_8_ + 0x530) = *(undefined8 *)factory;
   plVar3 = *(longlong **)(local_20._0_8_ + 0x538);
   *(undefined8 *)(local_20._0_8_ + 0x538) = uVar7;
   if (plVar3 != (longlong *)0x0) {
@@ -167,7 +167,7 @@ xbox::services::system::xbox_system_factory::set_factory
       }
     }
   }
-  plVar3 = *(longlong **)&param_1->field_0x8;
+  plVar3 = *(longlong **)&factory->field_0x8;
   if (plVar3 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar3 + 1;
@@ -536,31 +536,31 @@ xbox::services::system::xbox_system_factory::create_multiplayer_subscription
 
 // 143226980  uri  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/base_uri.h:252)
 
-uri * __thiscall web::uri::uri(uri *this,uri *param_1)
+uri * __thiscall web::uri::uri(uri *this,uri *other)
 
 {
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_uri,&param_1->m_uri);
+            (&this->m_uri,&other->m_uri);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_components).m_scheme,&(param_1->m_components).m_scheme);
+            (&(this->m_components).m_scheme,&(other->m_components).m_scheme);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_components).m_host,&(param_1->m_components).m_host);
+            (&(this->m_components).m_host,&(other->m_components).m_host);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_components).m_user_info,&(param_1->m_components).m_user_info);
+            (&(this->m_components).m_user_info,&(other->m_components).m_user_info);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_components).m_path,&(param_1->m_components).m_path);
+            (&(this->m_components).m_path,&(other->m_components).m_path);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_components).m_query,&(param_1->m_components).m_query);
+            (&(this->m_components).m_query,&(other->m_components).m_query);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_components).m_fragment,&(param_1->m_components).m_fragment);
-  (this->m_components).m_port = (param_1->m_components).m_port;
+            (&(this->m_components).m_fragment,&(other->m_components).m_fragment);
+  (this->m_components).m_port = (other->m_components).m_port;
   return this;
 }
 
@@ -591,8 +591,8 @@ char * __thiscall std::bad_function_call::what(bad_function_call *this)
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::multiplayer::multiplayer_subscription,xbox::services::multiplayer::multiplayer_subscription>
-          (shared_ptr<xbox::services::multiplayer::multiplayer_subscription> *param_1,
-          multiplayer_subscription *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::multiplayer::multiplayer_subscription> *__formal,
+          multiplayer_subscription *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -604,8 +604,8 @@ _Enable_shared_from_this1<xbox::services::multiplayer::multiplayer_subscription,
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::xbox_http_client_impl,xbox::services::xbox_http_client_impl>
-          (shared_ptr<xbox::services::xbox_http_client_impl> *param_1,xbox_http_client_impl *param_2
-          ,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::xbox_http_client_impl> *__formal,
+          xbox_http_client_impl *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -617,8 +617,8 @@ _Enable_shared_from_this1<xbox::services::xbox_http_client_impl,xbox::services::
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::system::xbox_system_factory,xbox::services::system::xbox_system_factory>
-          (shared_ptr<xbox::services::system::xbox_system_factory> *param_1,
-          xbox_system_factory *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::system::xbox_system_factory> *__formal,
+          xbox_system_factory *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -629,7 +629,7 @@ _Enable_shared_from_this1<xbox::services::system::xbox_system_factory,xbox::serv
 
 void __cdecl
 std::_Enable_shared_from_this<xbox::services::http_call_impl,xbox::services::http_call_impl>
-          (shared_ptr<xbox::services::http_call_impl> *param_1,http_call_impl *param_2)
+          (shared_ptr<xbox::services::http_call_impl> *_This,http_call_impl *_Ptr)
 
 {
   int *piVar1;
@@ -638,24 +638,24 @@ std::_Enable_shared_from_this<xbox::services::http_call_impl,xbox::services::htt
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (http_call_impl *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (http_call_impl *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -694,8 +694,8 @@ std::_Enable_shared_from_this<xbox::services::http_call_impl,xbox::services::htt
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::multiplayer::multiplayer_subscription,xbox::services::multiplayer::multiplayer_subscription>
-          (shared_ptr<xbox::services::multiplayer::multiplayer_subscription> *param_1,
-          multiplayer_subscription *param_2)
+          (shared_ptr<xbox::services::multiplayer::multiplayer_subscription> *_This,
+          multiplayer_subscription *_Ptr)
 
 {
   return;
@@ -707,8 +707,7 @@ _Enable_shared_from_this<xbox::services::multiplayer::multiplayer_subscription,x
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::xbox_http_client_impl,xbox::services::xbox_http_client_impl>
-          (shared_ptr<xbox::services::xbox_http_client_impl> *param_1,xbox_http_client_impl *param_2
-          )
+          (shared_ptr<xbox::services::xbox_http_client_impl> *_This,xbox_http_client_impl *_Ptr)
 
 {
   return;
@@ -720,8 +719,7 @@ _Enable_shared_from_this<xbox::services::xbox_http_client_impl,xbox::services::x
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::system::xbox_system_factory,xbox::services::system::xbox_system_factory>
-          (shared_ptr<xbox::services::system::xbox_system_factory> *param_1,
-          xbox_system_factory *param_2)
+          (shared_ptr<xbox::services::system::xbox_system_factory> *_This,xbox_system_factory *_Ptr)
 
 {
   return;
@@ -733,8 +731,7 @@ _Enable_shared_from_this<xbox::services::system::xbox_system_factory,xbox::servi
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::xbox_web_socket_client,xbox::services::xbox_web_socket_client>
-          (shared_ptr<xbox::services::xbox_web_socket_client> *param_1,
-          xbox_web_socket_client *param_2)
+          (shared_ptr<xbox::services::xbox_web_socket_client> *_This,xbox_web_socket_client *_Ptr)
 
 {
   int *piVar1;
@@ -743,24 +740,24 @@ _Enable_shared_from_this<xbox::services::xbox_web_socket_client,xbox::services::
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (xbox_web_socket_client *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (xbox_web_socket_client *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -853,10 +850,10 @@ std::shared_ptr<web::http::oauth2::experimental::oauth2_config>::
 
 bool __cdecl
 std::operator==<xbox::services::system::xbox_system_factory>
-          (shared_ptr<xbox::services::system::xbox_system_factory> *param_1,void *param_2)
+          (shared_ptr<xbox::services::system::xbox_system_factory> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -1092,7 +1089,7 @@ make_shared<xbox::services::xbox_http_client_impl,web::uri_const_&,web::http::cl
   longlong lVar2;
   undefined8 *puVar3;
   undefined8 *puVar4;
-  uri *puVar5;
+  uri *base_uri;
   http_client_config local_2a0;
   uri local_118;
   
@@ -1141,9 +1138,9 @@ make_shared<xbox::services::xbox_http_client_impl,web::uri_const_&,web::http::cl
       local_2a0.m_set_user_nativehandle_options._56_8_ =
            (**(code **)*puVar3)(puVar3,&local_2a0.m_set_user_nativehandle_options);
     }
-    puVar5 = web::uri::uri(&local_118,param_1);
+    base_uri = web::uri::uri(&local_118,param_1);
     xbox::services::xbox_http_client_impl::xbox_http_client_impl
-              ((xbox_http_client_impl *)(puVar4 + 2),puVar5,&local_2a0);
+              ((xbox_http_client_impl *)(puVar4 + 2),base_uri,&local_2a0);
   }
   *(undefined8 **)__return_storage_ptr__ = puVar4 + 2;
   *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar4;
@@ -1154,13 +1151,13 @@ make_shared<xbox::services::xbox_http_client_impl,web::uri_const_&,web::http::cl
 // 143226910  bad_function_call  (line unknown)
 
 bad_function_call * __thiscall
-std::bad_function_call::bad_function_call(bad_function_call *this,bad_function_call *param_1)
+std::bad_function_call::bad_function_call(bad_function_call *this,bad_function_call *__that)
 
 {
   *(undefined ***)this = exception::vftable;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)(this + 1) = 0;
-  __std_exception_copy(&param_1->field_0x8);
+  __std_exception_copy(&__that->field_0x8);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -1188,8 +1185,8 @@ void __thiscall web::credentials::~credentials(credentials *this)
   longlong *plVar4;
   void *pvVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
   plVar4 = *(longlong **)&(this->m_password).m_buffer._M_Impl.field_0x8;
   if (plVar4 != (longlong *)0x0) {
@@ -1210,21 +1207,21 @@ void __thiscall web::credentials::~credentials(credentials *this)
       }
     }
   }
-  uVar8 = *(ulonglong *)&(this->m_username).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->m_username).field_0x18;
+  if (7 < uVar7) {
     pvVar5 = *(void **)&this->m_username;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar5;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar5 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar5;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->m_username).field_0x18 = 7;
   *(undefined8 *)&(this->m_username).field_0x10 = 0;
@@ -1252,7 +1249,7 @@ void __thiscall web::http::client::http_client_config::~http_client_config(http_
     *(undefined8 *)&(this->m_set_user_nativehandle_options).field_0x38 = 0;
   }
   credentials::~credentials(&(this->m_proxy).m_credentials);
-  uri::~uri(&(this->m_proxy).m_address);
+  web::uri::~uri(&(this->m_proxy).m_address);
   plVar4 = *(longlong **)&(this->m_oauth2).field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
@@ -1282,7 +1279,7 @@ void __thiscall web::web_proxy::~web_proxy(web_proxy *this)
 
 {
   credentials::~credentials(&this->m_credentials);
-  uri::~uri(&this->m_address);
+  web::uri::~uri(&this->m_address);
   return;
 }
 

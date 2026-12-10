@@ -4,20 +4,20 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLobbyErrorCode __cdecl bdAuthHTTPUtility::mapHTTPErrorCode(bdHTTP *param_1)
+bdLobbyErrorCode __cdecl bdAuthHTTPUtility::mapHTTPErrorCode(bdHTTP *http)
 
 {
   int iVar1;
-  uint uVar2;
-  bdLobbyErrorCode bVar3;
+  uint internalErrorCode;
+  bdLobbyErrorCode bVar2;
   
-  iVar1 = (**(code **)(param_1->_padding_ + 0x68))();
-  uVar2 = (**(code **)(param_1->_padding_ + 0x70))(param_1);
+  iVar1 = (**(code **)(http->_padding_ + 0x68))();
+  internalErrorCode = (**(code **)(http->_padding_ + 0x70))(http);
   if (iVar1 < 0x195) {
     if (iVar1 < 0x193) {
       if (iVar1 == 0) {
-        bVar3 = mapBdHTTPInternalErrorCode(BD_AUTH_UNKNOWN_ERROR,uVar2);
-        return bVar3;
+        bVar2 = mapBdHTTPInternalErrorCode(BD_AUTH_UNKNOWN_ERROR,internalErrorCode);
+        return bVar2;
       }
       if (iVar1 == 200) {
         return BD_AUTH_NO_ERROR;
@@ -27,12 +27,12 @@ bdLobbyErrorCode __cdecl bdAuthHTTPUtility::mapHTTPErrorCode(bdHTTP *param_1)
     return BD_AUTH_BAD_REQUEST;
   }
   if (iVar1 == 0x1ad) {
-    bVar3 = mapBdHTTPInternalErrorCode(BD_AUTH_TOO_MANY_REQUESTS,uVar2);
-    return bVar3;
+    bVar2 = mapBdHTTPInternalErrorCode(BD_AUTH_TOO_MANY_REQUESTS,internalErrorCode);
+    return bVar2;
   }
   if (iVar1 == 0x1f7) {
-    bVar3 = mapBdHTTPInternalErrorCode(BD_AUTH_SERVER_UNAVAILABLE_ERROR,uVar2);
-    return bVar3;
+    bVar2 = mapBdHTTPInternalErrorCode(BD_AUTH_SERVER_UNAVAILABLE_ERROR,internalErrorCode);
+    return bVar2;
   }
 LAB_143580857:
   bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdAuthHTTPCommon",
@@ -48,10 +48,10 @@ LAB_143580857:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdLobbyErrorCode __cdecl
-bdAuthHTTPUtility::mapBdHTTPInternalErrorCode(bdLobbyErrorCode param_1,uint param_2)
+bdAuthHTTPUtility::mapBdHTTPInternalErrorCode(bdLobbyErrorCode defaultError,uint internalErrorCode)
 
 {
-  switch(param_2) {
+  switch(internalErrorCode) {
   case 0:
     break;
   case 1:
@@ -72,14 +72,13 @@ bdAuthHTTPUtility::mapBdHTTPInternalErrorCode(bdLobbyErrorCode param_1,uint para
                  ,"bdAuthHTTPUtility::mapBdHTTPInternalErrorCode",0x4d,
                  "Ignoring unknown HTTP internalErrorCode[%d]");
   }
-  return param_1;
+  return defaultError;
 }
 
 
 // 143580420  deobfuscate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdhttpauthcommon.cpp:87)
 
-uint __cdecl
-bdAuthHTTPUtility::deobfuscate(uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+uint __cdecl bdAuthHTTPUtility::deobfuscate(uchar *dest,uchar *source,uchar *xorSource,uint length)
 
 {
   ulonglong uVar1;
@@ -92,49 +91,49 @@ bdAuthHTTPUtility::deobfuscate(uchar *param_1,uchar *param_2,uchar *param_3,uint
   
   uVar5 = 0;
   uVar3 = 0;
-  if (param_4 != 0) {
-    if (0x3f < param_4) {
-      uVar3 = param_4 - 1;
-      if (((param_3 + uVar3 < param_1) || (param_1 + uVar3 < param_3)) &&
-         ((param_2 + uVar3 < param_1 || (param_1 + uVar3 < param_2)))) {
+  if (length != 0) {
+    if (0x3f < length) {
+      uVar3 = length - 1;
+      if (((xorSource + uVar3 < dest) || (dest + uVar3 < xorSource)) &&
+         ((source + uVar3 < dest || (dest + uVar3 < source)))) {
         uVar3 = 0x20;
         do {
-          uVar1 = *(ulonglong *)((longlong)(param_2 + uVar5) + 8);
-          uVar2 = *(ulonglong *)((longlong)(param_3 + uVar5) + 8);
-          *(ulonglong *)(param_1 + uVar5) =
-               *(ulonglong *)(param_2 + uVar5) ^ *(ulonglong *)(param_3 + uVar5);
-          *(ulonglong *)((longlong)(param_1 + uVar5) + 8) = uVar1 ^ uVar2;
+          uVar1 = *(ulonglong *)((longlong)(source + uVar5) + 8);
+          uVar2 = *(ulonglong *)((longlong)(xorSource + uVar5) + 8);
+          *(ulonglong *)(dest + uVar5) =
+               *(ulonglong *)(source + uVar5) ^ *(ulonglong *)(xorSource + uVar5);
+          *(ulonglong *)((longlong)(dest + uVar5) + 8) = uVar1 ^ uVar2;
           uVar4 = uVar3 - 0x10;
           uVar7 = (int)uVar5 + 0x40;
           uVar5 = (ulonglong)uVar7;
-          uVar1 = *(ulonglong *)((longlong)(param_2 + uVar4) + 8);
-          uVar2 = *(ulonglong *)((longlong)(param_3 + uVar4) + 8);
-          *(ulonglong *)(param_1 + uVar4) =
-               *(ulonglong *)(param_2 + uVar4) ^ *(ulonglong *)(param_3 + uVar4);
-          *(ulonglong *)((longlong)(param_1 + uVar4) + 8) = uVar1 ^ uVar2;
-          uVar1 = *(ulonglong *)((longlong)(param_2 + uVar3) + 8);
-          uVar2 = *(ulonglong *)((longlong)(param_3 + uVar3) + 8);
-          *(ulonglong *)(param_1 + uVar3) =
-               *(ulonglong *)(param_2 + uVar3) ^ *(ulonglong *)(param_3 + uVar3);
-          *(ulonglong *)((longlong)(param_1 + uVar3) + 8) = uVar1 ^ uVar2;
+          uVar1 = *(ulonglong *)((longlong)(source + uVar4) + 8);
+          uVar2 = *(ulonglong *)((longlong)(xorSource + uVar4) + 8);
+          *(ulonglong *)(dest + uVar4) =
+               *(ulonglong *)(source + uVar4) ^ *(ulonglong *)(xorSource + uVar4);
+          *(ulonglong *)((longlong)(dest + uVar4) + 8) = uVar1 ^ uVar2;
+          uVar1 = *(ulonglong *)((longlong)(source + uVar3) + 8);
+          uVar2 = *(ulonglong *)((longlong)(xorSource + uVar3) + 8);
+          *(ulonglong *)(dest + uVar3) =
+               *(ulonglong *)(source + uVar3) ^ *(ulonglong *)(xorSource + uVar3);
+          *(ulonglong *)((longlong)(dest + uVar3) + 8) = uVar1 ^ uVar2;
           uVar4 = uVar3 + 0x10;
           uVar3 = uVar3 + 0x40;
-          uVar1 = *(ulonglong *)((longlong)(param_2 + uVar4) + 8);
-          uVar2 = *(ulonglong *)((longlong)(param_3 + uVar4) + 8);
-          *(ulonglong *)(param_1 + uVar4) =
-               *(ulonglong *)(param_2 + uVar4) ^ *(ulonglong *)(param_3 + uVar4);
-          *(ulonglong *)((longlong)(param_1 + uVar4) + 8) = uVar1 ^ uVar2;
-        } while (uVar7 < (param_4 & 0xffffffc0));
+          uVar1 = *(ulonglong *)((longlong)(source + uVar4) + 8);
+          uVar2 = *(ulonglong *)((longlong)(xorSource + uVar4) + 8);
+          *(ulonglong *)(dest + uVar4) =
+               *(ulonglong *)(source + uVar4) ^ *(ulonglong *)(xorSource + uVar4);
+          *(ulonglong *)((longlong)(dest + uVar4) + 8) = uVar1 ^ uVar2;
+        } while (uVar7 < (length & 0xffffffc0));
       }
     }
     uVar3 = (uint)uVar5;
-    if (uVar3 < param_4) {
-      pbVar6 = param_3 + uVar5;
-      uVar5 = (ulonglong)(param_4 - uVar3);
-      uVar3 = uVar3 + (param_4 - uVar3);
+    if (uVar3 < length) {
+      pbVar6 = xorSource + uVar5;
+      uVar5 = (ulonglong)(length - uVar3);
+      uVar3 = uVar3 + (length - uVar3);
       do {
-        pbVar6[(longlong)param_1 - (longlong)param_3] =
-             pbVar6[(longlong)param_2 - (longlong)param_3] ^ *pbVar6;
+        pbVar6[(longlong)dest - (longlong)xorSource] =
+             pbVar6[(longlong)source - (longlong)xorSource] ^ *pbVar6;
         pbVar6 = pbVar6 + 1;
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
@@ -146,13 +145,13 @@ bdAuthHTTPUtility::deobfuscate(uchar *param_1,uchar *param_2,uchar *param_3,uint
 
 // 1435805F0  getStatusCodeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdhttpauthcommon.cpp:97)
 
-char * __cdecl bdAuthHTTPUtility::getStatusCodeString(bdStatus param_1)
+char * __cdecl bdAuthHTTPUtility::getStatusCodeString(bdStatus status)
 
 {
   char *pcVar1;
   
   pcVar1 = "Unknown";
-  switch(param_1) {
+  switch(status) {
   case BD_UNINITIALIZED:
     return "BD_UNINITIALIZED";
   case BD_EMPTY:
@@ -176,13 +175,13 @@ char * __cdecl bdAuthHTTPUtility::getStatusCodeString(bdStatus param_1)
 
 // 143580540  getInternalErrorCodeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdhttpauthcommon.cpp:116)
 
-char * __cdecl bdAuthHTTPUtility::getInternalErrorCodeString(int param_1)
+char * __cdecl bdAuthHTTPUtility::getInternalErrorCodeString(int error)
 
 {
   char *pcVar1;
   
   pcVar1 = "Unknown";
-  switch(param_1) {
+  switch(error) {
   case 0:
     return "BD_HTTP_NO_ERROR";
   case 1:

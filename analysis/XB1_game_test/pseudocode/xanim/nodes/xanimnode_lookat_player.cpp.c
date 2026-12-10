@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -159,11 +159,11 @@ void __cdecl XAnimLookAtPlayer_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimLookAtPlayer_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimLookAtPlayer_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined1 *)param_1 = 0xfe;
-  *(undefined4 *)((longlong)param_1 + 2) = 0xfe00fe;
+  *(undefined1 *)nodeData = 0xfe;
+  *(undefined4 *)((longlong)nodeData + 2) = 0xfe00fe;
   return;
 }
 
@@ -194,7 +194,7 @@ void __cdecl XAnimLookAtPlayer_Init(void *param_1,XAnim_s *param_2,uint param_3)
 
 void __cdecl
 XAnimLookAtPlayer_GetBoneTransform
-          (XAnimLookAtPlayerParams *param_1,ushort param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4
+          (XAnimLookAtPlayerParams *params,ushort boneIndex,tmat33_t<vec3_t> *outAxis,vec3_t *outPos
           )
 
 {
@@ -210,16 +210,16 @@ XAnimLookAtPlayer_GetBoneTransform
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2,
-             (float4 *)&local_48,(float4 *)&local_38);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)boneIndex,(float4 *)&local_48
+             ,(float4 *)&local_38);
   local_60._0_8_ = local_48.m128_u64[0];
   uVar3 = local_60._0_8_;
   local_60._8_8_ = local_48.m128_u64[1];
   auVar4 = vshufps_avx((undefined1  [16])local_38,(undefined1  [16])local_38,0x55);
   auVar2 = vshufps_avx((undefined1  [16])local_38,(undefined1  [16])local_38,0xaa);
-  *(uint *)param_4 = local_38.m128_u32[0];
-  param_4->v[1] = auVar4._0_4_;
-  param_4->v[2] = auVar2._0_4_;
+  *(uint *)outPos = local_38.m128_u32[0];
+  outPos->v[1] = auVar4._0_4_;
+  outPos->v[2] = auVar2._0_4_;
   if ((((local_38.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)auVar4._0_4_ & 0x7f800000) == 0x7f800000)) ||
      (((uint)auVar2._0_4_ & 0x7f800000) == 0x7f800000)) {
@@ -237,14 +237,14 @@ XAnimLookAtPlayer_GetBoneTransform
      ((local_60.v[2] = (float)local_48.m128_u64[1], ((uint)local_60.v[2] & 0x7f800000) != 0x7f800000
       && (local_60.v[3] = (float)((ulonglong)local_48._8_8_ >> 0x20),
          ((uint)local_60.v[3] & 0x7f800000) != 0x7f800000)))) {
-    QuatToAxis(&local_60,param_3);
+    QuatToAxis(&local_60,outAxis);
     auVar4._8_8_ = 0;
     auVar4._0_8_ = *(ulonglong *)&g_activeRefDef->viewOffset;
     fVar1 = (g_activeRefDef->viewOffset).v[2];
     auVar4 = vshufps_avx(auVar4,auVar4,0x55);
-    param_4->v[0] = (float)*(ulonglong *)&g_activeRefDef->viewOffset + param_4->v[0];
-    param_4->v[2] = fVar1 + param_4->v[2];
-    param_4->v[1] = auVar4._0_4_ + param_4->v[1];
+    outPos->v[0] = (float)*(ulonglong *)&g_activeRefDef->viewOffset + outPos->v[0];
+    outPos->v[2] = fVar1 + outPos->v[2];
+    outPos->v[1] = auVar4._0_4_ + outPos->v[1];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -281,8 +281,7 @@ XAnimLookAtPlayer_GetBoneTransform
 
 void __cdecl
 XAnimLookAtPlayer_SetBoneTransform
-          (XAnimLookAtPlayerParams *param_1,ushort param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4
-          )
+          (XAnimLookAtPlayerParams *params,ushort boneIndex,tmat33_t<vec3_t> *inAxis,vec3_t *inPos)
 
 {
   ulonglong uVar1;
@@ -298,7 +297,7 @@ XAnimLookAtPlayer_SetBoneTransform
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  AxisToQuat(param_3,&local_78);
+  AxisToQuat(inAxis,&local_78);
   if ((((((uint)local_78.v[0] & 0x7f800000) != 0x7f800000) &&
        (((uint)local_78.v[1] & 0x7f800000) != 0x7f800000)) &&
       (((uint)local_78.v[2] & 0x7f800000) != 0x7f800000)) &&
@@ -306,10 +305,10 @@ XAnimLookAtPlayer_SetBoneTransform
     uVar1 = *(ulonglong *)&g_activeRefDef->viewOffset;
     auVar6._8_8_ = 0;
     auVar6._0_8_ = uVar1;
-    fVar2 = param_4->v[0] - (float)uVar1;
-    fVar3 = param_4->v[2] - (g_activeRefDef->viewOffset).v[2];
+    fVar2 = inPos->v[0] - (float)uVar1;
+    fVar3 = inPos->v[2] - (g_activeRefDef->viewOffset).v[2];
     auVar6 = vshufps_avx(auVar6,auVar6,0x55);
-    fVar4 = param_4->v[1] - auVar6._0_4_;
+    fVar4 = inPos->v[1] - auVar6._0_4_;
     if (((((uint)fVar2 & 0x7f800000) != 0x7f800000) && (((uint)fVar4 & 0x7f800000) != 0x7f800000))
        && (((uint)fVar3 & 0x7f800000) != 0x7f800000)) {
       auVar5._4_8_ = SUB128(g_activeRefDef->viewOffset,4);
@@ -318,8 +317,8 @@ XAnimLookAtPlayer_SetBoneTransform
       auVar6 = vinsertps_avx(auVar5,ZEXT416((uint)fVar4),0x10);
       vinsertps_avx(auVar6,ZEXT416((uint)fVar3),0x20);
       XAnimSetLocalBoneTransform
-                (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)param_2,
-                 in_stack_ffffffffffffff48,in_stack_ffffffffffffff50,param_1->weightScale);
+                (params->animCalcInfo,params->obj,params->destBuffer,(uint)boneIndex,
+                 in_stack_ffffffffffffff48,in_stack_ffffffffffffff50,params->weightScale);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -363,19 +362,19 @@ XAnimLookAtPlayer_SetBoneTransform
 
 void __cdecl
 XAnimLookAtPlayer_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   undefined1 *puVar1;
   undefined8 uVar2;
   byte bVar3;
-  ushort uVar4;
+  ushort boneIndex;
+  ushort boneIndex_00;
+  undefined8 uVar4;
   ushort uVar5;
-  undefined8 uVar6;
-  ushort uVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
   undefined1 auStack_258 [32];
   int local_238 [2];
   XAnimLookAtPlayerParams local_230;
@@ -396,46 +395,46 @@ XAnimLookAtPlayer_Calc
   tmat33_t<vec3_t> local_b8;
   tmat33_t<vec3_t> local_90;
   ulonglong local_68;
-  undefined1 auVar10 [64];
+  undefined1 auVar8 [64];
   
   local_68 = __security_cookie ^ (ulonglong)auStack_258;
-  bVar3 = *(byte *)param_1;
-  uVar4 = *(ushort *)((longlong)param_1 + 2);
-  uVar5 = *(ushort *)((longlong)param_1 + 4);
-  local_200._0_8_ = param_7;
-  uVar7 = uVar4;
-  _local_1e0 = param_4;
-  local_1c0._0_8_ = param_2;
+  bVar3 = *(byte *)nodeData;
+  boneIndex = *(ushort *)((longlong)nodeData + 2);
+  boneIndex_00 = *(ushort *)((longlong)nodeData + 4);
+  local_200._0_8_ = destBuffer;
+  uVar5 = boneIndex;
+  _local_1e0 = animInfo;
+  local_1c0._0_8_ = animCalcInfo;
   if (bVar3 == 0xfe) {
-    DObjGetBoneIndexInternal(param_3,scr_const.tag_eye,param_1,local_238);
-    uVar7 = *(ushort *)((longlong)param_1 + 2);
+    DObjGetBoneIndexInternal(obj,scr_const.tag_eye,nodeData,local_238);
+    uVar5 = *(ushort *)((longlong)nodeData + 2);
   }
-  if (uVar7 == 0xfe) {
+  if (uVar5 == 0xfe) {
     DObjGetBoneAndModelIndexClient
-              (param_3,scr_const.j_eyeball_le,(ushort *)((longlong)param_1 + 2),local_238);
+              (obj,scr_const.j_eyeball_le,(ushort *)((longlong)nodeData + 2),local_238);
   }
-  if (*(short *)((longlong)param_1 + 4) == 0xfe) {
+  if (*(short *)((longlong)nodeData + 4) == 0xfe) {
     DObjGetBoneAndModelIndexClient
-              (param_3,scr_const.j_eyeball_ri,(ushort *)((longlong)param_1 + 4),local_238);
+              (obj,scr_const.j_eyeball_ri,(ushort *)((longlong)nodeData + 4),local_238);
   }
-  uVar6 = local_1c0._0_8_;
-  if (((1 < (ushort)(uVar4 - 0xfe)) && (1 < (ushort)(uVar5 - 0xfe))) && (bVar3 < 0xfe)) {
+  uVar4 = local_1c0._0_8_;
+  if (((1 < (ushort)(boneIndex - 0xfe)) && (1 < (ushort)(boneIndex_00 - 0xfe))) && (bVar3 < 0xfe)) {
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (&local_128,
                *(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> **)
                 (local_1c0._0_8_ + 0xbec0));
-    puVar1 = &(*(DObjPartBits **)(uVar6 + 0xbec0))->field_0x1c;
+    puVar1 = &(*(DObjPartBits **)(uVar4 + 0xbec0))->field_0x1c;
     *(uint *)puVar1 = *(uint *)puVar1 | 2;
     local_230.animInfo = (XAnimInfo *)_local_1e0;
     local_230.destBuffer = (XAnimCalcBuffer *)local_200._0_8_;
-    local_230.weightScale = param_5;
-    local_230.animCalcInfo = (XAnimCalcAnimInfo *)uVar6;
-    local_230.pNode = param_1;
-    local_230.obj = param_3;
+    local_230.weightScale = weightScale;
+    local_230.animCalcInfo = (XAnimCalcAnimInfo *)uVar4;
+    local_230.pNode = nodeData;
+    local_230.obj = obj;
     XAnimLookAtPlayer_GetBoneTransform(&local_230,(ushort)bVar3,&local_178,&local_200);
-    XAnimLookAtPlayer_GetBoneTransform(&local_230,uVar4,&local_b8,&local_1c0);
-    XAnimLookAtPlayer_GetBoneTransform(&local_230,uVar5,&local_90,&local_188);
+    XAnimLookAtPlayer_GetBoneTransform(&local_230,boneIndex,&local_b8,&local_1c0);
+    XAnimLookAtPlayer_GetBoneTransform(&local_230,boneIndex_00,&local_90,&local_188);
     uVar2 = *(undefined8 *)&g_activeRefDef->viewOffset;
     local_1f0.v[0] = (float)uVar2;
     local_1f0.v[1] = (float)((ulonglong)uVar2 >> 0x20);
@@ -446,34 +445,34 @@ XAnimLookAtPlayer_Calc
     local_1f0._0_8_ = uVar2;
     MatrixVecMultiply(&local_178,(vec3_t *)&local_1e0,&local_1f0);
     vectoangles(&local_1f0,&local_1d0);
-    auVar9._0_12_ = ZEXT812(0);
-    auVar9._12_4_ = 0;
-    auVar10 = ZEXT1664(auVar9);
-    auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(local_1d0.v[0] * 0.0027777778 + 0.5)),1);
-    local_1d0.v[0] = I_fclamp((local_1d0.v[0] * 0.0027777778 - auVar9._0_4_) * 360.0,-25.0,25.0);
-    auVar9 = vroundss_avx(auVar10._0_16_,ZEXT416((uint)(local_1d0.v[1] * 0.0027777778 + 0.5)),1);
-    local_1d0.v[1] = I_fclamp((local_1d0.v[1] * 0.0027777778 - auVar9._0_4_) * 360.0,-65.0,65.0);
+    auVar7._0_12_ = ZEXT812(0);
+    auVar7._12_4_ = 0;
+    auVar8 = ZEXT1664(auVar7);
+    auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(local_1d0.v[0] * 0.0027777778 + 0.5)),1);
+    local_1d0.v[0] = I_fclamp((local_1d0.v[0] * 0.0027777778 - auVar7._0_4_) * 360.0,-25.0,25.0);
+    auVar7 = vroundss_avx(auVar8._0_16_,ZEXT416((uint)(local_1d0.v[1] * 0.0027777778 + 0.5)),1);
+    local_1d0.v[1] = I_fclamp((local_1d0.v[1] * 0.0027777778 - auVar7._0_4_) * 360.0,-65.0,65.0);
     AnglesToAxis(&local_1d0,&local_108);
-    auVar8._0_12_ = ZEXT812(0);
-    auVar8._12_4_ = 0;
-    auVar9 = vunpcklps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0));
-    local_1b0._0_8_ = auVar9._0_8_;
-    auVar9 = vunpcklps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar8);
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
+    auVar7 = vunpcklps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0));
+    local_1b0._0_8_ = auVar7._0_8_;
+    auVar7 = vunpcklps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar6);
     local_1b0._8_4_ = 0;
-    local_1b0._12_8_ = auVar9._0_8_;
-    auVar9 = vunpcklps_avx(auVar8,auVar8);
+    local_1b0._12_8_ = auVar7._0_8_;
+    auVar7 = vunpcklps_avx(auVar6,auVar6);
     local_200.v[2] = 1.0;
     local_1b0._20_4_ = 0;
-    local_1b0._24_8_ = auVar9._0_8_;
+    local_1b0._24_8_ = auVar7._0_8_;
     local_1b0._32_4_ = 0x3f800000;
     MatrixMultiply(&local_1b0,&local_108,&local_e0);
     MatrixMultiply(&local_e0,&local_178,&local_150);
-    XAnimLookAtPlayer_SetBoneTransform(&local_230,uVar4,&local_150,&local_1c0);
-    XAnimLookAtPlayer_SetBoneTransform(&local_230,uVar5,&local_150,&local_188);
+    XAnimLookAtPlayer_SetBoneTransform(&local_230,boneIndex,&local_150,&local_1c0);
+    XAnimLookAtPlayer_SetBoneTransform(&local_230,boneIndex_00,&local_150,&local_188);
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (*(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> **)
-                (uVar6 + 0xbec0),&local_128);
+                (uVar4 + 0xbec0),&local_128);
   }
   return;
 }

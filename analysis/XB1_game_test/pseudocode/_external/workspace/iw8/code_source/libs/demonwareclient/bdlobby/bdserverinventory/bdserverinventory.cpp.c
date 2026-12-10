@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdServerInventory * __thiscall
-bdServerInventory::bdServerInventory(bdServerInventory *this,bdRemoteTaskManager *param_1)
+bdServerInventory::bdServerInventory(bdServerInventory *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -35,13 +35,13 @@ void __thiscall bdServerInventory::~bdServerInventory(bdServerInventory *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::registerDedicatedServerInContext
-          (bdServerInventory *this,char *param_1,char *param_2,uchar *param_3,bdSecurityID param_4,
-          bdSecurityKey *param_5,uint param_6,char *param_7,char *param_8)
+          (bdServerInventory *this,char *buildName,char *dataCenter,uchar *addr,bdSecurityID secID,
+          bdSecurityKey *secKey,uint registrationTimeout,char *jsonData,char *context)
 
 {
-  bdSecurityKey *this_00;
+  bdSecurityKey *other;
   bdSecurityKey *pbVar1;
-  bdSecurityKey *pbVar2;
+  bdSecurityKey *secKey_00;
   undefined4 in_stack_0000003c;
   uint in_stack_00000050;
   undefined1 auStackY_108 [32];
@@ -58,20 +58,20 @@ bdServerInventory::registerDedicatedServerInContext
   
   local_90 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_68 = param_5;
-  this_00 = (bdSecurityKey *)CONCAT44(in_stack_0000003c,param_6);
+  local_68 = secKey;
+  other = (bdSecurityKey *)CONCAT44(in_stack_0000003c,registrationTimeout);
   local_88 = &local_78;
-  local_a8.ab = (uchar  [8])param_1;
-  local_a0 = param_3;
-  local_98 = (bdRemoteTask *)param_1;
-  local_60 = this_00;
-  pbVar1 = bdSecurityKey::bdSecurityKey(&local_78,this_00);
-  pbVar2 = (bdSecurityKey *)bdSecurityID::bdSecurityID(&local_a8,(bdSecurityID *)param_5);
+  local_a8.ab = (uchar  [8])buildName;
+  local_a0 = addr;
+  local_98 = (bdRemoteTask *)buildName;
+  local_60 = other;
+  pbVar1 = bdSecurityKey::bdSecurityKey(&local_78,other);
+  secKey_00 = (bdSecurityKey *)bdSecurityID::bdSecurityID(&local_a8,(bdSecurityID *)secKey);
   registerDedicatedServerInContext
-            (this,(char *)local_98,param_2,local_a0,param_4,pbVar2,(uint)pbVar1,
-             (char *)CONCAT44(in_stack_ffffffffffffff34,param_7._0_4_),param_8,in_stack_00000050);
-  bdSecurityID::~bdSecurityID((bdSecurityID *)param_5);
-  bdSecurityKey::~bdSecurityKey(this_00);
+            (this,(char *)local_98,dataCenter,local_a0,secID,secKey_00,(uint)pbVar1,
+             (char *)CONCAT44(in_stack_ffffffffffffff34,jsonData._0_4_),context,in_stack_00000050);
+  bdSecurityID::~bdSecurityID((bdSecurityID *)secKey);
+  bdSecurityKey::~bdSecurityKey(other);
   return (bdReference<bdRemoteTask>)local_98;
 }
 
@@ -110,15 +110,15 @@ void __thiscall bdArray<bdString>::~bdArray<bdString>(bdArray<bdString> *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::registerDedicatedServerInContext
-          (bdServerInventory *this,char *param_1,char *param_2,uchar *param_3,bdSecurityID param_4,
-          bdSecurityKey *param_5,uint param_6,char *param_7,char *param_8,uint param_9)
+          (bdServerInventory *this,char *buildName,char *dataCenter,uchar *addr,bdSecurityID secID,
+          bdSecurityKey *secKey,uint registrationTimeout,char *jsonData,char *context,uint priority)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdLobbyErrorCode bVar3;
   bdSecurityKey *pbVar4;
-  bdSecurityID bVar5;
+  bdSecurityID secID_00;
   undefined4 in_stack_0000003c;
   undefined4 in_stack_00000054;
   uint in_stack_00000058;
@@ -138,21 +138,21 @@ bdServerInventory::registerDedicatedServerInContext
   
   local_5f8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_668;
-  local_610 = param_5;
-  local_5d0 = param_5;
-  pbVar4 = (bdSecurityKey *)CONCAT44(in_stack_0000003c,param_6);
+  local_610 = secKey;
+  local_5d0 = secKey;
+  pbVar4 = (bdSecurityKey *)CONCAT44(in_stack_0000003c,registrationTimeout);
   local_618.m_ptr = (bdStructBufferTask *)0x0;
   local_608 = pbVar4;
   local_5c8 = pbVar4;
-  bdHandleAssert(param_2 != (char *)0x0,"(buildName != BD_NULL)",
+  bdHandleAssert(dataCenter != (char *)0x0,"(buildName != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdserverinventory\\bdserverinventory.cpp"
                  ,"bdServerInventory::registerDedicatedServerInContext",0x36,
                  "Cannot call registerDedicatedServer() with a NULL buildName");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(dataCenter != BD_NULL)",
+  bdHandleAssert(addr != (uchar *)0x0,"(dataCenter != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdserverinventory\\bdserverinventory.cpp"
                  ,"bdServerInventory::registerDedicatedServerInContext",0x37,
                  "Cannot call registerDedicatedServer() with a NULL dataCenter");
-  bdHandleAssert(param_4.ab != (uchar  [8])0x0,"(addr != BD_NULL)",
+  bdHandleAssert(secID.ab != (uchar  [8])0x0,"(addr != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdserverinventory\\bdserverinventory.cpp"
                  ,"bdServerInventory::registerDedicatedServerInContext",0x38,
                  "Cannot call registerDedicatedServer() with a NULL addr");
@@ -160,11 +160,11 @@ bdServerInventory::registerDedicatedServerInContext
             ((bdRegisterDedicatedServerRequest *)local_5b8);
   local_5f0 = &local_5e0;
   pbVar4 = bdSecurityKey::bdSecurityKey(&local_5e0,pbVar4);
-  bVar5.ab = (uchar  [8])bdSecurityID::bdSecurityID(&local_600,(bdSecurityID *)local_610);
+  secID_00.ab = (uchar  [8])bdSecurityID::bdSecurityID(&local_600,(bdSecurityID *)local_610);
   bdRegisterDedicatedServerRequest::init
-            ((bdRegisterDedicatedServerRequest *)local_5b8,param_2,(char *)param_3,
-             (uchar *)param_4.ab,bVar5,pbVar4,(uint)param_7,param_8,
-             (char *)CONCAT44(in_stack_00000054,param_9),in_stack_00000058);
+            ((bdRegisterDedicatedServerRequest *)local_5b8,dataCenter,(char *)addr,(uchar *)secID.ab
+             ,secID_00,pbVar4,(uint)jsonData,context,(char *)CONCAT44(in_stack_00000054,priority),
+             in_stack_00000058);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_618,'i','\x05',
                      (bdStructBufferSerializable *)local_5b8,(bdStructBufferSerializable *)0x0,
@@ -175,7 +175,7 @@ bdServerInventory::registerDedicatedServerInContext
                  ,"bdServerInventory::registerDedicatedServerInContext",0x42,
                  "Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_618.m_ptr;
+  *(bdStructBufferTask **)buildName = local_618.m_ptr;
   if (local_618.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_618.m_ptr)->_padding_ = (int)(local_618.m_ptr)->_padding_ + 1;
@@ -199,7 +199,7 @@ bdServerInventory::registerDedicatedServerInContext
   }
   bdSecurityID::~bdSecurityID((bdSecurityID *)local_610);
   bdSecurityKey::~bdSecurityKey(local_608);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -211,14 +211,14 @@ bdServerInventory::registerDedicatedServerInContext
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::registerDedicatedServer
-          (bdServerInventory *this,char *param_1,char *param_2,uchar *param_3,bdSecurityID param_4,
-          bdSecurityKey *param_5,uint param_6,char *param_7)
+          (bdServerInventory *this,char *buildName,char *dataCenter,uchar *addr,bdSecurityID secID,
+          bdSecurityKey *secKey,uint registrationTimeout,char *jsonData)
 
 {
-  bdSecurityKey *this_00;
-  bdSecurityID *this_01;
+  bdSecurityKey *other;
+  bdSecurityID *other_00;
   bdSecurityKey *pbVar1;
-  bdSecurityKey *pbVar2;
+  bdSecurityKey *secKey_00;
   undefined4 in_stack_0000003c;
   char *in_stack_00000048;
   undefined1 auStackY_138 [32];
@@ -241,25 +241,25 @@ bdServerInventory::registerDedicatedServer
   
   local_a0 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_b0 = param_5;
-  local_60 = param_5;
-  local_d0 = (bdSecurityKey *)CONCAT44(in_stack_0000003c,param_6);
+  local_b0 = secKey;
+  local_60 = secKey;
+  local_d0 = (bdSecurityKey *)CONCAT44(in_stack_0000003c,registrationTimeout);
   local_d8.ab = (uchar  [8])&local_80;
-  local_c0 = param_3;
-  local_b8 = (bdRemoteTask *)param_1;
+  local_c0 = addr;
+  local_b8 = (bdRemoteTask *)buildName;
   local_58 = local_d0;
-  this_00 = bdSecurityKey::bdSecurityKey(&local_80,local_d0);
-  local_98 = this_00;
-  this_01 = bdSecurityID::bdSecurityID(&local_c8,(bdSecurityID *)param_5);
+  other = bdSecurityKey::bdSecurityKey(&local_80,local_d0);
+  local_98 = other;
+  other_00 = bdSecurityID::bdSecurityID(&local_c8,(bdSecurityID *)secKey);
   local_90 = &local_70;
-  local_a8 = this_01;
-  pbVar1 = bdSecurityKey::bdSecurityKey(&local_70,this_00);
-  pbVar2 = (bdSecurityKey *)bdSecurityID::bdSecurityID(&local_d8,this_01);
+  local_a8 = other_00;
+  pbVar1 = bdSecurityKey::bdSecurityKey(&local_70,other);
+  secKey_00 = (bdSecurityKey *)bdSecurityID::bdSecurityID(&local_d8,other_00);
   registerDedicatedServerInContext
-            (this,(char *)local_b8,param_2,local_c0,param_4,pbVar2,(uint)pbVar1,
-             (char *)CONCAT44(in_stack_ffffffffffffff04,param_7._0_4_),in_stack_00000048,0);
-  bdSecurityID::~bdSecurityID(this_01);
-  bdSecurityKey::~bdSecurityKey(this_00);
+            (this,(char *)local_b8,dataCenter,local_c0,secID,secKey_00,(uint)pbVar1,
+             (char *)CONCAT44(in_stack_ffffffffffffff04,jsonData._0_4_),in_stack_00000048,0);
+  bdSecurityID::~bdSecurityID(other_00);
+  bdSecurityKey::~bdSecurityKey(other);
   bdSecurityID::~bdSecurityID((bdSecurityID *)local_b0);
   bdSecurityKey::~bdSecurityKey(local_d0);
   return (bdReference<bdRemoteTask>)local_b8;
@@ -272,7 +272,8 @@ bdServerInventory::registerDedicatedServer
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::registerDedicatedServer
-          (bdServerInventory *this,char *param_1,char *param_2,uint param_3,char *param_4)
+          (bdServerInventory *this,char *buildName,char *dataCenter,uint registrationTimeout,
+          char *jsonData)
 
 {
   char cVar1;
@@ -286,34 +287,35 @@ bdServerInventory::registerDedicatedServer
   bool local_48;
   int local_44;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  bdHandleAssert(param_2 != (char *)0x0,"(buildName != BD_NULL)",
+  buildName[0] = '\0';
+  buildName[1] = '\0';
+  buildName[2] = '\0';
+  buildName[3] = '\0';
+  buildName[4] = '\0';
+  buildName[5] = '\0';
+  buildName[6] = '\0';
+  buildName[7] = '\0';
+  bdHandleAssert(dataCenter != (char *)0x0,"(buildName != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdserverinventory\\bdserverinventory.cpp"
                  ,"bdServerInventory::registerDedicatedServer",0x5a,
                  "Cannot call registerDedicatedServer() with a NULL buildName");
-  bdHandleAssert((char *)CONCAT44(in_register_0000008c,param_3) != (char *)0x0,
+  bdHandleAssert((char *)CONCAT44(in_register_0000008c,registrationTimeout) != (char *)0x0,
                  "(dataCenter != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdserverinventory\\bdserverinventory.cpp"
                  ,"bdServerInventory::registerDedicatedServer",0x5b,
                  "Cannot call registerDedicatedServer() with a NULL dataCenter");
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'i','\x01',0x400,0xffff);
-  bdBufferParams::addString((bdBufferParams *)local_68,param_2,0x40);
+  bdBufferParams::addString((bdBufferParams *)local_68,dataCenter,0x40);
   bdBufferParams::addString
-            ((bdBufferParams *)local_68,(char *)CONCAT44(in_register_0000008c,param_3),0x40);
+            ((bdBufferParams *)local_68,(char *)CONCAT44(in_register_0000008c,registrationTimeout),
+             0x40);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)jsonData);
       local_58 = true;
       if (bVar2) goto LAB_143671022;
     }
@@ -326,7 +328,7 @@ LAB_143671091:
     if (((local_58 != false) && (local_50.m_ptr != (bdByteBuffer *)0x0)) &&
        ((local_50.m_ptr)->m_data != (uchar *)0x0)) {
       bVar3 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)buildName,
                          (bdTaskParams *)local_68);
       if (bVar3 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdServerInventory",
@@ -350,7 +352,7 @@ LAB_143671091:
                "Failed to serialize the task params.");
 LAB_143671132:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -405,13 +407,13 @@ LAB_143670be5:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdServerInventory::healthCheck(bdServerInventory *this,bdBoolResult *param_1)
+bdServerInventory::healthCheck(bdServerInventory *this,bdBoolResult *healthCheckSuccess)
 
 {
   bdLobbyErrorCode bVar1;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)healthCheckSuccess = 0;
   bdTaskParams::bdTaskParams(&local_58,'i','\x04',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -429,7 +431,8 @@ LAB_143670d95:
     if ((((char)local_58._padding_ != '\0') && (local_58._padding_ != 0)) &&
        (*(longlong *)(local_58._padding_ + 0x18) != 0)) {
       bVar1 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)healthCheckSuccess,
+                         &local_58);
       if (bVar1 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdServerInventory",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdserverinventory\\bdserverinventory.cpp"
@@ -450,7 +453,7 @@ LAB_143670d95:
                ,"bdServerInventory::healthCheck",0xaa,"Failed to serialize the task params.");
 LAB_143670e4b:
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)healthCheckSuccess;
 }
 
 
@@ -460,8 +463,8 @@ LAB_143670e4b:
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::allocateDedicatedServer
-          (bdServerInventory *this,char *param_1,char **param_2,uint param_3,
-          bdAllocateDedicatedServerResponse *param_4,char *param_5)
+          (bdServerInventory *this,char *buildName,char **dataCenterPreferences,
+          uint numDataCenterPreferences,bdAllocateDedicatedServerResponse *result,char *context)
 
 {
   longlong *plVar1;
@@ -475,11 +478,12 @@ bdServerInventory::allocateDedicatedServer
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
-            ((bdAllocateDedicatedServerRequest *)local_248,(char *)param_2,
-             (char **)CONCAT44(in_register_0000008c,param_3),(uint)param_4,in_stack_00000038);
+            ((bdAllocateDedicatedServerRequest *)local_248,(char *)dataCenterPreferences,
+             (char **)CONCAT44(in_register_0000008c,numDataCenterPreferences),(uint)result,
+             in_stack_00000038);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,'i','\x06',
-                     (bdStructBufferSerializable *)local_248,(bdStructBufferSerializable *)param_5,
+                     (bdStructBufferSerializable *)local_248,(bdStructBufferSerializable *)context,
                      (bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdServerInventory",
@@ -487,7 +491,7 @@ bdServerInventory::allocateDedicatedServer
                  ,"bdServerInventory::allocateDedicatedServer",0xc0,"Failed to start task: Error %i"
                 );
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)buildName = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -506,7 +510,7 @@ bdServerInventory::allocateDedicatedServer
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -516,8 +520,8 @@ bdServerInventory::allocateDedicatedServer
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::allocateDedicatedServer
-          (bdServerInventory *this,char *param_1,bdArray<bdString> *param_2,
-          bdAllocateDedicatedServerResponse *param_3,char *param_4)
+          (bdServerInventory *this,char *buildName,bdArray<bdString> *dataCenterPreferences,
+          bdAllocateDedicatedServerResponse *result,char *context)
 
 {
   longlong *plVar1;
@@ -536,13 +540,13 @@ bdServerInventory::allocateDedicatedServer
   local_288 = 0xfffffffffffffffe;
   local_298.m_data = (bdString *)0x0;
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
-  local_298.m_capacity = *(uint *)&param_3->field_0x8;
-  local_298.m_size = *(uint *)&param_3->field_0xc;
+  local_298.m_capacity = *(uint *)&result->field_0x8;
+  local_298.m_size = *(uint *)&result->field_0xc;
   if (local_298.m_capacity != 0) {
     local_298.m_data = bdMemory::allocate((ulonglong)local_298.m_capacity * 8);
-    lVar2 = *(longlong *)param_3;
-    if (*(uint *)&param_3->field_0xc != 0) {
-      uVar4 = (ulonglong)*(uint *)&param_3->field_0xc;
+    lVar2 = *(longlong *)result;
+    if (*(uint *)&result->field_0xc != 0) {
+      uVar4 = (ulonglong)*(uint *)&result->field_0xc;
       this_00 = local_298.m_data;
       do {
         local_280 = this_00;
@@ -556,11 +560,11 @@ bdServerInventory::allocateDedicatedServer
     }
   }
   bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
-            ((bdAllocateDedicatedServerRequest *)local_278,(char *)param_2,&local_298,
+            ((bdAllocateDedicatedServerRequest *)local_278,(char *)dataCenterPreferences,&local_298,
              in_stack_00000030);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_res10,'i','\x06',
-                     (bdStructBufferSerializable *)local_278,(bdStructBufferSerializable *)param_4,
+                     (bdStructBufferSerializable *)local_278,(bdStructBufferSerializable *)context,
                      (bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdServerInventory",
@@ -568,7 +572,7 @@ bdServerInventory::allocateDedicatedServer
                  ,"bdServerInventory::allocateDedicatedServer",0xd5,"Failed to start task: Error %i"
                 );
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)buildName = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -590,8 +594,8 @@ bdServerInventory::allocateDedicatedServer
       local_res10.m_ptr = (bdStructBufferTask *)0x0;
     }
   }
-  bdArray<bdString>::~bdArray<bdString>((bdArray<bdString> *)param_3);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdArray<bdString>::~bdArray<bdString>((bdArray<bdString> *)result);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -601,8 +605,8 @@ bdServerInventory::allocateDedicatedServer
 
 bdReference<bdRemoteTask> __thiscall
 bdServerInventory::allocateDedicatedServer
-          (bdServerInventory *this,char *param_1,bdDataCenterPreferences *param_2,
-          bdAllocateDedicatedServerResponse *param_3,char *param_4)
+          (bdServerInventory *this,char *buildName,bdDataCenterPreferences *dataCenterPreferences,
+          bdAllocateDedicatedServerResponse *result,char *context)
 
 {
   longlong *plVar1;
@@ -615,11 +619,11 @@ bdServerInventory::allocateDedicatedServer
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bdAllocateDedicatedServerRequest::bdAllocateDedicatedServerRequest
-            ((bdAllocateDedicatedServerRequest *)local_248,(char *)param_2,
-             (bdDataCenterPreferences *)param_3,in_stack_00000030);
+            ((bdAllocateDedicatedServerRequest *)local_248,(char *)dataCenterPreferences,
+             (bdDataCenterPreferences *)result,in_stack_00000030);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,'i','\x06',
-                     (bdStructBufferSerializable *)local_248,(bdStructBufferSerializable *)param_4,
+                     (bdStructBufferSerializable *)local_248,(bdStructBufferSerializable *)context,
                      (bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdServerInventory",
@@ -627,7 +631,7 @@ bdServerInventory::allocateDedicatedServer
                  ,"bdServerInventory::allocateDedicatedServer",0xea,"Failed to start task: Error %i"
                 );
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)buildName = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -646,7 +650,7 @@ bdServerInventory::allocateDedicatedServer
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 

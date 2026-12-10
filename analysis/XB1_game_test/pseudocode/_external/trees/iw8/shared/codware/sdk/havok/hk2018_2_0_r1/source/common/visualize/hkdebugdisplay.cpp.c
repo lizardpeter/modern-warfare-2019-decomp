@@ -5,14 +5,14 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkDebugDisplay,hkDebugDisplay>(hkRefPtr<hkDebugDisplay> *param_1)
+hkSingletonUtil::initWith<hkDebugDisplay,hkDebugDisplay>(hkRefPtr<hkDebugDisplay> *ptr)
 
 {
   hkDebugDisplay *this;
   hkMemoryRouter *phVar1;
   hkDebugDisplay *phVar2;
   
-  if (param_1->m_ptr == (hkDebugDisplay *)0x0) {
+  if (ptr->m_ptr == (hkDebugDisplay *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -24,12 +24,12 @@ hkSingletonUtil::initWith<hkDebugDisplay,hkDebugDisplay>(hkRefPtr<hkDebugDisplay
     else {
       phVar2 = hkDebugDisplay::hkDebugDisplay(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkDebugDisplay *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -41,14 +41,14 @@ hkSingletonUtil::initWith<hkDebugDisplay,hkDebugDisplay>(hkRefPtr<hkDebugDisplay
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hkDebugDisplay>(hkRefPtr<hkDebugDisplay> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hkDebugDisplay>(hkRefPtr<hkDebugDisplay> *ptr)
 
 {
   hkDebugDisplay *this;
   hkMemoryRouter *phVar1;
   hkDebugDisplay *phVar2;
   
-  if (param_1->m_ptr == (hkDebugDisplay *)0x0) {
+  if (ptr->m_ptr == (hkDebugDisplay *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -60,12 +60,12 @@ hkResult __cdecl hkSingletonUtil::init<hkDebugDisplay>(hkRefPtr<hkDebugDisplay> 
     else {
       phVar2 = hkDebugDisplay::hkDebugDisplay(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkDebugDisplay *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -106,22 +106,22 @@ hkDebugDisplay * __thiscall hkDebugDisplay::hkDebugDisplay(hkDebugDisplay *this)
 
 // 142C2AFA0  quit<hkDebugDisplay>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkDebugDisplay>(hkRefPtr<hkDebugDisplay> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkDebugDisplay>(hkRefPtr<hkDebugDisplay> *ptr)
 
 {
   hkDebugDisplay *this;
   hkDebugDisplay *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkDebugDisplay *)0x0;
   if (this != (hkDebugDisplay *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkDebugDisplay *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkDebugDisplay *)0x0;
+  ptr->m_ptr = (hkDebugDisplay *)0x0;
   if (this != (hkDebugDisplay *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -137,33 +137,33 @@ void __thiscall hkDebugDisplay::~hkDebugDisplay(hkDebugDisplay *this)
 
 {
   uint uVar1;
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   longlong lVar2;
-  hkReferencedObject *this_00;
+  hkReferencedObject *this_01;
   hkMemoryRouter *phVar3;
-  hkMemoryAllocator *this_01;
+  hkMemoryAllocator *this_02;
   int iVar4;
   longlong lVar5;
   
-  lpCriticalSection = (LPCRITICAL_SECTION)this->m_arrayLock;
+  this_00 = (LPCRITICAL_SECTION)this->m_arrayLock;
   this->_padding_ = (longlong)vftable;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,this_00,0x28);
   }
-  this_01 = hkMemHeapAllocator();
+  this_02 = hkMemHeapAllocator();
   lVar2 = *(longlong *)&this->m_debugDisplayHandlers;
   iVar4 = *(int *)&(this->m_debugDisplayHandlers).field_0x8 + -1;
   lVar5 = (longlong)iVar4;
   if (-1 < iVar4) {
     do {
-      this_00 = *(hkReferencedObject **)(lVar2 + lVar5 * 8);
-      if (this_00 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(this_00);
+      this_01 = *(hkReferencedObject **)(lVar2 + lVar5 * 8);
+      if (this_01 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(this_01);
       }
       lVar5 = lVar5 + -1;
     } while (-1 < lVar5);
@@ -172,7 +172,7 @@ void __thiscall hkDebugDisplay::~hkDebugDisplay(hkDebugDisplay *this)
   *(undefined4 *)&(this->m_debugDisplayHandlers).field_0x8 = 0;
   if (-1 < (int)uVar1) {
     hkMemoryAllocator::bufFree2
-              (this_01,*(void **)&this->m_debugDisplayHandlers,8,uVar1 & 0x3fffffff);
+              (this_02,*(void **)&this->m_debugDisplayHandlers,8,uVar1 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_debugDisplayHandlers = 0;
   *(undefined4 *)&(this->m_debugDisplayHandlers).field_0xc = 0x80000000;
@@ -185,33 +185,33 @@ void __thiscall hkDebugDisplay::~hkDebugDisplay(hkDebugDisplay *this)
 // 142C2B2A0  addDebugDisplayHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:42)
 
 void __thiscall
-hkDebugDisplay::addDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHandler *param_1)
+hkDebugDisplay::addDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHandler *debugDisplay)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  uint uVar3;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
-  if (param_1 != (hkDebugDisplayHandler *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (debugDisplay != (hkDebugDisplayHandler *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)debugDisplay);
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_debugDisplayHandlers).field_0x8;
-  if (uVar4 == (*(uint *)&(this->m_debugDisplayHandlers).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_debugDisplayHandlers,8);
-    uVar4 = *(uint *)&(this->m_debugDisplayHandlers).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_debugDisplayHandlers).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_debugDisplayHandlers).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_debugDisplayHandlers,8);
+    uVar3 = *(uint *)&(this->m_debugDisplayHandlers).field_0x8;
   }
-  puVar2 = (undefined8 *)(*(longlong *)&this->m_debugDisplayHandlers + (longlong)(int)uVar4 * 8);
-  if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = param_1, param_1 != (hkDebugDisplayHandler *)0x0))
-  {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  puVar2 = (undefined8 *)(*(longlong *)&this->m_debugDisplayHandlers + (longlong)(int)uVar3 * 8);
+  if ((puVar2 != (undefined8 *)0x0) &&
+     (*puVar2 = debugDisplay, debugDisplay != (hkDebugDisplayHandler *)0x0)) {
+    hkReferencedObject::addReference((hkReferencedObject *)debugDisplay);
   }
   puVar1 = &(this->m_debugDisplayHandlers).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  if (param_1 != (hkDebugDisplayHandler *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (debugDisplay != (hkDebugDisplayHandler *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)debugDisplay);
   }
                     /* WARNING: Could not recover jumptable at 0x000142c2b339. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -223,7 +223,7 @@ hkDebugDisplay::addDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHandle
 // 142C2D4E0  removeDebugDisplayHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:49)
 
 void __thiscall
-hkDebugDisplay::removeDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHandler *param_1)
+hkDebugDisplay::removeDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHandler *debugDisplay)
 
 {
   int iVar1;
@@ -235,8 +235,8 @@ hkDebugDisplay::removeDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHan
   ulonglong uVar6;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
-  if (param_1 != (hkDebugDisplayHandler *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (debugDisplay != (hkDebugDisplayHandler *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)debugDisplay);
   }
   iVar1 = *(int *)&(this->m_debugDisplayHandlers).field_0x8;
   uVar4 = 0;
@@ -245,7 +245,7 @@ hkDebugDisplay::removeDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHan
     uVar6 = uVar4;
     do {
       iVar5 = (int)uVar6;
-      if ((hkDebugDisplayHandler *)*plVar3 == param_1) goto LAB_142c2d538;
+      if ((hkDebugDisplayHandler *)*plVar3 == debugDisplay) goto LAB_142c2d538;
       uVar6 = (ulonglong)(iVar5 + 1);
       uVar4 = uVar4 + 1;
       plVar3 = plVar3 + 1;
@@ -253,8 +253,8 @@ hkDebugDisplay::removeDebugDisplayHandler(hkDebugDisplay *this,hkDebugDisplayHan
   }
   iVar5 = -1;
 LAB_142c2d538:
-  if (param_1 != (hkDebugDisplayHandler *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (debugDisplay != (hkDebugDisplayHandler *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)debugDisplay);
   }
   if (-1 < iVar5) {
     this_00 = *(hkReferencedObject **)
@@ -310,7 +310,7 @@ void __thiscall hkDebugDisplay::clear(hkDebugDisplay *this)
 
 // 142C2D6A0  setDisplayOptions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:67)
 
-hkResult __thiscall hkDebugDisplay::setDisplayOptions(hkDebugDisplay *this,Options *param_1)
+hkResult __thiscall hkDebugDisplay::setDisplayOptions(hkDebugDisplay *this,Options *options)
 
 {
   longlong *plVar1;
@@ -339,8 +339,8 @@ hkResult __thiscall hkDebugDisplay::setDisplayOptions(hkDebugDisplay *this,Optio
   if (bVar4 == 0) {
     fVar2 = -3.68059e-40;
   }
-  (param_1->m_up).m_quad.m128_f32[0] = fVar2;
-  return (hkResult)(int)param_1;
+  (options->m_up).m_quad.m128_f32[0] = fVar2;
+  return (hkResult)(int)options;
 }
 
 
@@ -348,8 +348,8 @@ hkResult __thiscall hkDebugDisplay::setDisplayOptions(hkDebugDisplay *this,Optio
 
 hkResult __thiscall
 hkDebugDisplay::addGeometry
-          (hkDebugDisplay *this,ulong64 param_1,hkArrayBase<hkDisplayGeometry_*> *param_2,
-          hkTransformf *param_3,int param_4)
+          (hkDebugDisplay *this,ulong64 id,hkArrayBase<hkDisplayGeometry_*> *geometries,
+          hkTransformf *transform,int tag)
 
 {
   longlong *plVar1;
@@ -368,9 +368,9 @@ hkDebugDisplay::addGeometry
   undefined4 in_stack_00000030;
   
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = geometries;
+  local_res20 = transform;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar4 = local_res20;
   phVar3 = local_res18;
@@ -381,12 +381,12 @@ hkDebugDisplay::addGeometry
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
                (**(code **)(*plVar1 + 0x20))
-                         (plVar1,local_res8,phVar3,phVar4,CONCAT44(in_stack_0000002c,param_4),
+                         (plVar1,local_res8,phVar3,phVar4,CONCAT44(in_stack_0000002c,tag),
                           in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -394,8 +394,8 @@ hkDebugDisplay::addGeometry
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -403,8 +403,8 @@ hkDebugDisplay::addGeometry
 
 hkResult __thiscall
 hkDebugDisplay::addGeometryEx
-          (hkDebugDisplay *this,ulong64 param_1,hkArrayBase<hkDisplayGeometry_*> *param_2,
-          hkTransformf *param_3,uint param_4,hkDisplayGeometryFlags param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,hkArrayBase<hkDisplayGeometry_*> *geometries,
+          hkTransformf *transform,uint color,hkDisplayGeometryFlags flags,int tag)
 
 {
   longlong *plVar1;
@@ -422,9 +422,9 @@ hkDebugDisplay::addGeometryEx
   undefined4 in_stack_00000040;
   
   bVar4 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = geometries;
+  local_res20 = transform;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar6 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -434,12 +434,12 @@ hkDebugDisplay::addGeometryEx
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x28))
                          (plVar1,local_res8,local_res18,local_res20,
-                          CONCAT44(in_stack_0000002c,param_4),_param_5,(undefined1)param_6,
-                          in_stack_00000040);
+                          CONCAT44(in_stack_0000002c,color),_flags,(undefined1)tag,in_stack_00000040
+                         );
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -447,8 +447,8 @@ hkDebugDisplay::addGeometryEx
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -456,7 +456,7 @@ hkDebugDisplay::addGeometryEx
 
 hkResult __thiscall
 hkDebugDisplay::addGeometryInstance
-          (hkDebugDisplay *this,ulong64 param_1,ulong64 param_2,hkTransformf *param_3,int param_4)
+          (hkDebugDisplay *this,ulong64 id,ulong64 originalGeomId,hkTransformf *transform,int tag)
 
 {
   longlong *plVar1;
@@ -475,9 +475,9 @@ hkDebugDisplay::addGeometryInstance
   undefined4 in_stack_00000030;
   
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = originalGeomId;
+  local_res20 = transform;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar4 = local_res20;
   uVar3 = local_res18;
@@ -488,12 +488,12 @@ hkDebugDisplay::addGeometryInstance
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
                (**(code **)(*plVar1 + 0x30))
-                         (plVar1,local_res8,uVar3,phVar4,CONCAT44(in_stack_0000002c,param_4),
+                         (plVar1,local_res8,uVar3,phVar4,CONCAT44(in_stack_0000002c,tag),
                           in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -501,8 +501,8 @@ hkDebugDisplay::addGeometryInstance
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -510,8 +510,8 @@ hkDebugDisplay::addGeometryInstance
 
 hkResult __thiscall
 hkDebugDisplay::addGeometryInstanceEx
-          (hkDebugDisplay *this,ulong64 param_1,ulong64 param_2,hkTransformf *param_3,uint param_4,
-          hkArrayBase<hkGeometryDecorations_*> *param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,ulong64 originalGeomId,hkTransformf *transform,uint color
+          ,hkArrayBase<hkGeometryDecorations_*> *decorations,int tag)
 
 {
   longlong *plVar1;
@@ -529,9 +529,9 @@ hkDebugDisplay::addGeometryInstanceEx
   undefined4 in_stack_00000040;
   
   bVar5 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = originalGeomId;
+  local_res20 = transform;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar4 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -541,12 +541,12 @@ hkDebugDisplay::addGeometryInstanceEx
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x38))
                          (plVar1,local_res8,local_res18,local_res20,
-                          CONCAT44(in_stack_0000002c,param_4),param_5._0_4_,
-                          CONCAT44(in_stack_0000003c,param_6),in_stack_00000040);
+                          CONCAT44(in_stack_0000002c,color),decorations._0_4_,
+                          CONCAT44(in_stack_0000003c,tag),in_stack_00000040);
       iVar4 = iVar4 + 1;
       lVar6 = lVar6 + 8;
       bVar5 = bVar5 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar4 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -554,16 +554,15 @@ hkDebugDisplay::addGeometryInstanceEx
   if (bVar5 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2D920  setGeometryFlagBits  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:112)
 
 hkResult __thiscall
-hkDebugDisplay::setGeometryFlagBits
-          (hkDebugDisplay *this,ulong64 param_1,hkDisplayGeometryFlags param_2)
+hkDebugDisplay::setGeometryFlagBits(hkDebugDisplay *this,ulong64 id,hkDisplayGeometryFlags flagBits)
 
 {
   longlong *plVar1;
@@ -585,7 +584,7 @@ hkDebugDisplay::setGeometryFlagBits
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x40))
-                         (plVar1,local_res8,CONCAT71(in_register_00000081,param_2),in_R9B);
+                         (plVar1,local_res8,CONCAT71(in_register_00000081,flagBits),in_R9B);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -596,8 +595,8 @@ hkDebugDisplay::setGeometryFlagBits
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -605,7 +604,7 @@ hkDebugDisplay::setGeometryFlagBits
 
 hkResult __thiscall
 hkDebugDisplay::clearGeometryFlagBits
-          (hkDebugDisplay *this,ulong64 param_1,hkDisplayGeometryFlags param_2)
+          (hkDebugDisplay *this,ulong64 id,hkDisplayGeometryFlags flagBits)
 
 {
   longlong *plVar1;
@@ -627,7 +626,7 @@ hkDebugDisplay::clearGeometryFlagBits
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x48))
-                         (plVar1,local_res8,CONCAT71(in_register_00000081,param_2),in_R9B);
+                         (plVar1,local_res8,CONCAT71(in_register_00000081,flagBits),in_R9B);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -638,15 +637,14 @@ hkDebugDisplay::clearGeometryFlagBits
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2D840  setGeometryColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:122)
 
-hkResult __thiscall
-hkDebugDisplay::setGeometryColor(hkDebugDisplay *this,ulong64 param_1,uint param_2)
+hkResult __thiscall hkDebugDisplay::setGeometryColor(hkDebugDisplay *this,ulong64 id,uint color)
 
 {
   longlong *plVar1;
@@ -668,7 +666,7 @@ hkDebugDisplay::setGeometryColor(hkDebugDisplay *this,ulong64 param_1,uint param
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x50))
-                         (plVar1,local_res8,CONCAT44(in_register_00000084,param_2),in_R9D);
+                         (plVar1,local_res8,CONCAT44(in_register_00000084,color),in_R9D);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -679,15 +677,14 @@ hkDebugDisplay::setGeometryColor(hkDebugDisplay *this,ulong64 param_1,uint param
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2D760  setGeometryAlpha  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:127)
 
-hkResult __thiscall
-hkDebugDisplay::setGeometryAlpha(hkDebugDisplay *this,ulong64 param_1,float param_2)
+hkResult __thiscall hkDebugDisplay::setGeometryAlpha(hkDebugDisplay *this,ulong64 id,float alpha)
 
 {
   longlong *plVar1;
@@ -716,15 +713,15 @@ hkDebugDisplay::setGeometryAlpha(hkDebugDisplay *this,ulong64 param_1,float para
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2DC40  updateGeometryTransform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:132)
 
 hkResult __thiscall
-hkDebugDisplay::updateGeometryTransform(hkDebugDisplay *this,ulong64 param_1,hkTransformf *param_2)
+hkDebugDisplay::updateGeometryTransform(hkDebugDisplay *this,ulong64 id,hkTransformf *transform)
 
 {
   longlong *plVar1;
@@ -742,7 +739,7 @@ hkDebugDisplay::updateGeometryTransform(hkDebugDisplay *this,ulong64 param_1,hkT
     lVar5 = 0;
     do {
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
-      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x60))(plVar1,local_res8,param_2);
+      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x60))(plVar1,local_res8,transform);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -753,8 +750,8 @@ hkDebugDisplay::updateGeometryTransform(hkDebugDisplay *this,ulong64 param_1,hkT
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -762,7 +759,7 @@ hkDebugDisplay::updateGeometryTransform(hkDebugDisplay *this,ulong64 param_1,hkT
 
 hkResult __thiscall
 hkDebugDisplay::updateGeometryTransformEx
-          (hkDebugDisplay *this,ulong64 param_1,hkMatrix4Impl<float> *param_2)
+          (hkDebugDisplay *this,ulong64 id,hkMatrix4Impl<float> *transform)
 
 {
   longlong *plVar1;
@@ -780,7 +777,7 @@ hkDebugDisplay::updateGeometryTransformEx
     lVar5 = 0;
     do {
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
-      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x68))(plVar1,local_res8,param_2);
+      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x68))(plVar1,local_res8,transform);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -791,8 +788,8 @@ hkDebugDisplay::updateGeometryTransformEx
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -800,8 +797,8 @@ hkDebugDisplay::updateGeometryTransformEx
 
 hkResult __thiscall
 hkDebugDisplay::updateGeometryVerts
-          (hkDebugDisplay *this,ulong64 param_1,
-          hkArray<hkArray<hkVector4f,hkContainerHeapAllocator>,hkContainerHeapAllocator> *param_2)
+          (hkDebugDisplay *this,ulong64 id,
+          hkArray<hkArray<hkVector4f,hkContainerHeapAllocator>,hkContainerHeapAllocator> *newVerts)
 
 {
   longlong *plVar1;
@@ -819,7 +816,7 @@ hkDebugDisplay::updateGeometryVerts
     lVar5 = 0;
     do {
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
-      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x78))(plVar1,local_res8,param_2);
+      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x78))(plVar1,local_res8,newVerts);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -830,8 +827,8 @@ hkDebugDisplay::updateGeometryVerts
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -839,8 +836,8 @@ hkDebugDisplay::updateGeometryVerts
 
 hkResult __thiscall
 hkDebugDisplay::updateGeometryMaterialData
-          (hkDebugDisplay *this,ulong64 param_1,
-          hkArray<hkDisplayMaterialDatas_*,hkContainerHeapAllocator> *param_2)
+          (hkDebugDisplay *this,ulong64 id,
+          hkArray<hkDisplayMaterialDatas_*,hkContainerHeapAllocator> *newDatas)
 
 {
   longlong *plVar1;
@@ -858,7 +855,7 @@ hkDebugDisplay::updateGeometryMaterialData
     lVar5 = 0;
     do {
       plVar1 = *(longlong **)(lVar5 + *(longlong *)&this->m_debugDisplayHandlers);
-      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x80))(plVar1,local_res8,param_2);
+      puVar3 = (undefined4 *)(**(code **)(*plVar1 + 0x80))(plVar1,local_res8,newDatas);
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 8;
       bVar4 = bVar4 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
@@ -869,14 +866,14 @@ hkDebugDisplay::updateGeometryMaterialData
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2D5D0  removeGeometry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:152)
 
-hkResult __thiscall hkDebugDisplay::removeGeometry(hkDebugDisplay *this,ulong64 param_1)
+hkResult __thiscall hkDebugDisplay::removeGeometry(hkDebugDisplay *this,ulong64 id)
 
 {
   longlong *plVar1;
@@ -905,8 +902,8 @@ hkResult __thiscall hkDebugDisplay::removeGeometry(hkDebugDisplay *this,ulong64 
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -914,7 +911,7 @@ hkResult __thiscall hkDebugDisplay::removeGeometry(hkDebugDisplay *this,ulong64 
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 hkResult __thiscall
-hkDebugDisplay::updateCamera(hkDebugDisplay *this,char *param_1,hkDisplayCamera *param_2)
+hkDebugDisplay::updateCamera(hkDebugDisplay *this,char *name,hkDisplayCamera *camera)
 
 {
   longlong *plVar1;
@@ -969,7 +966,7 @@ hkDebugDisplay::updateCamera(hkDebugDisplay *this,char *param_1,hkDisplayCamera 
     lVar8 = 0;
     do {
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
-      puVar7 = (undefined4 *)(**(code **)(*plVar1 + 0x90))(plVar1,local_res8,param_2);
+      puVar7 = (undefined4 *)(**(code **)(*plVar1 + 0x90))(plVar1,local_res8,camera);
       iVar10 = iVar10 + 1;
       lVar8 = lVar8 + 8;
       bVar9 = bVar9 & ((byte)((uint)*puVar7 >> 0x1f) ^ 1);
@@ -980,8 +977,8 @@ hkDebugDisplay::updateCamera(hkDebugDisplay *this,char *param_1,hkDisplayCamera 
   if (bVar9 == 0) {
     uVar5 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar5;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)name = uVar5;
+  return (hkResult)(int)name;
 }
 
 
@@ -1017,7 +1014,7 @@ hkDebugDisplay::getCameraFwd(hkDebugDisplay *this,hkVector4f *__return_storage_p
 
 // 142C2D410  removeCamera  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:177)
 
-hkResult __thiscall hkDebugDisplay::removeCamera(hkDebugDisplay *this,char *param_1)
+hkResult __thiscall hkDebugDisplay::removeCamera(hkDebugDisplay *this,char *name)
 
 {
   longlong *plVar1;
@@ -1046,16 +1043,15 @@ hkResult __thiscall hkDebugDisplay::removeCamera(hkDebugDisplay *this,char *para
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)name = uVar2;
+  return (hkResult)(int)name;
 }
 
 
 // 142C2C990  displayPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:182)
 
 hkResult __thiscall
-hkDebugDisplay::displayPoint
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,uint param_3,int param_4)
+hkDebugDisplay::displayPoint(hkDebugDisplay *this,ulong64 id,hkVector4f *a,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1073,10 +1069,10 @@ hkDebugDisplay::displayPoint
   undefined8 local_res20;
   undefined4 in_stack_00000030;
   
-  local_res20 = CONCAT44(in_register_0000008c,param_3);
+  local_res20 = CONCAT44(in_register_0000008c,color);
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = a;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   uVar4 = local_res20;
   phVar3 = local_res18;
@@ -1086,12 +1082,11 @@ hkDebugDisplay::displayPoint
     do {
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
-               (**(code **)(*plVar1 + 0xa0))
-                         (plVar1,local_res8,phVar3,uVar4,param_4,in_stack_00000030);
+               (**(code **)(*plVar1 + 0xa0))(plVar1,local_res8,phVar3,uVar4,tag,in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1099,8 +1094,8 @@ hkDebugDisplay::displayPoint
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1108,8 +1103,7 @@ hkDebugDisplay::displayPoint
 
 hkResult __thiscall
 hkDebugDisplay::displayPointEx
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,uint param_3,Enum param_4,
-          float param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *a,uint color,Enum style,float scale,int tag)
 
 {
   longlong *plVar1;
@@ -1128,10 +1122,10 @@ hkDebugDisplay::displayPointEx
   undefined8 local_res20;
   undefined4 in_stack_00000040;
   
-  local_res20 = CONCAT44(in_register_0000008c,param_3);
+  local_res20 = CONCAT44(in_register_0000008c,color);
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = a;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   uVar3 = local_res20;
   iVar5 = 0;
@@ -1141,12 +1135,12 @@ hkDebugDisplay::displayPointEx
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0xa8))
-                         (plVar1,local_res8,local_res18,uVar3,param_4,param_5,param_6,
-                          in_stack_00000040,unaff_XMM6_Qa,unaff_XMM6_Qb);
+                         (plVar1,local_res8,local_res18,uVar3,style,scale,tag,in_stack_00000040,
+                          unaff_XMM6_Qa,unaff_XMM6_Qb);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1154,8 +1148,8 @@ hkDebugDisplay::displayPointEx
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1163,8 +1157,7 @@ hkDebugDisplay::displayPointEx
 
 hkResult __thiscall
 hkDebugDisplay::display2Points
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,hkVector4f *param_3,uint param_4
-          ,int param_5)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *a,hkVector4f *b,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1182,9 +1175,9 @@ hkDebugDisplay::display2Points
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = a;
+  local_res20 = b;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -1194,12 +1187,12 @@ hkDebugDisplay::display2Points
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0xb0))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,in_stack_00000038);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,color),tag
+                          ,in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1207,8 +1200,8 @@ hkDebugDisplay::display2Points
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1216,8 +1209,8 @@ hkDebugDisplay::display2Points
 
 hkResult __thiscall
 hkDebugDisplay::display2PointsEx
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,hkVector4f *param_3,uint param_4
-          ,Enum param_5,float param_6,int param_7)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *a,hkVector4f *b,uint color,Enum style,
+          float thickness,int tag)
 
 {
   longlong *plVar1;
@@ -1232,7 +1225,7 @@ hkDebugDisplay::display2PointsEx
   undefined4 in_stack_00000048;
   
   bVar5 = 1;
-  local_res10 = (undefined4 *)param_1;
+  local_res10 = (undefined4 *)id;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar4 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -1241,12 +1234,12 @@ hkDebugDisplay::display2PointsEx
       plVar1 = *(longlong **)(lVar6 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0xb8))
-                         (plVar1,local_res8,param_2,param_3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,param_6,param_7,in_stack_00000048);
+                         (plVar1,local_res8,a,b,CONCAT44(in_stack_0000002c,color),style,thickness,
+                          tag,in_stack_00000048);
       iVar4 = iVar4 + 1;
       lVar6 = lVar6 + 8;
       bVar5 = bVar5 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar4 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1254,8 +1247,8 @@ hkDebugDisplay::display2PointsEx
   if (bVar5 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1263,8 +1256,8 @@ hkDebugDisplay::display2PointsEx
 
 hkResult __thiscall
 hkDebugDisplay::display3Points
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,uint param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *a,hkVector4f *b,hkVector4f *c,uint color,
+          int tag)
 
 {
   longlong *plVar1;
@@ -1281,9 +1274,9 @@ hkDebugDisplay::display3Points
   undefined4 in_stack_00000040;
   
   bVar5 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = a;
+  local_res20 = b;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar4 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -1292,12 +1285,12 @@ hkDebugDisplay::display3Points
       plVar1 = *(longlong **)(lVar6 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0xc0))
-                         (plVar1,local_res8,local_res18,local_res20,param_4,
-                          CONCAT44(in_stack_00000034,param_5),param_6,in_stack_00000040);
+                         (plVar1,local_res8,local_res18,local_res20,c,
+                          CONCAT44(in_stack_00000034,color),tag,in_stack_00000040);
       iVar4 = iVar4 + 1;
       lVar6 = lVar6 + 8;
       bVar5 = bVar5 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar4 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1305,16 +1298,15 @@ hkDebugDisplay::display3Points
   if (bVar5 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2CED0  displayText  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:207)
 
 hkResult __thiscall
-hkDebugDisplay::displayText
-          (hkDebugDisplay *this,ulong64 param_1,char *param_2,uint param_3,int param_4)
+hkDebugDisplay::displayText(hkDebugDisplay *this,ulong64 id,char *text,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1332,10 +1324,10 @@ hkDebugDisplay::displayText
   undefined8 local_res20;
   undefined4 in_stack_00000030;
   
-  local_res20 = CONCAT44(in_register_0000008c,param_3);
+  local_res20 = CONCAT44(in_register_0000008c,color);
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = text;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   uVar4 = local_res20;
   pcVar3 = local_res18;
@@ -1345,12 +1337,11 @@ hkDebugDisplay::displayText
     do {
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
-               (**(code **)(*plVar1 + 0xd0))
-                         (plVar1,local_res8,pcVar3,uVar4,param_4,in_stack_00000030);
+               (**(code **)(*plVar1 + 0xd0))(plVar1,local_res8,pcVar3,uVar4,tag,in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1358,8 +1349,8 @@ hkDebugDisplay::displayText
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1367,8 +1358,7 @@ hkDebugDisplay::displayText
 
 hkResult __thiscall
 hkDebugDisplay::display3dText
-          (hkDebugDisplay *this,ulong64 param_1,char *param_2,hkVector4f *param_3,uint param_4,
-          int param_5)
+          (hkDebugDisplay *this,ulong64 id,char *text,hkVector4f *pos,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1386,9 +1376,9 @@ hkDebugDisplay::display3dText
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = text;
+  local_res20 = pos;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -1398,12 +1388,12 @@ hkDebugDisplay::display3dText
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0xd8))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,in_stack_00000038);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,color),tag
+                          ,in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1411,8 +1401,8 @@ hkDebugDisplay::display3dText
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1420,7 +1410,7 @@ hkDebugDisplay::display3dText
 
 hkResult __thiscall
 hkDebugDisplay::displayPoint2d
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,uint param_3,int param_4)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *position,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1438,10 +1428,10 @@ hkDebugDisplay::displayPoint2d
   undefined8 local_res20;
   undefined4 in_stack_00000030;
   
-  local_res20 = CONCAT44(in_register_0000008c,param_3);
+  local_res20 = CONCAT44(in_register_0000008c,color);
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = position;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   uVar4 = local_res20;
   phVar3 = local_res18;
@@ -1451,12 +1441,11 @@ hkDebugDisplay::displayPoint2d
     do {
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
-               (**(code **)(*plVar1 + 0xe0))
-                         (plVar1,local_res8,phVar3,uVar4,param_4,in_stack_00000030);
+               (**(code **)(*plVar1 + 0xe0))(plVar1,local_res8,phVar3,uVar4,tag,in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1464,8 +1453,8 @@ hkDebugDisplay::displayPoint2d
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1473,8 +1462,7 @@ hkDebugDisplay::displayPoint2d
 
 hkResult __thiscall
 hkDebugDisplay::displayLine2d
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,hkVector4f *param_3,uint param_4
-          ,int param_5)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *start,hkVector4f *end,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1492,9 +1480,9 @@ hkDebugDisplay::displayLine2d
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = start;
+  local_res20 = end;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -1504,12 +1492,12 @@ hkDebugDisplay::displayLine2d
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0xe8))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,in_stack_00000038);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,color),tag
+                          ,in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1517,8 +1505,8 @@ hkDebugDisplay::displayLine2d
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1526,8 +1514,8 @@ hkDebugDisplay::displayLine2d
 
 hkResult __thiscall
 hkDebugDisplay::displayTriangle2d
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,uint param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *a,hkVector4f *b,hkVector4f *c,uint color,
+          int tag)
 
 {
   longlong *plVar1;
@@ -1544,9 +1532,9 @@ hkDebugDisplay::displayTriangle2d
   undefined4 in_stack_00000040;
   
   bVar5 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = a;
+  local_res20 = b;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar4 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -1555,12 +1543,12 @@ hkDebugDisplay::displayTriangle2d
       plVar1 = *(longlong **)(lVar6 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0xf0))
-                         (plVar1,local_res8,local_res18,local_res20,param_4,
-                          CONCAT44(in_stack_00000034,param_5),param_6,in_stack_00000040);
+                         (plVar1,local_res8,local_res18,local_res20,c,
+                          CONCAT44(in_stack_00000034,color),tag,in_stack_00000040);
       iVar4 = iVar4 + 1;
       lVar6 = lVar6 + 8;
       bVar5 = bVar5 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar4 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1568,8 +1556,8 @@ hkDebugDisplay::displayTriangle2d
   if (bVar5 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1577,8 +1565,8 @@ hkDebugDisplay::displayTriangle2d
 
 hkResult __thiscall
 hkDebugDisplay::displayText2d
-          (hkDebugDisplay *this,ulong64 param_1,char *param_2,hkVector4f *param_3,float param_4,
-          uint param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,char *text,hkVector4f *pos,float sizeScale,uint color,
+          int tag)
 
 {
   longlong *plVar1;
@@ -1598,9 +1586,9 @@ hkDebugDisplay::displayText2d
   undefined4 in_stack_00000040;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = text;
+  local_res20 = pos;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -1610,12 +1598,12 @@ hkDebugDisplay::displayText2d
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0xf8))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,param_6,in_stack_00000040,unaff_XMM6_Qa,unaff_XMM6_Qb);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,sizeScale)
+                          ,color,tag,in_stack_00000040,unaff_XMM6_Qa,unaff_XMM6_Qb);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1623,8 +1611,8 @@ hkDebugDisplay::displayText2d
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1632,8 +1620,8 @@ hkDebugDisplay::displayText2d
 
 hkResult __thiscall
 hkDebugDisplay::displayGeometry
-          (hkDebugDisplay *this,ulong64 param_1,hkArrayBase<hkDisplayGeometry_*> *param_2,
-          hkTransformf *param_3,uint param_4,int param_5)
+          (hkDebugDisplay *this,ulong64 id,hkArrayBase<hkDisplayGeometry_*> *geometries,
+          hkTransformf *transform,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1651,9 +1639,9 @@ hkDebugDisplay::displayGeometry
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = geometries;
+  local_res20 = transform;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -1663,12 +1651,12 @@ hkDebugDisplay::displayGeometry
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0x100))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,in_stack_00000038);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,color),tag
+                          ,in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1676,14 +1664,14 @@ hkDebugDisplay::displayGeometry
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2D320  flushDisplay  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:242)
 
-hkResult __thiscall hkDebugDisplay::flushDisplay(hkDebugDisplay *this,bool param_1)
+hkResult __thiscall hkDebugDisplay::flushDisplay(hkDebugDisplay *this,bool clearDisplayGeometry)
 
 {
   longlong *plVar1;
@@ -1714,8 +1702,8 @@ hkResult __thiscall hkDebugDisplay::flushDisplay(hkDebugDisplay *this,bool param
   if (bVar4 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)CONCAT71(in_register_00000011,param_1) = uVar2;
-  return (hkResult)(int)(undefined4 *)CONCAT71(in_register_00000011,param_1);
+  *(undefined4 *)CONCAT71(in_register_00000011,clearDisplayGeometry) = uVar2;
+  return (hkResult)(int)(undefined4 *)CONCAT71(in_register_00000011,clearDisplayGeometry);
 }
 
 
@@ -1723,8 +1711,7 @@ hkResult __thiscall hkDebugDisplay::flushDisplay(hkDebugDisplay *this,bool param
 
 hkResult __thiscall
 hkDebugDisplay::displayFrame
-          (hkDebugDisplay *this,ulong64 param_1,hkQsTransformf *param_2,float param_3,uint *param_4,
-          int param_5)
+          (hkDebugDisplay *this,ulong64 id,hkQsTransformf *transform,float size,uint *color,int tag)
 
 {
   longlong *plVar1;
@@ -1743,8 +1730,8 @@ hkDebugDisplay::displayFrame
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = transform;
   local_res20 = in_R9;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res18;
@@ -1755,12 +1742,12 @@ hkDebugDisplay::displayFrame
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0x128))
-                         (plVar1,local_res8,phVar3,local_res20,param_4._0_4_,
-                          CONCAT44(in_stack_00000034,param_5),in_stack_00000038);
+                         (plVar1,local_res8,phVar3,local_res20,color._0_4_,
+                          CONCAT44(in_stack_00000034,tag),in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1768,8 +1755,8 @@ hkDebugDisplay::displayFrame
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1777,8 +1764,7 @@ hkDebugDisplay::displayFrame
 
 hkResult __thiscall
 hkDebugDisplay::displayTetra
-          (hkDebugDisplay *this,ulong64 param_1,hkTransformf *param_2,float param_3,uint *param_4,
-          int param_5)
+          (hkDebugDisplay *this,ulong64 id,hkTransformf *transform,float size,uint *color,int tag)
 
 {
   longlong *plVar1;
@@ -1797,8 +1783,8 @@ hkDebugDisplay::displayTetra
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = transform;
   local_res20 = in_R9;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res18;
@@ -1809,12 +1795,12 @@ hkDebugDisplay::displayTetra
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0x130))
-                         (plVar1,local_res8,phVar3,local_res20,param_4._0_4_,
-                          CONCAT44(in_stack_00000034,param_5),in_stack_00000038);
+                         (plVar1,local_res8,phVar3,local_res20,color._0_4_,
+                          CONCAT44(in_stack_00000034,tag),in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1822,8 +1808,8 @@ hkDebugDisplay::displayTetra
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1831,8 +1817,8 @@ hkDebugDisplay::displayTetra
 
 hkResult __thiscall
 hkDebugDisplay::displayPlane
-          (hkDebugDisplay *this,ulong64 param_1,hkVector4f *param_2,hkVector4f *param_3,
-          float param_4,uint param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,hkVector4f *plane,hkVector4f *offset,float scale,
+          uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1852,9 +1838,9 @@ hkDebugDisplay::displayPlane
   undefined4 in_stack_00000040;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = plane;
+  local_res20 = offset;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -1864,12 +1850,12 @@ hkDebugDisplay::displayPlane
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0x138))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,param_6,in_stack_00000040,unaff_XMM6_Qa,unaff_XMM6_Qb);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,scale),
+                          color,tag,in_stack_00000040,unaff_XMM6_Qa,unaff_XMM6_Qb);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1877,8 +1863,8 @@ hkDebugDisplay::displayPlane
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1886,8 +1872,8 @@ hkDebugDisplay::displayPlane
 
 hkResult __thiscall
 hkDebugDisplay::displayModelSpacePose
-          (hkDebugDisplay *this,ulong64 param_1,int param_2,short *param_3,hkQsTransformf *param_4,
-          hkQsTransformf *param_5,uint param_6,int param_7)
+          (hkDebugDisplay *this,ulong64 id,int numTransforms,short *parentIndices,
+          hkQsTransformf *modelSpacePose,hkQsTransformf *worldFromModel,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1903,7 +1889,7 @@ hkDebugDisplay::displayModelSpacePose
   undefined4 in_stack_00000048;
   
   bVar5 = 1;
-  local_res10 = (undefined4 *)param_1;
+  local_res10 = (undefined4 *)id;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar4 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -1912,13 +1898,13 @@ hkDebugDisplay::displayModelSpacePose
       plVar1 = *(longlong **)(lVar6 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x140))
-                         (plVar1,local_res8,CONCAT44(in_register_00000084,param_2),
-                          (ulonglong)param_3 & 0xffffffff,param_4,param_5,
-                          CONCAT44(in_stack_0000003c,param_6),param_7,in_stack_00000048);
+                         (plVar1,local_res8,CONCAT44(in_register_00000084,numTransforms),
+                          (ulonglong)parentIndices & 0xffffffff,modelSpacePose,worldFromModel,
+                          CONCAT44(in_stack_0000003c,color),tag,in_stack_00000048);
       iVar4 = iVar4 + 1;
       lVar6 = lVar6 + 8;
       bVar5 = bVar5 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar4 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1926,16 +1912,15 @@ hkDebugDisplay::displayModelSpacePose
   if (bVar5 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
 // 142C2BE70  displayAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkdebugdisplay.cpp:267)
 
 hkResult __thiscall
-hkDebugDisplay::displayAabb
-          (hkDebugDisplay *this,ulong64 param_1,hkAabb *param_2,uint param_3,int param_4)
+hkDebugDisplay::displayAabb(hkDebugDisplay *this,ulong64 id,hkAabb *aabb,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -1953,10 +1938,10 @@ hkDebugDisplay::displayAabb
   undefined8 local_res20;
   undefined4 in_stack_00000030;
   
-  local_res20 = CONCAT44(in_register_0000008c,param_3);
+  local_res20 = CONCAT44(in_register_0000008c,color);
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = aabb;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   uVar4 = local_res20;
   phVar3 = local_res18;
@@ -1966,12 +1951,11 @@ hkDebugDisplay::displayAabb
     do {
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
-               (**(code **)(*plVar1 + 0x148))
-                         (plVar1,local_res8,phVar3,uVar4,param_4,in_stack_00000030);
+               (**(code **)(*plVar1 + 0x148))(plVar1,local_res8,phVar3,uVar4,tag,in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -1979,8 +1963,8 @@ hkDebugDisplay::displayAabb
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -1988,8 +1972,7 @@ hkDebugDisplay::displayAabb
 
 hkResult __thiscall
 hkDebugDisplay::displayTransformedAabb
-          (hkDebugDisplay *this,ulong64 param_1,hkTransformf *param_2,hkAabb *param_3,uint param_4,
-          int param_5)
+          (hkDebugDisplay *this,ulong64 id,hkTransformf *transform,hkAabb *aabb,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -2007,9 +1990,9 @@ hkDebugDisplay::displayTransformedAabb
   undefined4 in_stack_00000038;
   
   bVar6 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = transform;
+  local_res20 = aabb;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   phVar3 = local_res20;
   iVar5 = 0;
@@ -2019,12 +2002,12 @@ hkDebugDisplay::displayTransformedAabb
       plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar4 = (undefined4 *)
                (**(code **)(*plVar1 + 0x150))
-                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,param_4),
-                          param_5,in_stack_00000038);
+                         (plVar1,local_res8,local_res18,phVar3,CONCAT44(in_stack_0000002c,color),tag
+                          ,in_stack_00000038);
       iVar5 = iVar5 + 1;
       lVar7 = lVar7 + 8;
       bVar6 = bVar6 & ((byte)((uint)*puVar4 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar5 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -2032,8 +2015,8 @@ hkDebugDisplay::displayTransformedAabb
   if (bVar6 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -2041,7 +2024,7 @@ hkDebugDisplay::displayTransformedAabb
 
 hkResult __thiscall
 hkDebugDisplay::displayFrustum
-          (hkDebugDisplay *this,ulong64 param_1,hkFrustum *param_2,uint param_3,int param_4)
+          (hkDebugDisplay *this,ulong64 id,hkFrustum *frustum,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -2059,10 +2042,10 @@ hkDebugDisplay::displayFrustum
   undefined8 local_res20;
   undefined4 in_stack_00000030;
   
-  local_res20 = CONCAT44(in_register_0000008c,param_3);
+  local_res20 = CONCAT44(in_register_0000008c,color);
   bVar7 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
+  local_res10 = (undefined4 *)id;
+  local_res18 = frustum;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   uVar4 = local_res20;
   phVar3 = local_res18;
@@ -2072,12 +2055,11 @@ hkDebugDisplay::displayFrustum
     do {
       plVar1 = *(longlong **)(lVar8 + *(longlong *)&this->m_debugDisplayHandlers);
       puVar5 = (undefined4 *)
-               (**(code **)(*plVar1 + 0x158))
-                         (plVar1,local_res8,phVar3,uVar4,param_4,in_stack_00000030);
+               (**(code **)(*plVar1 + 0x158))(plVar1,local_res8,phVar3,uVar4,tag,in_stack_00000030);
       iVar6 = iVar6 + 1;
       lVar8 = lVar8 + 8;
       bVar7 = bVar7 & ((byte)((uint)*puVar5 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar6 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -2085,8 +2067,8 @@ hkDebugDisplay::displayFrustum
   if (bVar7 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 
@@ -2094,8 +2076,8 @@ hkDebugDisplay::displayFrustum
 
 hkResult __thiscall
 hkDebugDisplay::displayLines
-          (hkDebugDisplay *this,ulong64 param_1,hkStridedVertices *param_2,
-          hkStridedVertices *param_3,int param_4,uint param_5,int param_6)
+          (hkDebugDisplay *this,ulong64 id,hkStridedVertices *starts,hkStridedVertices *ends,
+          int numLines,uint color,int tag)
 
 {
   longlong *plVar1;
@@ -2112,9 +2094,9 @@ hkDebugDisplay::displayLines
   undefined4 in_stack_00000040;
   
   bVar5 = 1;
-  local_res10 = (undefined4 *)param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = (undefined4 *)id;
+  local_res18 = starts;
+  local_res20 = ends;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
   iVar4 = 0;
   if (0 < *(int *)&(this->m_debugDisplayHandlers).field_0x8) {
@@ -2124,11 +2106,11 @@ hkDebugDisplay::displayLines
       puVar3 = (undefined4 *)
                (**(code **)(*plVar1 + 0x160))
                          (plVar1,local_res8,local_res18,local_res20,
-                          CONCAT44(in_stack_0000002c,param_4),param_5,param_6,in_stack_00000040);
+                          CONCAT44(in_stack_0000002c,numLines),color,tag,in_stack_00000040);
       iVar4 = iVar4 + 1;
       lVar6 = lVar6 + 8;
       bVar5 = bVar5 & ((byte)((uint)*puVar3 >> 0x1f) ^ 1);
-      param_1 = (ulong64)local_res10;
+      id = (ulong64)local_res10;
     } while (iVar4 < *(int *)&(this->m_debugDisplayHandlers).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_arrayLock);
@@ -2136,8 +2118,8 @@ hkDebugDisplay::displayLines
   if (bVar5 == 0) {
     uVar2 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar2;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar2;
+  return (hkResult)(int)id;
 }
 
 

@@ -24,44 +24,44 @@ bdVerifyString * __thiscall bdVerifyString::bdVerifyString(bdVerifyString *this)
 
 // 1436A1C40  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdverifystring.cpp:20)
 
-bool __thiscall bdVerifyString::deserialize(bdVerifyString *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdVerifyString::deserialize(bdVerifyString *this,bdReference<bdByteBuffer> buffer)
 
 {
-  uint *puVar1;
-  int *piVar2;
-  int iVar3;
-  undefined8 *puVar4;
-  bool bVar5;
-  undefined1 uVar6;
+  uint *u;
+  int *piVar1;
+  int iVar2;
+  undefined8 *puVar3;
+  bool bVar4;
+  undefined1 uVar5;
   
-  puVar1 = &this->m_verificationResult;
-  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,puVar1);
-  this->m_verified = bVar5;
-  if (bVar5) {
-    bdHandleAssert(*puVar1 < 3,"m_verificationResult <= BD_PF_PROFANITY_FOUND",
+  u = &this->m_verificationResult;
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,u);
+  this->m_verified = bVar4;
+  if (bVar4) {
+    bdHandleAssert(*u < 3,"m_verificationResult <= BD_PF_PROFANITY_FOUND",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtitleutilities\\bdverifystring.cpp"
                    ,"bdVerifyString::deserialize",0x1e,"Profanity return code not recognized");
-    uVar6 = this->m_verified;
+    uVar5 = this->m_verified;
   }
   else {
-    *puVar1 = 2;
-    uVar6 = 0;
+    *u = 2;
+    uVar5 = 0;
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
-    iVar3 = *piVar2;
-    *piVar2 = *piVar2 + -1;
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
+    iVar2 = *piVar1;
+    *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar4 != (undefined8 *)0x0) {
-        (**(code **)*puVar4)(puVar4,1);
+    if (iVar2 == 1) {
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
+      if (puVar3 != (undefined8 *)0x0) {
+        (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return (bool)uVar6;
+  return (bool)uVar5;
 }
 
 

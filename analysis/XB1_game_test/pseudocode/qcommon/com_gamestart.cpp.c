@@ -30,14 +30,14 @@ bool __cdecl Com_GameStart_UseNewLoadingSystem(void)
 // global s_gameStartupData 14b8d9f20 HighGlobal ComStartupLevelLoadState (4)
 // global s_gameStartupData 14b8d9fa4 HighGlobal uint (4)
 
-void __cdecl Com_GameStart_Begin_Internal(char *param_1,char *param_2)
+void __cdecl Com_GameStart_Begin_Internal(char *mapname,char *gameType)
 
 {
   bool bVar1;
   bool bVar2;
   
   Com_Printf(0x10,"Com_Frontend_Level_BeginLoad: %s\n");
-  bVar1 = Com_GameMode_SupportsMap(param_1);
+  bVar1 = Com_GameMode_SupportsMap(mapname);
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143dfd3a8);
   }
@@ -55,7 +55,7 @@ LAB_140f618cd:
                            "( s_gameStartupData.state ) == ( ComStartupLevelLoadState::IDLE )",
                            "%s == %s\n\t%i, %i");
       }
-      bVar1 = Com_FastFile_GameStart_AllowedToStart(param_1);
+      bVar1 = Com_FastFile_GameStart_AllowedToStart(mapname);
       if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee1760);
       }
@@ -68,14 +68,14 @@ LAB_140f618cd:
     goto LAB_140f618cd;
   }
   Com_Printf(0x10,"Com_GameStart: PlayAgain\n");
-  bVar1 = Com_FastFile_GameStart_ReadyForLevel(param_1);
+  bVar1 = Com_FastFile_GameStart_ReadyForLevel(mapname);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamestart.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"( ( Com_FastFile_GameStart_ReadyForLevel( mapname ) ) )",
                        "( mapname ) = %s");
   }
-  bVar1 = Com_FastFile_GameStart_ReadyForTransients(param_1);
+  bVar1 = Com_FastFile_GameStart_ReadyForTransients(mapname);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamestart.cpp",0xa6,
@@ -83,7 +83,7 @@ LAB_140f618cd:
                        "( ( Com_FastFile_GameStart_ReadyForTransients( mapname ) ) )",
                        "( mapname ) = %s");
   }
-  bVar1 = Com_FastFile_GameStart_ReadyToStart(param_1);
+  bVar1 = Com_FastFile_GameStart_ReadyToStart(mapname);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamestart.cpp",0xa7,
@@ -93,13 +93,13 @@ LAB_140f618cd:
   s_gameStartupData.state = LOADING_TRANSIENTS;
 LAB_140f61a29:
   s_gameStartupData.loadTime = 0;
-  Core_strcpy(s_gameStartupData.mapname,0x40,param_1);
-  Core_strcpy(s_gameStartupData.gameType,0x40,param_2);
+  Core_strcpy(s_gameStartupData.mapname,0x40,mapname);
+  Core_strcpy(s_gameStartupData.gameType,0x40,gameType);
   bVar1 = Com_GameMode_SupportsFeature(TRANSIENT_STREAMSYNC);
   bVar2 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   Com_StreamSync_SetEnabled(bVar1);
   BG_Customization_SetIsEnabled((uint)bVar2);
-  BG_Customization_UpdatePackageBindings(param_1);
+  BG_Customization_UpdatePackageBindings(mapname);
   return;
 }
 
@@ -108,13 +108,13 @@ LAB_140f61a29:
 // global s_gameStartupData 14b8d9fa8 HighGlobal bool (1)
 // global s_gameStartupData 14b8d9f20 HighGlobal ComStartupLevelLoadState (4)
 
-void __cdecl Com_GameStart_BeginClient(char *param_1,char *param_2,bool param_3)
+void __cdecl Com_GameStart_BeginClient(char *mapname,char *gameType,bool isRestart)
 
 {
-  Com_GameStart_Begin_Internal(param_1,param_2);
+  Com_GameStart_Begin_Internal(mapname,gameType);
   s_gameStartupData.isServer = false;
-  if (param_3) {
-    DB_LoadLevelXAssetsNonBlockStartingCheck(param_1);
+  if (isRestart) {
+    DB_LoadLevelXAssetsNonBlockStartingCheck(mapname);
     s_gameStartupData.state = STARTING;
   }
   return;
@@ -124,10 +124,10 @@ void __cdecl Com_GameStart_BeginClient(char *param_1,char *param_2,bool param_3)
 // 140F617D0  Com_GameStart_BeginServer  (qcommon/com_gamestart.cpp:209)
 // global s_gameStartupData 14b8d9fa8 HighGlobal bool (1)
 
-void __cdecl Com_GameStart_BeginServer(char *param_1,char *param_2)
+void __cdecl Com_GameStart_BeginServer(char *mapname,char *gameType)
 
 {
-  Com_GameStart_Begin_Internal(param_1,param_2);
+  Com_GameStart_Begin_Internal(mapname,gameType);
   s_gameStartupData.isServer = true;
   return;
 }
@@ -137,10 +137,10 @@ void __cdecl Com_GameStart_BeginServer(char *param_1,char *param_2)
 // global s_gameStartupData 14b8d9fa8 HighGlobal bool (1)
 // global s_gameStartupData 14b8d9f20 HighGlobal ComStartupLevelLoadState (4)
 
-void __cdecl Com_GameStart_BeginDevmap(char *param_1,char *param_2)
+void __cdecl Com_GameStart_BeginDevmap(char *mapname,char *gameType)
 
 {
-  Com_GameStart_Begin_Internal(param_1,param_2);
+  Com_GameStart_Begin_Internal(mapname,gameType);
   s_gameStartupData.isServer = true;
   s_gameStartupData.state = STARTING;
   return;
@@ -188,13 +188,14 @@ void __cdecl Com_GameStart_FirstSnapshotStreaming(void)
 // global s_gameStartupData 14b8d9fa4 HighGlobal uint (4)
 // global DVARINT_com_gamestart_min_transition_time_mp 14cdca2c0 HighGlobal dvar_t * (8)
 
-bool __cdecl Com_GameStart_CheckFirstSnapshotMinDelay(bool param_1)
+bool __cdecl Com_GameStart_CheckFirstSnapshotMinDelay(bool forceCompletion)
 
 {
   GameModeType GVar1;
   uint uVar2;
   
-  if (((param_1) || (s_gameStartupData.state == IDLE)) || (s_gameStartupData.state == RESTARTING)) {
+  if (((forceCompletion) || (s_gameStartupData.state == IDLE)) ||
+     (s_gameStartupData.state == RESTARTING)) {
     return true;
   }
   if (s_gameStartupData.state != WAITING) {
@@ -228,12 +229,12 @@ bool __cdecl Com_GameStart_CheckFirstSnapshotMinDelay(bool param_1)
 // global s_gameStartupData 14b8d9f20 HighGlobal ComStartupLevelLoadState (4)
 // global s_gameStartupData 14b8d9fa8 HighGlobal bool (1)
 
-void __cdecl Com_GameStart_LoadFrame(int param_1)
+void __cdecl Com_GameStart_LoadFrame(int msec)
 
 {
   bool bVar1;
   
-  s_gameStartupData.loadTime = s_gameStartupData.loadTime + param_1;
+  s_gameStartupData.loadTime = s_gameStartupData.loadTime + msec;
   switch(s_gameStartupData.state) {
   case IDLE:
   case RESTARTING:
@@ -322,17 +323,17 @@ bool __cdecl Com_GameStart_ShouldDrawConnectText(void)
 // global s_gameStartupData 14b8d9f20 HighGlobal ComStartupLevelLoadState (4)
 // global s_gameStartupData 14b8d9fa8 HighGlobal bool (1)
 
-bool __cdecl Com_GameStart_GetLoadInfoString(char *param_1,uint param_2)
+bool __cdecl Com_GameStart_GetLoadInfoString(char *outString,uint outStringSize)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (outString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamestart.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(outString)","%s");
   }
-  if (param_2 != 0) {
+  if (outStringSize != 0) {
     switch(s_gameStartupData.state) {
     case LOADING_UNLOADUI:
       break;
@@ -355,10 +356,10 @@ bool __cdecl Com_GameStart_GetLoadInfoString(char *param_1,uint param_2)
     case WAITING:
       break;
     default:
-      *param_1 = '\0';
+      *outString = '\0';
       return false;
     }
-    Com_sprintf(param_1,(ulonglong)param_2,"[Dev] [%0.2fs]  %s%s");
+    Com_sprintf(outString,(ulonglong)outStringSize,"[Dev] [%0.2fs]  %s%s");
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -370,15 +371,15 @@ bool __cdecl Com_GameStart_GetLoadInfoString(char *param_1,uint param_2)
 // 140F62010  Com_GameStart_GetShortLoadInfoString  (qcommon/com_gamestart.cpp:464)
 // global s_gameStartupData 14b8d9f20 HighGlobal ComStartupLevelLoadState (4)
 
-bool __cdecl Com_GameStart_GetShortLoadInfoString(char *param_1,uint param_2)
+bool __cdecl Com_GameStart_GetShortLoadInfoString(char *outString,uint outStringSize)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (outString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamestart.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(outString)","%s");
   }
-  if (param_2 == 0) {
+  if (outStringSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamestart.cpp",0x1d2,
                        ASSERT_TYPE_ASSERT,"(outStringSize)","%s");
@@ -386,7 +387,7 @@ bool __cdecl Com_GameStart_GetShortLoadInfoString(char *param_1,uint param_2)
   if (s_gameStartupData.state == IDLE) {
     return false;
   }
-  Com_sprintf(param_1,(ulonglong)param_2,"[%0.2fs] %d (%s)");
+  Com_sprintf(outString,(ulonglong)outStringSize,"[%0.2fs] %d (%s)");
   return true;
 }
 

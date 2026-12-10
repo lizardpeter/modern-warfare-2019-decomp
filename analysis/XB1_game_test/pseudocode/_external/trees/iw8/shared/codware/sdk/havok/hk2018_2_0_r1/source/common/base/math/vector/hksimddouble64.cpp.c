@@ -17,15 +17,15 @@ void __cdecl `dynamic_initializer_for_'hkSimdDouble64_FloatImpl::s_instance__(vo
 
 hkResult __thiscall
 hkSimdDouble64_FloatImpl::setValue
-          (hkSimdDouble64_FloatImpl *this,void *param_1,FloatType *param_2,FloatValue param_3)
+          (hkSimdDouble64_FloatImpl *this,void *addr,FloatType *__formal,FloatValue val)
 
 {
   undefined8 in_stack_00000028;
   
-  *(undefined8 *)param_2 = in_stack_00000028;
-  *(undefined8 *)&param_2->field_0x8 = in_stack_00000028;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined8 *)__formal = in_stack_00000028;
+  *(undefined8 *)&__formal->field_0x8 = in_stack_00000028;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -33,16 +33,16 @@ hkSimdDouble64_FloatImpl::setValue
 
 hkResult __thiscall
 hkSimdDouble64_FloatImpl::getValue
-          (hkSimdDouble64_FloatImpl *this,void *param_1,FloatType *param_2,FloatValue *param_3)
+          (hkSimdDouble64_FloatImpl *this,void *addr,FloatType *__formal,FloatValue *val)
 
 {
   undefined8 uVar1;
   undefined8 *in_stack_00000028;
   
-  uVar1 = *(undefined8 *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(undefined8 *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = uVar1;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 

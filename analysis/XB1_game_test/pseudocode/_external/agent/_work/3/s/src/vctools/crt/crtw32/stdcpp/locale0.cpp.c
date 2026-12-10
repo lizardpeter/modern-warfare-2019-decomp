@@ -3,11 +3,11 @@
 // 1438ACDB4  _Fac_node  (<external>/agent/_work/3/s/src/vctools/crt/crtw32/stdcpp/locale0.cpp:23)
 
 _Fac_node * __thiscall
-std::_Fac_node::_Fac_node(_Fac_node *this,_Fac_node *param_1,_Facet_base *param_2)
+std::_Fac_node::_Fac_node(_Fac_node *this,_Fac_node *_Nextarg,_Facet_base *_Facptrarg)
 
 {
-  this->_Next = param_1;
-  this->_Facptr = param_2;
+  this->_Next = _Nextarg;
+  this->_Facptr = _Facptrarg;
   return this;
 }
 
@@ -34,16 +34,16 @@ void __thiscall std::_Fac_node::~_Fac_node(_Fac_node *this)
 void __thiscall std::_Fac_tidy_reg_t::~_Fac_tidy_reg_t(_Fac_tidy_reg_t *this)
 
 {
-  _Fac_node *p_Var1;
+  _Fac_node *ptr;
   longlong extraout_RAX;
   
-  while (p_Var1 = _Fac_head, _Fac_head != (_Fac_node *)0x0) {
+  while (ptr = _Fac_head, _Fac_head != (_Fac_node *)0x0) {
     _Fac_head = _Fac_head->_Next;
     _guard_dispatch_icall_nop();
     if (extraout_RAX != 0) {
       _guard_dispatch_icall_nop();
     }
-    ::operator_delete(p_Var1,0x10);
+    ::operator_delete(ptr,0x10);
   }
   return;
 }
@@ -62,7 +62,7 @@ void __cdecl std::_dynamic_initializer_for___Fac_tidy_reg__(void)
 // 1438ACF1C  _Facet_Register  (<external>/agent/_work/3/s/src/vctools/crt/crtw32/stdcpp/locale0.cpp:72)
 // global _Fac_head 156782780 HighGlobal _Fac_node * (8)
 
-void __cdecl std::_Facet_Register(_Facet_base *param_1)
+void __cdecl std::_Facet_Register(_Facet_base *_This)
 
 {
   _Fac_node *p_Var1;
@@ -70,7 +70,7 @@ void __cdecl std::_Facet_Register(_Facet_base *param_1)
   p_Var1 = ::operator_new(0x10);
   if (p_Var1 != (_Fac_node *)0x0) {
     p_Var1->_Next = _Fac_head;
-    p_Var1->_Facptr = param_1;
+    p_Var1->_Facptr = _This;
   }
   _Fac_head = p_Var1;
   return;

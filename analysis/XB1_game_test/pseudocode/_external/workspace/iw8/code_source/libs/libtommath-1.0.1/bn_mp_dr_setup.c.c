@@ -2,10 +2,10 @@
 
 // 1437BE700  mp_dr_setup  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_dr_setup.c:20)
 
-void __cdecl mp_dr_setup(mp_int *param_1,uint *param_2)
+void __cdecl mp_dr_setup(mp_int *a,uint *d)
 
 {
-  *param_2 = 0x10000000 - *param_1->dp;
+  *d = 0x10000000 - *a->dp;
   return;
 }
 

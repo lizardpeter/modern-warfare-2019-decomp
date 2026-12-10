@@ -74,8 +74,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 G_EntityMarks_EntityMarkedTarget
-          (gclient_s *param_1,vec3_t *param_2,vec3_t *param_3,EntityMarkType param_4,
-          gentity_s *param_5)
+          (gclient_s *client,vec3_t *playerOrigin,vec3_t *playerDir,EntityMarkType markType,
+          gentity_s *ent)
 
 {
   float fVar1;
@@ -109,27 +109,27 @@ G_EntityMarks_EntityMarkedTarget
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"( client != nullptr )","%s");
   }
-  if (param_5 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  uVar5 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_5);
+  uVar5 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,ent);
   if (uVar5 == 0xffffffff) {
-    local_130 = *(undefined1 (*) [8])&(param_5->r).absBox.midPoint;
-    _fStack_128 = *(undefined8 *)((longlong)&(param_5->r).absBox.midPoint + 8);
-    _local_120 = *(undefined8 *)((longlong)&(param_5->r).absBox.halfSize + 4);
-    local_e8.v[0] = param_2->v[0];
-    local_e8.v[1] = param_2->v[1];
-    local_e8.v[2] = param_2->v[2];
-    local_f8.v[0] = param_3->v[0];
-    local_f8.v[1] = param_3->v[1];
-    local_f8.v[2] = param_3->v[2];
+    local_130 = *(undefined1 (*) [8])&(ent->r).absBox.midPoint;
+    _fStack_128 = *(undefined8 *)((longlong)&(ent->r).absBox.midPoint + 8);
+    _local_120 = *(undefined8 *)((longlong)&(ent->r).absBox.halfSize + 4);
+    local_e8.v[0] = playerOrigin->v[0];
+    local_e8.v[1] = playerOrigin->v[1];
+    local_e8.v[2] = playerOrigin->v[2];
+    local_f8.v[0] = playerDir->v[0];
+    local_f8.v[1] = playerDir->v[1];
+    local_f8.v[2] = playerDir->v[2];
   }
   else {
     if (g_physicsInitialized == false) {
@@ -179,10 +179,10 @@ G_EntityMarks_EntityMarkedTarget
     local_120 = (local_108.v[1] - local_118.v[1]) * 0.5;
     Physics_GetRigidBodyTransform(PHYSICS_WORLD_ID_FIRST,uVar5,&local_c8,&local_a8);
     QuatTrans_Inverse(&local_a8,&local_c8,&local_d8,&local_b8);
-    QuatTrans_TransformPoint(&local_d8,&local_b8,param_2,&local_e8);
-    QuatTransform(&local_d8,param_3,&local_f8);
+    QuatTrans_TransformPoint(&local_d8,&local_b8,playerOrigin,&local_e8);
+    QuatTransform(&local_d8,playerDir,&local_f8);
   }
-  fVar1 = (param_1->markState).entityMinRadius[param_4];
+  fVar1 = (client->markState).entityMinRadius[markType];
   if (fVar1 == 0.0) {
     auVar10 = ZEXT464((uint)fStack_11c);
     auVar9 = ZEXT464((uint)local_120);
@@ -200,7 +200,7 @@ G_EntityMarks_EntityMarkedTarget
     fStack_11c = (float)auVar7._0_4_;
     local_120 = (float)auVar3._0_4_;
   }
-  fVar1 = (param_1->markState).entityMaxRadius[param_4];
+  fVar1 = (client->markState).entityMaxRadius[markType];
   if (fVar1 != 0.0) {
     auVar7 = ZEXT416((uint)fVar1);
     auVar2 = vminss_avx(auVar8._0_16_,auVar7);
@@ -213,7 +213,7 @@ G_EntityMarks_EntityMarkedTarget
     fStack_11c = (float)auVar7._0_4_;
     local_120 = (float)auVar3._0_4_;
   }
-  if ((param_5->s).number == (param_1->markState).entityMarkTarget) {
+  if ((ent->s).number == (client->markState).entityMarkTarget) {
     fStack_124 = auVar8._0_4_ + 5.0;
     fStack_11c = auVar10._0_4_ + 5.0;
     local_120 = auVar9._0_4_ + 5.0;
@@ -254,8 +254,8 @@ G_EntityMarks_EntityMarkedTarget
 
 void __cdecl
 G_EntityMarks_EntityMarkedForClient
-          (int param_1,gclient_s *param_2,short param_3,vec3_t *param_4,vec3_t *param_5,
-          float *param_6,EntityMarkFlags *param_7)
+          (int clientNum,gclient_s *client,short entityIndex,vec3_t *playerOrigin,vec3_t *playerDir,
+          float *inOutMarkDistSq,EntityMarkFlags *outMarkFlags)
 
 {
   float fVar1;
@@ -264,23 +264,23 @@ G_EntityMarks_EntityMarkedForClient
   uint uVar4;
   bool bVar5;
   int iVar6;
-  gentity_s *pgVar7;
-  uint uVar8;
-  EntityMarkFlags EVar9;
+  gentity_s *ent;
+  uint uVar7;
+  EntityMarkFlags EVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"( client != nullptr )","%s");
   }
-  *param_7 = MARK_FLAG_NONE;
-  iVar6 = G_IsEntityInUse((int)param_3);
-  if (((iVar6 != 0) && (pgVar7 = G_GetGEntity((int)param_3), pgVar7->client != param_2)) &&
-     (((pgVar7->r).svFlags & 1) == 0)) {
+  *outMarkFlags = MARK_FLAG_NONE;
+  iVar6 = G_IsEntityInUse((int)entityIndex);
+  if (((iVar6 != 0) && (ent = G_GetGEntity((int)entityIndex), ent->client != client)) &&
+     (((ent->r).svFlags & 1) == 0)) {
     if (level.teammode == TEAMMODE_FFA) {
-      if (6 < (uint)(param_1 >> 5)) {
+      if (6 < (uint)(clientNum >> 5)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x9f,
                            ASSERT_TYPE_ASSERT,
@@ -291,14 +291,14 @@ G_EntityMarks_EntityMarkedForClient
       }
     }
     else {
-      param_1 = *(int *)&(param_2->sess).cs.team;
-      if (param_1 == 0) {
+      clientNum = *(int *)&(client->sess).cs.team;
+      if (clientNum == 0) {
         return;
       }
-      if (param_1 - 0xc9U < 2) {
+      if (clientNum - 0xc9U < 2) {
         return;
       }
-      if (6 < (uint)(param_1 >> 5)) {
+      if (6 < (uint)(clientNum >> 5)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x94,
                            ASSERT_TYPE_ASSERT,
@@ -308,52 +308,53 @@ G_EntityMarks_EntityMarkedForClient
                           );
       }
     }
-    uVar8 = 0x80000000 >> ((byte)param_1 & 0x1f);
-    if ((pgVar7->markFilterIn[(longlong)param_1 >> 5] & uVar8) == 0) {
-      if (((pgVar7->markFilterOut[(longlong)param_1 >> 5] & uVar8) == 0) &&
-         (EVar9 = (param_2->markState).entityMarkEnable & pgVar7->markFlags, uVar8 = (uint)EVar9,
-         EVar9 != MARK_FLAG_NONE)) {
-        fVar10 = (pgVar7->r).currentOrigin.v[0] - (param_2->ps).origin.v[0];
-        fVar11 = (pgVar7->r).currentOrigin.v[1] - (param_2->ps).origin.v[1];
-        fVar2 = (pgVar7->r).currentOrigin.v[2] - (param_2->ps).origin.v[2];
-        fVar10 = fVar11 * fVar11 + fVar10 * fVar10 + fVar2 * fVar2;
-        fVar11 = 0.0;
+    uVar7 = 0x80000000 >> ((byte)clientNum & 0x1f);
+    if ((ent->markFilterIn[(longlong)clientNum >> 5] & uVar7) == 0) {
+      if (((ent->markFilterOut[(longlong)clientNum >> 5] & uVar7) == 0) &&
+         (EVar8 = (client->markState).entityMarkEnable & ent->markFlags, uVar7 = (uint)EVar8,
+         EVar8 != MARK_FLAG_NONE)) {
+        fVar9 = (ent->r).currentOrigin.v[0] - (client->ps).origin.v[0];
+        fVar10 = (ent->r).currentOrigin.v[1] - (client->ps).origin.v[1];
+        fVar2 = (ent->r).currentOrigin.v[2] - (client->ps).origin.v[2];
+        fVar9 = fVar10 * fVar10 + fVar9 * fVar9 + fVar2 * fVar2;
+        fVar10 = 0.0;
         do {
           uVar3 = 0;
-          for (uVar4 = uVar8 & 0xff; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
+          for (uVar4 = uVar7 & 0xff; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
             uVar3 = uVar3 + 1;
           }
-          fVar2 = (param_2->markState).entityMarkDistanceSq[uVar3 & 0xff];
-          if (((fVar2 == fVar11) || (fVar10 <= fVar2)) &&
-             ((*param_7 = *param_7 | (EntityMarkFlags)(1 << (uVar3 & 0x1f)),
-              (param_2->markState).entityMarkTargetEnable != false &&
-              ((fVar10 < *param_6 &&
+          fVar2 = (client->markState).entityMarkDistanceSq[uVar3 & 0xff];
+          if (((fVar2 == fVar10) || (fVar9 <= fVar2)) &&
+             ((*outMarkFlags = *outMarkFlags | (EntityMarkFlags)(1 << (uVar3 & 0x1f)),
+              (client->markState).entityMarkTargetEnable != false &&
+              ((fVar9 < *inOutMarkDistSq &&
                (bVar5 = G_EntityMarks_EntityMarkedTarget
-                                  (param_2,param_4,param_5,(EntityMarkType)uVar3,pgVar7), bVar5)))))
-             ) {
-            *param_6 = fVar10;
+                                  (client,playerOrigin,playerDir,(EntityMarkType)uVar3,ent), bVar5))
+              )))) {
+            *inOutMarkDistSq = fVar9;
           }
-          uVar8 = uVar8 & 0xff ^ 1 << (uVar3 & 0x1f);
-        } while ((char)uVar8 != '\0');
+          uVar7 = uVar7 & 0xff ^ 1 << (uVar3 & 0x1f);
+        } while ((char)uVar7 != '\0');
       }
     }
     else {
-      uVar8 = (uint)pgVar7->markFlags;
-      if (pgVar7->markFlags != MARK_FLAG_NONE) {
-        fVar10 = (pgVar7->r).currentOrigin.v[0] - (param_2->ps).origin.v[0];
-        fVar11 = (pgVar7->r).currentOrigin.v[1] - (param_2->ps).origin.v[1];
-        fVar2 = (pgVar7->r).currentOrigin.v[2] - (param_2->ps).origin.v[2];
+      uVar7 = (uint)ent->markFlags;
+      if (ent->markFlags != MARK_FLAG_NONE) {
+        fVar9 = (ent->r).currentOrigin.v[0] - (client->ps).origin.v[0];
+        fVar10 = (ent->r).currentOrigin.v[1] - (client->ps).origin.v[1];
+        fVar2 = (ent->r).currentOrigin.v[2] - (client->ps).origin.v[2];
         do {
           uVar3 = 0;
-          for (uVar4 = uVar8 & 0xff; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
+          for (uVar4 = uVar7 & 0xff; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
             uVar3 = uVar3 + 1;
           }
-          fVar1 = (param_2->markState).entityFilterInDistanceSq[uVar3 & 0xff];
-          if ((fVar1 == 0.0) || (fVar11 * fVar11 + fVar10 * fVar10 + fVar2 * fVar2 <= fVar1)) {
-            *param_7 = *param_7 | (EntityMarkFlags)(1 << (uVar3 & 0x1f)) | MARK_FLAG_FILTERED_IN;
+          fVar1 = (client->markState).entityFilterInDistanceSq[uVar3 & 0xff];
+          if ((fVar1 == 0.0) || (fVar10 * fVar10 + fVar9 * fVar9 + fVar2 * fVar2 <= fVar1)) {
+            *outMarkFlags =
+                 *outMarkFlags | (EntityMarkFlags)(1 << (uVar3 & 0x1f)) | MARK_FLAG_FILTERED_IN;
           }
-          uVar8 = uVar8 & 0xff ^ 1 << (uVar3 & 0x1f);
-        } while ((char)uVar8 != '\0');
+          uVar7 = uVar7 & 0xff ^ 1 << (uVar3 & 0x1f);
+        } while ((char)uVar7 != '\0');
       }
     }
   }
@@ -380,19 +381,19 @@ G_EntityMarks_EntityMarkedForClient
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_EntityMarks_ProcessEntityMarks(int param_1)
+void __cdecl G_EntityMarks_ProcessEntityMarks(int clientNum)
 
 {
   uint *puVar1;
-  gclient_s *pgVar2;
-  byte bVar3;
-  EntityMarkFlags EVar4;
-  gentity_s *pgVar5;
+  gclient_s *client;
+  byte bVar2;
+  EntityMarkFlags EVar3;
+  gentity_s *ent;
+  short entityIndex;
+  uint uVar4;
+  EntityMarkFlags *pEVar5;
   short sVar6;
-  uint uVar7;
-  EntityMarkFlags *pEVar8;
-  short sVar9;
-  float fVar10;
+  float fVar7;
   undefined1 auStackY_c8 [32];
   EntityMarkFlags local_78 [4];
   float local_74 [3];
@@ -404,277 +405,278 @@ void __cdecl G_EntityMarks_ProcessEntityMarks(int param_1)
   local_74[2] = -NAN;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
   Sys_ProfBeginNamedEvent(0xff9acd32,"EntityMarks");
-  pgVar5 = G_GetGEntity(param_1);
-  pgVar2 = pgVar5->client;
-  if (pgVar2 == (gclient_s *)0x0) {
+  ent = G_GetGEntity(clientNum);
+  client = ent->client;
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"( client != nullptr )","%s");
   }
-  fVar10 = 3.4028235e+38;
+  fVar7 = 3.4028235e+38;
   local_74[0] = 3.4028235e+38;
-  sVar9 = 0x7ff;
-  (pgVar2->markState).entityMarkAdded = false;
-  (pgVar2->markState).entityMarkRemoved = false;
-  (pgVar2->markState).entityMarkChanged = false;
-  (pgVar2->markState).entityMarkAddedBits.array[0] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[1] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[2] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[3] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[4] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[5] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[6] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[7] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[8] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[9] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[10] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0xb] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0xc] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0xd] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0xe] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0xf] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x10] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x11] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x12] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x13] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x14] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x15] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x16] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x17] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x18] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x19] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x1a] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x1b] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x1c] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x1d] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x1e] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x1f] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x20] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x21] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x22] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x23] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x24] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x25] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x26] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x27] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x28] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x29] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x2a] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x2b] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x2c] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x2d] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x2e] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x2f] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x30] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x31] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x32] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x33] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x34] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x35] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x36] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x37] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x38] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x39] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x3a] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x3b] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x3c] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x3d] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x3e] = 0;
-  (pgVar2->markState).entityMarkAddedBits.array[0x3f] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[1] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[2] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[3] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[4] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[5] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[6] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[7] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[8] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[9] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[10] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0xb] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0xc] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0xd] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0xe] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0xf] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x10] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x11] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x12] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x13] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x14] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x15] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x16] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x17] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x18] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x19] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x1a] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x1b] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x1c] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x1d] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x1e] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x1f] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x20] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x21] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x22] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x23] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x24] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x25] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x26] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x27] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x28] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x29] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x2a] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x2b] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x2c] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x2d] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x2e] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x2f] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x30] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x31] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x32] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x33] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x34] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x35] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x36] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x37] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x38] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x39] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x3a] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x3b] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x3c] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x3d] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x3e] = 0;
-  (pgVar2->markState).entityMarkChangedBits.array[0x3f] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[1] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[2] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[3] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[4] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[5] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[6] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[7] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[8] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[9] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[10] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0xb] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0xc] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0xd] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0xe] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0xf] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x10] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x11] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x12] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x13] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x14] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x15] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x16] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x17] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x18] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x19] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x1a] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x1b] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x1c] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x1d] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x1e] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x1f] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x20] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x21] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x22] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x23] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x24] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x25] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x26] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x27] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x28] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x29] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x2a] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x2b] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x2c] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x2d] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x2e] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x2f] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x30] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x31] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x32] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x33] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x34] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x35] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x36] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x37] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x38] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x39] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x3a] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x3b] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x3c] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x3d] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x3e] = 0;
-  (pgVar2->markState).entityMarkRemovedBits.array[0x3f] = 0;
-  (pgVar2->markState).entityMarkTargetChanged = false;
-  G_Client_GetViewOrigin(&pgVar2->ps,local_58);
-  G_Client_GetViewDirection(pgVar5,&local_68,(vec3_t *)0x0,(vec3_t *)0x0);
-  sVar6 = 0;
-  pEVar8 = (pgVar2->markState).entityMarkFlags;
+  sVar6 = 0x7ff;
+  (client->markState).entityMarkAdded = false;
+  (client->markState).entityMarkRemoved = false;
+  (client->markState).entityMarkChanged = false;
+  (client->markState).entityMarkAddedBits.array[0] = 0;
+  (client->markState).entityMarkAddedBits.array[1] = 0;
+  (client->markState).entityMarkAddedBits.array[2] = 0;
+  (client->markState).entityMarkAddedBits.array[3] = 0;
+  (client->markState).entityMarkAddedBits.array[4] = 0;
+  (client->markState).entityMarkAddedBits.array[5] = 0;
+  (client->markState).entityMarkAddedBits.array[6] = 0;
+  (client->markState).entityMarkAddedBits.array[7] = 0;
+  (client->markState).entityMarkAddedBits.array[8] = 0;
+  (client->markState).entityMarkAddedBits.array[9] = 0;
+  (client->markState).entityMarkAddedBits.array[10] = 0;
+  (client->markState).entityMarkAddedBits.array[0xb] = 0;
+  (client->markState).entityMarkAddedBits.array[0xc] = 0;
+  (client->markState).entityMarkAddedBits.array[0xd] = 0;
+  (client->markState).entityMarkAddedBits.array[0xe] = 0;
+  (client->markState).entityMarkAddedBits.array[0xf] = 0;
+  (client->markState).entityMarkAddedBits.array[0x10] = 0;
+  (client->markState).entityMarkAddedBits.array[0x11] = 0;
+  (client->markState).entityMarkAddedBits.array[0x12] = 0;
+  (client->markState).entityMarkAddedBits.array[0x13] = 0;
+  (client->markState).entityMarkAddedBits.array[0x14] = 0;
+  (client->markState).entityMarkAddedBits.array[0x15] = 0;
+  (client->markState).entityMarkAddedBits.array[0x16] = 0;
+  (client->markState).entityMarkAddedBits.array[0x17] = 0;
+  (client->markState).entityMarkAddedBits.array[0x18] = 0;
+  (client->markState).entityMarkAddedBits.array[0x19] = 0;
+  (client->markState).entityMarkAddedBits.array[0x1a] = 0;
+  (client->markState).entityMarkAddedBits.array[0x1b] = 0;
+  (client->markState).entityMarkAddedBits.array[0x1c] = 0;
+  (client->markState).entityMarkAddedBits.array[0x1d] = 0;
+  (client->markState).entityMarkAddedBits.array[0x1e] = 0;
+  (client->markState).entityMarkAddedBits.array[0x1f] = 0;
+  (client->markState).entityMarkAddedBits.array[0x20] = 0;
+  (client->markState).entityMarkAddedBits.array[0x21] = 0;
+  (client->markState).entityMarkAddedBits.array[0x22] = 0;
+  (client->markState).entityMarkAddedBits.array[0x23] = 0;
+  (client->markState).entityMarkAddedBits.array[0x24] = 0;
+  (client->markState).entityMarkAddedBits.array[0x25] = 0;
+  (client->markState).entityMarkAddedBits.array[0x26] = 0;
+  (client->markState).entityMarkAddedBits.array[0x27] = 0;
+  (client->markState).entityMarkAddedBits.array[0x28] = 0;
+  (client->markState).entityMarkAddedBits.array[0x29] = 0;
+  (client->markState).entityMarkAddedBits.array[0x2a] = 0;
+  (client->markState).entityMarkAddedBits.array[0x2b] = 0;
+  (client->markState).entityMarkAddedBits.array[0x2c] = 0;
+  (client->markState).entityMarkAddedBits.array[0x2d] = 0;
+  (client->markState).entityMarkAddedBits.array[0x2e] = 0;
+  (client->markState).entityMarkAddedBits.array[0x2f] = 0;
+  (client->markState).entityMarkAddedBits.array[0x30] = 0;
+  (client->markState).entityMarkAddedBits.array[0x31] = 0;
+  (client->markState).entityMarkAddedBits.array[0x32] = 0;
+  (client->markState).entityMarkAddedBits.array[0x33] = 0;
+  (client->markState).entityMarkAddedBits.array[0x34] = 0;
+  (client->markState).entityMarkAddedBits.array[0x35] = 0;
+  (client->markState).entityMarkAddedBits.array[0x36] = 0;
+  (client->markState).entityMarkAddedBits.array[0x37] = 0;
+  (client->markState).entityMarkAddedBits.array[0x38] = 0;
+  (client->markState).entityMarkAddedBits.array[0x39] = 0;
+  (client->markState).entityMarkAddedBits.array[0x3a] = 0;
+  (client->markState).entityMarkAddedBits.array[0x3b] = 0;
+  (client->markState).entityMarkAddedBits.array[0x3c] = 0;
+  (client->markState).entityMarkAddedBits.array[0x3d] = 0;
+  (client->markState).entityMarkAddedBits.array[0x3e] = 0;
+  (client->markState).entityMarkAddedBits.array[0x3f] = 0;
+  (client->markState).entityMarkChangedBits.array[0] = 0;
+  (client->markState).entityMarkChangedBits.array[1] = 0;
+  (client->markState).entityMarkChangedBits.array[2] = 0;
+  (client->markState).entityMarkChangedBits.array[3] = 0;
+  (client->markState).entityMarkChangedBits.array[4] = 0;
+  (client->markState).entityMarkChangedBits.array[5] = 0;
+  (client->markState).entityMarkChangedBits.array[6] = 0;
+  (client->markState).entityMarkChangedBits.array[7] = 0;
+  (client->markState).entityMarkChangedBits.array[8] = 0;
+  (client->markState).entityMarkChangedBits.array[9] = 0;
+  (client->markState).entityMarkChangedBits.array[10] = 0;
+  (client->markState).entityMarkChangedBits.array[0xb] = 0;
+  (client->markState).entityMarkChangedBits.array[0xc] = 0;
+  (client->markState).entityMarkChangedBits.array[0xd] = 0;
+  (client->markState).entityMarkChangedBits.array[0xe] = 0;
+  (client->markState).entityMarkChangedBits.array[0xf] = 0;
+  (client->markState).entityMarkChangedBits.array[0x10] = 0;
+  (client->markState).entityMarkChangedBits.array[0x11] = 0;
+  (client->markState).entityMarkChangedBits.array[0x12] = 0;
+  (client->markState).entityMarkChangedBits.array[0x13] = 0;
+  (client->markState).entityMarkChangedBits.array[0x14] = 0;
+  (client->markState).entityMarkChangedBits.array[0x15] = 0;
+  (client->markState).entityMarkChangedBits.array[0x16] = 0;
+  (client->markState).entityMarkChangedBits.array[0x17] = 0;
+  (client->markState).entityMarkChangedBits.array[0x18] = 0;
+  (client->markState).entityMarkChangedBits.array[0x19] = 0;
+  (client->markState).entityMarkChangedBits.array[0x1a] = 0;
+  (client->markState).entityMarkChangedBits.array[0x1b] = 0;
+  (client->markState).entityMarkChangedBits.array[0x1c] = 0;
+  (client->markState).entityMarkChangedBits.array[0x1d] = 0;
+  (client->markState).entityMarkChangedBits.array[0x1e] = 0;
+  (client->markState).entityMarkChangedBits.array[0x1f] = 0;
+  (client->markState).entityMarkChangedBits.array[0x20] = 0;
+  (client->markState).entityMarkChangedBits.array[0x21] = 0;
+  (client->markState).entityMarkChangedBits.array[0x22] = 0;
+  (client->markState).entityMarkChangedBits.array[0x23] = 0;
+  (client->markState).entityMarkChangedBits.array[0x24] = 0;
+  (client->markState).entityMarkChangedBits.array[0x25] = 0;
+  (client->markState).entityMarkChangedBits.array[0x26] = 0;
+  (client->markState).entityMarkChangedBits.array[0x27] = 0;
+  (client->markState).entityMarkChangedBits.array[0x28] = 0;
+  (client->markState).entityMarkChangedBits.array[0x29] = 0;
+  (client->markState).entityMarkChangedBits.array[0x2a] = 0;
+  (client->markState).entityMarkChangedBits.array[0x2b] = 0;
+  (client->markState).entityMarkChangedBits.array[0x2c] = 0;
+  (client->markState).entityMarkChangedBits.array[0x2d] = 0;
+  (client->markState).entityMarkChangedBits.array[0x2e] = 0;
+  (client->markState).entityMarkChangedBits.array[0x2f] = 0;
+  (client->markState).entityMarkChangedBits.array[0x30] = 0;
+  (client->markState).entityMarkChangedBits.array[0x31] = 0;
+  (client->markState).entityMarkChangedBits.array[0x32] = 0;
+  (client->markState).entityMarkChangedBits.array[0x33] = 0;
+  (client->markState).entityMarkChangedBits.array[0x34] = 0;
+  (client->markState).entityMarkChangedBits.array[0x35] = 0;
+  (client->markState).entityMarkChangedBits.array[0x36] = 0;
+  (client->markState).entityMarkChangedBits.array[0x37] = 0;
+  (client->markState).entityMarkChangedBits.array[0x38] = 0;
+  (client->markState).entityMarkChangedBits.array[0x39] = 0;
+  (client->markState).entityMarkChangedBits.array[0x3a] = 0;
+  (client->markState).entityMarkChangedBits.array[0x3b] = 0;
+  (client->markState).entityMarkChangedBits.array[0x3c] = 0;
+  (client->markState).entityMarkChangedBits.array[0x3d] = 0;
+  (client->markState).entityMarkChangedBits.array[0x3e] = 0;
+  (client->markState).entityMarkChangedBits.array[0x3f] = 0;
+  (client->markState).entityMarkRemovedBits.array[0] = 0;
+  (client->markState).entityMarkRemovedBits.array[1] = 0;
+  (client->markState).entityMarkRemovedBits.array[2] = 0;
+  (client->markState).entityMarkRemovedBits.array[3] = 0;
+  (client->markState).entityMarkRemovedBits.array[4] = 0;
+  (client->markState).entityMarkRemovedBits.array[5] = 0;
+  (client->markState).entityMarkRemovedBits.array[6] = 0;
+  (client->markState).entityMarkRemovedBits.array[7] = 0;
+  (client->markState).entityMarkRemovedBits.array[8] = 0;
+  (client->markState).entityMarkRemovedBits.array[9] = 0;
+  (client->markState).entityMarkRemovedBits.array[10] = 0;
+  (client->markState).entityMarkRemovedBits.array[0xb] = 0;
+  (client->markState).entityMarkRemovedBits.array[0xc] = 0;
+  (client->markState).entityMarkRemovedBits.array[0xd] = 0;
+  (client->markState).entityMarkRemovedBits.array[0xe] = 0;
+  (client->markState).entityMarkRemovedBits.array[0xf] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x10] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x11] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x12] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x13] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x14] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x15] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x16] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x17] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x18] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x19] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x1a] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x1b] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x1c] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x1d] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x1e] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x1f] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x20] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x21] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x22] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x23] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x24] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x25] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x26] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x27] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x28] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x29] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x2a] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x2b] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x2c] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x2d] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x2e] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x2f] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x30] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x31] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x32] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x33] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x34] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x35] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x36] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x37] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x38] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x39] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x3a] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x3b] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x3c] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x3d] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x3e] = 0;
+  (client->markState).entityMarkRemovedBits.array[0x3f] = 0;
+  (client->markState).entityMarkTargetChanged = false;
+  G_Client_GetViewOrigin(&client->ps,local_58);
+  G_Client_GetViewDirection(ent,&local_68,(vec3_t *)0x0,(vec3_t *)0x0);
+  entityIndex = 0;
+  pEVar5 = (client->markState).entityMarkFlags;
   do {
-    G_EntityMarks_EntityMarkedForClient(param_1,pgVar2,sVar6,local_58,&local_68,local_74,local_78);
-    EVar4 = *pEVar8;
-    if (local_78[0] != EVar4) {
-      bVar3 = (byte)sVar6;
+    G_EntityMarks_EntityMarkedForClient
+              (clientNum,client,entityIndex,local_58,&local_68,local_74,local_78);
+    EVar3 = *pEVar5;
+    if (local_78[0] != EVar3) {
+      bVar2 = (byte)entityIndex;
       if (local_78[0] == MARK_FLAG_NONE) {
-        if (EVar4 == MARK_FLAG_NONE) {
+        if (EVar3 == MARK_FLAG_NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x118,
                              ASSERT_TYPE_ASSERT,
                              "( curMarkFlags ) != ( EntityMarkFlags::MARK_FLAG_NONE )",
                              "%s != %s\n\t%i, %i");
         }
-        if (0x7ff < (uint)(int)sVar6) {
+        if (0x7ff < (uint)(int)entityIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = (pgVar2->markState).entityMarkRemovedBits.array + ((uint)(int)sVar6 >> 5);
-        *puVar1 = *puVar1 | 0x80000000U >> (bVar3 & 0x1f);
-        (pgVar2->markState).entityMarkRemoved = true;
+        puVar1 = (client->markState).entityMarkRemovedBits.array + ((uint)(int)entityIndex >> 5);
+        *puVar1 = *puVar1 | 0x80000000U >> (bVar2 & 0x1f);
+        (client->markState).entityMarkRemoved = true;
       }
       else {
-        uVar7 = (uint)sVar6;
-        if (EVar4 == MARK_FLAG_NONE) {
-          if (0x7ff < uVar7) {
+        uVar4 = (uint)entityIndex;
+        if (EVar3 == MARK_FLAG_NONE) {
+          if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = (pgVar2->markState).entityMarkAddedBits.array + (uVar7 >> 5);
-          *puVar1 = *puVar1 | 0x80000000U >> (bVar3 & 0x1f);
-          (pgVar2->markState).entityMarkAdded = true;
+          puVar1 = (client->markState).entityMarkAddedBits.array + (uVar4 >> 5);
+          *puVar1 = *puVar1 | 0x80000000U >> (bVar2 & 0x1f);
+          (client->markState).entityMarkAdded = true;
         }
         else {
-          if (0x7ff < uVar7) {
+          if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = (pgVar2->markState).entityMarkChangedBits.array + (uVar7 >> 5);
-          *puVar1 = *puVar1 | 0x80000000U >> (bVar3 & 0x1f);
-          (pgVar2->markState).entityMarkChanged = true;
+          puVar1 = (client->markState).entityMarkChangedBits.array + (uVar4 >> 5);
+          *puVar1 = *puVar1 | 0x80000000U >> (bVar2 & 0x1f);
+          (client->markState).entityMarkChanged = true;
         }
       }
-      *pEVar8 = local_78[0];
-      EVar4 = local_78[0];
+      *pEVar5 = local_78[0];
+      EVar3 = local_78[0];
     }
-    if ((EVar4 != MARK_FLAG_NONE) && (local_74[0] < fVar10)) {
-      fVar10 = local_74[0];
-      sVar9 = sVar6;
+    if ((EVar3 != MARK_FLAG_NONE) && (local_74[0] < fVar7)) {
+      fVar7 = local_74[0];
+      sVar6 = entityIndex;
     }
-    sVar6 = sVar6 + 1;
-    pEVar8 = pEVar8 + 1;
-    if (0x7ff < sVar6) {
-      if (sVar9 != (pgVar2->markState).entityMarkTarget) {
-        (pgVar2->markState).entityMarkTargetChanged = true;
-        (pgVar2->markState).entityMarkTarget = sVar9;
+    entityIndex = entityIndex + 1;
+    pEVar5 = pEVar5 + 1;
+    if (0x7ff < entityIndex) {
+      if (sVar6 != (client->markState).entityMarkTarget) {
+        (client->markState).entityMarkTargetChanged = true;
+        (client->markState).entityMarkTarget = sVar6;
       }
       Sys_ProfEndNamedEvent();
       return;
@@ -710,15 +712,15 @@ void __cdecl G_EntityMarks_ProcessEntityMarks(int param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_EntityMarks_AddEntityScriptArray(scrContext_t *param_1,bitarray<2048> *param_2)
+void __cdecl G_EntityMarks_AddEntityScriptArray(scrContext_t *scrContext,bitarray<2048> *bitset)
 
 {
   uint uVar1;
   ulonglong uVar2;
   uint uVar3;
-  uint uVar4;
+  uint entnum;
   
-  uVar1 = param_2->array[0];
+  uVar1 = bitset->array[0];
   uVar2 = 0;
   while( true ) {
     while (uVar1 == 0) {
@@ -727,10 +729,10 @@ void __cdecl G_EntityMarks_AddEntityScriptArray(scrContext_t *param_1,bitarray<2
       if (0x3f < uVar1) {
         return;
       }
-      uVar1 = param_2->array[uVar2];
+      uVar1 = bitset->array[uVar2];
     }
     uVar3 = LZCOUNT(uVar1);
-    uVar4 = (int)uVar2 * 0x20 + uVar3;
+    entnum = (int)uVar2 * 0x20 + uVar3;
     if (0x1f < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -744,26 +746,26 @@ void __cdecl G_EntityMarks_AddEntityScriptArray(scrContext_t *param_1,bitarray<2
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar1 = uVar1 & ~uVar3;
-    if (0x7ff < uVar4) break;
+    if (0x7ff < entnum) break;
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(int)uVar4].r.isInUse != g_entityIsInUse[(int)uVar4]) {
+    if (g_entities[(int)entnum].r.isInUse != g_entityIsInUse[(int)entnum]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(int)uVar4] == '\0') {
+    if (g_entityIsInUse[(int)entnum] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( iterator.index ) )","%s");
     }
-    Scr_AddEntityNum(param_1,uVar4,ENTITY_CLASS_GENTITY);
-    Scr_AddArray(param_1);
+    Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_GENTITY);
+    Scr_AddArray(scrContext);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -781,7 +783,8 @@ void __cdecl G_EntityMarks_AddEntityScriptArray(scrContext_t *param_1,bitarray<2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_EntityMarks_AddEntityIndexScriptArray(scrContext_t *param_1,bitarray<2048> *param_2)
+void __cdecl
+G_EntityMarks_AddEntityIndexScriptArray(scrContext_t *scrContext,bitarray<2048> *bitset)
 
 {
   uint uVar1;
@@ -789,7 +792,7 @@ void __cdecl G_EntityMarks_AddEntityIndexScriptArray(scrContext_t *param_1,bitar
   uint uVar3;
   uint uVar4;
   
-  uVar1 = param_2->array[0];
+  uVar1 = bitset->array[0];
   uVar2 = 0;
   while( true ) {
     while (uVar1 == 0) {
@@ -798,7 +801,7 @@ void __cdecl G_EntityMarks_AddEntityIndexScriptArray(scrContext_t *param_1,bitar
       if (0x3f < uVar1) {
         return;
       }
-      uVar1 = param_2->array[uVar2];
+      uVar1 = bitset->array[uVar2];
     }
     uVar4 = LZCOUNT(uVar1);
     if (0x1f < uVar4) break;
@@ -809,8 +812,8 @@ void __cdecl G_EntityMarks_AddEntityIndexScriptArray(scrContext_t *param_1,bitar
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar1 = uVar1 & ~uVar3;
-    Scr_AddInt(param_1,(int)uVar2 * 0x20 + uVar4);
-    Scr_AddArray(param_1);
+    Scr_AddInt(scrContext,(int)uVar2 * 0x20 + uVar4);
+    Scr_AddArray(scrContext);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -842,20 +845,20 @@ void __cdecl G_EntityMarks_AddEntityIndexScriptArray(scrContext_t *param_1,bitar
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_EntityMarks_NotifyEntityMarks(int param_1)
+void __cdecl G_EntityMarks_NotifyEntityMarks(int clientNum)
 
 {
   short sVar1;
   gclient_s *pgVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
+  bitarray<2048> *pbVar3;
   bitarray<2048> *pbVar4;
-  bitarray<2048> *pbVar5;
-  scrContext_t *psVar6;
+  scrContext_t *psVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
   
-  pgVar3 = G_GetGEntity(param_1);
-  pgVar2 = pgVar3->client;
+  ent = G_GetGEntity(clientNum);
+  pgVar2 = ent->client;
   if (pgVar2 == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x151,
@@ -864,82 +867,82 @@ void __cdecl G_EntityMarks_NotifyEntityMarks(int param_1)
   if ((((pgVar2->markState).entityMarkAdded == false) &&
       ((pgVar2->markState).entityMarkChanged == false)) &&
      ((pgVar2->markState).entityMarkRemoved == false)) {
-    uVar8 = 0;
-    pbVar4 = &(pgVar2->markState).entityMarkRemovedBits;
     uVar7 = 0;
+    pbVar3 = &(pgVar2->markState).entityMarkRemovedBits;
+    uVar6 = 0;
     do {
-      if (pbVar4->array[0] != 0) {
+      if (pbVar3->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x18b,
                            ASSERT_TYPE_ASSERT,"( !ms.entityMarkRemovedBits.anyBitsOn() )","%s");
       }
-      uVar7 = uVar7 + 1;
-      pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-    } while (uVar7 < 0x40);
-    uVar7 = 0;
-    pbVar4 = &(pgVar2->markState).entityMarkChangedBits;
+      uVar6 = uVar6 + 1;
+      pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+    } while (uVar6 < 0x40);
+    uVar6 = 0;
+    pbVar3 = &(pgVar2->markState).entityMarkChangedBits;
     do {
-      if (pbVar4->array[0] != 0) {
+      if (pbVar3->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x18c,
                            ASSERT_TYPE_ASSERT,"( !ms.entityMarkChangedBits.anyBitsOn() )","%s");
       }
-      uVar7 = uVar7 + 1;
-      pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-    } while (uVar7 < 0x40);
-    pbVar4 = &(pgVar2->markState).entityMarkAddedBits;
+      uVar6 = uVar6 + 1;
+      pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+    } while (uVar6 < 0x40);
+    pbVar3 = &(pgVar2->markState).entityMarkAddedBits;
     do {
-      if (pbVar4->array[0] != 0) {
+      if (pbVar3->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x18d,
                            ASSERT_TYPE_ASSERT,"( !ms.entityMarkAddedBits.anyBitsOn() )","%s");
       }
-      uVar8 = uVar8 + 1;
-      pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-    } while (uVar8 < 0x40);
+      uVar7 = uVar7 + 1;
+      pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+    } while (uVar7 < 0x40);
   }
   else {
-    psVar6 = ScriptContext_Server();
+    psVar5 = ScriptContext_Server();
     if (((pgVar2->markState).entityMarkAdded == false) &&
        ((pgVar2->markState).entityMarkChanged == false)) {
-      pbVar4 = &(pgVar2->markState).entityMarkAddedBits;
-      uVar7 = 0;
+      pbVar3 = &(pgVar2->markState).entityMarkAddedBits;
+      uVar6 = 0;
       do {
-        if (pbVar4->array[0] != 0) {
+        if (pbVar3->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x164,
                              ASSERT_TYPE_ASSERT,"( !ms.entityMarkAddedBits.anyBitsOn() )","%s");
         }
-        uVar7 = uVar7 + 1;
-        pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-      } while (uVar7 < 0x40);
-      pbVar4 = &(pgVar2->markState).entityMarkChangedBits;
-      uVar7 = 0;
+        uVar6 = uVar6 + 1;
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+      } while (uVar6 < 0x40);
+      pbVar3 = &(pgVar2->markState).entityMarkChangedBits;
+      uVar6 = 0;
       do {
-        if (pbVar4->array[0] != 0) {
+        if (pbVar3->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x165,
                              ASSERT_TYPE_ASSERT,"( !ms.entityMarkChangedBits.anyBitsOn() )","%s");
         }
-        uVar7 = uVar7 + 1;
-        pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-      } while (uVar7 < 0x40);
-      Scr_AddUndefined(psVar6);
+        uVar6 = uVar6 + 1;
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+      } while (uVar6 < 0x40);
+      Scr_AddUndefined(psVar5);
     }
     else {
-      pbVar4 = &(pgVar2->markState).entityMarkAddedBits;
-      uVar7 = 0;
+      pbVar3 = &(pgVar2->markState).entityMarkAddedBits;
+      uVar6 = 0;
       do {
-        if (pbVar4->array[0] != 0) goto LAB_140a35160;
-        uVar7 = uVar7 + 1;
-        pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-      } while (uVar7 < 0x40);
-      uVar7 = 0;
-      pbVar4 = &(pgVar2->markState).entityMarkChangedBits;
-      while (pbVar4->array[0] == 0) {
-        uVar7 = uVar7 + 1;
-        pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-        if (0x3f < uVar7) {
+        if (pbVar3->array[0] != 0) goto LAB_140a35160;
+        uVar6 = uVar6 + 1;
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+      } while (uVar6 < 0x40);
+      uVar6 = 0;
+      pbVar3 = &(pgVar2->markState).entityMarkChangedBits;
+      while (pbVar3->array[0] == 0) {
+        uVar6 = uVar6 + 1;
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+        if (0x3f < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x15c,
                              ASSERT_TYPE_ASSERT,
@@ -948,81 +951,81 @@ void __cdecl G_EntityMarks_NotifyEntityMarks(int param_1)
         }
       }
 LAB_140a35160:
-      Scr_MakeArray(psVar6);
-      G_EntityMarks_AddEntityScriptArray(psVar6,&(pgVar2->markState).entityMarkAddedBits);
-      G_EntityMarks_AddEntityScriptArray(psVar6,&(pgVar2->markState).entityMarkChangedBits);
+      Scr_MakeArray(psVar5);
+      G_EntityMarks_AddEntityScriptArray(psVar5,&(pgVar2->markState).entityMarkAddedBits);
+      G_EntityMarks_AddEntityScriptArray(psVar5,&(pgVar2->markState).entityMarkChangedBits);
     }
-    pbVar4 = &(pgVar2->markState).entityMarkChangedBits;
-    uVar7 = 0;
+    pbVar3 = &(pgVar2->markState).entityMarkChangedBits;
+    uVar6 = 0;
     if ((pgVar2->markState).entityMarkChanged == false) {
-      uVar8 = 0;
+      uVar7 = 0;
       do {
-        if (pbVar4->array[0] != 0) {
+        if (pbVar3->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x172,
                              ASSERT_TYPE_ASSERT,"( !ms.entityMarkChangedBits.anyBitsOn() )","%s");
         }
-        uVar8 = uVar8 + 1;
-        pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
-      } while (uVar8 < 0x40);
-      Scr_AddUndefined(psVar6);
-    }
-    else {
-      uVar8 = 0;
-      pbVar5 = pbVar4;
-      while (pbVar5->array[0] == 0) {
-        uVar8 = uVar8 + 1;
-        pbVar5 = (bitarray<2048> *)(pbVar5->array + 1);
-        if (0x3f < uVar8) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x16c,
-                             ASSERT_TYPE_ASSERT,"( ms.entityMarkChangedBits.anyBitsOn() )","%s");
-        }
-      }
-      Scr_MakeArray(psVar6);
-      G_EntityMarks_AddEntityIndexScriptArray(psVar6,pbVar4);
-    }
-    pbVar4 = &(pgVar2->markState).entityMarkRemovedBits;
-    if ((pgVar2->markState).entityMarkRemoved == false) {
-      do {
-        if (pbVar4->array[0] != 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x17f,
-                             ASSERT_TYPE_ASSERT,"( !ms.entityMarkRemovedBits.anyBitsOn() )","%s");
-        }
         uVar7 = uVar7 + 1;
-        pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
       } while (uVar7 < 0x40);
-      Scr_AddUndefined(psVar6);
+      Scr_AddUndefined(psVar5);
     }
     else {
+      uVar7 = 0;
+      pbVar4 = pbVar3;
       while (pbVar4->array[0] == 0) {
         uVar7 = uVar7 + 1;
         pbVar4 = (bitarray<2048> *)(pbVar4->array + 1);
         if (0x3f < uVar7) {
                     /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x16c,
+                             ASSERT_TYPE_ASSERT,"( ms.entityMarkChangedBits.anyBitsOn() )","%s");
+        }
+      }
+      Scr_MakeArray(psVar5);
+      G_EntityMarks_AddEntityIndexScriptArray(psVar5,pbVar3);
+    }
+    pbVar3 = &(pgVar2->markState).entityMarkRemovedBits;
+    if ((pgVar2->markState).entityMarkRemoved == false) {
+      do {
+        if (pbVar3->array[0] != 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x17f,
+                             ASSERT_TYPE_ASSERT,"( !ms.entityMarkRemovedBits.anyBitsOn() )","%s");
+        }
+        uVar6 = uVar6 + 1;
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+      } while (uVar6 < 0x40);
+      Scr_AddUndefined(psVar5);
+    }
+    else {
+      while (pbVar3->array[0] == 0) {
+        uVar6 = uVar6 + 1;
+        pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
+        if (0x3f < uVar6) {
+                    /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x179,
                              ASSERT_TYPE_ASSERT,"( ms.entityMarkRemovedBits.anyBitsOn() )","%s");
         }
       }
-      Scr_MakeArray(psVar6);
-      G_EntityMarks_AddEntityIndexScriptArray(psVar6,&(pgVar2->markState).entityMarkRemovedBits);
+      Scr_MakeArray(psVar5);
+      G_EntityMarks_AddEntityIndexScriptArray(psVar5,&(pgVar2->markState).entityMarkRemovedBits);
     }
     (pgVar2->markState).entityMarkRemoved = false;
     (pgVar2->markState).entityMarkChanged = false;
     (pgVar2->markState).entityMarkAdded = false;
-    GScr_Notify(pgVar3,scr_const.marks_changed,3);
+    GScr_Notify(ent,scr_const.marks_changed,3);
   }
   if ((pgVar2->markState).entityMarkTargetChanged != false) {
-    psVar6 = ScriptContext_Server();
+    psVar5 = ScriptContext_Server();
     sVar1 = (pgVar2->markState).entityMarkTarget;
     if (sVar1 == 0x7ff) {
-      Scr_AddUndefined(psVar6);
+      Scr_AddUndefined(psVar5);
     }
     else {
-      Scr_AddEntityNum(psVar6,(int)sVar1,ENTITY_CLASS_GENTITY);
+      Scr_AddEntityNum(psVar5,(int)sVar1,ENTITY_CLASS_GENTITY);
     }
-    GScr_Notify(pgVar3,scr_const.marks_target_changed,1);
+    GScr_Notify(ent,scr_const.marks_target_changed,1);
     (pgVar2->markState).entityMarkTargetChanged = false;
   }
   return;
@@ -1031,7 +1034,7 @@ LAB_140a35160:
 
 // 140A34E40  G_EntityMarks_GetMarkType  (game/g_entity_marks.cpp:420)
 
-bool __cdecl G_EntityMarks_GetMarkType(scr_string_t param_1,EntityMarkType *param_2)
+bool __cdecl G_EntityMarks_GetMarkType(scr_string_t markName,EntityMarkType *outMarkType)
 
 {
   uint uVar1;
@@ -1039,8 +1042,8 @@ bool __cdecl G_EntityMarks_GetMarkType(scr_string_t param_1,EntityMarkType *para
   
   uVar2 = 0;
   do {
-    if (param_1 == *ENTITY_MARK_NAMES[uVar2]) {
-      *param_2 = (EntityMarkType)uVar2;
+    if (markName == *ENTITY_MARK_NAMES[uVar2]) {
+      *outMarkType = (EntityMarkType)uVar2;
       return true;
     }
     uVar1 = (int)uVar2 + 1;
@@ -1052,10 +1055,10 @@ bool __cdecl G_EntityMarks_GetMarkType(scr_string_t param_1,EntityMarkType *para
 
 // 140A34DC0  G_EntityMarks_GetMarkName  (game/g_entity_marks.cpp:435)
 
-scr_string_t __cdecl G_EntityMarks_GetMarkName(EntityMarkType param_1)
+scr_string_t __cdecl G_EntityMarks_GetMarkName(EntityMarkType markType)
 
 {
-  if (ENT_MARK_TYPE_AIR_KILLSTREAK < param_1) {
+  if (ENT_MARK_TYPE_AIR_KILLSTREAK < markType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_marks.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,
@@ -1064,7 +1067,7 @@ scr_string_t __cdecl G_EntityMarks_GetMarkName(EntityMarkType param_1)
                        "markType doesn\'t index ARRAY_COUNT( ENTITY_MARK_NAMES )\n\t%i not in [0, %i)"
                       );
   }
-  return *ENTITY_MARK_NAMES[param_1];
+  return *ENTITY_MARK_NAMES[markType];
 }
 
 

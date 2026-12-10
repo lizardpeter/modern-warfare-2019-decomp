@@ -2,14 +2,14 @@
 
 // 142426FF0  LuaCoD_FFReader  (lua_integration/lua_cod_support.cpp:34)
 
-char * __cdecl LuaCoD_FFReader(lua_State *param_1,void *param_2,ulong64 *param_3)
+char * __cdecl LuaCoD_FFReader(lua_State *L,void *ud,ulong64 *size)
 
 {
   int iVar1;
   
-  if ((param_2 != (void *)0x0) &&
-     (iVar1 = *(int *)((longlong)param_2 + 8), *param_3 = (longlong)iVar1, (longlong)iVar1 != 0)) {
-    return *(char **)((longlong)param_2 + 0x10);
+  if ((ud != (void *)0x0) &&
+     (iVar1 = *(int *)((longlong)ud + 8), *size = (longlong)iVar1, (longlong)iVar1 != 0)) {
+    return *(char **)((longlong)ud + 0x10);
   }
   return (char *)0x0;
 }
@@ -44,27 +44,27 @@ char * __cdecl LuaCoD_FFReader(lua_State *param_1,void *param_2,ulong64 *param_3
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl luaL_loadfile_FastFile(lua_State *param_1,char *param_2)
+int __cdecl luaL_loadfile_FastFile(lua_State *s,char *filename)
 
 {
+  int idx;
   int iVar1;
-  int iVar2;
-  char *pcVar3;
-  XAssetHeader XVar4;
+  char *chunkname;
+  XAssetHeader data;
   
-  pcVar3 = lua_pushfstring(param_1,"@%s");
-  iVar1 = lua_gettop(param_1);
-  XVar4 = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,param_2,0);
-  if (XVar4.physicsLibrary == (PhysicsLibrary *)0x0) {
-    lua_pushfstring(param_1,"cannot read %s: file does not exist");
-    lua_remove(param_1,iVar1);
-    iVar2 = 6;
+  chunkname = lua_pushfstring(s,"@%s");
+  idx = lua_gettop(s);
+  data = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,filename,0);
+  if (data.physicsLibrary == (PhysicsLibrary *)0x0) {
+    lua_pushfstring(s,"cannot read %s: file does not exist");
+    lua_remove(s,idx);
+    iVar1 = 6;
   }
   else {
-    iVar2 = lua_load(param_1,LuaCoD_FFReader,XVar4.data,pcVar3);
-    lua_remove(param_1,iVar1);
+    iVar1 = lua_load(s,LuaCoD_FFReader,data.data,chunkname);
+    lua_remove(s,idx);
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -99,7 +99,7 @@ int __cdecl luaL_loadfile_FastFile(lua_State *param_1,char *param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl LuaCoD_VmLoader(lua_State *param_1)
+int __cdecl LuaCoD_VmLoader(lua_State *s)
 
 {
   char *pcVar1;
@@ -114,7 +114,7 @@ int __cdecl LuaCoD_VmLoader(lua_State *param_1)
   longlong lVar6;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  pcVar3 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
+  pcVar3 = luaL_checklstring(s,1,(ulong64 *)0x0);
   iVar2 = strcmp(pcVar3,"socket.core");
   if (iVar2 != 0) {
     lVar5 = -1;
@@ -135,11 +135,11 @@ int __cdecl LuaCoD_VmLoader(lua_State *param_1)
     Com_sprintf(local_58,0x40,"%s.lua");
     XVar4 = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,local_58,0);
     if (XVar4.physicsLibrary != (PhysicsLibrary *)0x0) {
-      iVar2 = luaL_loadfile(param_1,local_58);
+      iVar2 = luaL_loadfile(s,local_58);
       if (iVar2 == 0) {
         return 1;
       }
-      lua_settop(param_1,-2);
+      lua_settop(s,-2);
     }
   }
   return 0;
@@ -148,30 +148,30 @@ int __cdecl LuaCoD_VmLoader(lua_State *param_1)
 
 // 142427010  LuaCoD_SetLuaLoader  (lua_integration/lua_cod_support.cpp:127)
 
-void __cdecl LuaCoD_SetLuaLoader(lua_State *param_1)
+void __cdecl LuaCoD_SetLuaLoader(lua_State *s)
 
 {
   int iVar1;
   
-  lua_getfield(param_1,-0x2712,"package");
-  iVar1 = lua_type(param_1,-1);
+  lua_getfield(s,-0x2712,"package");
+  iVar1 = lua_type(s,-1);
   if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"package module not previously loaded!");
+    luaL_error(s,"package module not previously loaded!");
   }
-  lua_getfield(param_1,-1,"loaders");
-  iVar1 = lua_type(param_1,-1);
+  lua_getfield(s,-1,"loaders");
+  iVar1 = lua_type(s,-1);
   if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"loaders isn\'t a table...");
+    luaL_error(s,"loaders isn\'t a table...");
   }
-  lua_rawgeti(param_1,-1,1);
-  lua_rawseti(param_1,-2,2);
-  lua_pushcclosure(param_1,LuaCoD_VmLoader,0);
-  lua_rawseti(param_1,-2,1);
-  lua_settop(param_1,-3);
-  lua_setloadfilef(param_1,luaL_loadfile_FastFile,(void *)0x0);
-  iVar1 = lua_gettop(param_1);
+  lua_rawgeti(s,-1,1);
+  lua_rawseti(s,-2,2);
+  lua_pushcclosure(s,LuaCoD_VmLoader,0);
+  lua_rawseti(s,-2,1);
+  lua_settop(s,-3);
+  lua_setloadfilef(s,luaL_loadfile_FastFile,(void *)0x0);
+  iVar1 = lua_gettop(s);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lua_integration\\lua_cod_support.cpp",

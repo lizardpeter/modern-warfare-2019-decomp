@@ -3,13 +3,13 @@
 // 142F54580  hknpCompositeShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/hknpcompositeshape.cpp:16)
 
 hknpCompositeShape * __thiscall
-hknpCompositeShape::hknpCompositeShape(hknpCompositeShape *this,Enum param_1)
+hknpCompositeShape::hknpCompositeShape(hknpCompositeShape *this,Enum shapeType)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   *(undefined2 *)&this->_padding_ = 0;
-  *(char *)((longlong)&this->_padding_ + 2) = (char)param_1;
+  *(char *)((longlong)&this->_padding_ + 2) = (char)shapeType;
   *(undefined2 *)((longlong)&this->_padding_ + 3) = 0x300;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = 0;

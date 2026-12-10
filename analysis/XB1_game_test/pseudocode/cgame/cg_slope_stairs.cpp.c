@@ -33,8 +33,8 @@
 
 void __cdecl
 CG_UpdateSlopeAnimBlends
-          (LocalClientNum_t param_1,vec3_t *param_2,bool param_3,bool param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (LocalClientNum_t localClientNum,vec3_t *velocity,bool isOnSlope,bool isOnStairs,
+          vec3_t *entityUp,vec3_t *groundNormal)
 
 {
   uint uVar1;
@@ -55,7 +55,7 @@ CG_UpdateSlopeAnimBlends
   float local_78;
   float local_74 [19];
   
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   pdVar5 = DCONST_DVARFLT_player_slopestairs_blend_min_moveSpeed;
   if (0 < pcVar7->frametime) {
     if (DCONST_DVARFLT_player_slopestairs_blend_min_moveSpeed == (dvar_t *)0x0) {
@@ -103,15 +103,15 @@ CG_UpdateSlopeAnimBlends
                          ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( (maxSpeed - minSpeed) )",
                          "%s < %s\n\t%g, %g");
     }
-    BG_Slope_CalcProperties(param_2,param_3,param_4,param_5,param_6,&local_78,local_74);
+    BG_Slope_CalcProperties(velocity,isOnSlope,isOnStairs,entityUp,groundNormal,&local_78,local_74);
     fVar10 = 0.0;
     fVar12 = local_78;
-    if ((!param_4) && (fVar12 = 0.0, param_3)) {
+    if ((!isOnStairs) && (fVar12 = 0.0, isOnSlope)) {
       fVar10 = local_78 * local_74[0];
     }
     fVar14 = 1.0;
-    fVar8 = I_fclamp((SQRT(param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                           param_2->v[2] * param_2->v[2]) - fVar8) / fVar15,0.0,1.0);
+    fVar8 = I_fclamp((SQRT(velocity->v[0] * velocity->v[0] + velocity->v[1] * velocity->v[1] +
+                           velocity->v[2] * velocity->v[2]) - fVar8) / fVar15,0.0,1.0);
     auVar9 = vcvtdq2ps_avx(ZEXT416(uVar1));
     auVar3 = vcvtdq2ps_avx(ZEXT416(uVar2));
     auVar4 = vcvtdq2ps_avx(ZEXT416((uint)pcVar7->frametime));
@@ -172,7 +172,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CalcSlopeAnimBlendWeights(cg_t *param_1,uint param_2,float *param_3,bool *param_4)
+void __cdecl
+CG_CalcSlopeAnimBlendWeights
+          (cg_t *cgameGlob,uint walkAnimGroup,float *outBlendWeights,bool *outAnimMissing)
 
 {
   bool bVar1;
@@ -180,36 +182,36 @@ void __cdecl CG_CalcSlopeAnimBlendWeights(cg_t *param_1,uint param_2,float *para
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
+  float max;
+  float val;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outBlendWeights == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"(outBlendWeights)","%s");
   }
-  if (param_4 == (bool *)0x0) {
+  if (outAnimMissing == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(outAnimMissing)","%s");
   }
-  fVar4 = param_1->slopeAnimBlend;
-  fVar6 = param_1->stairsAnimBlend;
-  fVar5 = 1.0;
-  if (1.0 < ABS(fVar6) + ABS(fVar4)) {
-    fVar3 = 1.0 / (ABS(fVar6) + ABS(fVar4));
+  fVar4 = cgameGlob->slopeAnimBlend;
+  val = cgameGlob->stairsAnimBlend;
+  max = 1.0;
+  if (1.0 < ABS(val) + ABS(fVar4)) {
+    fVar3 = 1.0 / (ABS(val) + ABS(fVar4));
     fVar4 = fVar3 * fVar4;
-    fVar6 = fVar3 * fVar6;
+    val = fVar3 * val;
   }
-  if (param_1 == (cg_t *)0xfffffffffffffff8) {
+  if (cgameGlob == (cg_t *)0xfffffffffffffff8) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_141d4c071:
-    if ((param_1 != (cg_t *)0xfffffffffffffff8) &&
+    if ((cgameGlob != (cg_t *)0xfffffffffffffff8) &&
        (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                 ::TestFlagInternal(this,ACTIVE,0x1b), bVar1)) {
 LAB_141d4c08b:
@@ -218,7 +220,7 @@ LAB_141d4c08b:
     }
   }
   else {
-    this = &(param_1->predictedPlayerState).weapCommon.weapFlags;
+    this = &(cgameGlob->predictedPlayerState).weapCommon.weapFlags;
     bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
     if (!bVar1) {
@@ -230,7 +232,7 @@ LAB_141d4c08b:
   }
   bVar1 = false;
 LAB_141d4c093:
-  if (param_1 == (cg_t *)0xfffffffffff3ef18) {
+  if (cgameGlob == (cg_t *)0xfffffffffff3ef18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(animArrays)","%s");
@@ -239,43 +241,43 @@ LAB_141d4c093:
   if (!bVar1) {
     lVar2 = 0xc10e8;
   }
-  lVar2 = (longlong)(param_1->predictedPlayerState).pm_flags.m_flags + lVar2 + -0x1c;
+  lVar2 = (longlong)(cgameGlob->predictedPlayerState).pm_flags.m_flags + lVar2 + -0x1c;
   if (lVar2 != 0) {
-    *param_4 = *(longlong *)(lVar2 + (ulonglong)param_2 * 8) == 0;
-    param_4[1] = *(longlong *)(lVar2 + (ulonglong)(param_2 + 1) * 8) == 0;
-    param_4[2] = *(longlong *)(lVar2 + (ulonglong)(param_2 + 2) * 8) == 0;
-    param_4[3] = *(longlong *)(lVar2 + (ulonglong)(param_2 + 3) * 8) == 0;
-    param_4[4] = *(longlong *)(lVar2 + (ulonglong)(param_2 + 4) * 8) == 0;
-    *param_3 = 0.0;
-    if (param_4[1] == false) {
-      fVar3 = I_fclamp(fVar4,0.0,fVar5);
+    *outAnimMissing = *(longlong *)(lVar2 + (ulonglong)walkAnimGroup * 8) == 0;
+    outAnimMissing[1] = *(longlong *)(lVar2 + (ulonglong)(walkAnimGroup + 1) * 8) == 0;
+    outAnimMissing[2] = *(longlong *)(lVar2 + (ulonglong)(walkAnimGroup + 2) * 8) == 0;
+    outAnimMissing[3] = *(longlong *)(lVar2 + (ulonglong)(walkAnimGroup + 3) * 8) == 0;
+    outAnimMissing[4] = *(longlong *)(lVar2 + (ulonglong)(walkAnimGroup + 4) * 8) == 0;
+    *outBlendWeights = 0.0;
+    if (outAnimMissing[1] == false) {
+      fVar3 = I_fclamp(fVar4,0.0,max);
     }
     else {
       fVar3 = 0.0;
     }
-    param_3[1] = fVar3;
-    if (param_4[2] == false) {
-      fVar4 = I_fclamp(-fVar4,0.0,fVar5);
+    outBlendWeights[1] = fVar3;
+    if (outAnimMissing[2] == false) {
+      fVar4 = I_fclamp(-fVar4,0.0,max);
     }
     else {
       fVar4 = 0.0;
     }
-    param_3[2] = fVar4;
-    if (param_4[3] == false) {
-      fVar4 = I_fclamp(fVar6,0.0,fVar5);
+    outBlendWeights[2] = fVar4;
+    if (outAnimMissing[3] == false) {
+      fVar4 = I_fclamp(val,0.0,max);
     }
     else {
       fVar4 = 0.0;
     }
-    param_3[3] = fVar4;
+    outBlendWeights[3] = fVar4;
     fVar3 = 0.0;
-    if (param_4[4] == false) {
-      fVar3 = I_fclamp(-fVar6,0.0,fVar5);
-      fVar4 = param_3[3];
+    if (outAnimMissing[4] == false) {
+      fVar3 = I_fclamp(-val,0.0,max);
+      fVar4 = outBlendWeights[3];
     }
-    param_3[4] = fVar3;
-    fVar4 = I_fclamp((((fVar5 - param_3[1]) - param_3[2]) - fVar4) - fVar3,0.0,fVar5);
-    *param_3 = fVar4;
+    outBlendWeights[4] = fVar3;
+    fVar4 = I_fclamp((((max - outBlendWeights[1]) - outBlendWeights[2]) - fVar4) - fVar3,0.0,max);
+    *outBlendWeights = fVar4;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -299,17 +301,16 @@ LAB_141d4c093:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_PlayerState_PMoveSlopeProperties
-          (LocalClientNum_t param_1,pmove_t *param_2,playerState_s *param_3)
+CG_PlayerState_PMoveSlopeProperties(LocalClientNum_t localClientNum,pmove_t *pm,playerState_s *ps)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   BgGroundState *pBVar4;
-  bool bVar5;
-  bool bVar6;
-  CgHandler *pCVar7;
+  bool isOnSlope;
+  bool isOnStairs;
+  CgHandler *handler;
   undefined1 auStackY_c8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -317,26 +318,26 @@ CG_PlayerState_PMoveSlopeProperties
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_3->pm_flags,ACTIVE,7);
-  bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_3->pm_flags,ACTIVE,8);
-  pCVar7 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_58,param_3,(BgHandler *)pCVar7);
+  isOnSlope = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,7);
+  isOnStairs = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,ACTIVE,8);
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_58,ps,(BgHandler *)handler);
   WorldUpReferenceFrame::GetUpVector(&local_58,&local_68);
   local_78.v[2] = local_68.v[2];
   local_78._0_8_ = local_68._0_8_;
-  if ((((bVar5) || (bVar6)) && (pBVar4 = param_2->ground, pBVar4 != (BgGroundState *)0x0)) &&
+  if ((((isOnSlope) || (isOnStairs)) && (pBVar4 = pm->ground, pBVar4 != (BgGroundState *)0x0)) &&
      (pBVar4->groundPlane != false)) {
     fVar1 = (pBVar4->trace).normal.v[1];
     fVar2 = (pBVar4->trace).normal.v[0];
@@ -347,10 +348,10 @@ CG_PlayerState_PMoveSlopeProperties
                          ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( pm->ground->trace.normal ) )",
                          "(%g, %g, %g) len %g");
     }
-    local_78._0_8_ = *(undefined8 *)&(param_2->ground->trace).normal;
-    local_78.v[2] = (param_2->ground->trace).normal.v[2];
+    local_78._0_8_ = *(undefined8 *)&(pm->ground->trace).normal;
+    local_78.v[2] = (pm->ground->trace).normal.v[2];
   }
-  CG_UpdateSlopeAnimBlends(param_1,&param_3->velocity,bVar5,bVar6,&local_68,&local_78);
+  CG_UpdateSlopeAnimBlends(localClientNum,&ps->velocity,isOnSlope,isOnStairs,&local_68,&local_78);
   return;
 }
 
@@ -387,18 +388,18 @@ CG_PlayerState_PMoveSlopeProperties
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_PlayerState_InterpolateSlopeProperties(LocalClientNum_t param_1,playerState_s *param_2)
+CG_PlayerState_InterpolateSlopeProperties(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   float fVar3;
-  bool bVar4;
-  bool bVar5;
-  EffectiveStance EVar6;
-  cg_t *pcVar7;
-  CgHandler *pCVar8;
-  Bounds *pBVar9;
+  bool isOnSlope;
+  bool isOnStairs;
+  EffectiveStance effStance;
+  cg_t *pcVar4;
+  CgHandler *handler;
+  Bounds *pBVar5;
   undefined1 auStackY_198 [32];
   vec3_t local_138;
   vec3_t local_128;
@@ -412,37 +413,37 @@ CG_PlayerState_InterpolateSlopeProperties(LocalClientNum_t param_1,playerState_s
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar7->originInterpolated == false) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar4->originInterpolated == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->originInterpolated)",
                        "%s\n\tCG_PlayerState_InterpolateSlopeProperties() should only be executed on an interpolated playerState."
                       );
   }
-  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,7);
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,8);
-  pCVar8 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,param_2,(BgHandler *)pCVar8);
+  isOnSlope = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,7);
+  isOnStairs = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+               TestFlagInternal(&ps->pm_flags,ACTIVE,8);
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,ps,(BgHandler *)handler);
   WorldUpReferenceFrame::GetUpVector(&local_78,&local_138);
   local_110.v[2] = local_138.v[2];
-  if ((bVar5) || (bVar4)) {
+  if ((isOnStairs) || (isOnSlope)) {
     if (0.0 < boundsPad) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slope_stairs.cpp",0x9c,
                          ASSERT_TYPE_ASSERT,"( boundsPad ) <= ( 0.0f )","%s <= %s\n\t%g, %g");
     }
-    EVar6 = PM_GetEffectiveStance(param_2);
-    pBVar9 = BG_Suit_GetBounds(param_2->suitIndex,EVar6);
-    auVar1 = *(undefined1 (*) [16])pBVar9;
-    local_118 = *(undefined8 *)((longlong)&pBVar9->halfSize + 4);
+    effStance = PM_GetEffectiveStance(ps);
+    pBVar5 = BG_Suit_GetBounds(ps->suitIndex,effStance);
+    auVar1 = *(undefined1 (*) [16])pBVar5;
+    local_118 = *(undefined8 *)((longlong)&pBVar5->halfSize + 4);
     auVar2 = vshufps_avx(auVar1,auVar1,0xff);
     fStack_11c = auVar2._0_4_;
     local_128 = auVar1._0_12_;
@@ -467,16 +468,16 @@ CG_PlayerState_InterpolateSlopeProperties(LocalClientNum_t param_1,playerState_s
     }
     fStack_11c = boundsPad + fStack_11c;
     local_118 = CONCAT44(local_118._4_4_ + boundsPad,boundsPad + (float)local_118);
-    local_f0[0]._0_4_ = local_138.v[0] * 0.25 + (param_2->origin).v[0];
-    local_f0[0]._4_4_ = local_138.v[1] * 0.25 + (param_2->origin).v[1];
+    local_f0[0]._0_4_ = local_138.v[0] * 0.25 + (ps->origin).v[0];
+    local_f0[0]._4_4_ = local_138.v[1] * 0.25 + (ps->origin).v[1];
     fVar3 = boundsPad * 2.0 - 0.25;
-    local_f0[0]._8_4_ = local_138.v[2] * 0.25 + (param_2->origin).v[2];
-    local_100.v[0] = fVar3 * local_138.v[0] + (param_2->origin).v[0];
-    local_100.v[1] = fVar3 * local_138.v[1] + (param_2->origin).v[1];
-    local_100.v[2] = fVar3 * local_138.v[2] + (param_2->origin).v[2];
+    local_f0[0]._8_4_ = local_138.v[2] * 0.25 + (ps->origin).v[2];
+    local_100.v[0] = fVar3 * local_138.v[0] + (ps->origin).v[0];
+    local_100.v[1] = fVar3 * local_138.v[1] + (ps->origin).v[1];
+    local_100.v[2] = fVar3 * local_138.v[2] + (ps->origin).v[2];
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_d8,local_f0,&local_100,
-               (Bounds *)&local_128._s_1,param_2->clientNum,1,0x10011,0,(uchar *)0x0,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_d8,local_f0,&local_100,
+               (Bounds *)&local_128._s_1,ps->clientNum,1,0x10011,0,(uchar *)0x0,All);
     if (((local_d8.allsolid == false) && (local_d8.startsolid == false)) &&
        (local_d8.fraction < 1.0)) {
       if (0.002 <= ABS((local_d8.normal.v[0] * local_d8.normal.v[0] +
@@ -490,7 +491,7 @@ CG_PlayerState_InterpolateSlopeProperties(LocalClientNum_t param_1,playerState_s
       local_110.v[2] = local_d8.normal.v[2];
     }
   }
-  CG_UpdateSlopeAnimBlends(param_1,&param_2->velocity,bVar4,bVar5,&local_138,&local_110);
+  CG_UpdateSlopeAnimBlends(localClientNum,&ps->velocity,isOnSlope,isOnStairs,&local_138,&local_110);
   return;
 }
 

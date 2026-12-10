@@ -4,21 +4,21 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-Ragdoll * __cdecl Ragdoll_GetRagdoll(int param_1)
+Ragdoll * __cdecl Ragdoll_GetRagdoll(int ragdollHandle)
 
 {
-  if (param_1 == 0) {
+  if (ragdollHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
                        ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
   }
-  if (0x3f < param_1 - 1U) {
+  if (0x3f < ragdollHandle - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                        "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
   }
-  return g_ragdollBodies + (param_1 + -1);
+  return g_ragdollBodies + (ragdollHandle + -1);
 }
 
 
@@ -62,39 +62,39 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_PlayerCorpseMP_Init(LocalClientNum_t param_1)
+void __cdecl CG_PlayerCorpseMP_Init(LocalClientNum_t localClientNum)
 
 {
-  XAnimTree *pXVar1;
-  cgs_t *pcVar2;
-  int iVar3;
-  XAnimTree **ppXVar4;
-  float fVar5;
+  XAnimTree *tree;
+  cgs_t *pcVar1;
+  int iVar2;
+  XAnimTree **ppXVar3;
+  float blendTime;
   
-  pcVar2 = CG_GetLocalClientStaticGlobals(param_1);
-  if (pcVar2 == (cgs_t *)0x0) {
+  pcVar1 = CG_GetLocalClientStaticGlobals(localClientNum);
+  if (pcVar1 == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x31,ASSERT_TYPE_ASSERT,"(cgs)","%s");
   }
-  iVar3 = 0;
-  ppXVar4 = &pcVar2->corpseinfo[0].ci.pXAnimTree;
-  fVar5 = 0.0;
+  iVar2 = 0;
+  ppXVar3 = &pcVar1->corpseinfo[0].ci.pXAnimTree;
+  blendTime = 0.0;
   while( true ) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x82,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_clientCorpseCount <= iVar3) break;
-    pXVar1 = *ppXVar4;
-    memset(pcVar2->corpseinfo + iVar3,0,0x6918);
-    *ppXVar4 = pXVar1;
-    if (pXVar1 != (XAnimTree *)0x0) {
-      XAnimClearTreeGoalWeights(pXVar1,0,XANIM_SUBTREE_DEFAULT,0,fVar5,1,(void *)0x0,DEFAULT);
+    if ((int)ComCharacterLimits::ms_gameData.m_clientCorpseCount <= iVar2) break;
+    tree = *ppXVar3;
+    memset(pcVar1->corpseinfo + iVar2,0,0x6918);
+    *ppXVar3 = tree;
+    if (tree != (XAnimTree *)0x0) {
+      XAnimClearTreeGoalWeights(tree,0,XANIM_SUBTREE_DEFAULT,0,blendTime,1,(void *)0x0,DEFAULT);
     }
-    iVar3 = iVar3 + 1;
-    ppXVar4 = ppXVar4 + 0xd23;
+    iVar2 = iVar2 + 1;
+    ppXVar3 = ppXVar3 + 0xd23;
   }
   return;
 }
@@ -129,39 +129,39 @@ void __cdecl CG_PlayerCorpseMP_Init(LocalClientNum_t param_1)
 
 int __cdecl
 CG_GetCorpseFreeIndex
-          (LocalClientNum_t param_1,CGCorpseInfoMP *param_2,int param_3,int param_4,vec3_t *param_5,
-          vec3_t *param_6,bool param_7)
+          (LocalClientNum_t localClientNum,CGCorpseInfoMP *corpseInfos,int numCorpseInfos,
+          int corpseEntOffset,vec3_t *vRefPos,vec3_t *vRefDir,bool use2DDist)
 
 {
-  cpose_t *pcVar1;
-  float fVar2;
+  cpose_t *pose;
+  float fVar1;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  undefined1 auVar4 [16];
-  float fVar5;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
-  int iVar7;
-  longlong lVar8;
+  float fVar4;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var5;
+  int iVar6;
+  longlong lVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  vec3_t *pvVar11;
+  vec3_t *pvVar10;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  longlong lVar14;
-  int *piVar15;
-  undefined1 auVar16 [16];
+  longlong lVar13;
+  int *piVar14;
+  undefined1 auVar15 [16];
+  float fVar16;
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
   undefined1 auVar21 [64];
   undefined1 auVar22 [64];
   undefined1 auVar23 [64];
   undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [16];
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  double dVar29;
+  double dVar28;
   vec3_t local_110;
   int local_100;
   int local_fc;
@@ -171,30 +171,30 @@ CG_GetCorpseFreeIndex
   undefined8 local_e8;
   
   local_e8 = 0xfffffffffffffffe;
-  auVar27 = ZEXT464(0xbf800000);
-  auVar26 = auVar27._0_16_;
-  auVar24 = ZEXT1664(auVar26);
-  iVar7 = 0;
-  auVar25 = ZEXT1664(auVar26);
+  auVar26 = ZEXT464(0xbf800000);
+  auVar25 = auVar26._0_16_;
+  auVar23 = ZEXT1664(auVar25);
+  iVar6 = 0;
+  auVar24 = ZEXT1664(auVar25);
   local_100 = 0;
-  auVar28 = ZEXT1664(auVar26);
+  auVar27 = ZEXT1664(auVar25);
   local_fc = 0;
-  auVar21 = ZEXT464(0x7f7fffff);
-  auVar22 = ZEXT1664(auVar21._0_16_);
-  auVar23 = ZEXT1664(auVar21._0_16_);
-  if (0 < param_3) {
-    lVar14 = (longlong)param_4 * 0x2f8;
-    piVar15 = &(param_2->ci).infoValid;
-    dVar29 = 0.000244140625;
-    auVar20 = ZEXT1264(ZEXT812(0));
-    iVar13 = iVar7;
-    iVar12 = iVar7;
-    iVar10 = iVar7;
-    iVar9 = iVar7;
-    local_f8 = param_3;
-    local_f4 = param_4;
+  auVar20 = ZEXT464(0x7f7fffff);
+  auVar21 = ZEXT1664(auVar20._0_16_);
+  auVar22 = ZEXT1664(auVar20._0_16_);
+  if (0 < numCorpseInfos) {
+    lVar13 = (longlong)corpseEntOffset * 0x2f8;
+    piVar14 = &(corpseInfos->ci).infoValid;
+    dVar28 = 0.000244140625;
+    auVar19 = ZEXT1264(ZEXT812(0));
+    iVar12 = iVar6;
+    iVar11 = iVar6;
+    iVar9 = iVar6;
+    iVar8 = iVar6;
+    local_f8 = numCorpseInfos;
+    local_f4 = corpseEntOffset;
     do {
-      if (((*(byte *)(piVar15 + 0xe71) & 1) != 0) && (*piVar15 != 0)) {
+      if (((*(byte *)(piVar14 + 0xe71) & 1) != 0) && (*piVar14 != 0)) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -202,7 +202,7 @@ CG_GetCorpseFreeIndex
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -210,116 +210,116 @@ CG_GetCorpseFreeIndex
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (uint)(local_f4 + iVar9)) {
+        if (0x7ff < (uint)(local_f4 + iVar8)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar1 = (cpose_t *)
-                 (&CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[0].pose.eType +
-                 lVar14);
-        if (pcVar1 == (cpose_t *)0x0) {
+        pose = (cpose_t *)
+               (&CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[0].pose.eType
+               + lVar13);
+        if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x73,ASSERT_TYPE_ASSERT,"(corpseEnt)","%s");
         }
-        if ((*(short *)&pcVar1[1].prevAngles - 2U & 0xffef) != 0) {
+        if ((*(short *)&pose[1].prevAngles - 2U & 0xffef) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x75,ASSERT_TYPE_ASSERT,
                              "(corpseEnt->nextState.eType == ET_AGENT_CORPSE || corpseEnt->nextState.eType == ET_PLAYER_CORPSE)"
                              ,"%s");
         }
-        iVar10 = 1;
-        if ((pcVar1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+        iVar9 = 1;
+        if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                              ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
         }
-        p_Var6 = ObfuscateGetFunctionPointer_origin((pcVar1->origin).Get_origin,pcVar1);
-        (*p_Var6)((vec4_t *)&(pcVar1->origin).origin,&local_110);
-        if (pcVar1->isPosePrecise != '\0') {
-          auVar26 = vcvtdq2pd_avx(ZEXT416((uint)local_110.v[0]));
-          local_110.v[0] = (float)(auVar26._0_8_ * dVar29);
-          auVar26 = vcvtdq2pd_avx(ZEXT416((uint)local_110.v[1]));
-          local_110.v[1] = (float)(auVar26._0_8_ * dVar29);
-          auVar26 = vcvtdq2pd_avx(ZEXT416((uint)local_110.v[2]));
-          local_110.v[2] = (float)(auVar26._0_8_ * dVar29);
+        p_Var5 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+        (*p_Var5)((vec4_t *)&(pose->origin).origin,&local_110);
+        if (pose->isPosePrecise != '\0') {
+          auVar25 = vcvtdq2pd_avx(ZEXT416((uint)local_110.v[0]));
+          local_110.v[0] = (float)(auVar25._0_8_ * dVar28);
+          auVar25 = vcvtdq2pd_avx(ZEXT416((uint)local_110.v[1]));
+          local_110.v[1] = (float)(auVar25._0_8_ * dVar28);
+          auVar25 = vcvtdq2pd_avx(ZEXT416((uint)local_110.v[2]));
+          local_110.v[2] = (float)(auVar25._0_8_ * dVar28);
         }
-        fVar5 = local_110.v[0] - param_5->v[0];
-        fVar18 = local_110.v[1] - param_5->v[1];
-        auVar26 = vpcmpeqd_avx(ZEXT116(param_7),ZEXT416(0));
-        auVar19 = auVar20._0_16_;
-        auVar26 = vblendvps_avx(auVar19,ZEXT416((uint)(local_110.v[2] - param_5->v[2])),auVar26);
-        fVar17 = auVar26._0_4_;
-        fVar2 = fVar18 * fVar18 + fVar5 * fVar5 + fVar17 * fVar17;
-        fVar5 = fVar18 * param_6->v[1] + fVar5 * param_6->v[0] + fVar17 * param_6->v[2];
-        fVar18 = auVar20._0_4_;
-        auVar16 = ZEXT416((uint)fVar2);
-        auVar26 = auVar19;
-        if ((fVar5 < fVar18) && (auVar24._0_4_ < fVar2)) {
-          auVar26 = vminss_avx(auVar16,auVar21._0_16_);
+        fVar4 = local_110.v[0] - vRefPos->v[0];
+        fVar17 = local_110.v[1] - vRefPos->v[1];
+        auVar25 = vpcmpeqd_avx(ZEXT116(use2DDist),ZEXT416(0));
+        auVar18 = auVar19._0_16_;
+        auVar25 = vblendvps_avx(auVar18,ZEXT416((uint)(local_110.v[2] - vRefPos->v[2])),auVar25);
+        fVar16 = auVar25._0_4_;
+        fVar1 = fVar17 * fVar17 + fVar4 * fVar4 + fVar16 * fVar16;
+        fVar4 = fVar17 * vRefDir->v[1] + fVar4 * vRefDir->v[0] + fVar16 * vRefDir->v[2];
+        fVar17 = auVar19._0_4_;
+        auVar15 = ZEXT416((uint)fVar1);
+        auVar25 = auVar18;
+        if ((fVar4 < fVar17) && (auVar23._0_4_ < fVar1)) {
+          auVar25 = vminss_avx(auVar15,auVar20._0_16_);
         }
-        auVar21 = ZEXT1664(auVar26);
-        auVar3 = auVar19;
-        if ((fVar5 * fVar5 <= fVar2 * 0.5) && (auVar25._0_4_ < fVar2)) {
-          auVar3 = vminss_avx(auVar16,auVar22._0_16_);
+        auVar20 = ZEXT1664(auVar25);
+        auVar2 = auVar18;
+        if ((fVar4 * fVar4 <= fVar1 * 0.5) && (auVar24._0_4_ < fVar1)) {
+          auVar2 = vminss_avx(auVar15,auVar21._0_16_);
+        }
+        auVar21 = ZEXT1664(auVar2);
+        auVar3 = auVar18;
+        if (auVar27._0_4_ < fVar1) {
+          auVar3 = vminss_avx(auVar15,auVar22._0_16_);
         }
         auVar22 = ZEXT1664(auVar3);
-        auVar4 = auVar19;
-        if (auVar28._0_4_ < fVar2) {
-          auVar4 = vminss_avx(auVar16,auVar23._0_16_);
+        if (auVar25._0_4_ != fVar17) {
+          iVar6 = iVar8;
         }
-        auVar23 = ZEXT1664(auVar4);
-        if (auVar26._0_4_ != fVar18) {
-          iVar7 = iVar9;
+        auVar15 = vcmpss_avx(auVar25,auVar18,4);
+        auVar25 = vblendvps_avx(auVar23._0_16_,auVar25,auVar15);
+        local_f0 = auVar25._0_4_;
+        if (auVar2._0_4_ != fVar17) {
+          local_100 = iVar8;
         }
-        auVar16 = vcmpss_avx(auVar26,auVar19,4);
-        auVar26 = vblendvps_avx(auVar24._0_16_,auVar26,auVar16);
-        local_f0 = auVar26._0_4_;
-        if (auVar3._0_4_ != fVar18) {
-          local_100 = iVar9;
+        iVar12 = local_100;
+        auVar25 = vcmpss_avx(auVar2,auVar18,4);
+        auVar25 = vblendvps_avx(auVar24._0_16_,auVar2,auVar25);
+        if (auVar3._0_4_ != fVar17) {
+          local_fc = iVar8;
         }
-        iVar13 = local_100;
-        auVar26 = vcmpss_avx(auVar3,auVar19,4);
-        auVar26 = vblendvps_avx(auVar25._0_16_,auVar3,auVar26);
-        if (auVar4._0_4_ != fVar18) {
-          local_fc = iVar9;
+        iVar11 = local_fc;
+        pvVar10 = &local_110;
+        for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+          *(undefined1 *)pvVar10 = 0;
+          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
         }
-        iVar12 = local_fc;
-        pvVar11 = &local_110;
-        for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-          *(undefined1 *)pvVar11 = 0;
-          pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
-        }
-        auVar24 = ZEXT464(local_f0);
-        auVar25 = ZEXT464(auVar26._0_4_);
-        auVar26 = vcmpss_avx(auVar4,auVar19,4);
-        auVar26 = vblendvps_avx(auVar28._0_16_,auVar4,auVar26);
-        auVar28 = ZEXT1664(auVar26);
-        param_3 = local_f8;
+        auVar23 = ZEXT464(local_f0);
+        auVar24 = ZEXT464(auVar25._0_4_);
+        auVar25 = vcmpss_avx(auVar3,auVar18,4);
+        auVar25 = vblendvps_avx(auVar27._0_16_,auVar3,auVar25);
+        auVar27 = ZEXT1664(auVar25);
+        numCorpseInfos = local_f8;
       }
-      iVar9 = iVar9 + 1;
-      lVar14 = lVar14 + 0x2f8;
-      piVar15 = piVar15 + 0x1a46;
-    } while (iVar9 < param_3);
-    if (iVar10 != 0) {
-      if (auVar24._0_4_ != auVar27._0_4_) {
-        return iVar7;
+      iVar8 = iVar8 + 1;
+      lVar13 = lVar13 + 0x2f8;
+      piVar14 = piVar14 + 0x1a46;
+    } while (iVar8 < numCorpseInfos);
+    if (iVar9 != 0) {
+      if (auVar23._0_4_ != auVar26._0_4_) {
+        return iVar6;
       }
-      if (auVar25._0_4_ != auVar27._0_4_) {
-        return iVar13;
+      if (auVar24._0_4_ != auVar26._0_4_) {
+        return iVar12;
       }
-      return iVar12;
+      return iVar11;
     }
   }
   return -1;
@@ -365,7 +365,7 @@ int __cdecl ComCharacterLimits::GetClientCorpseEntityIndexOffset(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<centity_t_*>(centity_t **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<centity_t_*>(centity_t **__formal)
 
 {
   return;
@@ -407,21 +407,21 @@ void __cdecl NOWARN_UNUSED_VARIABLE<centity_t_*>(centity_t **param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_PlayerCorpseMP_FreeClientCorpse(LocalClientNum_t param_1)
+void __cdecl CG_PlayerCorpseMP_FreeClientCorpse(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
   float fVar2;
-  bool bVar3;
-  undefined1 auVar4 [16];
-  int iVar5;
-  uint uVar6;
-  cg_t *pcVar7;
-  cgs_t *pcVar8;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  float fVar11;
-  float fVar12;
+  bool use2DDist;
+  undefined1 auVar3 [16];
+  int iVar4;
+  uint numCorpseInfos;
+  cg_t *pcVar5;
+  cgs_t *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_c8 [32];
   vec3_t local_78 [2];
   undefined8 local_60;
@@ -430,32 +430,32 @@ void __cdecl CG_PlayerCorpseMP_FreeClientCorpse(LocalClientNum_t param_1)
   
   local_60 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
-    pcVar8 = CG_GetLocalClientStaticGlobals(param_1);
-    if ((pcVar7 != (cg_t *)0x0) && (pcVar8 != (cgs_t *)0x0)) {
-      RefdefView_GetOrg(&(pcVar7->refdef).view,local_78);
-      fVar1 = *(float *)&(pcVar7->refdef).view.axis;
-      fVar2 = *(float *)((longlong)&(pcVar7->refdef).view.axis + 4);
+  if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    pcVar6 = CG_GetLocalClientStaticGlobals(localClientNum);
+    if ((pcVar5 != (cg_t *)0x0) && (pcVar6 != (cgs_t *)0x0)) {
+      RefdefView_GetOrg(&(pcVar5->refdef).view,local_78);
+      fVar1 = *(float *)&(pcVar5->refdef).view.axis;
+      fVar2 = *(float *)((longlong)&(pcVar5->refdef).view.axis + 4);
       local_58.v[2] = 0.0;
-      fVar12 = SQRT(fVar2 * fVar2 + fVar1 * fVar1);
-      auVar4 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar4);
-      fVar11 = 1.0 / auVar4._0_4_;
-      bVar3 = fVar12 != 0.0;
-      local_58.v[0] = fVar1 * fVar11;
-      local_58.v[1] = fVar2 * fVar11;
-      if (!bVar3) {
+      fVar10 = SQRT(fVar2 * fVar2 + fVar1 * fVar1);
+      auVar3 = vcmpss_avx(ZEXT416((uint)fVar10),ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(ZEXT416((uint)fVar10),SUB6416(ZEXT464(0x3f800000),0),auVar3);
+      fVar9 = 1.0 / auVar3._0_4_;
+      use2DDist = fVar10 != 0.0;
+      local_58.v[0] = fVar1 * fVar9;
+      local_58.v[1] = fVar2 * fVar9;
+      if (!use2DDist) {
         local_58.v[0] = fVar1;
         local_58.v[1] = fVar2;
-        local_58.v[2] = *(float *)((longlong)&(pcVar7->refdef).view.axis + 8);
+        local_58.v[2] = *(float *)((longlong)&(pcVar5->refdef).view.axis + 8);
       }
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -474,40 +474,42 @@ void __cdecl CG_PlayerCorpseMP_FreeClientCorpse(LocalClientNum_t param_1)
                            "( agentCorpseCount ) <= ( ( sizeof( *array_counter( cgs->agentCorpseInfo ) ) + 0 ) )"
                            ,"%s <= %s\n\t%i, %i");
       }
-      iVar5 = CG_GetCorpseFreeIndex
-                        (param_1,pcVar8->agentCorpseInfo,
+      iVar4 = CG_GetCorpseFreeIndex
+                        (localClientNum,pcVar6->agentCorpseInfo,
                          ComCharacterLimits::ms_gameData.m_agentCorpseCount,
                          ComCharacterLimits::ms_gameData.m_clientCorpseCount +
-                         ComCharacterLimits::ms_gameData.m_characterCount,local_78,&local_58,bVar3);
-      if (iVar5 < 0) {
-        uVar6 = ComCharacterLimits::GetClientCorpseMaxCount();
-        iVar5 = ComCharacterLimits::GetClientCorpseEntityIndexOffset();
-        if (8 < uVar6) {
+                         ComCharacterLimits::ms_gameData.m_characterCount,local_78,&local_58,
+                         use2DDist);
+      if (iVar4 < 0) {
+        numCorpseInfos = ComCharacterLimits::GetClientCorpseMaxCount();
+        iVar4 = ComCharacterLimits::GetClientCorpseEntityIndexOffset();
+        if (8 < numCorpseInfos) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0xf7,ASSERT_TYPE_ASSERT,
                              "( clientCorpseCount ) <= ( ( sizeof( *array_counter( cgs->corpseinfo ) ) + 0 ) )"
                              ,"%s <= %s\n\t%i, %i");
         }
-        iVar5 = CG_GetCorpseFreeIndex
-                          (param_1,pcVar8->corpseinfo,uVar6,iVar5,local_78,&local_58,bVar3);
-        if (-1 < iVar5) {
+        iVar4 = CG_GetCorpseFreeIndex
+                          (localClientNum,pcVar6->corpseinfo,numCorpseInfos,iVar4,local_78,&local_58
+                           ,use2DDist);
+        if (-1 < iVar4) {
           Com_Printf(0xe,
                      "Disabling corpse %u because have exceeded the skinning cache threshhold.\n");
-          pcVar8->corpseinfo[iVar5].ci.infoValid = 0;
+          pcVar6->corpseinfo[iVar4].ci.infoValid = 0;
         }
       }
       else {
         Com_Printf(0xe,"Disabling corpse %u because have exceeded the skinning cache threshhold.\n")
         ;
-        pcVar8->agentCorpseInfo[iVar5].ci.infoValid = 0;
+        pcVar6->agentCorpseInfo[iVar4].ci.infoValid = 0;
       }
     }
   }
-  pvVar10 = local_78;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar10 = 0;
-    pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+  pvVar8 = local_78;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
   }
   return;
 }
@@ -542,30 +544,30 @@ void __cdecl CG_PlayerCorpseMP_FreeClientCorpse(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl CG_PlayerCorpseMP_ClearAllPlayerCorpses(LocalClientNum_t param_1)
+void __cdecl CG_PlayerCorpseMP_ClearAllPlayerCorpses(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
-  centity_t *pcVar2;
-  cgs_t *pcVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  uchar *puVar6;
-  longlong lVar7;
+  centity_t *cent;
+  cgs_t *pcVar2;
+  longlong lVar3;
+  ulonglong uVar4;
+  uchar *puVar5;
+  longlong lVar6;
   
-  pcVar3 = CG_GetLocalClientStaticGlobals(param_1);
+  pcVar2 = CG_GetLocalClientStaticGlobals(localClientNum);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  lVar4 = (longlong)(int)ComCharacterLimits::ms_gameData.m_clientCorpseCount;
+  lVar3 = (longlong)(int)ComCharacterLimits::ms_gameData.m_clientCorpseCount;
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  uVar5 = (ulonglong)(int)ComCharacterLimits::ms_gameData.m_characterCount;
+  uVar4 = (ulonglong)(int)ComCharacterLimits::ms_gameData.m_characterCount;
   if (8 < ComCharacterLimits::ms_gameData.m_clientCorpseCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
@@ -574,11 +576,11 @@ void __cdecl CG_PlayerCorpseMP_ClearAllPlayerCorpses(LocalClientNum_t param_1)
                        ,"%s <= %s\n\t%i, %i");
   }
   if (0 < (int)ComCharacterLimits::ms_gameData.m_clientCorpseCount) {
-    lVar7 = uVar5 * 0x2f8;
-    puVar6 = &pcVar3->corpseinfo[0].flag;
+    lVar6 = uVar4 * 0x2f8;
+    puVar5 = &pcVar2->corpseinfo[0].flag;
     do {
-      if ((*puVar6 & 1) == 0) {
-        *puVar6 = 0;
+      if ((*puVar5 & 1) == 0) {
+        *puVar5 = 0;
       }
       else {
         if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -588,7 +590,7 @@ void __cdecl CG_PlayerCorpseMP_ClearAllPlayerCorpses(LocalClientNum_t param_1)
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -596,38 +598,38 @@ void __cdecl CG_PlayerCorpseMP_ClearAllPlayerCorpses(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (uint)uVar5) {
+        if (0x7ff < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar2 = (centity_t *)
-                 (&CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[0].pose.eType +
-                 lVar7);
-        CG_SnapshotMP_ShutdownEntity(param_1,pcVar2);
-        if (*puVar6 != 0) {
+        cent = (centity_t *)
+               (&CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[0].pose.eType
+               + lVar6);
+        CG_SnapshotMP_ShutdownEntity(localClientNum,cent);
+        if (*puVar5 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x10f,ASSERT_TYPE_ASSERT,"(cgs->corpseinfo[corpseindex].flag == 0)",
                              "%s");
         }
-        piVar1 = &pcVar2->flags;
+        piVar1 = &cent->flags;
         *piVar1 = *piVar1 & 0xfffffffe;
       }
-      uVar5 = (ulonglong)((uint)uVar5 + 1);
-      lVar7 = lVar7 + 0x2f8;
-      puVar6 = puVar6 + 0x6918;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      uVar4 = (ulonglong)((uint)uVar4 + 1);
+      lVar6 = lVar6 + 0x2f8;
+      puVar5 = puVar5 + 0x6918;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
   return;
 }
@@ -659,13 +661,14 @@ void __cdecl CG_PlayerCorpseMP_ClearAllPlayerCorpses(LocalClientNum_t param_1)
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 CGCorpseInfoMP * __cdecl
-CG_PlayerCorpseMP_GetCorpseInfoForServerEntityNum(LocalClientNum_t param_1,short param_2)
+CG_PlayerCorpseMP_GetCorpseInfoForServerEntityNum
+          (LocalClientNum_t localClientNum,short server_entnum)
 
 {
   cgs_t *pcVar1;
   CGCorpseInfoMP *pCVar2;
   
-  pcVar1 = CG_GetLocalClientStaticGlobals(param_1);
+  pcVar1 = CG_GetLocalClientStaticGlobals(localClientNum);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
@@ -676,13 +679,14 @@ CG_PlayerCorpseMP_GetCorpseInfoForServerEntityNum(LocalClientNum_t param_1,short
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((int)param_2 - ComCharacterLimits::ms_gameData.m_characterCount <
+  if ((int)server_entnum - ComCharacterLimits::ms_gameData.m_characterCount <
       ComCharacterLimits::ms_gameData.m_clientCorpseCount) {
     pCVar2 = (CGCorpseInfoMP *)0x0;
-    if ((pcVar1->corpseinfo[(int)((int)param_2 - ComCharacterLimits::ms_gameData.m_characterCount)].
-         flag & 2) != 0) {
+    if ((pcVar1->corpseinfo
+         [(int)((int)server_entnum - ComCharacterLimits::ms_gameData.m_characterCount)].flag & 2) !=
+        0) {
       pCVar2 = pcVar1->corpseinfo +
-               (int)((int)param_2 - ComCharacterLimits::ms_gameData.m_characterCount);
+               (int)((int)server_entnum - ComCharacterLimits::ms_gameData.m_characterCount);
     }
     return pCVar2;
   }
@@ -727,13 +731,14 @@ CG_PlayerCorpseMP_GetCorpseInfoForServerEntityNum(LocalClientNum_t param_1,short
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 CGCorpseInfoMP * __cdecl
-CG_PlayerCorpseMP_GetCorpseInfoForClientEntityNum(LocalClientNum_t param_1,short param_2)
+CG_PlayerCorpseMP_GetCorpseInfoForClientEntityNum
+          (LocalClientNum_t localClientNum,short client_entnum)
 
 {
   cgs_t *pcVar1;
   CGCorpseInfoMP *pCVar2;
   
-  pcVar1 = CG_GetLocalClientStaticGlobals(param_1);
+  pcVar1 = CG_GetLocalClientStaticGlobals(localClientNum);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
@@ -744,13 +749,14 @@ CG_PlayerCorpseMP_GetCorpseInfoForClientEntityNum(LocalClientNum_t param_1,short
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((int)param_2 - ComCharacterLimits::ms_gameData.m_characterCount <
+  if ((int)client_entnum - ComCharacterLimits::ms_gameData.m_characterCount <
       ComCharacterLimits::ms_gameData.m_clientCorpseCount) {
     pCVar2 = (CGCorpseInfoMP *)0x0;
-    if ((pcVar1->corpseinfo[(int)((int)param_2 - ComCharacterLimits::ms_gameData.m_characterCount)].
-         flag & 1) != 0) {
+    if ((pcVar1->corpseinfo
+         [(int)((int)client_entnum - ComCharacterLimits::ms_gameData.m_characterCount)].flag & 1) !=
+        0) {
       pCVar2 = pcVar1->corpseinfo +
-               (int)((int)param_2 - ComCharacterLimits::ms_gameData.m_characterCount);
+               (int)((int)client_entnum - ComCharacterLimits::ms_gameData.m_characterCount);
     }
     return pCVar2;
   }
@@ -796,24 +802,24 @@ CG_PlayerCorpseMP_GetCorpseInfoForClientEntityNum(LocalClientNum_t param_1,short
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_PlayerCorpseMP_ShutdownEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PlayerCorpseMP_ShutdownEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   cgs_t *pcVar1;
   uint uVar2;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x136,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pcVar1 = CG_GetLocalClientStaticGlobals(param_1);
+  pcVar1 = CG_GetLocalClientStaticGlobals(localClientNum);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  uVar2 = (int)(param_2->nextState).number - ComCharacterLimits::ms_gameData.m_characterCount;
+  uVar2 = (int)(cent->nextState).number - ComCharacterLimits::ms_gameData.m_characterCount;
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
@@ -863,14 +869,14 @@ void __cdecl CG_PlayerCorpseMP_ShutdownEntity(LocalClientNum_t param_1,centity_t
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-int __cdecl CG_PlayerCorpseMP_GetFreePlayerCorpseIndex(LocalClientNum_t param_1)
+int __cdecl CG_PlayerCorpseMP_GetFreePlayerCorpseIndex(LocalClientNum_t localClientNum)
 
 {
   cgs_t *pcVar1;
   int iVar2;
   uchar *puVar3;
   
-  pcVar1 = CG_GetLocalClientStaticGlobals(param_1);
+  pcVar1 = CG_GetLocalClientStaticGlobals(localClientNum);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
@@ -931,24 +937,24 @@ int __cdecl CG_PlayerCorpseMP_GetFreePlayerCorpseIndex(LocalClientNum_t param_1)
 
 void __cdecl
 CG_PlayerCorpseMP_ClearDetachedPlayerCorpseScriptableBinding
-          (LocalClientNum_t param_1,CGCorpseInfoMP *param_2,short param_3)
+          (LocalClientNum_t localClientNum,CGCorpseInfoMP *corpseInfo,short entnum)
 
 {
   ScriptableBindResult SVar1;
   
-  if (param_2 == (CGCorpseInfoMP *)0x0) {
+  if (corpseInfo == (CGCorpseInfoMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x154,ASSERT_TYPE_ASSERT,"(corpseInfo)","%s");
   }
-  if ((param_2->flag & 2) != 0) {
+  if ((corpseInfo->flag & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x155,ASSERT_TYPE_ASSERT,
                        "((corpseInfo->flag & CG_CORPSE_SERVER_ENT_LINKED) == 0)","%s");
   }
   SVar1 = ScriptableCl_UpdateReservedScriptableEntityBinding
-                    (param_1,(int)param_3,(ScriptableDef *)0x0);
+                    (localClientNum,(int)entnum,(ScriptableDef *)0x0);
   if (SVar1 == Error) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
@@ -956,7 +962,7 @@ CG_PlayerCorpseMP_ClearDetachedPlayerCorpseScriptableBinding
                        "(ScriptableCl_UpdateReservedScriptableEntityBinding( localClientNum, entnum, corpseScriptableDef ) != ScriptableBindResult::Error)"
                        ,"%s");
   }
-  param_2->flag = param_2->flag & 0xfb;
+  corpseInfo->flag = corpseInfo->flag & 0xfb;
   return;
 }
 
@@ -988,43 +994,45 @@ CG_PlayerCorpseMP_ClearDetachedPlayerCorpseScriptableBinding
 
 void __cdecl
 CG_PlayerCorpseMP_TryUpdateLinkedPlayerCorpseScriptableBinding
-          (LocalClientNum_t param_1,CGCorpseInfoMP *param_2,short param_3)
+          (LocalClientNum_t localClientNum,CGCorpseInfoMP *corpseInfo,short entnum)
 
 {
   ScriptableBindResult SVar1;
   SuitDef *pSVar2;
-  ScriptableDef *pSVar3;
+  ScriptableDef *scriptableDef;
   
-  if (param_2 == (CGCorpseInfoMP *)0x0) {
+  if (corpseInfo == (CGCorpseInfoMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x162,ASSERT_TYPE_ASSERT,"(corpseInfo)","%s");
   }
-  if ((param_2->flag & 2) == 0) {
+  if ((corpseInfo->flag & 2) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x163,ASSERT_TYPE_ASSERT,"(corpseInfo->flag & CG_CORPSE_SERVER_ENT_LINKED)",
                        "%s");
   }
-  pSVar2 = BG_GetSuitDef((param_2->ci).suitIndex);
+  pSVar2 = BG_GetSuitDef((corpseInfo->ci).suitIndex);
   if (pSVar2 == (SuitDef *)0x0) {
-    pSVar3 = (ScriptableDef *)0x0;
+    scriptableDef = (ScriptableDef *)0x0;
   }
   else {
-    pSVar3 = pSVar2->scriptableDef;
-    if ((pSVar3 != (ScriptableDef *)0x0) && (pSVar3->nextScriptableDef != (ScriptableDef *)0x0)) {
-      pSVar3 = pSVar3->nextScriptableDef;
+    scriptableDef = pSVar2->scriptableDef;
+    if ((scriptableDef != (ScriptableDef *)0x0) &&
+       (scriptableDef->nextScriptableDef != (ScriptableDef *)0x0)) {
+      scriptableDef = scriptableDef->nextScriptableDef;
     }
   }
-  SVar1 = ScriptableCl_UpdateReservedScriptableEntityBinding(param_1,(int)param_3,pSVar3);
+  SVar1 = ScriptableCl_UpdateReservedScriptableEntityBinding
+                    (localClientNum,(int)entnum,scriptableDef);
   if (SVar1 == Error) {
     Com_Printf(0xe,
                "CG_SnapshotMP_TryUpdateLinkedPlayerCorpseScriptableBinding: Failed to bind scriptable \'%s\' to entity %i (Suit %s). Playerstate could be out of sync with the world, will try again.\n"
               );
-    param_2->flag = param_2->flag | 4;
+    corpseInfo->flag = corpseInfo->flag | 4;
   }
   else {
-    param_2->flag = param_2->flag & 0xfb;
+    corpseInfo->flag = corpseInfo->flag & 0xfb;
   }
   return;
 }
@@ -1035,18 +1043,18 @@ CG_PlayerCorpseMP_TryUpdateLinkedPlayerCorpseScriptableBinding
 
 _func___cdecl_void_vec3_t_ptr_vec4_t_ptr * __cdecl
 ObfuscateSetFunctionPointer_origin
-          (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *param_1,cpose_t *param_2)
+          (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *functionPointer,cpose_t *pose)
 
 {
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var1;
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var2;
   
-  p_Var1 = (param_2->origin).Set_origin;
+  p_Var1 = (pose->origin).Set_origin;
   p_Var2 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)
-           ((ulonglong)&(param_2->origin).Get_origin ^ (ulonglong)s_aab_set_pointer_origin ^
-           (ulonglong)param_1);
-  if (((p_Var1 != (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) && (p_Var1 != param_1)) &&
-     (p_Var1 != p_Var2)) {
+           ((ulonglong)&(pose->origin).Get_origin ^ (ulonglong)s_aab_set_pointer_origin ^
+           (ulonglong)functionPointer);
+  if (((p_Var1 != (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) && (p_Var1 != functionPointer))
+     && (p_Var1 != p_Var2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x173,
                        ASSERT_TYPE_ASSERT,
@@ -1080,44 +1088,44 @@ ObfuscateSetFunctionPointer_origin
 
 void __cdecl
 CG_PlayerCorpseMP_CopyCorpseInfo
-          (CGCorpseInfoMP *param_1,characterInfo_t *param_2,ClientCustomizationInfo *param_3)
+          (CGCorpseInfoMP *corpseInfo,characterInfo_t *ci,ClientCustomizationInfo *customization)
 
 {
   int iVar1;
   undefined8 uVar2;
   
-  if (param_1 == (CGCorpseInfoMP *)0x0) {
+  if (corpseInfo == (CGCorpseInfoMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x177,ASSERT_TYPE_ASSERT,"( ( corpseInfo != nullptr ) )",
                        "( corpseInfo ) = %p");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x178,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
   }
-  if (param_3 == (ClientCustomizationInfo *)0x0) {
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x179,ASSERT_TYPE_ASSERT,"( ( customization != nullptr ) )",
                        "( customization ) = %p");
   }
-  memcpy(&param_1->ci,param_2,0x39c8);
-  iVar1 = (param_1->ci).corpseReferenceInfo.infoValid;
-  uVar2 = *(undefined8 *)(param_3->modelIndex + 2);
-  *(undefined8 *)(param_1->customization).modelIndex = *(undefined8 *)param_3->modelIndex;
-  *(undefined8 *)((param_1->customization).modelIndex + 2) = uVar2;
-  *(undefined8 *)((param_1->customization).modelIndexMLG + 1) =
-       *(undefined8 *)(param_3->modelIndexMLG + 1);
-  (param_1->ci).usingKillstreakTrigger = false;
-  (param_1->ci).skydiveAnimState = '\0';
+  memcpy(&corpseInfo->ci,ci,0x39c8);
+  iVar1 = (corpseInfo->ci).corpseReferenceInfo.infoValid;
+  uVar2 = *(undefined8 *)(customization->modelIndex + 2);
+  *(undefined8 *)(corpseInfo->customization).modelIndex = *(undefined8 *)customization->modelIndex;
+  *(undefined8 *)((corpseInfo->customization).modelIndex + 2) = uVar2;
+  *(undefined8 *)((corpseInfo->customization).modelIndexMLG + 1) =
+       *(undefined8 *)(customization->modelIndexMLG + 1);
+  (corpseInfo->ci).usingKillstreakTrigger = false;
+  (corpseInfo->ci).skydiveAnimState = '\0';
   if (iVar1 == 0) {
     Com_PrintWarning(0xe,
                      "Cloning client corpse, but reference info is invalid for player entity %i. Resetting all hide part bits.\n"
                     );
-    memset(&(param_1->ci).corpseReferenceInfo.modelIndex,0,0x54);
-    (param_1->ci).corpseReferenceInfo.infoValid = 1;
+    memset(&(corpseInfo->ci).corpseReferenceInfo.modelIndex,0,0x54);
+    (corpseInfo->ci).corpseReferenceInfo.infoValid = 1;
   }
   return;
 }
@@ -1128,18 +1136,18 @@ CG_PlayerCorpseMP_CopyCorpseInfo
 
 _func___cdecl_void_vec4_t_ptr_vec3_t_ptr * __cdecl
 ObfuscateGetFunctionPointer_prevOrigin
-          (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *param_1,cpose_t *param_2)
+          (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *functionPointer,cpose_t *pose)
 
 {
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var1;
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var2;
   
-  p_Var1 = (param_2->prevOrigin).Get_prevOrigin;
+  p_Var1 = (pose->prevOrigin).Get_prevOrigin;
   p_Var2 = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)
-           ((ulonglong)&param_2->prevOrigin ^ (ulonglong)s_aab_get_pointer_prevorigin ^
-           (ulonglong)param_1);
-  if (((p_Var1 != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) && (p_Var1 != param_1)) &&
-     (p_Var1 != p_Var2)) {
+           ((ulonglong)&pose->prevOrigin ^ (ulonglong)s_aab_get_pointer_prevorigin ^
+           (ulonglong)functionPointer);
+  if (((p_Var1 != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) && (p_Var1 != functionPointer))
+     && (p_Var1 != p_Var2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x176,
                        ASSERT_TYPE_ASSERT,
@@ -1155,18 +1163,18 @@ ObfuscateGetFunctionPointer_prevOrigin
 
 _func___cdecl_void_vec3_t_ptr_vec4_t_ptr * __cdecl
 ObfuscateSetFunctionPointer_prevOrigin
-          (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *param_1,cpose_t *param_2)
+          (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *functionPointer,cpose_t *pose)
 
 {
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var1;
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var2;
   
-  p_Var1 = (param_2->prevOrigin).Set_prevOrigin;
+  p_Var1 = (pose->prevOrigin).Set_prevOrigin;
   p_Var2 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)
-           ((ulonglong)&(param_2->prevOrigin).Get_prevOrigin ^
-            (ulonglong)s_aab_set_pointer_prevorigin ^ (ulonglong)param_1);
-  if (((p_Var1 != (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) && (p_Var1 != param_1)) &&
-     (p_Var1 != p_Var2)) {
+           ((ulonglong)&(pose->prevOrigin).Get_prevOrigin ^ (ulonglong)s_aab_set_pointer_prevorigin
+           ^ (ulonglong)functionPointer);
+  if (((p_Var1 != (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) && (p_Var1 != functionPointer))
+     && (p_Var1 != p_Var2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x176,
                        ASSERT_TYPE_ASSERT,
@@ -1179,11 +1187,11 @@ ObfuscateSetFunctionPointer_prevOrigin
 
 // 140417E30  truncate_cast<short,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-short __cdecl truncate_cast<short,unsigned_int>(uint param_1)
+short __cdecl truncate_cast<short,unsigned_int>(uint val)
 
 {
-  if ((param_1 < 0x80000000) && (param_1 + 0x8000 < 0x10000)) {
-    return (short)param_1;
+  if ((val < 0x80000000) && (val + 0x8000 < 0x10000)) {
+    return (short)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1194,7 +1202,7 @@ short __cdecl truncate_cast<short,unsigned_int>(uint param_1)
 // 140416800  CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>  (cgame_mp/cg_player_corpse_mp.cpp:404)
 // global DCONST_DVARBOOL_cg_clientCorpse_devVerbose 151506fe0 HighGlobal dvar_t * (8)
 
-void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *param_1,short param_2)
+void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *fmt,short <args_0>)
 
 {
   dvar_t *pdVar1;
@@ -1207,7 +1215,7 @@ void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *param_1,sh
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientCorpse_devVerbose);
   if ((pdVar1->current).enabled != false) {
-    Com_Printf(0xe,param_1);
+    Com_Printf(0xe,fmt);
   }
   return;
 }
@@ -1216,7 +1224,7 @@ void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *param_1,sh
 // 1404168C0  CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>  (cgame_mp/cg_player_corpse_mp.cpp:404)
 // global DCONST_DVARBOOL_cg_clientCorpse_devVerbose 151506fe0 HighGlobal dvar_t * (8)
 
-void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>(char *param_1,uint param_2)
+void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>(char *fmt,uint <args_0>)
 
 {
   dvar_t *pdVar1;
@@ -1229,7 +1237,7 @@ void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>(char *par
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientCorpse_devVerbose);
   if ((pdVar1->current).enabled != false) {
-    Com_Printf(0xe,param_1);
+    Com_Printf(0xe,fmt);
   }
   return;
 }
@@ -1240,7 +1248,7 @@ void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>(char *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_SetPoseOrigin(cpose_t *param_1,vec3_t *param_2)
+void __cdecl CG_SetPoseOrigin(cpose_t *pose,vec3_t *inOrigin)
 
 {
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var1;
@@ -1250,38 +1258,38 @@ void __cdecl CG_SetPoseOrigin(cpose_t *param_1,vec3_t *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)inOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)inOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)inOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x19b,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( inOrigin )[0] ) && !IS_NAN( ( inOrigin )[1] ) && !IS_NAN( ( inOrigin )[2] ) )"
                        ,"%s");
   }
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x19c,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((param_1->origin).Set_origin != (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
-    if (param_1->isEntityPose != '\0') {
-      CG_Pose_ValidateSetEntityPoseOrigin(param_1);
-      param_1->entOriginSet = '\x01';
-      param_1->hasStaleEntityPose = '\x01';
+  if ((pose->origin).Set_origin != (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
+    if (pose->isEntityPose != '\0') {
+      CG_Pose_ValidateSetEntityPoseOrigin(pose);
+      pose->entOriginSet = '\x01';
+      pose->hasStaleEntityPose = '\x01';
     }
-    p_Var1 = ObfuscateSetFunctionPointer_origin((param_1->origin).Set_origin,param_1);
-    pvVar2 = param_2;
-    if (param_1->isPosePrecise != '\0') {
-      local_20.v[0] = (float)(int)(param_2->v[0] * 4096.0);
-      local_20.v[1] = (float)(int)(param_2->v[1] * 4096.0);
-      local_20.v[2] = (float)(int)(param_2->v[2] * 4096.0);
+    p_Var1 = ObfuscateSetFunctionPointer_origin((pose->origin).Set_origin,pose);
+    pvVar2 = inOrigin;
+    if (pose->isPosePrecise != '\0') {
+      local_20.v[0] = (float)(int)(inOrigin->v[0] * 4096.0);
+      local_20.v[1] = (float)(int)(inOrigin->v[1] * 4096.0);
+      local_20.v[2] = (float)(int)(inOrigin->v[2] * 4096.0);
       pvVar2 = &local_20;
     }
-    (*p_Var1)(pvVar2,(vec4_t *)&(param_1->origin).origin);
-    (param_1->actualOrigin).v[0] = param_2->v[0];
-    (param_1->actualOrigin).v[1] = param_2->v[1];
-    (param_1->actualOrigin).v[2] = param_2->v[2];
+    (*p_Var1)(pvVar2,(vec4_t *)&(pose->origin).origin);
+    (pose->actualOrigin).v[0] = inOrigin->v[0];
+    (pose->actualOrigin).v[1] = inOrigin->v[1];
+    (pose->actualOrigin).v[2] = inOrigin->v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1316,30 +1324,30 @@ void __cdecl CG_SetPoseOrigin(cpose_t *param_1,vec3_t *param_2)
 
 void __cdecl
 CG_PlayerCorpseMP_TransferEntityDynamicBonesToCorpse
-          (LocalClientNum_t param_1,int param_2,CGCorpseInfoMP *param_3)
+          (LocalClientNum_t localClientNum,int sourceEntNum,CGCorpseInfoMP *destCorpseInfo)
 
 {
   uchar uVar1;
   bool bVar2;
   centity_t *pcVar3;
-  DObj *pDVar4;
+  DObj *dobj;
   
-  if (param_3 == (CGCorpseInfoMP *)0x0) {
+  if (destCorpseInfo == (CGCorpseInfoMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1b0,ASSERT_TYPE_ASSERT,"(destCorpseInfo != nullptr)","%s");
   }
-  pcVar3 = CG_GetEntity(param_1,param_2);
+  pcVar3 = CG_GetEntity(localClientNum,sourceEntNum);
   if (pcVar3 != (centity_t *)0x0) {
     uVar1 = (pcVar3->pose).eType;
     if (((((uVar1 - 1 & 0xee) == 0) && (uVar1 != '\x12')) || (uVar1 == '\x12')) &&
-       ((pDVar4 = Com_GetClientDObj(param_2,param_1), pDVar4 != (DObj *)0x0 &&
-        (bVar2 = DObjHasProceduralBones(pDVar4), bVar2)))) {
-      XAnimBonePhysicsSaveState(pDVar4,&param_3->transferredDynamicBonesState);
-      param_3->flag = param_3->flag | 0x10;
+       ((dobj = Com_GetClientDObj(sourceEntNum,localClientNum), dobj != (DObj *)0x0 &&
+        (bVar2 = DObjHasProceduralBones(dobj), bVar2)))) {
+      XAnimBonePhysicsSaveState(dobj,&destCorpseInfo->transferredDynamicBonesState);
+      destCorpseInfo->flag = destCorpseInfo->flag | 0x10;
       return;
     }
-    param_3->flag = param_3->flag & 0xef;
+    destCorpseInfo->flag = destCorpseInfo->flag & 0xef;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1377,50 +1385,51 @@ CG_PlayerCorpseMP_TransferEntityDynamicBonesToCorpse
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 void __cdecl
-CG_PlayerCorpseMP_MoveDetachedPlayerCorpse(LocalClientNum_t param_1,int param_2,int param_3)
+CG_PlayerCorpseMP_MoveDetachedPlayerCorpse
+          (LocalClientNum_t localClientNum,int fromCorpseIndex,int toCorpseIndex)
 
 {
   LerpEntityState *pLVar1;
   trajectory_t_secure *ptVar2;
-  CGCorpseInfoMP *pCVar3;
-  characterInfo_t *_Src;
-  undefined8 *puVar4;
-  uchar uVar5;
+  CGCorpseInfoMP *corpseInfo;
+  characterInfo_t *ci;
+  undefined8 *puVar3;
+  uchar uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  int iVar8;
-  undefined8 uVar9;
-  LerpEntityStateLoopFx LVar10;
-  EntityEvent EVar11;
+  int iVar7;
+  undefined8 uVar8;
+  LerpEntityStateLoopFx LVar9;
+  EntityEvent EVar10;
+  undefined8 uVar11;
   undefined8 uVar12;
-  undefined8 uVar13;
+  short sVar13;
   short sVar14;
   short sVar15;
-  short sVar16;
-  entityType_s eVar17;
-  GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar18;
-  undefined3 uVar19;
-  int iVar20;
-  HudData HVar21;
-  EventSequence EVar22;
-  uint uVar23;
-  un_t uVar24;
-  trType_t tVar25;
-  longlong lVar26;
-  bool bVar27;
-  short sVar28;
-  cgs_t *pcVar29;
+  entityType_s eVar16;
+  GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar17;
+  undefined3 uVar18;
+  int iVar19;
+  HudData HVar20;
+  EventSequence EVar21;
+  uint uVar22;
+  un_t uVar23;
+  trType_t tVar24;
+  longlong lVar25;
+  bool bVar26;
+  short sVar27;
+  cgs_t *pcVar28;
+  centity_t *pcVar29;
   centity_t *pcVar30;
-  centity_t *pcVar31;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var32;
-  centity_t *pcVar33;
-  DObj *pDVar34;
-  Ragdoll *pRVar35;
-  uint uVar36;
-  int iVar37;
-  longlong lVar38;
-  bool *pbVar39;
-  vec3_t *pvVar40;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var31;
+  centity_t *pcVar32;
+  DObj *pDVar33;
+  Ragdoll *pRVar34;
+  uint uVar35;
+  int entityIndex;
+  longlong lVar36;
+  bool *pbVar37;
+  vec3_t *pvVar38;
   XAnimTree *local_88;
   longlong local_80;
   centity_t *local_78;
@@ -1429,30 +1438,30 @@ CG_PlayerCorpseMP_MoveDetachedPlayerCorpse(LocalClientNum_t param_1,int param_2,
   vec3_t local_60 [2];
   
   local_68 = 0xfffffffffffffffe;
-  lVar38 = (longlong)param_2;
+  lVar36 = (longlong)fromCorpseIndex;
   Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-MoveDetachedPlayerCorpse");
-  if (7 < (uint)param_2) {
+  if (7 < (uint)fromCorpseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1d6,ASSERT_TYPE_ASSERT,"(unsigned)( fromCorpseIndex ) < (unsigned)( 8 )",
                        "fromCorpseIndex doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_3) {
+  if (7 < (uint)toCorpseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1d7,ASSERT_TYPE_ASSERT,"(unsigned)( toCorpseIndex ) < (unsigned)( 8 )",
                        "toCorpseIndex doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)");
   }
-  bVar27 = CG_PlayersMP_IsWeaponVisibilityTestActive(param_1);
-  if (bVar27) {
+  bVar26 = CG_PlayersMP_IsWeaponVisibilityTestActive(localClientNum);
+  if (bVar26) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1d8,ASSERT_TYPE_ASSERT,
                        "(!CG_PlayersMP_IsWeaponVisibilityTestActive( localClientNum ))","%s");
   }
-  pcVar29 = CG_GetLocalClientStaticGlobals(param_1);
-  uVar36 = ComCharacterLimits::ms_gameData.m_characterCount;
-  if (pcVar29 == (cgs_t *)0x0) {
+  pcVar28 = CG_GetLocalClientStaticGlobals(localClientNum);
+  uVar35 = ComCharacterLimits::ms_gameData.m_characterCount;
+  if (pcVar28 == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1dd,ASSERT_TYPE_ASSERT,"(cgs)","%s");
@@ -1462,177 +1471,177 @@ CG_PlayerCorpseMP_MoveDetachedPlayerCorpse(LocalClientNum_t param_1,int param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  local_80 = lVar38 * 0x6918;
-  pCVar3 = pcVar29->corpseinfo + param_3;
-  if ((pcVar29->corpseinfo[lVar38].flag & 1) == 0) {
+  local_80 = lVar36 * 0x6918;
+  corpseInfo = pcVar28->corpseinfo + toCorpseIndex;
+  if ((pcVar28->corpseinfo[lVar36].flag & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1e2,ASSERT_TYPE_ASSERT,
                        "(fromCorpseInfo->flag & CG_CORPSE_CLIENT_ENT_ACTIVE)","%s");
   }
-  if ((pCVar3->flag & 1) != 0) {
+  if ((corpseInfo->flag & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1e3,ASSERT_TYPE_ASSERT,
                        "(0 == (toCorpseInfo->flag & CG_CORPSE_CLIENT_ENT_ACTIVE))","%s");
   }
-  sVar28 = truncate_cast<short,unsigned_int>
-                     (ComCharacterLimits::ms_gameData.m_characterCount + param_2);
-  iVar37 = (int)sVar28;
-  sVar28 = truncate_cast<short,unsigned_int>(uVar36 + param_3);
-  uVar36 = (uint)sVar28;
-  pcVar30 = CG_GetEntity(param_1,iVar37);
-  local_70 = pcVar30;
-  pcVar31 = CG_GetEntity(param_1,uVar36);
-  local_78 = pcVar31;
+  sVar27 = truncate_cast<short,unsigned_int>
+                     (ComCharacterLimits::ms_gameData.m_characterCount + fromCorpseIndex);
+  entityIndex = (int)sVar27;
+  sVar27 = truncate_cast<short,unsigned_int>(uVar35 + toCorpseIndex);
+  uVar35 = (uint)sVar27;
+  pcVar29 = CG_GetEntity(localClientNum,entityIndex);
+  local_70 = pcVar29;
+  pcVar30 = CG_GetEntity(localClientNum,uVar35);
+  local_78 = pcVar30;
   Com_Printf(0xe,"CG_SnapshotMP: moving client corpse from entity [%i] to [%i]\n");
-  pCVar3->originalCorpseIndex = pcVar29->corpseinfo[lVar38].originalCorpseIndex;
-  pCVar3->flag = '\x01';
-  pcVar29->corpseinfo[lVar38].flag = '\0';
-  pCVar3->firstSnapshotTime = pcVar29->corpseinfo[lVar38].firstSnapshotTime;
-  if ((pcVar30->typeData).flightDurationMs != 0x7ff) {
+  corpseInfo->originalCorpseIndex = pcVar28->corpseinfo[lVar36].originalCorpseIndex;
+  corpseInfo->flag = '\x01';
+  pcVar28->corpseinfo[lVar36].flag = '\0';
+  corpseInfo->firstSnapshotTime = pcVar28->corpseinfo[lVar36].firstSnapshotTime;
+  if ((pcVar29->typeData).flightDurationMs != 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1f9,ASSERT_TYPE_ASSERT,
                        "( fromCent->typeData.ragdollConstraintEnt ) == ( ENTITYNUM_NONE )",
                        "%s == %s\n\t%i, %i");
   }
-  (pcVar31->typeData).flightDurationMs = 0x7ff;
-  uVar6 = (pcVar31->nextState).lerp.eFlags.m_flags[0];
-  uVar7 = (pcVar31->prevState).eFlags.m_flags[0];
-  sVar14 = (pcVar30->nextState).otherEntityNum;
-  sVar15 = (pcVar30->nextState).attackerEntityNum;
-  sVar16 = (pcVar30->nextState).groundEntityNum;
-  eVar17 = (pcVar30->nextState).eType;
-  uVar5 = (pcVar30->nextState).surfType;
-  bVar27 = (pcVar30->nextState).inAltWeaponMode;
-  GVar18.m_flags[0] = (pcVar30->nextState).lerp.eFlags.m_flags[0];
-  (pcVar31->nextState).number = (pcVar30->nextState).number;
-  (pcVar31->nextState).otherEntityNum = sVar14;
-  (pcVar31->nextState).attackerEntityNum = sVar15;
-  (pcVar31->nextState).groundEntityNum = sVar16;
-  (pcVar31->nextState).eType = eVar17;
-  (pcVar31->nextState).surfType = uVar5;
-  (pcVar31->nextState).inAltWeaponMode = bVar27;
-  (pcVar31->nextState).lerp.eFlags =
+  (pcVar30->typeData).flightDurationMs = 0x7ff;
+  uVar5 = (pcVar30->nextState).lerp.eFlags.m_flags[0];
+  uVar6 = (pcVar30->prevState).eFlags.m_flags[0];
+  sVar13 = (pcVar29->nextState).otherEntityNum;
+  sVar14 = (pcVar29->nextState).attackerEntityNum;
+  sVar15 = (pcVar29->nextState).groundEntityNum;
+  eVar16 = (pcVar29->nextState).eType;
+  uVar4 = (pcVar29->nextState).surfType;
+  bVar26 = (pcVar29->nextState).inAltWeaponMode;
+  GVar17.m_flags[0] = (pcVar29->nextState).lerp.eFlags.m_flags[0];
+  (pcVar30->nextState).number = (pcVar29->nextState).number;
+  (pcVar30->nextState).otherEntityNum = sVar13;
+  (pcVar30->nextState).attackerEntityNum = sVar14;
+  (pcVar30->nextState).groundEntityNum = sVar15;
+  (pcVar30->nextState).eType = eVar16;
+  (pcVar30->nextState).surfType = uVar4;
+  (pcVar30->nextState).inAltWeaponMode = bVar26;
+  (pcVar30->nextState).lerp.eFlags =
        (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>)
-       GVar18.m_flags[0];
-  uVar19 = *(undefined3 *)&(pcVar30->nextState).lerp.pos.field_0x1;
-  iVar8 = (pcVar30->nextState).lerp.pos.trTime;
-  uVar9 = *(undefined8 *)&(pcVar30->nextState).lerp.pos.trDuration;
-  (pcVar31->nextState).lerp.pos.trType = (pcVar30->nextState).lerp.pos.trType;
-  *(undefined3 *)&(pcVar31->nextState).lerp.pos.field_0x1 = uVar19;
-  (pcVar31->nextState).lerp.pos.trTime = iVar8;
-  *(undefined8 *)&(pcVar31->nextState).lerp.pos.trDuration = uVar9;
-  uVar9 = *(undefined8 *)&(pcVar30->nextState).lerp.pos.trDelta;
-  *(undefined8 *)((longlong)&(pcVar31->nextState).lerp.pos.trBase + 4) =
-       *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.pos.trBase + 4);
-  *(undefined8 *)&(pcVar31->nextState).lerp.pos.trDelta = uVar9;
-  uVar9 = *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0x4;
-  *(undefined8 *)((longlong)&(pcVar31->nextState).lerp.pos.trDelta + 8) =
-       *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.pos.trDelta + 8);
-  *(undefined8 *)&(pcVar31->nextState).lerp.apos.field_0x4 = uVar9;
-  uVar9 = *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0x14;
-  *(undefined8 *)&(pcVar31->nextState).lerp.apos.field_0xc =
-       *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0xc;
-  *(undefined8 *)&(pcVar31->nextState).lerp.apos.field_0x14 = uVar9;
-  LVar10 = (pcVar30->nextState).lerp.u.loopFx;
-  *(undefined8 *)&(pcVar31->nextState).lerp.apos.field_0x1c =
-       *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0x1c;
-  (pcVar31->nextState).lerp.u.loopFx = LVar10;
-  uVar9 = *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 0x10);
-  *(undefined8 *)((longlong)&(pcVar31->nextState).lerp.u + 8) =
-       *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 8);
-  *(undefined8 *)((longlong)&(pcVar31->nextState).lerp.u + 0x10) = uVar9;
-  uVar9 = *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 0x20);
-  *(undefined8 *)((longlong)&(pcVar31->nextState).lerp.u + 0x18) =
-       *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 0x18);
-  *(undefined8 *)((longlong)&(pcVar31->nextState).lerp.u + 0x20) = uVar9;
-  iVar8 = (pcVar30->nextState).time2;
-  iVar20 = (pcVar30->nextState).loopSound;
-  *(undefined8 *)((longlong)&(pcVar31->nextState).staticState + 4) =
-       *(undefined8 *)((longlong)&(pcVar30->nextState).staticState + 4);
-  (pcVar31->nextState).time2 = iVar8;
-  (pcVar31->nextState).loopSound = iVar20;
-  HVar21 = (pcVar30->nextState).hudData;
-  EVar22 = (pcVar30->nextState).eventSequence;
-  uVar23 = (pcVar30->nextState).eventParm;
-  (pcVar31->nextState).clientNum = (pcVar30->nextState).clientNum;
-  (pcVar31->nextState).hudData = HVar21;
-  (pcVar31->nextState).eventSequence = EVar22;
-  (pcVar31->nextState).eventParm = uVar23;
-  EVar11 = (pcVar30->nextState).events[1];
-  (pcVar31->nextState).events[0] = (pcVar30->nextState).events[0];
-  (pcVar31->nextState).events[1] = EVar11;
-  EVar11 = (pcVar30->nextState).events[3];
-  (pcVar31->nextState).events[2] = (pcVar30->nextState).events[2];
-  (pcVar31->nextState).events[3] = EVar11;
-  uVar23 = (pcVar30->nextState).eventParm2;
-  uVar24 = (pcVar30->nextState).un;
-  iVar8 = (pcVar30->nextState).animInfo.animTime;
-  (pcVar31->nextState).index = (pcVar30->nextState).index;
-  (pcVar31->nextState).eventParm2 = uVar23;
-  (pcVar31->nextState).un = uVar24;
-  (pcVar31->nextState).animInfo.animTime = iVar8;
-  uVar9 = *(undefined8 *)&(pcVar30->nextState).partBits;
-  *(undefined8 *)&(pcVar31->nextState).animInfo.field1_0x4 =
-       *(undefined8 *)&(pcVar30->nextState).animInfo.field1_0x4;
-  *(undefined8 *)&(pcVar31->nextState).partBits = uVar9;
-  uVar9 = *(undefined8 *)&(pcVar30->nextState).partBits.field_0x10;
-  *(undefined8 *)&(pcVar31->nextState).partBits.field_0x8 =
-       *(undefined8 *)&(pcVar30->nextState).partBits.field_0x8;
-  *(undefined8 *)&(pcVar31->nextState).partBits.field_0x10 = uVar9;
-  *(undefined8 *)&(pcVar31->nextState).partBits.field_0x18 =
-       *(undefined8 *)&(pcVar30->nextState).partBits.field_0x18;
-  tVar25 = (pcVar30->prevState).pos.trType;
-  uVar19 = *(undefined3 *)&(pcVar30->prevState).pos.field_0x1;
-  iVar8 = (pcVar30->prevState).pos.trTime;
-  iVar20 = (pcVar30->prevState).pos.trDuration;
-  uVar9 = *(undefined8 *)&(pcVar30->prevState).pos.trBase;
-  uVar12 = *(undefined8 *)((longlong)&(pcVar30->prevState).pos.trBase + 8);
-  (pcVar31->prevState).eFlags = (uint  [1])(pcVar30->prevState).eFlags.m_flags[0];
-  (pcVar31->prevState).pos.trType = tVar25;
-  *(undefined3 *)&(pcVar31->prevState).pos.field_0x1 = uVar19;
-  (pcVar31->prevState).pos.trTime = iVar8;
-  (pcVar31->prevState).pos.trDuration = iVar20;
-  *(undefined8 *)&(pcVar31->prevState).pos.trBase = uVar9;
-  *(undefined8 *)((longlong)&(pcVar31->prevState).pos.trBase + 8) = uVar12;
-  uVar9 = *(undefined8 *)&(pcVar30->prevState).apos;
-  uVar12 = *(undefined8 *)&(pcVar30->prevState).apos.field_0x8;
-  uVar13 = *(undefined8 *)&(pcVar30->prevState).apos.field_0x10;
-  *(undefined8 *)((longlong)&(pcVar31->prevState).pos.trDelta + 4) =
-       *(undefined8 *)((longlong)&(pcVar30->prevState).pos.trDelta + 4);
-  *(undefined8 *)&(pcVar31->prevState).apos = uVar9;
-  *(undefined8 *)&(pcVar31->prevState).apos.field_0x8 = uVar12;
-  *(undefined8 *)&(pcVar31->prevState).apos.field_0x10 = uVar13;
-  uVar9 = *(undefined8 *)&(pcVar30->prevState).apos.field_0x20;
-  uVar12 = *(undefined8 *)((longlong)&(pcVar30->prevState).u + 4);
-  uVar13 = *(undefined8 *)((longlong)&(pcVar30->prevState).u + 0xc);
-  *(undefined8 *)&(pcVar31->prevState).apos.field_0x18 =
-       *(undefined8 *)&(pcVar30->prevState).apos.field_0x18;
-  *(undefined8 *)&(pcVar31->prevState).apos.field_0x20 = uVar9;
-  *(undefined8 *)((longlong)&(pcVar31->prevState).u + 4) = uVar12;
-  *(undefined8 *)((longlong)&(pcVar31->prevState).u + 0xc) = uVar13;
-  uVar9 = *(undefined8 *)((longlong)&(pcVar30->prevState).u + 0x1c);
-  *(undefined8 *)((longlong)&(pcVar31->prevState).u + 0x14) =
-       *(undefined8 *)((longlong)&(pcVar30->prevState).u + 0x14);
-  *(undefined8 *)((longlong)&(pcVar31->prevState).u + 0x1c) = uVar9;
-  pcVar31->prevEType = pcVar30->prevEType;
-  pcVar31->prevOtherEntityNum = pcVar30->prevOtherEntityNum;
-  pcVar31->prevPhysicsChildBodyIdx = pcVar30->prevOtherEntityNum;
-  pcVar31->prevLinkParent = pcVar30->prevLinkParent;
-  *(undefined2 *)pcVar31->tracerDrawRateCounter = *(undefined2 *)pcVar30->tracerDrawRateCounter;
-  pcVar31->weaponVisTestCounter = pcVar30->weaponVisTestCounter;
-  pcVar31->flags = pcVar30->flags;
-  pcVar31->typeData = pcVar30->typeData;
-  (pcVar31->pose).cullIn = '\0';
-  pcVar31->previousEventSequence = pcVar30->previousEventSequence;
-  (pcVar31->nextState).number = sVar28;
-  pLVar1 = &(pcVar31->nextState).lerp;
+       GVar17.m_flags[0];
+  uVar18 = *(undefined3 *)&(pcVar29->nextState).lerp.pos.field_0x1;
+  iVar7 = (pcVar29->nextState).lerp.pos.trTime;
+  uVar8 = *(undefined8 *)&(pcVar29->nextState).lerp.pos.trDuration;
+  (pcVar30->nextState).lerp.pos.trType = (pcVar29->nextState).lerp.pos.trType;
+  *(undefined3 *)&(pcVar30->nextState).lerp.pos.field_0x1 = uVar18;
+  (pcVar30->nextState).lerp.pos.trTime = iVar7;
+  *(undefined8 *)&(pcVar30->nextState).lerp.pos.trDuration = uVar8;
+  uVar8 = *(undefined8 *)&(pcVar29->nextState).lerp.pos.trDelta;
+  *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.pos.trBase + 4) =
+       *(undefined8 *)((longlong)&(pcVar29->nextState).lerp.pos.trBase + 4);
+  *(undefined8 *)&(pcVar30->nextState).lerp.pos.trDelta = uVar8;
+  uVar8 = *(undefined8 *)&(pcVar29->nextState).lerp.apos.field_0x4;
+  *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.pos.trDelta + 8) =
+       *(undefined8 *)((longlong)&(pcVar29->nextState).lerp.pos.trDelta + 8);
+  *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0x4 = uVar8;
+  uVar8 = *(undefined8 *)&(pcVar29->nextState).lerp.apos.field_0x14;
+  *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0xc =
+       *(undefined8 *)&(pcVar29->nextState).lerp.apos.field_0xc;
+  *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0x14 = uVar8;
+  LVar9 = (pcVar29->nextState).lerp.u.loopFx;
+  *(undefined8 *)&(pcVar30->nextState).lerp.apos.field_0x1c =
+       *(undefined8 *)&(pcVar29->nextState).lerp.apos.field_0x1c;
+  (pcVar30->nextState).lerp.u.loopFx = LVar9;
+  uVar8 = *(undefined8 *)((longlong)&(pcVar29->nextState).lerp.u + 0x10);
+  *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 8) =
+       *(undefined8 *)((longlong)&(pcVar29->nextState).lerp.u + 8);
+  *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 0x10) = uVar8;
+  uVar8 = *(undefined8 *)((longlong)&(pcVar29->nextState).lerp.u + 0x20);
+  *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 0x18) =
+       *(undefined8 *)((longlong)&(pcVar29->nextState).lerp.u + 0x18);
+  *(undefined8 *)((longlong)&(pcVar30->nextState).lerp.u + 0x20) = uVar8;
+  iVar7 = (pcVar29->nextState).time2;
+  iVar19 = (pcVar29->nextState).loopSound;
+  *(undefined8 *)((longlong)&(pcVar30->nextState).staticState + 4) =
+       *(undefined8 *)((longlong)&(pcVar29->nextState).staticState + 4);
+  (pcVar30->nextState).time2 = iVar7;
+  (pcVar30->nextState).loopSound = iVar19;
+  HVar20 = (pcVar29->nextState).hudData;
+  EVar21 = (pcVar29->nextState).eventSequence;
+  uVar22 = (pcVar29->nextState).eventParm;
+  (pcVar30->nextState).clientNum = (pcVar29->nextState).clientNum;
+  (pcVar30->nextState).hudData = HVar20;
+  (pcVar30->nextState).eventSequence = EVar21;
+  (pcVar30->nextState).eventParm = uVar22;
+  EVar10 = (pcVar29->nextState).events[1];
+  (pcVar30->nextState).events[0] = (pcVar29->nextState).events[0];
+  (pcVar30->nextState).events[1] = EVar10;
+  EVar10 = (pcVar29->nextState).events[3];
+  (pcVar30->nextState).events[2] = (pcVar29->nextState).events[2];
+  (pcVar30->nextState).events[3] = EVar10;
+  uVar22 = (pcVar29->nextState).eventParm2;
+  uVar23 = (pcVar29->nextState).un;
+  iVar7 = (pcVar29->nextState).animInfo.animTime;
+  (pcVar30->nextState).index = (pcVar29->nextState).index;
+  (pcVar30->nextState).eventParm2 = uVar22;
+  (pcVar30->nextState).un = uVar23;
+  (pcVar30->nextState).animInfo.animTime = iVar7;
+  uVar8 = *(undefined8 *)&(pcVar29->nextState).partBits;
+  *(undefined8 *)&(pcVar30->nextState).animInfo.field1_0x4 =
+       *(undefined8 *)&(pcVar29->nextState).animInfo.field1_0x4;
+  *(undefined8 *)&(pcVar30->nextState).partBits = uVar8;
+  uVar8 = *(undefined8 *)&(pcVar29->nextState).partBits.field_0x10;
+  *(undefined8 *)&(pcVar30->nextState).partBits.field_0x8 =
+       *(undefined8 *)&(pcVar29->nextState).partBits.field_0x8;
+  *(undefined8 *)&(pcVar30->nextState).partBits.field_0x10 = uVar8;
+  *(undefined8 *)&(pcVar30->nextState).partBits.field_0x18 =
+       *(undefined8 *)&(pcVar29->nextState).partBits.field_0x18;
+  tVar24 = (pcVar29->prevState).pos.trType;
+  uVar18 = *(undefined3 *)&(pcVar29->prevState).pos.field_0x1;
+  iVar7 = (pcVar29->prevState).pos.trTime;
+  iVar19 = (pcVar29->prevState).pos.trDuration;
+  uVar8 = *(undefined8 *)&(pcVar29->prevState).pos.trBase;
+  uVar11 = *(undefined8 *)((longlong)&(pcVar29->prevState).pos.trBase + 8);
+  (pcVar30->prevState).eFlags = (uint  [1])(pcVar29->prevState).eFlags.m_flags[0];
+  (pcVar30->prevState).pos.trType = tVar24;
+  *(undefined3 *)&(pcVar30->prevState).pos.field_0x1 = uVar18;
+  (pcVar30->prevState).pos.trTime = iVar7;
+  (pcVar30->prevState).pos.trDuration = iVar19;
+  *(undefined8 *)&(pcVar30->prevState).pos.trBase = uVar8;
+  *(undefined8 *)((longlong)&(pcVar30->prevState).pos.trBase + 8) = uVar11;
+  uVar8 = *(undefined8 *)&(pcVar29->prevState).apos;
+  uVar11 = *(undefined8 *)&(pcVar29->prevState).apos.field_0x8;
+  uVar12 = *(undefined8 *)&(pcVar29->prevState).apos.field_0x10;
+  *(undefined8 *)((longlong)&(pcVar30->prevState).pos.trDelta + 4) =
+       *(undefined8 *)((longlong)&(pcVar29->prevState).pos.trDelta + 4);
+  *(undefined8 *)&(pcVar30->prevState).apos = uVar8;
+  *(undefined8 *)&(pcVar30->prevState).apos.field_0x8 = uVar11;
+  *(undefined8 *)&(pcVar30->prevState).apos.field_0x10 = uVar12;
+  uVar8 = *(undefined8 *)&(pcVar29->prevState).apos.field_0x20;
+  uVar11 = *(undefined8 *)((longlong)&(pcVar29->prevState).u + 4);
+  uVar12 = *(undefined8 *)((longlong)&(pcVar29->prevState).u + 0xc);
+  *(undefined8 *)&(pcVar30->prevState).apos.field_0x18 =
+       *(undefined8 *)&(pcVar29->prevState).apos.field_0x18;
+  *(undefined8 *)&(pcVar30->prevState).apos.field_0x20 = uVar8;
+  *(undefined8 *)((longlong)&(pcVar30->prevState).u + 4) = uVar11;
+  *(undefined8 *)((longlong)&(pcVar30->prevState).u + 0xc) = uVar12;
+  uVar8 = *(undefined8 *)((longlong)&(pcVar29->prevState).u + 0x1c);
+  *(undefined8 *)((longlong)&(pcVar30->prevState).u + 0x14) =
+       *(undefined8 *)((longlong)&(pcVar29->prevState).u + 0x14);
+  *(undefined8 *)((longlong)&(pcVar30->prevState).u + 0x1c) = uVar8;
+  pcVar30->prevEType = pcVar29->prevEType;
+  pcVar30->prevOtherEntityNum = pcVar29->prevOtherEntityNum;
+  pcVar30->prevPhysicsChildBodyIdx = pcVar29->prevOtherEntityNum;
+  pcVar30->prevLinkParent = pcVar29->prevLinkParent;
+  *(undefined2 *)pcVar30->tracerDrawRateCounter = *(undefined2 *)pcVar29->tracerDrawRateCounter;
+  pcVar30->weaponVisTestCounter = pcVar29->weaponVisTestCounter;
+  pcVar30->flags = pcVar29->flags;
+  pcVar30->typeData = pcVar29->typeData;
+  (pcVar30->pose).cullIn = '\0';
+  pcVar30->previousEventSequence = pcVar29->previousEventSequence;
+  (pcVar30->nextState).number = sVar27;
+  pLVar1 = &(pcVar30->nextState).lerp;
   (pLVar1->eFlags).m_flags[0] =
-       (pLVar1->eFlags).m_flags[0] ^ ((pcVar31->nextState).lerp.eFlags.m_flags[0] ^ uVar6) & 4;
-  (pcVar31->prevState).eFlags.m_flags[0] =
-       (pcVar31->prevState).eFlags.m_flags[0] ^ (uVar7 ^ (pcVar31->prevState).eFlags.m_flags[0]) & 4
+       (pLVar1->eFlags).m_flags[0] ^ ((pcVar30->nextState).lerp.eFlags.m_flags[0] ^ uVar5) & 4;
+  (pcVar30->prevState).eFlags.m_flags[0] =
+       (pcVar30->prevState).eFlags.m_flags[0] ^ (uVar6 ^ (pcVar30->prevState).eFlags.m_flags[0]) & 4
   ;
   if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -1641,121 +1650,120 @@ CG_PlayerCorpseMP_MoveDetachedPlayerCorpse(LocalClientNum_t param_1,int param_2,
                        "%s\n\tThis function must be used in a MP-only context");
   }
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&(pcVar31->nextState).lerp,ACTIVE,0x1b);
-  pcVar31->flags = pcVar31->flags | 1;
-  AimAssist_ClearEntityReference(param_1,uVar36);
-  CG_GetPoseOrigin(&pcVar30->pose,local_60);
-  CG_SetPoseOrigin(&pcVar31->pose,local_60);
-  local_60[0]._0_4_ = (pcVar30->pose).angles.v[0];
-  local_60[0]._4_4_ = (pcVar30->pose).angles.v[1];
-  local_60[0]._8_4_ = (pcVar30->pose).angles.v[2];
-  (pcVar31->pose).angles.v[0] = (float)local_60[0]._0_4_;
-  (pcVar31->pose).angles.v[1] = (float)local_60[0]._4_4_;
-  (pcVar31->pose).angles.v[2] = (float)local_60[0]._8_4_;
-  if ((pcVar30->pose).prevOrigin.Get_prevOrigin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
+  ::SetFlagInternal(&(pcVar30->nextState).lerp,ACTIVE,0x1b);
+  pcVar30->flags = pcVar30->flags | 1;
+  AimAssist_ClearEntityReference(localClientNum,uVar35);
+  CG_GetPoseOrigin(&pcVar29->pose,local_60);
+  CG_SetPoseOrigin(&pcVar30->pose,local_60);
+  local_60[0]._0_4_ = (pcVar29->pose).angles.v[0];
+  local_60[0]._4_4_ = (pcVar29->pose).angles.v[1];
+  local_60[0]._8_4_ = (pcVar29->pose).angles.v[2];
+  (pcVar30->pose).angles.v[0] = (float)local_60[0]._0_4_;
+  (pcVar30->pose).angles.v[1] = (float)local_60[0]._4_4_;
+  (pcVar30->pose).angles.v[2] = (float)local_60[0]._8_4_;
+  if ((pcVar29->pose).prevOrigin.Get_prevOrigin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
   {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x238,
                        ASSERT_TYPE_ASSERT,"(pose->prevOrigin.Get_prevOrigin)","%s");
   }
-  p_Var32 = ObfuscateGetFunctionPointer_prevOrigin
-                      ((pcVar30->pose).prevOrigin.Get_prevOrigin,&pcVar30->pose);
-  (*p_Var32)(&(pcVar30->pose).prevOrigin.prevOrigin,local_60);
-  CG_SetPrevPoseOrigin(&pcVar31->pose,local_60);
-  local_60[0]._0_4_ = (pcVar30->pose).prevAngles.v[0];
-  local_60[0]._4_4_ = (pcVar30->pose).prevAngles.v[1];
-  local_60[0]._8_4_ = (pcVar30->pose).prevAngles.v[2];
-  (pcVar31->pose).prevAngles.v[0] = (float)local_60[0]._0_4_;
-  (pcVar31->pose).prevAngles.v[1] = (float)local_60[0]._4_4_;
-  (pcVar31->pose).prevAngles.v[2] = (float)local_60[0]._8_4_;
-  (pcVar31->pose).eType = (pcVar30->pose).eType;
-  pcVar31->nextUseCount = 0;
-  pcVar31->prevUseCount = 0;
-  BG_ClearCharacterDObj(&pcVar31->nextState);
-  pcVar31 = local_70;
-  pcVar30 = local_78;
-  lVar26 = local_80;
-  local_88 = (pCVar3->ci).pXAnimTree;
-  if (pcVar29->corpseinfo[lVar38].ci.modelIndexChanged != false) {
+  p_Var31 = ObfuscateGetFunctionPointer_prevOrigin
+                      ((pcVar29->pose).prevOrigin.Get_prevOrigin,&pcVar29->pose);
+  (*p_Var31)(&(pcVar29->pose).prevOrigin.prevOrigin,local_60);
+  CG_SetPrevPoseOrigin(&pcVar30->pose,local_60);
+  local_60[0]._0_4_ = (pcVar29->pose).prevAngles.v[0];
+  local_60[0]._4_4_ = (pcVar29->pose).prevAngles.v[1];
+  local_60[0]._8_4_ = (pcVar29->pose).prevAngles.v[2];
+  (pcVar30->pose).prevAngles.v[0] = (float)local_60[0]._0_4_;
+  (pcVar30->pose).prevAngles.v[1] = (float)local_60[0]._4_4_;
+  (pcVar30->pose).prevAngles.v[2] = (float)local_60[0]._8_4_;
+  (pcVar30->pose).eType = (pcVar29->pose).eType;
+  pcVar30->nextUseCount = 0;
+  pcVar30->prevUseCount = 0;
+  BG_ClearCharacterDObj(&pcVar30->nextState);
+  pcVar30 = local_70;
+  pcVar29 = local_78;
+  lVar25 = local_80;
+  local_88 = (corpseInfo->ci).pXAnimTree;
+  if (pcVar28->corpseinfo[lVar36].ci.modelIndexChanged != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x231,ASSERT_TYPE_ASSERT,"(!fromCorpseInfo->ci.modelIndexChanged)","%s");
   }
-  pbVar39 = pcVar29->corpseinfo[lVar38].ci.attachTagIndexChanged;
-  lVar38 = 9;
+  pbVar37 = pcVar28->corpseinfo[lVar36].ci.attachTagIndexChanged;
+  lVar36 = 9;
   do {
-    if (pbVar39[-9] != false) {
+    if (pbVar37[-9] != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                          0x234,ASSERT_TYPE_ASSERT,
                          "(!fromCorpseInfo->ci.attachModelIndexChanged[attachIndex])","%s");
     }
-    if (*pbVar39 != false) {
+    if (*pbVar37 != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                          0x235,ASSERT_TYPE_ASSERT,
                          "(!fromCorpseInfo->ci.attachTagIndexChanged[attachIndex])","%s");
     }
-    pbVar39 = pbVar39 + 1;
-    lVar38 = lVar38 + -1;
-  } while (lVar38 != 0);
-  _Src = (characterInfo_t *)
-         ((longlong)pcVar29->corpseinfo[0].ci.attachModelIndex + local_80 + -0x18);
-  if (_Src == (characterInfo_t *)0x0) {
+    pbVar37 = pbVar37 + 1;
+    lVar36 = lVar36 + -1;
+  } while (lVar36 != 0);
+  ci = (characterInfo_t *)((longlong)pcVar28->corpseinfo[0].ci.attachModelIndex + local_80 + -0x18);
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x178,ASSERT_TYPE_ASSERT,"( ( ci != nullptr ) )","( ci ) = %p");
   }
-  memcpy(&pCVar3->ci,_Src,0x39c8);
-  puVar4 = (undefined8 *)((longlong)pcVar29->corpseinfo[0].customization.modelIndex + lVar26);
-  uVar9 = puVar4[1];
-  *(undefined8 *)(pCVar3->customization).modelIndex = *puVar4;
-  *(undefined8 *)((pCVar3->customization).modelIndex + 2) = uVar9;
-  *(undefined8 *)((pCVar3->customization).modelIndexMLG + 1) =
-       *(undefined8 *)((longlong)pcVar29->corpseinfo[0].customization.modelIndexMLG + lVar26 + 4);
-  (pCVar3->ci).usingKillstreakTrigger = false;
-  (pCVar3->ci).skydiveAnimState = '\0';
-  if ((pCVar3->ci).corpseReferenceInfo.infoValid == 0) {
+  memcpy(&corpseInfo->ci,ci,0x39c8);
+  puVar3 = (undefined8 *)((longlong)pcVar28->corpseinfo[0].customization.modelIndex + lVar25);
+  uVar8 = puVar3[1];
+  *(undefined8 *)(corpseInfo->customization).modelIndex = *puVar3;
+  *(undefined8 *)((corpseInfo->customization).modelIndex + 2) = uVar8;
+  *(undefined8 *)((corpseInfo->customization).modelIndexMLG + 1) =
+       *(undefined8 *)((longlong)pcVar28->corpseinfo[0].customization.modelIndexMLG + lVar25 + 4);
+  (corpseInfo->ci).usingKillstreakTrigger = false;
+  (corpseInfo->ci).skydiveAnimState = '\0';
+  if ((corpseInfo->ci).corpseReferenceInfo.infoValid == 0) {
     Com_PrintWarning(0xe,
                      "Cloning client corpse, but reference info is invalid for player entity %i. Resetting all hide part bits.\n"
                     );
-    memset(&(pCVar3->ci).corpseReferenceInfo.modelIndex,0,0x54);
-    (pCVar3->ci).corpseReferenceInfo.infoValid = 1;
+    memset(&(corpseInfo->ci).corpseReferenceInfo.modelIndex,0,0x54);
+    (corpseInfo->ci).corpseReferenceInfo.infoValid = 1;
   }
-  bVar27 = PlayerASM_IsEnabled();
-  if (bVar27) {
-    BG_PlayersASM_ResetCorpseAnimTree(CG_MainMP_AllocXAnimClient,CLIENT,_Src,&local_88);
+  bVar26 = PlayerASM_IsEnabled();
+  if (bVar26) {
+    BG_PlayersASM_ResetCorpseAnimTree(CG_MainMP_AllocXAnimClient,CLIENT,ci,&local_88);
   }
-  (pCVar3->ci).pXAnimTree = local_88;
+  (corpseInfo->ci).pXAnimTree = local_88;
   XAnimCloneAnimTree(*(XAnimTree **)
-                      (pcVar29->corpseinfo[0].ci.dobjAttachModelLoaded + lVar26 + 0x1f),local_88);
-  FX_MarkEntDetachAll(param_1,uVar36);
-  FX_Dismemberment_Transfer(param_1,iVar37,uVar36);
-  CG_PlayerCorpseMP_ClearDetachedPlayerCorpseScriptableBinding(param_1,pCVar3,sVar28);
-  (pCVar3->ci).dobjDirty = 1;
-  pcVar33 = CG_GetEntity(param_1,iVar37);
-  if (pcVar33 == (centity_t *)0x0) {
+                      (pcVar28->corpseinfo[0].ci.dobjAttachModelLoaded + lVar25 + 0x1f),local_88);
+  FX_MarkEntDetachAll(localClientNum,uVar35);
+  FX_Dismemberment_Transfer(localClientNum,entityIndex,uVar35);
+  CG_PlayerCorpseMP_ClearDetachedPlayerCorpseScriptableBinding(localClientNum,corpseInfo,sVar27);
+  (corpseInfo->ci).dobjDirty = 1;
+  pcVar32 = CG_GetEntity(localClientNum,entityIndex);
+  if (pcVar32 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x1b4,ASSERT_TYPE_ASSERT,"(cent != nullptr)","%s");
   }
-  uVar5 = (pcVar33->pose).eType;
-  if ((((uVar5 - 1 & 0xee) == 0) && (uVar5 != '\x12')) || (uVar5 == '\x12')) {
-    pDVar34 = Com_GetClientDObj(iVar37,param_1);
-    if (pDVar34 == (DObj *)0x0) goto LAB_14041a9ec;
-    bVar27 = DObjHasProceduralBones(pDVar34);
-    if (!bVar27) goto LAB_14041a9ec;
-    XAnimBonePhysicsSaveState(pDVar34,&pCVar3->transferredDynamicBonesState);
-    pCVar3->flag = pCVar3->flag | 0x10;
+  uVar4 = (pcVar32->pose).eType;
+  if ((((uVar4 - 1 & 0xee) == 0) && (uVar4 != '\x12')) || (uVar4 == '\x12')) {
+    pDVar33 = Com_GetClientDObj(entityIndex,localClientNum);
+    if (pDVar33 == (DObj *)0x0) goto LAB_14041a9ec;
+    bVar26 = DObjHasProceduralBones(pDVar33);
+    if (!bVar26) goto LAB_14041a9ec;
+    XAnimBonePhysicsSaveState(pDVar33,&corpseInfo->transferredDynamicBonesState);
+    corpseInfo->flag = corpseInfo->flag | 0x10;
   }
   else {
 LAB_14041a9ec:
-    pCVar3->flag = pCVar3->flag & 0xef;
+    corpseInfo->flag = corpseInfo->flag & 0xef;
   }
-  CG_PlayersMP_UpdateCorpseDObj(param_1,pcVar30,&pCVar3->ci);
-  bVar27 = CG_Pose_IsRagdoll(&pcVar31->pose);
-  if (!bVar27) {
-    ptVar2 = &(pcVar31->prevState).pos;
+  CG_PlayersMP_UpdateCorpseDObj(localClientNum,pcVar29,&corpseInfo->ci);
+  bVar26 = CG_Pose_IsRagdoll(&pcVar30->pose);
+  if (!bVar26) {
+    ptVar2 = &(pcVar30->prevState).pos;
     if (ptVar2 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x8d7,
@@ -1763,56 +1771,56 @@ LAB_14041a9ec:
     }
     if (5 < *(int *)ptVar2 - 0x17U) goto LAB_14041abcb;
   }
-  (pcVar30->pose).ragdollFlags = (pcVar31->pose).ragdollFlags;
-  (pcVar30->pose).ragdollHandle = (pcVar31->pose).ragdollHandle;
-  (pcVar30->pose).killcamRagdollHandle = (pcVar31->pose).killcamRagdollHandle;
-  pDVar34 = Com_GetClientDObj(iVar37,param_1);
-  if (pDVar34 != (DObj *)0x0) {
-    Ragdoll_SetAnimationParameters(pDVar34,0,false);
+  (pcVar29->pose).ragdollFlags = (pcVar30->pose).ragdollFlags;
+  (pcVar29->pose).ragdollHandle = (pcVar30->pose).ragdollHandle;
+  (pcVar29->pose).killcamRagdollHandle = (pcVar30->pose).killcamRagdollHandle;
+  pDVar33 = Com_GetClientDObj(entityIndex,localClientNum);
+  if (pDVar33 != (DObj *)0x0) {
+    Ragdoll_SetAnimationParameters(pDVar33,0,false);
   }
-  iVar8 = (pcVar31->pose).ragdollHandle;
-  if (iVar8 != 0) {
-    pRVar35 = Ragdoll_GetRagdoll(iVar8);
-    if (pRVar35->entityNum != iVar37) {
+  iVar7 = (pcVar30->pose).ragdollHandle;
+  if (iVar7 != 0) {
+    pRVar34 = Ragdoll_GetRagdoll(iVar7);
+    if (pRVar34->entityNum != entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                          0x265,ASSERT_TYPE_ASSERT,"( ragdoll->entityNum ) == ( fromEntNum )",
                          "%s == %s\n\t%i, %i");
     }
-    pRVar35->entityNum = uVar36;
-    pRVar35->dobj = uVar36;
-    (pcVar31->pose).ragdollHandle = 0;
-    pDVar34 = Com_GetClientDObj(uVar36,param_1);
-    if (pDVar34 != (DObj *)0x0) {
-      bVar27 = CG_Pose_IsRagdoll(&pcVar30->pose);
-      Ragdoll_SetAnimationParameters(pDVar34,(pcVar30->pose).ragdollHandle,bVar27);
+    pRVar34->entityNum = uVar35;
+    pRVar34->dobj = uVar35;
+    (pcVar30->pose).ragdollHandle = 0;
+    pDVar33 = Com_GetClientDObj(uVar35,localClientNum);
+    if (pDVar33 != (DObj *)0x0) {
+      bVar26 = CG_Pose_IsRagdoll(&pcVar29->pose);
+      Ragdoll_SetAnimationParameters(pDVar33,(pcVar29->pose).ragdollHandle,bVar26);
     }
   }
-  iVar8 = (pcVar31->pose).killcamRagdollHandle;
-  if (iVar8 != 0) {
-    pRVar35 = Ragdoll_GetRagdoll(iVar8);
-    if (pRVar35->entityNum != iVar37) {
+  iVar7 = (pcVar30->pose).killcamRagdollHandle;
+  if (iVar7 != 0) {
+    pRVar34 = Ragdoll_GetRagdoll(iVar7);
+    if (pRVar34->entityNum != entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                          0x274,ASSERT_TYPE_ASSERT,"( ragdoll->entityNum ) == ( fromEntNum )",
                          "%s == %s\n\t%i, %i");
     }
-    pRVar35->entityNum = uVar36;
-    pRVar35->dobj = uVar36;
-    (pcVar31->pose).killcamRagdollHandle = 0;
-    pDVar34 = Com_GetClientDObj(uVar36,param_1);
-    if (pDVar34 != (DObj *)0x0) {
-      bVar27 = CG_Pose_IsRagdoll(&pcVar30->pose);
-      Ragdoll_SetAnimationParameters(pDVar34,(pcVar30->pose).killcamRagdollHandle,bVar27);
+    pRVar34->entityNum = uVar35;
+    pRVar34->dobj = uVar35;
+    (pcVar30->pose).killcamRagdollHandle = 0;
+    pDVar33 = Com_GetClientDObj(uVar35,localClientNum);
+    if (pDVar33 != (DObj *)0x0) {
+      bVar26 = CG_Pose_IsRagdoll(&pcVar29->pose);
+      Ragdoll_SetAnimationParameters(pDVar33,(pcVar29->pose).killcamRagdollHandle,bVar26);
     }
   }
 LAB_14041abcb:
-  R_MDAO_ResetEntityOcclusionState(&pcVar30->pose);
-  R_EntityMoved(param_1,uVar36);
-  pvVar40 = local_60;
-  for (lVar38 = 0xc; lVar38 != 0; lVar38 = lVar38 + -1) {
-    *(undefined1 *)pvVar40 = 0;
-    pvVar40 = (vec3_t *)((longlong)&(pvVar40->_s_1).x + 1);
+  R_MDAO_ResetEntityOcclusionState(&pcVar29->pose);
+  R_EntityMoved(localClientNum,uVar35);
+  pvVar38 = local_60;
+  for (lVar36 = 0xc; lVar36 != 0; lVar36 = lVar36 + -1) {
+    *(undefined1 *)pvVar38 = 0;
+    pvVar38 = (vec3_t *)((longlong)&(pvVar38->_s_1).x + 1);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1821,35 +1829,35 @@ LAB_14041abcb:
 
 // 14041ECA0  CG_SetPrevPoseOrigin  (cgame/cg_pose.h:591)
 
-void __cdecl CG_SetPrevPoseOrigin(cpose_t *param_1,vec3_t *param_2)
+void __cdecl CG_SetPrevPoseOrigin(cpose_t *pose,vec3_t *inOrigin)
 
 {
   _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *UNRECOVERED_JUMPTABLE;
   
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)inOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)inOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)inOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x250,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( inOrigin )[0] ) && !IS_NAN( ( inOrigin )[1] ) && !IS_NAN( ( inOrigin )[2] ) )"
                        ,"%s");
   }
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x252,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((param_1->prevOrigin).Set_prevOrigin == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
+  if ((pose->prevOrigin).Set_prevOrigin == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x253,
                        ASSERT_TYPE_ASSERT,"(pose->prevOrigin.Set_prevOrigin)","%s");
   }
   UNRECOVERED_JUMPTABLE =
-       ObfuscateSetFunctionPointer_prevOrigin((param_1->prevOrigin).Set_prevOrigin,param_1);
+       ObfuscateSetFunctionPointer_prevOrigin((pose->prevOrigin).Set_prevOrigin,pose);
                     /* WARNING: Could not recover jumptable at 0x00014041edd0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*UNRECOVERED_JUMPTABLE)(param_2,&(param_1->prevOrigin).prevOrigin);
+  (*UNRECOVERED_JUMPTABLE)(inOrigin,&(pose->prevOrigin).prevOrigin);
   return;
 }
 
@@ -1863,12 +1871,12 @@ void __cdecl CG_SetPrevPoseOrigin(cpose_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_PlayerCorpseMP_SetNextSnap_ShutdownCorpse(LocalClientNum_t param_1,centity_t *param_2)
+CG_PlayerCorpseMP_SetNextSnap_ShutdownCorpse(LocalClientNum_t localClientNum,centity_t *corpseEnt)
 
 {
   Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-ShutdownCorpse");
-  CG_SnapshotMP_ShutdownEntity(param_1,param_2);
-  param_2->flags = param_2->flags & 0xfffffffe;
+  CG_SnapshotMP_ShutdownEntity(localClientNum,corpseEnt);
+  corpseEnt->flags = corpseEnt->flags & 0xfffffffe;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1907,52 +1915,53 @@ CG_PlayerCorpseMP_SetNextSnap_ShutdownCorpse(LocalClientNum_t param_1,centity_t 
 
 void __cdecl
 CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
-          (LocalClientNum_t param_1,bool param_2,bool param_3,entityState_t **param_4,uint param_5,
-          short *param_6,entityState_t **param_7,uint *param_8)
+          (LocalClientNum_t localClientNum,bool demoJumpTime,bool enteringKillcam,
+          entityState_t **nextSnapCorpseEnts,uint nextSnapCorpseEntsCount,
+          short *clientCorpseStateOut,entityState_t **newCorpseEntsOut,uint *newCorpseEntsCountOut)
 
 {
   int *piVar1;
   CGCorpseInfoMP *pCVar2;
-  ushort uVar3;
-  CgEntitySystem *pCVar4;
-  entityState_t *peVar5;
-  undefined8 uVar6;
-  LerpEntityStateLoopFx LVar7;
-  EntityEvent EVar8;
-  centity_t *pcVar9;
+  ushort entityNum;
+  CgEntitySystem *pCVar3;
+  entityState_t *peVar4;
+  undefined8 uVar5;
+  LerpEntityStateLoopFx LVar6;
+  EntityEvent EVar7;
+  centity_t *pcVar8;
+  short sVar9;
   short sVar10;
   short sVar11;
-  short sVar12;
-  entityType_s eVar13;
-  GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar14;
-  undefined3 uVar15;
+  entityType_s eVar12;
+  GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar13;
+  undefined3 uVar14;
+  int iVar15;
   int iVar16;
-  int iVar17;
-  HudData HVar18;
-  EventSequence EVar19;
-  un_t uVar20;
-  uint uVar21;
-  dvar_t *pdVar22;
+  HudData HVar17;
+  EventSequence EVar18;
+  un_t uVar19;
+  uint uVar20;
+  dvar_t *pdVar21;
+  bool bVar22;
   bool bVar23;
-  bool bVar24;
-  uchar uVar25;
-  byte bVar26;
-  cgs_t *pcVar27;
-  uint uVar28;
+  uchar uVar24;
+  byte bVar25;
+  cgs_t *pcVar26;
+  uint uVar27;
   ulonglong local_58;
   
-  uVar21 = ComCharacterLimits::ms_gameData.m_characterCount;
-  if (param_4 == (entityState_t **)0x0) {
+  uVar20 = ComCharacterLimits::ms_gameData.m_characterCount;
+  if (nextSnapCorpseEnts == (entityState_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",699
                        ,ASSERT_TYPE_ASSERT,"(nextSnapCorpseEnts)","%s");
   }
-  if (param_6 == (short *)0x0) {
+  if (clientCorpseStateOut == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",700
                        ,ASSERT_TYPE_ASSERT,"(clientCorpseStateOut)","%s");
   }
-  if (param_7 == (entityState_t **)0x0) {
+  if (newCorpseEntsOut == (entityState_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x2bd,ASSERT_TYPE_ASSERT,"(newCorpseEntsOut)","%s");
@@ -1962,54 +1971,54 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  pcVar27 = CG_GetLocalClientStaticGlobals(param_1);
-  param_6[0] = 0;
-  param_6[1] = 0;
-  param_6[2] = 0;
-  param_6[3] = 0;
-  param_6[4] = 0;
-  param_6[5] = 0;
-  param_6[6] = 0;
-  param_6[7] = 0;
-  *param_8 = 0;
-  local_58 = (ulonglong)param_5;
-  if (param_5 != 0) {
+  pcVar26 = CG_GetLocalClientStaticGlobals(localClientNum);
+  clientCorpseStateOut[0] = 0;
+  clientCorpseStateOut[1] = 0;
+  clientCorpseStateOut[2] = 0;
+  clientCorpseStateOut[3] = 0;
+  clientCorpseStateOut[4] = 0;
+  clientCorpseStateOut[5] = 0;
+  clientCorpseStateOut[6] = 0;
+  clientCorpseStateOut[7] = 0;
+  *newCorpseEntsCountOut = 0;
+  local_58 = (ulonglong)nextSnapCorpseEntsCount;
+  if (nextSnapCorpseEntsCount != 0) {
     do {
-      if (*param_4 == (entityState_t *)0x0) {
+      if (*nextSnapCorpseEnts == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                            ,0x2c6,ASSERT_TYPE_ASSERT,"(nextSnapCorpseEnts[nextSnapId])","%s");
       }
-      uVar3 = (*param_4)->number;
-      bVar23 = CG_IsEntityHighLoD(param_1,uVar3);
-      bVar24 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-               ::TestFlagInternal(&(*param_4)->lerp,ACTIVE,0xc);
-      if (!bVar24) {
-        uVar28 = (int)(short)uVar3 - uVar21;
-        pCVar2 = pcVar27->corpseinfo + (int)uVar28;
+      entityNum = (*nextSnapCorpseEnts)->number;
+      bVar22 = CG_IsEntityHighLoD(localClientNum,entityNum);
+      bVar23 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+               ::TestFlagInternal(&(*nextSnapCorpseEnts)->lerp,ACTIVE,0xc);
+      if (!bVar23) {
+        uVar27 = (int)(short)entityNum - uVar20;
+        pCVar2 = pcVar26->corpseinfo + (int)uVar27;
         if (pCVar2 == (CGCorpseInfoMP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x2ab,ASSERT_TYPE_ASSERT,"(corpseInfo)","%s");
         }
-        if (*param_4 == (entityState_t *)0x0) {
+        if (*nextSnapCorpseEnts == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x2ac,ASSERT_TYPE_ASSERT,"(nextSnapCorpse)","%s");
         }
         if (pCVar2->flag == '\0') {
-          bVar24 = true;
-          bVar26 = 0;
+          bVar23 = true;
+          bVar25 = 0;
         }
         else {
-          uVar25 = truncate_cast<unsigned_char,unsigned_int>((*param_4)->eventParm2);
-          bVar24 = uVar25 != pCVar2->serverCorpseUseCount;
-          bVar26 = pCVar2->flag;
+          uVar24 = truncate_cast<unsigned_char,unsigned_int>((*nextSnapCorpseEnts)->eventParm2);
+          bVar23 = uVar24 != pCVar2->serverCorpseUseCount;
+          bVar25 = pCVar2->flag;
         }
-        if ((bVar26 & 1) == 0) {
-          if ((param_3) || (!bVar23)) {
+        if ((bVar25 & 1) == 0) {
+          if ((enteringKillcam) || (!bVar22)) {
             pCVar2->flag = '\b';
-            pdVar22 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
+            pdVar21 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
             if (DCONST_DVARBOOL_cg_clientCorpse_devVerbose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2017,12 +2026,12 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientCorpse_devVerbose);
-            if ((pdVar22->current).enabled != false) {
+            if ((pdVar21->current).enabled != false) {
               Com_Printf(0xe,"CG_SnapshotMP: ignoring new corpse at [%i] (%s)\n");
             }
           }
-          else if (((bVar26 & 8) == 0) || (bVar24)) {
-            if (7 < *param_8) {
+          else if (((bVar25 & 8) == 0) || (bVar23)) {
+            if (7 < *newCorpseEntsCountOut) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                  ,0x2ed,ASSERT_TYPE_ASSERT,
@@ -2030,18 +2039,18 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                  "newCorpseEntsCountOut doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)"
                                 );
             }
-            if (!bVar24) {
+            if (!bVar23) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                  ,0x2ee,ASSERT_TYPE_ASSERT,"(corpseIsNew)","%s");
             }
-            param_7[*param_8] = *param_4;
-            *param_8 = *param_8 + 1;
+            newCorpseEntsOut[*newCorpseEntsCountOut] = *nextSnapCorpseEnts;
+            *newCorpseEntsCountOut = *newCorpseEntsCountOut + 1;
           }
           else {
             CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>
                       ("CG_SnapshotMP: ignoring new corpse at [%i] (suppressed because it was low LoD/ new when entering killcam)\n"
-                       ,uVar3);
+                       ,entityNum);
           }
         }
         else {
@@ -2052,7 +2061,7 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -2060,15 +2069,15 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                                "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                               );
           }
-          pCVar4 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-          if (0x7ff < uVar3) {
+          pCVar3 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+          if (0x7ff < entityNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                ASSERT_TYPE_ASSERT,
@@ -2076,7 +2085,7 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          if (7 < uVar28) {
+          if (7 < uVar27) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x2f9,ASSERT_TYPE_ASSERT,
@@ -2084,16 +2093,17 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                "corpseindex doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)"
                               );
           }
-          if (bVar23) {
-            if ((param_2) || (bVar24)) {
-              if (param_3) {
-                param_6[(int)uVar28] = 3;
+          if (bVar22) {
+            if ((demoJumpTime) || (bVar23)) {
+              if (enteringKillcam) {
+                clientCorpseStateOut[(int)uVar27] = 3;
                 CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>
-                          ("CG_SnapshotMP: ignoring new corpse at [%i] (entering killcam)\n",uVar3);
+                          ("CG_SnapshotMP: ignoring new corpse at [%i] (entering killcam)\n",
+                           entityNum);
               }
               else {
-                param_6[(int)uVar28] = 1;
-                if (7 < *param_8) {
+                clientCorpseStateOut[(int)uVar27] = 1;
+                if (7 < *newCorpseEntsCountOut) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                      ,0x30c,ASSERT_TYPE_ASSERT,
@@ -2101,129 +2111,132 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
                                      "newCorpseEntsCountOut doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)"
                                     );
                 }
-                param_7[*param_8] = *param_4;
-                *param_8 = *param_8 + 1;
+                newCorpseEntsOut[*newCorpseEntsCountOut] = *nextSnapCorpseEnts;
+                *newCorpseEntsCountOut = *newCorpseEntsCountOut + 1;
               }
             }
             else if ((pCVar2->flag & 2) == 0) {
-              if (param_3) {
-                param_6[(int)uVar28] = 3;
+              if (enteringKillcam) {
+                clientCorpseStateOut[(int)uVar27] = 3;
                 CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>
                           ("CG_SnapshotMP: marking detached corpse for removal at [%i] (entering killcam)\n"
-                           ,uVar3);
+                           ,entityNum);
               }
             }
             else {
-              param_6[(int)uVar28] = 2;
-              peVar5 = *param_4;
-              sVar10 = peVar5->otherEntityNum;
-              sVar11 = peVar5->attackerEntityNum;
-              sVar12 = peVar5->groundEntityNum;
-              eVar13 = peVar5->eType;
-              uVar25 = peVar5->surfType;
-              bVar23 = peVar5->inAltWeaponMode;
-              GVar14.m_flags[0] = (peVar5->lerp).eFlags.m_flags[0];
-              pcVar9 = pCVar4->m_entities + (short)uVar3;
-              (pcVar9->nextState).number = peVar5->number;
-              (pcVar9->nextState).otherEntityNum = sVar10;
-              (pcVar9->nextState).attackerEntityNum = sVar11;
-              (pcVar9->nextState).groundEntityNum = sVar12;
-              pcVar9 = pCVar4->m_entities + (short)uVar3;
-              (pcVar9->nextState).eType = eVar13;
-              (pcVar9->nextState).surfType = uVar25;
-              (pcVar9->nextState).inAltWeaponMode = bVar23;
-              (pcVar9->nextState).lerp.eFlags =
+              clientCorpseStateOut[(int)uVar27] = 2;
+              peVar4 = *nextSnapCorpseEnts;
+              sVar9 = peVar4->otherEntityNum;
+              sVar10 = peVar4->attackerEntityNum;
+              sVar11 = peVar4->groundEntityNum;
+              eVar12 = peVar4->eType;
+              uVar24 = peVar4->surfType;
+              bVar22 = peVar4->inAltWeaponMode;
+              GVar13.m_flags[0] = (peVar4->lerp).eFlags.m_flags[0];
+              pcVar8 = pCVar3->m_entities + (short)entityNum;
+              (pcVar8->nextState).number = peVar4->number;
+              (pcVar8->nextState).otherEntityNum = sVar9;
+              (pcVar8->nextState).attackerEntityNum = sVar10;
+              (pcVar8->nextState).groundEntityNum = sVar11;
+              pcVar8 = pCVar3->m_entities + (short)entityNum;
+              (pcVar8->nextState).eType = eVar12;
+              (pcVar8->nextState).surfType = uVar24;
+              (pcVar8->nextState).inAltWeaponMode = bVar22;
+              (pcVar8->nextState).lerp.eFlags =
                    (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
-                    )GVar14.m_flags[0];
-              uVar15 = *(undefined3 *)&(peVar5->lerp).pos.field_0x1;
-              iVar16 = (peVar5->lerp).pos.trTime;
-              uVar6 = *(undefined8 *)&(peVar5->lerp).pos.trDuration;
-              pcVar9 = pCVar4->m_entities + (short)uVar3;
-              (pcVar9->nextState).lerp.pos.trType = (peVar5->lerp).pos.trType;
-              *(undefined3 *)&(pcVar9->nextState).lerp.pos.field_0x1 = uVar15;
-              (pcVar9->nextState).lerp.pos.trTime = iVar16;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.lerp.pos.trDuration = uVar6
-              ;
-              uVar6 = *(undefined8 *)&(peVar5->lerp).pos.trDelta;
+                    )GVar13.m_flags[0];
+              uVar14 = *(undefined3 *)&(peVar4->lerp).pos.field_0x1;
+              iVar15 = (peVar4->lerp).pos.trTime;
+              uVar5 = *(undefined8 *)&(peVar4->lerp).pos.trDuration;
+              pcVar8 = pCVar3->m_entities + (short)entityNum;
+              (pcVar8->nextState).lerp.pos.trType = (peVar4->lerp).pos.trType;
+              *(undefined3 *)&(pcVar8->nextState).lerp.pos.field_0x1 = uVar14;
+              (pcVar8->nextState).lerp.pos.trTime = iVar15;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.lerp.pos.trDuration =
+                   uVar5;
+              uVar5 = *(undefined8 *)&(peVar4->lerp).pos.trDelta;
               *(undefined8 *)
-               ((longlong)&pCVar4->m_entities[(short)uVar3].nextState.lerp.pos.trBase + 4) =
-                   *(undefined8 *)((longlong)&(peVar5->lerp).pos.trBase + 4);
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.lerp.pos.trDelta = uVar6;
-              uVar6 = *(undefined8 *)&(peVar5->lerp).apos.field_0x4;
+               ((longlong)&pCVar3->m_entities[(short)entityNum].nextState.lerp.pos.trBase + 4) =
+                   *(undefined8 *)((longlong)&(peVar4->lerp).pos.trBase + 4);
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.lerp.pos.trDelta =
+                   uVar5;
+              uVar5 = *(undefined8 *)&(peVar4->lerp).apos.field_0x4;
               *(undefined8 *)
-               ((longlong)&pCVar4->m_entities[(short)uVar3].nextState.lerp.pos.trDelta + 8) =
-                   *(undefined8 *)((longlong)&(peVar5->lerp).pos.trDelta + 8);
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.lerp.apos.field_0x4 = uVar6
-              ;
-              uVar6 = *(undefined8 *)&(peVar5->lerp).apos.field_0x14;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.lerp.apos.field_0xc =
-                   *(undefined8 *)&(peVar5->lerp).apos.field_0xc;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.lerp.apos.field_0x14 =
-                   uVar6;
-              LVar7 = (peVar5->lerp).u.loopFx;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.lerp.apos.field_0x1c =
-                   *(undefined8 *)&(peVar5->lerp).apos.field_0x1c;
-              pCVar4->m_entities[(short)uVar3].nextState.lerp.u.loopFx = LVar7;
-              uVar6 = *(undefined8 *)((longlong)&(peVar5->lerp).u + 0x10);
-              *(undefined8 *)((longlong)&pCVar4->m_entities[(short)uVar3].nextState.lerp.u + 8) =
-                   *(undefined8 *)((longlong)&(peVar5->lerp).u + 8);
-              *(undefined8 *)((longlong)&pCVar4->m_entities[(short)uVar3].nextState.lerp.u + 0x10) =
-                   uVar6;
-              uVar6 = *(undefined8 *)((longlong)&(peVar5->lerp).u + 0x20);
-              *(undefined8 *)((longlong)&pCVar4->m_entities[(short)uVar3].nextState.lerp.u + 0x18) =
-                   *(undefined8 *)((longlong)&(peVar5->lerp).u + 0x18);
-              *(undefined8 *)((longlong)&pCVar4->m_entities[(short)uVar3].nextState.lerp.u + 0x20) =
-                   uVar6;
-              iVar16 = peVar5->time2;
-              iVar17 = peVar5->loopSound;
-              *(undefined8 *)((longlong)&pCVar4->m_entities[(short)uVar3].nextState.staticState + 4)
-                   = *(undefined8 *)((longlong)&peVar5->staticState + 4);
-              pCVar4->m_entities[(short)uVar3].nextState.time2 = iVar16;
-              pCVar4->m_entities[(short)uVar3].nextState.loopSound = iVar17;
-              HVar18 = peVar5->hudData;
-              EVar19 = peVar5->eventSequence;
-              uVar28 = peVar5->eventParm;
-              pCVar4->m_entities[(short)uVar3].nextState.clientNum = peVar5->clientNum;
-              pCVar4->m_entities[(short)uVar3].nextState.hudData = HVar18;
-              pCVar4->m_entities[(short)uVar3].nextState.eventSequence = EVar19;
-              pCVar4->m_entities[(short)uVar3].nextState.eventParm = uVar28;
-              EVar8 = peVar5->events[1];
-              pCVar4->m_entities[(short)uVar3].nextState.events[0] = peVar5->events[0];
-              pCVar4->m_entities[(short)uVar3].nextState.events[1] = EVar8;
-              EVar8 = peVar5->events[3];
-              pCVar4->m_entities[(short)uVar3].nextState.events[2] = peVar5->events[2];
-              pCVar4->m_entities[(short)uVar3].nextState.events[3] = EVar8;
-              uVar28 = peVar5->eventParm2;
-              uVar20 = peVar5->un;
-              iVar16 = (peVar5->animInfo).animTime;
-              pCVar4->m_entities[(short)uVar3].nextState.index = peVar5->index;
-              pCVar4->m_entities[(short)uVar3].nextState.eventParm2 = uVar28;
-              pCVar4->m_entities[(short)uVar3].nextState.un = uVar20;
-              pCVar4->m_entities[(short)uVar3].nextState.animInfo.animTime = iVar16;
-              uVar6 = *(undefined8 *)&peVar5->partBits;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.animInfo.field1_0x4 =
-                   *(undefined8 *)&(peVar5->animInfo).field1_0x4;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.partBits = uVar6;
-              uVar6 = *(undefined8 *)&(peVar5->partBits).field_0x10;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.partBits.field_0x8 =
-                   *(undefined8 *)&(peVar5->partBits).field_0x8;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.partBits.field_0x10 = uVar6
-              ;
-              uVar6 = *(undefined8 *)&(peVar5->partBits).field_0x18;
-              piVar1 = &pCVar4->m_entities[(short)uVar3].flags;
+               ((longlong)&pCVar3->m_entities[(short)entityNum].nextState.lerp.pos.trDelta + 8) =
+                   *(undefined8 *)((longlong)&(peVar4->lerp).pos.trDelta + 8);
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.lerp.apos.field_0x4 =
+                   uVar5;
+              uVar5 = *(undefined8 *)&(peVar4->lerp).apos.field_0x14;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.lerp.apos.field_0xc =
+                   *(undefined8 *)&(peVar4->lerp).apos.field_0xc;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.lerp.apos.field_0x14 =
+                   uVar5;
+              LVar6 = (peVar4->lerp).u.loopFx;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.lerp.apos.field_0x1c =
+                   *(undefined8 *)&(peVar4->lerp).apos.field_0x1c;
+              pCVar3->m_entities[(short)entityNum].nextState.lerp.u.loopFx = LVar6;
+              uVar5 = *(undefined8 *)((longlong)&(peVar4->lerp).u + 0x10);
+              *(undefined8 *)((longlong)&pCVar3->m_entities[(short)entityNum].nextState.lerp.u + 8)
+                   = *(undefined8 *)((longlong)&(peVar4->lerp).u + 8);
+              *(undefined8 *)
+               ((longlong)&pCVar3->m_entities[(short)entityNum].nextState.lerp.u + 0x10) = uVar5;
+              uVar5 = *(undefined8 *)((longlong)&(peVar4->lerp).u + 0x20);
+              *(undefined8 *)
+               ((longlong)&pCVar3->m_entities[(short)entityNum].nextState.lerp.u + 0x18) =
+                   *(undefined8 *)((longlong)&(peVar4->lerp).u + 0x18);
+              *(undefined8 *)
+               ((longlong)&pCVar3->m_entities[(short)entityNum].nextState.lerp.u + 0x20) = uVar5;
+              iVar15 = peVar4->time2;
+              iVar16 = peVar4->loopSound;
+              *(undefined8 *)
+               ((longlong)&pCVar3->m_entities[(short)entityNum].nextState.staticState + 4) =
+                   *(undefined8 *)((longlong)&peVar4->staticState + 4);
+              pCVar3->m_entities[(short)entityNum].nextState.time2 = iVar15;
+              pCVar3->m_entities[(short)entityNum].nextState.loopSound = iVar16;
+              HVar17 = peVar4->hudData;
+              EVar18 = peVar4->eventSequence;
+              uVar27 = peVar4->eventParm;
+              pCVar3->m_entities[(short)entityNum].nextState.clientNum = peVar4->clientNum;
+              pCVar3->m_entities[(short)entityNum].nextState.hudData = HVar17;
+              pCVar3->m_entities[(short)entityNum].nextState.eventSequence = EVar18;
+              pCVar3->m_entities[(short)entityNum].nextState.eventParm = uVar27;
+              EVar7 = peVar4->events[1];
+              pCVar3->m_entities[(short)entityNum].nextState.events[0] = peVar4->events[0];
+              pCVar3->m_entities[(short)entityNum].nextState.events[1] = EVar7;
+              EVar7 = peVar4->events[3];
+              pCVar3->m_entities[(short)entityNum].nextState.events[2] = peVar4->events[2];
+              pCVar3->m_entities[(short)entityNum].nextState.events[3] = EVar7;
+              uVar27 = peVar4->eventParm2;
+              uVar19 = peVar4->un;
+              iVar15 = (peVar4->animInfo).animTime;
+              pCVar3->m_entities[(short)entityNum].nextState.index = peVar4->index;
+              pCVar3->m_entities[(short)entityNum].nextState.eventParm2 = uVar27;
+              pCVar3->m_entities[(short)entityNum].nextState.un = uVar19;
+              pCVar3->m_entities[(short)entityNum].nextState.animInfo.animTime = iVar15;
+              uVar5 = *(undefined8 *)&peVar4->partBits;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.animInfo.field1_0x4 =
+                   *(undefined8 *)&(peVar4->animInfo).field1_0x4;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.partBits = uVar5;
+              uVar5 = *(undefined8 *)&(peVar4->partBits).field_0x10;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.partBits.field_0x8 =
+                   *(undefined8 *)&(peVar4->partBits).field_0x8;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.partBits.field_0x10 =
+                   uVar5;
+              uVar5 = *(undefined8 *)&(peVar4->partBits).field_0x18;
+              piVar1 = &pCVar3->m_entities[(short)entityNum].flags;
               *piVar1 = *piVar1 | 1;
-              *(undefined8 *)&pCVar4->m_entities[(short)uVar3].nextState.partBits.field_0x18 = uVar6
-              ;
+              *(undefined8 *)&pCVar3->m_entities[(short)entityNum].nextState.partBits.field_0x18 =
+                   uVar5;
             }
           }
           else {
-            param_6[(int)uVar28] = 3;
+            clientCorpseStateOut[(int)uVar27] = 3;
             CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>
-                      ("CG_SnapshotMP: ignoring corpse at [%i] (low LoD)\n",uVar3);
+                      ("CG_SnapshotMP: ignoring corpse at [%i] (low LoD)\n",entityNum);
           }
         }
       }
-      param_4 = param_4 + 1;
+      nextSnapCorpseEnts = nextSnapCorpseEnts + 1;
       local_58 = local_58 - 1;
     } while (local_58 != 0);
   }
@@ -2270,42 +2283,43 @@ CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
 
 void __cdecl
 CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
-          (LocalClientNum_t param_1,bool param_2,bool param_3,bool param_4,short *param_5,
-          entityState_t **param_6,uint param_7,bool *param_8,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_9,uint *param_10)
+          (LocalClientNum_t localClientNum,bool demoJumpTime,bool detachableCorpsesEnabled,
+          bool enteringKillCam,short *clientCorpseState,entityState_t **newCorpseEnts,
+          uint newCorpseEntsCount,bool *corpseWasShutdownOut,
+          CG_PlayerCorpseMP_SortableCorpseInfo *sortableCorpsesOut,uint *sortableCorpsesCountOut)
 
 {
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar1;
-  centity_t *pcVar2;
-  int iVar3;
+  centity_t *cent;
+  int iVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  dvar_t *pdVar6;
-  short sVar7;
-  cg_t *pcVar8;
-  cgs_t *pcVar9;
-  int iVar10;
-  uchar *puVar11;
-  uint uVar12;
+  dvar_t *pdVar5;
+  short sVar6;
+  cg_t *pcVar7;
+  cgs_t *pcVar8;
+  int iVar9;
+  uchar *puVar10;
+  uint uVar11;
   
   Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-GatherSortableCorpses");
-  uVar12 = ComCharacterLimits::ms_gameData.m_characterCount;
-  if (param_5 == (short *)0x0) {
+  uVar11 = ComCharacterLimits::ms_gameData.m_characterCount;
+  if (clientCorpseState == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x327,ASSERT_TYPE_ASSERT,"(clientCorpseState)","%s");
   }
-  if (param_6 == (entityState_t **)0x0) {
+  if (newCorpseEnts == (entityState_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x328,ASSERT_TYPE_ASSERT,"(newCorpseEnts)","%s");
   }
-  if (param_8 == (bool *)0x0) {
+  if (corpseWasShutdownOut == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x329,ASSERT_TYPE_ASSERT,"(corpseWasShutdownOut)","%s");
   }
-  if (param_9 == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) {
+  if (sortableCorpsesOut == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x32a,ASSERT_TYPE_ASSERT,"(sortableCorpsesOut)","%s");
@@ -2315,29 +2329,29 @@ CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x98,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar8 == (cg_t *)0x0) {
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x32e,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pcVar9 = CG_GetLocalClientStaticGlobals(param_1);
-  param_8[0] = false;
-  param_8[1] = false;
-  param_8[2] = false;
-  param_8[3] = false;
-  param_8[4] = false;
-  param_8[5] = false;
-  param_8[6] = false;
-  param_8[7] = false;
-  *param_10 = 0;
-  if (((!param_3) || (param_2)) || (bVar5 = false, param_4)) {
-    bVar5 = true;
+  pcVar8 = CG_GetLocalClientStaticGlobals(localClientNum);
+  corpseWasShutdownOut[0] = false;
+  corpseWasShutdownOut[1] = false;
+  corpseWasShutdownOut[2] = false;
+  corpseWasShutdownOut[3] = false;
+  corpseWasShutdownOut[4] = false;
+  corpseWasShutdownOut[5] = false;
+  corpseWasShutdownOut[6] = false;
+  corpseWasShutdownOut[7] = false;
+  *sortableCorpsesCountOut = 0;
+  if (((!detachableCorpsesEnabled) || (demoJumpTime)) || (bVar4 = false, enteringKillCam)) {
+    bVar4 = true;
   }
-  puVar11 = &pcVar9->corpseinfo[0].flag;
-  iVar10 = -uVar12;
+  puVar10 = &pcVar8->corpseinfo[0].flag;
+  iVar9 = -uVar11;
   do {
-    if ((*puVar11 & 1) != 0) {
+    if ((*puVar10 & 1) != 0) {
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -2345,50 +2359,50 @@ CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < uVar12) {
+      if (0x7ff < uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (int)uVar12;
-      if (pcVar2 == (centity_t *)0x0) {
+      cent = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + (int)uVar11;
+      if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                            ,0x340,ASSERT_TYPE_ASSERT,"(cent)","%s");
       }
-      if ((bVar5) || (((pcVar2->prevState).u.player.playerFlags & 0x400U) == 0)) {
-        bVar4 = true;
+      if ((bVar4) || (((cent->prevState).u.player.playerFlags & 0x400U) == 0)) {
+        bVar3 = true;
       }
       else {
-        bVar4 = false;
+        bVar3 = false;
       }
-      iVar3 = *(int *)(puVar11 + -0x39c4);
-      if ((iVar3 == 0) || ((bVar4 && (*param_5 != 2)))) {
+      iVar2 = *(int *)(puVar10 + -0x39c4);
+      if ((iVar2 == 0) || ((bVar3 && (*clientCorpseState != 2)))) {
         Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-ShutdownCorpse");
-        CG_SnapshotMP_ShutdownEntity(param_1,pcVar2);
-        pcVar2->flags = pcVar2->flags & 0xfffffffe;
+        CG_SnapshotMP_ShutdownEntity(localClientNum,cent);
+        cent->flags = cent->flags & 0xfffffffe;
         Sys_ProfEndNamedEvent();
-        *param_8 = true;
-        if ((iVar3 == 0) || (*param_5 == 3)) {
-          *puVar11 = 8;
+        *corpseWasShutdownOut = true;
+        if ((iVar2 == 0) || (*clientCorpseState == 3)) {
+          *puVar10 = 8;
         }
-        pdVar6 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
+        pdVar5 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
         if (DCONST_DVARBOOL_cg_clientCorpse_devVerbose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2396,13 +2410,13 @@ CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientCorpse_devVerbose);
-        if ((pdVar6->current).enabled != false) {
+        if ((pdVar5->current).enabled != false) {
           Com_Printf(0xe,"CG_SnapshotMP: shutdown corpse at entity number [%i] (no longer valid)\n")
           ;
         }
       }
       else {
-        if (0xf < *param_10) {
+        if (0xf < *sortableCorpsesCountOut) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x352,ASSERT_TYPE_ASSERT,
@@ -2411,24 +2425,24 @@ CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
                              "sortableCorpsesCountOut doesn\'t index MAX_SORTABLE_CORPSES_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        pCVar1 = param_9 + *param_10;
-        *param_10 = *param_10 + 1;
-        pCVar1->entityState = &pcVar2->nextState;
-        sVar7 = truncate_cast<short,unsigned_int>(iVar10 + uVar12);
-        pCVar1->index = sVar7;
+        pCVar1 = sortableCorpsesOut + *sortableCorpsesCountOut;
+        *sortableCorpsesCountOut = *sortableCorpsesCountOut + 1;
+        pCVar1->entityState = &cent->nextState;
+        sVar6 = truncate_cast<short,unsigned_int>(iVar9 + uVar11);
+        pCVar1->index = sVar6;
         pCVar1->isNewNextSnap = false;
-        pCVar1->time = *(uint *)(puVar11 + 4);
+        pCVar1->time = *(uint *)(puVar10 + 4);
       }
     }
-    uVar12 = uVar12 + 1;
-    param_8 = param_8 + 1;
-    param_5 = param_5 + 1;
-    puVar11 = puVar11 + 0x6918;
-    if (7 < iVar10 + uVar12) {
-      uVar12 = 0;
-      if (param_7 != 0) {
+    uVar11 = uVar11 + 1;
+    corpseWasShutdownOut = corpseWasShutdownOut + 1;
+    clientCorpseState = clientCorpseState + 1;
+    puVar10 = puVar10 + 0x6918;
+    if (7 < iVar9 + uVar11) {
+      uVar11 = 0;
+      if (newCorpseEntsCount != 0) {
         do {
-          if (0xf < *param_10) {
+          if (0xf < *sortableCorpsesCountOut) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x35e,ASSERT_TYPE_ASSERT,
@@ -2437,21 +2451,21 @@ CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
                                "sortableCorpsesCountOut doesn\'t index MAX_SORTABLE_CORPSES_COUNT\n\t%i not in [0, %i)"
                               );
           }
-          pCVar1 = param_9 + *param_10;
-          *param_10 = *param_10 + 1;
-          pCVar1->entityState = *param_6;
-          if ((0x7fffffff < uVar12) || (0xffff < uVar12 + 0x8000)) {
+          pCVar1 = sortableCorpsesOut + *sortableCorpsesCountOut;
+          *sortableCorpsesCountOut = *sortableCorpsesCountOut + 1;
+          pCVar1->entityState = *newCorpseEnts;
+          if ((0x7fffffff < uVar11) || (0xffff < uVar11 + 0x8000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          pCVar1->index = (short)uVar12;
+          pCVar1->index = (short)uVar11;
           pCVar1->isNewNextSnap = true;
-          pCVar1->time = pcVar8->time - (pcVar8->predictedPlayerState).deltaTime;
-          uVar12 = uVar12 + 1;
-          param_6 = param_6 + 1;
-        } while (uVar12 < param_7);
+          pCVar1->time = pcVar7->time - (pcVar7->predictedPlayerState).deltaTime;
+          uVar11 = uVar11 + 1;
+          newCorpseEnts = newCorpseEnts + 1;
+        } while (uVar11 < newCorpseEntsCount);
       }
       Sys_ProfEndNamedEvent();
       return;
@@ -2498,8 +2512,8 @@ CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
 
 void __cdecl
 CG_PlayerCorpseMP_SetNextSnap_SortCorpses
-          (LocalClientNum_t param_1,entityState_t **param_2,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_3,uint param_4)
+          (LocalClientNum_t localClientNum,entityState_t **newCorpseEnts,
+          CG_PlayerCorpseMP_SortableCorpseInfo *sortableCorpses,uint sortableCorpsesCount)
 
 {
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar1;
@@ -2522,18 +2536,18 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
   PlayerCorpseMPViewZone PVar18;
   bool bVar19;
   cg_t *pcVar20;
-  cpose_t *pcVar21;
-  longlong lVar22;
-  bool *pbVar23;
-  LocalClientNum_t LVar24;
-  ulonglong uVar25;
-  trajectory_t_secure *ptVar26;
-  vec3_t **ppvVar27;
-  vec3_t *pvVar28;
-  ulonglong uVar29;
-  CG_PlayerCorpseMP_SortableCorpseInfo *pCVar30;
-  uint uVar31;
-  CG_PlayerCorpseMP_SortableCorpseInfo *pCVar32;
+  cpose_t *pose;
+  longlong lVar21;
+  bool *pbVar22;
+  LocalClientNum_t LVar23;
+  ulonglong uVar24;
+  trajectory_t_secure *ptVar25;
+  vec3_t **ppvVar26;
+  vec3_t *pvVar27;
+  ulonglong uVar28;
+  CG_PlayerCorpseMP_SortableCorpseInfo *pCVar29;
+  uint uVar30;
+  CG_PlayerCorpseMP_SortableCorpseInfo *pCVar31;
   undefined1 auStackY_108 [32];
   vec3_t local_c0;
   CG_PlayerCorpseMP_SortableCorpse_LessThanFunc local_b0;
@@ -2553,18 +2567,18 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
   
   local_60 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  uVar29 = (ulonglong)param_4;
-  local_94 = param_4;
-  local_88 = param_2;
-  local_78 = param_3;
+  uVar28 = (ulonglong)sortableCorpsesCount;
+  local_94 = sortableCorpsesCount;
+  local_88 = newCorpseEnts;
+  local_78 = sortableCorpses;
   Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-SortCorpses");
-  if (param_3 == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) {
+  if (sortableCorpses == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x3a7,ASSERT_TYPE_ASSERT,"(sortableCorpses)","%s");
   }
-  if (2 < param_4) {
-    pcVar20 = CG_GetLocalClientGlobals(param_1);
+  if (2 < sortableCorpsesCount) {
+    pcVar20 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar20 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
@@ -2576,8 +2590,8 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
     local_58[0]._0_4_ = *(undefined4 *)&(pcVar20->refdef).view.axis;
     local_58[0]._4_4_ = *(float *)((longlong)&(pcVar20->refdef).view.axis + 4);
     local_58[0]._8_4_ = *(float *)((longlong)&(pcVar20->refdef).view.axis + 8);
-    pCVar32 = (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0;
-    pCVar30 = (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0;
+    pCVar31 = (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0;
+    pCVar29 = (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0;
     if (DCONST_DVARINT_cg_corpseFreshTimeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2586,39 +2600,39 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_corpseFreshTimeout);
     local_9c = (pdVar17->current).integer;
     local_a0 = pcVar20->time - (pcVar20->predictedPlayerState).deltaTime;
-    if (param_4 != 0) {
-      uVar25 = (ulonglong)(int)param_1;
-      pbVar23 = &param_3->isNewNextSnap;
-      local_90 = uVar29;
-      local_80 = uVar25;
+    if (sortableCorpsesCount != 0) {
+      uVar24 = (ulonglong)(int)localClientNum;
+      pbVar22 = &sortableCorpses->isNewNextSnap;
+      local_90 = uVar28;
+      local_80 = uVar24;
       do {
-        if (*pbVar23 == false) {
-          pcVar21 = CG_GetPoseExtended((LocalClientNum_t)uVar25,
-                                       (int)((CG_PlayerCorpseMP_SortableCorpseInfo *)(pbVar23 + -10)
-                                            )->entityState->number,0);
-          CG_GetPoseOrigin(pcVar21,&local_c0);
-          LVar24 = (LocalClientNum_t)uVar25;
+        if (*pbVar22 == false) {
+          pose = CG_GetPoseExtended((LocalClientNum_t)uVar24,
+                                    (int)((CG_PlayerCorpseMP_SortableCorpseInfo *)(pbVar22 + -10))->
+                                         entityState->number,0);
+          CG_GetPoseOrigin(pose,&local_c0);
+          LVar23 = (LocalClientNum_t)uVar24;
         }
         else {
-          peVar4 = local_88[*(short *)(pbVar23 + -2)];
-          ptVar26 = &(peVar4->lerp).pos;
-          if (ptVar26 == (trajectory_t_secure *)0x0) {
+          peVar4 = local_88[*(short *)(pbVar22 + -2)];
+          ptVar25 = &(peVar4->lerp).pos;
+          if (ptVar25 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",
                                0x6b,ASSERT_TYPE_ASSERT,"(traj)","%s");
           }
-          LVar24 = param_1;
-          if (*(int *)ptVar26 == 4) {
+          LVar23 = localClientNum;
+          if (*(int *)ptVar25 == 4) {
             local_a8 = &local_c0;
-            uVar31 = *(uint *)&(peVar4->lerp).pos.trBase;
+            uVar30 = *(uint *)&(peVar4->lerp).pos.trBase;
             uVar2 = *(uint *)((longlong)&(peVar4->lerp).pos.trBase + 4);
             local_c0.v[2] = (float)((uint)(peVar4->lerp).pos.trBase.v[2] ^ uVar2 ^ s_trbase_aab_Z);
-            local_c0.v[1] = (float)(uVar2 ^ uVar31 ^ s_trbase_aab_Y);
-            local_c0.v[0] = (float)(~s_trbase_aab_X ^ uVar31);
-            ppvVar27 = &local_a8;
-            for (lVar22 = 8; lVar22 != 0; lVar22 = lVar22 + -1) {
-              *(undefined1 *)ppvVar27 = 0;
-              ppvVar27 = (vec3_t **)((longlong)ppvVar27 + 1);
+            local_c0.v[1] = (float)(uVar2 ^ uVar30 ^ s_trbase_aab_Y);
+            local_c0.v[0] = (float)(~s_trbase_aab_X ^ uVar30);
+            ppvVar26 = &local_a8;
+            for (lVar21 = 8; lVar21 != 0; lVar21 = lVar21 + -1) {
+              *(undefined1 *)ppvVar26 = 0;
+              ppvVar26 = (vec3_t **)((longlong)ppvVar26 + 1);
             }
             local_a8 = (vec3_t *)CONCAT44(local_a8._4_4_,local_c0.v[0]);
             if (((((uint)local_c0.v[0] & 0x7f800000) == 0x7f800000) ||
@@ -2640,14 +2654,14 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
           }
         }
         PVar18 = BG_PlayerCorpseMP_CalculateCorpseZone
-                           (&local_70,local_58,&local_c0,(float *)(pbVar23 + 10));
-        pbVar23[8] = (bool)PVar18;
-        pCVar1 = (CG_PlayerCorpseMP_SortableCorpseInfo *)(pbVar23 + -10);
-        if (*pbVar23 == false) {
-          uVar31 = (uint)pCVar1->entityState->number;
+                           (&local_70,local_58,&local_c0,(float *)(pbVar22 + 10));
+        pbVar22[8] = (bool)PVar18;
+        pCVar1 = (CG_PlayerCorpseMP_SortableCorpseInfo *)(pbVar22 + -10);
+        if (*pbVar22 == false) {
+          uVar30 = (uint)pCVar1->entityState->number;
         }
         else {
-          uVar31 = pCVar1->entityState->clientNum;
+          uVar30 = pCVar1->entityState->clientNum;
         }
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2656,7 +2670,7 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= LVar24) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= LVar23) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -2664,150 +2678,151 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)LVar24] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)LVar23] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar31) {
+        if (0x7ff < uVar30) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        if ((pbVar23[8] == true) ||
-           (CgEntitySystem::ms_entitySystemArray[local_80]->m_entities[(int)uVar31].pose.cullIn !=
+        if ((pbVar22[8] == true) ||
+           (CgEntitySystem::ms_entitySystemArray[local_80]->m_entities[(int)uVar30].pose.cullIn !=
             '\0')) {
           bVar19 = true;
         }
         else {
           bVar19 = false;
         }
-        pbVar23[6] = bVar19;
-        iVar3 = *(int *)(pbVar23 + 2);
-        pbVar23[7] = local_a0 - iVar3 <= local_9c;
+        pbVar22[6] = bVar19;
+        iVar3 = *(int *)(pbVar22 + 2);
+        pbVar22[7] = local_a0 - iVar3 <= local_9c;
         if ((pCVar1->entityState->clientNum == local_98) &&
-           (((pCVar30 == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0 || (pCVar30->time < iVar3)) ||
-            ((pCVar30->time == iVar3 && (*(float *)(pbVar23 + 10) < pCVar30->distSquared)))))) {
-          pCVar30 = pCVar1;
+           (((pCVar29 == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0 || (pCVar29->time < iVar3)) ||
+            ((pCVar29->time == iVar3 && (*(float *)(pbVar22 + 10) < pCVar29->distSquared)))))) {
+          pCVar29 = pCVar1;
         }
         if ((pCVar1->entityState->attackerEntityNum == local_98) &&
-           (((pCVar32 == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0 || (pCVar32->time < iVar3)) ||
-            ((pCVar32->time == iVar3 && (*(float *)(pbVar23 + 10) < pCVar32->distSquared)))))) {
-          pCVar32 = pCVar1;
+           (((pCVar31 == (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0 || (pCVar31->time < iVar3)) ||
+            ((pCVar31->time == iVar3 && (*(float *)(pbVar22 + 10) < pCVar31->distSquared)))))) {
+          pCVar31 = pCVar1;
         }
-        pbVar23 = pbVar23 + 0x18;
+        pbVar22 = pbVar22 + 0x18;
         local_90 = local_90 - 1;
-        uVar25 = (ulonglong)param_1;
+        uVar24 = (ulonglong)localClientNum;
       } while (local_90 != 0);
-      uVar29 = (ulonglong)local_94;
+      uVar28 = (ulonglong)local_94;
       local_90 = 0;
-      param_3 = local_78;
+      sortableCorpses = local_78;
     }
-    uVar31 = 0;
-    if (pCVar32 != (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) {
-      if (param_3 != pCVar32) {
-        peVar4 = param_3->entityState;
-        sVar8 = param_3->index;
-        bVar9 = param_3->isNewNextSnap;
-        uVar10 = param_3->field_0xb;
-        iVar11 = param_3->time;
-        bVar12 = param_3->visible;
-        bVar13 = param_3->fresh;
-        PVar14 = param_3->zone;
-        uVar15 = param_3->field_0x13;
-        fVar16 = param_3->distSquared;
-        sVar5 = pCVar32->index;
-        bVar19 = pCVar32->isNewNextSnap;
-        uVar6 = pCVar32->field_0xb;
-        iVar3 = pCVar32->time;
-        param_3->entityState = pCVar32->entityState;
-        param_3->index = sVar5;
-        param_3->isNewNextSnap = bVar19;
-        param_3->field_0xb = uVar6;
-        param_3->time = iVar3;
-        bVar19 = pCVar32->fresh;
-        PVar18 = pCVar32->zone;
-        uVar6 = pCVar32->field_0x13;
-        fVar7 = pCVar32->distSquared;
-        param_3->visible = pCVar32->visible;
-        param_3->fresh = bVar19;
-        param_3->zone = PVar18;
-        param_3->field_0x13 = uVar6;
-        param_3->distSquared = fVar7;
-        pCVar32->entityState = peVar4;
-        pCVar32->index = sVar8;
-        pCVar32->isNewNextSnap = bVar9;
-        pCVar32->field_0xb = uVar10;
-        pCVar32->time = iVar11;
-        pCVar32->visible = bVar12;
-        pCVar32->fresh = bVar13;
-        pCVar32->zone = PVar14;
-        pCVar32->field_0x13 = uVar15;
-        pCVar32->distSquared = fVar16;
+    uVar30 = 0;
+    if (pCVar31 != (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) {
+      if (sortableCorpses != pCVar31) {
+        peVar4 = sortableCorpses->entityState;
+        sVar8 = sortableCorpses->index;
+        bVar9 = sortableCorpses->isNewNextSnap;
+        uVar10 = sortableCorpses->field_0xb;
+        iVar11 = sortableCorpses->time;
+        bVar12 = sortableCorpses->visible;
+        bVar13 = sortableCorpses->fresh;
+        PVar14 = sortableCorpses->zone;
+        uVar15 = sortableCorpses->field_0x13;
+        fVar16 = sortableCorpses->distSquared;
+        sVar5 = pCVar31->index;
+        bVar19 = pCVar31->isNewNextSnap;
+        uVar6 = pCVar31->field_0xb;
+        iVar3 = pCVar31->time;
+        sortableCorpses->entityState = pCVar31->entityState;
+        sortableCorpses->index = sVar5;
+        sortableCorpses->isNewNextSnap = bVar19;
+        sortableCorpses->field_0xb = uVar6;
+        sortableCorpses->time = iVar3;
+        bVar19 = pCVar31->fresh;
+        PVar18 = pCVar31->zone;
+        uVar6 = pCVar31->field_0x13;
+        fVar7 = pCVar31->distSquared;
+        sortableCorpses->visible = pCVar31->visible;
+        sortableCorpses->fresh = bVar19;
+        sortableCorpses->zone = PVar18;
+        sortableCorpses->field_0x13 = uVar6;
+        sortableCorpses->distSquared = fVar7;
+        pCVar31->entityState = peVar4;
+        pCVar31->index = sVar8;
+        pCVar31->isNewNextSnap = bVar9;
+        pCVar31->field_0xb = uVar10;
+        pCVar31->time = iVar11;
+        pCVar31->visible = bVar12;
+        pCVar31->fresh = bVar13;
+        pCVar31->zone = PVar14;
+        pCVar31->field_0x13 = uVar15;
+        pCVar31->distSquared = fVar16;
       }
-      uVar31 = 1;
+      uVar30 = 1;
     }
-    if ((pCVar30 != (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) && (pCVar32 != pCVar30)) {
-      pCVar32 = param_3 + uVar31;
-      if (pCVar32 != pCVar30) {
-        peVar4 = pCVar32->entityState;
-        sVar8 = pCVar32->index;
-        bVar9 = pCVar32->isNewNextSnap;
-        uVar10 = pCVar32->field_0xb;
-        iVar11 = pCVar32->time;
-        bVar12 = pCVar32->visible;
-        bVar13 = pCVar32->fresh;
-        PVar14 = pCVar32->zone;
-        uVar15 = pCVar32->field_0x13;
-        fVar16 = pCVar32->distSquared;
-        sVar5 = pCVar30->index;
-        bVar19 = pCVar30->isNewNextSnap;
-        uVar6 = pCVar30->field_0xb;
-        iVar3 = pCVar30->time;
-        pCVar32->entityState = pCVar30->entityState;
-        pCVar32->index = sVar5;
-        pCVar32->isNewNextSnap = bVar19;
-        pCVar32->field_0xb = uVar6;
-        pCVar32->time = iVar3;
-        bVar19 = pCVar30->fresh;
-        PVar18 = pCVar30->zone;
-        uVar6 = pCVar30->field_0x13;
-        fVar7 = pCVar30->distSquared;
-        pCVar32->visible = pCVar30->visible;
-        pCVar32->fresh = bVar19;
-        pCVar32->zone = PVar18;
-        pCVar32->field_0x13 = uVar6;
-        pCVar32->distSquared = fVar7;
-        pCVar30->entityState = peVar4;
-        pCVar30->index = sVar8;
-        pCVar30->isNewNextSnap = bVar9;
-        pCVar30->field_0xb = uVar10;
-        pCVar30->time = iVar11;
-        pCVar30->visible = bVar12;
-        pCVar30->fresh = bVar13;
-        pCVar30->zone = PVar14;
-        pCVar30->field_0x13 = uVar15;
-        pCVar30->distSquared = fVar16;
+    if ((pCVar29 != (CG_PlayerCorpseMP_SortableCorpseInfo *)0x0) && (pCVar31 != pCVar29)) {
+      pCVar31 = sortableCorpses + uVar30;
+      if (pCVar31 != pCVar29) {
+        peVar4 = pCVar31->entityState;
+        sVar8 = pCVar31->index;
+        bVar9 = pCVar31->isNewNextSnap;
+        uVar10 = pCVar31->field_0xb;
+        iVar11 = pCVar31->time;
+        bVar12 = pCVar31->visible;
+        bVar13 = pCVar31->fresh;
+        PVar14 = pCVar31->zone;
+        uVar15 = pCVar31->field_0x13;
+        fVar16 = pCVar31->distSquared;
+        sVar5 = pCVar29->index;
+        bVar19 = pCVar29->isNewNextSnap;
+        uVar6 = pCVar29->field_0xb;
+        iVar3 = pCVar29->time;
+        pCVar31->entityState = pCVar29->entityState;
+        pCVar31->index = sVar5;
+        pCVar31->isNewNextSnap = bVar19;
+        pCVar31->field_0xb = uVar6;
+        pCVar31->time = iVar3;
+        bVar19 = pCVar29->fresh;
+        PVar18 = pCVar29->zone;
+        uVar6 = pCVar29->field_0x13;
+        fVar7 = pCVar29->distSquared;
+        pCVar31->visible = pCVar29->visible;
+        pCVar31->fresh = bVar19;
+        pCVar31->zone = PVar18;
+        pCVar31->field_0x13 = uVar6;
+        pCVar31->distSquared = fVar7;
+        pCVar29->entityState = peVar4;
+        pCVar29->index = sVar8;
+        pCVar29->isNewNextSnap = bVar9;
+        pCVar29->field_0xb = uVar10;
+        pCVar29->time = iVar11;
+        pCVar29->visible = bVar12;
+        pCVar29->fresh = bVar13;
+        pCVar29->zone = PVar14;
+        pCVar29->field_0x13 = uVar15;
+        pCVar29->distSquared = fVar16;
       }
-      uVar31 = uVar31 + 1;
+      uVar30 = uVar30 + 1;
     }
     std::
     _Sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-              (param_3 + uVar31,param_3 + uVar29,
-               ((longlong)(param_3 + uVar29) - (longlong)(param_3 + uVar31)) / 0x18,local_b0);
-    pvVar28 = &local_c0;
-    for (lVar22 = 0xc; lVar22 != 0; lVar22 = lVar22 + -1) {
-      *(undefined1 *)pvVar28 = 0;
-      pvVar28 = (vec3_t *)((longlong)&(pvVar28->_s_1).x + 1);
+              (sortableCorpses + uVar30,sortableCorpses + uVar28,
+               ((longlong)(sortableCorpses + uVar28) - (longlong)(sortableCorpses + uVar30)) / 0x18,
+               local_b0);
+    pvVar27 = &local_c0;
+    for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
+      *(undefined1 *)pvVar27 = 0;
+      pvVar27 = (vec3_t *)((longlong)&(pvVar27->_s_1).x + 1);
     }
-    pvVar28 = &local_70;
-    for (lVar22 = 0xc; lVar22 != 0; lVar22 = lVar22 + -1) {
-      *(undefined1 *)pvVar28 = 0;
-      pvVar28 = (vec3_t *)((longlong)pvVar28 + 1);
+    pvVar27 = &local_70;
+    for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
+      *(undefined1 *)pvVar27 = 0;
+      pvVar27 = (vec3_t *)((longlong)pvVar27 + 1);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -2844,69 +2859,70 @@ CG_PlayerCorpseMP_SetNextSnap_SortCorpses
 
 void __cdecl
 CG_PlayerCorpseMP_SetNextSnap_FinalizeCorpses
-          (LocalClientNum_t param_1,entityState_t **param_2,uint param_3,bool *param_4)
+          (LocalClientNum_t localClientNum,entityState_t **nextSnapCorpseEnts,
+          uint nextSnapCorpseEntsCount,bool *corpseWasShutdownAndNotReset)
 
 {
   uint uVar1;
   cgs_t *pcVar2;
-  uint uVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  uint uVar6;
+  uint entnum;
+  longlong lVar3;
+  ulonglong uVar4;
+  uint uVar5;
   
   Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-FinalizeCorpses");
   uVar1 = ComCharacterLimits::ms_gameData.m_characterCount;
-  if (param_2 == (entityState_t **)0x0) {
+  if (nextSnapCorpseEnts == (entityState_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x40d,ASSERT_TYPE_ASSERT,"(nextSnapCorpseEnts)","%s");
   }
-  if (param_4 != (bool *)0x0) {
+  if (corpseWasShutdownAndNotReset != (bool *)0x0) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x98,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    lVar4 = 8;
-    uVar6 = ComCharacterLimits::ms_gameData.m_characterCount;
+    lVar3 = 8;
+    uVar5 = ComCharacterLimits::ms_gameData.m_characterCount;
     do {
-      if (*param_4 != false) {
-        if ((0x7fffffff < uVar6) || (0xffff < uVar6 + 0x8000)) {
+      if (*corpseWasShutdownAndNotReset != false) {
+        if ((0x7fffffff < uVar5) || (0xffff < uVar5 + 0x8000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        uVar3 = (uint)(short)uVar6;
-        FX_Dismemberment_Clear(param_1,uVar3);
-        R_UnlinkEntityFromCells(param_1,uVar3);
-        R_EntityMoved(param_1,uVar3);
-        FX_MarkEntDetachAll(param_1,uVar3);
+        entnum = (uint)(short)uVar5;
+        FX_Dismemberment_Clear(localClientNum,entnum);
+        R_UnlinkEntityFromCells(localClientNum,entnum);
+        R_EntityMoved(localClientNum,entnum);
+        FX_MarkEntDetachAll(localClientNum,entnum);
       }
-      uVar6 = uVar6 + 1;
-      param_4 = param_4 + 1;
-      lVar4 = lVar4 + -1;
-      if (lVar4 == 0) {
-        pcVar2 = CG_GetLocalClientStaticGlobals(param_1);
-        uVar5 = (ulonglong)param_3;
+      uVar5 = uVar5 + 1;
+      corpseWasShutdownAndNotReset = corpseWasShutdownAndNotReset + 1;
+      lVar3 = lVar3 + -1;
+      if (lVar3 == 0) {
+        pcVar2 = CG_GetLocalClientStaticGlobals(localClientNum);
+        uVar4 = (ulonglong)nextSnapCorpseEntsCount;
         if (pcVar2 == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x422,ASSERT_TYPE_ASSERT,"(cgs)","%s");
         }
-        if (param_3 != 0) {
+        if (nextSnapCorpseEntsCount != 0) {
           do {
-            uVar6 = (*param_2)->eventParm2;
-            if (0xff < uVar6) {
+            uVar5 = (*nextSnapCorpseEnts)->eventParm2;
+            if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            pcVar2->corpseinfo[(int)((int)(*param_2)->number - uVar1)].serverCorpseUseCount =
-                 (uchar)uVar6;
-            param_2 = param_2 + 1;
-            uVar5 = uVar5 - 1;
-          } while (uVar5 != 0);
+            pcVar2->corpseinfo[(int)((int)(*nextSnapCorpseEnts)->number - uVar1)].
+            serverCorpseUseCount = (uchar)uVar5;
+            nextSnapCorpseEnts = nextSnapCorpseEnts + 1;
+            uVar4 = uVar4 - 1;
+          } while (uVar4 != 0);
         }
         Sys_ProfEndNamedEvent();
         return;
@@ -2965,40 +2981,41 @@ CG_PlayerCorpseMP_SetNextSnap_FinalizeCorpses
 
 void __cdecl
 CG_PlayerCorpseMP_SetNextSnap
-          (LocalClientNum_t param_1,bool param_2,entityState_t **param_3,uint param_4)
+          (LocalClientNum_t localClientNum,bool demoJumpTime,entityState_t **nextSnapCorpseEnts,
+          uint nextSnapCorpseEntsCount)
 
 {
   int *piVar1;
   centity_t *pcVar2;
-  bool bVar3;
-  byte bVar4;
-  CgEntitySystem *pCVar5;
-  undefined8 *puVar6;
+  bool detachableCorpsesEnabled;
+  byte bVar3;
+  CgEntitySystem *pCVar4;
+  undefined8 *puVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  LerpEntityStateLoopFx LVar9;
-  EntityEvent EVar10;
-  dvar_t *pdVar11;
-  short sVar12;
-  ScriptableBindResult SVar13;
-  cg_t *pcVar14;
+  LerpEntityStateLoopFx LVar8;
+  EntityEvent EVar9;
+  dvar_t *pdVar10;
+  short sVar11;
+  ScriptableBindResult SVar12;
+  cg_t *pcVar13;
+  cgs_t *pcVar14;
   cgs_t *pcVar15;
-  cgs_t *pcVar16;
-  centity_t *pcVar17;
-  SuitDef *pSVar18;
-  ScriptableDef *pSVar19;
-  uint uVar20;
-  int iVar21;
-  uint uVar22;
-  ulonglong uVar23;
-  longlong lVar24;
-  ulonglong uVar25;
-  uchar *puVar26;
-  short *psVar27;
-  uint uVar28;
-  LocalClientNum_t LVar29;
-  ulonglong uVar30;
-  bool bVar31;
+  centity_t *pcVar16;
+  SuitDef *pSVar17;
+  ScriptableDef *scriptableDef;
+  uint uVar18;
+  int toCorpseIndex;
+  uint uVar19;
+  ulonglong uVar20;
+  longlong lVar21;
+  ulonglong uVar22;
+  uchar *puVar23;
+  short *psVar24;
+  uint uVar25;
+  LocalClientNum_t localClientNum_00;
+  ulonglong uVar26;
+  bool enteringKillcam;
   undefined1 auStackY_2c8 [32];
   uint local_270;
   uint local_26c;
@@ -3018,13 +3035,13 @@ CG_PlayerCorpseMP_SetNextSnap
   short local_58 [12];
   ulonglong local_40;
   
-  uVar28 = ComCharacterLimits::ms_gameData.m_characterCount;
+  uVar25 = ComCharacterLimits::ms_gameData.m_characterCount;
   local_230 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  uVar30 = (ulonglong)(int)param_1;
-  local_24c = param_4;
-  local_238 = param_3;
-  if (param_3 == (entityState_t **)0x0) {
+  uVar26 = (ulonglong)(int)localClientNum;
+  local_24c = nextSnapCorpseEntsCount;
+  local_238 = nextSnapCorpseEnts;
+  if (nextSnapCorpseEnts == (entityState_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x42e,ASSERT_TYPE_ASSERT,"(nextSnapCorpseEnts)","%s");
@@ -3035,42 +3052,43 @@ CG_PlayerCorpseMP_SetNextSnap
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
   local_260 = ComCharacterLimits::ms_gameData.m_characterCount;
-  pcVar14 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar14 == (cg_t *)0x0) {
+  pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar13 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                        0x431,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  bVar31 = false;
+  enteringKillcam = false;
   local_250 = 0x43c19000;
-  if (pcVar14->inKillCam == 0) {
-    bVar31 = (pcVar14->predictedPlayerState).deltaTime != 0;
-    local_250 = (uint)bVar31;
+  if (pcVar13->inKillCam == 0) {
+    enteringKillcam = (pcVar13->predictedPlayerState).deltaTime != 0;
+    local_250 = (uint)enteringKillcam;
   }
   CG_PlayerCorpseMP_SetNextSnap_CategorizeNextSnapCorpses
-            (param_1,param_2,bVar31,param_3,param_4,local_58,local_228,&local_26c);
-  pdVar11 = DCONST_DVARBOOL_cg_enableDetachableClientCorpses;
+            (localClientNum,demoJumpTime,enteringKillcam,nextSnapCorpseEnts,nextSnapCorpseEntsCount,
+             local_58,local_228,&local_26c);
+  pdVar10 = DCONST_DVARBOOL_cg_enableDetachableClientCorpses;
   if (DCONST_DVARBOOL_cg_enableDetachableClientCorpses == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_enableDetachableClientCorpses);
-  bVar3 = (pdVar11->current).enabled;
+  detachableCorpsesEnabled = (pdVar10->current).enabled;
   CG_PlayerCorpseMP_SetNextSnap_GatherSortableCorpses
-            (param_1,param_2,bVar3,bVar31,local_58,local_228,local_26c,local_68,local_1e8,&local_270
-            );
-  pcVar15 = CG_GetLocalClientStaticGlobals(param_1);
-  uVar23 = uVar30;
-  local_258 = pcVar15;
-  local_240 = uVar30;
+            (localClientNum,demoJumpTime,detachableCorpsesEnabled,enteringKillcam,local_58,local_228
+             ,local_26c,local_68,local_1e8,&local_270);
+  pcVar14 = CG_GetLocalClientStaticGlobals(localClientNum);
+  uVar20 = uVar26;
+  local_258 = pcVar14;
+  local_240 = uVar26;
   if (2 < local_270) {
-    CG_PlayerCorpseMP_SetNextSnap_SortCorpses(param_1,local_228,local_1e8,local_270);
-    uVar25 = 8;
+    CG_PlayerCorpseMP_SetNextSnap_SortCorpses(localClientNum,local_228,local_1e8,local_270);
+    uVar22 = 8;
     if (8 < local_270) {
       do {
-        if (local_1e8[uVar25].isNewNextSnap == false) {
-          uVar20 = (int)local_1e8[uVar25].index + uVar28;
+        if (local_1e8[uVar22].isNewNextSnap == false) {
+          uVar18 = (int)local_1e8[uVar22].index + uVar25;
           if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -3078,7 +3096,7 @@ CG_PlayerCorpseMP_SetNextSnap
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= (uint)uVar23) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= (uint)uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -3086,15 +3104,15 @@ CG_PlayerCorpseMP_SetNextSnap
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[uVar30] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[uVar26] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                                "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                               );
           }
-          pCVar5 = CgEntitySystem::ms_entitySystemArray[uVar30];
-          if (0x7ff < uVar20) {
+          pCVar4 = CgEntitySystem::ms_entitySystemArray[uVar26];
+          if (0x7ff < uVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                ASSERT_TYPE_ASSERT,
@@ -3103,26 +3121,26 @@ CG_PlayerCorpseMP_SetNextSnap
                               );
           }
           Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-ShutdownCorpse");
-          uVar23 = (ulonglong)param_1;
-          CG_SnapshotMP_ShutdownEntity(param_1,pCVar5->m_entities + (int)uVar20);
-          piVar1 = &pCVar5->m_entities[(int)uVar20].flags;
+          uVar20 = (ulonglong)localClientNum;
+          CG_SnapshotMP_ShutdownEntity(localClientNum,pCVar4->m_entities + (int)uVar18);
+          piVar1 = &pCVar4->m_entities[(int)uVar18].flags;
           *piVar1 = *piVar1 & 0xfffffffe;
           Sys_ProfEndNamedEvent();
-          sVar12 = local_1e8[uVar25].index;
-          local_68[sVar12] = true;
+          sVar11 = local_1e8[uVar22].index;
+          local_68[sVar11] = true;
           CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>
                     ("CG_SnapshotMP: shutdown corpse at entity number [%i] (low priority)\n",
-                     uVar28 + (int)sVar12);
+                     uVar25 + (int)sVar11);
         }
-        uVar20 = (int)uVar25 + 1;
-        uVar25 = (ulonglong)uVar20;
-        pcVar15 = local_258;
-      } while (uVar20 < local_270);
+        uVar18 = (int)uVar22 + 1;
+        uVar22 = (ulonglong)uVar18;
+        pcVar14 = local_258;
+      } while (uVar18 < local_270);
     }
   }
-  uVar20 = 8;
+  uVar18 = 8;
   if ((int)local_270 < 8) {
-    uVar20 = local_270;
+    uVar18 = local_270;
   }
   local_60[0] = '\0';
   local_60[1] = '\0';
@@ -3132,25 +3150,25 @@ CG_PlayerCorpseMP_SetNextSnap
   local_60[5] = '\0';
   local_60[6] = '\0';
   local_60[7] = '\0';
-  uVar30 = 0;
+  uVar26 = 0;
   local_26c = 0;
-  local_270 = uVar20;
-  if (uVar20 != 0) {
+  local_270 = uVar18;
+  if (uVar18 != 0) {
     do {
-      lVar24 = uVar30 * 0x18;
-      local_248 = lVar24;
-      if (local_1e8[uVar30].isNewNextSnap != false) {
+      lVar21 = uVar26 * 0x18;
+      local_248 = lVar21;
+      if (local_1e8[uVar26].isNewNextSnap != false) {
         Sys_ProfBeginNamedEvent(0xff556b2f,"SetNextSnap-AddNewCorpse");
-        if (local_1e8[uVar30].entityState == (entityState_t *)0x0) {
+        if (local_1e8[uVar26].entityState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x46c,ASSERT_TYPE_ASSERT,"(sortedCorpses[sortedIndex].entityState)",
                              "%s");
         }
-        uVar20 = (uint)(local_1e8[uVar30].entityState)->number;
-        local_268 = CONCAT44(local_268._4_4_,uVar20);
-        uVar28 = uVar20 - uVar28;
-        if (7 < uVar28) {
+        uVar18 = (uint)(local_1e8[uVar26].entityState)->number;
+        local_268 = CONCAT44(local_268._4_4_,uVar18);
+        uVar25 = uVar18 - uVar25;
+        if (7 < uVar25) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x46f,ASSERT_TYPE_ASSERT,"(unsigned)( corpseindex ) < (unsigned)( 8 )"
@@ -3158,27 +3176,27 @@ CG_PlayerCorpseMP_SetNextSnap
                              "corpseindex doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)"
                             );
         }
-        uVar30 = (ulonglong)(int)uVar28;
-        if ((pcVar15->corpseinfo[uVar30].flag & 1) != 0) {
-          if (bVar3 == false) {
+        uVar26 = (ulonglong)(int)uVar25;
+        if ((pcVar14->corpseinfo[uVar26].flag & 1) != 0) {
+          if (detachableCorpsesEnabled == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x473,ASSERT_TYPE_ASSERT,"(detachableCorpsesEnabled)","%s");
           }
-          if (local_58[uVar30] == 2) {
+          if (local_58[uVar26] == 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x474,ASSERT_TYPE_ASSERT,
                                "( clientCorpseState[corpseindex] ) != ( CORPSE_IN_NEXT_SNAP )",
                                "%s != %s\n\t%u, %u");
           }
-          if (*(char *)((longlong)local_58 + (uVar30 - 8)) != '\0') {
+          if (*(char *)((longlong)local_58 + (uVar26 - 8)) != '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x475,ASSERT_TYPE_ASSERT,
                                "(!corpseIndexDetachedAndMoved[corpseindex])","%s");
           }
-          pcVar16 = CG_GetLocalClientStaticGlobals(param_1);
+          pcVar15 = CG_GetLocalClientStaticGlobals(localClientNum);
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -3196,44 +3214,44 @@ CG_PlayerCorpseMP_SetNextSnap
                                "( ComCharacterLimits::GetClientCorpseMaxCount() ) <= ( ( sizeof( *array_counter( cgs->corpseinfo ) ) + 0 ) )"
                                ,"%s <= %s\n\t%i, %i");
           }
-          iVar21 = 0;
-          uVar23 = 0;
-          puVar26 = &pcVar16->corpseinfo[0].flag;
+          toCorpseIndex = 0;
+          uVar20 = 0;
+          puVar23 = &pcVar15->corpseinfo[0].flag;
           while( true ) {
             if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                  ,0x82,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
             }
-            if ((int)ComCharacterLimits::ms_gameData.m_clientCorpseCount <= iVar21)
+            if ((int)ComCharacterLimits::ms_gameData.m_clientCorpseCount <= toCorpseIndex)
             goto LAB_14041b630;
-            if ((*puVar26 & 1) == 0) break;
-            iVar21 = iVar21 + 1;
-            uVar23 = uVar23 + 1;
-            puVar26 = puVar26 + 0x6918;
+            if ((*puVar23 & 1) == 0) break;
+            toCorpseIndex = toCorpseIndex + 1;
+            uVar20 = uVar20 + 1;
+            puVar23 = puVar23 + 0x6918;
           }
-          if (iVar21 == -1) {
+          if (toCorpseIndex == -1) {
 LAB_14041b630:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x478,ASSERT_TYPE_ASSERT,"(newCorpseIndex != -1)","%s");
           }
-          *(undefined1 *)((longlong)local_58 + (uVar30 - 8)) = 1;
-          CG_PlayerCorpseMP_MoveDetachedPlayerCorpse(param_1,uVar28,iVar21);
-          if (7 < uVar23) {
+          *(undefined1 *)((longlong)local_58 + (uVar26 - 8)) = 1;
+          CG_PlayerCorpseMP_MoveDetachedPlayerCorpse(localClientNum,uVar25,toCorpseIndex);
+          if (7 < uVar20) {
                     /* WARNING: Subroutine does not return */
             __report_rangecheckfailure();
           }
-          local_68[uVar23] = false;
-          if (pcVar15->corpseinfo[uVar30].flag != '\0') {
+          local_68[uVar20] = false;
+          if (pcVar14->corpseinfo[uVar26].flag != '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x47c,ASSERT_TYPE_ASSERT,
                                "( cgs->corpseinfo[corpseindex].flag ) == ( 0 )","%s == %s\n\t%u, %u"
                               );
           }
-          lVar24 = local_248;
-          uVar20 = (uint)local_268;
+          lVar21 = local_248;
+          uVar18 = (uint)local_268;
         }
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -3242,7 +3260,7 @@ LAB_14041b630:
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -3250,116 +3268,116 @@ LAB_14041b630:
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar20) {
+        if (0x7ff < uVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar2 = CgEntitySystem::ms_entitySystemArray[local_240]->m_entities + (int)uVar20;
-        puVar6 = *(undefined8 **)((longlong)&local_1e8[0].entityState + lVar24);
-        uVar7 = *puVar6;
-        uVar8 = puVar6[1];
-        (pcVar2->nextState).number = (short)uVar7;
-        (pcVar2->nextState).otherEntityNum = (short)((ulonglong)uVar7 >> 0x10);
-        (pcVar2->nextState).attackerEntityNum = (short)((ulonglong)uVar7 >> 0x20);
-        (pcVar2->nextState).groundEntityNum = (short)((ulonglong)uVar7 >> 0x30);
-        (pcVar2->nextState).eType = (short)uVar8;
-        (pcVar2->nextState).surfType = (char)((ulonglong)uVar8 >> 0x10);
-        (pcVar2->nextState).inAltWeaponMode = (bool)(char)((ulonglong)uVar8 >> 0x18);
+        pcVar2 = CgEntitySystem::ms_entitySystemArray[local_240]->m_entities + (int)uVar18;
+        puVar5 = *(undefined8 **)((longlong)&local_1e8[0].entityState + lVar21);
+        uVar6 = *puVar5;
+        uVar7 = puVar5[1];
+        (pcVar2->nextState).number = (short)uVar6;
+        (pcVar2->nextState).otherEntityNum = (short)((ulonglong)uVar6 >> 0x10);
+        (pcVar2->nextState).attackerEntityNum = (short)((ulonglong)uVar6 >> 0x20);
+        (pcVar2->nextState).groundEntityNum = (short)((ulonglong)uVar6 >> 0x30);
+        (pcVar2->nextState).eType = (short)uVar7;
+        (pcVar2->nextState).surfType = (char)((ulonglong)uVar7 >> 0x10);
+        (pcVar2->nextState).inAltWeaponMode = (bool)(char)((ulonglong)uVar7 >> 0x18);
         (pcVar2->nextState).lerp.eFlags =
              (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
-             )(int)((ulonglong)uVar8 >> 0x20);
-        uVar7 = puVar6[2];
-        uVar8 = puVar6[3];
-        (pcVar2->nextState).lerp.pos.trType = (char)uVar7;
-        *(int3 *)&(pcVar2->nextState).lerp.pos.field_0x1 = (int3)((ulonglong)uVar7 >> 8);
-        (pcVar2->nextState).lerp.pos.trTime = (int)((ulonglong)uVar7 >> 0x20);
-        *(undefined8 *)&(pcVar2->nextState).lerp.pos.trDuration = uVar8;
-        uVar7 = puVar6[5];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.pos.trBase + 4) = puVar6[4];
-        *(undefined8 *)&(pcVar2->nextState).lerp.pos.trDelta = uVar7;
-        uVar7 = puVar6[7];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.pos.trDelta + 8) = puVar6[6];
-        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0x4 = uVar7;
-        uVar7 = puVar6[9];
-        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0xc = puVar6[8];
-        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0x14 = uVar7;
-        LVar9 = *(LerpEntityStateLoopFx *)(puVar6 + 0xb);
-        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0x1c = puVar6[10];
-        (pcVar2->nextState).lerp.u.loopFx = LVar9;
-        uVar7 = puVar6[0xd];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 8) = puVar6[0xc];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 0x10) = uVar7;
-        uVar7 = puVar6[0xf];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 0x18) = puVar6[0xe];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 0x20) = uVar7;
-        uVar7 = puVar6[0x11];
-        *(undefined8 *)((longlong)&(pcVar2->nextState).staticState + 4) = puVar6[0x10];
-        (pcVar2->nextState).time2 = (int)uVar7;
-        (pcVar2->nextState).loopSound = (int)((ulonglong)uVar7 >> 0x20);
-        uVar7 = puVar6[0x12];
-        uVar8 = puVar6[0x13];
-        (pcVar2->nextState).clientNum = (int)uVar7;
-        (pcVar2->nextState).hudData = (HudData)(int)((ulonglong)uVar7 >> 0x20);
-        (pcVar2->nextState).eventSequence = (EventSequence)(int)uVar8;
-        (pcVar2->nextState).eventParm = (int)((ulonglong)uVar8 >> 0x20);
-        EVar10 = *(EntityEvent *)(puVar6 + 0x15);
-        (pcVar2->nextState).events[0] = *(EntityEvent *)(puVar6 + 0x14);
-        (pcVar2->nextState).events[1] = EVar10;
-        EVar10 = *(EntityEvent *)(puVar6 + 0x17);
-        (pcVar2->nextState).events[2] = *(EntityEvent *)(puVar6 + 0x16);
-        (pcVar2->nextState).events[3] = EVar10;
-        uVar7 = puVar6[0x18];
-        uVar8 = puVar6[0x19];
-        (pcVar2->nextState).index = (<unnamed_type_index>)(int)uVar7;
-        (pcVar2->nextState).eventParm2 = (int)((ulonglong)uVar7 >> 0x20);
-        (pcVar2->nextState).un = (un_t)(int)uVar8;
-        (pcVar2->nextState).animInfo.animTime = (int)((ulonglong)uVar8 >> 0x20);
-        uVar7 = puVar6[0x1b];
-        *(undefined8 *)&(pcVar2->nextState).animInfo.field1_0x4 = puVar6[0x1a];
-        *(undefined8 *)&(pcVar2->nextState).partBits = uVar7;
-        uVar7 = puVar6[0x1d];
-        *(undefined8 *)&(pcVar2->nextState).partBits.field_0x8 = puVar6[0x1c];
-        *(undefined8 *)&(pcVar2->nextState).partBits.field_0x10 = uVar7;
-        *(undefined8 *)&(pcVar2->nextState).partBits.field_0x18 = puVar6[0x1e];
+             )(int)((ulonglong)uVar7 >> 0x20);
+        uVar6 = puVar5[2];
+        uVar7 = puVar5[3];
+        (pcVar2->nextState).lerp.pos.trType = (char)uVar6;
+        *(int3 *)&(pcVar2->nextState).lerp.pos.field_0x1 = (int3)((ulonglong)uVar6 >> 8);
+        (pcVar2->nextState).lerp.pos.trTime = (int)((ulonglong)uVar6 >> 0x20);
+        *(undefined8 *)&(pcVar2->nextState).lerp.pos.trDuration = uVar7;
+        uVar6 = puVar5[5];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.pos.trBase + 4) = puVar5[4];
+        *(undefined8 *)&(pcVar2->nextState).lerp.pos.trDelta = uVar6;
+        uVar6 = puVar5[7];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.pos.trDelta + 8) = puVar5[6];
+        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0x4 = uVar6;
+        uVar6 = puVar5[9];
+        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0xc = puVar5[8];
+        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0x14 = uVar6;
+        LVar8 = *(LerpEntityStateLoopFx *)(puVar5 + 0xb);
+        *(undefined8 *)&(pcVar2->nextState).lerp.apos.field_0x1c = puVar5[10];
+        (pcVar2->nextState).lerp.u.loopFx = LVar8;
+        uVar6 = puVar5[0xd];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 8) = puVar5[0xc];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 0x10) = uVar6;
+        uVar6 = puVar5[0xf];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 0x18) = puVar5[0xe];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).lerp.u + 0x20) = uVar6;
+        uVar6 = puVar5[0x11];
+        *(undefined8 *)((longlong)&(pcVar2->nextState).staticState + 4) = puVar5[0x10];
+        (pcVar2->nextState).time2 = (int)uVar6;
+        (pcVar2->nextState).loopSound = (int)((ulonglong)uVar6 >> 0x20);
+        uVar6 = puVar5[0x12];
+        uVar7 = puVar5[0x13];
+        (pcVar2->nextState).clientNum = (int)uVar6;
+        (pcVar2->nextState).hudData = (HudData)(int)((ulonglong)uVar6 >> 0x20);
+        (pcVar2->nextState).eventSequence = (EventSequence)(int)uVar7;
+        (pcVar2->nextState).eventParm = (int)((ulonglong)uVar7 >> 0x20);
+        EVar9 = *(EntityEvent *)(puVar5 + 0x15);
+        (pcVar2->nextState).events[0] = *(EntityEvent *)(puVar5 + 0x14);
+        (pcVar2->nextState).events[1] = EVar9;
+        EVar9 = *(EntityEvent *)(puVar5 + 0x17);
+        (pcVar2->nextState).events[2] = *(EntityEvent *)(puVar5 + 0x16);
+        (pcVar2->nextState).events[3] = EVar9;
+        uVar6 = puVar5[0x18];
+        uVar7 = puVar5[0x19];
+        (pcVar2->nextState).index = (<unnamed_type_index>)(int)uVar6;
+        (pcVar2->nextState).eventParm2 = (int)((ulonglong)uVar6 >> 0x20);
+        (pcVar2->nextState).un = (un_t)(int)uVar7;
+        (pcVar2->nextState).animInfo.animTime = (int)((ulonglong)uVar7 >> 0x20);
+        uVar6 = puVar5[0x1b];
+        *(undefined8 *)&(pcVar2->nextState).animInfo.field1_0x4 = puVar5[0x1a];
+        *(undefined8 *)&(pcVar2->nextState).partBits = uVar6;
+        uVar6 = puVar5[0x1d];
+        *(undefined8 *)&(pcVar2->nextState).partBits.field_0x8 = puVar5[0x1c];
+        *(undefined8 *)&(pcVar2->nextState).partBits.field_0x10 = uVar6;
+        *(undefined8 *)&(pcVar2->nextState).partBits.field_0x18 = puVar5[0x1e];
         pcVar2->flags = pcVar2->flags | 1;
         if (0xff < local_26c) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        pcVar15->corpseinfo[uVar30].sortIndex = (uchar)local_26c;
-        pcVar15->corpseinfo[uVar30].flag = '\x03';
-        pcVar15->corpseinfo[uVar30].firstSnapshotTime =
-             *(uint *)((longlong)&local_1e8[0].time + lVar24);
-        if (((int)uVar28 < 0) || (0xff < uVar28)) {
+        pcVar14->corpseinfo[uVar26].sortIndex = (uchar)local_26c;
+        pcVar14->corpseinfo[uVar26].flag = '\x03';
+        pcVar14->corpseinfo[uVar26].firstSnapshotTime =
+             *(uint *)((longlong)&local_1e8[0].time + lVar21);
+        if (((int)uVar25 < 0) || (0xff < uVar25)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        local_258->corpseinfo[uVar30].originalCorpseIndex = (uchar)uVar28;
+        local_258->corpseinfo[uVar26].originalCorpseIndex = (uchar)uVar25;
         if ((char)local_250 != '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x486,ASSERT_TYPE_ASSERT,"(!enteringKillCam)","%s");
         }
-        uVar23 = (ulonglong)param_1;
-        CG_SnapshotMP_ResetEntity(param_1,pcVar2,1);
-        pdVar11 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
-        if (7 < uVar30) {
+        uVar20 = (ulonglong)localClientNum;
+        CG_SnapshotMP_ResetEntity(localClientNum,pcVar2,1);
+        pdVar10 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
+        if (7 < uVar26) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        local_68[uVar30] = false;
+        local_68[uVar26] = false;
         if (DCONST_DVARBOOL_cg_clientCorpse_devVerbose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3367,30 +3385,30 @@ LAB_14041b630:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientCorpse_devVerbose);
-        if ((pdVar11->current).enabled != false) {
+        if ((pdVar10->current).enabled != false) {
           Com_Printf(0xe,
                      "CG_SnapshotMP: adding new server-linked corpse at entity number [%i] at time (%i) \n"
                     );
         }
         Sys_ProfEndNamedEvent();
-        uVar20 = local_270;
-        uVar28 = local_260;
+        uVar18 = local_270;
+        uVar25 = local_260;
       }
       local_26c = local_26c + 1;
-      uVar30 = (ulonglong)local_26c;
-      pcVar15 = local_258;
-    } while (local_26c < uVar20);
+      uVar26 = (ulonglong)local_26c;
+      pcVar14 = local_258;
+    } while (local_26c < uVar18);
   }
-  uVar28 = 0;
-  if (uVar20 != 0) {
+  uVar25 = 0;
+  if (uVar18 != 0) {
     local_268 = 0;
-    psVar27 = &local_1e8[0].index;
+    psVar24 = &local_1e8[0].index;
     while( true ) {
-      if (*(bool *)(psVar27 + 1) == false) {
-        sVar12 = *psVar27;
-        lVar24 = (longlong)sVar12;
-        uVar22 = (uint)sVar12;
-        if (7 < (uint)(int)sVar12) {
+      if (*(bool *)(psVar24 + 1) == false) {
+        sVar11 = *psVar24;
+        lVar21 = (longlong)sVar11;
+        uVar19 = (uint)sVar11;
+        if (7 < (uint)(int)sVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x492,ASSERT_TYPE_ASSERT,"(unsigned)( corpseindex ) < (unsigned)( 8 )"
@@ -3398,26 +3416,26 @@ LAB_14041b630:
                              "corpseindex doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)"
                             );
         }
-        if (*(char *)((longlong)local_58 + lVar24 + -8) == '\0') {
-          if (0xff < uVar28) {
+        if (*(char *)((longlong)local_58 + lVar21 + -8) == '\0') {
+          if (0xff < uVar25) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          local_258->corpseinfo[lVar24].sortIndex = (uchar)uVar28;
-          if ((local_258->corpseinfo[lVar24].flag & 1) == 0) {
+          local_258->corpseinfo[lVar21].sortIndex = (uchar)uVar25;
+          if ((local_258->corpseinfo[lVar21].flag & 1) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                ,0x49b,ASSERT_TYPE_ASSERT,
                                "(corpseinfo->flag & CG_CORPSE_CLIENT_ENT_ACTIVE)","%s");
           }
-          LVar29 = (LocalClientNum_t)uVar23;
-          if (local_58[lVar24] == 2) {
-            bVar4 = local_258->corpseinfo[lVar24].flag;
-            if ((bVar4 & 4) == 0) {
-              uVar20 = local_270;
-              if ((bVar4 & 2) == 0) {
+          localClientNum_00 = (LocalClientNum_t)uVar20;
+          if (local_58[lVar21] == 2) {
+            bVar3 = local_258->corpseinfo[lVar21].flag;
+            if ((bVar3 & 4) == 0) {
+              uVar18 = local_270;
+              if ((bVar3 & 2) == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                    ,0x4b2,ASSERT_TYPE_ASSERT,
@@ -3425,49 +3443,49 @@ LAB_14041b630:
               }
             }
             else {
-              uVar20 = (int)sVar12 + local_260;
-              if ((0x7fffffff < uVar20) || (0xffff < uVar20 + 0x8000)) {
+              uVar18 = (int)sVar11 + local_260;
+              if ((0x7fffffff < uVar18) || (0xffff < uVar18 + 0x8000)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              if ((bVar4 & 2) == 0) {
+              if ((bVar3 & 2) == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                    ,0x163,ASSERT_TYPE_ASSERT,
                                    "(corpseInfo->flag & CG_CORPSE_SERVER_ENT_LINKED)","%s");
               }
-              pSVar18 = BG_GetSuitDef(local_258->corpseinfo[lVar24].ci.suitIndex);
-              if (pSVar18 == (SuitDef *)0x0) {
-                pSVar19 = (ScriptableDef *)0x0;
+              pSVar17 = BG_GetSuitDef(local_258->corpseinfo[lVar21].ci.suitIndex);
+              if (pSVar17 == (SuitDef *)0x0) {
+                scriptableDef = (ScriptableDef *)0x0;
               }
               else {
-                pSVar19 = pSVar18->scriptableDef;
-                if ((pSVar19 != (ScriptableDef *)0x0) &&
-                   (pSVar19->nextScriptableDef != (ScriptableDef *)0x0)) {
-                  pSVar19 = pSVar19->nextScriptableDef;
+                scriptableDef = pSVar17->scriptableDef;
+                if ((scriptableDef != (ScriptableDef *)0x0) &&
+                   (scriptableDef->nextScriptableDef != (ScriptableDef *)0x0)) {
+                  scriptableDef = scriptableDef->nextScriptableDef;
                 }
               }
-              SVar13 = ScriptableCl_UpdateReservedScriptableEntityBinding
-                                 (LVar29,(int)(short)uVar20,pSVar19);
-              if (SVar13 == Error) {
+              SVar12 = ScriptableCl_UpdateReservedScriptableEntityBinding
+                                 (localClientNum_00,(int)(short)uVar18,scriptableDef);
+              if (SVar12 == Error) {
                 Com_Printf(0xe,
                            "CG_SnapshotMP_TryUpdateLinkedPlayerCorpseScriptableBinding: Failed to bind scriptable \'%s\' to entity %i (Suit %s). Playerstate could be out of sync with the world, will try again.\n"
                           );
-                puVar26 = &local_258->corpseinfo[lVar24].flag;
-                *puVar26 = *puVar26 | 4;
-                uVar20 = local_270;
+                puVar23 = &local_258->corpseinfo[lVar21].flag;
+                *puVar23 = *puVar23 | 4;
+                uVar18 = local_270;
               }
               else {
-                puVar26 = &local_258->corpseinfo[lVar24].flag;
-                *puVar26 = *puVar26 & 0xfb;
-                uVar20 = local_270;
+                puVar23 = &local_258->corpseinfo[lVar21].flag;
+                *puVar23 = *puVar23 & 0xfb;
+                uVar18 = local_270;
               }
             }
           }
           else {
-            if (bVar3 == false) {
+            if (detachableCorpsesEnabled == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                  ,0x49f,ASSERT_TYPE_ASSERT,"(detachableCorpsesEnabled)","%s");
@@ -3479,7 +3497,7 @@ LAB_14041b630:
                                  "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                                 );
             }
-            if ((uint)CgEntitySystem::ms_allocatedCount <= LVar29) {
+            if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum_00) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                  ASSERT_TYPE_ASSERT,
@@ -3487,14 +3505,15 @@ LAB_14041b630:
                                  "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                                 );
             }
-            if (CgEntitySystem::ms_entitySystemArray[(int)LVar29] == (CgEntitySystem *)0x0) {
+            if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum_00] ==
+                (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                  ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                                  "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                                 );
             }
-            if (0x7ff < local_260 + uVar22) {
+            if (0x7ff < local_260 + uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                  ASSERT_TYPE_ASSERT,
@@ -3502,8 +3521,8 @@ LAB_14041b630:
                                  "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                                 );
             }
-            pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)LVar29]->m_entities +
-                     (int)(local_260 + uVar22);
+            pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum_00]->m_entities +
+                     (int)(local_260 + uVar19);
             if (pcVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
@@ -3515,8 +3534,8 @@ LAB_14041b630:
                                  ,0x4a3,ASSERT_TYPE_ASSERT,
                                  "(cent->prevState.u.player.playerFlags & (1<<10))","%s");
             }
-            if ((local_258->corpseinfo[lVar24].flag & 2) != 0) {
-              if (7 < uVar22) {
+            if ((local_258->corpseinfo[lVar21].flag & 2) != 0) {
+              if (7 < uVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                    ,0x28b,ASSERT_TYPE_ASSERT,
@@ -3524,8 +3543,8 @@ LAB_14041b630:
                                    "corpseindex doesn\'t index MAX_CLIENT_CORPSES_MP\n\t%i not in [0, %i)"
                                   );
               }
-              pcVar15 = CG_GetLocalClientStaticGlobals(param_1);
-              if (pcVar15 == (cgs_t *)0x0) {
+              pcVar14 = CG_GetLocalClientStaticGlobals(localClientNum);
+              if (pcVar14 == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                    ,0x28d,ASSERT_TYPE_ASSERT,"(cgs)","%s");
@@ -3535,22 +3554,22 @@ LAB_14041b630:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                    ,0x98,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
               }
-              uVar22 = uVar22 + ComCharacterLimits::ms_gameData.m_characterCount;
-              pcVar17 = CG_GetEntity(param_1,uVar22);
-              if (pcVar17 == (centity_t *)0x0) {
+              uVar19 = uVar19 + ComCharacterLimits::ms_gameData.m_characterCount;
+              pcVar16 = CG_GetEntity(localClientNum,uVar19);
+              if (pcVar16 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                    ,0x292,ASSERT_TYPE_ASSERT,"(cent)","%s");
               }
-              if (((pcVar17->prevState).u.player.playerFlags & 0x400U) == 0) {
+              if (((pcVar16->prevState).u.player.playerFlags & 0x400U) == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                                    ,0x293,ASSERT_TYPE_ASSERT,
                                    "(cent->prevState.u.player.playerFlags & (1<<10))","%s");
               }
-              puVar26 = &pcVar15->corpseinfo[lVar24].flag;
-              *puVar26 = *puVar26 & 0xfd;
-              pdVar11 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
+              puVar23 = &pcVar14->corpseinfo[lVar21].flag;
+              *puVar23 = *puVar23 & 0xfd;
+              pdVar10 = DCONST_DVARBOOL_cg_clientCorpse_devVerbose;
               if (DCONST_DVARBOOL_cg_clientCorpse_devVerbose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3558,26 +3577,26 @@ LAB_14041b630:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_clientCorpse_devVerbose);
-              if ((pdVar11->current).enabled != false) {
+              if ((pdVar10->current).enabled != false) {
                 Com_Printf(0xe,"CG_SnapshotMP: detaching corpse at entity number [%i]\n");
               }
-              sVar12 = truncate_cast<short,unsigned_int>(uVar22);
+              sVar11 = truncate_cast<short,unsigned_int>(uVar19);
               CG_PlayerCorpseMP_ClearDetachedPlayerCorpseScriptableBinding
-                        (param_1,pcVar15->corpseinfo + lVar24,sVar12);
+                        (localClientNum,pcVar14->corpseinfo + lVar21,sVar11);
             }
             pcVar2->flags = pcVar2->flags | 1;
-            uVar20 = local_270;
+            uVar18 = local_270;
           }
         }
       }
-      uVar28 = uVar28 + 1;
+      uVar25 = uVar25 + 1;
       local_268 = local_268 + 1;
-      psVar27 = psVar27 + 0xc;
-      if (uVar20 <= uVar28) break;
-      uVar23 = (ulonglong)param_1;
+      psVar24 = psVar24 + 0xc;
+      if (uVar18 <= uVar25) break;
+      uVar20 = (ulonglong)localClientNum;
     }
   }
-  CG_PlayerCorpseMP_SetNextSnap_FinalizeCorpses(param_1,local_238,local_24c,local_68);
+  CG_PlayerCorpseMP_SetNextSnap_FinalizeCorpses(localClientNum,local_238,local_24c,local_68);
   return;
 }
 
@@ -3629,7 +3648,7 @@ LAB_14041b630:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   byte bVar1;
@@ -3638,19 +3657,19 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
   byte bVar4;
   cgs_t *pcVar5;
   char *pcVar6;
-  cpose_t *pcVar7;
-  ulonglong uVar8;
-  vec4_t *pvVar9;
-  entityState_t *peVar10;
-  uchar *puVar11;
-  uint uVar12;
+  cpose_t *pose;
+  ulonglong uVar7;
+  vec4_t *setColor;
+  entityState_t *peVar8;
+  uchar *puVar9;
+  uint uVar10;
+  float y;
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
   float fVar13;
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
-  float fVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
-  float fVar19;
+  float fVar15;
+  float fontsize;
   undefined1 auStackY_118 [32];
   vec3_t local_b8;
   ulonglong local_a8;
@@ -3670,46 +3689,46 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x98,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    pcVar5 = CG_GetLocalClientStaticGlobals(param_1);
+    pcVar5 = CG_GetLocalClientStaticGlobals(localClientNum);
     if (pcVar5 == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp",
                          0x4e7,ASSERT_TYPE_ASSERT,"(cgs)","%s");
     }
-    auVar15 = ZEXT464(0x41000000);
-    CG_DrawStringExt(param_2,8.0,8.0,
+    auVar12 = ZEXT464(0x41000000);
+    CG_DrawStringExt(scrPlace,8.0,8.0,
                      "Client corpse info (server linked = green, detached = orange, inactive = gray)"
                      ,&colorWhite,0,1,8.0,0);
     pcVar6 = va(
                "Corpse entity offset = %i. serverUseCount and LoD are for server entity at this index (might not correspond with client corpse at index)"
                );
-    CG_DrawStringExt(param_2,auVar15._0_4_,16.0,pcVar6,&colorWhite,0,1,auVar15._0_4_,0);
-    auVar14 = ZEXT464(0x41c00000);
-    fVar16 = 1080.0;
-    auVar17 = ZEXT464(0x41a00000);
-    fVar19 = 0.5;
-    puVar11 = &pcVar5->corpseinfo[0].flag;
-    fVar18 = 0.0;
-    uVar12 = uVar2;
+    CG_DrawStringExt(scrPlace,auVar12._0_4_,16.0,pcVar6,&colorWhite,0,1,auVar12._0_4_,0);
+    auVar11 = ZEXT464(0x41c00000);
+    fVar13 = 1080.0;
+    auVar14 = ZEXT464(0x41a00000);
+    fontsize = 0.5;
+    puVar9 = &pcVar5->corpseinfo[0].flag;
+    fVar15 = 0.0;
+    uVar10 = uVar2;
     do {
-      uVar8 = (ulonglong)_tls_index;
-      bVar1 = *puVar11;
-      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x6ec) <
+      uVar7 = (ulonglong)_tls_index;
+      bVar1 = *puVar9;
+      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
            DAT_148c6487c) && (_Init_thread_header(&DAT_148c6487c), DAT_148c6487c == -1)) {
         _DAT_148c64868 = colorGreen;
         _Init_thread_footer(&DAT_148c6487c);
       }
-      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x6ec) <
+      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
            DAT_148c64894) && (_Init_thread_header(&DAT_148c64894), DAT_148c64894 == -1)) {
         _DAT_148c64880 = colorOrange;
         _Init_thread_footer(&DAT_148c64894);
       }
-      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x6ec) <
+      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
            DAT_148c648ac) && (_Init_thread_header(&DAT_148c648ac), DAT_148c648ac == -1)) {
         _DAT_148c64898 = colorDkGrey;
         _Init_thread_footer(&DAT_148c648ac);
       }
-      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x6ec) <
+      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6ec) <
            DAT_148c648c4) && (_Init_thread_header(&DAT_148c648c4), DAT_148c648c4 == -1)) {
         _DAT_148c648b0 = colorLtGrey;
         _Init_thread_footer(&DAT_148c648c4);
@@ -3717,9 +3736,9 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
       bVar4 = bVar1 & 1;
       if ((bVar1 & 8) == 0) {
         if ((bVar1 & 2) == 0) {
-          pvVar9 = (vec4_t *)&DAT_148c64880;
+          setColor = (vec4_t *)&DAT_148c64880;
           if (bVar4 == 0) {
-            pvVar9 = (vec4_t *)&DAT_148c64898;
+            setColor = (vec4_t *)&DAT_148c64898;
           }
         }
         else {
@@ -3729,7 +3748,7 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
                                ,0x4d4,ASSERT_TYPE_ASSERT,
                                "(0 != (corpseInfoFlag & CG_CORPSE_CLIENT_ENT_ACTIVE))","%s");
           }
-          pvVar9 = (vec4_t *)&DAT_148c64868;
+          setColor = (vec4_t *)&DAT_148c64868;
         }
       }
       else {
@@ -3739,11 +3758,11 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
                              ,0x4cf,ASSERT_TYPE_ASSERT,
                              "(0 == (corpseInfoFlag & CG_CORPSE_CLIENT_ENT_ACTIVE))","%s");
         }
-        pvVar9 = (vec4_t *)&DAT_148c648b0;
+        setColor = (vec4_t *)&DAT_148c648b0;
       }
-      bVar1 = *puVar11;
+      bVar1 = *puVar9;
       if ((bVar1 & 1) == 0) {
-        peVar10 = (entityState_t *)0x190;
+        peVar8 = (entityState_t *)0x190;
       }
       else {
         if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -3753,7 +3772,7 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -3761,54 +3780,54 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar12) {
+        if (0x7ff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        peVar10 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar12].
-                   nextState;
-        if ((CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar12].flags & 1)
-            == 0) {
+        peVar8 = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar10]
+                  .nextState;
+        if ((CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar10].
+             flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_player_corpse_mp.cpp"
                              ,0x4ff,ASSERT_TYPE_ASSERT,
                              "(!corpseIsActive || CENextValid( corpseEntity ))","%s");
         }
       }
-      if ((0x7fffffff < uVar12) || (0xffff < uVar12 + 0x8000)) {
+      if ((0x7fffffff < uVar10) || (0xffff < uVar10 + 0x8000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      CG_IsEntityHighLoD(param_1,(short)uVar12);
+      CG_IsEntityHighLoD(localClientNum,(short)uVar10);
       pcVar6 = va(
                  "[%i]:\tclientNum = %i,\toriginalCorpseIndex = %i,\tfirstSnapTime = %i,\tserverUseCount = %i,\tsortIndex = %i,\tLoD = %s"
                  );
-      fVar13 = auVar14._0_4_;
-      if ((fVar18 < fVar13) && (fVar13 < fVar16)) {
-        CG_DrawStringExt(param_2,auVar17._0_4_,fVar13,pcVar6,pvVar9,0,1,auVar15._0_4_,0);
-        fVar13 = auVar14._0_4_;
+      y = auVar11._0_4_;
+      if ((fVar15 < y) && (y < fVar13)) {
+        CG_DrawStringExt(scrPlace,auVar14._0_4_,y,pcVar6,setColor,0,1,auVar12._0_4_,0);
+        y = auVar11._0_4_;
       }
-      auVar14 = ZEXT464((uint)(fVar13 + auVar15._0_4_));
+      auVar11 = ZEXT464((uint)(y + auVar12._0_4_));
       if ((bVar1 & 1) != 0) {
-        pcVar7 = CG_GetPoseExtended(param_1,(int)peVar10->number,0);
-        CG_GetPoseOrigin(pcVar7,&local_b8);
+        pose = CG_GetPoseExtended(localClientNum,(int)peVar8->number,0);
+        CG_GetPoseOrigin(pose,&local_b8);
         pcVar6 = va("[%i]: clientNum = %i");
-        CL_AddDebugStarWithText(&local_b8,pvVar9,pvVar9,pcVar6,fVar19,0,1,0);
+        CL_AddDebugStarWithText(&local_b8,setColor,setColor,pcVar6,fontsize,0,1,0);
       }
-      uVar12 = uVar12 + 1;
-      puVar11 = puVar11 + 0x6918;
-    } while (uVar12 - uVar2 < 8);
+      uVar10 = uVar10 + 1;
+      puVar9 = puVar9 + 0x6918;
+    } while (uVar10 - uVar2 < 8);
   }
   return;
 }
@@ -3823,9 +3842,9 @@ void __cdecl CG_PlayerCorpseMP_DebugDraw(LocalClientNum_t param_1,ScreenPlacemen
 void __cdecl
 std::
 _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpseInfo,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-          (CG_PlayerCorpseMP_SortableCorpseInfo *param_1,long64 param_2,long64 param_3,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_4,
-          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc param_5)
+          (CG_PlayerCorpseMP_SortableCorpseInfo *_First,long64 _Hole,long64 _Bottom,
+          CG_PlayerCorpseMP_SortableCorpseInfo *_Val,
+          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc _Pred)
 
 {
   longlong lVar1;
@@ -3842,43 +3861,43 @@ _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP
   longlong lVar12;
   char cVar13;
   
-  lVar11 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar11 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar11) {
-    PVar4 = param_1[lVar1 * 2 + 2].zone;
-    PVar5 = param_1[lVar1 * 2 + 1].zone;
+    PVar4 = _First[lVar1 * 2 + 2].zone;
+    PVar5 = _First[lVar1 * 2 + 1].zone;
     cVar13 = PVar4 < PLAYER_CORPSE_ZONE_5;
     if (((((bool)cVar13 == PVar5 < PLAYER_CORPSE_ZONE_5) &&
-         (cVar13 = param_1[lVar1 * 2 + 2].visible, (bool)cVar13 == param_1[lVar1 * 2 + 1].visible))
-        && (cVar13 = param_1[lVar1 * 2 + 2].isNewNextSnap,
-           (bool)cVar13 == param_1[lVar1 * 2 + 1].isNewNextSnap)) &&
-       ((cVar13 = param_1[lVar1 * 2 + 2].fresh, (bool)cVar13 == param_1[lVar1 * 2 + 1].fresh &&
+         (cVar13 = _First[lVar1 * 2 + 2].visible, (bool)cVar13 == _First[lVar1 * 2 + 1].visible)) &&
+        (cVar13 = _First[lVar1 * 2 + 2].isNewNextSnap,
+        (bool)cVar13 == _First[lVar1 * 2 + 1].isNewNextSnap)) &&
+       ((cVar13 = _First[lVar1 * 2 + 2].fresh, (bool)cVar13 == _First[lVar1 * 2 + 1].fresh &&
         (cVar13 = PVar4 < PVar5, PVar4 == PVar5)))) {
-      if (param_1[lVar1 * 2 + 2].time == param_1[lVar1 * 2 + 1].time) {
-        cVar13 = param_1[lVar1 * 2 + 2].index < param_1[lVar1 * 2 + 1].index;
+      if (_First[lVar1 * 2 + 2].time == _First[lVar1 * 2 + 1].time) {
+        cVar13 = _First[lVar1 * 2 + 2].index < _First[lVar1 * 2 + 1].index;
       }
       else {
-        cVar13 = param_1[lVar1 * 2 + 1].time <= param_1[lVar1 * 2 + 2].time;
+        cVar13 = _First[lVar1 * 2 + 1].time <= _First[lVar1 * 2 + 2].time;
       }
     }
     lVar12 = (2 - (ulonglong)(cVar13 != '\0')) + lVar1 * 2;
-    pCVar2 = param_1 + lVar12;
+    pCVar2 = _First + lVar12;
     sVar6 = pCVar2->index;
     bVar7 = pCVar2->isNewNextSnap;
     uVar8 = pCVar2->field_0xb;
     iVar9 = pCVar2->time;
-    pCVar3 = param_1 + lVar1;
+    pCVar3 = _First + lVar1;
     pCVar3->entityState = pCVar2->entityState;
     pCVar3->index = sVar6;
     pCVar3->isNewNextSnap = bVar7;
     pCVar3->field_0xb = uVar8;
     pCVar3->time = iVar9;
-    pCVar2 = param_1 + lVar12;
+    pCVar2 = _First + lVar12;
     bVar7 = pCVar2->fresh;
     PVar4 = pCVar2->zone;
     uVar8 = pCVar2->field_0x13;
     fVar10 = pCVar2->distSquared;
-    pCVar3 = param_1 + lVar1;
+    pCVar3 = _First + lVar1;
     pCVar3->visible = pCVar2->visible;
     pCVar3->fresh = bVar7;
     pCVar3->zone = PVar4;
@@ -3886,47 +3905,47 @@ _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP
     pCVar3->distSquared = fVar10;
     lVar1 = lVar12;
   }
-  if ((lVar1 == lVar11) && ((param_3 & 1U) == 0)) {
-    pCVar3 = param_1 + param_3 + -1;
+  if ((lVar1 == lVar11) && ((_Bottom & 1U) == 0)) {
+    pCVar3 = _First + _Bottom + -1;
     sVar6 = pCVar3->index;
     bVar7 = pCVar3->isNewNextSnap;
     uVar8 = pCVar3->field_0xb;
     iVar9 = pCVar3->time;
-    pCVar2 = param_1 + lVar1;
+    pCVar2 = _First + lVar1;
     pCVar2->entityState = pCVar3->entityState;
     pCVar2->index = sVar6;
     pCVar2->isNewNextSnap = bVar7;
     pCVar2->field_0xb = uVar8;
     pCVar2->time = iVar9;
-    pCVar2 = param_1 + param_3 + -1;
+    pCVar2 = _First + _Bottom + -1;
     bVar7 = pCVar2->fresh;
     PVar4 = pCVar2->zone;
     uVar8 = pCVar2->field_0x13;
     fVar10 = pCVar2->distSquared;
-    pCVar3 = param_1 + lVar1;
+    pCVar3 = _First + lVar1;
     pCVar3->visible = pCVar2->visible;
     pCVar3->fresh = bVar7;
     pCVar3->zone = PVar4;
     pCVar3->field_0x13 = uVar8;
     pCVar3->distSquared = fVar10;
-    lVar1 = param_3 + -1;
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
-    PVar4 = param_4->zone;
+  while (_Hole < lVar1) {
+    PVar4 = _Val->zone;
     lVar11 = lVar1 + -1 >> 1;
-    PVar5 = param_1[lVar11].zone;
-    pCVar2 = param_1 + lVar11;
+    PVar5 = _First[lVar11].zone;
+    pCVar2 = _First + lVar11;
     cVar13 = PVar5 < PLAYER_CORPSE_ZONE_5;
     if (((((bool)cVar13 == PVar4 < PLAYER_CORPSE_ZONE_5) &&
-         (cVar13 = pCVar2->visible, (bool)cVar13 == param_4->visible)) &&
-        (cVar13 = pCVar2->isNewNextSnap, (bool)cVar13 == param_4->isNewNextSnap)) &&
-       ((cVar13 = pCVar2->fresh, (bool)cVar13 == param_4->fresh &&
+         (cVar13 = pCVar2->visible, (bool)cVar13 == _Val->visible)) &&
+        (cVar13 = pCVar2->isNewNextSnap, (bool)cVar13 == _Val->isNewNextSnap)) &&
+       ((cVar13 = pCVar2->fresh, (bool)cVar13 == _Val->fresh &&
         (cVar13 = PVar5 < PVar4, PVar5 == PVar4)))) {
-      if (pCVar2->time == param_4->time) {
-        cVar13 = pCVar2->index < param_4->index;
+      if (pCVar2->time == _Val->time) {
+        cVar13 = pCVar2->index < _Val->index;
       }
       else {
-        cVar13 = param_4->time <= pCVar2->time;
+        cVar13 = _Val->time <= pCVar2->time;
       }
     }
     if (cVar13 == '\0') break;
@@ -3934,7 +3953,7 @@ _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP
     bVar7 = pCVar2->isNewNextSnap;
     uVar8 = pCVar2->field_0xb;
     iVar9 = pCVar2->time;
-    pCVar3 = param_1 + lVar1;
+    pCVar3 = _First + lVar1;
     pCVar3->entityState = pCVar2->entityState;
     pCVar3->index = sVar6;
     pCVar3->isNewNextSnap = bVar7;
@@ -3944,7 +3963,7 @@ _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP
     PVar4 = pCVar2->zone;
     uVar8 = pCVar2->field_0x13;
     fVar10 = pCVar2->distSquared;
-    pCVar3 = param_1 + lVar1;
+    pCVar3 = _First + lVar1;
     pCVar3->visible = pCVar2->visible;
     pCVar3->fresh = bVar7;
     pCVar3->zone = PVar4;
@@ -3952,22 +3971,22 @@ _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP
     pCVar3->distSquared = fVar10;
     lVar1 = lVar11;
   }
-  sVar6 = param_4->index;
-  bVar7 = param_4->isNewNextSnap;
-  uVar8 = param_4->field_0xb;
-  iVar9 = param_4->time;
-  pCVar2 = param_1 + lVar1;
-  pCVar2->entityState = param_4->entityState;
+  sVar6 = _Val->index;
+  bVar7 = _Val->isNewNextSnap;
+  uVar8 = _Val->field_0xb;
+  iVar9 = _Val->time;
+  pCVar2 = _First + lVar1;
+  pCVar2->entityState = _Val->entityState;
   pCVar2->index = sVar6;
   pCVar2->isNewNextSnap = bVar7;
   pCVar2->field_0xb = uVar8;
   pCVar2->time = iVar9;
-  bVar7 = param_4->fresh;
-  PVar4 = param_4->zone;
-  uVar8 = param_4->field_0x13;
-  fVar10 = param_4->distSquared;
-  pCVar2 = param_1 + lVar1;
-  pCVar2->visible = param_4->visible;
+  bVar7 = _Val->fresh;
+  PVar4 = _Val->zone;
+  uVar8 = _Val->field_0x13;
+  fVar10 = _Val->distSquared;
+  pCVar2 = _First + lVar1;
+  pCVar2->visible = _Val->visible;
   pCVar2->fresh = bVar7;
   pCVar2->zone = PVar4;
   pCVar2->field_0x13 = uVar8;
@@ -3985,9 +4004,8 @@ _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP
 void __cdecl
 std::
 _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-          (CG_PlayerCorpseMP_SortableCorpseInfo *param_1,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_2,
-          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc param_3)
+          (CG_PlayerCorpseMP_SortableCorpseInfo *_First,CG_PlayerCorpseMP_SortableCorpseInfo *_Last,
+          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc _Pred)
 
 {
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar1;
@@ -4023,12 +4041,11 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
   char cStack_47;
   PlayerCorpseMPViewZone PStack_46;
   
-  lVar22 = ((longlong)param_2 - (longlong)param_1) / 6 +
-           ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+  lVar22 = ((longlong)_Last - (longlong)_First) / 6 + ((longlong)_Last - (longlong)_First >> 0x3f);
   uVar21 = (lVar22 >> 2) - (lVar22 >> 0x3f);
   lVar22 = (longlong)uVar21 >> 1;
   if (0 < lVar22) {
-    pCVar20 = param_1 + lVar22;
+    pCVar20 = _First + lVar22;
     lVar25 = (longlong)(uVar21 - 1) >> 1;
     do {
       peVar10 = pCVar20[-1].entityState;
@@ -4045,41 +4062,41 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
       lVar22 = lVar22 + -1;
       lVar24 = lVar22;
       while (lVar24 < lVar25) {
-        PVar8 = param_1[lVar24 * 2 + 2].zone;
-        PVar9 = param_1[lVar24 * 2 + 1].zone;
+        PVar8 = _First[lVar24 * 2 + 2].zone;
+        PVar9 = _First[lVar24 * 2 + 1].zone;
         cVar26 = PVar8 < PLAYER_CORPSE_ZONE_5;
         if (((((bool)cVar26 == PVar9 < PLAYER_CORPSE_ZONE_5) &&
-             (cVar26 = param_1[lVar24 * 2 + 2].visible,
-             (bool)cVar26 == param_1[lVar24 * 2 + 1].visible)) &&
-            (cVar26 = param_1[lVar24 * 2 + 2].isNewNextSnap,
-            (bool)cVar26 == param_1[lVar24 * 2 + 1].isNewNextSnap)) &&
-           ((cVar26 = param_1[lVar24 * 2 + 2].fresh, (bool)cVar26 == param_1[lVar24 * 2 + 1].fresh
-            && (cVar26 = PVar8 < PVar9, PVar8 == PVar9)))) {
-          if (param_1[lVar24 * 2 + 2].time == param_1[lVar24 * 2 + 1].time) {
-            cVar26 = param_1[lVar24 * 2 + 2].index < param_1[lVar24 * 2 + 1].index;
+             (cVar26 = _First[lVar24 * 2 + 2].visible,
+             (bool)cVar26 == _First[lVar24 * 2 + 1].visible)) &&
+            (cVar26 = _First[lVar24 * 2 + 2].isNewNextSnap,
+            (bool)cVar26 == _First[lVar24 * 2 + 1].isNewNextSnap)) &&
+           ((cVar26 = _First[lVar24 * 2 + 2].fresh, (bool)cVar26 == _First[lVar24 * 2 + 1].fresh &&
+            (cVar26 = PVar8 < PVar9, PVar8 == PVar9)))) {
+          if (_First[lVar24 * 2 + 2].time == _First[lVar24 * 2 + 1].time) {
+            cVar26 = _First[lVar24 * 2 + 2].index < _First[lVar24 * 2 + 1].index;
           }
           else {
-            cVar26 = param_1[lVar24 * 2 + 1].time <= param_1[lVar24 * 2 + 2].time;
+            cVar26 = _First[lVar24 * 2 + 1].time <= _First[lVar24 * 2 + 2].time;
           }
         }
         lVar23 = (2 - (ulonglong)(cVar26 != '\0')) + lVar24 * 2;
-        pCVar1 = param_1 + lVar23;
+        pCVar1 = _First + lVar23;
         sVar15 = pCVar1->index;
         bVar16 = pCVar1->isNewNextSnap;
         uVar17 = pCVar1->field_0xb;
         iVar18 = pCVar1->time;
-        pCVar2 = param_1 + lVar24;
+        pCVar2 = _First + lVar24;
         pCVar2->entityState = pCVar1->entityState;
         pCVar2->index = sVar15;
         pCVar2->isNewNextSnap = bVar16;
         pCVar2->field_0xb = uVar17;
         pCVar2->time = iVar18;
-        pCVar1 = param_1 + lVar23;
+        pCVar1 = _First + lVar23;
         bVar16 = pCVar1->fresh;
         PVar8 = pCVar1->zone;
         uVar17 = pCVar1->field_0x13;
         fVar19 = pCVar1->distSquared;
-        pCVar2 = param_1 + lVar24;
+        pCVar2 = _First + lVar24;
         pCVar2->visible = pCVar1->visible;
         pCVar2->fresh = bVar16;
         pCVar2->zone = PVar8;
@@ -4088,23 +4105,23 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
         lVar24 = lVar23;
       }
       if ((lVar24 == lVar25) && ((uVar21 & 1) == 0)) {
-        pCVar2 = param_1 + (uVar21 - 1);
+        pCVar2 = _First + (uVar21 - 1);
         sVar15 = pCVar2->index;
         bVar16 = pCVar2->isNewNextSnap;
         uVar17 = pCVar2->field_0xb;
         iVar18 = pCVar2->time;
-        pCVar1 = param_1 + lVar24;
+        pCVar1 = _First + lVar24;
         pCVar1->entityState = pCVar2->entityState;
         pCVar1->index = sVar15;
         pCVar1->isNewNextSnap = bVar16;
         pCVar1->field_0xb = uVar17;
         pCVar1->time = iVar18;
-        pCVar1 = param_1 + (uVar21 - 1);
+        pCVar1 = _First + (uVar21 - 1);
         bVar16 = pCVar1->fresh;
         PVar8 = pCVar1->zone;
         uVar17 = pCVar1->field_0x13;
         fVar19 = pCVar1->distSquared;
-        pCVar2 = param_1 + lVar24;
+        pCVar2 = _First + lVar24;
         pCVar2->visible = pCVar1->visible;
         pCVar2->fresh = bVar16;
         pCVar2->zone = PVar8;
@@ -4115,8 +4132,8 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
       if (lVar22 < lVar24) {
         do {
           lVar23 = lVar24 + -1 >> 1;
-          PVar8 = param_1[lVar23].zone;
-          pCVar1 = param_1 + lVar23;
+          PVar8 = _First[lVar23].zone;
+          pCVar1 = _First + lVar23;
           cVar26 = PVar8 < PLAYER_CORPSE_ZONE_5;
           if (((((bool)cVar26 == (byte)uVar5 < PLAYER_CORPSE_ZONE_5) &&
                (cVar26 = pCVar1->visible, cVar26 == uVar3)) &&
@@ -4135,7 +4152,7 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
           bVar16 = pCVar1->isNewNextSnap;
           uVar17 = pCVar1->field_0xb;
           iVar18 = pCVar1->time;
-          pCVar2 = param_1 + lVar24;
+          pCVar2 = _First + lVar24;
           pCVar2->entityState = pCVar1->entityState;
           pCVar2->index = sVar15;
           pCVar2->isNewNextSnap = bVar16;
@@ -4145,7 +4162,7 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
           PVar8 = pCVar1->zone;
           uVar17 = pCVar1->field_0x13;
           fVar19 = pCVar1->distSquared;
-          pCVar2 = param_1 + lVar24;
+          pCVar2 = _First + lVar24;
           pCVar2->visible = pCVar1->visible;
           pCVar2->fresh = bVar16;
           pCVar2->zone = PVar8;
@@ -4154,13 +4171,13 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
           lVar24 = lVar23;
         } while (lVar22 < lVar23);
       }
-      pCVar1 = param_1 + lVar24;
+      pCVar1 = _First + lVar24;
       pCVar1->entityState = peVar10;
       pCVar1->index = uVar11;
       pCVar1->isNewNextSnap = (bool)uVar12;
       pCVar1->field_0xb = uVar13;
       pCVar1->time = uVar14;
-      pCVar1 = param_1 + lVar24;
+      pCVar1 = _First + lVar24;
       pCVar1->visible = (bool)uVar3;
       pCVar1->fresh = (bool)uVar4;
       pCVar1->zone = uVar5;
@@ -4181,9 +4198,8 @@ _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_So
 CG_PlayerCorpseMP_SortableCorpseInfo * __cdecl
 std::
 _Insertion_sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-          (CG_PlayerCorpseMP_SortableCorpseInfo *param_1,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_2,
-          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc param_3)
+          (CG_PlayerCorpseMP_SortableCorpseInfo *_First,CG_PlayerCorpseMP_SortableCorpseInfo *_Last,
+          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc _Pred)
 
 {
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar1;
@@ -4212,14 +4228,14 @@ _Insertion_sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpse
   undefined6 uVar6;
   undefined5 uVar8;
   
-  if (param_1 == param_2) {
-    return param_2;
+  if (_First == _Last) {
+    return _Last;
   }
-  pCVar19 = param_1 + 1;
-  if (pCVar19 == param_2) {
-    return param_2;
+  pCVar19 = _First + 1;
+  if (pCVar19 == _Last) {
+    return _Last;
   }
-  _Size = (longlong)pCVar19 - (longlong)param_1;
+  _Size = (longlong)pCVar19 - (longlong)_First;
   do {
     uVar2 = pCVar19->visible;
     uVar4 = pCVar19->fresh;
@@ -4233,22 +4249,22 @@ _Insertion_sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpse
     uVar12 = pCVar19->isNewNextSnap;
     uVar13 = pCVar19->field_0xb;
     uVar14 = pCVar19->time;
-    PVar15 = param_1->zone;
+    PVar15 = _First->zone;
     cVar21 = (byte)uVar5 < 5;
     if (((((byte)uVar5 < 5 == PVar15 < PLAYER_CORPSE_ZONE_5) &&
-         (cVar21 = uVar2, (bool)uVar2 == param_1->visible)) &&
-        (cVar21 = uVar12, (bool)uVar12 == param_1->isNewNextSnap)) &&
-       ((cVar21 = uVar4, (bool)uVar4 == param_1->fresh &&
+         (cVar21 = uVar2, (bool)uVar2 == _First->visible)) &&
+        (cVar21 = uVar12, (bool)uVar12 == _First->isNewNextSnap)) &&
+       ((cVar21 = uVar4, (bool)uVar4 == _First->fresh &&
         (uVar17 = (uint)uVar6 & 0xff, cVar21 = uVar17 < PVar15, uVar17 == PVar15)))) {
-      if (uVar14 == param_1->time) {
-        cVar21 = (short)uVar11 < param_1->index;
+      if (uVar14 == _First->time) {
+        cVar21 = (short)uVar11 < _First->index;
       }
       else {
-        cVar21 = param_1->time <= (int)uVar14;
+        cVar21 = _First->time <= (int)uVar14;
       }
     }
     if (cVar21 == '\0') {
-      pbVar18 = &param_1->visible + _Size;
+      pbVar18 = &_First->visible + _Size;
       pCVar20 = pCVar19;
       while( true ) {
         bVar16 = pbVar18[-0x16];
@@ -4293,22 +4309,22 @@ _Insertion_sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpse
       pCVar20->distSquared = (float)uVar9;
     }
     else {
-      memmove(param_1 + 1,param_1,_Size);
-      param_1->entityState = (entityState_t *)uVar10;
-      param_1->index = uVar11;
-      param_1->isNewNextSnap = (bool)uVar12;
-      param_1->field_0xb = uVar13;
-      param_1->time = uVar14;
-      param_1->visible = (bool)uVar2;
-      param_1->fresh = (bool)uVar4;
-      param_1->zone = uVar5;
-      param_1->field_0x13 = uVar7;
-      param_1->distSquared = (float)uVar9;
+      memmove(_First + 1,_First,_Size);
+      _First->entityState = (entityState_t *)uVar10;
+      _First->index = uVar11;
+      _First->isNewNextSnap = (bool)uVar12;
+      _First->field_0xb = uVar13;
+      _First->time = uVar14;
+      _First->visible = (bool)uVar2;
+      _First->fresh = (bool)uVar4;
+      _First->zone = uVar5;
+      _First->field_0x13 = uVar7;
+      _First->distSquared = (float)uVar9;
     }
     pCVar19 = pCVar19 + 1;
     _Size = _Size + 0x18;
-  } while (pCVar19 != param_2);
-  return param_2;
+  } while (pCVar19 != _Last);
+  return _Last;
 }
 
 
@@ -4321,10 +4337,9 @@ _Insertion_sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpse
 void __cdecl
 std::
 _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-          (CG_PlayerCorpseMP_SortableCorpseInfo *param_1,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_2,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_3,
-          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc param_4)
+          (CG_PlayerCorpseMP_SortableCorpseInfo *_First,CG_PlayerCorpseMP_SortableCorpseInfo *_Mid,
+          CG_PlayerCorpseMP_SortableCorpseInfo *_Last,
+          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc _Pred)
 
 {
   undefined1 uVar1;
@@ -4354,159 +4369,159 @@ _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_Sortabl
   PlayerCorpseMPViewZone PVar25;
   char cVar26;
   
-  PVar25 = param_2->zone;
-  PVar6 = param_1->zone;
+  PVar25 = _Mid->zone;
+  PVar6 = _First->zone;
   cVar26 = PVar25 < PLAYER_CORPSE_ZONE_5;
   if (((((bool)cVar26 == PVar6 < PLAYER_CORPSE_ZONE_5) &&
-       (cVar26 = param_2->visible, (bool)cVar26 == param_1->visible)) &&
-      (cVar26 = param_2->isNewNextSnap, (bool)cVar26 == param_1->isNewNextSnap)) &&
-     ((cVar26 = param_2->fresh, (bool)cVar26 == param_1->fresh &&
+       (cVar26 = _Mid->visible, (bool)cVar26 == _First->visible)) &&
+      (cVar26 = _Mid->isNewNextSnap, (bool)cVar26 == _First->isNewNextSnap)) &&
+     ((cVar26 = _Mid->fresh, (bool)cVar26 == _First->fresh &&
       (cVar26 = PVar25 < PVar6, PVar25 == PVar6)))) {
-    if (param_2->time == param_1->time) {
-      cVar26 = param_2->index < param_1->index;
+    if (_Mid->time == _First->time) {
+      cVar26 = _Mid->index < _First->index;
     }
     else {
-      cVar26 = param_1->time <= param_2->time;
+      cVar26 = _First->time <= _Mid->time;
     }
   }
   if (cVar26 != '\0') {
-    sVar12 = param_1->index;
-    bVar13 = param_1->isNewNextSnap;
-    uVar14 = param_1->field_0xb;
-    iVar15 = param_1->time;
-    peVar7 = param_2->entityState;
-    sVar17 = param_2->index;
-    bVar18 = param_2->isNewNextSnap;
-    uVar19 = param_2->field_0xb;
-    iVar20 = param_2->time;
-    bVar21 = param_2->visible;
-    bVar22 = param_2->fresh;
-    PVar6 = param_2->zone;
-    uVar23 = param_2->field_0x13;
-    fVar24 = param_2->distSquared;
-    param_2->entityState = param_1->entityState;
-    param_2->index = sVar12;
-    param_2->isNewNextSnap = bVar13;
-    param_2->field_0xb = uVar14;
-    param_2->time = iVar15;
-    bVar13 = param_1->fresh;
-    PVar25 = param_1->zone;
-    uVar14 = param_1->field_0x13;
-    fVar16 = param_1->distSquared;
-    param_2->visible = param_1->visible;
-    param_2->fresh = bVar13;
-    param_2->zone = PVar25;
-    param_2->field_0x13 = uVar14;
-    param_2->distSquared = fVar16;
-    param_1->entityState = peVar7;
-    param_1->index = sVar17;
-    param_1->isNewNextSnap = bVar18;
-    param_1->field_0xb = uVar19;
-    param_1->time = iVar20;
-    param_1->visible = bVar21;
-    param_1->fresh = bVar22;
-    param_1->zone = PVar6;
-    param_1->field_0x13 = uVar23;
-    param_1->distSquared = fVar24;
-    PVar25 = param_2->zone;
+    sVar12 = _First->index;
+    bVar13 = _First->isNewNextSnap;
+    uVar14 = _First->field_0xb;
+    iVar15 = _First->time;
+    peVar7 = _Mid->entityState;
+    sVar17 = _Mid->index;
+    bVar18 = _Mid->isNewNextSnap;
+    uVar19 = _Mid->field_0xb;
+    iVar20 = _Mid->time;
+    bVar21 = _Mid->visible;
+    bVar22 = _Mid->fresh;
+    PVar6 = _Mid->zone;
+    uVar23 = _Mid->field_0x13;
+    fVar24 = _Mid->distSquared;
+    _Mid->entityState = _First->entityState;
+    _Mid->index = sVar12;
+    _Mid->isNewNextSnap = bVar13;
+    _Mid->field_0xb = uVar14;
+    _Mid->time = iVar15;
+    bVar13 = _First->fresh;
+    PVar25 = _First->zone;
+    uVar14 = _First->field_0x13;
+    fVar16 = _First->distSquared;
+    _Mid->visible = _First->visible;
+    _Mid->fresh = bVar13;
+    _Mid->zone = PVar25;
+    _Mid->field_0x13 = uVar14;
+    _Mid->distSquared = fVar16;
+    _First->entityState = peVar7;
+    _First->index = sVar17;
+    _First->isNewNextSnap = bVar18;
+    _First->field_0xb = uVar19;
+    _First->time = iVar20;
+    _First->visible = bVar21;
+    _First->fresh = bVar22;
+    _First->zone = PVar6;
+    _First->field_0x13 = uVar23;
+    _First->distSquared = fVar24;
+    PVar25 = _Mid->zone;
   }
-  PVar6 = param_3->zone;
+  PVar6 = _Last->zone;
   cVar26 = PVar6 < PLAYER_CORPSE_ZONE_5;
   if ((((bool)cVar26 == PVar25 < PLAYER_CORPSE_ZONE_5) &&
-      (cVar26 = param_3->visible, (bool)cVar26 == param_2->visible)) &&
-     ((cVar26 = param_3->isNewNextSnap, (bool)cVar26 == param_2->isNewNextSnap &&
-      ((cVar26 = param_3->fresh, (bool)cVar26 == param_2->fresh &&
+      (cVar26 = _Last->visible, (bool)cVar26 == _Mid->visible)) &&
+     ((cVar26 = _Last->isNewNextSnap, (bool)cVar26 == _Mid->isNewNextSnap &&
+      ((cVar26 = _Last->fresh, (bool)cVar26 == _Mid->fresh &&
        (cVar26 = PVar6 < PVar25, PVar6 == PVar25)))))) {
-    if (param_3->time == param_2->time) {
-      cVar26 = param_3->index < param_2->index;
+    if (_Last->time == _Mid->time) {
+      cVar26 = _Last->index < _Mid->index;
     }
     else {
-      cVar26 = param_2->time <= param_3->time;
+      cVar26 = _Mid->time <= _Last->time;
     }
   }
   if (cVar26 != '\0') {
-    peVar7 = param_3->entityState;
-    uVar8 = param_3->index;
-    uVar9 = param_3->isNewNextSnap;
-    uVar10 = param_3->field_0xb;
-    uVar11 = param_3->time;
-    uVar1 = param_3->visible;
-    uVar2 = param_3->fresh;
-    uVar3 = param_3->zone;
-    uVar4 = param_3->field_0x13;
-    uVar5 = param_3->distSquared;
-    sVar12 = param_2->index;
-    bVar13 = param_2->isNewNextSnap;
-    uVar14 = param_2->field_0xb;
-    iVar15 = param_2->time;
-    param_3->entityState = param_2->entityState;
-    param_3->index = sVar12;
-    param_3->isNewNextSnap = bVar13;
-    param_3->field_0xb = uVar14;
-    param_3->time = iVar15;
-    bVar13 = param_2->fresh;
-    PVar25 = param_2->zone;
-    uVar14 = param_2->field_0x13;
-    fVar16 = param_2->distSquared;
-    param_3->visible = param_2->visible;
-    param_3->fresh = bVar13;
-    param_3->zone = PVar25;
-    param_3->field_0x13 = uVar14;
-    param_3->distSquared = fVar16;
-    param_2->entityState = peVar7;
-    param_2->index = uVar8;
-    param_2->isNewNextSnap = (bool)uVar9;
-    param_2->field_0xb = uVar10;
-    param_2->time = uVar11;
-    param_2->visible = (bool)uVar1;
-    param_2->fresh = (bool)uVar2;
-    param_2->zone = uVar3;
-    param_2->field_0x13 = uVar4;
-    param_2->distSquared = (float)uVar5;
-    PVar25 = param_2->zone;
-    PVar6 = param_1->zone;
+    peVar7 = _Last->entityState;
+    uVar8 = _Last->index;
+    uVar9 = _Last->isNewNextSnap;
+    uVar10 = _Last->field_0xb;
+    uVar11 = _Last->time;
+    uVar1 = _Last->visible;
+    uVar2 = _Last->fresh;
+    uVar3 = _Last->zone;
+    uVar4 = _Last->field_0x13;
+    uVar5 = _Last->distSquared;
+    sVar12 = _Mid->index;
+    bVar13 = _Mid->isNewNextSnap;
+    uVar14 = _Mid->field_0xb;
+    iVar15 = _Mid->time;
+    _Last->entityState = _Mid->entityState;
+    _Last->index = sVar12;
+    _Last->isNewNextSnap = bVar13;
+    _Last->field_0xb = uVar14;
+    _Last->time = iVar15;
+    bVar13 = _Mid->fresh;
+    PVar25 = _Mid->zone;
+    uVar14 = _Mid->field_0x13;
+    fVar16 = _Mid->distSquared;
+    _Last->visible = _Mid->visible;
+    _Last->fresh = bVar13;
+    _Last->zone = PVar25;
+    _Last->field_0x13 = uVar14;
+    _Last->distSquared = fVar16;
+    _Mid->entityState = peVar7;
+    _Mid->index = uVar8;
+    _Mid->isNewNextSnap = (bool)uVar9;
+    _Mid->field_0xb = uVar10;
+    _Mid->time = uVar11;
+    _Mid->visible = (bool)uVar1;
+    _Mid->fresh = (bool)uVar2;
+    _Mid->zone = uVar3;
+    _Mid->field_0x13 = uVar4;
+    _Mid->distSquared = (float)uVar5;
+    PVar25 = _Mid->zone;
+    PVar6 = _First->zone;
     cVar26 = PVar25 < PLAYER_CORPSE_ZONE_5;
     if (((((bool)cVar26 == PVar6 < PLAYER_CORPSE_ZONE_5) &&
-         (cVar26 = param_2->visible, (bool)cVar26 == param_1->visible)) &&
-        (cVar26 = param_2->isNewNextSnap, (bool)cVar26 == param_1->isNewNextSnap)) &&
-       ((cVar26 = param_2->fresh, (bool)cVar26 == param_1->fresh &&
+         (cVar26 = _Mid->visible, (bool)cVar26 == _First->visible)) &&
+        (cVar26 = _Mid->isNewNextSnap, (bool)cVar26 == _First->isNewNextSnap)) &&
+       ((cVar26 = _Mid->fresh, (bool)cVar26 == _First->fresh &&
         (cVar26 = PVar25 < PVar6, PVar25 == PVar6)))) {
-      if (param_2->time == param_1->time) {
-        cVar26 = param_2->index < param_1->index;
+      if (_Mid->time == _First->time) {
+        cVar26 = _Mid->index < _First->index;
       }
       else {
-        cVar26 = param_1->time <= param_2->time;
+        cVar26 = _First->time <= _Mid->time;
       }
     }
     if (cVar26 != '\0') {
-      sVar12 = param_1->index;
-      bVar13 = param_1->isNewNextSnap;
-      uVar14 = param_1->field_0xb;
-      iVar15 = param_1->time;
-      param_2->entityState = param_1->entityState;
-      param_2->index = sVar12;
-      param_2->isNewNextSnap = bVar13;
-      param_2->field_0xb = uVar14;
-      param_2->time = iVar15;
-      bVar13 = param_1->fresh;
-      PVar25 = param_1->zone;
-      uVar14 = param_1->field_0x13;
-      fVar16 = param_1->distSquared;
-      param_2->visible = param_1->visible;
-      param_2->fresh = bVar13;
-      param_2->zone = PVar25;
-      param_2->field_0x13 = uVar14;
-      param_2->distSquared = fVar16;
-      param_1->entityState = peVar7;
-      param_1->index = uVar8;
-      param_1->isNewNextSnap = (bool)uVar9;
-      param_1->field_0xb = uVar10;
-      param_1->time = uVar11;
-      param_1->visible = (bool)uVar1;
-      param_1->fresh = (bool)uVar2;
-      param_1->zone = uVar3;
-      param_1->field_0x13 = uVar4;
-      param_1->distSquared = (float)uVar5;
+      sVar12 = _First->index;
+      bVar13 = _First->isNewNextSnap;
+      uVar14 = _First->field_0xb;
+      iVar15 = _First->time;
+      _Mid->entityState = _First->entityState;
+      _Mid->index = sVar12;
+      _Mid->isNewNextSnap = bVar13;
+      _Mid->field_0xb = uVar14;
+      _Mid->time = iVar15;
+      bVar13 = _First->fresh;
+      PVar25 = _First->zone;
+      uVar14 = _First->field_0x13;
+      fVar16 = _First->distSquared;
+      _Mid->visible = _First->visible;
+      _Mid->fresh = bVar13;
+      _Mid->zone = PVar25;
+      _Mid->field_0x13 = uVar14;
+      _Mid->distSquared = fVar16;
+      _First->entityState = peVar7;
+      _First->index = uVar8;
+      _First->isNewNextSnap = (bool)uVar9;
+      _First->field_0xb = uVar10;
+      _First->time = uVar11;
+      _First->visible = (bool)uVar1;
+      _First->fresh = (bool)uVar2;
+      _First->zone = uVar3;
+      _First->field_0x13 = uVar4;
+      _First->distSquared = (float)uVar5;
     }
   }
   return;
@@ -4548,40 +4563,40 @@ _Partition_by_median_guess_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_P
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar18;
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar19;
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar20;
+  CG_PlayerCorpseMP_SortableCorpseInfo *_Mid;
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar21;
   CG_PlayerCorpseMP_SortableCorpseInfo *pCVar22;
-  CG_PlayerCorpseMP_SortableCorpseInfo *pCVar23;
-  bool bVar24;
-  char cVar25;
-  bool bVar26;
+  bool bVar23;
+  char cVar24;
+  bool bVar25;
   
-  pCVar21 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
   lVar16 = ((longlong)param_2 + (-0x18 - (longlong)param_1)) / 0x18;
   if (lVar16 < 0x29) {
     _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-              (param_1,pCVar21,param_2 + -1,param_3);
+              (param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar16 = lVar16 + 1 >> 3;
     _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
               (param_1,param_1 + lVar16,param_1 + lVar16 * 2,param_3);
     _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-              (pCVar21 + -lVar16,pCVar21,pCVar21 + lVar16,param_3);
+              (_Mid + -lVar16,_Mid,_Mid + lVar16,param_3);
     _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
               (param_2 + lVar16 * -2 + -1,param_2 + (-1 - lVar16),param_2 + -1,param_3);
     _Med3_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-              (param_1 + lVar16,pCVar21,param_2 + (-1 - lVar16),param_3);
+              (param_1 + lVar16,_Mid,param_2 + (-1 - lVar16),param_3);
   }
-  pCVar19 = pCVar21 + 1;
-  if (param_1 < pCVar21) {
-    pbVar17 = &pCVar21[-1].visible;
+  pCVar19 = _Mid + 1;
+  if (param_1 < _Mid) {
+    pbVar17 = &_Mid[-1].visible;
     do {
       PVar1 = pbVar17[2];
       PVar2 = pbVar17[0x1a];
-      bVar24 = PVar1 < PLAYER_CORPSE_ZONE_5;
-      cVar25 = PVar2 < PLAYER_CORPSE_ZONE_5;
-      cVar15 = bVar24;
-      if ((((bVar24 == (bool)cVar25) && (cVar15 = *pbVar17, *pbVar17 == pbVar17[0x18])) &&
+      bVar23 = PVar1 < PLAYER_CORPSE_ZONE_5;
+      cVar24 = PVar2 < PLAYER_CORPSE_ZONE_5;
+      cVar15 = bVar23;
+      if ((((bVar23 == (bool)cVar24) && (cVar15 = *pbVar17, *pbVar17 == pbVar17[0x18])) &&
           (cVar15 = pbVar17[-6], pbVar17[-6] == pbVar17[0x12])) &&
          ((cVar15 = pbVar17[1], pbVar17[1] == pbVar17[0x19] &&
           (cVar15 = PVar1 < PVar2, PVar1 == PVar2)))) {
@@ -4593,57 +4608,57 @@ _Partition_by_median_guess_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_P
         }
       }
       if (cVar15 != '\0') break;
-      if ((((bool)cVar25 == bVar24) && (cVar25 = pbVar17[0x18], (bool)cVar25 == *pbVar17)) &&
-         ((cVar25 = pbVar17[0x12], (bool)cVar25 == pbVar17[-6] &&
-          ((cVar25 = pbVar17[0x19], (bool)cVar25 == pbVar17[1] &&
-           (cVar25 = PVar2 < PVar1, PVar2 == PVar1)))))) {
+      if ((((bool)cVar24 == bVar23) && (cVar24 = pbVar17[0x18], (bool)cVar24 == *pbVar17)) &&
+         ((cVar24 = pbVar17[0x12], (bool)cVar24 == pbVar17[-6] &&
+          ((cVar24 = pbVar17[0x19], (bool)cVar24 == pbVar17[1] &&
+           (cVar24 = PVar2 < PVar1, PVar2 == PVar1)))))) {
         if (*(int *)(pbVar17 + 0x14) == *(int *)(pbVar17 + -4)) {
-          cVar25 = *(short *)(pbVar17 + 0x10) < *(short *)(pbVar17 + -8);
+          cVar24 = *(short *)(pbVar17 + 0x10) < *(short *)(pbVar17 + -8);
         }
         else {
-          cVar25 = *(int *)(pbVar17 + -4) <= *(int *)(pbVar17 + 0x14);
+          cVar24 = *(int *)(pbVar17 + -4) <= *(int *)(pbVar17 + 0x14);
         }
       }
-      if (cVar25 != '\0') break;
-      pCVar21 = pCVar21 + -1;
+      if (cVar24 != '\0') break;
+      _Mid = _Mid + -1;
       pbVar17 = pbVar17 + -0x18;
-    } while (param_1 < pCVar21);
+    } while (param_1 < _Mid);
   }
   pCVar20 = pCVar19;
-  pCVar18 = pCVar21;
+  pCVar18 = _Mid;
   if (pCVar19 < param_2) {
-    PVar1 = pCVar21->zone;
-    bVar24 = PVar1 < PLAYER_CORPSE_ZONE_5;
+    PVar1 = _Mid->zone;
+    bVar23 = PVar1 < PLAYER_CORPSE_ZONE_5;
     while( true ) {
       PVar2 = pCVar19->zone;
-      bVar26 = PVar2 < PLAYER_CORPSE_ZONE_5;
-      cVar25 = bVar26;
-      if ((((bVar26 == bVar24) && (cVar25 = pCVar19->visible, pCVar19->visible == pCVar21->visible))
-          && (cVar25 = pCVar19->isNewNextSnap, pCVar19->isNewNextSnap == pCVar21->isNewNextSnap)) &&
-         ((cVar25 = pCVar19->fresh, pCVar19->fresh == pCVar21->fresh &&
-          (cVar25 = PVar2 < PVar1, PVar2 == PVar1)))) {
-        if (pCVar19->time == pCVar21->time) {
-          cVar25 = pCVar19->index < pCVar21->index;
+      bVar25 = PVar2 < PLAYER_CORPSE_ZONE_5;
+      cVar24 = bVar25;
+      if ((((bVar25 == bVar23) && (cVar24 = pCVar19->visible, pCVar19->visible == _Mid->visible)) &&
+          (cVar24 = pCVar19->isNewNextSnap, pCVar19->isNewNextSnap == _Mid->isNewNextSnap)) &&
+         ((cVar24 = pCVar19->fresh, pCVar19->fresh == _Mid->fresh &&
+          (cVar24 = PVar2 < PVar1, PVar2 == PVar1)))) {
+        if (pCVar19->time == _Mid->time) {
+          cVar24 = pCVar19->index < _Mid->index;
         }
         else {
-          cVar25 = pCVar21->time <= pCVar19->time;
+          cVar24 = _Mid->time <= pCVar19->time;
         }
       }
       pCVar20 = pCVar19;
-      if (cVar25 != '\0') break;
-      cVar25 = bVar24;
-      if (((bVar24 == bVar26) && (cVar25 = pCVar21->visible, pCVar21->visible == pCVar19->visible))
-         && ((cVar25 = pCVar21->isNewNextSnap, pCVar21->isNewNextSnap == pCVar19->isNewNextSnap &&
-             ((cVar25 = pCVar21->fresh, pCVar21->fresh == pCVar19->fresh &&
-              (cVar25 = PVar1 < PVar2, PVar1 == PVar2)))))) {
-        if (pCVar21->time == pCVar19->time) {
-          cVar25 = pCVar21->index < pCVar19->index;
+      if (cVar24 != '\0') break;
+      cVar24 = bVar23;
+      if (((bVar23 == bVar25) && (cVar24 = _Mid->visible, _Mid->visible == pCVar19->visible)) &&
+         ((cVar24 = _Mid->isNewNextSnap, _Mid->isNewNextSnap == pCVar19->isNewNextSnap &&
+          ((cVar24 = _Mid->fresh, _Mid->fresh == pCVar19->fresh &&
+           (cVar24 = PVar1 < PVar2, PVar1 == PVar2)))))) {
+        if (_Mid->time == pCVar19->time) {
+          cVar24 = _Mid->index < pCVar19->index;
         }
         else {
-          cVar25 = pCVar19->time <= pCVar21->time;
+          cVar24 = pCVar19->time <= _Mid->time;
         }
       }
-      if ((cVar25 != '\0') || (pCVar19 = pCVar19 + 1, pCVar20 = pCVar19, param_2 <= pCVar19)) break;
+      if ((cVar24 != '\0') || (pCVar19 = pCVar19 + 1, pCVar20 = pCVar19, param_2 <= pCVar19)) break;
     }
   }
 joined_r0x000140417487:
@@ -4652,71 +4667,71 @@ joined_r0x000140417487:
 joined_r0x000140417590:
       for (; param_1 < pCVar18; pCVar18 = pCVar18 + -1) {
         PVar1 = pCVar18[-1].zone;
-        PVar2 = pCVar21->zone;
-        bVar24 = PVar1 < PLAYER_CORPSE_ZONE_5;
-        cVar25 = PVar2 < PLAYER_CORPSE_ZONE_5;
-        cVar15 = bVar24;
-        if ((((bVar24 == (bool)cVar25) &&
-             (cVar15 = pCVar18[-1].visible, pCVar18[-1].visible == pCVar21->visible)) &&
-            (cVar15 = pCVar18[-1].isNewNextSnap, pCVar18[-1].isNewNextSnap == pCVar21->isNewNextSnap
-            )) && ((cVar15 = pCVar18[-1].fresh, pCVar18[-1].fresh == pCVar21->fresh &&
-                   (cVar15 = PVar1 < PVar2, PVar1 == PVar2)))) {
-          if (pCVar18[-1].time == pCVar21->time) {
-            cVar15 = pCVar18[-1].index < pCVar21->index;
+        PVar2 = _Mid->zone;
+        bVar23 = PVar1 < PLAYER_CORPSE_ZONE_5;
+        cVar24 = PVar2 < PLAYER_CORPSE_ZONE_5;
+        cVar15 = bVar23;
+        if ((((bVar23 == (bool)cVar24) &&
+             (cVar15 = pCVar18[-1].visible, pCVar18[-1].visible == _Mid->visible)) &&
+            (cVar15 = pCVar18[-1].isNewNextSnap, pCVar18[-1].isNewNextSnap == _Mid->isNewNextSnap))
+           && ((cVar15 = pCVar18[-1].fresh, pCVar18[-1].fresh == _Mid->fresh &&
+               (cVar15 = PVar1 < PVar2, PVar1 == PVar2)))) {
+          if (pCVar18[-1].time == _Mid->time) {
+            cVar15 = pCVar18[-1].index < _Mid->index;
           }
           else {
-            cVar15 = pCVar21->time <= pCVar18[-1].time;
+            cVar15 = _Mid->time <= pCVar18[-1].time;
           }
         }
-        pCVar22 = pCVar21;
+        pCVar21 = _Mid;
         if (cVar15 == '\0') {
-          if ((((bool)cVar25 == bVar24) &&
-              (cVar25 = pCVar21->visible, (bool)cVar25 == pCVar18[-1].visible)) &&
-             ((cVar25 = pCVar21->isNewNextSnap, (bool)cVar25 == pCVar18[-1].isNewNextSnap &&
-              ((cVar25 = pCVar21->fresh, (bool)cVar25 == pCVar18[-1].fresh &&
-               (cVar25 = PVar2 < PVar1, PVar2 == PVar1)))))) {
-            if (pCVar21->time == pCVar18[-1].time) {
-              cVar25 = pCVar21->index < pCVar18[-1].index;
+          if ((((bool)cVar24 == bVar23) &&
+              (cVar24 = _Mid->visible, (bool)cVar24 == pCVar18[-1].visible)) &&
+             ((cVar24 = _Mid->isNewNextSnap, (bool)cVar24 == pCVar18[-1].isNewNextSnap &&
+              ((cVar24 = _Mid->fresh, (bool)cVar24 == pCVar18[-1].fresh &&
+               (cVar24 = PVar2 < PVar1, PVar2 == PVar1)))))) {
+            if (_Mid->time == pCVar18[-1].time) {
+              cVar24 = _Mid->index < pCVar18[-1].index;
             }
             else {
-              cVar25 = pCVar18[-1].time <= pCVar21->time;
+              cVar24 = pCVar18[-1].time <= _Mid->time;
             }
           }
-          if (cVar25 != '\0') break;
-          pCVar22 = pCVar21 + -1;
-          pCVar23 = pCVar18 + -1;
-          if (pCVar22 != pCVar23) {
+          if (cVar24 != '\0') break;
+          pCVar21 = _Mid + -1;
+          pCVar22 = pCVar18 + -1;
+          if (pCVar21 != pCVar22) {
             sVar4 = pCVar18[-1].index;
-            bVar24 = pCVar18[-1].isNewNextSnap;
+            bVar23 = pCVar18[-1].isNewNextSnap;
             uVar5 = pCVar18[-1].field_0xb;
             iVar6 = pCVar18[-1].time;
-            peVar3 = pCVar22->entityState;
-            sVar8 = pCVar21[-1].index;
-            bVar26 = pCVar21[-1].isNewNextSnap;
-            uVar9 = pCVar21[-1].field_0xb;
-            iVar10 = pCVar21[-1].time;
-            bVar11 = pCVar21[-1].visible;
-            bVar12 = pCVar21[-1].fresh;
-            PVar2 = pCVar21[-1].zone;
-            uVar13 = pCVar21[-1].field_0x13;
-            fVar14 = pCVar21[-1].distSquared;
-            pCVar22->entityState = pCVar23->entityState;
-            pCVar21[-1].index = sVar4;
-            pCVar21[-1].isNewNextSnap = bVar24;
-            pCVar21[-1].field_0xb = uVar5;
-            pCVar21[-1].time = iVar6;
-            bVar24 = pCVar18[-1].fresh;
+            peVar3 = pCVar21->entityState;
+            sVar8 = _Mid[-1].index;
+            bVar25 = _Mid[-1].isNewNextSnap;
+            uVar9 = _Mid[-1].field_0xb;
+            iVar10 = _Mid[-1].time;
+            bVar11 = _Mid[-1].visible;
+            bVar12 = _Mid[-1].fresh;
+            PVar2 = _Mid[-1].zone;
+            uVar13 = _Mid[-1].field_0x13;
+            fVar14 = _Mid[-1].distSquared;
+            pCVar21->entityState = pCVar22->entityState;
+            _Mid[-1].index = sVar4;
+            _Mid[-1].isNewNextSnap = bVar23;
+            _Mid[-1].field_0xb = uVar5;
+            _Mid[-1].time = iVar6;
+            bVar23 = pCVar18[-1].fresh;
             PVar1 = pCVar18[-1].zone;
             uVar5 = pCVar18[-1].field_0x13;
             fVar7 = pCVar18[-1].distSquared;
-            pCVar21[-1].visible = pCVar18[-1].visible;
-            pCVar21[-1].fresh = bVar24;
-            pCVar21[-1].zone = PVar1;
-            pCVar21[-1].field_0x13 = uVar5;
-            pCVar21[-1].distSquared = fVar7;
-            pCVar23->entityState = peVar3;
+            _Mid[-1].visible = pCVar18[-1].visible;
+            _Mid[-1].fresh = bVar23;
+            _Mid[-1].zone = PVar1;
+            _Mid[-1].field_0x13 = uVar5;
+            _Mid[-1].distSquared = fVar7;
+            pCVar22->entityState = peVar3;
             pCVar18[-1].index = sVar8;
-            pCVar18[-1].isNewNextSnap = bVar26;
+            pCVar18[-1].isNewNextSnap = bVar25;
             pCVar18[-1].field_0xb = uVar9;
             pCVar18[-1].time = iVar10;
             pCVar18[-1].visible = bVar11;
@@ -4726,46 +4741,46 @@ joined_r0x000140417590:
             pCVar18[-1].distSquared = fVar14;
           }
         }
-        pCVar21 = pCVar22;
+        _Mid = pCVar21;
       }
       if (pCVar18 == param_1) {
         if (pCVar19 == param_2) {
-          __return_storage_ptr__->first = pCVar21;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = pCVar20;
           return __return_storage_ptr__;
         }
         if (pCVar20 != pCVar19) {
           sVar4 = pCVar20->index;
-          bVar24 = pCVar20->isNewNextSnap;
+          bVar23 = pCVar20->isNewNextSnap;
           uVar5 = pCVar20->field_0xb;
           iVar6 = pCVar20->time;
-          peVar3 = pCVar21->entityState;
-          sVar8 = pCVar21->index;
-          bVar26 = pCVar21->isNewNextSnap;
-          uVar9 = pCVar21->field_0xb;
-          iVar10 = pCVar21->time;
-          bVar11 = pCVar21->visible;
-          bVar12 = pCVar21->fresh;
-          PVar2 = pCVar21->zone;
-          uVar13 = pCVar21->field_0x13;
-          fVar14 = pCVar21->distSquared;
-          pCVar21->entityState = pCVar20->entityState;
-          pCVar21->index = sVar4;
-          pCVar21->isNewNextSnap = bVar24;
-          pCVar21->field_0xb = uVar5;
-          pCVar21->time = iVar6;
-          bVar24 = pCVar20->fresh;
+          peVar3 = _Mid->entityState;
+          sVar8 = _Mid->index;
+          bVar25 = _Mid->isNewNextSnap;
+          uVar9 = _Mid->field_0xb;
+          iVar10 = _Mid->time;
+          bVar11 = _Mid->visible;
+          bVar12 = _Mid->fresh;
+          PVar2 = _Mid->zone;
+          uVar13 = _Mid->field_0x13;
+          fVar14 = _Mid->distSquared;
+          _Mid->entityState = pCVar20->entityState;
+          _Mid->index = sVar4;
+          _Mid->isNewNextSnap = bVar23;
+          _Mid->field_0xb = uVar5;
+          _Mid->time = iVar6;
+          bVar23 = pCVar20->fresh;
           PVar1 = pCVar20->zone;
           uVar5 = pCVar20->field_0x13;
           fVar7 = pCVar20->distSquared;
-          pCVar21->visible = pCVar20->visible;
-          pCVar21->fresh = bVar24;
-          pCVar21->zone = PVar1;
-          pCVar21->field_0x13 = uVar5;
-          pCVar21->distSquared = fVar7;
+          _Mid->visible = pCVar20->visible;
+          _Mid->fresh = bVar23;
+          _Mid->zone = PVar1;
+          _Mid->field_0x13 = uVar5;
+          _Mid->distSquared = fVar7;
           pCVar20->entityState = peVar3;
           pCVar20->index = sVar8;
-          pCVar20->isNewNextSnap = bVar26;
+          pCVar20->isNewNextSnap = bVar25;
           pCVar20->field_0xb = uVar9;
           pCVar20->time = iVar10;
           pCVar20->visible = bVar11;
@@ -4775,36 +4790,36 @@ joined_r0x000140417590:
           pCVar20->distSquared = fVar14;
         }
         sVar4 = pCVar19->index;
-        bVar24 = pCVar19->isNewNextSnap;
+        bVar23 = pCVar19->isNewNextSnap;
         uVar5 = pCVar19->field_0xb;
         iVar6 = pCVar19->time;
-        peVar3 = pCVar21->entityState;
-        sVar8 = pCVar21->index;
-        bVar26 = pCVar21->isNewNextSnap;
-        uVar9 = pCVar21->field_0xb;
-        iVar10 = pCVar21->time;
-        bVar11 = pCVar21->visible;
-        bVar12 = pCVar21->fresh;
-        PVar2 = pCVar21->zone;
-        uVar13 = pCVar21->field_0x13;
-        fVar14 = pCVar21->distSquared;
-        pCVar21->entityState = pCVar19->entityState;
-        pCVar21->index = sVar4;
-        pCVar21->isNewNextSnap = bVar24;
-        pCVar21->field_0xb = uVar5;
-        pCVar21->time = iVar6;
-        bVar24 = pCVar19->fresh;
+        peVar3 = _Mid->entityState;
+        sVar8 = _Mid->index;
+        bVar25 = _Mid->isNewNextSnap;
+        uVar9 = _Mid->field_0xb;
+        iVar10 = _Mid->time;
+        bVar11 = _Mid->visible;
+        bVar12 = _Mid->fresh;
+        PVar2 = _Mid->zone;
+        uVar13 = _Mid->field_0x13;
+        fVar14 = _Mid->distSquared;
+        _Mid->entityState = pCVar19->entityState;
+        _Mid->index = sVar4;
+        _Mid->isNewNextSnap = bVar23;
+        _Mid->field_0xb = uVar5;
+        _Mid->time = iVar6;
+        bVar23 = pCVar19->fresh;
         PVar1 = pCVar19->zone;
         uVar5 = pCVar19->field_0x13;
         fVar7 = pCVar19->distSquared;
-        pCVar21->visible = pCVar19->visible;
-        pCVar21->fresh = bVar24;
-        pCVar21->zone = PVar1;
-        pCVar21->field_0x13 = uVar5;
-        pCVar21->distSquared = fVar7;
+        _Mid->visible = pCVar19->visible;
+        _Mid->fresh = bVar23;
+        _Mid->zone = PVar1;
+        _Mid->field_0x13 = uVar5;
+        _Mid->distSquared = fVar7;
         pCVar19->entityState = peVar3;
         pCVar19->index = sVar8;
-        pCVar19->isNewNextSnap = bVar26;
+        pCVar19->isNewNextSnap = bVar25;
         pCVar19->field_0xb = uVar9;
         pCVar19->time = iVar10;
         pCVar19->visible = bVar11;
@@ -4814,20 +4829,20 @@ joined_r0x000140417590:
         pCVar19->distSquared = fVar14;
         pCVar19 = pCVar19 + 1;
         pCVar20 = pCVar20 + 1;
-        pCVar21 = pCVar21 + 1;
+        _Mid = _Mid + 1;
       }
       else {
-        pCVar22 = pCVar18 + -1;
+        pCVar21 = pCVar18 + -1;
         if (pCVar19 == param_2) {
-          pCVar23 = pCVar21 + -1;
-          if (pCVar22 != pCVar23) {
-            sVar4 = pCVar21[-1].index;
-            bVar24 = pCVar21[-1].isNewNextSnap;
-            uVar5 = pCVar21[-1].field_0xb;
-            iVar6 = pCVar21[-1].time;
-            peVar3 = pCVar22->entityState;
+          pCVar22 = _Mid + -1;
+          if (pCVar21 != pCVar22) {
+            sVar4 = _Mid[-1].index;
+            bVar23 = _Mid[-1].isNewNextSnap;
+            uVar5 = _Mid[-1].field_0xb;
+            iVar6 = _Mid[-1].time;
+            peVar3 = pCVar21->entityState;
             sVar8 = pCVar18[-1].index;
-            bVar26 = pCVar18[-1].isNewNextSnap;
+            bVar25 = pCVar18[-1].isNewNextSnap;
             uVar9 = pCVar18[-1].field_0xb;
             iVar10 = pCVar18[-1].time;
             bVar11 = pCVar18[-1].visible;
@@ -4835,62 +4850,62 @@ joined_r0x000140417590:
             PVar2 = pCVar18[-1].zone;
             uVar13 = pCVar18[-1].field_0x13;
             fVar14 = pCVar18[-1].distSquared;
-            pCVar22->entityState = pCVar23->entityState;
+            pCVar21->entityState = pCVar22->entityState;
             pCVar18[-1].index = sVar4;
-            pCVar18[-1].isNewNextSnap = bVar24;
+            pCVar18[-1].isNewNextSnap = bVar23;
             pCVar18[-1].field_0xb = uVar5;
             pCVar18[-1].time = iVar6;
-            bVar24 = pCVar21[-1].fresh;
-            PVar1 = pCVar21[-1].zone;
-            uVar5 = pCVar21[-1].field_0x13;
-            fVar7 = pCVar21[-1].distSquared;
-            pCVar18[-1].visible = pCVar21[-1].visible;
-            pCVar18[-1].fresh = bVar24;
+            bVar23 = _Mid[-1].fresh;
+            PVar1 = _Mid[-1].zone;
+            uVar5 = _Mid[-1].field_0x13;
+            fVar7 = _Mid[-1].distSquared;
+            pCVar18[-1].visible = _Mid[-1].visible;
+            pCVar18[-1].fresh = bVar23;
             pCVar18[-1].zone = PVar1;
             pCVar18[-1].field_0x13 = uVar5;
             pCVar18[-1].distSquared = fVar7;
-            pCVar23->entityState = peVar3;
-            pCVar21[-1].index = sVar8;
-            pCVar21[-1].isNewNextSnap = bVar26;
-            pCVar21[-1].field_0xb = uVar9;
-            pCVar21[-1].time = iVar10;
-            pCVar21[-1].visible = bVar11;
-            pCVar21[-1].fresh = bVar12;
-            pCVar21[-1].zone = PVar2;
-            pCVar21[-1].field_0x13 = uVar13;
-            pCVar21[-1].distSquared = fVar14;
+            pCVar22->entityState = peVar3;
+            _Mid[-1].index = sVar8;
+            _Mid[-1].isNewNextSnap = bVar25;
+            _Mid[-1].field_0xb = uVar9;
+            _Mid[-1].time = iVar10;
+            _Mid[-1].visible = bVar11;
+            _Mid[-1].fresh = bVar12;
+            _Mid[-1].zone = PVar2;
+            _Mid[-1].field_0x13 = uVar13;
+            _Mid[-1].distSquared = fVar14;
           }
           sVar4 = pCVar20[-1].index;
-          bVar24 = pCVar20[-1].isNewNextSnap;
+          bVar23 = pCVar20[-1].isNewNextSnap;
           uVar5 = pCVar20[-1].field_0xb;
           iVar6 = pCVar20[-1].time;
-          peVar3 = pCVar23->entityState;
-          sVar8 = pCVar21[-1].index;
-          bVar26 = pCVar21[-1].isNewNextSnap;
-          uVar9 = pCVar21[-1].field_0xb;
-          iVar10 = pCVar21[-1].time;
-          bVar11 = pCVar21[-1].visible;
-          bVar12 = pCVar21[-1].fresh;
-          PVar2 = pCVar21[-1].zone;
-          uVar13 = pCVar21[-1].field_0x13;
-          fVar14 = pCVar21[-1].distSquared;
-          pCVar23->entityState = pCVar20[-1].entityState;
-          pCVar21[-1].index = sVar4;
-          pCVar21[-1].isNewNextSnap = bVar24;
-          pCVar21[-1].field_0xb = uVar5;
-          pCVar21[-1].time = iVar6;
-          bVar24 = pCVar20[-1].fresh;
+          peVar3 = pCVar22->entityState;
+          sVar8 = _Mid[-1].index;
+          bVar25 = _Mid[-1].isNewNextSnap;
+          uVar9 = _Mid[-1].field_0xb;
+          iVar10 = _Mid[-1].time;
+          bVar11 = _Mid[-1].visible;
+          bVar12 = _Mid[-1].fresh;
+          PVar2 = _Mid[-1].zone;
+          uVar13 = _Mid[-1].field_0x13;
+          fVar14 = _Mid[-1].distSquared;
+          pCVar22->entityState = pCVar20[-1].entityState;
+          _Mid[-1].index = sVar4;
+          _Mid[-1].isNewNextSnap = bVar23;
+          _Mid[-1].field_0xb = uVar5;
+          _Mid[-1].time = iVar6;
+          bVar23 = pCVar20[-1].fresh;
           PVar1 = pCVar20[-1].zone;
           uVar5 = pCVar20[-1].field_0x13;
           fVar7 = pCVar20[-1].distSquared;
-          pCVar21[-1].visible = pCVar20[-1].visible;
-          pCVar21[-1].fresh = bVar24;
-          pCVar21[-1].zone = PVar1;
-          pCVar21[-1].field_0x13 = uVar5;
-          pCVar21[-1].distSquared = fVar7;
+          _Mid[-1].visible = pCVar20[-1].visible;
+          _Mid[-1].fresh = bVar23;
+          _Mid[-1].zone = PVar1;
+          _Mid[-1].field_0x13 = uVar5;
+          _Mid[-1].distSquared = fVar7;
           pCVar20[-1].entityState = peVar3;
           pCVar20[-1].index = sVar8;
-          pCVar20[-1].isNewNextSnap = bVar26;
+          pCVar20[-1].isNewNextSnap = bVar25;
           pCVar20[-1].field_0xb = uVar9;
           pCVar20[-1].time = iVar10;
           pCVar20[-1].visible = bVar11;
@@ -4899,13 +4914,13 @@ joined_r0x000140417590:
           pCVar20[-1].field_0x13 = uVar13;
           pCVar20[-1].distSquared = fVar14;
           pCVar20 = pCVar20 + -1;
-          pCVar21 = pCVar23;
-          pCVar18 = pCVar22;
+          _Mid = pCVar22;
+          pCVar18 = pCVar21;
         }
         else {
           peVar3 = pCVar19->entityState;
           sVar8 = pCVar19->index;
-          bVar26 = pCVar19->isNewNextSnap;
+          bVar25 = pCVar19->isNewNextSnap;
           uVar9 = pCVar19->field_0xb;
           iVar10 = pCVar19->time;
           bVar11 = pCVar19->visible;
@@ -4914,26 +4929,26 @@ joined_r0x000140417590:
           uVar13 = pCVar19->field_0x13;
           fVar14 = pCVar19->distSquared;
           sVar4 = pCVar18[-1].index;
-          bVar24 = pCVar18[-1].isNewNextSnap;
+          bVar23 = pCVar18[-1].isNewNextSnap;
           uVar5 = pCVar18[-1].field_0xb;
           iVar6 = pCVar18[-1].time;
-          pCVar19->entityState = pCVar22->entityState;
+          pCVar19->entityState = pCVar21->entityState;
           pCVar19->index = sVar4;
-          pCVar19->isNewNextSnap = bVar24;
+          pCVar19->isNewNextSnap = bVar23;
           pCVar19->field_0xb = uVar5;
           pCVar19->time = iVar6;
-          bVar24 = pCVar18[-1].fresh;
+          bVar23 = pCVar18[-1].fresh;
           PVar1 = pCVar18[-1].zone;
           uVar5 = pCVar18[-1].field_0x13;
           fVar7 = pCVar18[-1].distSquared;
           pCVar19->visible = pCVar18[-1].visible;
-          pCVar19->fresh = bVar24;
+          pCVar19->fresh = bVar23;
           pCVar19->zone = PVar1;
           pCVar19->field_0x13 = uVar5;
           pCVar19->distSquared = fVar7;
-          pCVar22->entityState = peVar3;
+          pCVar21->entityState = peVar3;
           pCVar18[-1].index = sVar8;
-          pCVar18[-1].isNewNextSnap = bVar26;
+          pCVar18[-1].isNewNextSnap = bVar25;
           pCVar18[-1].field_0xb = uVar9;
           pCVar18[-1].time = iVar10;
           pCVar18[-1].visible = bVar11;
@@ -4942,49 +4957,48 @@ joined_r0x000140417590:
           pCVar18[-1].field_0x13 = uVar13;
           pCVar18[-1].distSquared = fVar14;
           pCVar19 = pCVar19 + 1;
-          pCVar18 = pCVar22;
+          pCVar18 = pCVar21;
         }
       }
       goto joined_r0x000140417487;
     }
-    PVar1 = pCVar21->zone;
+    PVar1 = _Mid->zone;
     PVar2 = pCVar19->zone;
-    bVar24 = PVar1 < PLAYER_CORPSE_ZONE_5;
-    cVar25 = PVar2 < PLAYER_CORPSE_ZONE_5;
-    cVar15 = bVar24;
-    if ((((bVar24 == (bool)cVar25) &&
-         (cVar15 = pCVar21->visible, pCVar21->visible == pCVar19->visible)) &&
-        (cVar15 = pCVar21->isNewNextSnap, pCVar21->isNewNextSnap == pCVar19->isNewNextSnap)) &&
-       ((cVar15 = pCVar21->fresh, pCVar21->fresh == pCVar19->fresh &&
+    bVar23 = PVar1 < PLAYER_CORPSE_ZONE_5;
+    cVar24 = PVar2 < PLAYER_CORPSE_ZONE_5;
+    cVar15 = bVar23;
+    if ((((bVar23 == (bool)cVar24) && (cVar15 = _Mid->visible, _Mid->visible == pCVar19->visible))
+        && (cVar15 = _Mid->isNewNextSnap, _Mid->isNewNextSnap == pCVar19->isNewNextSnap)) &&
+       ((cVar15 = _Mid->fresh, _Mid->fresh == pCVar19->fresh &&
         (cVar15 = PVar1 < PVar2, PVar1 == PVar2)))) {
-      if (pCVar21->time == pCVar19->time) {
-        cVar15 = pCVar21->index < pCVar19->index;
+      if (_Mid->time == pCVar19->time) {
+        cVar15 = _Mid->index < pCVar19->index;
       }
       else {
-        cVar15 = pCVar19->time <= pCVar21->time;
+        cVar15 = pCVar19->time <= _Mid->time;
       }
     }
     if (cVar15 == '\0') {
-      if ((((bool)cVar25 == bVar24) && (cVar25 = pCVar19->visible, (bool)cVar25 == pCVar21->visible)
-          ) && ((cVar25 = pCVar19->isNewNextSnap, (bool)cVar25 == pCVar21->isNewNextSnap &&
-                ((cVar25 = pCVar19->fresh, (bool)cVar25 == pCVar21->fresh &&
-                 (cVar25 = PVar2 < PVar1, PVar2 == PVar1)))))) {
-        if (pCVar19->time == pCVar21->time) {
-          cVar25 = pCVar19->index < pCVar21->index;
+      if ((((bool)cVar24 == bVar23) && (cVar24 = pCVar19->visible, (bool)cVar24 == _Mid->visible))
+         && ((cVar24 = pCVar19->isNewNextSnap, (bool)cVar24 == _Mid->isNewNextSnap &&
+             ((cVar24 = pCVar19->fresh, (bool)cVar24 == _Mid->fresh &&
+              (cVar24 = PVar2 < PVar1, PVar2 == PVar1)))))) {
+        if (pCVar19->time == _Mid->time) {
+          cVar24 = pCVar19->index < _Mid->index;
         }
         else {
-          cVar25 = pCVar21->time <= pCVar19->time;
+          cVar24 = _Mid->time <= pCVar19->time;
         }
       }
-      if (cVar25 != '\0') goto joined_r0x000140417590;
+      if (cVar24 != '\0') goto joined_r0x000140417590;
       if (pCVar20 != pCVar19) {
         sVar4 = pCVar19->index;
-        bVar24 = pCVar19->isNewNextSnap;
+        bVar23 = pCVar19->isNewNextSnap;
         uVar5 = pCVar19->field_0xb;
         iVar6 = pCVar19->time;
         peVar3 = pCVar20->entityState;
         sVar8 = pCVar20->index;
-        bVar26 = pCVar20->isNewNextSnap;
+        bVar25 = pCVar20->isNewNextSnap;
         uVar9 = pCVar20->field_0xb;
         iVar10 = pCVar20->time;
         bVar11 = pCVar20->visible;
@@ -4994,21 +5008,21 @@ joined_r0x000140417590:
         fVar14 = pCVar20->distSquared;
         pCVar20->entityState = pCVar19->entityState;
         pCVar20->index = sVar4;
-        pCVar20->isNewNextSnap = bVar24;
+        pCVar20->isNewNextSnap = bVar23;
         pCVar20->field_0xb = uVar5;
         pCVar20->time = iVar6;
-        bVar24 = pCVar19->fresh;
+        bVar23 = pCVar19->fresh;
         PVar1 = pCVar19->zone;
         uVar5 = pCVar19->field_0x13;
         fVar7 = pCVar19->distSquared;
         pCVar20->visible = pCVar19->visible;
-        pCVar20->fresh = bVar24;
+        pCVar20->fresh = bVar23;
         pCVar20->zone = PVar1;
         pCVar20->field_0x13 = uVar5;
         pCVar20->distSquared = fVar7;
         pCVar19->entityState = peVar3;
         pCVar19->index = sVar8;
-        pCVar19->isNewNextSnap = bVar26;
+        pCVar19->isNewNextSnap = bVar25;
         pCVar19->field_0xb = uVar9;
         pCVar19->time = iVar10;
         pCVar19->visible = bVar11;
@@ -5033,9 +5047,8 @@ joined_r0x000140417590:
 void __cdecl
 std::
 _Sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-          (CG_PlayerCorpseMP_SortableCorpseInfo *param_1,
-          CG_PlayerCorpseMP_SortableCorpseInfo *param_2,long64 param_3,
-          CG_PlayerCorpseMP_SortableCorpse_LessThanFunc param_4)
+          (CG_PlayerCorpseMP_SortableCorpseInfo *_First,CG_PlayerCorpseMP_SortableCorpseInfo *_Last,
+          long64 _Ideal,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc _Pred)
 
 {
   undefined8 uVar1;
@@ -5044,65 +5057,64 @@ _Sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_Sortabl
   longlong lVar4;
   undefined1 local_38 [32];
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
     lVar4 = lVar4 / 0x18;
     if (lVar4 < 0x21) {
 LAB_140417cb2:
       if (1 < lVar4) {
         _Insertion_sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-                  (param_1,param_2,param_4);
+                  (_First,_Last,_Pred);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
         _Make_heap_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-                  (param_1,param_2,param_4);
-        lVar4 = ((longlong)param_2 - (longlong)param_1) / 0x18;
+                  (_First,_Last,_Pred);
+        lVar4 = ((longlong)_Last - (longlong)_First) / 0x18;
         if (lVar4 < 2) {
           return;
         }
-        puVar3 = (undefined8 *)&(((entityState_t *)((longlong)param_2 + -0xf8))->partBits).field_0x8
-        ;
+        puVar3 = (undefined8 *)&(((entityState_t *)((longlong)_Last + -0xf8))->partBits).field_0x8;
         if (lVar4 < 2) goto LAB_140417d79;
         do {
           local_38._0_8_ = *puVar3;
           local_38._8_8_ = puVar3[1];
           local_38._16_8_ = puVar3[2];
-          uVar1 = *(undefined8 *)&param_1->index;
-          *puVar3 = param_1->entityState;
+          uVar1 = *(undefined8 *)&_First->index;
+          *puVar3 = _First->entityState;
           puVar3[1] = uVar1;
-          puVar3[2] = *(undefined8 *)&param_1->visible;
+          puVar3[2] = *(undefined8 *)&_First->visible;
           _Pop_heap_hole_by_index<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpseInfo,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-                    (param_1,0,((longlong)puVar3 - (longlong)param_1) / 0x18,
-                     (CG_PlayerCorpseMP_SortableCorpseInfo *)local_38,param_4);
+                    (_First,0,((longlong)puVar3 - (longlong)_First) / 0x18,
+                     (CG_PlayerCorpseMP_SortableCorpseInfo *)local_38,_Pred);
 LAB_140417d79:
           puVar3 = puVar3 + -3;
-        } while (1 < ((longlong)puVar3 + (0x18 - (longlong)param_1)) / 0x18);
+        } while (1 < ((longlong)puVar3 + (0x18 - (longlong)_First)) / 0x18);
         return;
       }
       goto LAB_140417cb2;
     }
     _Partition_by_median_guess_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
               ((pair<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpseInfo_*>
-                *)local_38,param_1,param_2,param_4);
+                *)local_38,_First,_Last,_Pred);
     uVar1 = local_38._8_8_;
     peVar2 = (entityState_t *)local_38._0_8_;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar4 = ((longlong)param_2 - local_38._8_8_) / 6 + ((longlong)param_2 - local_38._8_8_ >> 0x3f);
-    if ((local_38._0_8_ - (longlong)param_1) / 0x18 < (lVar4 >> 2) - (lVar4 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar4 = ((longlong)_Last - local_38._8_8_) / 6 + ((longlong)_Last - local_38._8_8_ >> 0x3f);
+    if ((local_38._0_8_ - (longlong)_First) / 0x18 < (lVar4 >> 2) - (lVar4 >> 0x3f)) {
       _Sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-                (param_1,(CG_PlayerCorpseMP_SortableCorpseInfo *)local_38._0_8_,param_3,param_4);
-      peVar2 = (entityState_t *)param_2;
-      param_1 = (CG_PlayerCorpseMP_SortableCorpseInfo *)uVar1;
+                (_First,(CG_PlayerCorpseMP_SortableCorpseInfo *)local_38._0_8_,_Ideal,_Pred);
+      peVar2 = (entityState_t *)_Last;
+      _First = (CG_PlayerCorpseMP_SortableCorpseInfo *)uVar1;
     }
     else {
       _Sort_unchecked<CG_PlayerCorpseMP_SortableCorpseInfo_*,CG_PlayerCorpseMP_SortableCorpse_LessThanFunc>
-                ((CG_PlayerCorpseMP_SortableCorpseInfo *)local_38._8_8_,param_2,param_3,param_4);
+                ((CG_PlayerCorpseMP_SortableCorpseInfo *)local_38._8_8_,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)peVar2 - (longlong)param_1;
-    param_2 = (CG_PlayerCorpseMP_SortableCorpseInfo *)peVar2;
+    lVar4 = (longlong)peVar2 - (longlong)_First;
+    _Last = (CG_PlayerCorpseMP_SortableCorpseInfo *)peVar2;
   } while( true );
 }
 

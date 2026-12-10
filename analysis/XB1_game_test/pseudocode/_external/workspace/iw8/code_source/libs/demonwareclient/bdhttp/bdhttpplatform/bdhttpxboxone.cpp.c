@@ -2,27 +2,28 @@
 
 // 143569FB0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdsemaphore.h:19)
 
-void __cdecl bdSemaphore::operator_delete(void *param_1)
+void __cdecl bdSemaphore::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143569FD0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdthread/bdthread.h:41)
 
-void __cdecl bdThread::operator_delete(void *param_1)
+void __cdecl bdThread::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435698D0  bdHTTPXboxOne  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:58)
 
-bdHTTPXboxOne * __thiscall bdHTTPXboxOne::bdHTTPXboxOne(bdHTTPXboxOne *this,int param_1,int param_2)
+bdHTTPXboxOne * __thiscall
+bdHTTPXboxOne::bdHTTPXboxOne(bdHTTPXboxOne *this,int coreAffinity,int threadPriority)
 
 {
   code *pcVar1;
@@ -105,9 +106,9 @@ bdHTTPXboxOne * __thiscall bdHTTPXboxOne::bdHTTPXboxOne(bdHTTPXboxOne *this,int 
     pbVar5 = bdSemaphore::bdSemaphore(this_00,0,1);
   }
   this->m_httpSemaphore = pbVar5;
-  this->m_coreAffinity = param_1;
-  this->m_threadPriority = param_2;
-  bdHTTPChunkedXboxOne::init(&this->m_chunkedXboxOne,this,param_1,param_2);
+  this->m_coreAffinity = coreAffinity;
+  this->m_threadPriority = threadPriority;
+  bdHTTPChunkedXboxOne::init(&this->m_chunkedXboxOne,this,coreAffinity,threadPriority);
   return this;
 }
 
@@ -125,14 +126,14 @@ void __thiscall bdLockGuard<bdMutex>::~bdLockGuard<bdMutex>(bdLockGuard<bdMutex>
 // 143569BB0  bdHTTPXboxOne  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:83)
 
 bdHTTPXboxOne * __thiscall
-bdHTTPXboxOne::bdHTTPXboxOne(bdHTTPXboxOne *this,ulong64 param_1,int param_2,int param_3)
+bdHTTPXboxOne::bdHTTPXboxOne(bdHTTPXboxOne *this,ulong64 userID,int coreAffinity,int threadPriority)
 
 {
-  bdHTTPXboxOne(this,param_2,param_3);
+  bdHTTPXboxOne(this,coreAffinity,threadPriority);
   this->_padding_ = (longlong)&_vftable__for__bdHTTP__;
   this->_padding_ = (longlong)&_vftable__for__bdRunnable__;
   this->m_requiresToken = true;
-  setUserByID(this,param_1);
+  setUserByID(this,userID);
   return this;
 }
 
@@ -271,7 +272,7 @@ bool __thiscall bdHTTPXboxOne::startInstanceThread(bdHTTPXboxOne *this)
 
 // 14356C0B0  run  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:125)
 
-uint __thiscall bdHTTPXboxOne::run(bdHTTPXboxOne *this,void *param_1)
+uint __thiscall bdHTTPXboxOne::run(bdHTTPXboxOne *this,void *args)
 
 {
   char cVar1;
@@ -306,7 +307,7 @@ LAB_14356c109:
 // 14356B430  initRequest  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:164)
 
 bool __thiscall
-bdHTTPXboxOne::initRequest(bdHTTPXboxOne *this,bdOperation param_1,char *param_2,uint param_3)
+bdHTTPXboxOne::initRequest(bdHTTPXboxOne *this,bdOperation operation,char *url,uint timeout)
 
 {
   bdOperation bVar1;
@@ -315,8 +316,8 @@ bdHTTPXboxOne::initRequest(bdHTTPXboxOne *this,bdOperation param_1,char *param_2
   bdThread *this_00;
   longlong lVar4;
   char *pcVar6;
-  uint uVar7;
-  char *pcVar8;
+  uint line;
+  char *pcVar7;
   bdThread *local_18;
   undefined8 local_10;
   longlong lVar5;
@@ -329,9 +330,9 @@ bdHTTPXboxOne::initRequest(bdHTTPXboxOne *this,bdOperation param_1,char *param_2
                  ,"bdHTTPXboxOne::initRequest",0xd5,"Task already in progress");
     return bVar3;
   }
-  *(uint *)((longlong)&this->_padding_ + 4) = param_3;
-  this->m_operation = param_1;
-  bVar3 = convertUTF8ToUTF16(this->m_url,0x400,param_2);
+  *(uint *)((longlong)&this->_padding_ + 4) = timeout;
+  this->m_operation = operation;
+  bVar3 = convertUTF8ToUTF16(this->m_url,0x400,url);
   bVar1 = this->m_operation;
   if (bVar1 == BD_GET) {
     if (!bVar3) goto LAB_14356b4f9;
@@ -342,9 +343,9 @@ bdHTTPXboxOne::initRequest(bdHTTPXboxOne *this,bdOperation param_1,char *param_2
     lVar5 = -1;
     do {
       lVar4 = lVar5 + 1;
-      pcVar8 = &DAT_14456c789 + lVar5;
+      pcVar7 = &DAT_14456c789 + lVar5;
       lVar5 = lVar4;
-    } while (*pcVar8 != '\0');
+    } while (*pcVar7 != '\0');
 LAB_14356b70f:
     mbstowcs_s((size_t *)&local_18,this->m_verb,0x10,pcVar6,0xffffffffffffffff);
     bVar3 = local_18 == (bdThread *)(lVar4 + 1);
@@ -366,8 +367,8 @@ LAB_14356b803:
     this->m_instanceThread = this_00;
     bVar3 = bdThread::start(this_00,(void *)0x0,0,(char *)0x0);
     if (bVar3) goto LAB_14356b803;
-    pcVar8 = "Couldn\'t start a bdHTTP thread.";
-    uVar7 = 0x75;
+    pcVar7 = "Couldn\'t start a bdHTTP thread.";
+    line = 0x75;
     pcVar6 = "bdHTTPXboxOne::startInstanceThread";
   }
   else {
@@ -380,9 +381,9 @@ LAB_14356b803:
       lVar5 = -1;
       do {
         lVar4 = lVar5 + 1;
-        pcVar8 = &DAT_144694761 + lVar5;
+        pcVar7 = &DAT_144694761 + lVar5;
         lVar5 = lVar4;
-      } while (*pcVar8 != '\0');
+      } while (*pcVar7 != '\0');
       goto LAB_14356b70f;
     }
     if (bVar1 == BD_PUT) {
@@ -394,9 +395,9 @@ LAB_14356b803:
       lVar5 = -1;
       do {
         lVar4 = lVar5 + 1;
-        pcVar8 = &DAT_144694769 + lVar5;
+        pcVar7 = &DAT_144694769 + lVar5;
         lVar5 = lVar4;
-      } while (*pcVar8 != '\0');
+      } while (*pcVar7 != '\0');
       goto LAB_14356b70f;
     }
     if (bVar1 == BD_DELETE) {
@@ -422,18 +423,18 @@ LAB_14356b803:
       lVar5 = -1;
       do {
         lVar4 = lVar5 + 1;
-        pcVar8 = &DAT_144694759 + lVar5;
+        pcVar7 = &DAT_144694759 + lVar5;
         lVar5 = lVar4;
-      } while (*pcVar8 != '\0');
+      } while (*pcVar7 != '\0');
       goto LAB_14356b70f;
     }
-    pcVar8 = "Operation not supported.";
-    uVar7 = 0xc1;
+    pcVar7 = "Operation not supported.";
+    line = 0xc1;
     pcVar6 = "bdHTTPXboxOne::initRequest";
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
-               ,pcVar6,uVar7,pcVar8);
+               ,pcVar6,line,pcVar7);
 LAB_14356b4f9:
   *(undefined4 *)&this->_padding_ = 6;
   bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
@@ -449,7 +450,7 @@ LAB_14356b4f9:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,char *param_1,char *param_2)
+bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,char *key,char *value)
 
 {
   int iVar1;
@@ -473,15 +474,15 @@ bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,char *param_1,char 
                  ,"bdHTTPXboxOne::setHeader",0xdf,
                  "Cannot set header while state is not BD_INITIALIZED. Current State [%d]");
   }
-  bdHandleAssert(param_1 != (char *)0x0,"(key != BD_NULL)",
+  bdHandleAssert(key != (char *)0x0,"(key != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"bdHTTPXboxOne::setHeader",0xe1,"Key cannot be NULL");
-  bdHandleAssert(param_2 != (char *)0x0,"(value != BD_NULL)",
+  bdHandleAssert(value != (char *)0x0,"(value != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"bdHTTPXboxOne::setHeader",0xe2,"Value cannot be NULL");
-  if ((((iVar1 == 2) && (param_1 != (char *)0x0)) && (param_2 != (char *)0x0)) &&
-     (((bVar2 = convertUTF8ToUTF16(local_2038,0x1000,param_1), bVar2 &&
-       (bVar2 = convertUTF8ToUTF16(local_4038,0x1000,param_2), bVar2)) &&
+  if ((((iVar1 == 2) && (key != (char *)0x0)) && (value != (char *)0x0)) &&
+     (((bVar2 = convertUTF8ToUTF16(local_2038,0x1000,key), bVar2 &&
+       (bVar2 = convertUTF8ToUTF16(local_4038,0x1000,value), bVar2)) &&
       (bVar2 = setHeader(this,local_2038,local_4038), bVar2)))) {
     return true;
   }
@@ -532,16 +533,16 @@ Microsoft::WRL::ComPtr<bdRequestStream>::~ComPtr<bdRequestStream>(ComPtr<bdReque
 
 // 14356CD70  setUploadData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:246)
 
-bool __thiscall bdHTTPXboxOne::setUploadData(bdHTTPXboxOne *this,schar *param_1,uint param_2)
+bool __thiscall bdHTTPXboxOne::setUploadData(bdHTTPXboxOne *this,schar *buffer,uint size)
 
 {
   char cVar1;
   
   if ((int)this->_padding_ == 2) {
-    cVar1 = (**(code **)(this->_padding_ + 0x10))(this,"Content-Length",param_2);
+    cVar1 = (**(code **)(this->_padding_ + 0x10))(this,"Content-Length",size);
     if (cVar1 != '\0') {
-      this->m_uploadBuffer = param_1;
-      this->m_uploadSize = param_2;
+      this->m_uploadBuffer = buffer;
+      this->m_uploadSize = size;
       return true;
     }
   }
@@ -568,14 +569,14 @@ bool __thiscall bdHTTPXboxOne::setUploadData(bdHTTPXboxOne *this,schar *param_1,
 // 14356CF00  setUploadHandler  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:264)
 
 bool __thiscall
-bdHTTPXboxOne::setUploadHandler(bdHTTPXboxOne *this,bdUploadInterceptor *param_1,uint param_2)
+bdHTTPXboxOne::setUploadHandler(bdHTTPXboxOne *this,bdUploadInterceptor *handler,uint size)
 
 {
   char cVar1;
   bool bVar2;
   
   if ((int)this->_padding_ == 2) {
-    if (param_2 == 0) {
+    if (size == 0) {
       cVar1 = (**(code **)(this->_padding_ + 0x18))(this,"Transfer-Encoding","chunked");
       if (cVar1 == '\0') {
         return false;
@@ -583,9 +584,9 @@ bdHTTPXboxOne::setUploadHandler(bdHTTPXboxOne *this,bdUploadInterceptor *param_1
       bVar2 = true;
       goto LAB_14356cff9;
     }
-    cVar1 = (**(code **)(this->_padding_ + 0x10))(this,"Content-Length",param_2);
+    cVar1 = (**(code **)(this->_padding_ + 0x10))(this,"Content-Length",size);
     bVar2 = cVar1 != '\0';
-    this->m_uploadSize = param_2;
+    this->m_uploadSize = size;
   }
   else {
     bdHandleAssert(false,"\"ok\" && false",
@@ -603,26 +604,26 @@ bdHTTPXboxOne::setUploadHandler(bdHTTPXboxOne *this,bdUploadInterceptor *param_1
     return false;
   }
 LAB_14356cff9:
-  if (param_1 == (bdUploadInterceptor *)0x0) {
+  if (handler == (bdUploadInterceptor *)0x0) {
     return false;
   }
-  this->m_uploadHandler = param_1;
+  this->m_uploadHandler = handler;
   return bVar2;
 }
 
 
 // 14356C490  setDownloadBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:295)
 
-bool __thiscall bdHTTPXboxOne::setDownloadBuffer(bdHTTPXboxOne *this,schar *param_1,uint param_2)
+bool __thiscall bdHTTPXboxOne::setDownloadBuffer(bdHTTPXboxOne *this,schar *buffer,uint size)
 
 {
   bool bVar1;
   
   bVar1 = (int)this->_padding_ == 2;
   if (bVar1) {
-    if ((param_1 != (schar *)0x0) && (param_2 != 0)) {
-      this->m_downloadBuffer = param_1;
-      this->m_downloadBufferSize = param_2;
+    if ((buffer != (schar *)0x0) && (size != 0)) {
+      this->m_downloadBuffer = buffer;
+      this->m_downloadBufferSize = size;
       return true;
     }
   }
@@ -645,7 +646,7 @@ bool __thiscall bdHTTPXboxOne::setDownloadBuffer(bdHTTPXboxOne *this,schar *para
 // 14356C5A0  setDownloadHandler  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:309)
 
 bool __thiscall
-bdHTTPXboxOne::setDownloadHandler(bdHTTPXboxOne *this,bdDownloadInterceptor *param_1)
+bdHTTPXboxOne::setDownloadHandler(bdHTTPXboxOne *this,bdDownloadInterceptor *handler)
 
 {
   if ((int)this->_padding_ != 2) {
@@ -661,8 +662,8 @@ bdHTTPXboxOne::setDownloadHandler(bdHTTPXboxOne *this,bdDownloadInterceptor *par
                 );
     return false;
   }
-  if (param_1 != (bdDownloadInterceptor *)0x0) {
-    this->m_downloadHandler = param_1;
+  if (handler != (bdDownloadInterceptor *)0x0) {
+    this->m_downloadHandler = handler;
   }
   return true;
 }
@@ -670,7 +671,7 @@ bdHTTPXboxOne::setDownloadHandler(bdHTTPXboxOne *this,bdDownloadInterceptor *par
 
 // 14356CC70  setTimeout  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:322)
 
-bool __thiscall bdHTTPXboxOne::setTimeout(bdHTTPXboxOne *this,uint param_1)
+bool __thiscall bdHTTPXboxOne::setTimeout(bdHTTPXboxOne *this,uint timeout)
 
 {
   if ((int)this->_padding_ != 2) {
@@ -684,7 +685,7 @@ bool __thiscall bdHTTPXboxOne::setTimeout(bdHTTPXboxOne *this,uint param_1)
                  "Cannot set timeout while state is not BD_INITIALIZED. Current State [%d]");
     return false;
   }
-  *(uint *)((longlong)&this->_padding_ + 4) = param_1;
+  *(uint *)((longlong)&this->_padding_ + 4) = timeout;
   return true;
 }
 
@@ -771,10 +772,10 @@ uint __thiscall bdHTTPXboxOne::getLastHTTPStatus(bdHTTPXboxOne *this)
 
 // 14356AEA0  getResponseLength  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:387)
 
-bool __thiscall bdHTTPXboxOne::getResponseLength(bdHTTPXboxOne *this,uint *param_1)
+bool __thiscall bdHTTPXboxOne::getResponseLength(bdHTTPXboxOne *this,uint *responseLength)
 
 {
-  *param_1 = this->m_responseLength;
+  *responseLength = this->m_responseLength;
   return true;
 }
 
@@ -870,7 +871,7 @@ bool __thiscall bdHTTPXboxOne::clearResult(bdHTTPXboxOne *this)
 
 // 14356D300  setUserByID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:455)
 
-bool __thiscall bdHTTPXboxOne::setUserByID(bdHTTPXboxOne *this,ulong64 param_1)
+bool __thiscall bdHTTPXboxOne::setUserByID(bdHTTPXboxOne *this,ulong64 userID)
 
 {
   longlong *plVar1;
@@ -1079,7 +1080,7 @@ LAB_14356d45b:
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar5);
       }
-      if (local_80[0] == param_1) {
+      if (local_80[0] == userID) {
         bVar7 = true;
         pbVar11 = (bdWinRTPtr *)(ulonglong)(uVar10 + 1);
         goto LAB_14356d377;
@@ -1093,7 +1094,7 @@ LAB_14356d45b:
 
 // 14356D0D0  setUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:479)
 
-bool __thiscall bdHTTPXboxOne::setUser(bdHTTPXboxOne *this,uint param_1)
+bool __thiscall bdHTTPXboxOne::setUser(bdHTTPXboxOne *this,uint userIndex)
 
 {
   longlong *plVar1;
@@ -1115,10 +1116,10 @@ bool __thiscall bdHTTPXboxOne::setUser(bdHTTPXboxOne *this,uint param_1)
     __abi_WinRTraiseException(iVar3);
   }
   (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
-  if (param_1 < local_res18[0]) {
+  if (userIndex < local_res18[0]) {
     pIVar5 = Windows::Xbox::System::User::Users::get();
     local_res20 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-    iVar3 = (**(code **)(*(longlong *)pIVar5 + 0x30))(pIVar5,param_1,&local_res20);
+    iVar3 = (**(code **)(*(longlong *)pIVar5 + 0x30))(pIVar5,userIndex,&local_res20);
     pIVar4 = local_res20;
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1162,21 +1163,21 @@ bool __thiscall bdHTTPXboxOne::setUser(bdHTTPXboxOne *this,uint param_1)
                  ,"bdHTTPXboxOne::setUser",0x1e8,"Could not set user: invalid index [%u] specified."
                 );
   }
-  return param_1 < local_res18[0];
+  return userIndex < local_res18[0];
 }
 
 
 // 14356C430  setAnyUserAllowed  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:495)
 
-void __thiscall bdHTTPXboxOne::setAnyUserAllowed(bdHTTPXboxOne *this,bool param_1)
+void __thiscall bdHTTPXboxOne::setAnyUserAllowed(bdHTTPXboxOne *this,bool useAnyUserAllowed)
 
 {
   longlong *plVar1;
   bdWinRTPtr *pbVar2;
   longlong lVar3;
   
-  this->m_useAnyUserAllowed = param_1;
-  if (param_1) {
+  this->m_useAnyUserAllowed = useAnyUserAllowed;
+  if (useAnyUserAllowed) {
     pbVar2 = (this->m_user).m_ptr;
     if (pbVar2 != (bdWinRTPtr *)0x0) {
       LOCK();
@@ -1213,10 +1214,10 @@ void __thiscall bdHTTPXboxOne::finalize(bdHTTPXboxOne *this)
 
 // 14356CC60  setRequiresToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:518)
 
-void __thiscall bdHTTPXboxOne::setRequiresToken(bdHTTPXboxOne *this,bool param_1)
+void __thiscall bdHTTPXboxOne::setRequiresToken(bdHTTPXboxOne *this,bool requiresToken)
 
 {
-  this->m_requiresToken = param_1;
+  this->m_requiresToken = requiresToken;
   return;
 }
 
@@ -1232,7 +1233,7 @@ int __thiscall bdHTTPXboxOne::getInternalError(bdHTTPXboxOne *this)
 
 // 14356C720  setHeader  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:532)
 
-bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *param_1,wchar_t *param_2)
+bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *key,wchar_t *value)
 
 {
   wchar_t *_Dst;
@@ -1245,7 +1246,7 @@ bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *param_1,wc
   longlong lVar7;
   longlong lVar8;
   
-  if ((param_1 == (wchar_t *)0x0) || (param_2 == (wchar_t *)0x0)) {
+  if ((key == (wchar_t *)0x0) || (value == (wchar_t *)0x0)) {
     bVar4 = false;
   }
   else {
@@ -1259,7 +1260,7 @@ bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *param_1,wc
     do {
       lVar5 = lVar5 + 1;
     } while (_Dst[lVar5] != L'\0');
-    wcsncat_s(_Dst,0x4000,param_1,0xffffffffffffffff);
+    wcsncat_s(_Dst,0x4000,key,0xffffffffffffffff);
     wcsncat_s(_Dst,0x4000,L": ",0xffffffffffffffff);
     bdHandleAssert(true,"(s != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
@@ -1267,7 +1268,7 @@ bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *param_1,wc
     lVar6 = -1;
     do {
       lVar6 = lVar6 + 1;
-    } while (param_1[lVar6] != L'\0');
+    } while (key[lVar6] != L'\0');
     bdHandleAssert(_Dst != (wchar_t *)0x0,"(s != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                    ,"bdStrlen",0x422,"Null ptr in bdStrlen");
@@ -1275,14 +1276,14 @@ bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *param_1,wc
     do {
       lVar7 = lVar7 + 1;
     } while (_Dst[lVar7] != L'\0');
-    wcsncat_s(_Dst,0x4000,param_2,0xffffffffffffffff);
+    wcsncat_s(_Dst,0x4000,value,0xffffffffffffffff);
     wcsncat_s(_Dst,0x4000,L"\r\n",0xffffffffffffffff);
     bdHandleAssert(true,"(s != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                    ,"bdStrlen",0x422,"Null ptr in bdStrlen");
     do {
       lVar8 = lVar8 + 1;
-    } while (param_2[lVar8] != L'\0');
+    } while (value[lVar8] != L'\0');
     uVar2 = (this->m_headerOffsets).m_numHeaders;
     if (uVar2 < 0x20) {
       bVar3.m_keyLen = (short)lVar6;
@@ -1307,7 +1308,7 @@ bool __thiscall bdHTTPXboxOne::setHeader(bdHTTPXboxOne *this,wchar_t *param_1,wc
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdHTTPXboxOne::getHeader(bdHTTPXboxOne *this,char *param_1,char *param_2,uint param_3)
+bdHTTPXboxOne::getHeader(bdHTTPXboxOne *this,char *headerName,char *outBuffer,uint outBufferSize)
 
 {
   IXMLHTTPRequest2 *pIVar1;
@@ -1317,8 +1318,8 @@ bdHTTPXboxOne::getHeader(bdHTTPXboxOne *this,char *param_1,char *param_2,uint pa
   ulong64 uVar4;
   longlong lVar5;
   undefined1 auStackY_20a8 [32];
-  uint uVar7;
-  char *pcVar8;
+  uint line;
+  char *format;
   wchar_t *local_2058;
   size_t local_2050;
   wchar_t local_2048 [4096];
@@ -1326,22 +1327,22 @@ bdHTTPXboxOne::getHeader(bdHTTPXboxOne *this,char *param_1,char *param_2,uint pa
   longlong lVar6;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_20a8;
-  bdHandleAssert(param_1 != (char *)0x0,"(headerName != BD_NULL)",
+  bdHandleAssert(headerName != (char *)0x0,"(headerName != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"bdHTTPXboxOne::getHeader",0x234,"Cannot call getHeader() with a NULL headerName")
   ;
-  bdHandleAssert(param_2 != (char *)0x0,"(outBuffer != BD_NULL)",
+  bdHandleAssert(outBuffer != (char *)0x0,"(outBuffer != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"bdHTTPXboxOne::getHeader",0x235,"Cannot call getHeader() with a NULL outBuffer");
   iVar3 = (**(code **)(this->_padding_ + 0x58))(this);
-  if (((iVar3 != 5) || (param_1 == (char *)0x0)) || (param_2 == (char *)0x0)) {
+  if (((iVar3 != 5) || (headerName == (char *)0x0)) || (outBuffer == (char *)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"bdHTTPXboxOne::getHeader",0x260,
                  "Cannot call getHeader() with NULL parameters or before request finishes");
     return false;
   }
-  bVar2 = convertUTF8ToUTF16(local_2048,0x1000,param_1);
+  bVar2 = convertUTF8ToUTF16(local_2048,0x1000,headerName);
   local_2058 = (wchar_t *)0x0;
   if (!bVar2) {
     return false;
@@ -1350,13 +1351,13 @@ bdHTTPXboxOne::getHeader(bdHTTPXboxOne *this,char *param_1,char *param_2,uint pa
   iVar3 = (**(code **)((longlong)*pIVar1 + 0x60))(pIVar1,local_2048,&local_2058);
   bVar2 = -1 < iVar3;
   if (iVar3 < 0) {
-    pcVar8 = "getHeader(): HTTP header[%s]: Error[0x%08X]";
-    uVar7 = 0x253;
+    format = "getHeader(): HTTP header[%s]: Error[0x%08X]";
+    line = 0x253;
   }
   else {
     uVar4 = bdStrlen(local_2058);
     _Src = local_2058;
-    if (uVar4 < param_3) {
+    if (uVar4 < outBufferSize) {
       bdHandleAssert(local_2058 != (wchar_t *)0x0,"(s != BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                      ,"bdStrlen",0x422,"Null ptr in bdStrlen");
@@ -1365,20 +1366,20 @@ bdHTTPXboxOne::getHeader(bdHTTPXboxOne *this,char *param_1,char *param_2,uint pa
         lVar6 = lVar5;
         lVar5 = lVar6 + 1;
       } while (_Src[lVar5] != L'\0');
-      wcstombs_s(&local_2050,param_2,(ulonglong)param_3,_Src,0xffffffffffffffff);
+      wcstombs_s(&local_2050,outBuffer,(ulonglong)outBufferSize,_Src,0xffffffffffffffff);
       bVar2 = local_2050 == lVar6 + 2U;
       bdHandleAssert(bVar2,"ok",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                      ,"convertUTF16ToUTF8",0x43c,"Converted length[%u] does not equal length[%u]");
       goto LAB_14356ad5c;
     }
-    pcVar8 = "Insufficient space in outBuffer for header [%u vs %u]";
-    uVar7 = 0x24e;
+    format = "Insufficient space in outBuffer for header [%u vs %u]";
+    line = 0x24e;
     bVar2 = false;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
-               ,"bdHTTPXboxOne::getHeader",uVar7,pcVar8);
+               ,"bdHTTPXboxOne::getHeader",line,format);
 LAB_14356ad5c:
   if (local_2058 != (wchar_t *)0x0) {
     CoTaskMemFree(local_2058);
@@ -1390,31 +1391,29 @@ LAB_14356ad5c:
 // 143569670  operator!=<IXMLHTTPRequest2>  (<external>/vendor/xdk/180713/xdk/include/winrt/wrl/client.h:592)
 
 bool __cdecl
-Microsoft::WRL::operator!=<IXMLHTTPRequest2>(ComPtr<IXMLHTTPRequest2> *param_1,void *param_2)
+Microsoft::WRL::operator!=<IXMLHTTPRequest2>(ComPtr<IXMLHTTPRequest2> *a,void *__formal)
 
 {
-  return param_1->ptr_ != (IXMLHTTPRequest2 *)0x0;
+  return a->ptr_ != (IXMLHTTPRequest2 *)0x0;
 }
 
 
 // 143569680  operator!=<bdHttpCallbackHandler>  (<external>/vendor/xdk/180713/xdk/include/winrt/wrl/client.h:592)
 
 bool __cdecl
-Microsoft::WRL::operator!=<bdHttpCallbackHandler>
-          (ComPtr<bdHttpCallbackHandler> *param_1,void *param_2)
+Microsoft::WRL::operator!=<bdHttpCallbackHandler>(ComPtr<bdHttpCallbackHandler> *a,void *__formal)
 
 {
-  return param_1->ptr_ != (bdHttpCallbackHandler *)0x0;
+  return a->ptr_ != (bdHttpCallbackHandler *)0x0;
 }
 
 
 // 143569690  operator!=<bdRequestStream>  (<external>/vendor/xdk/180713/xdk/include/winrt/wrl/client.h:592)
 
-bool __cdecl
-Microsoft::WRL::operator!=<bdRequestStream>(ComPtr<bdRequestStream> *param_1,void *param_2)
+bool __cdecl Microsoft::WRL::operator!=<bdRequestStream>(ComPtr<bdRequestStream> *a,void *__formal)
 
 {
-  return param_1->ptr_ != (bdRequestStream *)0x0;
+  return a->ptr_ != (bdRequestStream *)0x0;
 }
 
 
@@ -1489,13 +1488,13 @@ bool __thiscall bdHTTPXboxOne::initIXMLRequestInThread(bdHTTPXboxOne *this)
   bool bVar2;
   HRESULT HVar3;
   int iVar4;
-  bdLogMessageType bVar5;
-  char *pcVar6;
-  ulonglong uVar7;
-  bdHTTPHeaderOffsets *pbVar8;
+  bdLogMessageType type;
+  char *baseChannel;
+  ulonglong uVar5;
+  bdHTTPHeaderOffsets *pbVar6;
   undefined1 auStackY_4088 [32];
-  uint uVar9;
-  char *pcVar10;
+  uint line;
+  char *format;
   wchar_t local_4038 [4096];
   wchar_t local_2038 [4096];
   ulonglong local_38;
@@ -1516,37 +1515,37 @@ bool __thiscall bdHTTPXboxOne::initIXMLRequestInThread(bdHTTPXboxOne *this)
   if (HVar3 == 0) {
     iVar4 = (**(code **)((longlong)*ppv->ptr_ + 0x18))
                       (ppv->ptr_,this->m_verb,this->m_url,(this->m_XHRCallback).ptr_);
-    uVar7 = 1;
+    uVar5 = 1;
     if (((iVar4 != 0) ||
         (iVar4 = (**(code **)((longlong)*ppv->ptr_ + 0x40))(ppv->ptr_,9,0x1ffff), iVar4 != 0)) ||
        (iVar4 = (**(code **)((longlong)*ppv->ptr_ + 0x40))(ppv->ptr_,0,1), iVar4 != 0)) {
-      pcVar10 = "http request error occured [0x%08X]";
-      uVar9 = 0x2a6;
-      pcVar6 = "warn/";
-      bVar5 = BD_LOG_WARNING;
+      format = "http request error occured [0x%08X]";
+      line = 0x2a6;
+      baseChannel = "warn/";
+      type = BD_LOG_WARNING;
       goto LAB_14356b2ab;
     }
-    pbVar8 = &this->m_headerOffsets;
+    pbVar6 = &this->m_headerOffsets;
     if ((this->m_headerOffsets).m_numHeaders == 0) {
-      pbVar8 = (bdHTTPHeaderOffsets *)0x0;
+      pbVar6 = (bdHTTPHeaderOffsets *)0x0;
     }
-    if (pbVar8 == (bdHTTPHeaderOffsets *)0x0) {
+    if (pbVar6 == (bdHTTPHeaderOffsets *)0x0) {
 LAB_14356b237:
       iVar4 = *(int *)((longlong)&this->_padding_ + 4);
       if ((iVar4 == 0) ||
          (iVar4 = (**(code **)((longlong)*ppv->ptr_ + 0x40))(ppv->ptr_,2,iVar4), iVar4 == 0))
       goto LAB_14356b31c;
-      pcVar10 = "Error setting HTTP request timeout: [0x%08X]";
-      uVar9 = 0x2ca;
-      pcVar6 = "err/";
-      bVar5 = BD_LOG_ERROR;
+      format = "Error setting HTTP request timeout: [0x%08X]";
+      line = 0x2ca;
+      baseChannel = "err/";
+      type = BD_LOG_ERROR;
       goto LAB_14356b2ab;
     }
     do {
-      wcsncpy_s(local_2038,0x1000,this->m_headers + pbVar8->m_offsets[0].m_key,
-                (ulonglong)pbVar8->m_offsets[0].m_keyLen);
-      wcsncpy_s(local_4038,0x1000,this->m_headers + pbVar8->m_offsets[0].m_value,
-                (ulonglong)pbVar8->m_offsets[0].m_valueLen);
+      wcsncpy_s(local_2038,0x1000,this->m_headers + pbVar6->m_offsets[0].m_key,
+                (ulonglong)pbVar6->m_offsets[0].m_keyLen);
+      wcsncpy_s(local_4038,0x1000,this->m_headers + pbVar6->m_offsets[0].m_value,
+                (ulonglong)pbVar6->m_offsets[0].m_valueLen);
       iVar4 = (**(code **)((longlong)*ppv->ptr_ + 0x48))(ppv->ptr_,local_2038,local_4038);
       if (iVar4 != 0) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPXboxOne",
@@ -1555,23 +1554,23 @@ LAB_14356b237:
                      "Error setting HTTP header: [0x%08X]");
         bVar2 = false;
       }
-      pbVar8 = (bdHTTPHeaderOffsets *)0x0;
-      if ((uint)uVar7 < (this->m_headerOffsets).m_numHeaders) {
-        pbVar8 = (bdHTTPHeaderOffsets *)((this->m_headerOffsets).m_offsets + uVar7);
+      pbVar6 = (bdHTTPHeaderOffsets *)0x0;
+      if ((uint)uVar5 < (this->m_headerOffsets).m_numHeaders) {
+        pbVar6 = (bdHTTPHeaderOffsets *)((this->m_headerOffsets).m_offsets + uVar5);
       }
-      uVar7 = (ulonglong)((uint)uVar7 + 1);
-    } while (pbVar8 != (bdHTTPHeaderOffsets *)0x0);
+      uVar5 = (ulonglong)((uint)uVar5 + 1);
+    } while (pbVar6 != (bdHTTPHeaderOffsets *)0x0);
     if (bVar2) goto LAB_14356b237;
   }
   else {
-    pcVar10 = "failed to initialize m_request: [0x%08X]";
-    uVar9 = 0x28f;
-    pcVar6 = "err/";
-    bVar5 = BD_LOG_ERROR;
+    format = "failed to initialize m_request: [0x%08X]";
+    line = 0x28f;
+    baseChannel = "err/";
+    type = BD_LOG_ERROR;
 LAB_14356b2ab:
-    bdLogMessage(bVar5,pcVar6,"bdHTTPXboxOne",
+    bdLogMessage(type,baseChannel,"bdHTTPXboxOne",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
-                 ,"bdHTTPXboxOne::initIXMLRequestInThread",uVar9,pcVar10);
+                 ,"bdHTTPXboxOne::initIXMLRequestInThread",line,format);
     bVar2 = false;
   }
   GetLastError();
@@ -1591,17 +1590,17 @@ LAB_14356b31c:
 
 void ** __cdecl
 IID_PPV_ARGS_Helper<Microsoft::WRL::ComPtr<IXMLHTTPRequest2>_>
-          (ComPtrRef<Microsoft::WRL::ComPtr<IXMLHTTPRequest2>_> param_1)
+          (ComPtrRef<Microsoft::WRL::ComPtr<IXMLHTTPRequest2>_> pp)
 
 {
   longlong *plVar1;
   
-  plVar1 = *(longlong **)param_1;
+  plVar1 = *(longlong **)pp;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)pp = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
-  return (void **)param_1;
+  return (void **)pp;
 }
 
 
@@ -1843,20 +1842,21 @@ undefined * `bdHTTPXboxOne::startFetchingToken'::__l1::catch_31(undefined8 param
 
 void __thiscall
 <lambda_ccc4df131b6ebb958b4d541ae580dfdc>::operator()
-          (void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-          AsyncStatus param_2)
+          (void *this,
+          IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *asyncInfo,
+          AsyncStatus asyncStatus)
 
 {
-  undefined4 uVar1;
-  longlong *plVar2;
-  undefined8 uVar3;
-  int iVar4;
-  GetTokenAndSignatureResult *pGVar5;
-  void *pvVar6;
-  wchar_t *pwVar7;
+  undefined4 code;
+  longlong *plVar1;
+  undefined8 uVar2;
+  int iVar3;
+  GetTokenAndSignatureResult *pGVar4;
+  void *pvVar5;
+  wchar_t *pwVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  bool bVar10;
+  bool bVar9;
   void *local_res8;
   longlong *local_res20;
   longlong local_68;
@@ -1870,143 +1870,143 @@ void __thiscall
   local_40 = 0xfffffffffffffffe;
   local_res8 = this;
   if (*(int *)(*(longlong *)this + 8) == 3) {
-    if (param_2 == Completed) {
-      pGVar5 = Windows::Foundation::
+    if (asyncStatus == Completed) {
+      pGVar4 = Windows::Foundation::
                IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>::GetResults
-                         (param_1);
-      lVar9 = 0;
+                         (asyncInfo);
+      lVar8 = 0;
       local_res20 = (longlong *)0x0;
-      local_48 = pGVar5;
-      iVar4 = (**(code **)(*(longlong *)pGVar5 + 0x38))(pGVar5,&local_res20);
-      if (iVar4 < 0) {
+      local_48 = pGVar4;
+      iVar3 = (**(code **)(*(longlong *)pGVar4 + 0x38))(pGVar4,&local_res20);
+      if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar4);
+        __abi_WinRTraiseException(iVar3);
       }
-      lVar8 = lVar9;
+      lVar7 = lVar8;
       if ((local_res20 != (longlong *)0x0) &&
-         (iVar4 = __Platform_WindowsDuplicateString(local_res20,&local_68), lVar8 = local_68,
-         iVar4 < 0)) {
+         (iVar3 = __Platform_WindowsDuplicateString(local_res20,&local_68), lVar7 = local_68,
+         iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar4);
+        __abi_WinRTraiseException(iVar3);
       }
       __Platform_WindowsDeleteString(local_res20);
-      local_50 = lVar8;
-      if (lVar8 == 0) {
+      local_50 = lVar7;
+      if (lVar7 == 0) {
         local_58 = 0;
       }
       else {
-        iVar4 = __Platform_WindowsDuplicateString(lVar8,&local_60);
-        if (iVar4 < 0) {
+        iVar3 = __Platform_WindowsDuplicateString(lVar7,&local_60);
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
         local_58 = local_60;
       }
-      uVar3 = local_58;
-      __Platform_WindowsDeleteString(lVar8);
-      if (pGVar5 != (GetTokenAndSignatureResult *)0x0) {
-        (**(code **)(*(longlong *)pGVar5 + 0x10))(pGVar5);
+      uVar2 = local_58;
+      __Platform_WindowsDeleteString(lVar7);
+      if (pGVar4 != (GetTokenAndSignatureResult *)0x0) {
+        (**(code **)(*(longlong *)pGVar4 + 0x10))(pGVar4);
       }
       bdHandleAssert(*(longlong *)(*(longlong *)this + 0x8978) == 0,"m_authToken == BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                      ,
                      "bdHTTPXboxOne::startFetchingToken::<lambda_ccc4df131b6ebb958b4d541ae580dfdc>::operator ()"
                      ,0x336,"m_authToken has not been freed");
-      iVar4 = __Platform_WindowsGetStringLen(uVar3);
-      pvVar6 = bdMemory::allocate((ulonglong)(iVar4 + 1) * 2);
-      *(void **)(*(longlong *)this + 0x8978) = pvVar6;
-      pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar3,0);
-      iVar4 = __Platform_WindowsGetStringLen(uVar3);
-      wcscpy_s(*(wchar_t **)(*(longlong *)this + 0x8978),(ulonglong)(iVar4 + 1),pwVar7);
-      pGVar5 = Windows::Foundation::
+      iVar3 = __Platform_WindowsGetStringLen(uVar2);
+      pvVar5 = bdMemory::allocate((ulonglong)(iVar3 + 1) * 2);
+      *(void **)(*(longlong *)this + 0x8978) = pvVar5;
+      pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar2,0);
+      iVar3 = __Platform_WindowsGetStringLen(uVar2);
+      wcscpy_s(*(wchar_t **)(*(longlong *)this + 0x8978),(ulonglong)(iVar3 + 1),pwVar6);
+      pGVar4 = Windows::Foundation::
                IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>::GetResults
-                         (param_1);
+                         (asyncInfo);
       local_res20 = (longlong *)0x0;
-      local_48 = pGVar5;
-      iVar4 = (**(code **)(*(longlong *)pGVar5 + 0x30))(pGVar5,&local_res20);
-      if (-1 < iVar4) {
-        lVar8 = lVar9;
+      local_48 = pGVar4;
+      iVar3 = (**(code **)(*(longlong *)pGVar4 + 0x30))(pGVar4,&local_res20);
+      if (-1 < iVar3) {
+        lVar7 = lVar8;
         if ((local_res20 != (longlong *)0x0) &&
-           (iVar4 = __Platform_WindowsDuplicateString(local_res20,&local_68), lVar8 = local_68,
-           iVar4 < 0)) {
+           (iVar3 = __Platform_WindowsDuplicateString(local_res20,&local_68), lVar7 = local_68,
+           iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
         __Platform_WindowsDeleteString(local_res20);
-        local_38 = (longlong *)lVar8;
-        if ((lVar8 != 0) &&
-           (iVar4 = __Platform_WindowsDuplicateString(lVar8,&local_50), lVar9 = local_50, iVar4 < 0)
+        local_38 = (longlong *)lVar7;
+        if ((lVar7 != 0) &&
+           (iVar3 = __Platform_WindowsDuplicateString(lVar7,&local_50), lVar8 = local_50, iVar3 < 0)
            ) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
-        local_48 = (GetTokenAndSignatureResult *)lVar9;
-        __Platform_WindowsDeleteString(lVar8);
-        if (pGVar5 != (GetTokenAndSignatureResult *)0x0) {
-          (**(code **)(*(longlong *)pGVar5 + 0x10))(pGVar5);
+        local_48 = (GetTokenAndSignatureResult *)lVar8;
+        __Platform_WindowsDeleteString(lVar7);
+        if (pGVar4 != (GetTokenAndSignatureResult *)0x0) {
+          (**(code **)(*(longlong *)pGVar4 + 0x10))(pGVar4);
         }
-        iVar4 = __Platform_WindowsGetStringLen(lVar9);
-        pvVar6 = bdMemory::allocate((ulonglong)(iVar4 + 1) * 2);
-        *(void **)(*(longlong *)this + 0x8980) = pvVar6;
-        pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(lVar9,0);
-        iVar4 = __Platform_WindowsGetStringLen(lVar9);
-        wcscpy_s(*(wchar_t **)(*(longlong *)this + 0x8980),(ulonglong)(iVar4 + 1),pwVar7);
+        iVar3 = __Platform_WindowsGetStringLen(lVar8);
+        pvVar5 = bdMemory::allocate((ulonglong)(iVar3 + 1) * 2);
+        *(void **)(*(longlong *)this + 0x8980) = pvVar5;
+        pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(lVar8,0);
+        iVar3 = __Platform_WindowsGetStringLen(lVar8);
+        wcscpy_s(*(wchar_t **)(*(longlong *)this + 0x8980),(ulonglong)(iVar3 + 1),pwVar6);
         *(undefined1 *)(*(longlong *)this + 0x93c4) = 1;
         bdSemaphore::release(*(bdSemaphore **)(*(longlong *)this + 0x93c8));
-        __Platform_WindowsDeleteString(lVar9);
-        __Platform_WindowsDeleteString(uVar3);
+        __Platform_WindowsDeleteString(lVar8);
+        __Platform_WindowsDeleteString(uVar2);
         return;
       }
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     local_res20 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar4 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
-       iVar4 < 0)) {
+    if ((asyncInfo != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0)
+       && (iVar3 = (*(code *)**(undefined8 **)asyncInfo)
+                             (asyncInfo,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+          iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    plVar2 = local_res20;
+    plVar1 = local_res20;
     local_res8 = (void *)((ulonglong)local_res8 & 0xffffffff00000000);
     local_38 = local_res20;
-    iVar4 = (**(code **)(*local_res20 + 0x40))(local_res20,&local_res8);
-    if (iVar4 < 0) {
+    iVar3 = (**(code **)(*local_res20 + 0x40))(local_res20,&local_res8);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    bVar10 = (int)local_res8 == -0x7822ffdf;
-    (**(code **)(*plVar2 + 0x10))(plVar2);
-    if (bVar10) {
+    bVar9 = (int)local_res8 == -0x7822ffdf;
+    (**(code **)(*plVar1 + 0x10))(plVar1);
+    if (bVar9) {
       *(undefined1 *)(*(longlong *)this + 0x93c4) = 1;
       bdSemaphore::release(*(bdSemaphore **)(*(longlong *)this + 0x93c8));
       return;
     }
     local_res20 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar4 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
-       iVar4 < 0)) {
+    if ((asyncInfo != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0)
+       && (iVar3 = (*(code *)**(undefined8 **)asyncInfo)
+                             (asyncInfo,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+          iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    plVar2 = local_res20;
+    plVar1 = local_res20;
     local_res8 = (void *)((ulonglong)local_res8 & 0xffffffff00000000);
     local_38 = local_res20;
-    iVar4 = (**(code **)(*local_res20 + 0x40))(local_res20,&local_res8);
-    if (iVar4 < 0) {
+    iVar3 = (**(code **)(*local_res20 + 0x40))(local_res20,&local_res8);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    uVar1 = (int)local_res8;
-    (**(code **)(*plVar2 + 0x10))(plVar2);
+    code = (int)local_res8;
+    (**(code **)(*plVar1 + 0x10))(plVar1);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdHTTPXboxOne",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,
                  "bdHTTPXboxOne::startFetchingToken::<lambda_ccc4df131b6ebb958b4d541ae580dfdc>::operator ()"
                  ,0x354,"GetTokenAndSignatureAsync(): Failure Microsoft Error Code: [0x%X]");
-    bdHTTPXboxOne::logMicrosoftErrorCode(*(bdHTTPXboxOne **)this,uVar1);
+    bdHTTPXboxOne::logMicrosoftErrorCode(*(bdHTTPXboxOne **)this,code);
     (**(code **)(**(longlong **)this + 0x78))();
   }
   else {
@@ -2044,146 +2044,146 @@ undefined8
 
 // 14356B980  logMicrosoftErrorCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:867)
 
-void __thiscall bdHTTPXboxOne::logMicrosoftErrorCode(bdHTTPXboxOne *this,int param_1)
+void __thiscall bdHTTPXboxOne::logMicrosoftErrorCode(bdHTTPXboxOne *this,int code)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint line;
+  char *format;
   
-  if (param_1 < -0x7822fffe) {
-    if (param_1 == -0x7822ffff) {
-      pcVar2 = "Microsoft Error code: AM_E_XSTS_UNEXPECTED";
-      uVar1 = 0x385;
+  if (code < -0x7822fffe) {
+    if (code == -0x7822ffff) {
+      format = "Microsoft Error code: AM_E_XSTS_UNEXPECTED";
+      line = 0x385;
     }
     else {
-      if (param_1 != -0x7fea23ee) goto switchD_14356b9e9_caseD_87dd001f;
-      pcVar2 = 
+      if (code != -0x7fea23ee) goto switchD_14356b9e9_caseD_87dd001f;
+      format = 
       "XO_E_CONTENT_ISOLATION - Problem with Sandbox configuration (Check XDP & Check SandboxId is correct and User is authorized to access the Sandbox)"
       ;
-      uVar1 = 0x382;
+      line = 0x382;
     }
   }
   else {
-    switch(param_1) {
+    switch(code) {
     case -0x7822fffe:
-      pcVar2 = "Microsoft Error code: AM_E_NO_CONSOLE_CERTIFICATE";
-      uVar1 = 0x386;
+      format = "Microsoft Error code: AM_E_NO_CONSOLE_CERTIFICATE";
+      line = 0x386;
       break;
     case -0x7822fffd:
-      pcVar2 = "Microsoft Error code: AM_E_XASD_UNEXPECTED";
-      uVar1 = 0x387;
+      format = "Microsoft Error code: AM_E_XASD_UNEXPECTED";
+      line = 0x387;
       break;
     case -0x7822fffc:
-      pcVar2 = "Microsoft Error code: AM_E_XASU_UNEXPECTED";
-      uVar1 = 0x388;
+      format = "Microsoft Error code: AM_E_XASU_UNEXPECTED";
+      line = 0x388;
       break;
     case -0x7822fffb:
-      pcVar2 = "Microsoft Error code: AM_E_XAST_UNEXPECTED";
-      uVar1 = 0x389;
+      format = "Microsoft Error code: AM_E_XAST_UNEXPECTED";
+      line = 0x389;
       break;
     case -0x7822fffa:
-      pcVar2 = 
+      format = 
       "AM_E_XSTS_UNEXPECTED - Relying Party certificate is not trusted by Live (Check NSAL or contact Microsoft)"
       ;
-      uVar1 = 0x36d;
+      line = 0x36d;
       break;
     case -0x7822fff9:
-      pcVar2 = "Microsoft Error code: AM_E_XDEVICE_UNEXPECTED";
-      uVar1 = 0x38a;
+      format = "Microsoft Error code: AM_E_XDEVICE_UNEXPECTED";
+      line = 0x38a;
       break;
     case -0x7822fff8:
-      pcVar2 = "Microsoft Error code: AM_E_DEVMODE_NOT_AUTHORIZED";
-      uVar1 = 0x38b;
+      format = "Microsoft Error code: AM_E_DEVMODE_NOT_AUTHORIZED";
+      line = 0x38b;
       break;
     case -0x7822fff7:
-      pcVar2 = 
+      format = 
       "AM_E_NOT_AUTHORIZED - User not authorized to get XSTS token (Possibly SandboxId unset / incorrect)"
       ;
-      uVar1 = 0x372;
+      line = 0x372;
       break;
     case -0x7822fff6:
-      pcVar2 = "Microsoft Error code: AM_E_FORBIDDEN";
-      uVar1 = 0x38c;
+      format = "Microsoft Error code: AM_E_FORBIDDEN";
+      line = 0x38c;
       break;
     case -0x7822fff5:
-      pcVar2 = "AM_E_UNKNOWN_TARGET - NSAL not available to Console (file or XDP)";
-      uVar1 = 0x377;
+      format = "AM_E_UNKNOWN_TARGET - NSAL not available to Console (file or XDP)";
+      line = 0x377;
       break;
     case -0x7822fff4:
-      pcVar2 = "Microsoft Error code: AM_E_INVALID_NSAL_DATA";
-      uVar1 = 0x38d;
+      format = "Microsoft Error code: AM_E_INVALID_NSAL_DATA";
+      line = 0x38d;
       break;
     case -0x7822fff3:
-      pcVar2 = "AM_E_TITLE_NOT_AUTHENTICATED - Problem with Xbox Live title configuration (XDP)";
-      uVar1 = 0x37a;
+      format = "AM_E_TITLE_NOT_AUTHENTICATED - Problem with Xbox Live title configuration (XDP)";
+      line = 0x37a;
       break;
     case -0x7822fff2:
-      pcVar2 = "Microsoft Error code: AM_E_TITLE_NOT_AUTHORIZED";
-      uVar1 = 0x38e;
+      format = "Microsoft Error code: AM_E_TITLE_NOT_AUTHORIZED";
+      line = 0x38e;
       break;
     case -0x7822fff1:
-      pcVar2 = "Microsoft Error code: AM_E_DEVICE_NOT_AUTHENTICATED";
-      uVar1 = 0x38f;
+      format = "Microsoft Error code: AM_E_DEVICE_NOT_AUTHENTICATED";
+      line = 0x38f;
       break;
     case -0x7822fff0:
-      pcVar2 = "Microsoft Error code: AM_E_INVALID_USER_INDEX";
-      uVar1 = 0x390;
+      format = "Microsoft Error code: AM_E_INVALID_USER_INDEX";
+      line = 0x390;
       break;
     case -0x7822ffef:
-      pcVar2 = "Microsoft Error code: AM_E_USER_HASH_MISSING";
-      uVar1 = 0x391;
+      format = "Microsoft Error code: AM_E_USER_HASH_MISSING";
+      line = 0x391;
       break;
     case -0x7822ffee:
-      pcVar2 = "Microsoft Error code: AM_E_ACTOR_NOT_SPECIFIED";
-      uVar1 = 0x392;
+      format = "Microsoft Error code: AM_E_ACTOR_NOT_SPECIFIED";
+      line = 0x392;
       break;
     case -0x7822ffed:
-      pcVar2 = "Microsoft Error code: AM_E_USER_NOT_FOUND";
-      uVar1 = 0x393;
+      format = "Microsoft Error code: AM_E_USER_NOT_FOUND";
+      line = 0x393;
       break;
     case -0x7822ffec:
-      pcVar2 = "Microsoft Error code: AM_E_INVALID_SUBTOKEN";
-      uVar1 = 0x394;
+      format = "Microsoft Error code: AM_E_INVALID_SUBTOKEN";
+      line = 0x394;
       break;
     case -0x7822ffeb:
-      pcVar2 = "Microsoft Error code: AM_E_INVALID_ENVIRONMENT";
-      uVar1 = 0x395;
+      format = "Microsoft Error code: AM_E_INVALID_ENVIRONMENT";
+      line = 0x395;
       break;
     case -0x7822ffea:
-      pcVar2 = "Microsoft Error code: AM_E_XASD_TIMEOUT";
-      uVar1 = 0x396;
+      format = "Microsoft Error code: AM_E_XASD_TIMEOUT";
+      line = 0x396;
       break;
     case -0x7822ffe9:
-      pcVar2 = "Microsoft Error code: AM_E_XASU_TIMEOUT";
-      uVar1 = 0x397;
+      format = "Microsoft Error code: AM_E_XASU_TIMEOUT";
+      line = 0x397;
       break;
     case -0x7822ffe8:
-      pcVar2 = "Microsoft Error code: AM_E_XAST_TIMEOUT";
-      uVar1 = 0x398;
+      format = "Microsoft Error code: AM_E_XAST_TIMEOUT";
+      line = 0x398;
       break;
     case -0x7822ffe7:
-      pcVar2 = "Microsoft Error code: AM_E_XSTS_TIMEOUT";
-      uVar1 = 0x399;
+      format = "Microsoft Error code: AM_E_XSTS_TIMEOUT";
+      line = 0x399;
       break;
     case -0x7822ffe6:
-      pcVar2 = "Microsoft Error code: AM_E_LIVE_CONNECTION_REQUIRED";
-      uVar1 = 0x39a;
+      format = "Microsoft Error code: AM_E_LIVE_CONNECTION_REQUIRED";
+      line = 0x39a;
       break;
     case -0x7822ffe5:
-      pcVar2 = "Microsoft Error code: AM_E_DEVICE_XTOKEN_EXPIRED";
-      uVar1 = 0x39b;
+      format = "Microsoft Error code: AM_E_DEVICE_XTOKEN_EXPIRED";
+      line = 0x39b;
       break;
     case -0x7822ffe4:
-      pcVar2 = "Microsoft Error code: AM_E_SPONSOR_NOT_AUTHENTICATED";
-      uVar1 = 0x39c;
+      format = "Microsoft Error code: AM_E_SPONSOR_NOT_AUTHENTICATED";
+      line = 0x39c;
       break;
     case -0x7822ffe3:
-      pcVar2 = "Microsoft Error code: AM_E_NO_SPONSOR";
-      uVar1 = 0x39d;
+      format = "Microsoft Error code: AM_E_NO_SPONSOR";
+      line = 0x39d;
       break;
     case -0x7822ffe2:
-      pcVar2 = "Microsoft Error code: AM_E_NO_NETWORK";
-      uVar1 = 0x39e;
+      format = "Microsoft Error code: AM_E_NO_NETWORK";
+      line = 0x39e;
       break;
     default:
 switchD_14356b9e9_caseD_87dd001f:
@@ -2193,17 +2193,17 @@ switchD_14356b9e9_caseD_87dd001f:
                    "Unknown Microsoft Error Code: [0x%X] (Please check developer.xboxlive.com)");
       return;
     case -0x7822ffe0:
-      pcVar2 = "Microsoft Error code: AM_E_XTITLE_UNEXPECTED";
-      uVar1 = 0x39f;
+      format = "Microsoft Error code: AM_E_XTITLE_UNEXPECTED";
+      line = 0x39f;
       break;
     case -0x7822ffdf:
-      pcVar2 = "AM_E_NO_TOKEN_REQUIRED - NSAL not configured correctly for target";
-      uVar1 = 0x37d;
+      format = "AM_E_NO_TOKEN_REQUIRED - NSAL not configured correctly for target";
+      line = 0x37d;
     }
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdHTTPXboxOne",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
-               ,"bdHTTPXboxOne::logMicrosoftErrorCode",uVar1,pcVar2);
+               ,"bdHTTPXboxOne::logMicrosoftErrorCode",line,format);
   return;
 }
 
@@ -2213,12 +2213,12 @@ switchD_14356b9e9_caseD_87dd001f:
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_ccc4df131b6ebb958b4d541ae580dfdc>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-        AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *<__args_0>
+        ,AsyncStatus <__args_1>)
 
 {
   <lambda_ccc4df131b6ebb958b4d541ae580dfdc>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -2385,46 +2385,46 @@ void __thiscall bdHTTPXboxOne::setDownloadRate(bdHTTPXboxOne *this)
 
 // 14356A740  bdStrlen  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:1057)
 
-ulong64 __cdecl bdStrlen(wchar_t *param_1)
+ulong64 __cdecl bdStrlen(wchar_t *s)
 
 {
   ulong64 uVar1;
   
-  bdHandleAssert(param_1 != (wchar_t *)0x0,"(s != BD_NULL)",
+  bdHandleAssert(s != (wchar_t *)0x0,"(s != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"bdStrlen",0x422,"Null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != L'\0');
+  } while (s[uVar1] != L'\0');
   return uVar1;
 }
 
 
 // 14356A7C0  convertUTF8ToUTF16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.cpp:1066)
 
-bool __cdecl convertUTF8ToUTF16(wchar_t *param_1,uint param_2,char *param_3)
+bool __cdecl convertUTF8ToUTF16(wchar_t *dest,uint destCount,char *src)
 
 {
   longlong lVar1;
-  bool bVar3;
+  bool expr;
   size_t local_res18;
   longlong lVar2;
   
-  bdHandleAssert(param_3 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(src != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar1 = -1;
   do {
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
-  } while (param_3[lVar1] != '\0');
-  mbstowcs_s(&local_res18,param_1,(ulonglong)param_2,param_3,0xffffffffffffffff);
-  bVar3 = local_res18 == lVar2 + 2U;
-  bdHandleAssert(bVar3,"ok",
+  } while (src[lVar1] != '\0');
+  mbstowcs_s(&local_res18,dest,(ulonglong)destCount,src,0xffffffffffffffff);
+  expr = local_res18 == lVar2 + 2U;
+  bdHandleAssert(expr,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpxboxone.cpp"
                  ,"convertUTF8ToUTF16",0x42f,"Converted length[%u] does not equal length[%u]");
-  return bVar3;
+  return expr;
 }
 
 
@@ -2458,12 +2458,12 @@ ComPtr<bdRequestStream> __cdecl Microsoft::WRL::Details::Make<bdRequestStream>(v
 
 undefined4 __cdecl
 Microsoft::WRL::Details::MakeAndInitialize<bdHttpCallbackHandler,bdHttpCallbackHandler>
-          (bdHttpCallbackHandler **param_1)
+          (bdHttpCallbackHandler **ppvObject)
 
 {
   bdHttpCallbackHandler *pbVar1;
   
-  *param_1 = (bdHttpCallbackHandler *)0x0;
+  *ppvObject = (bdHttpCallbackHandler *)0x0;
   pbVar1 = ::operator_new(0x28,&std::nothrow);
   if (pbVar1 == (bdHttpCallbackHandler *)0x0) {
     return 0x8007000e;
@@ -2472,7 +2472,7 @@ Microsoft::WRL::Details::MakeAndInitialize<bdHttpCallbackHandler,bdHttpCallbackH
   if (pbVar1 != (bdHttpCallbackHandler *)0x0) {
     (**(code **)(pbVar1->_padding_ + 8))(pbVar1);
   }
-  *param_1 = pbVar1;
+  *ppvObject = pbVar1;
   if (pbVar1 != (bdHttpCallbackHandler *)0x0) {
     (**(code **)(pbVar1->_padding_ + 0x10))(pbVar1);
   }
@@ -2484,18 +2484,18 @@ Microsoft::WRL::Details::MakeAndInitialize<bdHttpCallbackHandler,bdHttpCallbackH
 
 undefined4 __cdecl
 Microsoft::WRL::Details::MakeAndInitialize<bdHttpCallbackHandler,bdHttpCallbackHandler>
-          (ComPtrRef<Microsoft::WRL::ComPtr<bdHttpCallbackHandler>_> param_1)
+          (ComPtrRef<Microsoft::WRL::ComPtr<bdHttpCallbackHandler>_> ppvObject)
 
 {
   longlong *plVar1;
   bdHttpCallbackHandler *pbVar2;
   
-  plVar1 = *(longlong **)param_1;
+  plVar1 = *(longlong **)ppvObject;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)ppvObject = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)ppvObject = 0;
   pbVar2 = ::operator_new(0x28,&std::nothrow);
   if (pbVar2 == (bdHttpCallbackHandler *)0x0) {
     return 0x8007000e;
@@ -2504,7 +2504,7 @@ Microsoft::WRL::Details::MakeAndInitialize<bdHttpCallbackHandler,bdHttpCallbackH
   if (pbVar2 != (bdHttpCallbackHandler *)0x0) {
     (**(code **)(pbVar2->_padding_ + 8))(pbVar2);
   }
-  *(bdHttpCallbackHandler **)param_1 = pbVar2;
+  *(bdHttpCallbackHandler **)ppvObject = pbVar2;
   if (pbVar2 != (bdHttpCallbackHandler *)0x0) {
     (**(code **)(pbVar2->_padding_ + 0x10))(pbVar2);
   }
@@ -2520,7 +2520,8 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_ccc4df131b6ebb958b4d541ae580dfdc>_>
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,<lambda_ccc4df131b6ebb958b4d541ae580dfdc> param_1,CallbackContext param_2,bool param_3)
+          ,<lambda_ccc4df131b6ebb958b4d541ae580dfdc> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -2538,7 +2539,8 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
        (longlong)
        AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>::
        vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -2549,7 +2551,7 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_ccc4df131b6ebb958b4d541ae580dfdc>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
                   ::_vftable_;
-    (this->__capture).smallCapture[1] = (char *)param_1.__this;
+    (this->__capture).smallCapture[1] = (char *)__param0.__this;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;

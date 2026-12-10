@@ -7,8 +7,8 @@
 
 void __thiscall
 hkpWheelDrawer::drawConstraint
-          (hkpWheelDrawer *this,hkpWheelConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpWheelDrawer *this,hkpWheelConstraintData *constraintData,hkTransformf *localToWorldA,
+          hkTransformf *localToWorldB,hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   undefined1 *puVar1;
@@ -50,70 +50,72 @@ hkpWheelDrawer::drawConstraint
   undefined1 auVar20 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_138;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
-  _Var2 = (param_1->m_atoms).m_suspensionBase.m_transformB.m_translation.m_quad;
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
+  _Var2 = (constraintData->m_atoms).m_suspensionBase.m_transformB.m_translation.m_quad;
   auVar19 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
-  fVar6 = *(float *)&(param_3->m_rotation).field_0x14;
-  fVar7 = *(float *)&(param_3->m_rotation).field_0x18;
-  fVar8 = *(float *)&(param_3->m_rotation).field_0x1c;
+  fVar6 = *(float *)&(localToWorldB->m_rotation).field_0x14;
+  fVar7 = *(float *)&(localToWorldB->m_rotation).field_0x18;
+  fVar8 = *(float *)&(localToWorldB->m_rotation).field_0x1c;
   auVar5 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
-  fVar9 = *(float *)&(param_3->m_rotation).field_0x4;
-  fVar10 = *(float *)&(param_3->m_rotation).field_0x8;
-  fVar11 = *(float *)&(param_3->m_rotation).field_0xc;
+  fVar9 = *(float *)&(localToWorldB->m_rotation).field_0x4;
+  fVar10 = *(float *)&(localToWorldB->m_rotation).field_0x8;
+  fVar11 = *(float *)&(localToWorldB->m_rotation).field_0xc;
   auVar3 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
-  fVar12 = *(float *)&(param_3->m_rotation).field_0x24;
-  fVar13 = *(float *)&(param_3->m_rotation).field_0x28;
-  fVar14 = *(float *)&(param_3->m_rotation).field_0x2c;
-  fVar15 = (param_3->m_translation).m_quad.m128_f32[1];
-  fVar16 = (param_3->m_translation).m_quad.m128_f32[2];
-  fVar17 = (param_3->m_translation).m_quad.m128_f32[3];
+  fVar12 = *(float *)&(localToWorldB->m_rotation).field_0x24;
+  fVar13 = *(float *)&(localToWorldB->m_rotation).field_0x28;
+  fVar14 = *(float *)&(localToWorldB->m_rotation).field_0x2c;
+  fVar15 = (localToWorldB->m_translation).m_quad.m128_f32[1];
+  fVar16 = (localToWorldB->m_translation).m_quad.m128_f32[2];
+  fVar17 = (localToWorldB->m_translation).m_quad.m128_f32[3];
   puVar1 = &this->field_0x50;
   *(float *)puVar1 =
-       auVar19._0_4_ * *(float *)&(param_3->m_rotation).field_0x10 +
-       auVar5._0_4_ * *(float *)&param_3->m_rotation +
-       auVar3._0_4_ * *(float *)&(param_3->m_rotation).field_0x20 +
-       (param_3->m_translation).m_quad.m128_f32[0];
+       auVar19._0_4_ * *(float *)&(localToWorldB->m_rotation).field_0x10 +
+       auVar5._0_4_ * *(float *)&localToWorldB->m_rotation +
+       auVar3._0_4_ * *(float *)&(localToWorldB->m_rotation).field_0x20 +
+       (localToWorldB->m_translation).m_quad.m128_f32[0];
   *(float *)&this->field_0x54 =
        auVar19._4_4_ * fVar6 + auVar5._4_4_ * fVar9 + auVar3._4_4_ * fVar12 + fVar15;
   *(float *)&this->field_0x58 =
        auVar19._8_4_ * fVar7 + auVar5._8_4_ * fVar10 + auVar3._8_4_ * fVar13 + fVar16;
   *(float *)&this->field_0x5c =
        auVar19._12_4_ * fVar8 + auVar5._12_4_ * fVar11 + auVar3._12_4_ * fVar14 + fVar17;
-  _Var2 = (param_1->m_atoms).m_suspensionBase.m_transformA.m_translation.m_quad;
+  _Var2 = (constraintData->m_atoms).m_suspensionBase.m_transformA.m_translation.m_quad;
   auVar19 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0x55);
-  fVar6 = *(float *)&(param_2->m_rotation).field_0x14;
-  fVar7 = *(float *)&(param_2->m_rotation).field_0x18;
-  fVar8 = *(float *)&(param_2->m_rotation).field_0x1c;
+  fVar6 = *(float *)&(localToWorldA->m_rotation).field_0x14;
+  fVar7 = *(float *)&(localToWorldA->m_rotation).field_0x18;
+  fVar8 = *(float *)&(localToWorldA->m_rotation).field_0x1c;
   auVar5 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0);
-  fVar9 = *(float *)&(param_2->m_rotation).field_0x4;
-  fVar10 = *(float *)&(param_2->m_rotation).field_0x8;
-  fVar11 = *(float *)&(param_2->m_rotation).field_0xc;
+  fVar9 = *(float *)&(localToWorldA->m_rotation).field_0x4;
+  fVar10 = *(float *)&(localToWorldA->m_rotation).field_0x8;
+  fVar11 = *(float *)&(localToWorldA->m_rotation).field_0xc;
   auVar3 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xaa);
-  fVar12 = *(float *)&(param_2->m_rotation).field_0x24;
-  fVar13 = *(float *)&(param_2->m_rotation).field_0x28;
-  fVar14 = *(float *)&(param_2->m_rotation).field_0x2c;
-  fVar15 = (param_2->m_translation).m_quad.m128_f32[1];
-  fVar16 = (param_2->m_translation).m_quad.m128_f32[2];
-  fVar17 = (param_2->m_translation).m_quad.m128_f32[3];
+  fVar12 = *(float *)&(localToWorldA->m_rotation).field_0x24;
+  fVar13 = *(float *)&(localToWorldA->m_rotation).field_0x28;
+  fVar14 = *(float *)&(localToWorldA->m_rotation).field_0x2c;
+  fVar15 = (localToWorldA->m_translation).m_quad.m128_f32[1];
+  fVar16 = (localToWorldA->m_translation).m_quad.m128_f32[2];
+  fVar17 = (localToWorldA->m_translation).m_quad.m128_f32[3];
   *(float *)&this->field_0x40 =
-       auVar19._0_4_ * *(float *)&(param_2->m_rotation).field_0x10 +
-       auVar5._0_4_ * *(float *)&param_2->m_rotation +
-       auVar3._0_4_ * *(float *)&(param_2->m_rotation).field_0x20 +
-       (param_2->m_translation).m_quad.m128_f32[0];
+       auVar19._0_4_ * *(float *)&(localToWorldA->m_rotation).field_0x10 +
+       auVar5._0_4_ * *(float *)&localToWorldA->m_rotation +
+       auVar3._0_4_ * *(float *)&(localToWorldA->m_rotation).field_0x20 +
+       (localToWorldA->m_translation).m_quad.m128_f32[0];
   *(float *)&this->field_0x44 =
        auVar19._4_4_ * fVar6 + auVar5._4_4_ * fVar9 + auVar3._4_4_ * fVar12 + fVar15;
   *(float *)&this->field_0x48 =
        auVar19._8_4_ * fVar7 + auVar5._8_4_ * fVar10 + auVar3._8_4_ * fVar13 + fVar16;
   *(float *)&this->field_0x4c =
        auVar19._12_4_ * fVar8 + auVar5._12_4_ * fVar11 + auVar3._12_4_ * fVar14 + fVar17;
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  local_108 = param_6;
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  local_108 = tag;
   local_110 = 0xffff0000;
   local_118 = puVar1;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,&this->field_0x40);
-  auVar19 = *(undefined1 (*) [16])&(param_1->m_atoms).m_suspensionBase.m_transformB.m_rotation;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,&this->field_0x40);
+  auVar19 = *(undefined1 (*) [16])
+             &(constraintData->m_atoms).m_suspensionBase.m_transformB.m_rotation;
   fVar6 = *(float *)&this->field_0x1c * *(float *)this;
   local_f8[0] = fVar6 * 0.5;
   auVar5 = ZEXT416((uint)(fVar6 * 0.1));
@@ -145,14 +147,14 @@ hkpWheelDrawer::drawConstraint
   local_d8._4_4_ = fVar23 * auVar5._4_4_ + *(float *)&this->field_0x54;
   fStack_d0 = fVar24 * auVar5._8_4_ + *(float *)&this->field_0x58;
   fStack_cc = fVar25 * auVar5._12_4_ + *(float *)&this->field_0x5c;
-  local_108 = param_6;
+  local_108 = tag;
   local_110 = 0xff008000;
   local_118 = local_d8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_e8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_e8);
   auVar19 = *(undefined1 (*) [16])
-             &(param_1->m_atoms).m_suspensionBase.m_transformB.m_rotation.field_0x10;
-  local_f8[0] = (param_1->m_atoms).m_lin0Limit.m_max;
-  auVar18 = ZEXT464((uint)(param_1->m_atoms).m_lin0Limit.m_min);
+             &(constraintData->m_atoms).m_suspensionBase.m_transformB.m_rotation.field_0x10;
+  local_f8[0] = (constraintData->m_atoms).m_lin0Limit.m_max;
+  auVar18 = ZEXT464((uint)(constraintData->m_atoms).m_lin0Limit.m_min);
   auVar5 = vshufps_avx(auVar19,auVar19,0x55);
   auVar3 = vshufps_avx(auVar19,auVar19,0);
   auVar19 = vshufps_avx(auVar19,auVar19,0xaa);
@@ -178,7 +180,7 @@ hkpWheelDrawer::drawConstraint
   fVar11 = auVar19._4_4_ * fVar11;
   fVar12 = auVar19._8_4_ * fVar12;
   fVar13 = auVar19._12_4_ * fVar13;
-  local_108 = param_6;
+  local_108 = tag;
   local_110 = 0xffffffff;
   local_d8._4_4_ = fVar7 + fVar15;
   local_d8._0_4_ = fVar6 + fVar14;
@@ -189,13 +191,13 @@ hkpWheelDrawer::drawConstraint
   local_e8._8_4_ = fVar8 + fVar12;
   local_e8._12_4_ = fVar9 + fVar13;
   local_118 = local_e8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_d8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_d8);
   auVar19 = vshufps_avx(auVar18._0_16_,auVar18._0_16_,0);
   fVar6 = auVar19._0_4_ * fVar22 + *(float *)puVar1;
   fVar7 = auVar19._4_4_ * fVar23 + *(float *)&this->field_0x54;
   fVar8 = auVar19._8_4_ * fVar24 + *(float *)&this->field_0x58;
   fVar9 = auVar19._12_4_ * fVar25 + *(float *)&this->field_0x5c;
-  local_108 = param_6;
+  local_108 = tag;
   local_110 = 0xffffffff;
   local_d8._0_4_ = fVar6 + fVar14;
   local_d8._4_4_ = fVar7 + fVar15;
@@ -207,8 +209,8 @@ hkpWheelDrawer::drawConstraint
   local_e8._12_4_ = fVar9 + fVar13;
   local_118 = local_e8;
   local_f8[0] = auVar18._0_4_;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_d8);
-  auVar19 = *(undefined1 (*) [16])&(param_1->m_atoms).m_steeringBase.m_rotationB.field_0x10;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_d8);
+  auVar19 = *(undefined1 (*) [16])&(constraintData->m_atoms).m_steeringBase.m_rotationB.field_0x10;
   auVar5 = vshufps_avx(auVar19,auVar19,0x55);
   auVar3 = vshufps_avx(auVar19,auVar19,0);
   auVar19 = vshufps_avx(auVar19,auVar19,0xaa);
@@ -228,11 +230,11 @@ hkpWheelDrawer::drawConstraint
   local_d8._4_4_ = fVar7 * auVar27._4_4_ + *(float *)&this->field_0x54;
   fStack_d0 = fVar8 * auVar27._8_4_ + *(float *)&this->field_0x58;
   fStack_cc = fVar9 * auVar27._12_4_ + *(float *)&this->field_0x5c;
-  local_108 = param_6;
+  local_108 = tag;
   local_110 = 0xffffff00;
   local_118 = local_d8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_e8);
-  auVar19 = *(undefined1 (*) [16])&(param_1->m_atoms).m_steeringBase.m_rotationA;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_e8);
+  auVar19 = *(undefined1 (*) [16])&(constraintData->m_atoms).m_steeringBase.m_rotationA;
   auVar5 = vshufps_avx(auVar19,auVar19,0x55);
   auVar3 = vshufps_avx(auVar19,auVar19,0);
   auVar19 = vshufps_avx(auVar19,auVar19,0xaa);
@@ -252,10 +254,10 @@ hkpWheelDrawer::drawConstraint
   local_d8._4_4_ = fVar7 * auVar27._4_4_ + *(float *)&this->field_0x44;
   fStack_d0 = fVar8 * auVar27._8_4_ + *(float *)&this->field_0x48;
   fStack_cc = fVar9 * auVar27._12_4_ + *(float *)&this->field_0x4c;
-  local_108 = param_6;
+  local_108 = tag;
   local_110 = 0xff0000ff;
   local_118 = local_d8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_f8,param_5,local_e8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_f8,id,local_e8);
   return;
 }
 

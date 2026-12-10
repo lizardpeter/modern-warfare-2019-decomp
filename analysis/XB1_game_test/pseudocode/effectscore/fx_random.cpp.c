@@ -11,7 +11,7 @@ void __cdecl FX_InitRandom(void)
 
 // 142012DE0  FX_RandomDir  (effectscore/fx_random.cpp:2154)
 
-void __cdecl FX_RandomDir(int param_1,vec3_t *param_2)
+void __cdecl FX_RandomDir(int seed,vec3_t *dir)
 
 {
   float fVar1;
@@ -22,17 +22,16 @@ void __cdecl FX_RandomDir(int param_1,vec3_t *param_2)
   float local_res10 [2];
   
   fVar4 = 1.0;
-  fVar3 = *(float *)(&DAT_144339f18 + (longlong)param_1 * 4) * 2.0 - 1.0;
+  fVar3 = *(float *)(&DAT_144339f18 + (longlong)seed * 4) * 2.0 - 1.0;
   if ((-1.0 <= fVar3) && (fVar3 <= 1.0)) {
     fVar2 = fVar3 * fVar3;
     fVar1 = SQRT(1.0 - fVar2);
-    FastSinCos(*(float *)(&DAT_144339f14 + (longlong)param_1 * 4) * 6.2831855,local_res10,local_res8
-              );
+    FastSinCos(*(float *)(&DAT_144339f14 + (longlong)seed * 4) * 6.2831855,local_res10,local_res8);
     local_res10[0] = local_res10[0] * fVar1;
     local_res8[0] = local_res8[0] * fVar1;
-    param_2->v[0] = local_res8[0];
-    param_2->v[1] = local_res10[0];
-    param_2->v[2] = fVar3;
+    dir->v[0] = local_res8[0];
+    dir->v[1] = local_res10[0];
+    dir->v[2] = fVar3;
     if (0.002 <= ABS((local_res10[0] * local_res10[0] + local_res8[0] * local_res8[0] + fVar2) -
                      fVar4)) {
                     /* WARNING: Subroutine does not return */

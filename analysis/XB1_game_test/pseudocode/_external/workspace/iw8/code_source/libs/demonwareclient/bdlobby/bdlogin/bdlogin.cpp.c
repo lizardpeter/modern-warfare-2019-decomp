@@ -23,11 +23,11 @@ bdLogin * __thiscall bdLogin::bdLogin(bdLogin *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLogin * __thiscall bdLogin::bdLogin(bdLogin *this,bdLogin *param_1)
+bdLogin * __thiscall bdLogin::bdLogin(bdLogin *this,bdLogin *login)
 
 {
   this->m_loginStarted = false;
-  bdLoginConfig::bdLoginConfig(&this->m_loginConfig,&param_1->m_loginConfig);
+  bdLoginConfig::bdLoginConfig(&this->m_loginConfig,&login->m_loginConfig);
   bdLoginStatus::bdLoginStatus(&this->m_loginStatus);
   bdLoginFailure::bdLoginFailure(&this->m_loginFailure);
   bdLoginResult::bdLoginResult(&this->m_loginResult);
@@ -42,11 +42,11 @@ bdLogin * __thiscall bdLogin::bdLogin(bdLogin *this,bdLogin *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLogin * __thiscall bdLogin::bdLogin(bdLogin *this,bdLoginConfig *param_1)
+bdLogin * __thiscall bdLogin::bdLogin(bdLogin *this,bdLoginConfig *config)
 
 {
   this->m_loginStarted = false;
-  bdLoginConfig::bdLoginConfig(&this->m_loginConfig,param_1);
+  bdLoginConfig::bdLoginConfig(&this->m_loginConfig,config);
   bdLoginStatus::bdLoginStatus(&this->m_loginStatus);
   bdLoginFailure::bdLoginFailure(&this->m_loginFailure);
   bdLoginResult::bdLoginResult(&this->m_loginResult);
@@ -77,10 +77,10 @@ void __thiscall bdLogin::~bdLogin(bdLogin *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLogin * __thiscall bdLogin::operator=(bdLogin *this,bdLogin *param_1)
+bdLogin * __thiscall bdLogin::operator=(bdLogin *this,bdLogin *login)
 
 {
-  bdLoginConfig::operator=(&this->m_loginConfig,&param_1->m_loginConfig);
+  bdLoginConfig::operator=(&this->m_loginConfig,&login->m_loginConfig);
   return this;
 }
 
@@ -96,18 +96,18 @@ bool __thiscall bdLogin::start(bdLogin *this)
   bool bVar2;
   bdEnvironment bVar3;
   LoginFlow LVar4;
-  uint uVar5;
+  uint line;
   undefined7 extraout_var;
-  bdLogMessageType bVar6;
-  char *pcVar7;
-  char *pcVar8;
-  bool bVar9;
+  bdLogMessageType type;
+  char *format;
+  char *baseChannel;
+  bool bVar5;
   
   LVar4 = bdLoginConfig::getLoginType(&this->m_loginConfig);
   bVar3 = BD_ENVIRONMENT_PROD;
-  pcVar8 = "err/";
-  bVar9 = LVar4 != UNINITIALIZED;
-  if (!bVar9) {
+  baseChannel = "err/";
+  bVar5 = LVar4 != UNINITIALIZED;
+  if (!bVar5) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogin.cpp"
                  ,"bdLogin::start",0x30,
@@ -124,22 +124,22 @@ bool __thiscall bdLogin::start(bdLogin *this)
       if ((int)CONCAT71(extraout_var,bVar1) == 3) {
         bVar2 = bdLoginConfig::isDediLogin(&this->m_loginConfig);
         if (bVar2) {
-          bVar6 = BD_LOG_ERROR;
-          pcVar7 = 
+          type = BD_LOG_ERROR;
+          format = 
           "No environment set, defaulting to Retail for ATVI Dedicated Server. Specify environment using setEnvironment()"
           ;
-          uVar5 = 0x40;
+          line = 0x40;
         }
         else {
           bVar3 = BD_ENVIRONMENT_DEV;
-          pcVar8 = "warn/";
-          uVar5 = 0x48;
-          pcVar7 = "Environment not set for login, defaulting to DEV";
-          bVar6 = BD_LOG_WARNING;
+          baseChannel = "warn/";
+          line = 0x48;
+          format = "Environment not set for login, defaulting to DEV";
+          type = BD_LOG_WARNING;
         }
-        bdLogMessage(bVar6,pcVar8,"bdLogin",
+        bdLogMessage(type,baseChannel,"bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogin.cpp"
-                     ,"bdLogin::start",uVar5,pcVar7);
+                     ,"bdLogin::start",line,format);
       }
       else {
         bVar3 = bdLoginConfig::getEnvironment(&this->m_loginConfig);
@@ -152,8 +152,8 @@ bool __thiscall bdLogin::start(bdLogin *this)
       bdLoginResult::setEnvironment(&this->m_loginResult,bVar3);
     }
   }
-  if (!bVar9) {
-    return bVar9;
+  if (!bVar5) {
+    return bVar5;
   }
   if (this->m_loginStarted != false) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLogin",
@@ -167,8 +167,8 @@ bool __thiscall bdLogin::start(bdLogin *this)
               );
     return false;
   }
-  bVar9 = bdLoginFlow::validateConfig(&this->m_loginFlow);
-  if (bVar9) {
+  bVar5 = bdLoginFlow::validateConfig(&this->m_loginFlow);
+  if (bVar5) {
     this->m_loginStarted = true;
     return true;
   }
@@ -262,10 +262,10 @@ bdLoginFailure * __thiscall bdLogin::getFailure(bdLogin *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLogin::resume(bdLogin *this,bdLoginResumeFlow param_1,bdLoginResumeConfig *param_2)
+bdLogin::resume(bdLogin *this,bdLoginResumeFlow resumeFlow,bdLoginResumeConfig *resumeConfig)
 
 {
-  bdLoginFlow::resume(&this->m_loginFlow,param_1,param_2);
+  bdLoginFlow::resume(&this->m_loginFlow,resumeFlow,resumeConfig);
   return;
 }
 
@@ -302,20 +302,20 @@ bool __thiscall bdLogin::isPending(bdLogin *this)
 bool __thiscall bdLogin::succeeded(bdLogin *this)
 
 {
-  bdLoginFailureCode bVar1;
-  bool bVar2;
-  bdLoginStatusCode bVar3;
-  char *pcVar4;
+  bdLoginFailureCode code;
+  bool bVar1;
+  bdLoginStatusCode bVar2;
+  char *messageInfo;
   
-  bVar2 = bdLoginStatus::finishedFlow(&this->m_loginStatus);
-  if (bVar2) {
+  bVar1 = bdLoginStatus::finishedFlow(&this->m_loginStatus);
+  if (bVar1) {
     return true;
   }
-  bVar3 = bdLoginStatus::getLoginStatusCode(&this->m_loginStatus);
-  if (bVar3 == FAILED) {
-    bVar1 = this->m_failureCode;
-    pcVar4 = bdLoginStatus::getLoginStatusMessage(&this->m_loginStatus);
-    bdLoginFailure::updateLoginFailure(&this->m_loginFailure,pcVar4,bVar1);
+  bVar2 = bdLoginStatus::getLoginStatusCode(&this->m_loginStatus);
+  if (bVar2 == FAILED) {
+    code = this->m_failureCode;
+    messageInfo = bdLoginStatus::getLoginStatusMessage(&this->m_loginStatus);
+    bdLoginFailure::updateLoginFailure(&this->m_loginFailure,messageInfo,code);
   }
   return false;
 }
@@ -323,7 +323,7 @@ bool __thiscall bdLogin::succeeded(bdLogin *this)
 
 // 143653260  bdLoginConfig  (line unknown)
 
-bdLoginConfig * __thiscall bdLoginConfig::bdLoginConfig(bdLoginConfig *this,bdLoginConfig *param_1)
+bdLoginConfig * __thiscall bdLoginConfig::bdLoginConfig(bdLoginConfig *this,bdLoginConfig *__that)
 
 {
   uint uVar1;
@@ -339,19 +339,19 @@ bdLoginConfig * __thiscall bdLoginConfig::bdLoginConfig(bdLoginConfig *this,bdLo
   longlong lVar10;
   
   this->_padding_ = (longlong)&_vftable_;
-  uVar6 = *(undefined3 *)&param_1->field_0x9;
-  this->m_environment = param_1->m_environment;
+  uVar6 = *(undefined3 *)&__that->field_0x9;
+  this->m_environment = __that->m_environment;
   *(undefined3 *)&this->field_0x9 = uVar6;
-  pbVar2 = (param_1->m_user).m_user.m_ptr;
+  pbVar2 = (__that->m_user).m_user.m_ptr;
   (this->m_user).m_user.m_ptr = pbVar2;
   if (pbVar2 != (bdWinRTPtr *)0x0) {
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
     UNLOCK();
   }
-  *(undefined8 *)this->m_titleIDs = *(undefined8 *)param_1->m_titleIDs;
-  this->m_titleIDs[2] = param_1->m_titleIDs[2];
-  pcVar8 = param_1->m_authAddress;
+  *(undefined8 *)this->m_titleIDs = *(undefined8 *)__that->m_titleIDs;
+  this->m_titleIDs[2] = __that->m_titleIDs[2];
+  pcVar8 = __that->m_authAddress;
   lVar9 = 8;
   lVar10 = 8;
   pcVar7 = this->m_authAddress;
@@ -384,8 +384,8 @@ bdLoginConfig * __thiscall bdLoginConfig::bdLoginConfig(bdLoginConfig *this,bdLo
     lVar10 = lVar10 + -1;
     pcVar7 = pcVar7 + 0x80;
   } while (lVar10 != 0);
-  this->m_authPort = param_1->m_authPort;
-  pcVar8 = param_1->m_lsgAddress;
+  this->m_authPort = __that->m_authPort;
+  pcVar8 = __that->m_lsgAddress;
   lVar10 = 8;
   pcVar7 = this->m_lsgAddress;
   do {
@@ -417,8 +417,8 @@ bdLoginConfig * __thiscall bdLoginConfig::bdLoginConfig(bdLoginConfig *this,bdLo
     lVar10 = lVar10 + -1;
     pcVar7 = pcVar7 + 0x80;
   } while (lVar10 != 0);
-  this->m_lsgPort = param_1->m_lsgPort;
-  pcVar8 = param_1->m_loginQueueAddress;
+  this->m_lsgPort = __that->m_lsgPort;
+  pcVar8 = __that->m_loginQueueAddress;
   pcVar7 = this->m_loginQueueAddress;
   do {
     uVar3 = *(undefined8 *)(pcVar8 + 8);
@@ -449,62 +449,62 @@ bdLoginConfig * __thiscall bdLoginConfig::bdLoginConfig(bdLoginConfig *this,bdLo
     lVar9 = lVar9 + -1;
     pcVar7 = pcVar7 + 0x80;
   } while (lVar9 != 0);
-  this->m_loginQueuePort = param_1->m_loginQueuePort;
-  this->m_titleVersion = param_1->m_titleVersion;
-  this->m_loginType = param_1->m_loginType;
-  *(undefined4 *)(this->m_macAddr).m_data = *(undefined4 *)(param_1->m_macAddr).m_data;
-  *(undefined2 *)((this->m_macAddr).m_data + 4) = *(undefined2 *)((param_1->m_macAddr).m_data + 4);
-  this->m_gameMode = param_1->m_gameMode;
-  this->m_internalAddr = param_1->m_internalAddr;
-  this->m_shouldCreateAnonymousAccount = param_1->m_shouldCreateAnonymousAccount;
-  memcpy(this->m_thunderpantsToken,param_1->m_thunderpantsToken,0x800);
-  this->m_dediLogin = param_1->m_dediLogin;
-  this->m_shouldPauseFlow = param_1->m_shouldPauseFlow;
-  uVar3 = *(undefined8 *)(param_1->m_desiredUserName + 8);
-  uVar4 = *(undefined8 *)(param_1->m_desiredUserName + 0x10);
-  uVar5 = *(undefined8 *)(param_1->m_desiredUserName + 0x18);
-  *(undefined8 *)this->m_desiredUserName = *(undefined8 *)param_1->m_desiredUserName;
+  this->m_loginQueuePort = __that->m_loginQueuePort;
+  this->m_titleVersion = __that->m_titleVersion;
+  this->m_loginType = __that->m_loginType;
+  *(undefined4 *)(this->m_macAddr).m_data = *(undefined4 *)(__that->m_macAddr).m_data;
+  *(undefined2 *)((this->m_macAddr).m_data + 4) = *(undefined2 *)((__that->m_macAddr).m_data + 4);
+  this->m_gameMode = __that->m_gameMode;
+  this->m_internalAddr = __that->m_internalAddr;
+  this->m_shouldCreateAnonymousAccount = __that->m_shouldCreateAnonymousAccount;
+  memcpy(this->m_thunderpantsToken,__that->m_thunderpantsToken,0x800);
+  this->m_dediLogin = __that->m_dediLogin;
+  this->m_shouldPauseFlow = __that->m_shouldPauseFlow;
+  uVar3 = *(undefined8 *)(__that->m_desiredUserName + 8);
+  uVar4 = *(undefined8 *)(__that->m_desiredUserName + 0x10);
+  uVar5 = *(undefined8 *)(__that->m_desiredUserName + 0x18);
+  *(undefined8 *)this->m_desiredUserName = *(undefined8 *)__that->m_desiredUserName;
   *(undefined8 *)(this->m_desiredUserName + 8) = uVar3;
   *(undefined8 *)(this->m_desiredUserName + 0x10) = uVar4;
   *(undefined8 *)(this->m_desiredUserName + 0x18) = uVar5;
-  uVar3 = *(undefined8 *)(param_1->m_desiredUserName + 0x28);
-  uVar4 = *(undefined8 *)(param_1->m_desiredUserName + 0x30);
-  uVar5 = *(undefined8 *)(param_1->m_desiredUserName + 0x38);
+  uVar3 = *(undefined8 *)(__that->m_desiredUserName + 0x28);
+  uVar4 = *(undefined8 *)(__that->m_desiredUserName + 0x30);
+  uVar5 = *(undefined8 *)(__that->m_desiredUserName + 0x38);
   *(undefined8 *)(this->m_desiredUserName + 0x20) =
-       *(undefined8 *)(param_1->m_desiredUserName + 0x20);
+       *(undefined8 *)(__that->m_desiredUserName + 0x20);
   *(undefined8 *)(this->m_desiredUserName + 0x28) = uVar3;
   *(undefined8 *)(this->m_desiredUserName + 0x30) = uVar4;
   *(undefined8 *)(this->m_desiredUserName + 0x38) = uVar5;
-  this->m_desiredUserName[0x40] = param_1->m_desiredUserName[0x40];
-  this->m_lobbyEventHandler = param_1->m_lobbyEventHandler;
-  (this->m_pushHandlers).m_capacity = (param_1->m_pushHandlers).m_capacity;
-  (this->m_pushHandlers).m_size = (param_1->m_pushHandlers).m_size;
+  this->m_desiredUserName[0x40] = __that->m_desiredUserName[0x40];
+  this->m_lobbyEventHandler = __that->m_lobbyEventHandler;
+  (this->m_pushHandlers).m_capacity = (__that->m_pushHandlers).m_capacity;
+  (this->m_pushHandlers).m_size = (__that->m_pushHandlers).m_size;
   _Dst = (bdPushMessageHandler **)0x0;
-  uVar1 = (param_1->m_pushHandlers).m_capacity;
+  uVar1 = (__that->m_pushHandlers).m_capacity;
   if (uVar1 != 0) {
     _Dst = bdMemory::allocate((ulonglong)uVar1 * 8);
-    uVar1 = (param_1->m_pushHandlers).m_size;
+    uVar1 = (__that->m_pushHandlers).m_size;
     if (uVar1 != 0) {
-      memcpy(_Dst,(param_1->m_pushHandlers).m_data,(ulonglong)uVar1 << 3);
+      memcpy(_Dst,(__that->m_pushHandlers).m_data,(ulonglong)uVar1 << 3);
     }
   }
   (this->m_pushHandlers).m_data = _Dst;
-  *(undefined4 *)this->m_serviceLevel = *(undefined4 *)param_1->m_serviceLevel;
-  this->m_serviceLevel[4] = param_1->m_serviceLevel[4];
-  this->m_maxInitialLoginDelayMS = param_1->m_maxInitialLoginDelayMS;
-  this->m_clientSetQueueID = param_1->m_clientSetQueueID;
-  this->m_queueID = param_1->m_queueID;
-  *(undefined4 *)this->m_gameID = *(undefined4 *)param_1->m_gameID;
-  *(undefined4 *)this->m_region = *(undefined4 *)param_1->m_region;
-  *(undefined2 *)(this->m_region + 4) = *(undefined2 *)(param_1->m_region + 4);
-  this->m_region[6] = param_1->m_region[6];
+  *(undefined4 *)this->m_serviceLevel = *(undefined4 *)__that->m_serviceLevel;
+  this->m_serviceLevel[4] = __that->m_serviceLevel[4];
+  this->m_maxInitialLoginDelayMS = __that->m_maxInitialLoginDelayMS;
+  this->m_clientSetQueueID = __that->m_clientSetQueueID;
+  this->m_queueID = __that->m_queueID;
+  *(undefined4 *)this->m_gameID = *(undefined4 *)__that->m_gameID;
+  *(undefined4 *)this->m_region = *(undefined4 *)__that->m_region;
+  *(undefined2 *)(this->m_region + 4) = *(undefined2 *)(__that->m_region + 4);
+  this->m_region[6] = __that->m_region[6];
   return this;
 }
 
 
 // 143653760  operator=  (line unknown)
 
-bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginConfig *param_1)
+bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginConfig *__that)
 
 {
   bdPlatformUser *pbVar1;
@@ -521,11 +521,11 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
   longlong lVar12;
   longlong lVar13;
   
-  uVar7 = *(undefined3 *)&param_1->field_0x9;
+  uVar7 = *(undefined3 *)&__that->field_0x9;
   pbVar1 = &this->m_user;
-  this->m_environment = param_1->m_environment;
+  this->m_environment = __that->m_environment;
   *(undefined3 *)&this->field_0x9 = uVar7;
-  if (&param_1->m_user != pbVar1) {
+  if (&__that->m_user != pbVar1) {
     pbVar6 = (pbVar1->m_user).m_ptr;
     if (pbVar6 != (bdWinRTPtr *)0x0) {
       LOCK();
@@ -537,7 +537,7 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
         (**(code **)pbVar6->_padding_)(pbVar6,1);
       }
     }
-    pbVar6 = (param_1->m_user).m_user.m_ptr;
+    pbVar6 = (__that->m_user).m_user.m_ptr;
     (pbVar1->m_user).m_ptr = pbVar6;
     if (pbVar6 != (bdWinRTPtr *)0x0) {
       LOCK();
@@ -546,12 +546,12 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
     }
   }
   pcVar9 = this->m_authAddress;
-  this->m_titleIDs[0] = param_1->m_titleIDs[0];
+  this->m_titleIDs[0] = __that->m_titleIDs[0];
   lVar12 = 0x200;
-  this->m_titleIDs[1] = param_1->m_titleIDs[1];
-  lVar11 = (longlong)param_1 - (longlong)this;
+  this->m_titleIDs[1] = __that->m_titleIDs[1];
+  lVar11 = (longlong)__that - (longlong)this;
   lVar13 = 0x200;
-  this->m_titleIDs[2] = param_1->m_titleIDs[2];
+  this->m_titleIDs[2] = __that->m_titleIDs[2];
   do {
     *pcVar9 = pcVar9[lVar11];
     pcVar9[1] = pcVar9[lVar11 + 1];
@@ -559,7 +559,7 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
     lVar13 = lVar13 + -1;
   } while (lVar13 != 0);
   pcVar9 = this->m_lsgAddress;
-  this->m_authPort = param_1->m_authPort;
+  this->m_authPort = __that->m_authPort;
   lVar13 = 0x200;
   do {
     *pcVar9 = pcVar9[lVar11];
@@ -568,7 +568,7 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
     lVar13 = lVar13 + -1;
   } while (lVar13 != 0);
   pcVar9 = this->m_loginQueueAddress;
-  this->m_lsgPort = param_1->m_lsgPort;
+  this->m_lsgPort = __that->m_lsgPort;
   do {
     *pcVar9 = pcVar9[lVar11];
     pcVar9[1] = pcVar9[lVar11 + 1];
@@ -576,93 +576,93 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
     lVar12 = lVar12 + -1;
   } while (lVar12 != 0);
   pcVar9 = this->m_thunderpantsToken;
-  this->m_loginQueuePort = param_1->m_loginQueuePort;
+  this->m_loginQueuePort = __that->m_loginQueuePort;
   lVar12 = 0x400;
-  this->m_titleVersion = param_1->m_titleVersion;
-  this->m_loginType = param_1->m_loginType;
-  *(undefined4 *)(this->m_macAddr).m_data = *(undefined4 *)(param_1->m_macAddr).m_data;
-  *(undefined2 *)((this->m_macAddr).m_data + 4) = *(undefined2 *)((param_1->m_macAddr).m_data + 4);
-  this->m_gameMode = param_1->m_gameMode;
-  this->m_internalAddr = param_1->m_internalAddr;
-  this->m_shouldCreateAnonymousAccount = param_1->m_shouldCreateAnonymousAccount;
+  this->m_titleVersion = __that->m_titleVersion;
+  this->m_loginType = __that->m_loginType;
+  *(undefined4 *)(this->m_macAddr).m_data = *(undefined4 *)(__that->m_macAddr).m_data;
+  *(undefined2 *)((this->m_macAddr).m_data + 4) = *(undefined2 *)((__that->m_macAddr).m_data + 4);
+  this->m_gameMode = __that->m_gameMode;
+  this->m_internalAddr = __that->m_internalAddr;
+  this->m_shouldCreateAnonymousAccount = __that->m_shouldCreateAnonymousAccount;
   do {
     *pcVar9 = pcVar9[lVar11];
     pcVar9[1] = pcVar9[lVar11 + 1];
     pcVar9 = pcVar9 + 2;
     lVar12 = lVar12 + -1;
   } while (lVar12 != 0);
-  this->m_dediLogin = param_1->m_dediLogin;
-  this->m_shouldPauseFlow = param_1->m_shouldPauseFlow;
-  this->m_desiredUserName[0] = param_1->m_desiredUserName[0];
-  this->m_desiredUserName[1] = param_1->m_desiredUserName[1];
-  this->m_desiredUserName[2] = param_1->m_desiredUserName[2];
-  this->m_desiredUserName[3] = param_1->m_desiredUserName[3];
-  this->m_desiredUserName[4] = param_1->m_desiredUserName[4];
-  this->m_desiredUserName[5] = param_1->m_desiredUserName[5];
-  this->m_desiredUserName[6] = param_1->m_desiredUserName[6];
-  this->m_desiredUserName[7] = param_1->m_desiredUserName[7];
-  this->m_desiredUserName[8] = param_1->m_desiredUserName[8];
-  this->m_desiredUserName[9] = param_1->m_desiredUserName[9];
-  this->m_desiredUserName[10] = param_1->m_desiredUserName[10];
-  this->m_desiredUserName[0xb] = param_1->m_desiredUserName[0xb];
-  this->m_desiredUserName[0xc] = param_1->m_desiredUserName[0xc];
-  this->m_desiredUserName[0xd] = param_1->m_desiredUserName[0xd];
-  this->m_desiredUserName[0xe] = param_1->m_desiredUserName[0xe];
-  this->m_desiredUserName[0xf] = param_1->m_desiredUserName[0xf];
-  this->m_desiredUserName[0x10] = param_1->m_desiredUserName[0x10];
-  this->m_desiredUserName[0x11] = param_1->m_desiredUserName[0x11];
-  this->m_desiredUserName[0x12] = param_1->m_desiredUserName[0x12];
-  this->m_desiredUserName[0x13] = param_1->m_desiredUserName[0x13];
-  this->m_desiredUserName[0x14] = param_1->m_desiredUserName[0x14];
-  this->m_desiredUserName[0x15] = param_1->m_desiredUserName[0x15];
-  this->m_desiredUserName[0x16] = param_1->m_desiredUserName[0x16];
-  this->m_desiredUserName[0x17] = param_1->m_desiredUserName[0x17];
-  this->m_desiredUserName[0x18] = param_1->m_desiredUserName[0x18];
-  this->m_desiredUserName[0x19] = param_1->m_desiredUserName[0x19];
-  this->m_desiredUserName[0x1a] = param_1->m_desiredUserName[0x1a];
-  this->m_desiredUserName[0x1b] = param_1->m_desiredUserName[0x1b];
-  this->m_desiredUserName[0x1c] = param_1->m_desiredUserName[0x1c];
-  this->m_desiredUserName[0x1d] = param_1->m_desiredUserName[0x1d];
-  this->m_desiredUserName[0x1e] = param_1->m_desiredUserName[0x1e];
-  this->m_desiredUserName[0x1f] = param_1->m_desiredUserName[0x1f];
-  this->m_desiredUserName[0x20] = param_1->m_desiredUserName[0x20];
-  this->m_desiredUserName[0x21] = param_1->m_desiredUserName[0x21];
-  this->m_desiredUserName[0x22] = param_1->m_desiredUserName[0x22];
-  this->m_desiredUserName[0x23] = param_1->m_desiredUserName[0x23];
-  this->m_desiredUserName[0x24] = param_1->m_desiredUserName[0x24];
-  this->m_desiredUserName[0x25] = param_1->m_desiredUserName[0x25];
-  this->m_desiredUserName[0x26] = param_1->m_desiredUserName[0x26];
-  pbVar3 = &param_1->m_pushHandlers;
+  this->m_dediLogin = __that->m_dediLogin;
+  this->m_shouldPauseFlow = __that->m_shouldPauseFlow;
+  this->m_desiredUserName[0] = __that->m_desiredUserName[0];
+  this->m_desiredUserName[1] = __that->m_desiredUserName[1];
+  this->m_desiredUserName[2] = __that->m_desiredUserName[2];
+  this->m_desiredUserName[3] = __that->m_desiredUserName[3];
+  this->m_desiredUserName[4] = __that->m_desiredUserName[4];
+  this->m_desiredUserName[5] = __that->m_desiredUserName[5];
+  this->m_desiredUserName[6] = __that->m_desiredUserName[6];
+  this->m_desiredUserName[7] = __that->m_desiredUserName[7];
+  this->m_desiredUserName[8] = __that->m_desiredUserName[8];
+  this->m_desiredUserName[9] = __that->m_desiredUserName[9];
+  this->m_desiredUserName[10] = __that->m_desiredUserName[10];
+  this->m_desiredUserName[0xb] = __that->m_desiredUserName[0xb];
+  this->m_desiredUserName[0xc] = __that->m_desiredUserName[0xc];
+  this->m_desiredUserName[0xd] = __that->m_desiredUserName[0xd];
+  this->m_desiredUserName[0xe] = __that->m_desiredUserName[0xe];
+  this->m_desiredUserName[0xf] = __that->m_desiredUserName[0xf];
+  this->m_desiredUserName[0x10] = __that->m_desiredUserName[0x10];
+  this->m_desiredUserName[0x11] = __that->m_desiredUserName[0x11];
+  this->m_desiredUserName[0x12] = __that->m_desiredUserName[0x12];
+  this->m_desiredUserName[0x13] = __that->m_desiredUserName[0x13];
+  this->m_desiredUserName[0x14] = __that->m_desiredUserName[0x14];
+  this->m_desiredUserName[0x15] = __that->m_desiredUserName[0x15];
+  this->m_desiredUserName[0x16] = __that->m_desiredUserName[0x16];
+  this->m_desiredUserName[0x17] = __that->m_desiredUserName[0x17];
+  this->m_desiredUserName[0x18] = __that->m_desiredUserName[0x18];
+  this->m_desiredUserName[0x19] = __that->m_desiredUserName[0x19];
+  this->m_desiredUserName[0x1a] = __that->m_desiredUserName[0x1a];
+  this->m_desiredUserName[0x1b] = __that->m_desiredUserName[0x1b];
+  this->m_desiredUserName[0x1c] = __that->m_desiredUserName[0x1c];
+  this->m_desiredUserName[0x1d] = __that->m_desiredUserName[0x1d];
+  this->m_desiredUserName[0x1e] = __that->m_desiredUserName[0x1e];
+  this->m_desiredUserName[0x1f] = __that->m_desiredUserName[0x1f];
+  this->m_desiredUserName[0x20] = __that->m_desiredUserName[0x20];
+  this->m_desiredUserName[0x21] = __that->m_desiredUserName[0x21];
+  this->m_desiredUserName[0x22] = __that->m_desiredUserName[0x22];
+  this->m_desiredUserName[0x23] = __that->m_desiredUserName[0x23];
+  this->m_desiredUserName[0x24] = __that->m_desiredUserName[0x24];
+  this->m_desiredUserName[0x25] = __that->m_desiredUserName[0x25];
+  this->m_desiredUserName[0x26] = __that->m_desiredUserName[0x26];
+  pbVar3 = &__that->m_pushHandlers;
   pbVar4 = &this->m_pushHandlers;
-  this->m_desiredUserName[0x27] = param_1->m_desiredUserName[0x27];
-  this->m_desiredUserName[0x28] = param_1->m_desiredUserName[0x28];
-  this->m_desiredUserName[0x29] = param_1->m_desiredUserName[0x29];
-  this->m_desiredUserName[0x2a] = param_1->m_desiredUserName[0x2a];
-  this->m_desiredUserName[0x2b] = param_1->m_desiredUserName[0x2b];
-  this->m_desiredUserName[0x2c] = param_1->m_desiredUserName[0x2c];
-  this->m_desiredUserName[0x2d] = param_1->m_desiredUserName[0x2d];
-  this->m_desiredUserName[0x2e] = param_1->m_desiredUserName[0x2e];
-  this->m_desiredUserName[0x2f] = param_1->m_desiredUserName[0x2f];
-  this->m_desiredUserName[0x30] = param_1->m_desiredUserName[0x30];
-  this->m_desiredUserName[0x31] = param_1->m_desiredUserName[0x31];
-  this->m_desiredUserName[0x32] = param_1->m_desiredUserName[0x32];
-  this->m_desiredUserName[0x33] = param_1->m_desiredUserName[0x33];
-  this->m_desiredUserName[0x34] = param_1->m_desiredUserName[0x34];
-  this->m_desiredUserName[0x35] = param_1->m_desiredUserName[0x35];
-  this->m_desiredUserName[0x36] = param_1->m_desiredUserName[0x36];
-  this->m_desiredUserName[0x37] = param_1->m_desiredUserName[0x37];
-  this->m_desiredUserName[0x38] = param_1->m_desiredUserName[0x38];
-  this->m_desiredUserName[0x39] = param_1->m_desiredUserName[0x39];
-  this->m_desiredUserName[0x3a] = param_1->m_desiredUserName[0x3a];
-  this->m_desiredUserName[0x3b] = param_1->m_desiredUserName[0x3b];
-  this->m_desiredUserName[0x3c] = param_1->m_desiredUserName[0x3c];
-  this->m_desiredUserName[0x3d] = param_1->m_desiredUserName[0x3d];
-  this->m_desiredUserName[0x3e] = param_1->m_desiredUserName[0x3e];
-  this->m_desiredUserName[0x3f] = param_1->m_desiredUserName[0x3f];
-  this->m_desiredUserName[0x40] = param_1->m_desiredUserName[0x40];
-  this->m_lobbyEventHandler = param_1->m_lobbyEventHandler;
+  this->m_desiredUserName[0x27] = __that->m_desiredUserName[0x27];
+  this->m_desiredUserName[0x28] = __that->m_desiredUserName[0x28];
+  this->m_desiredUserName[0x29] = __that->m_desiredUserName[0x29];
+  this->m_desiredUserName[0x2a] = __that->m_desiredUserName[0x2a];
+  this->m_desiredUserName[0x2b] = __that->m_desiredUserName[0x2b];
+  this->m_desiredUserName[0x2c] = __that->m_desiredUserName[0x2c];
+  this->m_desiredUserName[0x2d] = __that->m_desiredUserName[0x2d];
+  this->m_desiredUserName[0x2e] = __that->m_desiredUserName[0x2e];
+  this->m_desiredUserName[0x2f] = __that->m_desiredUserName[0x2f];
+  this->m_desiredUserName[0x30] = __that->m_desiredUserName[0x30];
+  this->m_desiredUserName[0x31] = __that->m_desiredUserName[0x31];
+  this->m_desiredUserName[0x32] = __that->m_desiredUserName[0x32];
+  this->m_desiredUserName[0x33] = __that->m_desiredUserName[0x33];
+  this->m_desiredUserName[0x34] = __that->m_desiredUserName[0x34];
+  this->m_desiredUserName[0x35] = __that->m_desiredUserName[0x35];
+  this->m_desiredUserName[0x36] = __that->m_desiredUserName[0x36];
+  this->m_desiredUserName[0x37] = __that->m_desiredUserName[0x37];
+  this->m_desiredUserName[0x38] = __that->m_desiredUserName[0x38];
+  this->m_desiredUserName[0x39] = __that->m_desiredUserName[0x39];
+  this->m_desiredUserName[0x3a] = __that->m_desiredUserName[0x3a];
+  this->m_desiredUserName[0x3b] = __that->m_desiredUserName[0x3b];
+  this->m_desiredUserName[0x3c] = __that->m_desiredUserName[0x3c];
+  this->m_desiredUserName[0x3d] = __that->m_desiredUserName[0x3d];
+  this->m_desiredUserName[0x3e] = __that->m_desiredUserName[0x3e];
+  this->m_desiredUserName[0x3f] = __that->m_desiredUserName[0x3f];
+  this->m_desiredUserName[0x40] = __that->m_desiredUserName[0x40];
+  this->m_lobbyEventHandler = __that->m_lobbyEventHandler;
   if (pbVar4 != pbVar3) {
-    uVar5 = (param_1->m_pushHandlers).m_size;
+    uVar5 = (__that->m_pushHandlers).m_size;
     uVar10 = (this->m_pushHandlers).m_capacity;
     if (uVar10 < uVar5) {
       bdMemory::deallocate(pbVar4->m_data);
@@ -670,16 +670,16 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
       pbVar4->m_data = (bdPushMessageHandler **)0x0;
       (this->m_pushHandlers).m_capacity = 0;
       (this->m_pushHandlers).m_size = 0;
-      uVar10 = (param_1->m_pushHandlers).m_capacity;
+      uVar10 = (__that->m_pushHandlers).m_capacity;
       if (uVar10 != 0) {
         ppbVar8 = bdMemory::allocate((ulonglong)uVar10 << 3);
-        uVar10 = (param_1->m_pushHandlers).m_size;
+        uVar10 = (__that->m_pushHandlers).m_size;
         if (uVar10 != 0) {
           memcpy(ppbVar8,pbVar3->m_data,(ulonglong)uVar10 << 3);
         }
       }
       pbVar4->m_data = ppbVar8;
-      (this->m_pushHandlers).m_capacity = (param_1->m_pushHandlers).m_capacity;
+      (this->m_pushHandlers).m_capacity = (__that->m_pushHandlers).m_capacity;
       (this->m_pushHandlers).m_size = uVar5;
     }
     else {
@@ -699,25 +699,25 @@ bdLoginConfig * __thiscall bdLoginConfig::operator=(bdLoginConfig *this,bdLoginC
       }
     }
   }
-  this->m_serviceLevel[0] = param_1->m_serviceLevel[0];
-  this->m_serviceLevel[1] = param_1->m_serviceLevel[1];
-  this->m_serviceLevel[2] = param_1->m_serviceLevel[2];
-  this->m_serviceLevel[3] = param_1->m_serviceLevel[3];
-  this->m_serviceLevel[4] = param_1->m_serviceLevel[4];
-  this->m_maxInitialLoginDelayMS = param_1->m_maxInitialLoginDelayMS;
-  this->m_clientSetQueueID = param_1->m_clientSetQueueID;
-  this->m_queueID = param_1->m_queueID;
-  this->m_gameID[0] = param_1->m_gameID[0];
-  this->m_gameID[1] = param_1->m_gameID[1];
-  this->m_gameID[2] = param_1->m_gameID[2];
-  this->m_gameID[3] = param_1->m_gameID[3];
-  this->m_region[0] = param_1->m_region[0];
-  this->m_region[1] = param_1->m_region[1];
-  this->m_region[2] = param_1->m_region[2];
-  this->m_region[3] = param_1->m_region[3];
-  this->m_region[4] = param_1->m_region[4];
-  this->m_region[5] = param_1->m_region[5];
-  this->m_region[6] = param_1->m_region[6];
+  this->m_serviceLevel[0] = __that->m_serviceLevel[0];
+  this->m_serviceLevel[1] = __that->m_serviceLevel[1];
+  this->m_serviceLevel[2] = __that->m_serviceLevel[2];
+  this->m_serviceLevel[3] = __that->m_serviceLevel[3];
+  this->m_serviceLevel[4] = __that->m_serviceLevel[4];
+  this->m_maxInitialLoginDelayMS = __that->m_maxInitialLoginDelayMS;
+  this->m_clientSetQueueID = __that->m_clientSetQueueID;
+  this->m_queueID = __that->m_queueID;
+  this->m_gameID[0] = __that->m_gameID[0];
+  this->m_gameID[1] = __that->m_gameID[1];
+  this->m_gameID[2] = __that->m_gameID[2];
+  this->m_gameID[3] = __that->m_gameID[3];
+  this->m_region[0] = __that->m_region[0];
+  this->m_region[1] = __that->m_region[1];
+  this->m_region[2] = __that->m_region[2];
+  this->m_region[3] = __that->m_region[3];
+  this->m_region[4] = __that->m_region[4];
+  this->m_region[5] = __that->m_region[5];
+  this->m_region[6] = __that->m_region[6];
   return this;
 }
 

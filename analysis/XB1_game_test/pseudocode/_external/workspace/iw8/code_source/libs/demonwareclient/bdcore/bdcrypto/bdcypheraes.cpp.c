@@ -6,26 +6,26 @@
 bdCypherAES * __thiscall bdCypherAES::bdCypherAES(bdCypherAES *this)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint result;
+  char *functionName;
   
   bdCypher::bdCypher((bdCypher *)this,0x10,BD_CYPHER_MODE_CBC);
   this->_padding_ = (longlong)&_vftable_;
   this->m_keySize = 0;
   this->m_cypherKey = (void *)0x0;
   if (s_provider == (void *)0x0) {
-    uVar1 = getBCryptProvider(&s_provider,L"AES",0);
-    if ((int)uVar1 < 0) {
-      pcVar2 = "getBCryptProvider";
+    result = getBCryptProvider(&s_provider,L"AES",0);
+    if ((int)result < 0) {
+      functionName = "getBCryptProvider";
     }
     else {
-      uVar1 = BCryptSetProperty(s_provider,L"ChainingMode",(PUCHAR)L"ChainingModeCBC",0x20,0);
-      if (-1 < (int)uVar1) {
+      result = BCryptSetProperty(s_provider,L"ChainingMode",(PUCHAR)L"ChainingModeCBC",0x20,0);
+      if (-1 < (int)result) {
         return this;
       }
-      pcVar2 = "BCryptSetProperty";
+      functionName = "BCryptSetProperty";
     }
-    logBCryptResult("bdCypherAES",pcVar2,uVar1);
+    logBCryptResult("bdCypherAES",functionName,result);
   }
   return this;
 }
@@ -36,13 +36,13 @@ bdCypherAES * __thiscall bdCypherAES::bdCypherAES(bdCypherAES *this)
 void __thiscall bdCypherAES::~bdCypherAES(bdCypherAES *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_cypherKey != (BCRYPT_KEY_HANDLE)0x0) {
-    uVar1 = BCryptDestroyKey(this->m_cypherKey);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypherAES","BCryptDestroyKey",uVar1);
+    result = BCryptDestroyKey(this->m_cypherKey);
+    if ((int)result < 0) {
+      logBCryptResult("bdCypherAES","BCryptDestroyKey",result);
     }
     this->m_cypherKey = (void *)0x0;
   }
@@ -54,13 +54,13 @@ void __thiscall bdCypherAES::~bdCypherAES(bdCypherAES *this)
 // 14358CBB0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraes.cpp:218)
 // global s_provider 1564c4df0 HighGlobal void * (8)
 
-bool __thiscall bdCypherAES::init(bdCypherAES *this,uchar *param_1,uint param_2)
+bool __thiscall bdCypherAES::init(bdCypherAES *this,uchar *key,uint keySize)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint result;
+  bool bVar1;
   
-  if (param_1 == (uchar *)0x0) {
+  if (key == (uchar *)0x0) {
     bdHandleAssert(false,"\"(key != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::init",0xdb,"bdCypherAES cannot have NULL key");
@@ -72,26 +72,25 @@ bool __thiscall bdCypherAES::init(bdCypherAES *this,uchar *param_1,uint param_2)
     BCryptDestroyKey(this->m_cypherKey);
     this->m_cypherKey = (void *)0x0;
   }
-  if (((param_1 == (uchar *)0x0) || ((param_2 - 0x10 & 0xffffffe7) != 0)) || (param_2 == 0x28)) {
+  if (((key == (uchar *)0x0) || ((keySize - 0x10 & 0xffffffe7) != 0)) || (keySize == 0x28)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::init",0xfb,
                  "bdCypherAES: Cannot init AES cypher with key of size [%u], Key must be 16,24 or 32 bytes"
                 );
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
-    uVar1 = BCryptGenerateSymmetricKey
-                      (s_provider,&this->m_cypherKey,(PUCHAR)0x0,0,param_1,param_2,0);
-    bVar2 = -1 < (int)uVar1;
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypherAES","BCryptGenerateSymmetricKey",uVar1);
+    result = BCryptGenerateSymmetricKey(s_provider,&this->m_cypherKey,(PUCHAR)0x0,0,key,keySize,0);
+    bVar1 = -1 < (int)result;
+    if ((int)result < 0) {
+      logBCryptResult("bdCypherAES","BCryptGenerateSymmetricKey",result);
     }
     else {
-      this->m_keySize = param_2;
+      this->m_keySize = keySize;
     }
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -101,11 +100,11 @@ bool __thiscall bdCypherAES::init(bdCypherAES *this,uchar *param_1,uint param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+bdCypherAES::encrypt(bdCypherAES *this,uchar *iv,uchar *plainText,uchar *cypherText,uint size)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint result;
+  bool bVar1;
   undefined1 auStackY_b8 [32];
   ULONG local_68 [2];
   undefined8 local_60;
@@ -113,7 +112,7 @@ bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (uchar *)0x0) {
+  if (iv == (uchar *)0x0) {
     bdHandleAssert(false,"\"(iv != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::encrypt",0x106,"bdCypherAES: IV cannot be NULL");
@@ -121,7 +120,7 @@ bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::encrypt",0x106,"bdCypherAES: IV cannot be NULL");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (plainText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(plainText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::encrypt",0x107,"bdCypherAES: Plaintext buffer cannot be NULL");
@@ -129,7 +128,7 @@ bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::encrypt",0x107,"bdCypherAES: Plaintext buffer cannot be NULL");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (cypherText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(cypherText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::encrypt",0x108,"bdCypherAES: Cyphertext buffer cannot be NULL");
@@ -137,7 +136,7 @@ bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::encrypt",0x108,"bdCypherAES: Cyphertext buffer cannot be NULL");
   }
-  if ((param_4 & 0xf) != 0) {
+  if ((size & 0xf) != 0) {
     bdHandleAssert(false,"\"(size % BD_AES_BLOCK_SIZE == 0)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::encrypt",0x109,
@@ -147,28 +146,28 @@ bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  ,"bdCypherAES::encrypt",0x109,
                  "bdCypherAES: Data size must be a multiple of 16 bytes for AES-CBC");
   }
-  if ((((param_1 == (uchar *)0x0) || (param_2 == (uchar *)0x0)) || (param_3 == (uchar *)0x0)) ||
-     ((param_4 & 0xf) != 0)) {
+  if ((((iv == (uchar *)0x0) || (plainText == (uchar *)0x0)) || (cypherText == (uchar *)0x0)) ||
+     ((size & 0xf) != 0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::encrypt",0x130,"bdCypherAES: Parameter error");
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
-    local_60 = *(undefined8 *)param_1;
-    uStack_58 = *(undefined8 *)(param_1 + 8);
+    local_60 = *(undefined8 *)iv;
+    uStack_58 = *(undefined8 *)(iv + 8);
     local_68[0] = 0;
-    uVar1 = BCryptEncrypt(this->m_cypherKey,param_2,param_4,(void *)0x0,(PUCHAR)&local_60,0x10,
-                          param_3,param_4,local_68,0);
-    bVar2 = -1 < (int)uVar1;
-    if ((int)uVar1 < 0) {
+    result = BCryptEncrypt(this->m_cypherKey,plainText,size,(void *)0x0,(PUCHAR)&local_60,0x10,
+                           cypherText,size,local_68,0);
+    bVar1 = -1 < (int)result;
+    if ((int)result < 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAES",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::encrypt",0x12a,"bdCypherAES: Error encrypting AES-CBC");
-      logBCryptResult("bdCypherAES","BCryptEncrypt",uVar1);
+      logBCryptResult("bdCypherAES","BCryptEncrypt",result);
     }
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -178,11 +177,11 @@ bdCypherAES::encrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+bdCypherAES::decrypt(bdCypherAES *this,uchar *iv,uchar *cypherText,uchar *plainText,uint size)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint result;
+  bool bVar1;
   undefined1 auStackY_b8 [32];
   ULONG local_68 [2];
   undefined8 local_60;
@@ -190,7 +189,7 @@ bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (uchar *)0x0) {
+  if (iv == (uchar *)0x0) {
     bdHandleAssert(false,"\"(iv != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::decrypt",0x13b,"bdCypherAES: IV cannot be NULL");
@@ -198,7 +197,7 @@ bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::decrypt",0x13b,"bdCypherAES: IV cannot be NULL");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (cypherText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(cypherText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::decrypt",0x13c,"bdCypherAES: Cyphertext buffer cannot be NULL");
@@ -206,7 +205,7 @@ bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::decrypt",0x13c,"bdCypherAES: Cyphertext buffer cannot be NULL");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (plainText == (uchar *)0x0) {
     bdHandleAssert(false,"\"(plainText != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::decrypt",0x13d,"bdCypherAES: Plaintext buffer cannot be NULL");
@@ -214,7 +213,7 @@ bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::decrypt",0x13d,"bdCypherAES: Plaintext buffer cannot be NULL");
   }
-  if ((param_4 & 0xf) != 0) {
+  if ((size & 0xf) != 0) {
     bdHandleAssert(false,"\"(size % BD_AES_BLOCK_SIZE == 0)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::decrypt",0x13e,
@@ -224,28 +223,28 @@ bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
                  ,"bdCypherAES::decrypt",0x13e,
                  "bdCypherAES: Data size must be a multiple of 16 bytes for AES-CBC");
   }
-  if ((((param_1 == (uchar *)0x0) || (param_2 == (uchar *)0x0)) || (param_3 == (uchar *)0x0)) ||
-     ((param_4 & 0xf) != 0)) {
+  if ((((iv == (uchar *)0x0) || (cypherText == (uchar *)0x0)) || (plainText == (uchar *)0x0)) ||
+     ((size & 0xf) != 0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                  ,"bdCypherAES::decrypt",0x165,"bdCypherAES: Parameter error");
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
-    local_60 = *(undefined8 *)param_1;
-    uStack_58 = *(undefined8 *)(param_1 + 8);
+    local_60 = *(undefined8 *)iv;
+    uStack_58 = *(undefined8 *)(iv + 8);
     local_68[0] = 0;
-    uVar1 = BCryptDecrypt(this->m_cypherKey,param_2,param_4,(void *)0x0,(PUCHAR)&local_60,0x10,
-                          param_3,param_4,local_68,0);
-    bVar2 = -1 < (int)uVar1;
-    if ((int)uVar1 < 0) {
+    result = BCryptDecrypt(this->m_cypherKey,cypherText,size,(void *)0x0,(PUCHAR)&local_60,0x10,
+                           plainText,size,local_68,0);
+    bVar1 = -1 < (int)result;
+    if ((int)result < 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdCypherAES",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypheraes.cpp"
                    ,"bdCypherAES::decrypt",0x15f,"bdCypherAES: Error decrypting AES-CBC");
-      logBCryptResult("bdCypherAES","BCryptDecrypt",uVar1);
+      logBCryptResult("bdCypherAES","BCryptDecrypt",result);
     }
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -254,13 +253,13 @@ bdCypherAES::decrypt(bdCypherAES *this,uchar *param_1,uchar *param_2,uchar *para
 void * __thiscall bdCypherAES::_scalar_deleting_destructor_(bdCypherAES *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_cypherKey != (BCRYPT_KEY_HANDLE)0x0) {
-    uVar1 = BCryptDestroyKey(this->m_cypherKey);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypherAES","BCryptDestroyKey",uVar1);
+    result = BCryptDestroyKey(this->m_cypherKey);
+    if ((int)result < 0) {
+      logBCryptResult("bdCypherAES","BCryptDestroyKey",result);
     }
     this->m_cypherKey = (void *)0x0;
   }

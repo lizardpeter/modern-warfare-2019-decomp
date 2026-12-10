@@ -3,11 +3,11 @@
 // 1430176B0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/registerdisplayoptions/hknpregisterdisplayoptionsviewer.cpp:16)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpRegisterDisplayOptionsViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpRegisterDisplayOptionsViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Register Display Options",create,(hkProcessRegisterFlags)0x1);
+                    (factory,"Physics/Register Display Options",create,(hkProcessRegisterFlags)0x1);
   return;
 }
 
@@ -18,7 +18,7 @@ void __cdecl hknpRegisterDisplayOptionsViewer::registerViewer(hkProcessFactory *
 
 hkProcess * __cdecl
 hknpRegisterDisplayOptionsViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -34,8 +34,8 @@ hknpRegisterDisplayOptionsViewer::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hknpRegisterDisplayOptionsViewer *)0x0;
   if (phVar2 != (hknpRegisterDisplayOptionsViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     phVar3 = hknpRegisterDisplayOptionsViewer(phVar2,&local_18);
   }
   phVar2 = (hknpRegisterDisplayOptionsViewer *)&phVar3->field_0x18;
@@ -50,10 +50,10 @@ hknpRegisterDisplayOptionsViewer::create
 
 hknpRegisterDisplayOptionsViewer * __thiscall
 hknpRegisterDisplayOptionsViewer::hknpRegisterDisplayOptionsViewer
-          (hknpRegisterDisplayOptionsViewer *this,hkArrayView<hkProcessContext_*> *param_1)
+          (hknpRegisterDisplayOptionsViewer *this,hkArrayView<hkProcessContext_*> *contexts)
 
 {
-  hknpViewer::hknpViewer((hknpViewer *)this,param_1);
+  hknpViewer::hknpViewer((hknpViewer *)this,contexts);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   return this;
@@ -170,7 +170,7 @@ LAB_143017564:
 
 void __thiscall
 hknpRegisterDisplayOptionsViewer::worldAddedCallback
-          (hknpRegisterDisplayOptionsViewer *this,hknpWorld *param_1)
+          (hknpRegisterDisplayOptionsViewer *this,hknpWorld *world)
 
 {
   longlong lVar1;
@@ -247,7 +247,7 @@ LAB_143017564:
 
 void __thiscall
 hknpRegisterDisplayOptionsViewer::worldRemovedCallback
-          (hknpRegisterDisplayOptionsViewer *this,hknpWorld *param_1)
+          (hknpRegisterDisplayOptionsViewer *this,hknpWorld *world)
 
 {
   longlong lVar1;

@@ -11,7 +11,7 @@ void __thiscall hknpShape::afterReflectNew(hknpShape *this)
 
 // 142EC10B0  calcAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:33)
 
-void __thiscall hknpShape::calcAabb(hknpShape *this,hkTransformf *param_1,hkAabb *param_2)
+void __thiscall hknpShape::calcAabb(hknpShape *this,hkTransformf *transform,hkAabb *aabbOut)
 
 {
   code *pcVar1;
@@ -29,7 +29,7 @@ void __thiscall hknpShape::calcAabb(hknpShape *this,hkTransformf *param_1,hkAabb
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpShape::calcBoundingSphere(hknpShape *this,hkTransformf *param_1,hkSphere *param_2)
+hknpShape::calcBoundingSphere(hknpShape *this,hkTransformf *transform,hkSphere *sphereOut)
 
 {
   float fVar1;
@@ -50,7 +50,7 @@ hknpShape::calcBoundingSphere(hknpShape *this,hkTransformf *param_1,hkSphere *pa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
-  (**(code **)(this->_padding_ + 0x20))(this,param_1,&local_58);
+  (**(code **)(this->_padding_ + 0x20))(this,transform,&local_58);
   _Var9._0_4_ = (local_48._0_4_ + local_58) * g_vectorfConstants[0x15].m128_f32[0];
   _Var9._4_4_ = (local_48._4_4_ + fStack_54) * g_vectorfConstants[0x15].m128_f32[1];
   _Var9._8_4_ = (local_48._8_4_ + fStack_50) * g_vectorfConstants[0x15].m128_f32[2];
@@ -60,7 +60,7 @@ hknpShape::calcBoundingSphere(hknpShape *this,hkTransformf *param_1,hkSphere *pa
   auVar5._8_4_ = fStack_50;
   auVar5._12_4_ = fStack_4c;
   auVar5 = vsubps_avx(local_48,auVar5);
-  (param_2->m_pos).m_quad = _Var9;
+  (sphereOut->m_pos).m_quad = _Var9;
   auVar6._0_4_ = auVar5._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
   auVar6._4_4_ = auVar5._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
   auVar6._8_4_ = auVar5._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
@@ -83,7 +83,7 @@ hknpShape::calcBoundingSphere(hknpShape *this,hkTransformf *param_1,hkSphere *pa
   auVar8._12_4_ = ~auVar5._12_4_ & (uint)(auVar7._12_4_ * fVar4 * (float)0x3f000000 * auVar6._12_4_)
   ;
   _Var9.m128_f32 = (float  [4])vblendps_avx(_Var9.m128_f32,auVar8,8);
-  (param_2->m_pos).m_quad = _Var9;
+  (sphereOut->m_pos).m_quad = _Var9;
   return;
 }
 
@@ -97,7 +97,7 @@ hknpShape::calcBoundingSphere(hknpShape *this,hkTransformf *param_1,hkSphere *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpShape::calcBoundingRadius(hknpShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+hknpShape::calcBoundingRadius(hknpShape *this,hkVector4f *pivot,hkSimdFloat32 *radiusOut)
 
 {
   float fVar1;
@@ -125,7 +125,7 @@ hknpShape::calcBoundingRadius(hknpShape *this,hkVector4f *param_1,hkSimdFloat32 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_38 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],(undefined1  [16])param_1->m_quad);
+  local_38 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],(undefined1  [16])pivot->m_quad);
   local_68 = g_vectorfConstants[0x20].m128_u64[0];
   uStack_60 = g_vectorfConstants[0x20].m128_u64[1];
   uStack_58 = g_vectorfConstants[0x21].m128_u64[0];
@@ -151,13 +151,13 @@ hknpShape::calcBoundingRadius(hknpShape *this,hkVector4f *param_1,hkSimdFloat32 
   auVar7._8_4_ = auVar6._8_4_ * fVar3 * fVar3;
   auVar7._12_4_ = auVar6._12_4_ * fVar4 * fVar4;
   auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
-  (param_2->m_real).m128_u32[0] =
+  (radiusOut->m_real).m128_u32[0] =
        ~auVar5._0_4_ & (uint)(auVar7._0_4_ * fVar1 * (float)0x3f000000 * auVar6._0_4_);
-  (param_2->m_real).m128_u32[1] =
+  (radiusOut->m_real).m128_u32[1] =
        ~auVar5._4_4_ & (uint)(auVar7._4_4_ * fVar2 * (float)0x3f000000 * auVar6._4_4_);
-  (param_2->m_real).m128_u32[2] =
+  (radiusOut->m_real).m128_u32[2] =
        ~auVar5._8_4_ & (uint)(auVar7._8_4_ * fVar3 * (float)0x3f000000 * auVar6._8_4_);
-  (param_2->m_real).m128_u32[3] =
+  (radiusOut->m_real).m128_u32[3] =
        ~auVar5._12_4_ & (uint)(auVar7._12_4_ * fVar4 * (float)0x3f000000 * auVar6._12_4_);
   return;
 }
@@ -166,14 +166,14 @@ hknpShape::calcBoundingRadius(hknpShape *this,hkVector4f *param_1,hkSimdFloat32 
 // 142EC12D0  calcInnerRadius  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:62)
 
 void __thiscall
-hknpShape::calcInnerRadius(hknpShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+hknpShape::calcInnerRadius(hknpShape *this,hkVector4f *pivot,hkSimdFloat32 *radiusOut)
 
 {
   __m128 _Var1;
   
   _Var1._0_12_ = ZEXT812(0);
   _Var1.m128_f32[3] = 0.0;
-  param_2->m_real = _Var1;
+  radiusOut->m_real = _Var1;
   return;
 }
 
@@ -195,7 +195,8 @@ int __thiscall hknpShape::getNumberOfSupportSpheres(hknpShape *this)
 // 142EC13F0  getSupportSpheres  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:74)
 
 hkcdVertex * __thiscall
-hknpShape::getSupportSpheres(hknpShape *this,hkcdVertex *param_1,int param_2,float *param_3)
+hknpShape::getSupportSpheres
+          (hknpShape *this,hkcdVertex *vertexBuffer,int bufferSize,float *radiusOut)
 
 {
   code *pcVar1;
@@ -210,7 +211,7 @@ hknpShape::getSupportSpheres(hknpShape *this,hkcdVertex *param_1,int param_2,flo
 // 142EC1410  getSupportingVertex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:80)
 
 void __thiscall
-hknpShape::getSupportingVertex(hknpShape *this,hkVector4f *param_1,hkcdVertex *param_2)
+hknpShape::getSupportingVertex(hknpShape *this,hkVector4f *direction,hkcdVertex *vertexBufferOut)
 
 {
   code *pcVar1;
@@ -224,8 +225,7 @@ hknpShape::getSupportingVertex(hknpShape *this,hkVector4f *param_1,hkcdVertex *p
 // 142EC1330  convertVertexIdsToVertices  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:86)
 
 void __thiscall
-hknpShape::convertVertexIdsToVertices
-          (hknpShape *this,uchar *param_1,int param_2,hkcdVertex *param_3)
+hknpShape::convertVertexIdsToVertices(hknpShape *this,uchar *ids,int numIds,hkcdVertex *verticesOut)
 
 {
   code *pcVar1;
@@ -253,7 +253,8 @@ int __thiscall hknpShape::getNumberOfFaces(hknpShape *this)
 // 142EC1370  getFaceVertices  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:97)
 
 int __thiscall
-hknpShape::getFaceVertices(hknpShape *this,int param_1,hkVector4f *param_2,hkcdVertex *param_3)
+hknpShape::getFaceVertices
+          (hknpShape *this,int faceId,hkVector4f *planeOut,hkcdVertex *vertexBufferOut)
 
 {
   code *pcVar1;
@@ -268,7 +269,8 @@ hknpShape::getFaceVertices(hknpShape *this,int param_1,hkVector4f *param_2,hkcdV
 // 142EC1360  getFaceInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:103)
 
 void __thiscall
-hknpShape::getFaceInfo(hknpShape *this,int param_1,hkVector4f *param_2,hknpAngularTimType *param_3)
+hknpShape::getFaceInfo
+          (hknpShape *this,int faceId,hkVector4f *planeOut,hknpAngularTimType *minAngleOut)
 
 {
   code *pcVar1;
@@ -283,8 +285,8 @@ hknpShape::getFaceInfo(hknpShape *this,int param_1,hkVector4f *param_2,hknpAngul
 
 int __thiscall
 hknpShape::getSupportingFace
-          (hknpShape *this,hkVector4f *param_1,hkVector4f *param_2,Cache *param_3,bool param_4,
-          uint param_5,hkVector4f *param_6,hknpAngularTimType *param_7)
+          (hknpShape *this,hkVector4f *direction,hkVector4f *surfacePoint,Cache *gskCache,bool useB,
+          uint prevFaceId,hkVector4f *planeOut,hknpAngularTimType *minAngleOut)
 
 {
   code *pcVar1;
@@ -298,14 +300,14 @@ hknpShape::getSupportingFace
 
 // 142EC12E0  calcMinAngleBetweenFaces  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:116)
 
-hkResult __thiscall hknpShape::calcMinAngleBetweenFaces(hknpShape *this,float *param_1)
+hkResult __thiscall hknpShape::calcMinAngleBetweenFaces(hknpShape *this,float *minAngleOut)
 
 {
   undefined4 *in_R8;
   
   *in_R8 = 0xbf800000;
-  *param_1 = -3.68059e-40;
-  return (hkResult)(int)param_1;
+  *minAngleOut = -3.68059e-40;
+  return (hkResult)(int)minAngleOut;
 }
 
 
@@ -314,7 +316,7 @@ hkResult __thiscall hknpShape::calcMinAngleBetweenFaces(hknpShape *this,float *p
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpShape::getSignedDistances(hknpShape *this,SdfQuery *param_1,SdfContactPoint *param_2)
+hknpShape::getSignedDistances(hknpShape *this,SdfQuery *query,SdfContactPoint *contactsOut)
 
 {
   code *pcVar1;
@@ -338,7 +340,7 @@ hknpShape::getSignedDistances(hknpShape *this,SdfQuery *param_1,SdfContactPoint 
 
 void __thiscall
 hknpShape::getSignedDistanceContacts
-          (hknpShape *this,GetSignedDistanceInput *param_1,SdfContactPointOutput *param_2)
+          (hknpShape *this,GetSignedDistanceInput *sdfInput,SdfContactPointOutput *contactPointsOut)
 
 {
   int *piVar1;
@@ -412,12 +414,12 @@ hknpShape::getSignedDistanceContacts
   ulonglong uStack_88;
   
   uStack_88 = __security_cookie ^ (ulonglong)auStackY_1c58;
-  phVar24 = (hknpShape *)param_1->m_queryBody->_padding_;
+  phVar24 = (hknpShape *)sdfInput->m_queryBody->_padding_;
   bVar2 = (phVar24->m_dispatchType).m_storage;
   phStack_1be8 = phVar24;
   phStack_1be0 = this;
-  pGStack_1b88 = param_1;
-  pSStack_1b80 = param_2;
+  pGStack_1b88 = sdfInput;
+  pSStack_1b80 = contactPointsOut;
   if (bVar2 != 0) {
     if (bVar2 < 3) {
       iVar17 = (**(code **)(phVar24->_padding_ + 0x40))(phVar24);
@@ -455,7 +457,7 @@ hknpShape::getSignedDistanceContacts
       pSStack_1bf8 = pSVar22;
       lVar23 = (**(code **)(phStack_1be8->_padding_ + 0x48))
                          (phStack_1be8,phVar21,iVar17,&uStack_1bfc);
-      puVar25 = (ulong64 *)param_1->m_queryBody->_padding_;
+      puVar25 = (ulong64 *)sdfInput->m_queryBody->_padding_;
       uVar9 = *puVar25;
       uVar10 = puVar25[1];
       uVar11 = puVar25[2];
@@ -500,8 +502,8 @@ hknpShape::getSignedDistanceContacts
       } while (-1 < lVar19);
       hStack_1bd0._padding_._0_4_ = 0x7f7fffee;
       hStack_1bd0._padding_ = CONCAT44(uStack_1bfc,iVar17);
-      hStack_1bd0._padding_._4_4_ = *(byte *)((longlong)&param_1->m_cache->_padding_ + 6) & 7;
-      hStack_1bd0.m_writer.m_ptr._0_1_ = (param_1->m_cache->_padding_ & 0x1800000) != 0;
+      hStack_1bd0._padding_._4_4_ = *(byte *)((longlong)&sdfInput->m_cache->_padding_ + 6) & 7;
+      hStack_1bd0.m_writer.m_ptr._0_1_ = (sdfInput->m_cache->_padding_ & 0x1800000) != 0;
       hStack_1bd0._padding_ = (longlong)phVar21;
       _Stack_ed8.m128_u64[0] = uVar9;
       _Stack_ed8.m128_u64[1] = uVar10;
@@ -513,11 +515,11 @@ hknpShape::getSignedDistanceContacts
       hStack_e98._padding_ = (longlong)&hStack_e98.m_storage;
       hStack_e98._padding_._0_4_ = 0;
       hStack_e98._padding_ = -0x7fffffe000000000;
-      if ((param_1->m_enableEdgeCollisions != false) &&
+      if ((sdfInput->m_enableEdgeCollisions != false) &&
          (((phStack_1be8->m_flags).m_storage & 0x802) == 0x802)) {
         getEdgeSdfContactPoints
-                  (phStack_1be0,phStack_1be8,pSVar22,(hkcdVertex *)phStack_1bf0,param_1,&hStack_e98)
-        ;
+                  (phStack_1be0,phStack_1be8,pSVar22,(hkcdVertex *)phStack_1bf0,sdfInput,&hStack_e98
+                  );
       }
       iStack_1c00 = (int)hStack_e98._padding_ + iVar17;
       iVar33 = 0;
@@ -535,13 +537,14 @@ hknpShape::getSignedDistanceContacts
                       (((AlignedStorage<3072,16> *)hStack_e98._padding_)->m_storage[0] +
                       (longlong)(pSVar22->m_position).m_quad.m128_i8));
           }
-          if (pSVar30->m_distance <= param_1->m_maxDistance) {
-            iVar3 = (int)param_2->_padding_;
+          if (pSVar30->m_distance <= sdfInput->m_maxDistance) {
+            iVar3 = (int)contactPointsOut->_padding_;
             if (iVar3 + 0x60 < 0xee1) {
-              puVar25 = (ulong64 *)(param_2->_padding_ + 0x20 + (longlong)iVar3);
+              puVar25 = (ulong64 *)(contactPointsOut->_padding_ + 0x20 + (longlong)iVar3);
             }
             else {
-              puVar25 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_2);
+              puVar25 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)contactPointsOut)
+              ;
               iVar34 = iStack_1c00;
             }
             uVar9 = (pSVar30->m_position).m_quad.m128_u64[1];
@@ -563,14 +566,14 @@ hknpShape::getSignedDistanceContacts
                  *(undefined1 (*) [16])&pSVar30->m_queryParentShape;
             fVar32 = pSVar30->m_distance;
             *(ushort *)((longlong)puVar25 + 0x34) = pSVar30->m_vertexId;
-            *(int *)(puVar25 + 7) = (int)param_1->m_queryBody->_padding_;
-            phVar4 = param_1->m_queryBody;
+            *(int *)(puVar25 + 7) = (int)sdfInput->m_queryBody->_padding_;
+            phVar4 = sdfInput->m_queryBody;
             *(hknpMaterialId *)(puVar25 + 8) = (phVar4->m_filterData).m_materialId;
             *(uint *)((longlong)puVar25 + 0x44) = (phVar4->m_filterData).m_collisionFilterInfo;
             puVar25[9] = (phVar4->m_filterData).m_userData;
             *(float *)(puVar25 + 6) = fVar32;
-            *(int *)&param_2->_padding_ = (int)param_2->_padding_ + 0x60;
-            piVar1 = (int *)((longlong)&param_2->_padding_ + 4);
+            *(int *)&contactPointsOut->_padding_ = (int)contactPointsOut->_padding_ + 0x60;
+            piVar1 = (int *)((longlong)&contactPointsOut->_padding_ + 4);
             *piVar1 = *piVar1 + 1;
             phVar24 = phStack_1bd8;
           }
@@ -617,10 +620,10 @@ hknpShape::getSignedDistanceContacts
     }
     if (bVar2 == 3) {
       hStack_1bd0._padding_ = 0xffffffff;
-      hStack_1bd0._padding_._0_4_ = *(byte *)((longlong)&param_1->m_cache->_padding_ + 6) >> 4 & 7;
+      hStack_1bd0._padding_._0_4_ = *(byte *)((longlong)&sdfInput->m_cache->_padding_ + 6) >> 4 & 7;
       hStack_1bd0._padding_ = 0;
       hknpInplaceTriangleShape::hknpInplaceTriangleShape(ahStack_288,0.015);
-      phVar4 = param_1->m_queryBody;
+      phVar4 = sdfInput->m_queryBody;
       hStack_e98.m_storage.m_storage.m_storage[1][0] = -1;
       hStack_e98.m_storage.m_storage.m_storage[1][1] = -1;
       hStack_e98.m_storage.m_storage.m_storage[1][2] = -1;
@@ -748,8 +751,8 @@ hknpShape::getSignedDistanceContacts
                                  (longlong)(int)hStack_e98.m_storage.m_storage.m_storage[0x41]._4_4_
                                  * 4);
           uVar29 = uStack_1c04;
-          if (*(char *)(*(longlong *)(param_1->m_queryBody->_padding_ + 0x60) + 0x1a) == '\x14') {
-            uVar29 = (*(byte *)((longlong)&param_1->m_cache->_padding_ + 6) & 0xfffffff0) << 0x19 |
+          if (*(char *)(*(longlong *)(sdfInput->m_queryBody->_padding_ + 0x60) + 0x1a) == '\x14') {
+            uVar29 = (*(byte *)((longlong)&sdfInput->m_cache->_padding_ + 6) & 0xfffffff0) << 0x19 |
                      uStack_1c04 >> 3;
           }
           (**(code **)(phVar24->_padding_ + 0xb0))(phVar24,&uStack_1c04,1,&hStack_1b28);
@@ -758,7 +761,7 @@ hknpShape::getSignedDistanceContacts
             phVar18 = hknpShapeCollector::getTriangleShape
                                 (&hStack_1b28,0,(hknpTriangleShape *)ahStack_288);
           }
-          phVar5 = param_1->m_shapeTagCodec;
+          phVar5 = sdfInput->m_shapeTagCodec;
           hStack_1b78._padding_ = (longlong)&hStack_1b28;
           hStack_1b78.m_parentShape = hStack_1b28.m_parentShape;
           phStack_1bd8 = hStack_1b28.m_parentShape;
@@ -768,8 +771,8 @@ hknpShape::getSignedDistanceContacts
           fStack_1c08 = (float)CONCAT22(fStack_1c08._2_2_,hStack_1b28.m_internal.m_shapeTags[0]);
           hStack_1b78.m_filterData.m_materialId = hVar31;
           uStack_1bfc = uStack_1c04;
-          pSStack_1bf8 = (SdfContactPoint *)param_1->m_queryBody->_padding_;
-          lVar23 = param_1->m_queryBody->_padding_;
+          pSStack_1bf8 = (SdfContactPoint *)sdfInput->m_queryBody->_padding_;
+          lVar23 = sdfInput->m_queryBody->_padding_;
           lVar19 = (longlong)hStack_1b28.m_shapeTagPath.m_size;
           iStack_1c00 = 0;
           phStack_1bf0 = phVar5;
@@ -784,14 +787,14 @@ hknpShape::getSignedDistanceContacts
               puVar35 = puVar35 + 8;
               lVar19 = lVar19 + -1;
             } while (lVar19 != 0);
-            param_2 = pSStack_1b80;
-            param_1 = pGStack_1b88;
+            contactPointsOut = pSStack_1b80;
+            sdfInput = pGStack_1b88;
             hVar31 = uStack_1ba0._0_2_;
           }
           (**(code **)(phStack_1bf0->_padding_ + 0x20))
                     (phStack_1bf0,fStack_1c08._0_2_,5,lStack_1bb0);
-          param_1->m_queryBody = &hStack_1b78;
-          (**(code **)(phStack_1be0->_padding_ + 0x90))(phStack_1be0,param_1,param_2);
+          sdfInput->m_queryBody = &hStack_1b78;
+          (**(code **)(phStack_1be0->_padding_ + 0x90))(phStack_1be0,sdfInput,contactPointsOut);
           hStack_e98.m_storage.m_storage.m_storage[0x41]._4_4_ =
                hStack_e98.m_storage.m_storage.m_storage[0x41]._4_4_ + 1;
           if ((hStack_e98.m_storage.m_storage.m_storage[0x41]._0_4_ == 0x100) &&
@@ -851,9 +854,9 @@ int __thiscall hknpShape::estimateNumShapeKeys(hknpShape *this)
 
 int __thiscall
 hknpShape::getShapeKeys
-          (hknpShape *this,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_1,
-          int param_2,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_3,
-          GetShapeKeysConfig *param_4)
+          (hknpShape *this,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeysOut,
+          int capacity,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> previousKey,
+          GetShapeKeysConfig *config)
 
 {
   code *pcVar1;
@@ -869,8 +872,8 @@ hknpShape::getShapeKeys
 
 void __thiscall
 hknpShape::getLeafShapes
-          (hknpShape *this,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_1,
-          int param_2,hknpShapeCollector *param_3)
+          (hknpShape *this,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *keys,
+          int numKeys,hknpShapeCollector *collector)
 
 {
   code *pcVar1;
@@ -887,24 +890,24 @@ hknpShape::getLeafShapes
 
 void __thiscall
 hknpForwardClosestHitCollector::addHit
-          (hknpForwardClosestHitCollector *this,hknpCollisionResult *param_1)
+          (hknpForwardClosestHitCollector *this,hknpCollisionResult *hit)
 
 {
   hkArray<hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>,hkContainerHeapAllocator>
-  *phVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  *array;
+  hkMemoryAllocator *mem;
+  uint uVar1;
   
-  phVar1 = this->m_hits;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&phVar1->field_0x8;
-  if (uVar3 == (*(uint *)&phVar1->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,phVar1,4);
-    uVar3 = *(uint *)&phVar1->field_0x8;
+  array = this->m_hits;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&array->field_0x8;
+  if (uVar1 == (*(uint *)&array->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,4);
+    uVar1 = *(uint *)&array->field_0x8;
   }
-  *(uint *)(*(longlong *)phVar1 + (longlong)(int)uVar3 * 4) =
-       (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-  *(int *)&phVar1->field_0x8 = *(int *)&phVar1->field_0x8 + 1;
+  *(uint *)(*(longlong *)array + (longlong)(int)uVar1 * 4) = (hit->m_hitBodyInfo).m_shapeKey.m_value
+  ;
+  *(int *)&array->field_0x8 = *(int *)&array->field_0x8 + 1;
   return;
 }
 
@@ -918,10 +921,11 @@ hknpForwardClosestHitCollector::addHit
 
 void __thiscall
 hknpShape::queryAabbImpl
-          (hknpShape *this,hknpCollisionQueryContext *param_1,hknpAabbQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,
+          (hknpShape *this,hknpCollisionQueryContext *queryContext,hknpAabbQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpQueryFilterData *targetShapeFilterData,
+          hknpShapeQueryInfo *targetShapeInfo,
           hkArray<hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>,hkContainerHeapAllocator>
-          *param_6,hkAabb *param_7)
+          *hits,hkAabb *nmpInOut)
 
 {
   undefined1 auStack_a8 [32];
@@ -939,11 +943,11 @@ hknpShape::queryAabbImpl
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_70 = param_7;
+  local_70 = nmpInOut;
   local_78 = &local_68;
-  local_38 = param_6;
-  local_80 = param_5;
-  local_88 = param_4;
+  local_38 = hits;
+  local_80 = targetShapeInfo;
+  local_88 = targetShapeFilterData;
   local_60 = 0;
   local_68 = (hkBaseObject)hknpForwardClosestHitCollector::vftable;
   local_5c = 0;
@@ -962,9 +966,10 @@ hknpShape::queryAabbImpl
 
 void __thiscall
 hknpShape::queryAabbImpl
-          (hknpShape *this,hknpCollisionQueryContext *param_1,hknpAabbQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,
-          hknpCollisionQueryCollector *param_6,hkAabb *param_7)
+          (hknpShape *this,hknpCollisionQueryContext *queryContext,hknpAabbQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpQueryFilterData *targetShapeFilterData,
+          hknpShapeQueryInfo *targetShapeInfo,hknpCollisionQueryCollector *collector,
+          hkAabb *nmpInOut)
 
 {
   code *pcVar1;
@@ -981,9 +986,9 @@ hknpShape::queryAabbImpl
 
 void __thiscall
 hknpShape::castRayImpl
-          (hknpShape *this,hknpCollisionQueryContext *param_1,hknpRayCastQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpShape *this,hknpCollisionQueryContext *queryContext,hknpRayCastQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
   code *pcVar1;
@@ -1000,12 +1005,13 @@ hknpShape::castRayImpl
 
 void __thiscall
 hknpShape::queryPointImpl
-          (hknpShape *this,hknpCollisionQueryContext *param_1,hknpPointQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpShape *this,hknpCollisionQueryContext *queryContext,hknpPointQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
-  hknpShapeUtil::queryPointUsingSphereShape(param_1,param_2,this,param_3,param_4,param_5);
+  hknpShapeUtil::queryPointUsingSphereShape
+            (queryContext,query,this,targetShapeFilterData,targetShapeInfo,collector);
   return;
 }
 
@@ -1030,14 +1036,14 @@ void __thiscall hknpShape::~hknpShape(hknpShape *this)
 
 // 142EC0D70  exactTypeOf<hknpShape_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hknpShape_const_>(hknpShape *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hknpShape_const_>(hknpShape *ptr)
 
 {
   longlong lVar1;
   undefined1 local_18 [24];
   
-  if (param_1 != (hknpShape *)0x0) {
-    lVar1 = (**(code **)param_1->_padding_)(param_1,local_18);
+  if (ptr != (hknpShape *)0x0) {
+    lVar1 = (**(code **)ptr->_padding_)(ptr,local_18);
     return *(Type **)(lVar1 + 8);
   }
   return (Type *)0x0;
@@ -1074,7 +1080,7 @@ hknpShapeKeyMask * __thiscall hknpShape::createShapeKeyMask(hknpShape *this)
 
 void __thiscall
 hknpShape::buildMassProperties
-          (hknpShape *this,MassConfig *param_1,hkDiagonalizedMassProperties *param_2)
+          (hknpShape *this,MassConfig *massConfig,hkDiagonalizedMassProperties *massPropertiesOut)
 
 {
   undefined1 auStack_58 [32];
@@ -1083,7 +1089,7 @@ hknpShape::buildMassProperties
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   (**(code **)(this->_padding_ + 0x20))(this,0x1486ed080,&local_38);
-  hknpShapeUtil::buildAabbMassProperties(param_1,&local_38,param_2);
+  hknpShapeUtil::buildAabbMassProperties(massConfig,&local_38,massPropertiesOut);
   return;
 }
 
@@ -1092,7 +1098,8 @@ hknpShape::buildMassProperties
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hknpShape::setProperty(hknpShape *this,ushort param_1,hkReferencedObject *param_2)
+void __thiscall
+hknpShape::setProperty(hknpShape *this,ushort propertyKey,hkReferencedObject *propertyObject)
 
 {
   hkMemoryRouter *phVar1;
@@ -1122,7 +1129,8 @@ void __thiscall hknpShape::setProperty(hknpShape *this,ushort param_1,hkReferenc
       phVar2 = phVar3;
     }
   }
-  hkRefCountedProperties::addPropertyInternal(phVar2,param_1,param_2,REFERENCE_COUNT_INCREMENT);
+  hkRefCountedProperties::addPropertyInternal
+            (phVar2,propertyKey,propertyObject,REFERENCE_COUNT_INCREMENT);
   return;
 }
 
@@ -1132,7 +1140,7 @@ void __thiscall hknpShape::setProperty(hknpShape *this,ushort param_1,hkReferenc
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpShape::setMassProperties(hknpShape *this,MassConfig *param_1)
+void __thiscall hknpShape::setMassProperties(hknpShape *this,MassConfig *massConfig)
 
 {
   undefined1 auStack_78 [32];
@@ -1140,7 +1148,7 @@ void __thiscall hknpShape::setMassProperties(hknpShape *this,MassConfig *param_1
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  (**(code **)(this->_padding_ + 0xe0))(this,param_1,&local_58);
+  (**(code **)(this->_padding_ + 0xe0))(this,massConfig,&local_58);
   setMassProperties(this,&local_58);
   return;
 }
@@ -1150,19 +1158,20 @@ void __thiscall hknpShape::setMassProperties(hknpShape *this,MassConfig *param_1
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hknpShape::setMassProperties(hknpShape *this,hkDiagonalizedMassProperties *param_1)
+void __thiscall
+hknpShape::setMassProperties(hknpShape *this,hkDiagonalizedMassProperties *massProperties)
 
 {
   hkRefCountedProperties *this_00;
   hkMemoryRouter *phVar1;
   hkReferencedObject *phVar2;
   hkReferencedObject *phVar3;
-  hkReferencedObject *this_01;
+  hkReferencedObject *propertyObject;
   
   this_00 = (this->m_properties).m_ptr;
   phVar3 = (hkReferencedObject *)0x0;
   if ((this_00 == (hkRefCountedProperties *)0x0) ||
-     (phVar3 = hkRefCountedProperties::accessProperty(this_00,0xf100), this_01 = phVar3,
+     (phVar3 = hkRefCountedProperties::accessProperty(this_00,0xf100), propertyObject = phVar3,
      phVar3 == (hkReferencedObject *)0x0)) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
@@ -1170,7 +1179,7 @@ void __thiscall hknpShape::setMassProperties(hknpShape *this,hkDiagonalizedMassP
     }
     phVar2 = (hkReferencedObject *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38)
     ;
-    this_01 = (hkReferencedObject *)0x0;
+    propertyObject = (hkReferencedObject *)0x0;
     if (phVar2 != (hkReferencedObject *)0x0) {
       *(undefined8 *)&phVar2->field_0x14 = 0;
       *(undefined8 *)((longlong)&phVar2[1]._padding_ + 4) = 0;
@@ -1181,13 +1190,14 @@ void __thiscall hknpShape::setMassProperties(hknpShape *this,hkDiagonalizedMassP
       phVar2->m_memSizeAndFlags = 0xffff;
       phVar2->m_refCount = 1;
       phVar2->_padding_ = (longlong)hknpShapeMassProperties::vftable;
-      this_01 = phVar2;
+      propertyObject = phVar2;
     }
   }
-  hkCompressedMassProperties::pack((hkCompressedMassProperties *)(this_01 + 1),param_1);
-  setProperty(this,0xf100,this_01);
+  hkCompressedMassProperties::pack
+            ((hkCompressedMassProperties *)(propertyObject + 1),massProperties);
+  setProperty(this,0xf100,propertyObject);
   if (phVar3 == (hkReferencedObject *)0x0) {
-    hkReferencedObject::removeReference(this_01);
+    hkReferencedObject::removeReference(propertyObject);
   }
   return;
 }
@@ -1199,12 +1209,12 @@ void __thiscall hknpShape::setMassProperties(hknpShape *this,hkDiagonalizedMassP
 
 hkResult __thiscall
 hknpShape::buildSurfaceGeometry
-          (hknpShape *this,BuildSurfaceGeometryConfig *param_1,hkGeometry *param_2,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_3)
+          (hknpShape *this,BuildSurfaceGeometryConfig *config,hkGeometry *geometryOut,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *edgesOut)
 
 {
-  param_1->m_radiusMode = 0x80040200;
-  return (hkResult)(int)param_1;
+  config->m_radiusMode = 0x80040200;
+  return (hkResult)(int)config;
 }
 
 
@@ -1221,7 +1231,7 @@ void __thiscall hknpShape::checkConsistency(hknpShape *this)
 
 void __thiscall
 hknpShape::calcSurfaceVelocity
-          (hknpShape *this,SurfaceVelocityInput *param_1,SurfaceVelocityOutput *param_2)
+          (hknpShape *this,SurfaceVelocityInput *input,SurfaceVelocityOutput *output)
 
 {
   return;
@@ -1232,8 +1242,8 @@ hknpShape::calcSurfaceVelocity
 
 void __thiscall
 hknpShape::SurfaceVelocityOutput::setVelocityLs
-          (SurfaceVelocityOutput *this,SurfaceVelocityInput *param_1,hkVector4f *param_2,
-          hkVector4f *param_3)
+          (SurfaceVelocityOutput *this,SurfaceVelocityInput *input,hkVector4f *linVelShapeSpace,
+          hkVector4f *angVelShapeSpace)
 
 {
   __m128 _Var1;
@@ -1252,8 +1262,8 @@ hknpShape::SurfaceVelocityOutput::setVelocityLs
   float fVar14;
   
   this->m_velocitySet = true;
-  phVar2 = param_1->m_worldFromShape;
-  _Var1 = param_2->m_quad;
+  phVar2 = input->m_worldFromShape;
+  _Var1 = linVelShapeSpace->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar6 = *(float *)&(phVar2->m_rotation).field_0x14;
@@ -1276,8 +1286,8 @@ hknpShape::SurfaceVelocityOutput::setVelocityLs
        auVar3._8_4_ * fVar7 + auVar4._8_4_ * fVar10 + auVar5._8_4_ * fVar13;
   (this->m_linVel).m_quad.m128_f32[3] =
        auVar3._12_4_ * fVar8 + auVar4._12_4_ * fVar11 + auVar5._12_4_ * fVar14;
-  phVar2 = param_1->m_worldFromShape;
-  _Var1 = param_3->m_quad;
+  phVar2 = input->m_worldFromShape;
+  _Var1 = angVelShapeSpace->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar6 = *(float *)&(phVar2->m_rotation).field_0x4;
@@ -1308,7 +1318,7 @@ hknpShape::SurfaceVelocityOutput::setVelocityLs
 
 void __thiscall
 hknpShape::SurfaceVelocityOutput::setLinearVelocityLs
-          (SurfaceVelocityOutput *this,SurfaceVelocityInput *param_1,hkVector4f *param_2)
+          (SurfaceVelocityOutput *this,SurfaceVelocityInput *input,hkVector4f *linVelShapeSpace)
 
 {
   __m128 _Var1;
@@ -1327,8 +1337,8 @@ hknpShape::SurfaceVelocityOutput::setLinearVelocityLs
   float fVar14;
   
   this->m_velocitySet = true;
-  phVar2 = param_1->m_worldFromShape;
-  _Var1 = param_2->m_quad;
+  phVar2 = input->m_worldFromShape;
+  _Var1 = linVelShapeSpace->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar6 = *(float *)&(phVar2->m_rotation).field_0x14;
@@ -1358,15 +1368,15 @@ hknpShape::SurfaceVelocityOutput::setLinearVelocityLs
 
 // 142EC0DC0  validateType<hknpCompositeShape>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:285)
 
-hkResult __cdecl validateType<hknpCompositeShape>(Type *param_1,void *param_2)
+hkResult __cdecl validateType<hknpCompositeShape>(Type *type,void *castType)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = hkReflect::Type::extendsOrEquals(param_1,(Type *)&hknpCompositeShape::typeData);
+  bVar1 = hkReflect::Type::extendsOrEquals(type,(Type *)&hknpCompositeShape::typeData);
   iVar2 = -0x7ffbfe00;
-  if ((param_2 != (void *)0x0) == bVar1) {
+  if ((castType != (void *)0x0) == bVar1) {
     iVar2 = 0;
   }
   return (hkResult)iVar2;
@@ -1375,15 +1385,15 @@ hkResult __cdecl validateType<hknpCompositeShape>(Type *param_1,void *param_2)
 
 // 142EC0E00  validateType<hknpConvexPolytopeShape>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:285)
 
-hkResult __cdecl validateType<hknpConvexPolytopeShape>(Type *param_1,void *param_2)
+hkResult __cdecl validateType<hknpConvexPolytopeShape>(Type *type,void *castType)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = hkReflect::Type::extendsOrEquals(param_1,(Type *)&hknpConvexPolytopeShape::typeData);
+  bVar1 = hkReflect::Type::extendsOrEquals(type,(Type *)&hknpConvexPolytopeShape::typeData);
   iVar2 = -0x7ffbfe00;
-  if ((param_2 != (void *)0x0) == bVar1) {
+  if ((castType != (void *)0x0) == bVar1) {
     iVar2 = 0;
   }
   return (hkResult)iVar2;
@@ -1392,15 +1402,15 @@ hkResult __cdecl validateType<hknpConvexPolytopeShape>(Type *param_1,void *param
 
 // 142EC0E40  validateType<hknpConvexShape>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:285)
 
-hkResult __cdecl validateType<hknpConvexShape>(Type *param_1,void *param_2)
+hkResult __cdecl validateType<hknpConvexShape>(Type *type,void *castType)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = hkReflect::Type::extendsOrEquals(param_1,(Type *)&hknpConvexShape::typeData);
+  bVar1 = hkReflect::Type::extendsOrEquals(type,(Type *)&hknpConvexShape::typeData);
   iVar2 = -0x7ffbfe00;
-  if ((param_2 != (void *)0x0) == bVar1) {
+  if ((castType != (void *)0x0) == bVar1) {
     iVar2 = 0;
   }
   return (hkResult)iVar2;
@@ -1409,15 +1419,15 @@ hkResult __cdecl validateType<hknpConvexShape>(Type *param_1,void *param_2)
 
 // 142EC0E80  validateType<hknpHeightFieldShape>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/hknpshape.cpp:285)
 
-hkResult __cdecl validateType<hknpHeightFieldShape>(Type *param_1,void *param_2)
+hkResult __cdecl validateType<hknpHeightFieldShape>(Type *type,void *castType)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = hkReflect::Type::extendsOrEquals(param_1,(Type *)&hknpHeightFieldShape::typeData);
+  bVar1 = hkReflect::Type::extendsOrEquals(type,(Type *)&hknpHeightFieldShape::typeData);
   iVar2 = -0x7ffbfe00;
-  if ((param_2 != (void *)0x0) == bVar1) {
+  if ((castType != (void *)0x0) == bVar1) {
     iVar2 = 0;
   }
   return (hkResult)iVar2;
@@ -1431,40 +1441,40 @@ hkResult __thiscall hknpShape::validateContract(hknpShape *this)
 
 {
   bool bVar1;
-  Type *pTVar2;
+  Type *type;
   int *in_RDX;
-  hknpShape *phVar3;
+  hknpShape *phVar2;
   hkResult local_res8 [2];
   
-  pTVar2 = hkReflect::exactTypeOf<hknpShape_const_>(this);
-  phVar3 = this;
+  type = hkReflect::exactTypeOf<hknpShape_const_>(this);
+  phVar2 = this;
   if (((this->m_flags).m_storage & 1) == 0) {
-    phVar3 = (hknpShape *)0x0;
+    phVar2 = (hknpShape *)0x0;
   }
-  local_res8[0] = validateType<hknpConvexShape>(pTVar2,phVar3);
+  local_res8[0] = validateType<hknpConvexShape>(type,phVar2);
   if ((-1 < local_res8[0].m_code) &&
      ((hkFailureGenerator::injectFailFn == (_func___cdecl_bool_hkResult_ptr *)0x0 ||
       (bVar1 = (*hkFailureGenerator::injectFailFn)(local_res8), !bVar1)))) {
-    phVar3 = this;
+    phVar2 = this;
     if (((this->m_flags).m_storage & 2) == 0) {
-      phVar3 = (hknpShape *)0x0;
+      phVar2 = (hknpShape *)0x0;
     }
-    local_res8[0] = validateType<hknpConvexPolytopeShape>(pTVar2,phVar3);
+    local_res8[0] = validateType<hknpConvexPolytopeShape>(type,phVar2);
     if ((-1 < local_res8[0].m_code) &&
        ((hkFailureGenerator::injectFailFn == (_func___cdecl_bool_hkResult_ptr *)0x0 ||
         (bVar1 = (*hkFailureGenerator::injectFailFn)(local_res8), !bVar1)))) {
-      phVar3 = this;
+      phVar2 = this;
       if (((this->m_flags).m_storage & 4) == 0) {
-        phVar3 = (hknpShape *)0x0;
+        phVar2 = (hknpShape *)0x0;
       }
-      local_res8[0] = validateType<hknpCompositeShape>(pTVar2,phVar3);
+      local_res8[0] = validateType<hknpCompositeShape>(type,phVar2);
       if ((-1 < local_res8[0].m_code) &&
          ((hkFailureGenerator::injectFailFn == (_func___cdecl_bool_hkResult_ptr *)0x0 ||
           (bVar1 = (*hkFailureGenerator::injectFailFn)(local_res8), !bVar1)))) {
         if (((this->m_flags).m_storage & 8) == 0) {
           this = (hknpShape *)0x0;
         }
-        local_res8[0] = validateType<hknpHeightFieldShape>(pTVar2,this);
+        local_res8[0] = validateType<hknpHeightFieldShape>(type,this);
         if ((-1 < local_res8[0].m_code) &&
            ((hkFailureGenerator::injectFailFn == (_func___cdecl_bool_hkResult_ptr *)0x0 ||
             (bVar1 = (*hkFailureGenerator::injectFailFn)(local_res8), !bVar1)))) {

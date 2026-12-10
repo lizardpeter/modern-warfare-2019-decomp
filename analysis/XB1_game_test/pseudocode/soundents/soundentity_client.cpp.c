@@ -4,18 +4,18 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ClientSoundEntity * __cdecl CG_SoundEntity_Get(LocalClientNum_t param_1,int param_2)
+ClientSoundEntity * __cdecl CG_SoundEntity_Get(LocalClientNum_t localClientNum,int soundEntityId)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_client.cpp",
                        0x1a,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    if (0x7f < (uint)param_2) {
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    if (0x7f < (uint)soundEntityId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_client.cpp",
                          0x20,ASSERT_TYPE_ASSERT,
@@ -24,8 +24,8 @@ ClientSoundEntity * __cdecl CG_SoundEntity_Get(LocalClientNum_t param_1,int para
                          "soundEntityId doesn\'t index s_clientSoundEntities[localClientNum]\n\t%i not in [0, %i)"
                         );
     }
-    if ((-1 < param_2) && ((uint)param_2 < 0x80)) {
-      return s_clientSoundEntities[(int)param_1] + param_2;
+    if ((-1 < soundEntityId) && ((uint)soundEntityId < 0x80)) {
+      return s_clientSoundEntities[(int)localClientNum] + soundEntityId;
     }
   }
   return (ClientSoundEntity *)0x0;
@@ -36,17 +36,17 @@ ClientSoundEntity * __cdecl CG_SoundEntity_Get(LocalClientNum_t param_1,int para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_SoundEntity_Init(LocalClientNum_t param_1)
+void __cdecl CG_SoundEntity_Init(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_client.cpp",
                        0x2c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( s_clientSoundEntities ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index s_clientSoundEntities\n\t%i not in [0, %i)");
   }
-  memset(s_clientSoundEntities + (int)param_1,0,0x200);
+  memset(s_clientSoundEntities + (int)localClientNum,0,0x200);
   return;
 }
 
@@ -57,23 +57,23 @@ void __cdecl CG_SoundEntity_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_SoundEntity_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_SoundEntity_Shutdown(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ClientSoundEntity *pCVar2;
-  int iVar3;
+  int soundEntityId;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_client.cpp",
                        0x33,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( s_clientSoundEntities ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index s_clientSoundEntities\n\t%i not in [0, %i)");
   }
-  iVar3 = 0;
+  soundEntityId = 0;
   do {
-    pCVar2 = CG_SoundEntity_Get(param_1,iVar3);
+    pCVar2 = CG_SoundEntity_Get(localClientNum,soundEntityId);
     if (pCVar2 != (ClientSoundEntity *)0x0) {
       bVar1 = SND_IsPlaybackIdPlaying(pCVar2->playbackId);
       if (bVar1) {
@@ -84,7 +84,7 @@ void __cdecl CG_SoundEntity_Shutdown(LocalClientNum_t param_1)
                              "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                             );
         }
-        if ((uint)CgSoundSystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgSoundSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                              ASSERT_TYPE_ASSERT,
@@ -92,7 +92,7 @@ void __cdecl CG_SoundEntity_Shutdown(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgSoundSystem::ms_soundSystemArray[(int)param_1] == (CgSoundSystem *)0x0) {
+        if (CgSoundSystem::ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                              ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
@@ -100,13 +100,13 @@ void __cdecl CG_SoundEntity_Shutdown(LocalClientNum_t param_1)
                             );
         }
         CgSoundSystem::StopSoundsOnEnt
-                  (CgSoundSystem::ms_soundSystemArray[(int)param_1],iVar3 + 0x1543);
+                  (CgSoundSystem::ms_soundSystemArray[(int)localClientNum],soundEntityId + 0x1543);
         pCVar2->playbackId = 0;
       }
     }
-    iVar3 = iVar3 + 1;
-    if (0x7f < iVar3) {
-      memset(s_clientSoundEntities + (int)param_1,0,0x200);
+    soundEntityId = soundEntityId + 1;
+    if (0x7f < soundEntityId) {
+      memset(s_clientSoundEntities + (int)localClientNum,0,0x200);
       return;
     }
   } while( true );
@@ -119,16 +119,16 @@ void __cdecl CG_SoundEntity_Shutdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_SoundEntity_StopAllSounds(LocalClientNum_t param_1)
+void __cdecl CG_SoundEntity_StopAllSounds(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ClientSoundEntity *pCVar2;
-  int iVar3;
+  int soundEntityId;
   
-  iVar3 = 0;
+  soundEntityId = 0;
   do {
-    pCVar2 = CG_SoundEntity_Get(param_1,iVar3);
+    pCVar2 = CG_SoundEntity_Get(localClientNum,soundEntityId);
     if (pCVar2 != (ClientSoundEntity *)0x0) {
       bVar1 = SND_IsPlaybackIdPlaying(pCVar2->playbackId);
       if (bVar1) {
@@ -139,7 +139,7 @@ void __cdecl CG_SoundEntity_StopAllSounds(LocalClientNum_t param_1)
                              "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                             );
         }
-        if ((uint)CgSoundSystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgSoundSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                              ASSERT_TYPE_ASSERT,
@@ -147,7 +147,7 @@ void __cdecl CG_SoundEntity_StopAllSounds(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgSoundSystem::ms_soundSystemArray[(int)param_1] == (CgSoundSystem *)0x0) {
+        if (CgSoundSystem::ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                              ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
@@ -155,12 +155,12 @@ void __cdecl CG_SoundEntity_StopAllSounds(LocalClientNum_t param_1)
                             );
         }
         CgSoundSystem::StopSoundsOnEnt
-                  (CgSoundSystem::ms_soundSystemArray[(int)param_1],iVar3 + 0x1543);
+                  (CgSoundSystem::ms_soundSystemArray[(int)localClientNum],soundEntityId + 0x1543);
         pCVar2->playbackId = 0;
       }
     }
-    iVar3 = iVar3 + 1;
-    if (0x7f < iVar3) {
+    soundEntityId = soundEntityId + 1;
+    if (0x7f < soundEntityId) {
       return;
     }
   } while( true );
@@ -174,7 +174,8 @@ void __cdecl CG_SoundEntity_StopAllSounds(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_SoundEntity_TriggerStart(LocalClientNum_t param_1,int param_2,ushort param_3,vec3_t *param_4)
+CG_SoundEntity_TriggerStart
+          (LocalClientNum_t localClientNum,int soundEntityId,ushort soundAlias,vec3_t *origin)
 
 {
   bool bVar1;
@@ -188,16 +189,16 @@ CG_SoundEntity_TriggerStart(LocalClientNum_t param_1,int param_2,ushort param_3,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58 = *(undefined8 *)param_4;
-  local_50 = param_4->v[2];
-  pCVar3 = CG_SoundEntity_Get(param_1,param_2);
+  local_58 = *(undefined8 *)origin;
+  local_50 = origin->v[2];
+  pCVar3 = CG_SoundEntity_Get(localClientNum,soundEntityId);
   if (pCVar3 != (ClientSoundEntity *)0x0) {
     bVar1 = Com_GameMode_SupportsFeature(SOUND_MULTIPLAYER);
     uVar5 = 0x200;
     if (bVar1) {
       uVar5 = 0x7fff;
     }
-    if (uVar5 <= param_3) {
+    if (uVar5 <= soundAlias) {
       Com_GameMode_SupportsFeature(SOUND_MULTIPLAYER);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_client.cpp",
@@ -207,8 +208,9 @@ CG_SoundEntity_TriggerStart(LocalClientNum_t param_1,int param_2,ushort param_3,
                          "soundAlias doesn\'t index Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_MULTIPLAYER ) ? SND_MAX_PRECACHED_ALIASES : MAX_SOUNDALIASES\n\t%i not in [0, %i)"
                         );
     }
-    pCVar4 = CgSoundSystem::GetSoundSystem(param_1);
-    uVar2 = (**(code **)(pCVar4->_padding_ + 8))(pCVar4,param_2 + 0x1543,&local_58,param_3);
+    pCVar4 = CgSoundSystem::GetSoundSystem(localClientNum);
+    uVar2 = (**(code **)(pCVar4->_padding_ + 8))(pCVar4,soundEntityId + 0x1543,&local_58,soundAlias)
+    ;
     pCVar3->playbackId = uVar2;
   }
   return;
@@ -219,16 +221,16 @@ CG_SoundEntity_TriggerStart(LocalClientNum_t param_1,int param_2,ushort param_3,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_SoundEntity_TriggerStop(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_SoundEntity_TriggerStop(LocalClientNum_t localClientNum,int soundEntityId)
 
 {
   ClientSoundEntity *pCVar1;
   CgSoundSystem *this;
   
-  pCVar1 = CG_SoundEntity_Get(param_1,param_2);
+  pCVar1 = CG_SoundEntity_Get(localClientNum,soundEntityId);
   if (pCVar1 != (ClientSoundEntity *)0x0) {
-    this = CgSoundSystem::GetSoundSystem(param_1);
-    CgSoundSystem::StopSoundsOnEnt(this,param_2 + 0x1543);
+    this = CgSoundSystem::GetSoundSystem(localClientNum);
+    CgSoundSystem::StopSoundsOnEnt(this,soundEntityId + 0x1543);
     pCVar1->playbackId = 0;
   }
   return;
@@ -240,14 +242,15 @@ void __cdecl CG_SoundEntity_TriggerStop(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_SoundEntity_ScaleVolume(LocalClientNum_t param_1,int param_2,float param_3,int param_4)
+CG_SoundEntity_ScaleVolume
+          (LocalClientNum_t localClientNum,int soundEntityId,float volume,int blendTimeMs)
 
 {
   ClientSoundEntity *pCVar1;
   
-  pCVar1 = CG_SoundEntity_Get(param_1,param_2);
+  pCVar1 = CG_SoundEntity_Get(localClientNum,soundEntityId);
   if (pCVar1 != (ClientSoundEntity *)0x0) {
-    SND_ScaleVoiceVolumeById(pCVar1->playbackId,param_3,param_4);
+    SND_ScaleVoiceVolumeById(pCVar1->playbackId,volume,blendTimeMs);
   }
   return;
 }
@@ -258,14 +261,15 @@ CG_SoundEntity_ScaleVolume(LocalClientNum_t param_1,int param_2,float param_3,in
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_SoundEntity_ScalePitch(LocalClientNum_t param_1,int param_2,float param_3,int param_4)
+CG_SoundEntity_ScalePitch
+          (LocalClientNum_t localClientNum,int soundEntityId,float pitch,int blendTimeMs)
 
 {
   ClientSoundEntity *pCVar1;
   
-  pCVar1 = CG_SoundEntity_Get(param_1,param_2);
+  pCVar1 = CG_SoundEntity_Get(localClientNum,soundEntityId);
   if (pCVar1 != (ClientSoundEntity *)0x0) {
-    SND_ScaleVoicePitchById(pCVar1->playbackId,param_3,param_4);
+    SND_ScaleVoicePitchById(pCVar1->playbackId,pitch,blendTimeMs);
   }
   return;
 }
@@ -275,26 +279,26 @@ CG_SoundEntity_ScalePitch(LocalClientNum_t param_1,int param_2,float param_3,int
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_SaveSoundEntities(MemoryFile *param_1)
+void __cdecl CG_SaveSoundEntities(MemoryFile *memFile)
 
 {
-  LocalClientNum_t LVar1;
-  ClientSoundEntity *pCVar2;
+  LocalClientNum_t localClientNum;
+  ClientSoundEntity *p;
   int local_res10 [2];
   undefined4 local_res18 [2];
   
-  LVar1 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   local_res10[0] = 0;
   do {
-    pCVar2 = CG_SoundEntity_Get(LVar1,local_res10[0]);
-    if ((pCVar2 != (ClientSoundEntity *)0x0) && (pCVar2->playbackId != 0)) {
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteData(param_1,4,pCVar2);
+    p = CG_SoundEntity_Get(localClientNum,local_res10[0]);
+    if ((p != (ClientSoundEntity *)0x0) && (p->playbackId != 0)) {
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteData(memFile,4,p);
     }
     local_res10[0] = local_res10[0] + 1;
   } while (local_res10[0] < 0x80);
   local_res18[0] = 0xffffffff;
-  MemFile_WriteData(param_1,4,local_res18);
+  MemFile_WriteData(memFile,4,local_res18);
   return;
 }
 
@@ -303,7 +307,7 @@ void __cdecl CG_SaveSoundEntities(MemoryFile *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LoadSoundEntities(SaveGame *param_1)
+void __cdecl CG_LoadSoundEntities(SaveGame *save)
 
 {
   LocalClientNum_t LVar1;
@@ -314,13 +318,13 @@ void __cdecl CG_LoadSoundEntities(SaveGame *param_1)
     if (((int)LVar1 < 0) || (1 < (ulonglong)(longlong)(int)LVar1)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14411cb90);
     }
-    SaveMemory_LoadRead(local_res10,4,param_1);
+    SaveMemory_LoadRead(local_res10,4,save);
     while (-1 < local_res10[0]) {
       if (0x7f < local_res10[0]) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14411cc00);
       }
-      SaveMemory_LoadRead(s_clientSoundEntities[(int)LVar1] + local_res10[0],4,param_1);
-      SaveMemory_LoadRead(local_res10,4,param_1);
+      SaveMemory_LoadRead(s_clientSoundEntities[(int)LVar1] + local_res10[0],4,save);
+      SaveMemory_LoadRead(local_res10,4,save);
     }
     return;
   }

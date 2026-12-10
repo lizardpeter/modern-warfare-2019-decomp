@@ -55,7 +55,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl DamageParts_Free(DamageParts *param_1)
+void __cdecl DamageParts_Free(DamageParts *pParts)
 
 {
   int iVar1;
@@ -63,49 +63,49 @@ void __cdecl DamageParts_Free(DamageParts *param_1)
   ulonglong uVar3;
   longlong lVar4;
   bool *pbVar5;
-  scr_string_t *psVar6;
-  uint uVar7;
-  int iVar8;
+  scr_string_t *to;
+  uint uVar6;
+  int iVar7;
   
-  if (param_1 != (DamageParts *)0x0) {
-    uVar7 = 0;
-    if (param_1->m_damagePartsCount != 0) {
-      iVar8 = 0;
+  if (pParts != (DamageParts *)0x0) {
+    uVar6 = 0;
+    if (pParts->m_damagePartsCount != 0) {
+      iVar7 = 0;
       do {
-        Scr_SetString(&param_1->m_damagePartNotifies[uVar7].m_partName,0);
-        Scr_SetString(&param_1->m_damageParts[uVar7].m_partName,0);
+        Scr_SetString(&pParts->m_damagePartNotifies[uVar6].m_partName,0);
+        Scr_SetString(&pParts->m_damageParts[uVar6].m_partName,0);
         uVar3 = 0;
-        param_1->m_damagePartNotifies[uVar7].m_bNotifyPending = false;
-        if (param_1->m_damageParts[uVar7].m_subPartCount != 0) {
+        pParts->m_damagePartNotifies[uVar6].m_bNotifyPending = false;
+        if (pParts->m_damageParts[uVar6].m_subPartCount != 0) {
           do {
-            iVar1 = iVar8 + (int)uVar3;
-            Scr_SetString(&param_1->m_damageSubPartNotifies[iVar1].m_partName,0);
-            Scr_SetString(&param_1->m_damageSubPartNotifies[iVar1].m_subPartName,0);
-            Scr_SetString(&param_1->m_damageParts[uVar7].m_subParts[uVar3].m_subPartName,0);
-            Scr_SetString(&param_1->m_damageParts[uVar7].m_subParts[uVar3].m_damageTag,0);
+            iVar1 = iVar7 + (int)uVar3;
+            Scr_SetString(&pParts->m_damageSubPartNotifies[iVar1].m_partName,0);
+            Scr_SetString(&pParts->m_damageSubPartNotifies[iVar1].m_subPartName,0);
+            Scr_SetString(&pParts->m_damageParts[uVar6].m_subParts[uVar3].m_subPartName,0);
+            Scr_SetString(&pParts->m_damageParts[uVar6].m_subParts[uVar3].m_damageTag,0);
             uVar2 = (int)uVar3 + 1;
             uVar3 = (ulonglong)uVar2;
-            param_1->m_damageSubPartNotifies[iVar1].m_bNotifyPending = false;
-          } while (uVar2 < param_1->m_damageParts[uVar7].m_subPartCount);
+            pParts->m_damageSubPartNotifies[iVar1].m_bNotifyPending = false;
+          } while (uVar2 < pParts->m_damageParts[uVar6].m_subPartCount);
         }
-        uVar7 = uVar7 + 1;
-        iVar8 = iVar8 + 2;
-      } while (uVar7 < param_1->m_damagePartsCount);
+        uVar6 = uVar6 + 1;
+        iVar7 = iVar7 + 2;
+      } while (uVar6 < pParts->m_damagePartsCount);
     }
-    pbVar5 = &param_1->m_damageSubPartDamageNotifies[0].m_bNotifyPending;
-    psVar6 = &param_1->m_damageSubPartDamageNotifies[0].m_subPartName;
+    pbVar5 = &pParts->m_damageSubPartDamageNotifies[0].m_bNotifyPending;
+    to = &pParts->m_damageSubPartDamageNotifies[0].m_subPartName;
     lVar4 = 10;
     do {
-      Scr_SetString(psVar6 + -0x11,0);
-      Scr_SetString(psVar6,0);
-      psVar6 = psVar6 + 0x21;
+      Scr_SetString(to + -0x11,0);
+      Scr_SetString(to,0);
+      to = to + 0x21;
       *pbVar5 = false;
       pbVar5 = pbVar5 + 0x84;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
-    param_1->m_nextSubPartDamageNotify = 0;
-    param_1->m_damagePartsCount = 0;
-    memset(param_1->m_damageParts,0,0x230);
+    pParts->m_nextSubPartDamageNotify = 0;
+    pParts->m_damagePartsCount = 0;
+    memset(pParts->m_damageParts,0,0x230);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -118,10 +118,10 @@ void __cdecl DamageParts_Free(DamageParts *param_1)
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl DamageParts_Free(int param_1)
+void __cdecl DamageParts_Free(int partsIdx)
 
 {
-  if (0x47 < (uint)param_1) {
+  if (0x47 < (uint)partsIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,
@@ -129,7 +129,7 @@ void __cdecl DamageParts_Free(int param_1)
                        "partsIdx doesn\'t index DamageParts_GetMaxPartCount()\n\t%i not in [0, %i)")
     ;
   }
-  DamageParts_Free(s_damageParts + param_1);
+  DamageParts_Free(s_damageParts + partsIdx);
   return;
 }
 
@@ -138,10 +138,10 @@ void __cdecl DamageParts_Free(int param_1)
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-DamageParts * __cdecl DamageParts_Get(int param_1)
+DamageParts * __cdecl DamageParts_Get(int partsIdx)
 
 {
-  if (0x47 < (uint)param_1) {
+  if (0x47 < (uint)partsIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x72,
                        ASSERT_TYPE_ASSERT,
@@ -149,7 +149,7 @@ DamageParts * __cdecl DamageParts_Get(int param_1)
                        "partsIdx doesn\'t index DamageParts_GetMaxPartCount()\n\t%i not in [0, %i)")
     ;
   }
-  return s_damageParts + param_1;
+  return s_damageParts + partsIdx;
 }
 
 
@@ -173,10 +173,10 @@ DamageParts * __cdecl DamageParts_Get(int param_1)
 
 void __thiscall
 DamageParts::FillDamageParams
-          (DamageParts *this,DamageParams *param_1,gentity_s *param_2,gentity_s *param_3,
-          vec3_t *param_4,vec3_t *param_5,int param_6,uint param_7,int param_8,Weapon *param_9,
-          bool param_10,hitLocation_t param_11,int param_12,scr_string_t param_13,
-          scr_string_t param_14)
+          (DamageParts *this,DamageParams *pParams,gentity_s *pInflictor,gentity_s *pAttacker,
+          vec3_t *hitDir,vec3_t *hitPos,int damage,uint damageFlags,int damageMOD,Weapon *weapon,
+          bool bWeaponIsAlt,hitLocation_t hitLoc,int modelIndex,scr_string_t tagName,
+          scr_string_t partName)
 
 {
   undefined8 uVar1;
@@ -192,72 +192,72 @@ DamageParts::FillDamageParams
   int iVar11;
   
   iVar10 = 0x7ff;
-  if (param_2 == (gentity_s *)0x0) {
+  if (pInflictor == (gentity_s *)0x0) {
     iVar11 = 0x7ff;
   }
   else {
-    iVar11 = (int)(param_2->s).number;
+    iVar11 = (int)(pInflictor->s).number;
   }
-  param_1->m_inflictorEntNum = iVar11;
-  if (param_3 != (gentity_s *)0x0) {
-    iVar10 = (int)(param_3->s).number;
+  pParams->m_inflictorEntNum = iVar11;
+  if (pAttacker != (gentity_s *)0x0) {
+    iVar10 = (int)(pAttacker->s).number;
   }
-  param_1->m_attackerEntNum = iVar10;
-  param_1->m_damage = param_6;
-  param_1->m_damageFlags = param_7;
-  param_1->m_damageMoD = param_8;
-  if (param_5 == (vec3_t *)0x0) {
-    (param_1->m_hitPos).v[0] = 0.0;
-    (param_1->m_hitPos).v[1] = 0.0;
-    (param_1->m_hitPos).v[2] = 0.0;
-  }
-  else {
-    (param_1->m_hitPos).v[0] = param_5->v[0];
-    (param_1->m_hitPos).v[1] = param_5->v[1];
-    (param_1->m_hitPos).v[2] = param_5->v[2];
-  }
-  if (param_4 == (vec3_t *)0x0) {
-    (param_1->m_hitDir).v[0] = 0.0;
-    (param_1->m_hitDir).v[1] = 0.0;
-    (param_1->m_hitDir).v[2] = 0.0;
+  pParams->m_attackerEntNum = iVar10;
+  pParams->m_damage = damage;
+  pParams->m_damageFlags = damageFlags;
+  pParams->m_damageMoD = damageMOD;
+  if (hitPos == (vec3_t *)0x0) {
+    (pParams->m_hitPos).v[0] = 0.0;
+    (pParams->m_hitPos).v[1] = 0.0;
+    (pParams->m_hitPos).v[2] = 0.0;
   }
   else {
-    (param_1->m_hitDir).v[0] = param_4->v[0];
-    (param_1->m_hitDir).v[1] = param_4->v[1];
-    (param_1->m_hitDir).v[2] = param_4->v[2];
+    (pParams->m_hitPos).v[0] = hitPos->v[0];
+    (pParams->m_hitPos).v[1] = hitPos->v[1];
+    (pParams->m_hitPos).v[2] = hitPos->v[2];
   }
-  param_1->m_hitLoc = param_11;
-  param_1->m_modelIdx = param_12;
-  Scr_SetString(&param_1->m_partName,param_14);
-  Scr_SetString(&param_1->m_tagName,param_13);
-  uVar4 = param_9->stickerIndices[0];
-  uVar5 = param_9->stickerIndices[1];
-  uVar6 = param_9->stickerIndices[2];
-  uVar1 = *(undefined8 *)(param_9->stickerIndices + 3);
-  uVar2 = *(undefined8 *)(param_9->weaponAttachments + 2);
-  uVar3 = *(undefined8 *)(param_9->weaponAttachments + 10);
-  (param_1->m_weapon).weaponIdx = param_9->weaponIdx;
-  (param_1->m_weapon).stickerIndices[0] = uVar4;
-  (param_1->m_weapon).stickerIndices[1] = uVar5;
-  (param_1->m_weapon).stickerIndices[2] = uVar6;
-  *(undefined8 *)((param_1->m_weapon).stickerIndices + 3) = uVar1;
-  *(undefined8 *)((param_1->m_weapon).weaponAttachments + 2) = uVar2;
-  *(undefined8 *)((param_1->m_weapon).weaponAttachments + 10) = uVar3;
-  uVar1 = *(undefined8 *)(param_9->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((param_1->m_weapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_9->attachmentVariationIndices + 5);
-  *(undefined8 *)((param_1->m_weapon).attachmentVariationIndices + 0xd) = uVar1;
-  *(undefined8 *)((param_1->m_weapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_9->attachmentVariationIndices + 0x15);
-  uVar7 = param_9->weaponLootId;
-  uVar8 = param_9->scopeVariation;
-  uVar9 = param_9->visualAttachmentHighAddr;
-  (param_1->m_weapon).weaponCamo = param_9->weaponCamo;
-  (param_1->m_weapon).weaponLootId = uVar7;
-  (param_1->m_weapon).scopeVariation = uVar8;
-  (param_1->m_weapon).visualAttachmentHighAddr = uVar9;
-  param_1->m_bWeaponIsAlt = param_10;
-  param_1->m_bNotifyPending = true;
+  if (hitDir == (vec3_t *)0x0) {
+    (pParams->m_hitDir).v[0] = 0.0;
+    (pParams->m_hitDir).v[1] = 0.0;
+    (pParams->m_hitDir).v[2] = 0.0;
+  }
+  else {
+    (pParams->m_hitDir).v[0] = hitDir->v[0];
+    (pParams->m_hitDir).v[1] = hitDir->v[1];
+    (pParams->m_hitDir).v[2] = hitDir->v[2];
+  }
+  pParams->m_hitLoc = hitLoc;
+  pParams->m_modelIdx = modelIndex;
+  Scr_SetString(&pParams->m_partName,partName);
+  Scr_SetString(&pParams->m_tagName,tagName);
+  uVar4 = weapon->stickerIndices[0];
+  uVar5 = weapon->stickerIndices[1];
+  uVar6 = weapon->stickerIndices[2];
+  uVar1 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  (pParams->m_weapon).weaponIdx = weapon->weaponIdx;
+  (pParams->m_weapon).stickerIndices[0] = uVar4;
+  (pParams->m_weapon).stickerIndices[1] = uVar5;
+  (pParams->m_weapon).stickerIndices[2] = uVar6;
+  *(undefined8 *)((pParams->m_weapon).stickerIndices + 3) = uVar1;
+  *(undefined8 *)((pParams->m_weapon).weaponAttachments + 2) = uVar2;
+  *(undefined8 *)((pParams->m_weapon).weaponAttachments + 10) = uVar3;
+  uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((pParams->m_weapon).attachmentVariationIndices + 5) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((pParams->m_weapon).attachmentVariationIndices + 0xd) = uVar1;
+  *(undefined8 *)((pParams->m_weapon).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  uVar7 = weapon->weaponLootId;
+  uVar8 = weapon->scopeVariation;
+  uVar9 = weapon->visualAttachmentHighAddr;
+  (pParams->m_weapon).weaponCamo = weapon->weaponCamo;
+  (pParams->m_weapon).weaponLootId = uVar7;
+  (pParams->m_weapon).scopeVariation = uVar8;
+  (pParams->m_weapon).visualAttachmentHighAddr = uVar9;
+  pParams->m_bWeaponIsAlt = bWeaponIsAlt;
+  pParams->m_bNotifyPending = true;
   return;
 }
 
@@ -282,13 +282,13 @@ DamageParts::FillDamageParams
 
 void __thiscall
 DamageParts::AddDamagePartNotify
-          (DamageParts *this,int param_1,gentity_s *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec3_t *param_5,int param_6,uint param_7,int param_8,Weapon *param_9,bool param_10,
-          hitLocation_t param_11,int param_12,scr_string_t param_13,scr_string_t param_14)
+          (DamageParts *this,int iPart,gentity_s *pInflictor,gentity_s *pAttacker,vec3_t *hitDir,
+          vec3_t *hitPos,int damage,uint damageFlags,int damageMOD,Weapon *weapon,bool bWeaponIsAlt,
+          hitLocation_t hitLoc,int modelIndex,scr_string_t tagName,scr_string_t partName)
 
 {
-  FillDamageParams(this,this->m_damagePartNotifies + param_1,param_2,param_3,param_4,param_5,param_6
-                   ,param_7,param_8,param_9,param_10,param_11,param_12,0,param_14);
+  FillDamageParams(this,this->m_damagePartNotifies + iPart,pInflictor,pAttacker,hitDir,hitPos,damage
+                   ,damageFlags,damageMOD,weapon,bWeaponIsAlt,hitLoc,modelIndex,0,partName);
   return;
 }
 
@@ -313,19 +313,19 @@ DamageParts::AddDamagePartNotify
 
 void __thiscall
 DamageParts::AddDamageSubPartNotify
-          (DamageParts *this,int param_1,int param_2,gentity_s *param_3,gentity_s *param_4,
-          vec3_t *param_5,vec3_t *param_6,int param_7,uint param_8,int param_9,Weapon *param_10,
-          bool param_11,hitLocation_t param_12,int param_13,scr_string_t param_14,
-          scr_string_t param_15,scr_string_t param_16,int param_17)
+          (DamageParts *this,int iPart,int iSubPart,gentity_s *pInflictor,gentity_s *pAttacker,
+          vec3_t *hitDir,vec3_t *hitPos,int damage,uint damageFlags,int damageMOD,Weapon *weapon,
+          bool bWeaponIsAlt,hitLocation_t hitLoc,int modelIndex,scr_string_t tagName,
+          scr_string_t partName,scr_string_t subPartName,int state)
 
 {
-  DamageParams *pDVar1;
+  DamageParams *pParams;
   
-  pDVar1 = this->m_damageSubPartNotifies + (param_2 + param_1 * 2);
-  FillDamageParams(this,pDVar1,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-                   param_11,param_12,param_13,0,param_15);
-  Scr_SetString(&pDVar1->m_subPartName,param_16);
-  pDVar1->m_subPartState = param_17;
+  pParams = this->m_damageSubPartNotifies + (iSubPart + iPart * 2);
+  FillDamageParams(this,pParams,pInflictor,pAttacker,hitDir,hitPos,damage,damageFlags,damageMOD,
+                   weapon,bWeaponIsAlt,hitLoc,modelIndex,0,partName);
+  Scr_SetString(&pParams->m_subPartName,subPartName);
+  pParams->m_subPartState = state;
   return;
 }
 
@@ -350,19 +350,20 @@ DamageParts::AddDamageSubPartNotify
 
 void __thiscall
 DamageParts::AddDamageSubPartDamageNotify
-          (DamageParts *this,int param_1,int param_2,gentity_s *param_3,gentity_s *param_4,
-          vec3_t *param_5,vec3_t *param_6,int param_7,uint param_8,int param_9,Weapon *param_10,
-          bool param_11,hitLocation_t param_12,int param_13,scr_string_t param_14,
-          scr_string_t param_15,scr_string_t param_16)
+          (DamageParts *this,int iPart,int iSubPart,gentity_s *pInflictor,gentity_s *pAttacker,
+          vec3_t *hitDir,vec3_t *hitPos,int damage,uint damageFlags,int damageMOD,Weapon *weapon,
+          bool bWeaponIsAlt,hitLocation_t hitLoc,int modelIndex,scr_string_t tagName,
+          scr_string_t partName,scr_string_t subPartName)
 
 {
   int iVar1;
   
   iVar1 = this->m_nextSubPartDamageNotify;
   this->m_nextSubPartDamageNotify = (iVar1 + 1) % 10;
-  FillDamageParams(this,this->m_damageSubPartDamageNotifies + iVar1,param_3,param_4,param_5,param_6,
-                   param_7,param_8,param_9,param_10,param_11,param_12,param_13,0,param_15);
-  Scr_SetString(&this->m_damageSubPartDamageNotifies[iVar1].m_subPartName,param_16);
+  FillDamageParams(this,this->m_damageSubPartDamageNotifies + iVar1,pInflictor,pAttacker,hitDir,
+                   hitPos,damage,damageFlags,damageMOD,weapon,bWeaponIsAlt,hitLoc,modelIndex,0,
+                   partName);
+  Scr_SetString(&this->m_damageSubPartDamageNotifies[iVar1].m_subPartName,subPartName);
   return;
 }
 
@@ -371,7 +372,7 @@ DamageParts::AddDamageSubPartDamageNotify
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-int __thiscall DamageParts::GetDamageSubPartState(DamageParts *this,int param_1)
+int __thiscall DamageParts::GetDamageSubPartState(DamageParts *this,int iPart)
 
 {
   uint uVar1;
@@ -381,9 +382,9 @@ int __thiscall DamageParts::GetDamageSubPartState(DamageParts *this,int param_1)
   
   uVar4 = 0;
   uVar3 = 0;
-  uVar1 = this->m_damageParts[param_1].m_subPartCount;
+  uVar1 = this->m_damageParts[iPart].m_subPartCount;
   if (uVar1 != 0) {
-    piVar2 = &this->m_damageParts[param_1].m_subParts[0].m_currentHealth;
+    piVar2 = &this->m_damageParts[iPart].m_subParts[0].m_currentHealth;
     do {
       if (*piVar2 == 0) {
         uVar4 = uVar4 | 1 << (uVar3 & 0x1f);
@@ -400,7 +401,7 @@ int __thiscall DamageParts::GetDamageSubPartState(DamageParts *this,int param_1)
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-bool __thiscall DamageParts::IsSubPartAlive(DamageParts *this,scr_string_t param_1)
+bool __thiscall DamageParts::IsSubPartAlive(DamageParts *this,scr_string_t damageTag)
 
 {
   scr_string_t *psVar1;
@@ -417,7 +418,7 @@ bool __thiscall DamageParts::IsSubPartAlive(DamageParts *this,scr_string_t param
       psVar1 = psVar4;
       if (psVar4[6] != 0) {
         do {
-          if (param_1 == *psVar1) {
+          if (damageTag == *psVar1) {
             return 0 < this->m_damageParts[uVar5].m_subParts[uVar3].m_currentHealth;
           }
           uVar2 = (int)uVar3 + 1;
@@ -462,205 +463,210 @@ bool __thiscall DamageParts::IsSubPartAlive(DamageParts *this,scr_string_t param
 
 int __thiscall
 DamageParts::ApplyDamage_Internal
-          (DamageParts *this,uint param_1,uint param_2,gentity_s *param_3,gentity_s *param_4,
-          vec3_t *param_5,vec3_t *param_6,int param_7,uint param_8,int param_9,Weapon *param_10,
-          bool param_11,hitLocation_t param_12,int param_13,scr_string_t param_14)
+          (DamageParts *this,uint partIndex,uint subPartIndex,gentity_s *pInflictor,
+          gentity_s *pAttacker,vec3_t *hitDir,vec3_t *hitPos,int damage,uint damageFlags,
+          int damageMOD,Weapon *weapon,bool bWeaponIsAlt,hitLocation_t hitLoc,int modelIndex,
+          scr_string_t tagName)
 
 {
-  DamageParams *pDVar1;
-  scr_string_t sVar2;
-  actor_s *paVar3;
-  dvar_t *pdVar4;
-  AIActorInterface *pAVar5;
-  bool bVar6;
-  uint uVar7;
-  uint uVar8;
-  int iVar9;
-  ai_agent_t *paVar10;
-  longlong lVar11;
-  int iVar12;
-  int *piVar13;
-  gentity_s *pgVar14;
-  uint uVar15;
-  uint uVar16;
-  scr_string_t sVar17;
+  DamageParams *pParams;
+  scr_string_t from;
+  actor_s *pActor;
+  dvar_t *pdVar1;
+  AIActorInterface *pAVar2;
+  bool bVar3;
+  uint uVar4;
+  uint uVar5;
+  int iVar6;
+  ai_agent_t *pAI;
+  longlong lVar7;
+  int iVar8;
+  int *piVar9;
+  gentity_s *pgVar10;
+  uint uVar11;
+  uint uVar12;
+  scr_string_t sVar13;
   AIActorInterface local_88;
   AIActorInterface local_68;
   AIActorInterface *local_48;
   
-  if ((param_2 == 3) || (this->m_damageParts[param_1].m_subParts[param_2].m_currentHealth < 1)) {
-    iVar9 = this->m_damageParts[param_1].m_currentPartHealth;
-    if (iVar9 == 0) {
-      return param_7;
+  if ((subPartIndex == 3) ||
+     (this->m_damageParts[partIndex].m_subParts[subPartIndex].m_currentHealth < 1)) {
+    iVar6 = this->m_damageParts[partIndex].m_currentPartHealth;
+    if (iVar6 == 0) {
+      return damage;
     }
-    iVar9 = iVar9 - param_7;
-    iVar12 = 0;
-    if (0 < iVar9) {
-      iVar12 = iVar9;
+    iVar6 = iVar6 - damage;
+    iVar8 = 0;
+    if (0 < iVar6) {
+      iVar8 = iVar6;
     }
-    this->m_damageParts[param_1].m_currentPartHealth = iVar12;
-    if (iVar12 == 0) {
-      pgVar14 = g_entities + this->m_entNum;
+    this->m_damageParts[partIndex].m_currentPartHealth = iVar8;
+    if (iVar8 == 0) {
+      pgVar10 = g_entities + this->m_entNum;
       AIActorInterface::AIActorInterface(&local_88);
       local_68._padding_ = 0;
-      if ((pgVar14 != (gentity_s *)0x0) && (paVar3 = pgVar14->actor, paVar3 != (actor_s *)0x0)) {
-        AIActorInterface::SetActor(&local_88,paVar3);
+      if ((pgVar10 != (gentity_s *)0x0) && (pActor = pgVar10->actor, pActor != (actor_s *)0x0)) {
+        AIActorInterface::SetActor(&local_88,pActor);
         local_68._padding_ = (longlong)&local_88;
       }
-      lVar11 = local_68._padding_;
+      lVar7 = local_68._padding_;
       if ((((AIActorInterface *)local_68._padding_ != (AIActorInterface *)0x0) &&
-          (bVar6 = AIScriptedInterface::InNonDamageableScriptedState
-                             ((AIScriptedInterface *)local_68._padding_), bVar6)) &&
-         (lVar11 = (**(code **)*(longlong *)lVar11)(lVar11), *(char *)(lVar11 + 0x73a) == '\0')) {
-        this->m_damageParts[param_1].m_currentPartHealth = 1;
+          (bVar3 = AIScriptedInterface::InNonDamageableScriptedState
+                             ((AIScriptedInterface *)local_68._padding_), bVar3)) &&
+         (lVar7 = (**(code **)*(longlong *)lVar7)(lVar7), *(char *)(lVar7 + 0x73a) == '\0')) {
+        this->m_damageParts[partIndex].m_currentPartHealth = 1;
       }
     }
-    pdVar4 = DVARBOOL_g_debugDamage;
+    pdVar1 = DVARBOOL_g_debugDamage;
     if (DVARBOOL_g_debugDamage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_g_debugDamage);
-    if ((pdVar4->current).enabled != false) {
-      SL_ConvertToString(this->m_damageParts[param_1].m_partName);
+    if ((pdVar1->current).enabled != false) {
+      SL_ConvertToString(this->m_damageParts[partIndex].m_partName);
       Com_Printf(0xf,"ent:%d hitloc:%s part:%s damage:%d curHealth:%d\n");
     }
-    if (this->m_damageParts[param_1].m_currentPartHealth != 0) {
-      return param_7;
+    if (this->m_damageParts[partIndex].m_currentPartHealth != 0) {
+      return damage;
     }
-    sVar17 = this->m_damageParts[param_1].m_partName;
+    sVar13 = this->m_damageParts[partIndex].m_partName;
     goto LAB_140cc2da8;
   }
-  if (this->m_damageParts[param_1].m_subPartCount <= param_2) {
+  if (this->m_damageParts[partIndex].m_subPartCount <= subPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(subPartIndex < m_damageParts[partIndex].m_subPartCount)"
                        ,"%s");
   }
-  iVar9 = this->m_damageParts[param_1].m_subParts[param_2].m_currentHealth;
-  uVar16 = iVar9 - param_7;
-  uVar8 = 0;
-  uVar15 = 0;
-  uVar7 = uVar15;
-  if (0 < (int)uVar16) {
-    uVar7 = uVar16;
+  iVar6 = this->m_damageParts[partIndex].m_subParts[subPartIndex].m_currentHealth;
+  uVar12 = iVar6 - damage;
+  uVar5 = 0;
+  uVar11 = 0;
+  uVar4 = uVar11;
+  if (0 < (int)uVar12) {
+    uVar4 = uVar12;
   }
-  this->m_damageParts[param_1].m_subParts[param_2].m_currentHealth = uVar7;
-  pdVar4 = DVARBOOL_g_debugDamage;
+  this->m_damageParts[partIndex].m_subParts[subPartIndex].m_currentHealth = uVar4;
+  pdVar1 = DVARBOOL_g_debugDamage;
   if (DVARBOOL_g_debugDamage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_debugDamage);
-  if ((pdVar4->current).enabled != false) {
-    SL_ConvertToString(this->m_damageParts[param_1].m_subParts[param_2].m_subPartName);
-    SL_ConvertToString(this->m_damageParts[param_1].m_partName);
+  if ((pdVar1->current).enabled != false) {
+    SL_ConvertToString(this->m_damageParts[partIndex].m_subParts[subPartIndex].m_subPartName);
+    SL_ConvertToString(this->m_damageParts[partIndex].m_partName);
     Com_Printf(0xf,"ent:%d hitloc:%s part:%s subpart:%s damage:%d curHealth:%d\n");
   }
-  iVar12 = this->m_nextSubPartDamageNotify;
-  sVar17 = this->m_damageParts[param_1].m_partName;
-  sVar2 = this->m_damageParts[param_1].m_subParts[param_2].m_subPartName;
-  this->m_nextSubPartDamageNotify = (iVar12 + 1) % 10;
-  FillDamageParams(this,this->m_damageSubPartDamageNotifies + iVar12,param_3,param_4,param_5,param_6
-                   ,param_7,param_8,param_9,param_10,param_11,param_12,param_13,0,sVar17);
-  Scr_SetString(&this->m_damageSubPartDamageNotifies[iVar12].m_subPartName,sVar2);
-  if (this->m_damageParts[param_1].m_subParts[param_2].m_currentHealth == 0) {
-    uVar7 = this->m_damageParts[(int)param_1].m_subPartCount;
-    if (uVar7 != 0) {
-      piVar13 = &this->m_damageParts[(int)param_1].m_subParts[0].m_currentHealth;
-      uVar15 = uVar8;
+  iVar8 = this->m_nextSubPartDamageNotify;
+  sVar13 = this->m_damageParts[partIndex].m_partName;
+  from = this->m_damageParts[partIndex].m_subParts[subPartIndex].m_subPartName;
+  this->m_nextSubPartDamageNotify = (iVar8 + 1) % 10;
+  FillDamageParams(this,this->m_damageSubPartDamageNotifies + iVar8,pInflictor,pAttacker,hitDir,
+                   hitPos,damage,damageFlags,damageMOD,weapon,bWeaponIsAlt,hitLoc,modelIndex,0,
+                   sVar13);
+  Scr_SetString(&this->m_damageSubPartDamageNotifies[iVar8].m_subPartName,from);
+  if (this->m_damageParts[partIndex].m_subParts[subPartIndex].m_currentHealth == 0) {
+    uVar4 = this->m_damageParts[(int)partIndex].m_subPartCount;
+    if (uVar4 != 0) {
+      piVar9 = &this->m_damageParts[(int)partIndex].m_subParts[0].m_currentHealth;
+      uVar11 = uVar5;
       do {
-        if (*piVar13 == 0) {
-          uVar15 = uVar15 | 1 << (uVar8 & 0x1f);
+        if (*piVar9 == 0) {
+          uVar11 = uVar11 | 1 << (uVar5 & 0x1f);
         }
-        uVar8 = uVar8 + 1;
-        piVar13 = piVar13 + 5;
-      } while (uVar8 < uVar7);
+        uVar5 = uVar5 + 1;
+        piVar9 = piVar9 + 5;
+      } while (uVar5 < uVar4);
     }
-    sVar17 = this->m_damageParts[param_1].m_subParts[param_2].m_subPartName;
-    pDVar1 = this->m_damageSubPartNotifies + (int)(param_2 + param_1 * 2);
-    FillDamageParams(this,pDVar1,param_3,param_4,param_5,param_6,iVar9,param_8,param_9,param_10,
-                     param_11,param_12,param_13,0,this->m_damageParts[param_1].m_partName);
-    Scr_SetString(&pDVar1->m_subPartName,sVar17);
-    pDVar1->m_subPartState = uVar15;
+    sVar13 = this->m_damageParts[partIndex].m_subParts[subPartIndex].m_subPartName;
+    pParams = this->m_damageSubPartNotifies + (int)(subPartIndex + partIndex * 2);
+    FillDamageParams(this,pParams,pInflictor,pAttacker,hitDir,hitPos,iVar6,damageFlags,damageMOD,
+                     weapon,bWeaponIsAlt,hitLoc,modelIndex,0,
+                     this->m_damageParts[partIndex].m_partName);
+    Scr_SetString(&pParams->m_subPartName,sVar13);
+    pParams->m_subPartState = uVar11;
   }
-  if (-1 < (int)uVar16) {
+  if (-1 < (int)uVar12) {
     return 0;
   }
-  iVar12 = this->m_damageParts[param_1].m_currentPartHealth + uVar16;
-  iVar9 = 0;
-  if (0 < iVar12) {
-    iVar9 = iVar12;
+  iVar8 = this->m_damageParts[partIndex].m_currentPartHealth + uVar12;
+  iVar6 = 0;
+  if (0 < iVar8) {
+    iVar6 = iVar8;
   }
-  this->m_damageParts[param_1].m_currentPartHealth = iVar9;
-  if (iVar9 == 0) {
-    pgVar14 = g_entities + this->m_entNum;
+  this->m_damageParts[partIndex].m_currentPartHealth = iVar6;
+  if (iVar6 == 0) {
+    pgVar10 = g_entities + this->m_entNum;
     AIActorInterface::AIActorInterface(&local_88);
     AIAgentInterface::AIAgentInterface((AIAgentInterface *)&local_68);
     local_48 = (AIActorInterface *)0x0;
     local_68._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-    if (pgVar14 == (gentity_s *)0x0) {
+    if (pgVar10 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x4f,
                          ASSERT_TYPE_ASSERT,"( ent )","%s");
     }
-    if ((pgVar14->agent == (gagent_s *)0x0) ||
-       (iVar9 = SV_Agent_IsScripted((int)(pgVar14->s).number), iVar9 == 0)) {
-      if (pgVar14->actor != (actor_s *)0x0) {
-        if (pgVar14->actor->_padding_ == 0) {
+    if ((pgVar10->agent == (gagent_s *)0x0) ||
+       (iVar6 = SV_Agent_IsScripted((int)(pgVar10->s).number), iVar6 == 0)) {
+      if (pgVar10->actor != (actor_s *)0x0) {
+        if (pgVar10->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                              ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
         }
-        AIActorInterface::SetActor(&local_88,pgVar14->actor);
+        AIActorInterface::SetActor(&local_88,pgVar10->actor);
         local_48 = &local_88;
       }
       if (local_48 == (AIActorInterface *)0x0) goto LAB_140cc2ab2;
     }
     else {
-      paVar10 = AIAgentInterface::GetScriptedAgentInfo(pgVar14);
-      if (paVar10 == (ai_agent_t *)0x0) {
+      pAI = AIAgentInterface::GetScriptedAgentInfo(pgVar10);
+      if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                            ASSERT_TYPE_ASSERT,"( pInfo )","%s");
       }
-      if (paVar10->_padding_ == 0) {
+      if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                            ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
       }
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_68,paVar10);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_68,pAI);
       local_48 = &local_68;
     }
-    pAVar5 = local_48;
-    bVar6 = AIScriptedInterface::InNonDamageableScriptedState((AIScriptedInterface *)local_48);
-    if ((bVar6) &&
-       (lVar11 = (**(code **)pAVar5->_padding_)(pAVar5), *(char *)(lVar11 + 0x73a) == '\0')) {
-      this->m_damageParts[param_1].m_currentPartHealth = 1;
+    pAVar2 = local_48;
+    bVar3 = AIScriptedInterface::InNonDamageableScriptedState((AIScriptedInterface *)local_48);
+    if ((bVar3) &&
+       (lVar7 = (**(code **)pAVar2->_padding_)(pAVar2), *(char *)(lVar7 + 0x73a) == '\0')) {
+      this->m_damageParts[partIndex].m_currentPartHealth = 1;
     }
   }
 LAB_140cc2ab2:
-  pdVar4 = DVARBOOL_g_debugDamage;
+  pdVar1 = DVARBOOL_g_debugDamage;
   if (DVARBOOL_g_debugDamage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_debugDamage);
-  param_7 = -uVar16;
-  if ((pdVar4->current).enabled != false) {
+  damage = -uVar12;
+  if ((pdVar1->current).enabled != false) {
     Com_Printf(0xf,"\tdamage to part:%d curHealth:%d\n");
   }
-  if (this->m_damageParts[param_1].m_currentPartHealth != 0) {
-    return param_7;
+  if (this->m_damageParts[partIndex].m_currentPartHealth != 0) {
+    return damage;
   }
-  sVar17 = this->m_damageParts[param_1].m_partName;
+  sVar13 = this->m_damageParts[partIndex].m_partName;
 LAB_140cc2da8:
-  FillDamageParams(this,this->m_damagePartNotifies + (int)param_1,param_3,param_4,param_5,param_6,
-                   param_7,param_8,param_9,param_10,param_11,param_12,param_13,0,sVar17);
-  return param_7;
+  FillDamageParams(this,this->m_damagePartNotifies + (int)partIndex,pInflictor,pAttacker,hitDir,
+                   hitPos,damage,damageFlags,damageMOD,weapon,bWeaponIsAlt,hitLoc,modelIndex,0,
+                   sVar13);
+  return damage;
 }
 
 
@@ -690,9 +696,9 @@ LAB_140cc2da8:
 
 int __thiscall
 DamageParts::ApplyRadiusDamage
-          (DamageParts *this,gentity_s *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          int param_5,uint param_6,int param_7,Weapon *param_8,bool param_9,hitLocation_t param_10,
-          int param_11,scr_string_t param_12)
+          (DamageParts *this,gentity_s *pInflictor,gentity_s *pAttacker,vec3_t *hitDir,
+          vec3_t *hitPos,int damage,uint damageFlags,int damageMOD,Weapon *weapon,bool bWeaponIsAlt,
+          hitLocation_t hitLoc,int modelIndex,scr_string_t tagName)
 
 {
   undefined1 auVar1 [16];
@@ -705,15 +711,15 @@ DamageParts::ApplyRadiusDamage
   uint uVar8;
   ulonglong uVar9;
   uint *puVar10;
-  gentity_s *pgVar11;
-  int iVar12;
+  gentity_s *ent;
+  int iVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
+  undefined1 auVar17 [64];
+  float fVar18;
   undefined1 auStackY_1b8 [32];
   int local_138;
   vec3_t local_118;
@@ -722,39 +728,39 @@ DamageParts::ApplyRadiusDamage
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  iVar12 = 0;
-  auVar18 = ZEXT464(0x7f7fffff);
+  iVar11 = 0;
+  auVar17 = ZEXT464(0x7f7fffff);
   uVar8 = 0;
-  pgVar11 = g_entities + this->m_entNum;
+  ent = g_entities + this->m_entNum;
   local_138 = 0;
-  fVar19 = 0.0;
-  fVar16 = 0.0;
+  fVar18 = 0.0;
+  fVar15 = 0.0;
   if (this->m_damagePartsCount != 0) {
     do {
       uVar7 = 0;
       if (this->m_damageParts[uVar8].m_subPartCount != 0) {
         do {
-          iVar4 = iVar12 + (int)uVar7;
+          iVar4 = iVar11 + (int)uVar7;
           iVar5 = G_Utils_DObjGetWorldTagPos
-                            (pgVar11,this->m_damageParts[uVar8].m_subParts[uVar7].m_damageTag,
-                             &local_118);
+                            (ent,this->m_damageParts[uVar8].m_subParts[uVar7].m_damageTag,&local_118
+                            );
           if (iVar5 == 0) {
             afStack_108[iVar4] = 3.4028235e+38;
           }
           else {
-            fVar13 = SQRT((param_4->v[1] - local_118.v[1]) * (param_4->v[1] - local_118.v[1]) +
-                          (param_4->v[0] - local_118.v[0]) * (param_4->v[0] - local_118.v[0]) +
-                          (param_4->v[2] - local_118.v[2]) * (param_4->v[2] - local_118.v[2]));
-            afStack_108[iVar4] = fVar13;
-            auVar1 = vminss_avx(ZEXT416((uint)fVar13),auVar18._0_16_);
-            auVar18 = ZEXT1664(auVar1);
+            fVar12 = SQRT((hitPos->v[1] - local_118.v[1]) * (hitPos->v[1] - local_118.v[1]) +
+                          (hitPos->v[0] - local_118.v[0]) * (hitPos->v[0] - local_118.v[0]) +
+                          (hitPos->v[2] - local_118.v[2]) * (hitPos->v[2] - local_118.v[2]));
+            afStack_108[iVar4] = fVar12;
+            auVar1 = vminss_avx(ZEXT416((uint)fVar12),auVar17._0_16_);
+            auVar17 = ZEXT1664(auVar1);
           }
           uVar6 = (int)uVar7 + 1;
           uVar7 = (ulonglong)uVar6;
         } while (uVar6 < this->m_damageParts[uVar8].m_subPartCount);
       }
       uVar8 = uVar8 + 1;
-      iVar12 = iVar12 + 2;
+      iVar11 = iVar11 + 2;
     } while (uVar8 < this->m_damagePartsCount);
   }
   pdVar2 = DCONST_DVARFLT_g_damagePartDamageRadius;
@@ -765,64 +771,64 @@ DamageParts::ApplyRadiusDamage
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_g_damagePartDamageRadius);
   pdVar3 = DVARBOOL_g_debugDamage;
-  fVar13 = (pdVar2->current).value;
+  fVar12 = (pdVar2->current).value;
   if (this->m_damagePartsCount != 0) {
-    fVar15 = (float)param_5;
-    iVar12 = 0;
+    fVar14 = (float)damage;
+    iVar11 = 0;
     puVar10 = &this->m_damageParts[0].m_subPartCount;
     uVar7 = (ulonglong)this->m_damagePartsCount;
     do {
       uVar6 = *puVar10;
       uVar8 = 0;
-      fVar17 = auVar18._0_4_;
+      fVar16 = auVar17._0_4_;
       if (3 < uVar6) {
         uVar8 = (uVar6 - 4 >> 2) + 1;
         uVar9 = (ulonglong)uVar8;
         uVar8 = uVar8 * 4;
-        iVar4 = iVar12;
+        iVar4 = iVar11;
         do {
-          fVar14 = fVar19;
-          if (afStack_108[iVar4] - fVar17 <= fVar13) {
-            fVar14 = (fVar13 - (afStack_108[iVar4] - fVar17)) / fVar13;
-            fVar14 = fVar14 * fVar14 * fVar14 * fVar15;
-            fVar16 = fVar16 + fVar14;
+          fVar13 = fVar18;
+          if (afStack_108[iVar4] - fVar16 <= fVar12) {
+            fVar13 = (fVar12 - (afStack_108[iVar4] - fVar16)) / fVar12;
+            fVar13 = fVar13 * fVar13 * fVar13 * fVar14;
+            fVar15 = fVar15 + fVar13;
           }
-          afStack_b8[iVar4] = fVar14;
-          fVar14 = fVar19;
-          if (afStack_108[(longlong)iVar4 + 1] - fVar17 <= fVar13) {
-            fVar14 = (fVar13 - (afStack_108[(longlong)iVar4 + 1] - fVar17)) / fVar13;
-            fVar14 = fVar14 * fVar14 * fVar14 * fVar15;
-            fVar16 = fVar16 + fVar14;
+          afStack_b8[iVar4] = fVar13;
+          fVar13 = fVar18;
+          if (afStack_108[(longlong)iVar4 + 1] - fVar16 <= fVar12) {
+            fVar13 = (fVar12 - (afStack_108[(longlong)iVar4 + 1] - fVar16)) / fVar12;
+            fVar13 = fVar13 * fVar13 * fVar13 * fVar14;
+            fVar15 = fVar15 + fVar13;
           }
-          afStack_b8[(longlong)iVar4 + 1] = fVar14;
-          fVar14 = fVar19;
-          if (afStack_108[(longlong)iVar4 + 2] - fVar17 <= fVar13) {
-            fVar14 = (fVar13 - (afStack_108[(longlong)iVar4 + 2] - fVar17)) / fVar13;
-            fVar14 = fVar14 * fVar14 * fVar14 * fVar15;
-            fVar16 = fVar16 + fVar14;
+          afStack_b8[(longlong)iVar4 + 1] = fVar13;
+          fVar13 = fVar18;
+          if (afStack_108[(longlong)iVar4 + 2] - fVar16 <= fVar12) {
+            fVar13 = (fVar12 - (afStack_108[(longlong)iVar4 + 2] - fVar16)) / fVar12;
+            fVar13 = fVar13 * fVar13 * fVar13 * fVar14;
+            fVar15 = fVar15 + fVar13;
           }
-          afStack_b8[(longlong)iVar4 + 2] = fVar14;
-          fVar14 = fVar19;
-          if (afStack_108[(longlong)iVar4 + 3] - fVar17 <= fVar13) {
-            fVar14 = (fVar13 - (afStack_108[(longlong)iVar4 + 3] - fVar17)) / fVar13;
-            fVar14 = fVar14 * fVar14 * fVar14 * fVar15;
-            fVar16 = fVar16 + fVar14;
+          afStack_b8[(longlong)iVar4 + 2] = fVar13;
+          fVar13 = fVar18;
+          if (afStack_108[(longlong)iVar4 + 3] - fVar16 <= fVar12) {
+            fVar13 = (fVar12 - (afStack_108[(longlong)iVar4 + 3] - fVar16)) / fVar12;
+            fVar13 = fVar13 * fVar13 * fVar13 * fVar14;
+            fVar15 = fVar15 + fVar13;
           }
-          afStack_b8[(longlong)iVar4 + 3] = fVar14;
+          afStack_b8[(longlong)iVar4 + 3] = fVar13;
           uVar9 = uVar9 - 1;
           iVar4 = iVar4 + 4;
         } while (uVar9 != 0);
       }
       for (; uVar8 < uVar6; uVar8 = uVar8 + 1) {
-        fVar14 = fVar19;
-        if (afStack_108[(int)(iVar12 + uVar8)] - fVar17 <= fVar13) {
-          fVar14 = (fVar13 - (afStack_108[(int)(iVar12 + uVar8)] - fVar17)) / fVar13;
-          fVar14 = fVar14 * fVar14 * fVar14 * fVar15;
-          fVar16 = fVar16 + fVar14;
+        fVar13 = fVar18;
+        if (afStack_108[(int)(iVar11 + uVar8)] - fVar16 <= fVar12) {
+          fVar13 = (fVar12 - (afStack_108[(int)(iVar11 + uVar8)] - fVar16)) / fVar12;
+          fVar13 = fVar13 * fVar13 * fVar13 * fVar14;
+          fVar15 = fVar15 + fVar13;
         }
-        afStack_b8[(int)(iVar12 + uVar8)] = fVar14;
+        afStack_b8[(int)(iVar11 + uVar8)] = fVar13;
       }
-      iVar12 = iVar12 + 2;
+      iVar11 = iVar11 + 2;
       puVar10 = puVar10 + 0xe;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
@@ -837,32 +843,33 @@ DamageParts::ApplyRadiusDamage
     Com_Printf(0xf,"ent:%d radius damage:%d\n");
   }
   uVar8 = 0;
-  iVar12 = 0;
+  iVar11 = 0;
   if (this->m_damagePartsCount != 0) {
     iVar4 = 0;
-    fVar13 = 0.5;
+    fVar12 = 0.5;
     do {
       uVar6 = 0;
       if (this->m_damageParts[uVar8].m_subPartCount != 0) {
         do {
-          if (fVar19 < afStack_b8[(int)(iVar4 + uVar6)]) {
+          if (fVar18 < afStack_b8[(int)(iVar4 + uVar6)]) {
             auVar1 = vroundss_avx(ZEXT816(0),
-                                  ZEXT416((uint)(((float)param_5 * afStack_b8[(int)(iVar4 + uVar6)])
-                                                 / fVar16 + fVar13)),1);
-            iVar12 = ApplyDamage_Internal
-                               (this,uVar8,uVar6,param_1,param_2,param_3,param_4,(int)auVar1._0_4_,
-                                param_6,param_7,param_8,param_9,param_10,param_11,param_12);
-            local_138 = local_138 + iVar12;
+                                  ZEXT416((uint)(((float)damage * afStack_b8[(int)(iVar4 + uVar6)])
+                                                 / fVar15 + fVar12)),1);
+            iVar11 = ApplyDamage_Internal
+                               (this,uVar8,uVar6,pInflictor,pAttacker,hitDir,hitPos,
+                                (int)auVar1._0_4_,damageFlags,damageMOD,weapon,bWeaponIsAlt,hitLoc,
+                                modelIndex,tagName);
+            local_138 = local_138 + iVar11;
           }
           uVar6 = uVar6 + 1;
         } while (uVar6 < this->m_damageParts[uVar8].m_subPartCount);
       }
       uVar8 = uVar8 + 1;
       iVar4 = iVar4 + 2;
-      iVar12 = local_138;
+      iVar11 = local_138;
     } while (uVar8 < this->m_damagePartsCount);
   }
-  return iVar12;
+  return iVar11;
 }
 
 
@@ -889,7 +896,7 @@ DamageParts::ApplyRadiusDamage
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl InitDamageParts(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl InitDamageParts(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
@@ -899,16 +906,16 @@ void __cdecl InitDamageParts(scrContext_t *param_1,scr_entref_t param_2)
   uint *puVar5;
   int iVar6;
   
-  pgVar3 = GetEntity(param_2);
+  pgVar3 = GetEntity(entref);
   if (pgVar3 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2788,param_1,"InitDamageParts: invalid entity!");
+    Scr_Error(COM_ERR_2788,scrContext,"InitDamageParts: invalid entity!");
     return;
   }
   if (pgVar3->sentient == (sentient_s *)0x0) {
     pcVar4 = va(
                "InitDamageParts: entity %d is not a sentient.  Currently only supporting sentients."
                );
-    Scr_Error(COM_ERR_2789,param_1,pcVar4);
+    Scr_Error(COM_ERR_2789,scrContext,pcVar4);
     return;
   }
   uVar1 = pgVar3->sentient->iDamageParts;
@@ -944,7 +951,7 @@ void __cdecl InitDamageParts(scrContext_t *param_1,scr_entref_t param_2)
   } while ((longlong)puVar5 < 0x14a6102b4);
   iVar6 = iVar2;
   pcVar4 = va("InitDamageParts: Exceeded max number of damageables with ent %d: max %d.");
-  Scr_Error(COM_ERR_2790,param_1,pcVar4);
+  Scr_Error(COM_ERR_2790,scrContext,pcVar4);
 LAB_140cc41d4:
   pgVar3->sentient->iDamageParts = iVar6;
   s_damageParts[pgVar3->sentient->iDamageParts].m_entNum = (int)(pgVar3->s).number;
@@ -975,36 +982,36 @@ LAB_140cc41d4:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl AddDamagePart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AddDamagePart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
+  scr_string_t *to;
   scr_string_t *psVar1;
-  scr_string_t *psVar2;
-  scr_string_t sVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
-  sentient_s *psVar7;
-  longlong lVar8;
+  scr_string_t sVar2;
+  uint uVar3;
+  gentity_s *pgVar4;
+  char *pcVar5;
+  sentient_s *psVar6;
+  longlong lVar7;
   
-  pgVar5 = GetEntity(param_2);
-  if (pgVar5 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2791,param_1,"AddDamagePart: invalid entity!");
+  pgVar4 = GetEntity(entref);
+  if (pgVar4 == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_2791,scrContext,"AddDamagePart: invalid entity!");
     return;
   }
-  psVar7 = pgVar5->sentient;
-  if (psVar7 == (sentient_s *)0x0) {
-    pcVar6 = va("AddDamagePart: entity %d is not a sentient.  Currently only supporting sentients.")
+  psVar6 = pgVar4->sentient;
+  if (psVar6 == (sentient_s *)0x0) {
+    pcVar5 = va("AddDamagePart: entity %d is not a sentient.  Currently only supporting sentients.")
     ;
-    Scr_Error(COM_ERR_2792,param_1,pcVar6);
+    Scr_Error(COM_ERR_2792,scrContext,pcVar5);
     return;
   }
-  if (psVar7->iDamageParts == -1) {
-    pcVar6 = va("AddDamagePart: entity %d needs to have InitDestructionParts called on it first.");
-    Scr_Error(COM_ERR_2793,param_1,pcVar6);
-    psVar7 = pgVar5->sentient;
+  if (psVar6->iDamageParts == -1) {
+    pcVar5 = va("AddDamagePart: entity %d needs to have InitDestructionParts called on it first.");
+    Scr_Error(COM_ERR_2793,scrContext,pcVar5);
+    psVar6 = pgVar4->sentient;
   }
-  if (0x47 < (uint)psVar7->iDamageParts) {
+  if (0x47 < (uint)psVar6->iDamageParts) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,
@@ -1013,63 +1020,63 @@ void __cdecl AddDamagePart(scrContext_t *param_1,scr_entref_t param_2)
                        "pEnt->sentient->iDamageParts doesn\'t index DamageParts_GetMaxPartCount()\n\t%i not in [0, %i)"
                       );
   }
-  lVar8 = (longlong)pgVar5->sentient->iDamageParts;
-  uVar4 = s_damageParts[lVar8].m_damagePartsCount;
-  if (uVar4 == 10) {
-    pcVar6 = va("AddDamagePart: entity %d has too many destruction parts");
-    Scr_Error(COM_ERR_2794,param_1,pcVar6);
-    uVar4 = s_damageParts[lVar8].m_damagePartsCount;
+  lVar7 = (longlong)pgVar4->sentient->iDamageParts;
+  uVar3 = s_damageParts[lVar7].m_damagePartsCount;
+  if (uVar3 == 10) {
+    pcVar5 = va("AddDamagePart: entity %d has too many destruction parts");
+    Scr_Error(COM_ERR_2794,scrContext,pcVar5);
+    uVar3 = s_damageParts[lVar7].m_damagePartsCount;
   }
-  s_damageParts[lVar8].m_damagePartsCount = uVar4 + 1;
-  psVar1 = (scr_string_t *)((ulonglong)uVar4 * 0x38 + lVar8 * 0x16dc + 0x14a5a92a4);
-  sVar3 = Scr_GetConstString(param_1,0);
-  Scr_SetString(psVar1,sVar3);
-  sVar3 = Scr_GetInt(param_1,1);
-  psVar1[0xc] = sVar3;
-  psVar1[0xd] = sVar3;
-  uVar4 = Scr_GetNumParam(param_1);
-  if (2 < uVar4) {
-    sVar3 = psVar1[0xb];
-    if (sVar3 == 10) {
-      SL_ConvertToString(*psVar1);
-      pcVar6 = va("AddDamagePart: entity %d has too many damage sub parts for part %s");
-      Scr_Error(COM_ERR_2795,param_1,pcVar6);
-      sVar3 = psVar1[0xb];
+  s_damageParts[lVar7].m_damagePartsCount = uVar3 + 1;
+  to = (scr_string_t *)((ulonglong)uVar3 * 0x38 + lVar7 * 0x16dc + 0x14a5a92a4);
+  sVar2 = Scr_GetConstString(scrContext,0);
+  Scr_SetString(to,sVar2);
+  sVar2 = Scr_GetInt(scrContext,1);
+  to[0xc] = sVar2;
+  to[0xd] = sVar2;
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (2 < uVar3) {
+    sVar2 = to[0xb];
+    if (sVar2 == 10) {
+      SL_ConvertToString(*to);
+      pcVar5 = va("AddDamagePart: entity %d has too many damage sub parts for part %s");
+      Scr_Error(COM_ERR_2795,scrContext,pcVar5);
+      sVar2 = to[0xb];
     }
-    psVar2 = psVar1 + (ulonglong)sVar3 * 5 + 1;
-    psVar1[0xb] = sVar3 + 1;
-    sVar3 = Scr_GetConstString(param_1,2);
-    Scr_SetString(psVar2,sVar3);
-    sVar3 = Scr_GetInt(param_1,3);
-    psVar2[1] = sVar3;
-    sVar3 = Scr_GetConstString(param_1,4);
-    sVar3 = G_Combat_GetHitLocationIndexFromString(sVar3);
-    psVar2[3] = sVar3;
-    psVar2[2] = psVar2[1];
-    sVar3 = Scr_GetConstLowercaseString(param_1,5);
-    Scr_SetString(psVar2 + 4,sVar3);
+    psVar1 = to + (ulonglong)sVar2 * 5 + 1;
+    to[0xb] = sVar2 + 1;
+    sVar2 = Scr_GetConstString(scrContext,2);
+    Scr_SetString(psVar1,sVar2);
+    sVar2 = Scr_GetInt(scrContext,3);
+    psVar1[1] = sVar2;
+    sVar2 = Scr_GetConstString(scrContext,4);
+    sVar2 = G_Combat_GetHitLocationIndexFromString(sVar2);
+    psVar1[3] = sVar2;
+    psVar1[2] = psVar1[1];
+    sVar2 = Scr_GetConstLowercaseString(scrContext,5);
+    Scr_SetString(psVar1 + 4,sVar2);
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  if (6 < uVar4) {
-    sVar3 = psVar1[0xb];
-    if (sVar3 == 10) {
-      SL_ConvertToString(*psVar1);
-      pcVar6 = va("AddDamagePart: entity %d has too many damage sub parts for part %s");
-      Scr_Error(COM_ERR_2796,param_1,pcVar6);
-      sVar3 = psVar1[0xb];
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (6 < uVar3) {
+    sVar2 = to[0xb];
+    if (sVar2 == 10) {
+      SL_ConvertToString(*to);
+      pcVar5 = va("AddDamagePart: entity %d has too many damage sub parts for part %s");
+      Scr_Error(COM_ERR_2796,scrContext,pcVar5);
+      sVar2 = to[0xb];
     }
-    psVar2 = psVar1 + (ulonglong)sVar3 * 5 + 1;
-    psVar1[0xb] = sVar3 + 1;
-    sVar3 = Scr_GetConstString(param_1,6);
-    Scr_SetString(psVar2,sVar3);
-    sVar3 = Scr_GetInt(param_1,7);
-    psVar2[1] = sVar3;
-    sVar3 = Scr_GetConstString(param_1,8);
-    sVar3 = G_Combat_GetHitLocationIndexFromString(sVar3);
-    psVar2[3] = sVar3;
-    psVar2[2] = psVar2[1];
-    sVar3 = Scr_GetConstLowercaseString(param_1,9);
-    Scr_SetString(psVar2 + 4,sVar3);
+    psVar1 = to + (ulonglong)sVar2 * 5 + 1;
+    to[0xb] = sVar2 + 1;
+    sVar2 = Scr_GetConstString(scrContext,6);
+    Scr_SetString(psVar1,sVar2);
+    sVar2 = Scr_GetInt(scrContext,7);
+    psVar1[1] = sVar2;
+    sVar2 = Scr_GetConstString(scrContext,8);
+    sVar2 = G_Combat_GetHitLocationIndexFromString(sVar2);
+    psVar1[3] = sVar2;
+    psVar1[2] = psVar1[1];
+    sVar2 = Scr_GetConstLowercaseString(scrContext,9);
+    Scr_SetString(psVar1 + 4,sVar2);
   }
   return;
 }
@@ -1121,7 +1128,7 @@ void __cdecl DamageParts_Update(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl GetGenerationGap(DObj *param_1,int param_2,uchar param_3,uchar param_4)
+int __cdecl GetGenerationGap(DObj *pObj,int startModel,uchar parentIndex,uchar localChildIndex)
 
 {
   XModel **ppXVar1;
@@ -1134,31 +1141,31 @@ int __cdecl GetGenerationGap(DObj *param_1,int param_2,uchar param_3,uchar param
   int iVar8;
   XModel *pXVar9;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_1 == (DObj *)0x0) {
+  uVar6 = (ulonglong)startModel;
+  if (pObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x205,
                        ASSERT_TYPE_ASSERT,"( pObj )","%s");
   }
-  if ((uint)param_1->numModels <= (uint)param_2) {
+  if ((uint)pObj->numModels <= (uint)startModel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( startModel ) < (unsigned)( pObj->numModels )"
                        ,"startModel doesn\'t index pObj->numModels\n\t%i not in [0, %i)");
   }
   iVar8 = 0;
-  pXVar9 = param_1->models[uVar6];
+  pXVar9 = pObj->models[uVar6];
   uVar7 = uVar6;
 LAB_140cc3d7f:
   do {
-    if ((uint)param_1->numModels <= (uint)uVar7) {
+    if ((uint)pObj->numModels <= (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x1f6,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( modelIndex ) < (unsigned)( pObj->numModels )",
                          "modelIndex doesn\'t index pObj->numModels\n\t%i not in [0, %i)");
     }
-    if (param_1->models[uVar6]->numBones <= param_4) {
+    if (pObj->models[uVar6]->numBones <= localChildIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x1f7,
                          ASSERT_TYPE_ASSERT,
@@ -1168,36 +1175,36 @@ LAB_140cc3d7f:
                         );
     }
     uVar3 = 0;
-    bVar4 = param_4;
-    if ((ulonglong)param_1->numModels != 0) {
+    bVar4 = localChildIndex;
+    if ((ulonglong)pObj->numModels != 0) {
       do {
         if (uVar3 == uVar6) break;
-        ppXVar1 = param_1->models + uVar3;
+        ppXVar1 = pObj->models + uVar3;
         uVar3 = uVar3 + 1;
         bVar4 = bVar4 + (*ppXVar1)->numBones;
-      } while ((longlong)uVar3 < (longlong)(ulonglong)param_1->numModels);
+      } while ((longlong)uVar3 < (longlong)(ulonglong)pObj->numModels);
     }
     if (bVar4 == 0xff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x211,
                          ASSERT_TYPE_ASSERT,"( curUnlocalizedParentIndex != 255 )","%s");
     }
-    if (bVar4 == param_3) {
+    if (bVar4 == parentIndex) {
       return iVar8;
     }
-    if (param_4 < pXVar9->numRootBones) {
-      param_4 = *(byte *)((longlong)param_1->models + uVar6 + (ulonglong)param_1->numModels * 8);
-      if (param_4 == 0xff) {
+    if (localChildIndex < pXVar9->numRootBones) {
+      localChildIndex = *(byte *)((longlong)pObj->models + uVar6 + (ulonglong)pObj->numModels * 8);
+      if (localChildIndex == 0xff) {
         return -1;
       }
-      bVar4 = param_1->numModels;
+      bVar4 = pObj->numModels;
       uVar7 = 0;
       uVar6 = 0;
       if (bVar4 != 0) {
         do {
-          bVar2 = param_1->models[uVar6]->numBones;
-          if (param_4 <= bVar2) break;
-          param_4 = param_4 - bVar2;
+          bVar2 = pObj->models[uVar6]->numBones;
+          if (localChildIndex <= bVar2) break;
+          localChildIndex = localChildIndex - bVar2;
           uVar5 = (int)uVar7 + 1;
           uVar7 = (ulonglong)uVar5;
           uVar6 = uVar6 + 1;
@@ -1210,10 +1217,12 @@ LAB_140cc3d7f:
                            "(unsigned)( curModelIndex ) < (unsigned)( pObj->numModels )",
                            "curModelIndex doesn\'t index pObj->numModels\n\t%i not in [0, %i)");
       }
-      pXVar9 = param_1->models[uVar6];
+      pXVar9 = pObj->models[uVar6];
       goto LAB_140cc3d7f;
     }
-    param_4 = param_4 - pXVar9->parentList[(ulonglong)param_4 - (ulonglong)pXVar9->numRootBones];
+    localChildIndex =
+         localChildIndex -
+         pXVar9->parentList[(ulonglong)localChildIndex - (ulonglong)pXVar9->numRootBones];
     iVar8 = iVar8 + 1;
   } while( true );
 }
@@ -1250,77 +1259,79 @@ LAB_140cc3d7f:
 
 int __thiscall
 DamageParts::ApplyDamage
-          (DamageParts *this,gentity_s *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          int param_5,uint param_6,int param_7,Weapon *param_8,bool param_9,hitLocation_t param_10,
-          int param_11,scr_string_t param_12)
+          (DamageParts *this,gentity_s *pInflictor,gentity_s *pAttacker,vec3_t *hitDir,
+          vec3_t *hitPos,int damage,uint damageFlags,int damageMOD,Weapon *weapon,bool bWeaponIsAlt,
+          hitLocation_t hitLoc,int modelIndex,scr_string_t tagName)
 
 {
   bool bVar1;
-  uchar uVar2;
-  int iVar3;
-  uint uVar4;
-  DObj *pDVar5;
+  uchar parentIndex;
+  int iVar2;
+  uint uVar3;
+  DObj *obj;
+  ulonglong uVar4;
+  uint uVar5;
   ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  uint partIndex;
   uchar local_48;
   char local_47;
   uint local_44;
   uint local_40;
   
-  if ((param_6 & 1) != 0) {
-    iVar3 = ApplyRadiusDamage(this,param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,
-                              param_9,param_10,param_11,param_12);
-    return iVar3;
+  if ((damageFlags & 1) != 0) {
+    iVar2 = ApplyRadiusDamage(this,pInflictor,pAttacker,hitDir,hitPos,damage,damageFlags,damageMOD,
+                              weapon,bWeaponIsAlt,hitLoc,modelIndex,tagName);
+    return iVar2;
   }
-  uVar8 = 0;
+  uVar6 = 0;
   local_40 = 0;
-  uVar9 = 0;
+  partIndex = 0;
   local_44 = 0;
-  pDVar5 = Com_GetServerDObjForEntnum(this->m_entNum);
-  if (pDVar5 != (DObj *)0x0) {
-    if ((uint)param_11 < (uint)pDVar5->numModels) {
+  obj = Com_GetServerDObjForEntnum(this->m_entNum);
+  if (obj != (DObj *)0x0) {
+    if ((uint)modelIndex < (uint)obj->numModels) {
       local_48 = 0xfe;
-      iVar3 = XModelGetBoneIndex(pDVar5->models[param_11],param_12,0,&local_48);
-      if (iVar3 != 0) {
+      iVar2 = XModelGetBoneIndex(obj->models[modelIndex],tagName,0,&local_48);
+      if (iVar2 != 0) {
         bVar1 = false;
-        uVar7 = 0;
+        uVar5 = 0;
         local_47 = '\0';
         if (this->m_damagePartsCount != 0) {
           do {
-            uVar6 = 0;
-            if (this->m_damageParts[uVar7].m_subPartCount != 0) {
+            uVar4 = 0;
+            if (this->m_damageParts[uVar5].m_subPartCount != 0) {
               do {
-                if (param_10 == this->m_damageParts[uVar7].m_subParts[uVar6].m_hitLoc) {
+                if (hitLoc == this->m_damageParts[uVar5].m_subParts[uVar4].m_hitLoc) {
                   local_47 = '\x01';
-                  local_44 = uVar7;
-                  local_40 = (uint)uVar6;
-                  uVar2 = DObjGetReverseBoneIndex
-                                    (pDVar5,this->m_damageParts[uVar7].m_subParts[uVar6].m_damageTag
-                                    );
-                  if ((uVar2 != 0xff) &&
-                     (uVar4 = GetGenerationGap(pDVar5,param_11,uVar2,local_48), uVar4 < 9999)) {
+                  local_44 = uVar5;
+                  local_40 = (uint)uVar4;
+                  parentIndex = DObjGetReverseBoneIndex
+                                          (obj,this->m_damageParts[uVar5].m_subParts[uVar4].
+                                               m_damageTag);
+                  if ((parentIndex != 0xff) &&
+                     (uVar3 = GetGenerationGap(obj,modelIndex,parentIndex,local_48), uVar3 < 9999))
+                  {
                     bVar1 = true;
-                    uVar8 = uVar6;
-                    uVar9 = uVar7;
+                    uVar6 = uVar4;
+                    partIndex = uVar5;
                   }
                 }
-                uVar4 = (uint)uVar6 + 1;
-                uVar6 = (ulonglong)uVar4;
-              } while (uVar4 < this->m_damageParts[uVar7].m_subPartCount);
+                uVar3 = (uint)uVar4 + 1;
+                uVar4 = (ulonglong)uVar3;
+              } while (uVar3 < this->m_damageParts[uVar5].m_subPartCount);
             }
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < this->m_damagePartsCount);
-          uVar7 = (uint)uVar8;
-          if ((bVar1) || (uVar9 = local_44, uVar7 = local_40, local_47 != '\0')) {
-            param_5 = ApplyDamage_Internal
-                                (this,uVar9,uVar7,param_1,param_2,param_3,param_4,param_5,param_6,
-                                 param_7,param_8,param_9,param_10,param_11,param_12);
+            uVar5 = uVar5 + 1;
+          } while (uVar5 < this->m_damagePartsCount);
+          uVar5 = (uint)uVar6;
+          if ((bVar1) || (partIndex = local_44, uVar5 = local_40, local_47 != '\0')) {
+            damage = ApplyDamage_Internal
+                               (this,partIndex,uVar5,pInflictor,pAttacker,hitDir,hitPos,damage,
+                                damageFlags,damageMOD,weapon,bWeaponIsAlt,hitLoc,modelIndex,tagName)
+            ;
           }
         }
       }
-      return param_5;
+      return damage;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x244,
@@ -1365,41 +1376,41 @@ DamageParts::ApplyDamage
 
 void __thiscall
 DamageParts::ProcessPartNotifies
-          (DamageParts *this,DamageParams *param_1,int param_2,scr_string_t param_3,bool param_4,
-          bool param_5,bool param_6)
+          (DamageParts *this,DamageParams *deadPartNotifies,int numParts,scr_string_t notify,
+          bool bIncludeTagName,bool bIncludeSubPartName,bool bIncludeSubPartState)
 
 {
   bool bVar1;
   uint uVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
-  gentity_s *pgVar5;
-  longlong lVar6;
-  int *piVar7;
+  scrContext_t *scrContext;
+  char *value;
+  gentity_s *ent;
+  longlong lVar3;
+  int *piVar4;
   
-  lVar6 = (longlong)param_2;
+  lVar3 = (longlong)numParts;
   if (0x7ff < (uint)this->m_entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_damage_parts.cpp",0x276,
                        ASSERT_TYPE_ASSERT,"(unsigned)( m_entNum ) < (unsigned)( ( 2048 ) )",
                        "m_entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + this->m_entNum;
-  psVar3 = ScriptContext_Server();
+  ent = g_entities + this->m_entNum;
+  scrContext = ScriptContext_Server();
   bVar1 = false;
-  if (0 < param_2) {
-    piVar7 = &param_1->m_attackerEntNum;
+  if (0 < numParts) {
+    piVar4 = &deadPartNotifies->m_attackerEntNum;
     do {
-      if (*(bool *)((longlong)piVar7 + 0x75) != false) {
+      if (*(bool *)((longlong)piVar4 + 0x75) != false) {
         if (!bVar1) {
-          Scr_MakeArray(psVar3);
+          Scr_MakeArray(scrContext);
           bVar1 = true;
         }
-        Scr_MakeStruct(psVar3);
-        uVar2 = *piVar7;
+        Scr_MakeStruct(scrContext);
+        uVar2 = *piVar4;
         if (uVar2 == 0x7ff) {
 LAB_140cc4518:
-          Scr_AddUndefined(psVar3);
+          Scr_AddUndefined(scrContext);
         }
         else {
           if (0x7ff < uVar2) {
@@ -1422,53 +1433,53 @@ LAB_140cc4518:
                                ,"%s");
           }
           if (g_entityIsInUse[(int)uVar2] == '\0') goto LAB_140cc4518;
-          GScr_AddEntity(g_entities + *piVar7);
+          GScr_AddEntity(g_entities + *piVar4);
         }
         uVar2 = SL_GetCanonicalString("attacker");
-        Scr_AddStructField(psVar3,uVar2);
-        Scr_AddInt(psVar3,piVar7[1]);
+        Scr_AddStructField(scrContext,uVar2);
+        Scr_AddInt(scrContext,piVar4[1]);
         uVar2 = SL_GetCanonicalString("amount");
-        Scr_AddStructField(psVar3,uVar2);
-        Scr_AddConstString(psVar3,**(scr_string_t **)(&g_combat_modNames + (longlong)piVar7[3] * 8))
-        ;
+        Scr_AddStructField(scrContext,uVar2);
+        Scr_AddConstString(scrContext,
+                           **(scr_string_t **)(&g_combat_modNames + (longlong)piVar4[3] * 8));
         uVar2 = SL_GetCanonicalString("type");
-        Scr_AddStructField(psVar3,uVar2);
-        Scr_AddInt(psVar3,piVar7[2]);
+        Scr_AddStructField(scrContext,uVar2);
+        Scr_AddInt(scrContext,piVar4[2]);
         uVar2 = SL_GetCanonicalString("flags");
-        Scr_AddStructField(psVar3,uVar2);
-        Scr_AddVector(psVar3,((vec3_t *)(piVar7 + 7))->v);
+        Scr_AddStructField(scrContext,uVar2);
+        Scr_AddVector(scrContext,((vec3_t *)(piVar4 + 7))->v);
         uVar2 = SL_GetCanonicalString("point");
-        Scr_AddStructField(psVar3,uVar2);
-        Scr_AddVector(psVar3,((vec3_t *)(piVar7 + 4))->v);
+        Scr_AddStructField(scrContext,uVar2);
+        Scr_AddVector(scrContext,((vec3_t *)(piVar4 + 4))->v);
         uVar2 = SL_GetCanonicalString("direction");
-        Scr_AddStructField(psVar3,uVar2);
-        if (((Weapon *)(piVar7 + 0xe))->weaponIdx == 0) {
-          Scr_AddUndefined(psVar3);
+        Scr_AddStructField(scrContext,uVar2);
+        if (((Weapon *)(piVar4 + 0xe))->weaponIdx == 0) {
+          Scr_AddUndefined(scrContext);
         }
         else {
-          GScr_Weapon_AddParam(psVar3,(Weapon *)(piVar7 + 0xe),*(bool *)(piVar7 + 0x1d));
+          GScr_Weapon_AddParam(scrContext,(Weapon *)(piVar4 + 0xe),*(bool *)(piVar4 + 0x1d));
         }
         uVar2 = SL_GetCanonicalString("weapon");
-        Scr_AddStructField(psVar3,uVar2);
-        Scr_AddConstString(psVar3,piVar7[0xd]);
+        Scr_AddStructField(scrContext,uVar2);
+        Scr_AddConstString(scrContext,piVar4[0xd]);
         uVar2 = SL_GetCanonicalString("partname");
-        Scr_AddStructField(psVar3,uVar2);
-        if (param_4) {
-          Scr_AddConstString(psVar3,piVar7[0xc]);
+        Scr_AddStructField(scrContext,uVar2);
+        if (bIncludeTagName) {
+          Scr_AddConstString(scrContext,piVar4[0xc]);
           uVar2 = SL_GetCanonicalString("tagname");
-          Scr_AddStructField(psVar3,uVar2);
+          Scr_AddStructField(scrContext,uVar2);
         }
-        if (param_5) {
-          Scr_AddConstString(psVar3,piVar7[0x1e]);
+        if (bIncludeSubPartName) {
+          Scr_AddConstString(scrContext,piVar4[0x1e]);
           uVar2 = SL_GetCanonicalString("subpartname");
-          Scr_AddStructField(psVar3,uVar2);
+          Scr_AddStructField(scrContext,uVar2);
         }
-        uVar2 = piVar7[0xb];
-        if (((int)uVar2 < 1) || (pgVar5->attachTagNames[(longlong)(int)uVar2 + -1] == 0)) {
-          Scr_AddString(psVar3,"");
+        uVar2 = piVar4[0xb];
+        if (((int)uVar2 < 1) || (ent->attachTagNames[(longlong)(int)uVar2 + -1] == 0)) {
+          Scr_AddString(scrContext,"");
           uVar2 = SL_GetCanonicalString("modelname");
-          Scr_AddStructField(psVar3,uVar2);
-          Scr_AddString(psVar3,"");
+          Scr_AddStructField(scrContext,uVar2);
+          Scr_AddString(scrContext,"");
         }
         else {
           if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -1476,29 +1487,29 @@ LAB_140cc4518:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                                ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
           }
-          pcVar4 = (char *)(**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
-                                     (GConfigStrings::ms_gConfigStrings,
-                                      pgVar5->attachModelNames[(longlong)(int)uVar2 + -1]);
-          Scr_AddString(psVar3,pcVar4);
+          value = (char *)(**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
+                                    (GConfigStrings::ms_gConfigStrings,
+                                     ent->attachModelNames[(longlong)(int)uVar2 + -1]);
+          Scr_AddString(scrContext,value);
           uVar2 = SL_GetCanonicalString("modelname");
-          Scr_AddStructField(psVar3,uVar2);
-          Scr_AddConstString(psVar3,pgVar5->attachTagNames[(longlong)piVar7[0xb] + -1]);
+          Scr_AddStructField(scrContext,uVar2);
+          Scr_AddConstString(scrContext,ent->attachTagNames[(longlong)piVar4[0xb] + -1]);
         }
         uVar2 = SL_GetCanonicalString("attachtag");
-        Scr_AddStructField(psVar3,uVar2);
-        if (param_6) {
-          Scr_AddInt(psVar3,piVar7[0x1f]);
+        Scr_AddStructField(scrContext,uVar2);
+        if (bIncludeSubPartState) {
+          Scr_AddInt(scrContext,piVar4[0x1f]);
           uVar2 = SL_GetCanonicalString("subpartstate");
-          Scr_AddStructField(psVar3,uVar2);
+          Scr_AddStructField(scrContext,uVar2);
         }
-        Scr_AddArray(psVar3);
-        *(bool *)((longlong)piVar7 + 0x75) = false;
+        Scr_AddArray(scrContext);
+        *(bool *)((longlong)piVar4 + 0x75) = false;
       }
-      piVar7 = piVar7 + 0x21;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      piVar4 = piVar4 + 0x21;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     if (bVar1) {
-      GScr_Notify(pgVar5,param_3,1);
+      GScr_Notify(ent,notify,1);
     }
   }
   return;
@@ -1531,101 +1542,101 @@ LAB_140cc4518:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl Scr_DamageDamagePart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_DamageDamagePart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
-  sentient_s *psVar7;
+  int damage;
+  scr_string_t sVar1;
+  uint uVar2;
+  scr_string_t sVar3;
+  gentity_s *pgVar4;
+  char *pcVar5;
+  sentient_s *psVar6;
   DamageParts *this;
-  int *piVar8;
-  DamageParts *pDVar9;
+  int *piVar7;
+  DamageParts *pDVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
   undefined1 auStackY_d8 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pgVar5 = GetEntity(param_2);
-  if (pgVar5 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2797,param_1,"DamageDamagePart: invalid entity!");
+  pgVar4 = GetEntity(entref);
+  if (pgVar4 == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_2797,scrContext,"DamageDamagePart: invalid entity!");
   }
-  psVar7 = pgVar5->sentient;
-  if (psVar7 == (sentient_s *)0x0) {
-    pcVar6 = va(
+  psVar6 = pgVar4->sentient;
+  if (psVar6 == (sentient_s *)0x0) {
+    pcVar5 = va(
                "DamageDamagePart: entity %d is not a sentient.  Currently only supporting sentients."
                );
-    Scr_Error(COM_ERR_2798,param_1,pcVar6);
-    psVar7 = pgVar5->sentient;
+    Scr_Error(COM_ERR_2798,scrContext,pcVar5);
+    psVar6 = pgVar4->sentient;
   }
-  if (psVar7->iDamageParts != -1) {
-    this = DamageParts_Get(psVar7->iDamageParts);
+  if (psVar6->iDamageParts != -1) {
+    this = DamageParts_Get(psVar6->iDamageParts);
     if (this == (DamageParts *)0x0) {
-      pcVar6 = va("DamageDamagePart: Unable to find damage parts for ent %d.");
-      Scr_Error(COM_ERR_2799,param_1,pcVar6);
+      pcVar5 = va("DamageDamagePart: Unable to find damage parts for ent %d.");
+      Scr_Error(COM_ERR_2799,scrContext,pcVar5);
     }
-    iVar1 = Scr_GetInt(param_1,0);
-    sVar2 = Scr_GetConstString(param_1,1);
-    if (sVar2 == 0) {
-      pcVar6 = va(
+    damage = Scr_GetInt(scrContext,0);
+    sVar1 = Scr_GetConstString(scrContext,1);
+    if (sVar1 == 0) {
+      pcVar5 = va(
                  "DamageDamagePart: invalid part name for damage part for ent %d.  Must be non-null."
                  );
-      Scr_Error(COM_ERR_2800,param_1,pcVar6);
+      Scr_Error(COM_ERR_2800,scrContext,pcVar5);
     }
-    uVar11 = 0;
-    sVar4 = 0;
-    uVar3 = Scr_GetNumParam(param_1);
-    if (2 < uVar3) {
-      sVar4 = Scr_GetConstString(param_1,2);
+    uVar10 = 0;
+    sVar3 = 0;
+    uVar2 = Scr_GetNumParam(scrContext);
+    if (2 < uVar2) {
+      sVar3 = Scr_GetConstString(scrContext,2);
     }
-    AngleVectors(&(pgVar5->r).currentAngles,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
+    AngleVectors(&(pgVar4->r).currentAngles,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
     local_58.v[0] = -local_58.v[0];
     local_58.v[1] = -local_58.v[1];
     local_58.v[2] = -local_58.v[2];
-    uVar10 = uVar11;
-    pDVar9 = this;
+    uVar9 = uVar10;
+    pDVar8 = this;
     if (this->m_damagePartsCount != 0) {
       do {
-        piVar8 = &pDVar9->m_damageParts[0].m_currentPartHealth;
-        if ((pDVar9->m_damageParts[0].m_partName == sVar2) &&
-           ((0 < *piVar8 || (pDVar9->m_damageParts[0].m_maxPartHealth == 0)))) {
-          uVar3 = this->m_damageParts[uVar10].m_subPartCount;
-          if (sVar4 == 0) {
-            sVar2 = scr_const.j_spine4;
-            if (uVar3 != 0) {
-              sVar2 = this->m_damageParts[uVar10].m_subParts[0].m_damageTag;
+        piVar7 = &pDVar8->m_damageParts[0].m_currentPartHealth;
+        if ((pDVar8->m_damageParts[0].m_partName == sVar1) &&
+           ((0 < *piVar7 || (pDVar8->m_damageParts[0].m_maxPartHealth == 0)))) {
+          uVar2 = this->m_damageParts[uVar9].m_subPartCount;
+          if (sVar3 == 0) {
+            sVar1 = scr_const.j_spine4;
+            if (uVar2 != 0) {
+              sVar1 = this->m_damageParts[uVar9].m_subParts[0].m_damageTag;
             }
             DamageParts::ApplyDamage_Internal
-                      (this,(uint)uVar10,3,(gentity_s *)0x0,(gentity_s *)0x0,&local_58,
-                       &(pgVar5->r).currentOrigin,iVar1,0,0x10,&NULL_WEAPON,false,HITLOC_NONE,0,
-                       sVar2);
+                      (this,(uint)uVar9,3,(gentity_s *)0x0,(gentity_s *)0x0,&local_58,
+                       &(pgVar4->r).currentOrigin,damage,0,0x10,&NULL_WEAPON,false,HITLOC_NONE,0,
+                       sVar1);
             return;
           }
-          if (uVar3 == 0) {
+          if (uVar2 == 0) {
             return;
           }
           do {
-            if (this->m_damageParts[uVar10].m_subParts[uVar11].m_subPartName == sVar4) {
+            if (this->m_damageParts[uVar9].m_subParts[uVar10].m_subPartName == sVar3) {
               DamageParts::ApplyDamage
-                        (this,(gentity_s *)0x0,(gentity_s *)0x0,&local_58,&(pgVar5->r).currentOrigin
-                         ,iVar1,0,2,&NULL_WEAPON,false,
-                         this->m_damageParts[uVar10].m_subParts[uVar11].m_hitLoc,0,
-                         this->m_damageParts[uVar10].m_subParts[uVar11].m_damageTag);
+                        (this,(gentity_s *)0x0,(gentity_s *)0x0,&local_58,&(pgVar4->r).currentOrigin
+                         ,damage,0,2,&NULL_WEAPON,false,
+                         this->m_damageParts[uVar9].m_subParts[uVar10].m_hitLoc,0,
+                         this->m_damageParts[uVar9].m_subParts[uVar10].m_damageTag);
             }
-            uVar3 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar3;
-          } while (uVar3 < this->m_damageParts[uVar10].m_subPartCount);
+            uVar2 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar2;
+          } while (uVar2 < this->m_damageParts[uVar9].m_subPartCount);
           return;
         }
-        uVar3 = (uint)uVar10 + 1;
-        uVar10 = (ulonglong)uVar3;
-        pDVar9 = (DamageParts *)piVar8;
-      } while (uVar3 < this->m_damagePartsCount);
+        uVar2 = (uint)uVar9 + 1;
+        uVar9 = (ulonglong)uVar2;
+        pDVar8 = (DamageParts *)piVar7;
+      } while (uVar2 < this->m_damagePartsCount);
     }
   }
   return;
@@ -1657,69 +1668,69 @@ void __cdecl Scr_DamageDamagePart(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl Scr_DestroyDamagePart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_DestroyDamagePart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_string_t sVar1;
-  gentity_s *pgVar2;
-  char *pcVar3;
-  sentient_s *psVar4;
+  scr_string_t tagName;
+  gentity_s *pgVar1;
+  char *pcVar2;
+  sentient_s *psVar3;
   DamageParts *this;
-  int *piVar5;
-  DamageParts *pDVar6;
-  uint uVar7;
+  int *piVar4;
+  DamageParts *pDVar5;
+  uint uVar6;
   undefined1 auStackY_b8 [32];
   vec3_t local_38;
   ulonglong local_28;
-  ulonglong uVar8;
+  ulonglong uVar7;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2801,param_1,"DestroyDamagePart: invalid entity!");
+  pgVar1 = GetEntity(entref);
+  if (pgVar1 == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_2801,scrContext,"DestroyDamagePart: invalid entity!");
   }
-  psVar4 = pgVar2->sentient;
-  if (psVar4 == (sentient_s *)0x0) {
-    pcVar3 = va(
+  psVar3 = pgVar1->sentient;
+  if (psVar3 == (sentient_s *)0x0) {
+    pcVar2 = va(
                "DestroyDamagePart: entity %d is not a sentient.  Currently only supporting sentients."
                );
-    Scr_Error(COM_ERR_2802,param_1,pcVar3);
-    psVar4 = pgVar2->sentient;
+    Scr_Error(COM_ERR_2802,scrContext,pcVar2);
+    psVar3 = pgVar1->sentient;
   }
-  if (psVar4->iDamageParts != -1) {
-    sVar1 = Scr_GetConstString(param_1,0);
-    if (sVar1 == 0) {
-      pcVar3 = va(
+  if (psVar3->iDamageParts != -1) {
+    tagName = Scr_GetConstString(scrContext,0);
+    if (tagName == 0) {
+      pcVar2 = va(
                  "DestroyDamagePart: invalid part name for damage part for ent %d.  Must be non-null."
                  );
-      Scr_Error(COM_ERR_2803,param_1,pcVar3);
+      Scr_Error(COM_ERR_2803,scrContext,pcVar2);
     }
-    this = DamageParts_Get(pgVar2->sentient->iDamageParts);
+    this = DamageParts_Get(pgVar1->sentient->iDamageParts);
     if (this == (DamageParts *)0x0) {
-      pcVar3 = va("DestroyDamagePart: Unable to find damage parts for ent %d.");
-      Scr_Error(COM_ERR_2804,param_1,pcVar3);
+      pcVar2 = va("DestroyDamagePart: Unable to find damage parts for ent %d.");
+      Scr_Error(COM_ERR_2804,scrContext,pcVar2);
     }
-    AngleVectors(&(pgVar2->r).currentAngles,&local_38,(vec3_t *)0x0,(vec3_t *)0x0);
+    AngleVectors(&(pgVar1->r).currentAngles,&local_38,(vec3_t *)0x0,(vec3_t *)0x0);
     local_38.v[0] = -local_38.v[0];
     local_38.v[1] = -local_38.v[1];
-    uVar8 = 0;
+    uVar7 = 0;
     local_38.v[2] = -local_38.v[2];
-    pDVar6 = this;
+    pDVar5 = this;
     if (this->m_damagePartsCount != 0) {
       do {
-        piVar5 = &pDVar6->m_damageParts[0].m_currentPartHealth;
-        if ((pDVar6->m_damageParts[0].m_partName == sVar1) &&
-           ((0 < *piVar5 || (pDVar6->m_damageParts[0].m_maxPartHealth == 0)))) {
+        piVar4 = &pDVar5->m_damageParts[0].m_currentPartHealth;
+        if ((pDVar5->m_damageParts[0].m_partName == tagName) &&
+           ((0 < *piVar4 || (pDVar5->m_damageParts[0].m_maxPartHealth == 0)))) {
           DamageParts::ApplyDamage_Internal
-                    (this,(uint)uVar8,3,(gentity_s *)0x0,(gentity_s *)0x0,&local_38,
-                     &(pgVar2->r).currentOrigin,this->m_damageParts[uVar8].m_currentPartHealth,0,
-                     0x10,&NULL_WEAPON,false,HITLOC_NONE,0,sVar1);
+                    (this,(uint)uVar7,3,(gentity_s *)0x0,(gentity_s *)0x0,&local_38,
+                     &(pgVar1->r).currentOrigin,this->m_damageParts[uVar7].m_currentPartHealth,0,
+                     0x10,&NULL_WEAPON,false,HITLOC_NONE,0,tagName);
           return;
         }
-        uVar7 = (uint)uVar8 + 1;
-        uVar8 = (ulonglong)uVar7;
-        pDVar6 = (DamageParts *)piVar5;
-      } while (uVar7 < this->m_damagePartsCount);
+        uVar6 = (uint)uVar7 + 1;
+        uVar7 = (ulonglong)uVar6;
+        pDVar5 = (DamageParts *)piVar4;
+      } while (uVar6 < this->m_damagePartsCount);
     }
   }
   return;
@@ -1751,54 +1762,54 @@ void __cdecl Scr_DestroyDamagePart(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl Scr_DestroyAllDamageParts(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_DestroyAllDamageParts(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  int iVar1;
-  gentity_s *pgVar2;
-  char *pcVar3;
-  sentient_s *psVar4;
+  int damage;
+  gentity_s *pgVar1;
+  char *pcVar2;
+  sentient_s *psVar3;
   DamageParts *this;
-  uint uVar5;
+  uint uVar4;
   undefined1 auStackY_a8 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2805,param_1,"DestroyAllDamageParts: invalid entity!");
+  pgVar1 = GetEntity(entref);
+  if (pgVar1 == (gentity_s *)0x0) {
+    Scr_Error(COM_ERR_2805,scrContext,"DestroyAllDamageParts: invalid entity!");
   }
-  psVar4 = pgVar2->sentient;
-  if (psVar4 == (sentient_s *)0x0) {
-    pcVar3 = va(
+  psVar3 = pgVar1->sentient;
+  if (psVar3 == (sentient_s *)0x0) {
+    pcVar2 = va(
                "DestroyAllDamageParts: entity %d is not a sentient.  Currently only supporting sentients."
                );
-    Scr_Error(COM_ERR_2806,param_1,pcVar3);
-    psVar4 = pgVar2->sentient;
+    Scr_Error(COM_ERR_2806,scrContext,pcVar2);
+    psVar3 = pgVar1->sentient;
   }
-  if (psVar4->iDamageParts != -1) {
-    this = DamageParts_Get(psVar4->iDamageParts);
+  if (psVar3->iDamageParts != -1) {
+    this = DamageParts_Get(psVar3->iDamageParts);
     if (this == (DamageParts *)0x0) {
-      pcVar3 = va("DestroyDamagePart: Unable to find damage parts for ent %d.");
-      Scr_Error(COM_ERR_2807,param_1,pcVar3);
+      pcVar2 = va("DestroyDamagePart: Unable to find damage parts for ent %d.");
+      Scr_Error(COM_ERR_2807,scrContext,pcVar2);
     }
-    AngleVectors(&(pgVar2->r).currentAngles,&local_38,(vec3_t *)0x0,(vec3_t *)0x0);
+    AngleVectors(&(pgVar1->r).currentAngles,&local_38,(vec3_t *)0x0,(vec3_t *)0x0);
     local_38.v[0] = -local_38.v[0];
     local_38.v[1] = -local_38.v[1];
     local_38.v[2] = -local_38.v[2];
-    uVar5 = 0;
+    uVar4 = 0;
     if (this->m_damagePartsCount != 0) {
       do {
-        iVar1 = this->m_damageParts[uVar5].m_currentPartHealth;
-        if ((0 < iVar1) && (this->m_damageParts[uVar5].m_subPartCount != 0)) {
+        damage = this->m_damageParts[uVar4].m_currentPartHealth;
+        if ((0 < damage) && (this->m_damageParts[uVar4].m_subPartCount != 0)) {
           DamageParts::ApplyDamage
-                    (this,(gentity_s *)0x0,(gentity_s *)0x0,&local_38,&(pgVar2->r).currentOrigin,
-                     iVar1,0,0x10,&NULL_WEAPON,false,HITLOC_NONE,0,
-                     this->m_damageParts[uVar5].m_subParts[0].m_damageTag);
+                    (this,(gentity_s *)0x0,(gentity_s *)0x0,&local_38,&(pgVar1->r).currentOrigin,
+                     damage,0,0x10,&NULL_WEAPON,false,HITLOC_NONE,0,
+                     this->m_damageParts[uVar4].m_subParts[0].m_damageTag);
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < this->m_damagePartsCount);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < this->m_damagePartsCount);
     }
   }
   return;
@@ -1828,7 +1839,7 @@ void __cdecl Scr_DestroyAllDamageParts(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl Scr_GetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_GetDamagePartHealth(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -1840,21 +1851,21 @@ void __cdecl Scr_GetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
   DamageParts *pDVar7;
   SubPart *pSVar8;
   ulonglong uVar9;
-  int iVar10;
-  DamagePart *pDVar11;
-  uint uVar12;
-  ulonglong uVar13;
+  int value;
+  DamagePart *pDVar10;
+  uint uVar11;
+  ulonglong uVar12;
   
-  pgVar4 = GetEntity(param_2);
+  pgVar4 = GetEntity(entref);
   if (pgVar4 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2808,param_1,"GetDamagePartHealth: invalid entity!");
+    Scr_Error(COM_ERR_2808,scrContext,"GetDamagePartHealth: invalid entity!");
   }
   psVar6 = pgVar4->sentient;
   if (psVar6 == (sentient_s *)0x0) {
     pcVar5 = va(
                "GetDamagePartHealth: entity %d is not a sentient.  Currently only supporting sentients."
                );
-    Scr_Error(COM_ERR_2809,param_1,pcVar5);
+    Scr_Error(COM_ERR_2809,scrContext,pcVar5);
     psVar6 = pgVar4->sentient;
   }
   if (psVar6->iDamageParts == -1) {
@@ -1863,28 +1874,28 @@ void __cdecl Scr_GetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
   pDVar7 = DamageParts_Get(psVar6->iDamageParts);
   if (pDVar7 == (DamageParts *)0x0) {
     pcVar5 = va("GetDamagePartHealth: Unable to find damage parts for ent %d.");
-    Scr_Error(COM_ERR_2810,param_1,pcVar5);
+    Scr_Error(COM_ERR_2810,scrContext,pcVar5);
   }
-  sVar1 = Scr_GetConstString(param_1,0);
+  sVar1 = Scr_GetConstString(scrContext,0);
   if (sVar1 == 0) {
     pcVar5 = va("GetDamagePartHealth: invalid part name specified.  must be non null.");
-    Scr_Error(COM_ERR_2811,param_1,pcVar5);
+    Scr_Error(COM_ERR_2811,scrContext,pcVar5);
   }
-  uVar13 = 0;
+  uVar12 = 0;
   sVar3 = 0;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (1 < uVar2) {
-    sVar3 = Scr_GetConstString(param_1,1);
+    sVar3 = Scr_GetConstString(scrContext,1);
   }
   if (pDVar7->m_damagePartsCount == 0) {
     return;
   }
-  pDVar11 = pDVar7->m_damageParts;
-  uVar9 = uVar13;
+  pDVar10 = pDVar7->m_damageParts;
+  uVar9 = uVar12;
   do {
-    if (pDVar11->m_partName == sVar1) {
+    if (pDVar10->m_partName == sVar1) {
       if (sVar3 == 0) {
-        iVar10 = pDVar7->m_damageParts[uVar9].m_currentPartHealth;
+        value = pDVar7->m_damageParts[uVar9].m_currentPartHealth;
       }
       else {
         uVar2 = pDVar7->m_damageParts[uVar9].m_subPartCount;
@@ -1893,21 +1904,21 @@ void __cdecl Scr_GetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
         }
         pSVar8 = pDVar7->m_damageParts[uVar9].m_subParts;
         while (pSVar8->m_subPartName != sVar3) {
-          uVar12 = (int)uVar13 + 1;
-          uVar13 = (ulonglong)uVar12;
+          uVar11 = (int)uVar12 + 1;
+          uVar12 = (ulonglong)uVar11;
           pSVar8 = pSVar8 + 1;
-          if (uVar2 <= uVar12) {
+          if (uVar2 <= uVar11) {
             return;
           }
         }
-        iVar10 = pDVar7->m_damageParts[uVar9].m_subParts[uVar13].m_currentHealth;
+        value = pDVar7->m_damageParts[uVar9].m_subParts[uVar12].m_currentHealth;
       }
-      Scr_AddInt(param_1,iVar10);
+      Scr_AddInt(scrContext,value);
       return;
     }
     uVar2 = (int)uVar9 + 1;
     uVar9 = (ulonglong)uVar2;
-    pDVar11 = pDVar11 + 1;
+    pDVar10 = pDVar10 + 1;
   } while (uVar2 < pDVar7->m_damagePartsCount);
   return;
 }
@@ -1936,7 +1947,7 @@ void __cdecl Scr_GetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl Scr_SetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_SetDamagePartHealth(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
@@ -1955,16 +1966,16 @@ void __cdecl Scr_SetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
   uint uVar14;
   float fVar15;
   
-  pgVar7 = GetEntity(param_2);
+  pgVar7 = GetEntity(entref);
   if (pgVar7 == (gentity_s *)0x0) {
-    Scr_Error(COM_ERR_2812,param_1,"SetDamagePartHealth: invalid entity!");
+    Scr_Error(COM_ERR_2812,scrContext,"SetDamagePartHealth: invalid entity!");
   }
   psVar9 = pgVar7->sentient;
   if (psVar9 == (sentient_s *)0x0) {
     pcVar8 = va(
                "SetDamagePartHealth: entity %d is not a sentient.  Currently only supporting sentients."
                );
-    Scr_Error(COM_ERR_2813,param_1,pcVar8);
+    Scr_Error(COM_ERR_2813,scrContext,pcVar8);
     psVar9 = pgVar7->sentient;
   }
   if (psVar9->iDamageParts == -1) {
@@ -1973,38 +1984,38 @@ void __cdecl Scr_SetDamagePartHealth(scrContext_t *param_1,scr_entref_t param_2)
   pDVar10 = DamageParts_Get(psVar9->iDamageParts);
   if (pDVar10 == (DamageParts *)0x0) {
     pcVar8 = va("SetDamagePartHealth: Unable to find damage parts for ent %d.");
-    Scr_Error(COM_ERR_2814,param_1,pcVar8);
+    Scr_Error(COM_ERR_2814,scrContext,pcVar8);
   }
   uVar14 = 1;
-  sVar2 = Scr_GetConstString(param_1,0);
+  sVar2 = Scr_GetConstString(scrContext,0);
   if (sVar2 == 0) {
     pcVar8 = va("SetDamagePartHealth: invalid part name specified.  must be non null.");
-    Scr_Error(COM_ERR_2815,param_1,pcVar8);
+    Scr_Error(COM_ERR_2815,scrContext,pcVar8);
   }
   uVar13 = 0;
   sVar4 = 0;
   iVar5 = 9999;
-  uVar3 = Scr_GetNumParam(param_1);
-  if ((1 < uVar3) && (VVar1 = Scr_GetType(param_1,1), VVar1 == VAR_STRING)) {
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((1 < uVar3) && (VVar1 = Scr_GetType(scrContext,1), VVar1 == VAR_STRING)) {
     uVar14 = 2;
-    sVar4 = Scr_GetConstString(param_1,1);
+    sVar4 = Scr_GetConstString(scrContext,1);
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar14 < uVar3) {
-    VVar1 = Scr_GetType(param_1,uVar14);
+    VVar1 = Scr_GetType(scrContext,uVar14);
     if (VVar1 == VAR_INTEGER) {
-      iVar5 = Scr_GetInt(param_1,uVar14);
+      iVar5 = Scr_GetInt(scrContext,uVar14);
     }
     else {
       if (VVar1 != VAR_END_REF) goto LAB_140cc559b;
-      fVar15 = Scr_GetFloat(param_1,uVar14);
+      fVar15 = Scr_GetFloat(scrContext,uVar14);
       iVar5 = (int)fVar15;
     }
     if (iVar5 < 1) {
       pcVar8 = va(
                  "SetDamagePartHealth: cannot set health to <= 0 with this function.  Use DamageDamagePart instead."
                  );
-      Scr_Error(COM_ERR_2816,param_1,pcVar8);
+      Scr_Error(COM_ERR_2816,scrContext,pcVar8);
     }
   }
 LAB_140cc559b:

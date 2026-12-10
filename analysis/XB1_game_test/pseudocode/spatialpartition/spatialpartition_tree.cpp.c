@@ -7,8 +7,8 @@
 
 bool __cdecl
 SpatialPartition_Tree_Internal::QueryIterate<<lambda_a71fca8405739fbd5429819304a43f8d>_>
-          (SpatialPartition_Tree_Iterator *param_1,<lambda_a71fca8405739fbd5429819304a43f8d> param_2
-          )
+          (SpatialPartition_Tree_Iterator *iterator,
+          <lambda_a71fca8405739fbd5429819304a43f8d> Intersect)
 
 {
   byte bVar1;
@@ -21,37 +21,37 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_a71fca8405739fbd5429819304a
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
-  local_res10 = param_2.data;
-  if (param_1->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
-    if (param_1->m_currentNode->containsLeaves == 0) {
+  local_res10 = Intersect.data;
+  if (iterator->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
+    if (iterator->m_currentNode->containsLeaves == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x18,ASSERT_TYPE_ASSERT,"(iterator.m_currentNode->containsLeaves)","%s");
     }
-    if (param_1->m_currentNode->childCount <= param_1->m_leafIndex) {
+    if (iterator->m_currentNode->childCount <= iterator->m_leafIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x19,ASSERT_TYPE_ASSERT,
                          "(iterator.m_leafIndex < iterator.m_currentNode->childCount)","%s");
     }
-    param_1->m_leafIndex = param_1->m_leafIndex + 1;
-    if (param_1->m_leafIndex < param_1->m_currentNode->childCount) {
+    iterator->m_leafIndex = iterator->m_leafIndex + 1;
+    if (iterator->m_leafIndex < iterator->m_currentNode->childCount) {
       return true;
     }
-    param_1->m_leafIndex = 0;
-    param_1->m_currentNode = (SpatialPartition_TreeNode *)0x0;
+    iterator->m_leafIndex = 0;
+    iterator->m_currentNode = (SpatialPartition_TreeNode *)0x0;
   }
   pSVar2 = (SpatialPartition_TreeNode *)0x0;
-  uVar3 = param_1->m_stackDepth;
+  uVar3 = iterator->m_stackDepth;
   if (uVar3 != 0) {
     do {
-      param_1->m_stackDepth = uVar3 - 1;
-      pSVar2 = param_1->m_stack[uVar3 - 1];
+      iterator->m_stackDepth = uVar3 - 1;
+      pSVar2 = iterator->m_stack[uVar3 - 1];
       bVar1 = pSVar2->childCount;
       if (pSVar2->containsLeaves != 0) {
         if (bVar1 != 0) {
-          param_1->m_currentNode = pSVar2;
-          param_1->m_leafIndex = 0;
+          iterator->m_currentNode = pSVar2;
+          iterator->m_leafIndex = 0;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -70,27 +70,27 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_a71fca8405739fbd5429819304a
                                  ,0x44,ASSERT_TYPE_SANITY,
                                  "( childIndex < tree->childCount && !tree->containsLeaves )","%s");
             }
-            if (0x1ff < param_1->m_stackDepth) {
+            if (0x1ff < iterator->m_stackDepth) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                                  ,0x3a,ASSERT_TYPE_ASSERT,
                                  "( iterator.m_stackDepth < SpatialPartition_Tree_Iterator::MAX_STACK_DEPTH )"
                                  ,"Overflow traversing spatial tree, reached MAX_STACK_DEPTH");
             }
-            param_1->m_stack[param_1->m_stackDepth] =
+            iterator->m_stack[iterator->m_stackDepth] =
                  (SpatialPartition_TreeNode *)
                  (pSVar2->childOffsets32 +
                  ((ulonglong)
                   *(uint *)((longlong)puVar4 + (longlong)pSVar2 + (4 - (longlong)local_80)) - 1));
-            param_1->m_stackDepth = param_1->m_stackDepth + 1;
+            iterator->m_stackDepth = iterator->m_stackDepth + 1;
           }
           uVar3 = uVar3 + 1;
           puVar4 = puVar4 + 1;
         } while (uVar3 < bVar1);
       }
-      uVar3 = param_1->m_stackDepth;
+      uVar3 = iterator->m_stackDepth;
     } while (uVar3 != 0);
-    pSVar2 = param_1->m_currentNode;
+    pSVar2 = iterator->m_currentNode;
   }
   if (pSVar2 != (SpatialPartition_TreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -109,8 +109,8 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_a71fca8405739fbd5429819304a
 
 bool __cdecl
 SpatialPartition_Tree_Internal::QueryIterate<<lambda_e710993fadbef1a791f02ee9cd8124ec>_>
-          (SpatialPartition_Tree_Iterator *param_1,
-          <lambda_e710993fadbef1a791f02ee9cd8124ec> *param_2)
+          (SpatialPartition_Tree_Iterator *iterator,
+          <lambda_e710993fadbef1a791f02ee9cd8124ec> *Intersect)
 
 {
   byte bVar1;
@@ -122,43 +122,43 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_e710993fadbef1a791f02ee9cd8
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
-    if (param_1->m_currentNode->containsLeaves == 0) {
+  if (iterator->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
+    if (iterator->m_currentNode->containsLeaves == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x18,ASSERT_TYPE_ASSERT,"(iterator.m_currentNode->containsLeaves)","%s");
     }
-    if (param_1->m_currentNode->childCount <= param_1->m_leafIndex) {
+    if (iterator->m_currentNode->childCount <= iterator->m_leafIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x19,ASSERT_TYPE_ASSERT,
                          "(iterator.m_leafIndex < iterator.m_currentNode->childCount)","%s");
     }
-    param_1->m_leafIndex = param_1->m_leafIndex + 1;
-    if (param_1->m_leafIndex < param_1->m_currentNode->childCount) {
+    iterator->m_leafIndex = iterator->m_leafIndex + 1;
+    if (iterator->m_leafIndex < iterator->m_currentNode->childCount) {
       return true;
     }
-    param_1->m_leafIndex = 0;
-    param_1->m_currentNode = (SpatialPartition_TreeNode *)0x0;
+    iterator->m_leafIndex = 0;
+    iterator->m_currentNode = (SpatialPartition_TreeNode *)0x0;
   }
   pSVar2 = (SpatialPartition_TreeNode *)0x0;
-  uVar3 = param_1->m_stackDepth;
+  uVar3 = iterator->m_stackDepth;
   if (uVar3 != 0) {
     do {
-      param_1->m_stackDepth = uVar3 - 1;
-      pSVar2 = param_1->m_stack[uVar3 - 1];
+      iterator->m_stackDepth = uVar3 - 1;
+      pSVar2 = iterator->m_stack[uVar3 - 1];
       bVar1 = pSVar2->childCount;
       if (pSVar2->containsLeaves != 0) {
         if (bVar1 != 0) {
-          param_1->m_currentNode = pSVar2;
-          param_1->m_leafIndex = 0;
+          iterator->m_currentNode = pSVar2;
+          iterator->m_leafIndex = 0;
           return true;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                            ,0x2d,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
       }
-      <lambda_e710993fadbef1a791f02ee9cd8124ec>::operator()(param_2,pSVar2,&local_60);
+      <lambda_e710993fadbef1a791f02ee9cd8124ec>::operator()(Intersect,pSVar2,&local_60);
       uVar3 = 0;
       if (bVar1 != 0) {
         puVar4 = local_60;
@@ -170,27 +170,27 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_e710993fadbef1a791f02ee9cd8
                                  ,0x44,ASSERT_TYPE_SANITY,
                                  "( childIndex < tree->childCount && !tree->containsLeaves )","%s");
             }
-            if (0x1ff < param_1->m_stackDepth) {
+            if (0x1ff < iterator->m_stackDepth) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                                  ,0x3a,ASSERT_TYPE_ASSERT,
                                  "( iterator.m_stackDepth < SpatialPartition_Tree_Iterator::MAX_STACK_DEPTH )"
                                  ,"Overflow traversing spatial tree, reached MAX_STACK_DEPTH");
             }
-            param_1->m_stack[param_1->m_stackDepth] =
+            iterator->m_stack[iterator->m_stackDepth] =
                  (SpatialPartition_TreeNode *)
                  (pSVar2->childOffsets32 +
                  ((ulonglong)
                   *(uint *)((longlong)puVar4 + (longlong)pSVar2 + (4 - (longlong)local_60)) - 1));
-            param_1->m_stackDepth = param_1->m_stackDepth + 1;
+            iterator->m_stackDepth = iterator->m_stackDepth + 1;
           }
           uVar3 = uVar3 + 1;
           puVar4 = puVar4 + 1;
         } while (uVar3 < bVar1);
       }
-      uVar3 = param_1->m_stackDepth;
+      uVar3 = iterator->m_stackDepth;
     } while (uVar3 != 0);
-    pSVar2 = param_1->m_currentNode;
+    pSVar2 = iterator->m_currentNode;
   }
   if (pSVar2 != (SpatialPartition_TreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -209,8 +209,8 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_e710993fadbef1a791f02ee9cd8
 
 bool __cdecl
 SpatialPartition_Tree_Internal::QueryIterate<<lambda_e9a7a47b0a0ff84d4cb18ca88c16863c>_>
-          (SpatialPartition_Tree_Iterator *param_1,
-          <lambda_e9a7a47b0a0ff84d4cb18ca88c16863c> *param_2)
+          (SpatialPartition_Tree_Iterator *iterator,
+          <lambda_e9a7a47b0a0ff84d4cb18ca88c16863c> *Intersect)
 
 {
   byte bVar1;
@@ -222,43 +222,43 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_e9a7a47b0a0ff84d4cb18ca88c1
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
-    if (param_1->m_currentNode->containsLeaves == 0) {
+  if (iterator->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
+    if (iterator->m_currentNode->containsLeaves == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x18,ASSERT_TYPE_ASSERT,"(iterator.m_currentNode->containsLeaves)","%s");
     }
-    if (param_1->m_currentNode->childCount <= param_1->m_leafIndex) {
+    if (iterator->m_currentNode->childCount <= iterator->m_leafIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x19,ASSERT_TYPE_ASSERT,
                          "(iterator.m_leafIndex < iterator.m_currentNode->childCount)","%s");
     }
-    param_1->m_leafIndex = param_1->m_leafIndex + 1;
-    if (param_1->m_leafIndex < param_1->m_currentNode->childCount) {
+    iterator->m_leafIndex = iterator->m_leafIndex + 1;
+    if (iterator->m_leafIndex < iterator->m_currentNode->childCount) {
       return true;
     }
-    param_1->m_leafIndex = 0;
-    param_1->m_currentNode = (SpatialPartition_TreeNode *)0x0;
+    iterator->m_leafIndex = 0;
+    iterator->m_currentNode = (SpatialPartition_TreeNode *)0x0;
   }
   pSVar2 = (SpatialPartition_TreeNode *)0x0;
-  uVar3 = param_1->m_stackDepth;
+  uVar3 = iterator->m_stackDepth;
   if (uVar3 != 0) {
     do {
-      param_1->m_stackDepth = uVar3 - 1;
-      pSVar2 = param_1->m_stack[uVar3 - 1];
+      iterator->m_stackDepth = uVar3 - 1;
+      pSVar2 = iterator->m_stack[uVar3 - 1];
       bVar1 = pSVar2->childCount;
       if (pSVar2->containsLeaves != 0) {
         if (bVar1 != 0) {
-          param_1->m_currentNode = pSVar2;
-          param_1->m_leafIndex = 0;
+          iterator->m_currentNode = pSVar2;
+          iterator->m_leafIndex = 0;
           return true;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                            ,0x2d,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
       }
-      <lambda_e9a7a47b0a0ff84d4cb18ca88c16863c>::operator()(param_2,pSVar2,&local_60);
+      <lambda_e9a7a47b0a0ff84d4cb18ca88c16863c>::operator()(Intersect,pSVar2,&local_60);
       uVar3 = 0;
       if (bVar1 != 0) {
         puVar4 = local_60;
@@ -270,27 +270,27 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_e9a7a47b0a0ff84d4cb18ca88c1
                                  ,0x44,ASSERT_TYPE_SANITY,
                                  "( childIndex < tree->childCount && !tree->containsLeaves )","%s");
             }
-            if (0x1ff < param_1->m_stackDepth) {
+            if (0x1ff < iterator->m_stackDepth) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                                  ,0x3a,ASSERT_TYPE_ASSERT,
                                  "( iterator.m_stackDepth < SpatialPartition_Tree_Iterator::MAX_STACK_DEPTH )"
                                  ,"Overflow traversing spatial tree, reached MAX_STACK_DEPTH");
             }
-            param_1->m_stack[param_1->m_stackDepth] =
+            iterator->m_stack[iterator->m_stackDepth] =
                  (SpatialPartition_TreeNode *)
                  (pSVar2->childOffsets32 +
                  ((ulonglong)
                   *(uint *)((longlong)puVar4 + (longlong)pSVar2 + (4 - (longlong)local_60)) - 1));
-            param_1->m_stackDepth = param_1->m_stackDepth + 1;
+            iterator->m_stackDepth = iterator->m_stackDepth + 1;
           }
           uVar3 = uVar3 + 1;
           puVar4 = puVar4 + 1;
         } while (uVar3 < bVar1);
       }
-      uVar3 = param_1->m_stackDepth;
+      uVar3 = iterator->m_stackDepth;
     } while (uVar3 != 0);
-    pSVar2 = param_1->m_currentNode;
+    pSVar2 = iterator->m_currentNode;
   }
   if (pSVar2 != (SpatialPartition_TreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -309,8 +309,8 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_e9a7a47b0a0ff84d4cb18ca88c1
 
 bool __cdecl
 SpatialPartition_Tree_Internal::QueryIterate<<lambda_f36b0fa1ea311a7bdcbc0c0af636ac00>_>
-          (SpatialPartition_Tree_Iterator *param_1,
-          <lambda_f36b0fa1ea311a7bdcbc0c0af636ac00> *param_2)
+          (SpatialPartition_Tree_Iterator *iterator,
+          <lambda_f36b0fa1ea311a7bdcbc0c0af636ac00> *Intersect)
 
 {
   byte bVar1;
@@ -322,43 +322,43 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_f36b0fa1ea311a7bdcbc0c0af63
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
-    if (param_1->m_currentNode->containsLeaves == 0) {
+  if (iterator->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
+    if (iterator->m_currentNode->containsLeaves == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x18,ASSERT_TYPE_ASSERT,"(iterator.m_currentNode->containsLeaves)","%s");
     }
-    if (param_1->m_currentNode->childCount <= param_1->m_leafIndex) {
+    if (iterator->m_currentNode->childCount <= iterator->m_leafIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x19,ASSERT_TYPE_ASSERT,
                          "(iterator.m_leafIndex < iterator.m_currentNode->childCount)","%s");
     }
-    param_1->m_leafIndex = param_1->m_leafIndex + 1;
-    if (param_1->m_leafIndex < param_1->m_currentNode->childCount) {
+    iterator->m_leafIndex = iterator->m_leafIndex + 1;
+    if (iterator->m_leafIndex < iterator->m_currentNode->childCount) {
       return true;
     }
-    param_1->m_leafIndex = 0;
-    param_1->m_currentNode = (SpatialPartition_TreeNode *)0x0;
+    iterator->m_leafIndex = 0;
+    iterator->m_currentNode = (SpatialPartition_TreeNode *)0x0;
   }
   pSVar2 = (SpatialPartition_TreeNode *)0x0;
-  uVar3 = param_1->m_stackDepth;
+  uVar3 = iterator->m_stackDepth;
   if (uVar3 != 0) {
     do {
-      param_1->m_stackDepth = uVar3 - 1;
-      pSVar2 = param_1->m_stack[uVar3 - 1];
+      iterator->m_stackDepth = uVar3 - 1;
+      pSVar2 = iterator->m_stack[uVar3 - 1];
       bVar1 = pSVar2->childCount;
       if (pSVar2->containsLeaves != 0) {
         if (bVar1 != 0) {
-          param_1->m_currentNode = pSVar2;
-          param_1->m_leafIndex = 0;
+          iterator->m_currentNode = pSVar2;
+          iterator->m_leafIndex = 0;
           return true;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                            ,0x2d,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
       }
-      <lambda_f36b0fa1ea311a7bdcbc0c0af636ac00>::operator()(param_2,pSVar2,&local_60);
+      <lambda_f36b0fa1ea311a7bdcbc0c0af636ac00>::operator()(Intersect,pSVar2,&local_60);
       uVar3 = 0;
       if (bVar1 != 0) {
         puVar4 = local_60;
@@ -370,27 +370,27 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_f36b0fa1ea311a7bdcbc0c0af63
                                  ,0x44,ASSERT_TYPE_SANITY,
                                  "( childIndex < tree->childCount && !tree->containsLeaves )","%s");
             }
-            if (0x1ff < param_1->m_stackDepth) {
+            if (0x1ff < iterator->m_stackDepth) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                                  ,0x3a,ASSERT_TYPE_ASSERT,
                                  "( iterator.m_stackDepth < SpatialPartition_Tree_Iterator::MAX_STACK_DEPTH )"
                                  ,"Overflow traversing spatial tree, reached MAX_STACK_DEPTH");
             }
-            param_1->m_stack[param_1->m_stackDepth] =
+            iterator->m_stack[iterator->m_stackDepth] =
                  (SpatialPartition_TreeNode *)
                  (pSVar2->childOffsets32 +
                  ((ulonglong)
                   *(uint *)((longlong)puVar4 + (longlong)pSVar2 + (4 - (longlong)local_60)) - 1));
-            param_1->m_stackDepth = param_1->m_stackDepth + 1;
+            iterator->m_stackDepth = iterator->m_stackDepth + 1;
           }
           uVar3 = uVar3 + 1;
           puVar4 = puVar4 + 1;
         } while (uVar3 < bVar1);
       }
-      uVar3 = param_1->m_stackDepth;
+      uVar3 = iterator->m_stackDepth;
     } while (uVar3 != 0);
-    pSVar2 = param_1->m_currentNode;
+    pSVar2 = iterator->m_currentNode;
   }
   if (pSVar2 != (SpatialPartition_TreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -409,8 +409,8 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_f36b0fa1ea311a7bdcbc0c0af63
 
 bool __cdecl
 SpatialPartition_Tree_Internal::QueryIterate<<lambda_fb3f76ad0d0a160bfd733303fbc50197>_>
-          (SpatialPartition_Tree_Iterator *param_1,
-          <lambda_fb3f76ad0d0a160bfd733303fbc50197> *param_2)
+          (SpatialPartition_Tree_Iterator *iterator,
+          <lambda_fb3f76ad0d0a160bfd733303fbc50197> *Intersect)
 
 {
   byte bVar1;
@@ -422,43 +422,43 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_fb3f76ad0d0a160bfd733303fbc
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
-    if (param_1->m_currentNode->containsLeaves == 0) {
+  if (iterator->m_currentNode != (SpatialPartition_TreeNode *)0x0) {
+    if (iterator->m_currentNode->containsLeaves == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x18,ASSERT_TYPE_ASSERT,"(iterator.m_currentNode->containsLeaves)","%s");
     }
-    if (param_1->m_currentNode->childCount <= param_1->m_leafIndex) {
+    if (iterator->m_currentNode->childCount <= iterator->m_leafIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x19,ASSERT_TYPE_ASSERT,
                          "(iterator.m_leafIndex < iterator.m_currentNode->childCount)","%s");
     }
-    param_1->m_leafIndex = param_1->m_leafIndex + 1;
-    if (param_1->m_leafIndex < param_1->m_currentNode->childCount) {
+    iterator->m_leafIndex = iterator->m_leafIndex + 1;
+    if (iterator->m_leafIndex < iterator->m_currentNode->childCount) {
       return true;
     }
-    param_1->m_leafIndex = 0;
-    param_1->m_currentNode = (SpatialPartition_TreeNode *)0x0;
+    iterator->m_leafIndex = 0;
+    iterator->m_currentNode = (SpatialPartition_TreeNode *)0x0;
   }
   pSVar2 = (SpatialPartition_TreeNode *)0x0;
-  uVar3 = param_1->m_stackDepth;
+  uVar3 = iterator->m_stackDepth;
   if (uVar3 != 0) {
     do {
-      param_1->m_stackDepth = uVar3 - 1;
-      pSVar2 = param_1->m_stack[uVar3 - 1];
+      iterator->m_stackDepth = uVar3 - 1;
+      pSVar2 = iterator->m_stack[uVar3 - 1];
       bVar1 = pSVar2->childCount;
       if (pSVar2->containsLeaves != 0) {
         if (bVar1 != 0) {
-          param_1->m_currentNode = pSVar2;
-          param_1->m_leafIndex = 0;
+          iterator->m_currentNode = pSVar2;
+          iterator->m_leafIndex = 0;
           return true;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                            ,0x2d,ASSERT_TYPE_ASSERT,"(childCount > 0)","%s");
       }
-      <lambda_fb3f76ad0d0a160bfd733303fbc50197>::operator()(param_2,pSVar2,&local_60);
+      <lambda_fb3f76ad0d0a160bfd733303fbc50197>::operator()(Intersect,pSVar2,&local_60);
       uVar3 = 0;
       if (bVar1 != 0) {
         puVar4 = local_60;
@@ -470,27 +470,27 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_fb3f76ad0d0a160bfd733303fbc
                                  ,0x44,ASSERT_TYPE_SANITY,
                                  "( childIndex < tree->childCount && !tree->containsLeaves )","%s");
             }
-            if (0x1ff < param_1->m_stackDepth) {
+            if (0x1ff < iterator->m_stackDepth) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                                  ,0x3a,ASSERT_TYPE_ASSERT,
                                  "( iterator.m_stackDepth < SpatialPartition_Tree_Iterator::MAX_STACK_DEPTH )"
                                  ,"Overflow traversing spatial tree, reached MAX_STACK_DEPTH");
             }
-            param_1->m_stack[param_1->m_stackDepth] =
+            iterator->m_stack[iterator->m_stackDepth] =
                  (SpatialPartition_TreeNode *)
                  (pSVar2->childOffsets32 +
                  ((ulonglong)
                   *(uint *)((longlong)puVar4 + (longlong)pSVar2 + (4 - (longlong)local_60)) - 1));
-            param_1->m_stackDepth = param_1->m_stackDepth + 1;
+            iterator->m_stackDepth = iterator->m_stackDepth + 1;
           }
           uVar3 = uVar3 + 1;
           puVar4 = puVar4 + 1;
         } while (uVar3 < bVar1);
       }
-      uVar3 = param_1->m_stackDepth;
+      uVar3 = iterator->m_stackDepth;
     } while (uVar3 != 0);
-    pSVar2 = param_1->m_currentNode;
+    pSVar2 = iterator->m_currentNode;
   }
   if (pSVar2 != (SpatialPartition_TreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -506,7 +506,7 @@ SpatialPartition_Tree_Internal::QueryIterate<<lambda_fb3f76ad0d0a160bfd733303fbc
 
 void __thiscall
 <lambda_e9a7a47b0a0ff84d4cb18ca88c16863c>::operator()
-          (void *this,SpatialPartition_TreeNode *param_1,uint (*param_2) [8])
+          (void *this,SpatialPartition_TreeNode *node,uint (*outIntersects) [8])
 
 {
   float *pfVar1;
@@ -526,48 +526,48 @@ void __thiscall
   undefined1 auVar15 [32];
   undefined1 auVar16 [32];
   
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar7 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar7 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar8 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar8 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar9 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar9 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar10 = ((undefined1 *)param_1)->childCount;
-  if (0x10 < (*(undefined1 *)param_1 & 0xfe)) {
+  uVar10 = ((undefined1 *)node)->childCount;
+  if (0x10 < (*(undefined1 *)node & 0xfe)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0x89,ASSERT_TYPE_ASSERT,
                        "(node.childCount <= SPATIAL_PARTITION_MAX_CHILDREN)","%s");
   }
   pfVar1 = *(float **)((longlong)this + 8);
-  auVar6 = vsubps_avx(*(undefined1 (*) [32])(param_1->childOffsets32 + param_1->childCount),
+  auVar6 = vsubps_avx(*(undefined1 (*) [32])(node->childOffsets32 + node->childCount),
                       **(undefined1 (**) [32])this);
   auVar16._0_4_ = auVar6._0_4_ * *pfVar1;
   auVar16._4_4_ = auVar6._4_4_ * pfVar1[1];
@@ -578,7 +578,7 @@ void __thiscall
   auVar16._24_4_ = auVar6._24_4_ * pfVar1[6];
   auVar16._28_4_ = auVar6._28_4_ * pfVar1[7];
   pfVar2 = *(float **)((longlong)this + 0x18);
-  auVar6 = vsubps_avx(*(undefined1 (*) [32])param_1[param_1->childCount].childOffsets32,
+  auVar6 = vsubps_avx(*(undefined1 (*) [32])node[node->childCount].childOffsets32,
                       **(undefined1 (**) [32])((longlong)this + 0x10));
   auVar15._0_4_ = auVar6._0_4_ * *pfVar2;
   auVar15._4_4_ = auVar6._4_4_ * pfVar2[1];
@@ -590,7 +590,7 @@ void __thiscall
   auVar15._28_4_ = auVar6._28_4_ * pfVar2[7];
   pfVar3 = *(float **)((longlong)this + 0x28);
   auVar6 = vsubps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar7 * 2) + (ulonglong)uVar7),
+                       (node->childOffsets32 + (ulonglong)(uVar7 * 2) + (ulonglong)uVar7),
                       **(undefined1 (**) [32])((longlong)this + 0x20));
   auVar14._0_4_ = auVar6._0_4_ * *pfVar3;
   auVar14._4_4_ = auVar6._4_4_ * pfVar3[1];
@@ -601,7 +601,7 @@ void __thiscall
   auVar14._24_4_ = auVar6._24_4_ * pfVar3[6];
   auVar14._28_4_ = auVar6._28_4_ * pfVar3[7];
   auVar6 = vsubps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar8 * 3) + (ulonglong)uVar8),
+                       (node->childOffsets32 + (ulonglong)(uVar8 * 3) + (ulonglong)uVar8),
                       **(undefined1 (**) [32])this);
   auVar13._0_4_ = auVar6._0_4_ * *pfVar1;
   auVar13._4_4_ = auVar6._4_4_ * pfVar1[1];
@@ -612,7 +612,7 @@ void __thiscall
   auVar13._24_4_ = auVar6._24_4_ * pfVar1[6];
   auVar13._28_4_ = auVar6._28_4_ * pfVar1[7];
   auVar6 = vsubps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 +
+                       (node->childOffsets32 +
                        (ulonglong)(uVar10 * 3) + (ulonglong)(uVar10 * 2) + (ulonglong)uVar10),
                       **(undefined1 (**) [32])((longlong)this + 0x20));
   auVar12._0_4_ = auVar6._0_4_ * *pfVar3;
@@ -623,7 +623,7 @@ void __thiscall
   auVar12._20_4_ = auVar6._20_4_ * pfVar3[5];
   auVar12._24_4_ = auVar6._24_4_ * pfVar3[6];
   auVar12._28_4_ = auVar6._28_4_ * pfVar3[7];
-  auVar6 = vsubps_avx(*(undefined1 (*) [32])(param_1[uVar9].childOffsets32 + uVar9 * 3),
+  auVar6 = vsubps_avx(*(undefined1 (*) [32])(node[uVar9].childOffsets32 + uVar9 * 3),
                       **(undefined1 (**) [32])((longlong)this + 0x10));
   auVar11._0_4_ = auVar6._0_4_ * *pfVar2;
   auVar11._4_4_ = auVar6._4_4_ * pfVar2[1];
@@ -645,7 +645,7 @@ void __thiscall
   auVar6 = vmaxps_avx(auVar11,auVar6);
   auVar6 = vmaxps_avx(auVar6,**(undefined1 (**) [32])((longlong)this + 0x30));
   auVar4 = (uint  [8])vcmpps_avx(auVar5,auVar6,0x1d);
-  *param_2 = auVar4;
+  *outIntersects = auVar4;
   return;
 }
 
@@ -654,7 +654,7 @@ void __thiscall
 
 void __thiscall
 <lambda_f36b0fa1ea311a7bdcbc0c0af636ac00>::operator()
-          (void *this,SpatialPartition_TreeNode *param_1,uint (*param_2) [8])
+          (void *this,SpatialPartition_TreeNode *node,uint (*outIntersects) [8])
 
 {
   float *pfVar1;
@@ -674,48 +674,48 @@ void __thiscall
   undefined1 auVar15 [32];
   undefined1 auVar16 [32];
   
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar7 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar7 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar8 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar8 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar9 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar9 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar10 = ((undefined1 *)param_1)->childCount;
-  if (0x10 < (*(undefined1 *)param_1 & 0xfe)) {
+  uVar10 = ((undefined1 *)node)->childCount;
+  if (0x10 < (*(undefined1 *)node & 0xfe)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0x89,ASSERT_TYPE_ASSERT,
                        "(node.childCount <= SPATIAL_PARTITION_MAX_CHILDREN)","%s");
   }
   pfVar1 = *(float **)((longlong)this + 8);
-  auVar6 = vsubps_avx(*(undefined1 (*) [32])(param_1->childOffsets32 + param_1->childCount),
+  auVar6 = vsubps_avx(*(undefined1 (*) [32])(node->childOffsets32 + node->childCount),
                       **(undefined1 (**) [32])this);
   auVar16._0_4_ = auVar6._0_4_ * *pfVar1;
   auVar16._4_4_ = auVar6._4_4_ * pfVar1[1];
@@ -726,7 +726,7 @@ void __thiscall
   auVar16._24_4_ = auVar6._24_4_ * pfVar1[6];
   auVar16._28_4_ = auVar6._28_4_ * pfVar1[7];
   pfVar2 = *(float **)((longlong)this + 0x18);
-  auVar6 = vsubps_avx(*(undefined1 (*) [32])param_1[param_1->childCount].childOffsets32,
+  auVar6 = vsubps_avx(*(undefined1 (*) [32])node[node->childCount].childOffsets32,
                       **(undefined1 (**) [32])((longlong)this + 0x10));
   auVar15._0_4_ = auVar6._0_4_ * *pfVar2;
   auVar15._4_4_ = auVar6._4_4_ * pfVar2[1];
@@ -738,7 +738,7 @@ void __thiscall
   auVar15._28_4_ = auVar6._28_4_ * pfVar2[7];
   pfVar3 = *(float **)((longlong)this + 0x28);
   auVar6 = vsubps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar7 * 2) + (ulonglong)uVar7),
+                       (node->childOffsets32 + (ulonglong)(uVar7 * 2) + (ulonglong)uVar7),
                       **(undefined1 (**) [32])((longlong)this + 0x20));
   auVar14._0_4_ = auVar6._0_4_ * *pfVar3;
   auVar14._4_4_ = auVar6._4_4_ * pfVar3[1];
@@ -749,7 +749,7 @@ void __thiscall
   auVar14._24_4_ = auVar6._24_4_ * pfVar3[6];
   auVar14._28_4_ = auVar6._28_4_ * pfVar3[7];
   auVar6 = vsubps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar8 * 3) + (ulonglong)uVar8),
+                       (node->childOffsets32 + (ulonglong)(uVar8 * 3) + (ulonglong)uVar8),
                       **(undefined1 (**) [32])this);
   auVar13._0_4_ = auVar6._0_4_ * *pfVar1;
   auVar13._4_4_ = auVar6._4_4_ * pfVar1[1];
@@ -760,7 +760,7 @@ void __thiscall
   auVar13._24_4_ = auVar6._24_4_ * pfVar1[6];
   auVar13._28_4_ = auVar6._28_4_ * pfVar1[7];
   auVar6 = vsubps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 +
+                       (node->childOffsets32 +
                        (ulonglong)(uVar10 * 3) + (ulonglong)(uVar10 * 2) + (ulonglong)uVar10),
                       **(undefined1 (**) [32])((longlong)this + 0x20));
   auVar12._0_4_ = auVar6._0_4_ * *pfVar3;
@@ -771,7 +771,7 @@ void __thiscall
   auVar12._20_4_ = auVar6._20_4_ * pfVar3[5];
   auVar12._24_4_ = auVar6._24_4_ * pfVar3[6];
   auVar12._28_4_ = auVar6._28_4_ * pfVar3[7];
-  auVar6 = vsubps_avx(*(undefined1 (*) [32])(param_1[uVar9].childOffsets32 + uVar9 * 3),
+  auVar6 = vsubps_avx(*(undefined1 (*) [32])(node[uVar9].childOffsets32 + uVar9 * 3),
                       **(undefined1 (**) [32])((longlong)this + 0x10));
   auVar11._0_4_ = auVar6._0_4_ * *pfVar2;
   auVar11._4_4_ = auVar6._4_4_ * pfVar2[1];
@@ -794,7 +794,7 @@ void __thiscall
   auVar6 = vmaxps_avx(auVar11,auVar6);
   auVar6 = vmaxps_avx(auVar6,**(undefined1 (**) [32])((longlong)this + 0x30));
   auVar4 = (uint  [8])vcmpps_avx(auVar5,auVar6,0x1d);
-  *param_2 = auVar4;
+  *outIntersects = auVar4;
   return;
 }
 
@@ -803,7 +803,7 @@ void __thiscall
 
 void __thiscall
 <lambda_fb3f76ad0d0a160bfd733303fbc50197>::operator()
-          (void *this,SpatialPartition_TreeNode *param_1,uint (*param_2) [8])
+          (void *this,SpatialPartition_TreeNode *node,uint (*outIntersects) [8])
 
 {
   undefined1 auVar1 [32];
@@ -817,81 +817,81 @@ void __thiscall
   uint uVar9;
   uint uVar10;
   
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar7 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar7 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar8 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar8 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar9 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar9 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar10 = ((undefined1 *)param_1)->childCount;
-  if (0x10 < (*(undefined1 *)param_1 & 0xfe)) {
+  uVar10 = ((undefined1 *)node)->childCount;
+  if (0x10 < (*(undefined1 *)node & 0xfe)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0xcb,ASSERT_TYPE_ASSERT,
                        "(node.childCount <= SPATIAL_PARTITION_MAX_CHILDREN)","%s");
   }
-  auVar1 = vcmpps_avx(*(undefined1 (*) [32])(param_1[uVar9].childOffsets32 + uVar9 * 3),
+  auVar1 = vcmpps_avx(*(undefined1 (*) [32])(node[uVar9].childOffsets32 + uVar9 * 3),
                       **(undefined1 (**) [32])((longlong)this + 8),0x1d);
-  auVar2 = vcmpps_avx(*(undefined1 (*) [32])param_1[param_1->childCount].childOffsets32,
+  auVar2 = vcmpps_avx(*(undefined1 (*) [32])node[node->childCount].childOffsets32,
                       **(undefined1 (**) [32])((longlong)this + 0x20),0x12);
-  auVar3 = vcmpps_avx(*(undefined1 (*) [32])(param_1->childOffsets32 + param_1->childCount),
+  auVar3 = vcmpps_avx(*(undefined1 (*) [32])(node->childOffsets32 + node->childCount),
                       **(undefined1 (**) [32])((longlong)this + 0x18),0x12);
   auVar4 = vcmpps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar8 * 3) + (ulonglong)uVar8),
+                       (node->childOffsets32 + (ulonglong)(uVar8 * 3) + (ulonglong)uVar8),
                       **(undefined1 (**) [32])this,0x1d);
   auVar5 = vcmpps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 +
+                       (node->childOffsets32 +
                        (ulonglong)(uVar10 * 3) + (ulonglong)(uVar10 * 2) + (ulonglong)uVar10),
                       **(undefined1 (**) [32])((longlong)this + 0x10),0x1d);
   auVar6 = vcmpps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar7 * 2) + (ulonglong)uVar7),
+                       (node->childOffsets32 + (ulonglong)(uVar7 * 2) + (ulonglong)uVar7),
                       **(undefined1 (**) [32])((longlong)this + 0x28),0x12);
-  (*param_2)[0] =
+  (*outIntersects)[0] =
        auVar1._0_4_ & auVar2._0_4_ & auVar3._0_4_ & auVar4._0_4_ & auVar5._0_4_ & auVar6._0_4_;
-  (*param_2)[1] =
+  (*outIntersects)[1] =
        auVar1._4_4_ & auVar2._4_4_ & auVar3._4_4_ & auVar4._4_4_ & auVar5._4_4_ & auVar6._4_4_;
-  (*param_2)[2] =
+  (*outIntersects)[2] =
        auVar1._8_4_ & auVar2._8_4_ & auVar3._8_4_ & auVar4._8_4_ & auVar5._8_4_ & auVar6._8_4_;
-  (*param_2)[3] =
+  (*outIntersects)[3] =
        auVar1._12_4_ & auVar2._12_4_ & auVar3._12_4_ & auVar4._12_4_ & auVar5._12_4_ & auVar6._12_4_
   ;
-  (*param_2)[4] =
+  (*outIntersects)[4] =
        auVar1._16_4_ & auVar2._16_4_ & auVar3._16_4_ & auVar4._16_4_ & auVar5._16_4_ & auVar6._16_4_
   ;
-  (*param_2)[5] =
+  (*outIntersects)[5] =
        auVar1._20_4_ & auVar2._20_4_ & auVar3._20_4_ & auVar4._20_4_ & auVar5._20_4_ & auVar6._20_4_
   ;
-  (*param_2)[6] =
+  (*outIntersects)[6] =
        auVar1._24_4_ & auVar2._24_4_ & auVar3._24_4_ & auVar4._24_4_ & auVar5._24_4_ & auVar6._24_4_
   ;
-  (*param_2)[7] =
+  (*outIntersects)[7] =
        auVar1._28_4_ & auVar2._28_4_ & auVar3._28_4_ & auVar4._28_4_ & auVar5._28_4_ & auVar6._28_4_
   ;
   return;
@@ -902,7 +902,7 @@ void __thiscall
 
 void __thiscall
 <lambda_e710993fadbef1a791f02ee9cd8124ec>::operator()
-          (void *this,SpatialPartition_TreeNode *param_1,uint (*param_2) [8])
+          (void *this,SpatialPartition_TreeNode *node,uint (*outIntersects) [8])
 
 {
   uint auVar1 [8];
@@ -915,62 +915,61 @@ void __thiscall
   uint uVar8;
   undefined1 auVar9 [32];
   
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  if (param_1->containsLeaves != 0) {
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar5 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar5 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar6 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar6 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar7 = param_1->childCount;
-  if (param_1->containsLeaves != 0) {
+  uVar7 = node->childCount;
+  if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                        ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
   }
-  uVar8 = ((undefined1 *)param_1)->childCount;
-  if (0x10 < (*(undefined1 *)param_1 & 0xfe)) {
+  uVar8 = ((undefined1 *)node)->childCount;
+  if (0x10 < (*(undefined1 *)node & 0xfe)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0xfc,ASSERT_TYPE_ASSERT,
                        "(node.childCount <= SPATIAL_PARTITION_MAX_CHILDREN)","%s");
   }
   auVar2 = vminps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar6 * 3) + (ulonglong)uVar6),
+                       (node->childOffsets32 + (ulonglong)(uVar6 * 3) + (ulonglong)uVar6),
                       **(undefined1 (**) [32])this);
-  auVar2 = vmaxps_avx(*(undefined1 (*) [32])(param_1->childOffsets32 + param_1->childCount),auVar2);
+  auVar2 = vmaxps_avx(*(undefined1 (*) [32])(node->childOffsets32 + node->childCount),auVar2);
   auVar3 = vsubps_avx(auVar2,**(undefined1 (**) [32])this);
-  auVar2 = vminps_avx(*(undefined1 (*) [32])(param_1[uVar7].childOffsets32 + uVar7 * 3),
+  auVar2 = vminps_avx(*(undefined1 (*) [32])(node[uVar7].childOffsets32 + uVar7 * 3),
                       **(undefined1 (**) [32])((longlong)this + 8));
-  auVar2 = vmaxps_avx(*(undefined1 (*) [32])param_1[param_1->childCount].childOffsets32,auVar2);
+  auVar2 = vmaxps_avx(*(undefined1 (*) [32])node[node->childCount].childOffsets32,auVar2);
   auVar4 = vsubps_avx(auVar2,**(undefined1 (**) [32])((longlong)this + 8));
   auVar2 = vminps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 +
+                       (node->childOffsets32 +
                        (ulonglong)(uVar8 * 3) + (ulonglong)(uVar8 * 2) + (ulonglong)uVar8),
                       **(undefined1 (**) [32])((longlong)this + 0x10));
   auVar2 = vmaxps_avx(*(undefined1 (*) [32])
-                       (param_1->childOffsets32 + (ulonglong)(uVar5 * 2) + (ulonglong)uVar5),auVar2)
-  ;
+                       (node->childOffsets32 + (ulonglong)(uVar5 * 2) + (ulonglong)uVar5),auVar2);
   auVar2 = vsubps_avx(auVar2,**(undefined1 (**) [32])((longlong)this + 0x10));
   auVar9._0_4_ = auVar4._0_4_ * auVar4._0_4_ + auVar3._0_4_ * auVar3._0_4_ +
                  auVar2._0_4_ * auVar2._0_4_;
@@ -994,7 +993,7 @@ void __thiscall
        auVar4._28_4_ * auVar4._28_4_ + auVar3._28_4_ * auVar3._28_4_ + auVar2._28_4_ * auVar2._28_4_
   ;
   auVar1 = (uint  [8])vcmpps_avx(**(undefined1 (**) [32])((longlong)this + 0x18),auVar9,0x1d);
-  *param_2 = auVar1;
+  *outIntersects = auVar1;
   return;
 }
 
@@ -1014,7 +1013,7 @@ void __thiscall
 
 void __thiscall
 <lambda_a71fca8405739fbd5429819304a43f8d>::operator()
-          (void *this,SpatialPartition_TreeNode *param_1,uint (*param_2) [8])
+          (void *this,SpatialPartition_TreeNode *node,uint (*outIntersects) [8])
 
 {
   uint *puVar1;
@@ -1060,60 +1059,58 @@ void __thiscall
                            ::__l2::_thread_safe_static_guard_0__);
     }
   }
-  if (0x10 < (*(byte *)param_1 & 0xfe)) {
+  if (0x10 < (*(byte *)node & 0xfe)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0x210,ASSERT_TYPE_ASSERT,
                        "(node.childCount <= SPATIAL_PARTITION_MAX_CHILDREN)","%s");
   }
   uVar22 = 0;
-  bVar9 = *(byte *)param_1;
+  bVar9 = *(byte *)node;
   uVar10 = *(uint *)(**(longlong **)this + 0x100);
   while( true ) {
     uVar23 = (ulonglong)(uVar22 * 4);
-    if (param_1->containsLeaves != 0) {
+    if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                          ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
     }
-    auVar2 = *(undefined1 (*) [16])(param_1->childOffsets32 + param_1->childCount + uVar23);
-    if (param_1->containsLeaves != 0) {
+    auVar2 = *(undefined1 (*) [16])(node->childOffsets32 + node->childCount + uVar23);
+    if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                          ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
     }
     auVar3 = *(undefined1 (*) [16])
-              (param_1->childOffsets32 +
-              uVar23 + ((ulonglong)(byte)*(undefined1 *)param_1 & 0xfffffffffffffffe));
-    if (((undefined1 *)param_1)->containsLeaves != 0) {
+              (node->childOffsets32 +
+              uVar23 + ((ulonglong)(byte)*(undefined1 *)node & 0xfffffffffffffffe));
+    if (((undefined1 *)node)->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                          ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
     }
-    uVar21 = param_1->childCount;
-    auVar4 = *(undefined1 (*) [16])
-              (param_1->childOffsets32 + (ulonglong)uVar21 + uVar21 * 2 + uVar23);
-    if (param_1->containsLeaves != 0) break;
-    uVar21 = param_1->childCount;
-    auVar5 = *(undefined1 (*) [16])
-              (param_1->childOffsets32 + (ulonglong)uVar21 + uVar21 * 3 + uVar23);
-    if (param_1->containsLeaves != 0) {
+    uVar21 = node->childCount;
+    auVar4 = *(undefined1 (*) [16])(node->childOffsets32 + (ulonglong)uVar21 + uVar21 * 2 + uVar23);
+    if (node->containsLeaves != 0) break;
+    uVar21 = node->childCount;
+    auVar5 = *(undefined1 (*) [16])(node->childOffsets32 + (ulonglong)uVar21 + uVar21 * 3 + uVar23);
+    if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                          ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
     }
-    uVar21 = param_1->childCount;
-    auVar6 = *(undefined1 (*) [16])(param_1[uVar21].childOffsets32 + uVar21 * 3 + uVar23);
-    if (param_1->containsLeaves != 0) {
+    uVar21 = node->childCount;
+    auVar6 = *(undefined1 (*) [16])(node[uVar21].childOffsets32 + uVar21 * 3 + uVar23);
+    if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                          ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
     }
-    uVar21 = param_1->childCount;
+    uVar21 = node->childCount;
     auVar16 = vsubps_avx(auVar5,auVar2);
     auVar17 = vsubps_avx(auVar6,auVar3);
     auVar7 = *(undefined1 (*) [16])
-              (param_1->childOffsets32 +
+              (node->childOffsets32 +
               (ulonglong)uVar21 + uVar21 * 2 + uVar23 + (ulonglong)(uVar21 * 3));
     auVar18 = vsubps_avx(auVar7,auVar4);
     uVar21 = _signBitMask;
@@ -1173,7 +1170,7 @@ void __thiscall
       } while (uVar19 != 0);
     }
     uVar22 = uVar22 + 1;
-    puVar1 = *param_2 + uVar23;
+    puVar1 = *outIntersects + uVar23;
     *puVar1 = uVar21;
     puVar1[1] = uVar26;
     puVar1[2] = uVar27;
@@ -1192,8 +1189,8 @@ void __thiscall
 
 void __thiscall
 SpatialPartition_Tree_SegmentIterator::Init
-          (SpatialPartition_Tree_SegmentIterator *this,SpatialPartition_Tree *param_1,
-          vec3_t *param_2,vec3_t *param_3)
+          (SpatialPartition_Tree_SegmentIterator *this,SpatialPartition_Tree *tree,vec3_t *start,
+          vec3_t *end)
 
 {
   float fVar1;
@@ -1204,27 +1201,27 @@ SpatialPartition_Tree_SegmentIterator::Init
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  if (param_1 != (SpatialPartition_Tree *)0x0) {
-    if (param_1->treeSize != 0) {
-      *(uchar **)&this->field_0xe0 = param_1->tree;
+  if (tree != (SpatialPartition_Tree *)0x0) {
+    if (tree->treeSize != 0) {
+      *(uchar **)&this->field_0xe0 = tree->tree;
       *(undefined4 *)&this->field_0xc4 = 1;
     }
     *(undefined8 *)&this->field_0xd8 = 0;
-    *(SpatialPartition_Tree **)&this->field_0xd0 = param_1;
+    *(SpatialPartition_Tree **)&this->field_0xd0 = tree;
     *(undefined4 *)&this->field_0xc8 = 0xffffffff;
     auVar5 = SUB6416(ZEXT464(0x7f7fffff),0);
     auVar7 = auVar5;
-    if (param_3->v[0] - param_2->v[0] != 0.0) {
-      auVar7 = ZEXT416((uint)(1.0 / (param_3->v[0] - param_2->v[0])));
+    if (end->v[0] - start->v[0] != 0.0) {
+      auVar7 = ZEXT416((uint)(1.0 / (end->v[0] - start->v[0])));
     }
     auVar6 = auVar5;
-    if (param_3->v[1] - param_2->v[1] != 0.0) {
-      auVar6 = ZEXT416((uint)(1.0 / (param_3->v[1] - param_2->v[1])));
+    if (end->v[1] - start->v[1] != 0.0) {
+      auVar6 = ZEXT416((uint)(1.0 / (end->v[1] - start->v[1])));
     }
-    if (param_3->v[2] - param_2->v[2] != 0.0) {
-      auVar5 = ZEXT416((uint)(1.0 / (param_3->v[2] - param_2->v[2])));
+    if (end->v[2] - start->v[2] != 0.0) {
+      auVar5 = ZEXT416((uint)(1.0 / (end->v[2] - start->v[2])));
     }
-    fVar1 = param_2->v[0];
+    fVar1 = start->v[0];
     *(float *)this = fVar1;
     *(float *)&this->field_0x4 = fVar1;
     *(float *)&this->field_0x8 = fVar1;
@@ -1233,7 +1230,7 @@ SpatialPartition_Tree_SegmentIterator::Init
     *(float *)&this->field_0x14 = fVar1;
     *(float *)&this->field_0x18 = fVar1;
     *(float *)&this->field_0x1c = fVar1;
-    fVar1 = param_2->v[1];
+    fVar1 = start->v[1];
     *(float *)&this->field_0x20 = fVar1;
     *(float *)&this->field_0x24 = fVar1;
     *(float *)&this->field_0x28 = fVar1;
@@ -1242,7 +1239,7 @@ SpatialPartition_Tree_SegmentIterator::Init
     *(float *)&this->field_0x34 = fVar1;
     *(float *)&this->field_0x38 = fVar1;
     *(float *)&this->field_0x3c = fVar1;
-    fVar1 = param_2->v[2];
+    fVar1 = start->v[2];
     *(float *)&this->field_0x40 = fVar1;
     *(float *)&this->field_0x44 = fVar1;
     *(float *)&this->field_0x48 = fVar1;
@@ -1340,8 +1337,8 @@ SpatialPartition_Tree_SegmentIterator::Advance(SpatialPartition_Tree_SegmentIter
 
 void __thiscall
 SpatialPartition_Tree_RayIterator::Init
-          (SpatialPartition_Tree_RayIterator *this,SpatialPartition_Tree *param_1,vec3_t *param_2,
-          vec3_t *param_3)
+          (SpatialPartition_Tree_RayIterator *this,SpatialPartition_Tree *tree,vec3_t *start,
+          vec3_t *dir)
 
 {
   float fVar1;
@@ -1352,27 +1349,27 @@ SpatialPartition_Tree_RayIterator::Init
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  if (param_1 != (SpatialPartition_Tree *)0x0) {
-    if (param_1->treeSize != 0) {
-      *(uchar **)&this->field_0xe0 = param_1->tree;
+  if (tree != (SpatialPartition_Tree *)0x0) {
+    if (tree->treeSize != 0) {
+      *(uchar **)&this->field_0xe0 = tree->tree;
       *(undefined4 *)&this->field_0xc4 = 1;
     }
     *(undefined8 *)&this->field_0xd8 = 0;
-    *(SpatialPartition_Tree **)&this->field_0xd0 = param_1;
+    *(SpatialPartition_Tree **)&this->field_0xd0 = tree;
     *(undefined4 *)&this->field_0xc8 = 0xffffffff;
     auVar5 = SUB6416(ZEXT464(0x7f7fffff),0);
     auVar7 = auVar5;
-    if (param_3->v[0] != 0.0) {
-      auVar7 = ZEXT416((uint)(1.0 / param_3->v[0]));
+    if (dir->v[0] != 0.0) {
+      auVar7 = ZEXT416((uint)(1.0 / dir->v[0]));
     }
     auVar6 = auVar5;
-    if (param_3->v[1] != 0.0) {
-      auVar6 = ZEXT416((uint)(1.0 / param_3->v[1]));
+    if (dir->v[1] != 0.0) {
+      auVar6 = ZEXT416((uint)(1.0 / dir->v[1]));
     }
-    if (param_3->v[2] != 0.0) {
-      auVar5 = ZEXT416((uint)(1.0 / param_3->v[2]));
+    if (dir->v[2] != 0.0) {
+      auVar5 = ZEXT416((uint)(1.0 / dir->v[2]));
     }
-    fVar1 = param_2->v[0];
+    fVar1 = start->v[0];
     *(float *)this = fVar1;
     *(float *)&this->field_0x4 = fVar1;
     *(float *)&this->field_0x8 = fVar1;
@@ -1381,7 +1378,7 @@ SpatialPartition_Tree_RayIterator::Init
     *(float *)&this->field_0x14 = fVar1;
     *(float *)&this->field_0x18 = fVar1;
     *(float *)&this->field_0x1c = fVar1;
-    fVar1 = param_2->v[1];
+    fVar1 = start->v[1];
     *(float *)&this->field_0x20 = fVar1;
     *(float *)&this->field_0x24 = fVar1;
     *(float *)&this->field_0x28 = fVar1;
@@ -1390,7 +1387,7 @@ SpatialPartition_Tree_RayIterator::Init
     *(float *)&this->field_0x34 = fVar1;
     *(float *)&this->field_0x38 = fVar1;
     *(float *)&this->field_0x3c = fVar1;
-    fVar1 = param_2->v[2];
+    fVar1 = start->v[2];
     *(float *)&this->field_0x40 = fVar1;
     *(float *)&this->field_0x44 = fVar1;
     *(float *)&this->field_0x48 = fVar1;
@@ -1487,7 +1484,7 @@ bool __thiscall SpatialPartition_Tree_RayIterator::Advance(SpatialPartition_Tree
 
 void __thiscall
 SpatialPartition_Tree_AABBIterator::Init
-          (SpatialPartition_Tree_AABBIterator *this,SpatialPartition_Tree *param_1,Bounds *param_2)
+          (SpatialPartition_Tree_AABBIterator *this,SpatialPartition_Tree *tree,Bounds *bounds)
 
 {
   float fVar1;
@@ -1506,22 +1503,22 @@ SpatialPartition_Tree_AABBIterator::Init
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   
-  if (param_1 != (SpatialPartition_Tree *)0x0) {
-    if (param_1->treeSize != 0) {
-      *(uchar **)&this->field_0xe0 = param_1->tree;
+  if (tree != (SpatialPartition_Tree *)0x0) {
+    if (tree->treeSize != 0) {
+      *(uchar **)&this->field_0xe0 = tree->tree;
       *(undefined4 *)&this->field_0xc4 = 1;
     }
     *(undefined8 *)&this->field_0xd8 = 0;
-    *(SpatialPartition_Tree **)&this->field_0xd0 = param_1;
+    *(SpatialPartition_Tree **)&this->field_0xd0 = tree;
     *(undefined4 *)&this->field_0xc8 = 0xffffffff;
-    fVar1 = (param_2->midPoint).v[2];
-    fVar2 = (param_2->halfSize).v[2];
-    fVar3 = (param_2->midPoint).v[0];
-    fVar4 = (param_2->midPoint).v[1];
-    fVar5 = (param_2->halfSize).v[1];
-    fVar6 = (param_2->halfSize).v[0];
-    fVar7 = (param_2->halfSize).v[1];
-    auVar15 = ZEXT416((uint)(fVar3 - (param_2->halfSize).v[0]));
+    fVar1 = (bounds->midPoint).v[2];
+    fVar2 = (bounds->halfSize).v[2];
+    fVar3 = (bounds->midPoint).v[0];
+    fVar4 = (bounds->midPoint).v[1];
+    fVar5 = (bounds->halfSize).v[1];
+    fVar6 = (bounds->halfSize).v[0];
+    fVar7 = (bounds->halfSize).v[1];
+    auVar15 = ZEXT416((uint)(fVar3 - (bounds->halfSize).v[0]));
     auVar15 = vshufps_avx(auVar15,auVar15,0);
     auVar8._16_16_ = auVar15;
     auVar8._0_16_ = auVar15;
@@ -1619,23 +1616,23 @@ SpatialPartition_Tree_AABBIterator::Advance(SpatialPartition_Tree_AABBIterator *
 
 void __thiscall
 SpatialPartition_Tree_SphereIterator::Init
-          (SpatialPartition_Tree_SphereIterator *this,SpatialPartition_Tree *param_1,vec3_t *param_2
-          ,float param_3)
+          (SpatialPartition_Tree_SphereIterator *this,SpatialPartition_Tree *tree,vec3_t *centre,
+          float radius)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [32];
   
-  if (param_1 != (SpatialPartition_Tree *)0x0) {
-    if (param_1->treeSize != 0) {
-      *(uchar **)&this->field_0xe0 = param_1->tree;
+  if (tree != (SpatialPartition_Tree *)0x0) {
+    if (tree->treeSize != 0) {
+      *(uchar **)&this->field_0xe0 = tree->tree;
       *(undefined4 *)&this->field_0xc4 = 1;
     }
     *(undefined8 *)&this->field_0xd8 = 0;
-    *(SpatialPartition_Tree **)&this->field_0xd0 = param_1;
+    *(SpatialPartition_Tree **)&this->field_0xd0 = tree;
     *(undefined4 *)&this->field_0xc8 = 0xffffffff;
-    fVar1 = param_2->v[0];
+    fVar1 = centre->v[0];
     *(float *)this = fVar1;
     *(float *)&this->field_0x4 = fVar1;
     *(float *)&this->field_0x8 = fVar1;
@@ -1644,7 +1641,7 @@ SpatialPartition_Tree_SphereIterator::Init
     *(float *)&this->field_0x14 = fVar1;
     *(float *)&this->field_0x18 = fVar1;
     *(float *)&this->field_0x1c = fVar1;
-    fVar1 = param_2->v[1];
+    fVar1 = centre->v[1];
     *(float *)&this->field_0x20 = fVar1;
     *(float *)&this->field_0x24 = fVar1;
     *(float *)&this->field_0x28 = fVar1;
@@ -1653,8 +1650,8 @@ SpatialPartition_Tree_SphereIterator::Init
     *(float *)&this->field_0x34 = fVar1;
     *(float *)&this->field_0x38 = fVar1;
     *(float *)&this->field_0x3c = fVar1;
-    fVar1 = param_2->v[2];
-    auVar2 = vshufps_avx(ZEXT416((uint)(param_3 * param_3)),ZEXT416((uint)(param_3 * param_3)),0);
+    fVar1 = centre->v[2];
+    auVar2 = vshufps_avx(ZEXT416((uint)(radius * radius)),ZEXT416((uint)(radius * radius)),0);
     auVar3._16_16_ = auVar2;
     auVar3._0_16_ = auVar2;
     *(undefined1 (*) [32])&this->field_0x60 = auVar3;
@@ -1722,8 +1719,8 @@ SpatialPartition_Tree_SphereIterator::Advance(SpatialPartition_Tree_SphereIterat
 
 void __thiscall
 SpatialPartition_Tree_FrustumIterator::Init
-          (SpatialPartition_Tree_FrustumIterator *this,SpatialPartition_Tree *param_1,
-          vec4_t *param_2,uint param_3)
+          (SpatialPartition_Tree_FrustumIterator *this,SpatialPartition_Tree *tree,vec4_t *planes,
+          uint planeCount)
 
 {
   float *pfVar1;
@@ -1733,49 +1730,49 @@ SpatialPartition_Tree_FrustumIterator::Init
   longlong lVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_3;
-  if (0xf < param_3) {
+  uVar6 = (ulonglong)planeCount;
+  if (0xf < planeCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0x2e3,ASSERT_TYPE_ASSERT,
                        "(unsigned)( planeCount ) < (unsigned)( MAX_PLANES )",
                        "planeCount doesn\'t index MAX_PLANES\n\t%i not in [0, %i)");
   }
-  if (param_1 != (SpatialPartition_Tree *)0x0) {
-    if (param_1->treeSize != 0) {
-      *(uchar **)&this->field_0xe0 = param_1->tree;
+  if (tree != (SpatialPartition_Tree *)0x0) {
+    if (tree->treeSize != 0) {
+      *(uchar **)&this->field_0xe0 = tree->tree;
       *(undefined4 *)&this->field_0xc4 = 1;
     }
     *(undefined8 *)&this->field_0xd8 = 0;
-    *(SpatialPartition_Tree **)&this->field_0xd0 = param_1;
+    *(SpatialPartition_Tree **)&this->field_0xd0 = tree;
     *(undefined4 *)&this->field_0xc8 = 0xffffffff;
-    if (param_3 == 0) {
+    if (planeCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x1f5,ASSERT_TYPE_ASSERT,"(planeCount > 0)","%s");
     }
-    if (0x10 < param_3) {
+    if (0x10 < planeCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                          ,0x1f6,ASSERT_TYPE_ASSERT,
                          "(planeCount <= SpatialPartition_Tree_FrustumIterator::MAX_PLANES)","%s");
     }
-    if (param_3 != 0) {
-      lVar5 = 0x10e0 - (longlong)param_2;
+    if (planeCount != 0) {
+      lVar5 = 0x10e0 - (longlong)planes;
       do {
-        fVar2 = param_2->v[1];
-        fVar3 = param_2->v[2];
-        fVar4 = param_2->v[3];
-        pfVar1 = (float *)((longlong)this + lVar5 + (longlong)param_2);
-        *pfVar1 = param_2->v[0] * 1.0;
+        fVar2 = planes->v[1];
+        fVar3 = planes->v[2];
+        fVar4 = planes->v[3];
+        pfVar1 = (float *)((longlong)this + lVar5 + (longlong)planes);
+        *pfVar1 = planes->v[0] * 1.0;
         pfVar1[1] = fVar2 * 1.0;
         pfVar1[2] = fVar3 * 1.0;
         pfVar1[3] = fVar4 * -2.0;
-        param_2 = param_2 + 1;
+        planes = planes + 1;
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    this->m_planeData[0x40] = (float)param_3;
+    this->m_planeData[0x40] = (float)planeCount;
   }
   return;
 }
@@ -1814,9 +1811,10 @@ SpatialPartition_Tree_FrustumIterator::Advance(SpatialPartition_Tree_FrustumIter
 
 void __cdecl
 SpatialPartition_DrawTreeNode
-          (LocalClientNum_t param_1,SpatialPartition_TreeNode *param_2,uint param_3,uint param_4,
-          bool param_5,vec3_t *param_6,_func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *param_7,
-          _func___cdecl_bool_LocalClientNum_t_uint *param_8)
+          (LocalClientNum_t localClientNum,SpatialPartition_TreeNode *node,uint depth,uint maxDepth,
+          bool drawBounds,vec3_t *parentCenter,
+          _func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *leafGetOrigin,
+          _func___cdecl_bool_LocalClientNum_t_uint *leafGetItemValid)
 
 {
   undefined1 uVar1;
@@ -1848,56 +1846,53 @@ SpatialPartition_DrawTreeNode
   local_90 = __security_cookie ^ (ulonglong)auStackY_148;
   local_a0._0_8_ = 0x3f8000003f800000;
   local_a0._8_8_ = 0x3f8000003f800000;
-  if (param_3 < param_4) {
-    if (param_2->containsLeaves == 0) {
-      if (param_2->containsLeaves != 0) {
+  if (depth < maxDepth) {
+    if (node->containsLeaves == 0) {
+      if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                            ,0x2d,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
       }
-      uVar5 = param_2->childCount;
-      if (param_2->containsLeaves != 0) {
+      uVar5 = node->childCount;
+      if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                            ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
       }
-      uVar6 = param_2->childCount;
-      if (param_2->containsLeaves != 0) {
+      uVar6 = node->childCount;
+      if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                            ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
       }
-      uVar11 = param_2->childCount;
-      if (param_2->containsLeaves != 0) {
+      uVar11 = node->childCount;
+      if (node->containsLeaves != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                            ,0x38,ASSERT_TYPE_SANITY,"( axis < 3 && !tree->containsLeaves )","%s");
       }
-      bVar3 = param_2->childCount;
+      bVar3 = node->childCount;
       uVar12 = (uint)bVar3;
       uVar10 = 0;
       local_c8._0_8_ =
-           param_2->childOffsets32 +
+           node->childOffsets32 +
            (ulonglong)(uVar12 * 3) + (ulonglong)(uVar12 * 2) + (ulonglong)uVar12;
       if (bVar3 != 0) {
         fVar16 = 0.5;
         do {
           uVar8 = (ulonglong)uVar10;
-          fVar14 = (float)param_2[uVar11].childOffsets32[uVar11 * 3 + uVar8];
+          fVar14 = (float)node[uVar11].childOffsets32[uVar11 * 3 + uVar8];
           fVar15 = *(float *)(local_c8._0_8_ + uVar8 * 4);
-          local_d8.v[1] =
-               (fVar14 + (float)param_2[param_2->childCount].childOffsets32[uVar8]) * fVar16;
-          fVar13 = (float)param_2->childOffsets32[(ulonglong)(uVar6 * 3) + (ulonglong)uVar6 + uVar8]
-          ;
-          local_d8.v[0] =
-               (fVar13 + (float)param_2->childOffsets32[param_2->childCount + uVar8]) * fVar16;
+          local_d8.v[1] = (fVar14 + (float)node[node->childCount].childOffsets32[uVar8]) * fVar16;
+          fVar13 = (float)node->childOffsets32[(ulonglong)(uVar6 * 3) + (ulonglong)uVar6 + uVar8];
+          local_d8.v[0] = (fVar13 + (float)node->childOffsets32[node->childCount + uVar8]) * fVar16;
           local_d8.v[2] =
-               (fVar15 + (float)param_2->childOffsets32
+               (fVar15 + (float)node->childOffsets32
                                 [(ulonglong)(uVar5 * 2) + (ulonglong)uVar5 + uVar8]) * fVar16;
-          if (param_6 != (vec3_t *)0x0) {
-            CG_DebugLine(param_6,&local_d8,&local_a0,0,0);
+          if (parentCenter != (vec3_t *)0x0) {
+            CG_DebugLine(parentCenter,&local_d8,&local_a0,0,0);
           }
-          if (param_5) {
+          if (drawBounds) {
             local_b8.v[0] = local_d8.v[0];
             local_b8.v[1] = local_d8.v[1];
             local_b8.v[2] = local_d8.v[2];
@@ -1906,40 +1901,40 @@ SpatialPartition_DrawTreeNode
             local_a4 = fVar15;
             CG_DebugBox(&local_d8,(Bounds *)&local_b8._s_1,0.0,&local_a0,0,0);
           }
-          if ((param_2->childCount <= uVar10) || (param_2->containsLeaves != 0)) {
+          if ((node->childCount <= uVar10) || (node->containsLeaves != 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree_db.h"
                                ,0x44,ASSERT_TYPE_SANITY,
                                "( childIndex < tree->childCount && !tree->containsLeaves )","%s");
           }
           if ((SpatialPartition_TreeNode *)
-              (param_2->childOffsets32 + ((ulonglong)param_2->childOffsets32[uVar8] - 1)) ==
+              (node->childOffsets32 + ((ulonglong)node->childOffsets32[uVar8] - 1)) ==
               (SpatialPartition_TreeNode *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                                ,0x344,ASSERT_TYPE_ASSERT,"(child)","%s");
           }
           SpatialPartition_DrawTreeNode
-                    (param_1,(SpatialPartition_TreeNode *)
-                             (param_2->childOffsets32 +
-                             ((ulonglong)param_2->childOffsets32[uVar8] - 1)),param_3 + 1,param_4,
-                     param_5,&local_d8,param_7,param_8);
+                    (localClientNum,
+                     (SpatialPartition_TreeNode *)
+                     (node->childOffsets32 + ((ulonglong)node->childOffsets32[uVar8] - 1)),depth + 1
+                     ,maxDepth,drawBounds,&local_d8,leafGetOrigin,leafGetItemValid);
           uVar10 = uVar10 + 1;
-        } while (uVar10 < param_2->childCount);
+        } while (uVar10 < node->childCount);
       }
     }
-    else if (((param_7 != (_func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *)0x0) &&
-             (param_6 != (vec3_t *)0x0)) &&
-            (iVar9 = 0, pSVar7 = param_2, param_2->childCount != '\0')) {
+    else if (((leafGetOrigin != (_func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *)0x0) &&
+             (parentCenter != (vec3_t *)0x0)) &&
+            (iVar9 = 0, pSVar7 = node, node->childCount != '\0')) {
       do {
         pSVar7 = (SpatialPartition_TreeNode *)pSVar7->childOffsets32;
-        if ((param_8 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) ||
-           (bVar4 = (*param_8)(param_1,*(uint *)pSVar7), bVar4)) {
-          (*param_7)(param_1,*(uint *)pSVar7,&local_c8);
-          CG_DebugLine(param_6,&local_c8,&local_a0,0,0);
+        if ((leafGetItemValid == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) ||
+           (bVar4 = (*leafGetItemValid)(localClientNum,*(uint *)pSVar7), bVar4)) {
+          (*leafGetOrigin)(localClientNum,*(uint *)pSVar7,&local_c8);
+          CG_DebugLine(parentCenter,&local_c8,&local_a0,0,0);
         }
         iVar9 = iVar9 + 1;
-      } while (iVar9 < (int)param_2->childCount);
+      } while (iVar9 < (int)node->childCount);
     }
   }
   return;
@@ -1952,19 +1947,19 @@ SpatialPartition_DrawTreeNode
 
 void __cdecl
 SpatialPartition_DrawTree
-          (LocalClientNum_t param_1,SpatialPartition_Tree *param_2,uint param_3,bool param_4,
-          _func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *param_5,
-          _func___cdecl_bool_LocalClientNum_t_uint *param_6)
+          (LocalClientNum_t localClientNum,SpatialPartition_Tree *tree,uint maxDepth,bool drawBounds
+          ,_func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *leafGetOrigin,
+          _func___cdecl_bool_LocalClientNum_t_uint *leafGetItemValid)
 
 {
-  if (param_2 == (SpatialPartition_Tree *)0x0) {
+  if (tree == (SpatialPartition_Tree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.cpp"
                        ,0x34c,ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
   SpatialPartition_DrawTreeNode
-            (param_1,(SpatialPartition_TreeNode *)param_2->tree,0,param_3,param_4,(vec3_t *)0x0,
-             param_5,param_6);
+            (localClientNum,(SpatialPartition_TreeNode *)tree->tree,0,maxDepth,drawBounds,
+             (vec3_t *)0x0,leafGetOrigin,leafGetItemValid);
   return;
 }
 

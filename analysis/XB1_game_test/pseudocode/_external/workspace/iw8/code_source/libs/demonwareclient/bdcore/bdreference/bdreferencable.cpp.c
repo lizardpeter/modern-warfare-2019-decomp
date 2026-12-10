@@ -13,7 +13,7 @@ void __thiscall bdReferencable::~bdReferencable(bdReferencable *this)
 // 143586950  bdReferencable  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreferencable.cpp:18)
 
 bdReferencable * __thiscall
-bdReferencable::bdReferencable(bdReferencable *this,bdReferencable *param_1)
+bdReferencable::bdReferencable(bdReferencable *this,bdReferencable *__formal)
 
 {
   this->_padding_ = (longlong)&_vftable_;
@@ -24,7 +24,7 @@ bdReferencable::bdReferencable(bdReferencable *this,bdReferencable *param_1)
 
 // 143586980  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreferencable.cpp:23)
 
-bdReferencable * __thiscall bdReferencable::operator=(bdReferencable *this,bdReferencable *param_1)
+bdReferencable * __thiscall bdReferencable::operator=(bdReferencable *this,bdReferencable *__formal)
 
 {
   return this;

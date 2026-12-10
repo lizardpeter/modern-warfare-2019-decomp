@@ -32,7 +32,7 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this)
 
 // 14372B220  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:74)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,bdSockAddr *param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,bdSockAddr *other)
 
 {
   long64 lVar1;
@@ -41,31 +41,31 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,bdSockAddr *para
   undefined8 uVar4;
   
   memset(this,0,0x80);
-  lVar1 = (param_1->inUn).m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x18);
-  *(undefined8 *)&this->inUn = *(undefined8 *)&param_1->inUn;
+  lVar1 = (other->inUn).m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x18);
+  *(undefined8 *)&this->inUn = *(undefined8 *)&other->inUn;
   (this->inUn).m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&this->inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&param_1->inUn + 0x38);
-  *(undefined8 *)((longlong)&this->inUn + 0x20) = *(undefined8 *)((longlong)&param_1->inUn + 0x20);
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&other->inUn + 0x38);
+  *(undefined8 *)((longlong)&this->inUn + 0x20) = *(undefined8 *)((longlong)&other->inUn + 0x20);
   *(undefined8 *)((longlong)&this->inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&this->inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&param_1->inUn + 0x58);
-  *(undefined8 *)((longlong)&this->inUn + 0x40) = *(undefined8 *)((longlong)&param_1->inUn + 0x40);
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&other->inUn + 0x58);
+  *(undefined8 *)((longlong)&this->inUn + 0x40) = *(undefined8 *)((longlong)&other->inUn + 0x40);
   *(undefined8 *)((longlong)&this->inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&this->inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&param_1->inUn + 0x78);
-  *(undefined8 *)((longlong)&this->inUn + 0x60) = *(undefined8 *)((longlong)&param_1->inUn + 0x60);
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&other->inUn + 0x78);
+  *(undefined8 *)((longlong)&this->inUn + 0x60) = *(undefined8 *)((longlong)&other->inUn + 0x60);
   *(undefined8 *)((longlong)&this->inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&this->inUn + 0x78) = uVar4;
@@ -75,14 +75,14 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,bdSockAddr *para
 
 // 14372B1E0  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:79)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in *param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in *addr)
 
 {
   long64 lVar1;
   
   memset(this,0,0x80);
-  lVar1 = *(long64 *)param_1->sin_zero;
-  *(undefined8 *)&this->inUn = *(undefined8 *)param_1;
+  lVar1 = *(long64 *)addr->sin_zero;
+  *(undefined8 *)&this->inUn = *(undefined8 *)addr;
   (this->inUn).m_sockaddrStorage.__ss_align = lVar1;
   return this;
 }
@@ -90,32 +90,32 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in *par
 
 // 14372B180  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:85)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in6 *param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in6 *addr)
 
 {
   long64 lVar1;
   
   memset(this,0,0x80);
-  lVar1 = *(long64 *)&(param_1->sin6_addr).u;
-  *(undefined8 *)&this->inUn = *(undefined8 *)param_1;
+  lVar1 = *(long64 *)&(addr->sin6_addr).u;
+  *(undefined8 *)&this->inUn = *(undefined8 *)addr;
   (this->inUn).m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&this->inUn + 0x10) =
-       *(undefined8 *)((longlong)&(param_1->sin6_addr).u + 8);
-  (this->inUn).m_ipv6Sockaddr.field4_0x18 = param_1->field4_0x18;
+       *(undefined8 *)((longlong)&(addr->sin6_addr).u + 8);
+  (this->inUn).m_ipv6Sockaddr.field4_0x18 = addr->field4_0x18;
   return this;
 }
 
 
 // 14372B690  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:91)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in *param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in *addrPtr)
 
 {
   long64 lVar1;
   
   memset(this,0,0x80);
-  lVar1 = *(long64 *)param_1->sin_zero;
-  *(undefined8 *)&this->inUn = *(undefined8 *)param_1;
+  lVar1 = *(long64 *)addrPtr->sin_zero;
+  *(undefined8 *)&this->inUn = *(undefined8 *)addrPtr;
   (this->inUn).m_sockaddrStorage.__ss_align = lVar1;
   return this;
 }
@@ -123,32 +123,32 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in *par
 
 // 14372B630  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:97)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in6 *param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,sockaddr_in6 *addrPtr)
 
 {
   long64 lVar1;
   
   memset(this,0,0x80);
-  lVar1 = *(long64 *)&(param_1->sin6_addr).u;
-  *(undefined8 *)&this->inUn = *(undefined8 *)param_1;
+  lVar1 = *(long64 *)&(addrPtr->sin6_addr).u;
+  *(undefined8 *)&this->inUn = *(undefined8 *)addrPtr;
   (this->inUn).m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&this->inUn + 0x10) =
-       *(undefined8 *)((longlong)&(param_1->sin6_addr).u + 8);
-  (this->inUn).m_ipv6Sockaddr.field4_0x18 = param_1->field4_0x18;
+       *(undefined8 *)((longlong)&(addrPtr->sin6_addr).u + 8);
+  (this->inUn).m_ipv6Sockaddr.field4_0x18 = addrPtr->field4_0x18;
   return this;
 }
 
 
 // 14372B3C0  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:103)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uint param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uint addr)
 
 {
   ushort uVar1;
   
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = param_1;
+  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = addr;
   uVar1 = Ordinal_9(0);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
   return this;
@@ -157,19 +157,19 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uint param_1)
 
 // 14372B420  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:108)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uint param_1,ushort param_2)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uint addr,ushort port)
 
 {
   ushort uVar1;
   
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = param_1;
+  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = addr;
   uVar1 = Ordinal_9();
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
   uVar1 = (this->inUn).m_sockaddrStorage.ss_family;
   if ((uVar1 == 0x17) || (uVar1 == 2)) {
-    uVar1 = Ordinal_9(param_2);
+    uVar1 = Ordinal_9(port);
     (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
   }
   else {
@@ -186,7 +186,7 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uint param_1,ush
 
 // 14372B530  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:114)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,char *param_1)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,char *addr)
 
 {
   ushort uVar1;
@@ -195,39 +195,38 @@ bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,char *param_1)
   (this->inUn).m_sockaddrStorage.ss_family = 2;
   uVar1 = Ordinal_9(0);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
-  inet_pton(2,param_1,(undefined1 *)((longlong)&this->inUn + 4));
+  inet_pton(2,addr,(undefined1 *)((longlong)&this->inUn + 4));
   return this;
 }
 
 
 // 14372B5A0  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:119)
 
-bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,char *param_1,ushort param_2)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,char *addr,ushort port)
 
 {
   ushort uVar1;
   
   memset((void *)((longlong)&this->inUn + 2),0,0x7e);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  uVar1 = Ordinal_9(param_2);
+  uVar1 = Ordinal_9(port);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
-  inet_pton(2,param_1,(undefined1 *)((longlong)&this->inUn + 4));
+  inet_pton(2,addr,(undefined1 *)((longlong)&this->inUn + 4));
   return this;
 }
 
 
 // 14372B290  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:124)
 
-bdSockAddr * __thiscall
-bdSockAddr::bdSockAddr(bdSockAddr *this,uchar param_1,uchar param_2,uchar param_3,uchar param_4)
+bdSockAddr * __thiscall bdSockAddr::bdSockAddr(bdSockAddr *this,uchar a,uchar b,uchar c,uchar d)
 
 {
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = param_4;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = param_1;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = param_2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = param_3;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = d;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = a;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = b;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = c;
   setPort(this,0);
   return this;
 }
@@ -236,18 +235,17 @@ bdSockAddr::bdSockAddr(bdSockAddr *this,uchar param_1,uchar param_2,uchar param_
 // 14372B320  bdSockAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:129)
 
 bdSockAddr * __thiscall
-bdSockAddr::bdSockAddr
-          (bdSockAddr *this,uchar param_1,uchar param_2,uchar param_3,uchar param_4,ushort param_5)
+bdSockAddr::bdSockAddr(bdSockAddr *this,uchar a,uchar b,uchar c,uchar d,ushort port)
 
 {
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = param_4;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = param_1;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = param_2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = param_3;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = d;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = a;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = b;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = c;
   setPort(this,0);
-  setPort(this,param_5);
+  setPort(this,port);
   return this;
 }
 
@@ -264,14 +262,14 @@ void __thiscall bdSockAddr::resetAddress(bdSockAddr *this)
 
 // 14372C380  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:169)
 
-void __thiscall bdSockAddr::set(bdSockAddr *this,uint param_1)
+void __thiscall bdSockAddr::set(bdSockAddr *this,uint addr)
 
 {
   ushort uVar1;
   
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = param_1;
+  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = addr;
   uVar1 = Ordinal_9(0);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
   return;
@@ -280,15 +278,15 @@ void __thiscall bdSockAddr::set(bdSockAddr *this,uint param_1)
 
 // 14372C3D0  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:174)
 
-void __thiscall bdSockAddr::set(bdSockAddr *this,uint param_1,ushort param_2)
+void __thiscall bdSockAddr::set(bdSockAddr *this,uint addr,ushort port)
 
 {
   ushort uVar1;
   
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = param_1;
-  uVar1 = Ordinal_9(param_2);
+  (this->inUn).m_ipv6Sockaddr.sin6_flowinfo = addr;
+  uVar1 = Ordinal_9(port);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
   return;
 }
@@ -296,16 +294,15 @@ void __thiscall bdSockAddr::set(bdSockAddr *this,uint param_1,ushort param_2)
 
 // 14372C260  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:183)
 
-void __thiscall
-bdSockAddr::set(bdSockAddr *this,uchar param_1,uchar param_2,uchar param_3,uchar param_4)
+void __thiscall bdSockAddr::set(bdSockAddr *this,uchar a,uchar b,uchar c,uchar d)
 
 {
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = param_4;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = param_1;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = param_2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = param_3;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = d;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = a;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = b;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = c;
   setPort(this,0);
   return;
 }
@@ -313,25 +310,23 @@ bdSockAddr::set(bdSockAddr *this,uchar param_1,uchar param_2,uchar param_3,uchar
 
 // 14372C2F0  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:199)
 
-void __thiscall
-bdSockAddr::set(bdSockAddr *this,uchar param_1,uchar param_2,uchar param_3,uchar param_4,
-               ushort param_5)
+void __thiscall bdSockAddr::set(bdSockAddr *this,uchar a,uchar b,uchar c,uchar d,ushort port)
 
 {
   memset(this,0,0x80);
   (this->inUn).m_sockaddrStorage.ss_family = 2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = param_4;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = param_1;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = param_2;
-  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = param_3;
-  setPort(this,param_5);
+  (this->inUn).m_sockaddrStorage.__ss_pad1[5] = d;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[2] = a;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[3] = b;
+  (this->inUn).m_sockaddrStorage.__ss_pad1[4] = c;
+  setPort(this,port);
   return;
 }
 
 
 // 14372C510  setPort  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:215)
 
-bool __thiscall bdSockAddr::setPort(bdSockAddr *this,ushort param_1)
+bool __thiscall bdSockAddr::setPort(bdSockAddr *this,ushort port)
 
 {
   ushort uVar1;
@@ -346,7 +341,7 @@ bool __thiscall bdSockAddr::setPort(bdSockAddr *this,ushort param_1)
                  ,"bdSockAddr::setPort",0xe5,"Invalid AF_family. Only IPv4 and IPv6 supported.");
     return false;
   }
-  uVar1 = Ordinal_9(param_1);
+  uVar1 = Ordinal_9(port);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
   return true;
 }
@@ -378,14 +373,14 @@ ushort __thiscall bdSockAddr::getPort(bdSockAddr *this)
 
 // 14372C430  setFamily  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:259)
 
-bool __thiscall bdSockAddr::setFamily(bdSockAddr *this,ushort param_1)
+bool __thiscall bdSockAddr::setFamily(bdSockAddr *this,ushort family)
 
 {
-  if (param_1 == 2) {
+  if (family == 2) {
     (this->inUn).m_sockaddrStorage.ss_family = 2;
     return true;
   }
-  if (param_1 == 0x17) {
+  if (family == 0x17) {
     (this->inUn).m_sockaddrStorage.ss_family = 0x17;
     return true;
   }
@@ -401,7 +396,7 @@ bool __thiscall bdSockAddr::setFamily(bdSockAddr *this,ushort param_1)
 
 // 14372BA80  compare  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:284)
 
-bool __thiscall bdSockAddr::compare(bdSockAddr *this,bdSockAddr *param_1,bool param_2)
+bool __thiscall bdSockAddr::compare(bdSockAddr *this,bdSockAddr *other,bool comparePorts)
 
 {
   ushort uVar1;
@@ -409,13 +404,12 @@ bool __thiscall bdSockAddr::compare(bdSockAddr *this,bdSockAddr *param_1,bool pa
   bool bVar3;
   
   bVar3 = false;
-  if ((this->inUn).m_sockaddrStorage.ss_family == (param_1->inUn).m_sockaddrStorage.ss_family) {
-    bVar3 = (this->inUn).m_ipv6Sockaddr.sin6_flowinfo ==
-            (param_1->inUn).m_ipv6Sockaddr.sin6_flowinfo;
+  if ((this->inUn).m_sockaddrStorage.ss_family == (other->inUn).m_sockaddrStorage.ss_family) {
+    bVar3 = (this->inUn).m_ipv6Sockaddr.sin6_flowinfo == (other->inUn).m_ipv6Sockaddr.sin6_flowinfo;
   }
-  if (param_2) {
+  if (comparePorts) {
     if (bVar3 != false) {
-      uVar1 = getPort(param_1);
+      uVar1 = getPort(other);
       uVar2 = getPort(this);
       if (uVar2 == uVar1) {
         return true;
@@ -429,14 +423,14 @@ bool __thiscall bdSockAddr::compare(bdSockAddr *this,bdSockAddr *param_1,bool pa
 
 // 14372B720  operator<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:309)
 
-bool __thiscall bdSockAddr::operator<(bdSockAddr *this,bdSockAddr *param_1)
+bool __thiscall bdSockAddr::operator<(bdSockAddr *this,bdSockAddr *other)
 
 {
   uint uVar1;
   uint uVar2;
   
   uVar1 = toUInt32NBO(this);
-  uVar2 = toUInt32NBO(param_1);
+  uVar2 = toUInt32NBO(other);
   return uVar1 < uVar2;
 }
 
@@ -509,7 +503,7 @@ bool __thiscall bdSockAddr::isValid(bdSockAddr *this)
 
 // 14372C180  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:367)
 
-uint __thiscall bdSockAddr::set(bdSockAddr *this,char *param_1)
+uint __thiscall bdSockAddr::set(bdSockAddr *this,char *addr)
 
 {
   ushort uVar1;
@@ -521,45 +515,45 @@ uint __thiscall bdSockAddr::set(bdSockAddr *this,char *param_1)
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
                     /* WARNING: Could not recover jumptable at 0x00014372c1d0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar2 = inet_pton(2,param_1,(undefined1 *)((longlong)&this->inUn + 4));
+  uVar2 = inet_pton(2,addr,(undefined1 *)((longlong)&this->inUn + 4));
   return uVar2;
 }
 
 
 // 14372C070  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:373)
 
-uint __thiscall bdSockAddr::set(bdSockAddr *this,ushort param_1,char *param_2)
+uint __thiscall bdSockAddr::set(bdSockAddr *this,ushort family,char *addr)
 
 {
   ushort uVar1;
   uint uVar2;
   
   memset(this,0,0x80);
-  setFamily(this,param_1);
+  setFamily(this,family);
   uVar1 = Ordinal_9(0);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
                     /* WARNING: Could not recover jumptable at 0x00014372c0c7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar2 = inet_pton(2,param_2,(undefined1 *)((longlong)&this->inUn + 4));
+  uVar2 = inet_pton(2,addr,(undefined1 *)((longlong)&this->inUn + 4));
   return uVar2;
 }
 
 
 // 14372C0F0  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:380)
 
-uint __thiscall bdSockAddr::set(bdSockAddr *this,ushort param_1,char *param_2,ushort param_3)
+uint __thiscall bdSockAddr::set(bdSockAddr *this,ushort family,char *addr,ushort port)
 
 {
   ushort uVar1;
   uint uVar2;
   
   memset(this,0,0x80);
-  setFamily(this,param_1);
-  uVar1 = Ordinal_9(param_3);
+  setFamily(this,family);
+  uVar1 = Ordinal_9(port);
   (this->inUn).m_ipv4Sockaddr.sin_port = uVar1;
                     /* WARNING: Could not recover jumptable at 0x00014372c156. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar2 = inet_pton(2,param_2,(undefined1 *)((longlong)&this->inUn + 4));
+  uVar2 = inet_pton(2,addr,(undefined1 *)((longlong)&this->inUn + 4));
   return uVar2;
 }
 
@@ -567,11 +561,11 @@ uint __thiscall bdSockAddr::set(bdSockAddr *this,ushort param_1,char *param_2,us
 // 14372C5E0  toString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:432)
 // global BD_INVALID_SOCK_ADDR 1564c5c20 HighGlobal partialunion (2)
 
-ulong64 __thiscall bdSockAddr::toString(bdSockAddr *this,char *param_1,ulong64 param_2)
+ulong64 __thiscall bdSockAddr::toString(bdSockAddr *this,char *str,ulong64 size)
 
 {
-  char *pcVar1;
-  ulong64 uVar2;
+  char *src;
+  ulong64 uVar1;
   size_t _Size;
   
   if (((this->inUn).m_sockaddrStorage.ss_family ==
@@ -584,23 +578,23 @@ ulong64 __thiscall bdSockAddr::toString(bdSockAddr *this,char *param_1,ulong64 p
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    if ((param_2 != 0) && (param_1 != (char *)0x0)) {
+    if ((size != 0) && (str != (char *)0x0)) {
       _Size = 7;
-      if (param_2 - 1 < 8) {
-        _Size = param_2 - 1;
+      if (size - 1 < 8) {
+        _Size = size - 1;
       }
-      memcpy(param_1,"UNKNOWN",_Size);
-      param_1[_Size] = '\0';
+      memcpy(str,"UNKNOWN",_Size);
+      str[_Size] = '\0';
     }
     return 8;
   }
-  uVar2 = 0;
-  pcVar1 = (char *)Ordinal_12((this->inUn).m_ipv6Sockaddr.sin6_flowinfo);
-  if (pcVar1 != (char *)0x0) {
-    bdStrlcpy(param_1,pcVar1,param_2);
-    uVar2 = bdStrlen(param_1);
+  uVar1 = 0;
+  src = (char *)Ordinal_12((this->inUn).m_ipv6Sockaddr.sin6_flowinfo);
+  if (src != (char *)0x0) {
+    bdStrlcpy(str,src,size);
+    uVar1 = bdStrlen(str);
   }
-  return uVar2;
+  return uVar1;
 }
 
 
@@ -734,11 +728,11 @@ in_addr * __thiscall bdSockAddr::getIn4Addr(bdSockAddr *this)
 
 // 14372BC50  getIn4AddrByte  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:576)
 
-uchar __thiscall bdSockAddr::getIn4AddrByte(bdSockAddr *this,int param_1)
+uchar __thiscall bdSockAddr::getIn4AddrByte(bdSockAddr *this,int i)
 
 {
-  if ((uint)param_1 < 4) {
-    return *(uchar *)((longlong)&this->inUn + (longlong)param_1 + 4);
+  if ((uint)i < 4) {
+    return *(uchar *)((longlong)&this->inUn + (longlong)i + 4);
   }
   bdHandleAssert(false,"\"0\" && false",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformsocket\\bdsockaddr.cpp"
@@ -841,7 +835,7 @@ bdSockAddr::Any(bdSockAddr *__return_storage_ptr__,ushort param_1,ushort param_2
 
 // 14372C1F0  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:751)
 
-void __thiscall bdSockAddr::set(bdSockAddr *this,bdSockAddr *param_1)
+void __thiscall bdSockAddr::set(bdSockAddr *this,bdSockAddr *other)
 
 {
   long64 lVar1;
@@ -850,31 +844,31 @@ void __thiscall bdSockAddr::set(bdSockAddr *this,bdSockAddr *param_1)
   undefined8 uVar4;
   
   memset(this,0,0x80);
-  lVar1 = (param_1->inUn).m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x18);
-  *(undefined8 *)&this->inUn = *(undefined8 *)&param_1->inUn;
+  lVar1 = (other->inUn).m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x18);
+  *(undefined8 *)&this->inUn = *(undefined8 *)&other->inUn;
   (this->inUn).m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&this->inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&param_1->inUn + 0x38);
-  *(undefined8 *)((longlong)&this->inUn + 0x20) = *(undefined8 *)((longlong)&param_1->inUn + 0x20);
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&other->inUn + 0x38);
+  *(undefined8 *)((longlong)&this->inUn + 0x20) = *(undefined8 *)((longlong)&other->inUn + 0x20);
   *(undefined8 *)((longlong)&this->inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&this->inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&param_1->inUn + 0x58);
-  *(undefined8 *)((longlong)&this->inUn + 0x40) = *(undefined8 *)((longlong)&param_1->inUn + 0x40);
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&other->inUn + 0x58);
+  *(undefined8 *)((longlong)&this->inUn + 0x40) = *(undefined8 *)((longlong)&other->inUn + 0x40);
   *(undefined8 *)((longlong)&this->inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&this->inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&param_1->inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&param_1->inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&param_1->inUn + 0x78);
-  *(undefined8 *)((longlong)&this->inUn + 0x60) = *(undefined8 *)((longlong)&param_1->inUn + 0x60);
+  uVar2 = *(undefined8 *)((longlong)&other->inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&other->inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&other->inUn + 0x78);
+  *(undefined8 *)((longlong)&this->inUn + 0x60) = *(undefined8 *)((longlong)&other->inUn + 0x60);
   *(undefined8 *)((longlong)&this->inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&this->inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&this->inUn + 0x78) = uVar4;
@@ -885,7 +879,7 @@ void __thiscall bdSockAddr::set(bdSockAddr *this,bdSockAddr *param_1)
 // 14372BF00  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:760)
 
 bool __thiscall
-bdSockAddr::serialize(bdSockAddr *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdSockAddr::serialize(bdSockAddr *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   uint uVar1;
@@ -901,15 +895,15 @@ bdSockAddr::serialize(bdSockAddr *this,void *param_1,uint param_2,uint param_3,u
     return false;
   }
   bVar2 = bdBytePacker::appendBuffer
-                    (param_1,param_2,param_3,param_4,(void *)((longlong)&this->inUn + 4),4);
+                    (data,size,offset,newOffset,(void *)((longlong)&this->inUn + 4),4);
   if (!bVar2) {
     return false;
   }
   uVar3 = getPort(this);
-  uVar1 = *param_4;
+  uVar1 = *newOffset;
   uVar4 = uVar1 + 2;
-  *param_4 = uVar4;
-  if ((param_2 < uVar4) && (param_1 != (void *)0x0)) {
+  *newOffset = uVar4;
+  if ((size < uVar4) && (data != (void *)0x0)) {
     bVar2 = false;
   }
   else {
@@ -918,15 +912,15 @@ bdSockAddr::serialize(bdSockAddr *this,void *param_1,uint param_2,uint param_3,u
   bdHandleAssert(bVar2,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar4) goto LAB_14372c015;
-    *(ushort *)((longlong)param_1 + (ulonglong)uVar1) = uVar3;
+  if (data != (void *)0x0) {
+    if (size < uVar4) goto LAB_14372c015;
+    *(ushort *)((longlong)data + (ulonglong)uVar1) = uVar3;
   }
-  if (uVar4 <= param_2) {
+  if (uVar4 <= size) {
     return true;
   }
 LAB_14372c015:
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
     return true;
   }
   return false;
@@ -936,44 +930,44 @@ LAB_14372c015:
 // 14372BB00  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.cpp:798)
 
 bool __thiscall
-bdSockAddr::deserialize(bdSockAddr *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdSockAddr::deserialize(bdSockAddr *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
-  ushort uVar4;
+  ushort port;
   
   bVar2 = false;
   if ((this->inUn).m_sockaddrStorage.ss_family != 0x17) {
     bVar2 = bdBytePacker::removeBuffer
-                      (param_1,param_2,param_3,param_4,(void *)((longlong)&this->inUn + 4),4);
+                      (data,size,offset,newOffset,(void *)((longlong)&this->inUn + 4),4);
   }
-  uVar4 = 0;
+  port = 0;
   if (bVar2 != false) {
-    uVar1 = *param_4;
+    uVar1 = *newOffset;
     uVar3 = uVar1 + 2;
-    *param_4 = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    *newOffset = uVar3;
+    if (data != (void *)0x0) {
+      if (size < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
-        uVar4 = 0;
+        port = 0;
       }
       else {
-        uVar4 = *(ushort *)((ulonglong)uVar1 + (longlong)param_1);
+        port = *(ushort *)((ulonglong)uVar1 + (longlong)data);
       }
     }
-    if ((uVar3 <= param_2) || (param_1 == (void *)0x0)) {
+    if ((uVar3 <= size) || (data == (void *)0x0)) {
       bVar2 = true;
       goto LAB_14372bbca;
     }
   }
   bVar2 = false;
 LAB_14372bbca:
-  setPort(this,uVar4);
+  setPort(this,port);
   return bVar2;
 }
 

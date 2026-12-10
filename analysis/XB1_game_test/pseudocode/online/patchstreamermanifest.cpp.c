@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl ProcessManifestBuffer(uchar *param_1,psSignedManifestData_t *param_2)
+bool __cdecl ProcessManifestBuffer(uchar *rawManifestBuffer,psSignedManifestData_t *outManifestData)
 
 {
   char cVar1;
@@ -28,8 +28,8 @@ bool __cdecl ProcessManifestBuffer(uchar *param_1,psSignedManifestData_t *param_
   ulonglong uVar3;
   Online_PatchStreamer *pOVar4;
   char *pcVar5;
-  Online_Error_CAT_PATCHER_t OVar6;
-  uint uVar7;
+  Online_Error_CAT_PATCHER_t errorCode;
+  uint uVar6;
   undefined1 auStackY_498 [32];
   uint local_468 [2];
   bdJSONDeserializer local_460;
@@ -43,12 +43,12 @@ bool __cdecl ProcessManifestBuffer(uchar *param_1,psSignedManifestData_t *param_
   
   local_420 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_1 == (uchar *)0x0) {
+  if (rawManifestBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\patchstreamermanifest.cpp",
                        0x66,ASSERT_TYPE_ASSERT,"(rawManifestBuffer)","%s");
   }
-  if (param_2 == (psSignedManifestData_t *)0x0) {
+  if (outManifestData == (psSignedManifestData_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\patchstreamermanifest.cpp",
                        0x67,ASSERT_TYPE_ASSERT,"(outManifestData)","%s");
@@ -70,7 +70,7 @@ bool __cdecl ProcessManifestBuffer(uchar *param_1,psSignedManifestData_t *param_
   local_3c8[0xe] = '\0';
   local_3c8[0xf] = '\0';
   memset(local_348,0,0x100);
-  uVar7 = 0;
+  uVar6 = 0;
   local_468[0] = 0;
   local_418[0] = '\0';
   local_418[1] = '\0';
@@ -139,19 +139,19 @@ bool __cdecl ProcessManifestBuffer(uchar *param_1,psSignedManifestData_t *param_
   local_418[0x40] = 0;
   memset(local_248,0,0x201);
   memset(local_3c8 + 0x10,0,0x61);
-  bdJSONDeserializer::bdJSONDeserializer(&local_440,(char *)param_1);
+  bdJSONDeserializer::bdJSONDeserializer(&local_440,(char *)rawManifestBuffer);
   bdJSONDeserializer::bdJSONDeserializer(&local_460);
   if (local_440.m_parsed == false) {
 LAB_140e6d41d:
     this = Online_ErrorReporting::GetInstancePtr();
-    OVar6 = MANIFEST_JSON;
+    errorCode = MANIFEST_JSON;
   }
   else {
     bVar2 = bdJSONDeserializer::isObject(&local_440);
     if (!bVar2) goto LAB_140e6d41d;
-    memset(param_2,0,0xdc10c);
-    bVar2 = bdJSONDeserializer::getUInt32(&local_440,"count",&(param_2->data).fileCount);
-    if ((param_2->data).fileCount < 0x801) {
+    memset(outManifestData,0,0xdc10c);
+    bVar2 = bdJSONDeserializer::getUInt32(&local_440,"count",&(outManifestData->data).fileCount);
+    if ((outManifestData->data).fileCount < 0x801) {
       if (bVar2) {
         bVar2 = bdJSONDeserializer::getUInt32(&local_440,"manifestver",local_468);
         if (!bVar2) goto LAB_140e6cf04;
@@ -161,7 +161,7 @@ LAB_140e6d41d:
 LAB_140e6cf04:
         bVar2 = false;
       }
-      (param_2->data).manifestVersion = (ushort)local_468[0];
+      (outManifestData->data).manifestVersion = (ushort)local_468[0];
       if (bVar2) {
         bVar2 = bdJSONDeserializer::getUInt32(&local_440,"dataverff",local_468);
         if (!bVar2) goto LAB_140e6cf34;
@@ -171,7 +171,7 @@ LAB_140e6cf04:
 LAB_140e6cf34:
         bVar2 = false;
       }
-      (param_2->data).dataVersionFF = (ushort)local_468[0];
+      (outManifestData->data).dataVersionFF = (ushort)local_468[0];
       if (bVar2) {
         bVar2 = bdJSONDeserializer::getUInt32(&local_440,"purgeCache",local_468);
         if (!bVar2) goto LAB_140e6cf65;
@@ -181,8 +181,8 @@ LAB_140e6cf34:
 LAB_140e6cf65:
         bVar2 = false;
       }
-      (param_2->data).purgeCache = (ushort)local_468[0];
-      if ((param_2->data).fileCount != 0) {
+      (outManifestData->data).purgeCache = (ushort)local_468[0];
+      if ((outManifestData->data).fileCount != 0) {
         do {
           sprintf_s(local_3c8,0x10,"%s%d");
           if (bVar2) {
@@ -197,10 +197,10 @@ LAB_140e6cfe2:
             bVar2 = false;
           }
           pcVar5 = local_348;
-          uVar3 = (ulonglong)uVar7;
+          uVar3 = (ulonglong)uVar6;
           do {
             cVar1 = *pcVar5;
-            pcVar5[(uVar3 * 0x1b8 - (longlong)local_348) + (longlong)param_2] = cVar1;
+            pcVar5[(uVar3 * 0x1b8 - (longlong)local_348) + (longlong)outManifestData] = cVar1;
             pcVar5 = pcVar5 + 1;
           } while (cVar1 != '\0');
           if (bVar2) {
@@ -212,7 +212,7 @@ LAB_140e6cfe2:
 LAB_140e6d031:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].gameMode = (GameModeType)local_468[0];
+          (outManifestData->data).files[uVar3].gameMode = (GameModeType)local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"version",local_468);
             if (!bVar2) goto LAB_140e6d061;
@@ -222,7 +222,7 @@ LAB_140e6d031:
 LAB_140e6d061:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].fileVersion = local_468[0];
+          (outManifestData->data).files[uVar3].fileVersion = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"sizeRaw",local_468);
             if (!bVar2) goto LAB_140e6d090;
@@ -232,7 +232,7 @@ LAB_140e6d061:
 LAB_140e6d090:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].fileSizeRaw = local_468[0];
+          (outManifestData->data).files[uVar3].fileSizeRaw = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"sizeEnc",local_468);
             if (!bVar2) goto LAB_140e6d0bf;
@@ -242,7 +242,7 @@ LAB_140e6d090:
 LAB_140e6d0bf:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].fileSizeEncrypted = local_468[0];
+          (outManifestData->data).files[uVar3].fileSizeEncrypted = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"sizeCmp",local_468);
             if (!bVar2) goto LAB_140e6d0ee;
@@ -252,7 +252,7 @@ LAB_140e6d0bf:
 LAB_140e6d0ee:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].fileSizeCompressed = local_468[0];
+          (outManifestData->data).files[uVar3].fileSizeCompressed = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"packOffset",local_468);
             if (!bVar2) goto LAB_140e6d11d;
@@ -262,7 +262,7 @@ LAB_140e6d0ee:
 LAB_140e6d11d:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].packOffset = local_468[0];
+          (outManifestData->data).files[uVar3].packOffset = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"packSize",local_468);
             if (!bVar2) goto LAB_140e6d14c;
@@ -272,7 +272,7 @@ LAB_140e6d11d:
 LAB_140e6d14c:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].packSize = local_468[0];
+          (outManifestData->data).files[uVar3].packSize = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"restart",local_468);
             if (!bVar2) goto LAB_140e6d17b;
@@ -282,7 +282,7 @@ LAB_140e6d14c:
 LAB_140e6d17b:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].forceRestart = local_468[0];
+          (outManifestData->data).files[uVar3].forceRestart = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"minTU",local_468);
             if (!bVar2) goto LAB_140e6d1aa;
@@ -292,7 +292,7 @@ LAB_140e6d17b:
 LAB_140e6d1aa:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].minTUVersion = local_468[0];
+          (outManifestData->data).files[uVar3].minTUVersion = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getUInt32(&local_460,"isDormant",local_468);
             if (!bVar2) goto LAB_140e6d1d9;
@@ -302,7 +302,7 @@ LAB_140e6d1aa:
 LAB_140e6d1d9:
             bVar2 = false;
           }
-          (param_2->data).files[uVar3].isDormant = local_468[0];
+          (outManifestData->data).files[uVar3].isDormant = local_468[0];
           if (bVar2) {
             bVar2 = bdJSONDeserializer::getString(&local_460,"rawHash",local_418,0x41);
             if (!bVar2) goto LAB_140e6d20d;
@@ -322,8 +322,8 @@ LAB_140e6d233:
           else {
             if (bVar2 != false) {
               bVar2 = HexStringToByteBuffer
-                                (local_418,0x41,(param_2->data).files[uVar3].rawHash.hashBytes,0x20)
-              ;
+                                (local_418,0x41,
+                                 (outManifestData->data).files[uVar3].rawHash.hashBytes,0x20);
               goto LAB_140e6d233;
             }
 LAB_140e6d25a:
@@ -339,8 +339,8 @@ LAB_140e6d280:
           else {
             if (bVar2 != false) {
               bVar2 = HexStringToByteBuffer
-                                (local_418,0x41,(param_2->data).files[uVar3].encryptedHash.hashBytes
-                                 ,0x20);
+                                (local_418,0x41,
+                                 (outManifestData->data).files[uVar3].encryptedHash.hashBytes,0x20);
               goto LAB_140e6d280;
             }
 LAB_140e6d2a7:
@@ -357,7 +357,8 @@ LAB_140e6d2cd:
             if (bVar2 != false) {
               bVar2 = HexStringToByteBuffer
                                 (local_418,0x41,
-                                 (param_2->data).files[uVar3].compressedHash.hashBytes,0x20);
+                                 (outManifestData->data).files[uVar3].compressedHash.hashBytes,0x20)
+              ;
               goto LAB_140e6d2cd;
             }
 LAB_140e6d2f5:
@@ -367,7 +368,7 @@ LAB_140e6d2f5:
             if (bVar2) {
               bVar2 = HexStringToByteBuffer
                                 (local_3c8 + 0x10,0x61,
-                                 (param_2->data).files[uVar3].encryptionKey.keyBytes,0x30);
+                                 (outManifestData->data).files[uVar3].encryptionKey.keyBytes,0x30);
               if (bVar2) {
                 bVar2 = true;
                 goto LAB_140e6d337;
@@ -378,7 +379,7 @@ LAB_140e6d3ba:
             pcVar5 = va("ProcessManifestBuffer: Invalid file entry at index %d \n");
             OnlineSystem::DebugLog((OnlineSystem *)pOVar4,pcVar5);
             this = Online_ErrorReporting::GetInstancePtr();
-            OVar6 = MANIFEST_PROCESS_ENTRY;
+            errorCode = MANIFEST_PROCESS_ENTRY;
             goto LAB_140e6d427;
           }
           if (!bVar2) goto LAB_140e6d3ba;
@@ -386,13 +387,14 @@ LAB_140e6d337:
           pOVar4 = Online_PatchStreamer::GetInstance();
           pcVar5 = va("ProcessManifestBuffer: %d. %s \n");
           OnlineSystem::DebugLog((OnlineSystem *)pOVar4,pcVar5);
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < (param_2->data).fileCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < (outManifestData->data).fileCount);
       }
       if (bVar2) {
         bVar2 = bdJSONDeserializer::getString(&local_440,"signature",local_248,0x201);
         if (bVar2) {
-          bVar2 = HexStringToByteBuffer(local_248,0x201,(param_2->signature).signatureBytes,0x100);
+          bVar2 = HexStringToByteBuffer
+                            (local_248,0x201,(outManifestData->signature).signatureBytes,0x100);
           if (bVar2) {
             bVar2 = true;
             goto LAB_140e6d434;
@@ -403,15 +405,15 @@ LAB_140e6d337:
       pcVar5 = va("ProcessManifestBuffer: Invalid Json object!. \n");
       OnlineSystem::DebugLog((OnlineSystem *)pOVar4,pcVar5);
       this = Online_ErrorReporting::GetInstancePtr();
-      OVar6 = MANIFEST_PROCESS_SIGNATURE;
+      errorCode = MANIFEST_PROCESS_SIGNATURE;
     }
     else {
       this = Online_ErrorReporting::GetInstancePtr();
-      OVar6 = MANIFEST_FILE_COUNT;
+      errorCode = MANIFEST_FILE_COUNT;
     }
   }
 LAB_140e6d427:
-  Online_ErrorReporting::ReportError(this,OVar6,(char *)0x0);
+  Online_ErrorReporting::ReportError(this,errorCode,(char *)0x0);
   bVar2 = false;
 LAB_140e6d434:
   bdJSONDeserializer::~bdJSONDeserializer(&local_460);

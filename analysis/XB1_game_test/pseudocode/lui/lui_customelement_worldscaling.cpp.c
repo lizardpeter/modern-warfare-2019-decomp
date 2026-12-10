@@ -23,15 +23,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUIWorldScaling * __cdecl LUIElement_WorldScaling_GetData(LUIElement *param_1,lua_State *param_2)
+LUIWorldScaling * __cdecl LUIElement_WorldScaling_GetData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -49,145 +49,145 @@ LUIWorldScaling * __cdecl LUIElement_WorldScaling_GetData(LUIElement *param_1,lu
 
 void __cdecl
 LUIElement_WorldScaling_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
-  vec3_t *pvVar1;
-  longlong lVar2;
-  undefined1 auVar3 [16];
-  int iVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
+  vec3_t *worldPos;
+  longlong lVar1;
+  undefined1 auVar2 [16];
+  int line;
+  ScreenPlacement *scrPlace;
+  float fVar3;
+  float fVar4;
+  undefined1 auVar5 [64];
   undefined1 extraout_var [60];
-  float fVar9;
-  undefined1 auVar10 [16];
+  float fVar6;
+  undefined1 auVar7 [16];
   undefined1 in_register_000012c4 [60];
+  float fVar8;
+  undefined1 auVar9 [16];
+  float fVar10;
   float fVar11;
-  undefined1 auVar12 [16];
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
+  undefined1 auVar14 [16];
+  undefined1 auVar16 [64];
+  undefined1 auVar17 [64];
+  float fVar18;
   undefined1 auStackY_178 [32];
-  char *pcVar22;
+  char *fmt;
   vec2_t local_d8;
   ulonglong local_d0;
-  undefined1 auVar18 [64];
+  undefined1 auVar15 [64];
   
-  auVar19._4_60_ = in_register_000012c4;
-  auVar19._0_4_ = param_4;
+  auVar16._4_60_ = in_register_000012c4;
+  auVar16._0_4_ = alpha;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_178;
-  auVar19 = ZEXT1664(auVar19._0_16_);
-  if (param_2->customElementData == (void *)0x0) {
+  auVar16 = ZEXT1664(auVar16._0_16_);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = param_2->customElementData;
+  worldPos = element->customElementData;
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar5 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar4 = 0x7f;
-        pcVar22 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar4 = 0x82;
-        pcVar22 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
-                         ASSERT_TYPE_ASSERT,"",pcVar22);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar5 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  fVar6 = LUI_Render_GetCurrentUnitScale();
-  CG_WorldPosToScreenPosReal(param_1,pSVar5,pvVar1,&local_d8);
-  auVar20 = ZEXT464(0x3f800000);
-  fVar21 = 0.5;
-  auVar17._0_12_ = ZEXT812(0);
-  auVar17._12_4_ = 0;
-  auVar18 = ZEXT1664(auVar17);
-  if (((0.0 < fVar6) && (0.0 < *(float *)((longlong)pvVar1 + 0x14))) && (0.0 < pvVar1[2].v[0])) {
-    lVar2 = *(longlong *)((longlong)pvVar1 + 0x20);
-    fVar11 = 1.0 / fVar6;
-    fVar16 = (pSVar5->realViewportSize).v[0] * 0.5 * fVar11;
-    fVar15 = (pSVar5->realViewportSize).v[1] * 0.5 * fVar11;
-    fVar14 = (*(float *)(lVar2 + 0xd4) + *(float *)(lVar2 + 0xcc)) * 0.5 * fVar11 - fVar16;
-    fVar7 = fVar14 * pvVar1[2].v[0];
-    fVar13 = (*(float *)(lVar2 + 0xd8) + *(float *)(lVar2 + 0xd0)) * 0.5 * fVar11 - fVar15;
-    fVar9 = fVar13 * *(float *)((longlong)pvVar1 + 0x14);
-    fVar11 = ABS(fVar9) + 1e-10;
-    auVar12 = ZEXT416((uint)fVar7);
-    auVar10 = vcmpss_avx(auVar17,auVar12,2);
-    auVar10 = vblendvps_avx(ZEXT416((uint)(fVar11 + fVar7)),ZEXT416((uint)(fVar7 - fVar11)),auVar10)
-    ;
-    auVar3 = vcmpss_avx(auVar17,auVar12,2);
-    auVar3 = vblendvps_avx(ZEXT416((uint)(fVar11 - fVar7)),ZEXT416((uint)(fVar11 + fVar7)),auVar3);
-    fVar11 = auVar10._0_4_ / auVar3._0_4_;
-    auVar10 = vcmpss_avx(auVar17,auVar12,2);
-    auVar10 = vblendvps_avx(SUB6416(ZEXT464(0x4016cbe4),0),SUB6416(ZEXT464(0x3f490fdb),0),auVar10);
-    fVar11 = (fVar11 * 0.1963 * fVar11 - 0.9817) * fVar11 + auVar10._0_4_;
-    auVar10._0_4_ = -fVar11;
-    auVar10._4_4_ = 0x80000000;
-    auVar10._8_4_ = 0x80000000;
-    auVar10._12_4_ = 0x80000000;
-    auVar17 = vcmpss_avx(auVar17,ZEXT416((uint)fVar9),2);
-    auVar17 = vblendvps_avx(auVar10,ZEXT416((uint)fVar11),auVar17);
-    auVar8 = ZEXT464(auVar17._0_4_);
+  fVar3 = LUI_Render_GetCurrentUnitScale();
+  CG_WorldPosToScreenPosReal(localClientNum,scrPlace,worldPos,&local_d8);
+  auVar17 = ZEXT464(0x3f800000);
+  fVar18 = 0.5;
+  auVar14._0_12_ = ZEXT812(0);
+  auVar14._12_4_ = 0;
+  auVar15 = ZEXT1664(auVar14);
+  if (((0.0 < fVar3) && (0.0 < *(float *)((longlong)worldPos + 0x14))) && (0.0 < worldPos[2].v[0]))
+  {
+    lVar1 = *(longlong *)((longlong)worldPos + 0x20);
+    fVar8 = 1.0 / fVar3;
+    fVar13 = (scrPlace->realViewportSize).v[0] * 0.5 * fVar8;
+    fVar12 = (scrPlace->realViewportSize).v[1] * 0.5 * fVar8;
+    fVar11 = (*(float *)(lVar1 + 0xd4) + *(float *)(lVar1 + 0xcc)) * 0.5 * fVar8 - fVar13;
+    fVar4 = fVar11 * worldPos[2].v[0];
+    fVar10 = (*(float *)(lVar1 + 0xd8) + *(float *)(lVar1 + 0xd0)) * 0.5 * fVar8 - fVar12;
+    fVar6 = fVar10 * *(float *)((longlong)worldPos + 0x14);
+    fVar8 = ABS(fVar6) + 1e-10;
+    auVar9 = ZEXT416((uint)fVar4);
+    auVar7 = vcmpss_avx(auVar14,auVar9,2);
+    auVar7 = vblendvps_avx(ZEXT416((uint)(fVar8 + fVar4)),ZEXT416((uint)(fVar4 - fVar8)),auVar7);
+    auVar2 = vcmpss_avx(auVar14,auVar9,2);
+    auVar2 = vblendvps_avx(ZEXT416((uint)(fVar8 - fVar4)),ZEXT416((uint)(fVar8 + fVar4)),auVar2);
+    fVar8 = auVar7._0_4_ / auVar2._0_4_;
+    auVar7 = vcmpss_avx(auVar14,auVar9,2);
+    auVar7 = vblendvps_avx(SUB6416(ZEXT464(0x4016cbe4),0),SUB6416(ZEXT464(0x3f490fdb),0),auVar7);
+    fVar8 = (fVar8 * 0.1963 * fVar8 - 0.9817) * fVar8 + auVar7._0_4_;
+    auVar7._0_4_ = -fVar8;
+    auVar7._4_4_ = 0x80000000;
+    auVar7._8_4_ = 0x80000000;
+    auVar7._12_4_ = 0x80000000;
+    auVar14 = vcmpss_avx(auVar14,ZEXT416((uint)fVar6),2);
+    auVar14 = vblendvps_avx(auVar7,ZEXT416((uint)fVar8),auVar14);
+    auVar5 = ZEXT464(auVar14._0_4_);
     __libm_sse2_sincosf_();
-    auVar17 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
-    fVar15 = (auVar8._0_4_ * pvVar1[2].v[0] + fVar15) - fVar15;
-    fVar16 = (auVar17._0_4_ * *(float *)((longlong)pvVar1 + 0x14) + fVar16) - fVar16;
-    fVar11 = (fVar13 * fVar13 + fVar14 * fVar14) - (fVar15 * fVar15 + fVar16 * fVar16);
-    if (fVar11 <= auVar18._0_4_) {
-      auVar8._0_4_ = I_fclamp(SQRT(-fVar11) * (auVar20._0_4_ / *(float *)((longlong)pvVar1 + 0x1c)),
-                              0.0,auVar19._0_4_);
-      auVar8._4_60_ = extraout_var;
-      auVar19 = ZEXT1664(auVar8._0_16_);
+    auVar14 = vshufps_avx(auVar5._0_16_,auVar5._0_16_,1);
+    fVar12 = (auVar5._0_4_ * worldPos[2].v[0] + fVar12) - fVar12;
+    fVar13 = (auVar14._0_4_ * *(float *)((longlong)worldPos + 0x14) + fVar13) - fVar13;
+    fVar8 = (fVar10 * fVar10 + fVar11 * fVar11) - (fVar12 * fVar12 + fVar13 * fVar13);
+    if (fVar8 <= auVar15._0_4_) {
+      auVar5._0_4_ = I_fclamp(SQRT(-fVar8) * (auVar17._0_4_ / *(float *)((longlong)worldPos + 0x1c))
+                              ,0.0,auVar16._0_4_);
+      auVar5._4_60_ = extraout_var;
+      auVar16 = ZEXT1664(auVar5._0_16_);
     }
     else {
-      auVar19 = ZEXT1264(ZEXT812(0));
+      auVar16 = ZEXT1264(ZEXT812(0));
     }
   }
-  fVar11 = pvVar1[1].v[0];
-  fVar16 = auVar18._0_4_;
-  if (fVar16 < fVar11) {
-    fVar6 = ABS(param_2->top - local_d8.v[1]) / fVar6;
-    if (fVar6 <= fVar11) {
+  fVar8 = worldPos[1].v[0];
+  fVar13 = auVar15._0_4_;
+  if (fVar13 < fVar8) {
+    fVar3 = ABS(element->top - local_d8.v[1]) / fVar3;
+    if (fVar3 <= fVar8) {
       return;
     }
-    if (auVar20._0_4_ <= *(float *)((longlong)pvVar1 + 0x10)) {
-      auVar17 = vminss_avx(ZEXT416((uint)((fVar6 - fVar11) / *(float *)((longlong)pvVar1 + 0x10))),
-                           auVar19._0_16_);
-      auVar19 = ZEXT1664(auVar17);
+    if (auVar17._0_4_ <= *(float *)((longlong)worldPos + 0x10)) {
+      auVar14 = vminss_avx(ZEXT416((uint)((fVar3 - fVar8) / *(float *)((longlong)worldPos + 0x10))),
+                           auVar16._0_16_);
+      auVar16 = ZEXT1664(auVar14);
     }
   }
-  if (fVar16 < auVar19._0_4_) {
-    fVar6 = param_2->top;
-    fVar11 = local_d8.v[1] - fVar6;
-    fVar15 = param_2->right - param_2->left;
-    if (fVar16 <= fVar11) {
-      fVar16 = fVar15 * fVar21 + param_2->left;
-      fVar7 = local_d8.v[0] - fVar16;
-      auVar10 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar11 * fVar11));
-      auVar17 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar10,auVar20._0_16_,auVar17);
-      fVar9 = auVar20._0_4_ / auVar17._0_4_;
-      fVar7 = atan2f(fVar7 * fVar9,fVar11 * fVar9);
+  if (fVar13 < auVar16._0_4_) {
+    fVar3 = element->top;
+    fVar8 = local_d8.v[1] - fVar3;
+    fVar12 = element->right - element->left;
+    if (fVar13 <= fVar8) {
+      fVar13 = fVar12 * fVar18 + element->left;
+      fVar4 = local_d8.v[0] - fVar13;
+      auVar7 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar8 * fVar8));
+      auVar14 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+      auVar14 = vblendvps_avx(auVar7,auVar17._0_16_,auVar14);
+      fVar6 = auVar17._0_4_ / auVar14._0_4_;
+      fVar4 = atan2f(fVar4 * fVar6,fVar8 * fVar6);
       LUI_Render_DrawQuadRotatedRelativeToPoint
-                (param_1,param_2,fVar16,fVar6,fVar16,fVar11 * fVar21 + fVar6,fVar15,fVar11,
-                 auVar18._0_4_,auVar18._0_4_,auVar20._0_4_,auVar20._0_4_,fVar7 * -57.295776,param_5,
-                 param_6,param_7,auVar19._0_4_,(param_2->field36_0x110).imageData.image,param_8);
+                (localClientNum,element,fVar13,fVar3,fVar13,fVar8 * fVar18 + fVar3,fVar12,fVar8,
+                 auVar15._0_4_,auVar15._0_4_,auVar17._0_4_,auVar17._0_4_,fVar4 * -57.295776,red,
+                 green,blue,auVar16._0_4_,(element->field36_0x110).imageData.image,luaVM);
     }
   }
   return;
@@ -204,28 +204,28 @@ LUIElement_WorldScaling_Render
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIWorldScaling * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIWorldScaling>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIWorldScaling>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIWorldScaling *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,0x28);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,0x28);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   *(undefined8 *)&pLVar2->worldOrigin = 0;
   *(undefined8 *)((longlong)&pLVar2->worldOrigin + 8) = 0;
   pLVar2->heightFadeMargin = 0.0;
@@ -247,15 +247,15 @@ LUI_LUIElement_AllocateCustomElementData<LUIWorldScaling>(LUIElement *param_1,lu
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIWorldScaling * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIWorldScaling>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIWorldScaling>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -268,54 +268,54 @@ LUI_LUIElement_RetrieveCustomElementData<LUIWorldScaling>(LUIElement *param_1,lu
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_WorldScaling_SetWorldOrigin(lua_State *param_1)
+int __cdecl LUIElement_WorldScaling_SetWorldOrigin(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIWorldScaling *pLVar3;
+  LUIElement *element;
+  LUIWorldScaling *pLVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isuserdata(param_1,1);
+              iVar1 = lua_isuserdata(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,3);
+                  iVar1 = lua_isnumber(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,4);
+                    iVar1 = lua_isnumber(luaVM,4);
                     if (iVar1 != 0) {
-                      pLVar2 = LUI_ToElement(param_1,1);
-                      fVar4 = lui_tonumber32(param_1,2);
-                      fVar5 = lui_tonumber32(param_1,3);
-                      fVar6 = lui_tonumber32(param_1,4);
-                      pLVar3 = LUIElement_WorldScaling_GetData(pLVar2,param_1);
-                      (pLVar3->worldOrigin).v[0] = fVar4;
-                      (pLVar3->worldOrigin).v[1] = fVar5;
-                      (pLVar3->worldOrigin).v[2] = fVar6;
+                      element = LUI_ToElement(luaVM,1);
+                      fVar3 = lui_tonumber32(luaVM,2);
+                      fVar4 = lui_tonumber32(luaVM,3);
+                      fVar5 = lui_tonumber32(luaVM,4);
+                      pLVar2 = LUIElement_WorldScaling_GetData(element,luaVM);
+                      (pLVar2->worldOrigin).v[0] = fVar3;
+                      (pLVar2->worldOrigin).v[1] = fVar4;
+                      (pLVar2->worldOrigin).v[2] = fVar5;
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -326,7 +326,7 @@ int __cdecl LUIElement_WorldScaling_SetWorldOrigin(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetWorldOrigin( worldX, worldY, worldZ )");
+  luaL_error(luaVM,"USAGE: element:SetWorldOrigin( worldX, worldY, worldZ )");
 }
 
 
@@ -345,18 +345,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupWorldScalingEleme
 
 // 140B56E60  LUI_LuaCall_LUIElement_SetupWorldScalingElement  (lui/lui_customelement_worldscaling.cpp:153)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupWorldScalingElement(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupWorldScalingElement(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupWorldScalingElement_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupWorldScalingElement_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -373,7 +373,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupWorldScalingElement(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupWorldScalingElement_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupWorldScalingElement_impl(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -383,147 +383,147 @@ int __cdecl LUI_LuaCall_LUIElement_SetupWorldScalingElement_impl(lua_State *para
   undefined1 auVar5 [16];
   bool bVar6;
   int iVar7;
-  LUIElement *pLVar8;
-  LUIWorldScaling *pLVar9;
-  LUIElement *pLVar10;
-  float fVar11;
+  LUIElement *element;
+  LUIWorldScaling *pLVar8;
+  LUIElement *pLVar9;
+  float fVar10;
   undefined1 extraout_var [12];
   undefined1 extraout_var_00 [12];
   undefined1 extraout_var_01 [12];
   undefined1 extraout_var_02 [12];
   undefined1 extraout_var_03 [12];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   
-  iVar7 = lua_gettop(param_1);
+  iVar7 = lua_gettop(luaVM);
   if (iVar7 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar7 = lua_isuserdata(param_1,1);
+  iVar7 = lua_isuserdata(luaVM,1);
   if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar7 = lua_type(param_1,2);
+  iVar7 = lua_type(luaVM,2);
   if (iVar7 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar8 = LUI_ToElement(param_1,1);
-  LUI_LUIElement_RegisterMethods(pLVar8,param_1,s_worldScalingMethods);
-  if (pLVar8->customElementData == (void *)0x0) {
-    bVar6 = LUI_ElementHasWeakTableEntry(pLVar8,param_1);
+  element = LUI_ToElement(luaVM,1);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_worldScalingMethods);
+  if (element->customElementData == (void *)0x0) {
+    bVar6 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar8,param_1);
-    pLVar9 = lua_newuserdata(param_1,0x28);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar8->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    pLVar8 = lua_newuserdata(luaVM,0x28);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar8->customElementData = pLVar9;
-    *(undefined8 *)&pLVar9->worldOrigin = 0;
-    *(undefined8 *)((longlong)&pLVar9->worldOrigin + 8) = 0;
-    pLVar9->heightFadeMargin = 0.0;
-    pLVar9->horizontalHideRadius = 0.0;
-    pLVar9->verticalHideRadius = 0.0;
-    pLVar9->centerFadeMargin = 0.0;
-    pLVar9->fadeLocusElement = (LUIElement *)0x0;
+    element->customElementData = pLVar8;
+    *(undefined8 *)&pLVar8->worldOrigin = 0;
+    *(undefined8 *)((longlong)&pLVar8->worldOrigin + 8) = 0;
+    pLVar8->heightFadeMargin = 0.0;
+    pLVar8->horizontalHideRadius = 0.0;
+    pLVar8->verticalHideRadius = 0.0;
+    pLVar8->centerFadeMargin = 0.0;
+    pLVar8->fadeLocusElement = (LUIElement *)0x0;
   }
   else {
-    pLVar9 = LUI_LUIElement_RetrieveCustomElementData<LUIWorldScaling>(pLVar8,param_1);
+    pLVar8 = LUI_LUIElement_RetrieveCustomElementData<LUIWorldScaling>(element,luaVM);
   }
-  lua_getfield(param_1,2,"hideHeight");
-  iVar7 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"hideHeight");
+  iVar7 = lua_isnumber(luaVM,-1);
   if (iVar7 == 0) {
-    auVar12._0_12_ = ZEXT812(0);
-    auVar12._12_4_ = 0;
-    fVar11 = 0.0;
+    auVar11._0_12_ = ZEXT812(0);
+    auVar11._12_4_ = 0;
+    fVar10 = 0.0;
   }
   else {
-    fVar11 = lui_tonumber32(param_1,-1);
-    auVar12._0_12_ = ZEXT812(0);
-    auVar12._12_4_ = 0;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    auVar11._0_12_ = ZEXT812(0);
+    auVar11._12_4_ = 0;
     auVar1._4_12_ = extraout_var;
-    auVar1._0_4_ = fVar11;
-    auVar1 = vmaxss_avx(auVar1,auVar12);
-    fVar11 = auVar1._0_4_;
+    auVar1._0_4_ = fVar10;
+    auVar1 = vmaxss_avx(auVar1,auVar11);
+    fVar10 = auVar1._0_4_;
   }
-  auVar13 = ZEXT1664(auVar12);
-  pLVar9->hideHeight = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"heightFadeMargin");
-  iVar7 = lua_isnumber(param_1,-1);
+  auVar12 = ZEXT1664(auVar11);
+  pLVar8->hideHeight = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"heightFadeMargin");
+  iVar7 = lua_isnumber(luaVM,-1);
   if (iVar7 == 0) {
-    fVar11 = 0.0;
+    fVar10 = 0.0;
   }
   else {
-    fVar11 = lui_tonumber32(param_1,-1);
+    fVar10 = lui_tonumber32(luaVM,-1);
     auVar2._4_12_ = extraout_var_00;
-    auVar2._0_4_ = fVar11;
-    auVar12 = vmaxss_avx(auVar2,auVar13._0_16_);
-    fVar11 = auVar12._0_4_;
+    auVar2._0_4_ = fVar10;
+    auVar11 = vmaxss_avx(auVar2,auVar12._0_16_);
+    fVar10 = auVar11._0_4_;
   }
-  pLVar9->heightFadeMargin = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"centerFadeMargin");
-  iVar7 = lua_isnumber(param_1,-1);
+  pLVar8->heightFadeMargin = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"centerFadeMargin");
+  iVar7 = lua_isnumber(luaVM,-1);
   if (iVar7 == 0) {
-    fVar11 = 0.0;
+    fVar10 = 0.0;
   }
   else {
-    fVar11 = lui_tonumber32(param_1,-1);
+    fVar10 = lui_tonumber32(luaVM,-1);
     auVar3._4_12_ = extraout_var_01;
-    auVar3._0_4_ = fVar11;
-    auVar12 = vmaxss_avx(auVar3,auVar13._0_16_);
-    fVar11 = auVar12._0_4_;
+    auVar3._0_4_ = fVar10;
+    auVar11 = vmaxss_avx(auVar3,auVar12._0_16_);
+    fVar10 = auVar11._0_4_;
   }
-  pLVar9->centerFadeMargin = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"horizontalHideRadius");
-  iVar7 = lua_isnumber(param_1,-1);
+  pLVar8->centerFadeMargin = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"horizontalHideRadius");
+  iVar7 = lua_isnumber(luaVM,-1);
   if (iVar7 == 0) {
-    fVar11 = 0.0;
+    fVar10 = 0.0;
   }
   else {
-    fVar11 = lui_tonumber32(param_1,-1);
+    fVar10 = lui_tonumber32(luaVM,-1);
     auVar4._4_12_ = extraout_var_02;
-    auVar4._0_4_ = fVar11;
-    auVar12 = vmaxss_avx(auVar4,auVar13._0_16_);
-    fVar11 = auVar12._0_4_;
+    auVar4._0_4_ = fVar10;
+    auVar11 = vmaxss_avx(auVar4,auVar12._0_16_);
+    fVar10 = auVar11._0_4_;
   }
-  pLVar9->horizontalHideRadius = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"verticalHideRadius");
-  iVar7 = lua_isnumber(param_1,-1);
+  pLVar8->horizontalHideRadius = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"verticalHideRadius");
+  iVar7 = lua_isnumber(luaVM,-1);
   if (iVar7 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
+    fVar10 = lui_tonumber32(luaVM,-1);
     auVar5._4_12_ = extraout_var_03;
-    auVar5._0_4_ = fVar11;
-    auVar12 = vmaxss_avx(auVar5,auVar13._0_16_);
-    auVar13 = ZEXT1664(auVar12);
+    auVar5._0_4_ = fVar10;
+    auVar11 = vmaxss_avx(auVar5,auVar12._0_16_);
+    auVar12 = ZEXT1664(auVar11);
   }
-  pLVar9->verticalHideRadius = auVar13._0_4_;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"fadeLocusElement");
-  iVar7 = lua_isuserdata(param_1,-1);
-  pLVar10 = pLVar8;
+  pLVar8->verticalHideRadius = auVar12._0_4_;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"fadeLocusElement");
+  iVar7 = lua_isuserdata(luaVM,-1);
+  pLVar9 = element;
   if (iVar7 != 0) {
-    pLVar10 = LUI_ToElement(param_1,-1);
+    pLVar9 = LUI_ToElement(luaVM,-1);
   }
-  pLVar9->fadeLocusElement = pLVar10;
-  lua_settop(param_1,-2);
-  *(undefined8 *)&pLVar9->worldOrigin = 0;
-  (pLVar9->worldOrigin).v[2] = 0.0;
-  pLVar8->renderFunction = LUIElement_WorldScaling_Render;
+  pLVar8->fadeLocusElement = pLVar9;
+  lua_settop(luaVM,-2);
+  *(undefined8 *)&pLVar8->worldOrigin = 0;
+  (pLVar8->worldOrigin).v[2] = 0.0;
+  element->renderFunction = LUIElement_WorldScaling_Render;
   return 0;
 }
 

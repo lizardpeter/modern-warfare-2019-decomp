@@ -17,8 +17,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140F88BF0  ClientFrameInternal  (qcommon/net_debugsockets.cpp:287)
 
 bool __thiscall
-DebugSocketClient::ClientFrameInternal
-          (DebugSocketClient *this,rdbgClientInfo *param_1,bool *param_2)
+DebugSocketClient::ClientFrameInternal(DebugSocketClient *this,rdbgClientInfo *ci,bool *outSuccess)
 
 {
   return false;
@@ -29,7 +28,7 @@ DebugSocketClient::ClientFrameInternal
 
 void __thiscall
 DebugSocketClient::RecvHandlerInternal
-          (DebugSocketClient *this,rdbgClientInfo *param_1,char *param_2,uint param_3)
+          (DebugSocketClient *this,rdbgClientInfo *ci,char *pCommand,uint commandLength)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -95,19 +94,19 @@ bool __thiscall DebugSocketClientRadiant::UseKeepAlive(DebugSocketClientRadiant 
 
 // 140F87D30  Core_strcpy_truncate_or_fill_zero<16>  (<external>/workspace/iw8/shared/codware/core/core_string.h:347)
 
-bool __cdecl Core_strcpy_truncate_or_fill_zero<16>(char (*param_1) [16],char *param_2)
+bool __cdecl Core_strcpy_truncate_or_fill_zero<16>(char (*dest) [16],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate_or_fill_zero(*param_1,0x10,param_2);
+  bVar1 = Core_strcpy_truncate_or_fill_zero(*dest,0x10,src);
   return bVar1;
 }
 
 
 // 140F8FB40  rdbgClientIsConnected  (qcommon/net_debugsockets.cpp:435)
 
-bool __cdecl rdbgClientIsConnected(rdbgClientType_t param_1)
+bool __cdecl rdbgClientIsConnected(rdbgClientType_t inType)
 
 {
   rdbgClientType_t *prVar1;
@@ -116,7 +115,7 @@ bool __cdecl rdbgClientIsConnected(rdbgClientType_t param_1)
   iVar2 = 0;
   prVar1 = &s_debugSocketClients[0].type;
   do {
-    if (*prVar1 == param_1) {
+    if (*prVar1 == inType) {
       return (longlong)iVar2 * 0x81f8 != -0x14b9a5f80;
     }
     iVar2 = iVar2 + 1;
@@ -240,27 +239,29 @@ char * __cdecl IWErrorString(void)
 
 // 140F8C1C0  IWSocketDataSend  (qcommon/net_debugsockets.cpp:659)
 
-int __cdecl IWSocketDataSend(ulong64 param_1,void *param_2,int param_3,int param_4,int param_5)
+int __cdecl
+IWSocketDataSend(ulong64 sock,void *buff,int buffSize,int transferedSoFar,int totalNeeded)
 
 {
   int iVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x296,
                        ASSERT_TYPE_ASSERT,"(buff)","%s");
   }
-  if (param_3 < param_5) {
+  if (buffSize < totalNeeded) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(buffSize >= totalNeeded)","%s");
   }
-  if (param_5 <= param_4) {
+  if (totalNeeded <= transferedSoFar) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(totalNeeded > transferedSoFar)","%s");
   }
-  iVar1 = Ordinal_19(param_1,(longlong)param_2 + (longlong)param_4,param_5 - param_4,0);
+  iVar1 = Ordinal_19(sock,(longlong)buff + (longlong)transferedSoFar,totalNeeded - transferedSoFar,0
+                    );
   if (iVar1 == -1) {
     iVar1 = Ordinal_111();
     if (iVar1 == 0x2733) {
@@ -280,27 +281,29 @@ int __cdecl IWSocketDataSend(ulong64 param_1,void *param_2,int param_3,int param
 
 // 140F8C040  IWSocketDataRecv  (qcommon/net_debugsockets.cpp:691)
 
-int __cdecl IWSocketDataRecv(ulong64 param_1,void *param_2,int param_3,int param_4,int param_5)
+int __cdecl
+IWSocketDataRecv(ulong64 sock,void *buff,int buffSize,int transferedSoFar,int totalNeeded)
 
 {
   int iVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,"(buff)","%s");
   }
-  if (param_3 < param_5) {
+  if (buffSize < totalNeeded) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x2b7,
                        ASSERT_TYPE_ASSERT,"(buffSize >= totalNeeded)","%s");
   }
-  if (param_5 <= param_4) {
+  if (totalNeeded <= transferedSoFar) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(totalNeeded > transferedSoFar)","%s");
   }
-  iVar1 = Ordinal_16(param_1,(longlong)param_2 + (longlong)param_4,param_5 - param_4,0);
+  iVar1 = Ordinal_16(sock,(longlong)buff + (longlong)transferedSoFar,totalNeeded - transferedSoFar,0
+                    );
   if (iVar1 == -1) {
     iVar1 = Ordinal_111();
     if (iVar1 == 0x2733) {
@@ -320,25 +323,25 @@ int __cdecl IWSocketDataRecv(ulong64 param_1,void *param_2,int param_3,int param
 
 // 140F8C340  IWSocketDataSendBLOCKING  (qcommon/net_debugsockets.cpp:751)
 
-bool __cdecl IWSocketDataSendBLOCKING(ulong64 param_1,void *param_2,int param_3,int param_4)
+bool __cdecl IWSocketDataSendBLOCKING(ulong64 sock,void *buff,int buffLimit,int totalNeeded)
 
 {
   int iVar1;
-  int iVar2;
+  int transferedSoFar;
   
-  iVar2 = 0;
-  iVar1 = IWSocketDataSend(param_1,param_2,param_3,0,param_4);
+  transferedSoFar = 0;
+  iVar1 = IWSocketDataSend(sock,buff,buffLimit,0,totalNeeded);
   while( true ) {
     if (iVar1 < 0) {
       return false;
     }
-    iVar2 = iVar2 + iVar1;
-    if (param_4 < iVar2) break;
-    if (iVar2 == param_4) {
+    transferedSoFar = transferedSoFar + iVar1;
+    if (totalNeeded < transferedSoFar) break;
+    if (transferedSoFar == totalNeeded) {
       return true;
     }
     Sys_Sleep(1);
-    iVar1 = IWSocketDataSend(param_1,param_2,param_3,iVar2,param_4);
+    iVar1 = IWSocketDataSend(sock,buff,buffLimit,transferedSoFar,totalNeeded);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x2e2,
@@ -351,15 +354,15 @@ bool __cdecl IWSocketDataSendBLOCKING(ulong64 param_1,void *param_2,int param_3,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl CreateHostSocket(ushort param_1)
+ulong64 __cdecl CreateHostSocket(ushort portNum)
 
 {
   longlong *plVar1;
   undefined2 uVar2;
   int iVar3;
-  long lVar4;
-  ulong64 uVar5;
-  char *pcVar6;
+  long __hrArg;
+  ulong64 uVar4;
+  char *fmt;
   undefined1 auStack_b8 [32];
   undefined4 local_98;
   ushort local_88 [4];
@@ -376,7 +379,7 @@ ulong64 __cdecl CreateHostSocket(ushort param_1)
   
   local_50 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_88[0] = param_1;
+  local_88[0] = portNum;
   iVar3 = __Platform_WindowsCreateStringReference(L"DebugTraffic",0xc,local_40,&local_58);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -394,10 +397,10 @@ ulong64 __cdecl CreateHostSocket(ushort param_1)
   local_78.__j = 0xdd;
   local_78.__k = 0x8c;
   local_60 = (longlong *)0x0;
-  lVar4 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Networking.SecureDeviceAssociationTemplate",&local_78,&local_60)
-  ;
-  if (-1 < lVar4) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Networking.SecureDeviceAssociationTemplate",&local_78,
+                       &local_60);
+  if (-1 < __hrArg) {
     local_68 = (longlong *)0x0;
     iVar3 = (**(code **)(*local_60 + 0x30))(local_60,local_58,&local_68);
     plVar1 = local_68;
@@ -419,48 +422,48 @@ ulong64 __cdecl CreateHostSocket(ushort param_1)
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    uVar5 = Ordinal_23(2,1);
-    if (uVar5 != 0xffffffffffffffff) {
+    uVar4 = Ordinal_23(2,1);
+    if (uVar4 != 0xffffffffffffffff) {
       local_88[0] = 1;
       local_88[1] = 0;
       local_98 = 4;
-      iVar3 = Ordinal_21(uVar5,0xffff,4,local_88);
+      iVar3 = Ordinal_21(uVar4,0xffff,4,local_88);
       if (iVar3 < 0) {
         Com_Printf(0x19,"Failed to set SO_REUSEADDR on socket.\n");
       }
       local_20 = 0;
       local_28 = 2;
-      uVar2 = Ordinal_9(param_1);
+      uVar2 = Ordinal_9(portNum);
       local_28 = (ulonglong)CONCAT22(uVar2,(undefined2)local_28);
-      iVar3 = Ordinal_2(uVar5,&local_28,0x10);
+      iVar3 = Ordinal_2(uVar4,&local_28,0x10);
       if (iVar3 < 0) {
         NET_ErrorString();
-        pcVar6 = "bind %d failed: %s\n";
+        fmt = "bind %d failed: %s\n";
       }
       else {
-        iVar3 = Ordinal_13(uVar5,8);
+        iVar3 = Ordinal_13(uVar4,8);
         if (-1 < iVar3) {
           local_88[0] = 1;
           local_88[1] = 0;
-          iVar3 = Ordinal_10(uVar5,0x8004667e,local_88);
+          iVar3 = Ordinal_10(uVar4,0x8004667e,local_88);
           if (iVar3 == 0) {
-            return uVar5;
+            return uVar4;
           }
           Ordinal_111();
           Com_PrintError(1,"Unable to set socket to non blocking. Error: %d\n");
-          Ordinal_3(uVar5);
+          Ordinal_3(uVar4);
           return 0;
         }
         NET_ErrorString();
-        pcVar6 = "listen %d failed: %s\n";
+        fmt = "listen %d failed: %s\n";
       }
-      Com_PrintError(1,pcVar6);
-      Ordinal_3(uVar5);
+      Com_PrintError(1,fmt);
+      Ordinal_3(uVar4);
     }
     return 0xffffffffffffffff;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(lVar4);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -478,10 +481,10 @@ undefined * `CreateHostSocket'::__l1::catch_6(void)
 
 // 140F892A0  ClientPrintIP  (qcommon/net_debugsockets.cpp:849)
 
-void __cdecl ClientPrintIP(rdbgClientInfo *param_1)
+void __cdecl ClientPrintIP(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x352,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -495,7 +498,7 @@ void __cdecl ClientPrintIP(rdbgClientInfo *param_1)
 // global s_devhostRecvBuffer 14b95d614 HighGlobal uint (4)
 // global s_devhostRecvBuffer unique:1000021e HighGlobal rdbgClientType_t (4)
 
-bool __cdecl Com_DevhostRDBGCallback(ComDevhostReadHandle *param_1)
+bool __cdecl Com_DevhostRDBGCallback(ComDevhostReadHandle *handle)
 
 {
   short sVar1;
@@ -507,7 +510,7 @@ bool __cdecl Com_DevhostRDBGCallback(ComDevhostReadHandle *param_1)
   int iVar7;
   uchar local_res8 [8];
   
-  sVar1 = param_1->m_command;
+  sVar1 = handle->m_command;
   if (sVar1 != 0) {
     iVar5 = 0;
     prVar4 = &s_debugSocketClients[0].type;
@@ -522,14 +525,14 @@ bool __cdecl Com_DevhostRDBGCallback(ComDevhostReadHandle *param_1)
                                ,"%s");
           }
           s_devhostRecvBuffer.bodyXferCnt = 0;
-          uVar2 = param_1->m_size - param_1->m_bytesRead;
+          uVar2 = handle->m_size - handle->m_bytesRead;
           s_devhostRecvBuffer.bodyLength = 0x8100;
           if (uVar2 < 0x8101) {
             s_devhostRecvBuffer.bodyLength = uVar2;
           }
           s_devhostRecvBuffer.clientType = (int)sVar1;
           ComDevhostReadHandle::Read
-                    (param_1,(uchar *)s_devhostRecvBuffer.buffer,s_devhostRecvBuffer.bodyLength);
+                    (handle,(uchar *)s_devhostRecvBuffer.buffer,s_devhostRecvBuffer.bodyLength);
         }
         return false;
       }
@@ -538,7 +541,7 @@ bool __cdecl Com_DevhostRDBGCallback(ComDevhostReadHandle *param_1)
     } while ((longlong)prVar4 < 0x14b9e6f44);
     return false;
   }
-  ComDevhostReadHandle::Read(param_1,local_res8,1);
+  ComDevhostReadHandle::Read(handle,local_res8,1);
   prVar4 = &s_debugSocketClients[0].type;
   iVar7 = 0;
   iVar5 = iVar7;
@@ -579,31 +582,31 @@ LAB_140f89a68:
 // global s_devhostRecvBuffer 14b965718 HighGlobal rdbgClientType_t (4)
 
 int __cdecl
-Com_DevhostRead(rdbgClientInfo *param_1,void *param_2,int param_3,int param_4,int param_5)
+Com_DevhostRead(rdbgClientInfo *ci,void *buff,int buffSize,int transferedSoFar,int totalNeeded)
 
 {
   int iVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x399,
                        ASSERT_TYPE_ASSERT,"(buff)","%s");
   }
-  if (param_5 <= param_3) {
-    if (param_4 < param_5) {
+  if (totalNeeded <= buffSize) {
+    if (transferedSoFar < totalNeeded) {
       if (s_devhostRecvBuffer.bodyLength <= s_devhostRecvBuffer.bodyXferCnt) {
         Com_DevhostUpdate(0x800);
       }
       iVar1 = s_devhostRecvBuffer.bodyLength - s_devhostRecvBuffer.bodyXferCnt;
-      if ((iVar1 == 0) || (param_1->type != s_devhostRecvBuffer.clientType)) {
+      if ((iVar1 == 0) || (ci->type != s_devhostRecvBuffer.clientType)) {
         iVar1 = 0;
       }
       else {
-        if (param_5 - param_4 <= iVar1) {
-          iVar1 = param_5 - param_4;
+        if (totalNeeded - transferedSoFar <= iVar1) {
+          iVar1 = totalNeeded - transferedSoFar;
         }
         if (0 < iVar1) {
-          memcpy((void *)((longlong)param_2 + (longlong)param_4),
+          memcpy((void *)((longlong)buff + (longlong)transferedSoFar),
                  s_devhostRecvBuffer.buffer + s_devhostRecvBuffer.bodyXferCnt,(longlong)iVar1);
           s_devhostRecvBuffer.bodyXferCnt = s_devhostRecvBuffer.bodyXferCnt + iVar1;
         }
@@ -622,32 +625,32 @@ Com_DevhostRead(rdbgClientInfo *param_1,void *param_2,int param_3,int param_4,in
 
 // 140F8D020  Net_DbgSockets_ClientDisconnect  (qcommon/net_debugsockets.cpp:952)
 
-void __cdecl Net_DbgSockets_ClientDisconnect(rdbgClientInfo *param_1)
+void __cdecl Net_DbgSockets_ClientDisconnect(rdbgClientInfo *ci)
 
 {
   DebugSocketClient *pDVar1;
   DebugSocketClient **ppDVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3b9,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state == RDBG_CSTATE_DISCONNECTED) {
+  if (ci->state == RDBG_CSTATE_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3ba,
                        ASSERT_TYPE_ASSERT,"(ci->state != RDBG_CSTATE_DISCONNECTED)","%s");
   }
-  if (param_1->usingDevHost == false) {
+  if (ci->usingDevHost == false) {
     Com_Printf(0x10,"Disconnected debug-client #%i (");
-    ClientPrintIP(param_1);
+    ClientPrintIP(ci);
     Com_Printf(0x10,").\n");
-    Ordinal_3(param_1->socketID);
+    Ordinal_3(ci->socketID);
   }
   ppDVar2 = g_debugSocketClients;
   do {
     pDVar1 = *ppDVar2;
-    if (pDVar1->m_clientType == param_1->type) {
+    if (pDVar1->m_clientType == ci->type) {
       if (pDVar1 != (DebugSocketClient *)0x0) {
         (**(code **)(pDVar1->_padding_ + 8))();
       }
@@ -655,139 +658,139 @@ void __cdecl Net_DbgSockets_ClientDisconnect(rdbgClientInfo *param_1)
     }
     ppDVar2 = ppDVar2 + 1;
   } while ((longlong)ppDVar2 < 0x147eb5358);
-  memset(param_1,0,0x81f8);
+  memset(ci,0,0x81f8);
   return;
 }
 
 
 // 140F89400  ClientStateSet_Idle  (qcommon/net_debugsockets.cpp:996)
 
-void __cdecl ClientStateSet_Idle(rdbgClientInfo *param_1)
+void __cdecl ClientStateSet_Idle(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state == RDBG_CSTATE_DISCONNECTED) {
+  if (ci->state == RDBG_CSTATE_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,"(ci->state != RDBG_CSTATE_DISCONNECTED)","%s");
   }
-  param_1->state = RDBG_CSTATE_IDLE;
+  ci->state = RDBG_CSTATE_IDLE;
   return;
 }
 
 
 // 140F89340  ClientStateSet_FatalError  (qcommon/net_debugsockets.cpp:1004)
 
-void __cdecl ClientStateSet_FatalError(rdbgClientInfo *param_1,char *param_2)
+void __cdecl ClientStateSet_FatalError(rdbgClientInfo *ci,char *reason)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3ed,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state == RDBG_CSTATE_DISCONNECTED) {
+  if (ci->state == RDBG_CSTATE_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3ee,
                        ASSERT_TYPE_ASSERT,"(ci->state != RDBG_CSTATE_DISCONNECTED)","%s");
   }
-  param_1->state = RDBG_CSTATE_FATALERROR;
+  ci->state = RDBG_CSTATE_FATALERROR;
   return;
 }
 
 
 // 140F894C0  ClientStateSet_Leaving  (qcommon/net_debugsockets.cpp:1017)
 
-void __cdecl ClientStateSet_Leaving(rdbgClientInfo *param_1)
+void __cdecl ClientStateSet_Leaving(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3fa,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state == RDBG_CSTATE_DISCONNECTED) {
+  if (ci->state == RDBG_CSTATE_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,"(ci->state != RDBG_CSTATE_DISCONNECTED)","%s");
   }
-  param_1->state = RDBG_CSTATE_LEAVING;
+  ci->state = RDBG_CSTATE_LEAVING;
   return;
 }
 
 
 // 140F891A0  ClientHeaderInit  (qcommon/net_debugsockets.cpp:1037)
 
-void __cdecl ClientHeaderInit(rdbgClientInfo *param_1,rdbgMsgType_t param_2,uint param_3)
+void __cdecl ClientHeaderInit(rdbgClientInfo *ci,rdbgMsgType_t type,uint bodyLength)
 
 {
   uint uVar1;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (0x12 < (int)param_2) {
+  if (0x12 < (int)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x40f,
                        ASSERT_TYPE_ASSERT,"(type < RDBG_MSGCOUNT)","%s");
   }
-  (param_1->msgData).header.keyA = 'I';
-  (param_1->msgData).header.keyB = 'W';
-  (param_1->msgData).header.messageType = (uchar)param_2;
-  (param_1->msgData).header.messageFlags = '\0';
-  uVar1 = Ordinal_8(param_3);
-  (param_1->msgData).header.bodyLength = uVar1;
-  (param_1->msgData).headerXferCnt = 0;
+  (ci->msgData).header.keyA = 'I';
+  (ci->msgData).header.keyB = 'W';
+  (ci->msgData).header.messageType = (uchar)type;
+  (ci->msgData).header.messageFlags = '\0';
+  uVar1 = Ordinal_8(bodyLength);
+  (ci->msgData).header.bodyLength = uVar1;
+  (ci->msgData).headerXferCnt = 0;
   return;
 }
 
 
 // 140F8BFC0  HeaderXferIsFinished  (qcommon/net_debugsockets.cpp:1070)
 
-bool __cdecl HeaderXferIsFinished(rdbgClientInfo *param_1)
+bool __cdecl HeaderXferIsFinished(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x42f,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  return (param_1->msgData).headerXferCnt == 8;
+  return (ci->msgData).headerXferCnt == 8;
 }
 
 
 // 140F8BEB0  HeaderSendFragments  (qcommon/net_debugsockets.cpp:1130)
 
-bool __cdecl HeaderSendFragments(rdbgClientInfo *param_1)
+bool __cdecl HeaderSendFragments(rdbgClientInfo *ci)
 
 {
   int *piVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x46d,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  iVar3 = (param_1->msgData).headerXferCnt;
+  iVar3 = (ci->msgData).headerXferCnt;
   if (iVar3 == 8) {
     return true;
   }
-  iVar3 = IWSocketDataSend(param_1->socketID,&param_1->msgData,8,iVar3,8);
+  iVar3 = IWSocketDataSend(ci->socketID,&ci->msgData,8,iVar3,8);
   if (iVar3 < 0) {
-    ClientStateSet_FatalError(param_1,(char *)0x0);
+    ClientStateSet_FatalError(ci,(char *)0x0);
   }
   else {
-    piVar1 = &(param_1->msgData).headerXferCnt;
+    piVar1 = &(ci->msgData).headerXferCnt;
     *piVar1 = *piVar1 + iVar3;
-    bVar2 = HeaderXferIsFinished(param_1);
+    bVar2 = HeaderXferIsFinished(ci);
     if (bVar2) {
       return true;
     }
@@ -798,21 +801,21 @@ bool __cdecl HeaderSendFragments(rdbgClientInfo *param_1)
 
 // 140F8BB00  GeneralSendIsFinished  (qcommon/net_debugsockets.cpp:1154)
 
-bool __cdecl GeneralSendIsFinished(rdbgClientInfo *param_1)
+bool __cdecl GeneralSendIsFinished(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x483,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  return (param_1->msgData).un.general.bodyLength == (param_1->msgData).un.general.bodyXferCnt;
+  return (ci->msgData).un.general.bodyLength == (ci->msgData).un.general.bodyXferCnt;
 }
 
 
 // 140F8BC20  HeaderReceive  (qcommon/net_debugsockets.cpp:1191)
 
-bool __cdecl HeaderReceive(rdbgClientInfo *param_1)
+bool __cdecl HeaderReceive(rdbgClientInfo *ci)
 
 {
   int *piVar1;
@@ -821,64 +824,64 @@ bool __cdecl HeaderReceive(rdbgClientInfo *param_1)
   int iVar4;
   uint uVar5;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4ab,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if ((param_1->state != RDBG_CSTATE_IDLE) && (param_1->state != RDBG_CSTATE_HEADER_RECV)) {
+  if ((ci->state != RDBG_CSTATE_IDLE) && (ci->state != RDBG_CSTATE_HEADER_RECV)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4ac,
                        ASSERT_TYPE_ASSERT,
                        "((ci->state == RDBG_CSTATE_IDLE) || (ci->state == RDBG_CSTATE_HEADER_RECV))"
                        ,"%s");
   }
-  if ((param_1->state != RDBG_CSTATE_IDLE) && (param_1->state != RDBG_CSTATE_HEADER_RECV)) {
+  if ((ci->state != RDBG_CSTATE_IDLE) && (ci->state != RDBG_CSTATE_HEADER_RECV)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,
                        "((ci->state == RDBG_CSTATE_IDLE) || (ci->state == RDBG_CSTATE_HEADER_RECV))"
                        ,"%s");
   }
-  if (param_1->state == RDBG_CSTATE_IDLE) {
+  if (ci->state == RDBG_CSTATE_IDLE) {
     iVar4 = 0;
-    (param_1->msgData).headerXferCnt = 0;
+    (ci->msgData).headerXferCnt = 0;
   }
   else {
-    iVar4 = (param_1->msgData).headerXferCnt;
+    iVar4 = (ci->msgData).headerXferCnt;
     if (iVar4 == 8) goto LAB_140f8bd68;
   }
-  if (param_1->usingDevHost == false) {
-    iVar4 = IWSocketDataRecv(param_1->socketID,&param_1->msgData,8,iVar4,8);
+  if (ci->usingDevHost == false) {
+    iVar4 = IWSocketDataRecv(ci->socketID,&ci->msgData,8,iVar4,8);
   }
   else {
-    iVar4 = Com_DevhostRead(param_1,&param_1->msgData,8,iVar4,8);
+    iVar4 = Com_DevhostRead(ci,&ci->msgData,8,iVar4,8);
   }
   if (iVar4 < 0) {
-    ClientStateSet_FatalError(param_1,(char *)0x0);
+    ClientStateSet_FatalError(ci,(char *)0x0);
     return true;
   }
   if (iVar4 == 0) {
     return true;
   }
-  piVar1 = &(param_1->msgData).headerXferCnt;
+  piVar1 = &(ci->msgData).headerXferCnt;
   *piVar1 = *piVar1 + iVar4;
-  param_1->state = RDBG_CSTATE_HEADER_RECV;
-  bVar3 = HeaderXferIsFinished(param_1);
+  ci->state = RDBG_CSTATE_HEADER_RECV;
+  bVar3 = HeaderXferIsFinished(ci);
   if (!bVar3) {
     return true;
   }
 LAB_140f8bd68:
-  if (param_1->state != RDBG_CSTATE_HEADER_RECV) {
+  if (ci->state != RDBG_CSTATE_HEADER_RECV) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4b2,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_HEADER_RECV)","%s");
   }
-  if (&param_1->msgData != (rdbgClientMessageInfo_t *)0x0) {
-    uVar5 = Ordinal_14((param_1->msgData).header.bodyLength);
-    uVar2 = (param_1->msgData).header.keyA;
-    (param_1->msgData).header.bodyLength = uVar5;
-    if ((uVar2 == 'I') && ((param_1->msgData).header.keyB == 'W')) {
+  if (&ci->msgData != (rdbgClientMessageInfo_t *)0x0) {
+    uVar5 = Ordinal_14((ci->msgData).header.bodyLength);
+    uVar2 = (ci->msgData).header.keyA;
+    (ci->msgData).header.bodyLength = uVar5;
+    if ((uVar2 == 'I') && ((ci->msgData).header.keyB == 'W')) {
       return true;
     }
     Com_Printf(0x10,"Processing of header msg failed.\n");
@@ -892,11 +895,11 @@ LAB_140f8bd68:
 
 // 140F8C440  IsReceiveState  (qcommon/net_debugsockets.cpp:1217)
 
-bool __cdecl IsReceiveState(rdbgClientState_t param_1)
+bool __cdecl IsReceiveState(rdbgClientState_t state)
 
 {
-  if ((param_1 < RDBG_CSTATE_POS_SEND) &&
-     ((0xaea300U >> (param_1 & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) != 0)) {
+  if ((state < RDBG_CSTATE_POS_SEND) &&
+     ((0xaea300U >> (state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) != 0)) {
     return true;
   }
   return false;
@@ -905,25 +908,24 @@ bool __cdecl IsReceiveState(rdbgClientState_t param_1)
 
 // 140F8B6B0  GeneralReceiveIsFinished  (qcommon/net_debugsockets.cpp:1240)
 
-bool __cdecl GeneralReceiveIsFinished(rdbgClientInfo *param_1)
+bool __cdecl GeneralReceiveIsFinished(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4d9,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if ((param_1->state < RDBG_CSTATE_POS_SEND) &&
-     ((0xaea300U >> (param_1->state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) != 0)
-     ) {
-    if ((param_1->msgData).un.general.bodyLength < (param_1->msgData).un.general.bodyXferCnt) {
+  if ((ci->state < RDBG_CSTATE_POS_SEND) &&
+     ((0xaea300U >> (ci->state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) != 0)) {
+    if ((ci->msgData).un.general.bodyLength < (ci->msgData).un.general.bodyXferCnt) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4db
                          ,ASSERT_TYPE_ASSERT,
                          "(ci->msgData.un.general.bodyXferCnt <= ci->msgData.un.general.bodyLength)"
                          ,"%s");
     }
-    return (param_1->msgData).un.general.bodyXferCnt == (param_1->msgData).un.general.bodyLength;
+    return (ci->msgData).un.general.bodyXferCnt == (ci->msgData).un.general.bodyLength;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4da,
@@ -933,55 +935,54 @@ bool __cdecl GeneralReceiveIsFinished(rdbgClientInfo *param_1)
 
 // 140F8B4E0  GeneralReceiveGetFragments  (qcommon/net_debugsockets.cpp:1253)
 
-bool __cdecl GeneralReceiveGetFragments(rdbgClientInfo *param_1)
+bool __cdecl GeneralReceiveGetFragments(rdbgClientInfo *ci)
 
 {
-  void *pvVar1;
-  uint *puVar2;
+  void *buff;
+  uint *puVar1;
+  int transferedSoFar;
+  bool bVar2;
   int iVar3;
-  bool bVar4;
-  int iVar5;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4e8,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if ((RDBG_CSTATE_POSREQ_RECV < param_1->state) ||
-     ((0xaea300U >> (param_1->state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) == 0)
-     ) {
+  if ((RDBG_CSTATE_POSREQ_RECV < ci->state) ||
+     ((0xaea300U >> (ci->state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4e9,
                        ASSERT_TYPE_ASSERT,"(IsReceiveState( ci->state ))","%s");
   }
-  if (0x80ff < (param_1->msgData).un.general.bodyLength) {
+  if (0x80ff < (ci->msgData).un.general.bodyLength) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x4eb,
                        ASSERT_TYPE_ASSERT,
                        "(ci->msgData.un.general.bodyLength <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
   }
-  if ((param_1->msgData).un.general.bodyXferCnt < 0x80ff) {
-    bVar4 = GeneralReceiveIsFinished(param_1);
-    if (bVar4) {
+  if ((ci->msgData).un.general.bodyXferCnt < 0x80ff) {
+    bVar2 = GeneralReceiveIsFinished(ci);
+    if (bVar2) {
       return true;
     }
-    pvVar1 = (void *)((longlong)&(param_1->msgData).un + 8);
-    iVar5 = (param_1->msgData).un.log.currentPos;
-    iVar3 = (param_1->msgData).un.log.currentGen;
-    if (param_1->usingDevHost == false) {
-      iVar5 = IWSocketDataRecv(param_1->socketID,pvVar1,0x80ff,iVar3,iVar5);
+    buff = (void *)((longlong)&(ci->msgData).un + 8);
+    iVar3 = (ci->msgData).un.log.currentPos;
+    transferedSoFar = (ci->msgData).un.log.currentGen;
+    if (ci->usingDevHost == false) {
+      iVar3 = IWSocketDataRecv(ci->socketID,buff,0x80ff,transferedSoFar,iVar3);
     }
     else {
-      iVar5 = Com_DevhostRead(param_1,pvVar1,0x80ff,iVar3,iVar5);
+      iVar3 = Com_DevhostRead(ci,buff,0x80ff,transferedSoFar,iVar3);
     }
-    if (iVar5 < 0) {
-      ClientStateSet_FatalError(param_1,(char *)0x0);
+    if (iVar3 < 0) {
+      ClientStateSet_FatalError(ci,(char *)0x0);
     }
     else {
-      puVar2 = &(param_1->msgData).un.general.bodyXferCnt;
-      *puVar2 = *puVar2 + iVar5;
-      bVar4 = GeneralReceiveIsFinished(param_1);
-      if (bVar4) {
+      puVar1 = &(ci->msgData).un.general.bodyXferCnt;
+      *puVar1 = *puVar1 + iVar3;
+      bVar2 = GeneralReceiveIsFinished(ci);
+      if (bVar2) {
         return true;
       }
     }
@@ -996,36 +997,36 @@ bool __cdecl GeneralReceiveGetFragments(rdbgClientInfo *param_1)
 
 // 140F8B7C0  GeneralRecieveSetup  (qcommon/net_debugsockets.cpp:1363)
 
-bool __cdecl GeneralRecieveSetup(rdbgClientInfo *param_1,rdbgClientState_t param_2)
+bool __cdecl GeneralRecieveSetup(rdbgClientInfo *ci,rdbgClientState_t newState)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x554,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_HEADER_RECV) {
+  if (ci->state != RDBG_CSTATE_HEADER_RECV) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x555,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_HEADER_RECV)","%s");
   }
-  bVar2 = IsReceiveState(param_2);
+  bVar2 = IsReceiveState(newState);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x556,
                        ASSERT_TYPE_ASSERT,"(IsReceiveState( newState ))","%s");
   }
-  uVar1 = (param_1->msgData).header.bodyLength;
+  uVar1 = (ci->msgData).header.bodyLength;
   if (0x80ff < uVar1) {
     Com_Printf(0x10,"Debugsockets: Incoming command of length %u is too long for our buffer.\n");
     return false;
   }
-  (param_1->msgData).un.general.bodyLength = uVar1;
-  param_1->state = param_2;
-  (param_1->msgData).un.general.bodyXferCnt = 0;
+  (ci->msgData).un.general.bodyLength = uVar1;
+  ci->state = newState;
+  (ci->msgData).un.general.bodyXferCnt = 0;
   return true;
 }
 
@@ -1035,7 +1036,7 @@ bool __cdecl GeneralRecieveSetup(rdbgClientInfo *param_1,rdbgClientState_t param
 // global g_tabComplete 14b965f34 HighGlobal bool (1)
 // global g_tabComplete 14b965720 HighGlobal char * (8)
 
-void __cdecl TabCompleteSearchCallback(char *param_1)
+void __cdecl TabCompleteSearchCallback(char *txt)
 
 {
   int iVar1;
@@ -1045,7 +1046,7 @@ void __cdecl TabCompleteSearchCallback(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x5a8,
                        ASSERT_TYPE_ASSERT,"(g_tabComplete.matchCnt >= 0)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (txt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x5a9,
                        ASSERT_TYPE_ASSERT,"(txt)","%s");
@@ -1055,9 +1056,9 @@ void __cdecl TabCompleteSearchCallback(char *param_1)
     g_tabComplete.overflowed = true;
     return;
   }
-  iVar1 = I_strnicmp(g_tabComplete.prefix,param_1,(longlong)g_tabComplete.prefixLen);
+  iVar1 = I_strnicmp(g_tabComplete.prefix,txt,(longlong)g_tabComplete.prefixLen);
   if (iVar1 == 0) {
-    g_tabComplete.matches[g_tabComplete.matchCnt] = param_1;
+    g_tabComplete.matches[g_tabComplete.matchCnt] = txt;
     g_tabComplete.matchCnt = g_tabComplete.matchCnt + 1;
   }
   return;
@@ -1066,12 +1067,12 @@ void __cdecl TabCompleteSearchCallback(char *param_1)
 
 // 140F8F520  TabCompleteQsortFunc  (qcommon/net_debugsockets.cpp:1468)
 
-int __cdecl TabCompleteQsortFunc(void *param_1,void *param_2)
+int __cdecl TabCompleteQsortFunc(void *e0,void *e1)
 
 {
   int iVar1;
   
-  iVar1 = I_strnicmp(*(char **)param_1,*(char **)param_2,0x7fffffff);
+  iVar1 = I_strnicmp(*(char **)e0,*(char **)e1,0x7fffffff);
   return iVar1;
 }
 
@@ -1082,7 +1083,7 @@ int __cdecl TabCompleteQsortFunc(void *param_1,void *param_2)
 // global g_tabComplete 14b965f34 HighGlobal bool (1)
 // ptradd PTRADD 14b965730 -1 1
 
-bool __cdecl TabCompleteSendSetup(rdbgClientInfo *param_1)
+bool __cdecl TabCompleteSendSetup(rdbgClientInfo *ci)
 
 {
   uchar *puVar1;
@@ -1092,32 +1093,32 @@ bool __cdecl TabCompleteSendSetup(rdbgClientInfo *param_1)
   ulong64 uVar5;
   char **ppcVar6;
   uint uVar7;
-  ulong64 uVar9;
-  uint uVar10;
+  ulong64 val;
+  uint uVar9;
+  ulonglong uVar10;
   ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
   ulonglong uVar8;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_IDLE) {
+  if (ci->state != RDBG_CSTATE_IDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x5c7,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_IDLE)","%s");
   }
   Dvar_ForEachName_UNSAFE_LockBegin();
-  pcVar2 = param_1->tabCompletePrefix;
+  pcVar2 = ci->tabCompletePrefix;
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
   } while (pcVar2[uVar5] != '\0');
   g_tabComplete.prefix = pcVar2;
   g_tabComplete.prefixLen = truncate_cast<int,unsigned___int64>(uVar5);
-  uVar13 = 0;
+  uVar12 = 0;
   g_tabComplete.matchCnt = 0;
   g_tabComplete.overflowed = false;
   g_tabComplete.totalSearched = 0;
@@ -1125,16 +1126,16 @@ bool __cdecl TabCompleteSendSetup(rdbgClientInfo *param_1)
   Dvar_ForEachName_UNSAFE(TabCompleteSearchCallback);
   if (g_tabComplete.matchCnt != 0) {
     qsort(g_tabComplete.matches,(longlong)g_tabComplete.matchCnt,8,TabCompleteQsortFunc);
-    uVar12 = uVar13;
-    uVar8 = uVar13;
+    uVar11 = uVar12;
+    uVar8 = uVar12;
     if (1 < g_tabComplete.matchCnt) {
-      uVar11 = uVar13;
+      uVar10 = uVar12;
       if (0 < g_tabComplete.matchCnt) {
         do {
           Com_Printf(0x10,"    %s\n");
-          uVar10 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar10;
-        } while ((int)uVar10 < g_tabComplete.matchCnt);
+          uVar9 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar9;
+        } while ((int)uVar9 < g_tabComplete.matchCnt);
       }
       if (g_tabComplete.overflowed == true) {
         Com_Printf(0x10,"[Too Many Tab-Complete Matches to Sort/List Them All]\n");
@@ -1142,16 +1143,16 @@ bool __cdecl TabCompleteSendSetup(rdbgClientInfo *param_1)
       Com_Printf(0x10,"\n");
     }
     do {
-      uVar10 = (uint)uVar8;
-      uVar3 = g_tabComplete.matches[0][uVar12];
+      uVar9 = (uint)uVar8;
+      uVar3 = g_tabComplete.matches[0][uVar11];
       if (uVar3 == '\0') break;
-      param_1->remoteIP[uVar12 + 0x24] = uVar3;
+      ci->remoteIP[uVar11 + 0x24] = uVar3;
       if (0 < g_tabComplete.matchCnt) {
         ppcVar6 = g_tabComplete.matches;
-        uVar8 = uVar13;
+        uVar8 = uVar12;
         do {
-          if (uVar3 != (*ppcVar6)[uVar12]) {
-            param_1->remoteIP[uVar12 + 0x24] = '\0';
+          if (uVar3 != (*ppcVar6)[uVar11]) {
+            ci->remoteIP[uVar11 + 0x24] = '\0';
             break;
           }
           uVar7 = (int)uVar8 + 1;
@@ -1159,30 +1160,30 @@ bool __cdecl TabCompleteSendSetup(rdbgClientInfo *param_1)
           ppcVar6 = ppcVar6 + 1;
         } while ((int)uVar7 < g_tabComplete.matchCnt);
       }
-      uVar10 = uVar10 + 1;
-      uVar12 = uVar12 + 1;
-      uVar8 = (ulonglong)uVar10;
-    } while (uVar10 < 0x80ff);
-    param_1->remoteIP[(longlong)(int)uVar10 + 0x24] = '\0';
-    param_1->state = RDBG_CSTATE_TABCOMPLETE_SEND;
+      uVar9 = uVar9 + 1;
+      uVar11 = uVar11 + 1;
+      uVar8 = (ulonglong)uVar9;
+    } while (uVar9 < 0x80ff);
+    ci->remoteIP[(longlong)(int)uVar9 + 0x24] = '\0';
+    ci->state = RDBG_CSTATE_TABCOMPLETE_SEND;
     uVar5 = 0xffffffffffffffff;
     do {
-      uVar9 = uVar5 + 1;
+      val = uVar5 + 1;
       lVar4 = uVar5 + 0x25;
-      uVar5 = uVar9;
-    } while (param_1->remoteIP[lVar4] != '\0');
-    uVar10 = truncate_cast<unsigned_int,unsigned___int64>(uVar9);
-    (param_1->msgData).un.general.bodyLength = uVar10;
-    (param_1->msgData).un.general.bodyXferCnt = 0;
-    (param_1->msgData).header.keyA = 'I';
-    (param_1->msgData).header.keyB = 'W';
-    (param_1->msgData).header.messageType = '\x06';
-    (param_1->msgData).header.messageFlags = '\0';
-    uVar10 = Ordinal_8(uVar10);
-    (param_1->msgData).header.bodyLength = uVar10;
-    (param_1->msgData).headerXferCnt = 0;
+      uVar5 = val;
+    } while (ci->remoteIP[lVar4] != '\0');
+    uVar9 = truncate_cast<unsigned_int,unsigned___int64>(val);
+    (ci->msgData).un.general.bodyLength = uVar9;
+    (ci->msgData).un.general.bodyXferCnt = 0;
+    (ci->msgData).header.keyA = 'I';
+    (ci->msgData).header.keyB = 'W';
+    (ci->msgData).header.messageType = '\x06';
+    (ci->msgData).header.messageFlags = '\0';
+    uVar9 = Ordinal_8(uVar9);
+    (ci->msgData).header.bodyLength = uVar9;
+    (ci->msgData).headerXferCnt = 0;
     if (g_tabComplete.matchCnt == 1) {
-      puVar1 = &(param_1->msgData).header.messageFlags;
+      puVar1 = &(ci->msgData).header.messageFlags;
       *puVar1 = *puVar1 | 1;
     }
   }
@@ -1197,7 +1198,7 @@ bool __cdecl TabCompleteSendSetup(rdbgClientInfo *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl DecodeDvarRequest(char *param_1,DvarRequestType *param_2)
+char * __cdecl DecodeDvarRequest(char *dvarRequest,DvarRequestType *outRequestType)
 
 {
   char *pcVar1;
@@ -1214,10 +1215,10 @@ char * __cdecl DecodeDvarRequest(char *param_1,DvarRequestType *param_2)
   builtin_strncpy(local_18,"?INFO.",7);
   builtin_strncpy(local_28,"?INFO*",7);
   builtin_strncpy(local_20,"?INFO>",7);
-  if (*param_1 == '?') {
+  if (*dvarRequest == '?') {
     lVar4 = 6;
     do {
-      pcVar1 = pcVar3 + ((longlong)param_1 - (longlong)local_28);
+      pcVar1 = pcVar3 + ((longlong)dvarRequest - (longlong)local_28);
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar4 == 0) break;
@@ -1228,12 +1229,12 @@ char * __cdecl DecodeDvarRequest(char *param_1,DvarRequestType *param_2)
       }
       lVar4 = lVar4 + -1;
     } while (*pcVar1 != '\0');
-    *param_2 = INFO_BEGIN;
-    return param_1 + 6;
+    *outRequestType = INFO_BEGIN;
+    return dvarRequest + 6;
   }
 LAB_140f8b089:
-  *param_2 = DVAR;
-  return param_1;
+  *outRequestType = DVAR;
+  return dvarRequest;
   while( true ) {
     if (*pcVar1 != cVar2) {
       pcVar3 = local_18;
@@ -1243,25 +1244,25 @@ LAB_140f8b089:
     lVar4 = lVar4 + -1;
     if (*pcVar1 == '\0') break;
 LAB_140f8b020:
-    pcVar1 = pcVar3 + ((longlong)param_1 - (longlong)local_20);
+    pcVar1 = pcVar3 + ((longlong)dvarRequest - (longlong)local_20);
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar4 == 0) break;
   }
-  *param_2 = INFO_MORE;
-  return param_1 + 6;
+  *outRequestType = INFO_MORE;
+  return dvarRequest + 6;
   while( true ) {
     if (*pcVar1 != cVar2) goto LAB_140f8b089;
     lVar4 = lVar4 + -1;
     if (*pcVar1 == '\0') break;
 LAB_140f8b05c:
-    pcVar1 = pcVar3 + ((longlong)param_1 - (longlong)local_18);
+    pcVar1 = pcVar3 + ((longlong)dvarRequest - (longlong)local_18);
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar4 == 0) break;
   }
-  *param_2 = INFO_SINGLE;
-  return param_1 + 6;
+  *outRequestType = INFO_SINGLE;
+  return dvarRequest + 6;
 }
 
 
@@ -1270,103 +1271,103 @@ LAB_140f8b05c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DvarSendSetup(rdbgClientInfo *param_1)
+bool __cdecl DvarSendSetup(rdbgClientInfo *ci)
 
 {
   char *pcVar1;
   char cVar2;
   uint uVar3;
-  dvar_t *pdVar4;
-  char *pcVar5;
-  ulong64 uVar6;
-  longlong lVar8;
+  dvar_t *dvar;
+  char *pcVar4;
+  ulong64 val;
+  longlong lVar6;
   undefined1 auStack_58 [32];
   char *local_38;
   char local_28 [8];
   char local_20 [8];
   char local_18 [8];
   ulonglong local_10;
-  ulong64 uVar7;
+  ulong64 uVar5;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   builtin_strncpy(local_18,"?INFO.",7);
   builtin_strncpy(local_28,"?INFO*",7);
   builtin_strncpy(local_20,"?INFO>",7);
-  if (param_1->dvarRequest[0] == '?') {
-    pcVar5 = local_28;
-    lVar8 = 6;
+  if (ci->dvarRequest[0] == '?') {
+    pcVar4 = local_28;
+    lVar6 = 6;
     do {
-      pcVar1 = pcVar5 + (longlong)param_1 + (0x817c - (longlong)local_28);
-      cVar2 = *pcVar5;
-      pcVar5 = pcVar5 + 1;
-      if (lVar8 == 0) break;
+      pcVar1 = pcVar4 + (longlong)ci + (0x817c - (longlong)local_28);
+      cVar2 = *pcVar4;
+      pcVar4 = pcVar4 + 1;
+      if (lVar6 == 0) break;
       if (*pcVar1 != cVar2) {
-        pcVar5 = local_20;
-        lVar8 = 6;
+        pcVar4 = local_20;
+        lVar6 = 6;
         goto LAB_140f8b2cc;
       }
-      lVar8 = lVar8 + -1;
+      lVar6 = lVar6 + -1;
     } while (*pcVar1 != '\0');
-    GetDvarInfoBegin((param_1->msgData).un.general.buffer,0x8100);
+    GetDvarInfoBegin((ci->msgData).un.general.buffer,0x8100);
   }
   else {
 LAB_140f8b35b:
-    pdVar4 = Dvar_FindVarByName(param_1->dvarRequest);
-    if (pdVar4 == (dvar_t *)0x0) {
+    dvar = Dvar_FindVarByName(ci->dvarRequest);
+    if (dvar == (dvar_t *)0x0) {
       local_38 = "";
     }
     else {
-      local_38 = Dvar_DisplayableValue(pdVar4);
+      local_38 = Dvar_DisplayableValue(dvar);
     }
-    Com_sprintf((param_1->msgData).un.general.buffer,0x8100,"%s,%s");
+    Com_sprintf((ci->msgData).un.general.buffer,0x8100,"%s,%s");
   }
   goto LAB_140f8b3a1;
   while( true ) {
     if (*pcVar1 != cVar2) {
-      pcVar5 = local_18;
-      lVar8 = 6;
+      pcVar4 = local_18;
+      lVar6 = 6;
       goto LAB_140f8b31f;
     }
-    lVar8 = lVar8 + -1;
+    lVar6 = lVar6 + -1;
     if (*pcVar1 == '\0') break;
 LAB_140f8b2cc:
-    pcVar1 = pcVar5 + (longlong)param_1 + (0x817c - (longlong)local_20);
-    cVar2 = *pcVar5;
-    pcVar5 = pcVar5 + 1;
-    if (lVar8 == 0) break;
+    pcVar1 = pcVar4 + (longlong)ci + (0x817c - (longlong)local_20);
+    cVar2 = *pcVar4;
+    pcVar4 = pcVar4 + 1;
+    if (lVar6 == 0) break;
   }
-  GetDvarInfoMore(param_1->dvarRequest + 6,(param_1->msgData).un.general.buffer,0x8100);
+  GetDvarInfoMore(ci->dvarRequest + 6,(ci->msgData).un.general.buffer,0x8100);
   goto LAB_140f8b3a1;
   while( true ) {
     if (*pcVar1 != cVar2) goto LAB_140f8b35b;
-    lVar8 = lVar8 + -1;
+    lVar6 = lVar6 + -1;
     if (*pcVar1 == '\0') break;
 LAB_140f8b31f:
-    pcVar1 = pcVar5 + (longlong)param_1 + (0x817c - (longlong)local_18);
-    cVar2 = *pcVar5;
-    pcVar5 = pcVar5 + 1;
-    if (lVar8 == 0) break;
+    pcVar1 = pcVar4 + (longlong)ci + (0x817c - (longlong)local_18);
+    cVar2 = *pcVar4;
+    pcVar4 = pcVar4 + 1;
+    if (lVar6 == 0) break;
   }
-  GetDvarInfoSingle(param_1->dvarRequest + 6,(param_1->msgData).un.general.buffer,0x8100);
+  GetDvarInfoSingle(ci->dvarRequest + 6,(ci->msgData).un.general.buffer,0x8100);
 LAB_140f8b3a1:
-  param_1->state = RDBG_CSTATE_DVAR_SEND;
-  uVar7 = 0xffffffffffffffff;
+  ci->state = RDBG_CSTATE_DVAR_SEND;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar7 + 1;
-    lVar8 = uVar7 + 0x25;
-    uVar7 = uVar6;
-  } while (param_1->remoteIP[lVar8] != '\0');
-  uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar6);
-  (param_1->msgData).un.general.bodyLength = uVar3;
-  (param_1->msgData).un.general.bodyXferCnt = 0;
-  (param_1->msgData).header.keyA = 'I';
-  (param_1->msgData).header.keyB = 'W';
-  (param_1->msgData).header.messageType = '\a';
-  (param_1->msgData).header.messageFlags = '\0';
+    val = uVar5 + 1;
+    lVar6 = uVar5 + 0x25;
+    uVar5 = val;
+  } while (ci->remoteIP[lVar6] != '\0');
+  uVar3 = truncate_cast<unsigned_int,unsigned___int64>(val);
+  (ci->msgData).un.general.bodyLength = uVar3;
+  (ci->msgData).un.general.bodyXferCnt = 0;
+  (ci->msgData).header.keyA = 'I';
+  (ci->msgData).header.keyB = 'W';
+  (ci->msgData).header.messageType = '\a';
+  (ci->msgData).header.messageFlags = '\0';
   uVar3 = Ordinal_8(uVar3);
-  (param_1->msgData).header.bodyLength = uVar3;
-  (param_1->msgData).headerXferCnt = 0;
-  param_1->dvarRequest[0] = '\0';
+  (ci->msgData).header.bodyLength = uVar3;
+  (ci->msgData).headerXferCnt = 0;
+  ci->dvarRequest[0] = '\0';
   return true;
 }
 
@@ -1401,144 +1402,144 @@ LAB_140f8b3a1:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PosSendSetup(rdbgClientInfo *param_1)
+bool __cdecl PosSendSetup(rdbgClientInfo *ci)
 
 {
-  char *pcVar1;
-  RefdefView *pRVar2;
+  char *buffer;
+  RefdefView *pRVar1;
+  char cVar2;
   char cVar3;
-  char cVar4;
-  int iVar5;
+  int iVar4;
+  uint uVar5;
+  LocalClientNum_t localClientNum;
   uint uVar6;
-  LocalClientNum_t LVar7;
-  uint uVar8;
-  cg_t *pcVar9;
-  ulong64 uVar10;
-  longlong lVar11;
-  RefdefViewOrg *pRVar12;
-  char *pcVar13;
-  vec3_t *pvVar14;
+  cg_t *pcVar7;
+  ulong64 val;
+  longlong lVar8;
+  RefdefViewOrg *pRVar9;
+  char *pcVar10;
+  vec3_t *pvVar11;
   undefined1 auStackY_88 [32];
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  pcVar13 = "viewpos";
-  pcVar1 = (param_1->msgData).un.general.buffer;
-  if (pcVar1 == (char *)0x0) {
+  pcVar10 = "viewpos";
+  buffer = (ci->msgData).un.general.buffer;
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar11 = 0x7fffffff;
+  lVar8 = 0x7fffffff;
   do {
-    cVar3 = (param_1[-0x27ddd].msgData.un.general.buffer + 0x7358)[(longlong)pcVar13];
-    cVar4 = *pcVar13;
-    pcVar13 = pcVar13 + 1;
-    if (lVar11 == 0) break;
-    if (cVar3 != cVar4) {
-      pcVar13 = "fullviewpos";
-      if (pcVar1 == (char *)0x0) {
+    cVar2 = (ci[-0x27ddd].msgData.un.general.buffer + 0x7358)[(longlong)pcVar10];
+    cVar3 = *pcVar10;
+    pcVar10 = pcVar10 + 1;
+    if (lVar8 == 0) break;
+    if (cVar2 != cVar3) {
+      pcVar10 = "fullviewpos";
+      if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar11 = 0x7fffffff;
+      lVar8 = 0x7fffffff;
       goto LAB_140f8d663;
     }
-    lVar11 = lVar11 + -1;
-  } while (cVar3 != '\0');
+    lVar8 = lVar8 + -1;
+  } while (cVar2 != '\0');
   CL_GetDebugViewPos(&local_40);
-  Com_sprintf(pcVar1,0x8100,"%.2f %.2f %.2f");
+  Com_sprintf(buffer,0x8100,"%.2f %.2f %.2f");
   goto LAB_140f8d5b5;
   while( true ) {
-    if (cVar3 != cVar4) {
-      pcVar13 = "mdlprv";
-      if (pcVar1 == (char *)0x0) {
+    if (cVar2 != cVar3) {
+      pcVar10 = "mdlprv";
+      if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar11 = 0x7fffffff;
+      lVar8 = 0x7fffffff;
       goto LAB_140f8d820;
     }
-    lVar11 = lVar11 + -1;
-    if (cVar3 == '\0') break;
+    lVar8 = lVar8 + -1;
+    if (cVar2 == '\0') break;
 LAB_140f8d663:
-    cVar3 = (param_1[-0x27e0e].msgData.un.general.buffer + 0x2e08)[(longlong)pcVar13];
-    cVar4 = *pcVar13;
-    pcVar13 = pcVar13 + 1;
-    if (lVar11 == 0) break;
+    cVar2 = (ci[-0x27e0e].msgData.un.general.buffer + 0x2e08)[(longlong)pcVar10];
+    cVar3 = *pcVar10;
+    pcVar10 = pcVar10 + 1;
+    if (lVar8 == 0) break;
   }
-  LVar7 = Cmd_LocalClientNum();
-  pcVar9 = CG_GetLocalClientGlobals(LVar7);
-  if ((pcVar9 == (cg_t *)0x0) || (pcVar9->nextSnap == (snapshot_t *)0x0)) {
+  localClientNum = Cmd_LocalClientNum();
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  if ((pcVar7 == (cg_t *)0x0) || (pcVar7->nextSnap == (snapshot_t *)0x0)) {
     return false;
   }
-  pRVar2 = &(pcVar9->refdef).view;
-  if (pRVar2 == (RefdefView *)0x0) {
+  pRVar1 = &(pcVar7->refdef).view;
+  if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar6 = (pcVar9->refdef).view.refdefViewOrg_aab;
-  pRVar12 = &(pcVar9->refdef).view.org;
-  if (pRVar12 == (RefdefViewOrg *)0x0) {
+  uVar5 = (pcVar7->refdef).view.refdefViewOrg_aab;
+  pRVar9 = &(pcVar7->refdef).view.org;
+  if (pRVar9 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar8 = (uint)pRVar12 ^ uVar6;
-  local_40.v[0] = (float)((uVar8 + 2) * uVar8 ^ (uint)(pRVar12->org).v[0]);
-  iVar5 = (int)pRVar2;
-  uVar8 = iVar5 + 0xcU ^ uVar6;
-  local_40.v[1] = (float)((uVar8 + 2) * uVar8 ^ (uint)(pcVar9->refdef).view.org.org.v[1]);
-  uVar6 = iVar5 + 0x10U ^ uVar6;
-  local_40.v[2] = (float)((uint)(pcVar9->refdef).view.org.org.v[2] ^ (uVar6 + 2) * uVar6);
-  Com_sprintf(pcVar1,0x8100,"%.2f %.2f %.2f %.2f %.2f");
-  pvVar14 = &local_40;
-  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-    *(undefined1 *)pvVar14 = 0;
-    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+  uVar6 = (uint)pRVar9 ^ uVar5;
+  local_40.v[0] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar9->org).v[0]);
+  iVar4 = (int)pRVar1;
+  uVar6 = iVar4 + 0xcU ^ uVar5;
+  local_40.v[1] = (float)((uVar6 + 2) * uVar6 ^ (uint)(pcVar7->refdef).view.org.org.v[1]);
+  uVar5 = iVar4 + 0x10U ^ uVar5;
+  local_40.v[2] = (float)((uint)(pcVar7->refdef).view.org.org.v[2] ^ (uVar5 + 2) * uVar5);
+  Com_sprintf(buffer,0x8100,"%.2f %.2f %.2f %.2f %.2f");
+  pvVar11 = &local_40;
+  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+    *(undefined1 *)pvVar11 = 0;
+    pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
   }
   goto LAB_140f8d5b5;
   while( true ) {
-    if (cVar3 != cVar4) {
+    if (cVar2 != cVar3) {
       return false;
     }
-    lVar11 = lVar11 + -1;
-    if (cVar3 == '\0') break;
+    lVar8 = lVar8 + -1;
+    if (cVar2 == '\0') break;
 LAB_140f8d820:
-    cVar3 = (param_1[-0x27e0e].msgData.un.general.buffer + 0x2dd8)[(longlong)pcVar13];
-    cVar4 = *pcVar13;
-    pcVar13 = pcVar13 + 1;
-    if (lVar11 == 0) break;
+    cVar2 = (ci[-0x27e0e].msgData.un.general.buffer + 0x2dd8)[(longlong)pcVar10];
+    cVar3 = *pcVar10;
+    pcVar10 = pcVar10 + 1;
+    if (lVar8 == 0) break;
   }
-  CG_ModelPreviewerBuildViewPosStr(pcVar1,0x80ff);
+  CG_ModelPreviewerBuildViewPosStr(buffer,0x80ff);
 LAB_140f8d5b5:
-  param_1->state = RDBG_CSTATE_POS_SEND;
-  uVar10 = 0xffffffffffffffff;
+  ci->state = RDBG_CSTATE_POS_SEND;
+  val = 0xffffffffffffffff;
   do {
-    uVar10 = uVar10 + 1;
-  } while (pcVar1[uVar10] != '\0');
-  uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uVar10);
-  (param_1->msgData).un.general.bodyLength = uVar6;
-  (param_1->msgData).un.general.bodyXferCnt = 0;
-  (param_1->msgData).header.keyA = 'I';
-  (param_1->msgData).header.keyB = 'W';
-  (param_1->msgData).header.messageType = '\x10';
-  (param_1->msgData).header.messageFlags = '\0';
-  uVar6 = Ordinal_8(uVar6);
-  (param_1->msgData).header.bodyLength = uVar6;
-  (param_1->msgData).headerXferCnt = 0;
-  param_1->posRequest[0] = '\0';
+    val = val + 1;
+  } while (buffer[val] != '\0');
+  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(val);
+  (ci->msgData).un.general.bodyLength = uVar5;
+  (ci->msgData).un.general.bodyXferCnt = 0;
+  (ci->msgData).header.keyA = 'I';
+  (ci->msgData).header.keyB = 'W';
+  (ci->msgData).header.messageType = '\x10';
+  (ci->msgData).header.messageFlags = '\0';
+  uVar5 = Ordinal_8(uVar5);
+  (ci->msgData).header.bodyLength = uVar5;
+  (ci->msgData).headerXferCnt = 0;
+  ci->posRequest[0] = '\0';
   return true;
 }
 
 
 // 140F8B920  GeneralSendHandler  (qcommon/net_debugsockets.cpp:1746)
 
-void __cdecl GeneralSendHandler(rdbgClientInfo *param_1,int param_2,char *param_3)
+void __cdecl GeneralSendHandler(rdbgClientInfo *ci,int assumedState,char *errorMessage)
 
 {
   uint *puVar1;
@@ -1548,50 +1549,49 @@ void __cdecl GeneralSendHandler(rdbgClientInfo *param_1,int param_2,char *param_
   int iVar5;
   ScopedDevHostMessage local_res8 [2];
   
-  if (param_1->usingDevHost != false) {
+  if (ci->usingDevHost != false) {
     ScopedDevHostMessage::ScopedDevHostMessage
-              (local_res8,0xb,param_1->type,(param_1->msgData).un.general.bodyLength + 8);
-    Com_DevhostSendBody(0xb,8,(char *)&param_1->msgData);
-    uVar2 = (param_1->msgData).un.general.bodyLength;
+              (local_res8,0xb,ci->type,(ci->msgData).un.general.bodyLength + 8);
+    Com_DevhostSendBody(0xb,8,(char *)&ci->msgData);
+    uVar2 = (ci->msgData).un.general.bodyLength;
     uVar4 = 0;
     if (uVar2 != 0) {
-      Com_DevhostSendBody(0xb,uVar2,(param_1->msgData).un.general.buffer);
-      uVar4 = (param_1->msgData).un.welcome.xferCnt;
+      Com_DevhostSendBody(0xb,uVar2,(ci->msgData).un.general.buffer);
+      uVar4 = (ci->msgData).un.welcome.xferCnt;
     }
-    (param_1->msgData).un.general.bodyXferCnt = uVar4;
-    ClientStateSet_Idle(param_1);
+    (ci->msgData).un.general.bodyXferCnt = uVar4;
+    ClientStateSet_Idle(ci);
     ScopedDevHostMessage::~ScopedDevHostMessage(local_res8);
     return;
   }
-  if (param_1->state != param_2) {
+  if (ci->state != assumedState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x6e8,
                        ASSERT_TYPE_ASSERT,"(ci->state == assumedState)","%s");
   }
-  bVar3 = HeaderSendFragments(param_1);
+  bVar3 = HeaderSendFragments(ci);
   if (bVar3) {
-    uVar2 = (param_1->msgData).un.general.bodyLength;
+    uVar2 = (ci->msgData).un.general.bodyLength;
     if (uVar2 != 0) {
-      if (uVar2 == (param_1->msgData).un.general.bodyXferCnt) {
+      if (uVar2 == (ci->msgData).un.general.bodyXferCnt) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0x6f4,ASSERT_TYPE_ASSERT,"(!GeneralSendIsFinished( ci ))","%s");
       }
-      iVar5 = IWSocketDataSend(param_1->socketID,(void *)((longlong)&(param_1->msgData).un + 8),
-                               0x80ff,(param_1->msgData).un.log.currentGen,
-                               (param_1->msgData).un.log.currentPos);
+      iVar5 = IWSocketDataSend(ci->socketID,(void *)((longlong)&(ci->msgData).un + 8),0x80ff,
+                               (ci->msgData).un.log.currentGen,(ci->msgData).un.log.currentPos);
       if (iVar5 < 0) {
-        ClientStateSet_FatalError(param_1,param_3);
+        ClientStateSet_FatalError(ci,errorMessage);
         return;
       }
-      puVar1 = &(param_1->msgData).un.general.bodyXferCnt;
+      puVar1 = &(ci->msgData).un.general.bodyXferCnt;
       *puVar1 = *puVar1 + iVar5;
-      bVar3 = GeneralSendIsFinished(param_1);
+      bVar3 = GeneralSendIsFinished(ci);
       if (!bVar3) {
         return;
       }
     }
-    ClientStateSet_Idle(param_1);
+    ClientStateSet_Idle(ci);
   }
   return;
 }
@@ -1599,54 +1599,54 @@ void __cdecl GeneralSendHandler(rdbgClientInfo *param_1,int param_2,char *param_
 
 // 140F8F950  TextPool_AddText  (qcommon/net_debugsockets.cpp:1807)
 
-void __cdecl TextPool_AddText(rdbgTextPool_t *param_1,char *param_2)
+void __cdecl TextPool_AddText(rdbgTextPool_t *pool,char *text)
 
 {
   int iVar1;
   int iVar2;
-  ulong64 uVar3;
-  int iVar4;
+  ulong64 val;
+  int iVar3;
   
-  if (param_1 == (rdbgTextPool_t *)0x0) {
+  if (pool == (rdbgTextPool_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x710,
                        ASSERT_TYPE_ASSERT,"(pool)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x711,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  uVar3 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar3 = uVar3 + 1;
-  } while (param_2[uVar3] != '\0');
-  iVar2 = truncate_cast<int,unsigned___int64>(uVar3);
+    val = val + 1;
+  } while (text[val] != '\0');
+  iVar2 = truncate_cast<int,unsigned___int64>(val);
   if (iVar2 < 0x40001) {
-    iVar1 = param_1->pos;
+    iVar1 = pool->pos;
     if (iVar1 + iVar2 < 0x40000) {
-      memcpy(param_1->text + iVar1,param_2,(longlong)iVar2);
-      param_1->pos = param_1->pos + iVar2;
+      memcpy(pool->text + iVar1,text,(longlong)iVar2);
+      pool->pos = pool->pos + iVar2;
     }
     else {
-      iVar4 = 0x40000 - iVar1;
-      if (iVar4 != 0) {
-        memcpy(param_1->text + iVar1,param_2,(longlong)iVar4);
+      iVar3 = 0x40000 - iVar1;
+      if (iVar3 != 0) {
+        memcpy(pool->text + iVar1,text,(longlong)iVar3);
       }
-      memcpy(param_1->text,param_2 + iVar4,(longlong)(iVar2 - iVar4));
-      param_1->pos = param_1->pos + iVar2 + -0x40000;
-      param_1->gen = param_1->gen + 1;
+      memcpy(pool->text,text + iVar3,(longlong)(iVar2 - iVar3));
+      pool->pos = pool->pos + iVar2 + -0x40000;
+      pool->gen = pool->gen + 1;
     }
   }
   else {
-    if (param_1 == (rdbgTextPool_t *)0x0) {
+    if (pool == (rdbgTextPool_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x706
                          ,ASSERT_TYPE_ASSERT,"(pool)","%s");
     }
-    param_1->pos = 0;
-    param_1->gen = 0;
-    param_1->text[0] = '\0';
+    pool->pos = 0;
+    pool->gen = 0;
+    pool->text[0] = '\0';
   }
   return;
 }
@@ -1694,10 +1694,10 @@ void __cdecl ConsoleLogThreadShieldDown(void)
 // global g_logShield 14b965f5d HighGlobal bool (1)
 // global g_log 14b965f74 HighGlobal int (4)
 
-bool __cdecl ConsoleLogIsUpToDate(rdbgClientInfo *param_1)
+bool __cdecl ConsoleLogIsUpToDate(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x755,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -1707,7 +1707,7 @@ bool __cdecl ConsoleLogIsUpToDate(rdbgClientInfo *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  if ((g_log.gen == param_1->logGen) && (g_log.pos == param_1->logPos)) {
+  if ((g_log.gen == ci->logGen) && (g_log.pos == ci->logPos)) {
     return true;
   }
   return false;
@@ -1718,7 +1718,7 @@ bool __cdecl ConsoleLogIsUpToDate(rdbgClientInfo *param_1)
 // global g_logShield 14b965f5d HighGlobal bool (1)
 // global g_log 14b965f74 HighGlobal int (4)
 
-bool __cdecl ConsoleLogPosIsValid(int param_1,int param_2)
+bool __cdecl ConsoleLogPosIsValid(int logGen,int logPos)
 
 {
   if (!g_logShield) {
@@ -1726,8 +1726,8 @@ bool __cdecl ConsoleLogPosIsValid(int param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  if (((g_log.gen != param_1) || ((g_log.pos != param_2 && (g_log.pos < param_2)))) &&
-     ((g_log.gen + -1 != param_1 || (param_2 < g_log.pos)))) {
+  if (((g_log.gen != logGen) || ((g_log.pos != logPos && (g_log.pos < logPos)))) &&
+     ((g_log.gen + -1 != logGen || (logPos < g_log.pos)))) {
     return false;
   }
   return true;
@@ -1736,17 +1736,17 @@ bool __cdecl ConsoleLogPosIsValid(int param_1,int param_2)
 
 // 140F89DD0  ConsoleLogIsInValidState  (qcommon/net_debugsockets.cpp:1902)
 
-bool __cdecl ConsoleLogIsInValidState(rdbgClientInfo *param_1)
+bool __cdecl ConsoleLogIsInValidState(rdbgClientInfo *ci)
 
 {
   bool bVar1;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x76f,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  bVar1 = ConsoleLogPosIsValid(param_1->logGen,param_1->logPos);
+  bVar1 = ConsoleLogPosIsValid(ci->logGen,ci->logPos);
   return bVar1;
 }
 
@@ -1755,13 +1755,13 @@ bool __cdecl ConsoleLogIsInValidState(rdbgClientInfo *param_1)
 // global g_logShield 14b965f5d HighGlobal bool (1)
 // global g_log 14b965f74 HighGlobal int (4)
 
-void __cdecl ConsoleLogResetMarkers(rdbgClientInfo *param_1)
+void __cdecl ConsoleLogResetMarkers(rdbgClientInfo *ci)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x77a,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -1772,16 +1772,16 @@ void __cdecl ConsoleLogResetMarkers(rdbgClientInfo *param_1)
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
   if (g_log.gen == 0) {
-    param_1->logPos = 0;
-    param_1->logGen = 0;
+    ci->logPos = 0;
+    ci->logGen = 0;
     iVar2 = 0;
     iVar1 = iVar2;
   }
   else {
-    param_1->logGen = g_log.gen;
+    ci->logGen = g_log.gen;
     iVar1 = g_log.pos;
-    param_1->logPos = g_log.pos;
-    iVar2 = param_1->logGen;
+    ci->logPos = g_log.pos;
+    iVar2 = ci->logGen;
   }
   if (g_logShield == false) {
                     /* WARNING: Subroutine does not return */
@@ -1801,27 +1801,27 @@ void __cdecl ConsoleLogResetMarkers(rdbgClientInfo *param_1)
 // 140F8A540  ConsoleLogSendSegment  (qcommon/net_debugsockets.cpp:1954)
 // global g_logShield 14b965f5d HighGlobal bool (1)
 
-int __cdecl ConsoleLogSendSegment(rdbgClientInfo *param_1,int param_2,int param_3)
+int __cdecl ConsoleLogSendSegment(rdbgClientInfo *ci,int startPos,int len)
 
 {
   int iVar1;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7a5,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_CONSOLELOG_SEND) {
+  if (ci->state != RDBG_CSTATE_CONSOLELOG_SEND) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7a6,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_CONSOLELOG_SEND)","%s");
   }
-  if (param_2 < 0) {
+  if (startPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7a7,
                        ASSERT_TYPE_ASSERT,"(startPos >= 0)","%s");
   }
-  if (0x40000 < param_2 + param_3) {
+  if (0x40000 < startPos + len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7a8,
                        ASSERT_TYPE_ASSERT,"((startPos + len) <= TEXTPOOL_BUFFER_SIZE)","%s");
@@ -1831,7 +1831,7 @@ int __cdecl ConsoleLogSendSegment(rdbgClientInfo *param_1,int param_2,int param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  iVar1 = IWSocketDataSend(param_1->socketID,g_log.text + param_2,0x40000 - param_2,0,param_3);
+  iVar1 = IWSocketDataSend(ci->socketID,g_log.text + startPos,0x40000 - startPos,0,len);
   return iVar1;
 }
 
@@ -1840,7 +1840,7 @@ int __cdecl ConsoleLogSendSegment(rdbgClientInfo *param_1,int param_2,int param_
 // global g_logShield 14b965f5d HighGlobal bool (1)
 // global g_log 14b965f74 HighGlobal int (4)
 
-bool __cdecl ConsoleLogSendSetup(rdbgClientInfo *param_1)
+bool __cdecl ConsoleLogSendSetup(rdbgClientInfo *ci)
 
 {
   int iVar1;
@@ -1848,29 +1848,29 @@ bool __cdecl ConsoleLogSendSetup(rdbgClientInfo *param_1)
   uint uVar3;
   int iVar4;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7b4,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_IDLE) {
+  if (ci->state != RDBG_CSTATE_IDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7b5,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_IDLE)","%s");
   }
-  iVar1 = param_1->logPos;
+  iVar1 = ci->logPos;
   if (!g_logShield) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  if (((g_log.gen != param_1->logGen) || ((g_log.pos != iVar1 && (g_log.pos < iVar1)))) &&
-     ((g_log.gen + -1 != param_1->logGen || (iVar1 < g_log.pos)))) {
+  if (((g_log.gen != ci->logGen) || ((g_log.pos != iVar1 && (g_log.pos < iVar1)))) &&
+     ((g_log.gen + -1 != ci->logGen || (iVar1 < g_log.pos)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7b6,
                        ASSERT_TYPE_ASSERT,"(ConsoleLogIsInValidState( ci ))","%s");
   }
-  bVar2 = ConsoleLogIsUpToDate(param_1);
+  bVar2 = ConsoleLogIsUpToDate(ci);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7b7,
@@ -1881,13 +1881,13 @@ bool __cdecl ConsoleLogSendSetup(rdbgClientInfo *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  iVar1 = param_1->logGen;
-  iVar4 = param_1->logPos;
-  (param_1->msgData).un.log.currentPos = iVar4;
-  (param_1->msgData).un.log.currentGen = iVar1;
-  param_1->state = RDBG_CSTATE_CONSOLELOG_SEND;
-  (param_1->msgData).un.log.endPos = g_log.pos;
-  (param_1->msgData).un.log.endGen = g_log.gen;
+  iVar1 = ci->logGen;
+  iVar4 = ci->logPos;
+  (ci->msgData).un.log.currentPos = iVar4;
+  (ci->msgData).un.log.currentGen = iVar1;
+  ci->state = RDBG_CSTATE_CONSOLELOG_SEND;
+  (ci->msgData).un.log.endPos = g_log.pos;
+  (ci->msgData).un.log.endGen = g_log.gen;
   if (iVar1 == g_log.gen) {
     if (g_log.pos <= iVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1909,15 +1909,15 @@ bool __cdecl ConsoleLogSendSetup(rdbgClientInfo *param_1)
     }
     iVar4 = (g_log.pos - iVar4) + 0x40000;
   }
-  (param_1->msgData).header.keyA = 'I';
-  (param_1->msgData).header.keyB = 'W';
-  (param_1->msgData).header.messageType = '\x04';
-  (param_1->msgData).header.messageFlags = '\0';
+  (ci->msgData).header.keyA = 'I';
+  (ci->msgData).header.keyB = 'W';
+  (ci->msgData).header.messageType = '\x04';
+  (ci->msgData).header.messageFlags = '\0';
   uVar3 = Ordinal_8(iVar4);
-  (param_1->msgData).header.bodyLength = uVar3;
-  (param_1->msgData).headerXferCnt = 0;
-  param_1->logPos = g_log.pos;
-  param_1->logGen = g_log.gen;
+  (ci->msgData).header.bodyLength = uVar3;
+  (ci->msgData).headerXferCnt = 0;
+  ci->logPos = g_log.pos;
+  ci->logGen = g_log.gen;
   return true;
 }
 
@@ -1925,15 +1925,15 @@ bool __cdecl ConsoleLogSendSetup(rdbgClientInfo *param_1)
 // 140F8A420  ConsoleLogSendIsFinished  (qcommon/net_debugsockets.cpp:1995)
 // global g_logShield 14b965f5d HighGlobal bool (1)
 
-bool __cdecl ConsoleLogSendIsFinished(rdbgClientInfo *param_1)
+bool __cdecl ConsoleLogSendIsFinished(rdbgClientInfo *ci)
 
 {
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7cc,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_CONSOLELOG_SEND) {
+  if (ci->state != RDBG_CSTATE_CONSOLELOG_SEND) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7cd,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_CONSOLELOG_SEND)","%s");
@@ -1943,8 +1943,8 @@ bool __cdecl ConsoleLogSendIsFinished(rdbgClientInfo *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  if (((param_1->msgData).un.general.bodyLength == (param_1->msgData).un.log.endPos) &&
-     ((param_1->msgData).un.general.bodyXferCnt == (param_1->msgData).un.log.endGen)) {
+  if (((ci->msgData).un.general.bodyLength == (ci->msgData).un.log.endPos) &&
+     ((ci->msgData).un.general.bodyXferCnt == (ci->msgData).un.log.endGen)) {
     return true;
   }
   return false;
@@ -1954,26 +1954,26 @@ bool __cdecl ConsoleLogSendIsFinished(rdbgClientInfo *param_1)
 // 140F8A190  ConsoleLogSendChunks  (qcommon/net_debugsockets.cpp:2010)
 // global g_logShield 14b965f5d HighGlobal bool (1)
 
-int __cdecl ConsoleLogSendChunks(rdbgClientInfo *param_1)
+int __cdecl ConsoleLogSendChunks(rdbgClientInfo *ci)
 
 {
   uint *puVar1;
   <unnamed_type_un> *p<Var2;
   bool bVar3;
   int iVar4;
-  int iVar5;
+  int len;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7e3,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_CONSOLELOG_SEND) {
+  if (ci->state != RDBG_CSTATE_CONSOLELOG_SEND) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7e4,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_CONSOLELOG_SEND)","%s");
   }
-  bVar3 = ConsoleLogSendIsFinished(param_1);
+  bVar3 = ConsoleLogSendIsFinished(ci);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7e5,
@@ -1984,46 +1984,45 @@ int __cdecl ConsoleLogSendChunks(rdbgClientInfo *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  bVar3 = ConsoleLogPosIsValid
-                    ((param_1->msgData).un.log.currentGen,(param_1->msgData).un.log.currentPos);
+  bVar3 = ConsoleLogPosIsValid((ci->msgData).un.log.currentGen,(ci->msgData).un.log.currentPos);
   if (!bVar3) {
     return -1;
   }
-  if ((param_1->msgData).un.general.bodyXferCnt == (param_1->msgData).un.log.endGen - 1U) {
-    iVar4 = (param_1->msgData).un.log.currentPos;
-    iVar5 = 0x40000 - iVar4;
-    iVar4 = ConsoleLogSendSegment(param_1,iVar4,iVar5);
+  if ((ci->msgData).un.general.bodyXferCnt == (ci->msgData).un.log.endGen - 1U) {
+    iVar4 = (ci->msgData).un.log.currentPos;
+    len = 0x40000 - iVar4;
+    iVar4 = ConsoleLogSendSegment(ci,iVar4,len);
     if (iVar4 < 0) {
       return iVar4;
     }
-    if (iVar4 != iVar5) goto LAB_140f8a37d;
-    puVar1 = &(param_1->msgData).un.general.bodyXferCnt;
+    if (iVar4 != len) goto LAB_140f8a37d;
+    puVar1 = &(ci->msgData).un.general.bodyXferCnt;
     *puVar1 = *puVar1 + 1;
-    (param_1->msgData).un.general.bodyLength = 0;
-    bVar3 = ConsoleLogSendIsFinished(param_1);
+    (ci->msgData).un.general.bodyLength = 0;
+    bVar3 = ConsoleLogSendIsFinished(ci);
     if (bVar3) {
       return 1;
     }
   }
-  if ((param_1->msgData).un.general.bodyXferCnt != (param_1->msgData).un.log.endGen) {
+  if ((ci->msgData).un.general.bodyXferCnt != (ci->msgData).un.log.endGen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7fe,
                        ASSERT_TYPE_ASSERT,
                        "(ci->msgData.un.log.currentGen == ci->msgData.un.log.endGen)","%s");
   }
-  if ((param_1->msgData).un.general.bodyLength == (param_1->msgData).un.log.endPos) {
+  if ((ci->msgData).un.general.bodyLength == (ci->msgData).un.log.endPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x7ff,
                        ASSERT_TYPE_ASSERT,
                        "(ci->msgData.un.log.currentPos != ci->msgData.un.log.endPos)","%s");
   }
-  iVar4 = (param_1->msgData).un.log.currentPos;
-  iVar4 = ConsoleLogSendSegment(param_1,iVar4,(param_1->msgData).un.log.endPos - iVar4);
+  iVar4 = (ci->msgData).un.log.currentPos;
+  iVar4 = ConsoleLogSendSegment(ci,iVar4,(ci->msgData).un.log.endPos - iVar4);
   if (iVar4 < 0) {
     return iVar4;
   }
 LAB_140f8a37d:
-  p<Var2 = &(param_1->msgData).un;
+  p<Var2 = &(ci->msgData).un;
   (p<Var2->general).bodyLength = (p<Var2->general).bodyLength + iVar4;
   return 1;
 }
@@ -2031,177 +2030,177 @@ LAB_140f8a37d:
 
 // 140F8D180  PosRequestRecvHandler  (qcommon/net_debugsockets.cpp:2126)
 
-void __cdecl PosRequestRecvHandler(rdbgClientInfo *param_1)
+void __cdecl PosRequestRecvHandler(rdbgClientInfo *ci)
 
 {
-  char *pcVar1;
+  char *src;
+  char cVar1;
   char cVar2;
-  char cVar3;
-  uint uVar4;
-  bool bVar5;
-  char *pcVar6;
-  longlong lVar7;
+  uint uVar3;
+  bool bVar4;
+  char *pcVar5;
+  longlong lVar6;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x853,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_POSREQ_RECV) {
+  if (ci->state != RDBG_CSTATE_POSREQ_RECV) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x854,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_POSREQ_RECV)","%s");
   }
-  bVar5 = GeneralReceiveGetFragments(param_1);
-  if (!bVar5) {
+  bVar4 = GeneralReceiveGetFragments(ci);
+  if (!bVar4) {
     return;
   }
-  uVar4 = (param_1->msgData).un.general.bodyLength;
-  pcVar1 = (param_1->msgData).un.general.buffer;
-  if (0x80ff < uVar4) {
+  uVar3 = (ci->msgData).un.general.bodyLength;
+  src = (ci->msgData).un.general.buffer;
+  if (0x80ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x85d,
                        ASSERT_TYPE_ASSERT,"(len <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
   }
-  pcVar1[uVar4] = '\0';
-  pcVar6 = "viewpos";
-  if (pcVar1 == (char *)0x0) {
+  src[uVar3] = '\0';
+  pcVar5 = "viewpos";
+  if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar7 = 0x7fffffff;
+  lVar6 = 0x7fffffff;
   do {
-    cVar2 = (param_1[-0x27ddd].msgData.un.general.buffer + 0x7358)[(longlong)pcVar6];
-    cVar3 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar7 == 0) break;
-    if (cVar2 != cVar3) {
-      pcVar6 = "fullviewpos";
-      if (pcVar1 == (char *)0x0) {
+    cVar1 = (ci[-0x27ddd].msgData.un.general.buffer + 0x7358)[(longlong)pcVar5];
+    cVar2 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    if (lVar6 == 0) break;
+    if (cVar1 != cVar2) {
+      pcVar5 = "fullviewpos";
+      if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar7 = 0x7fffffff;
+      lVar6 = 0x7fffffff;
       goto LAB_140f8d35d;
     }
-    lVar7 = lVar7 + -1;
-  } while (cVar2 != '\0');
+    lVar6 = lVar6 + -1;
+  } while (cVar1 != '\0');
   goto LAB_140f8d2df;
   while( true ) {
-    if (cVar2 != cVar3) {
-      pcVar6 = "mdlprv";
-      if (pcVar1 == (char *)0x0) {
+    if (cVar1 != cVar2) {
+      pcVar5 = "mdlprv";
+      if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar7 = 0x7fffffff;
+      lVar6 = 0x7fffffff;
       goto LAB_140f8d3c2;
     }
-    lVar7 = lVar7 + -1;
-    if (cVar2 == '\0') break;
+    lVar6 = lVar6 + -1;
+    if (cVar1 == '\0') break;
 LAB_140f8d35d:
-    cVar2 = (param_1[-0x27e0e].msgData.un.general.buffer + 0x2e08)[(longlong)pcVar6];
-    cVar3 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar7 == 0) break;
+    cVar1 = (ci[-0x27e0e].msgData.un.general.buffer + 0x2e08)[(longlong)pcVar5];
+    cVar2 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    if (lVar6 == 0) break;
   }
   goto LAB_140f8d2df;
   while( true ) {
-    if (cVar2 != cVar3) {
+    if (cVar1 != cVar2) {
       Com_PrintWarning(0x10,"Invalid position request \'%s\' from client %i.\n");
       goto LAB_140f8d2f3;
     }
-    lVar7 = lVar7 + -1;
-    if (cVar2 == '\0') break;
+    lVar6 = lVar6 + -1;
+    if (cVar1 == '\0') break;
 LAB_140f8d3c2:
-    cVar2 = (param_1[-0x27e0e].msgData.un.general.buffer + 0x2dd8)[(longlong)pcVar6];
-    cVar3 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar7 == 0) break;
+    cVar1 = (ci[-0x27e0e].msgData.un.general.buffer + 0x2dd8)[(longlong)pcVar5];
+    cVar2 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    if (lVar6 == 0) break;
   }
 LAB_140f8d2df:
-  Core_strcpy_truncate_or_fill_zero(param_1->posRequest,0x10,pcVar1);
+  Core_strcpy_truncate_or_fill_zero(ci->posRequest,0x10,src);
 LAB_140f8d2f3:
-  ClientStateSet_Idle(param_1);
+  ClientStateSet_Idle(ci);
   return;
 }
 
 
 // 140F8F190  SetStateFromNewHeader  (qcommon/net_debugsockets.cpp:2175)
 
-bool __cdecl SetStateFromNewHeader(rdbgClientInfo *param_1)
+bool __cdecl SetStateFromNewHeader(rdbgClientInfo *ci)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x880,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_HEADER_RECV) {
+  if (ci->state != RDBG_CSTATE_HEADER_RECV) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x881,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_HEADER_RECV)","%s");
   }
-  if ((param_1->msgData).headerXferCnt != 8) {
+  if ((ci->msgData).headerXferCnt != 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x882,
                        ASSERT_TYPE_ASSERT,"(HeaderXferIsFinished( ci ))","%s");
   }
-  switch((param_1->msgData).header.messageType) {
+  switch((ci->msgData).header.messageType) {
   case '\0':
     goto switchD_140f8f271_caseD_0;
   default:
     Com_Printf(0x10,"Unhandled msg type \'%i\' from client %i.  Throwing next %i bytes away.\n");
-    if (param_1->state != RDBG_CSTATE_HEADER_RECV) {
+    if (ci->state != RDBG_CSTATE_HEADER_RECV) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x58c
                          ,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_HEADER_RECV)","%s");
     }
-    uVar1 = (param_1->msgData).header.bodyLength;
+    uVar1 = (ci->msgData).header.bodyLength;
     if (uVar1 != 0) {
-      (param_1->msgData).un.general.bodyLength = uVar1;
-      param_1->state = RDBG_CSTATE_UNKNOWNMSG_RECV;
-      (param_1->msgData).un.general.bodyXferCnt = 0;
+      (ci->msgData).un.general.bodyLength = uVar1;
+      ci->state = RDBG_CSTATE_UNKNOWNMSG_RECV;
+      (ci->msgData).un.general.bodyXferCnt = 0;
       return true;
     }
 switchD_140f8f271_caseD_0:
-    ClientStateSet_Idle(param_1);
+    ClientStateSet_Idle(ci);
     return true;
   case '\x02':
-    ClientStateSet_Leaving(param_1);
+    ClientStateSet_Leaving(ci);
     return true;
   case '\x03':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_COMMAND_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_COMMAND_RECV);
     return bVar2;
   case '\x05':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_TABCOMPLETE_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_TABCOMPLETE_RECV);
     return bVar2;
   case '\b':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_DVARREQ_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_DVARREQ_RECV);
     return bVar2;
   case '\v':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_VISION_EDITOR_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_VISION_EDITOR_RECV);
     return bVar2;
   case '\f':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_RADIANT_COMMAND_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_RADIANT_COMMAND_RECV);
     return bVar2;
   case '\r':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_RADIANT_COMMAND_RECV_BINARY_PARTIAL);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_RADIANT_COMMAND_RECV_BINARY_PARTIAL);
     return bVar2;
   case '\x0e':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_RADIANT_COMMAND_RECV_BINARY_FINAL);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_RADIANT_COMMAND_RECV_BINARY_FINAL);
     return bVar2;
   case '\x11':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_POSREQ_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_POSREQ_RECV);
     return bVar2;
   case '\x12':
-    bVar2 = GeneralRecieveSetup(param_1,RDBG_CSTATE_FX_COMMAND_RECV);
+    bVar2 = GeneralRecieveSetup(ci,RDBG_CSTATE_FX_COMMAND_RECV);
     return bVar2;
   }
 }
@@ -2209,7 +2208,7 @@ switchD_140f8f271_caseD_0:
 
 // 140F88F00  ClientFrame_Connecting  (qcommon/net_debugsockets.cpp:2222)
 
-bool __cdecl ClientFrame_Connecting(rdbgClientInfo *param_1)
+bool __cdecl ClientFrame_Connecting(rdbgClientInfo *ci)
 
 {
   <unnamed_type_un> *p<Var1;
@@ -2217,49 +2216,48 @@ bool __cdecl ClientFrame_Connecting(rdbgClientInfo *param_1)
   int iVar3;
   char local_res8 [8];
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x8af,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->usingDevHost != false) {
+  if (ci->usingDevHost != false) {
     return true;
   }
-  if (param_1->state == RDBG_CSTATE_IDLE) {
-    param_1->state = RDBG_CSTATE_WELCOME_SEND;
-    (param_1->msgData).un.general.bodyLength = 0;
+  if (ci->state == RDBG_CSTATE_IDLE) {
+    ci->state = RDBG_CSTATE_WELCOME_SEND;
+    (ci->msgData).un.general.bodyLength = 0;
   }
-  else if (param_1->state != RDBG_CSTATE_WELCOME_SEND) goto LAB_140f88fad;
-  iVar3 = IWSocketDataSend(param_1->socketID,&g_WelcomePacket,8,(param_1->msgData).un.log.currentPos
-                           ,8);
+  else if (ci->state != RDBG_CSTATE_WELCOME_SEND) goto LAB_140f88fad;
+  iVar3 = IWSocketDataSend(ci->socketID,&g_WelcomePacket,8,(ci->msgData).un.log.currentPos,8);
   if (iVar3 < 0) {
     return false;
   }
-  p<Var1 = &(param_1->msgData).un;
+  p<Var1 = &(ci->msgData).un;
   (p<Var1->general).bodyLength = (p<Var1->general).bodyLength + iVar3;
-  if ((param_1->msgData).un.general.bodyLength == 8) {
-    param_1->state = RDBG_CSTATE_HEADER_RECV;
-    (param_1->msgData).headerXferCnt = 0;
+  if ((ci->msgData).un.general.bodyLength == 8) {
+    ci->state = RDBG_CSTATE_HEADER_RECV;
+    (ci->msgData).headerXferCnt = 0;
   }
 LAB_140f88fad:
-  if (param_1->state == RDBG_CSTATE_HEADER_RECV) {
-    bVar2 = HeaderReceive(param_1);
+  if (ci->state == RDBG_CSTATE_HEADER_RECV) {
+    bVar2 = HeaderReceive(ci);
     if (!bVar2) {
       return false;
     }
-    bVar2 = HeaderXferIsFinished(param_1);
+    bVar2 = HeaderXferIsFinished(ci);
     if (bVar2) {
-      if ((param_1->msgData).header.messageType != '\x01') {
+      if ((ci->msgData).header.messageType != '\x01') {
         Com_PrintError(0x10,
                        "Remote debug-client #%i sent initial message of type (%i); this host was expecting (%i).\n"
                       );
         return false;
       }
-      param_1->state = RDBG_CSTATE_CLIENTTYPE_RECV;
+      ci->state = RDBG_CSTATE_CLIENTTYPE_RECV;
     }
   }
-  if (param_1->state == RDBG_CSTATE_CLIENTTYPE_RECV) {
-    iVar3 = IWSocketDataRecv(param_1->socketID,local_res8,1,0,1);
+  if (ci->state == RDBG_CSTATE_CLIENTTYPE_RECV) {
+    iVar3 = IWSocketDataRecv(ci->socketID,local_res8,1,0,1);
     if (1 < iVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x8e5
@@ -2270,17 +2268,17 @@ LAB_140f88fad:
     }
     if (iVar3 == 1) {
       if (local_res8[0] == '\x01') {
-        param_1->type = RDBG_CLIENTTYPE_CONSOLE;
+        ci->type = RDBG_CLIENTTYPE_CONSOLE;
       }
       else if (local_res8[0] == '\x03') {
-        param_1->type = RDBG_CLIENTTYPE_VISION_EDITOR;
+        ci->type = RDBG_CLIENTTYPE_VISION_EDITOR;
       }
       else if (local_res8[0] == '\x04') {
         bVar2 = BG_IsRadiantLiveEnabled();
         if (!bVar2) {
           return false;
         }
-        param_1->type = RDBG_CLIENTTYPE_RADIANT;
+        ci->type = RDBG_CLIENTTYPE_RADIANT;
       }
       else {
         if (local_res8[0] != '\x06') {
@@ -2289,9 +2287,9 @@ LAB_140f88fad:
                         );
           return false;
         }
-        param_1->type = RDBG_CLIENTTYPE_FX;
+        ci->type = RDBG_CLIENTTYPE_FX;
       }
-      ClientStateSet_Idle(param_1);
+      ClientStateSet_Idle(ci);
       Com_Printf(0,"Debug-client #%i: client type set to 0x%x.\n");
     }
   }
@@ -2307,15 +2305,15 @@ LAB_140f88fad:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl ClientsAcceptNew(ulong64 param_1)
+bool __cdecl ClientsAcceptNew(ulong64 hostSocket)
 
 {
   int iVar1;
   uint uVar2;
   ulong64 uVar3;
   ULONGLONG UVar4;
-  rdbgClientInfo *prVar5;
-  longlong lVar6;
+  rdbgClientInfo *ci;
+  longlong lVar5;
   undefined1 auStackY_58 [32];
   undefined4 local_28 [2];
   undefined1 local_20 [2];
@@ -2328,7 +2326,7 @@ bool __cdecl ClientsAcceptNew(ulong64 param_1)
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
   local_28[0] = 0x10;
-  uVar3 = Ordinal_1(param_1,local_20,local_28);
+  uVar3 = Ordinal_1(hostSocket,local_20,local_28);
   if (uVar3 == 0xffffffffffffffff) {
     iVar1 = Ordinal_111();
     if ((iVar1 != 0x2733) && (iVar1 = Sys_Milliseconds(), nextPrintTime < iVar1)) {
@@ -2342,31 +2340,31 @@ bool __cdecl ClientsAcceptNew(ulong64 param_1)
   local_28[0] = 1;
   iVar1 = Ordinal_10(uVar3,0x8004667e);
   if (iVar1 == 0) {
-    prVar5 = s_debugSocketClients;
+    ci = s_debugSocketClients;
     iVar1 = 0;
     do {
-      if (prVar5->state == RDBG_CSTATE_DISCONNECTED) {
-        prVar5->clientNum = iVar1;
-        prVar5->socketID = uVar3;
-        if (prVar5->remoteIP != (uchar *)0x0) {
-          prVar5->remoteIP[0] = local_1c;
-          prVar5->remoteIP[1] = local_1b;
-          prVar5->remoteIP[2] = local_1a;
-          prVar5->remoteIP[3] = local_19;
-          prVar5->remotePort = local_1e;
+      if (ci->state == RDBG_CSTATE_DISCONNECTED) {
+        ci->clientNum = iVar1;
+        ci->socketID = uVar3;
+        if (ci->remoteIP != (uchar *)0x0) {
+          ci->remoteIP[0] = local_1c;
+          ci->remoteIP[1] = local_1b;
+          ci->remoteIP[2] = local_1a;
+          ci->remoteIP[3] = local_19;
+          ci->remotePort = local_1e;
           UVar4 = GetTickCount64();
           uVar2 = truncate_cast<unsigned_int,unsigned___int64>(UVar4 & 0xffffffff);
-          prVar5->type = RDBG_CLIENTTYPE_UNSPECIFIED;
-          prVar5->timeStamp = uVar2 / 1000;
-          prVar5->tabCompletePrefix[0] = '\0';
-          prVar5->dvarRequest[0] = '\0';
-          prVar5->usingDevHost = false;
+          ci->type = RDBG_CLIENTTYPE_UNSPECIFIED;
+          ci->timeStamp = uVar2 / 1000;
+          ci->tabCompletePrefix[0] = '\0';
+          ci->dvarRequest[0] = '\0';
+          ci->usingDevHost = false;
           ConsoleLogThreadShieldUp();
-          ConsoleLogResetMarkers(prVar5);
+          ConsoleLogResetMarkers(ci);
           ConsoleLogThreadShieldDown();
-          prVar5->state = RDBG_CSTATE_IDLE;
+          ci->state = RDBG_CSTATE_IDLE;
           Com_Printf(0x10,"Client #%i connected from: ");
-          ClientPrintIP(prVar5);
+          ClientPrintIP(ci);
           Com_Printf(0x10,"\n");
           return true;
         }
@@ -2375,13 +2373,13 @@ bool __cdecl ClientsAcceptNew(ulong64 param_1)
                            0x22a,ASSERT_TYPE_ASSERT,"(IPResult)","%s");
       }
       iVar1 = iVar1 + 1;
-      prVar5 = prVar5 + 1;
-    } while ((longlong)prVar5 < 0x14b9e6f40);
-    lVar6 = -1;
+      ci = ci + 1;
+    } while ((longlong)ci < 0x14b9e6f40);
+    lVar5 = -1;
     do {
-      lVar6 = lVar6 + 1;
-    } while (MY_REJECTREASON[lVar6] != '\0');
-    Ordinal_19(uVar3,MY_REJECTREASON,lVar6,0);
+      lVar5 = lVar5 + 1;
+    } while (MY_REJECTREASON[lVar5] != '\0');
+    Ordinal_19(uVar3,MY_REJECTREASON,lVar5,0);
     Ordinal_3(uVar3);
     Com_Printf(0x10,"Rejected incoming connection.  No more client slots left.\n");
     return false;
@@ -2403,23 +2401,23 @@ bool __cdecl ClientsFrame(void)
   DebugSocketClient *this;
   bool bVar2;
   DebugSocketClient **ppDVar3;
-  rdbgClientInfo *prVar4;
+  rdbgClientInfo *ci;
   
   g_netDebugSocketFrameCount = g_netDebugSocketFrameCount + 1;
-  prVar4 = s_debugSocketClients;
+  ci = s_debugSocketClients;
   do {
-    rVar1 = prVar4->state;
+    rVar1 = ci->state;
     if (rVar1 != RDBG_CSTATE_DISCONNECTED) {
       if (rVar1 == RDBG_CSTATE_LEAVING) {
-        Net_DbgSockets_ClientDisconnect(prVar4);
+        Net_DbgSockets_ClientDisconnect(ci);
       }
       else if (rVar1 == RDBG_CSTATE_FATALERROR) {
         Com_Printf(0x10,"Client #%i force-disconnected due to error.\n");
-        Net_DbgSockets_ClientDisconnect(prVar4);
+        Net_DbgSockets_ClientDisconnect(ci);
       }
       else {
-        if (prVar4->type == RDBG_CLIENTTYPE_UNSPECIFIED) {
-          bVar2 = ClientFrame_Connecting(prVar4);
+        if (ci->type == RDBG_CLIENTTYPE_UNSPECIFIED) {
+          bVar2 = ClientFrame_Connecting(ci);
 LAB_140f89962:
           if (bVar2 != false) goto LAB_140f8992e;
         }
@@ -2427,9 +2425,9 @@ LAB_140f89962:
           ppDVar3 = g_debugSocketClients;
           do {
             this = *ppDVar3;
-            if (this->m_clientType == prVar4->type) {
+            if (this->m_clientType == ci->type) {
               if (this != (DebugSocketClient *)0x0) {
-                bVar2 = DebugSocketClient::ClientFrame(this,prVar4);
+                bVar2 = DebugSocketClient::ClientFrame(this,ci);
                 goto LAB_140f89962;
               }
               break;
@@ -2438,12 +2436,12 @@ LAB_140f89962:
           } while ((longlong)ppDVar3 < 0x147eb5358);
           Com_Printf(0x10,"Client is unhandled type \'%i\'.\n");
         }
-        ClientStateSet_Leaving(prVar4);
+        ClientStateSet_Leaving(ci);
       }
     }
 LAB_140f8992e:
-    prVar4 = prVar4 + 1;
-    if (0x14b9e6f3f < (longlong)prVar4) {
+    ci = ci + 1;
+    if (0x14b9e6f3f < (longlong)ci) {
       return true;
     }
   } while( true );
@@ -2452,59 +2450,58 @@ LAB_140f8992e:
 
 // 140F87FD0  ClientAssertHandler  (qcommon/net_debugsockets.cpp:2531)
 
-bool __cdecl ClientAssertHandler(rdbgClientInfo *param_1,char *param_2)
+bool __cdecl ClientAssertHandler(rdbgClientInfo *ci,char *assertText)
 
 {
   rdbgClientState_t rVar1;
   int iVar2;
   bool bVar3;
-  uint uVar4;
-  ulong64 uVar5;
+  uint msgSize;
+  ulong64 val;
   ScopedDevHostMessage local_res8 [2];
   char local_res18 [4];
   undefined4 local_res1c;
   
-  if (((param_1 != (rdbgClientInfo *)0x0) && (rVar1 = param_1->state, RDBG_CSTATE_LEAVING < rVar1))
-     && (rVar1 != RDBG_CSTATE_WELCOME_SEND)) {
+  if (((ci != (rdbgClientInfo *)0x0) && (rVar1 = ci->state, RDBG_CSTATE_LEAVING < rVar1)) &&
+     (rVar1 != RDBG_CSTATE_WELCOME_SEND)) {
     if (((rVar1 == RDBG_CSTATE_HEADERONLY_SEND) || (rVar1 - RDBG_CSTATE_TABCOMPLETE_SEND < 3)) &&
-       ((iVar2 = (param_1->msgData).headerXferCnt, iVar2 != 0 && (param_1->usingDevHost == false))))
-    {
-      if ((iVar2 < 8) &&
-         (bVar3 = IWSocketDataSendBLOCKING(param_1->socketID,&param_1->msgData,8,8), !bVar3)) {
+       ((iVar2 = (ci->msgData).headerXferCnt, iVar2 != 0 && (ci->usingDevHost == false)))) {
+      if ((iVar2 < 8) && (bVar3 = IWSocketDataSendBLOCKING(ci->socketID,&ci->msgData,8,8), !bVar3))
+      {
         return false;
       }
-      if (param_1->state != RDBG_CSTATE_HEADERONLY_SEND) {
-        if ((param_1->state - RDBG_CSTATE_TABCOMPLETE_SEND & 0xfffffffd) == 0) {
-          iVar2 = (param_1->msgData).un.log.currentGen;
+      if (ci->state != RDBG_CSTATE_HEADERONLY_SEND) {
+        if ((ci->state - RDBG_CSTATE_TABCOMPLETE_SEND & 0xfffffffd) == 0) {
+          iVar2 = (ci->msgData).un.log.currentGen;
           bVar3 = IWSocketDataSendBLOCKING
-                            (param_1->socketID,param_1->remoteIP + (longlong)iVar2 + 0x24,
-                             0x80ff - iVar2,(param_1->msgData).un.general.bodyLength - iVar2);
+                            (ci->socketID,ci->remoteIP + (longlong)iVar2 + 0x24,0x80ff - iVar2,
+                             (ci->msgData).un.general.bodyLength - iVar2);
           if (!bVar3) {
             return false;
           }
         }
-        if (param_1->state == RDBG_CSTATE_CONSOLELOG_SEND) {
+        if (ci->state == RDBG_CSTATE_CONSOLELOG_SEND) {
           return false;
         }
       }
     }
-    uVar5 = 0xffffffffffffffff;
+    val = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (param_2[uVar5] != '\0');
-    uVar4 = truncate_cast<int,unsigned___int64>(uVar5);
+      val = val + 1;
+    } while (assertText[val] != '\0');
+    msgSize = truncate_cast<int,unsigned___int64>(val);
     builtin_strncpy(local_res18,"IW\t",4);
-    local_res1c = Ordinal_8(uVar4);
-    if (param_1->usingDevHost != false) {
-      ScopedDevHostMessage::ScopedDevHostMessage(local_res8,0xb,param_1->type,uVar4 + 8);
+    local_res1c = Ordinal_8(msgSize);
+    if (ci->usingDevHost != false) {
+      ScopedDevHostMessage::ScopedDevHostMessage(local_res8,0xb,ci->type,msgSize + 8);
       Com_DevhostSendBody(0xb,8,local_res18);
-      Com_DevhostSendBody(0xb,uVar4,param_2);
+      Com_DevhostSendBody(0xb,msgSize,assertText);
       ScopedDevHostMessage::~ScopedDevHostMessage(local_res8);
       return true;
     }
-    bVar3 = IWSocketDataSendBLOCKING(param_1->socketID,local_res18,8,8);
+    bVar3 = IWSocketDataSendBLOCKING(ci->socketID,local_res18,8,8);
     if (bVar3) {
-      IWSocketDataSendBLOCKING(param_1->socketID,param_2,uVar4,uVar4);
+      IWSocketDataSendBLOCKING(ci->socketID,assertText,msgSize,msgSize);
       return true;
     }
   }
@@ -2685,7 +2682,7 @@ bool __cdecl NET_RemoteDbgHostFrame(void)
 bool __cdecl NET_RemoteDbgHostShutdownSockets(void)
 
 {
-  rdbgClientInfo *_Dst;
+  rdbgClientInfo *ci;
   DebugSocketClient *pDVar1;
   DebugSocketClient **ppDVar2;
   bool *pbVar3;
@@ -2695,8 +2692,8 @@ bool __cdecl NET_RemoteDbgHostShutdownSockets(void)
   pbVar3 = &s_debugSocketClients[0].usingDevHost;
   do {
     if (*(rdbgClientState_t *)(pbVar3 + -0x16) != RDBG_CSTATE_DISCONNECTED) {
-      _Dst = (rdbgClientInfo *)(pbVar3 + -0x1e);
-      if (_Dst == (rdbgClientInfo *)0x0) {
+      ci = (rdbgClientInfo *)(pbVar3 + -0x1e);
+      if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0x3b9,ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -2708,7 +2705,7 @@ bool __cdecl NET_RemoteDbgHostShutdownSockets(void)
       }
       if (*pbVar3 == false) {
         Com_Printf(0x10,"Disconnected debug-client #%i (");
-        ClientPrintIP(_Dst);
+        ClientPrintIP(ci);
         Com_Printf(0x10,").\n");
         Ordinal_3(*(ulong64 *)(pbVar3 + -0xe));
       }
@@ -2723,7 +2720,7 @@ bool __cdecl NET_RemoteDbgHostShutdownSockets(void)
         }
         ppDVar2 = ppDVar2 + 1;
       } while ((longlong)ppDVar2 < 0x147eb5358);
-      memset(_Dst,0,0x81f8);
+      memset(ci,0,0x81f8);
     }
     pbVar3 = pbVar3 + 0x81f8;
     if (0x14b9e6f5d < (longlong)pbVar3) {
@@ -2745,17 +2742,17 @@ bool __cdecl NET_RemoteDbgHostShutdownSockets(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl NET_RemoteDbgHostWriteToLog(int param_1,char *param_2)
+void __cdecl NET_RemoteDbgHostWriteToLog(int channel,char *text)
 
 {
   longlong lVar1;
   int iVar2;
-  ulong64 uVar3;
-  int iVar5;
+  ulong64 val;
+  int iVar4;
   undefined1 auStackY_58 [32];
   char local_28 [8];
   ulonglong local_20;
-  ulong64 uVar4;
+  ulong64 uVar3;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_58;
   Sys_EnterCriticalSection(CRITSECT_DBGSOCKETS_HOST_LOGBUFFER);
@@ -2767,24 +2764,24 @@ void __cdecl NET_RemoteDbgHostWriteToLog(int param_1,char *param_2)
   g_logShield = true;
   if (g_rdbgInitializedLogBuffer != false) {
     Com_sprintf(local_28,5,"~~%02i");
-    uVar4 = 0xffffffffffffffff;
+    uVar3 = 0xffffffffffffffff;
     do {
-      uVar3 = uVar4 + 1;
-      lVar1 = uVar4 + 1;
-      uVar4 = uVar3;
+      val = uVar3 + 1;
+      lVar1 = uVar3 + 1;
+      uVar3 = val;
     } while (local_28[lVar1] != '\0');
-    iVar2 = truncate_cast<int,unsigned___int64>(uVar3);
+    iVar2 = truncate_cast<int,unsigned___int64>(val);
     if (iVar2 < 0x40001) {
       if (g_log.pos + iVar2 < 0x40000) {
         memcpy(g_log.text + g_log.pos,local_28,(longlong)iVar2);
         g_log.pos = g_log.pos + iVar2;
       }
       else {
-        iVar5 = 0x40000 - g_log.pos;
-        if (iVar5 != 0) {
-          memcpy(g_log.text + g_log.pos,local_28,(longlong)iVar5);
+        iVar4 = 0x40000 - g_log.pos;
+        if (iVar4 != 0) {
+          memcpy(g_log.text + g_log.pos,local_28,(longlong)iVar4);
         }
-        memcpy(g_log.text,local_28 + iVar5,(longlong)(iVar2 - iVar5));
+        memcpy(g_log.text,local_28 + iVar4,(longlong)(iVar2 - iVar4));
         g_log.gen = g_log.gen + 1;
         g_log.pos = g_log.pos + -0x40000 + iVar2;
       }
@@ -2794,7 +2791,7 @@ void __cdecl NET_RemoteDbgHostWriteToLog(int param_1,char *param_2)
       g_log.gen = 0;
       g_log.text[0] = '\0';
     }
-    TextPool_AddText(&g_log,param_2);
+    TextPool_AddText(&g_log,text);
   }
   ConsoleLogThreadShieldDown();
   return;
@@ -2866,27 +2863,27 @@ bool __cdecl NET_RemoteDbgHostConsoleConnected(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl NET_RemoteDbgHostAssertHandler(char *param_1)
+bool __cdecl NET_RemoteDbgHostAssertHandler(char *assertText)
 
 {
   bool bVar1;
   bool bVar2;
   longlong lVar3;
-  rdbgClientInfo *prVar4;
+  rdbgClientInfo *ci;
   
   if ((com_remoteAssertMsg == (dvar_t *)0x0) || ((com_remoteAssertMsg->current).enabled != false)) {
     Sys_EnterCriticalSection(CRITSECT_DBGSOCKETS_FRAME);
     if ((g_rdbgInitializedSockets != false) && (g_insideCommFrame == false)) {
       NET_RemoteDbgHostWaitForStableConsoleConnection();
       lVar3 = 8;
-      prVar4 = s_debugSocketClients;
+      ci = s_debugSocketClients;
       bVar2 = false;
       do {
-        bVar1 = ClientAssertHandler(prVar4,param_1);
+        bVar1 = ClientAssertHandler(ci,assertText);
         if (bVar1) {
           bVar2 = true;
         }
-        prVar4 = prVar4 + 1;
+        ci = ci + 1;
         lVar3 = lVar3 + -1;
       } while (lVar3 != 0);
       Sys_LeaveCriticalSection(CRITSECT_DBGSOCKETS_FRAME);
@@ -2900,40 +2897,38 @@ bool __cdecl NET_RemoteDbgHostAssertHandler(char *param_1)
 
 // 140F8CE80  NET_RemoteDbgSendMessageBlocking  (qcommon/net_debugsockets.cpp:2804)
 
-bool __cdecl NET_RemoteDbgSendMessageBlocking(void *param_1,int param_2,uchar *param_3,uint param_4)
+bool __cdecl NET_RemoteDbgSendMessageBlocking(void *ciUser,int msgType,uchar *buffer,uint length)
 
 {
   bool bVar1;
   ScopedDevHostMessage local_res10 [2];
   
-  if (param_1 == (void *)0x0) {
+  if (ciUser == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xaf8,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (0x12 < param_2) {
+  if (0x12 < msgType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xafa,
                        ASSERT_TYPE_ASSERT,"(msgType < RDBG_MSGCOUNT)","%s");
   }
-  ClientHeaderInit(param_1,param_2,param_4);
-  if (*(char *)((longlong)param_1 + 0x1e) == '\0') {
+  ClientHeaderInit(ciUser,msgType,length);
+  if (*(char *)((longlong)ciUser + 0x1e) == '\0') {
     bVar1 = IWSocketDataSendBLOCKING
-                      (*(ulong64 *)((longlong)param_1 + 0x10),(void *)((longlong)param_1 + 0x28),8,8
-                      );
+                      (*(ulong64 *)((longlong)ciUser + 0x10),(void *)((longlong)ciUser + 0x28),8,8);
     if (bVar1) {
-      bVar1 = IWSocketDataSendBLOCKING
-                        (*(ulong64 *)((longlong)param_1 + 0x10),param_3,param_4,param_4);
+      bVar1 = IWSocketDataSendBLOCKING(*(ulong64 *)((longlong)ciUser + 0x10),buffer,length,length);
       if (bVar1) goto LAB_140f8cfae;
     }
-    Net_DbgSockets_ClientDisconnect(param_1);
+    Net_DbgSockets_ClientDisconnect(ciUser);
     bVar1 = false;
   }
   else {
     ScopedDevHostMessage::ScopedDevHostMessage
-              (local_res10,0xb,*(uint *)((longlong)param_1 + 4),param_4 + 8);
-    Com_DevhostSendBody(0xb,8,(char *)((longlong)param_1 + 0x28));
-    Com_DevhostSendBody(0xb,param_4,(char *)param_3);
+              (local_res10,0xb,*(uint *)((longlong)ciUser + 4),length + 8);
+    Com_DevhostSendBody(0xb,8,(char *)((longlong)ciUser + 0x28));
+    Com_DevhostSendBody(0xb,length,(char *)buffer);
     ScopedDevHostMessage::~ScopedDevHostMessage(local_res10);
 LAB_140f8cfae:
     bVar1 = true;
@@ -2944,16 +2939,16 @@ LAB_140f8cfae:
 
 // 140F8C460  NET_RemoteDbgDisconnectClient  (qcommon/net_debugsockets.cpp:2844)
 
-bool __cdecl NET_RemoteDbgDisconnectClient(void *param_1)
+bool __cdecl NET_RemoteDbgDisconnectClient(void *ciUser)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (ciUser == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb20,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (0 < *(int *)((longlong)param_1 + 8)) {
-    Net_DbgSockets_ClientDisconnect(param_1);
+  if (0 < *(int *)((longlong)ciUser + 8)) {
+    Net_DbgSockets_ClientDisconnect(ciUser);
     return true;
   }
   return false;
@@ -3000,15 +2995,15 @@ void __cdecl NET_RemoteDbgHostStabilize(void)
 
 DebugSocketClient * __thiscall
 DebugSocketClient::DebugSocketClient
-          (DebugSocketClient *this,rdbgClientType_t param_1,rdbgMsgType_t param_2,
-          rdbgClientState_t param_3,rdbgClientState_t param_4)
+          (DebugSocketClient *this,rdbgClientType_t clientType,rdbgMsgType_t msgType,
+          rdbgClientState_t recvState,rdbgClientState_t sendState)
 
 {
-  this->m_clientType = param_1;
+  this->m_clientType = clientType;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_sendState = param_4;
-  this->m_msgType = param_2;
-  this->m_recvState = param_3;
+  this->m_sendState = sendState;
+  this->m_msgType = msgType;
+  this->m_recvState = recvState;
   this->m_sendQueue = (rdbgClientMessageSendQueue_t *)0x0;
   return this;
 }
@@ -3028,33 +3023,33 @@ void __thiscall DebugSocketClient::Disconnect(DebugSocketClient *this)
 
 // 140F8DF10  RecvHandler  (qcommon/net_debugsockets.cpp:2885)
 
-void __thiscall DebugSocketClient::RecvHandler(DebugSocketClient *this,rdbgClientInfo *param_1)
+void __thiscall DebugSocketClient::RecvHandler(DebugSocketClient *this,rdbgClientInfo *ci)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb4a,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != this->m_recvState) {
+  if (ci->state != this->m_recvState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb4b,
                        ASSERT_TYPE_ASSERT,"(ci->state == GetRecvState())","%s");
   }
-  bVar2 = GeneralReceiveGetFragments(param_1);
+  bVar2 = GeneralReceiveGetFragments(ci);
   if (bVar2) {
-    uVar1 = (param_1->msgData).un.general.bodyLength;
+    uVar1 = (ci->msgData).un.general.bodyLength;
     if (0x80ff < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb54
                          ,ASSERT_TYPE_ASSERT,"(len <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
     }
-    param_1->remoteIP[(ulonglong)uVar1 + 0x24] = '\0';
+    ci->remoteIP[(ulonglong)uVar1 + 0x24] = '\0';
     (**(code **)(this->_padding_ + 0x30))
-              (this,param_1,(undefined1 *)((longlong)&(param_1->msgData).un + 8),uVar1);
+              (this,ci,(undefined1 *)((longlong)&(ci->msgData).un + 8),uVar1);
   }
   return;
 }
@@ -3062,69 +3057,68 @@ void __thiscall DebugSocketClient::RecvHandler(DebugSocketClient *this,rdbgClien
 
 // 140F8DC70  RecvFullHandler  (qcommon/net_debugsockets.cpp:2908)
 
-void __thiscall DebugSocketClient::RecvFullHandler(DebugSocketClient *this,rdbgClientInfo *param_1)
+void __thiscall DebugSocketClient::RecvFullHandler(DebugSocketClient *this,rdbgClientInfo *ci)
 
 {
-  void *pvVar1;
-  uint *puVar2;
-  int iVar3;
-  uint uVar4;
-  bool bVar5;
-  int iVar6;
+  void *buff;
+  uint *puVar1;
+  int transferedSoFar;
+  uint uVar2;
+  bool bVar3;
+  int iVar4;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb61,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != this->m_recvState) {
+  if (ci->state != this->m_recvState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb62,
                        ASSERT_TYPE_ASSERT,"(ci->state == GetRecvState())","%s");
   }
-  if ((RDBG_CSTATE_POSREQ_RECV < param_1->state) ||
-     ((0xaea300U >> (param_1->state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) == 0)
-     ) {
+  if ((RDBG_CSTATE_POSREQ_RECV < ci->state) ||
+     ((0xaea300U >> (ci->state & (RDBG_CSTATE_POS_SEND|RDBG_CSTATE_HEADERONLY_SEND)) & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x521,
                        ASSERT_TYPE_ASSERT,"(IsReceiveState( ci->state ))","%s");
   }
-  if (0x80ff < (param_1->msgData).un.general.bodyLength) {
+  if (0x80ff < (ci->msgData).un.general.bodyLength) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x523,
                        ASSERT_TYPE_ASSERT,
                        "(ci->msgData.un.general.bodyLength <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
   }
-  if ((param_1->msgData).un.general.bodyXferCnt < 0x80ff) {
-    bVar5 = GeneralReceiveIsFinished(param_1);
+  if ((ci->msgData).un.general.bodyXferCnt < 0x80ff) {
+    bVar3 = GeneralReceiveIsFinished(ci);
     while( true ) {
-      if (bVar5) {
-        uVar4 = (param_1->msgData).un.general.bodyLength;
-        if (uVar4 < 0x8100) {
-          param_1->remoteIP[(ulonglong)uVar4 + 0x24] = '\0';
+      if (bVar3) {
+        uVar2 = (ci->msgData).un.general.bodyLength;
+        if (uVar2 < 0x8100) {
+          ci->remoteIP[(ulonglong)uVar2 + 0x24] = '\0';
           (**(code **)(this->_padding_ + 0x30))
-                    (this,param_1,(undefined1 *)((longlong)&(param_1->msgData).un + 8),uVar4);
+                    (this,ci,(undefined1 *)((longlong)&(ci->msgData).un + 8),uVar2);
           return;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0xb6b,ASSERT_TYPE_ASSERT,"(len <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
       }
-      pvVar1 = (void *)((longlong)&(param_1->msgData).un + 8);
-      iVar6 = (param_1->msgData).un.log.currentPos;
-      iVar3 = (param_1->msgData).un.log.currentGen;
-      if (param_1->usingDevHost == false) {
-        iVar6 = IWSocketDataRecv(param_1->socketID,pvVar1,0x80ff,iVar3,iVar6);
+      buff = (void *)((longlong)&(ci->msgData).un + 8);
+      iVar4 = (ci->msgData).un.log.currentPos;
+      transferedSoFar = (ci->msgData).un.log.currentGen;
+      if (ci->usingDevHost == false) {
+        iVar4 = IWSocketDataRecv(ci->socketID,buff,0x80ff,transferedSoFar,iVar4);
       }
       else {
-        iVar6 = Com_DevhostRead(param_1,pvVar1,0x80ff,iVar3,iVar6);
+        iVar4 = Com_DevhostRead(ci,buff,0x80ff,transferedSoFar,iVar4);
       }
-      if (iVar6 < 0) break;
-      puVar2 = &(param_1->msgData).un.general.bodyXferCnt;
-      *puVar2 = *puVar2 + iVar6;
-      bVar5 = GeneralReceiveIsFinished(param_1);
+      if (iVar4 < 0) break;
+      puVar1 = &(ci->msgData).un.general.bodyXferCnt;
+      *puVar1 = *puVar1 + iVar4;
+      bVar3 = GeneralReceiveIsFinished(ci);
     }
-    ClientStateSet_FatalError(param_1,(char *)0x0);
+    ClientStateSet_FatalError(ci,(char *)0x0);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3137,8 +3131,7 @@ void __thiscall DebugSocketClient::RecvFullHandler(DebugSocketClient *this,rdbgC
 // 140F8E9E0  SendHandler  (qcommon/net_debugsockets.cpp:2931)
 
 void __thiscall
-DebugSocketClient::SendHandler
-          (DebugSocketClient *this,rdbgClientInfo *param_1,void *param_2,int param_3)
+DebugSocketClient::SendHandler(DebugSocketClient *this,rdbgClientInfo *ci,void *buffer,int buffSize)
 
 {
   uint *puVar1;
@@ -3148,62 +3141,61 @@ DebugSocketClient::SendHandler
   int iVar5;
   ScopedDevHostMessage local_res20 [2];
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb74,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != this->m_sendState) {
+  if (ci->state != this->m_sendState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb75,
                        ASSERT_TYPE_ASSERT,"(ci->state == GetSendState())","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xb76,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if ((uint)param_3 < 0x8100) {
-    if (param_1->usingDevHost == false) {
-      bVar3 = HeaderSendFragments(param_1);
+  if ((uint)buffSize < 0x8100) {
+    if (ci->usingDevHost == false) {
+      bVar3 = HeaderSendFragments(ci);
       if (bVar3) {
-        uVar2 = (param_1->msgData).un.general.bodyLength;
+        uVar2 = (ci->msgData).un.general.bodyLength;
         if (uVar2 != 0) {
-          if (uVar2 == (param_1->msgData).un.general.bodyXferCnt) {
+          if (uVar2 == (ci->msgData).un.general.bodyXferCnt) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp"
                                ,0xb91,ASSERT_TYPE_ASSERT,"(!GeneralSendIsFinished( ci ))","%s");
           }
-          iVar5 = IWSocketDataSend(param_1->socketID,param_2,param_3,
-                                   (param_1->msgData).un.log.currentGen,
-                                   (param_1->msgData).un.log.currentPos);
+          iVar5 = IWSocketDataSend(ci->socketID,buffer,buffSize,(ci->msgData).un.log.currentGen,
+                                   (ci->msgData).un.log.currentPos);
           if (iVar5 < 0) {
-            ClientStateSet_FatalError(param_1,"Problem sending command data");
+            ClientStateSet_FatalError(ci,"Problem sending command data");
             return;
           }
-          puVar1 = &(param_1->msgData).un.general.bodyXferCnt;
+          puVar1 = &(ci->msgData).un.general.bodyXferCnt;
           *puVar1 = *puVar1 + iVar5;
         }
-        bVar3 = GeneralSendIsFinished(param_1);
+        bVar3 = GeneralSendIsFinished(ci);
         if (bVar3) {
           (**(code **)(this->_padding_ + 0x58))(this);
-          ClientStateSet_Idle(param_1);
+          ClientStateSet_Idle(ci);
         }
       }
     }
     else {
       ScopedDevHostMessage::ScopedDevHostMessage
-                (local_res20,0xb,param_1->type,(param_1->msgData).un.general.bodyLength + 8);
-      Com_DevhostSendBody(0xb,8,(char *)&param_1->msgData);
-      uVar2 = (param_1->msgData).un.general.bodyLength;
+                (local_res20,0xb,ci->type,(ci->msgData).un.general.bodyLength + 8);
+      Com_DevhostSendBody(0xb,8,(char *)&ci->msgData);
+      uVar2 = (ci->msgData).un.general.bodyLength;
       uVar4 = 0;
       if (uVar2 != 0) {
-        Com_DevhostSendBody(0xb,uVar2,(param_1->msgData).un.general.buffer);
-        uVar4 = (param_1->msgData).un.welcome.xferCnt;
+        Com_DevhostSendBody(0xb,uVar2,(ci->msgData).un.general.buffer);
+        uVar4 = (ci->msgData).un.welcome.xferCnt;
       }
-      (param_1->msgData).un.general.bodyXferCnt = uVar4;
+      (ci->msgData).un.general.bodyXferCnt = uVar4;
       (**(code **)(this->_padding_ + 0x58))(this);
-      ClientStateSet_Idle(param_1);
+      ClientStateSet_Idle(ci);
       ScopedDevHostMessage::~ScopedDevHostMessage(local_res20);
     }
     return;
@@ -3218,24 +3210,23 @@ DebugSocketClient::SendHandler
 
 // 140F8E730  Send  (qcommon/net_debugsockets.cpp:2980)
 
-bool __thiscall
-DebugSocketClient::Send(DebugSocketClient *this,rdbgClientInfo *param_1,char *param_2)
+bool __thiscall DebugSocketClient::Send(DebugSocketClient *this,rdbgClientInfo *ci,char *cmd)
 
 {
   undefined1 uVar1;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xba5,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xba6,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_1->state == RDBG_CSTATE_IDLE) {
-    uVar1 = (**(code **)(this->_padding_ + 0x38))(this,param_1,param_2);
+  if (ci->state == RDBG_CSTATE_IDLE) {
+    uVar1 = (**(code **)(this->_padding_ + 0x38))(this,ci,cmd);
   }
   else {
     uVar1 = 0;
@@ -3246,42 +3237,41 @@ DebugSocketClient::Send(DebugSocketClient *this,rdbgClientInfo *param_1,char *pa
 
 // 140F8EF20  SendSetup  (qcommon/net_debugsockets.cpp:2992)
 
-bool __thiscall
-DebugSocketClient::SendSetup(DebugSocketClient *this,rdbgClientInfo *param_1,char *param_2)
+bool __thiscall DebugSocketClient::SendSetup(DebugSocketClient *this,rdbgClientInfo *ci,char *cmd)
 
 {
   longlong lVar1;
-  uint uVar2;
-  ulong64 uVar3;
-  ulong64 uVar4;
+  uint bodyLength;
+  ulong64 val;
+  ulong64 uVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xbb1,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xbb2,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_1->state != RDBG_CSTATE_IDLE) {
+  if (ci->state != RDBG_CSTATE_IDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xbb3,
                        ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_IDLE)","%s");
   }
-  Com_sprintf((param_1->msgData).un.general.buffer,0x8100,"%s");
-  param_1->state = this->m_sendState;
-  uVar4 = 0xffffffffffffffff;
+  Com_sprintf((ci->msgData).un.general.buffer,0x8100,"%s");
+  ci->state = this->m_sendState;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar4 + 1;
-    lVar1 = uVar4 + 0x25;
-    uVar4 = uVar3;
-  } while (param_1->remoteIP[lVar1] != '\0');
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar3);
-  (param_1->msgData).un.general.bodyLength = uVar2;
-  (param_1->msgData).un.general.bodyXferCnt = 0;
-  ClientHeaderInit(param_1,this->m_msgType,uVar2);
+    val = uVar2 + 1;
+    lVar1 = uVar2 + 0x25;
+    uVar2 = val;
+  } while (ci->remoteIP[lVar1] != '\0');
+  bodyLength = truncate_cast<unsigned_int,unsigned___int64>(val);
+  (ci->msgData).un.general.bodyLength = bodyLength;
+  (ci->msgData).un.general.bodyXferCnt = 0;
+  ClientHeaderInit(ci,this->m_msgType,bodyLength);
   return true;
 }
 
@@ -3291,15 +3281,15 @@ DebugSocketClient::SendSetup(DebugSocketClient *this,rdbgClientInfo *param_1,cha
 void __thiscall DebugSocketClient::FreeSendQueue(DebugSocketClient *this)
 
 {
+  rdbgClientMessageSendQueue_t *ptr;
   rdbgClientMessageSendQueue_t *prVar1;
-  rdbgClientMessageSendQueue_t *prVar2;
   
-  prVar1 = this->m_sendQueue;
+  ptr = this->m_sendQueue;
   this->m_sendQueue = (rdbgClientMessageSendQueue_t *)0x0;
-  while (prVar1 != (rdbgClientMessageSendQueue_t *)0x0) {
-    prVar2 = prVar1->next;
-    Mem_Virtual_Free(prVar1);
-    prVar1 = prVar2;
+  while (ptr != (rdbgClientMessageSendQueue_t *)0x0) {
+    prVar1 = ptr->next;
+    Mem_Virtual_Free(ptr);
+    ptr = prVar1;
   }
   return;
 }
@@ -3308,14 +3298,14 @@ void __thiscall DebugSocketClient::FreeSendQueue(DebugSocketClient *this)
 // 140F87E80  AllocQueueMessageForKey  (qcommon/net_debugsockets.cpp:3026)
 
 rdbgClientMessageSendQueue_t * __thiscall
-DebugSocketClient::AllocQueueMessageForKey(DebugSocketClient *this,int param_1)
+DebugSocketClient::AllocQueueMessageForKey(DebugSocketClient *this,int inFilterKey)
 
 {
   rdbgClientMessageSendQueue_t *prVar1;
   rdbgClientMessageSendQueue_t *prVar2;
   rdbgClientMessageSendQueue_t *prVar3;
   
-  if (param_1 < 0) {
+  if (inFilterKey < 0) {
 LAB_140f87ede:
     prVar3 = Mem_Virtual_Alloc(0x8128,"SendEnqueue",TRACK_DEBUG);
     if (prVar3 == (rdbgClientMessageSendQueue_t *)0x0) {
@@ -3332,7 +3322,7 @@ LAB_140f87ede:
       prVar3 = prVar1;
       if (prVar3 == (rdbgClientMessageSendQueue_t *)0x0) goto LAB_140f87ede;
       prVar1 = prVar3->next;
-    } while (prVar3->filterKey != param_1);
+    } while (prVar3->filterKey != inFilterKey);
     if (prVar2 == (rdbgClientMessageSendQueue_t *)0x0) {
       this->m_sendQueue = prVar1;
       prVar3->next = (rdbgClientMessageSendQueue_t *)0x0;
@@ -3343,7 +3333,7 @@ LAB_140f87ede:
     }
   }
   prVar3->next = this->m_sendQueue;
-  prVar3->filterKey = param_1;
+  prVar3->filterKey = inFilterKey;
   this->m_sendQueue = prVar3;
   return prVar3;
 }
@@ -3353,7 +3343,7 @@ LAB_140f87ede:
 
 bool __thiscall
 DebugSocketClient::SendEnqueueWithFilterKey
-          (DebugSocketClient *this,rdbgClientInfo *param_1,char *param_2,int param_3)
+          (DebugSocketClient *this,rdbgClientInfo *ci,char *cmd,int inFilterKey)
 
 {
   rdbgClientState_t rVar1;
@@ -3361,52 +3351,52 @@ DebugSocketClient::SendEnqueueWithFilterKey
   uint uVar3;
   undefined4 uVar4;
   undefined2 *puVar5;
+  ulong64 val;
+  bool bVar7;
   ulong64 uVar6;
-  bool bVar8;
-  ulong64 uVar7;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xc04,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xc05,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_1 == (rdbgClientInfo *)0x0) {
-    bVar8 = true;
+  if (ci == (rdbgClientInfo *)0x0) {
+    bVar7 = true;
   }
   else {
-    rVar1 = param_1->state;
+    rVar1 = ci->state;
     if (rVar1 == RDBG_CSTATE_DISCONNECTED) {
-      bVar8 = true;
+      bVar7 = true;
     }
     else if (rVar1 == RDBG_CSTATE_FATALERROR) {
-      bVar8 = true;
+      bVar7 = true;
     }
     else if (rVar1 == RDBG_CSTATE_LEAVING) {
-      bVar8 = true;
+      bVar7 = true;
     }
     else {
-      bVar8 = rVar1 == RDBG_CSTATE_WELCOME_SEND;
+      bVar7 = rVar1 == RDBG_CSTATE_WELCOME_SEND;
     }
   }
-  if (bVar8) {
+  if (bVar7) {
     (**(code **)(this->_padding_ + 0x48))();
-    bVar8 = false;
+    bVar7 = false;
   }
   else {
-    puVar5 = (undefined2 *)(**(code **)(this->_padding_ + 0x50))(this,param_3);
+    puVar5 = (undefined2 *)(**(code **)(this->_padding_ + 0x50))(this,inFilterKey);
     Com_sprintf((char *)(puVar5 + 10),0x8100,"%s");
-    uVar7 = 0xffffffffffffffff;
+    uVar6 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar7 + 1;
-      lVar2 = uVar7 + 0x15;
-      uVar7 = uVar6;
+      val = uVar6 + 1;
+      lVar2 = uVar6 + 0x15;
+      uVar6 = val;
     } while (*(char *)((longlong)puVar5 + lVar2) != '\0');
-    uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar6);
+    uVar3 = truncate_cast<unsigned_int,unsigned___int64>(val);
     *(uint *)(puVar5 + 6) = uVar3;
     *(undefined4 *)(puVar5 + 8) = 0;
     *(char *)(puVar5 + 1) = (char)this->m_msgType;
@@ -3414,16 +3404,15 @@ DebugSocketClient::SendEnqueueWithFilterKey
     *(undefined1 *)((longlong)puVar5 + 3) = 0;
     uVar4 = Ordinal_8(uVar3);
     *(undefined4 *)(puVar5 + 2) = uVar4;
-    bVar8 = true;
+    bVar7 = true;
   }
-  return bVar8;
+  return bVar7;
 }
 
 
 // 140F8E820  SendEnqueue  (qcommon/net_debugsockets.cpp:3099)
 
-bool __thiscall
-DebugSocketClient::SendEnqueue(DebugSocketClient *this,rdbgClientInfo *param_1,char *param_2)
+bool __thiscall DebugSocketClient::SendEnqueue(DebugSocketClient *this,rdbgClientInfo *ci,char *cmd)
 
 {
   undefined1 uVar1;
@@ -3437,13 +3426,12 @@ DebugSocketClient::SendEnqueue(DebugSocketClient *this,rdbgClientInfo *param_1,c
 
 // 140F8F0A0  SendSetupFromQueue  (qcommon/net_debugsockets.cpp:3105)
 
-bool __thiscall
-DebugSocketClient::SendSetupFromQueue(DebugSocketClient *this,rdbgClientInfo *param_1)
+bool __thiscall DebugSocketClient::SendSetupFromQueue(DebugSocketClient *this,rdbgClientInfo *ci)
 
 {
   rdbgClientMessageSendQueue_t *_Src;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xc22,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -3454,8 +3442,8 @@ DebugSocketClient::SendSetupFromQueue(DebugSocketClient *this,rdbgClientInfo *pa
   }
   this->m_sendQueue = _Src->next;
   _Src->next = (rdbgClientMessageSendQueue_t *)0x0;
-  param_1->state = this->m_sendState;
-  memcpy(&param_1->msgData,_Src,0x8114);
+  ci->state = this->m_sendState;
+  memcpy(&ci->msgData,_Src,0x8114);
   Mem_Virtual_Free(_Src);
   return true;
 }
@@ -3473,53 +3461,53 @@ DebugSocketClient::SendSetupFromQueue(DebugSocketClient *this,rdbgClientInfo *pa
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-bool __thiscall DebugSocketClient::ClientFrame(DebugSocketClient *this,rdbgClientInfo *param_1)
+bool __thiscall DebugSocketClient::ClientFrame(DebugSocketClient *this,rdbgClientInfo *ci)
 
 {
-  void *pvVar1;
-  uint *puVar2;
-  bool bVar3;
-  char cVar4;
-  int iVar5;
-  uint uVar6;
-  scrContext_t *psVar7;
-  ULONGLONG UVar8;
-  rdbgClientState_t rVar9;
-  char *pcVar10;
-  int iVar11;
+  void *buff;
+  uint *puVar1;
+  bool bVar2;
+  char cVar3;
+  int iVar4;
+  uint uVar5;
+  scrContext_t *scrContext;
+  ULONGLONG UVar6;
+  rdbgClientState_t rVar7;
+  char *pcVar8;
+  int iVar9;
   bool local_res8;
   ScopedDevHostMessage aSStackX_10 [2];
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xc40,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->type != this->m_clientType) {
+  if (ci->type != this->m_clientType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xc41,
                        ASSERT_TYPE_ASSERT,"(ci->type == GetClientType())","%s");
   }
-  if (param_1->state == RDBG_CSTATE_DISCONNECTED) {
+  if (ci->state == RDBG_CSTATE_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xc42,
                        ASSERT_TYPE_ASSERT,"(ci->state != RDBG_CSTATE_DISCONNECTED)","%s");
   }
-  iVar11 = 0;
-  rVar9 = param_1->state;
+  iVar9 = 0;
+  rVar7 = ci->state;
   do {
-    if ((rVar9 == RDBG_CSTATE_IDLE) || (rVar9 == RDBG_CSTATE_HEADER_RECV)) {
-      local_res8 = HeaderReceive(param_1);
+    if ((rVar7 == RDBG_CSTATE_IDLE) || (rVar7 == RDBG_CSTATE_HEADER_RECV)) {
+      local_res8 = HeaderReceive(ci);
       if ((!local_res8) ||
-         (((param_1->msgData).headerXferCnt == 8 &&
-          (local_res8 = SetStateFromNewHeader(param_1), !local_res8)))) goto LAB_140f88568;
-      rVar9 = param_1->state;
-      if (rVar9 == RDBG_CSTATE_IDLE) {
-        (**(code **)(this->_padding_ + 0x40))(this,param_1);
-        rVar9 = param_1->state;
+         (((ci->msgData).headerXferCnt == 8 && (local_res8 = SetStateFromNewHeader(ci), !local_res8)
+          ))) goto LAB_140f88568;
+      rVar7 = ci->state;
+      if (rVar7 == RDBG_CSTATE_IDLE) {
+        (**(code **)(this->_padding_ + 0x40))(this,ci);
+        rVar7 = ci->state;
       }
     }
-    switch(rVar9) {
+    switch(rVar7) {
     case RDBG_CSTATE_FATALERROR:
       goto switchD_140f8834f_caseD_1;
     default:
@@ -3527,195 +3515,194 @@ bool __thiscall DebugSocketClient::ClientFrame(DebugSocketClient *this,rdbgClien
     case RDBG_CSTATE_HEADER_RECV:
       goto switchD_140f8834f_caseD_6;
     case RDBG_CSTATE_HEADERONLY_SEND:
-      if (param_1->usingDevHost == false) {
-        if (rVar9 != RDBG_CSTATE_HEADERONLY_SEND) {
+      if (ci->usingDevHost == false) {
+        if (rVar7 != RDBG_CSTATE_HEADERONLY_SEND) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                              0x49c,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_HEADERONLY_SEND)",
                              "%s");
         }
-        if ((param_1->msgData).headerXferCnt == 8) {
+        if ((ci->msgData).headerXferCnt == 8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                              0x49d,ASSERT_TYPE_ASSERT,"(!HeaderXferIsFinished( ci ))","%s");
         }
-        bVar3 = HeaderSendFragments(param_1);
-        if (bVar3) {
-          ClientStateSet_Idle(param_1);
+        bVar2 = HeaderSendFragments(ci);
+        if (bVar2) {
+          ClientStateSet_Idle(ci);
         }
       }
       else {
-        ScopedDevHostMessage::ScopedDevHostMessage(aSStackX_10,0xb,param_1->type,8);
-        Com_DevhostSendBody(0xb,8,(char *)&param_1->msgData);
-        ClientStateSet_Idle(param_1);
+        ScopedDevHostMessage::ScopedDevHostMessage(aSStackX_10,0xb,ci->type,8);
+        Com_DevhostSendBody(0xb,8,(char *)&ci->msgData);
+        ClientStateSet_Idle(ci);
         ScopedDevHostMessage::~ScopedDevHostMessage(aSStackX_10);
       }
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_COMMAND_RECV:
-      if (rVar9 != RDBG_CSTATE_COMMAND_RECV) {
+      if (rVar7 != RDBG_CSTATE_COMMAND_RECV) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0x834,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_COMMAND_RECV)","%s");
       }
-      bVar3 = GeneralReceiveGetFragments(param_1);
-      if (bVar3) {
-        uVar6 = (param_1->msgData).un.general.bodyLength;
-        if (0x80ff < uVar6) {
+      bVar2 = GeneralReceiveGetFragments(ci);
+      if (bVar2) {
+        uVar5 = (ci->msgData).un.general.bodyLength;
+        if (0x80ff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                              0x83d,ASSERT_TYPE_ASSERT,"(len <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
         }
-        param_1->remoteIP[(ulonglong)uVar6 + 0x24] = '\0';
-        pcVar10 = I_stristr((param_1->msgData).un.general.buffer,"remoteKey");
-        if (((pcVar10 == (char *)0x0) &&
-            (pcVar10 = I_stristr((param_1->msgData).un.general.buffer,"remoteChar"),
-            pcVar10 == (char *)0x0)) &&
-           (pcVar10 = I_stristr((param_1->msgData).un.general.buffer,"mouseMove"),
-           pcVar10 == (char *)0x0)) {
+        ci->remoteIP[(ulonglong)uVar5 + 0x24] = '\0';
+        pcVar8 = I_stristr((ci->msgData).un.general.buffer,"remoteKey");
+        if (((pcVar8 == (char *)0x0) &&
+            (pcVar8 = I_stristr((ci->msgData).un.general.buffer,"remoteChar"), pcVar8 == (char *)0x0
+            )) && (pcVar8 = I_stristr((ci->msgData).un.general.buffer,"mouseMove"),
+                  pcVar8 == (char *)0x0)) {
           Com_Printf(0x10,"]%s\n");
         }
         Sys_EnterCriticalSection(CRITSECT_CBUF);
-        iVar5 = strlen_noncrt((param_1->msgData).un.general.buffer);
-        if (s_cmd_superUser_textArray[0].cmdsize + iVar5 < s_cmd_superUser_textArray[0].maxsize) {
+        iVar4 = strlen_noncrt((ci->msgData).un.general.buffer);
+        if (s_cmd_superUser_textArray[0].cmdsize + iVar4 < s_cmd_superUser_textArray[0].maxsize) {
           memcpy_noncrt(s_cmd_superUser_textArray[0].data + s_cmd_superUser_textArray[0].cmdsize,
-                        (void *)((longlong)&(param_1->msgData).un + 8),(longlong)(iVar5 + 1));
-          s_cmd_superUser_textArray[0].cmdsize = s_cmd_superUser_textArray[0].cmdsize + iVar5;
-          psVar7 = ScriptContext_Server();
-          Scr_MonitorCommand(psVar7,(param_1->msgData).un.general.buffer);
+                        (void *)((longlong)&(ci->msgData).un + 8),(longlong)(iVar4 + 1));
+          s_cmd_superUser_textArray[0].cmdsize = s_cmd_superUser_textArray[0].cmdsize + iVar4;
+          scrContext = ScriptContext_Server();
+          Scr_MonitorCommand(scrContext,(ci->msgData).un.general.buffer);
         }
         else {
           Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
         }
         Sys_LeaveCriticalSection(CRITSECT_CBUF);
-        ClientStateSet_Idle(param_1);
+        ClientStateSet_Idle(ci);
       }
       break;
     case RDBG_CSTATE_TABCOMPLETE_RECV:
-      if (rVar9 != RDBG_CSTATE_TABCOMPLETE_RECV) {
+      if (rVar7 != RDBG_CSTATE_TABCOMPLETE_RECV) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0x60c,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_TABCOMPLETE_RECV)",
                            "%s");
       }
-      bVar3 = GeneralReceiveGetFragments(param_1);
-      if (bVar3) {
-        uVar6 = (param_1->msgData).un.general.bodyLength;
-        if (uVar6 < 0x40) {
-          param_1->remoteIP[(ulonglong)uVar6 + 0x24] = '\0';
-          pcVar10 = (param_1->msgData).un.general.buffer;
+      bVar2 = GeneralReceiveGetFragments(ci);
+      if (bVar2) {
+        uVar5 = (ci->msgData).un.general.bodyLength;
+        if (uVar5 < 0x40) {
+          ci->remoteIP[(ulonglong)uVar5 + 0x24] = '\0';
+          pcVar8 = (ci->msgData).un.general.buffer;
           do {
-            cVar4 = *pcVar10;
-            pcVar10[0x8100] = cVar4;
-            pcVar10 = pcVar10 + 1;
-          } while (cVar4 != '\0');
-          ClientStateSet_Idle(param_1);
+            cVar3 = *pcVar8;
+            pcVar8[0x8100] = cVar3;
+            pcVar8 = pcVar8 + 1;
+          } while (cVar3 != '\0');
+          ClientStateSet_Idle(ci);
         }
         else {
-          pcVar10 = 
+          pcVar8 = 
           "Client #%i sent a tab-complete request %i chars long, which is too long (by %zi) to have a reply processed.\n"
           ;
 LAB_140f8875d:
-          Com_PrintWarning(0x10,pcVar10);
-          ClientStateSet_Idle(param_1);
+          Com_PrintWarning(0x10,pcVar8);
+          ClientStateSet_Idle(ci);
         }
       }
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_TABCOMPLETE_SEND:
-      GeneralSendHandler(param_1,10,"problem sending tabcomplete data");
+      GeneralSendHandler(ci,10,"problem sending tabcomplete data");
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_CONSOLELOG_SEND:
-      if (param_1->usingDevHost == false) {
+      if (ci->usingDevHost == false) {
         ConsoleLogThreadShieldUp();
-        (**(code **)this->_padding_)
-                  (this,param_1,(undefined1 *)((longlong)&(param_1->msgData).un + 8),0x80ff);
+        (**(code **)this->_padding_)(this,ci,(undefined1 *)((longlong)&(ci->msgData).un + 8),0x80ff)
+        ;
         ConsoleLogThreadShieldDown();
-        if (param_1->state == RDBG_CSTATE_IDLE) goto switchD_140f8834f_caseD_6;
+        if (ci->state == RDBG_CSTATE_IDLE) goto switchD_140f8834f_caseD_6;
       }
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_DVAR_SEND:
-      GeneralSendHandler(param_1,0xc,"problem sending dvar data");
+      GeneralSendHandler(ci,0xc,"problem sending dvar data");
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_DVARREQ_RECV:
-      if (rVar9 != RDBG_CSTATE_DVARREQ_RECV) {
+      if (rVar7 != RDBG_CSTATE_DVARREQ_RECV) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0x6be,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_DVARREQ_RECV)","%s");
       }
-      bVar3 = GeneralReceiveGetFragments(param_1);
-      if (bVar3) {
-        uVar6 = (param_1->msgData).un.general.bodyLength;
-        if (0x65 < uVar6) {
-          pcVar10 = 
+      bVar2 = GeneralReceiveGetFragments(ci);
+      if (bVar2) {
+        uVar5 = (ci->msgData).un.general.bodyLength;
+        if (0x65 < uVar5) {
+          pcVar8 = 
           "Client #%i\'s dvar request is too long at (%i) chars.  Max supported is (%zu) chars.\n";
           goto LAB_140f8875d;
         }
-        param_1->remoteIP[(ulonglong)uVar6 + 0x24] = '\0';
-        pcVar10 = (param_1->msgData).un.general.buffer;
+        ci->remoteIP[(ulonglong)uVar5 + 0x24] = '\0';
+        pcVar8 = (ci->msgData).un.general.buffer;
         do {
-          cVar4 = *pcVar10;
-          pcVar10[0x8140] = cVar4;
-          pcVar10 = pcVar10 + 1;
-        } while (cVar4 != '\0');
-        ClientStateSet_Idle(param_1);
+          cVar3 = *pcVar8;
+          pcVar8[0x8140] = cVar3;
+          pcVar8 = pcVar8 + 1;
+        } while (cVar3 != '\0');
+        ClientStateSet_Idle(ci);
       }
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_UNKNOWNMSG_RECV:
-      if (rVar9 != RDBG_CSTATE_UNKNOWNMSG_RECV) {
+      if (rVar7 != RDBG_CSTATE_UNKNOWNMSG_RECV) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0x56a,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_UNKNOWNMSG_RECV)",
                            "%s");
       }
-      uVar6 = (param_1->msgData).un.general.bodyLength - (param_1->msgData).un.general.bodyXferCnt;
-      if (0x8100 < uVar6) {
-        uVar6 = 0x8100;
+      uVar5 = (ci->msgData).un.general.bodyLength - (ci->msgData).un.general.bodyXferCnt;
+      if (0x8100 < uVar5) {
+        uVar5 = 0x8100;
       }
-      pvVar1 = (void *)((longlong)&(param_1->msgData).un + 8);
-      if (param_1->usingDevHost == false) {
-        iVar11 = IWSocketDataRecv(param_1->socketID,pvVar1,0x8100,0,uVar6);
-      }
-      else {
-        iVar11 = Com_DevhostRead(param_1,pvVar1,0x8100,0,uVar6);
-      }
-      if (iVar11 < 0) {
-        ClientStateSet_FatalError(param_1,(char *)0x0);
+      buff = (void *)((longlong)&(ci->msgData).un + 8);
+      if (ci->usingDevHost == false) {
+        iVar9 = IWSocketDataRecv(ci->socketID,buff,0x8100,0,uVar5);
       }
       else {
-        puVar2 = &(param_1->msgData).un.general.bodyXferCnt;
-        *puVar2 = *puVar2 + iVar11;
-        if ((param_1->msgData).un.general.bodyXferCnt == (param_1->msgData).un.general.bodyLength) {
-          ClientStateSet_Idle(param_1);
+        iVar9 = Com_DevhostRead(ci,buff,0x8100,0,uVar5);
+      }
+      if (iVar9 < 0) {
+        ClientStateSet_FatalError(ci,(char *)0x0);
+      }
+      else {
+        puVar1 = &(ci->msgData).un.general.bodyXferCnt;
+        *puVar1 = *puVar1 + iVar9;
+        if ((ci->msgData).un.general.bodyXferCnt == (ci->msgData).un.general.bodyLength) {
+          ClientStateSet_Idle(ci);
         }
       }
 switchD_140f8834f_caseD_2:
-      if (param_1->state == RDBG_CSTATE_FATALERROR) {
+      if (ci->state == RDBG_CSTATE_FATALERROR) {
 switchD_140f8834f_caseD_1:
         (**(code **)(this->_padding_ + 0x60))(this);
 LAB_140f88568:
         local_res8 = false;
       }
-      else if (param_1->state == RDBG_CSTATE_IDLE) {
-        cVar4 = (**(code **)(this->_padding_ + 0x28))(this,param_1);
-        if (cVar4 == '\0') {
-          cVar4 = (**(code **)(this->_padding_ + 0x70))(this);
-          if (cVar4 != '\0') {
-            if (param_1->state != RDBG_CSTATE_IDLE) {
+      else if (ci->state == RDBG_CSTATE_IDLE) {
+        cVar3 = (**(code **)(this->_padding_ + 0x28))(this,ci);
+        if (cVar3 == '\0') {
+          cVar3 = (**(code **)(this->_padding_ + 0x70))(this);
+          if (cVar3 != '\0') {
+            if (ci->state != RDBG_CSTATE_IDLE) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp"
                                  ,0x872,ASSERT_TYPE_ASSERT,"(ci->state == RDBG_CSTATE_IDLE)","%s");
             }
-            UVar8 = GetTickCount64();
-            uVar6 = truncate_cast<unsigned_int,unsigned___int64>(UVar8 & 0xffffffff);
-            if (param_1->timeStamp + 5 <= uVar6 / 1000) {
-              param_1->timeStamp = uVar6 / 1000;
-              (param_1->msgData).header.keyA = 'I';
-              (param_1->msgData).header.keyB = 'W';
-              (param_1->msgData).header.messageType = '\0';
-              (param_1->msgData).header.messageFlags = '\0';
-              uVar6 = Ordinal_8(0);
-              (param_1->msgData).header.bodyLength = uVar6;
-              (param_1->msgData).headerXferCnt = 0;
-              param_1->state = RDBG_CSTATE_HEADERONLY_SEND;
+            UVar6 = GetTickCount64();
+            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(UVar6 & 0xffffffff);
+            if (ci->timeStamp + 5 <= uVar5 / 1000) {
+              ci->timeStamp = uVar5 / 1000;
+              (ci->msgData).header.keyA = 'I';
+              (ci->msgData).header.keyB = 'W';
+              (ci->msgData).header.messageType = '\0';
+              (ci->msgData).header.messageFlags = '\0';
+              uVar5 = Ordinal_8(0);
+              (ci->msgData).header.bodyLength = uVar5;
+              (ci->msgData).headerXferCnt = 0;
+              ci->state = RDBG_CSTATE_HEADERONLY_SEND;
             }
           }
           local_res8 = true;
@@ -3729,45 +3716,44 @@ switchD_140f8834f_caseD_6:
     case RDBG_CSTATE_VISION_EDITOR_RECV:
     case RDBG_CSTATE_RADIANT_COMMAND_RECV:
     case RDBG_CSTATE_FX_COMMAND_RECV:
-      if (rVar9 != this->m_recvState) {
+      if (rVar7 != this->m_recvState) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                            0xb4b,ASSERT_TYPE_ASSERT,"(ci->state == GetRecvState())","%s");
       }
-      bVar3 = GeneralReceiveGetFragments(param_1);
-      if (bVar3) {
-        uVar6 = (param_1->msgData).un.general.bodyLength;
-        if (0x80ff < uVar6) {
+      bVar2 = GeneralReceiveGetFragments(ci);
+      if (bVar2) {
+        uVar5 = (ci->msgData).un.general.bodyLength;
+        if (0x80ff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",
                              0xb54,ASSERT_TYPE_ASSERT,"(len <= RDBG_GENERAL_BUFFER_LIMIT)","%s");
         }
-        param_1->remoteIP[(ulonglong)uVar6 + 0x24] = '\0';
+        ci->remoteIP[(ulonglong)uVar5 + 0x24] = '\0';
         (**(code **)(this->_padding_ + 0x30))
-                  (this,param_1,(undefined1 *)((longlong)&(param_1->msgData).un + 8),uVar6);
+                  (this,ci,(undefined1 *)((longlong)&(ci->msgData).un + 8),uVar5);
       }
       break;
     case RDBG_CSTATE_VISION_EDITOR_SEND:
     case RDBG_CSTATE_RADIANT_COMMAND_SEND:
     case RDBG_CSTATE_FX_COMMAND_SEND:
-      (**(code **)this->_padding_)
-                (this,param_1,(undefined1 *)((longlong)&(param_1->msgData).un + 8),0x80ff);
+      (**(code **)this->_padding_)(this,ci,(undefined1 *)((longlong)&(ci->msgData).un + 8),0x80ff);
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_RADIANT_COMMAND_RECV_BINARY_PARTIAL:
     case RDBG_CSTATE_RADIANT_COMMAND_RECV_BINARY_FINAL:
-      param_1->state = RDBG_CSTATE_RADIANT_COMMAND_RECV;
-      RecvFullHandler(this,param_1);
+      ci->state = RDBG_CSTATE_RADIANT_COMMAND_RECV;
+      RecvFullHandler(this,ci);
       break;
     case RDBG_CSTATE_POSREQ_RECV:
-      PosRequestRecvHandler(param_1);
+      PosRequestRecvHandler(ci);
       goto switchD_140f8834f_caseD_2;
     case RDBG_CSTATE_POS_SEND:
-      GeneralSendHandler(param_1,0x18,"problem sending position data");
+      GeneralSendHandler(ci,0x18,"problem sending position data");
       goto switchD_140f8834f_caseD_2;
     }
-    if ((param_1->state != RDBG_CSTATE_IDLE) || (iVar11 = iVar11 + 1, 0x13 < iVar11))
+    if ((ci->state != RDBG_CSTATE_IDLE) || (iVar9 = iVar9 + 1, 0x13 < iVar9))
     goto switchD_140f8834f_caseD_2;
-    rVar9 = RDBG_CSTATE_IDLE;
+    rVar7 = RDBG_CSTATE_IDLE;
   } while( true );
 }
 
@@ -3793,28 +3779,28 @@ DebugSocketClientConsole::DebugSocketClientConsole(DebugSocketClientConsole *thi
 
 void __thiscall
 DebugSocketClientConsole::SendHandler
-          (DebugSocketClientConsole *this,rdbgClientInfo *param_1,void *param_2,int param_3)
+          (DebugSocketClientConsole *this,rdbgClientInfo *ci,void *buffer,int buffSize)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xce3,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->state != *(rdbgClientState_t *)&this->field_0x14) {
+  if (ci->state != *(rdbgClientState_t *)&this->field_0x14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xce4,
                        ASSERT_TYPE_ASSERT,"(ci->state == GetSendState())","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xce5,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (0x80ff < (uint)param_3) {
+  if (0x80ff < (uint)buffSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xce6,
                        ASSERT_TYPE_ASSERT,
@@ -3826,22 +3812,22 @@ DebugSocketClientConsole::SendHandler
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(g_logShield)","%s");
   }
-  bVar1 = HeaderSendFragments(param_1);
+  bVar1 = HeaderSendFragments(ci);
   if (bVar1) {
-    bVar1 = ConsoleLogSendIsFinished(param_1);
+    bVar1 = ConsoleLogSendIsFinished(ci);
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xcee
                          ,ASSERT_TYPE_ASSERT,"(!ConsoleLogSendIsFinished( ci ))","%s");
     }
-    iVar2 = ConsoleLogSendChunks(param_1);
+    iVar2 = ConsoleLogSendChunks(ci);
     if (iVar2 < 0) {
-      ClientStateSet_FatalError(param_1,"problem sending console log");
+      ClientStateSet_FatalError(ci,"problem sending console log");
     }
     else {
-      bVar1 = ConsoleLogSendIsFinished(param_1);
+      bVar1 = ConsoleLogSendIsFinished(ci);
       if (bVar1) {
-        ClientStateSet_Idle(param_1);
+        ClientStateSet_Idle(ci);
       }
     }
   }
@@ -3853,34 +3839,34 @@ DebugSocketClientConsole::SendHandler
 
 bool __thiscall
 DebugSocketClientConsole::ClientFrameInternal
-          (DebugSocketClientConsole *this,rdbgClientInfo *param_1,bool *param_2)
+          (DebugSocketClientConsole *this,rdbgClientInfo *ci,bool *outSuccess)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
+  int line;
+  char *expr;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xcfb,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->tabCompletePrefix[0] == '\0') {
-    if (param_1->dvarRequest[0] == '\0') {
-      if (param_1->posRequest[0] == '\0') {
-        if (param_1->usingDevHost == false) {
+  if (ci->tabCompletePrefix[0] == '\0') {
+    if (ci->dvarRequest[0] == '\0') {
+      if (ci->posRequest[0] == '\0') {
+        if (ci->usingDevHost == false) {
           ConsoleLogThreadShieldUp();
-          bVar1 = ConsoleLogIsInValidState(param_1);
+          bVar1 = ConsoleLogIsInValidState(ci);
           if (!bVar1) {
-            ConsoleLogResetMarkers(param_1);
+            ConsoleLogResetMarkers(ci);
             ConsoleLogThreadShieldDown();
             Com_Printf(0x10,"Log position reset for client #%i.\n");
             ConsoleLogThreadShieldUp();
           }
-          bVar1 = ConsoleLogIsUpToDate(param_1);
+          bVar1 = ConsoleLogIsUpToDate(ci);
           if (!bVar1) {
-            bVar1 = ConsoleLogSendSetup(param_1);
-            *param_2 = bVar1;
+            bVar1 = ConsoleLogSendSetup(ci);
+            *outSuccess = bVar1;
             ConsoleLogThreadShieldDown();
             return true;
           }
@@ -3888,36 +3874,36 @@ DebugSocketClientConsole::ClientFrameInternal
         }
         return false;
       }
-      bVar1 = PosSendSetup(param_1);
-      *param_2 = bVar1;
-      if (param_1->posRequest[0] == '\0') {
+      bVar1 = PosSendSetup(ci);
+      *outSuccess = bVar1;
+      if (ci->posRequest[0] == '\0') {
         return true;
       }
-      iVar2 = 0xd0e;
-      pcVar3 = "(ci->posRequest[0] == 0)";
+      line = 0xd0e;
+      expr = "(ci->posRequest[0] == 0)";
     }
     else {
-      bVar1 = DvarSendSetup(param_1);
-      *param_2 = bVar1;
-      if (param_1->dvarRequest[0] == '\0') {
+      bVar1 = DvarSendSetup(ci);
+      *outSuccess = bVar1;
+      if (ci->dvarRequest[0] == '\0') {
         return true;
       }
-      iVar2 = 0xd07;
-      pcVar3 = "(ci->dvarRequest[0] == 0)";
+      line = 0xd07;
+      expr = "(ci->dvarRequest[0] == 0)";
     }
   }
   else {
-    bVar1 = TabCompleteSendSetup(param_1);
-    *param_2 = bVar1;
-    if (param_1->tabCompletePrefix[0] == '\0') {
+    bVar1 = TabCompleteSendSetup(ci);
+    *outSuccess = bVar1;
+    if (ci->tabCompletePrefix[0] == '\0') {
       return true;
     }
-    iVar2 = 0xd00;
-    pcVar3 = "(ci->tabCompletePrefix[0] == 0)";
+    line = 0xd00;
+    expr = "(ci->tabCompletePrefix[0] == 0)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",iVar2,
-                     ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -3940,19 +3926,19 @@ DebugSocketClientFX * __thiscall DebugSocketClientFX::DebugSocketClientFX(DebugS
 
 void __thiscall
 DebugSocketClientFX::RecvHandlerInternal
-          (DebugSocketClientFX *this,rdbgClientInfo *param_1,char *param_2,uint param_3)
+          (DebugSocketClientFX *this,rdbgClientInfo *ci,char *pCommand,uint commandLength)
 
 {
   Mem_LargeLocal local_20;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x4000,"FXCommandBuffer responseCommandBuffer");
   *(char *)local_20.m_ptr = '\0';
-  if (param_2[2] != '\0') {
-    Particle_ToolAddToQueue(param_2 + 2,local_20.m_ptr,0x4000);
+  if (pCommand[2] != '\0') {
+    Particle_ToolAddToQueue(pCommand + 2,local_20.m_ptr,0x4000);
   }
-  ClientStateSet_Idle(param_1);
+  ClientStateSet_Idle(ci);
   if (*(char *)local_20.m_ptr != '\0') {
-    (**(code **)(*(longlong *)this + 0x38))(this,param_1,local_20.m_ptr);
+    (**(code **)(*(longlong *)this + 0x38))(this,ci,local_20.m_ptr);
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return;
@@ -3979,11 +3965,11 @@ DebugSocketClientRadiant::DebugSocketClientRadiant(DebugSocketClientRadiant *thi
 
 void __thiscall
 DebugSocketClientRadiant::RecvHandlerInternal
-          (DebugSocketClientRadiant *this,rdbgClientInfo *param_1,char *param_2,uint param_3)
+          (DebugSocketClientRadiant *this,rdbgClientInfo *ci,char *pCommand,uint commandLength)
 
 {
-  CG_AddRadiantCmd(param_2);
-  ClientStateSet_Idle(param_1);
+  CG_AddRadiantCmd(pCommand);
+  ClientStateSet_Idle(ci);
   return;
 }
 
@@ -4009,7 +3995,7 @@ void __thiscall DebugSocketClientRadiant::Disconnect(DebugSocketClientRadiant *t
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl rdbgRadiantSendCameraPosition(vec3_t *param_1,vec3_t *param_2)
+void __cdecl rdbgRadiantSendCameraPosition(vec3_t *origin,vec3_t *angles)
 
 {
   longlong lVar1;
@@ -4019,7 +4005,7 @@ void __cdecl rdbgRadiantSendCameraPosition(vec3_t *param_1,vec3_t *param_2)
   rdbgClientType_t *prVar5;
   undefined2 *puVar6;
   int iVar7;
-  ulong64 uVar8;
+  ulong64 val;
   undefined1 auStack_8178 [32];
   undefined8 local_8158;
   double local_8150;
@@ -4030,15 +4016,15 @@ void __cdecl rdbgRadiantSendCameraPosition(vec3_t *param_1,vec3_t *param_2)
   double local_8128;
   char local_8118 [33024];
   ulonglong local_18;
-  ulong64 uVar9;
+  ulong64 uVar8;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_8178;
-  local_8128 = (double)param_2->v[2];
-  local_8130 = (double)param_2->v[1];
-  local_8138 = (double)param_2->v[0];
-  local_8140 = (double)param_1->v[2];
-  local_8148 = (double)param_1->v[1];
-  local_8150 = (double)param_1->v[0];
+  local_8128 = (double)angles->v[2];
+  local_8130 = (double)angles->v[1];
+  local_8138 = (double)angles->v[0];
+  local_8140 = (double)origin->v[2];
+  local_8148 = (double)origin->v[1];
+  local_8150 = (double)origin->v[0];
   local_8158 = 0;
   Com_sprintf(local_8118,0x8100,"RCMD! %d %d %g %g %g %g %g %g ");
   prVar5 = &s_debugSocketClients[0].type;
@@ -4066,13 +4052,13 @@ void __cdecl rdbgRadiantSendCameraPosition(vec3_t *param_1,vec3_t *param_2)
                (**(code **)(g_debugSocketClientRadiant._0_8_ + 0x50))(&g_debugSocketClientRadiant,0)
       ;
       Com_sprintf((char *)(puVar6 + 10),0x8100,"%s");
-      uVar9 = 0xffffffffffffffff;
+      uVar8 = 0xffffffffffffffff;
       do {
-        uVar8 = uVar9 + 1;
-        lVar1 = uVar9 + 0x15;
-        uVar9 = uVar8;
+        val = uVar8 + 1;
+        lVar1 = uVar8 + 0x15;
+        uVar8 = val;
       } while (*(char *)((longlong)puVar6 + lVar1) != '\0');
-      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar8);
+      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(val);
       *(uint *)(puVar6 + 6) = uVar3;
       *(undefined4 *)(puVar6 + 8) = 0;
       *(char *)(puVar6 + 1) = g_debugSocketClientRadiant._12_1_;
@@ -4106,20 +4092,20 @@ DebugSocketClientVisionEditor::DebugSocketClientVisionEditor(DebugSocketClientVi
 
 bool __thiscall
 DebugSocketClientVisionEditor::ClientFrameInternal
-          (DebugSocketClientVisionEditor *this,rdbgClientInfo *param_1,bool *param_2)
+          (DebugSocketClientVisionEditor *this,rdbgClientInfo *ci,bool *outSuccess)
 
 {
   bool bVar1;
   
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xd8a,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->dvarRequest[0] != '\0') {
-    bVar1 = DvarSendSetup(param_1);
-    *param_2 = bVar1;
-    if (param_1->dvarRequest[0] != '\0') {
+  if (ci->dvarRequest[0] != '\0') {
+    bVar1 = DvarSendSetup(ci);
+    *outSuccess = bVar1;
+    if (ci->dvarRequest[0] != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xd8f
                          ,ASSERT_TYPE_ASSERT,"(ci->dvarRequest[0] == 0)","%s");
@@ -4162,7 +4148,7 @@ DebugSocketClientVisionEditor::ClientFrameInternal
 
 void __thiscall
 DebugSocketClientVisionEditor::RecvHandlerInternal
-          (DebugSocketClientVisionEditor *this,rdbgClientInfo *param_1,char *param_2,uint param_3)
+          (DebugSocketClientVisionEditor *this,rdbgClientInfo *ci,char *pCommand,uint commandLength)
 
 {
   bool bVar1;
@@ -4172,22 +4158,22 @@ DebugSocketClientVisionEditor::RecvHandlerInternal
   Mem_LargeLocal local_80;
   msg_t local_68;
   
-  if (param_2 == (char *)0x0) {
+  if (pCommand == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xd9e,
                        ASSERT_TYPE_ASSERT,"(pCommand)","%s");
   }
-  if (param_3 == 0) {
+  if (commandLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xd9f,
                        ASSERT_TYPE_ASSERT,"(commandLength >= 1)","%s");
   }
-  if (param_1 == (rdbgClientInfo *)0x0) {
+  if (ci == (rdbgClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xda0,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  MSG_InitReadOnly(&local_68,(uchar *)param_2,param_3);
+  MSG_InitReadOnly(&local_68,(uchar *)pCommand,commandLength);
   MSG_BeginReading(&local_68);
   MSG_ReadByte(&local_68);
   if (local_68.overflowed != 0) {
@@ -4240,7 +4226,7 @@ DebugSocketClientVisionEditor::RecvHandlerInternal
          (bVar1 = CG_VisionSetLoadVisionArtTweaks(&pcVar4->cvsData,local_80.m_ptr), bVar1)) {
         CG_VisionSetSetBlendOff(&pcVar4->cvsData,VISIONSET_BLENDTYPE_ROOT);
       }
-      ClientStateSet_Idle(param_1);
+      ClientStateSet_Idle(ci);
       Mem_LargeLocal::~Mem_LargeLocal(&local_80);
       goto LAB_140f8e577;
     }
@@ -4249,9 +4235,9 @@ DebugSocketClientVisionEditor::RecvHandlerInternal
       *(char *)local_80.m_ptr = '\x04';
       bVar1 = CG_VisionSetDebugBlendTree
                         (LOCAL_CLIENT_0,(char *)((longlong)local_80.m_ptr + 1),0x1bff);
-      ClientStateSet_Idle(param_1);
+      ClientStateSet_Idle(ci);
       if (bVar1) {
-        (**(code **)(*(longlong *)this + 0x38))(this,param_1);
+        (**(code **)(*(longlong *)this + 0x38))(this,ci);
       }
       Mem_LargeLocal::~Mem_LargeLocal(&local_80);
       goto LAB_140f8e577;
@@ -4260,16 +4246,16 @@ DebugSocketClientVisionEditor::RecvHandlerInternal
       Mem_LargeLocal::Mem_LargeLocal(&local_80,0x1c00,"vision_buf_t visionBuffer");
       *(char *)local_80.m_ptr = '\x05';
       bVar1 = CG_VisionSetDebugResult(LOCAL_CLIENT_0,(char *)((longlong)local_80.m_ptr + 1),0x1bff);
-      ClientStateSet_Idle(param_1);
+      ClientStateSet_Idle(ci);
       if (bVar1) {
-        (**(code **)(*(longlong *)this + 0x38))(this,param_1);
+        (**(code **)(*(longlong *)this + 0x38))(this,ci);
       }
       Mem_LargeLocal::~Mem_LargeLocal(&local_80);
       goto LAB_140f8e577;
     }
     Com_PrintError(0,"DebugSocketClientVisionEditor provided message with unknown command %d");
   }
-  ClientStateSet_Idle(param_1);
+  ClientStateSet_Idle(ci);
 LAB_140f8e577:
   if (pcVar3 != (cg_t *)0x0) {
     (pcVar3->refdef).visionSetToolConnected = true;
@@ -4320,7 +4306,7 @@ LAB_140f8e577:
 
 void __thiscall
 DebugSocketClientVisionEditor::ProcessMessageLivePreview
-          (DebugSocketClientVisionEditor *this,rdbgClientInfo *param_1,msg_t *param_2)
+          (DebugSocketClientVisionEditor *this,rdbgClientInfo *ci,msg_t *msg)
 
 {
   bool bVar1;
@@ -4334,14 +4320,14 @@ DebugSocketClientVisionEditor::ProcessMessageLivePreview
     pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
   }
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x1c00,"vision_buf_t visionBuffer");
-  if (0x1bfc < (uint)param_2->cursize) {
+  if (0x1bfc < (uint)msg->cursize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xddc,
                        ASSERT_TYPE_ASSERT,"(msg->cursize < MAX_VISION_BUF_SIZE - 3)","%s");
   }
   memset(local_20.m_ptr,0,0x1c00);
-  MSG_ReadData(param_2,param_2->cursize + -3,local_20.m_ptr,0x1c00);
-  if (param_2->overflowed != 0) {
+  MSG_ReadData(msg,msg->cursize + -3,local_20.m_ptr,0x1c00);
+  if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_debugsockets.cpp",0xddf,
                        ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))","%s");
@@ -4352,7 +4338,7 @@ DebugSocketClientVisionEditor::ProcessMessageLivePreview
       CG_VisionSetSetBlendOff(&pcVar2->cvsData,VISIONSET_BLENDTYPE_ROOT);
     }
   }
-  ClientStateSet_Idle(param_1);
+  ClientStateSet_Idle(ci);
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return;
 }
@@ -4364,7 +4350,7 @@ DebugSocketClientVisionEditor::ProcessMessageLivePreview
 
 void __thiscall
 DebugSocketClientVisionEditor::ProcessMessageDebugResult
-          (DebugSocketClientVisionEditor *this,rdbgClientInfo *param_1)
+          (DebugSocketClientVisionEditor *this,rdbgClientInfo *ci)
 
 {
   bool bVar1;
@@ -4376,9 +4362,9 @@ DebugSocketClientVisionEditor::ProcessMessageDebugResult
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x1c00,"vision_buf_t visionBuffer");
   *(undefined1 *)local_20.m_ptr = 5;
   bVar1 = CG_VisionSetDebugResult(LOCAL_CLIENT_0,(char *)((longlong)local_20.m_ptr + 1),0x1bff);
-  ClientStateSet_Idle(param_1);
+  ClientStateSet_Idle(ci);
   if (bVar1) {
-    (**(code **)(*(longlong *)this + 0x38))(this,param_1,local_20.m_ptr,in_R9,uVar2);
+    (**(code **)(*(longlong *)this + 0x38))(this,ci,local_20.m_ptr,in_R9,uVar2);
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return;
@@ -4391,7 +4377,7 @@ DebugSocketClientVisionEditor::ProcessMessageDebugResult
 
 void __thiscall
 DebugSocketClientVisionEditor::ProcessMessageDebugBlendTree
-          (DebugSocketClientVisionEditor *this,rdbgClientInfo *param_1)
+          (DebugSocketClientVisionEditor *this,rdbgClientInfo *ci)
 
 {
   bool bVar1;
@@ -4403,9 +4389,9 @@ DebugSocketClientVisionEditor::ProcessMessageDebugBlendTree
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x1c00,"vision_buf_t visionBuffer");
   *(undefined1 *)local_20.m_ptr = 4;
   bVar1 = CG_VisionSetDebugBlendTree(LOCAL_CLIENT_0,(char *)((longlong)local_20.m_ptr + 1),0x1bff);
-  ClientStateSet_Idle(param_1);
+  ClientStateSet_Idle(ci);
   if (bVar1) {
-    (**(code **)(*(longlong *)this + 0x38))(this,param_1,local_20.m_ptr,in_R9,uVar2);
+    (**(code **)(*(longlong *)this + 0x38))(this,ci,local_20.m_ptr,in_R9,uVar2);
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
   return;
@@ -4462,18 +4448,19 @@ void __thiscall DebugSocketClientVisionEditor::Disconnect(DebugSocketClientVisio
 
 SecureDeviceAssociationTemplate * __thiscall
 Windows::Xbox::Networking::ISecureDeviceAssociationTemplateStatics::GetTemplateByName
-          (ISecureDeviceAssociationTemplateStatics *this,String *param_1)
+          (ISecureDeviceAssociationTemplateStatics *this,String *__param0)
 
 {
   SecureDeviceAssociationTemplate *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   SecureDeviceAssociationTemplate *local_res8 [4];
   
   local_res8[0] = (SecureDeviceAssociationTemplate *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (SecureDeviceAssociationTemplate *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4483,7 +4470,7 @@ Windows::Xbox::Networking::ISecureDeviceAssociationTemplateStatics::GetTemplateB
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

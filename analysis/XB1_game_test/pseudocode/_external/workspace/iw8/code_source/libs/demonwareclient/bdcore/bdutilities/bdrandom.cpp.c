@@ -21,11 +21,11 @@ bdRandom * __thiscall bdRandom::bdRandom(bdRandom *this)
 
 // 143586300  bdRandom  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdrandom.cpp:28)
 
-bdRandom * __thiscall bdRandom::bdRandom(bdRandom *this,uint param_1)
+bdRandom * __thiscall bdRandom::bdRandom(bdRandom *this,uint seed)
 
 {
-  this->m_val = param_1;
-  if (param_1 == 0) {
+  this->m_val = seed;
+  if (seed == 0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","random",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdrandom.cpp"
                  ,"bdRandom::setSeed",0x44,"Shouldn\'t use 0 for seed. 12,195,257 used instead.");
@@ -64,14 +64,14 @@ uint __thiscall bdRandom::nextUInt(bdRandom *this)
 
 // 143586420  nextUBytes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdrandom.cpp:50)
 
-void __thiscall bdRandom::nextUBytes(bdRandom *this,uchar *param_1,int param_2)
+void __thiscall bdRandom::nextUBytes(bdRandom *this,uchar *in,int length)
 
 {
   uint uVar1;
   uint uVar2;
   longlong lVar3;
   
-  if (0 < param_2) {
+  if (0 < length) {
     lVar3 = 0;
     do {
       uVar2 = (this->m_val % 0x1f31d) * 0x41a7 + (this->m_val / 0x1f31d) * -0xb14;
@@ -80,9 +80,9 @@ void __thiscall bdRandom::nextUBytes(bdRandom *this,uchar *param_1,int param_2)
         uVar1 = uVar2;
       }
       this->m_val = uVar1;
-      param_1[lVar3] = (uchar)uVar1;
+      in[lVar3] = (uchar)uVar1;
       lVar3 = lVar3 + 1;
-    } while (lVar3 < param_2);
+    } while (lVar3 < length);
   }
   return;
 }
@@ -90,11 +90,11 @@ void __thiscall bdRandom::nextUBytes(bdRandom *this,uchar *param_1,int param_2)
 
 // 143586520  setSeed  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdrandom.cpp:63)
 
-void __thiscall bdRandom::setSeed(bdRandom *this,uint param_1)
+void __thiscall bdRandom::setSeed(bdRandom *this,uint seed)
 
 {
-  this->m_val = param_1;
-  if (param_1 == 0) {
+  this->m_val = seed;
+  if (seed == 0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","random",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdrandom.cpp"
                  ,"bdRandom::setSeed",0x44,"Shouldn\'t use 0 for seed. 12,195,257 used instead.");

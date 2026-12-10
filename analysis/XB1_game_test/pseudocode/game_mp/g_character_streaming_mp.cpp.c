@@ -36,11 +36,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-uint __cdecl G_CharacterStreaming_GetMaxViewRequests(uint param_1)
+uint __cdecl G_CharacterStreaming_GetMaxViewRequests(uint clientIndex)
 
 {
+  uint localClientCount;
   uint uVar1;
-  uint uVar2;
   SvClientMP *this;
   
   if (SvClient::ms_allocatedType != MP) {
@@ -48,16 +48,17 @@ uint __cdecl G_CharacterStreaming_GetMaxViewRequests(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  uVar2 = SvClient::ms_clientCount;
+  this = (SvClientMP *)SvClient::GetCommonClient(clientIndex);
+  uVar1 = SvClient::ms_clientCount;
   if (this == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x3c,ASSERT_TYPE_ASSERT,"( cl )","%s");
   }
-  uVar1 = SvClientMP::GetLocalClientCount(this);
-  uVar2 = Com_StreamSync_GetMaxEntryCount(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,uVar2,uVar1);
-  if (0x14 < uVar2) {
+  localClientCount = SvClientMP::GetLocalClientCount(this);
+  uVar1 = Com_StreamSync_GetMaxEntryCount
+                    (STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,uVar1,localClientCount);
+  if (0x14 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,
@@ -66,16 +67,16 @@ uint __cdecl G_CharacterStreaming_GetMaxViewRequests(uint param_1)
                        "maxRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                       );
   }
-  return uVar2;
+  return uVar1;
 }
 
 
 // 140D80F70  G_CharacterStreaming_GetClientRequests  (game_mp/g_character_streaming_mp.cpp:73)
 
-ClientStreamingRequests * __cdecl G_CharacterStreaming_GetClientRequests(uint param_1)
+ClientStreamingRequests * __cdecl G_CharacterStreaming_GetClientRequests(uint clientIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,
@@ -84,16 +85,16 @@ ClientStreamingRequests * __cdecl G_CharacterStreaming_GetClientRequests(uint pa
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  return s_clientStreamingRequests + param_1;
+  return s_clientStreamingRequests + clientIndex;
 }
 
 
 // 140D81060  G_CharacterStreaming_GetCurrentRequests  (game_mp/g_character_streaming_mp.cpp:80)
 
-CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetCurrentRequests(uint param_1)
+CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetCurrentRequests(uint clientIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x51,ASSERT_TYPE_ASSERT,
@@ -102,21 +103,21 @@ CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetCurrentRequests(uint
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientStreamingRequests[param_1].isActive == false) {
+  if (s_clientStreamingRequests[clientIndex].isActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x54,ASSERT_TYPE_ASSERT,"( clientRequests->isActive )","%s");
   }
-  return &s_clientStreamingRequests[param_1].currentRequestList;
+  return &s_clientStreamingRequests[clientIndex].currentRequestList;
 }
 
 
 // 140D80E60  G_CharacterStreaming_GetClassSelectRequests  (game_mp/g_character_streaming_mp.cpp:91)
 
-CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetClassSelectRequests(uint param_1)
+CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetClassSelectRequests(uint clientIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x5c,ASSERT_TYPE_ASSERT,
@@ -125,21 +126,21 @@ CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetClassSelectRequests(
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientStreamingRequests[param_1].isActive == false) {
+  if (s_clientStreamingRequests[clientIndex].isActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x5f,ASSERT_TYPE_ASSERT,"( clientRequests->isActive )","%s");
   }
-  return &s_clientStreamingRequests[param_1].classSelectRequestList;
+  return &s_clientStreamingRequests[clientIndex].classSelectRequestList;
 }
 
 
 // 140D812B0  G_CharacterStreaming_GetNextEquippedRequests  (game_mp/g_character_streaming_mp.cpp:102)
 
-CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetNextEquippedRequests(uint param_1)
+CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetNextEquippedRequests(uint clientIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x67,ASSERT_TYPE_ASSERT,
@@ -148,12 +149,12 @@ CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetNextEquippedRequests
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientStreamingRequests[param_1].isActive == false) {
+  if (s_clientStreamingRequests[clientIndex].isActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x6a,ASSERT_TYPE_ASSERT,"( clientRequests->isActive )","%s");
   }
-  return &s_clientStreamingRequests[param_1].nextEquippedRequestList;
+  return &s_clientStreamingRequests[clientIndex].nextEquippedRequestList;
 }
 
 
@@ -163,13 +164,13 @@ CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetNextEquippedRequests
 
 void __cdecl
 Com_StreamSyncEntry_SetSingleModelIndex
-          (ComStreamSyncEntry *param_1,uint param_2,StreamSyncClientType param_3)
+          (ComStreamSyncEntry *outSyncEntry,uint modelIndex,StreamSyncClientType type)
 
 {
   ushort uVar1;
   ComStreamSyncEntryType CVar2;
   
-  CVar2 = Com_StreamSyncEntry_GetType(param_3);
+  CVar2 = Com_StreamSyncEntry_GetType(type);
   if (CVar2 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h",0x70,
@@ -177,57 +178,57 @@ Com_StreamSyncEntry_SetSingleModelIndex
                        "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::SINGLEMODEL)"
                        ,"%s");
   }
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((param_1->weapon).stickerIndices + 3) = 0;
-  ((uchar *)((longlong)param_1 + 0xe))[2] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[3] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[4] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[5] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[6] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[7] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[8] = '\0';
-  ((uchar *)((longlong)param_1 + 0xe))[9] = '\0';
-  *(undefined8 *)((param_1->weapon).weaponAttachments + 10) = 0;
-  ((uchar *)((longlong)param_1 + 0x1b))[5] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[6] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[7] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[8] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[9] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[10] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0xb] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0xc] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0xd] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0xe] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0xf] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x10] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x11] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x12] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x13] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x14] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x15] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x16] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x17] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x18] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x19] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x1a] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x1b] = '\0';
-  ((uchar *)((longlong)param_1 + 0x1b))[0x1c] = '\0';
-  *(uchar *)((longlong)param_1 + 0x38) = '\0';
-  *(uchar *)((longlong)param_1 + 0x39) = '\0';
-  *(uchar *)((longlong)param_1 + 0x3a) = '\0';
-  *(uchar *)((longlong)param_1 + 0x3b) = '\0';
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-  param_1->singleModelIndex = uVar1;
+  *(undefined8 *)outSyncEntry = 0;
+  *(undefined8 *)((outSyncEntry->weapon).stickerIndices + 3) = 0;
+  ((uchar *)((longlong)outSyncEntry + 0xe))[2] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[3] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[4] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[5] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[6] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[7] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[8] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0xe))[9] = '\0';
+  *(undefined8 *)((outSyncEntry->weapon).weaponAttachments + 10) = 0;
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[5] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[6] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[7] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[8] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[9] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[10] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0xb] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0xc] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0xd] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0xe] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0xf] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x10] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x11] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x12] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x13] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x14] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x15] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x16] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x17] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x18] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x19] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x1a] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x1b] = '\0';
+  ((uchar *)((longlong)outSyncEntry + 0x1b))[0x1c] = '\0';
+  *(uchar *)((longlong)outSyncEntry + 0x38) = '\0';
+  *(uchar *)((longlong)outSyncEntry + 0x39) = '\0';
+  *(uchar *)((longlong)outSyncEntry + 0x3a) = '\0';
+  *(uchar *)((longlong)outSyncEntry + 0x3b) = '\0';
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(modelIndex);
+  outSyncEntry->singleModelIndex = uVar1;
   return;
 }
 
 
 // 140D813C0  G_CharacterStreaming_GetViewHandsRequests  (game_mp/g_character_streaming_mp.cpp:113)
 
-ViewHandsStreamingRequestList * __cdecl G_CharacterStreaming_GetViewHandsRequests(uint param_1)
+ViewHandsStreamingRequestList * __cdecl G_CharacterStreaming_GetViewHandsRequests(uint clientIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,
@@ -236,21 +237,21 @@ ViewHandsStreamingRequestList * __cdecl G_CharacterStreaming_GetViewHandsRequest
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientStreamingRequests[param_1].isActive == false) {
+  if (s_clientStreamingRequests[clientIndex].isActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x75,ASSERT_TYPE_ASSERT,"( clientRequests->isActive )","%s");
   }
-  return &s_clientStreamingRequests[param_1].viewHandsRequestList;
+  return &s_clientStreamingRequests[clientIndex].viewHandsRequestList;
 }
 
 
 // 140D80FF0  G_CharacterStreaming_GetCorpseRequests  (game_mp/g_character_streaming_mp.cpp:124)
 
-CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetCorpseRequests(uint param_1)
+CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetCorpseRequests(uint corpseIndex)
 
 {
-  if (7 < param_1) {
+  if (7 < corpseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x7d,ASSERT_TYPE_ASSERT,
@@ -259,16 +260,16 @@ CharacterStreamingRequest * __cdecl G_CharacterStreaming_GetCorpseRequests(uint 
                        "corpseIndex doesn\'t index ARRAY_COUNT( s_corpseStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  return s_corpseStreamingRequests + param_1;
+  return s_corpseStreamingRequests + corpseIndex;
 }
 
 
 // 140D817D0  G_CharacterStreaming_IsClientActive  (game_mp/g_character_streaming_mp.cpp:131)
 
-bool __cdecl G_CharacterStreaming_IsClientActive(uint param_1)
+bool __cdecl G_CharacterStreaming_IsClientActive(uint clientIndex)
 
 {
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,
@@ -277,37 +278,38 @@ bool __cdecl G_CharacterStreaming_IsClientActive(uint param_1)
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  return s_clientStreamingRequests[param_1].isActive;
+  return s_clientStreamingRequests[clientIndex].isActive;
 }
 
 
 // 140D84200  G_CharacterStreaming_ProcessRequest  (game_mp/g_character_streaming_mp.cpp:139)
 
 void __cdecl
-G_CharacterStreaming_ProcessRequest(bool *param_1,bool param_2,char *param_3,char *param_4)
+G_CharacterStreaming_ProcessRequest
+          (bool *warningState,bool requested,char *requestType,char *requestSource)
 
 {
-  if (param_1 == (bool *)0x0) {
+  if (warningState == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"( warningState )","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (requestType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,"( requestType )","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (requestSource == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x8e,ASSERT_TYPE_ASSERT,"( requestSource )","%s");
   }
-  if (param_2) {
-    *param_1 = true;
+  if (requested) {
+    *warningState = true;
   }
-  else if (*param_1 != false) {
+  else if (*warningState != false) {
     Com_PrintWarning(0x10,"Could not add %s character model request for %s\n");
-    *param_1 = false;
+    *warningState = false;
   }
   return;
 }
@@ -348,7 +350,8 @@ G_CharacterStreaming_ProcessRequest(bool *param_1,bool param_2,char *param_3,cha
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 void __cdecl
-G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationModelType param_2)
+G_CharacterStreaming_PrintClientWorldModelRequests
+          (uint clientIndex,CustomizationModelType customizationType)
 
 {
   StreamSyncClientType SVar1;
@@ -367,7 +370,7 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_228;
-  uVar5 = (uint)CONCAT71(in_register_00000011,param_2);
+  uVar5 = (uint)CONCAT71(in_register_00000011,customizationType);
   if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -401,7 +404,7 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
           else {
             uVar8 = pCVar4->headIndex;
           }
-          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_2);
+          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
           CVar3 = Com_StreamSyncEntry_GetType(SVar1);
           if (CVar3 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
@@ -420,8 +423,8 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
           local_c0._56_4_ = 0;
           uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
           local_c0.singleModelIndex = uVar2;
-          SV_StreamSync_ClientHasViewModelLoaded(param_1,&local_c0,1);
-          BG_Customization_GetModelName(param_2,uVar8);
+          SV_StreamSync_ClientHasViewModelLoaded(clientIndex,&local_c0,1);
+          BG_Customization_GetModelName(customizationType,uVar8);
         }
         pCVar4 = G_CharacterStreaming_GetNextEquippedRequests(uVar6);
         if (pCVar4->isValid != false) {
@@ -431,7 +434,7 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
           else {
             uVar8 = pCVar4->headIndex;
           }
-          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_2);
+          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
           CVar3 = Com_StreamSyncEntry_GetType(SVar1);
           if (CVar3 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
@@ -450,8 +453,8 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
           local_80._56_4_ = 0;
           uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
           local_80.singleModelIndex = uVar2;
-          SV_StreamSync_ClientHasViewModelLoaded(param_1,&local_80,1);
-          BG_Customization_GetModelName(param_2,uVar8);
+          SV_StreamSync_ClientHasViewModelLoaded(clientIndex,&local_80,1);
+          BG_Customization_GetModelName(customizationType,uVar8);
         }
         pCVar4 = G_CharacterStreaming_GetClassSelectRequests(uVar6);
         if (pCVar4->isValid != false) {
@@ -461,7 +464,7 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
           else {
             uVar8 = pCVar4->headIndex;
           }
-          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_2);
+          SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
           CVar3 = Com_StreamSyncEntry_GetType(SVar1);
           if (CVar3 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
@@ -480,8 +483,8 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
           local_100._56_4_ = 0;
           uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
           local_100.singleModelIndex = uVar2;
-          SV_StreamSync_ClientHasViewModelLoaded(param_1,&local_100,1);
-          BG_Customization_GetModelName(param_2,uVar8);
+          SV_StreamSync_ClientHasViewModelLoaded(clientIndex,&local_100,1);
+          BG_Customization_GetModelName(customizationType,uVar8);
         }
         Com_Printf(0xf,
                    "Customization World Request For Client[%d] - CurrentLoaded:%s CurrentModel:%s NextLoaded:%s NextModel:%s SelectedLoaded:%s SelectedModel:%s\n"
@@ -517,7 +520,7 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
     else {
       uVar8 = s_corpseStreamingRequests[uVar7].headIndex;
     }
-    SVar1 = Com_StreamSync_GetStreamTypeForCustomization(param_2);
+    SVar1 = Com_StreamSync_GetStreamTypeForCustomization(customizationType);
     CVar3 = Com_StreamSyncEntry_GetType(SVar1);
     if (CVar3 != SINGLEMODEL) break;
     local_100._0_8_ = 0;
@@ -530,8 +533,8 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
     local_100._56_4_ = 0;
     uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
     local_100.singleModelIndex = uVar2;
-    SV_StreamSync_ClientHasViewModelLoaded(param_1,&local_100,1);
-    BG_Customization_GetModelName(param_2,uVar8);
+    SV_StreamSync_ClientHasViewModelLoaded(clientIndex,&local_100,1);
+    BG_Customization_GetModelName(customizationType,uVar8);
     Com_Printf(0xf,"Customization World Request For Corpse[%d] - CorpseLoaded:%s CorpseModel:%s\n");
     uVar7 = (ulonglong)(uVar6 + 1);
   }
@@ -574,7 +577,7 @@ G_CharacterStreaming_PrintClientWorldModelRequests(uint param_1,CustomizationMod
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_PrintWorldRequests(StreamSyncWorldType param_1)
+void __cdecl G_CharacterStreaming_PrintWorldRequests(StreamSyncWorldType streamType)
 
 {
   uint uVar1;
@@ -641,22 +644,22 @@ void __cdecl G_CharacterStreaming_PrintWorldRequests(StreamSyncWorldType param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_PrintViewModelRequests(uint param_1)
+void __cdecl G_CharacterStreaming_PrintViewModelRequests(uint clientIndex)
 
 {
-  uint uVar1;
-  ushort uVar2;
-  uint uVar3;
-  ComStreamSyncEntryType CVar4;
-  AssetStreamingRequestItem *pAVar5;
-  char *pcVar6;
-  uint uVar7;
+  uint val;
+  ushort uVar1;
+  uint uVar2;
+  ComStreamSyncEntryType CVar3;
+  AssetStreamingRequestItem *pAVar4;
+  char *fmt;
+  uint uVar5;
   undefined1 auStackY_f8 [32];
   ComStreamSyncEntry local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,
@@ -665,19 +668,19 @@ void __cdecl G_CharacterStreaming_PrintViewModelRequests(uint param_1)
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientStreamingRequests[param_1].isActive == false) {
-    pcVar6 = "***** Client[%d] : Inactive *****\n";
+  if (s_clientStreamingRequests[clientIndex].isActive == false) {
+    fmt = "***** Client[%d] : Inactive *****\n";
   }
   else {
-    pAVar5 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-    uVar3 = G_CharacterStreaming_GetMaxViewRequests(param_1);
+    pAVar4 = G_CharacterStreaming_GetViewHandsRequests(clientIndex)->requestItems;
+    uVar2 = G_CharacterStreaming_GetMaxViewRequests(clientIndex);
     Com_Printf(0xf,"***** Begin Client[%d] View Hands Request List *****\n");
-    uVar7 = 0;
-    if (uVar3 != 0) {
+    uVar5 = 0;
+    if (uVar2 != 0) {
       do {
-        uVar1 = ((AssetStreamingRequestItem *)&pAVar5->assetIndex)->assetIndex;
-        CVar4 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
-        if (CVar4 != SINGLEMODEL) {
+        val = ((AssetStreamingRequestItem *)&pAVar4->assetIndex)->assetIndex;
+        CVar3 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
+        if (CVar3 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h",
                              0x70,ASSERT_TYPE_ASSERT,
@@ -692,22 +695,22 @@ void __cdecl G_CharacterStreaming_PrintViewModelRequests(uint param_1)
         local_78._32_8_ = 0;
         local_78._40_8_ = 0;
         local_78._56_4_ = 0;
-        uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-        local_78.singleModelIndex = uVar2;
+        uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
+        local_78.singleModelIndex = uVar1;
         BG_Customization_GetModelName
                   (CUSTOMIZATION_TYPE_VIEWHANDS,
-                   ((AssetStreamingRequestItem *)&pAVar5->assetIndex)->assetIndex);
-        SV_StreamSync_ClientHasViewModelLoaded(param_1,&local_78,1);
+                   ((AssetStreamingRequestItem *)&pAVar4->assetIndex)->assetIndex);
+        SV_StreamSync_ClientHasViewModelLoaded(clientIndex,&local_78,1);
         Com_Printf(0xf,
                    "Customization View Request [%d] - SourceMask:0x%1x Frame:%d Loaded:%s Model:%s\n"
                   );
-        uVar7 = uVar7 + 1;
-        pAVar5 = pAVar5 + 1;
-      } while (uVar7 < uVar3);
+        uVar5 = uVar5 + 1;
+        pAVar4 = pAVar4 + 1;
+      } while (uVar5 < uVar2);
     }
-    pcVar6 = "***** End Client[%d] View Hands Request List *****\n";
+    fmt = "***** End Client[%d] View Hands Request List *****\n";
   }
-  Com_Printf(0xf,pcVar6);
+  Com_Printf(0xf,fmt);
   return;
 }
 
@@ -747,14 +750,14 @@ void __cdecl G_CharacterStreaming_PrintViewModelRequests(uint param_1)
 void __cdecl G_CharacterStreaming_PrintViewRequests(void)
 
 {
-  uint uVar1;
-  ushort uVar2;
-  uint uVar3;
-  ComStreamSyncEntryType CVar4;
-  AssetStreamingRequestItem *pAVar5;
-  char *pcVar6;
-  uint uVar7;
-  uint uVar8;
+  uint val;
+  ushort uVar1;
+  uint uVar2;
+  ComStreamSyncEntryType CVar3;
+  AssetStreamingRequestItem *pAVar4;
+  char *fmt;
+  uint clientIndex;
+  uint uVar5;
   undefined1 auStackY_f8 [32];
   ComStreamSyncEntry local_78;
   ulonglong local_38;
@@ -762,10 +765,10 @@ void __cdecl G_CharacterStreaming_PrintViewRequests(void)
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
   Com_Printf(0xf,"*******************************\n");
   Com_Printf(0xf,"***** View Arms Streaming *****\n");
-  uVar7 = 0;
+  clientIndex = 0;
   if (level.maxclients != 0) {
     do {
-      if (199 < uVar7) {
+      if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                            ,0x4a,ASSERT_TYPE_ASSERT,
@@ -774,19 +777,19 @@ void __cdecl G_CharacterStreaming_PrintViewRequests(void)
                            "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                           );
       }
-      if (s_clientStreamingRequests[uVar7].isActive == false) {
-        pcVar6 = "***** Client[%d] : Inactive *****\n";
+      if (s_clientStreamingRequests[clientIndex].isActive == false) {
+        fmt = "***** Client[%d] : Inactive *****\n";
       }
       else {
-        pAVar5 = G_CharacterStreaming_GetViewHandsRequests(uVar7)->requestItems;
-        uVar3 = G_CharacterStreaming_GetMaxViewRequests(uVar7);
+        pAVar4 = G_CharacterStreaming_GetViewHandsRequests(clientIndex)->requestItems;
+        uVar2 = G_CharacterStreaming_GetMaxViewRequests(clientIndex);
         Com_Printf(0xf,"***** Begin Client[%d] View Hands Request List *****\n");
-        uVar8 = 0;
-        if (uVar3 != 0) {
+        uVar5 = 0;
+        if (uVar2 != 0) {
           do {
-            uVar1 = ((AssetStreamingRequestItem *)&pAVar5->assetIndex)->assetIndex;
-            CVar4 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
-            if (CVar4 != SINGLEMODEL) {
+            val = ((AssetStreamingRequestItem *)&pAVar4->assetIndex)->assetIndex;
+            CVar3 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
+            if (CVar3 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h"
                                  ,0x70,ASSERT_TYPE_ASSERT,
@@ -801,24 +804,24 @@ void __cdecl G_CharacterStreaming_PrintViewRequests(void)
             local_78._32_8_ = 0;
             local_78._40_8_ = 0;
             local_78._56_4_ = 0;
-            uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-            local_78.singleModelIndex = uVar2;
+            uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
+            local_78.singleModelIndex = uVar1;
             BG_Customization_GetModelName
                       (CUSTOMIZATION_TYPE_VIEWHANDS,
-                       ((AssetStreamingRequestItem *)&pAVar5->assetIndex)->assetIndex);
-            SV_StreamSync_ClientHasViewModelLoaded(uVar7,&local_78,1);
+                       ((AssetStreamingRequestItem *)&pAVar4->assetIndex)->assetIndex);
+            SV_StreamSync_ClientHasViewModelLoaded(clientIndex,&local_78,1);
             Com_Printf(0xf,
                        "Customization View Request [%d] - SourceMask:0x%1x Frame:%d Loaded:%s Model:%s\n"
                       );
-            uVar8 = uVar8 + 1;
-            pAVar5 = pAVar5 + 1;
-          } while (uVar8 < uVar3);
+            uVar5 = uVar5 + 1;
+            pAVar4 = pAVar4 + 1;
+          } while (uVar5 < uVar2);
         }
-        pcVar6 = "***** End Client[%d] View Hands Request List *****\n";
+        fmt = "***** End Client[%d] View Hands Request List *****\n";
       }
-      Com_Printf(0xf,pcVar6);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < (uint)level.maxclients);
+      Com_Printf(0xf,fmt);
+      clientIndex = clientIndex + 1;
+    } while (clientIndex < (uint)level.maxclients);
   }
   return;
 }
@@ -828,19 +831,19 @@ void __cdecl G_CharacterStreaming_PrintViewRequests(void)
 
 void __cdecl
 G_CharacterStreaming_SetCustomizationModels
-          (CharacterStreamingRequest *param_1,uint param_2,uint param_3)
+          (CharacterStreamingRequest *request,uint bodyIndex,uint headIndex)
 
 {
-  if (param_1 == (CharacterStreamingRequest *)0x0) {
+  if (request == (CharacterStreamingRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x18b,ASSERT_TYPE_ASSERT,"( request )","%s");
   }
-  param_1->bodyIndex = param_2;
-  param_1->isValid = true;
-  param_1->warnBodyFailure = true;
-  param_1->headIndex = param_3;
-  param_1->warnHeadFailure = true;
+  request->bodyIndex = bodyIndex;
+  request->isValid = true;
+  request->warnBodyFailure = true;
+  request->headIndex = headIndex;
+  request->warnHeadFailure = true;
   return;
 }
 
@@ -848,18 +851,18 @@ G_CharacterStreaming_SetCustomizationModels
 // 140D846A0  G_CharacterStreaming_RemoveCustomizationModels  (game_mp/g_character_streaming_mp.cpp:428)
 // global DCONST_DVARBOOL_g_characterstreaming_verbose 14c96e968 HighGlobal dvar_t * (8)
 
-void __cdecl G_CharacterStreaming_RemoveCustomizationModels(CharacterStreamingRequest *param_1)
+void __cdecl G_CharacterStreaming_RemoveCustomizationModels(CharacterStreamingRequest *request)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DCONST_DVARBOOL_g_characterstreaming_verbose;
-  if (param_1 == (CharacterStreamingRequest *)0x0) {
+  if (request == (CharacterStreamingRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x1ad,ASSERT_TYPE_ASSERT,"( request )","%s");
   }
-  if (param_1->isValid != false) {
+  if (request->isValid != false) {
     if (DCONST_DVARBOOL_g_characterstreaming_verbose == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -870,12 +873,12 @@ void __cdecl G_CharacterStreaming_RemoveCustomizationModels(CharacterStreamingRe
       Com_Printf(0xf,"Remove requested for body model - requestValid:%d requestBody:%d\n");
       Com_Printf(0xf,"Remove requested for head model - requestValid:%d requestHead:%d\n");
     }
-    param_1->isValid = false;
-    param_1->warnBodyFailure = false;
-    param_1->warnHeadFailure = false;
-    param_1->field_0x3 = 0;
-    param_1->bodyIndex = 0;
-    param_1->headIndex = 0;
+    request->isValid = false;
+    request->warnBodyFailure = false;
+    request->warnHeadFailure = false;
+    request->field_0x3 = 0;
+    request->bodyIndex = 0;
+    request->headIndex = 0;
   }
   return;
 }
@@ -1049,13 +1052,13 @@ void __cdecl G_CharacterStreaming_Shutdown(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_ClientConnect(uint param_1)
+void __cdecl G_CharacterStreaming_ClientConnect(uint clientNum)
 
 {
   bool bVar1;
   ClientStreamingRequests *pCVar2;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x1e1,ASSERT_TYPE_ASSERT,
@@ -1064,7 +1067,7 @@ void __cdecl G_CharacterStreaming_ClientConnect(uint param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    pCVar2 = G_CharacterStreaming_GetClientRequests(param_1);
+    pCVar2 = G_CharacterStreaming_GetClientRequests(clientNum);
     if (pCVar2->isActive != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1105,13 +1108,13 @@ void __cdecl G_CharacterStreaming_ClientConnect(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_ClientDisconnect(uint param_1)
+void __cdecl G_CharacterStreaming_ClientDisconnect(uint clientNum)
 
 {
   bool bVar1;
   CharacterStreamingRequest *pCVar2;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x1ef,ASSERT_TYPE_ASSERT,
@@ -1120,22 +1123,22 @@ void __cdecl G_CharacterStreaming_ClientDisconnect(uint param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      pCVar2 = G_CharacterStreaming_GetCurrentRequests(param_1);
+      pCVar2 = G_CharacterStreaming_GetCurrentRequests(clientNum);
       G_CharacterStreaming_RemoveCustomizationModels(pCVar2);
-      pCVar2 = G_CharacterStreaming_GetClassSelectRequests(param_1);
+      pCVar2 = G_CharacterStreaming_GetClassSelectRequests(clientNum);
       G_CharacterStreaming_RemoveCustomizationModels(pCVar2);
-      pCVar2 = G_CharacterStreaming_GetNextEquippedRequests(param_1);
+      pCVar2 = G_CharacterStreaming_GetNextEquippedRequests(clientNum);
       G_CharacterStreaming_RemoveCustomizationModels(pCVar2);
-      if ((uint)level.maxclients <= param_1) {
+      if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                            ,0x1c0,ASSERT_TYPE_ASSERT,
                            "(unsigned)( clientNum ) < (unsigned)( level.maxclients )",
                            "clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
       }
-      memset(s_clientStreamingRequests + param_1,0,0x5c8);
+      memset(s_clientStreamingRequests + clientNum,0,0x5c8);
     }
   }
   return;
@@ -1147,20 +1150,20 @@ void __cdecl G_CharacterStreaming_ClientDisconnect(uint param_1)
 // global ms_gameData 14b88f9a0 HighGlobal uint (4)
 
 void __cdecl
-G_CharacterStreaming_SetCorpseCustomization(uint param_1,ClientCustomizationInfo *param_2)
+G_CharacterStreaming_SetCorpseCustomization(uint corpseIndex,ClientCustomizationInfo *customization)
 
 {
   bool bVar1;
   ushort uVar2;
   ushort uVar3;
-  CharacterStreamingRequest *pCVar4;
+  CharacterStreamingRequest *request;
   
   if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_clientCorpseCount <= param_1) {
+  if (ComCharacterLimits::ms_gameData.m_clientCorpseCount <= corpseIndex) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -1174,17 +1177,17 @@ G_CharacterStreaming_SetCorpseCustomization(uint param_1,ClientCustomizationInfo
                        "corpseIndex doesn\'t index ComCharacterLimits::GetClientCorpseMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x207,ASSERT_TYPE_ASSERT,"( customization )","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,param_2);
-    uVar3 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_HEAD,param_2);
-    pCVar4 = G_CharacterStreaming_GetCorpseRequests(param_1);
-    G_CharacterStreaming_SetCustomizationModels(pCVar4,(uint)uVar2,(uint)uVar3);
+    uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,customization);
+    uVar3 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_HEAD,customization);
+    request = G_CharacterStreaming_GetCorpseRequests(corpseIndex);
+    G_CharacterStreaming_SetCustomizationModels(request,(uint)uVar2,(uint)uVar3);
   }
   return;
 }
@@ -1194,18 +1197,18 @@ G_CharacterStreaming_SetCorpseCustomization(uint param_1,ClientCustomizationInfo
 // global ms_isGameDataValid 14b88f984 HighGlobal bool (1)
 // global ms_gameData 14b88f9a0 HighGlobal uint (4)
 
-void __cdecl G_CharacterStreaming_ClearCorpseCustomization(uint param_1)
+void __cdecl G_CharacterStreaming_ClearCorpseCustomization(uint corpseIndex)
 
 {
   bool bVar1;
-  CharacterStreamingRequest *pCVar2;
+  CharacterStreamingRequest *request;
   
   if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x82,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_clientCorpseCount <= param_1) {
+  if (ComCharacterLimits::ms_gameData.m_clientCorpseCount <= corpseIndex) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -1221,8 +1224,8 @@ void __cdecl G_CharacterStreaming_ClearCorpseCustomization(uint param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    pCVar2 = G_CharacterStreaming_GetCorpseRequests(param_1);
-    G_CharacterStreaming_RemoveCustomizationModels(pCVar2);
+    request = G_CharacterStreaming_GetCorpseRequests(corpseIndex);
+    G_CharacterStreaming_RemoveCustomizationModels(request);
   }
   return;
 }
@@ -1257,16 +1260,16 @@ void __cdecl G_CharacterStreaming_ClearCorpseCustomization(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_CharacterStreaming_SetClassSelectModels(uint param_1,uint param_2,uint param_3)
+bool __cdecl G_CharacterStreaming_SetClassSelectModels(uint clientNum,uint bodyIndex,uint headIndex)
 
 {
   bool bVar1;
   ushort uVar2;
   uint uVar3;
-  CharacterStreamingRequest *pCVar4;
-  AssetStreamingRequestItem *pAVar5;
+  CharacterStreamingRequest *request;
+  AssetStreamingRequestItem *requestList;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x22b,ASSERT_TYPE_ASSERT,
@@ -1274,7 +1277,7 @@ bool __cdecl G_CharacterStreaming_SetClassSelectModels(uint param_1,uint param_2
                        "clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
   uVar3 = BG_Customization_GetModelCount(CUSTOMIZATION_TYPE_BODY);
-  if (uVar3 <= param_2) {
+  if (uVar3 <= bodyIndex) {
     BG_Customization_GetModelCount(CUSTOMIZATION_TYPE_BODY);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1286,11 +1289,11 @@ bool __cdecl G_CharacterStreaming_SetClassSelectModels(uint param_1,uint param_2
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      pCVar4 = G_CharacterStreaming_GetClassSelectRequests(param_1);
-      pAVar5 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-      uVar3 = G_CharacterStreaming_GetMaxViewRequests(param_1);
+      request = G_CharacterStreaming_GetClassSelectRequests(clientNum);
+      requestList = G_CharacterStreaming_GetViewHandsRequests(clientNum)->requestItems;
+      uVar3 = G_CharacterStreaming_GetMaxViewRequests(clientNum);
       if (0x14 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1300,11 +1303,12 @@ bool __cdecl G_CharacterStreaming_SetClassSelectModels(uint param_1,uint param_2
                            "maxViewRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                           );
       }
-      G_CharacterStreaming_SetCustomizationModels(pCVar4,param_2,param_3);
-      BG_AssetStreaming_RemoveRequestsFromSource(pAVar5,uVar3,ASSET_STREAMING_REQUEST_CLASS_SELECT);
-      uVar2 = BG_Customization_GetViewhandIndexForBody(param_2);
+      G_CharacterStreaming_SetCustomizationModels(request,bodyIndex,headIndex);
+      BG_AssetStreaming_RemoveRequestsFromSource
+                (requestList,uVar3,ASSET_STREAMING_REQUEST_CLASS_SELECT);
+      uVar2 = BG_Customization_GetViewhandIndexForBody(bodyIndex);
       bVar1 = BG_AssetStreaming_AddAssetRequest
-                        (pAVar5,uVar3,(uint)uVar2,ASSET_STREAMING_REQUEST_CLASS_SELECT,
+                        (requestList,uVar3,(uint)uVar2,ASSET_STREAMING_REQUEST_CLASS_SELECT,
                          level.framenum);
       return bVar1;
     }
@@ -1342,15 +1346,15 @@ bool __cdecl G_CharacterStreaming_SetClassSelectModels(uint param_1,uint param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_ClearClassSelectModels(uint param_1)
+void __cdecl G_CharacterStreaming_ClearClassSelectModels(uint clientNum)
 
 {
   bool bVar1;
-  uint uVar2;
-  CharacterStreamingRequest *pCVar3;
-  AssetStreamingRequestItem *pAVar4;
+  uint requestListSize;
+  CharacterStreamingRequest *request;
+  AssetStreamingRequestItem *requestList;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x248,ASSERT_TYPE_ASSERT,
@@ -1359,12 +1363,12 @@ void __cdecl G_CharacterStreaming_ClearClassSelectModels(uint param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      pCVar3 = G_CharacterStreaming_GetClassSelectRequests(param_1);
-      pAVar4 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-      uVar2 = G_CharacterStreaming_GetMaxViewRequests(param_1);
-      if (0x14 < uVar2) {
+      request = G_CharacterStreaming_GetClassSelectRequests(clientNum);
+      requestList = G_CharacterStreaming_GetViewHandsRequests(clientNum)->requestItems;
+      requestListSize = G_CharacterStreaming_GetMaxViewRequests(clientNum);
+      if (0x14 < requestListSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                            ,0x253,ASSERT_TYPE_ASSERT,
@@ -1373,8 +1377,9 @@ void __cdecl G_CharacterStreaming_ClearClassSelectModels(uint param_1)
                            "maxViewRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                           );
       }
-      G_CharacterStreaming_RemoveCustomizationModels(pCVar3);
-      BG_AssetStreaming_RemoveRequestsFromSource(pAVar4,uVar2,ASSET_STREAMING_REQUEST_CLASS_SELECT);
+      G_CharacterStreaming_RemoveCustomizationModels(request);
+      BG_AssetStreaming_RemoveRequestsFromSource
+                (requestList,requestListSize,ASSET_STREAMING_REQUEST_CLASS_SELECT);
     }
   }
   return;
@@ -1410,16 +1415,17 @@ void __cdecl G_CharacterStreaming_ClearClassSelectModels(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_CharacterStreaming_SetNextEquippedModels(uint param_1,uint param_2,uint param_3)
+bool __cdecl
+G_CharacterStreaming_SetNextEquippedModels(uint clientNum,uint bodyIndex,uint headIndex)
 
 {
   bool bVar1;
   ushort uVar2;
   uint uVar3;
-  CharacterStreamingRequest *pCVar4;
-  AssetStreamingRequestItem *pAVar5;
+  CharacterStreamingRequest *request;
+  AssetStreamingRequestItem *requestList;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x260,ASSERT_TYPE_ASSERT,
@@ -1427,7 +1433,7 @@ bool __cdecl G_CharacterStreaming_SetNextEquippedModels(uint param_1,uint param_
                        "clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
   uVar3 = BG_Customization_GetModelCount(CUSTOMIZATION_TYPE_BODY);
-  if (uVar3 <= param_2) {
+  if (uVar3 <= bodyIndex) {
     BG_Customization_GetModelCount(CUSTOMIZATION_TYPE_BODY);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1439,11 +1445,11 @@ bool __cdecl G_CharacterStreaming_SetNextEquippedModels(uint param_1,uint param_
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      pCVar4 = G_CharacterStreaming_GetNextEquippedRequests(param_1);
-      pAVar5 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-      uVar3 = G_CharacterStreaming_GetMaxViewRequests(param_1);
+      request = G_CharacterStreaming_GetNextEquippedRequests(clientNum);
+      requestList = G_CharacterStreaming_GetViewHandsRequests(clientNum)->requestItems;
+      uVar3 = G_CharacterStreaming_GetMaxViewRequests(clientNum);
       if (0x14 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1453,12 +1459,12 @@ bool __cdecl G_CharacterStreaming_SetNextEquippedModels(uint param_1,uint param_
                            "maxViewRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                           );
       }
-      G_CharacterStreaming_SetCustomizationModels(pCVar4,param_2,param_3);
+      G_CharacterStreaming_SetCustomizationModels(request,bodyIndex,headIndex);
       BG_AssetStreaming_RemoveRequestsFromSource
-                (pAVar5,uVar3,ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW);
-      uVar2 = BG_Customization_GetViewhandIndexForBody(param_2);
+                (requestList,uVar3,ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW);
+      uVar2 = BG_Customization_GetViewhandIndexForBody(bodyIndex);
       bVar1 = BG_AssetStreaming_AddAssetRequest
-                        (pAVar5,uVar3,(uint)uVar2,ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW,
+                        (requestList,uVar3,(uint)uVar2,ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW,
                          level.framenum);
       return bVar1;
     }
@@ -1496,15 +1502,15 @@ bool __cdecl G_CharacterStreaming_SetNextEquippedModels(uint param_1,uint param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_ClearNextEquippedModels(uint param_1)
+void __cdecl G_CharacterStreaming_ClearNextEquippedModels(uint clientNum)
 
 {
   bool bVar1;
-  uint uVar2;
-  CharacterStreamingRequest *pCVar3;
-  AssetStreamingRequestItem *pAVar4;
+  uint requestListSize;
+  CharacterStreamingRequest *request;
+  AssetStreamingRequestItem *requestList;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x27d,ASSERT_TYPE_ASSERT,
@@ -1513,12 +1519,12 @@ void __cdecl G_CharacterStreaming_ClearNextEquippedModels(uint param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      pCVar3 = G_CharacterStreaming_GetNextEquippedRequests(param_1);
-      pAVar4 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-      uVar2 = G_CharacterStreaming_GetMaxViewRequests(param_1);
-      if (0x14 < uVar2) {
+      request = G_CharacterStreaming_GetNextEquippedRequests(clientNum);
+      requestList = G_CharacterStreaming_GetViewHandsRequests(clientNum)->requestItems;
+      requestListSize = G_CharacterStreaming_GetMaxViewRequests(clientNum);
+      if (0x14 < requestListSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                            ,0x288,ASSERT_TYPE_ASSERT,
@@ -1527,9 +1533,9 @@ void __cdecl G_CharacterStreaming_ClearNextEquippedModels(uint param_1)
                            "maxViewRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                           );
       }
-      G_CharacterStreaming_RemoveCustomizationModels(pCVar3);
+      G_CharacterStreaming_RemoveCustomizationModels(request);
       BG_AssetStreaming_RemoveRequestsFromSource
-                (pAVar4,uVar2,ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW);
+                (requestList,requestListSize,ASSET_STREAMING_REQUEST_NEXT_EQUIPPED_VIEW);
     }
   }
   return;
@@ -1565,37 +1571,38 @@ void __cdecl G_CharacterStreaming_ClearNextEquippedModels(uint param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __cdecl G_CharacterStreaming_SetNextSpectateViewModels(uint param_1,uint *param_2,uint param_3)
+uint __cdecl
+G_CharacterStreaming_SetNextSpectateViewModels(uint clientNum,uint *modelIndices,uint modelCount)
 
 {
   bool bVar1;
+  uint requestListSize;
+  AssetStreamingRequestItem *requestList;
   uint uVar2;
-  AssetStreamingRequestItem *pAVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  ulonglong uVar6;
+  ulonglong uVar3;
+  ulonglong uVar4;
   
-  uVar5 = (ulonglong)param_3;
-  if ((uint)level.maxclients <= param_1) {
+  uVar3 = (ulonglong)modelCount;
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x299,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( level.maxclients )",
                        "clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  if (param_2 == (uint *)0x0) {
+  if (modelIndices == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x29a,ASSERT_TYPE_ASSERT,"( ( modelIndices != nullptr ) )",
                        "%s\n\t( modelIndices ) = %p");
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
-  if ((!bVar1) || (bVar1 = G_CharacterStreaming_IsClientActive(param_1), !bVar1)) {
+  if ((!bVar1) || (bVar1 = G_CharacterStreaming_IsClientActive(clientNum), !bVar1)) {
     return 0;
   }
-  pAVar3 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-  uVar2 = G_CharacterStreaming_GetMaxViewRequests(param_1);
-  if (0x14 < uVar2) {
+  requestList = G_CharacterStreaming_GetViewHandsRequests(clientNum)->requestItems;
+  requestListSize = G_CharacterStreaming_GetMaxViewRequests(clientNum);
+  if (0x14 < requestListSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x2a6,ASSERT_TYPE_ASSERT,
@@ -1604,25 +1611,25 @@ uint __cdecl G_CharacterStreaming_SetNextSpectateViewModels(uint param_1,uint *p
                        "maxViewRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                       );
   }
-  if (param_3 < 0x15) {
+  if (modelCount < 0x15) {
     BG_AssetStreaming_RemoveRequestsFromSource
-              (pAVar3,uVar2,ASSET_STREAMING_REQUEST_NEXT_SPECTATE_VIEW);
-    uVar4 = 0;
-    uVar6 = uVar5;
-    if (param_3 != 0) {
+              (requestList,requestListSize,ASSET_STREAMING_REQUEST_NEXT_SPECTATE_VIEW);
+    uVar2 = 0;
+    uVar4 = uVar3;
+    if (modelCount != 0) {
       do {
         bVar1 = BG_AssetStreaming_AddAssetRequest
-                          (pAVar3,uVar2,*param_2,ASSET_STREAMING_REQUEST_NEXT_SPECTATE_VIEW,
-                           level.framenum);
+                          (requestList,requestListSize,*modelIndices,
+                           ASSET_STREAMING_REQUEST_NEXT_SPECTATE_VIEW,level.framenum);
         if (!bVar1) {
-          uVar5 = (ulonglong)((int)uVar5 - 1);
+          uVar3 = (ulonglong)((int)uVar3 - 1);
         }
-        uVar4 = (uint)uVar5;
-        param_2 = param_2 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        uVar2 = (uint)uVar3;
+        modelIndices = modelIndices + 1;
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    return uVar4;
+    return uVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp",
@@ -1661,14 +1668,14 @@ uint __cdecl G_CharacterStreaming_SetNextSpectateViewModels(uint param_1,uint *p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_ClearNextSpectateViewModels(uint param_1)
+void __cdecl G_CharacterStreaming_ClearNextSpectateViewModels(uint clientNum)
 
 {
   bool bVar1;
-  uint uVar2;
-  AssetStreamingRequestItem *pAVar3;
+  uint requestListSize;
+  AssetStreamingRequestItem *requestList;
   
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,700,ASSERT_TYPE_ASSERT,
@@ -1677,11 +1684,11 @@ void __cdecl G_CharacterStreaming_ClearNextSpectateViewModels(uint param_1)
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      pAVar3 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-      uVar2 = G_CharacterStreaming_GetMaxViewRequests(param_1);
-      if (0x14 < uVar2) {
+      requestList = G_CharacterStreaming_GetViewHandsRequests(clientNum)->requestItems;
+      requestListSize = G_CharacterStreaming_GetMaxViewRequests(clientNum);
+      if (0x14 < requestListSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                            ,0x2c6,ASSERT_TYPE_ASSERT,
@@ -1691,7 +1698,7 @@ void __cdecl G_CharacterStreaming_ClearNextSpectateViewModels(uint param_1)
                           );
       }
       BG_AssetStreaming_RemoveRequestsFromSource
-                (pAVar3,uVar2,ASSET_STREAMING_REQUEST_NEXT_SPECTATE_VIEW);
+                (requestList,requestListSize,ASSET_STREAMING_REQUEST_NEXT_SPECTATE_VIEW);
     }
   }
   return;
@@ -1731,7 +1738,7 @@ void __cdecl G_CharacterStreaming_ClearNextSpectateViewModels(uint param_1)
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 bool __cdecl
-G_CharacterStreaming_HasCustomizationWorldModelsLoaded(uint param_1,clientState_t *param_2)
+G_CharacterStreaming_HasCustomizationWorldModelsLoaded(uint clientNum,clientState_t *cs)
 
 {
   bool bVar1;
@@ -1743,24 +1750,24 @@ G_CharacterStreaming_HasCustomizationWorldModelsLoaded(uint param_1,clientState_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x2d3,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( level.maxclients )",
                        "clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  if (param_2 != (clientState_t *)0x0) {
+  if (cs != (clientState_t *)0x0) {
     bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
-    if ((bVar1) && (bVar1 = G_CharacterStreaming_IsClientActive(param_1), bVar1)) {
-      uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,&param_2->customization);
+    if ((bVar1) && (bVar1 = G_CharacterStreaming_IsClientActive(clientNum), bVar1)) {
+      uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_BODY,&cs->customization);
       Com_StreamSyncEntry_SetSingleModelIndex(&local_98,(uint)uVar2,STREAM_SYNC_CLIENT_TYPE_BODY);
-      uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_HEAD,&param_2->customization);
+      uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_HEAD,&cs->customization);
       Com_StreamSyncEntry_SetSingleModelIndex
                 (&local_58,(uint)uVar2,STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL);
-      iVar3 = SV_StreamSync_ClientHasBodyModelLoaded(param_1,&local_98);
+      iVar3 = SV_StreamSync_ClientHasBodyModelLoaded(clientNum,&local_98);
       if ((iVar3 != 0) &&
-         (iVar3 = SV_StreamSync_ClientHasHeadModelLoaded(param_1,&local_58), iVar3 != 0)) {
+         (iVar3 = SV_StreamSync_ClientHasHeadModelLoaded(clientNum,&local_58), iVar3 != 0)) {
         return true;
       }
     }
@@ -1804,8 +1811,7 @@ G_CharacterStreaming_HasCustomizationWorldModelsLoaded(uint param_1,clientState_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-bool __cdecl
-G_CharacterStreaming_HasCustomizationViewModelsLoaded(uint param_1,clientState_t *param_2)
+bool __cdecl G_CharacterStreaming_HasCustomizationViewModelsLoaded(uint clientNum,clientState_t *cs)
 
 {
   bool bVar1;
@@ -1816,26 +1822,26 @@ G_CharacterStreaming_HasCustomizationViewModelsLoaded(uint param_1,clientState_t
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  if ((uint)level.maxclients <= param_1) {
+  if ((uint)level.maxclients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x2ed,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( level.maxclients )",
                        "clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  if (param_2 == (clientState_t *)0x0) {
+  if (cs == (clientState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x2ee,ASSERT_TYPE_ASSERT,"( cs )","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
-    bVar1 = G_CharacterStreaming_IsClientActive(param_1);
+    bVar1 = G_CharacterStreaming_IsClientActive(clientNum);
     if (bVar1) {
-      uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_VIEWHANDS,&param_2->customization);
+      uVar2 = BG_Customization_GetModelIndex(CUSTOMIZATION_TYPE_VIEWHANDS,&cs->customization);
       Com_StreamSyncEntry_SetSingleModelIndex
                 (&local_58,(uint)uVar2,STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
-      iVar3 = SV_StreamSync_ClientHasViewModelLoaded(param_1,&local_58,1);
+      iVar3 = SV_StreamSync_ClientHasViewModelLoaded(clientNum,&local_58,1);
       if (iVar3 != 0) goto LAB_140d815c6;
     }
     bVar1 = false;
@@ -1854,24 +1860,24 @@ LAB_140d815c6:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_LoadClientViewHandModels(uint param_1)
+void __cdecl G_CharacterStreaming_LoadClientViewHandModels(uint clientIndex)
 
 {
   ushort uVar1;
   uint uVar2;
   ComStreamSyncEntryType CVar3;
   AssetStreamingRequestSource AVar4;
-  AssetStreamingRequestItem *pAVar5;
-  longlong lVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  AssetStreamingRequestItem *requestItem;
+  longlong lVar5;
+  uint uVar6;
+  ulonglong uVar7;
   undefined1 auStackY_5c8 [32];
   AssetStreamingRequestSource local_538 [20];
   ComStreamSyncEntry local_4e8 [20];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_5c8;
-  if (199 < param_1) {
+  if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,
@@ -1880,14 +1886,14 @@ void __cdecl G_CharacterStreaming_LoadClientViewHandModels(uint param_1)
                        "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientStreamingRequests[param_1].isActive == false) {
+  if (s_clientStreamingRequests[clientIndex].isActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x308,ASSERT_TYPE_ASSERT,
                        "( G_CharacterStreaming_IsClientActive( clientIndex ) )","%s");
   }
-  pAVar5 = G_CharacterStreaming_GetViewHandsRequests(param_1)->requestItems;
-  uVar2 = G_CharacterStreaming_GetMaxViewRequests(param_1);
+  requestItem = G_CharacterStreaming_GetViewHandsRequests(clientIndex)->requestItems;
+  uVar2 = G_CharacterStreaming_GetMaxViewRequests(clientIndex);
   if (0x14 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1897,11 +1903,11 @@ void __cdecl G_CharacterStreaming_LoadClientViewHandModels(uint param_1)
                        "maxViewRequestCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                       );
   }
-  uVar8 = 0;
+  uVar7 = 0;
   if (uVar2 != 0) {
     do {
-      uVar7 = pAVar5->assetIndex;
-      lVar6 = uVar8 * 0x3c;
+      uVar6 = requestItem->assetIndex;
+      lVar5 = uVar7 * 0x3c;
       CVar3 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
       if (CVar3 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
@@ -1910,18 +1916,18 @@ void __cdecl G_CharacterStreaming_LoadClientViewHandModels(uint param_1)
                            "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::SINGLEMODEL)"
                            ,"%s");
       }
-      *(undefined8 *)(local_4e8 + uVar8) = 0;
-      *(undefined8 *)((longlong)local_4e8 + lVar6 + 8) = 0;
-      *(undefined8 *)((longlong)local_4e8 + lVar6 + 0x10) = 0;
-      *(undefined8 *)((longlong)local_4e8 + lVar6 + 0x18) = 0;
-      *(undefined8 *)((longlong)local_4e8 + lVar6 + 0x20) = 0;
-      *(undefined8 *)((longlong)local_4e8 + lVar6 + 0x28) = 0;
-      *(undefined8 *)((longlong)local_4e8 + lVar6 + 0x30) = 0;
-      *(undefined4 *)((longlong)local_4e8 + lVar6 + 0x38) = 0;
-      uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar7);
-      local_4e8[uVar8].singleModelIndex = uVar1;
-      AVar4 = BG_AssetStreaming_GetRequestSource(pAVar5);
-      local_538[uVar8] = AVar4;
+      *(undefined8 *)(local_4e8 + uVar7) = 0;
+      *(undefined8 *)((longlong)local_4e8 + lVar5 + 8) = 0;
+      *(undefined8 *)((longlong)local_4e8 + lVar5 + 0x10) = 0;
+      *(undefined8 *)((longlong)local_4e8 + lVar5 + 0x18) = 0;
+      *(undefined8 *)((longlong)local_4e8 + lVar5 + 0x20) = 0;
+      *(undefined8 *)((longlong)local_4e8 + lVar5 + 0x28) = 0;
+      *(undefined8 *)((longlong)local_4e8 + lVar5 + 0x30) = 0;
+      *(undefined4 *)((longlong)local_4e8 + lVar5 + 0x38) = 0;
+      uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
+      local_4e8[uVar7].singleModelIndex = uVar1;
+      AVar4 = BG_AssetStreaming_GetRequestSource(requestItem);
+      local_538[uVar7] = AVar4;
       if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < AVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
@@ -1930,12 +1936,12 @@ void __cdecl G_CharacterStreaming_LoadClientViewHandModels(uint param_1)
                            "sources[requestCount] not in [0, STREAM_SYNC_MAX_SOURCE]\n\t%u not in [0, %u]"
                           );
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-      pAVar5 = pAVar5 + 1;
-    } while (uVar7 < uVar2);
-    if (uVar7 != 0) {
-      SV_StreamSync_ClientAddViewModelLoad(param_1,local_4e8,local_538,uVar7);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+      requestItem = requestItem + 1;
+    } while (uVar6 < uVar2);
+    if (uVar6 != 0) {
+      SV_StreamSync_ClientAddViewModelLoad(clientIndex,local_4e8,local_538,uVar6);
     }
   }
   return;
@@ -2595,7 +2601,7 @@ void __cdecl G_CharacterStreaming_LoadCharacters(void)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint clientIndex;
   
   bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
   if (bVar1) {
@@ -2607,10 +2613,10 @@ void __cdecl G_CharacterStreaming_LoadCharacters(void)
                          "( 1 ) <= ( level.maxclients ) && ( level.maxclients ) <= ( 200 )",
                          "level.maxclients not in [1, MAX_CLIENTS_MP]\n\t%i not in [%i, %i]");
     }
-    uVar2 = 0;
+    clientIndex = 0;
     if (level.maxclients != 0) {
       do {
-        if (199 < uVar2) {
+        if (199 < clientIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                              ,0x4a,ASSERT_TYPE_ASSERT,
@@ -2619,11 +2625,11 @@ void __cdecl G_CharacterStreaming_LoadCharacters(void)
                              "clientIndex doesn\'t index ARRAY_COUNT( s_clientStreamingRequests )\n\t%i not in [0, %i)"
                             );
         }
-        if (s_clientStreamingRequests[uVar2].isActive != false) {
-          G_CharacterStreaming_LoadClientViewHandModels(uVar2);
+        if (s_clientStreamingRequests[clientIndex].isActive != false) {
+          G_CharacterStreaming_LoadClientViewHandModels(clientIndex);
         }
-        uVar2 = uVar2 + 1;
-      } while (uVar2 < (uint)level.maxclients);
+        clientIndex = clientIndex + 1;
+      } while (clientIndex < (uint)level.maxclients);
     }
   }
   return;
@@ -2661,21 +2667,21 @@ void __cdecl G_CharacterStreaming_LoadCharacters(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_WriteMigrationState(MemoryFile *param_1)
+void __cdecl G_CharacterStreaming_WriteMigrationState(MemoryFile *memFile)
 
 {
   uint uVar1;
   ulonglong uVar3;
   ulonglong uVar2;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x3ef,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   Com_Printf(0xf,"G_CharacterStreaming: Host migration save.\n");
-  MemFile_WriteData(param_1,0x48440,s_clientStreamingRequests);
-  MemFile_WriteData(param_1,0x60,s_corpseStreamingRequests);
+  MemFile_WriteData(memFile,0x48440,s_clientStreamingRequests);
+  MemFile_WriteData(memFile,0x60,s_corpseStreamingRequests);
   G_CharacterStreaming_PrintWorldRequests(STREAM_SYNC_WORLD_TYPE_BODY);
   Com_Printf(0x10,"*****************************\n");
   Com_Printf(0x10,"******* Stream Type %d ******\n");
@@ -2763,21 +2769,21 @@ void __cdecl G_CharacterStreaming_WriteMigrationState(MemoryFile *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CharacterStreaming_ReadMigrationState(MemoryFile *param_1)
+void __cdecl G_CharacterStreaming_ReadMigrationState(MemoryFile *memFile)
 
 {
   uint uVar1;
   ulonglong uVar3;
   ulonglong uVar2;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_character_streaming_mp.cpp"
                        ,0x3fe,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   Com_Printf(0xf,"G_CharacterStreaming: Host migration load.\n");
-  MemFile_ReadData(param_1,0x48440,s_clientStreamingRequests);
-  MemFile_ReadData(param_1,0x60,s_corpseStreamingRequests);
+  MemFile_ReadData(memFile,0x48440,s_clientStreamingRequests);
+  MemFile_ReadData(memFile,0x60,s_corpseStreamingRequests);
   G_CharacterStreaming_PrintWorldRequests(STREAM_SYNC_WORLD_TYPE_BODY);
   Com_Printf(0x10,"*****************************\n");
   Com_Printf(0x10,"******* Stream Type %d ******\n");

@@ -7,18 +7,18 @@
 
 void __cdecl
 silk_find_pitch_lags_FLP
-          (silk_encoder_state_FLP *param_1,silk_encoder_control_FLP *param_2,float *param_3,
-          float *param_4,int param_5)
+          (silk_encoder_state_FLP *psEnc,silk_encoder_control_FLP *psEncCtrl,float *res,float *x,
+          int arch)
 
 {
-  float *pfVar1;
-  int iVar2;
-  undefined1 auVar3 [16];
+  float *px;
+  int iVar1;
+  undefined1 auVar2 [16];
+  int iVar3;
   int iVar4;
-  int iVar5;
-  int iVar6;
-  float *pfVar7;
-  undefined1 auVar8 [64];
+  int length;
+  float *s;
+  undefined1 auVar5 [64];
   undefined1 auStackY_778 [32];
   float local_718 [20];
   float local_6c8 [16];
@@ -28,52 +28,49 @@ silk_find_pitch_lags_FLP
   undefined1 extraout_var [60];
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_778;
-  iVar4 = (param_1->sCmn).ltp_mem_length;
-  iVar2 = (param_1->sCmn).la_pitch;
-  iVar6 = (param_1->sCmn).frame_length + iVar4 + iVar2;
-  pfVar7 = param_4 + -(longlong)iVar4;
-  pfVar1 = pfVar7 + ((longlong)iVar6 - (longlong)(param_1->sCmn).pitch_LPC_win_length);
-  silk_apply_sine_window_FLP(local_648,pfVar1,1,iVar2);
-  iVar4 = (param_1->sCmn).la_pitch;
-  memcpy(local_648 + iVar4,pfVar1 + iVar4,
-         (longlong)((param_1->sCmn).pitch_LPC_win_length + iVar4 * -2) << 2);
-  iVar2 = (param_1->sCmn).la_pitch;
-  iVar5 = (param_1->sCmn).pitch_LPC_win_length + iVar2 * -2;
-  silk_apply_sine_window_FLP(local_648 + iVar4 + iVar5,pfVar1 + iVar4 + iVar5,2,iVar2);
+  iVar3 = (psEnc->sCmn).ltp_mem_length;
+  iVar1 = (psEnc->sCmn).la_pitch;
+  length = (psEnc->sCmn).frame_length + iVar3 + iVar1;
+  s = x + -(longlong)iVar3;
+  px = s + ((longlong)length - (longlong)(psEnc->sCmn).pitch_LPC_win_length);
+  silk_apply_sine_window_FLP(local_648,px,1,iVar1);
+  iVar3 = (psEnc->sCmn).la_pitch;
+  memcpy(local_648 + iVar3,px + iVar3,
+         (longlong)((psEnc->sCmn).pitch_LPC_win_length + iVar3 * -2) << 2);
+  iVar1 = (psEnc->sCmn).la_pitch;
+  iVar4 = (psEnc->sCmn).pitch_LPC_win_length + iVar1 * -2;
+  silk_apply_sine_window_FLP(local_648 + iVar3 + iVar4,px + iVar3 + iVar4,2,iVar1);
   silk_autocorrelation_FLP
-            (local_718,local_648,(param_1->sCmn).pitch_LPC_win_length,
-             (param_1->sCmn).pitchEstimationLPCOrder + 1);
+            (local_718,local_648,(psEnc->sCmn).pitch_LPC_win_length,
+             (psEnc->sCmn).pitchEstimationLPCOrder + 1);
   local_718[0] = local_718[0] + local_718[0] * 0.001 + 1.0;
-  auVar8._0_4_ = silk_schur_FLP(local_688,local_718,(param_1->sCmn).pitchEstimationLPCOrder);
-  auVar8._4_60_ = extraout_var;
-  auVar3 = vmaxss_avx(auVar8._0_16_,ZEXT416(0x3f800000));
-  param_2->predGain = local_718[0] / auVar3._0_4_;
-  silk_k2a_FLP(local_6c8,local_688,(param_1->sCmn).pitchEstimationLPCOrder);
-  silk_bwexpander_FLP(local_6c8,(param_1->sCmn).pitchEstimationLPCOrder,0.99);
-  silk_LPC_analysis_filter_FLP
-            (param_3,local_6c8,pfVar7,iVar6,(param_1->sCmn).pitchEstimationLPCOrder);
-  if (((param_1->sCmn).indices.signalType == '\0') || ((param_1->sCmn).first_frame_after_reset != 0)
-     ) {
-    param_2->pitchL[0] = 0;
-    param_2->pitchL[1] = 0;
-    param_2->pitchL[2] = 0;
-    param_2->pitchL[3] = 0;
-    (param_1->sCmn).indices.lagIndex = 0;
-    (param_1->sCmn).indices.contourIndex = '\0';
-    param_1->LTPCorr = 0.0;
+  auVar5._0_4_ = silk_schur_FLP(local_688,local_718,(psEnc->sCmn).pitchEstimationLPCOrder);
+  auVar5._4_60_ = extraout_var;
+  auVar2 = vmaxss_avx(auVar5._0_16_,ZEXT416(0x3f800000));
+  psEncCtrl->predGain = local_718[0] / auVar2._0_4_;
+  silk_k2a_FLP(local_6c8,local_688,(psEnc->sCmn).pitchEstimationLPCOrder);
+  silk_bwexpander_FLP(local_6c8,(psEnc->sCmn).pitchEstimationLPCOrder,0.99);
+  silk_LPC_analysis_filter_FLP(res,local_6c8,s,length,(psEnc->sCmn).pitchEstimationLPCOrder);
+  if (((psEnc->sCmn).indices.signalType == '\0') || ((psEnc->sCmn).first_frame_after_reset != 0)) {
+    psEncCtrl->pitchL[0] = 0;
+    psEncCtrl->pitchL[1] = 0;
+    psEncCtrl->pitchL[2] = 0;
+    psEncCtrl->pitchL[3] = 0;
+    (psEnc->sCmn).indices.lagIndex = 0;
+    (psEnc->sCmn).indices.contourIndex = '\0';
+    psEnc->LTPCorr = 0.0;
   }
   else {
-    iVar4 = silk_pitch_analysis_core_FLP
-                      (param_3,param_2->pitchL,&(param_1->sCmn).indices.lagIndex,
-                       &(param_1->sCmn).indices.contourIndex,&param_1->LTPCorr,
-                       (param_1->sCmn).prevLag,
-                       (float)(param_1->sCmn).pitchEstimationThreshold_Q16 * 1.5258789e-05,
-                       (((0.6 - (float)(param_1->sCmn).pitchEstimationLPCOrder * 0.004) -
-                        (float)(param_1->sCmn).speech_activity_Q8 * 0.000390625) -
-                       (float)(int)((param_1->sCmn).prevSignalType >> 1) * 0.15) -
-                       (float)(param_1->sCmn).input_tilt_Q15 * 3.0517579e-06,(param_1->sCmn).fs_kHz,
-                       (param_1->sCmn).pitchEstimationComplexity,(param_1->sCmn).nb_subfr,param_5);
-    (param_1->sCmn).indices.signalType = (iVar4 == 0) + '\x01';
+    iVar3 = silk_pitch_analysis_core_FLP
+                      (res,psEncCtrl->pitchL,&(psEnc->sCmn).indices.lagIndex,
+                       &(psEnc->sCmn).indices.contourIndex,&psEnc->LTPCorr,(psEnc->sCmn).prevLag,
+                       (float)(psEnc->sCmn).pitchEstimationThreshold_Q16 * 1.5258789e-05,
+                       (((0.6 - (float)(psEnc->sCmn).pitchEstimationLPCOrder * 0.004) -
+                        (float)(psEnc->sCmn).speech_activity_Q8 * 0.000390625) -
+                       (float)(int)((psEnc->sCmn).prevSignalType >> 1) * 0.15) -
+                       (float)(psEnc->sCmn).input_tilt_Q15 * 3.0517579e-06,(psEnc->sCmn).fs_kHz,
+                       (psEnc->sCmn).pitchEstimationComplexity,(psEnc->sCmn).nb_subfr,arch);
+    (psEnc->sCmn).indices.signalType = (iVar3 == 0) + '\x01';
   }
   return;
 }

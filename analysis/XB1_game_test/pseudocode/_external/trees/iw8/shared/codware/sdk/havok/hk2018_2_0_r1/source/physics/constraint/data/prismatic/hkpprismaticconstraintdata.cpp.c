@@ -66,13 +66,14 @@ hkpPrismaticConstraintData::hkpPrismaticConstraintData(hkpPrismaticConstraintDat
 // 143092AE0  allowRotationAroundAxis  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/prismatic/hkpprismaticconstraintdata.cpp:52)
 
 void __thiscall
-hkpPrismaticConstraintData::allowRotationAroundAxis(hkpPrismaticConstraintData *this,bool param_1)
+hkpPrismaticConstraintData::allowRotationAroundAxis
+          (hkpPrismaticConstraintData *this,bool allowRotation)
 
 {
-  (this->m_atoms).m_ang.m_constrainedAxes[0] = param_1;
-  (this->m_atoms).m_ang.m_constrainedAxes[1] = param_1 + '\x01';
-  (this->m_atoms).m_ang.m_constrainedAxes[2] = !param_1 * '\x02';
-  (this->m_atoms).m_ang.m_numConstrainedAxes = !param_1 + '\x02';
+  (this->m_atoms).m_ang.m_constrainedAxes[0] = allowRotation;
+  (this->m_atoms).m_ang.m_constrainedAxes[1] = allowRotation + '\x01';
+  (this->m_atoms).m_ang.m_constrainedAxes[2] = !allowRotation * '\x02';
+  (this->m_atoms).m_ang.m_numConstrainedAxes = !allowRotation + '\x02';
   return;
 }
 
@@ -112,8 +113,8 @@ hkpPrismaticConstraintData::~hkpPrismaticConstraintData(hkpPrismaticConstraintDa
 
 void __thiscall
 hkpPrismaticConstraintData::setInWorldSpace
-          (hkpPrismaticConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4)
+          (hkpPrismaticConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkVector4f *pivot,hkVector4f *axis)
 
 {
   undefined1 auVar1 [16];
@@ -134,8 +135,8 @@ hkpPrismaticConstraintData::setInWorldSpace
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   
-  auVar1 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x20;
-  auVar4 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20;
+  auVar4 = *(undefined1 (*) [16])(axis->m_quad).m128_f32;
   auVar3 = vdpps_avx(auVar4,auVar4,0x7f);
   auVar14 = vrsqrtps_avx(auVar3);
   auVar15._0_12_ = ZEXT812(0);
@@ -187,7 +188,7 @@ hkpPrismaticConstraintData::setInWorldSpace
   auVar5._8_4_ = fVar10 * auVar4._8_4_ * fVar10;
   auVar5._12_4_ = fVar11 * auVar4._12_4_ * fVar11;
   auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar5);
-  auVar4 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x10;
+  auVar4 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10;
   auVar16._0_4_ =
        (float)(~auVar3._0_4_ & (uint)(auVar14._0_4_ * fVar6 * (float)0x3f000000)) * auVar2._0_4_;
   auVar16._4_4_ =
@@ -197,7 +198,7 @@ hkpPrismaticConstraintData::setInWorldSpace
   auVar16._12_4_ =
        (float)(~auVar3._12_4_ & (uint)(auVar14._12_4_ * fVar11 * (float)0x3f000000)) * auVar2._12_4_
   ;
-  auVar2 = *(undefined1 (*) [16])&param_1->m_rotation;
+  auVar2 = *(undefined1 (*) [16])&bodyATransform->m_rotation;
   auVar3 = vshufps_avx(auVar16,auVar16,0xc9);
   auVar13._0_4_ = auVar3._0_4_ * auVar17._0_4_;
   auVar13._4_4_ = auVar3._4_4_ * auVar17._4_4_;
@@ -225,9 +226,9 @@ hkpPrismaticConstraintData::setInWorldSpace
   auVar1 = vdpps_avx(auVar1,auVar7,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar4 | auVar2 | auVar1;
-  auVar1 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x10;
-  auVar4 = *(undefined1 (*) [16])&param_2->m_rotation;
-  auVar2 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x20;
+  auVar1 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10;
+  auVar4 = *(undefined1 (*) [16])&bodyBTransform->m_rotation;
+  auVar2 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20;
   auVar3 = vdpps_avx(auVar1,auVar17,0x72);
   auVar14 = vdpps_avx(auVar4,auVar17,0x71);
   auVar5 = vdpps_avx(auVar2,auVar17,0x74);
@@ -244,9 +245,9 @@ hkpPrismaticConstraintData::setInWorldSpace
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
        auVar1 | auVar4 | auVar2;
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_atoms).m_transforms.m_transformA.m_translation,bodyATransform,pivot);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformB.m_translation,param_2,param_3);
+            (&(this->m_atoms).m_transforms.m_transformB.m_translation,bodyBTransform,pivot);
   return;
 }
 
@@ -258,8 +259,8 @@ hkpPrismaticConstraintData::setInWorldSpace
 
 void __thiscall
 hkpPrismaticConstraintData::setInBodySpace
-          (hkpPrismaticConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hkpPrismaticConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,hkVector4f *axisA,
+          hkVector4f *axisB,hkVector4f *axisAPerp,hkVector4f *axisBPerp)
 
 {
   undefined1 auVar1 [16];
@@ -280,15 +281,15 @@ hkpPrismaticConstraintData::setInBodySpace
   undefined1 auVar13 [16];
   undefined1 auVar17 [16];
   
-  uVar2 = (param_1->m_quad).m128_u64[1];
+  uVar2 = (pivotA->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pivotA->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-  uVar2 = (param_2->m_quad).m128_u64[1];
+  uVar2 = (pivotB->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_quad).m128_u64[0];
+       (pivotB->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -312,7 +313,7 @@ hkpPrismaticConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar8._8_4_ * fVar15 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar8._12_4_ * fVar16 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_5->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisAPerp->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -349,7 +350,7 @@ hkpPrismaticConstraintData::setInBodySpace
   auVar1 = vsubps_avx(auVar9,auVar5);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -371,7 +372,7 @@ hkpPrismaticConstraintData::setInBodySpace
        (float)(~auVar5._8_4_ & (uint)(auVar8._8_4_ * fVar15 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0xc =
        (float)(~auVar5._12_4_ & (uint)(auVar8._12_4_ * fVar16 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_6->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisBPerp->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 = auVar1;
   auVar8 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar8);
@@ -415,19 +416,19 @@ hkpPrismaticConstraintData::setInBodySpace
 // 143093330  setMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/prismatic/hkpprismaticconstraintdata.cpp:131)
 
 void __thiscall
-hkpPrismaticConstraintData::setMotor(hkpPrismaticConstraintData *this,hkpConstraintMotor *param_1)
+hkpPrismaticConstraintData::setMotor(hkpPrismaticConstraintData *this,hkpConstraintMotor *motor)
 
 {
   hkpConstraintMotor *this_00;
   
-  if (param_1 != (hkpConstraintMotor *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (motor != (hkpConstraintMotor *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)motor);
   }
   this_00 = (this->m_atoms).m_motor.m_motor;
   if (this_00 != (hkpConstraintMotor *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_atoms).m_motor.m_motor = param_1;
+  (this->m_atoms).m_motor.m_motor = motor;
   return;
 }
 
@@ -436,10 +437,10 @@ hkpPrismaticConstraintData::setMotor(hkpPrismaticConstraintData *this,hkpConstra
 
 void __thiscall
 hkpPrismaticConstraintData::getConstraintInfo
-          (hkpPrismaticConstraintData *this,ConstraintInfo *param_1)
+          (hkpPrismaticConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x110,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x110,infoOut);
   return;
 }
 
@@ -448,11 +449,11 @@ hkpPrismaticConstraintData::getConstraintInfo
 
 void __thiscall
 hkpPrismaticConstraintData::getRuntimeInfo
-          (hkpPrismaticConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpPrismaticConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 10;
-  param_2->m_sizeOfExternalRuntime = 0x58;
+  infoOut->m_numSolverResults = 10;
+  infoOut->m_sizeOfExternalRuntime = 0x58;
   return;
 }
 
@@ -493,16 +494,16 @@ int __thiscall hkpPrismaticConstraintData::getType(hkpPrismaticConstraintData *t
 
 void __thiscall
 hkpPrismaticConstraintData::setMotorEnabled
-          (hkpPrismaticConstraintData *this,hkpConstraintRuntime *param_1,hkBool param_2)
+          (hkpPrismaticConstraintData *this,hkpConstraintRuntime *runtimeIn,hkBool isEnabled)
 
 {
-  (this->m_atoms).m_motor.m_isEnabled.m_bool = param_2.m_bool;
-  (this->m_atoms).m_friction.m_isEnabled = param_2.m_bool == '\0';
-  if (param_1 != (hkpConstraintRuntime *)0x0) {
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)(param_1 + 8) = 0;
-    *(undefined8 *)(param_1 + 0x10) = 0;
-    *(undefined8 *)(param_1 + 0x18) = 0;
+  (this->m_atoms).m_motor.m_isEnabled.m_bool = isEnabled.m_bool;
+  (this->m_atoms).m_friction.m_isEnabled = isEnabled.m_bool == '\0';
+  if (runtimeIn != (hkpConstraintRuntime *)0x0) {
+    *(undefined8 *)runtimeIn = 0;
+    *(undefined8 *)(runtimeIn + 8) = 0;
+    *(undefined8 *)(runtimeIn + 0x10) = 0;
+    *(undefined8 *)(runtimeIn + 0x18) = 0;
   }
   return;
 }
@@ -515,8 +516,8 @@ hkpPrismaticConstraintData::setMotorEnabled
 
 void __thiscall
 hkpPrismaticConstraintData::getAppliedLinearImpulse
-          (hkpPrismaticConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpPrismaticConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   float fVar1;
@@ -536,38 +537,38 @@ hkpPrismaticConstraintData::getAppliedLinearImpulse
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   hkMatrix3Impl<float>::setMul
-            ((hkMatrix3Impl<float> *)local_48,(hkMatrix3Impl<float> *)param_1,
+            ((hkMatrix3Impl<float> *)local_48,(hkMatrix3Impl<float> *)worldFromBodyA,
              (hkMatrix3Impl<float> *)&(this->m_atoms).m_transforms.m_transformA);
   bVar3 = (this->m_atoms).m_ang.m_numConstrainedAxes;
-  fVar1 = *(float *)(param_3 + (ulonglong)(bVar3 + 4) * 8);
+  fVar1 = *(float *)(runtimeIn + (ulonglong)(bVar3 + 4) * 8);
   uVar6 = (ulonglong)(this->m_atoms).m_lin0.m_axisIndex;
   fVar4 = *(float *)(local_48 + uVar6 * 0x10);
   fVar5 = *(float *)(local_48 + uVar6 * 0x10 + 4);
   fVar9 = afStack_40[uVar6 * 4];
   fVar10 = afStack_40[uVar6 * 4 + 1];
-  (param_4->m_quad).m128_f32[0] = fVar1 * fVar4;
-  (param_4->m_quad).m128_f32[1] = fVar1 * fVar5;
-  (param_4->m_quad).m128_f32[2] = fVar1 * fVar9;
-  (param_4->m_quad).m128_f32[3] = fVar1 * fVar10;
-  fVar2 = *(float *)(param_3 + (ulonglong)(bVar3 + 5) * 8);
+  (impulseOut->m_quad).m128_f32[0] = fVar1 * fVar4;
+  (impulseOut->m_quad).m128_f32[1] = fVar1 * fVar5;
+  (impulseOut->m_quad).m128_f32[2] = fVar1 * fVar9;
+  (impulseOut->m_quad).m128_f32[3] = fVar1 * fVar10;
+  fVar2 = *(float *)(runtimeIn + (ulonglong)(bVar3 + 5) * 8);
   uVar6 = (ulonglong)(this->m_atoms).m_lin1.m_axisIndex;
   fVar7 = fVar2 * *(float *)(local_48 + uVar6 * 0x10) + fVar1 * fVar4;
   fVar8 = fVar2 * *(float *)(local_48 + uVar6 * 0x10 + 4) + fVar1 * fVar5;
   fVar9 = fVar2 * afStack_40[uVar6 * 4] + fVar1 * fVar9;
   fVar10 = fVar2 * afStack_40[uVar6 * 4 + 1] + fVar1 * fVar10;
-  (param_4->m_quad).m128_f32[0] = fVar7;
-  (param_4->m_quad).m128_f32[1] = fVar8;
-  (param_4->m_quad).m128_f32[2] = fVar9;
-  (param_4->m_quad).m128_f32[3] = fVar10;
-  fVar1 = *(float *)(param_3 + (ulonglong)(bVar3 + 6) * 8);
+  (impulseOut->m_quad).m128_f32[0] = fVar7;
+  (impulseOut->m_quad).m128_f32[1] = fVar8;
+  (impulseOut->m_quad).m128_f32[2] = fVar9;
+  (impulseOut->m_quad).m128_f32[3] = fVar10;
+  fVar1 = *(float *)(runtimeIn + (ulonglong)(bVar3 + 6) * 8);
   uVar6 = (ulonglong)(this->m_atoms).m_linLimit.m_axisIndex;
   fVar2 = *(float *)(local_48 + uVar6 * 0x10 + 4);
   fVar4 = afStack_40[uVar6 * 4];
   fVar5 = afStack_40[uVar6 * 4 + 1];
-  (param_4->m_quad).m128_f32[0] = fVar1 * *(float *)(local_48 + uVar6 * 0x10) + fVar7;
-  (param_4->m_quad).m128_f32[1] = fVar1 * fVar2 + fVar8;
-  (param_4->m_quad).m128_f32[2] = fVar1 * fVar4 + fVar9;
-  (param_4->m_quad).m128_f32[3] = fVar1 * fVar5 + fVar10;
+  (impulseOut->m_quad).m128_f32[0] = fVar1 * *(float *)(local_48 + uVar6 * 0x10) + fVar7;
+  (impulseOut->m_quad).m128_f32[1] = fVar1 * fVar2 + fVar8;
+  (impulseOut->m_quad).m128_f32[2] = fVar1 * fVar4 + fVar9;
+  (impulseOut->m_quad).m128_f32[3] = fVar1 * fVar5 + fVar10;
   return;
 }
 
@@ -576,7 +577,8 @@ hkpPrismaticConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpPrismaticConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpPrismaticConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpPrismaticConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   byte bVar1;
@@ -586,31 +588,31 @@ hkpPrismaticConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar2);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar2);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar2);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar2);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar2);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)(param_1 + 0x20),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)(runtime + 0x20),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_friction,(hkpSolverResults *)(param_1 + 0x10),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_friction,(hkpSolverResults *)(runtime + 0x10),
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_motor,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_motor,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   bVar1 = (this->m_atoms).m_ang.m_numConstrainedAxes;
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
             ((hkpConstraintAtom *)&(this->m_atoms).m_lin0,
-             (hkpSolverResults *)(param_1 + (ulonglong)(bVar1 + 4) * 8),param_2,local_res10,
+             (hkpSolverResults *)(runtime + (ulonglong)(bVar1 + 4) * 8),impulseOut,local_res10,
              local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
             ((hkpConstraintAtom *)&(this->m_atoms).m_lin1,
-             (hkpSolverResults *)(param_1 + (ulonglong)(bVar1 + 5) * 8),param_2,local_res10,
+             (hkpSolverResults *)(runtime + (ulonglong)(bVar1 + 5) * 8),impulseOut,local_res10,
              local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
             ((hkpConstraintAtom *)&(this->m_atoms).m_linLimit,
-             (hkpSolverResults *)(param_1 + (ulonglong)(bVar1 + 6) * 8),param_2,local_res10,
+             (hkpSolverResults *)(runtime + (ulonglong)(bVar1 + 6) * 8),impulseOut,local_res10,
              local_res8);
   return;
 }

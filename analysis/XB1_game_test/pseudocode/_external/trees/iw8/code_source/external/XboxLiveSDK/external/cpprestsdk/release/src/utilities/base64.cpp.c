@@ -442,7 +442,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 _Reallocate_grow_by<<lambda_25953b27f3c43b57ba59f021c7f225c5>,wchar_t>
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          ulong64 param_1,<lambda_25953b27f3c43b57ba59f021c7f225c5> param_2,wchar_t param_3)
+          ulong64 _Size_increase,<lambda_25953b27f3c43b57ba59f021c7f225c5> _Fn,wchar_t <_Args_0>)
 
 {
   longlong lVar1;
@@ -452,16 +452,16 @@ _Reallocate_grow_by<<lambda_25953b27f3c43b57ba59f021c7f225c5>,wchar_t>
   ulonglong uVar4;
   ulonglong uVar5;
   ulonglong uVar6;
-  void *pvVar7;
+  void *ptr;
   void *_Dst;
   
   lVar1 = *(longlong *)&this->field_0x10;
-  if (0x7ffffffffffffffeU - lVar1 < param_1) {
+  if (0x7ffffffffffffffeU - lVar1 < _Size_increase) {
                     /* WARNING: Subroutine does not return */
     _Xlen();
   }
   uVar2 = *(ulonglong *)&this->field_0x18;
-  uVar4 = lVar1 + param_1 | 7;
+  uVar4 = lVar1 + _Size_increase | 7;
   uVar6 = 0x7ffffffffffffffe;
   if (((uVar4 < 0x7fffffffffffffff) && (uVar2 <= 0x7ffffffffffffffe - (uVar2 >> 1))) &&
      (uVar5 = (uVar2 >> 1) + uVar2, uVar6 = uVar4, uVar4 < uVar5)) {
@@ -486,30 +486,30 @@ _Reallocate_grow_by<<lambda_25953b27f3c43b57ba59f021c7f225c5>,wchar_t>
     *(void **)((longlong)_Dst - 8) = pvVar3;
   }
   _Size = lVar1 * 2;
-  *(ulong64 *)&this->field_0x10 = lVar1 + param_1;
+  *(ulong64 *)&this->field_0x10 = lVar1 + _Size_increase;
   *(ulonglong *)&this->field_0x18 = uVar6;
   if (uVar2 < 8) {
     memcpy(_Dst,this,_Size);
-    *(wchar_t *)(_Size + (longlong)_Dst) = param_3;
+    *(wchar_t *)(_Size + (longlong)_Dst) = <_Args_0>;
     *(undefined2 *)(_Size + 2 + (longlong)_Dst) = 0;
   }
   else {
     pvVar3 = *(void **)this;
     memcpy(_Dst,pvVar3,_Size);
     uVar6 = uVar2 * 2 + 2;
-    *(wchar_t *)(_Size + (longlong)_Dst) = param_3;
+    *(wchar_t *)(_Size + (longlong)_Dst) = <_Args_0>;
     *(undefined2 *)(_Size + 2 + (longlong)_Dst) = 0;
-    pvVar7 = pvVar3;
+    ptr = pvVar3;
     if (0xfff < uVar6) {
-      pvVar7 = *(void **)((longlong)pvVar3 + -8);
+      ptr = *(void **)((longlong)pvVar3 + -8);
       uVar6 = uVar2 * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar7))) {
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
 LAB_143a1df9b:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar6);
+    ::operator_delete(ptr,uVar6);
   }
   *(void **)this = _Dst;
   return this;

@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140D4CDB0  GWeaponMap  (game/g_weapon_map.cpp:33)
 
-GWeaponMap * __thiscall GWeaponMap::GWeaponMap(GWeaponMap *this,WeaponMapEntry *param_1)
+GWeaponMap * __thiscall GWeaponMap::GWeaponMap(GWeaponMap *this,WeaponMapEntry *mapEntries)
 
 {
   long *plVar1;
@@ -26,12 +26,12 @@ GWeaponMap * __thiscall GWeaponMap::GWeaponMap(GWeaponMap *this,WeaponMapEntry *
   this->_padding_ = (longlong)&_vftable_;
   this->m_activeCount = 0;
   this->m_activeHighWatermark = 0;
-  if (param_1 == (WeaponMapEntry *)0x0) {
+  if (mapEntries == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(mapEntries != nullptr)","%s");
   }
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)mapEntries;
   memset(this->m_refCount,0,0x7fe);
   this->m_processingWorkers = false;
   plVar1 = this->m_workerRefCount;
@@ -60,7 +60,7 @@ void __thiscall GWeaponMap::~GWeaponMap(GWeaponMap *this)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 // global ms_instance 14ad9e640 HighGlobal GWeaponMap * (8)
 
-void __cdecl GWeaponMap::AllocateMemory(HunkUser *param_1)
+void __cdecl GWeaponMap::AllocateMemory(HunkUser *hunkUser)
 
 {
   GWeaponMap *_Dst;
@@ -68,7 +68,7 @@ void __cdecl GWeaponMap::AllocateMemory(HunkUser *param_1)
   long *plVar2;
   longlong lVar3;
   
-  _Dst = Mem_HunkUser_AllocInternal(param_1,0x1818,8,"GWeaponMap::AllocateMemory");
+  _Dst = Mem_HunkUser_AllocInternal(hunkUser,0x1818,8,"GWeaponMap::AllocateMemory");
   memset(_Dst,0,0x1818);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -76,7 +76,7 @@ void __cdecl GWeaponMap::AllocateMemory(HunkUser *param_1)
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
   pvVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)BgWeaponMap::ms_runtimeSize * 0x3e,8,
+                     (hunkUser,(ulonglong)BgWeaponMap::ms_runtimeSize * 0x3e,8,
                       "GWeaponMap::AllocateMemory");
   _Dst->_padding_ = 0;
   _Dst->_padding_ = (longlong)&_vftable_;
@@ -183,29 +183,28 @@ GWeaponMap * __cdecl GWeaponMap::GetInstance(void)
 
 // 140D4E870  CopyWeapon  (game/g_weapon_map.cpp:122)
 
-void __thiscall
-GWeaponMap::CopyWeapon(GWeaponMap *this,BgWeaponHandle *param_1,BgWeaponHandle *param_2)
+void __thiscall GWeaponMap::CopyWeapon(GWeaponMap *this,BgWeaponHandle *dest,BgWeaponHandle *src)
 
 {
   ushort uVar1;
-  ushort uVar2;
+  ushort handleEntryIndex;
   
-  if (param_1 == (BgWeaponHandle *)0x0) {
+  if (dest == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"( dest )","%s");
   }
-  if (param_2 == (BgWeaponHandle *)0x0) {
+  if (src == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"( src )","%s");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1->m_mapEntryId);
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2->m_mapEntryId);
-  if (uVar1 != uVar2) {
-    ReleaseHandle(this,param_1);
-    if (uVar2 != 0) {
-      AddReference(this,uVar2,param_1);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(dest->m_mapEntryId);
+  handleEntryIndex = truncate_cast<unsigned_short,unsigned_int>(src->m_mapEntryId);
+  if (uVar1 != handleEntryIndex) {
+    ReleaseHandle(this,dest);
+    if (handleEntryIndex != 0) {
+      AddReference(this,handleEntryIndex,dest);
     }
   }
   return;
@@ -214,31 +213,31 @@ GWeaponMap::CopyWeapon(GWeaponMap *this,BgWeaponHandle *param_1,BgWeaponHandle *
 
 // 140D50240  SetWeapon  (game/g_weapon_map.cpp:143)
 
-void __thiscall GWeaponMap::SetWeapon(GWeaponMap *this,BgWeaponHandle *param_1,Weapon *param_2)
+void __thiscall GWeaponMap::SetWeapon(GWeaponMap *this,BgWeaponHandle *handle,Weapon *r_weapon)
 
 {
   bool bVar1;
   int iVar2;
   Weapon *_Buf1;
   
-  if (param_1 == (BgWeaponHandle *)0x0) {
+  if (handle == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"( handle )","%s");
   }
-  bVar1 = BG_ValidateWeapon(param_2);
+  bVar1 = BG_ValidateWeapon(r_weapon);
   if (bVar1) {
-    if (param_1->m_mapEntryId != 0) {
-      _Buf1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)param_1->m_mapEntryId);
-      iVar2 = memcmp(_Buf1,param_2,0x3c);
+    if (handle->m_mapEntryId != 0) {
+      _Buf1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)handle->m_mapEntryId);
+      iVar2 = memcmp(_Buf1,r_weapon,0x3c);
       if (iVar2 == 0) {
         return;
       }
-      ReleaseHandle(this,param_1);
+      ReleaseHandle(this,handle);
     }
-    iVar2 = memcmp(param_2,&NULL_WEAPON,0x3c);
+    iVar2 = memcmp(r_weapon,&NULL_WEAPON,0x3c);
     if (iVar2 != 0) {
-      AcquireHandle(this,param_2,param_1);
+      AcquireHandle(this,r_weapon,handle);
     }
     return;
   }
@@ -250,15 +249,15 @@ void __thiscall GWeaponMap::SetWeapon(GWeaponMap *this,BgWeaponHandle *param_1,W
 
 // 140D4E5B0  ClearWeapon  (game/g_weapon_map.cpp:173)
 
-void __thiscall GWeaponMap::ClearWeapon(GWeaponMap *this,BgWeaponHandle *param_1)
+void __thiscall GWeaponMap::ClearWeapon(GWeaponMap *this,BgWeaponHandle *handle)
 
 {
-  if (param_1 == (BgWeaponHandle *)0x0) {
+  if (handle == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"( handle )","%s");
   }
-  ReleaseHandle(this,param_1);
+  ReleaseHandle(this,handle);
   return;
 }
 
@@ -267,7 +266,7 @@ void __thiscall GWeaponMap::ClearWeapon(GWeaponMap *this,BgWeaponHandle *param_1
 // global ms_runtimeSizeInitialized 148bd2ca2 HighGlobal bool (1)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 
-void __thiscall GWeaponMap::AssignEntry(GWeaponMap *this,ushort param_1,Weapon *param_2)
+void __thiscall GWeaponMap::AssignEntry(GWeaponMap *this,ushort entryIndex,Weapon *r_weapon)
 
 {
   undefined8 *puVar1;
@@ -286,7 +285,7 @@ void __thiscall GWeaponMap::AssignEntry(GWeaponMap *this,ushort param_1,Weapon *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)param_1);
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)entryIndex);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -305,20 +304,20 @@ void __thiscall GWeaponMap::AssignEntry(GWeaponMap *this,ushort param_1,Weapon *
                        "%s\n\tAdding new weapon entry: found an available entry but the index for that entry is already active (%d)"
                       );
   }
-  uVar2 = *(undefined8 *)(param_2->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(param_2->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(param_2->weaponAttachments + 10);
-  puVar1 = (undefined8 *)((ulonglong)param_1 * 0x3e + 2 + this->_padding_);
-  *puVar1 = *(undefined8 *)param_2;
+  uVar2 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  puVar1 = (undefined8 *)((ulonglong)entryIndex * 0x3e + 2 + this->_padding_);
+  *puVar1 = *(undefined8 *)r_weapon;
   puVar1[1] = uVar2;
   puVar1[2] = uVar3;
   puVar1[3] = uVar4;
-  uVar2 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-  puVar1[4] = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
+  uVar2 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  puVar1[4] = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
   puVar1[5] = uVar2;
-  puVar1[6] = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  *(undefined4 *)(puVar1 + 7) = *(undefined4 *)&param_2->weaponCamo;
-  *(ushort *)((ulonglong)param_1 * 0x3e + this->_padding_) = param_1;
+  puVar1[6] = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  *(undefined4 *)(puVar1 + 7) = *(undefined4 *)&r_weapon->weaponCamo;
+  *(ushort *)((ulonglong)entryIndex * 0x3e + this->_padding_) = entryIndex;
   if (this->m_activeCount == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0xbe,
@@ -334,7 +333,7 @@ void __thiscall GWeaponMap::AssignEntry(GWeaponMap *this,ushort param_1,Weapon *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)param_1);
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)entryIndex);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -359,7 +358,7 @@ void __thiscall GWeaponMap::AssignEntry(GWeaponMap *this,ushort param_1,Weapon *
 // global ms_runtimeSizeInitialized 148bd2ca2 HighGlobal bool (1)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 
-void __thiscall GWeaponMap::ClearEntry(GWeaponMap *this,ushort param_1)
+void __thiscall GWeaponMap::ClearEntry(GWeaponMap *this,ushort entryIndex)
 
 {
   longlong lVar1;
@@ -376,7 +375,7 @@ void __thiscall GWeaponMap::ClearEntry(GWeaponMap *this,ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)param_1);
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)entryIndex);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -394,7 +393,7 @@ void __thiscall GWeaponMap::ClearEntry(GWeaponMap *this,ushort param_1)
                        ASSERT_TYPE_ASSERT,"(IsEntryValid( entryIndex ))",
                        "%s\n\tRemoving a weapon entry: entry index is invalid (%d)");
   }
-  lVar3 = (ulonglong)param_1 * 0x3e;
+  lVar3 = (ulonglong)entryIndex * 0x3e;
   *(undefined2 *)(lVar3 + this->_padding_) = 0;
   lVar1 = this->_padding_;
   *(undefined8 *)(lVar3 + 2 + lVar1) = 0;
@@ -417,7 +416,7 @@ void __thiscall GWeaponMap::ClearEntry(GWeaponMap *this,ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)param_1);
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)entryIndex);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -467,7 +466,7 @@ void __thiscall BgWeaponMap::ClearEntries(BgWeaponMap *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWeaponHandle *param_2)
+void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *r_weapon,BgWeaponHandle *handle)
 
 {
   long *plVar1;
@@ -479,13 +478,13 @@ void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWea
   ushort uVar7;
   ulonglong uVar8;
   longlong lVar9;
-  ushort uVar10;
+  ushort entryIndex;
   undefined1 auStackY_2a8 [32];
   char local_248 [512];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  if (param_2 == (BgWeaponHandle *)0x0) {
+  if (handle == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"( handle )","%s");
@@ -495,12 +494,12 @@ void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWea
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"( m_entries != nullptr )","%s");
   }
-  if (param_1->weaponIdx == 0) {
+  if (r_weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( r_weapon ) )","%s");
   }
-  uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_2->m_mapEntryId);
+  uVar4 = truncate_cast<unsigned_short,unsigned_int>(handle->m_mapEntryId);
   if (uVar4 == 0) {
     bVar2 = this->m_processingWorkers;
     bVar3 = Sys_IsMainThread();
@@ -512,7 +511,7 @@ void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWea
       ;
     }
     uVar4 = BgWeaponMap::ms_runtimeSize;
-    uVar10 = 0;
+    entryIndex = 0;
     if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -543,8 +542,8 @@ void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWea
         lVar9 = this->_padding_;
         if (*(ushort *)((ulonglong)uVar5 * 0x3e + lVar9) == uVar5) {
           uVar8 = (ulonglong)uVar7;
-          iVar6 = memcmp(param_1,(void *)(uVar8 * 0x3e + 2 + lVar9),0x3c);
-          uVar5 = uVar10;
+          iVar6 = memcmp(r_weapon,(void *)(uVar8 * 0x3e + 2 + lVar9),0x3c);
+          uVar5 = entryIndex;
           if (iVar6 == 0) {
             if (this->m_refCount[uVar8] == 0) {
                     /* WARNING: Subroutine does not return */
@@ -576,28 +575,28 @@ void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWea
                                    ,"%s");
               }
             }
-            BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,param_2,(uint)uVar7);
+            BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,handle,(uint)uVar7);
             return;
           }
         }
         else {
           uVar5 = uVar7;
-          if (uVar10 != 0) {
-            uVar5 = uVar10;
+          if (entryIndex != 0) {
+            uVar5 = entryIndex;
           }
         }
-        uVar10 = uVar5;
+        entryIndex = uVar5;
         uVar7 = uVar7 + 1;
       } while (uVar7 < uVar4);
     }
-    if ((bVar2 == false) && (uVar10 != 0)) {
-      AssignEntry(this,uVar10,param_1);
-      this->m_refCount[uVar10] = this->m_refCount[uVar10] + 1;
-      BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,param_2,(uint)uVar10);
+    if ((bVar2 == false) && (entryIndex != 0)) {
+      AssignEntry(this,entryIndex,r_weapon);
+      this->m_refCount[entryIndex] = this->m_refCount[entryIndex] + 1;
+      BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,handle,(uint)entryIndex);
       return;
     }
     BgWeaponMap::PrintMap((BgWeaponMap *)this);
-    BG_GetWeaponName(param_1,local_248,0x200);
+    BG_GetWeaponName(r_weapon,local_248,0x200);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"","Unable to acquire handle for weapon %s. OnWorker=%i.")
@@ -616,18 +615,18 @@ void __thiscall GWeaponMap::AcquireHandle(GWeaponMap *this,Weapon *param_1,BgWea
 // global ms_runtimeSizeInitialized 148bd2ca2 HighGlobal bool (1)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 
-void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param_1)
+void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *handle)
 
 {
   long *plVar1;
   ushort *puVar2;
   int iVar3;
   bool bVar4;
+  ushort entryIndex;
   ushort uVar5;
-  ushort uVar6;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
-  if (param_1 == (BgWeaponHandle *)0x0) {
+  if (handle == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"( handle )","%s");
@@ -637,8 +636,8 @@ void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"( m_entries != nullptr )","%s");
   }
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_1->m_mapEntryId);
-  if (uVar5 == 0) {
+  entryIndex = truncate_cast<unsigned_short,unsigned_int>(handle->m_mapEntryId);
+  if (entryIndex == 0) {
     return;
   }
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
@@ -646,15 +645,15 @@ void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if (BgWeaponMap::ms_runtimeSize <= uVar5) {
+  if (BgWeaponMap::ms_runtimeSize <= entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"(handleEntryIndex < BgWeaponMap::GetRuntimeSize())",
                        "%s\n\tInvalid handle passed to GWeaponMap::ReleaseHandle. Handle does not index the map."
                       );
   }
-  uVar7 = (ulonglong)uVar5;
-  if (this->m_refCount[uVar7] == 0) {
+  uVar6 = (ulonglong)entryIndex;
+  if (this->m_refCount[uVar6] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(m_refCount[handleEntryIndex] != 0)",
@@ -666,26 +665,26 @@ void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar6 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar5);
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)entryIndex);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if (BgWeaponMap::ms_runtimeSize <= uVar6) {
+  if (BgWeaponMap::ms_runtimeSize <= uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(mapEntryIndex < BgWeaponMap::GetRuntimeSize())",
                        "%s\n\tHandle supplied to BgWeaponMap::GetWeapon does not index the map.");
   }
-  if (*(ushort *)((ulonglong)uVar6 * 0x3e + this->_padding_) != uVar6) {
+  if (*(ushort *)((ulonglong)uVar5 * 0x3e + this->_padding_) != uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"(IsEntryValid( handleEntryIndex ))",
                        "%s\n\tInvalid handle passed to GWeaponMap::ReleaseHandle. Handle indexes the map but was not found in the map."
                       );
   }
-  if (*(short *)(uVar7 * 0x3e + 2 + this->_padding_) == 0) {
+  if (*(short *)(uVar6 * 0x3e + 2 + this->_padding_) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( m_entries[handleEntryIndex].weapon ))"
@@ -696,10 +695,10 @@ void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param
   bVar4 = Sys_IsMainThread();
   if ((bVar4) || (bVar4 = Sys_IsServerThread(), bVar4)) {
     if (this->m_processingWorkers == false) {
-      puVar2 = this->m_refCount + uVar7;
+      puVar2 = this->m_refCount + uVar6;
       *puVar2 = *puVar2 - 1;
       if (*puVar2 == 0) {
-        ClearEntry(this,uVar5);
+        ClearEntry(this,entryIndex);
       }
       goto LAB_140d4fca7;
     }
@@ -711,7 +710,7 @@ void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param
                        "( Sys_IsMainThread() || Sys_IsServerThread() || m_processingWorkers )","%s")
     ;
   }
-  plVar1 = this->m_workerRefCount + uVar7;
+  plVar1 = this->m_workerRefCount + uVar6;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x2c,
@@ -730,7 +729,7 @@ void __thiscall GWeaponMap::ReleaseHandle(GWeaponMap *this,BgWeaponHandle *param
                        "%s");
   }
 LAB_140d4fca7:
-  BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,param_1,0);
+  BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,handle,0);
   return;
 }
 
@@ -739,7 +738,8 @@ LAB_140d4fca7:
 // global ms_runtimeSizeInitialized 148bd2ca2 HighGlobal bool (1)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 
-void __thiscall GWeaponMap::AddReference(GWeaponMap *this,ushort param_1,BgWeaponHandle *param_2)
+void __thiscall
+GWeaponMap::AddReference(GWeaponMap *this,ushort handleEntryIndex,BgWeaponHandle *outHandle)
 
 {
   long *plVar1;
@@ -747,13 +747,13 @@ void __thiscall GWeaponMap::AddReference(GWeaponMap *this,ushort param_1,BgWeapo
   int iVar3;
   ulonglong uVar4;
   
-  if (param_1 == 0) {
+  if (handleEntryIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"( handleEntryIndex != BgWeaponHandle::INVALID_HANDLE )",
                        "%s");
   }
-  if (param_2 == (BgWeaponHandle *)0x0) {
+  if (outHandle == (BgWeaponHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"( outHandle )","%s");
@@ -768,14 +768,14 @@ void __thiscall GWeaponMap::AddReference(GWeaponMap *this,ushort param_1,BgWeapo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if (BgWeaponMap::ms_runtimeSize <= param_1) {
+  if (BgWeaponMap::ms_runtimeSize <= handleEntryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"(handleEntryIndex < BgWeaponMap::GetRuntimeSize())",
                        "%s\n\tTrying to acquire a reference to an existing weapon handle that is out of bounds."
                       );
   }
-  uVar4 = (ulonglong)param_1;
+  uVar4 = (ulonglong)handleEntryIndex;
   if (this->m_refCount[uVar4] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x16c,
@@ -783,7 +783,7 @@ void __thiscall GWeaponMap::AddReference(GWeaponMap *this,ushort param_1,BgWeapo
                        "%s\n\tTrying to acquire a reference to an existing weapon handle but that handle has no existing references"
                       );
   }
-  if (*(ushort *)(this->_padding_ + uVar4 * 0x3e) != param_1) {
+  if (*(ushort *)(this->_padding_ + uVar4 * 0x3e) != handleEntryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,
@@ -838,7 +838,7 @@ LAB_140d4d742:
                        "%s");
   }
 LAB_140d4d7ce:
-  BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,param_2,(uint)param_1);
+  BgWeaponMap::SetMapIndexForHandle((BgWeaponMap *)this,outHandle,(uint)handleEntryIndex);
   return;
 }
 
@@ -903,9 +903,9 @@ void __thiscall GWeaponMap::EndWorkerProcessing(GWeaponMap *this)
   ushort uVar2;
   bool bVar3;
   ushort uVar4;
-  uint uVar5;
-  ushort *puVar6;
-  long *plVar7;
+  uint val;
+  ushort *puVar5;
+  long *plVar6;
   
   bVar3 = Sys_IsMainThread();
   if ((!bVar3) && (bVar3 = Sys_IsServerThread(), !bVar3)) {
@@ -924,26 +924,26 @@ void __thiscall GWeaponMap::EndWorkerProcessing(GWeaponMap *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  uVar5 = 1;
+  val = 1;
   if (1 < BgWeaponMap::ms_runtimeSize) {
-    puVar6 = this->m_refCount;
-    plVar7 = this->m_workerRefCount;
+    puVar5 = this->m_refCount;
+    plVar6 = this->m_workerRefCount;
     do {
-      plVar7 = plVar7 + 1;
-      puVar6 = puVar6 + 1;
-      uVar1 = *plVar7;
+      plVar6 = plVar6 + 1;
+      puVar5 = puVar5 + 1;
+      uVar1 = *plVar6;
       if (((int)uVar1 < 0) || (0xffff < uVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *puVar6 = (ushort)uVar1;
+      *puVar5 = (ushort)uVar1;
       if (this->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                            ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
       }
-      uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
+      uVar4 = truncate_cast<unsigned_short,unsigned_int>(val);
       if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -956,11 +956,11 @@ void __thiscall GWeaponMap::EndWorkerProcessing(GWeaponMap *this)
                            "%s\n\tHandle supplied to BgWeaponMap::GetWeapon does not index the map."
                           );
       }
-      if ((*(ushort *)((ulonglong)uVar4 * 0x3e + this->_padding_) == uVar4) && (*puVar6 == 0)) {
-        ClearEntry(this,(ushort)uVar5);
+      if ((*(ushort *)((ulonglong)uVar4 * 0x3e + this->_padding_) == uVar4) && (*puVar5 == 0)) {
+        ClearEntry(this,(ushort)val);
       }
-      uVar4 = (ushort)uVar5 + 1;
-      uVar5 = (uint)uVar4;
+      uVar4 = (ushort)val + 1;
+      val = (uint)uVar4;
     } while (uVar4 < uVar2);
   }
   ValidateReferences(this);
@@ -977,15 +977,15 @@ void __thiscall GWeaponMap::EndWorkerProcessing(GWeaponMap *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *param_1)
+void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *memFile)
 
 {
   longlong lVar1;
   ushort uVar2;
   ushort uVar3;
-  uint uVar4;
-  ushort *puVar5;
-  longlong lVar6;
+  uint val;
+  ushort *puVar4;
+  longlong lVar5;
   undefined1 auStackY_288 [32];
   ushort local_258 [8];
   char local_248 [512];
@@ -993,7 +993,7 @@ void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *param_1)
   
   uVar2 = BgWeaponMap::ms_runtimeSize;
   local_48 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -1009,18 +1009,18 @@ void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"( !m_processingWorkers )","%s");
   }
   if (BgWeaponMap::ms_runtimeSizeInitialized) {
-    uVar4 = 1;
+    val = 1;
     if (1 < BgWeaponMap::ms_runtimeSize) {
-      puVar5 = this->m_refCount;
-      lVar6 = 0x3e;
+      puVar4 = this->m_refCount;
+      lVar5 = 0x3e;
       do {
-        puVar5 = puVar5 + 1;
+        puVar4 = puVar4 + 1;
         if (this->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                              ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
         }
-        uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
+        uVar3 = truncate_cast<unsigned_short,unsigned_int>(val);
         if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -1035,18 +1035,18 @@ void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *param_1)
         }
         lVar1 = this->_padding_;
         if (*(ushort *)((ulonglong)uVar3 * 0x3e + lVar1) == uVar3) {
-          if (*(short *)(lVar6 + 2 + lVar1) == 0) {
+          if (*(short *)(lVar5 + 2 + lVar1) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x1c9,
                                ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( entry->weapon ))",
                                "%s\n\tTrying to serialize a referenced weapon but the weapon entry is not valid."
                               );
           }
-          local_258[0] = *(ushort *)(lVar6 + lVar1);
-          MemFile_WriteData(param_1,2,local_258);
-          local_258[0] = *puVar5;
-          MemFile_WriteData(param_1,2,local_258);
-          BG_GetWeaponName((Weapon *)((ushort *)(lVar6 + lVar1) + 1),local_248,0x200);
+          local_258[0] = *(ushort *)(lVar5 + lVar1);
+          MemFile_WriteData(memFile,2,local_258);
+          local_258[0] = *puVar4;
+          MemFile_WriteData(memFile,2,local_258);
+          BG_GetWeaponName((Weapon *)((ushort *)(lVar5 + lVar1) + 1),local_248,0x200);
           if (local_248[0] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x1d0,
@@ -1058,15 +1058,15 @@ void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x4f,
                                ASSERT_TYPE_ASSERT,"(ms_weaponNameSize != 0)","%s");
           }
-          G_SaveField_WriteCStyleString(local_248,GSave::ms_weaponNameSize,param_1);
+          G_SaveField_WriteCStyleString(local_248,GSave::ms_weaponNameSize,memFile);
         }
-        uVar3 = (short)uVar4 + 1;
-        uVar4 = (uint)uVar3;
-        lVar6 = lVar6 + 0x3e;
+        uVar3 = (short)val + 1;
+        val = (uint)uVar3;
+        lVar5 = lVar5 + 0x3e;
       } while (uVar3 < uVar2);
     }
     local_258[0] = uVar2;
-    MemFile_WriteData(param_1,2,local_258);
+    MemFile_WriteData(memFile,2,local_258);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1083,7 +1083,7 @@ void __thiscall GWeaponMap::SaveWeapons(GWeaponMap *this,MemoryFile *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *param_1)
+void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *memFile)
 
 {
   undefined8 uVar1;
@@ -1109,7 +1109,7 @@ void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -1133,7 +1133,7 @@ void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  MemFile_ReadData(param_1,2,local_298);
+  MemFile_ReadData(memFile,2,local_298);
   uVar8 = local_298[0];
   while( true ) {
     if (uVar12 <= uVar8) {
@@ -1142,10 +1142,10 @@ void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *param_1)
     }
     puVar15 = (ushort *)((ulonglong)uVar8 * 0x3e + this->_padding_);
     local_298[0] = uVar8;
-    MemFile_ReadData(param_1,2,local_294);
+    MemFile_ReadData(memFile,2,local_294);
     uVar13 = local_294[0];
     if (GSave::ms_weaponNameSize == 0) break;
-    G_SaveField_ReadCStyleString(local_248,GSave::ms_weaponNameSize,param_1);
+    G_SaveField_ReadCStyleString(local_248,GSave::ms_weaponNameSize,memFile);
     if (local_248[0] == '\0') {
       Com_Printf(0x10,
                  "Encountered an empty weapon string when reading weapon map. Only valid weapons should have been written to the save file."
@@ -1177,7 +1177,7 @@ void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *param_1)
     *(undefined4 *)(puVar15 + 0x1d) = uVar2;
     this->m_refCount[uVar8] = uVar13;
     this->m_activeCount = this->m_activeCount + 1;
-    MemFile_ReadData(param_1,2,local_298);
+    MemFile_ReadData(memFile,2,local_298);
     uVar8 = local_298[0];
   }
                     /* WARNING: Subroutine does not return */
@@ -1191,7 +1191,8 @@ void __thiscall GWeaponMap::LoadWeapons(GWeaponMap *this,MemoryFile *param_1)
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 
 bool __thiscall
-GWeaponMap::TryGetWeaponEntry(GWeaponMap *this,ushort param_1,WeaponMapEntry *param_2)
+GWeaponMap::TryGetWeaponEntry
+          (GWeaponMap *this,ushort mapEntryIndex,WeaponMapEntry *outWeaponMapEntry)
 
 {
   undefined8 *puVar1;
@@ -1204,47 +1205,47 @@ GWeaponMap::TryGetWeaponEntry(GWeaponMap *this,ushort param_1,WeaponMapEntry *pa
   bool bVar8;
   longlong lVar9;
   
-  if (param_1 != 0) {
+  if (mapEntryIndex != 0) {
     if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    if ((int)(uint)param_1 <= (int)(BgWeaponMap::ms_runtimeSize - 1)) {
-      if (param_2 == (WeaponMapEntry *)0x0) {
+    if ((int)(uint)mapEntryIndex <= (int)(BgWeaponMap::ms_runtimeSize - 1)) {
+      if (outWeaponMapEntry == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x209,
                            ASSERT_TYPE_ASSERT,"( outWeaponMapEntry )","%s");
       }
       if (this->_padding_ != 0) {
-        bVar8 = BgWeaponMap::IsEntryValid((BgWeaponMap *)this,(uint)param_1);
+        bVar8 = BgWeaponMap::IsEntryValid((BgWeaponMap *)this,(uint)mapEntryIndex);
         if (bVar8) {
-          lVar9 = (ulonglong)param_1 * 0x3e;
+          lVar9 = (ulonglong)mapEntryIndex * 0x3e;
           lVar3 = this->_padding_;
           puVar1 = (undefined8 *)(lVar9 + 2 + lVar3);
           uVar4 = *puVar1;
           uVar5 = puVar1[1];
           uVar6 = puVar1[2];
           uVar7 = puVar1[3];
-          (param_2->weapon).weaponIdx = (short)uVar4;
-          (param_2->weapon).stickerIndices[0] = (short)((ulonglong)uVar4 >> 0x10);
-          (param_2->weapon).stickerIndices[1] = (short)((ulonglong)uVar4 >> 0x20);
-          (param_2->weapon).stickerIndices[2] = (short)((ulonglong)uVar4 >> 0x30);
-          *(undefined8 *)((param_2->weapon).stickerIndices + 3) = uVar5;
-          *(undefined8 *)((param_2->weapon).weaponAttachments + 2) = uVar6;
-          *(undefined8 *)((param_2->weapon).weaponAttachments + 10) = uVar7;
+          (outWeaponMapEntry->weapon).weaponIdx = (short)uVar4;
+          (outWeaponMapEntry->weapon).stickerIndices[0] = (short)((ulonglong)uVar4 >> 0x10);
+          (outWeaponMapEntry->weapon).stickerIndices[1] = (short)((ulonglong)uVar4 >> 0x20);
+          (outWeaponMapEntry->weapon).stickerIndices[2] = (short)((ulonglong)uVar4 >> 0x30);
+          *(undefined8 *)((outWeaponMapEntry->weapon).stickerIndices + 3) = uVar5;
+          *(undefined8 *)((outWeaponMapEntry->weapon).weaponAttachments + 2) = uVar6;
+          *(undefined8 *)((outWeaponMapEntry->weapon).weaponAttachments + 10) = uVar7;
           puVar1 = (undefined8 *)(lVar9 + 0x22 + lVar3);
           uVar4 = puVar1[1];
-          *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5) = *puVar1;
-          *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd) = uVar4;
-          *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15) =
+          *(undefined8 *)((outWeaponMapEntry->weapon).attachmentVariationIndices + 5) = *puVar1;
+          *(undefined8 *)((outWeaponMapEntry->weapon).attachmentVariationIndices + 0xd) = uVar4;
+          *(undefined8 *)((outWeaponMapEntry->weapon).attachmentVariationIndices + 0x15) =
                *(undefined8 *)(lVar9 + 0x32 + lVar3);
           uVar2 = *(undefined4 *)(lVar9 + 0x3a + lVar3);
-          (param_2->weapon).weaponCamo = (char)uVar2;
-          (param_2->weapon).weaponLootId = (char)((uint)uVar2 >> 8);
-          (param_2->weapon).scopeVariation = (char)((uint)uVar2 >> 0x10);
-          (param_2->weapon).visualAttachmentHighAddr = (char)((uint)uVar2 >> 0x18);
-          param_2->index = param_1;
+          (outWeaponMapEntry->weapon).weaponCamo = (char)uVar2;
+          (outWeaponMapEntry->weapon).weaponLootId = (char)((uint)uVar2 >> 8);
+          (outWeaponMapEntry->weapon).scopeVariation = (char)((uint)uVar2 >> 0x10);
+          (outWeaponMapEntry->weapon).visualAttachmentHighAddr = (char)((uint)uVar2 >> 0x18);
+          outWeaponMapEntry->index = mapEntryIndex;
         }
         return bVar8;
       }
@@ -1272,7 +1273,7 @@ GWeaponMap::TryGetWeaponEntry(GWeaponMap *this,ushort param_1,WeaponMapEntry *pa
 // global ms_runtimeSize 148bd2ca0 HighGlobal ushort (2)
 // global ms_runtimeSizeInitialized 148bd2ca2 HighGlobal bool (1)
 
-bool __thiscall GWeaponMap::Contains(GWeaponMap *this,Weapon *param_1)
+bool __thiscall GWeaponMap::Contains(GWeaponMap *this,Weapon *r_weapon)
 
 {
   ushort uVar1;
@@ -1316,7 +1317,7 @@ bool __thiscall GWeaponMap::Contains(GWeaponMap *this,Weapon *param_1)
       }
       lVar4 = this->_padding_;
       if ((*(ushort *)((ulonglong)uVar2 * 0x3e + lVar4) == uVar2) &&
-         (iVar3 = memcmp(param_1,(void *)(uVar5 * 0x3e + 2 + lVar4),0x3c), iVar3 == 0)) {
+         (iVar3 = memcmp(r_weapon,(void *)(uVar5 * 0x3e + 2 + lVar4),0x3c), iVar3 == 0)) {
         return true;
       }
       uVar2 = (short)uVar5 + 1;
@@ -1350,7 +1351,8 @@ bool __thiscall GWeaponMap::Contains(GWeaponMap *this,Weapon *param_1)
 
 void __thiscall
 GWeaponMap::CountEntityWeaponReference
-          (GWeaponMap *this,BgWeaponHandle param_1,gentity_s *param_2,char *param_3,ushort *param_4)
+          (GWeaponMap *this,BgWeaponHandle handle,gentity_s *entity,char *handleName,
+          ushort *references)
 
 {
   ushort uVar1;
@@ -1360,12 +1362,12 @@ GWeaponMap::CountEntityWeaponReference
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  if (param_2 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if ((param_2->r).isInUse == '\0') {
+  if ((entity->r).isInUse == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"( entity->r.isInUse )","%s");
@@ -1375,8 +1377,8 @@ GWeaponMap::CountEntityWeaponReference
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x233,
                        ASSERT_TYPE_ASSERT,"( m_entries != nullptr )","%s");
   }
-  if (param_1.m_mapEntryId != 0) {
-    uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1.m_mapEntryId);
+  if (handle.m_mapEntryId != 0) {
+    uVar1 = truncate_cast<unsigned_short,unsigned_int>(handle.m_mapEntryId);
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x23a,
@@ -1405,14 +1407,14 @@ GWeaponMap::CountEntityWeaponReference
     }
     uVar2 = (ulonglong)uVar1;
     BG_GetWeaponName((Weapon *)(uVar2 * 0x3e + 2 + this->_padding_),local_248,0x200);
-    if (param_4[uVar2] == 0) {
+    if (references[uVar2] == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x23e,
                          ASSERT_TYPE_ASSERT,"(references[mapEntryIndex] > 0)",
                          "%s\n\tToo many references found for weapon map entry %d, weapon %s. Last reference for entity %d, eType:%d, handle:%s"
                         );
     }
-    param_4[uVar2] = param_4[uVar2] - 1;
+    references[uVar2] = references[uVar2] - 1;
   }
   return;
 }
@@ -1438,109 +1440,108 @@ GWeaponMap::CountEntityWeaponReference
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GWeaponMap::ValidateEntityReferences(GWeaponMap *this,gentity_s *param_1,ushort *param_2)
+GWeaponMap::ValidateEntityReferences(GWeaponMap *this,gentity_s *entity,ushort *references)
 
 {
   bool bVar1;
   entityType_s eVar2;
-  BgWeaponHandle BVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  char *pcVar7;
-  EntityEvent *pEVar8;
+  BgWeaponHandle handle;
+  ulonglong uVar3;
+  uint uVar4;
+  char *handleName;
+  EntityEvent *pEVar6;
   undefined1 auStackY_a8 [32];
   char local_78 [64];
   ulonglong local_38;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if (param_2 != (ushort *)0x0) {
+  if (references != (ushort *)0x0) {
     CountEntityWeaponReference
-              (this,(BgWeaponHandle)(param_1->s).weaponHandle.m_mapEntryId,param_1,"weaponHandle",
-               param_2);
-    if ((param_1->client != (gclient_s *)0x0) || (param_1->agent != (gagent_s *)0x0)) {
+              (this,(BgWeaponHandle)(entity->s).weaponHandle.m_mapEntryId,entity,"weaponHandle",
+               references);
+    if ((entity->client != (gclient_s *)0x0) || (entity->agent != (gagent_s *)0x0)) {
       CountEntityWeaponReference
                 (this,(BgWeaponHandle)
-                      (param_1->s).staticState.player.offhandWeaponHandle.m_mapEntryId,param_1,
-                 "offhandWeaponHandle",param_2);
+                      (entity->s).staticState.player.offhandWeaponHandle.m_mapEntryId,entity,
+                 "offhandWeaponHandle",references);
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)
-                      (param_1->s).staticState.player.stowedWeaponHandle.m_mapEntryId,param_1,
-                 "stowedWeaponHandle",param_2);
+                (this,(BgWeaponHandle)(entity->s).staticState.player.stowedWeaponHandle.m_mapEntryId
+                 ,entity,"stowedWeaponHandle",references);
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)(param_1->s).lerp.u.player.executionWeaponHandle.m_mapEntryId,
-                 param_1,"executionWeaponHandle",param_2);
+                (this,(BgWeaponHandle)(entity->s).lerp.u.player.executionWeaponHandle.m_mapEntryId,
+                 entity,"executionWeaponHandle",references);
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)(param_1->s).lerp.u.player.accessoryWeaponHandle.m_mapEntryId,
-                 param_1,"accessoryWeaponHandle",param_2);
-      ValidatePlayerReferences(this,param_1,param_2);
-      if (param_1->client == (gclient_s *)0x0) {
-        if (param_1->agent == (gagent_s *)0x0) {
+                (this,(BgWeaponHandle)(entity->s).lerp.u.player.accessoryWeaponHandle.m_mapEntryId,
+                 entity,"accessoryWeaponHandle",references);
+      ValidatePlayerReferences(this,entity,references);
+      if (entity->client == (gclient_s *)0x0) {
+        if (entity->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x25e,
                              ASSERT_TYPE_ASSERT,"(entity->agent)","%s");
         }
         CountEntityWeaponReference
                   (this,(BgWeaponHandle)
-                        (param_1->agent->agentState).serverDobjHeldWeapon.m_mapEntryId,param_1,
-                   "agentState:serverDobjHeldWeapon",param_2);
-        pcVar7 = "agentState:serverDobjTurretWeapon";
-        BVar3.m_mapEntryId = (param_1->agent->agentState).serverDobjTurretWeapon.m_mapEntryId;
+                        (entity->agent->agentState).serverDobjHeldWeapon.m_mapEntryId,entity,
+                   "agentState:serverDobjHeldWeapon",references);
+        handleName = "agentState:serverDobjTurretWeapon";
+        handle.m_mapEntryId = (entity->agent->agentState).serverDobjTurretWeapon.m_mapEntryId;
       }
       else {
         CountEntityWeaponReference
-                  (this,(BgWeaponHandle)(param_1->client->sess).cs.serverDobjHeldWeapon.m_mapEntryId
-                   ,param_1,"clientState:serverDobjHeldWeapon",param_2);
-        pcVar7 = "clientState:serverDobjTurretWeapon";
-        BVar3.m_mapEntryId = (param_1->client->sess).cs.serverDobjTurretWeapon.m_mapEntryId;
+                  (this,(BgWeaponHandle)(entity->client->sess).cs.serverDobjHeldWeapon.m_mapEntryId,
+                   entity,"clientState:serverDobjHeldWeapon",references);
+        handleName = "clientState:serverDobjTurretWeapon";
+        handle.m_mapEntryId = (entity->client->sess).cs.serverDobjTurretWeapon.m_mapEntryId;
       }
-      CountEntityWeaponReference(this,BVar3,param_1,pcVar7,param_2);
+      CountEntityWeaponReference(this,handle,entity,handleName,references);
     }
-    eVar2 = (param_1->s).eType;
+    eVar2 = (entity->s).eType;
     if (eVar2 == ET_AGENT_CORPSE) {
       CountEntityWeaponReference
                 (this,(BgWeaponHandle)
-                      (param_1->s).staticState.player.offhandWeaponHandle.m_mapEntryId,param_1,
-                 "corpseStowedWeaponHandle",param_2);
-      eVar2 = (param_1->s).eType;
+                      (entity->s).staticState.player.offhandWeaponHandle.m_mapEntryId,entity,
+                 "corpseStowedWeaponHandle",references);
+      eVar2 = (entity->s).eType;
     }
     if ((0x1c < (short)eVar2) && (bVar1 = BG_IsWeaponEvent((short)eVar2 + -0x1d), bVar1)) {
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)(param_1->s).eventParm,param_1,"eventParam",param_2);
+                (this,(BgWeaponHandle)(entity->s).eventParm,entity,"eventParam",references);
     }
-    uVar4 = 0;
-    pEVar8 = (param_1->s).events;
-    uVar6 = uVar4;
+    uVar3 = 0;
+    pEVar6 = (entity->s).events;
+    uVar5 = uVar3;
     do {
-      bVar1 = BG_IsWeaponEvent(pEVar8->eventType);
+      bVar1 = BG_IsWeaponEvent(pEVar6->eventType);
       if (bVar1) {
         Com_sprintf(local_78,0x40,"eventParamHandle[%d]");
         CountEntityWeaponReference
-                  (this,(BgWeaponHandle)(param_1->s).events[(int)uVar6].eventParm,param_1,local_78,
-                   param_2);
+                  (this,(BgWeaponHandle)(entity->s).events[(int)uVar5].eventParm,entity,local_78,
+                   references);
       }
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-      pEVar8 = pEVar8 + 1;
-    } while (uVar5 < 4);
-    uVar6 = uVar4;
-    if (param_1->client != (gclient_s *)0x0) {
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+      pEVar6 = pEVar6 + 1;
+    } while (uVar4 < 4);
+    uVar5 = uVar3;
+    if (entity->client != (gclient_s *)0x0) {
       do {
         Com_sprintf(local_78,0x40,"mlgSpectatorClientInfo:weaponHandles[%d]");
         CountEntityWeaponReference
                   (this,(BgWeaponHandle)
                         *(uint *)((longlong)
-                                  &(param_1->client->mlgSpectatorClientInfo).weaponHandles[0].
-                                   m_mapEntryId + uVar6),param_1,local_78,param_2);
-        uVar5 = (int)uVar4 + 1;
-        uVar4 = (ulonglong)uVar5;
-        uVar6 = uVar6 + 4;
-      } while ((int)uVar5 < 2);
+                                  &(entity->client->mlgSpectatorClientInfo).weaponHandles[0].
+                                   m_mapEntryId + uVar5),entity,local_78,references);
+        uVar4 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar4;
+        uVar5 = uVar5 + 4;
+      } while ((int)uVar4 < 2);
     }
     return;
   }
@@ -1571,36 +1572,36 @@ GWeaponMap::ValidateEntityReferences(GWeaponMap *this,gentity_s *param_1,ushort 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GWeaponMap::ValidatePlayerReferences(GWeaponMap *this,gentity_s *param_1,ushort *param_2)
+GWeaponMap::ValidatePlayerReferences(GWeaponMap *this,gentity_s *entity,ushort *references)
 
 {
   GStatic *pGVar1;
   bool bVar2;
-  playerState_s *ppVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ActionSlotParam *pAVar8;
-  EntityEvent *pEVar9;
+  playerState_s *ps;
+  longlong lVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  ActionSlotParam *pAVar7;
+  EntityEvent *pEVar8;
   undefined1 auStackY_c8 [32];
   char local_88 [64];
   ulonglong local_48;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x290,
                        ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (references == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x291,
                        ASSERT_TYPE_ASSERT,"( references )","%s");
   }
-  ppVar3 = G_GetEntityPlayerStateConst(param_1);
+  ps = G_GetEntityPlayerStateConst(entity);
   pGVar1 = GStatic::ms_gameStatics;
-  if (ppVar3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
@@ -1611,101 +1612,100 @@ GWeaponMap::ValidatePlayerReferences(GWeaponMap *this,gentity_s *param_1,ushort 
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
   }
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).weaponHandle.m_mapEntryId,param_1,
-             "player:weaponHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).weaponHandle.m_mapEntryId,entity,
+             "player:weaponHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).offHandHandle.m_mapEntryId,param_1,
-             "player:offHandHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).offHandHandle.m_mapEntryId,entity,
+             "player:offHandHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->throwbackWeaponHandle).m_mapEntryId,param_1,
-             "player:throwbackWeaponHandle",param_2);
+            (this,(BgWeaponHandle)(ps->throwbackWeaponHandle).m_mapEntryId,entity,
+             "player:throwbackWeaponHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->serverDobjHeldWeapon).m_mapEntryId,param_1,
-             "player:serverDobjHeldWeapon",param_2);
+            (this,(BgWeaponHandle)(ps->serverDobjHeldWeapon).m_mapEntryId,entity,
+             "player:serverDobjHeldWeapon",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->serverDobjTurretWeapon).m_mapEntryId,param_1,
-             "player:serverDobjTurretWeapon",param_2);
+            (this,(BgWeaponHandle)(ps->serverDobjTurretWeapon).m_mapEntryId,entity,
+             "player:serverDobjTurretWeapon",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->executionWeapon).m_mapEntryId,param_1,
-             "player:executionWeapon",param_2);
+            (this,(BgWeaponHandle)(ps->executionWeapon).m_mapEntryId,entity,"player:executionWeapon"
+             ,references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).lastWeaponHandle.m_mapEntryId,param_1,
-             "player:lastWeaponHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).lastWeaponHandle.m_mapEntryId,entity,
+             "player:lastWeaponHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).lastStowedWeaponHandle.m_mapEntryId,param_1,
-             "player:lastStowedWeaponHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).lastStowedWeaponHandle.m_mapEntryId,entity,
+             "player:lastStowedWeaponHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).weaponSpawnHandle.m_mapEntryId,param_1,
-             "player:weaponSpawnHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).weaponSpawnHandle.m_mapEntryId,entity,
+             "player:weaponSpawnHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).weaponAnimArrayHandle.m_mapEntryId,param_1,
-             "player:weaponAnimArrayHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).weaponAnimArrayHandle.m_mapEntryId,entity,
+             "player:weaponAnimArrayHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->weapCommon).forcedViewAnimWeaponHandle.m_mapEntryId,
-             param_1,"player:forcedViewAnimWeaponHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).forcedViewAnimWeaponHandle.m_mapEntryId,entity,
+             "player:forcedViewAnimWeaponHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)
-                  (ppVar3->weapCommon).forcedViewAnimOriginalWeaponHandle.m_mapEntryId,param_1,
-             "player:forcedViewAnimOriginalWeaponHandle",param_2);
+            (this,(BgWeaponHandle)(ps->weapCommon).forcedViewAnimOriginalWeaponHandle.m_mapEntryId,
+             entity,"player:forcedViewAnimOriginalWeaponHandle",references);
   CountEntityWeaponReference
-            (this,(BgWeaponHandle)(ppVar3->highPriorityWeapInfo).weaponHandle.m_mapEntryId,param_1,
-             "player:highPriorityWeapon",param_2);
-  uVar5 = 0;
-  uVar7 = uVar5;
+            (this,(BgWeaponHandle)(ps->highPriorityWeapInfo).weaponHandle.m_mapEntryId,entity,
+             "player:highPriorityWeapon",references);
+  uVar4 = 0;
+  uVar6 = uVar4;
   do {
     Com_sprintf(local_88,0x40,"player:weaponsEquipped[%d]");
     CountEntityWeaponReference
-              (this,(BgWeaponHandle)ppVar3->weaponsEquipped[(int)uVar7].m_mapEntryId,param_1,
-               local_88,param_2);
-    uVar6 = (int)uVar7 + 1;
-    uVar7 = (ulonglong)uVar6;
-  } while (uVar6 < 0xf);
-  pAVar8 = ppVar3->actionSlotParam;
-  uVar7 = uVar5;
+              (this,(BgWeaponHandle)ps->weaponsEquipped[(int)uVar6].m_mapEntryId,entity,local_88,
+               references);
+    uVar5 = (int)uVar6 + 1;
+    uVar6 = (ulonglong)uVar5;
+  } while (uVar5 < 0xf);
+  pAVar7 = ps->actionSlotParam;
+  uVar6 = uVar4;
   do {
-    bVar2 = BG_ActionSlotIsWeaponType(ppVar3,(int)uVar7);
+    bVar2 = BG_ActionSlotIsWeaponType(ps,(int)uVar6);
     if (bVar2) {
       Com_sprintf(local_88,0x40,"player:actionSlot[%d]");
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)(pAVar8->specifyWeapon).weaponHandle.m_mapEntryId,param_1,
-                 local_88,param_2);
+                (this,(BgWeaponHandle)(pAVar7->specifyWeapon).weaponHandle.m_mapEntryId,entity,
+                 local_88,references);
     }
-    uVar6 = (int)uVar7 + 1;
-    uVar7 = (ulonglong)uVar6;
-    pAVar8 = pAVar8 + 1;
-  } while ((int)uVar6 < 7);
-  pEVar9 = ppVar3->unpredictableEvents;
-  uVar7 = uVar5;
+    uVar5 = (int)uVar6 + 1;
+    uVar6 = (ulonglong)uVar5;
+    pAVar7 = pAVar7 + 1;
+  } while ((int)uVar5 < 7);
+  pEVar8 = ps->unpredictableEvents;
+  uVar6 = uVar4;
   do {
-    bVar2 = BG_IsWeaponEvent(pEVar9->eventType);
+    bVar2 = BG_IsWeaponEvent(pEVar8->eventType);
     if (bVar2) {
       Com_sprintf(local_88,0x40,"player:unpredictableEventParamHandle[%d]");
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)ppVar3->unpredictableEvents[(int)uVar7].eventParm,param_1,
-                 local_88,param_2);
+                (this,(BgWeaponHandle)ps->unpredictableEvents[(int)uVar6].eventParm,entity,local_88,
+                 references);
     }
-    uVar6 = (int)uVar7 + 1;
-    uVar7 = (ulonglong)uVar6;
-    pEVar9 = pEVar9 + 1;
-  } while (uVar6 < 4);
-  pEVar9 = (ppVar3->pe).events;
-  uVar7 = uVar5;
+    uVar5 = (int)uVar6 + 1;
+    uVar6 = (ulonglong)uVar5;
+    pEVar8 = pEVar8 + 1;
+  } while (uVar5 < 4);
+  pEVar8 = (ps->pe).events;
+  uVar6 = uVar4;
   do {
-    bVar2 = BG_IsWeaponEvent(pEVar9->eventType);
+    bVar2 = BG_IsWeaponEvent(pEVar8->eventType);
     if (bVar2) {
       Com_sprintf(local_88,0x40,"player:predictableEventParamHandle[%d]");
       CountEntityWeaponReference
-                (this,(BgWeaponHandle)(ppVar3->pe).events[(int)uVar7].eventParm,param_1,local_88,
-                 param_2);
+                (this,(BgWeaponHandle)(ps->pe).events[(int)uVar6].eventParm,entity,local_88,
+                 references);
     }
-    uVar6 = (int)uVar7 + 1;
-    uVar7 = (ulonglong)uVar6;
-    pEVar9 = pEVar9 + 1;
-  } while (uVar6 < 4);
-  if (param_1->client != (gclient_s *)0x0) {
-    lVar4 = (**(code **)((longlong)*pGVar1 + 0x30))(pGVar1,(int)(param_1->s).number);
-    if (*(int *)(lVar4 + 8) != 0) {
-      if (*(int *)(lVar4 + 8) == 0) {
+    uVar5 = (int)uVar6 + 1;
+    uVar6 = (ulonglong)uVar5;
+    pEVar8 = pEVar8 + 1;
+  } while (uVar5 < 4);
+  if (entity->client != (gclient_s *)0x0) {
+    lVar3 = (**(code **)((longlong)*pGVar1 + 0x30))(pGVar1,(int)(entity->s).number);
+    if (*(int *)(lVar3 + 8) != 0) {
+      if (*(int *)(lVar3 + 8) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_player_events.h",0x2d,
                            ASSERT_TYPE_ASSERT,
@@ -1713,16 +1713,16 @@ GWeaponMap::ValidatePlayerReferences(GWeaponMap *this,gentity_s *param_1,ushort 
                            "eventIndex doesn\'t index m_eventCount\n\t%i not in [0, %i)");
       }
       do {
-        bVar2 = BG_IsWeaponEvent(*(int *)(lVar4 + 0x10 + uVar5 * 0xc));
+        bVar2 = BG_IsWeaponEvent(*(int *)(lVar3 + 0x10 + uVar4 * 0xc));
         if (bVar2) {
           Com_sprintf(local_88,0x40,"player:eventCacheHandle[%d]");
           CountEntityWeaponReference
-                    (this,(BgWeaponHandle)*(uint *)(lVar4 + uVar5 * 0xc + 0x14),param_1,local_88,
-                     param_2);
+                    (this,(BgWeaponHandle)*(uint *)(lVar3 + uVar4 * 0xc + 0x14),entity,local_88,
+                     references);
         }
-        uVar6 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar6;
-      } while (uVar6 < *(uint *)(lVar4 + 8));
+        uVar5 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar5;
+      } while (uVar5 < *(uint *)(lVar3 + 8));
     }
   }
   return;
@@ -1737,7 +1737,7 @@ GWeaponMap::ValidatePlayerReferences(GWeaponMap *this,gentity_s *param_1,ushort 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall GWeaponMap::ValidateScriptableLootReferences(GWeaponMap *this,ushort *param_1)
+void __thiscall GWeaponMap::ValidateScriptableLootReferences(GWeaponMap *this,ushort *references)
 
 {
   bool bVar1;
@@ -1745,7 +1745,7 @@ void __thiscall GWeaponMap::ValidateScriptableLootReferences(GWeaponMap *this,us
   uint *puVar3;
   ulonglong uVar4;
   int iVar5;
-  uint uVar6;
+  uint scriptableIndex;
   undefined1 auStackY_298 [32];
   int local_258 [4];
   char local_248 [512];
@@ -1790,23 +1790,23 @@ void __thiscall GWeaponMap::ValidateScriptableLootReferences(GWeaponMap *this,us
       }
       uVar4 = (ulonglong)uVar2;
       BG_GetWeaponName((Weapon *)(uVar4 * 0x3e + 2 + this->_padding_),local_248,0x200);
-      if (param_1[uVar4] == 0) {
+      if (references[uVar4] == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x2eb,
                            ASSERT_TYPE_ASSERT,"( references[mapEntryIndex] > 0 )",
                            "Too many references found for weapon map entry %d, weapon %s");
       }
       iVar5 = iVar5 + 1;
-      param_1[uVar4] = param_1[uVar4] - 1;
+      references[uVar4] = references[uVar4] - 1;
       puVar3 = puVar3 + 1;
     } while (iVar5 < local_258[0]);
   }
-  uVar6 = 0;
+  scriptableIndex = 0;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.runtimeInstanceCount != 0) {
     do {
-      bVar1 = ScriptableSv_GetInstanceInUse(uVar6);
-      if ((bVar1) && (uVar2 = ScriptableSv_GetWeaponHandle(uVar6,false), uVar2 != 0)) {
+      bVar1 = ScriptableSv_GetInstanceInUse(scriptableIndex);
+      if ((bVar1) && (uVar2 = ScriptableSv_GetWeaponHandle(scriptableIndex,false), uVar2 != 0)) {
         uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar2);
         if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1829,17 +1829,17 @@ void __thiscall GWeaponMap::ValidateScriptableLootReferences(GWeaponMap *this,us
         }
         uVar4 = (ulonglong)uVar2;
         BG_GetWeaponName((Weapon *)(uVar4 * 0x3e + 2 + this->_padding_),local_248,0x200);
-        if (param_1[uVar4] == 0) {
+        if (references[uVar4] == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon_map.cpp",0x303,
                              ASSERT_TYPE_ASSERT,"( references[mapEntryIndex] > 0 )",
                              "Too many references found for weapon map entry %d, weapon %s");
         }
-        param_1[uVar4] = param_1[uVar4] - 1;
+        references[uVar4] = references[uVar4] - 1;
       }
-      uVar6 = uVar6 + 1;
+      scriptableIndex = scriptableIndex + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar6 < g_scriptableWorldCounts.runtimeInstanceCount);
+    } while (scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount);
   }
   return;
 }
@@ -1966,13 +1966,13 @@ void __thiscall GWeaponMap::DrawWeaponMap(GWeaponMap *this)
 {
   dvar_t *pdVar1;
   ushort uVar2;
+  uint val;
   uint uVar3;
-  uint uVar4;
-  float fVar5;
+  float fVar4;
+  undefined1 auVar5 [64];
   undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
-  float fVar8;
-  undefined1 auVar9 [64];
+  float fVar7;
+  undefined1 auVar8 [64];
   undefined1 auStackY_6b8 [32];
   char local_678 [1024];
   char local_278 [512];
@@ -1992,26 +1992,26 @@ void __thiscall GWeaponMap::DrawWeaponMap(GWeaponMap *this)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_drawWeaponMap);
   if ((pdVar1->current).enabled != false) {
-    auVar6 = ZEXT464(0x42e20000);
+    auVar5 = ZEXT464(0x42e20000);
     if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    uVar4 = (uint)BgWeaponMap::ms_runtimeSize;
-    uVar3 = 1;
-    auVar9 = ZEXT464(0x3f8ccccd);
-    auVar7 = ZEXT464(0x42c80000);
-    if (1 < uVar4) {
-      fVar8 = 13.0;
+    uVar3 = (uint)BgWeaponMap::ms_runtimeSize;
+    val = 1;
+    auVar8 = ZEXT464(0x3f8ccccd);
+    auVar6 = ZEXT464(0x42c80000);
+    if (1 < uVar3) {
+      fVar7 = 13.0;
       do {
         if (this->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                              ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
         }
-        uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar3);
-        fVar5 = auVar6._0_4_;
+        uVar2 = truncate_cast<unsigned_short,unsigned_int>(val);
+        fVar4 = auVar5._0_4_;
         if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -2025,18 +2025,18 @@ void __thiscall GWeaponMap::DrawWeaponMap(GWeaponMap *this)
                             );
         }
         if (*(ushort *)((ulonglong)uVar2 * 0x3e + this->_padding_) == uVar2) {
-          BG_GetWeaponName((Weapon *)((longlong)(int)uVar3 * 0x3e + 2 + this->_padding_),local_278,
+          BG_GetWeaponName((Weapon *)((longlong)(int)val * 0x3e + 2 + this->_padding_),local_278,
                            0x200);
           Com_sprintf(local_678,0x400,"Entry:%d RefCount:%d Weapon:%s\n");
-          G_Main_AddDebugString2D(auVar7._0_4_,auVar6._0_4_,&colorWhite,auVar9._0_4_,local_678);
-          fVar5 = auVar6._0_4_;
+          G_Main_AddDebugString2D(auVar6._0_4_,auVar5._0_4_,&colorWhite,auVar8._0_4_,local_678);
+          fVar4 = auVar5._0_4_;
         }
-        uVar3 = uVar3 + 1;
-        auVar6 = ZEXT464((uint)(fVar5 + fVar8));
-      } while ((int)uVar3 < (int)uVar4);
+        val = val + 1;
+        auVar5 = ZEXT464((uint)(fVar4 + fVar7));
+      } while ((int)val < (int)uVar3);
     }
     Com_sprintf(local_678,0x400,"Using: %d / %d     Total RefCount:%d");
-    G_Main_AddDebugString2D(auVar7._0_4_,auVar7._0_4_,&colorWhite,auVar9._0_4_,local_678);
+    G_Main_AddDebugString2D(auVar6._0_4_,auVar6._0_4_,&colorWhite,auVar8._0_4_,local_678);
   }
   return;
 }

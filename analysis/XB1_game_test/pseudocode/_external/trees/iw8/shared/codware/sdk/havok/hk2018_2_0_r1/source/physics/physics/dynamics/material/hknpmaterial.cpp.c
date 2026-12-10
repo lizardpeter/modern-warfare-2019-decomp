@@ -31,25 +31,25 @@ hknpMaterial * __thiscall hknpMaterial::hknpMaterial(hknpMaterial *this)
 
 // 142FC1BF0  hknpMaterial  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmaterial.cpp:39)
 
-hknpMaterial * __thiscall hknpMaterial::hknpMaterial(hknpMaterial *this,hknpMaterial *param_1)
+hknpMaterial * __thiscall hknpMaterial::hknpMaterial(hknpMaterial *this,hknpMaterial *other)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
   (this->m_name).m_stringAndFlag = (char *)0x0;
-  operator=(this,param_1);
+  operator=(this,other);
   return this;
 }
 
 
 // 142FC1D00  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/material/hknpmaterial.cpp:45)
 
-hknpMaterial * __thiscall hknpMaterial::operator=(hknpMaterial *this,hknpMaterial *param_1)
+hknpMaterial * __thiscall hknpMaterial::operator=(hknpMaterial *this,hknpMaterial *other)
 
 {
-  hkStringPtr::operator=(&this->m_name,&param_1->m_name);
-  hkString::memCpy(&this->m_isExclusive,&param_1->m_isExclusive,0x48);
+  hkStringPtr::operator=(&this->m_name,&other->m_name);
+  hkString::memCpy(&this->m_isExclusive,&other->m_isExclusive,0x48);
   return this;
 }
 
@@ -95,7 +95,7 @@ void __thiscall hknpMaterial::synchronizeFlags(hknpMaterial *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpMaterial::mergeWith(hknpMaterial *this,hknpMaterial *param_1)
+void __thiscall hknpMaterial::mergeWith(hknpMaterial *this,hknpMaterial *other)
 
 {
   float fVar1;
@@ -115,11 +115,11 @@ void __thiscall hknpMaterial::mergeWith(hknpMaterial *this,hknpMaterial *param_1
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if ((this->m_isExclusive != 0) || (uVar5 = 0, param_1->m_isExclusive != 0)) {
+  if ((this->m_isExclusive != 0) || (uVar5 = 0, other->m_isExclusive != 0)) {
     uVar5 = 1;
   }
   this->m_isExclusive = uVar5;
-  sVar8 = (param_1->m_staticFriction).m_value;
+  sVar8 = (other->m_staticFriction).m_value;
   sVar7 = (this->m_staticFriction).m_value;
   if ((float)((int)sVar8 << 0x10) < (float)((int)sVar7 << 0x10)) {
     sVar8 = sVar7;
@@ -130,25 +130,25 @@ void __thiscall hknpMaterial::mergeWith(hknpMaterial *this,hknpMaterial *param_1
   auVar10._0_4_ = fVar1;
   auVar10._8_4_ = fVar1;
   auVar10._12_4_ = fVar1;
-  fVar1 = param_1->m_weldingTolerance;
+  fVar1 = other->m_weldingTolerance;
   auVar11._4_4_ = fVar1;
   auVar11._0_4_ = fVar1;
   auVar11._8_4_ = fVar1;
   auVar11._12_4_ = fVar1;
   auVar10 = vmaxps_avx(auVar10,auVar11);
   this->m_weldingTolerance = auVar10._0_4_;
-  if (param_1->m_maxContactImpulse < this->m_maxContactImpulse) {
-    this->m_maxContactImpulse = param_1->m_maxContactImpulse;
-    this->m_fractionOfClippedImpulseToApply = param_1->m_fractionOfClippedImpulseToApply;
+  if (other->m_maxContactImpulse < this->m_maxContactImpulse) {
+    this->m_maxContactImpulse = other->m_maxContactImpulse;
+    this->m_fractionOfClippedImpulseToApply = other->m_fractionOfClippedImpulseToApply;
   }
-  if (param_1->m_surfaceVelocity != (hknpSurfaceVelocity *)0x0) {
-    this->m_surfaceVelocity = param_1->m_surfaceVelocity;
+  if (other->m_surfaceVelocity != (hknpSurfaceVelocity *)0x0) {
+    this->m_surfaceVelocity = other->m_surfaceVelocity;
   }
   uVar2 = (this->m_frictionCombinePolicy).m_storage;
   sVar8 = (this->m_dynamicFriction).m_value;
   iVar6 = (int)sVar8;
   if (uVar2 == '\x01') {
-    sVar7 = (param_1->m_dynamicFriction).m_value;
+    sVar7 = (other->m_dynamicFriction).m_value;
     iVar9 = (int)sVar7;
 LAB_142fc1f51:
     local_20 = (float)(iVar6 << 0x10);
@@ -160,13 +160,13 @@ LAB_142fc1f51:
   }
   else {
     if (uVar2 == '\x02') {
-      sVar7 = (param_1->m_dynamicFriction).m_value;
+      sVar7 = (other->m_dynamicFriction).m_value;
       iVar9 = iVar6;
       iVar6 = (int)sVar7;
       goto LAB_142fc1f51;
     }
     local_28._2_2_ =
-         (short)((uint)(SQRT((float)((int)(param_1->m_dynamicFriction).m_value << 0x10) *
+         (short)((uint)(SQRT((float)((int)(other->m_dynamicFriction).m_value << 0x10) *
                              (float)(iVar6 << 0x10)) * 1.0039062) >> 0x10);
   }
   (this->m_dynamicFriction).m_value = local_28._2_2_;
@@ -174,17 +174,17 @@ LAB_142fc1f51:
   sVar8 = (this->m_restitution).m_value;
   iVar6 = (int)sVar8;
   if (uVar2 == '\x01') {
-    sVar7 = (param_1->m_restitution).m_value;
+    sVar7 = (other->m_restitution).m_value;
     iVar9 = (int)sVar7;
   }
   else {
     if (uVar2 != '\x02') {
       local_28._2_2_ =
-           (short)((uint)(SQRT((float)((int)(param_1->m_restitution).m_value << 0x10) *
+           (short)((uint)(SQRT((float)((int)(other->m_restitution).m_value << 0x10) *
                                (float)(iVar6 << 0x10)) * 1.0039062) >> 0x10);
       goto LAB_142fc2022;
     }
-    sVar7 = (param_1->m_restitution).m_value;
+    sVar7 = (other->m_restitution).m_value;
     iVar9 = iVar6;
     iVar6 = (int)sVar7;
   }
@@ -196,25 +196,25 @@ LAB_142fc1f51:
   local_28._2_2_ = (short)((uint)((float)((int)sVar7 << 0x10) * 1.0039062) >> 0x10);
 LAB_142fc2022:
   (this->m_restitution).m_value = local_28._2_2_;
-  bVar3 = (param_1->m_triggerType).m_storage;
+  bVar3 = (other->m_triggerType).m_storage;
   if ((this->m_triggerType).m_storage < bVar3) {
     (this->m_triggerType).m_storage = bVar3;
-    (this->m_triggerManifoldTolerance).m_value = (param_1->m_triggerManifoldTolerance).m_value;
+    (this->m_triggerManifoldTolerance).m_value = (other->m_triggerManifoldTolerance).m_value;
   }
-  bVar3 = (param_1->m_massChangerCategory).m_storage;
+  bVar3 = (other->m_massChangerCategory).m_storage;
   if ((this->m_massChangerCategory).m_storage < bVar3) {
     (this->m_massChangerCategory).m_storage = bVar3;
-    (this->m_massChangerHeavyObjectFactor).m_value =
-         (param_1->m_massChangerHeavyObjectFactor).m_value;
+    (this->m_massChangerHeavyObjectFactor).m_value = (other->m_massChangerHeavyObjectFactor).m_value
+    ;
   }
-  sVar8 = (param_1->m_disablingCollisionsBetweenCvxCvxDynamicObjectsDistance).m_value;
+  sVar8 = (other->m_disablingCollisionsBetweenCvxCvxDynamicObjectsDistance).m_value;
   sVar7 = (this->m_disablingCollisionsBetweenCvxCvxDynamicObjectsDistance).m_value;
   if ((float)((int)sVar8 << 0x10) < (float)((int)sVar7 << 0x10)) {
     sVar8 = sVar7;
   }
   bVar3 = (this->m_softContactSeparationVelocity).m_value;
   (this->m_disablingCollisionsBetweenCvxCvxDynamicObjectsDistance).m_value = sVar8;
-  bVar4 = (param_1->m_softContactSeparationVelocity).m_value;
+  bVar4 = (other->m_softContactSeparationVelocity).m_value;
   auVar10 = vpcmpeqd_avx(ZEXT216(hkUFloat8::s_encodedFloats[bVar3]),ZEXT416(0));
   auVar10 = vblendvps_avx(ZEXT416((hkUFloat8::s_encodedFloats[bVar3] + 0x3b800) * 0x1000),ZEXT816(0)
                           ,auVar10);
@@ -226,13 +226,13 @@ LAB_142fc2022:
   }
   sVar8 = (this->m_softContactDampFactor).m_value;
   (this->m_softContactSeparationVelocity).m_value = bVar4;
-  sVar7 = (param_1->m_softContactDampFactor).m_value;
+  sVar7 = (other->m_softContactDampFactor).m_value;
   if ((float)((int)sVar7 << 0x10) < (float)((int)sVar8 << 0x10)) {
     sVar7 = sVar8;
   }
   sVar8 = (this->m_softContactForceFactor).m_value;
   (this->m_softContactDampFactor).m_value = sVar7;
-  sVar7 = (param_1->m_softContactForceFactor).m_value;
+  sVar7 = (other->m_softContactForceFactor).m_value;
   local_20 = (float)((int)sVar8 << 0x10);
   local_28 = (float)((int)sVar7 << 0x10);
   if (local_20 < local_28) {

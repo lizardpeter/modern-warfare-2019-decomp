@@ -78,34 +78,34 @@ uint __cdecl BG_Omnvar_PerGameCount(void)
 // 1402E2C00  BG_Omnvar_GetDef  (bgame/bg_omnvar.cpp:102)
 // global s_omnvarDefCount 148b81098 HighGlobal uint (4)
 
-OmnvarDef * __cdecl BG_Omnvar_GetDef(uint param_1)
+OmnvarDef * __cdecl BG_Omnvar_GetDef(uint idx)
 
 {
-  if (s_omnvarDefCount <= param_1) {
+  if (s_omnvarDefCount <= idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(unsigned)( idx ) < (unsigned)( s_omnvarDefCount )",
                        "idx doesn\'t index s_omnvarDefCount\n\t%i not in [0, %i)");
   }
-  return s_omnvarDefs + param_1;
+  return s_omnvarDefs + idx;
 }
 
 
 // 1402E3520  BG_Omnvar_HashName  (bgame/bg_omnvar.cpp:109)
 
-uint __cdecl BG_Omnvar_HashName(char *param_1)
+uint __cdecl BG_Omnvar_HashName(char *name)
 
 {
   char cVar1;
   uint uVar2;
   
-  if (param_1 != (char *)0x0) {
+  if (name != (char *)0x0) {
     uVar2 = 0;
-    cVar1 = *param_1;
+    cVar1 = *name;
     while (cVar1 != '\0') {
-      param_1 = param_1 + 1;
+      name = name + 1;
       uVar2 = uVar2 * 0x21 + (int)cVar1;
-      cVar1 = *param_1;
+      cVar1 = *name;
     }
     return uVar2;
   }
@@ -118,10 +118,10 @@ uint __cdecl BG_Omnvar_HashName(char *param_1)
 // 1402E3A60  BG_Omnvar_LoadGamescopeDefaults  (bgame/bg_omnvar.cpp:116)
 // global s_omnvarGamescopeCount 148b810a0 HighGlobal uint (4)
 
-void __cdecl BG_Omnvar_LoadGamescopeDefaults(OmnvarData *param_1)
+void __cdecl BG_Omnvar_LoadGamescopeDefaults(OmnvarData *omnvars)
 
 {
-  memcpy(param_1,s_omnvarDefaults,(ulonglong)s_omnvarGamescopeCount << 3);
+  memcpy(omnvars,s_omnvarDefaults,(ulonglong)s_omnvarGamescopeCount << 3);
   return;
 }
 
@@ -150,20 +150,20 @@ uint __cdecl BG_Omnvar_PmoveCount(void)
 // 1402E46F0  BG_Omnvar_PmoveIndexToPrimaryIndex  (bgame/bg_omnvar.cpp:130)
 // global s_omnvarPmoveCount 148b810b0 HighGlobal uint (4)
 
-uint __cdecl BG_Omnvar_PmoveIndexToPrimaryIndex(uint param_1)
+uint __cdecl BG_Omnvar_PmoveIndexToPrimaryIndex(uint pmoveIdx)
 
 {
-  if (0x1d < param_1) {
+  if (0x1d < pmoveIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(pmoveIdx < 30)","%s");
   }
-  if (s_omnvarPmoveCount <= param_1) {
+  if (s_omnvarPmoveCount <= pmoveIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(pmoveIdx < s_omnvarPmoveCount)","%s");
   }
-  return s_omnvarPmoveIndexToPrimaryIndex[param_1].primaryIndex;
+  return s_omnvarPmoveIndexToPrimaryIndex[pmoveIdx].primaryIndex;
 }
 
 
@@ -403,7 +403,7 @@ OmnvarData * __cdecl BG_Omnvar_GetDefaults(void)
 // global s_omnvarGamescopeCount 148b810a0 HighGlobal uint (4)
 // global s_omnvarClientscopeCount 148b810a4 HighGlobal uint (4)
 
-void __cdecl BG_Omnvar_LoadClientscopeDefaults(OmnvarData *param_1)
+void __cdecl BG_Omnvar_LoadClientscopeDefaults(OmnvarData *omnvars)
 
 {
   bool bVar1;
@@ -421,7 +421,7 @@ void __cdecl BG_Omnvar_LoadClientscopeDefaults(OmnvarData *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::OMNVARS_MULTIPLAYER ))"
                        ,"%s");
   }
-  memcpy(param_1,s_omnvarDefaults + s_omnvarGamescopeCount,(ulonglong)s_omnvarClientscopeCount << 3)
+  memcpy(omnvars,s_omnvarDefaults + s_omnvarGamescopeCount,(ulonglong)s_omnvarClientscopeCount << 3)
   ;
   return;
 }
@@ -432,7 +432,7 @@ void __cdecl BG_Omnvar_LoadClientscopeDefaults(OmnvarData *param_1)
 // global s_omnvarSnapCount 148b810b4 HighGlobal uint (4)
 // global s_omnvarPlayerstateCount 148b810ac HighGlobal uint (4)
 
-void __cdecl BG_Omnvar_LoadPlayerstateDefaults(OmnvarData *param_1)
+void __cdecl BG_Omnvar_LoadPlayerstateDefaults(OmnvarData *omnvars)
 
 {
   bool bVar1;
@@ -450,14 +450,14 @@ void __cdecl BG_Omnvar_LoadPlayerstateDefaults(OmnvarData *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::OMNVARS_MULTIPLAYER ))"
                        ,"%s");
   }
-  memcpy(param_1,s_omnvarDefaults + s_omnvarSnapCount,(ulonglong)s_omnvarPlayerstateCount << 3);
+  memcpy(omnvars,s_omnvarDefaults + s_omnvarSnapCount,(ulonglong)s_omnvarPlayerstateCount << 3);
   return;
 }
 
 
 // 1402E21A0  BG_Omnvar_DefSort  (bgame/bg_omnvar.cpp:240)
 
-int __cdecl BG_Omnvar_DefSort(void *param_1,void *param_2)
+int __cdecl BG_Omnvar_DefSort(void *a,void *b)
 
 {
   bool bVar1;
@@ -466,18 +466,15 @@ int __cdecl BG_Omnvar_DefSort(void *param_1,void *param_2)
   int iVar4;
   int iVar5;
   
-  iVar4 = (*(byte *)((longlong)param_1 + 0x21) >> 2 & 1) -
-          (*(byte *)((longlong)param_2 + 0x21) >> 2 & 1);
-  iVar5 = (*(byte *)((longlong)param_1 + 0x21) >> 1 & 1) -
-          (*(byte *)((longlong)param_2 + 0x21) >> 1 & 1);
+  iVar4 = (*(byte *)((longlong)a + 0x21) >> 2 & 1) - (*(byte *)((longlong)b + 0x21) >> 2 & 1);
+  iVar5 = (*(byte *)((longlong)a + 0x21) >> 1 & 1) - (*(byte *)((longlong)b + 0x21) >> 1 & 1);
   iVar3 = 0;
   bVar1 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
   if (bVar1) {
-    iVar3 = (uint)(*(byte *)((longlong)param_2 + 0x21) >> 7) -
-            (uint)(*(byte *)((longlong)param_1 + 0x21) >> 7);
+    iVar3 = (uint)(*(byte *)((longlong)b + 0x21) >> 7) - (uint)(*(byte *)((longlong)a + 0x21) >> 7);
   }
-  if ((*(longlong *)param_1 != 0) && (*(longlong *)param_2 != 0)) {
-    iVar2 = I_strcmp(*(char **)param_1,*(char **)param_2);
+  if ((*(longlong *)a != 0) && (*(longlong *)b != 0)) {
+    iVar2 = I_strcmp(*(char **)a,*(char **)b);
     if ((iVar4 == 0) && ((iVar4 = iVar5, iVar5 == 0 && (iVar4 = iVar2, iVar3 != 0)))) {
       iVar4 = iVar3;
     }
@@ -491,7 +488,9 @@ int __cdecl BG_Omnvar_DefSort(void *param_1,void *param_2)
 
 // 1402E1BF0  BG_Omnvar_AddStringToStringBuffer  (bgame/bg_omnvar.cpp:269)
 
-char * __cdecl BG_Omnvar_AddStringToStringBuffer(char **param_1,char *param_2,char *param_3)
+char * __cdecl
+BG_Omnvar_AddStringToStringBuffer
+          (char **omnvarStringBufferTail,char *omnvarStringBufferEnd,char *str)
 
 {
   char *_Dst;
@@ -499,18 +498,18 @@ char * __cdecl BG_Omnvar_AddStringToStringBuffer(char **param_1,char *param_2,ch
   ulonglong _Size;
   longlong lVar2;
   
-  _Dst = *param_1;
+  _Dst = *omnvarStringBufferTail;
   lVar1 = -1;
   do {
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
-  } while (param_3[lVar1] != '\0');
+  } while (str[lVar1] != '\0');
   _Size = lVar2 + 2;
-  if ((ulonglong)((longlong)param_2 - (longlong)_Dst) < _Size) {
+  if ((ulonglong)((longlong)omnvarStringBufferEnd - (longlong)_Dst) < _Size) {
     Sys_Error((ObfuscateErrorText)0x143cc5910);
   }
-  memcpy(_Dst,param_3,_Size);
-  *param_1 = *param_1 + _Size;
+  memcpy(_Dst,str,_Size);
+  *omnvarStringBufferTail = *omnvarStringBufferTail + _Size;
   return _Dst;
 }
 
@@ -520,116 +519,117 @@ char * __cdecl BG_Omnvar_AddStringToStringBuffer(char **param_1,char *param_2,ch
 
 void __cdecl
 BG_Omnvar_RegisterTypeFromStringTable
-          (StringTable *param_1,uint param_2,OmnvarDef *param_3,char **param_4,char *param_5)
+          (StringTable *omnvarsTable,uint rowIdx,OmnvarDef *record,char **omnvarStringBufferTail,
+          char *omnvarStringBufferEnd)
 
 {
   char cVar1;
   uchar uVar2;
-  uint uVar3;
-  int iVar4;
-  int iVar5;
-  char *pcVar6;
-  long64 lVar7;
-  char *pcVar8;
-  long64 lVar9;
-  long64 lVar10;
-  ulonglong uVar11;
-  double dVar12;
+  uint num;
+  int val;
+  int iVar3;
+  char *pcVar4;
+  long64 lVar5;
+  char *str;
+  long64 val_00;
+  long64 val_01;
+  ulonglong uVar6;
+  double dVar7;
   
-  pcVar6 = StringTable_GetColumnValueForRow(param_1,param_2,4);
-  cVar1 = *pcVar6;
-  pcVar6 = StringTable_GetColumnValueForRow(param_1,param_2,5);
-  if (((*pcVar6 == '\0') && (cVar1 != 'e')) && (cVar1 != 'n')) {
+  pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,4);
+  cVar1 = *pcVar4;
+  pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,5);
+  if (((*pcVar4 == '\0') && (cVar1 != 'e')) && (cVar1 != 'n')) {
     Sys_Error((ObfuscateErrorText)0x143cc5990);
   }
   switch(cVar1) {
   case 'a':
-    param_3->type = OMNVAR_TYPE_UINT;
-    param_3->userType = OMNVAR_USER_TYPE_BIT_FIELD;
-    iVar5 = atoi(pcVar6);
-    (param_3->initial).integer = iVar5;
-    param_3->numbits = ' ';
+    record->type = OMNVAR_TYPE_UINT;
+    record->userType = OMNVAR_USER_TYPE_BIT_FIELD;
+    iVar3 = atoi(pcVar4);
+    (record->initial).integer = iVar3;
+    record->numbits = ' ';
     break;
   case 'b':
-    if (1 < (byte)(*pcVar6 - 0x30U)) {
+    if (1 < (byte)(*pcVar4 - 0x30U)) {
       Sys_Error((ObfuscateErrorText)0x143cc59b8);
     }
-    param_3->type = OMNVAR_TYPE_BOOL;
-    param_3->userType = OMNVAR_USER_TYPE_BOOL;
-    cVar1 = *pcVar6;
-    param_3->numbits = '\x01';
-    (param_3->initial).enabled = cVar1 == '1';
+    record->type = OMNVAR_TYPE_BOOL;
+    record->userType = OMNVAR_USER_TYPE_BOOL;
+    cVar1 = *pcVar4;
+    record->numbits = '\x01';
+    (record->initial).enabled = cVar1 == '1';
     break;
   default:
     Sys_Error((ObfuscateErrorText)0x143cc5d38);
     break;
   case 'd':
-    param_3->type = OMNVAR_TYPE_FLOAT;
-    param_3->userType = OMNVAR_USER_TYPE_ANGLE;
+    record->type = OMNVAR_TYPE_FLOAT;
+    record->userType = OMNVAR_USER_TYPE_ANGLE;
     goto LAB_1402e51f0;
   case 'e':
-    param_3->type = OMNVAR_TYPE_INT;
-    param_3->userType = OMNVAR_USER_TYPE_ENTITY;
-    iVar5 = GetMinBitCountForNum(0x800);
-    uVar2 = truncate_cast<unsigned_char,int>(iVar5);
-    param_3->numbits = uVar2;
-    param_3->minvalue = 0;
-    param_3->maxvalue = 0x800;
-    (param_3->initial).integer = 0x7ff;
+    record->type = OMNVAR_TYPE_INT;
+    record->userType = OMNVAR_USER_TYPE_ENTITY;
+    iVar3 = GetMinBitCountForNum(0x800);
+    uVar2 = truncate_cast<unsigned_char,int>(iVar3);
+    record->numbits = uVar2;
+    record->minvalue = 0;
+    record->maxvalue = 0x800;
+    (record->initial).integer = 0x7ff;
     break;
   case 'f':
-    param_3->type = OMNVAR_TYPE_FLOAT;
-    param_3->userType = OMNVAR_USER_TYPE_FLOAT;
+    record->type = OMNVAR_TYPE_FLOAT;
+    record->userType = OMNVAR_USER_TYPE_FLOAT;
 LAB_1402e51f0:
-    dVar12 = atof(pcVar6);
-    (param_3->initial).value = (float)dVar12;
+    dVar7 = atof(pcVar4);
+    (record->initial).value = (float)dVar7;
     break;
   case 'i':
-    param_3->type = OMNVAR_TYPE_INT;
-    param_3->userType = OMNVAR_USER_TYPE_INT;
-    lVar7 = I_atoi64(pcVar6);
-    pcVar6 = StringTable_GetColumnValueForRow(param_1,param_2,6);
-    pcVar8 = StringTable_GetColumnValueForRow(param_1,param_2,7);
-    lVar9 = I_atoi64(pcVar6);
-    lVar10 = I_atoi64(pcVar8);
-    if (*pcVar6 == '\0') {
+    record->type = OMNVAR_TYPE_INT;
+    record->userType = OMNVAR_USER_TYPE_INT;
+    lVar5 = I_atoi64(pcVar4);
+    pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,6);
+    str = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,7);
+    val_00 = I_atoi64(pcVar4);
+    val_01 = I_atoi64(str);
+    if (*pcVar4 == '\0') {
       Sys_Error((ObfuscateErrorText)0x143cc5ac0);
     }
-    if (*pcVar8 == '\0') {
+    if (*str == '\0') {
       Sys_Error((ObfuscateErrorText)0x143cc5b08);
     }
-    if (lVar10 < lVar9) {
+    if (val_01 < val_00) {
       Sys_Error((ObfuscateErrorText)0x143cc5b50);
     }
-    if ((0x7fffffff < lVar10) || (lVar9 < -0x80000000)) {
+    if ((0x7fffffff < val_01) || (val_00 < -0x80000000)) {
       Sys_Error((ObfuscateErrorText)0x143cc5bc0);
     }
-    if ((lVar7 < lVar9) || (lVar10 < lVar7)) {
+    if ((lVar5 < val_00) || (val_01 < lVar5)) {
       Sys_Error((ObfuscateErrorText)0x143cc5c40);
     }
-    uVar11 = lVar10 - lVar9;
-    if (0x7fffffff < (longlong)uVar11) {
+    uVar6 = val_01 - val_00;
+    if (0x7fffffff < (longlong)uVar6) {
       Sys_Error((ObfuscateErrorText)0x143cc5cb0);
     }
-    if (((longlong)uVar11 < 0) || (0xffffffff < uVar11)) {
+    if (((longlong)uVar6 < 0) || (0xffffffff < uVar6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    iVar5 = GetMinBitCountForNum((uint)uVar11);
-    uVar2 = truncate_cast<unsigned_char,int>(iVar5);
-    param_3->numbits = uVar2;
-    iVar5 = truncate_cast<int,__int64>(lVar9);
-    param_3->minvalue = iVar5;
-    iVar5 = truncate_cast<int,__int64>(lVar10);
-    param_3->maxvalue = iVar5;
-    iVar5 = truncate_cast<int,__int64>(lVar7 - lVar9);
-    (param_3->initial).integer = iVar5;
+    iVar3 = GetMinBitCountForNum((uint)uVar6);
+    uVar2 = truncate_cast<unsigned_char,int>(iVar3);
+    record->numbits = uVar2;
+    iVar3 = truncate_cast<int,__int64>(val_00);
+    record->minvalue = iVar3;
+    iVar3 = truncate_cast<int,__int64>(val_01);
+    record->maxvalue = iVar3;
+    iVar3 = truncate_cast<int,__int64>(lVar5 - val_00);
+    (record->initial).integer = iVar3;
     break;
   case 'n':
-    param_3->type = OMNVAR_TYPE_TIME;
-    param_3->userType = OMNVAR_USER_TYPE_NOTIFY;
-    (param_3->initial).integer = 0;
+    record->type = OMNVAR_TYPE_TIME;
+    record->userType = OMNVAR_USER_TYPE_NOTIFY;
+    (record->initial).integer = 0;
     break;
   case 'p':
     if (ComCharacterLimits::ms_modeData.m_clientMaxCount == 0) {
@@ -637,33 +637,33 @@ LAB_1402e51f0:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x4e,ASSERT_TYPE_ASSERT,"(ms_modeData.m_clientMaxCount > 0)","%s");
     }
-    param_3->type = OMNVAR_TYPE_INT;
-    param_3->userType = OMNVAR_USER_TYPE_PLAYER;
-    iVar5 = atoi(pcVar6);
-    uVar3 = ComCharacterLimits::GetGameModeClientLimit();
-    iVar4 = GetMinBitCountForNum(uVar3);
-    uVar2 = truncate_cast<unsigned_char,int>(iVar4);
-    param_3->numbits = uVar2;
-    (param_3->initial).integer = iVar5 + 1;
-    param_3->minvalue = -1;
-    param_3->maxvalue = uVar3 - 1;
+    record->type = OMNVAR_TYPE_INT;
+    record->userType = OMNVAR_USER_TYPE_PLAYER;
+    iVar3 = atoi(pcVar4);
+    num = ComCharacterLimits::GetGameModeClientLimit();
+    val = GetMinBitCountForNum(num);
+    uVar2 = truncate_cast<unsigned_char,int>(val);
+    record->numbits = uVar2;
+    (record->initial).integer = iVar3 + 1;
+    record->minvalue = -1;
+    record->maxvalue = num - 1;
     break;
   case 's':
-    param_3->type = OMNVAR_TYPE_NCS_LUI;
-    param_3->userType = OMNVAR_USER_TYPE_STRING;
-    pcVar6 = BG_Omnvar_AddStringToStringBuffer(param_4,param_5,pcVar6);
-    param_3->ncsString = pcVar6;
-    if (pcVar6 == (char *)0x0) {
+    record->type = OMNVAR_TYPE_NCS_LUI;
+    record->userType = OMNVAR_USER_TYPE_STRING;
+    pcVar4 = BG_Omnvar_AddStringToStringBuffer(omnvarStringBufferTail,omnvarStringBufferEnd,pcVar4);
+    record->ncsString = pcVar4;
+    if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x19e,
                          ASSERT_TYPE_ASSERT,"(record->ncsString)","%s");
     }
     break;
   case 't':
-    param_3->type = OMNVAR_TYPE_TIME;
-    param_3->userType = OMNVAR_USER_TYPE_TIME;
-    iVar5 = atoi(pcVar6);
-    (param_3->initial).integer = iVar5;
+    record->type = OMNVAR_TYPE_TIME;
+    record->userType = OMNVAR_USER_TYPE_TIME;
+    iVar3 = atoi(pcVar4);
+    (record->initial).integer = iVar3;
   }
   return;
 }
@@ -671,11 +671,11 @@ LAB_1402e51f0:
 
 // 1402E1B50  truncate_cast<unsigned_char,int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,int>(int param_1)
+uchar __cdecl truncate_cast<unsigned_char,int>(int val)
 
 {
-  if ((-1 < param_1) && ((uint)param_1 < 0x100)) {
-    return (uchar)param_1;
+  if ((-1 < val) && ((uint)val < 0x100)) {
+    return (uchar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -686,7 +686,7 @@ uchar __cdecl truncate_cast<unsigned_char,int>(int param_1)
 // 1402E5650  Omnvar_RegisterFlagsFromStringTable  (bgame/bg_omnvar.cpp:440)
 
 void __cdecl
-Omnvar_RegisterFlagsFromStringTable(StringTable *param_1,uint param_2,OmnvarDef *param_3)
+Omnvar_RegisterFlagsFromStringTable(StringTable *omnvarsTable,uint rowIdx,OmnvarDef *record)
 
 {
   char cVar1;
@@ -695,60 +695,60 @@ Omnvar_RegisterFlagsFromStringTable(StringTable *param_1,uint param_2,OmnvarDef 
   char *pcVar4;
   byte bVar5;
   
-  param_3->flags = '\0';
-  pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,1);
+  record->flags = '\0';
+  pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,1);
   cVar1 = *pcVar4;
   if (cVar1 == '1') {
-    param_3->flags = param_3->flags | 0x41;
+    record->flags = record->flags | 0x41;
   }
-  pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,8);
+  pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,8);
   if (*pcVar4 == '1') {
-    if (((param_3->userType == OMNVAR_USER_TYPE_NOTIFY) ||
-        ((param_3->type - OMNVAR_TYPE_FLOAT & 0xfc) != 0)) || (param_3->type == OMNVAR_TYPE_UINT)) {
+    if (((record->userType == OMNVAR_USER_TYPE_NOTIFY) ||
+        ((record->type - OMNVAR_TYPE_FLOAT & 0xfc) != 0)) || (record->type == OMNVAR_TYPE_UINT)) {
       Sys_Error((ObfuscateErrorText)0x143cc5d70);
     }
-    param_3->flags = param_3->flags | 8;
+    record->flags = record->flags | 8;
   }
-  pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,10);
+  pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,10);
   if (*pcVar4 == '1') {
-    if ((param_3->flags & 8) != 0) {
+    if ((record->flags & 8) != 0) {
       Sys_Error((ObfuscateErrorText)0x143cc5de0);
     }
-    if (param_3->type != OMNVAR_TYPE_FLOAT) {
+    if (record->type != OMNVAR_TYPE_FLOAT) {
       Sys_Error((ObfuscateErrorText)0x143cc5e50);
     }
-    param_3->flags = param_3->flags | 0x10;
+    record->flags = record->flags | 0x10;
   }
-  pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,0xb);
-  bVar5 = param_3->flags;
+  pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,0xb);
+  bVar5 = record->flags;
   if (*pcVar4 == '1') {
     bVar5 = bVar5 | 0x40;
-    param_3->flags = bVar5;
+    record->flags = bVar5;
   }
   if (((bVar5 & 0x40) != 0) && (cVar1 != '1')) {
     Sys_Error((ObfuscateErrorText)0x143cc5ec0);
   }
   bVar2 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
   if (bVar2) {
-    pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,2);
+    pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,2);
     if (*pcVar4 == '1') {
-      param_3->flags = param_3->flags | 4;
+      record->flags = record->flags | 4;
     }
-    pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,3);
+    pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,3);
     if (*pcVar4 == 'c') {
-      param_3->flags = param_3->flags | 2;
+      record->flags = record->flags | 2;
     }
     else if (*pcVar4 != 'g') {
       Sys_Error((ObfuscateErrorText)0x143cc5f60);
     }
-    pcVar4 = StringTable_GetColumnValueForRow(param_1,param_2,0xc);
+    pcVar4 = StringTable_GetColumnValueForRow(omnvarsTable,rowIdx,0xc);
     if (*pcVar4 == '1') {
-      bVar5 = param_3->flags;
+      bVar5 = record->flags;
       bVar3 = bVar5 | 0x80;
-      param_3->flags = bVar3;
+      record->flags = bVar3;
       if ((bVar5 & 2) == 0) {
         Sys_Error((ObfuscateErrorText)0x143cc5fa0);
-        bVar3 = param_3->flags;
+        bVar3 = record->flags;
       }
       if ((bVar3 & 4) != 0) {
         Sys_Error((ObfuscateErrorText)0x143cc6070);
@@ -772,38 +772,38 @@ Omnvar_RegisterFlagsFromStringTable(StringTable *param_1,uint param_2,OmnvarDef 
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BG_Omnvar_RegisterFromStringTable(char *param_1,bool param_2)
+void __cdecl BG_Omnvar_RegisterFromStringTable(char *fileName,bool required)
 
 {
   char *pcVar1;
-  OmnvarDef *pOVar2;
+  OmnvarDef *record;
+  char cVar2;
   char cVar3;
-  char cVar4;
-  byte bVar5;
-  bool bVar6;
-  int iVar7;
-  uint uVar8;
-  byte *_Src;
-  char *pcVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  ulonglong uVar13;
-  uint uVar14;
-  uint uVar15;
+  byte bVar4;
+  bool bVar5;
+  int iVar6;
+  uint uVar7;
+  byte *s0;
+  char *pcVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  ulonglong uVar12;
+  uint uVar13;
+  uint rowIdx;
   StringTable *local_res18;
   char *local_res20;
-  longlong lVar12;
+  longlong lVar11;
   
-  if (param_2) {
+  if (required) {
 LAB_1402e48b1:
-    StringTable_GetAsset(param_1,&local_res18);
-    uVar8 = StringTable_GetRowCount(local_res18);
-    if (uVar8 != 0) {
-      uVar15 = 0;
-      if (uVar8 != 0) {
+    StringTable_GetAsset(fileName,&local_res18);
+    uVar7 = StringTable_GetRowCount(local_res18);
+    if (uVar7 != 0) {
+      rowIdx = 0;
+      if (uVar7 != 0) {
         do {
-          _Src = (byte *)StringTable_GetColumnValueForRow(local_res18,uVar15,0);
-          if (*_Src != 0) {
+          s0 = (byte *)StringTable_GetColumnValueForRow(local_res18,rowIdx,0);
+          if (*s0 != 0) {
             if (s_omnvarDefCount == s_omnvarCountCap) {
               Com_Printf(0x10,
                          "Registered %d omnvars from %s ( Error ). \tChecksum so far is 0x%x. \t(%i client, %i game, %i archived, %i pmove)\n"
@@ -811,57 +811,57 @@ LAB_1402e48b1:
               BG_Omnvar_DumpList();
               Sys_Error((ObfuscateErrorText)0x143cc6258);
             }
-            iVar7 = I_strcmp((char *)_Src,"include");
-            pcVar9 = s_omnvarStringBufferTail;
-            if (iVar7 == 0) {
+            iVar6 = I_strcmp((char *)s0,"include");
+            pcVar8 = s_omnvarStringBufferTail;
+            if (iVar6 == 0) {
               Com_Printf(0x10,
                          "Registered %d omnvars from %s ( Include ). \tChecksum so far is 0x%x. \t(%i client, %i game, %i archived, %i pmove)\n"
                         );
-              pcVar9 = StringTable_GetColumnValueForRow(local_res18,uVar15,1);
-              BG_Omnvar_RegisterFromStringTable(pcVar9,true);
+              pcVar8 = StringTable_GetColumnValueForRow(local_res18,rowIdx,1);
+              BG_Omnvar_RegisterFromStringTable(pcVar8,true);
             }
             else {
-              uVar10 = (ulonglong)s_omnvarDefCount;
-              pOVar2 = s_omnvarDefs + uVar10;
-              lVar11 = -1;
+              uVar9 = (ulonglong)s_omnvarDefCount;
+              record = s_omnvarDefs + uVar9;
+              lVar10 = -1;
               do {
-                lVar12 = lVar11;
-                lVar11 = lVar12 + 1;
-              } while (_Src[lVar11] != 0);
-              uVar13 = lVar12 + 2;
+                lVar11 = lVar10;
+                lVar10 = lVar11 + 1;
+              } while (s0[lVar10] != 0);
+              uVar12 = lVar11 + 2;
               if ((ulonglong)
                   ((longlong)&s_omnvarStringBufferTail - (longlong)s_omnvarStringBufferTail) <
-                  uVar13) {
+                  uVar12) {
                 Sys_Error((ObfuscateErrorText)0x143cc5910);
               }
-              memcpy(pcVar9,_Src,uVar13);
-              pOVar2->name = pcVar9;
-              local_res20 = pcVar9 + uVar13;
-              if (pcVar9 == (char *)0x0) {
+              memcpy(pcVar8,s0,uVar12);
+              record->name = pcVar8;
+              local_res20 = pcVar8 + uVar12;
+              if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",
                                    0x25f,ASSERT_TYPE_ASSERT,"(record->name)","%s");
               }
               BG_Omnvar_RegisterTypeFromStringTable
-                        (local_res18,uVar15,pOVar2,&local_res20,(char *)&s_omnvarStringBufferTail);
-              Omnvar_RegisterFlagsFromStringTable(local_res18,uVar15,pOVar2);
+                        (local_res18,rowIdx,record,&local_res20,(char *)&s_omnvarStringBufferTail);
+              Omnvar_RegisterFlagsFromStringTable(local_res18,rowIdx,record);
               s_omnvarStringBufferTail = local_res20;
-              bVar5 = s_omnvarDefs[uVar10].flags;
-              if ((bVar5 & 0x10) != 0) {
+              bVar4 = s_omnvarDefs[uVar9].flags;
+              if ((bVar4 & 0x10) != 0) {
                 if (0x1d < s_omnvarPmoveCount) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",
                                      0x268,ASSERT_TYPE_ASSERT,"(s_omnvarPmoveCount < 30)","%s");
                 }
-                uVar13 = (ulonglong)s_omnvarPmoveCount;
-                s_omnvarDefs[uVar10].pmoveIndex = s_omnvarPmoveCount;
+                uVar12 = (ulonglong)s_omnvarPmoveCount;
+                s_omnvarDefs[uVar9].pmoveIndex = s_omnvarPmoveCount;
                 s_omnvarPmoveCount = s_omnvarPmoveCount + 1;
-                s_omnvarPmoveIndexToPrimaryIndex[uVar13].name = pOVar2->name;
-                bVar5 = s_omnvarDefs[uVar10].flags;
+                s_omnvarPmoveIndexToPrimaryIndex[uVar12].name = record->name;
+                bVar4 = s_omnvarDefs[uVar9].flags;
               }
-              if ((char)bVar5 < '\0') {
-                bVar6 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
-                if (!bVar6) {
+              if ((char)bVar4 < '\0') {
+                bVar5 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
+                if (!bVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",
                                      0x270,ASSERT_TYPE_ASSERT,
@@ -869,15 +869,15 @@ LAB_1402e48b1:
                                      ,"%s");
                 }
                 s_omnvarClientSpectateCount = s_omnvarClientSpectateCount + 1;
-                bVar5 = s_omnvarDefs[uVar10].flags;
+                bVar4 = s_omnvarDefs[uVar9].flags;
               }
-              if ((bVar5 & 4) == 0) {
-                if ((bVar5 & 2) == 0) {
+              if ((bVar4 & 4) == 0) {
+                if ((bVar4 & 2) == 0) {
                   s_omnvarGamescopeCount = s_omnvarGamescopeCount + 1;
                 }
                 else {
-                  bVar6 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
-                  if (!bVar6) {
+                  bVar5 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
+                  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",
                                        0x28b,ASSERT_TYPE_ASSERT,
@@ -895,15 +895,15 @@ LAB_1402e48b1:
                 }
               }
               else {
-                bVar6 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
-                if (!bVar6) {
+                bVar5 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
+                if (!bVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",
                                      0x276,ASSERT_TYPE_ASSERT,
                                      "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::OMNVARS_MULTIPLAYER ))"
                                      ,"%s");
                 }
-                if ((s_omnvarDefs[uVar10].flags & 2) == 0) {
+                if ((s_omnvarDefs[uVar9].flags & 2) == 0) {
                   Com_Printf(0x10,
                              "Registered %d omnvars from %s ( Error ). \tChecksum so far is 0x%x. \t(%i client, %i game, %i archived, %i pmove)\n"
                             );
@@ -919,22 +919,22 @@ LAB_1402e48b1:
                 }
                 s_omnvarPlayerstateCount = s_omnvarPlayerstateCount + 1;
               }
-              lVar11 = -1;
-              uVar14 = ~s_omnvarDataChecksum;
+              lVar10 = -1;
+              uVar13 = ~s_omnvarDataChecksum;
               do {
-                lVar11 = lVar11 + 1;
-              } while (_Src[lVar11] != 0);
-              for (; lVar11 != 0; lVar11 = lVar11 + -1) {
-                bVar5 = *_Src;
-                _Src = _Src + 1;
-                uVar14 = g_crc32Table[(ulonglong)(uVar14 & 0xff) ^ (ulonglong)bVar5] ^ uVar14 >> 8;
+                lVar10 = lVar10 + 1;
+              } while (s0[lVar10] != 0);
+              for (; lVar10 != 0; lVar10 = lVar10 + -1) {
+                bVar4 = *s0;
+                s0 = s0 + 1;
+                uVar13 = g_crc32Table[(ulonglong)(uVar13 & 0xff) ^ (ulonglong)bVar4] ^ uVar13 >> 8;
               }
               s_omnvarDefCount = s_omnvarDefCount + 1;
-              s_omnvarDataChecksum = ~uVar14;
+              s_omnvarDataChecksum = ~uVar13;
             }
           }
-          uVar15 = uVar15 + 1;
-        } while (uVar15 < uVar8);
+          rowIdx = rowIdx + 1;
+        } while (rowIdx < uVar7);
       }
       Com_Printf(0x10,
                  "Registered %d omnvars from %s ( Success ). \tChecksum so far is 0x%x. \t(%i client, %i game, %i archived, %i pmove)\n"
@@ -942,27 +942,27 @@ LAB_1402e48b1:
     }
     return;
   }
-  if (param_1 == (char *)0x0) {
+  if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"(fileName)","%s");
   }
-  pcVar9 = param_1;
-  cVar3 = *param_1;
-  if (' ' < *param_1) {
+  pcVar8 = fileName;
+  cVar2 = *fileName;
+  if (' ' < *fileName) {
     do {
-      cVar4 = cVar3;
-      if (((byte)(cVar4 + 0xbfU) < 0x1a) ||
-         ((((byte)(cVar4 - 0x20U) < 0x3d &&
-           ((0x1000000000001001U >> ((longlong)(char)(cVar4 - 0x20U) & 0x3fU) & 1) != 0)) ||
-          (cVar4 == '|')))) goto LAB_1402e4a20;
-      pcVar1 = pcVar9 + 1;
-      pcVar9 = pcVar9 + 1;
-      cVar3 = *pcVar1;
+      cVar3 = cVar2;
+      if (((byte)(cVar3 + 0xbfU) < 0x1a) ||
+         ((((byte)(cVar3 - 0x20U) < 0x3d &&
+           ((0x1000000000001001U >> ((longlong)(char)(cVar3 - 0x20U) & 0x3fU) & 1) != 0)) ||
+          (cVar3 == '|')))) goto LAB_1402e4a20;
+      pcVar1 = pcVar8 + 1;
+      pcVar8 = pcVar8 + 1;
+      cVar2 = *pcVar1;
     } while (*pcVar1 != '\0');
-    if (' ' < cVar4) {
-      iVar7 = DB_XAssetExists(ASSET_TYPE_STRINGTABLE,param_1);
-      if (iVar7 == 0) {
+    if (' ' < cVar3) {
+      iVar6 = DB_XAssetExists(ASSET_TYPE_STRINGTABLE,fileName);
+      if (iVar6 == 0) {
         return;
       }
       goto LAB_1402e48b1;
@@ -1163,7 +1163,7 @@ void __cdecl BG_Omnvar_BuildHashTable(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_Omnvar_LoadTables(GameModeType param_1,char *param_2,char *param_3)
+void __cdecl BG_Omnvar_LoadTables(GameModeType gameMode,char *gameType,char *mapname)
 
 {
   bool bVar1;
@@ -1180,21 +1180,21 @@ void __cdecl BG_Omnvar_LoadTables(GameModeType param_1,char *param_2,char *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x2d6,
                        ASSERT_TYPE_ASSERT,"(!BG_Omnvar_IsInitialized())","%s");
   }
-  if (param_1 < COUNT) {
-    bVar1 = BG_GameInterface_GameModeIsMP(param_1);
-    if ((bVar1) && (param_2 == (char *)0x0)) {
+  if (gameMode < COUNT) {
+    bVar1 = BG_GameInterface_GameModeIsMP(gameMode);
+    if ((bVar1) && (gameType == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x2d8,
                          ASSERT_TYPE_ASSERT,
                          "(!BG_GameInterface_GameModeIsMP( gameMode ) || gameType)","%s");
     }
-    s_omnvarCountCap = S_OMNVAR_GAME_MODE_COUNT_CAP[param_1];
+    s_omnvarCountCap = S_OMNVAR_GAME_MODE_COUNT_CAP[gameMode];
     if (0x800 < s_omnvarCountCap) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,"(s_omnvarCountCap <= 2048)","%s");
     }
-    uVar2 = (uint)param_1;
+    uVar2 = (uint)gameMode;
     s_omnvarDataChecksum = uVar2;
     BG_Omnvar_RegisterFromStringTable("omnvars/omnvars.csv",true);
     uVar3 = 0;
@@ -1217,7 +1217,7 @@ void __cdecl BG_Omnvar_LoadTables(GameModeType param_1,char *param_2,char *param
       BG_Omnvar_RegisterFromStringTable("omnvars/cp/omnvars.csv",true);
       pcVar4 = "omnvars/cp/levels/omnvars_";
     }
-    if ((param_3 != (char *)0x0) && (pcVar4 != (char *)0x0)) {
+    if ((mapname != (char *)0x0) && (pcVar4 != (char *)0x0)) {
       Com_sprintf(local_438,0x400,"%s%s.csv");
       BG_Omnvar_RegisterFromStringTable(local_438,false);
     }
@@ -1264,47 +1264,47 @@ void __cdecl BG_Omnvar_InitializeDefaultValues(void)
 
 {
   OmnvarValue OVar1;
-  char *pcVar2;
+  char *luiString;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  ulonglong uVar6;
-  bool bVar7;
+  int iVar4;
+  ulonglong uVar5;
+  bool bVar6;
   
   if (s_omnvarDataChecksum == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x31a,
                        ASSERT_TYPE_ASSERT,"(BG_Omnvar_IsInitialized())","%s");
   }
-  uVar6 = 0;
+  uVar5 = 0;
   if (s_omnvarDefCount != 0) {
     do {
-      if ((s_omnvarDefs[uVar6].type == OMNVAR_TYPE_NCS_LUI) &&
-         (uVar3 = NetConstStrings_GetLuiStringCount(), uVar3 != 0)) {
-        uVar4 = GetMinBitCountForNum(uVar3 - 1);
-        if (((int)uVar4 < 0) || (0xff < uVar4)) {
+      if ((s_omnvarDefs[uVar5].type == OMNVAR_TYPE_NCS_LUI) &&
+         (uVar2 = NetConstStrings_GetLuiStringCount(), uVar2 != 0)) {
+        uVar3 = GetMinBitCountForNum(uVar2 - 1);
+        if (((int)uVar3 < 0) || (0xff < uVar3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        pcVar2 = s_omnvarDefs[uVar6].ncsString;
-        s_omnvarDefs[uVar6].maxvalue = uVar3 - 1;
-        s_omnvarDefs[uVar6].numbits = (uchar)uVar4;
-        s_omnvarDefs[uVar6].minvalue = 0;
-        iVar5 = NetConstStrings_GetLuiStringIndex
-                          (pcVar2,&s_omnvarDefs[uVar6].initial.unsignedInteger);
-        if (iVar5 == 0) {
+        luiString = s_omnvarDefs[uVar5].ncsString;
+        s_omnvarDefs[uVar5].maxvalue = uVar2 - 1;
+        s_omnvarDefs[uVar5].numbits = (uchar)uVar3;
+        s_omnvarDefs[uVar5].minvalue = 0;
+        iVar4 = NetConstStrings_GetLuiStringIndex
+                          (luiString,&s_omnvarDefs[uVar5].initial.unsignedInteger);
+        if (iVar4 == 0) {
           Com_PrintError(0x10,"Omnvar \'%s\', of NCS type, could not initialize its default value\n"
                         );
         }
       }
-      OVar1 = s_omnvarDefs[uVar6].initial;
-      uVar3 = (int)uVar6 + 1;
-      bVar7 = uVar3 < s_omnvarDefCount;
-      s_omnvarDefaults[uVar6].timeModified = 0;
-      s_omnvarDefaults[uVar6].current = OVar1;
-      uVar6 = (ulonglong)uVar3;
-    } while (bVar7);
+      OVar1 = s_omnvarDefs[uVar5].initial;
+      uVar2 = (int)uVar5 + 1;
+      bVar6 = uVar2 < s_omnvarDefCount;
+      s_omnvarDefaults[uVar5].timeModified = 0;
+      s_omnvarDefaults[uVar5].current = OVar1;
+      uVar5 = (ulonglong)uVar2;
+    } while (bVar6);
   }
   return;
 }
@@ -1313,7 +1313,7 @@ void __cdecl BG_Omnvar_InitializeDefaultValues(void)
 // 1402E2D00  BG_Omnvar_GetIndexByName  (bgame/bg_omnvar.cpp:823)
 // global s_omnvarDataChecksum 148b810c0 HighGlobal uint (4)
 
-uint __cdecl BG_Omnvar_GetIndexByName(char *param_1)
+uint __cdecl BG_Omnvar_GetIndexByName(char *name)
 
 {
   char *pcVar1;
@@ -1329,7 +1329,7 @@ uint __cdecl BG_Omnvar_GetIndexByName(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"( ( BG_Omnvar_IsInitialized() ) )","( name ) = %s");
   }
-  uVar4 = BG_Omnvar_HashName(param_1);
+  uVar4 = BG_Omnvar_HashName(name);
   uVar3 = s_omnvarHashTable.buckets[uVar4 & 0x7ff].headNodeIndex;
   while( true ) {
     if (uVar3 == 0xffffffff) {
@@ -1349,7 +1349,7 @@ uint __cdecl BG_Omnvar_GetIndexByName(char *param_1)
                        ,"omnvarIdx doesn\'t index s_omnvarDefs\n\t%i not in [0, %i)");
   }
   pcVar5 = s_omnvarDefs[uVar3].name;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1359,7 +1359,7 @@ uint __cdecl BG_Omnvar_GetIndexByName(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar7 = (longlong)param_1 - (longlong)pcVar5;
+  lVar7 = (longlong)name - (longlong)pcVar5;
   lVar6 = 0x7fffffff;
   while( true ) {
     pcVar1 = pcVar5 + lVar7;
@@ -1383,47 +1383,47 @@ uint __cdecl BG_Omnvar_GetIndexByName(char *param_1)
 
 // 1402E2F90  BG_Omnvar_GetNCString  (bgame/bg_omnvar.cpp:842)
 
-int __cdecl BG_Omnvar_GetNCString(OmnvarDef *param_1,OmnvarData *param_2,char **param_3)
+int __cdecl BG_Omnvar_GetNCString(OmnvarDef *def,OmnvarData *data,char **outStringValue)
 
 {
   int iVar1;
   
-  if (param_1->type != OMNVAR_TYPE_NCS_LUI) {
+  if (def->type != OMNVAR_TYPE_NCS_LUI) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x351,
                        ASSERT_TYPE_ASSERT,"","Omnvar %s is not a netconststring type");
   }
-  iVar1 = NetConstStrings_GetLuiStringName((param_2->current).unsignedInteger,param_3);
+  iVar1 = NetConstStrings_GetLuiStringName((data->current).unsignedInteger,outStringValue);
   return iVar1;
 }
 
 
 // 1402E37E0  BG_Omnvar_InsertPmoveValue  (bgame/bg_omnvar.cpp:856)
 
-void __cdecl BG_Omnvar_InsertPmoveValue(OmnvarData *param_1,uint param_2,OmnvarPmoveData *param_3)
+void __cdecl BG_Omnvar_InsertPmoveValue(OmnvarData *data,uint pmoveIdx,OmnvarPmoveData *pmoveData)
 
 {
-  if (param_1 == (OmnvarData *)0x0) {
+  if (data == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x359,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 == (OmnvarPmoveData *)0x0) {
+  if (pmoveData == (OmnvarPmoveData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"(pmoveData)","%s");
   }
-  if (0x1d < param_2) {
+  if (0x1d < pmoveIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x35b,
                        ASSERT_TYPE_ASSERT,"(pmoveIdx < 30)","%s");
   }
-  if (9 < param_3->currentBufferIndex) {
+  if (9 < pmoveData->currentBufferIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x35e,
                        ASSERT_TYPE_ASSERT,"(bufferIdx < 10)","%s");
   }
-  param_3->omnvars[param_2][param_3->currentBufferIndex] = *param_1;
+  pmoveData->omnvars[pmoveIdx][pmoveData->currentBufferIndex] = *data;
   return;
 }
 
@@ -1433,7 +1433,8 @@ void __cdecl BG_Omnvar_InsertPmoveValue(OmnvarData *param_1,uint param_2,OmnvarP
 // global s_omnvarDefCount 148b81098 HighGlobal uint (4)
 
 bool __cdecl
-BG_Omnvar_GetDataAtPmoveTime(OmnvarPmoveData *param_1,uint param_2,int param_3,OmnvarData *param_4)
+BG_Omnvar_GetDataAtPmoveTime
+          (OmnvarPmoveData *pmoveData,uint primaryIdx,int pmoveTime,OmnvarData *outData)
 
 {
   OmnvarData *pOVar1;
@@ -1445,12 +1446,12 @@ BG_Omnvar_GetDataAtPmoveTime(OmnvarPmoveData *param_1,uint param_2,int param_3,O
   uint uVar7;
   float fVar8;
   
-  if (param_1 == (OmnvarPmoveData *)0x0) {
+  if (pmoveData == (OmnvarPmoveData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"(pmoveData)","%s");
   }
-  if (param_4 == (OmnvarData *)0x0) {
+  if (outData == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"(outData)","%s");
@@ -1460,39 +1461,39 @@ BG_Omnvar_GetDataAtPmoveTime(OmnvarPmoveData *param_1,uint param_2,int param_3,O
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(BG_Omnvar_IsInitialized())","%s");
   }
-  param_4->timeModified = 0;
-  param_4->current = (OmnvarValue)0x0;
-  if (s_omnvarDefCount <= param_2) {
+  outData->timeModified = 0;
+  outData->current = (OmnvarValue)0x0;
+  if (s_omnvarDefCount <= primaryIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(unsigned)( idx ) < (unsigned)( s_omnvarDefCount )",
                        "idx doesn\'t index s_omnvarDefCount\n\t%i not in [0, %i)");
   }
-  if (s_omnvarDefs[param_2].type != OMNVAR_TYPE_FLOAT) {
+  if (s_omnvarDefs[primaryIdx].type != OMNVAR_TYPE_FLOAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_FLOAT)","%s");
   }
-  uVar2 = s_omnvarDefs[param_2].pmoveIndex;
+  uVar2 = s_omnvarDefs[primaryIdx].pmoveIndex;
   if (0x1d < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x374,
                        ASSERT_TYPE_ASSERT,"(pmoveIdx < 30)","%s");
   }
-  uVar6 = param_1->currentBufferIndex;
-  pOVar4 = param_1->omnvars[uVar2] + uVar6;
-  pOVar1 = param_1->omnvars[uVar2] + (uVar6 + 1) % 10;
+  uVar6 = pmoveData->currentBufferIndex;
+  pOVar4 = pmoveData->omnvars[uVar2] + uVar6;
+  pOVar1 = pmoveData->omnvars[uVar2] + (uVar6 + 1) % 10;
   if ((pOVar4->timeModified == 0) || (pOVar1->timeModified == 0)) {
     return false;
   }
   uVar3 = 0;
   pOVar5 = pOVar4;
-  if (((uint)param_3 < pOVar4->timeModified) &&
-     (pOVar4 = pOVar1, pOVar5 = pOVar1, pOVar1->timeModified < (uint)param_3)) {
+  if (((uint)pmoveTime < pOVar4->timeModified) &&
+     (pOVar4 = pOVar1, pOVar5 = pOVar1, pOVar1->timeModified < (uint)pmoveTime)) {
     do {
       uVar7 = ((uVar6 - uVar3) + 10) % 10;
-      pOVar4 = param_1->omnvars[uVar2] + (int)uVar7;
-      if (param_1->omnvars[uVar2][(int)uVar7].timeModified < (uint)param_3) {
+      pOVar4 = pmoveData->omnvars[uVar2] + (int)uVar7;
+      if (pmoveData->omnvars[uVar2][(int)uVar7].timeModified < (uint)pmoveTime) {
         uVar6 = 1;
         goto LAB_1402e2a4d;
       }
@@ -1504,13 +1505,13 @@ BG_Omnvar_GetDataAtPmoveTime(OmnvarPmoveData *param_1,uint param_2,int param_3,O
   while (uVar6 = uVar6 + 1, pOVar5 = (OmnvarData *)0x0, uVar6 < 10) {
 LAB_1402e2a4d:
     uVar3 = (uVar6 + uVar7) % 10;
-    pOVar5 = param_1->omnvars[uVar2] + (int)uVar3;
-    if ((uint)param_3 <= param_1->omnvars[uVar2][(int)uVar3].timeModified) break;
+    pOVar5 = pmoveData->omnvars[uVar2] + (int)uVar3;
+    if ((uint)pmoveTime <= pmoveData->omnvars[uVar2][(int)uVar3].timeModified) break;
   }
 LAB_1402e29c1:
   if ((pOVar4 != (OmnvarData *)0x0) && (pOVar5 != (OmnvarData *)0x0)) {
     if (pOVar4->timeModified == pOVar5->timeModified) {
-      *param_4 = *pOVar4;
+      *outData = *pOVar4;
     }
     else {
       if (pOVar5->timeModified <= pOVar4->timeModified) {
@@ -1519,9 +1520,9 @@ LAB_1402e29c1:
                            ASSERT_TYPE_ASSERT,"(endKey->timeModified > startKey->timeModified)","%s"
                           );
       }
-      fVar8 = ApplyLinearMap((float)param_3,(float)pOVar4->timeModified,(float)pOVar5->timeModified)
-      ;
-      (param_4->current).value =
+      fVar8 = ApplyLinearMap((float)pmoveTime,(float)pOVar4->timeModified,
+                             (float)pOVar5->timeModified);
+      (outData->current).value =
            (1.0 - fVar8) * (pOVar4->current).value + fVar8 * (pOVar5->current).value;
     }
     return true;
@@ -1537,19 +1538,19 @@ LAB_1402e29cb:
 
 void __cdecl
 BG_Omnvar_GetDataAtPmoveTime
-          (uint param_1,BgHandler *param_2,uint param_3,int param_4,OmnvarData *param_5)
+          (uint clientEntIndex,BgHandler *handler,uint primaryIdx,int pmoveTime,OmnvarData *outData)
 
 {
-  if (param_5 == (OmnvarData *)0x0) {
+  if (outData == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x3bf,
                        ASSERT_TYPE_ASSERT,"(outData)","%s");
   }
-  param_5->timeModified = 0;
-  param_5->current = (OmnvarValue)0x0;
+  outData->timeModified = 0;
+  outData->current = (OmnvarValue)0x0;
                     /* WARNING: Could not recover jumptable at 0x0001402e279b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_2 + 0xf0))(param_2,param_1,param_3,param_4);
+  (**(code **)((longlong)*handler + 0xf0))(handler,clientEntIndex,primaryIdx,pmoveTime);
   return;
 }
 
@@ -1557,58 +1558,58 @@ BG_Omnvar_GetDataAtPmoveTime
 // 1402E3220  BG_Omnvar_GetValueString  (bgame/bg_omnvar.cpp:971)
 
 void __cdecl
-BG_Omnvar_GetValueString(OmnvarDef *param_1,OmnvarData *param_2,char *param_3,uint param_4)
+BG_Omnvar_GetValueString(OmnvarDef *omnvarDef,OmnvarData *data,char *valueBuf,uint valueBufLen)
 
 {
-  ulonglong uVar1;
+  ulonglong size;
   char *pcStackX_8;
   
-  uVar1 = (ulonglong)param_4;
-  if (param_1 == (OmnvarDef *)0x0) {
+  size = (ulonglong)valueBufLen;
+  if (omnvarDef == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x3cc,
                        ASSERT_TYPE_ASSERT,"(omnvarDef)","%s");
   }
-  if (param_3 != (char *)0x0) {
-    if (param_4 == 0) {
+  if (valueBuf != (char *)0x0) {
+    if (valueBufLen == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x3ce,
                          ASSERT_TYPE_ASSERT,"(valueBufLen > 0)","%s");
     }
-    if (param_2 == (OmnvarData *)0x0) {
-      Core_strcpy(param_3,uVar1,"(none)");
+    if (data == (OmnvarData *)0x0) {
+      Core_strcpy(valueBuf,size,"(none)");
     }
     else {
-      switch(param_1->type) {
+      switch(omnvarDef->type) {
       case OMNVAR_TYPE_BOOL:
-        Com_sprintf_truncate(param_3,uVar1,"%d");
+        Com_sprintf_truncate(valueBuf,size,"%d");
         break;
       case OMNVAR_TYPE_FLOAT:
-        Com_sprintf_truncate(param_3,uVar1,"%f");
+        Com_sprintf_truncate(valueBuf,size,"%f");
         break;
       case OMNVAR_TYPE_INT:
-        Com_sprintf_truncate(param_3,uVar1,"%i");
+        Com_sprintf_truncate(valueBuf,size,"%i");
         break;
       case OMNVAR_TYPE_UINT:
       case OMNVAR_TYPE_TIME:
-        Com_sprintf_truncate(param_3,uVar1,"%d");
+        Com_sprintf_truncate(valueBuf,size,"%d");
         break;
       case OMNVAR_TYPE_NCS_LUI:
-        if (param_1->type != OMNVAR_TYPE_NCS_LUI) {
+        if (omnvarDef->type != OMNVAR_TYPE_NCS_LUI) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x351,
                              ASSERT_TYPE_ASSERT,"","Omnvar %s is not a netconststring type");
         }
-        NetConstStrings_GetLuiStringName((param_2->current).unsignedInteger,&pcStackX_8);
+        NetConstStrings_GetLuiStringName((data->current).unsignedInteger,&pcStackX_8);
         if (pcStackX_8 == (char *)0x0) {
-          Com_sprintf_truncate(param_3,uVar1,"%d");
+          Com_sprintf_truncate(valueBuf,size,"%d");
         }
         else {
-          Core_strcpy_truncate(param_3,uVar1,pcStackX_8);
+          Core_strcpy_truncate(valueBuf,size,pcStackX_8);
         }
         break;
       default:
-        Com_sprintf_truncate(param_3,uVar1,"invalid type %d");
+        Com_sprintf_truncate(valueBuf,size,"invalid type %d");
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x3f7,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
@@ -1627,7 +1628,7 @@ BG_Omnvar_GetValueString(OmnvarDef *param_1,OmnvarData *param_2,char *param_3,ui
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl BG_Omnvar_GetTypeString(OmnvarDef *param_1)
+char * __cdecl BG_Omnvar_GetTypeString(OmnvarDef *omnvarDef)
 
 {
   undefined1 auStackY_88 [32];
@@ -1637,7 +1638,7 @@ char * __cdecl BG_Omnvar_GetTypeString(OmnvarDef *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (omnvarDef == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x3fe,
                        ASSERT_TYPE_ASSERT,"(omnvarDef)","%s");
@@ -1648,14 +1649,14 @@ char * __cdecl BG_Omnvar_GetTypeString(OmnvarDef *param_1)
   local_48[3] = "uint";
   local_28 = "time";
   local_20 = &s_lui;
-  if (OMNVAR_TYPE_NCS_LUI < param_1->type) {
+  if (OMNVAR_TYPE_NCS_LUI < omnvarDef->type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( omnvarDef->type ) < (unsigned)( ( sizeof( *array_counter( OMNVAR_TYPE_STRINGS ) ) + 0 ) )"
                        ,"omnvarDef->type doesn\'t index OMNVAR_TYPE_STRINGS\n\t%i not in [0, %i)");
   }
-  return local_48[(char)param_1->type];
+  return local_48[(char)omnvarDef->type];
 }
 
 

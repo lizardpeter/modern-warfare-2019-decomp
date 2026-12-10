@@ -37,8 +37,8 @@ bdObjectStoreGetUserSummaryObjectsResponse::bdObjectStoreGetUserSummaryObjectsRe
 
 bdObjectStoreGetUserSummaryObjectsResponse * __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::bdObjectStoreGetUserSummaryObjectsResponse
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,bdObjectStoreErrorWrappedObject *param_1
-          ,uint param_2)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,
+          bdObjectStoreErrorWrappedObject *objectList,uint objectListSize)
 
 {
   int in_R9D;
@@ -60,14 +60,14 @@ bdObjectStoreGetUserSummaryObjectsResponse::bdObjectStoreGetUserSummaryObjectsRe
   bdObjectStoreGetUserSummaryObjectResponse::bdObjectStoreGetUserSummaryObjectResponse
             (&this->m_response);
   memset(this->m_authorizationHeaderValue,0,0x1000);
-  bdHandleAssert(param_2 - 1 < 0x32,
+  bdHandleAssert(objectListSize - 1 < 0x32,
                  "objectListSize > 0 && objectListSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetusersummaryobjectsresponse.cpp"
                  ,"bdObjectStoreGetUserSummaryObjectsResponse::setObjectList",0x47,
                  "Length of objectList should be > 0 and <= %d");
-  this->m_objectList = param_1;
-  this->m_objectListSize = param_2;
+  this->m_objectList = objectList;
+  this->m_objectListSize = objectListSize;
   return this;
 }
 
@@ -112,10 +112,10 @@ bdObjectStoreGetUserSummaryObjectsResponse::getObjectListSize
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::hasMoreObjects
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,uint param_1)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,uint objectListIndex)
 
 {
-  return param_1 < this->m_objectListSize;
+  return objectListIndex < this->m_objectListSize;
 }
 
 
@@ -123,12 +123,12 @@ bdObjectStoreGetUserSummaryObjectsResponse::hasMoreObjects
 
 bdObjectStoreObject * __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,uint param_1)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,uint objectListIndex)
 
 {
   bdObjectStoreObject *pbVar1;
   
-  if (this->m_objectListSize <= param_1) {
+  if (this->m_objectListSize <= objectListIndex) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreGetUserSummaryObjectsResponse",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetusersummaryobjectsresponse.cpp"
                  ,"bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex",0x35,
@@ -137,7 +137,7 @@ bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex
     pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList);
     return pbVar1;
   }
-  pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + param_1);
+  pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + objectListIndex);
   return pbVar1;
 }
 
@@ -146,13 +146,13 @@ bdObjectStoreGetUserSummaryObjectsResponse::getObjectAtIndex
 
 void __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::setObjectForResponse
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,uint param_1)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,uint objectListIndex)
 
 {
-  bdObjectStoreObject *pbVar1;
+  bdObjectStoreObject *object;
   
-  pbVar1 = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + param_1);
-  bdObjectStoreGetUserSummaryObjectResponse::setObject(&this->m_response,pbVar1);
+  object = bdObjectStoreErrorWrappedObject::getObject(this->m_objectList + objectListIndex);
+  bdObjectStoreGetUserSummaryObjectResponse::setObject(&this->m_response,object);
   return;
 }
 
@@ -161,18 +161,18 @@ bdObjectStoreGetUserSummaryObjectsResponse::setObjectForResponse
 
 void __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::setObjectList
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,bdObjectStoreErrorWrappedObject *param_1
-          ,uint param_2)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,
+          bdObjectStoreErrorWrappedObject *objectList,uint objectListSize)
 
 {
-  bdHandleAssert(param_2 - 1 < 0x32,
+  bdHandleAssert(objectListSize - 1 < 0x32,
                  "objectListSize > 0 && objectListSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetusersummaryobjectsresponse.cpp"
                  ,"bdObjectStoreGetUserSummaryObjectsResponse::setObjectList",0x47,
                  "Length of objectList should be > 0 and <= %d");
-  this->m_objectList = param_1;
-  this->m_objectListSize = param_2;
+  this->m_objectList = objectList;
+  this->m_objectListSize = objectListSize;
   return;
 }
 
@@ -181,13 +181,14 @@ bdObjectStoreGetUserSummaryObjectsResponse::setObjectList
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::deserialize
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,bdStructBufferDeserializer *deserializer
+          )
 
 {
   bool bVar1;
   
   bVar1 = bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x2060,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x2060,deserializer,
                      &(this->m_response).field_0x1028,
                      *(bdObjectStoreErrorWrappedObject **)&this->field_0x10,
                      *(uint *)&this->m_objectList,USER_SUMMARY_OWNER_TYPE);
@@ -199,7 +200,7 @@ bdObjectStoreGetUserSummaryObjectsResponse::deserialize
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectsResponse::serialize
-          (bdObjectStoreGetUserSummaryObjectsResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetUserSummaryObjectsResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

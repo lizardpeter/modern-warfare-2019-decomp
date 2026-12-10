@@ -8,12 +8,12 @@
 team_change_subscription * __thiscall
 xbox::services::tournaments::team_change_subscription::team_change_subscription
           (team_change_subscription *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *organizerId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *tournamentId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *teamId,
           function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>
-          *param_4,function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-                   *param_5)
+          *handler,function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
+                   *subscriptionErrorHandler)
 
 {
   longlong *this_00;
@@ -25,10 +25,10 @@ xbox::services::tournaments::team_change_subscription::team_change_subscription
   undefined8 uVar5;
   basic_ostream<wchar_t,std::char_traits<wchar_t>_> *pbVar6;
   wchar_t *pwVar7;
-  wchar_t *pwVar8;
-  void *pvVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  wchar_t *_Ptr;
+  void *ptr;
+  uint uVar8;
+  ulonglong uVar9;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_01;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_02;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_03;
@@ -52,12 +52,12 @@ xbox::services::tournaments::team_change_subscription::team_change_subscription
   
   local_1b8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStack_1e8;
-  local_1a8 = param_4;
-  local_1a0 = param_5;
+  local_1a8 = handler;
+  local_1a0 = subscriptionErrorHandler;
   local_1c8 = &local_98;
   local_98._56_8_ = 0;
-  puVar1 = *(undefined8 **)&param_5->field_0x38;
-  local_1c0 = param_3;
+  puVar1 = *(undefined8 **)&subscriptionErrorHandler->field_0x38;
+  local_1c0 = teamId;
   local_1b0 = this;
   if (puVar1 != (undefined8 *)0x0) {
     local_98._56_8_ = (**(code **)*puVar1)(puVar1,&local_98);
@@ -68,17 +68,17 @@ xbox::services::tournaments::team_change_subscription::team_change_subscription
   local_1c8 = (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                *)&this->m_teamChangeHandler;
   *(undefined8 *)&(this->m_teamChangeHandler).field_0x38 = 0;
-  puVar1 = *(undefined8 **)&param_4->field_0x38;
+  puVar1 = *(undefined8 **)&handler->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar5 = (**(code **)*puVar1)(puVar1,local_1c8);
     *(undefined8 *)&(this->m_teamChangeHandler).field_0x38 = uVar5;
   }
   this_02 = &this->m_organizerId;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_02,param_1);
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_02,organizerId);
   this_03 = &this->m_tournamentId;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_03,param_2);
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_03,tournamentId);
   this_01 = &this->m_teamId;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_01,local_1c0);
@@ -135,8 +135,8 @@ xbox::services::tournaments::team_change_subscription::team_change_subscription
      (pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                          ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180),
      pwVar7 != (wchar_t *)0x0)) {
-    pwVar8 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
-                       ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
+    _Ptr = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
+                     ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
     pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
     if (pwVar7 < local_118) {
@@ -148,31 +148,31 @@ xbox::services::tournaments::team_change_subscription::team_change_subscription
        (pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::gptr
                            ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180),
        pwVar7 == (wchar_t *)0x0)) goto LAB_1434a3d8b;
-    pwVar8 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
-                       ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
+    _Ptr = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
+                     ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
     pwVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::egptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)&local_98,
-             pwVar8,(longlong)pwVar7 - (longlong)pwVar8 >> 1);
+             _Ptr,(longlong)pwVar7 - (longlong)_Ptr >> 1);
 LAB_1434a3d8b:
   this_00 = &this->_padding_;
   if ((function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
        *)this_00 == &local_98) {
     if (7 < (ulonglong)local_98._24_8_) {
-      uVar11 = local_98._24_8_ * 2 + 2;
+      uVar9 = local_98._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_98._2_6_,local_98._0_2_);
-      pvVar9 = pvVar4;
-      if (0xfff < uVar11) {
-        uVar11 = local_98._24_8_ * 2 + 0x29;
-        pvVar9 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar9))) {
+      ptr = pvVar4;
+      if (0xfff < uVar9) {
+        uVar9 = local_98._24_8_ * 2 + 0x29;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar11);
+      ::operator_delete(ptr,uVar9);
     }
   }
   else {
@@ -185,9 +185,9 @@ LAB_1434a3d8b:
   }
   *(undefined ***)(local_198 + *(int *)(local_198._0_8_ + 4)) =
        std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::vftable;
-  uVar10 = *(int *)(local_198._0_8_ + 4) - 0x98;
-  uVar11 = (ulonglong)uVar10;
-  *(uint *)(local_198 + (longlong)*(int *)(local_198._0_8_ + 4) + -4) = uVar10;
+  uVar8 = *(int *)(local_198._0_8_ + 4) - 0x98;
+  uVar9 = (ulonglong)uVar8;
+  *(uint *)(local_198 + (longlong)*(int *)(local_198._0_8_ + 4) + -4) = uVar8;
   std::basic_stringbuf<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   ~basic_stringbuf<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_stringbuf<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -198,19 +198,19 @@ LAB_1434a3d8b:
   std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::~basic_ios<wchar_t,std::char_traits<wchar_t>_>
             (&local_100);
   pfVar2 = *(function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)> **)
-            &param_4->field_0x38;
+            &handler->field_0x38;
   if (pfVar2 != (function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>
                  *)0x0) {
     (**(code **)(*(longlong *)pfVar2 + 0x20))
-              (pfVar2,CONCAT71((int7)(uVar11 >> 8),pfVar2 == param_4) ^ 1);
-    *(undefined8 *)&param_4->field_0x38 = 0;
+              (pfVar2,CONCAT71((int7)(uVar9 >> 8),pfVar2 == handler) ^ 1);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   pfVar3 = *(function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-             **)&param_5->field_0x38;
+             **)&subscriptionErrorHandler->field_0x38;
   if (pfVar3 != (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != param_5);
-    *(undefined8 *)&param_5->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != subscriptionErrorHandler);
+    *(undefined8 *)&subscriptionErrorHandler->field_0x38 = 0;
   }
   return this;
 }
@@ -223,16 +223,16 @@ LAB_1434a3d8b:
 
 void __thiscall
 xbox::services::tournaments::team_change_subscription::on_subscription_created
-          (team_change_subscription *this,uint param_1,value *param_2)
+          (team_change_subscription *this,uint id,value *data)
 
 {
   longlong *plVar1;
   void *pvVar2;
   team_change_event_args *ptVar3;
-  real_time_activity_subscription *prVar4;
-  real_time_activity_subscription_error_event_args *prVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  real_time_activity_subscription *subscription;
+  real_time_activity_subscription_error_event_args *prVar4;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_1e8 [32];
   error_code local_1c8;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_1b8;
@@ -245,7 +245,7 @@ xbox::services::tournaments::team_change_subscription::on_subscription_created
   local_198 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_1e8;
   real_time_activity::real_time_activity_subscription::on_subscription_created
-            ((real_time_activity_subscription *)this,param_1,param_2);
+            ((real_time_activity_subscription *)this,id,data);
   if (*(longlong *)&(this->m_teamChangeHandler).field_0x38 == 0) {
     if (this->_padding_ != 0) {
       local_190 = &local_1b8;
@@ -256,30 +256,31 @@ xbox::services::tournaments::team_change_subscription::on_subscription_created
                 (&local_1b8,"JSON not found on subscription",0x1e);
       local_1c8._Mycat = (error_category *)xbox_services_error_code_category();
       local_1c8._Myval = 0x3f0;
-      prVar4 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
-                         (&local_b8,(real_time_activity_subscription *)this);
-      prVar5 = real_time_activity::real_time_activity_subscription_error_event_args::
+      subscription = real_time_activity::real_time_activity_subscription::
+                     real_time_activity_subscription
+                               (&local_b8,(real_time_activity_subscription *)this);
+      prVar4 = real_time_activity::real_time_activity_subscription_error_event_args::
                real_time_activity_subscription_error_event_args
-                         (&local_188,prVar4,&local_1c8,&local_1b8);
+                         (&local_188,subscription,&local_1c8,&local_1b8);
       plVar1 = (longlong *)this->_padding_;
       if (plVar1 == (longlong *)0x0) {
         std::_Xbad_function_call();
         return;
       }
-      (**(code **)(*plVar1 + 0x10))(plVar1,prVar5);
+      (**(code **)(*plVar1 + 0x10))(plVar1,prVar4);
       if (0xf < (ulonglong)local_188.m_errorMessage._24_8_) {
-        uVar7 = local_188.m_errorMessage._24_8_ + 1;
+        size = local_188.m_errorMessage._24_8_ + 1;
         pvVar2 = (void *)CONCAT71(local_188.m_errorMessage._1_7_,local_188.m_errorMessage._0_1_);
-        pvVar6 = pvVar2;
-        if (0xfff < uVar7) {
-          uVar7 = local_188.m_errorMessage._24_8_ + 0x28;
-          pvVar6 = *(void **)((longlong)pvVar2 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+        ptr = pvVar2;
+        if (0xfff < size) {
+          size = local_188.m_errorMessage._24_8_ + 0x28;
+          ptr = *(void **)((longlong)pvVar2 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar6,uVar7);
+        ::operator_delete(ptr,size);
       }
       local_188.m_errorMessage._16_8_ = 0;
       local_188.m_errorMessage._24_8_ = 0xf;
@@ -311,16 +312,16 @@ xbox::services::tournaments::team_change_subscription::on_subscription_created
 
 void __thiscall
 xbox::services::tournaments::team_change_subscription::on_event_received
-          (team_change_subscription *this,value *param_1)
+          (team_change_subscription *this,value *data)
 
 {
   longlong *plVar1;
   void *pvVar2;
   team_change_event_args *ptVar3;
-  real_time_activity_subscription *prVar4;
-  real_time_activity_subscription_error_event_args *prVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  real_time_activity_subscription *subscription;
+  real_time_activity_subscription_error_event_args *prVar4;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_248 [32];
   error_code local_228;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_218;
@@ -344,30 +345,31 @@ xbox::services::tournaments::team_change_subscription::on_event_received
                 (&local_218,"JSON not found on change event",0x1e);
       local_228._Mycat = (error_category *)xbox_services_error_code_category();
       local_228._Myval = 0x3f0;
-      prVar4 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
-                         (&local_118,(real_time_activity_subscription *)this);
-      prVar5 = real_time_activity::real_time_activity_subscription_error_event_args::
+      subscription = real_time_activity::real_time_activity_subscription::
+                     real_time_activity_subscription
+                               (&local_118,(real_time_activity_subscription *)this);
+      prVar4 = real_time_activity::real_time_activity_subscription_error_event_args::
                real_time_activity_subscription_error_event_args
-                         (&local_1e8,prVar4,&local_228,&local_218);
+                         (&local_1e8,subscription,&local_228,&local_218);
       plVar1 = (longlong *)this->_padding_;
       if (plVar1 == (longlong *)0x0) {
         std::_Xbad_function_call();
         return;
       }
-      (**(code **)(*plVar1 + 0x10))(plVar1,prVar5);
+      (**(code **)(*plVar1 + 0x10))(plVar1,prVar4);
       if (0xf < (ulonglong)local_1e8.m_errorMessage._24_8_) {
-        uVar7 = local_1e8.m_errorMessage._24_8_ + 1;
+        size = local_1e8.m_errorMessage._24_8_ + 1;
         pvVar2 = (void *)CONCAT71(local_1e8.m_errorMessage._1_7_,local_1e8.m_errorMessage._0_1_);
-        pvVar6 = pvVar2;
-        if (0xfff < uVar7) {
-          uVar7 = local_1e8.m_errorMessage._24_8_ + 0x28;
-          pvVar6 = *(void **)((longlong)pvVar2 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+        ptr = pvVar2;
+        if (0xfff < size) {
+          size = local_1e8.m_errorMessage._24_8_ + 0x28;
+          ptr = *(void **)((longlong)pvVar2 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar6,uVar7);
+        ::operator_delete(ptr,size);
       }
       local_1e8.m_errorMessage._16_8_ = 0;
       local_1e8.m_errorMessage._24_8_ = 0xf;

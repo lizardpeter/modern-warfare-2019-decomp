@@ -7,62 +7,62 @@
 // global ltc_mp 156674640 HighGlobal _func___cdecl_void_void_ptr * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl rsa_import(uchar *param_1,ulong param_2,Rsa_key *param_3)
+int __cdecl rsa_import(uchar *in,ulong inlen,Rsa_key *key)
 
 {
   int iVar1;
-  uchar *puVar2;
-  int iVar3;
+  uchar *in_00;
+  int iVar2;
   ulong local_res18 [2];
   void *local_res20;
   
-  iVar1 = ltc_init_multi(&param_3->e);
+  iVar1 = ltc_init_multi(&key->e);
   if (iVar1 != 0) {
     return iVar1;
   }
   iVar1 = 1;
-  local_res18[0] = param_2;
-  puVar2 = (*ltc_calloc)(1,(ulonglong)param_2);
-  if (puVar2 == (uchar *)0x0) {
-    iVar3 = 0xd;
+  local_res18[0] = inlen;
+  in_00 = (*ltc_calloc)(1,(ulonglong)inlen);
+  if (in_00 == (uchar *)0x0) {
+    iVar2 = 0xd;
   }
   else {
-    iVar3 = der_decode_subject_public_key_info
-                      (param_1,param_2,0,puVar2,local_res18,6,(ltc_asn1_list_ *)0x0,0);
-    if (iVar3 == 0) {
-      iVar3 = der_decode_sequence_multi(puVar2,local_res18[0]);
-      if (iVar3 == 0) {
-        param_3->type = 0;
+    iVar2 = der_decode_subject_public_key_info
+                      (in,inlen,0,in_00,local_res18,6,(ltc_asn1_list_ *)0x0,0);
+    if (iVar2 == 0) {
+      iVar2 = der_decode_sequence_multi(in_00,local_res18[0]);
+      if (iVar2 == 0) {
+        key->type = 0;
 LAB_1437a4607:
-        iVar3 = 0;
+        iVar2 = 0;
         goto LAB_1437a4609;
       }
     }
     else {
-      iVar3 = der_decode_sequence_multi(param_1,param_2);
-      if ((iVar3 == 0) || (iVar3 == 0x15)) {
-        iVar3 = (*ltc_mp.compare_d)(param_3->N,0);
-        if (iVar3 == 0) {
-          iVar3 = (*ltc_mp.init)(&local_res20);
-          if (iVar3 == 0) {
-            iVar3 = der_decode_sequence_multi(param_1,param_2);
-            if (iVar3 == 0) {
+      iVar2 = der_decode_sequence_multi(in,inlen);
+      if ((iVar2 == 0) || (iVar2 == 0x15)) {
+        iVar2 = (*ltc_mp.compare_d)(key->N,0);
+        if (iVar2 == 0) {
+          iVar2 = (*ltc_mp.init)(&local_res20);
+          if (iVar2 == 0) {
+            iVar2 = der_decode_sequence_multi(in,inlen);
+            if (iVar2 == 0) {
               (*ltc_mp.deinit)(local_res20);
 LAB_1437a4605:
-              param_3->type = iVar1;
+              key->type = iVar1;
               goto LAB_1437a4607;
             }
             (*ltc_mp.deinit)(local_res20);
           }
         }
         else {
-          iVar1 = (*ltc_mp.compare_d)(param_3->N,1);
+          iVar1 = (*ltc_mp.compare_d)(key->N,1);
           if (iVar1 == 0) {
-            iVar3 = 0x12;
+            iVar2 = 0x12;
           }
           else {
-            iVar3 = der_decode_sequence_multi(param_1,param_2);
-            if (iVar3 == 0) {
+            iVar2 = der_decode_sequence_multi(in,inlen);
+            if (iVar2 == 0) {
               iVar1 = 0;
               goto LAB_1437a4605;
             }
@@ -71,11 +71,11 @@ LAB_1437a4605:
       }
     }
   }
-  ltc_deinit_multi(param_3->d);
+  ltc_deinit_multi(key->d);
 LAB_1437a4609:
-  if (puVar2 != (uchar *)0x0) {
-    (*ltc_free)(puVar2);
+  if (in_00 != (uchar *)0x0) {
+    (*ltc_free)(in_00);
   }
-  return iVar3;
+  return iVar2;
 }
 

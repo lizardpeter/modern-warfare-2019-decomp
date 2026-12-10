@@ -20,16 +20,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 uint __cdecl
 CG_Turret_PlaySoundAlias
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,SndAliasLookup *param_4)
+          (LocalClientNum_t localClientNum,int entNum,vec3_t *origin,SndAliasLookup *snd)
 
 {
   uint uVar1;
   CgSoundSystem *this;
-  SndAliasList *pSVar2;
+  SndAliasList *aliasList;
   
-  this = CgSoundSystem::GetSoundSystem(param_1);
-  pSVar2 = SND_FindAlias(param_4->name);
-  uVar1 = CgSoundSystem::PlaySoundAlias(this,param_2,param_3,pSVar2);
+  this = CgSoundSystem::GetSoundSystem(localClientNum);
+  aliasList = SND_FindAlias(snd->name);
+  uVar1 = CgSoundSystem::PlaySoundAlias(this,entNum,origin,aliasList);
   return uVar1;
 }
 
@@ -41,22 +41,22 @@ CG_Turret_PlaySoundAlias
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_Turret_Reset(centity_t *param_1)
+void __cdecl CG_Turret_Reset(centity_t *cent)
 
 {
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->nextState).eType != ET_TURRET) {
+  if ((cent->nextState).eType != ET_TURRET) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_TURRET)","%s");
   }
-  memset(&(param_1->pose).field20_0xa0,0,0x50);
-  *(undefined4 *)((longlong)&(param_1->pose).field20_0xa0.coverWall.sag + 1) = 0xfefefefe;
-  (param_1->pose).field20_0xa0.turret.tagIdx_barrel = 0xfe;
+  memset(&(cent->pose).field20_0xa0,0,0x50);
+  *(undefined4 *)((longlong)&(cent->pose).field20_0xa0.coverWall.sag + 1) = 0xfefefefe;
+  (cent->pose).field20_0xa0.turret.tagIdx_barrel = 0xfe;
   return;
 }
 
@@ -69,19 +69,19 @@ void __cdecl CG_Turret_Reset(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_Turret_StopSounds(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_Turret_StopSounds(LocalClientNum_t localClientNum,int entNum)
 
 {
   centity_t *pcVar1;
   CgSoundSystem *this;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entNum);
   if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x4c,
@@ -94,8 +94,8 @@ void __cdecl CG_Turret_StopSounds(LocalClientNum_t param_1,int param_2)
   }
   *(undefined2 *)((longlong)&(pcVar1->pose).field20_0xa0 + 0x22) = 0;
   *(undefined8 *)((longlong)&(pcVar1->pose).field20_0xa0 + 0x24) = 0;
-  this = CgSoundSystem::GetSoundSystem(param_1);
-  CgSoundSystem::StopSoundsOnEnt(this,param_2);
+  this = CgSoundSystem::GetSoundSystem(localClientNum);
+  CgSoundSystem::StopSoundsOnEnt(this,entNum);
   return;
 }
 
@@ -108,30 +108,30 @@ void __cdecl CG_Turret_StopSounds(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Turret_ShutdownEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Turret_ShutdownEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   int iVar1;
   centity_t *pcVar2;
   CgSoundSystem *this;
-  uint uVar3;
+  uint entityIndex;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  iVar1 = param_2->flags;
-  (param_2->pose).field20_0xa0.turret.deployed = false;
+  iVar1 = cent->flags;
+  (cent->pose).field20_0xa0.turret.deployed = false;
   if ((iVar1 & 1) != 0) {
-    uVar3 = (uint)(param_2->nextState).number;
-    if (0x7ff < uVar3) {
+    entityIndex = (uint)(cent->nextState).number;
+    if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x49,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                          "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar2 = CG_GetEntity(param_1,uVar3);
+    pcVar2 = CG_GetEntity(localClientNum,entityIndex);
     if (pcVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x4c,
@@ -144,8 +144,8 @@ void __cdecl CG_Turret_ShutdownEntity(LocalClientNum_t param_1,centity_t *param_
     }
     *(undefined2 *)((longlong)&(pcVar2->pose).field20_0xa0 + 0x22) = 0;
     *(undefined8 *)((longlong)&(pcVar2->pose).field20_0xa0 + 0x24) = 0;
-    this = CgSoundSystem::GetSoundSystem(param_1);
-    CgSoundSystem::StopSoundsOnEnt(this,uVar3);
+    this = CgSoundSystem::GetSoundSystem(localClientNum);
+    CgSoundSystem::StopSoundsOnEnt(this,entityIndex);
   }
   return;
 }
@@ -171,63 +171,64 @@ void __cdecl CG_Turret_ShutdownEntity(LocalClientNum_t param_1,centity_t *param_
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-uchar __cdecl CG_Turret_GetSpinSoundCount(LocalClientNum_t param_1,centity_t *param_2)
+uchar __cdecl CG_Turret_GetSpinSoundCount(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  Weapon *pWVar1;
-  WeaponDef *pWVar2;
-  byte bVar3;
-  ulonglong uVar4;
+  Weapon *r_weapon;
+  WeaponDef *pWVar1;
+  byte bVar2;
+  ulonglong uVar3;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar1 = BG_GetWeaponForEntity
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&param_2->nextState);
-  pWVar2 = BG_WeaponDef(pWVar1,false);
-  if (pWVar2 == (WeaponDef *)0x0) {
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &cent->nextState);
+  pWVar1 = BG_WeaponDef(r_weapon,false);
+  if (pWVar1 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x75,
                        ASSERT_TYPE_SANITY,"( weapDef )","%s");
   }
-  uVar4 = 0;
+  uVar3 = 0;
   do {
-    bVar3 = (byte)uVar4;
-    if ((pWVar2->turretBarrelSpinUpSnd[uVar4].name == (char *)0x0) ||
-       (pWVar2->turretBarrelSpinDownSnd[uVar4].name == (char *)0x0)) break;
-    bVar3 = bVar3 + 1;
-    uVar4 = (ulonglong)bVar3;
-  } while (bVar3 < 4);
-  if (bVar3 == 0) {
+    bVar2 = (byte)uVar3;
+    if ((pWVar1->turretBarrelSpinUpSnd[uVar3].name == (char *)0x0) ||
+       (pWVar1->turretBarrelSpinDownSnd[uVar3].name == (char *)0x0)) break;
+    bVar2 = bVar2 + 1;
+    uVar3 = (ulonglong)bVar2;
+  } while (bVar2 < 4);
+  if (bVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"( ( numSounds > 0 ) )","( numSounds ) = %i");
   }
-  if (pWVar2->turretBarrelSpinUpSnd[(ulonglong)bVar3 - 1].name == (char *)0x0) {
+  if (pWVar1->turretBarrelSpinUpSnd[(ulonglong)bVar2 - 1].name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(weapDef->turretBarrelSpinUpSnd[numSounds-1].name != 0)",
                        "%s");
   }
-  if (pWVar2->turretBarrelSpinUpSnd[(ulonglong)bVar3 + 3].name == (char *)0x0) {
+  if (pWVar1->turretBarrelSpinUpSnd[(ulonglong)bVar2 + 3].name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x80,
                        ASSERT_TYPE_ASSERT,
                        "(weapDef->turretBarrelSpinDownSnd[numSounds-1].name != 0)","%s");
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -258,92 +259,92 @@ uchar __cdecl CG_Turret_GetSpinSoundCount(LocalClientNum_t param_1,centity_t *pa
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Turret_UpdateBarrelSpinSound(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Turret_UpdateBarrelSpinSound(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  entityState_t *peVar1;
-  int iVar2;
-  uint uVar3;
+  entityState_t *es;
+  int iVar1;
+  uint uVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  byte bVar6;
-  Weapon *pWVar7;
-  WeaponDef *pWVar8;
-  cg_t *pcVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  byte bVar5;
+  Weapon *r_weapon;
+  WeaponDef *weaponDef;
+  cg_t *pcVar6;
+  float fVar7;
+  undefined1 auVar8 [16];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  peVar1 = &param_2->nextState;
-  pWVar7 = BG_GetWeaponForEntity((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],peVar1);
-  pWVar8 = BG_WeaponDef(pWVar7,false);
-  bVar5 = true;
-  if (pWVar8 != (WeaponDef *)0x0) {
-    if (pWVar8->turretBarrelSpinEnabled != false) {
-      pcVar9 = CG_GetLocalClientGlobals(param_1);
-      if (pcVar9 == (cg_t *)0x0) {
+  es = &cent->nextState;
+  r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],es);
+  weaponDef = BG_WeaponDef(r_weapon,false);
+  bVar4 = true;
+  if (weaponDef != (WeaponDef *)0x0) {
+    if (weaponDef->turretBarrelSpinEnabled != false) {
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+      if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",
                            0xa8,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
+      if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x868,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      bVar4 = BG_IsTurretActiveFlags(&(pcVar9->predictedPlayerState).eFlags);
-      if ((!bVar4) || ((pcVar9->predictedPlayerState).viewlocked_entNum != peVar1->number)) {
-        bVar5 = false;
+      bVar3 = BG_IsTurretActiveFlags(&(pcVar6->predictedPlayerState).eFlags);
+      if ((!bVar3) || ((pcVar6->predictedPlayerState).viewlocked_entNum != es->number)) {
+        bVar4 = false;
       }
-      if (peVar1 == (entityState_t *)0x0) {
+      if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x828,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      bVar4 = BG_IsTurretActiveFlags(&(param_2->nextState).lerp.eFlags);
-      if ((((!bVar4) || (bVar5)) || (bVar5 = CL_IsRenderingSplitScreen(), !bVar5)) &&
-         (((iVar2 = (param_2->pose).field20_0xa0.turret.barrelRollSndTime, iVar2 < 1 ||
-           ((param_2->pose).field20_0xa0.turret.barrelRollSndLastRotating !=
-            (bool)((byte)(param_2->nextState).lerp.u.player.executionWeaponHandle.m_mapEntryId & 1))
-           ) || (iVar2 <= pcVar9->time + pcVar9->frametime * 2)))) {
-        if (iVar2 == 0) {
-          fVar10 = BG_Turret_ComputeBarrelSpinRate
-                             (pWVar8,&(param_2->nextState).lerp.u.turret,
-                              pcVar9->time - (pcVar9->predictedPlayerState).deltaTime);
-          uVar3 = (param_2->nextState).lerp.u.coverWall.coverGrid[5];
-          bVar6 = CG_Turret_GetSpinSoundCount(param_1,param_2);
-          auVar11._0_12_ = ZEXT812(0);
-          auVar11._12_4_ = 0;
-          if ((uVar3 & 1) == 0) {
-            auVar11 = vroundss_avx(auVar11,ZEXT416((uint)((float)bVar6 * fVar10)),1);
-            fVar10 = auVar11._0_4_;
+      bVar3 = BG_IsTurretActiveFlags(&(cent->nextState).lerp.eFlags);
+      if ((((!bVar3) || (bVar4)) || (bVar4 = CL_IsRenderingSplitScreen(), !bVar4)) &&
+         (((iVar1 = (cent->pose).field20_0xa0.turret.barrelRollSndTime, iVar1 < 1 ||
+           ((cent->pose).field20_0xa0.turret.barrelRollSndLastRotating !=
+            (bool)((byte)(cent->nextState).lerp.u.player.executionWeaponHandle.m_mapEntryId & 1)))
+          || (iVar1 <= pcVar6->time + pcVar6->frametime * 2)))) {
+        if (iVar1 == 0) {
+          fVar7 = BG_Turret_ComputeBarrelSpinRate
+                            (weaponDef,&(cent->nextState).lerp.u.turret,
+                             pcVar6->time - (pcVar6->predictedPlayerState).deltaTime);
+          uVar2 = (cent->nextState).lerp.u.coverWall.coverGrid[5];
+          bVar5 = CG_Turret_GetSpinSoundCount(localClientNum,cent);
+          auVar8._0_12_ = ZEXT812(0);
+          auVar8._12_4_ = 0;
+          if ((uVar2 & 1) == 0) {
+            auVar8 = vroundss_avx(auVar8,ZEXT416((uint)((float)bVar5 * fVar7)),1);
+            fVar7 = auVar8._0_4_;
           }
           else {
-            auVar11 = vroundss_avx(auVar11,ZEXT416((uint)((float)bVar6 * fVar10)),2);
-            fVar10 = auVar11._0_4_;
+            auVar8 = vroundss_avx(auVar8,ZEXT416((uint)((float)bVar5 * fVar7)),2);
+            fVar7 = auVar8._0_4_;
           }
-          (param_2->pose).field20_0xa0.turret.barrelRollSndIndex = (uchar)(int)fVar10;
+          (cent->pose).field20_0xa0.turret.barrelRollSndIndex = (uchar)(int)fVar7;
         }
-        (param_2->pose).field20_0xa0.turret.barrelRollSndLastRotating =
-             (bool)(*(byte *)((longlong)&(param_2->nextState).lerp.u + 0x14) & 1);
-        (param_2->pose).field20_0xa0.turret.barrelRollSndTime = pcVar9->time;
-        bVar5 = CG_EntityWorkers_TryAddTurretBarrelSpinSoundRequest(param_1,(int)peVar1->number);
-        if (!bVar5) {
-          CG_Turret_UpdateBarrelSpinSoundPlayback(param_1,(int)peVar1->number);
+        (cent->pose).field20_0xa0.turret.barrelRollSndLastRotating =
+             (bool)(*(byte *)((longlong)&(cent->nextState).lerp.u + 0x14) & 1);
+        (cent->pose).field20_0xa0.turret.barrelRollSndTime = pcVar6->time;
+        bVar4 = CG_EntityWorkers_TryAddTurretBarrelSpinSoundRequest(localClientNum,(int)es->number);
+        if (!bVar4) {
+          CG_Turret_UpdateBarrelSpinSoundPlayback(localClientNum,(int)es->number);
         }
       }
     }
@@ -375,7 +376,7 @@ void __cdecl CG_Turret_UpdateBarrelSpinSound(LocalClientNum_t param_1,centity_t 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl CG_Turret_UpdateBarrelSpinSoundPlayback(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_Turret_UpdateBarrelSpinSoundPlayback(LocalClientNum_t localClientNum,uint entNum)
 
 {
   uchar *puVar1;
@@ -386,13 +387,13 @@ void __cdecl CG_Turret_UpdateBarrelSpinSoundPlayback(LocalClientNum_t param_1,ui
   bool bVar6;
   byte bVar7;
   uint uVar8;
-  centity_t *pcVar9;
-  Weapon *pWVar10;
-  WeaponDef *pWVar11;
-  CgSoundSystem *pCVar12;
-  SndAliasList *pSVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
+  centity_t *cent;
+  Weapon *r_weapon;
+  WeaponDef *pWVar9;
+  CgSoundSystem *pCVar10;
+  SndAliasList *pSVar11;
+  longlong lVar12;
+  vec3_t *pvVar13;
   int local_res8 [2];
   vec3_t local_30 [2];
   
@@ -404,78 +405,79 @@ void __cdecl CG_Turret_UpdateBarrelSpinSoundPlayback(LocalClientNum_t param_1,ui
                        "Even though the sounds can be threaded off, we care about the playback ID here, so this work must be deferred"
                       );
   }
-  pcVar9 = CG_GetEntity(param_1,param_2);
-  if ((pcVar9->flags & 1) == 0) {
+  cent = CG_GetEntity(localClientNum,entNum);
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar10 = BG_GetWeaponForEntity
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&pcVar9->nextState);
-  pWVar11 = BG_WeaponDef(pWVar10,false);
-  if (pWVar11 != (WeaponDef *)0x0) {
-    bVar3 = (pcVar9->pose).field20_0xa0.turret.barrelRollSndIndex;
-    bVar7 = CG_Turret_GetSpinSoundCount(param_1,pcVar9);
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &cent->nextState);
+  pWVar9 = BG_WeaponDef(r_weapon,false);
+  if (pWVar9 != (WeaponDef *)0x0) {
+    bVar3 = (cent->pose).field20_0xa0.turret.barrelRollSndIndex;
+    bVar7 = CG_Turret_GetSpinSoundCount(localClientNum,cent);
     if (bVar3 <= bVar7) {
-      if ((pcVar9->pose).field20_0xa0.turret.barrelRollSndLastRotating == false) {
-        uVar4 = (pcVar9->pose).field20_0xa0.turret.barrelRollSndIndex;
+      if ((cent->pose).field20_0xa0.turret.barrelRollSndLastRotating == false) {
+        uVar4 = (cent->pose).field20_0xa0.turret.barrelRollSndIndex;
         if (uVar4 == '\0') {
-          pCVar12 = CgSoundSystem::GetSoundSystem(param_1);
+          pCVar10 = CgSoundSystem::GetSoundSystem(localClientNum);
           CgSoundSystem::StopSoundAlias
-                    (pCVar12,(int)(pcVar9->nextState).number,
-                     (SndAliasLookup)(pWVar11->turretBarrelSpinMaxSnd).name);
+                    (pCVar10,(int)(cent->nextState).number,
+                     (SndAliasLookup)(pWVar9->turretBarrelSpinMaxSnd).name);
           uVar8 = 0;
-          (pcVar9->pose).field20_0xa0.turret.barrelSoundPlaybackId = 0;
+          (cent->pose).field20_0xa0.turret.barrelSoundPlaybackId = 0;
         }
         else {
-          (pcVar9->pose).field20_0xa0.turret.barrelRollSndIndex = uVar4 + 0xff;
-          CG_GetPoseOrigin(&pcVar9->pose,local_30);
-          bVar3 = (pcVar9->pose).field20_0xa0.turret.barrelRollSndIndex;
-          sVar5 = (pcVar9->nextState).number;
-          pCVar12 = CgSoundSystem::GetSoundSystem(param_1);
-          pSVar13 = SND_FindAlias(pWVar11->turretBarrelSpinDownSnd[bVar3].name);
-          uVar8 = CgSoundSystem::PlaySoundAlias(pCVar12,(int)sVar5,local_30,pSVar13);
-          (pcVar9->pose).field20_0xa0.turret.barrelSoundPlaybackId = uVar8;
-          pvVar15 = local_30;
-          for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-            *(undefined1 *)pvVar15 = 0;
-            pvVar15 = (vec3_t *)((longlong)pvVar15 + 1);
+          (cent->pose).field20_0xa0.turret.barrelRollSndIndex = uVar4 + 0xff;
+          CG_GetPoseOrigin(&cent->pose,local_30);
+          bVar3 = (cent->pose).field20_0xa0.turret.barrelRollSndIndex;
+          sVar5 = (cent->nextState).number;
+          pCVar10 = CgSoundSystem::GetSoundSystem(localClientNum);
+          pSVar11 = SND_FindAlias(pWVar9->turretBarrelSpinDownSnd[bVar3].name);
+          uVar8 = CgSoundSystem::PlaySoundAlias(pCVar10,(int)sVar5,local_30,pSVar11);
+          (cent->pose).field20_0xa0.turret.barrelSoundPlaybackId = uVar8;
+          pvVar13 = local_30;
+          for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+            *(undefined1 *)pvVar13 = 0;
+            pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
           }
         }
       }
       else {
-        CG_GetPoseOrigin(&pcVar9->pose,local_30);
-        bVar3 = (pcVar9->pose).field20_0xa0.turret.barrelRollSndIndex;
-        bVar7 = CG_Turret_GetSpinSoundCount(param_1,pcVar9);
+        CG_GetPoseOrigin(&cent->pose,local_30);
+        bVar3 = (cent->pose).field20_0xa0.turret.barrelRollSndIndex;
+        bVar7 = CG_Turret_GetSpinSoundCount(localClientNum,cent);
         if (bVar3 < bVar7) {
-          sVar5 = (pcVar9->nextState).number;
-          pCVar12 = CgSoundSystem::GetSoundSystem(param_1);
-          pSVar13 = SND_FindAlias(pWVar11->turretBarrelSpinUpSnd[bVar3].name);
-          uVar8 = CgSoundSystem::PlaySoundAlias(pCVar12,(int)sVar5,local_30,pSVar13);
-          puVar1 = &(pcVar9->pose).field20_0xa0.turret.barrelRollSndIndex;
+          sVar5 = (cent->nextState).number;
+          pCVar10 = CgSoundSystem::GetSoundSystem(localClientNum);
+          pSVar11 = SND_FindAlias(pWVar9->turretBarrelSpinUpSnd[bVar3].name);
+          uVar8 = CgSoundSystem::PlaySoundAlias(pCVar10,(int)sVar5,local_30,pSVar11);
+          puVar1 = &(cent->pose).field20_0xa0.turret.barrelRollSndIndex;
           *puVar1 = *puVar1 + '\x01';
         }
         else {
-          sVar5 = (pcVar9->nextState).number;
-          pCVar12 = CgSoundSystem::GetSoundSystem(param_1);
-          pSVar13 = SND_FindAlias((pWVar11->turretBarrelSpinMaxSnd).name);
-          uVar8 = CgSoundSystem::PlaySoundAlias(pCVar12,(int)sVar5,local_30,pSVar13);
+          sVar5 = (cent->nextState).number;
+          pCVar10 = CgSoundSystem::GetSoundSystem(localClientNum);
+          pSVar11 = SND_FindAlias((pWVar9->turretBarrelSpinMaxSnd).name);
+          uVar8 = CgSoundSystem::PlaySoundAlias(pCVar10,(int)sVar5,local_30,pSVar11);
         }
-        (pcVar9->pose).field20_0xa0.turret.barrelSoundPlaybackId = uVar8;
-        pvVar15 = local_30;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)pvVar15 = 0;
-          pvVar15 = (vec3_t *)((longlong)pvVar15 + 1);
+        (cent->pose).field20_0xa0.turret.barrelSoundPlaybackId = uVar8;
+        pvVar13 = local_30;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar13 = 0;
+          pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
         }
-        uVar8 = (pcVar9->pose).field20_0xa0.turret.barrelSoundPlaybackId;
+        uVar8 = (cent->pose).field20_0xa0.turret.barrelSoundPlaybackId;
       }
       if ((uVar8 != 0) && (bVar6 = SND_GetLengthMS(uVar8,local_res8), bVar6)) {
-        piVar2 = &(pcVar9->pose).field20_0xa0.turret.barrelRollSndTime;
+        piVar2 = &(cent->pose).field20_0xa0.turret.barrelRollSndTime;
         *piVar2 = *piVar2 + local_res8[0];
       }
       return;
@@ -523,53 +525,53 @@ void __cdecl CG_Turret_UpdateBarrelSpinSoundPlayback(LocalClientNum_t param_1,ui
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Turret_UpdateMotionSounds(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Turret_UpdateMotionSounds(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  entityState_t *peVar1;
+  entityState_t *es;
   CgVehicleSystem *this;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  uint uVar4;
-  Weapon *pWVar5;
-  SndAliasLookup SVar6;
-  SndAliasLookup SVar7;
-  centity_t *pcVar8;
-  longlong lVar9;
-  VehicleClient *pVVar10;
-  cg_t *pcVar11;
-  SndAliasList *pSVar12;
-  CgSoundSystem *pCVar13;
-  vec3_t *pvVar14;
-  undefined4 uVar15;
+  uint uVar3;
+  Weapon *r_weapon;
+  SndAliasLookup name;
+  SndAliasLookup name_00;
+  centity_t *pcVar4;
+  longlong lVar5;
+  VehicleClient *pVVar6;
+  cg_t *pcVar7;
+  SndAliasList *pSVar8;
+  CgSoundSystem *pCVar9;
+  vec3_t *pvVar10;
+  undefined4 uVar11;
   vec3_t local_50 [3];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  peVar1 = &param_2->nextState;
-  pWVar5 = BG_GetWeaponForEntity((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],peVar1);
-  SVar6 = BG_TurretSpinSound(pWVar5,false);
-  SVar7 = BG_TurretStopSpinSound(pWVar5,false);
-  CG_GetPoseOrigin(&param_2->pose,local_50);
-  pcVar8 = CG_Turret_GetTurretEnt(param_1);
-  if (pcVar8 != param_2) {
-    pcVar8 = CG_Entity_GetLinkToParent(param_1,param_2);
-    if (pcVar8 == (centity_t *)0x0) goto LAB_141999825;
-    bVar3 = BG_IsVehicleEntity(&pcVar8->nextState);
-    if (!bVar3) goto LAB_141999825;
+  es = &cent->nextState;
+  r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],es);
+  name = BG_TurretSpinSound(r_weapon,false);
+  name_00 = BG_TurretStopSpinSound(r_weapon,false);
+  CG_GetPoseOrigin(&cent->pose,local_50);
+  pcVar4 = CG_Turret_GetTurretEnt(localClientNum);
+  if (pcVar4 != cent) {
+    pcVar4 = CG_Entity_GetLinkToParent(localClientNum,cent);
+    if (pcVar4 == (centity_t *)0x0) goto LAB_141999825;
+    bVar2 = BG_IsVehicleEntity(&pcVar4->nextState);
+    if (!bVar2) goto LAB_141999825;
     if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x196,
@@ -577,86 +579,86 @@ void __cdecl CG_Turret_UpdateMotionSounds(LocalClientNum_t param_1,centity_t *pa
                          "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                         );
     }
-    if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+    if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                          ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n"
                         );
     }
-    this = CgVehicleSystem::ms_vehicleSystemArray[(int)param_1];
+    this = CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum];
     if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x13a
                          ,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
     }
-    lVar9 = (**(code **)(this->_padding_ + 0x20))(this);
-    if (lVar9 == 0) goto LAB_141999825;
-    if ((*(int *)(lVar9 + 0xf8) == 0) || (*(char *)(lVar9 + 0x100) != '\0')) {
-      bVar3 = false;
-    }
-    else {
-      bVar3 = true;
-    }
-    if ((*(int *)(lVar9 + 0xf8) == 0) || (*(int *)(lVar9 + 0x104) != 4)) {
+    lVar5 = (**(code **)(this->_padding_ + 0x20))(this);
+    if (lVar5 == 0) goto LAB_141999825;
+    if ((*(int *)(lVar5 + 0xf8) == 0) || (*(char *)(lVar5 + 0x100) != '\0')) {
       bVar2 = false;
     }
     else {
       bVar2 = true;
     }
-    if ((!bVar3) && (!bVar2)) goto LAB_141999825;
-    SVar6.name = *(char **)(lVar9 + 0xca8);
-    SVar7.name = *(char **)(lVar9 + 0xcb0);
-    pVVar10 = CgVehicleSystem::GetClient(this,pcVar8);
-    if (pVVar10 == (VehicleClient *)0x0) {
+    if ((*(int *)(lVar5 + 0xf8) == 0) || (*(int *)(lVar5 + 0x104) != 4)) {
+      bVar1 = false;
+    }
+    else {
+      bVar1 = true;
+    }
+    if ((!bVar2) && (!bVar1)) goto LAB_141999825;
+    name.name = *(char **)(lVar5 + 0xca8);
+    name_00.name = *(char **)(lVar5 + 0xcb0);
+    pVVar6 = CgVehicleSystem::GetClient(this,pcVar4);
+    if (pVVar6 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x150
                          ,ASSERT_TYPE_ASSERT,"(vehClient)","%s");
     }
-    local_50[0]._0_4_ = (pVVar10->audioState).entOrigin.v[0];
-    local_50[0]._4_4_ = (pVVar10->audioState).entOrigin.v[1];
-    local_50[0]._8_4_ = (pVVar10->audioState).entOrigin.v[2];
+    local_50[0]._0_4_ = (pVVar6->audioState).entOrigin.v[0];
+    local_50[0]._4_4_ = (pVVar6->audioState).entOrigin.v[1];
+    local_50[0]._8_4_ = (pVVar6->audioState).entOrigin.v[2];
   }
-  if ((SVar6.name != (char *)0x0) || (SVar7.name != (char *)0x0)) {
-    pcVar11 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar11 == (cg_t *)0x0) {
+  if ((name.name != (char *)0x0) || (name_00.name != (char *)0x0)) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x15f
                          ,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    bVar3 = pcVar11->turretMoving;
-    uVar4 = (param_2->nextState).lerp.u.coverWall.coverGrid[5] >> 5;
-    pcVar11->turretMoving = (bool)((byte)uVar4 & 1);
-    uVar15 = 0x3f800000;
-    if ((SVar6.name != (char *)0x0) && ((uVar4 & 1) != 0)) {
-      pSVar12 = SND_TryFindAlias(SVar6.name);
-      if (pSVar12 != (SndAliasList *)0x0) {
-        pCVar13 = CgSoundSystem::GetSoundSystem(param_1);
-        (**(code **)(pCVar13->_padding_ + 0x20))
-                  (pCVar13,(int)peVar1->number,local_50,pSVar12,volumeScale,uVar15,0);
+    bVar2 = pcVar7->turretMoving;
+    uVar3 = (cent->nextState).lerp.u.coverWall.coverGrid[5] >> 5;
+    pcVar7->turretMoving = (bool)((byte)uVar3 & 1);
+    uVar11 = 0x3f800000;
+    if ((name.name != (char *)0x0) && ((uVar3 & 1) != 0)) {
+      pSVar8 = SND_TryFindAlias(name.name);
+      if (pSVar8 != (SndAliasList *)0x0) {
+        pCVar9 = CgSoundSystem::GetSoundSystem(localClientNum);
+        (**(code **)(pCVar9->_padding_ + 0x20))
+                  (pCVar9,(int)es->number,local_50,pSVar8,volumeScale,uVar11,0);
       }
     }
-    if (((SVar7.name != (char *)0x0) && (bVar3 != false)) && (pcVar11->turretMoving == false)) {
-      pSVar12 = SND_TryFindAlias(SVar7.name);
-      if (pSVar12 != (SndAliasList *)0x0) {
-        pCVar13 = CgSoundSystem::GetSoundSystem(param_1);
-        (**(code **)(pCVar13->_padding_ + 0x20))
-                  (pCVar13,(int)peVar1->number,local_50,pSVar12,volumeScale,uVar15,0);
+    if (((name_00.name != (char *)0x0) && (bVar2 != false)) && (pcVar7->turretMoving == false)) {
+      pSVar8 = SND_TryFindAlias(name_00.name);
+      if (pSVar8 != (SndAliasList *)0x0) {
+        pCVar9 = CgSoundSystem::GetSoundSystem(localClientNum);
+        (**(code **)(pCVar9->_padding_ + 0x20))
+                  (pCVar9,(int)es->number,local_50,pSVar8,volumeScale,uVar11,0);
       }
     }
   }
 LAB_141999825:
-  pvVar14 = local_50;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar14 = 0;
-    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+  pvVar10 = local_50;
+  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
   return;
 }
@@ -689,53 +691,55 @@ LAB_141999825:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Turret_UpdateBarrelSpinRumble(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Turret_UpdateBarrelSpinRumble(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   int iVar2;
-  Weapon *pWVar3;
-  WeaponDef *pWVar4;
-  cg_t *pcVar5;
-  float fVar6;
+  Weapon *r_weapon;
+  WeaponDef *weaponDef;
+  cg_t *pcVar3;
+  float scale;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar3 = BG_GetWeaponForEntity
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&param_2->nextState);
-  pWVar4 = BG_WeaponDef(pWVar3,false);
-  if (pWVar4 != (WeaponDef *)0x0) {
-    if ((pWVar4->turretBarrelSpinEnabled != false) &&
-       (pWVar4->turretBarrelSpinRumble != (RumbleInfo *)0x0)) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      if (pcVar5 == (cg_t *)0x0) {
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &cent->nextState);
+  weaponDef = BG_WeaponDef(r_weapon,false);
+  if (weaponDef != (WeaponDef *)0x0) {
+    if ((weaponDef->turretBarrelSpinEnabled != false) &&
+       (weaponDef->turretBarrelSpinRumble != (RumbleInfo *)0x0)) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",
                            0x19b,ASSERT_TYPE_SANITY,"( cgameGlob )","%s");
       }
-      bVar1 = BG_IsTurretActive(&pcVar5->predictedPlayerState);
+      bVar1 = BG_IsTurretActive(&pcVar3->predictedPlayerState);
       if ((((bVar1) &&
-           ((pcVar5->predictedPlayerState).viewlocked_entNum == (param_2->nextState).number)) &&
-          (fVar6 = BG_Turret_ComputeBarrelSpinRate
-                             (pWVar4,&(param_2->nextState).lerp.u.turret,
-                              pcVar5->time - (pcVar5->predictedPlayerState).deltaTime), 0.0 < fVar6)
-          ) && (iVar2 = (**(code **)(*(longlong *)pcVar5 + 8))(pcVar5), iVar2 == 0)) {
+           ((pcVar3->predictedPlayerState).viewlocked_entNum == (cent->nextState).number)) &&
+          (scale = BG_Turret_ComputeBarrelSpinRate
+                             (weaponDef,&(cent->nextState).lerp.u.turret,
+                              pcVar3->time - (pcVar3->predictedPlayerState).deltaTime), 0.0 < scale)
+          ) && (iVar2 = (**(code **)(*(longlong *)pcVar3 + 8))(pcVar3), iVar2 == 0)) {
         CG_Rumble_PlayDeferred
-                  (param_1,pWVar4->turretBarrelSpinRumble,RUMBLELOOP_ONESHOT,RUMBLESOURCE_ENTITY,
-                   (pcVar5->predictedPlayerState).clientNum,(vec3_t *)0x0,fVar6,true);
+                  (localClientNum,weaponDef->turretBarrelSpinRumble,RUMBLELOOP_ONESHOT,
+                   RUMBLESOURCE_ENTITY,(pcVar3->predictedPlayerState).clientNum,(vec3_t *)0x0,scale,
+                   true);
       }
     }
     return;
@@ -773,70 +777,72 @@ void __cdecl CG_Turret_UpdateBarrelSpinRumble(LocalClientNum_t param_1,centity_t
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Turret_UpdateHeat(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Turret_UpdateHeat(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  Weapon *pWVar1;
-  WeaponDef *pWVar2;
-  cg_t *pcVar3;
-  longlong lVar4;
-  vec3_t *pvVar5;
+  Weapon *r_weapon;
+  WeaponDef *pWVar1;
+  cg_t *pcVar2;
+  longlong lVar3;
+  vec3_t *pvVar4;
   float local_res8 [2];
   float local_res10 [2];
   FXRegisteredDef local_res18 [2];
   vec3_t local_50 [2];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar1 = BG_GetWeaponForEntity
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&param_2->nextState);
-  pWVar2 = BG_WeaponDef(pWVar1,false);
-  if (pWVar2 == (WeaponDef *)0x0) {
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &cent->nextState);
+  pWVar1 = BG_WeaponDef(r_weapon,false);
+  if (pWVar1 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x1bb,
                        ASSERT_TYPE_SANITY,"( weapDef )","%s");
   }
-  BG_GetHeatProperties(pWVar1,false,local_res8,local_res10);
+  BG_GetHeatProperties(r_weapon,false,local_res8,local_res10);
   if ((0.0 < local_res8[0]) && (0.0 < local_res10[0])) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar3 == (cg_t *)0x0) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x1c6
                          ,ASSERT_TYPE_SANITY,"( cgameGlob )","%s");
     }
-    if (((*(byte *)((longlong)&(param_2->nextState).lerp.u + 0x14) & 2) != 0) &&
-       ((param_2->pose).field20_0xa0.turret.wasOverheat == false)) {
-      if ((pWVar2->turretOverheatSound).name != (char *)0x0) {
-        CG_GetPoseOrigin(&param_2->pose,local_50);
+    if (((*(byte *)((longlong)&(cent->nextState).lerp.u + 0x14) & 2) != 0) &&
+       ((cent->pose).field20_0xa0.turret.wasOverheat == false)) {
+      if ((pWVar1->turretOverheatSound).name != (char *)0x0) {
+        CG_GetPoseOrigin(&cent->pose,local_50);
         CG_Turret_PlaySoundAlias
-                  (param_1,(int)(param_2->nextState).number,local_50,&pWVar2->turretOverheatSound);
-        pvVar5 = local_50;
-        for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-          *(undefined1 *)pvVar5 = 0;
-          pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
+                  (localClientNum,(int)(cent->nextState).number,local_50,
+                   &pWVar1->turretOverheatSound);
+        pvVar4 = local_50;
+        for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+          *(undefined1 *)pvVar4 = 0;
+          pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
         }
       }
-      local_res18[0].m_particleSystemDef = (pWVar2->turretOverheatEffect).particleSystemDef;
+      local_res18[0].m_particleSystemDef = (pWVar1->turretOverheatEffect).particleSystemDef;
       if (local_res18[0].m_particleSystemDef != (ParticleSystemDef *)0x0) {
-        FX_PlayBoltedEffect(param_1,local_res18,pcVar3->time,(int)(param_2->nextState).number,
-                            (uint)(param_2->pose).field20_0xa0.turret.tagIdx_flash,0);
+        FX_PlayBoltedEffect(localClientNum,local_res18,pcVar2->time,(int)(cent->nextState).number,
+                            (uint)(cent->pose).field20_0xa0.turret.tagIdx_flash,0);
       }
     }
-    (param_2->pose).field20_0xa0.turret.wasOverheat =
-         (bool)((byte)((param_2->nextState).lerp.u.coverWall.coverGrid[5] >> 1) & 1);
+    (cent->pose).field20_0xa0.turret.wasOverheat =
+         (bool)((byte)((cent->nextState).lerp.u.coverWall.coverGrid[5] >> 1) & 1);
   }
   return;
 }
@@ -864,18 +870,18 @@ void __cdecl CG_Turret_UpdateHeat(LocalClientNum_t param_1,centity_t *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Turret_UpdateCamoAndStickers(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Turret_UpdateCamoAndStickers(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   centity_t *pcVar2;
-  DObj *pDVar3;
+  DObj *obj;
   undefined1 auStackY_48 [32];
   VehicleStickerCamoInfo local_18;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -884,7 +890,7 @@ void __cdecl CG_Turret_UpdateCamoAndStickers(LocalClientNum_t param_1,centity_t 
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(POST_LAUNCH_VEHICLE_CAMO_STICKER);
     if (bVar1) {
-      pcVar2 = CG_Entity_GetLinkToParent(param_1,param_2);
+      pcVar2 = CG_Entity_GetLinkToParent(localClientNum,cent);
       if (pcVar2 != (centity_t *)0x0) {
         bVar1 = BG_IsVehicleEntity(&pcVar2->nextState);
         if (bVar1) {
@@ -892,15 +898,15 @@ void __cdecl CG_Turret_UpdateCamoAndStickers(LocalClientNum_t param_1,centity_t 
           local_18.stickerIndices[1] = 0;
           local_18.camoIndex = '\0';
           BG_Vehicle_GetStickerCamoMaterialIndices
-                    (&(param_2->nextState).lerp.u.turret.stickerAndCamo,&local_18);
-          pDVar3 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-          if (pDVar3 == (DObj *)0x0) {
+                    (&(cent->nextState).lerp.u.turret.stickerAndCamo,&local_18);
+          obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+          if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\turret\\turret_client_ent.cpp"
                                ,0x1f5,ASSERT_TYPE_ASSERT,"(dobj)","%s");
           }
           CG_Vehicle_UpdateCamoAndSticker
-                    (param_1,&local_18.camoIndex,1,local_18.stickerIndices,2,pDVar3);
+                    (localClientNum,&local_18.camoIndex,1,local_18.stickerIndices,2,obj);
         }
       }
     }

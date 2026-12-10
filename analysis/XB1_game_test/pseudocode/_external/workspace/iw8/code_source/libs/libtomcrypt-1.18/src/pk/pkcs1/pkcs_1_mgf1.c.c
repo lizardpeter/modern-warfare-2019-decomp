@@ -4,7 +4,7 @@
 // global ltc_malloc 148741540 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl pkcs_1_mgf1(int param_1,uchar *param_2,ulong param_3,uchar *param_4,ulong param_5)
+int __cdecl pkcs_1_mgf1(int hash_idx,uchar *seed,ulong seedlen,uchar *mask,ulong masklen)
 
 {
   uint uVar1;
@@ -16,11 +16,11 @@ int __cdecl pkcs_1_mgf1(int param_1,uchar *param_2,ulong param_3,uchar *param_4,
   uint uVar7;
   longlong lVar8;
   
-  iVar2 = hash_is_valid(param_1);
+  iVar2 = hash_is_valid(hash_idx);
   if (iVar2 != 0) {
     return iVar2;
   }
-  lVar8 = (longlong)param_1 * 0x80;
+  lVar8 = (longlong)hash_idx * 0x80;
   uVar1 = *(uint *)(&DAT_15667482c + lVar8);
   puVar3 = (*ltc_malloc)(400);
   puVar4 = (*ltc_malloc)((ulong64)uVar1);
@@ -32,24 +32,24 @@ int __cdecl pkcs_1_mgf1(int param_1,uchar *param_2,ulong param_3,uchar *param_4,
   }
   else if (puVar4 != (uint *)0x0) {
     uVar7 = 0;
-    while (param_5 != 0) {
+    while (masklen != 0) {
       *puVar4 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | uVar7 << 0x18;
       uVar7 = uVar7 + 1;
       iVar2 = (**(code **)(&DAT_156674878 + lVar8))(puVar3);
       if ((((iVar2 != 0) ||
-           (iVar2 = (**(code **)(&DAT_156674880 + lVar8))(puVar3,param_2,param_3), iVar2 != 0)) ||
+           (iVar2 = (**(code **)(&DAT_156674880 + lVar8))(puVar3,seed,seedlen), iVar2 != 0)) ||
           (iVar2 = (**(code **)(&DAT_156674880 + lVar8))(puVar3,puVar4,4), iVar2 != 0)) ||
          (iVar2 = (**(code **)(lVar8 + 0x156674888))(puVar3,puVar4), iVar2 != 0))
       goto LAB_1437b4ee6;
       uVar5 = 0;
       if (uVar1 != 0) {
-        lVar6 = (longlong)puVar4 - (longlong)param_4;
+        lVar6 = (longlong)puVar4 - (longlong)mask;
         do {
-          if (param_5 == 0) goto LAB_1437b4ee4;
+          if (masklen == 0) goto LAB_1437b4ee4;
           uVar5 = uVar5 + 1;
-          *param_4 = param_4[lVar6];
-          param_5 = param_5 - 1;
-          param_4 = param_4 + 1;
+          *mask = mask[lVar6];
+          masklen = masklen - 1;
+          mask = mask + 1;
         } while (uVar5 < uVar1);
       }
     }

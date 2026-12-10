@@ -11,21 +11,21 @@
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineStartLobbyUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineStartLobbyUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   int iVar1;
-  int iVar2;
-  PartyData *pPVar3;
+  int value;
+  PartyData *pPVar2;
   
-  pPVar3 = Lobby_GetPartyData();
-  if (pPVar3->inParty == 0) {
+  pPVar2 = Lobby_GetPartyData();
+  if (pPVar2->inParty == 0) {
     if (g_partyData.inParty == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinestartlobby.cpp"
                          ,0x23,ASSERT_TYPE_ASSERT,"(g_partyData.inParty)","%s");
     }
-    s_retryDelayRemaining = s_retryDelayRemaining - param_2;
+    s_retryDelayRemaining = s_retryDelayRemaining - msec;
     if (s_retryDelayRemaining < 1) {
       s_retryDelayRemaining = 3000;
       iVar1 = Playlist_GetPlaylistCount();
@@ -35,11 +35,11 @@ void __cdecl ATClient_StateMachineStartLobbyUpdate(LocalClientNum_t param_1,int 
                            ,0x2e,ASSERT_TYPE_ASSERT,"(Playlist_GetPlaylistCount() > 0)","%s");
       }
       iVar1 = Dvar_GetInt_Internal_DebugName(DVARINT_ATClient_PlaylistId,"ATClient_PlaylistId");
-      iVar2 = Playlist_GetPlaylistNumForId(iVar1);
-      Dvar_SetInt_Internal(DVARINT_playlist,iVar2);
+      value = Playlist_GetPlaylistNumForId(iVar1);
+      Dvar_SetInt_Internal(DVARINT_playlist,value);
       Dvar_SetInt_Internal(DVARINT_playlistID,iVar1);
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-      Cbuf_ExecuteBufferInternal(param_1,iVar1,"xstartlobby",false,false);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
+      Cbuf_ExecuteBufferInternal(localClientNum,iVar1,"xstartlobby",false,false);
       Com_Printf(0xe,"STM StartLobbyUpdate - xstartlobby ");
     }
   }
@@ -67,17 +67,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineStartLobbyTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineStartLobbyTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  *param_2 = 0xfffffffe;
-  pPVar2 = Lobby_GetPartyData();
-  iVar1 = Party_IsRunning(pPVar2);
+  *outNewState = 0xfffffffe;
+  party = Lobby_GetPartyData();
+  iVar1 = Party_IsRunning(party);
   if (iVar1 != 0) {
-    *param_2 = 3;
+    *outNewState = 3;
     return true;
   }
   return false;
@@ -87,19 +88,19 @@ bool __cdecl ATClient_StateMachineStartLobbyTransition(LocalClientNum_t param_1,
 // 140234240  Dvar_GetInt_Internal_DebugName  (universal/dvar.h:698)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
-int __cdecl Dvar_GetInt_Internal_DebugName(dvar_t *param_1,char *param_2)
+int __cdecl Dvar_GetInt_Internal_DebugName(dvar_t *dvar,char *dvarName)
 
 {
   bool bVar1;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   if (g_checkServerThread) {
     bVar1 = Sys_IsAnyServerThreadWork();
-    if (((bVar1) && ((param_1->flags & 0x81488) != 0)) && ((param_1->flags >> 0x12 & 1) == 0)) {
+    if (((bVar1) && ((dvar->flags & 0x81488) != 0)) && ((dvar->flags >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -109,6 +110,6 @@ int __cdecl Dvar_GetInt_Internal_DebugName(dvar_t *param_1,char *param_2)
                         );
     }
   }
-  return (param_1->current).integer;
+  return (dvar->current).integer;
 }
 

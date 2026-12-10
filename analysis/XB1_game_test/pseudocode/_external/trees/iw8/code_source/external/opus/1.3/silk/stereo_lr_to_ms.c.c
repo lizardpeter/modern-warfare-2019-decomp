@@ -8,8 +8,9 @@
 
 void __cdecl
 silk_stereo_LR_to_MS
-          (stereo_enc_state *param_1,short *param_2,short *param_3,char (*param_4) [3],char *param_5
-          ,int *param_6,int param_7,int param_8,int param_9,int param_10,int param_11)
+          (stereo_enc_state *state,short *x1,short *x2,char (*ix) [3],char *mid_only_flag,
+          int *mid_side_rates_bps,int total_rate_bps,int prev_speech_act_Q8,int toMono,int fs_kHz,
+          int frame_length)
 
 {
   short *psVar1;
@@ -21,27 +22,27 @@ silk_stereo_LR_to_MS
   longlong lVar7;
   longlong lVar8;
   ulonglong uVar9;
-  char (*pacVar10) [3];
-  int iVar11;
-  undefined2 uVar12;
-  ulonglong uVar13;
-  short *psVar14;
-  short sVar15;
-  int iVar16;
-  uint uVar17;
-  int iVar18;
-  longlong lVar19;
+  char (*ix_00) [3];
+  int iVar10;
+  undefined2 uVar11;
+  ulonglong uVar12;
+  short *psVar13;
+  short sVar14;
+  int iVar15;
+  uint uVar16;
+  int iVar17;
+  longlong lVar18;
+  short *psVar19;
   short *psVar20;
   short *psVar21;
-  short *psVar22;
-  ulonglong uVar23;
-  short sVar24;
-  undefined4 uVar25;
-  int iVar26;
-  longlong lVar27;
-  int iVar28;
-  longlong lVar29;
-  int iVar30;
+  ulonglong uVar22;
+  short sVar23;
+  undefined4 uVar24;
+  int iVar25;
+  longlong lVar26;
+  int iVar27;
+  longlong lVar28;
+  int iVar29;
   undefined8 auStack_e0 [5];
   int aiStack_b8 [3];
   short asStack_ac [2];
@@ -62,337 +63,336 @@ silk_stereo_LR_to_MS
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)&local_a8;
-  uVar23 = (ulonglong)(uint)param_11;
-  psVar22 = param_2 + -2;
-  lVar29 = (longlong)param_11;
-  local_48 = param_1;
-  local_90 = param_4;
-  local_60 = param_3;
-  lVar19 = lVar29 + 2;
-  local_40 = psVar22;
-  local_70 = param_11;
-  uVar13 = lVar19 * 2 + 0xf;
-  if (uVar13 <= (ulonglong)(lVar19 * 2)) {
-    uVar13 = 0xffffffffffffff0;
+  uVar22 = (ulonglong)(uint)frame_length;
+  psVar21 = x1 + -2;
+  lVar28 = (longlong)frame_length;
+  local_48 = state;
+  local_90 = ix;
+  local_60 = x2;
+  lVar18 = lVar28 + 2;
+  local_40 = psVar21;
+  local_70 = frame_length;
+  uVar12 = lVar18 * 2 + 0xf;
+  if (uVar12 <= (ulonglong)(lVar18 * 2)) {
+    uVar12 = 0xffffffffffffff0;
   }
   auStack_e0[0] = 0x1435164de;
-  lVar6 = -(uVar13 & 0xfffffffffffffff0);
+  lVar6 = -(uVar12 & 0xfffffffffffffff0);
   puVar2 = (undefined4 *)((longlong)&local_a8 + lVar6);
   local_68 = puVar2;
-  if (0 < lVar19) {
-    psVar20 = param_3 + -2;
+  if (0 < lVar18) {
+    psVar19 = x2 + -2;
     do {
-      iVar16 = (int)*(short *)(((longlong)param_2 - (longlong)param_3) + (longlong)psVar20);
-      iVar11 = iVar16 + *psVar20;
-      uVar17 = iVar16 - *psVar20;
-      iVar16 = ((int)uVar17 >> 1) + (uVar17 & 1);
-      *(ushort *)((longlong)psVar22 + (4 - (longlong)param_3) + (longlong)psVar20) =
-           (short)(iVar11 >> 1) + ((ushort)iVar11 & 1);
-      if (iVar16 < 0x8000) {
-        uVar12 = (undefined2)iVar16;
-        if (iVar16 < -0x8000) {
-          uVar12 = 0x8000;
+      iVar15 = (int)*(short *)(((longlong)x1 - (longlong)x2) + (longlong)psVar19);
+      iVar10 = iVar15 + *psVar19;
+      uVar16 = iVar15 - *psVar19;
+      iVar15 = ((int)uVar16 >> 1) + (uVar16 & 1);
+      *(ushort *)((longlong)psVar21 + (4 - (longlong)x2) + (longlong)psVar19) =
+           (short)(iVar10 >> 1) + ((ushort)iVar10 & 1);
+      if (iVar15 < 0x8000) {
+        uVar11 = (undefined2)iVar15;
+        if (iVar15 < -0x8000) {
+          uVar11 = 0x8000;
         }
       }
       else {
-        uVar12 = 0x7fff;
+        uVar11 = 0x7fff;
       }
-      *(undefined2 *)((longlong)puVar2 + (4 - (longlong)param_3) + (longlong)psVar20) = uVar12;
-      psVar20 = psVar20 + 1;
-      lVar19 = lVar19 + -1;
-    } while (lVar19 != 0);
+      *(undefined2 *)((longlong)puVar2 + (4 - (longlong)x2) + (longlong)psVar19) = uVar11;
+      psVar19 = psVar19 + 1;
+      lVar18 = lVar18 + -1;
+    } while (lVar18 != 0);
   }
-  uVar9 = lVar29 * 2;
-  *(undefined4 *)psVar22 = *(undefined4 *)param_1->sMid;
-  *puVar2 = *(undefined4 *)param_1->sSide;
-  *(undefined4 *)param_1->sMid = *(undefined4 *)(psVar22 + lVar29);
-  *(undefined4 *)param_1->sSide = *(undefined4 *)(uVar9 + (longlong)puVar2);
-  uVar13 = uVar9 + 0xf;
-  if (uVar13 <= uVar9) {
-    uVar13 = 0xffffffffffffff0;
+  uVar9 = lVar28 * 2;
+  *(undefined4 *)psVar21 = *(undefined4 *)state->sMid;
+  *puVar2 = *(undefined4 *)state->sSide;
+  *(undefined4 *)state->sMid = *(undefined4 *)(psVar21 + lVar28);
+  *(undefined4 *)state->sSide = *(undefined4 *)(uVar9 + (longlong)puVar2);
+  uVar12 = uVar9 + 0xf;
+  if (uVar12 <= uVar9) {
+    uVar12 = 0xffffffffffffff0;
   }
   *(undefined8 *)((longlong)auStack_e0 + lVar6) = 0x143516597;
-  lVar19 = -(uVar13 & 0xfffffffffffffff0);
-  uVar13 = uVar9 + 0xf;
-  psVar20 = (short *)((longlong)&local_a8 + lVar19 + lVar6);
-  local_80 = psVar20;
-  if (uVar13 <= uVar9) {
-    uVar13 = 0xffffffffffffff0;
+  lVar18 = -(uVar12 & 0xfffffffffffffff0);
+  uVar12 = uVar9 + 0xf;
+  psVar19 = (short *)((longlong)&local_a8 + lVar18 + lVar6);
+  local_80 = psVar19;
+  if (uVar12 <= uVar9) {
+    uVar12 = 0xffffffffffffff0;
   }
-  *(undefined8 *)((longlong)auStack_e0 + lVar19 + lVar6) = 0x1435165b8;
-  lVar29 = -(uVar13 & 0xfffffffffffffff0);
-  psVar3 = (short *)((longlong)&local_a8 + lVar29 + lVar19 + lVar6);
+  *(undefined8 *)((longlong)auStack_e0 + lVar18 + lVar6) = 0x1435165b8;
+  lVar28 = -(uVar12 & 0xfffffffffffffff0);
+  psVar3 = (short *)((longlong)&local_a8 + lVar28 + lVar18 + lVar6);
   local_88 = psVar3;
-  if (0 < param_11) {
-    psVar14 = param_2;
-    uVar13 = uVar23;
+  if (0 < frame_length) {
+    psVar13 = x1;
+    uVar12 = uVar22;
     do {
-      psVar21 = psVar14 + 1;
-      sVar15 = (short)(((int)psVar14[-2] + psVar14[-1] * 2 + (int)*psVar14 >> 1) + 1 >> 1);
-      *(short *)((longlong)psVar20 + (-6 - (longlong)psVar22) + (longlong)psVar21) = sVar15;
-      *(short *)((longlong)psVar3 + (-6 - (longlong)psVar22) + (longlong)psVar21) =
-           psVar14[-1] - sVar15;
-      uVar13 = uVar13 - 1;
-      psVar14 = psVar21;
-    } while (uVar13 != 0);
+      psVar20 = psVar13 + 1;
+      sVar14 = (short)(((int)psVar13[-2] + psVar13[-1] * 2 + (int)*psVar13 >> 1) + 1 >> 1);
+      *(short *)((longlong)psVar19 + (-6 - (longlong)psVar21) + (longlong)psVar20) = sVar14;
+      *(short *)((longlong)psVar3 + (-6 - (longlong)psVar21) + (longlong)psVar20) =
+           psVar13[-1] - sVar14;
+      uVar12 = uVar12 - 1;
+      psVar13 = psVar20;
+    } while (uVar12 != 0);
   }
-  uVar13 = uVar9 + 0xf;
-  if (uVar13 <= uVar9) {
-    uVar13 = 0xffffffffffffff0;
+  uVar12 = uVar9 + 0xf;
+  if (uVar12 <= uVar9) {
+    uVar12 = 0xffffffffffffff0;
   }
-  *(undefined8 *)((longlong)auStack_e0 + lVar29 + lVar19 + lVar6) = 0x143516633;
-  lVar7 = -(uVar13 & 0xfffffffffffffff0);
-  uVar13 = uVar9 + 0xf;
-  psVar20 = (short *)((longlong)&local_a8 + lVar7 + lVar29 + lVar19 + lVar6);
-  local_98 = psVar20;
-  if (uVar13 <= uVar9) {
-    uVar13 = 0xffffffffffffff0;
+  *(undefined8 *)((longlong)auStack_e0 + lVar28 + lVar18 + lVar6) = 0x143516633;
+  lVar7 = -(uVar12 & 0xfffffffffffffff0);
+  uVar12 = uVar9 + 0xf;
+  psVar19 = (short *)((longlong)&local_a8 + lVar7 + lVar28 + lVar18 + lVar6);
+  local_98 = psVar19;
+  if (uVar12 <= uVar9) {
+    uVar12 = 0xffffffffffffff0;
   }
-  *(undefined8 *)((longlong)auStack_e0 + lVar7 + lVar29 + lVar19 + lVar6) = 0x143516654;
-  lVar8 = -(uVar13 & 0xfffffffffffffff0);
-  psVar3 = (short *)((longlong)&local_a8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6);
-  psVar14 = psVar20;
-  if (0 < param_11) {
-    psVar21 = (short *)((longlong)&iStack_a4 + lVar6);
+  *(undefined8 *)((longlong)auStack_e0 + lVar7 + lVar28 + lVar18 + lVar6) = 0x143516654;
+  lVar8 = -(uVar12 & 0xfffffffffffffff0);
+  psVar3 = (short *)((longlong)&local_a8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6);
+  psVar13 = psVar19;
+  if (0 < frame_length) {
+    psVar20 = (short *)((longlong)&iStack_a4 + lVar6);
     do {
-      psVar1 = psVar21 + 1;
-      sVar15 = (short)(((int)psVar21[-2] + psVar21[-1] * 2 + (int)*psVar21 >> 1) + 1 >> 1);
-      *(short *)((longlong)psVar20 + (-6 - (longlong)puVar2) + (longlong)psVar1) = sVar15;
+      psVar1 = psVar20 + 1;
+      sVar14 = (short)(((int)psVar20[-2] + psVar20[-1] * 2 + (int)*psVar20 >> 1) + 1 >> 1);
+      *(short *)((longlong)psVar19 + (-6 - (longlong)puVar2) + (longlong)psVar1) = sVar14;
       *(short *)((longlong)psVar3 + (-6 - (longlong)puVar2) + (longlong)psVar1) =
-           psVar21[-1] - sVar15;
-      uVar23 = uVar23 - 1;
-      psVar14 = local_98;
-      psVar21 = psVar1;
-    } while (uVar23 != 0);
+           psVar20[-1] - sVar14;
+      uVar22 = uVar22 - 1;
+      psVar13 = local_98;
+      psVar20 = psVar1;
+    } while (uVar22 != 0);
   }
-  psVar20 = local_80;
-  local_98 = (short *)CONCAT44(local_98._4_4_,param_10);
-  lVar27 = 0x28f;
-  if (param_11 == param_10 * 10) {
-    lVar27 = 0x148;
+  psVar19 = local_80;
+  local_98 = (short *)CONCAT44(local_98._4_4_,fs_kHz);
+  lVar26 = 0x28f;
+  if (frame_length == fs_kHz * 10) {
+    lVar26 = 0x148;
   }
-  lVar27 = lVar27 * ((int)(short)param_8 * (int)(short)param_8);
-  uVar25 = (undefined4)((ulonglong)lVar27 >> 0x10);
-  *(undefined4 *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6 + 8) = uVar25;
-  *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = param_11;
-  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x143516706;
-  iVar11 = silk_stereo_find_predictor
-                     ((int *)local_78,psVar20,psVar14,param_1->mid_side_amp_Q0,
-                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6),
-                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6 + 8));
-  psVar20 = local_88;
-  *(undefined4 *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6 + 8) = uVar25;
-  _local_a8 = CONCAT44(iStack_a4,iVar11);
-  *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = param_11;
-  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x143516727;
-  iVar11 = silk_stereo_find_predictor
-                     (&local_74,psVar20,psVar3,param_1->mid_side_amp_Q0 + 2,
-                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6),
-                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6 + 8));
-  _local_a8 = CONCAT44(iVar11,local_a8);
+  lVar26 = lVar26 * ((int)(short)prev_speech_act_Q8 * (int)(short)prev_speech_act_Q8);
+  uVar24 = (undefined4)((ulonglong)lVar26 >> 0x10);
+  *(undefined4 *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6 + 8) = uVar24;
+  *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = frame_length;
+  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x143516706;
+  iVar10 = silk_stereo_find_predictor
+                     ((int *)local_78,psVar19,psVar13,state->mid_side_amp_Q0,
+                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6),
+                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6 + 8));
+  psVar19 = local_88;
+  *(undefined4 *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6 + 8) = uVar24;
+  _local_a8 = CONCAT44(iStack_a4,iVar10);
+  *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = frame_length;
+  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x143516727;
+  iVar10 = silk_stereo_find_predictor
+                     (&local_74,psVar19,psVar3,state->mid_side_amp_Q0 + 2,
+                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6),
+                      *(int *)((longlong)aiStack_b8 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6 + 8));
+  _local_a8 = CONCAT44(iVar10,local_a8);
   local_74 = local_74 + local_78[0] * 3;
   local_a0 = 0x10000;
   if (local_74 < 0x10000) {
     local_a0 = local_74;
   }
   local_80 = (short *)CONCAT44(local_80._4_4_,local_a0);
-  iVar11 = 600;
-  if (param_11 == param_10 * 10) {
-    iVar11 = 0x4b0;
+  iVar10 = 600;
+  if (frame_length == fs_kHz * 10) {
+    iVar10 = 0x4b0;
   }
-  iVar16 = param_7 - iVar11;
-  if (param_7 - iVar11 < 1) {
-    iVar16 = 1;
+  iVar15 = total_rate_bps - iVar10;
+  if (total_rate_bps - iVar10 < 1) {
+    iVar15 = 1;
   }
-  local_88 = (short *)CONCAT44(local_88._4_4_,(int)(short)param_10);
+  local_88 = (short *)CONCAT44(local_88._4_4_,(int)(short)fs_kHz);
   local_a0 = local_a0 * 3;
-  iVar11 = local_a0 + 0xd0000;
-  iVar18 = (short)param_10 * 600 + 2000;
-  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x143516796;
-  iVar11 = silk_DIV32_varQ(iVar16,iVar11,0x13);
-  *param_6 = iVar11;
-  if (iVar11 < iVar18) {
-    *param_6 = iVar18;
-    iVar11 = local_a0 + 0x10000;
-    param_6[1] = iVar16 - iVar18;
-    *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x1435167db;
-    iVar11 = silk_DIV32_varQ((iVar16 - iVar18) * 2 - iVar18,
-                             (int)((ulonglong)((longlong)iVar11 * (longlong)(short)iVar18) >> 0x10),
+  iVar10 = local_a0 + 0xd0000;
+  iVar17 = (short)fs_kHz * 600 + 2000;
+  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x143516796;
+  iVar10 = silk_DIV32_varQ(iVar15,iVar10,0x13);
+  *mid_side_rates_bps = iVar10;
+  if (iVar10 < iVar17) {
+    *mid_side_rates_bps = iVar17;
+    iVar10 = local_a0 + 0x10000;
+    mid_side_rates_bps[1] = iVar15 - iVar17;
+    *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x1435167db;
+    iVar10 = silk_DIV32_varQ((iVar15 - iVar17) * 2 - iVar17,
+                             (int)((ulonglong)((longlong)iVar10 * (longlong)(short)iVar17) >> 0x10),
                              0x10);
-    if (0x4000 < iVar11) goto LAB_14351680d;
-    if (iVar11 < 0) {
-      iVar11 = 0;
+    if (0x4000 < iVar10) goto LAB_14351680d;
+    if (iVar10 < 0) {
+      iVar10 = 0;
     }
   }
   else {
-    param_6[1] = iVar16 - iVar11;
+    mid_side_rates_bps[1] = iVar15 - iVar10;
 LAB_14351680d:
-    iVar11 = 0x4000;
+    iVar10 = 0x4000;
   }
-  pacVar10 = local_90;
+  ix_00 = local_90;
   local_a0 = 0x4000;
-  iVar18 = 0x4000;
-  param_1->smth_width_Q14 =
-       (short)((ulonglong)(uint)(iVar11 - param_1->smth_width_Q14) *
-               (longlong)(short)((ulonglong)lVar27 >> 0x10) >> 0x10) + param_1->smth_width_Q14;
-  *param_5 = '\0';
-  if (param_9 == 0) {
-    if (param_1->width_prev_Q14 == 0) {
-      if (((int)local_88 * 0x1e78 + 26000 <= iVar16 * 8) &&
-         (sVar15 = param_1->smth_width_Q14,
-         0x332 < (int)((ulonglong)((longlong)sVar15 * (longlong)(int)local_80) >> 0x10))) {
+  iVar17 = 0x4000;
+  state->smth_width_Q14 =
+       (short)((ulonglong)(uint)(iVar10 - state->smth_width_Q14) *
+               (longlong)(short)((ulonglong)lVar26 >> 0x10) >> 0x10) + state->smth_width_Q14;
+  *mid_only_flag = '\0';
+  if (toMono == 0) {
+    if (state->width_prev_Q14 == 0) {
+      if (((int)local_88 * 0x1e78 + 26000 <= iVar15 * 8) &&
+         (sVar14 = state->smth_width_Q14,
+         0x332 < (int)((ulonglong)((longlong)sVar14 * (longlong)(int)local_80) >> 0x10))) {
 LAB_143516904:
-        if (sVar15 < 0x3cce) {
-          _local_a8 = CONCAT44((int)(short)iStack_a4 * (int)sVar15 >> 0xe,
-                               (int)(short)local_a8 * (int)sVar15 >> 0xe);
-          *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) =
+        if (sVar14 < 0x3cce) {
+          _local_a8 = CONCAT44((int)(short)iStack_a4 * (int)sVar14 >> 0xe,
+                               (int)(short)local_a8 * (int)sVar14 >> 0xe);
+          *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) =
                0x143516949;
-          silk_stereo_quant_pred(&local_a8,pacVar10);
-          iVar18 = (int)param_1->smth_width_Q14;
-          local_a0 = iVar18;
+          silk_stereo_quant_pred(&local_a8,ix_00);
+          iVar17 = (int)state->smth_width_Q14;
+          local_a0 = iVar17;
         }
         else {
-          *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) =
+          *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) =
                0x14351691b;
-          silk_stereo_quant_pred(&local_a8,pacVar10);
+          silk_stereo_quant_pred(&local_a8,ix_00);
         }
         goto LAB_14351698a;
       }
-      _local_a8 = CONCAT44((int)(short)iStack_a4 * (int)param_1->smth_width_Q14 >> 0xe,
-                           (int)(short)local_a8 * (int)param_1->smth_width_Q14 >> 0xe);
-      *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x1435168c5;
-      silk_stereo_quant_pred(&local_a8,pacVar10);
-      *param_6 = iVar16;
-      param_6[1] = 0;
-      *param_5 = '\x01';
+      _local_a8 = CONCAT44((int)(short)iStack_a4 * (int)state->smth_width_Q14 >> 0xe,
+                           (int)(short)local_a8 * (int)state->smth_width_Q14 >> 0xe);
+      *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x1435168c5;
+      silk_stereo_quant_pred(&local_a8,ix_00);
+      *mid_side_rates_bps = iVar15;
+      mid_side_rates_bps[1] = 0;
+      *mid_only_flag = '\x01';
     }
     else {
-      if (((int)local_88 * 0x19c8 + 22000 <= iVar16 * 8) &&
-         (sVar15 = param_1->smth_width_Q14,
-         0x147 < (int)((ulonglong)((longlong)sVar15 * (longlong)(int)local_80) >> 0x10)))
+      if (((int)local_88 * 0x19c8 + 22000 <= iVar15 * 8) &&
+         (sVar14 = state->smth_width_Q14,
+         0x147 < (int)((ulonglong)((longlong)sVar14 * (longlong)(int)local_80) >> 0x10)))
       goto LAB_143516904;
-      _local_a8 = CONCAT44((int)(short)iStack_a4 * (int)param_1->smth_width_Q14 >> 0xe,
-                           (int)(short)local_a8 * (int)param_1->smth_width_Q14 >> 0xe);
-      *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x14351697f;
-      silk_stereo_quant_pred(&local_a8,pacVar10);
+      _local_a8 = CONCAT44((int)(short)iStack_a4 * (int)state->smth_width_Q14 >> 0xe,
+                           (int)(short)local_a8 * (int)state->smth_width_Q14 >> 0xe);
+      *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x14351697f;
+      silk_stereo_quant_pred(&local_a8,ix_00);
     }
     _local_a8 = 0;
-    iVar18 = 0;
+    iVar17 = 0;
     local_a0 = 0;
   }
   else {
     _local_a8 = 0;
     local_a0 = 0;
-    *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x143516858;
-    silk_stereo_quant_pred(&local_a8,pacVar10);
-    iVar18 = 0;
+    *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x143516858;
+    silk_stereo_quant_pred(&local_a8,ix_00);
+    iVar17 = 0;
   }
 LAB_14351698a:
-  sVar15 = 0;
-  if (*param_5 == '\x01') {
-    param_1->silent_side_len = param_1->silent_side_len + (short)param_11 + (short)local_98 * -8;
-    if ((int)local_98 * 5 <= (int)param_1->silent_side_len) {
-      sVar15 = 10000;
+  sVar14 = 0;
+  if (*mid_only_flag == '\x01') {
+    state->silent_side_len = state->silent_side_len + (short)frame_length + (short)local_98 * -8;
+    if ((int)local_98 * 5 <= (int)state->silent_side_len) {
+      sVar14 = 10000;
       goto LAB_1435169bd;
     }
-    *param_5 = '\0';
+    *mid_only_flag = '\0';
   }
   else {
 LAB_1435169bd:
-    param_1->silent_side_len = sVar15;
-    if (*param_5 != '\0') goto LAB_1435169e4;
+    state->silent_side_len = sVar14;
+    if (*mid_only_flag != '\0') goto LAB_1435169e4;
   }
-  if (param_6[1] < 1) {
-    iVar16 = iVar16 + -1;
-    param_6[1] = 1;
-    if (iVar16 < 1) {
-      iVar16 = 1;
+  if (mid_side_rates_bps[1] < 1) {
+    iVar15 = iVar15 + -1;
+    mid_side_rates_bps[1] = 1;
+    if (iVar15 < 1) {
+      iVar15 = 1;
     }
-    *param_6 = iVar16;
+    *mid_side_rates_bps = iVar15;
   }
 LAB_1435169e4:
-  sVar15 = param_1->pred_prev_Q13[0];
-  iVar11 = (int)local_98 * 8;
-  sVar4 = param_1->pred_prev_Q13[1];
-  sVar5 = param_1->width_prev_Q14;
-  sVar24 = (short)(0x10000 / (longlong)iVar11);
-  iVar30 = -(int)sVar15;
-  iVar26 = -(int)sVar4;
-  iVar28 = (int)sVar5 << 10;
-  psVar20 = psVar22;
-  iVar16 = iVar18;
-  if (0 < iVar11) {
-    lVar27 = (longlong)iVar11;
+  sVar14 = state->pred_prev_Q13[0];
+  iVar10 = (int)local_98 * 8;
+  sVar4 = state->pred_prev_Q13[1];
+  sVar5 = state->width_prev_Q14;
+  sVar23 = (short)(0x10000 / (longlong)iVar10);
+  iVar29 = -(int)sVar14;
+  iVar25 = -(int)sVar4;
+  iVar27 = (int)sVar5 << 10;
+  psVar19 = psVar21;
+  iVar15 = iVar17;
+  if (0 < iVar10) {
+    lVar26 = (longlong)iVar10;
     do {
-      iVar30 = iVar30 - (((int)(short)((short)local_a8 - sVar15) * (int)sVar24 >> 0xf) + 1 >> 1);
-      iVar26 = iVar26 - (((int)(short)((short)iStack_a4 - sVar4) * (int)sVar24 >> 0xf) + 1 >> 1);
-      iVar28 = iVar28 + (int)((ulonglong)((longlong)(iVar18 - sVar5) * (longlong)sVar24) >> 0x10) *
+      iVar29 = iVar29 - (((int)(short)((short)local_a8 - sVar14) * (int)sVar23 >> 0xf) + 1 >> 1);
+      iVar25 = iVar25 - (((int)(short)((short)iStack_a4 - sVar4) * (int)sVar23 >> 0xf) + 1 >> 1);
+      iVar27 = iVar27 + (int)((ulonglong)((longlong)(iVar17 - sVar5) * (longlong)sVar23) >> 0x10) *
                         0x400;
-      iVar16 = ((int)((ulonglong)
-                      ((longlong)(param_2[-2] * 0x200 + *param_2 * 0x200 + param_2[-1] * 0x400) *
-                      (longlong)(short)iVar30) >> 0x10) +
-                (int)((ulonglong)((longlong)((int)param_2[-1] << 0xb) * (longlong)(short)iVar26) >>
-                     0x10) +
-                (int)((ulonglong)
-                      ((longlong)
-                       *(short *)((longlong)local_68 + (-2 - (longlong)psVar22) + (longlong)param_2)
-                      * (longlong)iVar28) >> 0x10) >> 7) + 1 >> 1;
-      if (iVar16 < 0x8000) {
-        uVar12 = (undefined2)iVar16;
-        if (iVar16 < -0x8000) {
-          uVar12 = 0x8000;
+      iVar15 = ((int)((ulonglong)
+                      ((longlong)(x1[-2] * 0x200 + *x1 * 0x200 + x1[-1] * 0x400) *
+                      (longlong)(short)iVar29) >> 0x10) +
+                (int)((ulonglong)((longlong)((int)x1[-1] << 0xb) * (longlong)(short)iVar25) >> 0x10)
+                + (int)((ulonglong)
+                        ((longlong)
+                         *(short *)((longlong)local_68 + (-2 - (longlong)psVar21) + (longlong)x1) *
+                        (longlong)iVar27) >> 0x10) >> 7) + 1 >> 1;
+      if (iVar15 < 0x8000) {
+        uVar11 = (undefined2)iVar15;
+        if (iVar15 < -0x8000) {
+          uVar11 = 0x8000;
         }
       }
       else {
-        uVar12 = 0x7fff;
+        uVar11 = 0x7fff;
       }
-      *(undefined2 *)((longlong)local_60 + (-6 - (longlong)psVar22) + (longlong)param_2) = uVar12;
-      param_2 = param_2 + 1;
-      lVar27 = lVar27 + -1;
-      psVar20 = local_40;
-      param_1 = local_48;
-      iVar16 = local_a0;
-      param_11 = local_70;
-    } while (lVar27 != 0);
+      *(undefined2 *)((longlong)local_60 + (-6 - (longlong)psVar21) + (longlong)x1) = uVar11;
+      x1 = x1 + 1;
+      lVar26 = lVar26 + -1;
+      psVar19 = local_40;
+      state = local_48;
+      iVar15 = local_a0;
+      frame_length = local_70;
+    } while (lVar26 != 0);
   }
-  if (iVar11 < param_11) {
-    psVar22 = psVar20 + (longlong)iVar11 + 2;
-    uVar13 = (ulonglong)(uint)(param_11 + (int)local_98 * -8);
+  if (iVar10 < frame_length) {
+    psVar21 = psVar19 + (longlong)iVar10 + 2;
+    uVar12 = (ulonglong)(uint)(frame_length + (int)local_98 * -8);
     do {
-      iVar11 = ((int)((ulonglong)
-                      ((longlong)(psVar22[-1] * 0x400 + psVar22[-2] * 0x200 + *psVar22 * 0x200) *
+      iVar10 = ((int)((ulonglong)
+                      ((longlong)(psVar21[-1] * 0x400 + psVar21[-2] * 0x200 + *psVar21 * 0x200) *
                       (longlong)-(short)local_a8) >> 0x10) +
-                (int)((ulonglong)((longlong)((int)psVar22[-1] << 0xb) * (longlong)-(short)iStack_a4)
+                (int)((ulonglong)((longlong)((int)psVar21[-1] << 0xb) * (longlong)-(short)iStack_a4)
                      >> 0x10) +
                 (int)((ulonglong)
                       ((longlong)
-                       *(short *)((longlong)psVar22 + (longlong)local_68 + (-2 - (longlong)psVar20))
-                      * (longlong)(iVar16 << 10)) >> 0x10) >> 7) + 1 >> 1;
-      if (iVar11 < 0x8000) {
-        uVar12 = (undefined2)iVar11;
-        if (iVar11 < -0x8000) {
-          uVar12 = 0x8000;
+                       *(short *)((longlong)psVar21 + (longlong)local_68 + (-2 - (longlong)psVar19))
+                      * (longlong)(iVar15 << 10)) >> 0x10) >> 7) + 1 >> 1;
+      if (iVar10 < 0x8000) {
+        uVar11 = (undefined2)iVar10;
+        if (iVar10 < -0x8000) {
+          uVar11 = 0x8000;
         }
       }
       else {
-        uVar12 = 0x7fff;
+        uVar11 = 0x7fff;
       }
-      *(undefined2 *)((longlong)psVar22 + (longlong)local_60 + (-6 - (longlong)psVar20)) = uVar12;
-      psVar22 = psVar22 + 1;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
+      *(undefined2 *)((longlong)psVar21 + (longlong)local_60 + (-6 - (longlong)psVar19)) = uVar11;
+      psVar21 = psVar21 + 1;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  param_1->pred_prev_Q13[0] = (short)local_a8;
-  param_1->pred_prev_Q13[1] = (short)iStack_a4;
-  param_1->width_prev_Q14 = (short)iVar16;
-  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar29 + lVar19 + lVar6) = 0x143516c2c;
+  state->pred_prev_Q13[0] = (short)local_a8;
+  state->pred_prev_Q13[1] = (short)iStack_a4;
+  state->width_prev_Q14 = (short)iVar15;
+  *(undefined8 *)((longlong)auStack_e0 + lVar8 + lVar7 + lVar28 + lVar18 + lVar6) = 0x143516c2c;
   return;
 }
 
 
 // 1435162E0  silk_DIV32_varQ  (<external>/trees/iw8/code_source/external/opus/1.3/silk/inlines.h:102)
 
-int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
+int __cdecl silk_DIV32_varQ(int a32,int b32,int Qres)
 
 {
   uint uVar1;
@@ -404,7 +404,7 @@ int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
   int iVar7;
   int iVar8;
   
-  uVar1 = (param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f);
+  uVar1 = (a32 ^ a32 >> 0x1f) - (a32 >> 0x1f);
   if (uVar1 == 0) {
     iVar7 = 0x20;
   }
@@ -416,8 +416,8 @@ int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
     }
     iVar7 = 0x1f - iVar7;
   }
-  iVar8 = param_1 << ((byte)(iVar7 + -1) & 0x1f);
-  uVar1 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
+  iVar8 = a32 << ((byte)(iVar7 + -1) & 0x1f);
+  uVar1 = (b32 ^ b32 >> 0x1f) - (b32 >> 0x1f);
   if (uVar1 == 0) {
     iVar6 = 0x20;
   }
@@ -429,13 +429,13 @@ int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
     }
     iVar6 = 0x1f - iVar6;
   }
-  iVar5 = param_2 << ((byte)(iVar6 + -1) & 0x1f);
+  iVar5 = b32 << ((byte)(iVar6 + -1) & 0x1f);
   lVar4 = (longlong)(short)(0x1fffffff / (longlong)(iVar5 >> 0x10));
   iVar3 = (int)((ulonglong)(iVar8 * lVar4) >> 0x10);
   iVar3 = (int)((ulonglong)
                 (lVar4 * (iVar8 + (int)((ulonglong)((longlong)iVar3 * (longlong)iVar5) >> 0x20) * -8
                          )) >> 0x10) + iVar3;
-  iVar7 = (((iVar7 + -1) - (iVar6 + -1)) - param_3) + 0x1d;
+  iVar7 = (((iVar7 + -1) - (iVar6 + -1)) - Qres) + 0x1d;
   if (iVar7 < 0) {
     bVar2 = -(byte)iVar7;
     iVar7 = -0x80000000 >> (bVar2 & 0x1f);

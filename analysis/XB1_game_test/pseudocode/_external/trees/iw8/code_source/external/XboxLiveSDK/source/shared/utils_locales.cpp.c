@@ -15,9 +15,9 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
   void *pvVar2;
   int iVar3;
   ulonglong uVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulonglong size;
+  ulong64 _Count;
   undefined1 auStack_128 [32];
   undefined4 local_108;
   undefined8 local_100;
@@ -66,25 +66,25 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
     if (uVar4 < 8) {
       return __return_storage_ptr__;
     }
-    uVar6 = uVar4 * 2 + 2;
+    size = uVar4 * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_f0._2_6_,local_f0._0_2_);
-    pvVar5 = pvVar2;
-    if (0xfff < uVar6) {
-      uVar6 = uVar4 * 2 + 0x29;
-      pvVar5 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar4 * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
   }
   else {
-    uVar7 = 0xffffffffffffffff;
+    _Count = 0xffffffffffffffff;
     do {
-      uVar7 = uVar7 + 1;
-    } while (local_c8[uVar7] != L'\0');
+      _Count = _Count + 1;
+    } while (local_c8[_Count] != L'\0');
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&local_f0,local_c8,uVar7);
+              (&local_f0,local_c8,_Count);
     pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
               &__return_storage_ptr__->field_0x8;
     if (*(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
@@ -109,12 +109,12 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
     if (uVar4 < 8) {
       return __return_storage_ptr__;
     }
-    uVar6 = uVar4 * 2 + 2;
+    size = uVar4 * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_f0._2_6_,local_f0._0_2_);
-    pvVar5 = pvVar2;
-    if (0xfff < uVar6) {
-      uVar6 = uVar4 * 2 + 0x29;
-      pvVar5 = *(void **)((longlong)pvVar2 + -8);
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar4 * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar2 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)*(void **)((longlong)pvVar2 + -8))))
       {
                     /* WARNING: Subroutine does not return */
@@ -122,7 +122,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
       }
     }
   }
-  ::operator_delete(pvVar5,uVar6);
+  ::operator_delete(ptr,size);
   return __return_storage_ptr__;
 }
 
@@ -152,11 +152,11 @@ void __cdecl xbox::services::utils::generate_locales(void)
   ulong64 uVar14;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar15;
   ulonglong uVar16;
-  undefined1 auVar17 [8];
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar18;
+  undefined1 _First [8];
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
   allocator<wchar_t> *this;
-  undefined1 *puVar19;
-  void *pvVar20;
+  undefined1 *puVar17;
+  void *pvVar18;
   undefined1 auStack_c8 [32];
   undefined1 local_a8 [8];
   undefined1 local_a0 [16];
@@ -186,8 +186,8 @@ void __cdecl xbox::services::utils::generate_locales(void)
     ;
     pbVar12 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
               local_a0._0_8_;
-    pbVar18 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-              local_78._0_8_;
+    <_Val_0> = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               local_78._0_8_;
     do {
       if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_a0._8_8_
           == pbVar12) {
@@ -196,7 +196,7 @@ void __cdecl xbox::services::utils::generate_locales(void)
         ::
         _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                    *)local_a8,pbVar12,pbVar18);
+                    *)local_a8,pbVar12,<_Val_0>);
         pbVar12 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   local_a0._0_8_;
       }
@@ -206,16 +206,16 @@ void __cdecl xbox::services::utils::generate_locales(void)
         ::
         construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                    *)local_a8,pbVar12,pbVar18);
+                    *)local_a8,pbVar12,<_Val_0>);
         local_a0._0_8_ = pbVar12 + 1;
         pbVar12 = pbVar12 + 1;
       }
-      pbVar9 = pbVar18;
-      if (7 < *(ulonglong *)&pbVar18->field_0x18) {
+      pbVar9 = <_Val_0>;
+      if (7 < *(ulonglong *)&<_Val_0>->field_0x18) {
         pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  pbVar18;
+                  <_Val_0>;
       }
-      uVar5 = *(ulonglong *)&pbVar18->field_0x10;
+      uVar5 = *(ulonglong *)&<_Val_0>->field_0x10;
       uVar16 = uVar13;
       if (uVar5 != 0) {
         uVar11 = uVar13;
@@ -224,12 +224,12 @@ void __cdecl xbox::services::utils::generate_locales(void)
         }
         pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   ((longlong)&pbVar9->field_0x0 + uVar11 * 2);
-        puVar19 = &pbVar15[-0xa23311e].field_0x8;
+        puVar17 = &pbVar15[-0xa23311e].field_0x8;
         while( true ) {
           if (*(short *)pbVar15 == 0x2d) {
             lVar10 = 1;
             psVar7 = (short *)&u__;
-            while (*(short *)(puVar19 + (longlong)psVar7) == *psVar7) {
+            while (*(short *)(puVar17 + (longlong)psVar7) == *psVar7) {
               psVar7 = psVar7 + 1;
               lVar10 = lVar10 + -1;
               if (lVar10 == 0) {
@@ -241,7 +241,7 @@ void __cdecl xbox::services::utils::generate_locales(void)
           if (pbVar15 == pbVar9) break;
           pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     &pbVar15[-1].field_0x1e;
-          puVar19 = puVar19 + -2;
+          puVar17 = puVar17 + -2;
         }
       }
 joined_r0x0001433c4158:
@@ -253,10 +253,10 @@ joined_r0x0001433c4158:
         if (uVar5 < uVar16) {
           uVar11 = uVar5;
         }
-        pbVar9 = pbVar18;
-        if (7 < *(ulonglong *)&pbVar18->field_0x18) {
+        pbVar9 = <_Val_0>;
+        if (7 < *(ulonglong *)&<_Val_0>->field_0x18) {
           pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar18;
+                    <_Val_0>;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (&local_50,(wchar_t *)pbVar9,uVar11);
@@ -284,25 +284,25 @@ joined_r0x0001433c4158:
         }
         if (7 < uVar5) {
           uVar11 = uVar5 * 2 + 2;
-          pvVar20 = (void *)CONCAT62(local_50._2_6_,local_50._0_2_);
-          pvVar8 = pvVar20;
+          pvVar18 = (void *)CONCAT62(local_50._2_6_,local_50._0_2_);
+          pvVar8 = pvVar18;
           if (0xfff < uVar11) {
             uVar11 = uVar5 * 2 + 0x29;
-            pvVar8 = *(void **)((longlong)pvVar20 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar20 + (-8 - (longlong)pvVar8))) {
+            pvVar8 = *(void **)((longlong)pvVar18 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar18 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
           ::operator_delete(pvVar8,uVar11);
         }
-        pbVar9 = pbVar18;
-        if (7 < *(ulonglong *)&pbVar18->field_0x18) {
+        pbVar9 = <_Val_0>;
+        if (7 < *(ulonglong *)&<_Val_0>->field_0x18) {
           pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar18;
+                    <_Val_0>;
         }
         uVar11 = uVar16 - 1;
-        uVar5 = *(ulonglong *)&pbVar18->field_0x10;
+        uVar5 = *(ulonglong *)&<_Val_0>->field_0x10;
         uVar16 = uVar13;
         if (uVar5 != 0) {
           if (uVar5 - 1 < uVar11) {
@@ -310,12 +310,12 @@ joined_r0x0001433c4158:
           }
           pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     ((longlong)&pbVar9->field_0x0 + uVar11 * 2);
-          puVar19 = &pbVar15[-0xa23311e].field_0x8;
+          puVar17 = &pbVar15[-0xa23311e].field_0x8;
           while( true ) {
             if (*(short *)pbVar15 == 0x2d) {
               lVar10 = 1;
               psVar7 = (short *)&u__;
-              while (*(short *)(puVar19 + (longlong)psVar7) == *psVar7) {
+              while (*(short *)(puVar17 + (longlong)psVar7) == *psVar7) {
                 psVar7 = psVar7 + 1;
                 lVar10 = lVar10 + -1;
                 if (lVar10 == 0) {
@@ -327,14 +327,14 @@ joined_r0x0001433c4158:
             if (pbVar15 == pbVar9) break;
             pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       &pbVar15[-1].field_0x1e;
-            puVar19 = puVar19 + -2;
+            puVar17 = puVar17 + -2;
           }
         }
         goto joined_r0x0001433c4158;
       }
-      pbVar18 = pbVar18 + 1;
+      <_Val_0> = <_Val_0> + 1;
       pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_a8;
-    } while (pbVar18 !=
+    } while (<_Val_0> !=
              (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)uVar4);
   }
   local_90 = pbVar9;
@@ -404,16 +404,16 @@ joined_r0x0001433c4158:
           (_Dst + uVar13)[0] = L',';
           (_Dst + uVar13)[1] = L'\0';
           uVar13 = uVar5 * 2 + 2;
-          pvVar20 = pvVar8;
+          pvVar18 = pvVar8;
           if (0xfff < uVar13) {
             uVar13 = uVar5 * 2 + 0x29;
-            pvVar20 = *(void **)((longlong)pvVar8 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar8 + (-8 - (longlong)pvVar20))) {
+            pvVar18 = *(void **)((longlong)pvVar8 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar8 + (-8 - (longlong)pvVar18))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar20,uVar13);
+          ::operator_delete(pvVar18,uVar13);
         }
         *(wchar_t **)this = _Dst;
       }
@@ -428,14 +428,14 @@ joined_r0x0001433c4158:
     puVar6 = (undefined8 *)*puVar6;
   }
   *(undefined2 *)((longlong)puVar6 + lVar10 * 2) = 0;
-  auVar17 = (undefined1  [8])local_90;
+  _First = (undefined1  [8])local_90;
   if ((longlong *)local_88._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_88._8_8_ + 8);
     lVar10 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    auVar17 = local_a8;
+    _First = local_a8;
     if ((int)lVar10 == 1) {
       (*(code *)**(undefined8 **)local_88._8_8_)(local_88._8_8_);
       LOCK();
@@ -443,29 +443,29 @@ joined_r0x0001433c4158:
       iVar3 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
-      auVar17 = local_a8;
+      _First = local_a8;
       if (iVar3 == 1) {
         (**(code **)(*(longlong *)local_88._8_8_ + 8))(local_88._8_8_);
-        auVar17 = local_a8;
+        _First = local_a8;
       }
     }
   }
-  if (auVar17 != (undefined1  [8])0x0) {
+  if (_First != (undefined1  [8])0x0) {
     std::
     _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-              ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)auVar17,
+              ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)_First,
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                local_a0._0_8_,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)local_a8);
-    uVar14 = local_a0._8_8_ - (longlong)auVar17 & 0xffffffffffffffe0;
-    pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)auVar17;
+    uVar14 = local_a0._8_8_ - (longlong)_First & 0xffffffffffffffe0;
+    pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)_First;
     if (0xfff < uVar14) {
       uVar14 = uVar14 + 0x27;
       pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                 &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 ((longlong)auVar17 + -0x20))->field_0x18;
-      if (0x1f < (ulonglong)((longlong)auVar17 + (-8 - (longlong)pbVar9))) {
+                 ((longlong)_First + -0x20))->field_0x18;
+      if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)pbVar9))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
@@ -555,27 +555,26 @@ xbox::services::utils::get_locales(void)
 
 void __cdecl
 xbox::services::utils::set_locales
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *locale)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
   longlong lVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   undefined1 local_20 [24];
   
   get_xsapi_singleton((shared_ptr<xbox::services::xsapi_singleton> *)local_20,true);
   if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-      (local_20._0_8_ + 1000) != param_1) {
-    pbVar5 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+      (local_20._0_8_ + 1000) != locale) {
+    _Ptr = locale;
+    if (7 < *(ulonglong *)&locale->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)locale;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (local_20._0_8_ + 1000),(wchar_t *)pbVar5,*(ulong64 *)&param_1->field_0x10);
+               (local_20._0_8_ + 1000),(wchar_t *)_Ptr,*(ulong64 *)&locale->field_0x10);
   }
   *(undefined1 *)(local_20._0_8_ + 0x458) = 1;
   if ((longlong *)local_20._8_8_ != (longlong *)0x0) {
@@ -608,9 +607,8 @@ _Default_allocator_traits<std::allocator<std::basic_string<wchar_t,std::char_tra
 ::
 construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
           (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-           *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3)
+           *__formal,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Args_0>)
 
 {
   ulonglong uVar1;
@@ -618,29 +616,30 @@ construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wch
   wchar_t *_Dst;
   ulonglong uVar3;
   
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0;
-  uVar1 = *(ulonglong *)&param_3->field_0x10;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    param_3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_3;
+  *(undefined8 *)&_Ptr->field_0x10 = 0;
+  *(undefined8 *)&_Ptr->field_0x18 = 0;
+  uVar1 = *(ulonglong *)&<_Args_0>->field_0x10;
+  if (7 < *(ulonglong *)&<_Args_0>->field_0x18) {
+    <_Args_0> = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                 <_Args_0>;
   }
   if (uVar1 < 8) {
-    uVar2 = *(undefined8 *)&param_3->field_0x8;
-    *(undefined8 *)param_2 = *(undefined8 *)param_3;
-    *(undefined8 *)&param_2->field_0x8 = uVar2;
-    *(ulonglong *)&param_2->field_0x10 = uVar1;
-    *(undefined8 *)&param_2->field_0x18 = 7;
+    uVar2 = *(undefined8 *)&<_Args_0>->field_0x8;
+    *(undefined8 *)_Ptr = *(undefined8 *)<_Args_0>;
+    *(undefined8 *)&_Ptr->field_0x8 = uVar2;
+    *(ulonglong *)&_Ptr->field_0x10 = uVar1;
+    *(undefined8 *)&_Ptr->field_0x18 = 7;
     return;
   }
   uVar3 = uVar1 | 7;
   if (0x7ffffffffffffffe < uVar3) {
     uVar3 = 0x7ffffffffffffffe;
   }
-  _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)param_2,uVar3 + 1);
-  *(wchar_t **)param_2 = _Dst;
-  memcpy(_Dst,param_3,uVar1 * 2 + 2);
-  *(ulonglong *)&param_2->field_0x10 = uVar1;
-  *(ulonglong *)&param_2->field_0x18 = uVar3;
+  _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)_Ptr,uVar3 + 1);
+  *(wchar_t **)_Ptr = _Dst;
+  memcpy(_Dst,<_Args_0>,uVar1 * 2 + 2);
+  *(ulonglong *)&_Ptr->field_0x10 = uVar1;
+  *(ulonglong *)&_Ptr->field_0x18 = uVar3;
   return;
 }
 

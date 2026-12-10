@@ -13,84 +13,86 @@ void __cdecl hkcdWingedEdge::codeBegin(void)
 
 WingedEdgeStatus __thiscall
 hkcdWingedEdge::findVisibleTriangles
-          (hkcdWingedEdge *this,Triangle *param_1,hkVector4f *param_2,int *param_3,Edge **param_4)
+          (hkcdWingedEdge *this,Triangle *initialTriangle,hkVector4f *pointOfView,int *chainLength,
+          Edge **edgeChain)
 
 {
   Edge *pEVar1;
-  Triangle *pTVar2;
-  undefined1 auVar3 [16];
-  WingedEdgeStatus WVar4;
-  TriangleState TVar5;
+  Triangle *initialTriangle_00;
+  undefined1 auVar2 [16];
+  WingedEdgeStatus WVar3;
+  TriangleState TVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  Triangle *pTVar8;
+  Triangle *pTVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   
-  fVar12 = 1e-07;
-  uVar6 = 0;
-  uVar7 = uVar6;
-  pTVar8 = param_1;
+  fVar11 = 1e-07;
+  uVar5 = 0;
+  uVar6 = uVar5;
+  pTVar7 = initialTriangle;
   do {
-    pTVar8 = (Triangle *)&pTVar8->m_edge[0].m_neighbour;
-    pEVar1 = *(Edge **)pTVar8;
-    pTVar2 = pEVar1->m_triangle;
-    TVar5 = pTVar2->m_state;
-    if (TVar5 == HKCD_NOT_VISITED) {
-      TVar5 = HKCD_VISIBLE;
-      auVar3 = vsubps_avx((undefined1  [16])param_2->m_quad,
-                          (undefined1  [16])((pTVar2->m_edge[0].m_vertex)->m_position).m_quad);
-      fVar9 = this->m_toleranceBorder;
-      auVar3 = vdpps_avx((undefined1  [16])(pTVar2->m_normal).m_quad,auVar3,0x7f);
-      fVar11 = auVar3._0_4_;
-      if (fVar11 <= fVar9) {
-        fVar11 = fVar11 + fVar12;
-        if (fVar9 < fVar11) {
-          this->m_toleranceBorder = fVar11;
-          fVar9 = fVar11;
+    pTVar7 = (Triangle *)&pTVar7->m_edge[0].m_neighbour;
+    pEVar1 = *(Edge **)pTVar7;
+    initialTriangle_00 = pEVar1->m_triangle;
+    TVar4 = initialTriangle_00->m_state;
+    if (TVar4 == HKCD_NOT_VISITED) {
+      TVar4 = HKCD_VISIBLE;
+      auVar2 = vsubps_avx((undefined1  [16])pointOfView->m_quad,
+                          (undefined1  [16])
+                          ((initialTriangle_00->m_edge[0].m_vertex)->m_position).m_quad);
+      fVar8 = this->m_toleranceBorder;
+      auVar2 = vdpps_avx((undefined1  [16])(initialTriangle_00->m_normal).m_quad,auVar2,0x7f);
+      fVar10 = auVar2._0_4_;
+      if (fVar10 <= fVar8) {
+        fVar10 = fVar10 + fVar11;
+        if (fVar8 < fVar10) {
+          this->m_toleranceBorder = fVar10;
+          fVar8 = fVar10;
         }
-        fVar10 = this->m_previousMinimumDistance;
-        TVar5 = HKCD_INVISIBLE;
+        fVar9 = this->m_previousMinimumDistance;
+        TVar4 = HKCD_INVISIBLE;
       }
       else {
-        fVar10 = this->m_previousMinimumDistance;
-        if (fVar11 < this->m_previousMinimumDistance) {
-          this->m_previousMinimumDistance = fVar11;
-          fVar10 = fVar11;
+        fVar9 = this->m_previousMinimumDistance;
+        if (fVar10 < this->m_previousMinimumDistance) {
+          this->m_previousMinimumDistance = fVar10;
+          fVar9 = fVar10;
         }
       }
-      if (fVar10 <= fVar9) {
-        TVar5 = HKCD_UNKNOWN;
+      if (fVar9 <= fVar8) {
+        TVar4 = HKCD_UNKNOWN;
       }
-      pTVar2->m_state = TVar5;
-      if (TVar5 == HKCD_VISIBLE) {
-        WVar4 = findVisibleTriangles(this,pTVar2,param_2,param_3,param_4);
-        uVar7 = (ulonglong)WVar4;
-        if (WVar4 == HKCD_WINGED_EDGE_FAIL) break;
+      initialTriangle_00->m_state = TVar4;
+      if (TVar4 == HKCD_VISIBLE) {
+        WVar3 = findVisibleTriangles(this,initialTriangle_00,pointOfView,chainLength,edgeChain);
+        uVar6 = (ulonglong)WVar3;
+        if (WVar3 == HKCD_WINGED_EDGE_FAIL) break;
       }
-      else if (TVar5 == HKCD_UNKNOWN) {
-        WVar4 = HKCD_WINGED_EDGE_FAIL;
+      else if (TVar4 == HKCD_UNKNOWN) {
+        WVar3 = HKCD_WINGED_EDGE_FAIL;
         break;
       }
     }
-    WVar4 = (WingedEdgeStatus)uVar7;
-    if (TVar5 == HKCD_INVISIBLE) {
+    WVar3 = (WingedEdgeStatus)uVar6;
+    if (TVar4 == HKCD_INVISIBLE) {
       pEVar1->m_vertex->m_referee = pEVar1;
-      *param_3 = *param_3 + 1;
-      *param_4 = pEVar1;
+      *chainLength = *chainLength + 1;
+      *edgeChain = pEVar1;
     }
-    uVar6 = uVar6 + 1;
-  } while ((longlong)uVar6 < 3);
+    uVar5 = uVar5 + 1;
+  } while ((longlong)uVar5 < 3);
   if (this->m_numFreeTriangle < 0x5a) {
-    this->m_freeTriangle[this->m_numFreeTriangle] = param_1;
+    this->m_freeTriangle[this->m_numFreeTriangle] = initialTriangle;
     this->m_numFreeTriangle = this->m_numFreeTriangle + 1;
   }
   else {
-    WVar4 = HKCD_WINGED_EDGE_FAIL;
+    WVar3 = HKCD_WINGED_EDGE_FAIL;
   }
-  return WVar4;
+  return WVar3;
 }
 
 
@@ -228,7 +230,7 @@ void __cdecl hkcdWingedEdge::codeEnd(void)
 // 14399D410  findTriangleNearestOrigin  (<external>/clients/infinityward/2018_2/source/geometry/internal/types/hkcdwingededge.cpp:267)
 
 Triangle * __thiscall
-hkcdWingedEdge::findTriangleNearestOrigin(hkcdWingedEdge *this,Triangle *param_1)
+hkcdWingedEdge::findTriangleNearestOrigin(hkcdWingedEdge *this,Triangle *triangleOnNearestPlane)
 
 {
   float *pfVar1;
@@ -270,20 +272,20 @@ hkcdWingedEdge::findTriangleNearestOrigin(hkcdWingedEdge *this,Triangle *param_1
       pEVar8 = (Edge *)(ulonglong)uVar9;
     } while ((int)uVar9 < this->m_numVertices);
   }
-  pfVar1 = &param_1->m_distanceToOrigin;
+  pfVar1 = &triangleOnNearestPlane->m_distanceToOrigin;
   bVar14 = false;
   pEVar8 = pEVar11;
   do {
     if (bVar14) {
-      return param_1;
+      return triangleOnNearestPlane;
     }
-    param_1->m_state = HKCD_FIND_NEAREST_TRIANGLE_VISITED;
-    pEVar13 = param_1->m_edge;
+    triangleOnNearestPlane->m_state = HKCD_FIND_NEAREST_TRIANGLE_VISITED;
+    pEVar13 = triangleOnNearestPlane->m_edge;
     pEVar12 = pEVar11;
     do {
       uVar9 = (uint)pEVar12;
-      if (param_1->m_edge + (int)uVar9 != pEVar8) {
-        auVar2 = *(undefined1 (*) [16])(param_1->m_normal).m_quad.m128_f32;
+      if (triangleOnNearestPlane->m_edge + (int)uVar9 != pEVar8) {
+        auVar2 = *(undefined1 (*) [16])(triangleOnNearestPlane->m_normal).m_quad.m128_f32;
         _Var3 = (pEVar13->m_vertex->m_position).m_quad;
         auVar6 = vsubps_avx((undefined1  [16])(pEVar13->m_next->m_vertex->m_position).m_quad,
                             (undefined1  [16])_Var3);
@@ -308,7 +310,7 @@ hkcdWingedEdge::findTriangleNearestOrigin(hkcdWingedEdge *this,Triangle *param_1
           pTVar4 = pEVar13->m_neighbour->m_triangle;
           if ((*pfVar1 <= 0.0) || (*pfVar1 * 0.9 <= pTVar4->m_distanceToOrigin)) {
             bVar14 = pTVar4->m_state == HKCD_FIND_NEAREST_TRIANGLE_VISITED;
-            param_1 = pTVar4;
+            triangleOnNearestPlane = pTVar4;
             pEVar8 = pEVar13->m_neighbour;
             break;
           }
@@ -319,7 +321,7 @@ hkcdWingedEdge::findTriangleNearestOrigin(hkcdWingedEdge *this,Triangle *param_1
       pEVar13 = pEVar13 + 1;
     } while ((int)uVar9 < 3);
     if (uVar9 == 3) {
-      return param_1;
+      return triangleOnNearestPlane;
     }
   } while( true );
 }
@@ -332,8 +334,8 @@ hkcdWingedEdge::findTriangleNearestOrigin(hkcdWingedEdge *this,Triangle *param_1
 
 bool __cdecl
 hkcdWingedEdge::find2ClosestMultiTriangles
-          (hkcdWingedEdge *param_1,hkcdWingedEdge *param_2,hkVector4f *param_3,Triangle **param_4,
-          Triangle **param_5)
+          (hkcdWingedEdge *we0,hkcdWingedEdge *we1,hkVector4f *directionOut,
+          Triangle **nearestTriangle0,Triangle **nearestTriangle1)
 
 {
   float fVar1;
@@ -377,20 +379,19 @@ hkcdWingedEdge::find2ClosestMultiTriangles
   pTVar11 = (Triangle *)0x0;
   auVar34 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
   auVar35 = ZEXT1664(local_b8);
-  iVar7 = param_1->m_numTriangles + -1;
+  iVar7 = we0->m_numTriangles + -1;
   _Var33 = g_vectorfConstants[0x24];
   if (-1 < iVar7) {
-    pTVar6 = param_1->m_triangles + iVar7;
-    pfVar12 = &param_1->m_triangles[iVar7].m_distanceToOrigin;
+    pTVar6 = we0->m_triangles + iVar7;
+    pfVar12 = &we0->m_triangles[iVar7].m_distanceToOrigin;
     do {
       fVar1 = *pfVar12;
       auVar32._4_4_ = fVar1;
       auVar32._0_4_ = fVar1;
       auVar32._8_4_ = fVar1;
       auVar32._12_4_ = fVar1;
-      if ((fVar1 <= auVar34._0_4_) &&
-         (lVar10 = (longlong)(param_2->m_numTriangles + -1), 0 < lVar10)) {
-        pTVar5 = param_2->m_triangles + lVar10;
+      if ((fVar1 <= auVar34._0_4_) && (lVar10 = (longlong)(we1->m_numTriangles + -1), 0 < lVar10)) {
+        pTVar5 = we1->m_triangles + lVar10;
         do {
           fVar19 = pTVar5->m_distanceToOrigin;
           auVar14._4_4_ = fVar19;
@@ -496,8 +497,8 @@ LAB_14399d1a7:
                 pTVar8 = pTVar5;
               }
               if (auVar21._0_4_ < auVar34._0_4_) {
-                *param_4 = pTVar9;
-                *param_5 = pTVar8;
+                *nearestTriangle0 = pTVar9;
+                *nearestTriangle1 = pTVar8;
                 auVar35 = ZEXT1664(auVar27);
                 auVar34 = ZEXT1664(auVar21);
               }
@@ -515,9 +516,9 @@ LAB_14399d1a7:
     } while (-1 < iVar7);
   }
   _Var2.m128_f32 = (float  [4])vblendps_avx(local_b8,_Var33.m128_f32,8);
-  param_3->m_quad = _Var2;
-  if (*param_4 == (Triangle *)0x0) {
-    iVar7 = param_1->m_numTriangles + -1;
+  directionOut->m_quad = _Var2;
+  if (*nearestTriangle0 == (Triangle *)0x0) {
+    iVar7 = we0->m_numTriangles + -1;
     auVar32 = vsubps_avx(ZEXT816(0) << 0x20,(undefined1  [16])g_vectorfConstants[0x24]);
     auVar34 = ZEXT1664(auVar32);
     lVar10 = (longlong)iVar7;
@@ -526,7 +527,7 @@ LAB_14399d1a7:
     auVar29._8_4_ = local_b8._8_4_ * _Var33.m128_f32[2];
     auVar29._12_4_ = local_b8._12_4_ * _Var33.m128_f32[3];
     if (-1 < iVar7) {
-      pTVar6 = param_1->m_triangles + lVar10;
+      pTVar6 = we0->m_triangles + lVar10;
       do {
         fVar1 = pTVar6->m_distanceToOrigin;
         auVar25._4_4_ = fVar1;
@@ -543,12 +544,12 @@ LAB_14399d1a7:
         lVar10 = lVar10 + -1;
       } while (-1 < lVar10);
     }
-    *param_4 = pTVar11;
+    *nearestTriangle0 = pTVar11;
     bVar4 = false;
   }
   else {
-    if (*param_5 == (Triangle *)0x0) {
-      iVar7 = param_2->m_numTriangles + -1;
+    if (*nearestTriangle1 == (Triangle *)0x0) {
+      iVar7 = we1->m_numTriangles + -1;
       auVar32 = vsubps_avx(ZEXT816(0) << 0x20,(undefined1  [16])g_vectorfConstants[0x24]);
       auVar34 = ZEXT1664(auVar32);
       lVar10 = (longlong)iVar7;
@@ -557,7 +558,7 @@ LAB_14399d1a7:
       auVar30._8_4_ = local_b8._8_4_ * _Var33.m128_f32[2];
       auVar30._12_4_ = local_b8._12_4_ * _Var33.m128_f32[3];
       if (-1 < iVar7) {
-        pTVar6 = param_2->m_triangles + lVar10;
+        pTVar6 = we1->m_triangles + lVar10;
         do {
           fVar1 = pTVar6->m_distanceToOrigin;
           auVar26._4_4_ = fVar1;
@@ -574,7 +575,7 @@ LAB_14399d1a7:
           lVar10 = lVar10 + -1;
         } while (-1 < lVar10);
       }
-      *param_5 = pTVar11;
+      *nearestTriangle1 = pTVar11;
     }
     bVar4 = true;
   }

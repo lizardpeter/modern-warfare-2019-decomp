@@ -26,48 +26,53 @@ game_server_metadata_result * __thiscall
 xbox::services::game_server_platform::game_server_metadata_result::game_server_metadata_result
           (game_server_metadata_result *this,
           vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-          *param_1,vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-                   *param_2,
+          *gameVariants,
+          vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
+          *gameVariantSchemas,
           vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-          *param_3)
+          *gameServerImageSets)
 
 {
   *(undefined8 *)&this->m_gameVariants = 0;
   *(undefined8 *)&(this->m_gameVariants).field_0x8 = 0;
   *(undefined8 *)&(this->m_gameVariants).field_0x10 = 0;
-  *(undefined8 *)&this->m_gameVariants = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_gameVariants).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_gameVariants).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_gameVariants = *(undefined8 *)gameVariants;
+  *(undefined8 *)&(this->m_gameVariants).field_0x8 = *(undefined8 *)&gameVariants->field_0x8;
+  *(undefined8 *)&(this->m_gameVariants).field_0x10 = *(undefined8 *)&gameVariants->field_0x10;
+  *(undefined8 *)gameVariants = 0;
+  *(undefined8 *)&gameVariants->field_0x8 = 0;
+  *(undefined8 *)&gameVariants->field_0x10 = 0;
   *(undefined8 *)&this->m_gameVariantSchemas = 0;
   *(undefined8 *)&(this->m_gameVariantSchemas).field_0x8 = 0;
   *(undefined8 *)&(this->m_gameVariantSchemas).field_0x10 = 0;
-  *(undefined8 *)&this->m_gameVariantSchemas = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_gameVariantSchemas).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  *(undefined8 *)&(this->m_gameVariantSchemas).field_0x10 = *(undefined8 *)&param_2->field_0x10;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
-  *(undefined8 *)&param_2->field_0x10 = 0;
+  *(undefined8 *)&this->m_gameVariantSchemas = *(undefined8 *)gameVariantSchemas;
+  *(undefined8 *)&(this->m_gameVariantSchemas).field_0x8 =
+       *(undefined8 *)&gameVariantSchemas->field_0x8;
+  *(undefined8 *)&(this->m_gameVariantSchemas).field_0x10 =
+       *(undefined8 *)&gameVariantSchemas->field_0x10;
+  *(undefined8 *)gameVariantSchemas = 0;
+  *(undefined8 *)&gameVariantSchemas->field_0x8 = 0;
+  *(undefined8 *)&gameVariantSchemas->field_0x10 = 0;
   *(undefined8 *)&this->m_gameServerImageSets = 0;
   *(undefined8 *)&(this->m_gameServerImageSets).field_0x8 = 0;
   *(undefined8 *)&(this->m_gameServerImageSets).field_0x10 = 0;
-  *(undefined8 *)&this->m_gameServerImageSets = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_gameServerImageSets).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)&(this->m_gameServerImageSets).field_0x10 = *(undefined8 *)&param_3->field_0x10;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  *(undefined8 *)&param_3->field_0x10 = 0;
+  *(undefined8 *)&this->m_gameServerImageSets = *(undefined8 *)gameServerImageSets;
+  *(undefined8 *)&(this->m_gameServerImageSets).field_0x8 =
+       *(undefined8 *)&gameServerImageSets->field_0x8;
+  *(undefined8 *)&(this->m_gameServerImageSets).field_0x10 =
+       *(undefined8 *)&gameServerImageSets->field_0x10;
+  *(undefined8 *)gameServerImageSets = 0;
+  *(undefined8 *)&gameServerImageSets->field_0x8 = 0;
+  *(undefined8 *)&gameServerImageSets->field_0x10 = 0;
   std::
   vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-  ::_Tidy(param_1);
+  ::_Tidy(gameVariants);
   std::
   vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-  ::_Tidy(param_2);
+  ::_Tidy(gameVariantSchemas);
   std::
   vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-  ::_Tidy(param_3);
+  ::_Tidy(gameServerImageSets);
   return this;
 }
 
@@ -115,26 +120,26 @@ xbox::services::game_server_platform::game_server_metadata_result::_Deserialize
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
   *p_Var6;
   _Tuple_val<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-  _Var7;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
+  _Right;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
   *this;
   vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
   *this_00;
   vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
   *this_01;
-  void *pvVar9;
-  ulonglong uVar10;
-  wchar_t *pwVar11;
-  ulong64 uVar12;
+  void *pvVar8;
+  ulonglong uVar9;
+  wchar_t *pwVar10;
+  ulong64 size;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var13;
+  *p_Var11;
   game_variant_schema *this_02;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var14;
+  *p_Var12;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var15;
-  ulong64 *puVar16;
+  *p_Var13;
+  ulong64 *puVar14;
   game_variant_schema *this_03;
   game_variant *this_04;
   game_server_image_set *this_05;
@@ -212,18 +217,18 @@ xbox::services::game_server_platform::game_server_metadata_result::_Deserialize
               ((vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
                 *)&local_c8,game_variant_schema::_Deserialize,param_1,&local_90,&local_1c8,false);
     if (7 < (ulonglong)local_90._24_8_) {
-      uVar10 = local_90._24_8_ * 2 + 2;
+      uVar9 = local_90._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_90._2_6_,CONCAT11(local_90._1_1_,local_90._0_1_));
-      pvVar9 = pvVar2;
-      if (0xfff < uVar10) {
-        uVar10 = local_90._24_8_ * 2 + 0x29;
-        pvVar9 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_90._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar10);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_90._16_8_ = 0;
     local_90._24_8_ = 7;
@@ -239,18 +244,18 @@ xbox::services::game_server_platform::game_server_metadata_result::_Deserialize
               ((vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
                 *)&local_e0,game_variant::_Deserialize,param_1,&local_70,&local_1c8,false);
     if (7 < (ulonglong)local_70._24_8_) {
-      uVar10 = local_70._24_8_ * 2 + 2;
+      uVar9 = local_70._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_70._2_6_,local_70._0_2_);
-      pvVar9 = pvVar2;
-      if (0xfff < uVar10) {
-        uVar10 = local_70._24_8_ * 2 + 0x29;
-        pvVar9 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_70._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar10);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_70._16_8_ = 0;
     local_70._24_8_ = 7;
@@ -266,18 +271,18 @@ xbox::services::game_server_platform::game_server_metadata_result::_Deserialize
               ((vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
                 *)&local_f8,game_server_image_set::_Deserialize,param_1,&local_90,&local_1c8,false);
     if (7 < (ulonglong)local_90._24_8_) {
-      uVar10 = local_90._24_8_ * 2 + 2;
+      uVar9 = local_90._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_90._2_6_,CONCAT11(local_90._1_1_,local_90._0_1_));
-      pvVar9 = pvVar2;
-      if (0xfff < uVar10) {
-        uVar10 = local_90._24_8_ * 2 + 0x29;
-        pvVar9 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+      pvVar8 = pvVar2;
+      if (0xfff < uVar9) {
+        uVar9 = local_90._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar10);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_90._16_8_ = 0;
     local_90._24_8_ = 7;
@@ -292,35 +297,35 @@ xbox::services::game_server_platform::game_server_metadata_result::_Deserialize
              ::_Buyheadnode(&local_1e8);
     local_1e8._Mypair._Myval2._Myval2._Myhead = p_Var6;
     if (local_c8 != local_c0) {
-      puVar16 = local_c8 + 6;
+      puVar14 = local_c8 + 6;
       do {
-        this_03 = (game_variant_schema *)(puVar16 + -6);
-        _Var7._Val = game_variant_schema::schema_id(this_03);
-        p_Var14 = local_1e8._Mypair._Myval2._Myval2._Myhead;
-        p_Var13 = local_1e8._Mypair._Myval2._Myval2._Myhead;
+        this_03 = (game_variant_schema *)(puVar14 + -6);
+        _Right._Val = game_variant_schema::schema_id(this_03);
+        p_Var12 = local_1e8._Mypair._Myval2._Myval2._Myhead;
+        p_Var11 = local_1e8._Mypair._Myval2._Myval2._Myhead;
         p_Var6 = (local_1e8._Mypair._Myval2._Myval2._Myhead)->_Parent;
         if ((local_1e8._Mypair._Myval2._Myval2._Myhead)->_Parent->_Isnil == '\0') {
           do {
-            p_Var13 = p_Var6;
+            p_Var11 = p_Var6;
             bVar3 = std::
                     less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                     ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                  *)&local_1e8,&(p_Var13->_Myval).first,_Var7._Val);
+                                  *)&local_1e8,&(p_Var11->_Myval).first,_Right._Val);
             if (bVar3) {
-              p_Var6 = p_Var13->_Right;
-              p_Var13 = p_Var14;
+              p_Var6 = p_Var11->_Right;
+              p_Var11 = p_Var12;
             }
             else {
               p_Var6 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                         **)&((game_server_metadata_result *)&p_Var13->_Left)->m_gameVariants;
+                         **)&((game_server_metadata_result *)&p_Var11->_Left)->m_gameVariants;
             }
-            p_Var14 = p_Var13;
+            p_Var12 = p_Var11;
           } while (p_Var6->_Isnil == '\0');
-          if (p_Var13 == local_1e8._Mypair._Myval2._Myval2._Myhead) goto LAB_1433f7149;
+          if (p_Var11 == local_1e8._Mypair._Myval2._Myval2._Myhead) goto LAB_1433f7149;
           bVar3 = std::
                   less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                *)&local_1e8,_Var7._Val,&(p_Var13->_Myval).first);
+                                *)&local_1e8,_Right._Val,&(p_Var11->_Myval).first);
           if (bVar3) goto LAB_1433f7149;
         }
         else {
@@ -328,7 +333,7 @@ LAB_1433f7149:
           local_1b8._Myfirst._Val =
                (_Tuple_val<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                 )(_Tuple_val<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-                  )_Var7._Val;
+                  )_Right._Val;
           p_Var6 = std::
                    _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
                    ::
@@ -343,91 +348,91 @@ LAB_1433f7149:
                      (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                       )&local_1d0,
                      (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                      *)p_Var13,
+                      *)p_Var11,
                      (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
                       *)&p_Var6->_Myval);
-          p_Var13 = local_1d0;
+          p_Var11 = local_1d0;
         }
-        this_02 = &(p_Var13->_Myval).second;
+        this_02 = &(p_Var11->_Myval).second;
         if (this_02 != this_03) {
-          if (7 < puVar16[-3]) {
+          if (7 < puVar14[-3]) {
             this_03 = *(game_variant_schema **)&this_03->m_schemaId;
           }
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                    (&this_02->m_schemaId,(wchar_t *)this_03,puVar16[-4]);
+                    (&this_02->m_schemaId,(wchar_t *)this_03,puVar14[-4]);
         }
-        pbVar8 = &(p_Var13->_Myval).second.m_schemaContent;
-        pwVar11 = (wchar_t *)(puVar16 + -2);
-        if (pbVar8 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      pwVar11) {
-          if (7 < puVar16[1]) {
-            pwVar11 = *(wchar_t **)pwVar11;
+        pbVar7 = &(p_Var11->_Myval).second.m_schemaContent;
+        pwVar10 = (wchar_t *)(puVar14 + -2);
+        if (pbVar7 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                      pwVar10) {
+          if (7 < puVar14[1]) {
+            pwVar10 = *(wchar_t **)pwVar10;
           }
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                    (pbVar8,pwVar11,*puVar16);
+                    (pbVar7,pwVar10,*puVar14);
         }
-        pbVar8 = &(p_Var13->_Myval).second.m_schemaName;
-        pwVar11 = (wchar_t *)(puVar16 + 2);
-        if (pbVar8 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                      pwVar11) {
-          if (7 < puVar16[5]) {
-            pwVar11 = *(wchar_t **)pwVar11;
+        pbVar7 = &(p_Var11->_Myval).second.m_schemaName;
+        pwVar10 = (wchar_t *)(puVar14 + 2);
+        if (pbVar7 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                      pwVar10) {
+          if (7 < puVar14[5]) {
+            pwVar10 = *(wchar_t **)pwVar10;
           }
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                    (pbVar8,pwVar11,puVar16[4]);
+                    (pbVar7,pwVar10,puVar14[4]);
         }
-        puVar1 = puVar16 + 6;
-        puVar16 = puVar16 + 0xc;
+        puVar1 = puVar14 + 6;
+        puVar14 = puVar14 + 0xc;
       } while (puVar1 != local_c0);
     }
     this_04 = local_e0;
     if (local_e0 != local_d8) {
       do {
-        pbVar8 = game_variant::schema_id(this_04);
-        p_Var13 = local_1e8._Mypair._Myval2._Myval2._Myhead;
-        p_Var14 = local_1e8._Mypair._Myval2._Myval2._Myhead;
+        pbVar7 = game_variant::schema_id(this_04);
+        p_Var11 = local_1e8._Mypair._Myval2._Myval2._Myhead;
+        p_Var12 = local_1e8._Mypair._Myval2._Myval2._Myhead;
         p_Var6 = (local_1e8._Mypair._Myval2._Myval2._Myhead)->_Parent;
         if ((local_1e8._Mypair._Myval2._Myval2._Myhead)->_Parent->_Isnil == '\0') {
           do {
-            p_Var15 = p_Var6;
+            p_Var13 = p_Var6;
             bVar3 = std::
                     less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                     ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                  *)&local_1e8,&(p_Var15->_Myval).first,pbVar8);
+                                  *)&local_1e8,&(p_Var13->_Myval).first,pbVar7);
             if (bVar3) {
-              p_Var6 = p_Var15->_Right;
-              p_Var15 = p_Var14;
+              p_Var6 = p_Var13->_Right;
+              p_Var13 = p_Var12;
             }
             else {
-              p_Var6 = p_Var15->_Left;
+              p_Var6 = p_Var13->_Left;
             }
-            p_Var14 = p_Var15;
+            p_Var12 = p_Var13;
           } while (p_Var6->_Isnil == '\0');
-          if (p_Var15 == p_Var13) goto LAB_1433f7268;
+          if (p_Var13 == p_Var11) goto LAB_1433f7268;
           bVar3 = std::
                   less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                *)&local_1e8,pbVar8,&(p_Var15->_Myval).first);
+                                *)&local_1e8,pbVar7,&(p_Var13->_Myval).first);
           if (bVar3) goto LAB_1433f7268;
         }
         else {
 LAB_1433f7268:
-          p_Var15 = p_Var13;
+          p_Var13 = p_Var11;
         }
-        if (p_Var15 != p_Var13) {
+        if (p_Var13 != p_Var11) {
           local_1d0 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
                        *)local_158;
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                     local_158,&(p_Var15->_Myval).second.m_schemaId);
+                     local_158,&(p_Var13->_Myval).second.m_schemaId);
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                     local_138,&(p_Var15->_Myval).second.m_schemaContent);
+                     local_138,&(p_Var13->_Myval).second.m_schemaContent);
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&local_118,&(p_Var15->_Myval).second.m_schemaName);
+                    (&local_118,&(p_Var13->_Myval).second.m_schemaName);
           game_variant::_Set_schema(this_04,(game_variant_schema *)local_158);
         }
         this_04 = this_04 + 1;
@@ -436,51 +441,51 @@ LAB_1433f7268:
     this_05 = local_f8;
     if (local_f8 != local_f0) {
       do {
-        pbVar8 = game_server_image_set::schema_id(this_05);
-        p_Var13 = local_1e8._Mypair._Myval2._Myval2._Myhead;
-        p_Var14 = local_1e8._Mypair._Myval2._Myval2._Myhead;
+        pbVar7 = game_server_image_set::schema_id(this_05);
+        p_Var11 = local_1e8._Mypair._Myval2._Myval2._Myhead;
+        p_Var12 = local_1e8._Mypair._Myval2._Myval2._Myhead;
         p_Var6 = (local_1e8._Mypair._Myval2._Myval2._Myhead)->_Parent;
         if ((local_1e8._Mypair._Myval2._Myval2._Myhead)->_Parent->_Isnil == '\0') {
           do {
-            p_Var15 = p_Var6;
+            p_Var13 = p_Var6;
             bVar3 = std::
                     less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                     ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                  *)&local_1e8,&(p_Var15->_Myval).first,pbVar8);
+                                  *)&local_1e8,&(p_Var13->_Myval).first,pbVar7);
             if (bVar3) {
-              p_Var6 = p_Var15->_Right;
-              p_Var15 = p_Var14;
+              p_Var6 = p_Var13->_Right;
+              p_Var13 = p_Var12;
             }
             else {
-              p_Var6 = p_Var15->_Left;
+              p_Var6 = p_Var13->_Left;
             }
-            p_Var14 = p_Var15;
+            p_Var12 = p_Var13;
           } while (p_Var6->_Isnil == '\0');
-          if (p_Var15 == p_Var13) goto LAB_1433f732f;
+          if (p_Var13 == p_Var11) goto LAB_1433f732f;
           bVar3 = std::
                   less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                *)&local_1e8,pbVar8,&(p_Var15->_Myval).first);
+                                *)&local_1e8,pbVar7,&(p_Var13->_Myval).first);
           if (bVar3) goto LAB_1433f732f;
         }
         else {
 LAB_1433f732f:
-          p_Var15 = p_Var13;
+          p_Var13 = p_Var11;
         }
-        if (p_Var15 != p_Var13) {
+        if (p_Var13 != p_Var11) {
           local_1d0 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
                        *)local_158;
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                     local_158,&(p_Var15->_Myval).second.m_schemaId);
+                     local_158,&(p_Var13->_Myval).second.m_schemaId);
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                     local_138,&(p_Var15->_Myval).second.m_schemaContent);
+                     local_138,&(p_Var13->_Myval).second.m_schemaContent);
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&local_118,&(p_Var15->_Myval).second.m_schemaName);
+                    (&local_118,&(p_Var13->_Myval).second.m_schemaName);
           game_server_image_set::_Set_schema(this_05,(game_variant_schema *)local_158);
         }
         this_05 = this_05 + 1;
@@ -550,7 +555,7 @@ LAB_1433f732f:
     local_90._16_8_ = 0;
     local_90._24_8_ = 0xf;
     local_90._0_1_ = 0;
-    uVar10 = local_1c8._0_8_;
+    uVar9 = local_1c8._0_8_;
     peVar5 = local_1c8._Mycat;
     std::
     vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
@@ -594,7 +599,7 @@ LAB_1433f732f:
     ;
     local_178 = (undefined1  [16])0x0;
     local_168 = 0;
-    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar10;
+    *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar9;
     (__return_storage_ptr__->m_errorCode)._Mycat = peVar5;
     *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
          CONCAT62(local_90._2_6_,CONCAT11(local_90._1_1_,local_90._0_1_));
@@ -616,18 +621,18 @@ LAB_1433f732f:
     vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
     ::_Tidy(&local_1a8);
     if (0xf < (ulonglong)local_90._24_8_) {
-      uVar12 = local_90._24_8_ + 1;
+      size = local_90._24_8_ + 1;
       pvVar2 = (void *)CONCAT62(local_90._2_6_,CONCAT11(local_90._1_1_,local_90._0_1_));
-      pvVar9 = pvVar2;
-      if (0xfff < uVar12) {
-        uVar12 = local_90._24_8_ + 0x28;
-        pvVar9 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+      pvVar8 = pvVar2;
+      if (0xfff < size) {
+        size = local_90._24_8_ + 0x28;
+        pvVar8 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar12);
+      ::operator_delete(pvVar8,size);
     }
     local_90._16_8_ = 0;
     local_90._24_8_ = 0xf;
@@ -675,10 +680,9 @@ LAB_1433f732f:
 game_server_image_set * __cdecl
 std::
 _Uninitialized_move_al_unchecked<xbox::services::game_server_platform::game_server_image_set_*,xbox::services::game_server_platform::game_server_image_set_*,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-          (game_server_image_set *param_1,game_server_image_set *param_2,
-          game_server_image_set *param_3,
-          allocator<xbox::services::game_server_platform::game_server_image_set> *param_4,
-          _General_ptr_iterator_tag param_5,_Unused_parameter param_6)
+          (game_server_image_set *_First,game_server_image_set *_Last,game_server_image_set *_Dest,
+          allocator<xbox::services::game_server_platform::game_server_image_set> *_Al,
+          _General_ptr_iterator_tag __formal,_Unused_parameter __formal_2)
 
 {
   map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
@@ -691,87 +695,87 @@ _Uninitialized_move_al_unchecked<xbox::services::game_server_platform::game_serv
   *p_Var5;
   undefined8 *puVar6;
   
-  if (param_1 != param_2) {
-    puVar6 = (undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x18;
+  if (_First != _Last) {
+    puVar6 = (undefined8 *)&(_First->m_schema).m_schemaContent.field_0x18;
     do {
-      param_3->m_minPlayers = puVar6[-0x16];
-      param_3->m_maxPlayers = puVar6[-0x15];
-      *(undefined8 *)&(param_3->m_id).field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_id).field_0x18 = 0;
+      _Dest->m_minPlayers = puVar6[-0x16];
+      _Dest->m_maxPlayers = puVar6[-0x15];
+      *(undefined8 *)&(_Dest->m_id).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_id).field_0x18 = 0;
       uVar2 = puVar6[-0x13];
       uVar3 = puVar6[-0x12];
       uVar4 = puVar6[-0x11];
-      *(undefined8 *)&param_3->m_id = puVar6[-0x14];
-      *(undefined8 *)&(param_3->m_id).field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_id).field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_id).field_0x18 = uVar4;
+      *(undefined8 *)&_Dest->m_id = puVar6[-0x14];
+      *(undefined8 *)&(_Dest->m_id).field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_id).field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_id).field_0x18 = uVar4;
       puVar6[-0x12] = 0;
       puVar6[-0x11] = 7;
       *(undefined2 *)(puVar6 + -0x14) = 0;
-      *(undefined8 *)&(param_3->m_name).field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_name).field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_name).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_name).field_0x18 = 0;
       uVar2 = puVar6[-0xf];
       uVar3 = puVar6[-0xe];
       uVar4 = puVar6[-0xd];
-      *(undefined8 *)&param_3->m_name = puVar6[-0x10];
-      *(undefined8 *)&(param_3->m_name).field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_name).field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_name).field_0x18 = uVar4;
+      *(undefined8 *)&_Dest->m_name = puVar6[-0x10];
+      *(undefined8 *)&(_Dest->m_name).field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_name).field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_name).field_0x18 = uVar4;
       puVar6[-0xe] = 0;
       puVar6[-0xd] = 7;
       *(undefined2 *)(puVar6 + -0x10) = 0;
-      param_3->m_selectionOrder = puVar6[-0xc];
-      *(undefined8 *)&(param_3->m_schemaId).field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_schemaId).field_0x18 = 0;
+      _Dest->m_selectionOrder = puVar6[-0xc];
+      *(undefined8 *)&(_Dest->m_schemaId).field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_schemaId).field_0x18 = 0;
       uVar2 = puVar6[-10];
       uVar3 = puVar6[-9];
       uVar4 = puVar6[-8];
-      *(undefined8 *)&param_3->m_schemaId = puVar6[-0xb];
-      *(undefined8 *)&(param_3->m_schemaId).field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_schemaId).field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_schemaId).field_0x18 = uVar4;
+      *(undefined8 *)&_Dest->m_schemaId = puVar6[-0xb];
+      *(undefined8 *)&(_Dest->m_schemaId).field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_schemaId).field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_schemaId).field_0x18 = uVar4;
       puVar6[-9] = 0;
       puVar6[-8] = 7;
       *(undefined2 *)(puVar6 + -0xb) = 0;
-      *(undefined8 *)&(param_3->m_schema).m_schemaId.field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_schema).m_schemaId.field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaId.field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaId.field_0x18 = 0;
       uVar2 = puVar6[-6];
       uVar3 = puVar6[-5];
       uVar4 = puVar6[-4];
-      *(undefined8 *)&(param_3->m_schema).m_schemaId = puVar6[-7];
-      *(undefined8 *)&(param_3->m_schema).m_schemaId.field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_schema).m_schemaId.field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_schema).m_schemaId.field_0x18 = uVar4;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaId = puVar6[-7];
+      *(undefined8 *)&(_Dest->m_schema).m_schemaId.field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaId.field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaId.field_0x18 = uVar4;
       puVar6[-5] = 0;
       puVar6[-4] = 7;
       *(undefined2 *)(puVar6 + -7) = 0;
-      *(undefined8 *)&(param_3->m_schema).m_schemaContent.field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_schema).m_schemaContent.field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaContent.field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaContent.field_0x18 = 0;
       uVar2 = puVar6[-2];
       uVar3 = puVar6[-1];
       uVar4 = *puVar6;
-      *(undefined8 *)&(param_3->m_schema).m_schemaContent = puVar6[-3];
-      *(undefined8 *)&(param_3->m_schema).m_schemaContent.field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_schema).m_schemaContent.field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_schema).m_schemaContent.field_0x18 = uVar4;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaContent = puVar6[-3];
+      *(undefined8 *)&(_Dest->m_schema).m_schemaContent.field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaContent.field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaContent.field_0x18 = uVar4;
       puVar6[-1] = 0;
       *puVar6 = 7;
       *(undefined2 *)(puVar6 + -3) = 0;
-      *(undefined8 *)&(param_3->m_schema).m_schemaName.field_0x10 = 0;
-      *(undefined8 *)&(param_3->m_schema).m_schemaName.field_0x18 = 0;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaName.field_0x10 = 0;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaName.field_0x18 = 0;
       uVar2 = puVar6[2];
       uVar3 = puVar6[3];
       uVar4 = puVar6[4];
-      *(undefined8 *)&(param_3->m_schema).m_schemaName = puVar6[1];
-      *(undefined8 *)&(param_3->m_schema).m_schemaName.field_0x8 = uVar2;
-      *(undefined8 *)&(param_3->m_schema).m_schemaName.field_0x10 = uVar3;
-      *(undefined8 *)&(param_3->m_schema).m_schemaName.field_0x18 = uVar4;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaName = puVar6[1];
+      *(undefined8 *)&(_Dest->m_schema).m_schemaName.field_0x8 = uVar2;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaName.field_0x10 = uVar3;
+      *(undefined8 *)&(_Dest->m_schema).m_schemaName.field_0x18 = uVar4;
       puVar6[3] = 0;
       puVar6[4] = 7;
       *(undefined2 *)(puVar6 + 1) = 0;
-      this = &param_3->m_tags;
+      this = &_Dest->m_tags;
       *(undefined8 *)this = 0;
-      *(undefined8 *)&(param_3->m_tags).field_0x8 = 0;
+      *(undefined8 *)&(_Dest->m_tags).field_0x8 = 0;
       p_Var5 = _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
                ::_Buyheadnode((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
                                *)this);
@@ -779,15 +783,15 @@ _Uninitialized_move_al_unchecked<xbox::services::game_server_platform::game_serv
         **)this = p_Var5;
       *(undefined8 *)this = puVar6[5];
       puVar6[5] = p_Var5;
-      uVar2 = *(undefined8 *)&(param_3->m_tags).field_0x8;
-      *(undefined8 *)&(param_3->m_tags).field_0x8 = puVar6[6];
+      uVar2 = *(undefined8 *)&(_Dest->m_tags).field_0x8;
+      *(undefined8 *)&(_Dest->m_tags).field_0x8 = puVar6[6];
       puVar6[6] = uVar2;
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       pgVar1 = (game_server_image_set *)(puVar6 + 7);
       puVar6 = puVar6 + 0x1d;
-    } while (pgVar1 != param_2);
+    } while (pgVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -796,8 +800,8 @@ _Uninitialized_move_al_unchecked<xbox::services::game_server_platform::game_serv
 game_variant * __cdecl
 std::
 _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::services::game_server_platform::game_variant_*,std::allocator<xbox::services::game_server_platform::game_variant>_>
-          (game_variant *param_1,game_variant *param_2,game_variant *param_3,
-          allocator<xbox::services::game_server_platform::game_variant> *param_4)
+          (game_variant *_First,game_variant *_Last,game_variant *_Dest,
+          allocator<xbox::services::game_server_platform::game_variant> *_Al)
 
 {
   undefined8 *puVar1;
@@ -809,12 +813,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
   undefined8 *puVar7;
   game_variant *pgVar8;
   
-  pgVar8 = param_3;
-  if (param_1 != param_2) {
-    puVar7 = (undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x18;
+  pgVar8 = _Dest;
+  if (_First != _Last) {
+    puVar7 = (undefined8 *)&(_First->m_schema).m_schemaContent.field_0x18;
     do {
-      *(undefined8 *)((longlong)param_3 + (-0x78 - (longlong)param_1) + (longlong)puVar7) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x70 - (longlong)param_1) + (longlong)puVar7) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x78 - (longlong)_First) + (longlong)puVar7) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x70 - (longlong)_First) + (longlong)puVar7) = 0;
       uVar4 = puVar7[-0x10];
       uVar5 = puVar7[-0xf];
       uVar6 = puVar7[-0xe];
@@ -828,12 +832,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
       puVar7[-0xe] = 7;
       pgVar8 = pgVar8 + 1;
       *(undefined2 *)(puVar7 + -0x11) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x128 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x120 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x128 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x120 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar7[-0xc];
       uVar5 = puVar7[-0xb];
       uVar6 = puVar7[-10];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x138 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x138 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar7[-0xd];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -841,16 +845,16 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
       puVar7[-0xb] = 0;
       puVar7[-10] = 7;
       *(undefined2 *)(puVar7 + -0xd) = 0;
-      *(undefined1 *)((longlong)param_3 + (-0x118 - (longlong)param_1) + (longlong)puVar1) =
+      *(undefined1 *)((longlong)_Dest + (-0x118 - (longlong)_First) + (longlong)puVar1) =
            *(undefined1 *)(puVar7 + -9);
-      *(undefined8 *)((longlong)param_3 + (-0x110 - (longlong)param_1) + (longlong)puVar1) =
-           puVar7[-8];
-      *(undefined8 *)((longlong)param_3 + (-0xf8 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xf0 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x110 - (longlong)_First) + (longlong)puVar1) = puVar7[-8]
+      ;
+      *(undefined8 *)((longlong)_Dest + (-0xf8 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xf0 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar7[-6];
       uVar5 = puVar7[-5];
       uVar6 = puVar7[-4];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x108 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x108 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar7[-7];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -858,12 +862,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
       puVar7[-5] = 0;
       puVar7[-4] = 7;
       *(undefined2 *)(puVar7 + -7) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xd8 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xd0 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xd8 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xd0 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar7[-2];
       uVar5 = puVar7[-1];
       uVar6 = *puVar7;
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0xe8 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0xe8 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar7[-3];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -871,12 +875,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
       puVar7[-1] = 0;
       *puVar7 = 7;
       *(undefined2 *)(puVar7 + -3) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xb8 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xb0 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xb8 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xb0 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar7[2];
       uVar5 = puVar7[3];
       uVar6 = puVar7[4];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-200 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-200 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar7[1];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -884,12 +888,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
       puVar7[3] = 0;
       puVar7[4] = 7;
       *(undefined2 *)(puVar7 + 1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x98 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x90 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x98 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x90 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar7[6];
       uVar5 = puVar7[7];
       uVar6 = puVar7[8];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0xa8 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0xa8 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar7[5];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -898,7 +902,7 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
       puVar7[8] = 7;
       *(undefined2 *)(puVar7 + 5) = 0;
       puVar7 = puVar1;
-    } while (pgVar2 != param_2);
+    } while (pgVar2 != _Last);
   }
   return pgVar8;
 }
@@ -909,8 +913,8 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::s
 game_variant_schema * __cdecl
 std::
 _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,xbox::services::game_server_platform::game_variant_schema_*,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-          (game_variant_schema *param_1,game_variant_schema *param_2,game_variant_schema *param_3,
-          allocator<xbox::services::game_server_platform::game_variant_schema> *param_4)
+          (game_variant_schema *_First,game_variant_schema *_Last,game_variant_schema *_Dest,
+          allocator<xbox::services::game_server_platform::game_variant_schema> *_Al)
 
 {
   undefined8 *puVar1;
@@ -922,12 +926,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,
   game_variant_schema *pgVar7;
   undefined8 *puVar8;
   
-  pgVar7 = param_3;
-  if (param_1 != param_2) {
-    puVar8 = (undefined8 *)&(param_1->m_schemaContent).field_0x18;
+  pgVar7 = _Dest;
+  if (_First != _Last) {
+    puVar8 = (undefined8 *)&(_First->m_schemaContent).field_0x18;
     do {
-      *(undefined8 *)((longlong)param_3 + (-0x28 - (longlong)param_1) + (longlong)puVar8) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x20 - (longlong)param_1) + (longlong)puVar8) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x28 - (longlong)_First) + (longlong)puVar8) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x20 - (longlong)_First) + (longlong)puVar8) = 0;
       uVar4 = puVar8[-6];
       uVar5 = puVar8[-5];
       uVar6 = puVar8[-4];
@@ -941,12 +945,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,
       puVar8[-4] = 7;
       pgVar7 = pgVar7 + 1;
       *(undefined2 *)(puVar8 + -7) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x68 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x60 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x68 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x60 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar8[-2];
       uVar5 = puVar8[-1];
       uVar6 = *puVar8;
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x78 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x78 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar8[-3];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -954,12 +958,12 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,
       puVar8[-1] = 0;
       *puVar8 = 7;
       *(undefined2 *)(puVar8 + -3) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar1) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x40 - (longlong)_First) + (longlong)puVar1) = 0;
       uVar4 = puVar8[2];
       uVar5 = puVar8[3];
       uVar6 = puVar8[4];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x58 - (longlong)param_1) + (longlong)puVar1);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x58 - (longlong)_First) + (longlong)puVar1);
       *puVar3 = puVar8[1];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -968,7 +972,7 @@ _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,
       puVar8[4] = 7;
       *(undefined2 *)(puVar8 + 1) = 0;
       puVar8 = puVar1;
-    } while (pgVar2 != param_2);
+    } while (pgVar2 != _Last);
   }
   return pgVar7;
 }
@@ -1059,11 +1063,11 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
   void *pvVar1;
   value_type vVar2;
   array *paVar3;
-  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *pxVar4;
-  void *pvVar5;
-  ulong64 uVar6;
-  value *pvVar7;
-  bool bVar8;
+  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *other;
+  void *pvVar4;
+  ulong64 uVar5;
+  value *pvVar6;
+  bool bVar7;
   undefined1 auStack_2f8 [32];
   bool local_2d8;
   undefined1 local_2c8 [16];
@@ -1091,26 +1095,26 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
   vVar2 = web::json::value::type(&local_2b0);
   if ((vVar2 == Array) && (param_4->_Myval == 0)) {
     paVar3 = web::json::value::as_array(&local_2b0);
-    pvVar7 = *(value **)&paVar3->m_elements;
-    bVar8 = pvVar7 == *(value **)&(paVar3->m_elements).field_0x8;
-    while (!bVar8) {
-      pxVar4 = (*param_1)(&local_168,pvVar7);
+    pvVar6 = *(value **)&paVar3->m_elements;
+    bVar7 = pvVar6 == *(value **)&(paVar3->m_elements).field_0x8;
+    while (!bVar7) {
+      other = (*param_1)(&local_168,pvVar6);
       xbox_live_result<xbox::services::game_server_platform::game_server_image_set>::
       xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
-                (&local_288,pxVar4);
+                (&local_288,other);
       if (0xf < (ulonglong)local_168.m_errorMessage._24_8_) {
-        uVar6 = local_168.m_errorMessage._24_8_ + 1;
+        uVar5 = local_168.m_errorMessage._24_8_ + 1;
         pvVar1 = (void *)CONCAT71(local_168.m_errorMessage._1_7_,local_168.m_errorMessage._0_1_);
-        pvVar5 = pvVar1;
-        if (0xfff < uVar6) {
-          uVar6 = local_168.m_errorMessage._24_8_ + 0x28;
-          pvVar5 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+        pvVar4 = pvVar1;
+        if (0xfff < uVar5) {
+          uVar5 = local_168.m_errorMessage._24_8_ + 0x28;
+          pvVar4 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar5,uVar6);
+        ::operator_delete(pvVar4,uVar5);
       }
       local_168.m_errorMessage._16_8_ = 0;
       local_168.m_errorMessage._24_8_ = 0xf;
@@ -1133,25 +1137,25 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
         local_2c8._8_8_ = local_2c8._8_8_ + 0xe8;
       }
       if (0xf < (ulonglong)local_288.m_errorMessage._24_8_) {
-        uVar6 = local_288.m_errorMessage._24_8_ + 1;
+        uVar5 = local_288.m_errorMessage._24_8_ + 1;
         pvVar1 = (void *)CONCAT71(local_288.m_errorMessage._1_7_,local_288.m_errorMessage._0_1_);
-        pvVar5 = pvVar1;
-        if (0xfff < uVar6) {
-          uVar6 = local_288.m_errorMessage._24_8_ + 0x28;
-          pvVar5 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+        pvVar4 = pvVar1;
+        if (0xfff < uVar5) {
+          uVar5 = local_288.m_errorMessage._24_8_ + 0x28;
+          pvVar4 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar5,uVar6);
+        ::operator_delete(pvVar4,uVar5);
       }
       local_288.m_errorMessage._16_8_ = 0;
       local_288.m_errorMessage._24_8_ = 0xf;
       local_288.m_errorMessage._0_1_ = 0;
       game_server_platform::game_server_image_set::~game_server_image_set(&local_288.m_payload);
-      pvVar7 = pvVar7 + 1;
-      bVar8 = pvVar7 == *(value **)&(paVar3->m_elements).field_0x8;
+      pvVar6 = pvVar6 + 1;
+      bVar7 = pvVar6 == *(value **)&(paVar3->m_elements).field_0x8;
     }
     *(undefined8 *)__return_storage_ptr__ = local_2c8._0_8_;
     *(undefined8 *)&__return_storage_ptr__->field_0x8 = local_2c8._8_8_;
@@ -1221,7 +1225,7 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
   value *pvVar9;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar10;
   game_variant *pgVar11;
-  game_variant *this;
+  game_variant *_Whereptr;
   undefined1 auStack_2c8 [32];
   bool local_2a8;
   value local_298;
@@ -1252,7 +1256,7 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
   if ((vVar3 == Array) && (param_4->_Myval == 0)) {
     paVar5 = web::json::value::as_array(&local_298);
     pvVar9 = *(value **)&paVar5->m_elements;
-    this = (game_variant *)local_290._8_8_;
+    _Whereptr = (game_variant *)local_290._8_8_;
     if (pvVar9 != *(value **)&(paVar5->m_elements).field_0x8) {
       do {
         pxVar6 = (*param_1)(&local_158,pvVar9);
@@ -1357,19 +1361,19 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
           *(undefined8 *)param_4 = local_258._208_8_;
           param_4->_Mycat = (error_category *)local_258._216_8_;
         }
-        if (pgVar11 == this) {
+        if (pgVar11 == _Whereptr) {
           std::
           vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
           ::_Emplace_reallocate<xbox::services::game_server_platform::game_variant_const_&>
                     ((vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-                      *)local_290,this,(game_variant *)local_258);
+                      *)local_290,_Whereptr,(game_variant *)local_258);
           pgVar11 = local_280;
-          this = (game_variant *)local_290._8_8_;
+          _Whereptr = (game_variant *)local_290._8_8_;
         }
         else {
-          game_server_platform::game_variant::game_variant(this,(game_variant *)local_258);
-          local_290._8_8_ = this + 1;
-          this = this + 1;
+          game_server_platform::game_variant::game_variant(_Whereptr,(game_variant *)local_258);
+          local_290._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_178._24_8_) {
           uVar8 = local_178._24_8_ + 1;
@@ -1393,7 +1397,7 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
       } while (pvVar9 != *(value **)&(paVar5->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_290._0_8_;
-    *(game_variant **)&__return_storage_ptr__->field_0x8 = this;
+    *(game_variant **)&__return_storage_ptr__->field_0x8 = _Whereptr;
     *(game_variant **)&__return_storage_ptr__->field_0x10 = pgVar11;
     local_290 = (undefined1  [16])0x0;
     local_280 = (game_variant *)0x0;
@@ -1455,13 +1459,13 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
   value_type vVar2;
   int iVar3;
   array *paVar4;
-  xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *pxVar5;
-  void *pvVar6;
-  ulong64 uVar7;
-  value *pvVar8;
-  game_variant_schema *pgVar9;
-  game_variant_schema *this;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar10;
+  xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *__that;
+  void *pvVar5;
+  ulong64 uVar6;
+  value *pvVar7;
+  game_variant_schema *pgVar8;
+  game_variant_schema *_Whereptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
   undefined1 auStack_1e8 [32];
   bool local_1c8;
   value local_1b8;
@@ -1488,16 +1492,16 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      param_2,(error_code *)param_3,SUB81(param_4,0));
   local_1b0 = (undefined1  [16])0x0;
-  pgVar9 = (game_variant_schema *)0x0;
+  pgVar8 = (game_variant_schema *)0x0;
   local_1a0 = (game_variant_schema *)0x0;
   vVar2 = web::json::value::type(&local_1b8);
   if ((vVar2 == Array) && (param_4->_Myval == 0)) {
     paVar4 = web::json::value::as_array(&local_1b8);
-    pvVar8 = *(value **)&paVar4->m_elements;
-    this = (game_variant_schema *)local_1b0._8_8_;
-    if (pvVar8 != *(value **)&(paVar4->m_elements).field_0x8) {
+    pvVar7 = *(value **)&paVar4->m_elements;
+    _Whereptr = (game_variant_schema *)local_1b0._8_8_;
+    if (pvVar7 != *(value **)&(paVar4->m_elements).field_0x8) {
       do {
-        pxVar5 = (*param_1)(&local_e8,pvVar8);
+        __that = (*param_1)(&local_e8,pvVar7);
         game_server_platform::game_variant_schema::game_variant_schema
                   ((game_variant_schema *)local_178);
         local_178._96_8_ = local_178._96_8_ & 0xffffffff00000000;
@@ -1518,37 +1522,37 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
         local_108._24_8_ = 0xf;
         local_108._0_8_ = local_108._0_8_ & 0xffffffffffffff00;
         if ((xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *)local_178
-            != pxVar5) {
+            != __that) {
           game_server_platform::game_variant_schema::operator=
-                    ((game_variant_schema *)local_178,&pxVar5->m_payload);
-          local_178._96_8_ = *(undefined8 *)&pxVar5->m_errorCode;
-          local_178._104_8_ = (pxVar5->m_errorCode)._Mycat;
-          pbVar10 = &pxVar5->m_errorMessage;
-          if (&local_108 != pbVar10) {
+                    ((game_variant_schema *)local_178,&__that->m_payload);
+          local_178._96_8_ = *(undefined8 *)&__that->m_errorCode;
+          local_178._104_8_ = (__that->m_errorCode)._Mycat;
+          pbVar9 = &__that->m_errorMessage;
+          if (&local_108 != pbVar9) {
             std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                       (&local_108);
-            local_108._0_8_ = *(undefined8 *)pbVar10;
-            local_108._8_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x8;
-            local_108._16_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x10;
-            local_108._24_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x18;
-            *(undefined8 *)&(pxVar5->m_errorMessage).field_0x10 = 0;
-            *(undefined8 *)&(pxVar5->m_errorMessage).field_0x18 = 0xf;
-            *(undefined1 *)pbVar10 = 0;
+            local_108._0_8_ = *(undefined8 *)pbVar9;
+            local_108._8_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x8;
+            local_108._16_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x10;
+            local_108._24_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x18;
+            *(undefined8 *)&(__that->m_errorMessage).field_0x10 = 0;
+            *(undefined8 *)&(__that->m_errorMessage).field_0x18 = 0xf;
+            *(undefined1 *)pbVar9 = 0;
           }
         }
         if (0xf < (ulonglong)local_e8.m_errorMessage._24_8_) {
-          uVar7 = local_e8.m_errorMessage._24_8_ + 1;
+          uVar6 = local_e8.m_errorMessage._24_8_ + 1;
           pvVar1 = (void *)CONCAT71(local_e8.m_errorMessage._1_7_,local_e8.m_errorMessage._0_1_);
-          pvVar6 = pvVar1;
-          if (0xfff < uVar7) {
-            uVar7 = local_e8.m_errorMessage._24_8_ + 0x28;
-            pvVar6 = *(void **)((longlong)pvVar1 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+          pvVar5 = pvVar1;
+          if (0xfff < uVar6) {
+            uVar6 = local_e8.m_errorMessage._24_8_ + 0x28;
+            pvVar5 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar6,uVar7);
+          ::operator_delete(pvVar5,uVar6);
         }
         local_e8.m_errorMessage._16_8_ = 0;
         local_e8.m_errorMessage._24_8_ = 0xf;
@@ -1558,60 +1562,60 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
           *(undefined8 *)param_4 = local_178._96_8_;
           param_4->_Mycat = (error_category *)local_178._104_8_;
         }
-        if (pgVar9 == this) {
+        if (pgVar8 == _Whereptr) {
           std::
           vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
           ::_Emplace_reallocate<xbox::services::game_server_platform::game_variant_schema_const_&>
                     ((vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-                      *)local_1b0,this,(game_variant_schema *)local_178);
-          this = (game_variant_schema *)local_1b0._8_8_;
-          pgVar9 = local_1a0;
+                      *)local_1b0,_Whereptr,(game_variant_schema *)local_178);
+          _Whereptr = (game_variant_schema *)local_1b0._8_8_;
+          pgVar8 = local_1a0;
         }
         else {
-          local_190 = this;
+          local_190 = _Whereptr;
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&this->m_schemaId,
+                    (&_Whereptr->m_schemaId,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      local_178);
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&this->m_schemaContent,
+                    (&_Whereptr->m_schemaContent,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      (local_178 + 0x20));
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&this->m_schemaName,
+                    (&_Whereptr->m_schemaName,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      (local_178 + 0x40));
-          local_1b0._8_8_ = this + 1;
-          this = this + 1;
+          local_1b0._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_108._24_8_) {
-          uVar7 = local_108._24_8_ + 1;
-          pvVar6 = (void *)local_108._0_8_;
-          if (0xfff < uVar7) {
-            uVar7 = local_108._24_8_ + 0x28;
-            pvVar6 = *(void **)(local_108._0_8_ + -8);
-            if (0x1f < (ulonglong)(local_108._0_8_ + (-8 - (longlong)pvVar6))) {
+          uVar6 = local_108._24_8_ + 1;
+          pvVar5 = (void *)local_108._0_8_;
+          if (0xfff < uVar6) {
+            uVar6 = local_108._24_8_ + 0x28;
+            pvVar5 = *(void **)(local_108._0_8_ + -8);
+            if (0x1f < (ulonglong)(local_108._0_8_ + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar6,uVar7);
+          ::operator_delete(pvVar5,uVar6);
         }
         local_108._16_8_ = 0;
         local_108._24_8_ = 0xf;
         local_108._0_8_ = local_108._0_8_ & 0xffffffffffffff00;
         game_server_platform::game_variant_schema::~game_variant_schema
                   ((game_variant_schema *)local_178);
-        pvVar8 = pvVar8 + 1;
+        pvVar7 = pvVar7 + 1;
         param_1 = local_198;
-      } while (pvVar8 != *(value **)&(paVar4->m_elements).field_0x8);
+      } while (pvVar7 != *(value **)&(paVar4->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_1b0._0_8_;
-    *(game_variant_schema **)&__return_storage_ptr__->field_0x8 = this;
-    *(game_variant_schema **)&__return_storage_ptr__->field_0x10 = pgVar9;
+    *(game_variant_schema **)&__return_storage_ptr__->field_0x8 = _Whereptr;
+    *(game_variant_schema **)&__return_storage_ptr__->field_0x10 = pgVar8;
     local_1b0 = (undefined1  [16])0x0;
     local_1a0 = (game_variant_schema *)0x0;
     std::
@@ -1657,7 +1661,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
 ::_Lrotate(_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
            *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
@@ -1665,28 +1669,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Right;
-  param_1->_Right = p_Var1->_Left;
+  p_Var1 = _Wherenode->_Right;
+  _Wherenode->_Right = p_Var1->_Left;
   if (p_Var1->_Left->_Isnil == '\0') {
-    p_Var1->_Left->_Parent = param_1;
+    p_Var1->_Left->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Left = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Left = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Left) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Left) {
     p_Var2->_Left = p_Var1;
-    p_Var1->_Left = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Left = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Right = p_Var1;
-  p_Var1->_Left = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Left = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -1698,7 +1702,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
 ::_Rrotate(_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
            *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                 *param_1)
+                 *_Wherenode)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
@@ -1706,28 +1710,28 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
   *p_Var2;
   
-  p_Var1 = param_1->_Left;
-  param_1->_Left = p_Var1->_Right;
+  p_Var1 = _Wherenode->_Left;
+  _Wherenode->_Left = p_Var1->_Right;
   if (p_Var1->_Right->_Isnil == '\0') {
-    p_Var1->_Right->_Parent = param_1;
+    p_Var1->_Right->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Right) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Right) {
     p_Var2->_Right = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Left = p_Var1;
-  p_Var1->_Right = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Right = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -1740,7 +1744,7 @@ std::
 _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
 ::_Extract(_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
            *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 param_1)
+                 _Where)
 
 {
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
@@ -1760,9 +1764,9 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   _Var8;
   
   _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-            *)((longlong)param_1 + 0x10);
+            *)((longlong)_Where + 0x10);
   p_Var1 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-            *)((longlong)param_1 + 0x10);
+            *)((longlong)_Where + 0x10);
   if (*(char *)((longlong)_Var6 + 0x19) == '\0') {
     cVar2 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
@@ -1781,10 +1785,10 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
   else {
     cVar2 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                        *)((longlong)param_1 + 8) + 0x19);
+                        *)((longlong)_Where + 8) + 0x19);
     _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              *)((longlong)param_1 + 8);
-    _Var7 = param_1;
+              *)((longlong)_Where + 8);
+    _Var7 = _Where;
     while ((_Var6 = _Var8, cVar2 == '\0' &&
            (_Var7 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                        *)((longlong)_Var6 + 0x10)))) {
@@ -1797,15 +1801,15 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
     }
   }
   _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-            *)param_1;
+            *)_Where;
   _Var8 = *p_Var1;
   if (((*(char *)((longlong)_Var7 + 0x19) == '\0') &&
       (_Var8 = _Var7, *(char *)((longlong)*p_Var1 + 0x19) == '\0')) &&
      (_Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                *)((longlong)_Var6 + 0x10), _Var6 != param_1)) {
+                *)((longlong)_Var6 + 0x10), _Var6 != _Where)) {
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
       *)((longlong)_Var7 + 8) = _Var6;
-    *(longlong *)_Var6 = *(longlong *)param_1;
+    *(longlong *)_Var6 = *(longlong *)_Where;
     _Var7 = _Var6;
     if (_Var6 != *p_Var1) {
       _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
@@ -1822,15 +1826,15 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
         *)((longlong)*p_Var1 + 8) = _Var6;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-         )this->_Myhead->_Parent == param_1) {
+         )this->_Myhead->_Parent == _Where) {
       this->_Myhead->_Parent =
            (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
             *)_Var6;
     }
     else {
       p_Var1 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 **)((longlong)param_1 + 8);
-      if (*p_Var1 == param_1) {
+                 **)((longlong)_Where + 8);
+      if (*p_Var1 == _Where) {
         *p_Var1 = _Var6;
       }
       else {
@@ -1840,26 +1844,26 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
       **)((longlong)_Var6 + 8) =
          *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-           **)((longlong)param_1 + 8);
+           **)((longlong)_Where + 8);
     cVar2 = *(char *)((longlong)_Var6 + 0x18);
-    *(char *)((longlong)_Var6 + 0x18) = *(char *)((longlong)param_1 + 0x18);
-    *(char *)((longlong)param_1 + 0x18) = cVar2;
+    *(char *)((longlong)_Var6 + 0x18) = *(char *)((longlong)_Where + 0x18);
+    *(char *)((longlong)_Where + 0x18) = cVar2;
   }
   else {
     _Var7 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              *)((longlong)param_1 + 8);
+              *)((longlong)_Where + 8);
     if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
         *)((longlong)_Var8 + 8) = _Var7;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-         )this->_Myhead->_Parent == param_1) {
+         )this->_Myhead->_Parent == _Where) {
       this->_Myhead->_Parent =
            (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
             *)_Var8;
     }
     else if (*(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-               *)_Var7 == param_1) {
+               *)_Var7 == _Where) {
       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
         *)_Var7 = _Var8;
     }
@@ -1868,7 +1872,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
         *)((longlong)_Var7 + 0x10) = _Var8;
     }
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-         )this->_Myhead->_Left == param_1) {
+         )this->_Myhead->_Left == _Where) {
       _Var6 = _Var7;
       if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
         cVar2 = *(char *)((longlong)
@@ -1890,7 +1894,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
     }
     p_Var4 = this->_Myhead;
     if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-         )p_Var4->_Right == param_1) {
+         )p_Var4->_Right == _Where) {
       if (*(char *)((longlong)_Var8 + 0x19) == '\0') {
         cVar2 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
@@ -1915,7 +1919,7 @@ _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_
       }
     }
   }
-  if (*(char *)((longlong)param_1 + 0x18) == '\x01') {
+  if (*(char *)((longlong)_Where + 0x18) == '\x01') {
     if (_Var8 != (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                   )this->_Myhead->_Parent) {
       do {
@@ -2030,7 +2034,7 @@ LAB_1433f7ce9:
     this->_Mysize = this->_Mysize - 1;
   }
   return (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-          *)param_1;
+          *)_Where;
 }
 
 
@@ -2044,37 +2048,37 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
 vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
           (vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
            *this,vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-                 *param_1)
+                 *_Right)
 
 {
   game_server_image_set *pgVar1;
-  ulonglong uVar2;
-  game_server_image_set *pgVar3;
-  game_server_image_set *pgVar4;
+  ulonglong _Count;
+  game_server_image_set *pgVar2;
+  game_server_image_set *__that;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar2 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0xe8;
-  if (uVar2 != 0) {
-    if (0x11a7b9611a7b961 < uVar2) {
+  _Count = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0xe8;
+  if (_Count != 0) {
+    if (0x11a7b9611a7b961 < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    pgVar3 = allocator<xbox::services::game_server_platform::game_server_image_set>::allocate
+    pgVar2 = allocator<xbox::services::game_server_platform::game_server_image_set>::allocate
                        ((allocator<xbox::services::game_server_platform::game_server_image_set> *)
-                        this,uVar2);
-    *(game_server_image_set **)this = pgVar3;
-    *(game_server_image_set **)&this->field_0x8 = pgVar3;
-    *(ulonglong *)&this->field_0x10 = uVar2 * 0xe8 + *(longlong *)this;
-    pgVar3 = *(game_server_image_set **)this;
-    pgVar1 = *(game_server_image_set **)&param_1->field_0x8;
-    for (pgVar4 = *(game_server_image_set **)param_1; pgVar4 != pgVar1; pgVar4 = pgVar4 + 1) {
+                        this,_Count);
+    *(game_server_image_set **)this = pgVar2;
+    *(game_server_image_set **)&this->field_0x8 = pgVar2;
+    *(ulonglong *)&this->field_0x10 = _Count * 0xe8 + *(longlong *)this;
+    pgVar2 = *(game_server_image_set **)this;
+    pgVar1 = *(game_server_image_set **)&_Right->field_0x8;
+    for (__that = *(game_server_image_set **)_Right; __that != pgVar1; __that = __that + 1) {
       xbox::services::game_server_platform::game_server_image_set::game_server_image_set
-                (pgVar3,pgVar4);
-      pgVar3 = pgVar3 + 1;
+                (pgVar2,__that);
+      pgVar2 = pgVar2 + 1;
     }
-    *(game_server_image_set **)&this->field_0x8 = pgVar3;
+    *(game_server_image_set **)&this->field_0x8 = pgVar2;
   }
   return this;
 }
@@ -2090,36 +2094,36 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
 vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
           (vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
            *this,vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-                 *param_1)
+                 *_Right)
 
 {
   game_variant *pgVar1;
-  ulonglong uVar2;
-  game_variant *pgVar3;
-  game_variant *pgVar4;
+  ulonglong _Count;
+  game_variant *pgVar2;
+  game_variant *__that;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar2 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0xd0;
-  if (uVar2 != 0) {
-    if (0x13b13b13b13b13b < uVar2) {
+  _Count = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0xd0;
+  if (_Count != 0) {
+    if (0x13b13b13b13b13b < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    pgVar3 = allocator<xbox::services::game_server_platform::game_variant>::allocate
-                       ((allocator<xbox::services::game_server_platform::game_variant> *)this,uVar2)
-    ;
-    *(game_variant **)this = pgVar3;
-    *(game_variant **)&this->field_0x8 = pgVar3;
-    *(ulonglong *)&this->field_0x10 = uVar2 * 0xd0 + *(longlong *)this;
-    pgVar3 = *(game_variant **)this;
-    pgVar1 = *(game_variant **)&param_1->field_0x8;
-    for (pgVar4 = *(game_variant **)param_1; pgVar4 != pgVar1; pgVar4 = pgVar4 + 1) {
-      xbox::services::game_server_platform::game_variant::game_variant(pgVar3,pgVar4);
-      pgVar3 = pgVar3 + 1;
+    pgVar2 = allocator<xbox::services::game_server_platform::game_variant>::allocate
+                       ((allocator<xbox::services::game_server_platform::game_variant> *)this,_Count
+                       );
+    *(game_variant **)this = pgVar2;
+    *(game_variant **)&this->field_0x8 = pgVar2;
+    *(ulonglong *)&this->field_0x10 = _Count * 0xd0 + *(longlong *)this;
+    pgVar2 = *(game_variant **)this;
+    pgVar1 = *(game_variant **)&_Right->field_0x8;
+    for (__that = *(game_variant **)_Right; __that != pgVar1; __that = __that + 1) {
+      xbox::services::game_server_platform::game_variant::game_variant(pgVar2,__that);
+      pgVar2 = pgVar2 + 1;
     }
-    *(game_variant **)&this->field_0x8 = pgVar3;
+    *(game_variant **)&this->field_0x8 = pgVar2;
   }
   return this;
 }
@@ -2135,46 +2139,46 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
 vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
           (vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
            *this,vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-                 *param_1)
+                 *_Right)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
   game_variant_schema *pgVar2;
-  ulonglong uVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
+  ulonglong _Count;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right_00;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  longlong lVar5;
+  longlong lVar3;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  lVar5 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1;
-  lVar5 = lVar5 / 6 + (lVar5 >> 0x3f);
-  uVar3 = (lVar5 >> 4) - (lVar5 >> 0x3f);
-  if (uVar3 != 0) {
-    if (0x2aaaaaaaaaaaaaa < uVar3) {
+  lVar3 = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right;
+  lVar3 = lVar3 / 6 + (lVar3 >> 0x3f);
+  _Count = (lVar3 >> 4) - (lVar3 >> 0x3f);
+  if (_Count != 0) {
+    if (0x2aaaaaaaaaaaaaa < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     pgVar2 = allocator<xbox::services::game_server_platform::game_variant_schema>::allocate
                        ((allocator<xbox::services::game_server_platform::game_variant_schema> *)this
-                        ,uVar3);
+                        ,_Count);
     *(game_variant_schema **)this = pgVar2;
     *(game_variant_schema **)&this->field_0x8 = pgVar2;
-    *(ulonglong *)&this->field_0x10 = uVar3 * 0x60 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = _Count * 0x60 + *(longlong *)this;
     this_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this;
     pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-              &param_1->field_0x8;
-    for (pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                   param_1; pbVar4 != pbVar1; pbVar4 = pbVar4 + 3) {
+              &_Right->field_0x8;
+    for (_Right_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                      _Right; _Right_00 != pbVar1; _Right_00 = _Right_00 + 3) {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-      basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_00,pbVar4);
-      basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-      basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (this_00 + 1,pbVar4 + 1);
+      basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_00,_Right_00);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (this_00 + 2,pbVar4 + 2);
+                (this_00 + 1,_Right_00 + 1);
+      basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
+      basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                (this_00 + 2,_Right_00 + 2);
       this_00 = this_00 + 3;
     }
     *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)&this->field_0x8 =
@@ -2249,32 +2253,32 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   game_server_image_set *this_00;
-  game_server_image_set *pgVar2;
+  game_server_image_set *pgVar1;
   
   this_00 = *(game_server_image_set **)this;
   if (this_00 != (game_server_image_set *)0x0) {
-    pgVar2 = *(game_server_image_set **)&this->field_0x8;
-    if (this_00 != pgVar2) {
+    pgVar1 = *(game_server_image_set **)&this->field_0x8;
+    if (this_00 != pgVar1) {
       do {
         xbox::services::game_server_platform::game_server_image_set::_scalar_deleting_destructor_
                   (this_00,0);
         this_00 = this_00 + 1;
-      } while (this_00 != pgVar2);
+      } while (this_00 != pgVar1);
       this_00 = *(game_server_image_set **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xe8) * 0xe8;
-    pgVar2 = this_00;
-    if (0xfff < uVar1) {
-      pgVar2 = *(game_server_image_set **)&this_00[-1].m_tags.field_0x8;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pgVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0xe8) * 0xe8;
+    pgVar1 = this_00;
+    if (0xfff < size) {
+      pgVar1 = *(game_server_image_set **)&this_00[-1].m_tags.field_0x8;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pgVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pgVar2,uVar1);
+    ::operator_delete(pgVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -2295,25 +2299,25 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(game_variant **)this != (game_variant *)0x0) {
     _Destroy_range<std::allocator<xbox::services::game_server_platform::game_variant>_>
               (*(game_variant **)this,*(game_variant **)&this->field_0x8,
                (allocator<xbox::services::game_server_platform::game_variant> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0xd0) * 0xd0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0xd0) * 0xd0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -2333,31 +2337,31 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   game_variant_schema *this_00;
-  game_variant_schema *pgVar2;
+  game_variant_schema *pgVar1;
   
   this_00 = *(game_variant_schema **)this;
   if (this_00 != (game_variant_schema *)0x0) {
-    pgVar2 = *(game_variant_schema **)&this->field_0x8;
-    if (this_00 != pgVar2) {
+    pgVar1 = *(game_variant_schema **)&this->field_0x8;
+    if (this_00 != pgVar1) {
       do {
         xbox::services::game_server_platform::game_variant_schema::~game_variant_schema(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pgVar2);
+      } while (this_00 != pgVar1);
       this_00 = *(game_variant_schema **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x60) * 0x60;
-    pgVar2 = this_00;
-    if (0xfff < uVar1) {
-      pgVar2 = *(game_variant_schema **)&this_00[-1].m_schemaName.field_0x18;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pgVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x60) * 0x60;
+    pgVar1 = this_00;
+    if (0xfff < size) {
+      pgVar1 = *(game_variant_schema **)&this_00[-1].m_schemaName.field_0x18;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pgVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pgVar2,uVar1);
+    ::operator_delete(pgVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -2414,7 +2418,7 @@ std::
 vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_server_image_set_const_&>
           (vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-           *this,game_server_image_set *param_1,game_server_image_set *param_2)
+           *this,game_server_image_set *_Whereptr,game_server_image_set *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -2422,16 +2426,16 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
   ulonglong uVar3;
   longlong lVar4;
   longlong lVar5;
-  game_server_image_set *pgVar6;
-  ulong64 uVar7;
+  game_server_image_set *_Dest;
+  ulong64 size;
   game_server_image_set *this_00;
-  game_server_image_set *pgVar8;
-  game_server_image_set *pgVar9;
-  ulonglong uVar10;
+  game_server_image_set *pgVar6;
+  game_server_image_set *pgVar7;
+  ulonglong _Count;
   _Unused_parameter local_res8;
   
   lVar2 = *(longlong *)this;
-  lVar4 = ((longlong)param_1 - lVar2) / 0xe8;
+  lVar4 = ((longlong)_Whereptr - lVar2) / 0xe8;
   lVar5 = (*(longlong *)&this->field_0x8 - lVar2) / 0xe8;
   if (lVar5 == 0x11a7b9611a7b961) {
                     /* WARNING: Subroutine does not return */
@@ -2439,61 +2443,61 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
   }
   uVar1 = lVar5 + 1;
   uVar3 = (*(longlong *)&this->field_0x10 - lVar2) / 0xe8;
-  uVar10 = uVar1;
-  if ((uVar3 <= 0x11a7b9611a7b961 - (uVar3 >> 1)) && (uVar10 = (uVar3 >> 1) + uVar3, uVar10 < uVar1)
+  _Count = uVar1;
+  if ((uVar3 <= 0x11a7b9611a7b961 - (uVar3 >> 1)) && (_Count = (uVar3 >> 1) + uVar3, _Count < uVar1)
      ) {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
-  pgVar6 = allocator<xbox::services::game_server_platform::game_server_image_set>::allocate
-                     ((allocator<xbox::services::game_server_platform::game_server_image_set> *)this
-                      ,uVar10);
+  _Dest = allocator<xbox::services::game_server_platform::game_server_image_set>::allocate
+                    ((allocator<xbox::services::game_server_platform::game_server_image_set> *)this,
+                     _Count);
   xbox::services::game_server_platform::game_server_image_set::game_server_image_set
-            (pgVar6 + lVar4,param_2);
-  pgVar8 = *(game_server_image_set **)&this->field_0x8;
-  if (param_1 == pgVar8) {
-    this_00 = pgVar6;
-    for (pgVar9 = *(game_server_image_set **)this; pgVar9 != pgVar8; pgVar9 = pgVar9 + 1) {
+            (_Dest + lVar4,<_Val_0>);
+  pgVar6 = *(game_server_image_set **)&this->field_0x8;
+  if (_Whereptr == pgVar6) {
+    this_00 = _Dest;
+    for (pgVar7 = *(game_server_image_set **)this; pgVar7 != pgVar6; pgVar7 = pgVar7 + 1) {
       xbox::services::game_server_platform::game_server_image_set::game_server_image_set
-                (this_00,pgVar9);
+                (this_00,pgVar7);
       this_00 = this_00 + 1;
     }
   }
   else {
     local_res8 = SUB81(this,0);
     _Uninitialized_move_al_unchecked<xbox::services::game_server_platform::game_server_image_set_*,xbox::services::game_server_platform::game_server_image_set_*,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-              (*(game_server_image_set **)this,param_1,pgVar6,
+              (*(game_server_image_set **)this,_Whereptr,_Dest,
                (allocator<xbox::services::game_server_platform::game_server_image_set> *)this,
                (_General_ptr_iterator_tag)0x0,local_res8);
     _Uninitialized_move_al_unchecked<xbox::services::game_server_platform::game_server_image_set_*,xbox::services::game_server_platform::game_server_image_set_*,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-              (param_1,*(game_server_image_set **)&this->field_0x8,pgVar6 + lVar4 + 1,
+              (_Whereptr,*(game_server_image_set **)&this->field_0x8,_Dest + lVar4 + 1,
                (allocator<xbox::services::game_server_platform::game_server_image_set> *)this,
                (_General_ptr_iterator_tag)0x0,local_res8);
   }
-  pgVar8 = *(game_server_image_set **)this;
-  if (pgVar8 != (game_server_image_set *)0x0) {
-    pgVar9 = *(game_server_image_set **)&this->field_0x8;
-    if (pgVar8 != pgVar9) {
+  pgVar6 = *(game_server_image_set **)this;
+  if (pgVar6 != (game_server_image_set *)0x0) {
+    pgVar7 = *(game_server_image_set **)&this->field_0x8;
+    if (pgVar6 != pgVar7) {
       do {
-        xbox::services::game_server_platform::game_server_image_set::~game_server_image_set(pgVar8);
-        pgVar8 = pgVar8 + 1;
-      } while (pgVar8 != pgVar9);
-      pgVar8 = *(game_server_image_set **)this;
+        xbox::services::game_server_platform::game_server_image_set::~game_server_image_set(pgVar6);
+        pgVar6 = pgVar6 + 1;
+      } while (pgVar6 != pgVar7);
+      pgVar6 = *(game_server_image_set **)this;
     }
-    uVar7 = ((*(longlong *)&this->field_0x10 - (longlong)pgVar8) / 0xe8) * 0xe8;
-    pgVar9 = pgVar8;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pgVar9 = *(game_server_image_set **)&pgVar8[-1].m_tags.field_0x8;
-      if (0x1f < (ulonglong)((longlong)pgVar8 + (-8 - (longlong)pgVar9))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pgVar6) / 0xe8) * 0xe8;
+    pgVar7 = pgVar6;
+    if (0xfff < size) {
+      size = size + 0x27;
+      pgVar7 = *(game_server_image_set **)&pgVar6[-1].m_tags.field_0x8;
+      if (0x1f < (ulonglong)((longlong)pgVar6 + (-8 - (longlong)pgVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pgVar9,uVar7);
+    ::operator_delete(pgVar7,size);
   }
-  *(game_server_image_set **)this = pgVar6;
-  *(game_server_image_set **)&this->field_0x8 = pgVar6 + lVar5 + 1;
-  *(game_server_image_set **)&this->field_0x10 = pgVar6 + uVar10;
+  *(game_server_image_set **)this = _Dest;
+  *(game_server_image_set **)&this->field_0x8 = _Dest + lVar5 + 1;
+  *(game_server_image_set **)&this->field_0x10 = _Dest + _Count;
   return (game_server_image_set *)(*(longlong *)this + lVar4 * 0xe8);
 }
 
@@ -2505,7 +2509,7 @@ std::
 vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_variant_const_&>
           (vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-           *this,game_variant *param_1,game_variant *param_2)
+           *this,game_variant *_Whereptr,game_variant *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -2513,15 +2517,15 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
   longlong lVar3;
   ulonglong uVar4;
   longlong lVar5;
+  game_variant *_Dest;
   game_variant *pgVar6;
   game_variant *pgVar7;
-  game_variant *pgVar8;
-  ulong64 uVar9;
-  ulonglong uVar10;
-  game_variant *pgVar11;
+  ulong64 size;
+  ulonglong _Count;
+  game_variant *_Dest_00;
   
   lVar2 = *(longlong *)this;
-  lVar5 = ((longlong)param_1 - lVar2) / 0xd0;
+  lVar5 = ((longlong)_Whereptr - lVar2) / 0xd0;
   lVar3 = (*(longlong *)&this->field_0x8 - lVar2) / 0xd0;
   if (lVar3 == 0x13b13b13b13b13b) {
                     /* WARNING: Subroutine does not return */
@@ -2529,53 +2533,53 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
   }
   uVar1 = lVar3 + 1;
   uVar4 = (*(longlong *)&this->field_0x10 - lVar2) / 0xd0;
-  uVar10 = uVar1;
-  if ((uVar4 <= 0x13b13b13b13b13b - (uVar4 >> 1)) && (uVar10 = (uVar4 >> 1) + uVar4, uVar10 < uVar1)
+  _Count = uVar1;
+  if ((uVar4 <= 0x13b13b13b13b13b - (uVar4 >> 1)) && (_Count = (uVar4 >> 1) + uVar4, _Count < uVar1)
      ) {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
-  pgVar6 = allocator<xbox::services::game_server_platform::game_variant>::allocate
-                     ((allocator<xbox::services::game_server_platform::game_variant> *)this,uVar10);
-  xbox::services::game_server_platform::game_variant::game_variant(pgVar6 + lVar5,param_2);
-  pgVar8 = *(game_variant **)&this->field_0x8;
-  pgVar7 = *(game_variant **)this;
-  pgVar11 = pgVar6;
-  if (param_1 != pgVar8) {
+  _Dest = allocator<xbox::services::game_server_platform::game_variant>::allocate
+                    ((allocator<xbox::services::game_server_platform::game_variant> *)this,_Count);
+  xbox::services::game_server_platform::game_variant::game_variant(_Dest + lVar5,<_Val_0>);
+  pgVar7 = *(game_variant **)&this->field_0x8;
+  pgVar6 = *(game_variant **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != pgVar7) {
     _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::services::game_server_platform::game_variant_*,std::allocator<xbox::services::game_server_platform::game_variant>_>
-              (*(game_variant **)this,param_1,pgVar6,
+              (*(game_variant **)this,_Whereptr,_Dest,
                (allocator<xbox::services::game_server_platform::game_variant> *)this);
-    pgVar8 = *(game_variant **)&this->field_0x8;
-    pgVar7 = param_1;
-    pgVar11 = pgVar6 + lVar5 + 1;
+    pgVar7 = *(game_variant **)&this->field_0x8;
+    pgVar6 = _Whereptr;
+    _Dest_00 = _Dest + lVar5 + 1;
   }
   _Uninitialized_move<xbox::services::game_server_platform::game_variant_*,xbox::services::game_server_platform::game_variant_*,std::allocator<xbox::services::game_server_platform::game_variant>_>
-            (pgVar7,pgVar8,pgVar11,
+            (pgVar6,pgVar7,_Dest_00,
              (allocator<xbox::services::game_server_platform::game_variant> *)this);
-  pgVar8 = *(game_variant **)this;
-  if (pgVar8 != (game_variant *)0x0) {
-    pgVar7 = *(game_variant **)&this->field_0x8;
-    if (pgVar8 != pgVar7) {
+  pgVar7 = *(game_variant **)this;
+  if (pgVar7 != (game_variant *)0x0) {
+    pgVar6 = *(game_variant **)&this->field_0x8;
+    if (pgVar7 != pgVar6) {
       do {
-        xbox::services::game_server_platform::game_variant::~game_variant(pgVar8);
-        pgVar8 = pgVar8 + 1;
-      } while (pgVar8 != pgVar7);
-      pgVar8 = *(game_variant **)this;
+        xbox::services::game_server_platform::game_variant::~game_variant(pgVar7);
+        pgVar7 = pgVar7 + 1;
+      } while (pgVar7 != pgVar6);
+      pgVar7 = *(game_variant **)this;
     }
-    uVar9 = ((*(longlong *)&this->field_0x10 - (longlong)pgVar8) / 0xd0) * 0xd0;
-    pgVar7 = pgVar8;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pgVar7 = *(game_variant **)&pgVar8[-1].m_schemaId.field_0x18;
-      if (0x1f < (ulonglong)((longlong)pgVar8 + (-8 - (longlong)pgVar7))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pgVar7) / 0xd0) * 0xd0;
+    pgVar6 = pgVar7;
+    if (0xfff < size) {
+      size = size + 0x27;
+      pgVar6 = *(game_variant **)&pgVar7[-1].m_schemaId.field_0x18;
+      if (0x1f < (ulonglong)((longlong)pgVar7 + (-8 - (longlong)pgVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pgVar7,uVar9);
+    ::operator_delete(pgVar6,size);
   }
-  *(game_variant **)this = pgVar6;
-  *(game_variant **)&this->field_0x8 = pgVar6 + uVar1;
-  *(game_variant **)&this->field_0x10 = pgVar6 + uVar10;
+  *(game_variant **)this = _Dest;
+  *(game_variant **)&this->field_0x8 = _Dest + uVar1;
+  *(game_variant **)&this->field_0x10 = _Dest + _Count;
   return (game_variant *)(*(longlong *)this + lVar5 * 0xd0);
 }
 
@@ -2587,90 +2591,90 @@ std::
 vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_variant_schema_const_&>
           (vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-           *this,game_variant_schema *param_1,game_variant_schema *param_2)
+           *this,game_variant_schema *_Whereptr,game_variant_schema *<_Val_0>)
 
 {
   ulonglong uVar1;
   longlong lVar2;
   ulonglong uVar3;
-  game_variant_schema *pgVar4;
+  game_variant_schema *_Dest;
+  game_variant_schema *_First;
+  longlong lVar4;
   game_variant_schema *pgVar5;
+  ulong64 size;
   longlong lVar6;
   game_variant_schema *pgVar7;
-  ulong64 uVar8;
-  longlong lVar9;
-  game_variant_schema *pgVar10;
-  ulonglong uVar11;
-  game_variant_schema *pgVar12;
+  ulonglong _Count;
+  game_variant_schema *_Dest_00;
   
   lVar2 = *(longlong *)this;
-  lVar6 = ((longlong)param_1 - lVar2) / 6 + ((longlong)param_1 - lVar2 >> 0x3f);
-  lVar9 = (lVar6 >> 4) - (lVar6 >> 0x3f);
-  lVar6 = (*(longlong *)&this->field_0x8 - lVar2) / 0x60;
-  if (lVar6 == 0x2aaaaaaaaaaaaaa) {
+  lVar4 = ((longlong)_Whereptr - lVar2) / 6 + ((longlong)_Whereptr - lVar2 >> 0x3f);
+  lVar6 = (lVar4 >> 4) - (lVar4 >> 0x3f);
+  lVar4 = (*(longlong *)&this->field_0x8 - lVar2) / 0x60;
+  if (lVar4 == 0x2aaaaaaaaaaaaaa) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar1 = lVar6 + 1;
+  uVar1 = lVar4 + 1;
   uVar3 = (*(longlong *)&this->field_0x10 - lVar2) / 0x60;
-  uVar11 = uVar1;
-  if ((uVar3 <= 0x2aaaaaaaaaaaaaa - (uVar3 >> 1)) && (uVar11 = (uVar3 >> 1) + uVar3, uVar11 < uVar1)
+  _Count = uVar1;
+  if ((uVar3 <= 0x2aaaaaaaaaaaaaa - (uVar3 >> 1)) && (_Count = (uVar3 >> 1) + uVar3, _Count < uVar1)
      ) {
-    uVar11 = uVar1;
+    _Count = uVar1;
   }
-  pgVar4 = allocator<xbox::services::game_server_platform::game_variant_schema>::allocate
-                     ((allocator<xbox::services::game_server_platform::game_variant_schema> *)this,
-                      uVar11);
-  pgVar10 = pgVar4 + lVar9;
+  _Dest = allocator<xbox::services::game_server_platform::game_variant_schema>::allocate
+                    ((allocator<xbox::services::game_server_platform::game_variant_schema> *)this,
+                     _Count);
+  pgVar7 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pgVar10->m_schemaId,&param_2->m_schemaId);
+            (&pgVar7->m_schemaId,&<_Val_0>->m_schemaId);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pgVar10->m_schemaContent,&param_2->m_schemaContent);
+            (&pgVar7->m_schemaContent,&<_Val_0>->m_schemaContent);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pgVar10->m_schemaName,&param_2->m_schemaName);
-  pgVar7 = *(game_variant_schema **)&this->field_0x8;
-  pgVar5 = *(game_variant_schema **)this;
-  pgVar12 = pgVar4;
-  if (param_1 != pgVar7) {
+            (&pgVar7->m_schemaName,&<_Val_0>->m_schemaName);
+  pgVar5 = *(game_variant_schema **)&this->field_0x8;
+  _First = *(game_variant_schema **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != pgVar5) {
     _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,xbox::services::game_server_platform::game_variant_schema_*,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-              (*(game_variant_schema **)this,param_1,pgVar4,
+              (*(game_variant_schema **)this,_Whereptr,_Dest,
                (allocator<xbox::services::game_server_platform::game_variant_schema> *)this);
-    pgVar7 = *(game_variant_schema **)&this->field_0x8;
-    pgVar5 = param_1;
-    pgVar12 = pgVar10 + 1;
+    pgVar5 = *(game_variant_schema **)&this->field_0x8;
+    _First = _Whereptr;
+    _Dest_00 = pgVar7 + 1;
   }
   _Uninitialized_move<xbox::services::game_server_platform::game_variant_schema_*,xbox::services::game_server_platform::game_variant_schema_*,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-            (pgVar5,pgVar7,pgVar12,
+            (_First,pgVar5,_Dest_00,
              (allocator<xbox::services::game_server_platform::game_variant_schema> *)this);
-  pgVar10 = *(game_variant_schema **)this;
-  if (pgVar10 != (game_variant_schema *)0x0) {
-    pgVar7 = *(game_variant_schema **)&this->field_0x8;
-    if (pgVar10 != pgVar7) {
+  pgVar7 = *(game_variant_schema **)this;
+  if (pgVar7 != (game_variant_schema *)0x0) {
+    pgVar5 = *(game_variant_schema **)&this->field_0x8;
+    if (pgVar7 != pgVar5) {
       do {
-        xbox::services::game_server_platform::game_variant_schema::~game_variant_schema(pgVar10);
-        pgVar10 = pgVar10 + 1;
-      } while (pgVar10 != pgVar7);
-      pgVar10 = *(game_variant_schema **)this;
+        xbox::services::game_server_platform::game_variant_schema::~game_variant_schema(pgVar7);
+        pgVar7 = pgVar7 + 1;
+      } while (pgVar7 != pgVar5);
+      pgVar7 = *(game_variant_schema **)this;
     }
-    uVar8 = ((*(longlong *)&this->field_0x10 - (longlong)pgVar10) / 0x60) * 0x60;
-    pgVar7 = pgVar10;
-    if (0xfff < uVar8) {
-      uVar8 = uVar8 + 0x27;
-      pgVar7 = *(game_variant_schema **)&pgVar10[-1].m_schemaName.field_0x18;
-      if (0x1f < (ulonglong)((longlong)pgVar10 + (-8 - (longlong)pgVar7))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pgVar7) / 0x60) * 0x60;
+    pgVar5 = pgVar7;
+    if (0xfff < size) {
+      size = size + 0x27;
+      pgVar5 = *(game_variant_schema **)&pgVar7[-1].m_schemaName.field_0x18;
+      if (0x1f < (ulonglong)((longlong)pgVar7 + (-8 - (longlong)pgVar5))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pgVar7,uVar8);
+    ::operator_delete(pgVar5,size);
   }
-  *(game_variant_schema **)this = pgVar4;
-  *(game_variant_schema **)&this->field_0x8 = pgVar4 + uVar1;
-  *(game_variant_schema **)&this->field_0x10 = pgVar4 + uVar11;
-  return (game_variant_schema *)(*(longlong *)this + lVar9 * 0x60);
+  *(game_variant_schema **)this = _Dest;
+  *(game_variant_schema **)&this->field_0x8 = _Dest + uVar1;
+  *(game_variant_schema **)&this->field_0x10 = _Dest + _Count;
+  return (game_variant_schema *)(*(longlong *)this + lVar6 * 0x60);
 }
 
 
@@ -2720,10 +2724,10 @@ std::
 _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
 ::_Freenode0(_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
              *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                   *param_1)
+                   *_Pnode)
 
 {
-  ::operator_delete(param_1,0xa0);
+  ::operator_delete(_Pnode,0xa0);
   return;
 }
 
@@ -2802,9 +2806,9 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 ::
 _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>,std::tuple<>_>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
-           *this,piecewise_construct_t *param_1,
+           *this,piecewise_construct_t *<_Val_0>,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *param_2,tuple<> *param_3)
+          *<_Val_1>,tuple<> *<_Val_2>)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
@@ -2815,7 +2819,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
   p_Var1->_Isnil = '\0';
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(param_2->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
   xbox::services::game_server_platform::game_variant_schema::game_variant_schema
             (&(p_Var1->_Myval).second);
   return p_Var1;
@@ -2849,25 +2853,25 @@ std::
 allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_>
 ::deallocate(allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_>
              *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xa0;
-  p_Var1 = param_1;
-  if (0xfff < uVar2) {
-    p_Var1 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-               **)&param_1[-1]._Myval.second.m_schemaName.field_0x18;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)p_Var1))) {
+  size = _Count * 0xa0;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+            **)&_Ptr[-1]._Myval.second.m_schemaName.field_0x18;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(p_Var1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -2877,36 +2881,36 @@ allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<w
 game_server_image_set * __thiscall
 std::allocator<xbox::services::game_server_platform::game_server_image_set>::allocate
           (allocator<xbox::services::game_server_platform::game_server_image_set> *this,
-          ulong64 param_1)
+          ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  game_server_image_set *pgVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  game_server_image_set *pgVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0xe8;
-  if (param_1 < 0x11a7b9611a7b962) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pgVar3 = ::operator_new(uVar1);
-        return pgVar3;
+  size = _Count * 0xe8;
+  if (_Count < 0x11a7b9611a7b962) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pgVar2 = ::operator_new(size);
+        return pgVar2;
       }
       return (game_server_image_set *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pgVar3 = (game_server_image_set *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pgVar3[-1].m_tags.field_0x8 = pvVar2;
-    return pgVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pgVar2 = (game_server_image_set *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pgVar2[-1].m_tags.field_0x8 = pvVar1;
+    return pgVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -2917,36 +2921,36 @@ std::allocator<xbox::services::game_server_platform::game_server_image_set>::all
 
 game_variant * __thiscall
 std::allocator<xbox::services::game_server_platform::game_variant>::allocate
-          (allocator<xbox::services::game_server_platform::game_variant> *this,ulong64 param_1)
+          (allocator<xbox::services::game_server_platform::game_variant> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  game_variant *pgVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  game_variant *pgVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0xd0;
-  if (param_1 < 0x13b13b13b13b13c) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pgVar3 = ::operator_new(uVar1);
-        return pgVar3;
+  size = _Count * 0xd0;
+  if (_Count < 0x13b13b13b13b13c) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pgVar2 = ::operator_new(size);
+        return pgVar2;
       }
       return (game_variant *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pgVar3 = (game_variant *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pgVar3[-1].m_schemaId.field_0x18 = pvVar2;
-    return pgVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pgVar2 = (game_variant *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pgVar2[-1].m_schemaId.field_0x18 = pvVar1;
+    return pgVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -2957,37 +2961,37 @@ std::allocator<xbox::services::game_server_platform::game_variant>::allocate
 
 game_variant_schema * __thiscall
 std::allocator<xbox::services::game_server_platform::game_variant_schema>::allocate
-          (allocator<xbox::services::game_server_platform::game_variant_schema> *this,
-          ulong64 param_1)
+          (allocator<xbox::services::game_server_platform::game_variant_schema> *this,ulong64 _Count
+          )
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  game_variant_schema *pgVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  game_variant_schema *pgVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x60;
-  if (param_1 < 0x2aaaaaaaaaaaaab) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pgVar3 = ::operator_new(uVar1);
-        return pgVar3;
+  size = _Count * 0x60;
+  if (_Count < 0x2aaaaaaaaaaaaab) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pgVar2 = ::operator_new(size);
+        return pgVar2;
       }
       return (game_variant_schema *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pgVar3 = (game_variant_schema *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pgVar3[-1].m_schemaName.field_0x18 = pvVar2;
-    return pgVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pgVar2 = (game_variant_schema *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pgVar2[-1].m_schemaName.field_0x18 = pvVar1;
+    return pgVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -3002,9 +3006,9 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
 ::erase(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
         *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              param_1,
+              _First,
        _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-       param_2)
+       _Last)
 
 {
   char cVar1;
@@ -3018,30 +3022,29 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
   _Var6;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var7;
-  longlong *plVar8;
+  *ptr;
+  longlong *plVar7;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
   in_R9;
   
   _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
             *)this;
-  if ((param_2 ==
-       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-         *)_Var2) && (in_R9 == _Var2)) {
+  if ((_Last == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                  *)_Var2) && (in_R9 == _Var2)) {
     _Var6 = _Var2;
-    plVar8 = *(longlong **)((longlong)_Var2 + 8);
+    plVar7 = *(longlong **)((longlong)_Var2 + 8);
     if (*(char *)((longlong)*(longlong **)((longlong)_Var2 + 8) + 0x19) == '\0') {
       do {
         _Erase(this,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                     *)plVar8[2]);
-        plVar3 = (longlong *)*plVar8;
+                     *)plVar7[2]);
+        plVar3 = (longlong *)*plVar7;
         pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
         ::
         ~pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
                   ((pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                    *)(plVar8 + 4));
-        ::operator_delete(plVar8,0xa0);
-        plVar8 = plVar3;
+                    *)(plVar7 + 4));
+        ::operator_delete(plVar7,0xa0);
+        plVar7 = plVar3;
       } while (*(char *)((longlong)plVar3 + 0x19) == '\0');
       _Var6 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                 *)this;
@@ -3053,12 +3056,12 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
       *)(*(longlong *)this + 0x10) = _Var2;
     *(undefined8 *)&this->field_0x8 = 0;
-    *(undefined8 *)param_1 = **(undefined8 **)this;
+    *(undefined8 *)_First = **(undefined8 **)this;
   }
   else {
-    while (param_2 != in_R9) {
+    while (_Last != in_R9) {
       _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                *)((longlong)param_2 + 0x10);
+                *)((longlong)_Last + 0x10);
       if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
@@ -3078,10 +3081,10 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
+                            *)((longlong)_Last + 8) + 0x19);
         _Var5 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var4 = param_2;
+                  *)((longlong)_Last + 8);
+        _Var4 = _Last;
         while ((_Var6 = _Var5, cVar1 == '\0' &&
                (_Var4 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                            *)((longlong)_Var6 + 0x10)))) {
@@ -3094,20 +3097,20 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
         }
       }
       if (*(char *)((longlong)_Var2 + 0x19) == '\0') {
-        plVar8 = *(longlong **)_Var2;
-        cVar1 = *(char *)((longlong)plVar8 + 0x19);
+        plVar7 = *(longlong **)_Var2;
+        cVar1 = *(char *)((longlong)plVar7 + 0x19);
         while (cVar1 == '\0') {
-          plVar8 = (longlong *)*plVar8;
-          cVar1 = *(char *)((longlong)plVar8 + 0x19);
+          plVar7 = (longlong *)*plVar7;
+          cVar1 = *(char *)((longlong)plVar7 + 0x19);
         }
       }
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                            *)((longlong)param_2 + 8) + 0x19);
+                            *)((longlong)_Last + 8) + 0x19);
         _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                  *)((longlong)param_2 + 8);
-        _Var2 = param_2;
+                  *)((longlong)_Last + 8);
+        _Var2 = _Last;
         while ((_Var5 = _Var4, cVar1 == '\0' &&
                (_Var2 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                            *)((longlong)_Var5 + 0x10)))) {
@@ -3119,21 +3122,21 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
           _Var2 = _Var5;
         }
       }
-      p_Var7 = _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
-               ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
-                           *)this,param_2);
+      ptr = _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
+            ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>
+                        *)this,_Last);
       pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
       ::
       ~pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                (&p_Var7->_Myval);
-      ::operator_delete(p_Var7,0xa0);
-      param_2 = _Var6;
+                (&ptr->_Myval);
+      ::operator_delete(ptr,0xa0);
+      _Last = _Var6;
     }
     *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-      *)param_1 = param_2;
+      *)_First = _Last;
   }
   return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-          )param_1;
+          )_First;
 }
 
 
@@ -3143,8 +3146,8 @@ xbox_live_result<xbox::services::game_server_platform::game_server_metadata_resu
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_metadata_result>
 ::xbox_live_result<xbox::services::game_server_platform::game_server_metadata_result>
           (xbox_live_result<xbox::services::game_server_platform::game_server_metadata_result> *this
-          ,game_server_metadata_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          ,game_server_metadata_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
@@ -3157,89 +3160,89 @@ xbox::services::xbox_live_result<xbox::services::game_server_platform::game_serv
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&(this->m_payload).m_gameVariants = 0;
   *(undefined8 *)&(this->m_payload).m_gameVariants.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_gameVariants.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_gameVariants = *(undefined8 *)&param_1->m_gameVariants;
+  *(undefined8 *)&(this->m_payload).m_gameVariants = *(undefined8 *)&payload->m_gameVariants;
   *(undefined8 *)&(this->m_payload).m_gameVariants.field_0x8 =
-       *(undefined8 *)&(param_1->m_gameVariants).field_0x8;
+       *(undefined8 *)&(payload->m_gameVariants).field_0x8;
   *(undefined8 *)&(this->m_payload).m_gameVariants.field_0x10 =
-       *(undefined8 *)&(param_1->m_gameVariants).field_0x10;
-  *(undefined8 *)&param_1->m_gameVariants = 0;
-  *(undefined8 *)&(param_1->m_gameVariants).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_gameVariants).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_gameVariants).field_0x10;
+  *(undefined8 *)&payload->m_gameVariants = 0;
+  *(undefined8 *)&(payload->m_gameVariants).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_gameVariants).field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_gameVariantSchemas = 0;
   *(undefined8 *)&(this->m_payload).m_gameVariantSchemas.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_gameVariantSchemas.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_gameVariantSchemas =
-       *(undefined8 *)&param_1->m_gameVariantSchemas;
+       *(undefined8 *)&payload->m_gameVariantSchemas;
   *(undefined8 *)&(this->m_payload).m_gameVariantSchemas.field_0x8 =
-       *(undefined8 *)&(param_1->m_gameVariantSchemas).field_0x8;
+       *(undefined8 *)&(payload->m_gameVariantSchemas).field_0x8;
   *(undefined8 *)&(this->m_payload).m_gameVariantSchemas.field_0x10 =
-       *(undefined8 *)&(param_1->m_gameVariantSchemas).field_0x10;
-  *(undefined8 *)&param_1->m_gameVariantSchemas = 0;
-  *(undefined8 *)&(param_1->m_gameVariantSchemas).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_gameVariantSchemas).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_gameVariantSchemas).field_0x10;
+  *(undefined8 *)&payload->m_gameVariantSchemas = 0;
+  *(undefined8 *)&(payload->m_gameVariantSchemas).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_gameVariantSchemas).field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_gameServerImageSets = 0;
   *(undefined8 *)&(this->m_payload).m_gameServerImageSets.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_gameServerImageSets.field_0x10 = 0;
-  this_00 = &param_1->m_gameServerImageSets;
+  this_00 = &payload->m_gameServerImageSets;
   *(undefined8 *)&(this->m_payload).m_gameServerImageSets = *(undefined8 *)this_00;
   *(undefined8 *)&(this->m_payload).m_gameServerImageSets.field_0x8 =
-       *(undefined8 *)&(param_1->m_gameServerImageSets).field_0x8;
+       *(undefined8 *)&(payload->m_gameServerImageSets).field_0x8;
   *(undefined8 *)&(this->m_payload).m_gameServerImageSets.field_0x10 =
-       *(undefined8 *)&(param_1->m_gameServerImageSets).field_0x10;
+       *(undefined8 *)&(payload->m_gameServerImageSets).field_0x10;
   *(undefined8 *)this_00 = 0;
-  *(undefined8 *)&(param_1->m_gameServerImageSets).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_gameServerImageSets).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_gameServerImageSets).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_gameServerImageSets).field_0x10 = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   std::
   vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
   ::_Tidy(this_00);
   std::
   vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-  ::_Tidy(&param_1->m_gameVariantSchemas);
+  ::_Tidy(&payload->m_gameVariantSchemas);
   std::
   vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-  ::_Tidy(&param_1->m_gameVariants);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  ::_Tidy(&payload->m_gameVariants);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -3316,7 +3319,7 @@ xbox_live_result<xbox::services::game_server_platform::game_server_image_set> * 
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_image_set>::
 xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
           (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *this,
-          xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *param_1)
+          xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -3353,62 +3356,62 @@ xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    (this->m_payload).m_minPlayers = (param_1->m_payload).m_minPlayers;
-    (this->m_payload).m_maxPlayers = (param_1->m_payload).m_maxPlayers;
-    pbVar1 = &(param_1->m_payload).m_id;
+  if (this != other) {
+    (this->m_payload).m_minPlayers = (other->m_payload).m_minPlayers;
+    (this->m_payload).m_maxPlayers = (other->m_payload).m_maxPlayers;
+    pbVar1 = &(other->m_payload).m_id;
     pbVar2 = &(this->m_payload).m_id;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_id.field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_id.field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_id.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_id.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_id.field_0x10 = uVar6;
       *(undefined8 *)&(this->m_payload).m_id.field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_payload).m_id.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_id.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_id.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_id.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_name;
+    pbVar1 = &(other->m_payload).m_name;
     pbVar2 = &(this->m_payload).m_name;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_name.field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_name.field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_name.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar6;
       *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    (this->m_payload).m_selectionOrder = (param_1->m_payload).m_selectionOrder;
-    pbVar1 = &(param_1->m_payload).m_schemaId;
+    (this->m_payload).m_selectionOrder = (other->m_payload).m_selectionOrder;
+    pbVar1 = &(other->m_payload).m_schemaId;
     pbVar2 = &(this->m_payload).m_schemaId;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = uVar6;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
     game_server_platform::game_variant_schema::operator=
-              (&(this->m_payload).m_schema,&(param_1->m_payload).m_schema);
+              (&(this->m_payload).m_schema,&(other->m_payload).m_schema);
     this_01 = &(this->m_payload).m_tags;
-    pmVar3 = &(param_1->m_payload).m_tags;
+    pmVar3 = &(other->m_payload).m_tags;
     if (this_01 != pmVar3) {
       std::
       _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
@@ -3419,27 +3422,27 @@ xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
       *(undefined8 *)pmVar3 = uVar4;
       uVar4 = *(undefined8 *)&(this->m_payload).m_tags.field_0x8;
       *(undefined8 *)&(this->m_payload).m_tags.field_0x8 =
-           *(undefined8 *)&(param_1->m_payload).m_tags.field_0x8;
-      *(undefined8 *)&(param_1->m_payload).m_tags.field_0x8 = uVar4;
+           *(undefined8 *)&(other->m_payload).m_tags.field_0x8;
+      *(undefined8 *)&(other->m_payload).m_tags.field_0x8 = uVar4;
     }
-    uVar8 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar5 = (param_1->m_errorCode)._Mycat;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar8 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar5 = (other->m_errorCode)._Mycat;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
     (this->m_errorCode)._Mycat = peVar5;
-    pbVar10 = &param_1->m_errorMessage;
+    pbVar10 = &other->m_errorMessage;
     if (this_00 != pbVar10) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar10;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar10 = 0;
     }
   }
@@ -3453,7 +3456,7 @@ xbox_live_result<xbox::services::game_server_platform::game_variant> * __thiscal
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_variant>::
 xbox_live_result<xbox::services::game_server_platform::game_variant>
           (xbox_live_result<xbox::services::game_server_platform::game_variant> *this,
-          xbox_live_result<xbox::services::game_server_platform::game_variant> *param_1)
+          xbox_live_result<xbox::services::game_server_platform::game_variant> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -3486,73 +3489,73 @@ xbox_live_result<xbox::services::game_server_platform::game_variant>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this);
-    uVar4 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x8;
-    uVar5 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x10;
-    uVar6 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x18;
-    *(undefined8 *)&(this->m_payload).m_id = *(undefined8 *)&(param_1->m_payload).m_id;
+    uVar4 = *(undefined8 *)&(other->m_payload).m_id.field_0x8;
+    uVar5 = *(undefined8 *)&(other->m_payload).m_id.field_0x10;
+    uVar6 = *(undefined8 *)&(other->m_payload).m_id.field_0x18;
+    *(undefined8 *)&(this->m_payload).m_id = *(undefined8 *)&(other->m_payload).m_id;
     *(undefined8 *)&(this->m_payload).m_id.field_0x8 = uVar4;
     *(undefined8 *)&(this->m_payload).m_id.field_0x10 = uVar5;
     *(undefined8 *)&(this->m_payload).m_id.field_0x18 = uVar6;
-    pbVar1 = &(param_1->m_payload).m_name;
-    *(undefined8 *)&(param_1->m_payload).m_id.field_0x10 = 0;
+    pbVar1 = &(other->m_payload).m_name;
+    *(undefined8 *)&(other->m_payload).m_id.field_0x10 = 0;
     pbVar2 = &(this->m_payload).m_name;
-    *(undefined8 *)&(param_1->m_payload).m_id.field_0x18 = 7;
-    *(undefined2 *)&(param_1->m_payload).m_id = 0;
+    *(undefined8 *)&(other->m_payload).m_id.field_0x18 = 7;
+    *(undefined2 *)&(other->m_payload).m_id = 0;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_name.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_name.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_name.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    (this->m_payload).m_isPublisher = (param_1->m_payload).m_isPublisher;
-    (this->m_payload).m_rank = (param_1->m_payload).m_rank;
+    (this->m_payload).m_isPublisher = (other->m_payload).m_isPublisher;
+    (this->m_payload).m_rank = (other->m_payload).m_rank;
     game_server_platform::game_variant_schema::operator=
-              (&(this->m_payload).m_schema,&(param_1->m_payload).m_schema);
-    pbVar1 = &(param_1->m_payload).m_schemaId;
+              (&(this->m_payload).m_schema,&(other->m_payload).m_schema);
+    pbVar1 = &(other->m_payload).m_schemaId;
     pbVar2 = &(this->m_payload).m_schemaId;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar7 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar3 = (param_1->m_errorCode)._Mycat;
-    pbVar9 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar7 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar3 = (other->m_errorCode)._Mycat;
+    pbVar9 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
     (this->m_errorCode)._Mycat = peVar3;
     if (this_00 != pbVar9) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar9;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar9 = 0;
     }
   }
@@ -3566,7 +3569,7 @@ xbox_live_result<xbox::services::game_server_platform::game_variant_schema> * __
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_variant_schema>::
 xbox_live_result<xbox::services::game_server_platform::game_variant_schema>
           (xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *this,
-          xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *param_1)
+          xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -3597,26 +3600,26 @@ xbox_live_result<xbox::services::game_server_platform::game_variant_schema>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    game_server_platform::game_variant_schema::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  if (this != other) {
+    game_server_platform::game_variant_schema::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -3629,7 +3632,7 @@ xbox_live_result<xbox::services::game_server_platform::game_variant_schema>
 xbox_live_result<xbox::services::game_server_platform::game_server_image_set> * __thiscall
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_image_set>::
 operator=(xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *this,
-         xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *param_1)
+         xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -3646,62 +3649,62 @@ operator=(xbox_live_result<xbox::services::game_server_platform::game_server_ima
   undefined4 uVar8;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
   
-  if (this != param_1) {
-    (this->m_payload).m_minPlayers = (param_1->m_payload).m_minPlayers;
-    (this->m_payload).m_maxPlayers = (param_1->m_payload).m_maxPlayers;
-    pbVar1 = &(param_1->m_payload).m_id;
+  if (this != other) {
+    (this->m_payload).m_minPlayers = (other->m_payload).m_minPlayers;
+    (this->m_payload).m_maxPlayers = (other->m_payload).m_maxPlayers;
+    pbVar1 = &(other->m_payload).m_id;
     pbVar2 = &(this->m_payload).m_id;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_id.field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_id.field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_id.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_id.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_id.field_0x10 = uVar6;
       *(undefined8 *)&(this->m_payload).m_id.field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_payload).m_id.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_id.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_id.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_id.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    pbVar1 = &(param_1->m_payload).m_name;
+    pbVar1 = &(other->m_payload).m_name;
     pbVar2 = &(this->m_payload).m_name;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_name.field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_name.field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_name.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar6;
       *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    (this->m_payload).m_selectionOrder = (param_1->m_payload).m_selectionOrder;
-    pbVar1 = &(param_1->m_payload).m_schemaId;
+    (this->m_payload).m_selectionOrder = (other->m_payload).m_selectionOrder;
+    pbVar1 = &(other->m_payload).m_schemaId;
     pbVar2 = &(this->m_payload).m_schemaId;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = uVar6;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
     game_server_platform::game_variant_schema::operator=
-              (&(this->m_payload).m_schema,&(param_1->m_payload).m_schema);
+              (&(this->m_payload).m_schema,&(other->m_payload).m_schema);
     this_00 = &(this->m_payload).m_tags;
-    pmVar3 = &(param_1->m_payload).m_tags;
+    pmVar3 = &(other->m_payload).m_tags;
     if (this_00 != pmVar3) {
       std::
       _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
@@ -3712,28 +3715,28 @@ operator=(xbox_live_result<xbox::services::game_server_platform::game_server_ima
       *(undefined8 *)pmVar3 = uVar4;
       uVar4 = *(undefined8 *)&(this->m_payload).m_tags.field_0x8;
       *(undefined8 *)&(this->m_payload).m_tags.field_0x8 =
-           *(undefined8 *)&(param_1->m_payload).m_tags.field_0x8;
-      *(undefined8 *)&(param_1->m_payload).m_tags.field_0x8 = uVar4;
+           *(undefined8 *)&(other->m_payload).m_tags.field_0x8;
+      *(undefined8 *)&(other->m_payload).m_tags.field_0x8 = uVar4;
     }
-    uVar8 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar5 = (param_1->m_errorCode)._Mycat;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar8 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar5 = (other->m_errorCode)._Mycat;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
     (this->m_errorCode)._Mycat = peVar5;
-    pbVar9 = &param_1->m_errorMessage;
+    pbVar9 = &other->m_errorMessage;
     this_01 = &this->m_errorMessage;
     if (this_01 != pbVar9) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_01);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar7 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar7 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_01 = *(undefined8 *)pbVar9;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar7;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar9 = 0;
     }
   }
@@ -3746,7 +3749,7 @@ operator=(xbox_live_result<xbox::services::game_server_platform::game_server_ima
 xbox_live_result<xbox::services::game_server_platform::game_variant> * __thiscall
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_variant>::operator=
           (xbox_live_result<xbox::services::game_server_platform::game_variant> *this,
-          xbox_live_result<xbox::services::game_server_platform::game_variant> *param_1)
+          xbox_live_result<xbox::services::game_server_platform::game_variant> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -3759,74 +3762,74 @@ xbox::services::xbox_live_result<xbox::services::game_server_platform::game_vari
   undefined4 uVar7;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this);
-    uVar4 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x8;
-    uVar5 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x10;
-    uVar6 = *(undefined8 *)&(param_1->m_payload).m_id.field_0x18;
-    pbVar1 = &(param_1->m_payload).m_name;
-    *(undefined8 *)&(this->m_payload).m_id = *(undefined8 *)&(param_1->m_payload).m_id;
+    uVar4 = *(undefined8 *)&(other->m_payload).m_id.field_0x8;
+    uVar5 = *(undefined8 *)&(other->m_payload).m_id.field_0x10;
+    uVar6 = *(undefined8 *)&(other->m_payload).m_id.field_0x18;
+    pbVar1 = &(other->m_payload).m_name;
+    *(undefined8 *)&(this->m_payload).m_id = *(undefined8 *)&(other->m_payload).m_id;
     *(undefined8 *)&(this->m_payload).m_id.field_0x8 = uVar4;
     *(undefined8 *)&(this->m_payload).m_id.field_0x10 = uVar5;
     *(undefined8 *)&(this->m_payload).m_id.field_0x18 = uVar6;
     pbVar2 = &(this->m_payload).m_name;
-    *(undefined8 *)&(param_1->m_payload).m_id.field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_payload).m_id.field_0x18 = 7;
-    *(undefined2 *)&(param_1->m_payload).m_id = 0;
+    *(undefined8 *)&(other->m_payload).m_id.field_0x10 = 0;
+    *(undefined8 *)&(other->m_payload).m_id.field_0x18 = 7;
+    *(undefined2 *)&(other->m_payload).m_id = 0;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_name.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_name.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_name.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_name.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_name.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_name.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    (this->m_payload).m_isPublisher = (param_1->m_payload).m_isPublisher;
-    (this->m_payload).m_rank = (param_1->m_payload).m_rank;
+    (this->m_payload).m_isPublisher = (other->m_payload).m_isPublisher;
+    (this->m_payload).m_rank = (other->m_payload).m_rank;
     game_server_platform::game_variant_schema::operator=
-              (&(this->m_payload).m_schema,&(param_1->m_payload).m_schema);
-    pbVar1 = &(param_1->m_payload).m_schemaId;
+              (&(this->m_payload).m_schema,&(other->m_payload).m_schema);
+    pbVar1 = &(other->m_payload).m_schemaId;
     pbVar2 = &(this->m_payload).m_schemaId;
     if (pbVar2 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(pbVar2);
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18;
       *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x8 = uVar4;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = uVar5;
       *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_schemaId.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_schemaId.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar7 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar3 = (param_1->m_errorCode)._Mycat;
+    uVar7 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar3 = (other->m_errorCode)._Mycat;
     this_00 = &this->m_errorMessage;
-    pbVar8 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    pbVar8 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
     (this->m_errorCode)._Mycat = peVar3;
     if (this_00 != pbVar8) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar6 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar6 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar8;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar8 = 0;
     }
     return this;
@@ -3840,7 +3843,7 @@ xbox::services::xbox_live_result<xbox::services::game_server_platform::game_vari
 xbox_live_result<xbox::services::game_server_platform::game_variant_schema> * __thiscall
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_variant_schema>::
 operator=(xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *this,
-         xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *param_1)
+         xbox_live_result<xbox::services::game_server_platform::game_variant_schema> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -3851,27 +3854,27 @@ operator=(xbox_live_result<xbox::services::game_server_platform::game_variant_sc
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
-    game_server_platform::game_variant_schema::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
+  if (this != other) {
+    game_server_platform::game_variant_schema::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
     this_00 = &this->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -3887,14 +3890,14 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
 ::_Destroy_if_node(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
                    *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                         *param_1)
+                         *_Newnode)
 
 {
   pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
   ::
   ~pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-            (&param_1->_Myval);
-  ::operator_delete(param_1,0xa0);
+            (&_Newnode->_Myval);
+  ::operator_delete(_Newnode,0xa0);
   return;
 }
 
@@ -3909,32 +3912,32 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 _Insert_hint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
           (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
            *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 param_1,
+                 _Where,
           pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-          *param_2,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                   *param_3)
+          *_Val,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                *_Newnode)
 
 {
   char cVar1;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
   _Var2;
   pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-  *ppVar3;
+  *_Val_00;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var4;
-  bool bVar5;
+  _Var3;
+  bool bVar4;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  *p_Var6;
+  *p_Var5;
   pair<std::_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>,bool>
-  *ppVar7;
-  bool bVar8;
+  *ppVar6;
+  bool _Addleft;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var9;
-  game_variant_schema *pgVar10;
+  _Val_01;
+  game_variant_schema *_Right;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var11;
+  *p_Var7;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var12;
+  _Var8;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
   *in_stack_00000028;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
@@ -3946,169 +3949,168 @@ _Insert_hint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::
   local_30 = 0xfffffffffffffffe;
   local_38 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
               )0x0;
-  bVar8 = param_1._0_1_;
+  _Addleft = _Where._0_1_;
   if (*(longlong *)&this->field_0x8 == 0) {
     _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-              (this,bVar8,
+              (this,_Addleft,
                (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                *)CONCAT71((int7)((ulonglong)param_2 >> 8),1),
+                *)CONCAT71((int7)((ulonglong)_Val >> 8),1),
                *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                 **)this,param_3);
+                 **)this,_Newnode);
     return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-            )param_1;
+            )_Where;
   }
   _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
             *)this;
-  if (param_2 ==
-      *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-        **)_Var2) {
-    pgVar10 = &param_2->second;
-    bVar5 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+  if (_Val == *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+                **)_Var2) {
+    _Right = &_Val->second;
+    bVar4 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
             operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                         *)this,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                *)param_3,&pgVar10->m_schemaId);
-    if (bVar5) {
+                                *)_Newnode,&_Right->m_schemaId);
+    if (bVar4) {
       _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                (this,bVar8,
+                (this,_Addleft,
                  (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                  *)CONCAT71((int7)((ulonglong)pgVar10 >> 8),1),param_2,param_3);
+                  *)CONCAT71((int7)((ulonglong)_Right >> 8),1),_Val,_Newnode);
       return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              )param_1;
+              )_Where;
     }
   }
   else if ((_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-            )param_2 == _Var2) {
-    ppVar3 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-               **)((longlong)_Var2 + 0x10);
-    bVar5 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+            )_Val == _Var2) {
+    _Val_00 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+                **)((longlong)_Var2 + 0x10);
+    bVar4 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
             operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                        *)this,&(ppVar3->second).m_schemaId,
+                        *)this,&(_Val_00->second).m_schemaId,
                        (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                       param_3);
-    if (bVar5) {
+                       _Newnode);
+    if (bVar4) {
       _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                (this,bVar8,
+                (this,_Addleft,
                  (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                  *)0x0,ppVar3,param_3);
+                  *)0x0,_Val_00,_Newnode);
       return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              )param_1;
+              )_Where;
     }
   }
   else {
-    bVar5 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+    bVar4 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
             operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                         *)this,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                *)param_3,&(param_2->second).m_schemaId);
-    if (bVar5) {
+                                *)_Newnode,&(_Val->second).m_schemaId);
+    if (bVar4) {
       local_38 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                  )param_2;
-      p_Var6 = _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                  )_Val;
+      p_Var5 = _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
                ::operator--(&local_38);
-      p_Var11 = param_3;
-      bVar5 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+      p_Var7 = _Newnode;
+      bVar4 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
               operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                           *)this,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                  *)((longlong)*p_Var6 + 0x20),
+                                  *)((longlong)*p_Var5 + 0x20),
                          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
-                         )param_3);
-      if (bVar5) {
+                         )_Newnode);
+      if (bVar4) {
         if (*(char *)(*(longlong *)((longlong)local_38 + 0x10) + 0x19) != '\0') {
           _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                    (this,bVar8,
+                    (this,_Addleft,
                      (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
                       *)0x0,(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                             *)local_38,param_3);
+                             *)local_38,_Newnode);
           return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                  )param_1;
+                  )_Where;
         }
         _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                  (this,bVar8,
+                  (this,_Addleft,
                    (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                    *)CONCAT71((int7)((ulonglong)p_Var11 >> 8),1),param_2,param_3);
+                    *)CONCAT71((int7)((ulonglong)p_Var7 >> 8),1),_Val,_Newnode);
         return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                )param_1;
+                )_Where;
       }
     }
-    bVar5 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+    bVar4 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
             operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                        *)this,&(param_2->second).m_schemaId,
+                        *)this,&(_Val->second).m_schemaId,
                        (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                       param_3);
-    if (bVar5) {
-      _Var9 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                *)&(param_2->first).field_0x10;
-      if (*(char *)((longlong)_Var9 + 0x19) == '\0') {
+                       _Newnode);
+    if (bVar4) {
+      _Val_01 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                  *)&(_Val->first).field_0x10;
+      if (*(char *)((longlong)_Val_01 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                            *)_Var9 + 0x19);
-        _Var12 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                   *)_Var9;
+                            *)_Val_01 + 0x19);
+        _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                  *)_Val_01;
         while (cVar1 == '\0') {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                              *)_Var12 + 0x19);
-          _Var9 = _Var12;
-          _Var12 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                     *)_Var12;
+                              *)_Var8 + 0x19);
+          _Val_01 = _Var8;
+          _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                    *)_Var8;
         }
       }
       else {
-        _Var12 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                   *)&(param_2->first).field_0x8;
-        cVar1 = *(char *)((longlong)_Var12 + 0x19);
-        _Var4 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 )param_2;
-        while ((_Var9 = _Var12, cVar1 == '\0' &&
-               (_Var4 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                           *)((longlong)_Var9 + 0x10)))) {
+        _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                  *)&(_Val->first).field_0x8;
+        cVar1 = *(char *)((longlong)_Var8 + 0x19);
+        _Var3 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                 )_Val;
+        while ((_Val_01 = _Var8, cVar1 == '\0' &&
+               (_Var3 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                           *)((longlong)_Val_01 + 0x10)))) {
           cVar1 = *(char *)((longlong)
                             *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                              *)((longlong)_Var9 + 8) + 0x19);
-          _Var12 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                     *)((longlong)_Var9 + 8);
-          _Var4 = _Var9;
+                              *)((longlong)_Val_01 + 8) + 0x19);
+          _Var8 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                    *)((longlong)_Val_01 + 8);
+          _Var3 = _Val_01;
         }
       }
-      _Var12 = _Var9;
-      local_38 = _Var9;
-      if (_Var9 != _Var2) {
-        _Var12 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                  )((longlong)_Var9 + 0x20);
-        bVar5 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
+      _Var8 = _Val_01;
+      local_38 = _Val_01;
+      if (_Val_01 != _Var2) {
+        _Var8 = (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                 )((longlong)_Val_01 + 0x20);
+        bVar4 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 ::operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                               *)this,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                      *)param_3,
+                                      *)_Newnode,
                              (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                              *)_Var12);
-        if (!bVar5) goto LAB_1433f3d5b;
+                              *)_Var8);
+        if (!bVar4) goto LAB_1433f3d5b;
       }
-      if (*(char *)(*(longlong *)&(param_2->first).field_0x10 + 0x19) != '\0') {
+      if (*(char *)(*(longlong *)&(_Val->first).field_0x10 + 0x19) != '\0') {
         _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                  (this,bVar8,
+                  (this,_Addleft,
                    (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                    *)0x0,param_2,param_3);
+                    *)0x0,_Val,_Newnode);
         return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                )param_1;
+                )_Where;
       }
       _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                (this,bVar8,
+                (this,_Addleft,
                  (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                  *)CONCAT71(_Var12._1_7_,1),
+                  *)CONCAT71(_Var8._1_7_,1),
                  (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                  *)_Var9,param_3);
+                  *)_Val_01,_Newnode);
       return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              )param_1;
+              )_Where;
     }
   }
 LAB_1433f3d5b:
-  ppVar7 = _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
+  ppVar6 = _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
                      (this,&local_28,false,
                       (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                       *)param_3,in_stack_00000028);
+                       *)_Newnode,in_stack_00000028);
   *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-    *)param_1 = ppVar7->first;
+    *)_Where = ppVar6->first;
   return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-          )param_1;
+          )_Where;
 }
 
 
@@ -4154,119 +4156,119 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std
   ulonglong uVar4;
   ulonglong uVar5;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var6;
-  bool bVar7;
+  _Val;
+  bool bVar6;
   pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-  *ppVar8;
+  *ppVar7;
+  game_variant_schema *pgVar8;
   game_variant_schema *pgVar9;
-  game_variant_schema *pgVar10;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var11;
-  ulonglong uVar12;
-  uint uVar13;
+  _Var10;
+  ulonglong uVar11;
+  uint uVar12;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var14;
+  _Var13;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-  *p_Var15;
+  *_Wherenode;
   undefined7 in_register_00000081;
-  ulonglong uVar16;
-  longlong lVar17;
+  ulonglong uVar14;
+  longlong lVar15;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-  _Var18;
+  _Var16;
   
-  uVar16 = CONCAT71(in_register_00000081,param_1);
-  _Var11 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+  uVar14 = CONCAT71(in_register_00000081,param_1);
+  _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
              *)this;
-  p_Var15 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-             *)0x1;
+  _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                *)0x1;
   cVar1 = *(undefined1 *)
            ((longlong)
             *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-              *)((longlong)_Var11 + 8) + 0x19);
-  _Var6 = _Var11;
-  _Var14 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-             *)((longlong)_Var11 + 8);
+              *)((longlong)_Var10 + 8) + 0x19);
+  _Val = _Var10;
+  _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+             *)((longlong)_Var10 + 8);
   do {
     if (cVar1 != '\0') {
-      _Var14 = _Var6;
-      if ((char)p_Var15 != '\0') {
-        if (_Var6 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                       *)_Var11) {
-          _Var11 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
+      _Var13 = _Val;
+      if ((char)_Wherenode != '\0') {
+        if (_Val == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                      *)_Var10) {
+          _Var10 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
                              (this,true,
                               (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                               *)CONCAT71((int7)(uVar16 >> 8),1),
+                               *)CONCAT71((int7)(uVar14 >> 8),1),
                               (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                               *)_Var6,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                                        *)param_2);
+                               *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                                       *)param_2);
           __return_storage_ptr__->first =
                *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 *)_Var11;
+                 *)_Var10;
           __return_storage_ptr__->second = true;
           return __return_storage_ptr__;
         }
-        if (*(undefined1 *)((longlong)_Var6 + 0x19) == '\0') {
-          _Var14 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                     *)_Var6;
-          if (*(undefined1 *)((longlong)_Var14 + 0x19) == '\0') {
+        if (*(undefined1 *)((longlong)_Val + 0x19) == '\0') {
+          _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                     *)_Val;
+          if (*(undefined1 *)((longlong)_Var13 + 0x19) == '\0') {
             cVar1 = *(undefined1 *)
                      ((longlong)
                       *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                        *)((longlong)_Var14 + 0x10) + 0x19);
-            _Var11 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                       *)((longlong)_Var14 + 0x10);
+                        *)((longlong)_Var13 + 0x10) + 0x19);
+            _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                       *)((longlong)_Var13 + 0x10);
             while (cVar1 == '\0') {
               cVar1 = *(undefined1 *)
                        ((longlong)
                         *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                          *)((longlong)_Var11 + 0x10) + 0x19);
-              _Var14 = _Var11;
-              _Var11 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                         *)((longlong)_Var11 + 0x10);
+                          *)((longlong)_Var10 + 0x10) + 0x19);
+              _Var13 = _Var10;
+              _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                         *)((longlong)_Var10 + 0x10);
             }
           }
           else {
             cVar1 = *(undefined1 *)
                      ((longlong)
                       *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                        *)((longlong)_Var6 + 8) + 0x19);
-            _Var11 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                       *)((longlong)_Var6 + 8);
-            _Var14 = _Var6;
-            while ((_Var18 = _Var11, cVar1 == '\0' &&
-                   (_Var14 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                                *)_Var18))) {
+                        *)((longlong)_Val + 8) + 0x19);
+            _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                       *)((longlong)_Val + 8);
+            _Var13 = _Val;
+            while ((_Var16 = _Var10, cVar1 == '\0' &&
+                   (_Var13 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                                *)_Var16))) {
               cVar1 = *(undefined1 *)
                        ((longlong)
                         *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                          *)((longlong)_Var18 + 8) + 0x19);
-              _Var11 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                         *)((longlong)_Var18 + 8);
-              _Var14 = _Var18;
+                          *)((longlong)_Var16 + 8) + 0x19);
+              _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                         *)((longlong)_Var16 + 8);
+              _Var13 = _Var16;
             }
-            if (*(undefined1 *)((longlong)_Var14 + 0x19) == '\0') {
-              _Var14 = _Var18;
+            if (*(undefined1 *)((longlong)_Var13 + 0x19) == '\0') {
+              _Var13 = _Var16;
             }
           }
         }
         else {
-          _Var14 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                     *)((longlong)_Var6 + 0x10);
+          _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                     *)((longlong)_Val + 0x10);
         }
       }
-      bVar7 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+      bVar6 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
               operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                           *)this,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                  *)((longlong)_Var14 + 0x20),&param_2->first);
-      if (bVar7) {
-        _Var11 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
-                           (this,true,p_Var15,
+                                  *)((longlong)_Var13 + 0x20),&param_2->first);
+      if (bVar6) {
+        _Var10 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
+                           (this,true,_Wherenode,
                             (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                             *)_Var6,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                                      *)param_2);
+                             *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                                     *)param_2);
         __return_storage_ptr__->first =
              *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-               *)_Var11;
+               *)_Var10;
         __return_storage_ptr__->second = true;
       }
       else {
@@ -4275,111 +4277,111 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std
         ~pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
                   (&param_3->_Myval);
         ::operator_delete(param_3,0xa0);
-        __return_storage_ptr__->first = _Var14;
+        __return_storage_ptr__->first = _Var13;
         __return_storage_ptr__->second = false;
       }
       return __return_storage_ptr__;
     }
     if (param_1) {
-      ppVar8 = param_2;
+      ppVar7 = param_2;
       if (7 < *(ulonglong *)&(param_2->first).field_0x18) {
-        ppVar8 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+        ppVar7 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
                    **)&param_2->first;
       }
-      pgVar9 = (game_variant_schema *)((longlong)_Var14 + 0x20);
-      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var14 + 0x38)) {
-        pgVar9 = *(game_variant_schema **)
-                  &((game_variant_schema *)((longlong)_Var14 + 0x20))->m_schemaId;
+      pgVar8 = (game_variant_schema *)((longlong)_Var13 + 0x20);
+      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var13 + 0x38)) {
+        pgVar8 = *(game_variant_schema **)
+                  &((game_variant_schema *)((longlong)_Var13 + 0x20))->m_schemaId;
       }
       uVar4 = *(ulonglong *)&(param_2->first).field_0x10;
-      uVar5 = *(undefined8 *)((longlong)_Var14 + 0x30);
-      uVar12 = uVar5;
+      uVar5 = *(undefined8 *)((longlong)_Var13 + 0x30);
+      uVar11 = uVar5;
       if (uVar4 < uVar5) {
-        uVar12 = uVar4;
+        uVar11 = uVar4;
       }
-      if (uVar12 != 0) {
-        lVar17 = (longlong)pgVar9 - (longlong)ppVar8;
+      if (uVar11 != 0) {
+        lVar15 = (longlong)pgVar8 - (longlong)ppVar7;
         do {
-          uVar2 = *(ushort *)(lVar17 + (longlong)ppVar8);
-          uVar3 = *(ushort *)&ppVar8->first;
-          uVar16 = (ulonglong)uVar3;
+          uVar2 = *(ushort *)(lVar15 + (longlong)ppVar7);
+          uVar3 = *(ushort *)&ppVar7->first;
+          uVar14 = (ulonglong)uVar3;
           if (uVar2 != uVar3) {
-            uVar13 = 0;
+            uVar12 = 0;
             if (uVar2 < uVar3) {
-              uVar13 = 0xffffffff;
+              uVar12 = 0xffffffff;
             }
-            p_Var15 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                       *)((ulonglong)(uVar13 >> 0x1f) ^ 1);
+            _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                          *)((ulonglong)(uVar12 >> 0x1f) ^ 1);
             goto LAB_1433f3fc4;
           }
-          ppVar8 = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                    *)&(ppVar8->first).field_0x2;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
+          ppVar7 = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+                    *)&(ppVar7->first).field_0x2;
+          uVar11 = uVar11 - 1;
+        } while (uVar11 != 0);
       }
       if (uVar5 < uVar4) {
-        p_Var15 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                   *)0x0;
+        _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                      *)0x0;
       }
       else {
-        p_Var15 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                   *)0x1;
+        _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                      *)0x1;
       }
     }
     else {
-      pgVar9 = (game_variant_schema *)((longlong)_Var14 + 0x20);
-      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var14 + 0x38)) {
-        pgVar9 = *(game_variant_schema **)
-                  &((game_variant_schema *)((longlong)_Var14 + 0x20))->m_schemaId;
+      pgVar8 = (game_variant_schema *)((longlong)_Var13 + 0x20);
+      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var13 + 0x38)) {
+        pgVar8 = *(game_variant_schema **)
+                  &((game_variant_schema *)((longlong)_Var13 + 0x20))->m_schemaId;
       }
-      ppVar8 = param_2;
+      ppVar7 = param_2;
       if (7 < *(ulonglong *)&(param_2->first).field_0x18) {
-        ppVar8 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+        ppVar7 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
                    **)&param_2->first;
       }
-      uVar4 = *(undefined8 *)((longlong)_Var14 + 0x30);
+      uVar4 = *(undefined8 *)((longlong)_Var13 + 0x30);
       uVar5 = *(ulonglong *)&(param_2->first).field_0x10;
-      uVar12 = uVar5;
+      uVar11 = uVar5;
       if (uVar4 < uVar5) {
-        uVar12 = uVar4;
+        uVar11 = uVar4;
       }
-      if (uVar12 != 0) {
-        pgVar10 = pgVar9;
+      if (uVar11 != 0) {
+        pgVar9 = pgVar8;
         do {
-          uVar2 = *(ushort *)((longlong)ppVar8 + ((longlong)pgVar10 - (longlong)pgVar9));
-          uVar3 = *(ushort *)&pgVar10->m_schemaId;
-          uVar16 = (ulonglong)uVar3;
+          uVar2 = *(ushort *)((longlong)ppVar7 + ((longlong)pgVar9 - (longlong)pgVar8));
+          uVar3 = *(ushort *)&pgVar9->m_schemaId;
+          uVar14 = (ulonglong)uVar3;
           if (uVar2 != uVar3) {
-            uVar13 = 0;
+            uVar12 = 0;
             if (uVar2 < uVar3) {
-              uVar13 = 0xffffffff;
+              uVar12 = 0xffffffff;
             }
             goto LAB_1433f3fc1;
           }
-          pgVar10 = (game_variant_schema *)&(pgVar10->m_schemaId).field_0x2;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
+          pgVar9 = (game_variant_schema *)&(pgVar9->m_schemaId).field_0x2;
+          uVar11 = uVar11 - 1;
+        } while (uVar11 != 0);
       }
-      uVar13 = 0xffffffff;
+      uVar12 = 0xffffffff;
       if (uVar4 <= uVar5) {
-        uVar13 = 0;
+        uVar12 = 0;
       }
 LAB_1433f3fc1:
-      p_Var15 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-                 *)(ulonglong)(uVar13 >> 0x1f);
+      _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                    *)(ulonglong)(uVar12 >> 0x1f);
     }
 LAB_1433f3fc4:
-    if ((char)p_Var15 == '\0') {
-      _Var18 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 *)((longlong)_Var14 + 0x10);
+    if ((char)_Wherenode == '\0') {
+      _Var16 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                 *)((longlong)_Var13 + 0x10);
     }
     else {
-      _Var18 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
-                 *)_Var14;
+      _Var16 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>_>_>
+                 *)_Var13;
     }
-    cVar1 = *(undefined1 *)((longlong)_Var18 + 0x19);
-    _Var6 = _Var14;
-    _Var14 = _Var18;
+    cVar1 = *(undefined1 *)((longlong)_Var16 + 0x19);
+    _Val = _Var13;
+    _Var13 = _Var16;
   } while( true );
 }
 
@@ -4413,12 +4415,12 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 ::
 _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>_*>
           (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
-           *this,bool param_1,
+           *this,bool _Addleft,
           _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-          *param_2,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-                   *param_3,
-          _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-          *param_4)
+          *_Wherenode,
+          pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+          *_Val,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
+                *_Node)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
@@ -4444,7 +4446,7 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::al
   *in_stack_00000030;
   
   _Var7._1_7_ = in_register_00000011;
-  _Var7._0_1_ = param_1;
+  _Var7._0_1_ = _Addleft;
   if (0x199999999999997 < *(ulonglong *)&this->field_0x8) {
     _Destroy_if_node(this,in_stack_00000030);
     _Xlength_error("map/set<T> too long");
@@ -4453,10 +4455,9 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::al
   *(ulonglong *)&this->field_0x8 = *(ulonglong *)&this->field_0x8 + 1;
   in_stack_00000030->_Parent =
        (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-        *)param_3;
-  if (param_3 ==
-      *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-        **)this) {
+        *)_Val;
+  if (_Val == *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+                **)this) {
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
       **)&((*(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
               **)this)->first).field_0x8 = in_stack_00000030;
@@ -4464,22 +4465,20 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::al
     lVar3 = *(longlong *)this;
   }
   else {
-    if ((char)param_2 != '\0') {
+    if ((char)_Wherenode != '\0') {
       *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-        **)&param_3->first = in_stack_00000030;
-      if (param_3 ==
-          (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-           *)**(longlong **)this) {
+        **)&_Val->first = in_stack_00000030;
+      if (_Val == (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+                   *)**(longlong **)this) {
         **(longlong **)this = (longlong)in_stack_00000030;
       }
       goto LAB_1433f386f;
     }
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-      **)&(param_3->first).field_0x10 = in_stack_00000030;
+      **)&(_Val->first).field_0x10 = in_stack_00000030;
     lVar3 = *(longlong *)this;
-    if (param_3 !=
-        *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-          **)(lVar3 + 0x10)) goto LAB_1433f386f;
+    if (_Val != *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
+                  **)(lVar3 + 0x10)) goto LAB_1433f386f;
   }
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
     **)(lVar3 + 0x10) = in_stack_00000030;
@@ -4615,11 +4614,11 @@ void __thiscall
 std::
 vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
 ::_Destroy(vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-           *this,game_server_image_set *param_1,game_server_image_set *param_2)
+           *this,game_server_image_set *_First,game_server_image_set *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::game_server_platform::game_server_image_set::~game_server_image_set(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::game_server_platform::game_server_image_set::~game_server_image_set(_First);
   }
   return;
 }
@@ -4631,11 +4630,11 @@ void __thiscall
 std::
 vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
 ::_Destroy(vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-           *this,game_variant *param_1,game_variant *param_2)
+           *this,game_variant *_First,game_variant *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::game_server_platform::game_variant::~game_variant(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::game_server_platform::game_variant::~game_variant(_First);
   }
   return;
 }
@@ -4647,11 +4646,11 @@ void __thiscall
 std::
 vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
 ::_Destroy(vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-           *this,game_variant_schema *param_1,game_variant_schema *param_2)
+           *this,game_variant_schema *_First,game_variant_schema *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::game_server_platform::game_variant_schema::~game_variant_schema(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::game_server_platform::game_variant_schema::~game_variant_schema(_First);
   }
   return;
 }
@@ -4664,23 +4663,23 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
 ::_Erase(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
          *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
-               *param_1)
+               *_Rootnode)
 
 {
   char cVar1;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
   *p_Var2;
   
-  cVar1 = param_1->_Isnil;
+  cVar1 = _Rootnode->_Isnil;
   while (cVar1 == '\0') {
-    _Erase(this,param_1->_Right);
-    p_Var2 = param_1->_Left;
+    _Erase(this,_Rootnode->_Right);
+    p_Var2 = _Rootnode->_Left;
     pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
     ::
     ~pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>
-              (&param_1->_Myval);
-    ::operator_delete(param_1,0xa0);
-    param_1 = p_Var2;
+              (&_Rootnode->_Myval);
+    ::operator_delete(_Rootnode,0xa0);
+    _Rootnode = p_Var2;
     cVar1 = p_Var2->_Isnil;
   }
   return;
@@ -4691,33 +4690,33 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 
 game_server_image_set * __thiscall
 xbox::services::game_server_platform::game_server_image_set::game_server_image_set
-          (game_server_image_set *this,game_server_image_set *param_1)
+          (game_server_image_set *this,game_server_image_set *__that)
 
 {
   game_variant_schema *local_res10;
   
-  this->m_minPlayers = param_1->m_minPlayers;
-  this->m_maxPlayers = param_1->m_maxPlayers;
+  this->m_minPlayers = __that->m_minPlayers;
+  this->m_maxPlayers = __that->m_maxPlayers;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_id,&param_1->m_id);
+            (&this->m_id,&__that->m_id);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_name,&param_1->m_name);
-  this->m_selectionOrder = param_1->m_selectionOrder;
+            (&this->m_name,&__that->m_name);
+  this->m_selectionOrder = __that->m_selectionOrder;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_schemaId,&param_1->m_schemaId);
+            (&this->m_schemaId,&__that->m_schemaId);
   local_res10 = &this->m_schema;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_res10->m_schemaId,&(param_1->m_schema).m_schemaId);
+            (&local_res10->m_schemaId,&(__that->m_schema).m_schemaId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_schema).m_schemaContent,&(param_1->m_schema).m_schemaContent);
+            (&(this->m_schema).m_schemaContent,&(__that->m_schema).m_schemaContent);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_schema).m_schemaName,&(param_1->m_schema).m_schemaName);
+            (&(this->m_schema).m_schemaName,&(__that->m_schema).m_schemaName);
   local_res10 = (game_variant_schema *)&this->m_tags;
   std::
   _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
@@ -4726,7 +4725,7 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
             ((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
               *)local_res10,
              (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-              *)&param_1->m_tags,
+              *)&__that->m_tags,
              (allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>_>
               *)&local_res10);
   return this;
@@ -4737,29 +4736,29 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
 
 game_variant * __thiscall
 xbox::services::game_server_platform::game_variant::game_variant
-          (game_variant *this,game_variant *param_1)
+          (game_variant *this,game_variant *__that)
 
 {
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_id,&param_1->m_id);
+            (&this->m_id,&__that->m_id);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_name,&param_1->m_name);
-  this->m_isPublisher = param_1->m_isPublisher;
-  this->m_rank = param_1->m_rank;
+            (&this->m_name,&__that->m_name);
+  this->m_isPublisher = __that->m_isPublisher;
+  this->m_rank = __that->m_rank;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_schema).m_schemaId,&(param_1->m_schema).m_schemaId);
+            (&(this->m_schema).m_schemaId,&(__that->m_schema).m_schemaId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_schema).m_schemaContent,&(param_1->m_schema).m_schemaContent);
+            (&(this->m_schema).m_schemaContent,&(__that->m_schema).m_schemaContent);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_schema).m_schemaName,&(param_1->m_schema).m_schemaName);
+            (&(this->m_schema).m_schemaName,&(__that->m_schema).m_schemaName);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_schemaId,&param_1->m_schemaId);
+            (&this->m_schemaId,&__that->m_schemaId);
   return this;
 }
 
@@ -4801,25 +4800,25 @@ pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
   xbox::services::game_server_platform::game_variant_schema::~game_variant_schema(&this->second);
-  uVar4 = *(ulonglong *)&(this->first).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->first).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->first;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->first).field_0x18 = 7;
   *(undefined8 *)&(this->first).field_0x10 = 0;
@@ -4838,23 +4837,23 @@ xbox::services::xbox_live_result<xbox::services::game_server_platform::game_serv
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -4874,23 +4873,23 @@ xbox::services::xbox_live_result<xbox::services::game_server_platform::game_vari
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -4910,23 +4909,23 @@ xbox::services::xbox_live_result<xbox::services::game_server_platform::game_vari
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -5082,7 +5081,7 @@ LAB_1433f672f:
 
 game_variant_schema * __thiscall
 xbox::services::game_server_platform::game_variant_schema::operator=
-          (game_variant_schema *this,game_variant_schema *param_1)
+          (game_variant_schema *this,game_variant_schema *__that)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -5091,50 +5090,50 @@ xbox::services::game_server_platform::game_variant_schema::operator=
   undefined8 uVar4;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (&this->m_schemaId);
-    uVar2 = *(undefined8 *)&(param_1->m_schemaId).field_0x8;
-    uVar3 = *(undefined8 *)&(param_1->m_schemaId).field_0x10;
-    uVar4 = *(undefined8 *)&(param_1->m_schemaId).field_0x18;
-    *(undefined8 *)&this->m_schemaId = *(undefined8 *)&param_1->m_schemaId;
+    uVar2 = *(undefined8 *)&(__that->m_schemaId).field_0x8;
+    uVar3 = *(undefined8 *)&(__that->m_schemaId).field_0x10;
+    uVar4 = *(undefined8 *)&(__that->m_schemaId).field_0x18;
+    *(undefined8 *)&this->m_schemaId = *(undefined8 *)&__that->m_schemaId;
     *(undefined8 *)&(this->m_schemaId).field_0x8 = uVar2;
     *(undefined8 *)&(this->m_schemaId).field_0x10 = uVar3;
     *(undefined8 *)&(this->m_schemaId).field_0x18 = uVar4;
-    *(undefined8 *)&(param_1->m_schemaId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_schemaId).field_0x18 = 7;
-    *(undefined2 *)&param_1->m_schemaId = 0;
+    *(undefined8 *)&(__that->m_schemaId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_schemaId).field_0x18 = 7;
+    *(undefined2 *)&__that->m_schemaId = 0;
   }
-  pbVar1 = &param_1->m_schemaContent;
+  pbVar1 = &__that->m_schemaContent;
   pbVar5 = &this->m_schemaContent;
   if (pbVar5 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar5);
-    uVar2 = *(undefined8 *)&(param_1->m_schemaContent).field_0x8;
-    uVar3 = *(undefined8 *)&(param_1->m_schemaContent).field_0x10;
-    uVar4 = *(undefined8 *)&(param_1->m_schemaContent).field_0x18;
+    uVar2 = *(undefined8 *)&(__that->m_schemaContent).field_0x8;
+    uVar3 = *(undefined8 *)&(__that->m_schemaContent).field_0x10;
+    uVar4 = *(undefined8 *)&(__that->m_schemaContent).field_0x18;
     *(undefined8 *)pbVar5 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_schemaContent).field_0x8 = uVar2;
     *(undefined8 *)&(this->m_schemaContent).field_0x10 = uVar3;
     *(undefined8 *)&(this->m_schemaContent).field_0x18 = uVar4;
-    *(undefined8 *)&(param_1->m_schemaContent).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_schemaContent).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_schemaContent).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_schemaContent).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar5 = &param_1->m_schemaName;
+  pbVar5 = &__that->m_schemaName;
   pbVar1 = &this->m_schemaName;
   if (pbVar1 != pbVar5) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar1);
-    uVar2 = *(undefined8 *)&(param_1->m_schemaName).field_0x8;
-    uVar3 = *(undefined8 *)&(param_1->m_schemaName).field_0x10;
-    uVar4 = *(undefined8 *)&(param_1->m_schemaName).field_0x18;
+    uVar2 = *(undefined8 *)&(__that->m_schemaName).field_0x8;
+    uVar3 = *(undefined8 *)&(__that->m_schemaName).field_0x10;
+    uVar4 = *(undefined8 *)&(__that->m_schemaName).field_0x18;
     *(undefined8 *)pbVar1 = *(undefined8 *)pbVar5;
     *(undefined8 *)&(this->m_schemaName).field_0x8 = uVar2;
     *(undefined8 *)&(this->m_schemaName).field_0x10 = uVar3;
     *(undefined8 *)&(this->m_schemaName).field_0x18 = uVar4;
-    *(undefined8 *)&(param_1->m_schemaName).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_schemaName).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_schemaName).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_schemaName).field_0x18 = 7;
     *(undefined2 *)pbVar5 = 0;
   }
   return this;

@@ -19,76 +19,76 @@ bdFastArray<bdReference<bdCommonAddr>_>::~bdFastArray<bdReference<bdCommonAddr>_
 
 bdRelayAssociation * __thiscall
 bdRelayAssociation::bdRelayAssociation
-          (bdRelayAssociation *this,bdSocket *param_1,bdRelayAuthToken *param_2,
-          bdClientAuthToken *param_3,uint param_4,ulong64 param_5,
-          bdRelayAssociationListener *param_6)
+          (bdRelayAssociation *this,bdSocket *socket,bdRelayAuthToken *relayToken,
+          bdClientAuthToken *clientToken,uint titleID,ulong64 userID,
+          bdRelayAssociationListener *listener)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   bdReference<bdCommonAddr> *pbVar4;
-  bdAddr *pbVar5;
-  ulong64 uVar6;
+  bdAddr *other;
+  ulong64 uVar5;
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
   (this->m_clientToken)._padding_ = (longlong)&bdClientAuthToken::_vftable_;
-  uVar1 = *(undefined8 *)(param_3->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_3->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_3->m_encrypted + 0x18);
-  *(undefined8 *)(this->m_clientToken).m_encrypted = *(undefined8 *)param_3->m_encrypted;
+  uVar1 = *(undefined8 *)(clientToken->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(clientToken->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(clientToken->m_encrypted + 0x18);
+  *(undefined8 *)(this->m_clientToken).m_encrypted = *(undefined8 *)clientToken->m_encrypted;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 8) = uVar1;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x10) = uVar2;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_3->m_encrypted + 0x28);
+  uVar1 = *(undefined8 *)(clientToken->m_encrypted + 0x28);
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x20) =
-       *(undefined8 *)(param_3->m_encrypted + 0x20);
+       *(undefined8 *)(clientToken->m_encrypted + 0x20);
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x28) = uVar1;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x30) =
-       *(undefined8 *)(param_3->m_encrypted + 0x30);
-  (this->m_clientToken).m_version = param_3->m_version;
-  (this->m_clientToken).m_expiresIn = param_3->m_expiresIn;
-  uVar1 = *(undefined8 *)(param_3->m_secret + 8);
-  *(undefined8 *)(this->m_clientToken).m_secret = *(undefined8 *)param_3->m_secret;
+       *(undefined8 *)(clientToken->m_encrypted + 0x30);
+  (this->m_clientToken).m_version = clientToken->m_version;
+  (this->m_clientToken).m_expiresIn = clientToken->m_expiresIn;
+  uVar1 = *(undefined8 *)(clientToken->m_secret + 8);
+  *(undefined8 *)(this->m_clientToken).m_secret = *(undefined8 *)clientToken->m_secret;
   *(undefined8 *)((this->m_clientToken).m_secret + 8) = uVar1;
   (this->m_relayToken)._padding_ = (longlong)&bdRelayAuthToken::_vftable_;
-  uVar1 = *(undefined8 *)(param_2->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_2->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_2->m_encrypted + 0x18);
-  *(undefined8 *)(this->m_relayToken).m_encrypted = *(undefined8 *)param_2->m_encrypted;
+  uVar1 = *(undefined8 *)(relayToken->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(relayToken->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(relayToken->m_encrypted + 0x18);
+  *(undefined8 *)(this->m_relayToken).m_encrypted = *(undefined8 *)relayToken->m_encrypted;
   *(undefined8 *)((this->m_relayToken).m_encrypted + 8) = uVar1;
   *(undefined8 *)((this->m_relayToken).m_encrypted + 0x10) = uVar2;
   *(undefined8 *)((this->m_relayToken).m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->m_encrypted + 0x28);
+  uVar1 = *(undefined8 *)(relayToken->m_encrypted + 0x28);
   *(undefined8 *)((this->m_relayToken).m_encrypted + 0x20) =
-       *(undefined8 *)(param_2->m_encrypted + 0x20);
+       *(undefined8 *)(relayToken->m_encrypted + 0x20);
   *(undefined8 *)((this->m_relayToken).m_encrypted + 0x28) = uVar1;
   *(undefined4 *)((this->m_relayToken).m_encrypted + 0x30) =
-       *(undefined4 *)(param_2->m_encrypted + 0x30);
-  (this->m_relayToken).m_version = param_2->m_version;
-  bdAddr::bdAddr(&(this->m_relayToken).m_relayAddr,&param_2->m_relayAddr);
-  (this->m_relayToken).m_relayID = param_2->m_relayID;
-  uVar1 = *(undefined8 *)(param_2->m_secret + 8);
-  *(undefined8 *)(this->m_relayToken).m_secret = *(undefined8 *)param_2->m_secret;
+       *(undefined4 *)(relayToken->m_encrypted + 0x30);
+  (this->m_relayToken).m_version = relayToken->m_version;
+  bdAddr::bdAddr(&(this->m_relayToken).m_relayAddr,&relayToken->m_relayAddr);
+  (this->m_relayToken).m_relayID = relayToken->m_relayID;
+  uVar1 = *(undefined8 *)(relayToken->m_secret + 8);
+  *(undefined8 *)(this->m_relayToken).m_secret = *(undefined8 *)relayToken->m_secret;
   *(undefined8 *)((this->m_relayToken).m_secret + 8) = uVar1;
-  this->m_titleID = param_4;
-  this->m_userID = param_5;
+  this->m_titleID = titleID;
+  this->m_userID = userID;
   bdSequenceNumber::bdSequenceNumber(&this->m_clientSeqNum,0);
-  bdSequenceNumber::bdSequenceNumber((bdSequenceNumber *)&param_4,-1);
-  bdSequenceNumberStore::bdSequenceNumberStore(&this->m_incomingSeqNum,(bdSequenceNumber *)&param_4)
+  bdSequenceNumber::bdSequenceNumber((bdSequenceNumber *)&titleID,-1);
+  bdSequenceNumberStore::bdSequenceNumberStore(&this->m_incomingSeqNum,(bdSequenceNumber *)&titleID)
   ;
   (this->m_notifyList).m_data = (bdReference<bdCommonAddr> *)0x0;
   (this->m_notifyList).m_capacity = 2;
   (this->m_notifyList).m_size = 0;
   pbVar4 = bdMemory::allocate(0x10);
   (this->m_notifyList).m_data = pbVar4;
-  this->m_listener = param_6;
-  this->m_socket = param_1;
-  pbVar5 = bdRelayAuthToken::getRelayAddr(param_2);
-  bdAddr::bdAddr(&this->m_relayAddr,pbVar5);
-  uVar6 = bdRelayAuthToken::getRelayID(param_2);
-  this->m_relayID = uVar6;
+  this->m_listener = listener;
+  this->m_socket = socket;
+  other = bdRelayAuthToken::getRelayAddr(relayToken);
+  bdAddr::bdAddr(&this->m_relayAddr,other);
+  uVar5 = bdRelayAuthToken::getRelayID(relayToken);
+  this->m_relayID = uVar5;
   bdRelayJoinData::bdRelayJoinData(&this->m_remoteJoinData);
   bdRelayJoinData::bdRelayJoinData(&this->m_localJoinData);
   this->m_status = BD_RELAY_ASSOC_STATUS_CLOSED;
@@ -119,90 +119,90 @@ bdRelayAssociation::bdRelayAssociation
 
 bdRelayAssociation * __thiscall
 bdRelayAssociation::bdRelayAssociation
-          (bdRelayAssociation *this,bdSocket *param_1,bdRelayJoinData *param_2,
-          bdClientAuthToken *param_3,uint param_4,ulong64 param_5,
-          bdRelayAssociationListener *param_6)
+          (bdRelayAssociation *this,bdSocket *socket,bdRelayJoinData *joinData,
+          bdClientAuthToken *clientToken,uint titleID,ulong64 userID,
+          bdRelayAssociationListener *listener)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   bdReference<bdCommonAddr> *pbVar4;
-  bdAddr *pbVar5;
-  ulong64 uVar6;
+  bdAddr *other;
+  ulong64 uVar5;
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
   (this->m_clientToken)._padding_ = (longlong)&bdClientAuthToken::_vftable_;
-  uVar1 = *(undefined8 *)(param_3->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_3->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_3->m_encrypted + 0x18);
-  *(undefined8 *)(this->m_clientToken).m_encrypted = *(undefined8 *)param_3->m_encrypted;
+  uVar1 = *(undefined8 *)(clientToken->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(clientToken->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(clientToken->m_encrypted + 0x18);
+  *(undefined8 *)(this->m_clientToken).m_encrypted = *(undefined8 *)clientToken->m_encrypted;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 8) = uVar1;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x10) = uVar2;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_3->m_encrypted + 0x28);
+  uVar1 = *(undefined8 *)(clientToken->m_encrypted + 0x28);
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x20) =
-       *(undefined8 *)(param_3->m_encrypted + 0x20);
+       *(undefined8 *)(clientToken->m_encrypted + 0x20);
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x28) = uVar1;
   *(undefined8 *)((this->m_clientToken).m_encrypted + 0x30) =
-       *(undefined8 *)(param_3->m_encrypted + 0x30);
-  (this->m_clientToken).m_version = param_3->m_version;
-  (this->m_clientToken).m_expiresIn = param_3->m_expiresIn;
-  uVar1 = *(undefined8 *)(param_3->m_secret + 8);
-  *(undefined8 *)(this->m_clientToken).m_secret = *(undefined8 *)param_3->m_secret;
+       *(undefined8 *)(clientToken->m_encrypted + 0x30);
+  (this->m_clientToken).m_version = clientToken->m_version;
+  (this->m_clientToken).m_expiresIn = clientToken->m_expiresIn;
+  uVar1 = *(undefined8 *)(clientToken->m_secret + 8);
+  *(undefined8 *)(this->m_clientToken).m_secret = *(undefined8 *)clientToken->m_secret;
   *(undefined8 *)((this->m_clientToken).m_secret + 8) = uVar1;
   bdRelayAuthToken::bdRelayAuthToken(&this->m_relayToken);
-  this->m_titleID = param_4;
-  this->m_userID = param_5;
+  this->m_titleID = titleID;
+  this->m_userID = userID;
   bdSequenceNumber::bdSequenceNumber(&this->m_clientSeqNum,0);
-  bdSequenceNumber::bdSequenceNumber((bdSequenceNumber *)&param_4,-1);
-  bdSequenceNumberStore::bdSequenceNumberStore(&this->m_incomingSeqNum,(bdSequenceNumber *)&param_4)
+  bdSequenceNumber::bdSequenceNumber((bdSequenceNumber *)&titleID,-1);
+  bdSequenceNumberStore::bdSequenceNumberStore(&this->m_incomingSeqNum,(bdSequenceNumber *)&titleID)
   ;
   (this->m_notifyList).m_data = (bdReference<bdCommonAddr> *)0x0;
   (this->m_notifyList).m_capacity = 2;
   (this->m_notifyList).m_size = 0;
   pbVar4 = bdMemory::allocate(0x10);
   (this->m_notifyList).m_data = pbVar4;
-  this->m_listener = param_6;
-  this->m_socket = param_1;
-  pbVar5 = bdRelayJoinData::getRelayAddr(param_2);
-  bdAddr::bdAddr(&this->m_relayAddr,pbVar5);
-  uVar6 = bdRelayJoinData::getRelayID(param_2);
-  this->m_relayID = uVar6;
-  uVar1 = *(undefined8 *)(param_2->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_2->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_2->m_encrypted + 0x18);
-  *(undefined8 *)(this->m_remoteJoinData).m_encrypted = *(undefined8 *)param_2->m_encrypted;
+  this->m_listener = listener;
+  this->m_socket = socket;
+  other = bdRelayJoinData::getRelayAddr(joinData);
+  bdAddr::bdAddr(&this->m_relayAddr,other);
+  uVar5 = bdRelayJoinData::getRelayID(joinData);
+  this->m_relayID = uVar5;
+  uVar1 = *(undefined8 *)(joinData->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(joinData->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(joinData->m_encrypted + 0x18);
+  *(undefined8 *)(this->m_remoteJoinData).m_encrypted = *(undefined8 *)joinData->m_encrypted;
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 8) = uVar1;
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x10) = uVar2;
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->m_encrypted + 0x28);
-  uVar2 = *(undefined8 *)(param_2->m_encrypted + 0x30);
-  uVar3 = *(undefined8 *)(param_2->m_encrypted + 0x38);
+  uVar1 = *(undefined8 *)(joinData->m_encrypted + 0x28);
+  uVar2 = *(undefined8 *)(joinData->m_encrypted + 0x30);
+  uVar3 = *(undefined8 *)(joinData->m_encrypted + 0x38);
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x20) =
-       *(undefined8 *)(param_2->m_encrypted + 0x20);
+       *(undefined8 *)(joinData->m_encrypted + 0x20);
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x28) = uVar1;
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x30) = uVar2;
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->m_encrypted + 0x48);
+  uVar1 = *(undefined8 *)(joinData->m_encrypted + 0x48);
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x40) =
-       *(undefined8 *)(param_2->m_encrypted + 0x40);
+       *(undefined8 *)(joinData->m_encrypted + 0x40);
   *(undefined8 *)((this->m_remoteJoinData).m_encrypted + 0x48) = uVar1;
   *(undefined4 *)((this->m_remoteJoinData).m_encrypted + 0x50) =
-       *(undefined4 *)(param_2->m_encrypted + 0x50);
+       *(undefined4 *)(joinData->m_encrypted + 0x50);
   *(undefined2 *)((this->m_remoteJoinData).m_encrypted + 0x54) =
-       *(undefined2 *)(param_2->m_encrypted + 0x54);
-  (this->m_remoteJoinData).m_version = param_2->m_version;
-  uVar1 = *(undefined8 *)(param_2->m_secret + 8);
-  *(undefined8 *)(this->m_remoteJoinData).m_secret = *(undefined8 *)param_2->m_secret;
+       *(undefined2 *)(joinData->m_encrypted + 0x54);
+  (this->m_remoteJoinData).m_version = joinData->m_version;
+  uVar1 = *(undefined8 *)(joinData->m_secret + 8);
+  *(undefined8 *)(this->m_remoteJoinData).m_secret = *(undefined8 *)joinData->m_secret;
   *(undefined8 *)((this->m_remoteJoinData).m_secret + 8) = uVar1;
-  (this->m_remoteJoinData).m_relayID = param_2->m_relayID;
-  (this->m_remoteJoinData).m_routingID = param_2->m_routingID;
-  (this->m_remoteJoinData).m_joinID = param_2->m_joinID;
-  bdAddr::bdAddr(&(this->m_remoteJoinData).m_relayAddr,&param_2->m_relayAddr);
-  uVar1 = *(undefined8 *)(param_2->m_verification + 8);
-  *(undefined8 *)(this->m_remoteJoinData).m_verification = *(undefined8 *)param_2->m_verification;
+  (this->m_remoteJoinData).m_relayID = joinData->m_relayID;
+  (this->m_remoteJoinData).m_routingID = joinData->m_routingID;
+  (this->m_remoteJoinData).m_joinID = joinData->m_joinID;
+  bdAddr::bdAddr(&(this->m_remoteJoinData).m_relayAddr,&joinData->m_relayAddr);
+  uVar1 = *(undefined8 *)(joinData->m_verification + 8);
+  *(undefined8 *)(this->m_remoteJoinData).m_verification = *(undefined8 *)joinData->m_verification;
   *(undefined8 *)((this->m_remoteJoinData).m_verification + 8) = uVar1;
   bdRelayJoinData::bdRelayJoinData(&this->m_localJoinData);
   this->m_status = BD_RELAY_ASSOC_STATUS_CLOSED;
@@ -304,13 +304,13 @@ void __thiscall bdRelayAssociation::reset(bdRelayAssociation *this)
 // 14376D650  upgradeToBind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:129)
 
 bool __thiscall
-bdRelayAssociation::upgradeToBind(bdRelayAssociation *this,bdRelayAuthToken *param_1)
+bdRelayAssociation::upgradeToBind(bdRelayAssociation *this,bdRelayAuthToken *authToken)
 
 {
   bdRelayAssociationStatus bVar1;
   bool bVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint line;
+  char *format;
   
   bdMutex::lock(&this->m_mutex);
   bVar2 = false;
@@ -318,8 +318,8 @@ bdRelayAssociation::upgradeToBind(bdRelayAssociation *this,bdRelayAuthToken *par
   if (((bVar1 == BD_RELAY_STATUS_DISCONNECTED) || (this->m_type == BD_ASSOC_TYPE_BINDING)) ||
      (this->m_status == BD_RELAY_ASSOC_STATUS_WAITING_UPGRADE)) {
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-    pcVar4 = "Cannot upgrade association [%llu:%u], invalid state.";
-    uVar3 = 0x8a;
+    format = "Cannot upgrade association [%llu:%u], invalid state.";
+    line = 0x8a;
   }
   else {
     if (bVar1 != BD_RELAY_STATUS_CONNECTING) {
@@ -328,7 +328,7 @@ bdRelayAssociation::upgradeToBind(bdRelayAssociation *this,bdRelayAuthToken *par
         bdLogMessage(BD_LOG_INFO,"info/","client-association",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                      ,"bdRelayAssociation::upgradeToBind",0x9c,"Upgrading association [%llu:%u].");
-        (**(code **)((this->m_relayToken)._padding_ + 0x10))(&this->m_relayToken,param_1);
+        (**(code **)((this->m_relayToken)._padding_ + 0x10))(&this->m_relayToken,authToken);
         sendUpgradeRequest(this);
         bVar2 = true;
       }
@@ -340,18 +340,18 @@ bdRelayAssociation::upgradeToBind(bdRelayAssociation *this,bdRelayAuthToken *par
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                    ,"bdRelayAssociation::upgradeToBind",0x90,
                    "Queuing upgrade for association [%llu:%u]");
-      (**(code **)((this->m_relayToken)._padding_ + 0x10))(&this->m_relayToken,param_1);
+      (**(code **)((this->m_relayToken)._padding_ + 0x10))(&this->m_relayToken,authToken);
       this->m_upgradeAfterJoin = true;
       bVar2 = true;
       goto LAB_14376d83e;
     }
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-    pcVar4 = "Upgrade already queued on association [%llu:%u].";
-    uVar3 = 0x97;
+    format = "Upgrade already queued on association [%llu:%u].";
+    line = 0x97;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","client-association",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
-               ,"bdRelayAssociation::upgradeToBind",uVar3,pcVar4);
+               ,"bdRelayAssociation::upgradeToBind",line,format);
 LAB_14376d83e:
   bdMutex::unlock(&this->m_mutex);
   return bVar2;
@@ -396,15 +396,15 @@ bool __thiscall bdRelayAssociation::disconnect(bdRelayAssociation *this)
 
 bool __cdecl
 bdRelayFunctions::deriveSecrets
-          (uint param_1,ulong64 param_2,uchar *param_3,uchar *param_4,uchar *param_5,uchar *param_6,
-          uchar *param_7,uchar *param_8,uchar *param_9)
+          (uint titleID,ulong64 userID,uchar *clientAuthSecret,uchar *relayAuthSecret,
+          uchar *clientRandom,uchar *serverRandom,uchar *sToCHmac,uchar *sToCCipher,uchar *cToSHmac)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   ulonglong uVar4;
-  char **ppcVar5;
+  char **buf;
   undefined1 auStackY_178 [32];
   uint local_138 [2];
   ulong64 local_130;
@@ -422,17 +422,17 @@ bdRelayFunctions::deriveSecrets
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_120 = param_6;
+  local_120 = serverRandom;
   local_138[0] = 4;
-  local_130 = param_2;
-  local_128 = param_3;
+  local_130 = userID;
+  local_128 = clientAuthSecret;
   bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
   uVar4 = (ulonglong)local_138[0];
   uVar3 = local_138[0] + 8;
   local_138[0] = uVar3;
-  local_f8[0]._0_4_ = param_1;
+  local_f8[0]._0_4_ = titleID;
   bdHandleAssert(uVar3 < 0x4d,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
@@ -440,9 +440,9 @@ bdRelayFunctions::deriveSecrets
     *(ulong64 *)((longlong)local_f8 + uVar4) = local_130;
     bVar1 = bdBytePacker::appendBuffer(local_f8,0x4c,local_138[0],local_138,local_128,0x10);
     if ((((bVar1) &&
-         (bVar1 = bdBytePacker::appendBuffer(local_f8,0x4c,local_138[0],local_138,param_4,0x10),
-         bVar1)) &&
-        (bVar1 = bdBytePacker::appendBuffer(local_f8,0x4c,local_138[0],local_138,param_5,0x10),
+         (bVar1 = bdBytePacker::appendBuffer
+                            (local_f8,0x4c,local_138[0],local_138,relayAuthSecret,0x10), bVar1)) &&
+        (bVar1 = bdBytePacker::appendBuffer(local_f8,0x4c,local_138[0],local_138,clientRandom,0x10),
         bVar1)) &&
        (bVar1 = bdBytePacker::appendBuffer(local_f8,0x4c,local_138[0],local_138,local_120,0x10),
        bVar1)) {
@@ -452,11 +452,11 @@ bdRelayFunctions::deriveSecrets
   }
   bVar1 = false;
 LAB_143768679:
-  ppcVar5 = &`char_const*___ptr64___cdecl_bdRelayFunctions::printToken(unsigned_char_const*___ptr64,unsigned_int)'
-             ::__l2::out;
+  buf = &`char_const*___ptr64___cdecl_bdRelayFunctions::printToken(unsigned_char_const*___ptr64,unsigned_int)'
+         ::__l2::out;
   uVar3 = 0;
   do {
-    iVar2 = bdSnprintf((char *)ppcVar5,(ulonglong)((0x100 - uVar3) * 2),"%02X");
+    iVar2 = bdSnprintf((char *)buf,(ulonglong)((0x100 - uVar3) * 2),"%02X");
     if (iVar2 < 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","debug/print-token",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayconfig.h"
@@ -464,9 +464,9 @@ LAB_143768679:
       break;
     }
     uVar3 = uVar3 + 1;
-    ppcVar5 = (char **)((longlong)ppcVar5 + (longlong)iVar2);
+    buf = (char **)((longlong)buf + (longlong)iVar2);
   } while (uVar3 < 0x4c);
-  *(undefined1 *)ppcVar5 = 0;
+  *(undefined1 *)buf = 0;
   bdLogMessage(BD_LOG_INFO,"info/","bdRelayFunctions/deriveSecrets",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayconfig.h"
                ,"bdRelayFunctions::deriveSecrets",0xb4,"Generating secrets, seed=[%s]");
@@ -507,15 +507,15 @@ LAB_143768679:
       ) && (bVar1 = bdCryptoUtils::hkdfExpand
                               (&local_78,0x20,"atOnU0BTUtmM0ju414F7",0x15,&local_a8,0x30,
                                BD_HASH_SHA256), bVar1)) {
-    *(undefined8 *)param_7 = local_a8;
-    *(undefined8 *)(param_7 + 8) = uStack_a0;
-    if (param_7 != (uchar *)0x0) {
-      *(undefined8 *)param_8 = local_98;
-      *(undefined8 *)(param_8 + 8) = uStack_90;
-      if (param_8 != (uchar *)0x0) {
-        *(undefined8 *)param_9 = local_88;
-        *(undefined8 *)(param_9 + 8) = uStack_80;
-        if (param_9 != (uchar *)0x0) {
+    *(undefined8 *)sToCHmac = local_a8;
+    *(undefined8 *)(sToCHmac + 8) = uStack_a0;
+    if (sToCHmac != (uchar *)0x0) {
+      *(undefined8 *)sToCCipher = local_98;
+      *(undefined8 *)(sToCCipher + 8) = uStack_90;
+      if (sToCCipher != (uchar *)0x0) {
+        *(undefined8 *)cToSHmac = local_88;
+        *(undefined8 *)(cToSHmac + 8) = uStack_80;
+        if (cToSHmac != (uchar *)0x0) {
           return true;
         }
       }
@@ -600,11 +600,11 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
   bdRelayJoinData *this_01;
   bdRelayAssociationListener *pbVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
-  ulong64 uVar6;
-  float fVar7;
+  uint routingID;
+  uint counter;
+  int iVar3;
+  ulong64 time;
+  float fVar4;
   undefined1 auStackY_5d8 [32];
   uint uStack_588;
   undefined1 auStack_584 [4];
@@ -623,8 +623,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
   case BD_RELAY_ASSOC_STATUS_CLOSED:
     break;
   case BD_RELAY_ASSOC_STATUS_WAITING_INIT_ACK:
-    fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_initResendsTimer);
-    if (2.0 < fVar7) {
+    fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_initResendsTimer);
+    if (2.0 < fVar4) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -639,8 +639,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
     }
     break;
   case BD_RELAY_ASSOC_STATUS_WAITING_ESTABLISHED:
-    fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_verifyResendsTimer);
-    if (2.0 < fVar7) {
+    fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_verifyResendsTimer);
+    if (2.0 < fVar4) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -650,22 +650,22 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
     }
     break;
   case BD_RELAY_ASSOC_STATUS_OPEN:
-    fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_keepAliveTimer);
-    if (10.0 < fVar7) {
+    fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_keepAliveTimer);
+    if (10.0 < fVar4) {
       uStack_588 = 0;
       bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)auStack_584);
       this_01 = &this->m_localJoinData;
-      uVar3 = bdRelayJoinData::getRoutingID(this_01);
-      uVar4 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
-      uVar6 = bdPlatformTiming::getHiResTimeStamp();
-      bdRelayPing::bdRelayPing(&bStack_570,uVar6,CLIENT,uVar4,uVar3);
+      routingID = bdRelayJoinData::getRoutingID(this_01);
+      counter = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+      time = bdPlatformTiming::getHiResTimeStamp();
+      bdRelayPing::bdRelayPing(&bStack_570,time,CLIENT,counter,routingID);
       bVar2 = bdRelayPing::serialize
                         (&bStack_570,auStack_538,0x508,uStack_588,&uStack_588,
                          this->m_clientToServerHmacSecret);
       if (bVar2) {
-        iVar5 = (**(code **)(this->m_socket->_padding_ + 0x38))
+        iVar3 = (**(code **)(this->m_socket->_padding_ + 0x38))
                           (this->m_socket,&this->m_relayAddr,auStack_538,uStack_588);
-        if (iVar5 < 1) {
+        if (iVar3 < 1) {
           bdRelayJoinData::getRoutingID(this_01);
           bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -684,8 +684,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
       bdGlobalStopwatch::start(&this->m_keepAliveTimer);
       bdRelayBasePacket::~bdRelayBasePacket((bdRelayBasePacket *)&bStack_570);
     }
-    fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_lastValidPacketTimer);
-    if (1800.0 < fVar7) {
+    fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_lastValidPacketTimer);
+    if (1800.0 < fVar4) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -699,8 +699,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
       reset(this);
     }
     if ((this->m_type == BD_ASSOC_TYPE_JOINING) &&
-       (fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_lastReceivedPacketTimer),
-       1800.0 < fVar7)) {
+       (fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_lastReceivedPacketTimer),
+       1800.0 < fVar4)) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -716,8 +716,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
     }
     break;
   case BD_RELAY_ASSOC_STATUS_WAITING_UPGRADE:
-    fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_upgradeResendsTimer);
-    if (2.0 < fVar7) {
+    fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_upgradeResendsTimer);
+    if (2.0 < fVar4) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -727,8 +727,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
     }
     break;
   case BD_RELAY_ASSOC_STATUS_WAITING_DISCONNECT:
-    fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_disconnectResendsTimer);
-    if (2.0 < fVar7) {
+    fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_disconnectResendsTimer);
+    if (2.0 < fVar4) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -744,8 +744,8 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
                  ,"bdRelayAssociation::pump",0x125,"Association [%llu:%u] pump: unknown state [%u]."
                 );
   }
-  fVar7 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_telemetryTimer);
-  if (1800.0 < fVar7) {
+  fVar4 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_telemetryTimer);
+  if (1800.0 < fVar4) {
     finalizeTelemetry(this);
   }
   bdMutex::unlock(this_00);
@@ -760,36 +760,36 @@ void __thiscall bdRelayAssociation::pump(bdRelayAssociation *this)
 
 int __thiscall
 bdRelayAssociation::sendData
-          (bdRelayAssociation *this,bdRelayRoute *param_1,void *param_2,uint param_3)
+          (bdRelayAssociation *this,bdRelayRoute *relayRoute,void *data,uint length)
 
 {
-  uint uVar1;
-  int iVar2;
-  uint uVar3;
+  uint numBytes;
+  int iVar1;
+  uint uVar2;
   undefined1 auStackY_588 [32];
   undefined1 local_538 [1296];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_588;
-  uVar1 = prepareData(this,param_1,param_2,param_3,local_538,0x508);
-  if (uVar1 == 0xffffffff) {
+  numBytes = prepareData(this,relayRoute,data,length,local_538,0x508);
+  if (numBytes == 0xffffffff) {
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
     bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                  ,"bdRelayAssociation::sendData",0x13c,
                  "Association [%llu:%u] failed to prepare data packet for relay association.");
-    iVar2 = -1;
+    iVar1 = -1;
   }
   else {
-    iVar2 = (**(code **)(this->m_socket->_padding_ + 0x38))
-                      (this->m_socket,&this->m_relayAddr,local_538,uVar1);
-    if (0 < iVar2) {
-      uVar3 = bdRelayData::getWrapperSize();
-      iVar2 = iVar2 - uVar3;
-      bdRelayAssociationTelemetry::addSentData(&this->m_telemetry,uVar1);
+    iVar1 = (**(code **)(this->m_socket->_padding_ + 0x38))
+                      (this->m_socket,&this->m_relayAddr,local_538,numBytes);
+    if (0 < iVar1) {
+      uVar2 = bdRelayData::getWrapperSize();
+      iVar1 = iVar1 - uVar2;
+      bdRelayAssociationTelemetry::addSentData(&this->m_telemetry,numBytes);
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -797,16 +797,16 @@ bdRelayAssociation::sendData
 
 int __thiscall
 bdRelayAssociation::prepareData
-          (bdRelayAssociation *this,bdRelayRoute *param_1,void *param_2,uint param_3,void *param_4,
-          uint param_5)
+          (bdRelayAssociation *this,bdRelayRoute *relayRoute,void *data,uint length,void *outData,
+          uint outDataLength)
 
 {
   bool bVar1;
   bdRelayAssociationStatus bVar2;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  ulong64 uVar6;
+  uint srcID;
+  uint counter;
+  ulong64 uVar4;
   uint local_88;
   uint local_84;
   undefined1 local_80 [8];
@@ -817,21 +817,21 @@ bdRelayAssociation::prepareData
   bVar2 = getStatus(this);
   if (bVar2 == BD_RELAY_STATUS_CONNECTED) {
     uVar3 = bdRelayData::getWrapperSize();
-    uVar3 = param_3 + uVar3;
+    uVar3 = length + uVar3;
     local_84 = uVar3;
     bdHandleAssert(uVar3 < 0x509,"newPacketSize <= BD_MAX_DATAGRAM_SIZE",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                    ,"bdRelayAssociation::prepareData",0x161,"Not enough space to put relay header.")
     ;
-    bdHandleAssert(uVar3 <= param_5,"newPacketSize <= outDataLength",
+    bdHandleAssert(uVar3 <= outDataLength,"newPacketSize <= outDataLength",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                    ,"bdRelayAssociation::prepareData",0x162,"Not enough space to put relay header.")
     ;
-    uVar6 = bdRelayRoute::getRelayID(param_1);
-    bdHandleAssert(uVar6 != 0,"relayRoute.getRelayID() != 0",
+    uVar4 = bdRelayRoute::getRelayID(relayRoute);
+    bdHandleAssert(uVar4 != 0,"relayRoute.getRelayID() != 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                    ,"bdRelayAssociation::prepareData",0x163,"Destination relay ID is 0.");
-    uVar3 = bdRelayRoute::getRoutingID(param_1);
+    uVar3 = bdRelayRoute::getRoutingID(relayRoute);
     bdHandleAssert(uVar3 != 0,"relayRoute.getRoutingID() != 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                    ,"bdRelayAssociation::prepareData",0x164,"Destination routing ID is 0.");
@@ -842,16 +842,16 @@ bdRelayAssociation::prepareData
                    "Local routingID is 0. Association is probably not open.");
     local_88 = 0;
     bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)local_80);
-    uVar3 = bdRelayRoute::getRoutingID(param_1);
-    uVar4 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-    uVar5 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
-    bdRelayData::bdRelayData(&local_70,uVar5,uVar4,uVar3,param_2,param_3);
+    uVar3 = bdRelayRoute::getRoutingID(relayRoute);
+    srcID = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
+    counter = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+    bdRelayData::bdRelayData(&local_70,counter,srcID,uVar3,data,length);
     bVar1 = bdRelayData::serialize
-                      (&local_70,param_4,param_5,local_88,&local_88,this->m_clientToServerHmacSecret
-                      );
+                      (&local_70,outData,outDataLength,local_88,&local_88,
+                       this->m_clientToServerHmacSecret);
     uVar3 = local_84;
     if (!bVar1) {
-      bdRelayRoute::getRoutingID(param_1);
+      bdRelayRoute::getRoutingID(relayRoute);
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -879,17 +879,17 @@ bdRelayAssociation::prepareData
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdRelayAssociation::handleInitAck(bdRelayAssociation *this,void *param_1,uint param_2)
+bdRelayAssociation::handleInitAck(bdRelayAssociation *this,void *data,uint dataLength)
 
 {
   bool bVar1;
   uint uVar2;
   longlong *plVar3;
-  uchar *puVar4;
-  uchar *puVar5;
-  uchar *puVar6;
+  uchar *serverRandom;
+  uchar *relayAuthSecret;
+  uchar *clientAuthSecret;
   undefined1 auStackY_258 [32];
-  char *pcVar7;
+  char *format;
   uint local_208 [2];
   undefined8 local_200;
   bdRelayInitAck local_1f8;
@@ -919,26 +919,27 @@ bdRelayAssociation::handleInitAck(bdRelayAssociation *this,void *param_1,uint pa
   bdRelayJoinData::bdRelayJoinData(&local_1a8);
   bdRelayInitAck::bdRelayInitAck(&local_1f8,&local_1a8,(uchar *)0x0,(uchar *)0x0);
   local_208[0] = 0;
-  bVar1 = bdRelayInitAck::deserialize(&local_1f8,param_1,param_2,0,local_208);
+  bVar1 = bdRelayInitAck::deserialize(&local_1f8,data,dataLength,0,local_208);
   if (bVar1) {
     plVar3 = (longlong *)bdRelayInitAck::getClientRandom(&local_1f8);
     if ((*plVar3 == *(longlong *)this->m_clientRandom) &&
        (plVar3[1] == *(longlong *)(this->m_clientRandom + 8))) {
       if (this->m_type == BD_ASSOC_TYPE_BINDING) {
-        puVar4 = bdRelayInitAck::getServerRandom(&local_1f8);
-        puVar5 = bdRelayAuthToken::getSecret(&this->m_relayToken);
+        serverRandom = bdRelayInitAck::getServerRandom(&local_1f8);
+        relayAuthSecret = bdRelayAuthToken::getSecret(&this->m_relayToken);
       }
       else {
-        puVar4 = bdRelayInitAck::getServerRandom(&local_1f8);
-        puVar5 = bdRelayJoinData::getSecret(&this->m_remoteJoinData);
+        serverRandom = bdRelayInitAck::getServerRandom(&local_1f8);
+        relayAuthSecret = bdRelayJoinData::getSecret(&this->m_remoteJoinData);
       }
-      puVar6 = bdClientAuthToken::getSecret(&this->m_clientToken);
+      clientAuthSecret = bdClientAuthToken::getSecret(&this->m_clientToken);
       bVar1 = bdRelayFunctions::deriveSecrets
-                        (this->m_titleID,this->m_userID,puVar6,puVar5,this->m_clientRandom,puVar4,
-                         (uchar *)&local_78,(uchar *)&local_68,(uchar *)&local_58);
+                        (this->m_titleID,this->m_userID,clientAuthSecret,relayAuthSecret,
+                         this->m_clientRandom,serverRandom,(uchar *)&local_78,(uchar *)&local_68,
+                         (uchar *)&local_58);
       if ((bVar1) &&
          (bVar1 = bdRelayInitAck::verifyHmac
-                            (&local_1f8,param_1,param_2,local_208[0],(uchar *)&local_78), bVar1)) {
+                            (&local_1f8,data,dataLength,local_208[0],(uchar *)&local_78), bVar1)) {
         *(undefined8 *)this->m_serverToClientHmacSecret = local_78;
         *(undefined8 *)(this->m_serverToClientHmacSecret + 8) = uStack_70;
         *(undefined8 *)this->m_serverToClientCipherSecret = local_68;
@@ -954,26 +955,26 @@ bdRelayAssociation::handleInitAck(bdRelayAssociation *this,void *param_1,uint pa
           sendVerify(this);
           goto LAB_143769e91;
         }
-        pcVar7 = "Joindata decrypt failed.";
+        format = "Joindata decrypt failed.";
         uVar2 = 0x1c2;
       }
       else {
-        pcVar7 = "InitAck hmac verification failed.";
+        format = "InitAck hmac verification failed.";
         uVar2 = 0x1b6;
       }
     }
     else {
-      pcVar7 = "Client random mismatch. Dropping packet.";
+      format = "Client random mismatch. Dropping packet.";
       uVar2 = 0x191;
     }
   }
   else {
-    pcVar7 = "InitAck deserialize failed.";
+    format = "InitAck deserialize failed.";
     uVar2 = 0x18a;
   }
   bdLogMessage(BD_LOG_INFO,"info/","client-association",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
-               ,"bdRelayAssociation::handleInitAck",uVar2,pcVar7);
+               ,"bdRelayAssociation::handleInitAck",uVar2,format);
 LAB_143769e91:
   bdRelayBasePacket::~bdRelayBasePacket((bdRelayBasePacket *)&local_1f8);
   return;
@@ -986,17 +987,17 @@ LAB_143769e91:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdRelayAssociation::handleEstablished(bdRelayAssociation *this,void *param_1,uint param_2)
+bdRelayAssociation::handleEstablished(bdRelayAssociation *this,void *data,uint dataLength)
 
 {
   bdRelayAssociationListener *pbVar1;
   code *pcVar2;
   bool bVar3;
-  ulong64 uVar4;
-  bdRelayRoute *pbVar5;
-  bdReference<bdCommonAddr> *pbVar6;
-  uint uVar7;
-  uint uVar8;
+  ulong64 relayID;
+  bdRelayRoute *relayRoute;
+  bdReference<bdCommonAddr> *pbVar4;
+  uint uVar5;
+  uint uVar6;
   undefined1 auStackY_188 [32];
   uint local_138 [2];
   bdCommonAddr *local_130;
@@ -1016,11 +1017,11 @@ bdRelayAssociation::handleEstablished(bdRelayAssociation *this,void *param_1,uin
   if (this->m_status == BD_RELAY_ASSOC_STATUS_WAITING_ESTABLISHED) {
     local_138[0] = 0;
     bdRelayBasePacket::bdRelayBasePacket(&local_128,BD_RELAY_PACKET_ESTABLISHED,0x10);
-    bVar3 = bdRelayBasePacket::deserialize(&local_128,param_1,param_2,local_138[0],local_138);
+    bVar3 = bdRelayBasePacket::deserialize(&local_128,data,dataLength,local_138[0],local_138);
     if (((bVar3) &&
         (bVar3 = bdRelayBasePacket::verifySeqNum(&local_128,&this->m_incomingSeqNum), bVar3)) &&
        (bVar3 = bdRelayBasePacket::verifyHmac
-                          (&local_128,param_1,param_2,local_138[0],this->m_serverToClientHmacSecret)
+                          (&local_128,data,dataLength,local_138[0],this->m_serverToClientHmacSecret)
        , bVar3)) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_INFO,"info/","client-association",
@@ -1037,25 +1038,25 @@ bdRelayAssociation::handleEstablished(bdRelayAssociation *this,void *param_1,uin
         if (this->m_type == BD_ASSOC_TYPE_BINDING) {
           (**(code **)((longlong)*pbVar1 + 0x20))(pbVar1,this);
         }
-        uVar7 = (this->m_notifyList).m_size;
-        while (uVar7 != 0) {
+        uVar5 = (this->m_notifyList).m_size;
+        while (uVar5 != 0) {
           bdAddr::bdAddr(&local_e8,&this->m_relayAddr);
-          uVar7 = (this->m_notifyList).m_size - 1;
-          bdHandleAssert(uVar7 < (this->m_notifyList).m_size,"rangeCheck(i)",
+          uVar5 = (this->m_notifyList).m_size - 1;
+          bdHandleAssert(uVar5 < (this->m_notifyList).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdReference<class bdCommonAddr> >::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
-          uVar7 = bdRelayJoinData::getRoutingID
-                            (&((this->m_notifyList).m_data[uVar7].m_ptr)->m_joinData);
-          uVar8 = (this->m_notifyList).m_size - 1;
-          bdHandleAssert(uVar8 < (this->m_notifyList).m_size,"rangeCheck(i)",
+          uVar5 = bdRelayJoinData::getRoutingID
+                            (&((this->m_notifyList).m_data[uVar5].m_ptr)->m_joinData);
+          uVar6 = (this->m_notifyList).m_size - 1;
+          bdHandleAssert(uVar6 < (this->m_notifyList).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdReference<class bdCommonAddr> >::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
-          uVar4 = bdRelayJoinData::getRelayID
-                            (&((this->m_notifyList).m_data[uVar8].m_ptr)->m_joinData);
-          pbVar5 = bdRelayRoute::bdRelayRoute(&local_f8,uVar4,uVar7);
-          bdAddr::setRelayRoute(&local_e8,pbVar5);
+          relayID = bdRelayJoinData::getRelayID
+                              (&((this->m_notifyList).m_data[uVar6].m_ptr)->m_joinData);
+          relayRoute = bdRelayRoute::bdRelayRoute(&local_f8,relayID,uVar5);
+          bdAddr::setRelayRoute(&local_e8,relayRoute);
           bdRelayRoute::getRoutingID(&local_e8.m_relayRoute);
           bdRelayRoute::getRelayID(&local_e8.m_relayRoute);
           bdLogMessage(BD_LOG_INFO,"info/","client-association",
@@ -1064,34 +1065,34 @@ bdRelayAssociation::handleEstablished(bdRelayAssociation *this,void *param_1,uin
                        "Successful connection through relay, id=[%llu] rid=[%u]");
           pbVar1 = this->m_listener;
           pcVar2 = *(code **)((longlong)*pbVar1 + 8);
-          uVar7 = (this->m_notifyList).m_size - 1;
-          bdHandleAssert(uVar7 < (this->m_notifyList).m_size,"rangeCheck(i)",
+          uVar5 = (this->m_notifyList).m_size - 1;
+          bdHandleAssert(uVar5 < (this->m_notifyList).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdReference<class bdCommonAddr> >::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
-          local_130 = (this->m_notifyList).m_data[uVar7].m_ptr;
+          local_130 = (this->m_notifyList).m_data[uVar5].m_ptr;
           if (local_130 != (bdCommonAddr *)0x0) {
             LOCK();
             *(int *)&local_130->_padding_ = (int)local_130->_padding_ + 1;
             UNLOCK();
           }
           (*pcVar2)(pbVar1,&local_130,&local_e8);
-          uVar7 = (this->m_notifyList).m_size;
-          if (uVar7 != 0) {
-            uVar7 = uVar7 - 1;
-            (this->m_notifyList).m_size = uVar7;
-            uVar8 = (this->m_notifyList).m_capacity;
-            if (uVar7 * 4 < uVar8) {
-              uVar8 = uVar8 - (uVar8 >> 1);
-              (this->m_notifyList).m_capacity = uVar8;
-              pbVar6 = (bdReference<bdCommonAddr> *)0x0;
-              if (uVar8 != 0) {
-                pbVar6 = bdMemory::reallocate((this->m_notifyList).m_data,(ulonglong)uVar8 * 8);
+          uVar5 = (this->m_notifyList).m_size;
+          if (uVar5 != 0) {
+            uVar5 = uVar5 - 1;
+            (this->m_notifyList).m_size = uVar5;
+            uVar6 = (this->m_notifyList).m_capacity;
+            if (uVar5 * 4 < uVar6) {
+              uVar6 = uVar6 - (uVar6 >> 1);
+              (this->m_notifyList).m_capacity = uVar6;
+              pbVar4 = (bdReference<bdCommonAddr> *)0x0;
+              if (uVar6 != 0) {
+                pbVar4 = bdMemory::reallocate((this->m_notifyList).m_data,(ulonglong)uVar6 * 8);
               }
-              (this->m_notifyList).m_data = pbVar6;
+              (this->m_notifyList).m_data = pbVar4;
             }
           }
-          uVar7 = (this->m_notifyList).m_size;
+          uVar5 = (this->m_notifyList).m_size;
         }
       }
       bdMemory::deallocate((this->m_notifyList).m_data);
@@ -1128,7 +1129,7 @@ bdRelayAssociation::handleEstablished(bdRelayAssociation *this,void *param_1,uin
 // 14376A1F0  handleRelayPing  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:518)
 
 void __thiscall
-bdRelayAssociation::handleRelayPing(bdRelayAssociation *this,void *param_1,uint param_2)
+bdRelayAssociation::handleRelayPing(bdRelayAssociation *this,void *data,uint dataLength)
 
 {
   bool bVar1;
@@ -1136,13 +1137,13 @@ bdRelayAssociation::handleRelayPing(bdRelayAssociation *this,void *param_1,uint 
   uint uVar3;
   bdRelayPingInitiator bVar4;
   int iVar5;
-  ulong64 uVar6;
-  ulong64 uVar7;
-  float fVar8;
+  ulong64 time2;
+  ulong64 time1;
+  float fVar6;
   uint local_res8 [2];
   undefined1 local_res20 [8];
-  uint uVar9;
-  char *pcVar10;
+  uint uVar7;
+  char *format;
   bdRelayPing local_60;
   
   bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1160,34 +1161,34 @@ bdRelayAssociation::handleRelayPing(bdRelayAssociation *this,void *param_1,uint 
   }
   local_res8[0] = 0;
   bdRelayPing::bdRelayPing(&local_60,0,RELAY,0,0);
-  bVar1 = bdRelayPing::deserialize(&local_60,param_1,param_2,local_res8[0],local_res8);
+  bVar1 = bdRelayPing::deserialize(&local_60,data,dataLength,local_res8[0],local_res8);
   if (bVar1) {
-    uVar9 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
+    uVar7 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
     uVar3 = bdRelayBasePacket::getRoutingID((bdRelayBasePacket *)&local_60);
-    if (uVar3 == uVar9) {
+    if (uVar3 == uVar7) {
       bVar1 = bdRelayBasePacket::verifySeqNum
                         ((bdRelayBasePacket *)&local_60,&this->m_incomingSeqNum);
       if ((bVar1) &&
          (bVar1 = bdRelayBasePacket::verifyHmac
-                            ((bdRelayBasePacket *)&local_60,param_1,param_2,local_res8[0],
+                            ((bdRelayBasePacket *)&local_60,data,dataLength,local_res8[0],
                              this->m_serverToClientHmacSecret), bVar1)) {
         bdGlobalStopwatch::start(&this->m_lastValidPacketTimer);
         bVar4 = bdRelayPing::getInitiator(&local_60);
         if (bVar4 != RELAY) {
-          uVar6 = bdPlatformTiming::getHiResTimeStamp();
-          uVar7 = bdRelayPing::getTime(&local_60);
-          fVar8 = bdPlatformTiming::getElapsedTime(uVar7,uVar6);
-          this->m_lastPing = fVar8;
+          time2 = bdPlatformTiming::getHiResTimeStamp();
+          time1 = bdRelayPing::getTime(&local_60);
+          fVar6 = bdPlatformTiming::getElapsedTime(time1,time2);
+          this->m_lastPing = fVar6;
           goto LAB_14376a4d1;
         }
         bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)local_res20);
-        uVar9 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+        uVar7 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
         bVar1 = bdRelayBasePacket::rewrite
-                          ((bdRelayBasePacket *)&local_60,param_1,param_2,uVar9,
+                          ((bdRelayBasePacket *)&local_60,data,dataLength,uVar7,
                            this->m_clientToServerHmacSecret);
         if (bVar1) {
           iVar5 = (**(code **)(this->m_socket->_padding_ + 0x38))
-                            (this->m_socket,&this->m_relayAddr,param_1,param_2);
+                            (this->m_socket,&this->m_relayAddr,data,dataLength);
           if (iVar5 < 1) {
             bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -1196,26 +1197,26 @@ bdRelayAssociation::handleRelayPing(bdRelayAssociation *this,void *param_1,uint 
           }
           goto LAB_14376a4d1;
         }
-        pcVar10 = "PING rewrite failed.";
-        uVar9 = 0x242;
+        format = "PING rewrite failed.";
+        uVar7 = 0x242;
       }
       else {
-        pcVar10 = "PING deserialize/decrypt failed.";
-        uVar9 = 0x224;
+        format = "PING deserialize/decrypt failed.";
+        uVar7 = 0x224;
       }
     }
     else {
-      pcVar10 = "PING routingID mismatch: dropping.";
-      uVar9 = 0x21b;
+      format = "PING routingID mismatch: dropping.";
+      uVar7 = 0x21b;
     }
   }
   else {
-    pcVar10 = "Failed to deserialize ping packet.";
-    uVar9 = 0x215;
+    format = "Failed to deserialize ping packet.";
+    uVar7 = 0x215;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
-               ,"bdRelayAssociation::handleRelayPing",uVar9,pcVar10);
+               ,"bdRelayAssociation::handleRelayPing",uVar7,format);
 LAB_14376a4d1:
   bdRelayBasePacket::~bdRelayBasePacket((bdRelayBasePacket *)&local_60);
   return;
@@ -1225,12 +1226,12 @@ LAB_14376a4d1:
 // 143768C70  handleBindUpgradeAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:588)
 
 void __thiscall
-bdRelayAssociation::handleBindUpgradeAck(bdRelayAssociation *this,void *param_1,uint param_2)
+bdRelayAssociation::handleBindUpgradeAck(bdRelayAssociation *this,void *data,uint dataLength)
 
 {
   bdRelayAssociationListener *pbVar1;
   bool bVar2;
-  ulong64 uVar3;
+  ulong64 joinID;
   uint local_res8 [2];
   bdRelayBindUpgradeAck local_40;
   
@@ -1242,15 +1243,15 @@ bdRelayAssociation::handleBindUpgradeAck(bdRelayAssociation *this,void *param_1,
   if (this->m_status == BD_RELAY_ASSOC_STATUS_WAITING_UPGRADE) {
     local_res8[0] = 0;
     bdRelayBindUpgradeAck::bdRelayBindUpgradeAck(&local_40,0,0,0);
-    bVar2 = bdRelayBindUpgradeAck::deserialize(&local_40,param_1,param_2,local_res8[0],local_res8);
+    bVar2 = bdRelayBindUpgradeAck::deserialize(&local_40,data,dataLength,local_res8[0],local_res8);
     if (((bVar2) &&
         (bVar2 = bdRelayBasePacket::verifySeqNum
                            ((bdRelayBasePacket *)&local_40,&this->m_incomingSeqNum), bVar2)) &&
        (bVar2 = bdRelayBasePacket::verifyHmac
-                          ((bdRelayBasePacket *)&local_40,param_1,param_2,local_res8[0],
+                          ((bdRelayBasePacket *)&local_40,data,dataLength,local_res8[0],
                            this->m_serverToClientHmacSecret), bVar2)) {
-      uVar3 = bdRelayBindUpgradeAck::getJoinID(&local_40);
-      bdRelayJoinData::setJoinID(&this->m_localJoinData,uVar3);
+      joinID = bdRelayBindUpgradeAck::getJoinID(&local_40);
+      bdRelayJoinData::setJoinID(&this->m_localJoinData,joinID);
       this->m_type = BD_ASSOC_TYPE_BINDING;
       this->m_status = BD_RELAY_ASSOC_STATUS_OPEN;
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1284,7 +1285,7 @@ bdRelayAssociation::handleBindUpgradeAck(bdRelayAssociation *this,void *param_1,
 // 1437692D0  handleDisconnectAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:624)
 
 void __thiscall
-bdRelayAssociation::handleDisconnectAck(bdRelayAssociation *this,void *param_1,uint param_2)
+bdRelayAssociation::handleDisconnectAck(bdRelayAssociation *this,void *data,uint dataLength)
 
 {
   bool bVar1;
@@ -1299,11 +1300,11 @@ bdRelayAssociation::handleDisconnectAck(bdRelayAssociation *this,void *param_1,u
   if (this->m_status == BD_RELAY_ASSOC_STATUS_WAITING_DISCONNECT) {
     local_res8[0] = 0;
     bdRelayBasePacket::bdRelayBasePacket(&local_30,BD_RELAY_PACKET_DISCONNECT_ACK,0x10);
-    bVar1 = bdRelayBasePacket::deserialize(&local_30,param_1,param_2,local_res8[0],local_res8);
+    bVar1 = bdRelayBasePacket::deserialize(&local_30,data,dataLength,local_res8[0],local_res8);
     if (((bVar1) &&
         (bVar1 = bdRelayBasePacket::verifySeqNum(&local_30,&this->m_incomingSeqNum), bVar1)) &&
        (bVar1 = bdRelayBasePacket::verifyHmac
-                          (&local_30,param_1,param_2,local_res8[0],this->m_serverToClientHmacSecret)
+                          (&local_30,data,dataLength,local_res8[0],this->m_serverToClientHmacSecret)
        , bVar1)) {
       this->m_status = BD_RELAY_ASSOC_STATUS_CLOSED;
       reset(this);
@@ -1328,15 +1329,15 @@ bdRelayAssociation::handleDisconnectAck(bdRelayAssociation *this,void *param_1,u
 // 143769FA0  handleMigrate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:652)
 
 void __thiscall
-bdRelayAssociation::handleMigrate(bdRelayAssociation *this,void *param_1,uint param_2)
+bdRelayAssociation::handleMigrate(bdRelayAssociation *this,void *data,uint dataLength)
 
 {
   bdRelayAssociationListener *pbVar1;
   bool bVar2;
   bdRelayAssociationStatus bVar3;
   uint local_res8 [2];
-  uint uVar4;
-  char *pcVar5;
+  uint line;
+  char *format;
   bdRelayBasePacket local_30;
   
   bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1354,12 +1355,12 @@ bdRelayAssociation::handleMigrate(bdRelayAssociation *this,void *param_1,uint pa
   }
   local_res8[0] = 0;
   bdRelayBasePacket::bdRelayBasePacket(&local_30,BD_RELAY_PACKET_MIGRATE,0x10);
-  bVar2 = bdRelayBasePacket::deserialize(&local_30,param_1,param_2,local_res8[0],local_res8);
+  bVar2 = bdRelayBasePacket::deserialize(&local_30,data,dataLength,local_res8[0],local_res8);
   if (bVar2) {
     bVar2 = bdRelayBasePacket::verifySeqNum(&local_30,&this->m_incomingSeqNum);
     if ((bVar2) &&
        (bVar2 = bdRelayBasePacket::verifyHmac
-                          (&local_30,param_1,param_2,local_res8[0],this->m_serverToClientHmacSecret)
+                          (&local_30,data,dataLength,local_res8[0],this->m_serverToClientHmacSecret)
        , bVar2)) {
       pbVar1 = this->m_listener;
       if (pbVar1 != (bdRelayAssociationListener *)0x0) {
@@ -1367,16 +1368,16 @@ bdRelayAssociation::handleMigrate(bdRelayAssociation *this,void *param_1,uint pa
       }
       goto LAB_14376a152;
     }
-    pcVar5 = "Failed to decrypt migrate packet.";
-    uVar4 = 0x2a3;
+    format = "Failed to decrypt migrate packet.";
+    line = 0x2a3;
   }
   else {
-    pcVar5 = "Failed to deserialize migrate packet.";
-    uVar4 = 0x29a;
+    format = "Failed to deserialize migrate packet.";
+    line = 0x29a;
   }
   bdLogMessage(BD_LOG_INFO,"info/","client-association",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
-               ,"bdRelayAssociation::handleMigrate",uVar4,pcVar5);
+               ,"bdRelayAssociation::handleMigrate",line,format);
 LAB_14376a152:
   bdRelayBasePacket::~bdRelayBasePacket(&local_30);
   return;
@@ -1386,7 +1387,7 @@ LAB_14376a152:
 // 143768F60  handleData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:686)
 
 int __thiscall
-bdRelayAssociation::handleData(bdRelayAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+bdRelayAssociation::handleData(bdRelayAssociation *this,bdAddr *realAddr,void *data,uint dataLength)
 
 {
   bool bVar1;
@@ -1394,7 +1395,7 @@ bdRelayAssociation::handleData(bdRelayAssociation *this,bdAddr *param_1,void *pa
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  bdRelayRoute *pbVar6;
+  bdRelayRoute *relayRoute;
   uchar *_Src;
   uint local_88 [2];
   undefined8 local_80;
@@ -1407,7 +1408,7 @@ bdRelayAssociation::handleData(bdRelayAssociation *this,bdAddr *param_1,void *pa
   if (bVar2 == BD_RELAY_STATUS_CONNECTED) {
     bdRelayData::bdRelayData(&local_68,0,0,0,(uchar *)0x0,0);
     local_88[0] = 0;
-    bVar1 = bdRelayData::deserialize(&local_68,param_2,param_3,0,local_88);
+    bVar1 = bdRelayData::deserialize(&local_68,data,dataLength,0,local_88);
     uVar3 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
     uVar4 = bdRelayData::getDestinationRoutingID(&local_68);
     if (uVar4 == uVar3) {
@@ -1415,18 +1416,18 @@ bdRelayAssociation::handleData(bdRelayAssociation *this,bdAddr *param_1,void *pa
           (bVar1 = bdRelayBasePacket::verifySeqNum
                              ((bdRelayBasePacket *)&local_68,&this->m_incomingSeqNum), bVar1)) &&
          (bVar1 = bdRelayBasePacket::verifyHmac
-                            ((bdRelayBasePacket *)&local_68,param_2,param_3,local_88[0],
+                            ((bdRelayBasePacket *)&local_68,data,dataLength,local_88[0],
                              this->m_serverToClientHmacSecret), bVar1)) {
         uVar5 = bdRelayBasePacket::getRoutingID((bdRelayBasePacket *)&local_68);
-        pbVar6 = bdRelayRoute::bdRelayRoute(&local_78,this->m_relayID,uVar5);
-        bdAddr::setRelayRoute(param_1,pbVar6);
+        relayRoute = bdRelayRoute::bdRelayRoute(&local_78,this->m_relayID,uVar5);
+        bdAddr::setRelayRoute(realAddr,relayRoute);
         uVar5 = bdRelayData::getDataSize(&local_68);
         _Src = bdRelayData::getData(&local_68);
-        memmove(param_2,_Src,(ulonglong)uVar5);
+        memmove(data,_Src,(ulonglong)uVar5);
         uVar5 = bdRelayData::getDataSize(&local_68);
         bdGlobalStopwatch::start(&this->m_lastValidPacketTimer);
         bdGlobalStopwatch::start(&this->m_lastReceivedPacketTimer);
-        bdRelayAssociationTelemetry::addReceivedData(&this->m_telemetry,param_3);
+        bdRelayAssociationTelemetry::addReceivedData(&this->m_telemetry,dataLength);
       }
       else {
         bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1460,7 +1461,7 @@ bdRelayAssociation::handleData(bdRelayAssociation *this,bdAddr *param_1,void *pa
 
 int __thiscall
 bdRelayAssociation::processPacket
-          (bdRelayAssociation *this,bdAddr *param_1,void *param_2,uint param_3)
+          (bdRelayAssociation *this,bdAddr *realAddr,void *data,uint dataLength)
 
 {
   bdRelayAssociationListener *pbVar1;
@@ -1470,18 +1471,18 @@ bdRelayAssociation::processPacket
   char *pcVar5;
   uint auStackX_20 [2];
   uint uVar6;
-  char *pcVar7;
+  char *format;
   bdRelayBasePacket bStack_60;
   
   bdMutex::lock(&this->m_mutex);
-  bdHandleAssert(param_3 != 0,"dataLength > 0",
+  bdHandleAssert(dataLength != 0,"dataLength > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                  ,"bdRelayAssociation::processPacket",0x2da,
                  "ProcessPacket should not be given a 0 length buffer.");
   iVar3 = -2;
-  switch(*(undefined1 *)param_2) {
+  switch(*(undefined1 *)data) {
   case 2:
-    handleInitAck(this,param_2,param_3);
+    handleInitAck(this,data,dataLength);
     break;
   default:
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1491,13 +1492,13 @@ bdRelayAssociation::processPacket
                  "Association [%llu:%u] got unexpected relay packet of type [%d].");
     break;
   case 4:
-    handleEstablished(this,param_2,param_3);
+    handleEstablished(this,data,dataLength);
     break;
   case 5:
-    iVar3 = handleData(this,param_1,param_2,param_3);
+    iVar3 = handleData(this,realAddr,data,dataLength);
     break;
   case 6:
-    handleRelayPing(this,param_2,param_3);
+    handleRelayPing(this,data,dataLength);
     break;
   case 7:
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1510,12 +1511,12 @@ bdRelayAssociation::processPacket
     if (bVar4 == BD_RELAY_STATUS_CONNECTED) {
       auStackX_20[0] = 0;
       bdRelayBasePacket::bdRelayBasePacket(&bStack_60,BD_RELAY_PACKET_MIGRATE,0x10);
-      bVar2 = bdRelayBasePacket::deserialize(&bStack_60,param_2,param_3,auStackX_20[0],auStackX_20);
+      bVar2 = bdRelayBasePacket::deserialize(&bStack_60,data,dataLength,auStackX_20[0],auStackX_20);
       if (bVar2) {
         bVar2 = bdRelayBasePacket::verifySeqNum(&bStack_60,&this->m_incomingSeqNum);
         if ((bVar2) &&
            (bVar2 = bdRelayBasePacket::verifyHmac
-                              (&bStack_60,param_2,param_3,auStackX_20[0],
+                              (&bStack_60,data,dataLength,auStackX_20[0],
                                this->m_serverToClientHmacSecret), bVar2)) {
           pbVar1 = this->m_listener;
           if (pbVar1 != (bdRelayAssociationListener *)0x0) {
@@ -1537,11 +1538,11 @@ bdRelayAssociation::processPacket
       bdRelayBasePacket::~bdRelayBasePacket(&bStack_60);
       break;
     }
-    pcVar7 = "Association is not connected. Ignoring migrate.";
+    format = "Association is not connected. Ignoring migrate.";
     uVar6 = 0x291;
     goto LAB_14376b141;
   case 9:
-    handleBindUpgradeAck(this,param_2,param_3);
+    handleBindUpgradeAck(this,data,dataLength);
     break;
   case 0xb:
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1553,11 +1554,11 @@ bdRelayAssociation::processPacket
     if (this->m_status == BD_RELAY_ASSOC_STATUS_WAITING_DISCONNECT) {
       auStackX_20[0] = 0;
       bdRelayBasePacket::bdRelayBasePacket(&bStack_60,BD_RELAY_PACKET_DISCONNECT_ACK,0x10);
-      bVar2 = bdRelayBasePacket::deserialize(&bStack_60,param_2,param_3,auStackX_20[0],auStackX_20);
+      bVar2 = bdRelayBasePacket::deserialize(&bStack_60,data,dataLength,auStackX_20[0],auStackX_20);
       if (((bVar2) &&
           (bVar2 = bdRelayBasePacket::verifySeqNum(&bStack_60,&this->m_incomingSeqNum), bVar2)) &&
          (bVar2 = bdRelayBasePacket::verifyHmac
-                            (&bStack_60,param_2,param_3,auStackX_20[0],
+                            (&bStack_60,data,dataLength,auStackX_20[0],
                              this->m_serverToClientHmacSecret), bVar2)) {
         this->m_status = BD_RELAY_ASSOC_STATUS_CLOSED;
         reset(this);
@@ -1571,12 +1572,12 @@ bdRelayAssociation::processPacket
       bdRelayBasePacket::~bdRelayBasePacket(&bStack_60);
       break;
     }
-    pcVar7 = "Association was not waiting for a DISCONNECTED message, ignoring.";
+    format = "Association was not waiting for a DISCONNECTED message, ignoring.";
     uVar6 = 0x276;
 LAB_14376b141:
     bdLogMessage(BD_LOG_WARNING,"warn/","client-association",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
-                 ,pcVar5,uVar6,pcVar7);
+                 ,pcVar5,uVar6,format);
   }
   bdMutex::unlock(&this->m_mutex);
   return iVar3;
@@ -1586,7 +1587,7 @@ LAB_14376b141:
 // 14376A6A0  notifyWhenComplete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:772)
 
 bool __thiscall
-bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCommonAddr> param_1)
+bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
@@ -1609,18 +1610,18 @@ bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCo
                  "Association [%llu:%u] did not add the remote to the notify list: association already OPEN."
                 );
     bdMutex::unlock(this_00);
-    if ((param_1.m_ptr)->_padding_ == 0) {
+    if ((remote.m_ptr)->_padding_ == 0) {
       return false;
     }
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 != 1) {
       return false;
     }
-    puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+    puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
   }
   else {
     if (this->m_listener != (bdRelayAssociationListener *)0x0) {
@@ -1629,7 +1630,7 @@ bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCo
       if (uVar5 != 0) {
         pbVar7 = _Dst;
         do {
-          if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ ==
+          if ((bdCommonAddr *)(remote.m_ptr)->_padding_ ==
               (this->m_notifyList).m_data[(longlong)pbVar7].m_ptr) {
             bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -1638,7 +1639,7 @@ bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCo
                         );
             bdMutex::unlock(this_00);
             bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                      ((bdReference<bdCommonAddr> *)param_1.m_ptr);
+                      ((bdReference<bdCommonAddr> *)remote.m_ptr);
             return false;
           }
           uVar6 = (int)pbVar7 + 1;
@@ -1666,12 +1667,12 @@ bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCo
       else {
         _Dst = (this->m_notifyList).m_data;
       }
-      _Dst[(this->m_notifyList).m_size].m_ptr = (bdCommonAddr *)(param_1.m_ptr)->_padding_;
+      _Dst[(this->m_notifyList).m_size].m_ptr = (bdCommonAddr *)(remote.m_ptr)->_padding_;
       puVar2 = &(this->m_notifyList).m_size;
       *puVar2 = *puVar2 + 1;
       bdMutex::unlock(this_00);
       bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                ((bdReference<bdCommonAddr> *)param_1.m_ptr);
+                ((bdReference<bdCommonAddr> *)remote.m_ptr);
       return true;
     }
     bdRelayJoinData::getRoutingID(&this->m_localJoinData);
@@ -1681,23 +1682,23 @@ bdRelayAssociation::notifyWhenComplete(bdRelayAssociation *this,bdReference<bdCo
                  "notifyWhenComplete was called but association [%llu:%u] has no registered listener."
                 );
     bdMutex::unlock(this_00);
-    if ((param_1.m_ptr)->_padding_ == 0) {
+    if ((remote.m_ptr)->_padding_ == 0) {
       return false;
     }
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 != 1) {
       return false;
     }
-    puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+    puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
   }
   if (puVar4 != (undefined8 *)0x0) {
     (**(code **)*puVar4)(puVar4,1);
   }
-  (param_1.m_ptr)->_padding_ = 0;
+  (remote.m_ptr)->_padding_ = 0;
   return false;
 }
 
@@ -1824,11 +1825,11 @@ ulong64 __thiscall bdRelayAssociation::getRelayID(bdRelayAssociation *this)
 // 14376D360  setRemoteJoinData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:859)
 
 void __thiscall
-bdRelayAssociation::setRemoteJoinData(bdRelayAssociation *this,bdRelayJoinData *param_1)
+bdRelayAssociation::setRemoteJoinData(bdRelayAssociation *this,bdRelayJoinData *joinData)
 
 {
   bdMutex::lock(&this->m_mutex);
-  bdRelayJoinData::operator=(&this->m_remoteJoinData,param_1);
+  bdRelayJoinData::operator=(&this->m_remoteJoinData,joinData);
   bdMutex::unlock(&this->m_mutex);
   return;
 }
@@ -1837,7 +1838,7 @@ bdRelayAssociation::setRemoteJoinData(bdRelayAssociation *this,bdRelayJoinData *
 // 14376A5C0  inProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:865)
 
 bool __thiscall
-bdRelayAssociation::inProgress(bdRelayAssociation *this,bdReference<bdCommonAddr> param_1)
+bdRelayAssociation::inProgress(bdRelayAssociation *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
@@ -1853,7 +1854,7 @@ bdRelayAssociation::inProgress(bdRelayAssociation *this,bdReference<bdCommonAddr
   uVar3 = (this->m_notifyList).m_size;
   if (uVar3 != 0) {
     do {
-      if ((bdCommonAddr *)(param_1.m_ptr)->_padding_ == (this->m_notifyList).m_data[uVar7].m_ptr) {
+      if ((bdCommonAddr *)(remote.m_ptr)->_padding_ == (this->m_notifyList).m_data[uVar7].m_ptr) {
         bVar5 = true;
         goto LAB_14376a61a;
       }
@@ -1864,18 +1865,18 @@ bdRelayAssociation::inProgress(bdRelayAssociation *this,bdReference<bdCommonAddr
   bVar5 = false;
 LAB_14376a61a:
   bdMutex::unlock(&this->m_mutex);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -1902,9 +1903,9 @@ void __thiscall bdRelayAssociation::sendUpgradeRequest(bdRelayAssociation *this)
   byte bVar1;
   bdRelayAssociationListener *pbVar2;
   bool bVar3;
-  uint uVar4;
-  uint uVar5;
-  int iVar6;
+  uint routingID;
+  uint counter;
+  int iVar4;
   undefined1 auStackY_5d8 [32];
   uint local_578;
   undefined1 local_574 [4];
@@ -1926,16 +1927,16 @@ void __thiscall bdRelayAssociation::sendUpgradeRequest(bdRelayAssociation *this)
                  "Sending UPGRADE message to relay for association [%llu:%u] (%u/%u).");
     local_578 = 0;
     bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)local_574);
-    uVar4 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-    uVar5 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
-    bdRelayBindUpgrade::bdRelayBindUpgrade(&local_568,&this->m_relayToken,uVar5,uVar4);
+    routingID = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
+    counter = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+    bdRelayBindUpgrade::bdRelayBindUpgrade(&local_568,&this->m_relayToken,counter,routingID);
     bVar3 = bdRelayBindUpgrade::serialize
                       (&local_568,local_538,0x508,local_578,&local_578,
                        this->m_clientToServerHmacSecret);
     if (bVar3) {
-      iVar6 = (**(code **)(this->m_socket->_padding_ + 0x38))
+      iVar4 = (**(code **)(this->m_socket->_padding_ + 0x38))
                         (this->m_socket,&this->m_relayAddr,local_538,local_578);
-      if (iVar6 < 1) {
+      if (iVar4 < 1) {
         bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                      ,"bdRelayAssociation::sendUpgradeRequest",0x382,
@@ -2119,10 +2120,10 @@ void __thiscall bdRelayAssociation::sendVerify(bdRelayAssociation *this)
 {
   byte bVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
-  uchar *puVar6;
+  uint routingID;
+  uint counter;
+  int iVar3;
+  uchar *verification;
   undefined1 auStackY_5d8 [32];
   uint local_578;
   undefined1 local_574 [4];
@@ -2144,17 +2145,17 @@ void __thiscall bdRelayAssociation::sendVerify(bdRelayAssociation *this)
                  "Sending VERIFY message to relay for association [%llu:%u] (%u/%u).");
     local_578 = 0;
     bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)local_574);
-    puVar6 = bdRelayJoinData::getVerification(&this->m_localJoinData);
-    uVar3 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-    uVar4 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
-    bdRelayVerify::bdRelayVerify(&local_568,uVar4,uVar3,puVar6);
+    verification = bdRelayJoinData::getVerification(&this->m_localJoinData);
+    routingID = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
+    counter = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+    bdRelayVerify::bdRelayVerify(&local_568,counter,routingID,verification);
     bVar2 = bdRelayVerify::serialize
                       (&local_568,local_538,0x508,local_578,&local_578,
                        this->m_clientToServerHmacSecret);
     if (bVar2) {
-      iVar5 = (**(code **)(this->m_socket->_padding_ + 0x38))
+      iVar3 = (**(code **)(this->m_socket->_padding_ + 0x38))
                         (this->m_socket,&this->m_relayAddr,local_538,local_578);
-      if (iVar5 < 1) {
+      if (iVar3 < 1) {
         bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                      ,"bdRelayAssociation::sendVerify",0x400,
@@ -2196,10 +2197,10 @@ void __thiscall bdRelayAssociation::sendKeepAlive(bdRelayAssociation *this)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
-  ulong64 uVar5;
+  uint routingID;
+  uint counter;
+  int iVar2;
+  ulong64 time;
   undefined1 auStackY_5b8 [32];
   uint local_568;
   undefined1 local_564 [4];
@@ -2212,17 +2213,17 @@ void __thiscall bdRelayAssociation::sendKeepAlive(bdRelayAssociation *this)
   local_18 = __security_cookie ^ (ulonglong)auStackY_5b8;
   local_568 = 0;
   bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)local_564);
-  uVar2 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-  uVar3 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
-  uVar5 = bdPlatformTiming::getHiResTimeStamp();
-  bdRelayPing::bdRelayPing(&local_558,uVar5,CLIENT,uVar3,uVar2);
+  routingID = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
+  counter = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+  time = bdPlatformTiming::getHiResTimeStamp();
+  bdRelayPing::bdRelayPing(&local_558,time,CLIENT,counter,routingID);
   bVar1 = bdRelayPing::serialize
                     (&local_558,local_528,0x508,local_568,&local_568,
                      this->m_clientToServerHmacSecret);
   if (bVar1) {
-    iVar4 = (**(code **)(this->m_socket->_padding_ + 0x38))
+    iVar2 = (**(code **)(this->m_socket->_padding_ + 0x38))
                       (this->m_socket,&this->m_relayAddr,local_528,local_568);
-    if (iVar4 < 1) {
+    if (iVar2 < 1) {
       bdRelayJoinData::getRoutingID(&this->m_localJoinData);
       bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
@@ -2254,9 +2255,9 @@ void __thiscall bdRelayAssociation::sendDisconnectRequest(bdRelayAssociation *th
 {
   byte bVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
+  uint routingID;
+  uint counter;
+  int iVar3;
   undefined1 auStackY_5c8 [32];
   uint local_568;
   undefined1 local_564 [4];
@@ -2278,17 +2279,17 @@ void __thiscall bdRelayAssociation::sendDisconnectRequest(bdRelayAssociation *th
                  "Sending DISCONNECT_REQUEST message to relay for association [%llu:%u] (%u/%u).");
     local_568 = 0;
     bdSequenceNumber::operator++(&this->m_clientSeqNum,(int)local_564);
-    uVar3 = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
-    uVar4 = bdSequenceNumber::getValue(&this->m_clientSeqNum);
+    routingID = bdRelayJoinData::getRoutingID(&this->m_localJoinData);
+    counter = bdSequenceNumber::getValue(&this->m_clientSeqNum);
     bdRelayBasePacket::bdRelayBasePacket
-              (&local_558,BD_RELAY_PACKET_DISCONNECT_REQUEST,uVar4,uVar3,0x10);
+              (&local_558,BD_RELAY_PACKET_DISCONNECT_REQUEST,counter,routingID,0x10);
     bVar2 = bdRelayBasePacket::serialize
                       (&local_558,local_538,0x508,local_568,&local_568,
                        this->m_clientToServerHmacSecret);
     if (bVar2) {
-      iVar5 = (**(code **)(this->m_socket->_padding_ + 0x38))
+      iVar3 = (**(code **)(this->m_socket->_padding_ + 0x38))
                         (this->m_socket,&this->m_relayAddr,local_538,local_568);
-      if (iVar5 < 1) {
+      if (iVar3 < 1) {
         bdLogMessage(BD_LOG_ERROR,"err/","client-association",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdrelayassociation.cpp"
                      ,"bdRelayAssociation::sendDisconnectRequest",0x443,
@@ -2341,11 +2342,11 @@ float __thiscall bdRelayAssociation::getLastPing(bdRelayAssociation *this)
 // 14376D2F0  setListener  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.cpp:1122)
 
 void __thiscall
-bdRelayAssociation::setListener(bdRelayAssociation *this,bdRelayAssociationListener *param_1)
+bdRelayAssociation::setListener(bdRelayAssociation *this,bdRelayAssociationListener *listener)
 
 {
   bdMutex::lock(&this->m_mutex);
-  this->m_listener = param_1;
+  this->m_listener = listener;
   bdMutex::unlock(&this->m_mutex);
   return;
 }

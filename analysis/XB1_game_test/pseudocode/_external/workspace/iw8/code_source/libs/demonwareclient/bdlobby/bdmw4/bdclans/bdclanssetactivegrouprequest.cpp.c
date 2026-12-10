@@ -4,7 +4,7 @@
 
 bdClansSetActiveGroupRequest * __thiscall
 bdClansSetActiveGroupRequest::bdClansSetActiveGroupRequest
-          (bdClansSetActiveGroupRequest *this,bdClansGroupIdentifier *param_1)
+          (bdClansSetActiveGroupRequest *this,bdClansGroupIdentifier *group)
 
 {
   bdClansGroupIdentifier *this_00;
@@ -23,17 +23,16 @@ bdClansSetActiveGroupRequest::bdClansSetActiveGroupRequest
   *(undefined1 **)&(this->m_group).field_0x8 = &bdClansGroupIdentifier::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_group).field_0x30,
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)group);
   *(undefined ***)this_00 = &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)) =
        &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   return this;
 }
 
@@ -61,18 +60,17 @@ bdClansSetActiveGroupRequest::~bdClansSetActiveGroupRequest(bdClansSetActiveGrou
 
 void __thiscall
 bdClansSetActiveGroupRequest::setGroup
-          (bdClansSetActiveGroupRequest *this,bdClansGroupIdentifier *param_1)
+          (bdClansSetActiveGroupRequest *this,bdClansGroupIdentifier *group)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_group).field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   return;
 }
 
@@ -81,13 +79,13 @@ bdClansSetActiveGroupRequest::setGroup
 
 bool __thiscall
 bdClansSetActiveGroupRequest::serialize
-          (bdClansSetActiveGroupRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansSetActiveGroupRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_group);
+                    (serializer,1,(bdStructBufferSerializable *)&this->m_group);
   return bVar1;
 }
 
@@ -96,7 +94,7 @@ bdClansSetActiveGroupRequest::serialize
 
 bool __thiscall
 bdClansSetActiveGroupRequest::deserialize
-          (bdClansSetActiveGroupRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansSetActiveGroupRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

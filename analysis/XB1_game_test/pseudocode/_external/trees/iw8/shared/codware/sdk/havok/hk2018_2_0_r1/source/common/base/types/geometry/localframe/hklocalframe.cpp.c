@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkLocalFrame::getTransformToRoot(hkLocalFrame *this,hkTransformf *param_1)
+void __thiscall hkLocalFrame::getTransformToRoot(hkLocalFrame *this,hkTransformf *transform)
 
 {
   longlong lVar1;
@@ -18,13 +18,13 @@ void __thiscall hkLocalFrame::getTransformToRoot(hkLocalFrame *this,hkTransformf
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
   lVar1 = (**(code **)(*(longlong *)this + 0x40))();
   if (lVar1 == 0) {
-    (**(code **)(*(longlong *)this + 0x18))(this,param_1);
+    (**(code **)(*(longlong *)this + 0x18))(this,transform);
   }
   else {
     this_00 = (hkLocalFrame *)(**(code **)(*(longlong *)this + 0x40))();
     getTransformToRoot(this_00,&local_58);
     (**(code **)(*(longlong *)this + 0x18))(this,&local_98);
-    hkTransformf::setMul(param_1,&local_58,&local_98);
+    hkTransformf::setMul(transform,&local_58,&local_98);
   }
   return;
 }
@@ -35,7 +35,7 @@ void __thiscall hkLocalFrame::getTransformToRoot(hkLocalFrame *this,hkTransformf
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkLocalFrame::getPositionInRoot(hkLocalFrame *this,hkVector4f *param_1)
+void __thiscall hkLocalFrame::getPositionInRoot(hkLocalFrame *this,hkVector4f *position)
 
 {
   longlong *plVar1;
@@ -48,7 +48,7 @@ void __thiscall hkLocalFrame::getPositionInRoot(hkLocalFrame *this,hkVector4f *p
   for (plVar1 = (longlong *)(**(code **)(*(longlong *)this + 0x40))(this); plVar1 != (longlong *)0x0
       ; plVar1 = (longlong *)(**(code **)(*plVar1 + 0x40))(plVar1)) {
     (**(code **)(*plVar1 + 0x18))(plVar1,&local_58);
-    hkVector4f::setTransformedPos(param_1,&local_58,param_1);
+    hkVector4f::setTransformedPos(position,&local_58,position);
   }
   return;
 }
@@ -59,7 +59,7 @@ void __thiscall hkLocalFrame::getPositionInRoot(hkLocalFrame *this,hkVector4f *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkLocalFrame::getLocalPosition(hkLocalFrame *this,hkVector4f *param_1)
+void __thiscall hkLocalFrame::getLocalPosition(hkLocalFrame *this,hkVector4f *position)
 
 {
   undefined1 auStack_78 [32];
@@ -70,8 +70,8 @@ void __thiscall hkLocalFrame::getLocalPosition(hkLocalFrame *this,hkVector4f *pa
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   (**(code **)(*(longlong *)this + 0x18))(this,local_58);
-  (param_1->m_quad).m128_u64[0] = local_28;
-  (param_1->m_quad).m128_u64[1] = uStack_20;
+  (position->m_quad).m128_u64[0] = local_28;
+  (position->m_quad).m128_u64[1] = uStack_20;
   return;
 }
 
@@ -80,7 +80,7 @@ void __thiscall hkLocalFrame::getLocalPosition(hkLocalFrame *this,hkVector4f *pa
 
 void __thiscall
 hkLocalFrame::getDescendants
-          (hkLocalFrame *this,hkArrayBase<hkLocalFrame_const_*> *param_1,hkMemoryAllocator *param_2)
+          (hkLocalFrame *this,hkArrayBase<hkLocalFrame_const_*> *descendants,hkMemoryAllocator *a)
 
 {
   int iVar1;
@@ -96,14 +96,14 @@ hkLocalFrame::getDescendants
       do {
         phVar2 = (hkLocalFrame *)(**(code **)(*(longlong *)this + 0x58))(this,iVar4);
         if (phVar2 != (hkLocalFrame *)0x0) {
-          uVar3 = param_1->m_size;
-          if (uVar3 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-            hkArrayUtil::_reserveMore(param_2,param_1,8);
-            uVar3 = param_1->m_size;
+          uVar3 = descendants->m_size;
+          if (uVar3 == (descendants->m_capacityAndFlags & 0x3fffffffU)) {
+            hkArrayUtil::_reserveMore(a,descendants,8);
+            uVar3 = descendants->m_size;
           }
-          param_1->m_data[(int)uVar3] = phVar2;
-          param_1->m_size = param_1->m_size + 1;
-          (**(code **)(*(longlong *)phVar2 + 0x70))(phVar2,param_1,param_2);
+          descendants->m_data[(int)uVar3] = phVar2;
+          descendants->m_size = descendants->m_size + 1;
+          (**(code **)(*(longlong *)phVar2 + 0x70))(phVar2,descendants,a);
         }
         iVar4 = iVar4 + 1;
         iVar1 = (**(code **)(*(longlong *)this + 0x50))(this);
@@ -154,27 +154,27 @@ void __thiscall hkSimpleLocalFrame::~hkSimpleLocalFrame(hkSimpleLocalFrame *this
 // 142B83380  getLocalTransform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/localframe/hklocalframe.cpp:98)
 
 void __thiscall
-hkSimpleLocalFrame::getLocalTransform(hkSimpleLocalFrame *this,hkTransformf *param_1)
+hkSimpleLocalFrame::getLocalTransform(hkSimpleLocalFrame *this,hkTransformf *transform)
 
 {
   undefined8 uVar1;
   ulong64 uVar2;
   
   uVar1 = *(undefined8 *)&(this->m_transform).m_rotation.field_0x8;
-  *(undefined8 *)&param_1->m_rotation = *(undefined8 *)&(this->m_transform).m_rotation;
-  *(undefined8 *)&(param_1->m_rotation).field_0x8 = uVar1;
+  *(undefined8 *)&transform->m_rotation = *(undefined8 *)&(this->m_transform).m_rotation;
+  *(undefined8 *)&(transform->m_rotation).field_0x8 = uVar1;
   uVar1 = *(undefined8 *)&(this->m_transform).m_rotation.field_0x18;
-  *(undefined8 *)&(param_1->m_rotation).field_0x10 =
+  *(undefined8 *)&(transform->m_rotation).field_0x10 =
        *(undefined8 *)&(this->m_transform).m_rotation.field_0x10;
-  *(undefined8 *)&(param_1->m_rotation).field_0x18 = uVar1;
+  *(undefined8 *)&(transform->m_rotation).field_0x18 = uVar1;
   uVar1 = *(undefined8 *)&(this->m_transform).m_rotation.field_0x28;
-  *(undefined8 *)&(param_1->m_rotation).field_0x20 =
+  *(undefined8 *)&(transform->m_rotation).field_0x20 =
        *(undefined8 *)&(this->m_transform).m_rotation.field_0x20;
-  *(undefined8 *)&(param_1->m_rotation).field_0x28 = uVar1;
+  *(undefined8 *)&(transform->m_rotation).field_0x28 = uVar1;
   uVar2 = (this->m_transform).m_translation.m_quad.m128_u64[1];
-  (param_1->m_translation).m_quad.m128_u64[0] = (this->m_transform).m_translation.m_quad.m128_u64[0]
-  ;
-  (param_1->m_translation).m_quad.m128_u64[1] = uVar2;
+  (transform->m_translation).m_quad.m128_u64[0] =
+       (this->m_transform).m_translation.m_quad.m128_u64[0];
+  (transform->m_translation).m_quad.m128_u64[1] = uVar2;
   return;
 }
 
@@ -182,26 +182,26 @@ hkSimpleLocalFrame::getLocalTransform(hkSimpleLocalFrame *this,hkTransformf *par
 // 142B836C0  setLocalTransform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/localframe/hklocalframe.cpp:103)
 
 void __thiscall
-hkSimpleLocalFrame::setLocalTransform(hkSimpleLocalFrame *this,hkTransformf *param_1)
+hkSimpleLocalFrame::setLocalTransform(hkSimpleLocalFrame *this,hkTransformf *transform)
 
 {
   undefined8 uVar1;
   ulong64 uVar2;
   
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x8;
-  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&param_1->m_rotation;
+  uVar1 = *(undefined8 *)&(transform->m_rotation).field_0x8;
+  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&transform->m_rotation;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(transform->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x10 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x10;
+       *(undefined8 *)&(transform->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(transform->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x20 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x20;
+       *(undefined8 *)&(transform->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_1->m_translation).m_quad.m128_u64[1];
-  (this->m_transform).m_translation.m_quad.m128_u64[0] = (param_1->m_translation).m_quad.m128_u64[0]
-  ;
+  uVar2 = (transform->m_translation).m_quad.m128_u64[1];
+  (this->m_transform).m_translation.m_quad.m128_u64[0] =
+       (transform->m_translation).m_quad.m128_u64[0];
   (this->m_transform).m_translation.m_quad.m128_u64[1] = uVar2;
   return;
 }
@@ -209,14 +209,14 @@ hkSimpleLocalFrame::setLocalTransform(hkSimpleLocalFrame *this,hkTransformf *par
 
 // 142B83370  getLocalPosition  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/localframe/hklocalframe.cpp:108)
 
-void __thiscall hkSimpleLocalFrame::getLocalPosition(hkSimpleLocalFrame *this,hkVector4f *param_1)
+void __thiscall hkSimpleLocalFrame::getLocalPosition(hkSimpleLocalFrame *this,hkVector4f *position)
 
 {
   ulong64 uVar1;
   
   uVar1 = (this->m_transform).m_translation.m_quad.m128_u64[1];
-  (param_1->m_quad).m128_u64[0] = (this->m_transform).m_translation.m_quad.m128_u64[0];
-  (param_1->m_quad).m128_u64[1] = uVar1;
+  (position->m_quad).m128_u64[0] = (this->m_transform).m_translation.m_quad.m128_u64[0];
+  (position->m_quad).m128_u64[1] = uVar1;
   return;
 }
 
@@ -229,8 +229,8 @@ void __thiscall hkSimpleLocalFrame::getLocalPosition(hkSimpleLocalFrame *this,hk
 
 void __thiscall
 hkSimpleLocalFrame::getNearbyFrames
-          (hkSimpleLocalFrame *this,hkVector4f *param_1,float param_2,hkLocalFrameCollector *param_3
-          )
+          (hkSimpleLocalFrame *this,hkVector4f *target,float maxDistance,
+          hkLocalFrameCollector *collector)
 
 {
   longlong *plVar1;
@@ -249,9 +249,9 @@ hkSimpleLocalFrame::getNearbyFrames
   ulonglong local_58;
   
   auVar10._4_60_ = in_register_00001284;
-  auVar10._0_4_ = param_2;
+  auVar10._0_4_ = maxDistance;
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  auVar5 = vsubps_avx((undefined1  [16])param_1->m_quad,
+  auVar5 = vsubps_avx((undefined1  [16])target->m_quad,
                       (undefined1  [16])(this->m_transform).m_translation.m_quad);
   auVar10 = ZEXT1664(auVar10._0_16_);
   auVar2 = vdpps_avx(auVar5,auVar5,0x7f);
@@ -265,20 +265,20 @@ hkSimpleLocalFrame::getNearbyFrames
   auVar8._12_4_ = auVar2._12_4_ * auVar4._12_4_ * auVar4._12_4_;
   auVar4 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar8);
   fVar9 = (float)(~auVar5._0_4_ & (uint)(auVar4._0_4_ * fVar9 * (float)0x3f000000 * auVar2._0_4_));
-  if (fVar9 <= param_2) {
-    (**(code **)(*(longlong *)param_3 + 0x18))
-              (param_3,this,
+  if (fVar9 <= maxDistance) {
+    (**(code **)(*(longlong *)collector + 0x18))
+              (collector,this,
                CONCAT44(~auVar5._4_4_ &
                         (uint)(auVar4._4_4_ * fVar3 * (float)0x3f000000 * auVar2._4_4_),fVar9));
   }
   if (0 < *(int *)&(this->m_children).field_0x8) {
-    hkVector4f::setTransformedInversePos(&local_68,&this->m_transform,param_1);
+    hkVector4f::setTransformedInversePos(&local_68,&this->m_transform,target);
     iVar6 = 0;
     if (0 < *(int *)&(this->m_children).field_0x8) {
       lVar7 = 0;
       do {
         plVar1 = *(longlong **)(lVar7 + *(longlong *)&this->m_children);
-        (**(code **)(*plVar1 + 0x30))(plVar1,&local_68,auVar10._0_8_,param_3);
+        (**(code **)(*plVar1 + 0x30))(plVar1,&local_68,auVar10._0_8_,collector);
         iVar6 = iVar6 + 1;
         lVar7 = lVar7 + 8;
       } while (iVar6 < *(int *)&(this->m_children).field_0x8);
@@ -290,16 +290,16 @@ hkSimpleLocalFrame::getNearbyFrames
 
 // 142B83670  setGroup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/localframe/hklocalframe.cpp:139)
 
-void __thiscall hkSimpleLocalFrame::setGroup(hkSimpleLocalFrame *this,hkLocalFrameGroup *param_1)
+void __thiscall hkSimpleLocalFrame::setGroup(hkSimpleLocalFrame *this,hkLocalFrameGroup *group)
 
 {
-  if (param_1 != (hkLocalFrameGroup *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (group != (hkLocalFrameGroup *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)group);
   }
   if (this->m_group != (hkLocalFrameGroup *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_group);
   }
-  this->m_group = param_1;
+  this->m_group = group;
   return;
 }
 
@@ -315,9 +315,9 @@ int __thiscall hkSimpleLocalFrame::getNumChildFrames(hkSimpleLocalFrame *this)
 
 // 142B83220  getChildFrame  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/localframe/hklocalframe.cpp:161)
 
-hkLocalFrame * __thiscall hkSimpleLocalFrame::getChildFrame(hkSimpleLocalFrame *this,int param_1)
+hkLocalFrame * __thiscall hkSimpleLocalFrame::getChildFrame(hkSimpleLocalFrame *this,int i)
 
 {
-  return *(hkLocalFrame **)(*(longlong *)&this->m_children + (longlong)param_1 * 8);
+  return *(hkLocalFrame **)(*(longlong *)&this->m_children + (longlong)i * 8);
 }
 

@@ -5,8 +5,7 @@
 // ptradd PTRSUB 14791ed70 24 1
 // ptradd PTRSUB 14791ed70 24 1
 
-void __thiscall
-ComDevhostBuffer::Reserve(ComDevhostBuffer *this,int param_1,uint param_2,uchar *param_3)
+void __thiscall ComDevhostBuffer::Reserve(ComDevhostBuffer *this,int ch,uint amt,uchar *buffer)
 
 {
   Channel *pCVar1;
@@ -19,8 +18,8 @@ ComDevhostBuffer::Reserve(ComDevhostBuffer *this,int param_1,uint param_2,uchar 
   Pointer local_res10;
   Pointer local_res18;
   
-  if (param_2 != 0) {
-    pCVar1 = this->m_channels + param_1;
+  if (amt != 0) {
+    pCVar1 = this->m_channels + ch;
     do {
       uVar3 = (pCVar1->m_head).nodeIdx;
       if (uVar3 == 0xffff) {
@@ -73,21 +72,20 @@ LAB_14097b231:
           (pCVar1->m_head).byteIdx = 0;
         }
         else {
-          if (param_2 < uVar7) {
-            uVar7 = param_2 & 0xffff;
+          if (amt < uVar7) {
+            uVar7 = amt & 0xffff;
           }
           sVar6 = (short)uVar7;
-          if (param_3 != (uchar *)0x0) {
-            memcpy(this->m_buffers[(pCVar1->m_tail).nodeIdx].m_data + sVar5,param_3,(longlong)sVar6)
-            ;
+          if (buffer != (uchar *)0x0) {
+            memcpy(this->m_buffers[(pCVar1->m_tail).nodeIdx].m_data + sVar5,buffer,(longlong)sVar6);
             sVar5 = (pCVar1->m_tail).byteIdx;
-            param_3 = param_3 + sVar6;
+            buffer = buffer + sVar6;
           }
           (pCVar1->m_tail).byteIdx = sVar5 + sVar6;
-          param_2 = param_2 - (int)sVar6;
+          amt = amt - (int)sVar6;
         }
       }
-    } while (param_2 != 0);
+    } while (amt != 0);
   }
   return;
 }
@@ -95,7 +93,7 @@ LAB_14097b231:
 
 // 14097A370  operator_delete  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vcruntime_new.h:191)
 
-void __cdecl operator_delete(void *param_1,void *param_2)
+void __cdecl operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -106,8 +104,7 @@ void __cdecl operator_delete(void *param_1,void *param_2)
 // global g_devhost 14791ed70 HighGlobal ComDevhostHarness * (8)
 // ptradd PTRSUB 14791ed70 16 1
 
-void __thiscall
-ComDevhostBuffer::Consume(ComDevhostBuffer *this,int param_1,uint param_2,uchar *param_3)
+void __thiscall ComDevhostBuffer::Consume(ComDevhostBuffer *this,int ch,uint amt,uchar *buffer)
 
 {
   Channel *pCVar1;
@@ -119,8 +116,8 @@ ComDevhostBuffer::Consume(ComDevhostBuffer *this,int param_1,uint param_2,uchar 
   short sVar7;
   uint uVar8;
   
-  if (param_2 != 0) {
-    pCVar1 = this->m_channels + param_1;
+  if (amt != 0) {
+    pCVar1 = this->m_channels + ch;
     do {
       sVar6 = (pCVar1->m_head).byteIdx;
       uVar8 = 0x3fc - (int)sVar6;
@@ -143,19 +140,19 @@ ComDevhostBuffer::Consume(ComDevhostBuffer *this,int param_1,uint param_2,uchar 
         }
       }
       else {
-        if (param_2 < uVar8) {
-          uVar8 = param_2 & 0xffff;
+        if (amt < uVar8) {
+          uVar8 = amt & 0xffff;
         }
         sVar7 = (short)uVar8;
-        if (param_3 != (uchar *)0x0) {
-          memcpy(param_3,this->m_buffers[(pCVar1->m_head).nodeIdx].m_data + sVar6,(longlong)sVar7);
+        if (buffer != (uchar *)0x0) {
+          memcpy(buffer,this->m_buffers[(pCVar1->m_head).nodeIdx].m_data + sVar6,(longlong)sVar7);
           sVar6 = (pCVar1->m_head).byteIdx;
-          param_3 = param_3 + sVar7;
+          buffer = buffer + sVar7;
         }
         (pCVar1->m_head).byteIdx = sVar6 + sVar7;
-        param_2 = param_2 - (int)sVar7;
+        amt = amt - (int)sVar7;
       }
-    } while (param_2 != 0);
+    } while (amt != 0);
   }
   return;
 }
@@ -166,7 +163,7 @@ ComDevhostBuffer::Consume(ComDevhostBuffer *this,int param_1,uint param_2,uchar 
 // global g_devhost 14791ed70 HighGlobal ComDevhostHarness * (8)
 // ptradd PTRSUB 14791ed70 16 1
 
-void __cdecl Com_DevHost_Buffer_Init(uchar *param_1,int param_2,int param_3)
+void __cdecl Com_DevHost_Buffer_Init(uchar *buffer,int space,int read_channel_number)
 
 {
   longlong lVar1;
@@ -179,37 +176,37 @@ void __cdecl Com_DevHost_Buffer_Init(uchar *param_1,int param_2,int param_3)
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
     g_devhost.m_bufferSys = (ComDevhostBuffer *)0x0;
     return;
   }
-  *(uchar **)(param_1 + 8) = param_1 + 0x18;
-  sVar5 = (short)param_3 + 1;
-  *(short *)(param_1 + 0x10) = sVar5;
-  *(short *)(param_1 + 0x12) = (short)param_3;
-  *(uchar **)param_1 = param_1 + 0x18 + (longlong)sVar5 * 0x18;
-  uVar4 = (param_2 + sVar5 * -0x18) - 0x18U >> 10;
+  *(uchar **)(buffer + 8) = buffer + 0x18;
+  sVar5 = (short)read_channel_number + 1;
+  *(short *)(buffer + 0x10) = sVar5;
+  *(short *)(buffer + 0x12) = (short)read_channel_number;
+  *(uchar **)buffer = buffer + 0x18 + (longlong)sVar5 * 0x18;
+  uVar4 = (space + sVar5 * -0x18) - 0x18U >> 10;
   if (sVar5 * 2 < (int)(uVar4 & 0xffff)) {
     uVar6 = 0;
     uVar9 = uVar6;
     uVar8 = uVar6;
-    if (0 < *(short *)(param_1 + 0x10)) {
+    if (0 < *(short *)(buffer + 0x10)) {
       do {
         lVar2 = (longlong)(int)uVar8;
-        lVar1 = *(longlong *)(param_1 + 8);
+        lVar1 = *(longlong *)(buffer + 8);
         *(undefined8 *)(lVar1 + lVar2 * 0x18) = 0;
         *(undefined8 *)(lVar1 + 8 + lVar2 * 0x18) = 0;
         *(undefined8 *)(lVar1 + 0x10 + lVar2 * 0x18) = 0;
-        *(undefined2 *)(*(longlong *)(param_1 + 8) + 6 + uVar9) = 0xffff;
-        *(undefined2 *)(*(longlong *)(param_1 + 8) + 2 + uVar9) = 0xffff;
+        *(undefined2 *)(*(longlong *)(buffer + 8) + 6 + uVar9) = 0xffff;
+        *(undefined2 *)(*(longlong *)(buffer + 8) + 2 + uVar9) = 0xffff;
         uVar7 = (int)uVar8 + 1;
         uVar9 = uVar9 + 0x18;
         uVar8 = (ulonglong)uVar7;
-      } while ((int)uVar7 < (int)*(short *)(param_1 + 0x10));
+      } while ((int)uVar7 < (int)*(short *)(buffer + 0x10));
     }
     LOCK();
-    param_1[0x14] = '\0';
-    param_1[0x15] = '\0';
+    buffer[0x14] = '\0';
+    buffer[0x15] = '\0';
     UNLOCK();
     if ((short)uVar4 != 0) {
       sVar5 = 1;
@@ -219,14 +216,14 @@ void __cdecl Com_DevHost_Buffer_Init(uchar *param_1,int param_2,int param_3)
         if (sVar5 == (short)uVar4) {
           sVar3 = -1;
         }
-        *(short *)(uVar6 + *(longlong *)param_1) = sVar3;
+        *(short *)(uVar6 + *(longlong *)buffer) = sVar3;
         sVar5 = sVar5 + 1;
         uVar6 = uVar6 + 0x400;
         uVar9 = uVar9 - 1;
       } while (uVar9 != 0);
     }
     (*(g_devhost.m_harness)->SignalEvent)(1);
-    g_devhost.m_bufferSys = (ComDevhostBuffer *)param_1;
+    g_devhost.m_bufferSys = (ComDevhostBuffer *)buffer;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -239,7 +236,7 @@ void __cdecl Com_DevHost_Buffer_Init(uchar *param_1,int param_2,int param_3)
 // global g_devhost 14791eda0 HighGlobal ComDevhostBuffer * (8)
 // ptradd PTRSUB 14791eda0 8 1
 
-int __cdecl Com_DevHost_Buffer_Read(int param_1,uchar *param_2,int param_3)
+int __cdecl Com_DevHost_Buffer_Read(int chan,uchar *data,int len)
 
 {
   Channel *pCVar1;
@@ -248,15 +245,15 @@ int __cdecl Com_DevHost_Buffer_Read(int param_1,uchar *param_2,int param_3)
   
   this = g_devhost.m_bufferSys;
   pCVar1 = (g_devhost.m_bufferSys)->m_channels;
-  uVar2 = pCVar1[param_1].m_inCnt - pCVar1[param_1].m_outCnt;
-  if ((int)uVar2 < param_3) {
-    param_3 = uVar2;
+  uVar2 = pCVar1[chan].m_inCnt - pCVar1[chan].m_outCnt;
+  if ((int)uVar2 < len) {
+    len = uVar2;
   }
-  if (0 < param_3) {
-    pCVar1[param_1].m_outCnt = pCVar1[param_1].m_outCnt + param_3;
-    ComDevhostBuffer::Consume(this,param_1,param_3,param_2);
+  if (0 < len) {
+    pCVar1[chan].m_outCnt = pCVar1[chan].m_outCnt + len;
+    ComDevhostBuffer::Consume(this,chan,len,data);
   }
-  return param_3;
+  return len;
 }
 
 
@@ -361,57 +358,56 @@ int __cdecl Com_DevHost_Buffer_Flush(void)
 // ptradd PTRSUB 14791eda0 20 1
 // ptradd PTRSUB 14791ed70 16 1
 
-int __cdecl Com_DevHost_Buffer_Write(uchar *param_1,int param_2)
+int __cdecl Com_DevHost_Buffer_Write(uchar *data,int len)
 
 {
   uint *puVar1;
   short sVar2;
   ComDevhostBuffer *pCVar3;
   int iVar4;
-  uint uVar5;
-  int iVar6;
+  uint amt;
+  int iVar5;
   
-  iVar6 = 0;
-  if (0 < param_2) {
+  iVar5 = 0;
+  if (0 < len) {
     (*(g_devhost.m_harness)->WaitEvent)(1);
     sVar2 = (g_devhost.m_bufferSys)->m_sendChannel;
     do {
       if (((0x7f7 < (int)((g_devhost.m_bufferSys)->m_channels[sVar2].m_inCnt -
                          (g_devhost.m_bufferSys)->m_channels[sVar2].m_outCnt)) ||
           ((g_devhost.m_bufferSys)->m_freeList == (atomic<unsigned_short>)0xffff)) &&
-         (DevHost_Buffer_FlushInternal(), 0x7f8 < param_2)) {
-        iVar4 = (*(g_devhost.m_harness)->SocketSend)(g_devhost.m_clientSocket,param_1,param_2);
+         (DevHost_Buffer_FlushInternal(), 0x7f8 < len)) {
+        iVar4 = (*(g_devhost.m_harness)->SocketSend)(g_devhost.m_clientSocket,data,len);
         if (iVar4 < 0) {
           return -1;
         }
-        iVar6 = iVar6 + iVar4;
-        param_1 = param_1 + iVar4;
-        param_2 = param_2 - iVar4;
+        iVar5 = iVar5 + iVar4;
+        data = data + iVar4;
+        len = len - iVar4;
       }
       pCVar3 = g_devhost.m_bufferSys;
-      if (param_2 < 1) break;
+      if (len < 1) break;
       if (((g_devhost.m_bufferSys)->m_freeList != (atomic<unsigned_short>)0xffff) ||
-         (uVar5 = 0x3fc - (int)(g_devhost.m_bufferSys)->m_channels
-                               [(g_devhost.m_bufferSys)->m_sendChannel].m_tail.byteIdx, uVar5 == 0))
-      {
-        uVar5 = 0x3fc;
+         (amt = 0x3fc - (int)(g_devhost.m_bufferSys)->m_channels
+                             [(g_devhost.m_bufferSys)->m_sendChannel].m_tail.byteIdx, amt == 0)) {
+        amt = 0x3fc;
       }
-      if (param_2 < (int)uVar5) {
-        uVar5 = param_2;
+      if (len < (int)amt) {
+        amt = len;
       }
-      ComDevhostBuffer::Reserve(g_devhost.m_bufferSys,(int)sVar2,uVar5,param_1);
+      ComDevhostBuffer::Reserve(g_devhost.m_bufferSys,(int)sVar2,amt,data);
       puVar1 = &pCVar3->m_channels[sVar2].m_inCnt;
-      *puVar1 = *puVar1 + uVar5;
-      if ((int)uVar5 < 0) {
+      *puVar1 = *puVar1 + amt;
+      if ((int)amt < 0) {
         return -1;
       }
-      iVar6 = iVar6 + uVar5;
-      param_1 = param_1 + (int)uVar5;
-      param_2 = param_2 - uVar5;
-    } while (0 < param_2);
+      iVar5 = iVar5 + amt;
+      data = data + (int)amt;
+      len = len - amt;
+    } while (0 < len);
     (*(g_devhost.m_harness)->SignalEvent)(1);
   }
-  return iVar6;
+  return iVar5;
 }
 
 
@@ -429,18 +425,18 @@ int __cdecl Com_DevHost_Buffer_Write(uchar *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_DevHost_Receive_Msg(uchar *param_1)
+bool __cdecl Com_DevHost_Receive_Msg(uchar *hdr)
 
 {
   uint *puVar1;
   byte bVar2;
   ComDevhostBuffer *pCVar3;
   int iVar4;
-  uint uVar5;
-  ushort uVar6;
-  short sVar7;
-  Pointer PVar8;
-  uint uVar9;
+  uint amt;
+  ushort uVar5;
+  short sVar6;
+  Pointer PVar7;
+  uint uVar8;
   undefined1 auStack_858 [32];
   Pointer local_838;
   undefined1 local_828 [2048];
@@ -448,52 +444,52 @@ bool __cdecl Com_DevHost_Receive_Msg(uchar *param_1)
   
   pCVar3 = g_devhost.m_bufferSys;
   local_28 = __security_cookie ^ (ulonglong)auStack_858;
-  bVar2 = *param_1;
-  uVar5 = CONCAT31(CONCAT21(CONCAT11(param_1[3],param_1[4]),param_1[5]),param_1[6]);
+  bVar2 = *hdr;
+  amt = CONCAT31(CONCAT21(CONCAT11(hdr[3],hdr[4]),hdr[5]),hdr[6]);
   if (((int)(uint)bVar2 < g_devhost.m_channelNum) &&
      (g_devhost.m_systemCallbacks[bVar2] != (_func___cdecl_bool_ComDevhostReadHandle_ptr *)0x0)) {
-    ComDevhostBuffer::Reserve(g_devhost.m_bufferSys,(uint)bVar2,7,param_1);
+    ComDevhostBuffer::Reserve(g_devhost.m_bufferSys,(uint)bVar2,7,hdr);
     puVar1 = &pCVar3->m_channels[bVar2].m_inCnt;
     *puVar1 = *puVar1 + 7;
     pCVar3 = g_devhost.m_bufferSys;
-    PVar8 = (g_devhost.m_bufferSys)->m_channels[bVar2].m_tail;
-    local_838 = PVar8;
-    ComDevhostBuffer::Reserve(g_devhost.m_bufferSys,(uint)bVar2,uVar5,(uchar *)0x0);
-    if (0 < (int)uVar5) {
-      uVar6 = local_838.nodeIdx;
+    PVar7 = (g_devhost.m_bufferSys)->m_channels[bVar2].m_tail;
+    local_838 = PVar7;
+    ComDevhostBuffer::Reserve(g_devhost.m_bufferSys,(uint)bVar2,amt,(uchar *)0x0);
+    if (0 < (int)amt) {
+      uVar5 = local_838.nodeIdx;
       do {
-        sVar7 = PVar8.byteIdx;
-        uVar9 = uVar5;
-        if ((int)(0x3fcU - (int)sVar7) <= (int)uVar5) {
-          uVar9 = 0x3fcU - (int)sVar7;
+        sVar6 = PVar7.byteIdx;
+        uVar8 = amt;
+        if ((int)(0x3fcU - (int)sVar6) <= (int)amt) {
+          uVar8 = 0x3fcU - (int)sVar6;
         }
-        if ((int)uVar9 < 1) {
-          PVar8.byteIdx = 0;
-          PVar8.nodeIdx = 0;
-          uVar6 = pCVar3->m_buffers[uVar6].m_hdr.m_next;
+        if ((int)uVar8 < 1) {
+          PVar7.byteIdx = 0;
+          PVar7.nodeIdx = 0;
+          uVar5 = pCVar3->m_buffers[uVar5].m_hdr.m_next;
         }
         else {
           iVar4 = (*(g_devhost.m_harness)->SocketRecv)
-                            (g_devhost.m_clientSocket,pCVar3->m_buffers[uVar6].m_data + sVar7,uVar9)
+                            (g_devhost.m_clientSocket,pCVar3->m_buffers[uVar5].m_data + sVar6,uVar8)
           ;
           if (iVar4 < 0) break;
-          uVar5 = uVar5 - iVar4;
+          amt = amt - iVar4;
           puVar1 = &pCVar3->m_channels[bVar2].m_inCnt;
           *puVar1 = *puVar1 + iVar4;
-          PVar8.byteIdx = sVar7 + (short)iVar4;
-          PVar8.nodeIdx = 0;
+          PVar7.byteIdx = sVar6 + (short)iVar4;
+          PVar7.nodeIdx = 0;
         }
-      } while (0 < (int)uVar5);
+      } while (0 < (int)amt);
     }
     g_devhost.m_anyDataReceived = true;
   }
   else {
-    for (; uVar5 != 0; uVar5 = uVar5 - iVar4) {
-      uVar9 = uVar5;
-      if (0x800 < uVar5) {
-        uVar9 = 0x800;
+    for (; amt != 0; amt = amt - iVar4) {
+      uVar8 = amt;
+      if (0x800 < amt) {
+        uVar8 = 0x800;
       }
-      iVar4 = (*(g_devhost.m_harness)->SocketRecv)(g_devhost.m_clientSocket,local_828,uVar9);
+      iVar4 = (*(g_devhost.m_harness)->SocketRecv)(g_devhost.m_clientSocket,local_828,uVar8);
     }
   }
   return true;
@@ -504,13 +500,13 @@ bool __cdecl Com_DevHost_Receive_Msg(uchar *param_1)
 
 ComDevhostReadHandle * __thiscall
 ComDevhostReadHandle::ComDevhostReadHandle
-          (ComDevhostReadHandle *this,short param_1,short param_2,bool param_3,uint param_4)
+          (ComDevhostReadHandle *this,short chan,short comm,bool swap,uint size)
 
 {
-  this->m_size = param_4;
-  this->m_channel = param_1;
-  this->m_command = param_2;
-  this->m_swap = param_3;
+  this->m_size = size;
+  this->m_channel = chan;
+  this->m_command = comm;
+  this->m_swap = swap;
   this->m_bytesRead = 0;
   return this;
 }
@@ -590,7 +586,7 @@ void __thiscall ComDevhostReadHandle::~ComDevhostReadHandle(ComDevhostReadHandle
 // 14097AF80  Read  (devhost/com_devhost_buffer.cpp:503)
 // global g_devhost 14791eda0 HighGlobal ComDevhostBuffer * (8)
 
-uint __thiscall ComDevhostReadHandle::Read(ComDevhostReadHandle *this,uchar *param_1,uint param_2)
+uint __thiscall ComDevhostReadHandle::Read(ComDevhostReadHandle *this,uchar *desbuf,uint size)
 
 {
   short sVar1;
@@ -602,20 +598,20 @@ uint __thiscall ComDevhostReadHandle::Read(ComDevhostReadHandle *this,uchar *par
   uVar4 = 0;
   uVar3 = this->m_size - this->m_bytesRead;
   this_00 = g_devhost.m_bufferSys;
-  if (uVar3 < param_2) {
-    param_2 = uVar3;
+  if (uVar3 < size) {
+    size = uVar3;
   }
-  for (; param_2 != 0; param_2 = param_2 - uVar3) {
+  for (; size != 0; size = size - uVar3) {
     sVar1 = this->m_channel;
     pCVar2 = this_00->m_channels;
     uVar3 = pCVar2[sVar1].m_inCnt - pCVar2[sVar1].m_outCnt;
-    if ((int)param_2 <= (int)uVar3) {
-      uVar3 = param_2;
+    if ((int)size <= (int)uVar3) {
+      uVar3 = size;
     }
     g_devhost.m_bufferSys = this_00;
     if (0 < (int)uVar3) {
       pCVar2[sVar1].m_outCnt = pCVar2[sVar1].m_outCnt + uVar3;
-      ComDevhostBuffer::Consume(this_00,(int)sVar1,uVar3,param_1);
+      ComDevhostBuffer::Consume(this_00,(int)sVar1,uVar3,desbuf);
     }
     this->m_bytesRead = this->m_bytesRead + uVar3;
     uVar4 = uVar4 + uVar3;
@@ -632,7 +628,7 @@ uint __thiscall ComDevhostReadHandle::Read(ComDevhostReadHandle *this,uchar *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __thiscall ComDevhostReadHandle::Skip(ComDevhostReadHandle *this,uint param_1)
+uint __thiscall ComDevhostReadHandle::Skip(ComDevhostReadHandle *this,uint size)
 
 {
   short sVar1;
@@ -649,10 +645,10 @@ uint __thiscall ComDevhostReadHandle::Skip(ComDevhostReadHandle *this,uint param
   local_38 = __security_cookie ^ (ulonglong)auStack_858;
   uVar6 = 0;
   this_00 = g_devhost.m_bufferSys;
-  for (; param_1 != 0; param_1 = param_1 - iVar4) {
+  for (; size != 0; size = size - iVar4) {
     uVar3 = 0x800;
-    if (param_1 < 0x800) {
-      uVar3 = param_1;
+    if (size < 0x800) {
+      uVar3 = size;
     }
     uVar5 = this->m_size - this->m_bytesRead;
     iVar4 = 0;
@@ -693,7 +689,7 @@ uint __thiscall ComDevhostReadHandle::Skip(ComDevhostReadHandle *this,uint param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_DevHost_Process_Msgs(int param_1)
+void __cdecl Com_DevHost_Process_Msgs(int system)
 
 {
   Channel *pCVar1;
@@ -726,24 +722,23 @@ void __cdecl Com_DevHost_Process_Msgs(int param_1)
   bVar6 = true;
   do {
     pCVar4 = g_devhost.m_bufferSys;
-    if (pCVar1[param_1].m_inCnt - pCVar1[param_1].m_outCnt < 7) {
+    if (pCVar1[system].m_inCnt - pCVar1[system].m_outCnt < 7) {
       return;
     }
     pCVar2 = (g_devhost.m_bufferSys)->m_channels;
-    uVar7 = pCVar2[param_1].m_inCnt - pCVar2[param_1].m_outCnt;
+    uVar7 = pCVar2[system].m_inCnt - pCVar2[system].m_outCnt;
     uVar10 = 7;
     if ((6 < (int)uVar7) || (uVar10 = uVar7, 0 < (int)uVar7)) {
-      pCVar2[param_1].m_outCnt = pCVar2[param_1].m_outCnt + uVar10;
-      ComDevhostBuffer::Consume(pCVar4,param_1,uVar10,&local_840);
+      pCVar2[system].m_outCnt = pCVar2[system].m_outCnt + uVar10;
+      ComDevhostBuffer::Consume(pCVar4,system,uVar10,&local_840);
     }
     local_858.m_size = CONCAT31(CONCAT21(CONCAT11(local_83d,local_83c),local_83b),local_83a);
     local_858.m_swap = (local_83e != '\0') != g_devhost.m_EndianTool.field0_0x0._s_1.m_isBigEndian;
-    local_858.m_channel = (short)param_1;
+    local_858.m_channel = (short)system;
     local_858.m_command = (short)local_83f;
     local_858.m_bytesRead = 0;
-    if (g_devhost.m_systemCallbacks[param_1] != (_func___cdecl_bool_ComDevhostReadHandle_ptr *)0x0)
-    {
-      bVar6 = (*g_devhost.m_systemCallbacks[param_1])(&local_858);
+    if (g_devhost.m_systemCallbacks[system] != (_func___cdecl_bool_ComDevhostReadHandle_ptr *)0x0) {
+      bVar6 = (*g_devhost.m_systemCallbacks[system])(&local_858);
     }
     uVar10 = local_858.m_size - local_858.m_bytesRead;
     uVar9 = local_858.m_size;

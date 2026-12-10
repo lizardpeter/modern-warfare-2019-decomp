@@ -3,15 +3,15 @@
 // 142FB7140  hknpSpringAction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/spring/hknpspringaction.cpp:20)
 
 hknpSpringAction * __thiscall
-hknpSpringAction::hknpSpringAction(hknpSpringAction *this,hknpBodyId param_1,hknpBodyId param_2)
+hknpSpringAction::hknpSpringAction(hknpSpringAction *this,hknpBodyId idA,hknpBodyId idB)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
-  *(uint *)&this->_padding_ = param_1.m_serialAndIndex;
-  *(uint *)((longlong)&this->_padding_ + 4) = param_2.m_serialAndIndex;
+  *(uint *)&this->_padding_ = idA.m_serialAndIndex;
+  *(uint *)((longlong)&this->_padding_ + 4) = idB.m_serialAndIndex;
   this->m_restLength = 1.0;
   this->m_strength = 1000.0;
   this->m_damping = 0.1;
@@ -26,8 +26,8 @@ hknpSpringAction::hknpSpringAction(hknpSpringAction *this,hknpBodyId param_1,hkn
 
 void __thiscall
 hknpSpringAction::setPositionsInWorldSpace
-          (hknpSpringAction *this,hkTransformf *param_1,hkVector4f *param_2,hkTransformf *param_3,
-          hkVector4f *param_4)
+          (hknpSpringAction *this,hkTransformf *bodyATransform,hkVector4f *pivotA,
+          hkTransformf *bodyBTransform,hkVector4f *pivotB)
 
 {
   undefined1 auVar1 [16];
@@ -36,9 +36,9 @@ hknpSpringAction::setPositionsInWorldSpace
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  hkVector4f::setTransformedInversePos(&this->m_positionAinA,param_1,param_2);
-  hkVector4f::setTransformedInversePos(&this->m_positionBinB,param_3,param_4);
-  auVar4 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])param_4->m_quad);
+  hkVector4f::setTransformedInversePos(&this->m_positionAinA,bodyATransform,pivotA);
+  hkVector4f::setTransformedInversePos(&this->m_positionBinB,bodyBTransform,pivotB);
+  auVar4 = vsubps_avx((undefined1  [16])pivotA->m_quad,(undefined1  [16])pivotB->m_quad);
   auVar1 = vdpps_avx(auVar4,auVar4,0x7f);
   auVar3 = vrsqrtps_avx(auVar1);
   auVar4 = vcmpps_avx(auVar1,ZEXT816(0) << 0x20,2);
@@ -58,18 +58,18 @@ hknpSpringAction::setPositionsInWorldSpace
 
 void __thiscall
 hknpSpringAction::setPositionsInBodySpace
-          (hknpSpringAction *this,hkVector4f *param_1,hkVector4f *param_2,float param_3)
+          (hknpSpringAction *this,hkVector4f *pivotA,hkVector4f *pivotB,float restLength)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_positionAinA).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (pivotA->m_quad).m128_u64[1];
+  (this->m_positionAinA).m_quad.m128_u64[0] = (pivotA->m_quad).m128_u64[0];
   (this->m_positionAinA).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_positionBinB).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (pivotB->m_quad).m128_u64[1];
+  (this->m_positionBinB).m_quad.m128_u64[0] = (pivotB->m_quad).m128_u64[0];
   (this->m_positionBinB).m_quad.m128_u64[1] = uVar1;
-  this->m_restLength = param_3;
+  this->m_restLength = restLength;
   return;
 }
 
@@ -83,7 +83,7 @@ hknpSpringAction::setPositionsInBodySpace
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 Result __thiscall
-hknpSpringAction::applyAction(hknpSpringAction *this,hknpWorld *param_1,float param_2)
+hknpSpringAction::applyAction(hknpSpringAction *this,hknpWorld *world,float deltaTime)
 
 {
   longlong lVar1;
@@ -91,20 +91,20 @@ hknpSpringAction::applyAction(hknpSpringAction *this,hknpWorld *param_1,float pa
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   int iVar5;
-  hkTransformf *phVar6;
+  hkTransformf *a;
+  uint uVar6;
+  hkTransformf *a_00;
   uint uVar7;
-  hkTransformf *phVar8;
-  uint uVar9;
+  float fVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  __m128 _Var15;
-  float fVar16;
+  undefined1 auVar12 [16];
+  __m128 _Var13;
+  float fVar14;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
   undefined1 auStack_f8 [32];
   undefined4 local_d8;
   __m128 local_c8;
@@ -116,92 +116,92 @@ hknpSpringAction::applyAction(hknpSpringAction *this,hknpWorld *param_1,float pa
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_f8;
-  iVar5 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x50))
-                    (&param_1->field_0x20,(int)this->_padding_);
+  iVar5 = (**(code **)(*(longlong *)&world->field_0x20 + 0x50))
+                    (&world->field_0x20,(int)this->_padding_);
   if ((iVar5 != 0) &&
-     (iVar5 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x50))
-                        (&param_1->field_0x20,*(undefined4 *)((longlong)&this->_padding_ + 4)),
+     (iVar5 = (**(code **)(*(longlong *)&world->field_0x20 + 0x50))
+                        (&world->field_0x20,*(undefined4 *)((longlong)&this->_padding_ + 4)),
      iVar5 != 0)) {
-    phVar8 = (hkTransformf *)
-             ((ulonglong)((uint)this->_padding_ & 0xffffff) * 0xb0 +
-             *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-    phVar6 = (hkTransformf *)
-             ((ulonglong)(*(uint *)((longlong)&this->_padding_ + 4) & 0xffffff) * 0xb0 +
-             *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-    if ((phVar8[1].m_translation.m_quad.m128_i32[1] != -1) &&
-       (phVar6[1].m_translation.m_quad.m128_i32[1] != -1)) {
-      uVar9 = *(uint *)&phVar6[1].m_rotation.field_0x4 & 8;
-      uVar7 = *(uint *)&phVar8[1].m_rotation.field_0x4 & 8;
-      if ((uVar7 != 0) || (uVar9 != 0)) {
-        hkVector4f::setTransformedPos((hkVector4f *)&local_c8,phVar8,&this->m_positionAinA);
-        hkVector4f::setTransformedPos((hkVector4f *)&local_b8,phVar6,&this->m_positionBinB);
+    a_00 = (hkTransformf *)
+           ((ulonglong)((uint)this->_padding_ & 0xffffff) * 0xb0 +
+           *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+    a = (hkTransformf *)
+        ((ulonglong)(*(uint *)((longlong)&this->_padding_ + 4) & 0xffffff) * 0xb0 +
+        *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+    if ((a_00[1].m_translation.m_quad.m128_i32[1] != -1) &&
+       (a[1].m_translation.m_quad.m128_i32[1] != -1)) {
+      uVar7 = *(uint *)&a[1].m_rotation.field_0x4 & 8;
+      uVar6 = *(uint *)&a_00[1].m_rotation.field_0x4 & 8;
+      if ((uVar6 != 0) || (uVar7 != 0)) {
+        hkVector4f::setTransformedPos((hkVector4f *)&local_c8,a_00,&this->m_positionAinA);
+        hkVector4f::setTransformedPos((hkVector4f *)&local_b8,a,&this->m_positionBinB);
         auVar4 = vsubps_avx((undefined1  [16])local_b8,(undefined1  [16])local_c8);
         auVar2 = vdpps_avx(auVar4,auVar4,0x7f);
         auVar3 = vrsqrtps_avx(auVar2);
-        fVar11 = auVar3._0_4_;
-        fVar12 = auVar3._4_4_;
-        fVar13 = auVar3._8_4_;
-        fVar16 = auVar3._12_4_;
+        fVar9 = auVar3._0_4_;
+        fVar10 = auVar3._4_4_;
+        fVar11 = auVar3._8_4_;
+        fVar14 = auVar3._12_4_;
         auVar3 = vcmpps_avx(auVar2,ZEXT816(0) << 0x20,2);
-        auVar14._0_4_ = fVar11 * auVar2._0_4_ * fVar11;
-        auVar14._4_4_ = fVar12 * auVar2._4_4_ * fVar12;
-        auVar14._8_4_ = fVar13 * auVar2._8_4_ * fVar13;
-        auVar14._12_4_ = fVar16 * auVar2._12_4_ * fVar16;
-        auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar14);
-        fVar10 = (float)(~auVar3._0_4_ & (uint)(auVar14._0_4_ * fVar11 * (float)0x3f000000));
-        fVar11 = (float)(~auVar3._4_4_ & (uint)(auVar14._4_4_ * fVar12 * (float)0x3f000000));
-        fVar12 = (float)(~auVar3._8_4_ & (uint)(auVar14._8_4_ * fVar13 * (float)0x3f000000));
-        fVar13 = (float)(~auVar3._12_4_ & (uint)(auVar14._12_4_ * fVar16 * (float)0x3f000000));
-        auVar19 = ZEXT1664(CONCAT412(fVar13 * auVar4._12_4_,
-                                     CONCAT48(fVar12 * auVar4._8_4_,
-                                              CONCAT44(fVar11 * auVar4._4_4_,fVar10 * auVar4._0_4_))
-                                    ));
-        fVar10 = fVar10 * auVar2._0_4_;
-        auVar17 = ZEXT1664(CONCAT412(fVar13 * auVar2._12_4_,
-                                     CONCAT48(fVar12 * auVar2._8_4_,
-                                              CONCAT44(fVar11 * auVar2._4_4_,fVar10))));
-        fVar11 = this->m_restLength;
-        auVar18 = ZEXT1664(CONCAT412(fVar11,CONCAT48(fVar11,CONCAT44(fVar11,fVar11))));
-        if ((((this->m_onCompression).m_bool != '\0') || (fVar11 <= fVar10)) &&
-           (((this->m_onExtension).m_bool != '\0' || (fVar10 <= fVar11)))) {
-          if ((uVar7 == 0) && ((phVar8[1].m_rotation.field_0x4 & 1) == 0)) {
-            (**(code **)(*(longlong *)&param_1->field_0x18 + 0x140))
-                      (&param_1->field_0x18,(int)this->_padding_,0);
+        auVar12._0_4_ = fVar9 * auVar2._0_4_ * fVar9;
+        auVar12._4_4_ = fVar10 * auVar2._4_4_ * fVar10;
+        auVar12._8_4_ = fVar11 * auVar2._8_4_ * fVar11;
+        auVar12._12_4_ = fVar14 * auVar2._12_4_ * fVar14;
+        auVar12 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar12);
+        fVar8 = (float)(~auVar3._0_4_ & (uint)(auVar12._0_4_ * fVar9 * (float)0x3f000000));
+        fVar9 = (float)(~auVar3._4_4_ & (uint)(auVar12._4_4_ * fVar10 * (float)0x3f000000));
+        fVar10 = (float)(~auVar3._8_4_ & (uint)(auVar12._8_4_ * fVar11 * (float)0x3f000000));
+        fVar11 = (float)(~auVar3._12_4_ & (uint)(auVar12._12_4_ * fVar14 * (float)0x3f000000));
+        auVar17 = ZEXT1664(CONCAT412(fVar11 * auVar4._12_4_,
+                                     CONCAT48(fVar10 * auVar4._8_4_,
+                                              CONCAT44(fVar9 * auVar4._4_4_,fVar8 * auVar4._0_4_))))
+        ;
+        fVar8 = fVar8 * auVar2._0_4_;
+        auVar15 = ZEXT1664(CONCAT412(fVar11 * auVar2._12_4_,
+                                     CONCAT48(fVar10 * auVar2._8_4_,
+                                              CONCAT44(fVar9 * auVar2._4_4_,fVar8))));
+        fVar9 = this->m_restLength;
+        auVar16 = ZEXT1664(CONCAT412(fVar9,CONCAT48(fVar9,CONCAT44(fVar9,fVar9))));
+        if ((((this->m_onCompression).m_bool != '\0') || (fVar9 <= fVar8)) &&
+           (((this->m_onExtension).m_bool != '\0' || (fVar8 <= fVar9)))) {
+          if ((uVar6 == 0) && ((a_00[1].m_rotation.field_0x4 & 1) == 0)) {
+            (**(code **)(*(longlong *)&world->field_0x18 + 0x140))
+                      (&world->field_0x18,(int)this->_padding_,0);
           }
-          if ((uVar9 == 0) && ((phVar6[1].m_rotation.field_0x4 & 1) == 0)) {
-            (**(code **)(*(longlong *)&param_1->field_0x18 + 0x140))
-                      (&param_1->field_0x18,*(undefined4 *)((longlong)&this->_padding_ + 4),0);
+          if ((uVar7 == 0) && ((a[1].m_rotation.field_0x4 & 1) == 0)) {
+            (**(code **)(*(longlong *)&world->field_0x18 + 0x140))
+                      (&world->field_0x18,*(undefined4 *)((longlong)&this->_padding_ + 4),0);
           }
-          uVar7 = *(uint *)&phVar6[1].m_rotation;
-          lVar1 = *(longlong *)&(param_1->m_motionManager).m_motions.m_objects;
+          uVar6 = *(uint *)&a[1].m_rotation;
+          lVar1 = *(longlong *)&(world->m_motionManager).m_motions.m_objects;
           hknpMotion::getPointVelocity
-                    ((hknpMotion *)((ulonglong)*(uint *)&phVar8[1].m_rotation * 0x80 + lVar1),
+                    ((hknpMotion *)((ulonglong)*(uint *)&a_00[1].m_rotation * 0x80 + lVar1),
                      (hkVector4f *)&local_c8,(hkVector4f *)&local_88);
           hknpMotion::getPointVelocity
-                    ((hknpMotion *)((ulonglong)uVar7 * 0x80 + lVar1),(hkVector4f *)&local_b8,
+                    ((hknpMotion *)((ulonglong)uVar6 * 0x80 + lVar1),(hkVector4f *)&local_b8,
                      (hkVector4f *)&local_98);
-          fVar11 = this->m_damping;
+          fVar9 = this->m_damping;
           auVar3 = vsubps_avx((undefined1  [16])local_98,(undefined1  [16])local_88);
-          fVar10 = this->m_strength;
+          fVar8 = this->m_strength;
           lVar1 = this->_padding_;
-          auVar3 = vdpps_avx(auVar3,auVar19._0_16_,0x7f);
-          auVar2 = vsubps_avx(auVar17._0_16_,auVar18._0_16_);
-          _Var15._0_4_ = (auVar3._0_4_ * fVar11 + fVar10 * auVar2._0_4_) * auVar19._0_4_;
-          _Var15._4_4_ = (auVar3._4_4_ * fVar11 + fVar10 * auVar2._4_4_) * auVar19._4_4_;
-          _Var15._8_4_ = (auVar3._8_4_ * fVar11 + fVar10 * auVar2._8_4_) * auVar19._8_4_;
-          _Var15._12_4_ = (auVar3._12_4_ * fVar11 + fVar10 * auVar2._12_4_) * auVar19._12_4_;
-          (this->m_lastForce).m_quad = _Var15;
-          local_a8._0_4_ = param_2 * _Var15._0_4_;
-          local_a8._4_4_ = param_2 * _Var15._4_4_;
-          local_a8._8_4_ = param_2 * _Var15._8_4_;
-          local_a8._12_4_ = param_2 * _Var15._12_4_;
+          auVar3 = vdpps_avx(auVar3,auVar17._0_16_,0x7f);
+          auVar2 = vsubps_avx(auVar15._0_16_,auVar16._0_16_);
+          _Var13._0_4_ = (auVar3._0_4_ * fVar9 + fVar8 * auVar2._0_4_) * auVar17._0_4_;
+          _Var13._4_4_ = (auVar3._4_4_ * fVar9 + fVar8 * auVar2._4_4_) * auVar17._4_4_;
+          _Var13._8_4_ = (auVar3._8_4_ * fVar9 + fVar8 * auVar2._8_4_) * auVar17._8_4_;
+          _Var13._12_4_ = (auVar3._12_4_ * fVar9 + fVar8 * auVar2._12_4_) * auVar17._12_4_;
+          (this->m_lastForce).m_quad = _Var13;
+          local_a8._0_4_ = deltaTime * _Var13._0_4_;
+          local_a8._4_4_ = deltaTime * _Var13._4_4_;
+          local_a8._8_4_ = deltaTime * _Var13._8_4_;
+          local_a8._12_4_ = deltaTime * _Var13._12_4_;
           local_d8 = 0;
-          (**(code **)(*(longlong *)&param_1->field_0x18 + 200))
-                    (&param_1->field_0x18,(int)lVar1,local_a8,&local_c8);
+          (**(code **)(*(longlong *)&world->field_0x18 + 200))
+                    (&world->field_0x18,(int)lVar1,local_a8,&local_c8);
           local_78 = vsubps_avx((undefined1  [16])g_vectorfConstants[5],local_a8);
           local_d8 = 0;
-          (**(code **)(*(longlong *)&param_1->field_0x18 + 200))
-                    (&param_1->field_0x18,*(undefined4 *)((longlong)&this->_padding_ + 4),local_78,
+          (**(code **)(*(longlong *)&world->field_0x18 + 200))
+                    (&world->field_0x18,*(undefined4 *)((longlong)&this->_padding_ + 4),local_78,
                      &local_b8);
         }
       }
@@ -215,7 +215,7 @@ hknpSpringAction::applyAction(hknpSpringAction *this,hknpWorld *param_1,float pa
 
 // 142FB75B0  onWorldShifted  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/spring/hknpspringaction.cpp:116)
 
-void __thiscall hknpSpringAction::onWorldShifted(hknpSpringAction *this,hkVector4f *param_1)
+void __thiscall hknpSpringAction::onWorldShifted(hknpSpringAction *this,hkVector4f *offset)
 
 {
   float fVar1;
@@ -229,11 +229,11 @@ void __thiscall hknpSpringAction::onWorldShifted(hknpSpringAction *this,hkVector
     fVar1 = (this->m_positionAinA).m_quad.m128_f32[1];
     fVar2 = (this->m_positionAinA).m_quad.m128_f32[2];
     fVar3 = (this->m_positionAinA).m_quad.m128_f32[3];
-    fVar4 = (param_1->m_quad).m128_f32[1];
-    fVar5 = (param_1->m_quad).m128_f32[2];
-    fVar6 = (param_1->m_quad).m128_f32[3];
+    fVar4 = (offset->m_quad).m128_f32[1];
+    fVar5 = (offset->m_quad).m128_f32[2];
+    fVar6 = (offset->m_quad).m128_f32[3];
     (this->m_positionAinA).m_quad.m128_f32[0] =
-         (this->m_positionAinA).m_quad.m128_f32[0] + (param_1->m_quad).m128_f32[0];
+         (this->m_positionAinA).m_quad.m128_f32[0] + (offset->m_quad).m128_f32[0];
     (this->m_positionAinA).m_quad.m128_f32[1] = fVar1 + fVar4;
     (this->m_positionAinA).m_quad.m128_f32[2] = fVar2 + fVar5;
     (this->m_positionAinA).m_quad.m128_f32[3] = fVar3 + fVar6;
@@ -242,11 +242,11 @@ void __thiscall hknpSpringAction::onWorldShifted(hknpSpringAction *this,hkVector
     fVar1 = (this->m_positionBinB).m_quad.m128_f32[1];
     fVar2 = (this->m_positionBinB).m_quad.m128_f32[2];
     fVar3 = (this->m_positionBinB).m_quad.m128_f32[3];
-    fVar4 = (param_1->m_quad).m128_f32[1];
-    fVar5 = (param_1->m_quad).m128_f32[2];
-    fVar6 = (param_1->m_quad).m128_f32[3];
+    fVar4 = (offset->m_quad).m128_f32[1];
+    fVar5 = (offset->m_quad).m128_f32[2];
+    fVar6 = (offset->m_quad).m128_f32[3];
     (this->m_positionBinB).m_quad.m128_f32[0] =
-         (this->m_positionBinB).m_quad.m128_f32[0] + (param_1->m_quad).m128_f32[0];
+         (this->m_positionBinB).m_quad.m128_f32[0] + (offset->m_quad).m128_f32[0];
     (this->m_positionBinB).m_quad.m128_f32[1] = fVar1 + fVar4;
     (this->m_positionBinB).m_quad.m128_f32[2] = fVar2 + fVar5;
     (this->m_positionBinB).m_quad.m128_f32[3] = fVar3 + fVar6;
@@ -258,19 +258,19 @@ void __thiscall hknpSpringAction::onWorldShifted(hknpSpringAction *this,hkVector
 // 142FB7580  calcDampingfromDampingRatio  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/spring/hknpspringaction.cpp:131)
 
 float __cdecl
-hknpSpringAction::calcDampingfromDampingRatio(float *param_1,float *param_2,float *param_3)
+hknpSpringAction::calcDampingfromDampingRatio(float *dampingRatio,float *strength,float *mass)
 
 {
-  return SQRT(*param_2 * *param_3) * *param_1 * 2.0;
+  return SQRT(*strength * *mass) * *dampingRatio * 2.0;
 }
 
 
 // 142FB7550  calcDampingRatiofromDamping  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/spring/hknpspringaction.cpp:141)
 
 float __cdecl
-hknpSpringAction::calcDampingRatiofromDamping(float *param_1,float *param_2,float *param_3)
+hknpSpringAction::calcDampingRatiofromDamping(float *damping,float *strength,float *mass)
 
 {
-  return (*param_1 * 0.5) / SQRT(*param_2 * *param_3);
+  return (*damping * 0.5) / SQRT(*strength * *mass);
 }
 

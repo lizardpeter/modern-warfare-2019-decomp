@@ -2,7 +2,7 @@
 
 // 1437B3020  der_decode_octet_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/octet/der_decode_octet_string.c:29)
 
-int __cdecl der_decode_octet_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_decode_octet_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   ulonglong uVar1;
@@ -11,20 +11,20 @@ int __cdecl der_decode_octet_string(uchar *param_1,ulong param_2,uchar *param_3,
   uint uVar4;
   uint uVar5;
   
-  if ((1 < param_2) && ((*param_1 & 0x1f) == 4)) {
+  if ((1 < inlen) && ((*in & 0x1f) == 4)) {
     uVar3 = 0;
-    uVar5 = param_1[1] & 0x7f;
-    if ((char)param_1[1] < '\0') {
+    uVar5 = in[1] & 0x7f;
+    if ((char)in[1] < '\0') {
       if (2 < uVar5 - 1) {
         return 7;
       }
-      if (param_2 < uVar5 + 1) {
+      if (inlen < uVar5 + 1) {
         return 7;
       }
       uVar1 = 2;
       do {
         uVar2 = (ulonglong)((int)uVar1 + 1);
-        uVar3 = (ulonglong)((int)uVar3 << 8 | (uint)param_1[uVar1]);
+        uVar3 = (ulonglong)((int)uVar3 << 8 | (uint)in[uVar1]);
         uVar5 = uVar5 - 1;
         uVar1 = uVar2;
       } while (uVar5 != 0);
@@ -34,22 +34,22 @@ int __cdecl der_decode_octet_string(uchar *param_1,ulong param_2,uchar *param_3,
       uVar2 = 2;
     }
     uVar5 = (uint)uVar3;
-    if (*param_4 < uVar5) {
-      *param_4 = uVar5;
+    if (*outlen < uVar5) {
+      *outlen = uVar5;
       return 6;
     }
-    if (uVar5 + (int)uVar2 <= param_2) {
+    if (uVar5 + (int)uVar2 <= inlen) {
       uVar4 = 0;
       if (uVar5 != 0) {
         do {
-          *param_3 = param_1[uVar2];
+          *out = in[uVar2];
           uVar3 = uVar3 - 1;
           uVar2 = (ulonglong)((int)uVar2 + 1);
-          param_3 = param_3 + 1;
+          out = out + 1;
           uVar4 = uVar5;
         } while (uVar3 != 0);
       }
-      *param_4 = uVar4;
+      *outlen = uVar4;
       return 0;
     }
   }

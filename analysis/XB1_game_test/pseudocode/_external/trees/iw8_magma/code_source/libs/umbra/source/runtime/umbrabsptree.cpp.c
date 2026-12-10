@@ -2,7 +2,7 @@
 
 // 1429963B0  construct  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrabsptree.cpp:89)
 
-void __thiscall Umbra::KDRankLUT::construct(KDRankLUT *this,uint *param_1)
+void __thiscall Umbra::KDRankLUT::construct(KDRankLUT *this,uint *nodes)
 
 {
   uint *puVar1;
@@ -19,7 +19,7 @@ void __thiscall Umbra::KDRankLUT::construct(KDRankLUT *this,uint *param_1)
   
   uVar8 = this->numNodes;
   if (uVar8 != 0) {
-    uVar3 = *param_1 & *param_1 >> 1 & 0x55555555;
+    uVar3 = *nodes & *nodes >> 1 & 0x55555555;
     uVar3 = (uVar3 >> 2 & 0x33333333) + (uVar3 & 0x33333333);
     uVar6 = (int)(uVar8 * 2 + 0x1f) >> 5;
     uVar3 = (uVar3 >> 4) + uVar3 & 0xf0f0f0f;
@@ -37,7 +37,7 @@ void __thiscall Umbra::KDRankLUT::construct(KDRankLUT *this,uint *param_1)
     if (1 < uVar6) {
       lVar7 = 0;
       do {
-        param_1 = param_1 + 1;
+        nodes = nodes + 1;
         if ((uVar8 & 0xfff) == 0) {
           *(int *)(lVar7 + (longlong)this->data) = iVar4;
           lVar7 = lVar7 + 4;
@@ -63,7 +63,7 @@ void __thiscall Umbra::KDRankLUT::construct(KDRankLUT *this,uint *param_1)
           }
         }
         uVar8 = uVar8 + 1;
-        uVar3 = *param_1 & *param_1 >> 1 & 0x55555555;
+        uVar3 = *nodes & *nodes >> 1 & 0x55555555;
         uVar3 = (uVar3 >> 2 & 0x33333333) + (uVar3 & 0x33333333);
         uVar3 = (uVar3 >> 4) + uVar3 & 0xf0f0f0f;
         uVar3 = uVar3 + (uVar3 >> 8);
@@ -77,14 +77,14 @@ void __thiscall Umbra::KDRankLUT::construct(KDRankLUT *this,uint *param_1)
 
 // 142996380  buildLut  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrabsptree.cpp:187)
 
-void __cdecl Umbra::KDTree::buildLut(uint *param_1,uint *param_2,int param_3)
+void __cdecl Umbra::KDTree::buildLut(uint *lut,uint *nodes,int numNodes)
 
 {
   KDRankLUT local_18;
   
-  local_18.data = param_1;
-  local_18.numNodes = param_3;
-  KDRankLUT::construct(&local_18,param_2);
+  local_18.data = lut;
+  local_18.numNodes = numNodes;
+  KDRankLUT::construct(&local_18,nodes);
   return;
 }
 
@@ -97,16 +97,16 @@ void __cdecl Umbra::KDTree::buildLut(uint *param_1,uint *param_2,int param_3)
 int __thiscall Umbra::KDTree::getMaxDepth(KDTree *this)
 
 {
-  int iVar1;
-  int *piVar2;
-  longlong lVar3;
-  uint *puVar4;
-  int iVar5;
-  int *piVar6;
-  int iVar7;
-  int *piVar8;
-  int iVar9;
-  int *piVar10;
+  int e_idx;
+  int *piVar1;
+  longlong lVar2;
+  uint *puVar3;
+  int iVar4;
+  int *piVar5;
+  int iVar6;
+  int *piVar7;
+  int iVar8;
+  int *piVar9;
   undefined1 auStack_258 [32];
   int local_238 [3];
   int local_22c [125];
@@ -115,76 +115,76 @@ int __thiscall Umbra::KDTree::getMaxDepth(KDTree *this)
   local_38 = __security_cookie ^ (ulonglong)auStack_258;
   local_238[0] = 2;
   local_238[1] = 0;
-  iVar5 = 0;
-  piVar6 = local_238;
-  iVar9 = 0;
-  piVar10 = local_22c;
-  piVar8 = local_238 + 2;
+  iVar4 = 0;
+  piVar5 = local_238;
+  iVar8 = 0;
+  piVar9 = local_22c;
+  piVar7 = local_238 + 2;
   do {
-    iVar7 = piVar6[1];
-    if ((iVar7 < 0) || ((int)this->m_numNodes <= iVar7)) {
+    iVar6 = piVar5[1];
+    if ((iVar6 < 0) || ((int)this->m_numNodes <= iVar6)) {
       _wassert(L"idx >= 0 && idx < getNumNodes()",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
                0xc2);
     }
-    puVar4 = this->m_data;
-    if (puVar4 == (uint *)0x0) {
+    puVar3 = this->m_data;
+    if (puVar3 == (uint *)0x0) {
       _wassert(L"m_data",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
                0xc3);
-      puVar4 = this->m_data;
+      puVar3 = this->m_data;
     }
-    if (((byte)(puVar4[(longlong)(iVar7 * 2) >> 5] >> ((byte)iVar7 & 0xf) * '\x02') & 3) == 3) {
-      *piVar6 = 0;
-      if (iVar9 < iVar5) {
-        lVar3 = -8;
-        iVar7 = -1;
-        iVar9 = iVar5;
+    if (((byte)(puVar3[(longlong)(iVar6 * 2) >> 5] >> ((byte)iVar6 & 0xf) * '\x02') & 3) == 3) {
+      *piVar5 = 0;
+      if (iVar8 < iVar4) {
+        lVar2 = -8;
+        iVar6 = -1;
+        iVar8 = iVar4;
       }
       else {
 LAB_142996d7d:
-        lVar3 = -8;
-        iVar7 = -1;
+        lVar2 = -8;
+        iVar6 = -1;
       }
     }
     else {
-      if (*piVar6 == 0) goto LAB_142996d7d;
-      if (0x3e < iVar5) {
+      if (*piVar5 == 0) goto LAB_142996d7d;
+      if (0x3e < iVar4) {
         return -1;
       }
-      piVar2 = this->m_rank;
-      *piVar8 = 2;
-      iVar7 = *piVar6;
-      *piVar6 = iVar7 + -1;
-      iVar1 = piVar6[1];
-      if (iVar7 == 2) {
-        if (piVar2 == (int *)0x0) {
-          iVar7 = LUTrank(this,iVar1);
-          iVar7 = iVar7 * 2 + -1;
+      piVar1 = this->m_rank;
+      *piVar7 = 2;
+      iVar6 = *piVar5;
+      *piVar5 = iVar6 + -1;
+      e_idx = piVar5[1];
+      if (iVar6 == 2) {
+        if (piVar1 == (int *)0x0) {
+          iVar6 = LUTrank(this,e_idx);
+          iVar6 = iVar6 * 2 + -1;
         }
         else {
-          iVar7 = piVar2[iVar1] * 2 + -1;
+          iVar6 = piVar1[e_idx] * 2 + -1;
         }
       }
       else {
-        if (piVar2 == (int *)0x0) {
-          iVar7 = LUTrank(this,iVar1);
+        if (piVar1 == (int *)0x0) {
+          iVar6 = LUTrank(this,e_idx);
         }
         else {
-          iVar7 = piVar2[iVar1];
+          iVar6 = piVar1[e_idx];
         }
-        iVar7 = iVar7 * 2;
+        iVar6 = iVar6 * 2;
       }
-      *piVar10 = iVar7;
-      lVar3 = 8;
-      iVar7 = 1;
+      *piVar9 = iVar6;
+      lVar2 = 8;
+      iVar6 = 1;
     }
-    piVar8 = (int *)((longlong)piVar8 + lVar3);
-    piVar10 = (int *)((longlong)piVar10 + lVar3);
-    piVar6 = (int *)((longlong)piVar6 + lVar3);
-    iVar5 = iVar5 + iVar7;
-    if (iVar5 < 0) {
-      return iVar9 + 1;
+    piVar7 = (int *)((longlong)piVar7 + lVar2);
+    piVar9 = (int *)((longlong)piVar9 + lVar2);
+    piVar5 = (int *)((longlong)piVar5 + lVar2);
+    iVar4 = iVar4 + iVar6;
+    if (iVar4 < 0) {
+      return iVar8 + 1;
     }
   } while( true );
 }
@@ -192,11 +192,11 @@ LAB_142996d7d:
 
 // 142996C70  getLUTSize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrabsptree.cpp:252)
 
-int __cdecl Umbra::KDTree::getLUTSize(int param_1)
+int __cdecl Umbra::KDTree::getLUTSize(int numNodes)
 
 {
-  return (((((uint)param_1 >> 8) - ((uint)param_1 >> 0x10)) + 1 >> 1) +
-         ((((uint)param_1 >> 4) - ((uint)param_1 >> 8)) + 3 >> 2) + ((uint)param_1 >> 0x10)) * 4;
+  return (((((uint)numNodes >> 8) - ((uint)numNodes >> 0x10)) + 1 >> 1) +
+         ((((uint)numNodes >> 4) - ((uint)numNodes >> 8)) + 3 >> 2) + ((uint)numNodes >> 0x10)) * 4;
 }
 
 
@@ -205,7 +205,7 @@ int __cdecl Umbra::KDTree::getLUTSize(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *param_1,int param_2)
+void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *out,int bitsPerPath)
 
 {
   int *piVar1;
@@ -240,8 +240,8 @@ void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *param_1,int param_2)
   iVar16 = 0;
   piVar14 = local_23c;
   piVar15 = local_248;
-  local_258 = param_2;
-  local_254 = param_2;
+  local_258 = bitsPerPath;
+  local_254 = bitsPerPath;
   do {
     uVar6 = local_254;
     iVar9 = piVar15[1];
@@ -269,7 +269,7 @@ void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *param_1,int param_2)
     uVar6 = uVar6 * iVar9;
     uVar12 = (1 << (sbyte)(uVar6 & 0x1f)) - 1;
     uVar13 = ~uVar12;
-    puVar5 = param_1 + ((longlong)(int)uVar6 >> 5);
+    puVar5 = out + ((longlong)(int)uVar6 >> 5);
     uVar10 = local_254;
     if ((uVar13 != 0xffffffff) && (((local_254 + uVar6 ^ uVar6) & 0xffffffe0) != 0)) {
       uVar10 = (local_254 - 0x20) + (uVar6 & 0x1f);
@@ -291,8 +291,7 @@ void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *param_1,int param_2)
       *puVar5 = *puVar5 & ~((1 << ((byte)(local_254 + uVar6) & 0x1f)) - 1U & uVar13);
     }
     iVar9 = local_258 + uVar6;
-    param_1[(longlong)iVar9 + -1 >> 5] =
-         param_1[(longlong)iVar9 + -1 >> 5] | 1 << ((byte)iVar9 - 1 & 0x1f);
+    out[(longlong)iVar9 + -1 >> 5] = out[(longlong)iVar9 + -1 >> 5] | 1 << ((byte)iVar9 - 1 & 0x1f);
     if (iVar16 != 0) {
       bVar2 = (byte)iVar9 & 0x1f;
       uVar6 = 1 << bVar2 | 1U >> 0x20 - bVar2;
@@ -302,15 +301,15 @@ void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *param_1,int param_2)
         lVar4 = (longlong)iVar9;
         iVar11 = iVar11 + -1;
         if ((uVar3 & 1) == 0) {
-          uVar10 = param_1[lVar4 >> 5] & ~uVar6;
+          uVar10 = out[lVar4 >> 5] & ~uVar6;
         }
         else {
-          uVar10 = param_1[lVar4 >> 5] | uVar6;
+          uVar10 = out[lVar4 >> 5] | uVar6;
         }
         iVar9 = iVar9 + 1;
         uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
         uVar3 = uVar3 >> 1;
-        param_1[lVar4 >> 5] = uVar10;
+        out[lVar4 >> 5] = uVar10;
       } while (iVar11 != 0);
     }
     if (*piVar15 == 0) {
@@ -362,7 +361,7 @@ void __thiscall Umbra::KDTree::getPaths(KDTree *this,uint *param_1,int param_2)
 
 // 1429961E0  LUTrank  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrabsptree.cpp:324)
 
-int __thiscall Umbra::KDTree::LUTrank(KDTree *this,int param_1)
+int __thiscall Umbra::KDTree::LUTrank(KDTree *this,int e_idx)
 
 {
   uint *puVar1;
@@ -373,7 +372,7 @@ int __thiscall Umbra::KDTree::LUTrank(KDTree *this,int param_1)
   uint uVar6;
   
   puVar1 = this->m_lut;
-  uVar6 = param_1 + 1;
+  uVar6 = e_idx + 1;
   uVar3 = this->m_numNodes;
   uVar5 = 0;
   if ((uVar6 & 0xffff0000) != 0) {
@@ -401,7 +400,7 @@ int __thiscall Umbra::KDTree::LUTrank(KDTree *this,int param_1)
 
 // 1429967E0  getDebugLines  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrabsptree.cpp:341)
 
-void __thiscall Umbra::KDTree::Node::getDebugLines(Node *this,Vector3 *param_1)
+void __thiscall Umbra::KDTree::Node::getDebugLines(Node *this,Vector3 *list)
 
 {
   float fVar1;
@@ -410,123 +409,123 @@ void __thiscall Umbra::KDTree::Node::getDebugLines(Node *this,Vector3 *param_1)
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1->v = auVar2._0_8_;
-  param_1->v[2] = fVar1;
+  *(longlong *)list->v = auVar2._0_8_;
+  list->v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[1].v = auVar2._0_8_;
-  param_1[1].v[2] = fVar1;
+  *(longlong *)list[1].v = auVar2._0_8_;
+  list[1].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[2].v = auVar2._0_8_;
-  param_1[2].v[2] = fVar1;
+  *(longlong *)list[2].v = auVar2._0_8_;
+  list[2].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[3].v = auVar2._0_8_;
-  param_1[3].v[2] = fVar1;
+  *(longlong *)list[3].v = auVar2._0_8_;
+  list[3].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[4].v = auVar2._0_8_;
-  param_1[4].v[2] = fVar1;
+  *(longlong *)list[4].v = auVar2._0_8_;
+  list[4].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[5].v = auVar2._0_8_;
-  param_1[5].v[2] = fVar1;
+  *(longlong *)list[5].v = auVar2._0_8_;
+  list[5].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[6].v = auVar2._0_8_;
-  param_1[6].v[2] = fVar1;
+  *(longlong *)list[6].v = auVar2._0_8_;
+  list[6].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[7].v = auVar2._0_8_;
-  param_1[7].v[2] = fVar1;
+  *(longlong *)list[7].v = auVar2._0_8_;
+  list[7].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[8].v = auVar2._0_8_;
-  param_1[8].v[2] = fVar1;
+  *(longlong *)list[8].v = auVar2._0_8_;
+  list[8].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[9].v = auVar2._0_8_;
-  param_1[9].v[2] = fVar1;
+  *(longlong *)list[9].v = auVar2._0_8_;
+  list[9].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[10].v = auVar2._0_8_;
-  param_1[10].v[2] = fVar1;
+  *(longlong *)list[10].v = auVar2._0_8_;
+  list[10].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0xb].v = auVar2._0_8_;
-  param_1[0xb].v[2] = fVar1;
+  *(longlong *)list[0xb].v = auVar2._0_8_;
+  list[0xb].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[0xc].v = auVar2._0_8_;
-  param_1[0xc].v[2] = fVar1;
+  *(longlong *)list[0xc].v = auVar2._0_8_;
+  list[0xc].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0xd].v = auVar2._0_8_;
-  param_1[0xd].v[2] = fVar1;
+  *(longlong *)list[0xd].v = auVar2._0_8_;
+  list[0xd].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[0xe].v = auVar2._0_8_;
-  param_1[0xe].v[2] = fVar1;
+  *(longlong *)list[0xe].v = auVar2._0_8_;
+  list[0xe].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0xf].v = auVar2._0_8_;
-  param_1[0xf].v[2] = fVar1;
+  *(longlong *)list[0xf].v = auVar2._0_8_;
+  list[0xf].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[0x10].v = auVar2._0_8_;
-  param_1[0x10].v[2] = fVar1;
+  *(longlong *)list[0x10].v = auVar2._0_8_;
+  list[0x10].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[0x11].v = auVar2._0_8_;
-  param_1[0x11].v[2] = fVar1;
+  *(longlong *)list[0x11].v = auVar2._0_8_;
+  list[0x11].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0x12].v = auVar2._0_8_;
-  param_1[0x12].v[2] = fVar1;
+  *(longlong *)list[0x12].v = auVar2._0_8_;
+  list[0x12].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMin).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0x13].v = auVar2._0_8_;
-  param_1[0x13].v[2] = fVar1;
+  *(longlong *)list[0x13].v = auVar2._0_8_;
+  list[0x13].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[0x14].v = auVar2._0_8_;
-  param_1[0x14].v[2] = fVar1;
+  *(longlong *)list[0x14].v = auVar2._0_8_;
+  list[0x14].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMin).v[1])
                         );
-  *(longlong *)param_1[0x15].v = auVar2._0_8_;
-  param_1[0x15].v[2] = fVar1;
+  *(longlong *)list[0x15].v = auVar2._0_8_;
+  list[0x15].v[2] = fVar1;
   fVar1 = (this->m_aabbMin).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0x16].v = auVar2._0_8_;
-  param_1[0x16].v[2] = fVar1;
+  *(longlong *)list[0x16].v = auVar2._0_8_;
+  list[0x16].v[2] = fVar1;
   fVar1 = (this->m_aabbMax).v[2];
   auVar2 = vunpcklps_avx(ZEXT416((uint)(this->m_aabbMax).v[0]),ZEXT416((uint)(this->m_aabbMax).v[1])
                         );
-  *(longlong *)param_1[0x17].v = auVar2._0_8_;
-  param_1[0x17].v[2] = fVar1;
+  *(longlong *)list[0x17].v = auVar2._0_8_;
+  list[0x17].v[2] = fVar1;
   return;
 }
 
@@ -536,8 +535,7 @@ void __thiscall Umbra::KDTree::Node::getDebugLines(Node *this,Vector3 *param_1)
 /* WARNING: Type propagation algorithm not settling */
 
 bool __thiscall
-Umbra::NodeLocator::findNode
-          (NodeLocator *this,KDTree *param_1,AABB *param_2,Vector3 *param_3,Node *param_4)
+Umbra::NodeLocator::findNode(NodeLocator *this,KDTree *tree,AABB *bounds,Vector3 *coord,Node *out)
 
 {
   float fVar1;
@@ -554,47 +552,47 @@ Umbra::NodeLocator::findNode
   uint *puVar12;
   NoUserData local_res8 [8];
   
-  fVar1 = param_3->v[2];
-  auVar3 = vunpcklps_avx(ZEXT416((uint)param_3->v[0]),ZEXT416((uint)param_3->v[1]));
+  fVar1 = coord->v[2];
+  auVar3 = vunpcklps_avx(ZEXT416((uint)coord->v[0]),ZEXT416((uint)coord->v[1]));
   *(longlong *)(this->m_traversal).m_spec.m_coord.v = auVar3._0_8_;
   (this->m_traversal).m_spec.m_coord.v[2] = fVar1;
   (this->m_traversal).m_stack.m_head = -1;
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  puVar12 = param_1->m_data;
-  puVar4 = param_1->m_lut;
-  piVar5 = param_1->m_rank;
-  (this->m_traversal).m_stack.m_tree.m_numNodes = param_1->m_numNodes;
+  uVar7 = *(undefined4 *)&tree->field_0x4;
+  puVar12 = tree->m_data;
+  puVar4 = tree->m_lut;
+  piVar5 = tree->m_rank;
+  (this->m_traversal).m_stack.m_tree.m_numNodes = tree->m_numNodes;
   *(undefined4 *)&(this->m_traversal).m_stack.m_tree.field_0x4 = uVar7;
   (this->m_traversal).m_stack.m_tree.m_data = puVar12;
   (this->m_traversal).m_stack.m_tree.m_lut = puVar4;
   (this->m_traversal).m_stack.m_tree.m_rank = piVar5;
-  DVar8.m_offset = (param_1->m_splitValues).m_ofs.m_offset;
-  iVar9 = (param_1->m_splitValues).m_elemSize;
-  (this->m_traversal).m_stack.m_tree.m_splitValues.m_base = (param_1->m_splitValues).m_base;
+  DVar8.m_offset = (tree->m_splitValues).m_ofs.m_offset;
+  iVar9 = (tree->m_splitValues).m_elemSize;
+  (this->m_traversal).m_stack.m_tree.m_splitValues.m_base = (tree->m_splitValues).m_base;
   (this->m_traversal).m_stack.m_tree.m_splitValues.m_ofs = (DataPtr)DVar8.m_offset;
   (this->m_traversal).m_stack.m_tree.m_splitValues.m_elemSize = iVar9;
-  uVar7 = *(undefined4 *)&(param_1->m_splitValues).field_0x14;
-  (this->m_traversal).m_stack.m_tree.m_splitValues.m_count = (param_1->m_splitValues).m_count;
+  uVar7 = *(undefined4 *)&(tree->m_splitValues).field_0x14;
+  (this->m_traversal).m_stack.m_tree.m_splitValues.m_count = (tree->m_splitValues).m_count;
   *(undefined4 *)&(this->m_traversal).m_stack.m_tree.m_splitValues.field_0x14 = uVar7;
-  if (param_1->m_numNodes != 0) {
-    if ((int)param_1->m_numNodes < 1) {
+  if (tree->m_numNodes != 0) {
+    if ((int)tree->m_numNodes < 1) {
       _wassert(L"idx >= 0 && idx < getNumNodes()",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
                0xc2);
     }
-    puVar12 = param_1->m_data;
+    puVar12 = tree->m_data;
     if (puVar12 == (uint *)0x0) {
       _wassert(L"m_data",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
                0xc3);
-      puVar12 = param_1->m_data;
+      puVar12 = tree->m_data;
     }
     uVar10 = *puVar12;
-    fVar1 = (param_2->m_min).v[2];
-    fVar2 = (param_2->m_max).v[2];
-    uVar6 = *(undefined8 *)(param_2->m_max).v;
+    fVar1 = (bounds->m_min).v[2];
+    fVar2 = (bounds->m_max).v[2];
+    uVar6 = *(undefined8 *)(bounds->m_max).v;
     *(undefined8 *)(this->m_traversal).m_stack.m_stack[0].node.m_aabbMin.v =
-         *(undefined8 *)(param_2->m_min).v;
+         *(undefined8 *)(bounds->m_min).v;
     *(ulonglong *)((this->m_traversal).m_stack.m_stack[0].node.m_aabbMin.v + 2) =
          (ulonglong)(uint)fVar1;
     *(undefined8 *)(this->m_traversal).m_stack.m_stack[0].node.m_aabbMax.v = uVar6;
@@ -603,7 +601,7 @@ Umbra::NodeLocator::findNode
     (this->m_traversal).m_stack.m_head = 0;
   }
   (this->m_traversal).m_first = true;
-  bVar11 = KDTraversal<Umbra::PointTraverse<1>_>::next(&this->m_traversal,param_4,local_res8);
+  bVar11 = KDTraversal<Umbra::PointTraverse<1>_>::next(&this->m_traversal,out,local_res8);
   return bVar11;
 }
 
@@ -614,7 +612,7 @@ Umbra::NodeLocator::findNode
 
 bool __thiscall
 Umbra::KDTraversal<Umbra::PointTraverse<1>_>::next
-          (KDTraversal<Umbra::PointTraverse<1>_> *this,Node *param_1,NoUserData *param_2)
+          (KDTraversal<Umbra::PointTraverse<1>_> *this,Node *n,NoUserData *data)
 
 {
   float fVar1;
@@ -627,15 +625,15 @@ Umbra::KDTraversal<Umbra::PointTraverse<1>_>::next
   longlong lVar8;
   longlong lVar9;
   int iVar10;
-  KDTraverseEntry KVar11;
-  float fVar12;
+  KDTraverseEntry which;
+  float fVar11;
   float local_res8 [2];
   float fStack_54;
   float local_4c;
   float fStack_48;
   
   if ((this->m_stack).m_head != -1) {
-    fVar12 = 0.5;
+    fVar11 = 0.5;
     do {
       if (this->m_first == false) {
         bVar6 = true;
@@ -662,13 +660,13 @@ Umbra::KDTraversal<Umbra::PointTraverse<1>_>::next
         this->m_first = false;
       }
 LAB_142997324:
-      KVar11 = ENTER_NONE;
+      which = ENTER_NONE;
       bVar7 = false;
       if (bVar6) {
         iVar10 = (this->m_stack).m_head;
         bVar4 = *(byte *)((longlong)&this->m_spec + (longlong)iVar10 * 0x28 + 0x69);
         if (bVar4 == 3) {
-          *param_1 = (this->m_stack).m_stack[iVar10].node;
+          *n = (this->m_stack).m_stack[iVar10].node;
           bVar7 = true;
         }
         else {
@@ -701,12 +699,12 @@ LAB_142997324:
                        ,0xe5);
             }
             fVar1 = (*(float *)((longlong)&this->m_spec + (ulonglong)bVar5 * 4 + lVar8 + 0x5c) +
-                    (this->m_stack).m_stack[lVar9].node.m_aabbMin.v[bVar5]) * fVar12;
+                    (this->m_stack).m_stack[lVar9].node.m_aabbMin.v[bVar5]) * fVar11;
           }
-          KVar11 = (fVar1 <= (this->m_spec).m_coord.v[bVar4]) + ENTER_LEFT;
+          which = (fVar1 <= (this->m_spec).m_coord.v[bVar4]) + ENTER_LEFT;
         }
       }
-      KDTraverseStack<Umbra::NoUserData>::traverse(&this->m_stack,KVar11);
+      KDTraverseStack<Umbra::NoUserData>::traverse(&this->m_stack,which);
       if (bVar7) {
         return true;
       }

@@ -30,18 +30,18 @@
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *param_1,int param_2)
+characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *cgGlobals,int characterIndex)
 
 {
   char cVar1;
   characterInfo_t *pcVar2;
   
-  cVar1 = (**(code **)(*(longlong *)param_1 + 0x50))();
+  cVar1 = (**(code **)(*(longlong *)cgGlobals + 0x50))();
   if (cVar1 == '\0') {
-    pcVar2 = CgGlobalsSP::GetCharacterInfo((CgGlobalsSP *)param_1,param_2);
+    pcVar2 = CgGlobalsSP::GetCharacterInfo((CgGlobalsSP *)cgGlobals,characterIndex);
     return pcVar2;
   }
-  if (param_1[1].predictedPlayerState.rxvOmnvars[0x40].timeModified <= (uint)param_2) {
+  if (cgGlobals[1].predictedPlayerState.rxvOmnvars[0x40].timeModified <= (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",0xc,
                        ASSERT_TYPE_ASSERT,
@@ -51,7 +51,8 @@ characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *param_1,int param_2)
                       );
   }
   return (characterInfo_t *)
-         ((longlong)param_2 * 0x39c8 + (longlong)param_1[1].predictedPlayerState.rxvOmnvars[0x3e]);
+         ((longlong)characterIndex * 0x39c8 +
+         (longlong)cgGlobals[1].predictedPlayerState.rxvOmnvars[0x3e]);
 }
 
 
@@ -85,20 +86,20 @@ characterInfo_t * __cdecl CG_GetCharacterInfo(cg_t *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-characterInfo_t * __thiscall CgStatic::GetCharacterInfo(CgStatic *this,int param_1)
+characterInfo_t * __thiscall CgStatic::GetCharacterInfo(CgStatic *this,int characterIndex)
 
 {
-  cg_t *pcVar1;
-  characterInfo_t *pcVar2;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if (pcVar1 == (cg_t *)0x0) {
+  cgGlobals = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if (cgGlobals == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pcVar2 = CG_GetCharacterInfo(pcVar1,param_1);
-  return pcVar2;
+  pcVar1 = CG_GetCharacterInfo(cgGlobals,characterIndex);
+  return pcVar1;
 }
 
 
@@ -134,20 +135,20 @@ characterInfo_t * __thiscall CgStatic::GetCharacterInfo(CgStatic *this,int param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Door_ResetDoorStates(LocalClientNum_t param_1)
+void __cdecl CG_Door_ResetDoorStates(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  cg_t *pcVar2;
-  undefined1 auVar3 [16];
-  char cVar4;
-  longlong lVar5;
-  characterInfo_t *pcVar6;
+  int characterIndex;
+  cg_t *cgGlobals;
+  undefined1 auVar1 [16];
+  char cVar2;
+  longlong lVar3;
+  characterInfo_t *pcVar4;
   CgStatic *this;
-  characterInfo_t *pcVar7;
-  undefined8 uVar8;
+  characterInfo_t *pcVar5;
+  undefined8 uVar6;
   
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -161,78 +162,78 @@ void __cdecl CG_Door_ResetDoorStates(LocalClientNum_t param_1)
                        "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                       );
   }
-  pcVar2 = cg_t::ms_cgArray[(int)param_1];
-  if (pcVar2->nextSnap == (snapshot_t *)0x0) {
+  cgGlobals = cg_t::ms_cgArray[(int)localClientNum];
+  if (cgGlobals->nextSnap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  lVar5 = (**(code **)(pcVar2->nextSnap->_padding_ + 8))(pcVar2->nextSnap,param_1);
-  if (lVar5 == 0) {
+  lVar3 = (**(code **)(cgGlobals->nextSnap->_padding_ + 8))(cgGlobals->nextSnap,localClientNum);
+  if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
-  iVar1 = pcVar2->clientNum;
-  cVar4 = (**(code **)(*(longlong *)pcVar2 + 0x48))(pcVar2,iVar1);
-  if (cVar4 == '\0') {
-    pcVar6 = (characterInfo_t *)0x0;
+  characterIndex = cgGlobals->clientNum;
+  cVar2 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,characterIndex);
+  if (cVar2 == '\0') {
+    pcVar4 = (characterInfo_t *)0x0;
   }
   else {
-    pcVar6 = CG_GetCharacterInfo(pcVar2,iVar1);
+    pcVar4 = CG_GetCharacterInfo(cgGlobals,characterIndex);
   }
-  this = CgStatic::GetLocalClientStatics(param_1);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
   if (this != (CgStatic *)0x0) {
-    pcVar7 = CgStatic::GetCharacterInfo(this,pcVar2->clientNum);
-    auVar3 = vinsertps_avx(ZEXT416(*(uint *)(lVar5 + 0x3fc)),ZEXT416(*(uint *)(lVar5 + 0x400)),0x10)
+    pcVar5 = CgStatic::GetCharacterInfo(this,cgGlobals->clientNum);
+    auVar1 = vinsertps_avx(ZEXT416(*(uint *)(lVar3 + 0x3fc)),ZEXT416(*(uint *)(lVar3 + 0x400)),0x10)
     ;
-    uVar8 = auVar3._0_8_;
-    if (pcVar6 != (characterInfo_t *)0x0) {
-      pcVar6->prevDoorState[0].index = (int)uVar8;
-      pcVar6->prevDoorState[0].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      pcVar6->nextDoorState[0].index = (int)uVar8;
-      pcVar6->nextDoorState[0].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      pcVar6->doorState[0].index = (int)uVar8;
-      pcVar6->doorState[0].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar6->prevDoorState[0].owner = 0;
-      *(undefined4 *)&pcVar6->nextDoorState[0].owner = 0;
-      *(undefined4 *)&pcVar6->doorState[0].owner = 0;
+    uVar6 = auVar1._0_8_;
+    if (pcVar4 != (characterInfo_t *)0x0) {
+      pcVar4->prevDoorState[0].index = (int)uVar6;
+      pcVar4->prevDoorState[0].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      pcVar4->nextDoorState[0].index = (int)uVar6;
+      pcVar4->nextDoorState[0].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      pcVar4->doorState[0].index = (int)uVar6;
+      pcVar4->doorState[0].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar4->prevDoorState[0].owner = 0;
+      *(undefined4 *)&pcVar4->nextDoorState[0].owner = 0;
+      *(undefined4 *)&pcVar4->doorState[0].owner = 0;
     }
-    if (pcVar7 != (characterInfo_t *)0x0) {
-      pcVar7->prevDoorState[0].index = (int)uVar8;
-      pcVar7->prevDoorState[0].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      pcVar7->nextDoorState[0].index = (int)uVar8;
-      pcVar7->nextDoorState[0].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      pcVar7->doorState[0].index = (int)uVar8;
-      pcVar7->doorState[0].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar7->prevDoorState[0].owner = 0;
-      *(undefined4 *)&pcVar7->nextDoorState[0].owner = 0;
-      *(undefined4 *)&pcVar7->doorState[0].owner = 0;
+    if (pcVar5 != (characterInfo_t *)0x0) {
+      pcVar5->prevDoorState[0].index = (int)uVar6;
+      pcVar5->prevDoorState[0].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      pcVar5->nextDoorState[0].index = (int)uVar6;
+      pcVar5->nextDoorState[0].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      pcVar5->doorState[0].index = (int)uVar6;
+      pcVar5->doorState[0].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar5->prevDoorState[0].owner = 0;
+      *(undefined4 *)&pcVar5->nextDoorState[0].owner = 0;
+      *(undefined4 *)&pcVar5->doorState[0].owner = 0;
     }
-    auVar3 = vinsertps_avx(ZEXT416(*(uint *)(lVar5 + 0x40c)),ZEXT416(*(uint *)(lVar5 + 0x410)),0x10)
+    auVar1 = vinsertps_avx(ZEXT416(*(uint *)(lVar3 + 0x40c)),ZEXT416(*(uint *)(lVar3 + 0x410)),0x10)
     ;
-    uVar8 = auVar3._0_8_;
-    if (pcVar6 != (characterInfo_t *)0x0) {
-      pcVar6->prevDoorState[1].index = (int)uVar8;
-      pcVar6->prevDoorState[1].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar6->prevDoorState[1].owner = 0;
-      pcVar6->nextDoorState[1].index = (int)uVar8;
-      pcVar6->nextDoorState[1].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar6->nextDoorState[1].owner = 0;
-      pcVar6->doorState[1].index = (int)uVar8;
-      pcVar6->doorState[1].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar6->doorState[1].owner = 0;
+    uVar6 = auVar1._0_8_;
+    if (pcVar4 != (characterInfo_t *)0x0) {
+      pcVar4->prevDoorState[1].index = (int)uVar6;
+      pcVar4->prevDoorState[1].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar4->prevDoorState[1].owner = 0;
+      pcVar4->nextDoorState[1].index = (int)uVar6;
+      pcVar4->nextDoorState[1].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar4->nextDoorState[1].owner = 0;
+      pcVar4->doorState[1].index = (int)uVar6;
+      pcVar4->doorState[1].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar4->doorState[1].owner = 0;
     }
-    if (pcVar7 != (characterInfo_t *)0x0) {
-      pcVar7->prevDoorState[1].index = (int)uVar8;
-      pcVar7->prevDoorState[1].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar7->prevDoorState[1].owner = 0;
-      pcVar7->nextDoorState[1].index = (int)uVar8;
-      pcVar7->nextDoorState[1].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar7->nextDoorState[1].owner = 0;
-      pcVar7->doorState[1].index = (int)uVar8;
-      pcVar7->doorState[1].angle = (float)(int)((ulonglong)uVar8 >> 0x20);
-      *(undefined4 *)&pcVar7->doorState[1].owner = 0;
+    if (pcVar5 != (characterInfo_t *)0x0) {
+      pcVar5->prevDoorState[1].index = (int)uVar6;
+      pcVar5->prevDoorState[1].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar5->prevDoorState[1].owner = 0;
+      pcVar5->nextDoorState[1].index = (int)uVar6;
+      pcVar5->nextDoorState[1].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar5->nextDoorState[1].owner = 0;
+      pcVar5->doorState[1].index = (int)uVar6;
+      pcVar5->doorState[1].angle = (float)(int)((ulonglong)uVar6 >> 0x20);
+      *(undefined4 *)&pcVar5->doorState[1].owner = 0;
     }
   }
   return;
@@ -272,7 +273,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_Door_ScriptableIsDoor(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_Door_ScriptableIsDoor(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   dvar_t *pdVar1;
@@ -286,7 +287,7 @@ bool __cdecl CG_Door_ScriptableIsDoor(LocalClientNum_t param_1,uint param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
   if ((pdVar1->current).enabled != false) {
-    pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+    pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
     if (pSVar2->def != (ScriptableDef *)0x0) {
       return (pSVar2->def->flags & 0x180000U) != 0;
     }
@@ -326,7 +327,7 @@ bool __cdecl CG_Door_ScriptableIsDoor(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Door_SetCharacterDoorAngle(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Door_SetCharacterDoorAngle(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   char *pcVar1;
@@ -337,115 +338,115 @@ void __cdecl CG_Door_SetCharacterDoorAngle(LocalClientNum_t param_1,centity_t *p
   bool bVar6;
   dvar_t *pdVar7;
   char cVar8;
-  cg_t *pcVar9;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar9;
   characterInfo_t *pcVar10;
-  characterInfo_t *pcVar11;
-  uint uVar12;
-  bool *pbVar13;
-  longlong lVar14;
-  undefined1 auVar15 [16];
+  uint uVar11;
+  bool *pbVar12;
+  longlong lVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
   
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar9 == (cg_t *)0x0) {
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+  if (cgGlobals == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pcVar9->nextSnap == (snapshot_t *)0x0) {
+  if (cgGlobals->nextSnap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  iVar2 = (param_2->nextState).clientNum;
-  cVar8 = (**(code **)(*(longlong *)pcVar9 + 0x48))(pcVar9,iVar2);
+  iVar2 = (cent->nextState).clientNum;
+  cVar8 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,iVar2);
   if (((cVar8 != '\0') &&
-      (pcVar10 = CG_GetCharacterInfo(pcVar9,iVar2), pcVar10 != (characterInfo_t *)0x0)) &&
-     (pcVar10->infoValid != 0)) {
-    iVar2 = pcVar9->clientNum;
-    cVar8 = (**(code **)(*(longlong *)pcVar9 + 0x48))(pcVar9);
+      (pcVar9 = CG_GetCharacterInfo(cgGlobals,iVar2), pcVar9 != (characterInfo_t *)0x0)) &&
+     (pcVar9->infoValid != 0)) {
+    iVar2 = cgGlobals->clientNum;
+    cVar8 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals);
     if (((cVar8 == '\0') ||
-        (pcVar11 = CG_GetCharacterInfo(pcVar9,iVar2), pcVar11 == (characterInfo_t *)0x0)) ||
-       (pcVar11->infoValid == 0)) {
-      pcVar11 = (characterInfo_t *)0x0;
+        (pcVar10 = CG_GetCharacterInfo(cgGlobals,iVar2), pcVar10 == (characterInfo_t *)0x0)) ||
+       (pcVar10->infoValid == 0)) {
+      pcVar10 = (characterInfo_t *)0x0;
     }
-    fVar16 = 0.0027777778;
-    fVar17 = 0.5;
-    fVar18 = 1.0;
-    fVar19 = 360.0;
-    pbVar13 = &pcVar10->prevDoorState[0].owner;
-    lVar14 = 2;
+    fVar15 = 0.0027777778;
+    fVar16 = 0.5;
+    fVar17 = 1.0;
+    fVar18 = 360.0;
+    pbVar12 = &pcVar9->prevDoorState[0].owner;
+    lVar13 = 2;
     do {
-      if ((((int)(param_2->nextState).number != pcVar9->clientNum) || (pbVar13[0x30] == false)) ||
-         (pcVar9->inKillCam != 0)) {
-        pcVar1 = pbVar13 + 0x28;
+      if ((((int)(cent->nextState).number != cgGlobals->clientNum) || (pbVar12[0x30] == false)) ||
+         (cgGlobals->inKillCam != 0)) {
+        pcVar1 = pbVar12 + 0x28;
         pcVar1[0] = -1;
         pcVar1[1] = -1;
         pcVar1[2] = -1;
         pcVar1[3] = -1;
-        pbVar13[0x30] = false;
-        uVar12 = ((DoorClientState *)(pbVar13 + -8))->index;
-        if ((uVar12 != 0xffffffff) || (*(int *)(pbVar13 + 0x10) != -1)) {
+        pbVar12[0x30] = false;
+        uVar11 = ((DoorClientState *)(pbVar12 + -8))->index;
+        if ((uVar11 != 0xffffffff) || (*(int *)(pbVar12 + 0x10) != -1)) {
           bVar6 = false;
-          if (pcVar11 != (characterInfo_t *)0x0) {
-            if (((int)(param_2->nextState).number != pcVar9->clientNum) &&
-               ((uVar3 = pcVar11->doorState[0].index, uVar12 == uVar3 ||
-                (*(uint *)(pbVar13 + 0x10) == uVar3)))) {
-              if ((*pbVar13 != false) || (pbVar13[0x18] != false)) {
-                pcVar9->doorAvailable[0] = false;
+          if (pcVar10 != (characterInfo_t *)0x0) {
+            if (((int)(cent->nextState).number != cgGlobals->clientNum) &&
+               ((uVar3 = pcVar10->doorState[0].index, uVar11 == uVar3 ||
+                (*(uint *)(pbVar12 + 0x10) == uVar3)))) {
+              if ((*pbVar12 != false) || (pbVar12[0x18] != false)) {
+                cgGlobals->doorAvailable[0] = false;
               }
-              pcVar9->doorSettle[0] = false;
+              cgGlobals->doorSettle[0] = false;
             }
-            if (((((DoorClientState *)(pbVar13 + -8))->index == pcVar11->prevDoorState[0].index) ||
-                (*(uint *)(pbVar13 + 0x10) == pcVar11->nextDoorState[0].index)) &&
-               ((pcVar11->prevDoorState[0].owner != false ||
-                (pcVar11->nextDoorState[0].owner != false)))) {
+            if (((((DoorClientState *)(pbVar12 + -8))->index == pcVar10->prevDoorState[0].index) ||
+                (*(uint *)(pbVar12 + 0x10) == pcVar10->nextDoorState[0].index)) &&
+               ((pcVar10->prevDoorState[0].owner != false ||
+                (pcVar10->nextDoorState[0].owner != false)))) {
               bVar6 = true;
             }
-            if (((int)(param_2->nextState).number != pcVar9->clientNum) &&
-               ((uVar12 = pcVar11->doorState[1].index,
-                ((DoorClientState *)(pbVar13 + -8))->index == uVar12 ||
-                (*(uint *)(pbVar13 + 0x10) == uVar12)))) {
-              if ((*pbVar13 != false) || (pbVar13[0x18] != false)) {
-                pcVar9->doorAvailable[1] = false;
+            if (((int)(cent->nextState).number != cgGlobals->clientNum) &&
+               ((uVar11 = pcVar10->doorState[1].index,
+                ((DoorClientState *)(pbVar12 + -8))->index == uVar11 ||
+                (*(uint *)(pbVar12 + 0x10) == uVar11)))) {
+              if ((*pbVar12 != false) || (pbVar12[0x18] != false)) {
+                cgGlobals->doorAvailable[1] = false;
               }
-              pcVar9->doorSettle[1] = false;
+              cgGlobals->doorSettle[1] = false;
             }
-            uVar12 = ((DoorClientState *)(pbVar13 + -8))->index;
-            if (((uVar12 == pcVar11->prevDoorState[1].index) ||
-                (*(uint *)(pbVar13 + 0x10) == pcVar11->nextDoorState[1].index)) &&
-               ((pcVar11->prevDoorState[1].owner != false ||
-                (pcVar11->nextDoorState[1].owner != false)))) {
+            uVar11 = ((DoorClientState *)(pbVar12 + -8))->index;
+            if (((uVar11 == pcVar10->prevDoorState[1].index) ||
+                (*(uint *)(pbVar12 + 0x10) == pcVar10->nextDoorState[1].index)) &&
+               ((pcVar10->prevDoorState[1].owner != false ||
+                (pcVar10->nextDoorState[1].owner != false)))) {
               bVar6 = true;
             }
-            if ((bVar6) && (pcVar9->inKillCam == 0)) goto LAB_1403e008b;
+            if ((bVar6) && (cgGlobals->inKillCam == 0)) goto LAB_1403e008b;
           }
-          if (*(uint *)(pbVar13 + 0x10) == uVar12) {
-            fVar4 = (*(float *)(pbVar13 + 0x14) - *(float *)(pbVar13 + -4)) * fVar16;
-            auVar15._0_12_ = ZEXT812(0);
-            auVar15._12_4_ = 0;
-            auVar5 = vroundss_avx(auVar15,ZEXT416((uint)(fVar4 + fVar17)),1);
-            fVar4 = (fVar4 - auVar5._0_4_) * fVar18 * pcVar9->frameInterpolation +
-                    fVar16 * *(float *)(pbVar13 + -4);
-            auVar5 = vroundss_avx(auVar15,ZEXT416((uint)(fVar4 + fVar17)),1);
-            *(float *)(pbVar13 + 0x2c) = (fVar4 - auVar5._0_4_) * fVar19;
-            *(undefined4 *)(pbVar13 + 0x28) = *(undefined4 *)(pbVar13 + 0x10);
-            if ((*pbVar13 == false) && (pbVar13[0x18] == false)) {
+          if (*(uint *)(pbVar12 + 0x10) == uVar11) {
+            fVar4 = (*(float *)(pbVar12 + 0x14) - *(float *)(pbVar12 + -4)) * fVar15;
+            auVar14._0_12_ = ZEXT812(0);
+            auVar14._12_4_ = 0;
+            auVar5 = vroundss_avx(auVar14,ZEXT416((uint)(fVar4 + fVar16)),1);
+            fVar4 = (fVar4 - auVar5._0_4_) * fVar17 * cgGlobals->frameInterpolation +
+                    fVar15 * *(float *)(pbVar12 + -4);
+            auVar5 = vroundss_avx(auVar14,ZEXT416((uint)(fVar4 + fVar16)),1);
+            *(float *)(pbVar12 + 0x2c) = (fVar4 - auVar5._0_4_) * fVar18;
+            *(undefined4 *)(pbVar12 + 0x28) = *(undefined4 *)(pbVar12 + 0x10);
+            if ((*pbVar12 == false) && (pbVar12[0x18] == false)) {
               cVar8 = '\0';
             }
             else {
               cVar8 = '\x01';
             }
 LAB_1403dffbd:
-            pbVar13[0x30] = (bool)cVar8;
+            pbVar12[0x30] = (bool)cVar8;
           }
-          else if (uVar12 != 0xffffffff) {
-            *(float *)(pbVar13 + 0x2c) = *(float *)(pbVar13 + -4);
-            *(uint *)(pbVar13 + 0x28) = ((DoorClientState *)(pbVar13 + -8))->index;
-            cVar8 = *pbVar13;
+          else if (uVar11 != 0xffffffff) {
+            *(float *)(pbVar12 + 0x2c) = *(float *)(pbVar12 + -4);
+            *(uint *)(pbVar12 + 0x28) = ((DoorClientState *)(pbVar12 + -8))->index;
+            cVar8 = *pbVar12;
             goto LAB_1403dffbd;
           }
           pdVar7 = DCONST_DVARINT_bg_doorSnapshotDebugPrint;
@@ -456,7 +457,7 @@ LAB_1403dffbd:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_doorSnapshotDebugPrint);
-          if ((pdVar7->current).integer == (param_2->nextState).clientNum) {
+          if ((pdVar7->current).integer == (cent->nextState).clientNum) {
             Com_Printf(0,
                        "DOOR-CLIENT-Script : Prev: %0.2f  Next: %0.2f  FInterp: %f  Final: %0.2f  PrevSnapT: %d  NextSnapT: %d  PrevIndex: %d  NextIndex: %d \n"
                       );
@@ -464,9 +465,9 @@ LAB_1403dffbd:
         }
       }
 LAB_1403e008b:
-      pbVar13 = pbVar13 + 0xc;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
+      pbVar12 = pbVar12 + 0xc;
+      lVar13 = lVar13 + -1;
+    } while (lVar13 != 0);
   }
   return;
 }
@@ -490,20 +491,20 @@ LAB_1403e008b:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-DynEntityList * __cdecl DynEnt_GetDynEntityList(DynEntityListId param_1)
+DynEntityList * __cdecl DynEnt_GetDynEntityList(DynEntityListId index)
 
 {
   DynEntityList *pDVar1;
   
-  if (0x5ff < param_1) {
+  if (0x5ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                        "index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
   }
-  pDVar1 = g_dynEntityLists + param_1;
-  if (g_dynEntityLists[param_1].index == DEFAULT_DYNENTITY_LIST_ID) {
+  pDVar1 = g_dynEntityLists + index;
+  if (g_dynEntityLists[index].index == DEFAULT_DYNENTITY_LIST_ID) {
     pDVar1 = (DynEntityList *)0x0;
   }
   return pDVar1;
@@ -541,41 +542,42 @@ DynEntityList * __cdecl DynEnt_GetDynEntityList(DynEntityListId param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Door_SetScriptableAngle(LocalClientNum_t param_1,uint param_2,float param_3)
+void __cdecl
+CG_Door_SetScriptableAngle(LocalClientNum_t localClientNum,uint scriptableIndex,float targetAngle)
 
 {
   dvar_t *pdVar1;
   ScriptableLinkType SVar2;
   int iVar3;
-  uint uVar4;
-  ScriptableInstanceContextSecure *pSVar5;
-  DynEntityDef *pDVar6;
+  uint dynEntId;
+  ScriptableInstanceContextSecure *context;
+  DynEntityDef *pDVar4;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pSVar5 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  BG_Door_CalcDoorAngles(&pSVar5->anglesInitial,param_3,&local_68);
-  if (local_68.v[1] != (pSVar5->angles).v[1]) {
-    iVar3 = ScriptableCl_IsLinked(param_1,param_2);
+  context = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  BG_Door_CalcDoorAngles(&context->anglesInitial,targetAngle,&local_68);
+  if (local_68.v[1] != (context->angles).v[1]) {
+    iVar3 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
     if (iVar3 != 0) {
-      SVar2 = ScriptableCl_GetLinkType(param_1,param_2);
+      SVar2 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
       if (SVar2 == SCRIPTABLE_LINK_DYNENT) {
-        uVar4 = ScriptableCl_GetLinkObject(param_1,param_2);
-        pDVar6 = DynEnt_GetDef(uVar4,DYNENT_BASIS_MODEL);
-        if (pDVar6 == (DynEntityDef *)0x0) {
+        dynEntId = ScriptableCl_GetLinkObject(localClientNum,scriptableIndex);
+        pDVar4 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
+        if (pDVar4 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x14e,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
         }
-        if (pDVar6->clientId[(int)param_1] == 0xffff) {
+        if (pDVar4->clientId[(int)localClientNum] == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x14f,ASSERT_TYPE_ASSERT,
                              "(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
         }
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x142,ASSERT_TYPE_ASSERT,
@@ -583,7 +585,8 @@ void __cdecl CG_Door_SetScriptableAngle(LocalClientNum_t param_1,uint param_2,fl
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[(int)param_1][0] <= pDVar6->clientId[(int)param_1]) {
+        if (g_dynEntClientEntsAllocCount[(int)localClientNum][0] <=
+            pDVar4->clientId[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -592,17 +595,18 @@ void __cdecl CG_Door_SetScriptableAngle(LocalClientNum_t param_1,uint param_2,fl
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientLists[(int)param_1][0] == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[(int)localClientNum][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        if ((g_dynEntClientLists[(int)param_1][0] + pDVar6->clientId[(int)param_1] !=
+        if ((g_dynEntClientLists[(int)localClientNum][0] + pDVar4->clientId[(int)localClientNum] !=
              (DynEntityClient *)0x0) &&
-           (g_dynEntClientLists[(int)param_1][0][pDVar6->clientId[(int)param_1]].activeModel !=
-            (XModel *)0x0)) {
-          ScriptableCL_SetPose(param_1,param_2,pSVar5,&pSVar5->originInitial,&local_68,true);
+           (g_dynEntClientLists[(int)localClientNum][0][pDVar4->clientId[(int)localClientNum]].
+            activeModel != (XModel *)0x0)) {
+          ScriptableCL_SetPose
+                    (localClientNum,scriptableIndex,context,&context->originInitial,&local_68,true);
         }
       }
     }
@@ -613,8 +617,8 @@ void __cdecl CG_Door_SetScriptableAngle(LocalClientNum_t param_1,uint param_2,fl
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_doorAngleDebugPrint);
-    if ((pdVar1->current).integer == param_2) {
-      CG_GetLocalClientGlobals(param_1);
+    if ((pdVar1->current).integer == scriptableIndex) {
+      CG_GetLocalClientGlobals(localClientNum);
       Com_Printf_NoFilter("DOOR-Set Scriptable %0.3f  Time: %d \n");
     }
   }
@@ -655,89 +659,89 @@ void __cdecl CG_Door_SetScriptableAngle(LocalClientNum_t param_1,uint param_2,fl
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_Door_UpdateScriptableAngles(LocalClientNum_t param_1)
+void __cdecl CG_Door_UpdateScriptableAngles(LocalClientNum_t localClientNum)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char cVar3;
-  cg_t *pcVar4;
-  characterInfo_t *pcVar5;
-  characterInfo_t *pcVar6;
-  centity_t *pcVar7;
-  DoorClientState *pDVar8;
-  undefined1 uVar9;
-  longlong lVar10;
-  char *pcVar11;
-  int iVar12;
+  uint scriptableIndex;
+  dvar_t *pdVar1;
+  char cVar2;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar3;
+  characterInfo_t *pcVar4;
+  centity_t *pcVar5;
+  DoorClientState *pDVar6;
+  undefined1 uVar7;
+  longlong lVar8;
+  char *pcVar9;
+  int iVar10;
   char local_res10 [8];
   
   Sys_ProfBeginNamedEvent(0xff808080,"CG_Door_UpdateScriptableAngles");
-  pdVar2 = DVARBOOL_bg_doorEnableEnhanced;
+  pdVar1 = DVARBOOL_bg_doorEnableEnhanced;
   if (DVARBOOL_bg_doorEnableEnhanced != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
-    if ((pdVar2->current).enabled != false) {
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
-      iVar12 = pcVar4->clientNum;
-      cVar3 = (**(code **)(*(longlong *)pcVar4 + 0x48))(pcVar4,iVar12);
-      pcVar6 = (characterInfo_t *)0x0;
-      pcVar5 = pcVar6;
-      if (cVar3 != '\0') {
-        pcVar5 = CG_GetCharacterInfo(pcVar4,iVar12);
+    if ((pdVar1->current).enabled != false) {
+      cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+      iVar10 = cgGlobals->clientNum;
+      cVar2 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,iVar10);
+      pcVar4 = (characterInfo_t *)0x0;
+      pcVar3 = pcVar4;
+      if (cVar2 != '\0') {
+        pcVar3 = CG_GetCharacterInfo(cgGlobals,iVar10);
       }
       local_res10[0] = '\0';
       local_res10[1] = '\0';
-      uVar9 = 0;
+      uVar7 = 0;
       if (0 < cls.maxClients) {
         do {
-          lVar10 = 2;
-          iVar12 = (int)pcVar6;
-          cVar3 = (**(code **)(*(longlong *)pcVar4 + 0x48))(pcVar4,pcVar6);
-          if ((((cVar3 != '\0') &&
-               (pcVar6 = CG_GetCharacterInfo(pcVar4,iVar12), pcVar6 != (characterInfo_t *)0x0)) &&
-              (pcVar6->infoValid != 0)) && (iVar12 != pcVar4->clientNum)) {
-            pcVar7 = CG_GetEntity(param_1,iVar12);
-            if ((pcVar7 == (centity_t *)0x0) || ((pcVar7->flags & 1) == 0)) {
-              pcVar6->prevDoorState[0].index = 0xffffffff;
-              pcVar6->doorState[0].index = 0xffffffff;
-              pcVar6->prevDoorState[1].index = 0xffffffff;
-              pcVar6->doorState[1].index = 0xffffffff;
+          lVar8 = 2;
+          iVar10 = (int)pcVar4;
+          cVar2 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,pcVar4);
+          if ((((cVar2 != '\0') &&
+               (pcVar4 = CG_GetCharacterInfo(cgGlobals,iVar10), pcVar4 != (characterInfo_t *)0x0))
+              && (pcVar4->infoValid != 0)) && (iVar10 != cgGlobals->clientNum)) {
+            pcVar5 = CG_GetEntity(localClientNum,iVar10);
+            if ((pcVar5 == (centity_t *)0x0) || ((pcVar5->flags & 1) == 0)) {
+              pcVar4->prevDoorState[0].index = 0xffffffff;
+              pcVar4->doorState[0].index = 0xffffffff;
+              pcVar4->prevDoorState[1].index = 0xffffffff;
+              pcVar4->doorState[1].index = 0xffffffff;
             }
             else {
-              pDVar8 = pcVar6->doorState;
+              pDVar6 = pcVar4->doorState;
               do {
-                uVar1 = pDVar8->index;
-                if (uVar1 - 1 < 0xfffffffe) {
-                  if (uVar1 == pcVar5->doorState[0].index) {
+                scriptableIndex = pDVar6->index;
+                if (scriptableIndex - 1 < 0xfffffffe) {
+                  if (scriptableIndex == pcVar3->doorState[0].index) {
                     local_res10[0] = 1;
                   }
                   else {
-                    if (uVar1 == pcVar5->doorState[1].index) {
-                      uVar9 = 1;
+                    if (scriptableIndex == pcVar3->doorState[1].index) {
+                      uVar7 = 1;
                     }
-                    local_res10[1] = uVar9;
+                    local_res10[1] = uVar7;
                   }
-                  CG_Door_SetScriptableAngle(param_1,uVar1,pDVar8->angle);
+                  CG_Door_SetScriptableAngle(localClientNum,scriptableIndex,pDVar6->angle);
                 }
-                pDVar8 = pDVar8 + 1;
-                lVar10 = lVar10 + -1;
-              } while (lVar10 != 0);
+                pDVar6 = pDVar6 + 1;
+                lVar8 = lVar8 + -1;
+              } while (lVar8 != 0);
             }
           }
-          pcVar6 = (characterInfo_t *)(ulonglong)(iVar12 + 1U);
-        } while ((int)(iVar12 + 1U) < cls.maxClients);
+          pcVar4 = (characterInfo_t *)(ulonglong)(iVar10 + 1U);
+        } while ((int)(iVar10 + 1U) < cls.maxClients);
       }
-      lVar10 = 2;
-      pcVar11 = local_res10;
-      pDVar8 = pcVar5->doorState;
+      lVar8 = 2;
+      pcVar9 = local_res10;
+      pDVar6 = pcVar3->doorState;
       do {
-        if ((pDVar8->index - 1 < 0xfffffffe) && ((pDVar8->owner != false || (*pcVar11 == '\0')))) {
-          CG_Door_SetScriptableAngle(param_1,pDVar8->index,pDVar8->angle);
+        if ((pDVar6->index - 1 < 0xfffffffe) && ((pDVar6->owner != false || (*pcVar9 == '\0')))) {
+          CG_Door_SetScriptableAngle(localClientNum,pDVar6->index,pDVar6->angle);
         }
-        pcVar11 = pcVar11 + 1;
-        pDVar8 = pDVar8 + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        pcVar9 = pcVar9 + 1;
+        pDVar6 = pDVar6 + 1;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
     Sys_ProfEndNamedEvent();
     return;
@@ -766,24 +770,24 @@ void __cdecl CG_Door_UpdateScriptableAngles(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-DynEntityDef * __cdecl DynEnt_GetDef(uint param_1,DynEntityBasis param_2)
+DynEntityDef * __cdecl DynEnt_GetDef(uint dynEntId,DynEntityBasis basis)
 
 {
   DynEntityList *pDVar1;
   
-  if (DYNENT_BASIS_BRUSH < param_2) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xec,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  pDVar1 = DynEnt_GetDynEntityList((DynEntityListId)(param_1 >> 0x13));
+  pDVar1 = DynEnt_GetDynEntityList((DynEntityListId)(dynEntId >> 0x13));
   if (pDVar1 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                        ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
   }
-  if (pDVar1->dynEntCount[param_2] <= (param_1 & 0x7ffff)) {
+  if (pDVar1->dynEntCount[basis] <= (dynEntId & 0x7ffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                        ASSERT_TYPE_ASSERT,
@@ -791,7 +795,7 @@ DynEntityDef * __cdecl DynEnt_GetDef(uint param_1,DynEntityBasis param_2)
                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)")
     ;
   }
-  return pDVar1->dynEntDefList[param_2] + (param_1 & 0x7ffff);
+  return pDVar1->dynEntDefList[basis] + (dynEntId & 0x7ffff);
 }
 
 
@@ -822,12 +826,12 @@ DynEntityDef * __cdecl DynEnt_GetDef(uint param_1,DynEntityBasis param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Door_InitPMoveData(LocalClientNum_t param_1)
+void __cdecl CG_Door_InitPMoveData(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->doorSettle[0] = true;
   pcVar1->doorSettle[1] = true;
   pcVar1->doorAvailable[0] = true;
@@ -867,7 +871,7 @@ void __cdecl CG_Door_InitPMoveData(LocalClientNum_t param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl CG_Door_GetPMoveData(pmove_t *param_1)
+void __cdecl CG_Door_GetPMoveData(pmove_t *pm)
 
 {
   LocalClientNum_t LVar1;
@@ -877,18 +881,18 @@ void __cdecl CG_Door_GetPMoveData(pmove_t *param_1)
   DoorState *pDVar5;
   longlong lVar6;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pbVar4 = param_1->doorAvailable;
-  pDVar5 = param_1->ps->doorState;
+  pbVar4 = pm->doorAvailable;
+  pDVar5 = pm->ps->doorState;
   lVar6 = 2;
   do {
     if (pDVar5->index == 0xffffffff) {
@@ -896,7 +900,7 @@ void __cdecl CG_Door_GetPMoveData(pmove_t *param_1)
       bVar3 = false;
     }
     else {
-      LVar1 = param_1->localClientNum;
+      LVar1 = pm->localClientNum;
       if ((uint)cg_t::ms_allocatedCount <= LVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
@@ -921,8 +925,8 @@ void __cdecl CG_Door_GetPMoveData(pmove_t *param_1)
                           );
       }
       pcVar2 = cg_t::ms_cgArray[(int)LVar1];
-      *pbVar4 = pbVar4[(longlong)pcVar2 + -(longlong)param_1 + 0x6242];
-      bVar3 = pbVar4[(longlong)pcVar2 + -(longlong)param_1 + 0x6240];
+      *pbVar4 = pbVar4[(longlong)pcVar2 + -(longlong)pm + 0x6242];
+      bVar3 = pbVar4[(longlong)pcVar2 + -(longlong)pm + 0x6240];
     }
     pbVar4[2] = bVar3;
     pDVar5 = pDVar5 + 1;
@@ -938,47 +942,48 @@ void __cdecl CG_Door_GetPMoveData(pmove_t *param_1)
 // 1403DF5B0  CG_Door_InterpolateDoorState  (cgame/cg_door.cpp:343)
 
 void __cdecl
-CG_Door_InterpolateDoorState(DoorState *param_1,DoorState *param_2,float param_3,DoorState *param_4)
+CG_Door_InterpolateDoorState
+          (DoorState *doorState,DoorState *nextDoorState,float fraction,DoorState *outState)
 
 {
   float fVar1;
   int iVar2;
   DoorMoveType DVar3;
   
-  if (param_1 == (DoorState *)0x0) {
+  if (doorState == (DoorState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(doorState)","%s");
   }
-  if (param_2 == (DoorState *)0x0) {
+  if (nextDoorState == (DoorState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(nextDoorState)","%s");
   }
-  if (param_4 == (DoorState *)0x0) {
+  if (outState == (DoorState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
-  if (((param_1->moveType == DOOR_MOVE_INVALID) || (param_2->moveType == DOOR_MOVE_INVALID)) ||
-     (param_1->index != param_2->index)) {
-    fVar1 = param_1->angle;
-    iVar2 = param_1->moveTime;
-    DVar3 = param_1->moveType;
-    param_4->index = param_1->index;
-    param_4->angle = fVar1;
-    param_4->moveTime = iVar2;
-    param_4->moveType = DVar3;
+  if (((doorState->moveType == DOOR_MOVE_INVALID) || (nextDoorState->moveType == DOOR_MOVE_INVALID))
+     || (doorState->index != nextDoorState->index)) {
+    fVar1 = doorState->angle;
+    iVar2 = doorState->moveTime;
+    DVar3 = doorState->moveType;
+    outState->index = doorState->index;
+    outState->angle = fVar1;
+    outState->moveTime = iVar2;
+    outState->moveType = DVar3;
   }
   else {
-    fVar1 = param_1->angle;
-    iVar2 = param_1->moveTime;
-    DVar3 = param_1->moveType;
-    param_4->index = param_1->index;
-    param_4->angle = fVar1;
-    param_4->moveTime = iVar2;
-    param_4->moveType = DVar3;
-    param_4->angle = (1.0 - param_3) * param_1->angle + param_3 * param_2->angle;
+    fVar1 = doorState->angle;
+    iVar2 = doorState->moveTime;
+    DVar3 = doorState->moveType;
+    outState->index = doorState->index;
+    outState->angle = fVar1;
+    outState->moveTime = iVar2;
+    outState->moveType = DVar3;
+    outState->angle = (1.0 - fraction) * doorState->angle + fraction * nextDoorState->angle;
   }
   return;
 }
@@ -1003,59 +1008,60 @@ CG_Door_InterpolateDoorState(DoorState *param_1,DoorState *param_2,float param_3
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Door_HandleAudioEvent(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+CG_Door_HandleAudioEvent(LocalClientNum_t localClientNum,uint event,uint scriptableIndex)
 
 {
-  float fVar1;
-  ScriptableStateDef *pSVar2;
-  ScriptableEventDef *pSVar3;
-  uint uVar4;
-  bool bVar5;
-  ScriptableContext SVar6;
-  ScriptablePartDef *pSVar7;
-  ScriptableInstanceContextSecure *pSVar8;
-  uint uVar9;
+  float doorAngle;
+  ScriptableStateDef *pSVar1;
+  ScriptableEventDef *pSVar2;
+  uint uVar3;
+  bool bVar4;
+  ScriptableContext context;
+  ScriptablePartDef *doorPartDef;
+  ScriptableInstanceContextSecure *pSVar5;
+  uint uVar6;
   uint local_res20 [2];
   
-  bVar5 = ScriptableCl_GetInstanceIsInitialized(param_1,param_3);
-  if (bVar5) {
-    SVar6 = ScriptableCl_LocalClientToContext(param_1);
-    pSVar7 = ScriptableCl_GetPartScriptedDefFromName(SVar6,param_3,scr_const.door);
-    pSVar8 = ScriptableCl_GetInstanceCommonContext(param_1,param_3);
-    fVar1 = (pSVar8->anglesInitial).v[1];
-    if (param_2 == 0x90) {
-      BG_Door_NearestAngle(pSVar7,fVar1 + 90.0,fVar1,local_res20);
+  bVar4 = ScriptableCl_GetInstanceIsInitialized(localClientNum,scriptableIndex);
+  if (bVar4) {
+    context = ScriptableCl_LocalClientToContext(localClientNum);
+    doorPartDef = ScriptableCl_GetPartScriptedDefFromName(context,scriptableIndex,scr_const.door);
+    pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+    doorAngle = (pSVar5->anglesInitial).v[1];
+    if (event == 0x90) {
+      BG_Door_NearestAngle(doorPartDef,doorAngle + 90.0,doorAngle,local_res20);
     }
-    else if (param_2 == 0x91) {
-      BG_Door_NearestAngle(pSVar7,fVar1,fVar1,local_res20);
+    else if (event == 0x91) {
+      BG_Door_NearestAngle(doorPartDef,doorAngle,doorAngle,local_res20);
     }
-    else if (param_2 == 0x8f) {
+    else if (event == 0x8f) {
       local_res20[0] = 9;
     }
     else {
       local_res20[0] = 0xf;
-      if (param_2 == 0x8e) {
+      if (event == 0x8e) {
         local_res20[0] = 0xb;
       }
     }
-    uVar4 = local_res20[0];
-    if (pSVar7->numStates <= local_res20[0]) {
+    uVar3 = local_res20[0];
+    if (doorPartDef->numStates <= local_res20[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x191,
                          ASSERT_TYPE_ASSERT,"( stateIndex < partDef->numStates )",
                          "Attempting to play audio for a door state that does not exist.  Do not remove part states from the base door."
                         );
     }
-    uVar9 = 0;
-    pSVar2 = pSVar7->states;
-    if (pSVar2[local_res20[0]].base.numEvents != 0) {
+    uVar6 = 0;
+    pSVar1 = doorPartDef->states;
+    if (pSVar1[local_res20[0]].base.numEvents != 0) {
       do {
-        pSVar3 = pSVar2[uVar4].base.events;
-        if (pSVar3[uVar9].type == Scriptable_EventType_Sound) {
-          ScriptableCl_PlaySound(param_1,param_3,&pSVar3[uVar9].data.sound);
+        pSVar2 = pSVar1[uVar3].base.events;
+        if (pSVar2[uVar6].type == Scriptable_EventType_Sound) {
+          ScriptableCl_PlaySound(localClientNum,scriptableIndex,&pSVar2[uVar6].data.sound);
         }
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < pSVar2[uVar4].base.numEvents);
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < pSVar1[uVar3].base.numEvents);
     }
   }
   return;
@@ -1092,31 +1098,31 @@ void __cdecl CG_Door_HandleAudioEvent(LocalClientNum_t param_1,uint param_2,uint
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Door_PlayerStateToCharacterInfo(LocalClientNum_t param_1,playerState_s *param_2)
+void __cdecl CG_Door_PlayerStateToCharacterInfo(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
-  int iVar1;
-  char cVar2;
-  cg_t *pcVar3;
-  characterInfo_t *pcVar4;
+  int characterIndex;
+  char cVar1;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar2;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_door.cpp",0x1a0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  iVar1 = param_2->clientNum;
-  cVar2 = (**(code **)(*(longlong *)pcVar3 + 0x48))(pcVar3,iVar1);
-  if (cVar2 != '\0') {
-    pcVar4 = CG_GetCharacterInfo(pcVar3,iVar1);
-    if ((pcVar4 != (characterInfo_t *)0x0) && (pcVar4->infoValid != 0)) {
-      pcVar4->doorState[0].index = param_2->doorState[0].index;
-      pcVar4->doorState[0].angle = param_2->doorState[0].angle;
-      pcVar4->doorState[0].owner = param_2->doorState[0].moveType != DOOR_MOVE_INVALID;
-      pcVar4->doorState[1].index = param_2->doorState[1].index;
-      pcVar4->doorState[1].angle = param_2->doorState[1].angle;
-      pcVar4->doorState[1].owner = param_2->doorState[1].moveType != DOOR_MOVE_INVALID;
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+  characterIndex = ps->clientNum;
+  cVar1 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,characterIndex);
+  if (cVar1 != '\0') {
+    pcVar2 = CG_GetCharacterInfo(cgGlobals,characterIndex);
+    if ((pcVar2 != (characterInfo_t *)0x0) && (pcVar2->infoValid != 0)) {
+      pcVar2->doorState[0].index = ps->doorState[0].index;
+      pcVar2->doorState[0].angle = ps->doorState[0].angle;
+      pcVar2->doorState[0].owner = ps->doorState[0].moveType != DOOR_MOVE_INVALID;
+      pcVar2->doorState[1].index = ps->doorState[1].index;
+      pcVar2->doorState[1].angle = ps->doorState[1].angle;
+      pcVar2->doorState[1].owner = ps->doorState[1].moveType != DOOR_MOVE_INVALID;
     }
   }
   return;
@@ -1153,39 +1159,39 @@ void __cdecl CG_Door_PlayerStateToCharacterInfo(LocalClientNum_t param_1,playerS
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Door_TransitionKillcam(LocalClientNum_t param_1)
+void __cdecl CG_Door_TransitionKillcam(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  snapshot_t *psVar2;
-  cg_t *pcVar3;
-  CgStatic *pCVar4;
-  characterInfo_t *pcVar5;
-  int iVar6;
-  int *piVar7;
+  int characterIndex;
+  snapshot_t *psVar1;
+  cg_t *pcVar2;
+  CgStatic *pCVar3;
+  characterInfo_t *pcVar4;
+  int iVar5;
+  int *piVar6;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  psVar2 = pcVar3->nextSnap;
-  pCVar4 = CgStatic::GetLocalClientStatics(param_1);
-  iVar6 = 0;
-  if (0 < psVar2[1].serverTime) {
-    piVar7 = &psVar2[0x813c].serverTime;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  psVar1 = pcVar2->nextSnap;
+  pCVar3 = CgStatic::GetLocalClientStatics(localClientNum);
+  iVar5 = 0;
+  if (0 < psVar1[1].serverTime) {
+    piVar6 = &psVar1[0x813c].serverTime;
     do {
-      iVar1 = *piVar7;
-      pcVar3 = CG_GetLocalClientGlobals(pCVar4->m_localClientNum);
-      if (pcVar3 == (cg_t *)0x0) {
+      characterIndex = *piVar6;
+      pcVar2 = CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
+      if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      pcVar5 = CG_GetCharacterInfo(pcVar3,iVar1);
-      iVar6 = iVar6 + 1;
-      piVar7 = piVar7 + 0x66;
-      pcVar5->prevDoorState[0].index = 0xffffffff;
-      pcVar5->doorState[0].index = 0xffffffff;
-      pcVar5->prevDoorState[1].index = 0xffffffff;
-      pcVar5->doorState[1].index = 0xffffffff;
-    } while (iVar6 < psVar2[1].serverTime);
+      pcVar4 = CG_GetCharacterInfo(pcVar2,characterIndex);
+      iVar5 = iVar5 + 1;
+      piVar6 = piVar6 + 0x66;
+      pcVar4->prevDoorState[0].index = 0xffffffff;
+      pcVar4->doorState[0].index = 0xffffffff;
+      pcVar4->prevDoorState[1].index = 0xffffffff;
+      pcVar4->doorState[1].index = 0xffffffff;
+    } while (iVar5 < psVar1[1].serverTime);
   }
   return;
 }
@@ -1223,7 +1229,7 @@ void __cdecl CG_Door_TransitionKillcam(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
+void __cdecl CG_Door_DrawDebug(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -1234,42 +1240,42 @@ void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
   snapshot_t *psVar6;
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
   snapshot_t *psVar8;
-  cpose_t *pcVar9;
-  uint uVar10;
-  longlong lVar11;
-  float *pfVar12;
-  float fVar13;
-  double dVar15;
+  cpose_t *pose;
+  uint uVar9;
+  longlong lVar10;
+  float *pfVar11;
+  float fVar12;
+  double dVar14;
+  float fVar15;
+  float scale;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
   undefined1 auStackY_118 [32];
   longlong local_d8;
   vec3_t local_b8;
   vec3_t local_a8;
   char local_98 [8];
   ulonglong local_90;
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_118;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  uVar10 = 0;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  uVar9 = 0;
   psVar2 = pcVar5->snap;
   if (0 < psVar2[1].serverTime) {
     psVar6 = psVar2 + 0x8150;
-    dVar15 = 0.000244140625;
-    fVar16 = 40.0;
-    fVar17 = 0.5;
-    fVar18 = 20.0;
-    fVar19 = 0.017453292;
-    fVar20 = 50.0;
+    dVar14 = 0.000244140625;
+    fVar15 = 40.0;
+    scale = 0.5;
+    fVar16 = 20.0;
+    fVar17 = 0.017453292;
+    fVar18 = 50.0;
     local_d8 = 0x10;
     do {
-      lVar11 = 2;
+      lVar10 = 2;
       psVar8 = psVar6;
-      pfVar12 = &(pcVar5->predictedPlayerState).doorState[0].angle;
+      pfVar11 = &(pcVar5->predictedPlayerState).doorState[0].angle;
       do {
         if ((int)psVar8->_padding_ != -1) {
           if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -1279,7 +1285,7 @@ void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -1287,14 +1293,14 @@ void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                                "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                               );
           }
-          if (0x7ff < uVar10) {
+          if (0x7ff < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                ASSERT_TYPE_ASSERT,
@@ -1302,9 +1308,9 @@ void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          pcVar9 = (cpose_t *)
-                   ((longlong)CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities +
-                   local_d8 + -0x10);
+          pose = (cpose_t *)
+                 ((longlong)CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+                 local_d8 + -0x10);
           uVar1 = (uint)psVar8->_padding_;
           ScriptableCommon_AssertCountsInitialized();
           if (g_scriptableWorldCounts.totalInstanceCount <= uVar1) {
@@ -1317,7 +1323,7 @@ void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
                                "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                               );
           }
-          if (LOCAL_CLIENT_1 < param_1) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                ,0x72,ASSERT_TYPE_ASSERT,
@@ -1326,62 +1332,62 @@ void __cdecl CG_Door_DrawDebug(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                               );
           }
-          if (g_scriptableCl_instanceContexts[(int)param_1] ==
+          if (g_scriptableCl_instanceContexts[(int)localClientNum] ==
               (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                ,0x73,ASSERT_TYPE_ASSERT,
                                "(g_scriptableCl_instanceContexts[localClientNum])","%s");
           }
-          pSVar3 = g_scriptableCl_instanceContexts[(int)param_1];
-          fVar13 = pSVar3[uVar1].commonContext.angles.v[1];
-          if (((DoorState *)(pfVar12 + -1))->index == (uint)psVar8->_padding_) {
-            fVar13 = *pfVar12;
+          pSVar3 = g_scriptableCl_instanceContexts[(int)localClientNum];
+          fVar12 = pSVar3[uVar1].commonContext.angles.v[1];
+          if (((DoorState *)(pfVar11 + -1))->index == (uint)psVar8->_padding_) {
+            fVar12 = *pfVar11;
           }
-          auVar14 = ZEXT464((uint)(fVar13 * fVar19));
+          auVar13 = ZEXT464((uint)(fVar12 * fVar17));
           __libm_sse2_sincosf_();
-          auVar4 = vshufps_avx(auVar14._0_16_,auVar14._0_16_,1);
-          local_a8.v[0] = auVar4._0_4_ * fVar18 + pSVar3[uVar1].commonContext.originInitial.v[0];
-          local_a8.v[1] = auVar14._0_4_ * fVar18 + pSVar3[uVar1].commonContext.originInitial.v[1];
-          local_a8.v[2] = fVar20 + pSVar3[uVar1].commonContext.originInitial.v[2];
-          if (pcVar9 == (cpose_t *)0x0) {
+          auVar4 = vshufps_avx(auVar13._0_16_,auVar13._0_16_,1);
+          local_a8.v[0] = auVar4._0_4_ * fVar16 + pSVar3[uVar1].commonContext.originInitial.v[0];
+          local_a8.v[1] = auVar13._0_4_ * fVar16 + pSVar3[uVar1].commonContext.originInitial.v[1];
+          local_a8.v[2] = fVar18 + pSVar3[uVar1].commonContext.originInitial.v[2];
+          if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                                ASSERT_TYPE_ASSERT,"(pose)","%s");
           }
-          if ((pcVar9->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+          if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
           }
-          p_Var7 = ObfuscateGetFunctionPointer_origin((pcVar9->origin).Get_origin,pcVar9);
-          (*p_Var7)((vec4_t *)&(pcVar9->origin).origin,&local_b8);
-          if (pcVar9->isPosePrecise != '\0') {
+          p_Var7 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+          (*p_Var7)((vec4_t *)&(pose->origin).origin,&local_b8);
+          if (pose->isPosePrecise != '\0') {
             auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_b8.v[0]));
-            local_b8.v[0] = (float)(auVar4._0_8_ * dVar15);
+            local_b8.v[0] = (float)(auVar4._0_8_ * dVar14);
             auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_b8.v[1]));
-            local_b8.v[1] = (float)(auVar4._0_8_ * dVar15);
+            local_b8.v[1] = (float)(auVar4._0_8_ * dVar14);
             auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_b8.v[2]));
-            local_b8.v[2] = (float)(auVar4._0_8_ * dVar15);
+            local_b8.v[2] = (float)(auVar4._0_8_ * dVar14);
           }
-          local_b8.v[2] = local_b8.v[2] + fVar16;
+          local_b8.v[2] = local_b8.v[2] + fVar15;
           if ((char)psVar8->snapFlags == '\0') {
             CL_AddDebugLine(&local_a8,&local_b8,&colorBlue,1,0,0);
           }
           else {
             CL_AddDebugLine(&local_a8,&local_b8,&colorRed,1,0,0);
             Com_sprintf(local_98,8,"%d");
-            CL_AddDebugString(&local_a8,&colorRed,fVar17,local_98,0,0);
+            CL_AddDebugString(&local_a8,&colorRed,scale,local_98,0,0);
           }
         }
         psVar8 = (snapshot_t *)&psVar8->serverTime;
-        pfVar12 = pfVar12 + 4;
-        lVar11 = lVar11 + -1;
-      } while (lVar11 != 0);
+        pfVar11 = pfVar11 + 4;
+        lVar10 = lVar10 + -1;
+      } while (lVar10 != 0);
       local_d8 = local_d8 + 0x2f8;
       psVar6 = (snapshot_t *)&psVar6[0x19].snapFlags;
-      uVar10 = uVar10 + 1;
-    } while ((int)uVar10 < psVar2[1].serverTime);
+      uVar9 = uVar9 + 1;
+    } while ((int)uVar9 < psVar2[1].serverTime);
   }
   return;
 }

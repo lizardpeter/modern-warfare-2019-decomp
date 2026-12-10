@@ -2,7 +2,7 @@
 
 // 1438AE104  capture_current_context  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/gs/gs_report.c:61)
 
-void __cdecl capture_current_context(_CONTEXT *param_1)
+void __cdecl capture_current_context(_CONTEXT *pContextRecord)
 
 {
   DWORD64 ControlPc;
@@ -12,10 +12,10 @@ void __cdecl capture_current_context(_CONTEXT *param_1)
   PVOID local_res18;
   
   RtlCaptureContext();
-  ControlPc = param_1->Rip;
+  ControlPc = pContextRecord->Rip;
   FunctionEntry = RtlLookupFunctionEntry(ControlPc,&local_res8,(PUNWIND_HISTORY_TABLE)0x0);
   if (FunctionEntry != (PRUNTIME_FUNCTION)0x0) {
-    RtlVirtualUnwind(0,local_res8,ControlPc,FunctionEntry,(PCONTEXT)param_1,&local_res18,
+    RtlVirtualUnwind(0,local_res8,ControlPc,FunctionEntry,(PCONTEXT)pContextRecord,&local_res18,
                      &local_res10,(PKNONVOLATILE_CONTEXT_POINTERS)0x0);
   }
   return;
@@ -24,7 +24,7 @@ void __cdecl capture_current_context(_CONTEXT *param_1)
 
 // 1438AE18C  capture_previous_context  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/gs/gs_report.c:88)
 
-void __cdecl capture_previous_context(_CONTEXT *param_1)
+void __cdecl capture_previous_context(_CONTEXT *pContextRecord)
 
 {
   DWORD64 ControlPc;
@@ -35,15 +35,15 @@ void __cdecl capture_previous_context(_CONTEXT *param_1)
   PVOID local_res18 [2];
   
   RtlCaptureContext();
-  ControlPc = param_1->Rip;
+  ControlPc = pContextRecord->Rip;
   iVar1 = 0;
   do {
     FunctionEntry = RtlLookupFunctionEntry(ControlPc,&local_res8,(PUNWIND_HISTORY_TABLE)0x0);
     if (FunctionEntry == (PRUNTIME_FUNCTION)0x0) {
       return;
     }
-    RtlVirtualUnwind(0,local_res8,ControlPc,FunctionEntry,(PCONTEXT)param_1,local_res18,&local_res10
-                     ,(PKNONVOLATILE_CONTEXT_POINTERS)0x0);
+    RtlVirtualUnwind(0,local_res8,ControlPc,FunctionEntry,(PCONTEXT)pContextRecord,local_res18,
+                     &local_res10,(PKNONVOLATILE_CONTEXT_POINTERS)0x0);
     iVar1 = iVar1 + 1;
   } while (iVar1 < 2);
   return;
@@ -52,13 +52,13 @@ void __cdecl capture_previous_context(_CONTEXT *param_1)
 
 // 1438ADD88  __raise_securityfailure  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/gs/gs_report.c:140)
 
-void __cdecl __raise_securityfailure(_EXCEPTION_POINTERS *param_1)
+void __cdecl __raise_securityfailure(_EXCEPTION_POINTERS *exception_pointers)
 
 {
   HANDLE hProcess;
   
   SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)0x0);
-  UnhandledExceptionFilter((_EXCEPTION_POINTERS *)param_1);
+  UnhandledExceptionFilter((_EXCEPTION_POINTERS *)exception_pointers);
   hProcess = GetCurrentProcess();
                     /* WARNING: Could not recover jumptable at 0x0001438addb5. Too many branches */
                     /* WARNING: Treating indirect jump as call */

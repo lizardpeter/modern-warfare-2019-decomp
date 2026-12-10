@@ -2,7 +2,7 @@
 
 // 14352F6E0  silk_scale_copy_vector_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/scale_copy_vector_flp.c:41)
 
-void __cdecl silk_scale_copy_vector_FLP(float *param_1,float *param_2,float param_3,int param_4)
+void __cdecl silk_scale_copy_vector_FLP(float *data_out,float *data_in,float gain,int dataSize)
 
 {
   float *pfVar1;
@@ -28,35 +28,35 @@ void __cdecl silk_scale_copy_vector_FLP(float *param_1,float *param_2,float para
   float fVar20;
   
   auVar2._4_12_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = gain;
   iVar13 = 0;
-  lVar14 = (longlong)param_4;
+  lVar14 = (longlong)dataSize;
   auVar2 = vshufps_avx(auVar2,auVar2,0);
-  if ((param_4 & 0xfffcU) != 0) {
-    pfVar11 = param_1 + 1;
-    lVar16 = (longlong)param_2 - (longlong)param_1;
-    lVar10 = ((ulonglong)(param_4 & 0xfffcU) - 1 >> 2) + 1;
+  if ((dataSize & 0xfffcU) != 0) {
+    pfVar11 = data_out + 1;
+    lVar16 = (longlong)data_in - (longlong)data_out;
+    lVar10 = ((ulonglong)(dataSize & 0xfffcU) - 1 >> 2) + 1;
     iVar13 = (int)lVar10 * 4;
     do {
-      pfVar11[-1] = param_3 * *(float *)(lVar16 + -4 + (longlong)pfVar11);
-      *pfVar11 = param_3 * *(float *)(lVar16 + (longlong)pfVar11);
-      pfVar11[1] = param_3 * *(float *)(lVar16 + 4 + (longlong)pfVar11);
-      pfVar11[2] = param_3 * *(float *)(lVar16 + 8 + (longlong)pfVar11);
+      pfVar11[-1] = gain * *(float *)(lVar16 + -4 + (longlong)pfVar11);
+      *pfVar11 = gain * *(float *)(lVar16 + (longlong)pfVar11);
+      pfVar11[1] = gain * *(float *)(lVar16 + 4 + (longlong)pfVar11);
+      pfVar11[2] = gain * *(float *)(lVar16 + 8 + (longlong)pfVar11);
       pfVar11 = pfVar11 + 4;
       lVar10 = lVar10 + -1;
     } while (lVar10 != 0);
   }
-  if ((iVar13 < param_4) && (0xf < (uint)(param_4 - iVar13))) {
+  if ((iVar13 < dataSize) && (0xf < (uint)(dataSize - iVar13))) {
     lVar10 = (longlong)iVar13;
-    if ((param_2 + (param_4 + -1) < param_1 + lVar10) ||
-       (param_1 + (param_4 + -1) < param_2 + lVar10)) {
-      uVar12 = param_4 - iVar13 & 0x8000000f;
+    if ((data_in + (dataSize + -1) < data_out + lVar10) ||
+       (data_out + (dataSize + -1) < data_in + lVar10)) {
+      uVar12 = dataSize - iVar13 & 0x8000000f;
       if ((int)uVar12 < 0) {
         uVar12 = (uVar12 - 1 | 0xfffffff0) + 1;
       }
-      pfVar11 = param_1 + lVar10 + 4;
+      pfVar11 = data_out + lVar10 + 4;
       do {
-        pfVar1 = (float *)((longlong)param_2 + (-0x10 - (longlong)param_1) + (longlong)pfVar11);
+        pfVar1 = (float *)((longlong)data_in + (-0x10 - (longlong)data_out) + (longlong)pfVar11);
         fVar3 = pfVar1[1];
         fVar4 = pfVar1[2];
         fVar5 = pfVar1[3];
@@ -76,7 +76,7 @@ void __cdecl silk_scale_copy_vector_FLP(float *param_1,float *param_2,float para
         pfVar11[1] = fVar18 * fVar7;
         pfVar11[2] = fVar19 * fVar8;
         pfVar11[3] = fVar20 * fVar9;
-        pfVar1 = (float *)((longlong)param_2 + (0x10 - (longlong)param_1) + (longlong)pfVar11);
+        pfVar1 = (float *)((longlong)data_in + (0x10 - (longlong)data_out) + (longlong)pfVar11);
         fVar3 = pfVar1[1];
         fVar4 = pfVar1[2];
         fVar5 = pfVar1[3];
@@ -95,31 +95,30 @@ void __cdecl silk_scale_copy_vector_FLP(float *param_1,float *param_2,float para
         pfVar11[10] = fVar19 * fVar8;
         pfVar11[0xb] = fVar20 * fVar9;
         pfVar11 = pfVar11 + 0x10;
-      } while (lVar10 < (int)(param_4 - uVar12));
+      } while (lVar10 < (int)(dataSize - uVar12));
     }
   }
   lVar10 = (longlong)iVar13;
   if (lVar10 < lVar14) {
     if (3 < lVar14 - lVar10) {
-      pfVar11 = param_1 + lVar10 + 1;
-      lVar16 = (longlong)param_2 - (longlong)param_1;
+      pfVar11 = data_out + lVar10 + 1;
+      lVar16 = (longlong)data_in - (longlong)data_out;
       lVar15 = ((lVar14 - lVar10) - 4U >> 2) + 1;
       lVar10 = lVar10 + lVar15 * 4;
       do {
-        pfVar11[-1] = param_3 * *(float *)(lVar16 + -4 + (longlong)pfVar11);
-        *pfVar11 = param_3 * *(float *)(lVar16 + (longlong)pfVar11);
-        pfVar11[1] = param_3 * *(float *)(lVar16 + 4 + (longlong)pfVar11);
-        pfVar11[2] = param_3 * *(float *)(lVar16 + 8 + (longlong)pfVar11);
+        pfVar11[-1] = gain * *(float *)(lVar16 + -4 + (longlong)pfVar11);
+        *pfVar11 = gain * *(float *)(lVar16 + (longlong)pfVar11);
+        pfVar11[1] = gain * *(float *)(lVar16 + 4 + (longlong)pfVar11);
+        pfVar11[2] = gain * *(float *)(lVar16 + 8 + (longlong)pfVar11);
         pfVar11 = pfVar11 + 4;
         lVar15 = lVar15 + -1;
       } while (lVar15 != 0);
     }
     if (lVar10 < lVar14) {
-      pfVar11 = param_1 + lVar10;
+      pfVar11 = data_out + lVar10;
       lVar14 = lVar14 - lVar10;
       do {
-        *pfVar11 = param_3 * *(float *)(((longlong)param_2 - (longlong)param_1) + (longlong)pfVar11)
-        ;
+        *pfVar11 = gain * *(float *)(((longlong)data_in - (longlong)data_out) + (longlong)pfVar11);
         pfVar11 = pfVar11 + 1;
         lVar14 = lVar14 + -1;
       } while (lVar14 != 0);

@@ -35,8 +35,7 @@ hclSimpleMeshBoneDeformOperator::hclSimpleMeshBoneDeformOperator
 
 void __cdecl
 hclSimpleMeshBoneDeformOperator::_calculateTriangleTransform
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkMatrix4Impl<float> *param_4
-          )
+          (hkVector4f *a,hkVector4f *b,hkVector4f *c,hkMatrix4Impl<float> *matrixOut)
 
 {
   undefined1 auVar1 [16];
@@ -47,17 +46,17 @@ hclSimpleMeshBoneDeformOperator::_calculateTriangleTransform
   undefined1 auVar6 [16];
   __m128 _Var7;
   
-  auVar5 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  _Var7._0_4_ = (auVar5._0_4_ + auVar1._0_4_ + (param_3->m_quad).m128_f32[0]) *
+  auVar5 = *(undefined1 (*) [16])(a->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
+  _Var7._0_4_ = (auVar5._0_4_ + auVar1._0_4_ + (c->m_quad).m128_f32[0]) *
                 g_vectorfConstants[0x16].m128_f32[0];
-  _Var7._4_4_ = (auVar5._4_4_ + auVar1._4_4_ + (param_3->m_quad).m128_f32[1]) *
+  _Var7._4_4_ = (auVar5._4_4_ + auVar1._4_4_ + (c->m_quad).m128_f32[1]) *
                 g_vectorfConstants[0x16].m128_f32[1];
-  _Var7._8_4_ = (auVar5._8_4_ + auVar1._8_4_ + (param_3->m_quad).m128_f32[2]) *
+  _Var7._8_4_ = (auVar5._8_4_ + auVar1._8_4_ + (c->m_quad).m128_f32[2]) *
                 g_vectorfConstants[0x16].m128_f32[2];
-  _Var7._12_4_ = (auVar5._12_4_ + auVar1._12_4_ + (param_3->m_quad).m128_f32[3]) *
+  _Var7._12_4_ = (auVar5._12_4_ + auVar1._12_4_ + (c->m_quad).m128_f32[3]) *
                  g_vectorfConstants[0x16].m128_f32[3];
-  (param_4->m_col3).m_quad = _Var7;
+  (matrixOut->m_col3).m_quad = _Var7;
   auVar3 = vsubps_avx(auVar5,(undefined1  [16])_Var7);
   auVar1 = vsubps_avx(auVar1,(undefined1  [16])_Var7);
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
@@ -72,17 +71,17 @@ hclSimpleMeshBoneDeformOperator::_calculateTriangleTransform
   auVar4._12_4_ = auVar5._12_4_ * auVar1._12_4_;
   auVar5 = vsubps_avx(auVar6,auVar4);
   _Var7 = (__m128)vshufps_avx(auVar5,auVar5,0xc9);
-  (param_4->m_col2).m_quad = _Var7;
+  (matrixOut->m_col2).m_quad = _Var7;
   auVar5 = ZEXT416(0) << 0x20;
   _Var7 = (__m128)vblendps_avx(auVar1,auVar5,8);
   _Var2 = (__m128)vblendps_avx(auVar3,auVar5,8);
-  (param_4->m_col0).m_quad = _Var2;
-  (param_4->m_col1).m_quad = _Var7;
-  _Var7.m128_f32 = (float  [4])vblendps_avx((param_4->m_col2).m_quad,auVar5,8);
-  (param_4->m_col2).m_quad = _Var7;
+  (matrixOut->m_col0).m_quad = _Var2;
+  (matrixOut->m_col1).m_quad = _Var7;
+  _Var7.m128_f32 = (float  [4])vblendps_avx((matrixOut->m_col2).m_quad,auVar5,8);
+  (matrixOut->m_col2).m_quad = _Var7;
   _Var7.m128_f32 =
-       (float  [4])vblendps_avx((param_4->m_col3).m_quad,g_vectorfConstants[6].m128_f32,8);
-  (param_4->m_col3).m_quad = _Var7;
+       (float  [4])vblendps_avx((matrixOut->m_col3).m_quad,g_vectorfConstants[6].m128_f32,8);
+  (matrixOut->m_col3).m_quad = _Var7;
   return;
 }
 
@@ -91,19 +90,19 @@ hclSimpleMeshBoneDeformOperator::_calculateTriangleTransform
 
 void __thiscall
 hclSimpleMeshBoneDeformOperator::execute
-          (hclSimpleMeshBoneDeformOperator *this,hclOperatorExecutionData *param_1)
+          (hclSimpleMeshBoneDeformOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)
                                       (lVar1 + (longlong)(int)this->m_inputBufferIdx * 8) + 0x110) *
                             8),
              *(hclTransformSet **)
-              (*(longlong *)&param_1->m_clothInstance->m_transformSets +
+              (*(longlong *)&data->m_clothInstance->m_transformSets +
               (longlong)(int)this->m_outputTransformSetIdx * 8));
   return;
 }
@@ -115,7 +114,8 @@ hclSimpleMeshBoneDeformOperator::execute
 
 void __thiscall
 hclSimpleMeshBoneDeformOperator::executeCpu
-          (hclSimpleMeshBoneDeformOperator *this,hclBuffer *param_1,hclTransformSet *param_2)
+          (hclSimpleMeshBoneDeformOperator *this,hclBuffer *inputMesh,
+          hclTransformSet *outputTransformSet)
 
 {
   float *pfVar1;
@@ -164,11 +164,11 @@ hclSimpleMeshBoneDeformOperator::executeCpu
   if (phVar24 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar24,"TtMesh Bone Deform");
   }
-  if ((param_1->m_triangles).m_numElements != 0) {
+  if ((inputMesh->m_triangles).m_numElements != 0) {
     uVar3 = *(uint *)&(this->m_triangleBonePairs).field_0x8;
-    pvVar4 = (param_1->m_triangles).m_bufferStart;
-    pvVar5 = (param_1->m_positions).m_bufferStart;
-    lVar6 = *(longlong *)&param_2->m_transforms;
+    pvVar4 = (inputMesh->m_triangles).m_bufferStart;
+    pvVar5 = (inputMesh->m_positions).m_bufferStart;
+    lVar6 = *(longlong *)&outputTransformSet->m_transforms;
     puVar28 = *(ushort **)&this->m_triangleBonePairs;
     pauVar27 = *(undefined1 (**) [16])&this->m_localBoneTransforms;
     if (0 < (int)uVar3) {
@@ -347,11 +347,11 @@ hclSimpleMeshBoneDeformOperator::executeCpu
 
 void __thiscall
 hclSimpleMeshBoneDeformOperator::getBufferUsage
-          (hclSimpleMeshBoneDeformOperator *this,hclBufferUsageTracker *param_1)
+          (hclSimpleMeshBoneDeformOperator *this,hclBufferUsageTracker *tracker)
 
 {
-  hclBufferUsageTracker::flagTrianglesRead(param_1,this->m_inputBufferIdx);
-  hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_inputBufferIdx,COMPONENT_POSITION);
+  hclBufferUsageTracker::flagTrianglesRead(tracker,this->m_inputBufferIdx);
+  hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_inputBufferIdx,COMPONENT_POSITION);
   return;
 }
 
@@ -360,7 +360,7 @@ hclSimpleMeshBoneDeformOperator::getBufferUsage
 
 void __thiscall
 hclSimpleMeshBoneDeformOperator::getTransformSetUsage
-          (hclSimpleMeshBoneDeformOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclSimpleMeshBoneDeformOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   longlong lVar1;
@@ -371,7 +371,7 @@ hclSimpleMeshBoneDeformOperator::getTransformSetUsage
     lVar1 = 0;
     do {
       hclTransformSetUsageTracker::flagTransformWritten
-                (param_1,this->m_outputTransformSetIdx,
+                (tracker,this->m_outputTransformSetIdx,
                  (uint)(*(ushort *)(*(longlong *)&this->m_triangleBonePairs + lVar1 * 4) >> 6),
                  COMPONENT_TRANSFORM);
       lVar1 = lVar1 + 1;

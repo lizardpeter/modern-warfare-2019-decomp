@@ -12,14 +12,14 @@ int __thiscall bdInflate::reset(bdInflate *this)
 
 // 143A91B10  clear  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdinflate.inl:27)
 
-int __thiscall bdInflate::clear(bdInflate *this,uchar *param_1,int param_2)
+int __thiscall bdInflate::clear(bdInflate *this,uchar *destination,int capacity)
 
 {
   bdInternalState *pbVar1;
   
-  if (param_1 != (uchar *)0x0) {
-    this->m_uncompressed = param_1;
-    this->m_capacity = param_2;
+  if (destination != (uchar *)0x0) {
+    this->m_uncompressed = destination;
+    this->m_capacity = capacity;
   }
   pbVar1 = (this->m_state).m_ptr;
   if (pbVar1 != (bdInternalState *)0x0) {
@@ -31,7 +31,7 @@ int __thiscall bdInflate::clear(bdInflate *this,uchar *param_1,int param_2)
 
 // 143A91840  bdInflate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdinflate.inl:44)
 
-bdInflate * __thiscall bdInflate::bdInflate(bdInflate *this,uchar *param_1,int param_2)
+bdInflate * __thiscall bdInflate::bdInflate(bdInflate *this,uchar *destination,int capacity)
 
 {
   bdInternalState *pbVar1;
@@ -54,11 +54,11 @@ bdInflate * __thiscall bdInflate::bdInflate(bdInflate *this,uchar *param_1,int p
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  this->m_uncompressed = param_1;
-  this->m_capacity = param_2;
-  if (param_1 != (uchar *)0x0) {
-    this->m_uncompressed = param_1;
-    this->m_capacity = param_2;
+  this->m_uncompressed = destination;
+  this->m_capacity = capacity;
+  if (destination != (uchar *)0x0) {
+    this->m_uncompressed = destination;
+    this->m_capacity = capacity;
   }
   pbVar1 = (this->m_state).m_ptr;
   if (pbVar1 != (bdInternalState *)0x0) {
@@ -101,7 +101,7 @@ void __thiscall bdInflate::~bdInflate(bdInflate *this)
 
 // 143A91B80  inflate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdinflate.inl:54)
 
-int __thiscall bdInflate::inflate(bdInflate *this,uchar *param_1,int *param_2,bdFlush param_3)
+int __thiscall bdInflate::inflate(bdInflate *this,uchar *src,int *srcLen,bdFlush __formal)
 
 {
   int *piVar1;
@@ -110,18 +110,17 @@ int __thiscall bdInflate::inflate(bdInflate *this,uchar *param_1,int *param_2,bd
   int iVar4;
   
   pbVar3 = (this->m_state).m_ptr;
-  if (((pbVar3 != (bdInternalState *)0x0) && (param_1 != (uchar *)0x0)) && (param_2 != (int *)0x0))
-  {
+  if (((pbVar3 != (bdInternalState *)0x0) && (src != (uchar *)0x0)) && (srcLen != (int *)0x0)) {
     iVar2 = pbVar3->size;
     iVar4 = this->m_capacity - iVar2;
-    if (*param_2 <= iVar4) {
-      iVar4 = *param_2;
+    if (*srcLen <= iVar4) {
+      iVar4 = *srcLen;
     }
-    memcpy(this->m_uncompressed + iVar2,param_1,(longlong)iVar4);
+    memcpy(this->m_uncompressed + iVar2,src,(longlong)iVar4);
     piVar1 = &((this->m_state).m_ptr)->size;
     *piVar1 = *piVar1 + iVar4;
-    *param_2 = *param_2 - iVar4;
-    return (int)(*param_2 == 0);
+    *srcLen = *srcLen - iVar4;
+    return (int)(*srcLen == 0);
   }
   return -5;
 }
@@ -129,7 +128,7 @@ int __thiscall bdInflate::inflate(bdInflate *this,uchar *param_1,int *param_2,bd
 
 // 143A91B60  flush  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdinflate.inl:78)
 
-int __thiscall bdInflate::flush(bdInflate *this,bdFlush param_1)
+int __thiscall bdInflate::flush(bdInflate *this,bdFlush mode)
 
 {
   return -5;
@@ -177,7 +176,7 @@ int __thiscall bdInflate::consumed(bdInflate *this)
 
 // 143A91C20  reserve  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdinflate.inl:99)
 
-int __thiscall bdInflate::reserve(bdInflate *this,int param_1)
+int __thiscall bdInflate::reserve(bdInflate *this,int size)
 
 {
   bdInternalState *pbVar1;
@@ -185,7 +184,7 @@ int __thiscall bdInflate::reserve(bdInflate *this,int param_1)
   
   pbVar1 = (this->m_state).m_ptr;
   if (pbVar1 != (bdInternalState *)0x0) {
-    iVar2 = param_1 + pbVar1->size;
+    iVar2 = size + pbVar1->size;
     if (this->m_capacity <= iVar2) {
       iVar2 = this->m_capacity;
     }

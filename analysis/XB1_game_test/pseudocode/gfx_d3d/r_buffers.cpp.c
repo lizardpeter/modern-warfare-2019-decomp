@@ -2,17 +2,17 @@
 
 // 1422104E0  R_FlushCPUCache  (gfx_d3d/r_buffers.cpp:41)
 
-void __cdecl R_FlushCPUCache(void *param_1,ulong64 param_2)
+void __cdecl R_FlushCPUCache(void *bufferData,ulong64 byteWidth)
 
 {
   undefined1 *puVar1;
   bool bVar2;
   undefined1 *puVar3;
   
-  bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,param_1);
+  bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,bufferData);
   if (bVar2) {
-    puVar3 = (undefined1 *)((ulonglong)param_1 & 0xffffffffffffffc0);
-    puVar1 = puVar3 + param_2 + 0x3f;
+    puVar3 = (undefined1 *)((ulonglong)bufferData & 0xffffffffffffffc0);
+    puVar1 = puVar3 + byteWidth + 0x3f;
     for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40)
     {
       clflush(*puVar3);
@@ -24,7 +24,7 @@ void __cdecl R_FlushCPUCache(void *param_1,ulong64 param_2)
 
 // 14220BDD0  UNUSED_VAR<GfxWrappedBuffer_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<GfxWrappedBuffer_const_*>(GfxWrappedBuffer **param_1)
+void __cdecl UNUSED_VAR<GfxWrappedBuffer_const_*>(GfxWrappedBuffer **__formal)
 
 {
   return;
@@ -33,13 +33,13 @@ void __cdecl UNUSED_VAR<GfxWrappedBuffer_const_*>(GfxWrappedBuffer **param_1)
 
 // 14220D620  R_AllocGfxBufferMemory  (gfx_d3d/r_buffers.cpp:114)
 
-void * __cdecl R_AllocGfxBufferMemory(uint param_1,GfxBufferCreationContext *param_2)
+void * __cdecl R_AllocGfxBufferMemory(uint byteSize,GfxBufferCreationContext *context)
 
 {
   void *pvVar1;
   
-  pvVar1 = PMem_Alloc((ulonglong)param_1,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      param_2->objectName);
+  pvVar1 = PMem_Alloc((ulonglong)byteSize,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                      context->objectName);
   return pvVar1;
 }
 
@@ -50,48 +50,48 @@ void * __cdecl R_AllocGfxBufferMemory(uint param_1,GfxBufferCreationContext *par
 
 void __cdecl
 R_CreateGfxWrappedBuffer<GfxWrappedBaseBuffer>
-          (GfxWrappedBaseBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          ushort param_5,void *param_6,char *param_7)
+          (GfxWrappedBaseBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          ushort flags,void *initialData,char *debugInfo)
 
 {
   GfxBufferCreationContext local_28;
   
-  if ((param_5 & 4) != 0) {
+  if ((flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc38,
                        ASSERT_TYPE_ASSERT,
                        "(!( flags & GfxWrappedBufferFlags::GfxWrappedBufferFlags_SysMemData ))","%s"
                       );
   }
-  if (param_6 == (void *)0x0) {
+  if (initialData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc39,
                        ASSERT_TYPE_ASSERT,"(initialData != nullptr)","%s");
   }
   local_28.zoneName = R_GetTrackingZoneName();
-  local_28.objectName = param_7;
+  local_28.objectName = debugInfo;
   R_CreateGfxWrappedBufferBase_Internal
-            (param_1,param_2,param_3,param_4,(param_3 != 2) + GFX_DATA_FORMAT_R16_UINT,param_5,
-             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_6,param_7,&local_28);
+            (buffer,bufferType,elemSize,numElems,(elemSize != 2) + GFX_DATA_FORMAT_R16_UINT,flags,
+             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,debugInfo,&local_28);
   return;
 }
 
 
 // 14220BDC0  R_GetWrappedBufferData<void>  (gfx_d3d/r_buffers.h:203)
 
-void * __cdecl R_GetWrappedBufferData<void>(GfxWrappedBuffer *param_1)
+void * __cdecl R_GetWrappedBufferData<void>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 14220BC20  R_BeginWrappedBufferDataWrite<void>  (gfx_d3d/r_buffers.h:212)
 
-void * __cdecl R_BeginWrappedBufferDataWrite<void>(GfxWrappedBuffer *param_1)
+void * __cdecl R_BeginWrappedBufferDataWrite<void>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -108,20 +108,21 @@ void * __cdecl R_BeginWrappedBufferDataWrite<void>(GfxWrappedBuffer *param_1)
 
 ID3D12Resource * __cdecl
 R_HW_CreatePlacedResource
-          (ulong64 param_1,D3D12_RESOURCE_DESC *param_2,D3D12_RESOURCE_STATES param_3,char *param_4)
+          (ulong64 resourceLocation,D3D12_RESOURCE_DESC *resourceDesc,
+          D3D12_RESOURCE_STATES initState,char *name)
 
 {
-  int iVar1;
+  int hr;
   ID3D12DeviceChild *local_18 [2];
   
-  iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,param_1,param_2,param_3,0,
-                     &_GUID_696442be_a72e_4059_bc79_5b5c98040fad,local_18);
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                 (g_dx.d3d12device,resourceLocation,resourceDesc,initState,0,
+                  &_GUID_696442be_a72e_4059_bc79_5b5c98040fad,local_18);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_18[0],param_4);
+  PIXSetDebugName(local_18[0],name);
   return (ID3D12Resource *)local_18[0];
 }
 
@@ -133,35 +134,35 @@ R_HW_CreatePlacedResource
 /* WARNING: Enum "D3D12_RESOURCE_FLAGS": Some values do not have unique names */
 
 void * __cdecl
-R_DX12_CreateBuffer(D3D12_RESOURCE_DESC *param_1,D3D12_HEAP_TYPE param_2,
-                   D3D12_RESOURCE_STATES param_3,uchar **param_4,void *param_5,uint param_6,
-                   ID3D12Resource **param_7,GfxBufferCreationContext *param_8)
+R_DX12_CreateBuffer(D3D12_RESOURCE_DESC *desc,D3D12_HEAP_TYPE __formal,
+                   D3D12_RESOURCE_STATES resourceState,uchar **__formal_2,void *pInitialData,
+                   uint initDataSize,ID3D12Resource **outBuffer,GfxBufferCreationContext *context)
 
 {
   ID3D12Resource *pIVar1;
   
-  if (param_1 == (D3D12_RESOURCE_DESC *)0x0) {
+  if (desc == (D3D12_RESOURCE_DESC *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,"(desc)","%s");
   }
-  if (param_5 == (void *)0x0) {
-    param_5 = PMem_Alloc((ulonglong)param_6,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                         "R_CreateBuffer");
-    if (param_5 == (void *)0x0) {
+  if (pInitialData == (void *)0x0) {
+    pInitialData = PMem_Alloc((ulonglong)initDataSize,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                              "R_CreateBuffer");
+    if (pInitialData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x1d7,
                          ASSERT_TYPE_ASSERT,"(bufferData)","%s");
     }
-    if (((ulonglong)param_5 & 0x3f) != 0) {
+    if (((ulonglong)pInitialData & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x1d8,
                          ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
     }
   }
-  pIVar1 = R_HW_CreatePlacedResource((ulong64)param_5,param_1,param_3,param_8->objectName);
-  *param_7 = pIVar1;
-  return param_5;
+  pIVar1 = R_HW_CreatePlacedResource((ulong64)pInitialData,desc,resourceState,context->objectName);
+  *outBuffer = pIVar1;
+  return pInitialData;
 }
 
 
@@ -175,19 +176,19 @@ R_DX12_CreateBuffer(D3D12_RESOURCE_DESC *param_1,D3D12_HEAP_TYPE param_2,
 
 void __cdecl
 R_CreateConstantBuffer
-          (uint param_1,uint param_2,uint param_3,void *param_4,GfxConstantBuffer *param_5,
-          GfxBufferCreationContext *param_6)
+          (uint bufferSize,uint usage,uint accessFlags,void *initialData,
+          GfxConstantBuffer *constantBuffer,GfxBufferCreationContext *context)
 
 {
-  char *pcVar1;
-  ID3D12Resource *pIVar2;
-  void *pvVar3;
+  char *name;
+  ID3D12Resource *pIVar1;
+  void *pvVar2;
   undefined1 auStackY_e8 [32];
   D3D12_RESOURCE_DESC local_68;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_68.Width = (ulong64)param_1;
+  local_68.Width = (ulong64)bufferSize;
   local_68.Height = 1;
   local_68.DepthOrArraySize = 1;
   local_68.MipLevels = 1;
@@ -198,42 +199,43 @@ R_CreateConstantBuffer
   local_68.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
   local_68._4_4_ = 0;
   local_68.Alignment = 0;
-  pcVar1 = param_6->objectName;
+  name = context->objectName;
   local_68.Flags = D3D12_RESOURCE_FLAG_NONE;
   local_68._52_4_ = 0;
-  if (param_4 == (void *)0x0) {
-    param_4 = PMem_Alloc(local_68.Width,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,"R_CreateBuffer");
-    if (param_4 == (void *)0x0) {
+  if (initialData == (void *)0x0) {
+    initialData = PMem_Alloc(local_68.Width,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                             "R_CreateBuffer");
+    if (initialData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x1d7,
                          ASSERT_TYPE_ASSERT,"(bufferData)","%s");
     }
-    if (((ulonglong)param_4 & 0x3f) != 0) {
+    if (((ulonglong)initialData & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x1d8,
                          ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
     }
   }
-  pIVar2 = R_HW_CreatePlacedResource
-                     ((ulong64)param_4,&local_68,D3D12_RESOURCE_STATE_GENERIC_READ,pcVar1);
-  pvVar3 = (void *)(**(code **)(*(longlong *)pIVar2 + 0x58))(pIVar2);
-  if (param_4 != pvVar3) {
+  pIVar1 = R_HW_CreatePlacedResource
+                     ((ulong64)initialData,&local_68,D3D12_RESOURCE_STATE_GENERIC_READ,name);
+  pvVar2 = (void *)(**(code **)(*(longlong *)pIVar1 + 0x58))(pIVar1);
+  if (initialData != pvVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x208,
                        ASSERT_TYPE_ASSERT,
                        "(reinterpret_cast<D3D12_GPU_VIRTUAL_ADDRESS>( bufferData ) == ( buffer )->GetGPUVirtualAddress())"
                        ,"%s");
   }
-  param_5->buffer = pIVar2;
-  param_5->_padding_ = (longlong)param_4;
-  *(uint *)&param_5->_padding_ = param_1;
+  constantBuffer->buffer = pIVar1;
+  constantBuffer->_padding_ = (longlong)initialData;
+  *(uint *)&constantBuffer->_padding_ = bufferSize;
   return;
 }
 
 
 // 14220CE40  R_AddRefPlacementConstantBuffer  (gfx_d3d/r_buffers.cpp:533)
 
-void __cdecl R_AddRefPlacementConstantBuffer(GfxConstantBuffer *param_1)
+void __cdecl R_AddRefPlacementConstantBuffer(GfxConstantBuffer *constantBuffer)
 
 {
   return;
@@ -242,16 +244,16 @@ void __cdecl R_AddRefPlacementConstantBuffer(GfxConstantBuffer *param_1)
 
 // 1422113A0  R_ReleaseConstantBuffer  (gfx_d3d/r_buffers.cpp:540)
 
-void __cdecl R_ReleaseConstantBuffer(GfxConstantBuffer *param_1)
+void __cdecl R_ReleaseConstantBuffer(GfxConstantBuffer *constantBuffer)
 
 {
   ID3D12Resource *pIVar1;
   bool bVar2;
   int iVar3;
   
-  pIVar1 = param_1->buffer;
+  pIVar1 = constantBuffer->buffer;
   if (pIVar1 != (ID3D12Resource *)0x0) {
-    param_1->buffer = (ID3D12Resource *)0x0;
+    constantBuffer->buffer = (ID3D12Resource *)0x0;
     iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     bVar2 = R_IsAnalysisToolPresent();
     if (!bVar2) {
@@ -270,16 +272,16 @@ void __cdecl R_ReleaseConstantBuffer(GfxConstantBuffer *param_1)
 
 // 1422103F0  R_DestroyConstantBuffer  (gfx_d3d/r_buffers.cpp:546)
 
-void __cdecl R_DestroyConstantBuffer(GfxConstantBuffer *param_1)
+void __cdecl R_DestroyConstantBuffer(GfxConstantBuffer *constantBuffer)
 
 {
   ID3D12Resource *pIVar1;
   bool bVar2;
   int iVar3;
   
-  pIVar1 = param_1->buffer;
+  pIVar1 = constantBuffer->buffer;
   if (pIVar1 != (ID3D12Resource *)0x0) {
-    param_1->buffer = (ID3D12Resource *)0x0;
+    constantBuffer->buffer = (ID3D12Resource *)0x0;
     iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     bVar2 = R_IsAnalysisToolPresent();
     if (!bVar2) {
@@ -298,15 +300,15 @@ void __cdecl R_DestroyConstantBuffer(GfxConstantBuffer *param_1)
 
 // 1422102E0  R_DestroyBuffer  (gfx_d3d/r_buffers.cpp:555)
 
-void __cdecl R_DestroyBuffer(ID3D12Resource **param_1)
+void __cdecl R_DestroyBuffer(ID3D12Resource **buffer)
 
 {
   ID3D12Resource *pIVar1;
   bool bVar2;
   int iVar3;
   
-  pIVar1 = *param_1;
-  *param_1 = (ID3D12Resource *)0x0;
+  pIVar1 = *buffer;
+  *buffer = (ID3D12Resource *)0x0;
   if (pIVar1 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
@@ -337,7 +339,7 @@ void __cdecl R_DestroyBuffer(ID3D12Resource **param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-ulong64 __cdecl R_DX12_GetResourceSize(ID3D12Resource *param_1)
+ulong64 __cdecl R_DX12_GetResourceSize(ID3D12Resource *resource)
 
 {
   undefined1 auStack_a8 [32];
@@ -353,7 +355,7 @@ ulong64 __cdecl R_DX12_GetResourceSize(ID3D12Resource *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  (**(code **)(*(longlong *)param_1 + 0x50))(param_1,local_50);
+  (**(code **)(*(longlong *)resource + 0x50))(resource,local_50);
   local_68 = &local_58;
   local_70 = 0;
   local_78 = 0;
@@ -375,15 +377,14 @@ ulong64 __cdecl R_DX12_GetResourceSize(ID3D12Resource *param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-ulong64 __cdecl R_DX12_GetAllocSizeFromDesc(D3D12_RESOURCE_DESC *param_1)
+ulong64 __cdecl R_DX12_GetAllocSizeFromDesc(D3D12_RESOURCE_DESC *desc)
 
 {
   ulong64 *puVar1;
   undefined1 local_18 [24];
   
   puVar1 = (ulong64 *)
-           (**(code **)((g_dx.d3d12device)->_padding_ + 200))(local_18,g_dx.d3d12device,0,1,param_1)
-  ;
+           (**(code **)((g_dx.d3d12device)->_padding_ + 200))(local_18,g_dx.d3d12device,0,1,desc);
   return *puVar1;
 }
 
@@ -392,12 +393,12 @@ ulong64 __cdecl R_DX12_GetAllocSizeFromDesc(D3D12_RESOURCE_DESC *param_1)
 
 void __cdecl
 R_CreateConstantBufferFromWrappedBuffer
-          (GfxWrappedBuffer *param_1,int param_2,GfxConstantBuffer *param_3)
+          (GfxWrappedBuffer *inBuffer,int sizeInBytes,GfxConstantBuffer *outBuffer)
 
 {
-  *(int *)&param_3->_padding_ = param_2;
-  param_3->_padding_ = (longlong)param_1->data;
-  param_3->buffer = (ID3D12Resource *)param_1->_padding_;
+  *(int *)&outBuffer->_padding_ = sizeInBytes;
+  outBuffer->_padding_ = (longlong)inBuffer->data;
+  outBuffer->buffer = (ID3D12Resource *)inBuffer->_padding_;
   return;
 }
 
@@ -405,19 +406,18 @@ R_CreateConstantBufferFromWrappedBuffer
 // 14220CC00  Load_VertexBufferView  (gfx_d3d/r_buffers.cpp:1688)
 
 void __cdecl
-Load_VertexBufferView
-          (GfxShaderBufferView *param_1,ID3D12Resource *param_2,uint param_3,char *param_4)
+Load_VertexBufferView(GfxShaderBufferView *view,ID3D12Resource *vb,uint size,char *name)
 
 {
   GfxBufferCreationContext local_18;
   
-  if ((param_2 != (ID3D12Resource *)0x0) && (param_3 != 0)) {
+  if ((vb != (ID3D12Resource *)0x0) && (size != 0)) {
     local_18.zoneName = R_GetTrackingZoneName();
-    local_18.objectName = param_4;
-    R_CreateComputeRawBufferView(param_2,param_1,&local_18);
+    local_18.objectName = name;
+    R_CreateComputeRawBufferView(vb,view,&local_18);
     return;
   }
-  R_AssignNullShaderBufferView(param_1);
+  R_AssignNullShaderBufferView(view);
   return;
 }
 
@@ -426,19 +426,20 @@ Load_VertexBufferView
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl Load_RawDataBuffer(ID3D12Resource **param_1,void *param_2,uint param_3,char *param_4)
+void __cdecl Load_RawDataBuffer(ID3D12Resource **buffer,void *data,uint totalBufferSize,char *name)
 
 {
   GfxBufferCreationContext local_18;
   
-  if (param_2 == (void *)0x0) {
-    R_AssignNullBuffer(param_1);
+  if (data == (void *)0x0) {
+    R_AssignNullBuffer(buffer);
   }
   else {
     local_18.zoneName = R_GetTrackingZoneName();
-    local_18.objectName = param_4;
+    local_18.objectName = name;
     R_CreateComputeRawBuffer
-              (param_3,2,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_2,param_1,&local_18);
+              (totalBufferSize,2,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,buffer,
+               &local_18);
   }
   return;
 }
@@ -448,19 +449,21 @@ void __cdecl Load_RawDataBuffer(ID3D12Resource **param_1,void *param_2,uint para
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl Load_RawDataBufferRW(ID3D12Resource **param_1,void *param_2,uint param_3,char *param_4)
+void __cdecl
+Load_RawDataBufferRW(ID3D12Resource **buffer,void *data,uint totalBufferSize,char *name)
 
 {
   GfxBufferCreationContext local_18;
   
-  if (param_2 == (void *)0x0) {
-    R_AssignNullBuffer(param_1);
+  if (data == (void *)0x0) {
+    R_AssignNullBuffer(buffer);
   }
   else {
     local_18.zoneName = R_GetTrackingZoneName();
-    local_18.objectName = param_4;
+    local_18.objectName = name;
     R_CreateComputeRawBuffer
-              (param_3,4,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_2,param_1,&local_18);
+              (totalBufferSize,4,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,buffer,
+               &local_18);
   }
   return;
 }
@@ -470,24 +473,23 @@ void __cdecl Load_RawDataBufferRW(ID3D12Resource **param_1,void *param_2,uint pa
 
 void __cdecl
 Load_RawDataBufferView
-          (GfxShaderBufferView *param_1,ID3D12Resource *param_2,void *param_3,uint param_4,
-          char *param_5)
+          (GfxShaderBufferView *view,ID3D12Resource *buffer,void *data,uint size,char *name)
 
 {
   GfxBufferCreationContext local_18;
   
-  if ((param_3 != (void *)0x0) && (param_4 != 0)) {
-    if (param_2 == (ID3D12Resource *)0x0) {
+  if ((data != (void *)0x0) && (size != 0)) {
+    if (buffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x6cf,
                          ASSERT_TYPE_ASSERT,"(buffer)","%s");
     }
     local_18.zoneName = R_GetTrackingZoneName();
-    local_18.objectName = param_5;
-    R_CreateComputeRawBufferView(param_2,param_1,&local_18);
+    local_18.objectName = name;
+    R_CreateComputeRawBufferView(buffer,view,&local_18);
     return;
   }
-  R_AssignNullShaderBufferView(param_1);
+  R_AssignNullShaderBufferView(view);
   return;
 }
 
@@ -496,24 +498,23 @@ Load_RawDataBufferView
 
 void __cdecl
 Load_RawDataBufferRWView
-          (GfxShaderBufferRWView *param_1,ID3D12Resource *param_2,void *param_3,uint param_4,
-          char *param_5)
+          (GfxShaderBufferRWView *view,ID3D12Resource *buffer,void *data,uint size,char *name)
 
 {
   GfxBufferCreationContext local_18;
   
-  if ((param_3 != (void *)0x0) && (param_4 != 0)) {
-    if (param_2 == (ID3D12Resource *)0x0) {
+  if ((data != (void *)0x0) && (size != 0)) {
+    if (buffer == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x6dd,
                          ASSERT_TYPE_ASSERT,"(buffer)","%s");
     }
     local_18.zoneName = R_GetTrackingZoneName();
-    local_18.objectName = param_5;
-    R_CreateComputeRawBufferRWView(param_2,param_1,&local_18);
+    local_18.objectName = name;
+    R_CreateComputeRawBufferRWView(buffer,view,&local_18);
     return;
   }
-  R_AssignNullShaderBufferRWView(param_1);
+  R_AssignNullShaderBufferRWView(view);
   return;
 }
 
@@ -521,19 +522,18 @@ Load_RawDataBufferRWView
 // 14220C7B0  Load_IndexBufferView  (gfx_d3d/r_buffers.cpp:1768)
 
 void __cdecl
-Load_IndexBufferView
-          (GfxShaderBufferView *param_1,ID3D12Resource *param_2,uint param_3,char *param_4)
+Load_IndexBufferView(GfxShaderBufferView *view,ID3D12Resource *buffer,uint size,char *name)
 
 {
   GfxBufferCreationContext local_18;
   
-  if ((param_2 != (ID3D12Resource *)0x0) && (param_3 != 0)) {
+  if ((buffer != (ID3D12Resource *)0x0) && (size != 0)) {
     local_18.zoneName = R_GetTrackingZoneName();
-    local_18.objectName = param_4;
-    R_CreateComputeRawBufferView(param_2,param_1,&local_18);
+    local_18.objectName = name;
+    R_CreateComputeRawBufferView(buffer,view,&local_18);
     return;
   }
-  R_AssignNullShaderBufferView(param_1);
+  R_AssignNullShaderBufferView(view);
   return;
 }
 
@@ -544,27 +544,27 @@ Load_IndexBufferView
 
 void __cdecl
 Load_GfxWrappedBuffer
-          (GfxWrappedBaseBuffer *param_1,GfxWrappedBufferType param_2,uint param_3,uint param_4,
-          void *param_5,char *param_6,ushort param_7)
+          (GfxWrappedBaseBuffer *buffer,GfxWrappedBufferType bufferType,uint stride,uint count,
+          void *data,char *name,ushort flags)
 
 {
   undefined1 local_58 [16];
   undefined8 local_48;
   
-  if ((param_5 == (void *)0x0) || (param_4 == 0)) {
+  if ((data == (void *)0x0) || (count == 0)) {
     R_AssignNullBuffer((ID3D12Resource **)local_58);
     R_AssignNullShaderBufferView((GfxShaderBufferView *)(local_58 + 8));
-    param_1->buffer = (ID3D12Resource *)local_58._0_8_;
-    *(undefined8 *)&param_1->view = local_58._8_8_;
-    *(undefined8 *)&(param_1->view).field_0x8 = local_48;
+    buffer->buffer = (ID3D12Resource *)local_58._0_8_;
+    *(undefined8 *)&buffer->view = local_58._8_8_;
+    *(undefined8 *)&(buffer->view).field_0x8 = local_48;
     return;
   }
-  if ((param_4 * param_3 & 3) != 0) {
+  if ((count * stride & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x6fe,
                        ASSERT_TYPE_ASSERT,"(( ( count * stride ) % sizeof( uint ) ) == 0)","%s");
   }
-  if ((param_7 & 4) != 0) {
+  if ((flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc38,
                        ASSERT_TYPE_ASSERT,
@@ -572,10 +572,10 @@ Load_GfxWrappedBuffer
                       );
   }
   local_58._0_8_ = R_GetTrackingZoneName();
-  local_58._8_8_ = param_6;
+  local_58._8_8_ = name;
   R_CreateGfxWrappedBufferBase_Internal
-            (param_1,param_2,param_3,param_4,(param_3 != 2) + GFX_DATA_FORMAT_R16_UINT,
-             param_7 | 0x20,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_5,param_6,
+            (buffer,bufferType,stride,count,(stride != 2) + GFX_DATA_FORMAT_R16_UINT,flags | 0x20,
+             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,name,
              (GfxBufferCreationContext *)local_58);
   return;
 }
@@ -587,30 +587,30 @@ Load_GfxWrappedBuffer
 
 void __cdecl
 Load_GfxWrappedBuffer
-          (GfxWrappedBuffer *param_1,GfxWrappedBufferType param_2,uint param_3,uint param_4,
-          void *param_5,char *param_6,ushort param_7)
+          (GfxWrappedBuffer *buffer,GfxWrappedBufferType bufferType,uint stride,uint count,
+          void *data,char *name,ushort flags)
 
 {
   ID3D12Resource *local_68;
   GfxShaderBufferView aGStack_60 [3];
   
-  if ((param_5 == (void *)0x0) || (param_4 == 0)) {
+  if ((data == (void *)0x0) || (count == 0)) {
     R_AssignNullBuffer(&local_68);
     R_AssignNullShaderBufferView(aGStack_60);
-    param_1->_padding_ = (longlong)local_68;
-    param_1->_padding_ = aGStack_60[0]._0_8_;
-    param_1->_padding_ = aGStack_60[0]._8_8_;
-    param_1->data = (void *)0x0;
+    buffer->_padding_ = (longlong)local_68;
+    buffer->_padding_ = aGStack_60[0]._0_8_;
+    buffer->_padding_ = aGStack_60[0]._8_8_;
+    buffer->data = (void *)0x0;
   }
   else {
-    if ((param_3 != 2) && ((param_4 * param_3 & 3) != 0)) {
+    if ((stride != 2) && ((count * stride & 3) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x70c,
                          ASSERT_TYPE_ASSERT,"(( ( count * stride ) % sizeof( uint ) ) == 0)","%s");
     }
     R_CreateGfxWrappedBuffer
-              (param_1,param_2,param_3,param_4,(param_3 != 2) + GFX_DATA_FORMAT_R16_UINT,param_7,
-               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_5,param_6);
+              (buffer,bufferType,stride,count,(stride != 2) + GFX_DATA_FORMAT_R16_UINT,flags,
+               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,name);
   }
   return;
 }
@@ -624,14 +624,14 @@ Load_GfxWrappedBuffer
 
 void __cdecl
 Load_GfxWrappedBuffer
-          (GfxWrappedRWBuffer *param_1,GfxWrappedBufferType param_2,uint param_3,uint param_4,
-          void *param_5,char *param_6,ushort param_7)
+          (GfxWrappedRWBuffer *buffer,GfxWrappedBufferType bufferType,uint stride,uint count,
+          void *data,char *name,ushort flags)
 
 {
   ID3D12Resource *pIVar1;
   void *pvVar2;
-  GfxDataFormat GVar3;
-  char *pcVar4;
+  GfxDataFormat format;
+  char *pcVar3;
   undefined1 auStackY_138 [32];
   undefined1 local_d8 [16];
   longlong local_c8;
@@ -648,8 +648,8 @@ Load_GfxWrappedBuffer
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_b8 = param_6;
-  if ((param_5 == (void *)0x0) || (param_4 == 0)) {
+  local_b8 = name;
+  if ((data == (void *)0x0) || (count == 0)) {
     R_AssignNullBuffer((ID3D12Resource **)local_d8);
     R_AssignNullShaderBufferView((GfxShaderBufferView *)(local_d8 + 8));
     local_b0 = (ID3D12Resource *)local_d8._0_8_;
@@ -661,31 +661,31 @@ Load_GfxWrappedBuffer
     lStack_80 = local_c8;
     lStack_78 = 0;
     R_AssignNullShaderBufferRWView(&local_70);
-    param_1->_padding_ = (longlong)local_90;
-    param_1->_padding_ = (longlong)pcStack_88;
-    param_1->_padding_ = lStack_80;
-    param_1->_padding_ = lStack_78;
-    *(undefined8 *)&param_1->rwView = local_70._0_8_;
-    *(undefined8 *)&(param_1->rwView).field_0x8 = local_70._8_8_;
-    *(undefined8 *)&(param_1->rwView).field_0x10 = local_70._16_8_;
+    buffer->_padding_ = (longlong)local_90;
+    buffer->_padding_ = (longlong)pcStack_88;
+    buffer->_padding_ = lStack_80;
+    buffer->_padding_ = lStack_78;
+    *(undefined8 *)&buffer->rwView = local_70._0_8_;
+    *(undefined8 *)&(buffer->rwView).field_0x8 = local_70._8_8_;
+    *(undefined8 *)&(buffer->rwView).field_0x10 = local_70._16_8_;
   }
   else {
-    if ((param_4 * param_3 & 3) != 0) {
+    if ((count * stride & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x71a,
                          ASSERT_TYPE_ASSERT,"(( ( count * stride ) % sizeof( uint ) ) == 0)","%s");
     }
-    GVar3 = (param_3 != 2) + GFX_DATA_FORMAT_R16_UINT;
+    format = (stride != 2) + GFX_DATA_FORMAT_R16_UINT;
     pIVar1 = (ID3D12Resource *)R_GetTrackingZoneName();
     local_d8._8_8_ = local_b8;
-    pcVar4 = local_b8;
+    pcVar3 = local_b8;
     local_d8._0_8_ = pIVar1;
     pvVar2 = R_CreateGfxWrappedBufferBase_Internal
-                       ((GfxWrappedBaseBuffer *)param_1,param_2,param_3,param_4,GVar3,param_7 | 1,
-                        D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_5,local_b8,
+                       ((GfxWrappedBaseBuffer *)buffer,bufferType,stride,count,format,flags | 1,
+                        D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,local_b8,
                         (GfxBufferCreationContext *)local_d8);
-    param_1->_padding_ = (longlong)pvVar2;
-    if ((param_7 & 0x800) != 0) {
+    buffer->_padding_ = (longlong)pvVar2;
+    if ((flags & 0x800) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc1f,
                          ASSERT_TYPE_ASSERT,
@@ -693,28 +693,28 @@ Load_GfxWrappedBuffer
                          "%s\n\tCreating UAV for acceleration structure makes no sense, DXR only uses raw pointers for write access."
                         );
     }
-    if (param_2 == GfxWrappedBuffer_Structured) {
+    if (bufferType == GfxWrappedBuffer_Structured) {
       local_d8._0_8_ = pIVar1;
-      local_d8._8_8_ = pcVar4;
+      local_d8._8_8_ = pcVar3;
       R_CreateComputeStructuredBufferRWViewWithFlags
-                ((ID3D12Resource *)param_1->_padding_,param_3,((byte)param_7 >> 4 & 1) << 2,
-                 &param_1->rwView,(GfxBufferCreationContext *)local_d8);
+                ((ID3D12Resource *)buffer->_padding_,stride,((byte)flags >> 4 & 1) << 2,
+                 &buffer->rwView,(GfxBufferCreationContext *)local_d8);
     }
-    else if (param_2 == GfxWrappedBuffer_Data) {
+    else if (bufferType == GfxWrappedBuffer_Data) {
       local_d8._0_8_ = pIVar1;
-      local_d8._8_8_ = pcVar4;
+      local_d8._8_8_ = pcVar3;
       R_CreateComputeBufferRWView
-                ((ID3D12Resource *)param_1->_padding_,GVar3,&param_1->rwView,
+                ((ID3D12Resource *)buffer->_padding_,format,&buffer->rwView,
                  (GfxBufferCreationContext *)local_d8);
     }
-    else if (param_2 == GfxWrappedBuffer_Raw) {
+    else if (bufferType == GfxWrappedBuffer_Raw) {
       local_d8._0_8_ = pIVar1;
-      local_d8._8_8_ = pcVar4;
+      local_d8._8_8_ = pcVar3;
       R_CreateComputeRawBufferRWView
-                ((ID3D12Resource *)param_1->_padding_,&param_1->rwView,
+                ((ID3D12Resource *)buffer->_padding_,&buffer->rwView,
                  (GfxBufferCreationContext *)local_d8);
     }
-    else if (param_2 == GfxWrappedBuffer_Const) {
+    else if (bufferType == GfxWrappedBuffer_Const) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc2f,
                          ASSERT_TYPE_ASSERT,"(false)","%s");
@@ -726,16 +726,16 @@ Load_GfxWrappedBuffer
 
 // 14220E220  R_BeginWrappedBufferDataWrite  (gfx_d3d/r_buffers.cpp:1829)
 
-void * __cdecl R_BeginWrappedBufferDataWrite(GfxWrappedBuffer *param_1)
+void * __cdecl R_BeginWrappedBufferDataWrite(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 1422104D0  R_EndWrappedBufferDataWrite  (gfx_d3d/r_buffers.cpp:1854)
 
-void __cdecl R_EndWrappedBufferDataWrite(GfxWrappedBuffer *param_1)
+void __cdecl R_EndWrappedBufferDataWrite(GfxWrappedBuffer *buffer)
 
 {
   return;
@@ -747,24 +747,25 @@ void __cdecl R_EndWrappedBufferDataWrite(GfxWrappedBuffer *param_1)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-Load_RawBlendShapeWrappedVertBuffer(GfxWrappedBuffer *param_1,BlendShape *param_2,char *param_3)
+Load_RawBlendShapeWrappedVertBuffer(GfxWrappedBuffer *buffer,BlendShape *blendShape,char *bufName)
 
 {
-  PackedBlendShapeVert *pPVar1;
-  int iVar2;
+  PackedBlendShapeVert *initialData;
+  int elemSize;
   
-  if (param_2->vertCount != 0) {
-    iVar2 = 8;
-    if (param_2->hasTangents == false) {
-      pPVar1 = (PackedBlendShapeVert *)param_2->vertsNoTangentFrame;
+  if (blendShape->vertCount != 0) {
+    elemSize = 8;
+    if (blendShape->hasTangents == false) {
+      initialData = (PackedBlendShapeVert *)blendShape->vertsNoTangentFrame;
     }
     else {
-      iVar2 = 0x10;
-      pPVar1 = param_2->verts;
+      elemSize = 0x10;
+      initialData = blendShape->verts;
     }
     R_CreateGfxWrappedBuffer
-              (param_1,GfxWrappedBuffer_Structured,iVar2,param_2->vertCount,GFX_DATA_FORMAT_R32_UINT
-               ,0,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pPVar1,param_3);
+              (buffer,GfxWrappedBuffer_Structured,elemSize,blendShape->vertCount,
+               GFX_DATA_FORMAT_R32_UINT,0,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+               initialData,bufName);
   }
   return;
 }
@@ -778,21 +779,20 @@ Load_RawBlendShapeWrappedVertBuffer(GfxWrappedBuffer *param_1,BlendShape *param_
 
 void __cdecl
 R_CreatePlacementBuffer
-          (D3D12_RESOURCE_DESC *param_1,ID3D12Resource **param_2,void *param_3,
-          GfxBufferCreationContext *param_4)
+          (D3D12_RESOURCE_DESC *desc,ID3D12Resource **buffer,void *data,
+          GfxBufferCreationContext *context)
 
 {
   ID3D12Resource *pIVar1;
   
-  if (param_3 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x764,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
   pIVar1 = R_HW_CreatePlacedResource
-                     ((ulong64)param_3,param_1,D3D12_RESOURCE_STATE_GENERIC_READ,param_4->objectName
-                     );
-  *param_2 = pIVar1;
+                     ((ulong64)data,desc,D3D12_RESOURCE_STATE_GENERIC_READ,context->objectName);
+  *buffer = pIVar1;
   return;
 }
 
@@ -805,35 +805,35 @@ R_CreatePlacementBuffer
 
 void __cdecl
 R_CreatePlacementBuffer
-          (D3D12_RESOURCE_DESC *param_1,ID3D12Resource **param_2,void *param_3,
-          GfxBufferCreationContext *param_4,D3D12_RESOURCE_STATES param_5)
+          (D3D12_RESOURCE_DESC *desc,ID3D12Resource **buffer,void *data,
+          GfxBufferCreationContext *context,D3D12_RESOURCE_STATES initState)
 
 {
   ID3D12Resource *pIVar1;
   
-  if (param_3 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  pIVar1 = R_HW_CreatePlacedResource((ulong64)param_3,param_1,param_5,param_4->objectName);
-  *param_2 = pIVar1;
+  pIVar1 = R_HW_CreatePlacedResource((ulong64)data,desc,initState,context->objectName);
+  *buffer = pIVar1;
   return;
 }
 
 
 // 142211470  R_ReleasePlacementBuffer  (gfx_d3d/r_buffers.cpp:1907)
 
-void __cdecl R_ReleasePlacementBuffer(ID3D12Resource **param_1)
+void __cdecl R_ReleasePlacementBuffer(ID3D12Resource **buffer)
 
 {
   ID3D12Resource *pIVar1;
   bool bVar2;
   int iVar3;
   
-  pIVar1 = *param_1;
+  pIVar1 = *buffer;
   if (pIVar1 != (ID3D12Resource *)0x0) {
-    *param_1 = (ID3D12Resource *)0x0;
+    *buffer = (ID3D12Resource *)0x0;
     iVar3 = (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     bVar2 = R_IsAnalysisToolPresent();
     if (!bVar2) {
@@ -846,7 +846,7 @@ void __cdecl R_ReleasePlacementBuffer(ID3D12Resource **param_1)
       }
     }
   }
-  R_AssignNullBuffer(param_1);
+  R_AssignNullBuffer(buffer);
   return;
 }
 
@@ -861,13 +861,13 @@ void __cdecl R_ReleasePlacementBuffer(ID3D12Resource **param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl Load_IndexBuffer(ID3D12Resource **param_1,void *param_2,int param_3,char *param_4)
+void __cdecl Load_IndexBuffer(ID3D12Resource **ib,void *bufferData,int indexCount,char *bufferName)
 
 {
   undefined1 *puVar1;
   bool bVar2;
-  int iVar3;
-  undefined1 *puVar4;
+  int hr;
+  undefined1 *puVar3;
   undefined1 auStackY_b8 [32];
   ID3D12DeviceChild *local_78;
   undefined4 local_70 [2];
@@ -880,11 +880,11 @@ void __cdecl Load_IndexBuffer(ID3D12Resource **param_1,void *param_2,int param_3
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (void *)0x0) {
-    R_AssignNullBuffer(param_1);
+  if (bufferData == (void *)0x0) {
+    R_AssignNullBuffer(ib);
   }
   else {
-    if (((ulonglong)param_2 & 0x3f) != 0) {
+    if (((ulonglong)bufferData & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x788,
                          ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
@@ -895,25 +895,25 @@ void __cdecl Load_IndexBuffer(ID3D12Resource **param_1,void *param_2,int param_3
     local_4c = 1;
     local_44 = 1;
     local_68 = 0;
-    local_60 = (ulonglong)(uint)(param_3 * 2);
-    bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,param_2);
+    local_60 = (ulonglong)(uint)(indexCount * 2);
+    bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,bufferData);
     if (bVar2) {
-      puVar4 = (undefined1 *)((ulonglong)param_2 & 0xffffffffffffffc0);
-      puVar1 = puVar4 + (ulonglong)(uint)(param_3 * 2) + 0x3f;
-      for (; puVar4 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar4 = puVar4 + 0x40
+      puVar3 = (undefined1 *)((ulonglong)bufferData & 0xffffffffffffffc0);
+      puVar1 = puVar3 + (ulonglong)(uint)(indexCount * 2) + 0x3f;
+      for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40
           ) {
-        clflush(*puVar4);
+        clflush(*puVar3);
       }
     }
     R_GetTrackingZoneName();
-    iVar3 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                      (g_dx.d3d12device,param_2,local_70,0x8c3);
-    if (iVar3 < 0) {
-      R_ErrorDescription(iVar3);
+    hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                   (g_dx.d3d12device,bufferData,local_70,0x8c3);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x14436df60);
     }
-    PIXSetDebugName(local_78,param_4);
-    *param_1 = (ID3D12Resource *)local_78;
+    PIXSetDebugName(local_78,bufferName);
+    *ib = (ID3D12Resource *)local_78;
   }
   return;
 }
@@ -931,13 +931,13 @@ void __cdecl Load_IndexBuffer(ID3D12Resource **param_1,void *param_2,int param_3
 
 void __cdecl
 Load_VertexBuffer_Internal
-          (ID3D12Resource **param_1,void *param_2,int param_3,char *param_4,bool param_5)
+          (ID3D12Resource **vb,void *bufferData,int sizeInBytes,char *bufferName,bool isMutable)
 
 {
   undefined1 *puVar1;
   bool bVar2;
-  int iVar3;
-  undefined1 *puVar4;
+  int hr;
+  undefined1 *puVar3;
   undefined1 auStack_b8 [32];
   undefined8 local_98;
   GUID *local_90;
@@ -953,8 +953,8 @@ Load_VertexBuffer_Internal
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_b8;
-  if (param_2 == (void *)0x0) {
-    R_AssignNullBuffer(param_1);
+  if (bufferData == (void *)0x0) {
+    R_AssignNullBuffer(vb);
   }
   else {
     local_70[0] = 1;
@@ -963,28 +963,28 @@ Load_VertexBuffer_Internal
     local_54 = 0x10001;
     local_4c = 1;
     local_44 = 1;
-    local_60 = (longlong)param_3;
-    bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,param_2);
+    local_60 = (longlong)sizeInBytes;
+    bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,bufferData);
     if (bVar2) {
-      puVar4 = (undefined1 *)((ulonglong)param_2 & 0xffffffffffffffc0);
-      puVar1 = puVar4 + (longlong)param_3 + 0x3f;
-      for (; puVar4 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar4 = puVar4 + 0x40
+      puVar3 = (undefined1 *)((ulonglong)bufferData & 0xffffffffffffffc0);
+      puVar1 = puVar3 + (longlong)sizeInBytes + 0x3f;
+      for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40
           ) {
-        clflush(*puVar4);
+        clflush(*puVar3);
       }
     }
     R_GetTrackingZoneName();
     local_88 = &local_78;
     local_90 = &_GUID_696442be_a72e_4059_bc79_5b5c98040fad;
     local_98 = 0;
-    iVar3 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                      (g_dx.d3d12device,param_2,local_70,0x8c3);
-    if (iVar3 < 0) {
-      R_ErrorDescription(iVar3);
+    hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                   (g_dx.d3d12device,bufferData,local_70,0x8c3);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x14436df60);
     }
-    PIXSetDebugName(local_78,param_4);
-    *param_1 = (ID3D12Resource *)local_78;
+    PIXSetDebugName(local_78,bufferName);
+    *vb = (ID3D12Resource *)local_78;
   }
   return;
 }
@@ -992,20 +992,22 @@ Load_VertexBuffer_Internal
 
 // 14220CBC0  Load_VertexBuffer  (gfx_d3d/r_buffers.cpp:1983)
 
-void __cdecl Load_VertexBuffer(ID3D12Resource **param_1,void *param_2,int param_3,char *param_4)
+void __cdecl
+Load_VertexBuffer(ID3D12Resource **vb,void *bufferData,int sizeInBytes,char *bufferName)
 
 {
-  Load_VertexBuffer_Internal(param_1,param_2,param_3,param_4,false);
+  Load_VertexBuffer_Internal(vb,bufferData,sizeInBytes,bufferName,false);
   return;
 }
 
 
 // 14220CBE0  Load_VertexBufferRW  (gfx_d3d/r_buffers.cpp:1989)
 
-void __cdecl Load_VertexBufferRW(ID3D12Resource **param_1,void *param_2,int param_3,char *param_4)
+void __cdecl
+Load_VertexBufferRW(ID3D12Resource **vb,void *bufferData,int sizeInBytes,char *bufferName)
 
 {
-  Load_VertexBuffer_Internal(param_1,param_2,param_3,param_4,true);
+  Load_VertexBuffer_Internal(vb,bufferData,sizeInBytes,bufferName,true);
   return;
 }
 
@@ -1023,12 +1025,12 @@ void __cdecl Load_VertexBufferRW(ID3D12Resource **param_1,void *param_2,int para
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void * __cdecl
-R_AllocDynamicIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationContext *param_3)
+R_AllocDynamicIndexBuffer(ID3D12Resource **ib,int sizeInBytes,GfxBufferCreationContext *context)
 
 {
-  char *pcVar1;
-  int iVar2;
-  void *pvVar3;
+  char *name;
+  int hr;
+  void *pvVar1;
   undefined1 auStackY_1838 [32];
   ID3D12DeviceChild *local_17f8;
   XG_RESOURCE_LAYOUT local_17d8;
@@ -1043,7 +1045,7 @@ R_AllocDynamicIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_1838;
-  if (param_1 == (ID3D12Resource **)0x0) {
+  if (ib == (ID3D12Resource **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x7d1,
                        ASSERT_TYPE_ASSERT,"(ib)","%s");
@@ -1055,7 +1057,7 @@ R_AllocDynamicIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
   local_98.CPUAccessFlags = 0;
   local_98.MiscFlags = 0x20;
   local_98.StructureByteStride = 0;
-  local_98.ByteWidth = param_2;
+  local_98.ByteWidth = sizeInBytes;
   XGComputeBufferLayout(&local_98,&local_17d8);
   if (0x40 < local_17d8.BaseAlignmentBytes) {
                     /* WARNING: Subroutine does not return */
@@ -1075,14 +1077,14 @@ R_AllocDynamicIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
                        "(IsAligned( reinterpret_cast< void * >( 64 ), resourceLayout.BaseAlignmentBytes ))"
                        ,"%s");
   }
-  pvVar3 = PMem_Alloc(local_17d8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+  pvVar1 = PMem_Alloc(local_17d8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                       "R_AllocDynamicIndexBuffer");
-  if (pvVar3 == (void *)0x0) {
+  if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x7e1,
                        ASSERT_TYPE_ASSERT,"(bufferData)","%s");
   }
-  if (((ulonglong)pvVar3 & 0x3f) != 0) {
+  if (((ulonglong)pvVar1 & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x7e2,
                        ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
@@ -1094,21 +1096,20 @@ R_AllocDynamicIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
   local_5c = 0x10001;
   local_54 = 1;
   local_4c = 1;
-  pcVar1 = param_3->objectName;
-  if (pvVar3 == (void *)0x0) {
+  name = context->objectName;
+  if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x764,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  iVar2 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,pvVar3,local_78,0x8c3);
-  if (iVar2 < 0) {
-    R_ErrorDescription(iVar2);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,pvVar1,local_78,0x8c3);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_17f8,pcVar1);
-  *param_1 = (ID3D12Resource *)local_17f8;
-  return pvVar3;
+  PIXSetDebugName(local_17f8,name);
+  *ib = (ID3D12Resource *)local_17f8;
+  return pvVar1;
 }
 
 
@@ -1127,13 +1128,13 @@ R_AllocDynamicIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
 
 void * __cdecl
 R_AllocDynamicVertexBuffer
-          (ID3D12Resource **param_1,int param_2,D3D12_RESOURCE_STATES param_3,
-          GfxBufferCreationContext *param_4)
+          (ID3D12Resource **vb,int sizeInBytes,D3D12_RESOURCE_STATES initState,
+          GfxBufferCreationContext *context)
 
 {
-  char *pcVar1;
-  int iVar2;
-  void *pvVar3;
+  char *name;
+  int hr;
+  void *pvVar1;
   undefined1 auStackY_1848 [32];
   ID3D12DeviceChild *local_1808;
   XG_RESOURCE_LAYOUT local_17e8;
@@ -1151,7 +1152,7 @@ R_AllocDynamicVertexBuffer
   
   uStack_48 = 0x14220d24f;
   local_50 = __security_cookie ^ (ulonglong)auStackY_1848;
-  if (param_1 == (ID3D12Resource **)0x0) {
+  if (vb == (ID3D12Resource **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x7fd,
                        ASSERT_TYPE_ASSERT,"(vb)","%s");
@@ -1163,7 +1164,7 @@ R_AllocDynamicVertexBuffer
   local_a8.CPUAccessFlags = 0;
   local_a8.MiscFlags = 0x20;
   local_a8.StructureByteStride = 0;
-  local_a8.ByteWidth = param_2;
+  local_a8.ByteWidth = sizeInBytes;
   XGComputeBufferLayout(&local_a8,&local_17e8);
   if (0x40 < local_17e8.BaseAlignmentBytes) {
                     /* WARNING: Subroutine does not return */
@@ -1183,14 +1184,14 @@ R_AllocDynamicVertexBuffer
                        "(IsAligned( reinterpret_cast< void * >( 64 ), resourceLayout.BaseAlignmentBytes ))"
                        ,"%s");
   }
-  pvVar3 = PMem_Alloc(local_17e8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+  pvVar1 = PMem_Alloc(local_17e8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                       "R_AllocDynamicVertexBuffer");
-  if (pvVar3 == (void *)0x0) {
+  if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x80d,
                        ASSERT_TYPE_ASSERT,"(bufferData)","%s");
   }
-  if (((ulonglong)pvVar3 & 0x3f) != 0) {
+  if (((ulonglong)pvVar1 & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x80e,
                        ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
@@ -1203,21 +1204,21 @@ R_AllocDynamicVertexBuffer
   local_64 = 1;
   local_5c = 1;
   local_58 = 4;
-  pcVar1 = param_4->objectName;
-  if (pvVar3 == (void *)0x0) {
+  name = context->objectName;
+  if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x76c,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  iVar2 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                    (g_dx.d3d12device,pvVar3,local_88,param_3);
-  if (iVar2 < 0) {
-    R_ErrorDescription(iVar2);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
+                 (g_dx.d3d12device,pvVar1,local_88,initState);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x14436df60);
   }
-  PIXSetDebugName(local_1808,pcVar1);
-  *param_1 = (ID3D12Resource *)local_1808;
-  return pvVar3;
+  PIXSetDebugName(local_1808,name);
+  *vb = (ID3D12Resource *)local_1808;
+  return pvVar1;
 }
 
 
@@ -1234,15 +1235,15 @@ R_AllocDynamicVertexBuffer
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void * __cdecl
-R_AllocStaticIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationContext *param_3)
+R_AllocStaticIndexBuffer(ID3D12Resource **ib,int sizeInBytes,GfxBufferCreationContext *context)
 
 {
   undefined1 *puVar1;
-  char *pcVar2;
-  bool bVar3;
-  int iVar4;
-  void *pvVar5;
-  undefined1 *puVar6;
+  char *name;
+  bool bVar2;
+  int hr;
+  void *ptr;
+  undefined1 *puVar3;
   undefined1 auStackY_1838 [32];
   ID3D12DeviceChild *local_17f8;
   XG_RESOURCE_LAYOUT local_17d8;
@@ -1264,7 +1265,7 @@ R_AllocStaticIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationC
   local_98.CPUAccessFlags = 0;
   local_98.MiscFlags = 0x20;
   local_98.StructureByteStride = 0;
-  local_98.ByteWidth = param_2;
+  local_98.ByteWidth = sizeInBytes;
   XGComputeBufferLayout(&local_98,&local_17d8);
   if (0x40 < local_17d8.BaseAlignmentBytes) {
                     /* WARNING: Subroutine does not return */
@@ -1284,10 +1285,10 @@ R_AllocStaticIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationC
                        "(IsAligned( reinterpret_cast< void * >( 64 ), resourceLayout.BaseAlignmentBytes ))"
                        ,"%s");
   }
-  pvVar5 = PMem_Alloc(local_17d8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      "R_AllocStaticIndexBuffer");
-  if (pvVar5 != (void *)0x0) {
-    if (((ulonglong)pvVar5 & 0x3f) != 0) {
+  ptr = PMem_Alloc(local_17d8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                   "R_AllocStaticIndexBuffer");
+  if (ptr != (void *)0x0) {
+    if (((ulonglong)ptr & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x838,
                          ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
@@ -1298,27 +1299,27 @@ R_AllocStaticIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationC
     local_5c = 0x10001;
     local_54 = 1;
     local_4c = 1;
-    local_68 = (longlong)param_2;
-    bVar3 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,pvVar5);
-    if (bVar3) {
-      puVar6 = (undefined1 *)((ulonglong)pvVar5 & 0xffffffffffffffc0);
-      puVar1 = puVar6 + (longlong)param_2 + 0x3f;
-      for (; puVar6 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar6 = puVar6 + 0x40
+    local_68 = (longlong)sizeInBytes;
+    bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,ptr);
+    if (bVar2) {
+      puVar3 = (undefined1 *)((ulonglong)ptr & 0xffffffffffffffc0);
+      puVar1 = puVar3 + (longlong)sizeInBytes + 0x3f;
+      for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40
           ) {
-        clflush(*puVar6);
+        clflush(*puVar3);
       }
     }
-    pcVar2 = param_3->objectName;
-    if (pvVar5 != (void *)0x0) {
-      iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                        (g_dx.d3d12device,pvVar5,local_78,0x8c3);
-      if (iVar4 < 0) {
-        R_ErrorDescription(iVar4);
+    name = context->objectName;
+    if (ptr != (void *)0x0) {
+      hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,ptr,local_78,0x8c3)
+      ;
+      if (hr < 0) {
+        R_ErrorDescription(hr);
         Sys_Error((ObfuscateErrorText)0x14436df60);
       }
-      PIXSetDebugName(local_17f8,pcVar2);
-      *param_1 = (ID3D12Resource *)local_17f8;
-      return pvVar5;
+      PIXSetDebugName(local_17f8,name);
+      *ib = (ID3D12Resource *)local_17f8;
+      return ptr;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x764,
@@ -1343,15 +1344,15 @@ R_AllocStaticIndexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationC
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void * __cdecl
-R_AllocStaticVertexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreationContext *param_3)
+R_AllocStaticVertexBuffer(ID3D12Resource **vb,int sizeInBytes,GfxBufferCreationContext *context)
 
 {
   undefined1 *puVar1;
-  char *pcVar2;
-  bool bVar3;
-  int iVar4;
-  void *pvVar5;
-  undefined1 *puVar6;
+  char *name;
+  bool bVar2;
+  int hr;
+  void *ptr;
+  undefined1 *puVar3;
   undefined1 auStackY_1838 [32];
   ID3D12DeviceChild *local_17f8;
   XG_RESOURCE_LAYOUT local_17d8;
@@ -1373,7 +1374,7 @@ R_AllocStaticVertexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
   local_98.CPUAccessFlags = 0;
   local_98.MiscFlags = 0x20;
   local_98.StructureByteStride = 0;
-  local_98.ByteWidth = param_2;
+  local_98.ByteWidth = sizeInBytes;
   XGComputeBufferLayout(&local_98,&local_17d8);
   if (0x40 < local_17d8.BaseAlignmentBytes) {
                     /* WARNING: Subroutine does not return */
@@ -1393,10 +1394,10 @@ R_AllocStaticVertexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
                        "(IsAligned( reinterpret_cast< void * >( 64 ), resourceLayout.BaseAlignmentBytes ))"
                        ,"%s");
   }
-  pvVar5 = PMem_Alloc(local_17d8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      "R_AllocStaticVertexBuffer");
-  if (pvVar5 != (void *)0x0) {
-    if (((ulonglong)pvVar5 & 0x3f) != 0) {
+  ptr = PMem_Alloc(local_17d8.SizeBytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                   "R_AllocStaticVertexBuffer");
+  if (ptr != (void *)0x0) {
+    if (((ulonglong)ptr & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x866,
                          ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
@@ -1407,27 +1408,27 @@ R_AllocStaticVertexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
     local_5c = 0x10001;
     local_54 = 1;
     local_4c = 1;
-    local_68 = (longlong)param_2;
-    bVar3 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,pvVar5);
-    if (bVar3) {
-      puVar6 = (undefined1 *)((ulonglong)pvVar5 & 0xffffffffffffffc0);
-      puVar1 = puVar6 + (longlong)param_2 + 0x3f;
-      for (; puVar6 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar6 = puVar6 + 0x40
+    local_68 = (longlong)sizeInBytes;
+    bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,ptr);
+    if (bVar2) {
+      puVar3 = (undefined1 *)((ulonglong)ptr & 0xffffffffffffffc0);
+      puVar1 = puVar3 + (longlong)sizeInBytes + 0x3f;
+      for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40
           ) {
-        clflush(*puVar6);
+        clflush(*puVar3);
       }
     }
-    pcVar2 = param_3->objectName;
-    if (pvVar5 != (void *)0x0) {
-      iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                        (g_dx.d3d12device,pvVar5,local_78,0x8c3);
-      if (iVar4 < 0) {
-        R_ErrorDescription(iVar4);
+    name = context->objectName;
+    if (ptr != (void *)0x0) {
+      hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,ptr,local_78,0x8c3)
+      ;
+      if (hr < 0) {
+        R_ErrorDescription(hr);
         Sys_Error((ObfuscateErrorText)0x14436df60);
       }
-      PIXSetDebugName(local_17f8,pcVar2);
-      *param_1 = (ID3D12Resource *)local_17f8;
-      return pvVar5;
+      PIXSetDebugName(local_17f8,name);
+      *vb = (ID3D12Resource *)local_17f8;
+      return ptr;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x764,
@@ -1451,14 +1452,14 @@ R_AllocStaticVertexBuffer(ID3D12Resource **param_1,int param_2,GfxBufferCreation
 
 void __cdecl
 R_AllocStaticIndexBufferWithData
-          (ID3D12Resource **param_1,int param_2,void *param_3,GfxBufferCreationContext *param_4)
+          (ID3D12Resource **ib,int sizeInBytes,void *data,GfxBufferCreationContext *context)
 
 {
   undefined1 *puVar1;
-  char *pcVar2;
-  bool bVar3;
-  int iVar4;
-  undefined1 *puVar5;
+  char *name;
+  bool bVar2;
+  int hr;
+  undefined1 *puVar3;
   undefined1 auStackY_d8 [32];
   ID3D12DeviceChild *local_98;
   undefined4 local_78 [2];
@@ -1471,7 +1472,7 @@ R_AllocStaticIndexBufferWithData
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (((ulonglong)param_3 & 0x3f) != 0) {
+  if (((ulonglong)data & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x882,
                        ASSERT_TYPE_ASSERT,"(IsAligned( data, 64 ))","%s");
@@ -1482,26 +1483,25 @@ R_AllocStaticIndexBufferWithData
   local_5c = 0x10001;
   local_54 = 1;
   local_4c = 1;
-  local_68 = (longlong)param_2;
-  bVar3 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,param_3);
-  if (bVar3) {
-    puVar5 = (undefined1 *)((ulonglong)param_3 & 0xffffffffffffffc0);
-    puVar1 = puVar5 + (longlong)param_2 + 0x3f;
-    for (; puVar5 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar5 = puVar5 + 0x40)
+  local_68 = (longlong)sizeInBytes;
+  bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,data);
+  if (bVar2) {
+    puVar3 = (undefined1 *)((ulonglong)data & 0xffffffffffffffc0);
+    puVar1 = puVar3 + (longlong)sizeInBytes + 0x3f;
+    for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40)
     {
-      clflush(*puVar5);
+      clflush(*puVar3);
     }
   }
-  pcVar2 = param_4->objectName;
-  if (param_3 != (void *)0x0) {
-    iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                      (g_dx.d3d12device,param_3,local_78,0x8c3);
-    if (iVar4 < 0) {
-      R_ErrorDescription(iVar4);
+  name = context->objectName;
+  if (data != (void *)0x0) {
+    hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,data,local_78,0x8c3);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x14436df60);
     }
-    PIXSetDebugName(local_98,pcVar2);
-    *param_1 = (ID3D12Resource *)local_98;
+    PIXSetDebugName(local_98,name);
+    *ib = (ID3D12Resource *)local_98;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1522,14 +1522,14 @@ R_AllocStaticIndexBufferWithData
 
 void __cdecl
 R_AllocStaticVertexBufferWithData
-          (ID3D12Resource **param_1,int param_2,void *param_3,GfxBufferCreationContext *param_4)
+          (ID3D12Resource **vb,int sizeInBytes,void *data,GfxBufferCreationContext *context)
 
 {
   undefined1 *puVar1;
-  char *pcVar2;
-  bool bVar3;
-  int iVar4;
-  undefined1 *puVar5;
+  char *name;
+  bool bVar2;
+  int hr;
+  undefined1 *puVar3;
   undefined1 auStackY_c8 [32];
   ID3D12DeviceChild *local_88;
   undefined4 local_68 [2];
@@ -1548,26 +1548,25 @@ R_AllocStaticVertexBufferWithData
   local_4c = 0x10001;
   local_44 = 1;
   local_3c = 1;
-  local_58 = (longlong)param_2;
-  bVar3 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,param_3);
-  if (bVar3) {
-    puVar5 = (undefined1 *)((ulonglong)param_3 & 0xffffffffffffffc0);
-    puVar1 = puVar5 + (longlong)param_2 + 0x3f;
-    for (; puVar5 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar5 = puVar5 + 0x40)
+  local_58 = (longlong)sizeInBytes;
+  bVar2 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,data);
+  if (bVar2) {
+    puVar3 = (undefined1 *)((ulonglong)data & 0xffffffffffffffc0);
+    puVar1 = puVar3 + (longlong)sizeInBytes + 0x3f;
+    for (; puVar3 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar3 = puVar3 + 0x40)
     {
-      clflush(*puVar5);
+      clflush(*puVar3);
     }
   }
-  pcVar2 = param_4->objectName;
-  if (param_3 != (void *)0x0) {
-    iVar4 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))
-                      (g_dx.d3d12device,param_3,local_68,0x8c3);
-    if (iVar4 < 0) {
-      R_ErrorDescription(iVar4);
+  name = context->objectName;
+  if (data != (void *)0x0) {
+    hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x160))(g_dx.d3d12device,data,local_68,0x8c3);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x14436df60);
     }
-    PIXSetDebugName(local_88,pcVar2);
-    *param_1 = (ID3D12Resource *)local_88;
+    PIXSetDebugName(local_88,name);
+    *vb = (ID3D12Resource *)local_88;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1578,18 +1577,18 @@ R_AllocStaticVertexBufferWithData
 
 // 142210560  R_FreeStaticIndexBuffer  (gfx_d3d/r_buffers.cpp:2225)
 
-void __cdecl R_FreeStaticIndexBuffer(ID3D12Resource *param_1)
+void __cdecl R_FreeStaticIndexBuffer(ID3D12Resource *ib)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (ID3D12Resource *)0x0) {
+  if (ib == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
                        ASSERT_TYPE_ASSERT,"(var)","%s");
   }
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  iVar2 = (**(code **)(*(longlong *)ib + 0x10))(ib);
   bVar1 = R_IsAnalysisToolPresent();
   if (!bVar1) {
     bVar1 = R_IsIncompatibleOverlayPresent();
@@ -1606,18 +1605,18 @@ void __cdecl R_FreeStaticIndexBuffer(ID3D12Resource *param_1)
 
 // 142210660  R_FreeStaticVertexBuffer  (gfx_d3d/r_buffers.cpp:2232)
 
-void __cdecl R_FreeStaticVertexBuffer(ID3D12Resource *param_1)
+void __cdecl R_FreeStaticVertexBuffer(ID3D12Resource *vb)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (ID3D12Resource *)0x0) {
+  if (vb == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
                        ASSERT_TYPE_ASSERT,"(var)","%s");
   }
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  iVar2 = (**(code **)(*(longlong *)vb + 0x10))(vb);
   bVar1 = R_IsAnalysisToolPresent();
   if (!bVar1) {
     bVar1 = R_IsIncompatibleOverlayPresent();
@@ -1638,15 +1637,14 @@ void __cdecl R_FreeStaticVertexBuffer(ID3D12Resource *param_1)
 
 void __cdecl
 R_InitDynamicVertexBufferState
-          (GfxVertexBufferState *param_1,int param_2,bool param_3,GfxBufferCreationContext *param_4)
+          (GfxVertexBufferState *vb,int bytes,bool compute,GfxBufferCreationContext *context)
 
 {
   GfxBufferCreationContext local_18;
   
-  local_18.zoneName = param_4->zoneName;
-  local_18.objectName = param_4->objectName;
-  R_InitDynamicVertexBufferState
-            (param_1,param_2,param_3,D3D12_RESOURCE_STATE_GENERIC_READ,&local_18);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
+  R_InitDynamicVertexBufferState(vb,bytes,compute,D3D12_RESOURCE_STATE_GENERIC_READ,&local_18);
   return;
 }
 
@@ -1657,47 +1655,47 @@ R_InitDynamicVertexBufferState
 
 void __cdecl
 R_InitDynamicVertexBufferState
-          (GfxVertexBufferState *param_1,int param_2,bool param_3,D3D12_RESOURCE_STATES param_4,
-          GfxBufferCreationContext *param_5)
+          (GfxVertexBufferState *vb,int bytes,bool compute,D3D12_RESOURCE_STATES initState,
+          GfxBufferCreationContext *context)
 
 {
-  ID3D12Resource *pIVar1;
-  void *pvVar2;
+  ID3D12Resource *bufferHandle;
+  void *pvVar1;
   GfxBufferCreationContext local_48;
   GfxBufferCreationContext local_38;
   GfxBufferCreationContext local_28;
   
-  if (param_1 == (GfxVertexBufferState *)0x0) {
+  if (vb == (GfxVertexBufferState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x906,
                        ASSERT_TYPE_ASSERT,"(vb)","%s");
   }
-  param_1->used = 0;
-  param_1->total = 0;
-  param_1->buffer = (ID3D12Resource *)0x0;
-  local_48.zoneName = param_5->zoneName;
-  local_48.objectName = param_5->objectName;
-  (param_1->wrappedBuffer)._padding_ = 0;
-  (param_1->wrappedBuffer)._padding_ = 0;
-  (param_1->wrappedBuffer)._padding_ = 0;
-  (param_1->wrappedBuffer)._padding_ = 0;
-  *(undefined8 *)&(param_1->wrappedBuffer).rwView = 0;
-  *(undefined8 *)&(param_1->wrappedBuffer).rwView.field_0x8 = 0;
-  *(undefined8 *)&(param_1->wrappedBuffer).rwView.field_0x10 = 0;
-  param_1->used = 0;
-  param_1->total = param_2;
-  pvVar2 = R_AllocDynamicVertexBuffer(&param_1->buffer,param_2,param_4,&local_48);
-  (param_1->wrappedBuffer)._padding_ = (longlong)pvVar2;
-  if (param_3) {
-    pIVar1 = param_1->buffer;
-    local_38.zoneName = param_5->zoneName;
-    local_38.objectName = param_5->objectName;
-    (param_1->wrappedBuffer)._padding_ = (longlong)pIVar1;
+  vb->used = 0;
+  vb->total = 0;
+  vb->buffer = (ID3D12Resource *)0x0;
+  local_48.zoneName = context->zoneName;
+  local_48.objectName = context->objectName;
+  (vb->wrappedBuffer)._padding_ = 0;
+  (vb->wrappedBuffer)._padding_ = 0;
+  (vb->wrappedBuffer)._padding_ = 0;
+  (vb->wrappedBuffer)._padding_ = 0;
+  *(undefined8 *)&(vb->wrappedBuffer).rwView = 0;
+  *(undefined8 *)&(vb->wrappedBuffer).rwView.field_0x8 = 0;
+  *(undefined8 *)&(vb->wrappedBuffer).rwView.field_0x10 = 0;
+  vb->used = 0;
+  vb->total = bytes;
+  pvVar1 = R_AllocDynamicVertexBuffer(&vb->buffer,bytes,initState,&local_48);
+  (vb->wrappedBuffer)._padding_ = (longlong)pvVar1;
+  if (compute) {
+    bufferHandle = vb->buffer;
+    local_38.zoneName = context->zoneName;
+    local_38.objectName = context->objectName;
+    (vb->wrappedBuffer)._padding_ = (longlong)bufferHandle;
     R_CreateComputeRawBufferView
-              (pIVar1,(GfxShaderBufferView *)&(param_1->wrappedBuffer)._padding_,&local_38);
-    local_28.zoneName = param_5->zoneName;
-    local_28.objectName = param_5->objectName;
-    R_CreateComputeRawBufferRWView(pIVar1,&(param_1->wrappedBuffer).rwView,&local_28);
+              (bufferHandle,(GfxShaderBufferView *)&(vb->wrappedBuffer)._padding_,&local_38);
+    local_28.zoneName = context->zoneName;
+    local_28.objectName = context->objectName;
+    R_CreateComputeRawBufferRWView(bufferHandle,&(vb->wrappedBuffer).rwView,&local_28);
   }
   return;
 }
@@ -1707,56 +1705,56 @@ R_InitDynamicVertexBufferState
 
 void __cdecl
 R_InitDynamicIndexBufferState
-          (GfxIndexBufferState *param_1,int param_2,GfxBufferCreationContext *param_3)
+          (GfxIndexBufferState *ib,int indexCount,GfxBufferCreationContext *context)
 
 {
   ushort *puVar1;
   GfxBufferCreationContext local_18;
   
-  if (param_1 == (GfxIndexBufferState *)0x0) {
+  if (ib == (GfxIndexBufferState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x93b,
                        ASSERT_TYPE_ASSERT,"(ib)","%s");
   }
-  local_18.zoneName = param_3->zoneName;
-  local_18.objectName = param_3->objectName;
-  param_1->used = 0;
-  param_1->total = param_2;
-  puVar1 = R_AllocDynamicIndexBuffer(&param_1->buffer,param_2 * 2,&local_18);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
+  ib->used = 0;
+  ib->total = indexCount;
+  puVar1 = R_AllocDynamicIndexBuffer(&ib->buffer,indexCount * 2,&local_18);
   if (puVar1 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x946,
                        ASSERT_TYPE_SANITY,"( indices != nullptr )","%s");
   }
-  param_1->indices = puVar1;
+  ib->indices = puVar1;
   return;
 }
 
 
 // 142211040  R_InitDynamicIndices  (gfx_d3d/r_buffers.cpp:2382)
 
-void __cdecl R_InitDynamicIndices(GfxDynamicIndices *param_1,int param_2)
+void __cdecl R_InitDynamicIndices(GfxDynamicIndices *ib,int indexCount)
 
 {
   ushort *puVar1;
   GfxBufferCreationContext local_18;
   
-  if (param_1 == (GfxDynamicIndices *)0x0) {
+  if (ib == (GfxDynamicIndices *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x952,
                        ASSERT_TYPE_ASSERT,"(ib)","%s");
   }
-  param_1->used = 0;
-  param_1->total = param_2;
+  ib->used = 0;
+  ib->total = indexCount;
   local_18.zoneName = "";
   local_18.objectName = "Dynamic Index Buffer";
-  puVar1 = R_AllocDynamicIndexBuffer(&param_1->buffer,param_2 * 2,&local_18);
+  puVar1 = R_AllocDynamicIndexBuffer(&ib->buffer,indexCount * 2,&local_18);
   if (puVar1 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x960,
                        ASSERT_TYPE_SANITY,"( indices != nullptr )","%s");
   }
-  param_1->indices = puVar1;
+  ib->indices = puVar1;
   return;
 }
 
@@ -1772,10 +1770,10 @@ void __cdecl R_CreateSkinnedCache(void)
   undefined8 *puVar2;
   ID3D12Resource *pIVar3;
   void *pvVar4;
-  ID3D12Resource **ppIVar5;
-  longlong lVar6;
+  ID3D12Resource **vb;
+  longlong lVar5;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
   GfxBufferCreationContext local_98;
   GfxBufferCreationContext local_88;
   GfxBufferCreationContext local_78;
@@ -1783,12 +1781,12 @@ void __cdecl R_CreateSkinnedCache(void)
   GfxBufferCreationContext local_58;
   GfxBufferCreationContext local_48 [2];
   
-  ppIVar5 = &gfxBuf.skinnedCacheVbPool[0].buffer;
-  lVar6 = 3;
+  vb = &gfxBuf.skinnedCacheVbPool[0].buffer;
+  lVar5 = 3;
   while( true ) {
-    pGVar1 = (GfxVertexBufferState *)(ppIVar5 + -1);
-    pcVar7 = "";
-    pcVar8 = "Skinned Cache VB Pool";
+    pGVar1 = (GfxVertexBufferState *)(vb + -1);
+    pcVar6 = "";
+    pcVar7 = "Skinned Cache VB Pool";
     if (pGVar1 == (GfxVertexBufferState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x906,
@@ -1796,60 +1794,60 @@ void __cdecl R_CreateSkinnedCache(void)
     }
     pGVar1->used = 0;
     pGVar1->total = 0;
-    *ppIVar5 = (ID3D12Resource *)0x0;
-    ((GfxWrappedRWBuffer *)(ppIVar5 + 1))->_padding_ = 0;
-    ppIVar5[2] = (ID3D12Resource *)0x0;
-    ppIVar5[3] = (ID3D12Resource *)0x0;
-    ppIVar5[4] = (ID3D12Resource *)0x0;
-    *(undefined8 *)(ppIVar5 + 5) = 0;
-    ppIVar5[6] = (ID3D12Resource *)0x0;
-    ppIVar5[7] = (ID3D12Resource *)0x0;
+    *vb = (ID3D12Resource *)0x0;
+    ((GfxWrappedRWBuffer *)(vb + 1))->_padding_ = 0;
+    vb[2] = (ID3D12Resource *)0x0;
+    vb[3] = (ID3D12Resource *)0x0;
+    vb[4] = (ID3D12Resource *)0x0;
+    *(undefined8 *)(vb + 5) = 0;
+    vb[6] = (ID3D12Resource *)0x0;
+    vb[7] = (ID3D12Resource *)0x0;
     pGVar1->used = 0;
-    *(int *)((longlong)ppIVar5 + -4) = 0xb40000;
+    *(int *)((longlong)vb + -4) = 0xb40000;
     local_98.zoneName = "";
     local_98.objectName = "Skinned Cache VB Pool";
-    pvVar4 = R_AllocDynamicVertexBuffer
-                       (ppIVar5,0xb40000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_98);
-    pIVar3 = *ppIVar5;
-    ppIVar5[4] = pvVar4;
-    ((GfxWrappedRWBuffer *)(ppIVar5 + 1))->_padding_ = (longlong)pIVar3;
-    local_88.zoneName = pcVar7;
-    local_88.objectName = pcVar8;
-    R_CreateComputeRawBufferView(pIVar3,(GfxShaderBufferView *)(ppIVar5 + 2),&local_88);
-    local_78.zoneName = pcVar7;
-    local_78.objectName = pcVar8;
-    R_CreateComputeRawBufferRWView(pIVar3,(GfxShaderBufferRWView *)(ppIVar5 + 5),&local_78);
-    puVar2 = ppIVar5 + 0x1b;
-    pcVar7 = "";
-    pcVar8 = "Subdiv Skinned Cache VB Pool";
+    pvVar4 = R_AllocDynamicVertexBuffer(vb,0xb40000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_98)
+    ;
+    pIVar3 = *vb;
+    vb[4] = pvVar4;
+    ((GfxWrappedRWBuffer *)(vb + 1))->_padding_ = (longlong)pIVar3;
+    local_88.zoneName = pcVar6;
+    local_88.objectName = pcVar7;
+    R_CreateComputeRawBufferView(pIVar3,(GfxShaderBufferView *)(vb + 2),&local_88);
+    local_78.zoneName = pcVar6;
+    local_78.objectName = pcVar7;
+    R_CreateComputeRawBufferRWView(pIVar3,(GfxShaderBufferRWView *)(vb + 5),&local_78);
+    puVar2 = vb + 0x1b;
+    pcVar6 = "";
+    pcVar7 = "Subdiv Skinned Cache VB Pool";
     if (puVar2 == (undefined8 *)0x0) break;
     *puVar2 = 0;
-    ppIVar5[0x1c] = (ID3D12Resource *)0x0;
-    ppIVar5[0x1d] = (ID3D12Resource *)0x0;
-    ppIVar5[0x1e] = (ID3D12Resource *)0x0;
-    ppIVar5[0x1f] = (ID3D12Resource *)0x0;
-    ppIVar5[0x20] = (ID3D12Resource *)0x0;
-    ppIVar5[0x21] = (ID3D12Resource *)0x0;
-    ppIVar5[0x22] = (ID3D12Resource *)0x0;
-    ppIVar5[0x23] = (ID3D12Resource *)0x0;
+    vb[0x1c] = (ID3D12Resource *)0x0;
+    vb[0x1d] = (ID3D12Resource *)0x0;
+    vb[0x1e] = (ID3D12Resource *)0x0;
+    vb[0x1f] = (ID3D12Resource *)0x0;
+    vb[0x20] = (ID3D12Resource *)0x0;
+    vb[0x21] = (ID3D12Resource *)0x0;
+    vb[0x22] = (ID3D12Resource *)0x0;
+    vb[0x23] = (ID3D12Resource *)0x0;
     *(undefined4 *)puVar2 = 0;
-    *(undefined4 *)((longlong)ppIVar5 + 0xdc) = 0x200000;
+    *(undefined4 *)((longlong)vb + 0xdc) = 0x200000;
     local_68.zoneName = "";
     local_68.objectName = "Subdiv Skinned Cache VB Pool";
     pvVar4 = R_AllocDynamicVertexBuffer
-                       (ppIVar5 + 0x1c,0x200000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_68);
-    pIVar3 = ppIVar5[0x1c];
-    ppIVar5[0x20] = pvVar4;
-    ppIVar5[0x1d] = pIVar3;
-    local_58.zoneName = pcVar7;
-    local_58.objectName = pcVar8;
-    R_CreateComputeRawBufferView(pIVar3,(GfxShaderBufferView *)(ppIVar5 + 0x1e),&local_58);
-    local_48[0].zoneName = pcVar7;
-    local_48[0].objectName = pcVar8;
-    R_CreateComputeRawBufferRWView(pIVar3,(GfxShaderBufferRWView *)(ppIVar5 + 0x21),local_48);
-    ppIVar5 = ppIVar5 + 9;
-    lVar6 = lVar6 + -1;
-    if (lVar6 == 0) {
+                       (vb + 0x1c,0x200000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_68);
+    pIVar3 = vb[0x1c];
+    vb[0x20] = pvVar4;
+    vb[0x1d] = pIVar3;
+    local_58.zoneName = pcVar6;
+    local_58.objectName = pcVar7;
+    R_CreateComputeRawBufferView(pIVar3,(GfxShaderBufferView *)(vb + 0x1e),&local_58);
+    local_48[0].zoneName = pcVar6;
+    local_48[0].objectName = pcVar7;
+    R_CreateComputeRawBufferRWView(pIVar3,(GfxShaderBufferRWView *)(vb + 0x21),local_48);
+    vb = vb + 9;
+    lVar5 = lVar5 + -1;
+    if (lVar5 == 0) {
       return;
     }
   }
@@ -1890,13 +1888,13 @@ void __cdecl R_CreateDynamicBuffers(void)
   void *pvVar4;
   ushort *puVar5;
   ID3D12Resource *pIVar6;
-  GfxWrappedBaseBuffer *pGVar7;
-  longlong lVar8;
-  GfxWrappedRWBuffer *pGVar9;
-  ID3D12Resource **ppIVar10;
-  longlong lVar11;
+  GfxWrappedBaseBuffer *buffer;
+  longlong lVar7;
+  GfxWrappedRWBuffer *pGVar8;
+  ID3D12Resource **ppIVar9;
+  longlong lVar10;
+  char *pcVar11;
   char *pcVar12;
-  char *pcVar13;
   GfxBufferCreationContext local_158;
   GfxBufferCreationContext local_148;
   GfxBufferCreationContext local_138;
@@ -1916,12 +1914,12 @@ void __cdecl R_CreateDynamicBuffers(void)
   GfxBufferCreationContext local_58;
   GfxBufferCreationContext local_48 [2];
   
-  ppIVar10 = &gfxBuf.skinnedCacheVbPool[0].buffer;
-  lVar8 = 3;
+  ppIVar9 = &gfxBuf.skinnedCacheVbPool[0].buffer;
+  lVar7 = 3;
   while( true ) {
-    pGVar1 = (GfxVertexBufferState *)(ppIVar10 + -1);
-    pcVar12 = "";
-    pcVar13 = "Skinned Cache VB Pool";
+    pGVar1 = (GfxVertexBufferState *)(ppIVar9 + -1);
+    pcVar11 = "";
+    pcVar12 = "Skinned Cache VB Pool";
     if (pGVar1 == (GfxVertexBufferState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0x906,
@@ -1929,60 +1927,60 @@ void __cdecl R_CreateDynamicBuffers(void)
     }
     pGVar1->used = 0;
     pGVar1->total = 0;
-    *ppIVar10 = (ID3D12Resource *)0x0;
-    ((GfxWrappedRWBuffer *)(ppIVar10 + 1))->_padding_ = 0;
-    ppIVar10[2] = (ID3D12Resource *)0x0;
-    ppIVar10[3] = (ID3D12Resource *)0x0;
-    ppIVar10[4] = (ID3D12Resource *)0x0;
-    *(undefined8 *)(ppIVar10 + 5) = 0;
-    ppIVar10[6] = (ID3D12Resource *)0x0;
-    ppIVar10[7] = (ID3D12Resource *)0x0;
+    *ppIVar9 = (ID3D12Resource *)0x0;
+    ((GfxWrappedRWBuffer *)(ppIVar9 + 1))->_padding_ = 0;
+    ppIVar9[2] = (ID3D12Resource *)0x0;
+    ppIVar9[3] = (ID3D12Resource *)0x0;
+    ppIVar9[4] = (ID3D12Resource *)0x0;
+    *(undefined8 *)(ppIVar9 + 5) = 0;
+    ppIVar9[6] = (ID3D12Resource *)0x0;
+    ppIVar9[7] = (ID3D12Resource *)0x0;
     pGVar1->used = 0;
-    *(int *)((longlong)ppIVar10 + -4) = 0xb40000;
+    *(int *)((longlong)ppIVar9 + -4) = 0xb40000;
     local_158.zoneName = "";
     local_158.objectName = "Skinned Cache VB Pool";
     pvVar4 = R_AllocDynamicVertexBuffer
-                       (ppIVar10,0xb40000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_158);
-    pIVar6 = *ppIVar10;
-    ppIVar10[4] = pvVar4;
-    ((GfxWrappedRWBuffer *)(ppIVar10 + 1))->_padding_ = (longlong)pIVar6;
-    local_148.zoneName = pcVar12;
-    local_148.objectName = pcVar13;
-    R_CreateComputeRawBufferView(pIVar6,(GfxShaderBufferView *)(ppIVar10 + 2),&local_148);
-    local_138.zoneName = pcVar12;
-    local_138.objectName = pcVar13;
-    R_CreateComputeRawBufferRWView(pIVar6,(GfxShaderBufferRWView *)(ppIVar10 + 5),&local_138);
-    puVar2 = ppIVar10 + 0x1b;
-    pcVar12 = "";
-    pcVar13 = "Subdiv Skinned Cache VB Pool";
+                       (ppIVar9,0xb40000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_158);
+    pIVar6 = *ppIVar9;
+    ppIVar9[4] = pvVar4;
+    ((GfxWrappedRWBuffer *)(ppIVar9 + 1))->_padding_ = (longlong)pIVar6;
+    local_148.zoneName = pcVar11;
+    local_148.objectName = pcVar12;
+    R_CreateComputeRawBufferView(pIVar6,(GfxShaderBufferView *)(ppIVar9 + 2),&local_148);
+    local_138.zoneName = pcVar11;
+    local_138.objectName = pcVar12;
+    R_CreateComputeRawBufferRWView(pIVar6,(GfxShaderBufferRWView *)(ppIVar9 + 5),&local_138);
+    puVar2 = ppIVar9 + 0x1b;
+    pcVar11 = "";
+    pcVar12 = "Subdiv Skinned Cache VB Pool";
     if (puVar2 == (undefined8 *)0x0) break;
     *puVar2 = 0;
-    ppIVar10[0x1c] = (ID3D12Resource *)0x0;
-    ppIVar10[0x1d] = (ID3D12Resource *)0x0;
-    ppIVar10[0x1e] = (ID3D12Resource *)0x0;
-    ppIVar10[0x1f] = (ID3D12Resource *)0x0;
-    ppIVar10[0x20] = (ID3D12Resource *)0x0;
-    ppIVar10[0x21] = (ID3D12Resource *)0x0;
-    ppIVar10[0x22] = (ID3D12Resource *)0x0;
-    ppIVar10[0x23] = (ID3D12Resource *)0x0;
+    ppIVar9[0x1c] = (ID3D12Resource *)0x0;
+    ppIVar9[0x1d] = (ID3D12Resource *)0x0;
+    ppIVar9[0x1e] = (ID3D12Resource *)0x0;
+    ppIVar9[0x1f] = (ID3D12Resource *)0x0;
+    ppIVar9[0x20] = (ID3D12Resource *)0x0;
+    ppIVar9[0x21] = (ID3D12Resource *)0x0;
+    ppIVar9[0x22] = (ID3D12Resource *)0x0;
+    ppIVar9[0x23] = (ID3D12Resource *)0x0;
     *(undefined4 *)puVar2 = 0;
-    *(undefined4 *)((longlong)ppIVar10 + 0xdc) = 0x200000;
+    *(undefined4 *)((longlong)ppIVar9 + 0xdc) = 0x200000;
     local_128.zoneName = "";
     local_128.objectName = "Subdiv Skinned Cache VB Pool";
     pvVar4 = R_AllocDynamicVertexBuffer
-                       (ppIVar10 + 0x1c,0x200000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_128);
-    pIVar6 = ppIVar10[0x1c];
-    ppIVar10[0x20] = pvVar4;
-    ppIVar10[0x1d] = pIVar6;
-    local_118.zoneName = pcVar12;
-    local_118.objectName = pcVar13;
-    R_CreateComputeRawBufferView(pIVar6,(GfxShaderBufferView *)(ppIVar10 + 0x1e),&local_118);
-    local_108.zoneName = pcVar12;
-    local_108.objectName = pcVar13;
-    R_CreateComputeRawBufferRWView(pIVar6,(GfxShaderBufferRWView *)(ppIVar10 + 0x21),&local_108);
-    ppIVar10 = ppIVar10 + 9;
-    lVar8 = lVar8 + -1;
-    if (lVar8 == 0) {
+                       (ppIVar9 + 0x1c,0x200000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_128);
+    pIVar6 = ppIVar9[0x1c];
+    ppIVar9[0x20] = pvVar4;
+    ppIVar9[0x1d] = pIVar6;
+    local_118.zoneName = pcVar11;
+    local_118.objectName = pcVar12;
+    R_CreateComputeRawBufferView(pIVar6,(GfxShaderBufferView *)(ppIVar9 + 0x1e),&local_118);
+    local_108.zoneName = pcVar11;
+    local_108.objectName = pcVar12;
+    R_CreateComputeRawBufferRWView(pIVar6,(GfxShaderBufferRWView *)(ppIVar9 + 0x21),&local_108);
+    ppIVar9 = ppIVar9 + 9;
+    lVar7 = lVar7 + -1;
+    if (lVar7 == 0) {
       gfxBuf.dynamicVertexBuffer.buffer = (ID3D12Resource *)0x0;
       gfxBuf.dynamicVertexBuffer.wrappedBuffer._padding_ = 0;
       gfxBuf.dynamicVertexBuffer.wrappedBuffer._padding_ = 0;
@@ -2022,11 +2020,11 @@ void __cdecl R_CreateDynamicBuffers(void)
       gfxBuf.dynamicIndexRingBuffer.name = "Index";
       pGVar3 = gfxBuf.tessFactorsBufferPool;
       gfxBuf.dynamicIndexRingBuffer.settings.disableFenceOnAcquire = true;
-      lVar8 = 2;
+      lVar7 = 2;
       do {
-        pGVar9 = &pGVar3->wrappedBuffer;
-        pcVar12 = "";
-        pcVar13 = "tessFactorsBufferPool";
+        pGVar8 = &pGVar3->wrappedBuffer;
+        pcVar11 = "";
+        pcVar12 = "tessFactorsBufferPool";
         pvVar4 = PMem_Alloc(0x1e0080,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                             "tessFactorsBufferPool");
         if (pvVar4 == (void *)0x0) {
@@ -2034,48 +2032,48 @@ void __cdecl R_CreateDynamicBuffers(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xaa1,
                              ASSERT_TYPE_ASSERT,"(initData)","%s");
         }
-        pGVar9->_padding_ = (longlong)pvVar4;
-        local_d8.zoneName = pcVar12;
-        local_d8.objectName = pcVar13;
+        pGVar8->_padding_ = (longlong)pvVar4;
+        local_d8.zoneName = pcVar11;
+        local_d8.objectName = pcVar12;
         R_CreateComputeRawBuffer
                   (0x1e0080,0x14,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,(uchar **)0x0,pvVar4,
-                   (ID3D12Resource **)pGVar9,&local_d8);
-        local_c8.zoneName = pcVar12;
-        local_c8.objectName = pcVar13;
+                   (ID3D12Resource **)pGVar8,&local_d8);
+        local_c8.zoneName = pcVar11;
+        local_c8.objectName = pcVar12;
         R_CreateComputeBufferView
-                  ((ID3D12Resource *)pGVar9->_padding_,GFX_DATA_FORMAT_R32_UINT,
-                   (GfxShaderBufferView *)&pGVar9->_padding_,&local_c8);
-        local_b8.zoneName = pcVar12;
-        local_b8.objectName = pcVar13;
+                  ((ID3D12Resource *)pGVar8->_padding_,GFX_DATA_FORMAT_R32_UINT,
+                   (GfxShaderBufferView *)&pGVar8->_padding_,&local_c8);
+        local_b8.zoneName = pcVar11;
+        local_b8.objectName = pcVar12;
         R_CreateComputeBufferRWView
-                  ((ID3D12Resource *)pGVar9->_padding_,GFX_DATA_FORMAT_R32_UINT,&pGVar9->rwView,
+                  ((ID3D12Resource *)pGVar8->_padding_,GFX_DATA_FORMAT_R32_UINT,&pGVar8->rwView,
                    &local_b8);
-        *(undefined4 *)((longlong)(pGVar9 + -1) + 0x34) = 0x1e0080;
-        *(undefined4 *)((longlong)(pGVar9 + -1) + 0x30) = 0;
-        memset((void *)pGVar9->_padding_,0,0x80);
-        pGVar3 = (GfxComputeBufferState *)(pGVar9 + 1);
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
-      lVar11 = 2;
-      pGVar7 = (GfxWrappedBaseBuffer *)gfxBuf.bspIndirectArgs;
-      lVar8 = 2;
+        *(undefined4 *)((longlong)(pGVar8 + -1) + 0x34) = 0x1e0080;
+        *(undefined4 *)((longlong)(pGVar8 + -1) + 0x30) = 0;
+        memset((void *)pGVar8->_padding_,0,0x80);
+        pGVar3 = (GfxComputeBufferState *)(pGVar8 + 1);
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
+      lVar10 = 2;
+      buffer = (GfxWrappedBaseBuffer *)gfxBuf.bspIndirectArgs;
+      lVar7 = 2;
       do {
         local_a8.zoneName = R_GetTrackingZoneName();
         local_a8.objectName = "bspIndirectArgs";
         pIVar6 = R_CreateGfxWrappedBufferBase_Internal
-                           (pGVar7,GfxWrappedBuffer_Raw,0x14,0x10000,GFX_DATA_FORMAT_R32_UINT,0x202,
+                           (buffer,GfxWrappedBuffer_Raw,0x14,0x10000,GFX_DATA_FORMAT_R32_UINT,0x202,
                             D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,(uchar **)0x0,(void *)0x0,
                             "bspIndirectArgs",&local_a8);
-        pGVar7[1].buffer = pIVar6;
-        pGVar7 = (GfxWrappedBaseBuffer *)&pGVar7[1].view;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
-      ppIVar10 = &gfxBuf.mayhemChannelsVbPool[0].buffer;
+        buffer[1].buffer = pIVar6;
+        buffer = (GfxWrappedBaseBuffer *)&buffer[1].view;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
+      ppIVar9 = &gfxBuf.mayhemChannelsVbPool[0].buffer;
       pGVar3 = gfxBuf.mayhemChannelsBufferPool;
       while( true ) {
-        pGVar9 = &pGVar3->wrappedBuffer;
-        pcVar12 = "";
-        pcVar13 = "mayhemChannelsBufferPool";
+        pGVar8 = &pGVar3->wrappedBuffer;
+        pcVar11 = "";
+        pcVar12 = "mayhemChannelsBufferPool";
         pvVar4 = PMem_Alloc(0x44000,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
                             "mayhemChannelsBufferPool");
         if (pvVar4 == (void *)0x0) {
@@ -2083,57 +2081,57 @@ void __cdecl R_CreateDynamicBuffers(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xac9,
                              ASSERT_TYPE_ASSERT,"(bufferData)","%s");
         }
-        pGVar9->_padding_ = (longlong)pvVar4;
-        local_98.zoneName = pcVar12;
-        local_98.objectName = pcVar13;
+        pGVar8->_padding_ = (longlong)pvVar4;
+        local_98.zoneName = pcVar11;
+        local_98.objectName = pcVar12;
         R_CreateComputeStructuredBuffer
                   (0x4400,0x10,4,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar4,
-                   (ID3D12Resource **)pGVar9,&local_98);
-        local_88.zoneName = pcVar12;
-        local_88.objectName = pcVar13;
+                   (ID3D12Resource **)pGVar8,&local_98);
+        local_88.zoneName = pcVar11;
+        local_88.objectName = pcVar12;
         R_CreateComputeStructuredBufferView
-                  ((ID3D12Resource *)pGVar9->_padding_,0x10,
-                   (GfxShaderBufferView *)&pGVar9->_padding_,&local_88);
-        local_78.zoneName = pcVar12;
-        local_78.objectName = pcVar13;
+                  ((ID3D12Resource *)pGVar8->_padding_,0x10,
+                   (GfxShaderBufferView *)&pGVar8->_padding_,&local_88);
+        local_78.zoneName = pcVar11;
+        local_78.objectName = pcVar12;
         R_CreateComputeStructuredBufferRWViewWithFlags
-                  ((ID3D12Resource *)pGVar9->_padding_,0x10,GfxShaderRWViewFlags_None,
-                   &pGVar9->rwView,&local_78);
-        *(undefined4 *)((longlong)(pGVar9 + -1) + 0x34) = 0x44000;
-        pGVar1 = (GfxVertexBufferState *)(ppIVar10 + -1);
-        *(undefined4 *)((longlong)(pGVar9 + -1) + 0x30) = 0;
-        pcVar12 = "";
-        pcVar13 = "mayhemChannelsVbPool";
+                  ((ID3D12Resource *)pGVar8->_padding_,0x10,GfxShaderRWViewFlags_None,
+                   &pGVar8->rwView,&local_78);
+        *(undefined4 *)((longlong)(pGVar8 + -1) + 0x34) = 0x44000;
+        pGVar1 = (GfxVertexBufferState *)(ppIVar9 + -1);
+        *(undefined4 *)((longlong)(pGVar8 + -1) + 0x30) = 0;
+        pcVar11 = "";
+        pcVar12 = "mayhemChannelsVbPool";
         if (pGVar1 == (GfxVertexBufferState *)0x0) break;
         pGVar1->used = 0;
         pGVar1->total = 0;
-        *ppIVar10 = (ID3D12Resource *)0x0;
-        ((GfxWrappedRWBuffer *)(ppIVar10 + 1))->_padding_ = 0;
-        ppIVar10[2] = (ID3D12Resource *)0x0;
-        ppIVar10[3] = (ID3D12Resource *)0x0;
-        ppIVar10[4] = (ID3D12Resource *)0x0;
-        *(undefined8 *)(ppIVar10 + 5) = 0;
-        ppIVar10[6] = (ID3D12Resource *)0x0;
-        ppIVar10[7] = (ID3D12Resource *)0x0;
+        *ppIVar9 = (ID3D12Resource *)0x0;
+        ((GfxWrappedRWBuffer *)(ppIVar9 + 1))->_padding_ = 0;
+        ppIVar9[2] = (ID3D12Resource *)0x0;
+        ppIVar9[3] = (ID3D12Resource *)0x0;
+        ppIVar9[4] = (ID3D12Resource *)0x0;
+        *(undefined8 *)(ppIVar9 + 5) = 0;
+        ppIVar9[6] = (ID3D12Resource *)0x0;
+        ppIVar9[7] = (ID3D12Resource *)0x0;
         pGVar1->used = 0;
-        *(int *)((longlong)ppIVar10 + -4) = 0x44000;
+        *(int *)((longlong)ppIVar9 + -4) = 0x44000;
         local_68.zoneName = "";
         local_68.objectName = "mayhemChannelsVbPool";
         pvVar4 = R_AllocDynamicVertexBuffer
-                           (ppIVar10,0x44000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_68);
-        pIVar6 = *ppIVar10;
-        ppIVar10[4] = pvVar4;
-        ((GfxWrappedRWBuffer *)(ppIVar10 + 1))->_padding_ = (longlong)pIVar6;
-        local_58.zoneName = pcVar12;
-        local_58.objectName = pcVar13;
-        R_CreateComputeRawBufferView(pIVar6,(GfxShaderBufferView *)(ppIVar10 + 2),&local_58);
-        local_48[0].zoneName = pcVar12;
-        local_48[0].objectName = pcVar13;
-        R_CreateComputeRawBufferRWView(pIVar6,(GfxShaderBufferRWView *)(ppIVar10 + 5),local_48);
-        pGVar3 = (GfxComputeBufferState *)(pGVar9 + 1);
-        ppIVar10 = ppIVar10 + 9;
-        lVar11 = lVar11 + -1;
-        if (lVar11 == 0) {
+                           (ppIVar9,0x44000,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,&local_68);
+        pIVar6 = *ppIVar9;
+        ppIVar9[4] = pvVar4;
+        ((GfxWrappedRWBuffer *)(ppIVar9 + 1))->_padding_ = (longlong)pIVar6;
+        local_58.zoneName = pcVar11;
+        local_58.objectName = pcVar12;
+        R_CreateComputeRawBufferView(pIVar6,(GfxShaderBufferView *)(ppIVar9 + 2),&local_58);
+        local_48[0].zoneName = pcVar11;
+        local_48[0].objectName = pcVar12;
+        R_CreateComputeRawBufferRWView(pIVar6,(GfxShaderBufferRWView *)(ppIVar9 + 5),local_48);
+        pGVar3 = (GfxComputeBufferState *)(pGVar8 + 1);
+        ppIVar9 = ppIVar9 + 9;
+        lVar10 = lVar10 + -1;
+        if (lVar10 == 0) {
           R_BuildSamplerStateTable();
           R_InitBindlessSamplerArray();
           R_GPUSorter_Init();
@@ -2160,41 +2158,40 @@ void __cdecl R_CreateDynamicBuffers(void)
 
 void __cdecl
 R_InitDynamicComputeBufferState
-          (GfxComputeBufferState *param_1,uint param_2,D3D12_RESOURCE_STATES param_3,
-          GfxBufferCreationContext *param_4)
+          (GfxComputeBufferState *cb,uint bytes,D3D12_RESOURCE_STATES initState,
+          GfxBufferCreationContext *context)
 
 {
-  GfxWrappedRWBuffer *pGVar1;
-  void *pvVar2;
+  GfxWrappedRWBuffer *outBuffer;
+  void *data;
   GfxBufferCreationContext local_48;
   GfxBufferCreationContext local_38;
   GfxBufferCreationContext local_28;
   
-  pvVar2 = PMem_Alloc((ulonglong)param_2,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      param_4->objectName);
-  if (pvVar2 == (void *)0x0) {
+  data = PMem_Alloc((ulonglong)bytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,context->objectName);
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xaa1,
                        ASSERT_TYPE_ASSERT,"(initData)","%s");
   }
-  local_48.zoneName = param_4->zoneName;
-  local_48.objectName = param_4->objectName;
-  (param_1->wrappedBuffer)._padding_ = (longlong)pvVar2;
-  pGVar1 = &param_1->wrappedBuffer;
+  local_48.zoneName = context->zoneName;
+  local_48.objectName = context->objectName;
+  (cb->wrappedBuffer)._padding_ = (longlong)data;
+  outBuffer = &cb->wrappedBuffer;
   R_CreateComputeRawBuffer
-            (param_2,0x14,param_3,(uchar **)0x0,pvVar2,(ID3D12Resource **)pGVar1,&local_48);
-  local_38.zoneName = param_4->zoneName;
-  local_38.objectName = param_4->objectName;
+            (bytes,0x14,initState,(uchar **)0x0,data,(ID3D12Resource **)outBuffer,&local_48);
+  local_38.zoneName = context->zoneName;
+  local_38.objectName = context->objectName;
   R_CreateComputeBufferView
-            ((ID3D12Resource *)pGVar1->_padding_,GFX_DATA_FORMAT_R32_UINT,
-             (GfxShaderBufferView *)&(param_1->wrappedBuffer)._padding_,&local_38);
-  local_28.zoneName = param_4->zoneName;
-  local_28.objectName = param_4->objectName;
+            ((ID3D12Resource *)outBuffer->_padding_,GFX_DATA_FORMAT_R32_UINT,
+             (GfxShaderBufferView *)&(cb->wrappedBuffer)._padding_,&local_38);
+  local_28.zoneName = context->zoneName;
+  local_28.objectName = context->objectName;
   R_CreateComputeBufferRWView
-            ((ID3D12Resource *)pGVar1->_padding_,GFX_DATA_FORMAT_R32_UINT,
-             &(param_1->wrappedBuffer).rwView,&local_28);
-  param_1->total = param_2;
-  param_1->used = 0;
+            ((ID3D12Resource *)outBuffer->_padding_,GFX_DATA_FORMAT_R32_UINT,
+             &(cb->wrappedBuffer).rwView,&local_28);
+  cb->total = bytes;
+  cb->used = 0;
   return;
 }
 
@@ -2204,34 +2201,32 @@ R_InitDynamicComputeBufferState
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-R_InitComputeBufferState
-          (GfxComputeBufferState *param_1,uint param_2,GfxBufferCreationContext *param_3)
+R_InitComputeBufferState(GfxComputeBufferState *cb,uint bytes,GfxBufferCreationContext *context)
 
 {
-  void *pvVar1;
+  void *data;
   GfxBufferCreationContext local_28;
   GfxBufferCreationContext local_18;
   
-  pvVar1 = PMem_Alloc((ulonglong)param_2,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      param_3->objectName);
-  if (pvVar1 == (void *)0x0) {
+  data = PMem_Alloc((ulonglong)bytes,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,context->objectName);
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xab1,
                        ASSERT_TYPE_ASSERT,"(initData)","%s");
   }
-  local_28.zoneName = param_3->zoneName;
-  local_28.objectName = param_3->objectName;
-  (param_1->wrappedBuffer)._padding_ = (longlong)pvVar1;
+  local_28.zoneName = context->zoneName;
+  local_28.objectName = context->objectName;
+  (cb->wrappedBuffer)._padding_ = (longlong)data;
   R_CreateComputeRawBuffer
-            (param_2,0x10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar1,
-             (ID3D12Resource **)&param_1->wrappedBuffer,&local_28);
-  local_18.zoneName = param_3->zoneName;
-  local_18.objectName = param_3->objectName;
+            (bytes,0x10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,
+             (ID3D12Resource **)&cb->wrappedBuffer,&local_28);
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
   R_CreateComputeBufferView
-            ((ID3D12Resource *)(param_1->wrappedBuffer)._padding_,GFX_DATA_FORMAT_R32_UINT,
-             (GfxShaderBufferView *)&(param_1->wrappedBuffer)._padding_,&local_18);
-  param_1->total = param_2;
-  param_1->used = 0;
+            ((ID3D12Resource *)(cb->wrappedBuffer)._padding_,GFX_DATA_FORMAT_R32_UINT,
+             (GfxShaderBufferView *)&(cb->wrappedBuffer)._padding_,&local_18);
+  cb->total = bytes;
+  cb->used = 0;
   return;
 }
 
@@ -2242,47 +2237,46 @@ R_InitComputeBufferState
 
 void __cdecl
 R_InitDynamicComputeStructuredBufferState
-          (GfxComputeBufferState *param_1,uint param_2,uint param_3,
-          GfxBufferCreationContext *param_4)
+          (GfxComputeBufferState *cb,uint stride,uint count,GfxBufferCreationContext *context)
 
 {
-  GfxWrappedRWBuffer *pGVar1;
-  void *pvVar2;
+  GfxWrappedRWBuffer *outBuffer;
+  void *data;
   GfxBufferCreationContext local_48;
   GfxBufferCreationContext local_38;
   GfxBufferCreationContext local_28;
   
-  if ((param_2 & 3) != 0) {
+  if ((stride & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xac3,
                        ASSERT_TYPE_ASSERT,"(( stride % sizeof( uint ) ) == 0)","%s");
   }
-  pvVar2 = PMem_Alloc((ulonglong)(param_2 * param_3),0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      param_4->objectName);
-  if (pvVar2 == (void *)0x0) {
+  data = PMem_Alloc((ulonglong)(stride * count),0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                    context->objectName);
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xac9,
                        ASSERT_TYPE_ASSERT,"(bufferData)","%s");
   }
-  local_48.zoneName = param_4->zoneName;
-  local_48.objectName = param_4->objectName;
-  (param_1->wrappedBuffer)._padding_ = (longlong)pvVar2;
-  pGVar1 = &param_1->wrappedBuffer;
+  local_48.zoneName = context->zoneName;
+  local_48.objectName = context->objectName;
+  (cb->wrappedBuffer)._padding_ = (longlong)data;
+  outBuffer = &cb->wrappedBuffer;
   R_CreateComputeStructuredBuffer
-            (param_3,param_2,4,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar2,
-             (ID3D12Resource **)pGVar1,&local_48);
-  local_38.zoneName = param_4->zoneName;
-  local_38.objectName = param_4->objectName;
+            (count,stride,4,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,
+             (ID3D12Resource **)outBuffer,&local_48);
+  local_38.zoneName = context->zoneName;
+  local_38.objectName = context->objectName;
   R_CreateComputeStructuredBufferView
-            ((ID3D12Resource *)pGVar1->_padding_,param_2,
-             (GfxShaderBufferView *)&(param_1->wrappedBuffer)._padding_,&local_38);
-  local_28.zoneName = param_4->zoneName;
-  local_28.objectName = param_4->objectName;
+            ((ID3D12Resource *)outBuffer->_padding_,stride,
+             (GfxShaderBufferView *)&(cb->wrappedBuffer)._padding_,&local_38);
+  local_28.zoneName = context->zoneName;
+  local_28.objectName = context->objectName;
   R_CreateComputeStructuredBufferRWViewWithFlags
-            ((ID3D12Resource *)pGVar1->_padding_,param_2,GfxShaderRWViewFlags_None,
-             &(param_1->wrappedBuffer).rwView,&local_28);
-  param_1->total = param_2 * param_3;
-  param_1->used = 0;
+            ((ID3D12Resource *)outBuffer->_padding_,stride,GfxShaderRWViewFlags_None,
+             &(cb->wrappedBuffer).rwView,&local_28);
+  cb->total = stride * count;
+  cb->used = 0;
   return;
 }
 
@@ -2293,46 +2287,45 @@ R_InitDynamicComputeStructuredBufferState
 
 void __cdecl
 R_InitComputeStructuredBufferState
-          (GfxComputeBufferState *param_1,uint param_2,uint param_3,
-          GfxBufferCreationContext *param_4)
+          (GfxComputeBufferState *cb,uint stride,uint count,GfxBufferCreationContext *context)
 
 {
-  void *pvVar1;
+  void *data;
   GfxBufferCreationContext local_38;
   GfxBufferCreationContext local_28;
   
-  if ((param_2 & 3) != 0) {
+  if ((stride & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xadb,
                        ASSERT_TYPE_ASSERT,"((stride % sizeof( uint ) ) == 0)","%s");
   }
-  pvVar1 = PMem_Alloc((ulonglong)(param_2 * param_3),0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                      param_4->objectName);
-  if (pvVar1 == (void *)0x0) {
+  data = PMem_Alloc((ulonglong)(stride * count),0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
+                    context->objectName);
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xae1,
                        ASSERT_TYPE_ASSERT,"(bufferData)","%s");
   }
-  local_38.zoneName = param_4->zoneName;
-  local_38.objectName = param_4->objectName;
-  (param_1->wrappedBuffer)._padding_ = (longlong)pvVar1;
+  local_38.zoneName = context->zoneName;
+  local_38.objectName = context->objectName;
+  (cb->wrappedBuffer)._padding_ = (longlong)data;
   R_CreateComputeStructuredBuffer
-            (param_3,param_2,0,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar1,
-             (ID3D12Resource **)&param_1->wrappedBuffer,&local_38);
-  local_28.zoneName = param_4->zoneName;
-  local_28.objectName = param_4->objectName;
+            (count,stride,0,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,
+             (ID3D12Resource **)&cb->wrappedBuffer,&local_38);
+  local_28.zoneName = context->zoneName;
+  local_28.objectName = context->objectName;
   R_CreateComputeStructuredBufferView
-            ((ID3D12Resource *)(param_1->wrappedBuffer)._padding_,param_2,
-             (GfxShaderBufferView *)&(param_1->wrappedBuffer)._padding_,&local_28);
-  param_1->total = param_2 * param_3;
-  param_1->used = 0;
+            ((ID3D12Resource *)(cb->wrappedBuffer)._padding_,stride,
+             (GfxShaderBufferView *)&(cb->wrappedBuffer)._padding_,&local_28);
+  cb->total = stride * count;
+  cb->used = 0;
   return;
 }
 
 
 // 1422104C0  R_DestroyDynamicComputeBufferState  (gfx_d3d/r_buffers.cpp:2797)
 
-void __cdecl R_DestroyDynamicComputeBufferState(GfxComputeBufferState *param_1)
+void __cdecl R_DestroyDynamicComputeBufferState(GfxComputeBufferState *cb)
 
 {
   return;
@@ -2341,10 +2334,10 @@ void __cdecl R_DestroyDynamicComputeBufferState(GfxComputeBufferState *param_1)
 
 // 14220BDE0  Buffers_GetElementSizeForDataFormat  (gfx_d3d/r_buffers.cpp:2927)
 
-uint __cdecl Buffers_GetElementSizeForDataFormat(GfxDataFormat param_1)
+uint __cdecl Buffers_GetElementSizeForDataFormat(GfxDataFormat format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case GFX_DATA_FORMAT_R8_UNORM:
   case GFX_DATA_FORMAT_R8_UINT:
     return 1;
@@ -2432,9 +2425,9 @@ GfxWrappedRWBuffer * __cdecl R_GetNullGfxWrappedRWBuffer(GfxWrappedRWBuffer *__r
 
 void * __cdecl
 R_CreateGfxWrappedBufferBase_Internal
-          (GfxWrappedBaseBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          GfxDataFormat param_5,ushort param_6,D3D12_RESOURCE_STATES param_7,uchar **param_8,
-          void *param_9,char *param_10,GfxBufferCreationContext *param_11)
+          (GfxWrappedBaseBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          GfxDataFormat format,ushort flags,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initialData,char *debugInfo,GfxBufferCreationContext *context)
 
 {
   undefined1 *puVar1;
@@ -2447,15 +2440,15 @@ R_CreateGfxWrappedBufferBase_Internal
   undefined1 *puVar8;
   byte bVar9;
   byte bVar10;
-  uint uVar11;
+  uint gfxBufferType;
   byte local_res8;
   GfxBufferCreationContext local_48;
   
-  uVar6 = param_6;
-  bVar9 = (byte)param_6;
-  uVar2 = param_6 & 1;
-  uVar5 = param_6 & 1;
-  param_6._0_1_ = bVar9 >> 1 & 1;
+  uVar6 = flags;
+  bVar9 = (byte)flags;
+  uVar2 = flags & 1;
+  uVar5 = flags & 1;
+  flags._0_1_ = bVar9 >> 1 & 1;
   bVar4 = (byte)(uVar6 >> 8);
   bVar10 = bVar4 >> 3 & 1;
   local_res8 = bVar4 >> 4 & 1;
@@ -2465,31 +2458,32 @@ R_CreateGfxWrappedBufferBase_Internal
   else {
     bVar3 = true;
   }
-  R_AssignNullBuffer(&param_1->buffer);
-  R_AssignNullShaderBufferView(&param_1->view);
-  if (param_9 == (void *)0x0) {
-    param_9 = PMem_Alloc((ulonglong)(param_3 * param_4),0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,
-                         param_11->objectName);
+  R_AssignNullBuffer(&buffer->buffer);
+  R_AssignNullShaderBufferView(&buffer->view);
+  if (initialData == (void *)0x0) {
+    initialData = PMem_Alloc((ulonglong)(elemSize * numElems),0x40,MEM_POOL_GPU_PRIVATE,
+                             PMEM_STACK_GAME,context->objectName);
   }
   else {
-    bVar7 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,param_9);
+    bVar7 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,initialData);
     if (bVar7) {
-      puVar8 = (undefined1 *)((ulonglong)param_9 & 0xffffffffffffffc0);
-      puVar1 = puVar8 + (ulonglong)(param_3 * param_4) + 0x3f;
+      puVar8 = (undefined1 *)((ulonglong)initialData & 0xffffffffffffffc0);
+      puVar1 = puVar8 + (ulonglong)(elemSize * numElems) + 0x3f;
       for (; puVar8 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0); puVar8 = puVar8 + 0x40
           ) {
         clflush(*puVar8);
       }
     }
   }
-  if (param_9 == (void *)0x0) {
+  if (initialData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xbcd,
                        ASSERT_TYPE_ASSERT,"(initData != nullptr)","%s");
   }
-  uVar11 = (uVar6 >> 5 & 1) * 2 | (uVar6 >> 8 & 1) << 3 | (uVar6 >> 9 & 1) << 5 |
-           (uVar6 >> 10 & 1) << 6 | (uVar6 >> 7 & 1) << 4 | (uint)local_res8 << 8 |
-           (uint)bVar10 << 7 | (uint)(bVar9 & 1) << 2 | (uint)(byte)param_6;
+  gfxBufferType =
+       (uVar6 >> 5 & 1) * 2 | (uVar6 >> 8 & 1) << 3 | (uVar6 >> 9 & 1) << 5 | (uVar6 >> 10 & 1) << 6
+       | (uVar6 >> 7 & 1) << 4 | (uint)local_res8 << 8 | (uint)bVar10 << 7 | (uint)(bVar9 & 1) << 2
+       | (uint)(byte)flags;
   if (bVar10 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xbda,
@@ -2498,7 +2492,7 @@ R_CreateGfxWrappedBufferBase_Internal
                        ,"%s\n\tCannot create acceleration structure if DXR is not supported");
   }
   if (local_res8 != 0) {
-    if ((byte)param_6 != 0) {
+    if ((byte)flags != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xbdc,
                          ASSERT_TYPE_ASSERT,"(!isReadback || !isDynamic)",
@@ -2512,55 +2506,58 @@ R_CreateGfxWrappedBufferBase_Internal
                          "%s\n\tD3D11 does not support readback UAV buffers");
     }
   }
-  if (param_2 == GfxWrappedBuffer_Structured) {
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
+  if (bufferType == GfxWrappedBuffer_Structured) {
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
     if (bVar3) {
-      param_7 = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+      initialState = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
     }
     R_CreateComputeStructuredBuffer
-              (param_4,param_3,uVar11,param_7,param_8,param_9,&param_1->buffer,&local_48);
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
-    R_CreateComputeStructuredBufferView(param_1->buffer,param_3,&param_1->view,&local_48);
+              (numElems,elemSize,gfxBufferType,initialState,placement,initialData,&buffer->buffer,
+               &local_48);
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
+    R_CreateComputeStructuredBufferView(buffer->buffer,elemSize,&buffer->view,&local_48);
   }
-  else if (param_2 == GfxWrappedBuffer_Data) {
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
+  else if (bufferType == GfxWrappedBuffer_Data) {
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
     if (bVar3) {
-      param_7 = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+      initialState = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
     }
     R_CreateComputeRawBuffer
-              (param_3 * param_4,uVar11,param_7,param_8,param_9,&param_1->buffer,&local_48);
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
-    R_CreateComputeBufferView(param_1->buffer,param_5,&param_1->view,&local_48);
+              (elemSize * numElems,gfxBufferType,initialState,placement,initialData,&buffer->buffer,
+               &local_48);
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
+    R_CreateComputeBufferView(buffer->buffer,format,&buffer->view,&local_48);
   }
-  else if (param_2 == GfxWrappedBuffer_Raw) {
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
+  else if (bufferType == GfxWrappedBuffer_Raw) {
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
     if (bVar3) {
-      param_7 = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+      initialState = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
     }
     R_CreateComputeRawBuffer
-              (param_3 * param_4,uVar11,param_7,param_8,param_9,&param_1->buffer,&local_48);
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
-    R_CreateComputeRawBufferView(param_1->buffer,&param_1->view,&local_48);
+              (elemSize * numElems,gfxBufferType,initialState,placement,initialData,&buffer->buffer,
+               &local_48);
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
+    R_CreateComputeRawBufferView(buffer->buffer,&buffer->view,&local_48);
   }
-  else if (param_2 == GfxWrappedBuffer_Const) {
-    if (param_4 != 1) {
+  else if (bufferType == GfxWrappedBuffer_Const) {
+    if (numElems != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xbf7,
                          ASSERT_TYPE_ASSERT,"(numElems == 1)","%s");
     }
-    local_48.zoneName = param_11->zoneName;
-    local_48.objectName = param_11->objectName;
-    R_CreateComputeConstantBuffer(param_3,uVar11,param_7,param_8,param_9,&param_1->buffer,&local_48)
-    ;
+    local_48.zoneName = context->zoneName;
+    local_48.objectName = context->objectName;
+    R_CreateComputeConstantBuffer
+              (elemSize,gfxBufferType,initialState,placement,initialData,&buffer->buffer,&local_48);
   }
-  PIXSetDebugName((ID3D12DeviceChild *)param_1->buffer,param_10);
-  return param_9;
+  PIXSetDebugName((ID3D12DeviceChild *)buffer->buffer,debugInfo);
+  return initialData;
 }
 
 
@@ -2570,20 +2567,20 @@ R_CreateGfxWrappedBufferBase_Internal
 
 void __cdecl
 R_CreateGfxWrappedBuffer_Internal
-          (GfxWrappedBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          GfxDataFormat param_5,ushort param_6,D3D12_RESOURCE_STATES param_7,uchar **param_8,
-          void *param_9,char *param_10,GfxBufferCreationContext *param_11)
+          (GfxWrappedBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          GfxDataFormat format,ushort flags,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initialData,char *debugInfo,GfxBufferCreationContext *context)
 
 {
   void *pvVar1;
   GfxBufferCreationContext local_18;
   
-  local_18.zoneName = param_11->zoneName;
-  local_18.objectName = param_11->objectName;
+  local_18.zoneName = context->zoneName;
+  local_18.objectName = context->objectName;
   pvVar1 = R_CreateGfxWrappedBufferBase_Internal
-                     ((GfxWrappedBaseBuffer *)param_1,param_2,param_3,param_4,param_5,param_6,
-                      param_7,param_8,param_9,param_10,&local_18);
-  param_1->data = pvVar1;
+                     ((GfxWrappedBaseBuffer *)buffer,bufferType,elemSize,numElems,format,flags,
+                      initialState,placement,initialData,debugInfo,&local_18);
+  buffer->data = pvVar1;
   return;
 }
 
@@ -2594,26 +2591,26 @@ R_CreateGfxWrappedBuffer_Internal
 
 void __cdecl
 R_CreateGfxWrappedRWBuffer_Internal
-          (GfxWrappedRWBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          GfxDataFormat param_5,ushort param_6,D3D12_RESOURCE_STATES param_7,uchar **param_8,
-          void *param_9,char *param_10,GfxBufferCreationContext *param_11)
+          (GfxWrappedRWBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          GfxDataFormat format,ushort flags,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initialData,char *debugInfo,GfxBufferCreationContext *context)
 
 {
   void *pvVar1;
   GfxBufferCreationContext local_28;
   
-  local_28.zoneName = param_11->zoneName;
-  local_28.objectName = param_11->objectName;
+  local_28.zoneName = context->zoneName;
+  local_28.objectName = context->objectName;
   pvVar1 = R_CreateGfxWrappedBufferBase_Internal
-                     ((GfxWrappedBaseBuffer *)param_1,param_2,param_3,param_4,param_5,param_6,
-                      param_7,param_8,param_9,param_10,&local_28);
-  param_1->_padding_ = (longlong)pvVar1;
-  if ((param_6 & 1) == 0) {
+                     ((GfxWrappedBaseBuffer *)buffer,bufferType,elemSize,numElems,format,flags,
+                      initialState,placement,initialData,debugInfo,&local_28);
+  buffer->_padding_ = (longlong)pvVar1;
+  if ((flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc1e,
                        ASSERT_TYPE_ASSERT,"((flags & GfxWrappedBufferFlags_RWBuffer ))","%s");
   }
-  if ((param_6 & 0x800) != 0) {
+  if ((flags & 0x800) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc1f,
                        ASSERT_TYPE_ASSERT,"(!(flags & GfxWrappedBufferFlags_AccelerationStructure))"
@@ -2621,25 +2618,25 @@ R_CreateGfxWrappedRWBuffer_Internal
                        "%s\n\tCreating UAV for acceleration structure makes no sense, DXR only uses raw pointers for write access."
                       );
   }
-  if (param_2 == GfxWrappedBuffer_Structured) {
-    local_28.zoneName = param_11->zoneName;
-    local_28.objectName = param_11->objectName;
+  if (bufferType == GfxWrappedBuffer_Structured) {
+    local_28.zoneName = context->zoneName;
+    local_28.objectName = context->objectName;
     R_CreateComputeStructuredBufferRWViewWithFlags
-              ((ID3D12Resource *)param_1->_padding_,param_3,((byte)param_6 >> 4 & 1) << 2,
-               &param_1->rwView,&local_28);
+              ((ID3D12Resource *)buffer->_padding_,elemSize,((byte)flags >> 4 & 1) << 2,
+               &buffer->rwView,&local_28);
   }
-  else if (param_2 == GfxWrappedBuffer_Data) {
-    local_28.zoneName = param_11->zoneName;
-    local_28.objectName = param_11->objectName;
+  else if (bufferType == GfxWrappedBuffer_Data) {
+    local_28.zoneName = context->zoneName;
+    local_28.objectName = context->objectName;
     R_CreateComputeBufferRWView
-              ((ID3D12Resource *)param_1->_padding_,param_5,&param_1->rwView,&local_28);
+              ((ID3D12Resource *)buffer->_padding_,format,&buffer->rwView,&local_28);
   }
-  else if (param_2 == GfxWrappedBuffer_Raw) {
-    local_28.zoneName = param_11->zoneName;
-    local_28.objectName = param_11->objectName;
-    R_CreateComputeRawBufferRWView((ID3D12Resource *)param_1->_padding_,&param_1->rwView,&local_28);
+  else if (bufferType == GfxWrappedBuffer_Raw) {
+    local_28.zoneName = context->zoneName;
+    local_28.objectName = context->objectName;
+    R_CreateComputeRawBufferRWView((ID3D12Resource *)buffer->_padding_,&buffer->rwView,&local_28);
   }
-  else if (param_2 == GfxWrappedBuffer_Const) {
+  else if (bufferType == GfxWrappedBuffer_Const) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc2f,
                        ASSERT_TYPE_ASSERT,"(false)","%s");
@@ -2654,30 +2651,30 @@ R_CreateGfxWrappedRWBuffer_Internal
 
 void __cdecl
 R_CreateGfxWrappedBuffer
-          (GfxWrappedBaseBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          GfxDataFormat param_5,ushort param_6,D3D12_RESOURCE_STATES param_7,uchar **param_8,
-          void *param_9,char *param_10)
+          (GfxWrappedBaseBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          GfxDataFormat format,ushort flags,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initialData,char *debugInfo)
 
 {
   GfxBufferCreationContext local_28;
   
-  if ((param_6 & 4) != 0) {
+  if ((flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc38,
                        ASSERT_TYPE_ASSERT,
                        "(!( flags & GfxWrappedBufferFlags::GfxWrappedBufferFlags_SysMemData ))","%s"
                       );
   }
-  if (param_9 == (void *)0x0) {
+  if (initialData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc39,
                        ASSERT_TYPE_ASSERT,"(initialData != nullptr)","%s");
   }
   local_28.zoneName = R_GetTrackingZoneName();
-  local_28.objectName = param_10;
+  local_28.objectName = debugInfo;
   R_CreateGfxWrappedBufferBase_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             &local_28);
+            (buffer,bufferType,elemSize,numElems,format,flags,initialState,placement,initialData,
+             debugInfo,&local_28);
   return;
 }
 
@@ -2688,20 +2685,20 @@ R_CreateGfxWrappedBuffer
 
 void __cdecl
 R_CreateGfxWrappedBuffer
-          (GfxWrappedBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          GfxDataFormat param_5,ushort param_6,D3D12_RESOURCE_STATES param_7,uchar **param_8,
-          void *param_9,char *param_10)
+          (GfxWrappedBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          GfxDataFormat format,ushort flags,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initialData,char *debugInfo)
 
 {
   void *pvVar1;
   GfxBufferCreationContext local_18;
   
   local_18.zoneName = R_GetTrackingZoneName();
-  local_18.objectName = param_10;
+  local_18.objectName = debugInfo;
   pvVar1 = R_CreateGfxWrappedBufferBase_Internal
-                     ((GfxWrappedBaseBuffer *)param_1,param_2,param_3,param_4,param_5,param_6,
-                      param_7,param_8,param_9,param_10,&local_18);
-  param_1->data = pvVar1;
+                     ((GfxWrappedBaseBuffer *)buffer,bufferType,elemSize,numElems,format,flags,
+                      initialState,placement,initialData,debugInfo,&local_18);
+  buffer->data = pvVar1;
   return;
 }
 
@@ -2712,9 +2709,9 @@ R_CreateGfxWrappedBuffer
 
 void __cdecl
 R_CreateGfxWrappedBuffer
-          (GfxWrappedRWBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          GfxDataFormat param_5,ushort param_6,D3D12_RESOURCE_STATES param_7,uchar **param_8,
-          void *param_9,char *param_10)
+          (GfxWrappedRWBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          GfxDataFormat format,ushort flags,D3D12_RESOURCE_STATES initialState,uchar **placement,
+          void *initialData,char *debugInfo)
 
 {
   char *pcVar1;
@@ -2722,18 +2719,18 @@ R_CreateGfxWrappedBuffer
   GfxBufferCreationContext local_38 [2];
   
   pcVar1 = R_GetTrackingZoneName();
-  local_38[0].objectName = param_10;
+  local_38[0].objectName = debugInfo;
   local_38[0].zoneName = pcVar1;
   pvVar2 = R_CreateGfxWrappedBufferBase_Internal
-                     ((GfxWrappedBaseBuffer *)param_1,param_2,param_3,param_4,param_5,param_6,
-                      param_7,param_8,param_9,param_10,local_38);
-  param_1->_padding_ = (longlong)pvVar2;
-  if ((param_6 & 1) == 0) {
+                     ((GfxWrappedBaseBuffer *)buffer,bufferType,elemSize,numElems,format,flags,
+                      initialState,placement,initialData,debugInfo,local_38);
+  buffer->_padding_ = (longlong)pvVar2;
+  if ((flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc1e,
                        ASSERT_TYPE_ASSERT,"((flags & GfxWrappedBufferFlags_RWBuffer ))","%s");
   }
-  if ((param_6 & 0x800) != 0) {
+  if ((flags & 0x800) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc1f,
                        ASSERT_TYPE_ASSERT,"(!(flags & GfxWrappedBufferFlags_AccelerationStructure))"
@@ -2741,25 +2738,25 @@ R_CreateGfxWrappedBuffer
                        "%s\n\tCreating UAV for acceleration structure makes no sense, DXR only uses raw pointers for write access."
                       );
   }
-  if (param_2 == GfxWrappedBuffer_Structured) {
+  if (bufferType == GfxWrappedBuffer_Structured) {
     local_38[0].zoneName = pcVar1;
-    local_38[0].objectName = param_10;
+    local_38[0].objectName = debugInfo;
     R_CreateComputeStructuredBufferRWViewWithFlags
-              ((ID3D12Resource *)param_1->_padding_,param_3,((byte)param_6 >> 4 & 1) << 2,
-               &param_1->rwView,local_38);
+              ((ID3D12Resource *)buffer->_padding_,elemSize,((byte)flags >> 4 & 1) << 2,
+               &buffer->rwView,local_38);
   }
-  else if (param_2 == GfxWrappedBuffer_Data) {
+  else if (bufferType == GfxWrappedBuffer_Data) {
     local_38[0].zoneName = pcVar1;
-    local_38[0].objectName = param_10;
-    R_CreateComputeBufferRWView
-              ((ID3D12Resource *)param_1->_padding_,param_5,&param_1->rwView,local_38);
+    local_38[0].objectName = debugInfo;
+    R_CreateComputeBufferRWView((ID3D12Resource *)buffer->_padding_,format,&buffer->rwView,local_38)
+    ;
   }
-  else if (param_2 == GfxWrappedBuffer_Raw) {
+  else if (bufferType == GfxWrappedBuffer_Raw) {
     local_38[0].zoneName = pcVar1;
-    local_38[0].objectName = param_10;
-    R_CreateComputeRawBufferRWView((ID3D12Resource *)param_1->_padding_,&param_1->rwView,local_38);
+    local_38[0].objectName = debugInfo;
+    R_CreateComputeRawBufferRWView((ID3D12Resource *)buffer->_padding_,&buffer->rwView,local_38);
   }
-  else if (param_2 == GfxWrappedBuffer_Const) {
+  else if (bufferType == GfxWrappedBuffer_Const) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc2f,
                        ASSERT_TYPE_ASSERT,"(false)","%s");
@@ -2770,12 +2767,12 @@ R_CreateGfxWrappedBuffer
 
 // 142211550  R_ShutdownGfxWrappedBuffer  (gfx_d3d/r_buffers.cpp:3147)
 
-void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedBaseBuffer *param_1)
+void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedBaseBuffer *buffer)
 
 {
-  R_DestroyComputeBuffer(&param_1->buffer);
-  if (1 < *(uint *)&(param_1->view).field_0x8) {
-    R_ReleaseShaderBufferView(&param_1->view);
+  R_DestroyComputeBuffer(&buffer->buffer);
+  if (1 < *(uint *)&(buffer->view).field_0x8) {
+    R_ReleaseShaderBufferView(&buffer->view);
     return;
   }
   return;
@@ -2784,12 +2781,12 @@ void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedBaseBuffer *param_1)
 
 // 142211590  R_ShutdownGfxWrappedBuffer  (gfx_d3d/r_buffers.cpp:3156)
 
-void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedBuffer *param_1)
+void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedBuffer *buffer)
 
 {
-  R_DestroyComputeBuffer((ID3D12Resource **)param_1);
-  if (1 < (uint)param_1->_padding_) {
-    R_ReleaseShaderBufferView((GfxShaderBufferView *)&param_1->_padding_);
+  R_DestroyComputeBuffer((ID3D12Resource **)buffer);
+  if (1 < (uint)buffer->_padding_) {
+    R_ReleaseShaderBufferView((GfxShaderBufferView *)&buffer->_padding_);
     return;
   }
   return;
@@ -2798,18 +2795,18 @@ void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedBuffer *param_1)
 
 // 1422115D0  R_ShutdownGfxWrappedBuffer  (gfx_d3d/r_buffers.cpp:3177)
 
-void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedRWBuffer *param_1)
+void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedRWBuffer *buffer)
 
 {
   int iVar1;
   
-  R_DestroyComputeBuffer((ID3D12Resource **)param_1);
-  if (1 < (uint)param_1->_padding_) {
-    R_ReleaseShaderBufferView((GfxShaderBufferView *)&param_1->_padding_);
+  R_DestroyComputeBuffer((ID3D12Resource **)buffer);
+  if (1 < (uint)buffer->_padding_) {
+    R_ReleaseShaderBufferView((GfxShaderBufferView *)&buffer->_padding_);
   }
-  iVar1 = *(int *)&(param_1->rwView).field_0x10;
+  iVar1 = *(int *)&(buffer->rwView).field_0x10;
   if ((iVar1 != 3) && (iVar1 != 0)) {
-    R_ReleaseShaderBufferRWView(&param_1->rwView);
+    R_ReleaseShaderBufferRWView(&buffer->rwView);
     return;
   }
   return;
@@ -2818,24 +2815,24 @@ void __cdecl R_ShutdownGfxWrappedBuffer(GfxWrappedRWBuffer *param_1)
 
 // 142211620  R_UpdateGfxWrappedBuffer  (gfx_d3d/r_buffers.cpp:3189)
 
-void __cdecl R_UpdateGfxWrappedBuffer(GfxWrappedBuffer *param_1,void *param_2,uint param_3)
+void __cdecl R_UpdateGfxWrappedBuffer(GfxWrappedBuffer *buffer,void *data,uint dataSize)
 
 {
   void *_Dst;
   
-  _Dst = param_1->data;
+  _Dst = buffer->data;
   if (_Dst == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc77,
                        ASSERT_TYPE_ASSERT,"(bufferData)","%s");
   }
-  if (_Dst == param_2) {
+  if (_Dst == data) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc78,
                        ASSERT_TYPE_ASSERT,"(bufferData != data)","%s");
   }
   if (_Dst != (void *)0x0) {
-    memcpy(_Dst,param_2,(ulonglong)param_3);
+    memcpy(_Dst,data,(ulonglong)dataSize);
   }
   return;
 }
@@ -2843,16 +2840,16 @@ void __cdecl R_UpdateGfxWrappedBuffer(GfxWrappedBuffer *param_1,void *param_2,ui
 
 // 142211300  R_ReadbackGfxWrappedBuffer  (gfx_d3d/r_buffers.cpp:3199)
 
-void __cdecl R_ReadbackGfxWrappedBuffer(GfxWrappedBuffer *param_1,void *param_2,uint param_3)
+void __cdecl R_ReadbackGfxWrappedBuffer(GfxWrappedBuffer *buffer,void *data,uint dataSize)
 
 {
-  if (param_1->data == (void *)0x0) {
+  if (buffer->data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffers.cpp",0xc81,
                        ASSERT_TYPE_ASSERT,"(buffer->data)","%s");
   }
-  if (param_1->data != (void *)0x0) {
-    memcpy(param_2,param_1->data,(ulonglong)param_3);
+  if (buffer->data != (void *)0x0) {
+    memcpy(data,buffer->data,(ulonglong)dataSize);
   }
   return;
 }

@@ -3,11 +3,11 @@
 // 14178D070  operator[]  (<external>/workspace/iw8/shared/codware/core/gsl/span:513)
 
 StreamLoggerEvent * __thiscall
-gsl::span<StreamLoggerEvent,-1>::operator[](span<StreamLoggerEvent,_1> *this,long64 param_1)
+gsl::span<StreamLoggerEvent,-1>::operator[](span<StreamLoggerEvent,_1> *this,long64 idx)
 
 {
-  if ((-1 < param_1) && (param_1 < (this->storage_)._padding_)) {
-    return (this->storage_).data_ + param_1;
+  if ((-1 < idx) && (idx < (this->storage_)._padding_)) {
+    return (this->storage_).data_ + idx;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,ASSERT_TYPE_SANITY
@@ -17,7 +17,7 @@ gsl::span<StreamLoggerEvent,-1>::operator[](span<StreamLoggerEvent,_1> *this,lon
 
 // 14178E530  GetLastItemThatUsedAddress  (stream/stream_logger.cpp:558)
 
-void * __thiscall StreamLogger::GetLastItemThatUsedAddress(StreamLogger *this,uchar *param_1)
+void * __thiscall StreamLogger::GetLastItemThatUsedAddress(StreamLogger *this,uchar *address)
 
 {
   StreamLoggerEvent *pSVar1;
@@ -42,16 +42,16 @@ void * __thiscall StreamLogger::GetLastItemThatUsedAddress(StreamLogger *this,uc
                            ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
       }
       pSVar1 = (this->m_events).storage_.data_;
-      if (param_1 != (uchar *)0x0) {
-        if ((param_1 == (uchar *)0xffffffffffffffff) &&
+      if (address != (uchar *)0x0) {
+        if ((address == (uchar *)0xffffffffffffffff) &&
            (pvVar2 = *(void **)((longlong)&pSVar1->m_itemAddress + lVar8), pvVar2 != (void *)0x0)) {
           return pvVar2;
         }
         puVar3 = *(uchar **)((longlong)&pSVar1->m_address1 + lVar8);
-        if (((puVar3 <= param_1) &&
-            (param_1 < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar8))) ||
-           ((puVar3 = *(uchar **)((longlong)&pSVar1->m_address2 + lVar8), puVar3 <= param_1 &&
-            (param_1 < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar8))))) {
+        if (((puVar3 <= address) &&
+            (address < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar8))) ||
+           ((puVar3 = *(uchar **)((longlong)&pSVar1->m_address2 + lVar8), puVar3 <= address &&
+            (address < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar8))))) {
           pvVar2 = *(void **)((longlong)&pSVar1->m_itemAddress + lVar8);
           if (pvVar2 != (void *)0x0) {
             return pvVar2;
@@ -76,16 +76,16 @@ void * __thiscall StreamLogger::GetLastItemThatUsedAddress(StreamLogger *this,uc
                            ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
       }
       pSVar1 = (this->m_events).storage_.data_;
-      if (param_1 != (uchar *)0x0) {
-        if ((param_1 == (uchar *)0xffffffffffffffff) &&
+      if (address != (uchar *)0x0) {
+        if ((address == (uchar *)0xffffffffffffffff) &&
            (pvVar2 = *(void **)((longlong)&pSVar1->m_itemAddress + lVar9), pvVar2 != (void *)0x0)) {
           return pvVar2;
         }
         puVar3 = *(uchar **)((longlong)&pSVar1->m_address1 + lVar9);
-        if (((puVar3 <= param_1) &&
-            (param_1 < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar9))) ||
-           ((puVar3 = *(uchar **)((longlong)&pSVar1->m_address2 + lVar9), puVar3 <= param_1 &&
-            (param_1 < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar9))))) {
+        if (((puVar3 <= address) &&
+            (address < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar9))) ||
+           ((puVar3 = *(uchar **)((longlong)&pSVar1->m_address2 + lVar9), puVar3 <= address &&
+            (address < puVar3 + *(uint *)((longlong)&pSVar1->m_size + lVar9))))) {
           pvVar2 = *(void **)((longlong)&pSVar1->m_itemAddress + lVar9);
           if (pvVar2 != (void *)0x0) {
             return pvVar2;
@@ -106,69 +106,69 @@ void * __thiscall StreamLogger::GetLastItemThatUsedAddress(StreamLogger *this,uc
 
 // 14178D3B0  Dump  (stream/stream_logger.cpp:589)
 
-void __thiscall StreamLogger::Dump(StreamLogger *this,ObjectOfInterest *param_1)
+void __thiscall StreamLogger::Dump(StreamLogger *this,ObjectOfInterest *objectOfInterest)
 
 {
-  fileHandle_t fVar1;
-  char *pcVar2;
-  uint uVar3;
-  uint uVar4;
+  fileHandle_t file;
+  char *text;
+  uint uVar1;
+  uint uVar2;
   
-  fVar1 = FS_FOpenFileWriteCurrentThread("StreamLoggerOutput.txt");
-  if (fVar1.handle.handle == -1) {
+  file = FS_FOpenFileWriteCurrentThread("StreamLoggerOutput.txt");
+  if (file.handle.handle == -1) {
     Com_PrintWarning(0x23,
                      "WARNING: Couldn\'t dump stream logger output to disk. Couldn\'t open StreamLoggerOutput.txt for write. Dumping to console log only.\n"
                     );
   }
-  uVar4 = 0;
+  uVar2 = 0;
   this->m_fileCacheUsed = 0;
-  if (param_1->m_address != (uchar *)0x0) {
-    pcVar2 = va("Stream logger dump for address of interest 0x%p:\n");
-    Write(this,pcVar2,fVar1);
+  if (objectOfInterest->m_address != (uchar *)0x0) {
+    text = ::va("Stream logger dump for address of interest 0x%p:\n");
+    Write(this,text,file);
     Com_PrintNoFormat(0,"\n");
-    if (fVar1.handle.handle != -1) {
-      uVar3 = this->m_fileCacheUsed;
-      if ((0x10000 < uVar3 + 1) && (uVar3 != 0)) {
-        FS_Write(&this->m_fileCache,(ulonglong)uVar3,fVar1);
+    if (file.handle.handle != -1) {
+      uVar1 = this->m_fileCacheUsed;
+      if ((0x10000 < uVar1 + 1) && (uVar1 != 0)) {
+        FS_Write(&this->m_fileCache,(ulonglong)uVar1,file);
         this->m_fileCacheUsed = 0;
-        uVar3 = uVar4;
+        uVar1 = uVar2;
       }
-      (this->m_fileCache)._Elems[uVar3] = '\n';
+      (this->m_fileCache)._Elems[uVar1] = '\n';
       this->m_fileCacheUsed = this->m_fileCacheUsed + 1;
     }
   }
-  if (param_1->m_itemAddress != (void *)0x0) {
-    DumpEvents(this,fVar1,param_1,true);
+  if (objectOfInterest->m_itemAddress != (void *)0x0) {
+    DumpEvents(this,file,objectOfInterest,true);
     Com_PrintNoFormat(0,"\n");
-    if (fVar1.handle.handle != -1) {
-      uVar3 = this->m_fileCacheUsed;
-      if ((0x10000 < uVar3 + 1) && (uVar3 != 0)) {
-        FS_Write(&this->m_fileCache,(ulonglong)uVar3,fVar1);
+    if (file.handle.handle != -1) {
+      uVar1 = this->m_fileCacheUsed;
+      if ((0x10000 < uVar1 + 1) && (uVar1 != 0)) {
+        FS_Write(&this->m_fileCache,(ulonglong)uVar1,file);
         this->m_fileCacheUsed = 0;
-        uVar3 = uVar4;
+        uVar1 = uVar2;
       }
-      (this->m_fileCache)._Elems[uVar3] = '\n';
+      (this->m_fileCache)._Elems[uVar1] = '\n';
       this->m_fileCacheUsed = this->m_fileCacheUsed + 1;
     }
   }
   Com_PrintNoFormat(0,"Stream logger full dump:\n");
-  if (fVar1.handle.handle != -1) {
-    uVar3 = this->m_fileCacheUsed;
-    if ((0x10000 < uVar3 + 0x19) && (uVar3 != 0)) {
-      FS_Write(&this->m_fileCache,(ulonglong)uVar3,fVar1);
+  if (file.handle.handle != -1) {
+    uVar1 = this->m_fileCacheUsed;
+    if ((0x10000 < uVar1 + 0x19) && (uVar1 != 0)) {
+      FS_Write(&this->m_fileCache,(ulonglong)uVar1,file);
       this->m_fileCacheUsed = 0;
-      uVar3 = uVar4;
+      uVar1 = uVar2;
     }
-    builtin_strncpy((this->m_fileCache)._Elems + uVar3,"Stream logger full dump:\n",0x19);
+    builtin_strncpy((this->m_fileCache)._Elems + uVar1,"Stream logger full dump:\n",0x19);
     this->m_fileCacheUsed = this->m_fileCacheUsed + 0x19;
   }
-  DumpEvents(this,fVar1,param_1,false);
-  if (fVar1.handle.handle != -1) {
+  DumpEvents(this,file,objectOfInterest,false);
+  if (file.handle.handle != -1) {
     if (this->m_fileCacheUsed != 0) {
-      FS_Write(&this->m_fileCache,(ulonglong)this->m_fileCacheUsed,fVar1);
+      FS_Write(&this->m_fileCache,(ulonglong)this->m_fileCacheUsed,file);
       this->m_fileCacheUsed = 0;
     }
-    FS_FCloseFile(fVar1);
+    FS_FCloseFile(file);
   }
   return;
 }
@@ -228,8 +228,8 @@ gsl::make_span<StreamLoggerEvent>
 
 StreamLoggerEvent * __thiscall
 StreamLogger::AllocEvent
-          (StreamLogger *this,StreamLoggerOperation param_1,GfxBackEndData *param_2,
-          Stream_Logger_Item *param_3,char *param_4)
+          (StreamLogger *this,StreamLoggerOperation operation,GfxBackEndData *data,
+          Stream_Logger_Item *item,char *caller)
 
 {
   int iVar1;
@@ -239,13 +239,13 @@ StreamLogger::AllocEvent
   uint uVar5;
   uint uVar6;
   uint uVar7;
-  GfxTextureId GVar8;
-  GfxImage *pGVar9;
-  bool bVar10;
-  StreamLoggerEvent *pSVar11;
+  GfxTextureId id;
+  GfxImage *pGVar8;
+  bool bVar9;
+  StreamLoggerEvent *pSVar10;
+  GfxImagePixels GVar11;
+  GfxTexture *texture;
   GfxImagePixels GVar12;
-  GfxTexture *pGVar13;
-  GfxImagePixels GVar14;
   uint local_res10 [2];
   
   if (((ulonglong)this & 3) != 0) {
@@ -258,98 +258,98 @@ StreamLogger::AllocEvent
   iVar1 = this->m_writeCursor;
   this->m_writeCursor = this->m_writeCursor + 1;
   UNLOCK();
-  pSVar11 = gsl::span<StreamLoggerEvent,-1>::operator[]
+  pSVar10 = gsl::span<StreamLoggerEvent,-1>::operator[]
                       (&this->m_events,(ulonglong)((iVar1 + 1U) % 0x25800));
-  pSVar11->m_itemAddress = (void *)0x0;
-  pSVar11->m_imageBaseAddress = (uchar *)0x0;
-  pSVar11->m_updateId = 0;
-  pSVar11->m_address1 = (uchar *)0x0;
-  pSVar11->m_address2 = (uchar *)0x0;
-  pSVar11->m_size = 0;
-  pSVar11->m_textureId = NULLID;
-  pSVar11->m_operation = 0;
-  pSVar11->m_itemType = 0;
-  *(undefined6 *)&pSVar11->field_0x3a = 0;
-  (pSVar11->m_details).m_fenceDoneValue = 0;
-  pSVar11->m_operation = param_1;
-  pSVar11->m_caller = param_4;
-  bVar10 = Stream_BackendQueue_IsInForcedFlush();
-  uVar2._0_1_ = pSVar11->m_operation;
-  uVar2._1_1_ = pSVar11->m_itemType;
-  uVar2._2_2_ = *(undefined2 *)&pSVar11->field_0x3a;
+  pSVar10->m_itemAddress = (void *)0x0;
+  pSVar10->m_imageBaseAddress = (uchar *)0x0;
+  pSVar10->m_updateId = 0;
+  pSVar10->m_address1 = (uchar *)0x0;
+  pSVar10->m_address2 = (uchar *)0x0;
+  pSVar10->m_size = 0;
+  pSVar10->m_textureId = NULLID;
+  pSVar10->m_operation = 0;
+  pSVar10->m_itemType = 0;
+  *(undefined6 *)&pSVar10->field_0x3a = 0;
+  (pSVar10->m_details).m_fenceDoneValue = 0;
+  pSVar10->m_operation = operation;
+  pSVar10->m_caller = caller;
+  bVar9 = Stream_BackendQueue_IsInForcedFlush();
+  uVar2._0_1_ = pSVar10->m_operation;
+  uVar2._1_1_ = pSVar10->m_itemType;
+  uVar2._2_2_ = *(undefined2 *)&pSVar10->field_0x3a;
   uVar2 = uVar2 & 0xfffdffff;
-  pSVar11->m_operation = (char)uVar2;
-  pSVar11->m_itemType = (char)(uVar2 >> 8);
-  *(short *)&pSVar11->field_0x3a = (short)(uVar2 >> 0x10);
-  uVar3._0_1_ = pSVar11->m_operation;
-  uVar3._1_1_ = pSVar11->m_itemType;
-  uVar3._2_2_ = *(undefined2 *)&pSVar11->field_0x3a;
-  uVar3 = uVar3 | (uint)bVar10 << 0x11;
-  pSVar11->m_operation = (char)uVar3;
-  pSVar11->m_itemType = (char)(uVar3 >> 8);
-  *(short *)&pSVar11->field_0x3a = (short)(uVar3 >> 0x10);
-  if ((param_2 == (GfxBackEndData *)0x0) &&
-     (param_2 = backEndData, backEndData == (GfxBackEndData *)0x0)) {
-    param_2 = frontEndDataOut;
+  pSVar10->m_operation = (char)uVar2;
+  pSVar10->m_itemType = (char)(uVar2 >> 8);
+  *(short *)&pSVar10->field_0x3a = (short)(uVar2 >> 0x10);
+  uVar3._0_1_ = pSVar10->m_operation;
+  uVar3._1_1_ = pSVar10->m_itemType;
+  uVar3._2_2_ = *(undefined2 *)&pSVar10->field_0x3a;
+  uVar3 = uVar3 | (uint)bVar9 << 0x11;
+  pSVar10->m_operation = (char)uVar3;
+  pSVar10->m_itemType = (char)(uVar3 >> 8);
+  *(short *)&pSVar10->field_0x3a = (short)(uVar3 >> 0x10);
+  if ((data == (GfxBackEndData *)0x0) &&
+     (data = ::backEndData, ::backEndData == (GfxBackEndData *)0x0)) {
+    data = frontEndDataOut;
   }
-  Stream_BackendQueue_GetCurrentUpdateIdAndBackendDataIndex(&pSVar11->m_updateId,local_res10);
+  Stream_BackendQueue_GetCurrentUpdateIdAndBackendDataIndex(&pSVar10->m_updateId,local_res10);
   if (local_res10[0] < 2) {
-    uVar7._0_1_ = pSVar11->m_operation;
-    uVar7._1_1_ = pSVar11->m_itemType;
-    uVar7._2_2_ = *(undefined2 *)&pSVar11->field_0x3a;
-    uVar4._0_1_ = pSVar11->m_operation;
-    uVar4._1_1_ = pSVar11->m_itemType;
-    uVar4._2_2_ = *(undefined2 *)&pSVar11->field_0x3a;
+    uVar7._0_1_ = pSVar10->m_operation;
+    uVar7._1_1_ = pSVar10->m_itemType;
+    uVar7._2_2_ = *(undefined2 *)&pSVar10->field_0x3a;
+    uVar4._0_1_ = pSVar10->m_operation;
+    uVar4._1_1_ = pSVar10->m_itemType;
+    uVar4._2_2_ = *(undefined2 *)&pSVar10->field_0x3a;
     uVar4 = uVar4 ^ (local_res10[0] << 0x10 ^ uVar7) & 0x10000;
-    pSVar11->m_operation = (char)uVar4;
-    pSVar11->m_itemType = (char)(uVar4 >> 8);
-    *(short *)&pSVar11->field_0x3a = (short)(uVar4 >> 0x10);
-    pSVar11->m_itemType = param_3->m_type;
-    pGVar9 = (param_3->field0_0x0).m_image;
-    pSVar11->m_itemAddress = pGVar9;
-    if ((param_3->m_type == STREAM_ITEM_IMAGE) &&
-       (bVar10 = R_Texture_IsValidTextureId(pGVar9->textureId), bVar10)) {
-      GVar8 = pGVar9->textureId;
-      pSVar11->m_textureId = GVar8;
-      bVar10 = R_Texture_IsResidentId(GVar8);
-      GVar14.residentData = (uchar *)0x0;
-      if (bVar10) {
-        GVar12 = pGVar9->pixels;
+    pSVar10->m_operation = (char)uVar4;
+    pSVar10->m_itemType = (char)(uVar4 >> 8);
+    *(short *)&pSVar10->field_0x3a = (short)(uVar4 >> 0x10);
+    pSVar10->m_itemType = item->m_type;
+    pGVar8 = (item->field0_0x0).m_image;
+    pSVar10->m_itemAddress = pGVar8;
+    if ((item->m_type == STREAM_ITEM_IMAGE) &&
+       (bVar9 = R_Texture_IsValidTextureId(pGVar8->textureId), bVar9)) {
+      id = pGVar8->textureId;
+      pSVar10->m_textureId = id;
+      bVar9 = R_Texture_IsResidentId(id);
+      GVar12.residentData = (uchar *)0x0;
+      if (bVar9) {
+        GVar11 = pGVar8->pixels;
       }
       else {
-        GVar12.residentData = GVar14.residentData;
-        if ((pGVar9->pixels).residentData != (uchar *)0x0) {
-          GVar12.residentData =
+        GVar11.residentData = GVar12.residentData;
+        if ((pGVar8->pixels).residentData != (uchar *)0x0) {
+          GVar11.residentData =
                Stream_AddressSpace_ResolveFrontendAddr
-                         ((streamer_handle_t)(pGVar9->pixels).streamedDataHandle.data);
+                         ((streamer_handle_t)(pGVar8->pixels).streamedDataHandle.data);
         }
       }
-      pSVar11->m_imageBaseAddress = (uchar *)GVar12;
-      if (((param_2 != (GfxBackEndData *)0x0) && ((pGVar9->flags >> 6 & 1) != 0)) &&
-         (pGVar9->textureId != NULLID)) {
-        pGVar13 = R_Texture_GetStreamed(param_2,pGVar9->textureId);
-        bVar10 = R_Texture_HasDefaultAssigned(pGVar13);
-        GVar14.residentData = (uchar *)0x0;
-        if (bVar10) {
-          GVar14 = (GfxImagePixels)0x40000;
+      pSVar10->m_imageBaseAddress = (uchar *)GVar11;
+      if (((data != (GfxBackEndData *)0x0) && ((pGVar8->flags >> 6 & 1) != 0)) &&
+         (pGVar8->textureId != NULLID)) {
+        texture = R_Texture_GetStreamed(data,pGVar8->textureId);
+        bVar9 = R_Texture_HasDefaultAssigned(texture);
+        GVar12.residentData = (uchar *)0x0;
+        if (bVar9) {
+          GVar12 = (GfxImagePixels)0x40000;
         }
       }
-      uVar5._0_1_ = pSVar11->m_operation;
-      uVar5._1_1_ = pSVar11->m_itemType;
-      uVar5._2_2_ = *(undefined2 *)&pSVar11->field_0x3a;
+      uVar5._0_1_ = pSVar10->m_operation;
+      uVar5._1_1_ = pSVar10->m_itemType;
+      uVar5._2_2_ = *(undefined2 *)&pSVar10->field_0x3a;
       uVar5 = uVar5 & 0xfffbffff;
-      pSVar11->m_operation = (char)uVar5;
-      pSVar11->m_itemType = (char)(uVar5 >> 8);
-      *(short *)&pSVar11->field_0x3a = (short)(uVar5 >> 0x10);
-      uVar6._0_1_ = pSVar11->m_operation;
-      uVar6._1_1_ = pSVar11->m_itemType;
-      uVar6._2_2_ = *(undefined2 *)&pSVar11->field_0x3a;
-      uVar6 = uVar6 | GVar14._0_4_;
-      pSVar11->m_operation = (char)uVar6;
-      pSVar11->m_itemType = (char)(uVar6 >> 8);
-      *(short *)&pSVar11->field_0x3a = (short)(uVar6 >> 0x10);
+      pSVar10->m_operation = (char)uVar5;
+      pSVar10->m_itemType = (char)(uVar5 >> 8);
+      *(short *)&pSVar10->field_0x3a = (short)(uVar5 >> 0x10);
+      uVar6._0_1_ = pSVar10->m_operation;
+      uVar6._1_1_ = pSVar10->m_itemType;
+      uVar6._2_2_ = *(undefined2 *)&pSVar10->field_0x3a;
+      uVar6 = uVar6 | GVar12._0_4_;
+      pSVar10->m_operation = (char)uVar6;
+      pSVar10->m_itemType = (char)(uVar6 >> 8);
+      *(short *)&pSVar10->field_0x3a = (short)(uVar6 >> 0x10);
     }
-    return pSVar11;
+    return pSVar10;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_logger.cpp",0x2c3,
@@ -360,7 +360,7 @@ StreamLogger::AllocEvent
 
 // 14178E830  ItemDetails  (stream/stream_logger.cpp:795)
 
-char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent *param_1)
+char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent *event)
 
 {
   byte bVar1;
@@ -368,9 +368,9 @@ char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent
   char *pcVar3;
   char cVar4;
   
-  bVar1 = param_1->m_itemType;
+  bVar1 = event->m_itemType;
   if (bVar1 == 0) {
-    pcVar3 = *(char **)param_1->m_itemAddress;
+    pcVar3 = *(char **)event->m_itemAddress;
     if ((pcVar3 != (char *)0x0) && (cVar4 = *pcVar3, cVar4 != '\0')) {
       iVar2 = 0;
       do {
@@ -380,12 +380,12 @@ char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent
         iVar2 = iVar2 + 1;
       } while (cVar4 != '\0');
     }
-    R_Texture_IsValidTextureId(param_1->m_textureId);
-    pcVar3 = va("(image: texId: 0x%x %s%sbaseAddr: 0x%p name: %s caller: %s)");
+    R_Texture_IsValidTextureId(event->m_textureId);
+    pcVar3 = ::va("(image: texId: 0x%x %s%sbaseAddr: 0x%p name: %s caller: %s)");
     return pcVar3;
   }
   if (bVar1 == 1) {
-    pcVar3 = *(char **)param_1->m_itemAddress;
+    pcVar3 = *(char **)event->m_itemAddress;
     if ((pcVar3 != (char *)0x0) && (cVar4 = *pcVar3, cVar4 != '\0')) {
       iVar2 = 0;
       do {
@@ -395,14 +395,14 @@ char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent
         iVar2 = iVar2 + 1;
       } while (cVar4 != '\0');
     }
-    pcVar3 = va("(mesh: name: %s caller: %s)");
+    pcVar3 = ::va("(mesh: name: %s caller: %s)");
     return pcVar3;
   }
   if (bVar1 != 2) {
-    pcVar3 = va("(caller: %s)");
+    pcVar3 = ::va("(caller: %s)");
     return pcVar3;
   }
-  pcVar3 = *(char **)param_1->m_itemAddress;
+  pcVar3 = *(char **)event->m_itemAddress;
   if ((pcVar3 != (char *)0x0) && (cVar4 = *pcVar3, cVar4 != '\0')) {
     iVar2 = 0;
     do {
@@ -412,7 +412,7 @@ char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent
       iVar2 = iVar2 + 1;
     } while (cVar4 != '\0');
   }
-  pcVar3 = va("(generic: name: %s caller: %s)");
+  pcVar3 = ::va("(generic: name: %s caller: %s)");
   return pcVar3;
 }
 
@@ -425,20 +425,20 @@ char * __thiscall StreamLogger::ItemDetails(StreamLogger *this,StreamLoggerEvent
 
 void __thiscall
 StreamLogger::DumpEvent
-          (StreamLogger *this,fileHandle_t param_1,int param_2,ObjectOfInterest *param_3,
-          bool param_4)
+          (StreamLogger *this,fileHandle_t file,int eventIndex,ObjectOfInterest *objectOfInterest,
+          bool onlyEventsOfInterest)
 
 {
   uint uVar1;
   uint uVar2;
   longlong lVar3;
-  StreamLoggerEvent *pSVar4;
-  uchar *puVar5;
-  uint uVar6;
-  char *pcVar7;
+  StreamLoggerEvent *event;
+  uchar *puVar4;
+  uint uVar5;
+  char *pcVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
   undefined1 auStack_1088 [32];
   uchar *local_1068;
   undefined8 local_1060;
@@ -452,88 +452,88 @@ StreamLogger::DumpEvent
   
   uStack_30 = 0x14178d63e;
   local_38 = __security_cookie ^ (ulonglong)auStack_1088;
-  pSVar4 = gsl::span<StreamLoggerEvent,-1>::operator[](&this->m_events,(longlong)param_2);
-  if (param_3->m_itemAddress == (void *)0x0) {
-    puVar5 = param_3->m_address;
-    if ((puVar5 == (uchar *)0x0) ||
-       ((((puVar5 != (uchar *)0xffffffffffffffff || (pSVar4->m_itemAddress == (void *)0x0)) &&
-         ((puVar5 < pSVar4->m_address1 || (pSVar4->m_address1 + pSVar4->m_size <= puVar5)))) &&
-        ((puVar5 < pSVar4->m_address2 || (pSVar4->m_address2 + pSVar4->m_size <= puVar5))))))
+  event = gsl::span<StreamLoggerEvent,-1>::operator[](&this->m_events,(longlong)eventIndex);
+  if (objectOfInterest->m_itemAddress == (void *)0x0) {
+    puVar4 = objectOfInterest->m_address;
+    if ((puVar4 == (uchar *)0x0) ||
+       ((((puVar4 != (uchar *)0xffffffffffffffff || (event->m_itemAddress == (void *)0x0)) &&
+         ((puVar4 < event->m_address1 || (event->m_address1 + event->m_size <= puVar4)))) &&
+        ((puVar4 < event->m_address2 || (event->m_address2 + event->m_size <= puVar4))))))
     goto LAB_14178d68b;
   }
-  else if (pSVar4->m_itemAddress != param_3->m_itemAddress) {
+  else if (event->m_itemAddress != objectOfInterest->m_itemAddress) {
 LAB_14178d68b:
-    if (param_4) {
+    if (onlyEventsOfInterest) {
       return;
     }
   }
-  uVar6._0_1_ = pSVar4->m_operation;
-  uVar6._1_1_ = pSVar4->m_itemType;
-  uVar6._2_2_ = *(undefined2 *)&pSVar4->field_0x3a;
-  local_1060 = (uchar *)(CONCAT44(local_1060._4_4_,uVar6 >> 0x10) & 0xffffffff00000001);
-  local_1068 = (uchar *)pSVar4->m_updateId;
+  uVar5._0_1_ = event->m_operation;
+  uVar5._1_1_ = event->m_itemType;
+  uVar5._2_2_ = *(undefined2 *)&event->field_0x3a;
+  local_1060 = (uchar *)(CONCAT44(local_1060._4_4_,uVar5 >> 0x10) & 0xffffffff00000001);
+  local_1068 = (uchar *)event->m_updateId;
   sprintf(local_1038,"%c%s id: %10zu(%u) - ");
   Com_PrintNoFormat(0,local_1038);
-  uVar9 = 0xffffffffffffffff;
-  if (param_1.handle.handle != -1) {
-    uVar10 = 0xffffffffffffffff;
+  uVar8 = 0xffffffffffffffff;
+  if (file.handle.handle != -1) {
+    uVar9 = 0xffffffffffffffff;
     do {
-      uVar8 = uVar10 + 1;
-      lVar3 = uVar10 + 1;
-      uVar10 = uVar8;
+      uVar7 = uVar9 + 1;
+      lVar3 = uVar9 + 1;
+      uVar9 = uVar7;
     } while (local_1038[lVar3] != '\0');
-    uVar6 = this->m_fileCacheUsed;
-    uVar2 = (uint)uVar8;
-    if (((0x10000 < uVar6 + uVar2) && (uVar6 != 0)) && (param_1.handle.handle != -1)) {
-      FS_Write(&this->m_fileCache,(ulonglong)uVar6,param_1);
-      uVar6 = 0;
+    uVar5 = this->m_fileCacheUsed;
+    uVar2 = (uint)uVar7;
+    if (((0x10000 < uVar5 + uVar2) && (uVar5 != 0)) && (file.handle.handle != -1)) {
+      FS_Write(&this->m_fileCache,(ulonglong)uVar5,file);
+      uVar5 = 0;
       this->m_fileCacheUsed = 0;
     }
     if (uVar2 < 0x10001) {
-      memcpy((this->m_fileCache)._Elems + uVar6,local_1038,uVar8 & 0xffffffff);
+      memcpy((this->m_fileCache)._Elems + uVar5,local_1038,uVar7 & 0xffffffff);
       this->m_fileCacheUsed = this->m_fileCacheUsed + uVar2;
     }
     else {
-      FS_Write(local_1038,uVar8 & 0xffffffff,param_1);
+      FS_Write(local_1038,uVar7 & 0xffffffff,file);
     }
   }
-  uVar2._0_1_ = pSVar4->m_operation;
-  uVar2._1_1_ = pSVar4->m_itemType;
-  uVar2._2_2_ = *(undefined2 *)&pSVar4->field_0x3a;
+  uVar2._0_1_ = event->m_operation;
+  uVar2._1_1_ = event->m_itemType;
+  uVar2._2_2_ = *(undefined2 *)&event->field_0x3a;
   switch(uVar2 & 0xff) {
   case 0:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"NewHandle: 0x%p %s\n");
     break;
   case 1:
-    pcStack_1040 = ItemDetails(this,pSVar4);
-    uVar6 = pSVar4->m_size;
-    puStack_1058 = pSVar4->m_address2;
-    local_1068 = pSVar4->m_address1;
-    pcStack_1048 = (char *)CONCAT44(pcStack_1048._4_4_,uVar6);
-    puStack_1050 = puStack_1058 + uVar6;
-    local_1060 = local_1068 + uVar6;
+    pcStack_1040 = ItemDetails(this,event);
+    uVar5 = event->m_size;
+    puStack_1058 = event->m_address2;
+    local_1068 = event->m_address1;
+    pcStack_1048 = (char *)CONCAT44(pcStack_1048._4_4_,uVar5);
+    puStack_1050 = puStack_1058 + uVar5;
+    local_1060 = local_1068 + uVar5;
     sprintf(local_1038,
             "Memcpy: 0x%p (part: %u) (src: 0x%p .. 0x%p) (dst: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 2:
-    puStack_1058 = (uchar *)ItemDetails(this,pSVar4);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
-    local_1068 = pSVar4->m_address1 + pSVar4->m_size;
+    puStack_1058 = (uchar *)ItemDetails(this,event);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
+    local_1068 = event->m_address1 + event->m_size;
     sprintf(local_1038,"AddressAssigned: 0x%p (range: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 3:
-    puStack_1050 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = pSVar4->m_address1;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,pSVar4->m_size);
-    local_1060 = local_1068 + pSVar4->m_size;
+    puStack_1050 = (uchar *)ItemDetails(this,event);
+    local_1068 = event->m_address1;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,event->m_size);
+    local_1060 = local_1068 + event->m_size;
     sprintf(local_1038,"MemoryMapped: 0x%p (part: %u) (range: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 4:
-    puStack_1050 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = pSVar4->m_address1;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,pSVar4->m_size);
-    local_1060 = local_1068 + pSVar4->m_size;
+    puStack_1050 = (uchar *)ItemDetails(this,event);
+    local_1068 = event->m_address1;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,event->m_size);
+    local_1060 = local_1068 + event->m_size;
     sprintf(local_1038,"MemoryUnmapped: 0x%p (part: %u) (range: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 5:
@@ -543,128 +543,128 @@ LAB_14178d68b:
     sprintf(local_1038,"InsertCopyFinishedFence (fenceDoneValue: %zu)\n");
     break;
   case 7:
-    puStack_1058 = (uchar *)ItemDetails(this,pSVar4);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
-    local_1068 = pSVar4->m_address2;
+    puStack_1058 = (uchar *)ItemDetails(this,event);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
+    local_1068 = event->m_address2;
     sprintf(local_1038,"RemapFixedNode: 0x%p (old: 0x%p) (new: 0x%p) (size: %u) %s\n");
     break;
   case 8:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"DefragLock: 0x%p %s\n");
     break;
   case 9:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"DefragUnlock: 0x%p %s\n");
     break;
   case 10:
-    local_1068 = (uchar *)ItemDetails(this,pSVar4);
+    local_1068 = (uchar *)ItemDetails(this,event);
     sprintf(local_1038,"DefragUnmapAsync: 0x%p address: 0x%p %s\n");
     break;
   case 0xb:
-    puVar5 = (uchar *)ItemDetails(this,pSVar4);
-    DefragCommandName(this,pSVar4);
-    local_1068 = pSVar4->m_address1;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,pSVar4->m_size);
-    local_1060 = local_1068 + pSVar4->m_size;
-    puStack_1050 = puVar5;
+    puVar4 = (uchar *)ItemDetails(this,event);
+    DefragCommandName(this,event);
+    local_1068 = event->m_address1;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,event->m_size);
+    local_1060 = local_1068 + event->m_size;
+    puStack_1050 = puVar4;
     sprintf(local_1038,
             "InsertDefragCommand: 0x%p (Type: %s) (address: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 0xc:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"DefragFrame: mFrameOpen: 0x%d %s\n");
     break;
   case 0xd:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"DefragOp: %s\n");
     break;
   case 0xe:
-    pcVar7 = ItemDetails(this,pSVar4);
-    DefragCommandName(this,pSVar4);
-    local_1068 = pSVar4->m_address1;
-    puStack_1050 = (uchar *)CONCAT44(puStack_1050._4_4_,(pSVar4->m_details).m_partIndex);
-    local_1060 = local_1068 + pSVar4->m_size;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,pSVar4->m_size);
-    pcStack_1048 = pcVar7;
+    pcVar6 = ItemDetails(this,event);
+    DefragCommandName(this,event);
+    local_1068 = event->m_address1;
+    puStack_1050 = (uchar *)CONCAT44(puStack_1050._4_4_,(event->m_details).m_partIndex);
+    local_1060 = local_1068 + event->m_size;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,event->m_size);
+    pcStack_1048 = pcVar6;
     sprintf(local_1038,
             "FreeHandleRemoveDefragStep: 0x%p (Type: %s) (address: 0x%p .. 0x%p) (size: %u, unmappedPageCount: %u) %s\n"
            );
     break;
   case 0xf:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"NodeHarvested: 0x%p %s\n");
     break;
   case 0x10:
-    local_1060 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = pSVar4->m_address2;
+    local_1060 = (uchar *)ItemDetails(this,event);
+    local_1068 = event->m_address2;
     sprintf(local_1038,"VAddrOffsetWriteChanged: 0x%p (old: 0x%p) (new: 0x%p) %s\n");
     break;
   case 0x11:
-    local_1060 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = pSVar4->m_address2;
+    local_1060 = (uchar *)ItemDetails(this,event);
+    local_1068 = event->m_address2;
     sprintf(local_1038,"VAddrOffsetReadChanged: 0x%p (old: 0x%p) (new: 0x%p) %s\n");
     break;
   case 0x12:
-    local_1060 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = (uchar *)CONCAT44(local_1068._4_4_,pSVar4->m_size);
+    local_1060 = (uchar *)ItemDetails(this,event);
+    local_1068 = (uchar *)CONCAT44(local_1068._4_4_,event->m_size);
     sprintf(local_1038,"VAddrOffsetWriteLocked: 0x%p (write address: 0x%p, partBits: 0x%x) %s\n");
     break;
   case 0x13:
-    local_1060 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = (uchar *)CONCAT44(local_1068._4_4_,pSVar4->m_size);
+    local_1060 = (uchar *)ItemDetails(this,event);
+    local_1068 = (uchar *)CONCAT44(local_1068._4_4_,event->m_size);
     sprintf(local_1038,"VAddrOffsetWriteUnlocked: 0x%p (write address: 0x%p, partBits: 0x%x) %s\n");
     break;
   case 0x14:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"VirtualAddressReleased: 0x%p %s\n");
     break;
   case 0x15:
-    puStack_1058 = (uchar *)ItemDetails(this,pSVar4);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
-    local_1068 = pSVar4->m_address1 + pSVar4->m_size;
+    puStack_1058 = (uchar *)ItemDetails(this,event);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
+    local_1068 = event->m_address1 + event->m_size;
     sprintf(local_1038,"VirtualAddressReserved: 0x%p (range: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 0x16:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"PrimerLock: 0x%p %s\n");
     break;
   case 0x17:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"PrimerUnlock: 0x%p %s\n");
     break;
   case 0x18:
-    puStack_1050 = (uchar *)ItemDetails(this,pSVar4);
-    local_1068 = pSVar4->m_address1 + pSVar4->m_size;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,(pSVar4->m_details).m_partIndex);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
+    puStack_1050 = (uchar *)ItemDetails(this,event);
+    local_1068 = event->m_address1 + event->m_size;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,(event->m_details).m_partIndex);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
     sprintf(local_1038,"StreamAssetLoaded: 0x%p (dst: 0x%p .. 0x%p) (size: %u) (stat: %d) %s\n");
     break;
   case 0x19:
-    pcStack_1048 = ItemDetails(this,pSVar4);
-    puStack_1050 = (uchar *)CONCAT44(puStack_1050._4_4_,(pSVar4->m_details)._s_4.m_defragStep);
-    local_1068 = pSVar4->m_address1 + pSVar4->m_size;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,(pSVar4->m_details).m_partIndex);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
+    pcStack_1048 = ItemDetails(this,event);
+    puStack_1050 = (uchar *)CONCAT44(puStack_1050._4_4_,(event->m_details)._s_4.m_defragStep);
+    local_1068 = event->m_address1 + event->m_size;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,(event->m_details).m_partIndex);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
     sprintf(local_1038,
             "DecompressBegin: 0x%p (dst: 0x%p .. 0x%p) (size: %u) (src offset: %d, src bytes: %u) %s\n"
            );
     break;
   case 0x1a:
-    pcStack_1048 = ItemDetails(this,pSVar4);
-    puStack_1050 = (uchar *)CONCAT44(puStack_1050._4_4_,(pSVar4->m_details)._s_4.m_defragStep);
-    local_1068 = pSVar4->m_address1 + pSVar4->m_size;
-    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,(pSVar4->m_details).m_partIndex);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
+    pcStack_1048 = ItemDetails(this,event);
+    puStack_1050 = (uchar *)CONCAT44(puStack_1050._4_4_,(event->m_details)._s_4.m_defragStep);
+    local_1068 = event->m_address1 + event->m_size;
+    puStack_1058 = (uchar *)CONCAT44(puStack_1058._4_4_,(event->m_details).m_partIndex);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
     sprintf(local_1038,
             "DecompressEnd: 0x%p (dst: 0x%p .. 0x%p) (size: %u) (src offset: %d, src bytes: %u) %s\n"
            );
     break;
   case 0x1b:
-    if ((uVar2._1_1_ == '\0') && ((pSVar4->m_details).m_partIndex != 0xffffffff)) {
-      local_1060 = (uchar *)ItemDetails(this,pSVar4);
-      uVar1._0_1_ = pSVar4->m_operation;
-      uVar1._1_1_ = pSVar4->m_itemType;
-      uVar1._2_2_ = *(undefined2 *)&pSVar4->field_0x3a;
+    if ((uVar2._1_1_ == '\0') && ((event->m_details).m_partIndex != 0xffffffff)) {
+      local_1060 = (uchar *)ItemDetails(this,event);
+      uVar1._0_1_ = event->m_operation;
+      uVar1._1_1_ = event->m_itemType;
+      uVar1._2_2_ = *(undefined2 *)&event->field_0x3a;
       local_1068 = "fixup";
       if ((uVar1 & 0x80000) != 0) {
         local_1068 = "copy prev backend frame";
@@ -672,29 +672,29 @@ LAB_14178d68b:
       sprintf(local_1038,"PatchDescriptor: 0x%p minLod: %d reason: %s %s\n");
     }
     else {
-      local_1068 = (uchar *)ItemDetails(this,pSVar4);
+      local_1068 = (uchar *)ItemDetails(this,event);
       sprintf(local_1038,"PatchDescriptor: 0x%p reason: %s %s\n");
     }
     break;
   case 0x1c:
-    local_1068 = (uchar *)ItemDetails(this,pSVar4);
-    pcVar7 = "UpdateImageClamp: 0x%p (lod: %d) %s\n";
+    local_1068 = (uchar *)ItemDetails(this,event);
+    pcVar6 = "UpdateImageClamp: 0x%p (lod: %d) %s\n";
     goto LAB_14178dff6;
   case 0x1d:
-    local_1068 = (uchar *)ItemDetails(this,pSVar4);
-    pcVar7 = "AliasedImage: 0x%p (mipOffset: %d) %s\n";
+    local_1068 = (uchar *)ItemDetails(this,event);
+    pcVar6 = "AliasedImage: 0x%p (mipOffset: %d) %s\n";
     goto LAB_14178dff6;
   case 0x1e:
-    local_1068 = (uchar *)ItemDetails(this,pSVar4);
-    pcVar7 = "Load: 0x%p (part: %u) %s\n";
+    local_1068 = (uchar *)ItemDetails(this,event);
+    pcVar6 = "Load: 0x%p (part: %u) %s\n";
     goto LAB_14178dff6;
   case 0x1f:
-    local_1068 = (uchar *)ItemDetails(this,pSVar4);
-    pcVar7 = "Unload: 0x%p (part: %u) %s\n";
+    local_1068 = (uchar *)ItemDetails(this,event);
+    pcVar6 = "Unload: 0x%p (part: %u) %s\n";
     goto LAB_14178dff6;
   case 0x20:
-    local_1060 = (uchar *)ItemDetails(this,pSVar4);
-    switch((pSVar4->m_details)._s_8.m_commandType) {
+    local_1060 = (uchar *)ItemDetails(this,event);
+    switch((event->m_details)._s_8.m_commandType) {
     case MAP:
       break;
     case UNMAP:
@@ -711,49 +711,49 @@ LAB_14178d68b:
       break;
     case UNLOAD_GENERIC:
     }
-    local_1068 = (uchar *)CONCAT44(local_1068._4_4_,(pSVar4->m_details).m_partIndex);
+    local_1068 = (uchar *)CONCAT44(local_1068._4_4_,(event->m_details).m_partIndex);
     sprintf(local_1038,"QueueCommand: 0x%p (type: %s, part: %u) %s\n");
     break;
   case 0x21:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"FreeHandle: 0x%p %s\n");
     break;
   case 0x22:
-    ItemDetails(this,pSVar4);
+    ItemDetails(this,event);
     sprintf(local_1038,"AbortPrimer: 0x%p %s\n");
     break;
   case 0x23:
-    puStack_1058 = (uchar *)ItemDetails(this,pSVar4);
-    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,pSVar4->m_size);
-    local_1068 = pSVar4->m_address1 + pSVar4->m_size;
+    puStack_1058 = (uchar *)ItemDetails(this,event);
+    local_1060 = (uchar *)CONCAT44(local_1060._4_4_,event->m_size);
+    local_1068 = event->m_address1 + event->m_size;
     sprintf(local_1038,"PrimerIntoAddress: 0x%p (dst: 0x%p .. 0x%p) (size: %u) %s\n");
     break;
   case 0x24:
-    local_1068 = (uchar *)ItemDetails(this,pSVar4);
-    pcVar7 = "PrimerAllocate: 0x%p (part: %u) %s\n";
+    local_1068 = (uchar *)ItemDetails(this,event);
+    pcVar6 = "PrimerAllocate: 0x%p (part: %u) %s\n";
 LAB_14178dff6:
-    sprintf(local_1038,pcVar7);
+    sprintf(local_1038,pcVar6);
   }
   Com_PrintNoFormat(0,local_1038);
-  if (param_1.handle.handle != -1) {
+  if (file.handle.handle != -1) {
     do {
-      uVar10 = uVar9 + 1;
-      lVar3 = uVar9 + 1;
-      uVar9 = uVar10;
+      uVar9 = uVar8 + 1;
+      lVar3 = uVar8 + 1;
+      uVar8 = uVar9;
     } while (local_1038[lVar3] != '\0');
-    uVar6 = this->m_fileCacheUsed;
-    uVar2 = (uint)uVar10;
-    if (((0x10000 < uVar6 + uVar2) && (uVar6 != 0)) && (param_1.handle.handle != -1)) {
-      FS_Write(&this->m_fileCache,(ulonglong)uVar6,param_1);
-      uVar6 = 0;
+    uVar5 = this->m_fileCacheUsed;
+    uVar2 = (uint)uVar9;
+    if (((0x10000 < uVar5 + uVar2) && (uVar5 != 0)) && (file.handle.handle != -1)) {
+      FS_Write(&this->m_fileCache,(ulonglong)uVar5,file);
+      uVar5 = 0;
       this->m_fileCacheUsed = 0;
     }
     if (uVar2 < 0x10001) {
-      memcpy((this->m_fileCache)._Elems + uVar6,local_1038,uVar10 & 0xffffffff);
+      memcpy((this->m_fileCache)._Elems + uVar5,local_1038,uVar9 & 0xffffffff);
       this->m_fileCacheUsed = this->m_fileCacheUsed + uVar2;
     }
     else {
-      FS_Write(local_1038,uVar10 & 0xffffffff,param_1);
+      FS_Write(local_1038,uVar9 & 0xffffffff,file);
     }
   }
   return;
@@ -762,12 +762,12 @@ LAB_14178dff6:
 
 // 14178D370  DefragCommandName  (stream/stream_logger.cpp:995)
 
-char * __thiscall StreamLogger::DefragCommandName(StreamLogger *this,StreamLoggerEvent *param_1)
+char * __thiscall StreamLogger::DefragCommandName(StreamLogger *this,StreamLoggerEvent *event)
 
 {
   StreamDefragStep SVar1;
   
-  SVar1 = (param_1->m_details)._s_4.m_defragStep;
+  SVar1 = (event->m_details)._s_4.m_defragStep;
   if (SVar1 == COPY) {
     return "<copy>";
   }
@@ -785,22 +785,23 @@ char * __thiscall StreamLogger::DefragCommandName(StreamLogger *this,StreamLogge
 
 void __thiscall
 StreamLogger::DumpEvents
-          (StreamLogger *this,fileHandle_t param_1,ObjectOfInterest *param_2,bool param_3)
+          (StreamLogger *this,fileHandle_t file,ObjectOfInterest *objectOfInterest,
+          bool onlyEventsOfInterest)
 
 {
+  uint eventIndex;
+  int eventIndex_00;
   uint uVar1;
-  int iVar2;
-  uint uVar3;
   
-  uVar3 = (uint)this->m_writeCursor % 0x25800;
-  for (uVar1 = uVar3; -1 < (int)uVar1; uVar1 = uVar1 - 1) {
-    DumpEvent(this,param_1,uVar1,param_2,param_3);
+  uVar1 = (uint)this->m_writeCursor % 0x25800;
+  for (eventIndex = uVar1; -1 < (int)eventIndex; eventIndex = eventIndex - 1) {
+    DumpEvent(this,file,eventIndex,objectOfInterest,onlyEventsOfInterest);
   }
-  if ((0x25800 < (uint)this->m_writeCursor) && (iVar2 = 0x257ff, uVar3 < 0x257ff)) {
+  if ((0x25800 < (uint)this->m_writeCursor) && (eventIndex_00 = 0x257ff, uVar1 < 0x257ff)) {
     do {
-      DumpEvent(this,param_1,iVar2,param_2,param_3);
-      iVar2 = iVar2 + -1;
-    } while ((int)uVar3 < iVar2);
+      DumpEvent(this,file,eventIndex_00,objectOfInterest,onlyEventsOfInterest);
+      eventIndex_00 = eventIndex_00 + -1;
+    } while ((int)uVar1 < eventIndex_00);
   }
   return;
 }
@@ -808,32 +809,32 @@ StreamLogger::DumpEvents
 
 // 141791500  Write  (stream/stream_logger.cpp:1028)
 
-void __thiscall StreamLogger::Write(StreamLogger *this,char *param_1,fileHandle_t param_2)
+void __thiscall StreamLogger::Write(StreamLogger *this,char *text,fileHandle_t file)
 
 {
   uint uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  Com_PrintNoFormat(0,param_1);
-  if (param_2.handle.handle != -1) {
+  Com_PrintNoFormat(0,text);
+  if (file.handle.handle != -1) {
     uVar3 = 0xffffffffffffffff;
     do {
       uVar3 = uVar3 + 1;
-    } while (param_1[uVar3] != '\0');
+    } while (text[uVar3] != '\0');
     uVar2 = this->m_fileCacheUsed;
     uVar1 = (uint)uVar3;
     if ((0x10000 < uVar2 + uVar1) && (uVar2 != 0)) {
-      FS_Write(&this->m_fileCache,(ulonglong)uVar2,param_2);
+      FS_Write(&this->m_fileCache,(ulonglong)uVar2,file);
       uVar2 = 0;
       this->m_fileCacheUsed = 0;
     }
     if (uVar1 < 0x10001) {
-      memcpy((this->m_fileCache)._Elems + uVar2,param_1,uVar3 & 0xffffffff);
+      memcpy((this->m_fileCache)._Elems + uVar2,text,uVar3 & 0xffffffff);
       this->m_fileCacheUsed = this->m_fileCacheUsed + uVar1;
     }
     else {
-      FS_Write(param_1,uVar3 & 0xffffffff,param_2);
+      FS_Write(text,uVar3 & 0xffffffff,file);
     }
   }
   return;
@@ -869,8 +870,7 @@ void __cdecl _dynamic_initializer_for__s_streamLogger__(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl
-Stream_Logger_OnNewHandle(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+void __cdecl Stream_Logger_OnNewHandle(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -879,7 +879,7 @@ Stream_Logger_OnNewHandle(char *param_1,GfxBackEndData *param_2,Stream_Logger_It
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_NewHandle,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_NewHandle,data,item,caller);
   }
   else {
     LOCK();
@@ -923,8 +923,8 @@ Stream_Logger_OnNewHandle(char *param_1,GfxBackEndData *param_2,Stream_Logger_It
 
 void __cdecl
 Stream_Logger_OnMemcpy
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uint param_4,
-          uchar *param_5,uchar *param_6,uint param_7)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uint partIndex,uchar *src,
+          uchar *dst,uint size)
 
 {
   uchar *puVar1;
@@ -934,11 +934,11 @@ Stream_Logger_OnMemcpy
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_Memcpy,param_2,param_3,param_1);
-    pSVar2->m_address1 = param_5;
-    pSVar2->m_address2 = param_6;
-    pSVar2->m_size = param_7;
-    (pSVar2->m_details).m_partIndex = param_4;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_Memcpy,data,item,caller);
+    pSVar2->m_address1 = src;
+    pSVar2->m_address2 = dst;
+    pSVar2->m_size = size;
+    (pSVar2->m_details).m_partIndex = partIndex;
   }
   else {
     LOCK();
@@ -982,8 +982,7 @@ Stream_Logger_OnMemcpy
 
 void __cdecl
 Stream_Logger_OnAddressAssigned
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint size)
 
 {
   uchar *puVar1;
@@ -993,10 +992,10 @@ Stream_Logger_OnAddressAssigned
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_AddressAssigned,param_2,param_3,param_1);
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_size = param_5;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_AddressAssigned,data,item,caller)
+    ;
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = size;
   }
   else {
     LOCK();
@@ -1040,8 +1039,8 @@ Stream_Logger_OnAddressAssigned
 
 void __cdecl
 Stream_Logger_OnMemoryMapped
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uint param_4,
-          uchar *param_5,uchar *param_6)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uint partIndex,uchar *start,
+          uchar *end)
 
 {
   uchar *puVar1;
@@ -1052,11 +1051,10 @@ Stream_Logger_OnMemoryMapped
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar3 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_MemoryMapped,param_2,param_3,param_1);
-    (pSVar3->m_details).m_partIndex = param_4;
-    pSVar3->m_address1 = param_5;
-    uVar2 = truncate_cast<unsigned_int,__int64>((longlong)param_6 - (longlong)param_5);
+    pSVar3 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_MemoryMapped,data,item,caller);
+    (pSVar3->m_details).m_partIndex = partIndex;
+    pSVar3->m_address1 = start;
+    uVar2 = truncate_cast<unsigned_int,__int64>((longlong)end - (longlong)start);
     pSVar3->m_size = uVar2;
   }
   else {
@@ -1101,8 +1099,8 @@ Stream_Logger_OnMemoryMapped
 
 void __cdecl
 Stream_Logger_OnMemoryUnmapped
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uint param_4,
-          uchar *param_5,uchar *param_6)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uint partIndex,uchar *start,
+          uchar *end)
 
 {
   uchar *puVar1;
@@ -1113,11 +1111,10 @@ Stream_Logger_OnMemoryUnmapped
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar3 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_MemoryUnmapped,param_2,param_3,param_1);
-    (pSVar3->m_details).m_partIndex = param_4;
-    pSVar3->m_address1 = param_5;
-    uVar2 = truncate_cast<unsigned_int,__int64>((longlong)param_6 - (longlong)param_5);
+    pSVar3 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_MemoryUnmapped,data,item,caller);
+    (pSVar3->m_details).m_partIndex = partIndex;
+    pSVar3->m_address1 = start;
+    uVar2 = truncate_cast<unsigned_int,__int64>((longlong)end - (longlong)start);
     pSVar3->m_size = uVar2;
   }
   else {
@@ -1161,7 +1158,7 @@ Stream_Logger_OnMemoryUnmapped
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnCopyFinishedFenceCheck(char *param_1,GfxBackEndData *param_2,ulong64 param_3)
+Stream_Logger_OnCopyFinishedFenceCheck(char *caller,GfxBackEndData *data,ulong64 fenceDoneValue)
 
 {
   uchar *puVar1;
@@ -1175,9 +1172,9 @@ Stream_Logger_OnCopyFinishedFenceCheck(char *param_1,GfxBackEndData *param_2,ulo
     local_28.m_itemAddress = (void *)CONCAT71(local_28.m_itemAddress._1_7_,3);
     local_18._8_8_ = local_28.m_itemAddress;
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_CopyFinishedFenceCheck,param_2,
-                        (Stream_Logger_Item *)local_18,param_1);
-    (pSVar2->m_details).m_fenceDoneValue = param_3;
+                       (&s_streamLogger,StreamLogger_CopyFinishedFenceCheck,data,
+                        (Stream_Logger_Item *)local_18,caller);
+    (pSVar2->m_details).m_fenceDoneValue = fenceDoneValue;
   }
   else {
     LOCK();
@@ -1220,7 +1217,7 @@ Stream_Logger_OnCopyFinishedFenceCheck(char *param_1,GfxBackEndData *param_2,ulo
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnInsertCopyFinishedFence(char *param_1,GfxBackEndData *param_2,ulong64 param_3)
+Stream_Logger_OnInsertCopyFinishedFence(char *caller,GfxBackEndData *data,ulong64 fenceDoneValue)
 
 {
   uchar *puVar1;
@@ -1234,9 +1231,9 @@ Stream_Logger_OnInsertCopyFinishedFence(char *param_1,GfxBackEndData *param_2,ul
     local_28.m_itemAddress = (void *)CONCAT71(local_28.m_itemAddress._1_7_,3);
     local_18._8_8_ = local_28.m_itemAddress;
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_InsertCopyFinishedFence,param_2,
-                        (Stream_Logger_Item *)local_18,param_1);
-    (pSVar2->m_details).m_fenceDoneValue = param_3;
+                       (&s_streamLogger,StreamLogger_InsertCopyFinishedFence,data,
+                        (Stream_Logger_Item *)local_18,caller);
+    (pSVar2->m_details).m_fenceDoneValue = fenceDoneValue;
   }
   else {
     LOCK();
@@ -1280,8 +1277,8 @@ Stream_Logger_OnInsertCopyFinishedFence(char *param_1,GfxBackEndData *param_2,ul
 
 void __cdecl
 Stream_Logger_OnRemapFixedNode
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uchar *param_5,uint param_6)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *oldAddress,
+          uchar *newAddress,uint size)
 
 {
   uchar *puVar1;
@@ -1291,11 +1288,10 @@ Stream_Logger_OnRemapFixedNode
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_RemapFixedNode,param_2,param_3,param_1);
-    pSVar2->m_address2 = param_5;
-    pSVar2->m_size = param_6;
-    pSVar2->m_address1 = param_4;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_RemapFixedNode,data,item,caller);
+    pSVar2->m_address2 = newAddress;
+    pSVar2->m_size = size;
+    pSVar2->m_address1 = oldAddress;
   }
   else {
     LOCK();
@@ -1337,8 +1333,7 @@ Stream_Logger_OnRemapFixedNode
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl
-Stream_Logger_OnDefragLock(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+void __cdecl Stream_Logger_OnDefragLock(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -1347,7 +1342,7 @@ Stream_Logger_OnDefragLock(char *param_1,GfxBackEndData *param_2,Stream_Logger_I
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_DefragLock,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_DefragLock,data,item,caller);
   }
   else {
     LOCK();
@@ -1390,7 +1385,7 @@ Stream_Logger_OnDefragLock(char *param_1,GfxBackEndData *param_2,Stream_Logger_I
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnDefragUnlock(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+Stream_Logger_OnDefragUnlock(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -1399,7 +1394,7 @@ Stream_Logger_OnDefragUnlock(char *param_1,GfxBackEndData *param_2,Stream_Logger
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_DefragUnlock,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_DefragUnlock,data,item,caller);
   }
   else {
     LOCK();
@@ -1443,7 +1438,7 @@ Stream_Logger_OnDefragUnlock(char *param_1,GfxBackEndData *param_2,Stream_Logger
 
 void __cdecl
 Stream_Logger_OnDefragUnmapAsync
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address)
 
 {
   uchar *puVar1;
@@ -1454,8 +1449,8 @@ Stream_Logger_OnDefragUnmapAsync
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_DefragUnmapAsync,param_2,param_3,param_1);
-    pSVar2->m_address1 = param_4;
+                       (&s_streamLogger,StreamLogger_DefragUnmapAsync,data,item,caller);
+    pSVar2->m_address1 = address;
   }
   else {
     LOCK();
@@ -1499,8 +1494,8 @@ Stream_Logger_OnDefragUnmapAsync
 
 void __cdecl
 Stream_Logger_OnInsertDefragCommand
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,
-          StreamDefragStep param_4,uchar *param_5,uint param_6)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,StreamDefragStep defragStep,
+          uchar *address,uint size)
 
 {
   uchar *puVar1;
@@ -1511,10 +1506,10 @@ Stream_Logger_OnInsertDefragCommand
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_InsertDefragCommand,param_2,param_3,param_1);
-    pSVar2->m_address1 = param_5;
-    pSVar2->m_size = param_6;
-    (pSVar2->m_details)._s_4.m_defragStep = param_4;
+                       (&s_streamLogger,StreamLogger_InsertDefragCommand,data,item,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = size;
+    (pSVar2->m_details)._s_4.m_defragStep = defragStep;
   }
   else {
     LOCK();
@@ -1556,7 +1551,7 @@ Stream_Logger_OnInsertDefragCommand
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_Logger_OnDefragFrame(char *param_1,GfxBackEndData *param_2,bool param_3)
+void __cdecl Stream_Logger_OnDefragFrame(char *caller,GfxBackEndData *data,bool frameOpen)
 
 {
   uchar *puVar1;
@@ -1570,9 +1565,9 @@ void __cdecl Stream_Logger_OnDefragFrame(char *param_1,GfxBackEndData *param_2,b
     local_28.m_itemAddress = (void *)CONCAT71(local_28.m_itemAddress._1_7_,3);
     local_18._8_8_ = local_28.m_itemAddress;
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_DefragFrame,param_2,
-                        (Stream_Logger_Item *)local_18,param_1);
-    (pSVar2->m_details).m_defragFrameOpen = param_3;
+                       (&s_streamLogger,StreamLogger_DefragFrame,data,(Stream_Logger_Item *)local_18
+                        ,caller);
+    (pSVar2->m_details).m_defragFrameOpen = frameOpen;
   }
   else {
     LOCK();
@@ -1614,7 +1609,7 @@ void __cdecl Stream_Logger_OnDefragFrame(char *param_1,GfxBackEndData *param_2,b
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_Logger_OnDefragOp(char *param_1,GfxBackEndData *param_2)
+void __cdecl Stream_Logger_OnDefragOp(char *caller,GfxBackEndData *data)
 
 {
   uchar *puVar1;
@@ -1627,8 +1622,7 @@ void __cdecl Stream_Logger_OnDefragOp(char *param_1,GfxBackEndData *param_2)
     local_28.m_itemAddress = (void *)CONCAT71(local_28.m_itemAddress._1_7_,3);
     local_18._8_8_ = local_28.m_itemAddress;
     StreamLogger::AllocEvent
-              (&s_streamLogger,StreamLogger_DefragOp,param_2,(Stream_Logger_Item *)local_18,param_1)
-    ;
+              (&s_streamLogger,StreamLogger_DefragOp,data,(Stream_Logger_Item *)local_18,caller);
   }
   else {
     LOCK();
@@ -1672,8 +1666,8 @@ void __cdecl Stream_Logger_OnDefragOp(char *param_1,GfxBackEndData *param_2)
 
 void __cdecl
 Stream_Logger_OnFreeHandleRemoveDefragStep
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,
-          StreamDefragStep param_4,uchar *param_5,uint param_6,uint param_7)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,StreamDefragStep defragStep,
+          uchar *address,uint size,uint unmappedPageCount)
 
 {
   uchar *puVar1;
@@ -1684,12 +1678,11 @@ Stream_Logger_OnFreeHandleRemoveDefragStep
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_FreeHandleRemoveDefragStep,param_2,param_3,
-                        param_1);
-    pSVar2->m_address1 = param_5;
-    pSVar2->m_size = param_6;
-    (pSVar2->m_details).m_partIndex = param_7;
-    (pSVar2->m_details)._s_4.m_defragStep = param_4;
+                       (&s_streamLogger,StreamLogger_FreeHandleRemoveDefragStep,data,item,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = size;
+    (pSVar2->m_details).m_partIndex = unmappedPageCount;
+    (pSVar2->m_details)._s_4.m_defragStep = defragStep;
   }
   else {
     LOCK();
@@ -1732,7 +1725,7 @@ Stream_Logger_OnFreeHandleRemoveDefragStep
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnNodeHarvested(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+Stream_Logger_OnNodeHarvested(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -1741,7 +1734,7 @@ Stream_Logger_OnNodeHarvested(char *param_1,GfxBackEndData *param_2,Stream_Logge
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_NodeHarvested,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_NodeHarvested,data,item,caller);
   }
   else {
     LOCK();
@@ -1785,8 +1778,8 @@ Stream_Logger_OnNodeHarvested(char *param_1,GfxBackEndData *param_2,Stream_Logge
 
 void __cdecl
 Stream_Logger_OnVAddrOffsetWriteChanged
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uchar *param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *oldAddress,
+          uchar *newAddress)
 
 {
   uchar *puVar1;
@@ -1797,10 +1790,9 @@ Stream_Logger_OnVAddrOffsetWriteChanged
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_VAddrOffsetWriteChanged,param_2,param_3,param_1
-                       );
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_address2 = param_5;
+                       (&s_streamLogger,StreamLogger_VAddrOffsetWriteChanged,data,item,caller);
+    pSVar2->m_address1 = oldAddress;
+    pSVar2->m_address2 = newAddress;
   }
   else {
     LOCK();
@@ -1844,8 +1836,8 @@ Stream_Logger_OnVAddrOffsetWriteChanged
 
 void __cdecl
 Stream_Logger_OnVAddrOffsetReadChanged
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uchar *param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *oldAddress,
+          uchar *newAddress)
 
 {
   uchar *puVar1;
@@ -1856,10 +1848,9 @@ Stream_Logger_OnVAddrOffsetReadChanged
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_VAddrOffsetReadChanged,param_2,param_3,param_1)
-    ;
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_address2 = param_5;
+                       (&s_streamLogger,StreamLogger_VAddrOffsetReadChanged,data,item,caller);
+    pSVar2->m_address1 = oldAddress;
+    pSVar2->m_address2 = newAddress;
   }
   else {
     LOCK();
@@ -1903,8 +1894,7 @@ Stream_Logger_OnVAddrOffsetReadChanged
 
 void __cdecl
 Stream_Logger_OnVAddrOffsetWriteLocked
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint partBits)
 
 {
   uchar *puVar1;
@@ -1915,10 +1905,9 @@ Stream_Logger_OnVAddrOffsetWriteLocked
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_VAddrOffsetWriteLocked,param_2,param_3,param_1)
-    ;
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_size = param_5;
+                       (&s_streamLogger,StreamLogger_VAddrOffsetWriteLocked,data,item,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = partBits;
   }
   else {
     LOCK();
@@ -1962,8 +1951,7 @@ Stream_Logger_OnVAddrOffsetWriteLocked
 
 void __cdecl
 Stream_Logger_OnVAddrOffsetWriteUnlocked
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint partBits)
 
 {
   uchar *puVar1;
@@ -1974,10 +1962,9 @@ Stream_Logger_OnVAddrOffsetWriteUnlocked
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_VAddrOffsetWriteUnlocked,param_2,param_3,
-                        param_1);
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_size = param_5;
+                       (&s_streamLogger,StreamLogger_VAddrOffsetWriteUnlocked,data,item,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = partBits;
   }
   else {
     LOCK();
@@ -2020,8 +2007,7 @@ Stream_Logger_OnVAddrOffsetWriteUnlocked
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnVirtualAddressReleased
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+Stream_Logger_OnVirtualAddressReleased(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -2030,8 +2016,7 @@ Stream_Logger_OnVirtualAddressReleased
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent
-              (&s_streamLogger,StreamLogger_VirtualAddressReleased,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_VirtualAddressReleased,data,item,caller);
   }
   else {
     LOCK();
@@ -2075,8 +2060,7 @@ Stream_Logger_OnVirtualAddressReleased
 
 void __cdecl
 Stream_Logger_OnVirtualAddressReserved
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint size)
 
 {
   uchar *puVar1;
@@ -2087,10 +2071,9 @@ Stream_Logger_OnVirtualAddressReserved
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_VirtualAddressReserved,param_2,param_3,param_1)
-    ;
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_size = param_5;
+                       (&s_streamLogger,StreamLogger_VirtualAddressReserved,data,item,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = size;
   }
   else {
     LOCK();
@@ -2132,8 +2115,7 @@ Stream_Logger_OnVirtualAddressReserved
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl
-Stream_Logger_OnPrimerLock(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+void __cdecl Stream_Logger_OnPrimerLock(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -2142,7 +2124,7 @@ Stream_Logger_OnPrimerLock(char *param_1,GfxBackEndData *param_2,Stream_Logger_I
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_PrimerLock,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_PrimerLock,data,item,caller);
   }
   else {
     LOCK();
@@ -2185,7 +2167,7 @@ Stream_Logger_OnPrimerLock(char *param_1,GfxBackEndData *param_2,Stream_Logger_I
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnPrimerUnlock(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+Stream_Logger_OnPrimerUnlock(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -2194,7 +2176,7 @@ Stream_Logger_OnPrimerUnlock(char *param_1,GfxBackEndData *param_2,Stream_Logger
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_PrimerUnlock,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_PrimerUnlock,data,item,caller);
   }
   else {
     LOCK();
@@ -2238,8 +2220,7 @@ Stream_Logger_OnPrimerUnlock(char *param_1,GfxBackEndData *param_2,Stream_Logger
 
 void __cdecl
 Stream_Logger_OnStreamAssetLoaded
-          (char *param_1,GfxBackEndData *param_2,uchar *param_3,int param_4,FileStreamStatus param_5
-          )
+          (char *caller,GfxBackEndData *data,uchar *address,int bytes,FileStreamStatus result)
 
 {
   uchar *puVar1;
@@ -2253,11 +2234,11 @@ Stream_Logger_OnStreamAssetLoaded
     local_28.m_itemAddress = (void *)CONCAT71(local_28.m_itemAddress._1_7_,3);
     local_18._8_8_ = local_28.m_itemAddress;
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_StreamAssetLoaded,param_2,
-                        (Stream_Logger_Item *)local_18,param_1);
-    pSVar2->m_address1 = param_3;
-    pSVar2->m_size = param_4;
-    (pSVar2->m_details).m_fileStreamStatus = param_5;
+                       (&s_streamLogger,StreamLogger_StreamAssetLoaded,data,
+                        (Stream_Logger_Item *)local_18,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = bytes;
+    (pSVar2->m_details).m_fileStreamStatus = result;
   }
   else {
     LOCK();
@@ -2301,8 +2282,8 @@ Stream_Logger_OnStreamAssetLoaded
 
 void __cdecl
 Stream_Logger_OnDecompressBegin
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5,StreamDecompressSrc *param_6)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint size,
+          StreamDecompressSrc *decompressSrc)
 
 {
   uchar *puVar1;
@@ -2312,11 +2293,11 @@ Stream_Logger_OnDecompressBegin
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_DecompressBegin,param_2,param_3,param_1);
-    pSVar2->m_size = param_5;
-    pSVar2->m_address1 = param_4;
-    (pSVar2->m_details).m_decompressSrc = *param_6;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_DecompressBegin,data,item,caller)
+    ;
+    pSVar2->m_size = size;
+    pSVar2->m_address1 = address;
+    (pSVar2->m_details).m_decompressSrc = *decompressSrc;
   }
   else {
     LOCK();
@@ -2360,8 +2341,8 @@ Stream_Logger_OnDecompressBegin
 
 void __cdecl
 Stream_Logger_OnDecompressEnd
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5,StreamDecompressSrc *param_6)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint size,
+          StreamDecompressSrc *decompressSrc)
 
 {
   uchar *puVar1;
@@ -2371,11 +2352,10 @@ Stream_Logger_OnDecompressEnd
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_DecompressEnd,param_2,param_3,param_1);
-    pSVar2->m_size = param_5;
-    pSVar2->m_address1 = param_4;
-    (pSVar2->m_details).m_decompressSrc = *param_6;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_DecompressEnd,data,item,caller);
+    pSVar2->m_size = size;
+    pSVar2->m_address1 = address;
+    (pSVar2->m_details).m_decompressSrc = *decompressSrc;
   }
   else {
     LOCK();
@@ -2419,8 +2399,8 @@ Stream_Logger_OnDecompressEnd
 
 void __cdecl
 Stream_Logger_OnPatchDescriptor
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,bool param_4,
-          int param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,bool copyFromPrevBackendFrame,
+          int minLod)
 
 {
   uint uVar1;
@@ -2432,8 +2412,8 @@ Stream_Logger_OnPatchDescriptor
   
   puVar3 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar4 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_PatchDescriptor,param_2,param_3,param_1);
+    pSVar4 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_PatchDescriptor,data,item,caller)
+    ;
     uVar1._0_1_ = pSVar4->m_operation;
     uVar1._1_1_ = pSVar4->m_itemType;
     uVar1._2_2_ = *(undefined2 *)&pSVar4->field_0x3a;
@@ -2444,11 +2424,11 @@ Stream_Logger_OnPatchDescriptor
     uVar2._0_1_ = pSVar4->m_operation;
     uVar2._1_1_ = pSVar4->m_itemType;
     uVar2._2_2_ = *(undefined2 *)&pSVar4->field_0x3a;
-    uVar2 = uVar2 | (uint)param_4 << 0x13;
+    uVar2 = uVar2 | (uint)copyFromPrevBackendFrame << 0x13;
     pSVar4->m_operation = (char)uVar2;
     pSVar4->m_itemType = (char)(uVar2 >> 8);
     *(short *)&pSVar4->field_0x3a = (short)(uVar2 >> 0x10);
-    (pSVar4->m_details).m_minLod = param_5;
+    (pSVar4->m_details).m_minLod = minLod;
   }
   else {
     LOCK();
@@ -2491,8 +2471,7 @@ Stream_Logger_OnPatchDescriptor
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnUpdateImageClamp
-          (char *param_1,GfxBackEndData *param_2,GfxImage *param_3,uint param_4)
+Stream_Logger_OnUpdateImageClamp(char *caller,GfxBackEndData *data,GfxImage *image,uint levelCount)
 
 {
   uchar *puVar1;
@@ -2506,12 +2485,12 @@ Stream_Logger_OnUpdateImageClamp
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     local_28.m_itemAddress = (void *)((ulonglong)local_28.m_itemAddress & 0xffffffffffffff00);
     pvStack_10 = local_28.m_itemAddress;
-    local_28.m_address = (uchar *)param_3;
-    local_18.m_image = param_3;
+    local_28.m_address = (uchar *)image;
+    local_18.m_image = image;
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_UpdateImageClamp,param_2,
-                        (Stream_Logger_Item *)&local_18,param_1);
-    (pSVar2->m_details).m_partIndex = param_4;
+                       (&s_streamLogger,StreamLogger_UpdateImageClamp,data,
+                        (Stream_Logger_Item *)&local_18,caller);
+    (pSVar2->m_details).m_partIndex = levelCount;
   }
   else {
     LOCK();
@@ -2554,7 +2533,7 @@ Stream_Logger_OnUpdateImageClamp
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnAliasedImage(char *param_1,GfxBackEndData *param_2,GfxImage *param_3,uint param_4)
+Stream_Logger_OnAliasedImage(char *caller,GfxBackEndData *data,GfxImage *image,uint mipOffset)
 
 {
   uchar *puVar1;
@@ -2568,12 +2547,12 @@ Stream_Logger_OnAliasedImage(char *param_1,GfxBackEndData *param_2,GfxImage *par
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     local_28.m_itemAddress = (void *)((ulonglong)local_28.m_itemAddress & 0xffffffffffffff00);
     pvStack_10 = local_28.m_itemAddress;
-    local_28.m_address = (uchar *)param_3;
-    local_18.m_image = param_3;
+    local_28.m_address = (uchar *)image;
+    local_18.m_image = image;
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_AliasedImage,param_2,
-                        (Stream_Logger_Item *)&local_18,param_1);
-    (pSVar2->m_details).m_partIndex = param_4;
+                       (&s_streamLogger,StreamLogger_AliasedImage,data,
+                        (Stream_Logger_Item *)&local_18,caller);
+    (pSVar2->m_details).m_partIndex = mipOffset;
   }
   else {
     LOCK();
@@ -2616,7 +2595,7 @@ Stream_Logger_OnAliasedImage(char *param_1,GfxBackEndData *param_2,GfxImage *par
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnLoad(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uint param_4)
+Stream_Logger_OnLoad(char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uint part)
 
 {
   uchar *puVar1;
@@ -2626,8 +2605,8 @@ Stream_Logger_OnLoad(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *p
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_Load,param_2,param_3,param_1);
-    (pSVar2->m_details).m_partIndex = param_4;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_Load,data,item,caller);
+    (pSVar2->m_details).m_partIndex = part;
   }
   else {
     LOCK();
@@ -2670,8 +2649,7 @@ Stream_Logger_OnLoad(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *p
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnUnload
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uint param_4)
+Stream_Logger_OnUnload(char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uint part)
 
 {
   uchar *puVar1;
@@ -2681,8 +2659,8 @@ Stream_Logger_OnUnload
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_Unload,param_2,param_3,param_1);
-    (pSVar2->m_details).m_partIndex = param_4;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_Unload,data,item,caller);
+    (pSVar2->m_details).m_partIndex = part;
   }
   else {
     LOCK();
@@ -2726,8 +2704,8 @@ Stream_Logger_OnUnload
 
 void __cdecl
 Stream_Logger_OnQueueCommand
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,
-          StreamBackendQueueCommandType param_4,uint param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,
+          StreamBackendQueueCommandType commandType,uint part)
 
 {
   uchar *puVar1;
@@ -2737,10 +2715,9 @@ Stream_Logger_OnQueueCommand
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_QueueCommand,param_2,param_3,param_1);
-    (pSVar2->m_details)._s_8.m_commandType = param_4;
-    (pSVar2->m_details).m_partIndex = param_5;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_QueueCommand,data,item,caller);
+    (pSVar2->m_details)._s_8.m_commandType = commandType;
+    (pSVar2->m_details).m_partIndex = part;
   }
   else {
     LOCK();
@@ -2782,8 +2759,7 @@ Stream_Logger_OnQueueCommand
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl
-Stream_Logger_OnFreeHandle(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+void __cdecl Stream_Logger_OnFreeHandle(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -2792,7 +2768,7 @@ Stream_Logger_OnFreeHandle(char *param_1,GfxBackEndData *param_2,Stream_Logger_I
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_FreeHandle,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_FreeHandle,data,item,caller);
   }
   else {
     LOCK();
@@ -2834,8 +2810,7 @@ Stream_Logger_OnFreeHandle(char *param_1,GfxBackEndData *param_2,Stream_Logger_I
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl
-Stream_Logger_OnAbortPrimer(char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3)
+void __cdecl Stream_Logger_OnAbortPrimer(char *caller,GfxBackEndData *data,Stream_Logger_Item *item)
 
 {
   uchar *puVar1;
@@ -2844,7 +2819,7 @@ Stream_Logger_OnAbortPrimer(char *param_1,GfxBackEndData *param_2,Stream_Logger_
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_AbortPrimer,param_2,param_3,param_1);
+    StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_AbortPrimer,data,item,caller);
   }
   else {
     LOCK();
@@ -2888,8 +2863,7 @@ Stream_Logger_OnAbortPrimer(char *param_1,GfxBackEndData *param_2,Stream_Logger_
 
 void __cdecl
 Stream_Logger_OnPrimerIntoAddress
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uchar *param_4,
-          uint param_5)
+          (char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uchar *address,uint size)
 
 {
   uchar *puVar1;
@@ -2900,9 +2874,9 @@ Stream_Logger_OnPrimerIntoAddress
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
     pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_PrimerIntoAddress,param_2,param_3,param_1);
-    pSVar2->m_address1 = param_4;
-    pSVar2->m_size = param_5;
+                       (&s_streamLogger,StreamLogger_PrimerIntoAddress,data,item,caller);
+    pSVar2->m_address1 = address;
+    pSVar2->m_size = size;
   }
   else {
     LOCK();
@@ -2945,8 +2919,7 @@ Stream_Logger_OnPrimerIntoAddress
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Stream_Logger_OnPrimerAllocate
-          (char *param_1,GfxBackEndData *param_2,Stream_Logger_Item *param_3,uint param_4)
+Stream_Logger_OnPrimerAllocate(char *caller,GfxBackEndData *data,Stream_Logger_Item *item,uint part)
 
 {
   uchar *puVar1;
@@ -2956,9 +2929,8 @@ Stream_Logger_OnPrimerAllocate
   
   puVar1 = s_streamLogger.m_gpuPageFaultAddress;
   if (s_streamLogger.m_gpuPageFaultAddress == (uchar *)0x0) {
-    pSVar2 = StreamLogger::AllocEvent
-                       (&s_streamLogger,StreamLogger_PrimerAllocate,param_2,param_3,param_1);
-    (pSVar2->m_details).m_partIndex = param_4;
+    pSVar2 = StreamLogger::AllocEvent(&s_streamLogger,StreamLogger_PrimerAllocate,data,item,caller);
+    (pSVar2->m_details).m_partIndex = part;
   }
   else {
     LOCK();
@@ -2982,12 +2954,12 @@ Stream_Logger_OnPrimerAllocate
 
 // 14178ECB0  Stream_Logger_GetLastItemThatUsedAddress  (stream/stream_logger.cpp:1268)
 
-void * __cdecl Stream_Logger_GetLastItemThatUsedAddress(uchar *param_1)
+void * __cdecl Stream_Logger_GetLastItemThatUsedAddress(uchar *address)
 
 {
   void *pvVar1;
   
-  pvVar1 = StreamLogger::GetLastItemThatUsedAddress(&s_streamLogger,param_1);
+  pvVar1 = StreamLogger::GetLastItemThatUsedAddress(&s_streamLogger,address);
   return pvVar1;
 }
 
@@ -2998,7 +2970,7 @@ void * __cdecl Stream_Logger_GetLastItemThatUsedAddress(uchar *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014178ec11) */
 /* WARNING: Removing unreachable block (ram,0x00014178eba1) */
 
-bool __cdecl Stream_Logger_Dump(uchar *param_1)
+bool __cdecl Stream_Logger_Dump(uchar *addressOfInterest)
 
 {
   bool bVar1;
@@ -3011,8 +2983,9 @@ bool __cdecl Stream_Logger_Dump(uchar *param_1)
   }
   UNLOCK();
   if (bVar1) {
-    local_18.m_itemAddress = StreamLogger::GetLastItemThatUsedAddress(&s_streamLogger,param_1);
-    local_18.m_address = param_1;
+    local_18.m_itemAddress =
+         StreamLogger::GetLastItemThatUsedAddress(&s_streamLogger,addressOfInterest);
+    local_18.m_address = addressOfInterest;
     StreamLogger::Dump(&s_streamLogger,&local_18);
     LOCK();
     s_StreamLoggerDumplock = 0;
@@ -3032,7 +3005,7 @@ bool __cdecl Stream_Logger_Dump(uchar *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-bool __cdecl Stream_Logger_Dump(Stream_Logger_Item *param_1)
+bool __cdecl Stream_Logger_Dump(Stream_Logger_Item *item)
 
 {
   bool bVar1;
@@ -3045,7 +3018,7 @@ bool __cdecl Stream_Logger_Dump(Stream_Logger_Item *param_1)
   }
   UNLOCK();
   if (bVar1) {
-    local_18.m_itemAddress = *(void **)&param_1->field0_0x0;
+    local_18.m_itemAddress = *(void **)&item->field0_0x0;
     local_18.m_address = (uchar *)0x0;
     StreamLogger::Dump(&s_streamLogger,&local_18);
     LOCK();
@@ -3060,10 +3033,10 @@ bool __cdecl Stream_Logger_Dump(Stream_Logger_Item *param_1)
 // 141791460  Stream_Logger_ReportCrash  (stream/stream_logger.cpp:1296)
 // global s_streamLogger 147f1b248 HighGlobal uchar * (8)
 
-void __cdecl Stream_Logger_ReportCrash(uchar *param_1)
+void __cdecl Stream_Logger_ReportCrash(uchar *gpuPageFaultAddress)
 
 {
-  s_streamLogger.m_gpuPageFaultAddress = param_1;
+  s_streamLogger.m_gpuPageFaultAddress = gpuPageFaultAddress;
   return;
 }
 

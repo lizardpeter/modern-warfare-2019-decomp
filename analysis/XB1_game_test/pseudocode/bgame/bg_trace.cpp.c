@@ -87,45 +87,43 @@ int __thiscall BgPlayerTraceInfo::GetRideMoverEntityIndex(BgPlayerTraceInfo *thi
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall BgTrace::BuildTraceQuat(BgTrace *this,vec4_t *param_1)
+void __thiscall BgTrace::BuildTraceQuat(BgTrace *this,vec4_t *outQuat)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  BgTraceMoverInfo *pBVar3;
+  playerState_s *ps;
+  int iVar1;
+  BgTraceMoverInfo *pBVar2;
   undefined1 auStack_68 [32];
   WorldUpReferenceFrame local_48;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
-  ppVar1 = this->m_playerInfo->m_ps;
-  if ((ppVar1 != (playerState_s *)0x0) &&
-     ((*(uint *)((longlong)&this->_padding_ + 4) >> 1 & 1) == 0)) {
-    pBVar3 = BgPlayerTraceInfo::GetRideMoverEntityInfo(this->m_playerInfo);
-    iVar2 = WorldUpReferenceFrame::HasValidWorldUpInPs(ppVar1);
-    if (iVar2 != 0) {
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,ppVar1,this->m_playerInfo->m_bgHandler)
-      ;
-      param_1->v[0] = 0.0;
-      param_1->v[1] = 0.0;
-      param_1->v[2] = 0.0;
-      param_1->v[3] = 1.0;
-      WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_48,param_1);
+  ps = this->m_playerInfo->m_ps;
+  if ((ps != (playerState_s *)0x0) && ((*(uint *)((longlong)&this->_padding_ + 4) >> 1 & 1) == 0)) {
+    pBVar2 = BgPlayerTraceInfo::GetRideMoverEntityInfo(this->m_playerInfo);
+    iVar1 = WorldUpReferenceFrame::HasValidWorldUpInPs(ps);
+    if (iVar1 != 0) {
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,ps,this->m_playerInfo->m_bgHandler);
+      outQuat->v[0] = 0.0;
+      outQuat->v[1] = 0.0;
+      outQuat->v[2] = 0.0;
+      outQuat->v[3] = 1.0;
+      WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_48,outQuat);
       return;
     }
-    if ((pBVar3 != (BgTraceMoverInfo *)0x0) &&
-       (((((pBVar3->velocity).v[0] != 0.0 || ((pBVar3->velocity).v[1] != 0.0)) ||
-         ((pBVar3->velocity).v[2] != 0.0)) ||
-        ((((pBVar3->angVelocity).v[0] != 0.0 || ((pBVar3->angVelocity).v[1] != 0.0)) ||
-         ((pBVar3->angVelocity).v[2] != 0.0)))))) {
-      BGMovingPlatforms::GetBestPlatformUp(ppVar1,&pBVar3->angles,(vec3_t *)0x0,param_1);
+    if ((pBVar2 != (BgTraceMoverInfo *)0x0) &&
+       (((((pBVar2->velocity).v[0] != 0.0 || ((pBVar2->velocity).v[1] != 0.0)) ||
+         ((pBVar2->velocity).v[2] != 0.0)) ||
+        ((((pBVar2->angVelocity).v[0] != 0.0 || ((pBVar2->angVelocity).v[1] != 0.0)) ||
+         ((pBVar2->angVelocity).v[2] != 0.0)))))) {
+      BGMovingPlatforms::GetBestPlatformUp(ps,&pBVar2->angles,(vec3_t *)0x0,outQuat);
       return;
     }
   }
-  param_1->v[0] = 0.0;
-  param_1->v[1] = 0.0;
-  param_1->v[2] = 0.0;
-  param_1->v[3] = 1.0;
+  outQuat->v[0] = 0.0;
+  outQuat->v[1] = 0.0;
+  outQuat->v[2] = 0.0;
+  outQuat->v[3] = 1.0;
   return;
 }
 
@@ -148,18 +146,18 @@ void __thiscall BgTrace::BuildTraceQuat(BgTrace *this,vec4_t *param_1)
 void __thiscall BgTrace::InitShapeCast(BgTrace *this)
 
 {
-  vec4_t *pvVar1;
-  playerState_s *ppVar2;
-  bool bVar3;
-  uint uVar4;
+  vec4_t *outBestUpQuat;
+  playerState_s *ps;
+  bool bVar1;
+  uint uVar2;
   hkMonitorStream *this_00;
-  BgTraceLocalData *pBVar5;
-  HavokPhysics_CollisionQueryResult *pHVar6;
-  HavokPhysics_IgnoreBodies *pHVar7;
-  BgTraceMoverInfo *pBVar8;
-  char *pcVar9;
-  longlong lVar10;
-  int iVar11;
+  BgTraceLocalData *pBVar3;
+  HavokPhysics_CollisionQueryResult *pHVar4;
+  HavokPhysics_IgnoreBodies *pHVar5;
+  BgTraceMoverInfo *pBVar6;
+  char *shapeBuffers;
+  longlong lVar7;
+  int iVar8;
   undefined1 auStackY_b8 [32];
   PhysicsQuery_ContextSettings local_68 [2];
   undefined8 local_60;
@@ -187,8 +185,8 @@ void __thiscall BgTrace::InitShapeCast(BgTrace *this)
                        "(m_worldId >= PHYSICS_WORLD_ID_FIRST && m_worldId <= PHYSICS_WORLD_ID_LAST)"
                        ,"%s");
   }
-  bVar3 = PhysicsQuery_IsWorldInitialized((Physics_WorldId)this->_padding_);
-  if (!bVar3) {
+  bVar1 = PhysicsQuery_IsWorldInitialized((Physics_WorldId)this->_padding_);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(PhysicsQuery_IsWorldInitialized( m_worldId ))","%s");
@@ -203,115 +201,113 @@ void __thiscall BgTrace::InitShapeCast(BgTrace *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(m_localData->bounds)","%s");
   }
-  uVar4 = Physics_GetThreadId();
-  if (0x1b < uVar4) {
+  uVar2 = Physics_GetThreadId();
+  if (0x1b < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",100,
                        ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar4 = Physics_GetThreadId();
-  this->m_localData->legacyEntryId = uVar4 + (int)this->_padding_ * 0x1c;
-  bVar3 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
-  if ((!bVar3) || (bVar3 = Sys_IsMainThread(), bVar3)) {
-    bVar3 = false;
+  uVar2 = Physics_GetThreadId();
+  this->m_localData->legacyEntryId = uVar2 + (int)this->_padding_ * 0x1c;
+  bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
+  if ((!bVar1) || (bVar1 = Sys_IsMainThread(), bVar1)) {
+    bVar1 = false;
   }
   else {
-    bVar3 = true;
+    bVar1 = true;
   }
-  this->m_localData->lockWorld = bVar3;
-  pBVar5 = this->m_localData;
-  if (pBVar5->lockWorld != false) {
+  this->m_localData->lockWorld = bVar1;
+  pBVar3 = this->m_localData;
+  if (pBVar3->lockWorld != false) {
     Physics_LockWorld((Physics_WorldId)this->_padding_);
-    pBVar5 = this->m_localData;
+    pBVar3 = this->m_localData;
   }
-  pHVar6 = PhysicsQuery_GetResultContainer(PQ_TYPE_LEGACY,pBVar5->legacyEntryId);
-  this->m_localData->resultQuery = pHVar6;
+  pHVar4 = PhysicsQuery_GetResultContainer(PQ_TYPE_LEGACY,pBVar3->legacyEntryId);
+  this->m_localData->resultQuery = pHVar4;
   HavokPhysics_CollisionQueryResult::Reset(this->m_localData->resultQuery,true);
-  pHVar6 = PhysicsQuery_GetResultContainer(PQ_TYPE_LEGACYANY,this->m_localData->legacyEntryId);
-  this->m_localData->resultQueryAny = pHVar6;
+  pHVar4 = PhysicsQuery_GetResultContainer(PQ_TYPE_LEGACYANY,this->m_localData->legacyEntryId);
+  this->m_localData->resultQueryAny = pHVar4;
   HavokPhysics_CollisionQueryResult::Reset(this->m_localData->resultQueryAny,true);
-  pHVar6 = PhysicsQuery_GetResultContainer(PQ_TYPE_LEGACYTRACE,this->m_localData->legacyEntryId);
-  this->m_localData->resultTrace = pHVar6;
+  pHVar4 = PhysicsQuery_GetResultContainer(PQ_TYPE_LEGACYTRACE,this->m_localData->legacyEntryId);
+  this->m_localData->resultTrace = pHVar4;
   HavokPhysics_CollisionQueryResult::Reset(this->m_localData->resultTrace,true);
-  pHVar7 = PhysicsQuery_GetIgnoreBodies(this->m_localData->legacyEntryId);
-  this->m_localData->ignoreBodies = pHVar7;
+  pHVar5 = PhysicsQuery_GetIgnoreBodies(this->m_localData->legacyEntryId);
+  this->m_localData->ignoreBodies = pHVar5;
   HavokPhysics_IgnoreBodies::Reset(this->m_localData->ignoreBodies);
-  iVar11 = 0;
-  pBVar5 = this->m_localData;
-  if (0 < pBVar5->ignoreListCount) {
-    lVar10 = 0;
+  iVar8 = 0;
+  pBVar3 = this->m_localData;
+  if (0 < pBVar3->ignoreListCount) {
+    lVar7 = 0;
     do {
       PhysicsQuery_AddEntityChainToIgnoreList
-                (*(int *)((longlong)this->m_localData->ignoreList + lVar10),
+                (*(int *)((longlong)this->m_localData->ignoreList + lVar7),
                  this->m_localData->ignoreBodies,true,true,false,true,false);
-      iVar11 = iVar11 + 1;
-      lVar10 = lVar10 + 4;
-      pBVar5 = this->m_localData;
-    } while (iVar11 < pBVar5->ignoreListCount);
+      iVar8 = iVar8 + 1;
+      lVar7 = lVar7 + 4;
+      pBVar3 = this->m_localData;
+    } while (iVar8 < pBVar3->ignoreListCount);
   }
   if ((*(uint *)((longlong)&this->_padding_ + 4) >> 5 & 1) != 0) {
-    HavokPhysics_IgnoreBodies::SetIgnoreRefs(pBVar5->ignoreBodies,-2);
-    pBVar5 = this->m_localData;
+    HavokPhysics_IgnoreBodies::SetIgnoreRefs(pBVar3->ignoreBodies,-2);
+    pBVar3 = this->m_localData;
   }
-  if (pBVar5->shapeTrace == false) goto LAB_14031c461;
-  pvVar1 = &pBVar5->quaternionRotation;
-  ppVar2 = this->m_playerInfo->m_ps;
-  if ((ppVar2 == (playerState_s *)0x0) ||
-     ((*(uint *)((longlong)&this->_padding_ + 4) >> 1 & 1) != 0)) {
+  if (pBVar3->shapeTrace == false) goto LAB_14031c461;
+  outBestUpQuat = &pBVar3->quaternionRotation;
+  ps = this->m_playerInfo->m_ps;
+  if ((ps == (playerState_s *)0x0) || ((*(uint *)((longlong)&this->_padding_ + 4) >> 1 & 1) != 0)) {
 LAB_14031c348:
-    pvVar1->v[0] = 0.0;
-    (pBVar5->quaternionRotation).v[1] = 0.0;
-    (pBVar5->quaternionRotation).v[2] = 0.0;
-    (pBVar5->quaternionRotation).v[3] = 1.0;
+    outBestUpQuat->v[0] = 0.0;
+    (pBVar3->quaternionRotation).v[1] = 0.0;
+    (pBVar3->quaternionRotation).v[2] = 0.0;
+    (pBVar3->quaternionRotation).v[3] = 1.0;
   }
   else {
-    pBVar8 = BgPlayerTraceInfo::GetRideMoverEntityInfo(this->m_playerInfo);
-    iVar11 = WorldUpReferenceFrame::HasValidWorldUpInPs(ppVar2);
-    if (iVar11 == 0) {
-      if ((pBVar8 == (BgTraceMoverInfo *)0x0) ||
-         (((((pBVar8->velocity).v[0] == 0.0 && ((pBVar8->velocity).v[1] == 0.0)) &&
-           ((pBVar8->velocity).v[2] == 0.0)) &&
-          ((((pBVar8->angVelocity).v[0] == 0.0 && ((pBVar8->angVelocity).v[1] == 0.0)) &&
-           ((pBVar8->angVelocity).v[2] == 0.0)))))) goto LAB_14031c348;
-      BGMovingPlatforms::GetBestPlatformUp(ppVar2,&pBVar8->angles,(vec3_t *)0x0,pvVar1);
+    pBVar6 = BgPlayerTraceInfo::GetRideMoverEntityInfo(this->m_playerInfo);
+    iVar8 = WorldUpReferenceFrame::HasValidWorldUpInPs(ps);
+    if (iVar8 == 0) {
+      if ((pBVar6 == (BgTraceMoverInfo *)0x0) ||
+         (((((pBVar6->velocity).v[0] == 0.0 && ((pBVar6->velocity).v[1] == 0.0)) &&
+           ((pBVar6->velocity).v[2] == 0.0)) &&
+          ((((pBVar6->angVelocity).v[0] == 0.0 && ((pBVar6->angVelocity).v[1] == 0.0)) &&
+           ((pBVar6->angVelocity).v[2] == 0.0)))))) goto LAB_14031c348;
+      BGMovingPlatforms::GetBestPlatformUp(ps,&pBVar6->angles,(vec3_t *)0x0,outBestUpQuat);
     }
     else {
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_50,ppVar2,this->m_playerInfo->m_bgHandler)
-      ;
-      pvVar1->v[0] = 0.0;
-      (pBVar5->quaternionRotation).v[1] = 0.0;
-      (pBVar5->quaternionRotation).v[2] = 0.0;
-      (pBVar5->quaternionRotation).v[3] = 1.0;
-      WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_50,pvVar1);
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_50,ps,this->m_playerInfo->m_bgHandler);
+      outBestUpQuat->v[0] = 0.0;
+      (pBVar3->quaternionRotation).v[1] = 0.0;
+      (pBVar3->quaternionRotation).v[2] = 0.0;
+      (pBVar3->quaternionRotation).v[3] = 1.0;
+      WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_50,outBestUpQuat);
     }
   }
-  pcVar9 = GetTraceShapeBuffers(this->m_localData->legacyEntryId);
-  uVar4 = *(uint *)((longlong)&this->_padding_ + 4);
-  local_68[0].m_flags._0_1_ = (uVar4 >> 6 & 1) != 0;
+  shapeBuffers = GetTraceShapeBuffers(this->m_localData->legacyEntryId);
+  uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
+  local_68[0].m_flags._0_1_ = (uVar2 >> 6 & 1) != 0;
   local_68[0].m_flags._1_3_ = 0;
-  if ((uVar4 >> 7 & 1) != 0) {
+  if ((uVar2 >> 7 & 1) != 0) {
     local_68[0].m_flags = local_68[0].m_flags._0_1_ | 2;
   }
-  if ((uVar4 >> 8 & 1) != 0) {
+  if ((uVar2 >> 8 & 1) != 0) {
     local_68[0].m_flags = local_68[0].m_flags | 8;
   }
-  if ((uVar4 >> 9 & 1) != 0) {
+  if ((uVar2 >> 9 & 1) != 0) {
     local_68[0].m_flags = local_68[0].m_flags | 0x10;
   }
-  if ((uVar4 >> 1 & 1) != 0) {
+  if ((uVar2 >> 1 & 1) != 0) {
     local_68[0].m_flags = local_68[0].m_flags | 0x20;
   }
-  bVar3 = Com_GameMode_SupportsFeature(ALLOW_OWNER_CHILDREN_ON_PLAYER_TRACES);
-  if (bVar3) {
+  bVar1 = Com_GameMode_SupportsFeature(ALLOW_OWNER_CHILDREN_ON_PLAYER_TRACES);
+  if (bVar1) {
     local_68[0].m_flags = local_68[0].m_flags | 4;
   }
-  pBVar5 = this->m_localData;
-  bVar3 = PhysicsQuery_LegacyTraceCreateShape
-                    ((Physics_WorldId)this->_padding_,this->m_playerInfo->m_ps,pBVar5->bounds,0,
-                     pcVar9,(bool)((byte)(*(uint *)((longlong)&this->_padding_ + 4) >> 1) & 1),
-                     &pBVar5->shape,&pBVar5->nonBrushShape,&pBVar5->paddedShape,local_68);
-  this->m_localData->baseShapeNeedsRelease = bVar3;
+  pBVar3 = this->m_localData;
+  bVar1 = PhysicsQuery_LegacyTraceCreateShape
+                    ((Physics_WorldId)this->_padding_,this->m_playerInfo->m_ps,pBVar3->bounds,0,
+                     shapeBuffers,(bool)((byte)(*(uint *)((longlong)&this->_padding_ + 4) >> 1) & 1)
+                     ,&pBVar3->shape,&pBVar3->nonBrushShape,&pBVar3->paddedShape,local_68);
+  this->m_localData->baseShapeNeedsRelease = bVar1;
 LAB_14031c461:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -371,35 +367,35 @@ void __thiscall BgTrace::FinishShapeCast(BgTrace *this)
 
 void __thiscall
 BgTrace::ProcessAllSolid
-          (BgTrace *this,HavokPhysics_CollisionQueryResult *param_1,
-          HavokPhysics_CollisionQueryResult *param_2,trace_t *param_3,vec3_t *param_4)
+          (BgTrace *this,HavokPhysics_CollisionQueryResult *traceResult,
+          HavokPhysics_CollisionQueryResult *queryResult,trace_t *results,vec3_t *end)
 
 {
   BgTraceLocalData *pBVar1;
-  hknpShape *phVar2;
-  bool bVar3;
-  uint uVar4;
-  float fVar5;
+  hknpShape *shape;
+  bool bVar2;
+  uint bodyId;
+  float maxDistance;
   Physics_GetClosestPointsExtendedData local_58;
   
-  if (param_3->startsolid != false) {
+  if (results->startsolid != false) {
     local_58.simplify = false;
     local_58.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
-    fVar5 = 0.0;
+    maxDistance = 0.0;
     local_58.collisionBuffer = 0.0;
     local_58.phaseSelection = All;
     local_58.contents = *(int *)((longlong)&this->_padding_ + 4);
     local_58.nonBrushShape = this->m_localData->nonBrushShape;
-    HavokPhysics_CollisionQueryResult::Reset(param_2,true);
+    HavokPhysics_CollisionQueryResult::Reset(queryResult,true);
     pBVar1 = this->m_localData;
-    phVar2 = pBVar1->shape;
-    uVar4 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(param_1,0);
+    shape = pBVar1->shape;
+    bodyId = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(traceResult,0);
     Physics_GetClosestPoints
-              ((Physics_WorldId)this->_padding_,uVar4,phVar2,param_4,&pBVar1->quaternionRotation,
-               fVar5,&local_58,param_2);
-    bVar3 = HavokPhysics_CollisionQueryResult::HasHit(param_2);
-    if (bVar3) {
-      param_3->allsolid = true;
+              ((Physics_WorldId)this->_padding_,bodyId,shape,end,&pBVar1->quaternionRotation,
+               maxDistance,&local_58,queryResult);
+    bVar2 = HavokPhysics_CollisionQueryResult::HasHit(queryResult);
+    if (bVar2) {
+      results->allsolid = true;
     }
   }
   return;
@@ -418,24 +414,24 @@ BgTrace::ProcessAllSolid
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall BgTrace::CastShape(BgTrace *this,bool param_1)
+void __thiscall BgTrace::CastShape(BgTrace *this,bool subTrace)
 
 {
   vec4_t *pvVar1;
   vec3_t *pvVar2;
-  vec3_t *pvVar3;
-  int iVar4;
-  BgTraceLocalData *pBVar5;
-  BG_PMove_Cage *pBVar6;
-  trace_t *ptVar7;
+  vec3_t *start;
+  int iVar3;
+  BgTraceLocalData *pBVar4;
+  BG_PMove_Cage *pBVar5;
+  trace_t *ptVar6;
   HavokPhysics_CollisionQueryResult *this_00;
-  hknpShape *phVar8;
-  bool bVar9;
-  uint uVar10;
-  BgTraceLocalData *pBVar11;
-  HavokPhysics_CollisionQueryResult *pHVar12;
-  float fVar13;
-  float fVar14;
+  hknpShape *shape;
+  bool bVar7;
+  uint uVar8;
+  BgTraceLocalData *pBVar9;
+  HavokPhysics_CollisionQueryResult *pHVar10;
+  float fVar11;
+  float fVar12;
   undefined1 local_98 [8];
   HavokPhysics_IgnoreBodies *local_90;
   undefined8 local_88;
@@ -456,168 +452,168 @@ void __thiscall BgTrace::CastShape(BgTrace *this,bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",199,
                        ASSERT_TYPE_ASSERT,"(m_localData)","%s");
   }
-  if ((!param_1) || (this->m_localData->numSubTraceMovers != 0)) {
-    pBVar5 = this->m_localData;
-    if (pBVar5->shapeTrace == false) {
-      if (param_1) {
+  if ((!subTrace) || (this->m_localData->numSubTraceMovers != 0)) {
+    pBVar4 = this->m_localData;
+    if (pBVar4->shapeTrace == false) {
+      if (subTrace) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x109,
                            ASSERT_TYPE_ASSERT,"(!subTrace)","%s");
       }
-      pBVar5 = this->m_localData;
-      iVar4 = *(int *)((longlong)&this->_padding_ + 4);
-      if (pBVar5->sweptTrace != false) {
+      pBVar4 = this->m_localData;
+      iVar3 = *(int *)((longlong)&this->_padding_ + 4);
+      if (pBVar4->sweptTrace != false) {
         local_50 = 1.4013e-45;
         local_48 = (hknpShape *)&DAT_100000000;
         local_40 = CONCAT22(local_40._2_2_,0x100);
-        fVar14 = 0.0;
+        fVar12 = 0.0;
         local_4c = 0.0;
-        local_58 = pBVar5->ignoreBodies;
-        local_60._0_4_ = iVar4;
-        Physics_Raycast((Physics_WorldId)this->_padding_,&pBVar5->start,&pBVar5->end,
-                        (Physics_RaycastExtendedData *)local_60,pBVar5->resultTrace);
-        bVar9 = HavokPhysics_CollisionQueryResult::HasHit(this->m_localData->resultTrace);
-        if ((bVar9) &&
-           (fVar13 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                               (this->m_localData->resultTrace,0), fVar13 <= fVar14)) {
+        local_58 = pBVar4->ignoreBodies;
+        local_60._0_4_ = iVar3;
+        Physics_Raycast((Physics_WorldId)this->_padding_,&pBVar4->start,&pBVar4->end,
+                        (Physics_RaycastExtendedData *)local_60,pBVar4->resultTrace);
+        bVar7 = HavokPhysics_CollisionQueryResult::HasHit(this->m_localData->resultTrace);
+        if ((bVar7) &&
+           (fVar11 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                               (this->m_localData->resultTrace,0), fVar11 <= fVar12)) {
           local_98._0_4_ = *(int *)((longlong)&this->_padding_ + 4);
           local_98._4_4_ = local_98._4_4_ & 0xffffff00;
           local_90 = (HavokPhysics_IgnoreBodies *)0x0;
-          local_88 = (HavokPhysics_IgnoreBodies *)CONCAT44(fVar14,1);
+          local_88 = (HavokPhysics_IgnoreBodies *)CONCAT44(fVar12,1);
           local_80 = 0.0;
-          uVar10 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
-                             (this->m_localData->resultTrace,0);
-          if ((uVar10 & 0xffffff) == 0xffffff) {
+          uVar8 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
+                            (this->m_localData->resultTrace,0);
+          if ((uVar8 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x124,
                                ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( hitBodyId ))","%s");
           }
-          Physics_QueryPoint((Physics_WorldId)this->_padding_,uVar10,&this->m_localData->start,
+          Physics_QueryPoint((Physics_WorldId)this->_padding_,uVar8,&this->m_localData->start,
                              -0.1251,(Physics_QueryPointExtendedData *)local_98,
                              this->m_localData->resultQuery);
         }
-        pBVar5 = this->m_localData;
+        pBVar4 = this->m_localData;
         Physics_ConvertRayQueryResultToLegacyTrace
-                  (pBVar5->resultTrace,pBVar5->resultQuery,(Physics_DetailHitData *)0x0,
-                   pBVar5->result);
+                  (pBVar4->resultTrace,pBVar4->resultQuery,(Physics_DetailHitData *)0x0,
+                   pBVar4->result);
         return;
       }
       local_98._4_4_ = local_98._4_4_ & 0xffffff00;
       local_80 = 0.0;
       local_88 = (HavokPhysics_IgnoreBodies *)0x1;
-      local_90 = pBVar5->ignoreBodies;
-      pBVar11 = (BgTraceLocalData *)&pBVar5->resultQueryAny;
+      local_90 = pBVar4->ignoreBodies;
+      pBVar9 = (BgTraceLocalData *)&pBVar4->resultQueryAny;
       if ((this->_padding_ & 0x100000000) == 0) {
-        pBVar11 = pBVar5;
+        pBVar9 = pBVar4;
       }
-      pHVar12 = pBVar11->resultQuery;
-      local_98._0_4_ = iVar4;
-      Physics_QueryPoint((Physics_WorldId)this->_padding_,&pBVar5->start,0.0,
-                         (Physics_QueryPointExtendedData *)local_98,pHVar12);
+      pHVar10 = pBVar9->resultQuery;
+      local_98._0_4_ = iVar3;
+      Physics_QueryPoint((Physics_WorldId)this->_padding_,&pBVar4->start,0.0,
+                         (Physics_QueryPointExtendedData *)local_98,pHVar10);
     }
     else {
       local_60._0_4_ = *(int *)((longlong)&this->_padding_ + 4);
-      if (pBVar5->sweptTrace != false) {
-        uVar10 = *(uint *)((longlong)&this->_padding_ + 4);
-        pvVar2 = &pBVar5->end;
-        pvVar3 = &pBVar5->start;
+      if (pBVar4->sweptTrace != false) {
+        uVar8 = *(uint *)((longlong)&this->_padding_ + 4);
+        pvVar2 = &pBVar4->end;
+        start = &pBVar4->start;
         local_90 = (HavokPhysics_IgnoreBodies *)CONCAT35(local_90._5_3_,0x3c83126f);
         local_68 = All;
-        fVar14 = 0.0;
+        fVar12 = 0.0;
         local_98._4_4_ = 0.0;
-        local_88 = pBVar5->ignoreBodies;
+        local_88 = pBVar4->ignoreBodies;
         local_80 = 0.125;
-        local_78 = pBVar5->nonBrushShape;
-        local_70 = pBVar5->paddedShape;
-        local_64 = (bool)(~(byte)(uVar10 >> 4) & 1);
-        pBVar11 = (BgTraceLocalData *)&pBVar5->resultQueryAny;
-        if ((uVar10 & 1) == 0) {
-          pBVar11 = pBVar5;
+        local_78 = pBVar4->nonBrushShape;
+        local_70 = pBVar4->paddedShape;
+        local_64 = (bool)(~(byte)(uVar8 >> 4) & 1);
+        pBVar9 = (BgTraceLocalData *)&pBVar4->resultQueryAny;
+        if ((uVar8 & 1) == 0) {
+          pBVar9 = pBVar4;
         }
-        pvVar1 = &pBVar5->quaternionRotation;
-        pHVar12 = pBVar11->resultQuery;
+        pvVar1 = &pBVar4->quaternionRotation;
+        pHVar10 = pBVar9->resultQuery;
         local_98._0_4_ = local_60._0_4_;
-        if (param_1) {
-          Physics_Shapecast((Physics_WorldId)this->_padding_,pBVar5->numSubTraceMovers,
-                            pBVar5->subTraceMovers,pBVar5->shape,pvVar3,pvVar2,pvVar1,
-                            (Physics_ShapecastExtendedData *)local_98,pBVar5->resultTrace,pHVar12);
+        if (subTrace) {
+          Physics_Shapecast((Physics_WorldId)this->_padding_,pBVar4->numSubTraceMovers,
+                            pBVar4->subTraceMovers,pBVar4->shape,start,pvVar2,pvVar1,
+                            (Physics_ShapecastExtendedData *)local_98,pBVar4->resultTrace,pHVar10);
         }
         else {
-          pBVar6 = pBVar5->cage;
-          if (pBVar6 == (BG_PMove_Cage *)0x0) {
-            Physics_Shapecast((Physics_WorldId)this->_padding_,pBVar5->shape,pvVar3,pvVar2,pvVar1,
-                              (Physics_ShapecastExtendedData *)local_98,pBVar5->resultTrace,pHVar12)
+          pBVar5 = pBVar4->cage;
+          if (pBVar5 == (BG_PMove_Cage *)0x0) {
+            Physics_Shapecast((Physics_WorldId)this->_padding_,pBVar4->shape,start,pvVar2,pvVar1,
+                              (Physics_ShapecastExtendedData *)local_98,pBVar4->resultTrace,pHVar10)
             ;
           }
           else {
-            Physics_Shapecast((Physics_WorldId)this->_padding_,pBVar6->numBodies,pBVar6->bodies,
-                              pBVar5->shape,pvVar3,pvVar2,pvVar1,
-                              (Physics_ShapecastExtendedData *)local_98,pBVar5->resultTrace,pHVar12)
+            Physics_Shapecast((Physics_WorldId)this->_padding_,pBVar5->numBodies,pBVar5->bodies,
+                              pBVar4->shape,start,pvVar2,pvVar1,
+                              (Physics_ShapecastExtendedData *)local_98,pBVar4->resultTrace,pHVar10)
             ;
           }
         }
         Physics_ConvertShapeQueryResultToLegacyTrace
-                  (this->m_localData->resultTrace,pHVar12,this->m_localData->result);
-        pBVar5 = this->m_localData;
-        ptVar7 = pBVar5->result;
-        this_00 = pBVar5->resultTrace;
-        if (ptVar7->startsolid == false) {
+                  (this->m_localData->resultTrace,pHVar10,this->m_localData->result);
+        pBVar4 = this->m_localData;
+        ptVar6 = pBVar4->result;
+        this_00 = pBVar4->resultTrace;
+        if (ptVar6->startsolid == false) {
           return;
         }
         local_60._0_4_ = *(int *)((longlong)&this->_padding_ + 4);
         local_60[4] = false;
         local_58 = (HavokPhysics_IgnoreBodies *)0x0;
         local_40 = All;
-        local_48 = pBVar5->nonBrushShape;
-        local_50 = fVar14;
-        HavokPhysics_CollisionQueryResult::Reset(pHVar12,true);
-        pBVar11 = this->m_localData;
-        phVar8 = pBVar11->shape;
-        uVar10 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(this_00,0);
+        local_48 = pBVar4->nonBrushShape;
+        local_50 = fVar12;
+        HavokPhysics_CollisionQueryResult::Reset(pHVar10,true);
+        pBVar9 = this->m_localData;
+        shape = pBVar9->shape;
+        uVar8 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(this_00,0);
         Physics_GetClosestPoints
-                  ((Physics_WorldId)this->_padding_,uVar10,phVar8,&pBVar5->end,
-                   &pBVar11->quaternionRotation,fVar14,
-                   (Physics_GetClosestPointsExtendedData *)local_60,pHVar12);
-        bVar9 = HavokPhysics_CollisionQueryResult::HasHit(pHVar12);
-        if (!bVar9) {
+                  ((Physics_WorldId)this->_padding_,uVar8,shape,&pBVar4->end,
+                   &pBVar9->quaternionRotation,fVar12,
+                   (Physics_GetClosestPointsExtendedData *)local_60,pHVar10);
+        bVar7 = HavokPhysics_CollisionQueryResult::HasHit(pHVar10);
+        if (!bVar7) {
           return;
         }
-        ptVar7->allsolid = true;
+        ptVar6->allsolid = true;
         return;
       }
-      pvVar1 = &pBVar5->quaternionRotation;
-      pvVar2 = &pBVar5->start;
+      pvVar1 = &pBVar4->quaternionRotation;
+      pvVar2 = &pBVar4->start;
       local_60[4] = false;
       local_40 = All;
       local_50 = 0.0;
-      local_58 = pBVar5->ignoreBodies;
-      local_48 = pBVar5->nonBrushShape;
-      pBVar11 = (BgTraceLocalData *)&pBVar5->resultQueryAny;
+      local_58 = pBVar4->ignoreBodies;
+      local_48 = pBVar4->nonBrushShape;
+      pBVar9 = (BgTraceLocalData *)&pBVar4->resultQueryAny;
       if ((this->_padding_ & 0x100000000) == 0) {
-        pBVar11 = pBVar5;
+        pBVar9 = pBVar4;
       }
-      pHVar12 = pBVar11->resultQuery;
-      if (param_1) {
+      pHVar10 = pBVar9->resultQuery;
+      if (subTrace) {
         Physics_GetClosestPoints
-                  ((Physics_WorldId)this->_padding_,pBVar5->numSubTraceMovers,pBVar5->subTraceMovers
-                   ,pBVar5->shape,pvVar2,pvVar1,0.0,(Physics_GetClosestPointsExtendedData *)local_60
-                   ,pHVar12);
+                  ((Physics_WorldId)this->_padding_,pBVar4->numSubTraceMovers,pBVar4->subTraceMovers
+                   ,pBVar4->shape,pvVar2,pvVar1,0.0,(Physics_GetClosestPointsExtendedData *)local_60
+                   ,pHVar10);
       }
       else {
-        pBVar6 = pBVar5->cage;
-        if (pBVar6 == (BG_PMove_Cage *)0x0) {
+        pBVar5 = pBVar4->cage;
+        if (pBVar5 == (BG_PMove_Cage *)0x0) {
           Physics_GetClosestPoints
-                    ((Physics_WorldId)this->_padding_,pBVar5->shape,pvVar2,pvVar1,0.0,
-                     (Physics_GetClosestPointsExtendedData *)local_60,pHVar12);
+                    ((Physics_WorldId)this->_padding_,pBVar4->shape,pvVar2,pvVar1,0.0,
+                     (Physics_GetClosestPointsExtendedData *)local_60,pHVar10);
         }
         else {
           Physics_GetClosestPoints
-                    ((Physics_WorldId)this->_padding_,pBVar6->numBodies,pBVar6->bodies,pBVar5->shape
-                     ,pvVar2,pvVar1,0.0,(Physics_GetClosestPointsExtendedData *)local_60,pHVar12);
+                    ((Physics_WorldId)this->_padding_,pBVar5->numBodies,pBVar5->bodies,pBVar4->shape
+                     ,pvVar2,pvVar1,0.0,(Physics_GetClosestPointsExtendedData *)local_60,pHVar10);
         }
       }
     }
-    Physics_ConvertClosestPointsToLegacyTrace(pHVar12,this->m_localData->result);
+    Physics_ConvertClosestPointsToLegacyTrace(pHVar10,this->m_localData->result);
   }
   return;
 }
@@ -639,43 +635,44 @@ void __thiscall BgTrace::CastShape(BgTrace *this,bool param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-BgTrace::GetBodiesForMover(BgTrace *this,int param_1,int param_2,int *param_3,uint *param_4)
+BgTrace::GetBodiesForMover
+          (BgTrace *this,int moverIndex,int maxBodies,int *numBodies,uint *bodyIdList)
 
 {
-  Physics_WorldId PVar1;
-  uint uVar2;
+  Physics_WorldId worldId;
+  uint instanceId;
+  uint instanceId_00;
+  BgHandler *pBVar1;
+  uint *puVar2;
   uint uVar3;
-  BgHandler *pBVar4;
-  uint *puVar5;
-  uint uVar6;
-  hknpBodyId hVar7;
-  longlong lVar8;
+  hknpBodyId hVar4;
+  longlong lVar5;
   undefined4 extraout_var;
-  int iVar9;
-  int iVar10;
+  int iVar6;
+  int iVar7;
   
-  puVar5 = param_4;
-  if (param_4 == (uint *)0x0) {
+  puVar2 = bodyIdList;
+  if (bodyIdList == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,"(bodyIdList)","%s");
   }
-  pBVar4 = this->m_playerInfo->m_bgHandler;
-  lVar8 = (**(code **)*pBVar4)(pBVar4,param_1,this->m_playerInfo->m_localClientNum);
-  PVar1 = (Physics_WorldId)this->_padding_;
-  uVar2 = *(uint *)(lVar8 + 4 + (longlong)(int)PVar1 * 4);
-  if (uVar2 != 0xffffffff) {
-    uVar6 = Physics_GetNumRigidBodys(PVar1,uVar2);
-    iVar10 = 0;
-    if (0 < (int)uVar6) {
-      iVar9 = *param_3;
+  pBVar1 = this->m_playerInfo->m_bgHandler;
+  lVar5 = (**(code **)*pBVar1)(pBVar1,moverIndex,this->m_playerInfo->m_localClientNum);
+  worldId = (Physics_WorldId)this->_padding_;
+  instanceId = *(uint *)(lVar5 + 4 + (longlong)(int)worldId * 4);
+  if (instanceId != 0xffffffff) {
+    uVar3 = Physics_GetNumRigidBodys(worldId,instanceId);
+    iVar7 = 0;
+    if (0 < (int)uVar3) {
+      iVar6 = *numBodies;
       do {
-        if (param_2 <= iVar9) {
+        if (maxBodies <= iVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x138,
                              ASSERT_TYPE_ASSERT,"((*numBodies) < maxBodies)","%s");
         }
-        uVar3 = (uint)this->_padding_;
+        instanceId_00 = (uint)this->_padding_;
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -683,7 +680,7 @@ BgTrace::GetBodiesForMover(BgTrace *this,int param_1,int param_2,int *param_3,ui
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (7 < uVar3) {
+        if (7 < instanceId_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -692,7 +689,7 @@ BgTrace::GetBodiesForMover(BgTrace *this,int param_1,int param_2,int *param_3,ui
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (uVar3 - 2 < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (instanceId_00 - 2 < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -701,7 +698,7 @@ BgTrace::GetBodiesForMover(BgTrace *this,int param_1,int param_2,int *param_3,ui
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (uVar3 < 2)) {
+        if ((g_physicsServerWorldsCreated == false) && (instanceId_00 < 2)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -710,12 +707,12 @@ BgTrace::GetBodiesForMover(BgTrace *this,int param_1,int param_2,int *param_3,ui
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar7 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&param_4,uVar3,uVar2);
-        iVar10 = iVar10 + 1;
-        puVar5[*param_3] = *(uint *)CONCAT44(extraout_var,hVar7.m_serialAndIndex);
-        *param_3 = *param_3 + 1;
-        iVar9 = *param_3;
-      } while (iVar10 < (int)uVar6);
+        hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&bodyIdList,instanceId_00,instanceId);
+        iVar7 = iVar7 + 1;
+        puVar2[*numBodies] = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
+        *numBodies = *numBodies + 1;
+        iVar6 = *numBodies;
+      } while (iVar7 < (int)uVar3);
     }
   }
   return;
@@ -736,8 +733,8 @@ BgTrace::GetBodiesForMover(BgTrace *this,int param_1,int param_2,int *param_3,ui
 
 void __thiscall
 BgTrace::InitCoreTraceData
-          (BgTrace *this,BgTraceLocalData *param_1,Bounds *param_2,vec3_t *param_3,vec3_t *param_4,
-          trace_t *param_5)
+          (BgTrace *this,BgTraceLocalData *localData,Bounds *bounds,vec3_t *start,vec3_t *end,
+          trace_t *outResult)
 
 {
   float fVar1;
@@ -748,21 +745,21 @@ BgTrace::InitCoreTraceData
   BgTraceLocalData *pBVar6;
   bool bVar7;
   
-  memset(param_1,0,0x2a8);
-  this->m_localData = param_1;
-  memset(&param_5->position,0,0x54);
-  param_5->fraction = 1.0;
-  this->m_localData->result = param_5;
-  this->m_localData->bounds = param_2;
+  memset(localData,0,0x2a8);
+  this->m_localData = localData;
+  memset(&outResult->position,0,0x54);
+  outResult->fraction = 1.0;
+  this->m_localData->result = outResult;
+  this->m_localData->bounds = bounds;
   pBVar6 = this->m_localData;
-  (pBVar6->start).v[0] = param_3->v[0];
-  (pBVar6->start).v[1] = param_3->v[1];
-  (pBVar6->start).v[2] = param_3->v[2];
-  fVar1 = param_4->v[0];
+  (pBVar6->start).v[0] = start->v[0];
+  (pBVar6->start).v[1] = start->v[1];
+  (pBVar6->start).v[2] = start->v[2];
+  fVar1 = end->v[0];
   (pBVar6->end).v[0] = fVar1;
-  fVar2 = param_4->v[1];
+  fVar2 = end->v[1];
   (pBVar6->end).v[1] = fVar2;
-  fVar3 = param_4->v[2];
+  fVar3 = end->v[2];
   (pBVar6->end).v[2] = fVar3;
   fVar4 = (pBVar6->bounds->halfSize).v[0];
   fVar5 = (pBVar6->bounds->halfSize).v[2];
@@ -800,22 +797,22 @@ BgTrace::InitCoreTraceData
 
 void __thiscall
 BgTrace::PerformPlayerTrace
-          (BgTrace *this,Bounds *param_1,vec3_t *param_2,vec3_t *param_3,trace_t *param_4)
+          (BgTrace *this,Bounds *bounds,vec3_t *start,vec3_t *end,trace_t *outResult)
 
 {
   int *piVar1;
   uint uVar2;
   int iVar3;
   BG_PMove_Cage *pBVar4;
-  char *pcVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar9;
+  char *str;
+  ulonglong uVar5;
+  uint uVar6;
+  ulonglong uVar8;
   undefined1 auStackY_548 [32];
   BgTraceLocalData local_508;
   int local_258 [128];
   ulonglong local_58;
-  ulonglong uVar8;
+  ulonglong uVar7;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_548;
   if (this->m_playerInfo == (BgPlayerTraceInfo *)0x0) {
@@ -828,8 +825,8 @@ BgTrace::PerformPlayerTrace
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"(m_playerInfo->m_ps)","%s");
   }
-  InitCoreTraceData(this,&local_508,param_1,param_2,param_3,param_4);
-  uVar6 = 0;
+  InitCoreTraceData(this,&local_508,bounds,start,end,outResult);
+  uVar5 = 0;
   this->m_localData->ignoreListCount = 0;
   this->m_localData->ignoreList = local_258;
   iVar3 = (int)this->_padding_;
@@ -840,50 +837,50 @@ BgTrace::PerformPlayerTrace
   }
   if (this->m_localData->shapeTrace != false) {
     pBVar4 = BgPlayerTraceInfo::BuildCage
-                       (this->m_playerInfo,&this->m_playerInfo->m_ps->origin,param_2,param_3,param_1
-                        ,*(int *)((longlong)&this->_padding_ + 4));
+                       (this->m_playerInfo,&this->m_playerInfo->m_ps->origin,start,end,bounds,
+                        *(int *)((longlong)&this->_padding_ + 4));
     this->m_localData->cage = pBVar4;
     if (((*(uint *)((longlong)&this->_padding_ + 4) >> 3 & 1) != 0) &&
-       (uVar2 = *(uint *)&(this->m_playerInfo->m_moverList).field_0x108, uVar8 = uVar6,
-       uVar9 = uVar6, uVar2 != 0)) {
+       (uVar2 = *(uint *)&(this->m_playerInfo->m_moverList).field_0x108, uVar7 = uVar5,
+       uVar8 = uVar5, uVar2 != 0)) {
       do {
-        uVar7 = (uint)uVar8;
-        if (4 < uVar7) {
+        uVar6 = (uint)uVar7;
+        if (4 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x179,
                              ASSERT_TYPE_ASSERT,"(unsigned)( next ) < (unsigned)( 5 )",
                              "next doesn\'t index MAX_TRACE_MOVERS\n\t%i not in [0, %i)");
         }
-        if (*(ulonglong *)&(this->m_playerInfo->m_moverList).field_0x108 <= uVar6) {
+        if (*(ulonglong *)&(this->m_playerInfo->m_moverList).field_0x108 <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xec,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        if (4 < uVar6) {
+        if (4 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,99,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        iVar3 = *(int *)(&(this->m_playerInfo->m_moverList).field_0x0 + uVar9);
-        if ((iVar3 != (int)this->_padding_) && (uVar7 != this->m_playerInfo->m_rideMoverIndex)) {
+        iVar3 = *(int *)(&(this->m_playerInfo->m_moverList).field_0x0 + uVar8);
+        if ((iVar3 != (int)this->_padding_) && (uVar6 != this->m_playerInfo->m_rideMoverIndex)) {
           GetBodiesForMover(this,iVar3,0x80,&this->m_localData->numSubTraceMovers,
                             this->m_localData->subTraceMovers);
           this->m_localData->ignoreList[this->m_localData->ignoreListCount] = iVar3;
           piVar1 = &this->m_localData->ignoreListCount;
           *piVar1 = *piVar1 + 1;
         }
-        uVar6 = uVar6 + 1;
-        uVar8 = (ulonglong)(uVar7 + 1);
-        uVar9 = uVar9 + 0x34;
-      } while (uVar7 + 1 < uVar2);
+        uVar5 = uVar5 + 1;
+        uVar7 = (ulonglong)(uVar6 + 1);
+        uVar8 = uVar8 + 0x34;
+      } while (uVar6 + 1 < uVar2);
     }
   }
   if (this->m_localData->ignoreListCount < 0x81) {
-    pcVar5 = "PMove Trace No Cage";
+    str = "PMove Trace No Cage";
     if (this->m_localData->cage != (BG_PMove_Cage *)0x0) {
-      pcVar5 = "PMove Trace Cage";
+      str = "PMove Trace Cage";
     }
-    Sys_ProfBeginNamedEvent(0xff9400d3,pcVar5);
+    Sys_ProfBeginNamedEvent(0xff9400d3,str);
     (**(code **)(this->m_playerInfo->_padding_ + 8))();
     InitShapeCast(this);
     CastShape(this,false);
@@ -909,13 +906,13 @@ BgTrace::PerformPlayerTrace
 
 void __thiscall
 BgPlayerTraceInfo::SetPlayerInfo
-          (BgPlayerTraceInfo *this,LocalClientNum_t param_1,playerState_s *param_2,
-          BgHandler *param_3)
+          (BgPlayerTraceInfo *this,LocalClientNum_t localClientNum,playerState_s *ps,
+          BgHandler *bgHandler)
 
 {
-  this->m_localClientNum = param_1;
-  this->m_ps = param_2;
-  this->m_bgHandler = param_3;
+  this->m_localClientNum = localClientNum;
+  this->m_ps = ps;
+  this->m_bgHandler = bgHandler;
   return;
 }
 
@@ -930,20 +927,20 @@ BgPlayerTraceInfo::SetPlayerInfo
 
 void __thiscall
 BgPlayerTraceInfo::AntilagToMoverInfo
-          (BgPlayerTraceInfo *this,BgAntiLagEntityInfo *param_1,BgTraceMoverInfo *param_2)
+          (BgPlayerTraceInfo *this,BgAntiLagEntityInfo *antiLagInfo,BgTraceMoverInfo *info)
 
 {
-  param_2->entIndex = (uint)*(ushort *)&param_1->field_0x1a;
-  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_1,&param_2->origin);
-  (param_2->angles).v[0] = *(float *)&param_1->field_0xc;
-  (param_2->angles).v[1] = *(float *)&param_1->field_0x10;
-  (param_2->angles).v[2] = *(float *)&param_1->field_0x14;
-  (param_2->velocity).v[0] = (param_1->velocity).v[0];
-  (param_2->velocity).v[1] = (param_1->velocity).v[1];
-  (param_2->velocity).v[2] = (param_1->velocity).v[2];
-  (param_2->angVelocity).v[0] = (param_1->angVelocity).v[0];
-  (param_2->angVelocity).v[1] = (param_1->angVelocity).v[1];
-  (param_2->angVelocity).v[2] = (param_1->angVelocity).v[2];
+  info->entIndex = (uint)*(ushort *)&antiLagInfo->field_0x1a;
+  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)antiLagInfo,&info->origin);
+  (info->angles).v[0] = *(float *)&antiLagInfo->field_0xc;
+  (info->angles).v[1] = *(float *)&antiLagInfo->field_0x10;
+  (info->angles).v[2] = *(float *)&antiLagInfo->field_0x14;
+  (info->velocity).v[0] = (antiLagInfo->velocity).v[0];
+  (info->velocity).v[1] = (antiLagInfo->velocity).v[1];
+  (info->velocity).v[2] = (antiLagInfo->velocity).v[2];
+  (info->angVelocity).v[0] = (antiLagInfo->angVelocity).v[0];
+  (info->angVelocity).v[1] = (antiLagInfo->angVelocity).v[1];
+  (info->angVelocity).v[2] = (antiLagInfo->angVelocity).v[2];
   return;
 }
 
@@ -952,7 +949,7 @@ BgPlayerTraceInfo::AntilagToMoverInfo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Bounds_AddPoint(Bounds *param_1,vec3_t *param_2)
+void __cdecl Bounds_AddPoint(Bounds *bounds,vec3_t *pt)
 
 {
   float fVar1;
@@ -964,20 +961,20 @@ void __cdecl Bounds_AddPoint(Bounds *param_1,vec3_t *param_2)
   undefined1 local_28 [16];
   
   auVar6._4_8_ = local_28._4_8_;
-  auVar6._0_4_ = param_2->v[0];
+  auVar6._0_4_ = pt->v[0];
   auVar6._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_2->v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)pt->v[1]),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)pt->v[2]),0x20);
   auVar5._4_8_ = auVar6._4_8_;
-  auVar5._0_4_ = (param_1->midPoint).v[0];
+  auVar5._0_4_ = (bounds->midPoint).v[0];
   auVar5._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_1->midPoint).v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_1->midPoint).v[2]),0x20);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
   auVar3._4_8_ = auVar5._4_8_;
-  auVar3._0_4_ = (param_1->halfSize).v[0];
+  auVar3._0_4_ = (bounds->halfSize).v[0];
   auVar3._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_1->halfSize).v[1]),0x10);
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_1->halfSize).v[2]),0x20);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
   auVar4 = vsubps_avx(auVar5,auVar3);
   auVar2._0_4_ = auVar5._0_4_ + auVar3._0_4_;
   auVar2._4_4_ = auVar5._4_4_ + auVar3._4_4_;
@@ -989,17 +986,17 @@ void __cdecl Bounds_AddPoint(Bounds *param_1,vec3_t *param_2)
   auVar4._4_4_ = (auVar5._4_4_ + auVar6._4_4_) * g_oneHalf.v._4_4_;
   auVar4._8_4_ = (auVar5._8_4_ + auVar6._8_4_) * g_oneHalf.v._8_4_;
   auVar4._12_4_ = (auVar5._12_4_ + auVar6._12_4_) * g_oneHalf.v._12_4_;
-  (param_1->midPoint).v[0] = auVar4._0_4_;
+  (bounds->midPoint).v[0] = auVar4._0_4_;
   auVar6 = vsubps_avx(auVar4,auVar5);
   fVar1 = (float)vextractps_avx(auVar4,1);
-  (param_1->midPoint).v[1] = fVar1;
+  (bounds->midPoint).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar4,2);
-  (param_1->midPoint).v[2] = fVar1;
-  (param_1->halfSize).v[0] = auVar6._0_4_;
+  (bounds->midPoint).v[2] = fVar1;
+  (bounds->halfSize).v[0] = auVar6._0_4_;
   fVar1 = (float)vextractps_avx(auVar6,1);
-  (param_1->halfSize).v[1] = fVar1;
+  (bounds->halfSize).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar6,2);
-  (param_1->halfSize).v[2] = fVar1;
+  (bounds->halfSize).v[2] = fVar1;
   return;
 }
 
@@ -1017,8 +1014,8 @@ void __cdecl Bounds_AddPoint(Bounds *param_1,vec3_t *param_2)
 
 void __thiscall
 BgPlayerTraceInfo::SetRideMover
-          (BgPlayerTraceInfo *this,BgAntiLag *param_1,int param_2,int param_3,BgHandler *param_4,
-          playerState_s *param_5)
+          (BgPlayerTraceInfo *this,BgAntiLag *antiLag,int antiLagTime,int rideMoverEnt,
+          BgHandler *handler,playerState_s *ps)
 
 {
   BGMovingPlatformPS *this_00;
@@ -1059,10 +1056,10 @@ BgPlayerTraceInfo::SetRideMover
     this->m_rideMoverIndex = -1;
     return;
   }
-  if (iVar8 == param_3) {
+  if (iVar8 == rideMoverEnt) {
     return;
   }
-  if (param_3 != 0x7ff) {
+  if (rideMoverEnt != 0x7ff) {
     iVar8 = *(int *)&(this->m_moverList).field_0x108;
     iVar7 = 0;
     if (0 < (longlong)iVar8) {
@@ -1079,7 +1076,7 @@ BgPlayerTraceInfo::SetRideMover
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        if (*(int *)pfVar9 == param_3) {
+        if (*(int *)pfVar9 == rideMoverEnt) {
           this->m_rideMoverIndex = iVar7;
           break;
         }
@@ -1092,7 +1089,7 @@ BgPlayerTraceInfo::SetRideMover
     local_7c = 0;
     local_78 = 0;
     bVar3 = BgAntiLag::GetEntityInfoAtTime
-                      (param_1,param_5->clientNum,param_3,0xb,param_2,
+                      (antiLag,ps->clientNum,rideMoverEnt,0xb,antiLagTime,
                        (BgAntiLagEntityInfo *)local_e8);
     if (bVar3) {
       if (*(longlong *)&(this->m_moverList).field_0x108 == 0) {
@@ -1155,13 +1152,13 @@ BgPlayerTraceInfo::SetRideMover
   }
   this->m_rideMoverIndex = -1;
 LAB_14031e438:
-  this_00 = &param_5->movingPlatforms;
+  this_00 = &ps->movingPlatforms;
   if (this->m_rideMoverIndex == -1) {
-    BGMovingPlatformPS::ClearMoverID(this_00,param_5,param_4);
+    BGMovingPlatformPS::ClearMoverID(this_00,ps,handler);
   }
   else {
     BGMovingPlatformPS::SetMoverEntityID
-              (this_00,param_5,param_4,this_00->m_movingPlatformEntity,param_3,false,false);
+              (this_00,ps,handler,this_00->m_movingPlatformEntity,rideMoverEnt,false,false);
   }
   return;
 }
@@ -1186,7 +1183,8 @@ LAB_14031e438:
 
 void __thiscall
 BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
-          (BgPlayerTraceInfo *this,pmove_t *param_1,BgAntiLagEntityInfo *param_2,int param_3)
+          (BgPlayerTraceInfo *this,pmove_t *pm,BgAntiLagEntityInfo *antilagList,
+          int antilagMoverCount)
 
 {
   playerState_s *ppVar1;
@@ -1202,12 +1200,12 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
   ulonglong uVar11;
   undefined1 *puVar12;
   float *pfVar13;
-  BgAntiLagEntityInfo *pBVar14;
-  ushort *puVar15;
-  ulonglong uVar16;
+  BgAntiLagEntityInfo *antiLagentity;
+  ushort *puVar14;
+  ulonglong uVar15;
   BgPlayerTraceInfo *this_00;
-  uint uVar17;
-  uint *puVar18;
+  uint uVar16;
+  uint *puVar17;
   undefined1 auStackY_4d8 [32];
   undefined4 local_490;
   float local_488;
@@ -1226,11 +1224,11 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
   
   local_450 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  uVar16 = (ulonglong)param_3;
-  local_474 = param_3;
-  local_470 = param_2;
+  uVar15 = (ulonglong)antilagMoverCount;
+  local_474 = antilagMoverCount;
+  local_470 = antilagList;
   local_460 = this;
-  local_458 = param_1;
+  local_458 = pm;
   if (this->m_ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x20a,
@@ -1256,18 +1254,18 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
   else {
     uVar6 = (this->m_ps->movingPlatforms).m_movingPlatformEntity;
   }
-  uVar17 = 0;
+  uVar16 = 0;
   local_478 = uVar6;
-  if (0 < param_3) {
+  if (0 < antilagMoverCount) {
     lVar8 = 0;
-    puVar15 = (ushort *)&param_2->field_0x1a;
+    puVar14 = (ushort *)&antilagList->field_0x1a;
     do {
-      local_248[lVar8] = uVar17;
-      if (*puVar15 == uVar6) {
+      local_248[lVar8] = uVar16;
+      if (*puVar14 == uVar6) {
         local_448[lVar8] = 0.0;
       }
       else {
-        pBVar10 = param_2 + (int)uVar17;
+        pBVar10 = antilagList + (int)uVar16;
         if (pBVar10 == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x32a,
@@ -1299,28 +1297,29 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
         fVar4 = (ppVar1->origin).v[2] - local_480;
         local_448[lVar8] = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
         pfVar13 = &local_488;
-        for (lVar7 = 0xc; param_2 = local_470, uVar6 = local_478, lVar7 != 0; lVar7 = lVar7 + -1) {
+        for (lVar7 = 0xc; antilagList = local_470, uVar6 = local_478, lVar7 != 0; lVar7 = lVar7 + -1
+            ) {
           *(undefined1 *)pfVar13 = 0;
           pfVar13 = (float *)((longlong)pfVar13 + 1);
         }
       }
-      uVar17 = uVar17 + 1;
+      uVar16 = uVar16 + 1;
       lVar8 = lVar8 + 1;
-      puVar15 = puVar15 + 0x46;
-    } while (lVar8 < (longlong)uVar16);
-    uVar16 = (ulonglong)local_474;
+      puVar14 = puVar14 + 0x46;
+    } while (lVar8 < (longlong)uVar15);
+    uVar15 = (ulonglong)local_474;
   }
-  uVar17 = (uint)uVar16;
-  (**(code **)(this->_padding_ + 0x18))(this,uVar16 & 0xffffffff,local_248,local_448);
+  uVar16 = (uint)uVar15;
+  (**(code **)(this->_padding_ + 0x18))(this,uVar15 & 0xffffffff,local_248,local_448);
   pBVar10 = local_470;
   uVar6 = 5;
-  if ((int)uVar17 < 5) {
-    uVar6 = uVar17;
+  if ((int)uVar16 < 5) {
+    uVar6 = uVar16;
   }
   this_00 = this;
   if (uVar6 != 0) {
-    puVar18 = local_248;
-    uVar16 = (ulonglong)uVar6;
+    puVar17 = local_248;
+    uVar15 = (ulonglong)uVar6;
     do {
       if (4 < *(ulonglong *)&(this->m_moverList).field_0x108) {
                     /* WARNING: Subroutine does not return */
@@ -1344,7 +1343,7 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
       puVar9[0xc] = 0;
       puVar12 = &(this->m_moverList).field_0x108;
       *(longlong *)puVar12 = *(longlong *)puVar12 + 1;
-      if (uVar17 <= *puVar18) {
+      if (uVar16 <= *puVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x22f,
                            ASSERT_TYPE_ASSERT,
@@ -1352,22 +1351,22 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
                            "antilagListIndex doesn\'t index antilagMoverCount\n\t%i not in [0, %i)")
         ;
       }
-      pBVar14 = pBVar10 + (int)*puVar18;
-      *puVar9 = (uint)*(ushort *)&pBVar14->field_0x1a;
-      BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar14,(vec3_t *)(puVar9 + 1));
-      puVar9[4] = (uint)((vec3_t *)&pBVar14->field_0xc)->v[0];
-      puVar9[5] = *(uint *)&pBVar14->field_0x10;
-      puVar9[6] = *(uint *)&pBVar14->field_0x14;
-      puVar9[7] = (uint)(pBVar14->velocity).v[0];
-      puVar9[8] = (uint)(pBVar14->velocity).v[1];
-      puVar9[9] = (uint)(pBVar14->velocity).v[2];
-      puVar9[10] = (uint)(pBVar14->angVelocity).v[0];
-      puVar9[0xb] = (uint)(pBVar14->angVelocity).v[1];
-      puVar9[0xc] = (uint)(pBVar14->angVelocity).v[2];
-      puVar18 = puVar18 + 1;
-      uVar16 = uVar16 - 1;
+      antiLagentity = pBVar10 + (int)*puVar17;
+      *puVar9 = (uint)*(ushort *)&antiLagentity->field_0x1a;
+      BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)antiLagentity,(vec3_t *)(puVar9 + 1));
+      puVar9[4] = (uint)((vec3_t *)&antiLagentity->field_0xc)->v[0];
+      puVar9[5] = *(uint *)&antiLagentity->field_0x10;
+      puVar9[6] = *(uint *)&antiLagentity->field_0x14;
+      puVar9[7] = (uint)(antiLagentity->velocity).v[0];
+      puVar9[8] = (uint)(antiLagentity->velocity).v[1];
+      puVar9[9] = (uint)(antiLagentity->velocity).v[2];
+      puVar9[10] = (uint)(antiLagentity->angVelocity).v[0];
+      puVar9[0xb] = (uint)(antiLagentity->angVelocity).v[1];
+      puVar9[0xc] = (uint)(antiLagentity->angVelocity).v[2];
+      puVar17 = puVar17 + 1;
+      uVar15 = uVar15 - 1;
       this_00 = local_460;
-    } while (uVar16 != 0);
+    } while (uVar15 != 0);
   }
   SetRideMover(this_00,local_458->antiLag,(local_458->cmd).serverTime,
                (this_00->m_ps->movingPlatforms).m_movingPlatformEntity,local_458->m_bgHandler,
@@ -1392,11 +1391,10 @@ BgPlayerTraceInfo::SetMoverListFromAntilagBuffer
 
 void __thiscall
 BgTrace::PerformPlayerToEntityTrace
-          (BgTrace *this,int param_1,Bounds *param_2,vec3_t *param_3,vec3_t *param_4,
-          trace_t *param_5)
+          (BgTrace *this,int entIndex,Bounds *bounds,vec3_t *start,vec3_t *end,trace_t *outResult)
 
 {
-  char *pcVar1;
+  char *str;
   undefined1 auStackY_518 [32];
   BgTraceLocalData local_4e8;
   int local_238 [128];
@@ -1413,16 +1411,16 @@ BgTrace::PerformPlayerToEntityTrace
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x23d,
                        ASSERT_TYPE_ASSERT,"(m_playerInfo->m_ps)","%s");
   }
-  InitCoreTraceData(this,&local_4e8,param_2,param_3,param_4,param_5);
+  InitCoreTraceData(this,&local_4e8,bounds,start,end,outResult);
   this->m_localData->ignoreListCount = 0;
   this->m_localData->ignoreList = local_238;
-  GetBodiesForMover(this,param_1,0x80,&this->m_localData->numSubTraceMovers,
+  GetBodiesForMover(this,entIndex,0x80,&this->m_localData->numSubTraceMovers,
                     this->m_localData->subTraceMovers);
-  pcVar1 = "PMove Trace No Cage";
+  str = "PMove Trace No Cage";
   if (this->m_localData->cage != (BG_PMove_Cage *)0x0) {
-    pcVar1 = "PMove Trace Cage";
+    str = "PMove Trace Cage";
   }
-  Sys_ProfBeginNamedEvent(0xff9400d3,pcVar1);
+  Sys_ProfBeginNamedEvent(0xff9400d3,str);
   (**(code **)(this->m_playerInfo->_padding_ + 8))();
   InitShapeCast(this);
   CastShape(this,true);
@@ -1449,8 +1447,8 @@ BgTrace::PerformPlayerToEntityTrace
 
 void __thiscall
 BgTrace::LegacyTraceHandler
-          (BgTrace *this,Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          Bounds *param_5,int param_6,int param_7,playerState_s *param_8)
+          (BgTrace *this,Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,
+          Bounds *bounds,int passEntityNum,int contentMask,playerState_s *ps)
 
 {
   uint uVar1;
@@ -1486,15 +1484,15 @@ BgTrace::LegacyTraceHandler
     if (bVar3) {
       local_38[0].m_flags = local_38[0].m_flags | 4;
     }
-    PM_traceHandler(this->m_playerInfo,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                    param_8,local_38);
+    PM_traceHandler(this->m_playerInfo,worldId,results,start,end,bounds,passEntityNum,contentMask,ps
+                    ,local_38);
   }
   else {
     local_30._padding_ = this->_padding_;
     local_30.m_playerInfo = this->m_playerInfo;
     local_30.m_localData = this->m_localData;
-    local_30._padding_ = CONCAT44((int)((ulonglong)this->_padding_ >> 0x20),param_6);
-    PerformPlayerTrace(&local_30,param_5,param_3,param_4,param_2);
+    local_30._padding_ = CONCAT44((int)((ulonglong)this->_padding_ >> 0x20),passEntityNum);
+    PerformPlayerTrace(&local_30,bounds,start,end,results);
   }
   return;
 }
@@ -1515,8 +1513,8 @@ BgTrace::LegacyTraceHandler
 
 void __thiscall
 BgTrace::LegacyTrace
-          (BgTrace *this,pmove_t *param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          Bounds *param_5,int param_6,int param_7)
+          (BgTrace *this,pmove_t *pm,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int passEntityNum,int contentMask)
 
 {
   dvar_t *pdVar1;
@@ -1530,14 +1528,14 @@ BgTrace::LegacyTrace
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_useBgTraceSystem);
   if ((pdVar1->current).enabled == false) {
-    PM_trace(param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+    PM_trace(pm,results,start,end,bounds,passEntityNum,contentMask);
   }
   else {
     local_28._padding_ = this->_padding_;
     local_28.m_playerInfo = this->m_playerInfo;
     local_28.m_localData = this->m_localData;
-    local_28._padding_ = CONCAT44((int)((ulonglong)this->_padding_ >> 0x20),param_6);
-    PerformPlayerTrace(&local_28,param_5,param_3,param_4,param_2);
+    local_28._padding_ = CONCAT44((int)((ulonglong)this->_padding_ >> 0x20),passEntityNum);
+    PerformPlayerTrace(&local_28,bounds,start,end,results);
   }
   return;
 }
@@ -1558,8 +1556,8 @@ BgTrace::LegacyTrace
 
 void __thiscall
 BgTrace::LegacyPlayerTrace
-          (BgTrace *this,pmove_t *param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          Bounds *param_5,int param_6,int param_7,bool param_8)
+          (BgTrace *this,pmove_t *pm,trace_t *outResults,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int passEntityNum,int contentMask,bool allowCheapPointQueries)
 
 {
   uint uVar1;
@@ -1595,15 +1593,15 @@ BgTrace::LegacyPlayerTrace
     if (bVar3) {
       local_38[0].m_flags = local_38[0].m_flags | 4;
     }
-    PM_playerTrace(param_1,param_2,param_3,param_4,param_5,param_6,(uint *)0x0,0,param_7,param_8,
-                   local_38);
+    PM_playerTrace(pm,outResults,start,end,bounds,passEntityNum,(uint *)0x0,0,contentMask,
+                   allowCheapPointQueries,local_38);
   }
   else {
     local_30._padding_ = this->_padding_;
     local_30.m_playerInfo = this->m_playerInfo;
     local_30.m_localData = this->m_localData;
-    local_30._padding_ = CONCAT44((int)((ulonglong)this->_padding_ >> 0x20),param_6);
-    PerformPlayerTrace(&local_30,param_5,param_3,param_4,param_2);
+    local_30._padding_ = CONCAT44((int)((ulonglong)this->_padding_ >> 0x20),passEntityNum);
+    PerformPlayerTrace(&local_30,bounds,start,end,outResults);
   }
   return;
 }
@@ -1624,8 +1622,9 @@ BgTrace::LegacyPlayerTrace
 
 void __thiscall
 BgTrace::LegacyPlayerTraceIgnoreBodies
-          (BgTrace *this,pmove_t *param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          Bounds *param_5,int param_6,uint *param_7,uint param_8,int param_9,bool param_10)
+          (BgTrace *this,pmove_t *pm,trace_t *outResults,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int passEntityNum,uint *ignoreBodies,uint numIgnoreBodies,int contentMask,
+          bool allowCheapPointQueries)
 
 {
   uint uVar1;
@@ -1664,18 +1663,18 @@ BgTrace::LegacyPlayerTraceIgnoreBodies
   if (bVar3) {
     local_38[0].m_flags = local_38[0].m_flags | 4;
   }
-  PM_playerTrace(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-                 local_38);
+  PM_playerTrace(pm,outResults,start,end,bounds,passEntityNum,ignoreBodies,numIgnoreBodies,
+                 contentMask,allowCheapPointQueries,local_38);
   return;
 }
 
 
 // 14031B750  ClearCage  (bgame/bg_trace.cpp:679)
 
-void __cdecl BgPlayerTraceInfo::ClearCage(BG_PMove_Cage *param_1)
+void __cdecl BgPlayerTraceInfo::ClearCage(BG_PMove_Cage *cage)
 
 {
-  param_1->isValid = false;
+  cage->isValid = false;
   return;
 }
 
@@ -1683,13 +1682,13 @@ void __cdecl BgPlayerTraceInfo::ClearCage(BG_PMove_Cage *param_1)
 // 14031B760  DebugPrintCage  (bgame/bg_trace.cpp:737)
 // global DCONST_DVARBOOL_pmove_debugPrintCage 14bb31c00 HighGlobal dvar_t * (8)
 
-void __cdecl BgTrace::DebugPrintCage(bool param_1,int param_2,char *param_3)
+void __cdecl BgTrace::DebugPrintCage(bool isServer,int clientNum,char *message)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DCONST_DVARBOOL_pmove_debugPrintCage;
-  if (param_3 == (char *)0x0) {
+  if (message == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x2e2,
                        ASSERT_TYPE_ASSERT,"(message)","%s");
@@ -1700,7 +1699,7 @@ void __cdecl BgTrace::DebugPrintCage(bool param_1,int param_2,char *param_3)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_pmove_debugPrintCage);
-  if (((pdVar1->current).enabled != false) && (param_1)) {
+  if (((pdVar1->current).enabled != false) && (isServer)) {
     Com_DPrintf(0xe,"%s %d\n");
   }
   return;
@@ -1725,8 +1724,8 @@ void __cdecl BgTrace::DebugPrintCage(bool param_1,int param_2,char *param_3)
 
 BG_PMove_Cage * __thiscall
 BgPlayerTraceInfo::BuildCage
-          (BgPlayerTraceInfo *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,
-          int param_5)
+          (BgPlayerTraceInfo *this,vec3_t *playerOrigin,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int contentMask)
 
 {
   int iVar1;
@@ -1771,7 +1770,7 @@ BgPlayerTraceInfo::BuildCage
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_pmove_useCage);
   pdVar4 = DCONST_DVARBOOL_pmove_useServerCage;
-  if (((pdVar3->current).enabled != false) && ((bg_pmove_contents & param_5) == param_5)) {
+  if (((pdVar3->current).enabled != false) && ((bg_pmove_contents & contentMask) == contentMask)) {
     if ((uint)this->_padding_ < 2) {
       if (DCONST_DVARBOOL_pmove_useServerCage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1786,31 +1785,31 @@ BgPlayerTraceInfo::BuildCage
     }
     pBVar7 = (BG_PMove_Cage *)(**(code **)this->_padding_)(this);
     if (pBVar7->isValid != false) {
-      param_1 = &pBVar7->playerOrigin;
+      playerOrigin = &pBVar7->playerOrigin;
     }
-    fVar11 = param_1->v[2];
-    fVar12 = param_1->v[1];
-    fVar15 = param_1->v[0];
+    fVar11 = playerOrigin->v[2];
+    fVar12 = playerOrigin->v[1];
+    fVar15 = playerOrigin->v[0];
     local_d0.v[0] = fVar15 - s_bg_pmove_cageDims.v[0];
     local_d0.v[1] = fVar12 - s_bg_pmove_cageDims.v[1];
     local_d0.v[2] = fVar11 - s_bg_pmove_cageDims.v[2];
     local_e0.v[0] = fVar15 + s_bg_pmove_cageDims.v[0];
     local_e0.v[1] = fVar12 + s_bg_pmove_cageDims.v[1];
     local_e0.v[2] = s_bg_pmove_cageDims.v[2] + fVar11;
-    auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->halfSize).v[1]),
-                        ZEXT416((uint)(param_4->halfSize).v[0]));
-    auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->halfSize).v[2]),auVar2);
+    auVar2 = vmaxss_avx(ZEXT416((uint)(bounds->halfSize).v[1]),
+                        ZEXT416((uint)(bounds->halfSize).v[0]));
+    auVar2 = vmaxss_avx(ZEXT416((uint)(bounds->halfSize).v[2]),auVar2);
     fVar9 = auVar2._0_4_ * 2.0;
-    local_f8.v[0] = param_2->v[0];
-    local_f8.v[1] = param_2->v[1];
-    local_f8.v[2] = param_2->v[2];
+    local_f8.v[0] = start->v[0];
+    local_f8.v[1] = start->v[1];
+    local_f8.v[2] = start->v[2];
     local_ec = 0.0;
     local_e8 = 0.0;
     local_e4 = 0.0;
     uVar10 = s_bg_pmove_cageDims.v[0];
     uVar13 = s_bg_pmove_cageDims.v[2];
     uVar14 = s_bg_pmove_cageDims.v[1];
-    Bounds_AddPoint((Bounds *)&local_f8._s_1,param_3);
+    Bounds_AddPoint((Bounds *)&local_f8._s_1,end);
     if (((ABS(fVar15 - local_f8.v[0]) <= (float)uVar10 - (fVar9 + local_ec)) &&
         (ABS(fVar12 - local_f8.v[1]) <= (float)uVar14 - (fVar9 + local_e8))) &&
        (ABS(fVar11 - local_f8.v[2]) <= (float)uVar13 - (fVar9 + local_e4))) {
@@ -1916,7 +1915,7 @@ BgTrace * __thiscall BgTrace::BgTrace(BgTrace *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-BgTrace * __thiscall BgTrace::BgTrace(BgTrace *this,BgPlayerTraceInfo *param_1)
+BgTrace * __thiscall BgTrace::BgTrace(BgTrace *this,BgPlayerTraceInfo *playerInfo)
 
 {
   longlong lVar1;
@@ -1925,14 +1924,14 @@ BgTrace * __thiscall BgTrace::BgTrace(BgTrace *this,BgPlayerTraceInfo *param_1)
   *(undefined4 *)&this->_padding_ = 0xffffffff;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
   *(undefined4 *)&this->_padding_ = 0x7ff;
-  plVar2 = &param_1->_padding_;
-  if (param_1 == (BgPlayerTraceInfo *)0x0) {
+  plVar2 = &playerInfo->_padding_;
+  if (playerInfo == (BgPlayerTraceInfo *)0x0) {
     plVar2 = (longlong *)0x0;
   }
   lVar1 = plVar2[1];
   this->_padding_ = *plVar2;
   this->_padding_ = lVar1;
-  this->m_playerInfo = param_1;
+  this->m_playerInfo = playerInfo;
   this->m_localData = (BgTraceLocalData *)0x0;
   return this;
 }
@@ -1950,20 +1949,20 @@ BgTrace * __thiscall BgTrace::BgTrace(BgTrace *this,BgPlayerTraceInfo *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall BgTrace::Reset(BgTrace *this,BgPlayerTraceInfo *param_1)
+void __thiscall BgTrace::Reset(BgTrace *this,BgPlayerTraceInfo *playerInfo)
 
 {
   longlong lVar1;
   longlong *plVar2;
   
-  plVar2 = &param_1->_padding_;
-  if (param_1 == (BgPlayerTraceInfo *)0x0) {
+  plVar2 = &playerInfo->_padding_;
+  if (playerInfo == (BgPlayerTraceInfo *)0x0) {
     plVar2 = (longlong *)0x0;
   }
   lVar1 = plVar2[1];
   this->_padding_ = *plVar2;
   this->_padding_ = lVar1;
-  this->m_playerInfo = param_1;
+  this->m_playerInfo = playerInfo;
   this->m_localData = (BgTraceLocalData *)0x0;
   return;
 }
@@ -1988,13 +1987,13 @@ BgTraceBase * __thiscall BgTraceBase::BgTraceBase(BgTraceBase *this)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgTraceBase::ResetBaseInfo(BgTraceBase *this,Physics_WorldId param_1,int param_2,int param_3)
+BgTraceBase::ResetBaseInfo(BgTraceBase *this,Physics_WorldId worldId,int traceMask,int ignoreEnt)
 
 {
   this->m_flags = 0;
-  this->m_traceMask = param_2 & 0xfdffbfff;
-  this->m_worldId = param_1;
-  this->m_ignoreEnt = param_3;
+  this->m_traceMask = traceMask & 0xfdffbfff;
+  this->m_worldId = worldId;
+  this->m_ignoreEnt = ignoreEnt;
   return;
 }
 
@@ -2041,29 +2040,30 @@ BgPlayerTraceInfo * __thiscall BgPlayerTraceInfo::BgPlayerTraceInfo(BgPlayerTrac
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-BgPlayerTraceInfo::ResetPmovePlayerTraceInfo(BgPlayerTraceInfo *this,pmove_t *param_1,bool param_2)
+BgPlayerTraceInfo::ResetPmovePlayerTraceInfo
+          (BgPlayerTraceInfo *this,pmove_t *pm,bool updateMoverInfo)
 
 {
   int iVar1;
   uint uVar2;
-  playerState_s *ppVar3;
-  BgHandler *pBVar4;
-  BgPlayerTraceInfo *pBVar5;
-  BgTrace *pBVar6;
-  longlong lVar7;
-  dvar_t *pdVar8;
-  undefined4 uVar9;
-  longlong *plVar10;
+  playerState_s *ps;
+  BgHandler *pBVar3;
+  BgPlayerTraceInfo *pBVar4;
+  BgTrace *pBVar5;
+  longlong lVar6;
+  dvar_t *pdVar7;
+  undefined4 uVar8;
+  longlong *plVar9;
   BgAntiLagEntityInfo *this_00;
-  longlong lVar11;
+  longlong lVar10;
   undefined1 auStackY_4698 [32];
   uint local_4658 [4];
   BgAntiLagEntityInfo local_4648 [128];
   ulonglong local_48;
   
-  pdVar8 = DCONST_DVARBOOL_useBgTraceSystem;
+  pdVar7 = DCONST_DVARBOOL_useBgTraceSystem;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4698;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
@@ -2074,62 +2074,62 @@ BgPlayerTraceInfo::ResetPmovePlayerTraceInfo(BgPlayerTraceInfo *this,pmove_t *pa
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_useBgTraceSystem);
-  if ((pdVar8->current).enabled != false) {
-    ppVar3 = param_1->ps;
-    if (ppVar3 == (playerState_s *)0x0) {
+  if ((pdVar7->current).enabled != false) {
+    ps = pm->ps;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x39f,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pBVar5 = param_1->m_playerTraceInfo;
-    iVar1 = ppVar3->clientNum;
-    uVar2 = param_1->tracemask;
-    uVar9 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
-    *(int *)&pBVar5->_padding_ = iVar1;
-    *(undefined4 *)&pBVar5->_padding_ = uVar9;
-    *(undefined4 *)((longlong)&pBVar5->_padding_ + 4) = 0;
-    *(uint *)((longlong)&pBVar5->_padding_ + 4) = uVar2 & 0xfdffbfff;
-    pBVar5 = param_1->m_playerTraceInfo;
-    pBVar4 = this->m_bgHandler;
-    pBVar5->m_localClientNum = param_1->localClientNum;
-    pBVar5->m_ps = ppVar3;
-    pBVar5->m_bgHandler = pBVar4;
-    pdVar8 = DCONST_DVARBOOL_usePmoveMoverSystem;
+    pBVar4 = pm->m_playerTraceInfo;
+    iVar1 = ps->clientNum;
+    uVar2 = pm->tracemask;
+    uVar8 = (**(code **)((longlong)*this->m_bgHandler + 0xf8))();
+    *(int *)&pBVar4->_padding_ = iVar1;
+    *(undefined4 *)&pBVar4->_padding_ = uVar8;
+    *(undefined4 *)((longlong)&pBVar4->_padding_ + 4) = 0;
+    *(uint *)((longlong)&pBVar4->_padding_ + 4) = uVar2 & 0xfdffbfff;
+    pBVar4 = pm->m_playerTraceInfo;
+    pBVar3 = this->m_bgHandler;
+    pBVar4->m_localClientNum = pm->localClientNum;
+    pBVar4->m_ps = ps;
+    pBVar4->m_bgHandler = pBVar3;
+    pdVar7 = DCONST_DVARBOOL_usePmoveMoverSystem;
     if (DCONST_DVARBOOL_usePmoveMoverSystem == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_usePmoveMoverSystem);
-    if (((pdVar8->current).enabled != false) && (param_2)) {
-      uVar2 = (param_1->cmd).serverTime;
-      SetRideMover(param_1->m_playerTraceInfo,param_1->antiLag,uVar2,
-                   (ppVar3->movingPlatforms).m_movingPlatformEntity,param_1->m_bgHandler,ppVar3);
+    if (((pdVar7->current).enabled != false) && (updateMoverInfo)) {
+      uVar2 = (pm->cmd).serverTime;
+      SetRideMover(pm->m_playerTraceInfo,pm->antiLag,uVar2,
+                   (ps->movingPlatforms).m_movingPlatformEntity,pm->m_bgHandler,ps);
       this_00 = local_4648;
-      lVar11 = 0x80;
+      lVar10 = 0x80;
       do {
         BgAntiLagEntityInfo::BgAntiLagEntityInfo(this_00);
         this_00 = this_00 + 1;
-        lVar11 = lVar11 + -1;
-      } while (lVar11 != 0);
+        lVar10 = lVar10 + -1;
+      } while (lVar10 != 0);
       local_4658[0] = 0;
       BgAntiLag::GetEntityInfoListAtTime
-                (param_1->antiLag,ppVar3->clientNum,0x2b,0x80,uVar2,local_4658,local_4648);
-      SetMoverListFromAntilagBuffer(param_1->m_playerTraceInfo,param_1,local_4648,local_4658[0]);
+                (pm->antiLag,ps->clientNum,0x2b,0x80,uVar2,local_4658,local_4648);
+      SetMoverListFromAntilagBuffer(pm->m_playerTraceInfo,pm,local_4648,local_4658[0]);
     }
   }
-  pBVar5 = param_1->m_playerTraceInfo;
-  pBVar6 = param_1->m_trace;
-  plVar10 = &pBVar5->_padding_;
-  if (pBVar5 == (BgPlayerTraceInfo *)0x0) {
-    plVar10 = (longlong *)0x0;
+  pBVar4 = pm->m_playerTraceInfo;
+  pBVar5 = pm->m_trace;
+  plVar9 = &pBVar4->_padding_;
+  if (pBVar4 == (BgPlayerTraceInfo *)0x0) {
+    plVar9 = (longlong *)0x0;
   }
-  lVar11 = *plVar10;
-  lVar7 = plVar10[1];
-  pBVar6->m_localData = (BgTraceLocalData *)0x0;
-  pBVar6->m_playerInfo = pBVar5;
-  pBVar6->_padding_ = lVar11;
-  pBVar6->_padding_ = lVar7;
+  lVar10 = *plVar9;
+  lVar6 = plVar9[1];
+  pBVar5->m_localData = (BgTraceLocalData *)0x0;
+  pBVar5->m_playerInfo = pBVar4;
+  pBVar5->_padding_ = lVar10;
+  pBVar5->_padding_ = lVar6;
   return;
 }
 
@@ -2148,7 +2148,7 @@ BgPlayerTraceInfo::ResetPmovePlayerTraceInfo(BgPlayerTraceInfo *this,pmove_t *pa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgPlayerTraceInfo::UpdatePrePmove(BgPlayerTraceInfo *this,pmove_t *param_1)
+void __thiscall BgPlayerTraceInfo::UpdatePrePmove(BgPlayerTraceInfo *this,pmove_t *pm)
 
 {
   BgPlayerTraceInfo *pBVar1;
@@ -2158,13 +2158,13 @@ void __thiscall BgPlayerTraceInfo::UpdatePrePmove(BgPlayerTraceInfo *this,pmove_
   dvar_t *pdVar5;
   longlong *plVar6;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trace.cpp",0x3bd,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->antiLag != (BgAntiLag *)0x0) {
-    BgAntiLag::ValidateRefCountZero(param_1->antiLag,"Pre PmoveSingle.");
+  if (pm->antiLag != (BgAntiLag *)0x0) {
+    BgAntiLag::ValidateRefCountZero(pm->antiLag,"Pre PmoveSingle.");
   }
   pdVar4 = DCONST_DVARBOOL_useBgTraceSystem;
   if (DCONST_DVARBOOL_useBgTraceSystem == (dvar_t *)0x0) {
@@ -2187,8 +2187,8 @@ void __thiscall BgPlayerTraceInfo::UpdatePrePmove(BgPlayerTraceInfo *this,pmove_
                          ASSERT_TYPE_ASSERT,"",
                          "Cannot use usePmoveMoverSystem without also using useBgTraceSystem.");
     }
-    pBVar1 = param_1->m_playerTraceInfo;
-    pBVar2 = param_1->m_trace;
+    pBVar1 = pm->m_playerTraceInfo;
+    pBVar2 = pm->m_trace;
     plVar6 = &pBVar1->_padding_;
     if (pBVar1 == (BgPlayerTraceInfo *)0x0) {
       plVar6 = (longlong *)0x0;
@@ -2200,7 +2200,7 @@ void __thiscall BgPlayerTraceInfo::UpdatePrePmove(BgPlayerTraceInfo *this,pmove_
     pBVar2->m_localData = (BgTraceLocalData *)0x0;
   }
   else {
-    ResetPmovePlayerTraceInfo(this,param_1,true);
+    ResetPmovePlayerTraceInfo(this,pm,true);
   }
   return;
 }
@@ -2218,11 +2218,11 @@ void __thiscall BgPlayerTraceInfo::UpdatePrePmove(BgPlayerTraceInfo *this,pmove_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgPlayerTraceInfo::UpdatePostPmove(BgPlayerTraceInfo *this,pmove_t *param_1)
+void __thiscall BgPlayerTraceInfo::UpdatePostPmove(BgPlayerTraceInfo *this,pmove_t *pm)
 
 {
-  if (param_1->antiLag != (BgAntiLag *)0x0) {
-    BgAntiLag::ValidateRefCountZero(param_1->antiLag,"Post PmoveSingle.");
+  if (pm->antiLag != (BgAntiLag *)0x0) {
+    BgAntiLag::ValidateRefCountZero(pm->antiLag,"Post PmoveSingle.");
     return;
   }
   return;
@@ -2241,7 +2241,8 @@ void __thiscall BgPlayerTraceInfo::UpdatePostPmove(BgPlayerTraceInfo *this,pmove
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall BgTrace::BgTraceToQueryContext(BgTrace *this,PhysicsQuery_ContextSettings *param_1)
+void __thiscall
+BgTrace::BgTraceToQueryContext(BgTrace *this,PhysicsQuery_ContextSettings *outSettings)
 
 {
   bool bVar1;
@@ -2249,27 +2250,27 @@ void __thiscall BgTrace::BgTraceToQueryContext(BgTrace *this,PhysicsQuery_Contex
   
   uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   if ((uVar2 >> 6 & 1) != 0) {
-    param_1->m_flags = param_1->m_flags | 1;
+    outSettings->m_flags = outSettings->m_flags | 1;
     uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   }
   if ((uVar2 >> 7 & 1) != 0) {
-    param_1->m_flags = param_1->m_flags | 2;
+    outSettings->m_flags = outSettings->m_flags | 2;
     uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   }
   if ((uVar2 >> 8 & 1) != 0) {
-    param_1->m_flags = param_1->m_flags | 8;
+    outSettings->m_flags = outSettings->m_flags | 8;
     uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   }
   if ((uVar2 >> 9 & 1) != 0) {
-    param_1->m_flags = param_1->m_flags | 0x10;
+    outSettings->m_flags = outSettings->m_flags | 0x10;
     uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   }
   if ((uVar2 >> 1 & 1) != 0) {
-    param_1->m_flags = param_1->m_flags | 0x20;
+    outSettings->m_flags = outSettings->m_flags | 0x20;
   }
   bVar1 = Com_GameMode_SupportsFeature(ALLOW_OWNER_CHILDREN_ON_PLAYER_TRACES);
   if (bVar1) {
-    param_1->m_flags = param_1->m_flags | 4;
+    outSettings->m_flags = outSettings->m_flags | 4;
   }
   return;
 }

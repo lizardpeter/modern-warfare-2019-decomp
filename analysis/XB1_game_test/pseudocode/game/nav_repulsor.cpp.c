@@ -39,46 +39,46 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140D6E800  Nav_GetNextRepulsor  (game/nav_repulsor.cpp:37)
 
-nav_repulsor_s * __cdecl Nav_GetNextRepulsor(nav_repulsor_s *param_1)
+nav_repulsor_s * __cdecl Nav_GetNextRepulsor(nav_repulsor_s *pRepulsor)
 
 {
-  if (param_1 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"( pRepulsor )","%s");
   }
-  if (param_1->nextIdx < 0) {
+  if (pRepulsor->nextIdx < 0) {
     return (nav_repulsor_s *)0x0;
   }
-  if (0xff < (ushort)param_1->nextIdx) {
+  if (0xff < (ushort)pRepulsor->nextIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x29,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pRepulsor->nextIdx ) < (unsigned)( NAV_MAX_REPULSORS )",
                        "pRepulsor->nextIdx doesn\'t index NAV_MAX_REPULSORS\n\t%i not in [0, %i)");
   }
-  return g_NavData.repulsors + param_1->nextIdx;
+  return g_NavData.repulsors + pRepulsor->nextIdx;
 }
 
 
 // 140D6E600  Nav_FindRepulsorByEntNum  (game/nav_repulsor.cpp:47)
 // global g_NavData unique:10000072 HighGlobal bool (1)
 
-nav_repulsor_s * __cdecl Nav_FindRepulsorByEntNum(int param_1)
+nav_repulsor_s * __cdecl Nav_FindRepulsorByEntNum(int entNum)
 
 {
-  nav_repulsor_s *pnVar1;
+  nav_repulsor_s *pRepulsor;
   
-  pnVar1 = Nav_GetFirstRepulsor();
+  pRepulsor = Nav_GetFirstRepulsor();
   while( true ) {
-    if (pnVar1 == (nav_repulsor_s *)0x0) {
+    if (pRepulsor == (nav_repulsor_s *)0x0) {
       return (nav_repulsor_s *)0x0;
     }
-    if (pnVar1->entNum == param_1) break;
-    pnVar1 = Nav_GetNextRepulsor(pnVar1);
+    if (pRepulsor->entNum == entNum) break;
+    pRepulsor = Nav_GetNextRepulsor(pRepulsor);
   }
   if (g_NavData.bNavPowerInitialized != false) {
-    return pnVar1;
+    return pRepulsor;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x37,
@@ -89,21 +89,21 @@ nav_repulsor_s * __cdecl Nav_FindRepulsorByEntNum(int param_1)
 // 140D6E6B0  Nav_FindRepulsorByName  (game/nav_repulsor.cpp:66)
 // global g_NavData unique:10000072 HighGlobal bool (1)
 
-nav_repulsor_s * __cdecl Nav_FindRepulsorByName(scr_string_t param_1)
+nav_repulsor_s * __cdecl Nav_FindRepulsorByName(scr_string_t name)
 
 {
-  nav_repulsor_s *pnVar1;
+  nav_repulsor_s *pRepulsor;
   
-  pnVar1 = Nav_GetFirstRepulsor();
+  pRepulsor = Nav_GetFirstRepulsor();
   while( true ) {
-    if (pnVar1 == (nav_repulsor_s *)0x0) {
+    if (pRepulsor == (nav_repulsor_s *)0x0) {
       return (nav_repulsor_s *)0x0;
     }
-    if (pnVar1->name == param_1) break;
-    pnVar1 = Nav_GetNextRepulsor(pnVar1);
+    if (pRepulsor->name == name) break;
+    pRepulsor = Nav_GetNextRepulsor(pRepulsor);
   }
   if (g_NavData.bNavPowerInitialized != false) {
-    return pnVar1;
+    return pRepulsor;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x4a,
@@ -114,50 +114,50 @@ nav_repulsor_s * __cdecl Nav_FindRepulsorByName(scr_string_t param_1)
 // 140D6E1D0  Nav_CreateRepulsor  (game/nav_repulsor.cpp:86)
 
 nav_repulsor_s * __cdecl
-Nav_CreateRepulsor(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,float param_5,
-                  int param_6,int param_7,scr_string_t param_8,bool param_9)
+Nav_CreateRepulsor(nav_space_s *pSpace,vec3_t *pos,vec3_t *vel,int duration,float radius,int entNum,
+                  int usageFlags,scr_string_t name,bool bBadplace)
 
 {
   bool bVar1;
   nav_repulsor_s *pnVar2;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  if (param_5 <= 0.0) {
+  if (radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"( radius > 0.f )","%s");
   }
-  if (param_6 != 0x7ff) {
-    pnVar2 = Nav_FindRepulsorByEntNum(param_6);
+  if (entNum != 0x7ff) {
+    pnVar2 = Nav_FindRepulsorByEntNum(entNum);
     if (pnVar2 != (nav_repulsor_s *)0x0) {
       Nav_DestroyRepulsor(pnVar2);
     }
   }
   pnVar2 = Nav_AllocRepulsor();
   if (pnVar2 != (nav_repulsor_s *)0x0) {
-    pnVar2->bBadplace = param_9;
-    pnVar2->duration = param_4;
-    Scr_SetString(&pnVar2->name,param_8);
-    pnVar2->usageFlags = param_7;
-    pnVar2->radius = param_5;
-    pnVar2->entNum = param_6;
-    (pnVar2->origin).v[0] = param_2->v[0];
-    (pnVar2->origin).v[1] = param_2->v[1];
-    (pnVar2->origin).v[2] = param_2->v[2];
-    (pnVar2->velocity).v[0] = param_3->v[0];
-    (pnVar2->velocity).v[1] = param_3->v[1];
-    (pnVar2->velocity).v[2] = param_3->v[2];
-    Nav_AddRepulsorToSpace(param_1,pnVar2);
+    pnVar2->bBadplace = bBadplace;
+    pnVar2->duration = duration;
+    Scr_SetString(&pnVar2->name,name);
+    pnVar2->usageFlags = usageFlags;
+    pnVar2->radius = radius;
+    pnVar2->entNum = entNum;
+    (pnVar2->origin).v[0] = pos->v[0];
+    (pnVar2->origin).v[1] = pos->v[1];
+    (pnVar2->origin).v[2] = pos->v[2];
+    (pnVar2->velocity).v[0] = vel->v[0];
+    (pnVar2->velocity).v[1] = vel->v[1];
+    (pnVar2->velocity).v[2] = vel->v[2];
+    Nav_AddRepulsorToSpace(pSpace,pnVar2);
   }
   return pnVar2;
 }
@@ -165,36 +165,36 @@ Nav_CreateRepulsor(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3,int para
 
 // 140D6E520  Nav_DestroyRepulsor  (game/nav_repulsor.cpp:133)
 
-void __cdecl Nav_DestroyRepulsor(nav_repulsor_s *param_1)
+void __cdecl Nav_DestroyRepulsor(nav_repulsor_s *pRepulsor)
 
 {
-  if (param_1 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"( pRepulsor )","%s");
   }
-  Scr_SetString(&param_1->name,0);
-  Nav_RemoveRepulsorFromSpace(param_1->pSpace,param_1);
-  Nav_FreeRepulsor(param_1);
+  Scr_SetString(&pRepulsor->name,0);
+  Nav_RemoveRepulsorFromSpace(pRepulsor->pSpace,pRepulsor);
+  Nav_FreeRepulsor(pRepulsor);
   return;
 }
 
 
 // 140D6E5B0  Nav_DestroyRepulsorByName  (game/nav_repulsor.cpp:145)
 
-void __cdecl Nav_DestroyRepulsorByName(scr_string_t param_1)
+void __cdecl Nav_DestroyRepulsorByName(scr_string_t name)
 
 {
-  nav_repulsor_s *pnVar1;
+  nav_repulsor_s *pRepulsor;
   
-  if ((param_1 != 0) && (pnVar1 = Nav_GetFirstRepulsor(), pnVar1 != (nav_repulsor_s *)0x0)) {
-    while (pnVar1->name != param_1) {
-      pnVar1 = Nav_GetNextRepulsor(pnVar1);
-      if (pnVar1 == (nav_repulsor_s *)0x0) {
+  if ((name != 0) && (pRepulsor = Nav_GetFirstRepulsor(), pRepulsor != (nav_repulsor_s *)0x0)) {
+    while (pRepulsor->name != name) {
+      pRepulsor = Nav_GetNextRepulsor(pRepulsor);
+      if (pRepulsor == (nav_repulsor_s *)0x0) {
         return;
       }
     }
-    Nav_DestroyRepulsor(pnVar1);
+    Nav_DestroyRepulsor(pRepulsor);
   }
   return;
 }
@@ -231,27 +231,27 @@ void __cdecl Nav_DestroyRepulsorByName(scr_string_t param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Nav_AddPlayerRepulsor(int param_1)
+void __cdecl Nav_AddPlayerRepulsor(int entNum)
 
 {
   bool bVar1;
   int iVar2;
-  nav_space_s *pnVar3;
+  nav_space_s *pSpace;
   
   bVar1 = Nav_MeshLoaded();
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(BOTS);
-    if ((bVar1) && (iVar2 = SV_BotIsBotEntClient(g_entities + param_1), iVar2 != 0)) {
+    if ((bVar1) && (iVar2 = SV_BotIsBotEntClient(g_entities + entNum), iVar2 != 0)) {
       return;
     }
-    if ((uint)level.maxclients <= (uint)param_1) {
+    if ((uint)level.maxclients <= (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xb2,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( level.maxclients )",
                          "entNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
     }
-    pnVar3 = Nav_GetDefaultSpace();
-    Nav_CreateRepulsor(pnVar3,&vec3_origin,&vec3_origin,0,15.0,param_1,0x1e,0,false);
+    pSpace = Nav_GetDefaultSpace();
+    Nav_CreateRepulsor(pSpace,&vec3_origin,&vec3_origin,0,15.0,entNum,0x1e,0,false);
   }
   return;
 }
@@ -259,22 +259,22 @@ void __cdecl Nav_AddPlayerRepulsor(int param_1)
 
 // 140D6E8E0  Nav_MoveRepulsorToSpace  (game/nav_repulsor.cpp:186)
 
-void __cdecl Nav_MoveRepulsorToSpace(nav_repulsor_s *param_1,nav_space_s *param_2)
+void __cdecl Nav_MoveRepulsorToSpace(nav_repulsor_s *pRepulsor,nav_space_s *pSpace)
 
 {
-  if (param_1 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"( pRepulsor )","%s");
   }
-  if (param_2 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_2 != param_1->pSpace) {
-    Nav_RemoveRepulsorFromSpace(param_1->pSpace,param_1);
-    Nav_AddRepulsorToSpace(param_2,param_1);
+  if (pSpace != pRepulsor->pSpace) {
+    Nav_RemoveRepulsorFromSpace(pRepulsor->pSpace,pRepulsor);
+    Nav_AddRepulsorToSpace(pSpace,pRepulsor);
   }
   return;
 }
@@ -317,14 +317,14 @@ void __cdecl Nav_MoveRepulsorToSpace(nav_repulsor_s *param_1,nav_space_s *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Nav_UpdateRepulsorPosVel(nav_repulsor_s *param_1)
+void __cdecl Nav_UpdateRepulsorPosVel(nav_repulsor_s *pRepulsor)
 
 {
   uint uVar1;
   gclient_s *pgVar2;
   bool bVar3;
-  nav_space_s *pnVar4;
-  gentity_s *pgVar5;
+  nav_space_s *pSpace;
+  gentity_s *ent;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   float local_48;
@@ -334,12 +334,12 @@ void __cdecl Nav_UpdateRepulsorPosVel(nav_repulsor_s *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"( pRepulsor )","%s");
   }
-  uVar1 = param_1->entNum;
+  uVar1 = pRepulsor->entNum;
   if (uVar1 != 0x7ff) {
     if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -364,35 +364,35 @@ void __cdecl Nav_UpdateRepulsorPosVel(nav_repulsor_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xd3,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( pRepulsor->entNum ) )","%s");
     }
-    local_48 = (param_1->origin).v[0];
-    local_44 = (param_1->origin).v[1];
-    pgVar5 = g_entities + param_1->entNum;
-    local_40 = (param_1->origin).v[2];
-    bVar3 = VecNCompareCustomEpsilon((pgVar5->r).currentOrigin.v,&local_48,0.001,3);
+    local_48 = (pRepulsor->origin).v[0];
+    local_44 = (pRepulsor->origin).v[1];
+    ent = g_entities + pRepulsor->entNum;
+    local_40 = (pRepulsor->origin).v[2];
+    bVar3 = VecNCompareCustomEpsilon((ent->r).currentOrigin.v,&local_48,0.001,3);
     if (!bVar3) {
-      pnVar4 = Nav_FindMostLikelySpace(&(pgVar5->r).currentOrigin,NAV_LAYER_DOG,(nav_space_s *)0x0);
-      if ((pnVar4 != (nav_space_s *)0x0) && (param_1->pSpace != pnVar4)) {
-        Nav_MoveRepulsorToSpace(param_1,pnVar4);
+      pSpace = Nav_FindMostLikelySpace(&(ent->r).currentOrigin,NAV_LAYER_DOG,(nav_space_s *)0x0);
+      if ((pSpace != (nav_space_s *)0x0) && (pRepulsor->pSpace != pSpace)) {
+        Nav_MoveRepulsorToSpace(pRepulsor,pSpace);
       }
     }
     local_58.v[0] = 0.0;
     local_58.v[1] = 0.0;
     local_58.v[2] = 0.0;
-    pgVar2 = pgVar5->client;
+    pgVar2 = ent->client;
     if (pgVar2 == (gclient_s *)0x0) {
-      if (pgVar5->sentient == (sentient_s *)0x0) {
-        if (pgVar5->vehicle == (Vehicle *)0x0) {
-          GTrajectory::GTrajectory((GTrajectory *)&local_38[0]._s_1,pgVar5);
+      if (ent->sentient == (sentient_s *)0x0) {
+        if (ent->vehicle == (Vehicle *)0x0) {
+          GTrajectory::GTrajectory((GTrajectory *)&local_38[0]._s_1,ent);
           BgTrajectory::EvaluatePosTrajectoryDelta
                     ((BgTrajectory *)&local_38[0]._s_1,level.time,&local_58);
         }
         else {
-          AnglesToQuat(&(pgVar5->r).currentAngles,local_38);
-          QuatTransform(local_38,&(pgVar5->vehicle->phys).bodyVel,&local_58);
+          AnglesToQuat(&(ent->r).currentAngles,local_38);
+          QuatTransform(local_38,&(ent->vehicle->phys).bodyVel,&local_58);
         }
       }
       else {
-        Sentient_GetVelocity(pgVar5->sentient,&local_58);
+        Sentient_GetVelocity(ent->sentient,&local_58);
       }
     }
     else {
@@ -400,12 +400,12 @@ void __cdecl Nav_UpdateRepulsorPosVel(nav_repulsor_s *param_1)
       local_58.v[1] = (pgVar2->ps).velocity.v[1];
       local_58.v[2] = (pgVar2->ps).velocity.v[2];
     }
-    (param_1->velocity).v[0] = local_58.v[0];
-    (param_1->velocity).v[2] = local_58.v[2];
-    (param_1->velocity).v[1] = local_58.v[1];
-    (param_1->origin).v[0] = (pgVar5->r).currentOrigin.v[0];
-    (param_1->origin).v[1] = (pgVar5->r).currentOrigin.v[1];
-    (param_1->origin).v[2] = (pgVar5->r).currentOrigin.v[2];
+    (pRepulsor->velocity).v[0] = local_58.v[0];
+    (pRepulsor->velocity).v[2] = local_58.v[2];
+    (pRepulsor->velocity).v[1] = local_58.v[1];
+    (pRepulsor->origin).v[0] = (ent->r).currentOrigin.v[0];
+    (pRepulsor->origin).v[1] = (ent->r).currentOrigin.v[1];
+    (pRepulsor->origin).v[2] = (ent->r).currentOrigin.v[2];
   }
   return;
 }
@@ -435,24 +435,24 @@ void __cdecl Nav_UpdateRepulsorPosVel(nav_repulsor_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_UpdateRepulsors(int param_1)
+void __cdecl Nav_UpdateRepulsors(int milliseconds)
 
 {
   uint uVar1;
-  nav_repulsor_s *pnVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  nav_repulsor_s *pnVar5;
+  nav_repulsor_s *pRepulsor;
+  dvar_t *pdVar2;
+  int iVar3;
+  nav_repulsor_s *pnVar4;
   
-  pnVar5 = Nav_GetFirstRepulsor();
+  pnVar4 = Nav_GetFirstRepulsor();
 joined_r0x000140d6f204:
   do {
-    pnVar2 = pnVar5;
-    if (pnVar2 == (nav_repulsor_s *)0x0) {
+    pRepulsor = pnVar4;
+    if (pRepulsor == (nav_repulsor_s *)0x0) {
       return;
     }
-    pnVar5 = Nav_GetNextRepulsor(pnVar2);
-    uVar1 = pnVar2->entNum;
+    pnVar4 = Nav_GetNextRepulsor(pRepulsor);
+    uVar1 = pRepulsor->entNum;
     if (uVar1 != 0x7ff) {
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -472,29 +472,29 @@ joined_r0x000140d6f204:
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[(int)uVar1] == '\0') || (g_entities[pnVar2->entNum].health < 1)) {
-        Scr_SetString(&pnVar2->name,0);
-        Nav_RemoveRepulsorFromSpace(pnVar2->pSpace,pnVar2);
-        Nav_FreeRepulsor(pnVar2);
+      if ((g_entityIsInUse[(int)uVar1] == '\0') || (g_entities[pRepulsor->entNum].health < 1)) {
+        Scr_SetString(&pRepulsor->name,0);
+        Nav_RemoveRepulsorFromSpace(pRepulsor->pSpace,pRepulsor);
+        Nav_FreeRepulsor(pRepulsor);
         goto joined_r0x000140d6f204;
       }
     }
-    Nav_UpdateRepulsorPosVel(pnVar2);
-    if ((0 < pnVar2->duration) &&
-       (iVar4 = pnVar2->duration - param_1, pnVar2->duration = iVar4, iVar4 < 1)) {
-      Scr_SetString(&pnVar2->name,0);
-      Nav_RemoveRepulsorFromSpace(pnVar2->pSpace,pnVar2);
-      Nav_FreeRepulsor(pnVar2);
+    Nav_UpdateRepulsorPosVel(pRepulsor);
+    if ((0 < pRepulsor->duration) &&
+       (iVar3 = pRepulsor->duration - milliseconds, pRepulsor->duration = iVar3, iVar3 < 1)) {
+      Scr_SetString(&pRepulsor->name,0);
+      Nav_RemoveRepulsorFromSpace(pRepulsor->pSpace,pRepulsor);
+      Nav_FreeRepulsor(pRepulsor);
     }
-    pdVar3 = DCONST_DVARINT_ai_showRepulsors;
+    pdVar2 = DCONST_DVARINT_ai_showRepulsors;
     if (DCONST_DVARINT_ai_showRepulsors == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_ai_showRepulsors);
-    if ((pdVar3->current).integer == 1) {
-      G_DebugCircle(&pnVar2->origin,pnVar2->radius,&colorRed,1,1,1);
+    if ((pdVar2->current).integer == 1) {
+      G_DebugCircle(&pRepulsor->origin,pRepulsor->radius,&colorRed,1,1,1);
     }
   } while( true );
 }
@@ -508,13 +508,13 @@ joined_r0x000140d6f204:
 void __cdecl Nav_DestroyAllRepulsors(void)
 
 {
-  nav_repulsor_s *pnVar1;
+  nav_repulsor_s *pRepulsor;
   
-  pnVar1 = Nav_GetFirstRepulsor();
-  while (pnVar1 != (nav_repulsor_s *)0x0) {
-    Scr_SetString(&pnVar1->name,0);
-    Nav_RemoveRepulsorFromSpace(pnVar1->pSpace,pnVar1);
-    Nav_FreeRepulsor(pnVar1);
+  pRepulsor = Nav_GetFirstRepulsor();
+  while (pRepulsor != (nav_repulsor_s *)0x0) {
+    Scr_SetString(&pRepulsor->name,0);
+    Nav_RemoveRepulsorFromSpace(pRepulsor->pSpace,pRepulsor);
+    Nav_FreeRepulsor(pRepulsor);
     if ((g_NavData.bNavPowerInitialized == false) || (g_NavData.repulsorPoolInfo.firstUsed < 0))
     break;
     if (0xff < (ushort)g_NavData.repulsorPoolInfo.firstUsed) {
@@ -526,7 +526,7 @@ void __cdecl Nav_DestroyAllRepulsors(void)
                          "g_NavData.repulsorPoolInfo.firstUsed doesn\'t index NAV_MAX_REPULSORS\n\t%i not in [0, %i)"
                         );
     }
-    pnVar1 = g_NavData.repulsors + g_NavData.repulsorPoolInfo.firstUsed;
+    pRepulsor = g_NavData.repulsors + g_NavData.repulsorPoolInfo.firstUsed;
   }
   if (g_NavData.repulsorPoolInfo.count != 0) {
                     /* WARNING: Subroutine does not return */
@@ -541,35 +541,35 @@ void __cdecl Nav_DestroyAllRepulsors(void)
 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_ClearRepulsorsFromSpace(nav_space_s *param_1,bool param_2,nav_space_s *param_3)
+void __cdecl Nav_ClearRepulsorsFromSpace(nav_space_s *pSpace,bool bDeleteAll,nav_space_s *pNewSpace)
 
 {
-  nav_repulsor_s *pnVar1;
-  nav_space_s *pnVar2;
+  nav_repulsor_s *pRepulsor;
+  nav_space_s *pSpace_00;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  pnVar1 = (param_1->repulsorList).pNext;
+  pRepulsor = (pSpace->repulsorList).pNext;
   while( true ) {
     while( true ) {
-      if (pnVar1 == &param_1->repulsorList) {
+      if (pRepulsor == &pSpace->repulsorList) {
         return;
       }
-      if ((!param_2) || (pnVar1->entNum == 0x7ff)) break;
-      Scr_SetString(&pnVar1->name,0);
-      Nav_RemoveRepulsorFromSpace(pnVar1->pSpace,pnVar1);
-      Nav_FreeRepulsor(pnVar1);
+      if ((!bDeleteAll) || (pRepulsor->entNum == 0x7ff)) break;
+      Scr_SetString(&pRepulsor->name,0);
+      Nav_RemoveRepulsorFromSpace(pRepulsor->pSpace,pRepulsor);
+      Nav_FreeRepulsor(pRepulsor);
     }
-    pnVar2 = param_3;
-    if (param_3 == (nav_space_s *)0x0) {
-      pnVar2 = Nav_FindMostLikelySpace(&pnVar1->origin,NAV_LAYER_DOG,param_1);
+    pSpace_00 = pNewSpace;
+    if (pNewSpace == (nav_space_s *)0x0) {
+      pSpace_00 = Nav_FindMostLikelySpace(&pRepulsor->origin,NAV_LAYER_DOG,pSpace);
     }
-    if (pnVar2 == (nav_space_s *)0x0) break;
-    Nav_MoveRepulsorToSpace(pnVar1,pnVar2);
-    pnVar1 = (param_1->repulsorList).pNext;
+    if (pSpace_00 == (nav_space_s *)0x0) break;
+    Nav_MoveRepulsorToSpace(pRepulsor,pSpace_00);
+    pRepulsor = (pSpace->repulsorList).pNext;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x152,
@@ -582,14 +582,14 @@ void __cdecl Nav_ClearRepulsorsFromSpace(nav_space_s *param_1,bool param_2,nav_s
 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_TransferRepulsorsToSpace(nav_space_s *param_1)
+void __cdecl Nav_TransferRepulsorsToSpace(nav_space_s *pNewSpace)
 
 {
   short sVar1;
   int iVar2;
   nav_space_s *pnVar3;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pNewSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"( pNewSpace )","%s");
@@ -598,18 +598,18 @@ void __cdecl Nav_TransferRepulsorsToSpace(nav_space_s *param_1)
   if (-1 < iVar2) {
     do {
       pnVar3 = g_NavData.repulsors[iVar2].pSpace;
-      if ((pnVar3 != param_1) &&
+      if ((pnVar3 != pNewSpace) &&
          (pnVar3 = Nav_FindMostLikelySpace(&g_NavData.repulsors[iVar2].origin,NAV_LAYER_DOG,pnVar3),
-         pnVar3 == param_1)) {
-        if (param_1 == (nav_space_s *)0x0) {
+         pnVar3 == pNewSpace)) {
+        if (pNewSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xbc,
                              ASSERT_TYPE_ASSERT,"( pSpace )","%s");
         }
         pnVar3 = g_NavData.repulsors[iVar2].pSpace;
-        if (param_1 != pnVar3) {
+        if (pNewSpace != pnVar3) {
           Nav_RemoveRepulsorFromSpace(pnVar3,g_NavData.repulsors + iVar2);
-          Nav_AddRepulsorToSpace(param_1,g_NavData.repulsors + iVar2);
+          Nav_AddRepulsorToSpace(pNewSpace,g_NavData.repulsors + iVar2);
         }
       }
       sVar1 = g_NavData.repulsors[iVar2].nextIdx;
@@ -622,14 +622,14 @@ void __cdecl Nav_TransferRepulsorsToSpace(nav_space_s *param_1)
 
 // 140D6EDC0  Nav_TranslateTeamFlagsToRepulsorUsageFlags  (game/nav_repulsor.cpp:373)
 
-int __cdecl Nav_TranslateTeamFlagsToRepulsorUsageFlags(bitarray<224> *param_1)
+int __cdecl Nav_TranslateTeamFlagsToRepulsorUsageFlags(bitarray<224> *teamFlags)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = param_1->array[0];
+  uVar1 = teamFlags->array[0];
   uVar2 = (uVar1 >> 0x1d & 1) * 2;
   uVar3 = uVar2 | 4;
   if ((uVar1 >> 0x1e & 1) == 0) {
@@ -649,35 +649,35 @@ int __cdecl Nav_TranslateTeamFlagsToRepulsorUsageFlags(bitarray<224> *param_1)
 
 // 140D6F500  Nav_WriteRepulsor  (game/nav_repulsor.cpp:393)
 
-void __cdecl Nav_WriteRepulsor(MemoryFile *param_1,nav_repulsor_s *param_2)
+void __cdecl Nav_WriteRepulsor(MemoryFile *memFile,nav_repulsor_s *pRepulsor)
 
 {
-  char *pcVar1;
+  char *string;
   int local_res8 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"( pRepulsor )","%s");
   }
-  pcVar1 = SL_ConvertToString(param_2->name);
-  MemFile_WriteCString(param_1,pcVar1);
-  local_res8[0] = param_2->duration;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->entNum;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->usageFlags;
-  MemFile_WriteData(param_1,4,local_res8);
-  MemFile_WriteData(param_1,0xc,&param_2->origin);
-  MemFile_WriteData(param_1,0xc,&param_2->velocity);
-  MemFile_WriteFloat(param_1,param_2->radius);
-  local_res8[0] = CONCAT31(local_res8[0]._1_3_,param_2->bBadplace);
-  MemFile_WriteData(param_1,1,local_res8);
+  string = SL_ConvertToString(pRepulsor->name);
+  MemFile_WriteCString(memFile,string);
+  local_res8[0] = pRepulsor->duration;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = pRepulsor->entNum;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = pRepulsor->usageFlags;
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteData(memFile,0xc,&pRepulsor->origin);
+  MemFile_WriteData(memFile,0xc,&pRepulsor->velocity);
+  MemFile_WriteFloat(memFile,pRepulsor->radius);
+  local_res8[0] = CONCAT31(local_res8[0]._1_3_,pRepulsor->bBadplace);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -687,13 +687,13 @@ void __cdecl Nav_WriteRepulsor(MemoryFile *param_1,nav_repulsor_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_ReadRepulsor(MemoryFile *param_1,nav_space_s *param_2)
+void __cdecl Nav_ReadRepulsor(MemoryFile *memFile,nav_space_s *pSpace)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
-  nav_repulsor_s *pnVar3;
-  float fVar4;
+  scr_string_t name;
+  char *str;
+  nav_repulsor_s *pnVar1;
+  float radius;
   undefined1 auStackY_b8 [32];
   bool local_68 [4];
   int local_64;
@@ -704,43 +704,43 @@ void __cdecl Nav_ReadRepulsor(MemoryFile *param_1,nav_space_s *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  pcVar2 = MemFile_ReadCString(param_1);
-  if ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0')) {
-    sVar1 = 0;
+  str = MemFile_ReadCString(memFile);
+  if ((str == (char *)0x0) || (*str == '\0')) {
+    name = 0;
   }
   else {
-    sVar1 = SL_GetString(pcVar2,0);
+    name = SL_GetString(str,0);
   }
-  MemFile_ReadData(param_1,4,&local_5c);
-  MemFile_ReadData(param_1,4,&local_60);
-  MemFile_ReadData(param_1,4,&local_64);
-  local_48.v[0] = MemFile_ReadFloat(param_1);
-  local_48.v[1] = MemFile_ReadFloat(param_1);
-  local_48.v[2] = MemFile_ReadFloat(param_1);
-  local_58.v[0] = MemFile_ReadFloat(param_1);
-  local_58.v[1] = MemFile_ReadFloat(param_1);
-  local_58.v[2] = MemFile_ReadFloat(param_1);
-  fVar4 = MemFile_ReadFloat(param_1);
-  MemFile_ReadData(param_1,1,local_68);
-  pnVar3 = Nav_CreateRepulsor(param_2,&local_48,&local_58,local_5c,fVar4,local_60,local_64,sVar1,
+  MemFile_ReadData(memFile,4,&local_5c);
+  MemFile_ReadData(memFile,4,&local_60);
+  MemFile_ReadData(memFile,4,&local_64);
+  local_48.v[0] = MemFile_ReadFloat(memFile);
+  local_48.v[1] = MemFile_ReadFloat(memFile);
+  local_48.v[2] = MemFile_ReadFloat(memFile);
+  local_58.v[0] = MemFile_ReadFloat(memFile);
+  local_58.v[1] = MemFile_ReadFloat(memFile);
+  local_58.v[2] = MemFile_ReadFloat(memFile);
+  radius = MemFile_ReadFloat(memFile);
+  MemFile_ReadData(memFile,1,local_68);
+  pnVar1 = Nav_CreateRepulsor(pSpace,&local_48,&local_58,local_5c,radius,local_60,local_64,name,
                               local_68[0]);
-  if (pnVar3 == (nav_repulsor_s *)0x0) {
+  if (pnVar1 == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0x1ba,
                        ASSERT_TYPE_ASSERT,"( pRepulsor )","%s");
   }
-  if (sVar1 != 0) {
-    SL_RemoveRefToString(sVar1);
+  if (name != 0) {
+    SL_RemoveRefToString(name);
   }
   return;
 }
@@ -777,27 +777,27 @@ void __cdecl Nav_ReadRepulsor(MemoryFile *param_1,nav_space_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Nav_AddPlayerRepulsor(int param_1)
+void __cdecl G_Nav_AddPlayerRepulsor(int entNum)
 
 {
   bool bVar1;
   int iVar2;
-  nav_space_s *pnVar3;
+  nav_space_s *pSpace;
   
   bVar1 = Nav_MeshLoaded();
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(BOTS);
-    if ((bVar1) && (iVar2 = SV_BotIsBotEntClient(g_entities + param_1), iVar2 != 0)) {
+    if ((bVar1) && (iVar2 = SV_BotIsBotEntClient(g_entities + entNum), iVar2 != 0)) {
       return;
     }
-    if ((uint)level.maxclients <= (uint)param_1) {
+    if ((uint)level.maxclients <= (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_repulsor.cpp",0xb2,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( level.maxclients )",
                          "entNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
     }
-    pnVar3 = Nav_GetDefaultSpace();
-    Nav_CreateRepulsor(pnVar3,&vec3_origin,&vec3_origin,0,15.0,param_1,0x1e,0,false);
+    pSpace = Nav_GetDefaultSpace();
+    Nav_CreateRepulsor(pSpace,&vec3_origin,&vec3_origin,0,15.0,entNum,0x1e,0,false);
   }
   return;
 }
@@ -805,14 +805,14 @@ void __cdecl G_Nav_AddPlayerRepulsor(int param_1)
 
 // 140D6DF20  G_Nav_DestroyPlayerRepulsor  (game/nav_repulsor.cpp:460)
 
-void __cdecl G_Nav_DestroyPlayerRepulsor(int param_1)
+void __cdecl G_Nav_DestroyPlayerRepulsor(int entNum)
 
 {
-  nav_repulsor_s *pnVar1;
+  nav_repulsor_s *pRepulsor;
   
-  pnVar1 = Nav_FindRepulsorByEntNum(param_1);
-  if (pnVar1 != (nav_repulsor_s *)0x0) {
-    Nav_DestroyRepulsor(pnVar1);
+  pRepulsor = Nav_FindRepulsorByEntNum(entNum);
+  if (pRepulsor != (nav_repulsor_s *)0x0) {
+    Nav_DestroyRepulsor(pRepulsor);
     return;
   }
   return;

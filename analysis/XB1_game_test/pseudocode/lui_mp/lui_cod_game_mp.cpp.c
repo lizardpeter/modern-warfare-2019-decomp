@@ -18,22 +18,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-team_t __cdecl Lui_ToTeam(lua_State *param_1,int param_2,char *param_3)
+team_t __cdecl Lui_ToTeam(lua_State *luaVM,int argIdx,char *callingFunc)
 
 {
   bool bVar1;
   int iVar2;
   double dVar3;
   
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < param_2) {
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < argIdx) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s expects an integer argument <teamIndex> for argument %d");
+    luaL_error(luaVM,"%s expects an integer argument <teamIndex> for argument %d");
   }
-  iVar2 = lua_isnumber(param_1,param_2);
+  iVar2 = lua_isnumber(luaVM,argIdx);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s expects an integer argument <teamIndex> for argument %d");
+    luaL_error(luaVM,"%s expects an integer argument <teamIndex> for argument %d");
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
@@ -43,10 +43,10 @@ team_t __cdecl Lui_ToTeam(lua_State *param_1,int param_2,char *param_3)
                        "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                        ,"%s\n\tTEAM_SPECTATOR is not supported in SP");
   }
-  dVar3 = lua_tonumber(param_1,param_2);
+  dVar3 = lua_tonumber(luaVM,argIdx);
   if (0xca < (uint)(int)dVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s - <teamIndex %d> not recognized for argument %d");
+    luaL_error(luaVM,"%s - <teamIndex %d> not recognized for argument %d");
   }
   return (team_t)(int)dVar3;
 }
@@ -69,14 +69,14 @@ team_t __cdecl Lui_ToTeam(lua_State *param_1,int param_2,char *param_3)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl LUI_CoD_GameMP_PostLevelInit(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_GameMP_PostLevelInit(LocalClientNum_t localClientNum)
 
 {
   GameTypeQuick_t GVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
-  vec4_t *pvVar5;
+  char *swatchPath;
+  vec4_t *rgbColor;
   StringTable *local_res10;
   
   GVar1 = ClStatic::GetActiveGameTypeQuick(&cls);
@@ -86,14 +86,14 @@ void __cdecl LUI_CoD_GameMP_PostLevelInit(LocalClientNum_t param_1)
     iVar3 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,"mp/br_party_colors.csv");
     if (iVar3 == 0) {
       iVar3 = 0;
-      pvVar5 = BRPartySlotColors;
+      rgbColor = BRPartySlotColors;
       do {
-        pcVar4 = StringTable_GetColumnValueForRow(local_res10,iVar3,0);
-        if (*pcVar4 != '\0') {
-          LUI_COD_GetSwatchRGBColor(param_1,pcVar4,&pvVar5->xyz);
+        swatchPath = StringTable_GetColumnValueForRow(local_res10,iVar3,0);
+        if (*swatchPath != '\0') {
+          LUI_COD_GetSwatchRGBColor(localClientNum,swatchPath,&rgbColor->xyz);
         }
         iVar3 = iVar3 + 1;
-        pvVar5 = pvVar5 + 1;
+        rgbColor = rgbColor + 1;
       } while (iVar3 < 4);
     }
   }
@@ -103,13 +103,13 @@ void __cdecl LUI_CoD_GameMP_PostLevelInit(LocalClientNum_t param_1)
 
 // 14264E930  UnpackValue  (lui_mp/lui_cod_game_mp.cpp:179)
 
-int __cdecl UnpackValue(uint param_1,uint param_2,uint param_3)
+int __cdecl UnpackValue(uint packedValue,uint bitOffset,uint bitWidth)
 
 {
   float fVar1;
   
-  fVar1 = powf(2.0,(float)param_3);
-  return (int)(longlong)fVar1 - 1U & param_1 >> ((byte)param_2 & 0x1f);
+  fVar1 = powf(2.0,(float)bitWidth);
+  return (int)(longlong)fVar1 - 1U & packedValue >> ((byte)bitOffset & 0x1f);
 }
 
 
@@ -118,10 +118,10 @@ int __cdecl UnpackValue(uint param_1,uint param_2,uint param_3)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl GetBRPlayerFlags(clientInfo_t *param_1)
+uint __cdecl GetBRPlayerFlags(clientInfo_t *clientInfo)
 
 {
-  return (uint)param_1->game_extrainfo >> 6;
+  return (uint)clientInfo->game_extrainfo >> 6;
 }
 
 
@@ -129,17 +129,17 @@ uint __cdecl GetBRPlayerFlags(clientInfo_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Game_IsClientNumSquadLeader(int param_1)
+bool __cdecl Game_IsClientNumSquadLeader(int clientNum)
 
 {
-  LocalClientNum_t LVar1;
-  CgStatic *pCVar2;
-  longlong lVar3;
+  LocalClientNum_t localClientNum;
+  CgStatic *pCVar1;
+  longlong lVar2;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar2 = CgStatic::GetLocalClientStatics(LVar1);
-  lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,param_1);
-  return (bool)((byte)(*(uint *)(lVar3 + 0x78) >> 6) & 1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar1 = CgStatic::GetLocalClientStatics(localClientNum);
+  lVar2 = (**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,clientNum);
+  return (bool)((byte)(*(uint *)(lVar2 + 0x78) >> 6) & 1);
 }
 
 
@@ -147,37 +147,37 @@ bool __cdecl Game_IsClientNumSquadLeader(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Game_GetClientExtraInfo(int param_1)
+int __cdecl Game_GetClientExtraInfo(int clientNum)
 
 {
-  LocalClientNum_t LVar1;
-  CgStatic *pCVar2;
-  longlong lVar3;
+  LocalClientNum_t localClientNum;
+  CgStatic *pCVar1;
+  longlong lVar2;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar2 = CgStatic::GetLocalClientStatics(LVar1);
-  lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,param_1);
-  return *(uint *)(lVar3 + 0x78) >> 6 & 0x3ff;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar1 = CgStatic::GetLocalClientStatics(localClientNum);
+  lVar2 = (**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,clientNum);
+  return *(uint *)(lVar2 + 0x78) >> 6 & 0x3ff;
 }
 
 
 // 14264BC90  LUI_CoD_GameMP_GetBrColorForIndex  (lui_mp/lui_cod_game_mp.cpp:222)
 
-void __cdecl LUI_CoD_GameMP_GetBrColorForIndex(int param_1,vec4_t *param_2)
+void __cdecl LUI_CoD_GameMP_GetBrColorForIndex(int index,vec4_t *color)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  uVar1 = param_1 - 1;
+  uVar1 = index - 1;
   if (3 < uVar1) {
     uVar1 = 0;
   }
   lVar2 = (longlong)(int)uVar1 * 0x10;
-  param_2->v[0] = BRPartySlotColors[(int)uVar1].v[0];
-  param_2->v[1] = *(float *)((longlong)BRPartySlotColors + lVar2 + 4);
-  param_2->v[2] = *(float *)((longlong)BRPartySlotColors + lVar2 + 8);
-  param_2->v[3] = *(float *)((longlong)BRPartySlotColors + lVar2 + 0xc);
+  color->v[0] = BRPartySlotColors[(int)uVar1].v[0];
+  color->v[1] = *(float *)((longlong)BRPartySlotColors + lVar2 + 4);
+  color->v[2] = *(float *)((longlong)BRPartySlotColors + lVar2 + 8);
+  color->v[3] = *(float *)((longlong)BRPartySlotColors + lVar2 + 0xc);
   return;
 }
 
@@ -186,7 +186,7 @@ void __cdecl LUI_CoD_GameMP_GetBrColorForIndex(int param_1,vec4_t *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_GameMP_GetBrColorForClientNum(int param_1,vec4_t *param_2)
+void __cdecl LUI_CoD_GameMP_GetBrColorForClientNum(int clientNum,vec4_t *color)
 
 {
   LocalClientNum_t LVar1;
@@ -197,11 +197,11 @@ void __cdecl LUI_CoD_GameMP_GetBrColorForClientNum(int param_1,vec4_t *param_2)
   
   LVar1 = LUI_CoD_GetCurrentValidLocalClient();
   pCVar2 = CgStatic::GetLocalClientStatics(LVar1);
-  lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,param_1);
+  lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,clientNum);
   uVar4 = *(uint *)(lVar3 + 0x78);
   LVar1 = LUI_CoD_GetCurrentValidLocalClient();
   if ((uVar4 >> 0xc & 1) != 0) {
-    LUI_COD_GetSwatchRGBColor(LVar1,"BattleRoyale.BRZombieColor",&param_2->xyz);
+    LUI_COD_GetSwatchRGBColor(LVar1,"BattleRoyale.BRZombieColor",&color->xyz);
     return;
   }
   pCVar2 = CgStatic::GetLocalClientStatics(LVar1);
@@ -212,10 +212,10 @@ void __cdecl LUI_CoD_GameMP_GetBrColorForClientNum(int param_1,vec4_t *param_2)
     iVar5 = 0;
   }
   lVar3 = (longlong)iVar5 * 0x10;
-  param_2->v[0] = BRPartySlotColors[iVar5].v[0];
-  param_2->v[1] = *(float *)((longlong)BRPartySlotColors + lVar3 + 4);
-  param_2->v[2] = *(float *)((longlong)BRPartySlotColors + lVar3 + 8);
-  param_2->v[3] = *(float *)((longlong)BRPartySlotColors + lVar3 + 0xc);
+  color->v[0] = BRPartySlotColors[iVar5].v[0];
+  color->v[1] = *(float *)((longlong)BRPartySlotColors + lVar3 + 4);
+  color->v[2] = *(float *)((longlong)BRPartySlotColors + lVar3 + 8);
+  color->v[3] = *(float *)((longlong)BRPartySlotColors + lVar3 + 0xc);
   return;
 }
 
@@ -224,7 +224,7 @@ void __cdecl LUI_CoD_GameMP_GetBrColorForClientNum(int param_1,vec4_t *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_GameMP_GetBrEnemyColor(int param_1,vec4_t *param_2)
+void __cdecl LUI_CoD_GameMP_GetBrEnemyColor(int clientNum,vec4_t *color)
 
 {
   LocalClientNum_t LVar1;
@@ -233,10 +233,10 @@ void __cdecl LUI_CoD_GameMP_GetBrEnemyColor(int param_1,vec4_t *param_2)
   
   LVar1 = LUI_CoD_GetCurrentValidLocalClient();
   pCVar2 = CgStatic::GetLocalClientStatics(LVar1);
-  lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,param_1);
+  lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,clientNum);
   if ((*(uint *)(lVar3 + 0x78) >> 0xc & 1) != 0) {
     LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-    LUI_COD_GetSwatchRGBColor(LVar1,"BattleRoyale.BRZombieColor",&param_2->xyz);
+    LUI_COD_GetSwatchRGBColor(LVar1,"BattleRoyale.BRZombieColor",&color->xyz);
   }
   return;
 }
@@ -274,22 +274,22 @@ void __cdecl LUI_CoD_GameMP_GetBrEnemyColor(int param_1,vec4_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-team_t __cdecl Game_GetPlayerTeam(LocalClientNum_t param_1)
+team_t __cdecl Game_GetPlayerTeam(LocalClientNum_t localClientNum)
 
 {
   undefined1 uVar1;
   bool bVar2;
   connstate_t cVar3;
   int iVar4;
-  PartyData *pPVar5;
+  PartyData *party;
   CgStatic *this;
-  cg_t *pcVar6;
-  characterInfo_t *pcVar7;
+  cg_t *pcVar5;
+  characterInfo_t *pcVar6;
   XUID local_res10 [3];
   
-  cVar3 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar3 = CL_GetLocalClientGameConnectionState(localClientNum);
   if ((int)cVar3 < 8) {
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar2 = Live_IsSignedIn(iVar4);
     if (bVar2) {
       bVar2 = Live_IsUserSignedInToLive(iVar4);
@@ -297,19 +297,19 @@ team_t __cdecl Game_GetPlayerTeam(LocalClientNum_t param_1)
         Live_GetXuid((int)local_res10);
         bVar2 = Lobby_IsInLobby();
         if (bVar2) {
-          pPVar5 = Lobby_GetPartyData();
-          iVar4 = Party_GetAssignedTeam(pPVar5,local_res10[0]);
+          party = Lobby_GetPartyData();
+          iVar4 = Party_GetAssignedTeam(party,local_res10[0]);
           return (team_t)iVar4;
         }
       }
     }
   }
   else {
-    this = CgStatic::GetLocalClientStatics(param_1);
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    pcVar7 = CgStatic::GetCharacterInfo(this,pcVar6->clientNum);
-    if ((pcVar7 != (characterInfo_t *)0x0) && (pcVar7->infoValid != 0)) {
-      uVar1 = pcVar7->team;
+    this = CgStatic::GetLocalClientStatics(localClientNum);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    pcVar6 = CgStatic::GetCharacterInfo(this,pcVar5->clientNum);
+    if ((pcVar6 != (characterInfo_t *)0x0) && (pcVar6->infoValid != 0)) {
+      uVar1 = pcVar6->team;
       return uVar1;
     }
   }
@@ -342,21 +342,21 @@ team_t __cdecl Game_GetPlayerTeam(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-int __cdecl Game_GetGameEndTime(LocalClientNum_t param_1)
+int __cdecl Game_GetGameEndTime(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) ||
-     (clientUIActives[(int)param_1].cgameInitialized == false)) {
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) ||
+     (clientUIActives[(int)localClientNum].cgameInitialized == false)) {
     return 0;
   }
-  if ((uint)cgs_t::ms_allocatedCount <= param_1) {
+  if ((uint)cgs_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x70,
                        ASSERT_TYPE_ASSERT,
@@ -364,7 +364,7 @@ int __cdecl Game_GetGameEndTime(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cgs_t::ms_allocatedCount\n\t%i not in [0, %i)"
                       );
   }
-  if (cgs_t::ms_cgsArray[(int)param_1] == (cgs_t *)0x0) {
+  if (cgs_t::ms_cgsArray[(int)localClientNum] == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x71,
                        ASSERT_TYPE_ASSERT,"(cgs_t::ms_cgsArray[localClientNum])",
@@ -379,7 +379,7 @@ int __cdecl Game_GetGameEndTime(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client static globals for localClientNum %d but the client static global type is not known\n"
                       );
   }
-  return cgs_t::ms_cgsArray[(int)param_1]->gameEndTime;
+  return cgs_t::ms_cgsArray[(int)localClientNum]->gameEndTime;
 }
 
 
@@ -404,7 +404,9 @@ int __cdecl Game_GetGameEndTime(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Game_GetPlayerName(LocalClientNum_t param_1,int param_2,ulong64 param_3,char *param_4)
+void __cdecl
+Game_GetPlayerName(LocalClientNum_t localClientNum,int clientNum,ulong64 playerNameSize,
+                  char *out_playerName)
 
 {
   bool bVar1;
@@ -422,17 +424,17 @@ void __cdecl Game_GetPlayerName(LocalClientNum_t param_1,int param_2,ulong64 par
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::AGENTS ))","%s");
   }
-  if (cls.maxClients <= param_2) {
-    pcVar3 = CG_GetEntity(param_1,param_2);
+  if (cls.maxClients <= clientNum) {
+    pcVar3 = CG_GetEntity(localClientNum,clientNum);
     if (((pcVar3->flags & 1) == 0) ||
-       (iVar2 = CL_GetAgentName(param_1,param_2,(int)(pcVar3->nextState).otherEntityNum,local_68,
-                                0x30), iVar2 == 0)) {
+       (iVar2 = CL_GetAgentName(localClientNum,clientNum,(int)(pcVar3->nextState).otherEntityNum,
+                                local_68,0x30), iVar2 == 0)) {
       Com_sprintf(local_68,0x30,"?");
     }
-    Core_strcpy(param_4,param_3,local_68);
+    Core_strcpy(out_playerName,playerNameSize,local_68);
     return;
   }
-  CG_Players_GetPlayerName(param_1,param_2,param_3,param_4,true);
+  CG_Players_GetPlayerName(localClientNum,clientNum,playerNameSize,out_playerName,true);
   return;
 }
 
@@ -459,7 +461,9 @@ void __cdecl Game_GetPlayerName(LocalClientNum_t param_1,int param_2,ulong64 par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-Game_GetPlayerNameWithHash(LocalClientNum_t param_1,int param_2,ulong64 param_3,char *param_4)
+Game_GetPlayerNameWithHash
+          (LocalClientNum_t localClientNum,int clientNum,ulong64 playerNameSize,
+          char *out_playerNameWithHash)
 
 {
   bool bVar1;
@@ -477,34 +481,35 @@ Game_GetPlayerNameWithHash(LocalClientNum_t param_1,int param_2,ulong64 param_3,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::AGENTS ))","%s");
   }
-  if (cls.maxClients <= param_2) {
-    pcVar3 = CG_GetEntity(param_1,param_2);
+  if (cls.maxClients <= clientNum) {
+    pcVar3 = CG_GetEntity(localClientNum,clientNum);
     if (((pcVar3->flags & 1) == 0) ||
-       (iVar2 = CL_GetAgentName(param_1,param_2,(int)(pcVar3->nextState).otherEntityNum,local_68,
-                                0x30), iVar2 == 0)) {
+       (iVar2 = CL_GetAgentName(localClientNum,clientNum,(int)(pcVar3->nextState).otherEntityNum,
+                                local_68,0x30), iVar2 == 0)) {
       Com_sprintf(local_68,0x30,"?");
     }
-    Core_strcpy(param_4,param_3,local_68);
+    Core_strcpy(out_playerNameWithHash,playerNameSize,local_68);
     return;
   }
-  CG_Players_GetPlayerNameWithHash(param_1,param_2,param_3,param_4,true);
+  CG_Players_GetPlayerNameWithHash
+            (localClientNum,clientNum,playerNameSize,out_playerNameWithHash,true);
   return;
 }
 
 
 // 142644680  LUI_LuaCall_Game_GetNumTeams  (lui_mp/lui_cod_game_mp.cpp:357)
 
-int __cdecl LUI_LuaCall_Game_GetNumTeams(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetNumTeams(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushinteger(param_1,2);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -539,7 +544,7 @@ int __cdecl LUI_LuaCall_Game_GetNumTeams(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Game_GetTeamScore(LocalClientNum_t param_1,int param_2)
+int __cdecl Game_GetTeamScore(LocalClientNum_t localClientNum,int team)
 
 {
   bool bVar1;
@@ -553,14 +558,14 @@ int __cdecl Game_GetTeamScore(LocalClientNum_t param_1,int param_2)
                        "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                        ,"%s\n\tTEAM_SPECTATOR is not supported in SP");
   }
-  if (0xca < (uint)param_2) {
+  if (0xca < (uint)team) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(team >= TEAM_FREE && team <= TEAM_FOLLOWER)","%s");
   }
-  if ((param_2 != 0) && (1 < param_2 - 0xc9U)) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    return pcVar2->teamScores[param_2];
+  if ((team != 0) && (1 < team - 0xc9U)) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    return pcVar2->teamScores[team];
   }
   return 0;
 }
@@ -593,25 +598,25 @@ int __cdecl Game_GetTeamScore(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamScore(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamScore(lua_State *luaVM)
 
 {
   team_t tVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  uint uVar5;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  uint uVar4;
   undefined7 extraout_var;
-  cg_t *pcVar6;
+  cg_t *pcVar5;
   
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 != 1) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamScore only expects one integer argument <teamIndex>");
+    luaL_error(luaVM,"GetTeamScore only expects one integer argument <teamIndex>");
   }
-  tVar1 = Lui_ToTeam(param_1,1,"GetTeamScore");
-  uVar5 = (uint)CONCAT71(extraout_var,tVar1);
+  tVar1 = Lui_ToTeam(luaVM,1,"GetTeamScore");
+  uVar4 = (uint)CONCAT71(extraout_var,tVar1);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -620,24 +625,24 @@ int __cdecl LUI_LuaCall_Game_GetTeamScore(lua_State *param_1)
                        "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                        ,"%s\n\tTEAM_SPECTATOR is not supported in SP");
   }
-  if (0xca < uVar5) {
+  if (0xca < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(team >= TEAM_FREE && team <= TEAM_FOLLOWER)","%s");
   }
-  if ((uVar5 == 0) || (uVar5 - 0xc9 < 2)) {
-    iVar4 = 0;
+  if ((uVar4 == 0) || (uVar4 - 0xc9 < 2)) {
+    iVar3 = 0;
   }
   else {
-    pcVar6 = CG_GetLocalClientGlobals(LVar3);
-    iVar4 = pcVar6->teamScores[(int)uVar5];
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    iVar3 = pcVar5->teamScores[(int)uVar4];
   }
-  lua_pushinteger(param_1,(longlong)iVar4);
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 1) {
-    lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar3);
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -652,7 +657,7 @@ int __cdecl LUI_LuaCall_Game_GetTeamScore(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamWins(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamWins(lua_State *luaVM)
 
 {
   byte bVar1;
@@ -663,18 +668,18 @@ int __cdecl LUI_LuaCall_Game_GetTeamWins(lua_State *param_1)
   PartyData *pPVar5;
   int iVar6;
   
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamWins only expects one integer argument <teamIndex>");
+    luaL_error(luaVM,"GetTeamWins only expects one integer argument <teamIndex>");
   }
   bVar2 = Lobby_IsInLobby();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamWins can only be used when the player is in a match or lobby");
+    luaL_error(luaVM,"GetTeamWins can only be used when the player is in a match or lobby");
   }
   iVar6 = 1;
-  tVar3 = Lui_ToTeam(param_1,1,"GetTeamScore");
+  tVar3 = Lui_ToTeam(luaVM,1,"GetTeamScore");
   iVar4 = (int)CONCAT71(extraout_var,tVar3);
   if (iVar4 == 1) {
     pPVar5 = Lobby_GetPartyData();
@@ -688,13 +693,13 @@ int __cdecl LUI_LuaCall_Game_GetTeamWins(lua_State *param_1)
     pPVar5 = Lobby_GetPartyData();
     bVar1 = pPVar5->alliesWins;
   }
-  lua_pushinteger(param_1,(ulonglong)bVar1);
+  lua_pushinteger(luaVM,(ulonglong)bVar1);
 LAB_1426448f2:
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < iVar6) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -731,51 +736,51 @@ LAB_1426448f2:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetNumPlayersOnTeam(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetNumPlayersOnTeam(lua_State *luaVM)
 
 {
   team_t tVar1;
   bool bVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
+  LocalClientNum_t localClientNum;
   undefined7 extraout_var;
-  PartyData *pPVar5;
-  cg_t *pcVar6;
+  PartyData *party;
+  cg_t *pcVar4;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamCount only expects one integer argument <teamIndex>");
+    luaL_error(luaVM,"GetTeamCount only expects one integer argument <teamIndex>");
   }
-  LVar4 = LUI_CoD_GetCurrentValidLocalClient();
-  if (LOCAL_CLIENT_1 < LVar4) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar4].frontEndSceneState != INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  tVar1 = Lui_ToTeam(param_1,1,"GetTeamScore");
+  tVar1 = Lui_ToTeam(luaVM,1,"GetTeamScore");
   iVar3 = (int)CONCAT71(extraout_var,tVar1);
   bVar2 = Com_FrontEnd_IsInFrontEnd();
   if (bVar2) {
-    pPVar5 = Lobby_GetPartyData();
-    iVar3 = Party_CountTeamMembers(pPVar5,iVar3,PARTY_MEMBER_TYPE_ALL);
+    party = Lobby_GetPartyData();
+    iVar3 = Party_CountTeamMembers(party,iVar3,PARTY_MEMBER_TYPE_ALL);
   }
   else {
-    pcVar6 = CG_GetLocalClientGlobals(LVar4);
-    iVar3 = pcVar6->teamPlayers[iVar3];
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    iVar3 = pcVar4->teamPlayers[iVar3];
   }
-  lua_pushinteger(param_1,(longlong)iVar3);
-  iVar3 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar3);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -796,7 +801,7 @@ int __cdecl LUI_LuaCall_Game_GetNumPlayersOnTeam(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerName(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerName(lua_State *luaVM)
 
 {
   LocalClientNum_t LVar1;
@@ -810,21 +815,21 @@ int __cdecl LUI_LuaCall_Game_GetPlayerName(lua_State *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
   LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar4 = 1;
   if (iVar2 != 0) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (iVar2 != 1) {
 LAB_142644b33:
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"GetPlayerName optionally only takes one integer argument <clientNum>");
+      luaL_error(luaVM,"GetPlayerName optionally only takes one integer argument <clientNum>");
     }
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 == 0) goto LAB_142644b33;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    dVar5 = lua_tonumber(param_1,1);
+    dVar5 = lua_tonumber(luaVM,1);
     iVar2 = (int)(longlong)dVar5;
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -834,7 +839,7 @@ LAB_142644b33:
     if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar2) {
       ComCharacterLimits::GetCharacterMaxCount();
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"GetPlayerClipName expects an integer <clientNum> in [0,%d)");
+      luaL_error(luaVM,"GetPlayerClipName expects an integer <clientNum> in [0,%d)");
     }
   }
   else {
@@ -847,13 +852,13 @@ LAB_142644b33:
   }
   LVar1 = LUI_CoD_GetCurrentValidLocalClient();
   Game_GetPlayerName(LVar1,iVar2,0x30,local_48);
-  lua_pushstring(param_1,local_48);
+  lua_pushstring(luaVM,local_48);
 LAB_142644bf6:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -863,18 +868,18 @@ LAB_142644bf6:
 
 // 142644CA0  LUI_LuaCall_Game_GetPlayerNameWithHash  (lui_mp/lui_cod_game_mp.cpp:520)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetPlayerNameWithHash_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetPlayerNameWithHash_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -903,7 +908,7 @@ int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash(lua_State *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -919,26 +924,26 @@ int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash_impl(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((iVar2 != 0) &&
-     ((iVar2 = lua_gettop(param_1), iVar2 != 1 || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)))) {
+     ((iVar2 = lua_gettop(luaVM), iVar2 != 1 || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "GetPlayerNameWithHash optionally only takes one integer argument <clientNum>");
+    luaL_error(luaVM,"GetPlayerNameWithHash optionally only takes one integer argument <clientNum>")
+    ;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((iVar2 == 0) ||
-     ((iVar2 = lua_gettop(param_1), iVar2 == 1 && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)))) {
+     ((iVar2 = lua_gettop(luaVM), iVar2 == 1 && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)))) {
     LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (iVar2 == 1) {
-      dVar7 = lua_tonumber(param_1,1);
+      dVar7 = lua_tonumber(luaVM,1);
       iVar4 = ComCharacterLimits::GetCharacterMaxCount();
       iVar2 = (int)(longlong)dVar7;
       if (iVar4 <= iVar2) {
         ComCharacterLimits::GetCharacterMaxCount();
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"GetPlayerClipNameWithHash expects an integer <clientNum> in [0,%d)");
+        luaL_error(luaVM,"GetPlayerClipNameWithHash expects an integer <clientNum> in [0,%d)");
       }
     }
     else {
@@ -968,7 +973,7 @@ int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash_impl(lua_State *param_1)
       }
       Core_strcpy(local_48,0x30,local_78);
     }
-    lua_pushstring(param_1,local_48);
+    lua_pushstring(luaVM,local_48);
     iVar2 = 1;
   }
   else {
@@ -996,64 +1001,64 @@ int __cdecl LUI_LuaCall_Game_GetPlayerNameWithHash_impl(lua_State *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerTeam(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerTeam(lua_State *luaVM)
 
 {
   team_t tVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   CgStatic *this;
-  characterInfo_t *pcVar4;
+  characterInfo_t *pcVar3;
   undefined7 extraout_var;
-  long64 lVar5;
-  double dVar6;
+  long64 n;
+  double dVar4;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 != 0) {
-    iVar3 = lua_gettop(param_1);
-    if (iVar3 == 1) {
-      iVar3 = lua_isnumber(param_1,1);
-      if (iVar3 != 0) goto LAB_142644d4b;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 != 0) {
+    iVar2 = lua_gettop(luaVM);
+    if (iVar2 == 1) {
+      iVar2 = lua_isnumber(luaVM,1);
+      if (iVar2 != 0) goto LAB_142644d4b;
     }
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetPlayerTeam optionally only takes one integer argument <clientNum>");
+    luaL_error(luaVM,"GetPlayerTeam optionally only takes one integer argument <clientNum>");
   }
 LAB_142644d4b:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 1) {
-    dVar6 = lua_tonumber(param_1,1);
-    this = CgStatic::GetLocalClientStatics(LVar2);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 1) {
+    dVar4 = lua_tonumber(luaVM,1);
+    this = CgStatic::GetLocalClientStatics(localClientNum);
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(longlong)dVar6) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(longlong)dVar4) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
-    pcVar4 = CgStatic::GetCharacterInfo(this,(uint)(longlong)dVar6);
-    if ((pcVar4 == (characterInfo_t *)0x0) || (pcVar4->infoValid == 0)) {
-      lVar5 = 0;
+    pcVar3 = CgStatic::GetCharacterInfo(this,(uint)(longlong)dVar4);
+    if ((pcVar3 == (characterInfo_t *)0x0) || (pcVar3->infoValid == 0)) {
+      n = 0;
     }
     else {
-      iVar3._0_1_ = pcVar4->team;
-      iVar3._1_1_ = pcVar4->field_0xd;
-      iVar3._2_2_ = pcVar4->_padding_;
-      lVar5 = (long64)iVar3;
+      iVar2._0_1_ = pcVar3->team;
+      iVar2._1_1_ = pcVar3->field_0xd;
+      iVar2._2_2_ = pcVar3->_padding_;
+      n = (long64)iVar2;
     }
   }
   else {
-    tVar1 = Game_GetPlayerTeam(LVar2);
-    lVar5 = (long64)(int)CONCAT71(extraout_var,tVar1);
+    tVar1 = Game_GetPlayerTeam(localClientNum);
+    n = (long64)(int)CONCAT71(extraout_var,tVar1);
   }
-  lua_pushinteger(param_1,lVar5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushinteger(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1081,39 +1086,39 @@ LAB_142644d4b:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetGulagPlayerCount(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetGulagPlayerCount(lua_State *luaVM)
 
 {
   longlong lVar1;
   bool bVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
-  CgGlobalsMP *pCVar5;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar4;
   CgStatic *this;
-  characterInfo_t *pcVar6;
-  int iVar7;
+  characterInfo_t *pcVar5;
+  int iVar6;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetGulagPlayerCount()");
+    luaL_error(luaVM,"USAGE: Game.GetGulagPlayerCount()");
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (-1 < iVar3) {
-    LVar4 = LUI_CoD_GetCurrentValidLocalClient();
-    bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(LVar4);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
     if (bVar2) {
-      pCVar5 = CgGlobalsMP::GetLocalClientGlobals(LVar4);
-      this = CgStatic::GetLocalClientStatics(LVar4);
-      lVar1 = pCVar5->_padding_;
-      iVar7 = 0;
+      pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+      this = CgStatic::GetLocalClientStatics(localClientNum);
+      lVar1 = pCVar4->_padding_;
+      iVar6 = 0;
       iVar3 = 0;
       if (0 < *(int *)(lVar1 + 0x1c)) {
         do {
-          bVar2 = CG_Players_IsPlayerInGulag(LVar4,iVar3);
+          bVar2 = CG_Players_IsPlayerInGulag(localClientNum,iVar3);
           if (bVar2) {
-            pcVar6 = CgStatic::GetCharacterInfo(this,iVar3);
-            if (pcVar6 == (characterInfo_t *)0x0) {
+            pcVar5 = CgStatic::GetCharacterInfo(this,iVar3);
+            if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp"
                                  ,0x26c,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
@@ -1124,14 +1129,14 @@ int __cdecl LUI_LuaCall_Game_GetGulagPlayerCount(lua_State *param_1)
                                  ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
             }
             if ((iVar3 < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
-               (pcVar6->infoValid != 0)) {
-              iVar7 = iVar7 + 1;
+               (pcVar5->infoValid != 0)) {
+              iVar6 = iVar6 + 1;
             }
           }
           iVar3 = iVar3 + 1;
         } while (iVar3 < *(int *)(lVar1 + 0x1c));
       }
-      lua_pushinteger(param_1,(longlong)iVar7);
+      lua_pushinteger(luaVM,(longlong)iVar6);
       return 1;
     }
   }
@@ -1157,31 +1162,31 @@ int __cdecl LUI_LuaCall_Game_GetGulagPlayerCount(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetLastMLGSpectateTeam(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetLastMLGSpectateTeam(lua_State *luaVM)
 
 {
   team_t tVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGSpectator *this;
   undefined7 extraout_var;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0') {
-    lua_pushnil(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if (*(char *)((longlong)&pCVar3->_padding_ + 7) == '\0') {
+    lua_pushnil(luaVM);
   }
   else {
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     tVar1 = CgMLGSpectator::GetTeam(this);
-    lua_pushinteger(param_1,(longlong)(int)CONCAT71(extraout_var,tVar1));
+    lua_pushinteger(luaVM,(longlong)(int)CONCAT71(extraout_var,tVar1));
   }
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1207,65 +1212,65 @@ int __cdecl LUI_LuaCall_Game_GetLastMLGSpectateTeam(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamPlayerAtIndex(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamPlayerAtIndex(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  CgGlobalsMP *pCVar4;
-  longlong *plVar5;
-  int iVar6;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar3;
+  longlong *plVar4;
+  int iVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetTeamPlayerAtIndex expects two integer arguments, <clientNum>, <playerIndex>");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamPlayerAtIndex expects integer as first argument, <clientNum>");
+    luaL_error(luaVM,"GetTeamPlayerAtIndex expects integer as first argument, <clientNum>");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamPlayerAtIndex expects integer as second argument, <playerIndex>");
+    luaL_error(luaVM,"GetTeamPlayerAtIndex expects integer as second argument, <playerIndex>");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-  iVar6 = 0;
-  lVar8 = (longlong)(int)pCVar4->_padding_;
-  if (0 < lVar8) {
-    lVar7 = 0;
-    plVar5 = &pCVar4->_padding_;
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  iVar5 = 0;
+  lVar7 = (longlong)(int)pCVar3->_padding_;
+  if (0 < lVar7) {
+    lVar6 = 0;
+    plVar4 = &pCVar3->_padding_;
     do {
-      if (*(int *)((longlong)plVar5 + 0x14) == iVar1) {
-        if (iVar6 == iVar2) {
-          if ((int)*plVar5 != -1) {
-            lua_pushinteger(param_1,(longlong)(int)*plVar5);
+      if (*(int *)((longlong)plVar4 + 0x14) == iVar1) {
+        if (iVar5 == iVar2) {
+          if ((int)*plVar4 != -1) {
+            lua_pushinteger(luaVM,(longlong)(int)*plVar4);
             goto LAB_14264523f;
           }
           break;
         }
-        iVar6 = iVar6 + 1;
+        iVar5 = iVar5 + 1;
       }
-      lVar7 = lVar7 + 1;
-      plVar5 = plVar5 + 0xe;
-    } while (lVar7 < lVar8);
+      lVar6 = lVar6 + 1;
+      plVar4 = plVar4 + 0xe;
+    } while (lVar6 < lVar7);
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_14264523f:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1291,89 +1296,89 @@ LAB_14264523f:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamIndexPlayerIndexOfClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamIndexPlayerIndexOfClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
-  longlong *plVar4;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
+  longlong *plVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  longlong lVar8;
+  uint uVar6;
+  longlong lVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "GetTeamIndexPlayerIndexOfClientNum expects one integer arguments, <clientNum>");
+    luaL_error(luaVM,"GetTeamIndexPlayerIndexOfClientNum expects one integer arguments, <clientNum>"
+              );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetTeamIndexPlayerIndexOfClientNum expects integer as first argument, <clientNum>");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  uVar5 = 0;
-  uVar7 = 0;
-  uVar9 = 0;
-  lVar8 = (longlong)(int)pCVar3->_padding_;
-  uVar10 = uVar9;
-  if (0 < lVar8) {
-    plVar4 = &pCVar3->_padding_;
-    uVar6 = uVar5;
+  iVar1 = lui_tointeger32(luaVM,1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  uVar4 = 0;
+  uVar6 = 0;
+  uVar8 = 0;
+  lVar7 = (longlong)(int)pCVar2->_padding_;
+  uVar9 = uVar8;
+  if (0 < lVar7) {
+    plVar3 = &pCVar2->_padding_;
+    uVar5 = uVar4;
     do {
-      if ((int)*plVar4 == iVar1) {
-        uVar9 = *(uint *)((longlong)plVar4 + 0x14);
-        if (uVar9 == 2) {
-          uVar10 = 1;
+      if ((int)*plVar3 == iVar1) {
+        uVar8 = *(uint *)((longlong)plVar3 + 0x14);
+        if (uVar8 == 2) {
+          uVar9 = 1;
         }
         else {
-          uVar10 = 0;
-          if (uVar9 == 1) {
-            uVar10 = 2;
+          uVar9 = 0;
+          if (uVar8 == 1) {
+            uVar9 = 2;
           }
         }
         break;
       }
-      uVar6 = uVar6 + 1;
-      plVar4 = plVar4 + 0xe;
-      uVar10 = uVar7;
-    } while ((longlong)uVar6 < lVar8);
-    if (0 < lVar8) {
-      plVar4 = &pCVar3->_padding_;
-      uVar6 = uVar5;
+      uVar5 = uVar5 + 1;
+      plVar3 = plVar3 + 0xe;
+      uVar9 = uVar6;
+    } while ((longlong)uVar5 < lVar7);
+    if (0 < lVar7) {
+      plVar3 = &pCVar2->_padding_;
+      uVar5 = uVar4;
       do {
-        uVar7 = (uint)uVar6;
-        if (*(uint *)((longlong)plVar4 + 0x14) == uVar9) {
-          if ((int)*plVar4 == iVar1) break;
-          uVar6 = (ulonglong)(uVar7 + 1);
+        uVar6 = (uint)uVar5;
+        if (*(uint *)((longlong)plVar3 + 0x14) == uVar8) {
+          if ((int)*plVar3 == iVar1) break;
+          uVar5 = (ulonglong)(uVar6 + 1);
         }
-        uVar7 = (uint)uVar6;
-        uVar5 = uVar5 + 1;
-        plVar4 = plVar4 + 0xe;
-      } while ((longlong)uVar5 < lVar8);
+        uVar6 = (uint)uVar5;
+        uVar4 = uVar4 + 1;
+        plVar3 = plVar3 + 0xe;
+      } while ((longlong)uVar4 < lVar7);
     }
   }
-  uVar5 = (ulonglong)uVar10;
-  if (uVar10 == 0) {
-    uVar5 = 1;
+  uVar4 = (ulonglong)uVar9;
+  if (uVar9 == 0) {
+    uVar4 = 1;
   }
-  lua_pushinteger(param_1,uVar5);
-  lua_pushinteger(param_1,(longlong)(int)uVar7);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,uVar4);
+  lua_pushinteger(luaVM,(longlong)(int)uVar6);
+  iVar1 = lua_gettop(luaVM);
   if (1 < iVar1) {
     return 2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1397,76 +1402,76 @@ int __cdecl LUI_LuaCall_Game_GetTeamIndexPlayerIndexOfClientNum(lua_State *param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamPlayerIndexOfClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamPlayerIndexOfClientNum(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  CgGlobalsMP *pCVar4;
-  longlong *plVar5;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar3;
+  longlong *plVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  int iVar8;
-  longlong lVar9;
+  int iVar7;
+  longlong lVar8;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamPlayerIndexOfClientNum expects one integer arguments, <clientNum>");
+    luaL_error(luaVM,"GetTeamPlayerIndexOfClientNum expects one integer arguments, <clientNum>");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "GetTeamPlayerIndexOfClientNum expects integer as first argument, <clientNum>");
+    luaL_error(luaVM,"GetTeamPlayerIndexOfClientNum expects integer as first argument, <clientNum>")
+    ;
   }
-  iVar2 = lui_tointeger32(param_1,1);
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-  uVar6 = 0;
-  iVar8 = 0;
-  lVar9 = (longlong)(int)pCVar4->_padding_;
-  iVar1 = iVar8;
-  if (0 < lVar9) {
-    plVar5 = &pCVar4->_padding_;
-    uVar7 = uVar6;
+  iVar2 = lui_tointeger32(luaVM,1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  uVar5 = 0;
+  iVar7 = 0;
+  lVar8 = (longlong)(int)pCVar3->_padding_;
+  iVar1 = iVar7;
+  if (0 < lVar8) {
+    plVar4 = &pCVar3->_padding_;
+    uVar6 = uVar5;
     do {
-      if ((int)*plVar5 == iVar2) {
-        iVar1 = *(int *)((longlong)plVar5 + 0x14);
+      if ((int)*plVar4 == iVar2) {
+        iVar1 = *(int *)((longlong)plVar4 + 0x14);
         if (iVar1 == -1) {
-          lua_pushnil(param_1);
-          lua_pushnil(param_1);
+          lua_pushnil(luaVM);
+          lua_pushnil(luaVM);
           goto LAB_142645590;
         }
         break;
       }
-      uVar7 = uVar7 + 1;
-      plVar5 = plVar5 + 0xe;
-    } while ((longlong)uVar7 < lVar9);
-    if (0 < lVar9) {
-      plVar5 = &pCVar4->_padding_;
-      uVar7 = uVar6;
+      uVar6 = uVar6 + 1;
+      plVar4 = plVar4 + 0xe;
+    } while ((longlong)uVar6 < lVar8);
+    if (0 < lVar8) {
+      plVar4 = &pCVar3->_padding_;
+      uVar6 = uVar5;
       do {
-        iVar8 = (int)uVar7;
-        if (*(int *)((longlong)plVar5 + 0x14) == iVar1) {
-          if ((int)*plVar5 == iVar2) break;
-          uVar7 = (ulonglong)(iVar8 + 1);
+        iVar7 = (int)uVar6;
+        if (*(int *)((longlong)plVar4 + 0x14) == iVar1) {
+          if ((int)*plVar4 == iVar2) break;
+          uVar6 = (ulonglong)(iVar7 + 1);
         }
-        iVar8 = (int)uVar7;
-        uVar6 = uVar6 + 1;
-        plVar5 = plVar5 + 0xe;
-      } while ((longlong)uVar6 < lVar9);
+        iVar7 = (int)uVar6;
+        uVar5 = uVar5 + 1;
+        plVar4 = plVar4 + 0xe;
+      } while ((longlong)uVar5 < lVar8);
     }
   }
-  lua_pushinteger(param_1,(longlong)iVar1);
-  lua_pushinteger(param_1,(longlong)iVar8);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  lua_pushinteger(luaVM,(longlong)iVar7);
 LAB_142645590:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1492,27 +1497,27 @@ LAB_142645590:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamPlacement(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamPlacement(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LocalClientNum_t LVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamPlacement expects one integer arguments, <team>");
+    luaL_error(luaVM,"GetTeamPlacement expects one integer arguments, <team>");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamPlacement expects integer as first argument, <team>");
+    luaL_error(luaVM,"GetTeamPlacement expects integer as first argument, <team>");
   }
-  uVar2 = lui_tointeger32(param_1,1);
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
+  uVar2 = lui_tointeger32(luaVM,1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   if (0xca < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x378,
@@ -1522,13 +1527,13 @@ int __cdecl LUI_LuaCall_Game_GetTeamPlacement(lua_State *param_1)
                        "team doesn\'t index ARRAY_COUNT( cgameGlob->teamPlacements )\n\t%i not in [0, %i)"
                       );
   }
-  lua_pushinteger(param_1,(longlong)
-                          *(int *)((longlong)&pCVar4->_padding_ + (longlong)(int)uVar2 * 4));
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)*(int *)((longlong)&pCVar3->_padding_ + (longlong)(int)uVar2 * 4))
+  ;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1554,33 +1559,33 @@ int __cdecl LUI_LuaCall_Game_GetTeamPlacement(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetTeamOfLastKnownClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetTeamOfLastKnownClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetTeamPlayerIndexOfClientNum expects one integer arguments, <clientNum>");
+    luaL_error(luaVM,"GetTeamPlayerIndexOfClientNum expects one integer arguments, <clientNum>");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "GetTeamPlayerIndexOfClientNum expects integer as first argument, <clientNum>");
+    luaL_error(luaVM,"GetTeamPlayerIndexOfClientNum expects integer as first argument, <clientNum>")
+    ;
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  lua_pushinteger(param_1,(longlong)(int)(&pCVar3->_padding_)[(longlong)iVar1 * 6]);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  lua_pushinteger(luaVM,(longlong)(int)(&pCVar2->_padding_)[(longlong)iVar1 * 6]);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1606,33 +1611,32 @@ int __cdecl LUI_LuaCall_Game_GetTeamOfLastKnownClientNum(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetNameOfLastKnownClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetNameOfLastKnownClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetNameOfLastKnownClientNum expects one integer arguments, <clientNum>");
+    luaL_error(luaVM,"GetNameOfLastKnownClientNum expects one integer arguments, <clientNum>");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetNameOfLastKnownClientNum expects integer as first argument, <clientNum>")
-    ;
+    luaL_error(luaVM,"GetNameOfLastKnownClientNum expects integer as first argument, <clientNum>");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  lua_pushstring(param_1,(char *)((longlong)&pCVar3->_padding_ + (longlong)iVar1 * 0x30 + 4));
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  lua_pushstring(luaVM,(char *)((longlong)&pCVar2->_padding_ + (longlong)iVar1 * 0x30 + 4));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1658,34 +1662,34 @@ int __cdecl LUI_LuaCall_Game_GetNameOfLastKnownClientNum(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetClanAbbrevOfLastKnownClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetClanAbbrevOfLastKnownClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "GetClanAbbrevOfLastKnownClientNum expects one integer arguments, <clientNum>");
+    luaL_error(luaVM,"GetClanAbbrevOfLastKnownClientNum expects one integer arguments, <clientNum>")
+    ;
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetClanAbbrevOfLastKnownClientNum expects integer as first argument, <clientNum>");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  lua_pushstring(param_1,(char *)(&pCVar3->_padding_ + (longlong)iVar1 * 6));
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  lua_pushstring(luaVM,(char *)(&pCVar2->_padding_ + (longlong)iVar1 * 6));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1702,27 +1706,27 @@ int __cdecl LUI_LuaCall_Game_GetClanAbbrevOfLastKnownClientNum(lua_State *param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerScore(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerScore(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  score_t *psVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  score_t *psVar2;
+  uint uVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  psVar3 = CG_ScoreboardMP_GetOurClientScore(LVar1);
-  if (psVar3 != (score_t *)0x0) {
-    lua_pushinteger(param_1,(longlong)psVar3->score);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  psVar2 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
+  if (psVar2 != (score_t *)0x0) {
+    lua_pushinteger(luaVM,(longlong)psVar2->score);
   }
-  uVar4 = (uint)(psVar3 != (score_t *)0x0);
-  iVar2 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar2) {
-    return uVar4;
+  uVar3 = (uint)(psVar2 != (score_t *)0x0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1737,27 +1741,27 @@ int __cdecl LUI_LuaCall_Game_GetPlayerScore(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerKills(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerKills(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  score_t *psVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  score_t *psVar2;
+  uint uVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  psVar3 = CG_ScoreboardMP_GetOurClientScore(LVar1);
-  if (psVar3 != (score_t *)0x0) {
-    lua_pushinteger(param_1,(longlong)psVar3->kills);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  psVar2 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
+  if (psVar2 != (score_t *)0x0) {
+    lua_pushinteger(luaVM,(longlong)psVar2->kills);
   }
-  uVar4 = (uint)(psVar3 != (score_t *)0x0);
-  iVar2 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar2) {
-    return uVar4;
+  uVar3 = (uint)(psVar2 != (score_t *)0x0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1772,27 +1776,27 @@ int __cdecl LUI_LuaCall_Game_GetPlayerKills(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerDeaths(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerDeaths(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  score_t *psVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  score_t *psVar2;
+  uint uVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  psVar3 = CG_ScoreboardMP_GetOurClientScore(LVar1);
-  if (psVar3 != (score_t *)0x0) {
-    lua_pushinteger(param_1,(longlong)psVar3->deaths);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  psVar2 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
+  if (psVar2 != (score_t *)0x0) {
+    lua_pushinteger(luaVM,(longlong)psVar2->deaths);
   }
-  uVar4 = (uint)(psVar3 != (score_t *)0x0);
-  iVar2 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar2) {
-    return uVar4;
+  uVar3 = (uint)(psVar2 != (score_t *)0x0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1807,27 +1811,27 @@ int __cdecl LUI_LuaCall_Game_GetPlayerDeaths(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerAssists(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerAssists(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  score_t *psVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  score_t *psVar2;
+  uint uVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  psVar3 = CG_ScoreboardMP_GetOurClientScore(LVar1);
-  if (psVar3 != (score_t *)0x0) {
-    lua_pushinteger(param_1,(longlong)psVar3->assists);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  psVar2 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
+  if (psVar2 != (score_t *)0x0) {
+    lua_pushinteger(luaVM,(longlong)psVar2->assists);
   }
-  uVar4 = (uint)(psVar3 != (score_t *)0x0);
-  iVar2 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar2) {
-    return uVar4;
+  uVar3 = (uint)(psVar2 != (score_t *)0x0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1838,28 +1842,28 @@ int __cdecl LUI_LuaCall_Game_GetPlayerAssists(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerScoreRanking(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerScoreRanking(lua_State *luaVM)
 
 {
-  team_t tVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  uint uVar4;
+  team_t team;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  uint uVar2;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  tVar1 = Game_GetPlayerTeam(LVar2);
-  iVar3 = CG_ScoreboardMP_GetClientScoreRanking(LVar2,tVar1);
-  if (iVar3 != 0) {
-    lua_pushinteger(param_1,(longlong)iVar3);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  team = Game_GetPlayerTeam(localClientNum);
+  iVar1 = CG_ScoreboardMP_GetClientScoreRanking(localClientNum,team);
+  if (iVar1 != 0) {
+    lua_pushinteger(luaVM,(longlong)iVar1);
   }
-  uVar4 = (uint)(iVar3 != 0);
-  iVar3 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar3) {
-    return uVar4;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1878,83 +1882,83 @@ int __cdecl LUI_LuaCall_Game_GetPlayerScoreRanking(lua_State *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl LUI_PushScoreInfo(lua_State *param_1,LocalClientNum_t param_2,score_t *param_3)
+void __cdecl LUI_PushScoreInfo(lua_State *luaVM,LocalClientNum_t localClientNum,score_t *score)
 
 {
-  int iVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  PartyData *pPVar4;
-  char *pcVar5;
+  int clientNum;
+  bool bVar1;
+  LocalClientNum_t localClientNum_00;
+  PartyData *party;
+  char *materialName;
   undefined1 auStack_68 [32];
   GfxImage *local_48;
   char local_40 [48];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  lua_createtable(param_1,0,0);
-  LUI_SetTableInt("status",(longlong)param_3->status,param_1);
-  LUI_SetTableInt("score",(longlong)param_3->score,param_1);
-  LUI_SetTableInt("kills",(longlong)param_3->kills,param_1);
-  LUI_SetTableInt("assists",(longlong)param_3->assists,param_1);
-  LUI_SetTableInt("deaths",(longlong)param_3->deaths,param_1);
-  LUI_SetTableInt("extrascore0",(longlong)param_3->extrascore0,param_1);
-  LUI_SetTableInt("extrascore1",(longlong)param_3->extrascore1,param_1);
-  LUI_SetTableInt("extrascore2",(longlong)param_3->extrascore2,param_1);
-  LUI_SetTableInt("extrascore3",(longlong)param_3->extrascore3,param_1);
-  LUI_SetTableInt("rank",(longlong)(param_3->rank_mp + param_3->prestige_mp),param_1);
-  LUI_SetTableInt("baseRank",(longlong)param_3->rank_mp,param_1);
-  LUI_SetTableInt("prestige",(longlong)param_3->prestige_mp,param_1);
-  LUI_SetTableInt("ping",(longlong)param_3->ping,param_1);
-  LUI_SetTableInt("client",(longlong)param_3->client,param_1);
-  LUI_SetTableInt("adrenaline",(longlong)param_3->adrenaline,param_1);
-  LUI_SetTableInt("deathTimerLength",(longlong)param_3->deathTimerLength,param_1);
-  if (param_3->hPartyIcon != (Material *)0x0) {
-    LUI_SetTableMaterial("partyIcon",param_3->hPartyIcon->textureTable->image,param_1);
+  lua_createtable(luaVM,0,0);
+  LUI_SetTableInt("status",(longlong)score->status,luaVM);
+  LUI_SetTableInt("score",(longlong)score->score,luaVM);
+  LUI_SetTableInt("kills",(longlong)score->kills,luaVM);
+  LUI_SetTableInt("assists",(longlong)score->assists,luaVM);
+  LUI_SetTableInt("deaths",(longlong)score->deaths,luaVM);
+  LUI_SetTableInt("extrascore0",(longlong)score->extrascore0,luaVM);
+  LUI_SetTableInt("extrascore1",(longlong)score->extrascore1,luaVM);
+  LUI_SetTableInt("extrascore2",(longlong)score->extrascore2,luaVM);
+  LUI_SetTableInt("extrascore3",(longlong)score->extrascore3,luaVM);
+  LUI_SetTableInt("rank",(longlong)(score->rank_mp + score->prestige_mp),luaVM);
+  LUI_SetTableInt("baseRank",(longlong)score->rank_mp,luaVM);
+  LUI_SetTableInt("prestige",(longlong)score->prestige_mp,luaVM);
+  LUI_SetTableInt("ping",(longlong)score->ping,luaVM);
+  LUI_SetTableInt("client",(longlong)score->client,luaVM);
+  LUI_SetTableInt("adrenaline",(longlong)score->adrenaline,luaVM);
+  LUI_SetTableInt("deathTimerLength",(longlong)score->deathTimerLength,luaVM);
+  if (score->hPartyIcon != (Material *)0x0) {
+    LUI_SetTableMaterial("partyIcon",score->hPartyIcon->textureTable->image,luaVM);
   }
-  if (param_3->hRankIcon != (GfxImage *)0x0) {
-    LUI_SetTableMaterial("rankIcon",param_3->hRankIcon,param_1);
+  if (score->hRankIcon != (GfxImage *)0x0) {
+    LUI_SetTableMaterial("rankIcon",score->hRankIcon,luaVM);
   }
-  LUI_SetTableBool("isDead",param_3->hStatusIcon != (Material *)0x0,param_1);
+  LUI_SetTableBool("isDead",score->hStatusIcon != (Material *)0x0,luaVM);
   local_48 = (GfxImage *)0x0;
-  pPVar4 = Live_GetGameParty();
-  bVar2 = CL_IsPlayerMuted(pPVar4,param_3->client);
-  if (bVar2) {
-    pcVar5 = "voice_off";
+  party = Live_GetGameParty();
+  bVar1 = CL_IsPlayerMuted(party,score->client);
+  if (bVar1) {
+    materialName = "voice_off";
   }
   else {
-    bVar2 = CL_IsPlayerTalking(pPVar4,param_3->client);
-    if (!bVar2) goto LAB_14264e678;
-    pcVar5 = "voice_on";
+    bVar1 = CL_IsPlayerTalking(party,score->client);
+    if (!bVar1) goto LAB_14264e678;
+    materialName = "voice_on";
   }
-  LUI_Interface_RegisterMaterial(pcVar5,&local_48);
+  LUI_Interface_RegisterMaterial(materialName,&local_48);
 LAB_14264e678:
   if (local_48 != (GfxImage *)0x0) {
-    LUI_SetTableMaterial("voiceIcon",local_48,param_1);
+    LUI_SetTableMaterial("voiceIcon",local_48,luaVM);
   }
-  iVar1 = param_3->client;
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  Game_GetPlayerName(LVar3,iVar1,0x30,local_40);
-  lua_pushstring(param_1,local_40);
-  lua_setfield(param_1,-2,"name");
+  clientNum = score->client;
+  localClientNum_00 = LUI_CoD_GetCurrentValidLocalClient();
+  Game_GetPlayerName(localClientNum_00,clientNum,0x30,local_40);
+  lua_pushstring(luaVM,local_40);
+  lua_setfield(luaVM,-2,"name");
   return;
 }
 
 
 // 142645D20  LUI_LuaCall_Game_GetPlayerScoreInfoAtRank  (lui_mp/lui_cod_game_mp.cpp:1153)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfoAtRank(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfoAtRank(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetPlayerScoreInfoAtRank_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetPlayerScoreInfoAtRank_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1992,83 +1996,83 @@ int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfoAtRank(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfoAtRank_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfoAtRank_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  team_t tVar2;
-  bool bVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
+  team_t team;
+  bool bVar2;
+  int iVar3;
+  LocalClientNum_t localClientNum;
   undefined7 extraout_var;
-  cg_t *pcVar6;
+  cg_t *pcVar4;
   CgStatic *this;
-  characterInfo_t *pcVar7;
-  score_t *psVar8;
-  bool bVar9;
-  double dVar10;
+  characterInfo_t *pcVar5;
+  score_t *score;
+  bool needSorting;
+  double dVar6;
   
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 2) {
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetPlayerScoreInfoAtRank expects two mandatory integer arguments, <teamIndex> and <scoreRank>"
               );
   }
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) {
+  iVar3 = lua_isnumber(luaVM,2);
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetPlayerScoreInfoAtRank expects two mandatory integer arguments, <teamIndex> and <scoreRank>"
               );
   }
-  bVar9 = false;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 3) {
-    iVar4 = lua_type(param_1,3);
-    if (iVar4 != 1) {
+  needSorting = false;
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 == 3) {
+    iVar3 = lua_type(luaVM,3);
+    if (iVar3 != 1) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "GetPlayerScoreInfoAtRank Require the optional third argument to be a boolean <needSorting>"
                 );
     }
-    iVar4 = lua_toboolean(param_1,3);
-    bVar9 = iVar4 != 0;
+    iVar3 = lua_toboolean(luaVM,3);
+    needSorting = iVar3 != 0;
   }
-  LVar5 = LUI_CoD_GetCurrentValidLocalClient();
-  tVar2 = Lui_ToTeam(param_1,1,"GetPlayerScoreInfoAtRank");
-  pcVar6 = CG_GetLocalClientGlobals(LVar5);
-  this = CgStatic::GetLocalClientStatics(LVar5);
-  pcVar7 = CgStatic::GetCharacterInfo(this,(pcVar6->predictedPlayerState).clientNum);
-  if (pcVar7 != (characterInfo_t *)0x0) {
-    bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if (bVar3) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  team = Lui_ToTeam(luaVM,1,"GetPlayerScoreInfoAtRank");
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  pcVar5 = CgStatic::GetCharacterInfo(this,(pcVar4->predictedPlayerState).clientNum);
+  if (pcVar5 != (characterInfo_t *)0x0) {
+    bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+    if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x496,
                          ASSERT_TYPE_ASSERT,
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                          ,"%s\n\tTEAM_SPECTATOR is not supported in SP");
     }
-    iVar4 = (int)CONCAT71(extraout_var,tVar2);
-    if (iVar4 == 0xc9) {
-      iVar1._0_1_ = pcVar7->team;
-      iVar1._1_1_ = pcVar7->field_0xd;
-      iVar1._2_2_ = pcVar7->_padding_;
+    iVar3 = (int)CONCAT71(extraout_var,team);
+    if (iVar3 == 0xc9) {
+      iVar1._0_1_ = pcVar5->team;
+      iVar1._1_1_ = pcVar5->field_0xd;
+      iVar1._2_2_ = pcVar5->_padding_;
       if (iVar1 == 0xc9) {
         return 0;
       }
     }
-    else if ((iVar4 == 0xca) &&
-            (iVar4._0_1_ = pcVar7->team, iVar4._1_1_ = pcVar7->field_0xd,
-            iVar4._2_2_ = pcVar7->_padding_, iVar4 == 0xca)) {
+    else if ((iVar3 == 0xca) &&
+            (iVar3._0_1_ = pcVar5->team, iVar3._1_1_ = pcVar5->field_0xd,
+            iVar3._2_2_ = pcVar5->_padding_, iVar3 == 0xca)) {
       return 0;
     }
-    dVar10 = lua_tonumber(param_1,2);
-    psVar8 = CG_ScoreboardMP_GetScoreAtSortedRankForTeam(LVar5,tVar2,(int)dVar10,bVar9);
-    if (psVar8 == (score_t *)0x0) {
+    dVar6 = lua_tonumber(luaVM,2);
+    score = CG_ScoreboardMP_GetScoreAtSortedRankForTeam(localClientNum,team,(int)dVar6,needSorting);
+    if (score == (score_t *)0x0) {
       return 0;
     }
-    LUI_PushScoreInfo(param_1,LVar5,psVar8);
+    LUI_PushScoreInfo(luaVM,localClientNum,score);
     return 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -2086,40 +2090,40 @@ int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfoAtRank_impl(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfo(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfo(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  score_t *psVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  score_t *score;
+  uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetPlayerScoreInfoAtRank expects one integer argument, <clientNum>");
+    luaL_error(luaVM,"GetPlayerScoreInfoAtRank expects one integer argument, <clientNum>");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    psVar3 = CG_ScoreboardMP_GetClientScore(LVar2,iVar1);
-    if (psVar3 != (score_t *)0x0) {
-      LUI_PushScoreInfo(param_1,LVar2,psVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    score = CG_ScoreboardMP_GetClientScore(localClientNum,iVar1);
+    if (score != (score_t *)0x0) {
+      LUI_PushScoreInfo(luaVM,localClientNum,score);
     }
-    uVar4 = (uint)(psVar3 != (score_t *)0x0);
-    iVar1 = lua_gettop(param_1);
-    if ((int)uVar4 <= iVar1) {
-      return uVar4;
+    uVar2 = (uint)(score != (score_t *)0x0);
+    iVar1 = lua_gettop(luaVM);
+    if ((int)uVar2 <= iVar1) {
+      return uVar2;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetPlayerScoreInfoAtRank expects one integer argument, <clientNum>");
+  luaL_error(luaVM,"GetPlayerScoreInfoAtRank expects one integer argument, <clientNum>");
 }
 
 
@@ -2129,30 +2133,30 @@ int __cdecl LUI_LuaCall_Game_GetPlayerScoreInfo(lua_State *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-clientInfo_t * __cdecl Game_GetClientInfo(int param_1)
+clientInfo_t * __cdecl Game_GetClientInfo(int clientNum)
 
 {
-  LocalClientNum_t LVar1;
-  connstate_t cVar2;
-  CgStatic *pCVar3;
-  clientInfo_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar1;
+  CgStatic *pCVar2;
+  clientInfo_t *pcVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  cVar2 = CL_GetLocalClientGameConnectionState(LVar1);
-  if (cVar2 != CA_ACTIVE) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  cVar1 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if (cVar1 != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x4c8,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForGameServer( localClientNum ))","%s");
   }
-  pCVar3 = CgStatic::GetLocalClientStatics(LVar1);
-  pcVar4 = (clientInfo_t *)(**(code **)(pCVar3->_padding_ + 0xd0))(pCVar3,param_1);
-  if (pcVar4 == (clientInfo_t *)0x0) {
+  pCVar2 = CgStatic::GetLocalClientStatics(localClientNum);
+  pcVar3 = (clientInfo_t *)(**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,clientNum);
+  if (pcVar3 == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  return pcVar4;
+  return pcVar3;
 }
 
 
@@ -2161,30 +2165,30 @@ clientInfo_t * __cdecl Game_GetClientInfo(int param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerBaseRank(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerBaseRank(lua_State *luaVM)
 
 {
   int iVar1;
   clientInfo_t *pcVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerBaseRank( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerBaseRank( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerBaseRank( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerBaseRank( clientNum )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   pcVar2 = Game_GetClientInfo(iVar1);
-  lua_pushinteger(param_1,(longlong)pcVar2->rank_mp);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)pcVar2->rank_mp);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2197,30 +2201,30 @@ int __cdecl LUI_LuaCall_Game_GetPlayerBaseRank(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerRank(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerRank(lua_State *luaVM)
 
 {
   int iVar1;
   clientInfo_t *pcVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerRank( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerRank( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerRank( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerRank( clientNum )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   pcVar2 = Game_GetClientInfo(iVar1);
-  lua_pushinteger(param_1,(longlong)(pcVar2->prestige_mp + pcVar2->rank_mp));
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)(pcVar2->prestige_mp + pcVar2->rank_mp));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2233,30 +2237,30 @@ int __cdecl LUI_LuaCall_Game_GetPlayerRank(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetBountyCount(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetBountyCount(lua_State *luaVM)
 
 {
   int iVar1;
   clientInfo_t *pcVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetBountyCount( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetBountyCount( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetBountyCount( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetBountyCount( clientNum )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   pcVar2 = Game_GetClientInfo(iVar1);
-  lua_pushinteger(param_1,(longlong)pcVar2->bountyCount);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)pcVar2->bountyCount);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2269,30 +2273,30 @@ int __cdecl LUI_LuaCall_Game_GetBountyCount(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerPrestige(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerPrestige(lua_State *luaVM)
 
 {
   int iVar1;
   clientInfo_t *pcVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerPrestige( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerPrestige( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerPrestige( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerPrestige( clientNum )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   pcVar2 = Game_GetClientInfo(iVar1);
-  lua_pushinteger(param_1,(longlong)pcVar2->prestige_mp);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)pcVar2->prestige_mp);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2305,41 +2309,41 @@ int __cdecl LUI_LuaCall_Game_GetPlayerPrestige(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerDisplayRank(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerDisplayRank(lua_State *luaVM)
 
 {
   int iVar1;
   clientInfo_t *pcVar2;
   int iVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar1 < 1) {
 LAB_1426461b9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerDisplayRank( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerDisplayRank( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426461b9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
+      iVar1 = lui_tointeger32(luaVM,1);
       pcVar2 = Game_GetClientInfo(iVar1);
       if (pcVar2->rankDisplayLevel != (char *)0x0) {
-        lua_pushstring(param_1,pcVar2->rankDisplayLevel);
+        lua_pushstring(luaVM,pcVar2->rankDisplayLevel);
         goto LAB_14264620b;
       }
     }
   }
   iVar3 = 0;
 LAB_14264620b:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2352,66 +2356,66 @@ LAB_14264620b:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerRankIcon(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerRankIcon(lua_State *luaVM)
 
 {
-  char *pcVar1;
-  int iVar2;
-  clientInfo_t *pcVar3;
-  int iVar4;
+  char *str;
+  int iVar1;
+  clientInfo_t *pcVar2;
+  int iVar3;
   
-  iVar2 = lua_gettop(param_1);
-  iVar4 = 1;
-  if (iVar2 < 1) {
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
+  if (iVar1 < 1) {
 LAB_142646299:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerRankIcon( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerRankIcon( clientNum )");
   }
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 == 0) goto LAB_142646299;
-  iVar2 = lua_gettop(param_1);
-  if (0 < iVar2) {
-    iVar2 = lua_isnumber(param_1,1);
-    if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
-      if (-1 < iVar2) {
-        pcVar3 = Game_GetClientInfo(iVar2);
-        if ((pcVar3->rankIconHandle != (GfxImage *)0x0) &&
-           (pcVar1 = pcVar3->rankIconHandle->name, pcVar1 != (char *)0x0)) {
-          lua_pushstring(param_1,pcVar1);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) goto LAB_142646299;
+  iVar1 = lua_gettop(luaVM);
+  if (0 < iVar1) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lui_tointeger32(luaVM,1);
+      if (-1 < iVar1) {
+        pcVar2 = Game_GetClientInfo(iVar1);
+        if ((pcVar2->rankIconHandle != (GfxImage *)0x0) &&
+           (str = pcVar2->rankIconHandle->name, str != (char *)0x0)) {
+          lua_pushstring(luaVM,str);
           goto LAB_1426462f7;
         }
       }
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_1426462f7:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 142646360  LUI_LuaCall_Game_GetPlayerEmblem  (lui_mp/lui_cod_game_mp.cpp:1333)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerEmblem(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerEmblem(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetPlayerEmblem_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetPlayerEmblem_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2429,14 +2433,14 @@ int __cdecl LUI_LuaCall_Game_GetPlayerEmblem(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerEmblem_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerEmblem_impl(lua_State *luaVM)
 
 {
   int iVar1;
   PlayerCardCache PVar2;
-  LocalClientNum_t LVar3;
-  PartyData *pPVar4;
-  char *pcVar5;
+  LocalClientNum_t localClientNum;
+  PartyData *pPVar3;
+  char *str;
   undefined1 auStack_b138 [32];
   XUID local_b118;
   undefined1 local_b110 [76];
@@ -2448,24 +2452,24 @@ int __cdecl LUI_LuaCall_Game_GetPlayerEmblem_impl(lua_State *param_1)
   uStack_10._0_4_ = 0x4264c8cc;
   uStack_10._4_4_ = 1;
   local_18 = __security_cookie ^ (ulonglong)auStack_b138;
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 < 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 < 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerEmblem( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerEmblem( clientNum )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((0 < iVar1) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((0 < iVar1) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) {
     XUID::XUID(&local_b118);
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     PVar2 = PlayerCardData_GetCacheLocation();
-    pPVar4 = Live_GetGameParty();
-    Party_GetXuid((PartyData *)local_b110,(int)pPVar4);
+    pPVar3 = Live_GetGameParty();
+    Party_GetXuid((PartyData *)local_b110,(int)pPVar3);
     XUID::operator=(&local_b118,(XUID *)local_b110);
-    LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-    CG_Players_GetPlayerGamertag(LVar3,iVar1,0x2f,local_48);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    CG_Players_GetPlayerGamertag(localClientNum,iVar1,0x2f,local_48);
     PlayercardCache_GetPlayercard(local_b118,local_48,(PlayerProfileData *)(local_b110 + 8));
-    pcVar5 = PlayerCards_GetPatchImageNameByRef(auStack_b0c4[(int)PVar2]);
-    lua_pushstring(param_1,pcVar5);
+    str = PlayerCards_GetPatchImageNameByRef(auStack_b0c4[(int)PVar2]);
+    lua_pushstring(luaVM,str);
     return 1;
   }
   return 0;
@@ -2474,36 +2478,36 @@ int __cdecl LUI_LuaCall_Game_GetPlayerEmblem_impl(lua_State *param_1)
 
 // 1426463C0  LUI_LuaCall_Game_GetPlayerCustomEmblemEquipped  (lui_mp/lui_cod_game_mp.cpp:1360)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerCustomEmblemEquipped(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerCustomEmblemEquipped(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 < 1) {
 LAB_1426463e9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerCustomEmblemEquipped( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerCustomEmblemEquipped( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426463e9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      lua_pushboolean(param_1,0);
+      lua_pushboolean(luaVM,0);
       goto LAB_142646420;
     }
   }
   iVar2 = 0;
 LAB_142646420:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2517,7 +2521,7 @@ LAB_142646420:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetClientXUID(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetClientXUID(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2526,34 +2530,34 @@ int __cdecl LUI_LuaCall_Game_GetClientXUID(lua_State *param_1)
   int iVar3;
   XUID local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar1 < 1) {
 LAB_1426464a9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetClientXUID( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetClientXUID( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426464a9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      lui_tointeger32(param_1,1);
+      lui_tointeger32(luaVM,1);
       pPVar2 = Live_GetGameParty();
       Party_GetXuid((PartyData *)&local_res10,(int)pPVar2);
-      this = lua_newuserdata(param_1,8);
+      this = lua_newuserdata(luaVM,8);
       XUID::operator=(this,&local_res10);
       goto LAB_14264651b;
     }
   }
   iVar3 = 0;
 LAB_14264651b:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2567,7 +2571,7 @@ LAB_14264651b:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetClientXUIDString(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetClientXUIDString(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2575,33 +2579,33 @@ int __cdecl LUI_LuaCall_Game_GetClientXUIDString(lua_State *param_1)
   int iVar3;
   XUID local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar1 < 1) {
 LAB_1426465b9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetClientXUIDString( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetClientXUIDString( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426465b9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      lui_tointeger32(param_1,1);
+      lui_tointeger32(luaVM,1);
       pPVar2 = Live_GetGameParty();
       Party_GetXuid((PartyData *)&local_res10,(int)pPVar2);
-      LUI_PushXUID(param_1,local_res10);
+      LUI_PushXUID(luaVM,local_res10);
       goto LAB_14264661e;
     }
   }
   iVar3 = 0;
 LAB_14264661e:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2613,72 +2617,72 @@ LAB_14264661e:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsClientBot(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsClientBot(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgStatic *pCVar3;
-  longlong lVar4;
-  int iVar5;
+  LocalClientNum_t localClientNum;
+  CgStatic *pCVar2;
+  longlong lVar3;
+  int iVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   
-  iVar1 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar1 != 2) {
 LAB_1426466c9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.IsClientBot( <controllerIndex>, <clientNum> )");
+    luaL_error(luaVM,"USAGE: Game.IsClientBot( <controllerIndex>, <clientNum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426466c9;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_1426466c9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        fVar6 = lui_tonumber32(param_1,1);
-        fVar7 = lui_tonumber32(param_1,2);
-        LVar2 = CL_Mgr_GetClientFromController((int)fVar6);
-        pCVar3 = CgStatic::GetLocalClientStatics(LVar2);
-        lVar4 = (**(code **)(pCVar3->_padding_ + 0xd8))(pCVar3,(int)fVar7);
-        lua_pushboolean(param_1,(uint)*(byte *)(lVar4 + 0xbc));
+        fVar5 = lui_tonumber32(luaVM,1);
+        fVar6 = lui_tonumber32(luaVM,2);
+        localClientNum = CL_Mgr_GetClientFromController((int)fVar5);
+        pCVar2 = CgStatic::GetLocalClientStatics(localClientNum);
+        lVar3 = (**(code **)(pCVar2->_padding_ + 0xd8))(pCVar2,(int)fVar6);
+        lua_pushboolean(luaVM,(uint)*(byte *)(lVar3 + 0xbc));
         goto LAB_14264676e;
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_14264676e:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
 // 1426467F0  LUI_LuaCall_Game_GetPlayerBackground  (lui_mp/lui_cod_game_mp.cpp:1433)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerBackground(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerBackground(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetPlayerBackground_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetPlayerBackground_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2696,13 +2700,13 @@ int __cdecl LUI_LuaCall_Game_GetPlayerBackground(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerBackground_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerBackground_impl(lua_State *luaVM)
 
 {
   int iVar1;
   PlayerCardCache PVar2;
-  LocalClientNum_t LVar3;
-  PartyData *pPVar4;
+  LocalClientNum_t localClientNum;
+  PartyData *pPVar3;
   undefined1 auStack_b138 [32];
   XUID local_b118;
   undefined1 local_b110 [80];
@@ -2714,23 +2718,23 @@ int __cdecl LUI_LuaCall_Game_GetPlayerBackground_impl(lua_State *param_1)
   uStack_10._0_4_ = 0x4264c73c;
   uStack_10._4_4_ = 1;
   local_18 = __security_cookie ^ (ulonglong)auStack_b138;
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 < 1) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 < 1) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerBackground( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerBackground( clientNum )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((0 < iVar1) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((0 < iVar1) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) {
     XUID::XUID(&local_b118);
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     PVar2 = PlayerCardData_GetCacheLocation();
-    pPVar4 = Live_GetGameParty();
-    Party_GetXuid((PartyData *)local_b110,(int)pPVar4);
+    pPVar3 = Live_GetGameParty();
+    Party_GetXuid((PartyData *)local_b110,(int)pPVar3);
     XUID::operator=(&local_b118,(XUID *)local_b110);
-    LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-    CG_Players_GetPlayerGamertag(LVar3,iVar1,0x2f,local_48);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    CG_Players_GetPlayerGamertag(localClientNum,iVar1,0x2f,local_48);
     PlayercardCache_GetPlayercard(local_b118,local_48,(PlayerProfileData *)(local_b110 + 8));
-    lua_pushinteger(param_1,(longlong)aiStack_b0c0[(int)PVar2]);
+    lua_pushinteger(luaVM,(longlong)aiStack_b0c0[(int)PVar2]);
     return 1;
   }
   return 0;
@@ -2743,50 +2747,50 @@ int __cdecl LUI_LuaCall_Game_GetPlayerBackground_impl(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerGamertag(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerGamertag(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   undefined1 auStack_68 [32];
   char local_48 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  iVar1 = lua_gettop(param_1);
-  iVar3 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
   if (iVar1 < 1) {
 LAB_142646888:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerGamertag( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerGamertag( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_142646888;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
-      LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-      CG_Players_GetPlayerGamertag(LVar2,iVar1,0x2f,local_48);
+      iVar1 = lui_tointeger32(luaVM,1);
+      localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+      CG_Players_GetPlayerGamertag(localClientNum,iVar1,0x2f,local_48);
       if (local_48[0] != '\0') {
-        lua_pushstring(param_1,local_48);
+        lua_pushstring(luaVM,local_48);
         goto LAB_1426468f8;
       }
     }
   }
-  iVar3 = 0;
+  iVar2 = 0;
 LAB_1426468f8:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -2796,88 +2800,88 @@ LAB_1426468f8:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerGamertagWithHash(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerGamertagWithHash(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  iVar1 = lua_gettop(param_1);
-  iVar3 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
   if (iVar1 < 1) {
 LAB_1426469b8:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerGamertagWithHash( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerGamertagWithHash( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426469b8;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
-      LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-      CG_Players_GetPlayerGamertagWithHash(LVar2,iVar1,0x40,local_58);
+      iVar1 = lui_tointeger32(luaVM,1);
+      localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+      CG_Players_GetPlayerGamertagWithHash(localClientNum,iVar1,0x40,local_58);
       if (local_58[0] != '\0') {
-        lua_pushstring(param_1,local_58);
+        lua_pushstring(luaVM,local_58);
         goto LAB_142646a2e;
       }
     }
   }
-  iVar3 = 0;
+  iVar2 = 0;
 LAB_142646a2e:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar3;
+  return iVar2;
 }
 
 
 // 142646AC0  LUI_LuaCall_Game_IsDisplayingNameTag  (lui_mp/lui_cod_game_mp.cpp:1502)
 
-int __cdecl LUI_LuaCall_Game_IsDisplayingNameTag(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsDisplayingNameTag(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_142646ae9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.IsDisplayingNameTag( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Game.IsDisplayingNameTag( <controllerIndex> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_142646ae9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
+      iVar2 = lui_tointeger32(luaVM,1);
       bVar1 = GamerProfile_GetDisplayNameTag(iVar2);
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_142646b32;
     }
   }
   iVar3 = 0;
 LAB_142646b32:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2893,37 +2897,37 @@ LAB_142646b32:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerClanTag(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerClanTag(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  clientInfo_t *pcVar4;
-  int iVar5;
+  LocalClientNum_t localClientNum;
+  clientInfo_t *pcVar3;
+  int iVar4;
   undefined1 auStack_68 [32];
   char local_38 [16];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar2 < 1) {
 LAB_142646bd5:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerClanTag( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerClanTag( clientNum )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_142646bd5;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
-      pcVar4 = Game_GetClientInfo(iVar2);
-      if (pcVar4->clanAbbrev != (char *)0x0) {
-        LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-        bVar1 = CL_Anonymization_ShouldAnonymizeClient(LVar3,iVar2);
+      iVar2 = lui_tointeger32(luaVM,1);
+      pcVar3 = Game_GetClientInfo(iVar2);
+      if (pcVar3->clanAbbrev != (char *)0x0) {
+        localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+        bVar1 = CL_Anonymization_ShouldAnonymizeClient(localClientNum,iVar2);
         if (!bVar1) {
           local_38[0] = '\0';
           local_38[1] = '\0';
@@ -2937,24 +2941,24 @@ LAB_142646bd5:
           local_38[9] = '\0';
           local_38[10] = '\0';
           local_38[0xb] = '\0';
-          Com_PlayerUtils_ColorizeClanTag(pcVar4->clanAbbrev,pcVar4->clanTagType,local_38,0xc,'7');
-          lua_pushstring(param_1,local_38);
+          Com_PlayerUtils_ColorizeClanTag(pcVar3->clanAbbrev,pcVar3->clanTagType,local_38,0xc,'7');
+          lua_pushstring(luaVM,local_38);
           goto LAB_142646c7a;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_142646c7a:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -2994,54 +2998,55 @@ LAB_142646c7a:
 
 void __cdecl
 Game_GetPlayerCountStats
-          (LocalClientNum_t param_1,int *param_2,int *param_3,int *param_4,int *param_5)
+          (LocalClientNum_t localClientNum,int *outLivingPlayers,int *outTotalPlayers,
+          int *outLivingTeams,int *outTotalTeams)
 
 {
-  uint uVar1;
+  uint characterIndex;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  bool bVar4;
-  char cVar5;
-  CgGlobalsMP *pCVar6;
-  CgStatic *pCVar7;
+  bool bVar3;
+  char cVar4;
+  CgGlobalsMP *pCVar5;
+  CgStatic *pCVar6;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar8;
-  int iVar9;
-  score_t *psVar10;
+  characterInfo_t *pcVar7;
+  int iVar8;
+  score_t *score;
   undefined1 auStackY_248 [32];
   char local_1f8 [208];
   char local_128 [208];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_248;
-  iVar9 = 0;
-  *param_2 = 0;
-  *param_3 = 0;
-  *param_4 = 0;
-  *param_5 = 0;
-  bVar4 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
-  if (bVar4) {
-    pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    pCVar7 = CgStatic::GetLocalClientStatics(param_1);
+  iVar8 = 0;
+  *outLivingPlayers = 0;
+  *outTotalPlayers = 0;
+  *outLivingTeams = 0;
+  *outTotalTeams = 0;
+  bVar3 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
+  if (bVar3) {
+    pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    pCVar6 = CgStatic::GetLocalClientStatics(localClientNum);
     memset(local_128,0,0xcb);
     memset(local_1f8,0,0xcb);
-    if (0 < (int)pCVar6->_padding_) {
-      psVar10 = (score_t *)&pCVar6->_padding_;
+    if (0 < (int)pCVar5->_padding_) {
+      score = (score_t *)&pCVar5->_padding_;
       do {
-        uVar1 = psVar10->client;
-        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar7->m_localClientNum);
+        characterIndex = score->client;
+        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar6->m_localClientNum);
         if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar5 = (**(code **)(*(longlong *)this + 0x50))(this);
-        if (cVar5 == '\0') {
-          pcVar8 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+        cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
+        if (cVar4 == '\0') {
+          pcVar7 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
         }
         else {
           if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar1) {
+              characterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0x13,ASSERT_TYPE_ASSERT,
@@ -3050,12 +3055,12 @@ Game_GetPlayerCountStats
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar8 = (characterInfo_t *)
-                   ((longlong)(int)uVar1 * 0x39c8 +
+          pcVar7 = (characterInfo_t *)
+                   ((longlong)(int)characterIndex * 0x39c8 +
                    *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc)
                    );
         }
-        if (pcVar8 == (characterInfo_t *)0x0) {
+        if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",
                              0x639,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
@@ -3065,31 +3070,31 @@ Game_GetPlayerCountStats
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if ((psVar10->client < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
-           (pcVar8->infoValid != 0)) {
-          bVar4 = CG_ScoreboardMP_IsPlayerDead(psVar10);
-          if (!bVar4) {
-            *param_2 = *param_2 + 1;
-            iVar2._0_1_ = pcVar8->team;
-            iVar2._1_1_ = pcVar8->field_0xd;
-            iVar2._2_2_ = pcVar8->_padding_;
-            if (local_1f8[iVar2] == '\0') {
-              *param_4 = *param_4 + 1;
-              local_1f8[iVar2] = '\x01';
+        if ((score->client < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
+           (pcVar7->infoValid != 0)) {
+          bVar3 = CG_ScoreboardMP_IsPlayerDead(score);
+          if (!bVar3) {
+            *outLivingPlayers = *outLivingPlayers + 1;
+            iVar1._0_1_ = pcVar7->team;
+            iVar1._1_1_ = pcVar7->field_0xd;
+            iVar1._2_2_ = pcVar7->_padding_;
+            if (local_1f8[iVar1] == '\0') {
+              *outLivingTeams = *outLivingTeams + 1;
+              local_1f8[iVar1] = '\x01';
             }
           }
-          *param_3 = *param_3 + 1;
-          iVar3._0_1_ = pcVar8->team;
-          iVar3._1_1_ = pcVar8->field_0xd;
-          iVar3._2_2_ = pcVar8->_padding_;
-          if (local_128[iVar3] == '\0') {
-            *param_5 = *param_5 + 1;
-            local_128[iVar3] = '\x01';
+          *outTotalPlayers = *outTotalPlayers + 1;
+          iVar2._0_1_ = pcVar7->team;
+          iVar2._1_1_ = pcVar7->field_0xd;
+          iVar2._2_2_ = pcVar7->_padding_;
+          if (local_128[iVar2] == '\0') {
+            *outTotalTeams = *outTotalTeams + 1;
+            local_128[iVar2] = '\x01';
           }
         }
-        iVar9 = iVar9 + 1;
-        psVar10 = psVar10 + 1;
-      } while (iVar9 < (int)pCVar6->_padding_);
+        iVar8 = iVar8 + 1;
+        score = score + 1;
+      } while (iVar8 < (int)pCVar5->_padding_);
     }
   }
   return;
@@ -3135,48 +3140,48 @@ Game_GetPlayerCountStats
 /* WARNING: Enum "CharacterModelType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
+void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t localClientNum)
 
 {
   RefdefView *pRVar1;
-  cpose_t *pcVar2;
-  int iVar3;
-  short sVar4;
-  undefined1 auVar5 [16];
+  cpose_t *pose;
+  int iVar2;
+  short sVar3;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  char cVar8;
-  ushort uVar9;
-  uint uVar10;
-  int iVar11;
-  cg_t *pcVar12;
-  CgSnapshotMP *pCVar13;
-  characterInfo_t *pcVar14;
+  char cVar7;
+  ushort uVar8;
+  uint uVar9;
+  int iVar10;
+  cg_t *pcVar11;
+  CgSnapshotMP *pCVar12;
+  characterInfo_t *pcVar13;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar15;
-  longlong lVar16;
-  uint *puVar17;
-  uint uVar18;
-  RefdefViewOrg *pRVar19;
-  float *pfVar20;
-  vec3_t *pvVar21;
-  char **ppcVar22;
-  ulonglong uVar23;
-  entityState_t *peVar24;
+  characterInfo_t *pcVar14;
+  longlong lVar15;
+  uint *puVar16;
+  uint uVar17;
+  RefdefViewOrg *pRVar18;
+  float *pfVar19;
+  vec3_t *pvVar20;
+  char **ppcVar21;
+  ulonglong uVar22;
+  entityState_t *peVar23;
+  float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
+  undefined1 auVar27 [16];
   undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
+  float fVar29;
   float fVar30;
-  float fVar31;
   undefined1 in_ZMM10 [64];
+  undefined1 auVar31 [64];
   undefined1 auVar32 [64];
   undefined1 auVar33 [64];
-  undefined1 auVar34 [64];
+  float fVar34;
   float fVar35;
-  float fVar36;
-  undefined1 auVar37 [64];
+  undefined1 auVar36 [64];
   undefined1 auStackY_188 [32];
   float local_140;
   float local_13c;
@@ -3193,19 +3198,19 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
   local_110 = 0xfffffffffffffffe;
   local_78 = in_ZMM10._0_16_;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  local_118 = pcVar12;
-  pCVar13 = CG_SnapshotMP_GetNextSnap(param_1);
-  if (pCVar13 == (CgSnapshotMP *)0x0) {
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+  local_118 = pcVar11;
+  pCVar12 = CG_SnapshotMP_GetNextSnap(localClientNum);
+  if (pCVar12 == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x659,
                        ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
   }
-  uVar18 = pCVar13->numEntities;
-  uVar23 = (ulonglong)uVar18;
-  local_120 = CgStatic::GetLocalClientStatics(param_1);
-  pcVar14 = CgStatic::GetCharacterInfo(local_120,(pcVar12->predictedPlayerState).clientNum);
-  if (pcVar14 == (characterInfo_t *)0x0) {
+  uVar17 = pCVar12->numEntities;
+  uVar22 = (ulonglong)uVar17;
+  local_120 = CgStatic::GetLocalClientStatics(localClientNum);
+  pcVar13 = CgStatic::GetCharacterInfo(local_120,(pcVar11->predictedPlayerState).clientNum);
+  if (pcVar13 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x65e,
                        ASSERT_TYPE_ASSERT,"(myCharacterInfo)","%s");
@@ -3218,13 +3223,13 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
   local_f8[5] = 0;
   local_f8[6] = 0;
   local_f8[7] = 0;
-  if (uVar18 != 0) {
-    peVar24 = pCVar13->entities;
-    auVar34 = ZEXT464(0x80000000);
-    auVar33 = ZEXT464(0x3f800000);
-    fVar35 = 57.295776;
-    fVar36 = 360.0;
-    auVar37 = ZEXT1264(ZEXT812(0));
+  if (uVar17 != 0) {
+    peVar23 = pCVar12->entities;
+    auVar33 = ZEXT464(0x80000000);
+    auVar32 = ZEXT464(0x3f800000);
+    fVar34 = 57.295776;
+    fVar35 = 360.0;
+    auVar36 = ZEXT1264(ZEXT812(0));
     do {
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -3233,49 +3238,49 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < (ushort)peVar24->number) {
+      if (0x7ff < (ushort)peVar23->number) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar2 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[peVar24->number].pose
-      ;
-      if (*(short *)&pcVar2[1].prevAngles == 1) {
-        if ((*(byte *)&pcVar2[2].angles & 1) == 0) {
+      pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[peVar23->number]
+              .pose;
+      if (*(short *)&pose[1].prevAngles == 1) {
+        if ((*(byte *)&pose[2].angles & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",
                              0x66d,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
         }
-        uVar18 = *(uint *)((longlong)&pcVar2[1].field20_0xa0 + 0x60);
+        uVar17 = *(uint *)((longlong)&pose[1].field20_0xa0 + 0x60);
         this = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_120->m_localClientNum);
         if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar8 = (**(code **)(*(longlong *)this + 0x50))(this);
-        if (cVar8 == '\0') {
-          pcVar15 = CgGlobalsSP::GetCharacterInfo(this,uVar18);
+        cVar7 = (**(code **)(*(longlong *)this + 0x50))(this);
+        if (cVar7 == '\0') {
+          pcVar14 = CgGlobalsSP::GetCharacterInfo(this,uVar17);
         }
         else {
           if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar18) {
+              uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0x13,ASSERT_TYPE_ASSERT,
@@ -3284,30 +3289,30 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar15 = (characterInfo_t *)
-                    ((longlong)(int)uVar18 * 0x39c8 +
+          pcVar14 = (characterInfo_t *)
+                    ((longlong)(int)uVar17 * 0x39c8 +
                     *(longlong *)
                      (this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
         }
-        if (pcVar15 == (characterInfo_t *)0x0) {
+        if (pcVar14 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",
                              0x672,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
         }
-        if ((pcVar14 != pcVar15) &&
-           ((iVar11._0_1_ = pcVar14->team, iVar11._1_1_ = pcVar14->field_0xd,
-            iVar11._2_2_ = pcVar14->_padding_, iVar11 == 0 ||
-            (iVar3._0_1_ = pcVar15->team, iVar3._1_1_ = pcVar15->field_0xd,
-            iVar3._2_2_ = pcVar15->_padding_, iVar11 != iVar3)))) {
-          uVar18 = (uint)*(short *)((longlong)&pcVar2[1].prevOrigin.prevOrigin + 8);
-          if (0x9e4 < uVar18) {
+        if ((pcVar13 != pcVar14) &&
+           ((iVar10._0_1_ = pcVar13->team, iVar10._1_1_ = pcVar13->field_0xd,
+            iVar10._2_2_ = pcVar13->_padding_, iVar10 == 0 ||
+            (iVar2._0_1_ = pcVar14->team, iVar2._1_1_ = pcVar14->field_0xd,
+            iVar2._2_2_ = pcVar14->_padding_, iVar10 != iVar2)))) {
+          uVar17 = (uint)*(short *)((longlong)&pose[1].prevOrigin.prevOrigin + 8);
+          if (0x9e4 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",
                                0x37,ASSERT_TYPE_ASSERT,
                                "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                                ,"%s\n\t( handle ) = %i");
           }
-          if (LOCAL_CLIENT_1 < param_1) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",
                                0x3a,ASSERT_TYPE_ASSERT,
@@ -3315,88 +3320,88 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
                                "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          uVar18 = uVar18 + param_1 * 0x9e5;
-          if (0x13c9 < uVar18) {
+          uVar17 = uVar17 + localClientNum * 0x9e5;
+          if (0x13c9 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",
                                0x3e,ASSERT_TYPE_ASSERT,
                                "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                                ,"%s\n\t( handle ) = %i");
           }
-          sVar4 = clientObjMap[(int)uVar18];
-          if (sVar4 != 0) {
-            if (s_objCount <= (uint)(int)sVar4) {
+          sVar3 = clientObjMap[(int)uVar17];
+          if (sVar3 != 0) {
+            if (s_objCount <= (uint)(int)sVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",
                                  0x40,ASSERT_TYPE_ASSERT,
                                  "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                                  "%s\n\t( objIndex ) = %i");
             }
-            if (s_objBuf + (uint)(int)sVar4 != (char (*) [336])0x0) {
-              uVar18 = BG_GetPerkNetworkPriorityIndex(0x1d);
-              if (-1 < (int)uVar18) {
-                if (0x3f < uVar18) {
+            if (s_objBuf + (uint)(int)sVar3 != (char (*) [336])0x0) {
+              uVar17 = BG_GetPerkNetworkPriorityIndex(0x1d);
+              if (-1 < (int)uVar17) {
+                if (0x3f < uVar17) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if (((pcVar15->perks).array[uVar18 >> 5] & 0x80000000U >> ((byte)uVar18 & 0x1f)) !=
+                if (((pcVar14->perks).array[uVar17 >> 5] & 0x80000000U >> ((byte)uVar17 & 0x1f)) !=
                     0) goto LAB_14264b843;
               }
-              CG_GetPoseOrigin(pcVar2,&local_130);
+              CG_GetPoseOrigin(pose,&local_130);
               pRVar1 = &(local_118->refdef).view;
               if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",
                                    0x524,ASSERT_TYPE_ASSERT,"(refdefView)","%s");
               }
-              uVar18 = (local_118->refdef).view.refdefViewOrg_aab;
-              pRVar19 = &(local_118->refdef).view.org;
-              if (pRVar19 == (RefdefViewOrg *)0x0) {
+              uVar17 = (local_118->refdef).view.refdefViewOrg_aab;
+              pRVar18 = &(local_118->refdef).view.org;
+              if (pRVar18 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",
                                    0x504,ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
               }
-              uVar10 = (uint)pRVar19 ^ uVar18;
-              local_140 = (float)((uVar10 + 2) * uVar10 ^ (uint)(pRVar19->org).v[0]);
-              iVar11 = (int)pRVar1;
-              uVar10 = iVar11 + 0xcU ^ uVar18;
-              local_13c = (float)((uVar10 + 2) * uVar10 ^
-                                 (uint)(local_118->refdef).view.org.org.v[1]);
-              uVar18 = iVar11 + 0x10U ^ uVar18;
-              local_138 = (uint)(local_118->refdef).view.org.org.v[2] ^ (uVar18 + 2) * uVar18;
-              fVar30 = local_130.v[0] - local_140;
-              fVar31 = local_130.v[1] - local_13c;
-              auVar28 = ZEXT416((uint)SQRT(fVar31 * fVar31 + fVar30 * fVar30));
-              auVar32 = ZEXT1664(auVar28);
-              auVar5 = vcmpss_avx(auVar28,auVar34._0_16_,2);
-              auVar5 = vblendvps_avx(auVar28,auVar33._0_16_,auVar5);
-              fVar25 = auVar33._0_4_ / auVar5._0_4_;
-              fVar30 = fVar30 * fVar25;
-              fVar31 = fVar31 * fVar25;
+              uVar9 = (uint)pRVar18 ^ uVar17;
+              local_140 = (float)((uVar9 + 2) * uVar9 ^ (uint)(pRVar18->org).v[0]);
+              iVar10 = (int)pRVar1;
+              uVar9 = iVar10 + 0xcU ^ uVar17;
+              local_13c = (float)((uVar9 + 2) * uVar9 ^ (uint)(local_118->refdef).view.org.org.v[1])
+              ;
+              uVar17 = iVar10 + 0x10U ^ uVar17;
+              local_138 = (uint)(local_118->refdef).view.org.org.v[2] ^ (uVar17 + 2) * uVar17;
+              fVar29 = local_130.v[0] - local_140;
+              fVar30 = local_130.v[1] - local_13c;
+              auVar27 = ZEXT416((uint)SQRT(fVar30 * fVar30 + fVar29 * fVar29));
+              auVar31 = ZEXT1664(auVar27);
+              auVar4 = vcmpss_avx(auVar27,auVar33._0_16_,2);
+              auVar4 = vblendvps_avx(auVar27,auVar32._0_16_,auVar4);
+              fVar24 = auVar32._0_4_ / auVar4._0_4_;
+              fVar29 = fVar29 * fVar24;
+              fVar30 = fVar30 * fVar24;
               AngleVectors(&local_118->refdefViewAngles,&local_108,(vec3_t *)0x0,(vec3_t *)0x0);
-              auVar28 = ZEXT416((uint)SQRT(local_108.v[1] * local_108.v[1] +
+              auVar27 = ZEXT416((uint)SQRT(local_108.v[1] * local_108.v[1] +
                                            local_108.v[0] * local_108.v[0]));
-              auVar5 = vcmpss_avx(auVar28,auVar34._0_16_,2);
-              auVar5 = vblendvps_avx(auVar28,auVar33._0_16_,auVar5);
-              fVar26 = auVar33._0_4_ / auVar5._0_4_;
-              fVar25 = local_108.v[0] * fVar26;
-              fVar26 = local_108.v[1] * fVar26;
-              fVar27 = acosf(fVar26 * fVar31 + fVar25 * fVar30);
-              pdVar6 = DCONST_DVARFLT_lui_ringradar_inner_distance;
-              auVar5 = vcmpss_avx(ZEXT416((uint)(fVar26 * fVar30 - fVar25 * fVar31)),auVar37._0_16_,
+              auVar4 = vcmpss_avx(auVar27,auVar33._0_16_,2);
+              auVar4 = vblendvps_avx(auVar27,auVar32._0_16_,auVar4);
+              fVar25 = auVar32._0_4_ / auVar4._0_4_;
+              fVar24 = local_108.v[0] * fVar25;
+              fVar25 = local_108.v[1] * fVar25;
+              fVar26 = acosf(fVar25 * fVar30 + fVar24 * fVar29);
+              pdVar5 = DCONST_DVARFLT_lui_ringradar_inner_distance;
+              auVar4 = vcmpss_avx(ZEXT416((uint)(fVar25 * fVar29 - fVar24 * fVar30)),auVar36._0_16_,
                                   1);
-              auVar5 = vblendvps_avx(ZEXT416((uint)(fVar27 * fVar35)),
-                                     ZEXT416((uint)(fVar36 - fVar27 * fVar35)),auVar5);
-              auVar28._8_8_ = 0;
-              auVar28._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-              auVar29._4_12_ = SUB1612(auVar28 << 0x40,4);
-              auVar29._0_4_ = auVar5._0_4_ * 0.022222223 + 0.5;
-              auVar5 = vroundss_avx(ZEXT816(0) << 0x20,auVar29,1);
-              uVar18 = (int)auVar5._0_4_ & 0x80000007;
-              if ((int)uVar18 < 0) {
-                uVar18 = (uVar18 - 1 | 0xfffffff8) + 1;
+              auVar4 = vblendvps_avx(ZEXT416((uint)(fVar26 * fVar34)),
+                                     ZEXT416((uint)(fVar35 - fVar26 * fVar34)),auVar4);
+              auVar27._8_8_ = 0;
+              auVar27._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+              auVar28._4_12_ = SUB1612(auVar27 << 0x40,4);
+              auVar28._0_4_ = auVar4._0_4_ * 0.022222223 + 0.5;
+              auVar4 = vroundss_avx(ZEXT816(0) << 0x20,auVar28,1);
+              uVar17 = (int)auVar4._0_4_ & 0x80000007;
+              if ((int)uVar17 < 0) {
+                uVar17 = (uVar17 - 1 | 0xfffffff8) + 1;
               }
               if (DCONST_DVARFLT_lui_ringradar_inner_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3405,8 +3410,8 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_ringradar_inner_distance);
-              pdVar7 = DCONST_DVARFLT_lui_ringradar_mid_distance;
-              if ((pdVar6->current).value <= auVar32._0_4_) {
+              pdVar6 = DCONST_DVARFLT_lui_ringradar_mid_distance;
+              if ((pdVar5->current).value <= auVar31._0_4_) {
                 if (DCONST_DVARFLT_lui_ringradar_mid_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0
@@ -3414,44 +3419,44 @@ void __cdecl Game_ThreatIndicator_PushToLUIModels(LocalClientNum_t param_1)
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_ringradar_mid_distance);
-                uVar10 = 4;
-                if (auVar32._0_4_ < (pdVar7->current).value) {
-                  uVar10 = 2;
+                uVar9 = 4;
+                if (auVar31._0_4_ < (pdVar6->current).value) {
+                  uVar9 = 2;
                 }
               }
               else {
-                uVar10 = 1;
+                uVar9 = 1;
               }
-              local_f8[(int)uVar18] = local_f8[(int)uVar18] | uVar10;
-              pfVar20 = &local_140;
-              for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-                *(undefined1 *)pfVar20 = 0;
-                pfVar20 = (float *)((longlong)pfVar20 + 1);
+              local_f8[(int)uVar17] = local_f8[(int)uVar17] | uVar9;
+              pfVar19 = &local_140;
+              for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
+                *(undefined1 *)pfVar19 = 0;
+                pfVar19 = (float *)((longlong)pfVar19 + 1);
               }
-              pvVar21 = &local_130;
-              for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-                *(undefined1 *)pvVar21 = 0;
-                pvVar21 = (vec3_t *)((longlong)&(pvVar21->_s_1).x + 1);
+              pvVar20 = &local_130;
+              for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
+                *(undefined1 *)pvVar20 = 0;
+                pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
               }
             }
           }
         }
       }
 LAB_14264b843:
-      peVar24 = peVar24 + 1;
-      uVar23 = uVar23 - 1;
-    } while (uVar23 != 0);
+      peVar23 = peVar23 + 1;
+      uVar22 = uVar22 - 1;
+    } while (uVar22 != 0);
   }
-  puVar17 = local_f8;
-  ppcVar22 = s_ringRadarModels;
+  puVar16 = local_f8;
+  ppcVar21 = s_ringRadarModels;
   do {
-    iVar11 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar9 = LUI_Model_GetModelForController(iVar11);
-    uVar9 = LUI_Model_CreateModelFromPath(uVar9,*ppcVar22);
-    LUI_Model_SetInt(uVar9,*puVar17);
-    ppcVar22 = ppcVar22 + 1;
-    puVar17 = puVar17 + 1;
-  } while ((longlong)ppcVar22 < 0x14848c3d0);
+    iVar10 = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar8 = LUI_Model_GetModelForController(iVar10);
+    uVar8 = LUI_Model_CreateModelFromPath(uVar8,*ppcVar21);
+    LUI_Model_SetInt(uVar8,*puVar16);
+    ppcVar21 = ppcVar21 + 1;
+    puVar16 = puVar16 + 1;
+  } while ((longlong)ppcVar21 < 0x14848c3d0);
   return;
 }
 
@@ -3495,52 +3500,52 @@ LAB_14264b843:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
+void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t localClientNum)
 
 {
-  ushort uVar1;
-  dvar_t *pdVar2;
-  cg_t *pcVar3;
-  GameTypeQuick_t GVar4;
-  uchar uVar5;
-  CalloutMarkerPingInventorySlot CVar6;
+  ushort parentNodeIndex;
+  dvar_t *pdVar1;
+  cg_t *pcVar2;
+  GameTypeQuick_t GVar3;
+  uchar uVar4;
+  CalloutMarkerPingInventorySlot CVar5;
+  ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  CompassType CVar12;
-  char *pcVar13;
+  int iVar8;
+  uint uVar9;
+  int iVar10;
+  CompassType CVar11;
+  char *pcVar12;
   CgStatic *this;
-  CgGlobalsMP *pCVar14;
-  OmnvarDef *pOVar15;
-  OmnvarData *pOVar16;
-  characterInfo_t *pcVar17;
-  int *piVar18;
-  longlong lVar19;
-  score_t *psVar20;
-  centity_t *pcVar21;
-  bool bVar22;
-  bool bVar23;
-  LocalClientNum_t LVar24;
-  bool bVar25;
-  uint uVar26;
-  vec3_t *pvVar27;
-  int iVar28;
-  float fVar29;
-  float fVar30;
+  CgGlobalsMP *pCVar13;
+  OmnvarDef *pOVar14;
+  OmnvarData *pOVar15;
+  characterInfo_t *pcVar16;
+  int *piVar17;
+  longlong lVar18;
+  score_t *psVar19;
+  centity_t *pose;
+  bool bVar20;
+  bool bVar21;
+  LocalClientNum_t localClientNum_00;
+  bool newValue;
+  uint uVar22;
+  vec3_t *pvVar23;
+  int iVar24;
+  float fVar25;
+  float fVar26;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [64];
+  undefined1 auVar27 [64];
+  undefined1 auVar28 [64];
+  undefined1 auVar29 [64];
+  float newValue_00;
+  float fVar30;
+  float fVar31;
+  float fVar32;
   undefined1 auVar33 [64];
   float fVar34;
   float fVar35;
-  float fVar36;
-  float fVar37;
-  undefined1 auVar38 [64];
-  float fVar39;
-  float fVar40;
   undefined1 auStackY_288 [32];
   char local_238 [4];
   bool local_234;
@@ -3626,15 +3631,15 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
   
   local_148 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_22c = param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_22c = localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x6bd,
                        ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
@@ -3645,66 +3650,66 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(m_activeGameTypeName[0])",
                        "%s\n\tRequested gametype before it was set");
   }
-  pcVar13 = I_strstr(cls.m_activeGameTypeName,"cp");
-  GVar4 = ClStatic::GetActiveGameTypeQuick(&cls);
-  if ((pcVar13 != (char *)0x0) || (GVar4 == BR)) {
-    this = CgStatic::GetLocalClientStatics(param_1);
-    local_1c0 = CG_GetLocalClientGlobals(param_1);
-    pCVar14 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pcVar12 = I_strstr(cls.m_activeGameTypeName,"cp");
+  GVar3 = ClStatic::GetActiveGameTypeQuick(&cls);
+  if ((pcVar12 != (char *)0x0) || (GVar3 == BR)) {
+    this = CgStatic::GetLocalClientStatics(localClientNum);
+    local_1c0 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar13 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     local_160 = Live_GetGameParty();
-    iVar9 = CL_Mgr_GetControllerFromClient(param_1);
-    uVar7 = LUI_Model_GetModelForController(iVar9);
-    local_1e2 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.teamHealthRatio");
-    local_220 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.teamGamerTag");
-    local_1de = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.operatorIcon");
-    local_1dc = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.squadIndex");
-    local_1da = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.clientNum");
-    local_202 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.kills");
-    local_1f0 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isTalking");
-    local_1ee = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isMuted");
-    local_20a = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isDowned");
-    local_1e0 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isDead");
-    local_206 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isBeingRevived");
-    local_204 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isSelfReviving");
-    local_210 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isShooting");
-    local_20e = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isSquadLeader");
-    local_200 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.armorHealthRatio");
-    local_1fe = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isInGulag");
-    local_1fc = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isInGulagMatch");
-    local_1fa = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.hasRespawnToken");
-    local_1f8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.hasSelfReviveToken");
-    local_20c = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.hasRequestedBuyback")
+    iVar8 = CL_Mgr_GetControllerFromClient(localClientNum);
+    uVar6 = LUI_Model_GetModelForController(iVar8);
+    local_1e2 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.teamHealthRatio");
+    local_220 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.teamGamerTag");
+    local_1de = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.operatorIcon");
+    local_1dc = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.squadIndex");
+    local_1da = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.clientNum");
+    local_202 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.kills");
+    local_1f0 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isTalking");
+    local_1ee = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isMuted");
+    local_20a = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isDowned");
+    local_1e0 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isDead");
+    local_206 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isBeingRevived");
+    local_204 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isSelfReviving");
+    local_210 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isShooting");
+    local_20e = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isSquadLeader");
+    local_200 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.armorHealthRatio");
+    local_1fe = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isInGulag");
+    local_1fc = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isInGulagMatch");
+    local_1fa = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.hasRespawnToken");
+    local_1f8 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.hasSelfReviveToken");
+    local_20c = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.hasRequestedBuyback")
     ;
-    local_1f6 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isParachuting");
-    local_1f4 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isInVehicle");
-    local_1f2 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isInInfilPlane");
-    local_1e8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.bunkerKeycardType");
-    local_208 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.isZombie");
-    local_1ec = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.damageDealt");
-    local_1ea = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.teamlist.missionsCompleted");
-    local_21e = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.skydiveList.altitude");
-    local_1e4 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.skydiveList.verticalSpeed");
-    local_1e6 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.skydiveList.squadIndex");
-    iVar28 = 0;
+    local_1f6 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isParachuting");
+    local_1f4 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isInVehicle");
+    local_1f2 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isInInfilPlane");
+    local_1e8 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.bunkerKeycardType");
+    local_208 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.isZombie");
+    local_1ec = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.damageDealt");
+    local_1ea = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.teamlist.missionsCompleted");
+    local_21e = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.skydiveList.altitude");
+    local_1e4 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.skydiveList.verticalSpeed");
+    local_1e6 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.skydiveList.squadIndex");
+    iVar24 = 0;
     local_224 = 0;
-    iVar9 = 1;
+    iVar8 = 1;
     local_218 = 1;
     local_19c = -1;
     local_108[0] = '\0';
     local_238[0] = '\0';
-    uVar10 = BG_Omnvar_GetIndexByName("ui_br_altimeter_c130_height");
-    pOVar15 = BG_Omnvar_GetDef(uVar10);
-    pOVar16 = CG_Omnvar_GetData(local_1c0->localClientNum,uVar10);
-    iVar11 = Omnvar_GetInteger(pOVar15,pOVar16);
-    fVar40 = (float)iVar11;
-    local_178 = (int)pCVar14->_padding_;
-    uVar10 = BG_Omnvar_GetIndexByName("ui_br_altimeter_sea_height");
-    pOVar15 = BG_Omnvar_GetDef(uVar10);
-    pcVar3 = local_1c0;
-    pOVar16 = CG_Omnvar_GetData(local_1c0->localClientNum,uVar10);
-    iVar11 = Omnvar_GetInteger(pOVar15,pOVar16);
-    LVar24 = local_22c;
-    fVar35 = (float)iVar11;
+    uVar9 = BG_Omnvar_GetIndexByName("ui_br_altimeter_c130_height");
+    pOVar14 = BG_Omnvar_GetDef(uVar9);
+    pOVar15 = CG_Omnvar_GetData(local_1c0->localClientNum,uVar9);
+    iVar10 = Omnvar_GetInteger(pOVar14,pOVar15);
+    fVar35 = (float)iVar10;
+    local_178 = (int)pCVar13->_padding_;
+    uVar9 = BG_Omnvar_GetIndexByName("ui_br_altimeter_sea_height");
+    pOVar14 = BG_Omnvar_GetDef(uVar9);
+    pcVar2 = local_1c0;
+    pOVar15 = CG_Omnvar_GetData(local_1c0->localClientNum,uVar9);
+    iVar10 = Omnvar_GetInteger(pOVar14,pOVar15);
+    localClientNum_00 = local_22c;
+    fVar30 = (float)iVar10;
     if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -3727,19 +3732,19 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
                         );
     }
     local_1c0 = (cg_t *)CgCompassSystem::ms_compassSystemArray[(int)local_22c];
-    auVar33._0_4_ = CgCompassSystem::GetCurrentCompassZoomLevel((CgCompassSystem *)local_1c0);
-    pdVar2 = DCONST_DVARFLT_cg_teammate_firing_threshold;
-    auVar33._4_60_ = extraout_var;
-    auVar31 = ZEXT1664(auVar33._0_16_);
-    local_174 = auVar33._0_4_;
+    auVar29._0_4_ = CgCompassSystem::GetCurrentCompassZoomLevel((CgCompassSystem *)local_1c0);
+    pdVar1 = DCONST_DVARFLT_cg_teammate_firing_threshold;
+    auVar29._4_60_ = extraout_var;
+    auVar27 = ZEXT1664(auVar29._0_16_);
+    local_174 = auVar29._0_4_;
     if (DCONST_DVARFLT_cg_teammate_firing_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_teammate_firing_threshold);
-    fVar37 = (float)(pdVar2->current).integer;
-    local_227 = BG_Skydive_IsWeaponRaise(&pcVar3->predictedPlayerState);
+    fVar32 = (float)(pdVar1->current).integer;
+    local_227 = BG_Skydive_IsWeaponRaise(&pcVar2->predictedPlayerState);
     local_130 = 0;
     local_128 = 0;
     local_120 = 0;
@@ -3749,69 +3754,70 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
     local_194 = 0;
     local_190 = 0;
     local_18c = 0;
-    Game_GetPlayerCountStats(pcVar3->localClientNum,&local_198,&local_194,&local_190,&local_18c);
+    Game_GetPlayerCountStats(pcVar2->localClientNum,&local_198,&local_194,&local_190,&local_18c);
     local_1b8 = 0;
-    local_180 = (pcVar3->predictedPlayerState).clientNum;
-    pcVar17 = CgStatic::GetCharacterInfo(this,local_180);
-    if ((pcVar17 != (characterInfo_t *)0x0) && (pcVar17->infoValid != 0)) {
-      local_1b8._0_1_ = pcVar17->team;
-      local_1b8._1_1_ = pcVar17->field_0xd;
-      local_1b8._2_2_ = pcVar17->_padding_;
+    local_180 = (pcVar2->predictedPlayerState).clientNum;
+    pcVar16 = CgStatic::GetCharacterInfo(this,local_180);
+    if ((pcVar16 != (characterInfo_t *)0x0) && (pcVar16->infoValid != 0)) {
+      local_1b8._0_1_ = pcVar16->team;
+      local_1b8._1_1_ = pcVar16->field_0xd;
+      local_1b8._2_2_ = pcVar16->_padding_;
     }
     local_21c = 0;
-    fVar34 = -1.0;
+    newValue_00 = -1.0;
     if (0 < cls.maxClients) {
-      fVar36 = 0.007874016;
-      auVar31 = ZEXT464(0x3f800000);
-      auVar33 = ZEXT1264(ZEXT812(0));
-      auVar38 = ZEXT464(0x7f7fffff);
-      fVar39 = 0.05682;
+      fVar31 = 0.007874016;
+      auVar27 = ZEXT464(0x3f800000);
+      auVar29 = ZEXT1264(ZEXT812(0));
+      auVar33 = ZEXT464(0x7f7fffff);
+      fVar34 = 0.05682;
       do {
-        pcVar17 = CgStatic::GetCharacterInfo(this,local_21c);
-        local_168 = pcVar17;
-        if (pcVar17 == (characterInfo_t *)0x0) {
+        pcVar16 = CgStatic::GetCharacterInfo(this,local_21c);
+        local_168 = pcVar16;
+        if (pcVar16 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",
                              0x725,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
         }
-        if (pcVar17->infoValid != 0) {
-          piVar18 = (int *)(**(code **)(this->_padding_ + 0xd8))(this,local_21c);
-          local_188 = piVar18;
-          if (piVar18 == (int *)0x0) {
+        if (pcVar16->infoValid != 0) {
+          piVar17 = (int *)(**(code **)(this->_padding_ + 0xd8))(this,local_21c);
+          local_188 = piVar17;
+          if (piVar17 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",
                                0x72d,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
           }
-          iVar11._0_1_ = pcVar17->team;
-          iVar11._1_1_ = pcVar17->field_0xd;
-          iVar11._2_2_ = pcVar17->_padding_;
-          if (((iVar11 == local_1b8) && (local_1b8 != 0)) && (1 < local_1b8 - 0xc9U)) {
-            fVar29 = I_fclamp((float)piVar18[0x23] * fVar36,auVar33._0_4_,auVar31._0_4_);
-            if ((3 < local_224) && (LVar24 = local_22c, iVar9 = iVar28, 0 < cls.maxClients)) {
+          iVar10._0_1_ = pcVar16->team;
+          iVar10._1_1_ = pcVar16->field_0xd;
+          iVar10._2_2_ = pcVar16->_padding_;
+          if (((iVar10 == local_1b8) && (local_1b8 != 0)) && (1 < local_1b8 - 0xc9U)) {
+            fVar25 = I_fclamp((float)piVar17[0x23] * fVar31,auVar29._0_4_,auVar27._0_4_);
+            if ((3 < local_224) &&
+               (localClientNum_00 = local_22c, iVar8 = iVar24, 0 < cls.maxClients)) {
               do {
-                (**(code **)(this->_padding_ + 0xd8))(this,iVar9);
-                CgStatic::GetCharacterInfo(this,iVar9);
+                (**(code **)(this->_padding_ + 0xd8))(this,iVar8);
+                CgStatic::GetCharacterInfo(this,iVar8);
                 Com_Printf(0xd,"client information: team %i, squad index %i \n");
-                iVar9 = iVar9 + 1;
-                LVar24 = local_22c;
-              } while (iVar9 < cls.maxClients);
+                iVar8 = iVar8 + 1;
+                localClientNum_00 = local_22c;
+              } while (iVar8 < cls.maxClients);
             }
             local_1a0 = 0;
-            pcVar13 = BG_Customization_GetModelNameForCustomization
-                                (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(piVar18 + 0x29)
+            pcVar12 = BG_Customization_GetModelNameForCustomization
+                                (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(piVar17 + 0x29)
                                 );
-            pcVar13 = StringTable_LookupFromAsset("operatorSkins.csv",5,pcVar13,2);
-            local_170 = StringTable_LookupFromAsset("operators.csv",1,pcVar13,7);
-            iVar9 = local_21c;
-            lVar19 = (*(code *)**(undefined8 **)&local_1c0->field_0x0)(local_1c0,local_21c);
-            fVar30 = CgCompassSystemMP::GetLastShotFireAmount
-                               ((CgCompassSystemMP *)local_1c0,(int *)(lVar19 + 0x74));
-            local_228 = fVar37 < fVar30;
-            local_232 = fVar29 == auVar33._0_4_;
-            iVar11 = BG_GetConditionValue(local_168,0x2c);
-            local_22f = 0 < iVar11;
-            iVar11 = BG_GetConditionValue(local_168,0x29);
-            local_22e = 0 < iVar11;
+            pcVar12 = StringTable_LookupFromAsset("operatorSkins.csv",5,pcVar12,2);
+            local_170 = StringTable_LookupFromAsset("operators.csv",1,pcVar12,7);
+            iVar8 = local_21c;
+            lVar18 = (*(code *)**(undefined8 **)&local_1c0->field_0x0)(local_1c0,local_21c);
+            fVar26 = CgCompassSystemMP::GetLastShotFireAmount
+                               ((CgCompassSystemMP *)local_1c0,(int *)(lVar18 + 0x74));
+            local_228 = fVar32 < fVar26;
+            local_232 = fVar25 == auVar29._0_4_;
+            iVar10 = BG_GetConditionValue(local_168,0x2c);
+            local_22f = 0 < iVar10;
+            iVar10 = BG_GetConditionValue(local_168,0x29);
+            local_22e = 0 < iVar10;
             local_1d8 = 0;
             local_1d0 = 0;
             local_1cc = 0;
@@ -3819,92 +3825,92 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
             local_231 = false;
             local_233 = false;
             local_1c8 = 0;
-            uVar5 = CG_CalloutMarkerPing_CheckSquadPingsForReviveByClient(LVar24,iVar9);
-            local_17c = (uint)(uVar5 != '5');
+            uVar4 = CG_CalloutMarkerPing_CheckSquadPingsForReviveByClient(localClientNum_00,iVar8);
+            local_17c = (uint)(uVar4 != '5');
             local_1d4 = 0;
-            psVar20 = CG_ScoreboardMP_GetClientScore(LVar24,*piVar18);
-            if (psVar20 != (score_t *)0x0) {
-              local_1d8 = psVar20->kills;
-              uVar10 = psVar20->extrascore2;
-              local_1d4 = uVar10 & 0xff;
-              local_1cc = uVar10 >> 8 & 0xf;
-              local_1c8 = uVar10 >> 0xc & 7;
-              local_233 = (uVar10 & 0x8000) != 0;
-              local_1d0 = psVar20->extrascore3;
-              local_234 = CL_IsPlayerTalking(local_160,psVar20->client);
-              local_231 = CL_IsPlayerMuted(local_160,psVar20->client);
-              iVar9 = local_21c;
+            psVar19 = CG_ScoreboardMP_GetClientScore(localClientNum_00,*piVar17);
+            if (psVar19 != (score_t *)0x0) {
+              local_1d8 = psVar19->kills;
+              uVar9 = psVar19->extrascore2;
+              local_1d4 = uVar9 & 0xff;
+              local_1cc = uVar9 >> 8 & 0xf;
+              local_1c8 = uVar9 >> 0xc & 7;
+              local_233 = (uVar9 & 0x8000) != 0;
+              local_1d0 = psVar19->extrascore3;
+              local_234 = CL_IsPlayerTalking(local_160,psVar19->client);
+              local_231 = CL_IsPlayerMuted(local_160,psVar19->client);
+              iVar8 = local_21c;
             }
-            local_214 = piVar18[0x1e] & 7;
-            uVar10 = (uint)piVar18[0x1e] >> 6;
-            uVar26 = uVar10 & 0x3ff;
-            local_230 = (bool)((byte)uVar26 & 1);
-            if ((uVar10 & 1) != 0) {
-              local_19c = *piVar18;
+            local_214 = piVar17[0x1e] & 7;
+            uVar9 = (uint)piVar17[0x1e] >> 6;
+            uVar22 = uVar9 & 0x3ff;
+            local_230 = (bool)((byte)uVar22 & 1);
+            if ((uVar9 & 1) != 0) {
+              local_19c = *piVar17;
             }
-            CVar6 = CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory(local_22c,iVar9);
-            if (CVar6 != Count) {
-              *(uint *)((longlong)&local_130 + (ulonglong)CVar6 * 4) =
-                   *(uint *)((longlong)&local_130 + (ulonglong)CVar6 * 4) | 1 << (local_214 & 0x1f);
+            CVar5 = CG_CalloutMarkerPing_CheckSquadmateHasRequestedInventory(local_22c,iVar8);
+            if (CVar5 != Count) {
+              *(uint *)((longlong)&local_130 + (ulonglong)CVar5 * 4) =
+                   *(uint *)((longlong)&local_130 + (ulonglong)CVar5 * 4) | 1 << (local_214 & 0x1f);
             }
-            uVar10 = uVar26 >> 2;
-            bVar25 = (bool)((byte)uVar10 & 1);
-            local_1b4 = uVar26 >> 3 & 0xffffff01;
-            local_1b0 = uVar26 >> 4 & 0xffffff01;
-            local_1ac = uVar26 >> 5 & 0xffffff01;
-            local_1a8 = uVar26 >> 6 & 0xffffff01;
-            local_1a4 = uVar26 >> 8 & 0xffffff01;
-            bVar22 = SUB41(uVar26 >> 9,0);
+            uVar9 = uVar22 >> 2;
+            newValue = (bool)((byte)uVar9 & 1);
+            local_1b4 = uVar22 >> 3 & 0xffffff01;
+            local_1b0 = uVar22 >> 4 & 0xffffff01;
+            local_1ac = uVar22 >> 5 & 0xffffff01;
+            local_1a8 = uVar22 >> 6 & 0xffffff01;
+            local_1a4 = uVar22 >> 8 & 0xffffff01;
+            bVar20 = SUB41(uVar22 >> 9,0);
             if (local_180 == *local_188) {
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.headIcon");
-              LUI_Model_SetString(uVar8,local_170);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.squadIndex");
-              LUI_Model_SetInt(uVar8,local_214);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isSquadLeader");
-              LUI_Model_SetBool(uVar8,local_230);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.autoDeployHeight");
-              LUI_Model_SetInt(uVar8,local_178);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isDowned");
-              LUI_Model_SetBool(uVar8,local_1b4._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isBeingRevived");
-              LUI_Model_SetBool(uVar8,local_1b0._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isSelfReviving");
-              LUI_Model_SetBool(uVar8,local_1ac._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isZombie");
-              LUI_Model_SetBool(uVar8,local_1a8._0_1_);
-              if (psVar20 != (score_t *)0x0) {
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.kills");
-                LUI_Model_SetInt(uVar8,local_1d8);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.armorHealthRatio");
-                LUI_Model_SetInt(uVar8,local_1d4);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isInGulag");
-                if (((uVar26 >> 1 & 1) == 0) && ((uVar10 & 1) == 0)) {
-                  bVar23 = false;
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.headIcon");
+              LUI_Model_SetString(uVar7,local_170);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.squadIndex");
+              LUI_Model_SetInt(uVar7,local_214);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isSquadLeader");
+              LUI_Model_SetBool(uVar7,local_230);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.autoDeployHeight");
+              LUI_Model_SetInt(uVar7,local_178);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isDowned");
+              LUI_Model_SetBool(uVar7,local_1b4._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isBeingRevived");
+              LUI_Model_SetBool(uVar7,local_1b0._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isSelfReviving");
+              LUI_Model_SetBool(uVar7,local_1ac._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isZombie");
+              LUI_Model_SetBool(uVar7,local_1a8._0_1_);
+              if (psVar19 != (score_t *)0x0) {
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.kills");
+                LUI_Model_SetInt(uVar7,local_1d8);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.armorHealthRatio");
+                LUI_Model_SetInt(uVar7,local_1d4);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isInGulag");
+                if (((uVar22 >> 1 & 1) == 0) && ((uVar9 & 1) == 0)) {
+                  bVar21 = false;
                 }
                 else {
-                  bVar23 = true;
+                  bVar21 = true;
                 }
-                LUI_Model_SetBool(uVar8,bVar23);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isInGulagMatch");
-                LUI_Model_SetBool(uVar8,bVar25);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.hasRespawnToken");
-                LUI_Model_SetBool(uVar8,bVar22);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.hasSelfReviveToken");
-                LUI_Model_SetBool(uVar8,local_1a4._0_1_);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isParachuting");
-                LUI_Model_SetBool(uVar8,local_22f);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isInVehicle");
-                LUI_Model_SetBool(uVar8,local_22e);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isInInfilPlane");
-                LUI_Model_SetBool(uVar8,local_233);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isTalking");
-                LUI_Model_SetBool(uVar8,local_234);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.damageDealt");
-                LUI_Model_SetInt(uVar8,local_1d0);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.missionsCompleted");
-                LUI_Model_SetInt(uVar8,local_1cc);
-                uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.bunkerKeycardType");
-                LUI_Model_SetInt(uVar8,local_1c8);
+                LUI_Model_SetBool(uVar7,bVar21);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isInGulagMatch");
+                LUI_Model_SetBool(uVar7,newValue);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.hasRespawnToken");
+                LUI_Model_SetBool(uVar7,bVar20);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.hasSelfReviveToken");
+                LUI_Model_SetBool(uVar7,local_1a4._0_1_);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isParachuting");
+                LUI_Model_SetBool(uVar7,local_22f);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isInVehicle");
+                LUI_Model_SetBool(uVar7,local_22e);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isInInfilPlane");
+                LUI_Model_SetBool(uVar7,local_233);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isTalking");
+                LUI_Model_SetBool(uVar7,local_234);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.damageDealt");
+                LUI_Model_SetInt(uVar7,local_1d0);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.missionsCompleted");
+                LUI_Model_SetInt(uVar7,local_1cc);
+                uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.bunkerKeycardType");
+                LUI_Model_SetInt(uVar7,local_1c8);
               }
             }
             else {
@@ -3915,159 +3921,159 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
               }
               local_224 = local_224 + 1;
               Com_sprintf(local_238,2,"%i");
-              uVar8 = LUI_Model_CreateModelFromPath(local_1e2,local_238);
-              LUI_Model_SetReal(uVar8,fVar29);
-              uVar8 = LUI_Model_CreateModelFromPath(local_1e0,local_238);
-              LUI_Model_SetBool(uVar8,local_232);
+              uVar7 = LUI_Model_CreateModelFromPath(local_1e2,local_238);
+              LUI_Model_SetReal(uVar7,fVar25);
+              uVar7 = LUI_Model_CreateModelFromPath(local_1e0,local_238);
+              LUI_Model_SetBool(uVar7,local_232);
               Game_GetPlayerName(local_22c,*local_188,0x30,local_108);
-              uVar8 = LUI_Model_CreateModelFromPath(local_220,local_238);
-              LUI_Model_SetString(uVar8,local_108);
-              uVar8 = LUI_Model_CreateModelFromPath(local_1de,local_238);
-              LUI_Model_SetString(uVar8,local_170);
-              uVar8 = LUI_Model_CreateModelFromPath(local_1dc,local_238);
-              LUI_Model_SetInt(uVar8,local_214);
-              uVar8 = LUI_Model_CreateModelFromPath(local_1da,local_238);
-              LUI_Model_SetInt(uVar8,*local_188);
-              uVar8 = LUI_Model_CreateModelFromPath(local_210,local_238);
-              LUI_Model_SetInt(uVar8,(uint)local_228);
-              uVar8 = LUI_Model_CreateModelFromPath(local_20e,local_238);
-              LUI_Model_SetBool(uVar8,local_230);
-              uVar8 = LUI_Model_CreateModelFromPath(local_20c,local_238);
-              LUI_Model_SetBool(uVar8,local_17c._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(local_20a,local_238);
-              LUI_Model_SetBool(uVar8,local_1b4._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(local_208,local_238);
-              LUI_Model_SetBool(uVar8,local_1a8._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(local_206,local_238);
-              LUI_Model_SetBool(uVar8,local_1b0._0_1_);
-              uVar8 = LUI_Model_CreateModelFromPath(local_204,local_238);
-              LUI_Model_SetBool(uVar8,local_1ac._0_1_);
-              if (psVar20 != (score_t *)0x0) {
-                uVar8 = LUI_Model_CreateModelFromPath(local_202,local_238);
-                LUI_Model_SetInt(uVar8,local_1d8);
-                uVar8 = LUI_Model_CreateModelFromPath(local_200,local_238);
-                LUI_Model_SetInt(uVar8,local_1d4);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1fe,local_238);
-                if (((uVar26 >> 1 & 1) == 0) && ((uVar10 & 1) == 0)) {
-                  bVar23 = false;
+              uVar7 = LUI_Model_CreateModelFromPath(local_220,local_238);
+              LUI_Model_SetString(uVar7,local_108);
+              uVar7 = LUI_Model_CreateModelFromPath(local_1de,local_238);
+              LUI_Model_SetString(uVar7,local_170);
+              uVar7 = LUI_Model_CreateModelFromPath(local_1dc,local_238);
+              LUI_Model_SetInt(uVar7,local_214);
+              uVar7 = LUI_Model_CreateModelFromPath(local_1da,local_238);
+              LUI_Model_SetInt(uVar7,*local_188);
+              uVar7 = LUI_Model_CreateModelFromPath(local_210,local_238);
+              LUI_Model_SetInt(uVar7,(uint)local_228);
+              uVar7 = LUI_Model_CreateModelFromPath(local_20e,local_238);
+              LUI_Model_SetBool(uVar7,local_230);
+              uVar7 = LUI_Model_CreateModelFromPath(local_20c,local_238);
+              LUI_Model_SetBool(uVar7,local_17c._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(local_20a,local_238);
+              LUI_Model_SetBool(uVar7,local_1b4._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(local_208,local_238);
+              LUI_Model_SetBool(uVar7,local_1a8._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(local_206,local_238);
+              LUI_Model_SetBool(uVar7,local_1b0._0_1_);
+              uVar7 = LUI_Model_CreateModelFromPath(local_204,local_238);
+              LUI_Model_SetBool(uVar7,local_1ac._0_1_);
+              if (psVar19 != (score_t *)0x0) {
+                uVar7 = LUI_Model_CreateModelFromPath(local_202,local_238);
+                LUI_Model_SetInt(uVar7,local_1d8);
+                uVar7 = LUI_Model_CreateModelFromPath(local_200,local_238);
+                LUI_Model_SetInt(uVar7,local_1d4);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1fe,local_238);
+                if (((uVar22 >> 1 & 1) == 0) && ((uVar9 & 1) == 0)) {
+                  bVar21 = false;
                 }
                 else {
-                  bVar23 = true;
+                  bVar21 = true;
                 }
-                LUI_Model_SetBool(uVar8,bVar23);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1fc,local_238);
-                LUI_Model_SetBool(uVar8,bVar25);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1fa,local_238);
-                LUI_Model_SetBool(uVar8,bVar22);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1f8,local_238);
-                LUI_Model_SetBool(uVar8,local_1a4._0_1_);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1f6,local_238);
-                LUI_Model_SetBool(uVar8,local_22f);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1f4,local_238);
-                LUI_Model_SetBool(uVar8,local_22e);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1f2,local_238);
-                LUI_Model_SetBool(uVar8,local_233);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1f0,local_238);
-                LUI_Model_SetBool(uVar8,local_234);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1ee,local_238);
-                LUI_Model_SetBool(uVar8,local_231);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1ec,local_238);
-                LUI_Model_SetInt(uVar8,local_1d0);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1ea,local_238);
-                LUI_Model_SetInt(uVar8,local_1cc);
-                uVar8 = LUI_Model_CreateModelFromPath(local_1e8,local_238);
-                LUI_Model_SetInt(uVar8,local_1c8);
+                LUI_Model_SetBool(uVar7,bVar21);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1fc,local_238);
+                LUI_Model_SetBool(uVar7,newValue);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1fa,local_238);
+                LUI_Model_SetBool(uVar7,bVar20);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1f8,local_238);
+                LUI_Model_SetBool(uVar7,local_1a4._0_1_);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1f6,local_238);
+                LUI_Model_SetBool(uVar7,local_22f);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1f4,local_238);
+                LUI_Model_SetBool(uVar7,local_22e);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1f2,local_238);
+                LUI_Model_SetBool(uVar7,local_233);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1f0,local_238);
+                LUI_Model_SetBool(uVar7,local_234);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1ee,local_238);
+                LUI_Model_SetBool(uVar7,local_231);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1ec,local_238);
+                LUI_Model_SetInt(uVar7,local_1d0);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1ea,local_238);
+                LUI_Model_SetInt(uVar7,local_1cc);
+                uVar7 = LUI_Model_CreateModelFromPath(local_1e8,local_238);
+                LUI_Model_SetInt(uVar7,local_1c8);
               }
-              iVar9 = local_218 + 1;
-              bVar22 = 3 < local_218;
-              local_218 = iVar9;
-              if (bVar22) {
+              iVar8 = local_218 + 1;
+              bVar20 = 3 < local_218;
+              local_218 = iVar8;
+              if (bVar20) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp"
                                    ,0x837,ASSERT_TYPE_ASSERT,"(curSkyDiveSlot < 4)","%s");
               }
             }
-            iVar9 = local_218;
+            iVar8 = local_218;
             Com_sprintf(local_238,2,"%i");
-            uVar8 = LUI_Model_CreateModelFromPath(local_1e6,local_238);
-            LUI_Model_SetInt(uVar8,local_214);
+            uVar7 = LUI_Model_CreateModelFromPath(local_1e6,local_238);
+            LUI_Model_SetInt(uVar7,local_214);
             local_138 = (local_168->velocity).v[2];
-            fVar29 = I_fclamp(fVar34 * local_138,auVar33._0_4_,auVar38._0_4_);
-            auVar32 = ZEXT464((uint)(fVar29 * fVar39));
-            uVar8 = LUI_Model_CreateModelFromPath(local_1e4,local_238);
-            LUI_Model_SetReal(uVar8,auVar32._0_4_);
-            LVar24 = local_22c;
-            pcVar21 = CG_GetEntity(local_22c,*local_188);
-            if ((pcVar21->flags & 1) != 0) {
-              CG_GetPoseOrigin(&pcVar21->pose,&local_158);
-              auVar32._0_4_ =
-                   I_fclamp((local_158.v[2] - fVar35) / (fVar40 - fVar35),auVar33._0_4_,
-                            auVar31._0_4_);
-              auVar32._4_60_ = extraout_var_00;
-              auVar32 = ZEXT1664(auVar32._0_16_);
-              uVar8 = LUI_Model_CreateModelFromPath(local_21e,local_238);
-              LUI_Model_SetReal(uVar8,auVar32._0_4_);
-              pvVar27 = &local_158;
-              for (lVar19 = 0xc; lVar19 != 0; lVar19 = lVar19 + -1) {
-                *(undefined1 *)pvVar27 = 0;
-                pvVar27 = (vec3_t *)((longlong)pvVar27 + 1);
+            fVar25 = I_fclamp(newValue_00 * local_138,auVar29._0_4_,auVar33._0_4_);
+            auVar28 = ZEXT464((uint)(fVar25 * fVar34));
+            uVar7 = LUI_Model_CreateModelFromPath(local_1e4,local_238);
+            LUI_Model_SetReal(uVar7,auVar28._0_4_);
+            localClientNum_00 = local_22c;
+            pose = CG_GetEntity(local_22c,*local_188);
+            if ((pose->flags & 1) != 0) {
+              CG_GetPoseOrigin(&pose->pose,&local_158);
+              auVar28._0_4_ =
+                   I_fclamp((local_158.v[2] - fVar30) / (fVar35 - fVar30),auVar29._0_4_,
+                            auVar27._0_4_);
+              auVar28._4_60_ = extraout_var_00;
+              auVar28 = ZEXT1664(auVar28._0_16_);
+              uVar7 = LUI_Model_CreateModelFromPath(local_21e,local_238);
+              LUI_Model_SetReal(uVar7,auVar28._0_4_);
+              pvVar23 = &local_158;
+              for (lVar18 = 0xc; lVar18 != 0; lVar18 = lVar18 + -1) {
+                *(undefined1 *)pvVar23 = 0;
+                pvVar23 = (vec3_t *)((longlong)pvVar23 + 1);
               }
             }
           }
         }
         local_21c = local_21c + 1;
       } while (local_21c < cls.maxClients);
-      auVar31 = ZEXT464((uint)local_174);
+      auVar27 = ZEXT464((uint)local_174);
     }
-    uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.squadLeaderClientNum");
-    LUI_Model_SetInt(uVar8,local_19c);
-    uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.activePlayerCount");
-    LUI_Model_SetInt(uVar8,local_198);
-    uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.totalPlayerCount");
-    LUI_Model_SetInt(uVar8,local_194);
-    uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.activeTeamCount");
-    LUI_Model_SetInt(uVar8,local_190);
-    uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.totalTeamCount");
-    LUI_Model_SetInt(uVar8,local_18c);
-    uVar8 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.isWeaponRaise");
-    LUI_Model_SetBool(uVar8,local_227);
-    CVar12 = CgCompassSystem::GetCurrentCompassType((CgCompassSystem *)local_1c0);
-    iVar11 = local_224;
-    uVar8 = local_220;
-    uVar1 = local_21e;
-    if (CVar12 == COMPASS_TYPE_TACMAP) {
-      uVar7 = LUI_Model_CreateModelFromPath(uVar7,"cg.player.BRData.tacmapZoomLevel");
-      LUI_Model_SetReal(uVar7,auVar31._0_4_);
-      iVar11 = local_224;
-      uVar8 = local_220;
-      uVar1 = local_21e;
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.squadLeaderClientNum");
+    LUI_Model_SetInt(uVar7,local_19c);
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.activePlayerCount");
+    LUI_Model_SetInt(uVar7,local_198);
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.totalPlayerCount");
+    LUI_Model_SetInt(uVar7,local_194);
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.activeTeamCount");
+    LUI_Model_SetInt(uVar7,local_190);
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.totalTeamCount");
+    LUI_Model_SetInt(uVar7,local_18c);
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.isWeaponRaise");
+    LUI_Model_SetBool(uVar7,local_227);
+    CVar11 = CgCompassSystem::GetCurrentCompassType((CgCompassSystem *)local_1c0);
+    iVar10 = local_224;
+    uVar7 = local_220;
+    parentNodeIndex = local_21e;
+    if (CVar11 == COMPASS_TYPE_TACMAP) {
+      uVar6 = LUI_Model_CreateModelFromPath(uVar6,"cg.player.BRData.tacmapZoomLevel");
+      LUI_Model_SetReal(uVar6,auVar27._0_4_);
+      iVar10 = local_224;
+      uVar7 = local_220;
+      parentNodeIndex = local_21e;
     }
-    for (; uVar7 = local_220, local_220 = uVar8, local_21e = uVar1, iVar11 < 4; iVar11 = iVar11 + 1)
-    {
+    for (; uVar6 = local_220, local_220 = uVar7, local_21e = parentNodeIndex, iVar10 < 4;
+        iVar10 = iVar10 + 1) {
       Com_sprintf(local_238,2,"%i");
-      uVar8 = LUI_Model_CreateModelFromPath(uVar7,local_238);
-      LUI_Model_SetString(uVar8,"");
-      LVar24 = local_22c;
-      uVar8 = local_220;
-      uVar1 = local_21e;
-      local_220 = uVar7;
+      uVar7 = LUI_Model_CreateModelFromPath(uVar6,local_238);
+      LUI_Model_SetString(uVar7,"");
+      localClientNum_00 = local_22c;
+      uVar7 = local_220;
+      parentNodeIndex = local_21e;
+      local_220 = uVar6;
     }
-    for (; iVar9 < 4; iVar9 = iVar9 + 1) {
+    for (; iVar8 < 4; iVar8 = iVar8 + 1) {
       Com_sprintf(local_238,2,"%i");
-      uVar7 = LUI_Model_CreateModelFromPath(uVar1,local_238);
-      LUI_Model_SetReal(uVar7,fVar34);
-      LVar24 = local_22c;
+      uVar6 = LUI_Model_CreateModelFromPath(parentNodeIndex,local_238);
+      LUI_Model_SetReal(uVar6,newValue_00);
+      localClientNum_00 = local_22c;
     }
-    iVar9 = CL_Mgr_GetControllerFromClient(LVar24);
-    uVar7 = LUI_Model_GetModelForController(iVar9);
-    piVar18 = (int *)&local_130;
+    iVar8 = CL_Mgr_GetControllerFromClient(localClientNum_00);
+    uVar6 = LUI_Model_GetModelForController(iVar8);
+    piVar17 = (int *)&local_130;
     do {
-      pcVar13 = va("cg.BR.quickInventory.slotFeedback.%d");
-      uVar8 = LUI_Model_CreateModelFromPath(uVar7,pcVar13);
-      LUI_Model_SetInt(uVar8,*piVar18);
-      iVar28 = iVar28 + 1;
-      piVar18 = piVar18 + 1;
-    } while (iVar28 < 10);
+      pcVar12 = va("cg.BR.quickInventory.slotFeedback.%d");
+      uVar7 = LUI_Model_CreateModelFromPath(uVar6,pcVar12);
+      LUI_Model_SetInt(uVar7,*piVar17);
+      iVar24 = iVar24 + 1;
+      piVar17 = piVar17 + 1;
+    } while (iVar24 < 10);
   }
   return;
 }
@@ -4075,17 +4081,17 @@ void __cdecl Game_PlayerTeamInfo_PushToLUIModel(LocalClientNum_t param_1)
 
 // 142646D20  LUI_LuaCall_Game_GetAlienBeaconMaxHealth  (lui_mp/lui_cod_game_mp.cpp:2181)
 
-int __cdecl LUI_LuaCall_Game_GetAlienBeaconMaxHealth(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetAlienBeaconMaxHealth(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushinteger(param_1,100);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,100);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4120,32 +4126,31 @@ int __cdecl LUI_LuaCall_Game_GetAlienBeaconMaxHealth(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_InKillCam(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_InKillCam(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  double dVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
+  double dVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 0) {
-    iVar2 = lua_gettop(param_1);
-    if (iVar2 == 1) {
-      iVar2 = lua_isnumber(param_1,1);
-      if (iVar2 != 0) goto LAB_142646dca;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 0) {
+    iVar1 = lua_gettop(luaVM);
+    if (iVar1 == 1) {
+      iVar1 = lua_isnumber(luaVM,1);
+      if (iVar1 != 0) goto LAB_142646dca;
     }
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"InKillCam either has no arguments or one integer argument <controllerIndex>"
-              );
+    luaL_error(luaVM,"InKillCam either has no arguments or one integer argument <controllerIndex>");
   }
 LAB_142646dca:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 == 1) {
-    dVar4 = lua_tonumber(param_1,1);
-    LVar1 = CL_Mgr_GetClientFromController((int)dVar4);
-    if (LOCAL_CLIENT_1 < LVar1) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 1) {
+    dVar3 = lua_tonumber(luaVM,1);
+    localClientNum = CL_Mgr_GetClientFromController((int)dVar3);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x8a7,
                          ASSERT_TYPE_ASSERT,
@@ -4153,13 +4158,13 @@ LAB_142646dca:
                          "%s");
     }
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  lua_pushboolean(param_1,pcVar3->inKillCam);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  lua_pushboolean(luaVM,pcVar2->inKillCam);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4195,25 +4200,25 @@ LAB_142646dca:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsSpectating(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsSpectating(lua_State *luaVM)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  cg_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  cg_t *pcVar3;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar4 = CG_GetLocalClientGlobals(LVar2);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,GameModeFlagValues::ms_mpValue
+          TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,GameModeFlagValues::ms_mpValue
                            ,0x21);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4225,22 +4230,22 @@ int __cdecl LUI_LuaCall_Game_IsSpectating(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsSpectatingSelf(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsSpectatingSelf(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   int local_res10 [6];
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  Game_GetPlayerClientNum(LVar1,local_res10);
-  iVar2 = Game_GetPlayerStateClientNum(LVar1);
-  lua_pushboolean(param_1,(uint)(local_res10[0] == iVar2));
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  Game_GetPlayerClientNum(localClientNum,local_res10);
+  iVar1 = Game_GetPlayerStateClientNum(localClientNum);
+  lua_pushboolean(luaVM,(uint)(local_res10[0] == iVar1));
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4252,21 +4257,21 @@ int __cdecl LUI_LuaCall_Game_IsSpectatingSelf(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsEmpJammed(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsEmpJammed(lua_State *luaVM)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  bVar1 = CG_View_IsEMPJammed(LVar2);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  bVar1 = CG_View_IsEMPJammed(localClientNum);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4301,33 +4306,33 @@ int __cdecl LUI_LuaCall_Game_IsEmpJammed(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerClientnum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerClientnum(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  double dVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
+  double dVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 0) {
-    iVar2 = lua_gettop(param_1);
-    if (iVar2 == 1) {
-      iVar2 = lua_isnumber(param_1,1);
-      if (iVar2 != 0) goto LAB_1426470aa;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 0) {
+    iVar1 = lua_gettop(luaVM);
+    if (iVar1 == 1) {
+      iVar1 = lua_isnumber(luaVM,1);
+      if (iVar1 != 0) goto LAB_1426470aa;
     }
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetPlayerClientnum either has no arguments or one integer argument <controllerIndex>"
               );
   }
 LAB_1426470aa:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 == 1) {
-    dVar4 = lua_tonumber(param_1,1);
-    LVar1 = CL_Mgr_GetClientFromController((int)dVar4);
-    if (LOCAL_CLIENT_1 < LVar1) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 1) {
+    dVar3 = lua_tonumber(luaVM,1);
+    localClientNum = CL_Mgr_GetClientFromController((int)dVar3);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x8f7,
                          ASSERT_TYPE_ASSERT,
@@ -4335,13 +4340,13 @@ LAB_1426470aa:
                          "%s");
     }
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  lua_pushinteger(param_1,(longlong)pcVar3->clientNum);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  lua_pushinteger(luaVM,(longlong)pcVar2->clientNum);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4376,33 +4381,33 @@ LAB_1426470aa:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerstateClientnum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerstateClientnum(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  double dVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
+  double dVar3;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 0) {
-    iVar2 = lua_gettop(param_1);
-    if (iVar2 == 1) {
-      iVar2 = lua_isnumber(param_1,1);
-      if (iVar2 != 0) goto LAB_1426471ea;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 0) {
+    iVar1 = lua_gettop(luaVM);
+    if (iVar1 == 1) {
+      iVar1 = lua_isnumber(luaVM,1);
+      if (iVar1 != 0) goto LAB_1426471ea;
     }
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "GetPlayerstateClientnum either has no arguments or one integer argument <controllerIndex>"
               );
   }
 LAB_1426471ea:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 == 1) {
-    dVar4 = lua_tonumber(param_1,1);
-    LVar1 = CL_Mgr_GetClientFromController((int)dVar4);
-    if (LOCAL_CLIENT_1 < LVar1) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 1) {
+    dVar3 = lua_tonumber(luaVM,1);
+    localClientNum = CL_Mgr_GetClientFromController((int)dVar3);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0x913,
                          ASSERT_TYPE_ASSERT,
@@ -4410,13 +4415,13 @@ LAB_1426471ea:
                          "%s");
     }
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  lua_pushinteger(param_1,(longlong)(pcVar3->predictedPlayerState).clientNum);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  lua_pushinteger(luaVM,(longlong)(pcVar2->predictedPlayerState).clientNum);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4461,53 +4466,53 @@ PartyData * __cdecl LUI_GetParty(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_CanChangePlayerMute(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_CanChangePlayerMute(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
-  uint uVar4;
+  PartyData *party;
+  uint b;
   
-  uVar4 = 0;
+  b = 0;
   bVar1 = Com_FrontEndScene_IsActive();
   if (!bVar1) {
     bVar1 = Lobby_IsInRunningLobby();
     if (bVar1) {
-      pPVar3 = Lobby_GetPartyData();
+      party = Lobby_GetPartyData();
     }
     else {
-      pPVar3 = &g_partyData;
+      party = &g_partyData;
       iVar2 = Party_InParty(&g_partyData);
       if (iVar2 != 0) goto LAB_142647341;
-      pPVar3 = Live_GetGameParty();
+      party = Live_GetGameParty();
     }
-    if (pPVar3 != (PartyData *)0x0) {
+    if (party != (PartyData *)0x0) {
 LAB_142647341:
-      iVar2 = lua_gettop(param_1);
-      if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+      iVar2 = lua_gettop(luaVM);
+      if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"CanChangePlayerMute only takes one integer argument <clientNum>");
+        luaL_error(luaVM,"CanChangePlayerMute only takes one integer argument <clientNum>");
       }
-      if (pPVar3 != (PartyData *)0x0) {
-        iVar2 = lui_tointeger32(param_1,1);
-        bVar1 = CL_CanChangePlayerMute(pPVar3,iVar2);
-        uVar4 = (uint)bVar1;
+      if (party != (PartyData *)0x0) {
+        iVar2 = lui_tointeger32(luaVM,1);
+        bVar1 = CL_CanChangePlayerMute(party,iVar2);
+        b = (uint)bVar1;
       }
-      lua_pushboolean(param_1,uVar4);
-      iVar2 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,b);
+      iVar2 = lua_gettop(luaVM);
       if (0 < iVar2) {
         return 1;
       }
-      lua_gettop(param_1);
+      lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                 );
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "IsPlayerMuted can\'t find a party to query with - you could be calling this from the wrong place"
             );
 }
@@ -4519,49 +4524,49 @@ LAB_142647341:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_TogglePlayerMute(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_TogglePlayerMute(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   
   bVar1 = Com_FrontEndScene_IsActive();
   if (!bVar1) {
     bVar1 = Lobby_IsInRunningLobby();
     if (bVar1) {
-      pPVar3 = Lobby_GetPartyData();
+      party = Lobby_GetPartyData();
     }
     else {
-      pPVar3 = &g_partyData;
+      party = &g_partyData;
       iVar2 = Party_InParty(&g_partyData);
       if (iVar2 != 0) goto LAB_142647479;
-      pPVar3 = Live_GetGameParty();
+      party = Live_GetGameParty();
     }
-    if (pPVar3 != (PartyData *)0x0) {
+    if (party != (PartyData *)0x0) {
 LAB_142647479:
-      iVar2 = lua_gettop(param_1);
-      if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+      iVar2 = lua_gettop(luaVM);
+      if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"TogglePlayerMute only takes one integer argument <clientNum>");
+        luaL_error(luaVM,"TogglePlayerMute only takes one integer argument <clientNum>");
       }
-      if (pPVar3 != (PartyData *)0x0) {
-        iVar2 = lui_tointeger32(param_1,1);
-        CL_TogglePlayerMute(pPVar3,iVar2);
+      if (party != (PartyData *)0x0) {
+        iVar2 = lui_tointeger32(luaVM,1);
+        CL_TogglePlayerMute(party,iVar2);
       }
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       if (-1 < iVar2) {
         return 0;
       }
-      lua_gettop(param_1);
+      lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                 );
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "IsPlayerMuted can\'t find a party to query with - you could be calling this from the wrong place"
             );
 }
@@ -4573,32 +4578,32 @@ LAB_142647479:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_TogglePlayerMuteByXUID(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_TogglePlayerMuteByXUID(lua_State *luaVM)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   GCRef local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pPVar2 = Lobby_GetPartyData();
-      if (pPVar2 == (PartyData *)0x0) {
+      party = Lobby_GetPartyData();
+      if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "IsPlayerMuted can\'t find a party to query with - you could be calling this from the wrong place"
                   );
       }
-      LUI_ToXUID((lua_State *)&local_res10,(int)param_1);
-      iVar1 = Party_FindMemberByXUID(pPVar2,(XUID)local_res10.gcptr64);
-      CL_TogglePlayerMute(pPVar2,iVar1);
-      iVar1 = lua_gettop(param_1);
+      LUI_ToXUID((lua_State *)&local_res10,(int)luaVM);
+      iVar1 = Party_FindMemberByXUID(party,(XUID)local_res10.gcptr64);
+      CL_TogglePlayerMute(party,iVar1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -4606,7 +4611,7 @@ int __cdecl LUI_LuaCall_Game_TogglePlayerMuteByXUID(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"TogglePlayerMuteByXUID only takes one string argument <xuid>");
+  luaL_error(luaVM,"TogglePlayerMuteByXUID only takes one string argument <xuid>");
 }
 
 
@@ -4616,49 +4621,49 @@ int __cdecl LUI_LuaCall_Game_TogglePlayerMuteByXUID(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_MuteAll(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_MuteAll(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   MuteStrategy MVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_type(param_1,2), iVar1 != 1)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_type(luaVM,2), iVar1 != 1)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.MuteAll( controllerIndex, <boolean> )");
+    luaL_error(luaVM,"USAGE: Game.MuteAll( controllerIndex, <boolean> )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) &&
-     ((iVar1 = lua_type(param_1,2), iVar1 == 1 &&
-      (pPVar4 = LUI_GetParty(), pPVar4 != (PartyData *)0x0)))) {
-    iVar1 = lui_tointeger32(param_1,1);
-    iVar2 = lua_toboolean(param_1,2);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) &&
+     ((iVar1 = lua_type(luaVM,2), iVar1 == 1 && (party = LUI_GetParty(), party != (PartyData *)0x0))
+     )) {
+    iVar1 = lui_tointeger32(luaVM,1);
+    iVar2 = lua_toboolean(luaVM,2);
     if (iVar2 < 1) {
-      CL_UnmuteAllPlayers(pPVar4,iVar1);
+      CL_UnmuteAllPlayers(party,iVar1);
     }
     else {
       MVar3 = CL_GetMuteStrategy(iVar1);
       if (MVar3 == MuteStrategyMuteAllButParty) {
-        CL_MuteAllPlayersButParty(pPVar4);
+        CL_MuteAllPlayersButParty(party);
       }
       else if (MVar3 == MuteStrategyMuteAllButFriends) {
-        CL_MuteAllPlayersButFriends(pPVar4);
+        CL_MuteAllPlayersButFriends(party);
       }
       else {
-        CL_MuteAllPlayers(pPVar4);
+        CL_MuteAllPlayers(party);
       }
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4671,60 +4676,60 @@ int __cdecl LUI_LuaCall_Game_MuteAll(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerTalkingState(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerTalkingState(lua_State *luaVM)
 
 {
+  bool value;
+  bool value_00;
   bool bVar1;
-  bool bVar2;
-  bool bVar3;
-  int iVar4;
-  PartyData *pPVar5;
-  int iVar6;
+  int iVar2;
+  PartyData *party;
+  int iVar3;
   
-  iVar4 = lua_gettop(param_1);
-  iVar6 = 1;
-  if (iVar4 != 1) {
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
+  if (iVar2 != 1) {
 LAB_1426477a6:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayerTalkingState( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetPlayerTalkingState( clientNum )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) goto LAB_1426477a6;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 1) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lui_tointeger32(param_1,1);
-      lua_createtable(param_1,0,2);
-      pPVar5 = Live_GetGameParty();
-      bVar1 = CL_IsPlayerTalking(pPVar5,iVar4);
-      bVar2 = CL_IsPlayerMuted(pPVar5,iVar4);
-      if (pPVar5->partyMembers[iVar4].info.headsetPresent == false) {
+  iVar2 = lua_isnumber(luaVM,1);
+  if (iVar2 == 0) goto LAB_1426477a6;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 1) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lui_tointeger32(luaVM,1);
+      lua_createtable(luaVM,0,2);
+      party = Live_GetGameParty();
+      value = CL_IsPlayerTalking(party,iVar2);
+      value_00 = CL_IsPlayerMuted(party,iVar2);
+      if (party->partyMembers[iVar2].info.headsetPresent == false) {
 LAB_14264784f:
-        bVar3 = false;
+        bVar1 = false;
       }
       else {
-        bVar3 = Voice_ChatRestricted();
-        if (bVar3) goto LAB_14264784f;
-        bVar3 = true;
+        bVar1 = Voice_ChatRestricted();
+        if (bVar1) goto LAB_14264784f;
+        bVar1 = true;
       }
-      LUI_SetTableBool("isTalking",bVar1,LUI_luaVM);
-      LUI_SetTableBool("isMuted",bVar2,LUI_luaVM);
-      LUI_SetTableBool("hasMicrophone",bVar3,LUI_luaVM);
+      LUI_SetTableBool("isTalking",value,LUI_luaVM);
+      LUI_SetTableBool("isMuted",value_00,LUI_luaVM);
+      LUI_SetTableBool("hasMicrophone",bVar1,LUI_luaVM);
       goto LAB_1426478a8;
     }
   }
-  iVar6 = 0;
+  iVar3 = 0;
 LAB_1426478a8:
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < iVar6) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar6;
+  return iVar3;
 }
 
 
@@ -4755,21 +4760,21 @@ LAB_1426478a8:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetCrosshairTraceDistance(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetCrosshairTraceDistance(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  lua_pushinteger(param_1,(ulonglong)pcVar3->crosshairTraceDistance);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  lua_pushinteger(luaVM,(ulonglong)pcVar2->crosshairTraceDistance);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4779,18 +4784,18 @@ int __cdecl LUI_LuaCall_Game_GetCrosshairTraceDistance(lua_State *param_1)
 
 // 1426479B0  LUI_LuaCall_Game_GetWeaponDamageStats  (lui_mp/lui_cod_game_mp.cpp:2584)
 
-int __cdecl LUI_LuaCall_Game_GetWeaponDamageStats(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetWeaponDamageStats(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetWeaponDamageStats_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetWeaponDamageStats_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4826,43 +4831,44 @@ int __cdecl LUI_LuaCall_Game_GetWeaponDamageStats(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetWeaponDamageStats_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetWeaponDamageStats_impl(lua_State *luaVM)
 
 {
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
   BgWeaponMap *this_00;
   bool bVar1;
-  LocalClientNum_t LVar2;
-  cg_t *pcVar3;
-  Weapon *pWVar4;
-  float fVar5;
+  LocalClientNum_t localClientNum;
+  cg_t *pcVar2;
+  Weapon *r_weapon;
+  float rangeScale;
   int local_res10 [2];
   int local_res18 [2];
   float local_res20 [2];
   float local_48 [8];
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar3 = CG_GetLocalClientGlobals(LVar2);
-  if (CgWeaponMap::ms_instance[(int)LVar2] == (CgWeaponMap *)0x0) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this_00 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)LVar2];
+  this_00 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
   if (this_00 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (&pcVar3->predictedPlayerState == (playerState_s *)0x0) {
+  if (&pcVar2->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar4 = BgWeaponMap::GetWeapon
-                     (this_00,(BgWeaponHandle)
-                              (pcVar3->predictedPlayerState).weapCommon.weaponHandle.m_mapEntryId);
-  this = &(pcVar3->predictedPlayerState).weapCommon.weapFlags;
+  r_weapon = BgWeaponMap::GetWeapon
+                       (this_00,(BgWeaponHandle)
+                                (pcVar2->predictedPlayerState).weapCommon.weaponHandle.m_mapEntryId)
+  ;
+  this = &(pcVar2->predictedPlayerState).weapCommon.weapFlags;
   bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
           ::TestFlagInternal(this,ACTIVE,0x22);
   if (bVar1) {
@@ -4879,14 +4885,14 @@ LAB_14264e2cf:
     }
     bVar1 = true;
   }
-  fVar5 = BG_GetADSDamageRangeScale(this_00,&pcVar3->predictedPlayerState,pWVar4,bVar1);
-  lua_createtable(param_1,0,0);
+  rangeScale = BG_GetADSDamageRangeScale(this_00,&pcVar2->predictedPlayerState,r_weapon,bVar1);
+  lua_createtable(luaVM,0,0);
   local_res10[0] = 0;
   local_res18[0] = 0;
-  BG_GetMinMaxDamage(WEAP_DMG_CALC_TYPE_DEFAULT,pWVar4,bVar1,local_res10,local_res18);
+  BG_GetMinMaxDamage(WEAP_DMG_CALC_TYPE_DEFAULT,r_weapon,bVar1,local_res10,local_res18);
   LUI_SetTableInt("minDamage",(longlong)local_res10[0],LUI_luaVM);
   LUI_SetTableInt("damage",(longlong)local_res18[0],LUI_luaVM);
-  BG_GetDamageRange(WEAP_DMG_CALC_TYPE_DEFAULT,pWVar4,bVar1,fVar5,local_res20,local_48);
+  BG_GetDamageRange(WEAP_DMG_CALC_TYPE_DEFAULT,r_weapon,bVar1,rangeScale,local_res20,local_48);
   LUI_SetTableNumber("minDamageRange",(double)local_res20[0],LUI_luaVM);
   LUI_SetTableNumber("maxDamageRange",(double)local_48[0],LUI_luaVM);
   return 1;
@@ -4897,7 +4903,7 @@ LAB_14264e2cf:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsHostMigrating(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsHostMigrating(lua_State *luaVM)
 
 {
   LocalClientNum_t LVar1;
@@ -4911,12 +4917,12 @@ int __cdecl LUI_LuaCall_Game_IsHostMigrating(lua_State *param_1)
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  lua_pushboolean(param_1,(uint)(clientUIActives[(int)LVar1].migrationState != CMSTATE_INACTIVE));
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)(clientUIActives[(int)LVar1].migrationState != CMSTATE_INACTIVE));
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4928,21 +4934,21 @@ int __cdecl LUI_LuaCall_Game_IsHostMigrating(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetMigrationStatus(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetMigrationStatus(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  char *str;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar3 = CL_GetLocalClientMigrationString(LVar1);
-  lua_pushstring(param_1,pcVar3);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  str = CL_GetLocalClientMigrationString(localClientNum);
+  lua_pushstring(luaVM,str);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4954,20 +4960,20 @@ int __cdecl LUI_LuaCall_Game_GetMigrationStatus(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsCinematicCameraActive(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsCinematicCameraActive(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = CG_IsCinematicCameraActive(LVar1);
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = CG_IsCinematicCameraActive(localClientNum);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4979,30 +4985,30 @@ int __cdecl LUI_LuaCall_Game_IsCinematicCameraActive(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_ExecuteMark(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_ExecuteMark(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          LVar2 = CL_Mgr_GetClientFromController(iVar1);
-          CL_InputMP_ExecuteMark(LVar2,true);
+          iVar1 = lui_tointeger32(luaVM,1);
+          localClientNum = CL_Mgr_GetClientFromController(iVar1);
+          CL_InputMP_ExecuteMark(localClientNum,true);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -5010,7 +5016,7 @@ int __cdecl LUI_LuaCall_Game_ExecuteMark(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Game.ExecuteMark( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Game.ExecuteMark( <controllerIndex> )");
 }
 
 
@@ -5018,30 +5024,30 @@ int __cdecl LUI_LuaCall_Game_ExecuteMark(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_ExecuteMarkCommit(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_ExecuteMarkCommit(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          LVar2 = CL_Mgr_GetClientFromController(iVar1);
-          CL_InputMP_ExecuteMarkCommit(LVar2);
+          iVar1 = lui_tointeger32(luaVM,1);
+          localClientNum = CL_Mgr_GetClientFromController(iVar1);
+          CL_InputMP_ExecuteMarkCommit(localClientNum);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -5049,7 +5055,7 @@ int __cdecl LUI_LuaCall_Game_ExecuteMarkCommit(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Game.ExecuteMarkCommit( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Game.ExecuteMarkCommit( <controllerIndex> )");
 }
 
 
@@ -5057,30 +5063,30 @@ int __cdecl LUI_LuaCall_Game_ExecuteMarkCommit(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_ExecuteMarkCancel(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_ExecuteMarkCancel(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          LVar2 = CL_Mgr_GetClientFromController(iVar1);
-          CL_InputMP_ExecuteMarkCancel(LVar2);
+          iVar1 = lui_tointeger32(luaVM,1);
+          localClientNum = CL_Mgr_GetClientFromController(iVar1);
+          CL_InputMP_ExecuteMarkCancel(localClientNum);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -5088,7 +5094,7 @@ int __cdecl LUI_LuaCall_Game_ExecuteMarkCancel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Game.ExecuteMarkCancel( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Game.ExecuteMarkCancel( <controllerIndex> )");
 }
 
 
@@ -5096,30 +5102,30 @@ int __cdecl LUI_LuaCall_Game_ExecuteMarkCancel(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_EquipAltToggle(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_EquipAltToggle(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          LVar2 = CL_Mgr_GetClientFromController(iVar1);
-          CG_Weapons_ToggleEquip(LVar2);
+          iVar1 = lui_tointeger32(luaVM,1);
+          localClientNum = CL_Mgr_GetClientFromController(iVar1);
+          CG_Weapons_ToggleEquip(localClientNum);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -5127,24 +5133,24 @@ int __cdecl LUI_LuaCall_Game_EquipAltToggle(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Game.EquipAltToggle( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Game.EquipAltToggle( <controllerIndex> )");
 }
 
 
 // 142647ED0  LUI_LuaCall_Game_GetScoreboardRowData  (lui_mp/lui_cod_game_mp.cpp:2769)
 
-int __cdecl LUI_LuaCall_Game_GetScoreboardRowData(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetScoreboardRowData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetScoreboardRowData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetScoreboardRowData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5168,25 +5174,25 @@ int __cdecl LUI_LuaCall_Game_GetScoreboardRowData(lua_State *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetScoreboardRowData_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetScoreboardRowData_impl(lua_State *luaVM)
 
 {
   lua_State *plVar1;
   ClientPlatform CVar2;
-  bool bVar3;
+  bool value;
+  int iVar3;
   int iVar4;
+  LocalClientNum_t localClientNum;
   int iVar5;
-  LocalClientNum_t LVar6;
-  int iVar7;
-  score_t *psVar8;
-  PartyData *pPVar9;
+  score_t *score;
+  PartyData *party;
   CgMLGSpectator *this;
-  CgStatic *pCVar10;
-  longlong lVar11;
-  char *pcVar12;
-  bool bVar13;
-  bool bVar14;
-  bool bVar15;
+  CgStatic *pCVar6;
+  longlong lVar7;
+  char *pcVar8;
+  bool value_00;
+  bool bVar9;
+  bool value_01;
   undefined1 auStack_b1a8 [32];
   undefined1 local_b178 [45264];
   char local_a8 [48];
@@ -5197,120 +5203,120 @@ int __cdecl LUI_LuaCall_Game_GetScoreboardRowData_impl(lua_State *param_1)
   auStack_30[0] = 0x4264da31;
   auStack_30[1] = 1;
   local_38 = __security_cookie ^ (ulonglong)auStack_b1a8;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 2) {
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) {
+  iVar3 = lua_isnumber(luaVM,1);
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) {
+  iVar3 = lua_isnumber(luaVM,2);
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lui_tointeger32(param_1,1);
-  iVar5 = lui_tointeger32(param_1,2);
-  LVar6 = LUI_CoD_GetCurrentValidLocalClient();
-  bVar14 = false;
-  iVar7 = lua_gettop(param_1);
-  if (iVar7 == 3) {
-    iVar7 = lua_type(param_1,3);
-    if (iVar7 != 1) {
+  iVar3 = lui_tointeger32(luaVM,1);
+  iVar4 = lui_tointeger32(luaVM,2);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  bVar9 = false;
+  iVar5 = lua_gettop(luaVM);
+  if (iVar5 == 3) {
+    iVar5 = lua_type(luaVM,3);
+    if (iVar5 != 1) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
-    iVar7 = lua_toboolean(param_1,3);
-    bVar14 = iVar7 != 0;
+    iVar5 = lua_toboolean(luaVM,3);
+    bVar9 = iVar5 != 0;
   }
-  psVar8 = CG_ScoreboardMP_GetScoreAtRankForTeam(LVar6,(team_t)iVar4,iVar5 + 1);
-  if (psVar8 == (score_t *)0x0) {
-    iVar4 = 0;
-    if (!bVar14) {
+  score = CG_ScoreboardMP_GetScoreAtRankForTeam(localClientNum,(team_t)iVar3,iVar4 + 1);
+  if (score == (score_t *)0x0) {
+    iVar3 = 0;
+    if (!bVar9) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
   else {
-    lua_createtable(param_1,0,10);
-    LUI_SetTableInt("clientNum",(longlong)psVar8->client,LUI_luaVM);
-    LUI_SetTableBool("isBot",psVar8->isBot,LUI_luaVM);
-    LUI_SetTableInt("rank",(longlong)(psVar8->prestige_mp + psVar8->rank_mp),LUI_luaVM);
-    LUI_SetTableInt("baseRank",(longlong)psVar8->rank_mp,LUI_luaVM);
-    LUI_SetTableInt("prestige",(longlong)psVar8->prestige_mp,LUI_luaVM);
-    LUI_SetTableInt("score",(longlong)psVar8->score,LUI_luaVM);
-    LUI_SetTableInt("kills",(longlong)psVar8->kills,LUI_luaVM);
-    LUI_SetTableInt("deaths",(longlong)psVar8->deaths,LUI_luaVM);
-    LUI_SetTableInt("assists",(longlong)psVar8->assists,LUI_luaVM);
-    LUI_SetTableInt("extraScore0",(longlong)psVar8->extrascore0,LUI_luaVM);
-    LUI_SetTableInt("extraScore1",(longlong)psVar8->extrascore1,LUI_luaVM);
-    LUI_SetTableInt("extraScore2",(longlong)psVar8->extrascore2,LUI_luaVM);
-    LUI_SetTableInt("extraScore3",(longlong)psVar8->extrascore3,LUI_luaVM);
-    LUI_SetTableInt("extraScore4",(longlong)psVar8->extrascore4,LUI_luaVM);
-    LUI_SetTableInt("extraScore5",(longlong)psVar8->extrascore5,LUI_luaVM);
-    LUI_SetTableInt("ping",(longlong)psVar8->ping,LUI_luaVM);
-    bVar3 = false;
-    bVar13 = false;
-    bVar15 = true;
+    lua_createtable(luaVM,0,10);
+    LUI_SetTableInt("clientNum",(longlong)score->client,LUI_luaVM);
+    LUI_SetTableBool("isBot",score->isBot,LUI_luaVM);
+    LUI_SetTableInt("rank",(longlong)(score->prestige_mp + score->rank_mp),LUI_luaVM);
+    LUI_SetTableInt("baseRank",(longlong)score->rank_mp,LUI_luaVM);
+    LUI_SetTableInt("prestige",(longlong)score->prestige_mp,LUI_luaVM);
+    LUI_SetTableInt("score",(longlong)score->score,LUI_luaVM);
+    LUI_SetTableInt("kills",(longlong)score->kills,LUI_luaVM);
+    LUI_SetTableInt("deaths",(longlong)score->deaths,LUI_luaVM);
+    LUI_SetTableInt("assists",(longlong)score->assists,LUI_luaVM);
+    LUI_SetTableInt("extraScore0",(longlong)score->extrascore0,LUI_luaVM);
+    LUI_SetTableInt("extraScore1",(longlong)score->extrascore1,LUI_luaVM);
+    LUI_SetTableInt("extraScore2",(longlong)score->extrascore2,LUI_luaVM);
+    LUI_SetTableInt("extraScore3",(longlong)score->extrascore3,LUI_luaVM);
+    LUI_SetTableInt("extraScore4",(longlong)score->extrascore4,LUI_luaVM);
+    LUI_SetTableInt("extraScore5",(longlong)score->extrascore5,LUI_luaVM);
+    LUI_SetTableInt("ping",(longlong)score->ping,LUI_luaVM);
+    value = false;
+    value_00 = false;
+    value_01 = true;
     CVar2 = GetClientPlatform();
-    pPVar9 = Live_GetGameParty();
-    bVar14 = Party_IsMemberRegistered(pPVar9,psVar8->client);
-    if (bVar14) {
-      bVar3 = CL_IsPlayerTalking(pPVar9,psVar8->client);
-      bVar13 = CL_IsPlayerMuted(pPVar9,psVar8->client);
-      bVar15 = pPVar9->partyMembers[psVar8->client].info.platform != CVar2;
+    party = Live_GetGameParty();
+    bVar9 = Party_IsMemberRegistered(party,score->client);
+    if (bVar9) {
+      value = CL_IsPlayerTalking(party,score->client);
+      value_00 = CL_IsPlayerMuted(party,score->client);
+      value_01 = party->partyMembers[score->client].info.platform != CVar2;
     }
-    LUI_SetTableBool("isMicOn",bVar3,LUI_luaVM);
-    LUI_SetTableBool("isMuted",bVar13,LUI_luaVM);
+    LUI_SetTableBool("isMicOn",value,LUI_luaVM);
+    LUI_SetTableBool("isMuted",value_00,LUI_luaVM);
     if (CVar2 == PLATFORM_WEGAME) {
-      bVar15 = false;
+      value_01 = false;
     }
-    LUI_SetTableBool("isCrossplayPlayer",bVar15,LUI_luaVM);
+    LUI_SetTableBool("isCrossplayPlayer",value_01,LUI_luaVM);
     plVar1 = LUI_luaVM;
-    bVar14 = CG_ScoreboardMP_IsPlayerDead(psVar8);
-    LUI_SetTableBool("isDead",bVar14,plVar1);
+    bVar9 = CG_ScoreboardMP_IsPlayerDead(score);
+    LUI_SetTableBool("isDead",bVar9,plVar1);
     plVar1 = LUI_luaVM;
-    bVar14 = CG_ScoreboardMP_IsPlayerDogtagAvailable(psVar8);
-    LUI_SetTableBool("hasDogtag",bVar14,plVar1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar6);
+    bVar9 = CG_ScoreboardMP_IsPlayerDogtagAvailable(score);
+    LUI_SetTableBool("hasDogtag",bVar9,plVar1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     plVar1 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientConsecutiveKills(this,psVar8->client);
-    LUI_SetTableInt("consecutiveKills",(longlong)iVar4,plVar1);
-    LUI_SetTableInt("deathTimerLength",(longlong)psVar8->deathTimerLength,LUI_luaVM);
+    iVar3 = CgMLGSpectator::GetClientConsecutiveKills(this,score->client);
+    LUI_SetTableInt("consecutiveKills",(longlong)iVar3,plVar1);
+    LUI_SetTableInt("deathTimerLength",(longlong)score->deathTimerLength,LUI_luaVM);
     plVar1 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientSuperMeterProgress(this,psVar8->client);
-    LUI_SetTableNumber("superMeterProgress",(double)((float)iVar4 * 0.01),plVar1);
+    iVar3 = CgMLGSpectator::GetClientSuperMeterProgress(this,score->client);
+    LUI_SetTableNumber("superMeterProgress",(double)((float)iVar3 * 0.01),plVar1);
     plVar1 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::IsClientGametypeVIP(this,psVar8->client);
-    LUI_SetTableBool("isGametypeVIP",iVar4 != 0,plVar1);
+    iVar3 = CgMLGSpectator::IsClientGametypeVIP(this,score->client);
+    LUI_SetTableBool("isGametypeVIP",iVar3 != 0,plVar1);
     plVar1 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::IsClientSpecialActive(this,psVar8->client);
-    LUI_SetTableBool("isSpecialActive",iVar4 != 0,plVar1);
+    iVar3 = CgMLGSpectator::IsClientSpecialActive(this,score->client);
+    LUI_SetTableBool("isSpecialActive",iVar3 != 0,plVar1);
     plVar1 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::IsClientBeingRevived(this,psVar8->client);
-    LUI_SetTableBool("isBeingRevived",iVar4 != 0,plVar1);
-    pCVar10 = CgStatic::GetLocalClientStatics(LVar6);
-    iVar4 = psVar8->client;
-    lVar11 = (**(code **)(pCVar10->_padding_ + 0xd0))(pCVar10,iVar4);
-    pcVar12 = BG_Customization_GetModelNameForCustomization
-                        (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(lVar11 + 0xa4));
-    pcVar12 = StringTable_LookupFromAsset("operatorSkins.csv",5,pcVar12,2);
-    pcVar12 = StringTable_LookupFromAsset("operators.csv",1,pcVar12,7);
-    LUI_SetTableString("operatorIcon",pcVar12,LUI_luaVM);
-    Party_GetXuid((PartyData *)local_b178,(int)pPVar9);
-    CG_Players_GetPlayerName(LVar6,iVar4,0x2f,local_a8,true);
+    iVar3 = CgMLGSpectator::IsClientBeingRevived(this,score->client);
+    LUI_SetTableBool("isBeingRevived",iVar3 != 0,plVar1);
+    pCVar6 = CgStatic::GetLocalClientStatics(localClientNum);
+    iVar3 = score->client;
+    lVar7 = (**(code **)(pCVar6->_padding_ + 0xd0))(pCVar6,iVar3);
+    pcVar8 = BG_Customization_GetModelNameForCustomization
+                       (CUSTOMIZATION_TYPE_HEAD,(ClientCustomizationInfo *)(lVar7 + 0xa4));
+    pcVar8 = StringTable_LookupFromAsset("operatorSkins.csv",5,pcVar8,2);
+    pcVar8 = StringTable_LookupFromAsset("operators.csv",1,pcVar8,7);
+    LUI_SetTableString("operatorIcon",pcVar8,LUI_luaVM);
+    Party_GetXuid((PartyData *)local_b178,(int)party);
+    CG_Players_GetPlayerName(localClientNum,iVar3,0x2f,local_a8,true);
     PlayercardCache_GetPlayercard
               ((XUID)local_b178._0_8_,local_a8,(PlayerProfileData *)(local_b178 + 0x10));
     LUI_SetTableString("name",local_a8,LUI_luaVM);
-    CG_Players_GetPlayerGamertagWithHash(LVar6,iVar4,0x40,local_78);
+    CG_Players_GetPlayerGamertagWithHash(localClientNum,iVar3,0x40,local_78);
     LUI_SetTableString("fullNameWithHash",local_78,LUI_luaVM);
-    LUI_SetTableInt("healthRatio",(longlong)*(int *)(lVar11 + 0x8c),LUI_luaVM);
-    iVar4 = 1;
+    LUI_SetTableInt("healthRatio",(longlong)*(int *)(lVar7 + 0x8c),LUI_luaVM);
+    iVar3 = 1;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -5320,16 +5326,16 @@ int __cdecl LUI_LuaCall_Game_GetScoreboardRowData_impl(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetCPNumScoreboardPlayers(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetCPNumScoreboardPlayers(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  DDLDef *pDVar6;
-  int iVar7;
+  LocalClientNum_t clientNum;
+  StatsSource statsSource;
+  uint uVar3;
+  DDLDef *pDVar4;
+  int iVar5;
   undefined1 local_d8 [32];
   undefined1 local_b8 [32];
   undefined1 local_98 [32];
@@ -5337,30 +5343,30 @@ int __cdecl LUI_LuaCall_Game_GetCPNumScoreboardPlayers(lua_State *param_1)
   DDLState local_58;
   DDLContext local_38;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-  pDVar6 = Com_DDL_LoadAsset("ddl/mp/cpdata.ddl");
-  DDL_GetRootState(&local_58,pDVar6);
-  SVar4 = LiveStorage_GetActiveStatsSource(iVar2);
-  CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar4,STATSGROUP_COOP);
+  clientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
+  pDVar4 = Com_DDL_LoadAsset("ddl/mp/cpdata.ddl");
+  DDL_GetRootState(&local_58,pDVar4);
+  statsSource = LiveStorage_GetActiveStatsSource(iVar2);
+  CL_PlayerData_GetDDLBuffer(&local_38,iVar2,statsSource,STATSGROUP_COOP);
   local_d8._16_16_ = (undefined1  [16])0x0;
   local_d8[0] = false;
   local_d8._4_4_ = 0;
   local_d8._8_4_ = -1;
-  uVar5 = SL_GetRawHash(scr_const.coopMatchData);
-  DDL_MoveToNameByHash(&local_58,(DDLState *)local_d8,uVar5,(char *)0x0);
+  uVar3 = SL_GetRawHash(scr_const.coopMatchData);
+  DDL_MoveToNameByHash(&local_58,(DDLState *)local_d8,uVar3,(char *)0x0);
   local_b8._16_16_ = (undefined1  [16])0x0;
   local_b8[0] = false;
   local_b8._4_4_ = 0;
   local_b8._8_4_ = -1;
-  uVar5 = SL_GetRawHash(scr_const.eogPlayer);
-  DDL_MoveToNameByHash((DDLState *)local_d8,(DDLState *)local_b8,uVar5,(char *)0x0);
-  iVar7 = 0;
+  uVar3 = SL_GetRawHash(scr_const.eogPlayer);
+  DDL_MoveToNameByHash((DDLState *)local_d8,(DDLState *)local_b8,uVar3,(char *)0x0);
+  iVar5 = 0;
   iVar2 = 0;
   do {
     local_98[0] = false;
@@ -5372,20 +5378,20 @@ int __cdecl LUI_LuaCall_Game_GetCPNumScoreboardPlayers(lua_State *param_1)
     local_78[0] = false;
     local_78._4_4_ = 0;
     local_78._8_4_ = -1;
-    uVar5 = SL_GetRawHash(scr_const.connected);
-    DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar5,(char *)0x0);
+    uVar3 = SL_GetRawHash(scr_const.connected);
+    DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar3,(char *)0x0);
     bVar1 = DDL_GetBool((DDLState *)local_78,&local_38);
     if (bVar1) {
-      iVar7 = iVar7 + 1;
+      iVar5 = iVar5 + 1;
     }
     iVar2 = iVar2 + 1;
   } while (iVar2 < 0x10);
-  lua_pushinteger(param_1,(longlong)iVar7);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar5);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5395,13 +5401,13 @@ int __cdecl LUI_LuaCall_Game_GetCPNumScoreboardPlayers(lua_State *param_1)
 
 // 14264E910  SortCPScoreRowsByScore  (lui_mp/lui_cod_game_mp.cpp:2930)
 
-int __cdecl SortCPScoreRowsByScore(void *param_1,void *param_2)
+int __cdecl SortCPScoreRowsByScore(void *a,void *b)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (*(int *)((longlong)param_2 + 4) <= *(int *)((longlong)param_1 + 4)) {
+  if (*(int *)((longlong)b + 4) <= *(int *)((longlong)a + 4)) {
     iVar1 = -1;
   }
   return iVar1;
@@ -5410,13 +5416,13 @@ int __cdecl SortCPScoreRowsByScore(void *param_1,void *param_2)
 
 // 14264E8F0  SortCPScoreRowsByCurrency  (lui_mp/lui_cod_game_mp.cpp:2947)
 
-int __cdecl SortCPScoreRowsByCurrency(void *param_1,void *param_2)
+int __cdecl SortCPScoreRowsByCurrency(void *a,void *b)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (*(int *)((longlong)param_2 + 8) <= *(int *)((longlong)param_1 + 8)) {
+  if (*(int *)((longlong)b + 8) <= *(int *)((longlong)a + 8)) {
     iVar1 = -1;
   }
   return iVar1;
@@ -5425,18 +5431,18 @@ int __cdecl SortCPScoreRowsByCurrency(void *param_1,void *param_2)
 
 // 14264E8C0  SortCPScoreRowsByClientNum  (lui_mp/lui_cod_game_mp.cpp:2967)
 
-int __cdecl SortCPScoreRowsByClientNum(void *param_1,void *param_2,void *param_3)
+int __cdecl SortCPScoreRowsByClientNum(void *context,void *a,void *b)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = *(int *)param_2;
-  iVar2 = *(int *)param_3;
-  if ((iVar1 < iVar2) || (iVar2 == *(int *)param_1)) {
+  iVar1 = *(int *)a;
+  iVar2 = *(int *)b;
+  if ((iVar1 < iVar2) || (iVar2 == *(int *)context)) {
     return -1;
   }
-  if ((iVar1 <= iVar2) && (iVar1 != *(int *)param_1)) {
+  if ((iVar1 <= iVar2) && (iVar1 != *(int *)context)) {
     return 0;
   }
   return 1;
@@ -5445,18 +5451,18 @@ int __cdecl SortCPScoreRowsByClientNum(void *param_1,void *param_2,void *param_3
 
 // 142648170  LUI_LuaCall_Game_GetCPScoreboardRowData  (lui_mp/lui_cod_game_mp.cpp:2990)
 
-int __cdecl LUI_LuaCall_Game_GetCPScoreboardRowData(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetCPScoreboardRowData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetCPScoreboardRowData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetCPScoreboardRowData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5475,24 +5481,24 @@ int __cdecl LUI_LuaCall_Game_GetCPScoreboardRowData(lua_State *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetCPScoreboardRowData_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetCPScoreboardRowData_impl(lua_State *luaVM)
 
 {
   lua_State *plVar1;
   bool bVar2;
-  bool bVar3;
+  bool value;
+  int iVar3;
+  LocalClientNum_t clientNum;
   int iVar4;
-  LocalClientNum_t LVar5;
+  StatsSource statsSource;
+  uint uVar5;
   int iVar6;
-  StatsSource SVar7;
-  uint uVar8;
-  int iVar9;
-  DDLDef *pDVar10;
-  char *pcVar11;
-  PartyData *pPVar12;
-  int *piVar13;
+  DDLDef *pDVar7;
+  char *value_00;
+  PartyData *party;
+  int *piVar8;
   code *_PtFuncCompare;
-  int iVar14;
+  int iVar9;
   undefined1 auStackY_288 [32];
   int local_258 [2];
   undefined1 local_250 [32];
@@ -5508,156 +5514,156 @@ int __cdecl LUI_LuaCall_Game_GetCPScoreboardRowData_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  iVar4 = lua_gettop(param_1);
-  if (((iVar4 != 1) &&
-      (((iVar4 = lua_gettop(param_1), iVar4 != 2 || (iVar4 = lua_isnumber(param_1,2), iVar4 == 0))
-       || (iVar4 = lui_tointeger32(param_1,2), iVar4 == 2)))) &&
-     ((((iVar4 = lua_gettop(param_1), iVar4 != 3 || (iVar4 = lua_isnumber(param_1,2), iVar4 == 0))
-       || (iVar4 = lua_isnumber(param_1,3), iVar4 == 0)) ||
-      (iVar4 = lui_tointeger32(param_1,2), iVar4 != 2)))) {
+  iVar3 = lua_gettop(luaVM);
+  if (((iVar3 != 1) &&
+      (((iVar3 = lua_gettop(luaVM), iVar3 != 2 || (iVar3 = lua_isnumber(luaVM,2), iVar3 == 0)) ||
+       (iVar3 = lui_tointeger32(luaVM,2), iVar3 == 2)))) &&
+     ((((iVar3 = lua_gettop(luaVM), iVar3 != 3 || (iVar3 = lua_isnumber(luaVM,2), iVar3 == 0)) ||
+       (iVar3 = lua_isnumber(luaVM,3), iVar3 == 0)) ||
+      (iVar3 = lui_tointeger32(luaVM,2), iVar3 != 2)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) {
+  iVar3 = lua_isnumber(luaVM,1);
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lui_tointeger32(param_1,1);
-  LVar5 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar6 = CL_Mgr_GetControllerFromClient(LVar5);
-  pDVar10 = Com_DDL_LoadAsset("ddl/mp/cpdata.ddl");
-  DDL_GetRootState(&local_160,pDVar10);
-  SVar7 = LiveStorage_GetActiveStatsSource(iVar6);
-  CL_PlayerData_GetDDLBuffer(&local_1b0,iVar6,SVar7,STATSGROUP_COOP);
+  iVar3 = lui_tointeger32(luaVM,1);
+  clientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar4 = CL_Mgr_GetControllerFromClient(clientNum);
+  pDVar7 = Com_DDL_LoadAsset("ddl/mp/cpdata.ddl");
+  DDL_GetRootState(&local_160,pDVar7);
+  statsSource = LiveStorage_GetActiveStatsSource(iVar4);
+  CL_PlayerData_GetDDLBuffer(&local_1b0,iVar4,statsSource,STATSGROUP_COOP);
   local_180._16_16_ = (undefined1  [16])0x0;
   local_180[0] = false;
   local_180._4_4_ = 0;
   local_180._8_4_ = -1;
-  uVar8 = SL_GetRawHash(scr_const.coopMatchData);
-  DDL_MoveToNameByHash(&local_160,(DDLState *)local_180,uVar8,(char *)0x0);
+  uVar5 = SL_GetRawHash(scr_const.coopMatchData);
+  DDL_MoveToNameByHash(&local_160,(DDLState *)local_180,uVar5,(char *)0x0);
   local_1d0._16_16_ = (undefined1  [16])0x0;
   local_1d0[0] = false;
   local_1d0._4_4_ = 0;
   local_1d0._8_4_ = -1;
-  uVar8 = SL_GetRawHash(scr_const.eogPlayer);
-  DDL_MoveToNameByHash((DDLState *)local_180,(DDLState *)local_1d0,uVar8,(char *)0x0);
-  iVar14 = 0;
-  piVar13 = local_138 + 1;
-  iVar6 = 0;
+  uVar5 = SL_GetRawHash(scr_const.eogPlayer);
+  DDL_MoveToNameByHash((DDLState *)local_180,(DDLState *)local_1d0,uVar5,(char *)0x0);
+  iVar9 = 0;
+  piVar8 = local_138 + 1;
+  iVar4 = 0;
   do {
     local_1f0[0] = false;
     local_1f0._4_4_ = 0;
     local_1f0._8_4_ = -1;
     local_1f0._16_16_ = (undefined1  [16])0x0;
-    DDL_MoveToIndex((DDLState *)local_1d0,(DDLState *)local_1f0,iVar6);
+    DDL_MoveToIndex((DDLState *)local_1d0,(DDLState *)local_1f0,iVar4);
     local_210._16_16_ = (undefined1  [16])0x0;
     local_210[0] = false;
     local_210._4_4_ = 0;
     local_210._8_4_ = -1;
-    uVar8 = SL_GetRawHash(scr_const.connected);
-    DDL_MoveToNameByHash((DDLState *)local_1f0,(DDLState *)local_210,uVar8,(char *)0x0);
+    uVar5 = SL_GetRawHash(scr_const.connected);
+    DDL_MoveToNameByHash((DDLState *)local_1f0,(DDLState *)local_210,uVar5,(char *)0x0);
     bVar2 = DDL_GetBool((DDLState *)local_210,&local_1b0);
     if (bVar2) {
-      piVar13[-1] = iVar6;
-      uVar8 = SL_GetRawHash(scr_const.score);
-      DDL_MoveToNameByHash((DDLState *)local_1f0,(DDLState *)local_210,uVar8,(char *)0x0);
-      iVar9 = DDL_GetInt((DDLState *)local_210,&local_1b0);
-      *piVar13 = iVar9;
-      uVar8 = SL_GetRawHash(scr_const.currency);
-      DDL_MoveToNameByHash((DDLState *)local_1f0,(DDLState *)local_210,uVar8,(char *)0x0);
-      iVar9 = DDL_GetInt((DDLState *)local_210,&local_1b0);
-      iVar14 = iVar14 + 1;
-      piVar13[1] = iVar9;
-      piVar13 = piVar13 + 3;
+      piVar8[-1] = iVar4;
+      uVar5 = SL_GetRawHash(scr_const.score);
+      DDL_MoveToNameByHash((DDLState *)local_1f0,(DDLState *)local_210,uVar5,(char *)0x0);
+      iVar6 = DDL_GetInt((DDLState *)local_210,&local_1b0);
+      *piVar8 = iVar6;
+      uVar5 = SL_GetRawHash(scr_const.currency);
+      DDL_MoveToNameByHash((DDLState *)local_1f0,(DDLState *)local_210,uVar5,(char *)0x0);
+      iVar6 = DDL_GetInt((DDLState *)local_210,&local_1b0);
+      iVar9 = iVar9 + 1;
+      piVar8[1] = iVar6;
+      piVar8 = piVar8 + 3;
     }
-    iVar6 = iVar6 + 1;
-  } while (iVar6 < 0x10);
-  iVar6 = lua_gettop(param_1);
-  if ((iVar6 == 2) || (iVar6 = lua_gettop(param_1), iVar6 == 3)) {
-    iVar6 = lui_tointeger32(param_1,2);
+    iVar4 = iVar4 + 1;
+  } while (iVar4 < 0x10);
+  iVar4 = lua_gettop(luaVM);
+  if ((iVar4 == 2) || (iVar4 = lua_gettop(luaVM), iVar4 == 3)) {
+    iVar4 = lui_tointeger32(luaVM,2);
   }
   else {
-    iVar6 = 0;
+    iVar4 = 0;
   }
-  iVar9 = lua_gettop(param_1);
-  if (iVar9 == 3) {
-    local_258[0] = lui_tointeger32(param_1,3);
+  iVar6 = lua_gettop(luaVM);
+  if (iVar6 == 3) {
+    local_258[0] = lui_tointeger32(luaVM,3);
   }
   else {
     local_258[0] = 0;
   }
-  if (iVar6 == 0) {
+  if (iVar4 == 0) {
     _PtFuncCompare = SortCPScoreRowsByScore;
   }
   else {
-    if (iVar6 != 1) {
-      if (iVar6 != 2) {
+    if (iVar4 != 1) {
+      if (iVar4 != 2) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "Game.GetCPScoreboardRowData() received unsupported <sortCPScoreboard> param %i")
         ;
       }
-      qsort_s(local_138,(longlong)iVar14,0xc,SortCPScoreRowsByClientNum,local_258);
+      qsort_s(local_138,(longlong)iVar9,0xc,SortCPScoreRowsByClientNum,local_258);
       goto LAB_14264c291;
     }
     _PtFuncCompare = SortCPScoreRowsByCurrency;
   }
-  qsort(local_138,(longlong)iVar14,0xc,_PtFuncCompare);
+  qsort(local_138,(longlong)iVar9,0xc,_PtFuncCompare);
 LAB_14264c291:
-  if (iVar4 < iVar14) {
+  if (iVar3 < iVar9) {
     local_230[0] = false;
     local_230._4_4_ = 0;
-    iVar6 = local_138[(longlong)iVar4 * 3];
+    iVar4 = local_138[(longlong)iVar3 * 3];
     local_230._8_4_ = -1;
     local_230._16_16_ = (undefined1  [16])0x0;
-    DDL_MoveToIndex((DDLState *)local_1d0,(DDLState *)local_230,iVar6);
-    lua_createtable(param_1,0,10);
-    LUI_SetTableInt("score",(longlong)local_138[(longlong)iVar4 * 3 + 1],LUI_luaVM);
+    DDL_MoveToIndex((DDLState *)local_1d0,(DDLState *)local_230,iVar4);
+    lua_createtable(luaVM,0,10);
+    LUI_SetTableInt("score",(longlong)local_138[(longlong)iVar3 * 3 + 1],LUI_luaVM);
     local_250._16_16_ = (undefined1  [16])0x0;
     local_250[0] = false;
     local_250._4_4_ = 0;
     local_250._8_4_ = -1;
-    uVar8 = SL_GetRawHash(scr_const.name);
-    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar8,(char *)0x0);
+    uVar5 = SL_GetRawHash(scr_const.name);
+    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar5,(char *)0x0);
     plVar1 = LUI_luaVM;
-    pcVar11 = DDL_GetString((DDLState *)local_250,&local_1b0);
-    LUI_SetTableString("name",pcVar11,plVar1);
-    uVar8 = SL_GetRawHash(scr_const.headShots);
-    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar8,(char *)0x0);
+    value_00 = DDL_GetString((DDLState *)local_250,&local_1b0);
+    LUI_SetTableString("name",value_00,plVar1);
+    uVar5 = SL_GetRawHash(scr_const.headShots);
+    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar5,(char *)0x0);
     plVar1 = LUI_luaVM;
-    iVar9 = DDL_GetInt((DDLState *)local_250,&local_1b0);
-    LUI_SetTableInt("headShots",(longlong)iVar9,plVar1);
-    uVar8 = SL_GetRawHash(scr_const.kills);
-    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar8,(char *)0x0);
+    iVar6 = DDL_GetInt((DDLState *)local_250,&local_1b0);
+    LUI_SetTableInt("headShots",(longlong)iVar6,plVar1);
+    uVar5 = SL_GetRawHash(scr_const.kills);
+    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar5,(char *)0x0);
     plVar1 = LUI_luaVM;
-    iVar9 = DDL_GetInt((DDLState *)local_250,&local_1b0);
-    LUI_SetTableInt("kills",(longlong)iVar9,plVar1);
-    uVar8 = SL_GetRawHash(scr_const.revives);
-    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar8,(char *)0x0);
+    iVar6 = DDL_GetInt((DDLState *)local_250,&local_1b0);
+    LUI_SetTableInt("kills",(longlong)iVar6,plVar1);
+    uVar5 = SL_GetRawHash(scr_const.revives);
+    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar5,(char *)0x0);
     plVar1 = LUI_luaVM;
-    iVar9 = DDL_GetInt((DDLState *)local_250,&local_1b0);
-    LUI_SetTableInt("revives",(longlong)iVar9,plVar1);
-    uVar8 = SL_GetRawHash(scr_const.downs);
-    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar8,(char *)0x0);
+    iVar6 = DDL_GetInt((DDLState *)local_250,&local_1b0);
+    LUI_SetTableInt("revives",(longlong)iVar6,plVar1);
+    uVar5 = SL_GetRawHash(scr_const.downs);
+    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar5,(char *)0x0);
     plVar1 = LUI_luaVM;
-    iVar9 = DDL_GetInt((DDLState *)local_250,&local_1b0);
-    LUI_SetTableInt("downs",(longlong)iVar9,plVar1);
-    uVar8 = SL_GetRawHash(scr_const.currency);
-    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar8,(char *)0x0);
+    iVar6 = DDL_GetInt((DDLState *)local_250,&local_1b0);
+    LUI_SetTableInt("downs",(longlong)iVar6,plVar1);
+    uVar5 = SL_GetRawHash(scr_const.currency);
+    DDL_MoveToNameByHash((DDLState *)local_230,(DDLState *)local_250,uVar5,(char *)0x0);
     plVar1 = LUI_luaVM;
-    iVar9 = DDL_GetInt((DDLState *)local_250,&local_1b0);
-    LUI_SetTableInt("currency",(longlong)iVar9,plVar1);
-    CG_Players_GetPlayerGamertagWithHash(LVar5,iVar6,0x40,local_78);
+    iVar6 = DDL_GetInt((DDLState *)local_250,&local_1b0);
+    LUI_SetTableInt("currency",(longlong)iVar6,plVar1);
+    CG_Players_GetPlayerGamertagWithHash(clientNum,iVar4,0x40,local_78);
     LUI_SetTableString("fullNameWithHash",local_78,LUI_luaVM);
-    pPVar12 = Live_GetGameParty();
-    bVar2 = CL_IsPlayerTalking(pPVar12,iVar6);
-    bVar3 = CL_IsPlayerMuted(pPVar12,iVar6);
+    party = Live_GetGameParty();
+    bVar2 = CL_IsPlayerTalking(party,iVar4);
+    value = CL_IsPlayerMuted(party,iVar4);
     LUI_SetTableBool("isMicOn",bVar2,LUI_luaVM);
-    LUI_SetTableBool("isMuted",bVar3,LUI_luaVM);
-    LUI_SetTableInt("clientNum",(longlong)iVar6,LUI_luaVM);
+    LUI_SetTableBool("isMuted",value,LUI_luaVM);
+    LUI_SetTableInt("clientNum",(longlong)iVar4,LUI_luaVM);
   }
-  return (uint)(iVar4 < iVar14);
+  return (uint)(iVar3 < iVar9);
 }
 
 
@@ -5688,83 +5694,82 @@ LAB_14264c291:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetInteractiveObjectWeaponLootTableFilename(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetInteractiveObjectWeaponLootTableFilename(lua_State *luaVM)
 
 {
-  uint uVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  cg_t *pcVar4;
-  centity_t *pcVar5;
+  uint entityIndex;
+  int iVar1;
+  LocalClientNum_t localClientNum;
+  cg_t *pcVar2;
+  centity_t *pcVar3;
   BgWeaponMap *this;
-  Weapon *pWVar6;
-  WeaponCompleteDef *pWVar7;
-  int iVar8;
+  Weapon *r_weapon;
+  WeaponCompleteDef *pWVar4;
+  int iVar5;
   
-  iVar8 = 1;
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 == 0) {
+  iVar5 = 1;
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Engine.GetInteractiveObjectWeaponTableFilename( <controllerIndex> )")
-    ;
+    luaL_error(luaVM,"USAGE: Engine.GetInteractiveObjectWeaponTableFilename( <controllerIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    LVar3 = CL_Mgr_GetClientFromController(iVar2);
-    pcVar4 = CG_GetLocalClientGlobals(LVar3);
-    if ((((pcVar4->predictedPlayerState).cursorHintClass == USE_CLASS_GENTITY) &&
-        (uVar1 = (pcVar4->predictedPlayerState).cursorHintEntIndex, uVar1 != 0x7ff)) &&
-       ((pcVar4->predictedPlayerState).cursorHint == HINT_WEAPON)) {
-      pcVar5 = CG_GetEntity(LVar3,uVar1);
-      if ((pcVar5->flags & 1) != 0) {
-        this = (BgWeaponMap *)CgWeaponMap::GetInstance(LVar3);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 != 0) {
+    iVar1 = lui_tointeger32(luaVM,1);
+    localClientNum = CL_Mgr_GetClientFromController(iVar1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    if ((((pcVar2->predictedPlayerState).cursorHintClass == USE_CLASS_GENTITY) &&
+        (entityIndex = (pcVar2->predictedPlayerState).cursorHintEntIndex, entityIndex != 0x7ff)) &&
+       ((pcVar2->predictedPlayerState).cursorHint == HINT_WEAPON)) {
+      pcVar3 = CG_GetEntity(localClientNum,entityIndex);
+      if ((pcVar3->flags & 1) != 0) {
+        this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
         if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (pcVar5 == (centity_t *)0xfffffffffffffe70) {
+        if (pcVar3 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                              ASSERT_TYPE_ASSERT,"(es)","%s");
         }
-        pWVar6 = BgWeaponMap::GetWeapon
-                           (this,(BgWeaponHandle)(pcVar5->nextState).weaponHandle.m_mapEntryId);
-        pWVar7 = BG_WeaponCompleteDef(pWVar6,false);
-        lua_pushstring(param_1,pWVar7->szLootTable);
+        r_weapon = BgWeaponMap::GetWeapon
+                             (this,(BgWeaponHandle)(pcVar3->nextState).weaponHandle.m_mapEntryId);
+        pWVar4 = BG_WeaponCompleteDef(r_weapon,false);
+        lua_pushstring(luaVM,pWVar4->szLootTable);
         goto LAB_14264832c;
       }
     }
   }
-  iVar8 = 0;
+  iVar5 = 0;
 LAB_14264832c:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar8) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar8;
+  return iVar5;
 }
 
 
 // 1426483D0  LUI_LuaCall_Game_GetPlayerWeaponLoadoutData  (lui_mp/lui_cod_game_mp.cpp:3165)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5803,23 +5808,23 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(lua_State *luaVM)
 
 {
   WeaponCompleteDef *pWVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  cg_t *pcVar5;
+  LocalClientNum_t localClientNum;
+  uint uVar3;
+  cg_t *pcVar4;
   BgWeaponMap *this;
-  Weapon *pWVar6;
-  GfxImage *pGVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  char *pcVar10;
+  Weapon *pWVar5;
+  GfxImage *pGVar6;
+  char *pcVar7;
+  ulonglong uVar8;
+  char *pcVar9;
+  uint uVar10;
   uint uVar11;
   uint uVar12;
-  uint uVar13;
   undefined1 auStackY_8f8 [32];
   Weapon local_8b8;
   char *local_878 [8];
@@ -5828,24 +5833,24 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_8f8;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: GetPlayerWeaponLoadoutData( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: GetPlayerWeaponLoadoutData( <controllerIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    LVar3 = CL_Mgr_GetClientFromController(iVar2);
-    pcVar5 = CG_GetLocalClientGlobals(LVar3);
-    if (pcVar5->nextSnap != (snapshot_t *)0x0) {
-      this = (BgWeaponMap *)CgWeaponMap::GetInstance(LVar3);
-      uVar13 = 0;
+    iVar2 = lui_tointeger32(luaVM,1);
+    localClientNum = CL_Mgr_GetClientFromController(iVar2);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar4->nextSnap != (snapshot_t *)0x0) {
+      this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      uVar12 = 0;
       local_878[0] = (char *)0x0;
       local_878[1] = (char *)0x0;
-      uVar11 = 0;
+      uVar10 = 0;
       local_878[2] = (char *)0x0;
-      uVar12 = 0;
+      uVar11 = 0;
       local_878[3] = (char *)0x0;
       local_878[4] = (char *)0x0;
       local_878[5] = (char *)0x0;
@@ -5857,44 +5862,44 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(lua_State *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (pcVar5 == (cg_t *)0xfffffffffffffff8) {
+        if (pcVar4 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        if (0xe < uVar12) {
+        if (0xe < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                              ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                              "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)"
                             );
         }
-        pWVar6 = BgWeaponMap::GetWeapon
+        pWVar5 = BgWeaponMap::GetWeapon
                            (this,(BgWeaponHandle)
-                                 (pcVar5->predictedPlayerState).weaponsEquipped[(int)uVar12].
+                                 (pcVar4->predictedPlayerState).weaponsEquipped[(int)uVar11].
                                  m_mapEntryId);
-        local_8b8.weaponIdx = pWVar6->weaponIdx;
-        local_8b8.stickerIndices[0] = pWVar6->stickerIndices[0];
-        local_8b8.stickerIndices._2_4_ = *(undefined4 *)(pWVar6->stickerIndices + 1);
-        local_8b8._8_4_ = *(undefined4 *)(pWVar6->stickerIndices + 3);
-        local_8b8.weaponOthers = pWVar6->weaponOthers;
-        local_8b8.weaponAttachments[0] = pWVar6->weaponAttachments[0];
-        local_8b8.weaponAttachments[1] = pWVar6->weaponAttachments[1];
-        local_8b8.weaponAttachments._2_4_ = *(undefined4 *)(pWVar6->weaponAttachments + 2);
-        local_8b8.weaponAttachments._6_4_ = *(undefined4 *)(pWVar6->weaponAttachments + 6);
-        local_8b8._24_4_ = *(undefined4 *)(pWVar6->weaponAttachments + 10);
+        local_8b8.weaponIdx = pWVar5->weaponIdx;
+        local_8b8.stickerIndices[0] = pWVar5->stickerIndices[0];
+        local_8b8.stickerIndices._2_4_ = *(undefined4 *)(pWVar5->stickerIndices + 1);
+        local_8b8._8_4_ = *(undefined4 *)(pWVar5->stickerIndices + 3);
+        local_8b8.weaponOthers = pWVar5->weaponOthers;
+        local_8b8.weaponAttachments[0] = pWVar5->weaponAttachments[0];
+        local_8b8.weaponAttachments[1] = pWVar5->weaponAttachments[1];
+        local_8b8.weaponAttachments._2_4_ = *(undefined4 *)(pWVar5->weaponAttachments + 2);
+        local_8b8.weaponAttachments._6_4_ = *(undefined4 *)(pWVar5->weaponAttachments + 6);
+        local_8b8._24_4_ = *(undefined4 *)(pWVar5->weaponAttachments + 10);
         local_8b8.attachmentVariationIndices._1_4_ =
-             *(undefined4 *)(pWVar6->attachmentVariationIndices + 1);
+             *(undefined4 *)(pWVar5->attachmentVariationIndices + 1);
         local_8b8.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
+             *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
         local_8b8.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
+             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
         local_8b8.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-        local_8b8.weaponCamo = pWVar6->weaponCamo;
-        local_8b8.weaponLootId = pWVar6->weaponLootId;
-        local_8b8.scopeVariation = pWVar6->scopeVariation;
-        local_8b8.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
+             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+        local_8b8.weaponCamo = pWVar5->weaponCamo;
+        local_8b8.weaponLootId = pWVar5->weaponLootId;
+        local_8b8.scopeVariation = pWVar5->scopeVariation;
+        local_8b8.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
         if (local_8b8.weaponIdx != 0) {
           if (bg_lastParsedWeaponIndex < (local_8b8._0_4_ & 0xffff)) {
                     /* WARNING: Subroutine does not return */
@@ -5910,11 +5915,11 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(lua_State *param_1)
                                0x4b4,ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
           }
           if (bg_weaponDefs[local_8b8._0_4_ & 0xffff]->inventoryType == WEAPINVENTORY_PRIMARY) {
-            pGVar7 = BG_HudIcon(&local_8b8,false);
-            if (pGVar7 != (GfxImage *)0x0) {
-              uVar9 = (ulonglong)uVar11;
-              uVar11 = uVar11 + 1;
-              local_878[uVar9] = pGVar7->name;
+            pGVar6 = BG_HudIcon(&local_8b8,false);
+            if (pGVar6 != (GfxImage *)0x0) {
+              uVar8 = (ulonglong)uVar10;
+              uVar10 = uVar10 + 1;
+              local_878[uVar8] = pGVar6->name;
             }
             if (bg_lastParsedWeaponIndex < (local_8b8._0_4_ & 0xffff)) {
                     /* WARNING: Subroutine does not return */
@@ -5931,31 +5936,31 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutData_impl(lua_State *param_1)
                                  "%s");
             }
             pWVar1 = bg_weaponCompleteDefs[local_8b8.weaponIdx];
-            pcVar8 = SEH_StringEd_GetString(pWVar1->szDisplayName);
-            pcVar10 = "";
-            if (pcVar8 != (char *)0x0) {
-              pcVar10 = pcVar8;
+            pcVar7 = SEH_StringEd_GetString(pWVar1->szDisplayName);
+            pcVar9 = "";
+            if (pcVar7 != (char *)0x0) {
+              pcVar9 = pcVar7;
             }
-            local_878[uVar11] = pcVar10;
-            local_878[uVar11 + 1] = pWVar1->szInternalName;
-            pcVar10 = local_838;
-            if (uVar13 == 0) {
-              pcVar10 = local_438;
+            local_878[uVar10] = pcVar9;
+            local_878[uVar10 + 1] = pWVar1->szInternalName;
+            pcVar9 = local_838;
+            if (uVar12 == 0) {
+              pcVar9 = local_438;
             }
-            BG_GetWeaponNameComplete(&local_8b8,false,pcVar10,0x400);
-            local_878[uVar11 + 2] = pcVar10;
-            uVar13 = uVar13 + 1;
-            uVar11 = uVar11 + 3;
-            uVar4 = BG_GetNumWeapons();
-            if ((uVar4 < 2) && (uVar13 != 0)) goto LAB_14264d7c0;
-            if (1 < uVar13) break;
+            BG_GetWeaponNameComplete(&local_8b8,false,pcVar9,0x400);
+            local_878[uVar10 + 2] = pcVar9;
+            uVar12 = uVar12 + 1;
+            uVar10 = uVar10 + 3;
+            uVar3 = BG_GetNumWeapons();
+            if ((uVar3 < 2) && (uVar12 != 0)) goto LAB_14264d7c0;
+            if (1 < uVar12) break;
           }
         }
-        uVar12 = uVar12 + 1;
-      } while ((int)uVar12 < 0xf);
-      if (uVar13 != 0) {
+        uVar11 = uVar11 + 1;
+      } while ((int)uVar11 < 0xf);
+      if (uVar12 != 0) {
 LAB_14264d7c0:
-        lua_createtable(param_1,0,8);
+        lua_createtable(luaVM,0,8);
         LUI_SetTableString("primaryWeaponIcon",local_878[0],LUI_luaVM);
         LUI_SetTableString("primaryWeaponName",local_878[1],LUI_luaVM);
         LUI_SetTableString("primaryWeaponRef",local_878[2],LUI_luaVM);
@@ -5974,18 +5979,18 @@ LAB_14264d7c0:
 
 // 142648430  LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments  (lui_mp/lui_cod_game_mp.cpp:3271)
 
-int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6025,90 +6030,90 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments(lua_State *param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments_impl(lua_State *luaVM)
 
 {
   WeaponAttachment *pWVar1;
   int iVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
-  cg_t *pcVar5;
+  LocalClientNum_t localClientNum;
+  cg_t *pcVar4;
   BgWeaponMap *this;
-  Weapon *pWVar6;
-  uint uVar7;
-  WeaponAttachment **ppWVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  bool bVar12;
+  Weapon *pWVar5;
+  uint uVar6;
+  WeaponAttachment **ppWVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  bool bVar11;
   undefined1 auStackY_1b8 [32];
   Weapon local_170;
   WeaponAttachment *local_128 [30];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Game.GetPlayerWeaponLoadoutAttachments( <controllerIndex>, <entity number> )"
               );
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    bVar12 = false;
-    iVar3 = lua_gettop(param_1);
+    iVar2 = lui_tointeger32(luaVM,1);
+    bVar11 = false;
+    iVar3 = lua_gettop(luaVM);
     if (iVar3 == 2) {
-      iVar3 = lua_toboolean(param_1,2);
-      bVar12 = iVar3 != 0;
+      iVar3 = lua_toboolean(luaVM,2);
+      bVar11 = iVar3 != 0;
     }
-    LVar4 = CL_Mgr_GetClientFromController(iVar2);
-    pcVar5 = CG_GetLocalClientGlobals(LVar4);
-    if (pcVar5->nextSnap != (snapshot_t *)0x0) {
-      uVar11 = 0;
-      this = (BgWeaponMap *)CgWeaponMap::GetInstance(LVar4);
-      lua_createtable(param_1,2,0);
-      uVar9 = 0;
+    localClientNum = CL_Mgr_GetClientFromController(iVar2);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar4->nextSnap != (snapshot_t *)0x0) {
+      uVar10 = 0;
+      this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      lua_createtable(luaVM,2,0);
+      uVar8 = 0;
       do {
         if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (pcVar5 == (cg_t *)0xfffffffffffffff8) {
+        if (pcVar4 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        if (0xe < uVar9) {
+        if (0xe < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                              ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                              "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)"
                             );
         }
-        pWVar6 = BgWeaponMap::GetWeapon
+        pWVar5 = BgWeaponMap::GetWeapon
                            (this,(BgWeaponHandle)
-                                 (pcVar5->predictedPlayerState).weaponsEquipped[(int)uVar9].
+                                 (pcVar4->predictedPlayerState).weaponsEquipped[(int)uVar8].
                                  m_mapEntryId);
-        local_170.weaponIdx = pWVar6->weaponIdx;
-        local_170.stickerIndices[0] = pWVar6->stickerIndices[0];
-        local_170.stickerIndices[1] = pWVar6->stickerIndices[1];
-        local_170.stickerIndices[2] = pWVar6->stickerIndices[2];
-        local_170._8_8_ = *(undefined8 *)(pWVar6->stickerIndices + 3);
-        local_170.weaponAttachments._2_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 2);
-        local_170._24_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 10);
+        local_170.weaponIdx = pWVar5->weaponIdx;
+        local_170.stickerIndices[0] = pWVar5->stickerIndices[0];
+        local_170.stickerIndices[1] = pWVar5->stickerIndices[1];
+        local_170.stickerIndices[2] = pWVar5->stickerIndices[2];
+        local_170._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
+        local_170.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
+        local_170._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
         local_170.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
+             *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
         local_170.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
+             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
         local_170.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-        local_170.weaponCamo = pWVar6->weaponCamo;
-        local_170.weaponLootId = pWVar6->weaponLootId;
-        local_170.scopeVariation = pWVar6->scopeVariation;
-        local_170.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
+             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+        local_170.weaponCamo = pWVar5->weaponCamo;
+        local_170.weaponLootId = pWVar5->weaponLootId;
+        local_170.scopeVariation = pWVar5->scopeVariation;
+        local_170.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
         if (local_170.weaponIdx != 0) {
           if (bg_lastParsedWeaponIndex < (local_170._0_4_ & 0xffff)) {
                     /* WARNING: Subroutine does not return */
@@ -6118,46 +6123,46 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments_impl(lua_State *p
                                "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]"
                               );
           }
-          uVar7 = local_170._0_4_ & 0xffff;
-          if (bg_weaponDefs[uVar7] == (WeaponDef *)0x0) {
+          uVar6 = local_170._0_4_ & 0xffff;
+          if (bg_weaponDefs[uVar6] == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",
                                0x4b4,ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
           }
-          if (bg_weaponDefs[uVar7]->inventoryType == WEAPINVENTORY_PRIMARY) {
-            uVar7 = BG_GetAllWeaponAttachments(&local_170,local_128);
-            uVar11 = uVar11 + 1;
-            uVar10 = (ulonglong)uVar7;
-            lua_pushnumber(LUI_luaVM,(double)uVar11);
-            lua_createtable(param_1,0,0);
+          if (bg_weaponDefs[uVar6]->inventoryType == WEAPINVENTORY_PRIMARY) {
+            uVar6 = BG_GetAllWeaponAttachments(&local_170,local_128);
+            uVar10 = uVar10 + 1;
+            uVar9 = (ulonglong)uVar6;
+            lua_pushnumber(LUI_luaVM,(double)uVar10);
+            lua_createtable(luaVM,0,0);
             iVar2 = 0;
-            if (uVar7 != 0) {
-              ppWVar8 = local_128;
+            if (uVar6 != 0) {
+              ppWVar7 = local_128;
               do {
-                pWVar1 = *ppWVar8;
+                pWVar1 = *ppWVar7;
                 if ((pWVar1->szInternalName != (char *)0x0) &&
-                   ((bVar12 ||
+                   ((bVar11 ||
                     ((pWVar1->szDisplayName != (char *)0x0 && (pWVar1->overrideDisplayName == false)
                      ))))) {
                   iVar2 = iVar2 + 1;
                   LUI_SetTableString((longlong)iVar2,pWVar1->szInternalName,LUI_luaVM);
                 }
-                ppWVar8 = ppWVar8 + 1;
-                uVar10 = uVar10 - 1;
-              } while (uVar10 != 0);
+                ppWVar7 = ppWVar7 + 1;
+                uVar9 = uVar9 - 1;
+              } while (uVar9 != 0);
             }
             lua_settable(LUI_luaVM,-3);
-            uVar7 = BG_GetNumWeapons();
-            if ((uVar7 < 2) && (uVar11 != 0)) {
+            uVar6 = BG_GetNumWeapons();
+            if ((uVar6 < 2) && (uVar10 != 0)) {
               return 1;
             }
-            if (1 < uVar11) {
+            if (1 < uVar10) {
               return 1;
             }
           }
         }
-        uVar9 = uVar9 + 1;
-        if (0xe < (int)uVar9) {
+        uVar8 = uVar8 + 1;
+        if (0xe < (int)uVar8) {
           return 1;
         }
       } while( true );
@@ -6169,7 +6174,7 @@ int __cdecl LUI_LuaCall_Game_GetPlayerWeaponLoadoutAttachments_impl(lua_State *p
 
 // 142648490  LUI_LuaCall_Game_GetBrPlayerColorForIndex  (lui_mp/lui_cod_game_mp.cpp:3350)
 
-int __cdecl LUI_LuaCall_Game_GetBrPlayerColorForIndex(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetBrPlayerColorForIndex(lua_State *luaVM)
 
 {
   int iVar1;
@@ -6180,20 +6185,20 @@ int __cdecl LUI_LuaCall_Game_GetBrPlayerColorForIndex(lua_State *param_1)
   float fVar6;
   float fVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar4 = 1;
   if (iVar1 < 1) {
 LAB_1426484b9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetBrPlayerColorForIndex( squadIndex )");
+    luaL_error(luaVM,"USAGE: Game.GetBrPlayerColorForIndex( squadIndex )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1426484b9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
+      iVar1 = lui_tointeger32(luaVM,1);
       uVar2 = iVar1 - 1U;
       if (3 < iVar1 - 1U) {
         uVar2 = 0;
@@ -6202,20 +6207,20 @@ LAB_1426484b9:
       fVar5 = BRPartySlotColors[lVar3].v[0];
       fVar6 = *(float *)((longlong)BRPartySlotColors + lVar3 * 0x10 + 4);
       fVar7 = *(float *)((longlong)BRPartySlotColors + lVar3 * 0x10 + 8);
-      lua_createtable(param_1,0,0);
-      LUI_SetTableNumber("r",(double)fVar5,param_1);
-      LUI_SetTableNumber("g",(double)fVar6,param_1);
-      LUI_SetTableNumber("b",(double)fVar7,param_1);
+      lua_createtable(luaVM,0,0);
+      LUI_SetTableNumber("r",(double)fVar5,luaVM);
+      LUI_SetTableNumber("g",(double)fVar6,luaVM);
+      LUI_SetTableNumber("b",(double)fVar7,luaVM);
       goto LAB_14264858d;
     }
   }
   iVar4 = 0;
 LAB_14264858d:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6229,7 +6234,7 @@ LAB_14264858d:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetBrPlayerColorForClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetBrPlayerColorForClientNum(lua_State *luaVM)
 
 {
   int iVar1;
@@ -6243,20 +6248,20 @@ int __cdecl LUI_LuaCall_Game_GetBrPlayerColorForClientNum(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar6 = 1;
   if (iVar1 < 1) {
 LAB_142648648:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetBrPlayerColorForClientNum( clientNum )");
+    luaL_error(luaVM,"USAGE: Game.GetBrPlayerColorForClientNum( clientNum )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_142648648;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
+      iVar1 = lui_tointeger32(luaVM,1);
       LVar2 = LUI_CoD_GetCurrentValidLocalClient();
       pCVar3 = CgStatic::GetLocalClientStatics(LVar2);
       lVar4 = (**(code **)(pCVar3->_padding_ + 0xd0))(pCVar3,iVar1);
@@ -6276,20 +6281,20 @@ LAB_142648648:
       else {
         LUI_COD_GetSwatchRGBColor(LVar2,"BattleRoyale.BRZombieColor",(vec3_t *)local_28);
       }
-      lua_createtable(param_1,0,0);
-      LUI_SetTableNumber("r",(double)(float)local_28._0_4_,param_1);
-      LUI_SetTableNumber("g",(double)(float)local_28._4_4_,param_1);
-      LUI_SetTableNumber("b",(double)(float)local_28._8_4_,param_1);
+      lua_createtable(luaVM,0,0);
+      LUI_SetTableNumber("r",(double)(float)local_28._0_4_,luaVM);
+      LUI_SetTableNumber("g",(double)(float)local_28._4_4_,luaVM);
+      LUI_SetTableNumber("b",(double)(float)local_28._8_4_,luaVM);
       goto LAB_14264877c;
     }
   }
   iVar6 = 0;
 LAB_14264877c:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar6) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6302,27 +6307,27 @@ LAB_14264877c:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetBrSquadIndexForClientNum(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetBrSquadIndexForClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgStatic *pCVar3;
-  longlong lVar4;
+  LocalClientNum_t localClientNum;
+  CgStatic *pCVar2;
+  longlong lVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (0 < iVar1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
-          LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-          pCVar3 = CgStatic::GetLocalClientStatics(LVar2);
-          lVar4 = (**(code **)(pCVar3->_padding_ + 0xd0))(pCVar3,iVar1);
-          lua_pushinteger(LUI_luaVM,(ulonglong)(*(uint *)(lVar4 + 0x78) & 7));
+          iVar1 = lui_tointeger32(luaVM,1);
+          localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+          pCVar2 = CgStatic::GetLocalClientStatics(localClientNum);
+          lVar3 = (**(code **)(pCVar2->_padding_ + 0xd0))(pCVar2,iVar1);
+          lua_pushinteger(LUI_luaVM,(ulonglong)(*(uint *)(lVar3 + 0x78) & 7));
           return 1;
         }
       }
@@ -6330,7 +6335,7 @@ int __cdecl LUI_LuaCall_Game_GetBrSquadIndexForClientNum(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Game.GetBrSquadIndexForClientNum( clientNum )");
+  luaL_error(luaVM,"USAGE: Game.GetBrSquadIndexForClientNum( clientNum )");
 }
 
 
@@ -6352,74 +6357,74 @@ int __cdecl LUI_LuaCall_Game_GetBrSquadIndexForClientNum(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_IsInSameSquad(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_IsInSameSquad(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar3;
   CgStatic *this;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
+  characterInfo_t *pcVar6;
   characterInfo_t *pcVar7;
-  characterInfo_t *pcVar8;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              iVar2 = lui_tointeger32(param_1,2);
-              LVar3 = CL_Mgr_GetClientFromController(iVar1);
-              pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-              this = CgStatic::GetLocalClientStatics(LVar3);
-              lVar5 = (**(code **)(this->_padding_ + 0xd0))(this,iVar2);
-              if (lVar5 == 0) {
+              iVar1 = lui_tointeger32(luaVM,1);
+              iVar2 = lui_tointeger32(luaVM,2);
+              localClientNum = CL_Mgr_GetClientFromController(iVar1);
+              pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+              this = CgStatic::GetLocalClientStatics(localClientNum);
+              lVar4 = (**(code **)(this->_padding_ + 0xd0))(this,iVar2);
+              if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp"
                                    ,0xd70,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
               }
-              iVar1 = *(int *)((longlong)&pCVar4->_padding_ + 4);
-              lVar6 = (**(code **)(this->_padding_ + 0xd0))(this,iVar1);
-              if (lVar6 == 0) {
+              iVar1 = *(int *)((longlong)&pCVar3->_padding_ + 4);
+              lVar5 = (**(code **)(this->_padding_ + 0xd0))(this,iVar1);
+              if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp"
                                    ,0xd74,ASSERT_TYPE_ASSERT,"(localClientInfo)","%s");
               }
-              pcVar7 = CgStatic::GetCharacterInfo(this,iVar2);
-              if (pcVar7 == (characterInfo_t *)0x0) {
+              pcVar6 = CgStatic::GetCharacterInfo(this,iVar2);
+              if (pcVar6 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp"
                                    ,0xd77,ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
               }
-              pcVar8 = CgStatic::GetCharacterInfo(this,iVar1);
-              if (pcVar8 == (characterInfo_t *)0x0) {
+              pcVar7 = CgStatic::GetCharacterInfo(this,iVar1);
+              if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp"
                                    ,0xd7a,ASSERT_TYPE_ASSERT,"(localCharacterInfo)","%s");
               }
-              iVar1._0_1_ = pcVar8->team;
-              iVar1._1_1_ = pcVar8->field_0xd;
-              iVar1._2_2_ = pcVar8->_padding_;
+              iVar1._0_1_ = pcVar7->team;
+              iVar1._1_1_ = pcVar7->field_0xd;
+              iVar1._2_2_ = pcVar7->_padding_;
               if (((iVar1 == 0) ||
-                  (iVar2._0_1_ = pcVar7->team, iVar2._1_1_ = pcVar7->field_0xd,
-                  iVar2._2_2_ = pcVar7->_padding_, iVar1 != iVar2)) ||
-                 (*(int *)(lVar6 + 0xa0) != *(int *)(lVar5 + 0xa0))) {
+                  (iVar2._0_1_ = pcVar6->team, iVar2._1_1_ = pcVar6->field_0xd,
+                  iVar2._2_2_ = pcVar6->_padding_, iVar1 != iVar2)) ||
+                 (*(int *)(lVar5 + 0xa0) != *(int *)(lVar4 + 0xa0))) {
                 iVar1 = 0;
               }
               else {
                 iVar1 = 1;
               }
-              lua_pushboolean(param_1,iVar1);
+              lua_pushboolean(luaVM,iVar1);
               return 1;
             }
           }
@@ -6429,7 +6434,7 @@ int __cdecl LUI_LuaCall_Game_IsInSameSquad(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Game.IsInSameSquad( controllerIndex, clientNum )");
+  luaL_error(luaVM,"USAGE: Game.IsInSameSquad( controllerIndex, clientNum )");
 }
 
 
@@ -6441,30 +6446,30 @@ int __cdecl LUI_LuaCall_Game_IsInSameSquad(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_Game_GetPlayingMusicTrackName(lua_State *param_1)
+int __cdecl LUI_LuaCall_Game_GetPlayingMusicTrackName(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Game.GetPlayingMusicTrackName()");
+    luaL_error(luaVM,"USAGE: Game.GetPlayingMusicTrackName()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((iVar1 == 0) && (g_snd.musicCurrentPlaybackAsset != (SndMusicAsset *)0x0)) {
-    lua_pushstring(param_1,(g_snd.musicCurrentPlaybackAsset)->alias);
+    lua_pushstring(luaVM,(g_snd.musicCurrentPlaybackAsset)->alias);
     iVar1 = 1;
   }
   else {
     iVar1 = 0;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -6474,7 +6479,7 @@ int __cdecl LUI_LuaCall_Game_GetPlayingMusicTrackName(lua_State *param_1)
 
 // 14264BE20  LUI_CoD_GameMP_RegisterFunctions  (lui_mp/lui_cod_game_mp.cpp:3577)
 
-void __cdecl LUI_CoD_GameMP_RegisterFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_GameMP_RegisterFunctions(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -6485,8 +6490,8 @@ void __cdecl LUI_CoD_GameMP_RegisterFunctions(lua_State *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_cod_game_mp.cpp",0xdfb,
                        ASSERT_TYPE_ASSERT,"(!LUI_CoD_InFrontend())","%s");
   }
-  luaL_register(param_1,"Game",MP_Game_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Game",MP_Game_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

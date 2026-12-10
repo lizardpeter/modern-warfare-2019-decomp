@@ -4,7 +4,8 @@
 
 bool __cdecl
 Glass_DoesEdgeLoopContainPoint
-          (FxGlassVertex *param_1,FxGlassVertex *param_2,uint param_3,int param_4,int *param_5)
+          (FxGlassVertex *firstVert,FxGlassVertex *vertArray,uint vertCount,int startingParity,
+          int *point)
 
 {
   FxGlassVertex *pFVar1;
@@ -15,30 +16,30 @@ Glass_DoesEdgeLoopContainPoint
   ulonglong uVar6;
   
   uVar6 = 0;
-  iVar2 = param_5[1];
-  pFVar4 = param_2 + (param_3 - 1);
+  iVar2 = point[1];
+  pFVar4 = vertArray + (vertCount - 1);
   while( true ) {
     iVar5 = (int)pFVar4->y;
-    iVar3 = (int)param_1->y;
+    iVar3 = (int)firstVert->y;
     if (iVar2 < iVar5) {
       if ((iVar3 <= iVar2) &&
-         (((int)param_1->x - (int)pFVar4->x) * (iVar2 - iVar5) <
-          (*param_5 - (int)pFVar4->x) * (iVar3 - iVar5))) {
-        param_4 = param_4 + 1;
+         (((int)firstVert->x - (int)pFVar4->x) * (iVar2 - iVar5) <
+          (*point - (int)pFVar4->x) * (iVar3 - iVar5))) {
+        startingParity = startingParity + 1;
       }
     }
     else if ((iVar2 < iVar3) &&
-            ((iVar3 - iVar5) * (*param_5 - (int)pFVar4->x) <
-             ((int)param_1->x - (int)pFVar4->x) * (iVar2 - iVar5))) {
-      param_4 = param_4 + -1;
+            ((iVar3 - iVar5) * (*point - (int)pFVar4->x) <
+             ((int)firstVert->x - (int)pFVar4->x) * (iVar2 - iVar5))) {
+      startingParity = startingParity + -1;
     }
-    if ((uint)uVar6 == param_3) break;
-    pFVar1 = param_2 + uVar6;
+    if ((uint)uVar6 == vertCount) break;
+    pFVar1 = vertArray + uVar6;
     uVar6 = (ulonglong)((uint)uVar6 + 1);
-    pFVar4 = param_1;
-    param_1 = pFVar1;
+    pFVar4 = firstVert;
+    firstVert = pFVar1;
   }
-  return 0 < param_4;
+  return 0 < startingParity;
 }
 
 
@@ -48,7 +49,7 @@ Glass_DoesEdgeLoopContainPoint
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-Glass_DoesPieceContainPoint(FxGlassPieceState *param_1,FxGlassGeometryData *param_2,int *param_3)
+Glass_DoesPieceContainPoint(FxGlassPieceState *pieceState,FxGlassGeometryData *geoData,int *point)
 
 {
   FxGlassGeometryData *pFVar1;
@@ -56,55 +57,55 @@ Glass_DoesPieceContainPoint(FxGlassPieceState *param_1,FxGlassGeometryData *para
   ushort uVar3;
   bool bVar4;
   int iVar5;
-  FxGlassGeometryData *pFVar6;
-  ulonglong uVar7;
-  FxGlassGeometryData *pFVar8;
-  FxGlassGeometryData *pFVar9;
-  uint uVar10;
+  FxGlassGeometryData *firstVert;
+  ulonglong uVar6;
+  FxGlassGeometryData *vertArray;
+  FxGlassGeometryData *pFVar7;
+  uint uVar8;
+  uint uVar9;
+  ulonglong uVar10;
   uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
   undefined1 auStackY_c8 [32];
   uint auStack_88 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar2 = param_1->vertCount;
+  bVar2 = pieceState->vertCount;
   if (bVar2 != 0) {
-    uVar10 = (uint)bVar2;
-    bVar4 = Glass_DoesEdgeLoopContainPoint(&param_2->vert,&param_2[1].vert,bVar2 - 1,0,param_3);
+    uVar8 = (uint)bVar2;
+    bVar4 = Glass_DoesEdgeLoopContainPoint(&geoData->vert,&geoData[1].vert,bVar2 - 1,0,point);
     if (bVar4) {
-      if (param_1->holeDataCount != 0) {
-        uVar12 = 0;
-        pFVar9 = param_2 + bVar2;
-        pFVar1 = pFVar9 + param_1->holeDataCount;
+      if (pieceState->holeDataCount != 0) {
+        uVar10 = 0;
+        pFVar7 = geoData + bVar2;
+        pFVar1 = pFVar7 + pieceState->holeDataCount;
         do {
-          bVar2 = (pFVar9->hole).touchVert;
-          uVar11 = (uint)uVar12;
-          uVar7 = uVar12;
-          uVar13 = uVar11;
+          bVar2 = (pFVar7->hole).touchVert;
+          uVar9 = (uint)uVar10;
+          uVar6 = uVar10;
+          uVar11 = uVar9;
           if (bVar2 == 0xff) {
-            pFVar8 = pFVar9 + 2;
-            uVar13 = (pFVar9->hole).uniqueVertCount - 1;
-            pFVar6 = pFVar9 + 1;
+            vertArray = pFVar7 + 2;
+            uVar11 = (pFVar7->hole).uniqueVertCount - 1;
+            firstVert = pFVar7 + 1;
           }
           else {
             do {
               iVar5 = 0;
-              if (uVar13 == 0) break;
-              iVar5 = (int)uVar7;
-              uVar13 = iVar5 - 1;
-              uVar7 = (ulonglong)uVar13;
-            } while ((uint)bVar2 < auStack_88[uVar7]);
-            uVar13 = (uint)(pFVar9->hole).uniqueVertCount;
-            pFVar8 = pFVar9 + 1;
-            pFVar6 = param_2 + ((uint)bVar2 + iVar5);
+              if (uVar11 == 0) break;
+              iVar5 = (int)uVar6;
+              uVar11 = iVar5 - 1;
+              uVar6 = (ulonglong)uVar11;
+            } while ((uint)bVar2 < auStack_88[uVar6]);
+            uVar11 = (uint)(pFVar7->hole).uniqueVertCount;
+            vertArray = pFVar7 + 1;
+            firstVert = geoData + ((uint)bVar2 + iVar5);
           }
-          bVar4 = Glass_DoesEdgeLoopContainPoint(&pFVar6->vert,&pFVar8->vert,uVar13,1,param_3);
+          bVar4 = Glass_DoesEdgeLoopContainPoint(&firstVert->vert,&vertArray->vert,uVar11,1,point);
           if (!bVar4) {
             return false;
           }
-          if (0xe < uVar11) {
+          if (0xe < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_trace.cpp"
                                ,0x80,ASSERT_TYPE_ASSERT,
@@ -113,12 +114,12 @@ Glass_DoesPieceContainPoint(FxGlassPieceState *param_1,FxGlassGeometryData *para
                                "holeCount doesn\'t index ARRAY_COUNT( firstHoleVert )\n\t%i not in [0, %i)"
                               );
           }
-          uVar3 = (pFVar9->hole).uniqueVertCount;
-          auStack_88[uVar12] = uVar10;
-          uVar12 = (ulonglong)(uVar11 + 1);
-          uVar10 = uVar10 + uVar3;
-          pFVar9 = pFVar9 + (ulonglong)uVar3 + 1;
-        } while (pFVar9 != pFVar1);
+          uVar3 = (pFVar7->hole).uniqueVertCount;
+          auStack_88[uVar10] = uVar8;
+          uVar10 = (ulonglong)(uVar9 + 1);
+          uVar8 = uVar8 + uVar3;
+          pFVar7 = pFVar7 + (ulonglong)uVar3 + 1;
+        } while (pFVar7 != pFVar1);
       }
       return true;
     }
@@ -129,10 +130,10 @@ Glass_DoesPieceContainPoint(FxGlassPieceState *param_1,FxGlassGeometryData *para
 
 // 142002980  Glass_CompareTraceHits  (effectscore/fx_glass_trace.cpp:140)
 
-bool __cdecl Glass_CompareTraceHits(FxGlassTraceHit *param_1,FxGlassTraceHit *param_2)
+bool __cdecl Glass_CompareTraceHits(FxGlassTraceHit *hit0,FxGlassTraceHit *hit1)
 
 {
-  return param_1->dist < param_2->dist;
+  return hit0->dist < hit1->dist;
 }
 
 
@@ -141,38 +142,38 @@ bool __cdecl Glass_CompareTraceHits(FxGlassTraceHit *param_1,FxGlassTraceHit *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Glass_TraceAgainstPiece(FxGlassSystem *param_1,FxGlassTrace *param_2,uint param_3)
+void __cdecl Glass_TraceAgainstPiece(FxGlassSystem *glassSys,FxGlassTrace *trace,uint pieceIndex)
 
 {
+  FxGlassGeometryData *firstVert;
   FxGlassGeometryData *pFVar1;
-  FxGlassGeometryData *pFVar2;
-  float fVar3;
-  byte bVar4;
-  ushort uVar5;
-  uint uVar6;
-  FxGlassPiecePlace *pFVar7;
-  FxGlassPieceState *pFVar8;
+  float fVar2;
+  byte bVar3;
+  ushort uVar4;
+  uint uVar5;
+  FxGlassPiecePlace *pFVar6;
+  FxGlassPieceState *pFVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  bool bVar13;
-  short sVar14;
-  int iVar15;
-  FxGlassGeometryData *pFVar16;
-  ulonglong uVar17;
-  FxGlassGeometryData *pFVar18;
-  longlong lVar19;
-  FxGlassGeometryData *pFVar20;
+  undefined1 auVar11 [16];
+  bool bVar12;
+  short sVar13;
+  int iVar14;
+  FxGlassGeometryData *firstVert_00;
+  ulonglong uVar15;
+  FxGlassGeometryData *vertArray;
+  longlong lVar16;
+  FxGlassGeometryData *pFVar17;
+  uint uVar18;
+  ulonglong uVar19;
+  uint uVar20;
   uint uVar21;
-  ulonglong uVar22;
-  uint uVar23;
-  uint uVar24;
+  float fVar22;
+  float fVar23;
+  float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
   undefined1 auStackY_178 [32];
   int local_128;
   int local_124;
@@ -181,123 +182,119 @@ void __cdecl Glass_TraceAgainstPiece(FxGlassSystem *param_1,FxGlassTrace *param_
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  pFVar7 = param_1->piecePlaces;
-  uVar6 = param_2->hitCount;
-  uVar17 = (ulonglong)param_3;
-  lVar19 = uVar17 * 0x20;
-  fVar28 = *(float *)(lVar19 + 0x10 + (longlong)pFVar7) - (param_2->start).v[0];
-  fVar26 = *(float *)(lVar19 + 0x14 + (longlong)pFVar7) - (param_2->start).v[1];
-  fVar27 = *(float *)(lVar19 + 0x18 + (longlong)pFVar7) - (param_2->start).v[2];
-  fVar29 = 0.0;
-  local_120 = param_3;
-  fVar25 = I_fclamp(fVar26 * (param_2->dir).v[1] + fVar28 * (param_2->dir).v[0] +
-                    fVar27 * (param_2->dir).v[2],0.0,param_2->len);
-  fVar25 = -fVar25;
-  fVar3 = *(float *)(lVar19 + 0x1c + (longlong)pFVar7);
-  fVar28 = fVar25 * (param_2->dir).v[0] + fVar28;
-  fVar26 = fVar25 * (param_2->dir).v[1] + fVar26;
-  fVar27 = fVar25 * (param_2->dir).v[2] + fVar27;
-  if (fVar26 * fVar26 + fVar28 * fVar28 + fVar27 * fVar27 <= fVar3 * fVar3) {
-    fVar3 = *(float *)(lVar19 + 4 + (longlong)pFVar7);
-    fVar28 = *(float *)(lVar19 + 8 + (longlong)pFVar7);
-    fVar26 = *(float *)(lVar19 + 0xc + (longlong)pFVar7);
-    if (0.002 <= ABS((*(float *)(pFVar7 + uVar17) * *(float *)(pFVar7 + uVar17) + fVar3 * fVar3 +
-                      fVar28 * fVar28 + fVar26 * fVar26) - 1.0)) {
+  pFVar6 = glassSys->piecePlaces;
+  uVar5 = trace->hitCount;
+  uVar15 = (ulonglong)pieceIndex;
+  lVar16 = uVar15 * 0x20;
+  fVar25 = *(float *)(lVar16 + 0x10 + (longlong)pFVar6) - (trace->start).v[0];
+  fVar23 = *(float *)(lVar16 + 0x14 + (longlong)pFVar6) - (trace->start).v[1];
+  fVar24 = *(float *)(lVar16 + 0x18 + (longlong)pFVar6) - (trace->start).v[2];
+  fVar26 = 0.0;
+  local_120 = pieceIndex;
+  fVar22 = I_fclamp(fVar23 * (trace->dir).v[1] + fVar25 * (trace->dir).v[0] +
+                    fVar24 * (trace->dir).v[2],0.0,trace->len);
+  fVar22 = -fVar22;
+  fVar2 = *(float *)(lVar16 + 0x1c + (longlong)pFVar6);
+  fVar25 = fVar22 * (trace->dir).v[0] + fVar25;
+  fVar23 = fVar22 * (trace->dir).v[1] + fVar23;
+  fVar24 = fVar22 * (trace->dir).v[2] + fVar24;
+  if (fVar23 * fVar23 + fVar25 * fVar25 + fVar24 * fVar24 <= fVar2 * fVar2) {
+    fVar2 = *(float *)(lVar16 + 4 + (longlong)pFVar6);
+    fVar25 = *(float *)(lVar16 + 8 + (longlong)pFVar6);
+    fVar23 = *(float *)(lVar16 + 0xc + (longlong)pFVar6);
+    if (0.002 <= ABS((*(float *)(pFVar6 + uVar15) * *(float *)(pFVar6 + uVar15) + fVar2 * fVar2 +
+                      fVar25 * fVar25 + fVar23 * fVar23) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x302,
                          ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )",
                          "(%g, %g, %g, %g) len: %g");
     }
-    fVar3 = *(float *)(lVar19 + 4 + (longlong)pFVar7);
-    fVar28 = *(float *)(lVar19 + 8 + (longlong)pFVar7);
-    fVar26 = *(float *)(lVar19 + 0xc + (longlong)pFVar7);
-    fVar25 = *(float *)(pFVar7 + uVar17) * 2.0;
-    fVar27 = *(float *)(pFVar7 + uVar17);
-    fVar9 = fVar3 * 2.0;
-    fVar10 = fVar28 * 2.0 * fVar26;
-    fVar11 = fVar28 * 2.0 * fVar28;
-    *(float *)&param_2->hits[uVar6].axis = 1.0 - (fVar11 + fVar3 * fVar9);
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 4) = fVar10 + fVar3 * fVar25;
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 8) = fVar28 * fVar25 - fVar26 * fVar9;
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 0xc) = fVar3 * fVar25 - fVar10;
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 0x10) = 1.0 - (fVar11 + fVar25 * fVar27);
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 0x14) = fVar28 * fVar9 + fVar26 * fVar25;
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 0x18) = fVar26 * fVar9 + fVar28 * fVar25;
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 0x1c) = fVar28 * fVar9 - fVar26 * fVar25;
-    fVar27 = 1.0 - (fVar3 * fVar9 + fVar25 * fVar27);
-    *(float *)((longlong)&param_2->hits[uVar6].axis + 0x20) = fVar27;
-    fVar3 = *(float *)((longlong)&param_2->hits[uVar6].axis + 0x1c);
-    fVar28 = *(float *)((longlong)&param_2->hits[uVar6].axis + 0x18);
-    fVar26 = fVar3 * (param_2->dir).v[1] + fVar28 * (param_2->dir).v[0] +
-             fVar27 * (param_2->dir).v[2];
-    if (0.001 <= ABS(fVar26)) {
-      fVar25 = *(float *)(lVar19 + 0x10 + (longlong)pFVar7) - (param_2->start).v[0];
-      fVar10 = *(float *)(lVar19 + 0x14 + (longlong)pFVar7) - (param_2->start).v[1];
-      fVar9 = *(float *)(lVar19 + 0x18 + (longlong)pFVar7) - (param_2->start).v[2];
-      fVar26 = (fVar3 * fVar10 + fVar28 * fVar25 + fVar27 * fVar9) / fVar26;
-      param_2->hits[uVar6].dist = fVar26;
-      if ((fVar29 < fVar26) && (fVar26 < param_2->len)) {
-        pFVar8 = param_1->pieceStates;
-        fVar25 = fVar26 * (param_2->dir).v[0] - fVar25;
-        fVar9 = fVar26 * (param_2->dir).v[2] - fVar9;
-        fVar10 = fVar26 * (param_2->dir).v[1] - fVar10;
-        auVar12 = vroundss_avx(ZEXT816(0),
-                               ZEXT416((uint)((fVar10 * *(float *)((longlong)
-                                                                   &param_2->hits[uVar6].axis + 4) +
-                                               fVar25 * *(float *)&param_2->hits[uVar6].axis +
-                                              fVar9 * *(float *)((longlong)
-                                                                 &param_2->hits[uVar6].axis + 8)) *
-                                              32.0 + 0.5)),1);
-        local_128 = (int)auVar12._0_4_;
-        auVar12 = vroundss_avx(ZEXT816(0),
-                               ZEXT416((uint)((fVar10 * *(float *)((longlong)
-                                                                   &param_2->hits[uVar6].axis + 0x10
-                                                                  ) +
-                                               fVar25 * *(float *)((longlong)
-                                                                   &param_2->hits[uVar6].axis + 0xc)
-                                              + fVar9 * *(float *)((longlong)
-                                                                   &param_2->hits[uVar6].axis + 0x14
-                                                                  )) * 32.0 + 0.5)),1);
-        local_124 = (int)auVar12._0_4_;
-        bVar4 = pFVar8[uVar17].vertCount;
-        pFVar1 = param_1->geoData + pFVar8[uVar17].geoDataStart;
-        if (bVar4 != 0) {
-          uVar24 = (uint)bVar4;
-          bVar13 = Glass_DoesEdgeLoopContainPoint
-                             (&pFVar1->vert,&pFVar1[1].vert,bVar4 - 1,0,&local_128);
-          if (bVar13) {
-            if (pFVar8[uVar17].holeDataCount != 0) {
-              uVar22 = 0;
-              pFVar20 = pFVar1 + bVar4;
-              pFVar2 = pFVar20 + pFVar8[uVar17].holeDataCount;
+    fVar2 = *(float *)(lVar16 + 4 + (longlong)pFVar6);
+    fVar25 = *(float *)(lVar16 + 8 + (longlong)pFVar6);
+    fVar23 = *(float *)(lVar16 + 0xc + (longlong)pFVar6);
+    fVar22 = *(float *)(pFVar6 + uVar15) * 2.0;
+    fVar24 = *(float *)(pFVar6 + uVar15);
+    fVar8 = fVar2 * 2.0;
+    fVar9 = fVar25 * 2.0 * fVar23;
+    fVar10 = fVar25 * 2.0 * fVar25;
+    *(float *)&trace->hits[uVar5].axis = 1.0 - (fVar10 + fVar2 * fVar8);
+    *(float *)((longlong)&trace->hits[uVar5].axis + 4) = fVar9 + fVar2 * fVar22;
+    *(float *)((longlong)&trace->hits[uVar5].axis + 8) = fVar25 * fVar22 - fVar23 * fVar8;
+    *(float *)((longlong)&trace->hits[uVar5].axis + 0xc) = fVar2 * fVar22 - fVar9;
+    *(float *)((longlong)&trace->hits[uVar5].axis + 0x10) = 1.0 - (fVar10 + fVar22 * fVar24);
+    *(float *)((longlong)&trace->hits[uVar5].axis + 0x14) = fVar25 * fVar8 + fVar23 * fVar22;
+    *(float *)((longlong)&trace->hits[uVar5].axis + 0x18) = fVar23 * fVar8 + fVar25 * fVar22;
+    *(float *)((longlong)&trace->hits[uVar5].axis + 0x1c) = fVar25 * fVar8 - fVar23 * fVar22;
+    fVar24 = 1.0 - (fVar2 * fVar8 + fVar22 * fVar24);
+    *(float *)((longlong)&trace->hits[uVar5].axis + 0x20) = fVar24;
+    fVar2 = *(float *)((longlong)&trace->hits[uVar5].axis + 0x1c);
+    fVar25 = *(float *)((longlong)&trace->hits[uVar5].axis + 0x18);
+    fVar23 = fVar2 * (trace->dir).v[1] + fVar25 * (trace->dir).v[0] + fVar24 * (trace->dir).v[2];
+    if (0.001 <= ABS(fVar23)) {
+      fVar22 = *(float *)(lVar16 + 0x10 + (longlong)pFVar6) - (trace->start).v[0];
+      fVar9 = *(float *)(lVar16 + 0x14 + (longlong)pFVar6) - (trace->start).v[1];
+      fVar8 = *(float *)(lVar16 + 0x18 + (longlong)pFVar6) - (trace->start).v[2];
+      fVar23 = (fVar2 * fVar9 + fVar25 * fVar22 + fVar24 * fVar8) / fVar23;
+      trace->hits[uVar5].dist = fVar23;
+      if ((fVar26 < fVar23) && (fVar23 < trace->len)) {
+        pFVar7 = glassSys->pieceStates;
+        fVar22 = fVar23 * (trace->dir).v[0] - fVar22;
+        fVar8 = fVar23 * (trace->dir).v[2] - fVar8;
+        fVar9 = fVar23 * (trace->dir).v[1] - fVar9;
+        auVar11 = vroundss_avx(ZEXT816(0),
+                               ZEXT416((uint)((fVar9 * *(float *)((longlong)&trace->hits[uVar5].axis
+                                                                 + 4) +
+                                               fVar22 * *(float *)&trace->hits[uVar5].axis +
+                                              fVar8 * *(float *)((longlong)&trace->hits[uVar5].axis
+                                                                + 8)) * 32.0 + 0.5)),1);
+        local_128 = (int)auVar11._0_4_;
+        auVar11 = vroundss_avx(ZEXT816(0),
+                               ZEXT416((uint)((fVar9 * *(float *)((longlong)&trace->hits[uVar5].axis
+                                                                 + 0x10) +
+                                               fVar22 * *(float *)((longlong)
+                                                                   &trace->hits[uVar5].axis + 0xc) +
+                                              fVar8 * *(float *)((longlong)&trace->hits[uVar5].axis
+                                                                + 0x14)) * 32.0 + 0.5)),1);
+        local_124 = (int)auVar11._0_4_;
+        bVar3 = pFVar7[uVar15].vertCount;
+        firstVert = glassSys->geoData + pFVar7[uVar15].geoDataStart;
+        if (bVar3 != 0) {
+          uVar21 = (uint)bVar3;
+          bVar12 = Glass_DoesEdgeLoopContainPoint
+                             (&firstVert->vert,&firstVert[1].vert,bVar3 - 1,0,&local_128);
+          if (bVar12) {
+            if (pFVar7[uVar15].holeDataCount != 0) {
+              uVar19 = 0;
+              pFVar17 = firstVert + bVar3;
+              pFVar1 = pFVar17 + pFVar7[uVar15].holeDataCount;
               do {
-                bVar4 = (byte)*(short *)&(pFVar20->hole).touchVert;
-                uVar21 = (uint)uVar22;
-                uVar17 = uVar22;
-                uVar23 = uVar21;
-                if (bVar4 == 0xff) {
-                  pFVar18 = pFVar20 + 2;
-                  uVar23 = (pFVar20->hole).uniqueVertCount - 1;
-                  pFVar16 = pFVar20 + 1;
+                bVar3 = (byte)*(short *)&(pFVar17->hole).touchVert;
+                uVar18 = (uint)uVar19;
+                uVar15 = uVar19;
+                uVar20 = uVar18;
+                if (bVar3 == 0xff) {
+                  vertArray = pFVar17 + 2;
+                  uVar20 = (pFVar17->hole).uniqueVertCount - 1;
+                  firstVert_00 = pFVar17 + 1;
                 }
                 else {
                   do {
-                    iVar15 = 0;
-                    if (uVar23 == 0) break;
-                    iVar15 = (int)uVar17;
-                    uVar23 = iVar15 - 1;
-                    uVar17 = (ulonglong)uVar23;
-                  } while ((uint)bVar4 < auStack_118[uVar17]);
-                  uVar23 = (uint)(pFVar20->hole).uniqueVertCount;
-                  pFVar18 = pFVar20 + 1;
-                  pFVar16 = pFVar1 + ((uint)bVar4 + iVar15);
+                    iVar14 = 0;
+                    if (uVar20 == 0) break;
+                    iVar14 = (int)uVar15;
+                    uVar20 = iVar14 - 1;
+                    uVar15 = (ulonglong)uVar20;
+                  } while ((uint)bVar3 < auStack_118[uVar15]);
+                  uVar20 = (uint)(pFVar17->hole).uniqueVertCount;
+                  vertArray = pFVar17 + 1;
+                  firstVert_00 = firstVert + ((uint)bVar3 + iVar14);
                 }
-                bVar13 = Glass_DoesEdgeLoopContainPoint
-                                   (&pFVar16->vert,&pFVar18->vert,uVar23,1,&local_128);
-                if (!bVar13) {
+                bVar12 = Glass_DoesEdgeLoopContainPoint
+                                   (&firstVert_00->vert,&vertArray->vert,uVar20,1,&local_128);
+                if (!bVar12) {
                   return;
                 }
-                if (0xe < uVar21) {
+                if (0xe < uVar18) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_trace.cpp"
                                      ,0x80,ASSERT_TYPE_ASSERT,
@@ -306,25 +303,25 @@ void __cdecl Glass_TraceAgainstPiece(FxGlassSystem *param_1,FxGlassTrace *param_
                                      "holeCount doesn\'t index ARRAY_COUNT( firstHoleVert )\n\t%i not in [0, %i)"
                                     );
                 }
-                uVar5 = (pFVar20->hole).uniqueVertCount;
-                auStack_118[uVar22] = uVar24;
-                uVar22 = (ulonglong)(uVar21 + 1);
-                uVar24 = uVar24 + uVar5;
-                pFVar20 = pFVar20 + (ulonglong)uVar5 + 1;
-              } while (pFVar20 != pFVar2);
+                uVar4 = (pFVar17->hole).uniqueVertCount;
+                auStack_118[uVar19] = uVar21;
+                uVar19 = (ulonglong)(uVar18 + 1);
+                uVar21 = uVar21 + uVar4;
+                pFVar17 = pFVar17 + (ulonglong)uVar4 + 1;
+              } while (pFVar17 != pFVar1);
             }
-            sVar14 = truncate_cast<short,int>(local_128);
-            param_2->hits[uVar6].breakOrg.x = sVar14;
-            sVar14 = truncate_cast<short,int>(local_124);
-            param_2->hits[uVar6].breakOrg.y = sVar14;
-            param_2->hits[uVar6].pieceIndex = local_120;
-            if (param_2->hitCount == 4) {
+            sVar13 = truncate_cast<short,int>(local_128);
+            trace->hits[uVar5].breakOrg.x = sVar13;
+            sVar13 = truncate_cast<short,int>(local_124);
+            trace->hits[uVar5].breakOrg.y = sVar13;
+            trace->hits[uVar5].pieceIndex = local_120;
+            if (trace->hitCount == 4) {
               std::
               _Sort_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-                        (param_2->hits,(FxGlassTraceHit *)(param_2 + 1),5,Glass_CompareTraceHits);
+                        (trace->hits,(FxGlassTraceHit *)(trace + 1),5,Glass_CompareTraceHits);
             }
             else {
-              param_2->hitCount = param_2->hitCount + 1;
+              trace->hitCount = trace->hitCount + 1;
             }
           }
         }
@@ -343,7 +340,7 @@ void __cdecl Glass_TraceAgainstPiece(FxGlassSystem *param_1,FxGlassTrace *param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Glass_TraceLine(FxGlassSystem *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl Glass_TraceLine(FxGlassSystem *glassSys,vec3_t *start,vec3_t *end,vec3_t *playerOrigin)
 
 {
   undefined1 auVar1 [16];
@@ -385,19 +382,19 @@ void __cdecl Glass_TraceLine(FxGlassSystem *param_1,vec3_t *param_2,vec3_t *para
                        "(!Sys_IsWorkerCmdWaiting( WRKCMD_DPVS_CELL_GLASS, nullptr ))","%s");
   }
   if ((glass_break->current).enabled != false) {
-    local_178.v[0] = param_2->v[0];
-    local_178.v[1] = param_2->v[1];
-    local_178.v[2] = param_2->v[2];
-    uVar9 = param_1->pieceWordCount;
-    fVar2 = param_3->v[0] - local_178.v[0];
+    local_178.v[0] = start->v[0];
+    local_178.v[1] = start->v[1];
+    local_178.v[2] = start->v[2];
+    uVar9 = glassSys->pieceWordCount;
+    fVar2 = end->v[0] - local_178.v[0];
     uVar10 = 0;
     local_48 = unaff_XMM6_Qa;
     uStack_40 = unaff_XMM6_Qb;
     local_58 = unaff_XMM7_Qa;
     uStack_50 = unaff_XMM7_Qb;
     local_15c = 0;
-    fVar3 = param_3->v[2] - local_178.v[2];
-    fVar4 = param_3->v[1] - local_178.v[1];
+    fVar3 = end->v[2] - local_178.v[2];
+    fVar4 = end->v[1] - local_178.v[1];
     local_160 = SQRT(fVar4 * fVar4 + fVar2 * fVar2 + fVar3 * fVar3);
     auVar1 = vcmpss_avx(ZEXT416((uint)local_160),ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(ZEXT416((uint)local_160),SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -409,7 +406,7 @@ void __cdecl Glass_TraceLine(FxGlassSystem *param_1,vec3_t *param_2,vec3_t *para
     uVar11 = uVar10;
     if (uVar9 != 0) {
       do {
-        uVar7 = *(uint *)(uVar8 + (longlong)param_1->isInUse);
+        uVar7 = *(uint *)(uVar8 + (longlong)glassSys->isInUse);
         if (uVar7 != 0) {
           do {
             uVar6 = LZCOUNT(uVar7);
@@ -421,7 +418,7 @@ void __cdecl Glass_TraceLine(FxGlassSystem *param_1,vec3_t *param_2,vec3_t *para
             }
             uVar7 = uVar7 & ~(0x80000000U >> ((byte)uVar6 & 0x1f));
             Glass_TraceAgainstPiece
-                      (param_1,(FxGlassTrace *)&local_178._s_1,(int)uVar11 << 5 | uVar6);
+                      (glassSys,(FxGlassTrace *)&local_178._s_1,(int)uVar11 << 5 | uVar6);
           } while (uVar7 != 0);
         }
         uVar7 = (int)uVar11 + 1;
@@ -432,20 +429,20 @@ void __cdecl Glass_TraceLine(FxGlassSystem *param_1,vec3_t *param_2,vec3_t *para
     }
     if ((int)uVar8 != 0) {
       do {
-        if ((param_1->pieceStates[(&uStack_154)[uVar10 * 0xc]].flags & 2) != 0) {
+        if ((glassSys->pieceStates[(&uStack_154)[uVar10 * 0xc]].flags & 2) != 0) {
           fVar2 = afStack_150[uVar10 * 0xc];
-          local_190[0]._0_4_ = fVar2 * local_16c.v[0] + param_2->v[0];
-          local_190[0]._4_4_ = fVar2 * local_16c.v[1] + param_2->v[1];
-          local_190[0]._8_4_ = fVar2 * local_16c.v[2] + param_2->v[2];
-          Glass_DestroySimplePiece(param_1,(&uStack_154)[uVar10 * 0xc],local_190,&local_16c,param_4)
-          ;
+          local_190[0]._0_4_ = fVar2 * local_16c.v[0] + start->v[0];
+          local_190[0]._4_4_ = fVar2 * local_16c.v[1] + start->v[1];
+          local_190[0]._8_4_ = fVar2 * local_16c.v[2] + start->v[2];
+          Glass_DestroySimplePiece
+                    (glassSys,(&uStack_154)[uVar10 * 0xc],local_190,&local_16c,playerOrigin);
           uVar8 = (ulonglong)local_15c;
         }
         uVar9 = (int)uVar10 + 1;
         uVar10 = (ulonglong)uVar9;
       } while (uVar9 < (uint)uVar8);
     }
-    Glass_CompactData(param_1);
+    Glass_CompactData(glassSys);
   }
   return;
 }
@@ -456,8 +453,8 @@ void __cdecl Glass_TraceLine(FxGlassSystem *param_1,vec3_t *param_2,vec3_t *para
 void __cdecl
 std::
 _Pop_heap_hole_by_index<FxGlassTraceHit_*,FxGlassTraceHit,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-          (FxGlassTraceHit *param_1,long64 param_2,long64 param_3,FxGlassTraceHit *param_4,
-          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *param_5)
+          (FxGlassTraceHit *_First,long64 _Hole,long64 _Bottom,FxGlassTraceHit *_Val,
+          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *_Pred)
 
 {
   FxGlassTraceHit *pFVar1;
@@ -473,85 +470,85 @@ _Pop_heap_hole_by_index<FxGlassTraceHit_*,FxGlassTraceHit,bool_(__cdecl*)(FxGlas
   longlong lVar11;
   FxGlassTraceHit *pFVar12;
   
-  lVar11 = param_3 + -1 >> 1;
-  lVar7 = param_2;
+  lVar11 = _Bottom + -1 >> 1;
+  lVar7 = _Hole;
   while (lVar7 < lVar11) {
     lVar10 = lVar7 * 2 + 2;
-    bVar9 = (*param_5)(param_1 + lVar10,param_1 + lVar10 + -1);
+    bVar9 = (*_Pred)(_First + lVar10,_First + lVar10 + -1);
     if (bVar9) {
       lVar10 = lVar7 * 2 + 1;
     }
-    pFVar12 = param_1 + lVar10;
+    pFVar12 = _First + lVar10;
     uVar8 = pFVar12->pieceIndex;
     uVar4 = *(undefined8 *)&pFVar12->dist;
     uVar5 = *(undefined8 *)((longlong)&pFVar12->axis + 4);
     uVar6 = *(undefined8 *)((longlong)&pFVar12->axis + 0xc);
-    pFVar1 = param_1 + lVar7;
+    pFVar1 = _First + lVar7;
     pFVar1->breakOrg = pFVar12->breakOrg;
     pFVar1->pieceIndex = uVar8;
     *(undefined8 *)&pFVar1->dist = uVar4;
     *(undefined8 *)((longlong)&pFVar1->axis + 4) = uVar5;
     *(undefined8 *)((longlong)&pFVar1->axis + 0xc) = uVar6;
-    puVar2 = (undefined8 *)((longlong)&param_1[lVar10].axis + 0x14);
+    puVar2 = (undefined8 *)((longlong)&_First[lVar10].axis + 0x14);
     uVar4 = puVar2[1];
-    puVar3 = (undefined8 *)((longlong)&param_1[lVar7].axis + 0x14);
+    puVar3 = (undefined8 *)((longlong)&_First[lVar7].axis + 0x14);
     *puVar3 = *puVar2;
     puVar3[1] = uVar4;
     lVar7 = lVar10;
   }
-  if ((lVar7 == lVar11) && ((param_3 & 1U) == 0)) {
-    pFVar1 = param_1 + param_3 + -1;
+  if ((lVar7 == lVar11) && ((_Bottom & 1U) == 0)) {
+    pFVar1 = _First + _Bottom + -1;
     uVar8 = pFVar1->pieceIndex;
     uVar4 = *(undefined8 *)&pFVar1->dist;
     uVar5 = *(undefined8 *)((longlong)&pFVar1->axis + 4);
     uVar6 = *(undefined8 *)((longlong)&pFVar1->axis + 0xc);
-    pFVar12 = param_1 + lVar7;
+    pFVar12 = _First + lVar7;
     pFVar12->breakOrg = pFVar1->breakOrg;
     pFVar12->pieceIndex = uVar8;
     *(undefined8 *)&pFVar12->dist = uVar4;
     *(undefined8 *)((longlong)&pFVar12->axis + 4) = uVar5;
     *(undefined8 *)((longlong)&pFVar12->axis + 0xc) = uVar6;
-    puVar2 = (undefined8 *)((longlong)&param_1[param_3 + -1].axis + 0x14);
+    puVar2 = (undefined8 *)((longlong)&_First[_Bottom + -1].axis + 0x14);
     uVar4 = puVar2[1];
-    puVar3 = (undefined8 *)((longlong)&param_1[lVar7].axis + 0x14);
+    puVar3 = (undefined8 *)((longlong)&_First[lVar7].axis + 0x14);
     *puVar3 = *puVar2;
     puVar3[1] = uVar4;
-    lVar7 = param_3 + -1;
+    lVar7 = _Bottom + -1;
   }
-  while (param_2 < lVar7) {
+  while (_Hole < lVar7) {
     lVar11 = lVar7 + -1 >> 1;
-    pFVar12 = param_1 + lVar11;
-    bVar9 = (*param_5)(pFVar12,param_4);
+    pFVar12 = _First + lVar11;
+    bVar9 = (*_Pred)(pFVar12,_Val);
     if (!bVar9) break;
     uVar8 = pFVar12->pieceIndex;
     uVar4 = *(undefined8 *)&pFVar12->dist;
     uVar5 = *(undefined8 *)((longlong)&pFVar12->axis + 4);
     uVar6 = *(undefined8 *)((longlong)&pFVar12->axis + 0xc);
-    pFVar1 = param_1 + lVar7;
+    pFVar1 = _First + lVar7;
     pFVar1->breakOrg = pFVar12->breakOrg;
     pFVar1->pieceIndex = uVar8;
     *(undefined8 *)&pFVar1->dist = uVar4;
     *(undefined8 *)((longlong)&pFVar1->axis + 4) = uVar5;
     *(undefined8 *)((longlong)&pFVar1->axis + 0xc) = uVar6;
     uVar4 = *(undefined8 *)((longlong)&pFVar12->axis + 0x1c);
-    puVar2 = (undefined8 *)((longlong)&param_1[lVar7].axis + 0x14);
+    puVar2 = (undefined8 *)((longlong)&_First[lVar7].axis + 0x14);
     *puVar2 = *(undefined8 *)((longlong)&pFVar12->axis + 0x14);
     puVar2[1] = uVar4;
     lVar7 = lVar11;
   }
-  uVar8 = param_4->pieceIndex;
-  uVar4 = *(undefined8 *)&param_4->dist;
-  uVar5 = *(undefined8 *)((longlong)&param_4->axis + 4);
-  uVar6 = *(undefined8 *)((longlong)&param_4->axis + 0xc);
-  pFVar12 = param_1 + lVar7;
-  pFVar12->breakOrg = param_4->breakOrg;
+  uVar8 = _Val->pieceIndex;
+  uVar4 = *(undefined8 *)&_Val->dist;
+  uVar5 = *(undefined8 *)((longlong)&_Val->axis + 4);
+  uVar6 = *(undefined8 *)((longlong)&_Val->axis + 0xc);
+  pFVar12 = _First + lVar7;
+  pFVar12->breakOrg = _Val->breakOrg;
   pFVar12->pieceIndex = uVar8;
   *(undefined8 *)&pFVar12->dist = uVar4;
   *(undefined8 *)((longlong)&pFVar12->axis + 4) = uVar5;
   *(undefined8 *)((longlong)&pFVar12->axis + 0xc) = uVar6;
-  uVar4 = *(undefined8 *)((longlong)&param_4->axis + 0x1c);
-  puVar2 = (undefined8 *)((longlong)&param_1[lVar7].axis + 0x14);
-  *puVar2 = *(undefined8 *)((longlong)&param_4->axis + 0x14);
+  uVar4 = *(undefined8 *)((longlong)&_Val->axis + 0x1c);
+  puVar2 = (undefined8 *)((longlong)&_First[lVar7].axis + 0x14);
+  *puVar2 = *(undefined8 *)((longlong)&_Val->axis + 0x14);
   puVar2[1] = uVar4;
   return;
 }
@@ -565,8 +562,8 @@ _Pop_heap_hole_by_index<FxGlassTraceHit_*,FxGlassTraceHit,bool_(__cdecl*)(FxGlas
 void __cdecl
 std::
 _Make_heap_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-          (FxGlassTraceHit *param_1,FxGlassTraceHit *param_2,
-          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *param_3)
+          (FxGlassTraceHit *_First,FxGlassTraceHit *_Last,
+          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *_Pred)
 
 {
   FxGlassTraceHit *pFVar1;
@@ -590,14 +587,13 @@ _Make_heap_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,F
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  lVar11 = ((longlong)param_2 - (longlong)param_1) / 6 +
-           ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+  lVar11 = ((longlong)_Last - (longlong)_First) / 6 + ((longlong)_Last - (longlong)_First >> 0x3f);
   local_88 = (lVar11 >> 3) - (lVar11 >> 0x3f);
   lVar11 = (longlong)local_88 >> 1;
   if (0 < lVar11) {
     lVar12 = local_88 - 1;
     lVar14 = lVar12 >> 1;
-    pFVar13 = param_1 + lVar11;
+    pFVar13 = _First + lVar11;
     local_80 = lVar12;
     do {
       lVar11 = lVar11 + -1;
@@ -612,77 +608,77 @@ _Make_heap_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,F
       lVar8 = lVar11;
       while (lVar8 < lVar14) {
         lVar12 = lVar8 * 2 + 2;
-        bVar10 = (*param_3)(param_1 + lVar12,param_1 + lVar12 + -1);
+        bVar10 = (*_Pred)(_First + lVar12,_First + lVar12 + -1);
         if (bVar10) {
           lVar12 = lVar8 * 2 + 1;
         }
-        pFVar13 = param_1 + lVar12;
+        pFVar13 = _First + lVar12;
         uVar9 = pFVar13->pieceIndex;
         uVar5 = *(undefined8 *)&pFVar13->dist;
         uVar6 = *(undefined8 *)((longlong)&pFVar13->axis + 4);
         uVar7 = *(undefined8 *)((longlong)&pFVar13->axis + 0xc);
-        pFVar2 = param_1 + lVar8;
+        pFVar2 = _First + lVar8;
         pFVar2->breakOrg = pFVar13->breakOrg;
         pFVar2->pieceIndex = uVar9;
         *(undefined8 *)&pFVar2->dist = uVar5;
         *(undefined8 *)((longlong)&pFVar2->axis + 4) = uVar6;
         *(undefined8 *)((longlong)&pFVar2->axis + 0xc) = uVar7;
-        puVar3 = (undefined8 *)((longlong)&param_1[lVar12].axis + 0x14);
+        puVar3 = (undefined8 *)((longlong)&_First[lVar12].axis + 0x14);
         uVar5 = puVar3[1];
-        puVar4 = (undefined8 *)((longlong)&param_1[lVar8].axis + 0x14);
+        puVar4 = (undefined8 *)((longlong)&_First[lVar8].axis + 0x14);
         *puVar4 = *puVar3;
         puVar4[1] = uVar5;
         lVar8 = lVar12;
         lVar12 = local_80;
       }
       if ((lVar8 == lVar14) && ((local_88 & 1) == 0)) {
-        pFVar2 = param_1 + (local_88 - 1);
+        pFVar2 = _First + (local_88 - 1);
         uVar9 = pFVar2->pieceIndex;
         uVar5 = *(undefined8 *)&pFVar2->dist;
         uVar6 = *(undefined8 *)((longlong)&pFVar2->axis + 4);
         uVar7 = *(undefined8 *)((longlong)&pFVar2->axis + 0xc);
-        pFVar13 = param_1 + lVar8;
+        pFVar13 = _First + lVar8;
         pFVar13->breakOrg = pFVar2->breakOrg;
         pFVar13->pieceIndex = uVar9;
         *(undefined8 *)&pFVar13->dist = uVar5;
         *(undefined8 *)((longlong)&pFVar13->axis + 4) = uVar6;
         *(undefined8 *)((longlong)&pFVar13->axis + 0xc) = uVar7;
-        puVar3 = (undefined8 *)((longlong)&param_1[local_88 - 1].axis + 0x14);
+        puVar3 = (undefined8 *)((longlong)&_First[local_88 - 1].axis + 0x14);
         uVar5 = puVar3[1];
-        puVar4 = (undefined8 *)((longlong)&param_1[lVar8].axis + 0x14);
+        puVar4 = (undefined8 *)((longlong)&_First[lVar8].axis + 0x14);
         *puVar4 = *puVar3;
         puVar4[1] = uVar5;
         lVar8 = lVar12;
       }
       while (lVar11 < lVar8) {
         lVar12 = lVar8 + -1 >> 1;
-        pFVar13 = param_1 + lVar12;
-        bVar10 = (*param_3)(pFVar13,&local_78);
+        pFVar13 = _First + lVar12;
+        bVar10 = (*_Pred)(pFVar13,&local_78);
         if (!bVar10) break;
         uVar9 = pFVar13->pieceIndex;
         uVar5 = *(undefined8 *)&pFVar13->dist;
         uVar6 = *(undefined8 *)((longlong)&pFVar13->axis + 4);
         uVar7 = *(undefined8 *)((longlong)&pFVar13->axis + 0xc);
-        pFVar2 = param_1 + lVar8;
+        pFVar2 = _First + lVar8;
         pFVar2->breakOrg = pFVar13->breakOrg;
         pFVar2->pieceIndex = uVar9;
         *(undefined8 *)&pFVar2->dist = uVar5;
         *(undefined8 *)((longlong)&pFVar2->axis + 4) = uVar6;
         *(undefined8 *)((longlong)&pFVar2->axis + 0xc) = uVar7;
         uVar5 = *(undefined8 *)((longlong)&pFVar13->axis + 0x1c);
-        puVar3 = (undefined8 *)((longlong)&param_1[lVar8].axis + 0x14);
+        puVar3 = (undefined8 *)((longlong)&_First[lVar8].axis + 0x14);
         *puVar3 = *(undefined8 *)((longlong)&pFVar13->axis + 0x14);
         puVar3[1] = uVar5;
         lVar8 = lVar12;
       }
       lVar12 = local_88 - 1;
-      pFVar13 = param_1 + lVar8;
+      pFVar13 = _First + lVar8;
       pFVar13->breakOrg = local_78.breakOrg;
       pFVar13->pieceIndex = local_78.pieceIndex;
       *(undefined8 *)&pFVar13->dist = local_78._8_8_;
       *(undefined8 *)((longlong)&pFVar13->axis + 4) = local_78.axis._4_8_;
       *(undefined8 *)((longlong)&pFVar13->axis + 0xc) = local_78.axis._12_8_;
-      puVar3 = (undefined8 *)((longlong)&param_1[lVar8].axis + 0x14);
+      puVar3 = (undefined8 *)((longlong)&_First[lVar8].axis + 0x14);
       *puVar3 = local_78.axis._20_8_;
       puVar3[1] = local_78.axis._28_8_;
       pFVar13 = pFVar1;
@@ -697,8 +693,8 @@ _Make_heap_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,F
 void __cdecl
 std::
 _Med3_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-          (FxGlassTraceHit *param_1,FxGlassTraceHit *param_2,FxGlassTraceHit *param_3,
-          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *param_4)
+          (FxGlassTraceHit *_First,FxGlassTraceHit *_Mid,FxGlassTraceHit *_Last,
+          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -714,94 +710,92 @@ _Med3_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlas
   uint uVar11;
   bool bVar12;
   
-  bVar12 = (*param_4)(param_2,param_1);
+  bVar12 = (*_Pred)(_Mid,_First);
   if (bVar12) {
-    uVar9 = param_1->pieceIndex;
-    uVar1 = *(undefined8 *)&param_1->dist;
-    uVar2 = *(undefined8 *)((longlong)&param_1->axis + 4);
-    uVar3 = *(undefined8 *)((longlong)&param_1->axis + 0xc);
-    FVar10 = param_2->breakOrg;
-    uVar11 = param_2->pieceIndex;
-    uVar6 = *(undefined8 *)&param_2->dist;
-    uVar7 = *(undefined8 *)((longlong)&param_2->axis + 4);
-    uVar8 = *(undefined8 *)((longlong)&param_2->axis + 0xc);
-    uVar4 = *(undefined8 *)((longlong)&param_2->axis + 0x14);
-    uVar5 = *(undefined8 *)((longlong)&param_2->axis + 0x1c);
-    param_2->breakOrg = param_1->breakOrg;
-    param_2->pieceIndex = uVar9;
-    *(undefined8 *)&param_2->dist = uVar1;
-    *(undefined8 *)((longlong)&param_2->axis + 4) = uVar2;
-    *(undefined8 *)((longlong)&param_2->axis + 0xc) = uVar3;
-    uVar1 = *(undefined8 *)((longlong)&param_1->axis + 0x1c);
-    *(undefined8 *)((longlong)&param_2->axis + 0x14) =
-         *(undefined8 *)((longlong)&param_1->axis + 0x14);
-    *(undefined8 *)((longlong)&param_2->axis + 0x1c) = uVar1;
-    param_1->breakOrg = FVar10;
-    param_1->pieceIndex = uVar11;
-    *(undefined8 *)&param_1->dist = uVar6;
-    *(undefined8 *)((longlong)&param_1->axis + 4) = uVar7;
-    *(undefined8 *)((longlong)&param_1->axis + 0xc) = uVar8;
-    *(undefined8 *)((longlong)&param_1->axis + 0x14) = uVar4;
-    *(undefined8 *)((longlong)&param_1->axis + 0x1c) = uVar5;
+    uVar9 = _First->pieceIndex;
+    uVar1 = *(undefined8 *)&_First->dist;
+    uVar2 = *(undefined8 *)((longlong)&_First->axis + 4);
+    uVar3 = *(undefined8 *)((longlong)&_First->axis + 0xc);
+    FVar10 = _Mid->breakOrg;
+    uVar11 = _Mid->pieceIndex;
+    uVar6 = *(undefined8 *)&_Mid->dist;
+    uVar7 = *(undefined8 *)((longlong)&_Mid->axis + 4);
+    uVar8 = *(undefined8 *)((longlong)&_Mid->axis + 0xc);
+    uVar4 = *(undefined8 *)((longlong)&_Mid->axis + 0x14);
+    uVar5 = *(undefined8 *)((longlong)&_Mid->axis + 0x1c);
+    _Mid->breakOrg = _First->breakOrg;
+    _Mid->pieceIndex = uVar9;
+    *(undefined8 *)&_Mid->dist = uVar1;
+    *(undefined8 *)((longlong)&_Mid->axis + 4) = uVar2;
+    *(undefined8 *)((longlong)&_Mid->axis + 0xc) = uVar3;
+    uVar1 = *(undefined8 *)((longlong)&_First->axis + 0x1c);
+    *(undefined8 *)((longlong)&_Mid->axis + 0x14) = *(undefined8 *)((longlong)&_First->axis + 0x14);
+    *(undefined8 *)((longlong)&_Mid->axis + 0x1c) = uVar1;
+    _First->breakOrg = FVar10;
+    _First->pieceIndex = uVar11;
+    *(undefined8 *)&_First->dist = uVar6;
+    *(undefined8 *)((longlong)&_First->axis + 4) = uVar7;
+    *(undefined8 *)((longlong)&_First->axis + 0xc) = uVar8;
+    *(undefined8 *)((longlong)&_First->axis + 0x14) = uVar4;
+    *(undefined8 *)((longlong)&_First->axis + 0x1c) = uVar5;
   }
-  bVar12 = (*param_4)(param_3,param_2);
+  bVar12 = (*_Pred)(_Last,_Mid);
   if (bVar12) {
-    uVar9 = param_2->pieceIndex;
-    uVar3 = *(undefined8 *)&param_2->dist;
-    uVar4 = *(undefined8 *)((longlong)&param_2->axis + 4);
-    uVar5 = *(undefined8 *)((longlong)&param_2->axis + 0xc);
-    FVar10 = param_3->breakOrg;
-    uVar11 = param_3->pieceIndex;
-    uVar6 = *(undefined8 *)&param_3->dist;
-    uVar7 = *(undefined8 *)((longlong)&param_3->axis + 4);
-    uVar8 = *(undefined8 *)((longlong)&param_3->axis + 0xc);
-    uVar1 = *(undefined8 *)((longlong)&param_3->axis + 0x14);
-    uVar2 = *(undefined8 *)((longlong)&param_3->axis + 0x1c);
-    param_3->breakOrg = param_2->breakOrg;
-    param_3->pieceIndex = uVar9;
-    *(undefined8 *)&param_3->dist = uVar3;
-    *(undefined8 *)((longlong)&param_3->axis + 4) = uVar4;
-    *(undefined8 *)((longlong)&param_3->axis + 0xc) = uVar5;
-    uVar3 = *(undefined8 *)((longlong)&param_2->axis + 0x1c);
-    *(undefined8 *)((longlong)&param_3->axis + 0x14) =
-         *(undefined8 *)((longlong)&param_2->axis + 0x14);
-    *(undefined8 *)((longlong)&param_3->axis + 0x1c) = uVar3;
-    param_2->breakOrg = FVar10;
-    param_2->pieceIndex = uVar11;
-    *(undefined8 *)&param_2->dist = uVar6;
-    *(undefined8 *)((longlong)&param_2->axis + 4) = uVar7;
-    *(undefined8 *)((longlong)&param_2->axis + 0xc) = uVar8;
-    *(undefined8 *)((longlong)&param_2->axis + 0x14) = uVar1;
-    *(undefined8 *)((longlong)&param_2->axis + 0x1c) = uVar2;
-    bVar12 = (*param_4)(param_2,param_1);
+    uVar9 = _Mid->pieceIndex;
+    uVar3 = *(undefined8 *)&_Mid->dist;
+    uVar4 = *(undefined8 *)((longlong)&_Mid->axis + 4);
+    uVar5 = *(undefined8 *)((longlong)&_Mid->axis + 0xc);
+    FVar10 = _Last->breakOrg;
+    uVar11 = _Last->pieceIndex;
+    uVar6 = *(undefined8 *)&_Last->dist;
+    uVar7 = *(undefined8 *)((longlong)&_Last->axis + 4);
+    uVar8 = *(undefined8 *)((longlong)&_Last->axis + 0xc);
+    uVar1 = *(undefined8 *)((longlong)&_Last->axis + 0x14);
+    uVar2 = *(undefined8 *)((longlong)&_Last->axis + 0x1c);
+    _Last->breakOrg = _Mid->breakOrg;
+    _Last->pieceIndex = uVar9;
+    *(undefined8 *)&_Last->dist = uVar3;
+    *(undefined8 *)((longlong)&_Last->axis + 4) = uVar4;
+    *(undefined8 *)((longlong)&_Last->axis + 0xc) = uVar5;
+    uVar3 = *(undefined8 *)((longlong)&_Mid->axis + 0x1c);
+    *(undefined8 *)((longlong)&_Last->axis + 0x14) = *(undefined8 *)((longlong)&_Mid->axis + 0x14);
+    *(undefined8 *)((longlong)&_Last->axis + 0x1c) = uVar3;
+    _Mid->breakOrg = FVar10;
+    _Mid->pieceIndex = uVar11;
+    *(undefined8 *)&_Mid->dist = uVar6;
+    *(undefined8 *)((longlong)&_Mid->axis + 4) = uVar7;
+    *(undefined8 *)((longlong)&_Mid->axis + 0xc) = uVar8;
+    *(undefined8 *)((longlong)&_Mid->axis + 0x14) = uVar1;
+    *(undefined8 *)((longlong)&_Mid->axis + 0x1c) = uVar2;
+    bVar12 = (*_Pred)(_Mid,_First);
     if (bVar12) {
-      uVar9 = param_1->pieceIndex;
-      uVar3 = *(undefined8 *)&param_1->dist;
-      uVar4 = *(undefined8 *)((longlong)&param_1->axis + 4);
-      uVar5 = *(undefined8 *)((longlong)&param_1->axis + 0xc);
-      FVar10 = param_2->breakOrg;
-      uVar11 = param_2->pieceIndex;
-      uVar6 = *(undefined8 *)&param_2->dist;
-      uVar7 = *(undefined8 *)((longlong)&param_2->axis + 4);
-      uVar8 = *(undefined8 *)((longlong)&param_2->axis + 0xc);
-      uVar1 = *(undefined8 *)((longlong)&param_2->axis + 0x14);
-      uVar2 = *(undefined8 *)((longlong)&param_2->axis + 0x1c);
-      param_2->breakOrg = param_1->breakOrg;
-      param_2->pieceIndex = uVar9;
-      *(undefined8 *)&param_2->dist = uVar3;
-      *(undefined8 *)((longlong)&param_2->axis + 4) = uVar4;
-      *(undefined8 *)((longlong)&param_2->axis + 0xc) = uVar5;
-      uVar3 = *(undefined8 *)((longlong)&param_1->axis + 0x1c);
-      *(undefined8 *)((longlong)&param_2->axis + 0x14) =
-           *(undefined8 *)((longlong)&param_1->axis + 0x14);
-      *(undefined8 *)((longlong)&param_2->axis + 0x1c) = uVar3;
-      param_1->breakOrg = FVar10;
-      param_1->pieceIndex = uVar11;
-      *(undefined8 *)&param_1->dist = uVar6;
-      *(undefined8 *)((longlong)&param_1->axis + 4) = uVar7;
-      *(undefined8 *)((longlong)&param_1->axis + 0xc) = uVar8;
-      *(undefined8 *)((longlong)&param_1->axis + 0x14) = uVar1;
-      *(undefined8 *)((longlong)&param_1->axis + 0x1c) = uVar2;
+      uVar9 = _First->pieceIndex;
+      uVar3 = *(undefined8 *)&_First->dist;
+      uVar4 = *(undefined8 *)((longlong)&_First->axis + 4);
+      uVar5 = *(undefined8 *)((longlong)&_First->axis + 0xc);
+      FVar10 = _Mid->breakOrg;
+      uVar11 = _Mid->pieceIndex;
+      uVar6 = *(undefined8 *)&_Mid->dist;
+      uVar7 = *(undefined8 *)((longlong)&_Mid->axis + 4);
+      uVar8 = *(undefined8 *)((longlong)&_Mid->axis + 0xc);
+      uVar1 = *(undefined8 *)((longlong)&_Mid->axis + 0x14);
+      uVar2 = *(undefined8 *)((longlong)&_Mid->axis + 0x1c);
+      _Mid->breakOrg = _First->breakOrg;
+      _Mid->pieceIndex = uVar9;
+      *(undefined8 *)&_Mid->dist = uVar3;
+      *(undefined8 *)((longlong)&_Mid->axis + 4) = uVar4;
+      *(undefined8 *)((longlong)&_Mid->axis + 0xc) = uVar5;
+      uVar3 = *(undefined8 *)((longlong)&_First->axis + 0x1c);
+      *(undefined8 *)((longlong)&_Mid->axis + 0x14) =
+           *(undefined8 *)((longlong)&_First->axis + 0x14);
+      *(undefined8 *)((longlong)&_Mid->axis + 0x1c) = uVar3;
+      _First->breakOrg = FVar10;
+      _First->pieceIndex = uVar11;
+      *(undefined8 *)&_First->dist = uVar6;
+      *(undefined8 *)((longlong)&_First->axis + 4) = uVar7;
+      *(undefined8 *)((longlong)&_First->axis + 0xc) = uVar8;
+      *(undefined8 *)((longlong)&_First->axis + 0x14) = uVar1;
+      *(undefined8 *)((longlong)&_First->axis + 0x1c) = uVar2;
     }
   }
   return;
@@ -833,115 +827,115 @@ _Partition_by_median_guess_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTr
   longlong lVar13;
   FxGlassTraceHit *pFVar14;
   FxGlassTraceHit *pFVar15;
+  FxGlassTraceHit *_Mid;
   FxGlassTraceHit *pFVar16;
   FxGlassTraceHit *pFVar17;
   FxGlassTraceHit *pFVar18;
   FxGlassTraceHit *pFVar19;
-  FxGlassTraceHit *pFVar20;
   
   pFVar14 = param_2 + -1;
   lVar13 = ((longlong)pFVar14 - (longlong)param_1) / 0x30;
-  pFVar16 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x30 >> 1);
-  pFVar20 = param_1;
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x30 >> 1);
+  pFVar19 = param_1;
   if (0x28 < lVar13) {
     lVar13 = lVar13 + 1 >> 3;
     _Med3_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-              (pFVar16 + -lVar13,pFVar16,pFVar16 + lVar13,param_3);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
     pFVar14 = pFVar14 + -lVar13;
     _Med3_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
               (param_2 + -1 + lVar13 * -2,pFVar14,param_2 + -1,param_3);
-    pFVar20 = param_1 + lVar13;
+    pFVar19 = param_1 + lVar13;
   }
   _Med3_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-            (pFVar20,pFVar16,pFVar14,param_3);
-  pFVar14 = pFVar16;
-  while (pFVar20 = pFVar14, param_1 < pFVar20) {
-    pFVar14 = pFVar20 + -1;
-    bVar12 = (*param_3)(pFVar14,pFVar20);
-    if ((bVar12) || (bVar12 = (*param_3)(pFVar20,pFVar14), bVar12)) break;
+            (pFVar19,_Mid,pFVar14,param_3);
+  pFVar14 = _Mid;
+  while (pFVar19 = pFVar14, param_1 < pFVar19) {
+    pFVar14 = pFVar19 + -1;
+    bVar12 = (*param_3)(pFVar14,pFVar19);
+    if ((bVar12) || (bVar12 = (*param_3)(pFVar19,pFVar14), bVar12)) break;
   }
   do {
-    pFVar16 = pFVar16 + 1;
-    pFVar14 = pFVar16;
-    pFVar17 = pFVar20;
-    if (param_2 <= pFVar16) break;
-    bVar12 = (*param_3)(pFVar16,pFVar20);
-    if ((bVar12) || (bVar12 = (*param_3)(pFVar20,pFVar16), bVar12)) break;
+    _Mid = _Mid + 1;
+    pFVar14 = _Mid;
+    pFVar16 = pFVar19;
+    if (param_2 <= _Mid) break;
+    bVar12 = (*param_3)(_Mid,pFVar19);
+    if ((bVar12) || (bVar12 = (*param_3)(pFVar19,_Mid), bVar12)) break;
   } while( true );
 joined_r0x0001420021a1:
-  pFVar19 = pFVar20;
-  if (param_2 <= pFVar16) {
+  pFVar18 = pFVar19;
+  if (param_2 <= _Mid) {
 joined_r0x0001420021f6:
-    for (; param_1 < pFVar19; pFVar19 = pFVar19 + -1) {
-      pFVar15 = pFVar20 + -1;
-      bVar12 = (*param_3)(pFVar15,pFVar17);
-      pFVar18 = pFVar17;
+    for (; param_1 < pFVar18; pFVar18 = pFVar18 + -1) {
+      pFVar15 = pFVar19 + -1;
+      bVar12 = (*param_3)(pFVar15,pFVar16);
+      pFVar17 = pFVar16;
       if (!bVar12) {
-        bVar12 = (*param_3)(pFVar17,pFVar15);
+        bVar12 = (*param_3)(pFVar16,pFVar15);
         if (bVar12) break;
-        pFVar18 = pFVar17 + -1;
-        if (pFVar18 != pFVar15) {
+        pFVar17 = pFVar16 + -1;
+        if (pFVar17 != pFVar15) {
           uVar9 = pFVar15->pieceIndex;
-          uVar1 = *(undefined8 *)&pFVar20[-1].dist;
-          uVar2 = *(undefined8 *)((longlong)&pFVar20[-1].axis + 4);
-          uVar3 = *(undefined8 *)((longlong)&pFVar20[-1].axis + 0xc);
-          FVar10 = pFVar18->breakOrg;
-          uVar11 = pFVar18->pieceIndex;
-          uVar4 = *(undefined8 *)&pFVar17[-1].dist;
-          uVar5 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 4);
-          uVar6 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0xc);
-          uVar7 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x14);
-          uVar8 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x1c);
-          pFVar18->breakOrg = pFVar15->breakOrg;
-          pFVar18->pieceIndex = uVar9;
-          *(undefined8 *)&pFVar17[-1].dist = uVar1;
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 4) = uVar2;
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 0xc) = uVar3;
-          uVar1 = *(undefined8 *)((longlong)&pFVar20[-1].axis + 0x1c);
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x14) =
-               *(undefined8 *)((longlong)&pFVar20[-1].axis + 0x14);
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x1c) = uVar1;
+          uVar1 = *(undefined8 *)&pFVar19[-1].dist;
+          uVar2 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 4);
+          uVar3 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0xc);
+          FVar10 = pFVar17->breakOrg;
+          uVar11 = pFVar17->pieceIndex;
+          uVar4 = *(undefined8 *)&pFVar16[-1].dist;
+          uVar5 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 4);
+          uVar6 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0xc);
+          uVar7 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x14);
+          uVar8 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x1c);
+          pFVar17->breakOrg = pFVar15->breakOrg;
+          pFVar17->pieceIndex = uVar9;
+          *(undefined8 *)&pFVar16[-1].dist = uVar1;
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 4) = uVar2;
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 0xc) = uVar3;
+          uVar1 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x1c);
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x14) =
+               *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x14);
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x1c) = uVar1;
           pFVar15->breakOrg = FVar10;
           pFVar15->pieceIndex = uVar11;
-          *(undefined8 *)&pFVar20[-1].dist = uVar4;
-          *(undefined8 *)((longlong)&pFVar20[-1].axis + 4) = uVar5;
-          *(undefined8 *)((longlong)&pFVar20[-1].axis + 0xc) = uVar6;
-          *(undefined8 *)((longlong)&pFVar20[-1].axis + 0x14) = uVar7;
-          *(undefined8 *)((longlong)&pFVar20[-1].axis + 0x1c) = uVar8;
+          *(undefined8 *)&pFVar19[-1].dist = uVar4;
+          *(undefined8 *)((longlong)&pFVar19[-1].axis + 4) = uVar5;
+          *(undefined8 *)((longlong)&pFVar19[-1].axis + 0xc) = uVar6;
+          *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x14) = uVar7;
+          *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x1c) = uVar8;
         }
       }
-      pFVar20 = pFVar15;
-      pFVar17 = pFVar18;
+      pFVar19 = pFVar15;
+      pFVar16 = pFVar17;
     }
-    if (pFVar19 == param_1) {
-      if (pFVar16 == param_2) {
-        __return_storage_ptr__->first = pFVar17;
+    if (pFVar18 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pFVar16;
         __return_storage_ptr__->second = pFVar14;
         return __return_storage_ptr__;
       }
-      if (pFVar14 != pFVar16) {
+      if (pFVar14 != _Mid) {
         uVar9 = pFVar14->pieceIndex;
         uVar3 = *(undefined8 *)&pFVar14->dist;
         uVar4 = *(undefined8 *)((longlong)&pFVar14->axis + 4);
         uVar5 = *(undefined8 *)((longlong)&pFVar14->axis + 0xc);
-        FVar10 = pFVar17->breakOrg;
-        uVar11 = pFVar17->pieceIndex;
-        uVar6 = *(undefined8 *)&pFVar17->dist;
-        uVar7 = *(undefined8 *)((longlong)&pFVar17->axis + 4);
-        uVar8 = *(undefined8 *)((longlong)&pFVar17->axis + 0xc);
-        uVar1 = *(undefined8 *)((longlong)&pFVar17->axis + 0x14);
-        uVar2 = *(undefined8 *)((longlong)&pFVar17->axis + 0x1c);
-        pFVar17->breakOrg = pFVar14->breakOrg;
-        pFVar17->pieceIndex = uVar9;
-        *(undefined8 *)&pFVar17->dist = uVar3;
-        *(undefined8 *)((longlong)&pFVar17->axis + 4) = uVar4;
-        *(undefined8 *)((longlong)&pFVar17->axis + 0xc) = uVar5;
+        FVar10 = pFVar16->breakOrg;
+        uVar11 = pFVar16->pieceIndex;
+        uVar6 = *(undefined8 *)&pFVar16->dist;
+        uVar7 = *(undefined8 *)((longlong)&pFVar16->axis + 4);
+        uVar8 = *(undefined8 *)((longlong)&pFVar16->axis + 0xc);
+        uVar1 = *(undefined8 *)((longlong)&pFVar16->axis + 0x14);
+        uVar2 = *(undefined8 *)((longlong)&pFVar16->axis + 0x1c);
+        pFVar16->breakOrg = pFVar14->breakOrg;
+        pFVar16->pieceIndex = uVar9;
+        *(undefined8 *)&pFVar16->dist = uVar3;
+        *(undefined8 *)((longlong)&pFVar16->axis + 4) = uVar4;
+        *(undefined8 *)((longlong)&pFVar16->axis + 0xc) = uVar5;
         uVar3 = *(undefined8 *)((longlong)&pFVar14->axis + 0x1c);
-        *(undefined8 *)((longlong)&pFVar17->axis + 0x14) =
+        *(undefined8 *)((longlong)&pFVar16->axis + 0x14) =
              *(undefined8 *)((longlong)&pFVar14->axis + 0x14);
-        *(undefined8 *)((longlong)&pFVar17->axis + 0x1c) = uVar3;
+        *(undefined8 *)((longlong)&pFVar16->axis + 0x1c) = uVar3;
         pFVar14->breakOrg = FVar10;
         pFVar14->pieceIndex = uVar11;
         *(undefined8 *)&pFVar14->dist = uVar6;
@@ -950,144 +944,144 @@ joined_r0x0001420021f6:
         *(undefined8 *)((longlong)&pFVar14->axis + 0x14) = uVar1;
         *(undefined8 *)((longlong)&pFVar14->axis + 0x1c) = uVar2;
       }
-      uVar9 = pFVar16->pieceIndex;
-      uVar1 = *(undefined8 *)&pFVar16->dist;
-      uVar2 = *(undefined8 *)((longlong)&pFVar16->axis + 4);
-      uVar3 = *(undefined8 *)((longlong)&pFVar16->axis + 0xc);
-      FVar10 = pFVar17->breakOrg;
-      uVar11 = pFVar17->pieceIndex;
-      uVar4 = *(undefined8 *)&pFVar17->dist;
-      uVar5 = *(undefined8 *)((longlong)&pFVar17->axis + 4);
-      uVar6 = *(undefined8 *)((longlong)&pFVar17->axis + 0xc);
-      uVar7 = *(undefined8 *)((longlong)&pFVar17->axis + 0x14);
-      uVar8 = *(undefined8 *)((longlong)&pFVar17->axis + 0x1c);
-      pFVar17->breakOrg = pFVar16->breakOrg;
-      pFVar17->pieceIndex = uVar9;
-      *(undefined8 *)&pFVar17->dist = uVar1;
-      *(undefined8 *)((longlong)&pFVar17->axis + 4) = uVar2;
-      *(undefined8 *)((longlong)&pFVar17->axis + 0xc) = uVar3;
-      uVar1 = *(undefined8 *)((longlong)&pFVar16->axis + 0x1c);
-      *(undefined8 *)((longlong)&pFVar17->axis + 0x14) =
-           *(undefined8 *)((longlong)&pFVar16->axis + 0x14);
-      *(undefined8 *)((longlong)&pFVar17->axis + 0x1c) = uVar1;
-      pFVar16->breakOrg = FVar10;
-      pFVar16->pieceIndex = uVar11;
-      *(undefined8 *)&pFVar16->dist = uVar4;
-      *(undefined8 *)((longlong)&pFVar16->axis + 4) = uVar5;
-      *(undefined8 *)((longlong)&pFVar16->axis + 0xc) = uVar6;
-      *(undefined8 *)((longlong)&pFVar16->axis + 0x14) = uVar7;
-      *(undefined8 *)((longlong)&pFVar16->axis + 0x1c) = uVar8;
-      pFVar16 = pFVar16 + 1;
+      uVar9 = _Mid->pieceIndex;
+      uVar1 = *(undefined8 *)&_Mid->dist;
+      uVar2 = *(undefined8 *)((longlong)&_Mid->axis + 4);
+      uVar3 = *(undefined8 *)((longlong)&_Mid->axis + 0xc);
+      FVar10 = pFVar16->breakOrg;
+      uVar11 = pFVar16->pieceIndex;
+      uVar4 = *(undefined8 *)&pFVar16->dist;
+      uVar5 = *(undefined8 *)((longlong)&pFVar16->axis + 4);
+      uVar6 = *(undefined8 *)((longlong)&pFVar16->axis + 0xc);
+      uVar7 = *(undefined8 *)((longlong)&pFVar16->axis + 0x14);
+      uVar8 = *(undefined8 *)((longlong)&pFVar16->axis + 0x1c);
+      pFVar16->breakOrg = _Mid->breakOrg;
+      pFVar16->pieceIndex = uVar9;
+      *(undefined8 *)&pFVar16->dist = uVar1;
+      *(undefined8 *)((longlong)&pFVar16->axis + 4) = uVar2;
+      *(undefined8 *)((longlong)&pFVar16->axis + 0xc) = uVar3;
+      uVar1 = *(undefined8 *)((longlong)&_Mid->axis + 0x1c);
+      *(undefined8 *)((longlong)&pFVar16->axis + 0x14) =
+           *(undefined8 *)((longlong)&_Mid->axis + 0x14);
+      *(undefined8 *)((longlong)&pFVar16->axis + 0x1c) = uVar1;
+      _Mid->breakOrg = FVar10;
+      _Mid->pieceIndex = uVar11;
+      *(undefined8 *)&_Mid->dist = uVar4;
+      *(undefined8 *)((longlong)&_Mid->axis + 4) = uVar5;
+      *(undefined8 *)((longlong)&_Mid->axis + 0xc) = uVar6;
+      *(undefined8 *)((longlong)&_Mid->axis + 0x14) = uVar7;
+      *(undefined8 *)((longlong)&_Mid->axis + 0x1c) = uVar8;
+      _Mid = _Mid + 1;
       pFVar14 = pFVar14 + 1;
-      pFVar20 = pFVar19;
-      pFVar17 = pFVar17 + 1;
+      pFVar19 = pFVar18;
+      pFVar16 = pFVar16 + 1;
     }
     else {
-      pFVar20 = pFVar19 + -1;
-      if (pFVar16 == param_2) {
-        pFVar18 = pFVar17 + -1;
-        if (pFVar20 != pFVar18) {
-          uVar9 = pFVar18->pieceIndex;
-          uVar3 = *(undefined8 *)&pFVar17[-1].dist;
-          uVar4 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 4);
-          uVar5 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0xc);
-          FVar10 = pFVar20->breakOrg;
-          uVar11 = pFVar20->pieceIndex;
-          uVar6 = *(undefined8 *)&pFVar19[-1].dist;
-          uVar7 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 4);
-          uVar8 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0xc);
-          uVar1 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x14);
-          uVar2 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x1c);
-          pFVar20->breakOrg = pFVar18->breakOrg;
-          pFVar20->pieceIndex = uVar9;
-          *(undefined8 *)&pFVar19[-1].dist = uVar3;
-          *(undefined8 *)((longlong)&pFVar19[-1].axis + 4) = uVar4;
-          *(undefined8 *)((longlong)&pFVar19[-1].axis + 0xc) = uVar5;
-          uVar3 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x1c);
-          *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x14) =
-               *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x14);
-          *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x1c) = uVar3;
-          pFVar18->breakOrg = FVar10;
-          pFVar18->pieceIndex = uVar11;
-          *(undefined8 *)&pFVar17[-1].dist = uVar6;
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 4) = uVar7;
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 0xc) = uVar8;
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x14) = uVar1;
-          *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x1c) = uVar2;
+      pFVar19 = pFVar18 + -1;
+      if (_Mid == param_2) {
+        pFVar17 = pFVar16 + -1;
+        if (pFVar19 != pFVar17) {
+          uVar9 = pFVar17->pieceIndex;
+          uVar3 = *(undefined8 *)&pFVar16[-1].dist;
+          uVar4 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 4);
+          uVar5 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0xc);
+          FVar10 = pFVar19->breakOrg;
+          uVar11 = pFVar19->pieceIndex;
+          uVar6 = *(undefined8 *)&pFVar18[-1].dist;
+          uVar7 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 4);
+          uVar8 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 0xc);
+          uVar1 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x14);
+          uVar2 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x1c);
+          pFVar19->breakOrg = pFVar17->breakOrg;
+          pFVar19->pieceIndex = uVar9;
+          *(undefined8 *)&pFVar18[-1].dist = uVar3;
+          *(undefined8 *)((longlong)&pFVar18[-1].axis + 4) = uVar4;
+          *(undefined8 *)((longlong)&pFVar18[-1].axis + 0xc) = uVar5;
+          uVar3 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x1c);
+          *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x14) =
+               *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x14);
+          *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x1c) = uVar3;
+          pFVar17->breakOrg = FVar10;
+          pFVar17->pieceIndex = uVar11;
+          *(undefined8 *)&pFVar16[-1].dist = uVar6;
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 4) = uVar7;
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 0xc) = uVar8;
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x14) = uVar1;
+          *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x1c) = uVar2;
         }
         uVar9 = pFVar14[-1].pieceIndex;
         uVar1 = *(undefined8 *)&pFVar14[-1].dist;
         uVar2 = *(undefined8 *)((longlong)&pFVar14[-1].axis + 4);
         uVar3 = *(undefined8 *)((longlong)&pFVar14[-1].axis + 0xc);
-        FVar10 = pFVar18->breakOrg;
-        uVar11 = pFVar18->pieceIndex;
-        uVar4 = *(undefined8 *)&pFVar17[-1].dist;
-        uVar5 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 4);
-        uVar6 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0xc);
-        uVar7 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x14);
-        uVar8 = *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x1c);
-        pFVar19 = pFVar14 + -1;
-        pFVar18->breakOrg = pFVar14[-1].breakOrg;
-        pFVar18->pieceIndex = uVar9;
-        *(undefined8 *)&pFVar17[-1].dist = uVar1;
-        *(undefined8 *)((longlong)&pFVar17[-1].axis + 4) = uVar2;
-        *(undefined8 *)((longlong)&pFVar17[-1].axis + 0xc) = uVar3;
+        FVar10 = pFVar17->breakOrg;
+        uVar11 = pFVar17->pieceIndex;
+        uVar4 = *(undefined8 *)&pFVar16[-1].dist;
+        uVar5 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 4);
+        uVar6 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0xc);
+        uVar7 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x14);
+        uVar8 = *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x1c);
+        pFVar18 = pFVar14 + -1;
+        pFVar17->breakOrg = pFVar14[-1].breakOrg;
+        pFVar17->pieceIndex = uVar9;
+        *(undefined8 *)&pFVar16[-1].dist = uVar1;
+        *(undefined8 *)((longlong)&pFVar16[-1].axis + 4) = uVar2;
+        *(undefined8 *)((longlong)&pFVar16[-1].axis + 0xc) = uVar3;
         uVar1 = *(undefined8 *)((longlong)&pFVar14[-1].axis + 0x1c);
-        *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x14) =
+        *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x14) =
              *(undefined8 *)((longlong)&pFVar14[-1].axis + 0x14);
-        *(undefined8 *)((longlong)&pFVar17[-1].axis + 0x1c) = uVar1;
-        pFVar19->breakOrg = FVar10;
-        pFVar19->pieceIndex = uVar11;
+        *(undefined8 *)((longlong)&pFVar16[-1].axis + 0x1c) = uVar1;
+        pFVar18->breakOrg = FVar10;
+        pFVar18->pieceIndex = uVar11;
         *(undefined8 *)&pFVar14[-1].dist = uVar4;
         *(undefined8 *)((longlong)&pFVar14[-1].axis + 4) = uVar5;
         *(undefined8 *)((longlong)&pFVar14[-1].axis + 0xc) = uVar6;
         *(undefined8 *)((longlong)&pFVar14[-1].axis + 0x14) = uVar7;
         *(undefined8 *)((longlong)&pFVar14[-1].axis + 0x1c) = uVar8;
-        pFVar14 = pFVar19;
-        pFVar17 = pFVar18;
+        pFVar14 = pFVar18;
+        pFVar16 = pFVar17;
       }
       else {
-        FVar10 = pFVar16->breakOrg;
-        uVar11 = pFVar16->pieceIndex;
-        uVar4 = *(undefined8 *)&pFVar16->dist;
-        uVar5 = *(undefined8 *)((longlong)&pFVar16->axis + 4);
-        uVar6 = *(undefined8 *)((longlong)&pFVar16->axis + 0xc);
-        uVar7 = *(undefined8 *)((longlong)&pFVar16->axis + 0x14);
-        uVar8 = *(undefined8 *)((longlong)&pFVar16->axis + 0x1c);
-        uVar9 = pFVar20->pieceIndex;
-        uVar1 = *(undefined8 *)&pFVar19[-1].dist;
-        uVar2 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 4);
-        uVar3 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0xc);
-        pFVar16->breakOrg = pFVar20->breakOrg;
-        pFVar16->pieceIndex = uVar9;
-        *(undefined8 *)&pFVar16->dist = uVar1;
-        *(undefined8 *)((longlong)&pFVar16->axis + 4) = uVar2;
-        *(undefined8 *)((longlong)&pFVar16->axis + 0xc) = uVar3;
-        uVar1 = *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x1c);
-        *(undefined8 *)((longlong)&pFVar16->axis + 0x14) =
-             *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x14);
-        *(undefined8 *)((longlong)&pFVar16->axis + 0x1c) = uVar1;
-        pFVar20->breakOrg = FVar10;
-        pFVar20->pieceIndex = uVar11;
-        *(undefined8 *)&pFVar19[-1].dist = uVar4;
-        *(undefined8 *)((longlong)&pFVar19[-1].axis + 4) = uVar5;
-        *(undefined8 *)((longlong)&pFVar19[-1].axis + 0xc) = uVar6;
-        *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x14) = uVar7;
-        *(undefined8 *)((longlong)&pFVar19[-1].axis + 0x1c) = uVar8;
-        pFVar16 = pFVar16 + 1;
+        FVar10 = _Mid->breakOrg;
+        uVar11 = _Mid->pieceIndex;
+        uVar4 = *(undefined8 *)&_Mid->dist;
+        uVar5 = *(undefined8 *)((longlong)&_Mid->axis + 4);
+        uVar6 = *(undefined8 *)((longlong)&_Mid->axis + 0xc);
+        uVar7 = *(undefined8 *)((longlong)&_Mid->axis + 0x14);
+        uVar8 = *(undefined8 *)((longlong)&_Mid->axis + 0x1c);
+        uVar9 = pFVar19->pieceIndex;
+        uVar1 = *(undefined8 *)&pFVar18[-1].dist;
+        uVar2 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 4);
+        uVar3 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 0xc);
+        _Mid->breakOrg = pFVar19->breakOrg;
+        _Mid->pieceIndex = uVar9;
+        *(undefined8 *)&_Mid->dist = uVar1;
+        *(undefined8 *)((longlong)&_Mid->axis + 4) = uVar2;
+        *(undefined8 *)((longlong)&_Mid->axis + 0xc) = uVar3;
+        uVar1 = *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x1c);
+        *(undefined8 *)((longlong)&_Mid->axis + 0x14) =
+             *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x14);
+        *(undefined8 *)((longlong)&_Mid->axis + 0x1c) = uVar1;
+        pFVar19->breakOrg = FVar10;
+        pFVar19->pieceIndex = uVar11;
+        *(undefined8 *)&pFVar18[-1].dist = uVar4;
+        *(undefined8 *)((longlong)&pFVar18[-1].axis + 4) = uVar5;
+        *(undefined8 *)((longlong)&pFVar18[-1].axis + 0xc) = uVar6;
+        *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x14) = uVar7;
+        *(undefined8 *)((longlong)&pFVar18[-1].axis + 0x1c) = uVar8;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x0001420021a1;
   }
-  bVar12 = (*param_3)(pFVar17,pFVar16);
+  bVar12 = (*param_3)(pFVar16,_Mid);
   if (!bVar12) {
-    bVar12 = (*param_3)(pFVar16,pFVar17);
+    bVar12 = (*param_3)(_Mid,pFVar16);
     if (bVar12) goto joined_r0x0001420021f6;
-    if (pFVar14 != pFVar16) {
-      uVar9 = pFVar16->pieceIndex;
-      uVar1 = *(undefined8 *)&pFVar16->dist;
-      uVar2 = *(undefined8 *)((longlong)&pFVar16->axis + 4);
-      uVar3 = *(undefined8 *)((longlong)&pFVar16->axis + 0xc);
+    if (pFVar14 != _Mid) {
+      uVar9 = _Mid->pieceIndex;
+      uVar1 = *(undefined8 *)&_Mid->dist;
+      uVar2 = *(undefined8 *)((longlong)&_Mid->axis + 4);
+      uVar3 = *(undefined8 *)((longlong)&_Mid->axis + 0xc);
       FVar10 = pFVar14->breakOrg;
       uVar11 = pFVar14->pieceIndex;
       uVar4 = *(undefined8 *)&pFVar14->dist;
@@ -1095,26 +1089,26 @@ joined_r0x0001420021f6:
       uVar6 = *(undefined8 *)((longlong)&pFVar14->axis + 0xc);
       uVar7 = *(undefined8 *)((longlong)&pFVar14->axis + 0x14);
       uVar8 = *(undefined8 *)((longlong)&pFVar14->axis + 0x1c);
-      pFVar14->breakOrg = pFVar16->breakOrg;
+      pFVar14->breakOrg = _Mid->breakOrg;
       pFVar14->pieceIndex = uVar9;
       *(undefined8 *)&pFVar14->dist = uVar1;
       *(undefined8 *)((longlong)&pFVar14->axis + 4) = uVar2;
       *(undefined8 *)((longlong)&pFVar14->axis + 0xc) = uVar3;
-      uVar1 = *(undefined8 *)((longlong)&pFVar16->axis + 0x1c);
+      uVar1 = *(undefined8 *)((longlong)&_Mid->axis + 0x1c);
       *(undefined8 *)((longlong)&pFVar14->axis + 0x14) =
-           *(undefined8 *)((longlong)&pFVar16->axis + 0x14);
+           *(undefined8 *)((longlong)&_Mid->axis + 0x14);
       *(undefined8 *)((longlong)&pFVar14->axis + 0x1c) = uVar1;
-      pFVar16->breakOrg = FVar10;
-      pFVar16->pieceIndex = uVar11;
-      *(undefined8 *)&pFVar16->dist = uVar4;
-      *(undefined8 *)((longlong)&pFVar16->axis + 4) = uVar5;
-      *(undefined8 *)((longlong)&pFVar16->axis + 0xc) = uVar6;
-      *(undefined8 *)((longlong)&pFVar16->axis + 0x14) = uVar7;
-      *(undefined8 *)((longlong)&pFVar16->axis + 0x1c) = uVar8;
+      _Mid->breakOrg = FVar10;
+      _Mid->pieceIndex = uVar11;
+      *(undefined8 *)&_Mid->dist = uVar4;
+      *(undefined8 *)((longlong)&_Mid->axis + 4) = uVar5;
+      *(undefined8 *)((longlong)&_Mid->axis + 0xc) = uVar6;
+      *(undefined8 *)((longlong)&_Mid->axis + 0x14) = uVar7;
+      *(undefined8 *)((longlong)&_Mid->axis + 0x1c) = uVar8;
     }
     pFVar14 = pFVar14 + 1;
   }
-  pFVar16 = pFVar16 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x0001420021a1;
 }
 
@@ -1127,8 +1121,8 @@ joined_r0x0001420021f6:
 void __cdecl
 std::
 _Sort_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-          (FxGlassTraceHit *param_1,FxGlassTraceHit *param_2,long64 param_3,
-          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *param_4)
+          (FxGlassTraceHit *_First,FxGlassTraceHit *_Last,long64 _Ideal,
+          _func___cdecl_bool_FxGlassTraceHit_ptr_FxGlassTraceHit_ptr *_Pred)
 
 {
   undefined8 uVar1;
@@ -1147,13 +1141,13 @@ _Sort_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlas
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  lVar9 = (longlong)param_2 - (longlong)param_1;
+  lVar9 = (longlong)_Last - (longlong)_First;
   do {
     lVar9 = lVar9 / 0x30;
     if (lVar9 < 0x21) {
 LAB_142002702:
-      if ((1 < lVar9) && (pFVar6 = param_1, pFVar10 = param_1, param_1 != param_2)) {
-        while (pFVar10 = pFVar10 + 1, pFVar10 != param_2) {
+      if ((1 < lVar9) && (pFVar6 = _First, pFVar10 = _First, _First != _Last)) {
+        while (pFVar10 = pFVar10 + 1, pFVar10 != _Last) {
           local_78.breakOrg = pFVar10->breakOrg;
           local_78.pieceIndex = pFVar10->pieceIndex;
           local_78._8_8_ = *(undefined8 *)&pFVar10->dist;
@@ -1161,20 +1155,20 @@ LAB_142002702:
           local_78.axis._12_8_ = *(undefined8 *)((longlong)&pFVar10->axis + 0xc);
           local_78.axis._20_8_ = *(undefined8 *)((longlong)&pFVar10->axis + 0x14);
           local_78.axis._28_8_ = *(undefined8 *)((longlong)&pFVar10->axis + 0x1c);
-          bVar8 = (*param_4)(&local_78,param_1);
+          bVar8 = (*_Pred)(&local_78,_First);
           if (bVar8) {
-            memmove((void *)((longlong)pFVar6 + (0x60 - ((longlong)pFVar10 - (longlong)param_1))),
-                    param_1,(longlong)pFVar10 - (longlong)param_1);
-            param_1->breakOrg = local_78.breakOrg;
-            param_1->pieceIndex = local_78.pieceIndex;
-            *(undefined8 *)&param_1->dist = local_78._8_8_;
-            *(undefined8 *)((longlong)&param_1->axis + 4) = local_78.axis._4_8_;
-            *(undefined8 *)((longlong)&param_1->axis + 0xc) = local_78.axis._12_8_;
-            *(undefined8 *)((longlong)&param_1->axis + 0x14) = local_78.axis._20_8_;
-            *(undefined8 *)((longlong)&param_1->axis + 0x1c) = local_78.axis._28_8_;
+            memmove((void *)((longlong)pFVar6 + (0x60 - ((longlong)pFVar10 - (longlong)_First))),
+                    _First,(longlong)pFVar10 - (longlong)_First);
+            _First->breakOrg = local_78.breakOrg;
+            _First->pieceIndex = local_78.pieceIndex;
+            *(undefined8 *)&_First->dist = local_78._8_8_;
+            *(undefined8 *)((longlong)&_First->axis + 4) = local_78.axis._4_8_;
+            *(undefined8 *)((longlong)&_First->axis + 0xc) = local_78.axis._12_8_;
+            *(undefined8 *)((longlong)&_First->axis + 0x14) = local_78.axis._20_8_;
+            *(undefined8 *)((longlong)&_First->axis + 0x1c) = local_78.axis._28_8_;
           }
           else {
-            bVar8 = (*param_4)(&local_78,pFVar6);
+            bVar8 = (*_Pred)(&local_78,pFVar6);
             pFVar4 = pFVar10;
             pFVar5 = pFVar6;
             while (bVar8 != false) {
@@ -1191,7 +1185,7 @@ LAB_142002702:
               *(undefined8 *)((longlong)&pFVar4->axis + 0x14) =
                    *(undefined8 *)((longlong)&pFVar5->axis + 0x14);
               *(undefined8 *)((longlong)&pFVar4->axis + 0x1c) = uVar1;
-              bVar8 = (*param_4)(&local_78,pFVar5 + -1);
+              bVar8 = (*_Pred)(&local_78,pFVar5 + -1);
               pFVar4 = pFVar5;
               pFVar5 = pFVar5 + -1;
             }
@@ -1208,14 +1202,14 @@ LAB_142002702:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
         _Make_heap_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x30 < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x30 < 2) {
           return;
         }
-        pFVar10 = param_2 + -1;
+        pFVar10 = _Last + -1;
         do {
           local_78.breakOrg = pFVar10->breakOrg;
           local_78.pieceIndex = pFVar10->pieceIndex;
@@ -1224,46 +1218,46 @@ LAB_142002702:
           local_78.axis._12_8_ = *(undefined8 *)((longlong)&pFVar10->axis + 0xc);
           local_78.axis._20_8_ = *(undefined8 *)((longlong)&pFVar10->axis + 0x14);
           local_78.axis._28_8_ = *(undefined8 *)((longlong)&pFVar10->axis + 0x1c);
-          uVar7 = param_1->pieceIndex;
-          uVar1 = *(undefined8 *)&param_1->dist;
-          uVar2 = *(undefined8 *)((longlong)&param_1->axis + 4);
-          uVar3 = *(undefined8 *)((longlong)&param_1->axis + 0xc);
-          pFVar10->breakOrg = param_1->breakOrg;
+          uVar7 = _First->pieceIndex;
+          uVar1 = *(undefined8 *)&_First->dist;
+          uVar2 = *(undefined8 *)((longlong)&_First->axis + 4);
+          uVar3 = *(undefined8 *)((longlong)&_First->axis + 0xc);
+          pFVar10->breakOrg = _First->breakOrg;
           pFVar10->pieceIndex = uVar7;
           *(undefined8 *)&pFVar10->dist = uVar1;
           *(undefined8 *)((longlong)&pFVar10->axis + 4) = uVar2;
           *(undefined8 *)((longlong)&pFVar10->axis + 0xc) = uVar3;
-          uVar1 = *(undefined8 *)((longlong)&param_1->axis + 0x1c);
+          uVar1 = *(undefined8 *)((longlong)&_First->axis + 0x1c);
           *(undefined8 *)((longlong)&pFVar10->axis + 0x14) =
-               *(undefined8 *)((longlong)&param_1->axis + 0x14);
+               *(undefined8 *)((longlong)&_First->axis + 0x14);
           *(undefined8 *)((longlong)&pFVar10->axis + 0x1c) = uVar1;
           _Pop_heap_hole_by_index<FxGlassTraceHit_*,FxGlassTraceHit,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-                    (param_1,0,((longlong)pFVar10 - (longlong)param_1) / 0x30,&local_78,param_4);
+                    (_First,0,((longlong)pFVar10 - (longlong)_First) / 0x30,&local_78,_Pred);
           pFVar10 = pFVar10 + -1;
-        } while (1 < ((longlong)pFVar10 + (0x30 - (longlong)param_1)) / 0x30);
+        } while (1 < ((longlong)pFVar10 + (0x30 - (longlong)_First)) / 0x30);
         return;
       }
       goto LAB_142002702;
     }
     _Partition_by_median_guess_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-              (&local_88,param_1,param_2,param_4);
+              (&local_88,_First,_Last,_Pred);
     pFVar6 = local_88.second;
     pFVar10 = local_88.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar9 = ((longlong)param_2 - (longlong)local_88.second) / 6 +
-            ((longlong)param_2 - (longlong)local_88.second >> 0x3f);
-    if (((longlong)local_88.first - (longlong)param_1) / 0x30 < (lVar9 >> 3) - (lVar9 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar9 = ((longlong)_Last - (longlong)local_88.second) / 6 +
+            ((longlong)_Last - (longlong)local_88.second >> 0x3f);
+    if (((longlong)local_88.first - (longlong)_First) / 0x30 < (lVar9 >> 3) - (lVar9 >> 0x3f)) {
       _Sort_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-                (param_1,local_88.first,param_3,param_4);
-      param_1 = pFVar6;
-      pFVar10 = param_2;
+                (_First,local_88.first,_Ideal,_Pred);
+      _First = pFVar6;
+      pFVar10 = _Last;
     }
     else {
       _Sort_unchecked<FxGlassTraceHit_*,bool_(__cdecl*)(FxGlassTraceHit_const_&,FxGlassTraceHit_const_&)>
-                (local_88.second,param_2,param_3,param_4);
+                (local_88.second,_Last,_Ideal,_Pred);
     }
-    lVar9 = (longlong)pFVar10 - (longlong)param_1;
-    param_2 = pFVar10;
+    lVar9 = (longlong)pFVar10 - (longlong)_First;
+    _Last = pFVar10;
   } while( true );
 }
 

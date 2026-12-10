@@ -30,7 +30,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_BoundsInCell_r(mnode_t *param_1,int param_2,Bounds *param_3)
+int __cdecl R_BoundsInCell_r(mnode_t *node,int findCellIndex,Bounds *bounds)
 
 {
   int iVar1;
@@ -41,14 +41,14 @@ int __cdecl R_BoundsInCell_r(mnode_t *param_1,int param_2,Bounds *param_3)
   ulonglong uVar6;
   uint uVar7;
   ulonglong uVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
+  float max;
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  float fVar16;
+  float fVar15;
   undefined1 auStackY_f8 [32];
   vec3_t local_b8;
   vec3_t vStack_ac;
@@ -61,16 +61,16 @@ int __cdecl R_BoundsInCell_r(mnode_t *param_1,int param_2,Bounds *param_3)
                        ASSERT_TYPE_ASSERT,"(rgp.world == &s_world)","%s");
   }
   iVar1 = s_world.dpvsPlanes.cellCount + 1;
-  local_b8._0_8_ = *(undefined8 *)&param_3->midPoint;
-  stack0xffffffffffffff50 = *(undefined8 *)((longlong)&param_3->midPoint + 8);
-  vStack_ac._4_8_ = *(undefined8 *)((longlong)&param_3->halfSize + 4);
-  uVar3 = param_1->planeOrCellIndex;
+  local_b8._0_8_ = *(undefined8 *)&bounds->midPoint;
+  stack0xffffffffffffff50 = *(undefined8 *)((longlong)&bounds->midPoint + 8);
+  vStack_ac._4_8_ = *(undefined8 *)((longlong)&bounds->halfSize + 4);
+  uVar3 = node->planeOrCellIndex;
   uVar7 = (uint)uVar3 - iVar1;
   if (-1 < (int)uVar7) {
-    uVar14 = 0x80000000;
-    uVar15 = 0x7fffffff;
-    fVar16 = 0.001;
-    fVar13 = 0.5;
+    uVar13 = 0x80000000;
+    uVar14 = 0x7fffffff;
+    fVar15 = 0.001;
+    fVar12 = 0.5;
     do {
       if (s_world.dpvsPlanes.planeCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -80,43 +80,43 @@ int __cdecl R_BoundsInCell_r(mnode_t *param_1,int param_2,Bounds *param_3)
                            "planeIndex doesn\'t index s_world.dpvsPlanes.planeCount\n\t%i not in [0, %i)"
                           );
       }
-      fVar9 = s_world.dpvsPlanes.planes[(int)uVar7].dist;
-      auVar10 = ZEXT464((uint)fVar9);
+      max = s_world.dpvsPlanes.planes[(int)uVar7].dist;
+      auVar9 = ZEXT464((uint)max);
       fVar4 = (s_world.dpvsPlanes.planes[(int)uVar7].normal.v[0] * local_b8.v[0] +
                s_world.dpvsPlanes.planes[(int)uVar7].normal.v[1] * local_b8.v[1] +
-              s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] * local_b8.v[2]) - fVar9;
-      fVar11 = ((float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[0] & uVar15) *
+              s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] * local_b8.v[2]) - max;
+      fVar10 = ((float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[0] & uVar14) *
                 vStack_ac.v[0] +
-                (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[1] & uVar15) *
+                (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[1] & uVar14) *
                 vStack_ac.v[1] +
-               (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] & uVar15) *
-               vStack_ac.v[2]) - fVar16;
-      if (fVar4 <= fVar11) {
-        if (fVar4 < (float)((uint)fVar11 ^ uVar14)) {
+               (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] & uVar14) *
+               vStack_ac.v[2]) - fVar15;
+      if (fVar4 <= fVar10) {
+        if (fVar4 < (float)((uint)fVar10 ^ uVar13)) {
           iVar5 = 1;
           goto LAB_1422451e7;
         }
         bVar2 = s_world.dpvsPlanes.planes[(int)uVar7].type;
         uVar6 = (ulonglong)bVar2;
-        uVar8 = (ulonglong)param_1->rightChildOffset;
+        uVar8 = (ulonglong)node->rightChildOffset;
         if (bVar2 < 3) {
           fVar4 = *(float *)((longlong)&local_b8 + uVar6 * 4) + vStack_ac.v[uVar6];
-          fVar11 = *(float *)((longlong)&local_b8 + uVar6 * 4) - vStack_ac.v[uVar6];
-          auVar12 = ZEXT464((uint)fVar11);
-          *(float *)((longlong)&local_b8 + uVar6 * 4) = (fVar4 + fVar9) * fVar13;
-          vStack_ac.v[uVar6] = (fVar4 - fVar9) * fVar13;
-          if (fVar9 < fVar4) {
-            iVar5 = R_BoundsInCell_r(param_1 + 1,param_2,(Bounds *)&local_b8);
-            fVar11 = auVar12._0_4_;
-            fVar9 = auVar10._0_4_;
+          fVar10 = *(float *)((longlong)&local_b8 + uVar6 * 4) - vStack_ac.v[uVar6];
+          auVar11 = ZEXT464((uint)fVar10);
+          *(float *)((longlong)&local_b8 + uVar6 * 4) = (fVar4 + max) * fVar12;
+          vStack_ac.v[uVar6] = (fVar4 - max) * fVar12;
+          if (max < fVar4) {
+            iVar5 = R_BoundsInCell_r(node + 1,findCellIndex,(Bounds *)&local_b8);
+            fVar10 = auVar11._0_4_;
+            max = auVar9._0_4_;
             if (iVar5 != 0) {
               return 1;
             }
           }
-          Bounds_SetMinMax((Bounds *)&local_b8,(uint)bVar2,fVar11,fVar9);
+          Bounds_SetMinMax((Bounds *)&local_b8,(uint)bVar2,fVar10,max);
         }
         else {
-          iVar5 = R_BoundsInCell_r(param_1 + 1,param_2,(Bounds *)&local_b8);
+          iVar5 = R_BoundsInCell_r(node + 1,findCellIndex,(Bounds *)&local_b8);
           if (iVar5 != 0) {
             return 1;
           }
@@ -125,10 +125,10 @@ int __cdecl R_BoundsInCell_r(mnode_t *param_1,int param_2,Bounds *param_3)
       else {
         iVar5 = 0;
 LAB_1422451e7:
-        uVar8 = (ulonglong)((param_1->rightChildOffset - 2) * iVar5) + 2;
+        uVar8 = (ulonglong)((node->rightChildOffset - 2) * iVar5) + 2;
       }
-      uVar3 = (&param_1->planeOrCellIndex)[uVar8];
-      param_1 = (mnode_t *)(&param_1->planeOrCellIndex + uVar8);
+      uVar3 = (&node->planeOrCellIndex)[uVar8];
+      node = (mnode_t *)(&node->planeOrCellIndex + uVar8);
       uVar7 = (uint)uVar3 - iVar1;
     } while (-1 < (int)uVar7);
   }
@@ -136,7 +136,7 @@ LAB_1422451e7:
     uVar7 = 0;
   }
   else {
-    uVar7 = (uint)(uVar3 - 1 == param_2);
+    uVar7 = (uint)(uVar3 - 1 == findCellIndex);
   }
   return uVar7;
 }
@@ -172,7 +172,7 @@ LAB_1422451e7:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_BoundsInCell(mnode_t *param_1,int param_2,Bounds *param_3)
+int __cdecl R_BoundsInCell(mnode_t *node,int findCellIndex,Bounds *bounds)
 
 {
   int iVar1;
@@ -183,14 +183,14 @@ int __cdecl R_BoundsInCell(mnode_t *param_1,int param_2,Bounds *param_3)
   ulonglong uVar6;
   uint uVar7;
   ulonglong uVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
+  float max;
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  float fVar16;
+  float fVar15;
   undefined1 auStackY_f8 [32];
   vec3_t vStack_b8;
   vec3_t vStack_ac;
@@ -203,16 +203,16 @@ int __cdecl R_BoundsInCell(mnode_t *param_1,int param_2,Bounds *param_3)
                        ASSERT_TYPE_ASSERT,"(rgp.world == &s_world)","%s");
   }
   iVar1 = s_world.dpvsPlanes.cellCount + 1;
-  vStack_b8._0_8_ = *(undefined8 *)&param_3->midPoint;
-  stack0xffffffffffffff50 = *(undefined8 *)((longlong)&param_3->midPoint + 8);
-  vStack_ac._4_8_ = *(undefined8 *)((longlong)&param_3->halfSize + 4);
-  uVar3 = param_1->planeOrCellIndex;
+  vStack_b8._0_8_ = *(undefined8 *)&bounds->midPoint;
+  stack0xffffffffffffff50 = *(undefined8 *)((longlong)&bounds->midPoint + 8);
+  vStack_ac._4_8_ = *(undefined8 *)((longlong)&bounds->halfSize + 4);
+  uVar3 = node->planeOrCellIndex;
   uVar7 = (uint)uVar3 - iVar1;
   if (-1 < (int)uVar7) {
-    uVar14 = 0x80000000;
-    uVar15 = 0x7fffffff;
-    fVar16 = 0.001;
-    fVar13 = 0.5;
+    uVar13 = 0x80000000;
+    uVar14 = 0x7fffffff;
+    fVar15 = 0.001;
+    fVar12 = 0.5;
     do {
       if (s_world.dpvsPlanes.planeCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -222,43 +222,43 @@ int __cdecl R_BoundsInCell(mnode_t *param_1,int param_2,Bounds *param_3)
                            "planeIndex doesn\'t index s_world.dpvsPlanes.planeCount\n\t%i not in [0, %i)"
                           );
       }
-      fVar9 = s_world.dpvsPlanes.planes[(int)uVar7].dist;
-      auVar10 = ZEXT464((uint)fVar9);
+      max = s_world.dpvsPlanes.planes[(int)uVar7].dist;
+      auVar9 = ZEXT464((uint)max);
       fVar4 = (s_world.dpvsPlanes.planes[(int)uVar7].normal.v[0] * vStack_b8.v[0] +
                s_world.dpvsPlanes.planes[(int)uVar7].normal.v[1] * vStack_b8.v[1] +
-              s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] * vStack_b8.v[2]) - fVar9;
-      fVar11 = ((float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[0] & uVar15) *
+              s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] * vStack_b8.v[2]) - max;
+      fVar10 = ((float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[0] & uVar14) *
                 vStack_ac.v[0] +
-                (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[1] & uVar15) *
+                (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[1] & uVar14) *
                 vStack_ac.v[1] +
-               (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] & uVar15) *
-               vStack_ac.v[2]) - fVar16;
-      if (fVar4 <= fVar11) {
-        if (fVar4 < (float)((uint)fVar11 ^ uVar14)) {
+               (float)((uint)s_world.dpvsPlanes.planes[(int)uVar7].normal.v[2] & uVar14) *
+               vStack_ac.v[2]) - fVar15;
+      if (fVar4 <= fVar10) {
+        if (fVar4 < (float)((uint)fVar10 ^ uVar13)) {
           iVar5 = 1;
           goto LAB_1422451e7;
         }
         bVar2 = s_world.dpvsPlanes.planes[(int)uVar7].type;
         uVar6 = (ulonglong)bVar2;
-        uVar8 = (ulonglong)param_1->rightChildOffset;
+        uVar8 = (ulonglong)node->rightChildOffset;
         if (bVar2 < 3) {
           fVar4 = *(float *)((longlong)&vStack_b8 + uVar6 * 4) + vStack_ac.v[uVar6];
-          fVar11 = *(float *)((longlong)&vStack_b8 + uVar6 * 4) - vStack_ac.v[uVar6];
-          auVar12 = ZEXT464((uint)fVar11);
-          *(float *)((longlong)&vStack_b8 + uVar6 * 4) = (fVar4 + fVar9) * fVar13;
-          vStack_ac.v[uVar6] = (fVar4 - fVar9) * fVar13;
-          if (fVar9 < fVar4) {
-            iVar5 = R_BoundsInCell_r(param_1 + 1,param_2,(Bounds *)&vStack_b8);
-            fVar11 = auVar12._0_4_;
-            fVar9 = auVar10._0_4_;
+          fVar10 = *(float *)((longlong)&vStack_b8 + uVar6 * 4) - vStack_ac.v[uVar6];
+          auVar11 = ZEXT464((uint)fVar10);
+          *(float *)((longlong)&vStack_b8 + uVar6 * 4) = (fVar4 + max) * fVar12;
+          vStack_ac.v[uVar6] = (fVar4 - max) * fVar12;
+          if (max < fVar4) {
+            iVar5 = R_BoundsInCell_r(node + 1,findCellIndex,(Bounds *)&vStack_b8);
+            fVar10 = auVar11._0_4_;
+            max = auVar9._0_4_;
             if (iVar5 != 0) {
               return 1;
             }
           }
-          Bounds_SetMinMax((Bounds *)&vStack_b8,(uint)bVar2,fVar11,fVar9);
+          Bounds_SetMinMax((Bounds *)&vStack_b8,(uint)bVar2,fVar10,max);
         }
         else {
-          iVar5 = R_BoundsInCell_r(param_1 + 1,param_2,(Bounds *)&vStack_b8);
+          iVar5 = R_BoundsInCell_r(node + 1,findCellIndex,(Bounds *)&vStack_b8);
           if (iVar5 != 0) {
             return 1;
           }
@@ -267,10 +267,10 @@ int __cdecl R_BoundsInCell(mnode_t *param_1,int param_2,Bounds *param_3)
       else {
         iVar5 = 0;
 LAB_1422451e7:
-        uVar8 = (ulonglong)((param_1->rightChildOffset - 2) * iVar5) + 2;
+        uVar8 = (ulonglong)((node->rightChildOffset - 2) * iVar5) + 2;
       }
-      uVar3 = (&param_1->planeOrCellIndex)[uVar8];
-      param_1 = (mnode_t *)(&param_1->planeOrCellIndex + uVar8);
+      uVar3 = (&node->planeOrCellIndex)[uVar8];
+      node = (mnode_t *)(&node->planeOrCellIndex + uVar8);
       uVar7 = (uint)uVar3 - iVar1;
     } while (-1 < (int)uVar7);
   }
@@ -278,7 +278,7 @@ LAB_1422451e7:
     uVar7 = 0;
   }
   else {
-    uVar7 = (uint)(uVar3 - 1 == param_2);
+    uVar7 = (uint)(uVar3 - 1 == findCellIndex);
   }
   return uVar7;
 }
@@ -286,25 +286,25 @@ LAB_1422451e7:
 
 // 142244AF0  Bounds_SetMinMax  (universal/bounds_inline.h:101)
 
-void __cdecl Bounds_SetMinMax(Bounds *param_1,uint param_2,float param_3,float param_4)
+void __cdecl Bounds_SetMinMax(Bounds *bounds,uint axis,float min,float max)
 
 {
-  if (2 < param_2) {
+  if (2 < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  (param_1->midPoint).v[(int)param_2] = (param_3 + param_4) * 0.5;
-  if (2 < param_2) {
+  (bounds->midPoint).v[(int)axis] = (min + max) * 0.5;
+  if (2 < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  *(float *)((longlong)&param_1->halfSize + (longlong)(int)param_2 * 4) = (param_4 - param_3) * 0.5;
+  *(float *)((longlong)&bounds->halfSize + (longlong)(int)axis * 4) = (max - min) * 0.5;
   return;
 }
 
@@ -331,16 +331,16 @@ void __cdecl Bounds_SetMinMax(Bounds *param_1,uint param_2,float param_3,float p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_AddEntitySurfacesInFrustumCmd(void *param_1)
+void __cdecl R_AddEntitySurfacesInFrustumCmd(void *data)
 
 {
-  GfxSceneEntity *pGVar1;
-  GfxWorld *pGVar2;
-  int iVar3;
-  DObjAnimMat *pDVar4;
-  float *pfVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
+  GfxSceneEntity *sceneEnt;
+  GfxWorld *pGVar1;
+  int iVar2;
+  DObjAnimMat *boneMatrix;
+  float *pfVar3;
+  longlong lVar4;
+  vec3_t *pvVar5;
   undefined1 auStackY_128 [32];
   GfxSceneEntity *local_f8;
   DObj *local_f0;
@@ -349,12 +349,12 @@ void __cdecl R_AddEntitySurfacesInFrustumCmd(void *param_1)
   vec3_t local_d4;
   ulonglong local_c8;
   
-  pGVar2 = rgp.world;
+  pGVar1 = rgp.world;
   local_e8 = 0xfffffffffffffffe;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_128;
-  pGVar1 = *(GfxSceneEntity **)((longlong)param_1 + 8);
-  pDVar4 = R_UpdateSceneEntBounds(pGVar1,&local_f8,&local_f0,1);
-  if (pDVar4 == (DObjAnimMat *)0x0) {
+  sceneEnt = *(GfxSceneEntity **)((longlong)data + 8);
+  boneMatrix = R_UpdateSceneEntBounds(sceneEnt,&local_f8,&local_f0,1);
+  if (boneMatrix == (DObjAnimMat *)0x0) {
     if (local_f8 == (GfxSceneEntity *)0x0) {
       return;
     }
@@ -367,48 +367,47 @@ void __cdecl R_AddEntitySurfacesInFrustumCmd(void *param_1)
                        ASSERT_TYPE_ASSERT,"(localSceneEnt)","%s");
   }
   GfxSceneEntity_GetBounds(&local_f8->cull,(Bounds *)&local_e0._s_1);
-  iVar3 = 0;
-  if (0 < *(int *)((longlong)param_1 + 0x18)) {
-    pfVar5 = (float *)(*(longlong *)((longlong)param_1 + 0x10) + 4);
+  iVar2 = 0;
+  if (0 < *(int *)((longlong)data + 0x18)) {
+    pfVar3 = (float *)(*(longlong *)((longlong)data + 0x10) + 4);
     do {
-      if (local_e0.v[0] * pfVar5[-1] + pfVar5[2] + local_d4.v[0] * ABS(pfVar5[-1]) +
-          local_e0.v[1] * *pfVar5 + local_d4.v[1] * ABS(*pfVar5) + local_e0.v[2] * pfVar5[1] +
-          local_d4.v[2] * ABS(pfVar5[1]) <= 0.0) goto LAB_142244ea8;
-      iVar3 = iVar3 + 1;
-      pfVar5 = pfVar5 + 4;
-    } while (iVar3 < *(int *)((longlong)param_1 + 0x18));
+      if (local_e0.v[0] * pfVar3[-1] + pfVar3[2] + local_d4.v[0] * ABS(pfVar3[-1]) +
+          local_e0.v[1] * *pfVar3 + local_d4.v[1] * ABS(*pfVar3) + local_e0.v[2] * pfVar3[1] +
+          local_d4.v[2] * ABS(pfVar3[1]) <= 0.0) goto LAB_142244ea8;
+      iVar2 = iVar2 + 1;
+      pfVar3 = pfVar3 + 4;
+    } while (iVar2 < *(int *)((longlong)data + 0x18));
   }
-  if ((((*(uint *)((longlong)param_1 + 0x20) == 0) &&
-       ((*(uint *)(*(longlong *)((longlong)param_1 + 8) + 0x56c) & 0x40000) != 0)) ||
-      (iVar3 = R_Umbra_IsBoxVisible
-                         ((Bounds *)&local_e0._s_1,*(uint *)((longlong)param_1 + 0x20),
-                          *(uint *)((longlong)param_1 + 0x24),false), iVar3 != 0)) &&
-     ((*(int *)((longlong)param_1 + 0x1c) < 0 ||
-      (iVar3 = R_BoundsInCell((mnode_t *)(pGVar2->dpvsPlanes).nodes,
-                              *(int *)((longlong)param_1 + 0x1c),(Bounds *)&local_e0._s_1),
-      iVar3 != 0)))) {
+  if ((((*(uint *)((longlong)data + 0x20) == 0) &&
+       ((*(uint *)(*(longlong *)((longlong)data + 8) + 0x56c) & 0x40000) != 0)) ||
+      (iVar2 = R_Umbra_IsBoxVisible
+                         ((Bounds *)&local_e0._s_1,*(uint *)((longlong)data + 0x20),
+                          *(uint *)((longlong)data + 0x24),false), iVar2 != 0)) &&
+     ((*(int *)((longlong)data + 0x1c) < 0 ||
+      (iVar2 = R_BoundsInCell((mnode_t *)(pGVar1->dpvsPlanes).nodes,*(int *)((longlong)data + 0x1c),
+                              (Bounds *)&local_e0._s_1), iVar2 != 0)))) {
     CG_CullIn((local_f8->info).pose);
-    R_SkinSceneDObj(pGVar1,local_f8,local_f0,pDVar4,GfxViewDomain_World);
+    R_SkinSceneDObj(sceneEnt,local_f8,local_f0,boneMatrix,GfxViewDomain_World);
     if (local_f8->entnum == gfxCfg.entnumNone) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs_entity.cpp",0x99,
                          ASSERT_TYPE_ASSERT,"(localSceneEnt->entnum != gfxCfg.entnumNone)","%s");
     }
-    *(undefined1 *)(local_f8->entnum + *(longlong *)param_1) = 1;
+    *(undefined1 *)(local_f8->entnum + *(longlong *)data) = 1;
   }
   else {
 LAB_142244ea8:
     CG_UsedDObjCalcPose((local_f8->info).pose);
   }
-  pvVar7 = &local_e0;
-  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+  pvVar5 = &local_e0;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
   }
-  pvVar7 = &local_d4;
-  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+  pvVar5 = &local_d4;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
   }
   return;
 }

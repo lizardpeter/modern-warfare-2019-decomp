@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -179,29 +179,29 @@ void __cdecl _dynamic_initializer_for__s_CG_ClientModel_RuntimeData__(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CG_ClientModel_RuntimeData * __cdecl
-CG_ClientModel_GetRuntimeData(LocalClientNum_t param_1,uint param_2)
+CG_ClientModel_GetRuntimeData(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x8e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x8f,ASSERT_TYPE_ASSERT,
@@ -210,14 +210,14 @@ CG_ClientModel_GetRuntimeData(LocalClientNum_t param_1,uint param_2)
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x90,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  return s_CG_ClientModel_RuntimeData[(int)param_1] + param_2;
+  return s_CG_ClientModel_RuntimeData[(int)localClientNum] + clientModelIdx;
 }
 
 
@@ -259,22 +259,22 @@ uint __cdecl CG_ClientModel_GetClipmapPoolSize(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsScriptableLinked(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_IsScriptableLinked(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xac,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xad,ASSERT_TYPE_ASSERT,
@@ -283,7 +283,7 @@ bool __cdecl CG_ClientModel_IsScriptableLinked(LocalClientNum_t param_1,uint par
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xae,ASSERT_TYPE_ASSERT,
@@ -292,7 +292,7 @@ bool __cdecl CG_ClientModel_IsScriptableLinked(LocalClientNum_t param_1,uint par
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_CG_ClientModel_ScriptableLinked + (int)param_1),param_2);
+                     (s_CG_ClientModel_ScriptableLinked + (int)localClientNum),clientModelIdx);
   return bVar1;
 }
 
@@ -318,74 +318,74 @@ bool __cdecl CG_ClientModel_IsScriptableLinked(LocalClientNum_t param_1,uint par
 
 void __cdecl
 CG_ClientModel_SetRuntimeDataModel
-          (LocalClientNum_t param_1,uint param_2,CG_ClientModel_RuntimeData *param_3,XModel *param_4
-          )
+          (LocalClientNum_t localClientNum,uint clientModelIdx,
+          CG_ClientModel_RuntimeData *runtimeData,XModel *model)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  bVar2 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xdd,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xde,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  param_3->models[0] = param_4;
-  param_3->attach_names[0] = 0;
-  param_3->modelCount = (ushort)(param_4 != (XModel *)0x0);
-  (param_3->weapon).weaponIdx = 0;
-  (param_3->weapon).stickerIndices[0] = 0;
-  (param_3->weapon).stickerIndices[1] = 0;
-  (param_3->weapon).stickerIndices[2] = 0;
-  *(undefined8 *)((param_3->weapon).stickerIndices + 3) = 0;
-  (param_3->weapon).weaponAttachments[2] = '\0';
-  (param_3->weapon).weaponAttachments[3] = '\0';
-  (param_3->weapon).weaponAttachments[4] = '\0';
-  (param_3->weapon).weaponAttachments[5] = '\0';
-  (param_3->weapon).weaponAttachments[6] = '\0';
-  (param_3->weapon).weaponAttachments[7] = '\0';
-  (param_3->weapon).weaponAttachments[8] = '\0';
-  (param_3->weapon).weaponAttachments[9] = '\0';
-  *(undefined8 *)((param_3->weapon).weaponAttachments + 10) = 0;
-  (param_3->weapon).attachmentVariationIndices[5] = '\0';
-  (param_3->weapon).attachmentVariationIndices[6] = '\0';
-  (param_3->weapon).attachmentVariationIndices[7] = '\0';
-  (param_3->weapon).attachmentVariationIndices[8] = '\0';
-  (param_3->weapon).attachmentVariationIndices[9] = '\0';
-  (param_3->weapon).attachmentVariationIndices[10] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0xb] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0xc] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0xd] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0xe] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0xf] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x10] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x11] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x12] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x13] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x14] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x15] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x16] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x17] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x18] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x19] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x1a] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x1b] = '\0';
-  (param_3->weapon).attachmentVariationIndices[0x1c] = '\0';
-  (param_3->weapon).weaponCamo = '\0';
-  (param_3->weapon).weaponLootId = '\0';
-  (param_3->weapon).scopeVariation = '\0';
-  (param_3->weapon).visualAttachmentHighAddr = '\0';
-  param_3->isWeaponLoaded = false;
-  param_3->hudOutlineEnabled = false;
+  runtimeData->models[0] = model;
+  runtimeData->attach_names[0] = 0;
+  runtimeData->modelCount = (ushort)(model != (XModel *)0x0);
+  (runtimeData->weapon).weaponIdx = 0;
+  (runtimeData->weapon).stickerIndices[0] = 0;
+  (runtimeData->weapon).stickerIndices[1] = 0;
+  (runtimeData->weapon).stickerIndices[2] = 0;
+  *(undefined8 *)((runtimeData->weapon).stickerIndices + 3) = 0;
+  (runtimeData->weapon).weaponAttachments[2] = '\0';
+  (runtimeData->weapon).weaponAttachments[3] = '\0';
+  (runtimeData->weapon).weaponAttachments[4] = '\0';
+  (runtimeData->weapon).weaponAttachments[5] = '\0';
+  (runtimeData->weapon).weaponAttachments[6] = '\0';
+  (runtimeData->weapon).weaponAttachments[7] = '\0';
+  (runtimeData->weapon).weaponAttachments[8] = '\0';
+  (runtimeData->weapon).weaponAttachments[9] = '\0';
+  *(undefined8 *)((runtimeData->weapon).weaponAttachments + 10) = 0;
+  (runtimeData->weapon).attachmentVariationIndices[5] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[6] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[7] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[8] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[9] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[10] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0xb] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0xc] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0xd] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0xe] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0xf] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x10] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x11] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x12] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x13] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x14] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x15] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x16] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x17] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x18] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x19] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x1a] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x1b] = '\0';
+  (runtimeData->weapon).attachmentVariationIndices[0x1c] = '\0';
+  (runtimeData->weapon).weaponCamo = '\0';
+  (runtimeData->weapon).weaponLootId = '\0';
+  (runtimeData->weapon).scopeVariation = '\0';
+  (runtimeData->weapon).visualAttachmentHighAddr = '\0';
+  runtimeData->isWeaponLoaded = false;
+  runtimeData->hudOutlineEnabled = false;
   pdVar1 = DVARFLT_r_hudOutlineWidth;
   if (DVARFLT_r_hudOutlineWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -393,11 +393,11 @@ CG_ClientModel_SetRuntimeDataModel
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_r_hudOutlineWidth);
-  param_3->hudOutlineLineWidth = (uchar)(int)(pdVar1->current).value;
-  param_3->hudOutlineRenderMode = '\0';
+  runtimeData->hudOutlineLineWidth = (uchar)(int)(pdVar1->current).value;
+  runtimeData->hudOutlineRenderMode = '\0';
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_StreamingWeapons + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_StreamingWeapons + (int)localClientNum),clientModelIdx);
   return;
 }
 
@@ -424,8 +424,8 @@ CG_ClientModel_SetRuntimeDataModel
 
 void __cdecl
 CG_ClientModel_SetRuntimeDataWeapon
-          (LocalClientNum_t param_1,uint param_2,CG_ClientModel_RuntimeData *param_3,Weapon *param_4
-          )
+          (LocalClientNum_t localClientNum,uint clientModelIdx,
+          CG_ClientModel_RuntimeData *runtimeData,Weapon *weapon)
 
 {
   undefined8 uVar1;
@@ -442,66 +442,66 @@ CG_ClientModel_SetRuntimeDataWeapon
   CgWeaponSystem *pCVar12;
   XModel *pXVar13;
   
-  bVar11 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar11 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xee,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xef,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  bVar11 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar11 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xc1,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (param_4->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xc2,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
   }
-  pCVar12 = CgWeaponSystem::GetWeaponSystem(param_1);
-  bVar11 = (bool)(**(code **)(pCVar12->_padding_ + 0xb8))(pCVar12,param_4);
-  param_3->isWeaponLoaded = bVar11;
-  pXVar13 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,param_4,false,bVar11 == false,false,false,false);
-  param_3->models[0] = pXVar13;
-  param_3->attach_names[0] = 0;
-  param_3->modelCount = (ushort)(pXVar13 != (XModel *)0x0);
-  uVar4 = param_4->stickerIndices[0];
-  uVar5 = param_4->stickerIndices[1];
-  uVar6 = param_4->stickerIndices[2];
-  uVar1 = *(undefined8 *)(param_4->stickerIndices + 3);
-  uVar2 = *(undefined8 *)(param_4->weaponAttachments + 2);
-  uVar3 = *(undefined8 *)(param_4->weaponAttachments + 10);
-  (param_3->weapon).weaponIdx = param_4->weaponIdx;
-  (param_3->weapon).stickerIndices[0] = uVar4;
-  (param_3->weapon).stickerIndices[1] = uVar5;
-  (param_3->weapon).stickerIndices[2] = uVar6;
-  *(undefined8 *)((param_3->weapon).stickerIndices + 3) = uVar1;
-  *(undefined8 *)((param_3->weapon).weaponAttachments + 2) = uVar2;
-  *(undefined8 *)((param_3->weapon).weaponAttachments + 10) = uVar3;
-  uVar1 = *(undefined8 *)(param_4->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 5);
-  *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0xd) = uVar1;
-  *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 0x15);
-  uVar7 = param_4->weaponLootId;
-  uVar8 = param_4->scopeVariation;
-  uVar9 = param_4->visualAttachmentHighAddr;
-  (param_3->weapon).weaponCamo = param_4->weaponCamo;
-  (param_3->weapon).weaponLootId = uVar7;
-  (param_3->weapon).scopeVariation = uVar8;
-  (param_3->weapon).visualAttachmentHighAddr = uVar9;
-  param_3->hudOutlineEnabled = false;
+  pCVar12 = CgWeaponSystem::GetWeaponSystem(localClientNum);
+  bVar11 = (bool)(**(code **)(pCVar12->_padding_ + 0xb8))(pCVar12,weapon);
+  runtimeData->isWeaponLoaded = bVar11;
+  pXVar13 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,weapon,false,bVar11 == false,false,false,false);
+  runtimeData->models[0] = pXVar13;
+  runtimeData->attach_names[0] = 0;
+  runtimeData->modelCount = (ushort)(pXVar13 != (XModel *)0x0);
+  uVar4 = weapon->stickerIndices[0];
+  uVar5 = weapon->stickerIndices[1];
+  uVar6 = weapon->stickerIndices[2];
+  uVar1 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  (runtimeData->weapon).weaponIdx = weapon->weaponIdx;
+  (runtimeData->weapon).stickerIndices[0] = uVar4;
+  (runtimeData->weapon).stickerIndices[1] = uVar5;
+  (runtimeData->weapon).stickerIndices[2] = uVar6;
+  *(undefined8 *)((runtimeData->weapon).stickerIndices + 3) = uVar1;
+  *(undefined8 *)((runtimeData->weapon).weaponAttachments + 2) = uVar2;
+  *(undefined8 *)((runtimeData->weapon).weaponAttachments + 10) = uVar3;
+  uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((runtimeData->weapon).attachmentVariationIndices + 5) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((runtimeData->weapon).attachmentVariationIndices + 0xd) = uVar1;
+  *(undefined8 *)((runtimeData->weapon).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  uVar7 = weapon->weaponLootId;
+  uVar8 = weapon->scopeVariation;
+  uVar9 = weapon->visualAttachmentHighAddr;
+  (runtimeData->weapon).weaponCamo = weapon->weaponCamo;
+  (runtimeData->weapon).weaponLootId = uVar7;
+  (runtimeData->weapon).scopeVariation = uVar8;
+  (runtimeData->weapon).visualAttachmentHighAddr = uVar9;
+  runtimeData->hudOutlineEnabled = false;
   pdVar10 = DVARFLT_r_hudOutlineWidth;
   if (DVARFLT_r_hudOutlineWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -509,11 +509,11 @@ CG_ClientModel_SetRuntimeDataWeapon
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_r_hudOutlineWidth);
-  param_3->hudOutlineLineWidth = (uchar)(int)(pdVar10->current).value;
-  param_3->hudOutlineRenderMode = '\0';
+  runtimeData->hudOutlineLineWidth = (uchar)(int)(pdVar10->current).value;
+  runtimeData->hudOutlineRenderMode = '\0';
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_StreamingWeapons + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_StreamingWeapons + (int)localClientNum),clientModelIdx);
   return;
 }
 
@@ -538,59 +538,59 @@ CG_ClientModel_SetRuntimeDataWeapon
 
 void __cdecl
 CG_ClientModel_SetRuntimeDataAnim
-          (LocalClientNum_t param_1,uint param_2,CG_ClientModel_RuntimeData *param_3,
-          scr_string_t param_4,XAnim_s *param_5,XAnimParts *param_6,scr_anim_t param_7)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,
+          CG_ClientModel_RuntimeData *runtimeData,scr_string_t animationTreeName,XAnim_s *animations
+          ,XAnimParts *animation,scr_anim_t animationIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0) {
+  if (((&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] &
+      0x80000000U >> ((byte)localClientNum & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xfe,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  param_3->animations = param_5;
-  param_3->animation = param_6;
-  param_3->animationTreeName = param_4;
-  (param_3->animationIndex).field0_0x0 = param_7.field0_0x0;
+  runtimeData->animations = animations;
+  runtimeData->animation = animation;
+  runtimeData->animationTreeName = animationTreeName;
+  (runtimeData->animationIndex).field0_0x0 = animationIndex.field0_0x0;
   return;
 }
 
 
 // 141E34F40  setBit  (qcommon/bitarray.h:262)
 
-void __thiscall
-bitarray_base<bitarray<384>_>::setBit(bitarray_base<bitarray<384>_> *this,uint param_1)
+void __thiscall bitarray_base<bitarray<384>_>::setBit(bitarray_base<bitarray<384>_> *this,uint pos)
 
 {
-  if (0x17f < param_1) {
+  if (0x17f < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -615,40 +615,40 @@ bitarray_base<bitarray<384>_>::setBit(bitarray_base<bitarray<384>_> *this,uint p
 
 void __cdecl
 CG_ClientModel_SetRuntimeDataMisc
-          (LocalClientNum_t param_1,uint param_2,CG_ClientModel_RuntimeData *param_3,
-          scr_string_t param_4,bool param_5,bool param_6)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,
+          CG_ClientModel_RuntimeData *runtimeData,scr_string_t name,bool noPhysics,bool noCloth)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0) {
+  if (((&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] &
+      0x80000000U >> ((byte)localClientNum & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x10a,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x10b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  param_3->noPhysics = param_5;
-  param_3->name = param_4;
-  param_3->noCloth = param_6;
+  runtimeData->noPhysics = noPhysics;
+  runtimeData->name = name;
+  runtimeData->noCloth = noCloth;
   return;
 }
 
@@ -682,19 +682,19 @@ CG_ClientModel_SetRuntimeDataMisc
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t localClientNum)
 
 {
-  cpose_t *pcVar1;
-  bool bVar2;
-  CG_ClientModel_RuntimeData *pCVar3;
-  XAnim_s *pXVar4;
-  scr_anim_t sVar5;
-  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var6;
-  vec3_t *pvVar7;
-  longlong lVar8;
-  uint uVar9;
-  float fVar10;
+  cpose_t *pose;
+  bool bVar1;
+  CG_ClientModel_RuntimeData *runtimeData;
+  XAnim_s *animations;
+  scr_anim_t animationIndex;
+  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var2;
+  vec3_t *pvVar3;
+  longlong lVar4;
+  uint clientModelIdx;
+  float fVar5;
   undefined1 auStackY_c8 [32];
   vec3_t local_70;
   bitarray<384> *local_60;
@@ -704,8 +704,8 @@ void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar2 = CG_ClientModel_IsClientInitialized(param_1);
-  if (!bVar2) {
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x116,ASSERT_TYPE_ASSERT,
@@ -718,12 +718,12 @@ void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
                        "( cm.mapEnts->numClientModels ) <= ( CLIENT_MODEL_MAX_COUNT )",
                        "%s <= %s\n\t%i, %i");
   }
-  uVar9 = 0;
+  clientModelIdx = 0;
   if ((cm.mapEnts)->numClientModels != 0) {
-    local_60 = s_CG_ClientModel_NeedsPrevPoseReset + (int)param_1;
-    fVar10 = 4096.0;
+    local_60 = s_CG_ClientModel_NeedsPrevPoseReset + (int)localClientNum;
+    fVar5 = 4096.0;
     do {
-      if (0x17f < uVar9) {
+      if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0xd2,ASSERT_TYPE_ASSERT,
@@ -736,7 +736,7 @@ void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0xa5,ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
       }
-      if ((cm.mapEnts)->numClientModels <= uVar9) {
+      if ((cm.mapEnts)->numClientModels <= clientModelIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0xd3,ASSERT_TYPE_ASSERT,
@@ -750,43 +750,46 @@ void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0xd4,ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
       }
-      pvVar7 = &(cm.mapEnts)->clientModels[uVar9].spawnOrigin;
-      if (*(longlong *)(pvVar7 + 2) == 0) {
+      pvVar3 = &(cm.mapEnts)->clientModels[clientModelIdx].spawnOrigin;
+      if (*(longlong *)(pvVar3 + 2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x11e,ASSERT_TYPE_ASSERT,"(clientModel.model)","%s");
       }
-      pCVar3 = CG_ClientModel_GetRuntimeData(param_1,uVar9);
-      pcVar1 = &pCVar3->pose;
-      pXVar4 = CG_ClientModel_GetClipmapAnims(uVar9);
-      sVar5 = CG_ClientModel_GetClipmapAnimIndex(uVar9);
-      CG_ClientModel_SetRuntimeDataModel(param_1,uVar9,pCVar3,*(XModel **)(pvVar7 + 2));
+      runtimeData = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+      pose = &runtimeData->pose;
+      animations = CG_ClientModel_GetClipmapAnims(clientModelIdx);
+      animationIndex = CG_ClientModel_GetClipmapAnimIndex(clientModelIdx);
+      CG_ClientModel_SetRuntimeDataModel
+                (localClientNum,clientModelIdx,runtimeData,*(XModel **)(pvVar3 + 2));
       CG_ClientModel_SetRuntimeDataAnim
-                (param_1,uVar9,pCVar3,*(scr_string_t *)((longlong)pvVar7 + 0x20),pXVar4,
-                 *(XAnimParts **)((longlong)pvVar7 + 0x28),sVar5);
+                (localClientNum,clientModelIdx,runtimeData,
+                 *(scr_string_t *)((longlong)pvVar3 + 0x20),animations,
+                 *(XAnimParts **)((longlong)pvVar3 + 0x28),animationIndex);
       CG_ClientModel_SetRuntimeDataMisc
-                (param_1,uVar9,pCVar3,(scr_string_t)pvVar7[4].v[0],
-                 *(bool *)((longlong)pvVar7 + 0x34),*(bool *)((longlong)pvVar7 + 0x35));
-      local_70.v[0] = pvVar7->v[0];
-      local_70.v[1] = pvVar7->v[1];
-      local_70.v[2] = pvVar7->v[2];
-      (pCVar3->pose).angles.v[0] = pvVar7[1].v[0];
-      (pCVar3->pose).angles.v[1] = *(float *)((longlong)pvVar7 + 0x10);
-      (pCVar3->pose).angles.v[2] = *(float *)((longlong)pvVar7 + 0x14);
-      if (0x17f < uVar9) {
+                (localClientNum,clientModelIdx,runtimeData,(scr_string_t)pvVar3[4].v[0],
+                 *(bool *)((longlong)pvVar3 + 0x34),*(bool *)((longlong)pvVar3 + 0x35));
+      local_70.v[0] = pvVar3->v[0];
+      local_70.v[1] = pvVar3->v[1];
+      local_70.v[2] = pvVar3->v[2];
+      (runtimeData->pose).angles.v[0] = pvVar3[1].v[0];
+      (runtimeData->pose).angles.v[1] = *(float *)((longlong)pvVar3 + 0x10);
+      (runtimeData->pose).angles.v[2] = *(float *)((longlong)pvVar3 + 0x14);
+      if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((local_60->array[uVar9 >> 5] & 0x80000000U >> ((byte)uVar9 & 0x1f)) != 0) {
+      if ((local_60->array[clientModelIdx >> 5] & 0x80000000U >> ((byte)clientModelIdx & 0x1f)) != 0
+         ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x130,ASSERT_TYPE_ASSERT,
                            "(!s_CG_ClientModel_NeedsPrevPoseReset[localClientNum].testBit( clientModelIdx ))"
                            ,"%s\n\tShould not have any of those bits set");
       }
-      CG_ClientModel_SetPrevPose(param_1,uVar9,pvVar7,pvVar7 + 1);
+      CG_ClientModel_SetPrevPose(localClientNum,clientModelIdx,pvVar3,pvVar3 + 1);
       if (((((uint)local_70.v[0] & 0x7f800000) == 0x7f800000) ||
           (((uint)local_70.v[1] & 0x7f800000) == 0x7f800000)) ||
          (((uint)local_70.v[2] & 0x7f800000) == 0x7f800000)) {
@@ -796,42 +799,43 @@ void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
                            "( !IS_NAN( ( inOrigin )[0] ) && !IS_NAN( ( inOrigin )[1] ) && !IS_NAN( ( inOrigin )[2] ) )"
                            ,"%s");
       }
-      if (pcVar1 == (cpose_t *)0x0) {
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x19c,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      if ((pCVar3->pose).origin.Set_origin == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0) {
+      if ((runtimeData->pose).origin.Set_origin == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0)
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x19d,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Set_origin)","%s");
       }
-      if ((pCVar3->pose).isEntityPose != '\0') {
-        CG_Pose_ValidateSetEntityPoseOrigin(pcVar1);
-        (pCVar3->pose).entOriginSet = '\x01';
-        (pCVar3->pose).hasStaleEntityPose = '\x01';
+      if ((runtimeData->pose).isEntityPose != '\0') {
+        CG_Pose_ValidateSetEntityPoseOrigin(pose);
+        (runtimeData->pose).entOriginSet = '\x01';
+        (runtimeData->pose).hasStaleEntityPose = '\x01';
       }
-      p_Var6 = ObfuscateSetFunctionPointer_origin((pCVar3->pose).origin.Set_origin,pcVar1);
-      if ((pCVar3->pose).isPosePrecise == '\0') {
-        pvVar7 = &local_70;
+      p_Var2 = ObfuscateSetFunctionPointer_origin((runtimeData->pose).origin.Set_origin,pose);
+      if ((runtimeData->pose).isPosePrecise == '\0') {
+        pvVar3 = &local_70;
       }
       else {
-        local_50.v[0] = (float)(int)(fVar10 * local_70.v[0]);
-        local_50.v[1] = (float)(int)(fVar10 * local_70.v[1]);
-        local_50.v[2] = (float)(int)(fVar10 * local_70.v[2]);
-        pvVar7 = &local_50;
+        local_50.v[0] = (float)(int)(fVar5 * local_70.v[0]);
+        local_50.v[1] = (float)(int)(fVar5 * local_70.v[1]);
+        local_50.v[2] = (float)(int)(fVar5 * local_70.v[2]);
+        pvVar3 = &local_50;
       }
-      (*p_Var6)(pvVar7,(vec4_t *)&(pCVar3->pose).origin.origin);
-      (pCVar3->pose).actualOrigin.v[0] = local_70.v[0];
-      (pCVar3->pose).actualOrigin.v[1] = local_70.v[1];
-      (pCVar3->pose).actualOrigin.v[2] = local_70.v[2];
-      pvVar7 = &local_70;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar7 = 0;
-        pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+      (*p_Var2)(pvVar3,(vec4_t *)&(runtimeData->pose).origin.origin);
+      (runtimeData->pose).actualOrigin.v[0] = local_70.v[0];
+      (runtimeData->pose).actualOrigin.v[1] = local_70.v[1];
+      (runtimeData->pose).actualOrigin.v[2] = local_70.v[2];
+      pvVar3 = &local_70;
+      for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+        *(undefined1 *)pvVar3 = 0;
+        pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < (cm.mapEnts)->numClientModels);
+      clientModelIdx = clientModelIdx + 1;
+    } while (clientModelIdx < (cm.mapEnts)->numClientModels);
   }
   return;
 }
@@ -840,17 +844,17 @@ void __cdecl CG_ClientModel_ParseClipmap(LocalClientNum_t param_1)
 // 141E34E80  resetBit  (qcommon/bitarray.h:289)
 
 void __thiscall
-bitarray_base<bitarray<384>_>::resetBit(bitarray_base<bitarray<384>_> *this,uint param_1)
+bitarray_base<bitarray<384>_>::resetBit(bitarray_base<bitarray<384>_> *this,uint pos)
 
 {
-  if (0x17f < param_1) {
+  if (0x17f < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
   return;
 }
 
@@ -878,29 +882,29 @@ bitarray_base<bitarray<384>_>::resetBit(bitarray_base<bitarray<384>_> *this,uint
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsClientModelLoaded(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_IsClientModelLoaded(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x160,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x161,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x162,ASSERT_TYPE_ASSERT,
@@ -909,7 +913,7 @@ bool __cdecl CG_ClientModel_IsClientModelLoaded(LocalClientNum_t param_1,uint pa
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x163,ASSERT_TYPE_ASSERT,
@@ -921,10 +925,10 @@ bool __cdecl CG_ClientModel_IsClientModelLoaded(LocalClientNum_t param_1,uint pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
   }
-  if ((cm.mapEnts)->numClientModels <= param_2) {
+  if ((cm.mapEnts)->numClientModels <= clientModelIdx) {
     uVar2 = CG_ClientModel_GetClipmapPoolSize();
-    if (param_2 < uVar2 + 0x100) {
-      bVar1 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
+    if (clientModelIdx < uVar2 + 0x100) {
+      bVar1 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
       return bVar1;
     }
   }
@@ -955,24 +959,26 @@ bool __cdecl CG_ClientModel_IsClientModelLoaded(LocalClientNum_t param_1,uint pa
 /* WARNING: Enum "CharacterModelType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint param_2,DObj *param_3)
+bool __cdecl
+CG_ClientModel_InitClientModelDObj
+          (LocalClientNum_t localClientNum,uint clientModelIdx,DObj *recycledDObj)
 
 {
-  ushort *puVar1;
-  bool bVar2;
-  char cVar3;
-  uint uVar4;
-  CG_ClientModel_RuntimeData *pCVar5;
-  ClGameModeApplication *pCVar6;
-  CG_ClientModel_RuntimeData *pCVar7;
-  CgWeaponSystem *pCVar8;
-  XModel *pXVar9;
-  DObjCamoParams *pDVar10;
-  DObjStickerSlotList *pDVar11;
-  XAnimTree *pXVar12;
-  int iVar13;
-  Weapon *pWVar14;
-  float fVar15;
+  ushort *numModels;
+  bool bVar1;
+  char cVar2;
+  uint uVar3;
+  CG_ClientModel_RuntimeData *pCVar4;
+  ClGameModeApplication *pCVar5;
+  CG_ClientModel_RuntimeData *pCVar6;
+  CgWeaponSystem *pCVar7;
+  XModel *model;
+  DObjCamoParams *camoParams;
+  DObjStickerSlotList *pDVar8;
+  XAnimTree *pXVar9;
+  int iVar10;
+  Weapon *pWVar11;
+  float time;
   undefined1 auStackY_728 [32];
   scr_string_t *local_6c0;
   DObjCamoParams local_6b0;
@@ -982,23 +988,23 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_728;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x179,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar2 = CG_ClientModel_IsClientInitialized(param_1);
-  if (!bVar2) {
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x17a,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar4 = CG_ClientModel_GetCount(param_1);
-  if (uVar4 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar3 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar3 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x17b,ASSERT_TYPE_ASSERT,
@@ -1007,26 +1013,27 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x17c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  bVar2 = CG_ClientModel_IsInitialized(param_1,param_2);
-  if (bVar2) {
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x17d,ASSERT_TYPE_ASSERT,
                        "(!CG_ClientModel_IsInitialized( localClientNum, clientModelIdx ))","%s");
   }
-  bVar2 = CG_ClientModel_IsModifiable(param_1,param_2);
-  if ((!bVar2) || (bVar2 = CG_ClientModel_IsModifiableAssetRequired(param_1,param_2), bVar2)) {
-    pCVar5 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-    puVar1 = &pCVar5->modelCount;
-    if (*puVar1 != 0) {
-      if (0x17f < param_2) {
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
+  if ((!bVar1) ||
+     (bVar1 = CG_ClientModel_IsModifiableAssetRequired(localClientNum,clientModelIdx), bVar1)) {
+    pCVar4 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+    numModels = &pCVar4->modelCount;
+    if (*numModels != 0) {
+      if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x18e,ASSERT_TYPE_ASSERT,
@@ -1035,16 +1042,16 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
                            "entNum not in [ENTITYNUM_CLIENTMODEL_START, ENTITYNUM_CLIENTMODEL_END - 1]\n\t%i not in [%i, %i]"
                           );
       }
-      bVar2 = CG_ClientModel_IsClientInitialized(param_1);
-      if (!bVar2) {
+      bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x13c,ASSERT_TYPE_ASSERT,
                            "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
       }
-      uVar4 = CG_ClientModel_GetCount(param_1);
-      if (uVar4 <= param_2) {
-        CG_ClientModel_GetCount(param_1);
+      uVar3 = CG_ClientModel_GetCount(localClientNum);
+      if (uVar3 <= clientModelIdx) {
+        CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x13d,ASSERT_TYPE_ASSERT,
@@ -1053,77 +1060,77 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
                            "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                           );
       }
-      pCVar6 = ClGameModeApplication::GetActiveClientApplication();
-      if (pCVar6 == (ClGameModeApplication *)0x0) {
+      pCVar5 = ClGameModeApplication::GetActiveClientApplication();
+      if (pCVar5 == (ClGameModeApplication *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x141,ASSERT_TYPE_ASSERT,"(clGameApp)","%s");
       }
-      pCVar7 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-      if (pCVar7->models[0] != (XModel *)0x0) {
-        cVar3 = (**(code **)((longlong)*pCVar6 + 200))(pCVar6);
-        if (cVar3 == '\0') {
+      pCVar6 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+      if (pCVar6->models[0] != (XModel *)0x0) {
+        cVar2 = (**(code **)((longlong)*pCVar5 + 200))(pCVar5);
+        if (cVar2 == '\0') {
           bitarray_base<bitarray<384>_>::setBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_CG_ClientModel_SubAssetsLoadingState + (int)param_1),param_2);
+                     (s_CG_ClientModel_SubAssetsLoadingState + (int)localClientNum),clientModelIdx);
         }
         else {
           bitarray_base<bitarray<384>_>::resetBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_CG_ClientModel_SubAssetsLoadingState + (int)param_1),param_2);
+                     (s_CG_ClientModel_SubAssetsLoadingState + (int)localClientNum),clientModelIdx);
         }
       }
-      bVar2 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
-      if (!bVar2) {
+      bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
+      if (!bVar1) {
         bitarray_base<bitarray<384>_>::setBit
-                  ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Initialized + (int)param_1),
-                   param_2);
-        pWVar14 = &pCVar5->weapon;
-        if (pWVar14->weaponIdx == 0) {
-          pCVar7 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-          if (pCVar7->models[0] == (XModel *)0x0) {
+                  ((bitarray_base<bitarray<384>_> *)
+                   (s_CG_ClientModel_Initialized + (int)localClientNum),clientModelIdx);
+        pWVar11 = &pCVar4->weapon;
+        if (pWVar11->weaponIdx == 0) {
+          pCVar6 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+          if (pCVar6->models[0] == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                ,0x1c3,ASSERT_TYPE_ASSERT,
                                "(CG_ClientModel_GetModel( localClientNum, clientModelIdx, 0 ))","%s"
                               );
           }
-          bVar2 = CG_ClientModel_IsClientModelLoaded(param_1,param_2);
-          if (!bVar2) {
+          bVar1 = CG_ClientModel_IsClientModelLoaded(localClientNum,clientModelIdx);
+          if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                ,0x1c4,ASSERT_TYPE_ASSERT,
                                "(CG_ClientModel_IsClientModelLoaded( localClientNum, clientModelIdx ))"
                                ,"%s");
           }
-          if (0x10 < *puVar1) {
+          if (0x10 < *numModels) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                ,0x1c5,ASSERT_TYPE_ASSERT,
                                "( runtimeData.modelCount ) <= ( CLIENT_MODEL_MAX_XMODELS )",
                                "%s <= %s\n\t%i, %i");
           }
-          iVar13 = 0;
-          if (*puVar1 != 0) {
-            local_6c0 = pCVar5->attach_names;
-            pCVar7 = pCVar5;
+          iVar10 = 0;
+          if (*numModels != 0) {
+            local_6c0 = pCVar4->attach_names;
+            pCVar6 = pCVar4;
             do {
-              if (pCVar7->models[0] == (XModel *)0x0) {
+              if (pCVar6->models[0] == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                    ,0x1cc,ASSERT_TYPE_ASSERT,"(model)","%s");
               }
-              DObjInitModel(pCVar7->models[0],*local_6c0,false,false,(DObjCamoParams *)0x0,
-                            local_558 + iVar13);
-              iVar13 = iVar13 + 1;
+              DObjInitModel(pCVar6->models[0],*local_6c0,false,false,(DObjCamoParams *)0x0,
+                            local_558 + iVar10);
+              iVar10 = iVar10 + 1;
               local_6c0 = local_6c0 + 1;
-              pCVar7 = (CG_ClientModel_RuntimeData *)(pCVar7->models + 1);
-            } while (iVar13 < (int)(uint)*puVar1);
+              pCVar6 = (CG_ClientModel_RuntimeData *)(pCVar6->models + 1);
+            } while (iVar10 < (int)(uint)*numModels);
           }
         }
         else {
-          uVar4 = BG_Camo_GetCamoCount();
-          if (uVar4 <= (pCVar5->weapon).weaponCamo) {
+          uVar3 = BG_Camo_GetCamoCount();
+          if (uVar3 <= (pCVar4->weapon).weaponCamo) {
             BG_Camo_GetCamoCount();
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -1133,28 +1140,28 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
                                "runtimeData.weapon.weaponCamo doesn\'t index BG_Camo_GetCamoCount()\n\t%i not in [0, %i)"
                               );
           }
-          pCVar8 = CgWeaponSystem::GetWeaponSystem(param_1);
-          bVar2 = (bool)(**(code **)(pCVar8->_padding_ + 0xb8))(pCVar8,pWVar14);
-          pXVar9 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,pWVar14,false,bVar2 == false,false,false,
-                                      false);
-          if (pXVar9 == (XModel *)0x0) {
-            BG_GetWeaponBaseName(pWVar14,false);
+          pCVar7 = CgWeaponSystem::GetWeaponSystem(localClientNum);
+          bVar1 = (bool)(**(code **)(pCVar7->_padding_ + 0xb8))(pCVar7,pWVar11);
+          model = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,pWVar11,false,bVar1 == false,false,false,
+                                     false);
+          if (model == (XModel *)0x0) {
+            BG_GetWeaponBaseName(pWVar11,false);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                ,0x1aa,ASSERT_TYPE_ASSERT,"",
                                "ClientModel %d initialized with null model for weapon \'%s\'");
           }
-          pCVar5->models[0] = pXVar9;
-          pCVar5->isWeaponLoaded = bVar2;
-          *puVar1 = 1;
-          pDVar10 = BG_Camo_GetWeaponDObjCamoParams(pWVar14,false,&local_6b0);
-          DObjInitModel(pXVar9,0,false,false,pDVar10,local_558);
-          if (pCVar5->isWeaponLoaded != false) {
+          pCVar4->models[0] = model;
+          pCVar4->isWeaponLoaded = bVar1;
+          *numModels = 1;
+          camoParams = BG_Camo_GetWeaponDObjCamoParams(pWVar11,false,&local_6b0);
+          DObjInitModel(model,0,false,false,camoParams,local_558);
+          if (pCVar4->isWeaponLoaded != false) {
             BG_AddWeaponAttachmentModels
-                      (pWVar14,WEAPON_HAND_DEFAULT,false,false,true,false,local_558,0x10,puVar1,
-                       (XAnimWeaponIKModelsContainer *)0x0,pDVar10);
+                      (pWVar11,WEAPON_HAND_DEFAULT,false,false,true,false,local_558,0x10,numModels,
+                       (XAnimWeaponIKModelsContainer *)0x0,camoParams);
           }
-          if (0x10 < *puVar1) {
+          if (0x10 < *numModels) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                ,0x1bf,ASSERT_TYPE_ASSERT,
@@ -1162,9 +1169,9 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
                                "%s <= %s\n\t%i, %i");
           }
         }
-        pWVar14 = &pCVar5->weapon;
-        if (param_3 == (DObj *)0x0) {
-          if (0x17f < param_2) {
+        pWVar11 = &pCVar4->weapon;
+        if (recycledDObj == (DObj *)0x0) {
+          if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                ,0x1e1,ASSERT_TYPE_ASSERT,
@@ -1173,69 +1180,69 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
                                "dobjHandle not in [DOBJ_HANDLE_FIRST_CLIENTMODEL, DOBJ_HANDLE_FIRST_CLIENTMODEL + CLIENT_MODEL_MAX_COUNT - 1]\n\t%i not in [%i, %i]"
                               );
           }
-          param_3 = Com_ClientDObjCreate
-                              (local_558,*puVar1,(XAnimTree *)0x0,param_2 + 0x845,param_1,false,
-                               param_2 + 0x845);
+          recycledDObj = Com_ClientDObjCreate
+                                   (local_558,*numModels,(XAnimTree *)0x0,clientModelIdx + 0x845,
+                                    localClientNum,false,clientModelIdx + 0x845);
         }
         else {
-          if (param_3->tree != (XAnimTree *)0x0) {
-            Com_XAnimFreeSmallTree(param_3->tree);
-            DObjSetTree(param_3,(XAnimTree *)0x0);
+          if (recycledDObj->tree != (XAnimTree *)0x0) {
+            Com_XAnimFreeSmallTree(recycledDObj->tree);
+            DObjSetTree(recycledDObj,(XAnimTree *)0x0);
           }
-          DObjRealloc(local_558,(uint)*puVar1,(XAnimTree *)0x0,(char *)param_3,param_2 + 0x846,
-                      CLIENT);
+          DObjRealloc(local_558,(uint)*numModels,(XAnimTree *)0x0,(char *)recycledDObj,
+                      clientModelIdx + 0x846,CLIENT);
         }
-        if (param_3 != (DObj *)0x0) {
-          if ((pWVar14->weaponIdx != 0) &&
-             (DObjSetCamoMaterialOverride(param_3,local_558,(uint)*puVar1),
-             pCVar5->isWeaponLoaded != false)) {
-            pDVar11 = CG_Weapons_BuildStickerSlotList
-                                (&local_690,param_1,(CharacterModelType *)0x0,0,pWVar14);
-            local_5f8.modelTypeToApply._0_8_ = *(undefined8 *)pDVar11->modelTypeToApply;
-            local_5f8.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 8);
-            local_5f8.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x10);
-            local_5f8.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x18);
-            local_5f8.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x20);
-            local_5f8.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x28);
-            local_5f8.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x30);
-            local_5f8.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x38);
-            local_5f8.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x40);
-            local_5f8.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x48);
-            local_5f8._80_8_ = *(undefined8 *)(pDVar11->modelTypeToApply + 0x50);
-            local_5f8.slots[0].blankMaterial = pDVar11->slots[0].blankMaterial;
-            local_5f8.slots[0].overrideMaterial = pDVar11->slots[0].overrideMaterial;
-            local_5f8.slots[1].blankMaterial = pDVar11->slots[1].blankMaterial;
-            local_5f8.slots[1].overrideMaterial = pDVar11->slots[1].overrideMaterial;
-            local_5f8.slots[2].blankMaterial = pDVar11->slots[2].blankMaterial;
-            local_5f8.slots[2].overrideMaterial = pDVar11->slots[2].overrideMaterial;
-            local_5f8.slots[3].blankMaterial = pDVar11->slots[3].blankMaterial;
-            local_5f8.slots[3].overrideMaterial = pDVar11->slots[3].overrideMaterial;
-            DObjSetStickerMaterialOverrides(param_3,(CharacterModelType *)0x0,&local_5f8);
-            BG_UpdateWeaponHidePartBitsForDObj(param_3,pWVar14,false,0);
-            BG_UpdatedWeaponBones(pWVar14,param_3,0);
+        if (recycledDObj != (DObj *)0x0) {
+          if ((pWVar11->weaponIdx != 0) &&
+             (DObjSetCamoMaterialOverride(recycledDObj,local_558,(uint)*numModels),
+             pCVar4->isWeaponLoaded != false)) {
+            pDVar8 = CG_Weapons_BuildStickerSlotList
+                               (&local_690,localClientNum,(CharacterModelType *)0x0,0,pWVar11);
+            local_5f8.modelTypeToApply._0_8_ = *(undefined8 *)pDVar8->modelTypeToApply;
+            local_5f8.modelTypeToApply._8_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 8);
+            local_5f8.modelTypeToApply._16_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x10);
+            local_5f8.modelTypeToApply._24_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x18);
+            local_5f8.modelTypeToApply._32_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x20);
+            local_5f8.modelTypeToApply._40_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x28);
+            local_5f8.modelTypeToApply._48_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x30);
+            local_5f8.modelTypeToApply._56_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x38);
+            local_5f8.modelTypeToApply._64_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x40);
+            local_5f8.modelTypeToApply._72_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x48);
+            local_5f8._80_8_ = *(undefined8 *)(pDVar8->modelTypeToApply + 0x50);
+            local_5f8.slots[0].blankMaterial = pDVar8->slots[0].blankMaterial;
+            local_5f8.slots[0].overrideMaterial = pDVar8->slots[0].overrideMaterial;
+            local_5f8.slots[1].blankMaterial = pDVar8->slots[1].blankMaterial;
+            local_5f8.slots[1].overrideMaterial = pDVar8->slots[1].overrideMaterial;
+            local_5f8.slots[2].blankMaterial = pDVar8->slots[2].blankMaterial;
+            local_5f8.slots[2].overrideMaterial = pDVar8->slots[2].overrideMaterial;
+            local_5f8.slots[3].blankMaterial = pDVar8->slots[3].blankMaterial;
+            local_5f8.slots[3].overrideMaterial = pDVar8->slots[3].overrideMaterial;
+            DObjSetStickerMaterialOverrides(recycledDObj,(CharacterModelType *)0x0,&local_5f8);
+            BG_UpdateWeaponHidePartBitsForDObj(recycledDObj,pWVar11,false,0);
+            BG_UpdatedWeaponBones(pWVar11,recycledDObj,0);
           }
-          if ((pCVar5->animationTreeName != 0) && (pCVar5->animations != (XAnim_s *)0x0)) {
-            pXVar12 = Com_XAnimCreateSmallTree(pCVar5->animations,CLIENT);
-            if (pXVar12 == (XAnimTree *)0x0) {
+          if ((pCVar4->animationTreeName != 0) && (pCVar4->animations != (XAnim_s *)0x0)) {
+            pXVar9 = Com_XAnimCreateSmallTree(pCVar4->animations,CLIENT);
+            if (pXVar9 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                  ,0x201,ASSERT_TYPE_ASSERT,"(animTree)","%s");
             }
-            DObjSetTree(param_3,pXVar12);
+            DObjSetTree(recycledDObj,pXVar9);
           }
-          if (pCVar5->animation != (XAnimParts *)0x0) {
-            pXVar12 = DObjGetTree(param_3);
-            if (pXVar12 == (XAnimTree *)0x0) {
+          if (pCVar4->animation != (XAnimParts *)0x0) {
+            pXVar9 = DObjGetTree(recycledDObj);
+            if (pXVar9 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                  ,0x20c,ASSERT_TYPE_ASSERT,"(animTree)","%s");
             }
-            uVar4 = (uint)(pCVar5->animationIndex).field0_0x0._s_0.index;
-            fVar15 = 0.0;
+            uVar3 = (uint)(pCVar4->animationIndex).field0_0x0._s_0.index;
+            time = 0.0;
             XAnimSetCompleteGoalWeight
-                      (param_3,0,XANIM_SUBTREE_DEFAULT,uVar4,1.0,0.0,1.0,0,0,1,DEFAULT,
+                      (recycledDObj,0,XANIM_SUBTREE_DEFAULT,uVar3,1.0,0.0,1.0,0,0,1,DEFAULT,
                        (XModelNameMap *)0x0);
-            XAnimSetTime(pXVar12,0,XANIM_SUBTREE_DEFAULT,uVar4,fVar15);
+            XAnimSetTime(pXVar9,0,XANIM_SUBTREE_DEFAULT,uVar3,time);
           }
           return true;
         }
@@ -1243,15 +1250,15 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x1e4,ASSERT_TYPE_ASSERT,"(dobj)","%s");
       }
-      bVar2 = CG_ClientModel_IsModifiable(param_1,param_2);
-      if (!bVar2) {
+      bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x194,ASSERT_TYPE_ASSERT,
                            "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
       }
-      bVar2 = CG_ClientModel_IsModifiableAssetRequired(param_1,param_2);
-      if (!bVar2) {
+      bVar1 = CG_ClientModel_IsModifiableAssetRequired(localClientNum,clientModelIdx);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x195,ASSERT_TYPE_ASSERT,
@@ -1282,44 +1289,45 @@ bool __cdecl CG_ClientModel_InitClientModelDObj(LocalClientNum_t param_1,uint pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_InitClientModelSystems(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+CG_ClientModel_InitClientModelSystems(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x220,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0) {
+  if (((&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] &
+      0x80000000U >> ((byte)localClientNum & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x221,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   if ((pCVar1->noPhysics == false) && (pCVar1->models[0]->physicsAsset != (PhysicsAsset *)0x0)) {
-    CG_ClientModel_Physics_SetupModel(param_1,param_2);
+    CG_ClientModel_Physics_SetupModel(localClientNum,clientModelIdx);
   }
   if ((pCVar1->noCloth == false) && (pCVar1->models[0]->numClothAssets != '\0')) {
-    CG_ClientModel_Cloth_SetupModel(param_1,param_2);
+    CG_ClientModel_Cloth_SetupModel(localClientNum,clientModelIdx);
   }
   return true;
 }
@@ -1343,7 +1351,8 @@ bool __cdecl CG_ClientModel_InitClientModelSystems(LocalClientNum_t param_1,uint
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
@@ -1351,23 +1360,23 @@ bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,
   CG_ClientModel_RuntimeData *pCVar3;
   XModel *pXVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x244,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x245,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x246,ASSERT_TYPE_ASSERT,
@@ -1376,14 +1385,14 @@ bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x247,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CG_ClientModel_IsClientModelLoaded(param_1,param_2);
+  bVar1 = CG_ClientModel_IsClientModelLoaded(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -1391,9 +1400,9 @@ bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,
                        "(CG_ClientModel_IsClientModelLoaded( localClientNum, clientModelIdx ))","%s"
                       );
   }
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+    bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -1402,25 +1411,25 @@ bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,
                          ,"%s");
     }
   }
-  bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+  bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
   if (bVar1) {
-    bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+    bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x24e,ASSERT_TYPE_ASSERT,
                          "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
     }
-    bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+    bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x155,ASSERT_TYPE_ASSERT,
                          "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
     }
-    uVar2 = CG_ClientModel_GetCount(param_1);
-    if (uVar2 <= param_2) {
-      CG_ClientModel_GetCount(param_1);
+    uVar2 = CG_ClientModel_GetCount(localClientNum);
+    if (uVar2 <= clientModelIdx) {
+      CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x156,ASSERT_TYPE_ASSERT,
@@ -1431,32 +1440,32 @@ bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,
     }
     bitarray_base<bitarray<384>_>::resetBit
               ((bitarray_base<bitarray<384>_> *)
-               (s_CG_ClientModel_SubAssetsLoadingState + (int)param_1),param_2);
+               (s_CG_ClientModel_SubAssetsLoadingState + (int)localClientNum),clientModelIdx);
     bVar1 = false;
   }
   else {
-    pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+    pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
     bitarray_base<bitarray<384>_>::resetBit
-              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Initialized + (int)param_1),
-               param_2);
+              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Initialized + (int)localClientNum)
+               ,clientModelIdx);
     bitarray_base<bitarray<384>_>::resetBit
-              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_NeedsPrevPoseReset + (int)param_1)
-               ,param_2);
+              ((bitarray_base<bitarray<384>_> *)
+               (s_CG_ClientModel_NeedsPrevPoseReset + (int)localClientNum),clientModelIdx);
     bitarray_base<bitarray<384>_>::resetBit
-              ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevOriginValid + (int)param_1),
-               param_2);
+              ((bitarray_base<bitarray<384>_> *)
+               (s_cg_ClientModel_PrevOriginValid + (int)localClientNum),clientModelIdx);
     bitarray_base<bitarray<384>_>::resetBit
-              ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevAnglesValid + (int)param_1),
-               param_2);
+              ((bitarray_base<bitarray<384>_> *)
+               (s_cg_ClientModel_PrevAnglesValid + (int)localClientNum),clientModelIdx);
     pXVar4 = pCVar3->models[0];
     if (((pXVar4 != (XModel *)0x0) && (pCVar3->noCloth == false)) &&
        (pXVar4->numClothAssets != '\0')) {
-      CG_ClientModel_Cloth_ShutdownModel(param_1,param_2);
+      CG_ClientModel_Cloth_ShutdownModel(localClientNum,clientModelIdx);
       pXVar4 = pCVar3->models[0];
     }
     if (((pXVar4 != (XModel *)0x0) && (pCVar3->noPhysics == false)) &&
        (pXVar4->physicsAsset != (PhysicsAsset *)0x0)) {
-      CG_ClientModel_Physics_ShutdownModel(param_1,param_2);
+      CG_ClientModel_Physics_ShutdownModel(localClientNum,clientModelIdx);
     }
     bVar1 = true;
   }
@@ -1482,31 +1491,32 @@ bool __cdecl CG_ClientModel_ShutdownClientModelSystems(LocalClientNum_t param_1,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_ShutdownClientModelDObj(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+CG_ClientModel_ShutdownClientModelDObj(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
-  DObj *pDVar3;
-  XAnimTree *pXVar4;
+  DObj *obj;
+  XAnimTree *animtree;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x275,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x276,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x277,ASSERT_TYPE_ASSERT,
@@ -1515,14 +1525,14 @@ void __cdecl CG_ClientModel_ShutdownClientModelDObj(LocalClientNum_t param_1,uin
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x278,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CG_ClientModel_IsClientModelLoaded(param_1,param_2);
+  bVar1 = CG_ClientModel_IsClientModelLoaded(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -1530,19 +1540,19 @@ void __cdecl CG_ClientModel_ShutdownClientModelDObj(LocalClientNum_t param_1,uin
                        "(CG_ClientModel_IsClientModelLoaded( localClientNum, clientModelIdx ))","%s"
                       );
   }
-  pDVar3 = CG_ClientModel_GetDObj(param_1,param_2);
-  if (pDVar3 == (DObj *)0x0) {
+  obj = CG_ClientModel_GetDObj(localClientNum,clientModelIdx);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x281,ASSERT_TYPE_ASSERT,"",
                        "ClientModel attempted to shutdown a null dobj for index %d");
   }
-  pXVar4 = DObjGetTree(pDVar3);
-  if (pXVar4 != (XAnimTree *)0x0) {
-    Com_XAnimFreeSmallTree(pXVar4);
-    DObjSetTree(pDVar3,(XAnimTree *)0x0);
+  animtree = DObjGetTree(obj);
+  if (animtree != (XAnimTree *)0x0) {
+    Com_XAnimFreeSmallTree(animtree);
+    DObjSetTree(obj,(XAnimTree *)0x0);
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x292,ASSERT_TYPE_ASSERT,
@@ -1551,7 +1561,7 @@ void __cdecl CG_ClientModel_ShutdownClientModelDObj(LocalClientNum_t param_1,uin
                        "dobjHandle not in [DOBJ_HANDLE_FIRST_CLIENTMODEL, DOBJ_HANDLE_FIRST_CLIENTMODEL + CLIENT_MODEL_MAX_COUNT - 1]\n\t%i not in [%i, %i]"
                       );
   }
-  Com_SafeClientDObjFree(param_2 + 0x845,param_1);
+  Com_SafeClientDObjFree(clientModelIdx + 0x845,localClientNum);
   return;
 }
 
@@ -1574,40 +1584,40 @@ void __cdecl CG_ClientModel_ShutdownClientModelDObj(LocalClientNum_t param_1,uin
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_InitClientModels(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_InitClientModels(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint clientModelIdx;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x2a4,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x2a5,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  uVar3 = 0;
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  clientModelIdx = 0;
   if (uVar2 != 0) {
     do {
-      bVar1 = CG_ClientModel_IsLoaded(param_1,uVar3);
+      bVar1 = CG_ClientModel_IsLoaded(localClientNum,clientModelIdx);
       if (bVar1) {
-        bVar1 = CG_ClientModel_InitClientModelDObj(param_1,uVar3,(DObj *)0x0);
+        bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,(DObj *)0x0);
         if (bVar1) {
-          CG_ClientModel_InitClientModelSystems(param_1,uVar3);
+          CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
         }
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < uVar2);
+      clientModelIdx = clientModelIdx + 1;
+    } while (clientModelIdx < uVar2);
   }
   return;
 }
@@ -1617,61 +1627,63 @@ void __cdecl CG_ClientModel_InitClientModels(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_ShutdownClientModels(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_ShutdownClientModels(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   uint uVar2;
+  uint clientModelIdx;
   uint uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x2ba,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,699,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  uVar3 = 0;
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  clientModelIdx = 0;
   if (uVar2 != 0) {
-    uVar5 = 0;
+    uVar4 = 0;
     do {
-      bVar1 = CG_ClientModel_IsInitialized(param_1,uVar3);
-      if ((bVar1) && (bVar1 = CG_ClientModel_ShutdownClientModelSystems(param_1,uVar3), bVar1)) {
-        CG_ClientModel_ShutdownClientModelDObj(param_1,uVar3);
+      bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
+      if ((bVar1) &&
+         (bVar1 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx), bVar1))
+      {
+        CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
       }
-      bVar1 = CG_ClientModel_IsScriptableLinked(param_1,uVar3);
+      bVar1 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
       if (bVar1) {
-        if (0x17f < uVar3) {
+        if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        uVar4 = ~(0x80000000U >> ((byte)uVar3 & 0x1f));
-        s_CG_ClientModel_ScriptableLinked[(int)param_1].array[uVar5 >> 5] =
-             s_CG_ClientModel_ScriptableLinked[(int)param_1].array[uVar5 >> 5] & uVar4;
-        if (0x17f < uVar3) {
+        uVar3 = ~(0x80000000U >> ((byte)clientModelIdx & 0x1f));
+        s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[uVar4 >> 5] =
+             s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[uVar4 >> 5] & uVar3;
+        if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        s_CG_ClientModel_RequiredModifiables[(int)param_1].array[uVar5 >> 5] =
-             s_CG_ClientModel_RequiredModifiables[(int)param_1].array[uVar5 >> 5] & uVar4;
+        s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[uVar4 >> 5] =
+             s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[uVar4 >> 5] & uVar3;
       }
-      uVar3 = uVar3 + 1;
-      uVar5 = uVar5 + 1;
-    } while (uVar3 < uVar2);
+      clientModelIdx = clientModelIdx + 1;
+      uVar4 = uVar4 + 1;
+    } while (clientModelIdx < uVar2);
   }
   return;
 }
@@ -1704,7 +1716,7 @@ void __cdecl CG_ClientModel_ShutdownClientModels(LocalClientNum_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_InitClient(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_InitClient(LocalClientNum_t localClientNum)
 
 {
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr **pp_Var1;
@@ -1719,14 +1731,14 @@ void __cdecl CG_ClientModel_InitClient(LocalClientNum_t param_1)
   longlong lVar10;
   
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_Init");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x2d4,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar5 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar5 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -1734,146 +1746,146 @@ void __cdecl CG_ClientModel_InitClient(LocalClientNum_t param_1)
                        "(!CG_ClientModel_IsClientInitialized( localClientNum ))",
                        "%s\n\tCG_ClientModel: Trying to Init twice for the same localclientnum %i");
   }
-  if (0x1f < param_1) {
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  (&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] =
-       (&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] |
-       0x80000000U >> ((byte)param_1 & 0x1f);
+  (&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] =
+       (&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] |
+       0x80000000U >> ((byte)localClientNum & 0x1f);
   if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
   }
   uVar6 = (cm.mapEnts)->numClientModels + 0x100;
-  s_CG_ClientModel_clientModelCounts[(int)param_1].reserved = uVar6;
-  s_CG_ClientModel_clientModelCounts[(int)param_1].total = uVar6;
-  s_CG_ClientModel_Initialized[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_Initialized[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_Modifiable[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_ScriptableLinked[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_StreamingWeapons[(int)param_1].array[0xb] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[0] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[1] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[2] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[3] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[4] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[5] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[6] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[7] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[8] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[9] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[10] = 0;
-  s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[0xb] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[0] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[1] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[2] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[3] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[4] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[5] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[6] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[7] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[8] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[9] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[10] = 0;
-  s_cg_ClientModel_PrevOriginValid[(int)param_1].array[0xb] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[0] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[1] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[2] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[3] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[4] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[5] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[6] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[7] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[8] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[9] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[10] = 0;
-  s_cg_ClientModel_PrevAnglesValid[(int)param_1].array[0xb] = 0;
-  memset(s_CG_ClientModel_RuntimeData + (int)param_1,0,0x37800);
+  s_CG_ClientModel_clientModelCounts[(int)localClientNum].reserved = uVar6;
+  s_CG_ClientModel_clientModelCounts[(int)localClientNum].total = uVar6;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_Initialized[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_Modifiable[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[0xb] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[0] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[1] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[2] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[3] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[4] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[5] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[6] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[7] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[8] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[9] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[10] = 0;
+  s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[0xb] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[0] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[1] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[2] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[3] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[4] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[5] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[6] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[7] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[8] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[9] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[10] = 0;
+  s_cg_ClientModel_PrevOriginValid[(int)localClientNum].array[0xb] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[0] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[1] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[2] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[3] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[4] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[5] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[6] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[7] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[8] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[9] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[10] = 0;
+  s_cg_ClientModel_PrevAnglesValid[(int)localClientNum].array[0xb] = 0;
+  memset(s_CG_ClientModel_RuntimeData + (int)localClientNum,0,0x37800);
   lVar10 = 0x180;
-  pSVar7 = &s_CG_ClientModel_RuntimeData[(int)param_1][0].pose.origin;
+  pSVar7 = &s_CG_ClientModel_RuntimeData[(int)localClientNum][0].pose.origin;
   while( true ) {
     pp_Var1 = &pSVar7->Get_origin;
     p_Var3 = *pp_Var1;
@@ -1925,10 +1937,10 @@ void __cdecl CG_ClientModel_InitClient(LocalClientNum_t param_1)
     pSVar7 = (SecureOrigin *)((longlong)(pSVar7 + 0x12) + 0x10);
     lVar10 = lVar10 + -1;
     if (lVar10 == 0) {
-      CG_ClientModel_Physics_Init(param_1);
-      CG_ClientModel_Cloth_Init(param_1);
-      CG_ClientModel_ParseClipmap(param_1);
-      CG_ClientModel_InitClientModels(param_1);
+      CG_ClientModel_Physics_Init(localClientNum);
+      CG_ClientModel_Cloth_Init(localClientNum);
+      CG_ClientModel_ParseClipmap(localClientNum);
+      CG_ClientModel_InitClientModels(localClientNum);
       Sys_ProfEndNamedEvent();
       return;
     }
@@ -1945,20 +1957,20 @@ void __cdecl CG_ClientModel_InitClient(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_ShutdownClient(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_ShutdownClient(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_Shutdown");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x30c,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -1967,20 +1979,20 @@ void __cdecl CG_ClientModel_ShutdownClient(LocalClientNum_t param_1)
                        "%s\n\tCG_ClientModel: Trying to Shutdown when not initialized for localclientnum %i"
                       );
   }
-  CG_ClientModel_ShutdownClientModels(param_1);
-  CG_ClientModel_Cloth_Shutdown(param_1);
-  CG_ClientModel_Physics_Shutdown(param_1);
-  s_CG_ClientModel_clientModelCounts[(int)param_1].reserved = 0;
-  s_CG_ClientModel_clientModelCounts[(int)param_1].total = 0;
-  if (0x1f < param_1) {
+  CG_ClientModel_ShutdownClientModels(localClientNum);
+  CG_ClientModel_Cloth_Shutdown(localClientNum);
+  CG_ClientModel_Physics_Shutdown(localClientNum);
+  s_CG_ClientModel_clientModelCounts[(int)localClientNum].reserved = 0;
+  s_CG_ClientModel_clientModelCounts[(int)localClientNum].total = 0;
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  (&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] =
-       (&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] &
-       ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  (&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] =
+       (&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] &
+       ~(0x80000000U >> ((byte)localClientNum & 0x1f));
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1990,24 +2002,24 @@ void __cdecl CG_ClientModel_ShutdownClient(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsClientInitialized(LocalClientNum_t param_1)
+bool __cdecl CG_ClientModel_IsClientInitialized(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return ((&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] &
-         0x80000000U >> ((byte)param_1 & 0x1f)) != 0;
+  return ((&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] &
+         0x80000000U >> ((byte)localClientNum & 0x1f)) != 0;
 }
 
 
@@ -2015,20 +2027,20 @@ bool __cdecl CG_ClientModel_IsClientInitialized(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CG_AllocFreeModelIndex(LocalClientNum_t param_1)
+uint __cdecl CG_AllocFreeModelIndex(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (s_CG_ClientModel_clientModelCounts[(int)param_1].total <
-      s_CG_ClientModel_clientModelCounts[(int)param_1].reserved) {
+  if (s_CG_ClientModel_clientModelCounts[(int)localClientNum].total <
+      s_CG_ClientModel_clientModelCounts[(int)localClientNum].reserved) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x331,ASSERT_TYPE_ASSERT,"( modelCounts.reserved ) <= ( modelCounts.total )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  uVar1 = s_CG_ClientModel_clientModelCounts[(int)param_1].reserved;
+  uVar1 = s_CG_ClientModel_clientModelCounts[(int)localClientNum].reserved;
   if (uVar1 < 0x180) {
     do {
       if (0x17f < uVar1) {
@@ -2038,16 +2050,17 @@ uint __cdecl CG_AllocFreeModelIndex(LocalClientNum_t param_1)
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       uVar2 = 0x80000000 >> ((byte)uVar1 & 0x1f);
-      if ((s_CG_ClientModel_Initialized[(int)param_1].array[uVar1 >> 5] & uVar2) == 0) {
+      if ((s_CG_ClientModel_Initialized[(int)localClientNum].array[uVar1 >> 5] & uVar2) == 0) {
         if (0x17f < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((s_CG_ClientModel_RequiredModifiables[(int)param_1].array[uVar1 >> 5] & uVar2) == 0) {
-          if (s_CG_ClientModel_clientModelCounts[(int)param_1].total <= uVar1) {
-            s_CG_ClientModel_clientModelCounts[(int)param_1].total = uVar1 + 1;
+        if ((s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[uVar1 >> 5] & uVar2) ==
+            0) {
+          if (s_CG_ClientModel_clientModelCounts[(int)localClientNum].total <= uVar1) {
+            s_CG_ClientModel_clientModelCounts[(int)localClientNum].total = uVar1 + 1;
           }
           return uVar1;
         }
@@ -2081,20 +2094,22 @@ uint __cdecl CG_AllocFreeModelIndex(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_UpdateClientModel(LocalClientNum_t param_1,uint param_2,float param_3)
+void __cdecl
+CG_ClientModel_UpdateClientModel
+          (LocalClientNum_t localClientNum,uint clientModelIdx,float deltaTime)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uint uVar3;
-  CG_ClientModel_RuntimeData *pCVar4;
-  DObj *pDVar5;
-  GfxSceneEntityMutableShaderData *pGVar6;
-  longlong lVar7;
-  undefined1 *puVar8;
+  uint entnum;
+  bool bVar1;
+  uint lightCount;
+  CG_ClientModel_RuntimeData *pCVar2;
+  DObj *obj;
+  GfxSceneEntityMutableShaderData *pGVar3;
+  longlong lVar4;
+  undefined1 *puVar5;
   undefined1 in_R8B;
   float in_XMM1_Da;
-  float fVar9;
+  float materialTime;
   undefined1 auStackY_2a8 [32];
   undefined1 local_268 [24];
   undefined8 local_250;
@@ -2114,30 +2129,30 @@ void __cdecl CG_ClientModel_UpdateClientModel(LocalClientNum_t param_1,uint para
   
   local_250 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  bVar2 = CG_ClientModel_IsLoaded(param_1,param_2);
-  if (!bVar2) {
+  bVar1 = CG_ClientModel_IsLoaded(localClientNum,clientModelIdx);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x349,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsLoaded( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar4 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  if (pCVar4->modelCount != 0) {
-    pDVar5 = CG_ClientModel_GetDObj(param_1,param_2);
-    if (pDVar5 == (DObj *)0x0) {
+  pCVar2 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  if (pCVar2->modelCount != 0) {
+    obj = CG_ClientModel_GetDObj(localClientNum,clientModelIdx);
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x354,ASSERT_TYPE_ASSERT,"(dobj != nullptr)","%s");
     }
-    bVar2 = DObjVerifyNumBones(pDVar5);
-    if (!bVar2) {
+    bVar1 = DObjVerifyNumBones(obj);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x359,ASSERT_TYPE_ASSERT,"",
                          "DObjVerifyNumBones failed for ClientModel at index %d and model %s");
     }
-    uVar1 = param_2 + 0x845;
-    if (0x17f < param_2) {
+    entnum = clientModelIdx + 0x845;
+    if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x362,ASSERT_TYPE_ASSERT,
@@ -2146,29 +2161,29 @@ void __cdecl CG_ClientModel_UpdateClientModel(LocalClientNum_t param_1,uint para
                          "entNum not in [ENTITYNUM_CLIENTMODEL_START, ENTITYNUM_CLIENTMODEL_END - 1]\n\t%i not in [%i, %i]"
                         );
     }
-    CG_ClientModel_Cloth_UpdateClientModel(param_1,param_2,param_3);
+    CG_ClientModel_Cloth_UpdateClientModel(localClientNum,clientModelIdx,deltaTime);
     DObjUpdateClientInfo((DObj *)local_268,in_XMM1_Da,(bool)in_R8B,0);
-    CG_GetPoseOrigin(&pCVar4->pose,(vec3_t *)(local_268 + 8));
+    CG_GetPoseOrigin(&pCVar2->pose,(vec3_t *)(local_268 + 8));
     local_138._0_8_ = 0;
     stack0xfffffffffffffed0 = 0;
     uStack_128 = 0;
     uStack_120 = 0;
     local_118 = 0.0;
-    if (pCVar4->hudOutlineEnabled != false) {
+    if (pCVar2->hudOutlineEnabled != false) {
       local_138._4_4_ = 0;
-      local_138._0_4_ = pCVar4->hudOutlineColor;
+      local_138._0_4_ = pCVar2->hudOutlineColor;
       auStack_12e[1] = false;
       auStack_12e[2] = false;
       auStack_12e[3] = false;
       auStack_12e[4] = '\0';
       uStack_129 = '\0';
-      auStack_12e[0] = pCVar4->hudOutlineFill;
+      auStack_12e[0] = pCVar2->hudOutlineFill;
       local_138[8] = false;
       local_138[9] = true;
-      auStack_12e[4] = pCVar4->hudOutlineRenderMode;
-      uStack_129 = pCVar4->hudOutlineLineWidth;
+      auStack_12e[4] = pCVar2->hudOutlineRenderMode;
+      uStack_129 = pCVar2->hudOutlineLineWidth;
     }
-    CG_Entity_UpdateCharacterEvOffset(param_1,uVar1,(GfxSceneHudOutlineInfo *)local_138);
+    CG_Entity_UpdateCharacterEvOffset(localClientNum,entnum,(GfxSceneHudOutlineInfo *)local_138);
     local_248._0_4_ = 0.0;
     local_248._4_4_ = 0.0;
     local_248._8_4_ = 0.0;
@@ -2183,102 +2198,102 @@ void __cdecl CG_ClientModel_UpdateClientModel(LocalClientNum_t param_1,uint para
     local_218._16_8_ = uStack_128;
     local_218._24_8_ = uStack_120;
     local_1f8 = local_118;
-    fVar9 = 0.0;
-    pGVar6 = CG_Entity_GetMutableShaderData
-                       (&local_1e8,param_1,pDVar5,0,(GfxSceneHudOutlineInfo *)local_218,
+    materialTime = 0.0;
+    pGVar3 = CG_Entity_GetMutableShaderData
+                       (&local_1e8,localClientNum,obj,0,(GfxSceneHudOutlineInfo *)local_218,
                         (shaderOverride_t *)local_248,0.0);
-    local_108.dataCount = pGVar6->dataCount;
-    local_108._1_7_ = *(undefined7 *)&pGVar6->field_0x1;
-    local_108.modelShaderData[0].camoAsset = pGVar6->modelShaderData[0].camoAsset;
-    local_108.modelShaderData[0].transitionFactor = pGVar6->modelShaderData[0].transitionFactor;
+    local_108.dataCount = pGVar3->dataCount;
+    local_108._1_7_ = *(undefined7 *)&pGVar3->field_0x1;
+    local_108.modelShaderData[0].camoAsset = pGVar3->modelShaderData[0].camoAsset;
+    local_108.modelShaderData[0].transitionFactor = pGVar3->modelShaderData[0].transitionFactor;
     local_108.modelShaderData[0].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[0].prevFlagAmplitudeScale;
-    local_108.modelShaderData[0].flagAmplitudeScale = pGVar6->modelShaderData[0].flagAmplitudeScale;
-    local_108.modelShaderData[0]._11_1_ = pGVar6->modelShaderData[0].field_0xb;
+         pGVar3->modelShaderData[0].prevFlagAmplitudeScale;
+    local_108.modelShaderData[0].flagAmplitudeScale = pGVar3->modelShaderData[0].flagAmplitudeScale;
+    local_108.modelShaderData[0]._11_1_ = pGVar3->modelShaderData[0].field_0xb;
     local_108.modelShaderData[0].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[0].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[1].camoAsset = pGVar6->modelShaderData[1].camoAsset;
-    local_108.modelShaderData[1].transitionFactor = pGVar6->modelShaderData[1].transitionFactor;
+         pGVar3->modelShaderData[0].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[1].camoAsset = pGVar3->modelShaderData[1].camoAsset;
+    local_108.modelShaderData[1].transitionFactor = pGVar3->modelShaderData[1].transitionFactor;
     local_108.modelShaderData[1].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[1].prevFlagAmplitudeScale;
-    local_108.modelShaderData[1].flagAmplitudeScale = pGVar6->modelShaderData[1].flagAmplitudeScale;
-    local_108.modelShaderData[1]._11_1_ = pGVar6->modelShaderData[1].field_0xb;
+         pGVar3->modelShaderData[1].prevFlagAmplitudeScale;
+    local_108.modelShaderData[1].flagAmplitudeScale = pGVar3->modelShaderData[1].flagAmplitudeScale;
+    local_108.modelShaderData[1]._11_1_ = pGVar3->modelShaderData[1].field_0xb;
     local_108.modelShaderData[1].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[1].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[2].camoAsset = pGVar6->modelShaderData[2].camoAsset;
-    local_108.modelShaderData[2].transitionFactor = pGVar6->modelShaderData[2].transitionFactor;
+         pGVar3->modelShaderData[1].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[2].camoAsset = pGVar3->modelShaderData[2].camoAsset;
+    local_108.modelShaderData[2].transitionFactor = pGVar3->modelShaderData[2].transitionFactor;
     local_108.modelShaderData[2].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[2].prevFlagAmplitudeScale;
-    local_108.modelShaderData[2].flagAmplitudeScale = pGVar6->modelShaderData[2].flagAmplitudeScale;
-    local_108.modelShaderData[2]._11_1_ = pGVar6->modelShaderData[2].field_0xb;
+         pGVar3->modelShaderData[2].prevFlagAmplitudeScale;
+    local_108.modelShaderData[2].flagAmplitudeScale = pGVar3->modelShaderData[2].flagAmplitudeScale;
+    local_108.modelShaderData[2]._11_1_ = pGVar3->modelShaderData[2].field_0xb;
     local_108.modelShaderData[2].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[2].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[3].camoAsset = pGVar6->modelShaderData[3].camoAsset;
-    local_108.modelShaderData[3].transitionFactor = pGVar6->modelShaderData[3].transitionFactor;
+         pGVar3->modelShaderData[2].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[3].camoAsset = pGVar3->modelShaderData[3].camoAsset;
+    local_108.modelShaderData[3].transitionFactor = pGVar3->modelShaderData[3].transitionFactor;
     local_108.modelShaderData[3].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[3].prevFlagAmplitudeScale;
-    local_108.modelShaderData[3].flagAmplitudeScale = pGVar6->modelShaderData[3].flagAmplitudeScale;
-    local_108.modelShaderData[3]._11_1_ = pGVar6->modelShaderData[3].field_0xb;
+         pGVar3->modelShaderData[3].prevFlagAmplitudeScale;
+    local_108.modelShaderData[3].flagAmplitudeScale = pGVar3->modelShaderData[3].flagAmplitudeScale;
+    local_108.modelShaderData[3]._11_1_ = pGVar3->modelShaderData[3].field_0xb;
     local_108.modelShaderData[3].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[3].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[4].camoAsset = pGVar6->modelShaderData[4].camoAsset;
-    local_108.modelShaderData[4].transitionFactor = pGVar6->modelShaderData[4].transitionFactor;
+         pGVar3->modelShaderData[3].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[4].camoAsset = pGVar3->modelShaderData[4].camoAsset;
+    local_108.modelShaderData[4].transitionFactor = pGVar3->modelShaderData[4].transitionFactor;
     local_108.modelShaderData[4].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[4].prevFlagAmplitudeScale;
-    local_108.modelShaderData[4].flagAmplitudeScale = pGVar6->modelShaderData[4].flagAmplitudeScale;
-    local_108.modelShaderData[4]._11_1_ = pGVar6->modelShaderData[4].field_0xb;
+         pGVar3->modelShaderData[4].prevFlagAmplitudeScale;
+    local_108.modelShaderData[4].flagAmplitudeScale = pGVar3->modelShaderData[4].flagAmplitudeScale;
+    local_108.modelShaderData[4]._11_1_ = pGVar3->modelShaderData[4].field_0xb;
     local_108.modelShaderData[4].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[4].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[5].camoAsset = pGVar6->modelShaderData[5].camoAsset;
-    local_108.modelShaderData[5].transitionFactor = pGVar6->modelShaderData[5].transitionFactor;
+         pGVar3->modelShaderData[4].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[5].camoAsset = pGVar3->modelShaderData[5].camoAsset;
+    local_108.modelShaderData[5].transitionFactor = pGVar3->modelShaderData[5].transitionFactor;
     local_108.modelShaderData[5].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[5].prevFlagAmplitudeScale;
-    local_108.modelShaderData[5].flagAmplitudeScale = pGVar6->modelShaderData[5].flagAmplitudeScale;
-    local_108.modelShaderData[5]._11_1_ = pGVar6->modelShaderData[5].field_0xb;
+         pGVar3->modelShaderData[5].prevFlagAmplitudeScale;
+    local_108.modelShaderData[5].flagAmplitudeScale = pGVar3->modelShaderData[5].flagAmplitudeScale;
+    local_108.modelShaderData[5]._11_1_ = pGVar3->modelShaderData[5].field_0xb;
     local_108.modelShaderData[5].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[5].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[6].camoAsset = pGVar6->modelShaderData[6].camoAsset;
-    local_108.modelShaderData[6].transitionFactor = pGVar6->modelShaderData[6].transitionFactor;
+         pGVar3->modelShaderData[5].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[6].camoAsset = pGVar3->modelShaderData[6].camoAsset;
+    local_108.modelShaderData[6].transitionFactor = pGVar3->modelShaderData[6].transitionFactor;
     local_108.modelShaderData[6].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[6].prevFlagAmplitudeScale;
-    local_108.modelShaderData[6].flagAmplitudeScale = pGVar6->modelShaderData[6].flagAmplitudeScale;
-    local_108.modelShaderData[6]._11_1_ = pGVar6->modelShaderData[6].field_0xb;
+         pGVar3->modelShaderData[6].prevFlagAmplitudeScale;
+    local_108.modelShaderData[6].flagAmplitudeScale = pGVar3->modelShaderData[6].flagAmplitudeScale;
+    local_108.modelShaderData[6]._11_1_ = pGVar3->modelShaderData[6].field_0xb;
     local_108.modelShaderData[6].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[6].baseEmissiveAndTransitionFactor;
-    local_108.modelShaderData[7].camoAsset = pGVar6->modelShaderData[7].camoAsset;
-    local_108.modelShaderData[7].transitionFactor = pGVar6->modelShaderData[7].transitionFactor;
+         pGVar3->modelShaderData[6].baseEmissiveAndTransitionFactor;
+    local_108.modelShaderData[7].camoAsset = pGVar3->modelShaderData[7].camoAsset;
+    local_108.modelShaderData[7].transitionFactor = pGVar3->modelShaderData[7].transitionFactor;
     local_108.modelShaderData[7].prevFlagAmplitudeScale =
-         pGVar6->modelShaderData[7].prevFlagAmplitudeScale;
-    local_108.modelShaderData[7].flagAmplitudeScale = pGVar6->modelShaderData[7].flagAmplitudeScale;
-    local_108.modelShaderData[7]._11_1_ = pGVar6->modelShaderData[7].field_0xb;
+         pGVar3->modelShaderData[7].prevFlagAmplitudeScale;
+    local_108.modelShaderData[7].flagAmplitudeScale = pGVar3->modelShaderData[7].flagAmplitudeScale;
+    local_108.modelShaderData[7]._11_1_ = pGVar3->modelShaderData[7].field_0xb;
     local_108.modelShaderData[7].baseEmissiveAndTransitionFactor =
-         pGVar6->modelShaderData[7].baseEmissiveAndTransitionFactor;
-    local_108.hudOutlineInfo.color = (pGVar6->hudOutlineInfo).color;
-    local_108.hudOutlineInfo.scopeStencil = (pGVar6->hudOutlineInfo).scopeStencil;
-    local_108.hudOutlineInfo.drawOccludedPixels = (pGVar6->hudOutlineInfo).drawOccludedPixels;
-    local_108.hudOutlineInfo.drawNonOccludedPixels = (pGVar6->hudOutlineInfo).drawNonOccludedPixels;
-    local_108.hudOutlineInfo.fill = (pGVar6->hudOutlineInfo).fill;
-    local_108.hudOutlineInfo.useAlternateColor = (pGVar6->hudOutlineInfo).useAlternateColor;
-    local_108.hudOutlineInfo.forSpectator = (pGVar6->hudOutlineInfo).forSpectator;
-    local_108.hudOutlineInfo.specialActive = (pGVar6->hudOutlineInfo).specialActive;
-    local_108.hudOutlineInfo.renderMode = (pGVar6->hudOutlineInfo).renderMode;
-    local_108.hudOutlineInfo.lineWidth = (pGVar6->hudOutlineInfo).lineWidth;
-    local_108.hudOutlineInfo.temperatureSet = (pGVar6->hudOutlineInfo).temperatureSet;
-    local_108.hudOutlineInfo._17_3_ = *(undefined3 *)&(pGVar6->hudOutlineInfo).field_0x11;
-    local_108.hudOutlineInfo.mapEntLookup = (pGVar6->hudOutlineInfo).mapEntLookup;
-    local_108.hudOutlineInfo.temperatureBase = (pGVar6->hudOutlineInfo).temperatureBase;
-    local_108.hudOutlineInfo.temperatureScale = (pGVar6->hudOutlineInfo).temperatureScale;
-    local_108._168_8_ = *(undefined8 *)&(pGVar6->hudOutlineInfo).characterEVOffset;
-    R_AddDObjToScene(pDVar5,&pCVar4->pose,uVar1,0,&local_108,(vec3_t *)(local_268 + 8),fVar9);
-    uVar3 = R_LinkDObjEntity(param_1,uVar1,(vec3_t *)(local_268 + 8),pDVar5->radius);
-    CG_Entity_CheckLightCount(uVar1,pDVar5,uVar3,(vec3_t *)(local_268 + 8),pDVar5->radius);
-    if ((pDVar5->flags & 4) != 0) {
-      R_EntityHasSkinningAnimation(param_1,uVar1);
+         pGVar3->modelShaderData[7].baseEmissiveAndTransitionFactor;
+    local_108.hudOutlineInfo.color = (pGVar3->hudOutlineInfo).color;
+    local_108.hudOutlineInfo.scopeStencil = (pGVar3->hudOutlineInfo).scopeStencil;
+    local_108.hudOutlineInfo.drawOccludedPixels = (pGVar3->hudOutlineInfo).drawOccludedPixels;
+    local_108.hudOutlineInfo.drawNonOccludedPixels = (pGVar3->hudOutlineInfo).drawNonOccludedPixels;
+    local_108.hudOutlineInfo.fill = (pGVar3->hudOutlineInfo).fill;
+    local_108.hudOutlineInfo.useAlternateColor = (pGVar3->hudOutlineInfo).useAlternateColor;
+    local_108.hudOutlineInfo.forSpectator = (pGVar3->hudOutlineInfo).forSpectator;
+    local_108.hudOutlineInfo.specialActive = (pGVar3->hudOutlineInfo).specialActive;
+    local_108.hudOutlineInfo.renderMode = (pGVar3->hudOutlineInfo).renderMode;
+    local_108.hudOutlineInfo.lineWidth = (pGVar3->hudOutlineInfo).lineWidth;
+    local_108.hudOutlineInfo.temperatureSet = (pGVar3->hudOutlineInfo).temperatureSet;
+    local_108.hudOutlineInfo._17_3_ = *(undefined3 *)&(pGVar3->hudOutlineInfo).field_0x11;
+    local_108.hudOutlineInfo.mapEntLookup = (pGVar3->hudOutlineInfo).mapEntLookup;
+    local_108.hudOutlineInfo.temperatureBase = (pGVar3->hudOutlineInfo).temperatureBase;
+    local_108.hudOutlineInfo.temperatureScale = (pGVar3->hudOutlineInfo).temperatureScale;
+    local_108._168_8_ = *(undefined8 *)&(pGVar3->hudOutlineInfo).characterEVOffset;
+    R_AddDObjToScene(obj,&pCVar2->pose,entnum,0,&local_108,(vec3_t *)(local_268 + 8),materialTime);
+    lightCount = R_LinkDObjEntity(localClientNum,entnum,(vec3_t *)(local_268 + 8),obj->radius);
+    CG_Entity_CheckLightCount(entnum,obj,lightCount,(vec3_t *)(local_268 + 8),obj->radius);
+    if ((obj->flags & 4) != 0) {
+      R_EntityHasSkinningAnimation(localClientNum,entnum);
     }
-    puVar8 = local_268 + 8;
-    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-      *puVar8 = 0;
-      puVar8 = puVar8 + 1;
+    puVar5 = local_268 + 8;
+    for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+      *puVar5 = 0;
+      puVar5 = puVar5 + 1;
     }
   }
   return;
@@ -2307,7 +2322,7 @@ void __cdecl CG_ClientModel_UpdateClientModel(LocalClientNum_t param_1,uint para
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -2316,14 +2331,14 @@ void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t param_1)
   undefined1 (*pauVar4) [16];
   CG_ClientModel_RuntimeData *pCVar5;
   CgWeaponSystem *pCVar6;
-  DObj *pDVar7;
-  uint *puVar8;
-  longlong lVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  DObj *recycledDObj;
+  uint *puVar7;
+  longlong lVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  longlong lVar14;
+  longlong lVar13;
   undefined1 auStackY_118 [32];
   undefined1 local_68 [16];
   undefined1 local_58 [16];
@@ -2331,126 +2346,126 @@ void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  lVar14 = (longlong)(int)param_1;
+  lVar13 = (longlong)(int)localClientNum;
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_SyncLoaded");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x3b4,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar2 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x3b5,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  local_68._4_4_ = s_CG_ClientModel_Initialized[lVar14].array[1];
-  local_68._0_4_ = s_CG_ClientModel_Initialized[lVar14].array[0];
-  local_68._8_4_ = s_CG_ClientModel_Initialized[lVar14].array[2];
-  local_68._12_4_ = s_CG_ClientModel_Initialized[lVar14].array[3];
-  local_68 = vpand_avx(ZEXT416(s_CG_ClientModel_UnwantedModifiables[lVar14].array[0]),local_68);
-  local_58._4_4_ = s_CG_ClientModel_Initialized[lVar14].array[5];
-  local_58._0_4_ = s_CG_ClientModel_Initialized[lVar14].array[4];
-  local_58._8_4_ = s_CG_ClientModel_Initialized[lVar14].array[6];
-  local_58._12_4_ = s_CG_ClientModel_Initialized[lVar14].array[7];
-  local_48[0] = s_CG_ClientModel_Initialized[lVar14].array[8];
-  local_48[1] = s_CG_ClientModel_Initialized[lVar14].array[9];
+  local_68._4_4_ = s_CG_ClientModel_Initialized[lVar13].array[1];
+  local_68._0_4_ = s_CG_ClientModel_Initialized[lVar13].array[0];
+  local_68._8_4_ = s_CG_ClientModel_Initialized[lVar13].array[2];
+  local_68._12_4_ = s_CG_ClientModel_Initialized[lVar13].array[3];
+  local_68 = vpand_avx(ZEXT416(s_CG_ClientModel_UnwantedModifiables[lVar13].array[0]),local_68);
+  local_58._4_4_ = s_CG_ClientModel_Initialized[lVar13].array[5];
+  local_58._0_4_ = s_CG_ClientModel_Initialized[lVar13].array[4];
+  local_58._8_4_ = s_CG_ClientModel_Initialized[lVar13].array[6];
+  local_58._12_4_ = s_CG_ClientModel_Initialized[lVar13].array[7];
+  local_48[0] = s_CG_ClientModel_Initialized[lVar13].array[8];
+  local_48[1] = s_CG_ClientModel_Initialized[lVar13].array[9];
   auVar1 = local_68;
-  local_58 = vpand_avx(ZEXT416(s_CG_ClientModel_UnwantedModifiables[lVar14].array[4]),local_58);
-  local_48[2] = s_CG_ClientModel_Initialized[lVar14].array[10];
-  local_48[3] = s_CG_ClientModel_Initialized[lVar14].array[0xb];
-  puVar8 = local_48;
-  lVar9 = 4;
+  local_58 = vpand_avx(ZEXT416(s_CG_ClientModel_UnwantedModifiables[lVar13].array[4]),local_58);
+  local_48[2] = s_CG_ClientModel_Initialized[lVar13].array[10];
+  local_48[3] = s_CG_ClientModel_Initialized[lVar13].array[0xb];
+  puVar7 = local_48;
+  lVar8 = 4;
   do {
-    *puVar8 = *puVar8 & *(uint *)((longlong)s_CG_ClientModel_UnwantedModifiables +
-                                  (lVar14 * 0x30 - (longlong)local_68) + (longlong)puVar8);
-    puVar8 = puVar8 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  uVar11 = 0;
-  uVar10 = local_68._0_4_;
+    *puVar7 = *puVar7 & *(uint *)((longlong)s_CG_ClientModel_UnwantedModifiables +
+                                  (lVar13 * 0x30 - (longlong)local_68) + (longlong)puVar7);
+    puVar7 = puVar7 + 1;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
+  uVar10 = 0;
+  uVar9 = local_68._0_4_;
   local_68 = auVar1;
   while( true ) {
-    while (uVar10 == 0) {
-      uVar10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-      if (0xb < uVar10) {
-        lVar9 = 3;
-        uVar11 = 0;
-        local_68._4_4_ = s_CG_ClientModel_Initialized[lVar14].array[1];
-        local_68._0_4_ = s_CG_ClientModel_Initialized[lVar14].array[0];
-        local_68._8_4_ = s_CG_ClientModel_Initialized[lVar14].array[2];
-        local_68._12_4_ = s_CG_ClientModel_Initialized[lVar14].array[3];
-        local_58._4_4_ = s_CG_ClientModel_Initialized[lVar14].array[5];
-        local_58._0_4_ = s_CG_ClientModel_Initialized[lVar14].array[4];
-        local_58._8_4_ = s_CG_ClientModel_Initialized[lVar14].array[6];
-        local_58._12_4_ = s_CG_ClientModel_Initialized[lVar14].array[7];
-        local_48[0] = s_CG_ClientModel_Initialized[lVar14].array[8];
-        local_48[1] = s_CG_ClientModel_Initialized[lVar14].array[9];
-        local_48[2] = s_CG_ClientModel_Initialized[lVar14].array[10];
-        local_48[3] = s_CG_ClientModel_Initialized[lVar14].array[0xb];
+    while (uVar9 == 0) {
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+      if (0xb < uVar9) {
+        lVar8 = 3;
+        uVar10 = 0;
+        local_68._4_4_ = s_CG_ClientModel_Initialized[lVar13].array[1];
+        local_68._0_4_ = s_CG_ClientModel_Initialized[lVar13].array[0];
+        local_68._8_4_ = s_CG_ClientModel_Initialized[lVar13].array[2];
+        local_68._12_4_ = s_CG_ClientModel_Initialized[lVar13].array[3];
+        local_58._4_4_ = s_CG_ClientModel_Initialized[lVar13].array[5];
+        local_58._0_4_ = s_CG_ClientModel_Initialized[lVar13].array[4];
+        local_58._8_4_ = s_CG_ClientModel_Initialized[lVar13].array[6];
+        local_58._12_4_ = s_CG_ClientModel_Initialized[lVar13].array[7];
+        local_48[0] = s_CG_ClientModel_Initialized[lVar13].array[8];
+        local_48[1] = s_CG_ClientModel_Initialized[lVar13].array[9];
+        local_48[2] = s_CG_ClientModel_Initialized[lVar13].array[10];
+        local_48[3] = s_CG_ClientModel_Initialized[lVar13].array[0xb];
         pauVar4 = &local_68;
         do {
           auVar1 = vpandn_avx(*pauVar4,___xmm_ffffffffffffffffffffffffffffffff);
           *pauVar4 = auVar1;
-          lVar9 = lVar9 + -1;
+          lVar8 = lVar8 + -1;
           pauVar4 = pauVar4 + 1;
-        } while (lVar9 != 0);
-        local_68 = vpand_avx(ZEXT416(s_CG_ClientModel_RequiredModifiables[lVar14].array[0]),local_68
+        } while (lVar8 != 0);
+        local_68 = vpand_avx(ZEXT416(s_CG_ClientModel_RequiredModifiables[lVar13].array[0]),local_68
                             );
-        puVar8 = local_48;
+        puVar7 = local_48;
         auVar1 = local_68;
-        local_58 = vpand_avx(ZEXT416(s_CG_ClientModel_RequiredModifiables[lVar14].array[4]),local_58
+        local_58 = vpand_avx(ZEXT416(s_CG_ClientModel_RequiredModifiables[lVar13].array[4]),local_58
                             );
-        lVar9 = 4;
+        lVar8 = 4;
         do {
-          *puVar8 = *puVar8 & *(uint *)((longlong)s_CG_ClientModel_RequiredModifiables +
-                                        (lVar14 * 0x30 - (longlong)local_68) + (longlong)puVar8);
-          puVar8 = puVar8 + 1;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
-        uVar10 = local_68._0_4_;
+          *puVar7 = *puVar7 & *(uint *)((longlong)s_CG_ClientModel_RequiredModifiables +
+                                        (lVar13 * 0x30 - (longlong)local_68) + (longlong)puVar7);
+          puVar7 = puVar7 + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
+        uVar9 = local_68._0_4_;
         local_68 = auVar1;
         while( true ) {
-          while (uVar10 == 0) {
-            uVar10 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar10;
-            if (0xb < uVar10) {
-              uVar10 = s_CG_ClientModel_StreamingWeapons[lVar14].array[0];
-              uVar11 = 0;
+          while (uVar9 == 0) {
+            uVar9 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar9;
+            if (0xb < uVar9) {
+              uVar9 = s_CG_ClientModel_StreamingWeapons[lVar13].array[0];
+              uVar10 = 0;
               while( true ) {
                 do {
-                  while (uVar10 == 0) {
-                    uVar10 = (int)uVar11 + 1;
-                    uVar11 = (ulonglong)uVar10;
-                    if (0xb < uVar10) {
+                  while (uVar9 == 0) {
+                    uVar9 = (int)uVar10 + 1;
+                    uVar10 = (ulonglong)uVar9;
+                    if (0xb < uVar9) {
                       Sys_ProfEndNamedEvent();
                       return;
                     }
-                    uVar10 = s_CG_ClientModel_StreamingWeapons[lVar14].array[uVar11];
+                    uVar9 = s_CG_ClientModel_StreamingWeapons[lVar13].array[uVar10];
                   }
-                  uVar13 = LZCOUNT(uVar10);
-                  uVar12 = (int)uVar11 * 0x20 + uVar13;
-                  if (0x1f < uVar13) {
+                  uVar12 = LZCOUNT(uVar9);
+                  uVar11 = (int)uVar10 * 0x20 + uVar12;
+                  if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h"
                                        ,0x68,ASSERT_TYPE_ASSERT,
                                        "(unsigned)( count ) < (unsigned)( 32 )",
                                        "count doesn\'t index 32\n\t%i not in [0, %i)");
                   }
-                  uVar13 = 0x80000000 >> ((byte)uVar13 & 0x1f);
-                  if ((uVar13 & uVar10) == 0) {
+                  uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
+                  if ((uVar12 & uVar9) == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h"
                                        ,0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
                   }
-                  uVar10 = uVar10 & ~uVar13;
-                  pCVar5 = CG_ClientModel_GetRuntimeData(param_1,uVar12);
+                  uVar9 = uVar9 & ~uVar12;
+                  pCVar5 = CG_ClientModel_GetRuntimeData(localClientNum,uVar11);
                 } while ((pCVar5->weapon).weaponIdx == 0);
-                bVar2 = CG_ClientModel_IsClientInitialized(param_1);
+                bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
                 if (!bVar2) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -2458,17 +2473,17 @@ void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t param_1)
                                      "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
                 }
                 if ((pCVar5->weapon).weaponIdx == 0) break;
-                pCVar6 = CgWeaponSystem::GetWeaponSystem(param_1);
+                pCVar6 = CgWeaponSystem::GetWeaponSystem(localClientNum);
                 cVar3 = (**(code **)(pCVar6->_padding_ + 0xb8))(pCVar6,&pCVar5->weapon);
                 if ((bool)cVar3 != pCVar5->isWeaponLoaded) {
-                  bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,uVar12);
+                  bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,uVar11);
                   if (bVar2) {
-                    CG_ClientModel_ShutdownClientModelDObj(param_1,uVar12);
+                    CG_ClientModel_ShutdownClientModelDObj(localClientNum,uVar11);
                   }
-                  pDVar7 = CG_ClientModel_GetDObj(param_1,uVar12);
-                  bVar2 = CG_ClientModel_InitClientModelDObj(param_1,uVar12,pDVar7);
+                  recycledDObj = CG_ClientModel_GetDObj(localClientNum,uVar11);
+                  bVar2 = CG_ClientModel_InitClientModelDObj(localClientNum,uVar11,recycledDObj);
                   if (bVar2) {
-                    CG_ClientModel_InitClientModelSystems(param_1,uVar12);
+                    CG_ClientModel_InitClientModelSystems(localClientNum,uVar11);
                   }
                 }
               }
@@ -2476,44 +2491,44 @@ void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t param_1)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                                  ,0xb8,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
             }
-            uVar10 = *(uint *)(local_68 + uVar11 * 4);
+            uVar9 = *(uint *)(local_68 + uVar10 * 4);
           }
-          uVar12 = LZCOUNT(uVar10);
-          uVar13 = (int)uVar11 * 0x20 + uVar12;
-          if (0x1f < uVar12) {
+          uVar11 = LZCOUNT(uVar9);
+          uVar12 = (int)uVar10 * 0x20 + uVar11;
+          if (0x1f < uVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-          if ((uVar12 & uVar10) == 0) break;
-          uVar10 = uVar10 & ~uVar12;
-          bVar2 = CG_ClientModel_InitClientModelDObj(param_1,uVar13,(DObj *)0x0);
+          uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
+          if ((uVar11 & uVar9) == 0) break;
+          uVar9 = uVar9 & ~uVar11;
+          bVar2 = CG_ClientModel_InitClientModelDObj(localClientNum,uVar12,(DObj *)0x0);
           if (bVar2) {
-            CG_ClientModel_InitClientModelSystems(param_1,uVar13);
+            CG_ClientModel_InitClientModelSystems(localClientNum,uVar12);
           }
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
-      uVar10 = *(uint *)(local_68 + uVar11 * 4);
+      uVar9 = *(uint *)(local_68 + uVar10 * 4);
     }
-    uVar13 = LZCOUNT(uVar10);
-    uVar12 = (int)uVar11 * 0x20 + uVar13;
-    if (0x1f < uVar13) {
+    uVar12 = LZCOUNT(uVar9);
+    uVar11 = (int)uVar10 * 0x20 + uVar12;
+    if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar13 = 0x80000000 >> ((byte)uVar13 & 0x1f);
-    if ((uVar13 & uVar10) == 0) break;
-    uVar10 = uVar10 & ~uVar13;
-    bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,uVar12);
+    uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
+    if ((uVar12 & uVar9) == 0) break;
+    uVar9 = uVar9 & ~uVar12;
+    bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,uVar11);
     if (bVar2) {
-      CG_ClientModel_ShutdownClientModelDObj(param_1,uVar12);
+      CG_ClientModel_ShutdownClientModelDObj(localClientNum,uVar11);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -2551,7 +2566,7 @@ void __cdecl CG_ClientModel_SyncLoaded(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_Update(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_Update(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -2559,17 +2574,17 @@ void __cdecl CG_ClientModel_Update(LocalClientNum_t param_1)
   ulonglong uVar3;
   uint uVar4;
   uint uVar5;
-  float fVar6;
+  float deltaTime;
   
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_Update");
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x3e9,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -2577,20 +2592,20 @@ void __cdecl CG_ClientModel_Update(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client globals for localClientNum %d\n");
   }
   if (cg_t::ms_allocatedType != GLOB_TYPE_UNKNOWN) {
-    if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x3ed,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    fVar6 = (float)cg_t::ms_cgArray[(int)param_1]->frametime * 0.001;
-    uVar2 = s_CG_ClientModel_Initialized[(int)param_1].array[0];
+    deltaTime = (float)cg_t::ms_cgArray[(int)localClientNum]->frametime * 0.001;
+    uVar2 = s_CG_ClientModel_Initialized[(int)localClientNum].array[0];
     uVar3 = 0;
     while( true ) {
       while (uVar2 == 0) {
@@ -2600,7 +2615,7 @@ void __cdecl CG_ClientModel_Update(LocalClientNum_t param_1)
           Sys_ProfEndNamedEvent();
           return;
         }
-        uVar2 = s_CG_ClientModel_Initialized[(int)param_1].array[uVar3];
+        uVar2 = s_CG_ClientModel_Initialized[(int)localClientNum].array[uVar3];
       }
       uVar5 = LZCOUNT(uVar2);
       if (0x1f < uVar5) break;
@@ -2611,7 +2626,7 @@ void __cdecl CG_ClientModel_Update(LocalClientNum_t param_1)
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
       uVar2 = uVar2 & ~uVar4;
-      CG_ClientModel_UpdateClientModel(param_1,(int)uVar3 * 0x20 + uVar5,fVar6);
+      CG_ClientModel_UpdateClientModel(localClientNum,(int)uVar3 * 0x20 + uVar5,deltaTime);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -2645,88 +2660,88 @@ void __cdecl CG_ClientModel_Update(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_ResetPrevPose(LocalClientNum_t param_1)
+void __cdecl CG_ClientModel_ResetPrevPose(LocalClientNum_t localClientNum)
 
 {
-  cpose_t *pcVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  CG_ClientModel_RuntimeData *pCVar4;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var5;
-  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var6;
-  longlong lVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  cpose_t *pose;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  CG_ClientModel_RuntimeData *pCVar3;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var4;
+  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var5;
+  longlong lVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  double dVar13;
+  vec3_t *pvVar11;
+  double dVar12;
   vec3_t local_60 [3];
   
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_ResetPrevPose");
-  bVar3 = CG_ClientModel_IsClientInitialized(param_1);
-  if (!bVar3) {
+  bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x406,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar9 = 0;
-  uVar8 = s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[0];
-  dVar13 = 0.000244140625;
+  uVar8 = 0;
+  uVar7 = s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[0];
+  dVar12 = 0.000244140625;
   while( true ) {
-    while (uVar8 == 0) {
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-      if (0xb < uVar8) {
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[0] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[1] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[2] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[3] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[4] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[5] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[6] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[7] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[8] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[9] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[10] = 0;
-        s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[0xb] = 0;
+    while (uVar7 == 0) {
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+      if (0xb < uVar7) {
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[0] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[1] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[2] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[3] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[4] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[5] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[6] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[7] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[8] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[9] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[10] = 0;
+        s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[0xb] = 0;
         Sys_ProfEndNamedEvent();
         return;
       }
-      uVar8 = s_CG_ClientModel_NeedsPrevPoseReset[(int)param_1].array[uVar9];
+      uVar7 = s_CG_ClientModel_NeedsPrevPoseReset[(int)localClientNum].array[uVar8];
     }
-    uVar10 = LZCOUNT(uVar8);
-    if (0x1f < uVar10) {
+    uVar9 = LZCOUNT(uVar7);
+    if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar11 = 0x80000000 >> ((byte)uVar10 & 0x1f);
-    if ((uVar11 & uVar8) == 0) {
+    uVar10 = 0x80000000 >> ((byte)uVar9 & 0x1f);
+    if ((uVar10 & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar8 = uVar8 & ~uVar11;
-    pCVar4 = CG_ClientModel_GetRuntimeData(param_1,(int)uVar9 * 0x20 + uVar10);
-    pcVar1 = &pCVar4->pose;
-    if (pcVar1 == (cpose_t *)0x0) break;
-    if ((pCVar4->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+    uVar7 = uVar7 & ~uVar10;
+    pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,(int)uVar8 * 0x20 + uVar9);
+    pose = &pCVar3->pose;
+    if (pose == (cpose_t *)0x0) break;
+    if ((pCVar3->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                          ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
     }
-    p_Var5 = ObfuscateGetFunctionPointer_origin((pCVar4->pose).origin.Get_origin,pcVar1);
-    (*p_Var5)((vec4_t *)&(pCVar4->pose).origin.origin,local_60);
-    if ((pCVar4->pose).isPosePrecise != '\0') {
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_60[0]._0_4_));
-      local_60[0]._0_4_ = (undefined4)(auVar2._0_8_ * dVar13);
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_60[0]._4_4_));
-      local_60[0]._4_4_ = (undefined4)(auVar2._0_8_ * dVar13);
-      auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_60[0]._8_4_));
-      local_60[0]._8_4_ = (undefined4)(auVar2._0_8_ * dVar13);
+    p_Var4 = ObfuscateGetFunctionPointer_origin((pCVar3->pose).origin.Get_origin,pose);
+    (*p_Var4)((vec4_t *)&(pCVar3->pose).origin.origin,local_60);
+    if ((pCVar3->pose).isPosePrecise != '\0') {
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_60[0]._0_4_));
+      local_60[0]._0_4_ = (undefined4)(auVar1._0_8_ * dVar12);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_60[0]._4_4_));
+      local_60[0]._4_4_ = (undefined4)(auVar1._0_8_ * dVar12);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_60[0]._8_4_));
+      local_60[0]._8_4_ = (undefined4)(auVar1._0_8_ * dVar12);
     }
     if ((((local_60[0].v[0] & 0x7f800000) == 0x7f800000) ||
         ((local_60[0].v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -2737,22 +2752,21 @@ void __cdecl CG_ClientModel_ResetPrevPose(LocalClientNum_t param_1)
                          "( !IS_NAN( ( inOrigin )[0] ) && !IS_NAN( ( inOrigin )[1] ) && !IS_NAN( ( inOrigin )[2] ) )"
                          ,"%s");
     }
-    if ((pCVar4->pose).prevOrigin.Set_prevOrigin == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0)
+    if ((pCVar3->pose).prevOrigin.Set_prevOrigin == (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0)
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x253,
                          ASSERT_TYPE_ASSERT,"(pose->prevOrigin.Set_prevOrigin)","%s");
     }
-    p_Var6 = ObfuscateSetFunctionPointer_prevOrigin((pCVar4->pose).prevOrigin.Set_prevOrigin,pcVar1)
-    ;
-    (*p_Var6)(local_60,&(pCVar4->pose).prevOrigin.prevOrigin);
-    (pCVar4->pose).prevAngles.v[0] = (pCVar4->pose).angles.v[0];
-    (pCVar4->pose).prevAngles.v[1] = (pCVar4->pose).angles.v[1];
-    (pCVar4->pose).prevAngles.v[2] = (pCVar4->pose).angles.v[2];
-    pvVar12 = local_60;
-    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    p_Var5 = ObfuscateSetFunctionPointer_prevOrigin((pCVar3->pose).prevOrigin.Set_prevOrigin,pose);
+    (*p_Var5)(local_60,&(pCVar3->pose).prevOrigin.prevOrigin);
+    (pCVar3->pose).prevAngles.v[0] = (pCVar3->pose).angles.v[0];
+    (pCVar3->pose).prevAngles.v[1] = (pCVar3->pose).angles.v[1];
+    (pCVar3->pose).prevAngles.v[2] = (pCVar3->pose).angles.v[2];
+    pvVar11 = local_60;
+    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *(undefined1 *)pvVar11 = 0;
+      pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -2765,30 +2779,30 @@ void __cdecl CG_ClientModel_ResetPrevPose(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CG_ClientModel_GetCount(LocalClientNum_t param_1)
+uint __cdecl CG_ClientModel_GetCount(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (0x1f < param_1) {
+  if (0x1f < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((&s_CG_ClientModel_SystemInitialized)[param_1 >> 5].array[0] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) == 0) {
+  if (((&s_CG_ClientModel_SystemInitialized)[localClientNum >> 5].array[0] &
+      0x80000000U >> ((byte)localClientNum & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x41f,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  return s_CG_ClientModel_clientModelCounts[(int)param_1].total;
+  return s_CG_ClientModel_clientModelCounts[(int)localClientNum].total;
 }
 
 
@@ -2810,38 +2824,39 @@ uint __cdecl CG_ClientModel_GetCount(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_GetIndex(LocalClientNum_t param_1,scr_string_t param_2,uint *param_3)
+bool __cdecl
+CG_ClientModel_GetIndex(LocalClientNum_t localClientNum,scr_string_t name,uint *outIndex)
 
 {
   bool bVar1;
   uint uVar2;
   CG_ClientModel_RuntimeData *pCVar3;
-  uint uVar4;
+  uint clientModelIdx;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x428,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (param_2 != 0) {
-    if (param_3 == (uint *)0x0) {
+  if (name != 0) {
+    if (outIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x42a,ASSERT_TYPE_ASSERT,"(outIndex)","%s");
     }
-    uVar2 = CG_ClientModel_GetCount(param_1);
-    uVar4 = 0;
+    uVar2 = CG_ClientModel_GetCount(localClientNum);
+    clientModelIdx = 0;
     if (uVar2 != 0) {
       do {
-        pCVar3 = CG_ClientModel_GetRuntimeData(param_1,uVar4);
-        if (param_2 == pCVar3->name) {
-          *param_3 = uVar4;
+        pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+        if (name == pCVar3->name) {
+          *outIndex = clientModelIdx;
           return true;
         }
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < uVar2);
+        clientModelIdx = clientModelIdx + 1;
+      } while (clientModelIdx < uVar2);
     }
     return false;
   }
@@ -2856,22 +2871,22 @@ bool __cdecl CG_ClientModel_GetIndex(LocalClientNum_t param_1,scr_string_t param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsInitialized(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_IsInitialized(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x443,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x444,ASSERT_TYPE_ASSERT,
@@ -2880,7 +2895,7 @@ bool __cdecl CG_ClientModel_IsInitialized(LocalClientNum_t param_1,uint param_2)
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x445,ASSERT_TYPE_ASSERT,
@@ -2888,8 +2903,8 @@ bool __cdecl CG_ClientModel_IsInitialized(LocalClientNum_t param_1,uint param_2)
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
-                    ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Initialized + (int)param_1),
-                     param_2);
+                    ((bitarray_base<bitarray<384>_> *)
+                     (s_CG_ClientModel_Initialized + (int)localClientNum),clientModelIdx);
   return bVar1;
 }
 
@@ -2912,20 +2927,21 @@ bool __cdecl CG_ClientModel_IsInitialized(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __cdecl CG_ClientModel_GetModel(LocalClientNum_t param_1,uint param_2,uint param_3)
+XModel * __cdecl
+CG_ClientModel_GetModel(LocalClientNum_t localClientNum,uint clientModelIdx,uint submodelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  if (0xf < param_3) {
+  if (0xf < submodelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x450,ASSERT_TYPE_ASSERT,
                        "(unsigned)( submodelIdx ) < (unsigned)( CLIENT_MODEL_MAX_XMODELS )",
                        "submodelIdx doesn\'t index CLIENT_MODEL_MAX_XMODELS\n\t%i not in [0, %i)");
   }
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  return pCVar1->models[param_3];
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  return pCVar1->models[submodelIdx];
 }
 
 
@@ -2947,12 +2963,13 @@ XModel * __cdecl CG_ClientModel_GetModel(LocalClientNum_t param_1,uint param_2,u
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl CG_ClientModel_GetAnimationTreeName(LocalClientNum_t param_1,uint param_2)
+scr_string_t __cdecl
+CG_ClientModel_GetAnimationTreeName(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->animationTreeName;
 }
 
@@ -2975,12 +2992,13 @@ scr_string_t __cdecl CG_ClientModel_GetAnimationTreeName(LocalClientNum_t param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimParts * __cdecl CG_ClientModel_GetAnimation(LocalClientNum_t param_1,uint param_2)
+XAnimParts * __cdecl
+CG_ClientModel_GetAnimation(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->animation;
 }
 
@@ -3003,12 +3021,12 @@ XAnimParts * __cdecl CG_ClientModel_GetAnimation(LocalClientNum_t param_1,uint p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl CG_ClientModel_GetName(LocalClientNum_t param_1,uint param_2)
+scr_string_t __cdecl CG_ClientModel_GetName(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->name;
 }
 
@@ -3031,12 +3049,12 @@ scr_string_t __cdecl CG_ClientModel_GetName(LocalClientNum_t param_1,uint param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_NoPhysics(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_NoPhysics(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->noPhysics;
 }
 
@@ -3059,12 +3077,12 @@ bool __cdecl CG_ClientModel_NoPhysics(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_NoCloth(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_NoCloth(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->noCloth;
 }
 
@@ -3090,23 +3108,23 @@ bool __cdecl CG_ClientModel_NoCloth(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl CG_ClientModel_GetDObj(LocalClientNum_t param_1,uint param_2)
+DObj * __cdecl CG_ClientModel_GetDObj(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   short sVar1;
   bool bVar2;
   uint uVar3;
   
-  bVar2 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x494,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar3 = CG_ClientModel_GetCount(param_1);
-  if (uVar3 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar3 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar3 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x495,ASSERT_TYPE_ASSERT,
@@ -3115,14 +3133,14 @@ DObj * __cdecl CG_ClientModel_GetDObj(LocalClientNum_t param_1,uint param_2)
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x496,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x499,ASSERT_TYPE_ASSERT,
@@ -3131,20 +3149,20 @@ DObj * __cdecl CG_ClientModel_GetDObj(LocalClientNum_t param_1,uint param_2)
                        "dobjHandle not in [DOBJ_HANDLE_FIRST_CLIENTMODEL, DOBJ_HANDLE_FIRST_CLIENTMODEL + CLIENT_MODEL_MAX_COUNT - 1]\n\t%i not in [%i, %i]"
                       );
   }
-  if (0x9e4 < param_2 + 0x845) {
+  if (0x9e4 < clientModelIdx + 0x845) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar3 = param_1 * 0x9e5 + param_2 + 0x845;
+  uVar3 = localClientNum * 0x9e5 + clientModelIdx + 0x845;
   if (0x13c9 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -3185,12 +3203,12 @@ DObj * __cdecl CG_ClientModel_GetDObj(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-cpose_t * __cdecl CG_ClientModel_GetPose(LocalClientNum_t param_1,uint param_2)
+cpose_t * __cdecl CG_ClientModel_GetPose(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return &pCVar1->pose;
 }
 
@@ -3213,22 +3231,23 @@ cpose_t * __cdecl CG_ClientModel_GetPose(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-cpose_t * __cdecl CG_ClientModel_GetPoseForDObjHandle(LocalClientNum_t param_1,int param_2)
+cpose_t * __cdecl
+CG_ClientModel_GetPoseForDObjHandle(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   bool bVar1;
   uint uVar2;
   CG_ClientModel_RuntimeData *pCVar3;
-  uint uVar4;
+  uint clientModelIdx;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4af,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (0x17f < param_2 - 0x845U) {
+  if (0x17f < dobjHandle - 0x845U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4b0,ASSERT_TYPE_ASSERT,
@@ -3237,10 +3256,10 @@ cpose_t * __cdecl CG_ClientModel_GetPoseForDObjHandle(LocalClientNum_t param_1,i
                        "dobjHandle not in [DOBJ_HANDLE_FIRST_CLIENTMODEL, DOBJ_HANDLE_FIRST_CLIENTMODEL + CLIENT_MODEL_MAX_COUNT - 1]\n\t%i not in [%i, %i]"
                       );
   }
-  uVar4 = param_2 - 0x845;
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= uVar4) {
-    CG_ClientModel_GetCount(param_1);
+  clientModelIdx = dobjHandle - 0x845;
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4b4,ASSERT_TYPE_ASSERT,
@@ -3249,14 +3268,14 @@ cpose_t * __cdecl CG_ClientModel_GetPoseForDObjHandle(LocalClientNum_t param_1,i
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < uVar4) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4b5,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,uVar4);
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return &pCVar3->pose;
 }
 
@@ -3279,26 +3298,26 @@ cpose_t * __cdecl CG_ClientModel_GetPoseForDObjHandle(LocalClientNum_t param_1,i
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-LocalClientNum_t __cdecl CG_ClientModel_GetLocalClientNumForDobj(uint param_1,DObj *param_2)
+LocalClientNum_t __cdecl CG_ClientModel_GetLocalClientNumForDobj(uint clientModelIdx,DObj *dobj)
 
 {
   bool bVar1;
   uint uVar2;
   DObj *pDVar3;
-  LocalClientNum_t LVar4;
+  LocalClientNum_t localClientNum;
   
-  if (param_2 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4c2,ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  LVar4 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CG_ClientModel_IsClientInitialized(LVar4);
+    bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
     if (bVar1) {
-      uVar2 = CG_ClientModel_GetCount(LVar4);
-      if (uVar2 <= param_1) {
-        CG_ClientModel_GetCount(LVar4);
+      uVar2 = CG_ClientModel_GetCount(localClientNum);
+      if (uVar2 <= clientModelIdx) {
+        CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x4cb,ASSERT_TYPE_ASSERT,
@@ -3307,13 +3326,13 @@ LocalClientNum_t __cdecl CG_ClientModel_GetLocalClientNumForDobj(uint param_1,DO
                            "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                           );
       }
-      pDVar3 = CG_ClientModel_GetDObj(LVar4,param_1);
-      if (pDVar3 == param_2) {
-        return LVar4;
+      pDVar3 = CG_ClientModel_GetDObj(localClientNum,clientModelIdx);
+      if (pDVar3 == dobj) {
+        return localClientNum;
       }
     }
-    LVar4 = LVar4 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar4) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    if (1 < (int)localClientNum) {
       return LOCAL_CLIENT_INVALID;
     }
   } while( true );
@@ -3326,22 +3345,23 @@ LocalClientNum_t __cdecl CG_ClientModel_GetLocalClientNumForDobj(uint param_1,DO
 
 void __cdecl
 CG_ClientModel_GetClothInstanceIds
-          (LocalClientNum_t param_1,uint param_2,uint *param_3,uint **param_4)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,uint *instanceCount,
+          uint **instanceIds)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4db,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4dc,ASSERT_TYPE_ASSERT,
@@ -3350,24 +3370,24 @@ CG_ClientModel_GetClothInstanceIds
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4dd,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3 == (uint *)0x0) {
+  if (instanceCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4de,ASSERT_TYPE_ASSERT,"(instanceCount)","%s");
   }
-  if (param_4 == (uint **)0x0) {
+  if (instanceIds == (uint **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4df,ASSERT_TYPE_ASSERT,"(instanceIds)","%s");
   }
-  CG_ClientModel_Cloth_GetInstanceIds(param_1,param_2,param_3,param_4);
+  CG_ClientModel_Cloth_GetInstanceIds(localClientNum,clientModelIdx,instanceCount,instanceIds);
   return;
 }
 
@@ -3376,21 +3396,21 @@ CG_ClientModel_GetClothInstanceIds
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsLoaded(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_IsLoaded(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   bool bVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4ea,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  bVar1 = CG_ClientModel_IsClientModelLoaded(param_1,param_2);
-  bVar2 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+  bVar1 = CG_ClientModel_IsClientModelLoaded(localClientNum,clientModelIdx);
+  bVar2 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
   if ((bVar1) && (!bVar2)) {
     return true;
   }
@@ -3402,37 +3422,38 @@ bool __cdecl CG_ClientModel_IsLoaded(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetModifiable(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CG_ClientModel_SetModifiable(LocalClientNum_t localClientNum,uint clientModelIdx,bool modifiable)
 
 {
   bool bVar1;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x4f8,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (param_3) {
+  if (modifiable) {
     bitarray_base<bitarray<384>_>::setBit
-              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)param_1),param_2
-              );
+              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)localClientNum),
+               clientModelIdx);
   }
   else {
     bitarray_base<bitarray<384>_>::resetBit
-              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)param_1),param_2
-              );
+              ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)localClientNum),
+               clientModelIdx);
   }
-  if (param_3) {
+  if (modifiable) {
     bitarray_base<bitarray<384>_>::setBit
               ((bitarray_base<bitarray<384>_> *)
-               (s_CG_ClientModel_UnwantedModifiables + (int)param_1),param_2);
+               (s_CG_ClientModel_UnwantedModifiables + (int)localClientNum),clientModelIdx);
   }
   else {
     bitarray_base<bitarray<384>_>::resetBit
               ((bitarray_base<bitarray<384>_> *)
-               (s_CG_ClientModel_UnwantedModifiables + (int)param_1),param_2);
+               (s_CG_ClientModel_UnwantedModifiables + (int)localClientNum),clientModelIdx);
   }
   return;
 }
@@ -3442,12 +3463,12 @@ void __cdecl CG_ClientModel_SetModifiable(LocalClientNum_t param_1,uint param_2,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsModifiable(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_IsModifiable(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x502,ASSERT_TYPE_ASSERT,
@@ -3456,7 +3477,7 @@ bool __cdecl CG_ClientModel_IsModifiable(LocalClientNum_t param_1,uint param_2)
                        "localClientNum doesn\'t index s_CG_ClientModel_Modifiable\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -3464,8 +3485,8 @@ bool __cdecl CG_ClientModel_IsModifiable(LocalClientNum_t param_1,uint param_2)
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
-                    ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)param_1),
-                     param_2);
+                    ((bitarray_base<bitarray<384>_> *)
+                     (s_CG_ClientModel_Modifiable + (int)localClientNum),clientModelIdx);
   return bVar1;
 }
 
@@ -3491,105 +3512,108 @@ bool __cdecl CG_ClientModel_IsModifiable(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetModel(LocalClientNum_t param_1,uint param_2,XModel *param_3)
+void __cdecl
+CG_ClientModel_SetModel(LocalClientNum_t localClientNum,uint clientModelIdx,XModel *model)
 
 {
   bool bVar1;
   bool bVar2;
   bool bVar3;
-  CG_ClientModel_RuntimeData *pCVar4;
-  DObj *pDVar5;
-  DObj *pDVar6;
-  uint uVar7;
-  DObjPartBits *pDVar8;
+  CG_ClientModel_RuntimeData *runtimeData;
+  DObj *obj;
+  DObj *pDVar4;
+  uint uVar5;
+  DObjPartBits *pDVar6;
   undefined1 auStackY_b8 [32];
   DObjPartBits local_78;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar2 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar2 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x50c,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  bVar2 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
-  if ((bVar2) && (bVar2 = CG_ClientModel_IsModifiableAssetRequired(param_1,param_2), !bVar2)) {
+  bVar2 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
+  if ((bVar2) &&
+     (bVar2 = CG_ClientModel_IsModifiableAssetRequired(localClientNum,clientModelIdx), !bVar2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x50d,ASSERT_TYPE_ASSERT,
                        "(!CG_ClientModel_IsScriptableLinked( localClientNum, clientModelIdx ) || CG_ClientModel_IsModifiableAssetRequired( localClientNum, clientModelIdx ))"
                        ,"%s");
   }
-  pCVar4 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  bVar2 = CG_ClientModel_IsInitialized(param_1,param_2);
-  if ((bVar2) || (bVar2 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2), bVar2)) {
+  runtimeData = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  bVar2 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
+  if ((bVar2) || (bVar2 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx), bVar2))
+  {
     bVar2 = true;
   }
   else {
     bVar2 = false;
   }
-  pDVar5 = CG_ClientModel_GetDObj(param_1,param_2);
+  obj = CG_ClientModel_GetDObj(localClientNum,clientModelIdx);
   if (bVar2) {
-    if ((param_3 == (XModel *)0x0) || (pDVar5 == (DObj *)0x0)) {
+    if ((model == (XModel *)0x0) || (obj == (DObj *)0x0)) {
       bVar1 = false;
     }
     else {
-      DObjLock(pDVar5);
+      DObjLock(obj);
       bVar1 = true;
     }
-    CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
-    if ((param_3 == (XModel *)0x0) && (pDVar5 != (DObj *)0x0)) {
-      CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+    CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
+    if ((model == (XModel *)0x0) && (obj != (DObj *)0x0)) {
+      CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
     }
   }
   else {
     bVar1 = false;
   }
-  CG_ClientModel_SetRuntimeDataModel(param_1,param_2,pCVar4,param_3);
-  if (param_3 == (XModel *)0x0) {
+  CG_ClientModel_SetRuntimeDataModel(localClientNum,clientModelIdx,runtimeData,model);
+  if (model == (XModel *)0x0) {
     return;
   }
-  bVar3 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
-  if ((!bVar3) || (bVar3 = CG_ClientModel_IsInitialized(param_1,param_2), bVar3)) {
+  bVar3 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
+  if ((!bVar3) || (bVar3 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx), bVar3)) {
     if (!bVar2) goto LAB_141e31105;
   }
-  else if ((!bVar2) && (pDVar5 != (DObj *)0x0)) {
-    DObjLock(pDVar5);
+  else if ((!bVar2) && (obj != (DObj *)0x0)) {
+    DObjLock(obj);
   }
-  bVar2 = CG_ClientModel_InitClientModelDObj(param_1,param_2,pDVar5);
-  if ((bVar2) && (CG_ClientModel_InitClientModelSystems(param_1,param_2), bVar1)) {
-    uVar7 = 0;
-    pDVar8 = &local_78;
+  bVar2 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,obj);
+  if ((bVar2) && (CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx), bVar1)) {
+    uVar5 = 0;
+    pDVar6 = &local_78;
     do {
-      *(undefined8 *)pDVar8 = 0xffffffffffffffff;
-      *(undefined8 *)&pDVar8->field_0x8 = 0xffffffffffffffff;
-      pDVar8 = (DObjPartBits *)&pDVar8->field_0x10;
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 2);
-    CL_Pose_DObjCreateSkelForBones(pDVar5,&local_78);
-    (pDVar5->skel).timeStamp = 0;
+      *(undefined8 *)pDVar6 = 0xffffffffffffffff;
+      *(undefined8 *)&pDVar6->field_0x8 = 0xffffffffffffffff;
+      pDVar6 = (DObjPartBits *)&pDVar6->field_0x10;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 2);
+    CL_Pose_DObjCreateSkelForBones(obj,&local_78);
+    (obj->skel).timeStamp = 0;
   }
-  if (pDVar5 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
     return;
   }
-  DObjUnlock(pDVar5);
+  DObjUnlock(obj);
 LAB_141e31105:
-  if (pDVar5 != (DObj *)0x0) {
-    pDVar6 = CG_ClientModel_GetDObj(param_1,param_2);
-    if (pDVar5 != pDVar6) {
+  if (obj != (DObj *)0x0) {
+    pDVar4 = CG_ClientModel_GetDObj(localClientNum,clientModelIdx);
+    if (obj != pDVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x55b,ASSERT_TYPE_ASSERT,
                          "(dobj == CG_ClientModel_GetDObj( localClientNum, clientModelIdx ))","%s");
     }
-    if (pDVar5->models == (XModel **)0x0) {
+    if (obj->models == (XModel **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x55d,ASSERT_TYPE_ASSERT,"(dobj->models)","%s");
     }
-    if (*pDVar5->models == (XModel *)0x0) {
+    if (*obj->models == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x55e,ASSERT_TYPE_ASSERT,"(dobj->models[0])","%s");
@@ -3618,26 +3642,27 @@ LAB_141e31105:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_ClientModel_AddModel(LocalClientNum_t param_1,uint param_2,XModel *param_3,scr_string_t param_4)
+CG_ClientModel_AddModel
+          (LocalClientNum_t localClientNum,uint clientModelIdx,XModel *model,scr_string_t bone)
 
 {
   bool bVar1;
   bool bVar2;
   CG_ClientModel_RuntimeData *pCVar3;
   
-  if (param_3 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x566,ASSERT_TYPE_ASSERT,"(model != nullptr)","%s");
   }
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x567,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   if (pCVar3->modelCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -3651,27 +3676,27 @@ CG_ClientModel_AddModel(LocalClientNum_t param_1,uint param_2,XModel *param_3,sc
                        "( runtimeData.modelCount ) <= ( CLIENT_MODEL_MAX_XMODELS )",
                        "%s <= %s\n\t%i, %i");
   }
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+    bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
     if (!bVar1) {
       bVar1 = false;
       goto LAB_141e2c370;
     }
   }
   bVar1 = true;
-  bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+  bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
   if (bVar2) {
-    CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+    CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
   }
 LAB_141e2c370:
-  pCVar3->models[pCVar3->modelCount] = param_3;
-  pCVar3->attach_names[pCVar3->modelCount] = param_4;
+  pCVar3->models[pCVar3->modelCount] = model;
+  pCVar3->attach_names[pCVar3->modelCount] = bone;
   pCVar3->modelCount = pCVar3->modelCount + 1;
   if (bVar1) {
-    bVar1 = CG_ClientModel_InitClientModelDObj(param_1,param_2,(DObj *)0x0);
+    bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,(DObj *)0x0);
     if (bVar1) {
-      CG_ClientModel_InitClientModelSystems(param_1,param_2);
+      CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
     }
   }
   return;
@@ -3696,67 +3721,70 @@ LAB_141e2c370:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetWeapon(LocalClientNum_t param_1,uint param_2,Weapon *param_3)
+void __cdecl
+CG_ClientModel_SetWeapon(LocalClientNum_t localClientNum,uint clientModelIdx,Weapon *weapon)
 
 {
   bool bVar1;
   bool bVar2;
-  CG_ClientModel_RuntimeData *pCVar3;
-  DObj *pDVar4;
+  CG_ClientModel_RuntimeData *runtimeData;
+  DObj *recycledDObj;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x588,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  bVar1 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
-  if ((bVar1) && (bVar1 = CG_ClientModel_IsModifiableAssetRequired(param_1,param_2), !bVar1)) {
+  bVar1 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
+  if ((bVar1) &&
+     (bVar1 = CG_ClientModel_IsModifiableAssetRequired(localClientNum,clientModelIdx), !bVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x589,ASSERT_TYPE_ASSERT,
                        "(!CG_ClientModel_IsScriptableLinked( localClientNum, clientModelIdx ) || CG_ClientModel_IsModifiableAssetRequired( localClientNum, clientModelIdx ))"
                        ,"%s");
   }
-  if (param_3->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x58a,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
-  if ((bVar1) || (bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2), bVar1)) {
+  runtimeData = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
+  if ((bVar1) || (bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx), bVar1))
+  {
     bVar1 = true;
-    bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+    bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
     if (bVar2) {
-      CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+      CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
     }
   }
   else {
     bVar1 = false;
   }
-  CG_ClientModel_SetRuntimeDataWeapon(param_1,param_2,pCVar3,param_3);
-  pDVar4 = CG_ClientModel_GetDObj(param_1,param_2);
+  CG_ClientModel_SetRuntimeDataWeapon(localClientNum,clientModelIdx,runtimeData,weapon);
+  recycledDObj = CG_ClientModel_GetDObj(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
+    bVar1 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
     if (!bVar1) {
       return;
     }
-    bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+    bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
     if (bVar1) {
       return;
     }
-    if (pDVar4 != (DObj *)0x0) {
+    if (recycledDObj != (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x5a7,ASSERT_TYPE_ASSERT,"(dobj == nullptr)","%s");
     }
-    pDVar4 = (DObj *)0x0;
+    recycledDObj = (DObj *)0x0;
   }
-  bVar1 = CG_ClientModel_InitClientModelDObj(param_1,param_2,pDVar4);
+  bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,recycledDObj);
   if (bVar1) {
-    CG_ClientModel_InitClientModelSystems(param_1,param_2);
+    CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
   }
   return;
 }
@@ -3782,41 +3810,43 @@ void __cdecl CG_ClientModel_SetWeapon(LocalClientNum_t param_1,uint param_2,Weap
 
 void __cdecl
 CG_ClientModel_SetAnimation
-          (LocalClientNum_t param_1,uint param_2,scr_string_t param_3,XAnim_s *param_4,
-          XAnimParts *param_5,scr_anim_t param_6)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,scr_string_t animationTreeName,
+          XAnim_s *animations,XAnimParts *animation,scr_anim_t animationIndex)
 
 {
   bool bVar1;
   bool bVar2;
-  CG_ClientModel_RuntimeData *pCVar3;
+  CG_ClientModel_RuntimeData *runtimeData;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x5b1,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  runtimeData = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+    bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
     if (!bVar1) {
       bVar1 = false;
       goto LAB_141e30bd7;
     }
   }
   bVar1 = true;
-  bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+  bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
   if (bVar2) {
-    CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+    CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
   }
 LAB_141e30bd7:
-  CG_ClientModel_SetRuntimeDataAnim(param_1,param_2,pCVar3,param_3,param_4,param_5,param_6);
+  CG_ClientModel_SetRuntimeDataAnim
+            (localClientNum,clientModelIdx,runtimeData,animationTreeName,animations,animation,
+             animationIndex);
   if (bVar1) {
-    bVar1 = CG_ClientModel_InitClientModelDObj(param_1,param_2,(DObj *)0x0);
+    bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,(DObj *)0x0);
     if (bVar1) {
-      CG_ClientModel_InitClientModelSystems(param_1,param_2);
+      CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
     }
   }
   return;
@@ -3843,41 +3873,42 @@ LAB_141e30bd7:
 
 void __cdecl
 CG_ClientModel_SetAnimation
-          (LocalClientNum_t param_1,uint param_2,XAnimParts *param_3,scr_anim_t param_4)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,XAnimParts *animation,
+          scr_anim_t animationIndex)
 
 {
   bool bVar1;
   bool bVar2;
   CG_ClientModel_RuntimeData *pCVar3;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x5cd,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+    bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
     if (!bVar1) {
       bVar1 = false;
       goto LAB_141e30aa7;
     }
   }
   bVar1 = true;
-  bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+  bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
   if (bVar2) {
-    CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+    CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
   }
 LAB_141e30aa7:
-  pCVar3->animation = param_3;
-  (pCVar3->animationIndex).field0_0x0 = param_4.field0_0x0;
+  pCVar3->animation = animation;
+  (pCVar3->animationIndex).field0_0x0 = animationIndex.field0_0x0;
   if (bVar1) {
-    bVar1 = CG_ClientModel_InitClientModelDObj(param_1,param_2,(DObj *)0x0);
+    bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,(DObj *)0x0);
     if (bVar1) {
-      CG_ClientModel_InitClientModelSystems(param_1,param_2);
+      CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
     }
   }
   return;
@@ -3902,12 +3933,12 @@ LAB_141e30aa7:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XAnim_s * __cdecl CG_ClientModel_GetAnims(LocalClientNum_t param_1,uint param_2)
+XAnim_s * __cdecl CG_ClientModel_GetAnims(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->animations;
 }
 
@@ -3930,12 +3961,12 @@ XAnim_s * __cdecl CG_ClientModel_GetAnims(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Weapon * __cdecl CG_ClientModel_GetWeapon(LocalClientNum_t param_1,uint param_2)
+Weapon * __cdecl CG_ClientModel_GetWeapon(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return &pCVar1->weapon;
 }
 
@@ -3961,7 +3992,7 @@ Weapon * __cdecl CG_ClientModel_GetWeapon(LocalClientNum_t param_1,uint param_2)
 
 void __cdecl
 CG_ClientModel_SetHudOutline
-          (LocalClientNum_t param_1,uint param_2,bool param_3,int param_4,bool param_5)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,bool enabled,int colorIdx,bool fill)
 
 {
   float fVar1;
@@ -3970,7 +4001,7 @@ CG_ClientModel_SetHudOutline
   uint uVar4;
   CG_ClientModel_RuntimeData *pCVar5;
   
-  uVar4 = CG_Utils_GetHudOutlineColor(param_4 + 1);
+  uVar4 = CG_Utils_GetHudOutlineColor(colorIdx + 1);
   pdVar2 = DVARFLT_r_hudOutlineWidth;
   if (DVARFLT_r_hudOutlineWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3979,19 +4010,19 @@ CG_ClientModel_SetHudOutline
   }
   Dvar_CheckFrontendServerThread(DVARFLT_r_hudOutlineWidth);
   fVar1 = (pdVar2->current).value;
-  bVar3 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar3 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x602,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar5 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  pCVar5->hudOutlineEnabled = param_3;
+  pCVar5 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  pCVar5->hudOutlineEnabled = enabled;
   pCVar5->hudOutlineLineWidth = (uchar)(int)fVar1;
   pCVar5->hudOutlineRenderMode = '\0';
   pCVar5->hudOutlineColor = uVar4;
-  pCVar5->hudOutlineFill = param_5;
+  pCVar5->hudOutlineFill = fill;
   return;
 }
 
@@ -4016,26 +4047,26 @@ CG_ClientModel_SetHudOutline
 
 void __cdecl
 CG_ClientModel_SetHudOutline_CustomColor
-          (LocalClientNum_t param_1,uint param_2,bool param_3,uint param_4,bool param_5,
-          uchar param_6,uchar param_7)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,bool enabled,uint colorValue,
+          bool fill,uchar renderMode,uchar lineWidth)
 
 {
   bool bVar1;
   CG_ClientModel_RuntimeData *pCVar2;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x602,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar2 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  pCVar2->hudOutlineRenderMode = param_6;
-  pCVar2->hudOutlineLineWidth = param_7;
-  pCVar2->hudOutlineEnabled = param_3;
-  pCVar2->hudOutlineColor = param_4;
-  pCVar2->hudOutlineFill = param_5;
+  pCVar2 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  pCVar2->hudOutlineRenderMode = renderMode;
+  pCVar2->hudOutlineLineWidth = lineWidth;
+  pCVar2->hudOutlineEnabled = enabled;
+  pCVar2->hudOutlineColor = colorValue;
+  pCVar2->hudOutlineFill = fill;
   return;
 }
 
@@ -4058,40 +4089,41 @@ CG_ClientModel_SetHudOutline_CustomColor
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetNoPhysics(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CG_ClientModel_SetNoPhysics(LocalClientNum_t localClientNum,uint clientModelIdx,bool noPhysics)
 
 {
   bool bVar1;
   bool bVar2;
   CG_ClientModel_RuntimeData *pCVar3;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x612,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+    bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
     if (!bVar1) {
       bVar1 = false;
       goto LAB_141e31577;
     }
   }
   bVar1 = true;
-  bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+  bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
   if (bVar2) {
-    CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+    CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
   }
 LAB_141e31577:
-  pCVar3->noPhysics = param_3;
+  pCVar3->noPhysics = noPhysics;
   if (bVar1) {
-    bVar1 = CG_ClientModel_InitClientModelDObj(param_1,param_2,(DObj *)0x0);
+    bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,(DObj *)0x0);
     if (bVar1) {
-      CG_ClientModel_InitClientModelSystems(param_1,param_2);
+      CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
     }
   }
   return;
@@ -4116,40 +4148,41 @@ LAB_141e31577:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetNoCloth(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CG_ClientModel_SetNoCloth(LocalClientNum_t localClientNum,uint clientModelIdx,bool noCloth)
 
 {
   bool bVar1;
   bool bVar2;
   CG_ClientModel_RuntimeData *pCVar3;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x62e,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (!bVar1) {
-    bVar1 = CG_ClientModel_AreSubAssetsLoading(param_1,param_2);
+    bVar1 = CG_ClientModel_AreSubAssetsLoading(localClientNum,clientModelIdx);
     if (!bVar1) {
       bVar1 = false;
       goto LAB_141e31457;
     }
   }
   bVar1 = true;
-  bVar2 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+  bVar2 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
   if (bVar2) {
-    CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+    CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
   }
 LAB_141e31457:
-  pCVar3->noCloth = param_3;
+  pCVar3->noCloth = noCloth;
   if (bVar1) {
-    bVar1 = CG_ClientModel_InitClientModelDObj(param_1,param_2,(DObj *)0x0);
+    bVar1 = CG_ClientModel_InitClientModelDObj(localClientNum,clientModelIdx,(DObj *)0x0);
     if (bVar1) {
-      CG_ClientModel_InitClientModelSystems(param_1,param_2);
+      CG_ClientModel_InitClientModelSystems(localClientNum,clientModelIdx);
     }
   }
   return;
@@ -4176,21 +4209,21 @@ LAB_141e31457:
 
 void __cdecl
 CG_ClientModel_SetParticleSystemHandle
-          (LocalClientNum_t param_1,uint param_2,ParticleSystemHandle param_3)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,ParticleSystemHandle handle)
 
 {
   bool bVar1;
   CG_ClientModel_RuntimeData *pCVar2;
   
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x64a,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
   }
-  pCVar2 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  pCVar2->particleSystemHandle = param_3;
+  pCVar2 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  pCVar2->particleSystemHandle = handle;
   return;
 }
 
@@ -4214,12 +4247,12 @@ CG_ClientModel_SetParticleSystemHandle
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 ParticleSystemHandle __cdecl
-CG_ClientModel_GetParticleSystemHandle(LocalClientNum_t param_1,uint param_2)
+CG_ClientModel_GetParticleSystemHandle(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   return pCVar1->particleSystemHandle;
 }
 
@@ -4243,30 +4276,31 @@ CG_ClientModel_GetParticleSystemHandle(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_ClientModel_SetPrevPose(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,vec3_t *param_4)
+CG_ClientModel_SetPrevPose
+          (LocalClientNum_t localClientNum,uint clientModelIdx,vec3_t *origin,vec3_t *angles)
 
 {
   CG_ClientModel_RuntimeData *pCVar1;
   
-  pCVar1 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar1 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   if (&pCVar1->pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x661,ASSERT_TYPE_ASSERT,"( ( pose ) )","( clientModelIdx ) = %u");
   }
-  CG_SetPrevPoseOrigin(&pCVar1->pose,param_3);
-  (pCVar1->pose).prevAngles.v[0] = param_4->v[0];
-  (pCVar1->pose).prevAngles.v[1] = param_4->v[1];
-  (pCVar1->pose).prevAngles.v[2] = param_4->v[2];
+  CG_SetPrevPoseOrigin(&pCVar1->pose,origin);
+  (pCVar1->pose).prevAngles.v[0] = angles->v[0];
+  (pCVar1->pose).prevAngles.v[1] = angles->v[1];
+  (pCVar1->pose).prevAngles.v[2] = angles->v[2];
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevOriginValid + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_cg_ClientModel_PrevOriginValid + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevAnglesValid + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_cg_ClientModel_PrevAnglesValid + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_NeedsPrevPoseReset + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_NeedsPrevPoseReset + (int)localClientNum),clientModelIdx);
   return;
 }
 
@@ -4289,33 +4323,34 @@ CG_ClientModel_SetPrevPose(LocalClientNum_t param_1,uint param_2,vec3_t *param_3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CG_ClientModel_SetOrigin(LocalClientNum_t localClientNum,uint clientModelIdx,vec3_t *origin)
 
 {
   bool bVar1;
   CG_ClientModel_RuntimeData *pCVar2;
-  cpose_t *pcVar3;
+  cpose_t *pose;
   
-  pCVar2 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  pcVar3 = &pCVar2->pose;
-  if (pcVar3 == (cpose_t *)0x0) {
+  pCVar2 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  pose = &pCVar2->pose;
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x674,ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_cg_ClientModel_PrevOriginValid + (int)param_1),param_2);
+                     (s_cg_ClientModel_PrevOriginValid + (int)localClientNum),clientModelIdx);
   if (!bVar1) {
     bitarray_base<bitarray<384>_>::setBit
-              ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevOriginValid + (int)param_1),
-               param_2);
-    CG_SetPrevPoseOrigin(pcVar3,param_3);
+              ((bitarray_base<bitarray<384>_> *)
+               (s_cg_ClientModel_PrevOriginValid + (int)localClientNum),clientModelIdx);
+    CG_SetPrevPoseOrigin(pose,origin);
   }
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_NeedsPrevPoseReset + (int)param_1),
-             param_2);
-  CG_SetPoseOrigin(pcVar3,param_3);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_NeedsPrevPoseReset + (int)localClientNum),clientModelIdx);
+  CG_SetPoseOrigin(pose,origin);
   return;
 }
 
@@ -4341,27 +4376,30 @@ void __cdecl CG_ClientModel_SetOrigin(LocalClientNum_t param_1,uint param_2,vec3
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_ClientModel_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,scr_string_t param_4)
+CG_ClientModel_GetOrigin
+          (LocalClientNum_t localClientNum,uint clientModelIdx,vec3_t *outOrigin,
+          scr_string_t tagName)
 
 {
   refdef_t *prVar1;
   int iVar2;
   CG_ClientModel_RuntimeData *pCVar3;
-  DObj *pDVar4;
-  DObjAnimMat *pDVar5;
-  cpose_t *pcVar6;
+  DObj *obj;
+  DObjAnimMat *pDVar4;
+  cpose_t *pose;
   byte local_res20 [8];
   int local_38 [4];
   
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
-  pcVar6 = &pCVar3->pose;
-  if (pcVar6 == (cpose_t *)0x0) {
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
+  pose = &pCVar3->pose;
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x687,ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((param_4 != 0) && (pDVar4 = CG_ClientModel_GetDObj(param_1,param_2), pDVar4 != (DObj *)0x0)) {
-    if (pcVar6 == (cpose_t *)0x0) {
+  if ((tagName != 0) &&
+     (obj = CG_ClientModel_GetDObj(localClientNum,clientModelIdx), obj != (DObj *)0x0)) {
+    if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",
                          (int)pCVar3 + 0x1a4,ASSERT_TYPE_ASSERT,"(pose)","%s");
@@ -4372,17 +4410,17 @@ CG_ClientModel_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,s
                          ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
     }
     local_res20[0] = 0xfe;
-    iVar2 = DObjGetBoneIndexInternal(pDVar4,param_4,local_res20,local_38);
+    iVar2 = DObjGetBoneIndexInternal(obj,tagName,local_res20,local_38);
     if ((iVar2 != 0) &&
-       (pDVar5 = CG_DObjGetLocalBoneMatrix(pcVar6,pDVar4,(uint)local_res20[0]),
-       prVar1 = g_activeRefDef, pDVar5 != (DObjAnimMat *)0x0)) {
-      param_3->v[0] = (pDVar5->trans).v[0] + (g_activeRefDef->viewOffset).v[0];
-      param_3->v[1] = (pDVar5->trans).v[1] + (prVar1->viewOffset).v[1];
-      param_3->v[2] = (pDVar5->trans).v[2] + (prVar1->viewOffset).v[2];
+       (pDVar4 = CG_DObjGetLocalBoneMatrix(pose,obj,(uint)local_res20[0]), prVar1 = g_activeRefDef,
+       pDVar4 != (DObjAnimMat *)0x0)) {
+      outOrigin->v[0] = (pDVar4->trans).v[0] + (g_activeRefDef->viewOffset).v[0];
+      outOrigin->v[1] = (pDVar4->trans).v[1] + (prVar1->viewOffset).v[1];
+      outOrigin->v[2] = (pDVar4->trans).v[2] + (prVar1->viewOffset).v[2];
       return;
     }
   }
-  CG_GetPoseOrigin(pcVar6,param_3);
+  CG_GetPoseOrigin(pose,outOrigin);
   return;
 }
 
@@ -4405,13 +4443,14 @@ CG_ClientModel_GetOrigin(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,s
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_SetAngles(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+void __cdecl
+CG_ClientModel_SetAngles(LocalClientNum_t localClientNum,uint clientModelIdx,vec3_t *angles)
 
 {
   bool bVar1;
   CG_ClientModel_RuntimeData *pCVar2;
   
-  pCVar2 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar2 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   if (pCVar2 == (CG_ClientModel_RuntimeData *)0xfffffffffffffed0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -4419,21 +4458,21 @@ void __cdecl CG_ClientModel_SetAngles(LocalClientNum_t param_1,uint param_2,vec3
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_cg_ClientModel_PrevAnglesValid + (int)param_1),param_2);
+                     (s_cg_ClientModel_PrevAnglesValid + (int)localClientNum),clientModelIdx);
   if (!bVar1) {
     bitarray_base<bitarray<384>_>::setBit
-              ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevAnglesValid + (int)param_1),
-               param_2);
-    (pCVar2->pose).prevAngles.v[0] = param_3->v[0];
-    (pCVar2->pose).prevAngles.v[1] = param_3->v[1];
-    (pCVar2->pose).prevAngles.v[2] = param_3->v[2];
+              ((bitarray_base<bitarray<384>_> *)
+               (s_cg_ClientModel_PrevAnglesValid + (int)localClientNum),clientModelIdx);
+    (pCVar2->pose).prevAngles.v[0] = angles->v[0];
+    (pCVar2->pose).prevAngles.v[1] = angles->v[1];
+    (pCVar2->pose).prevAngles.v[2] = angles->v[2];
   }
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_NeedsPrevPoseReset + (int)param_1),
-             param_2);
-  (pCVar2->pose).angles.v[0] = param_3->v[0];
-  (pCVar2->pose).angles.v[1] = param_3->v[1];
-  (pCVar2->pose).angles.v[2] = param_3->v[2];
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_NeedsPrevPoseReset + (int)localClientNum),clientModelIdx);
+  (pCVar2->pose).angles.v[0] = angles->v[0];
+  (pCVar2->pose).angles.v[1] = angles->v[1];
+  (pCVar2->pose).angles.v[2] = angles->v[2];
   return;
 }
 
@@ -4459,87 +4498,88 @@ void __cdecl CG_ClientModel_SetAngles(LocalClientNum_t param_1,uint param_2,vec3
 
 uint __cdecl
 CG_ClientModel_SetupStreamingRequest
-          (LocalClientNum_t param_1,ClStreamingRequest **param_2,uint param_3,
-          ClStreamingRequest *param_4,uint param_5)
+          (LocalClientNum_t localClientNum,ClStreamingRequest **requests,uint maxRequestCount,
+          ClStreamingRequest *requestPool,uint requestIndex)
 
 {
   XModel *pXVar1;
   bool bVar2;
-  AssetStreamingPriority AVar3;
-  CG_ClientModel_RuntimeData *pCVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  AssetStreamingPriority priority;
+  CG_ClientModel_RuntimeData *pCVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x6b4,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  bVar2 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar2 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x6b5,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  if (param_2 == (ClStreamingRequest **)0x0) {
+  if (requests == (ClStreamingRequest **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x6b6,ASSERT_TYPE_ASSERT,"(requests)","%s");
   }
-  if (param_4 != (ClStreamingRequest *)0x0) {
-    if (param_3 < param_5) {
+  if (requestPool != (ClStreamingRequest *)0x0) {
+    if (maxRequestCount < requestIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                          ,0x6b8,ASSERT_TYPE_ASSERT,"( requestIndex ) <= ( maxRequestCount )",
                          "requestIndex not in [0, maxRequestCount]\n\t%u not in [0, %u]");
     }
-    uVar6 = 0;
-    uVar5 = s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0];
+    uVar5 = 0;
+    uVar4 = s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0];
     while( true ) {
       do {
-        while (uVar5 == 0) {
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-          if (0xb < uVar5) {
-            return param_5;
+        while (uVar4 == 0) {
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+          if (0xb < uVar4) {
+            return requestIndex;
           }
-          uVar5 = s_CG_ClientModel_RequiredModifiables[(int)param_1].array[uVar6];
+          uVar4 = s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[uVar5];
         }
-        uVar8 = LZCOUNT(uVar5);
-        if (0x1f < uVar8) {
+        uVar7 = LZCOUNT(uVar4);
+        if (0x1f < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar7 = 0x80000000 >> ((byte)uVar8 & 0x1f);
-        if ((uVar7 & uVar5) == 0) {
+        uVar6 = 0x80000000 >> ((byte)uVar7 & 0x1f);
+        if ((uVar6 & uVar4) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar5 = uVar5 & ~uVar7;
-        pCVar4 = CG_ClientModel_GetRuntimeData(param_1,(int)uVar6 * 0x20 + uVar8);
-      } while ((pCVar4->weapon).weaponIdx != 0);
-      pXVar1 = pCVar4->models[0];
+        uVar4 = uVar4 & ~uVar6;
+        pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,(int)uVar5 * 0x20 + uVar7);
+      } while ((pCVar3->weapon).weaponIdx != 0);
+      pXVar1 = pCVar3->models[0];
       if (pXVar1 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x6cf,ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      if (param_3 <= param_5) break;
-      param_2[param_5] = param_4 + param_5;
-      AVar3 = Com_Streaming_GetPriority
-                        (ASSET_STREAMING_REQUEST_NONE,param_5 + 1,ASSET_STREAMING_REQUEST_FLAGS_UI);
-      CL_Streaming_GetSingleModelRequest(pXVar1->name,AVar3,param_4 + param_5);
-      param_5 = param_5 + 1;
+      if (maxRequestCount <= requestIndex) break;
+      requests[requestIndex] = requestPool + requestIndex;
+      priority = Com_Streaming_GetPriority
+                           (ASSET_STREAMING_REQUEST_NONE,requestIndex + 1,
+                            ASSET_STREAMING_REQUEST_FLAGS_UI);
+      CL_Streaming_GetSingleModelRequest(pXVar1->name,priority,requestPool + requestIndex);
+      requestIndex = requestIndex + 1;
     }
-    return param_5;
+    return requestIndex;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp",
@@ -4551,14 +4591,14 @@ CG_ClientModel_SetupStreamingRequest
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_AreSubAssetsLoadingForAnyModel(LocalClientNum_t param_1)
+bool __cdecl CG_ClientModel_AreSubAssetsLoadingForAnyModel(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   uint *puVar2;
   uint uVar3;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -4566,7 +4606,7 @@ bool __cdecl CG_ClientModel_AreSubAssetsLoadingForAnyModel(LocalClientNum_t para
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
   uVar3 = 0;
-  puVar2 = s_CG_ClientModel_SubAssetsLoadingState[(int)param_1].array;
+  puVar2 = s_CG_ClientModel_SubAssetsLoadingState[(int)localClientNum].array;
   do {
     if (*puVar2 != 0) {
       return true;
@@ -4582,22 +4622,22 @@ bool __cdecl CG_ClientModel_AreSubAssetsLoadingForAnyModel(LocalClientNum_t para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_AreSubAssetsLoading(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_ClientModel_AreSubAssetsLoading(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x6f6,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x6f7,ASSERT_TYPE_ASSERT,
@@ -4606,7 +4646,7 @@ bool __cdecl CG_ClientModel_AreSubAssetsLoading(LocalClientNum_t param_1,uint pa
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x6f8,ASSERT_TYPE_ASSERT,
@@ -4615,7 +4655,7 @@ bool __cdecl CG_ClientModel_AreSubAssetsLoading(LocalClientNum_t param_1,uint pa
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_CG_ClientModel_SubAssetsLoadingState + (int)param_1),param_2);
+                     (s_CG_ClientModel_SubAssetsLoadingState + (int)localClientNum),clientModelIdx);
   return bVar1;
 }
 
@@ -4627,57 +4667,58 @@ bool __cdecl CG_ClientModel_AreSubAssetsLoading(LocalClientNum_t param_1,uint pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_ClientModel_SetRequiredModifiables(LocalClientNum_t param_1,uint *param_2,uint param_3)
+CG_ClientModel_SetRequiredModifiables
+          (LocalClientNum_t localClientNum,uint *clientModelIndices,uint numClientModelIndices)
 
 {
   uint *puVar1;
-  uint uVar2;
+  uint clientModelIdx;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  undefined1 auVar4 [16];
-  bool bVar5;
-  uint uVar6;
-  uint *puVar7;
-  longlong lVar8;
-  ulonglong uVar9;
+  bool bVar4;
+  uint uVar5;
+  uint *puVar6;
+  longlong lVar7;
+  ulonglong uVar8;
   
-  uVar9 = (ulonglong)param_3;
-  bVar5 = CG_ClientModel_IsClientInitialized(param_1);
-  if (!bVar5) {
+  uVar8 = (ulonglong)numClientModelIndices;
+  bVar4 = CG_ClientModel_IsClientInitialized(localClientNum);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x704,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[0];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[1] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[1];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[2] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[2];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[3] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[3];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[4] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[4];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[5] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[5];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[6] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[6];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[7] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[7];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[8] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[8];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[9] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[9];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[10] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[10];
-  s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0xb] =
-       s_CG_ClientModel_ScriptableLinked[(int)param_1].array[0xb];
-  if (param_3 != 0) {
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[0];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[1] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[1];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[2] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[2];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[3] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[3];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[4] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[4];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[5] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[5];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[6] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[6];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[7] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[7];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[8] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[8];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[9] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[9];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[10] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[10];
+  s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0xb] =
+       s_CG_ClientModel_ScriptableLinked[(int)localClientNum].array[0xb];
+  if (numClientModelIndices != 0) {
     do {
-      uVar2 = *param_2;
-      uVar6 = CG_ClientModel_GetCount(param_1);
-      if (uVar6 <= uVar2) {
-        CG_ClientModel_GetCount(param_1);
+      clientModelIdx = *clientModelIndices;
+      uVar5 = CG_ClientModel_GetCount(localClientNum);
+      if (uVar5 <= clientModelIdx) {
+        CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x70e,ASSERT_TYPE_ASSERT,
@@ -4686,7 +4727,7 @@ CG_ClientModel_SetRequiredModifiables(LocalClientNum_t param_1,uint *param_2,uin
                            "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                           );
       }
-      if (0x17f < uVar2) {
+      if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x70f,ASSERT_TYPE_ASSERT,
@@ -4694,93 +4735,93 @@ CG_ClientModel_SetRequiredModifiables(LocalClientNum_t param_1,uint *param_2,uin
                            "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      bVar5 = CG_ClientModel_IsModifiable(param_1,uVar2);
-      if (!bVar5) {
+      bVar4 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                            ,0x710,ASSERT_TYPE_ASSERT,
                            "(CG_ClientModel_IsModifiable( localClientNum, clientModelIdx ))","%s");
       }
-      if (0x17f < uVar2) {
+      if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      param_2 = param_2 + 1;
-      s_CG_ClientModel_RequiredModifiables[(int)param_1].array[uVar2 >> 5] =
-           s_CG_ClientModel_RequiredModifiables[(int)param_1].array[uVar2 >> 5] |
-           0x80000000U >> ((byte)uVar2 & 0x1f);
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      clientModelIndices = clientModelIndices + 1;
+      s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[clientModelIdx >> 5] =
+           s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[clientModelIdx >> 5] |
+           0x80000000U >> ((byte)clientModelIdx & 0x1f);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  auVar4 = ___xmm_ffffffffffffffffffffffffffffffff;
-  puVar1 = s_CG_ClientModel_UnwantedModifiables[(int)param_1].array;
-  *puVar1 = s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[1] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[1];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[2] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[2];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[3] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[3];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[4] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[4];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[5] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[5];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[6] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[6];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[7] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[7];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[8] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[8];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[9] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[9];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[10] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[10];
-  lVar8 = 3;
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[0xb] =
-       s_CG_ClientModel_RequiredModifiables[(int)param_1].array[0xb];
-  puVar7 = puVar1;
+  auVar3 = ___xmm_ffffffffffffffffffffffffffffffff;
+  puVar1 = s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array;
+  *puVar1 = s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[1] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[1];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[2] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[2];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[3] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[3];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[4] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[4];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[5] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[5];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[6] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[6];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[7] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[7];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[8] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[8];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[9] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[9];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[10] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[10];
+  lVar7 = 3;
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[0xb] =
+       s_CG_ClientModel_RequiredModifiables[(int)localClientNum].array[0xb];
+  puVar6 = puVar1;
   do {
-    auVar3 = vpandn_avx(*(undefined1 (*) [16])puVar7,auVar4);
-    *(undefined1 (*) [16])puVar7 = auVar3;
-    lVar8 = lVar8 + -1;
-    puVar7 = puVar7 + 4;
-  } while (lVar8 != 0);
-  *puVar1 = *puVar1 & s_CG_ClientModel_Modifiable[(int)param_1].array[0];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[1] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[1] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[1];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[2] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[2] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[2];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[3] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[3] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[3];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[4] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[4] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[4];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[5] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[5] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[5];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[6] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[6] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[6];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[7] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[7] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[7];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[8] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[8] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[8];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[9] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[9] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[9];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[10] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[10] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[10];
-  s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[0xb] =
-       s_CG_ClientModel_UnwantedModifiables[(int)param_1].array[0xb] &
-       s_CG_ClientModel_Modifiable[(int)param_1].array[0xb];
+    auVar2 = vpandn_avx(*(undefined1 (*) [16])puVar6,auVar3);
+    *(undefined1 (*) [16])puVar6 = auVar2;
+    lVar7 = lVar7 + -1;
+    puVar6 = puVar6 + 4;
+  } while (lVar7 != 0);
+  *puVar1 = *puVar1 & s_CG_ClientModel_Modifiable[(int)localClientNum].array[0];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[1] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[1] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[1];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[2] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[2] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[2];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[3] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[3] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[3];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[4] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[4] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[4];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[5] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[5] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[5];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[6] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[6] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[6];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[7] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[7] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[7];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[8] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[8] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[8];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[9] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[9] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[9];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[10] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[10] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[10];
+  s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[0xb] =
+       s_CG_ClientModel_UnwantedModifiables[(int)localClientNum].array[0xb] &
+       s_CG_ClientModel_Modifiable[(int)localClientNum].array[0xb];
   return;
 }
 
@@ -4789,22 +4830,23 @@ CG_ClientModel_SetRequiredModifiables(LocalClientNum_t param_1,uint *param_2,uin
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientModel_IsModifiableAssetRequired(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+CG_ClientModel_IsModifiableAssetRequired(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x71f,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x720,ASSERT_TYPE_ASSERT,
@@ -4813,14 +4855,14 @@ bool __cdecl CG_ClientModel_IsModifiableAssetRequired(LocalClientNum_t param_1,u
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x17f < param_2) {
+  if (0x17f < clientModelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x721,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientModelIdx ) < (unsigned)( CLIENT_MODEL_MAX_COUNT )",
                        "clientModelIdx doesn\'t index CLIENT_MODEL_MAX_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CG_ClientModel_IsModifiable(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiable(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -4829,7 +4871,7 @@ bool __cdecl CG_ClientModel_IsModifiableAssetRequired(LocalClientNum_t param_1,u
   }
   bVar1 = bitarray_base<bitarray<384>_>::testBit
                     ((bitarray_base<bitarray<384>_> *)
-                     (s_CG_ClientModel_RequiredModifiables + (int)param_1),param_2);
+                     (s_CG_ClientModel_RequiredModifiables + (int)localClientNum),clientModelIdx);
   return bVar1;
 }
 
@@ -4840,30 +4882,30 @@ bool __cdecl CG_ClientModel_IsModifiableAssetRequired(LocalClientNum_t param_1,u
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_ClientModel_GetStreamingWeaponIterator(LocalClientNum_t param_1,BitArrayIterator *param_2)
+CG_ClientModel_GetStreamingWeaponIterator(LocalClientNum_t localClientNum,BitArrayIterator *outIter)
 
 {
   bool bVar1;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x72b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x72c,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  param_2->wordCount = 0xc;
-  param_2->wordIndex = 0;
-  param_2->bitArray = s_CG_ClientModel_StreamingWeapons[(int)param_1].array;
-  param_2->bits = 0;
-  param_2->bits = s_CG_ClientModel_StreamingWeapons[(int)param_1].array[0];
+  outIter->wordCount = 0xc;
+  outIter->wordIndex = 0;
+  outIter->bitArray = s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array;
+  outIter->bits = 0;
+  outIter->bits = s_CG_ClientModel_StreamingWeapons[(int)localClientNum].array[0];
   return;
 }
 
@@ -4877,18 +4919,18 @@ void __cdecl CG_ClientModel_MyChangesSaveAndShutdown(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_MyChangesSaveAndShutdown");
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     do {
-      bVar1 = CG_ClientModel_IsClientInitialized(LVar2);
+      bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
       if (bVar1) {
-        CG_ClientModel_ShutdownClientModels(LVar2);
+        CG_ClientModel_ShutdownClientModels(localClientNum);
       }
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-    } while ((int)LVar2 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -4904,18 +4946,18 @@ void __cdecl CG_ClientModel_MyChangesInitAndLoad(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
   Sys_ProfBeginNamedEvent(0xffffa07a,"CG_ClientModel_MyChangesInitAndLoad");
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     do {
-      bVar1 = CG_ClientModel_IsClientInitialized(LVar2);
+      bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
       if (bVar1) {
-        CG_ClientModel_InitClientModels(LVar2);
+        CG_ClientModel_InitClientModels(localClientNum);
       }
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-    } while ((int)LVar2 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -4942,25 +4984,26 @@ void __cdecl CG_ClientModel_MyChangesInitAndLoad(void)
 
 void __cdecl
 CG_ClientModel_ScriptableLink
-          (LocalClientNum_t param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,XModel *param_5,
-          scr_string_t param_6,XAnim_s *param_7,XAnimParts *param_8,scr_anim_t param_9)
+          (LocalClientNum_t localClientNum,uint clientModelIdx,vec3_t *origin,vec3_t *angles,
+          XModel *model,scr_string_t animationTreeName,XAnim_s *animations,XAnimParts *animation,
+          scr_anim_t animationIndex)
 
 {
   bool bVar1;
   uint uVar2;
   CG_ClientModel_RuntimeData *pCVar3;
-  CG_ClientModel_RuntimeData *pCVar4;
+  CG_ClientModel_RuntimeData *runtimeData;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x75f,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x760,ASSERT_TYPE_ASSERT,
@@ -4969,7 +5012,7 @@ CG_ClientModel_ScriptableLink
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
+  bVar1 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -4977,35 +5020,38 @@ CG_ClientModel_ScriptableLink
                        "(!CG_ClientModel_IsScriptableLinked( localClientNum, clientModelIdx ))","%s"
                       );
   }
-  pCVar3 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  pCVar3 = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   if (&pCVar3->pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x764,ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  pCVar4 = CG_ClientModel_GetRuntimeData(param_1,param_2);
+  runtimeData = CG_ClientModel_GetRuntimeData(localClientNum,clientModelIdx);
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)param_1),param_2);
+            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)localClientNum),
+             clientModelIdx);
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_ScriptableLinked + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_ScriptableLinked + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::setBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_RequiredModifiables + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_RequiredModifiables + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_UnwantedModifiables + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_UnwantedModifiables + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_StreamingWeapons + (int)param_1),
-             param_2);
-  CG_ClientModel_SetRuntimeDataModel(param_1,param_2,pCVar4,param_5);
-  CG_ClientModel_SetRuntimeDataAnim(param_1,param_2,pCVar4,param_6,param_7,param_8,param_9);
-  CG_ClientModel_SetRuntimeDataMisc(param_1,param_2,pCVar4,0,true,true);
-  CG_SetPoseOrigin(&pCVar3->pose,param_3);
-  (pCVar3->pose).angles.v[0] = param_4->v[0];
-  (pCVar3->pose).angles.v[1] = param_4->v[1];
-  (pCVar3->pose).angles.v[2] = param_4->v[2];
-  CG_ClientModel_SetPrevPose(param_1,param_2,param_3,param_4);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_StreamingWeapons + (int)localClientNum),clientModelIdx);
+  CG_ClientModel_SetRuntimeDataModel(localClientNum,clientModelIdx,runtimeData,model);
+  CG_ClientModel_SetRuntimeDataAnim
+            (localClientNum,clientModelIdx,runtimeData,animationTreeName,animations,animation,
+             animationIndex);
+  CG_ClientModel_SetRuntimeDataMisc(localClientNum,clientModelIdx,runtimeData,0,true,true);
+  CG_SetPoseOrigin(&pCVar3->pose,origin);
+  (pCVar3->pose).angles.v[0] = angles->v[0];
+  (pCVar3->pose).angles.v[1] = angles->v[1];
+  (pCVar3->pose).angles.v[2] = angles->v[2];
+  CG_ClientModel_SetPrevPose(localClientNum,clientModelIdx,origin,angles);
   return;
 }
 
@@ -5014,22 +5060,22 @@ CG_ClientModel_ScriptableLink
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientModel_ScriptableUnlink(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_ClientModel_ScriptableUnlink(LocalClientNum_t localClientNum,uint clientModelIdx)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = CG_ClientModel_IsClientInitialized(param_1);
+  bVar1 = CG_ClientModel_IsClientInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x77d,ASSERT_TYPE_ASSERT,
                        "(CG_ClientModel_IsClientInitialized( localClientNum ))","%s");
   }
-  uVar2 = CG_ClientModel_GetCount(param_1);
-  if (uVar2 <= param_2) {
-    CG_ClientModel_GetCount(param_1);
+  uVar2 = CG_ClientModel_GetCount(localClientNum);
+  if (uVar2 <= clientModelIdx) {
+    CG_ClientModel_GetCount(localClientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
                        ,0x77e,ASSERT_TYPE_ASSERT,
@@ -5038,7 +5084,7 @@ void __cdecl CG_ClientModel_ScriptableUnlink(LocalClientNum_t param_1,uint param
                        "clientModelIdx doesn\'t index CG_ClientModel_GetCount( localClientNum )\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = CG_ClientModel_IsScriptableLinked(param_1,param_2);
+  bVar1 = CG_ClientModel_IsScriptableLinked(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -5046,7 +5092,7 @@ void __cdecl CG_ClientModel_ScriptableUnlink(LocalClientNum_t param_1,uint param
                        "(CG_ClientModel_IsScriptableLinked( localClientNum, clientModelIdx ))","%s")
     ;
   }
-  bVar1 = CG_ClientModel_IsModifiableAssetRequired(param_1,param_2);
+  bVar1 = CG_ClientModel_IsModifiableAssetRequired(localClientNum,clientModelIdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\clientmodel\\cg_clientmodel.cpp"
@@ -5054,33 +5100,34 @@ void __cdecl CG_ClientModel_ScriptableUnlink(LocalClientNum_t param_1,uint param
                        "(CG_ClientModel_IsModifiableAssetRequired( localClientNum, clientModelIdx ))"
                        ,"%s");
   }
-  bVar1 = CG_ClientModel_IsInitialized(param_1,param_2);
+  bVar1 = CG_ClientModel_IsInitialized(localClientNum,clientModelIdx);
   if (bVar1) {
-    bVar1 = CG_ClientModel_ShutdownClientModelSystems(param_1,param_2);
+    bVar1 = CG_ClientModel_ShutdownClientModelSystems(localClientNum,clientModelIdx);
     if (bVar1) {
-      CG_ClientModel_ShutdownClientModelDObj(param_1,param_2);
+      CG_ClientModel_ShutdownClientModelDObj(localClientNum,clientModelIdx);
     }
   }
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)param_1),param_2);
+            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_Modifiable + (int)localClientNum),
+             clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_ScriptableLinked + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_ScriptableLinked + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_RequiredModifiables + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_RequiredModifiables + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_StreamingWeapons + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_StreamingWeapons + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_CG_ClientModel_NeedsPrevPoseReset + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_CG_ClientModel_NeedsPrevPoseReset + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevOriginValid + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_cg_ClientModel_PrevOriginValid + (int)localClientNum),clientModelIdx);
   bitarray_base<bitarray<384>_>::resetBit
-            ((bitarray_base<bitarray<384>_> *)(s_cg_ClientModel_PrevAnglesValid + (int)param_1),
-             param_2);
+            ((bitarray_base<bitarray<384>_> *)
+             (s_cg_ClientModel_PrevAnglesValid + (int)localClientNum),clientModelIdx);
   return;
 }
 

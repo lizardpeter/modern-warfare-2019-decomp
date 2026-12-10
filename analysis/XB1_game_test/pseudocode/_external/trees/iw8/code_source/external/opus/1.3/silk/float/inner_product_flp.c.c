@@ -2,7 +2,7 @@
 
 // 143536C90  silk_inner_product_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/inner_product_flp.c:40)
 
-double __cdecl silk_inner_product_FLP(float *param_1,float *param_2,int param_3)
+double __cdecl silk_inner_product_FLP(float *data1,float *data2,int dataSize)
 
 {
   float *pfVar1;
@@ -28,11 +28,11 @@ double __cdecl silk_inner_product_FLP(float *param_1,float *param_2,int param_3)
   
   iVar8 = 0;
   dVar20 = 0.0;
-  if (0 < (longlong)(param_3 + -3)) {
-    lVar10 = (longlong)param_1 - (longlong)param_2;
-    lVar4 = ((longlong)(param_3 + -3) - 1U >> 2) + 1;
+  if (0 < (longlong)(dataSize + -3)) {
+    lVar10 = (longlong)data1 - (longlong)data2;
+    lVar4 = ((longlong)(dataSize + -3) - 1U >> 2) + 1;
     iVar8 = (int)lVar4 * 4;
-    pfVar5 = param_2 + 1;
+    pfVar5 = data2 + 1;
     do {
       pfVar1 = pfVar5 + 4;
       dVar20 = dVar20 + (double)*(float *)(lVar10 + -4 + (longlong)pfVar5) * (double)pfVar5[-1] +
@@ -43,27 +43,26 @@ double __cdecl silk_inner_product_FLP(float *param_1,float *param_2,int param_3)
       pfVar5 = pfVar1;
     } while (lVar4 != 0);
   }
-  if ((iVar8 < param_3) && (3 < (uint)(param_3 - iVar8))) {
+  if ((iVar8 < dataSize) && (3 < (uint)(dataSize - iVar8))) {
     lVar4 = (longlong)iVar8;
     dVar16 = 0.0;
     dVar17 = 0.0;
     dVar18 = 0.0;
     dVar19 = 0.0;
-    uVar6 = param_3 - iVar8 & 0x80000003;
+    uVar6 = dataSize - iVar8 & 0x80000003;
     if ((int)uVar6 < 0) {
       uVar6 = (uVar6 - 1 | 0xfffffffc) + 1;
     }
-    pfVar5 = param_2 + lVar4 + 2;
+    pfVar5 = data2 + lVar4 + 2;
     do {
       auVar11._8_8_ = 0;
-      auVar11._0_8_ =
-           *(ulonglong *)((longlong)pfVar5 + ((longlong)param_1 - (longlong)param_2) + -8);
+      auVar11._0_8_ = *(ulonglong *)((longlong)pfVar5 + ((longlong)data1 - (longlong)data2) + -8);
       auVar14._8_8_ = 0;
       auVar14._0_8_ = *(ulonglong *)(pfVar5 + -2);
       auVar14 = vcvtps2pd_avx(auVar14);
       auVar11 = vcvtps2pd_avx(auVar11);
       auVar12._8_8_ = 0;
-      auVar12._0_8_ = *(ulonglong *)((longlong)pfVar5 + ((longlong)param_1 - (longlong)param_2));
+      auVar12._0_8_ = *(ulonglong *)((longlong)pfVar5 + ((longlong)data1 - (longlong)data2));
       auVar15._8_8_ = 0;
       auVar15._0_8_ = *(ulonglong *)pfVar5;
       dVar16 = auVar11._0_8_ * auVar14._0_8_ + dVar16;
@@ -75,21 +74,21 @@ double __cdecl silk_inner_product_FLP(float *param_1,float *param_2,int param_3)
       lVar4 = lVar4 + 4;
       dVar18 = auVar14._0_8_ * auVar11._0_8_ + dVar18;
       dVar19 = auVar14._8_8_ * auVar11._8_8_ + dVar19;
-    } while (lVar4 < (int)(param_3 - uVar6));
+    } while (lVar4 < (int)(dataSize - uVar6));
     auVar13._0_8_ = dVar18 + dVar16;
     auVar13._8_8_ = dVar19 + dVar17;
     auVar14 = vunpckhpd_avx(auVar13,auVar13);
     dVar20 = dVar20 + auVar13._0_8_ + auVar14._0_8_;
   }
   lVar4 = (longlong)iVar8;
-  lVar10 = (longlong)param_3;
+  lVar10 = (longlong)dataSize;
   if (lVar4 < lVar10) {
     if (3 < lVar10 - lVar4) {
       lVar3 = lVar4 + 1;
-      lVar9 = (longlong)param_1 - (longlong)param_2;
+      lVar9 = (longlong)data1 - (longlong)data2;
       lVar7 = ((lVar10 - lVar4) - 4U >> 2) + 1;
       lVar4 = lVar4 + lVar7 * 4;
-      pfVar5 = param_2 + lVar3;
+      pfVar5 = data2 + lVar3;
       do {
         pfVar1 = pfVar5 + 4;
         dVar20 = (double)*(float *)(lVar9 + -4 + (longlong)pfVar5) * (double)pfVar5[-1] + dVar20 +
@@ -101,10 +100,10 @@ double __cdecl silk_inner_product_FLP(float *param_1,float *param_2,int param_3)
       } while (lVar7 != 0);
     }
     if (lVar4 < lVar10) {
-      pfVar5 = param_2 + lVar4;
+      pfVar5 = data2 + lVar4;
       lVar10 = lVar10 - lVar4;
       do {
-        pfVar1 = (float *)(((longlong)param_1 - (longlong)param_2) + (longlong)pfVar5);
+        pfVar1 = (float *)(((longlong)data1 - (longlong)data2) + (longlong)pfVar5);
         fVar2 = *pfVar5;
         pfVar5 = pfVar5 + 1;
         dVar20 = dVar20 + (double)*pfVar1 * (double)fVar2;

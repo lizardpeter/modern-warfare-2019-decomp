@@ -23,48 +23,48 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_PrettyNumberSetValue(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_PrettyNumberSetValue(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  void *pvVar5;
+  LUIElement *element;
+  void *pvVar4;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:setValue( value )");
+    luaL_error(luaVM,"USAGE: element:setValue( value )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) {
-    pLVar4 = LUI_ToElement(param_1,1);
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (bVar1) {
-      iVar2 = lui_tointeger32(param_1,2);
-      LUI_PutElementOnTopOfStack(pLVar4,param_1);
-      lua_getfield(param_1,-1,"m_UIPrettyNumberData");
-      iVar3 = lua_isuserdata(param_1,-1);
+      iVar2 = lui_tointeger32(luaVM,2);
+      LUI_PutElementOnTopOfStack(element,luaVM);
+      lua_getfield(luaVM,-1,"m_UIPrettyNumberData");
+      iVar3 = lua_isuserdata(luaVM,-1);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                            ,0x38,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
       }
-      pvVar5 = lua_touserdata(param_1,-1);
-      lua_settop(param_1,-3);
-      *(int *)((longlong)pvVar5 + 0x14) = iVar2 - iVar2 % *(int *)((longlong)pvVar5 + 0x1c);
+      pvVar4 = lua_touserdata(luaVM,-1);
+      lua_settop(luaVM,-3);
+      *(int *)((longlong)pvVar4 + 0x14) = iVar2 - iVar2 % *(int *)((longlong)pvVar4 + 0x1c);
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -79,48 +79,48 @@ int __cdecl LUI_LuaCall_LUIElement_PrettyNumberSetValue(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_PrettyNumberSetSpeed(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_PrettyNumberSetSpeed(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  void *pvVar4;
-  float fVar5;
+  LUIElement *element;
+  void *pvVar3;
+  float fVar4;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:setSpeed( speed )");
+    luaL_error(luaVM,"USAGE: element:setSpeed( speed )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) {
-    pLVar3 = LUI_ToElement(param_1,1);
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (bVar1) {
-      fVar5 = lui_tonumber32(param_1,2);
-      LUI_PutElementOnTopOfStack(pLVar3,param_1);
-      lua_getfield(param_1,-1,"m_UIPrettyNumberData");
-      iVar2 = lua_isuserdata(param_1,-1);
+      fVar4 = lui_tonumber32(luaVM,2);
+      LUI_PutElementOnTopOfStack(element,luaVM);
+      lua_getfield(luaVM,-1,"m_UIPrettyNumberData");
+      iVar2 = lua_isuserdata(luaVM,-1);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                            ,0x60,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
       }
-      pvVar4 = lua_touserdata(param_1,-1);
-      lua_settop(param_1,-3);
-      *(float *)((longlong)pvVar4 + 0x18) = fVar5;
+      pvVar3 = lua_touserdata(luaVM,-1);
+      lua_settop(luaVM,-3);
+      *(float *)((longlong)pvVar3 + 0x18) = fVar4;
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -135,49 +135,49 @@ int __cdecl LUI_LuaCall_LUIElement_PrettyNumberSetSpeed(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_PrettyNumberGetDisplayValue(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_PrettyNumberGetDisplayValue(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  void *pvVar4;
-  int iVar5;
+  LUIElement *element;
+  void *pvVar3;
+  int iVar4;
   
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
-  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  iVar4 = 1;
+  if ((iVar2 != 1) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:getDisplayValue()");
+    luaL_error(luaVM,"USAGE: element:getDisplayValue()");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) {
-    pLVar3 = LUI_ToElement(param_1,1);
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (bVar1) {
-      LUI_PutElementOnTopOfStack(pLVar3,param_1);
-      lua_getfield(param_1,-1,"m_UIPrettyNumberData");
-      iVar2 = lua_isuserdata(param_1,-1);
+      LUI_PutElementOnTopOfStack(element,luaVM);
+      lua_getfield(luaVM,-1,"m_UIPrettyNumberData");
+      iVar2 = lua_isuserdata(luaVM,-1);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                            ,0x85,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
       }
-      pvVar4 = lua_touserdata(param_1,-1);
-      lua_settop(param_1,-3);
-      lua_pushinteger(param_1,(longlong)*(int *)((longlong)pvVar4 + 0x10));
+      pvVar3 = lua_touserdata(luaVM,-1);
+      lua_settop(luaVM,-3);
+      lua_pushinteger(luaVM,(longlong)*(int *)((longlong)pvVar3 + 0x10));
     }
     else {
-      iVar5 = 0;
+      iVar4 = 0;
     }
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar5 <= iVar2) {
-    return iVar5;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar4 <= iVar2) {
+    return iVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -194,8 +194,8 @@ int __cdecl LUI_LuaCall_LUIElement_PrettyNumberGetDisplayValue(lua_State *param_
 
 void __cdecl
 LUIElement_UIPrettyNumberLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -214,19 +214,19 @@ LUIElement_UIPrettyNumberLayout
   double dVar14;
   double dVar15;
   
-  LUI_PutElementOnTopOfStack(param_2,param_5);
-  lua_getfield(param_5,-1,"m_UIPrettyNumberData");
-  iVar6 = lua_isuserdata(param_5,-1);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"m_UIPrettyNumberData");
+  iVar6 = lua_isuserdata(luaVM,-1);
   if (iVar6 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                        ,0xc0,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   }
-  pcVar7 = lua_touserdata(param_5,-1);
-  lua_settop(param_5,-3);
+  pcVar7 = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-3);
   dVar2 = (double)*(int *)(pcVar7 + 0x14) - *(double *)(pcVar7 + 8);
   if (((dVar2 <= 0.01) && (-0.01 <= dVar2)) && (*pcVar7 != '\0')) goto LAB_1425f6a99;
-  auVar1 = vminss_avx(ZEXT416((uint)((float)param_4 * 0.001)),ZEXT416(0x42480000));
+  auVar1 = vminss_avx(ZEXT416((uint)((float)deltaTime * 0.001)),ZEXT416(0x42480000));
   dVar14 = (double)(auVar1._0_4_ * *(float *)(pcVar7 + 0x18));
   dVar15 = dVar2;
   if ((((0.0 < *(float *)(pcVar7 + 0x18)) && ((dVar2 <= 0.0 || (dVar14 <= dVar2)))) &&
@@ -284,10 +284,10 @@ LAB_1425f69e4:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                        ,0xb3,ASSERT_TYPE_ASSERT,"(charIndex < 64)","%s");
   }
-  param_2->layoutCached = false;
+  element->layoutCached = false;
   *pcVar7 = '\x01';
 LAB_1425f6a99:
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
   return;
 }
 
@@ -303,36 +303,36 @@ LAB_1425f6a99:
 
 void __cdecl
 LUIElement_UIPrettyNumberRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   void *pvVar3;
   
-  bVar1 = LUIElement_IsTextLike(param_2);
+  bVar1 = LUIElement_IsTextLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                        ,0xf1,ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_8);
-  lua_getfield(param_8,-1,"m_UIPrettyNumberData");
-  iVar2 = lua_isuserdata(param_8,-1);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"m_UIPrettyNumberData");
+  iVar2 = lua_isuserdata(luaVM,-1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_prettynumber.cpp"
                        ,0xf6,ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   }
-  pvVar3 = lua_touserdata(param_8,-1);
-  lua_settop(param_8,-3);
+  pvVar3 = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-3);
   LUI_Interface_DrawText
-            (param_1,param_3,param_2,param_2->left,param_2->bottom,param_5,param_6,param_7,param_4,
-             (char *)((longlong)pvVar3 + 0x20),(param_2->field36_0x110).textData.font,
-             param_2->bottom - param_2->top,param_2->right - param_2->left,'\0','\0',
-             (param_2->currentAnimationState).alignment,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0,
-             (AutoScrollStyle *)0x0,param_8);
+            (localClientNum,root,element,element->left,element->bottom,red,green,blue,alpha,
+             (char *)((longlong)pvVar3 + 0x20),(element->field36_0x110).textData.font,
+             element->bottom - element->top,element->right - element->left,'\0','\0',
+             (element->currentAnimationState).alignment,(FontDecodeStyle *)0x0,(FontGlowStyle *)0x0,
+             (AutoScrollStyle *)0x0,luaVM);
   return;
 }
 
@@ -352,18 +352,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupPrettyNumber__(vo
 
 // 1425F6DF0  LUI_LuaCall_LUIElement_setupPrettyNumber  (lui/lui_customelement_prettynumber.cpp:291)
 
-int __cdecl LUI_LuaCall_LUIElement_setupPrettyNumber(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupPrettyNumber(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_setupPrettyNumber_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_setupPrettyNumber_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -380,71 +380,71 @@ int __cdecl LUI_LuaCall_LUIElement_setupPrettyNumber(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupPrettyNumber_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupPrettyNumber_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
+  LUIElement *element;
   undefined1 *_Dst;
-  float fVar3;
+  float fVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (3 < iVar1) {
-    iVar1 = lua_isnumber(param_1,4);
+    iVar1 = lua_isnumber(luaVM,4);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  pLVar2 = LUI_ToElement(param_1,1);
-  pLVar2->usageFlags = pLVar2->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  pLVar2->layoutFunction = LUIElement_UIPrettyNumberLayout;
-  pLVar2->renderFunction = LUIElement_UIPrettyNumberRender;
-  LUIElement_InitTextLikeElement(pLVar2);
-  LUI_PutElementOnTopOfStack(pLVar2,param_1);
-  _Dst = lua_newuserdata(param_1,0x60);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
+  element->layoutFunction = LUIElement_UIPrettyNumberLayout;
+  element->renderFunction = LUIElement_UIPrettyNumberRender;
+  LUIElement_InitTextLikeElement(element);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x60);
   memset(_Dst,0,0x60);
-  lua_setfield(param_1,-2,"m_UIPrettyNumberData");
-  luaL_register(param_1,(char *)0x0,PrettyNumber_functions);
-  lua_settop(param_1,-2);
-  iVar1 = lui_tointeger32(param_1,3);
+  lua_setfield(luaVM,-2,"m_UIPrettyNumberData");
+  luaL_register(luaVM,(char *)0x0,PrettyNumber_functions);
+  lua_settop(luaVM,-2);
+  iVar1 = lui_tointeger32(luaVM,3);
   *(double *)(_Dst + 8) = (double)iVar1;
-  iVar1 = lui_tointeger32(param_1,3);
+  iVar1 = lui_tointeger32(luaVM,3);
   *(int *)(_Dst + 0x14) = iVar1;
-  iVar1 = lui_tointeger32(param_1,3);
+  iVar1 = lui_tointeger32(luaVM,3);
   *(int *)(_Dst + 0x10) = iVar1;
-  fVar3 = lui_tonumber32(param_1,2);
+  fVar2 = lui_tonumber32(luaVM,2);
   *(undefined4 *)(_Dst + 0x1c) = 1;
-  *(float *)(_Dst + 0x18) = fVar3;
+  *(float *)(_Dst + 0x18) = fVar2;
   *_Dst = 0;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (3 < iVar1) {
-    iVar1 = lui_tointeger32(param_1,4);
+    iVar1 = lui_tointeger32(luaVM,4);
     *(int *)(_Dst + 0x1c) = iVar1;
   }
   if (*(int *)(_Dst + 0x1c) < 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   return 0;
 }

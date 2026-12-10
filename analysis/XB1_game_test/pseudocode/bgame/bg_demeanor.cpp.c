@@ -17,32 +17,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140289F20  BG_Demeanor_GetStateType  (bgame/bg_demeanor.cpp:37)
 // global scr_const 14c9b4a8c HighGlobal scr_string_t (4)
 
-DemeanorStateType __cdecl BG_Demeanor_GetStateType(scr_string_t param_1)
+DemeanorStateType __cdecl BG_Demeanor_GetStateType(scr_string_t stateName)
 
 {
-  if (param_1 == scr_const.demeanor_state_normal) {
+  if (stateName == scr_const.demeanor_state_normal) {
     return DEMEANOR_STATE_NORMAL;
   }
-  if (param_1 == scr_const.demeanor_state_relaxed) {
+  if (stateName == scr_const.demeanor_state_relaxed) {
     return DEMEANOR_STATE_RELAXED;
   }
-  return (param_1 != scr_const.demeanor_state_safe) + DEMEANOR_STATE_SAFE;
+  return (stateName != scr_const.demeanor_state_safe) + DEMEANOR_STATE_SAFE;
 }
 
 
 // 140289EF0  BG_Demeanor_GetStateName  (bgame/bg_demeanor.cpp:56)
 // global scr_const 14c9b4a94 HighGlobal scr_string_t (4)
 
-scr_string_t __cdecl BG_Demeanor_GetStateName(DemeanorStateType param_1)
+scr_string_t __cdecl BG_Demeanor_GetStateName(DemeanorStateType state)
 
 {
   scr_string_t sVar1;
   
-  if (param_1 == DEMEANOR_STATE_RELAXED) {
+  if (state == DEMEANOR_STATE_RELAXED) {
     return scr_const.demeanor_state_relaxed;
   }
   sVar1 = scr_const.demeanor_state_normal;
-  if (param_1 == DEMEANOR_STATE_SAFE) {
+  if (state == DEMEANOR_STATE_SAFE) {
     sVar1 = scr_const.demeanor_state_safe;
   }
   return sVar1;
@@ -52,16 +52,16 @@ scr_string_t __cdecl BG_Demeanor_GetStateName(DemeanorStateType param_1)
 // 1402898B0  BG_Demeanor_GetDefaultGesture  (bgame/bg_demeanor.cpp:71)
 // global scr_const 14c9b4a94 HighGlobal scr_string_t (4)
 
-scr_string_t __cdecl BG_Demeanor_GetDefaultGesture(scr_string_t param_1)
+scr_string_t __cdecl BG_Demeanor_GetDefaultGesture(scr_string_t stateName)
 
 {
   scr_string_t sVar1;
   
-  if (param_1 == scr_const.demeanor_state_relaxed) {
+  if (stateName == scr_const.demeanor_state_relaxed) {
     return scr_const.demeanor_relaxed_default;
   }
   sVar1 = 0;
-  if (param_1 == scr_const.demeanor_state_safe) {
+  if (stateName == scr_const.demeanor_state_safe) {
     sVar1 = scr_const.demeanor_safe_default;
   }
   return sVar1;
@@ -74,7 +74,7 @@ scr_string_t __cdecl BG_Demeanor_GetDefaultGesture(scr_string_t param_1)
 // global DCONST_DVARINT_demeanor_safe_min_time 14bb310b0 HighGlobal dvar_t * (8)
 // global DCONST_DVARINT_demeanor_relaxed_min_time 14bb310a0 HighGlobal dvar_t * (8)
 
-void __cdecl BG_Demeanor_GetMaxReEnterTime(DemeanorStateType param_1,uint *param_2,uint *param_3)
+void __cdecl BG_Demeanor_GetMaxReEnterTime(DemeanorStateType state,uint *minTime,uint *maxTime)
 
 {
   uint uVar1;
@@ -83,7 +83,7 @@ void __cdecl BG_Demeanor_GetMaxReEnterTime(DemeanorStateType param_1,uint *param
   
   pdVar3 = DCONST_DVARINT_demeanor_safe_max_time;
   pdVar2 = DCONST_DVARINT_demeanor_relaxed_max_time;
-  if (param_1 == DEMEANOR_STATE_SAFE) {
+  if (state == DEMEANOR_STATE_SAFE) {
     if (DCONST_DVARINT_demeanor_safe_max_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -94,9 +94,9 @@ void __cdecl BG_Demeanor_GetMaxReEnterTime(DemeanorStateType param_1,uint *param
     pdVar2 = DCONST_DVARINT_demeanor_safe_min_time;
   }
   else {
-    if (param_1 != DEMEANOR_STATE_RELAXED) {
-      *param_2 = 0;
-      *param_3 = 0;
+    if (state != DEMEANOR_STATE_RELAXED) {
+      *minTime = 0;
+      *maxTime = 0;
       return;
     }
     if (DCONST_DVARINT_demeanor_relaxed_max_time == (dvar_t *)0x0) {
@@ -110,8 +110,8 @@ void __cdecl BG_Demeanor_GetMaxReEnterTime(DemeanorStateType param_1,uint *param
   }
   if (pdVar2 != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(pdVar2);
-    *param_2 = (pdVar2->current).integer;
-    *param_3 = uVar1;
+    *minTime = (pdVar2->current).integer;
+    *maxTime = uVar1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -124,7 +124,7 @@ void __cdecl BG_Demeanor_GetMaxReEnterTime(DemeanorStateType param_1,uint *param
 // global DCONST_DVARFLT_demeanor_relaxed_blend_in_factor 14bb310c8 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_demeanor_safe_blend_in_factor 14bb310c0 HighGlobal dvar_t * (8)
 
-float __cdecl BG_Demeanor_GetInterruptFactor(DemeanorStateType param_1)
+float __cdecl BG_Demeanor_GetInterruptFactor(DemeanorStateType state)
 
 {
   dvar_t *pdVar1;
@@ -132,7 +132,7 @@ float __cdecl BG_Demeanor_GetInterruptFactor(DemeanorStateType param_1)
   
   pdVar2 = DCONST_DVARFLT_demeanor_relaxed_blend_in_factor;
   pdVar1 = DCONST_DVARFLT_demeanor_safe_blend_in_factor;
-  if (param_1 == DEMEANOR_STATE_SAFE) {
+  if (state == DEMEANOR_STATE_SAFE) {
     if (DCONST_DVARFLT_demeanor_safe_blend_in_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -141,7 +141,7 @@ float __cdecl BG_Demeanor_GetInterruptFactor(DemeanorStateType param_1)
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_demeanor_safe_blend_in_factor);
     return (pdVar1->current).value;
   }
-  if (param_1 != DEMEANOR_STATE_RELAXED) {
+  if (state != DEMEANOR_STATE_RELAXED) {
     return 0.0;
   }
   if (DCONST_DVARFLT_demeanor_relaxed_blend_in_factor == (dvar_t *)0x0) {
@@ -168,7 +168,8 @@ float __cdecl BG_Demeanor_GetInterruptFactor(DemeanorStateType param_1)
 
 int __cdecl
 BG_Demeanor_GetStartTime
-          (playerState_s *param_1,uint param_2,DemeanorStateType param_3,bool param_4,bool param_5)
+          (playerState_s *ps,uint gestureIndex,DemeanorStateType state,bool betweenDemeanors,
+          bool blendToDemeanorLoop)
 
 {
   dvar_t *pdVar1;
@@ -179,19 +180,19 @@ BG_Demeanor_GetStartTime
   pdVar3 = DCONST_DVARINT_demeanor_relaxed_start_time_gesture;
   pdVar2 = DCONST_DVARINT_demeanor_safe_start_time_gesture;
   pdVar1 = DCONST_DVARINT_demeanor_safe_start_time_weapon;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (0xff < param_2) {
+  if (0xff < gestureIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( gestureIndex ) < (unsigned)( (1<<8) )",
                        "gestureIndex doesn\'t index MAX_GESTURE_DEFS\n\t%i not in [0, %i)");
   }
-  if (param_4) {
-    if (param_3 == DEMEANOR_STATE_SAFE) {
+  if (betweenDemeanors) {
+    if (state == DEMEANOR_STATE_SAFE) {
       if (DCONST_DVARINT_demeanor_safe_start_time_gesture != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_demeanor_safe_start_time_gesture);
         return (pdVar2->current).integer;
@@ -200,7 +201,7 @@ BG_Demeanor_GetStartTime
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    if (param_3 == DEMEANOR_STATE_RELAXED) {
+    if (state == DEMEANOR_STATE_RELAXED) {
       if (DCONST_DVARINT_demeanor_relaxed_start_time_gesture != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_demeanor_relaxed_start_time_gesture);
         return (pdVar3->current).integer;
@@ -211,11 +212,11 @@ BG_Demeanor_GetStartTime
     }
   }
   else {
-    if (param_5) {
-      iVar4 = BG_Gesture_GetSectionStartTime(param_2,GESTURE_SECTION_LOOP);
+    if (blendToDemeanorLoop) {
+      iVar4 = BG_Gesture_GetSectionStartTime(gestureIndex,GESTURE_SECTION_LOOP);
       return iVar4;
     }
-    if (param_3 == DEMEANOR_STATE_SAFE) {
+    if (state == DEMEANOR_STATE_SAFE) {
       if (DCONST_DVARINT_demeanor_safe_start_time_weapon == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -224,7 +225,7 @@ BG_Demeanor_GetStartTime
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_demeanor_safe_start_time_weapon);
       pdVar2 = DCONST_DVARINT_demeanor_safe_start_time_raise;
-      if (4 < param_1->weapState[0].weaponState - 1U) {
+      if (4 < ps->weapState[0].weaponState - 1U) {
         return (pdVar1->current).integer;
       }
       if (DCONST_DVARINT_demeanor_safe_start_time_raise != (dvar_t *)0x0) {
@@ -235,7 +236,7 @@ BG_Demeanor_GetStartTime
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    if (param_3 == DEMEANOR_STATE_RELAXED) {
+    if (state == DEMEANOR_STATE_RELAXED) {
       iVar4 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_demeanor_relaxed_start_time_weapon,
                          "demeanor_relaxed_start_time_weapon");
@@ -257,25 +258,25 @@ BG_Demeanor_GetStartTime
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl PM_Demeanor_CalcSetEnterTime(playerState_s *param_1,bool param_2,int param_3)
+void __cdecl PM_Demeanor_CalcSetEnterTime(playerState_s *ps,bool enterImmediately,int gameTime)
 
 {
   DemeanorStateType DVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   int iVar4;
-  int iVar5;
+  int min;
   uint local_res10 [2];
   
   pdVar3 = DCONST_DVARINT_demeanor_safe_max_time;
   pdVar2 = DCONST_DVARINT_demeanor_relaxed_max_time;
   iVar4 = 0;
-  iVar5 = 0;
-  if (param_2) goto LAB_14028a756;
-  if ((param_1->demeanorState).reEnterTime != 0) {
+  min = 0;
+  if (enterImmediately) goto LAB_14028a756;
+  if ((ps->demeanorState).reEnterTime != 0) {
     return;
   }
-  DVar1 = (param_1->demeanorState).targetState;
+  DVar1 = (ps->demeanorState).targetState;
   iVar4 = 0;
   if (DVar1 == DEMEANOR_STATE_SAFE) {
     if (DCONST_DVARINT_demeanor_safe_max_time == (dvar_t *)0x0) {
@@ -293,7 +294,7 @@ joined_r0x00014028a6e3:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar2);
-    iVar5 = (pdVar2->current).integer;
+    min = (pdVar2->current).integer;
   }
   else if (DVar1 == DEMEANOR_STATE_RELAXED) {
     if (DCONST_DVARINT_demeanor_relaxed_max_time == (dvar_t *)0x0) {
@@ -306,11 +307,11 @@ joined_r0x00014028a6e3:
     pdVar2 = DCONST_DVARINT_demeanor_relaxed_min_time;
     goto joined_r0x00014028a6e3;
   }
-  local_res10[0] = param_1->serverTime;
+  local_res10[0] = ps->serverTime;
   BG_srand(local_res10);
-  iVar4 = BG_irand(iVar5,iVar4,local_res10);
+  iVar4 = BG_irand(min,iVar4,local_res10);
 LAB_14028a756:
-  (param_1->demeanorState).reEnterTime = iVar4 + param_3;
+  (ps->demeanorState).reEnterTime = iVar4 + gameTime;
   return;
 }
 
@@ -325,7 +326,7 @@ LAB_14028a756:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-BG_Demeanor_SetState(playerState_s *param_1,scr_string_t param_2,uint param_3,int param_4)
+BG_Demeanor_SetState(playerState_s *ps,scr_string_t stateName,uint gestureIndex,int gameTime)
 
 {
   dvar_t *pdVar1;
@@ -333,7 +334,7 @@ BG_Demeanor_SetState(playerState_s *param_1,scr_string_t param_2,uint param_3,in
   DemeanorStateType DVar3;
   
   pdVar1 = DCONST_DVARBOOL_viewmodelDemeanors;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -348,19 +349,19 @@ BG_Demeanor_SetState(playerState_s *param_1,scr_string_t param_2,uint param_3,in
     bVar2 = false;
   }
   else {
-    (param_1->demeanorState).gestureIndex = param_3;
-    if (param_2 == scr_const.demeanor_state_normal) {
+    (ps->demeanorState).gestureIndex = gestureIndex;
+    if (stateName == scr_const.demeanor_state_normal) {
       DVar3 = DEMEANOR_STATE_NORMAL;
     }
-    else if (param_2 == scr_const.demeanor_state_relaxed) {
+    else if (stateName == scr_const.demeanor_state_relaxed) {
       DVar3 = DEMEANOR_STATE_RELAXED;
     }
     else {
-      DVar3 = (param_2 != scr_const.demeanor_state_safe) + DEMEANOR_STATE_SAFE;
+      DVar3 = (stateName != scr_const.demeanor_state_safe) + DEMEANOR_STATE_SAFE;
     }
-    (param_1->demeanorState).targetState = DVar3;
+    (ps->demeanorState).targetState = DVar3;
     bVar2 = true;
-    (param_1->demeanorState).reEnterTime = param_4;
+    (ps->demeanorState).reEnterTime = gameTime;
   }
   return bVar2;
 }
@@ -373,15 +374,15 @@ BG_Demeanor_SetState(playerState_s *param_1,scr_string_t param_2,uint param_3,in
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-DemeanorStateType __cdecl BG_Demeanor_GetTargetState(playerState_s *param_1)
+DemeanorStateType __cdecl BG_Demeanor_GetTargetState(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (param_1->demeanorState).targetState;
+  return (ps->demeanorState).targetState;
 }
 
 
@@ -403,8 +404,8 @@ DemeanorStateType __cdecl BG_Demeanor_GetTargetState(playerState_s *param_1)
 
 void __cdecl
 PM_Demeanor_ShouldTryEntering
-          (pmove_t *param_1,int param_2,bool *param_3,bool *param_4,bool *param_5,bool *param_6,
-          bool *param_7)
+          (pmove_t *pm,int gameTime,bool *outShouldEnter,bool *outEnterImmediately,
+          bool *outStopCurrent,bool *outUseStartTime,bool *outBlendToDemeanorLoop)
 
 {
   DemeanorStateType DVar1;
@@ -423,59 +424,59 @@ PM_Demeanor_ShouldTryEntering
   float fVar14;
   
   bVar6 = false;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_4 == (bool *)0x0) {
+  if (outEnterImmediately == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(outEnterImmediately)","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (outShouldEnter == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(outShouldEnter)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  *param_3 = false;
-  *param_4 = false;
-  *param_6 = false;
-  *param_5 = false;
-  *param_7 = false;
-  bVar4 = BG_Gesture_IsPlaying(ppVar2,param_2,false);
+  *outShouldEnter = false;
+  *outEnterImmediately = false;
+  *outUseStartTime = false;
+  *outStopCurrent = false;
+  *outBlendToDemeanorLoop = false;
+  bVar4 = BG_Gesture_IsPlaying(ppVar2,gameTime,false);
   DVar1 = (ppVar2->demeanorState).targetState;
   if (bVar4) {
     iVar13 = 0;
     if (DVar1 != DEMEANOR_STATE_NORMAL) {
       bVar5 = BG_Gesture_IsPlayingByIndex(ppVar2,(ppVar2->demeanorState).gestureIndex,(uint *)0x0);
       if (bVar5) {
-        ppVar2 = param_1->ps;
+        ppVar2 = pm->ps;
         if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0xf9,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        pWVar10 = BG_GetViewmodelWeapon(param_1->weaponMap,ppVar2);
+        pWVar10 = BG_GetViewmodelWeapon(pm->weaponMap,ppVar2);
         if (((ppVar2->weapState[0].weaponState != 1) ||
             (bVar6 = BG_Gesture_IsStoppingByIndex(ppVar2,(ppVar2->demeanorState).gestureIndex),
             !bVar6)) && (pWVar10->weaponIdx != 0)) {
           bVar6 = BG_HasLadderHand(ppVar2);
-          *param_5 = bVar6;
+          *outStopCurrent = bVar6;
           return;
         }
-        *param_5 = true;
+        *outStopCurrent = true;
         return;
       }
       uVar7 = (ppVar2->demeanorState).gestureIndex;
@@ -508,20 +509,19 @@ PM_Demeanor_ShouldTryEntering
         }
       }
     }
-    uVar7 = BG_Gesture_GetBlendingOutCount(ppVar2,param_2,iVar13);
+    uVar7 = BG_Gesture_GetBlendingOutCount(ppVar2,gameTime,iVar13);
     uVar8 = BG_Gesture_GetAvailableSlotCount(ppVar2);
     if ((uVar7 == 1) && (uVar8 == 1)) {
       bVar6 = true;
       bVar5 = BG_Gesture_GetBlendToDemeanorLoop(ppVar2);
-      *param_7 = bVar5;
+      *outBlendToDemeanorLoop = bVar5;
     }
   }
   else if (((DVar1 != DEMEANOR_STATE_NORMAL) &&
            (uVar7 = (ppVar2->demeanorState).gestureIndex, uVar7 != 0x100)) &&
           (pGVar11 = BG_Gesture_GetAssetFromIndex(uVar7), pGVar11 != (Gesture *)0x0)) {
     GVar9 = BG_GesturePriority_GetGestureInterruptingState
-                      (param_1->weaponMap,ppVar2,param_1->m_bgHandler,pGVar11,
-                       GESTURE_HAND_CHECK_RIGHT);
+                      (pm->weaponMap,ppVar2,pm->m_bgHandler,pGVar11,GESTURE_HAND_CHECK_RIGHT);
     if (GVar9 != GESTURE_WEAPON_STATE_NUM) {
       return;
     }
@@ -544,20 +544,20 @@ PM_Demeanor_ShouldTryEntering
       }
     }
     else if ((4 < iVar13 - 1U) && (2 < iVar13 - 0x22U)) goto LAB_14028b46e;
-    *param_3 = true;
-    *param_4 = true;
-    *param_6 = true;
+    *outShouldEnter = true;
+    *outEnterImmediately = true;
+    *outUseStartTime = true;
     return;
   }
 LAB_14028b46e:
-  *param_4 = bVar6;
+  *outEnterImmediately = bVar6;
   if ((bVar4) && (bVar6 == false)) {
     bVar6 = false;
   }
   else {
     bVar6 = true;
   }
-  *param_3 = bVar6;
+  *outShouldEnter = bVar6;
   return;
 }
 
@@ -571,8 +571,8 @@ LAB_14028b46e:
 
 void __cdecl
 PM_Demeanor_PlayGesture
-          (BgWeaponMap *param_1,playerState_s *param_2,BgHandler *param_3,int param_4,bool param_5,
-          bool param_6,bool param_7)
+          (BgWeaponMap *weaponMap,playerState_s *ps,BgHandler *pmHandler,int gameTime,
+          bool useStartTime,bool betweenDemeanors,bool blendToDemeanorLoop)
 
 {
   undefined4 uVar1;
@@ -584,25 +584,24 @@ PM_Demeanor_PlayGesture
   GesturePlayRequest local_50;
   
   local_88.startTime = 0;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x19b,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_5) || (param_7)) {
+  if ((useStartTime) || (blendToDemeanorLoop)) {
     local_88.startTime =
          BG_Demeanor_GetStartTime
-                   (param_2,(param_2->demeanorState).gestureIndex,
-                    (param_2->demeanorState).targetState,param_6,param_7);
+                   (ps,(ps->demeanorState).gestureIndex,(ps->demeanorState).targetState,
+                    betweenDemeanors,blendToDemeanorLoop);
   }
   pGVar4 = BG_GesturePriority_SetupRequest
-                     (&local_50,param_1,param_2,param_3,(param_2->demeanorState).gestureIndex,
-                      param_4);
+                     (&local_50,weaponMap,ps,pmHandler,(ps->demeanorState).gestureIndex,gameTime);
   local_88.weaponMap = pGVar4->weaponMap;
   local_88.ps = pGVar4->ps;
   local_88.pmHandler = pGVar4->pmHandler;
@@ -617,25 +616,25 @@ PM_Demeanor_PlayGesture
   local_88.cancelTransitions = pGVar4->cancelTransitions;
   local_88._49_7_ = *(undefined7 *)&pGVar4->field_0x31;
   local_88.slotBlendDuration = uVar1;
-  if (param_7) {
+  if (blendToDemeanorLoop) {
     local_88.stopAllGestures = true;
     local_88.slotBlend = true;
     local_88.slotBlendDuration = 0x32;
   }
   bVar2 = BG_GesturePriority_TryPlay(&local_88,local_res8,(GestureError *)0x0);
   if (!bVar2) {
-    bVar2 = BG_Gesture_IsPlayingByIndex(param_2,(param_2->demeanorState).gestureIndex,local_res8);
+    bVar2 = BG_Gesture_IsPlayingByIndex(ps,(ps->demeanorState).gestureIndex,local_res8);
     if (!bVar2) {
       return;
     }
-    GVar3 = BG_Gesture_GetState(param_2,local_res8[0]);
+    GVar3 = BG_Gesture_GetState(ps,local_res8[0]);
     if (GVar3 == GESTURE_STATE_STOPPING) {
       return;
     }
   }
-  (param_2->demeanorState).currentState = (param_2->demeanorState).targetState;
-  (param_2->demeanorState).gestureSlot = local_res8[0];
-  (param_2->demeanorState).reEnterTime = 0;
+  (ps->demeanorState).currentState = (ps->demeanorState).targetState;
+  (ps->demeanorState).gestureSlot = local_res8[0];
+  (ps->demeanorState).reEnterTime = 0;
   return;
 }
 
@@ -652,16 +651,16 @@ PM_Demeanor_PlayGesture
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_Demeanor_ProcessState(pmove_t *param_1)
+void __cdecl PM_Demeanor_ProcessState(pmove_t *pm)
 
 {
   DemeanorStateType DVar1;
   DemeanorStateType DVar2;
-  uint uVar3;
-  playerState_s *ppVar4;
-  bool bVar5;
-  GesturePlayRequest *pGVar6;
-  int iVar7;
+  uint slot;
+  playerState_s *ps;
+  bool bVar3;
+  GesturePlayRequest *pGVar4;
+  int iVar5;
   bool local_res8 [8];
   bool local_res10 [8];
   bool local_res18 [8];
@@ -670,30 +669,28 @@ void __cdecl PM_Demeanor_ProcessState(pmove_t *param_1)
   GesturePlayRequest local_a0;
   GesturePlayRequest local_68;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar4 = param_1->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   PM_Demeanor_ShouldTryEntering
-            (param_1,(param_1->cmd).serverTime,local_res8,local_res10,local_res18,local_a8,
-             local_res20);
+            (pm,(pm->cmd).serverTime,local_res8,local_res10,local_res18,local_a8,local_res20);
   if (local_res8[0] != false) {
-    PM_Demeanor_CalcSetEnterTime(ppVar4,local_res10[0],(param_1->cmd).serverTime);
-    (ppVar4->demeanorState).currentState = DEMEANOR_STATE_NORMAL;
+    PM_Demeanor_CalcSetEnterTime(ps,local_res10[0],(pm->cmd).serverTime);
+    (ps->demeanorState).currentState = DEMEANOR_STATE_NORMAL;
   }
   if (local_res18[0] != false) {
-    BG_Gesture_StopByIndex
-              (ppVar4,(ppVar4->demeanorState).gestureIndex,(param_1->cmd).serverTime,true,0,false);
+    BG_Gesture_StopByIndex(ps,(ps->demeanorState).gestureIndex,(pm->cmd).serverTime,true,0,false);
   }
-  DVar1 = (ppVar4->demeanorState).currentState;
-  DVar2 = (ppVar4->demeanorState).targetState;
+  DVar1 = (ps->demeanorState).currentState;
+  DVar2 = (ps->demeanorState).targetState;
   if (DVar1 == DVar2) {
     return;
   }
@@ -701,45 +698,44 @@ void __cdecl PM_Demeanor_ProcessState(pmove_t *param_1)
     if (local_res8[0] == false) {
       return;
     }
-    iVar7 = (param_1->cmd).serverTime;
-    pGVar6 = BG_GesturePriority_SetupRequest
-                       (&local_68,param_1->weaponMap,ppVar4,param_1->m_bgHandler,
-                        (ppVar4->demeanorState).gestureIndex,iVar7);
-    local_a0.weaponMap = pGVar6->weaponMap;
-    local_a0.ps = pGVar6->ps;
-    local_a0.pmHandler = pGVar6->pmHandler;
-    local_a0.gestureIndex = pGVar6->gestureIndex;
-    local_a0.gameTime = pGVar6->gameTime;
-    local_a0.startTime = pGVar6->startTime;
-    local_a0.slotBlendDuration = pGVar6->slotBlendDuration;
-    local_a0.targetEntNumber = pGVar6->targetEntNumber;
-    local_a0.ignoreGamePlayState = pGVar6->ignoreGamePlayState;
-    local_a0.checkStateAkimboHands = pGVar6->checkStateAkimboHands;
-    local_a0.stopAllGestures = pGVar6->stopAllGestures;
-    local_a0.slotBlend = pGVar6->slotBlend;
-    local_a0.cancelTransitions = pGVar6->cancelTransitions;
-    local_a0._49_7_ = *(undefined7 *)&pGVar6->field_0x31;
-    bVar5 = BG_GesturePriority_CanPlay(&local_a0);
-    if (!bVar5) {
-      (ppVar4->demeanorState).reEnterTime = 0;
-      PM_Demeanor_CalcSetEnterTime(ppVar4,false,iVar7);
+    iVar5 = (pm->cmd).serverTime;
+    pGVar4 = BG_GesturePriority_SetupRequest
+                       (&local_68,pm->weaponMap,ps,pm->m_bgHandler,(ps->demeanorState).gestureIndex,
+                        iVar5);
+    local_a0.weaponMap = pGVar4->weaponMap;
+    local_a0.ps = pGVar4->ps;
+    local_a0.pmHandler = pGVar4->pmHandler;
+    local_a0.gestureIndex = pGVar4->gestureIndex;
+    local_a0.gameTime = pGVar4->gameTime;
+    local_a0.startTime = pGVar4->startTime;
+    local_a0.slotBlendDuration = pGVar4->slotBlendDuration;
+    local_a0.targetEntNumber = pGVar4->targetEntNumber;
+    local_a0.ignoreGamePlayState = pGVar4->ignoreGamePlayState;
+    local_a0.checkStateAkimboHands = pGVar4->checkStateAkimboHands;
+    local_a0.stopAllGestures = pGVar4->stopAllGestures;
+    local_a0.slotBlend = pGVar4->slotBlend;
+    local_a0.cancelTransitions = pGVar4->cancelTransitions;
+    local_a0._49_7_ = *(undefined7 *)&pGVar4->field_0x31;
+    bVar3 = BG_GesturePriority_CanPlay(&local_a0);
+    if (!bVar3) {
+      (ps->demeanorState).reEnterTime = 0;
+      PM_Demeanor_CalcSetEnterTime(ps,false,iVar5);
     }
-    iVar7 = (param_1->cmd).serverTime;
-    if (iVar7 < (ppVar4->demeanorState).reEnterTime) {
+    iVar5 = (pm->cmd).serverTime;
+    if (iVar5 < (ps->demeanorState).reEnterTime) {
       return;
     }
-    bVar5 = false;
+    bVar3 = false;
   }
   else {
     if (1 < DVar1 - DEMEANOR_STATE_RELAXED) {
       return;
     }
-    uVar3 = (ppVar4->demeanorState).gestureSlot;
+    slot = (ps->demeanorState).gestureSlot;
     if (DVar2 == DEMEANOR_STATE_NORMAL) {
-      if (uVar3 < 2) {
-        BG_Gesture_StopBySlot
-                  (ppVar4,(ppVar4->demeanorState).gestureSlot,(param_1->cmd).serverTime,false,0,
-                   false);
+      if (slot < 2) {
+        BG_Gesture_StopBySlot(ps,(ps->demeanorState).gestureSlot,(pm->cmd).serverTime,false,0,false)
+        ;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -749,17 +745,16 @@ void __cdecl PM_Demeanor_ProcessState(pmove_t *param_1)
                          "ps->demeanorState.gestureSlot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)"
                         );
     }
-    bVar5 = BG_Gesture_IsPlayingBySlot(ppVar4,uVar3,(uint *)0x0);
-    if (!bVar5) {
+    bVar3 = BG_Gesture_IsPlayingBySlot(ps,slot,(uint *)0x0);
+    if (!bVar3) {
       return;
     }
-    iVar7 = (param_1->cmd).serverTime;
+    iVar5 = (pm->cmd).serverTime;
     local_res20[0] = false;
-    bVar5 = true;
+    bVar3 = true;
     local_a8[0] = true;
   }
-  PM_Demeanor_PlayGesture
-            (param_1->weaponMap,ppVar4,param_1->m_bgHandler,iVar7,local_a8[0],bVar5,local_res20[0]);
+  PM_Demeanor_PlayGesture(pm->weaponMap,ps,pm->m_bgHandler,iVar5,local_a8[0],bVar3,local_res20[0]);
   return;
 }
 
@@ -771,15 +766,15 @@ void __cdecl PM_Demeanor_ProcessState(pmove_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl PM_Demeanor_CanFire(playerState_s *param_1)
+bool __cdecl PM_Demeanor_CanFire(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (param_1->demeanorState).targetState != DEMEANOR_STATE_SAFE;
+  return (ps->demeanorState).targetState != DEMEANOR_STATE_SAFE;
 }
 
 
@@ -790,48 +785,48 @@ bool __cdecl PM_Demeanor_CanFire(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl PM_Demeanor_CanFire(playerState_s *param_1,PlayerHandIndex param_2,int param_3)
+bool __cdecl PM_Demeanor_CanFire(playerState_s *ps,PlayerHandIndex hand,int startFiring)
 
 {
   int *piVar1;
   DemeanorStateType DVar2;
   uint uVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_2) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x205,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  DVar2 = (param_1->demeanorState).targetState;
+  DVar2 = (ps->demeanorState).targetState;
   if (DVar2 == DEMEANOR_STATE_SAFE) {
     uVar3 = 0;
-    if ((param_1->demeanorState).currentState == DEMEANOR_STATE_SAFE) {
-      uVar3 = param_3;
+    if ((ps->demeanorState).currentState == DEMEANOR_STATE_SAFE) {
+      uVar3 = startFiring;
     }
-    if (param_2 == WEAPON_HAND_DEFAULT) {
-      (param_1->demeanorState).fireRequested = uVar3;
+    if (hand == WEAPON_HAND_DEFAULT) {
+      (ps->demeanorState).fireRequested = uVar3;
       return false;
     }
-    piVar1 = &(param_1->demeanorState).fireRequested;
+    piVar1 = &(ps->demeanorState).fireRequested;
     *piVar1 = *piVar1 | uVar3;
     return false;
   }
   if (DVar2 != DEMEANOR_STATE_RELAXED) {
-    (param_1->demeanorState).fireRequested = 0;
+    (ps->demeanorState).fireRequested = 0;
     return true;
   }
-  if (param_2 == WEAPON_HAND_DEFAULT) {
-    (param_1->demeanorState).fireRequested = param_3;
+  if (hand == WEAPON_HAND_DEFAULT) {
+    (ps->demeanorState).fireRequested = startFiring;
     return true;
   }
-  piVar1 = &(param_1->demeanorState).fireRequested;
-  *piVar1 = *piVar1 | param_3;
+  piVar1 = &(ps->demeanorState).fireRequested;
+  *piVar1 = *piVar1 | startFiring;
   return true;
 }
 
@@ -843,16 +838,16 @@ bool __cdecl PM_Demeanor_CanFire(playerState_s *param_1,PlayerHandIndex param_2,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Demeanor_ShouldPlayWeaponCheck(playerState_s *param_1)
+bool __cdecl BG_Demeanor_ShouldPlayWeaponCheck(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->demeanorState).currentState == DEMEANOR_STATE_SAFE) {
-    return (param_1->demeanorState).fireRequested != 0;
+  if ((ps->demeanorState).currentState == DEMEANOR_STATE_SAFE) {
+    return (ps->demeanorState).fireRequested != 0;
   }
   return false;
 }
@@ -865,16 +860,16 @@ bool __cdecl BG_Demeanor_ShouldPlayWeaponCheck(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Demeanor_IsFireRequested(playerState_s *param_1)
+bool __cdecl BG_Demeanor_IsFireRequested(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x238,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->demeanorState).targetState == DEMEANOR_STATE_RELAXED) {
-    return (param_1->demeanorState).fireRequested != 0;
+  if ((ps->demeanorState).targetState == DEMEANOR_STATE_RELAXED) {
+    return (ps->demeanorState).fireRequested != 0;
   }
   return false;
 }
@@ -887,20 +882,20 @@ bool __cdecl BG_Demeanor_IsFireRequested(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-uint __cdecl BG_Demeanor_GetCurrentSlot(playerState_s *param_1)
+uint __cdecl BG_Demeanor_GetCurrentSlot(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->demeanorState).currentState != DEMEANOR_STATE_NORMAL) {
-    bVar1 = BG_Gesture_IsPlayingByIndex(param_1,(param_1->demeanorState).gestureIndex,(uint *)0x0);
+  if ((ps->demeanorState).currentState != DEMEANOR_STATE_NORMAL) {
+    bVar1 = BG_Gesture_IsPlayingByIndex(ps,(ps->demeanorState).gestureIndex,(uint *)0x0);
     if (bVar1) {
-      return (param_1->demeanorState).gestureSlot;
+      return (ps->demeanorState).gestureSlot;
     }
   }
   return 2;
@@ -914,7 +909,7 @@ uint __cdecl BG_Demeanor_GetCurrentSlot(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Demeanor_IsStateAllowed(playerState_s *param_1,GestureWeaponState param_2)
+bool __cdecl BG_Demeanor_IsStateAllowed(playerState_s *ps,GestureWeaponState weaponState)
 
 {
   DemeanorStateType DVar1;
@@ -922,13 +917,13 @@ bool __cdecl BG_Demeanor_IsStateAllowed(playerState_s *param_1,GestureWeaponStat
   DemeanorStateWeapon *pDVar3;
   uint uVar4;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x256,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->demeanorState).targetState != DEMEANOR_STATE_NORMAL) {
-    if (1 < (param_1->demeanorState).gestureSlot) {
+  if ((ps->demeanorState).targetState != DEMEANOR_STATE_NORMAL) {
+    if (1 < (ps->demeanorState).gestureSlot) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x25a,
                          ASSERT_TYPE_ASSERT,
@@ -936,13 +931,13 @@ bool __cdecl BG_Demeanor_IsStateAllowed(playerState_s *param_1,GestureWeaponStat
                          "ps->demeanorState.gestureSlot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)"
                         );
     }
-    pGVar2 = BG_Gesture_GetCurrentAsset(param_1,(param_1->demeanorState).gestureSlot);
+    pGVar2 = BG_Gesture_GetCurrentAsset(ps,(ps->demeanorState).gestureSlot);
     if (pGVar2 != (Gesture *)0x0) {
-      DVar1 = BG_Demeanor_GetTargetState(param_1);
+      DVar1 = BG_Demeanor_GetTargetState(ps);
       uVar4 = 0;
       pDVar3 = s_disabledStates;
       do {
-        if ((DVar1 == pDVar3->demeanorState) && (param_2 == pDVar3->weaponState)) {
+        if ((DVar1 == pDVar3->demeanorState) && (weaponState == pDVar3->weaponState)) {
           return false;
         }
         uVar4 = uVar4 + 1;
@@ -961,17 +956,17 @@ bool __cdecl BG_Demeanor_IsStateAllowed(playerState_s *param_1,GestureWeaponStat
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl PM_Demeanor_CanADS(playerState_s *param_1)
+bool __cdecl PM_Demeanor_CanADS(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x277,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_Demeanor_IsStateAllowed(param_1,GESTURE_WEAPON_STATE_ADS);
+  bVar1 = BG_Demeanor_IsStateAllowed(ps,GESTURE_WEAPON_STATE_ADS);
   return bVar1;
 }
 
@@ -983,17 +978,17 @@ bool __cdecl PM_Demeanor_CanADS(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl PM_Demeanor_CanReload(playerState_s *param_1)
+bool __cdecl PM_Demeanor_CanReload(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_Demeanor_IsStateAllowed(param_1,GESTURE_WEAPON_STATE_RELOAD);
+  bVar1 = BG_Demeanor_IsStateAllowed(ps,GESTURE_WEAPON_STATE_RELOAD);
   return bVar1;
 }
 
@@ -1010,21 +1005,21 @@ bool __cdecl PM_Demeanor_CanReload(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_Demeanor_CanSprint(pmove_t *param_1)
+bool __cdecl PM_Demeanor_CanSprint(pmove_t *pm)
 
 {
   bool bVar1;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  bVar1 = BG_Demeanor_IsStateAllowed(param_1->ps,GESTURE_WEAPON_STATE_SPRINT);
+  bVar1 = BG_Demeanor_IsStateAllowed(pm->ps,GESTURE_WEAPON_STATE_SPRINT);
   if (!bVar1) {
     return false;
   }
-  bVar1 = PM_Gesture_ShouldStartSprint(param_1);
+  bVar1 = PM_Gesture_ShouldStartSprint(pm);
   return bVar1;
 }
 
@@ -1036,26 +1031,26 @@ bool __cdecl PM_Demeanor_CanSprint(pmove_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Demeanor_ShouldEnableBlendToLoop(playerState_s *param_1,uint param_2)
+bool __cdecl BG_Demeanor_ShouldEnableBlendToLoop(playerState_s *ps,uint index)
 
 {
   bool bVar1;
   DemeanorStateType DVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (0xff < param_2) {
+  if (0xff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x295,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( (1<<8) )",
                        "index doesn\'t index MAX_GESTURE_DEFS\n\t%i not in [0, %i)");
   }
-  bVar1 = BG_Gesture_IsBlendToDemeanorLoop(param_2);
+  bVar1 = BG_Gesture_IsBlendToDemeanorLoop(index);
   if (bVar1) {
-    DVar2 = BG_Demeanor_GetTargetState(param_1);
+    DVar2 = BG_Demeanor_GetTargetState(ps);
     if (DVar2 != DEMEANOR_STATE_NORMAL) {
       return true;
     }
@@ -1071,22 +1066,22 @@ bool __cdecl BG_Demeanor_ShouldEnableBlendToLoop(playerState_s *param_1,uint par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_Demeanor_IsPlaying(playerState_s *param_1)
+bool __cdecl BG_Demeanor_IsPlaying(playerState_s *ps)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_demeanor.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   uVar2 = 2;
-  if ((param_1->demeanorState).currentState != DEMEANOR_STATE_NORMAL) {
-    bVar1 = BG_Gesture_IsPlayingByIndex(param_1,(param_1->demeanorState).gestureIndex,(uint *)0x0);
+  if ((ps->demeanorState).currentState != DEMEANOR_STATE_NORMAL) {
+    bVar1 = BG_Gesture_IsPlayingByIndex(ps,(ps->demeanorState).gestureIndex,(uint *)0x0);
     if (bVar1) {
-      uVar2 = (param_1->demeanorState).gestureSlot;
+      uVar2 = (ps->demeanorState).gestureSlot;
     }
   }
   return uVar2 != 2;

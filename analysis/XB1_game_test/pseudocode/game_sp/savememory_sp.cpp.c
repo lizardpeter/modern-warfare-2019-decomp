@@ -16,16 +16,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1420A94B0  G_SaveMemorySP_GetSaveHandle  (game_sp/savememory_sp.cpp:65)
 
-SaveGame * __cdecl G_SaveMemorySP_GetSaveHandle(GSaveSPHandleType param_1)
+SaveGame * __cdecl G_SaveMemorySP_GetSaveHandle(GSaveSPHandleType type)
 
 {
   GSaveMemorySP *pGVar1;
   
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
-  if (param_1 == SAVE_GAME_HANDLE) {
+  if (type == SAVE_GAME_HANDLE) {
     return pGVar1->currentGameSave;
   }
-  if (param_1 != SAVE_LAST_COMMITTED) {
+  if (type != SAVE_LAST_COMMITTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"","Unsupported handle");
@@ -192,24 +192,24 @@ int __cdecl G_SaveMemorySP_GenerateSaveId(void)
 
 // 1420A9A80  G_SaveMemorySP_MoveToSegment  (game_sp/savememory_sp.cpp:180)
 
-void __cdecl G_SaveMemorySP_MoveToSegment(SaveGame *param_1,int param_2)
+void __cdecl G_SaveMemorySP_MoveToSegment(SaveGame *save,int index)
 
 {
-  MemFile_MoveToSegment(&param_1->memFile,param_2,StreamModeSource_SPMoveToSegment);
+  MemFile_MoveToSegment(&save->memFile,index,StreamModeSource_SPMoveToSegment);
   return;
 }
 
 
 // 1420A9570  G_SaveMemorySP_InitializeClientMemoryFile  (game_sp/savememory_sp.cpp:187)
 
-void __cdecl G_SaveMemorySP_InitializeClientMemoryFile(MemoryFile *param_1)
+void __cdecl G_SaveMemorySP_InitializeClientMemoryFile(MemoryFile *memoryFile)
 
 {
   GSaveMemorySP *pGVar1;
   
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
   MemFile_InitForWriteParallel
-            (param_1,0x200000,pGVar1->m_clientMemoryFileBuffer,true,
+            (memoryFile,0x200000,pGVar1->m_clientMemoryFileBuffer,true,
              pGVar1->m_clientMemoryFileSaveStrings,0x100000);
   return;
 }
@@ -241,27 +241,27 @@ bool __cdecl G_SaveMemorySP_GetClientMemoryFileValid(void)
 
 // 1420AA130  G_SaveMemorySP_SetClientMemoryFileValid  (game_sp/savememory_sp.cpp:219)
 
-void __cdecl G_SaveMemorySP_SetClientMemoryFileValid(bool param_1)
+void __cdecl G_SaveMemorySP_SetClientMemoryFileValid(bool valid)
 
 {
   GSaveMemorySP *pGVar1;
   
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
-  pGVar1->m_clientMemoryFileValid = param_1;
+  pGVar1->m_clientMemoryFileValid = valid;
   return;
 }
 
 
 // 1420A9680  G_SaveMemorySP_InitializeSecondarySaveThreadMemoryFile  (game_sp/savememory_sp.cpp:228)
 
-void __cdecl G_SaveMemorySP_InitializeSecondarySaveThreadMemoryFile(MemoryFile *param_1)
+void __cdecl G_SaveMemorySP_InitializeSecondarySaveThreadMemoryFile(MemoryFile *memoryFile)
 
 {
   GSaveMemorySP *pGVar1;
   
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
   MemFile_InitForWriteParallel
-            (param_1,0x1c0000,pGVar1->m_secondarySaveThreadMemoryFileBuffer,true,
+            (memoryFile,0x1c0000,pGVar1->m_secondarySaveThreadMemoryFileBuffer,true,
              pGVar1->m_secondarySaveThreadMemoryFileSaveStrings,0x100000);
   return;
 }
@@ -293,34 +293,34 @@ bool __cdecl G_SaveMemorySP_IsSecondarySaveThreadInProgress(void)
 
 // 1420AA150  G_SaveMemorySP_SetSecondarySaveInProgress  (game_sp/savememory_sp.cpp:260)
 
-void __cdecl G_SaveMemorySP_SetSecondarySaveInProgress(bool param_1)
+void __cdecl G_SaveMemorySP_SetSecondarySaveInProgress(bool inProgress)
 
 {
   GSaveMemorySP *pGVar1;
   
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
-  pGVar1->m_secondarySaveInProgress = param_1;
+  pGVar1->m_secondarySaveInProgress = inProgress;
   return;
 }
 
 
 // 1420A95C0  G_SaveMemorySP_InitializeGameSave  (game_sp/savememory_sp.cpp:268)
 
-void __cdecl G_SaveMemorySP_InitializeGameSave(SaveGame *param_1)
+void __cdecl G_SaveMemorySP_InitializeGameSave(SaveGame *save)
 
 {
   GSaveMemorySP *pGVar1;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
   MemCard_Reset();
   MemFile_InitForWriting
-            (&param_1->memFile,0x600000,(param_1->memFile).buffer,true,false,
+            (&save->memFile,0x600000,(save->memFile).buffer,true,false,
              StreamModeSource_SPInitializeGameSave);
-  param_1->saveState = SAVING;
+  save->saveState = SAVING;
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
   pGVar1->recentLoadTime = -3000;
   return;
@@ -329,20 +329,20 @@ void __cdecl G_SaveMemorySP_InitializeGameSave(SaveGame *param_1)
 
 // 1420A9130  G_SaveMemorySP_FinalizeSave  (game_sp/savememory_sp.cpp:291)
 
-void __cdecl G_SaveMemorySP_FinalizeSave(SaveGame *param_1)
+void __cdecl G_SaveMemorySP_FinalizeSave(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->saveState != SAVING) {
+  if (save->saveState != SAVING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"(save->saveState == SAVING)","%s");
   }
-  param_1->saveState = AWAITING_COMMIT;
+  save->saveState = AWAITING_COMMIT;
   return;
 }
 
@@ -376,22 +376,22 @@ void __cdecl G_SaveMemorySP_FinalizeSave(SaveGame *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveMemorySP_FinalizeLoad(SaveGame *param_1)
+void __cdecl G_SaveMemorySP_FinalizeLoad(SaveGame *save)
 
 {
   GSaveMemorySP *pGVar1;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->saveState != LOADING) {
+  if (save->saveState != LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(save->saveState == LOADING)","%s");
   }
-  param_1->saveState = COMMITTED;
+  save->saveState = COMMITTED;
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
   pGVar1->recentLoadTime = level.time;
   return;
@@ -400,21 +400,21 @@ void __cdecl G_SaveMemorySP_FinalizeLoad(SaveGame *param_1)
 
 // 1420A91F0  G_SaveMemorySP_FinalizeSaveCommit  (game_sp/savememory_sp.cpp:312)
 
-void __cdecl G_SaveMemorySP_FinalizeSaveCommit(SaveGame *param_1)
+void __cdecl G_SaveMemorySP_FinalizeSaveCommit(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (1 < param_1->saveState - AWAITING_COMMIT) {
+  if (1 < save->saveState - AWAITING_COMMIT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,
                        "(save->saveState == AWAITING_COMMIT || save->saveState == COMMITTED)","%s");
   }
-  param_1->saveState = COMMITTED;
+  save->saveState = COMMITTED;
   return;
 }
 
@@ -424,16 +424,16 @@ void __cdecl G_SaveMemorySP_FinalizeSaveCommit(SaveGame *param_1)
 // global ms_gSaveMemory 14a6bb8d0 HighGlobal GSaveMemory * (8)
 // ptradd PTRADD 14a6bb8d0 3 8
 
-void __cdecl G_SaveMemorySP_RollbackSave(SaveGame *param_1)
+void __cdecl G_SaveMemorySP_RollbackSave(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->saveState == AWAITING_COMMIT) {
-    if ((param_1->memFile).buffer == (uchar *)0x0) {
+  if (save->saveState == AWAITING_COMMIT) {
+    if ((save->memFile).buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x146,
                          ASSERT_TYPE_ASSERT,"(save->memFile.buffer)","%s");
@@ -448,13 +448,13 @@ void __cdecl G_SaveMemorySP_RollbackSave(SaveGame *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savememory.h",199,
                          ASSERT_TYPE_ASSERT,"( ms_gSaveMemory )","%s");
     }
-    if ((GSaveMemory)param_1 != GSaveMemory::ms_gSaveMemory[3]) {
+    if ((GSaveMemory)save != GSaveMemory::ms_gSaveMemory[3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x147,
                          ASSERT_TYPE_ASSERT,
                          "(save == GSaveMemorySP::GetSaveMemorySP()->currentGameSave)","%s");
     }
-    param_1->saveState = MEMCLEAR;
+    save->saveState = MEMCLEAR;
   }
   return;
 }
@@ -462,38 +462,38 @@ void __cdecl G_SaveMemorySP_RollbackSave(SaveGame *param_1)
 
 // 1420A9A00  G_SaveMemorySP_IsSuccessful  (game_sp/savememory_sp.cpp:334)
 
-bool __cdecl G_SaveMemorySP_IsSuccessful(SaveGame *param_1)
+bool __cdecl G_SaveMemorySP_IsSuccessful(SaveGame *save)
 
 {
-  return (param_1->memFile).memoryOverflow == false;
+  return (save->memFile).memoryOverflow == false;
 }
 
 
 // 1420A9940  G_SaveMemorySP_IsLoading  (game_sp/savememory_sp.cpp:340)
 
-bool __cdecl G_SaveMemorySP_IsLoading(SaveGame *param_1)
+bool __cdecl G_SaveMemorySP_IsLoading(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  return param_1->saveState == LOADING;
+  return save->saveState == LOADING;
 }
 
 
 // 1420A9A10  G_SaveMemorySP_IsWaitingForCommit  (game_sp/savememory_sp.cpp:347)
 
-bool __cdecl G_SaveMemorySP_IsWaitingForCommit(SaveGame *param_1)
+bool __cdecl G_SaveMemorySP_IsWaitingForCommit(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  return param_1->saveState == AWAITING_COMMIT;
+  return save->saveState == AWAITING_COMMIT;
 }
 
 
@@ -530,8 +530,9 @@ bool __cdecl G_SaveMemorySP_IsWaitingForCommit(SaveGame *param_1)
 
 void __cdecl
 G_SaveMemorySP_CreateHeaderInternal
-          (char *param_1,char *param_2,char *param_3,int param_4,bool param_5,bool param_6,
-          SaveType param_7,int param_8,SaveHeader *param_9,MemoryFile *param_10)
+          (char *cleanUserName,char *description,char *screenshot,int checksum,bool demoPlayback,
+          bool suppressPlayerNotify,SaveType saveType,int saveId,SaveHeader *header,
+          MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -540,18 +541,19 @@ G_SaveMemorySP_CreateHeaderInternal
   bool *pbVar4;
   ulonglong uVar5;
   
-  if (param_9 == (SaveHeader *)0x0) {
+  if (header == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"( header )","%s");
   }
-  if (param_10 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   G_SaveMemory_CreateHeaderCommon
-            (param_1,param_2,param_3,param_4,param_5,param_7,param_8,param_9,param_10);
+            (cleanUserName,description,screenshot,checksum,demoPlayback,saveType,saveId,header,
+             memFile);
   uVar3 = 0;
   pbVar4 = level.transientLoaded;
   uVar5 = 0;
@@ -579,8 +581,8 @@ G_SaveMemorySP_CreateHeaderInternal
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(param_9->filename + (uVar5 >> 5) * 4 + 0x4c) =
-           *(uint *)(param_9->filename + (uVar5 >> 5) * 4 + 0x4c) &
+      *(uint *)(header->filename + (uVar5 >> 5) * 4 + 0x4c) =
+           *(uint *)(header->filename + (uVar5 >> 5) * 4 + 0x4c) &
            ~(0x80000000U >> ((byte)uVar3 & 0x1f));
     }
     else {
@@ -590,8 +592,8 @@ G_SaveMemorySP_CreateHeaderInternal
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(param_9->filename + (uVar5 >> 5) * 4 + 0x4c) =
-           *(uint *)(param_9->filename + (uVar5 >> 5) * 4 + 0x4c) |
+      *(uint *)(header->filename + (uVar5 >> 5) * 4 + 0x4c) =
+           *(uint *)(header->filename + (uVar5 >> 5) * 4 + 0x4c) |
            0x80000000U >> ((byte)uVar3 & 0x1f);
     }
     uVar3 = uVar3 + 1;
@@ -603,13 +605,13 @@ G_SaveMemorySP_CreateHeaderInternal
       (iVar2 = (g_entities->client->sess).maxHealth, iVar2 != 0)) &&
      (iVar2 = (int)((float)(g_entities->health * 100) / (float)iVar2), 0 < iVar2)) {
     if (100 < iVar2) {
-      (param_9->field15_0x290).sp.health = 100;
+      (header->field15_0x290).sp.health = 100;
       return;
     }
-    (param_9->field15_0x290).sp.health = iVar2;
+    (header->field15_0x290).sp.health = iVar2;
     return;
   }
-  (param_9->field15_0x290).sp.health = 1;
+  (header->field15_0x290).sp.health = 1;
   return;
 }
 
@@ -618,82 +620,82 @@ G_SaveMemorySP_CreateHeaderInternal
 
 void __cdecl
 G_SaveMemorySP_CreateHeader
-          (char *param_1,char *param_2,char *param_3,int param_4,bool param_5,bool param_6,
-          SaveType param_7,int param_8,SaveGame *param_9)
+          (char *cleanUserName,char *description,char *screenshot,int checksum,bool demoPlayback,
+          bool suppressPlayerNotify,SaveType saveType,int saveId,SaveGame *save)
 
 {
-  if (param_9 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_9->saveState != SAVING) {
+  if (save->saveState != SAVING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x189,
                        ASSERT_TYPE_ASSERT,"( save->saveState == SAVING )","%s");
   }
-  param_9->suppressPlayerNotify = param_6;
+  save->suppressPlayerNotify = suppressPlayerNotify;
   G_SaveMemorySP_CreateHeaderInternal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,&param_9->header,
-             &param_9->memFile);
+            (cleanUserName,description,screenshot,checksum,demoPlayback,suppressPlayerNotify,
+             saveType,saveId,&save->header,&save->memFile);
   return;
 }
 
 
 // 1420A9410  G_SaveMemorySP_GetHeader  (game_sp/savememory_sp.cpp:401)
 
-SaveHeader * __cdecl G_SaveMemorySP_GetHeader(SaveGame *param_1)
+SaveHeader * __cdecl G_SaveMemorySP_GetHeader(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x192,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  return &param_1->header;
+  return &save->header;
 }
 
 
 // 1420A9B50  G_SaveMemorySP_ReadLoadFromDevice  (game_sp/savememory_sp.cpp:408)
 
 MemCardFileHandle __cdecl
-G_SaveMemorySP_ReadLoadFromDevice(char *param_1,int param_2,SaveGame **param_3)
+G_SaveMemorySP_ReadLoadFromDevice(char *filename,int checksum,SaveGame **save)
 
 {
-  SaveGame *pSVar1;
+  SaveGame *header;
   GSaveMemorySP *this;
-  MemCardFileHandle MVar2;
+  MemCardFileHandle MVar1;
   
-  if (param_3 == (SaveGame **)0x0) {
+  if (save == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
   this = GSaveMemorySP::GetSaveMemorySP();
   GSaveMemorySP::ResetGameBuffers(this);
-  pSVar1 = this->committedGameSave;
-  *param_3 = pSVar1;
-  MVar2 = G_SaveMemory_ReadLoadFromDeviceCommon
-                    (param_1,param_2,(pSVar1->memFile).buffer,&pSVar1->header,0x600000);
-  return (MemCardFileHandle)MVar2.handle;
+  header = this->committedGameSave;
+  *save = header;
+  MVar1 = G_SaveMemory_ReadLoadFromDeviceCommon
+                    (filename,checksum,(header->memFile).buffer,&header->header,0x600000);
+  return (MemCardFileHandle)MVar1.handle;
 }
 
 
 // 1420A9AA0  G_SaveMemorySP_ReadHeader  (game_sp/savememory_sp.cpp:422)
 
-bool __cdecl G_SaveMemorySP_ReadHeader(char *param_1,SaveHeader *param_2)
+bool __cdecl G_SaveMemorySP_ReadHeader(char *filename,SaveHeader *header)
 
 {
   bool bVar1;
   
-  if (param_2 == (SaveHeader *)0x0) {
+  if (header == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"( header )","%s");
   }
-  bVar1 = SaveDevice_ReadSaveHeader(param_1,param_2);
+  bVar1 = SaveDevice_ReadSaveHeader(filename,header);
   if (bVar1) {
-    bVar1 = G_SaveMemory_ValidateHeaderCommon(param_2);
+    bVar1 = G_SaveMemory_ValidateHeaderCommon(header);
     if (bVar1) {
       return true;
     }
@@ -743,10 +745,10 @@ bool __cdecl G_SaveMemorySP_IsRecentlyLoaded(void)
 
 // 1420AA760  PrintNotAvailableReason  (game_sp/savememory_sp.cpp:444)
 
-void __cdecl PrintNotAvailableReason(char *param_1)
+void __cdecl PrintNotAvailableReason(char *reason)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (reason == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(reason)","%s");
@@ -758,7 +760,7 @@ void __cdecl PrintNotAvailableReason(char *param_1)
 
 // 1420A96F0  G_SaveMemorySP_IsCommittedSaveAvailable  (game_sp/savememory_sp.cpp:455)
 
-bool __cdecl G_SaveMemorySP_IsCommittedSaveAvailable(char *param_1,int param_2)
+bool __cdecl G_SaveMemorySP_IsCommittedSaveAvailable(char *filename,int checksum)
 
 {
   SaveType SVar1;
@@ -793,7 +795,7 @@ bool __cdecl G_SaveMemorySP_IsCommittedSaveAvailable(char *param_1,int param_2)
     PrintNotAvailableReason(pcVar6);
     return false;
   }
-  if (param_2 != (pSVar2->header).gameCheckSum) {
+  if (checksum != (pSVar2->header).gameCheckSum) {
     pcVar6 = va("committed game checksum %i doesn\'t match needed checksum %i.");
     PrintNotAvailableReason(pcVar6);
     return false;
@@ -804,7 +806,7 @@ bool __cdecl G_SaveMemorySP_IsCommittedSaveAvailable(char *param_1,int param_2)
     do {
       _MaxCount = _MaxCount + 1;
     } while (pcVar6[_MaxCount] != '\0');
-    iVar4 = strncmp(param_1,pcVar6,_MaxCount);
+    iVar4 = strncmp(filename,pcVar6,_MaxCount);
     if (iVar4 == 0) {
       return true;
     }
@@ -833,7 +835,7 @@ bool __cdecl G_SaveMemorySP_IsCurrentCommittedSaveValid(void)
 // 1420A87E0  G_SaveMemorySP_CommitSaveInteral  (game_sp/savememory_sp.cpp:516)
 // global SAVE_GAME_SCREEN_SHOT_NAME 1486c0260 HighGlobal char * (8)
 
-bool __cdecl G_SaveMemorySP_CommitSaveInteral(SaveGame *param_1)
+bool __cdecl G_SaveMemorySP_CommitSaveInteral(SaveGame *save)
 
 {
   char *pcVar1;
@@ -845,23 +847,23 @@ bool __cdecl G_SaveMemorySP_CommitSaveInteral(SaveGame *param_1)
   char *pcVar7;
   longlong lVar8;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->saveState != AWAITING_COMMIT) {
+  if (save->saveState != AWAITING_COMMIT) {
     Com_Printf(10,"Attempting to commit an invalid save buffer\n");
     return false;
   }
   pGVar5 = GSaveMemorySP::GetSaveMemorySP();
   CL_StreamViewsSP_CopyAutoView(SAVED_TEMP,SAVED,0);
-  if ((param_1->memFile).buffer == (uchar *)0x0) {
+  if ((save->memFile).buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x216,
                        ASSERT_TYPE_ASSERT,"(save->memFile.buffer)","%s");
   }
-  if (param_1 != pGVar5->currentGameSave) {
+  if (save != pGVar5->currentGameSave) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"(save == saveMemory->currentGameSave)","%s");
@@ -905,7 +907,7 @@ bool __cdecl G_SaveMemorySP_CommitSaveInteral(SaveGame *param_1)
   } while (*pcVar1 != '\0');
   Com_ScreenShotSaveGame_Commit();
 LAB_1420a8a43:
-  pcVar7 = (param_1->header).filename;
+  pcVar7 = (save->header).filename;
   if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x22b,
@@ -920,7 +922,7 @@ LAB_1420a8a43:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl G_SaveMemorySP_CommitSave(SaveGame *param_1)
+bool __cdecl G_SaveMemorySP_CommitSave(SaveGame *save)
 
 {
   bool bVar1;
@@ -936,7 +938,7 @@ bool __cdecl G_SaveMemorySP_CommitSave(SaveGame *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x262,
                          ASSERT_TYPE_ASSERT,"(!saveMemorySp->commitPending)","%s");
     }
-    bVar1 = G_SaveMemorySP_CommitSaveInteral(param_1);
+    bVar1 = G_SaveMemorySP_CommitSaveInteral(save);
     if (!bVar1) goto LAB_1420a8795;
     pGVar2->writeActive = true;
     Sys_SetGameSaveEvent();
@@ -991,7 +993,7 @@ void __cdecl G_SaveMemorySP_ClearPendingCommit(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl G_SaveMemorySP_WaitForWritesToComplete(int param_1)
+bool __cdecl G_SaveMemorySP_WaitForWritesToComplete(int isBlocking)
 
 {
   char cVar1;
@@ -1002,7 +1004,7 @@ bool __cdecl G_SaveMemorySP_WaitForWritesToComplete(int param_1)
   DWORD DVar6;
   GSaveMemorySP *pGVar7;
   
-  if ((param_1 != 0) && (DVar6 = GetCurrentProcessorNumber(), DVar6 == 5)) {
+  if ((isBlocking != 0) && (DVar6 = GetCurrentProcessorNumber(), DVar6 == 5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x29a,
                        ASSERT_TYPE_ASSERT,
@@ -1017,7 +1019,7 @@ bool __cdecl G_SaveMemorySP_WaitForWritesToComplete(int param_1)
     cVar3 = pGVar7->commitPending;
     Sys_LeaveCriticalSection(CRITSECT_ASYNC_GAME_SAVE);
     while (cVar2 != '\0') {
-      if (param_1 == 0) {
+      if (isBlocking == 0) {
         Sys_Sleep(1);
       }
       Sys_EnterCriticalSection(CRITSECT_ASYNC_GAME_SAVE);
@@ -1067,7 +1069,7 @@ void __cdecl G_SaveMemorySP_WriteLastCommittedSave(void)
 {
   bool bVar1;
   GSaveMemorySP *pGVar2;
-  SaveGame *pSVar3;
+  SaveGame *save;
   
   bVar1 = Com_IsAnyLocalServerRunning();
   if (!bVar1) {
@@ -1076,12 +1078,12 @@ void __cdecl G_SaveMemorySP_WriteLastCommittedSave(void)
                        ASSERT_TYPE_ASSERT,"(Com_IsAnyLocalServerRunning())","%s");
   }
   pGVar2 = GSaveMemorySP::GetSaveMemorySP();
-  pSVar3 = pGVar2->committedGameSave;
+  save = pGVar2->committedGameSave;
   if ((pGVar2->committedGameSave->header).saveType != SAVE_TYPE_AUTOSAVE) {
-    pSVar3 = (SaveGame *)0x0;
+    save = (SaveGame *)0x0;
   }
-  if (pSVar3 != (SaveGame *)0x0) {
-    SaveMemory_WriteSaveToDeviceInternal(pSVar3);
+  if (save != (SaveGame *)0x0) {
+    SaveMemory_WriteSaveToDeviceInternal(save);
     return;
   }
   return;
@@ -1107,27 +1109,27 @@ SaveGame * __cdecl G_SaveMemorySP_GetLastCommittedSave(void)
 
 // 1420AA3B0  G_SaveMemorySP_WriteSaveToDevice  (game_sp/savememory_sp.cpp:761)
 
-int __cdecl G_SaveMemorySP_WriteSaveToDevice(SaveGame *param_1)
+int __cdecl G_SaveMemorySP_WriteSaveToDevice(SaveGame *save)
 
 {
   bool bVar1;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  bVar1 = SV_SaveSP_ShouldPreventSavingToDisk((param_1->header).filename);
+  bVar1 = SV_SaveSP_ShouldPreventSavingToDisk((save->header).filename);
   if (!bVar1) {
-    if (param_1 == (SaveGame *)0x0) {
+    if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"(save)","%s");
     }
-    if (param_1->saveState - AWAITING_COMMIT < 2) {
+    if (save->saveState - AWAITING_COMMIT < 2) {
       bVar1 = G_SaveMemorySP_WaitForWritesToComplete(0);
       ProfLoad_Begin("SaveMemory_FinalizeSaveCommit");
-      G_SaveMemorySP_FinalizeSaveCommit(param_1);
+      G_SaveMemorySP_FinalizeSaveCommit(save);
       ProfLoad_End();
       if (!bVar1) {
         Com_PrintError(10,"Game save Error\n");
@@ -1144,7 +1146,7 @@ int __cdecl G_SaveMemorySP_WriteSaveToDevice(SaveGame *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl G_SaveMemorySP_ForceCommitSave(SaveGame *param_1)
+bool __cdecl G_SaveMemorySP_ForceCommitSave(SaveGame *save)
 
 {
   bool bVar1;
@@ -1162,7 +1164,7 @@ bool __cdecl G_SaveMemorySP_ForceCommitSave(SaveGame *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x262,
                          ASSERT_TYPE_ASSERT,"(!saveMemorySp->commitPending)","%s");
     }
-    bVar1 = G_SaveMemorySP_CommitSaveInteral(param_1);
+    bVar1 = G_SaveMemorySP_CommitSaveInteral(save);
     if (!bVar1) goto LAB_1420a935e;
     pGVar2->writeActive = true;
     Sys_SetGameSaveEvent();
@@ -1204,21 +1206,21 @@ void __cdecl G_SaveMemorySP_ClearForcedCommitFlag(void)
 
 // 1420AA510  GetBufferName  (game_sp/savememory_sp.cpp:861)
 
-char * __cdecl GetBufferName(uchar *param_1)
+char * __cdecl GetBufferName(uchar *buffer)
 
 {
   GSaveMemorySP *pGVar1;
   char *pcVar2;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
     return "NULL";
   }
   pGVar1 = GSaveMemorySP::GetSaveMemorySP();
-  if ((SaveMemorySPBuffer *)param_1 == &pGVar1->buffer0) {
+  if ((SaveMemorySPBuffer *)buffer == &pGVar1->buffer0) {
     return "buffer0";
   }
   pcVar2 = "buffer1";
-  if ((SaveMemorySPBuffer *)param_1 != &pGVar1->buffer1) {
+  if ((SaveMemorySPBuffer *)buffer != &pGVar1->buffer1) {
     pcVar2 = "^1<other>";
   }
   return pcVar2;
@@ -1227,7 +1229,7 @@ char * __cdecl GetBufferName(uchar *param_1)
 
 // 1420AA8E0  SaveMemory_WriteInfoToBuffer  (game_sp/savememory_sp.cpp:877)
 
-int __cdecl SaveMemory_WriteInfoToBuffer(char *param_1,int param_2)
+int __cdecl SaveMemory_WriteInfoToBuffer(char *buffer,int bufferSize)
 
 {
   SaveGame *pSVar1;
@@ -1235,77 +1237,79 @@ int __cdecl SaveMemory_WriteInfoToBuffer(char *param_1,int param_2)
   int iVar3;
   GSaveMemorySP *pGVar4;
   
-  iVar2 = Com_sprintf(param_1,(longlong)param_2,"^7\n");
+  iVar2 = Com_sprintf(buffer,(longlong)bufferSize,"^7\n");
   pGVar4 = GSaveMemorySP::GetSaveMemorySP();
   pSVar1 = pGVar4->committedGameSave;
   if (pSVar1 == (SaveGame *)0x0) {
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"committedGameSave: NONE\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"committedGameSave: NONE\n");
 LAB_1420aab01:
     iVar2 = iVar2 + iVar3;
   }
   else {
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7== Committed Save ==\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7== Committed Save ==\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  State: ^2%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  State: ^2%s\n");
     iVar2 = iVar2 + iVar3;
     GetBufferName((pSVar1->memFile).buffer);
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Buffer: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Buffer: ^5%s\n");
     iVar2 = iVar2 + iVar3;
     if (pSVar1->saveState != MEMCLEAR) {
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Type: ^5%s\n");
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Type: ^5%s\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Description: ^5%s\n");
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Description: ^5%s\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Filename: ^5%s\n");
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Filename: ^5%s\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  ID: ^5%i\n");
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  ID: ^5%i\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  DemoPlayback: ^5%s\n");
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  DemoPlayback: ^5%s\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Suppress notify: ^5%s\n")
-      ;
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),
+                          "^7  Suppress notify: ^5%s\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Forced: ^5%s\n");
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Forced: ^5%s\n");
       iVar2 = iVar2 + iVar3;
-      iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  header.bodySize: ^2%i\n")
-      ;
+      iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),
+                          "^7  header.bodySize: ^2%i\n");
       goto LAB_1420aab01;
     }
   }
-  iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7\n");
+  iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7\n");
   pSVar1 = pGVar4->currentGameSave;
   iVar2 = iVar2 + iVar3;
   if (pSVar1 == (SaveGame *)0x0) {
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"currentGameSave: NONE\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"currentGameSave: NONE\n");
   }
   else {
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7== Current Save ==\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7== Current Save ==\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  State: ^2%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  State: ^2%s\n");
     iVar2 = iVar2 + iVar3;
     GetBufferName((pSVar1->memFile).buffer);
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Buffer: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Buffer: ^5%s\n");
     iVar2 = iVar2 + iVar3;
     if ((pSVar1->saveState == MEMCLEAR) || (pSVar1->saveState == COMMITTED)) goto LAB_1420aaccc;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Type: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Type: ^5%s\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Description: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Description: ^5%s\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Filename: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Filename: ^5%s\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  ID: ^5%i\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  ID: ^5%i\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  DemoPlayback: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  DemoPlayback: ^5%s\n");
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  Suppress notify: ^5%s\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  Suppress notify: ^5%s\n")
+    ;
     iVar2 = iVar2 + iVar3;
-    iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7  header.bodySize: ^2%i\n");
+    iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7  header.bodySize: ^2%i\n")
+    ;
   }
   iVar2 = iVar2 + iVar3;
 LAB_1420aaccc:
-  iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"^7\nrecentLoadTime: ^5%i\n");
+  iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"^7\nrecentLoadTime: ^5%i\n");
   iVar2 = iVar2 + iVar3;
-  iVar3 = Com_sprintf(param_1 + iVar2,(longlong)(param_2 - iVar2),"\n");
+  iVar3 = Com_sprintf(buffer + iVar2,(longlong)(bufferSize - iVar2),"\n");
   return iVar3 + iVar2;
 }
 
@@ -1317,18 +1321,18 @@ LAB_1420aaccc:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_SaveMemorySP_SaveGame_Thread(uint param_1)
+void __cdecl G_SaveMemorySP_SaveGame_Thread(uint threadContext)
 
 {
   SaveType SVar1;
   char cVar2;
-  SaveGame *pSVar3;
-  GSaveMemory *pGVar4;
-  int iVar5;
-  GSaveMemorySP *pGVar6;
-  bool bVar7;
+  SaveGame *save;
+  GSaveMemory *pGVar3;
+  int iVar4;
+  GSaveMemorySP *pGVar5;
+  bool bVar6;
   
-  if (param_1 != 0xe) {
+  if (threadContext != 0xe) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x3b4,
                        ASSERT_TYPE_ASSERT,"( threadContext ) == ( THREAD_CONTEXT_SAVE_GAME )",
@@ -1336,7 +1340,7 @@ void __cdecl G_SaveMemorySP_SaveGame_Thread(uint param_1)
   }
   while( true ) {
     Sys_WaitGameSaveEvent();
-    pGVar4 = GSaveMemory::ms_gSaveMemory;
+    pGVar3 = GSaveMemory::ms_gSaveMemory;
     if (GSaveMemory::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_savememory_sp.h",0x83,
@@ -1349,47 +1353,47 @@ void __cdecl G_SaveMemorySP_SaveGame_Thread(uint param_1)
                          ASSERT_TYPE_ASSERT,"(saveMemorySp->writeActive)","%s");
     }
     do {
-      pGVar6 = GSaveMemorySP::GetSaveMemorySP();
-      pSVar3 = pGVar6->committedGameSave;
-      if (pSVar3 == (SaveGame *)0x0) {
+      pGVar5 = GSaveMemorySP::GetSaveMemorySP();
+      save = pGVar5->committedGameSave;
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",0x3c3,
                            ASSERT_TYPE_ASSERT,"(nullptr != committedSave)","%s");
       }
-      SVar1 = (pSVar3->header).saveType;
+      SVar1 = (save->header).saveType;
       if (SVar1 == SAVE_TYPE_CONSOLE) {
         MemCard_PushUseDevDrive(true);
       }
-      iVar5 = SaveMemory_WriteSaveToDeviceInternal(pSVar3);
-      bVar7 = iVar5 != 0;
+      iVar4 = SaveMemory_WriteSaveToDeviceInternal(save);
+      bVar6 = iVar4 != 0;
       if (SVar1 == SAVE_TYPE_CONSOLE) {
         MemCard_PopUseDevDrive();
       }
-      G_SaveMemorySP_FinalizeSaveCommit(pSVar3);
+      G_SaveMemorySP_FinalizeSaveCommit(save);
       PLM_SetUseDefaultGameSave(true);
-      PLM_SetValidGameSave(!bVar7);
-      if (!bVar7) {
+      PLM_SetValidGameSave(!bVar6);
+      if (!bVar6) {
         CL_MainSP_SetCurrentMapHasSaveGame(true);
       }
       Sys_EnterCriticalSection(CRITSECT_ASYNC_GAME_SAVE);
-      cVar2 = *(char *)(pGVar4 + 0x244130);
-      pGVar4[0x244130].field_0x2 = bVar7;
-      pGVar4[0x244130].field_0x1 = 0;
+      cVar2 = *(char *)(pGVar3 + 0x244130);
+      pGVar3[0x244130].field_0x2 = bVar6;
+      pGVar3[0x244130].field_0x1 = 0;
       if (cVar2 != '\0') {
-        *(undefined1 *)(pGVar4 + 0x244130) = 0;
-        pGVar6 = GSaveMemorySP::GetSaveMemorySP();
-        if (pGVar6->currentGameSave == (SaveGame *)0x0) {
+        *(undefined1 *)(pGVar3 + 0x244130) = 0;
+        pGVar5 = GSaveMemorySP::GetSaveMemorySP();
+        if (pGVar5->currentGameSave == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\savememory_sp.cpp",
                              0x3f5,ASSERT_TYPE_ASSERT,"(nullptr != currentGameSave)","%s");
         }
-        bVar7 = G_SaveMemorySP_CommitSaveInteral(pGVar6->currentGameSave);
-        if (bVar7) {
-          pGVar4[0x244130].field_0x1 = 1;
+        bVar6 = G_SaveMemorySP_CommitSaveInteral(pGVar5->currentGameSave);
+        if (bVar6) {
+          pGVar3[0x244130].field_0x1 = 1;
         }
       }
       Sys_LeaveCriticalSection(CRITSECT_ASYNC_GAME_SAVE);
-    } while (pGVar4[0x244130].field_0x1 != '\0');
+    } while (pGVar3[0x244130].field_0x1 != '\0');
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savememory.h",199,

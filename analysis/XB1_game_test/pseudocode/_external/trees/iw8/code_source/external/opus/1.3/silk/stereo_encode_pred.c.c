@@ -2,17 +2,17 @@
 
 // 143516E80  silk_stereo_encode_pred  (<external>/trees/iw8/code_source/external/opus/1.3/silk/stereo_encode_pred.c:39)
 
-void __cdecl silk_stereo_encode_pred(ec_ctx *param_1,char (*param_2) [3])
+void __cdecl silk_stereo_encode_pred(ec_ctx *psRangeEnc,char (*ix) [3])
 
 {
   longlong lVar1;
   
-  ec_enc_icdf(param_1,(*param_2)[2] * 5 + (int)param_2[1][2],silk_stereo_pred_joint_iCDF,8);
+  ec_enc_icdf(psRangeEnc,(*ix)[2] * 5 + (int)ix[1][2],silk_stereo_pred_joint_iCDF,8);
   lVar1 = 2;
   do {
-    ec_enc_icdf(param_1,(int)(*param_2)[0],silk_uniform3_iCDF,8);
-    ec_enc_icdf(param_1,(int)(*param_2)[1],silk_uniform5_iCDF,8);
-    param_2 = param_2 + 1;
+    ec_enc_icdf(psRangeEnc,(int)(*ix)[0],silk_uniform3_iCDF,8);
+    ec_enc_icdf(psRangeEnc,(int)(*ix)[1],silk_uniform5_iCDF,8);
+    ix = ix + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   return;
@@ -21,10 +21,10 @@ void __cdecl silk_stereo_encode_pred(ec_ctx *param_1,char (*param_2) [3])
 
 // 143516E60  silk_stereo_encode_mid_only  (<external>/trees/iw8/code_source/external/opus/1.3/silk/stereo_encode_pred.c:59)
 
-void __cdecl silk_stereo_encode_mid_only(ec_ctx *param_1,char param_2)
+void __cdecl silk_stereo_encode_mid_only(ec_ctx *psRangeEnc,char mid_only_flag)
 
 {
-  ec_enc_icdf(param_1,(int)param_2,"@",8);
+  ec_enc_icdf(psRangeEnc,(int)mid_only_flag,"@",8);
   return;
 }
 

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -253,7 +253,7 @@ void __thiscall SecureInt::~SecureInt(SecureInt *this)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObjAnimMat * __cdecl CG_DObjGetLocalTagMatrix(cpose_t *param_1,DObj *param_2,scr_string_t param_3)
+DObjAnimMat * __cdecl CG_DObjGetLocalTagMatrix(cpose_t *pose,DObj *obj,scr_string_t tagName)
 
 {
   int iVar1;
@@ -261,17 +261,17 @@ DObjAnimMat * __cdecl CG_DObjGetLocalTagMatrix(cpose_t *param_1,DObj *param_2,sc
   byte local_res10 [8];
   int local_res20 [2];
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x65,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
   local_res10[0] = 0xfe;
-  iVar1 = DObjGetBoneIndexInternal(param_2,param_3,local_res10,local_res20);
+  iVar1 = DObjGetBoneIndexInternal(obj,tagName,local_res10,local_res20);
   if (iVar1 == 0) {
     return (DObjAnimMat *)0x0;
   }
-  pDVar2 = CG_DObjGetLocalBoneMatrix(param_1,param_2,(uint)local_res10[0]);
+  pDVar2 = CG_DObjGetLocalBoneMatrix(pose,obj,(uint)local_res10[0]);
   return pDVar2;
 }
 
@@ -296,19 +296,18 @@ DObjAnimMat * __cdecl CG_DObjGetLocalTagMatrix(cpose_t *param_1,DObj *param_2,sc
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl
-CG_DObjGetWorldTagPos(cpose_t *param_1,DObj *param_2,scr_string_t param_3,vec3_t *param_4)
+int __cdecl CG_DObjGetWorldTagPos(cpose_t *pose,DObj *obj,scr_string_t tagName,vec3_t *outPos)
 
 {
   refdef_t *prVar1;
   DObjAnimMat *pDVar2;
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x73,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x74,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
@@ -318,12 +317,12 @@ CG_DObjGetWorldTagPos(cpose_t *param_1,DObj *param_2,scr_string_t param_3,vec3_t
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x75,
                        ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
   }
-  pDVar2 = CG_DObjGetLocalTagMatrix(param_1,param_2,param_3);
+  pDVar2 = CG_DObjGetLocalTagMatrix(pose,obj,tagName);
   prVar1 = g_activeRefDef;
   if (pDVar2 != (DObjAnimMat *)0x0) {
-    param_4->v[0] = (g_activeRefDef->viewOffset).v[0] + (pDVar2->trans).v[0];
-    param_4->v[1] = (pDVar2->trans).v[1] + (prVar1->viewOffset).v[1];
-    param_4->v[2] = (pDVar2->trans).v[2] + (prVar1->viewOffset).v[2];
+    outPos->v[0] = (g_activeRefDef->viewOffset).v[0] + (pDVar2->trans).v[0];
+    outPos->v[1] = (pDVar2->trans).v[1] + (prVar1->viewOffset).v[1];
+    outPos->v[2] = (pDVar2->trans).v[2] + (prVar1->viewOffset).v[2];
   }
   return (int)(pDVar2 != (DObjAnimMat *)0x0);
 }
@@ -363,18 +362,18 @@ ClientCameraTransition::ClientCameraTransition(ClientCameraTransition *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl ClActiveClient_GetCmdNumber(ClActiveClient *param_1)
+int __cdecl ClActiveClient_GetCmdNumber(ClActiveClient *activeClient)
 
 {
   uint uVar1;
   
-  if (param_1 == (ClActiveClient *)0x0) {
+  if (activeClient == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0xc5,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  uVar1 = param_1->cmd_number_aab ^ (uint)&param_1->cmdNumber;
-  return (uVar1 + 2) * uVar1 ^ (param_1->cmdNumber).cmdNumber;
+  uVar1 = activeClient->cmd_number_aab ^ (uint)&activeClient->cmdNumber;
+  return (uVar1 + 2) * uVar1 ^ (activeClient->cmdNumber).cmdNumber;
 }
 
 
@@ -383,16 +382,16 @@ int __cdecl ClActiveClient_GetCmdNumber(ClActiveClient *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_IsTransitionSkydiveOrbitCamType(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_IsTransitionSkydiveOrbitCamType(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = s_cameraTransition[(int)param_1].prevCamNdx;
+  uVar1 = s_cameraTransition[(int)localClientNum].prevCamNdx;
   uVar2 = BG_Camera_GetSkydiveOrbitDefIndex();
   if (uVar2 != uVar1) {
-    uVar1 = s_cameraTransition[(int)param_1].nextCamNdx;
+    uVar1 = s_cameraTransition[(int)localClientNum].nextCamNdx;
     uVar2 = BG_Camera_GetSkydiveOrbitDefIndex();
     if (uVar2 != uVar1) {
       return false;
@@ -406,26 +405,28 @@ bool __cdecl CG_Camera_IsTransitionSkydiveOrbitCamType(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClient_SetCLViewangles(ClActiveClient *param_1,vec3_t *param_2)
+void __cdecl ClActiveClient_SetCLViewangles(ClActiveClient *activeClient,vec3_t *clViewangles)
 
 {
   float *pfVar1;
   uint uVar2;
   
-  if (param_1 == (ClActiveClient *)0x0) {
+  if (activeClient == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0xe1,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  param_1->clviewangles_aab = param_1->clviewangles_aab + param_1->clviewangles_set_aab;
-  uVar2 = param_1->clviewangles_aab ^ (uint)&param_1->clViewangles;
-  (param_1->clViewangles).clViewangles.v[0] = (float)((uVar2 + 2) * uVar2 ^ (uint)param_2->v[0]);
-  pfVar1 = (param_1->clViewangles).clViewangles.v + 1;
-  uVar2 = param_1->clviewangles_aab ^ (uint)pfVar1;
-  *pfVar1 = (float)((uVar2 + 2) * uVar2 ^ (uint)param_2->v[1]);
-  pfVar1 = (param_1->clViewangles).clViewangles.v + 2;
-  uVar2 = param_1->clviewangles_aab ^ (uint)pfVar1;
-  *pfVar1 = (float)((uVar2 + 2) * uVar2 ^ (uint)param_2->v[2]);
+  activeClient->clviewangles_aab =
+       activeClient->clviewangles_aab + activeClient->clviewangles_set_aab;
+  uVar2 = activeClient->clviewangles_aab ^ (uint)&activeClient->clViewangles;
+  (activeClient->clViewangles).clViewangles.v[0] =
+       (float)((uVar2 + 2) * uVar2 ^ (uint)clViewangles->v[0]);
+  pfVar1 = (activeClient->clViewangles).clViewangles.v + 1;
+  uVar2 = activeClient->clviewangles_aab ^ (uint)pfVar1;
+  *pfVar1 = (float)((uVar2 + 2) * uVar2 ^ (uint)clViewangles->v[1]);
+  pfVar1 = (activeClient->clViewangles).clViewangles.v + 2;
+  uVar2 = activeClient->clviewangles_aab ^ (uint)pfVar1;
+  *pfVar1 = (float)((uVar2 + 2) * uVar2 ^ (uint)clViewangles->v[2]);
   return;
 }
 
@@ -434,7 +435,7 @@ void __cdecl ClActiveClient_SetCLViewangles(ClActiveClient *param_1,vec3_t *para
 // global DCONST_DVARBOOL_bg_vehcamUseDvars 14bb2e848 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_bg_vehcamRange 14bb2e878 HighGlobal dvar_t * (8)
 
-float __cdecl __GetRange(CameraOrbitProfileDef *param_1)
+float __cdecl __GetRange(CameraOrbitProfileDef *orbitDef)
 
 {
   dvar_t *pdVar1;
@@ -450,7 +451,7 @@ float __cdecl __GetRange(CameraOrbitProfileDef *param_1)
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_vehcamUseDvars);
   pdVar2 = DCONST_DVARFLT_bg_vehcamRange;
   if ((pdVar1->current).enabled == false) {
-    fVar3 = param_1->range;
+    fVar3 = orbitDef->range;
   }
   else {
     if (DCONST_DVARFLT_bg_vehcamRange == (dvar_t *)0x0) {
@@ -467,37 +468,35 @@ float __cdecl __GetRange(CameraOrbitProfileDef *param_1)
 
 // 1403DC380  NormalizeRange  (cgame/cg_camera.cpp:251)
 
-float __cdecl NormalizeRange(float param_1,float param_2)
+float __cdecl NormalizeRange(float val,float minval)
 
 {
   undefined1 auVar1 [16];
   
-  if (1.0 <= param_2) {
+  if (1.0 <= minval) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,"(minval < 1.0f)","%s");
   }
   auVar1._0_12_ = ZEXT412(0);
   auVar1._12_4_ = 0;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_1 - param_2)),auVar1);
-  return auVar1._0_4_ / (1.0 - param_2);
+  auVar1 = vmaxss_avx(ZEXT416((uint)(val - minval)),auVar1);
+  return auVar1._0_4_ / (1.0 - minval);
 }
 
 
 // 1403DD2F0  testBit  (qcommon/bitarray.h:256)
 
-bool __thiscall
-bitarray_base<bitarray<256>_>::testBit(bitarray_base<bitarray<256>_> *this,uint param_1)
+bool __thiscall bitarray_base<bitarray<256>_>::testBit(bitarray_base<bitarray<256>_> *this,uint pos)
 
 {
-  if (0xff < param_1) {
+  if (0xff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
@@ -533,25 +532,25 @@ void __thiscall CameraTraceInfo::Reset(CameraTraceInfo *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_Initialize(LocalClientNum_t param_1)
+void __cdecl CG_Camera_Initialize(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x116,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  s_cameraStates[(int)param_1].lastRenderedClient = -1;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[0] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[1] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[2] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[3] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[4] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[5] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[6] = 0;
-  s_cameraStates[(int)param_1].transInterpDisabledBits.array[7] = 0;
+  s_cameraStates[(int)localClientNum].lastRenderedClient = -1;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[0] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[1] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[2] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[3] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[4] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[5] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[6] = 0;
+  s_cameraStates[(int)localClientNum].transInterpDisabledBits.array[7] = 0;
   return;
 }
 
@@ -562,89 +561,89 @@ void __cdecl CG_Camera_Initialize(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Trace(CameraTraceInfo *param_1,vec3_t *param_2,float *param_3)
+bool __cdecl CG_Camera_Trace(CameraTraceInfo *traceInfo,vec3_t *result,float *outFraction)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   float fVar3;
   bool bVar4;
-  float *pfVar5;
+  float *outRawFrac;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [16];
+  float min;
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [16];
   undefined1 auStackY_e8 [32];
   float local_a8 [2];
   vec3_t local_a0;
   vec3_t local_90;
   ulonglong local_80;
-  undefined1 auVar12 [64];
+  undefined1 auVar10 [64];
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if ((param_1->ignoreEntities != (int *)0x0) && (param_1->ignoreCount < 1)) {
+  if ((traceInfo->ignoreEntities != (int *)0x0) && (traceInfo->ignoreCount < 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(!traceInfo.ignoreEntities || traceInfo.ignoreCount > 0)"
                        ,"%s");
   }
-  fVar9 = 0.0;
-  pfVar5 = local_a8;
-  if (param_3 != (float *)0x0) {
-    pfVar5 = param_3;
+  min = 0.0;
+  outRawFrac = local_a8;
+  if (outFraction != (float *)0x0) {
+    outRawFrac = outFraction;
   }
   local_a8[0] = 0.0;
-  if (param_1->worldId == PHYSICS_WORLD_ID_INVALID) {
-    *pfVar5 = 1.0;
-    param_2->v[0] = (param_1->end).v[0];
-    param_2->v[1] = (param_1->end).v[1];
-    param_2->v[2] = (param_1->end).v[2];
+  if (traceInfo->worldId == PHYSICS_WORLD_ID_INVALID) {
+    *outRawFrac = 1.0;
+    result->v[0] = (traceInfo->end).v[0];
+    result->v[1] = (traceInfo->end).v[1];
+    result->v[2] = (traceInfo->end).v[2];
   }
   else {
-    local_a0.v[0] = (param_1->end).v[0];
-    fVar6 = local_a0.v[0] - (param_1->start).v[0];
-    local_a0.v[1] = (param_1->end).v[1];
-    local_a0.v[2] = (param_1->end).v[2];
-    fVar7 = param_1->displFromStart;
+    local_a0.v[0] = (traceInfo->end).v[0];
+    fVar5 = local_a0.v[0] - (traceInfo->start).v[0];
+    local_a0.v[1] = (traceInfo->end).v[1];
+    local_a0.v[2] = (traceInfo->end).v[2];
+    fVar6 = traceInfo->displFromStart;
     bVar4 = false;
-    fVar2 = local_a0.v[1] - (param_1->start).v[1];
-    fVar3 = local_a0.v[2] - (param_1->start).v[2];
-    auVar10 = ZEXT464(0x3f800000);
-    auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar6 * fVar6 + fVar3 * fVar3));
-    auVar12 = ZEXT1664(auVar11);
-    auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar11,auVar10._0_16_,auVar1);
-    fVar8 = 1.0 / auVar1._0_4_;
-    local_90.v[0] = fVar6 * fVar8 * fVar7 + (param_1->start).v[0];
-    local_90.v[1] = fVar2 * fVar8 * fVar7 + (param_1->start).v[1];
-    local_90.v[2] = fVar3 * fVar8 * fVar7 + (param_1->start).v[2];
+    fVar2 = local_a0.v[1] - (traceInfo->start).v[1];
+    fVar3 = local_a0.v[2] - (traceInfo->start).v[2];
+    auVar8 = ZEXT464(0x3f800000);
+    auVar9 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar5 * fVar5 + fVar3 * fVar3));
+    auVar10 = ZEXT1664(auVar9);
+    auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar9,auVar8._0_16_,auVar1);
+    fVar7 = 1.0 / auVar1._0_4_;
+    local_90.v[0] = fVar5 * fVar7 * fVar6 + (traceInfo->start).v[0];
+    local_90.v[1] = fVar2 * fVar7 * fVar6 + (traceInfo->start).v[1];
+    local_90.v[2] = fVar3 * fVar7 * fVar6 + (traceInfo->start).v[2];
     while( true ) {
       BG_Camera_VehicleCameraShapeCast
-                (param_1->worldId,param_1->ignoreEntities,param_1->ignoreCount,param_1->contentMask,
-                 &local_90,&local_a0,pfVar5);
-      fVar7 = *pfVar5;
-      if (auVar10._0_4_ <= fVar7) break;
-      param_2->v[0] = (local_a0.v[0] - local_90.v[0]) * fVar7 + local_90.v[0];
-      param_2->v[1] = (local_a0.v[1] - local_90.v[1]) * fVar7 + local_90.v[1];
-      param_2->v[2] = (local_a0.v[2] - local_90.v[2]) * fVar7 + local_90.v[2];
-      fVar7 = auVar12._0_4_ * *pfVar5;
-      fVar6 = BG_Camera_VehicleCameraShapeRadius();
-      if ((((bVar4) || (fVar2 = param_1->innerRadius, fVar2 <= fVar9)) ||
-          (param_1->innerRadiusElevation <= fVar9)) || (fVar2 <= fVar7 - fVar6)) {
+                (traceInfo->worldId,traceInfo->ignoreEntities,traceInfo->ignoreCount,
+                 traceInfo->contentMask,&local_90,&local_a0,outRawFrac);
+      fVar6 = *outRawFrac;
+      if (auVar8._0_4_ <= fVar6) break;
+      result->v[0] = (local_a0.v[0] - local_90.v[0]) * fVar6 + local_90.v[0];
+      result->v[1] = (local_a0.v[1] - local_90.v[1]) * fVar6 + local_90.v[1];
+      result->v[2] = (local_a0.v[2] - local_90.v[2]) * fVar6 + local_90.v[2];
+      fVar6 = auVar10._0_4_ * *outRawFrac;
+      fVar5 = BG_Camera_VehicleCameraShapeRadius();
+      if ((((bVar4) || (fVar2 = traceInfo->innerRadius, fVar2 <= min)) ||
+          (traceInfo->innerRadiusElevation <= min)) || (fVar2 <= fVar6 - fVar5)) {
         return true;
       }
-      fVar7 = I_fclamp((fVar7 - fVar6) / fVar2,fVar9,auVar10._0_4_);
-      fVar7 = (auVar10._0_4_ - fVar7) * param_1->innerRadiusElevation;
-      local_a0.v[0] = fVar7 * 0.0 + local_a0.v[0];
-      local_a0.v[1] = fVar7 * 0.0 + local_a0.v[1];
-      local_a0.v[2] = fVar7 * 1.0 + local_a0.v[2];
+      fVar6 = I_fclamp((fVar6 - fVar5) / fVar2,min,auVar8._0_4_);
+      fVar6 = (auVar8._0_4_ - fVar6) * traceInfo->innerRadiusElevation;
+      local_a0.v[0] = fVar6 * 0.0 + local_a0.v[0];
+      local_a0.v[1] = fVar6 * 0.0 + local_a0.v[1];
+      local_a0.v[2] = fVar6 * 1.0 + local_a0.v[2];
       bVar4 = true;
     }
-    param_2->v[0] = local_a0.v[0];
-    param_2->v[2] = local_a0.v[2];
-    param_2->v[1] = local_a0.v[1];
+    result->v[0] = local_a0.v[0];
+    result->v[2] = local_a0.v[2];
+    result->v[1] = local_a0.v[1];
   }
   return false;
 }
@@ -655,7 +654,7 @@ bool __cdecl CG_Camera_Trace(CameraTraceInfo *param_1,vec3_t *param_2,float *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_Camera_RemoveRoll(tmat33_t<vec3_t> *param_1)
+void __cdecl CG_Camera_RemoveRoll(tmat33_t<vec3_t> *axis)
 
 {
   undefined1 auStack_48 [32];
@@ -663,9 +662,9 @@ void __cdecl CG_Camera_RemoveRoll(tmat33_t<vec3_t> *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  AxisToAngles(param_1,&local_28);
+  AxisToAngles(axis,&local_28);
   local_28.v[2] = 0.0;
-  AnglesToAxis(&local_28,param_1);
+  AnglesToAxis(&local_28,axis);
   return;
 }
 
@@ -675,7 +674,7 @@ void __cdecl CG_Camera_RemoveRoll(tmat33_t<vec3_t> *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_Camera_CheckSanity(RefdefView *param_1)
+void __cdecl CG_Camera_CheckSanity(RefdefView *refdef)
 
 {
   bool bVar1;
@@ -684,14 +683,14 @@ void __cdecl CG_Camera_CheckSanity(RefdefView *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar1 = Mat33IsOrthonormal(&param_1->axis);
+  bVar1 = Mat33IsOrthonormal(&refdef->axis);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"( Mat33IsOrthonormal( refdef.axis ) )",
                        "mat3 isn\'t orthonormal");
   }
-  RefdefView_GetOrg(param_1,&local_20);
+  RefdefView_GetOrg(refdef,&local_20);
   if (((((uint)local_20.v[0] & 0x7f800000) != 0x7f800000) &&
       (((uint)local_20.v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)local_20.v[2] & 0x7f800000) != 0x7f800000)) {
@@ -709,7 +708,7 @@ void __cdecl CG_Camera_CheckSanity(RefdefView *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_GetUserCmd(LocalClientNum_t param_1,int param_2,usercmd_s *param_3)
+int __cdecl CL_GetUserCmd(LocalClientNum_t localClientNum,int cmdNumber,usercmd_s *ucmd)
 
 {
   usercmd_s *puVar1;
@@ -726,96 +725,96 @@ int __cdecl CL_GetUserCmd(LocalClientNum_t param_1,int param_2,usercmd_s *param_
   ushort uVar12;
   ushort uVar13;
   int iVar14;
-  ClActiveClient *pCVar15;
-  longlong lVar16;
-  usercmd_s *puVar17;
-  int *piVar18;
+  ClActiveClient *activeClient;
+  longlong lVar15;
+  usercmd_s *puVar16;
+  int *piVar17;
   int local_res10 [2];
   
-  pCVar15 = ClActiveClient::GetClient(param_1);
-  iVar14 = ClActiveClient_GetCmdNumber(pCVar15);
+  activeClient = ClActiveClient::GetClient(localClientNum);
+  iVar14 = ClActiveClient_GetCmdNumber(activeClient);
   local_res10[0] = iVar14;
-  if (iVar14 < param_2) {
+  if (iVar14 < cmdNumber) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
   }
-  if ((iVar14 + -0x80 < param_2) && (0 < param_2)) {
-    puVar17 = pCVar15->cmds + (param_2 & 0x7f);
-    piVar18 = local_res10;
-    for (lVar16 = 4; lVar16 != 0; lVar16 = lVar16 + -1) {
-      *(undefined1 *)piVar18 = 0;
-      piVar18 = (int *)((longlong)piVar18 + 1);
+  if ((iVar14 + -0x80 < cmdNumber) && (0 < cmdNumber)) {
+    puVar16 = activeClient->cmds + (cmdNumber & 0x7f);
+    piVar17 = local_res10;
+    for (lVar15 = 4; lVar15 != 0; lVar15 = lVar15 + -1) {
+      *(undefined1 *)piVar17 = 0;
+      piVar17 = (int *)((longlong)piVar17 + 1);
     }
-    if (puVar17 == (usercmd_s *)0x0) {
+    if (puVar16 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x181,
                          ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
     }
-    lVar16 = 2;
+    lVar15 = 2;
     do {
-      UVar4 = puVar17->stateFlags;
-      iVar14 = puVar17->serverTime;
-      param_3->buttons = puVar17->buttons;
-      param_3->stateFlags = UVar4;
-      param_3->serverTime = iVar14;
-      iVar14 = puVar17->inputTime;
-      bVar2 = (puVar17->angles).xy;
-      param_3->commandTime = puVar17->commandTime;
-      param_3->inputTime = iVar14;
-      (param_3->angles).xy = bVar2;
-      uVar3 = *(undefined8 *)((puVar17->weapon).stickerIndices + 1);
-      *(undefined8 *)((longlong)&param_3->angles + 8) =
-           *(undefined8 *)((longlong)&puVar17->angles + 8);
-      *(undefined8 *)((param_3->weapon).stickerIndices + 1) = uVar3;
-      uVar5 = (puVar17->weapon).weaponAttachments[0];
-      uVar6 = (puVar17->weapon).weaponAttachments[1];
-      uVar7 = (puVar17->weapon).weaponAttachments[2];
-      uVar8 = (puVar17->weapon).weaponAttachments[3];
-      uVar9 = (puVar17->weapon).weaponAttachments[4];
-      uVar10 = (puVar17->weapon).weaponAttachments[5];
-      uVar3 = *(undefined8 *)((puVar17->weapon).weaponAttachments + 6);
-      (param_3->weapon).weaponOthers = (puVar17->weapon).weaponOthers;
-      (param_3->weapon).weaponAttachments[0] = uVar5;
-      (param_3->weapon).weaponAttachments[1] = uVar6;
-      (param_3->weapon).weaponAttachments[2] = uVar7;
-      (param_3->weapon).weaponAttachments[3] = uVar8;
-      (param_3->weapon).weaponAttachments[4] = uVar9;
-      (param_3->weapon).weaponAttachments[5] = uVar10;
-      *(undefined8 *)((param_3->weapon).weaponAttachments + 6) = uVar3;
-      uVar3 = *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 9);
-      *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 1) =
-           *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 1);
-      *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 9) = uVar3;
-      uVar3 = *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x19);
-      *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x11) =
-           *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x11);
-      *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x19) = uVar3;
-      uVar11 = (puVar17->offHand).stickerIndices[0];
-      uVar12 = (puVar17->offHand).stickerIndices[1];
-      uVar13 = (puVar17->offHand).stickerIndices[2];
-      uVar3 = *(undefined8 *)((puVar17->offHand).stickerIndices + 3);
-      (param_3->offHand).weaponIdx = (puVar17->offHand).weaponIdx;
-      (param_3->offHand).stickerIndices[0] = uVar11;
-      (param_3->offHand).stickerIndices[1] = uVar12;
-      (param_3->offHand).stickerIndices[2] = uVar13;
-      *(undefined8 *)((param_3->offHand).stickerIndices + 3) = uVar3;
-      puVar1 = (usercmd_s *)((param_3->offHand).attachmentVariationIndices + 5);
-      uVar3 = *(undefined8 *)((puVar17->offHand).weaponAttachments + 10);
-      *(undefined8 *)((param_3->offHand).weaponAttachments + 2) =
-           *(undefined8 *)((puVar17->offHand).weaponAttachments + 2);
-      *(undefined8 *)((param_3->offHand).weaponAttachments + 10) = uVar3;
-      puVar17 = (usercmd_s *)((puVar17->offHand).attachmentVariationIndices + 5);
-      lVar16 = lVar16 + -1;
-      param_3 = puVar1;
-    } while (lVar16 != 0);
-    puVar1->buttons = puVar17->buttons;
+      UVar4 = puVar16->stateFlags;
+      iVar14 = puVar16->serverTime;
+      ucmd->buttons = puVar16->buttons;
+      ucmd->stateFlags = UVar4;
+      ucmd->serverTime = iVar14;
+      iVar14 = puVar16->inputTime;
+      bVar2 = (puVar16->angles).xy;
+      ucmd->commandTime = puVar16->commandTime;
+      ucmd->inputTime = iVar14;
+      (ucmd->angles).xy = bVar2;
+      uVar3 = *(undefined8 *)((puVar16->weapon).stickerIndices + 1);
+      *(undefined8 *)((longlong)&ucmd->angles + 8) = *(undefined8 *)((longlong)&puVar16->angles + 8)
+      ;
+      *(undefined8 *)((ucmd->weapon).stickerIndices + 1) = uVar3;
+      uVar5 = (puVar16->weapon).weaponAttachments[0];
+      uVar6 = (puVar16->weapon).weaponAttachments[1];
+      uVar7 = (puVar16->weapon).weaponAttachments[2];
+      uVar8 = (puVar16->weapon).weaponAttachments[3];
+      uVar9 = (puVar16->weapon).weaponAttachments[4];
+      uVar10 = (puVar16->weapon).weaponAttachments[5];
+      uVar3 = *(undefined8 *)((puVar16->weapon).weaponAttachments + 6);
+      (ucmd->weapon).weaponOthers = (puVar16->weapon).weaponOthers;
+      (ucmd->weapon).weaponAttachments[0] = uVar5;
+      (ucmd->weapon).weaponAttachments[1] = uVar6;
+      (ucmd->weapon).weaponAttachments[2] = uVar7;
+      (ucmd->weapon).weaponAttachments[3] = uVar8;
+      (ucmd->weapon).weaponAttachments[4] = uVar9;
+      (ucmd->weapon).weaponAttachments[5] = uVar10;
+      *(undefined8 *)((ucmd->weapon).weaponAttachments + 6) = uVar3;
+      uVar3 = *(undefined8 *)((puVar16->weapon).attachmentVariationIndices + 9);
+      *(undefined8 *)((ucmd->weapon).attachmentVariationIndices + 1) =
+           *(undefined8 *)((puVar16->weapon).attachmentVariationIndices + 1);
+      *(undefined8 *)((ucmd->weapon).attachmentVariationIndices + 9) = uVar3;
+      uVar3 = *(undefined8 *)((puVar16->weapon).attachmentVariationIndices + 0x19);
+      *(undefined8 *)((ucmd->weapon).attachmentVariationIndices + 0x11) =
+           *(undefined8 *)((puVar16->weapon).attachmentVariationIndices + 0x11);
+      *(undefined8 *)((ucmd->weapon).attachmentVariationIndices + 0x19) = uVar3;
+      uVar11 = (puVar16->offHand).stickerIndices[0];
+      uVar12 = (puVar16->offHand).stickerIndices[1];
+      uVar13 = (puVar16->offHand).stickerIndices[2];
+      uVar3 = *(undefined8 *)((puVar16->offHand).stickerIndices + 3);
+      (ucmd->offHand).weaponIdx = (puVar16->offHand).weaponIdx;
+      (ucmd->offHand).stickerIndices[0] = uVar11;
+      (ucmd->offHand).stickerIndices[1] = uVar12;
+      (ucmd->offHand).stickerIndices[2] = uVar13;
+      *(undefined8 *)((ucmd->offHand).stickerIndices + 3) = uVar3;
+      puVar1 = (usercmd_s *)((ucmd->offHand).attachmentVariationIndices + 5);
+      uVar3 = *(undefined8 *)((puVar16->offHand).weaponAttachments + 10);
+      *(undefined8 *)((ucmd->offHand).weaponAttachments + 2) =
+           *(undefined8 *)((puVar16->offHand).weaponAttachments + 2);
+      *(undefined8 *)((ucmd->offHand).weaponAttachments + 10) = uVar3;
+      puVar16 = (usercmd_s *)((puVar16->offHand).attachmentVariationIndices + 5);
+      lVar15 = lVar15 + -1;
+      ucmd = puVar1;
+    } while (lVar15 != 0);
+    puVar1->buttons = puVar16->buttons;
     iVar14 = 1;
   }
   else {
     iVar14 = 0;
-    piVar18 = local_res10;
-    for (lVar16 = 4; lVar16 != 0; lVar16 = lVar16 + -1) {
-      *(undefined1 *)piVar18 = 0;
-      piVar18 = (int *)((longlong)piVar18 + 1);
+    piVar17 = local_res10;
+    for (lVar15 = 4; lVar15 != 0; lVar15 = lVar15 + -1) {
+      *(undefined1 *)piVar17 = 0;
+      piVar17 = (int *)((longlong)piVar17 + 1);
     }
   }
   return iVar14;
@@ -829,54 +828,54 @@ int __cdecl CL_GetUserCmd(LocalClientNum_t param_1,int param_2,usercmd_s *param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_Reset(LocalClientNum_t param_1)
+void __cdecl CG_Camera_Reset(LocalClientNum_t localClientNum)
 
 {
   ClientCameraData *pCVar1;
   CameraType CVar2;
   
   CVar2 = CAMERA_INVALID;
-  pCVar1 = s_cameras[0] + (int)param_1;
+  pCVar1 = s_cameras[0] + (int)localClientNum;
   do {
     memset(&pCVar1->camDef,0,0x168);
     pCVar1->camType = CVar2;
     CVar2 = CVar2 + 1;
-    pCVar1->localClientNum = param_1;
+    pCVar1->localClientNum = localClientNum;
     pCVar1 = pCVar1 + 2;
   } while (CVar2 < MAX_CAMERA_TYPES);
-  s_frameTimeEMA[(int)param_1] = 0.016666668;
-  s_cameraTransition[(int)param_1].active = false;
-  s_cameraTransition[(int)param_1].time = 0.0;
-  s_cameraTransition[(int)param_1].activeTime = 0.0;
-  s_cameraTransition[(int)param_1].timeToStartEyePos = 0.0;
-  s_cameraTransition[(int)param_1].timeToStartAxis = 0.0;
-  s_cameraTransition[(int)param_1].lastActiveCamera = 0;
-  s_cameraTransition[(int)param_1].prevCamNdx = 0;
-  s_cameraTransition[(int)param_1].nextCamNdx = 0;
-  s_cameraTransition[(int)param_1].transitionType = TT_NONE;
-  *(undefined8 *)&s_cameraTransition[(int)param_1].lastSeat = 0;
-  s_cameraTransition[(int)param_1].transitionInLocalSpace = false;
-  s_cameraTransition[(int)param_1].transitionOutLocalSpace = false;
-  s_cameraTransition[(int)param_1].transitionOutLocalSpaceValid = false;
-  s_cameraTransition[(int)param_1].lastWas3PWithFocus = false;
-  s_cameraTransition[(int)param_1].lastViewLocalValid = false;
-  s_cameraTransition[(int)param_1].lastWasUsingTuret = false;
-  s_cameraTransition[(int)param_1].doPlayerFade = false;
-  *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].lastFocusOrigin + 4) = 0;
-  s_cameraDeathCam[(int)param_1].camType = INACTIVE;
-  s_cameraDeathCam[(int)param_1].time = 0.0;
-  s_cameraDeathCam[(int)param_1].totalTime = 0.0;
-  s_cameraDeathCam[(int)param_1].supportsFOV = false;
-  s_cameraDeathCam[(int)param_1].vehEntNum = 0x7ff;
-  s_cameraKillCam[(int)param_1].initialized = false;
-  s_cameraKillCam[(int)param_1].vehSign = 1.0;
-  *(undefined8 *)&s_cameraKillCam[(int)param_1].lastEyePos = 0;
-  *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastEyePos + 8) = 0;
-  *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastLookAtEntPos + 4) = 0;
-  MatrixIdentity33(&s_cameraKillCam[(int)param_1].lastAxis);
-  s_cameraKillCam[(int)param_1].lastKillCamEntity = 0x7ff;
-  s_cameraKillCam[(int)param_1].lastKillCamEntityType = 0;
-  s_cameraKillCam[(int)param_1].lastFov = 70.0;
+  s_frameTimeEMA[(int)localClientNum] = 0.016666668;
+  s_cameraTransition[(int)localClientNum].active = false;
+  s_cameraTransition[(int)localClientNum].time = 0.0;
+  s_cameraTransition[(int)localClientNum].activeTime = 0.0;
+  s_cameraTransition[(int)localClientNum].timeToStartEyePos = 0.0;
+  s_cameraTransition[(int)localClientNum].timeToStartAxis = 0.0;
+  s_cameraTransition[(int)localClientNum].lastActiveCamera = 0;
+  s_cameraTransition[(int)localClientNum].prevCamNdx = 0;
+  s_cameraTransition[(int)localClientNum].nextCamNdx = 0;
+  s_cameraTransition[(int)localClientNum].transitionType = TT_NONE;
+  *(undefined8 *)&s_cameraTransition[(int)localClientNum].lastSeat = 0;
+  s_cameraTransition[(int)localClientNum].transitionInLocalSpace = false;
+  s_cameraTransition[(int)localClientNum].transitionOutLocalSpace = false;
+  s_cameraTransition[(int)localClientNum].transitionOutLocalSpaceValid = false;
+  s_cameraTransition[(int)localClientNum].lastWas3PWithFocus = false;
+  s_cameraTransition[(int)localClientNum].lastViewLocalValid = false;
+  s_cameraTransition[(int)localClientNum].lastWasUsingTuret = false;
+  s_cameraTransition[(int)localClientNum].doPlayerFade = false;
+  *(undefined8 *)((longlong)&s_cameraTransition[(int)localClientNum].lastFocusOrigin + 4) = 0;
+  s_cameraDeathCam[(int)localClientNum].camType = INACTIVE;
+  s_cameraDeathCam[(int)localClientNum].time = 0.0;
+  s_cameraDeathCam[(int)localClientNum].totalTime = 0.0;
+  s_cameraDeathCam[(int)localClientNum].supportsFOV = false;
+  s_cameraDeathCam[(int)localClientNum].vehEntNum = 0x7ff;
+  s_cameraKillCam[(int)localClientNum].initialized = false;
+  s_cameraKillCam[(int)localClientNum].vehSign = 1.0;
+  *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastEyePos = 0;
+  *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastEyePos + 8) = 0;
+  *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastLookAtEntPos + 4) = 0;
+  MatrixIdentity33(&s_cameraKillCam[(int)localClientNum].lastAxis);
+  s_cameraKillCam[(int)localClientNum].lastKillCamEntity = 0x7ff;
+  s_cameraKillCam[(int)localClientNum].lastKillCamEntityType = 0;
+  s_cameraKillCam[(int)localClientNum].lastFov = 70.0;
   return;
 }
 
@@ -887,25 +886,25 @@ void __cdecl CG_Camera_Reset(LocalClientNum_t param_1)
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-ClientCameraData * __cdecl CG_Camera_GetData(LocalClientNum_t param_1,CameraType param_2)
+ClientCameraData * __cdecl CG_Camera_GetData(LocalClientNum_t localClientNum,CameraType camType)
 
 {
   bool bVar1;
   
-  bVar1 = CameraType_Is_Valid(param_2);
+  bVar1 = CameraType_Is_Valid(camType);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(CameraType_Is_Valid( camType ))","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_cameras[(int)param_2] + (int)param_1;
+  return s_cameras[(int)camType] + (int)localClientNum;
 }
 
 
@@ -914,10 +913,10 @@ ClientCameraData * __cdecl CG_Camera_GetData(LocalClientNum_t param_1,CameraType
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_Camera_GetLastViewEyePos(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_Camera_GetLastViewEyePos(LocalClientNum_t localClientNum)
 
 {
-  return &s_cameraTransition[(int)param_1].lastViewEyePos;
+  return &s_cameraTransition[(int)localClientNum].lastViewEyePos;
 }
 
 
@@ -926,10 +925,10 @@ vec3_t * __cdecl CG_Camera_GetLastViewEyePos(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-tmat33_t<vec3_t> * __cdecl CG_Camera_GetLastViewAxis(LocalClientNum_t param_1)
+tmat33_t<vec3_t> * __cdecl CG_Camera_GetLastViewAxis(LocalClientNum_t localClientNum)
 
 {
-  return &s_cameraTransition[(int)param_1].lastViewAxis;
+  return &s_cameraTransition[(int)localClientNum].lastViewAxis;
 }
 
 
@@ -938,10 +937,10 @@ tmat33_t<vec3_t> * __cdecl CG_Camera_GetLastViewAxis(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_Camera_GetLastViewEyePosPlayer(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_Camera_GetLastViewEyePosPlayer(LocalClientNum_t localClientNum)
 
 {
-  return &s_cameraTransition[(int)param_1].last1stViewEyePos;
+  return &s_cameraTransition[(int)localClientNum].last1stViewEyePos;
 }
 
 
@@ -950,10 +949,10 @@ vec3_t * __cdecl CG_Camera_GetLastViewEyePosPlayer(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-tmat33_t<vec3_t> * __cdecl CG_Camera_GetLastViewAxisPlayer(LocalClientNum_t param_1)
+tmat33_t<vec3_t> * __cdecl CG_Camera_GetLastViewAxisPlayer(LocalClientNum_t localClientNum)
 
 {
-  return &s_cameraTransition[(int)param_1].last1stViewAxis;
+  return &s_cameraTransition[(int)localClientNum].last1stViewAxis;
 }
 
 
@@ -988,7 +987,7 @@ tmat33_t<vec3_t> * __cdecl CG_Camera_GetLastViewAxisPlayer(LocalClientNum_t para
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-CameraType __cdecl CG_Camera_Active_Get(LocalClientNum_t param_1)
+CameraType __cdecl CG_Camera_Active_Get(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -996,21 +995,21 @@ CameraType __cdecl CG_Camera_Active_Get(LocalClientNum_t param_1)
   cg_t *pcVar3;
   SuitDef *pSVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = XCamData::IsActive(&pcVar3->xCam);
   if (!bVar1) {
     CVar2 = (pcVar3->predictedPlayerState).cameraTypeIndex;
     if (CVar2 != CAMERA_INVALID) {
       return CVar2;
     }
-    bVar1 = CG_Utils_IsActionCamActive(param_1);
+    bVar1 = CG_Utils_IsActionCamActive(localClientNum);
     if (bVar1) {
       pSVar4 = BG_GetSuitDef((pcVar3->predictedPlayerState).suitIndex);
       if (pSVar4 == (SuitDef *)0x0) {
@@ -1033,10 +1032,10 @@ CameraType __cdecl CG_Camera_Active_Get(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_Camera_GetFocusOrigin(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_Camera_GetFocusOrigin(LocalClientNum_t localClientNum)
 
 {
-  return &s_cameraTransition[(int)param_1].lastFocusOrigin;
+  return &s_cameraTransition[(int)localClientNum].lastFocusOrigin;
 }
 
 
@@ -1067,7 +1066,8 @@ vec3_t * __cdecl CG_Camera_GetFocusOrigin(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall ClientCameraOrbitData::Reset(ClientCameraOrbitData *this,LocalClientNum_t param_1)
+void __thiscall
+ClientCameraOrbitData::Reset(ClientCameraOrbitData *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1083,7 +1083,7 @@ void __thiscall ClientCameraOrbitData::Reset(ClientCameraOrbitData *this,LocalCl
   this->lastCmdTimeButton1 = 0;
   this->lastYaw = 0.0;
   this->camPerspectiveMode = 0;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar2->predictedPlayerState).pm_flags,ACTIVE,0x1c);
   this->useRemoteAngles = bVar1;
@@ -1156,60 +1156,60 @@ bool __thiscall ClientCameraOrbitData::CanReturnCamera(ClientCameraOrbitData *th
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_InitializeValues(ClientCameraData *param_1)
+bool __cdecl CG_Camera_InitializeValues(ClientCameraData *camData)
 
 {
-  LocalClientNum_t LVar1;
-  bool bVar2;
-  cg_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  bool bVar1;
+  cg_t *pcVar2;
   
-  if (param_1->initialized == false) {
-    param_1->initialized = true;
-    param_1->traceMask = 1;
-    param_1->traceIgnoreEntity = 0x7ff;
-    param_1->traceWorld = param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-    param_1->traceDisplaceFrom = 0.0;
-    *(undefined8 *)&(param_1->vehicleData).angles = 0;
-    *(undefined8 *)((longlong)&(param_1->vehicleData).angles + 8) = 0;
-    (param_1->vehicleData).polarMaxOnSpeed = 0.0;
-    (param_1->vehicleData).orbitNoise = false;
-    (param_1->vehicleData).yawDelta = 0.0;
-    (param_1->vehicleData).pitchDelta = 0.0;
-    LVar1 = param_1->localClientNum;
-    (param_1->orbitCamData).timeSimulating = 0.0;
-    (param_1->orbitCamData).lastCmdTimeButton0 = 0;
-    (param_1->orbitCamData).lastFrac = 1.0;
-    *(undefined8 *)&(param_1->orbitCamData).sphericalCoords = 0x43960000;
-    (param_1->orbitCamData).sphericalCoords.v[2] = 70.0;
-    (param_1->orbitCamData).interpolatedRadial = (param_1->orbitCamData).sphericalCoords.v[0];
-    (param_1->orbitCamData).cameraReturn = false;
-    (param_1->orbitCamData).lastCmdTimeButton1 = 0;
-    (param_1->orbitCamData).lastYaw = 0.0;
-    (param_1->orbitCamData).camPerspectiveMode = 0;
-    pcVar3 = CG_GetLocalClientGlobals(LVar1);
-    bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(pcVar3->predictedPlayerState).pm_flags,ACTIVE,0x1c);
-    (param_1->orbitCamData).useRemoteAngles = bVar2;
-    (param_1->orbitCamData).inputUpdated = false;
-    (param_1->orbitCamData).inputPolarValue = 0.0;
-    (param_1->orbitCamData).inputAzimuthValue = 0.0;
-    (param_1->orbitCamData).timeUntilReturn = 0.0;
-    (param_1->orbitCamData).yawInverted = false;
-    (param_1->orbitCamData).autoRecenterEnabled = false;
-    (param_1->orbitCamData).inputGas = 0.0;
-    (param_1->orbitCamData).inputSteer = 0.0;
-    (param_1->orbitCamData).cameraReturnBasedOnGas = false;
-    (param_1->orbitCamData).curYawAdd = 0.0;
-    (param_1->orbitCamData).speedForward = 0.0;
-    (param_1->orbitCamData).polarElevation = false;
-    (param_1->orbitCamData).inverseView = false;
-    (param_1->orbitCamData).returnAzimuthFactor = 1.0;
-    (param_1->orbitCamData).returnTimeFactor = 1.0;
-    (param_1->orbitCamData).speedFactor = 1.0;
-    (param_1->orbitCamData).targetYawAdd = 0.0;
-    (param_1->orbitCamData).lerpSpeed = 4.0;
-    *(undefined8 *)&(param_1->orbitCamData).curFocusPos = 0;
-    (param_1->orbitCamData).curFocusPos.v[2] = 0.0;
+  if (camData->initialized == false) {
+    camData->initialized = true;
+    camData->traceMask = 1;
+    camData->traceIgnoreEntity = 0x7ff;
+    camData->traceWorld = camData->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+    camData->traceDisplaceFrom = 0.0;
+    *(undefined8 *)&(camData->vehicleData).angles = 0;
+    *(undefined8 *)((longlong)&(camData->vehicleData).angles + 8) = 0;
+    (camData->vehicleData).polarMaxOnSpeed = 0.0;
+    (camData->vehicleData).orbitNoise = false;
+    (camData->vehicleData).yawDelta = 0.0;
+    (camData->vehicleData).pitchDelta = 0.0;
+    localClientNum = camData->localClientNum;
+    (camData->orbitCamData).timeSimulating = 0.0;
+    (camData->orbitCamData).lastCmdTimeButton0 = 0;
+    (camData->orbitCamData).lastFrac = 1.0;
+    *(undefined8 *)&(camData->orbitCamData).sphericalCoords = 0x43960000;
+    (camData->orbitCamData).sphericalCoords.v[2] = 70.0;
+    (camData->orbitCamData).interpolatedRadial = (camData->orbitCamData).sphericalCoords.v[0];
+    (camData->orbitCamData).cameraReturn = false;
+    (camData->orbitCamData).lastCmdTimeButton1 = 0;
+    (camData->orbitCamData).lastYaw = 0.0;
+    (camData->orbitCamData).camPerspectiveMode = 0;
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&(pcVar2->predictedPlayerState).pm_flags,ACTIVE,0x1c);
+    (camData->orbitCamData).useRemoteAngles = bVar1;
+    (camData->orbitCamData).inputUpdated = false;
+    (camData->orbitCamData).inputPolarValue = 0.0;
+    (camData->orbitCamData).inputAzimuthValue = 0.0;
+    (camData->orbitCamData).timeUntilReturn = 0.0;
+    (camData->orbitCamData).yawInverted = false;
+    (camData->orbitCamData).autoRecenterEnabled = false;
+    (camData->orbitCamData).inputGas = 0.0;
+    (camData->orbitCamData).inputSteer = 0.0;
+    (camData->orbitCamData).cameraReturnBasedOnGas = false;
+    (camData->orbitCamData).curYawAdd = 0.0;
+    (camData->orbitCamData).speedForward = 0.0;
+    (camData->orbitCamData).polarElevation = false;
+    (camData->orbitCamData).inverseView = false;
+    (camData->orbitCamData).returnAzimuthFactor = 1.0;
+    (camData->orbitCamData).returnTimeFactor = 1.0;
+    (camData->orbitCamData).speedFactor = 1.0;
+    (camData->orbitCamData).targetYawAdd = 0.0;
+    (camData->orbitCamData).lerpSpeed = 4.0;
+    *(undefined8 *)&(camData->orbitCamData).curFocusPos = 0;
+    (camData->orbitCamData).curFocusPos.v[2] = 0.0;
     return true;
   }
   return false;
@@ -1218,17 +1218,17 @@ bool __cdecl CG_Camera_InitializeValues(ClientCameraData *param_1)
 
 // 1403DA8D0  CG_GetPoseAngles  (cgame/cg_pose.h:551)
 
-void __cdecl CG_GetPoseAngles(cpose_t *param_1,vec3_t *param_2)
+void __cdecl CG_GetPoseAngles(cpose_t *pose,vec3_t *outAngles)
 
 {
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x228,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  param_2->v[0] = (param_1->angles).v[0];
-  param_2->v[1] = (param_1->angles).v[1];
-  param_2->v[2] = (param_1->angles).v[2];
+  outAngles->v[0] = (pose->angles).v[0];
+  outAngles->v[1] = (pose->angles).v[1];
+  outAngles->v[2] = (pose->angles).v[2];
   return;
 }
 
@@ -1264,13 +1264,13 @@ void __cdecl CG_GetPoseAngles(cpose_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_StoreLinkedEyePos(LocalClientNum_t param_1,ClientCameraData *param_2)
+void __cdecl CG_Camera_StoreLinkedEyePos(LocalClientNum_t localClientNum,ClientCameraData *camData)
 
 {
   short sVar1;
   bool bVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
+  centity_t *pose;
   undefined1 auStack_b8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -1280,33 +1280,33 @@ void __cdecl CG_Camera_StoreLinkedEyePos(LocalClientNum_t param_1,ClientCameraDa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  if ((param_2->orbitCamData).disableEyePosLocal == false) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+  if ((camData->orbitCamData).disableEyePosLocal == false) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     sVar1 = (pcVar3->predictedPlayerState).linkEnt;
     if (sVar1 != 0x7ff) {
-      pcVar4 = CG_GetEntity(param_1,(int)sVar1);
-      if ((pcVar4 == (centity_t *)0x0) || ((pcVar4->flags & 1) == 0)) {
+      pose = CG_GetEntity(localClientNum,(int)sVar1);
+      if ((pose == (centity_t *)0x0) || ((pose->flags & 1) == 0)) {
         bVar2 = false;
       }
       else {
-        CG_GetPoseOrigin(&pcVar4->pose,&local_88);
-        local_98.v[0] = (pcVar4->pose).angles.v[0];
-        local_98.v[1] = (pcVar4->pose).angles.v[1];
-        local_98.v[2] = (pcVar4->pose).angles.v[2];
+        CG_GetPoseOrigin(&pose->pose,&local_88);
+        local_98.v[0] = (pose->pose).angles.v[0];
+        local_98.v[1] = (pose->pose).angles.v[1];
+        local_98.v[2] = (pose->pose).angles.v[2];
         AnglesToAxis(&local_98,&local_68);
         bVar2 = true;
       }
       if (bVar2) {
         AxisTranspose(&local_68,&local_40);
-        local_78.v[0] = (param_2->curEyePos).v[0] - local_88.v[0];
-        local_78.v[1] = (param_2->curEyePos).v[1] - local_88.v[1];
-        local_78.v[2] = (param_2->curEyePos).v[2] - local_88.v[2];
-        AxisTransformVec3(&local_40,&local_78,&(param_2->orbitCamData).curEyePosLocal);
-        (param_2->orbitCamData).curEyePosLocalValid = true;
+        local_78.v[0] = (camData->curEyePos).v[0] - local_88.v[0];
+        local_78.v[1] = (camData->curEyePos).v[1] - local_88.v[1];
+        local_78.v[2] = (camData->curEyePos).v[2] - local_88.v[2];
+        AxisTransformVec3(&local_40,&local_78,&(camData->orbitCamData).curEyePosLocal);
+        (camData->orbitCamData).curEyePosLocalValid = true;
         return;
       }
     }
-    (param_2->orbitCamData).curEyePosLocalValid = false;
+    (camData->orbitCamData).curEyePosLocalValid = false;
   }
   return;
 }
@@ -1319,7 +1319,8 @@ void __cdecl CG_Camera_StoreLinkedEyePos(LocalClientNum_t param_1,ClientCameraDa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_Camera_ResetToView(LocalClientNum_t param_1,CameraType param_2,RefdefView *param_3,bool param_4)
+CG_Camera_ResetToView
+          (LocalClientNum_t localClientNum,CameraType camType,RefdefView *refdef,bool forceReInit)
 
 {
   bool bVar1;
@@ -1327,36 +1328,36 @@ CG_Camera_ResetToView(LocalClientNum_t param_1,CameraType param_2,RefdefView *pa
   vec3_t *pvVar3;
   vec3_t local_40 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x27a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = CameraType_Is_Valid(param_2);
+  bVar1 = CameraType_Is_Valid(camType);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x27b,
                        ASSERT_TYPE_ASSERT,"(CameraType_Is_Valid( camType ))","%s");
   }
-  RefdefView_GetOrg(param_3,local_40);
-  s_cameras[(int)param_2][(int)param_1].curEyePos.v[0] = (float)local_40[0]._0_4_;
-  s_cameras[(int)param_2][(int)param_1].curEyePos.v[1] = (float)local_40[0]._4_4_;
-  s_cameras[(int)param_2][(int)param_1].curEyePos.v[2] = (float)local_40[0]._8_4_;
-  s_cameras[(int)param_2][(int)param_1].tgtEyePos.v[0] = (float)local_40[0]._0_4_;
-  s_cameras[(int)param_2][(int)param_1].tgtEyePos.v[1] = (float)local_40[0]._4_4_;
-  s_cameras[(int)param_2][(int)param_1].tgtEyePos.v[2] = (float)local_40[0]._8_4_;
-  CG_Camera_StoreLinkedEyePos(param_1,s_cameras[(int)param_2] + (int)param_1);
-  s_cameras[(int)param_2][(int)param_1].orbitCamData.timeUntilReturn = 0.0;
+  RefdefView_GetOrg(refdef,local_40);
+  s_cameras[(int)camType][(int)localClientNum].curEyePos.v[0] = (float)local_40[0]._0_4_;
+  s_cameras[(int)camType][(int)localClientNum].curEyePos.v[1] = (float)local_40[0]._4_4_;
+  s_cameras[(int)camType][(int)localClientNum].curEyePos.v[2] = (float)local_40[0]._8_4_;
+  s_cameras[(int)camType][(int)localClientNum].tgtEyePos.v[0] = (float)local_40[0]._0_4_;
+  s_cameras[(int)camType][(int)localClientNum].tgtEyePos.v[1] = (float)local_40[0]._4_4_;
+  s_cameras[(int)camType][(int)localClientNum].tgtEyePos.v[2] = (float)local_40[0]._8_4_;
+  CG_Camera_StoreLinkedEyePos(localClientNum,s_cameras[(int)camType] + (int)localClientNum);
+  s_cameras[(int)camType][(int)localClientNum].orbitCamData.timeUntilReturn = 0.0;
   bVar1 = false;
-  if (param_4) {
-    bVar1 = s_cameras[(int)param_2][(int)param_1].initialized;
-    s_cameras[(int)param_2][(int)param_1].initialized = false;
+  if (forceReInit) {
+    bVar1 = s_cameras[(int)camType][(int)localClientNum].initialized;
+    s_cameras[(int)camType][(int)localClientNum].initialized = false;
     bVar1 = bVar1 != false;
   }
-  if (param_2 == CAMERA_MAX_DEF_INDEX) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (camType == CAMERA_MAX_DEF_INDEX) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x459,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1364,11 +1365,12 @@ CG_Camera_ResetToView(LocalClientNum_t param_1,CameraType param_2,RefdefView *pa
                         );
     }
     if (bVar1) {
-      s_cameras[0xfb][(int)param_1].skydiveData.state = INACTIVE;
-      *(undefined8 *)&s_cameras[0xfb][(int)param_1].skydiveData.lastLocalOffset.field0_0x0 = 0;
-      s_cameras[0xfb][(int)param_1].skydiveData.lastLocalOffset.field0_0x0._s_0.z = 0.0;
-      *(undefined8 *)&s_cameras[0xfb][(int)param_1].skydiveData.blendOffset.field0_0x0 = 0;
-      s_cameras[0xfb][(int)param_1].skydiveData.blendOffset.field0_0x0._s_0.z = 0.0;
+      s_cameras[0xfb][(int)localClientNum].skydiveData.state = INACTIVE;
+      *(undefined8 *)&s_cameras[0xfb][(int)localClientNum].skydiveData.lastLocalOffset.field0_0x0 =
+           0;
+      s_cameras[0xfb][(int)localClientNum].skydiveData.lastLocalOffset.field0_0x0._s_0.z = 0.0;
+      *(undefined8 *)&s_cameras[0xfb][(int)localClientNum].skydiveData.blendOffset.field0_0x0 = 0;
+      s_cameras[0xfb][(int)localClientNum].skydiveData.blendOffset.field0_0x0._s_0.z = 0.0;
     }
   }
   pvVar3 = local_40;
@@ -1386,19 +1388,19 @@ CG_Camera_ResetToView(LocalClientNum_t param_1,CameraType param_2,RefdefView *pa
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-CameraDef * __cdecl CG_Camera_TryGetDef(LocalClientNum_t param_1,CameraType param_2)
+CameraDef * __cdecl CG_Camera_TryGetDef(LocalClientNum_t localClientNum,CameraType camType)
 
 {
   CameraDef *pCVar1;
   ClientCameraData *pCVar2;
   
-  if (((param_2 != CAMERA_INVALID) && ((int)param_2 < 0x100)) && (param_2 + ~CAMERA_INVALID < 0xfa))
+  if (((camType != CAMERA_INVALID) && ((int)camType < 0x100)) && (camType + ~CAMERA_INVALID < 0xfa))
   {
-    pCVar1 = BG_Camera_GetDef(param_2);
+    pCVar1 = BG_Camera_GetDef(camType);
     return pCVar1;
   }
-  if (param_2 - CAMERA_CAR < 4) {
-    pCVar2 = CG_Camera_GetData(param_1,param_2);
+  if (camType - CAMERA_CAR < 4) {
+    pCVar2 = CG_Camera_GetData(localClientNum,camType);
     return pCVar2->camDef;
   }
   return (CameraDef *)0x0;
@@ -1435,34 +1437,36 @@ CameraDef * __cdecl CG_Camera_TryGetDef(LocalClientNum_t param_1,CameraType para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_Camera_PostUpdate(LocalClientNum_t param_1,RefdefView *param_2,bool param_3,bool param_4)
+CG_Camera_PostUpdate
+          (LocalClientNum_t localClientNum,RefdefView *refdef,bool updateShakeCam,
+          bool serverFeedback)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  ClActiveClient *pCVar3;
-  CgHandler *pCVar4;
-  vec3_t *pvVar5;
+  ClActiveClient *activeClient;
+  CgHandler *handler;
+  vec3_t *clViewangles;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_3) {
-    CG_ShakeCamera(param_1);
+  if (updateShakeCam) {
+    CG_ShakeCamera(localClientNum);
   }
-  if (param_4) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+  if (serverFeedback) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x2c1,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    pCVar3 = ClActiveClient::GetClient(param_1);
-    pCVar4 = CgHandler::getHandler(pcVar2->localClientNum);
-    bVar1 = BG_IsClientVehicleCamera(&pcVar2->predictedPlayerState,(BgHandler *)pCVar4);
+    activeClient = ClActiveClient::GetClient(localClientNum);
+    handler = CgHandler::getHandler(pcVar2->localClientNum);
+    bVar1 = BG_IsClientVehicleCamera(&pcVar2->predictedPlayerState,(BgHandler *)handler);
     if (bVar1) {
-      pvVar5 = &pcVar2->refdefViewAngles;
+      clViewangles = &pcVar2->refdefViewAngles;
     }
     else {
       local_38.v[0] =
@@ -1471,11 +1475,11 @@ CG_Camera_PostUpdate(LocalClientNum_t param_1,RefdefView *param_2,bool param_3,b
            (pcVar2->refdefViewAngles).v[1] - (pcVar2->predictedPlayerState).delta_angles.v[1];
       local_38.v[2] =
            (pcVar2->refdefViewAngles).v[2] - (pcVar2->predictedPlayerState).delta_angles.v[2];
-      pvVar5 = &local_38;
+      clViewangles = &local_38;
     }
-    ClActiveClient_SetCLViewangles(pCVar3,pvVar5);
+    ClActiveClient_SetCLViewangles(activeClient,clViewangles);
   }
-  CG_Camera_CheckSanity(param_2);
+  CG_Camera_CheckSanity(refdef);
   return;
 }
 
@@ -1485,21 +1489,22 @@ CG_Camera_PostUpdate(LocalClientNum_t param_1,RefdefView *param_2,bool param_3,b
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
-CameraDef * __cdecl CG_Camera_Active_TryGetDef(LocalClientNum_t param_1)
+CameraDef * __cdecl CG_Camera_Active_TryGetDef(LocalClientNum_t localClientNum)
 
 {
-  CameraType CVar1;
-  CameraDef *pCVar2;
+  CameraType cameraIndex;
+  CameraDef *pCVar1;
   
-  CVar1 = CG_Camera_Active_Get(param_1);
-  if (((CVar1 != CAMERA_INVALID) && ((int)CVar1 < 0x100)) && (CVar1 + ~CAMERA_INVALID < 0xfa)) {
-    pCVar2 = BG_Camera_GetDef(CVar1);
-    if (pCVar2 == (CameraDef *)0x0) {
+  cameraIndex = CG_Camera_Active_Get(localClientNum);
+  if (((cameraIndex != CAMERA_INVALID) && ((int)cameraIndex < 0x100)) &&
+     (cameraIndex + ~CAMERA_INVALID < 0xfa)) {
+    pCVar1 = BG_Camera_GetDef(cameraIndex);
+    if (pCVar1 == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x2df,
                          ASSERT_TYPE_ASSERT,"(camDef != nullptr)","%s");
     }
-    return pCVar2;
+    return pCVar1;
   }
   return (CameraDef *)0x0;
 }
@@ -1509,10 +1514,10 @@ CameraDef * __cdecl CG_Camera_Active_TryGetDef(LocalClientNum_t param_1)
 
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
-bool __cdecl CameraType_Is_Valid(CameraType param_1)
+bool __cdecl CameraType_Is_Valid(CameraType ct)
 
 {
-  if ((param_1 != CAMERA_INVALID) && ((int)param_1 < 0x100)) {
+  if ((ct != CAMERA_INVALID) && ((int)ct < 0x100)) {
     return true;
   }
   return false;
@@ -1546,7 +1551,7 @@ bool __cdecl CameraType_Is_Valid(CameraType param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_IsSkydiveSpectatorOrKillcam(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_IsSkydiveSpectatorOrKillcam(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -1554,8 +1559,8 @@ bool __cdecl CG_Camera_IsSkydiveSpectatorOrKillcam(LocalClientNum_t param_1)
   uint uVar3;
   cg_t *pcVar4;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(localClientNum);
   if ((!bVar2) &&
      (uVar1 = (pcVar4->predictedPlayerState).cameraTypeIndex,
      uVar3 = BG_Camera_GetSkydiveOrbitDefIndex(), uVar3 != uVar1)) {
@@ -1575,7 +1580,7 @@ bool __cdecl CG_Camera_IsSkydiveSpectatorOrKillcam(LocalClientNum_t param_1)
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Active_IsThirdPerson(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_Active_IsThirdPerson(LocalClientNum_t localClientNum)
 
 {
   CameraType CVar1;
@@ -1584,10 +1589,10 @@ bool __cdecl CG_Camera_Active_IsThirdPerson(LocalClientNum_t param_1)
   CameraType CVar4;
   CameraDef *pCVar5;
   
-  CVar4 = CG_Camera_Active_Get(param_1);
-  CVar1 = s_cameraTransition[(int)param_1].lastActiveCamera;
-  bVar3 = s_cameraTransition[(int)param_1].active;
-  bVar2 = CG_Camera_IsSkydiveSpectatorOrKillcam(param_1);
+  CVar4 = CG_Camera_Active_Get(localClientNum);
+  CVar1 = s_cameraTransition[(int)localClientNum].lastActiveCamera;
+  bVar3 = s_cameraTransition[(int)localClientNum].active;
+  bVar2 = CG_Camera_IsSkydiveSpectatorOrKillcam(localClientNum);
   if (bVar2) {
 LAB_1403cba97:
     bVar3 = false;
@@ -1597,12 +1602,12 @@ LAB_1403cba97:
 LAB_1403cba6f:
       if ((CVar4 == CAMERA_INVALID) || (0xff < (int)CVar4)) goto LAB_1403cba97;
       if (4 < CVar4 - CAMERA_MAX_DEF_INDEX) {
-        pCVar5 = CG_Camera_Active_TryGetDef(param_1);
+        pCVar5 = CG_Camera_Active_TryGetDef(localClientNum);
         if (pCVar5->profile == CAMERAPROFILE_FIRST_PERSON_VIEW) goto LAB_1403cba97;
       }
     }
     else {
-      bVar3 = CG_Camera_Transition_IsHidingWorldmodel(param_1,true);
+      bVar3 = CG_Camera_Transition_IsHidingWorldmodel(localClientNum,true);
       if (bVar3) goto LAB_1403cba6f;
     }
     bVar3 = true;
@@ -1640,19 +1645,20 @@ LAB_1403cba6f:
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_InCameraOrTransition(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_InCameraOrTransition(LocalClientNum_t localClientNum)
 
 {
   CameraType CVar1;
   cg_t *pcVar2;
   longlong lVar3;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  lVar3 = (**(code **)(pcVar2->nextSnap->_padding_ + 8))(pcVar2->nextSnap,param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  lVar3 = (**(code **)(pcVar2->nextSnap->_padding_ + 8))(pcVar2->nextSnap,localClientNum);
   if (*(int *)(lVar3 + 0x11d8) == 0) {
-    CVar1 = CG_Camera_Active_Get(param_1);
-    if (((CVar1 == CAMERA_INVALID) || (CVar1 == s_cameraTransition[(int)param_1].lastActiveCamera))
-       && (s_cameraTransition[(int)param_1].active == false)) {
+    CVar1 = CG_Camera_Active_Get(localClientNum);
+    if (((CVar1 == CAMERA_INVALID) ||
+        (CVar1 == s_cameraTransition[(int)localClientNum].lastActiveCamera)) &&
+       (s_cameraTransition[(int)localClientNum].active == false)) {
       return false;
     }
   }
@@ -1666,14 +1672,15 @@ bool __cdecl CG_Camera_InCameraOrTransition(LocalClientNum_t param_1)
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Transition_IsActive(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_Transition_IsActive(LocalClientNum_t localClientNum)
 
 {
   CameraType CVar1;
   
-  CVar1 = CG_Camera_Active_Get(param_1);
-  if (((CVar1 == CAMERA_INVALID) || (CVar1 == s_cameraTransition[(int)param_1].lastActiveCamera)) &&
-     (s_cameraTransition[(int)param_1].active == false)) {
+  CVar1 = CG_Camera_Active_Get(localClientNum);
+  if (((CVar1 == CAMERA_INVALID) ||
+      (CVar1 == s_cameraTransition[(int)localClientNum].lastActiveCamera)) &&
+     (s_cameraTransition[(int)localClientNum].active == false)) {
     return false;
   }
   return true;
@@ -1714,7 +1721,8 @@ bool __cdecl CG_Camera_Transition_IsActive(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Transition_IsHidingWorldmodel(LocalClientNum_t param_1,bool param_2)
+bool __cdecl
+CG_Camera_Transition_IsHidingWorldmodel(LocalClientNum_t localClientNum,bool forceCheck)
 
 {
   float fVar1;
@@ -1725,41 +1733,40 @@ bool __cdecl CG_Camera_Transition_IsHidingWorldmodel(LocalClientNum_t param_1,bo
   int iVar6;
   ClientCameraData *pCVar7;
   cg_t *pcVar8;
-  cpose_t *pcVar9;
-  DObj *pDVar10;
+  cpose_t *pose;
+  DObj *obj;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  bVar4 = CG_Camera_IsSkydiveSpectatorOrKillcam(param_1);
+  bVar4 = CG_Camera_IsSkydiveSpectatorOrKillcam(localClientNum);
   if (!bVar4) {
-    pCVar7 = CG_Camera_GetData(param_1,CAMERA_CAR);
+    pCVar7 = CG_Camera_GetData(localClientNum,CAMERA_CAR);
     if (((pCVar7->initialized != false) && (pCVar7->camDef != (CameraDef *)0x0)) &&
        (pCVar7->camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
       return true;
     }
-    if (((!param_2) &&
-        ((CVar5 = CG_Camera_Active_Get(param_1), CVar5 == CAMERA_INVALID ||
-         (CVar5 == s_cameraTransition[(int)param_1].lastActiveCamera)))) &&
-       (s_cameraTransition[(int)param_1].active == false)) {
+    if (((!forceCheck) &&
+        ((CVar5 = CG_Camera_Active_Get(localClientNum), CVar5 == CAMERA_INVALID ||
+         (CVar5 == s_cameraTransition[(int)localClientNum].lastActiveCamera)))) &&
+       (s_cameraTransition[(int)localClientNum].active == false)) {
       return false;
     }
-    CVar5 = CG_Camera_Active_Get(param_1);
-    if ((CVar5 != s_cameraTransition[(int)param_1].lastActiveCamera) ||
-       (s_cameraTransition[(int)param_1].active != false)) {
-      pcVar8 = CG_GetLocalClientGlobals(param_1);
+    CVar5 = CG_Camera_Active_Get(localClientNum);
+    if ((CVar5 != s_cameraTransition[(int)localClientNum].lastActiveCamera) ||
+       (s_cameraTransition[(int)localClientNum].active != false)) {
+      pcVar8 = CG_GetLocalClientGlobals(localClientNum);
       iVar6 = (pcVar8->predictedPlayerState).clientNum;
-      bVar4 = CG_Entity_CanUseDObj(param_1,iVar6);
+      bVar4 = CG_Entity_CanUseDObj(localClientNum,iVar6);
       if (bVar4) {
-        pcVar9 = CG_GetPose(param_1,iVar6);
-        pDVar10 = Com_GetClientDObj(iVar6,param_1);
-        if (((pDVar10 != (DObj *)0x0) && (bVar4 = DObjVerifyNumBones(pDVar10), bVar4)) &&
-           (iVar6 = CG_DObjGetWorldTagPos(pcVar9,pDVar10,scr_const.j_spine4,&local_38), iVar6 != 0))
-        {
-          fVar1 = local_38.v[0] - s_cameraTransition[(int)param_1].lastViewEyePos.v[0];
-          fVar2 = local_38.v[1] - s_cameraTransition[(int)param_1].lastViewEyePos.v[1];
-          fVar3 = local_38.v[2] - s_cameraTransition[(int)param_1].lastViewEyePos.v[2];
+        pose = CG_GetPose(localClientNum,iVar6);
+        obj = Com_GetClientDObj(iVar6,localClientNum);
+        if (((obj != (DObj *)0x0) && (bVar4 = DObjVerifyNumBones(obj), bVar4)) &&
+           (iVar6 = CG_DObjGetWorldTagPos(pose,obj,scr_const.j_spine4,&local_38), iVar6 != 0)) {
+          fVar1 = local_38.v[0] - s_cameraTransition[(int)localClientNum].lastViewEyePos.v[0];
+          fVar2 = local_38.v[1] - s_cameraTransition[(int)localClientNum].lastViewEyePos.v[1];
+          fVar3 = local_38.v[2] - s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2];
           return fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= s_wmHideDist * s_wmHideDist;
         }
         return false;
@@ -1772,7 +1779,8 @@ bool __cdecl CG_Camera_Transition_IsHidingWorldmodel(LocalClientNum_t param_1,bo
 
 // 1403DB070  GetCartesianCoordinates  (universal/com_vector.h:825)
 
-void __cdecl GetCartesianCoordinates(float param_1,float param_2,float param_3,vec3_t *param_4)
+void __cdecl
+GetCartesianCoordinates(float zenithAngle,float azimuthAngle,float radius,vec3_t *vector)
 
 {
   float local_res18 [2];
@@ -1780,16 +1788,16 @@ void __cdecl GetCartesianCoordinates(float param_1,float param_2,float param_3,v
   float local_48;
   float local_44 [15];
   
-  if (param_3 <= 0.0) {
+  if (radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector.h",0x340,
                        ASSERT_TYPE_ASSERT,"(radius > 0.0f)","%s");
   }
-  FastSinCos(param_1,local_res18,local_44);
-  FastSinCos(param_2,&local_48,local_res20);
-  param_4->v[2] = param_3 * local_44[0];
-  param_4->v[0] = param_3 * local_res18[0] * local_res20[0];
-  param_4->v[1] = param_3 * local_res18[0] * local_48;
+  FastSinCos(zenithAngle,local_res18,local_44);
+  FastSinCos(azimuthAngle,&local_48,local_res20);
+  vector->v[2] = radius * local_44[0];
+  vector->v[0] = radius * local_res18[0] * local_res20[0];
+  vector->v[1] = radius * local_res18[0] * local_48;
   return;
 }
 
@@ -1800,18 +1808,19 @@ void __cdecl GetCartesianCoordinates(float param_1,float param_2,float param_3,v
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Transition_IsHidingViewmodel(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_Transition_IsHidingViewmodel(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   CameraType CVar2;
   
-  bVar1 = CG_Camera_IsSkydiveSpectatorOrKillcam(param_1);
+  bVar1 = CG_Camera_IsSkydiveSpectatorOrKillcam(localClientNum);
   if (!bVar1) {
-    CVar2 = CG_Camera_Active_Get(param_1);
-    if (((CVar2 != CAMERA_INVALID) && (CVar2 != s_cameraTransition[(int)param_1].lastActiveCamera))
-       || (s_cameraTransition[(int)param_1].active != false)) {
-      bVar1 = CG_Utils_IsActionCamActive(param_1);
+    CVar2 = CG_Camera_Active_Get(localClientNum);
+    if (((CVar2 != CAMERA_INVALID) &&
+        (CVar2 != s_cameraTransition[(int)localClientNum].lastActiveCamera)) ||
+       (s_cameraTransition[(int)localClientNum].active != false)) {
+      bVar1 = CG_Utils_IsActionCamActive(localClientNum);
       if (!bVar1) {
         return true;
       }
@@ -1852,16 +1861,17 @@ bool __cdecl CG_Camera_Transition_IsHidingViewmodel(LocalClientNum_t param_1)
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Camera_OnFinalizeViewValues(LocalClientNum_t param_1,RefdefView *param_2)
+void __cdecl CG_Camera_OnFinalizeViewValues(LocalClientNum_t localClientNum,RefdefView *refdefView)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   cg_t *pcVar3;
   CameraDef *pCVar4;
-  RefdefView *pRVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
+  RefdefView *refdefView_00;
+  longlong lVar5;
+  vec3_t *pvVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
@@ -1870,82 +1880,81 @@ void __cdecl CG_Camera_OnFinalizeViewValues(LocalClientNum_t param_1,RefdefView 
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_158 [32];
   vec3_t local_110;
   tmat33_t<vec3_t> local_100;
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_158;
-  lVar6 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar5 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x36d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  s_cameras[0xfb][lVar6].skydiveData.lastCameraTime = pcVar2->time;
-  AxisToQuat(&(pcVar2->refdef).view.axis,&s_cameras[0xfb][lVar6].skydiveData.lastCameraRot);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  s_cameras[0xfb][lVar5].skydiveData.lastCameraTime = pcVar2->time;
+  AxisToQuat(&(pcVar2->refdef).view.axis,&s_cameras[0xfb][lVar5].skydiveData.lastCameraRot);
   RefdefView_GetOrg(&(pcVar2->refdef).view,
-                    (vec3_t *)&s_cameras[0xfb][lVar6].skydiveData.lastCameraPos);
-  CG_Camera_Transition_FinalizeViewValues(param_1,param_2);
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+                    (vec3_t *)&s_cameras[0xfb][lVar5].skydiveData.lastCameraPos);
+  CG_Camera_Transition_FinalizeViewValues(localClientNum,refdefView);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 != (cg_t *)0x0) {
-    if ((s_cameraDeathCam[lVar6].camType != INACTIVE) &&
+    if ((s_cameraDeathCam[lVar5].camType != INACTIVE) &&
        ((pcVar2->predictedPlayerState).pm_type < 7)) {
-      s_cameraDeathCam[lVar6].camType = INACTIVE;
-      s_cameraDeathCam[lVar6].time = 0.0;
-      s_cameraDeathCam[lVar6].totalTime = 0.0;
-      s_cameraDeathCam[lVar6].supportsFOV = false;
-      s_cameraDeathCam[lVar6].vehEntNum = 0x7ff;
+      s_cameraDeathCam[lVar5].camType = INACTIVE;
+      s_cameraDeathCam[lVar5].time = 0.0;
+      s_cameraDeathCam[lVar5].totalTime = 0.0;
+      s_cameraDeathCam[lVar5].supportsFOV = false;
+      s_cameraDeathCam[lVar5].vehEntNum = 0x7ff;
     }
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    if (param_1 < LOCAL_CLIENT_COUNT) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    if (localClientNum < LOCAL_CLIENT_COUNT) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xdb4,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      s_cameraStates[lVar6].lastRenderedClient = (pcVar3->predictedPlayerState).clientNum;
+      s_cameraStates[lVar5].lastRenderedClient = (pcVar3->predictedPlayerState).clientNum;
       bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(&(pcVar3->predictedPlayerState).eFlags,ACTIVE,2);
-      *(bool *)(lVar6 * 0x28 + 0x148c3ff94) = bVar1;
-      pCVar4 = CG_Camera_Active_TryGetDef(param_1);
+      *(bool *)(lVar5 * 0x28 + 0x148c3ff94) = bVar1;
+      pCVar4 = CG_Camera_Active_TryGetDef(localClientNum);
       if (pCVar4 != (CameraDef *)0x0) {
         if ((pCVar4->profile == CAMERAPROFILE_FIRST_PERSON_VIEW) &&
            ((pCVar4->firstPerson).applyOffset != false)) {
           AnglesToAxis(&pcVar2->baseGunAngles,&local_100);
-          pvVar7 = &(pCVar4->firstPerson).offsetTranslation;
-          if (pvVar7 == &local_110) {
+          pvVar6 = &(pCVar4->firstPerson).offsetTranslation;
+          if (pvVar6 == &local_110) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                                ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
           }
-          fVar16 = (pCVar4->firstPerson).offsetTranslation.v[1];
-          fVar12 = fVar16 * (float)local_100._12_4_;
-          fVar14 = pvVar7->v[0];
-          fVar9 = fVar14 * (float)local_100._0_4_;
-          fVar15 = (pCVar4->firstPerson).offsetTranslation.v[2];
-          fVar8 = fVar15 * (float)local_100._24_4_;
-          fVar13 = fVar16 * (float)local_100._16_4_;
-          fVar10 = fVar14 * (float)local_100._4_4_;
-          fVar11 = fVar15 * (float)local_100._28_4_;
-          fVar16 = fVar16 * (float)local_100._20_4_;
-          fVar14 = fVar14 * (float)local_100._8_4_;
-          fVar15 = fVar15 * (float)local_100._32_4_;
-          pRVar5 = &(pcVar2->refdef).view;
-          RefdefView_GetOrg(pRVar5,&local_110);
-          local_110.v[0] = fVar12 + fVar9 + fVar8 + local_110.v[0];
-          local_110.v[1] = fVar10 + fVar13 + fVar11 + local_110.v[1];
-          local_110.v[2] = fVar16 + fVar14 + fVar15 + local_110.v[2];
-          RefdefView_SetOrg(pRVar5,&local_110);
-          pvVar7 = &local_110;
-          for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-            *(undefined1 *)pvVar7 = 0;
-            pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+          fVar15 = (pCVar4->firstPerson).offsetTranslation.v[1];
+          fVar11 = fVar15 * (float)local_100._12_4_;
+          fVar13 = pvVar6->v[0];
+          fVar8 = fVar13 * (float)local_100._0_4_;
+          fVar14 = (pCVar4->firstPerson).offsetTranslation.v[2];
+          fVar7 = fVar14 * (float)local_100._24_4_;
+          fVar12 = fVar15 * (float)local_100._16_4_;
+          fVar9 = fVar13 * (float)local_100._4_4_;
+          fVar10 = fVar14 * (float)local_100._28_4_;
+          fVar15 = fVar15 * (float)local_100._20_4_;
+          fVar13 = fVar13 * (float)local_100._8_4_;
+          fVar14 = fVar14 * (float)local_100._32_4_;
+          refdefView_00 = &(pcVar2->refdef).view;
+          RefdefView_GetOrg(refdefView_00,&local_110);
+          local_110.v[0] = fVar11 + fVar8 + fVar7 + local_110.v[0];
+          local_110.v[1] = fVar9 + fVar12 + fVar10 + local_110.v[1];
+          local_110.v[2] = fVar15 + fVar13 + fVar14 + local_110.v[2];
+          RefdefView_SetOrg(refdefView_00,&local_110);
+          pvVar6 = &local_110;
+          for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+            *(undefined1 *)pvVar6 = 0;
+            pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
           }
         }
         CG_Camera_CheckSanity(&(pcVar2->refdef).view);
@@ -1968,15 +1977,15 @@ void __cdecl CG_Camera_OnFinalizeViewValues(LocalClientNum_t param_1,RefdefView 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_GetOverrideFOV(LocalClientNum_t param_1,float *param_2)
+bool __cdecl CG_Camera_GetOverrideFOV(LocalClientNum_t localClientNum,float *overrideFovDeg)
 
 {
   CameraDef *pCVar1;
   
-  *param_2 = 65.0;
-  pCVar1 = CG_Camera_Active_TryGetDef(param_1);
+  *overrideFovDeg = 65.0;
+  pCVar1 = CG_Camera_Active_TryGetDef(localClientNum);
   if ((pCVar1 != (CameraDef *)0x0) && (pCVar1->overrideFOV != false)) {
-    *param_2 = pCVar1->FOV;
+    *overrideFovDeg = pCVar1->FOV;
     return true;
   }
   return false;
@@ -1987,17 +1996,19 @@ bool __cdecl CG_Camera_GetOverrideFOV(LocalClientNum_t param_1,float *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_GetOverrideRadialBlur(LocalClientNum_t param_1,float *param_2,float *param_3)
+bool __cdecl
+CG_Camera_GetOverrideRadialBlur
+          (LocalClientNum_t localClientNum,float *outOverrideRadius,float *outOverrideStrength)
 
 {
   CameraDef *pCVar1;
   
-  *param_2 = 1.0;
-  *param_3 = 0.0;
-  pCVar1 = CG_Camera_Active_TryGetDef(param_1);
+  *outOverrideRadius = 1.0;
+  *outOverrideStrength = 0.0;
+  pCVar1 = CG_Camera_Active_TryGetDef(localClientNum);
   if ((pCVar1 != (CameraDef *)0x0) && (pCVar1->overrideRadialBlur != false)) {
-    *param_2 = pCVar1->radialBlurRadius;
-    *param_3 = pCVar1->radialBlurStrength;
+    *outOverrideRadius = pCVar1->radialBlurRadius;
+    *outOverrideStrength = pCVar1->radialBlurStrength;
     return true;
   }
   return false;
@@ -2010,18 +2021,18 @@ bool __cdecl CG_Camera_GetOverrideRadialBlur(LocalClientNum_t param_1,float *par
 
 bool __cdecl
 CG_Camera_GetOverrideLensProfile
-          (LocalClientNum_t param_1,int *param_2,float *param_3,float *param_4,float *param_5,
-          float *param_6)
+          (LocalClientNum_t localClientNum,int *outOverrideProfile,float *outFocalLength,
+          float *outFStop,float *outScale,float *outUVScale)
 
 {
   CameraDef *pCVar1;
   
-  *param_2 = 0;
-  *param_3 = 0.0;
-  *param_4 = 0.0;
-  *param_5 = 1.0;
-  *param_6 = 1.0;
-  pCVar1 = CG_Camera_Active_TryGetDef(param_1);
+  *outOverrideProfile = 0;
+  *outFocalLength = 0.0;
+  *outFStop = 0.0;
+  *outScale = 1.0;
+  *outUVScale = 1.0;
+  pCVar1 = CG_Camera_Active_TryGetDef(localClientNum);
   if (pCVar1 != (CameraDef *)0x0) {
     if (LENS_PROFILE_TELESCOPIC < pCVar1->overrideLensProfile) {
                     /* WARNING: Subroutine does not return */
@@ -2033,11 +2044,11 @@ CG_Camera_GetOverrideLensProfile
                         );
     }
     if (pCVar1->overrideLensProfile != LENS_PROFILE_NONE) {
-      *param_2 = pCVar1->overrideLensProfile;
-      *param_3 = pCVar1->lensFocalLength;
-      *param_4 = pCVar1->lensFStop;
-      *param_5 = pCVar1->lensScale;
-      *param_6 = pCVar1->lensUVScale;
+      *outOverrideProfile = pCVar1->overrideLensProfile;
+      *outFocalLength = pCVar1->lensFocalLength;
+      *outFStop = pCVar1->lensFStop;
+      *outScale = pCVar1->lensScale;
+      *outUVScale = pCVar1->lensUVScale;
       return true;
     }
   }
@@ -2047,7 +2058,7 @@ CG_Camera_GetOverrideLensProfile
 
 // 1403CD720  CG_Camera_GetInputCharValueWithThreshold  (cgame/cg_camera.cpp:997)
 
-float __cdecl CG_Camera_GetInputCharValueWithThreshold(char param_1,char param_2)
+float __cdecl CG_Camera_GetInputCharValueWithThreshold(char value,char threshold)
 
 {
   undefined1 auVar1 [16];
@@ -2057,10 +2068,10 @@ float __cdecl CG_Camera_GetInputCharValueWithThreshold(char param_1,char param_2
   float fVar5;
   undefined1 auVar6 [64];
   
-  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)param_1));
-  fVar5 = ABS((float)(int)param_1);
+  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)value));
+  fVar5 = ABS((float)(int)value);
   auVar4 = ZEXT1264(ZEXT812(0));
-  fVar2 = I_fclamp((float)(int)param_2,0.0,126.0);
+  fVar2 = I_fclamp((float)(int)threshold,0.0,126.0);
   if (fVar2 <= fVar5) {
     auVar3._0_4_ = -(fVar5 - fVar2);
     auVar3._4_4_ = 0x80000000;
@@ -2079,7 +2090,7 @@ float __cdecl CG_Camera_GetInputCharValueWithThreshold(char param_1,char param_2
 
 // 1403CC1C0  CG_Camera_DampLerp  (cgame/cg_camera.cpp:1067)
 
-void __cdecl CG_Camera_DampLerp(float *param_1,float param_2,float param_3,float param_4)
+void __cdecl CG_Camera_DampLerp(float *cur,float dst,float frameTime,float speed)
 
 {
   uint uVar1;
@@ -2095,17 +2106,17 @@ void __cdecl CG_Camera_DampLerp(float *param_1,float param_2,float param_3,float
   undefined1 auVar10 [16];
   
   auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
+  auVar7._0_4_ = frameTime;
   auVar10 = SUB6416(ZEXT464(0x3c888889),0);
-  if ((param_3 <= 0.016666668) || (1.0 <= param_3)) {
+  if ((frameTime <= 0.016666668) || (1.0 <= frameTime)) {
     iVar5 = 1;
     auVar9 = auVar7._0_16_;
   }
   else {
     auVar9._0_12_ = ZEXT812(0);
     auVar9._12_4_ = 0;
-    auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(param_3 * 59.999996)),1);
-    fVar8 = param_3 - auVar9._0_4_;
+    auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(frameTime * 59.999996)),1);
+    fVar8 = frameTime - auVar9._0_4_;
     iVar5 = (int)auVar9._0_4_;
     auVar9 = auVar10;
     if (0.0 < fVar8) {
@@ -2115,34 +2126,34 @@ void __cdecl CG_Camera_DampLerp(float *param_1,float param_2,float param_3,float
   }
   uVar4 = 0;
   if (3 < iVar5) {
-    fVar8 = *param_1;
+    fVar8 = *cur;
     uVar1 = iVar5 - 1;
     uVar6 = 2;
     do {
       auVar3 = vpcmpeqd_avx(ZEXT416(uVar4),ZEXT416(uVar1));
       auVar3 = vblendvps_avx(auVar10,auVar9,auVar3);
-      fVar8 = auVar3._0_4_ * (param_2 - fVar8) * param_4 + fVar8;
+      fVar8 = auVar3._0_4_ * (dst - fVar8) * speed + fVar8;
       uVar4 = uVar4 + 4;
       auVar3 = vpcmpeqd_avx(ZEXT416(uVar6 - 1),ZEXT416(uVar1));
       auVar3 = vblendvps_avx(auVar10,auVar9,auVar3);
-      fVar8 = auVar3._0_4_ * (param_2 - fVar8) * param_4 + fVar8;
+      fVar8 = auVar3._0_4_ * (dst - fVar8) * speed + fVar8;
       auVar3 = vpcmpeqd_avx(ZEXT416(uVar6),ZEXT416(uVar1));
       auVar3 = vblendvps_avx(auVar10,auVar9,auVar3);
-      fVar8 = auVar3._0_4_ * (param_2 - fVar8) * param_4 + fVar8;
+      fVar8 = auVar3._0_4_ * (dst - fVar8) * speed + fVar8;
       uVar2 = uVar6 + 1;
       uVar6 = uVar6 + 4;
       auVar3 = vpcmpeqd_avx(ZEXT416(uVar2),ZEXT416(uVar1));
       auVar3 = vblendvps_avx(auVar10,auVar9,auVar3);
-      fVar8 = auVar3._0_4_ * (param_2 - fVar8) * param_4 + fVar8;
+      fVar8 = auVar3._0_4_ * (dst - fVar8) * speed + fVar8;
     } while ((int)uVar4 < iVar5 + -3);
-    *param_1 = fVar8;
+    *cur = fVar8;
   }
   if ((int)uVar4 < iVar5) {
     do {
       auVar3 = vpcmpeqd_avx(ZEXT416(uVar4),ZEXT416(iVar5 - 1));
       auVar3 = vblendvps_avx(auVar10,auVar9,auVar3);
       uVar4 = uVar4 + 1;
-      *param_1 = auVar3._0_4_ * (param_2 - *param_1) * param_4 + *param_1;
+      *cur = auVar3._0_4_ * (dst - *cur) * speed + *cur;
     } while ((int)uVar4 < iVar5);
   }
   return;
@@ -2151,7 +2162,7 @@ void __cdecl CG_Camera_DampLerp(float *param_1,float param_2,float param_3,float
 
 // 1403CC3B0  CG_Camera_DampLerp  (cgame/cg_camera.cpp:1081)
 
-void __cdecl CG_Camera_DampLerp(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4)
+void __cdecl CG_Camera_DampLerp(vec3_t *cur,vec3_t *dst,float frameTime,float speed)
 
 {
   uint uVar1;
@@ -2171,17 +2182,17 @@ void __cdecl CG_Camera_DampLerp(vec3_t *param_1,vec3_t *param_2,float param_3,fl
   undefined1 auVar14 [16];
   
   auVar10._4_60_ = in_register_00001284;
-  auVar10._0_4_ = param_3;
+  auVar10._0_4_ = frameTime;
   auVar14 = SUB6416(ZEXT464(0x3c888889),0);
-  if ((param_3 <= 0.016666668) || (1.0 <= param_3)) {
+  if ((frameTime <= 0.016666668) || (1.0 <= frameTime)) {
     iVar7 = 1;
     auVar9 = auVar10._0_16_;
   }
   else {
     auVar9._0_12_ = ZEXT812(0);
     auVar9._12_4_ = 0;
-    auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(param_3 * 59.999996)),1);
-    fVar12 = param_3 - auVar9._0_4_;
+    auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(frameTime * 59.999996)),1);
+    fVar12 = frameTime - auVar9._0_4_;
     iVar7 = (int)auVar9._0_4_;
     auVar9 = auVar14;
     if (0.0 < fVar12) {
@@ -2191,72 +2202,72 @@ void __cdecl CG_Camera_DampLerp(vec3_t *param_1,vec3_t *param_2,float param_3,fl
   }
   uVar6 = 0;
   if (3 < iVar7) {
-    fVar12 = param_1->v[0];
-    fVar11 = param_1->v[1];
+    fVar12 = cur->v[0];
+    fVar11 = cur->v[1];
     uVar1 = iVar7 - 1;
-    fVar13 = param_1->v[2];
+    fVar13 = cur->v[2];
     uVar8 = 2;
     do {
-      fVar2 = param_2->v[1];
-      fVar3 = param_2->v[2];
+      fVar2 = dst->v[1];
+      fVar3 = dst->v[2];
       auVar5 = vpcmpeqd_avx(ZEXT416(uVar6),ZEXT416(uVar1));
       auVar5 = vblendvps_avx(auVar14,auVar9,auVar5);
-      fVar4 = auVar5._0_4_ * param_4;
-      fVar12 = fVar12 + (param_2->v[0] - fVar12) * fVar4;
-      param_1->v[0] = fVar12;
+      fVar4 = auVar5._0_4_ * speed;
+      fVar12 = fVar12 + (dst->v[0] - fVar12) * fVar4;
+      cur->v[0] = fVar12;
       fVar11 = (fVar2 - fVar11) * fVar4 + fVar11;
-      param_1->v[1] = fVar11;
+      cur->v[1] = fVar11;
       fVar13 = (fVar3 - fVar13) * fVar4 + fVar13;
-      param_1->v[2] = fVar13;
-      fVar2 = param_2->v[1];
-      fVar3 = param_2->v[2];
+      cur->v[2] = fVar13;
+      fVar2 = dst->v[1];
+      fVar3 = dst->v[2];
       auVar5 = vpcmpeqd_avx(ZEXT416(uVar8 - 1),ZEXT416(uVar1));
       auVar5 = vblendvps_avx(auVar14,auVar9,auVar5);
-      fVar4 = auVar5._0_4_ * param_4;
-      fVar12 = fVar12 + (param_2->v[0] - fVar12) * fVar4;
-      param_1->v[0] = fVar12;
+      fVar4 = auVar5._0_4_ * speed;
+      fVar12 = fVar12 + (dst->v[0] - fVar12) * fVar4;
+      cur->v[0] = fVar12;
       fVar11 = (fVar2 - fVar11) * fVar4 + fVar11;
-      param_1->v[1] = fVar11;
+      cur->v[1] = fVar11;
       fVar13 = (fVar3 - fVar13) * fVar4 + fVar13;
-      param_1->v[2] = fVar13;
-      fVar2 = param_2->v[2];
+      cur->v[2] = fVar13;
+      fVar2 = dst->v[2];
       auVar5 = vpcmpeqd_avx(ZEXT416(uVar8),ZEXT416(uVar1));
       auVar5 = vblendvps_avx(auVar14,auVar9,auVar5);
-      fVar3 = auVar5._0_4_ * param_4;
-      fVar12 = fVar12 + (param_2->v[0] - fVar12) * fVar3;
-      fVar11 = (param_2->v[1] - fVar11) * fVar3 + fVar11;
-      param_1->v[0] = fVar12;
-      param_1->v[1] = fVar11;
+      fVar3 = auVar5._0_4_ * speed;
+      fVar12 = fVar12 + (dst->v[0] - fVar12) * fVar3;
+      fVar11 = (dst->v[1] - fVar11) * fVar3 + fVar11;
+      cur->v[0] = fVar12;
+      cur->v[1] = fVar11;
       fVar13 = (fVar2 - fVar13) * fVar3 + fVar13;
-      param_1->v[2] = fVar13;
+      cur->v[2] = fVar13;
       auVar5 = vpcmpeqd_avx(ZEXT416(uVar8 + 1),ZEXT416(uVar1));
       auVar5 = vblendvps_avx(auVar14,auVar9,auVar5);
-      fVar2 = auVar5._0_4_ * param_4;
-      fVar12 = fVar12 + (param_2->v[0] - fVar12) * fVar2;
-      fVar11 = (param_2->v[1] - fVar11) * fVar2 + fVar11;
-      fVar13 = (param_2->v[2] - fVar13) * fVar2 + fVar13;
-      param_1->v[0] = fVar12;
-      param_1->v[1] = fVar11;
+      fVar2 = auVar5._0_4_ * speed;
+      fVar12 = fVar12 + (dst->v[0] - fVar12) * fVar2;
+      fVar11 = (dst->v[1] - fVar11) * fVar2 + fVar11;
+      fVar13 = (dst->v[2] - fVar13) * fVar2 + fVar13;
+      cur->v[0] = fVar12;
+      cur->v[1] = fVar11;
       uVar6 = uVar6 + 4;
       uVar8 = uVar8 + 4;
-      param_1->v[2] = fVar13;
+      cur->v[2] = fVar13;
     } while ((int)uVar6 < iVar7 + -3);
   }
   if ((int)uVar6 < iVar7) {
-    fVar12 = param_1->v[0];
-    fVar11 = param_1->v[1];
-    fVar13 = param_1->v[2];
+    fVar12 = cur->v[0];
+    fVar11 = cur->v[1];
+    fVar13 = cur->v[2];
     do {
       auVar5 = vpcmpeqd_avx(ZEXT416(uVar6),ZEXT416(iVar7 - 1));
       auVar5 = vblendvps_avx(auVar14,auVar9,auVar5);
-      fVar2 = auVar5._0_4_ * param_4;
-      fVar12 = fVar12 + (param_2->v[0] - fVar12) * fVar2;
-      fVar11 = fVar11 + (param_2->v[1] - fVar11) * fVar2;
+      fVar2 = auVar5._0_4_ * speed;
+      fVar12 = fVar12 + (dst->v[0] - fVar12) * fVar2;
+      fVar11 = fVar11 + (dst->v[1] - fVar11) * fVar2;
       uVar6 = uVar6 + 1;
-      fVar13 = fVar13 + (param_2->v[2] - fVar13) * fVar2;
-      param_1->v[2] = fVar13;
-      param_1->v[0] = fVar12;
-      param_1->v[1] = fVar11;
+      fVar13 = fVar13 + (dst->v[2] - fVar13) * fVar2;
+      cur->v[2] = fVar13;
+      cur->v[0] = fVar12;
+      cur->v[1] = fVar11;
     } while ((int)uVar6 < iVar7);
   }
   return;
@@ -2293,21 +2304,21 @@ void __cdecl CG_Camera_DampLerp(vec3_t *param_1,vec3_t *param_2,float param_3,fl
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_Camera_SkydiveCam_StartBlend(cg_t *param_1,ClientCameraData *param_2,vec3_t *param_3)
+CG_Camera_SkydiveCam_StartBlend(cg_t *cgameGlob,ClientCameraData *camData,vec3_t *cameraLocalOffset)
 
 {
-  (param_2->skydiveData).blendStartTime = (param_2->skydiveData).lastCameraTime;
-  (param_2->skydiveData).state = BLEND_IN;
-  (param_2->skydiveData).blendOffset.field0_0x0._s_0.x =
-       (param_2->skydiveData).lastLocalOffset.field0_0x0._s_0.x - param_3->v[0];
-  (param_2->skydiveData).blendOffset.field0_0x0._s_0.y =
-       (param_2->skydiveData).lastLocalOffset.field0_0x0._s_0.y - param_3->v[1];
-  (param_2->skydiveData).blendOffset.field0_0x0._s_0.z =
-       (param_2->skydiveData).lastLocalOffset.field0_0x0._s_0.z - param_3->v[2];
-  (param_2->skydiveData).blendStartRot.v[0] = (param_2->skydiveData).lastCameraRot.v[0];
-  (param_2->skydiveData).blendStartRot.v[1] = (param_2->skydiveData).lastCameraRot.v[1];
-  (param_2->skydiveData).blendStartRot.v[2] = (param_2->skydiveData).lastCameraRot.v[2];
-  (param_2->skydiveData).blendStartRot.v[3] = (param_2->skydiveData).lastCameraRot.v[3];
+  (camData->skydiveData).blendStartTime = (camData->skydiveData).lastCameraTime;
+  (camData->skydiveData).state = BLEND_IN;
+  (camData->skydiveData).blendOffset.field0_0x0._s_0.x =
+       (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.x - cameraLocalOffset->v[0];
+  (camData->skydiveData).blendOffset.field0_0x0._s_0.y =
+       (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.y - cameraLocalOffset->v[1];
+  (camData->skydiveData).blendOffset.field0_0x0._s_0.z =
+       (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.z - cameraLocalOffset->v[2];
+  (camData->skydiveData).blendStartRot.v[0] = (camData->skydiveData).lastCameraRot.v[0];
+  (camData->skydiveData).blendStartRot.v[1] = (camData->skydiveData).lastCameraRot.v[1];
+  (camData->skydiveData).blendStartRot.v[2] = (camData->skydiveData).lastCameraRot.v[2];
+  (camData->skydiveData).blendStartRot.v[3] = (camData->skydiveData).lastCameraRot.v[3];
   return;
 }
 
@@ -2346,32 +2357,32 @@ CG_Camera_SkydiveCam_StartBlend(cg_t *param_1,ClientCameraData *param_2,vec3_t *
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-bool __cdecl CG_Camera_SkydiveCam_Update(LocalClientNum_t param_1,RefdefView *param_2)
+bool __cdecl CG_Camera_SkydiveCam_Update(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
-  playerState_s *ppVar1;
-  uint uVar2;
-  RumbleGraph *pRVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  RefdefView *pRVar6;
-  bool bVar7;
-  CameraType CVar8;
-  uint uVar9;
-  cg_t *pcVar10;
-  ClientCameraData *pCVar11;
-  SuitDef *pSVar12;
-  CgHandler *pCVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
+  playerState_s *ps;
+  uint uVar1;
+  RumbleGraph *pRVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  RefdefView *pRVar5;
+  bool bVar6;
+  CameraType CVar7;
+  uint uVar8;
+  cg_t *pcVar9;
+  ClientCameraData *camData;
+  SuitDef *pSVar10;
+  CgHandler *handler;
+  longlong lVar11;
+  vec3_t *pvVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  undefined1 auVar23 [16];
+  undefined1 auVar20 [16];
   undefined1 auStackY_218 [32];
   vec3_t local_1d0;
   vec3_t local_1c0;
@@ -2391,285 +2402,285 @@ bool __cdecl CG_Camera_SkydiveCam_Update(LocalClientNum_t param_1,RefdefView *pa
   vec4_t local_d8;
   WorldUpReferenceFrame local_c8;
   ulonglong local_a0;
-  undefined1 auVar24 [64];
+  undefined1 auVar21 [64];
   
   local_188 = 0xfffffffffffffffe;
   local_a0 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_190 = param_2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_190 = inOutRefDef;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x499,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  CVar8 = CG_Camera_Active_Get(param_1);
-  if (CVar8 != CAMERA_MAX_DEF_INDEX) {
+  CVar7 = CG_Camera_Active_Get(localClientNum);
+  if (CVar7 != CAMERA_MAX_DEF_INDEX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x49a,
                        ASSERT_TYPE_ASSERT,
                        "(CameraType::CAMERA_SKYDIVE == CG_Camera_Active_Get( localClientNum ))","%s"
                       );
   }
-  bVar7 = Com_GameMode_SupportsFeature(PLAYER_THIRD_PERSON);
-  if (!bVar7) {
+  bVar6 = Com_GameMode_SupportsFeature(PLAYER_THIRD_PERSON);
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_THIRD_PERSON ))"
                        ,"%s");
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar10 == (cg_t *)0x0) {
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar9 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x49e,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  ppVar1 = &pcVar10->predictedPlayerState;
-  pCVar11 = CG_Camera_GetData(param_1,CAMERA_MAX_DEF_INDEX);
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = &pcVar9->predictedPlayerState;
+  camData = CG_Camera_GetData(localClientNum,CAMERA_MAX_DEF_INDEX);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar12 = BG_GetSuitDef((pcVar10->predictedPlayerState).suitIndex);
-  if (pSVar12 == (SuitDef *)0x0) {
+  pSVar10 = BG_GetSuitDef((pcVar9->predictedPlayerState).suitIndex);
+  if (pSVar10 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  if ((pcVar10->predictedPlayerState).skydivePlayerState.state == FreeFall) {
-    (pCVar11->skydiveData).params.heightOffset = pSVar12->skydive_camFreefallHeightOffset;
-    (pCVar11->skydiveData).params.pitchToDistanceGraph =
-         pSVar12->skydive_camFreefallPitchToDistanceGraph;
-    (pCVar11->skydiveData).params.pitchToForwardOffsetGraph =
-         pSVar12->skydive_camFreefallPitchToForwardOffsetGraph;
-    (pCVar11->skydiveData).params.pitchToModelPitchForwardOffsetGraph = (RumbleGraph *)0x0;
-    (pCVar11->skydiveData).params.pitchToModelRollSideOffsetGraph = (RumbleGraph *)0x0;
-    (pCVar11->skydiveData).params.pitchToModelRollUpOffsetGraph = (RumbleGraph *)0x0;
-    (pCVar11->skydiveData).params.blendTime = 0;
+  if ((pcVar9->predictedPlayerState).skydivePlayerState.state == FreeFall) {
+    (camData->skydiveData).params.heightOffset = pSVar10->skydive_camFreefallHeightOffset;
+    (camData->skydiveData).params.pitchToDistanceGraph =
+         pSVar10->skydive_camFreefallPitchToDistanceGraph;
+    (camData->skydiveData).params.pitchToForwardOffsetGraph =
+         pSVar10->skydive_camFreefallPitchToForwardOffsetGraph;
+    (camData->skydiveData).params.pitchToModelPitchForwardOffsetGraph = (RumbleGraph *)0x0;
+    (camData->skydiveData).params.pitchToModelRollSideOffsetGraph = (RumbleGraph *)0x0;
+    (camData->skydiveData).params.pitchToModelRollUpOffsetGraph = (RumbleGraph *)0x0;
+    (camData->skydiveData).params.blendTime = 0;
   }
   else {
-    (pCVar11->skydiveData).params.heightOffset = pSVar12->skydive_camParachuteHeightOffset;
-    (pCVar11->skydiveData).params.pitchToDistanceGraph =
-         pSVar12->skydive_camParachutePitchToDistanceGraph;
-    (pCVar11->skydiveData).params.pitchToForwardOffsetGraph =
-         pSVar12->skydive_camParachutePitchToForwardOffsetGraph;
-    (pCVar11->skydiveData).params.pitchToModelPitchForwardOffsetGraph =
-         pSVar12->skydive_camParachutePitchToModelPitchForwardOffsetGraph;
-    (pCVar11->skydiveData).params.pitchToModelRollSideOffsetGraph =
-         pSVar12->skydive_camParachutePitchToModelRollSideOffsetGraph;
-    (pCVar11->skydiveData).params.pitchToModelRollUpOffsetGraph =
-         pSVar12->skydive_camParachutePitchToModelRollUpOffsetGraph;
-    (pCVar11->skydiveData).params.blendTime =
-         (int)(pSVar12->skydive_camParachuteBlendInTime * 1000.0);
+    (camData->skydiveData).params.heightOffset = pSVar10->skydive_camParachuteHeightOffset;
+    (camData->skydiveData).params.pitchToDistanceGraph =
+         pSVar10->skydive_camParachutePitchToDistanceGraph;
+    (camData->skydiveData).params.pitchToForwardOffsetGraph =
+         pSVar10->skydive_camParachutePitchToForwardOffsetGraph;
+    (camData->skydiveData).params.pitchToModelPitchForwardOffsetGraph =
+         pSVar10->skydive_camParachutePitchToModelPitchForwardOffsetGraph;
+    (camData->skydiveData).params.pitchToModelRollSideOffsetGraph =
+         pSVar10->skydive_camParachutePitchToModelRollSideOffsetGraph;
+    (camData->skydiveData).params.pitchToModelRollUpOffsetGraph =
+         pSVar10->skydive_camParachutePitchToModelRollUpOffsetGraph;
+    (camData->skydiveData).params.blendTime =
+         (int)(pSVar10->skydive_camParachuteBlendInTime * 1000.0);
   }
-  CG_Camera_InitializeValues(pCVar11);
-  bVar7 = (pcVar10->predictedPlayerState).skydivePlayerState.state == FreeFall;
-  if ((bVar7) || ((pCVar11->skydiveData).parachuteDeployed != false)) {
-    bVar5 = false;
+  CG_Camera_InitializeValues(camData);
+  bVar6 = (pcVar9->predictedPlayerState).skydivePlayerState.state == FreeFall;
+  if ((bVar6) || ((camData->skydiveData).parachuteDeployed != false)) {
+    bVar4 = false;
   }
   else {
-    bVar5 = true;
+    bVar4 = true;
   }
-  RefdefView_GetOrg(param_2,&local_1b0);
-  CG_CalcErrorDecay(param_1,&local_1b0);
-  RefdefView_SetOrg(param_2,&local_1b0);
-  pCVar13 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_c8,ppVar1,(BgHandler *)pCVar13);
-  pvVar15 = &pcVar10->refdefViewAngles;
-  fVar17 = 0.0027777778;
-  fVar20 = 0.5;
-  auVar23._0_12_ = ZEXT812(0);
-  auVar23._12_4_ = 0;
-  auVar24 = ZEXT1664(auVar23);
-  auVar4 = vroundss_avx(auVar23,ZEXT416((uint)(pvVar15->v[0] * 0.0027777778 + 0.5)),1);
-  fVar21 = 360.0;
-  local_180.v[0] = (pvVar15->v[0] * 0.0027777778 - auVar4._0_4_) * 360.0;
-  fVar16 = (pcVar10->refdefViewAngles).v[1] * 0.0027777778;
-  auVar4 = vroundss_avx(auVar23,ZEXT416((uint)(fVar16 + 0.5)),1);
-  local_180.v[1] = (fVar16 - auVar4._0_4_) * 360.0;
-  fVar16 = (pcVar10->refdefViewAngles).v[2] * 0.0027777778;
-  auVar4 = vroundss_avx(auVar23,ZEXT416((uint)(fVar16 + 0.5)),1);
-  local_180.v[2] = (fVar16 - auVar4._0_4_) * 360.0;
-  pSVar12 = BG_GetSuitDef((pcVar10->predictedPlayerState).suitIndex);
-  if (pSVar12 == (SuitDef *)0x0) {
+  RefdefView_GetOrg(inOutRefDef,&local_1b0);
+  CG_CalcErrorDecay(localClientNum,&local_1b0);
+  RefdefView_SetOrg(inOutRefDef,&local_1b0);
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_c8,ps,(BgHandler *)handler);
+  pvVar12 = &pcVar9->refdefViewAngles;
+  fVar14 = 0.0027777778;
+  fVar17 = 0.5;
+  auVar20._0_12_ = ZEXT812(0);
+  auVar20._12_4_ = 0;
+  auVar21 = ZEXT1664(auVar20);
+  auVar3 = vroundss_avx(auVar20,ZEXT416((uint)(pvVar12->v[0] * 0.0027777778 + 0.5)),1);
+  fVar18 = 360.0;
+  local_180.v[0] = (pvVar12->v[0] * 0.0027777778 - auVar3._0_4_) * 360.0;
+  fVar13 = (pcVar9->refdefViewAngles).v[1] * 0.0027777778;
+  auVar3 = vroundss_avx(auVar20,ZEXT416((uint)(fVar13 + 0.5)),1);
+  local_180.v[1] = (fVar13 - auVar3._0_4_) * 360.0;
+  fVar13 = (pcVar9->refdefViewAngles).v[2] * 0.0027777778;
+  auVar3 = vroundss_avx(auVar20,ZEXT416((uint)(fVar13 + 0.5)),1);
+  local_180.v[2] = (fVar13 - auVar3._0_4_) * 360.0;
+  pSVar10 = BG_GetSuitDef((pcVar9->predictedPlayerState).suitIndex);
+  if (pSVar10 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4b9,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  auVar4 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar17 * local_180.v[0] + fVar20)),1);
-  fVar16 = I_fclamp((fVar17 * local_180.v[0] - auVar4._0_4_) * fVar21,-90.0,90.0);
+  auVar3 = vroundss_avx(auVar21._0_16_,ZEXT416((uint)(fVar14 * local_180.v[0] + fVar17)),1);
+  fVar13 = I_fclamp((fVar14 * local_180.v[0] - auVar3._0_4_) * fVar18,-90.0,90.0);
   local_148.v[0] = 0.0;
   local_148.v[1] = local_180.v[1];
   local_148.v[2] = 0.0;
   AnglesToAxis(&local_148,&local_170);
-  if ((pcVar10->predictedPlayerState).skydivePlayerState.state == FreeFall) {
+  if ((pcVar9->predictedPlayerState).skydivePlayerState.state == FreeFall) {
     local_1d0.v[0] = local_1b0.v[0];
     local_1d0.v[1] = local_1b0.v[1];
     local_1d0.v[2] = local_1b0.v[2];
-    if ((pCVar11->skydiveData).params.pitchToForwardOffsetGraph == (RumbleGraph *)0x0) {
+    if ((camData->skydiveData).params.pitchToForwardOffsetGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4cb,
                          ASSERT_TYPE_ASSERT,"( params.pitchToForwardOffsetGraph )",
                          "Suit %s must set a camera pitch to forward offset graph. This is a required field!"
                         );
     }
-    pRVar3 = (pCVar11->skydiveData).params.pitchToForwardOffsetGraph;
-    fVar17 = GraphGetValueFromFractionUnnormalized((uint)pRVar3->knotCount,pRVar3->knots,fVar16);
-    local_1d0.v[0] = fVar17 * (float)local_170._0_4_ + local_1d0.v[0];
-    local_1d0.v[1] = fVar17 * (float)local_170._4_4_ + local_1d0.v[1];
-    local_1d0.v[2] = fVar17 * (float)local_170._8_4_ + local_1d0.v[2];
+    pRVar2 = (camData->skydiveData).params.pitchToForwardOffsetGraph;
+    fVar14 = GraphGetValueFromFractionUnnormalized((uint)pRVar2->knotCount,pRVar2->knots,fVar13);
+    local_1d0.v[0] = fVar14 * (float)local_170._0_4_ + local_1d0.v[0];
+    local_1d0.v[1] = fVar14 * (float)local_170._4_4_ + local_1d0.v[1];
+    local_1d0.v[2] = fVar14 * (float)local_170._8_4_ + local_1d0.v[2];
   }
   else {
-    if ((pCVar11->skydiveData).params.pitchToForwardOffsetGraph == (RumbleGraph *)0x0) {
+    if ((camData->skydiveData).params.pitchToForwardOffsetGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4d2,
                          ASSERT_TYPE_ASSERT,"( params.pitchToForwardOffsetGraph )",
                          "Suit %s must set a camera pitch to forward offset graph. This is a required field!"
                         );
     }
-    if ((pCVar11->skydiveData).params.pitchToModelPitchForwardOffsetGraph == (RumbleGraph *)0x0) {
+    if ((camData->skydiveData).params.pitchToModelPitchForwardOffsetGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4d3,
                          ASSERT_TYPE_ASSERT,"( params.pitchToModelPitchForwardOffsetGraph )",
                          "Suit %s must set a camera pitch to model pitch forward offset graph. This is a required field!"
                         );
     }
-    if ((pCVar11->skydiveData).params.pitchToModelRollSideOffsetGraph == (RumbleGraph *)0x0) {
+    if ((camData->skydiveData).params.pitchToModelRollSideOffsetGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4d4,
                          ASSERT_TYPE_ASSERT,"( params.pitchToModelRollSideOffsetGraph )",
                          "Suit %s must set a camera pitch to model roll side offset graph. This is a required field!"
                         );
     }
-    if ((pCVar11->skydiveData).params.pitchToModelRollUpOffsetGraph == (RumbleGraph *)0x0) {
+    if ((camData->skydiveData).params.pitchToModelRollUpOffsetGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4d5,
                          ASSERT_TYPE_ASSERT,"( params.pitchToModelRollUpOffsetGraph )",
                          "Suit %s must set a camera pitch to model roll up offset graph. This is a required field!"
                         );
     }
-    pRVar3 = (pCVar11->skydiveData).params.pitchToForwardOffsetGraph;
-    fVar21 = GraphGetValueFromFractionUnnormalized((uint)pRVar3->knotCount,pRVar3->knots,fVar16);
-    pRVar3 = (pCVar11->skydiveData).params.pitchToModelPitchForwardOffsetGraph;
-    fVar18 = GraphGetValueFromFractionUnnormalized((uint)pRVar3->knotCount,pRVar3->knots,fVar16);
-    pRVar3 = (pCVar11->skydiveData).params.pitchToModelRollSideOffsetGraph;
-    fVar19 = GraphGetValueFromFractionUnnormalized((uint)pRVar3->knotCount,pRVar3->knots,fVar16);
-    pRVar3 = (pCVar11->skydiveData).params.pitchToModelRollUpOffsetGraph;
-    fVar20 = GraphGetValueFromFractionUnnormalized((uint)pRVar3->knotCount,pRVar3->knots,fVar16);
-    fVar17 = (pcVar10->predictedPlayerState).skydivePlayerState.roll;
-    fVar22 = ABS(fVar17);
-    fVar19 = -(fVar17 * fVar19);
-    fVar20 = fVar22 * fVar22 * fVar22 * fVar20;
-    fVar17 = -(fVar18 * (pcVar10->predictedPlayerState).skydivePlayerState.pitch);
+    pRVar2 = (camData->skydiveData).params.pitchToForwardOffsetGraph;
+    fVar18 = GraphGetValueFromFractionUnnormalized((uint)pRVar2->knotCount,pRVar2->knots,fVar13);
+    pRVar2 = (camData->skydiveData).params.pitchToModelPitchForwardOffsetGraph;
+    fVar15 = GraphGetValueFromFractionUnnormalized((uint)pRVar2->knotCount,pRVar2->knots,fVar13);
+    pRVar2 = (camData->skydiveData).params.pitchToModelRollSideOffsetGraph;
+    fVar16 = GraphGetValueFromFractionUnnormalized((uint)pRVar2->knotCount,pRVar2->knots,fVar13);
+    pRVar2 = (camData->skydiveData).params.pitchToModelRollUpOffsetGraph;
+    fVar17 = GraphGetValueFromFractionUnnormalized((uint)pRVar2->knotCount,pRVar2->knots,fVar13);
+    fVar14 = (pcVar9->predictedPlayerState).skydivePlayerState.roll;
+    fVar19 = ABS(fVar14);
+    fVar16 = -(fVar14 * fVar16);
+    fVar17 = fVar19 * fVar19 * fVar19 * fVar17;
+    fVar14 = -(fVar15 * (pcVar9->predictedPlayerState).skydivePlayerState.pitch);
     local_1d0.v[0] =
-         fVar17 * (float)local_170._0_4_ +
-         fVar19 * (float)local_170._12_4_ + local_1b0.v[0] + fVar20 * (float)local_170._24_4_ +
-         fVar21 * (float)local_170._0_4_;
+         fVar14 * (float)local_170._0_4_ +
+         fVar16 * (float)local_170._12_4_ + local_1b0.v[0] + fVar17 * (float)local_170._24_4_ +
+         fVar18 * (float)local_170._0_4_;
     local_1d0.v[1] =
-         fVar17 * (float)local_170._4_4_ +
-         fVar19 * (float)local_170._16_4_ + local_1b0.v[1] + fVar20 * (float)local_170._28_4_ +
-         fVar21 * (float)local_170._4_4_;
+         fVar14 * (float)local_170._4_4_ +
+         fVar16 * (float)local_170._16_4_ + local_1b0.v[1] + fVar17 * (float)local_170._28_4_ +
+         fVar18 * (float)local_170._4_4_;
     local_1d0.v[2] =
-         fVar17 * (float)local_170._8_4_ +
-         fVar19 * (float)local_170._20_4_ + local_1b0.v[2] + fVar20 * (float)local_170._32_4_ +
-         fVar21 * (float)local_170._8_4_;
+         fVar14 * (float)local_170._8_4_ +
+         fVar16 * (float)local_170._20_4_ + local_1b0.v[2] + fVar17 * (float)local_170._32_4_ +
+         fVar18 * (float)local_170._8_4_;
   }
   WorldUpReferenceFrame::AddUpContribution
-            (&local_c8,(pCVar11->skydiveData).params.heightOffset,&local_1d0);
+            (&local_c8,(camData->skydiveData).params.heightOffset,&local_1d0);
   AngleVectors(&local_180,&local_138,(vec3_t *)0x0,(vec3_t *)0x0);
-  if ((pCVar11->skydiveData).params.pitchToDistanceGraph == (RumbleGraph *)0x0) {
+  if ((camData->skydiveData).params.pitchToDistanceGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x4ea,
                        ASSERT_TYPE_ASSERT,"( params.pitchToDistanceGraph )",
                        "Suit %s must set a camera pitch to distance graph. This is a required field!"
                       );
   }
-  pRVar3 = (pCVar11->skydiveData).params.pitchToDistanceGraph;
-  fVar16 = GraphGetValueFromFractionUnnormalized((uint)pRVar3->knotCount,pRVar3->knots,fVar16);
-  fVar16 = -fVar16;
-  local_1a0.v[0] = fVar16 * local_138.v[0] + local_1d0.v[0];
-  local_1a0.v[1] = fVar16 * local_138.v[1] + local_1d0.v[1];
-  local_1a0.v[2] = fVar16 * local_138.v[2] + local_1d0.v[2];
+  pRVar2 = (camData->skydiveData).params.pitchToDistanceGraph;
+  fVar13 = GraphGetValueFromFractionUnnormalized((uint)pRVar2->knotCount,pRVar2->knots,fVar13);
+  fVar13 = -fVar13;
+  local_1a0.v[0] = fVar13 * local_138.v[0] + local_1d0.v[0];
+  local_1a0.v[1] = fVar13 * local_138.v[1] + local_1d0.v[1];
+  local_1a0.v[2] = fVar13 * local_138.v[2] + local_1d0.v[2];
   CG_View_ThirdPersonViewTrace
-            (param_1,ppVar1,&local_1d0,&local_1a0,0x2014011,
-             (pCVar11->skydiveData).params.startSolidOffset,&local_1c0);
-  fVar16 = local_1c0.v[0] - local_1b0.v[0];
-  fVar17 = local_1c0.v[1] - local_1b0.v[1];
-  fVar20 = local_1c0.v[2] - local_1b0.v[2];
-  if (bVar5) {
-    (pCVar11->skydiveData).state = BLEND_IN;
-    (pCVar11->skydiveData).blendStartTime = (pCVar11->skydiveData).lastCameraTime;
-    (pCVar11->skydiveData).blendOffset.field0_0x0._s_0.x =
-         (pCVar11->skydiveData).lastLocalOffset.field0_0x0._s_0.x - fVar16;
-    (pCVar11->skydiveData).blendOffset.field0_0x0._s_0.y =
-         (pCVar11->skydiveData).lastLocalOffset.field0_0x0._s_0.y - fVar17;
-    (pCVar11->skydiveData).blendOffset.field0_0x0._s_0.z =
-         (pCVar11->skydiveData).lastLocalOffset.field0_0x0._s_0.z - fVar20;
-    (pCVar11->skydiveData).blendStartRot.v[0] = (pCVar11->skydiveData).lastCameraRot.v[0];
-    (pCVar11->skydiveData).blendStartRot.v[1] = (pCVar11->skydiveData).lastCameraRot.v[1];
-    (pCVar11->skydiveData).blendStartRot.v[2] = (pCVar11->skydiveData).lastCameraRot.v[2];
-    (pCVar11->skydiveData).blendStartRot.v[3] = (pCVar11->skydiveData).lastCameraRot.v[3];
+            (localClientNum,ps,&local_1d0,&local_1a0,0x2014011,
+             (camData->skydiveData).params.startSolidOffset,&local_1c0);
+  fVar13 = local_1c0.v[0] - local_1b0.v[0];
+  fVar14 = local_1c0.v[1] - local_1b0.v[1];
+  fVar17 = local_1c0.v[2] - local_1b0.v[2];
+  if (bVar4) {
+    (camData->skydiveData).state = BLEND_IN;
+    (camData->skydiveData).blendStartTime = (camData->skydiveData).lastCameraTime;
+    (camData->skydiveData).blendOffset.field0_0x0._s_0.x =
+         (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.x - fVar13;
+    (camData->skydiveData).blendOffset.field0_0x0._s_0.y =
+         (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.y - fVar14;
+    (camData->skydiveData).blendOffset.field0_0x0._s_0.z =
+         (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.z - fVar17;
+    (camData->skydiveData).blendStartRot.v[0] = (camData->skydiveData).lastCameraRot.v[0];
+    (camData->skydiveData).blendStartRot.v[1] = (camData->skydiveData).lastCameraRot.v[1];
+    (camData->skydiveData).blendStartRot.v[2] = (camData->skydiveData).lastCameraRot.v[2];
+    (camData->skydiveData).blendStartRot.v[3] = (camData->skydiveData).lastCameraRot.v[3];
   }
-  fVar18 = 1.0;
-  fVar21 = fVar18;
-  if ((pCVar11->skydiveData).state == BLEND_IN) {
-    uVar9 = pcVar10->time - (pCVar11->skydiveData).blendStartTime;
-    if ((int)uVar9 < 0) {
-      uVar9 = 0;
+  fVar15 = 1.0;
+  fVar18 = fVar15;
+  if ((camData->skydiveData).state == BLEND_IN) {
+    uVar8 = pcVar9->time - (camData->skydiveData).blendStartTime;
+    if ((int)uVar8 < 0) {
+      uVar8 = 0;
     }
-    uVar2 = (pCVar11->skydiveData).params.blendTime;
-    if (((int)uVar9 < (int)uVar2) && (0 < (int)uVar2)) {
-      auVar4 = vcvtdq2ps_avx(ZEXT416(uVar9));
-      auVar23 = vcvtdq2ps_avx(ZEXT416(uVar2));
-      fVar21 = I_fclamp(auVar4._0_4_ / auVar23._0_4_,0.0,1.0);
-      fVar21 = ((fVar21 * 6.0 - 15.0) * fVar21 + 10.0) * fVar21 * fVar21 * fVar21;
+    uVar1 = (camData->skydiveData).params.blendTime;
+    if (((int)uVar8 < (int)uVar1) && (0 < (int)uVar1)) {
+      auVar3 = vcvtdq2ps_avx(ZEXT416(uVar8));
+      auVar20 = vcvtdq2ps_avx(ZEXT416(uVar1));
+      fVar18 = I_fclamp(auVar3._0_4_ / auVar20._0_4_,0.0,1.0);
+      fVar18 = ((fVar18 * 6.0 - 15.0) * fVar18 + 10.0) * fVar18 * fVar18 * fVar18;
     }
     else {
-      (pCVar11->skydiveData).state = TRACK;
-      fVar21 = 1.0;
+      (camData->skydiveData).state = TRACK;
+      fVar18 = 1.0;
     }
   }
   AnglesToQuat(&local_180,&local_e8);
-  QuatSlerp(&(pCVar11->skydiveData).blendStartRot,&local_e8,fVar21,&local_d8);
+  QuatSlerp(&(camData->skydiveData).blendStartRot,&local_e8,fVar18,&local_d8);
   QuatToAngles(&local_d8,&local_180);
-  fVar21 = I_fclamp(fVar18 - fVar21,0.0,fVar18);
-  local_1c0.v[0] = fVar21 * (pCVar11->skydiveData).blendOffset.field0_0x0._s_0.x + local_1c0.v[0];
-  local_1c0.v[1] = fVar21 * (pCVar11->skydiveData).blendOffset.field0_0x0._s_0.y + local_1c0.v[1];
-  local_1c0.v[2] = fVar21 * (pCVar11->skydiveData).blendOffset.field0_0x0._s_0.z + local_1c0.v[2];
-  pvVar15->v[0] = local_180.v[0];
-  (pcVar10->refdefViewAngles).v[1] = local_180.v[1];
-  (pcVar10->refdefViewAngles).v[2] = local_180.v[2];
-  CG_Shake_CalcHandheldCamera(param_1,&local_f8,&local_108,&local_118,&local_128);
+  fVar18 = I_fclamp(fVar15 - fVar18,0.0,fVar15);
+  local_1c0.v[0] = fVar18 * (camData->skydiveData).blendOffset.field0_0x0._s_0.x + local_1c0.v[0];
+  local_1c0.v[1] = fVar18 * (camData->skydiveData).blendOffset.field0_0x0._s_0.y + local_1c0.v[1];
+  local_1c0.v[2] = fVar18 * (camData->skydiveData).blendOffset.field0_0x0._s_0.z + local_1c0.v[2];
+  pvVar12->v[0] = local_180.v[0];
+  (pcVar9->refdefViewAngles).v[1] = local_180.v[1];
+  (pcVar9->refdefViewAngles).v[2] = local_180.v[2];
+  CG_Shake_CalcHandheldCamera(localClientNum,&local_f8,&local_108,&local_118,&local_128);
   CG_Shake_ApplyHandheldCamera
-            (param_1,&local_f8,&local_108,&local_118,&local_128,&local_1c0,pvVar15);
-  pRVar6 = local_190;
+            (localClientNum,&local_f8,&local_108,&local_118,&local_128,&local_1c0,pvVar12);
+  pRVar5 = local_190;
   RefdefView_SetOrg(local_190,&local_1c0);
-  AnglesToAxis(pvVar15,&pRVar6->axis);
-  (pCVar11->skydiveData).lastLocalOffset.field0_0x0._s_0.x = fVar16;
-  (pCVar11->skydiveData).lastLocalOffset.field0_0x0._s_0.y = fVar17;
-  (pCVar11->skydiveData).lastLocalOffset.field0_0x0._s_0.z = fVar20;
-  (pCVar11->skydiveData).parachuteDeployed = !bVar7;
-  pvVar15 = &local_1c0;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  AnglesToAxis(pvVar12,&pRVar5->axis);
+  (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.x = fVar13;
+  (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.y = fVar14;
+  (camData->skydiveData).lastLocalOffset.field0_0x0._s_0.z = fVar17;
+  (camData->skydiveData).parachuteDeployed = !bVar6;
+  pvVar12 = &local_1c0;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
   }
-  pvVar15 = &local_1a0;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar12 = &local_1a0;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
   }
-  pvVar15 = &local_1d0;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar12 = &local_1d0;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
   }
-  pvVar15 = &local_1b0;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar12 = &local_1b0;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *(undefined1 *)pvVar12 = 0;
+    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
   }
   return true;
 }
@@ -2703,53 +2714,54 @@ bool __cdecl CG_Camera_SkydiveCam_Update(LocalClientNum_t param_1,RefdefView *pa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Vehicles_ForceCameraLogic(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_Vehicles_ForceCameraLogic(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  cg_t *pcVar2;
-  CgHandler *pCVar3;
-  centity_t *pcVar4;
+  int entityIndex;
+  cg_t *pcVar1;
+  CgHandler *handler;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar5;
-  VehicleDef *pVVar6;
+  VehicleClient *veh;
+  VehicleDef *pVVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar2 == (cg_t *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x52f,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pCVar3 = CgHandler::getHandler(pcVar2->localClientNum);
-  iVar1 = BG_GetRemoteControlledVehicleEntityNum(&pcVar2->predictedPlayerState,(BgHandler *)pCVar3);
-  if (iVar1 != 0x7ff) {
-    pcVar4 = CG_GetEntity(param_1,iVar1);
-    if (pcVar4 == (centity_t *)0x0) {
+  handler = CgHandler::getHandler(pcVar1->localClientNum);
+  entityIndex = BG_GetRemoteControlledVehicleEntityNum
+                          (&pcVar1->predictedPlayerState,(BgHandler *)handler);
+  if (entityIndex != 0x7ff) {
+    cent = CG_GetEntity(localClientNum,entityIndex);
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x539,
                          ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
     }
-    if ((pcVar4->pose).eType == '\x0e') {
-      this = CgVehicleSystem::GetVehicleSystem(param_1);
+    if ((cent->pose).eType == '\x0e') {
+      this = CgVehicleSystem::GetVehicleSystem(localClientNum);
       if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x541,
                            ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
       }
-      pVVar5 = CgVehicleSystem::GetClient(this,pcVar4);
-      if (pVVar5 == (VehicleClient *)0x0) {
+      veh = CgVehicleSystem::GetClient(this,cent);
+      if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x543,
                            ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
       }
-      pVVar6 = CgVehicleSystem::GetClientDef(pVVar5);
-      if (pVVar6 == (VehicleDef *)0x0) {
+      pVVar2 = CgVehicleSystem::GetClientDef(veh);
+      if (pVVar2 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x545,
                            ASSERT_TYPE_ASSERT,"(vehDef)","%s");
       }
-      if ((pVVar6->type == VEH_AIRCRAFT) &&
-         ((pVVar6->vehiclePhysicsDef).physics_gameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE)) {
+      if ((pVVar2->type == VEH_AIRCRAFT) &&
+         ((pVVar2->vehiclePhysicsDef).physics_gameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE)) {
         return true;
       }
     }
@@ -2787,7 +2799,8 @@ bool __cdecl CG_Camera_Vehicles_ForceCameraLogic(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t param_1,RefdefView *param_2)
+void __cdecl
+CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
   bool bVar1;
@@ -2799,7 +2812,7 @@ void __cdecl CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t param_1,Refde
   
   uVar4 = 0;
   do {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x27a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -2812,19 +2825,26 @@ void __cdecl CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t param_1,Refde
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x27b,
                          ASSERT_TYPE_ASSERT,"(CameraType_Is_Valid( camType ))","%s");
     }
-    RefdefView_GetOrg(param_2,local_40);
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].curEyePos.v[0] = (float)local_40[0]._0_4_;
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].curEyePos.v[1] = (float)local_40[0]._4_4_;
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].curEyePos.v[2] = (float)local_40[0]._8_4_;
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].tgtEyePos.v[0] = (float)local_40[0]._0_4_;
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].tgtEyePos.v[1] = (float)local_40[0]._4_4_;
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].tgtEyePos.v[2] = (float)local_40[0]._8_4_;
-    CG_Camera_StoreLinkedEyePos(param_1,s_cameras[(longlong)(int)uVar4 + 0xfc] + (int)param_1);
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].orbitCamData.timeUntilReturn = 0.0;
-    bVar1 = s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].initialized;
-    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)param_1].initialized = false;
+    RefdefView_GetOrg(inOutRefDef,local_40);
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].curEyePos.v[0] =
+         (float)local_40[0]._0_4_;
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].curEyePos.v[1] =
+         (float)local_40[0]._4_4_;
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].curEyePos.v[2] =
+         (float)local_40[0]._8_4_;
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].tgtEyePos.v[0] =
+         (float)local_40[0]._0_4_;
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].tgtEyePos.v[1] =
+         (float)local_40[0]._4_4_;
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].tgtEyePos.v[2] =
+         (float)local_40[0]._8_4_;
+    CG_Camera_StoreLinkedEyePos
+              (localClientNum,s_cameras[(longlong)(int)uVar4 + 0xfc] + (int)localClientNum);
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].orbitCamData.timeUntilReturn = 0.0;
+    bVar1 = s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].initialized;
+    s_cameras[(longlong)(int)uVar4 + 0xfc][(int)localClientNum].initialized = false;
     if (uVar4 + CAMERA_CAR == CAMERA_MAX_DEF_INDEX) {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x459,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -2832,11 +2852,12 @@ void __cdecl CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t param_1,Refde
                           );
       }
       if (bVar1 != false) {
-        s_cameras[0xfb][(int)param_1].skydiveData.state = INACTIVE;
-        *(undefined8 *)&s_cameras[0xfb][(int)param_1].skydiveData.lastLocalOffset.field0_0x0 = 0;
-        s_cameras[0xfb][(int)param_1].skydiveData.lastLocalOffset.field0_0x0._s_0.z = 0.0;
-        *(undefined8 *)&s_cameras[0xfb][(int)param_1].skydiveData.blendOffset.field0_0x0 = 0;
-        s_cameras[0xfb][(int)param_1].skydiveData.blendOffset.field0_0x0._s_0.z = 0.0;
+        s_cameras[0xfb][(int)localClientNum].skydiveData.state = INACTIVE;
+        *(undefined8 *)&s_cameras[0xfb][(int)localClientNum].skydiveData.lastLocalOffset.field0_0x0
+             = 0;
+        s_cameras[0xfb][(int)localClientNum].skydiveData.lastLocalOffset.field0_0x0._s_0.z = 0.0;
+        *(undefined8 *)&s_cameras[0xfb][(int)localClientNum].skydiveData.blendOffset.field0_0x0 = 0;
+        s_cameras[0xfb][(int)localClientNum].skydiveData.blendOffset.field0_0x0._s_0.z = 0.0;
       }
     }
     pvVar5 = local_40;
@@ -2846,9 +2867,9 @@ void __cdecl CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t param_1,Refde
     }
     uVar4 = uVar4 + 1;
   } while (uVar4 < 4);
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar2->clientVehicle).clearCameraShake != false) {
-    CG_ClearCameraShakes(param_1);
+    CG_ClearCameraShakes(localClientNum);
     (pcVar2->clientVehicle).clearCameraShake = false;
   }
   return;
@@ -2860,24 +2881,24 @@ void __cdecl CG_Camera_Vehicles_ResetVehicleViews(LocalClientNum_t param_1,Refde
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
 CameraType __cdecl
-CG_Camera_Vehicles_GetCameraType(VehicleType param_1,VehiclePhysicsGameProfile param_2)
+CG_Camera_Vehicles_GetCameraType(VehicleType vehType,VehiclePhysicsGameProfile gameProfile)
 
 {
-  if (param_1 != VEH_TREADED) {
-    if (param_1 != VEH_CAR) {
-      if (param_1 == VEH_AIRCRAFT) {
+  if (vehType != VEH_TREADED) {
+    if (vehType != VEH_CAR) {
+      if (vehType == VEH_AIRCRAFT) {
         return CAMERA_RCPLANE;
       }
-      if (param_1 != VEH_SEACRAFT) {
+      if (vehType != VEH_SEACRAFT) {
         return CAMERA_INVALID;
       }
     }
     return CAMERA_CAR;
   }
-  if (param_2 == VEH_GAMEPROFILE_BRADLEY) {
+  if (gameProfile == VEH_GAMEPROFILE_BRADLEY) {
     return CAMERA_BRADLEY;
   }
-  if (param_2 != VEH_GAMEPROFILE_WHEELSON) {
+  if (gameProfile != VEH_GAMEPROFILE_WHEELSON) {
     return CAMERA_INVALID;
   }
   return CAMERA_WHEELSON;
@@ -2914,31 +2935,32 @@ CG_Camera_Vehicles_GetCameraType(VehicleType param_1,VehiclePhysicsGameProfile p
 
 bool __cdecl
 CG_Camera_Vehicles_DetectTransitionToFirstPersonView
-          (LocalClientNum_t param_1,float param_2,bool *param_3,RefdefView *param_4)
+          (LocalClientNum_t localClientNum,float frameTime,bool *outIsThirdPerson,
+          RefdefView *inOutRefDef)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   undefined1 in_register_00001244 [60];
-  float fVar3;
-  undefined1 auVar4 [64];
+  float frameTime_00;
+  undefined1 auVar3 [64];
   
-  auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
-  auVar4 = ZEXT1664(auVar4._0_16_);
+  auVar3._4_60_ = in_register_00001244;
+  auVar3._0_4_ = frameTime;
+  auVar3 = ZEXT1664(auVar3._0_16_);
   bVar1 = CG_Camera_Transition_Detect
-                    (param_1,(VehicleDef *)0x0,0,s_cameraTransition[(int)param_1].lastActiveCamera,
-                     param_4);
-  fVar3 = auVar4._0_4_;
-  if (s_cameraTransition[(int)param_1].lastActiveCamera - 0xfc < 4) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    fVar3 = auVar4._0_4_;
+                    (localClientNum,(VehicleDef *)0x0,0,
+                     s_cameraTransition[(int)localClientNum].lastActiveCamera,inOutRefDef);
+  frameTime_00 = auVar3._0_4_;
+  if (s_cameraTransition[(int)localClientNum].lastActiveCamera - 0xfc < 4) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    frameTime_00 = auVar3._0_4_;
     (pcVar2->refdefViewAngles).v[2] = 0.0;
   }
-  s_cameraTransition[(int)param_1].lastActiveCamera = 0;
-  *param_3 = (bool)(*param_3 | bVar1);
+  s_cameraTransition[(int)localClientNum].lastActiveCamera = 0;
+  *outIsThirdPerson = (bool)(*outIsThirdPerson | bVar1);
   if (bVar1) {
-    CG_Camera_Transition_Update(param_1,fVar3,param_4);
+    CG_Camera_Transition_Update(localClientNum,frameTime_00,inOutRefDef);
   }
   return bVar1;
 }
@@ -2981,39 +3003,41 @@ CG_Camera_Vehicles_DetectTransitionToFirstPersonView
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Vehicles_Update(LocalClientNum_t param_1,bool *param_2,RefdefView *param_3)
+bool __cdecl
+CG_Camera_Vehicles_Update
+          (LocalClientNum_t localClientNum,bool *outIsThirdPerson,RefdefView *inOutRefDef)
 
 {
   FlightDynamicCameraData *pFVar1;
-  tmat33_t<vec3_t> *ptVar2;
-  VehiclePhysicsGameProfile VVar3;
-  LocalClientNum_t LVar4;
-  CameraDef *pCVar5;
-  undefined1 auVar6 [16];
-  bool bVar7;
-  bool bVar8;
-  VehicleType VVar9;
-  int iVar10;
-  CameraType CVar11;
-  uint uVar12;
-  cg_t *pcVar13;
-  CgHandler *pCVar14;
-  CgVehicleSystem *pCVar15;
-  VehicleDef *pVVar16;
-  ClientCameraData *pCVar17;
-  FlightDynamicsManager *pFVar18;
-  cg_t *pcVar19;
-  VehicleClient *pVVar20;
+  tmat33_t<vec3_t> *axis;
+  VehiclePhysicsGameProfile VVar2;
+  LocalClientNum_t localClientNum_00;
+  CameraDef *camDef;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  bool bVar5;
+  VehicleType VVar6;
+  int iVar7;
+  CameraType CVar8;
+  uint uVar9;
+  cg_t *pcVar10;
+  CgHandler *pCVar11;
+  CgVehicleSystem *pCVar12;
+  VehicleDef *vehDef;
+  ClientCameraData *pCVar13;
+  FlightDynamicsManager *pFVar14;
+  cg_t *pcVar15;
+  VehicleClient *pVVar16;
   BgVehiclePhysicsManager *this;
-  BgVehiclePhysics *pBVar21;
-  uint uVar22;
-  centity_t *pcVar23;
-  CameraType CVar24;
-  RefdefView *pRVar25;
-  float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
-  float fVar29;
+  BgVehiclePhysics *pBVar17;
+  uint uVar18;
+  centity_t *remoteControlledVeh;
+  CameraType camType;
+  RefdefView *inOutRefDef_00;
+  float fVar19;
+  float fVar20;
+  undefined1 auVar21 [64];
+  float fVar22;
   undefined1 auStackY_178 [32];
   vec3_t local_118;
   vec3_t local_108;
@@ -3021,79 +3045,81 @@ bool __cdecl CG_Camera_Vehicles_Update(LocalClientNum_t param_1,bool *param_2,Re
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_178;
-  fVar29 = 0.0;
+  fVar22 = 0.0;
   if (cls.frametime_base <= 0.0) {
     return true;
   }
-  pcVar13 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar13 == (cg_t *)0x0) {
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar10 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5a9,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  CVar24 = CAMERA_INVALID;
-  pcVar23 = (centity_t *)0x0;
-  fVar26 = Com_GetTimeScale();
-  fVar26 = fVar26 * cls.frametime_base;
-  bVar7 = CG_Camera_Transition_Update(param_1,fVar26,param_3);
-  s_cameraTransition[(int)param_1].lastWas3PWithFocus = false;
-  if (s_cameraTransition[(int)param_1].active == false) {
-    bVar8 = CG_Camera_Vehicles_ForceCameraLogic(param_1);
-    if ((*param_2 == false) && (!bVar8)) {
+  camType = CAMERA_INVALID;
+  remoteControlledVeh = (centity_t *)0x0;
+  fVar19 = Com_GetTimeScale();
+  fVar19 = fVar19 * cls.frametime_base;
+  bVar4 = CG_Camera_Transition_Update(localClientNum,fVar19,inOutRefDef);
+  s_cameraTransition[(int)localClientNum].lastWas3PWithFocus = false;
+  if (s_cameraTransition[(int)localClientNum].active == false) {
+    bVar5 = CG_Camera_Vehicles_ForceCameraLogic(localClientNum);
+    if ((*outIsThirdPerson == false) && (!bVar5)) {
 LAB_1403d7333:
-      CG_Camera_Vehicles_ResetVehicleViews(param_1,param_3);
-      bVar7 = CG_Camera_Vehicles_DetectTransitionToFirstPersonView
-                        (param_1,0.016666668,param_2,param_3);
-      return bVar7;
+      CG_Camera_Vehicles_ResetVehicleViews(localClientNum,inOutRefDef);
+      bVar4 = CG_Camera_Vehicles_DetectTransitionToFirstPersonView
+                        (localClientNum,0.016666668,outIsThirdPerson,inOutRefDef);
+      return bVar4;
     }
-    pCVar14 = CgHandler::getHandler(pcVar13->localClientNum);
-    iVar10 = BG_GetRemoteControlledVehicleEntityNum
-                       (&pcVar13->predictedPlayerState,(BgHandler *)pCVar14);
-    *param_2 = true;
-    if (iVar10 == 0x7ff) goto LAB_1403d7333;
-    fVar27 = I_fclamp(cls.frametime_base,0.004166667,0.041666668);
-    fVar27 = (s_frameTimeEMA[(int)param_1] - s_frameTimeEMA[(int)param_1] * 0.016666668) +
-             fVar27 * 0.016666668;
-    auVar28 = ZEXT464((uint)fVar27);
-    s_frameTimeEMA[(int)param_1] = fVar27;
-    fVar27 = Com_GetTimeScale();
-    auVar6 = vminss_avx(auVar28._0_16_,ZEXT416(0x3d2aaaab));
-    fVar27 = fVar27 * auVar6._0_4_;
-    pcVar23 = CG_GetEntity(param_1,iVar10);
-    if (pcVar23 == (centity_t *)0x0) {
+    pCVar11 = CgHandler::getHandler(pcVar10->localClientNum);
+    iVar7 = BG_GetRemoteControlledVehicleEntityNum
+                      (&pcVar10->predictedPlayerState,(BgHandler *)pCVar11);
+    *outIsThirdPerson = true;
+    if (iVar7 == 0x7ff) goto LAB_1403d7333;
+    fVar20 = I_fclamp(cls.frametime_base,0.004166667,0.041666668);
+    fVar20 = (s_frameTimeEMA[(int)localClientNum] -
+             s_frameTimeEMA[(int)localClientNum] * 0.016666668) + fVar20 * 0.016666668;
+    auVar21 = ZEXT464((uint)fVar20);
+    s_frameTimeEMA[(int)localClientNum] = fVar20;
+    fVar20 = Com_GetTimeScale();
+    auVar3 = vminss_avx(auVar21._0_16_,ZEXT416(0x3d2aaaab));
+    fVar20 = fVar20 * auVar3._0_4_;
+    remoteControlledVeh = CG_GetEntity(localClientNum,iVar7);
+    if (remoteControlledVeh == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5d2,
                          ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
     }
-    bVar8 = CG_GameInterface_IsRemoteControlledVehicle(param_1,pcVar23);
-    if ((!bVar8) || (bVar8 = CgVehicleSystem::PhysicsIsValidVehicle(param_1,pcVar23), !bVar8)) {
+    bVar5 = CG_GameInterface_IsRemoteControlledVehicle(localClientNum,remoteControlledVeh);
+    if ((!bVar5) ||
+       (bVar5 = CgVehicleSystem::PhysicsIsValidVehicle(localClientNum,remoteControlledVeh), !bVar5))
+    {
 LAB_1403d750a:
-      CG_Camera_Vehicles_ResetVehicleViews(param_1,param_3);
-      bVar7 = CG_Camera_Vehicles_DetectTransitionToFirstPersonView(param_1,fVar26,param_2,param_3);
-      return bVar7;
+      CG_Camera_Vehicles_ResetVehicleViews(localClientNum,inOutRefDef);
+      bVar4 = CG_Camera_Vehicles_DetectTransitionToFirstPersonView
+                        (localClientNum,fVar19,outIsThirdPerson,inOutRefDef);
+      return bVar4;
     }
-    pCVar15 = CgVehicleSystem::GetVehicleSystem(param_1);
-    if (pCVar15 == (CgVehicleSystem *)0x0) {
+    pCVar12 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+    if (pCVar12 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5e5,
                          ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
     }
-    local_108._0_8_ = CgVehicleSystem::GetClient(pCVar15,pcVar23);
+    local_108._0_8_ = CgVehicleSystem::GetClient(pCVar12,remoteControlledVeh);
     if ((VehicleClient *)local_108._0_8_ == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5e7,
                          ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
     }
-    pVVar16 = CgVehicleSystem::GetClientDef((VehicleClient *)local_108._0_8_);
-    if (pVVar16 == (VehicleDef *)0x0) {
+    vehDef = CgVehicleSystem::GetClientDef((VehicleClient *)local_108._0_8_);
+    if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5e9,
                          ASSERT_TYPE_ASSERT,"(vehDef)","%s");
     }
-    if ((pVVar16->vehiclePhysicsDef).physicsEnabled == 0) goto LAB_1403d750a;
-    CVar11 = CG_Camera_Active_Get(param_1);
-    if (((CVar11 != CAMERA_INVALID) && ((int)CVar11 < 0x100)) && (CVar11 + ~CAMERA_INVALID < 0xfa))
-    {
+    if ((vehDef->vehiclePhysicsDef).physicsEnabled == 0) goto LAB_1403d750a;
+    CVar8 = CG_Camera_Active_Get(localClientNum);
+    if (((CVar8 != CAMERA_INVALID) && ((int)CVar8 < 0x100)) && (CVar8 + ~CAMERA_INVALID < 0xfa)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5f5,
                          ASSERT_TYPE_ASSERT,
@@ -3101,139 +3127,144 @@ LAB_1403d750a:
                          "Can\'t run the camera for the vehicle because there\'s an active CameraSet. Call CameraDefault() before driving a vehicle"
                         );
     }
-    VVar9 = CG_GameInterface_GetVehicleCameraUpdateType(param_1,pVVar16);
-    if (VVar9 == VEH_TREADED) {
-      VVar3 = (pVVar16->vehiclePhysicsDef).physics_gameProfile;
-      if (VVar3 == VEH_GAMEPROFILE_BRADLEY) {
-        CVar24 = CAMERA_BRADLEY;
+    VVar6 = CG_GameInterface_GetVehicleCameraUpdateType(localClientNum,vehDef);
+    if (VVar6 == VEH_TREADED) {
+      VVar2 = (vehDef->vehiclePhysicsDef).physics_gameProfile;
+      if (VVar2 == VEH_GAMEPROFILE_BRADLEY) {
+        camType = CAMERA_BRADLEY;
       }
-      else if (VVar3 == VEH_GAMEPROFILE_WHEELSON) {
-        CVar24 = CAMERA_WHEELSON;
+      else if (VVar2 == VEH_GAMEPROFILE_WHEELSON) {
+        camType = CAMERA_WHEELSON;
       }
     }
-    else if (VVar9 == VEH_CAR) {
+    else if (VVar6 == VEH_CAR) {
 LAB_1403d7591:
-      CVar24 = CAMERA_CAR;
+      camType = CAMERA_CAR;
     }
-    else if (VVar9 == VEH_AIRCRAFT) {
-      CVar24 = CAMERA_RCPLANE;
+    else if (VVar6 == VEH_AIRCRAFT) {
+      camType = CAMERA_RCPLANE;
     }
-    else if (VVar9 == VEH_SEACRAFT) goto LAB_1403d7591;
-    pCVar5 = pVVar16->cameraDef;
-    if (pCVar5 == (CameraDef *)0x0) {
+    else if (VVar6 == VEH_SEACRAFT) goto LAB_1403d7591;
+    camDef = vehDef->cameraDef;
+    if (camDef == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x5fe,
                          ASSERT_TYPE_ASSERT,"(camDef)","%s");
     }
-    pCVar17 = CG_Camera_GetData(param_1,CVar24);
-    pCVar17->camDef = pCVar5;
-    bVar8 = CG_Camera_Transition_Detect
-                      (param_1,pVVar16,CVar24,s_cameraTransition[(int)param_1].lastActiveCamera,
-                       param_3);
-    if ((bVar8) && (CAMERA_MAX_DEF_INDEX < CVar24)) {
-      pCVar17 = CG_Camera_GetData(param_1,CAMERA_CAR);
-      pCVar17->initialized = false;
+    pCVar13 = CG_Camera_GetData(localClientNum,camType);
+    pCVar13->camDef = camDef;
+    bVar5 = CG_Camera_Transition_Detect
+                      (localClientNum,vehDef,camType,
+                       s_cameraTransition[(int)localClientNum].lastActiveCamera,inOutRefDef);
+    if ((bVar5) && (CAMERA_MAX_DEF_INDEX < camType)) {
+      pCVar13 = CG_Camera_GetData(localClientNum,CAMERA_CAR);
+      pCVar13->initialized = false;
     }
-    s_cameraTransition[(int)param_1].lastActiveCamera = CVar24;
-    pRVar25 = param_3;
-    if (bVar8) {
-      RefdefView_GetOrg(param_3,&local_118);
+    s_cameraTransition[(int)localClientNum].lastActiveCamera = camType;
+    inOutRefDef_00 = inOutRefDef;
+    if (bVar5) {
+      RefdefView_GetOrg(inOutRefDef,&local_118);
       local_f8.refdefViewOrg_aab = local_f8.refdefViewOrg_aab + local_f8.refdefViewOrg_set_aab;
-      uVar12 = local_f8.refdefViewOrg_aab ^ (int)&local_f8 + 8U;
-      local_f8.org.org.v[0] = (float)((uVar12 + 2) * uVar12 ^ (uint)local_118.v[0]);
-      uVar12 = local_f8.refdefViewOrg_aab ^ (int)&local_f8 + 0xcU;
-      uVar22 = local_f8.refdefViewOrg_aab ^ (int)&local_f8 + 0x10U;
-      local_f8.org.org.v[1] = (float)((uVar12 + 2) * uVar12 ^ (uint)local_118.v[1]);
-      local_f8.org.org.v[2] = (float)((uVar22 + 2) * uVar22 ^ (uint)local_118.v[2]);
-      MatrixCopy33(&param_3->axis,&local_f8.axis);
-      pRVar25 = &local_f8;
+      uVar9 = local_f8.refdefViewOrg_aab ^ (int)&local_f8 + 8U;
+      local_f8.org.org.v[0] = (float)((uVar9 + 2) * uVar9 ^ (uint)local_118.v[0]);
+      uVar9 = local_f8.refdefViewOrg_aab ^ (int)&local_f8 + 0xcU;
+      uVar18 = local_f8.refdefViewOrg_aab ^ (int)&local_f8 + 0x10U;
+      local_f8.org.org.v[1] = (float)((uVar9 + 2) * uVar9 ^ (uint)local_118.v[1]);
+      local_f8.org.org.v[2] = (float)((uVar18 + 2) * uVar18 ^ (uint)local_118.v[2]);
+      MatrixCopy33(&inOutRefDef->axis,&local_f8.axis);
+      inOutRefDef_00 = &local_f8;
     }
-    if (VVar9 == VEH_TREADED) {
-      VVar3 = (pVVar16->vehiclePhysicsDef).physics_gameProfile;
-      if (VVar3 == VEH_GAMEPROFILE_BRADLEY) {
-        pCVar17 = CG_Camera_GetData(param_1,CAMERA_BRADLEY);
-        CG_Camera_Vehicles_Update_TurretCam(pCVar17,pcVar23,fVar27,pRVar25);
-        bVar7 = true;
+    if (VVar6 == VEH_TREADED) {
+      VVar2 = (vehDef->vehiclePhysicsDef).physics_gameProfile;
+      if (VVar2 == VEH_GAMEPROFILE_BRADLEY) {
+        pCVar13 = CG_Camera_GetData(localClientNum,CAMERA_BRADLEY);
+        CG_Camera_Vehicles_Update_TurretCam(pCVar13,remoteControlledVeh,fVar20,inOutRefDef_00);
+        bVar4 = true;
         goto LAB_1403d7b4f;
       }
-      if (VVar3 == VEH_GAMEPROFILE_WHEELSON) {
-        pCVar17 = CG_Camera_GetData(param_1,CAMERA_WHEELSON);
-        CG_Camera_Vehicles_Update_TurretCam(pCVar17,pcVar23,fVar27,pRVar25);
-        bVar7 = true;
+      if (VVar2 == VEH_GAMEPROFILE_WHEELSON) {
+        pCVar13 = CG_Camera_GetData(localClientNum,CAMERA_WHEELSON);
+        CG_Camera_Vehicles_Update_TurretCam(pCVar13,remoteControlledVeh,fVar20,inOutRefDef_00);
+        bVar4 = true;
         goto LAB_1403d7b4f;
       }
     }
     else {
-      if (VVar9 == VEH_CAR) {
+      if (VVar6 == VEH_CAR) {
 LAB_1403d7737:
-        if ((pVVar16->vehiclePhysicsDef).physics_animProfile == VEH_ANIMPROFILE_VINDIA) {
-          pCVar17 = CG_Camera_GetData(param_1,CAMERA_CAR);
-          CG_Camera_Vehicles_Update_TurretCam(pCVar17,pcVar23,fVar27,pRVar25);
-          bVar7 = true;
+        if ((vehDef->vehiclePhysicsDef).physics_animProfile == VEH_ANIMPROFILE_VINDIA) {
+          pCVar13 = CG_Camera_GetData(localClientNum,CAMERA_CAR);
+          CG_Camera_Vehicles_Update_TurretCam(pCVar13,remoteControlledVeh,fVar20,inOutRefDef_00);
+          bVar4 = true;
         }
         else {
-          if ((pCVar5->profile != CAMERAPROFILE_ORBIT) &&
-             (pCVar5->profile != CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
+          if ((camDef->profile != CAMERAPROFILE_ORBIT) &&
+             (camDef->profile != CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x61d,
                                ASSERT_TYPE_ASSERT,
                                "( camDef->profile == CAMERAPROFILE_ORBIT || camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE )"
                                ,"An orbit or a 1stVehicle profile is needed for this vehicle");
           }
-          pCVar17 = CG_Camera_GetData(param_1,CAMERA_CAR);
-          if (pCVar5->profile == CAMERAPROFILE_ORBIT) {
+          pCVar13 = CG_Camera_GetData(localClientNum,CAMERA_CAR);
+          if (camDef->profile == CAMERAPROFILE_ORBIT) {
             CG_Camera_Vehicles_Update_Orbit
-                      (pCVar5,pCVar17,pcVar23,(VehicleClient *)local_108._0_8_,fVar27,pRVar25);
+                      (camDef,pCVar13,remoteControlledVeh,(VehicleClient *)local_108._0_8_,fVar20,
+                       inOutRefDef_00);
           }
-          else if (pCVar5->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE) {
+          else if (camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE) {
             CG_Camera_Vehicles_1stPerson_Update
-                      (pCVar5,pCVar17,pcVar23,(VehicleClient *)local_108._0_8_,fVar27,pRVar25);
+                      (camDef,pCVar13,remoteControlledVeh,(VehicleClient *)local_108._0_8_,fVar20,
+                       inOutRefDef_00);
           }
-          if (bVar8) {
-            LVar4 = pCVar17->localClientNum;
-            pCVar15 = CgVehicleSystem::GetVehicleSystem(LVar4);
-            pVVar20 = CgVehicleSystem::GetClient(pCVar15,pcVar23);
-            if (pVVar20 == (VehicleClient *)0x0) {
+          if (bVar5) {
+            localClientNum_00 = pCVar13->localClientNum;
+            pCVar12 = CgVehicleSystem::GetVehicleSystem(localClientNum_00);
+            pVVar16 = CgVehicleSystem::GetClient(pCVar12,remoteControlledVeh);
+            if (pVVar16 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x69b,
                                  ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
             }
-            this = (BgVehiclePhysicsManager *)(**(code **)(pCVar15->_padding_ + 0x170))(pCVar15);
-            pBVar21 = BgVehiclePhysicsManager::GetObjectById(this,pVVar20->physicsId);
-            if (pBVar21 == (BgVehiclePhysics *)0x0) {
+            this = (BgVehiclePhysicsManager *)(**(code **)(pCVar12->_padding_ + 0x170))(pCVar12);
+            pBVar17 = BgVehiclePhysicsManager::GetObjectById(this,pVVar16->physicsId);
+            if (pBVar17 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x69d,
                                  ASSERT_TYPE_ASSERT,"(vehObj)","%s");
             }
-            s_cameraTransition[(int)LVar4].targetEyePos.v[0] = (pCVar17->curEyePos).v[0];
-            s_cameraTransition[(int)LVar4].targetEyePos.v[1] = (pCVar17->curEyePos).v[1];
-            s_cameraTransition[(int)LVar4].targetEyePos.v[2] = (pCVar17->curEyePos).v[2];
-            AxisToAngles(&pRVar25->axis,&local_118);
-            fVar27 = (float)(**(code **)(pBVar21->_padding_ + 0xa8))(pBVar21);
-            local_118.v[0] = fVar27 + local_118.v[0];
-            ptVar2 = &s_cameraTransition[(int)LVar4].targetAxis;
-            AnglesToAxis(&local_118,ptVar2);
-            AxisToAngles(ptVar2,&local_108);
-            local_108.v[2] = fVar29;
-            AnglesToAxis(&local_108,ptVar2);
-            CG_Camera_Transition_Update(param_1,fVar26,param_3);
+            s_cameraTransition[(int)localClientNum_00].targetEyePos.v[0] = (pCVar13->curEyePos).v[0]
+            ;
+            s_cameraTransition[(int)localClientNum_00].targetEyePos.v[1] = (pCVar13->curEyePos).v[1]
+            ;
+            s_cameraTransition[(int)localClientNum_00].targetEyePos.v[2] = (pCVar13->curEyePos).v[2]
+            ;
+            AxisToAngles(&inOutRefDef_00->axis,&local_118);
+            fVar20 = (float)(**(code **)(pBVar17->_padding_ + 0xa8))(pBVar17);
+            local_118.v[0] = fVar20 + local_118.v[0];
+            axis = &s_cameraTransition[(int)localClientNum_00].targetAxis;
+            AnglesToAxis(&local_118,axis);
+            AxisToAngles(axis,&local_108);
+            local_108.v[2] = fVar22;
+            AnglesToAxis(&local_108,axis);
+            CG_Camera_Transition_Update(localClientNum,fVar19,inOutRefDef);
           }
-          bVar7 = true;
+          bVar4 = true;
         }
         goto LAB_1403d7b4f;
       }
-      if (VVar9 == VEH_AIRCRAFT) {
-        s_cameraTransition[(int)param_1].lastWas3PWithFocus = true;
-        RefdefView_GetOrg(param_3,&s_cameraTransition[(int)param_1].lastFocusOrigin);
-        if ((pVVar16->vehiclePhysicsDef).physics_gameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE) {
-          pCVar17 = CG_Camera_GetData(param_1,CAMERA_RCPLANE);
-          CG_Camera_Vehicles_Update_RCPlane(pCVar17,pcVar23,fVar27,pRVar25);
-          bVar7 = true;
+      if (VVar6 == VEH_AIRCRAFT) {
+        s_cameraTransition[(int)localClientNum].lastWas3PWithFocus = true;
+        RefdefView_GetOrg(inOutRefDef,&s_cameraTransition[(int)localClientNum].lastFocusOrigin);
+        if ((vehDef->vehiclePhysicsDef).physics_gameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE) {
+          pCVar13 = CG_Camera_GetData(localClientNum,CAMERA_RCPLANE);
+          CG_Camera_Vehicles_Update_RCPlane(pCVar13,remoteControlledVeh,fVar20,inOutRefDef_00);
+          bVar4 = true;
           goto LAB_1403d7b4f;
         }
-        if ((s_cameraTransition[(int)param_1].lastSeat != VEHICLE_SEAT_0) &&
-           (pFVar18 = BG_GetFlightDynamicsManager(), pFVar18 != (FlightDynamicsManager *)0x0)) {
-          if ((uint)cl_maxLocalClients <= param_1) {
+        if ((s_cameraTransition[(int)localClientNum].lastSeat != VEHICLE_SEAT_0) &&
+           (pFVar14 = BG_GetFlightDynamicsManager(), pFVar14 != (FlightDynamicsManager *)0x0)) {
+          if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics.h"
                                ,0x226,ASSERT_TYPE_ASSERT,
@@ -3242,9 +3273,9 @@ LAB_1403d7737:
                                "static_cast<int>( clientNum ) doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          pFVar1 = pFVar18->m_fdCameraData + (int)param_1;
+          pFVar1 = pFVar14->m_fdCameraData + (int)localClientNum;
           if (pFVar1 != (FlightDynamicCameraData *)0x0) {
-            memset(&pFVar18->m_fdCameraData[(int)param_1].field_0x2,0,0x116);
+            memset(&pFVar14->m_fdCameraData[(int)localClientNum].field_0x2,0,0x116);
             pFVar1->resetParams = true;
             pFVar1->snapToFlag = true;
             pFVar1->offsetEntityNum = 0x7ff;
@@ -3254,41 +3285,43 @@ LAB_1403d7737:
             (pFVar1->localFBWquat).v[3] = 1.0;
           }
         }
-        pcVar19 = CG_GetLocalClientGlobals(param_1);
-        bVar7 = CG_FlightDynamicsCameraUpdate(pcVar19,pcVar23,pVVar16,fVar27,pRVar25);
-        CG_Camera_Vehicle_FlightDynamics_ApplyNoiseDelta(param_1,pcVar23,pRVar25);
+        pcVar15 = CG_GetLocalClientGlobals(localClientNum);
+        bVar4 = CG_FlightDynamicsCameraUpdate
+                          (pcVar15,remoteControlledVeh,vehDef,fVar20,inOutRefDef_00);
+        CG_Camera_Vehicle_FlightDynamics_ApplyNoiseDelta
+                  (localClientNum,remoteControlledVeh,inOutRefDef_00);
       }
-      else if (VVar9 == VEH_SEACRAFT) goto LAB_1403d7737;
+      else if (VVar6 == VEH_SEACRAFT) goto LAB_1403d7737;
     }
   }
   else {
-    bVar8 = CG_Camera_Vehicles_ForceCameraLogic(param_1);
-    if ((*param_2 != false) || (bVar8)) {
-      pCVar14 = CgHandler::getHandler(pcVar13->localClientNum);
-      iVar10 = BG_GetRemoteControlledVehicleEntityNum
-                         (&pcVar13->predictedPlayerState,(BgHandler *)pCVar14);
-      *param_2 = true;
-      if (iVar10 != 0x7ff) goto LAB_1403d7b4a;
+    bVar5 = CG_Camera_Vehicles_ForceCameraLogic(localClientNum);
+    if ((*outIsThirdPerson != false) || (bVar5)) {
+      pCVar11 = CgHandler::getHandler(pcVar10->localClientNum);
+      iVar7 = BG_GetRemoteControlledVehicleEntityNum
+                        (&pcVar10->predictedPlayerState,(BgHandler *)pCVar11);
+      *outIsThirdPerson = true;
+      if (iVar7 != 0x7ff) goto LAB_1403d7b4a;
     }
-    CG_Camera_Vehicles_ResetVehicleViews(param_1,param_3);
-    s_cameraTransition[(int)param_1].active = false;
+    CG_Camera_Vehicles_ResetVehicleViews(localClientNum,inOutRefDef);
+    s_cameraTransition[(int)localClientNum].active = false;
   }
 LAB_1403d7b4a:
-  if (bVar7 == false) {
+  if (bVar4 == false) {
     return false;
   }
 LAB_1403d7b4f:
-  CG_Camera_Vehicles_UpdateAudioOrigin(param_1,pcVar23,param_3);
-  pCVar14 = CgHandler::getHandler(pcVar13->localClientNum);
-  bVar8 = BG_IsClientVehicleCamera(&pcVar13->predictedPlayerState,(BgHandler *)pCVar14);
-  CG_Camera_PostUpdate(param_1,param_3,true,bVar8);
-  return bVar7;
+  CG_Camera_Vehicles_UpdateAudioOrigin(localClientNum,remoteControlledVeh,inOutRefDef);
+  pCVar11 = CgHandler::getHandler(pcVar10->localClientNum);
+  bVar5 = BG_IsClientVehicleCamera(&pcVar10->predictedPlayerState,(BgHandler *)pCVar11);
+  CG_Camera_PostUpdate(localClientNum,inOutRefDef,true,bVar5);
+  return bVar4;
 }
 
 
 // 1403DBF00  Mat33IsOrthonormal  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1592)
 
-bool __cdecl Mat33IsOrthonormal(tmat33_t<vec3_t> *param_1)
+bool __cdecl Mat33IsOrthonormal(tmat33_t<vec3_t> *m)
 
 {
   float fVar1;
@@ -3301,32 +3334,32 @@ bool __cdecl Mat33IsOrthonormal(tmat33_t<vec3_t> *param_1)
   float fVar8;
   float fVar9;
   
-  if ((((*(uint *)param_1 & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->_s_1).row0.v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->_s_1).row0.v[2] & 0x7f800000) == 0x7f800000)) {
+  if ((((*(uint *)m & 0x7f800000) == 0x7f800000) ||
+      (((uint)(m->_s_1).row0.v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(m->_s_1).row0.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x639,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( m[0] )[0] ) && !IS_NAN( ( m[0] )[1] ) && !IS_NAN( ( m[0] )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_1->m[1].v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)(param_1->_s_1).row1.v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->_s_1).row1.v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_1->m[2].v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)(param_1->_s_1).row2.v[1] & 0x7f800000) != 0x7f800000)) &&
-       (((uint)(param_1->_s_1).row2.v[2] & 0x7f800000) != 0x7f800000)) {
-      fVar1 = (param_1->_s_1).row0.v[1];
-      fVar2 = *(float *)param_1;
-      fVar3 = (param_1->_s_1).row0.v[2];
+  if (((((uint)m->m[1].v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)(m->_s_1).row1.v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(m->_s_1).row1.v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)m->m[2].v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)(m->_s_1).row2.v[1] & 0x7f800000) != 0x7f800000)) &&
+       (((uint)(m->_s_1).row2.v[2] & 0x7f800000) != 0x7f800000)) {
+      fVar1 = (m->_s_1).row0.v[1];
+      fVar2 = *(float *)m;
+      fVar3 = (m->_s_1).row0.v[2];
       if (ABS((fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) - 1.0) < 0.002) {
-        fVar4 = (param_1->_s_1).row1.v[1];
-        fVar5 = param_1->m[1].v[0];
-        fVar6 = (param_1->_s_1).row1.v[2];
+        fVar4 = (m->_s_1).row1.v[1];
+        fVar5 = m->m[1].v[0];
+        fVar6 = (m->_s_1).row1.v[2];
         if (ABS((fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6) - 1.0) < 0.002) {
-          fVar7 = (param_1->_s_1).row2.v[1];
-          fVar8 = param_1->m[2].v[0];
-          fVar9 = (param_1->_s_1).row2.v[2];
+          fVar7 = (m->_s_1).row2.v[1];
+          fVar8 = m->m[2].v[0];
+          fVar9 = (m->_s_1).row2.v[2];
           if ((((ABS((fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9) - 1.0) < 0.002) &&
                (ABS(fVar2 * fVar5 + fVar1 * fVar4 + fVar3 * fVar6) < 0.001)) &&
               (ABS(fVar2 * fVar8 + fVar1 * fVar7 + fVar3 * fVar9) < 0.001)) &&
@@ -3375,69 +3408,69 @@ bool __cdecl Mat33IsOrthonormal(tmat33_t<vec3_t> *param_1)
 
 void __cdecl
 CG_Camera_Vehicles_UpdateAudioOrigin
-          (LocalClientNum_t param_1,centity_t *param_2,RefdefView *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,RefdefView *refdef)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   CgVehicleSystem *this;
   VehicleClient *pVVar3;
-  DObj *pDVar4;
-  XModel *pXVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
+  DObj *dobj;
+  XModel *pXVar4;
+  longlong lVar5;
+  vec3_t *pvVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   vec3_t local_88;
   vec3_t local_78 [2];
   undefined8 local_60;
   
-  if (param_2 != (centity_t *)0x0) {
+  if (cent != (centity_t *)0x0) {
     local_60 = 0xfffffffffffffffe;
-    this = CgVehicleSystem::GetVehicleSystem(param_1);
+    this = CgVehicleSystem::GetVehicleSystem(localClientNum);
     if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x6b2,
                          ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
     }
-    pVVar3 = CgVehicleSystem::GetClient(this,param_2);
+    pVVar3 = CgVehicleSystem::GetClient(this,cent);
     if (pVVar3 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x6b4,
                          ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
     }
-    pDVar4 = CG_Vehicle_GetEntityDObj(this,param_2);
-    bVar2 = CgVehicleSystem::IsDobjValidForVehicle(pDVar4);
+    dobj = CG_Vehicle_GetEntityDObj(this,cent);
+    bVar2 = CgVehicleSystem::IsDobjValidForVehicle(dobj);
     if (bVar2) {
-      pXVar5 = DObjGetModel(pDVar4,0);
-      CG_GetPoseOrigin(&param_2->pose,local_78);
-      fVar10 = (float)local_78[0]._0_4_ + (pXVar5->bounds).midPoint.v[0];
-      fVar11 = (float)local_78[0]._4_4_ + (pXVar5->bounds).midPoint.v[1];
-      fVar12 = (float)local_78[0]._8_4_ + (pXVar5->bounds).midPoint.v[2];
-      RefdefView_GetOrg(param_3,&local_88);
-      fVar10 = fVar10 - local_88.v[0];
-      fVar11 = fVar11 - local_88.v[1];
-      fVar12 = fVar12 - local_88.v[2];
-      fVar8 = SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar12 * fVar12);
-      auVar1 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar8),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      fVar9 = 1.0 / auVar1._0_4_;
-      fVar8 = fVar8 * frac;
-      (pVVar3->audioState).entOriginForRev.v[0] = fVar10 * fVar9 * fVar8 + local_88.v[0];
-      (pVVar3->audioState).entOriginForRev.v[1] = fVar11 * fVar9 * fVar8 + local_88.v[1];
-      (pVVar3->audioState).entOriginForRev.v[2] = fVar12 * fVar9 * fVar8 + local_88.v[2];
-      pvVar7 = &local_88;
-      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-        *(undefined1 *)pvVar7 = 0;
-        pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+      pXVar4 = DObjGetModel(dobj,0);
+      CG_GetPoseOrigin(&cent->pose,local_78);
+      fVar9 = (float)local_78[0]._0_4_ + (pXVar4->bounds).midPoint.v[0];
+      fVar10 = (float)local_78[0]._4_4_ + (pXVar4->bounds).midPoint.v[1];
+      fVar11 = (float)local_78[0]._8_4_ + (pXVar4->bounds).midPoint.v[2];
+      RefdefView_GetOrg(refdef,&local_88);
+      fVar9 = fVar9 - local_88.v[0];
+      fVar10 = fVar10 - local_88.v[1];
+      fVar11 = fVar11 - local_88.v[2];
+      fVar7 = SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11);
+      auVar1 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar7),SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar8 = 1.0 / auVar1._0_4_;
+      fVar7 = fVar7 * frac;
+      (pVVar3->audioState).entOriginForRev.v[0] = fVar9 * fVar8 * fVar7 + local_88.v[0];
+      (pVVar3->audioState).entOriginForRev.v[1] = fVar10 * fVar8 * fVar7 + local_88.v[1];
+      (pVVar3->audioState).entOriginForRev.v[2] = fVar11 * fVar8 * fVar7 + local_88.v[2];
+      pvVar6 = &local_88;
+      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+        *(undefined1 *)pvVar6 = 0;
+        pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
       }
-      pvVar7 = local_78;
-      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-        *(undefined1 *)pvVar7 = 0;
-        pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+      pvVar6 = local_78;
+      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+        *(undefined1 *)pvVar6 = 0;
+        pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
       }
     }
   }
@@ -3480,54 +3513,54 @@ CG_Camera_Vehicles_UpdateAudioOrigin
 
 void __cdecl
 CG_Camera_Vehicles_Update_TurretCam
-          (ClientCameraData *param_1,centity_t *param_2,float param_3,RefdefView *param_4)
+          (ClientCameraData *camData,centity_t *vehEnt,float frameTime,RefdefView *inOutRefDef)
 
 {
   LocalClientNum_t LVar1;
   cg_t *pcVar2;
   CgVehicleSystem *this;
-  VehicleClient *pVVar3;
+  VehicleClient *veh;
   undefined1 auStackY_f8 [32];
   BGTurretVehicleCamInfo local_c8;
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (centity_t *)0x0) {
+  if (vehEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x6d1,
                        ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1->localClientNum);
-  this = CgVehicleSystem::GetVehicleSystem(param_1->localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(camData->localClientNum);
+  this = CgVehicleSystem::GetVehicleSystem(camData->localClientNum);
   if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x6d6,
                        ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
   }
-  pVVar3 = CgVehicleSystem::GetClient(this,param_2);
-  if (pVVar3 == (VehicleClient *)0x0) {
+  veh = CgVehicleSystem::GetClient(this,vehEnt);
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x6d8,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  CG_Camera_InitializeValues(param_1);
-  param_1->traceMask = 0xa91;
-  RefdefView_GetOrg(param_4,&local_c8.eyePos);
-  MatrixCopy33(&param_4->axis,&local_c8.eyeView);
+  CG_Camera_InitializeValues(camData);
+  camData->traceMask = 0xa91;
+  RefdefView_GetOrg(inOutRefDef,&local_c8.eyePos);
+  MatrixCopy33(&inOutRefDef->axis,&local_c8.eyeView);
   local_c8.inKillcam = pcVar2->inKillCam == 1;
   local_c8.ps = &pcVar2->predictedPlayerState;
-  local_c8.traceMask = param_1->traceMask;
-  local_c8.vehDef = CgVehicleSystem::GetClientDef(pVVar3);
-  local_c8.vehEntAngles._0_8_ = *(undefined8 *)&(param_2->pose).angles;
-  local_c8.vehEntAngles.v[2] = (param_2->pose).angles.v[2];
-  local_c8.vehEntNum = (int)(param_2->nextState).number;
-  local_c8.worldId = param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-  BG_Camera_VehicleTurret(&local_c8,&local_68,&param_4->axis,(vec3_t *)0x0,param_3);
-  RefdefView_SetOrg(param_4,&local_68);
-  AxisToAngles(&param_4->axis,&pcVar2->refdefViewAngles);
+  local_c8.traceMask = camData->traceMask;
+  local_c8.vehDef = CgVehicleSystem::GetClientDef(veh);
+  local_c8.vehEntAngles._0_8_ = *(undefined8 *)&(vehEnt->pose).angles;
+  local_c8.vehEntAngles.v[2] = (vehEnt->pose).angles.v[2];
+  local_c8.vehEntNum = (int)(vehEnt->nextState).number;
+  local_c8.worldId = camData->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  BG_Camera_VehicleTurret(&local_c8,&local_68,&inOutRefDef->axis,(vec3_t *)0x0,frameTime);
+  RefdefView_SetOrg(inOutRefDef,&local_68);
+  AxisToAngles(&inOutRefDef->axis,&pcVar2->refdefViewAngles);
   (pcVar2->clientVehicle).clearCameraShake = true;
-  LVar1 = param_1->localClientNum;
+  LVar1 = camData->localClientNum;
   *(undefined8 *)&s_cameraTransition[(int)LVar1].lastFocusOrigin = local_c8.eyePos._0_8_;
   s_cameraTransition[(int)LVar1].lastFocusOrigin.v[2] = local_c8.eyePos.v[2];
   s_cameraTransition[(int)LVar1].lastWas3PWithFocus = true;
@@ -3589,7 +3622,7 @@ CG_Camera_Vehicles_Update_TurretCam
 
 void __cdecl
 CG_Camera_Vehicles_Update_RCPlane
-          (ClientCameraData *param_1,centity_t *param_2,float param_3,RefdefView *param_4)
+          (ClientCameraData *camData,centity_t *vehEnt,float frameTime,RefdefView *inOutRefDef)
 
 {
   ulonglong uVar1;
@@ -3604,19 +3637,19 @@ CG_Camera_Vehicles_Update_RCPlane
   CgHandler *pCVar10;
   undefined8 uVar11;
   VehicleDef *pVVar12;
-  ClActiveClient *pCVar13;
+  ClActiveClient *activeClient;
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *this_00;
-  longlong lVar14;
-  vec3_t *pvVar15;
+  longlong lVar13;
+  vec3_t *pvVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
+  undefined1 auVar18 [16];
+  float fVar19;
   float fVar20;
-  float fVar21;
-  undefined1 auVar22 [16];
-  undefined4 uVar23;
+  undefined1 auVar21 [16];
+  undefined4 uVar22;
   undefined1 auStackY_3a8 [32];
   usercmd_s local_358;
   vec3_t local_248;
@@ -3643,24 +3676,24 @@ CG_Camera_Vehicles_Update_RCPlane
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_3a8;
-  if (param_2 == (centity_t *)0x0) {
+  if (vehEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x6fb,
                        ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1->localClientNum);
-  pCVar10 = CgHandler::getHandler(param_1->localClientNum);
-  CG_GetPoseOrigin(&param_2->pose,&local_1e8);
-  (**(code **)(pCVar10->_padding_ + 0x10))(pCVar10,(int)(param_2->nextState).number,&local_188);
+  pcVar9 = CG_GetLocalClientGlobals(camData->localClientNum);
+  pCVar10 = CgHandler::getHandler(camData->localClientNum);
+  CG_GetPoseOrigin(&vehEnt->pose,&local_1e8);
+  (**(code **)(pCVar10->_padding_ + 0x10))(pCVar10,(int)(vehEnt->nextState).number,&local_188);
   AngleVectors(&local_188,&local_238,&local_198,&local_228);
-  uVar11 = CgVehicleSystem::GetVehicleSystem(param_1->localClientNum);
+  uVar11 = CgVehicleSystem::GetVehicleSystem(camData->localClientNum);
   _local_208 = uVar11;
   if ((CgVehicleSystem *)uVar11 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x70b,
                        ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
   }
-  _local_1f8 = CgVehicleSystem::GetClient((CgVehicleSystem *)uVar11,param_2);
+  _local_1f8 = CgVehicleSystem::GetClient((CgVehicleSystem *)uVar11,vehEnt);
   if ((VehicleClient *)_local_1f8 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x70d,
@@ -3672,32 +3705,32 @@ CG_Camera_Vehicles_Update_RCPlane
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x70f,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  bVar4 = CG_Camera_InitializeValues(param_1);
+  bVar4 = CG_Camera_InitializeValues(camData);
   if (bVar4) {
-    (param_1->orbitCamData).camPerspectiveMode = (uint)(pVVar12->vehCam_UseGDT != 0);
-    (param_1->orbitCamData).lastCmdTimeButton1 = 0;
+    (camData->orbitCamData).camPerspectiveMode = (uint)(pVVar12->vehCam_UseGDT != 0);
+    (camData->orbitCamData).lastCmdTimeButton1 = 0;
   }
-  param_1->traceMask = 0xa91;
+  camData->traceMask = 0xa91;
   iVar8 = (pVVar12->vehiclePhysicsDef).physics_cycleCamButton;
   if (iVar8 != 0) {
-    pCVar13 = ClActiveClient::GetClient(param_1->localClientNum);
-    iVar6 = ClActiveClient_GetCmdNumber(pCVar13);
-    iVar6 = CL_GetUserCmd(param_1->localClientNum,iVar6,&local_358);
+    activeClient = ClActiveClient::GetClient(camData->localClientNum);
+    iVar6 = ClActiveClient_GetCmdNumber(activeClient);
+    iVar6 = CL_GetUserCmd(camData->localClientNum,iVar6,&local_358);
     uVar11 = _local_208;
     if (((iVar6 != 0) &&
         ((local_358.buttons & (longlong)(int)(1L << ((char)iVar8 - 1U & 0x3f))) != 0)) &&
-       ((iVar8 = (param_1->orbitCamData).lastCmdTimeButton1, local_358.commandTime < iVar8 ||
+       ((iVar8 = (camData->orbitCamData).lastCmdTimeButton1, local_358.commandTime < iVar8 ||
         (1000 < local_358.commandTime - iVar8)))) {
-      (param_1->orbitCamData).lastCmdTimeButton1 = local_358.commandTime;
-      uVar7 = (param_1->orbitCamData).camPerspectiveMode + 1U & 0x80000001;
+      (camData->orbitCamData).lastCmdTimeButton1 = local_358.commandTime;
+      uVar7 = (camData->orbitCamData).camPerspectiveMode + 1U & 0x80000001;
       if ((int)uVar7 < 0) {
         uVar7 = (uVar7 - 1 | 0xfffffffe) + 1;
       }
-      (param_1->orbitCamData).camPerspectiveMode = uVar7;
+      (camData->orbitCamData).camPerspectiveMode = uVar7;
     }
   }
   pdVar2 = DCONST_DVARFLT_bg_rcp_cam3rd_focusX;
-  if ((param_1->orbitCamData).camPerspectiveMode == 1) {
+  if ((camData->orbitCamData).camPerspectiveMode == 1) {
     if (DCONST_DVARFLT_bg_rcp_cam3rd_focusX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3705,7 +3738,7 @@ CG_Camera_Vehicles_Update_RCPlane
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam3rd_focusX);
     pdVar3 = DCONST_DVARFLT_bg_rcp_cam3rd_focusZ;
-    fVar16 = (pdVar2->current).value;
+    fVar15 = (pdVar2->current).value;
     if (DCONST_DVARFLT_bg_rcp_cam3rd_focusZ == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3713,10 +3746,10 @@ CG_Camera_Vehicles_Update_RCPlane
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam3rd_focusZ);
     pdVar2 = DCONST_DVARFLT_bg_rcp_cam3rd_eyeX;
-    fVar17 = (pdVar3->current).value;
-    local_248.v[0] = fVar16 * local_238.v[0] + fVar17 * local_228.v[0] + local_1e8.v[0];
-    local_248.v[1] = fVar16 * local_238.v[1] + fVar17 * local_228.v[1] + local_1e8.v[1];
-    local_248.v[2] = fVar16 * local_238.v[2] + fVar17 * local_228.v[2] + local_1e8.v[2];
+    fVar16 = (pdVar3->current).value;
+    local_248.v[0] = fVar15 * local_238.v[0] + fVar16 * local_228.v[0] + local_1e8.v[0];
+    local_248.v[1] = fVar15 * local_238.v[1] + fVar16 * local_228.v[1] + local_1e8.v[1];
+    local_248.v[2] = fVar15 * local_238.v[2] + fVar16 * local_228.v[2] + local_1e8.v[2];
     if (DCONST_DVARFLT_bg_rcp_cam3rd_eyeX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3724,48 +3757,48 @@ CG_Camera_Vehicles_Update_RCPlane
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam3rd_eyeX);
     pdVar3 = DCONST_DVARFLT_bg_rcp_cam3rd_eyeZ;
-    fVar16 = (pdVar2->current).value;
+    fVar15 = (pdVar2->current).value;
     if (DCONST_DVARFLT_bg_rcp_cam3rd_eyeZ == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam3rd_eyeZ);
-    fVar17 = (pdVar3->current).value;
-    local_218.v[0] = fVar17 * local_228.v[0] + fVar16 * local_238.v[0] + local_1e8.v[0];
-    local_218.v[1] = fVar17 * local_228.v[1] + fVar16 * local_238.v[1] + local_1e8.v[1];
-    local_218.v[2] = fVar17 * local_228.v[2] + fVar16 * local_238.v[2] + local_1e8.v[2];
-    local_1b8.v[0] = fVar17 * 0.0 + local_1e8.v[0];
-    local_1b8.v[1] = fVar17 * 0.0 + local_1e8.v[1];
-    local_1b8.v[2] = fVar17 * 1.0 + local_1e8.v[2];
-    fVar16 = 0.0;
+    fVar16 = (pdVar3->current).value;
+    local_218.v[0] = fVar16 * local_228.v[0] + fVar15 * local_238.v[0] + local_1e8.v[0];
+    local_218.v[1] = fVar16 * local_228.v[1] + fVar15 * local_238.v[1] + local_1e8.v[1];
+    local_218.v[2] = fVar16 * local_228.v[2] + fVar15 * local_238.v[2] + local_1e8.v[2];
+    local_1b8.v[0] = fVar16 * 0.0 + local_1e8.v[0];
+    local_1b8.v[1] = fVar16 * 0.0 + local_1e8.v[1];
+    local_1b8.v[2] = fVar16 * 1.0 + local_1e8.v[2];
+    fVar15 = 0.0;
     bVar4 = CG_Camera_Orbit_Trace
-                      (param_1->traceWorld,8.0,param_1->traceIgnoreEntity,&local_1b8,&local_218,
-                       param_1->traceMask,0.0,&local_1d8);
-    pvVar15 = &param_1->curEyePos;
+                      (camData->traceWorld,8.0,camData->traceIgnoreEntity,&local_1b8,&local_218,
+                       camData->traceMask,0.0,&local_1d8);
+    pvVar14 = &camData->curEyePos;
     if (bVar4) {
-      pvVar15->v[0] = local_1d8.v[0];
-      (param_1->curEyePos).v[1] = local_1d8.v[1];
-      (param_1->curEyePos).v[2] = local_1d8.v[2];
+      pvVar14->v[0] = local_1d8.v[0];
+      (camData->curEyePos).v[1] = local_1d8.v[1];
+      (camData->curEyePos).v[2] = local_1d8.v[2];
     }
     else {
-      local_1a8.v[0] = local_218.v[0] - pvVar15->v[0];
-      local_1a8.v[1] = local_218.v[1] - (param_1->curEyePos).v[1];
-      local_1a8.v[2] = local_218.v[2] - (param_1->curEyePos).v[2];
-      fVar17 = local_248.v[0] - pvVar15->v[0];
-      fVar18 = local_248.v[1] - (param_1->curEyePos).v[1];
-      fVar20 = local_248.v[2] - (param_1->curEyePos).v[2];
-      auVar22 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar17 * fVar17 + fVar20 * fVar20));
-      auVar19 = vcmpss_avx(auVar22,ZEXT416(0x80000000),2);
-      auVar19 = vblendvps_avx(auVar22,SUB6416(ZEXT464(0x3f800000),0),auVar19);
-      fVar21 = 1.0 / auVar19._0_4_;
-      fStack_204 = fVar21 * fVar18;
-      local_208 = fVar21 * fVar17;
-      local_200 = fVar21 * fVar20;
+      local_1a8.v[0] = local_218.v[0] - pvVar14->v[0];
+      local_1a8.v[1] = local_218.v[1] - (camData->curEyePos).v[1];
+      local_1a8.v[2] = local_218.v[2] - (camData->curEyePos).v[2];
+      fVar16 = local_248.v[0] - pvVar14->v[0];
+      fVar17 = local_248.v[1] - (camData->curEyePos).v[1];
+      fVar19 = local_248.v[2] - (camData->curEyePos).v[2];
+      auVar21 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar19 * fVar19));
+      auVar18 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
+      auVar18 = vblendvps_avx(auVar21,SUB6416(ZEXT464(0x3f800000),0),auVar18);
+      fVar20 = 1.0 / auVar18._0_4_;
+      fStack_204 = fVar20 * fVar17;
+      local_208 = fVar20 * fVar16;
+      local_200 = fVar20 * fVar19;
       BG_AxisFromForward((vec3_t *)&local_208,identityMatrix33.m + 2,&local_178);
       AxisTranspose(&local_178,&local_150);
       AxisTransformVec3(&local_150,&local_1a8,&local_1c8);
-      AxisTransformVec3(&local_150,pvVar15,(vec3_t *)&local_1f8);
+      AxisTransformVec3(&local_150,pvVar14,(vec3_t *)&local_1f8);
       pdVar2 = DCONST_DVARVEC3_bg_rcp_cam3rd_lerpSpeed;
       if (DCONST_DVARVEC3_bg_rcp_cam3rd_lerpSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3774,16 +3807,16 @@ CG_Camera_Vehicles_Update_RCPlane
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARVEC3_bg_rcp_cam3rd_lerpSpeed);
-      fStack_1f4 = param_3 * *(float *)((longlong)&pdVar2->current + 4) * local_1c8.v[1] +
+      fStack_1f4 = frameTime * *(float *)((longlong)&pdVar2->current + 4) * local_1c8.v[1] +
                    fStack_1f4;
-      local_1f8 = param_3 * (pdVar2->current).value * local_1c8.v[0] + local_1f8;
-      local_1f0 = param_3 * *(float *)((longlong)&pdVar2->current + 8) * local_1c8.v[2] +
+      local_1f8 = frameTime * (pdVar2->current).value * local_1c8.v[0] + local_1f8;
+      local_1f0 = frameTime * *(float *)((longlong)&pdVar2->current + 8) * local_1c8.v[2] +
                   (float)local_1f0;
-      AxisTransformVec3(&local_178,(vec3_t *)&local_1f8,pvVar15);
+      AxisTransformVec3(&local_178,(vec3_t *)&local_1f8,pvVar14);
     }
-    BG_Camera_AxisFromEyeFocus(pvVar15,&local_248,identityMatrix33.m + 2,&param_4->axis);
-    RefdefView_SetOrg(param_4,pvVar15);
-    AxisToAngles(&param_4->axis,&pcVar9->refdefViewAngles);
+    BG_Camera_AxisFromEyeFocus(pvVar14,&local_248,identityMatrix33.m + 2,&inOutRefDef->axis);
+    RefdefView_SetOrg(inOutRefDef,pvVar14);
+    AxisToAngles(&inOutRefDef->axis,&pcVar9->refdefViewAngles);
     pdVar2 = DCONST_DVARFLT_bg_rcp_cam3rd_rollSpeed;
     if (DCONST_DVARFLT_bg_rcp_cam3rd_rollSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3791,21 +3824,21 @@ CG_Camera_Vehicles_Update_RCPlane
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam3rd_rollSpeed);
-    if (fVar16 < (pdVar2->current).value) {
-      fVar16 = (param_1->vehicleData).angles.v[2];
-      fVar16 = I_fclamp((local_188.v[2] - fVar16) * param_3 * (pdVar2->current).value + fVar16,-80.0
-                        ,80.0);
-      (param_1->vehicleData).angles.v[2] = fVar16;
-      (pcVar9->refdefViewAngles).v[2] = fVar16;
+    if (fVar15 < (pdVar2->current).value) {
+      fVar15 = (camData->vehicleData).angles.v[2];
+      fVar15 = I_fclamp((local_188.v[2] - fVar15) * frameTime * (pdVar2->current).value + fVar15,
+                        -80.0,80.0);
+      (camData->vehicleData).angles.v[2] = fVar15;
+      (pcVar9->refdefViewAngles).v[2] = fVar15;
     }
-    pvVar15 = &local_1d8;
-    for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *(undefined1 *)pvVar15 = 0;
-      pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+    pvVar14 = &local_1d8;
+    for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+      *(undefined1 *)pvVar14 = 0;
+      pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
     }
   }
   else {
-    local_218._0_8_ = CG_Vehicle_GetEntityDObj((CgVehicleSystem *)uVar11,param_2);
+    local_218._0_8_ = CG_Vehicle_GetEntityDObj((CgVehicleSystem *)uVar11,vehEnt);
     local_248._0_8_ = DCONST_DVARBOOL_bg_rcpUseDvars;
     if (DCONST_DVARBOOL_bg_rcpUseDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3814,9 +3847,9 @@ CG_Camera_Vehicles_Update_RCPlane
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_rcpUseDvars);
     if (((DvarValue *)(local_248._0_8_ + 0x28))->enabled == false) {
-      fVar18 = pVVar12->vehCam_offsetX;
-      fVar16 = pVVar12->vehCam_offsetY;
-      fVar17 = pVVar12->vehCam_offsetZ;
+      fVar17 = pVVar12->vehCam_offsetX;
+      fVar15 = pVVar12->vehCam_offsetY;
+      fVar16 = pVVar12->vehCam_offsetZ;
     }
     else {
       local_248._0_8_ = DCONST_DVARFLT_bg_rcp_cam1st_offsZ;
@@ -3827,7 +3860,7 @@ CG_Camera_Vehicles_Update_RCPlane
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam1st_offsZ);
-      fVar17 = (float)((DvarValue *)(local_248._0_8_ + 0x28))->integer;
+      fVar16 = (float)((DvarValue *)(local_248._0_8_ + 0x28))->integer;
       local_248._0_8_ = DCONST_DVARFLT_bg_rcp_cam1st_offsY;
       if (DCONST_DVARFLT_bg_rcp_cam1st_offsY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3836,7 +3869,7 @@ CG_Camera_Vehicles_Update_RCPlane
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam1st_offsY);
-      fVar16 = ((DvarValue *)(local_248._0_8_ + 0x28))->value;
+      fVar15 = ((DvarValue *)(local_248._0_8_ + 0x28))->value;
       local_248._0_8_ = DCONST_DVARFLT_bg_rcp_cam1st_offsX;
       if (DCONST_DVARFLT_bg_rcp_cam1st_offsX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3845,7 +3878,7 @@ CG_Camera_Vehicles_Update_RCPlane
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_rcp_cam1st_offsX);
-      fVar18 = ((DvarValue *)(local_248._0_8_ + 0x28))->value;
+      fVar17 = ((DvarValue *)(local_248._0_8_ + 0x28))->value;
     }
     cVar5 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stAttachToTagPlayer;
     local_248._0_8_ = DCONST_DVARBOOL_bg_rcpUseDvars;
@@ -3868,47 +3901,46 @@ CG_Camera_Vehicles_Update_RCPlane
     }
     uVar11 = local_218._0_8_;
     if (cVar5 == '\0') {
-      (param_1->curEyePos).v[1] = fVar18 * local_238.v[1] + local_1e8.v[1];
-      (param_1->curEyePos).v[2] = fVar18 * local_238.v[2] + local_1e8.v[2];
-      fVar18 = fVar18 * local_238.v[0] + local_1e8.v[0] + fVar16 * local_198.v[0];
-      (param_1->curEyePos).v[0] = fVar18;
-      (param_1->curEyePos).v[1] = fVar16 * local_198.v[1] + (param_1->curEyePos).v[1];
-      (param_1->curEyePos).v[2] = fVar16 * local_198.v[2] + (param_1->curEyePos).v[2];
-      (param_1->curEyePos).v[0] = fVar17 * local_228.v[0] + fVar18;
-      (param_1->curEyePos).v[1] = fVar17 * local_228.v[1] + (param_1->curEyePos).v[1];
-      (param_1->curEyePos).v[2] = fVar17 * local_228.v[2] + (param_1->curEyePos).v[2];
-      *(float *)&param_4->axis = local_238.v[0];
-      *(float *)((longlong)&param_4->axis + 4) = local_238.v[1];
-      *(float *)((longlong)&param_4->axis + 8) = local_238.v[2];
-      *(float *)((longlong)&param_4->axis + 0xc) = -local_198.v[0];
-      *(float *)((longlong)&param_4->axis + 0x10) = -local_198.v[1];
-      *(float *)((longlong)&param_4->axis + 0x14) = -local_198.v[2];
-      *(float *)((longlong)&param_4->axis + 0x18) = local_228.v[0];
-      *(float *)((longlong)&param_4->axis + 0x1c) = local_228.v[1];
-      *(float *)((longlong)&param_4->axis + 0x20) = local_228.v[2];
+      (camData->curEyePos).v[1] = fVar17 * local_238.v[1] + local_1e8.v[1];
+      (camData->curEyePos).v[2] = fVar17 * local_238.v[2] + local_1e8.v[2];
+      fVar17 = fVar17 * local_238.v[0] + local_1e8.v[0] + fVar15 * local_198.v[0];
+      (camData->curEyePos).v[0] = fVar17;
+      (camData->curEyePos).v[1] = fVar15 * local_198.v[1] + (camData->curEyePos).v[1];
+      (camData->curEyePos).v[2] = fVar15 * local_198.v[2] + (camData->curEyePos).v[2];
+      (camData->curEyePos).v[0] = fVar16 * local_228.v[0] + fVar17;
+      (camData->curEyePos).v[1] = fVar16 * local_228.v[1] + (camData->curEyePos).v[1];
+      (camData->curEyePos).v[2] = fVar16 * local_228.v[2] + (camData->curEyePos).v[2];
+      *(float *)&inOutRefDef->axis = local_238.v[0];
+      *(float *)((longlong)&inOutRefDef->axis + 4) = local_238.v[1];
+      *(float *)((longlong)&inOutRefDef->axis + 8) = local_238.v[2];
+      *(float *)((longlong)&inOutRefDef->axis + 0xc) = -local_198.v[0];
+      *(float *)((longlong)&inOutRefDef->axis + 0x10) = -local_198.v[1];
+      *(float *)((longlong)&inOutRefDef->axis + 0x14) = -local_198.v[2];
+      *(float *)((longlong)&inOutRefDef->axis + 0x18) = local_228.v[0];
+      *(float *)((longlong)&inOutRefDef->axis + 0x1c) = local_228.v[1];
+      *(float *)((longlong)&inOutRefDef->axis + 0x20) = local_228.v[2];
     }
     else {
       bVar4 = CgVehicleSystem::IsDobjValidForVehicle((DObj *)local_218._0_8_);
       if (bVar4) {
-        CG_DObjGetWorldTagPos(&param_2->pose,(DObj *)uVar11,scr_const.tag_player,&local_1d8);
+        CG_DObjGetWorldTagPos(&vehEnt->pose,(DObj *)uVar11,scr_const.tag_player,&local_1d8);
       }
       else {
-        CG_GetPoseOrigin(&param_2->pose,&local_1d8);
+        CG_GetPoseOrigin(&vehEnt->pose,&local_1d8);
       }
-      (param_1->curEyePos).v[1] = fVar18 * local_238.v[1] + local_1d8.v[1];
-      (param_1->curEyePos).v[2] = fVar18 * local_238.v[2] + local_1d8.v[2];
-      fVar18 = fVar18 * local_238.v[0] + local_1d8.v[0] + fVar16 * local_198.v[0];
-      (param_1->curEyePos).v[0] = fVar18;
-      (param_1->curEyePos).v[1] = fVar16 * local_198.v[1] + (param_1->curEyePos).v[1];
-      (param_1->curEyePos).v[2] = fVar16 * local_198.v[2] + (param_1->curEyePos).v[2];
-      (param_1->curEyePos).v[0] = fVar17 * local_228.v[0] + fVar18;
-      (param_1->curEyePos).v[1] = fVar17 * local_228.v[1] + (param_1->curEyePos).v[1];
-      (param_1->curEyePos).v[2] = fVar17 * local_228.v[2] + (param_1->curEyePos).v[2];
+      (camData->curEyePos).v[1] = fVar17 * local_238.v[1] + local_1d8.v[1];
+      (camData->curEyePos).v[2] = fVar17 * local_238.v[2] + local_1d8.v[2];
+      fVar17 = fVar17 * local_238.v[0] + local_1d8.v[0] + fVar15 * local_198.v[0];
+      (camData->curEyePos).v[0] = fVar17;
+      (camData->curEyePos).v[1] = fVar15 * local_198.v[1] + (camData->curEyePos).v[1];
+      (camData->curEyePos).v[2] = fVar15 * local_198.v[2] + (camData->curEyePos).v[2];
+      (camData->curEyePos).v[0] = fVar16 * local_228.v[0] + fVar17;
+      (camData->curEyePos).v[1] = fVar16 * local_228.v[1] + (camData->curEyePos).v[1];
+      (camData->curEyePos).v[2] = fVar16 * local_228.v[2] + (camData->curEyePos).v[2];
       bVar4 = CgVehicleSystem::IsDobjValidForVehicle((DObj *)uVar11);
       if (bVar4) {
         iVar8 = CG_DObjGetWorldTagMatrix
-                          (&param_2->pose,(DObj *)uVar11,scr_const.tag_player,&local_178,&local_218)
-        ;
+                          (&vehEnt->pose,(DObj *)uVar11,scr_const.tag_player,&local_178,&local_218);
         if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x7ae,
@@ -3918,65 +3950,65 @@ CG_Camera_Vehicles_Update_RCPlane
         }
       }
       else {
-        CG_GetPoseOrigin(&param_2->pose,&local_218);
+        CG_GetPoseOrigin(&vehEnt->pose,&local_218);
       }
       AxisToAngles(&local_178,&local_248);
       AngleVectors(&local_248,&local_1c8,&local_1a8,&local_1b8);
-      *(float *)&param_4->axis = local_1c8.v[0];
-      *(float *)((longlong)&param_4->axis + 4) = local_1c8.v[1];
-      *(float *)((longlong)&param_4->axis + 8) = local_1c8.v[2];
-      *(float *)((longlong)&param_4->axis + 0xc) = -local_1a8.v[0];
-      *(float *)((longlong)&param_4->axis + 0x10) = -local_1a8.v[1];
-      *(float *)((longlong)&param_4->axis + 0x14) = -local_1a8.v[2];
-      *(float *)((longlong)&param_4->axis + 0x18) = local_1b8.v[0];
-      *(float *)((longlong)&param_4->axis + 0x1c) = local_1b8.v[1];
-      *(float *)((longlong)&param_4->axis + 0x20) = local_1b8.v[2];
+      *(float *)&inOutRefDef->axis = local_1c8.v[0];
+      *(float *)((longlong)&inOutRefDef->axis + 4) = local_1c8.v[1];
+      *(float *)((longlong)&inOutRefDef->axis + 8) = local_1c8.v[2];
+      *(float *)((longlong)&inOutRefDef->axis + 0xc) = -local_1a8.v[0];
+      *(float *)((longlong)&inOutRefDef->axis + 0x10) = -local_1a8.v[1];
+      *(float *)((longlong)&inOutRefDef->axis + 0x14) = -local_1a8.v[2];
+      *(float *)((longlong)&inOutRefDef->axis + 0x18) = local_1b8.v[0];
+      *(float *)((longlong)&inOutRefDef->axis + 0x1c) = local_1b8.v[1];
+      *(float *)((longlong)&inOutRefDef->axis + 0x20) = local_1b8.v[2];
     }
-    RefdefView_SetOrg(param_4,&param_1->curEyePos);
-    AxisToAngles(&param_4->axis,&pcVar9->refdefViewAngles);
-    fVar16 = 0.0;
-    uVar23 = 0.0;
+    RefdefView_SetOrg(inOutRefDef,&camData->curEyePos);
+    AxisToAngles(&inOutRefDef->axis,&pcVar9->refdefViewAngles);
+    fVar15 = 0.0;
+    uVar22 = 0.0;
     if (cVar5 != '\0') {
       AnglesToAxis(&local_188,&local_150);
       MatrixTranspose(&local_150,&local_128);
       MatrixMultiply(&local_178,&local_128,&local_100);
       AxisToAngles(&local_100,&local_1c8);
-      uVar23 = local_1c8.v[2];
+      uVar22 = local_1c8.v[2];
     }
     bVar4 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
     if (bVar4) {
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_bg_rcp_cam1st_rollSpeed,"bg_rcp_cam1st_rollSpeed");
-      fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_bg_rcp_cam1st_rollPercentage,"bg_rcp_cam1st_rollPercentage"
                          );
     }
     else {
-      fVar17 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stRollSpeed;
-      fVar18 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stRollPercentage;
+      fVar16 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stRollSpeed;
+      fVar17 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stRollPercentage;
     }
     uVar11 = _local_1f8;
-    if ((fVar16 < fVar17) || (fVar18 != 1.0)) {
-      fVar18 = fVar18 * local_188.v[2];
-      fVar20 = (param_1->vehicleData).angles.v[2];
-      fVar21 = fVar18 - fVar20;
-      if (fVar17 == fVar16) {
-        fVar20 = fVar20 + fVar21;
-        (param_1->vehicleData).angles.v[2] = fVar20;
+    if ((fVar15 < fVar16) || (fVar17 != 1.0)) {
+      fVar17 = fVar17 * local_188.v[2];
+      fVar19 = (camData->vehicleData).angles.v[2];
+      fVar20 = fVar17 - fVar19;
+      if (fVar16 == fVar15) {
+        fVar19 = fVar19 + fVar20;
+        (camData->vehicleData).angles.v[2] = fVar19;
       }
       else {
-        auVar19 = ZEXT416((uint)(fVar20 + fVar21 * param_3 * fVar17));
-        if (fVar21 <= fVar16) {
-          auVar19 = vmaxss_avx(auVar19,ZEXT416((uint)fVar18));
-          fVar20 = auVar19._0_4_;
+        auVar18 = ZEXT416((uint)(fVar19 + fVar20 * frameTime * fVar16));
+        if (fVar20 <= fVar15) {
+          auVar18 = vmaxss_avx(auVar18,ZEXT416((uint)fVar17));
+          fVar19 = auVar18._0_4_;
         }
         else {
-          auVar19 = vminss_avx(auVar19,ZEXT416((uint)fVar18));
-          fVar20 = auVar19._0_4_;
+          auVar18 = vminss_avx(auVar18,ZEXT416((uint)fVar17));
+          fVar19 = auVar18._0_4_;
         }
-        (param_1->vehicleData).angles.v[2] = fVar20;
+        (camData->vehicleData).angles.v[2] = fVar19;
       }
-      (pcVar9->refdefViewAngles).v[2] = fVar20 + (float)uVar23;
+      (pcVar9->refdefViewAngles).v[2] = fVar19 + (float)uVar22;
     }
     bVar4 = BGVehicles::PhysicsIsValid(*(uint *)(_local_1f8 + 0x248));
     if (bVar4) {
@@ -3987,37 +4019,37 @@ CG_Camera_Vehicles_Update_RCPlane
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x806,
                            ASSERT_TYPE_ASSERT,"(vehObj)","%s");
       }
-      fVar16 = BgVehiclePhysics::GetNormalSpeed(this_00);
-      auVar19 = vmaxss_avx(ZEXT416((uint)(cm.broadphaseMax.v[1] - cm.broadphaseMin.v[1])),
+      fVar15 = BgVehiclePhysics::GetNormalSpeed(this_00);
+      auVar18 = vmaxss_avx(ZEXT416((uint)(cm.broadphaseMax.v[1] - cm.broadphaseMin.v[1])),
                            ZEXT416((uint)(cm.broadphaseMax.v[0] - cm.broadphaseMin.v[0])));
-      iVar8 = (int)auVar19._0_4_;
+      iVar8 = (int)auVar18._0_4_;
       if (iVar8 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x80c,
                            ASSERT_TYPE_ASSERT,"(maxExtentComp > 0)","%s");
       }
       uVar1 = (longlong)pcVar9->time / (longlong)iVar8;
-      fVar17 = Physics_GetPerlinNoise2dValue
+      fVar16 = Physics_GetPerlinNoise2dValue
                          (0xd,iVar8,pcVar9->time % iVar8,
                           (int)((longlong)
                                 ((ulonglong)(uint)((int)uVar1 >> 0x1f) << 0x20 | uVar1 & 0xffffffff)
                                % (longlong)iVar8));
-      fVar17 = fVar17 * fVar16;
+      fVar16 = fVar16 * fVar15;
       bVar4 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_rcpUseDvars,"bg_rcpUseDvars");
       if (bVar4) {
-        fVar16 = Dvar_GetFloat_Internal_DebugName
+        fVar15 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_bg_rcp_cam1st_noisePitchScale,
                             "bg_rcp_cam1st_noisePitchScale");
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_bg_rcp_cam1st_noiseRollScale,
                             "bg_rcp_cam1st_noiseRollScale");
       }
       else {
-        fVar16 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stNoiseScale.v[1];
-        fVar18 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stNoiseScale.v[0];
+        fVar15 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stNoiseScale.v[1];
+        fVar17 = (pVVar12->vehiclePhysicsDef).physics_rcpCam1stNoiseScale.v[0];
       }
-      (pcVar9->refdefViewAngles).v[0] = fVar16 * fVar17 + (pcVar9->refdefViewAngles).v[0];
-      (pcVar9->refdefViewAngles).v[2] = fVar18 * fVar17 + (pcVar9->refdefViewAngles).v[2];
+      (pcVar9->refdefViewAngles).v[0] = fVar15 * fVar16 + (pcVar9->refdefViewAngles).v[0];
+      (pcVar9->refdefViewAngles).v[2] = fVar17 * fVar16 + (pcVar9->refdefViewAngles).v[2];
     }
   }
   return;
@@ -4049,24 +4081,25 @@ CG_Camera_Vehicles_Update_RCPlane
 
 void __cdecl
 CG_Camera_Vehicles_GetSpeedNoiseDelta
-          (float param_1,int param_2,float param_3,float param_4,float *param_5,float *param_6)
+          (float normalSpeed,int time,float pitchAmp,float rollAmp,float *outHorizOrPitch,
+          float *outVertOrRoll)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
-  int iVar3;
-  int iVar4;
+  int gridSide;
+  int y;
+  float fVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
   
-  *param_5 = 0.0;
-  *param_6 = 0.0;
+  *outHorizOrPitch = 0.0;
+  *outVertOrRoll = 0.0;
   pdVar2 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRange;
   auVar1 = vmaxss_avx(ZEXT416((uint)(cm.broadphaseMax.v[1] - cm.broadphaseMin.v[1])),
                       ZEXT416((uint)(cm.broadphaseMax.v[0] - cm.broadphaseMin.v[0])));
-  iVar3 = (int)auVar1._0_4_;
-  if (iVar3 < 1) {
+  gridSide = (int)auVar1._0_4_;
+  if (gridSide < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x862,
                        ASSERT_TYPE_ASSERT,"(maxExtentComp > 0)","%s");
@@ -4077,9 +4110,9 @@ CG_Camera_Vehicles_GetSpeedNoiseDelta
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRange);
-  fVar5 = NormalizeRange(param_1,(pdVar2->current).value);
-  fVar6 = 1.0;
-  fVar5 = I_fclamp(fVar5,0.0,1.0);
+  fVar3 = NormalizeRange(normalSpeed,(pdVar2->current).value);
+  fVar4 = 1.0;
+  fVar3 = I_fclamp(fVar3,0.0,1.0);
   pdVar2 = DCONST_DVARINT_bg_vehEnhanceSenseOfSpeedNoiseCurve;
   if (DCONST_DVARINT_bg_vehEnhanceSenseOfSpeedNoiseCurve == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4089,29 +4122,29 @@ CG_Camera_Vehicles_GetSpeedNoiseDelta
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehEnhanceSenseOfSpeedNoiseCurve);
   switch((pdVar2->current).integer) {
   case 0:
-    fVar5 = 0.0;
+    fVar3 = 0.0;
     break;
   case 2:
-    fVar5 = fVar5 * fVar5;
+    fVar3 = fVar3 * fVar3;
     break;
   case 3:
-    fVar5 = fVar5 * fVar5 * fVar5;
+    fVar3 = fVar3 * fVar3 * fVar3;
     break;
   case 4:
-    fVar5 = fVar6 - (fVar6 - fVar5) * (fVar6 - fVar5);
+    fVar3 = fVar4 - (fVar4 - fVar3) * (fVar4 - fVar3);
     break;
   case 5:
-    fVar5 = fVar6 - fVar5;
-    fVar5 = fVar6 - fVar5 * fVar5 * fVar5;
+    fVar3 = fVar4 - fVar3;
+    fVar3 = fVar4 - fVar3 * fVar3 * fVar3;
   }
-  iVar4 = (int)((longlong)
-                ((ulonglong)(uint)((int)((longlong)param_2 / (longlong)iVar3) >> 0x1f) << 0x20 |
-                (longlong)param_2 / (longlong)iVar3 & 0xffffffffU) % (longlong)iVar3);
-  fVar6 = Physics_GetPerlinNoise2dValue(7,iVar3,param_2 % iVar3,iVar4);
-  fVar6 = fVar6 * fVar5;
-  fVar7 = Physics_GetPerlinNoise2dValue(0x11,iVar3,param_2 % iVar3,iVar4);
-  *param_5 = fVar6 * param_3;
-  *param_6 = fVar7 * fVar5 * param_4;
+  y = (int)((longlong)
+            ((ulonglong)(uint)((int)((longlong)time / (longlong)gridSide) >> 0x1f) << 0x20 |
+            (longlong)time / (longlong)gridSide & 0xffffffffU) % (longlong)gridSide);
+  fVar4 = Physics_GetPerlinNoise2dValue(7,gridSide,time % gridSide,y);
+  fVar4 = fVar4 * fVar3;
+  fVar5 = Physics_GetPerlinNoise2dValue(0x11,gridSide,time % gridSide,y);
+  *outHorizOrPitch = fVar4 * pitchAmp;
+  *outVertOrRoll = fVar5 * fVar3 * rollAmp;
   return;
 }
 
@@ -4154,43 +4187,44 @@ CG_Camera_Vehicles_GetSpeedNoiseDelta
 
 void __cdecl
 CG_Camera_Vehicles_PostUpdate_Orbit
-          (ClientCameraData *param_1,float param_2,BgVehiclePhysics *param_3,RefdefView *param_4)
+          (ClientCameraData *camData,float frameTime,BgVehiclePhysics *vehObj,
+          RefdefView *inOutRefDef)
 
 {
-  float *pfVar1;
-  ValuePolicy VVar2;
-  uint uVar3;
-  CameraDef *pCVar4;
+  float *cur;
+  ValuePolicy VVar1;
+  uint uVar2;
+  CameraDef *pCVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
-  undefined4 uVar9;
-  cg_t *pcVar10;
-  CgHandler *pCVar11;
-  longlong lVar12;
-  char cVar13;
-  vec3_t *pvVar14;
+  undefined4 uVar8;
+  cg_t *pcVar9;
+  CgHandler *pCVar10;
+  longlong lVar11;
+  char cVar12;
+  vec3_t *pvVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [16];
-  float fVar25;
-  undefined1 auVar26 [64];
+  undefined1 auVar23 [16];
+  float fVar24;
+  undefined1 auVar25 [64];
+  uint uVar26;
   uint uVar27;
   uint uVar28;
   uint uVar29;
-  uint uVar30;
+  undefined1 auVar30 [64];
   undefined1 auVar31 [64];
-  undefined1 auVar32 [64];
   undefined1 auStackY_198 [32];
   float local_158;
   float local_154;
@@ -4205,21 +4239,21 @@ CG_Camera_Vehicles_PostUpdate_Orbit
   
   local_130 = 0xfffffffffffffffe;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_138 = param_2;
-  pcVar10 = CG_GetLocalClientGlobals(param_1->localClientNum);
-  pCVar4 = param_1->camDef;
-  pCVar11 = CgHandler::getHandler(param_1->localClientNum);
-  (**(code **)(pCVar11->_padding_ + 0x10))(pCVar11,param_3->m_entityNumber);
+  local_138 = frameTime;
+  pcVar9 = CG_GetLocalClientGlobals(camData->localClientNum);
+  pCVar3 = camData->camDef;
+  pCVar10 = CgHandler::getHandler(camData->localClientNum);
+  (**(code **)(pCVar10->_padding_ + 0x10))(pCVar10,vehObj->m_entityNumber);
   AngleVectors(&local_108,&local_128,(vec3_t *)0x0,(vec3_t *)0x0);
-  fVar16 = *(float *)((longlong)&param_4->axis + 4);
-  fVar19 = *(float *)((longlong)&param_4->axis + 8);
-  auVar32 = ZEXT464(0x3f800000);
-  uVar27 = 0x7fffffff;
+  fVar15 = *(float *)((longlong)&inOutRefDef->axis + 4);
+  fVar18 = *(float *)((longlong)&inOutRefDef->axis + 8);
+  auVar31 = ZEXT464(0x3f800000);
+  uVar26 = 0x7fffffff;
+  uVar27 = 0;
   uVar28 = 0;
   uVar29 = 0;
-  uVar30 = 0;
-  if (0.002 <= ABS((*(float *)&param_4->axis * *(float *)&param_4->axis + fVar16 * fVar16 +
-                   fVar19 * fVar19) - 1.0)) {
+  if (0.002 <= ABS((*(float *)&inOutRefDef->axis * *(float *)&inOutRefDef->axis + fVar15 * fVar15 +
+                   fVar18 * fVar18) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x84c,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( _a ))","%s");
@@ -4230,67 +4264,67 @@ CG_Camera_Vehicles_PostUpdate_Orbit
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x84d,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( _b ))","%s");
   }
-  fVar16 = *(float *)((longlong)&param_4->axis + 4);
-  fVar19 = *(float *)&param_4->axis;
-  auVar20 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar16 * fVar16));
-  auVar21 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-  auVar21 = vblendvps_avx(auVar20,auVar32._0_16_,auVar21);
-  fVar15 = 1.0 / auVar21._0_4_;
-  auVar20 = ZEXT416((uint)SQRT(local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1]));
-  auVar21 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-  auVar21 = vblendvps_avx(auVar20,auVar32._0_16_,auVar21);
-  local_150 = auVar21._0_4_;
-  auVar31._0_4_ =
-       I_fclamp((1.0 / local_150) * local_128.v[1] * fVar16 * fVar15 +
-                (1.0 / local_150) * local_128.v[0] * fVar19 * fVar15,-1.0,1.0);
-  auVar31._4_60_ = extraout_var;
-  auVar26 = ZEXT1664(auVar31._0_16_);
-  local_150 = acosf(auVar31._0_4_);
-  pdVar5 = DCONST_DVARFLT_bg_vehCamPitchAddTime;
+  fVar15 = *(float *)((longlong)&inOutRefDef->axis + 4);
+  fVar18 = *(float *)&inOutRefDef->axis;
+  auVar19 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar15 * fVar15));
+  auVar20 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+  auVar20 = vblendvps_avx(auVar19,auVar31._0_16_,auVar20);
+  fVar14 = 1.0 / auVar20._0_4_;
+  auVar19 = ZEXT416((uint)SQRT(local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1]));
+  auVar20 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+  auVar20 = vblendvps_avx(auVar19,auVar31._0_16_,auVar20);
+  local_150 = auVar20._0_4_;
+  auVar30._0_4_ =
+       I_fclamp((1.0 / local_150) * local_128.v[1] * fVar15 * fVar14 +
+                (1.0 / local_150) * local_128.v[0] * fVar18 * fVar14,-1.0,1.0);
+  auVar30._4_60_ = extraout_var;
+  auVar25 = ZEXT1664(auVar30._0_16_);
+  local_150 = acosf(auVar30._0_4_);
+  pdVar4 = DCONST_DVARFLT_bg_vehCamPitchAddTime;
   if (DCONST_DVARFLT_bg_vehCamPitchAddTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamPitchAddTime);
-  auVar31 = ZEXT1264(ZEXT812(0));
-  fVar16 = I_fclamp(((param_1->orbitCamData).timeSimulating - (param_1->camDef->transitionIn).time)
-                    / (pdVar5->current).value,0.0,auVar32._0_4_);
-  fVar16 = ((fVar16 * 6.0 - 15.0) * fVar16 + 10.0) * fVar16 * fVar16 * fVar16;
-  bVar7 = BgVehiclePhysics::IsDynamic(param_3);
-  fVar19 = 0.5;
-  if (bVar7) {
-    fVar17 = BgVehiclePhysics::GetNormalSpeedPlane(param_3);
-    AxisToAngles((tmat33_t<vec3_t> *)&param_3->m_transform,&local_118);
-    auVar20._0_12_ = ZEXT812(0);
-    auVar20._12_4_ = 0;
-    auVar21 = vroundss_avx(auVar20,ZEXT416((uint)(local_118.v[0] * 0.0027777778 + fVar19)),1);
-    local_118.v[0] = (local_118.v[0] * 0.0027777778 - auVar21._0_4_) * 360.0;
-    auVar21 = vroundss_avx(auVar20,ZEXT416((uint)(local_118.v[1] * 0.0027777778 + fVar19)),1);
-    local_118.v[1] = (local_118.v[1] * 0.0027777778 - auVar21._0_4_) * 360.0;
-    auVar21 = vroundss_avx(auVar20,ZEXT416((uint)(local_118.v[2] * 0.0027777778 + fVar19)),1);
-    local_118.v[2] = (local_118.v[2] * 0.0027777778 - auVar21._0_4_) * 360.0;
-    auVar21 = vmaxss_avx(auVar26._0_16_,auVar31._0_16_);
-    (pcVar10->refdefViewAngles).v[2] =
-         local_118.v[2] * fVar16 * (pCVar4->orbit).rollContrib * auVar21._0_4_ * auVar21._0_4_ +
-         (pcVar10->refdefViewAngles).v[2];
-    auVar21 = vminss_avx(ZEXT416((uint)local_118.v[0]),auVar31._0_16_);
-    fVar15 = auVar21._0_4_ * fVar16 * (pCVar4->orbit).pitchContrib * fVar17;
-    fVar18 = (float)(**(code **)(param_3->_padding_ + 0xa8))(param_3);
-    auVar21 = vcvtdq2ps_avx(ZEXT116((param_1->orbitCamData).inverseView == false));
-    (pcVar10->refdefViewAngles).v[0] =
-         fVar18 * auVar21._0_4_ + fVar15 + (pcVar10->refdefViewAngles).v[0];
-    pdVar5 = DCONST_DVARINT_bg_vehCamNoiseSpace;
+  auVar30 = ZEXT1264(ZEXT812(0));
+  fVar15 = I_fclamp(((camData->orbitCamData).timeSimulating - (camData->camDef->transitionIn).time)
+                    / (pdVar4->current).value,0.0,auVar31._0_4_);
+  fVar15 = ((fVar15 * 6.0 - 15.0) * fVar15 + 10.0) * fVar15 * fVar15 * fVar15;
+  bVar6 = BgVehiclePhysics::IsDynamic(vehObj);
+  fVar18 = 0.5;
+  if (bVar6) {
+    fVar16 = BgVehiclePhysics::GetNormalSpeedPlane(vehObj);
+    AxisToAngles((tmat33_t<vec3_t> *)&vehObj->m_transform,&local_118);
+    auVar19._0_12_ = ZEXT812(0);
+    auVar19._12_4_ = 0;
+    auVar20 = vroundss_avx(auVar19,ZEXT416((uint)(local_118.v[0] * 0.0027777778 + fVar18)),1);
+    local_118.v[0] = (local_118.v[0] * 0.0027777778 - auVar20._0_4_) * 360.0;
+    auVar20 = vroundss_avx(auVar19,ZEXT416((uint)(local_118.v[1] * 0.0027777778 + fVar18)),1);
+    local_118.v[1] = (local_118.v[1] * 0.0027777778 - auVar20._0_4_) * 360.0;
+    auVar20 = vroundss_avx(auVar19,ZEXT416((uint)(local_118.v[2] * 0.0027777778 + fVar18)),1);
+    local_118.v[2] = (local_118.v[2] * 0.0027777778 - auVar20._0_4_) * 360.0;
+    auVar20 = vmaxss_avx(auVar25._0_16_,auVar30._0_16_);
+    (pcVar9->refdefViewAngles).v[2] =
+         local_118.v[2] * fVar15 * (pCVar3->orbit).rollContrib * auVar20._0_4_ * auVar20._0_4_ +
+         (pcVar9->refdefViewAngles).v[2];
+    auVar20 = vminss_avx(ZEXT416((uint)local_118.v[0]),auVar30._0_16_);
+    fVar14 = auVar20._0_4_ * fVar15 * (pCVar3->orbit).pitchContrib * fVar16;
+    fVar17 = (float)(**(code **)(vehObj->_padding_ + 0xa8))(vehObj);
+    auVar20 = vcvtdq2ps_avx(ZEXT116((camData->orbitCamData).inverseView == false));
+    (pcVar9->refdefViewAngles).v[0] =
+         fVar17 * auVar20._0_4_ + fVar14 + (pcVar9->refdefViewAngles).v[0];
+    pdVar4 = DCONST_DVARINT_bg_vehCamNoiseSpace;
     if (DCONST_DVARINT_bg_vehCamNoiseSpace == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehCamNoiseSpace);
-    pdVar6 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch;
-    uVar3 = (pdVar5->current).unsignedInt;
-    if ((uVar3 & 0xfffffffd) == 0) {
-      local_158 = auVar31._0_4_;
+    pdVar5 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch;
+    uVar2 = (pdVar4->current).unsignedInt;
+    if ((uVar2 & 0xfffffffd) == 0) {
+      local_158 = auVar30._0_4_;
       local_154 = local_158;
       if (DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4299,8 +4333,8 @@ CG_Camera_Vehicles_PostUpdate_Orbit
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch);
-      pdVar5 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll;
-      fVar15 = (pdVar6->current).value;
+      pdVar4 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll;
+      fVar14 = (pdVar5->current).value;
       if (DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4309,171 +4343,171 @@ CG_Camera_Vehicles_PostUpdate_Orbit
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll);
       CG_Camera_Vehicles_GetSpeedNoiseDelta
-                (fVar17,pcVar10->time,fVar15,(pdVar5->current).value,&local_158,&local_154);
-      if (uVar3 == 0) {
-        (pcVar10->refdefViewAngles).v[2] = local_154 + (pcVar10->refdefViewAngles).v[2];
-        (pcVar10->refdefViewAngles).v[0] = local_158 + (pcVar10->refdefViewAngles).v[0];
+                (fVar16,pcVar9->time,fVar14,(pdVar4->current).value,&local_158,&local_154);
+      if (uVar2 == 0) {
+        (pcVar9->refdefViewAngles).v[2] = local_154 + (pcVar9->refdefViewAngles).v[2];
+        (pcVar9->refdefViewAngles).v[0] = local_158 + (pcVar9->refdefViewAngles).v[0];
       }
-      else if (uVar3 == 2) {
-        RefdefView_GetOrg(param_4,&local_148);
+      else if (uVar2 == 2) {
+        RefdefView_GetOrg(inOutRefDef,&local_148);
         local_148.v[0] =
-             local_158 * *(float *)((longlong)&param_4->axis + 0xc) + local_148.v[0] +
-             local_154 * *(float *)((longlong)&param_4->axis + 0x18);
+             local_158 * *(float *)((longlong)&inOutRefDef->axis + 0xc) + local_148.v[0] +
+             local_154 * *(float *)((longlong)&inOutRefDef->axis + 0x18);
         local_148.v[1] =
-             local_158 * *(float *)((longlong)&param_4->axis + 0x10) + local_148.v[1] +
-             local_154 * *(float *)((longlong)&param_4->axis + 0x1c);
+             local_158 * *(float *)((longlong)&inOutRefDef->axis + 0x10) + local_148.v[1] +
+             local_154 * *(float *)((longlong)&inOutRefDef->axis + 0x1c);
         local_148.v[2] =
-             local_158 * *(float *)((longlong)&param_4->axis + 0x14) + local_148.v[2] +
-             local_154 * *(float *)((longlong)&param_4->axis + 0x20);
-        RefdefView_SetOrg(param_4,&local_148);
-        pvVar14 = &local_148;
-        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-          *(undefined1 *)pvVar14 = 0;
-          pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+             local_158 * *(float *)((longlong)&inOutRefDef->axis + 0x14) + local_148.v[2] +
+             local_154 * *(float *)((longlong)&inOutRefDef->axis + 0x20);
+        RefdefView_SetOrg(inOutRefDef,&local_148);
+        pvVar13 = &local_148;
+        for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *(undefined1 *)pvVar13 = 0;
+          pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
         }
       }
     }
   }
-  if (((param_1->orbitCamData).inputUpdated == false) &&
-     ((param_1->orbitCamData).cameraReturn != false)) {
-    *(undefined8 *)&param_3->m_playerViewAngles = *(undefined8 *)&pcVar10->refdefViewAngles;
-    uVar9 = (pcVar10->refdefViewAngles).v[2];
+  if (((camData->orbitCamData).inputUpdated == false) &&
+     ((camData->orbitCamData).cameraReturn != false)) {
+    *(undefined8 *)&vehObj->m_playerViewAngles = *(undefined8 *)&pcVar9->refdefViewAngles;
+    uVar8 = (pcVar9->refdefViewAngles).v[2];
   }
   else {
-    AxisToAngles((tmat33_t<vec3_t> *)&param_3->m_transform,&local_118);
-    *(ulonglong *)&param_3->m_playerViewAngles = CONCAT44(local_118.v[1],local_118.v[0]);
-    uVar9 = local_118.v[2];
+    AxisToAngles((tmat33_t<vec3_t> *)&vehObj->m_transform,&local_118);
+    *(ulonglong *)&vehObj->m_playerViewAngles = CONCAT44(local_118.v[1],local_118.v[0]);
+    uVar8 = local_118.v[2];
   }
-  (param_3->m_playerViewAngles).v[2] = (float)uVar9;
-  pdVar5 = DCONST_DVARFLT_bg_vehcamYawTurn;
+  (vehObj->m_playerViewAngles).v[2] = (float)uVar8;
+  pdVar4 = DCONST_DVARFLT_bg_vehcamYawTurn;
   if (DCONST_DVARFLT_bg_vehcamYawTurn == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehcamYawTurn);
-  auVar21 = auVar32._0_16_;
-  fVar15 = (pdVar5->current).value;
-  fVar17 = auVar31._0_4_;
-  if (fVar15 < fVar17) {
-    fVar15 = (pCVar4->orbit).yawTurnAdjust;
+  auVar20 = auVar31._0_16_;
+  fVar14 = (pdVar4->current).value;
+  fVar16 = auVar30._0_4_;
+  if (fVar14 < fVar16) {
+    fVar14 = (pCVar3->orbit).yawTurnAdjust;
   }
-  if (fVar15 <= 0.001) {
+  if (fVar14 <= 0.001) {
     return;
   }
-  if ((((((param_1->orbitCamData).cameraReturn == false) ||
-        ((param_1->orbitCamData).inputUpdated != false)) ||
-       (fVar17 < (param_1->orbitCamData).timeUntilReturn)) ||
-      ((param_1->orbitCamData).autoRecenterEnabled == false)) ||
-     ((((param_1->orbitCamData).cameraReturnBasedOnGas != false &&
-       ((float)((uint)(param_1->orbitCamData).inputGas & uVar27) <= 0.001)) ||
-      (((param_1->orbitCamData).speedForward < fVar17 ||
-       ((param_1->orbitCamData).inverseView != false)))))) {
-    (param_1->orbitCamData).targetYawAdd = 0.0;
+  if ((((((camData->orbitCamData).cameraReturn == false) ||
+        ((camData->orbitCamData).inputUpdated != false)) ||
+       (fVar16 < (camData->orbitCamData).timeUntilReturn)) ||
+      ((camData->orbitCamData).autoRecenterEnabled == false)) ||
+     ((((camData->orbitCamData).cameraReturnBasedOnGas != false &&
+       ((float)((uint)(camData->orbitCamData).inputGas & uVar26) <= 0.001)) ||
+      (((camData->orbitCamData).speedForward < fVar16 ||
+       ((camData->orbitCamData).inverseView != false)))))) {
+    (camData->orbitCamData).targetYawAdd = 0.0;
     goto LAB_1403d6bd6;
   }
-  bVar7 = Com_BitCheckAssert((param_3->m_controls).playerEnabledBits,2,4);
-  bVar8 = Com_BitCheckAssert((param_3->m_controls).externalEnabledBits,2,4);
-  cVar13 = bVar8 * '\x03' + bVar7;
-  fVar17 = (param_3->m_controls).playerValues[2];
-  fVar18 = (param_3->m_controls).externalValues[2];
-  fVar25 = fVar17;
-  if ((cVar13 != '\x01') && (fVar25 = fVar18, cVar13 != '\x03')) {
-    if (cVar13 == '\x04') {
-      VVar2 = (param_3->m_controls).valuePolicy[2];
-      if (VVar2 == VP_MAXABS) {
-        auVar21 = vcmpss_avx(ZEXT416((uint)fVar18 & uVar27),ZEXT416((uint)fVar17 & uVar27),1);
-        auVar21 = vblendvps_avx(ZEXT416((uint)fVar18),ZEXT416((uint)fVar17),auVar21);
-        fVar25 = auVar21._0_4_;
+  bVar6 = Com_BitCheckAssert((vehObj->m_controls).playerEnabledBits,2,4);
+  bVar7 = Com_BitCheckAssert((vehObj->m_controls).externalEnabledBits,2,4);
+  cVar12 = bVar7 * '\x03' + bVar6;
+  fVar16 = (vehObj->m_controls).playerValues[2];
+  fVar17 = (vehObj->m_controls).externalValues[2];
+  fVar24 = fVar16;
+  if ((cVar12 != '\x01') && (fVar24 = fVar17, cVar12 != '\x03')) {
+    if (cVar12 == '\x04') {
+      VVar1 = (vehObj->m_controls).valuePolicy[2];
+      if (VVar1 == VP_MAXABS) {
+        auVar20 = vcmpss_avx(ZEXT416((uint)fVar17 & uVar26),ZEXT416((uint)fVar16 & uVar26),1);
+        auVar20 = vblendvps_avx(ZEXT416((uint)fVar17),ZEXT416((uint)fVar16),auVar20);
+        fVar24 = auVar20._0_4_;
       }
-      else if (VVar2 == VP_MINABS) {
-        auVar21 = vcmpss_avx(ZEXT416((uint)fVar17 & uVar27),ZEXT416((uint)fVar18 & uVar27),1);
-        auVar21 = vblendvps_avx(ZEXT416((uint)fVar18),ZEXT416((uint)fVar17),auVar21);
-        fVar25 = auVar21._0_4_;
+      else if (VVar1 == VP_MINABS) {
+        auVar20 = vcmpss_avx(ZEXT416((uint)fVar16 & uVar26),ZEXT416((uint)fVar17 & uVar26),1);
+        auVar20 = vblendvps_avx(ZEXT416((uint)fVar17),ZEXT416((uint)fVar16),auVar20);
+        fVar24 = auVar20._0_4_;
       }
-      else if (VVar2 == VP_AVERAGE) {
-        fVar25 = (fVar18 + fVar17) * fVar19;
+      else if (VVar1 == VP_AVERAGE) {
+        fVar24 = (fVar17 + fVar16) * fVar18;
       }
-      else if (VVar2 == VP_AVERAGE_WEIGHT_PLAYER) {
-        fVar25 = (param_3->m_controls).policyWeight;
-        fVar25 = (auVar32._0_4_ - fVar25) * fVar18 + fVar17 * fVar25;
+      else if (VVar1 == VP_AVERAGE_WEIGHT_PLAYER) {
+        fVar24 = (vehObj->m_controls).policyWeight;
+        fVar24 = (auVar31._0_4_ - fVar24) * fVar17 + fVar16 * fVar24;
       }
       else {
-        if (VVar2 != VP_AVERAGE_WEIGHT_EXTERNAL) goto LAB_1403d6a50;
-        fVar25 = (param_3->m_controls).policyWeight;
-        fVar25 = (auVar32._0_4_ - fVar25) * fVar17 + fVar18 * fVar25;
+        if (VVar1 != VP_AVERAGE_WEIGHT_EXTERNAL) goto LAB_1403d6a50;
+        fVar24 = (vehObj->m_controls).policyWeight;
+        fVar24 = (auVar31._0_4_ - fVar24) * fVar16 + fVar17 * fVar24;
       }
     }
     else {
 LAB_1403d6a50:
-      fVar25 = 0.0;
+      fVar24 = 0.0;
     }
   }
-  fVar25 = (float)((uint)fVar25 & uVar27);
-  bVar7 = Com_BitCheckAssert((param_3->m_controls).playerEnabledBits,7,4);
-  bVar8 = Com_BitCheckAssert((param_3->m_controls).externalEnabledBits,7,4);
-  cVar13 = bVar8 * '\x03' + bVar7;
-  fVar17 = (param_3->m_controls).playerValues[7];
-  fVar18 = (param_3->m_controls).externalValues[7];
-  auVar26 = ZEXT464((uint)fVar18);
-  auVar21 = ZEXT416((uint)fVar17);
-  if (cVar13 == '\x01') {
-    auVar26 = ZEXT1664(auVar21);
+  fVar24 = (float)((uint)fVar24 & uVar26);
+  bVar6 = Com_BitCheckAssert((vehObj->m_controls).playerEnabledBits,7,4);
+  bVar7 = Com_BitCheckAssert((vehObj->m_controls).externalEnabledBits,7,4);
+  cVar12 = bVar7 * '\x03' + bVar6;
+  fVar16 = (vehObj->m_controls).playerValues[7];
+  fVar17 = (vehObj->m_controls).externalValues[7];
+  auVar25 = ZEXT464((uint)fVar17);
+  auVar20 = ZEXT416((uint)fVar16);
+  if (cVar12 == '\x01') {
+    auVar25 = ZEXT1664(auVar20);
   }
-  else if (cVar13 != '\x03') {
-    if (cVar13 == '\x04') {
-      VVar2 = (param_3->m_controls).valuePolicy[7];
-      if (VVar2 == VP_MAXABS) {
-        auVar20 = vcmpss_avx(ZEXT416((uint)fVar18 & uVar27),ZEXT416((uint)fVar17 & uVar27),1);
-        auVar21 = vblendvps_avx(ZEXT416((uint)fVar18),auVar21,auVar20);
-        auVar26 = ZEXT1664(auVar21);
+  else if (cVar12 != '\x03') {
+    if (cVar12 == '\x04') {
+      VVar1 = (vehObj->m_controls).valuePolicy[7];
+      if (VVar1 == VP_MAXABS) {
+        auVar19 = vcmpss_avx(ZEXT416((uint)fVar17 & uVar26),ZEXT416((uint)fVar16 & uVar26),1);
+        auVar20 = vblendvps_avx(ZEXT416((uint)fVar17),auVar20,auVar19);
+        auVar25 = ZEXT1664(auVar20);
       }
-      else if (VVar2 == VP_MINABS) {
-        auVar20 = vcmpss_avx(ZEXT416((uint)fVar17 & uVar27),ZEXT416((uint)fVar18 & uVar27),1);
-        auVar21 = vblendvps_avx(ZEXT416((uint)fVar18),auVar21,auVar20);
-        auVar26 = ZEXT1664(auVar21);
+      else if (VVar1 == VP_MINABS) {
+        auVar19 = vcmpss_avx(ZEXT416((uint)fVar16 & uVar26),ZEXT416((uint)fVar17 & uVar26),1);
+        auVar20 = vblendvps_avx(ZEXT416((uint)fVar17),auVar20,auVar19);
+        auVar25 = ZEXT1664(auVar20);
       }
-      else if (VVar2 == VP_AVERAGE) {
-        auVar26 = ZEXT464((uint)((fVar18 + fVar17) * fVar19));
+      else if (VVar1 == VP_AVERAGE) {
+        auVar25 = ZEXT464((uint)((fVar17 + fVar16) * fVar18));
       }
-      else if (VVar2 == VP_AVERAGE_WEIGHT_PLAYER) {
-        fVar19 = (param_3->m_controls).policyWeight;
-        auVar26 = ZEXT464((uint)((auVar32._0_4_ - fVar19) * fVar18 + fVar17 * fVar19));
+      else if (VVar1 == VP_AVERAGE_WEIGHT_PLAYER) {
+        fVar18 = (vehObj->m_controls).policyWeight;
+        auVar25 = ZEXT464((uint)((auVar31._0_4_ - fVar18) * fVar17 + fVar16 * fVar18));
       }
       else {
-        if (VVar2 != VP_AVERAGE_WEIGHT_EXTERNAL) goto LAB_1403d6b49;
-        fVar19 = (param_3->m_controls).policyWeight;
-        auVar26 = ZEXT464((uint)((auVar32._0_4_ - fVar19) * fVar17 + fVar18 * fVar19));
+        if (VVar1 != VP_AVERAGE_WEIGHT_EXTERNAL) goto LAB_1403d6b49;
+        fVar18 = (vehObj->m_controls).policyWeight;
+        auVar25 = ZEXT464((uint)((auVar31._0_4_ - fVar18) * fVar16 + fVar17 * fVar18));
       }
     }
     else {
 LAB_1403d6b49:
-      auVar26 = ZEXT864(0);
+      auVar25 = ZEXT864(0);
     }
   }
-  auVar23 = ZEXT464((uint)(local_128.v[1] * *(float *)((longlong)&param_4->axis + 0x10) +
-                          local_128.v[0] * *(float *)((longlong)&param_4->axis + 0xc)));
-  auVar22._0_4_ = BgVehiclePhysics::GetNormalSpeedPlane(param_3);
-  auVar22._4_60_ = extraout_var_00;
-  auVar22 = ZEXT1664(auVar22._0_16_);
-  fVar19 = (float)(**(code **)(param_3->_padding_ + 0xa0))(param_3);
-  auVar21 = auVar32._0_16_;
-  auVar24._0_4_ = auVar26._0_4_ & uVar27;
-  auVar24._4_4_ = auVar26._4_4_ & uVar28;
-  auVar24._8_4_ = auVar26._8_4_ & uVar29;
-  auVar24._12_4_ = auVar26._12_4_ & uVar30;
-  auVar24 = vmaxss_avx(auVar24,auVar22._0_16_);
-  auVar20 = vcmpss_avx(auVar31._0_16_,auVar23._0_16_,2);
-  auVar20 = vblendvps_avx(SUB6416(ZEXT464(0xc2652ee0),0),SUB6416(ZEXT464(0x42652ee0),0),auVar20);
-  (param_1->orbitCamData).targetYawAdd =
-       fVar19 * auVar24._0_4_ * auVar20._0_4_ * local_150 * fVar15 * fVar25 * fVar25;
+  auVar22 = ZEXT464((uint)(local_128.v[1] * *(float *)((longlong)&inOutRefDef->axis + 0x10) +
+                          local_128.v[0] * *(float *)((longlong)&inOutRefDef->axis + 0xc)));
+  auVar21._0_4_ = BgVehiclePhysics::GetNormalSpeedPlane(vehObj);
+  auVar21._4_60_ = extraout_var_00;
+  auVar21 = ZEXT1664(auVar21._0_16_);
+  fVar18 = (float)(**(code **)(vehObj->_padding_ + 0xa0))(vehObj);
+  auVar20 = auVar31._0_16_;
+  auVar23._0_4_ = auVar25._0_4_ & uVar26;
+  auVar23._4_4_ = auVar25._4_4_ & uVar27;
+  auVar23._8_4_ = auVar25._8_4_ & uVar28;
+  auVar23._12_4_ = auVar25._12_4_ & uVar29;
+  auVar23 = vmaxss_avx(auVar23,auVar21._0_16_);
+  auVar19 = vcmpss_avx(auVar30._0_16_,auVar22._0_16_,2);
+  auVar19 = vblendvps_avx(SUB6416(ZEXT464(0xc2652ee0),0),SUB6416(ZEXT464(0x42652ee0),0),auVar19);
+  (camData->orbitCamData).targetYawAdd =
+       fVar18 * auVar23._0_4_ * auVar19._0_4_ * local_150 * fVar14 * fVar24 * fVar24;
 LAB_1403d6bd6:
-  pfVar1 = &(param_1->orbitCamData).curYawAdd;
-  (pcVar10->refdefViewAngles).v[1] = fVar16 * *pfVar1 + (pcVar10->refdefViewAngles).v[1];
-  fVar16 = (param_1->orbitCamData).targetYawAdd;
-  auVar20 = vcmpss_avx(ZEXT416((uint)*pfVar1 & uVar27),ZEXT416((uint)fVar16 & uVar27),1);
-  auVar21 = vblendvps_avx(auVar21,SUB6416(ZEXT464(0x40000000),0),auVar20);
-  CG_Camera_DampLerp(pfVar1,fVar16,local_138,auVar21._0_4_);
+  cur = &(camData->orbitCamData).curYawAdd;
+  (pcVar9->refdefViewAngles).v[1] = fVar15 * *cur + (pcVar9->refdefViewAngles).v[1];
+  fVar15 = (camData->orbitCamData).targetYawAdd;
+  auVar19 = vcmpss_avx(ZEXT416((uint)*cur & uVar26),ZEXT416((uint)fVar15 & uVar26),1);
+  auVar20 = vblendvps_avx(auVar20,SUB6416(ZEXT464(0x40000000),0),auVar19);
+  CG_Camera_DampLerp(cur,fVar15,local_138,auVar20._0_4_);
   return;
 }
 
@@ -4484,12 +4518,12 @@ LAB_1403d6bd6:
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl CG_Camera_AllowFovDelta(LocalClientNum_t param_1)
+bool __cdecl CG_Camera_AllowFovDelta(LocalClientNum_t localClientNum)
 
 {
   ClientCameraData *pCVar1;
   
-  pCVar1 = CG_Camera_GetData(param_1,CAMERA_CAR);
+  pCVar1 = CG_Camera_GetData(localClientNum,CAMERA_CAR);
   if (((pCVar1->initialized != false) && (pCVar1->camDef != (CameraDef *)0x0)) &&
      (pCVar1->camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
     return false;
@@ -4528,59 +4562,59 @@ bool __cdecl CG_Camera_AllowFovDelta(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_Vehicles_1stPerson_FreeLook(ClientCameraData *param_1,float param_2)
+void __cdecl CG_Camera_Vehicles_1stPerson_FreeLook(ClientCameraData *camData,float frameTime)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  ClActiveClient *pCVar5;
-  cg_t *pcVar6;
-  char cVar7;
-  char cVar8;
-  float fVar9;
-  float fVar10;
+  ClActiveClient *activeClient;
+  cg_t *pcVar5;
+  char threshold;
+  char threshold_00;
+  float fVar6;
+  float fVar7;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  float fVar14;
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
+  float fVar11;
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
+  uint uVar14;
   undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
-  uint uVar17;
-  undefined1 auVar18 [64];
   usercmd_s local_198;
   undefined1 extraout_var_02 [60];
   
-  if ((param_1->camDef != (CameraDef *)0x0) &&
-     (param_1->camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
-    pCVar5 = ClActiveClient::GetClient(param_1->localClientNum);
-    iVar4 = ClActiveClient_GetCmdNumber(pCVar5);
-    iVar4 = CL_GetUserCmd(param_1->localClientNum,iVar4,&local_198);
+  if ((camData->camDef != (CameraDef *)0x0) &&
+     (camData->camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
+    activeClient = ClActiveClient::GetClient(camData->localClientNum);
+    iVar4 = ClActiveClient_GetCmdNumber(activeClient);
+    iVar4 = CL_GetUserCmd(camData->localClientNum,iVar4,&local_198);
     if (iVar4 != 0) {
-      pcVar6 = CG_GetLocalClientGlobals(param_1->localClientNum);
-      cVar8 = '\x04';
-      cVar7 = '\x03';
-      bVar3 = CL_Input_IsGamepadEnabled(param_1->localClientNum);
+      pcVar5 = CG_GetLocalClientGlobals(camData->localClientNum);
+      threshold_00 = '\x04';
+      threshold = '\x03';
+      bVar3 = CL_Input_IsGamepadEnabled(camData->localClientNum);
       if (!bVar3) {
-        cVar8 = '\0';
-        cVar7 = '\0';
+        threshold_00 = '\0';
+        threshold = '\0';
       }
-      auVar15._0_4_ =
-           CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlAngles[0],cVar8);
-      auVar15._4_60_ = extraout_var;
-      auVar15 = ZEXT1664(auVar15._0_16_);
-      auVar16._0_4_ =
-           CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlAngles[1],cVar7);
-      auVar16._4_60_ = extraout_var_00;
-      auVar16 = ZEXT1664(auVar16._0_16_);
-      bVar3 = CL_Input_IsGamepadEnabled(param_1->localClientNum);
+      auVar12._0_4_ =
+           CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlAngles[0],threshold_00);
+      auVar12._4_60_ = extraout_var;
+      auVar12 = ZEXT1664(auVar12._0_16_);
+      auVar13._0_4_ =
+           CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlAngles[1],threshold);
+      auVar13._4_60_ = extraout_var_00;
+      auVar13 = ZEXT1664(auVar13._0_16_);
+      bVar3 = CL_Input_IsGamepadEnabled(camData->localClientNum);
       pdVar2 = DVARBOOL_scaledRemoteAnglesKbmEnabled;
-      uVar17 = 0x7fffffff;
-      auVar18 = ZEXT1264(ZEXT812(0));
+      uVar14 = 0x7fffffff;
+      auVar15 = ZEXT1264(ZEXT812(0));
       if (!bVar3) {
         if (DVARBOOL_scaledRemoteAnglesKbmEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4590,49 +4624,49 @@ void __cdecl CG_Camera_Vehicles_1stPerson_FreeLook(ClientCameraData *param_1,flo
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_scaledRemoteAnglesKbmEnabled);
         if ((pdVar2->current).enabled != false) {
-          fVar9 = I_pow(10.0,(float)(auVar15._0_4_ & uVar17));
-          fVar14 = 1.0;
-          auVar13._0_4_ = -(fVar9 - 1.0);
-          auVar13._4_4_ = 0x80000000;
-          auVar13._8_4_ = 0x80000000;
-          auVar13._12_4_ = 0x80000000;
-          auVar1 = vcmpss_avx(auVar18._0_16_,auVar15._0_16_,2);
-          auVar1 = vblendvps_avx(auVar13,ZEXT416((uint)(fVar9 - 1.0)),auVar1);
-          fVar9 = I_pow(10.0,(float)(auVar16._0_4_ & uVar17));
-          auVar12._0_4_ = -(fVar9 - fVar14);
-          auVar12._4_4_ = 0x80000000;
-          auVar12._8_4_ = 0x80000000;
-          auVar12._12_4_ = 0x80000000;
-          auVar13 = vcmpss_avx(auVar18._0_16_,auVar16._0_16_,2);
-          auVar13 = vblendvps_avx(auVar12,ZEXT416((uint)(fVar9 - fVar14)),auVar13);
-          if ((((pcVar6->predictedPlayerState).vehicleState.flags & 1) == 0) &&
-             ((pcVar6->predictedPlayerState).remoteControlEnt == 0x7ff)) {
-            auVar18._0_4_ = I_fclamp(auVar1._0_4_,-1.0,fVar14);
-            auVar18._4_60_ = extraout_var_01;
-            auVar15 = ZEXT1664(auVar18._0_16_);
-            auVar11._0_4_ = I_fclamp(auVar13._0_4_,-1.0,fVar14);
-            auVar11._4_60_ = extraout_var_02;
-            auVar16 = ZEXT1664(auVar11._0_16_);
+          fVar6 = I_pow(10.0,(float)(auVar12._0_4_ & uVar14));
+          fVar11 = 1.0;
+          auVar10._0_4_ = -(fVar6 - 1.0);
+          auVar10._4_4_ = 0x80000000;
+          auVar10._8_4_ = 0x80000000;
+          auVar10._12_4_ = 0x80000000;
+          auVar1 = vcmpss_avx(auVar15._0_16_,auVar12._0_16_,2);
+          auVar1 = vblendvps_avx(auVar10,ZEXT416((uint)(fVar6 - 1.0)),auVar1);
+          fVar6 = I_pow(10.0,(float)(auVar13._0_4_ & uVar14));
+          auVar9._0_4_ = -(fVar6 - fVar11);
+          auVar9._4_4_ = 0x80000000;
+          auVar9._8_4_ = 0x80000000;
+          auVar9._12_4_ = 0x80000000;
+          auVar10 = vcmpss_avx(auVar15._0_16_,auVar13._0_16_,2);
+          auVar10 = vblendvps_avx(auVar9,ZEXT416((uint)(fVar6 - fVar11)),auVar10);
+          if ((((pcVar5->predictedPlayerState).vehicleState.flags & 1) == 0) &&
+             ((pcVar5->predictedPlayerState).remoteControlEnt == 0x7ff)) {
+            auVar15._0_4_ = I_fclamp(auVar1._0_4_,-1.0,fVar11);
+            auVar15._4_60_ = extraout_var_01;
+            auVar12 = ZEXT1664(auVar15._0_16_);
+            auVar8._0_4_ = I_fclamp(auVar10._0_4_,-1.0,fVar11);
+            auVar8._4_60_ = extraout_var_02;
+            auVar13 = ZEXT1664(auVar8._0_16_);
           }
           else {
-            auVar15 = ZEXT464((uint)auVar1._0_4_);
-            auVar16 = ZEXT464((uint)auVar13._0_4_);
+            auVar12 = ZEXT464((uint)auVar1._0_4_);
+            auVar13 = ZEXT464((uint)auVar10._0_4_);
           }
         }
       }
-      fVar9 = auVar16._0_4_ * param_2 * 200.0;
-      fVar14 = auVar15._0_4_ * param_2 * 200.0;
-      fVar10 = I_fclamp(fVar9 + (param_1->vehicleData).yawDelta,-89.0,89.0);
-      (param_1->vehicleData).yawDelta = fVar10;
-      fVar10 = I_fclamp(fVar14 + (param_1->vehicleData).pitchDelta,-89.0,89.0);
-      (param_1->vehicleData).pitchDelta = fVar10;
-      (pcVar6->refdefViewAngles).v[0] = fVar10 + (pcVar6->refdefViewAngles).v[0];
-      (pcVar6->refdefViewAngles).v[1] =
-           (param_1->vehicleData).yawDelta + (pcVar6->refdefViewAngles).v[1];
-      if (((param_1->camDef->fpveh_freeLookReturn != false) &&
-          ((float)((uint)fVar9 & uVar17) < 0.001)) && ((float)((uint)fVar14 & uVar17) < 0.001)) {
-        CG_Camera_DampLerp(&(param_1->vehicleData).yawDelta,0.0,param_2,4.0);
-        CG_Camera_DampLerp(&(param_1->vehicleData).pitchDelta,0.0,param_2,4.0);
+      fVar6 = auVar13._0_4_ * frameTime * 200.0;
+      fVar11 = auVar12._0_4_ * frameTime * 200.0;
+      fVar7 = I_fclamp(fVar6 + (camData->vehicleData).yawDelta,-89.0,89.0);
+      (camData->vehicleData).yawDelta = fVar7;
+      fVar7 = I_fclamp(fVar11 + (camData->vehicleData).pitchDelta,-89.0,89.0);
+      (camData->vehicleData).pitchDelta = fVar7;
+      (pcVar5->refdefViewAngles).v[0] = fVar7 + (pcVar5->refdefViewAngles).v[0];
+      (pcVar5->refdefViewAngles).v[1] =
+           (camData->vehicleData).yawDelta + (pcVar5->refdefViewAngles).v[1];
+      if (((camData->camDef->fpveh_freeLookReturn != false) &&
+          ((float)((uint)fVar6 & uVar14) < 0.001)) && ((float)((uint)fVar11 & uVar14) < 0.001)) {
+        CG_Camera_DampLerp(&(camData->vehicleData).yawDelta,0.0,frameTime,4.0);
+        CG_Camera_DampLerp(&(camData->vehicleData).pitchDelta,0.0,frameTime,4.0);
       }
     }
     return;
@@ -4680,17 +4714,17 @@ void __cdecl CG_Camera_Vehicles_1stPerson_FreeLook(ClientCameraData *param_1,flo
 
 void __cdecl
 CG_Camera_Vehicles_1stPerson_Update
-          (CameraDef *param_1,ClientCameraData *param_2,centity_t *param_3,VehicleClient *param_4,
-          float param_5,RefdefView *param_6)
+          (CameraDef *camDef,ClientCameraData *camData,centity_t *vehEnt,
+          VehicleClient *vehicleClient,float frameTime,RefdefView *inOutRefDef)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   int iVar3;
   cg_t *pcVar4;
-  DObj *pDVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
+  DObj *obj;
+  float fVar5;
+  undefined1 auVar6 [16];
   undefined1 auStackY_c8 [32];
   vec3_t local_90;
   vec3_t local_80;
@@ -4698,61 +4732,60 @@ CG_Camera_Vehicles_1stPerson_Update
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_3 == (centity_t *)0x0) {
+  if (vehEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x97f,
                        ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
   }
-  if (param_4 == (VehicleClient *)0x0) {
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x980,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  bVar2 = BGVehicles::PhysicsIsValid(param_4->physicsId);
+  bVar2 = BGVehicles::PhysicsIsValid(vehicleClient->physicsId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x981,
                        ASSERT_TYPE_ASSERT,"(BGVehicles::PhysicsIsValid( vehicleClient->physicsId ))"
                        ,"%s");
   }
-  if ((param_1 != (CameraDef *)0x0) && (param_1->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
-    pcVar4 = CG_GetLocalClientGlobals(param_2->localClientNum);
-    CG_Camera_InitializeValues(param_2);
-    pDVar5 = Com_GetClientDObj((int)(param_3->nextState).number,param_2->localClientNum);
+  if ((camDef != (CameraDef *)0x0) && (camDef->profile == CAMERAPROFILE_FIRST_PERSON_VEHICLE)) {
+    pcVar4 = CG_GetLocalClientGlobals(camData->localClientNum);
+    CG_Camera_InitializeValues(camData);
+    obj = Com_GetClientDObj((int)(vehEnt->nextState).number,camData->localClientNum);
     iVar3 = CG_DObjGetWorldTagMatrix
-                      (&param_3->pose,pDVar5,scr_const.tag_seat_0,(tmat33_t<vec3_t> *)local_70,
+                      (&vehEnt->pose,obj,scr_const.tag_seat_0,(tmat33_t<vec3_t> *)local_70,
                        (vec3_t *)(local_70 + 0x24));
     if (iVar3 == 0) {
-      local_90.v[0] = (param_3->pose).angles.v[0];
-      local_90.v[1] = (param_3->pose).angles.v[1];
-      local_90.v[2] = (param_3->pose).angles.v[2];
+      local_90.v[0] = (vehEnt->pose).angles.v[0];
+      local_90.v[1] = (vehEnt->pose).angles.v[1];
+      local_90.v[2] = (vehEnt->pose).angles.v[2];
       AnglesToAxis(&local_90,(tmat33_t<vec3_t> *)local_70);
-      CG_GetPoseOrigin(&param_3->pose,(vec3_t *)(local_70 + 0x24));
+      CG_GetPoseOrigin(&vehEnt->pose,(vec3_t *)(local_70 + 0x24));
     }
     else {
       AxisToAngles((tmat33_t<vec3_t> *)local_70,&local_90);
     }
-    MatrixTransformVector43(&param_1->fpveh_offsetLs,(tmat43_t<vec3_t> *)local_70,&local_80);
-    RefdefView_SetOrg(param_6,&local_80);
-    BG_AxisFromForward((vec3_t *)local_70,identityMatrix33.m + 2,&param_6->axis);
-    AxisToAngles(&param_6->axis,&pcVar4->refdefViewAngles);
-    auVar7._0_12_ = ZEXT812(0);
-    auVar7._12_4_ = 0;
-    auVar7 = vmaxss_avx(ZEXT416((uint)param_1->fpveh_rollContrib),auVar7);
-    if (0.001 < auVar7._0_4_) {
-      auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x3a83126f),0),ZEXT416((uint)param_1->fpveh_rollMax),1);
-      auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x42b20000),0),ZEXT416((uint)param_1->fpveh_rollMax),
+    MatrixTransformVector43(&camDef->fpveh_offsetLs,(tmat43_t<vec3_t> *)local_70,&local_80);
+    RefdefView_SetOrg(inOutRefDef,&local_80);
+    BG_AxisFromForward((vec3_t *)local_70,identityMatrix33.m + 2,&inOutRefDef->axis);
+    AxisToAngles(&inOutRefDef->axis,&pcVar4->refdefViewAngles);
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
+    auVar6 = vmaxss_avx(ZEXT416((uint)camDef->fpveh_rollContrib),auVar6);
+    if (0.001 < auVar6._0_4_) {
+      auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x3a83126f),0),ZEXT416((uint)camDef->fpveh_rollMax),1);
+      auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x42b20000),0),ZEXT416((uint)camDef->fpveh_rollMax),
                              auVar1);
-      fVar6 = I_fclamp(auVar7._0_4_ * local_90.v[2],-auVar1._0_4_,auVar1._0_4_);
-      (pcVar4->refdefViewAngles).v[2] = fVar6;
+      fVar5 = I_fclamp(auVar6._0_4_ * local_90.v[2],-auVar1._0_4_,auVar1._0_4_);
+      (pcVar4->refdefViewAngles).v[2] = fVar5;
     }
-    if (param_1->fpveh_freeLook == false) {
-      (pcVar4->refdefViewAngles).v[1] = param_1->fpveh_offsetYaw + (pcVar4->refdefViewAngles).v[1];
-      (pcVar4->refdefViewAngles).v[0] = param_1->fpveh_offsetPitch + (pcVar4->refdefViewAngles).v[0]
-      ;
+    if (camDef->fpveh_freeLook == false) {
+      (pcVar4->refdefViewAngles).v[1] = camDef->fpveh_offsetYaw + (pcVar4->refdefViewAngles).v[1];
+      (pcVar4->refdefViewAngles).v[0] = camDef->fpveh_offsetPitch + (pcVar4->refdefViewAngles).v[0];
     }
     else {
-      CG_Camera_Vehicles_1stPerson_FreeLook(param_2,param_5);
+      CG_Camera_Vehicles_1stPerson_FreeLook(camData,frameTime);
     }
     return;
   }
@@ -4802,8 +4835,8 @@ CG_Camera_Vehicles_1stPerson_Update
 
 void __cdecl
 CG_Camera_Vehicles_Update_Orbit
-          (CameraDef *param_1,ClientCameraData *param_2,centity_t *param_3,VehicleClient *param_4,
-          float param_5,RefdefView *param_6)
+          (CameraDef *camDef,ClientCameraData *camData,centity_t *vehEnt,
+          VehicleClient *vehicleClient,float frameTime,RefdefView *inOutRefDef)
 
 {
   ValuePolicy VVar1;
@@ -4815,21 +4848,21 @@ CG_Camera_Vehicles_Update_Orbit
   char cVar7;
   bool bVar8;
   bool bVar9;
-  int iVar10;
-  CgVehicleSystem *pCVar11;
+  int controllerIndex;
+  CgVehicleSystem *pCVar10;
   BgVehiclePhysicsManager *this;
   BgVehiclePhysics *this_00;
-  cg_t *pcVar12;
+  cg_t *pcVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar21 [64];
-  uint uVar22;
+  float fVar19;
+  undefined1 auVar20 [64];
+  uint uVar21;
   undefined1 auStackY_158 [32];
   vec3_t local_108;
   float local_f8 [4];
@@ -4840,40 +4873,40 @@ CG_Camera_Vehicles_Update_Orbit
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_3 == (centity_t *)0x0) {
+  if (vehEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x9c2,
                        ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
   }
-  if (param_1 == (CameraDef *)0x0) {
+  if (camDef == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x9c3,
                        ASSERT_TYPE_ASSERT,"( camDef )","We need a camera definition for the vehicle"
                       );
   }
-  if (param_4 == (VehicleClient *)0x0) {
+  if (vehicleClient == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x9c4,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  bVar6 = BGVehicles::PhysicsIsValid(param_4->physicsId);
+  bVar6 = BGVehicles::PhysicsIsValid(vehicleClient->physicsId);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x9c5,
                        ASSERT_TYPE_ASSERT,"(BGVehicles::PhysicsIsValid( vehicleClient->physicsId ))"
                        ,"%s");
   }
-  param_2->camDef = param_1;
-  pCVar11 = CgVehicleSystem::GetVehicleSystem(param_2->localClientNum);
-  this = (BgVehiclePhysicsManager *)(**(code **)(pCVar11->_padding_ + 0x170))(pCVar11);
-  this_00 = BgVehiclePhysicsManager::GetObjectById(this,param_4->physicsId);
+  camData->camDef = camDef;
+  pCVar10 = CgVehicleSystem::GetVehicleSystem(camData->localClientNum);
+  this = (BgVehiclePhysicsManager *)(**(code **)(pCVar10->_padding_ + 0x170))(pCVar10);
+  this_00 = BgVehiclePhysicsManager::GetObjectById(this,vehicleClient->physicsId);
   if (this_00 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x9cc,
                        ASSERT_TYPE_ASSERT,"( vehObj )","We need a vehicle object for this camera");
   }
-  if (param_1->profile != CAMERAPROFILE_ORBIT) {
-    CgVehicleSystem::GetClientDef(param_4);
+  if (camDef->profile != CAMERAPROFILE_ORBIT) {
+    CgVehicleSystem::GetClientDef(vehicleClient);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x9cf,
                        ASSERT_TYPE_ASSERT,"( camDef->profile == CAMERAPROFILE_ORBIT )",
@@ -4881,88 +4914,88 @@ CG_Camera_Vehicles_Update_Orbit
   }
   local_b8._0_8_ = *(undefined8 *)((longlong)&this_00->m_transform + 0x24);
   local_b8.v[2] = *(float *)((longlong)&this_00->m_transform + 0x2c);
-  if (param_2->camDef == (CameraDef *)0x0) {
+  if (camData->camDef == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x828,
                        ASSERT_TYPE_ASSERT,"(camData.camDef)","%s");
   }
   AxisToAngles((tmat33_t<vec3_t> *)&this_00->m_transform,&local_e8);
-  fVar15 = 0.001;
-  auVar21 = ZEXT464(0x3f800000);
-  auVar19 = ZEXT1264(ZEXT812(0));
-  if (((0.001 < (param_2->camDef->orbit).alignToMovement) &&
+  fVar14 = 0.001;
+  auVar20 = ZEXT464(0x3f800000);
+  auVar18 = ZEXT1264(ZEXT812(0));
+  if (((0.001 < (camData->camDef->orbit).alignToMovement) &&
       (bVar6 = BgVehiclePhysics::IsDynamic(this_00), bVar6)) &&
-     (fVar13 = BgVehiclePhysics::GetNormalSpeed(this_00), 0.2 < fVar13)) {
-    fVar13 = (this_00->m_linearVelocityWs).v[1];
-    fVar14 = (this_00->m_linearVelocityWs).v[0];
-    if ((auVar19._0_4_ <
-         fVar13 * *(float *)((longlong)&this_00->m_transform + 4) +
-         fVar14 * *(float *)&this_00->m_transform) &&
-       ((param_2->orbitCamData).cameraReturn != false)) {
-      fVar20 = (this_00->m_linearVelocityWs).v[2];
-      auVar17 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar20 * fVar20));
-      auVar4 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar17,auVar21._0_16_,auVar4);
-      fVar16 = auVar21._0_4_ / auVar4._0_4_;
-      local_108.v[0] = fVar14 * fVar16;
-      local_108.v[1] = fVar13 * fVar16;
-      local_108.v[2] = fVar20 * fVar16;
-      fVar14 = I_fclamp((param_2->camDef->orbit).alignToMovement,0.0,auVar21._0_4_);
+     (fVar12 = BgVehiclePhysics::GetNormalSpeed(this_00), 0.2 < fVar12)) {
+    fVar12 = (this_00->m_linearVelocityWs).v[1];
+    fVar13 = (this_00->m_linearVelocityWs).v[0];
+    if ((auVar18._0_4_ <
+         fVar12 * *(float *)((longlong)&this_00->m_transform + 4) +
+         fVar13 * *(float *)&this_00->m_transform) &&
+       ((camData->orbitCamData).cameraReturn != false)) {
+      fVar19 = (this_00->m_linearVelocityWs).v[2];
+      auVar16 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar19 * fVar19));
+      auVar4 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+      auVar4 = vblendvps_avx(auVar16,auVar20._0_16_,auVar4);
+      fVar15 = auVar20._0_4_ / auVar4._0_4_;
+      local_108.v[0] = fVar13 * fVar15;
+      local_108.v[1] = fVar12 * fVar15;
+      local_108.v[2] = fVar19 * fVar15;
+      fVar13 = I_fclamp((camData->camDef->orbit).alignToMovement,0.0,auVar20._0_4_);
       AngleVectors(&local_e8,&local_d8,(vec3_t *)0x0,(vec3_t *)0x0);
-      fVar13 = auVar21._0_4_ - fVar14;
-      local_108.v[0] = fVar13 * local_d8.v[0] + fVar14 * local_108.v[0];
-      local_108.v[1] = fVar13 * local_d8.v[1] + fVar14 * local_108.v[1];
-      local_108.v[2] = fVar13 * local_d8.v[2] + fVar14 * local_108.v[2];
+      fVar12 = auVar20._0_4_ - fVar13;
+      local_108.v[0] = fVar12 * local_d8.v[0] + fVar13 * local_108.v[0];
+      local_108.v[1] = fVar12 * local_d8.v[1] + fVar13 * local_108.v[1];
+      local_108.v[2] = fVar12 * local_d8.v[2] + fVar13 * local_108.v[2];
       vectoangles(&local_108,&local_e8);
     }
   }
-  pCVar3 = param_2->camDef;
-  bVar6 = CG_Camera_InitializeValues(param_2);
-  fVar13 = 180.0;
+  pCVar3 = camData->camDef;
+  bVar6 = CG_Camera_InitializeValues(camData);
+  fVar12 = 180.0;
   if (bVar6) {
-    (param_2->orbitCamData).sphericalCoords.v[2] = (pCVar3->orbit).initialPolar;
-    (param_2->orbitCamData).sphericalCoords.v[1] = local_e8.v[1] - 180.0;
-    (param_2->orbitCamData).lastYaw = local_e8.v[1];
-    (param_2->orbitCamData).disableEyePosLocal = true;
-    (param_2->orbitCamData).cameraReturnDot = true;
+    (camData->orbitCamData).sphericalCoords.v[2] = (pCVar3->orbit).initialPolar;
+    (camData->orbitCamData).sphericalCoords.v[1] = local_e8.v[1] - 180.0;
+    (camData->orbitCamData).lastYaw = local_e8.v[1];
+    (camData->orbitCamData).disableEyePosLocal = true;
+    (camData->orbitCamData).cameraReturnDot = true;
     cVar7 = (pCVar3->orbit).initialReturn;
-    (param_2->orbitCamData).cameraReturn = (bool)cVar7;
+    (camData->orbitCamData).cameraReturn = (bool)cVar7;
   }
   else {
-    cVar7 = (param_2->orbitCamData).cameraReturn;
+    cVar7 = (camData->orbitCamData).cameraReturn;
   }
-  uVar22 = 0x7fffffff;
-  if ((cVar7 == '\0') || ((param_2->orbitCamData).inputUpdated != false)) {
-    local_f8._0_8_ = *(undefined8 *)&(param_2->orbitCamData).sphericalCoords;
-    local_f8[2] = (param_2->orbitCamData).sphericalCoords.v[2];
+  uVar21 = 0x7fffffff;
+  if ((cVar7 == '\0') || ((camData->orbitCamData).inputUpdated != false)) {
+    local_f8._0_8_ = *(undefined8 *)&(camData->orbitCamData).sphericalCoords;
+    local_f8[2] = (camData->orbitCamData).sphericalCoords.v[2];
   }
   else {
     local_f8[2] = (pCVar3->orbit).initialPolar;
-    fVar14 = AngleNormalize360(local_e8.v[1]);
-    auVar18 = ZEXT464((uint)(fVar14 + fVar13));
-    fVar14 = AngleNormalize360(local_e8.v[1]);
-    auVar4 = vcmpss_avx(ZEXT416((uint)((fVar14 - fVar13) -
-                                      (param_2->orbitCamData).sphericalCoords.v[1]) & uVar22),
-                        ZEXT416((uint)(auVar18._0_4_ - (param_2->orbitCamData).sphericalCoords.v[1])
-                                & uVar22),1);
-    auVar4 = vblendvps_avx(auVar18._0_16_,ZEXT416((uint)(fVar14 - fVar13)),auVar4);
+    fVar13 = AngleNormalize360(local_e8.v[1]);
+    auVar17 = ZEXT464((uint)(fVar13 + fVar12));
+    fVar13 = AngleNormalize360(local_e8.v[1]);
+    auVar4 = vcmpss_avx(ZEXT416((uint)((fVar13 - fVar12) -
+                                      (camData->orbitCamData).sphericalCoords.v[1]) & uVar21),
+                        ZEXT416((uint)(auVar17._0_4_ - (camData->orbitCamData).sphericalCoords.v[1])
+                                & uVar21),1);
+    auVar4 = vblendvps_avx(auVar17._0_16_,ZEXT416((uint)(fVar13 - fVar12)),auVar4);
     local_f8[1] = auVar4._0_4_;
-    fVar13 = (float)(**(code **)(this_00->_padding_ + 0xb0))(this_00);
-    fVar14 = __GetRange(&pCVar3->orbit);
-    local_f8[0] = fVar13 + fVar14;
+    fVar12 = (float)(**(code **)(this_00->_padding_ + 0xb0))(this_00);
+    fVar13 = __GetRange(&pCVar3->orbit);
+    local_f8[0] = fVar12 + fVar13;
   }
-  fVar13 = (float)(**(code **)(this_00->_padding_ + 0xb0))(this_00);
-  fVar14 = __GetRange(&pCVar3->orbit);
-  (param_2->orbitCamData).sphericalCoords.v[0] = fVar13 + fVar14;
-  param_2->traceMask = 0xa91;
-  param_2->traceIgnoreEntity = (int)(param_3->nextState).number;
-  param_2->traceWorld = param_2->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-  (param_2->orbitCamData).cameraReturnBasedOnGas = (pCVar3->orbit).cameraReturnOnGas;
+  fVar12 = (float)(**(code **)(this_00->_padding_ + 0xb0))(this_00);
+  fVar13 = __GetRange(&pCVar3->orbit);
+  (camData->orbitCamData).sphericalCoords.v[0] = fVar12 + fVar13;
+  camData->traceMask = 0xa91;
+  camData->traceIgnoreEntity = (int)(vehEnt->nextState).number;
+  camData->traceWorld = camData->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  (camData->orbitCamData).cameraReturnBasedOnGas = (pCVar3->orbit).cameraReturnOnGas;
   cVar7 = (**(code **)(this_00->_padding_ + 0x48))(this_00,3);
   pdVar5 = DCONST_DVARFLT_bg_vehCamLerpSpeedAir;
   if (cVar7 == '\0') {
 LAB_1403d8698:
-    fVar13 = (pCVar3->orbit).lerpSpeed;
+    fVar12 = (pCVar3->orbit).lerpSpeed;
   }
   else {
     if (DCONST_DVARFLT_bg_vehCamLerpSpeedAir == (dvar_t *)0x0) {
@@ -4971,13 +5004,13 @@ LAB_1403d8698:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamLerpSpeedAir);
-    fVar13 = (pdVar5->current).value;
+    fVar12 = (pdVar5->current).value;
     cVar7 = (**(code **)(this_00->_padding_ + 0x40))(this_00);
-    if ((cVar7 == '\0') || (fVar13 <= fVar15)) goto LAB_1403d8698;
-    fVar14 = I_fclamp(this_00[4].m_history.m_lastPosition.v[0] / DAT_145068860,0.0,auVar21._0_4_);
-    fVar13 = (auVar21._0_4_ - fVar14) * (pCVar3->orbit).lerpSpeed + fVar14 * fVar13;
+    if ((cVar7 == '\0') || (fVar12 <= fVar14)) goto LAB_1403d8698;
+    fVar13 = I_fclamp(this_00[4].m_history.m_lastPosition.v[0] / DAT_145068860,0.0,auVar20._0_4_);
+    fVar12 = (auVar20._0_4_ - fVar13) * (pCVar3->orbit).lerpSpeed + fVar13 * fVar12;
   }
-  (param_2->orbitCamData).lerpSpeed = fVar13;
+  (camData->orbitCamData).lerpSpeed = fVar12;
   pdVar5 = DCONST_DVARFLT_bg_vehCamAtvDisplFrom;
   if (this_00->m_vehicleAnimProfile == VEH_ANIMPROFILE_ATANGO) {
     if (DCONST_DVARFLT_bg_vehCamAtvDisplFrom == (dvar_t *)0x0) {
@@ -4986,27 +5019,27 @@ LAB_1403d8698:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamAtvDisplFrom);
-    fVar13 = (float)(pdVar5->current).integer;
+    fVar12 = (float)(pdVar5->current).integer;
   }
   else {
-    fVar13 = 5.0;
+    fVar12 = 5.0;
   }
-  param_2->traceDisplaceFrom = fVar13;
-  bVar8 = CL_Input_IsGamepadEnabled(param_2->localClientNum);
-  iVar10 = CL_Mgr_GetControllerFromClient(param_2->localClientNum);
+  camData->traceDisplaceFrom = fVar12;
+  bVar8 = CL_Input_IsGamepadEnabled(camData->localClientNum);
+  controllerIndex = CL_Mgr_GetControllerFromClient(camData->localClientNum);
   if (bVar8) {
-    bVar8 = GamerProfile_GetVehicleCameraAutoRecenterEnabledGamepad(iVar10);
+    bVar8 = GamerProfile_GetVehicleCameraAutoRecenterEnabledGamepad(controllerIndex);
   }
   else {
-    bVar8 = GamerProfile_GetVehicleCameraAutoRecenterEnabledKeyboard(iVar10);
+    bVar8 = GamerProfile_GetVehicleCameraAutoRecenterEnabledKeyboard(controllerIndex);
   }
-  (param_2->orbitCamData).autoRecenterEnabled = bVar8;
-  (param_2->orbitCamData).yawInverted = false;
-  if (fVar15 < (pCVar3->orbit).cameraReturnOnSpeed) {
+  (camData->orbitCamData).autoRecenterEnabled = bVar8;
+  (camData->orbitCamData).yawInverted = false;
+  if (fVar14 < (pCVar3->orbit).cameraReturnOnSpeed) {
     BgVehiclePhysics::ComputeVelocityLocalSpace(this_00,&this_00->m_linearVelocityWs,&local_c8);
-    fVar13 = I_fclamp(SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1]) *
-                      (auVar21._0_4_ / (pCVar3->orbit).cameraReturnOnSpeed),0.0,auVar21._0_4_);
-    (param_2->orbitCamData).speedFactor = fVar13 * fVar13;
+    fVar12 = I_fclamp(SQRT(local_c8.v[0] * local_c8.v[0] + local_c8.v[1] * local_c8.v[1]) *
+                      (auVar20._0_4_ / (pCVar3->orbit).cameraReturnOnSpeed),0.0,auVar20._0_4_);
+    (camData->orbitCamData).speedFactor = fVar12 * fVar12;
   }
   pdVar5 = DCONST_DVARFLT_bg_vehCamLerpSpeedDrift;
   if (DCONST_DVARFLT_bg_vehCamLerpSpeedDrift == (dvar_t *)0x0) {
@@ -5015,101 +5048,101 @@ LAB_1403d8698:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamLerpSpeedDrift);
-  fVar13 = (pdVar5->current).value;
-  if (((fVar15 < fVar13) &&
+  fVar12 = (pdVar5->current).value;
+  if (((fVar14 < fVar12) &&
       (cVar7 = (**(code **)(this_00->_padding_ + 0x40))(this_00), cVar7 == '\0')) &&
      (cVar7 = (**(code **)(this_00->_padding_ + 0x48))(this_00,3), cVar7 != '\0')) {
-    if ((pCVar3->orbit).cameraReturnOnSpeed <= fVar15) {
-      auVar18 = ZEXT1664(auVar21._0_16_);
+    if ((pCVar3->orbit).cameraReturnOnSpeed <= fVar14) {
+      auVar17 = ZEXT1664(auVar20._0_16_);
     }
     else {
-      auVar18 = ZEXT464((uint)(param_2->orbitCamData).speedFactor);
+      auVar17 = ZEXT464((uint)(camData->orbitCamData).speedFactor);
     }
-    fVar14 = auVar18._0_4_;
-    fVar15 = 0.0;
+    fVar13 = auVar17._0_4_;
+    fVar14 = 0.0;
     if (this_00->m_vehicleType == VEH_CAR) {
-      fVar15 = I_fclamp(this_00[3].m_centerOfMassWs.v[1] /
-                        *(float *)((longlong)&this_00[3].m_invInertiaWs + 8),0.0,auVar21._0_4_);
-      fVar14 = auVar18._0_4_;
-      fVar15 = auVar21._0_4_ - fVar15;
+      fVar14 = I_fclamp(this_00[3].m_centerOfMassWs.v[1] /
+                        *(float *)((longlong)&this_00[3].m_invInertiaWs + 8),0.0,auVar20._0_4_);
+      fVar13 = auVar17._0_4_;
+      fVar14 = auVar20._0_4_ - fVar14;
     }
-    (param_2->orbitCamData).speedFactor = (auVar21._0_4_ - fVar15) * fVar14 + fVar15 * fVar13;
+    (camData->orbitCamData).speedFactor = (auVar20._0_4_ - fVar14) * fVar13 + fVar14 * fVar12;
   }
-  fVar15 = BgVehiclePhysics::GetNormalSpeedPlane(this_00);
-  (param_2->vehicleData).normalSpeed = fVar15;
+  fVar14 = BgVehiclePhysics::GetNormalSpeedPlane(this_00);
+  (camData->vehicleData).normalSpeed = fVar14;
   VVar2 = this_00->m_vehicleAnimProfile;
   if (VVar2 == VEH_ANIMPROFILE_ATANGO) {
-    fVar15 = 88.0;
+    fVar14 = 88.0;
   }
   else if (VVar2 == VEH_ANIMPROFILE_TROMEO) {
-    fVar15 = 84.0;
+    fVar14 = 84.0;
   }
   else if (VVar2 == VEH_ANIMPROFILE_DECHO) {
-    fVar15 = 81.5;
+    fVar14 = 81.5;
   }
   else {
     if (VVar2 != VEH_ANIMPROFILE_MKILO) {
-      fVar15 = 0.0;
+      fVar14 = 0.0;
       goto LAB_1403d8918;
     }
-    fVar15 = 81.0;
+    fVar14 = 81.0;
   }
-  fVar13 = I_fclamp(*(float *)((longlong)&this_00->m_transform + 0x1c) * 0.0 +
+  fVar12 = I_fclamp(*(float *)((longlong)&this_00->m_transform + 0x1c) * 0.0 +
                     *(float *)((longlong)&this_00->m_transform + 0x18) * 0.0 +
-                    *(float *)((longlong)&this_00->m_transform + 0x20) * 1.0,0.0,auVar21._0_4_);
-  fVar15 = (auVar21._0_4_ - fVar13) * local_f8[2] + fVar13 * fVar15;
+                    *(float *)((longlong)&this_00->m_transform + 0x20) * 1.0,0.0,auVar20._0_4_);
+  fVar14 = (auVar20._0_4_ - fVar12) * local_f8[2] + fVar12 * fVar14;
 LAB_1403d8918:
-  (param_2->vehicleData).polarMaxOnSpeed = fVar15;
+  (camData->vehicleData).polarMaxOnSpeed = fVar14;
   pdVar5 = DCONST_DVARINT_bg_vehCamNoiseSpace;
   if (DCONST_DVARINT_bg_vehCamNoiseSpace != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehCamNoiseSpace);
-    (param_2->vehicleData).orbitNoise = (pdVar5->current).integer == 1;
-    (param_2->orbitCamData).speedForward =
+    (camData->vehicleData).orbitNoise = (pdVar5->current).integer == 1;
+    (camData->orbitCamData).speedForward =
          *(float *)((longlong)&this_00->m_transform + 4) * (this_00->m_linearVelocityWs).v[1] +
          *(float *)&this_00->m_transform * (this_00->m_linearVelocityWs).v[0] +
          *(float *)((longlong)&this_00->m_transform + 8) * (this_00->m_linearVelocityWs).v[2];
-    fVar15 = (float)(**(code **)(this_00->_padding_ + 0xa0))(this_00);
-    (param_2->orbitCamData).returnAzimuthFactor = fVar15;
+    fVar14 = (float)(**(code **)(this_00->_padding_ + 0xa0))(this_00);
+    (camData->orbitCamData).returnAzimuthFactor = fVar14;
     bVar8 = Com_BitCheckAssert((this_00->m_controls).playerEnabledBits,2,4);
     bVar9 = Com_BitCheckAssert((this_00->m_controls).externalEnabledBits,2,4);
-    fVar15 = (this_00->m_controls).playerValues[2];
-    fVar13 = (this_00->m_controls).externalValues[2];
+    fVar14 = (this_00->m_controls).playerValues[2];
+    fVar12 = (this_00->m_controls).externalValues[2];
     cVar7 = bVar9 * '\x03' + bVar8;
-    fVar20 = auVar21._0_4_;
-    fVar14 = fVar15;
-    if (((cVar7 != '\x01') && (fVar14 = fVar13, cVar7 != '\x03')) &&
-       (fVar14 = auVar19._0_4_, cVar7 == '\x04')) {
+    fVar19 = auVar20._0_4_;
+    fVar13 = fVar14;
+    if (((cVar7 != '\x01') && (fVar13 = fVar12, cVar7 != '\x03')) &&
+       (fVar13 = auVar18._0_4_, cVar7 == '\x04')) {
       VVar1 = (this_00->m_controls).valuePolicy[2];
       if (VVar1 == VP_MAXABS) {
-        auVar4 = vcmpss_avx(ZEXT416((uint)fVar13 & uVar22),ZEXT416((uint)fVar15 & uVar22),1);
-        auVar4 = vblendvps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar15),auVar4);
-        fVar14 = auVar4._0_4_;
+        auVar4 = vcmpss_avx(ZEXT416((uint)fVar12 & uVar21),ZEXT416((uint)fVar14 & uVar21),1);
+        auVar4 = vblendvps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar14),auVar4);
+        fVar13 = auVar4._0_4_;
       }
       else if (VVar1 == VP_MINABS) {
-        auVar4 = vcmpss_avx(ZEXT416((uint)fVar15 & uVar22),ZEXT416((uint)fVar13 & uVar22),1);
-        auVar4 = vblendvps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar15),auVar4);
-        fVar14 = auVar4._0_4_;
+        auVar4 = vcmpss_avx(ZEXT416((uint)fVar14 & uVar21),ZEXT416((uint)fVar12 & uVar21),1);
+        auVar4 = vblendvps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar14),auVar4);
+        fVar13 = auVar4._0_4_;
       }
       else if (VVar1 == VP_AVERAGE) {
-        fVar14 = (fVar13 + fVar15) * 0.5;
+        fVar13 = (fVar12 + fVar14) * 0.5;
       }
       else if (VVar1 == VP_AVERAGE_WEIGHT_PLAYER) {
-        fVar14 = (this_00->m_controls).policyWeight;
-        fVar14 = (fVar20 - fVar14) * fVar13 + fVar15 * fVar14;
+        fVar13 = (this_00->m_controls).policyWeight;
+        fVar13 = (fVar19 - fVar13) * fVar12 + fVar14 * fVar13;
       }
       else if (VVar1 == VP_AVERAGE_WEIGHT_EXTERNAL) {
-        fVar14 = (this_00->m_controls).policyWeight;
-        fVar14 = (fVar20 - fVar14) * fVar15 + fVar13 * fVar14;
+        fVar13 = (this_00->m_controls).policyWeight;
+        fVar13 = (fVar19 - fVar13) * fVar14 + fVar12 * fVar13;
       }
     }
-    (param_2->orbitCamData).returnTimeFactor =
-         (float)((uint)fVar14 & uVar22) * (float)((uint)fVar14 & uVar22) * 1.5 + fVar20;
+    (camData->orbitCamData).returnTimeFactor =
+         (float)((uint)fVar13 & uVar21) * (float)((uint)fVar13 & uVar21) * 1.5 + fVar19;
     CG_Camera_Orbit_Step
-              (param_2,param_5,&local_b8,&local_e8,(vec3_t *)local_f8,bVar6,param_6,param_2->camType
-              );
-    pcVar12 = CG_GetLocalClientGlobals(param_2->localClientNum);
-    AxisToAngles(&param_6->axis,&pcVar12->refdefViewAngles);
-    CG_Camera_Vehicles_PostUpdate_Orbit(param_2,param_5,this_00,param_6);
+              (camData,frameTime,&local_b8,&local_e8,(vec3_t *)local_f8,bVar6,inOutRefDef,
+               camData->camType);
+    pcVar11 = CG_GetLocalClientGlobals(camData->localClientNum);
+    AxisToAngles(&inOutRefDef->axis,&pcVar11->refdefViewAngles);
+    CG_Camera_Vehicles_PostUpdate_Orbit(camData,frameTime,this_00,inOutRefDef);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -5149,33 +5182,34 @@ LAB_1403d8918:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 animScriptVehicleSeat_t __cdecl
-CG_Camera_Vehicles_GetCurrentSeat(LocalClientNum_t param_1,animScriptVehicleType_t *param_2)
+CG_Camera_Vehicles_GetCurrentSeat
+          (LocalClientNum_t localClientNum,animScriptVehicleType_t *outVehType)
 
 {
-  uint uVar1;
-  int iVar2;
-  char cVar3;
+  uint characterIndex;
+  int entIndex;
+  char cVar1;
   CgHandler *this;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar4;
-  centity_t *pcVar5;
-  entityState_t *peVar6;
-  animScriptVehicleType_t *paVar7;
+  characterInfo_t *ci;
+  centity_t *pcVar2;
+  entityState_t *es;
+  animScriptVehicleType_t *outVehicleType;
   animScriptVehicleSeat_t local_res18 [2];
   animScriptVehicleType_t local_res20 [2];
   
-  this = CgHandler::getHandler(param_1);
+  this = CgHandler::getHandler(localClientNum);
   if (this != (CgHandler *)0x0) {
-    this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+    this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
     if (this_00 != (CgGlobalsSP *)0x0) {
-      uVar1 = *(uint *)&this_00->field_0x1d4;
-      cVar3 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-      if (cVar3 == '\0') {
-        pcVar4 = CgGlobalsSP::GetCharacterInfo(this_00,uVar1);
+      characterIndex = *(uint *)&this_00->field_0x1d4;
+      cVar1 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+      if (cVar1 == '\0') {
+        ci = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
       }
       else {
         if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            uVar1) {
+            characterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -5184,32 +5218,31 @@ CG_Camera_Vehicles_GetCurrentSeat(LocalClientNum_t param_1,animScriptVehicleType
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar4 = (characterInfo_t *)
-                 ((longlong)(int)uVar1 * 0x39c8 +
-                 *(longlong *)
-                  (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+        ci = (characterInfo_t *)
+             ((longlong)(int)characterIndex * 0x39c8 +
+             *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar4 != (characterInfo_t *)0x0) {
-        iVar2 = pcVar4->entityNum;
-        cVar3 = (**(code **)(this->_padding_ + 0x1b8))(this);
-        if (cVar3 == '\0') {
-          peVar6 = GHandler::GetEntityState((GHandler *)this,iVar2);
+      if (ci != (characterInfo_t *)0x0) {
+        entIndex = ci->entityNum;
+        cVar1 = (**(code **)(this->_padding_ + 0x1b8))(this);
+        if (cVar1 == '\0') {
+          es = GHandler::GetEntityState((GHandler *)this,entIndex);
         }
         else {
-          pcVar5 = CG_GetEntity(this->m_localClientNum,iVar2);
-          if (pcVar5 == (centity_t *)0x0) {
-            peVar6 = (entityState_t *)0x0;
+          pcVar2 = CG_GetEntity(this->m_localClientNum,entIndex);
+          if (pcVar2 == (centity_t *)0x0) {
+            es = (entityState_t *)0x0;
           }
           else {
-            peVar6 = &pcVar5->nextState;
+            es = &pcVar2->nextState;
           }
         }
-        if (peVar6 != (entityState_t *)0x0) {
-          paVar7 = local_res20;
-          if (param_2 != (animScriptVehicleType_t *)0x0) {
-            paVar7 = param_2;
+        if (es != (entityState_t *)0x0) {
+          outVehicleType = local_res20;
+          if (outVehType != (animScriptVehicleType_t *)0x0) {
+            outVehicleType = outVehType;
           }
-          BG_VehicleOccupancy_GetLinkedVehicle((BgHandler *)this,peVar6,pcVar4,paVar7,local_res18);
+          BG_VehicleOccupancy_GetLinkedVehicle((BgHandler *)this,es,ci,outVehicleType,local_res18);
           return local_res18[0];
         }
       }
@@ -5252,44 +5285,44 @@ CG_Camera_Vehicles_GetCurrentSeat(LocalClientNum_t param_1,animScriptVehicleType
 
 void __cdecl
 CG_Camera_Vehicle_FlightDynamics_ApplyNoiseDelta
-          (LocalClientNum_t param_1,centity_t *param_2,RefdefView *param_3)
+          (LocalClientNum_t localClientNum,centity_t *vehEnt,RefdefView *inOutRefDef)
 
 {
-  int iVar1;
+  int time;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
   CgVehicleSystem *this;
-  VehicleClient *pVVar4;
+  VehicleClient *pVVar3;
   BgVehiclePhysicsManager *this_00;
   BgVehiclePhysics *this_01;
-  cg_t *pcVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  cg_t *pcVar4;
+  float normalSpeed;
+  float rollAmp;
+  float pitchAmp;
   float local_res10 [2];
   float local_res20 [2];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (vehEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xa87,
                        ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pVVar4 = CgVehicleSystem::GetClient(this,param_2);
-  if (pVVar4 == (VehicleClient *)0x0) {
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  pVVar3 = CgVehicleSystem::GetClient(this,vehEnt);
+  if (pVVar3 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xa8b,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
   this_00 = (BgVehiclePhysicsManager *)(**(code **)(this->_padding_ + 0x170))(this);
-  this_01 = BgVehiclePhysicsManager::GetObjectById(this_00,pVVar4->physicsId);
+  this_01 = BgVehiclePhysicsManager::GetObjectById(this_00,pVVar3->physicsId);
   if (this_01 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xa8e,
                        ASSERT_TYPE_ASSERT,"(vehObj)","%s");
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pdVar2 = DCONST_DVARFLT_fd_camera_noise_pitch;
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar1 = DCONST_DVARFLT_fd_camera_noise_pitch;
   local_res20[0] = 0.0;
   local_res10[0] = 0.0;
   if (DCONST_DVARFLT_fd_camera_noise_pitch == (dvar_t *)0x0) {
@@ -5298,20 +5331,20 @@ CG_Camera_Vehicle_FlightDynamics_ApplyNoiseDelta
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_fd_camera_noise_pitch);
-  pdVar3 = DCONST_DVARFLT_fd_camera_noise_roll;
-  fVar8 = (pdVar2->current).value;
+  pdVar2 = DCONST_DVARFLT_fd_camera_noise_roll;
+  pitchAmp = (pdVar1->current).value;
   if (DCONST_DVARFLT_fd_camera_noise_roll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_fd_camera_noise_roll);
-  fVar7 = (pdVar3->current).value;
-  iVar1 = pcVar5->time;
-  fVar6 = BgVehiclePhysics::GetNormalSpeedPlane(this_01);
-  CG_Camera_Vehicles_GetSpeedNoiseDelta(fVar6,iVar1,fVar8,fVar7,local_res20,local_res10);
-  (pcVar5->refdefViewAngles).v[2] = local_res10[0] + (pcVar5->refdefViewAngles).v[2];
-  (pcVar5->refdefViewAngles).v[0] = local_res20[0] + (pcVar5->refdefViewAngles).v[0];
+  rollAmp = (pdVar2->current).value;
+  time = pcVar4->time;
+  normalSpeed = BgVehiclePhysics::GetNormalSpeedPlane(this_01);
+  CG_Camera_Vehicles_GetSpeedNoiseDelta(normalSpeed,time,pitchAmp,rollAmp,local_res20,local_res10);
+  (pcVar4->refdefViewAngles).v[2] = local_res10[0] + (pcVar4->refdefViewAngles).v[2];
+  (pcVar4->refdefViewAngles).v[0] = local_res20[0] + (pcVar4->refdefViewAngles).v[0];
   return;
 }
 
@@ -5362,8 +5395,8 @@ CG_Camera_Vehicle_FlightDynamics_ApplyNoiseDelta
 
 void __cdecl
 CG_Camera_Orbit_Step
-          (ClientCameraData *param_1,float param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          bool param_6,RefdefView *param_7,uint param_8)
+          (ClientCameraData *camData,float frameTime,vec3_t *orbitOrg,vec3_t *orbitAngles,
+          vec3_t *retSpherical,bool firstTime,RefdefView *inOutRefDef,uint camIndex)
 
 {
   short sVar1;
@@ -5376,28 +5409,28 @@ CG_Camera_Orbit_Step
   bool bVar8;
   uint uVar9;
   cg_t *pcVar10;
-  centity_t *pcVar11;
-  vec3_t *pvVar12;
-  bool bVar13;
+  centity_t *pose;
+  vec3_t *pvVar11;
+  bool bVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  undefined1 auVar17 [16];
   undefined1 extraout_var [60];
-  undefined1 auVar19 [16];
+  undefined1 auVar18 [16];
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  undefined8 uVar24;
-  undefined1 auVar25 [64];
-  float fVar26;
+  undefined8 uVar23;
+  undefined1 auVar24 [64];
+  float fVar25;
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
   undefined1 auVar28 [64];
   undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
   undefined1 auStackY_238 [32];
   float local_1f8;
   float local_1f4;
@@ -5417,109 +5450,111 @@ CG_Camera_Orbit_Step
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_1e8 = param_7;
-  if ((param_6) || (s_cameraTransition[(int)param_1->localClientNum].active != false)) {
-    (param_1->orbitCamData).inputUpdated = false;
+  local_1e8 = inOutRefDef;
+  if ((firstTime) || (s_cameraTransition[(int)camData->localClientNum].active != false)) {
+    (camData->orbitCamData).inputUpdated = false;
   }
   else {
-    CG_Camera_Orbit_Update_Input(param_1,param_4,param_5,param_2);
+    CG_Camera_Orbit_Update_Input(camData,orbitAngles,retSpherical,frameTime);
   }
-  s_cameraTransition[(int)param_1->localClientNum].lastWas3PWithFocus = true;
-  LVar2 = param_1->localClientNum;
-  *(undefined8 *)&s_cameraTransition[(int)LVar2].lastFocusOrigin = *(undefined8 *)param_3;
-  s_cameraTransition[(int)LVar2].lastFocusOrigin.v[2] = param_3->v[2];
-  pCVar3 = param_1->camDef;
+  s_cameraTransition[(int)camData->localClientNum].lastWas3PWithFocus = true;
+  LVar2 = camData->localClientNum;
+  *(undefined8 *)&s_cameraTransition[(int)LVar2].lastFocusOrigin = *(undefined8 *)orbitOrg;
+  s_cameraTransition[(int)LVar2].lastFocusOrigin.v[2] = orbitOrg->v[2];
+  pCVar3 = camData->camDef;
   if (pCVar3 == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xab7,
                        ASSERT_TYPE_ASSERT,"(camDef)","%s");
   }
-  (param_1->orbitCamData).timeSimulating = param_2 + (param_1->orbitCamData).timeSimulating;
-  (param_1->orbitCamData).timeUntilReturn =
-       (param_1->orbitCamData).timeUntilReturn - param_2 * (param_1->orbitCamData).returnTimeFactor;
-  local_168.v[2] = param_4->v[2];
-  auVar27 = ZEXT1264(ZEXT812(0));
-  local_168._0_8_ = *(ulonglong *)param_4 & 0xffffffff00000000;
+  (camData->orbitCamData).timeSimulating = frameTime + (camData->orbitCamData).timeSimulating;
+  (camData->orbitCamData).timeUntilReturn =
+       (camData->orbitCamData).timeUntilReturn -
+       frameTime * (camData->orbitCamData).returnTimeFactor;
+  local_168.v[2] = orbitAngles->v[2];
+  auVar26 = ZEXT1264(ZEXT812(0));
+  local_168._0_8_ = *(ulonglong *)orbitAngles & 0xffffffff00000000;
   AnglesToAxis(&local_168,&local_138);
   pdVar4 = DCONST_DVARFLT_bg_vehCamAzimuthManualRecenterSpeed;
-  auVar28 = ZEXT464(0x3f800000);
-  auVar31 = ZEXT464(0x80000000);
-  fVar26 = 0.001;
-  if ((param_1->orbitCamData).cameraInstantRecenter == false) {
-    if ((param_1->orbitCamData).cameraReturn == false) {
+  auVar27 = ZEXT464(0x3f800000);
+  auVar30 = ZEXT464(0x80000000);
+  fVar25 = 0.001;
+  if ((camData->orbitCamData).cameraInstantRecenter == false) {
+    if ((camData->orbitCamData).cameraReturn == false) {
 LAB_1403cfb46:
-      if ((param_1->orbitCamData).inputUpdated == false) goto LAB_1403cfb59;
+      if ((camData->orbitCamData).inputUpdated == false) goto LAB_1403cfb59;
     }
-    else if ((param_1->orbitCamData).inputUpdated == false) {
-      fVar14 = (param_1->orbitCamData).timeUntilReturn;
-      if ((((fVar14 <= auVar27._0_4_) && ((param_1->orbitCamData).autoRecenterEnabled != false)) &&
-          ((cVar7 = (param_1->orbitCamData).cameraReturnBasedOnGas, (bool)cVar7 == false ||
-           (0.001 < ABS((param_1->orbitCamData).inputGas))))) &&
-         (auVar27._0_4_ <= (param_1->orbitCamData).speedForward)) {
-        auVar18 = auVar28._0_16_;
-        if (!param_6) {
-          auVar29._0_4_ = I_fclamp(ABS(fVar14) * (pCVar3->orbit).easeInFactor,0.0,1.0);
-          auVar29._4_60_ = extraout_var;
-          cVar7 = (param_1->orbitCamData).cameraReturnBasedOnGas;
-          auVar18 = auVar29._0_16_;
+    else if ((camData->orbitCamData).inputUpdated == false) {
+      fVar13 = (camData->orbitCamData).timeUntilReturn;
+      if ((((fVar13 <= auVar26._0_4_) && ((camData->orbitCamData).autoRecenterEnabled != false)) &&
+          ((cVar7 = (camData->orbitCamData).cameraReturnBasedOnGas, (bool)cVar7 == false ||
+           (0.001 < ABS((camData->orbitCamData).inputGas))))) &&
+         (auVar26._0_4_ <= (camData->orbitCamData).speedForward)) {
+        auVar17 = auVar27._0_16_;
+        if (!firstTime) {
+          auVar28._0_4_ = I_fclamp(ABS(fVar13) * (pCVar3->orbit).easeInFactor,0.0,1.0);
+          auVar28._4_60_ = extraout_var;
+          cVar7 = (camData->orbitCamData).cameraReturnBasedOnGas;
+          auVar17 = auVar28._0_16_;
         }
-        auVar29 = ZEXT1664(auVar18);
-        fVar14 = auVar18._0_4_;
-        auVar19 = auVar28._0_16_;
-        auVar18 = auVar19;
+        auVar28 = ZEXT1664(auVar17);
+        fVar13 = auVar17._0_4_;
+        auVar18 = auVar27._0_16_;
+        auVar17 = auVar18;
         if (cVar7 != '\0') {
-          auVar18 = vmaxss_avx(ZEXT416((uint)(param_1->orbitCamData).inputGas),auVar27._0_16_);
+          auVar17 = vmaxss_avx(ZEXT416((uint)(camData->orbitCamData).inputGas),auVar26._0_16_);
         }
-        auVar30 = ZEXT1664(auVar18);
-        fVar17 = auVar18._0_4_;
-        auVar25 = ZEXT1664(auVar19);
-        fVar16 = auVar28._0_4_;
-        if ((param_1->orbitCamData).cameraReturnDot != false) {
-          fVar21 = (param_1->orbitCamData).curFocusPos.v[0] - (param_1->curEyePos).v[0];
-          fVar15 = (param_1->orbitCamData).curFocusPos.v[1] - (param_1->curEyePos).v[1];
-          fVar23 = (param_1->orbitCamData).curFocusPos.v[2] - (param_1->curEyePos).v[2];
-          fVar22 = SQRT(fVar15 * fVar15 + fVar21 * fVar21 + fVar23 * fVar23);
-          auVar18 = vcmpss_avx(ZEXT416((uint)fVar22),auVar31._0_16_,2);
-          auVar18 = vblendvps_avx(ZEXT416((uint)fVar22),auVar19,auVar18);
-          fVar20 = fVar16 / auVar18._0_4_;
-          local_190 = fVar23 * fVar20;
-          fStack_194 = fVar15 * fVar20;
-          local_198 = fVar21 * fVar20;
-          if (fVar26 < fVar22) {
+        auVar29 = ZEXT1664(auVar17);
+        fVar16 = auVar17._0_4_;
+        auVar24 = ZEXT1664(auVar18);
+        fVar15 = auVar27._0_4_;
+        if ((camData->orbitCamData).cameraReturnDot != false) {
+          fVar20 = (camData->orbitCamData).curFocusPos.v[0] - (camData->curEyePos).v[0];
+          fVar14 = (camData->orbitCamData).curFocusPos.v[1] - (camData->curEyePos).v[1];
+          fVar22 = (camData->orbitCamData).curFocusPos.v[2] - (camData->curEyePos).v[2];
+          fVar21 = SQRT(fVar14 * fVar14 + fVar20 * fVar20 + fVar22 * fVar22);
+          auVar17 = vcmpss_avx(ZEXT416((uint)fVar21),auVar30._0_16_,2);
+          auVar17 = vblendvps_avx(ZEXT416((uint)fVar21),auVar18,auVar17);
+          fVar19 = fVar15 / auVar17._0_4_;
+          local_190 = fVar22 * fVar19;
+          fStack_194 = fVar14 * fVar19;
+          local_198 = fVar20 * fVar19;
+          if (fVar25 < fVar21) {
             BG_AxisFromForward((vec3_t *)&local_198,identityMatrix33.m + 2,&local_110);
-            auVar19 = ZEXT416((uint)SQRT((float)local_138._0_4_ * (float)local_138._0_4_ +
+            auVar18 = ZEXT416((uint)SQRT((float)local_138._0_4_ * (float)local_138._0_4_ +
                                          (float)local_138._4_4_ * (float)local_138._4_4_));
-            auVar18 = vcmpss_avx(auVar19,auVar31._0_16_,2);
-            auVar18 = vblendvps_avx(auVar19,auVar28._0_16_,auVar18);
-            fVar17 = auVar28._0_4_;
-            fVar16 = fVar17 / auVar18._0_4_;
-            auVar19 = ZEXT416((uint)SQRT((float)local_110._0_4_ * (float)local_110._0_4_ +
+            auVar17 = vcmpss_avx(auVar18,auVar30._0_16_,2);
+            auVar17 = vblendvps_avx(auVar18,auVar27._0_16_,auVar17);
+            fVar16 = auVar27._0_4_;
+            fVar15 = fVar16 / auVar17._0_4_;
+            auVar18 = ZEXT416((uint)SQRT((float)local_110._0_4_ * (float)local_110._0_4_ +
                                          (float)local_110._4_4_ * (float)local_110._4_4_));
-            auVar18 = vcmpss_avx(auVar19,auVar31._0_16_,2);
-            auVar18 = vblendvps_avx(auVar19,auVar28._0_16_,auVar18);
-            fVar14 = fVar17 / auVar18._0_4_;
-            fVar21 = I_fclamp(fVar14 * (float)local_110._0_4_ * (float)local_138._0_4_ * fVar16 +
-                              fVar14 * (float)local_110._4_4_ * (float)local_138._4_4_ * fVar16,0.0,
-                              fVar17);
-            fVar16 = auVar25._0_4_;
-            fVar14 = auVar29._0_4_;
-            fVar17 = auVar30._0_4_;
-            if ((param_1->orbitCamData).inputUpdated == false) {
-              auVar18 = vmaxss_avx(ZEXT416((uint)(auVar28._0_4_ - fVar21)),ZEXT416(0x3ecccccd));
-              fVar16 = auVar18._0_4_;
+            auVar17 = vcmpss_avx(auVar18,auVar30._0_16_,2);
+            auVar17 = vblendvps_avx(auVar18,auVar27._0_16_,auVar17);
+            fVar13 = fVar16 / auVar17._0_4_;
+            fVar20 = I_fclamp(fVar13 * (float)local_110._0_4_ * (float)local_138._0_4_ * fVar15 +
+                              fVar13 * (float)local_110._4_4_ * (float)local_138._4_4_ * fVar15,0.0,
+                              fVar16);
+            fVar15 = auVar24._0_4_;
+            fVar13 = auVar28._0_4_;
+            fVar16 = auVar29._0_4_;
+            if ((camData->orbitCamData).inputUpdated == false) {
+              auVar17 = vmaxss_avx(ZEXT416((uint)(auVar27._0_4_ - fVar20)),ZEXT416(0x3ecccccd));
+              fVar15 = auVar17._0_4_;
             }
           }
         }
-        fVar17 = fVar17 * fVar14 * (param_1->orbitCamData).speedFactor;
-        CG_Camera_DampLerp((param_1->orbitCamData).sphericalCoords.v + 1,param_5->v[1],param_2,
-                           fVar17 * (pCVar3->orbit).returnAzimuthSpeed *
-                           (float)(pCVar3->orbit).returnAzimuth * fVar16 *
-                           (param_1->orbitCamData).returnAzimuthFactor);
+        fVar16 = fVar16 * fVar13 * (camData->orbitCamData).speedFactor;
+        CG_Camera_DampLerp((camData->orbitCamData).sphericalCoords.v + 1,retSpherical->v[1],
+                           frameTime,
+                           fVar16 * (pCVar3->orbit).returnAzimuthSpeed *
+                           (float)(pCVar3->orbit).returnAzimuth * fVar15 *
+                           (camData->orbitCamData).returnAzimuthFactor);
         pdVar4 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedRange;
-        fVar14 = (param_1->vehicleData).polarMaxOnSpeed;
-        fVar16 = param_5->v[2];
-        fVar21 = (float)(pCVar3->orbit).returnPolar;
-        if (fVar26 < fVar14) {
+        fVar13 = (camData->vehicleData).polarMaxOnSpeed;
+        fVar15 = retSpherical->v[2];
+        fVar20 = (float)(pCVar3->orbit).returnPolar;
+        if (fVar25 < fVar13) {
           if (DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedRange == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5527,20 +5562,20 @@ LAB_1403cfb46:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedRange);
-          fVar16 = NormalizeRange((param_1->vehicleData).normalSpeed,(pdVar4->current).value);
-          fVar16 = fVar16 * fVar16 * fVar16;
-          fVar21 = auVar28._0_4_;
-          fVar16 = (fVar21 - fVar16) * param_5->v[2] + fVar16 * fVar14;
+          fVar15 = NormalizeRange((camData->vehicleData).normalSpeed,(pdVar4->current).value);
+          fVar15 = fVar15 * fVar15 * fVar15;
+          fVar20 = auVar27._0_4_;
+          fVar15 = (fVar20 - fVar15) * retSpherical->v[2] + fVar15 * fVar13;
         }
-        CG_Camera_DampLerp((param_1->orbitCamData).sphericalCoords.v + 2,fVar16,param_2,
-                           fVar17 * (pCVar3->orbit).returnPolarSpeed * fVar21);
+        CG_Camera_DampLerp((camData->orbitCamData).sphericalCoords.v + 2,fVar15,frameTime,
+                           fVar16 * (pCVar3->orbit).returnPolarSpeed * fVar20);
         goto LAB_1403cfb59;
       }
       goto LAB_1403cfb46;
     }
-    (param_1->orbitCamData).timeUntilReturn = (pCVar3->orbit).returnTimeTo;
+    (camData->orbitCamData).timeUntilReturn = (pCVar3->orbit).returnTimeTo;
   }
-  else if ((param_1->orbitCamData).inputUpdated == false) {
+  else if ((camData->orbitCamData).inputUpdated == false) {
     if (DCONST_DVARFLT_bg_vehCamAzimuthManualRecenterSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5548,29 +5583,31 @@ LAB_1403cfb46:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamAzimuthManualRecenterSpeed);
     pdVar5 = DCONST_DVARFLT_bg_vehCamPolarManualRecenterSpeed;
-    fVar14 = (pdVar4->current).value;
+    fVar13 = (pdVar4->current).value;
     if (DCONST_DVARFLT_bg_vehCamPolarManualRecenterSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamPolarManualRecenterSpeed);
-    fVar16 = (pdVar5->current).value;
-    CG_Camera_DampLerp((param_1->orbitCamData).sphericalCoords.v + 1,param_5->v[1],param_2,fVar14);
-    CG_Camera_DampLerp((param_1->orbitCamData).sphericalCoords.v + 2,param_5->v[2],param_2,fVar16);
+    fVar15 = (pdVar5->current).value;
+    CG_Camera_DampLerp((camData->orbitCamData).sphericalCoords.v + 1,retSpherical->v[1],frameTime,
+                       fVar13);
+    CG_Camera_DampLerp((camData->orbitCamData).sphericalCoords.v + 2,retSpherical->v[2],frameTime,
+                       fVar15);
   }
   else {
-    (param_1->orbitCamData).cameraInstantRecenter = false;
+    (camData->orbitCamData).cameraInstantRecenter = false;
   }
 LAB_1403cfb59:
-  if ((!param_6) && (s_cameraTransition[(int)param_1->localClientNum].active == false)) {
-    fVar14 = AngleNormalize360((param_1->orbitCamData).sphericalCoords.v[1]);
-    (param_1->orbitCamData).sphericalCoords.v[1] = fVar14;
+  if ((!firstTime) && (s_cameraTransition[(int)camData->localClientNum].active == false)) {
+    fVar13 = AngleNormalize360((camData->orbitCamData).sphericalCoords.v[1]);
+    (camData->orbitCamData).sphericalCoords.v[1] = fVar13;
   }
   pdVar4 = DCONST_DVARFLT_bg_vehCamPolarElevThreshold;
-  fVar16 = 2.0;
-  fVar14 = 0.0;
-  if ((param_1->orbitCamData).polarElevation != false) {
+  fVar15 = 2.0;
+  fVar13 = 0.0;
+  if ((camData->orbitCamData).polarElevation != false) {
     if (DCONST_DVARFLT_bg_vehCamPolarElevThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5578,9 +5615,9 @@ LAB_1403cfb59:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamPolarElevThreshold);
     pdVar5 = DCONST_DVARFLT_bg_vehCamPolarElevFactor;
-    fVar17 = (pdVar4->current).value;
-    fVar21 = (param_1->orbitCamData).sphericalCoords.v[2] - fVar17;
-    if (auVar27._0_4_ < fVar21) {
+    fVar16 = (pdVar4->current).value;
+    fVar20 = (camData->orbitCamData).sphericalCoords.v[2] - fVar16;
+    if (auVar26._0_4_ < fVar20) {
       if (DCONST_DVARFLT_bg_vehCamPolarElevFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -5588,23 +5625,23 @@ LAB_1403cfb59:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehCamPolarElevFactor);
-      fVar17 = (pCVar3->orbit).polarMax - fVar17;
-      if (fVar17 <= auVar27._0_4_) {
+      fVar16 = (pCVar3->orbit).polarMax - fVar16;
+      if (fVar16 <= auVar26._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xb19,
                            ASSERT_TYPE_ASSERT,"(rangeOffset > 0.0f)","%s");
       }
-      fVar21 = fVar21 / fVar17;
-      if (auVar27._0_4_ <= fVar21) {
-        fVar14 = auVar28._0_4_;
-        if (fVar21 < fVar14) {
-          fVar14 = (3.0 - fVar21 * fVar16) * fVar21 * fVar21;
+      fVar20 = fVar20 / fVar16;
+      if (auVar26._0_4_ <= fVar20) {
+        fVar13 = auVar27._0_4_;
+        if (fVar20 < fVar13) {
+          fVar13 = (3.0 - fVar20 * fVar15) * fVar20 * fVar20;
         }
       }
       else {
-        fVar14 = 0.0;
+        fVar13 = 0.0;
       }
-      fVar14 = fVar14 * fVar17 * (pdVar5->current).value;
+      fVar13 = fVar13 * fVar16 * (pdVar5->current).value;
     }
   }
   pdVar4 = DCONST_DVARBOOL_bg_vehcamUseDvars;
@@ -5616,7 +5653,7 @@ LAB_1403cfb59:
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_vehcamUseDvars);
   pdVar5 = DCONST_DVARFLT_bg_vehcamPivotZ;
   if ((pdVar4->current).enabled == false) {
-    fVar17 = (pCVar3->orbit).pivotOffset.v[2];
+    fVar16 = (pCVar3->orbit).pivotOffset.v[2];
   }
   else {
     if (DCONST_DVARFLT_bg_vehcamPivotZ == (dvar_t *)0x0) {
@@ -5625,46 +5662,46 @@ LAB_1403cfb59:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehcamPivotZ);
-    fVar17 = (pdVar5->current).value;
+    fVar16 = (pdVar5->current).value;
   }
-  fVar21 = (pCVar3->orbit).pivotOffset.v[1];
-  fVar15 = (param_1->orbitCamData).sphericalCoords.v[1];
-  fVar17 = fVar17 + fVar14;
-  fVar14 = (param_1->orbitCamData).sphericalCoords.v[2];
-  fVar23 = fVar17 * 0.0 + param_3->v[0] + fVar21 * (float)local_138._12_4_;
-  fVar20 = fVar17 * 0.0 + param_3->v[1] + fVar21 * (float)local_138._16_4_;
-  fVar17 = fVar17 * 1.0 + param_3->v[2] + fVar21 * (float)local_138._20_4_;
-  fStack_194 = fVar20;
-  local_198 = fVar23;
-  local_190 = fVar17;
-  if ((param_1->orbitCamData).cameraReturn == false) {
-    fVar15 = AngleNormalize360((fVar15 + param_4->v[1]) - (param_1->orbitCamData).lastYaw);
+  fVar20 = (pCVar3->orbit).pivotOffset.v[1];
+  fVar14 = (camData->orbitCamData).sphericalCoords.v[1];
+  fVar16 = fVar16 + fVar13;
+  fVar13 = (camData->orbitCamData).sphericalCoords.v[2];
+  fVar22 = fVar16 * 0.0 + orbitOrg->v[0] + fVar20 * (float)local_138._12_4_;
+  fVar19 = fVar16 * 0.0 + orbitOrg->v[1] + fVar20 * (float)local_138._16_4_;
+  fVar16 = fVar16 * 1.0 + orbitOrg->v[2] + fVar20 * (float)local_138._20_4_;
+  fStack_194 = fVar19;
+  local_198 = fVar22;
+  local_190 = fVar16;
+  if ((camData->orbitCamData).cameraReturn == false) {
+    fVar14 = AngleNormalize360((fVar14 + orbitAngles->v[1]) - (camData->orbitCamData).lastYaw);
   }
-  if ((param_1->orbitCamData).inverseView != false) {
-    fVar15 = AngleNormalize360(param_5->v[1] + 180.0);
-    fVar14 = (pCVar3->orbit).polarMax;
+  if ((camData->orbitCamData).inverseView != false) {
+    fVar14 = AngleNormalize360(retSpherical->v[1] + 180.0);
+    fVar13 = (pCVar3->orbit).polarMax;
   }
   uVar9 = BG_Camera_GetSkydiveOrbitDefIndex();
-  bVar13 = uVar9 == param_8;
-  if (((pCVar3->transitionIn).active == false) || ((pCVar3->transitionIn).time <= auVar27._0_4_)) {
+  bVar12 = uVar9 == camIndex;
+  if (((pCVar3->transitionIn).active == false) || ((pCVar3->transitionIn).time <= auVar26._0_4_)) {
     bVar8 = false;
   }
   else {
     bVar8 = true;
   }
-  if ((((param_6) || (!bVar8)) || ((pCVar3->orbit).interpolateFocus == false)) || (bVar13)) {
-    (param_1->orbitCamData).curFocusPos.v[0] = fVar23;
-    (param_1->orbitCamData).curFocusPos.v[1] = fVar20;
-    (param_1->orbitCamData).curFocusPos.v[2] = fVar17;
+  if ((((firstTime) || (!bVar8)) || ((pCVar3->orbit).interpolateFocus == false)) || (bVar12)) {
+    (camData->orbitCamData).curFocusPos.v[0] = fVar22;
+    (camData->orbitCamData).curFocusPos.v[1] = fVar19;
+    (camData->orbitCamData).curFocusPos.v[2] = fVar16;
   }
   else {
-    fVar16 = I_fclamp((param_1->orbitCamData).timeSimulating * 16.0,fVar16,64.0);
-    CG_Camera_DampLerp(&(param_1->orbitCamData).curFocusPos,(vec3_t *)&local_198,param_2,fVar16);
+    fVar15 = I_fclamp((camData->orbitCamData).timeSimulating * 16.0,fVar15,64.0);
+    CG_Camera_DampLerp(&(camData->orbitCamData).curFocusPos,(vec3_t *)&local_198,frameTime,fVar15);
   }
   pdVar4 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch;
-  pvVar12 = &(param_1->orbitCamData).curFocusPos;
-  if ((param_1->vehicleData).orbitNoise != false) {
-    local_1f4 = auVar27._0_4_;
+  pvVar11 = &(camData->orbitCamData).curFocusPos;
+  if ((camData->vehicleData).orbitNoise != false) {
+    local_1f4 = auVar26._0_4_;
     local_1f0[0] = local_1f4;
     if (DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5673,102 +5710,102 @@ LAB_1403cfb59:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoisePitch);
     pdVar5 = DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll;
-    fVar16 = (pdVar4->current).value;
+    fVar15 = (pdVar4->current).value;
     if (DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehEnhanceSenseOfSpeedNoiseRoll);
-    fVar17 = (pdVar5->current).value;
-    pcVar10 = CG_GetLocalClientGlobals(param_1->localClientNum);
+    fVar16 = (pdVar5->current).value;
+    pcVar10 = CG_GetLocalClientGlobals(camData->localClientNum);
     CG_Camera_Vehicles_GetSpeedNoiseDelta
-              ((param_1->vehicleData).normalSpeed,pcVar10->time,fVar16,fVar17,local_1f0,&local_1f4);
-    fVar15 = fVar15 + local_1f4;
-    fVar14 = fVar14 + local_1f0[0];
+              ((camData->vehicleData).normalSpeed,pcVar10->time,fVar15,fVar16,local_1f0,&local_1f4);
+    fVar14 = fVar14 + local_1f4;
+    fVar13 = fVar13 + local_1f0[0];
   }
-  auVar31 = ZEXT464((uint)(fVar15 * 0.017453292));
-  auVar29 = ZEXT464((uint)(fVar14 * 0.017453292));
+  auVar30 = ZEXT464((uint)(fVar14 * 0.017453292));
+  auVar28 = ZEXT464((uint)(fVar13 * 0.017453292));
   GetCartesianCoordinates
-            (fVar14 * 0.017453292,fVar15 * 0.017453292,(param_1->orbitCamData).sphericalCoords.v[0],
-             &param_1->tgtEyePos);
-  (param_1->tgtEyePos).v[0] = pvVar12->v[0] + (param_1->tgtEyePos).v[0];
-  (param_1->tgtEyePos).v[1] = (param_1->orbitCamData).curFocusPos.v[1] + (param_1->tgtEyePos).v[1];
-  (param_1->tgtEyePos).v[2] = (param_1->orbitCamData).curFocusPos.v[2] + (param_1->tgtEyePos).v[2];
-  uVar24 = *(undefined8 *)pvVar12;
-  fVar14 = (param_1->orbitCamData).curFocusPos.v[2];
+            (fVar13 * 0.017453292,fVar14 * 0.017453292,(camData->orbitCamData).sphericalCoords.v[0],
+             &camData->tgtEyePos);
+  (camData->tgtEyePos).v[0] = pvVar11->v[0] + (camData->tgtEyePos).v[0];
+  (camData->tgtEyePos).v[1] = (camData->orbitCamData).curFocusPos.v[1] + (camData->tgtEyePos).v[1];
+  (camData->tgtEyePos).v[2] = (camData->orbitCamData).curFocusPos.v[2] + (camData->tgtEyePos).v[2];
+  uVar23 = *(undefined8 *)pvVar11;
+  fVar13 = (camData->orbitCamData).curFocusPos.v[2];
   local_1d8.worldId = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   bVar8 = CL_TransientsWorldMP_IsActive();
-  local_1d8.contentMask = param_1->traceMask;
-  auVar18 = vpcmpeqd_avx(ZEXT116(bVar8),ZEXT416(0));
-  vblendvps_avx(SUB6416(ZEXT464(0x41a00000),0),SUB6416(ZEXT464(0x41000000),0),auVar18);
-  local_1d8.innerRadius = auVar27._0_4_;
+  local_1d8.contentMask = camData->traceMask;
+  auVar17 = vpcmpeqd_avx(ZEXT116(bVar8),ZEXT416(0));
+  vblendvps_avx(SUB6416(ZEXT464(0x41a00000),0),SUB6416(ZEXT464(0x41000000),0),auVar17);
+  local_1d8.innerRadius = auVar26._0_4_;
   local_1d8.collRadius = (pCVar3->orbit).traceCollRadius;
-  local_1d8.end.v[2] = (param_1->tgtEyePos).v[2];
-  local_1d8.ignoreEntities = &param_1->traceIgnoreEntity;
-  local_1d8.displFromStart = param_1->traceDisplaceFrom;
-  local_1d8.worldId = param_1->traceWorld;
-  _local_198 = *(undefined8 *)&param_1->tgtEyePos;
+  local_1d8.end.v[2] = (camData->tgtEyePos).v[2];
+  local_1d8.ignoreEntities = &camData->traceIgnoreEntity;
+  local_1d8.displFromStart = camData->traceDisplaceFrom;
+  local_1d8.worldId = camData->traceWorld;
+  _local_198 = *(undefined8 *)&camData->tgtEyePos;
   local_1d8.ignoreCount = (int)(*local_1d8.ignoreEntities != 0x7ff);
-  local_190 = (param_1->tgtEyePos).v[2];
-  local_1f8 = auVar28._0_4_;
-  local_1d8.start.v[0] = (float)uVar24;
-  local_1d8.start.v[1] = (float)((ulonglong)uVar24 >> 0x20);
+  local_190 = (camData->tgtEyePos).v[2];
+  local_1f8 = auVar27._0_4_;
+  local_1d8.start.v[0] = (float)uVar23;
+  local_1d8.start.v[1] = (float)((ulonglong)uVar23 >> 0x20);
   local_1d8.end.v[0] = (float)_local_198;
   local_1d8.end.v[1] = (float)((ulonglong)_local_198 >> 0x20);
-  local_1d8.start.v[2] = fVar14;
+  local_1d8.start.v[2] = fVar13;
   local_1d8.innerRadiusElevation = local_1d8.innerRadius;
   bVar8 = CG_Camera_Trace(&local_1d8,(vec3_t *)&local_198,&local_1f8);
-  fVar16 = auVar29._0_4_;
-  fVar14 = auVar31._0_4_;
-  if ((bVar8) || (param_6)) {
-    auVar19 = ZEXT416((uint)SQRT((fStack_194 - local_1d8.start.v[1]) *
+  fVar15 = auVar28._0_4_;
+  fVar13 = auVar30._0_4_;
+  if ((bVar8) || (firstTime)) {
+    auVar18 = ZEXT416((uint)SQRT((fStack_194 - local_1d8.start.v[1]) *
                                  (fStack_194 - local_1d8.start.v[1]) +
                                  (local_198 - local_1d8.start.v[0]) *
                                  (local_198 - local_1d8.start.v[0]) +
                                  ((float)local_190 - local_1d8.start.v[2]) *
                                  ((float)local_190 - local_1d8.start.v[2])));
-    auVar18 = vcmpss_avx(auVar19,auVar28._0_16_,1);
-    auVar18 = vblendvps_avx(auVar19,auVar28._0_16_,auVar18);
-    (param_1->orbitCamData).interpolatedRadial = auVar18._0_4_;
-    auVar18 = vunpcklps_avx(ZEXT416((uint)local_198),ZEXT416((uint)fStack_194));
-    *(longlong *)&param_1->curEyePos = auVar18._0_8_;
-    (param_1->curEyePos).v[2] = (float)local_190;
+    auVar17 = vcmpss_avx(auVar18,auVar27._0_16_,1);
+    auVar17 = vblendvps_avx(auVar18,auVar27._0_16_,auVar17);
+    (camData->orbitCamData).interpolatedRadial = auVar17._0_4_;
+    auVar17 = vunpcklps_avx(ZEXT416((uint)local_198),ZEXT416((uint)fStack_194));
+    *(longlong *)&camData->curEyePos = auVar17._0_8_;
+    (camData->curEyePos).v[2] = (float)local_190;
   }
   else {
-    if (((param_1->orbitCamData).curEyePosLocalValid != false) &&
-       ((param_1->orbitCamData).disableEyePosLocal == false)) {
-      LVar2 = param_1->localClientNum;
+    if (((camData->orbitCamData).curEyePosLocalValid != false) &&
+       ((camData->orbitCamData).disableEyePosLocal == false)) {
+      LVar2 = camData->localClientNum;
       pcVar10 = CG_GetLocalClientGlobals(LVar2);
       sVar1 = (pcVar10->predictedPlayerState).linkEnt;
       if ((sVar1 != 0x7ff) &&
-         ((pcVar11 = CG_GetEntity(LVar2,(int)sVar1), pcVar11 != (centity_t *)0x0 &&
-          ((pcVar11->flags & 1) != 0)))) {
-        CG_GetPoseOrigin(&pcVar11->pose,&local_158);
-        _local_198 = *(undefined8 *)&(pcVar11->pose).angles;
-        local_190 = (pcVar11->pose).angles.v[2];
+         ((pose = CG_GetEntity(LVar2,(int)sVar1), pose != (centity_t *)0x0 &&
+          ((pose->flags & 1) != 0)))) {
+        CG_GetPoseOrigin(&pose->pose,&local_158);
+        _local_198 = *(undefined8 *)&(pose->pose).angles;
+        local_190 = (pose->pose).angles.v[2];
         AnglesToAxis((vec3_t *)&local_198,&local_110);
-        AxisTransformVec3(&local_110,&(param_1->orbitCamData).curEyePosLocal,&local_148);
-        (param_1->curEyePos).v[0] = local_158.v[0] + local_148.v[0];
-        (param_1->curEyePos).v[2] = local_158.v[2] + local_148.v[2];
-        (param_1->curEyePos).v[1] = local_158.v[1] + local_148.v[1];
+        AxisTransformVec3(&local_110,&(camData->orbitCamData).curEyePosLocal,&local_148);
+        (camData->curEyePos).v[0] = local_158.v[0] + local_148.v[0];
+        (camData->curEyePos).v[2] = local_158.v[2] + local_148.v[2];
+        (camData->curEyePos).v[1] = local_158.v[1] + local_148.v[1];
       }
     }
-    if (((pCVar3->orbit).lerpSpeed < fVar26) || (bVar13)) {
-      fVar14 = (param_1->tgtEyePos).v[2];
-      *(undefined8 *)&param_1->curEyePos = *(undefined8 *)&param_1->tgtEyePos;
-      (param_1->curEyePos).v[2] = fVar14;
+    if (((pCVar3->orbit).lerpSpeed < fVar25) || (bVar12)) {
+      fVar13 = (camData->tgtEyePos).v[2];
+      *(undefined8 *)&camData->curEyePos = *(undefined8 *)&camData->tgtEyePos;
+      (camData->curEyePos).v[2] = fVar13;
     }
     else {
-      CG_Camera_DampLerp(&param_1->curEyePos,&param_1->tgtEyePos,param_2,
-                         (param_1->orbitCamData).lerpSpeed);
+      CG_Camera_DampLerp(&camData->curEyePos,&camData->tgtEyePos,frameTime,
+                         (camData->orbitCamData).lerpSpeed);
     }
-    auVar18 = vmaxss_avx(ZEXT416((uint)ABS((param_1->orbitCamData).inputAzimuthValue)),
-                         ZEXT416((uint)ABS((param_1->orbitCamData).inputPolarValue)));
-    auVar25 = ZEXT1664(auVar18);
-    bVar8 = CL_Input_IsGamepadEnabled(param_1->localClientNum);
+    auVar17 = vmaxss_avx(ZEXT416((uint)ABS((camData->orbitCamData).inputAzimuthValue)),
+                         ZEXT416((uint)ABS((camData->orbitCamData).inputPolarValue)));
+    auVar24 = ZEXT1664(auVar17);
+    bVar8 = CL_Input_IsGamepadEnabled(camData->localClientNum);
     pdVar4 = DVARBOOL_scaledRemoteAnglesKbmEnabled;
-    fVar14 = auVar25._0_4_;
+    fVar13 = auVar24._0_4_;
     if (!bVar8) {
       if (DVARBOOL_scaledRemoteAnglesKbmEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5777,54 +5814,54 @@ LAB_1403cfb59:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scaledRemoteAnglesKbmEnabled);
-      fVar14 = auVar25._0_4_;
+      fVar13 = auVar24._0_4_;
       if ((pdVar4->current).enabled != false) {
-        fVar14 = I_fclamp(fVar14,0.0,auVar28._0_4_);
+        fVar13 = I_fclamp(fVar13,0.0,auVar27._0_4_);
       }
     }
-    fVar16 = (param_1->tgtEyePos).v[0] - (param_1->curEyePos).v[0];
-    fVar17 = (param_1->tgtEyePos).v[1] - (param_1->curEyePos).v[1];
-    fVar21 = (param_1->tgtEyePos).v[2] - (param_1->curEyePos).v[2];
-    auVar25 = ZEXT464((uint)(SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar21 * fVar21) *
-                             (auVar28._0_4_ - fVar14) + (param_1->orbitCamData).sphericalCoords.v[0]
+    fVar15 = (camData->tgtEyePos).v[0] - (camData->curEyePos).v[0];
+    fVar16 = (camData->tgtEyePos).v[1] - (camData->curEyePos).v[1];
+    fVar20 = (camData->tgtEyePos).v[2] - (camData->curEyePos).v[2];
+    auVar24 = ZEXT464((uint)(SQRT(fVar16 * fVar16 + fVar15 * fVar15 + fVar20 * fVar20) *
+                             (auVar27._0_4_ - fVar13) + (camData->orbitCamData).sphericalCoords.v[0]
                             ));
-    fVar17 = Dvar_GetFloat_Internal_DebugName
+    fVar16 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_vehCamLerpBackAfterHit,"bg_vehCamLerpBackAfterHit");
-    fVar16 = auVar29._0_4_;
-    fVar14 = auVar31._0_4_;
-    auVar18 = auVar25._0_16_;
-    if ((fVar17 <= fVar26) || (bVar13)) {
-      (param_1->orbitCamData).interpolatedRadial = auVar25._0_4_;
+    fVar15 = auVar28._0_4_;
+    fVar13 = auVar30._0_4_;
+    auVar17 = auVar24._0_16_;
+    if ((fVar16 <= fVar25) || (bVar12)) {
+      (camData->orbitCamData).interpolatedRadial = auVar24._0_4_;
       goto LAB_1403d042c;
     }
-    CG_Camera_DampLerp(&(param_1->orbitCamData).interpolatedRadial,auVar25._0_4_,param_2,fVar17);
-    fVar16 = auVar29._0_4_;
-    fVar14 = auVar31._0_4_;
+    CG_Camera_DampLerp(&(camData->orbitCamData).interpolatedRadial,auVar24._0_4_,frameTime,fVar16);
+    fVar15 = auVar28._0_4_;
+    fVar13 = auVar30._0_4_;
   }
-  auVar18 = ZEXT416((uint)(param_1->orbitCamData).interpolatedRadial);
+  auVar17 = ZEXT416((uint)(camData->orbitCamData).interpolatedRadial);
 LAB_1403d042c:
-  (param_1->orbitCamData).lastFrac = local_1f8;
-  auVar18 = vmaxss_avx(auVar18,auVar28._0_16_);
-  GetCartesianCoordinates(fVar16,fVar14,auVar18._0_4_,&local_188);
-  local_188.v[0] = local_188.v[0] + pvVar12->v[0];
-  local_188.v[1] = local_188.v[1] + (param_1->orbitCamData).curFocusPos.v[1];
-  local_188.v[2] = local_188.v[2] + (param_1->orbitCamData).curFocusPos.v[2];
-  CG_Camera_StoreLinkedEyePos(param_1->localClientNum,param_1);
-  fVar14 = local_188.v[0] - local_1d8.start.v[0];
-  fVar16 = local_188.v[1] - local_1d8.start.v[1];
-  fVar17 = local_188.v[2] - local_1d8.start.v[2];
-  fVar15 = SQRT(fVar16 * fVar16 + fVar14 * fVar14 + fVar17 * fVar17);
-  auVar18 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
-  auVar18 = vblendvps_avx(ZEXT416((uint)fVar15),auVar28._0_16_,auVar18);
-  fVar21 = auVar28._0_4_ / auVar18._0_4_;
-  if (fVar15 <= fVar26) {
+  (camData->orbitCamData).lastFrac = local_1f8;
+  auVar17 = vmaxss_avx(auVar17,auVar27._0_16_);
+  GetCartesianCoordinates(fVar15,fVar13,auVar17._0_4_,&local_188);
+  local_188.v[0] = local_188.v[0] + pvVar11->v[0];
+  local_188.v[1] = local_188.v[1] + (camData->orbitCamData).curFocusPos.v[1];
+  local_188.v[2] = local_188.v[2] + (camData->orbitCamData).curFocusPos.v[2];
+  CG_Camera_StoreLinkedEyePos(camData->localClientNum,camData);
+  fVar13 = local_188.v[0] - local_1d8.start.v[0];
+  fVar15 = local_188.v[1] - local_1d8.start.v[1];
+  fVar16 = local_188.v[2] - local_1d8.start.v[2];
+  fVar14 = SQRT(fVar15 * fVar15 + fVar13 * fVar13 + fVar16 * fVar16);
+  auVar17 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
+  auVar17 = vblendvps_avx(ZEXT416((uint)fVar14),auVar27._0_16_,auVar17);
+  fVar20 = auVar27._0_4_ / auVar17._0_4_;
+  if (fVar14 <= fVar25) {
     _local_198 = CONCAT44(local_188.v[1],local_188.v[0]);
     local_190 = local_188.v[2];
   }
   else {
-    local_1d8.start.v[0] = local_1d8.start.v[0] + fVar14 * fVar21 * local_1d8.displFromStart;
-    local_1d8.start.v[1] = local_1d8.start.v[1] + fVar16 * fVar21 * local_1d8.displFromStart;
-    local_1d8.start.v[2] = local_1d8.start.v[2] + fVar17 * fVar21 * local_1d8.displFromStart;
+    local_1d8.start.v[0] = local_1d8.start.v[0] + fVar13 * fVar20 * local_1d8.displFromStart;
+    local_1d8.start.v[1] = local_1d8.start.v[1] + fVar15 * fVar20 * local_1d8.displFromStart;
+    local_1d8.start.v[2] = local_1d8.start.v[2] + fVar16 * fVar20 * local_1d8.displFromStart;
     BG_Camera_VehicleCameraShapeCast
               (local_1d8.worldId,local_1d8.ignoreEntities,local_1d8.ignoreCount,
                local_1d8.contentMask,&local_1d8.start,&local_188,&local_1f8);
@@ -5834,22 +5871,22 @@ LAB_1403d042c:
   }
   pRVar6 = local_1e8;
   RefdefView_SetOrg(local_1e8,(vec3_t *)&local_198);
-  bVar13 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_vehcamUseDvars,"bg_vehcamUseDvars");
-  fVar26 = auVar27._0_4_;
-  if (bVar13) {
-    fVar14 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_vehcamPivotX,"bg_vehcamPivotX");
-    fVar26 = auVar27._0_4_;
+  bVar12 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_bg_vehcamUseDvars,"bg_vehcamUseDvars");
+  fVar25 = auVar26._0_4_;
+  if (bVar12) {
+    fVar13 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_vehcamPivotX,"bg_vehcamPivotX");
+    fVar25 = auVar26._0_4_;
   }
   else {
-    fVar14 = 0.0;
+    fVar13 = 0.0;
   }
-  local_178.v[0] = ((float)local_138._0_4_ * fVar14 + pvVar12->v[0]) - local_198;
+  local_178.v[0] = ((float)local_138._0_4_ * fVar13 + pvVar11->v[0]) - local_198;
   local_178.v[1] =
-       ((float)local_138._4_4_ * fVar14 + (param_1->orbitCamData).curFocusPos.v[1]) - fStack_194;
+       ((float)local_138._4_4_ * fVar13 + (camData->orbitCamData).curFocusPos.v[1]) - fStack_194;
   local_178.v[2] =
-       ((float)local_138._8_4_ * fVar14 + (param_1->orbitCamData).curFocusPos.v[2]) -
+       ((float)local_138._8_4_ * fVar13 + (camData->orbitCamData).curFocusPos.v[2]) -
        (float)local_190;
-  if (((local_178.v[0] == fVar26) && (local_178.v[1] == fVar26)) && (local_178.v[2] == fVar26)) {
+  if (((local_178.v[0] == fVar25) && (local_178.v[1] == fVar25)) && (local_178.v[2] == fVar25)) {
     local_178.v[0] = (float)local_138._0_4_;
     local_178.v[1] = (float)local_138._4_4_;
     local_178.v[2] = (float)local_138._8_4_;
@@ -5892,7 +5929,7 @@ LAB_1403d042c:
 
 bool __cdecl
 CG_Camera_Orbit_Update_Input
-          (ClientCameraData *param_1,vec3_t *param_2,vec3_t *param_3,float param_4)
+          (ClientCameraData *camData,vec3_t *orbitAngles,vec3_t *returnSpherical,float frameTime)
 
 {
   bool *pbVar1;
@@ -5902,29 +5939,29 @@ CG_Camera_Orbit_Update_Input
   bool bVar5;
   int iVar6;
   cg_t *pcVar7;
-  ClActiveClient *pCVar8;
-  char cVar9;
-  schar sVar10;
-  char cVar11;
-  float fVar12;
-  float fVar13;
+  ClActiveClient *activeClient;
+  char threshold;
+  schar value;
+  char threshold_00;
+  float fVar8;
+  float fVar9;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
+  float fVar13;
   undefined1 auVar14 [64];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
-  uint uVar22;
-  uint uVar23;
+  float fVar15;
+  undefined1 auVar16 [64];
+  undefined1 auVar17 [64];
+  uint uVar18;
+  uint uVar19;
   usercmd_s local_198;
   undefined1 extraout_var_02 [60];
   
-  pcVar7 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  pcVar7 = CG_GetLocalClientGlobals(camData->localClientNum);
   if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xbbe,
@@ -5932,35 +5969,36 @@ CG_Camera_Orbit_Update_Input
   }
   bVar5 = BG_IsSpectatingOrSpectator(&pcVar7->predictedPlayerState);
   if (!bVar5) {
-    pCVar8 = ClActiveClient::GetClient(param_1->localClientNum);
-    iVar6 = ClActiveClient_GetCmdNumber(pCVar8);
-    iVar6 = CL_GetUserCmd(param_1->localClientNum,iVar6,&local_198);
+    activeClient = ClActiveClient::GetClient(camData->localClientNum);
+    iVar6 = ClActiveClient_GetCmdNumber(activeClient);
+    iVar6 = CL_GetUserCmd(camData->localClientNum,iVar6,&local_198);
     if (iVar6 != 0) {
-      pCVar2 = param_1->camDef;
+      pCVar2 = camData->camDef;
       if ((local_198.buttons & 0x20000000000000) != 0) {
-        (param_1->orbitCamData).cameraInstantRecenter = true;
+        (camData->orbitCamData).cameraInstantRecenter = true;
       }
       iVar6 = (pCVar2->orbit).buttonToggleReturn;
       if (((0 < iVar6) && ((local_198.buttons >> ((ulonglong)(iVar6 - 1U & 0xff) & 0x3f) & 1) != 0))
-         && ((iVar6 = (param_1->orbitCamData).lastCmdTimeButton0, local_198.commandTime < iVar6 ||
+         && ((iVar6 = (camData->orbitCamData).lastCmdTimeButton0, local_198.commandTime < iVar6 ||
              (700 < local_198.commandTime - iVar6)))) {
-        (param_1->orbitCamData).lastCmdTimeButton0 = local_198.commandTime;
-        bVar5 = (param_1->orbitCamData).cameraReturn;
-        (param_1->orbitCamData).cameraReturn = (bool)(bVar5 ^ 1);
+        (camData->orbitCamData).lastCmdTimeButton0 = local_198.commandTime;
+        bVar5 = (camData->orbitCamData).cameraReturn;
+        (camData->orbitCamData).cameraReturn = (bool)(bVar5 ^ 1);
         if (bVar5 == true) {
-          (param_1->orbitCamData).lastYaw = param_2->v[1];
+          (camData->orbitCamData).lastYaw = orbitAngles->v[1];
         }
         else {
-          (param_1->orbitCamData).timeUntilReturn = 0.0;
-          fVar12 = AngleNormalize360((param_2->v[1] + (param_1->orbitCamData).sphericalCoords.v[1])
-                                     - (param_1->orbitCamData).lastYaw);
-          (param_1->orbitCamData).sphericalCoords.v[1] = fVar12;
+          (camData->orbitCamData).timeUntilReturn = 0.0;
+          fVar8 = AngleNormalize360((orbitAngles->v[1] +
+                                    (camData->orbitCamData).sphericalCoords.v[1]) -
+                                    (camData->orbitCamData).lastYaw);
+          (camData->orbitCamData).sphericalCoords.v[1] = fVar8;
         }
       }
       iVar6 = (pCVar2->orbit).buttonRecenter;
       if ((0 < iVar6) && ((local_198.buttons >> ((ulonglong)(iVar6 - 1U & 0xff) & 0x3f) & 1) != 0))
       {
-        (param_1->orbitCamData).timeUntilReturn = 0.0;
+        (camData->orbitCamData).timeUntilReturn = 0.0;
       }
       pdVar4 = DVARBOOL_bg_vehEnableInverseView;
       if (DVARBOOL_bg_vehEnableInverseView != (dvar_t *)0x0) {
@@ -5971,38 +6009,38 @@ CG_Camera_Orbit_Update_Input
         else {
           bVar5 = true;
         }
-        (param_1->orbitCamData).inverseView = bVar5;
-        cVar9 = '\x04';
-        cVar11 = '\x03';
-        bVar5 = CL_Input_IsGamepadEnabled(param_1->localClientNum);
+        (camData->orbitCamData).inverseView = bVar5;
+        threshold = '\x04';
+        threshold_00 = '\x03';
+        bVar5 = CL_Input_IsGamepadEnabled(camData->localClientNum);
         if (!bVar5) {
-          cVar9 = '\0';
-          cVar11 = '\0';
+          threshold = '\0';
+          threshold_00 = '\0';
         }
-        bVar5 = (param_1->orbitCamData).useRemoteAngles;
+        bVar5 = (camData->orbitCamData).useRemoteAngles;
         if (bVar5 != false) {
           local_198.pitchmove = local_198.remoteControlAngles[0];
         }
-        if ((param_1->orbitCamData).inverseView == false) {
-          sVar10 = local_198.yawmove;
+        if ((camData->orbitCamData).inverseView == false) {
+          value = local_198.yawmove;
           if (bVar5 != false) {
-            sVar10 = local_198.remoteControlAngles[1];
+            value = local_198.remoteControlAngles[1];
           }
         }
         else {
-          sVar10 = '\0';
+          value = '\0';
         }
-        auVar18._0_4_ = CG_Camera_GetInputCharValueWithThreshold(local_198.pitchmove,cVar9);
-        auVar18._4_60_ = extraout_var;
-        auVar20 = ZEXT1664(auVar18._0_16_);
-        auVar21._0_4_ = CG_Camera_GetInputCharValueWithThreshold(sVar10,cVar11);
-        auVar21._4_60_ = extraout_var_00;
-        auVar18 = ZEXT1664(auVar21._0_16_);
-        bVar5 = CL_Input_IsGamepadEnabled(param_1->localClientNum);
+        auVar14._0_4_ = CG_Camera_GetInputCharValueWithThreshold(local_198.pitchmove,threshold);
+        auVar14._4_60_ = extraout_var;
+        auVar16 = ZEXT1664(auVar14._0_16_);
+        auVar17._0_4_ = CG_Camera_GetInputCharValueWithThreshold(value,threshold_00);
+        auVar17._4_60_ = extraout_var_00;
+        auVar14 = ZEXT1664(auVar17._0_16_);
+        bVar5 = CL_Input_IsGamepadEnabled(camData->localClientNum);
         pdVar4 = DVARBOOL_scaledRemoteAnglesKbmEnabled;
-        uVar22 = 0x7fffffff;
-        auVar21 = ZEXT1264(ZEXT812(0));
-        uVar23 = 0x7fffffff;
+        uVar18 = 0x7fffffff;
+        auVar17 = ZEXT1264(ZEXT812(0));
+        uVar19 = 0x7fffffff;
         if (!bVar5) {
           if (DVARBOOL_scaledRemoteAnglesKbmEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6011,23 +6049,23 @@ CG_Camera_Orbit_Update_Input
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_scaledRemoteAnglesKbmEnabled);
-          uVar23 = uVar22;
+          uVar19 = uVar18;
           if ((pdVar4->current).enabled != false) {
-            fVar12 = I_pow(10.0,(float)(auVar20._0_4_ & uVar22));
-            fVar17 = 1.0;
-            auVar16._0_4_ = -(fVar12 - 1.0);
-            auVar16._4_4_ = 0x80000000;
-            auVar16._8_4_ = 0x80000000;
-            auVar16._12_4_ = 0x80000000;
-            auVar3 = vcmpss_avx(auVar21._0_16_,auVar20._0_16_,2);
-            auVar3 = vblendvps_avx(auVar16,ZEXT416((uint)(fVar12 - 1.0)),auVar3);
-            fVar12 = I_pow(10.0,(float)(auVar18._0_4_ & uVar23));
-            auVar15._0_4_ = -(fVar12 - fVar17);
-            auVar15._4_4_ = 0x80000000;
-            auVar15._8_4_ = 0x80000000;
-            auVar15._12_4_ = 0x80000000;
-            auVar16 = vcmpss_avx(auVar21._0_16_,auVar18._0_16_,2);
-            auVar16 = vblendvps_avx(auVar15,ZEXT416((uint)(fVar12 - fVar17)),auVar16);
+            fVar8 = I_pow(10.0,(float)(auVar16._0_4_ & uVar18));
+            fVar13 = 1.0;
+            auVar12._0_4_ = -(fVar8 - 1.0);
+            auVar12._4_4_ = 0x80000000;
+            auVar12._8_4_ = 0x80000000;
+            auVar12._12_4_ = 0x80000000;
+            auVar3 = vcmpss_avx(auVar17._0_16_,auVar16._0_16_,2);
+            auVar3 = vblendvps_avx(auVar12,ZEXT416((uint)(fVar8 - 1.0)),auVar3);
+            fVar8 = I_pow(10.0,(float)(auVar14._0_4_ & uVar19));
+            auVar11._0_4_ = -(fVar8 - fVar13);
+            auVar11._4_4_ = 0x80000000;
+            auVar11._8_4_ = 0x80000000;
+            auVar11._12_4_ = 0x80000000;
+            auVar12 = vcmpss_avx(auVar17._0_16_,auVar14._0_16_,2);
+            auVar12 = vblendvps_avx(auVar11,ZEXT416((uint)(fVar8 - fVar13)),auVar12);
             if ((((pcVar7->predictedPlayerState).vehicleState.flags & 1) == 0) &&
                ((pcVar7->predictedPlayerState).remoteControlEnt == 0x7ff)) {
               bVar5 = false;
@@ -6035,59 +6073,59 @@ CG_Camera_Orbit_Update_Input
             else {
               bVar5 = true;
             }
-            if (((pCVar2->orbit).mouseInputMultiplier < auVar21._0_4_) || (bVar5)) {
-              auVar20 = ZEXT464((uint)auVar3._0_4_);
-              auVar18 = ZEXT464((uint)auVar16._0_4_);
+            if (((pCVar2->orbit).mouseInputMultiplier < auVar17._0_4_) || (bVar5)) {
+              auVar16 = ZEXT464((uint)auVar3._0_4_);
+              auVar14 = ZEXT464((uint)auVar12._0_4_);
             }
             else {
-              auVar20._0_4_ = I_fclamp(auVar3._0_4_,-1.0,fVar17);
-              auVar20._4_60_ = extraout_var_01;
-              auVar20 = ZEXT1664(auVar20._0_16_);
-              auVar14._0_4_ = I_fclamp(auVar16._0_4_,-1.0,fVar17);
-              auVar14._4_60_ = extraout_var_02;
-              auVar18 = ZEXT1664(auVar14._0_16_);
+              auVar16._0_4_ = I_fclamp(auVar3._0_4_,-1.0,fVar13);
+              auVar16._4_60_ = extraout_var_01;
+              auVar16 = ZEXT1664(auVar16._0_16_);
+              auVar10._0_4_ = I_fclamp(auVar12._0_4_,-1.0,fVar13);
+              auVar10._4_60_ = extraout_var_02;
+              auVar14 = ZEXT1664(auVar10._0_16_);
             }
           }
         }
-        fVar17 = auVar18._0_4_;
-        fVar12 = (float)((uint)fVar17 & uVar23);
-        (param_1->orbitCamData).inputUpdated = false;
-        if ((float)((uint)auVar20._0_4_ & uVar23) <= auVar21._0_4_) {
-          fVar19 = 0.0;
+        fVar13 = auVar14._0_4_;
+        fVar8 = (float)((uint)fVar13 & uVar19);
+        (camData->orbitCamData).inputUpdated = false;
+        if ((float)((uint)auVar16._0_4_ & uVar19) <= auVar17._0_4_) {
+          fVar15 = 0.0;
         }
         else {
-          fVar13 = I_fclamp((param_1->orbitCamData).sphericalCoords.v[2] -
-                            auVar20._0_4_ * param_4 * (pCVar2->orbit).turningSpeedPolar,
-                            (pCVar2->orbit).polarMin,(pCVar2->orbit).polarMax);
-          fVar17 = auVar18._0_4_;
-          fVar19 = auVar20._0_4_;
-          (param_1->orbitCamData).sphericalCoords.v[2] = fVar13;
-          param_3->v[2] = fVar13;
-          pbVar1 = &(param_1->orbitCamData).inputUpdated;
+          fVar9 = I_fclamp((camData->orbitCamData).sphericalCoords.v[2] -
+                           auVar16._0_4_ * frameTime * (pCVar2->orbit).turningSpeedPolar,
+                           (pCVar2->orbit).polarMin,(pCVar2->orbit).polarMax);
+          fVar13 = auVar14._0_4_;
+          fVar15 = auVar16._0_4_;
+          (camData->orbitCamData).sphericalCoords.v[2] = fVar9;
+          returnSpherical->v[2] = fVar9;
+          pbVar1 = &(camData->orbitCamData).inputUpdated;
           *pbVar1 = (bool)(*pbVar1 | (pCVar2->orbit).returnPolar);
         }
-        (param_1->orbitCamData).inputPolarValue = fVar19;
-        if (fVar12 <= auVar21._0_4_) {
-          fVar17 = 0.0;
+        (camData->orbitCamData).inputPolarValue = fVar15;
+        if (fVar8 <= auVar17._0_4_) {
+          fVar13 = 0.0;
         }
         else {
           iVar6 = 1;
-          if ((param_1->orbitCamData).yawInverted != false) {
+          if ((camData->orbitCamData).yawInverted != false) {
             iVar6 = -1;
           }
-          fVar12 = fVar17 * param_4 * (pCVar2->orbit).turningSpeedAzimuth * (float)iVar6 +
-                   (param_1->orbitCamData).sphericalCoords.v[1];
-          (param_1->orbitCamData).sphericalCoords.v[1] = fVar12;
-          param_3->v[1] = fVar12;
-          pbVar1 = &(param_1->orbitCamData).inputUpdated;
+          fVar8 = fVar13 * frameTime * (pCVar2->orbit).turningSpeedAzimuth * (float)iVar6 +
+                  (camData->orbitCamData).sphericalCoords.v[1];
+          (camData->orbitCamData).sphericalCoords.v[1] = fVar8;
+          returnSpherical->v[1] = fVar8;
+          pbVar1 = &(camData->orbitCamData).inputUpdated;
           *pbVar1 = (bool)(*pbVar1 | (pCVar2->orbit).returnAzimuth);
         }
-        (param_1->orbitCamData).inputAzimuthValue = fVar17;
-        fVar12 = CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlMove[0],'\0');
-        (param_1->orbitCamData).inputGas = fVar12;
-        fVar12 = CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlMove[1],'\0');
-        (param_1->orbitCamData).inputSteer = fVar12;
-        return (param_1->orbitCamData).inputUpdated;
+        (camData->orbitCamData).inputAzimuthValue = fVar13;
+        fVar8 = CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlMove[0],'\0');
+        (camData->orbitCamData).inputGas = fVar8;
+        fVar8 = CG_Camera_GetInputCharValueWithThreshold(local_198.remoteControlMove[1],'\0');
+        (camData->orbitCamData).inputSteer = fVar8;
+        return (camData->orbitCamData).inputUpdated;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6107,11 +6145,11 @@ CG_Camera_Orbit_Update_Input
 
 bool __cdecl
 CG_Camera_Orbit_Trace
-          (Physics_WorldId param_1,float param_2,int param_3,vec3_t *param_4,vec3_t *param_5,
-          int param_6,float param_7,vec3_t *param_8)
+          (Physics_WorldId worldId,float collRadius,int ignoreEntityNum,vec3_t *start,vec3_t *end,
+          int contentMask,float startSolidOffset,vec3_t *result)
 
 {
-  int *piVar1;
+  int *skipEntities;
   undefined1 auStackY_108 [32];
   int local_a8 [2];
   vec3_t local_a0;
@@ -6122,29 +6160,29 @@ CG_Camera_Orbit_Trace
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  piVar1 = local_a8;
-  if (param_3 != 0x7ff) {
-    piVar1 = (int *)0x0;
+  skipEntities = local_a8;
+  if (ignoreEntityNum != 0x7ff) {
+    skipEntities = (int *)0x0;
   }
   local_a0.v[0] = 0.0;
   local_a0.v[1] = 0.0;
   local_a0.v[2] = 0.0;
-  local_a8[0] = param_3;
-  local_94 = param_2;
-  local_90 = param_2;
-  local_8c = param_2;
+  local_a8[0] = ignoreEntityNum;
+  local_94 = collRadius;
+  local_90 = collRadius;
+  local_8c = collRadius;
   PhysicsQuery_LegacyTraceSkipEntities
-            (param_1,&local_88,param_4,param_5,(Bounds *)&local_a0._s_1,piVar1,
-             (uint)(piVar1 != (int *)0x0),1,param_6,0,(uchar *)0x0,All);
+            (worldId,&local_88,start,end,(Bounds *)&local_a0._s_1,skipEntities,
+             (uint)(skipEntities != (int *)0x0),1,contentMask,0,(uchar *)0x0,All);
   if (local_88.fraction < 1.0) {
-    param_8->v[0] = (param_5->v[0] - param_4->v[0]) * local_88.fraction + param_4->v[0];
-    param_8->v[1] = (param_5->v[1] - param_4->v[1]) * local_88.fraction + param_4->v[1];
-    param_8->v[2] = (param_5->v[2] - param_4->v[2]) * local_88.fraction + param_4->v[2];
+    result->v[0] = (end->v[0] - start->v[0]) * local_88.fraction + start->v[0];
+    result->v[1] = (end->v[1] - start->v[1]) * local_88.fraction + start->v[1];
+    result->v[2] = (end->v[2] - start->v[2]) * local_88.fraction + start->v[2];
   }
   else {
-    param_8->v[0] = param_5->v[0];
-    param_8->v[1] = param_5->v[1];
-    param_8->v[2] = param_5->v[2];
+    result->v[0] = end->v[0];
+    result->v[1] = end->v[1];
+    result->v[2] = end->v[2];
   }
   return local_88.fraction < 1.0;
 }
@@ -6182,20 +6220,21 @@ CG_Camera_Orbit_Trace
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_Camera_Orbit_Update(ClientCameraData *param_1,RefdefView *param_2,float param_3,uint param_4)
+CG_Camera_Orbit_Update
+          (ClientCameraData *camData,RefdefView *inOutRefDef,float frameTime,uint camIndex)
 
 {
   CameraDef *pCVar1;
   float fVar2;
   undefined1 auVar3 [16];
-  bool bVar4;
-  uint uVar5;
-  cg_t *pcVar6;
-  float fVar7;
+  bool firstTime;
+  uint uVar4;
+  cg_t *pcVar5;
+  float fVar6;
   undefined1 in_register_00001284 [60];
-  float fVar8;
-  uint uVar9;
-  undefined1 auVar10 [64];
+  float fVar7;
+  uint uVar8;
+  undefined1 auVar9 [64];
   undefined1 auStackY_e8 [32];
   float local_a8 [4];
   vec3_t local_98;
@@ -6203,60 +6242,61 @@ CG_Camera_Orbit_Update(ClientCameraData *param_1,RefdefView *param_2,float param
   vec3_t local_78;
   ulonglong local_68;
   
-  auVar10._4_60_ = in_register_00001284;
-  auVar10._0_4_ = param_3;
+  auVar9._4_60_ = in_register_00001284;
+  auVar9._0_4_ = frameTime;
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pCVar1 = param_1->camDef;
-  auVar10 = ZEXT1664(auVar10._0_16_);
-  pcVar6 = CG_GetLocalClientGlobals(param_1->localClientNum);
-  CG_Camera_Orbit_GetOriginAndAngle(param_1,&local_78,&local_88);
-  bVar4 = CG_Camera_InitializeValues(param_1);
-  uVar9 = 0x7fffffff;
-  fVar8 = 180.0;
-  if (bVar4) {
-    param_1->traceIgnoreEntity = (pcVar6->predictedPlayerState).clientNum;
-    (param_1->orbitCamData).camPerspectiveMode = 0;
-    uVar5 = BG_Camera_GetSkydiveOrbitDefIndex();
-    if (uVar5 == param_4) {
-      AxisToAngles(&param_2->axis,&local_98);
-      fVar7 = AngleNormalize360(local_98.v[1] - fVar8);
-      (param_1->orbitCamData).sphericalCoords.v[1] = fVar7;
-      fVar7 = 90.0 - local_98.v[0];
+  pCVar1 = camData->camDef;
+  auVar9 = ZEXT1664(auVar9._0_16_);
+  pcVar5 = CG_GetLocalClientGlobals(camData->localClientNum);
+  CG_Camera_Orbit_GetOriginAndAngle(camData,&local_78,&local_88);
+  firstTime = CG_Camera_InitializeValues(camData);
+  uVar8 = 0x7fffffff;
+  fVar7 = 180.0;
+  if (firstTime) {
+    camData->traceIgnoreEntity = (pcVar5->predictedPlayerState).clientNum;
+    (camData->orbitCamData).camPerspectiveMode = 0;
+    uVar4 = BG_Camera_GetSkydiveOrbitDefIndex();
+    if (uVar4 == camIndex) {
+      AxisToAngles(&inOutRefDef->axis,&local_98);
+      fVar6 = AngleNormalize360(local_98.v[1] - fVar7);
+      (camData->orbitCamData).sphericalCoords.v[1] = fVar6;
+      fVar6 = 90.0 - local_98.v[0];
     }
     else {
-      fVar7 = AngleNormalize360((local_88.v[1] + (pCVar1->orbit).initialAzimuth) - fVar8);
-      (param_1->orbitCamData).sphericalCoords.v[1] = fVar7;
-      fVar7 = (pCVar1->orbit).initialPolar;
+      fVar6 = AngleNormalize360((local_88.v[1] + (pCVar1->orbit).initialAzimuth) - fVar7);
+      (camData->orbitCamData).sphericalCoords.v[1] = fVar6;
+      fVar6 = (pCVar1->orbit).initialPolar;
     }
-    fVar7 = AngleNormalize360(fVar7);
-    (param_1->orbitCamData).sphericalCoords.v[2] = fVar7;
-    (param_1->orbitCamData).cameraReturn =
-         0.001 < (float)((uint)(float)(pCVar1->orbit).initialReturn & uVar9);
+    fVar6 = AngleNormalize360(fVar6);
+    (camData->orbitCamData).sphericalCoords.v[2] = fVar6;
+    (camData->orbitCamData).cameraReturn =
+         0.001 < (float)((uint)(float)(pCVar1->orbit).initialReturn & uVar8);
   }
-  fVar7 = auVar10._0_4_;
-  (param_1->orbitCamData).sphericalCoords.v[0] = (pCVar1->orbit).range;
-  if (((param_1->orbitCamData).cameraReturn == false) ||
-     ((param_1->orbitCamData).inputUpdated != false)) {
-    local_a8._0_8_ = *(undefined8 *)&(param_1->orbitCamData).sphericalCoords;
-    local_a8[2] = (param_1->orbitCamData).sphericalCoords.v[2];
+  fVar6 = auVar9._0_4_;
+  (camData->orbitCamData).sphericalCoords.v[0] = (pCVar1->orbit).range;
+  if (((camData->orbitCamData).cameraReturn == false) ||
+     ((camData->orbitCamData).inputUpdated != false)) {
+    local_a8._0_8_ = *(undefined8 *)&(camData->orbitCamData).sphericalCoords;
+    local_a8[2] = (camData->orbitCamData).sphericalCoords.v[2];
   }
   else {
-    fVar7 = AngleNormalize360(local_88.v[1]);
-    fVar7 = fVar7 + (pCVar1->orbit).initialAzimuth;
-    fVar2 = fVar7 + fVar8;
-    fVar7 = fVar7 - fVar8;
-    auVar3 = vcmpss_avx(ZEXT416((uint)(fVar7 - (param_1->orbitCamData).sphericalCoords.v[1]) & uVar9
-                               ),ZEXT416((uint)(fVar2 - (param_1->orbitCamData).sphericalCoords.v[1]
-                                               ) & uVar9),1);
-    auVar3 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar7),auVar3);
+    fVar6 = AngleNormalize360(local_88.v[1]);
+    fVar6 = fVar6 + (pCVar1->orbit).initialAzimuth;
+    fVar2 = fVar6 + fVar7;
+    fVar6 = fVar6 - fVar7;
+    auVar3 = vcmpss_avx(ZEXT416((uint)(fVar6 - (camData->orbitCamData).sphericalCoords.v[1]) & uVar8
+                               ),ZEXT416((uint)(fVar2 - (camData->orbitCamData).sphericalCoords.v[1]
+                                               ) & uVar8),1);
+    auVar3 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar6),auVar3);
     local_a8[1] = auVar3._0_4_;
     local_a8[2] = AngleNormalize360((pCVar1->orbit).initialPolar);
-    fVar7 = auVar10._0_4_;
+    fVar6 = auVar9._0_4_;
     local_a8[0] = (pCVar1->orbit).range;
   }
   CG_Camera_Orbit_Step
-            (param_1,fVar7,&local_78,&vec3_origin,(vec3_t *)local_a8,bVar4,param_2,param_4);
-  AxisToAngles(&param_2->axis,&pcVar6->refdefViewAngles);
+            (camData,fVar6,&local_78,&vec3_origin,(vec3_t *)local_a8,firstTime,inOutRefDef,camIndex)
+  ;
+  AxisToAngles(&inOutRefDef->axis,&pcVar5->refdefViewAngles);
   return;
 }
 
@@ -6294,78 +6334,79 @@ CG_Camera_Orbit_Update(ClientCameraData *param_1,RefdefView *param_2,float param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_Camera_Orbit_GetOriginAndAngle(ClientCameraData *param_1,vec3_t *param_2,vec3_t *param_3)
+CG_Camera_Orbit_GetOriginAndAngle(ClientCameraData *camData,vec3_t *outOrg,vec3_t *outAngles)
 
 {
-  CameraType CVar1;
-  bool bVar2;
-  int iVar3;
-  CameraDef *pCVar4;
-  cg_t *pcVar5;
-  centity_t *pcVar6;
-  DObj *pDVar7;
-  CgHandler *pCVar8;
-  BgWeaponMap *pBVar9;
+  CameraType ct;
+  bool bVar1;
+  int iVar2;
+  CameraDef *pCVar3;
+  cg_t *pcVar4;
+  centity_t *pose;
+  DObj *obj;
+  CgHandler *handler;
+  BgWeaponMap *weaponMap;
   undefined1 auStackY_88 [32];
   tmat33_t<vec3_t> local_58;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  CVar1 = param_1->camType;
-  if (((CVar1 != CAMERA_INVALID) && ((int)CVar1 < 0x100)) && (CVar1 + ~CAMERA_INVALID < 0xfa)) {
-    bVar2 = CameraType_Is_Def(CVar1);
-    if (!bVar2) {
+  ct = camData->camType;
+  if (((ct != CAMERA_INVALID) && ((int)ct < 0x100)) && (ct + ~CAMERA_INVALID < 0xfa)) {
+    bVar1 = CameraType_Is_Def(ct);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x2b0,
                          ASSERT_TYPE_ASSERT,"(CameraType_Is_Def( camType ))","%s");
     }
-    pCVar4 = BG_Camera_GetDef(CVar1);
-    if (pCVar4 == (CameraDef *)0x0) {
+    pCVar3 = BG_Camera_GetDef(ct);
+    if (pCVar3 == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x2b2,
                          ASSERT_TYPE_ASSERT,"(camDef)","%s");
     }
-    if (pCVar4->profile == CAMERAPROFILE_ORBIT) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1->localClientNum);
-      if (((pcVar5->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0) {
-        pCVar8 = CgHandler::getHandler(param_1->localClientNum);
-        pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1->localClientNum);
-        BG_GetPlayerEyePosition(pBVar9,&pcVar5->predictedPlayerState,param_2,(BgHandler *)pCVar8);
-        param_3->v[0] = (pcVar5->predictedPlayerState).viewangles.v[0];
-        param_3->v[1] = (pcVar5->predictedPlayerState).viewangles.v[1];
-        param_3->v[2] = (pcVar5->predictedPlayerState).viewangles.v[2];
+    if (pCVar3->profile == CAMERAPROFILE_ORBIT) {
+      pcVar4 = CG_GetLocalClientGlobals(camData->localClientNum);
+      if (((pcVar4->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0) {
+        handler = CgHandler::getHandler(camData->localClientNum);
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(camData->localClientNum);
+        BG_GetPlayerEyePosition(weaponMap,&pcVar4->predictedPlayerState,outOrg,(BgHandler *)handler)
+        ;
+        outAngles->v[0] = (pcVar4->predictedPlayerState).viewangles.v[0];
+        outAngles->v[1] = (pcVar4->predictedPlayerState).viewangles.v[1];
+        outAngles->v[2] = (pcVar4->predictedPlayerState).viewangles.v[2];
         return;
       }
-      if ((pcVar5->predictedPlayerState).linkEnt == 0x7ff) {
+      if ((pcVar4->predictedPlayerState).linkEnt == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xc9b,
                            ASSERT_TYPE_ASSERT,"( ps->linkEnt != ENTITYNUM_NONE )",
                            "Player linked to weapon view but no link entity");
       }
-      pcVar6 = CG_GetEntity(param_1->localClientNum,(int)(pcVar5->predictedPlayerState).linkEnt);
-      if (pcVar6 == (centity_t *)0x0) {
+      pose = CG_GetEntity(camData->localClientNum,(int)(pcVar4->predictedPlayerState).linkEnt);
+      if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xc9d,
                            ASSERT_TYPE_ASSERT,"(cent)","%s");
       }
-      CG_GetPoseOrigin(&pcVar6->pose,param_2);
-      CG_GetPoseAngles(&pcVar6->pose,param_3);
-      pDVar7 = Com_GetClientDObj((int)(pcVar6->nextState).number,param_1->localClientNum);
-      if (pDVar7 == (DObj *)0x0) {
+      CG_GetPoseOrigin(&pose->pose,outOrg);
+      CG_GetPoseAngles(&pose->pose,outAngles);
+      obj = Com_GetClientDObj((int)(pose->nextState).number,camData->localClientNum);
+      if (obj == (DObj *)0x0) {
         return;
       }
-      iVar3 = CG_DObjGetWorldTagMatrix(&pcVar6->pose,pDVar7,scr_const.tag_player,&local_58,param_2);
-      if (iVar3 == 0) {
+      iVar2 = CG_DObjGetWorldTagMatrix(&pose->pose,obj,scr_const.tag_player,&local_58,outOrg);
+      if (iVar2 == 0) {
         return;
       }
-      AxisToAngles(&local_58,param_3);
+      AxisToAngles(&local_58,outAngles);
       return;
     }
   }
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
+  *(undefined8 *)outOrg = 0;
+  outOrg->v[2] = 0.0;
+  *(undefined8 *)outAngles = 0;
+  outAngles->v[2] = 0.0;
   return;
 }
 
@@ -6377,28 +6418,29 @@ CG_Camera_Orbit_GetOriginAndAngle(ClientCameraData *param_1,vec3_t *param_2,vec3
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-CG_Camera_Active_Update_Def(LocalClientNum_t param_1,uint param_2,RefdefView *param_3,float param_4)
+CG_Camera_Active_Update_Def
+          (LocalClientNum_t localClientNum,uint camDefNdx,RefdefView *inOutRefDef,float frameTime)
 
 {
   bool bVar1;
   CameraDef *pCVar2;
-  ClientCameraData *pCVar3;
+  ClientCameraData *camData;
   
-  bVar1 = CameraType_Is_Def(param_2);
+  bVar1 = CameraType_Is_Def(camDefNdx);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xcbf,
                        ASSERT_TYPE_ASSERT,"(CameraType_Is_Def( camDefNdx ))","%s");
   }
-  pCVar2 = BG_Camera_GetDef(param_2);
+  pCVar2 = BG_Camera_GetDef(camDefNdx);
   if (pCVar2 != (CameraDef *)0x0) {
     if ((pCVar2->profile == CAMERAPROFILE_ORBIT) &&
-       (bVar1 = CG_Camera_IsSkydiveSpectatorOrKillcam(param_1), !bVar1)) {
-      pCVar3 = CG_Camera_GetData(param_1,param_2);
-      pCVar3->camDef = pCVar2;
-      (pCVar3->orbitCamData).lerpSpeed = (pCVar2->orbit).lerpSpeed;
-      CG_Camera_Orbit_Update(pCVar3,param_3,param_4,param_2);
-      CG_Camera_PostUpdate(param_1,param_3,pCVar2->keepShakeCam,pCVar2->serverFeedback);
+       (bVar1 = CG_Camera_IsSkydiveSpectatorOrKillcam(localClientNum), !bVar1)) {
+      camData = CG_Camera_GetData(localClientNum,camDefNdx);
+      camData->camDef = pCVar2;
+      (camData->orbitCamData).lerpSpeed = (pCVar2->orbit).lerpSpeed;
+      CG_Camera_Orbit_Update(camData,inOutRefDef,frameTime,camDefNdx);
+      CG_Camera_PostUpdate(localClientNum,inOutRefDef,pCVar2->keepShakeCam,pCVar2->serverFeedback);
       return true;
     }
     return false;
@@ -6436,91 +6478,94 @@ CG_Camera_Active_Update_Def(LocalClientNum_t param_1,uint param_2,RefdefView *pa
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_Active_Update(LocalClientNum_t param_1,RefdefView *param_2,bool *param_3)
+void __cdecl
+CG_Camera_Active_Update
+          (LocalClientNum_t localClientNum,RefdefView *inOutRefDef,bool *outOverrideLegacyCamera)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  CameraType CVar3;
-  uint uVar4;
-  CameraType CVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
+  CameraType camDefNdx;
+  uint uVar3;
+  CameraType nextCameraNdx;
+  float fVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
   
-  CVar3 = CG_Camera_Active_Get(param_1);
-  *param_3 = false;
-  fVar6 = cls.frametime_base;
+  camDefNdx = CG_Camera_Active_Get(localClientNum);
+  *outOverrideLegacyCamera = false;
+  fVar4 = cls.frametime_base;
   if (cls.frametime_base <= 0.0) {
     return;
   }
-  s_cameraTransition[(int)param_1].lastWas3PWithFocus = false;
-  fVar6 = I_fclamp(fVar6,0.004166667,0.041666668);
-  fVar6 = (s_frameTimeEMA[(int)param_1] - s_frameTimeEMA[(int)param_1] * 0.016666668) +
-          fVar6 * 0.016666668;
-  auVar8 = ZEXT464((uint)fVar6);
-  s_frameTimeEMA[(int)param_1] = fVar6;
-  fVar6 = Com_GetTimeScale();
-  auVar1 = vminss_avx(auVar8._0_16_,ZEXT416(0x3d2aaaab));
-  fVar6 = fVar6 * auVar1._0_4_;
-  fVar7 = Com_GetTimeScale();
-  fVar7 = fVar7 * cls.frametime_base;
-  if (CVar3 - CAMERA_MAX_DEF_INDEX < 5) {
-    bVar2 = CG_Camera_SkydiveCam_Update(param_1,param_2);
-    *param_3 = bVar2;
-    s_cameraTransition[(int)param_1].lastActiveCamera = 0xfb;
+  s_cameraTransition[(int)localClientNum].lastWas3PWithFocus = false;
+  fVar4 = I_fclamp(fVar4,0.004166667,0.041666668);
+  fVar4 = (s_frameTimeEMA[(int)localClientNum] - s_frameTimeEMA[(int)localClientNum] * 0.016666668)
+          + fVar4 * 0.016666668;
+  auVar6 = ZEXT464((uint)fVar4);
+  s_frameTimeEMA[(int)localClientNum] = fVar4;
+  fVar4 = Com_GetTimeScale();
+  auVar1 = vminss_avx(auVar6._0_16_,ZEXT416(0x3d2aaaab));
+  fVar4 = fVar4 * auVar1._0_4_;
+  fVar5 = Com_GetTimeScale();
+  fVar5 = fVar5 * cls.frametime_base;
+  if (camDefNdx - CAMERA_MAX_DEF_INDEX < 5) {
+    bVar2 = CG_Camera_SkydiveCam_Update(localClientNum,inOutRefDef);
+    *outOverrideLegacyCamera = bVar2;
+    s_cameraTransition[(int)localClientNum].lastActiveCamera = 0xfb;
     return;
   }
-  uVar4 = s_cameraTransition[(int)param_1].lastActiveCamera - 0xfc;
-  if ((CVar3 != CAMERA_INVALID) && ((int)CVar3 < 0x100)) {
-    if (3 < uVar4) goto LAB_1403cbc9a;
-    if (s_cameraTransition[(int)param_1].active != false) {
-      s_cameraTransition[(int)param_1].active = false;
+  uVar3 = s_cameraTransition[(int)localClientNum].lastActiveCamera - 0xfc;
+  if ((camDefNdx != CAMERA_INVALID) && ((int)camDefNdx < 0x100)) {
+    if (3 < uVar3) goto LAB_1403cbc9a;
+    if (s_cameraTransition[(int)localClientNum].active != false) {
+      s_cameraTransition[(int)localClientNum].active = false;
       goto LAB_1403cbc9a;
     }
   }
-  if (uVar4 < 4) {
+  if (uVar3 < 4) {
     return;
   }
 LAB_1403cbc9a:
-  CG_Camera_ResetToView(param_1,CAMERA_MAX_DEF_INDEX,param_2,true);
-  CVar5 = CG_Camera_Active_Get(param_1);
+  CG_Camera_ResetToView(localClientNum,CAMERA_MAX_DEF_INDEX,inOutRefDef,true);
+  nextCameraNdx = CG_Camera_Active_Get(localClientNum);
   bVar2 = CG_Camera_Transition_Detect
-                    (param_1,(VehicleDef *)0x0,CVar5,
-                     s_cameraTransition[(int)param_1].lastActiveCamera,param_2);
+                    (localClientNum,(VehicleDef *)0x0,nextCameraNdx,
+                     s_cameraTransition[(int)localClientNum].lastActiveCamera,inOutRefDef);
   if (bVar2) {
-    if (((CVar5 == CAMERA_INVALID) || (0xff < (int)CVar5)) || (0xf9 < CVar5 + ~CAMERA_INVALID)) {
-      if (s_cameraTransition[(int)param_1].transitionType == TT_CAMERA_TO_VIEW) {
-        s_cameraTransition[(int)param_1].targetEyePos.v[0] =
-             s_cameraTransition[(int)param_1].last1stViewEyePos.v[0];
-        s_cameraTransition[(int)param_1].targetEyePos.v[1] =
-             s_cameraTransition[(int)param_1].last1stViewEyePos.v[1];
-        s_cameraTransition[(int)param_1].targetEyePos.v[2] =
-             s_cameraTransition[(int)param_1].last1stViewEyePos.v[2];
-        MatrixCopy33(&s_cameraTransition[(int)param_1].last1stViewAxis,
-                     &s_cameraTransition[(int)param_1].targetAxis);
-        CG_Camera_RemoveRoll(&s_cameraTransition[(int)param_1].targetAxis);
-        s_cameraTransition[(int)param_1].transitionOutLocalSpace = true;
+    if (((nextCameraNdx == CAMERA_INVALID) || (0xff < (int)nextCameraNdx)) ||
+       (0xf9 < nextCameraNdx + ~CAMERA_INVALID)) {
+      if (s_cameraTransition[(int)localClientNum].transitionType == TT_CAMERA_TO_VIEW) {
+        s_cameraTransition[(int)localClientNum].targetEyePos.v[0] =
+             s_cameraTransition[(int)localClientNum].last1stViewEyePos.v[0];
+        s_cameraTransition[(int)localClientNum].targetEyePos.v[1] =
+             s_cameraTransition[(int)localClientNum].last1stViewEyePos.v[1];
+        s_cameraTransition[(int)localClientNum].targetEyePos.v[2] =
+             s_cameraTransition[(int)localClientNum].last1stViewEyePos.v[2];
+        MatrixCopy33(&s_cameraTransition[(int)localClientNum].last1stViewAxis,
+                     &s_cameraTransition[(int)localClientNum].targetAxis);
+        CG_Camera_RemoveRoll(&s_cameraTransition[(int)localClientNum].targetAxis);
+        s_cameraTransition[(int)localClientNum].transitionOutLocalSpace = true;
       }
     }
     else {
-      CG_Camera_UpdateTransitionToCameraTarget(param_1,fVar7,param_2);
+      CG_Camera_UpdateTransitionToCameraTarget(localClientNum,fVar5,inOutRefDef);
     }
-    bVar2 = CG_Camera_Transition_Update(param_1,fVar7,param_2);
-    *param_3 = bVar2;
+    bVar2 = CG_Camera_Transition_Update(localClientNum,fVar5,inOutRefDef);
+    *outOverrideLegacyCamera = bVar2;
   }
-  if (*param_3 == false) {
-    bVar2 = CG_Camera_Transition_Update(param_1,fVar7,param_2);
-    *param_3 = bVar2;
-    if (((!bVar2) && (CVar3 != CAMERA_INVALID)) &&
-       (((int)CVar3 < 0x100 &&
-        ((CVar3 + ~CAMERA_INVALID < 0xfa && (s_cameraTransition[(int)param_1].active == false))))))
-    {
-      bVar2 = CG_Camera_Active_Update_Def(param_1,CVar3,param_2,fVar6);
-      *param_3 = bVar2;
+  if (*outOverrideLegacyCamera == false) {
+    bVar2 = CG_Camera_Transition_Update(localClientNum,fVar5,inOutRefDef);
+    *outOverrideLegacyCamera = bVar2;
+    if (((!bVar2) && (camDefNdx != CAMERA_INVALID)) &&
+       (((int)camDefNdx < 0x100 &&
+        ((camDefNdx + ~CAMERA_INVALID < 0xfa &&
+         (s_cameraTransition[(int)localClientNum].active == false)))))) {
+      bVar2 = CG_Camera_Active_Update_Def(localClientNum,camDefNdx,inOutRefDef,fVar4);
+      *outOverrideLegacyCamera = bVar2;
     }
   }
-  s_cameraTransition[(int)param_1].lastActiveCamera = CVar3;
+  s_cameraTransition[(int)localClientNum].lastActiveCamera = camDefNdx;
   return;
 }
 
@@ -6558,21 +6603,22 @@ LAB_1403cbc9a:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-CG_Camera_UpdateTransitionToCameraTarget(LocalClientNum_t param_1,float param_2,RefdefView *param_3)
+CG_Camera_UpdateTransitionToCameraTarget
+          (LocalClientNum_t localClientNum,float frameTime,RefdefView *inRefDef)
 
 {
   short sVar1;
   bool bVar2;
-  CameraType CVar3;
-  uint uVar4;
-  ClientCameraData *pCVar5;
-  cg_t *pcVar6;
-  centity_t *pcVar7;
-  CgHandler *pCVar8;
-  BgWeaponMap *pBVar9;
-  uint uVar10;
-  tmat33_t<vec3_t> *ptVar11;
-  float fVar12;
+  CameraType camType;
+  uint uVar3;
+  ClientCameraData *pCVar4;
+  cg_t *pcVar5;
+  centity_t *pose;
+  CgHandler *handler;
+  BgWeaponMap *weaponMap;
+  uint uVar6;
+  tmat33_t<vec3_t> *dst;
+  float fVar7;
   undefined1 auStackY_178 [32];
   vec3_t local_148;
   vec3_t local_138;
@@ -6583,82 +6629,86 @@ CG_Camera_UpdateTransitionToCameraTarget(LocalClientNum_t param_1,float param_2,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  CVar3 = CG_Camera_Active_Get(param_1);
-  if (CVar3 != CAMERA_INVALID) {
-    bVar2 = CameraType_Is_Def(CVar3);
+  camType = CG_Camera_Active_Get(localClientNum);
+  if (camType != CAMERA_INVALID) {
+    bVar2 = CameraType_Is_Def(camType);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xd2b,
                          ASSERT_TYPE_ASSERT,"(CameraType_Is_Def( activeCam ))","%s");
     }
-    RefdefView_GetOrg(param_3,&local_148);
+    RefdefView_GetOrg(inRefDef,&local_148);
     local_118.refdefViewOrg_aab = local_118.refdefViewOrg_aab + local_118.refdefViewOrg_set_aab;
-    uVar4 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 8U;
-    local_118.org.org.v[0] = (float)((uVar4 + 2) * uVar4 ^ (uint)local_148.v[0]);
-    uVar4 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0xcU;
-    uVar10 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0x10U;
-    local_118.org.org.v[1] = (float)((uVar4 + 2) * uVar4 ^ (uint)local_148.v[1]);
-    local_118.org.org.v[2] = (float)((uVar10 + 2) * uVar10 ^ (uint)local_148.v[2]);
-    MatrixCopy33(&param_3->axis,&local_118.axis);
-    pCVar5 = CG_Camera_GetData(param_1,CVar3);
-    pCVar5->initialized = false;
-    CG_Camera_Active_Update_Def(param_1,CVar3,&local_118,param_2);
-    pCVar5->initialized = false;
-    uVar4 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 8U;
-    ptVar11 = &s_cameraTransition[(int)param_1].targetAxis;
-    s_cameraTransition[(int)param_1].targetEyePos.v[0] =
-         (float)((uVar4 + 2) * uVar4 ^ (uint)local_118.org.org.v[0]);
-    uVar4 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0xcU;
-    uVar10 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0x10U;
-    s_cameraTransition[(int)param_1].targetEyePos.v[1] =
-         (float)((uVar4 + 2) * uVar4 ^ (uint)local_118.org.org.v[1]);
-    s_cameraTransition[(int)param_1].targetEyePos.v[2] =
-         (float)((uVar10 + 2) * uVar10 ^ (uint)local_118.org.org.v[2]);
-    MatrixCopy33(&local_118.axis,ptVar11);
-    AxisToAngles(ptVar11,&local_148);
-    fVar12 = 0.0;
+    uVar3 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 8U;
+    local_118.org.org.v[0] = (float)((uVar3 + 2) * uVar3 ^ (uint)local_148.v[0]);
+    uVar3 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0xcU;
+    uVar6 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0x10U;
+    local_118.org.org.v[1] = (float)((uVar3 + 2) * uVar3 ^ (uint)local_148.v[1]);
+    local_118.org.org.v[2] = (float)((uVar6 + 2) * uVar6 ^ (uint)local_148.v[2]);
+    MatrixCopy33(&inRefDef->axis,&local_118.axis);
+    pCVar4 = CG_Camera_GetData(localClientNum,camType);
+    pCVar4->initialized = false;
+    CG_Camera_Active_Update_Def(localClientNum,camType,&local_118,frameTime);
+    pCVar4->initialized = false;
+    uVar3 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 8U;
+    dst = &s_cameraTransition[(int)localClientNum].targetAxis;
+    s_cameraTransition[(int)localClientNum].targetEyePos.v[0] =
+         (float)((uVar3 + 2) * uVar3 ^ (uint)local_118.org.org.v[0]);
+    uVar3 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0xcU;
+    uVar6 = local_118.refdefViewOrg_aab ^ (int)&local_118 + 0x10U;
+    s_cameraTransition[(int)localClientNum].targetEyePos.v[1] =
+         (float)((uVar3 + 2) * uVar3 ^ (uint)local_118.org.org.v[1]);
+    s_cameraTransition[(int)localClientNum].targetEyePos.v[2] =
+         (float)((uVar6 + 2) * uVar6 ^ (uint)local_118.org.org.v[2]);
+    MatrixCopy33(&local_118.axis,dst);
+    AxisToAngles(dst,&local_148);
+    fVar7 = 0.0;
     local_148.v[2] = 0.0;
-    AnglesToAxis(&local_148,ptVar11);
-    bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(param_1);
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    sVar1 = (pcVar6->predictedPlayerState).linkEnt;
-    if (((sVar1 == 0x7ff) || (pcVar7 = CG_GetEntity(param_1,(int)sVar1), pcVar7 == (centity_t *)0x0)
-        ) || ((pcVar7->flags & 1) == 0)) {
+    AnglesToAxis(&local_148,dst);
+    bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(localClientNum);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    sVar1 = (pcVar5->predictedPlayerState).linkEnt;
+    if (((sVar1 == 0x7ff) ||
+        (pose = CG_GetEntity(localClientNum,(int)sVar1), pose == (centity_t *)0x0)) ||
+       ((pose->flags & 1) == 0)) {
       if (!bVar2) {
         return;
       }
-      pcVar6 = CG_GetLocalClientGlobals(param_1);
-      MatrixCopy33(&param_3->axis,ptVar11);
-      CG_Camera_RemoveRoll(ptVar11);
-      AnglesToAxis(&(pcVar6->predictedPlayerState).viewangles,&local_a8);
-      pCVar8 = CgHandler::getHandler(param_1);
-      pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      BG_GetPlayerEyePosition(pBVar9,&pcVar6->predictedPlayerState,&local_138,(BgHandler *)pCVar8);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      MatrixCopy33(&inRefDef->axis,dst);
+      CG_Camera_RemoveRoll(dst);
+      AnglesToAxis(&(pcVar5->predictedPlayerState).viewangles,&local_a8);
+      handler = CgHandler::getHandler(localClientNum);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      BG_GetPlayerEyePosition
+                (weaponMap,&pcVar5->predictedPlayerState,&local_138,(BgHandler *)handler);
       AxisToAngles(&local_a8,&local_128);
-      local_128.v[2] = fVar12;
+      local_128.v[2] = fVar7;
       AnglesToAxis(&local_128,&local_a8);
-      s_cameraTransition[(int)param_1].transitionInLocalSpace = true;
+      s_cameraTransition[(int)localClientNum].transitionInLocalSpace = true;
       AxisTranspose(&local_a8,&local_80);
-      local_148.v[0] = s_cameraTransition[(int)param_1].targetEyePos.v[0] - local_138.v[0];
-      local_148.v[1] = s_cameraTransition[(int)param_1].targetEyePos.v[1] - local_138.v[1];
-      local_148.v[2] = s_cameraTransition[(int)param_1].targetEyePos.v[2] - local_138.v[2];
-      AxisTransformVec3(&local_80,&local_148,&s_cameraTransition[(int)param_1].targetEyePosLocal);
+      local_148.v[0] = s_cameraTransition[(int)localClientNum].targetEyePos.v[0] - local_138.v[0];
+      local_148.v[1] = s_cameraTransition[(int)localClientNum].targetEyePos.v[1] - local_138.v[1];
+      local_148.v[2] = s_cameraTransition[(int)localClientNum].targetEyePos.v[2] - local_138.v[2];
+      AxisTransformVec3(&local_80,&local_148,
+                        &s_cameraTransition[(int)localClientNum].targetEyePosLocal);
     }
     else {
-      CG_GetPoseOrigin(&pcVar7->pose,&local_138);
-      local_148.v[0] = (pcVar7->pose).angles.v[0];
-      local_148.v[1] = (pcVar7->pose).angles.v[1];
-      local_148.v[2] = (pcVar7->pose).angles.v[2];
+      CG_GetPoseOrigin(&pose->pose,&local_138);
+      local_148.v[0] = (pose->pose).angles.v[0];
+      local_148.v[1] = (pose->pose).angles.v[1];
+      local_148.v[2] = (pose->pose).angles.v[2];
       AnglesToAxis(&local_148,&local_a8);
-      s_cameraTransition[(int)param_1].transitionInLocalSpace = true;
+      s_cameraTransition[(int)localClientNum].transitionInLocalSpace = true;
       AxisTranspose(&local_a8,&local_80);
-      local_148.v[0] = s_cameraTransition[(int)param_1].targetEyePos.v[0] - local_138.v[0];
-      local_148.v[1] = s_cameraTransition[(int)param_1].targetEyePos.v[1] - local_138.v[1];
-      local_148.v[2] = s_cameraTransition[(int)param_1].targetEyePos.v[2] - local_138.v[2];
-      AxisTransformVec3(&local_80,&local_148,&s_cameraTransition[(int)param_1].targetEyePosLocal);
-      ptVar11 = &s_cameraTransition[(int)param_1].sourceAxis;
+      local_148.v[0] = s_cameraTransition[(int)localClientNum].targetEyePos.v[0] - local_138.v[0];
+      local_148.v[1] = s_cameraTransition[(int)localClientNum].targetEyePos.v[1] - local_138.v[1];
+      local_148.v[2] = s_cameraTransition[(int)localClientNum].targetEyePos.v[2] - local_138.v[2];
+      AxisTransformVec3(&local_80,&local_148,
+                        &s_cameraTransition[(int)localClientNum].targetEyePosLocal);
+      dst = &s_cameraTransition[(int)localClientNum].sourceAxis;
     }
-    MatrixMultiply(&local_80,ptVar11,&s_cameraTransition[(int)param_1].targetAxisLocal);
+    MatrixMultiply(&local_80,dst,&s_cameraTransition[(int)localClientNum].targetAxisLocal);
   }
   return;
 }
@@ -6723,12 +6773,12 @@ void __thiscall ClientCameraState::ResetAllTransitionInterpolationState(ClientCa
 
 void __thiscall
 ClientCameraState::SetTransitionInterpolation
-          (ClientCameraState *this,CameraType param_1,bool param_2)
+          (ClientCameraState *this,CameraType cameraIndex,bool disabled)
 
 {
   uint *puVar1;
   
-  if (CAMERA_RCPLANE < param_1) {
+  if (CAMERA_RCPLANE < cameraIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xda3,
                        ASSERT_TYPE_ASSERT,
@@ -6743,14 +6793,14 @@ ClientCameraState::SetTransitionInterpolation
   (this->transInterpDisabledBits).array[5] = 0;
   (this->transInterpDisabledBits).array[6] = 0;
   (this->transInterpDisabledBits).array[7] = 0;
-  if (CAMERA_RCPLANE < param_1) {
+  if (CAMERA_RCPLANE < cameraIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  puVar1 = (this->transInterpDisabledBits).array + (param_1 >> 5);
-  *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_1 & 0x1f);
+  puVar1 = (this->transInterpDisabledBits).array + (cameraIndex >> 5);
+  *puVar1 = *puVar1 | 0x80000000U >> ((byte)cameraIndex & 0x1f);
   return;
 }
 
@@ -6760,12 +6810,12 @@ ClientCameraState::SetTransitionInterpolation
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
 bool __thiscall
-ClientCameraState::IsTransitionInterpolationDisabled(ClientCameraState *this,CameraType param_1)
+ClientCameraState::IsTransitionInterpolationDisabled(ClientCameraState *this,CameraType cameraIndex)
 
 {
   bool bVar1;
   
-  if (CAMERA_RCPLANE < param_1) {
+  if (CAMERA_RCPLANE < cameraIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xdab,
                        ASSERT_TYPE_ASSERT,
@@ -6773,7 +6823,7 @@ ClientCameraState::IsTransitionInterpolationDisabled(ClientCameraState *this,Cam
                        "cameraIndex doesn\'t index MAX_CAMERA_TYPES\n\t%i not in [0, %i)");
   }
   bVar1 = bitarray_base<bitarray<256>_>::testBit
-                    ((bitarray_base<bitarray<256>_> *)&this->transInterpDisabledBits,param_1);
+                    ((bitarray_base<bitarray<256>_> *)&this->transInterpDisabledBits,cameraIndex);
   return bVar1;
 }
 
@@ -6806,20 +6856,20 @@ ClientCameraState::IsTransitionInterpolationDisabled(ClientCameraState *this,Cam
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-ClientCameraState::OnFinalizeViewValues(ClientCameraState *this,LocalClientNum_t param_1)
+ClientCameraState::OnFinalizeViewValues(ClientCameraState *this,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xdb2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xdb4,
@@ -6867,18 +6917,18 @@ void __thiscall ClientCameraTransition::Reset(ClientCameraTransition *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 bool __thiscall
-ClientCameraTransition::InitFromDef(ClientCameraTransition *this,CameraTransitionDef *param_1)
+ClientCameraTransition::InitFromDef(ClientCameraTransition *this,CameraTransitionDef *transDef)
 
 {
   float fVar1;
   
-  if ((param_1->active != false) && (fVar1 = param_1->time, 0.001 < fVar1)) {
+  if ((transDef->active != false) && (fVar1 = transDef->time, 0.001 < fVar1)) {
     this->activeTime = 0.0;
     this->time = fVar1;
-    this->timeToStartEyePos = param_1->timewaitEyepos;
-    this->timeToStartAxis = param_1->timewaitAxis;
-    this->axisCurve = param_1->curveAxis;
-    this->eyePosCurve = param_1->curveEyepos;
+    this->timeToStartEyePos = transDef->timewaitEyepos;
+    this->timeToStartAxis = transDef->timewaitAxis;
+    this->axisCurve = transDef->curveAxis;
+    this->eyePosCurve = transDef->curveEyepos;
     this->active = true;
     this->transitionInLocalSpace = false;
     this->transitionOutLocalSpace = false;
@@ -6914,22 +6964,23 @@ ClientCameraTransition::InitFromDef(ClientCameraTransition *this,CameraTransitio
 
 float __thiscall
 ClientCameraTransition::GetTimeForCurve
-          (ClientCameraTransition *this,float param_1,CameraTransitionCurve param_2)
+          (ClientCameraTransition *this,float normalizedTime,CameraTransitionCurve curve)
 
 {
   float fVar1;
   
-  fVar1 = param_1;
-  if (param_2 != CAMTCURVE_LINEAR) {
-    if (param_2 != CAMTCURVE_SMOOTHSTEP) {
-      if (param_2 == CAMTCURVE_SMOOTHERSTEP) {
-        return ((param_1 * 6.0 - 15.0) * param_1 + 10.0) * param_1 * param_1 * param_1;
+  fVar1 = normalizedTime;
+  if (curve != CAMTCURVE_LINEAR) {
+    if (curve != CAMTCURVE_SMOOTHSTEP) {
+      if (curve == CAMTCURVE_SMOOTHERSTEP) {
+        return ((normalizedTime * 6.0 - 15.0) * normalizedTime + 10.0) *
+               normalizedTime * normalizedTime * normalizedTime;
       }
       return 1.0;
     }
     fVar1 = 0.0;
-    if ((0.0 <= param_1) && (fVar1 = 1.0, param_1 < 1.0)) {
-      return (3.0 - param_1 * 2.0) * param_1 * param_1;
+    if ((0.0 <= normalizedTime) && (fVar1 = 1.0, normalizedTime < 1.0)) {
+      return (3.0 - normalizedTime * 2.0) * normalizedTime * normalizedTime;
     }
   }
   return fVar1;
@@ -6971,7 +7022,7 @@ ClientCameraTransition::GetTimeForCurve
 
 bool __thiscall
 ClientCameraTransition::IsHidingWorldmodel
-          (ClientCameraTransition *this,LocalClientNum_t param_1,CameraType param_2)
+          (ClientCameraTransition *this,LocalClientNum_t localClientNum,CameraType camTypeActive)
 
 {
   float fVar1;
@@ -6980,26 +7031,26 @@ ClientCameraTransition::IsHidingWorldmodel
   bool bVar4;
   int iVar5;
   cg_t *pcVar6;
-  cpose_t *pcVar7;
-  DObj *pDVar8;
+  cpose_t *pose;
+  DObj *obj;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if ((param_2 != this->lastActiveCamera) || (this->active != false)) {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
+  if ((camTypeActive != this->lastActiveCamera) || (this->active != false)) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
     iVar5 = (pcVar6->predictedPlayerState).clientNum;
-    bVar4 = CG_Entity_CanUseDObj(param_1,iVar5);
+    bVar4 = CG_Entity_CanUseDObj(localClientNum,iVar5);
     if (bVar4) {
-      pcVar7 = CG_GetPose(param_1,iVar5);
-      pDVar8 = Com_GetClientDObj(iVar5,param_1);
-      if ((((pDVar8 != (DObj *)0x0) && (bVar4 = DObjVerifyNumBones(pDVar8), bVar4)) &&
-          (iVar5 = CG_DObjGetWorldTagPos(pcVar7,pDVar8,scr_const.j_spine4,&local_28), iVar5 != 0))
-         && (fVar1 = local_28.v[0] - (this->lastViewEyePos).v[0],
-            fVar2 = local_28.v[1] - (this->lastViewEyePos).v[1],
-            fVar3 = local_28.v[2] - (this->lastViewEyePos).v[2],
-            fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= s_wmHideDist * s_wmHideDist)) {
+      pose = CG_GetPose(localClientNum,iVar5);
+      obj = Com_GetClientDObj(iVar5,localClientNum);
+      if ((((obj != (DObj *)0x0) && (bVar4 = DObjVerifyNumBones(obj), bVar4)) &&
+          (iVar5 = CG_DObjGetWorldTagPos(pose,obj,scr_const.j_spine4,&local_28), iVar5 != 0)) &&
+         (fVar1 = local_28.v[0] - (this->lastViewEyePos).v[0],
+         fVar2 = local_28.v[1] - (this->lastViewEyePos).v[1],
+         fVar3 = local_28.v[2] - (this->lastViewEyePos).v[2],
+         fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= s_wmHideDist * s_wmHideDist)) {
         return true;
       }
     }
@@ -7015,49 +7066,49 @@ ClientCameraTransition::IsHidingWorldmodel
 
 bool __thiscall
 ClientCameraTransition::ShouldInterpolateTransition
-          (ClientCameraTransition *this,LocalClientNum_t param_1)
+          (ClientCameraTransition *this,LocalClientNum_t localClientNum)
 
 {
-  uint uVar1;
-  bool bVar2;
-  CameraDef *pCVar3;
+  uint pos;
+  bool bVar1;
+  CameraDef *pCVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xe33,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = this->nextCamNdx;
-  if (LOCAL_CLIENT_1 < param_1) {
+  pos = this->nextCamNdx;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x135b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0xff < uVar1) {
+  if (0xff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xdab,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cameraIndex ) < (unsigned)( MAX_CAMERA_TYPES )",
                        "cameraIndex doesn\'t index MAX_CAMERA_TYPES\n\t%i not in [0, %i)");
   }
-  bVar2 = bitarray_base<bitarray<256>_>::testBit
+  bVar1 = bitarray_base<bitarray<256>_>::testBit
                     ((bitarray_base<bitarray<256>_> *)
-                     &s_cameraStates[(int)param_1].transInterpDisabledBits,uVar1);
-  if (bVar2) {
+                     &s_cameraStates[(int)localClientNum].transInterpDisabledBits,pos);
+  if (bVar1) {
     return false;
   }
-  if (((uVar1 != 0) && ((int)uVar1 < 0x100)) && (uVar1 - 1 < 0xfa)) {
-    pCVar3 = BG_Camera_GetDef(uVar1);
-    if (pCVar3 == (CameraDef *)0x0) {
+  if (((pos != 0) && ((int)pos < 0x100)) && (pos - 1 < 0xfa)) {
+    pCVar2 = BG_Camera_GetDef(pos);
+    if (pCVar2 == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1365,
                          ASSERT_TYPE_ASSERT,"(camDef)","%s");
     }
-    return pCVar3->interpolateViewTransition;
+    return pCVar2->interpolateViewTransition;
   }
   return true;
 }
@@ -7095,16 +7146,17 @@ ClientCameraTransition::ShouldInterpolateTransition
 
 void __thiscall
 ClientCameraTransition::InterpolateEyePos
-          (ClientCameraTransition *this,LocalClientNum_t param_1,bool param_2,vec3_t *param_3,
-          float *param_4)
+          (ClientCameraTransition *this,LocalClientNum_t localClientNum,bool findDistanceToPlayer,
+          vec3_t *outEyePos,float *outDistance)
 
 {
   short sVar1;
   bool bVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
-  CgHandler *pCVar5;
-  BgWeaponMap *pBVar6;
+  centity_t *pose;
+  CgHandler *pCVar4;
+  BgWeaponMap *pBVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
@@ -7114,7 +7166,6 @@ ClientCameraTransition::InterpolateEyePos
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_198 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -7131,93 +7182,94 @@ ClientCameraTransition::InterpolateEyePos
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xe3b,
                        ASSERT_TYPE_ASSERT,"(active)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (outDistance == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xe3c,
                        ASSERT_TYPE_ASSERT,"(outDistance)","%s");
   }
-  fVar12 = 0.0;
+  fVar11 = 0.0;
   if (this->transitionInLocalSpace != false) {
-    bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(param_1);
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(localClientNum);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     sVar1 = (pcVar3->predictedPlayerState).linkEnt;
-    if (((sVar1 != 0x7ff) && (pcVar4 = CG_GetEntity(param_1,(int)sVar1), pcVar4 != (centity_t *)0x0)
-        ) && ((pcVar4->flags & 1) != 0)) {
-      CG_GetPoseOrigin(&pcVar4->pose,&local_168);
-      local_138.v[0] = (pcVar4->pose).angles.v[0];
-      local_138.v[1] = (pcVar4->pose).angles.v[1];
-      local_138.v[2] = (pcVar4->pose).angles.v[2];
+    if (((sVar1 != 0x7ff) &&
+        (pose = CG_GetEntity(localClientNum,(int)sVar1), pose != (centity_t *)0x0)) &&
+       ((pose->flags & 1) != 0)) {
+      CG_GetPoseOrigin(&pose->pose,&local_168);
+      local_138.v[0] = (pose->pose).angles.v[0];
+      local_138.v[1] = (pose->pose).angles.v[1];
+      local_138.v[2] = (pose->pose).angles.v[2];
       AnglesToAxis(&local_138,&local_108);
       AxisTransformVec3(&local_108,&this->sourceEyePosLocal,&local_158);
-      fVar10 = local_158.v[0] + local_168.v[0];
-      fVar8 = local_158.v[2] + local_168.v[2];
-      fVar9 = local_158.v[1] + local_168.v[1];
+      fVar9 = local_158.v[0] + local_168.v[0];
+      fVar7 = local_158.v[2] + local_168.v[2];
+      fVar8 = local_158.v[1] + local_168.v[1];
       AxisTransformVec3(&local_108,&this->targetEyePosLocal,&local_158);
-      fVar11 = local_158.v[0] + local_168.v[0];
-      fVar13 = local_158.v[2] + local_168.v[2];
-      fVar12 = local_158.v[1] + local_168.v[1];
+      fVar10 = local_158.v[0] + local_168.v[0];
+      fVar12 = local_158.v[2] + local_168.v[2];
+      fVar11 = local_158.v[1] + local_168.v[1];
       goto LAB_1403db9bc;
     }
     if (bVar2) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       AnglesToAxis(&(pcVar3->predictedPlayerState).viewangles,&local_108);
-      pCVar5 = CgHandler::getHandler(param_1);
-      pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      BG_GetPlayerEyePosition(pBVar6,&pcVar3->predictedPlayerState,&local_168,(BgHandler *)pCVar5);
+      pCVar4 = CgHandler::getHandler(localClientNum);
+      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      BG_GetPlayerEyePosition(pBVar5,&pcVar3->predictedPlayerState,&local_168,(BgHandler *)pCVar4);
       AxisToAngles(&local_108,&local_118);
-      local_118.v[2] = fVar12;
+      local_118.v[2] = fVar11;
       AnglesToAxis(&local_118,&local_108);
       AxisTransformVec3(&local_108,&this->sourceEyePosLocal,&local_148);
-      fVar10 = local_148.v[0] + local_168.v[0];
-      fVar8 = local_148.v[2] + local_168.v[2];
-      fVar9 = local_148.v[1] + local_168.v[1];
+      fVar9 = local_148.v[0] + local_168.v[0];
+      fVar7 = local_148.v[2] + local_168.v[2];
+      fVar8 = local_148.v[1] + local_168.v[1];
       AxisTransformVec3(&local_108,&this->targetEyePosLocal,&local_148);
-      fVar11 = local_148.v[0] + local_168.v[0];
-      fVar13 = local_148.v[2] + local_168.v[2];
-      fVar12 = local_148.v[1] + local_168.v[1];
+      fVar10 = local_148.v[0] + local_168.v[0];
+      fVar12 = local_148.v[2] + local_168.v[2];
+      fVar11 = local_148.v[1] + local_168.v[1];
       goto LAB_1403db9bc;
     }
   }
-  fVar12 = (this->targetEyePos).v[1];
-  fVar11 = (this->targetEyePos).v[0];
-  fVar8 = (this->sourceEyePos).v[2];
-  fVar9 = (this->sourceEyePos).v[1];
-  fVar10 = (this->sourceEyePos).v[0];
-  fVar13 = (this->targetEyePos).v[2];
+  fVar11 = (this->targetEyePos).v[1];
+  fVar10 = (this->targetEyePos).v[0];
+  fVar7 = (this->sourceEyePos).v[2];
+  fVar8 = (this->sourceEyePos).v[1];
+  fVar9 = (this->sourceEyePos).v[0];
+  fVar12 = (this->targetEyePos).v[2];
 LAB_1403db9bc:
-  fVar14 = fVar10;
-  fVar15 = fVar9;
-  fVar16 = fVar8;
+  fVar13 = fVar9;
+  fVar14 = fVar8;
+  fVar15 = fVar7;
   if ((this->timeToStartEyePos <= this->activeTime) &&
-     (bVar2 = ShouldInterpolateTransition(this,param_1), bVar2)) {
-    fVar7 = I_fclamp((this->activeTime - this->timeToStartEyePos) /
+     (bVar2 = ShouldInterpolateTransition(this,localClientNum), bVar2)) {
+    fVar6 = I_fclamp((this->activeTime - this->timeToStartEyePos) /
                      (this->time - this->timeToStartEyePos),0.0,1.0);
-    fVar7 = GetTimeForCurve(this,fVar7,this->eyePosCurve);
-    fVar8 = (fVar13 - fVar8) * fVar7 + fVar8;
-    fVar10 = (fVar11 - fVar10) * fVar7 + fVar10;
-    fVar9 = (fVar12 - fVar9) * fVar7 + fVar9;
+    fVar6 = GetTimeForCurve(this,fVar6,this->eyePosCurve);
+    fVar7 = (fVar12 - fVar7) * fVar6 + fVar7;
+    fVar9 = (fVar10 - fVar9) * fVar6 + fVar9;
+    fVar8 = (fVar11 - fVar8) * fVar6 + fVar8;
   }
-  param_3->v[0] = fVar10;
-  param_3->v[1] = fVar9;
-  param_3->v[2] = fVar8;
-  if (param_2) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    pCVar5 = CgHandler::getHandler(param_1);
-    pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    BG_GetPlayerEyePosition(pBVar6,&pcVar3->predictedPlayerState,&local_128,(BgHandler *)pCVar5);
-    *param_4 = SQRT((local_128.v[1] - param_3->v[1]) * (local_128.v[1] - param_3->v[1]) +
-                    (local_128.v[0] - param_3->v[0]) * (local_128.v[0] - param_3->v[0]) +
-                    (local_128.v[2] - param_3->v[2]) * (local_128.v[2] - param_3->v[2]));
+  outEyePos->v[0] = fVar9;
+  outEyePos->v[1] = fVar8;
+  outEyePos->v[2] = fVar7;
+  if (findDistanceToPlayer) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar4 = CgHandler::getHandler(localClientNum);
+    pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    BG_GetPlayerEyePosition(pBVar5,&pcVar3->predictedPlayerState,&local_128,(BgHandler *)pCVar4);
+    *outDistance = SQRT((local_128.v[1] - outEyePos->v[1]) * (local_128.v[1] - outEyePos->v[1]) +
+                        (local_128.v[0] - outEyePos->v[0]) * (local_128.v[0] - outEyePos->v[0]) +
+                        (local_128.v[2] - outEyePos->v[2]) * (local_128.v[2] - outEyePos->v[2]));
   }
   else {
-    if (s_cameraTransition[(int)param_1].transitionType == TT_VIEW_TO_CAMERA) {
+    if (s_cameraTransition[(int)localClientNum].transitionType == TT_VIEW_TO_CAMERA) {
+      fVar10 = fVar13;
       fVar11 = fVar14;
       fVar12 = fVar15;
-      fVar13 = fVar16;
     }
-    *param_4 = SQRT((fVar12 - param_3->v[1]) * (fVar12 - param_3->v[1]) +
-                    (fVar11 - param_3->v[0]) * (fVar11 - param_3->v[0]) +
-                    (fVar13 - param_3->v[2]) * (fVar13 - param_3->v[2]));
+    *outDistance = SQRT((fVar11 - outEyePos->v[1]) * (fVar11 - outEyePos->v[1]) +
+                        (fVar10 - outEyePos->v[0]) * (fVar10 - outEyePos->v[0]) +
+                        (fVar12 - outEyePos->v[2]) * (fVar12 - outEyePos->v[2]));
   }
   return;
 }
@@ -7255,16 +7307,16 @@ LAB_1403db9bc:
 
 void __thiscall
 ClientCameraTransition::InterpolateAxis
-          (ClientCameraTransition *this,LocalClientNum_t param_1,tmat33_t<vec3_t> *param_2)
+          (ClientCameraTransition *this,LocalClientNum_t localClientNum,tmat33_t<vec3_t> *outAxis)
 
 {
   short sVar1;
   bool bVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
-  CgHandler *pCVar5;
-  BgWeaponMap *pBVar6;
-  float fVar7;
+  centity_t *pose;
+  CgHandler *handler;
+  BgWeaponMap *weaponMap;
+  float fVar4;
   undefined1 auStackY_118 [32];
   vec4_t local_e8;
   vec4_t local_d8;
@@ -7280,31 +7332,32 @@ ClientCameraTransition::InterpolateAxis
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xe8d,
                        ASSERT_TYPE_ASSERT,"(active)","%s");
   }
-  fVar7 = 0.0;
+  fVar4 = 0.0;
   if (this->transitionInLocalSpace != false) {
-    bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(param_1);
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    bVar2 = CG_Camera_IsTransitionSkydiveOrbitCamType(localClientNum);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     sVar1 = (pcVar3->predictedPlayerState).linkEnt;
-    if (((sVar1 != 0x7ff) && (pcVar4 = CG_GetEntity(param_1,(int)sVar1), pcVar4 != (centity_t *)0x0)
-        ) && ((pcVar4->flags & 1) != 0)) {
-      CG_GetPoseOrigin(&pcVar4->pose,&local_d8.xyz);
-      local_e8.v[0] = (pcVar4->pose).angles.v[0];
-      local_e8.v[1] = (pcVar4->pose).angles.v[1];
-      local_e8.v[2] = (pcVar4->pose).angles.v[2];
+    if (((sVar1 != 0x7ff) &&
+        (pose = CG_GetEntity(localClientNum,(int)sVar1), pose != (centity_t *)0x0)) &&
+       ((pose->flags & 1) != 0)) {
+      CG_GetPoseOrigin(&pose->pose,&local_d8.xyz);
+      local_e8.v[0] = (pose->pose).angles.v[0];
+      local_e8.v[1] = (pose->pose).angles.v[1];
+      local_e8.v[2] = (pose->pose).angles.v[2];
       AnglesToAxis(&local_e8.xyz,&local_c8);
       MatrixMultiply(&local_c8,&this->sourceAxisLocal,&local_a0);
       MatrixMultiply(&local_c8,&this->targetAxisLocal,&local_78);
       goto LAB_1403db4fb;
     }
     if (bVar2) {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       AnglesToAxis(&(pcVar3->predictedPlayerState).viewangles,&local_c8);
-      pCVar5 = CgHandler::getHandler(param_1);
-      pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+      handler = CgHandler::getHandler(localClientNum);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
       BG_GetPlayerEyePosition
-                (pBVar6,&pcVar3->predictedPlayerState,&local_d8.xyz,(BgHandler *)pCVar5);
+                (weaponMap,&pcVar3->predictedPlayerState,&local_d8.xyz,(BgHandler *)handler);
       AxisToAngles(&local_c8,&local_e8.xyz);
-      local_e8.v[2] = fVar7;
+      local_e8.v[2] = fVar4;
       AnglesToAxis(&local_e8.xyz,&local_c8);
       MatrixMultiply(&local_c8,&this->sourceAxisLocal,&local_a0);
       MatrixMultiply(&local_c8,&this->targetAxisLocal,&local_78);
@@ -7315,17 +7368,17 @@ ClientCameraTransition::InterpolateAxis
   MatrixCopy33(&this->targetAxis,&local_78);
 LAB_1403db4fb:
   if ((this->timeToStartAxis <= this->activeTime) &&
-     (bVar2 = ShouldInterpolateTransition(this,param_1), bVar2)) {
-    fVar7 = I_fclamp((this->activeTime - this->timeToStartAxis) /
+     (bVar2 = ShouldInterpolateTransition(this,localClientNum), bVar2)) {
+    fVar4 = I_fclamp((this->activeTime - this->timeToStartAxis) /
                      (this->time - this->timeToStartAxis),0.0,1.0);
-    fVar7 = GetTimeForCurve(this,fVar7,this->axisCurve);
+    fVar4 = GetTimeForCurve(this,fVar4,this->axisCurve);
     AxisToQuat(&local_a0,&local_e8);
     AxisToQuat(&local_78,&local_d8);
-    QuatNlerp(&local_e8,&local_d8,fVar7,&local_50);
-    QuatToAxis(&local_50,param_2);
+    QuatNlerp(&local_e8,&local_d8,fVar4,&local_50);
+    QuatToAxis(&local_50,outAxis);
     return;
   }
-  MatrixCopy33(&local_a0,param_2);
+  MatrixCopy33(&local_a0,outAxis);
   return;
 }
 
@@ -7337,12 +7390,12 @@ LAB_1403db4fb:
 
 void __thiscall
 ClientCameraTransition::Update
-          (ClientCameraTransition *this,LocalClientNum_t param_1,bool param_2,vec3_t *param_3,
-          tmat33_t<vec3_t> *param_4,float *param_5)
+          (ClientCameraTransition *this,LocalClientNum_t localClientNum,bool findDistanceToPlayer,
+          vec3_t *outEyePos,tmat33_t<vec3_t> *outAxis,float *outDistance)
 
 {
-  InterpolateEyePos(this,param_1,param_2,param_3,param_5);
-  InterpolateAxis(this,param_1,param_4);
+  InterpolateEyePos(this,localClientNum,findDistanceToPlayer,outEyePos,outDistance);
+  InterpolateAxis(this,localClientNum,outAxis);
   return;
 }
 
@@ -7430,7 +7483,8 @@ ClientCameraTransition::UpdateTransitionOutSourceRelativeToTarget(ClientCameraTr
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_Transition_FinalizeViewValues(LocalClientNum_t param_1,RefdefView *param_2)
+void __cdecl
+CG_Camera_Transition_FinalizeViewValues(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
@@ -7456,65 +7510,69 @@ void __cdecl CG_Camera_Transition_FinalizeViewValues(LocalClientNum_t param_1,Re
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  RefdefView_GetOrg(param_2,&s_cameraTransition[(int)param_1].lastViewEyePos);
-  MatrixCopy33(&param_2->axis,&s_cameraTransition[(int)param_1].lastViewAxis);
-  bVar4 = CG_Camera_IsTransitionSkydiveOrbitCamType(param_1);
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  RefdefView_GetOrg(inOutRefDef,&s_cameraTransition[(int)localClientNum].lastViewEyePos);
+  MatrixCopy33(&inOutRefDef->axis,&s_cameraTransition[(int)localClientNum].lastViewAxis);
+  bVar4 = CG_Camera_IsTransitionSkydiveOrbitCamType(localClientNum);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   sVar2 = (pcVar7->predictedPlayerState).linkEnt;
-  if (((sVar2 == 0x7ff) || (pcVar8 = CG_GetEntity(param_1,(int)sVar2), pcVar8 == (centity_t *)0x0))
-     || ((pcVar8->flags & 1) == 0)) {
+  if (((sVar2 == 0x7ff) ||
+      (pcVar8 = CG_GetEntity(localClientNum,(int)sVar2), pcVar8 == (centity_t *)0x0)) ||
+     ((pcVar8->flags & 1) == 0)) {
     if (bVar4) {
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      pCVar9 = CG_Camera_Active_TryGetDef(param_1);
-      if (s_cameraTransition[(int)param_1].active == false) {
+      pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar9 = CG_Camera_Active_TryGetDef(localClientNum);
+      if (s_cameraTransition[(int)localClientNum].active == false) {
         if (pCVar9 == (CameraDef *)0x0) {
 LAB_1403d3cf0:
           AnglesToAxis(&(pcVar7->predictedPlayerState).viewangles,&local_98);
-          pCVar10 = CgHandler::getHandler(param_1);
-          pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+          pCVar10 = CgHandler::getHandler(localClientNum);
+          pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
           BG_GetPlayerEyePosition
                     (pBVar11,&pcVar7->predictedPlayerState,&local_b8,(BgHandler *)pCVar10);
           AxisToAngles(&local_98,&local_a8);
           local_a8.v[2] = 0.0;
           AnglesToAxis(&local_a8,&local_98);
-          s_cameraTransition[(int)param_1].lastViewLocalValid = true;
+          s_cameraTransition[(int)localClientNum].lastViewLocalValid = true;
           AxisTranspose(&local_98,&local_70);
-          local_c8.v[0] = s_cameraTransition[(int)param_1].lastViewEyePos.v[0] - local_b8.v[0];
-          local_c8.v[1] = s_cameraTransition[(int)param_1].lastViewEyePos.v[1] - local_b8.v[1];
-          local_c8.v[2] = s_cameraTransition[(int)param_1].lastViewEyePos.v[2] - local_b8.v[2];
+          local_c8.v[0] =
+               s_cameraTransition[(int)localClientNum].lastViewEyePos.v[0] - local_b8.v[0];
+          local_c8.v[1] =
+               s_cameraTransition[(int)localClientNum].lastViewEyePos.v[1] - local_b8.v[1];
+          local_c8.v[2] =
+               s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2] - local_b8.v[2];
           AxisTransformVec3(&local_70,&local_c8,
-                            &s_cameraTransition[(int)param_1].lastViewEyePosLocal);
-          MatrixMultiply(&local_70,&s_cameraTransition[(int)param_1].lastViewAxis,
-                         &s_cameraTransition[(int)param_1].lastViewAxisLocal);
+                            &s_cameraTransition[(int)localClientNum].lastViewEyePosLocal);
+          MatrixMultiply(&local_70,&s_cameraTransition[(int)localClientNum].lastViewAxis,
+                         &s_cameraTransition[(int)localClientNum].lastViewAxisLocal);
         }
         else {
 LAB_1403d3dc3:
-          s_cameraTransition[(int)param_1].sourceEyePos.v[0] =
-               s_cameraTransition[(int)param_1].lastViewEyePos.v[0];
-          s_cameraTransition[(int)param_1].sourceEyePos.v[1] =
-               s_cameraTransition[(int)param_1].lastViewEyePos.v[1];
-          s_cameraTransition[(int)param_1].sourceEyePos.v[2] =
-               s_cameraTransition[(int)param_1].lastViewEyePos.v[2];
-          MatrixCopy33(&s_cameraTransition[(int)param_1].last1stViewAxis,
-                       &s_cameraTransition[(int)param_1].targetAxis);
-          CG_Camera_RemoveRoll(&s_cameraTransition[(int)param_1].targetAxis);
-          pCVar10 = CgHandler::getHandler(param_1);
-          pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+          s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] =
+               s_cameraTransition[(int)localClientNum].lastViewEyePos.v[0];
+          s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] =
+               s_cameraTransition[(int)localClientNum].lastViewEyePos.v[1];
+          s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] =
+               s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2];
+          MatrixCopy33(&s_cameraTransition[(int)localClientNum].last1stViewAxis,
+                       &s_cameraTransition[(int)localClientNum].targetAxis);
+          CG_Camera_RemoveRoll(&s_cameraTransition[(int)localClientNum].targetAxis);
+          pCVar10 = CgHandler::getHandler(localClientNum);
+          pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
           BG_GetPlayerEyePosition
                     (pBVar11,&pcVar7->predictedPlayerState,
-                     &s_cameraTransition[(int)param_1].targetEyePos,(BgHandler *)pCVar10);
+                     &s_cameraTransition[(int)localClientNum].targetEyePos,(BgHandler *)pCVar10);
           ClientCameraTransition::StoreTransitionOutSourceRelativeToTarget
-                    (s_cameraTransition + (int)param_1);
+                    (s_cameraTransition + (int)localClientNum);
         }
       }
       else {
-        TVar3 = s_cameraTransition[(int)param_1].transitionType;
+        TVar3 = s_cameraTransition[(int)localClientNum].transitionType;
         if (TVar3 == TT_CAMERA_TO_VIEW) goto LAB_1403d3cf0;
         if (TVar3 == TT_VIEW_TO_CAMERA) goto LAB_1403d3dc3;
       }
     }
     else {
-      s_cameraTransition[(int)param_1].lastViewLocalValid = false;
+      s_cameraTransition[(int)localClientNum].lastViewLocalValid = false;
     }
   }
   else {
@@ -7523,32 +7581,33 @@ LAB_1403d3dc3:
     local_c8.v[1] = (pcVar8->pose).angles.v[1];
     local_c8.v[2] = (pcVar8->pose).angles.v[2];
     AnglesToAxis(&local_c8,&local_98);
-    s_cameraTransition[(int)param_1].lastViewLocalValid = true;
+    s_cameraTransition[(int)localClientNum].lastViewLocalValid = true;
     AxisTranspose(&local_98,&local_70);
-    local_c8.v[0] = s_cameraTransition[(int)param_1].lastViewEyePos.v[0] - local_b8.v[0];
-    local_c8.v[1] = s_cameraTransition[(int)param_1].lastViewEyePos.v[1] - local_b8.v[1];
-    local_c8.v[2] = s_cameraTransition[(int)param_1].lastViewEyePos.v[2] - local_b8.v[2];
-    AxisTransformVec3(&local_70,&local_c8,&s_cameraTransition[(int)param_1].lastViewEyePosLocal);
-    MatrixMultiply(&local_70,&s_cameraTransition[(int)param_1].lastViewAxis,
-                   &s_cameraTransition[(int)param_1].lastViewAxisLocal);
+    local_c8.v[0] = s_cameraTransition[(int)localClientNum].lastViewEyePos.v[0] - local_b8.v[0];
+    local_c8.v[1] = s_cameraTransition[(int)localClientNum].lastViewEyePos.v[1] - local_b8.v[1];
+    local_c8.v[2] = s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2] - local_b8.v[2];
+    AxisTransformVec3(&local_70,&local_c8,
+                      &s_cameraTransition[(int)localClientNum].lastViewEyePosLocal);
+    MatrixMultiply(&local_70,&s_cameraTransition[(int)localClientNum].lastViewAxis,
+                   &s_cameraTransition[(int)localClientNum].lastViewAxisLocal);
   }
-  CVar5 = CG_Camera_Active_Get(param_1);
+  CVar5 = CG_Camera_Active_Get(localClientNum);
   if ((CVar5 == CAMERA_INVALID) || (0xff < (int)CVar5)) {
     uVar13 = 0;
     do {
-      pCVar12 = CG_Camera_GetData(param_1,uVar13 + CAMERA_CAR);
+      pCVar12 = CG_Camera_GetData(localClientNum,uVar13 + CAMERA_CAR);
       if (pCVar12->initialized != false) goto LAB_1403d3e82;
       uVar13 = uVar13 + 1;
     } while (uVar13 < 4);
-    if (s_cameraTransition[(int)param_1].active == false) {
-      RefdefView_GetOrg(param_2,&s_cameraTransition[(int)param_1].last1stViewEyePos);
-      MatrixCopy33(&param_2->axis,&s_cameraTransition[(int)param_1].last1stViewAxis);
+    if (s_cameraTransition[(int)localClientNum].active == false) {
+      RefdefView_GetOrg(inOutRefDef,&s_cameraTransition[(int)localClientNum].last1stViewEyePos);
+      MatrixCopy33(&inOutRefDef->axis,&s_cameraTransition[(int)localClientNum].last1stViewAxis);
     }
   }
 LAB_1403d3e82:
-  aVar6 = CG_Camera_Vehicles_GetCurrentSeat(param_1,(animScriptVehicleType_t *)0x0);
-  s_cameraTransition[(int)param_1].lastSeat = aVar6;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  aVar6 = CG_Camera_Vehicles_GetCurrentSeat(localClientNum,(animScriptVehicleType_t *)0x0);
+  s_cameraTransition[(int)localClientNum].lastSeat = aVar6;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xed1,
@@ -7574,8 +7633,8 @@ LAB_1403d3e82:
 LAB_1403d3fce:
     sVar2 = (pcVar7->predictedPlayerState).viewlocked_entNum;
     if ((((sVar2 != 0x7ff) &&
-         (pcVar8 = CG_GetEntity(param_1,(int)sVar2), (pcVar8->pose).eType == '\v')) &&
-        (pcVar8 = CG_Entity_GetLinkToParent(param_1,pcVar8), pcVar8 != (centity_t *)0x0)) &&
+         (pcVar8 = CG_GetEntity(localClientNum,(int)sVar2), (pcVar8->pose).eType == '\v')) &&
+        (pcVar8 = CG_Entity_GetLinkToParent(localClientNum,pcVar8), pcVar8 != (centity_t *)0x0)) &&
        (bVar4 = BG_IsVehicleEntity(&pcVar8->nextState), !bVar4)) {
       bVar4 = true;
       goto LAB_1403d4014;
@@ -7598,10 +7657,10 @@ LAB_1403d3fce:
   }
   bVar4 = false;
 LAB_1403d4014:
-  bVar1 = s_cameraTransition[(int)param_1].lastWas3PWithFocus;
-  s_cameraTransition[(int)param_1].lastWasUsingTuret = bVar4;
+  bVar1 = s_cameraTransition[(int)localClientNum].lastWas3PWithFocus;
+  s_cameraTransition[(int)localClientNum].lastWasUsingTuret = bVar4;
   if (bVar1 == false) {
-    RefdefView_GetOrg(param_2,&s_cameraTransition[(int)param_1].lastFocusOrigin);
+    RefdefView_GetOrg(inOutRefDef,&s_cameraTransition[(int)localClientNum].lastFocusOrigin);
   }
   return;
 }
@@ -7641,8 +7700,8 @@ LAB_1403d4014:
 
 bool __cdecl
 CG_Camera_ShouldTransition
-          (LocalClientNum_t param_1,VehicleDef *param_2,uint param_3,uint param_4,
-          RefdefView *param_5)
+          (LocalClientNum_t localClientNum,VehicleDef *vehDef,uint nextCameraNdx,uint curCameraNdx,
+          RefdefView *inOutRefDef)
 
 {
   ClientCameraTransition *this;
@@ -7655,9 +7714,9 @@ CG_Camera_ShouldTransition
   animScriptVehicleSeat_t aVar7;
   cg_t *pcVar8;
   CameraDef *pCVar9;
-  centity_t *pcVar10;
-  CgHandler *pCVar11;
-  BgWeaponMap *pBVar12;
+  centity_t *pose;
+  CgHandler *pCVar10;
+  BgWeaponMap *pBVar11;
   undefined1 auStackY_118 [32];
   animScriptVehicleType_t local_d4;
   vec3_t local_d0;
@@ -7671,25 +7730,27 @@ CG_Camera_ShouldTransition
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_118;
-  this = s_cameraTransition + (int)param_1;
+  this = s_cameraTransition + (int)localClientNum;
   uVar6 = BG_Camera_GetSkydiveOrbitDefIndex();
-  if ((uVar6 == param_4) || (uVar6 = BG_Camera_GetSkydiveOrbitDefIndex(), uVar6 == param_3)) {
+  if ((uVar6 == curCameraNdx) ||
+     (uVar6 = BG_Camera_GetSkydiveOrbitDefIndex(), uVar6 == nextCameraNdx)) {
     bVar3 = true;
   }
   else {
     bVar3 = false;
   }
-  if ((param_3 == param_4) || ((s_cameraTransition[(int)param_1].active != false && (!bVar3)))) {
+  if ((nextCameraNdx == curCameraNdx) ||
+     ((s_cameraTransition[(int)localClientNum].active != false && (!bVar3)))) {
     return false;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xf86,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar8 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xf89,
@@ -7697,64 +7758,65 @@ CG_Camera_ShouldTransition
   }
   bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
           ::TestFlagInternal(&(pcVar8->predictedPlayerState).eFlags,ACTIVE,2);
-  if (s_cameraStates[(int)param_1].lastClientHadTeleportFlag != bVar4) {
+  if (s_cameraStates[(int)localClientNum].lastClientHadTeleportFlag != bVar4) {
     return false;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xf7b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar8 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xf7e,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (s_cameraStates[(int)param_1].lastRenderedClient != (pcVar8->predictedPlayerState).clientNum) {
+  if (s_cameraStates[(int)localClientNum].lastRenderedClient !=
+      (pcVar8->predictedPlayerState).clientNum) {
     return false;
   }
-  _local_b0 = CG_GetLocalClientGlobals(param_1);
+  _local_b0 = CG_GetLocalClientGlobals(localClientNum);
   if (6 < (((cg_t *)_local_b0)->predictedPlayerState).pm_type) {
     return false;
   }
   if (((cg_t *)_local_b0)->inKillCam != 0) {
     return false;
   }
-  bVar4 = CG_Camera_IsSkydiveSpectatorOrKillcam(param_1);
+  bVar4 = CG_Camera_IsSkydiveSpectatorOrKillcam(localClientNum);
   if (bVar4) {
     return false;
   }
-  if (param_3 == 0xfb) {
+  if (nextCameraNdx == 0xfb) {
     return false;
   }
-  if (param_3 == 0xfd) {
+  if (nextCameraNdx == 0xfd) {
     return false;
   }
-  if (param_3 == 0xfe) {
+  if (nextCameraNdx == 0xfe) {
     return false;
   }
-  if (param_3 == 0xff) {
+  if (nextCameraNdx == 0xff) {
     return false;
   }
-  if (param_4 == 0xfb) {
+  if (curCameraNdx == 0xfb) {
     return false;
   }
-  if (param_4 == 0xfd) {
+  if (curCameraNdx == 0xfd) {
     return false;
   }
-  if (param_4 == 0xfe) {
+  if (curCameraNdx == 0xfe) {
     return false;
   }
-  if (param_4 == 0xff) {
+  if (curCameraNdx == 0xff) {
     return false;
   }
   local_d4 = VEHICLE_TYPE_UNUSED;
-  aVar7 = CG_Camera_Vehicles_GetCurrentSeat(param_1,&local_d4);
-  aVar2 = s_cameraTransition[(int)param_1].lastSeat;
-  if ((((param_4 == 0xfc) && (param_3 == 0)) && (aVar2 == VEHICLE_SEAT_0)) &&
+  aVar7 = CG_Camera_Vehicles_GetCurrentSeat(localClientNum,&local_d4);
+  aVar2 = s_cameraTransition[(int)localClientNum].lastSeat;
+  if ((((curCameraNdx == 0xfc) && (nextCameraNdx == 0)) && (aVar2 == VEHICLE_SEAT_0)) &&
      (VEHICLE_SEAT_0 < aVar7)) {
     return false;
   }
@@ -7767,117 +7829,120 @@ CG_Camera_ShouldTransition
     return false;
   }
   bVar4 = false;
-  if (param_3 == 0) {
+  if (nextCameraNdx == 0) {
 LAB_1403d20a9:
-    if ((param_4 != 0) &&
-       ((((int)param_4 < 0x100 &&
-         (pCVar9 = CG_Camera_TryGetDef(param_1,param_4), pCVar9 != (CameraDef *)0x0)) &&
+    if ((curCameraNdx != 0) &&
+       ((((int)curCameraNdx < 0x100 &&
+         (pCVar9 = CG_Camera_TryGetDef(localClientNum,curCameraNdx), pCVar9 != (CameraDef *)0x0)) &&
         (bVar5 = ClientCameraTransition::InitFromDef(this,&pCVar9->transitionOut), bVar5)))) {
       this->transitionType = TT_CAMERA_TO_VIEW;
       bVar4 = true;
-      s_cameraTransition[(int)param_1].doPlayerFade = pCVar9->fadeOutPlayerOnTransitionIn;
+      s_cameraTransition[(int)localClientNum].doPlayerFade = pCVar9->fadeOutPlayerOnTransitionIn;
       goto LAB_1403d20fd;
     }
   }
   else {
-    if (((((int)param_3 < 0x100) && ((param_4 == 0 || (0xff < (int)param_4)))) &&
-        (bVar5 = Mat33IsOrthonormal(&s_cameraTransition[(int)param_1].lastViewAxis), bVar5)) &&
-       ((pCVar9 = CG_Camera_TryGetDef(param_1,param_3), pCVar9 != (CameraDef *)0x0 &&
-        (bVar5 = ClientCameraTransition::InitFromDef(this,&pCVar9->transitionIn), bVar5)))) {
+    if (((((int)nextCameraNdx < 0x100) && ((curCameraNdx == 0 || (0xff < (int)curCameraNdx)))) &&
+        (bVar5 = Mat33IsOrthonormal(&s_cameraTransition[(int)localClientNum].lastViewAxis), bVar5))
+       && ((pCVar9 = CG_Camera_TryGetDef(localClientNum,nextCameraNdx), pCVar9 != (CameraDef *)0x0
+           && (bVar5 = ClientCameraTransition::InitFromDef(this,&pCVar9->transitionIn), bVar5)))) {
       this->transitionType = TT_VIEW_TO_CAMERA;
       bVar4 = true;
-      s_cameraTransition[(int)param_1].doPlayerFade = pCVar9->fadeOutPlayerOnTransitionIn;
+      s_cameraTransition[(int)localClientNum].doPlayerFade = pCVar9->fadeOutPlayerOnTransitionIn;
     }
-    if ((param_3 == 0) || (0xff < (int)param_3)) goto LAB_1403d20a9;
+    if ((nextCameraNdx == 0) || (0xff < (int)nextCameraNdx)) goto LAB_1403d20a9;
   }
   if (bVar4 == false) {
     return false;
   }
 LAB_1403d20fd:
-  s_cameraTransition[(int)param_1].sourceEyePos.v[0] =
-       s_cameraTransition[(int)param_1].lastViewEyePos.v[0];
-  s_cameraTransition[(int)param_1].sourceEyePos.v[1] =
-       s_cameraTransition[(int)param_1].lastViewEyePos.v[1];
-  s_cameraTransition[(int)param_1].sourceEyePos.v[2] =
-       s_cameraTransition[(int)param_1].lastViewEyePos.v[2];
-  MatrixCopy33(&s_cameraTransition[(int)param_1].lastViewAxis,
-               &s_cameraTransition[(int)param_1].sourceAxis);
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] =
+       s_cameraTransition[(int)localClientNum].lastViewEyePos.v[0];
+  s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] =
+       s_cameraTransition[(int)localClientNum].lastViewEyePos.v[1];
+  s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] =
+       s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2];
+  MatrixCopy33(&s_cameraTransition[(int)localClientNum].lastViewAxis,
+               &s_cameraTransition[(int)localClientNum].sourceAxis);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   sVar1 = (pcVar8->predictedPlayerState).linkEnt;
-  if (((sVar1 == 0x7ff) || (pcVar10 = CG_GetEntity(param_1,(int)sVar1), pcVar10 == (centity_t *)0x0)
-      ) || ((pcVar10->flags & 1) == 0)) {
+  if (((sVar1 == 0x7ff) ||
+      (pose = CG_GetEntity(localClientNum,(int)sVar1), pose == (centity_t *)0x0)) ||
+     ((pose->flags & 1) == 0)) {
     if (bVar3) {
       if (this->transitionType == TT_VIEW_TO_CAMERA) {
         AnglesToAxis((vec3_t *)(_local_b0 + 0x1e0),&local_90);
-        pCVar11 = CgHandler::getHandler(param_1);
-        pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+        pCVar10 = CgHandler::getHandler(localClientNum);
+        pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
         BG_GetPlayerEyePosition
-                  (pBVar12,(playerState_s *)(_local_b0 + 8),&local_c0,(BgHandler *)pCVar11);
+                  (pBVar11,(playerState_s *)(_local_b0 + 8),&local_c0,(BgHandler *)pCVar10);
         AxisToAngles(&local_90,&local_d0);
         local_d0.v[2] = 0.0;
         AnglesToAxis(&local_d0,&local_90);
-        if (s_cameraTransition[(int)param_1].lastViewLocalValid != false) {
-          AxisTransformVec3(&local_90,&s_cameraTransition[(int)param_1].lastViewEyePosLocal,
+        if (s_cameraTransition[(int)localClientNum].lastViewLocalValid != false) {
+          AxisTransformVec3(&local_90,&s_cameraTransition[(int)localClientNum].lastViewEyePosLocal,
                             &local_d0);
-          s_cameraTransition[(int)param_1].sourceEyePos.v[0] = local_d0.v[0] + local_c0.v[0];
-          s_cameraTransition[(int)param_1].sourceEyePos.v[2] = local_d0.v[2] + local_c0.v[2];
-          s_cameraTransition[(int)param_1].sourceEyePos.v[1] = local_d0.v[1] + local_c0.v[1];
-          MatrixMultiply(&local_90,&s_cameraTransition[(int)param_1].lastViewAxisLocal,
-                         &s_cameraTransition[(int)param_1].sourceAxis);
+          s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] = local_d0.v[0] + local_c0.v[0];
+          s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] = local_d0.v[2] + local_c0.v[2];
+          s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] = local_d0.v[1] + local_c0.v[1];
+          MatrixMultiply(&local_90,&s_cameraTransition[(int)localClientNum].lastViewAxisLocal,
+                         &s_cameraTransition[(int)localClientNum].sourceAxis);
         }
         AxisTranspose(&local_90,&local_68);
-        local_a0.v[0] = s_cameraTransition[(int)param_1].sourceEyePos.v[0] - local_c0.v[0];
-        local_a0.v[1] = s_cameraTransition[(int)param_1].sourceEyePos.v[1] - local_c0.v[1];
-        local_a0.v[2] = s_cameraTransition[(int)param_1].sourceEyePos.v[2] - local_c0.v[2];
-        AxisTransformVec3(&local_68,&local_a0,&s_cameraTransition[(int)param_1].sourceEyePosLocal);
-        MatrixMultiply(&local_68,&s_cameraTransition[(int)param_1].sourceAxis,
-                       &s_cameraTransition[(int)param_1].sourceAxisLocal);
+        local_a0.v[0] = s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] - local_c0.v[0];
+        local_a0.v[1] = s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] - local_c0.v[1];
+        local_a0.v[2] = s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] - local_c0.v[2];
+        AxisTransformVec3(&local_68,&local_a0,
+                          &s_cameraTransition[(int)localClientNum].sourceEyePosLocal);
+        MatrixMultiply(&local_68,&s_cameraTransition[(int)localClientNum].sourceAxis,
+                       &s_cameraTransition[(int)localClientNum].sourceAxisLocal);
       }
       else {
-        MatrixCopy33(&s_cameraTransition[(int)param_1].last1stViewAxis,
-                     &s_cameraTransition[(int)param_1].targetAxis);
-        CG_Camera_RemoveRoll(&s_cameraTransition[(int)param_1].targetAxis);
-        s_cameraTransition[(int)param_1].sourceEyePos.v[0] =
-             s_cameraTransition[(int)param_1].lastViewEyePos.v[0];
-        s_cameraTransition[(int)param_1].sourceEyePos.v[1] =
-             s_cameraTransition[(int)param_1].lastViewEyePos.v[1];
-        s_cameraTransition[(int)param_1].sourceEyePos.v[2] =
-             s_cameraTransition[(int)param_1].lastViewEyePos.v[2];
-        pCVar11 = CgHandler::getHandler(param_1);
-        pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+        MatrixCopy33(&s_cameraTransition[(int)localClientNum].last1stViewAxis,
+                     &s_cameraTransition[(int)localClientNum].targetAxis);
+        CG_Camera_RemoveRoll(&s_cameraTransition[(int)localClientNum].targetAxis);
+        s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] =
+             s_cameraTransition[(int)localClientNum].lastViewEyePos.v[0];
+        s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] =
+             s_cameraTransition[(int)localClientNum].lastViewEyePos.v[1];
+        s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] =
+             s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2];
+        pCVar10 = CgHandler::getHandler(localClientNum);
+        pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
         BG_GetPlayerEyePosition
-                  (pBVar12,(playerState_s *)(_local_b0 + 8),
-                   &s_cameraTransition[(int)param_1].targetEyePos,(BgHandler *)pCVar11);
-        s_cameraTransition[(int)param_1].transitionOutLocalSpaceValid = true;
+                  (pBVar11,(playerState_s *)(_local_b0 + 8),
+                   &s_cameraTransition[(int)localClientNum].targetEyePos,(BgHandler *)pCVar10);
+        s_cameraTransition[(int)localClientNum].transitionOutLocalSpaceValid = true;
         ClientCameraTransition::UpdateTransitionOutSourceRelativeToTarget(this);
       }
     }
   }
   else {
-    CG_GetPoseOrigin(&pcVar10->pose,&local_c0);
-    local_d0.v[0] = (pcVar10->pose).angles.v[0];
-    local_d0.v[1] = (pcVar10->pose).angles.v[1];
-    local_d0.v[2] = (pcVar10->pose).angles.v[2];
+    CG_GetPoseOrigin(&pose->pose,&local_c0);
+    local_d0.v[0] = (pose->pose).angles.v[0];
+    local_d0.v[1] = (pose->pose).angles.v[1];
+    local_d0.v[2] = (pose->pose).angles.v[2];
     AnglesToAxis(&local_d0,&local_90);
-    if (s_cameraTransition[(int)param_1].lastViewLocalValid != false) {
-      AxisTransformVec3(&local_90,&s_cameraTransition[(int)param_1].lastViewEyePosLocal,&local_d0);
-      s_cameraTransition[(int)param_1].sourceEyePos.v[0] = local_d0.v[0] + local_c0.v[0];
-      s_cameraTransition[(int)param_1].sourceEyePos.v[2] = local_d0.v[2] + local_c0.v[2];
-      s_cameraTransition[(int)param_1].sourceEyePos.v[1] = local_d0.v[1] + local_c0.v[1];
-      MatrixMultiply(&local_90,&s_cameraTransition[(int)param_1].lastViewAxisLocal,
-                     &s_cameraTransition[(int)param_1].sourceAxis);
+    if (s_cameraTransition[(int)localClientNum].lastViewLocalValid != false) {
+      AxisTransformVec3(&local_90,&s_cameraTransition[(int)localClientNum].lastViewEyePosLocal,
+                        &local_d0);
+      s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] = local_d0.v[0] + local_c0.v[0];
+      s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] = local_d0.v[2] + local_c0.v[2];
+      s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] = local_d0.v[1] + local_c0.v[1];
+      MatrixMultiply(&local_90,&s_cameraTransition[(int)localClientNum].lastViewAxisLocal,
+                     &s_cameraTransition[(int)localClientNum].sourceAxis);
     }
     AxisTranspose(&local_90,&local_68);
-    local_a8 = s_cameraTransition[(int)param_1].sourceEyePos.v[2] - local_c0.v[2];
-    fStack_ac = s_cameraTransition[(int)param_1].sourceEyePos.v[1] - local_c0.v[1];
-    local_b0 = s_cameraTransition[(int)param_1].sourceEyePos.v[0] - local_c0.v[0];
+    local_a8 = s_cameraTransition[(int)localClientNum].sourceEyePos.v[2] - local_c0.v[2];
+    fStack_ac = s_cameraTransition[(int)localClientNum].sourceEyePos.v[1] - local_c0.v[1];
+    local_b0 = s_cameraTransition[(int)localClientNum].sourceEyePos.v[0] - local_c0.v[0];
     AxisTransformVec3(&local_68,(vec3_t *)&local_b0,
-                      &s_cameraTransition[(int)param_1].sourceEyePosLocal);
-    MatrixMultiply(&local_68,&s_cameraTransition[(int)param_1].sourceAxis,
-                   &s_cameraTransition[(int)param_1].sourceAxisLocal);
+                      &s_cameraTransition[(int)localClientNum].sourceEyePosLocal);
+    MatrixMultiply(&local_68,&s_cameraTransition[(int)localClientNum].sourceAxis,
+                   &s_cameraTransition[(int)localClientNum].sourceAxisLocal);
   }
-  s_cameraTransition[(int)param_1].prevCamNdx = param_4;
-  s_cameraTransition[(int)param_1].nextCamNdx = param_3;
+  s_cameraTransition[(int)localClientNum].prevCamNdx = curCameraNdx;
+  s_cameraTransition[(int)localClientNum].nextCamNdx = nextCameraNdx;
   return bVar4;
 }
 
@@ -7902,24 +7967,24 @@ LAB_1403d20fd:
 
 bool __cdecl
 CG_Camera_Transition_Detect
-          (LocalClientNum_t param_1,VehicleDef *param_2,uint param_3,uint param_4,
-          RefdefView *param_5)
+          (LocalClientNum_t localClientNum,VehicleDef *vehDef,uint nextCameraNdx,uint curCameraNdx,
+          RefdefView *inOutRefDef)
 
 {
   uint *puVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar3 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1032,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = CG_Camera_ShouldTransition(param_1,param_2,param_3,param_4,param_5);
-  if (param_3 != param_4) {
+  bVar2 = CG_Camera_ShouldTransition(localClientNum,vehDef,nextCameraNdx,curCameraNdx,inOutRefDef);
+  if (nextCameraNdx != curCameraNdx) {
     s_cameraStates[lVar3].transInterpDisabledBits.array[0] = 0;
     s_cameraStates[lVar3].transInterpDisabledBits.array[1] = 0;
     s_cameraStates[lVar3].transInterpDisabledBits.array[2] = 0;
@@ -7929,7 +7994,7 @@ CG_Camera_Transition_Detect
     s_cameraStates[lVar3].transInterpDisabledBits.array[6] = 0;
     s_cameraStates[lVar3].transInterpDisabledBits.array[7] = 0;
     if (!bVar2) {
-      if (0xff < param_3) {
+      if (0xff < nextCameraNdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xda3,
                            ASSERT_TYPE_ASSERT,
@@ -7944,14 +8009,14 @@ CG_Camera_Transition_Detect
       s_cameraStates[lVar3].transInterpDisabledBits.array[5] = 0;
       s_cameraStates[lVar3].transInterpDisabledBits.array[6] = 0;
       s_cameraStates[lVar3].transInterpDisabledBits.array[7] = 0;
-      if (0xff < param_3) {
+      if (0xff < nextCameraNdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar1 = (uint *)(lVar3 * 0x28 + 0x148c3ff74 + (ulonglong)(param_3 >> 5) * 4);
-      *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_3 & 0x1f);
+      puVar1 = (uint *)(lVar3 * 0x28 + 0x148c3ff74 + (ulonglong)(nextCameraNdx >> 5) * 4);
+      *puVar1 = *puVar1 | 0x80000000U >> ((byte)nextCameraNdx & 0x1f);
     }
   }
   return bVar2;
@@ -7992,28 +8057,29 @@ CG_Camera_Transition_Detect
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl CG_Camera_Transition_Update(LocalClientNum_t param_1,float param_2,RefdefView *param_3)
+bool __cdecl
+CG_Camera_Transition_Update(LocalClientNum_t localClientNum,float frameTime,RefdefView *inOutRefDef)
 
 {
-  CameraType CVar1;
-  undefined1 auVar2 [16];
+  CameraType camType;
+  undefined1 auVar1 [16];
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  cg_t *pcVar7;
-  CgHandler *pCVar8;
-  BgWeaponMap *pBVar9;
-  ClientCameraData *pCVar10;
-  ClActiveClient *pCVar11;
-  TransitionType TVar12;
-  longlong lVar13;
-  bool bVar14;
+  bool findDistanceToPlayer;
+  cg_t *pcVar5;
+  CgHandler *pCVar6;
+  BgWeaponMap *weaponMap;
+  ClientCameraData *camData;
+  ClActiveClient *activeClient;
+  TransitionType TVar7;
+  longlong lVar8;
+  bool bVar9;
   ClientCameraTransition *this;
-  vec3_t *pvVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  vec3_t *pvVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
   undefined1 auStackY_f8 [32];
   float local_c8 [2];
   vec3_t local_c0;
@@ -8024,136 +8090,142 @@ bool __cdecl CG_Camera_Transition_Update(LocalClientNum_t param_1,float param_2,
   
   local_b0 = 0xfffffffffffffffe;
   local_70 = __security_cookie ^ (ulonglong)auStackY_f8;
-  this = s_cameraTransition + (int)param_1;
-  if ((s_cameraTransition[(int)param_1].active == false) || (fVar16 = 0.0, param_2 <= 0.0)) {
+  this = s_cameraTransition + (int)localClientNum;
+  if ((s_cameraTransition[(int)localClientNum].active == false) || (fVar11 = 0.0, frameTime <= 0.0))
+  {
     return false;
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  bVar14 = false;
-  local_c8[0] = fVar16;
-  RefdefView_GetOrg(param_3,&local_c0);
-  bVar6 = CG_Camera_IsTransitionSkydiveOrbitCamType(param_1);
-  TVar12 = this->transitionType;
-  if (TVar12 == TT_CAMERA_TO_VIEW) {
-    if (bVar6) {
-      pCVar8 = CgHandler::getHandler(param_1);
-      pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  bVar9 = false;
+  local_c8[0] = fVar11;
+  RefdefView_GetOrg(inOutRefDef,&local_c0);
+  findDistanceToPlayer = CG_Camera_IsTransitionSkydiveOrbitCamType(localClientNum);
+  TVar7 = this->transitionType;
+  if (TVar7 == TT_CAMERA_TO_VIEW) {
+    if (findDistanceToPlayer) {
+      pCVar6 = CgHandler::getHandler(localClientNum);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
       BG_GetPlayerEyePosition
-                (pBVar9,&pcVar7->predictedPlayerState,&s_cameraTransition[(int)param_1].targetEyePos
-                 ,(BgHandler *)pCVar8);
+                (weaponMap,&pcVar5->predictedPlayerState,
+                 &s_cameraTransition[(int)localClientNum].targetEyePos,(BgHandler *)pCVar6);
     }
     else {
-      RefdefView_GetOrg(param_3,&s_cameraTransition[(int)param_1].targetEyePos);
-      pCVar8 = CgHandler::getHandler(param_1);
+      RefdefView_GetOrg(inOutRefDef,&s_cameraTransition[(int)localClientNum].targetEyePos);
+      pCVar6 = CgHandler::getHandler(localClientNum);
       WorldUpReferenceFrame::WorldUpReferenceFrame
-                (&local_98,&pcVar7->predictedPlayerState,(BgHandler *)pCVar8);
+                (&local_98,&pcVar5->predictedPlayerState,(BgHandler *)pCVar6);
       WorldUpReferenceFrame::AddUpContribution
-                (&local_98,(pcVar7->predictedPlayerState).viewHeightCurrent,
-                 &s_cameraTransition[(int)param_1].targetEyePos);
-      MatrixCopy33(&param_3->axis,&s_cameraTransition[(int)param_1].targetAxis);
-      CG_Camera_RemoveRoll(&s_cameraTransition[(int)param_1].targetAxis);
+                (&local_98,(pcVar5->predictedPlayerState).viewHeightCurrent,
+                 &s_cameraTransition[(int)localClientNum].targetEyePos);
+      MatrixCopy33(&inOutRefDef->axis,&s_cameraTransition[(int)localClientNum].targetAxis);
+      CG_Camera_RemoveRoll(&s_cameraTransition[(int)localClientNum].targetAxis);
     }
-    if (s_cameraTransition[(int)param_1].transitionOutLocalSpace != false) {
+    if (s_cameraTransition[(int)localClientNum].transitionOutLocalSpace != false) {
       ClientCameraTransition::UpdateTransitionOutSourceRelativeToTarget(this);
       ClientCameraTransition::StoreTransitionOutSourceRelativeToTarget(this);
     }
-    ClientCameraTransition::InterpolateEyePos(this,param_1,bVar6,&local_c0,local_c8);
-    ClientCameraTransition::InterpolateAxis(this,param_1,&param_3->axis);
-    bVar14 = true;
-    TVar12 = this->transitionType;
+    ClientCameraTransition::InterpolateEyePos
+              (this,localClientNum,findDistanceToPlayer,&local_c0,local_c8);
+    ClientCameraTransition::InterpolateAxis(this,localClientNum,&inOutRefDef->axis);
+    bVar9 = true;
+    TVar7 = this->transitionType;
   }
-  if (TVar12 == TT_VIEW_TO_CAMERA) {
-    CVar1 = s_cameraTransition[(int)param_1].nextCamNdx;
-    if (((CVar1 != CAMERA_INVALID) && ((int)CVar1 < 0x100)) && (CVar1 + ~CAMERA_INVALID < 0xfa)) {
-      CG_Camera_UpdateTransitionToCameraTarget(param_1,param_2,param_3);
+  if (TVar7 == TT_VIEW_TO_CAMERA) {
+    camType = s_cameraTransition[(int)localClientNum].nextCamNdx;
+    if (((camType != CAMERA_INVALID) && ((int)camType < 0x100)) &&
+       (camType + ~CAMERA_INVALID < 0xfa)) {
+      CG_Camera_UpdateTransitionToCameraTarget(localClientNum,frameTime,inOutRefDef);
     }
-    ClientCameraTransition::InterpolateEyePos(this,param_1,bVar6,&local_c0,local_c8);
-    ClientCameraTransition::InterpolateAxis(this,param_1,&param_3->axis);
-    if ((CVar1 != CAMERA_INVALID) && ((int)CVar1 < 0x100)) {
-      pCVar10 = CG_Camera_GetData(param_1,CVar1);
-      (pCVar10->curEyePos).v[0] = local_c0.v[0];
-      (pCVar10->curEyePos).v[1] = local_c0.v[1];
-      (pCVar10->curEyePos).v[2] = local_c0.v[2];
-      CG_Camera_StoreLinkedEyePos(pCVar10->localClientNum,pCVar10);
+    ClientCameraTransition::InterpolateEyePos
+              (this,localClientNum,findDistanceToPlayer,&local_c0,local_c8);
+    ClientCameraTransition::InterpolateAxis(this,localClientNum,&inOutRefDef->axis);
+    if ((camType != CAMERA_INVALID) && ((int)camType < 0x100)) {
+      camData = CG_Camera_GetData(localClientNum,camType);
+      (camData->curEyePos).v[0] = local_c0.v[0];
+      (camData->curEyePos).v[1] = local_c0.v[1];
+      (camData->curEyePos).v[2] = local_c0.v[2];
+      CG_Camera_StoreLinkedEyePos(camData->localClientNum,camData);
     }
   }
-  else if (!bVar14) {
-    s_cameraTransition[(int)param_1].active = false;
-    s_cameraTransition[(int)param_1].time = 0.0;
-    s_cameraTransition[(int)param_1].activeTime = 0.0;
-    s_cameraTransition[(int)param_1].timeToStartEyePos = 0.0;
-    s_cameraTransition[(int)param_1].timeToStartAxis = 0.0;
-    s_cameraTransition[(int)param_1].lastActiveCamera = 0;
-    s_cameraTransition[(int)param_1].prevCamNdx = 0;
-    s_cameraTransition[(int)param_1].nextCamNdx = 0;
+  else if (!bVar9) {
+    s_cameraTransition[(int)localClientNum].active = false;
+    s_cameraTransition[(int)localClientNum].time = 0.0;
+    s_cameraTransition[(int)localClientNum].activeTime = 0.0;
+    s_cameraTransition[(int)localClientNum].timeToStartEyePos = 0.0;
+    s_cameraTransition[(int)localClientNum].timeToStartAxis = 0.0;
+    s_cameraTransition[(int)localClientNum].lastActiveCamera = 0;
+    s_cameraTransition[(int)localClientNum].prevCamNdx = 0;
+    s_cameraTransition[(int)localClientNum].nextCamNdx = 0;
     this->transitionType = TT_NONE;
-    *(undefined8 *)&s_cameraTransition[(int)param_1].lastSeat = 0;
-    s_cameraTransition[(int)param_1].transitionInLocalSpace = false;
-    s_cameraTransition[(int)param_1].transitionOutLocalSpace = false;
-    s_cameraTransition[(int)param_1].transitionOutLocalSpaceValid = false;
-    s_cameraTransition[(int)param_1].lastWas3PWithFocus = false;
-    s_cameraTransition[(int)param_1].lastViewLocalValid = false;
-    s_cameraTransition[(int)param_1].lastWasUsingTuret = false;
-    s_cameraTransition[(int)param_1].doPlayerFade = false;
-    *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].lastFocusOrigin + 4) = 0;
-    bVar14 = false;
+    *(undefined8 *)&s_cameraTransition[(int)localClientNum].lastSeat = 0;
+    s_cameraTransition[(int)localClientNum].transitionInLocalSpace = false;
+    s_cameraTransition[(int)localClientNum].transitionOutLocalSpace = false;
+    s_cameraTransition[(int)localClientNum].transitionOutLocalSpaceValid = false;
+    s_cameraTransition[(int)localClientNum].lastWas3PWithFocus = false;
+    s_cameraTransition[(int)localClientNum].lastViewLocalValid = false;
+    s_cameraTransition[(int)localClientNum].lastWasUsingTuret = false;
+    s_cameraTransition[(int)localClientNum].doPlayerFade = false;
+    *(undefined8 *)((longlong)&s_cameraTransition[(int)localClientNum].lastFocusOrigin + 4) = 0;
+    bVar9 = false;
     goto LAB_1403d4830;
   }
-  RefdefView_SetOrg(param_3,&local_c0);
-  AxisToAngles(&param_3->axis,&pcVar7->refdefViewAngles);
-  if (s_cameraTransition[(int)param_1].activeTime < s_cameraTransition[(int)param_1].time) {
-    if (s_cameraTransition[(int)param_1].doPlayerFade != false) {
-      fVar16 = Dvar_GetFloat_Internal_DebugName
+  RefdefView_SetOrg(inOutRefDef,&local_c0);
+  AxisToAngles(&inOutRefDef->axis,&pcVar5->refdefViewAngles);
+  if (s_cameraTransition[(int)localClientNum].activeTime <
+      s_cameraTransition[(int)localClientNum].time) {
+    if (s_cameraTransition[(int)localClientNum].doPlayerFade != false) {
+      fVar11 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_cg_camera_transition_fade_out_start_dist,
                           "cg_camera_transition_fade_out_start_dist");
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar12 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_cg_camera_transition_fade_out_end_dist,
                           "cg_camera_transition_fade_out_end_dist");
-      if (fVar17 < fVar16) {
-        fVar18 = 1.0;
-        fVar16 = I_fclamp((local_c8[0] - fVar17) / (fVar16 - fVar17),0.0,1.0);
-        fVar18 = fVar18 - fVar16;
+      if (fVar12 < fVar11) {
+        fVar13 = 1.0;
+        fVar11 = I_fclamp((local_c8[0] - fVar12) / (fVar11 - fVar12),0.0,1.0);
+        fVar13 = fVar13 - fVar11;
         goto LAB_1403d4808;
       }
     }
   }
   else {
-    s_cameraTransition[(int)param_1].active = false;
-    uVar3 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].targetAxis + 8);
-    uVar4 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].targetAxis + 0x10);
-    uVar5 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].targetAxis + 0x18);
-    *(undefined8 *)&param_3->axis = *(undefined8 *)&s_cameraTransition[(int)param_1].targetAxis;
-    *(undefined8 *)((longlong)&param_3->axis + 8) = uVar3;
-    *(undefined8 *)((longlong)&param_3->axis + 0x10) = uVar4;
-    *(undefined8 *)((longlong)&param_3->axis + 0x18) = uVar5;
-    *(undefined4 *)((longlong)&param_3->axis + 0x20) =
-         *(undefined4 *)((longlong)&s_cameraTransition[(int)param_1].targetAxis + 0x20);
-    (pcVar7->refdefViewAngles).v[2] = 0.0;
-    pCVar11 = ClActiveClient::GetClient(param_1);
-    if (pCVar11 != (ClActiveClient *)0x0) {
+    s_cameraTransition[(int)localClientNum].active = false;
+    uVar2 = *(undefined8 *)((longlong)&s_cameraTransition[(int)localClientNum].targetAxis + 8);
+    uVar3 = *(undefined8 *)((longlong)&s_cameraTransition[(int)localClientNum].targetAxis + 0x10);
+    uVar4 = *(undefined8 *)((longlong)&s_cameraTransition[(int)localClientNum].targetAxis + 0x18);
+    *(undefined8 *)&inOutRefDef->axis =
+         *(undefined8 *)&s_cameraTransition[(int)localClientNum].targetAxis;
+    *(undefined8 *)((longlong)&inOutRefDef->axis + 8) = uVar2;
+    *(undefined8 *)((longlong)&inOutRefDef->axis + 0x10) = uVar3;
+    *(undefined8 *)((longlong)&inOutRefDef->axis + 0x18) = uVar4;
+    *(undefined4 *)((longlong)&inOutRefDef->axis + 0x20) =
+         *(undefined4 *)((longlong)&s_cameraTransition[(int)localClientNum].targetAxis + 0x20);
+    (pcVar5->refdefViewAngles).v[2] = 0.0;
+    activeClient = ClActiveClient::GetClient(localClientNum);
+    if (activeClient != (ClActiveClient *)0x0) {
       local_a8.v[0] =
-           (pcVar7->refdefViewAngles).v[0] - (pcVar7->predictedPlayerState).delta_angles.v[0];
+           (pcVar5->refdefViewAngles).v[0] - (pcVar5->predictedPlayerState).delta_angles.v[0];
       local_a8.v[1] =
-           (pcVar7->refdefViewAngles).v[1] - (pcVar7->predictedPlayerState).delta_angles.v[1];
+           (pcVar5->refdefViewAngles).v[1] - (pcVar5->predictedPlayerState).delta_angles.v[1];
       local_a8.v[2] =
-           (pcVar7->refdefViewAngles).v[2] - (pcVar7->predictedPlayerState).delta_angles.v[2];
-      ClActiveClient_SetCLViewangles(pCVar11,&local_a8);
+           (pcVar5->refdefViewAngles).v[2] - (pcVar5->predictedPlayerState).delta_angles.v[2];
+      ClActiveClient_SetCLViewangles(activeClient,&local_a8);
     }
-    fVar18 = 0.0;
+    fVar13 = 0.0;
 LAB_1403d4808:
-    CG_PlayerFade_SetFadeValue(param_1,(pcVar7->predictedPlayerState).clientNum,fVar18);
+    CG_PlayerFade_SetFadeValue(localClientNum,(pcVar5->predictedPlayerState).clientNum,fVar13);
   }
-  auVar2 = vminss_avx(ZEXT416((uint)(param_2 + s_cameraTransition[(int)param_1].activeTime)),
-                      ZEXT416((uint)s_cameraTransition[(int)param_1].time));
-  s_cameraTransition[(int)param_1].activeTime = auVar2._0_4_;
-  bVar14 = true;
+  auVar1 = vminss_avx(ZEXT416((uint)(frameTime + s_cameraTransition[(int)localClientNum].activeTime)
+                             ),ZEXT416((uint)s_cameraTransition[(int)localClientNum].time));
+  s_cameraTransition[(int)localClientNum].activeTime = auVar1._0_4_;
+  bVar9 = true;
 LAB_1403d4830:
-  pvVar15 = &local_c0;
-  for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar10 = &local_c0;
+  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
-  return bVar14;
+  return bVar9;
 }
 
 
@@ -8197,18 +8269,18 @@ void __thiscall ClientCameraKillCam::Reset(ClientCameraKillCam *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_KillCam_Transition_In(LocalClientNum_t param_1)
+void __cdecl CG_Camera_KillCam_Transition_In(LocalClientNum_t localClientNum)
 
 {
-  s_cameraKillCam[(int)param_1].initialized = false;
-  s_cameraKillCam[(int)param_1].vehSign = 1.0;
-  *(undefined8 *)&s_cameraKillCam[(int)param_1].lastEyePos = 0;
-  *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastEyePos + 8) = 0;
-  *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastLookAtEntPos + 4) = 0;
-  MatrixIdentity33(&s_cameraKillCam[(int)param_1].lastAxis);
-  s_cameraKillCam[(int)param_1].lastKillCamEntity = 0x7ff;
-  s_cameraKillCam[(int)param_1].lastKillCamEntityType = 0;
-  s_cameraKillCam[(int)param_1].lastFov = 70.0;
+  s_cameraKillCam[(int)localClientNum].initialized = false;
+  s_cameraKillCam[(int)localClientNum].vehSign = 1.0;
+  *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastEyePos = 0;
+  *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastEyePos + 8) = 0;
+  *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastLookAtEntPos + 4) = 0;
+  MatrixIdentity33(&s_cameraKillCam[(int)localClientNum].lastAxis);
+  s_cameraKillCam[(int)localClientNum].lastKillCamEntity = 0x7ff;
+  s_cameraKillCam[(int)localClientNum].lastKillCamEntityType = 0;
+  s_cameraKillCam[(int)localClientNum].lastFov = 70.0;
   return;
 }
 
@@ -8217,18 +8289,18 @@ void __cdecl CG_Camera_KillCam_Transition_In(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_KillCam_Transition_Out(LocalClientNum_t param_1)
+void __cdecl CG_Camera_KillCam_Transition_Out(LocalClientNum_t localClientNum)
 
 {
-  s_cameraKillCam[(int)param_1].initialized = false;
-  s_cameraKillCam[(int)param_1].vehSign = 1.0;
-  *(undefined8 *)&s_cameraKillCam[(int)param_1].lastEyePos = 0;
-  *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastEyePos + 8) = 0;
-  *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastLookAtEntPos + 4) = 0;
-  MatrixIdentity33(&s_cameraKillCam[(int)param_1].lastAxis);
-  s_cameraKillCam[(int)param_1].lastKillCamEntity = 0x7ff;
-  s_cameraKillCam[(int)param_1].lastKillCamEntityType = 0;
-  s_cameraKillCam[(int)param_1].lastFov = 70.0;
+  s_cameraKillCam[(int)localClientNum].initialized = false;
+  s_cameraKillCam[(int)localClientNum].vehSign = 1.0;
+  *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastEyePos = 0;
+  *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastEyePos + 8) = 0;
+  *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastLookAtEntPos + 4) = 0;
+  MatrixIdentity33(&s_cameraKillCam[(int)localClientNum].lastAxis);
+  s_cameraKillCam[(int)localClientNum].lastKillCamEntity = 0x7ff;
+  s_cameraKillCam[(int)localClientNum].lastKillCamEntityType = 0;
+  s_cameraKillCam[(int)localClientNum].lastFov = 70.0;
   return;
 }
 
@@ -8260,30 +8332,30 @@ void __cdecl CG_Camera_KillCam_Transition_Out(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_KillCam_Update(LocalClientNum_t param_1,RefdefView *param_2)
+void __cdecl CG_Camera_KillCam_Update(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
   cg_t *pcVar1;
   centity_t *pcVar2;
   entityType_s eVar3;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1->inKillCam == 0) {
-    if (s_cameraKillCam[(int)param_1].initialized != false) {
-      s_cameraKillCam[(int)param_1].initialized = false;
-      s_cameraKillCam[(int)param_1].vehSign = 1.0;
-      *(undefined8 *)&s_cameraKillCam[(int)param_1].lastEyePos = 0;
-      *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastEyePos + 8) = 0;
-      *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastLookAtEntPos + 4) = 0;
-      MatrixIdentity33(&s_cameraKillCam[(int)param_1].lastAxis);
-      s_cameraKillCam[(int)param_1].lastKillCamEntity = 0x7ff;
-      s_cameraKillCam[(int)param_1].lastKillCamEntityType = 0;
-      s_cameraKillCam[(int)param_1].lastFov = 70.0;
+    if (s_cameraKillCam[(int)localClientNum].initialized != false) {
+      s_cameraKillCam[(int)localClientNum].initialized = false;
+      s_cameraKillCam[(int)localClientNum].vehSign = 1.0;
+      *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastEyePos = 0;
+      *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastEyePos + 8) = 0;
+      *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastLookAtEntPos + 4) = 0;
+      MatrixIdentity33(&s_cameraKillCam[(int)localClientNum].lastAxis);
+      s_cameraKillCam[(int)localClientNum].lastKillCamEntity = 0x7ff;
+      s_cameraKillCam[(int)localClientNum].lastKillCamEntityType = 0;
+      s_cameraKillCam[(int)localClientNum].lastFov = 70.0;
       return;
     }
   }
   else {
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x10e8,
@@ -8291,17 +8363,17 @@ void __cdecl CG_Camera_KillCam_Update(LocalClientNum_t param_1,RefdefView *param
     }
     if (pcVar1->inKillCam != 0) {
       if (pcVar1->killCamEntity == 0x7ff) {
-        if (s_cameraKillCam[(int)param_1].initialized == false) {
+        if (s_cameraKillCam[(int)localClientNum].initialized == false) {
           return;
         }
-        eVar3 = s_cameraKillCam[(int)param_1].lastKillCamEntityType;
+        eVar3 = s_cameraKillCam[(int)localClientNum].lastKillCamEntityType;
       }
       else {
-        pcVar2 = CG_GetEntity(param_1,pcVar1->killCamEntity);
+        pcVar2 = CG_GetEntity(localClientNum,pcVar1->killCamEntity);
         eVar3 = (pcVar2->nextState).eType;
       }
       if (eVar3 == ET_VEHICLE) {
-        CG_Camera_KillCam_Vehicles_Update(param_1,param_2);
+        CG_Camera_KillCam_Vehicles_Update(localClientNum,inOutRefDef);
       }
     }
   }
@@ -8342,7 +8414,8 @@ void __cdecl CG_Camera_KillCam_Update(LocalClientNum_t param_1,RefdefView *param
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Camera_KillCam_Vehicles_Update(LocalClientNum_t param_1,RefdefView *param_2)
+void __cdecl
+CG_Camera_KillCam_Vehicles_Update(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
   undefined8 uVar1;
@@ -8355,31 +8428,31 @@ void __cdecl CG_Camera_KillCam_Vehicles_Update(LocalClientNum_t param_1,RefdefVi
   bool bVar8;
   bool bVar9;
   int iVar10;
-  cg_t *pcVar11;
-  centity_t *pcVar12;
+  cg_t *cgameGlob;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar13;
-  VehicleDef *pVVar14;
-  CgHandler *pCVar15;
-  centity_t *pcVar16;
-  DObj *pDVar17;
-  tmat33_t<vec3_t> *ptVar18;
-  int iVar19;
+  VehicleClient *veh;
+  VehicleDef *pVVar11;
+  CgHandler *pCVar12;
+  centity_t *pcVar13;
+  DObj *obj;
+  tmat33_t<vec3_t> *dst;
+  int entityIndex;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  undefined1 auVar17 [16];
+  float fVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  undefined1 auVar23 [16];
-  float fVar24;
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
   float fVar25;
-  float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
+  undefined1 auVar26 [16];
+  undefined1 auVar28 [16];
   undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
-  float fVar31;
-  undefined1 auVar32 [16];
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [64];
   undefined1 auStackY_1c8 [32];
   float local_174;
   vec3_t local_168;
@@ -8390,250 +8463,250 @@ void __cdecl CG_Camera_KillCam_Vehicles_Update(LocalClientNum_t param_1,RefdefVi
   tmat33_t<vec3_t> local_118;
   vec3_t local_f0;
   ulonglong local_e0;
-  undefined1 auVar33 [64];
+  undefined1 auVar27 [64];
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar11 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1123,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pcVar11->inKillCam == 0) {
+  if (cgameGlob->inKillCam == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1124,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->inKillCam)","%s");
   }
-  iVar19 = pcVar11->killCamEntity;
-  ptVar18 = &s_cameraKillCam[(int)param_1].lastAxis;
-  if ((iVar19 == 0x7ff) && (s_cameraDeathCam[(int)param_1].camType == VEHICLE)) {
-    iVar19 = s_cameraDeathCam[(int)param_1].vehEntNum;
+  entityIndex = cgameGlob->killCamEntity;
+  dst = &s_cameraKillCam[(int)localClientNum].lastAxis;
+  if ((entityIndex == 0x7ff) && (s_cameraDeathCam[(int)localClientNum].camType == VEHICLE)) {
+    entityIndex = s_cameraDeathCam[(int)localClientNum].vehEntNum;
   }
-  if (((s_cameraKillCam[(int)param_1].initialized == false) ||
-      (s_cameraKillCam[(int)param_1].lastKillCamEntity == 0x7ff)) ||
-     (s_cameraKillCam[(int)param_1].lastKillCamEntityType != 0xe)) {
+  if (((s_cameraKillCam[(int)localClientNum].initialized == false) ||
+      (s_cameraKillCam[(int)localClientNum].lastKillCamEntity == 0x7ff)) ||
+     (s_cameraKillCam[(int)localClientNum].lastKillCamEntityType != 0xe)) {
     bVar9 = false;
   }
   else {
     bVar9 = true;
   }
-  if (iVar19 == 0x7ff) {
+  if (entityIndex == 0x7ff) {
     if (!bVar9) {
       return;
     }
-    MatrixCopy33(ptVar18,&param_2->axis);
-    AxisToAngles(&param_2->axis,&pcVar11->refdefViewAngles);
-    RefdefView_SetOrg(param_2,&s_cameraKillCam[(int)param_1].lastEyePos);
-    CG_ShakeCamera(param_1);
-    CG_PerturbCamera(pcVar11);
-    CG_View_UpdateFov(param_1,s_cameraKillCam[(int)param_1].lastFov);
+    MatrixCopy33(dst,&inOutRefDef->axis);
+    AxisToAngles(&inOutRefDef->axis,&cgameGlob->refdefViewAngles);
+    RefdefView_SetOrg(inOutRefDef,&s_cameraKillCam[(int)localClientNum].lastEyePos);
+    CG_ShakeCamera(localClientNum);
+    CG_PerturbCamera(cgameGlob);
+    CG_View_UpdateFov(localClientNum,s_cameraKillCam[(int)localClientNum].lastFov);
     return;
   }
-  pcVar12 = CG_GetEntity(param_1,iVar19);
-  if (&pcVar12->nextState == (entityState_t *)0x0) {
+  cent = CG_GetEntity(localClientNum,entityIndex);
+  if (&cent->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (((pcVar12->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
+  if (((cent->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1145,
                        ASSERT_TYPE_ASSERT,"(BG_IsVehicleEntity( &vehEnt->nextState ))","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
   if (this == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1149,
                        ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
   }
-  pVVar13 = CgVehicleSystem::GetClient(this,pcVar12);
-  if (pVVar13 == (VehicleClient *)0x0) {
+  veh = CgVehicleSystem::GetClient(this,cent);
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x114b,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  pVVar14 = CgVehicleSystem::GetClientDef(pVVar13);
-  if (pVVar14 == (VehicleDef *)0x0) {
+  pVVar11 = CgVehicleSystem::GetClientDef(veh);
+  if (pVVar11 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x114d,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  pCVar15 = CgHandler::getHandler(param_1);
-  (**(code **)(pCVar15->_padding_ + 0x10))(pCVar15,(int)(pcVar12->nextState).number);
+  pCVar12 = CgHandler::getHandler(localClientNum);
+  (**(code **)(pCVar12->_padding_ + 0x10))(pCVar12,(int)(cent->nextState).number);
   AnglesToAxis(&local_f0,&local_118);
-  CG_GetPoseOrigin(&pcVar12->pose,&local_148);
-  iVar10 = pcVar11->killCamLookAtEntity;
+  CG_GetPoseOrigin(&cent->pose,&local_148);
+  iVar10 = cgameGlob->killCamLookAtEntity;
   bVar9 = false;
-  if (((s_cameraDeathCam[(int)param_1].corpseEntNum != 0x7ff) &&
-      (pcVar16 = CG_GetEntity(param_1,s_cameraDeathCam[(int)param_1].corpseEntNum),
-      pcVar16 != (centity_t *)0x0)) &&
-     (((pcVar16->flags & 1) != 0 &&
-      (((pcVar16->pose).eType == '\x02' && ((pcVar16->pose).killcamRagdollHandle != 0)))))) {
-    iVar10 = s_cameraDeathCam[(int)param_1].corpseEntNum;
+  if (((s_cameraDeathCam[(int)localClientNum].corpseEntNum != 0x7ff) &&
+      (pcVar13 = CG_GetEntity(localClientNum,s_cameraDeathCam[(int)localClientNum].corpseEntNum),
+      pcVar13 != (centity_t *)0x0)) &&
+     (((pcVar13->flags & 1) != 0 &&
+      (((pcVar13->pose).eType == '\x02' && ((pcVar13->pose).killcamRagdollHandle != 0)))))) {
+    iVar10 = s_cameraDeathCam[(int)localClientNum].corpseEntNum;
     bVar9 = true;
   }
-  if (s_cameraKillCam[(int)param_1].initialized == false) {
-    fVar20 = s_cameraDeathCam[(int)param_1].sourceEyePos.v[2];
-    *(undefined8 *)&s_cameraKillCam[(int)param_1].lastEyePos =
-         *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceEyePos;
-    uVar1 = *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 8);
-    uVar5 = *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x10);
-    uVar6 = *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x18);
-    *(undefined8 *)ptVar18 = *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceAxis;
-    *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastAxis + 8) = uVar1;
-    *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastAxis + 0x10) = uVar5;
-    *(undefined8 *)((longlong)&s_cameraKillCam[(int)param_1].lastAxis + 0x18) = uVar6;
-    uVar1 = *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceEyePos;
-    s_cameraKillCam[(int)param_1].lastEyePos.v[2] = fVar20;
-    *(undefined4 *)((longlong)&s_cameraKillCam[(int)param_1].lastAxis + 0x20) =
-         *(undefined4 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x20);
-    fVar20 = s_cameraDeathCam[(int)param_1].sourceEyePos.v[2];
-    *(undefined8 *)&s_cameraKillCam[(int)param_1].lastLookAtEntPos = uVar1;
-    s_cameraKillCam[(int)param_1].lastLookAtEntPos.v[2] = fVar20;
+  if (s_cameraKillCam[(int)localClientNum].initialized == false) {
+    fVar14 = s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2];
+    *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastEyePos =
+         *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceEyePos;
+    uVar1 = *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 8);
+    uVar5 = *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x10);
+    uVar6 = *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x18);
+    *(undefined8 *)dst = *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceAxis;
+    *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastAxis + 8) = uVar1;
+    *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastAxis + 0x10) = uVar5;
+    *(undefined8 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastAxis + 0x18) = uVar6;
+    uVar1 = *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceEyePos;
+    s_cameraKillCam[(int)localClientNum].lastEyePos.v[2] = fVar14;
+    *(undefined4 *)((longlong)&s_cameraKillCam[(int)localClientNum].lastAxis + 0x20) =
+         *(undefined4 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x20);
+    fVar14 = s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2];
+    *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastLookAtEntPos = uVar1;
+    s_cameraKillCam[(int)localClientNum].lastLookAtEntPos.v[2] = fVar14;
   }
-  local_168.v[2] = s_cameraKillCam[(int)param_1].lastLookAtEntPos.v[2];
-  local_168._0_8_ = *(undefined8 *)&s_cameraKillCam[(int)param_1].lastLookAtEntPos;
+  local_168.v[2] = s_cameraKillCam[(int)localClientNum].lastLookAtEntPos.v[2];
+  local_168._0_8_ = *(undefined8 *)&s_cameraKillCam[(int)localClientNum].lastLookAtEntPos;
   if (iVar10 != 0x7ff) {
-    pcVar16 = CG_GetEntity(param_1,iVar10);
-    if ((pcVar16->flags & 1) == 0) {
+    pcVar13 = CG_GetEntity(localClientNum,iVar10);
+    if ((pcVar13->flags & 1) == 0) {
       Com_Printf(0xe,"[KILLCAM] Lookat entity %d is not valid. Using last pos to lookat.\n");
     }
     else {
-      pDVar17 = Com_GetClientDObj((int)(pcVar16->nextState).number,param_1);
-      if ((pDVar17 == (DObj *)0x0) ||
-         (iVar10 = CG_DObjGetWorldTagPos(&pcVar16->pose,pDVar17,scr_const.j_head,&local_168),
+      obj = Com_GetClientDObj((int)(pcVar13->nextState).number,localClientNum);
+      if ((obj == (DObj *)0x0) ||
+         (iVar10 = CG_DObjGetWorldTagPos(&pcVar13->pose,obj,scr_const.j_head,&local_168),
          iVar10 == 0)) {
-        CG_GetPoseOrigin(&pcVar16->pose,&local_168);
+        CG_GetPoseOrigin(&pcVar13->pose,&local_168);
       }
     }
   }
-  auVar35 = ZEXT464(0x3f800000);
-  auVar32._0_12_ = ZEXT812(0);
-  auVar32._12_4_ = 0;
-  auVar33 = ZEXT1664(auVar32);
-  if (s_cameraKillCam[(int)param_1].initialized == false) {
-    auVar32 = vcmpss_avx(auVar32,ZEXT416((uint)((local_168.v[1] - local_148.v[1]) *
+  auVar29 = ZEXT464(0x3f800000);
+  auVar26._0_12_ = ZEXT812(0);
+  auVar26._12_4_ = 0;
+  auVar27 = ZEXT1664(auVar26);
+  if (s_cameraKillCam[(int)localClientNum].initialized == false) {
+    auVar26 = vcmpss_avx(auVar26,ZEXT416((uint)((local_168.v[1] - local_148.v[1]) *
                                                 (float)local_118._16_4_ +
                                                (local_168.v[0] - local_148.v[0]) *
                                                (float)local_118._12_4_)),2);
-    auVar32 = vblendvps_avx(auVar35._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar32);
-    s_cameraKillCam[(int)param_1].vehSign = auVar32._0_4_;
-    s_cameraKillCam[(int)param_1].initialized = true;
-    s_cameraKillCam[(int)param_1].lastKillCamEntity = iVar19;
-    s_cameraKillCam[(int)param_1].lastKillCamEntityType = 0xe;
+    auVar26 = vblendvps_avx(auVar29._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar26);
+    s_cameraKillCam[(int)localClientNum].vehSign = auVar26._0_4_;
+    s_cameraKillCam[(int)localClientNum].initialized = true;
+    s_cameraKillCam[(int)localClientNum].lastKillCamEntity = entityIndex;
+    s_cameraKillCam[(int)localClientNum].lastKillCamEntityType = 0xe;
   }
-  fVar31 = 150.0;
-  fVar20 = 600.0;
-  fVar24 = -50.0;
-  auVar28 = ZEXT464(0x40a00000);
-  fVar26 = 70.0;
+  fVar25 = 150.0;
+  fVar14 = 600.0;
+  fVar18 = -50.0;
+  auVar22 = ZEXT464(0x40a00000);
+  fVar20 = 70.0;
   local_174 = 0.0;
-  fVar25 = 0.0;
-  auVar30 = ZEXT1664(auVar35._0_16_);
-  fVar27 = fVar31;
-  if (pVVar14->killCamDef != (CameraDef *)0x0) {
-    if (pVVar14->killCamDef->profile != CAMERAPROFILE_KILLCAM_VEHICLE) {
+  fVar19 = 0.0;
+  auVar24 = ZEXT1664(auVar29._0_16_);
+  fVar21 = fVar25;
+  if (pVVar11->killCamDef != (CameraDef *)0x0) {
+    if (pVVar11->killCamDef->profile != CAMERAPROFILE_KILLCAM_VEHICLE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x11a9,
                          ASSERT_TYPE_ASSERT,
                          "( vehDef->killCamDef->profile == CAMERAPROFILE_KILLCAM_VEHICLE )",
                          "Killcam for vehicle must be the correct profile: \'KillCam Vehicle\'");
     }
-    pCVar2 = pVVar14->killCamDef;
+    pCVar2 = pVVar11->killCamDef;
     local_174 = (pCVar2->kcamVeh).fovRadiusMod;
-    fVar20 = (pCVar2->kcamVeh).lookAtRadius;
-    fVar27 = (pCVar2->kcamVeh).distBack;
-    fVar31 = (pCVar2->kcamVeh).distUp;
-    fVar24 = (pCVar2->kcamVeh).distUpRadiusMod;
-    fVar25 = (pCVar2->kcamVeh).distBackRadiusMod;
-    auVar28 = ZEXT464((uint)(pCVar2->kcamVeh).traceCollRad);
-    fVar26 = (pCVar2->kcamVeh).fov;
-    auVar30 = ZEXT464((uint)(pCVar2->kcamVeh).sideMag);
+    fVar14 = (pCVar2->kcamVeh).lookAtRadius;
+    fVar21 = (pCVar2->kcamVeh).distBack;
+    fVar25 = (pCVar2->kcamVeh).distUp;
+    fVar18 = (pCVar2->kcamVeh).distUpRadiusMod;
+    fVar19 = (pCVar2->kcamVeh).distBackRadiusMod;
+    auVar22 = ZEXT464((uint)(pCVar2->kcamVeh).traceCollRad);
+    fVar20 = (pCVar2->kcamVeh).fov;
+    auVar24 = ZEXT464((uint)(pCVar2->kcamVeh).sideMag);
   }
   bVar8 = CL_TransientsWorldMP_IsActive();
-  auVar32 = vpcmpeqd_avx(ZEXT116(bVar8),ZEXT416(0));
-  auVar32 = vblendvps_avx(SUB6416(ZEXT464(0x41a00000),0),SUB6416(ZEXT464(0x41000000),0),auVar32);
-  auVar3 = vmaxss_avx(auVar32,auVar28._0_16_);
-  fVar20 = I_fclamp(SQRT((local_148.v[1] - local_168.v[1]) * (local_148.v[1] - local_168.v[1]) +
+  auVar26 = vpcmpeqd_avx(ZEXT116(bVar8),ZEXT416(0));
+  auVar26 = vblendvps_avx(SUB6416(ZEXT464(0x41a00000),0),SUB6416(ZEXT464(0x41000000),0),auVar26);
+  auVar3 = vmaxss_avx(auVar26,auVar22._0_16_);
+  fVar14 = I_fclamp(SQRT((local_148.v[1] - local_168.v[1]) * (local_148.v[1] - local_168.v[1]) +
                          (local_148.v[0] - local_168.v[0]) * (local_148.v[0] - local_168.v[0]) +
                          (local_148.v[2] - local_168.v[2]) * (local_148.v[2] - local_168.v[2])) *
-                    (auVar35._0_4_ / fVar20),0.0,auVar35._0_4_);
-  auVar28 = ZEXT464((uint)s_cameraKillCam[(int)param_1].vehSign);
-  fVar20 = auVar35._0_4_ - fVar20;
-  fVar4 = ((fVar20 * 6.0 - 15.0) * fVar20 + 10.0) * fVar20 * fVar20 * fVar20;
-  auVar29 = ZEXT464((uint)fVar4);
-  fVar21 = I_fclamp(auVar30._0_4_,0.0,auVar35._0_4_);
+                    (auVar29._0_4_ / fVar14),0.0,auVar29._0_4_);
+  auVar22 = ZEXT464((uint)s_cameraKillCam[(int)localClientNum].vehSign);
+  fVar14 = auVar29._0_4_ - fVar14;
+  fVar4 = ((fVar14 * 6.0 - 15.0) * fVar14 + 10.0) * fVar14 * fVar14 * fVar14;
+  auVar23 = ZEXT464((uint)fVar4);
+  fVar15 = I_fclamp(auVar24._0_4_,0.0,auVar29._0_4_);
   pdVar7 = DVARBOOL_bg_vehKillcamTraceShort;
-  auVar23._0_8_ = auVar29._0_8_ ^ 0x8000000080000000;
-  auVar23._8_4_ = auVar29._8_4_ ^ 0x80000000;
-  auVar23._12_4_ = auVar29._12_4_ ^ 0x80000000;
-  auVar32 = vcmpss_avx(auVar33._0_16_,auVar28._0_16_,2);
-  auVar32 = vblendvps_avx(auVar23,auVar29._0_16_,auVar32);
-  fVar21 = fVar21 * auVar32._0_4_;
-  fVar20 = ((float)local_118._12_4_ - (float)local_118._0_4_) * fVar21 + (float)local_118._0_4_;
-  fVar21 = ((float)local_118._16_4_ - (float)local_118._4_4_) * fVar21 + (float)local_118._4_4_;
-  auVar23 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar20 * fVar20));
-  auVar32 = vcmpss_avx(auVar23,ZEXT416(0x80000000),2);
-  auVar34 = auVar35._0_16_;
-  auVar32 = vblendvps_avx(auVar23,auVar34,auVar32);
-  fVar22 = auVar35._0_4_ / auVar32._0_4_;
+  auVar17._0_8_ = auVar23._0_8_ ^ 0x8000000080000000;
+  auVar17._8_4_ = auVar23._8_4_ ^ 0x80000000;
+  auVar17._12_4_ = auVar23._12_4_ ^ 0x80000000;
+  auVar26 = vcmpss_avx(auVar27._0_16_,auVar22._0_16_,2);
+  auVar26 = vblendvps_avx(auVar17,auVar23._0_16_,auVar26);
+  fVar15 = fVar15 * auVar26._0_4_;
+  fVar14 = ((float)local_118._12_4_ - (float)local_118._0_4_) * fVar15 + (float)local_118._0_4_;
+  fVar15 = ((float)local_118._16_4_ - (float)local_118._4_4_) * fVar15 + (float)local_118._4_4_;
+  auVar17 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar14 * fVar14));
+  auVar26 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
+  auVar28 = auVar29._0_16_;
+  auVar26 = vblendvps_avx(auVar17,auVar28,auVar26);
+  fVar16 = auVar29._0_4_ / auVar26._0_4_;
   if (bVar9) {
-    local_158.v[0] = s_cameraKillCam[(int)param_1].lastEyePos.v[0];
-    local_158.v[1] = s_cameraKillCam[(int)param_1].lastEyePos.v[1];
-    local_158.v[2] = s_cameraKillCam[(int)param_1].lastEyePos.v[2];
-    auVar32 = SUB6416(ZEXT464(0x80000000),0);
+    local_158.v[0] = s_cameraKillCam[(int)localClientNum].lastEyePos.v[0];
+    local_158.v[1] = s_cameraKillCam[(int)localClientNum].lastEyePos.v[1];
+    local_158.v[2] = s_cameraKillCam[(int)localClientNum].lastEyePos.v[2];
+    auVar26 = SUB6416(ZEXT464(0x80000000),0);
   }
   else {
-    fVar31 = fVar24 * fVar4 + fVar31;
-    fVar27 = fVar25 * fVar4 - fVar27;
-    local_158.v[0] = fVar27 * fVar20 * fVar22 + local_148.v[0] + fVar31 * (float)local_118._24_4_;
-    local_158.v[1] = fVar27 * fVar21 * fVar22 + local_148.v[1] + fVar31 * (float)local_118._28_4_;
-    local_158.v[2] = fVar31 * (float)local_118._32_4_ + local_148.v[2];
+    fVar25 = fVar18 * fVar4 + fVar25;
+    fVar21 = fVar19 * fVar4 - fVar21;
+    local_158.v[0] = fVar21 * fVar14 * fVar16 + local_148.v[0] + fVar25 * (float)local_118._24_4_;
+    local_158.v[1] = fVar21 * fVar15 * fVar16 + local_148.v[1] + fVar25 * (float)local_118._28_4_;
+    local_158.v[2] = fVar25 * (float)local_118._32_4_ + local_148.v[2];
     if (DVARBOOL_bg_vehKillcamTraceShort == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_vehKillcamTraceShort);
-    auVar28 = ZEXT464(0x80000000);
+    auVar22 = ZEXT464(0x80000000);
     if ((pdVar7->current).enabled == false) {
       local_138._0_8_ = local_168._0_8_;
       local_138._8_4_ = local_168.v[2];
     }
     else {
-      fVar27 = local_168.v[0] - local_158.v[0];
-      fVar31 = local_168.v[2] - local_158.v[2];
-      fVar24 = local_168.v[1] - local_158.v[1];
-      auVar23 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar27 * fVar27 + fVar31 * fVar31));
-      auVar32 = vcmpss_avx(auVar23,auVar28._0_16_,2);
-      auVar32 = vblendvps_avx(auVar23,auVar35._0_16_,auVar32);
-      fVar25 = auVar35._0_4_ / auVar32._0_4_;
-      fVar20 = SQRT((local_158.v[1] - local_148.v[1]) * (local_158.v[1] - local_148.v[1]) +
+      fVar21 = local_168.v[0] - local_158.v[0];
+      fVar25 = local_168.v[2] - local_158.v[2];
+      fVar18 = local_168.v[1] - local_158.v[1];
+      auVar17 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar21 * fVar21 + fVar25 * fVar25));
+      auVar26 = vcmpss_avx(auVar17,auVar22._0_16_,2);
+      auVar26 = vblendvps_avx(auVar17,auVar29._0_16_,auVar26);
+      fVar19 = auVar29._0_4_ / auVar26._0_4_;
+      fVar14 = SQRT((local_158.v[1] - local_148.v[1]) * (local_158.v[1] - local_148.v[1]) +
                     (local_158.v[0] - local_148.v[0]) * (local_158.v[0] - local_148.v[0]) +
                     (local_158.v[2] - local_148.v[2]) * (local_158.v[2] - local_148.v[2])) * 0.5;
-      local_138._4_4_ = fVar25 * fVar24 * fVar20 + local_158.v[1];
-      local_138._0_4_ = fVar25 * fVar27 * fVar20 + local_158.v[0];
-      local_138._8_4_ = fVar25 * fVar31 * fVar20 + local_158.v[2];
+      local_138._4_4_ = fVar19 * fVar18 * fVar14 + local_158.v[1];
+      local_138._0_4_ = fVar19 * fVar21 * fVar14 + local_158.v[0];
+      local_138._8_4_ = fVar19 * fVar25 * fVar14 + local_158.v[2];
     }
     CG_Camera_Orbit_Trace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,auVar3._0_4_,
-               (int)(pcVar12->nextState).number,(vec3_t *)local_138,&local_158,0x811,auVar33._0_4_,
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,auVar3._0_4_,
+               (int)(cent->nextState).number,(vec3_t *)local_138,&local_158,0x811,auVar27._0_4_,
                &local_158);
-    auVar34 = auVar35._0_16_;
-    auVar32 = auVar28._0_16_;
+    auVar28 = auVar29._0_16_;
+    auVar26 = auVar22._0_16_;
   }
-  fVar20 = local_168.v[0] - local_158.v[0];
-  fVar27 = local_168.v[2] - local_158.v[2];
-  fVar31 = local_168.v[1] - local_158.v[1];
-  fVar25 = SQRT(fVar31 * fVar31 + fVar20 * fVar20 + fVar27 * fVar27);
-  auVar32 = vcmpss_avx(ZEXT416((uint)fVar25),auVar32,2);
-  auVar32 = vblendvps_avx(ZEXT416((uint)fVar25),auVar34,auVar32);
-  fVar24 = auVar34._0_4_ / auVar32._0_4_;
-  local_128.v[0] = fVar24 * fVar20;
-  local_128.v[1] = fVar24 * fVar31;
-  local_128.v[2] = fVar24 * fVar27;
-  if (0.001 < fVar25) {
-    local_138._8_4_ = auVar33._0_4_;
+  fVar14 = local_168.v[0] - local_158.v[0];
+  fVar21 = local_168.v[2] - local_158.v[2];
+  fVar25 = local_168.v[1] - local_158.v[1];
+  fVar19 = SQRT(fVar25 * fVar25 + fVar14 * fVar14 + fVar21 * fVar21);
+  auVar26 = vcmpss_avx(ZEXT416((uint)fVar19),auVar26,2);
+  auVar26 = vblendvps_avx(ZEXT416((uint)fVar19),auVar28,auVar26);
+  fVar18 = auVar28._0_4_ / auVar26._0_4_;
+  local_128.v[0] = fVar18 * fVar14;
+  local_128.v[1] = fVar18 * fVar25;
+  local_128.v[2] = fVar18 * fVar21;
+  if (0.001 < fVar19) {
+    local_138._8_4_ = auVar27._0_4_;
     local_138._4_4_ = local_138._8_4_;
     local_138._0_4_ = local_138._8_4_;
     bVar9 = VecNCompareCustomEpsilon(local_128.v,(float *)local_138,0.001,3);
@@ -8643,21 +8716,21 @@ void __cdecl CG_Camera_KillCam_Vehicles_Update(LocalClientNum_t param_1,RefdefVi
   local_128._0_4_ = local_118._0_4_;
   local_128._4_4_ = local_118._4_4_;
 LAB_1403cea22:
-  BG_AxisFromForward(&local_128,identityMatrix33.m + 2,&param_2->axis);
-  AxisToAngles(&param_2->axis,&pcVar11->refdefViewAngles);
-  RefdefView_SetOrg(param_2,&local_158);
-  CG_ShakeCamera(param_1);
-  CG_PerturbCamera(pcVar11);
-  fVar26 = fVar4 * local_174 + fVar26;
-  CG_View_UpdateFov(param_1,fVar26);
-  s_cameraKillCam[(int)param_1].lastLookAtEntPos.v[0] = local_168.v[0];
-  s_cameraKillCam[(int)param_1].lastLookAtEntPos.v[1] = local_168.v[1];
-  s_cameraKillCam[(int)param_1].lastLookAtEntPos.v[2] = local_168.v[2];
-  s_cameraKillCam[(int)param_1].lastEyePos.v[0] = local_158.v[0];
-  s_cameraKillCam[(int)param_1].lastEyePos.v[2] = local_158.v[2];
-  s_cameraKillCam[(int)param_1].lastEyePos.v[1] = local_158.v[1];
-  MatrixCopy33(&param_2->axis,ptVar18);
-  s_cameraKillCam[(int)param_1].lastFov = fVar26;
+  BG_AxisFromForward(&local_128,identityMatrix33.m + 2,&inOutRefDef->axis);
+  AxisToAngles(&inOutRefDef->axis,&cgameGlob->refdefViewAngles);
+  RefdefView_SetOrg(inOutRefDef,&local_158);
+  CG_ShakeCamera(localClientNum);
+  CG_PerturbCamera(cgameGlob);
+  fVar20 = fVar4 * local_174 + fVar20;
+  CG_View_UpdateFov(localClientNum,fVar20);
+  s_cameraKillCam[(int)localClientNum].lastLookAtEntPos.v[0] = local_168.v[0];
+  s_cameraKillCam[(int)localClientNum].lastLookAtEntPos.v[1] = local_168.v[1];
+  s_cameraKillCam[(int)localClientNum].lastLookAtEntPos.v[2] = local_168.v[2];
+  s_cameraKillCam[(int)localClientNum].lastEyePos.v[0] = local_158.v[0];
+  s_cameraKillCam[(int)localClientNum].lastEyePos.v[2] = local_158.v[2];
+  s_cameraKillCam[(int)localClientNum].lastEyePos.v[1] = local_158.v[1];
+  MatrixCopy33(&inOutRefDef->axis,dst);
+  s_cameraKillCam[(int)localClientNum].lastFov = fVar20;
   return;
 }
 
@@ -8725,7 +8798,8 @@ void __thiscall ClientCameraDeathCam::Reset(ClientCameraDeathCam *this)
 
 void __thiscall
 ClientCameraDeathCam::Update
-          (ClientCameraDeathCam *this,LocalClientNum_t param_1,float param_2,RefdefView *param_3)
+          (ClientCameraDeathCam *this,LocalClientNum_t localClientNum,float frametime,
+          RefdefView *inOutRefDef)
 
 {
   undefined1 auVar1 [16];
@@ -8781,7 +8855,7 @@ ClientCameraDeathCam::Update
     AxisToQuat(&this->targetAxis,&local_f8);
     QuatNlerp(&local_e8,&local_f8,fVar9,&local_d8);
     QuatToAxis(&local_d8,&local_c8);
-    this->time = param_2 + this->time;
+    this->time = frametime + this->time;
   }
   else {
     fVar7 = (this->targetEyePos).v[0];
@@ -8792,11 +8866,11 @@ ClientCameraDeathCam::Update
     local_128.v[2] = fVar11;
     MatrixCopy33(&this->targetAxis,&local_c8);
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar6 = 0x7ff;
   if (this->camType == VEHICLE) {
     if (this->vehEntNum != 0x7ff) {
-      pcVar4 = CG_GetEntity(param_1,this->vehEntNum);
+      pcVar4 = CG_GetEntity(localClientNum,this->vehEntNum);
       if (((pcVar4->flags & 1) == 0) || (bVar2 = BG_IsVehicleEntity(&pcVar4->nextState), !bVar2)) {
         this->vehEntNum = 0x7ff;
       }
@@ -8815,7 +8889,7 @@ ClientCameraDeathCam::Update
         BG_AxisFromForward(&local_108,identityMatrix33.m + 2,&local_c8);
       }
     }
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -8828,17 +8902,18 @@ ClientCameraDeathCam::Update
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x98,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      pcVar4 = CG_GetEntity(param_1,(pcVar5->predictedPlayerState).corpseIndex +
-                                    ComCharacterLimits::ms_gameData.m_characterCount);
+      pcVar4 = CG_GetEntity(localClientNum,
+                            (pcVar5->predictedPlayerState).corpseIndex +
+                            ComCharacterLimits::ms_gameData.m_characterCount);
       if ((pcVar4 != (centity_t *)0x0) && ((pcVar4->flags & 1) != 0)) {
         iVar6 = (int)(pcVar4->nextState).number;
       }
     }
   }
   this->corpseEntNum = iVar6;
-  RefdefView_SetOrg(param_3,&local_128);
-  MatrixCopy33(&local_c8,&param_3->axis);
-  AxisToAngles(&param_3->axis,&pcVar3->refdefViewAngles);
+  RefdefView_SetOrg(inOutRefDef,&local_128);
+  MatrixCopy33(&local_c8,&inOutRefDef->axis);
+  AxisToAngles(&inOutRefDef->axis,&pcVar3->refdefViewAngles);
   return;
 }
 
@@ -8880,7 +8955,7 @@ ClientCameraDeathCam::Update
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *param_2)
+void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
   undefined4 uVar1;
@@ -8921,14 +8996,14 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_178;
-  pCVar14 = s_cameraDeathCam + (int)param_1;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
+  pCVar14 = s_cameraDeathCam + (int)localClientNum;
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar10 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1291,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar11 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1257,
@@ -8939,36 +9014,40 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
                            GameModeFlagValues::ms_mpValue,0x33);
   if (((!bVar9) || (bVar9 = XCamData::IsActive(&pcVar11->xCam), bVar9)) ||
      (bVar9 = XCamData::AreValuesValid(&pcVar11->xCam), !bVar9)) {
-    pcVar11 = CG_GetLocalClientGlobals(param_1);
+    pcVar11 = CG_GetLocalClientGlobals(localClientNum);
     uVar18 = (pcVar11->predictedPlayerState).stats[4];
     pcVar12 = (centity_t *)0x0;
     if (((0 < (int)uVar18) && (pcVar12 = (centity_t *)0x0, uVar18 < 0x7ff)) &&
-       ((pcVar12 = CG_GetEntity(param_1,uVar18), pcVar12 == (centity_t *)0x0 ||
+       ((pcVar12 = CG_GetEntity(localClientNum,uVar18), pcVar12 == (centity_t *)0x0 ||
         (bVar9 = BG_IsVehicleEntity(&pcVar12->nextState), !bVar9)))) {
       pcVar12 = (centity_t *)0x0;
     }
     if (pcVar12 == (centity_t *)0x0) {
-      if (s_cameraTransition[(int)param_1].lastWasUsingTuret != false) {
-        fVar15 = s_cameraTransition[(int)param_1].last1stViewEyePos.v[2];
-        *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceEyePos =
-             *(undefined8 *)&s_cameraTransition[(int)param_1].last1stViewEyePos;
-        uVar3 = *(undefined8 *)&s_cameraTransition[(int)param_1].last1stViewAxis;
-        uVar4 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].last1stViewAxis + 8);
-        uVar5 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].last1stViewAxis + 0x10);
-        uVar6 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].last1stViewAxis + 0x18);
-        s_cameraDeathCam[(int)param_1].sourceEyePos.v[2] = fVar15;
-        uVar1 = *(undefined4 *)((longlong)&s_cameraTransition[(int)param_1].last1stViewAxis + 0x20);
-        *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceAxis = uVar3;
-        *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 8) = uVar4;
-        *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x10) = uVar5;
-        *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x18) = uVar6;
-        *(undefined4 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x20) = uVar1;
-        s_cameraDeathCam[(int)param_1].supportsFOV = false;
-        s_cameraDeathCam[(int)param_1].vehEntNum = 0x7ff;
+      if (s_cameraTransition[(int)localClientNum].lastWasUsingTuret != false) {
+        fVar15 = s_cameraTransition[(int)localClientNum].last1stViewEyePos.v[2];
+        *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceEyePos =
+             *(undefined8 *)&s_cameraTransition[(int)localClientNum].last1stViewEyePos;
+        uVar3 = *(undefined8 *)&s_cameraTransition[(int)localClientNum].last1stViewAxis;
+        uVar4 = *(undefined8 *)
+                 ((longlong)&s_cameraTransition[(int)localClientNum].last1stViewAxis + 8);
+        uVar5 = *(undefined8 *)
+                 ((longlong)&s_cameraTransition[(int)localClientNum].last1stViewAxis + 0x10);
+        uVar6 = *(undefined8 *)
+                 ((longlong)&s_cameraTransition[(int)localClientNum].last1stViewAxis + 0x18);
+        s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2] = fVar15;
+        uVar1 = *(undefined4 *)
+                 ((longlong)&s_cameraTransition[(int)localClientNum].last1stViewAxis + 0x20);
+        *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceAxis = uVar3;
+        *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 8) = uVar4;
+        *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x10) = uVar5;
+        *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x18) = uVar6;
+        *(undefined4 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x20) = uVar1;
+        s_cameraDeathCam[(int)localClientNum].supportsFOV = false;
+        s_cameraDeathCam[(int)localClientNum].vehEntNum = 0x7ff;
         pCVar14->camType = USING_TURRET;
-        s_cameraDeathCam[(int)param_1].time = 0.0;
-        s_cameraDeathCam[(int)param_1].totalTime = 0.75;
-        AxisToAngles(&s_cameraDeathCam[(int)param_1].sourceAxis,(vec3_t *)&local_130);
+        s_cameraDeathCam[(int)localClientNum].time = 0.0;
+        s_cameraDeathCam[(int)localClientNum].totalTime = 0.75;
+        AxisToAngles(&s_cameraDeathCam[(int)localClientNum].sourceAxis,(vec3_t *)&local_130);
         pdVar7 = DCONST_DVARFLT_bg_deathCamTurretMaxPitchDeg;
         auVar21._0_12_ = ZEXT812(0);
         auVar21._12_4_ = 0;
@@ -8991,7 +9070,7 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
         fStack_12c = (float)(pcVar10->predictedPlayerState).stats[1];
         local_130 = I_fclamp(local_130,-auVar2._0_4_,auVar2._0_4_);
         local_128 = 0.0;
-        AnglesToAxis((vec3_t *)&local_130,&s_cameraDeathCam[(int)param_1].targetAxis);
+        AnglesToAxis((vec3_t *)&local_130,&s_cameraDeathCam[(int)localClientNum].targetAxis);
         pdVar7 = DCONST_DVARFLT_bg_deathCamTurretVertOffset;
         if (DCONST_DVARFLT_bg_deathCamTurretVertOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9002,12 +9081,12 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_deathCamTurretVertOffset);
         pdVar8 = DCONST_DVARFLT_bg_deathCamTurretBackOffset;
         fVar15 = (pdVar7->current).value;
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[0] =
-             fVar15 * 0.0 + s_cameraDeathCam[(int)param_1].sourceEyePos.v[0];
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[1] =
-             fVar15 * 0.0 + s_cameraDeathCam[(int)param_1].sourceEyePos.v[1];
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[2] =
-             fVar15 * 1.0 + s_cameraDeathCam[(int)param_1].sourceEyePos.v[2];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0] =
+             fVar15 * 0.0 + s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[0];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1] =
+             fVar15 * 0.0 + s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[1];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2] =
+             fVar15 * 1.0 + s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2];
         if (pdVar8 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -9016,35 +9095,37 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
         }
         Dvar_CheckFrontendServerThread(pdVar8);
         fVar15 = (float)((pdVar8->current).unsignedInt ^ uVar18);
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[0] =
-             fVar15 * *(float *)&s_cameraDeathCam[(int)param_1].targetAxis +
-             s_cameraDeathCam[(int)param_1].targetEyePos.v[0];
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[1] =
-             fVar15 * *(float *)((longlong)&s_cameraDeathCam[(int)param_1].targetAxis + 4) +
-             s_cameraDeathCam[(int)param_1].targetEyePos.v[1];
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[2] =
-             fVar15 * *(float *)((longlong)&s_cameraDeathCam[(int)param_1].targetAxis + 8) +
-             s_cameraDeathCam[(int)param_1].targetEyePos.v[2];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0] =
+             fVar15 * *(float *)&s_cameraDeathCam[(int)localClientNum].targetAxis +
+             s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1] =
+             fVar15 * *(float *)((longlong)&s_cameraDeathCam[(int)localClientNum].targetAxis + 4) +
+             s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2] =
+             fVar15 * *(float *)((longlong)&s_cameraDeathCam[(int)localClientNum].targetAxis + 8) +
+             s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2];
       }
     }
     else {
-      fVar15 = s_cameraTransition[(int)param_1].lastViewEyePos.v[2];
-      *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceEyePos =
-           *(undefined8 *)&s_cameraTransition[(int)param_1].lastViewEyePos;
-      uVar3 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].lastViewAxis + 8);
-      uVar4 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].lastViewAxis + 0x10);
-      uVar5 = *(undefined8 *)((longlong)&s_cameraTransition[(int)param_1].lastViewAxis + 0x18);
-      *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceAxis =
-           *(undefined8 *)&s_cameraTransition[(int)param_1].lastViewAxis;
-      *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 8) = uVar3;
-      *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x10) = uVar4;
-      *(undefined8 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x18) = uVar5;
-      s_cameraDeathCam[(int)param_1].sourceEyePos.v[2] = fVar15;
-      *(undefined4 *)((longlong)&s_cameraDeathCam[(int)param_1].sourceAxis + 0x20) =
-           *(undefined4 *)((longlong)&s_cameraTransition[(int)param_1].lastViewAxis + 0x20);
+      fVar15 = s_cameraTransition[(int)localClientNum].lastViewEyePos.v[2];
+      *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceEyePos =
+           *(undefined8 *)&s_cameraTransition[(int)localClientNum].lastViewEyePos;
+      uVar3 = *(undefined8 *)((longlong)&s_cameraTransition[(int)localClientNum].lastViewAxis + 8);
+      uVar4 = *(undefined8 *)
+               ((longlong)&s_cameraTransition[(int)localClientNum].lastViewAxis + 0x10);
+      uVar5 = *(undefined8 *)
+               ((longlong)&s_cameraTransition[(int)localClientNum].lastViewAxis + 0x18);
+      *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceAxis =
+           *(undefined8 *)&s_cameraTransition[(int)localClientNum].lastViewAxis;
+      *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 8) = uVar3;
+      *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x10) = uVar4;
+      *(undefined8 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x18) = uVar5;
+      s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2] = fVar15;
+      *(undefined4 *)((longlong)&s_cameraDeathCam[(int)localClientNum].sourceAxis + 0x20) =
+           *(undefined4 *)((longlong)&s_cameraTransition[(int)localClientNum].lastViewAxis + 0x20);
       pCVar14->camType = VEHICLE;
-      local_130 = -*(float *)&param_2->axis;
-      fStack_12c = -*(float *)((longlong)&param_2->axis + 4);
+      local_130 = -*(float *)&inOutRefDef->axis;
+      fStack_12c = -*(float *)((longlong)&inOutRefDef->axis + 4);
       auVar16 = ZEXT416((uint)SQRT(fStack_12c * fStack_12c + local_130 * local_130));
       auVar2 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
       fVar19 = 0.0;
@@ -9072,7 +9153,7 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
       fVar15 = -1.0;
       local_138[0] = -1.0;
       CL_TransientsWorldMP_IsActive();
-      local_f8._0_4_ = param_1 * 3 + 2;
+      local_f8._0_4_ = localClientNum * 3 + 2;
       local_ec._28_8_ = 0;
       local_c8 = XCAM_FOV_APERTURE;
       local_c4[0]._4_4_ = fVar19;
@@ -9105,24 +9186,24 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
       lVar13 = 4;
       do {
         local_120.v[2] =
-             fVar19 * (float)local_128 + s_cameraDeathCam[(int)param_1].sourceEyePos.v[2] +
+             fVar19 * (float)local_128 + s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2] +
              fVar20 * 1.0;
-        local_f8._4_8_ = *(undefined8 *)&s_cameraDeathCam[(int)param_1].sourceEyePos;
+        local_f8._4_8_ = *(undefined8 *)&s_cameraDeathCam[(int)localClientNum].sourceEyePos;
         auVar2 = vunpcklps_avx(ZEXT416((uint)(fVar19 * local_130 +
-                                              s_cameraDeathCam[(int)param_1].sourceEyePos.v[0] +
-                                             fVar20 * 0.0)),
+                                              s_cameraDeathCam[(int)localClientNum].sourceEyePos.v
+                                              [0] + fVar20 * 0.0)),
                                ZEXT416((uint)(fVar19 * fStack_12c +
-                                              s_cameraDeathCam[(int)param_1].sourceEyePos.v[1] +
-                                             fVar20 * 0.0)));
-        local_ec._0_4_ = s_cameraDeathCam[(int)param_1].sourceEyePos.v[2];
+                                              s_cameraDeathCam[(int)localClientNum].sourceEyePos.v
+                                              [1] + fVar20 * 0.0)));
+        local_ec._0_4_ = s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2];
         local_120._0_8_ = auVar2._0_8_;
         local_ec._4_8_ = local_120._0_8_;
         local_ec._12_4_ = local_120.v[2];
         CG_Camera_Trace((CameraTraceInfo *)local_f8,&local_120,local_138);
         if (fVar15 < local_138[0]) {
-          s_cameraDeathCam[(int)param_1].targetEyePos.v[0] = local_120.v[0];
-          s_cameraDeathCam[(int)param_1].targetEyePos.v[2] = local_120.v[2];
-          s_cameraDeathCam[(int)param_1].targetEyePos.v[1] = local_120.v[1];
+          s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0] = local_120.v[0];
+          s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2] = local_120.v[2];
+          s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1] = local_120.v[1];
           bVar9 = true;
           fVar15 = local_138[0];
         }
@@ -9132,19 +9213,19 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
         lVar13 = lVar13 + -1;
       } while (lVar13 != 0);
       if (!bVar9) {
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[0] =
-             s_cameraDeathCam[(int)param_1].sourceEyePos.v[0];
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[1] =
-             s_cameraDeathCam[(int)param_1].sourceEyePos.v[1];
-        s_cameraDeathCam[(int)param_1].targetEyePos.v[2] =
-             s_cameraDeathCam[(int)param_1].sourceEyePos.v[2];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0] =
+             s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[0];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1] =
+             s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[1];
+        s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2] =
+             s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2];
       }
-      fVar15 = s_cameraDeathCam[(int)param_1].sourceEyePos.v[0] -
-               s_cameraDeathCam[(int)param_1].targetEyePos.v[0];
-      fVar19 = s_cameraDeathCam[(int)param_1].sourceEyePos.v[1] -
-               s_cameraDeathCam[(int)param_1].targetEyePos.v[1];
-      fVar20 = s_cameraDeathCam[(int)param_1].sourceEyePos.v[2] -
-               s_cameraDeathCam[(int)param_1].targetEyePos.v[2];
+      fVar15 = s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[0] -
+               s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0];
+      fVar19 = s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[1] -
+               s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1];
+      fVar20 = s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2] -
+               s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2];
       auVar16 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar15 * fVar15 + fVar20 * fVar20));
       auVar2 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
       auVar2 = vblendvps_avx(auVar16,auVar22._0_16_,auVar2);
@@ -9152,33 +9233,33 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
       local_110[0]._0_4_ = fVar17 * fVar15;
       local_110[0]._8_4_ = fVar17 * fVar20;
       local_110[0]._4_4_ = fVar17 * fVar19;
-      BG_AxisFromForward(local_110,identityMatrix33.m + 2,&s_cameraDeathCam[(int)param_1].targetAxis
-                        );
-      s_cameraDeathCam[(int)param_1].time = 0.0;
-      s_cameraDeathCam[(int)param_1].totalTime = 0.5;
-      s_cameraDeathCam[(int)param_1].vehEntNum = (int)(pcVar12->nextState).number;
+      BG_AxisFromForward(local_110,identityMatrix33.m + 2,
+                         &s_cameraDeathCam[(int)localClientNum].targetAxis);
+      s_cameraDeathCam[(int)localClientNum].time = 0.0;
+      s_cameraDeathCam[(int)localClientNum].totalTime = 0.5;
+      s_cameraDeathCam[(int)localClientNum].vehEntNum = (int)(pcVar12->nextState).number;
     }
   }
   else {
     pCVar14->camType = EXECUTION;
     XCamValues::XCamValues((XCamValues *)local_f8);
     XCamData::GetValues(&pcVar10->xCam,(XCamValues *)local_f8);
-    s_cameraDeathCam[(int)param_1].sourceEyePos.v[0] = (float)local_f8._0_4_;
-    s_cameraDeathCam[(int)param_1].sourceEyePos.v[2] = (float)local_f8._8_4_;
-    s_cameraDeathCam[(int)param_1].sourceEyePos.v[1] = (float)local_f8._4_4_;
-    MatrixCopy33((tmat33_t<vec3_t> *)local_ec,&s_cameraDeathCam[(int)param_1].sourceAxis);
-    s_cameraDeathCam[(int)param_1].sourceFOV = (float)local_c4[0]._0_4_;
-    s_cameraDeathCam[(int)param_1].targetEyePos.v[0] = (float)local_f8._0_4_;
-    s_cameraDeathCam[(int)param_1].targetEyePos.v[2] = (float)local_f8._8_4_;
-    s_cameraDeathCam[(int)param_1].targetEyePos.v[1] = (float)local_f8._4_4_;
-    MatrixCopy33((tmat33_t<vec3_t> *)local_ec,&s_cameraDeathCam[(int)param_1].targetAxis);
-    AxisToAngles(&s_cameraDeathCam[(int)param_1].targetAxis,local_110);
+    s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[0] = (float)local_f8._0_4_;
+    s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[2] = (float)local_f8._8_4_;
+    s_cameraDeathCam[(int)localClientNum].sourceEyePos.v[1] = (float)local_f8._4_4_;
+    MatrixCopy33((tmat33_t<vec3_t> *)local_ec,&s_cameraDeathCam[(int)localClientNum].sourceAxis);
+    s_cameraDeathCam[(int)localClientNum].sourceFOV = (float)local_c4[0]._0_4_;
+    s_cameraDeathCam[(int)localClientNum].targetEyePos.v[0] = (float)local_f8._0_4_;
+    s_cameraDeathCam[(int)localClientNum].targetEyePos.v[2] = (float)local_f8._8_4_;
+    s_cameraDeathCam[(int)localClientNum].targetEyePos.v[1] = (float)local_f8._4_4_;
+    MatrixCopy33((tmat33_t<vec3_t> *)local_ec,&s_cameraDeathCam[(int)localClientNum].targetAxis);
+    AxisToAngles(&s_cameraDeathCam[(int)localClientNum].targetAxis,local_110);
     local_110[0].v[2] = 0.0;
-    AnglesToAxis(local_110,&s_cameraDeathCam[(int)param_1].targetAxis);
-    s_cameraDeathCam[(int)param_1].supportsFOV = true;
-    s_cameraDeathCam[(int)param_1].targetFOV = (float)local_c4[0]._0_4_;
-    s_cameraDeathCam[(int)param_1].time = 0.0;
-    s_cameraDeathCam[(int)param_1].totalTime = 0.0;
+    AnglesToAxis(local_110,&s_cameraDeathCam[(int)localClientNum].targetAxis);
+    s_cameraDeathCam[(int)localClientNum].supportsFOV = true;
+    s_cameraDeathCam[(int)localClientNum].targetFOV = (float)local_c4[0]._0_4_;
+    s_cameraDeathCam[(int)localClientNum].time = 0.0;
+    s_cameraDeathCam[(int)localClientNum].totalTime = 0.0;
   }
   return;
 }
@@ -9213,7 +9294,7 @@ void __cdecl CG_Camera_DeathCam_Detect(LocalClientNum_t param_1,RefdefView *para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_DeathCam_Update(LocalClientNum_t param_1,RefdefView *param_2)
+bool __cdecl CG_Camera_DeathCam_Update(LocalClientNum_t localClientNum,RefdefView *inOutRefDef)
 
 {
   int iVar1;
@@ -9222,32 +9303,32 @@ bool __cdecl CG_Camera_DeathCam_Update(LocalClientNum_t param_1,RefdefView *para
   bool bVar3;
   float fVar4;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1324,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   iVar1 = (pcVar2->predictedPlayerState).pm_type;
-  this = s_cameraDeathCam + (int)param_1;
+  this = s_cameraDeathCam + (int)localClientNum;
   bVar3 = this->camType != INACTIVE;
   if (this->camType == INACTIVE) {
     if (6 < iVar1) {
-      CG_Camera_DeathCam_Detect(param_1,param_2);
+      CG_Camera_DeathCam_Detect(localClientNum,inOutRefDef);
       bVar3 = this->camType != INACTIVE;
     }
   }
   else if (iVar1 < 7) {
-    s_cameraDeathCam[(int)param_1].vehEntNum = 0x7ff;
+    s_cameraDeathCam[(int)localClientNum].vehEntNum = 0x7ff;
     this->camType = INACTIVE;
-    s_cameraDeathCam[(int)param_1].time = 0.0;
-    s_cameraDeathCam[(int)param_1].totalTime = 0.0;
-    s_cameraDeathCam[(int)param_1].supportsFOV = false;
+    s_cameraDeathCam[(int)localClientNum].time = 0.0;
+    s_cameraDeathCam[(int)localClientNum].totalTime = 0.0;
+    s_cameraDeathCam[(int)localClientNum].supportsFOV = false;
     return false;
   }
   if (bVar3) {
     fVar4 = Com_GetTimeScale();
-    ClientCameraDeathCam::Update(this,param_1,fVar4 * cls.frametime_base,param_2);
+    ClientCameraDeathCam::Update(this,localClientNum,fVar4 * cls.frametime_base,inOutRefDef);
     if (6 < iVar1) {
       return true;
     }
@@ -9260,29 +9341,30 @@ bool __cdecl CG_Camera_DeathCam_Update(LocalClientNum_t param_1,RefdefView *para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_Camera_DeathCam_IsFOVSet(LocalClientNum_t param_1,float *param_2)
+bool __cdecl CG_Camera_DeathCam_IsFOVSet(LocalClientNum_t localClientNum,float *outViewFOV)
 
 {
   float fVar1;
   float fVar2;
   
-  if ((s_cameraDeathCam[(int)param_1].camType != INACTIVE) &&
-     (s_cameraDeathCam[(int)param_1].supportsFOV != false)) {
-    *param_2 = s_cameraDeathCam[(int)param_1].targetFOV;
-    if (s_cameraDeathCam[(int)param_1].time < s_cameraDeathCam[(int)param_1].totalTime) {
-      if (s_cameraDeathCam[(int)param_1].totalTime <= 0.0) {
+  if ((s_cameraDeathCam[(int)localClientNum].camType != INACTIVE) &&
+     (s_cameraDeathCam[(int)localClientNum].supportsFOV != false)) {
+    *outViewFOV = s_cameraDeathCam[(int)localClientNum].targetFOV;
+    if (s_cameraDeathCam[(int)localClientNum].time < s_cameraDeathCam[(int)localClientNum].totalTime
+       ) {
+      if (s_cameraDeathCam[(int)localClientNum].totalTime <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1351,
                            ASSERT_TYPE_ASSERT,"( 0.0f ) < ( deathCam.totalTime )",
                            "%s < %s\n\t%g, %g");
       }
       fVar2 = 1.0;
-      fVar1 = I_fclamp(s_cameraDeathCam[(int)param_1].time /
-                       s_cameraDeathCam[(int)param_1].totalTime,0.0,1.0);
+      fVar1 = I_fclamp(s_cameraDeathCam[(int)localClientNum].time /
+                       s_cameraDeathCam[(int)localClientNum].totalTime,0.0,1.0);
       fVar1 = fVar2 - fVar1;
       fVar1 = fVar2 - fVar1 * fVar1 * fVar1;
-      *param_2 = (fVar2 - fVar1) * s_cameraDeathCam[(int)param_1].sourceFOV +
-                 fVar1 * s_cameraDeathCam[(int)param_1].targetFOV;
+      *outViewFOV = (fVar2 - fVar1) * s_cameraDeathCam[(int)localClientNum].sourceFOV +
+                    fVar1 * s_cameraDeathCam[(int)localClientNum].targetFOV;
     }
     return true;
   }
@@ -9295,20 +9377,21 @@ bool __cdecl CG_Camera_DeathCam_IsFOVSet(LocalClientNum_t param_1,float *param_2
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
-bool __cdecl CG_Camera_ShouldInterpolateViewTransition(LocalClientNum_t param_1,CameraType param_2)
+bool __cdecl
+CG_Camera_ShouldInterpolateViewTransition(LocalClientNum_t localClientNum,CameraType nextCameraType)
 
 {
   bool bVar1;
   CameraDef *pCVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x135b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (CAMERA_RCPLANE < param_2) {
+  if (CAMERA_RCPLANE < nextCameraType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0xdab,
                        ASSERT_TYPE_ASSERT,
@@ -9317,13 +9400,13 @@ bool __cdecl CG_Camera_ShouldInterpolateViewTransition(LocalClientNum_t param_1,
   }
   bVar1 = bitarray_base<bitarray<256>_>::testBit
                     ((bitarray_base<bitarray<256>_> *)
-                     &s_cameraStates[(int)param_1].transInterpDisabledBits,param_2);
+                     &s_cameraStates[(int)localClientNum].transInterpDisabledBits,nextCameraType);
   if (bVar1) {
     return false;
   }
-  if (((param_2 != CAMERA_INVALID) && ((int)param_2 < 0x100)) && (param_2 + ~CAMERA_INVALID < 0xfa))
-  {
-    pCVar2 = BG_Camera_GetDef(param_2);
+  if (((nextCameraType != CAMERA_INVALID) && ((int)nextCameraType < 0x100)) &&
+     (nextCameraType + ~CAMERA_INVALID < 0xfa)) {
+    pCVar2 = BG_Camera_GetDef(nextCameraType);
     if (pCVar2 == (CameraDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera.cpp",0x1365,

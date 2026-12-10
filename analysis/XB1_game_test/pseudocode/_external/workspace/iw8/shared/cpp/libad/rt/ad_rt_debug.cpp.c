@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_DebugInit(AD_RT_Options *param_1)
+void __cdecl AD_DebugInit(AD_RT_Options *options)
 
 {
   return;
@@ -25,16 +25,16 @@ void __cdecl AD_DebugDestroy(void)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_SetLogBreakLevel(AD_LogCategory param_1)
+void __cdecl AD_SetLogBreakLevel(AD_LogCategory minCategory)
 
 {
-  if (Always < param_1) {
+  if (Always < minCategory) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_debug.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"minCategory < AD_LogCategory::Max",
                        "minCategory < AD_LogCategory::Max");
   }
-  s_breakLevel = param_1;
+  s_breakLevel = minCategory;
   return;
 }
 
@@ -43,7 +43,7 @@ void __cdecl AD_SetLogBreakLevel(AD_LogCategory param_1)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_Unused<AD_RT_Options_const_*>(AD_RT_Options **param_1)
+void __cdecl AD_Unused<AD_RT_Options_const_*>(AD_RT_Options **__formal)
 
 {
   return;

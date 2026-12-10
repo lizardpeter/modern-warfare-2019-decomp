@@ -16,9 +16,9 @@ int __thiscall hknpTriggerModifier::getEnabledFunctions(hknpTriggerModifier *thi
 
 void __thiscall
 hknpTriggerModifier::manifoldCreatedCallback
-          (hknpTriggerModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldCreatedCallbackInput *param_5)
+          (hknpTriggerModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,
+          ManifoldCreatedCallbackInput *info)
 
 {
   ushort *puVar1;
@@ -38,30 +38,30 @@ hknpTriggerModifier::manifoldCreatedCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  lVar3 = param_3->_padding_;
-  phVar4 = param_5->m_collisionCache;
-  lVar5 = param_4->_padding_;
+  lVar3 = cdBodyA->_padding_;
+  phVar4 = info->m_collisionCache;
+  lVar5 = cdBodyB->_padding_;
   puVar1 = (ushort *)((longlong)&phVar4->_padding_ + 2);
   *puVar1 = *puVar1 | 4;
   if (((*(uint *)(lVar5 + 0x44) | *(uint *)(lVar3 + 0x44)) & 0x10) == 0) {
     phVar4->m_collisionFlags = (hknpCollisionFlags)((uint)phVar4->m_collisionFlags | 0x200);
   }
-  else if ((*(char *)(param_3->_padding_ + 0x30) == '\x03') ||
-          (*(char *)(param_4->_padding_ + 0x30) == '\x03')) {
+  else if ((*(char *)(cdBodyA->_padding_ + 0x30) == '\x03') ||
+          (*(char *)(cdBodyB->_padding_ + 0x30) == '\x03')) {
     (phVar4->m_maxImpulse).m_value = 0;
     phVar4->m_fractionOfClippedImpulseToApply = '\0';
   }
   else {
     local_30 = *(undefined4 *)(lVar3 + 0x70);
-    local_1c = (undefined4)param_4->_padding_;
+    local_1c = (undefined4)cdBodyB->_padding_;
     local_2c = *(undefined4 *)(lVar5 + 0x70);
-    local_20 = (undefined4)param_3->_padding_;
+    local_20 = (undefined4)cdBodyA->_padding_;
     phVar4->m_collisionFlags = (hknpCollisionFlags)((uint)phVar4->m_collisionFlags | 0x200);
     local_38 = 0x20;
     local_36 = 0x400;
     local_28 = 2;
     local_24 = 0;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_38);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_38);
     phVar2 = &(phVar4->m_manifoldSolverInfo).m_flags;
     phVar2->m_storage = phVar2->m_storage | 8;
   }
@@ -79,9 +79,9 @@ hknpTriggerModifier::manifoldCreatedCallback
 
 void __thiscall
 hknpTriggerModifier::manifoldProcessCallback
-          (hknpTriggerModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifold *param_5)
+          (hknpTriggerModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,
+          hknpManifold *manifold)
 
 {
   hkFlags<hknpManifoldSolverInfo::FlagsEnum,unsigned_short> *phVar1;
@@ -108,32 +108,32 @@ hknpTriggerModifier::manifoldProcessCallback
   undefined1 auVar10 [64];
   
   local_30 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((((uint)param_3->m_body->m_flags | (uint)param_4->m_body->m_flags) & 0x10) == 0) {
-    phVar4 = param_5->m_collisionCache;
+  if ((((uint)cdBodyA->m_body->m_flags | (uint)cdBodyB->m_body->m_flags) & 0x10) == 0) {
+    phVar4 = manifold->m_collisionCache;
     _Var7 = g_vectorfConstants[0x24];
   }
   else {
-    phVar4 = param_5->m_collisionCache;
+    phVar4 = manifold->m_collisionCache;
     auVar8._0_12_ = ZEXT812(0);
     auVar8._12_4_ = 0;
-    fVar2 = *(float *)((longlong)&param_5->_padding_ + 4);
+    fVar2 = *(float *)((longlong)&manifold->_padding_ + 4);
     auVar9._4_4_ = fVar2;
     auVar9._0_4_ = fVar2;
     auVar9._8_4_ = fVar2;
     auVar9._12_4_ = fVar2;
     auVar10 = ZEXT1664(auVar9);
     auVar5 = vpcmpeqd_avx(ZEXT216(hkUFloat8::s_encodedFloats
-                                  [(param_3->m_material->m_triggerManifoldTolerance).m_value]),
+                                  [(cdBodyA->m_material->m_triggerManifoldTolerance).m_value]),
                           ZEXT416(0));
     auVar5 = vblendvps_avx(ZEXT416((hkUFloat8::s_encodedFloats
-                                    [(param_3->m_material->m_triggerManifoldTolerance).m_value] +
+                                    [(cdBodyA->m_material->m_triggerManifoldTolerance).m_value] +
                                    0x3b800) * 0x1000),auVar8,auVar5);
     auVar6 = vshufps_avx(auVar5,auVar5,0);
     auVar5 = vpcmpeqd_avx(ZEXT216(hkUFloat8::s_encodedFloats
-                                  [(param_4->m_material->m_triggerManifoldTolerance).m_value]),
+                                  [(cdBodyB->m_material->m_triggerManifoldTolerance).m_value]),
                           SUB6416(ZEXT464(0),0));
     local_58 = (hkUFloat8::s_encodedFloats
-                [(param_4->m_material->m_triggerManifoldTolerance).m_value] + 0x3b800) * 0x1000;
+                [(cdBodyB->m_material->m_triggerManifoldTolerance).m_value] + 0x3b800) * 0x1000;
     auVar5 = vblendvps_avx(ZEXT416(local_58),auVar8,auVar5);
     auVar5 = vshufps_avx(auVar5,auVar5,0);
     auVar5 = vmaxps_avx(auVar6,auVar5);
@@ -146,16 +146,15 @@ hknpTriggerModifier::manifoldProcessCallback
       phVar1 = &(phVar4->m_manifoldSolverInfo).m_flags;
       phVar1->m_storage = phVar1->m_storage | 0x10;
       if (((phVar4->m_manifoldSolverInfo).m_flags.m_storage & 8) == 0) {
-        local_38 = (param_3->m_shapeKey).m_value;
-        local_34 = (param_4->m_shapeKey).m_value;
-        local_44 = (param_4->m_body->m_id).m_serialAndIndex;
-        local_48 = (param_3->m_body->m_id).m_serialAndIndex;
+        local_38 = (cdBodyA->m_shapeKey).m_value;
+        local_34 = (cdBodyB->m_shapeKey).m_value;
+        local_44 = (cdBodyB->m_body->m_id).m_serialAndIndex;
+        local_48 = (cdBodyA->m_body->m_id).m_serialAndIndex;
         local_50 = 0x20;
         local_4e = 0x400;
         local_40 = 3;
         local_3c = 0;
-        (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))
-                  (param_1->m_commandWriter,&local_50);
+        (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_50);
         auVar5 = auVar11._0_16_;
         auVar9 = auVar10._0_16_;
         phVar1 = &(phVar4->m_manifoldSolverInfo).m_flags;
@@ -167,10 +166,10 @@ hknpTriggerModifier::manifoldProcessCallback
     _Var7._8_4_ = ABS(auVar9._8_4_) + auVar5._8_4_;
     _Var7._12_4_ = ABS(auVar9._12_4_) + auVar5._12_4_;
   }
-  phVar3 = param_2->m_solverInfo;
+  phVar3 = sharedData->m_solverInfo;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  (param_5->m_manifoldType).m_storage = '\x01';
+  (manifold->m_manifoldType).m_storage = '\x01';
   auVar6._0_4_ = _Var7.m128_f32[0] * (phVar3->m_distanceToLinearTim).m_real.m128_f32[0];
   auVar6._4_4_ = _Var7.m128_f32[1] * (phVar3->m_distanceToLinearTim).m_real.m128_f32[1];
   auVar6._8_4_ = _Var7.m128_f32[2] * (phVar3->m_distanceToLinearTim).m_real.m128_f32[2];
@@ -189,11 +188,11 @@ hknpTriggerModifier::manifoldProcessCallback
 
 void __thiscall
 hknpTriggerModifier::manifoldDestroyedCallback
-          (hknpTriggerModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpBodyId *param_3,hknpBodyId *param_4,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6,
-          hknpManifoldCollisionCache *param_7)
+          (hknpTriggerModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpBodyId *bodyIdA,hknpBodyId *bodyIdB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyB,
+          hknpManifoldCollisionCache *cache)
 
 {
   ushort uVar1;
@@ -209,20 +208,20 @@ hknpTriggerModifier::manifoldDestroyedCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = (param_7->m_manifoldSolverInfo).m_flags.m_storage;
+  uVar1 = (cache->m_manifoldSolverInfo).m_flags.m_storage;
   if ((uVar1 & 8) != 0) {
     local_36 = 0x400;
     local_28 = 2;
     local_24 = 1;
-    local_1c = param_6->m_value;
-    local_2c = param_4->m_serialAndIndex;
-    local_20 = param_5->m_value;
-    local_30 = param_3->m_serialAndIndex;
+    local_1c = shapeKeyB->m_value;
+    local_2c = bodyIdB->m_serialAndIndex;
+    local_20 = shapeKeyA->m_value;
+    local_30 = bodyIdA->m_serialAndIndex;
     local_38 = 0x20;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_38);
-    uVar1 = (param_7->m_manifoldSolverInfo).m_flags.m_storage;
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_38);
+    uVar1 = (cache->m_manifoldSolverInfo).m_flags.m_storage;
   }
-  (param_7->m_manifoldSolverInfo).m_flags.m_storage = uVar1 & 0xffe7;
+  (cache->m_manifoldSolverInfo).m_flags.m_storage = uVar1 & 0xffe7;
   return;
 }
 
@@ -231,21 +230,21 @@ hknpTriggerModifier::manifoldDestroyedCallback
 
 void __thiscall
 hknpTriggerModifier::postContactJacobianSetup
-          (hknpTriggerModifier *this,hknpSimulationThreadContext *param_1,hknpSolverInfo *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifoldCollisionCache *param_5,
-          hknpManifold *param_6,hknpStreamContactJacobian *param_7)
+          (hknpTriggerModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpManifold *manifold,hknpStreamContactJacobian *jac)
 
 {
   float *pfVar1;
-  int iVar2;
+  int point;
   
-  iVar2 = 0;
-  if (0 < (int)param_6->_padding_) {
+  point = 0;
+  if (0 < (int)manifold->_padding_) {
     do {
-      pfVar1 = hknpContactJacobianUtil::accessPointEffectiveMass(param_7,iVar2);
-      iVar2 = iVar2 + 1;
+      pfVar1 = hknpContactJacobianUtil::accessPointEffectiveMass(jac,point);
+      point = point + 1;
       *pfVar1 = 1.0;
-    } while (iVar2 < (int)param_6->_padding_);
+    } while (point < (int)manifold->_padding_);
   }
   return;
 }
@@ -258,8 +257,8 @@ hknpTriggerModifier::postContactJacobianSetup
 
 void __thiscall
 hknpTriggerModifier::postContactSolve
-          (hknpTriggerModifier *this,hknpSimulationThreadContext *param_1,
-          ContactSolverCallbackInput *param_2,hkVector4f *param_3,float param_4)
+          (hknpTriggerModifier *this,hknpSimulationThreadContext *tl,
+          ContactSolverCallbackInput *input,hkVector4f *contactImpulses,float frictionFactor)
 
 {
   hkFlags<hknpManifoldSolverInfo::FlagsEnum,unsigned_short> *phVar1;
@@ -278,26 +277,25 @@ hknpTriggerModifier::postContactSolve
   hknpManifoldCollisionCache *local_20;
   
   local_20 = (hknpManifoldCollisionCache *)(__security_cookie ^ (ulonglong)auStack_78);
-  phVar3 = param_2->m_collisionCache;
+  phVar3 = input->m_collisionCache;
   if (phVar3 != (hknpManifoldCollisionCache *)0x0) {
-    if ((param_2->m_contactJacobian->m_manifoldType).m_storage != '\x03') {
+    if ((input->m_contactJacobian->m_manifoldType).m_storage != '\x03') {
       hknpContactJacobianUtil::getBodyIdA((hknpStreamContactJacobian *)&local_58);
       hknpContactJacobianUtil::getBodyIdB((hknpStreamContactJacobian *)&local_54[0].m_data);
       hknpContactJacobianUtil::getShapeKeyA((hknpStreamContactJacobian *)&local_4c);
       hknpContactJacobianUtil::getShapeKeyB((hknpStreamContactJacobian *)&local_48[0].m_data);
       uVar2 = (phVar3->m_manifoldSolverInfo).m_flags.m_storage;
       if ((uVar2 & 8) == 0) {
-        if (param_2->m_wasImpulseClipped != 0) {
+        if (input->m_wasImpulseClipped != 0) {
           local_3e = 0x20300;
           local_40 = 0x20;
           local_38.m128_f32[0] = local_58;
           local_38.m128_f32[1] = (float)local_54[0];
-          local_38.m128_u64[1] = (ulong64)param_2->m_contactJacobian;
-          (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))
-                    (param_1->m_commandWriter,&local_40);
+          local_38.m128_u64[1] = (ulong64)input->m_contactJacobian;
+          (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_40);
         }
       }
-      else if ((param_2->m_wasImpulseClipped == 0) && ((uVar2 & 0x10) == 0)) {
+      else if ((input->m_wasImpulseClipped == 0) && ((uVar2 & 0x10) == 0)) {
         local_3e = 0x400;
         local_40 = 0x20;
         local_38.m128_f32[0] = local_58;
@@ -305,13 +303,12 @@ hknpTriggerModifier::postContactSolve
         local_28 = local_4c;
         local_24 = local_48[0];
         local_38.m128_u64[1]._0_5_ = 0x100000003;
-        (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))
-                  (param_1->m_commandWriter,&local_40);
+        (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_40);
         phVar1 = &(phVar3->m_manifoldSolverInfo).m_flags;
         phVar1->m_storage = phVar1->m_storage & 0xffe7;
       }
     }
-    phVar3 = param_2->m_collisionCache;
+    phVar3 = input->m_collisionCache;
     phVar3->m_contactJacobianBlock = (Block *)0x0;
     phVar3->m_contactJacobianOffset = 0;
   }

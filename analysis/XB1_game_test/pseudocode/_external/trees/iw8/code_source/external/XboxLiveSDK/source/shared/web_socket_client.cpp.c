@@ -5,7 +5,7 @@
 <lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict * __thiscall
 <lambda_4d6dbeedddd8fec92137cf8e33901447>::<lambda_4d6dbeedddd8fec92137cf8e33901447>
           (<lambda_4d6dbeedddd8fec92137cf8e33901447> *this,
-          <lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *param_1)
+          <lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *__that)
 
 {
   int *piVar1;
@@ -16,21 +16,21 @@
   
   *(undefined8 *)&this->thisPointer = 0;
   *(undefined8 *)&(this->thisPointer).field_0x8 = 0;
-  if (*(longlong *)(param_1 + 8) != 0) {
+  if (*(longlong *)(__that + 8) != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
+    piVar1 = (int *)(*(longlong *)(__that + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->thisPointer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->thisPointer).field_0x8 = *(undefined8 *)(param_1 + 8);
+  *(undefined8 *)&this->thisPointer = *(undefined8 *)__that;
+  *(undefined8 *)&(this->thisPointer).field_0x8 = *(undefined8 *)(__that + 8);
   *(undefined8 *)&(this->eof_test).field_0x38 = 0;
-  puVar2 = *(undefined8 **)(param_1 + 0x48);
+  puVar2 = *(undefined8 **)(__that + 0x48);
   if (puVar2 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar2)(puVar2,&this->eof_test,in_R8,in_R9,0xfffffffffffffffe);
     *(undefined8 *)&(this->eof_test).field_0x38 = uVar3;
   }
-  this->mode = *(int *)(param_1 + 0x50);
+  this->mode = *(int *)(__that + 0x50);
   return (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *)this;
 }
 
@@ -40,7 +40,7 @@
 <lambda_61336cab3b86b4ab029f29c643c868f6>_conflict * __thiscall
 <lambda_61336cab3b86b4ab029f29c643c868f6>::<lambda_61336cab3b86b4ab029f29c643c868f6>
           (<lambda_61336cab3b86b4ab029f29c643c868f6> *this,
-          <lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *param_1)
+          <lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *__that)
 
 {
   int *piVar1;
@@ -51,21 +51,21 @@
   
   *(undefined8 *)&this->thisPointer = 0;
   *(undefined8 *)&(this->thisPointer).field_0x8 = 0;
-  if (*(longlong *)(param_1 + 8) != 0) {
+  if (*(longlong *)(__that + 8) != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
+    piVar1 = (int *)(*(longlong *)(__that + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->thisPointer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->thisPointer).field_0x8 = *(undefined8 *)(param_1 + 8);
+  *(undefined8 *)&this->thisPointer = *(undefined8 *)__that;
+  *(undefined8 *)&(this->thisPointer).field_0x8 = *(undefined8 *)(__that + 8);
   *(undefined8 *)&(this->eof_test).field_0x38 = 0;
-  puVar2 = *(undefined8 **)(param_1 + 0x48);
+  puVar2 = *(undefined8 **)(__that + 0x48);
   if (puVar2 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar2)(puVar2,&this->eof_test,in_R8,in_R9,0xfffffffffffffffe);
     *(undefined8 *)&(this->eof_test).field_0x38 = uVar3;
   }
-  this->mode = *(int *)(param_1 + 0x50);
+  this->mode = *(int *)(__that + 0x50);
   return (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *)this;
 }
 
@@ -75,7 +75,7 @@
 <lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict * __thiscall
 <lambda_904daec2c1983dedadbdf3c0e5ee6767>::<lambda_904daec2c1983dedadbdf3c0e5ee6767>
           (<lambda_904daec2c1983dedadbdf3c0e5ee6767> *this,
-          <lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *param_1)
+          <lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *__that)
 
 {
   int *piVar1;
@@ -86,21 +86,21 @@
   
   *(undefined8 *)&this->thisPointer = 0;
   *(undefined8 *)&(this->thisPointer).field_0x8 = 0;
-  if (*(longlong *)(param_1 + 8) != 0) {
+  if (*(longlong *)(__that + 8) != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
+    piVar1 = (int *)(*(longlong *)(__that + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->thisPointer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->thisPointer).field_0x8 = *(undefined8 *)(param_1 + 8);
+  *(undefined8 *)&this->thisPointer = *(undefined8 *)__that;
+  *(undefined8 *)&(this->thisPointer).field_0x8 = *(undefined8 *)(__that + 8);
   *(undefined8 *)&(this->eof_test).field_0x38 = 0;
-  puVar2 = *(undefined8 **)(param_1 + 0x48);
+  puVar2 = *(undefined8 **)(__that + 0x48);
   if (puVar2 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar2)(puVar2,&this->eof_test,in_R8,in_R9,0xfffffffffffffffe);
     *(undefined8 *)&(this->eof_test).field_0x38 = uVar3;
   }
-  this->mode = *(int *)(param_1 + 0x50);
+  this->mode = *(int *)(__that + 0x50);
   return (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *)this;
 }
 
@@ -143,12 +143,12 @@ xbox::services::xbox_web_socket_client::connect
   longlong lVar7;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Src;
   task<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_> *this_00;
-  wchar_t *pwVar8;
-  void *pvVar9;
-  wchar_t *****pppppwVar10;
+  wchar_t *ptr;
+  void *pvVar8;
+  wchar_t *****pppppwVar9;
+  ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  bool bVar13;
+  bool bVar12;
   undefined1 auStackY_308 [32];
   undefined1 local_280 [16];
   invalid_argument local_270;
@@ -182,12 +182,12 @@ xbox::services::xbox_web_socket_client::connect
     iVar3 = *(int *)(lVar4 + 8);
     while (iVar3 != 0) {
       LOCK();
-      bVar13 = iVar3 == *(int *)(lVar4 + 8);
-      if (bVar13) {
+      bVar12 = iVar3 == *(int *)(lVar4 + 8);
+      if (bVar12) {
         *(int *)(lVar4 + 8) = iVar3 + 1;
       }
       UNLOCK();
-      if (bVar13) {
+      if (bVar12) {
         lVar4 = this->_padding_;
         plVar5 = (longlong *)this->_padding_;
         if (plVar5 != (longlong *)0x0) {
@@ -212,31 +212,31 @@ xbox::services::xbox_web_socket_client::connect
           }
         }
         _Src = user_context::caller_context(*(user_context **)param_1);
-        uVar11 = *(ulonglong *)&_Src->field_0x10;
+        uVar10 = *(ulonglong *)&_Src->field_0x10;
         if (7 < *(ulonglong *)&_Src->field_0x18) {
           _Src = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Src;
         }
-        if (uVar11 < 8) {
+        if (uVar10 < 8) {
           local_220 = *(wchar_t *****)_Src;
           uStack_218 = *(undefined8 *)&_Src->field_0x8;
           local_208 = 7;
         }
         else {
-          uVar12 = uVar11 | 7;
-          if (0x7ffffffffffffffe < uVar12) {
-            uVar12 = 0x7ffffffffffffffe;
+          uVar11 = uVar10 | 7;
+          if (0x7ffffffffffffffe < uVar11) {
+            uVar11 = 0x7ffffffffffffffe;
           }
           local_220 = (wchar_t ****)
-                      std::allocator<wchar_t>::allocate((allocator<wchar_t> *)&local_220,uVar12 + 1)
+                      std::allocator<wchar_t>::allocate((allocator<wchar_t> *)&local_220,uVar11 + 1)
           ;
-          memcpy(local_220,_Src,uVar11 * 2 + 2);
-          local_208 = uVar12;
+          memcpy(local_220,_Src,uVar10 * 2 + 2);
+          local_208 = uVar11;
         }
-        uVar12 = local_208;
+        uVar11 = local_208;
         local_200._16_8_ = 0;
         local_200._24_8_ = 7;
         local_200._0_2_ = 0;
-        local_210 = uVar11;
+        local_210 = uVar10;
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (&local_200,L"GET",3);
         web::uri::uri((uri *)local_198,param_2);
@@ -246,24 +246,24 @@ xbox::services::xbox_web_socket_client::connect
                    (local_198 + 0xe8),param_3);
         local_80 = 0;
         local_78 = 0;
-        pppppwVar10 = &local_220;
-        if (7 < uVar12) {
-          pppppwVar10 = (wchar_t *****)local_220;
+        pppppwVar9 = &local_220;
+        if (7 < uVar11) {
+          pppppwVar9 = (wchar_t *****)local_220;
         }
-        if (uVar11 < 8) {
-          local_90 = (wchar_t ***)*pppppwVar10;
-          pppwStack_88 = (wchar_t ***)pppppwVar10[1];
+        if (uVar10 < 8) {
+          local_90 = (wchar_t ***)*pppppwVar9;
+          pppwStack_88 = (wchar_t ***)pppppwVar9[1];
           local_78 = 7;
         }
         else {
-          uVar12 = uVar11 | 7;
-          if (0x7ffffffffffffffe < uVar12) {
-            uVar12 = 0x7ffffffffffffffe;
+          uVar11 = uVar10 | 7;
+          if (0x7ffffffffffffffe < uVar11) {
+            uVar11 = 0x7ffffffffffffffe;
           }
           local_90 = (wchar_t ***)
-                     std::allocator<wchar_t>::allocate((allocator<wchar_t> *)&local_90,uVar12 + 1);
-          memcpy(local_90,pppppwVar10,uVar11 * 2 + 2);
-          local_78 = uVar12;
+                     std::allocator<wchar_t>::allocate((allocator<wchar_t> *)&local_90,uVar11 + 1);
+          memcpy(local_90,pppppwVar9,uVar10 * 2 + 2);
+          local_78 = uVar11;
         }
         if (plVar5 != (longlong *)0x0) {
           LOCK();
@@ -277,29 +277,29 @@ xbox::services::xbox_web_socket_client::connect
         local_1e0._24_8_ = 7;
         local_1e0._0_2_ = 0;
         local_230 = (undefined1  [16])0x0;
-        uVar12 = *(ulonglong *)&(param_2->m_uri).field_0x10;
+        uVar11 = *(ulonglong *)&(param_2->m_uri).field_0x10;
         if (7 < *(ulonglong *)&(param_2->m_uri).field_0x18) {
           param_2 = *(uri **)&param_2->m_uri;
         }
-        local_80 = uVar11;
+        local_80 = uVar10;
         local_70 = lVar4;
         local_68 = plVar5;
-        if (uVar12 < 8) {
+        if (uVar11 < 8) {
           local_240._0_8_ = *(undefined8 *)&param_2->m_uri;
           local_240._8_8_ = *(undefined8 *)&(param_2->m_uri).field_0x8;
           local_230._8_8_ = 7;
         }
         else {
-          uVar11 = uVar12 | 7;
-          if (0x7ffffffffffffffe < uVar11) {
-            uVar11 = 0x7ffffffffffffffe;
+          uVar10 = uVar11 | 7;
+          if (0x7ffffffffffffffe < uVar10) {
+            uVar10 = 0x7ffffffffffffffe;
           }
           local_240._0_8_ =
-               std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_240,uVar11 + 1);
-          memcpy((void *)local_240._0_8_,param_2,uVar12 * 2 + 2);
-          local_230._8_8_ = uVar11;
+               std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_240,uVar10 + 1);
+          memcpy((void *)local_240._0_8_,param_2,uVar11 * 2 + 2);
+          local_230._8_8_ = uVar10;
         }
-        local_230._0_8_ = uVar12;
+        local_230._0_8_ = uVar11;
         this_00 = user_context::get_auth_result
                             (*(user_context **)param_1,
                              (task<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
@@ -330,50 +330,50 @@ xbox::services::xbox_web_socket_client::connect
           }
         }
         if (7 < (ulonglong)local_230._8_8_) {
-          uVar11 = local_230._8_8_ * 2 + 2;
-          pwVar8 = (wchar_t *)local_240._0_8_;
-          if (0xfff < uVar11) {
-            uVar11 = local_230._8_8_ * 2 + 0x29;
-            pwVar8 = *(wchar_t **)(local_240._0_8_ + -8);
-            if (0x1f < (ulonglong)(local_240._0_8_ + (-8 - (longlong)pwVar8))) {
+          uVar10 = local_230._8_8_ * 2 + 2;
+          ptr = (wchar_t *)local_240._0_8_;
+          if (0xfff < uVar10) {
+            uVar10 = local_230._8_8_ * 2 + 0x29;
+            ptr = *(wchar_t **)(local_240._0_8_ + -8);
+            if (0x1f < (ulonglong)(local_240._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pwVar8,uVar11);
+          ::operator_delete(ptr,uVar10);
         }
         local_230 = ZEXT816(7) << 0x40;
         local_240._0_8_ = local_240._0_8_ & 0xffffffffffff0000;
         if (7 < (ulonglong)local_1e0._24_8_) {
-          uVar11 = local_1e0._24_8_ * 2 + 2;
+          uVar10 = local_1e0._24_8_ * 2 + 2;
           pvVar6 = (void *)CONCAT62(local_1e0._2_6_,local_1e0._0_2_);
-          pvVar9 = pvVar6;
-          if (0xfff < uVar11) {
-            uVar11 = local_1e0._24_8_ * 2 + 0x29;
-            pvVar9 = *(void **)((longlong)pvVar6 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar9))) {
+          pvVar8 = pvVar6;
+          if (0xfff < uVar10) {
+            uVar10 = local_1e0._24_8_ * 2 + 0x29;
+            pvVar8 = *(void **)((longlong)pvVar6 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar9,uVar11);
+          ::operator_delete(pvVar8,uVar10);
         }
         local_1e0._16_8_ = 0;
         local_1e0._24_8_ = 7;
         local_1e0._0_2_ = 0;
         if (7 < (ulonglong)local_1c0._24_8_) {
-          uVar11 = local_1c0._24_8_ * 2 + 2;
+          uVar10 = local_1c0._24_8_ * 2 + 2;
           pvVar6 = (void *)CONCAT62(local_1c0._2_6_,local_1c0._0_2_);
-          pvVar9 = pvVar6;
-          if (0xfff < uVar11) {
-            uVar11 = local_1c0._24_8_ * 2 + 0x29;
-            pvVar9 = *(void **)((longlong)pvVar6 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar9))) {
+          pvVar8 = pvVar6;
+          if (0xfff < uVar10) {
+            uVar10 = local_1c0._24_8_ * 2 + 0x29;
+            pvVar8 = *(void **)((longlong)pvVar6 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar9,uVar11);
+          ::operator_delete(pvVar8,uVar10);
         }
         local_1c0._16_8_ = 0;
         local_1c0._24_8_ = 7;
@@ -381,34 +381,34 @@ xbox::services::xbox_web_socket_client::connect
         <lambda_2e9dc633fb655f0c69f98985a636959c>::~<lambda_2e9dc633fb655f0c69f98985a636959c>
                   ((<lambda_2e9dc633fb655f0c69f98985a636959c> *)local_198);
         if (7 < (ulonglong)local_200._24_8_) {
-          uVar11 = local_200._24_8_ * 2 + 2;
+          uVar10 = local_200._24_8_ * 2 + 2;
           pvVar6 = (void *)CONCAT62(local_200._2_6_,local_200._0_2_);
-          pvVar9 = pvVar6;
-          if (0xfff < uVar11) {
-            uVar11 = local_200._24_8_ * 2 + 0x29;
-            pvVar9 = *(void **)((longlong)pvVar6 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar9))) {
+          pvVar8 = pvVar6;
+          if (0xfff < uVar10) {
+            uVar10 = local_200._24_8_ * 2 + 0x29;
+            pvVar8 = *(void **)((longlong)pvVar6 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar9,uVar11);
+          ::operator_delete(pvVar8,uVar10);
         }
         local_200._16_8_ = 0;
         local_200._24_8_ = 7;
         local_200._0_2_ = 0;
         if (7 < local_208) {
-          uVar11 = local_208 * 2 + 2;
-          pppppwVar10 = (wchar_t *****)local_220;
-          if (0xfff < uVar11) {
-            uVar11 = local_208 * 2 + 0x29;
-            pppppwVar10 = (wchar_t *****)local_220[-1];
-            if (0x1f < (ulonglong)((longlong)local_220 + (-8 - (longlong)pppppwVar10))) {
+          uVar10 = local_208 * 2 + 2;
+          pppppwVar9 = (wchar_t *****)local_220;
+          if (0xfff < uVar10) {
+            uVar10 = local_208 * 2 + 0x29;
+            pppppwVar9 = (wchar_t *****)local_220[-1];
+            if (0x1f < (ulonglong)((longlong)local_220 + (-8 - (longlong)pppppwVar9))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pppppwVar10,uVar11);
+          ::operator_delete(pppppwVar9,uVar10);
         }
         if (plVar5 != (longlong *)0x0) {
           LOCK();
@@ -433,7 +433,7 @@ xbox::services::xbox_web_socket_client::connect
 
 // 143281FF0  logic_error  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/stdexcept:30)
 
-logic_error * __thiscall std::logic_error::logic_error(logic_error *this,char *param_1)
+logic_error * __thiscall std::logic_error::logic_error(logic_error *this,char *_Message)
 
 {
   char *local_18;
@@ -443,7 +443,7 @@ logic_error * __thiscall std::logic_error::logic_error(logic_error *this,char *p
   *(undefined ***)this = exception::vftable;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)(this + 1) = 0;
-  local_18 = param_1;
+  local_18 = _Message;
   __std_exception_copy(&local_18);
   *(undefined ***)this = vftable;
   return this;
@@ -476,13 +476,13 @@ task<void> * __thiscall
   void *pvVar13;
   ulonglong uVar14;
   longlong lVar15;
-  credentials *pcVar16;
-  uri_components *puVar17;
-  undefined8 *puVar18;
-  uri_components *puVar19;
+  credentials *_Ptr;
+  uri_components *puVar16;
+  undefined8 *puVar17;
+  uri_components *puVar18;
+  longlong lVar19;
   longlong lVar20;
-  longlong lVar21;
-  bool bVar22;
+  bool bVar21;
   undefined1 auStack_868 [32];
   allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>_>
   local_848 [8];
@@ -531,24 +531,24 @@ task<void> * __thiscall
   
   local_808 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_868;
-  puVar18 = (undefined8 *)0x0;
+  puVar17 = (undefined8 *)0x0;
   local_830 = 0;
   local_828 = (undefined1  [16])0x0;
-  lVar20 = *(longlong *)&(this->thisWeakPtr).field_0x8;
-  if (lVar20 != 0) {
-    iVar3 = *(int *)(lVar20 + 8);
+  lVar19 = *(longlong *)&(this->thisWeakPtr).field_0x8;
+  if (lVar19 != 0) {
+    iVar3 = *(int *)(lVar19 + 8);
     while (iVar3 != 0) {
       LOCK();
-      bVar22 = iVar3 == *(int *)(lVar20 + 8);
-      if (bVar22) {
-        *(int *)(lVar20 + 8) = iVar3 + 1;
+      bVar21 = iVar3 == *(int *)(lVar19 + 8);
+      if (bVar21) {
+        *(int *)(lVar19 + 8) = iVar3 + 1;
       }
       UNLOCK();
-      if (bVar22) {
+      if (bVar21) {
         local_828 = *(undefined1 (*) [16])&this->thisWeakPtr;
         break;
       }
-      iVar3 = *(int *)(lVar20 + 8);
+      iVar3 = *(int *)(lVar19 + 8);
     }
   }
   local_818 = __return_storage_ptr__;
@@ -661,10 +661,10 @@ task<void> * __thiscall
   if ((longlong *)local_7f0._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar4 = (longlong *)(local_7f0._8_8_ + 8);
-    lVar20 = *plVar4;
+    lVar19 = *plVar4;
     *(int *)plVar4 = (int)*plVar4 + -1;
     UNLOCK();
-    if ((int)lVar20 == 1) {
+    if ((int)lVar19 == 1) {
       (*(code *)**(undefined8 **)local_7f0._8_8_)(local_7f0._8_8_);
       LOCK();
       piVar1 = (int *)(local_7f0._8_8_ + 0xc);
@@ -676,7 +676,7 @@ task<void> * __thiscall
       }
     }
   }
-  lVar20 = 3;
+  lVar19 = 3;
   if (local_138.m_uri._16_8_ != 0) {
     puVar10 = &local_138;
     if (7 < (ulonglong)local_138.m_uri._24_8_) {
@@ -707,13 +707,13 @@ LAB_143285e79:
       web::uri::~uri(puVar10);
       web::uri::operator=((uri *)local_3b8,&local_258);
       local_3b8._232_4_ = local_170;
-      pcVar16 = &local_168;
+      _Ptr = &local_168;
       if (7 < (ulonglong)local_168.m_username._24_8_) {
-        pcVar16 = (credentials *)CONCAT62(local_168.m_username._2_6_,local_168.m_username._0_2_);
+        _Ptr = (credentials *)CONCAT62(local_168.m_username._2_6_,local_168.m_username._0_2_);
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                 ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 (local_3b8 + 0xf0),(wchar_t *)pcVar16,local_168.m_username._16_8_);
+                 (local_3b8 + 0xf0),(wchar_t *)_Ptr,local_168.m_username._16_8_);
       if (local_168.m_password.m_buffer._M_Impl._8_8_ != 0) {
         LOCK();
         *(int *)(local_168.m_password.m_buffer._M_Impl._8_8_ + 8) =
@@ -750,7 +750,7 @@ LAB_143285e79:
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_4d8,L"XboxServicesAPI/2017.08.0.0",0x1b);
   lVar15 = *(longlong *)&(this->callerContext).field_0x10;
-  lVar21 = 2;
+  lVar20 = 2;
   if (lVar15 != 0) {
     local_4f8._16_8_ = 0;
     local_4f8._24_8_ = 7;
@@ -849,12 +849,12 @@ LAB_143285e79:
     local_748.m_validate_certificates = local_260;
     web::websockets::client::websocket_callback_client::websocket_callback_client
               ((websocket_callback_client *)(puVar11 + 2),&local_748);
-    puVar18 = puVar11;
+    puVar17 = puVar11;
   }
   uVar6 = local_828._0_8_;
-  *(undefined8 **)(local_828._0_8_ + 0x18) = puVar18 + 2;
+  *(undefined8 **)(local_828._0_8_ + 0x18) = puVar17 + 2;
   plVar4 = *(longlong **)(local_828._0_8_ + 0x20);
-  *(undefined8 **)(local_828._0_8_ + 0x20) = puVar18;
+  *(undefined8 **)(local_828._0_8_ + 0x20) = puVar17;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -914,26 +914,26 @@ LAB_143285e79:
               (local_3c0,CONCAT71((int7)((ulonglong)&local_3f8 >> 8),local_3c0 != &local_3f8));
   }
   plVar4 = *(longlong **)(uVar6 + 0x18);
-  puVar17 = &(this->uri).m_components;
+  puVar16 = &(this->uri).m_components;
   uVar14 = *(ulonglong *)&(this->uri).m_components.m_scheme.field_0x18;
-  puVar19 = puVar17;
+  puVar18 = puVar16;
   if (7 < uVar14) {
-    puVar19 = *(uri_components **)&puVar17->m_scheme;
+    puVar18 = *(uri_components **)&puVar16->m_scheme;
   }
   lVar15 = *(longlong *)&(this->uri).m_components.m_scheme.field_0x10;
   if (lVar15 == 2) {
     psVar12 = (short *)&u_ws;
     do {
-      if (*(short *)((longlong)(puVar19 + -0x19f3a0e) + 0xb0 + (longlong)psVar12) != *psVar12)
+      if (*(short *)((longlong)(puVar18 + -0x19f3a0e) + 0xb0 + (longlong)psVar12) != *psVar12)
       goto LAB_1432863d9;
       psVar12 = psVar12 + 1;
-      lVar21 = lVar21 + -1;
-    } while (lVar21 != 0);
+      lVar20 = lVar20 + -1;
+    } while (lVar20 != 0);
   }
   else {
 LAB_1432863d9:
     if (7 < uVar14) {
-      puVar17 = *(uri_components **)&puVar17->m_scheme;
+      puVar16 = *(uri_components **)&puVar16->m_scheme;
     }
     if (lVar15 != 3) {
 LAB_14328657a:
@@ -943,11 +943,11 @@ LAB_14328657a:
     }
     psVar12 = (short *)&u_wss;
     do {
-      if (*(short *)((longlong)(puVar17 + -0x19f39d0) + 0x88 + (longlong)psVar12) != *psVar12)
+      if (*(short *)((longlong)(puVar16 + -0x19f39d0) + 0x88 + (longlong)psVar12) != *psVar12)
       goto LAB_14328657a;
       psVar12 = psVar12 + 1;
-      lVar20 = lVar20 + -1;
-    } while (lVar20 != 0);
+      lVar19 = lVar19 + -1;
+    } while (lVar19 != 0);
   }
   if (*(longlong *)&(this->uri).m_components.m_host.field_0x10 == 0) {
     std::invalid_argument::invalid_argument(&local_7b0,"URI must contain a hostname.");
@@ -1014,7 +1014,7 @@ LAB_14328657a:
 
 void __thiscall
 <lambda_8834e67380b2c80fae59d53f7934b5b9>::operator()
-          (<lambda_8834e67380b2c80fae59d53f7934b5b9> *this,websocket_incoming_message *param_1)
+          (<lambda_8834e67380b2c80fae59d53f7934b5b9> *this,websocket_incoming_message *msg)
 
 {
   int *piVar1;
@@ -1025,9 +1025,9 @@ void __thiscall
   task_group_status tVar6;
   task<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_> *ptVar7;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  void *pvVar8;
-  ulong64 uVar9;
-  bool bVar10;
+  void *ptr;
+  ulong64 size;
+  bool bVar8;
   undefined1 auStack_258 [32];
   undefined1 local_238 [16];
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_228;
@@ -1049,28 +1049,28 @@ void __thiscall
     iVar2 = *(int *)(lVar3 + 8);
     while (iVar2 != 0) {
       LOCK();
-      bVar10 = iVar2 == *(int *)(lVar3 + 8);
-      if (bVar10) {
+      bVar8 = iVar2 == *(int *)(lVar3 + 8);
+      if (bVar8) {
         *(int *)(lVar3 + 8) = iVar2 + 1;
       }
       UNLOCK();
-      if (bVar10) {
+      if (bVar8) {
         local_238 = *(undefined1 (*) [16])&this->thisWeakPtr;
         break;
       }
       iVar2 = *(int *)(lVar3 + 8);
     }
   }
-  local_220 = param_1;
+  local_220 = msg;
   if (local_238._0_8_ == 0) {
     std::runtime_error::runtime_error(&local_1c0,"xbox_web_socket_client shutting down");
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_1c0,(ThrowInfo *)&_TI2_AVruntime_error_std__);
   }
-  if (param_1->m_msg_type == text_message) {
+  if (msg->m_msg_type == text_message) {
     ptVar7 = web::websockets::client::websocket_incoming_message::extract_string
-                       (param_1,(task<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-                                 *)local_1d0);
+                       (msg,(task<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+                             *)local_1d0);
     if (*(_Task_impl_base **)&ptVar7->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -1121,17 +1121,17 @@ void __thiscall
       ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_00);
     }
     if (0xf < local_158) {
-      uVar9 = local_158 + 1;
-      pvVar8 = local_170[0];
-      if (0xfff < uVar9) {
-        uVar9 = local_158 + 0x28;
-        pvVar8 = *(void **)((longlong)local_170[0] + -8);
-        if (0x1f < (ulonglong)((longlong)local_170[0] + (-8 - (longlong)pvVar8))) {
+      size = local_158 + 1;
+      ptr = local_170[0];
+      if (0xfff < size) {
+        size = local_158 + 0x28;
+        ptr = *(void **)((longlong)local_170[0] + -8);
+        if (0x1f < (ulonglong)((longlong)local_170[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(ptr,size);
     }
   }
   uVar5 = local_238._8_8_;
@@ -1153,7 +1153,7 @@ void __thiscall
       }
     }
   }
-  Concurrency::streams::streambuf<char>::~streambuf<char>((streambuf<char> *)param_1);
+  Concurrency::streams::streambuf<char>::~streambuf<char>((streambuf<char> *)msg);
   return;
 }
 
@@ -1178,8 +1178,8 @@ basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::alloca
   undefined8 uVar8;
   shared_ptr<Concurrency::scheduler_interface> *psVar9;
   task_options *ptVar10;
-  void *pvVar11;
-  ulong64 uVar12;
+  void *ptr;
+  ulong64 size;
   undefined1 local_1f8 [16];
   undefined1 local_1e8 [16];
   scheduler_interface *local_1d8 [2];
@@ -1361,17 +1361,17 @@ basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::alloca
   uVar3 = *(ulonglong *)&(this->m_data).field_0x18;
   if (0xf < uVar3) {
     pvVar4 = *(void **)&this->m_data;
-    uVar12 = uVar3 + 1;
-    pvVar11 = pvVar4;
-    if (0xfff < uVar12) {
-      uVar12 = uVar3 + 0x28;
-      pvVar11 = *(void **)((longlong)pvVar4 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar11))) {
+    size = uVar3 + 1;
+    ptr = pvVar4;
+    if (0xfff < size) {
+      size = uVar3 + 0x28;
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar11,uVar12);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_data).field_0x10 = 0;
   *(undefined8 *)&(this->m_data).field_0x18 = 0xf;
@@ -1401,7 +1401,7 @@ undefined *
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -1418,14 +1418,14 @@ undefined *
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0x60),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0x110),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x60),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x40));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0x110),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x60),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x40));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0x110));
   }
   return &DAT_14328720b;
@@ -1475,9 +1475,9 @@ has_size(basic_container_buffer<std::basic_string<char,std::char_traits<char>,st
 
 void __thiscall
 <lambda_22d962e396eaf4ccf68e9b3e80e8166e>::operator()
-          (<lambda_22d962e396eaf4ccf68e9b3e80e8166e> *this,websocket_close_status param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          error_code *param_3)
+          (<lambda_22d962e396eaf4ccf68e9b3e80e8166e> *this,websocket_close_status closeStatus,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *closeReason,
+          error_code *errc)
 
 {
   int *piVar1;
@@ -1485,13 +1485,13 @@ void __thiscall
   longlong *plVar3;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
   shared_ptr<xbox::services::logger> *psVar4;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
-  log_entry *plVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *msg;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *category;
+  log_entry *logEntry;
   logger *this_01;
-  longlong lVar8;
-  undefined1 auVar9 [8];
-  bool bVar10;
+  longlong lVar5;
+  undefined1 auVar6 [8];
+  bool bVar7;
   undefined1 auStack_388 [32];
   undefined2 local_368 [4];
   undefined1 local_360 [8];
@@ -1510,57 +1510,57 @@ void __thiscall
   local_300 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_388;
   _local_360 = (weak_ptr<xbox::services::xbox_web_socket_client>)0x0;
-  lVar8 = *(longlong *)&(this->thisWeakPtr).field_0x8;
+  lVar5 = *(longlong *)&(this->thisWeakPtr).field_0x8;
   lStack_358 = 0;
-  if (lVar8 != 0) {
-    iVar2 = *(int *)(lVar8 + 8);
+  if (lVar5 != 0) {
+    iVar2 = *(int *)(lVar5 + 8);
     while (iVar2 != 0) {
       LOCK();
-      bVar10 = iVar2 == *(int *)(lVar8 + 8);
-      if (bVar10) {
-        *(int *)(lVar8 + 8) = iVar2 + 1;
+      bVar7 = iVar2 == *(int *)(lVar5 + 8);
+      if (bVar7) {
+        *(int *)(lVar5 + 8) = iVar2 + 1;
       }
       UNLOCK();
-      if (bVar10) {
-        auVar9 = *(undefined1 (*) [8])&this->thisWeakPtr;
-        lVar8 = *(longlong *)&(this->thisWeakPtr).field_0x8;
+      if (bVar7) {
+        auVar6 = *(undefined1 (*) [8])&this->thisWeakPtr;
+        lVar5 = *(longlong *)&(this->thisWeakPtr).field_0x8;
         _local_360 = this->thisWeakPtr;
         goto LAB_14328587b;
       }
-      iVar2 = *(int *)(lVar8 + 8);
+      iVar2 = *(int *)(lVar5 + 8);
     }
   }
   local_360 = (undefined1  [8])0x0;
-  lVar8 = lStack_358;
-  auVar9 = local_360;
+  lVar5 = lStack_358;
+  auVar6 = local_360;
 LAB_14328587b:
-  local_280 = param_2;
-  if (auVar9 == (undefined1  [8])0x0) {
+  local_280 = closeReason;
+  if (auVar6 == (undefined1  [8])0x0) {
     psVar4 = xbox::services::logger::get_logger();
     if (*(longlong *)psVar4 != 0) {
       local_348 = &local_2e0;
-      pbVar5 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-               basic_string<char,std::char_traits<char>,std::allocator<char>_>
-                         (&local_2e0,"xbox_web_socket_client shutting down");
-      pbVar6 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
-               basic_string<char,std::char_traits<char>,std::allocator<char>_>(&local_2c0,"");
-      plVar7 = xbox::services::log_entry::log_entry(local_278,debug,pbVar6,pbVar5);
+      msg = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+            basic_string<char,std::char_traits<char>,std::allocator<char>_>
+                      (&local_2e0,"xbox_web_socket_client shutting down");
+      category = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+                 basic_string<char,std::char_traits<char>,std::allocator<char>_>(&local_2c0,"");
+      logEntry = xbox::services::log_entry::log_entry(local_278,debug,category,msg);
       psVar4 = xbox::services::logger::get_logger();
       this_01 = std::shared_ptr<xbox::services::logger>::operator-><xbox::services::logger_0>
                           (psVar4);
-      xbox::services::logger::add_log(this_01,plVar7);
+      xbox::services::logger::add_log(this_01,logEntry);
       xbox::services::log_entry::~log_entry(local_278);
     }
     std::runtime_error::runtime_error(&local_2f8,"xbox_web_socket_client shutting down");
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_2f8,(ThrowInfo *)&_TI2_AVruntime_error_std__);
   }
-  if (*(longlong *)((longlong)auVar9 + 0xa0) != 0) {
+  if (*(longlong *)((longlong)auVar6 + 0xa0) != 0) {
     this_00 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
               basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                        (&local_2a0,param_2);
-    local_368[0] = (undefined2)param_1;
-    plVar3 = *(longlong **)((longlong)auVar9 + 0xa0);
+                        (&local_2a0,closeReason);
+    local_368[0] = (undefined2)closeStatus;
+    plVar3 = *(longlong **)((longlong)auVar6 + 0xa0);
     local_350 = this_00;
     if (plVar3 == (longlong *)0x0) {
       std::_Xbad_function_call();
@@ -1570,17 +1570,17 @@ LAB_14328587b:
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(this_00);
   }
-  if (lVar8 != 0) {
+  if (lVar5 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar5 + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      lVar8 = lStack_358;
+      lVar5 = lStack_358;
       (*(code *)**(undefined8 **)lStack_358)(lStack_358);
       LOCK();
-      piVar1 = (int *)(lVar8 + 0xc);
+      piVar1 = (int *)(lVar5 + 0xc);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
@@ -1590,7 +1590,7 @@ LAB_14328587b:
     }
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-  ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(param_2);
+  ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(closeReason);
   return;
 }
 
@@ -1600,7 +1600,7 @@ LAB_14328587b:
 void __thiscall
 web::websockets::client::websocket_outgoing_message::set_utf8_message
           (websocket_outgoing_message *this,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *data)
 
 {
   int *piVar1;
@@ -1616,13 +1616,13 @@ web::websockets::client::websocket_outgoing_message::set_utf8_message
   longlong *local_30;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_28;
   
-  local_28._0_8_ = *(undefined8 *)param_1;
-  local_28._8_8_ = *(undefined8 *)&param_1->field_0x8;
-  local_28._16_8_ = *(undefined8 *)&param_1->field_0x10;
-  local_28._24_8_ = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  local_28._0_8_ = *(undefined8 *)data;
+  local_28._8_8_ = *(undefined8 *)&data->field_0x8;
+  local_28._16_8_ = *(undefined8 *)&data->field_0x10;
+  local_28._24_8_ = *(undefined8 *)&data->field_0x18;
+  *(undefined8 *)&data->field_0x10 = 0;
+  *(undefined8 *)&data->field_0x18 = 0xf;
+  *(undefined1 *)data = 0;
   pcVar7 = Concurrency::streams::
            container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
            container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
@@ -1747,7 +1747,7 @@ ulong64 __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 buffer_size(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-            *this,int param_1)
+            *this,int __formal)
 
 {
   return 0;
@@ -1762,7 +1762,7 @@ undefined *
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -1779,14 +1779,14 @@ undefined *
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0x68),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0x230),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x68),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x48));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0x230),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x68),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x48));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0x230));
   }
   return &DAT_143285924;
@@ -1823,7 +1823,7 @@ void __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 set_buffer_size(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-                *this,ulong64 param_1,int param_2)
+                *this,ulong64 __formal,int __formal_2)
 
 {
   return;
@@ -1847,9 +1847,9 @@ xbox::services::xbox_web_socket_client::send
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *data;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_188 [32];
   task<void> *local_168;
   undefined1 local_160 [16];
@@ -1922,23 +1922,23 @@ xbox::services::xbox_web_socket_client::send
     local_150._padding_ = (longlong)Concurrency::streams::streambuf<unsigned_char>::vftable;
     local_150.m_buffer =
          (shared_ptr<Concurrency::streams::details::basic_streambuf<unsigned_char>_>)0x0;
-    pbVar7 = utility::conversions::to_utf8string
-                       ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_50,
-                        param_1);
+    data = utility::conversions::to_utf8string
+                     ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_50,
+                      param_1);
     web::websockets::client::websocket_outgoing_message::set_utf8_message
-              ((websocket_outgoing_message *)local_160,pbVar7);
+              ((websocket_outgoing_message *)local_160,data);
     if (0xf < local_38) {
-      uVar9 = local_38 + 1;
-      pvVar8 = local_50[0];
-      if (0xfff < uVar9) {
-        uVar9 = local_38 + 0x28;
-        pvVar8 = *(void **)((longlong)local_50[0] + -8);
-        if (0x1f < (ulonglong)((longlong)local_50[0] + (-8 - (longlong)pvVar8))) {
+      size = local_38 + 1;
+      ptr = local_50[0];
+      if (0xfff < size) {
+        size = local_38 + 0x28;
+        ptr = *(void **)((longlong)local_50[0] + -8);
+        if (0x1f < (ulonglong)((longlong)local_50[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(ptr,size);
     }
     if ((longlong *)local_160._8_8_ != (longlong *)0x0) {
       LOCK();
@@ -2213,7 +2213,7 @@ basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::alloca
   shared_ptr<Concurrency::scheduler_interface> *psVar3;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
   int iVar5;
-  ulong64 uVar6;
+  ulong64 newPos;
   char local_res18 [8];
   scheduler_interface *local_70 [2];
   scheduler_interface *local_60;
@@ -2232,14 +2232,14 @@ basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::alloca
     iVar5 = -1;
   }
   else {
-    uVar6 = this->m_current_position + 1;
-    resize_for_write(this,uVar6);
+    newPos = this->m_current_position + 1;
+    resize_for_write(this,newPos);
     pbVar4 = &this->m_data;
     if (0xf < *(ulonglong *)&(this->m_data).field_0x18) {
       pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
     }
     memmove(&pbVar4->field_0x0 + this->m_current_position,local_res18,1);
-    this->m_current_position = uVar6;
+    this->m_current_position = newPos;
     iVar5 = (int)local_res18[0];
   }
   psVar3 = get_ambient_scheduler();
@@ -2277,7 +2277,7 @@ void __thiscall
 xbox::services::xbox_web_socket_client::set_received_handler
           (xbox_web_socket_client *this,
           function<void___cdecl(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>)>
-          *param_1)
+          *handler)
 
 {
   undefined8 *puVar1;
@@ -2302,8 +2302,8 @@ xbox::services::xbox_web_socket_client::set_received_handler
   local_98._Mystorage._Ptrs[7] =
        (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
         *)0x0;
-  puVar1 = *(undefined8 **)&param_1->field_0x38;
-  local_a0 = param_1;
+  puVar1 = *(undefined8 **)&handler->field_0x38;
+  local_a0 = handler;
   if (puVar1 != (undefined8 *)0x0) {
     local_98._Mystorage._Ptrs[7] =
          (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
@@ -2385,11 +2385,11 @@ LAB_143296c63:
                          *)&local_98));
   }
   pfVar3 = *(function<void___cdecl(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar3 != (function<void___cdecl(std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return;
 }
@@ -2454,7 +2454,7 @@ void __thiscall
 xbox::services::xbox_web_socket_client::set_closed_handler
           (xbox_web_socket_client *this,
           function<void___cdecl(unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>)>
-          *param_1)
+          *handler)
 
 {
   undefined8 *puVar1;
@@ -2479,8 +2479,8 @@ xbox::services::xbox_web_socket_client::set_closed_handler
   local_98._Mystorage._Ptrs[7] =
        (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
         *)0x0;
-  puVar1 = *(undefined8 **)&param_1->field_0x38;
-  local_a0 = param_1;
+  puVar1 = *(undefined8 **)&handler->field_0x38;
+  local_a0 = handler;
   if (puVar1 != (undefined8 *)0x0) {
     local_98._Mystorage._Ptrs[7] =
          (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
@@ -2562,11 +2562,11 @@ LAB_1432965d3:
                          *)&local_98));
   }
   pfVar3 = *(function<void___cdecl(unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar3 != (function<void___cdecl(unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return;
 }
@@ -2577,30 +2577,30 @@ LAB_1432965d3:
 <lambda_2e9dc633fb655f0c69f98985a636959c> * __thiscall
 <lambda_2e9dc633fb655f0c69f98985a636959c>::<lambda_2e9dc633fb655f0c69f98985a636959c>
           (<lambda_2e9dc633fb655f0c69f98985a636959c> *this,
-          <lambda_2e9dc633fb655f0c69f98985a636959c> *param_1)
+          <lambda_2e9dc633fb655f0c69f98985a636959c> *__that)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  web::uri::uri(&this->uri,&param_1->uri);
+  web::uri::uri(&this->uri,&__that->uri);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->subProtocol,&param_1->subProtocol);
+            (&this->subProtocol,&__that->subProtocol);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->callerContext,&param_1->callerContext);
+            (&this->callerContext,&__that->callerContext);
   *(undefined8 *)&this->thisWeakPtr = 0;
   *(undefined8 *)&(this->thisWeakPtr).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->thisWeakPtr).field_0x8;
+  lVar2 = *(longlong *)&(__that->thisWeakPtr).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 0xc);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->thisWeakPtr = *(undefined8 *)&param_1->thisWeakPtr;
-  *(undefined8 *)&(this->thisWeakPtr).field_0x8 = *(undefined8 *)&(param_1->thisWeakPtr).field_0x8;
+  *(undefined8 *)&this->thisWeakPtr = *(undefined8 *)&__that->thisWeakPtr;
+  *(undefined8 *)&(this->thisWeakPtr).field_0x8 = *(undefined8 *)&(__that->thisWeakPtr).field_0x8;
   return this;
 }
 
@@ -2614,8 +2614,8 @@ void __thiscall
 web::http::http_headers::
 add<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
           (http_headers *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
@@ -2645,7 +2645,7 @@ add<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_
            _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
            ::_Lbound<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                      ((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-                       *)this,param_1);
+                       *)this,name);
   if (p_Var3 != *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
                   **)&this->m_headers) {
     _Str2 = &p_Var3->_Myval;
@@ -2653,10 +2653,9 @@ add<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_
       _Str2 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 **)&_Str2->first;
     }
-    pbVar4 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar4 = name;
+    if (7 < *(ulonglong *)&name->field_0x18) {
+      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)name;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar4,(wchar_t *)_Str2);
     if (-1 < iVar2) goto LAB_14327d0da;
@@ -2665,16 +2664,14 @@ add<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_
              **)&this->m_headers;
 LAB_14327d0da:
   if (p_Var3 == p_Var1) {
-    uVar6 = *(ulonglong *)&param_2->field_0x10;
-    if (7 < *(ulonglong *)&param_2->field_0x18) {
-      param_2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_2;
+    uVar6 = *(ulonglong *)&value->field_0x10;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     if (uVar6 < 8) {
-      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_2
-      ;
+      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
       local_60[1] = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                     &param_2->field_0x8;
+                     &value->field_0x8;
       uStack_48 = 7;
       local_60[0] = pbVar4;
     }
@@ -2686,14 +2683,14 @@ LAB_14327d0da:
       pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_60,uVar7 + 1);
       local_60[0] = pbVar4;
-      memcpy(pbVar4,param_2,uVar6 * 2 + 2);
+      memcpy(pbVar4,value,uVar6 * 2 + 2);
       uStack_48 = uVar7;
     }
     uVar7 = uStack_48;
     uStack_50 = uVar6;
     pbVar5 = std::
              map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-             ::operator[](&this->m_headers,param_1);
+             ::operator[](&this->m_headers,name);
     if (pbVar5 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   local_60) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
@@ -2725,16 +2722,14 @@ LAB_14327d0da:
     }
   }
   else {
-    uVar6 = *(ulonglong *)&param_2->field_0x10;
-    if (7 < *(ulonglong *)&param_2->field_0x18) {
-      param_2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_2;
+    uVar6 = *(ulonglong *)&value->field_0x10;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     if (uVar6 < 8) {
-      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_2
-      ;
+      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
       local_60[1] = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                     &param_2->field_0x8;
+                     &value->field_0x8;
       uVar7 = 7;
       local_60[0] = pbVar4;
     }
@@ -2746,13 +2741,13 @@ LAB_14327d0da:
       pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                std::allocator<wchar_t>::allocate((allocator<wchar_t> *)local_60,uVar7 + 1);
       local_60[0] = pbVar4;
-      memcpy(pbVar4,param_2,uVar6 * 2 + 2);
+      memcpy(pbVar4,value,uVar6 * 2 + 2);
     }
     uStack_50 = uVar6;
     uStack_48 = uVar7;
     pbVar5 = std::
              map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-             ::operator[](&this->m_headers,param_1);
+             ::operator[](&this->m_headers,name);
     this_00 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
                         (pbVar5,L", ",2);
     pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_60;
@@ -2791,7 +2786,7 @@ char * __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 _alloc(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-       *this,ulong64 param_1)
+       *this,ulong64 count)
 
 {
   char cVar1;
@@ -2801,7 +2796,7 @@ _alloc(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std:
   if (cVar1 == '\0') {
     return (char *)0x0;
   }
-  resize_for_write(this,this->m_current_position + param_1);
+  resize_for_write(this,this->m_current_position + count);
   pbVar2 = &this->m_data;
   if (0xf < *(ulonglong *)&(this->m_data).field_0x18) {
     pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar2;
@@ -2816,10 +2811,10 @@ void __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 _commit(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-        *this,ulong64 param_1)
+        *this,ulong64 actual)
 
 {
-  this->m_current_position = this->m_current_position + param_1;
+  this->m_current_position = this->m_current_position + actual;
   return;
 }
 
@@ -2832,41 +2827,41 @@ Concurrency::details::_CancellationTokenCallback<<lambda_a40cf361f6b489cdc795041
 
 {
   _CancellationTokenState *p_Var1;
+  _Node *ptr;
   _Node *p_Var2;
-  _Node *p_Var3;
-  int iVar4;
-  bool bVar5;
+  int iVar3;
+  bool bVar4;
   
   p_Var1 = (this->_M_function)._MergedSrc._M_Impl;
   LOCK();
-  bVar5 = p_Var1->_M_stateFlag == (atomic<long>)0x0;
-  if (bVar5) {
+  bVar4 = p_Var1->_M_stateFlag == (atomic<long>)0x0;
+  if (bVar4) {
     p_Var1->_M_stateFlag = (atomic<long>)0x1;
   }
   UNLOCK();
-  if (bVar5) {
-    iVar4 = _Mtx_lock();
-    if (iVar4 != 0) {
-      std::_Throw_C_error(iVar4);
+  if (bVar4) {
+    iVar3 = _Mtx_lock();
+    if (iVar3 != 0) {
+      std::_Throw_C_error(iVar3);
     }
-    p_Var2 = (p_Var1->_M_registrations)._M_begin;
+    ptr = (p_Var1->_M_registrations)._M_begin;
     (p_Var1->_M_registrations)._M_begin = (_Node *)0x0;
     (p_Var1->_M_registrations)._M_last = (_Node *)0x0;
-    iVar4 = _Mtx_unlock(&p_Var1->_M_listLock);
-    p_Var3 = p_Var2;
-    if (iVar4 != 0) {
-      std::_Throw_C_error(iVar4);
+    iVar3 = _Mtx_unlock(&p_Var1->_M_listLock);
+    p_Var2 = ptr;
+    if (iVar3 != 0) {
+      std::_Throw_C_error(iVar3);
     }
-    for (; p_Var3 != (_Node *)0x0; p_Var3 = p_Var3->_M_next) {
-      _CancellationTokenRegistration::_Invoke(p_Var3->_M_token);
+    for (; p_Var2 != (_Node *)0x0; p_Var2 = p_Var2->_M_next) {
+      _CancellationTokenRegistration::_Invoke(p_Var2->_M_token);
     }
     LOCK();
     p_Var1->_M_stateFlag = (atomic<long>)0x2;
     UNLOCK();
-    while (p_Var2 != (_Node *)0x0) {
-      p_Var3 = p_Var2->_M_next;
-      ::operator_delete(p_Var2,0x10);
-      p_Var2 = p_Var3;
+    while (ptr != (_Node *)0x0) {
+      p_Var2 = ptr->_M_next;
+      ::operator_delete(ptr,0x10);
+      ptr = p_Var2;
     }
   }
   return;
@@ -2879,27 +2874,27 @@ bool __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 acquire(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-        *this,char **param_1,ulong64 *param_2)
+        *this,char **ptr,ulong64 *count)
 
 {
   char cVar1;
   ulong64 uVar2;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
   
-  *param_1 = (char *)0x0;
-  *param_2 = 0;
+  *ptr = (char *)0x0;
+  *count = 0;
   cVar1 = (**(code **)(this->_padding_ + 8))();
   if (cVar1 == '\0') {
     return false;
   }
   uVar2 = (**(code **)(this->_padding_ + 0x40))(this);
-  *param_2 = uVar2;
+  *count = uVar2;
   if (uVar2 != 0) {
     pbVar3 = &this->m_data;
     if (0xf < *(ulonglong *)&(this->m_data).field_0x18) {
       pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
     }
-    *param_1 = &pbVar3->field_0x0 + this->m_current_position;
+    *ptr = &pbVar3->field_0x0 + this->m_current_position;
   }
   return true;
 }
@@ -2911,11 +2906,11 @@ void __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 release(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-        *this,char *param_1,ulong64 param_2)
+        *this,char *ptr,ulong64 count)
 
 {
-  if (param_1 != (char *)0x0) {
-    this->m_current_position = this->m_current_position + param_2;
+  if (ptr != (char *)0x0) {
+    this->m_current_position = this->m_current_position + count;
   }
   return;
 }
@@ -2926,7 +2921,7 @@ release(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std
 _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>,<lambda_2e9dc633fb655f0c69f98985a636959c>_const_&>
-                    (<lambda_2e9dc633fb655f0c69f98985a636959c> *param_1)
+                    (<lambda_2e9dc633fb655f0c69f98985a636959c> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
@@ -2938,7 +2933,7 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
        ::vftable;
   <lambda_2e9dc633fb655f0c69f98985a636959c>::<lambda_2e9dc633fb655f0c69f98985a636959c>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -2948,7 +2943,7 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>,<lambda_2e9dc633fb655f0c69f98985a636959c>_>
-                    (<lambda_2e9dc633fb655f0c69f98985a636959c> *param_1)
+                    (<lambda_2e9dc633fb655f0c69f98985a636959c> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
@@ -2958,7 +2953,7 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
   ::
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_><<lambda_2e9dc633fb655f0c69f98985a636959c>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -2968,7 +2963,7 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>,<lambda_4d6dbeedddd8fec92137cf8e33901447>_const_&>
-                    (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *param_1)
+                    (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
@@ -2980,7 +2975,7 @@ _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
        ::vftable;
   <lambda_4d6dbeedddd8fec92137cf8e33901447>::<lambda_4d6dbeedddd8fec92137cf8e33901447>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -2990,7 +2985,7 @@ _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>,<lambda_4d6dbeedddd8fec92137cf8e33901447>_>
-                    (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *param_1)
+                    (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
@@ -3000,7 +2995,7 @@ _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<
   _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
   ::
   _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_><<lambda_4d6dbeedddd8fec92137cf8e33901447>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -3010,7 +3005,7 @@ _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>,<lambda_4f2be027e4b5fe524fd8de894116feac>_const_&>
-                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *param_1)
+                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3027,7 +3022,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3041,7 +3036,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>,<lambda_4f2be027e4b5fe524fd8de894116feac>_>
-                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *param_1)
+                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3058,7 +3053,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3072,7 +3067,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_const_&>
-          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *param_1)
+          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3087,7 +3082,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
        (longlong)
        _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3101,7 +3096,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
 _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_>
-          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *param_1)
+          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3116,7 +3111,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
        (longlong)
        _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3130,7 +3125,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
 _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>,<lambda_61336cab3b86b4ab029f29c643c868f6>_const_&>
-                    (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *param_1)
+                    (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
@@ -3142,7 +3137,7 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
        ::vftable;
   <lambda_61336cab3b86b4ab029f29c643c868f6>::<lambda_61336cab3b86b4ab029f29c643c868f6>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -3152,7 +3147,7 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>,<lambda_61336cab3b86b4ab029f29c643c868f6>_>
-                    (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *param_1)
+                    (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
@@ -3162,7 +3157,7 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
   _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
   ::
   _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_><<lambda_61336cab3b86b4ab029f29c643c868f6>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -3172,7 +3167,7 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_const_&>
-          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *param_1)
+          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3189,7 +3184,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
        _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
        vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3203,7 +3198,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
 _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_>
-          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *param_1)
+          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3220,7 +3215,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
        _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
        vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3234,7 +3229,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
 _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>,<lambda_904daec2c1983dedadbdf3c0e5ee6767>_const_&>
-                    (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *param_1)
+                    (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
@@ -3246,7 +3241,7 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
        ::vftable;
   <lambda_904daec2c1983dedadbdf3c0e5ee6767>::<lambda_904daec2c1983dedadbdf3c0e5ee6767>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -3256,7 +3251,7 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>,<lambda_904daec2c1983dedadbdf3c0e5ee6767>_>
-                    (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *param_1)
+                    (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
@@ -3266,7 +3261,7 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
   _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
   ::
   _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_><<lambda_904daec2c1983dedadbdf3c0e5ee6767>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -3276,7 +3271,7 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>,<lambda_99255b27bf82c0a64b5c4788ebe21be2>_const_&>
-                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *param_1)
+                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3293,7 +3288,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3307,7 +3302,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>,<lambda_99255b27bf82c0a64b5c4788ebe21be2>_>
-                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *param_1)
+                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3324,7 +3319,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3338,7 +3333,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_const_&>
-                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *param_1)
+                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3355,7 +3350,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3369,7 +3364,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_>
-                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *param_1)
+                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3386,7 +3381,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3400,7 +3395,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>,<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_const_&>
-                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *param_1)
+                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3417,7 +3412,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3431,7 +3426,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>,<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_>
-                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *param_1)
+                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3448,7 +3443,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3462,7 +3457,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_const_&>
-                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *param_1)
+                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3479,7 +3474,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3493,7 +3488,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_>
-                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *param_1)
+                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -3510,7 +3505,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -3861,12 +3856,12 @@ ulong64 __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 _scopy(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-       *this,char *param_1,ulong64 param_2)
+       *this,char *ptr,ulong64 count)
 
 {
   ulong64 uVar1;
   
-  uVar1 = read(this,param_1,param_2,false);
+  uVar1 = read(this,ptr,count,false);
   return uVar1;
 }
 
@@ -4020,14 +4015,14 @@ _sbumpc(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std
 // 14327D380  atomic_increment<unsigned___int64>  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/pplinterface.h:253)
 
 ulong64 __cdecl
-Concurrency::details::atomic_increment<unsigned___int64>(atomic<unsigned___int64> *param_1)
+Concurrency::details::atomic_increment<unsigned___int64>(atomic<unsigned___int64> *_Target)
 
 {
   atomic<unsigned___int64> aVar1;
   
   LOCK();
-  aVar1 = *param_1;
-  *param_1 = (atomic<unsigned___int64>)((longlong)*param_1 + 1);
+  aVar1 = *_Target;
+  *_Target = (atomic<unsigned___int64>)((longlong)*_Target + 1);
   UNLOCK();
   return (longlong)aVar1 + 1;
 }
@@ -4128,83 +4123,82 @@ LAB_143290652:
 
 // 1432854C0  operator=  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/base_uri.h:258)
 
-uri * __thiscall web::uri::operator=(uri *this,uri *param_1)
+uri * __thiscall web::uri::operator=(uri *this,uri *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  uri *puVar2;
-  uri_components *puVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
+  uri *_Ptr;
+  uri_components *_Ptr_00;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
   
-  if (this != param_1) {
-    puVar2 = param_1;
-    if (7 < *(ulonglong *)&(param_1->m_uri).field_0x18) {
-      puVar2 = *(uri **)&param_1->m_uri;
+  if (this != other) {
+    _Ptr = other;
+    if (7 < *(ulonglong *)&(other->m_uri).field_0x18) {
+      _Ptr = *(uri **)&other->m_uri;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_uri,(wchar_t *)puVar2,*(ulong64 *)&(param_1->m_uri).field_0x10);
-    puVar3 = &param_1->m_components;
-    if (&this->m_components != puVar3) {
-      if (7 < *(ulonglong *)&(param_1->m_components).m_scheme.field_0x18) {
-        puVar3 = *(uri_components **)&puVar3->m_scheme;
+              (&this->m_uri,(wchar_t *)_Ptr,*(ulong64 *)&(other->m_uri).field_0x10);
+    _Ptr_00 = &other->m_components;
+    if (&this->m_components != _Ptr_00) {
+      if (7 < *(ulonglong *)&(other->m_components).m_scheme.field_0x18) {
+        _Ptr_00 = *(uri_components **)&_Ptr_00->m_scheme;
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&(this->m_components).m_scheme,(wchar_t *)puVar3,
-                 *(ulong64 *)&(param_1->m_components).m_scheme.field_0x10);
-      pbVar4 = &(param_1->m_components).m_host;
+                (&(this->m_components).m_scheme,(wchar_t *)_Ptr_00,
+                 *(ulong64 *)&(other->m_components).m_scheme.field_0x10);
+      pbVar2 = &(other->m_components).m_host;
       pbVar1 = &(this->m_components).m_host;
-      if (pbVar1 != pbVar4) {
-        if (7 < *(ulonglong *)&(param_1->m_components).m_host.field_0x18) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      if (pbVar1 != pbVar2) {
+        if (7 < *(ulonglong *)&(other->m_components).m_host.field_0x18) {
+          pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar2;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (pbVar1,(wchar_t *)pbVar4,*(ulong64 *)&(param_1->m_components).m_host.field_0x10);
+                  (pbVar1,(wchar_t *)pbVar2,*(ulong64 *)&(other->m_components).m_host.field_0x10);
       }
-      pbVar4 = &(param_1->m_components).m_user_info;
+      pbVar2 = &(other->m_components).m_user_info;
       pbVar1 = &(this->m_components).m_user_info;
-      if (pbVar1 != pbVar4) {
-        if (7 < *(ulonglong *)&(param_1->m_components).m_user_info.field_0x18) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      if (pbVar1 != pbVar2) {
+        if (7 < *(ulonglong *)&(other->m_components).m_user_info.field_0x18) {
+          pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar2;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (pbVar1,(wchar_t *)pbVar4,
-                   *(ulong64 *)&(param_1->m_components).m_user_info.field_0x10);
+                  (pbVar1,(wchar_t *)pbVar2,
+                   *(ulong64 *)&(other->m_components).m_user_info.field_0x10);
       }
-      pbVar4 = &(param_1->m_components).m_path;
+      pbVar2 = &(other->m_components).m_path;
       pbVar1 = &(this->m_components).m_path;
-      if (pbVar1 != pbVar4) {
-        if (7 < *(ulonglong *)&(param_1->m_components).m_path.field_0x18) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      if (pbVar1 != pbVar2) {
+        if (7 < *(ulonglong *)&(other->m_components).m_path.field_0x18) {
+          pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar2;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (pbVar1,(wchar_t *)pbVar4,*(ulong64 *)&(param_1->m_components).m_path.field_0x10);
+                  (pbVar1,(wchar_t *)pbVar2,*(ulong64 *)&(other->m_components).m_path.field_0x10);
       }
-      pbVar4 = &(param_1->m_components).m_query;
+      pbVar2 = &(other->m_components).m_query;
       pbVar1 = &(this->m_components).m_query;
-      if (pbVar1 != pbVar4) {
-        if (7 < *(ulonglong *)&(param_1->m_components).m_query.field_0x18) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      if (pbVar1 != pbVar2) {
+        if (7 < *(ulonglong *)&(other->m_components).m_query.field_0x18) {
+          pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar2;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (pbVar1,(wchar_t *)pbVar4,*(ulong64 *)&(param_1->m_components).m_query.field_0x10)
-        ;
+                  (pbVar1,(wchar_t *)pbVar2,*(ulong64 *)&(other->m_components).m_query.field_0x10);
       }
-      pbVar4 = &(param_1->m_components).m_fragment;
+      pbVar2 = &(other->m_components).m_fragment;
       pbVar1 = &(this->m_components).m_fragment;
-      if (pbVar1 != pbVar4) {
-        if (7 < *(ulonglong *)&(param_1->m_components).m_fragment.field_0x18) {
-          pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar4;
+      if (pbVar1 != pbVar2) {
+        if (7 < *(ulonglong *)&(other->m_components).m_fragment.field_0x18) {
+          pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                    pbVar2;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (pbVar1,(wchar_t *)pbVar4,
-                   *(ulong64 *)&(param_1->m_components).m_fragment.field_0x10);
+                  (pbVar1,(wchar_t *)pbVar2,*(ulong64 *)&(other->m_components).m_fragment.field_0x10
+                  );
       }
-      (this->m_components).m_port = (param_1->m_components).m_port;
+      (this->m_components).m_port = (other->m_components).m_port;
     }
     return this;
   }
@@ -4496,24 +4490,24 @@ seekpos(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std
 {
   longlong lVar1;
   char cVar2;
-  ulong64 uVar3;
+  ulong64 newPos;
   
   lVar1 = *(longlong *)&(this->m_data).field_0x10;
-  uVar3 = param_1->_Fpos + param_1->_Myoff;
-  if (-1 < (longlong)uVar3) {
+  newPos = param_1->_Fpos + param_1->_Myoff;
+  if (-1 < (longlong)newPos) {
     if ((param_2 & 1U) != 0) {
       cVar2 = (**(code **)(this->_padding_ + 8))(this);
-      if ((cVar2 == '\0') || (lVar1 < (longlong)uVar3)) goto LAB_143295882;
+      if ((cVar2 == '\0') || (lVar1 < (longlong)newPos)) goto LAB_143295882;
 LAB_1432958a0:
-      this->m_current_position = uVar3;
-      __return_storage_ptr__->_Myoff = uVar3;
+      this->m_current_position = newPos;
+      __return_storage_ptr__->_Myoff = newPos;
       goto LAB_1432958b0;
     }
 LAB_143295882:
     if ((param_2 & 2U) != 0) {
       cVar2 = (**(code **)(this->_padding_ + 0x10))(this);
       if (cVar2 != '\0') {
-        resize_for_write(this,uVar3);
+        resize_for_write(this,newPos);
         goto LAB_1432958a0;
       }
     }
@@ -4575,15 +4569,15 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::
 map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
 ::operator[](map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-             *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1
+             *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Keyval
             )
 
 {
   int iVar1;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-  *p_Var2;
+  *_Val;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-  *p_Var3;
+  *p_Var2;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Str1;
   pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
   *_Str2;
@@ -4591,31 +4585,31 @@ map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_
   tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
   local_res18;
   
-  p_Var2 = _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-           ::_Lbound<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                     ((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-                       *)this,param_1);
-  if (p_Var2 != *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-                  **)this) {
-    _Str2 = &p_Var2->_Myval;
-    if (7 < *(ulonglong *)&(p_Var2->_Myval).first.field_0x18) {
+  _Val = _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
+         ::_Lbound<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
+                   ((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
+                     *)this,_Keyval);
+  if (_Val != *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
+                **)this) {
+    _Str2 = &_Val->_Myval;
+    if (7 < *(ulonglong *)&(_Val->_Myval).first.field_0x18) {
       _Str2 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 **)&_Str2->first;
     }
-    _Str1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+    _Str1 = _Keyval;
+    if (7 < *(ulonglong *)&_Keyval->field_0x18) {
+      _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Keyval;
     }
     iVar1 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)_Str2);
     if (-1 < iVar1) {
-      return &(p_Var2->_Myval).second;
+      return &(_Val->_Myval).second;
     }
   }
   local_res18._Myfirst._Val =
        (_Tuple_val<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
         )(_Tuple_val<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          )param_1;
-  p_Var3 = _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
+          )_Keyval;
+  p_Var2 = _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
            ::
            _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>,std::tuple<>_>
                      ((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
@@ -4627,9 +4621,8 @@ map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_
               *)this,(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
                       )&local_res8,
              (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-              *)p_Var2,
-             (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-              *)&p_Var3->_Myval);
+              *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
+                      *)&p_Var2->_Myval);
   return (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
          (local_res8 + 0x40);
 }
@@ -5094,7 +5087,7 @@ LAB_143292942:
 
 void __thiscall
 <lambda_0dca203b41b32a831395ac9ae052364a>::operator()
-          (<lambda_0dca203b41b32a831395ac9ae052364a> *this,task<void> *param_1)
+          (<lambda_0dca203b41b32a831395ac9ae052364a> *this,task<void> *t)
 
 {
   longlong *plVar1;
@@ -5106,14 +5099,14 @@ void __thiscall
   task_group_status tVar6;
   task_canceled local_20;
   
-  this_00 = *(_Task_impl_base **)&(param_1->_M_unitTask)._M_Impl;
+  this_00 = *(_Task_impl_base **)&(t->_M_unitTask)._M_Impl;
   if (this_00 == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
   tVar6 = Concurrency::details::_Task_impl_base::_Wait(this_00);
   if (tVar6 != canceled) {
-    plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+    plVar4 = *(longlong **)&(t->_M_unitTask)._M_Impl.field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -5175,7 +5168,7 @@ ulong64 __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::read
           (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-           *this,char *param_1,ulong64 param_2,bool param_3)
+           *this,char *ptr,ulong64 count,bool advance)
 
 {
   ulonglong uVar1;
@@ -5191,8 +5184,8 @@ basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::alloca
     return 0;
   }
   uVar4 = (**(code **)(this->_padding_ + 0x40))(this);
-  if (param_2 <= uVar4) {
-    uVar4 = param_2;
+  if (count <= uVar4) {
+    uVar4 = count;
   }
   uVar1 = this->m_current_position + uVar4;
   if (uVar4 <= uVar1) {
@@ -5206,9 +5199,9 @@ basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::alloca
       pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
     }
     _Size = (longlong)pbVar5 + (uVar1 - (longlong)(&pbVar6->field_0x0 + this->m_current_position));
-    if (((-1 < (longlong)_Size) || (_Size == 0)) && (((longlong)_Size < 1 || (_Size <= param_2)))) {
-      memmove(param_1,&pbVar6->field_0x0 + this->m_current_position,_Size);
-      if (param_3) {
+    if (((-1 < (longlong)_Size) || (_Size == 0)) && (((longlong)_Size < 1 || (_Size <= count)))) {
+      memmove(ptr,&pbVar6->field_0x0 + this->m_current_position,_Size);
+      if (advance) {
         this->m_current_position = uVar1;
       }
       return uVar4;
@@ -5272,24 +5265,24 @@ ulong64 __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::write
           (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-           *this,char *param_1,ulong64 param_2)
+           *this,char *ptr,ulong64 count)
 
 {
   char cVar1;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
-  ulong64 uVar3;
+  ulong64 newPos;
   
   cVar1 = (**(code **)(this->_padding_ + 0x10))();
-  if ((cVar1 != '\0') && (param_2 != 0)) {
-    uVar3 = this->m_current_position + param_2;
-    resize_for_write(this,uVar3);
+  if ((cVar1 != '\0') && (count != 0)) {
+    newPos = this->m_current_position + count;
+    resize_for_write(this,newPos);
     pbVar2 = &this->m_data;
     if (0xf < *(ulonglong *)&(this->m_data).field_0x18) {
       pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar2;
     }
-    memmove(&pbVar2->field_0x0 + this->m_current_position,param_1,param_2);
-    this->m_current_position = uVar3;
-    return param_2;
+    memmove(&pbVar2->field_0x0 + this->m_current_position,ptr,count);
+    this->m_current_position = newPos;
+    return count;
   }
   return 0;
 }
@@ -5375,39 +5368,40 @@ void __thiscall
 Concurrency::streams::details::
 basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 resize_for_write(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-                 *this,ulong64 param_1)
+                 *this,ulong64 newPos)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
-  ulonglong _Size;
+  ulonglong _Size_increase;
   
-  if (*(ulonglong *)&(this->m_data).field_0x10 < param_1) {
+  if (*(ulonglong *)&(this->m_data).field_0x10 < newPos) {
     uVar1 = *(ulonglong *)&(this->m_data).field_0x10;
     this_00 = &this->m_data;
-    if (param_1 <= uVar1) {
-      *(ulong64 *)&(this->m_data).field_0x10 = param_1;
+    if (newPos <= uVar1) {
+      *(ulong64 *)&(this->m_data).field_0x10 = newPos;
       if (0xf < *(ulonglong *)&(this->m_data).field_0x18) {
         this_00 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)this_00;
       }
-      (&this_00->field_0x0)[param_1] = 0;
+      (&this_00->field_0x0)[newPos] = 0;
       return;
     }
     uVar2 = *(ulonglong *)&(this->m_data).field_0x18;
-    _Size = param_1 - uVar1;
-    if (_Size <= uVar2 - uVar1) {
-      *(ulong64 *)&(this->m_data).field_0x10 = param_1;
+    _Size_increase = newPos - uVar1;
+    if (_Size_increase <= uVar2 - uVar1) {
+      *(ulong64 *)&(this->m_data).field_0x10 = newPos;
       if (0xf < uVar2) {
         this_00 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)this_00;
       }
-      memset(&this_00->field_0x0 + uVar1,0,_Size);
-      *(undefined1 *)((longlong)(&this_00->field_0x0 + uVar1) + _Size) = 0;
+      memset(&this_00->field_0x0 + uVar1,0,_Size_increase);
+      *(undefined1 *)((longlong)(&this_00->field_0x0 + uVar1) + _Size_increase) = 0;
       return;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     _Reallocate_grow_by<<lambda_e1befb086ad3257e3f042a63030725f7>,unsigned___int64,char>
-              (this_00,_Size,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,_Size,'\0');
+              (this_00,_Size_increase,(<lambda_e1befb086ad3257e3f042a63030725f7>)0x0,_Size_increase,
+               '\0');
   }
   return;
 }
@@ -5523,7 +5517,7 @@ Concurrency::streams::details::streambuf_state_manager<char>::bumpc
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -5549,14 +5543,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -5620,14 +5614,14 @@ Concurrency::streams::details::streambuf_state_manager<char>::sbumpc
   bool bVar1;
   char cVar2;
   int iVar3;
-  exception_ptr *peVar4;
+  exception_ptr *_Ptr;
   exception_ptr local_20;
   
   bVar1 = __ExceptionPtrToBool(&this->m_currentException);
   if (bVar1) {
-    peVar4 = std::exception_ptr::exception_ptr(&local_20,&this->m_currentException);
+    _Ptr = std::exception_ptr::exception_ptr(&local_20,&this->m_currentException);
                     /* WARNING: Subroutine does not return */
-    std::rethrow_exception(peVar4);
+    std::rethrow_exception(_Ptr);
   }
   cVar2 = (**(code **)(this->_padding_ + 8))(this);
   if (cVar2 == '\0') {
@@ -5684,8 +5678,7 @@ Concurrency::streams::
 container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>::
 container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
           (container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-           *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1,
-          int param_2)
+           *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *data,int mode)
 
 {
   int *piVar1;
@@ -5695,10 +5688,10 @@ container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<ch
   undefined8 uVar5;
   basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
   *pbVar6;
-  basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-  *pbVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_> *_Px
+  ;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_b8 [32];
   integral_constant<bool,0> local_98;
   undefined1 local_90 [16];
@@ -5715,27 +5708,27 @@ container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<ch
   
   local_60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_38 = param_1;
+  local_38 = data;
   pbVar6 = ::operator_new(0x58);
-  pbVar7 = (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-            *)0x0;
+  _Px = (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+         *)0x0;
   local_58 = pbVar6;
   if (pbVar6 != (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
                  *)0x0) {
-    local_80 = *(ulonglong *)param_1;
-    uStack_78 = *(undefined8 *)&param_1->field_0x8;
-    uStack_70 = *(undefined8 *)&param_1->field_0x10;
-    uStack_68 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    local_80 = *(ulonglong *)data;
+    uStack_78 = *(undefined8 *)&data->field_0x8;
+    uStack_70 = *(undefined8 *)&data->field_0x10;
+    uStack_68 = *(undefined8 *)&data->field_0x18;
+    *(undefined8 *)&data->field_0x10 = 0;
+    *(undefined8 *)&data->field_0x18 = 0xf;
+    *(undefined1 *)data = 0;
     local_90._0_8_ = &local_80;
     pbVar6->_padding_ = 0;
     pbVar6->_padding_ = 0;
     pbVar6->_padding_ = (longlong)streams::details::streambuf_state_manager<char>::vftable;
     __ExceptionPtrCreate(&pbVar6->_padding_);
-    *(byte *)&pbVar6->_padding_ = (byte)param_2 & 1;
-    *(byte *)((longlong)&pbVar6->_padding_ + 1) = (byte)((uint)param_2 >> 1) & 1;
+    *(byte *)&pbVar6->_padding_ = (byte)mode & 1;
+    *(byte *)((longlong)&pbVar6->_padding_ + 1) = (byte)((uint)mode >> 1) & 1;
     *(undefined2 *)((longlong)&pbVar6->_padding_ + 2) = 0;
     pbVar6->_padding_ =
          (longlong)
@@ -5751,12 +5744,12 @@ container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<ch
     uStack_70 = 0;
     uStack_68 = 0xf;
     local_80 = local_80 & 0xffffffffffffff00;
-    if ((param_2 & 1U) == 0) {
-      pbVar7 = *(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-                 **)&(pbVar6->m_data).field_0x10;
+    if ((mode & 1U) == 0) {
+      _Px = *(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+              **)&(pbVar6->m_data).field_0x10;
     }
-    pbVar6->m_current_position = (ulong64)pbVar7;
-    if (((byte)param_2 & 3) == 3) {
+    pbVar6->m_current_position = (ulong64)_Px;
+    if (((byte)mode & 3) == 3) {
       std::invalid_argument::invalid_argument
                 (&local_50,"this combination of modes on container stream not supported");
                     /* WARNING: Subroutine does not return */
@@ -5764,7 +5757,7 @@ container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<ch
     }
     uStack_70 = 0;
     uStack_68 = 0xf;
-    pbVar7 = pbVar6;
+    _Px = pbVar6;
   }
   local_90 = (undefined1  [16])0x0;
   std::
@@ -5772,7 +5765,7 @@ container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<ch
   ::
   _Setp<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
             ((shared_ptr<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
-              *)local_90,pbVar7,local_98);
+              *)local_90,_Px,local_98);
   *(undefined ***)this = streambuf<char>::vftable;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
@@ -5803,24 +5796,24 @@ container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<ch
     }
   }
   *(undefined ***)this = vftable;
-  uVar3 = *(ulonglong *)&param_1->field_0x18;
+  uVar3 = *(ulonglong *)&data->field_0x18;
   if (0xf < uVar3) {
-    uVar9 = uVar3 + 1;
-    pvVar4 = *(void **)param_1;
-    pvVar8 = pvVar4;
-    if (0xfff < uVar9) {
-      uVar9 = uVar3 + 0x28;
-      pvVar8 = *(void **)((longlong)pvVar4 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
+    size = uVar3 + 1;
+    pvVar4 = *(void **)data;
+    ptr = pvVar4;
+    if (0xfff < size) {
+      size = uVar3 + 0x28;
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&data->field_0x10 = 0;
+  *(undefined8 *)&data->field_0x18 = 0xf;
+  *(undefined1 *)data = 0;
   return this;
 }
 
@@ -5835,14 +5828,14 @@ Concurrency::streams::details::streambuf_state_manager<char>::sgetc
   bool bVar1;
   char cVar2;
   int iVar3;
-  exception_ptr *peVar4;
+  exception_ptr *_Ptr;
   exception_ptr local_20;
   
   bVar1 = __ExceptionPtrToBool(&this->m_currentException);
   if (bVar1) {
-    peVar4 = std::exception_ptr::exception_ptr(&local_20,&this->m_currentException);
+    _Ptr = std::exception_ptr::exception_ptr(&local_20,&this->m_currentException);
                     /* WARNING: Subroutine does not return */
-    std::rethrow_exception(peVar4);
+    std::rethrow_exception(_Ptr);
   }
   cVar2 = (**(code **)(this->_padding_ + 8))(this);
   if (cVar2 == '\0') {
@@ -5994,18 +5987,18 @@ Concurrency::streams::details::streambuf_state_manager<char>::getn
 
 ulong64 __thiscall
 Concurrency::streams::details::streambuf_state_manager<char>::scopy
-          (streambuf_state_manager<char> *this,char *param_1,ulong64 param_2)
+          (streambuf_state_manager<char> *this,char *ptr,ulong64 count)
 
 {
   bool bVar1;
   char cVar2;
   ulong64 uVar3;
-  exception_ptr *peVar4;
+  exception_ptr *_Ptr;
   undefined8 in_R9;
-  undefined8 uVar5;
+  undefined8 uVar4;
   exception_ptr local_20;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar4 = 0xfffffffffffffffe;
   bVar1 = __ExceptionPtrToBool(&this->m_currentException);
   if (!bVar1) {
     cVar2 = (**(code **)(this->_padding_ + 8))(this);
@@ -6013,13 +6006,13 @@ Concurrency::streams::details::streambuf_state_manager<char>::scopy
       uVar3 = 0;
     }
     else {
-      uVar3 = (**(code **)(this->_padding_ + 0x158))(this,param_1,param_2,in_R9,uVar5);
+      uVar3 = (**(code **)(this->_padding_ + 0x158))(this,ptr,count,in_R9,uVar4);
     }
     return uVar3;
   }
-  peVar4 = std::exception_ptr::exception_ptr(&local_20,&this->m_currentException);
+  _Ptr = std::exception_ptr::exception_ptr(&local_20,&this->m_currentException);
                     /* WARNING: Subroutine does not return */
-  std::rethrow_exception(peVar4);
+  std::rethrow_exception(_Ptr);
 }
 
 
@@ -6212,7 +6205,7 @@ Concurrency::streams::details::streambuf_state_manager<char>::exception
 
 char * __thiscall
 Concurrency::streams::details::streambuf_state_manager<char>::alloc
-          (streambuf_state_manager<char> *this,ulong64 param_1)
+          (streambuf_state_manager<char> *this,ulong64 count)
 
 {
   char *pcVar1;
@@ -6238,7 +6231,7 @@ Concurrency::streams::details::streambuf_state_manager<char>::alloc
 
 void __thiscall
 Concurrency::streams::details::streambuf_state_manager<char>::commit
-          (streambuf_state_manager<char> *this,ulong64 param_1)
+          (streambuf_state_manager<char> *this,ulong64 count)
 
 {
   logic_error local_28 [2];
@@ -8029,8 +8022,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<st
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<int>_> **)this !=
       (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0) {
@@ -8039,17 +8032,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<st
                *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x8,
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -8070,8 +8063,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)this !=
       (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0) {
@@ -8081,17 +8074,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std:
                ,(allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *)
                 this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -8112,8 +8105,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<s
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)this !=
       (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0) {
@@ -8122,17 +8115,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<s
                *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x8,
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -8329,7 +8322,7 @@ Concurrency::streams::streambuf<unsigned_char>::size(streambuf<unsigned_char> *t
 // 1432914D0  buffer_size  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:927)
 
 ulong64 __thiscall
-Concurrency::streams::streambuf<char>::buffer_size(streambuf<char> *this,int param_1)
+Concurrency::streams::streambuf<char>::buffer_size(streambuf<char> *this,int direction)
 
 {
   longlong *plVar1;
@@ -8339,7 +8332,7 @@ Concurrency::streams::streambuf<char>::buffer_size(streambuf<char> *this,int par
   
   plVar1 = *(longlong **)&this->m_buffer;
   if (plVar1 != (longlong *)0x0) {
-    uVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,CONCAT44(in_register_00000014,param_1));
+    uVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,CONCAT44(in_register_00000014,direction));
     return uVar2;
   }
   std::invalid_argument::invalid_argument(local_28,"Invalid streambuf object");
@@ -8352,7 +8345,7 @@ Concurrency::streams::streambuf<char>::buffer_size(streambuf<char> *this,int par
 
 ulong64 __thiscall
 Concurrency::streams::streambuf<unsigned_char>::buffer_size
-          (streambuf<unsigned_char> *this,int param_1)
+          (streambuf<unsigned_char> *this,int direction)
 
 {
   longlong *plVar1;
@@ -8362,7 +8355,7 @@ Concurrency::streams::streambuf<unsigned_char>::buffer_size
   
   plVar1 = *(longlong **)&this->m_buffer;
   if (plVar1 != (longlong *)0x0) {
-    uVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,CONCAT44(in_register_00000014,param_1));
+    uVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,CONCAT44(in_register_00000014,direction));
     return uVar2;
   }
   std::invalid_argument::invalid_argument(local_28,"Invalid streambuf object");
@@ -8375,7 +8368,7 @@ Concurrency::streams::streambuf<unsigned_char>::buffer_size
 
 void __thiscall
 Concurrency::streams::streambuf<char>::set_buffer_size
-          (streambuf<char> *this,ulong64 param_1,int param_2)
+          (streambuf<char> *this,ulong64 size,int direction)
 
 {
   invalid_argument local_28 [2];
@@ -8394,7 +8387,7 @@ Concurrency::streams::streambuf<char>::set_buffer_size
 
 void __thiscall
 Concurrency::streams::streambuf<unsigned_char>::set_buffer_size
-          (streambuf<unsigned_char> *this,ulong64 param_1,int param_2)
+          (streambuf<unsigned_char> *this,ulong64 size,int direction)
 
 {
   invalid_argument local_28 [2];
@@ -8416,8 +8409,8 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
 ::_Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-           *this,shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<int>_> *param_2)
+           *this,shared_ptr<Concurrency::details::_Task_impl<int>_> *_Whereptr,
+          shared_ptr<Concurrency::details::_Task_impl<int>_> *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -8430,20 +8423,20 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<st
   ulonglong uVar8;
   ulong64 uVar9;
   shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar11;
-  void *pvVar12;
-  longlong lVar13;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar14;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar15;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *_First;
+  void *ptr;
+  longlong lVar11;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar12;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -8453,10 +8446,10 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<st
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_1432783b5;
     }
@@ -8473,78 +8466,78 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<st
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)
             ((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_1432783b5:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)this;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
-      } while ((shared_ptr<Concurrency::details::_Task_impl<int>_> *)((longlong)psVar11 + lVar13) !=
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
+      } while ((shared_ptr<Concurrency::details::_Task_impl<int>_> *)((longlong)_First + lVar11) !=
                psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
-      } while ((shared_ptr<Concurrency::details::_Task_impl<int>_> *)((longlong)psVar10 + lVar13) !=
-               param_1);
+      } while ((shared_ptr<Concurrency::details::_Task_impl<int>_> *)((longlong)psVar10 + lVar11) !=
+               _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
               (psVar10,psVar10,
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)(puVar3 + 2);
+    _First = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
-        psVar4 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
+        psVar4 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<int>_> **)this !=
       (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0) {
@@ -8554,20 +8547,20 @@ LAB_1432783b5:
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
-  *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)this = psVar14;
-  *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x8 = psVar14 + uVar1;
-  *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x10 = psVar14 + uVar6;
+  *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)this = psVar12;
+  *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x8 = psVar12 + uVar1;
+  *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<int>_> *)(*(longlong *)this + uVar8);
 }
 
@@ -8579,8 +8572,8 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
 ::_Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-           *this,shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_2)
+           *this,shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Whereptr,
+          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -8593,20 +8586,20 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std:
   ulonglong uVar8;
   ulong64 uVar9;
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar11;
-  void *pvVar12;
-  longlong lVar13;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar14;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar15;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_First;
+  void *ptr;
+  longlong lVar11;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar12;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -8616,10 +8609,10 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std:
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_143278715;
     }
@@ -8636,80 +8629,80 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std:
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
             ((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_143278715:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)this;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
-               ((longlong)psVar11 + lVar13) != psVar10);
+               ((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
-               ((longlong)psVar10 + lVar13) != param_1);
+               ((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
               (psVar10,psVar10,
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *)
                this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)(puVar3 + 2);
+    _First = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
-                 ((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                 ((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *)
              this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)this !=
@@ -8721,22 +8714,22 @@ LAB_143278715:
                 this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
-  *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)this = psVar14;
+  *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)&this->field_0x8 =
-       psVar14 + uVar1;
+       psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)&this->field_0x10 =
-       psVar14 + uVar6;
+       psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
          (*(longlong *)this + uVar8);
 }
@@ -8749,8 +8742,8 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
 ::_Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-           *this,shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_2)
+           *this,shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Whereptr,
+          shared_ptr<Concurrency::details::_Task_impl<bool>_> *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -8763,20 +8756,20 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<s
   ulonglong uVar8;
   ulong64 uVar9;
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar11;
-  void *pvVar12;
-  longlong lVar13;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar14;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar15;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *_First;
+  void *ptr;
+  longlong lVar11;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar12;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -8786,10 +8779,10 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<s
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_143278a75;
     }
@@ -8806,79 +8799,79 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<s
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)
             ((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_143278a75:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)this;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
-      } while ((shared_ptr<Concurrency::details::_Task_impl<bool>_> *)((longlong)psVar11 + lVar13)
-               != psVar10);
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
+      } while ((shared_ptr<Concurrency::details::_Task_impl<bool>_> *)((longlong)_First + lVar11) !=
+               psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
-      } while ((shared_ptr<Concurrency::details::_Task_impl<bool>_> *)((longlong)psVar10 + lVar13)
-               != param_1);
+      } while ((shared_ptr<Concurrency::details::_Task_impl<bool>_> *)((longlong)psVar10 + lVar11)
+               != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
               (psVar10,psVar10,
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)(puVar3 + 2);
+    _First = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
-        psVar4 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)((longlong)psVar15 + lVar13)
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
+        psVar4 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)((longlong)psVar13 + lVar11)
         ;
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)this !=
       (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0) {
@@ -8888,20 +8881,20 @@ LAB_143278a75:
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
-  *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)this = psVar14;
-  *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x8 = psVar14 + uVar1;
-  *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x10 = psVar14 + uVar6;
+  *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)this = psVar12;
+  *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x8 = psVar12 + uVar1;
+  *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)(*(longlong *)this + uVar8);
 }
 
@@ -9757,23 +9750,23 @@ Concurrency::streams::streambuf<unsigned_char>::putc
 void __thiscall
 std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>::deallocate
           (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *this,
-          shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1,ulong64 param_2)
+          shared_ptr<Concurrency::details::_Task_impl<int>_> *_Ptr,ulong64 _Count)
 
 {
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar1;
-  ulong64 uVar2;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -9783,24 +9776,23 @@ std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>::deallo
 void __thiscall
 std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>::deallocate
           (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *this,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1,ulong64 param_2)
+          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Ptr,ulong64 _Count)
 
 {
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar1;
-  ulong64 uVar2;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)
-              &param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -9810,31 +9802,30 @@ std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64
 void __thiscall
 std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>::deallocate
           (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *this,
-          shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1,ulong64 param_2)
+          shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Ptr,ulong64 _Count)
 
 {
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar1;
-  ulong64 uVar2;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
 
 // 1432913C0  alloc  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:997)
 
-char * __thiscall
-Concurrency::streams::streambuf<char>::alloc(streambuf<char> *this,ulong64 param_1)
+char * __thiscall Concurrency::streams::streambuf<char>::alloc(streambuf<char> *this,ulong64 count)
 
 {
   char *pcVar1;
@@ -9853,8 +9844,7 @@ Concurrency::streams::streambuf<char>::alloc(streambuf<char> *this,ulong64 param
 // 143291410  alloc  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:997)
 
 uchar * __thiscall
-Concurrency::streams::streambuf<unsigned_char>::alloc
-          (streambuf<unsigned_char> *this,ulong64 param_1)
+Concurrency::streams::streambuf<unsigned_char>::alloc(streambuf<unsigned_char> *this,ulong64 count)
 
 {
   uchar *puVar1;
@@ -9872,7 +9862,7 @@ Concurrency::streams::streambuf<unsigned_char>::alloc
 
 // 143292CF0  commit  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:1006)
 
-void __thiscall Concurrency::streams::streambuf<char>::commit(streambuf<char> *this,ulong64 param_1)
+void __thiscall Concurrency::streams::streambuf<char>::commit(streambuf<char> *this,ulong64 count)
 
 {
   invalid_argument local_28 [2];
@@ -9890,8 +9880,7 @@ void __thiscall Concurrency::streams::streambuf<char>::commit(streambuf<char> *t
 // 143292D40  commit  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:1006)
 
 void __thiscall
-Concurrency::streams::streambuf<unsigned_char>::commit
-          (streambuf<unsigned_char> *this,ulong64 param_1)
+Concurrency::streams::streambuf<unsigned_char>::commit(streambuf<unsigned_char> *this,ulong64 count)
 
 {
   invalid_argument local_28 [2];
@@ -9911,8 +9900,8 @@ Concurrency::streams::streambuf<unsigned_char>::commit
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<int>,Concurrency::details::_Task_completion_event_impl<int>_>
-          (shared_ptr<Concurrency::details::_Task_completion_event_impl<int>_> *param_1,
-          _Task_completion_event_impl<int> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_completion_event_impl<int>_> *__formal,
+          _Task_completion_event_impl<int> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -9924,8 +9913,9 @@ _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<int>
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<unsigned___int64>,Concurrency::details::_Task_completion_event_impl<unsigned___int64>_>
-          (shared_ptr<Concurrency::details::_Task_completion_event_impl<unsigned___int64>_> *param_1
-          ,_Task_completion_event_impl<unsigned___int64> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_completion_event_impl<unsigned___int64>_>
+           *__formal,_Task_completion_event_impl<unsigned___int64> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -9937,8 +9927,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<unsi
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<bool>,Concurrency::details::_Task_completion_event_impl<bool>_>
-          (shared_ptr<Concurrency::details::_Task_completion_event_impl<bool>_> *param_1,
-          _Task_completion_event_impl<bool> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_completion_event_impl<bool>_> *__formal,
+          _Task_completion_event_impl<bool> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -9950,8 +9940,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<bool
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<int>,Concurrency::details::_Task_impl<int>_>
-          (shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1,_Task_impl<int> *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<int>_> *__formal,_Task_impl<int> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -9963,8 +9953,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_impl<int>,Concurrency::det
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<unsigned___int64>,Concurrency::details::_Task_impl<unsigned___int64>_>
-          (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1,
-          _Task_impl<unsigned___int64> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *__formal,
+          _Task_impl<unsigned___int64> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -9976,8 +9966,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_impl<unsigned___int64>,Con
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<bool>,Concurrency::details::_Task_impl<bool>_>
-          (shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1,_Task_impl<bool> *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<bool>_> *__formal,
+          _Task_impl<bool> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -9989,8 +9979,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_impl<bool>,Concurrency::de
 void __cdecl
 std::
 _Enable_shared_from_this1<web::websockets::client::websocket_callback_client,web::websockets::client::websocket_callback_client>
-          (shared_ptr<web::websockets::client::websocket_callback_client> *param_1,
-          websocket_callback_client *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<web::websockets::client::websocket_callback_client> *__formal,
+          websocket_callback_client *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -10000,15 +9990,14 @@ _Enable_shared_from_this1<web::websockets::client::websocket_callback_client,web
 // 143291300  acquire  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:1024)
 
 bool __thiscall
-Concurrency::streams::streambuf<char>::acquire
-          (streambuf<char> *this,char **param_1,ulong64 *param_2)
+Concurrency::streams::streambuf<char>::acquire(streambuf<char> *this,char **ptr,ulong64 *count)
 
 {
   undefined1 uVar1;
   invalid_argument local_28 [2];
   
-  *param_1 = (char *)0x0;
-  *param_2 = 0;
+  *ptr = (char *)0x0;
+  *count = 0;
   if (*(longlong **)&this->m_buffer != (longlong *)0x0) {
     uVar1 = (**(code **)(**(longlong **)&this->m_buffer + 0xf0))();
     return (bool)uVar1;
@@ -10023,14 +10012,14 @@ Concurrency::streams::streambuf<char>::acquire
 
 bool __thiscall
 Concurrency::streams::streambuf<unsigned_char>::acquire
-          (streambuf<unsigned_char> *this,uchar **param_1,ulong64 *param_2)
+          (streambuf<unsigned_char> *this,uchar **ptr,ulong64 *count)
 
 {
   undefined1 uVar1;
   invalid_argument local_28 [2];
   
-  *param_1 = (uchar *)0x0;
-  *param_2 = 0;
+  *ptr = (uchar *)0x0;
+  *count = 0;
   if (*(longlong **)&this->m_buffer != (longlong *)0x0) {
     uVar1 = (**(code **)(**(longlong **)&this->m_buffer + 0xf0))();
     return (bool)uVar1;
@@ -10046,8 +10035,8 @@ Concurrency::streams::streambuf<unsigned_char>::acquire
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<int>,Concurrency::details::_Task_completion_event_impl<int>_>
-          (shared_ptr<Concurrency::details::_Task_completion_event_impl<int>_> *param_1,
-          _Task_completion_event_impl<int> *param_2)
+          (shared_ptr<Concurrency::details::_Task_completion_event_impl<int>_> *_This,
+          _Task_completion_event_impl<int> *_Ptr)
 
 {
   return;
@@ -10059,8 +10048,8 @@ _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<int>,
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<unsigned___int64>,Concurrency::details::_Task_completion_event_impl<unsigned___int64>_>
-          (shared_ptr<Concurrency::details::_Task_completion_event_impl<unsigned___int64>_> *param_1
-          ,_Task_completion_event_impl<unsigned___int64> *param_2)
+          (shared_ptr<Concurrency::details::_Task_completion_event_impl<unsigned___int64>_> *_This,
+          _Task_completion_event_impl<unsigned___int64> *_Ptr)
 
 {
   return;
@@ -10072,8 +10061,8 @@ _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<unsig
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<bool>,Concurrency::details::_Task_completion_event_impl<bool>_>
-          (shared_ptr<Concurrency::details::_Task_completion_event_impl<bool>_> *param_1,
-          _Task_completion_event_impl<bool> *param_2)
+          (shared_ptr<Concurrency::details::_Task_completion_event_impl<bool>_> *_This,
+          _Task_completion_event_impl<bool> *_Ptr)
 
 {
   return;
@@ -10085,7 +10074,7 @@ _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<bool>
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<int>,Concurrency::details::_Task_impl<int>_>
-          (shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1,_Task_impl<int> *param_2)
+          (shared_ptr<Concurrency::details::_Task_impl<int>_> *_This,_Task_impl<int> *_Ptr)
 
 {
   return;
@@ -10097,8 +10086,8 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<int>,Concurrency::deta
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<unsigned___int64>,Concurrency::details::_Task_impl<unsigned___int64>_>
-          (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1,
-          _Task_impl<unsigned___int64> *param_2)
+          (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_This,
+          _Task_impl<unsigned___int64> *_Ptr)
 
 {
   return;
@@ -10110,7 +10099,7 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<unsigned___int64>,Conc
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<bool>,Concurrency::details::_Task_impl<bool>_>
-          (shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1,_Task_impl<bool> *param_2)
+          (shared_ptr<Concurrency::details::_Task_impl<bool>_> *_This,_Task_impl<bool> *_Ptr)
 
 {
   return;
@@ -10123,9 +10112,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>,Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
           (shared_ptr<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
-           *param_1,
-          basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-          *param_2)
+           *_This,basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+                  *_Ptr)
 
 {
   int *piVar1;
@@ -10134,25 +10122,24 @@ _Enable_shared_from_this<Concurrency::streams::details::basic_container_buffer<s
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 !=
-       (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-        *)0x0) && ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+                *)0x0) && ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -10191,8 +10178,8 @@ _Enable_shared_from_this<Concurrency::streams::details::basic_container_buffer<s
 void __cdecl
 std::
 _Enable_shared_from_this<web::websockets::client::websocket_callback_client,web::websockets::client::websocket_callback_client>
-          (shared_ptr<web::websockets::client::websocket_callback_client> *param_1,
-          websocket_callback_client *param_2)
+          (shared_ptr<web::websockets::client::websocket_callback_client> *_This,
+          websocket_callback_client *_Ptr)
 
 {
   return;
@@ -10202,7 +10189,7 @@ _Enable_shared_from_this<web::websockets::client::websocket_callback_client,web:
 // 143295210  release  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:1037)
 
 void __thiscall
-Concurrency::streams::streambuf<char>::release(streambuf<char> *this,char *param_1,ulong64 param_2)
+Concurrency::streams::streambuf<char>::release(streambuf<char> *this,char *ptr,ulong64 count)
 
 {
   invalid_argument local_28 [2];
@@ -10221,7 +10208,7 @@ Concurrency::streams::streambuf<char>::release(streambuf<char> *this,char *param
 
 void __thiscall
 Concurrency::streams::streambuf<unsigned_char>::release
-          (streambuf<unsigned_char> *this,uchar *param_1,ulong64 param_2)
+          (streambuf<unsigned_char> *this,uchar *ptr,ulong64 count)
 
 {
   invalid_argument local_28 [2];
@@ -10584,7 +10571,7 @@ Concurrency::streams::streambuf<unsigned_char>::getn
 // 1432954C0  scopy  (<external>/trees/iw8/code_source/external/XboxLiveSDK/external/cpprestsdk/release/include/cpprest/astreambuf.h:1140)
 
 ulong64 __thiscall
-Concurrency::streams::streambuf<char>::scopy(streambuf<char> *this,char *param_1,ulong64 param_2)
+Concurrency::streams::streambuf<char>::scopy(streambuf<char> *this,char *ptr,ulong64 count)
 
 {
   ulong64 uVar1;
@@ -10604,7 +10591,7 @@ Concurrency::streams::streambuf<char>::scopy(streambuf<char> *this,char *param_1
 
 ulong64 __thiscall
 Concurrency::streams::streambuf<unsigned_char>::scopy
-          (streambuf<unsigned_char> *this,uchar *param_1,ulong64 param_2)
+          (streambuf<unsigned_char> *this,uchar *ptr,ulong64 count)
 
 {
   ulong64 uVar1;
@@ -10662,9 +10649,9 @@ Concurrency::streams::streambuf<unsigned_char>::getpos
 
 void __cdecl
 std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-          (shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<int>_> *param_2,
-          allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<int>_> *_First,
+          shared_ptr<Concurrency::details::_Task_impl<int>_> *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *_Al)
 
 {
   longlong *plVar1;
@@ -10673,8 +10660,8 @@ std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_i
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -10703,9 +10690,9 @@ std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_i
 void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-          (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_2,
-          allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_First,
+          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *_Al)
 
 {
   longlong *plVar1;
@@ -10714,8 +10701,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<u
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -10743,9 +10730,9 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<u
 
 void __cdecl
 std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-          (shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_2,
-          allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<bool>_> *_First,
+          shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *_Al)
 
 {
   longlong *plVar1;
@@ -10754,8 +10741,8 @@ std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_i
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -10922,7 +10909,7 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 ::
 _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_><<lambda_2e9dc633fb655f0c69f98985a636959c>,void>
           (_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-           *this,<lambda_2e9dc633fb655f0c69f98985a636959c> *param_1)
+           *this,<lambda_2e9dc633fb655f0c69f98985a636959c> *_Val)
 
 {
   undefined8 uVar1;
@@ -10930,29 +10917,29 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
   undefined8 uVar3;
   
   this->_padding_ = (longlong)vftable;
-  web::uri::uri(&(this->_Callee).uri,&param_1->uri);
+  web::uri::uri(&(this->_Callee).uri,&_Val->uri);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).subProtocol,&param_1->subProtocol);
+            (&(this->_Callee).subProtocol,&_Val->subProtocol);
   *(undefined8 *)&(this->_Callee).callerContext.field_0x10 = 0;
   *(undefined8 *)&(this->_Callee).callerContext.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->callerContext).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->callerContext).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->callerContext).field_0x18;
-  *(undefined8 *)&(this->_Callee).callerContext = *(undefined8 *)&param_1->callerContext;
+  uVar1 = *(undefined8 *)&(_Val->callerContext).field_0x8;
+  uVar2 = *(undefined8 *)&(_Val->callerContext).field_0x10;
+  uVar3 = *(undefined8 *)&(_Val->callerContext).field_0x18;
+  *(undefined8 *)&(this->_Callee).callerContext = *(undefined8 *)&_Val->callerContext;
   *(undefined8 *)&(this->_Callee).callerContext.field_0x8 = uVar1;
   *(undefined8 *)&(this->_Callee).callerContext.field_0x10 = uVar2;
   *(undefined8 *)&(this->_Callee).callerContext.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->callerContext).field_0x10 = 0;
-  *(undefined8 *)&(param_1->callerContext).field_0x18 = 7;
-  *(undefined2 *)&param_1->callerContext = 0;
+  *(undefined8 *)&(_Val->callerContext).field_0x10 = 0;
+  *(undefined8 *)&(_Val->callerContext).field_0x18 = 7;
+  *(undefined2 *)&_Val->callerContext = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).thisWeakPtr = *(undefined8 *)&param_1->thisWeakPtr;
+  *(undefined8 *)&(this->_Callee).thisWeakPtr = *(undefined8 *)&_Val->thisWeakPtr;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 =
-       *(undefined8 *)&(param_1->thisWeakPtr).field_0x8;
-  *(undefined8 *)&param_1->thisWeakPtr = 0;
-  *(undefined8 *)&(param_1->thisWeakPtr).field_0x8 = 0;
+       *(undefined8 *)&(_Val->thisWeakPtr).field_0x8;
+  *(undefined8 *)&_Val->thisWeakPtr = 0;
+  *(undefined8 *)&(_Val->thisWeakPtr).field_0x8 = 0;
   return this;
 }
 
@@ -10966,7 +10953,7 @@ _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<
 ::
 _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_><<lambda_4d6dbeedddd8fec92137cf8e33901447>,void>
           (_Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
-           *this,<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *param_1)
+           *this,<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *_Val)
 
 {
   <lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *p<Var1;
@@ -10977,29 +10964,29 @@ _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&(this->_Callee).thisPointer = 0;
   *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).thisPointer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = *(undefined8 *)(param_1 + 8);
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)(param_1 + 8) = 0;
+  *(undefined8 *)&(this->_Callee).thisPointer = *(undefined8 *)_Val;
+  *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = *(undefined8 *)(_Val + 8);
+  *(undefined8 *)_Val = 0;
+  *(undefined8 *)(_Val + 8) = 0;
   *(undefined8 *)&(this->_Callee).eof_test.field_0x38 = 0;
-  p<Var1 = *(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict **)(param_1 + 0x48);
+  p<Var1 = *(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict **)(_Val + 0x48);
   if (p<Var1 != (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *)0x0) {
-    if (p<Var1 == param_1 + 0x10) {
+    if (p<Var1 == _Val + 0x10) {
       uVar2 = (**(code **)(*(longlong *)p<Var1 + 8))
                         (p<Var1,&(this->_Callee).eof_test,in_R8,in_R9,0xfffffffffffffffe);
       *(undefined8 *)&(this->_Callee).eof_test.field_0x38 = uVar2;
-      p<Var1 = *(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict **)(param_1 + 0x48);
+      p<Var1 = *(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict **)(_Val + 0x48);
       if (p<Var1 == (<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *)0x0) goto LAB_143276ed0;
-      (**(code **)(*(longlong *)p<Var1 + 0x20))(p<Var1,p<Var1 != param_1 + 0x10);
+      (**(code **)(*(longlong *)p<Var1 + 0x20))(p<Var1,p<Var1 != _Val + 0x10);
     }
     else {
       *(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict **)&(this->_Callee).eof_test.field_0x38 =
            p<Var1;
     }
-    *(undefined8 *)(param_1 + 0x48) = 0;
+    *(undefined8 *)(_Val + 0x48) = 0;
   }
 LAB_143276ed0:
-  (this->_Callee).mode = *(int *)(param_1 + 0x50);
+  (this->_Callee).mode = *(int *)(_Val + 0x50);
   return this;
 }
 
@@ -11013,7 +11000,7 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 ::
 _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_><<lambda_61336cab3b86b4ab029f29c643c868f6>,void>
           (_Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
-           *this,<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *param_1)
+           *this,<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *_Val)
 
 {
   <lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *p<Var1;
@@ -11024,29 +11011,29 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&(this->_Callee).thisPointer = 0;
   *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).thisPointer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = *(undefined8 *)(param_1 + 8);
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)(param_1 + 8) = 0;
+  *(undefined8 *)&(this->_Callee).thisPointer = *(undefined8 *)_Val;
+  *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = *(undefined8 *)(_Val + 8);
+  *(undefined8 *)_Val = 0;
+  *(undefined8 *)(_Val + 8) = 0;
   *(undefined8 *)&(this->_Callee).eof_test.field_0x38 = 0;
-  p<Var1 = *(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict **)(param_1 + 0x48);
+  p<Var1 = *(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict **)(_Val + 0x48);
   if (p<Var1 != (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *)0x0) {
-    if (p<Var1 == param_1 + 0x10) {
+    if (p<Var1 == _Val + 0x10) {
       uVar2 = (**(code **)(*(longlong *)p<Var1 + 8))
                         (p<Var1,&(this->_Callee).eof_test,in_R8,in_R9,0xfffffffffffffffe);
       *(undefined8 *)&(this->_Callee).eof_test.field_0x38 = uVar2;
-      p<Var1 = *(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict **)(param_1 + 0x48);
+      p<Var1 = *(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict **)(_Val + 0x48);
       if (p<Var1 == (<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *)0x0) goto LAB_143276fc0;
-      (**(code **)(*(longlong *)p<Var1 + 0x20))(p<Var1,p<Var1 != param_1 + 0x10);
+      (**(code **)(*(longlong *)p<Var1 + 0x20))(p<Var1,p<Var1 != _Val + 0x10);
     }
     else {
       *(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict **)&(this->_Callee).eof_test.field_0x38 =
            p<Var1;
     }
-    *(undefined8 *)(param_1 + 0x48) = 0;
+    *(undefined8 *)(_Val + 0x48) = 0;
   }
 LAB_143276fc0:
-  (this->_Callee).mode = *(int *)(param_1 + 0x50);
+  (this->_Callee).mode = *(int *)(_Val + 0x50);
   return this;
 }
 
@@ -11060,7 +11047,7 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 ::
 _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_><<lambda_904daec2c1983dedadbdf3c0e5ee6767>,void>
           (_Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
-           *this,<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *param_1)
+           *this,<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *_Val)
 
 {
   <lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *p<Var1;
@@ -11071,29 +11058,29 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&(this->_Callee).thisPointer = 0;
   *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).thisPointer = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = *(undefined8 *)(param_1 + 8);
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)(param_1 + 8) = 0;
+  *(undefined8 *)&(this->_Callee).thisPointer = *(undefined8 *)_Val;
+  *(undefined8 *)&(this->_Callee).thisPointer.field_0x8 = *(undefined8 *)(_Val + 8);
+  *(undefined8 *)_Val = 0;
+  *(undefined8 *)(_Val + 8) = 0;
   *(undefined8 *)&(this->_Callee).eof_test.field_0x38 = 0;
-  p<Var1 = *(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict **)(param_1 + 0x48);
+  p<Var1 = *(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict **)(_Val + 0x48);
   if (p<Var1 != (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *)0x0) {
-    if (p<Var1 == param_1 + 0x10) {
+    if (p<Var1 == _Val + 0x10) {
       uVar2 = (**(code **)(*(longlong *)p<Var1 + 8))
                         (p<Var1,&(this->_Callee).eof_test,in_R8,in_R9,0xfffffffffffffffe);
       *(undefined8 *)&(this->_Callee).eof_test.field_0x38 = uVar2;
-      p<Var1 = *(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict **)(param_1 + 0x48);
+      p<Var1 = *(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict **)(_Val + 0x48);
       if (p<Var1 == (<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *)0x0) goto LAB_1432770b0;
-      (**(code **)(*(longlong *)p<Var1 + 0x20))(p<Var1,p<Var1 != param_1 + 0x10);
+      (**(code **)(*(longlong *)p<Var1 + 0x20))(p<Var1,p<Var1 != _Val + 0x10);
     }
     else {
       *(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict **)&(this->_Callee).eof_test.field_0x38 =
            p<Var1;
     }
-    *(undefined8 *)(param_1 + 0x48) = 0;
+    *(undefined8 *)(_Val + 0x48) = 0;
   }
 LAB_1432770b0:
-  (this->_Callee).mode = *(int *)(param_1 + 0x50);
+  (this->_Callee).mode = *(int *)(_Val + 0x50);
   return this;
 }
 
@@ -11141,11 +11128,11 @@ Concurrency::streams::streambuf<unsigned_char>::exception
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_Copy
           (_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11154,11 +11141,11 @@ std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_C
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11167,11 +11154,11 @@ _Copy(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurr
 _Func_base<bool,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_Copy
           (_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11180,11 +11167,11 @@ std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int>::_Copy
           (_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11194,25 +11181,25 @@ _Func_base<void,web::websockets::client::websocket_close_status,std::basic_strin
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const&___ptr64,std::error_code_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)((longlong)this + 0x10) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)((longlong)this + 0x10) + 0xc);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)((longlong)this + 0x10);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)((longlong)this + 0x10);
+  return _Where;
 }
 
 
@@ -11223,7 +11210,7 @@ _Func_base<Concurrency::task<void>,xbox::services::xbox_live_result<xbox::servic
 std::
 _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
@@ -11241,11 +11228,11 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_Copy
           (_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11254,12 +11241,12 @@ std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_C
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_RunAllParam<unsigned_char> **)((longlong)param_1 + 8) = (this->_Callee)._PParam;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_RunAllParam<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee)._PParam;
+  return _Where;
 }
 
 
@@ -11268,23 +11255,23 @@ _Copy(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurr
 _Func_base<void,Concurrency::task<int>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>::
 _Copy(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -11293,11 +11280,11 @@ _Copy(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurr
 _Func_base<bool,unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11306,15 +11293,15 @@ std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee)._OuterTask.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -11322,9 +11309,9 @@ _Copy(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
+  return _Where;
 }
 
 
@@ -11334,7 +11321,7 @@ _Func_base<Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int6
 std::
 _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
@@ -11353,7 +11340,7 @@ _Func_base<unsigned_char,Concurrency::task<int>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
@@ -11370,7 +11357,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_base<unsigned_char,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Copy
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *p_Var1;
@@ -11386,11 +11373,11 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 _Func_base<bool,unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11400,7 +11387,7 @@ _Func_base<Concurrency::task<int>,Concurrency::task<int>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
@@ -11417,11 +11404,11 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_Copy
           (_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11429,23 +11416,23 @@ std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_C
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void> *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -11454,11 +11441,11 @@ std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Copy
 _Func_base<void,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char>::_Copy
           (_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11467,7 +11454,7 @@ std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned
 _Func_base<unsigned_char,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Copy(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> *p_Var1
@@ -11485,17 +11472,17 @@ _Func_base<void,web::websockets::client::websocket_incoming_message_const_&> * _
 std::
 _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Copy(_Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -11503,9 +11490,9 @@ _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websocke
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  return _Where;
 }
 
 
@@ -11513,12 +11500,12 @@ _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websocke
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<int> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<int> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -11528,7 +11515,7 @@ _Func_base<Concurrency::task<bool>,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
@@ -11545,11 +11532,11 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 _Func_base<bool,unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11559,7 +11546,7 @@ _Func_base<Concurrency::task<void>,unsigned_char> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Copy(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
@@ -11575,12 +11562,12 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<unsigned___int64> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<unsigned___int64> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -11589,15 +11576,15 @@ std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Copy
 _Func_base<void,Concurrency::task<bool>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>::
 _Copy(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee)._OuterTask.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -11605,9 +11592,9 @@ _Copy(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
+  return _Where;
 }
 
 
@@ -11617,7 +11604,7 @@ _Func_base<unsigned_char,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
@@ -11633,12 +11620,12 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<bool> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<bool> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -11648,23 +11635,23 @@ _Func_base<void,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -11673,11 +11660,11 @@ _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int>::_Copy
           (_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11687,7 +11674,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
@@ -11703,15 +11690,15 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).this_ptr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -11719,9 +11706,9 @@ std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
+  return _Where;
 }
 
 
@@ -11730,11 +11717,11 @@ std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Copy
 _Func_base<void,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_Copy
           (_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11743,15 +11730,15 @@ std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_
 _Func_base<Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::task<void>_>::_Copy
           (_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::task<void>_>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).this_ptr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -11759,9 +11746,9 @@ std::_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
+  return _Where;
 }
 
 
@@ -11771,7 +11758,7 @@ _Func_base<unsigned_char,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
@@ -11788,11 +11775,11 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_Move
           (_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11801,11 +11788,11 @@ std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_M
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11814,11 +11801,11 @@ _Move(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurr
 _Func_base<bool,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_Move
           (_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11827,11 +11814,11 @@ std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int>::_Move
           (_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11841,19 +11828,19 @@ _Func_base<void,web::websockets::client::websocket_close_status,std::basic_strin
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const&___ptr64,std::error_code_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)((longlong)this + 0x10);
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)((longlong)this + 0x10);
   *(undefined8 *)((longlong)this + 8) = 0;
   *(undefined8 *)((longlong)this + 0x10) = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -11864,14 +11851,14 @@ _Func_base<Concurrency::task<void>,xbox::services::xbox_live_result<xbox::servic
 std::
 _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
 ::_Move(_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_><<lambda_2e9dc633fb655f0c69f98985a636959c>,void>
-                     (param_1,&this->_Callee);
+                     (_Where,&this->_Callee);
   return (_Func_base<Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
           *)p_Var1;
 }
@@ -11882,11 +11869,11 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_Move
           (_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11895,12 +11882,12 @@ std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_M
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_RunAllParam<unsigned_char> **)((longlong)param_1 + 8) = (this->_Callee)._PParam;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_RunAllParam<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee)._PParam;
+  return _Where;
 }
 
 
@@ -11909,23 +11896,23 @@ _Move(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurr
 _Func_base<void,Concurrency::task<int>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>::
 _Move(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -11934,11 +11921,11 @@ _Move(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurr
 _Func_base<bool,unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -11947,15 +11934,15 @@ std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee)._OuterTask.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -11963,9 +11950,9 @@ _Move(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
+  return _Where;
 }
 
 
@@ -11975,14 +11962,14 @@ _Func_base<Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int6
 std::
 _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_><<lambda_4d6dbeedddd8fec92137cf8e33901447>,void>
-                     (param_1,(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *)&this->_Callee);
+                     (_Where,(<lambda_4d6dbeedddd8fec92137cf8e33901447>_conflict *)&this->_Callee);
   return (_Func_base<Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_> *)
          p_Var1;
 }
@@ -11994,7 +11981,7 @@ _Func_base<unsigned_char,Concurrency::task<int>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Move(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12002,14 +11989,14 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -12018,7 +12005,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_base<unsigned_char,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Move
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12026,14 +12013,14 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -12042,11 +12029,11 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 _Func_base<bool,unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -12056,14 +12043,14 @@ _Func_base<Concurrency::task<int>,Concurrency::task<int>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
 ::_Move(_Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_><<lambda_61336cab3b86b4ab029f29c643c868f6>,void>
-                     (param_1,(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *)&this->_Callee);
+                     (_Where,(<lambda_61336cab3b86b4ab029f29c643c868f6>_conflict *)&this->_Callee);
   return (_Func_base<Concurrency::task<int>,Concurrency::task<int>_> *)p_Var1;
 }
 
@@ -12073,11 +12060,11 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_Move
           (_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -12085,17 +12072,17 @@ std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_M
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
   *(undefined8 *)&this->_Callee = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -12104,11 +12091,11 @@ std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Move
 _Func_base<void,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char>::_Move
           (_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -12117,7 +12104,7 @@ std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned
 _Func_base<unsigned_char,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12125,14 +12112,14 @@ _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -12142,19 +12129,19 @@ _Func_base<void,web::websockets::client::websocket_incoming_message_const_&> * _
 std::
 _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Move(_Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -12162,12 +12149,12 @@ _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websocke
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<int> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<int> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -12177,14 +12164,14 @@ _Func_base<Concurrency::task<bool>,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
 ::_Move(_Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_><<lambda_904daec2c1983dedadbdf3c0e5ee6767>,void>
-                     (param_1,(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *)&this->_Callee);
+                     (_Where,(<lambda_904daec2c1983dedadbdf3c0e5ee6767>_conflict *)&this->_Callee);
   return (_Func_base<Concurrency::task<bool>,Concurrency::task<bool>_> *)p_Var1;
 }
 
@@ -12194,11 +12181,11 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 _Func_base<bool,unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -12208,7 +12195,7 @@ _Func_base<Concurrency::task<void>,unsigned_char> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Move(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12216,14 +12203,14 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -12231,12 +12218,12 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<unsigned___int64> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<unsigned___int64> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -12245,15 +12232,15 @@ std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Move
 _Func_base<void,Concurrency::task<bool>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>::
 _Move(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee)._OuterTask.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -12261,9 +12248,9 @@ _Move(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurr
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee)._OuterTask;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee)._OuterTask.field_0x8;
+  return _Where;
 }
 
 
@@ -12273,7 +12260,7 @@ _Func_base<unsigned_char,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12281,14 +12268,14 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -12296,12 +12283,12 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<bool> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<bool> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -12311,23 +12298,23 @@ _Func_base<void,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -12336,11 +12323,11 @@ _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::
 _Func_base<bool,int> * __thiscall
 std::_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int>::_Move
           (_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -12350,7 +12337,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Move(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12358,14 +12345,14 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -12373,17 +12360,17 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
   *(undefined8 *)&(this->_Callee).this_ptr = 0;
   *(undefined8 *)&(this->_Callee).this_ptr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -12392,11 +12379,11 @@ std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Move
 _Func_base<void,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_Move
           (_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -12405,17 +12392,17 @@ std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_
 _Func_base<Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::task<void>_>::_Move
           (_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::task<void>_>
-           *this,void *param_1)
+           *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).this_ptr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).this_ptr.field_0x8;
   *(undefined8 *)&(this->_Callee).this_ptr = 0;
   *(undefined8 *)&(this->_Callee).this_ptr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -12425,7 +12412,7 @@ _Func_base<unsigned_char,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Move(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -12433,14 +12420,14 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -13307,10 +13294,10 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_Delete_this
           (_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13323,10 +13310,10 @@ std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_D
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13339,10 +13326,10 @@ _Delete_this(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_Delete_this
           (_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13355,10 +13342,10 @@ std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int>::_Delete_this
           (_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13371,7 +13358,7 @@ std::_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int>::_D
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
   int *piVar1;
@@ -13389,7 +13376,7 @@ _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,enum_web::web
       (**(code **)(*plVar3 + 8))();
     }
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -13402,12 +13389,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_2e9dc633fb655f0c69f98985a636959c>::~<lambda_2e9dc633fb655f0c69f98985a636959c>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x140);
   }
   return;
@@ -13419,10 +13406,10 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_Delete_this
           (_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13435,10 +13422,10 @@ std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_D
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13451,7 +13438,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13479,7 +13466,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -13492,10 +13479,10 @@ _Delete_this(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>::
 _Delete_this(_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13508,7 +13495,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13536,7 +13523,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -13550,12 +13537,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_4d6dbeedddd8fec92137cf8e33901447>,Concurrency::task<unsigned___int64>,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_4d6dbeedddd8fec92137cf8e33901447>::~<lambda_4d6dbeedddd8fec92137cf8e33901447>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x60);
   }
   return;
@@ -13568,7 +13555,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13582,7 +13569,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -13594,7 +13581,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Delete_this
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13608,7 +13595,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -13620,10 +13607,10 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>::
 _Delete_this(_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13637,12 +13624,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<int>,Concurrency::task<int>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_61336cab3b86b4ab029f29c643c868f6>::~<lambda_61336cab3b86b4ab029f29c643c868f6>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x60);
   }
   return;
@@ -13654,10 +13641,10 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_Delete_this
           (_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13669,7 +13656,7 @@ std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_D
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13697,7 +13684,7 @@ std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -13710,10 +13697,10 @@ std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Delet
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char>::_Delete_this
           (_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13726,7 +13713,7 @@ std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13740,7 +13727,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsig
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -13753,7 +13740,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   int *piVar1;
@@ -13771,7 +13758,7 @@ _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websocke
       (**(code **)(*plVar3 + 8))();
     }
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -13782,10 +13769,10 @@ _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websocke
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_8cec8662ff1d451a2aedede23fe39114>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13799,12 +13786,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<bool>,Concurrency::task<bool>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_904daec2c1983dedadbdf3c0e5ee6767>::~<lambda_904daec2c1983dedadbdf3c0e5ee6767>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x60);
   }
   return;
@@ -13816,10 +13803,10 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>::
 _Delete_this(_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13833,7 +13820,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13847,7 +13834,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -13858,10 +13845,10 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13874,7 +13861,7 @@ std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Delet
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13902,7 +13889,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -13916,7 +13903,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13930,7 +13917,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -13941,10 +13928,10 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_bb3ea35c7a129712676a4a6472ecdc6a>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -13958,7 +13945,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -13986,7 +13973,7 @@ _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -13999,10 +13986,10 @@ _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int>::_Delete_this
           (_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -14016,7 +14003,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -14030,7 +14017,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -14041,7 +14028,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -14069,7 +14056,7 @@ std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -14082,10 +14069,10 @@ std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Delet
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_Delete_this
           (_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -14098,7 +14085,7 @@ std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -14126,7 +14113,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_f1bc337cc8af19ba22f67889357510b6>,Concu
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -14140,7 +14127,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -14154,7 +14141,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -14585,27 +14572,27 @@ std::
 _Func_class<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
 ::_Reset_move(_Func_class<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               *this,_Func_class<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                    *param_1)
+                    *_Right)
 
 {
   _Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
   *p_Var1;
   
-  p_Var1 = (param_1->_Mystorage)._Ptrs[7];
+  p_Var1 = (_Right->_Mystorage)._Ptrs[7];
   if (p_Var1 != (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                  *)0x0) {
     if (p_Var1 == (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                   *)param_1) {
+                   *)_Right) {
       p_Var1 = (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)(**(code **)(*(longlong *)&p_Var1->field_0x0 + 8))(p_Var1,this);
       (this->_Mystorage)._Ptrs[7] = p_Var1;
-      p_Var1 = (param_1->_Mystorage)._Ptrs[7];
+      p_Var1 = (_Right->_Mystorage)._Ptrs[7];
       if (p_Var1 != (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                      *)0x0) {
         (*(code *)((_Storage *)&p_Var1->field_0x0)->_Ptrs[0][4])
                   (p_Var1,p_Var1 != (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                     *)param_1);
-        (param_1->_Mystorage)._Ptrs[7] =
+                                     *)_Right);
+        (_Right->_Mystorage)._Ptrs[7] =
              (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               *)0x0;
         return;
@@ -14613,7 +14600,7 @@ _Func_class<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar
     }
     else {
       (this->_Mystorage)._Ptrs[7] = p_Var1;
-      (param_1->_Mystorage)._Ptrs[7] =
+      (_Right->_Mystorage)._Ptrs[7] =
            (_Func_base<void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             *)0x0;
     }
@@ -14629,27 +14616,27 @@ std::
 _Func_class<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
 _Reset_move(_Func_class<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             *this,_Func_class<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                  *param_1)
+                  *_Right)
 
 {
   _Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
   *p_Var1;
   
-  p_Var1 = (param_1->_Mystorage)._Ptrs[7];
+  p_Var1 = (_Right->_Mystorage)._Ptrs[7];
   if (p_Var1 != (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                  *)0x0) {
     if (p_Var1 == (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                   *)param_1) {
+                   *)_Right) {
       p_Var1 = (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)(**(code **)(*(longlong *)&p_Var1->field_0x0 + 8))(p_Var1,this);
       (this->_Mystorage)._Ptrs[7] = p_Var1;
-      p_Var1 = (param_1->_Mystorage)._Ptrs[7];
+      p_Var1 = (_Right->_Mystorage)._Ptrs[7];
       if (p_Var1 != (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                      *)0x0) {
         (*(code *)((_Storage *)&p_Var1->field_0x0)->_Ptrs[0][4])
                   (p_Var1,p_Var1 != (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                                     *)param_1);
-        (param_1->_Mystorage)._Ptrs[7] =
+                                     *)_Right);
+        (_Right->_Mystorage)._Ptrs[7] =
              (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               *)0x0;
         return;
@@ -14657,7 +14644,7 @@ _Reset_move(_Func_class<void,std::basic_string<wchar_t,std::char_traits<wchar_t>
     }
     else {
       (this->_Mystorage)._Ptrs[7] = p_Var1;
-      (param_1->_Mystorage)._Ptrs[7] =
+      (_Right->_Mystorage)._Ptrs[7] =
            (_Func_base<void,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             *)0x0;
     }
@@ -14970,7 +14957,7 @@ std::shared_ptr<xbox::services::xbox_web_socket_client>::
 shared_ptr<Concurrency::details::_ExceptionHolder> * __thiscall
 std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
           (shared_ptr<Concurrency::details::_ExceptionHolder> *this,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_1)
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_Right)
 
 {
   longlong *plVar1;
@@ -14981,10 +14968,10 @@ std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -16713,7 +16700,7 @@ xbox_live_result<xbox::services::user_context_auth_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
 xbox_live_result<xbox::services::user_context_auth_result>
           (xbox_live_result<xbox::services::user_context_auth_result> *this,
-          xbox_live_result<xbox::services::user_context_auth_result> *param_1)
+          xbox_live_result<xbox::services::user_context_auth_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -16721,9 +16708,9 @@ xbox_live_result<xbox::services::user_context_auth_result>
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  xbox_live_result<xbox::services::user_context_auth_result> *pxVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
+  xbox_live_result<xbox::services::user_context_auth_result> *_Ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr_00;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr_01;
   
   user_context_auth_result::user_context_auth_result(&this->m_payload);
   (this->m_errorCode)._Myval = 0;
@@ -16744,37 +16731,38 @@ xbox_live_result<xbox::services::user_context_auth_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    pxVar4 = param_1;
-    if (7 < *(ulonglong *)&(param_1->m_payload).m_token.field_0x18) {
-      pxVar4 = *(xbox_live_result<xbox::services::user_context_auth_result> **)
-                &(param_1->m_payload).m_token;
+  if (this != other) {
+    _Ptr = other;
+    if (7 < *(ulonglong *)&(other->m_payload).m_token.field_0x18) {
+      _Ptr = *(xbox_live_result<xbox::services::user_context_auth_result> **)
+              &(other->m_payload).m_token;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this,
-               (wchar_t *)pxVar4,*(ulong64 *)&(param_1->m_payload).m_token.field_0x10);
+               (wchar_t *)_Ptr,*(ulong64 *)&(other->m_payload).m_token.field_0x10);
   }
-  pbVar5 = &(param_1->m_payload).m_signature;
+  _Ptr_00 = &(other->m_payload).m_signature;
   this_01 = &(this->m_payload).m_signature;
-  if (this_01 != pbVar5) {
-    if (7 < *(ulonglong *)&(param_1->m_payload).m_signature.field_0x18) {
-      pbVar5 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar5;
+  if (this_01 != _Ptr_00) {
+    if (7 < *(ulonglong *)&(other->m_payload).m_signature.field_0x18) {
+      _Ptr_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                 _Ptr_00;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (this_01,(wchar_t *)pbVar5,*(ulong64 *)&(param_1->m_payload).m_signature.field_0x10);
+              (this_01,(wchar_t *)_Ptr_00,*(ulong64 *)&(other->m_payload).m_signature.field_0x10);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar6 = &param_1->m_errorMessage;
-  if (this_00 != pbVar6) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar6 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar6;
+  _Ptr_01 = &other->m_errorMessage;
+  if (this_00 != _Ptr_01) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr_01 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr_01;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar6,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr_01,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -16796,7 +16784,7 @@ xbox_live_result<xbox::services::user_context_auth_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
 xbox_live_result<xbox::services::user_context_auth_result>
           (xbox_live_result<xbox::services::user_context_auth_result> *this,
-          xbox_live_result<xbox::services::user_context_auth_result> *param_1)
+          xbox_live_result<xbox::services::user_context_auth_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -16829,53 +16817,53 @@ xbox_live_result<xbox::services::user_context_auth_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this);
-    uVar3 = *(undefined8 *)&(param_1->m_payload).m_token.field_0x8;
-    uVar4 = *(undefined8 *)&(param_1->m_payload).m_token.field_0x10;
-    uVar5 = *(undefined8 *)&(param_1->m_payload).m_token.field_0x18;
-    *(undefined8 *)&(this->m_payload).m_token = *(undefined8 *)&(param_1->m_payload).m_token;
+    uVar3 = *(undefined8 *)&(other->m_payload).m_token.field_0x8;
+    uVar4 = *(undefined8 *)&(other->m_payload).m_token.field_0x10;
+    uVar5 = *(undefined8 *)&(other->m_payload).m_token.field_0x18;
+    *(undefined8 *)&(this->m_payload).m_token = *(undefined8 *)&(other->m_payload).m_token;
     *(undefined8 *)&(this->m_payload).m_token.field_0x8 = uVar3;
     *(undefined8 *)&(this->m_payload).m_token.field_0x10 = uVar4;
     *(undefined8 *)&(this->m_payload).m_token.field_0x18 = uVar5;
-    pbVar1 = &(param_1->m_payload).m_signature;
-    *(undefined8 *)&(param_1->m_payload).m_token.field_0x10 = 0;
+    pbVar1 = &(other->m_payload).m_signature;
+    *(undefined8 *)&(other->m_payload).m_token.field_0x10 = 0;
     this_01 = &(this->m_payload).m_signature;
-    *(undefined8 *)&(param_1->m_payload).m_token.field_0x18 = 7;
-    *(undefined2 *)&(param_1->m_payload).m_token = 0;
+    *(undefined8 *)&(other->m_payload).m_token.field_0x18 = 7;
+    *(undefined2 *)&(other->m_payload).m_token = 0;
     if (this_01 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(this_01);
-      uVar3 = *(undefined8 *)&(param_1->m_payload).m_signature.field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_signature.field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_signature.field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_payload).m_signature.field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_signature.field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_signature.field_0x18;
       *(undefined8 *)this_01 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_signature.field_0x8 = uVar3;
       *(undefined8 *)&(this->m_payload).m_signature.field_0x10 = uVar4;
       *(undefined8 *)&(this->m_payload).m_signature.field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_payload).m_signature.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_signature.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_signature.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_signature.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar6 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar2 = (param_1->m_errorCode)._Mycat;
-    pbVar8 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar6 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar2 = (other->m_errorCode)._Mycat;
+    pbVar8 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar6;
     (this->m_errorCode)._Mycat = peVar2;
     if (this_00 != pbVar8) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar8;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar8 = 0;
     }
   }
@@ -16888,7 +16876,7 @@ xbox_live_result<xbox::services::user_context_auth_result>
 xbox_live_result<xbox::services::user_context_auth_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::operator=
           (xbox_live_result<xbox::services::user_context_auth_result> *this,
-          xbox_live_result<xbox::services::user_context_auth_result> *param_1)
+          xbox_live_result<xbox::services::user_context_auth_result> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -16901,54 +16889,54 @@ xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::oper
   undefined4 uVar6;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
   
-  if (this != param_1) {
+  if (this != other) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this);
-    uVar3 = *(undefined8 *)&(param_1->m_payload).m_token.field_0x8;
-    uVar4 = *(undefined8 *)&(param_1->m_payload).m_token.field_0x10;
-    uVar5 = *(undefined8 *)&(param_1->m_payload).m_token.field_0x18;
-    pbVar1 = &(param_1->m_payload).m_signature;
-    *(undefined8 *)&(this->m_payload).m_token = *(undefined8 *)&(param_1->m_payload).m_token;
+    uVar3 = *(undefined8 *)&(other->m_payload).m_token.field_0x8;
+    uVar4 = *(undefined8 *)&(other->m_payload).m_token.field_0x10;
+    uVar5 = *(undefined8 *)&(other->m_payload).m_token.field_0x18;
+    pbVar1 = &(other->m_payload).m_signature;
+    *(undefined8 *)&(this->m_payload).m_token = *(undefined8 *)&(other->m_payload).m_token;
     *(undefined8 *)&(this->m_payload).m_token.field_0x8 = uVar3;
     *(undefined8 *)&(this->m_payload).m_token.field_0x10 = uVar4;
     *(undefined8 *)&(this->m_payload).m_token.field_0x18 = uVar5;
     this_00 = &(this->m_payload).m_signature;
-    *(undefined8 *)&(param_1->m_payload).m_token.field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_payload).m_token.field_0x18 = 7;
-    *(undefined2 *)&(param_1->m_payload).m_token = 0;
+    *(undefined8 *)&(other->m_payload).m_token.field_0x10 = 0;
+    *(undefined8 *)&(other->m_payload).m_token.field_0x18 = 7;
+    *(undefined2 *)&(other->m_payload).m_token = 0;
     if (this_00 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(this_00);
-      uVar3 = *(undefined8 *)&(param_1->m_payload).m_signature.field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_signature.field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_signature.field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_payload).m_signature.field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_signature.field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_signature.field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_signature.field_0x8 = uVar3;
       *(undefined8 *)&(this->m_payload).m_signature.field_0x10 = uVar4;
       *(undefined8 *)&(this->m_payload).m_signature.field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_payload).m_signature.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_signature.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_signature.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_signature.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar6 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar2 = (param_1->m_errorCode)._Mycat;
+    uVar6 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar2 = (other->m_errorCode)._Mycat;
     this_01 = &this->m_errorMessage;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar6;
     (this->m_errorCode)._Mycat = peVar2;
     if (this_01 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_01);
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_01 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
     return this;
@@ -16966,7 +16954,7 @@ shared_ptr<Concurrency::streams::details::basic_container_buffer<std::basic_stri
 _Setp<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
           (shared_ptr<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
            *this,basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-                 *param_1,integral_constant<bool,0> param_2)
+                 *_Px,integral_constant<bool,0> __formal)
 
 {
   int *piVar1;
@@ -16982,14 +16970,13 @@ _Setp<Concurrency::streams::details::basic_container_buffer<std::basic_string<ch
     *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
     *puVar5 = _Ref_count<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
               ::vftable;
-    puVar5[2] = param_1;
+    puVar5[2] = _Px;
   }
   *(basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_> **
-   )this = param_1;
+   )this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar5;
-  if ((param_1 !=
-       (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-        *)0x0) && ((param_1->_padding_ == 0 || (*(int *)(param_1->_padding_ + 8) == 0)))) {
+  if ((_Px != (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+               *)0x0) && ((_Px->_padding_ == 0 || (*(int *)(_Px->_padding_ + 8) == 0)))) {
     plVar6 = (longlong *)0x0;
     if (puVar5 != (undefined8 *)0x0) {
       LOCK();
@@ -17002,9 +16989,9 @@ _Setp<Concurrency::streams::details::basic_container_buffer<std::basic_string<ch
         UNLOCK();
       }
     }
-    param_1->_padding_ = (longlong)param_1;
-    plVar3 = (longlong *)param_1->_padding_;
-    param_1->_padding_ = (longlong)plVar6;
+    _Px->_padding_ = (longlong)_Px;
+    plVar3 = (longlong *)_Px->_padding_;
+    _Px->_padding_ = (longlong)plVar6;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -17059,10 +17046,10 @@ void `std::
 
 bool __cdecl
 std::operator==<xbox::services::user_context>
-          (shared_ptr<xbox::services::user_context> *param_1,void *param_2)
+          (shared_ptr<xbox::services::user_context> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -17070,10 +17057,10 @@ std::operator==<xbox::services::user_context>
 
 bool __cdecl
 std::operator==<web::websockets::client::websocket_callback_client>
-          (shared_ptr<web::websockets::client::websocket_callback_client> *param_1,void *param_2)
+          (shared_ptr<web::websockets::client::websocket_callback_client> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -17081,10 +17068,10 @@ std::operator==<web::websockets::client::websocket_callback_client>
 
 bool __cdecl
 std::operator==<xbox::services::xbox_web_socket_client>
-          (shared_ptr<xbox::services::xbox_web_socket_client> *param_1,void *param_2)
+          (shared_ptr<xbox::services::xbox_web_socket_client> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 
@@ -17533,12 +17520,12 @@ void __thiscall
 std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-           *this,shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<int>_> *param_2)
+           *this,shared_ptr<Concurrency::details::_Task_impl<int>_> *_First,
+          shared_ptr<Concurrency::details::_Task_impl<int>_> *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)this);
   return;
 }
@@ -17550,12 +17537,12 @@ void __thiscall
 std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-           *this,shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_2)
+           *this,shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_First,
+          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *)
              this);
   return;
@@ -17568,12 +17555,12 @@ void __thiscall
 std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-           *this,shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_2)
+           *this,shared_ptr<Concurrency::details::_Task_impl<bool>_> *_First,
+          shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)this);
   return;
 }
@@ -17683,8 +17670,8 @@ std::weak_ptr<xbox::services::xbox_web_socket_client>::
 
 void __cdecl
 Concurrency::details::_Task_impl_base::_AsyncInit<unsigned_char,void>
-          (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *param_1,task<void> *param_2
-          )
+          (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *_OuterTask,
+          task<void> *_UnwrappedTask)
 
 {
   int *piVar1;
@@ -17697,16 +17684,16 @@ Concurrency::details::_Task_impl_base::_AsyncInit<unsigned_char,void>
   undefined1 local_20 [24];
   
   local_28 = (longlong *)0x0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&_OuterTask->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&_OuterTask->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_28 = *(longlong **)&param_1->field_0x8;
+    local_28 = *(longlong **)&_OuterTask->field_0x8;
   }
-  local_30 = *(undefined8 *)param_1;
+  local_30 = *(undefined8 *)_OuterTask;
   task<void>::_Then<<lambda_494488728888e6f82a23723cd2e0e663>_>
-            (param_2,(task<void> *)local_20,
+            (_UnwrappedTask,(task<void> *)local_20,
              (<lambda_494488728888e6f82a23723cd2e0e663>_conflict *)&local_30,
              (_CancellationTokenState *)0x0,_DefaultAutoInline);
   if ((longlong *)local_20._8_8_ != (longlong *)0x0) {
@@ -17882,8 +17869,9 @@ void __thiscall Concurrency::details::_Task_impl<bool>::~_Task_impl<bool>(_Task_
 
 bool __thiscall
 Concurrency::details::_Task_impl<int>::_CancelAndRunContinuations
-          (_Task_impl<int> *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<int> *this,bool _SynchronousCancel,bool _UserException,
+          bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -17904,7 +17892,7 @@ Concurrency::details::_Task_impl<int>::_CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143288a81:
       iVar2 = _Mtx_unlock(local_78);
@@ -17914,9 +17902,10 @@ LAB_143288a81:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143288a54:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -17929,7 +17918,7 @@ LAB_143288a54:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143288a81;
     if ((int)this->_padding_ != 2) goto LAB_143288a54;
-    if (!param_1) goto LAB_143288a81;
+    if (!_SynchronousCancel) goto LAB_143288a81;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -17971,8 +17960,9 @@ LAB_143288adc:
 
 bool __thiscall
 Concurrency::details::_Task_impl<unsigned___int64>::_CancelAndRunContinuations
-          (_Task_impl<unsigned___int64> *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<unsigned___int64> *this,bool _SynchronousCancel,bool _UserException,
+          bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -17993,7 +17983,7 @@ Concurrency::details::_Task_impl<unsigned___int64>::_CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143288c81:
       iVar2 = _Mtx_unlock(local_78);
@@ -18003,9 +17993,10 @@ LAB_143288c81:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143288c54:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -18018,7 +18009,7 @@ LAB_143288c54:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143288c81;
     if ((int)this->_padding_ != 2) goto LAB_143288c54;
-    if (!param_1) goto LAB_143288c81;
+    if (!_SynchronousCancel) goto LAB_143288c81;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -18060,8 +18051,9 @@ LAB_143288cdc:
 
 bool __thiscall
 Concurrency::details::_Task_impl<bool>::_CancelAndRunContinuations
-          (_Task_impl<bool> *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<bool> *this,bool _SynchronousCancel,bool _UserException,
+          bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -18082,7 +18074,7 @@ Concurrency::details::_Task_impl<bool>::_CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143288e81:
       iVar2 = _Mtx_unlock(local_78);
@@ -18092,9 +18084,10 @@ LAB_143288e81:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143288e54:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -18107,7 +18100,7 @@ LAB_143288e54:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143288e81;
     if ((int)this->_padding_ != 2) goto LAB_143288e54;
-    if (!param_1) goto LAB_143288e81;
+    if (!_SynchronousCancel) goto LAB_143288e81;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -18146,12 +18139,12 @@ LAB_143288edc:
 
 void __thiscall
 Concurrency::details::_Task_impl<int>::_FinalizeAndRunContinuations
-          (_Task_impl<int> *this,int param_1)
+          (_Task_impl<int> *this,int _Result)
 
 {
   int iVar1;
   
-  (this->_M_Result)._Result = param_1;
+  (this->_M_Result)._Result = _Result;
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -18178,12 +18171,12 @@ Concurrency::details::_Task_impl<int>::_FinalizeAndRunContinuations
 
 void __thiscall
 Concurrency::details::_Task_impl<unsigned___int64>::_FinalizeAndRunContinuations
-          (_Task_impl<unsigned___int64> *this,ulong64 param_1)
+          (_Task_impl<unsigned___int64> *this,ulong64 _Result)
 
 {
   int iVar1;
   
-  (this->_M_Result)._Result = param_1;
+  (this->_M_Result)._Result = _Result;
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -18210,12 +18203,12 @@ Concurrency::details::_Task_impl<unsigned___int64>::_FinalizeAndRunContinuations
 
 void __thiscall
 Concurrency::details::_Task_impl<bool>::_FinalizeAndRunContinuations
-          (_Task_impl<bool> *this,bool param_1)
+          (_Task_impl<bool> *this,bool _Result)
 
 {
   int iVar1;
   
-  (this->_M_Result)._Result = param_1;
+  (this->_M_Result)._Result = _Result;
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -18457,7 +18450,7 @@ Concurrency::details::_MakeTToUnitFunc<bool>
 // 143295D50  set  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/ppltasks.h:2416)
 
 bool __thiscall
-Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,int param_1)
+Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,int _Result)
 
 {
   longlong lVar1;
@@ -18467,10 +18460,10 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
   bool bVar4;
   int iVar5;
   shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar6;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *_First;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *_Last;
   shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar7;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar8;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar9;
-  ulong64 uVar10;
+  ulong64 size;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<int>_> *local_20;
   
@@ -18478,7 +18471,7 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
   if ((*(char *)(lVar1 + 0x80) == '\0') && (*(char *)(lVar1 + 0x81) == '\0')) {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
-    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
+    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
     bVar4 = false;
     iVar5 = _Mtx_lock(lVar1 + 0x18);
@@ -18486,15 +18479,15 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
       std::_Throw_C_error(iVar5);
     }
     lVar2 = *(longlong *)&this->_M_Impl;
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._0_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
     if ((*(char *)(lVar2 + 0x80) == '\0') && (*(char *)(lVar2 + 0x81) == '\0')) {
-      *(int *)(lVar2 + 0x68) = param_1;
+      *(int *)(lVar2 + 0x68) = _Result;
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x80) = 1;
       puVar3 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar3) {
         bVar4 = true;
-        psVar9 = psVar6;
+        psVar7 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)*puVar3;
@@ -18505,9 +18498,9 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)puVar3[2];
         puVar3[2] = 0;
         bVar4 = true;
-        psVar7 = psVar6;
-        psVar8 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
-        psVar9 = local_20;
+        _First = psVar6;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
+        psVar7 = local_20;
       }
     }
     iVar5 = _Mtx_unlock(lVar1 + 0x18);
@@ -18515,7 +18508,7 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar6 != psVar8) {
+      if (psVar6 != _Last) {
         do {
           this_00 = *(_Task_impl<int> **)psVar6;
           if (*(int *)(*(longlong *)psVar6 + 8) == 2) {
@@ -18527,30 +18520,30 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
           }
           psVar6 = psVar6 + 1;
         } while (psVar6 != (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_);
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._0_8_;
-        psVar8 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
-        psVar9 = local_20;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
+        psVar7 = local_20;
       }
       bVar4 = true;
     }
     else {
       bVar4 = false;
     }
-    if (psVar7 != (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0) {
       std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-                (psVar7,psVar8,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)local_30);
-      uVar10 = (longlong)psVar9 - (longlong)psVar7 & 0xfffffffffffffff0;
-      psVar6 = psVar7;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
-        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&psVar7[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar7 + (-8 - (longlong)psVar6))) {
+      size = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
+        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar10);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
@@ -18564,7 +18557,7 @@ Concurrency::task_completion_event<int>::set(task_completion_event<int> *this,in
 
 bool __thiscall
 Concurrency::task_completion_event<unsigned___int64>::set
-          (task_completion_event<unsigned___int64> *this,ulong64 param_1)
+          (task_completion_event<unsigned___int64> *this,ulong64 _Result)
 
 {
   longlong lVar1;
@@ -18574,10 +18567,10 @@ Concurrency::task_completion_event<unsigned___int64>::set
   bool bVar4;
   int iVar5;
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar6;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_First;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Last;
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar7;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar8;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar9;
-  ulong64 uVar10;
+  ulong64 size;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *local_20;
   
@@ -18585,7 +18578,7 @@ Concurrency::task_completion_event<unsigned___int64>::set
   if ((*(char *)(lVar1 + 0x80) == '\0') && (*(char *)(lVar1 + 0x81) == '\0')) {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
-    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
+    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
     bVar4 = false;
     iVar5 = _Mtx_lock(lVar1 + 0x18);
@@ -18593,15 +18586,15 @@ Concurrency::task_completion_event<unsigned___int64>::set
       std::_Throw_C_error(iVar5);
     }
     lVar2 = *(longlong *)&this->_M_Impl;
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._0_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
     if ((*(char *)(lVar2 + 0x80) == '\0') && (*(char *)(lVar2 + 0x81) == '\0')) {
-      *(ulong64 *)(lVar2 + 0x68) = param_1;
+      *(ulong64 *)(lVar2 + 0x68) = _Result;
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x80) = 1;
       puVar3 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar3) {
         bVar4 = true;
-        psVar9 = psVar6;
+        psVar7 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)*puVar3;
@@ -18612,9 +18605,9 @@ Concurrency::task_completion_event<unsigned___int64>::set
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)puVar3[2];
         puVar3[2] = 0;
         bVar4 = true;
-        psVar7 = psVar6;
-        psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
-        psVar9 = local_20;
+        _First = psVar6;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
+        psVar7 = local_20;
       }
     }
     iVar5 = _Mtx_unlock(lVar1 + 0x18);
@@ -18622,7 +18615,7 @@ Concurrency::task_completion_event<unsigned___int64>::set
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar6 != psVar8) {
+      if (psVar6 != _Last) {
         do {
           this_00 = *(_Task_impl<unsigned___int64> **)psVar6;
           if (*(int *)(*(longlong *)psVar6 + 8) == 2) {
@@ -18635,33 +18628,33 @@ Concurrency::task_completion_event<unsigned___int64>::set
           psVar6 = psVar6 + 1;
         } while (psVar6 != (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)
                            local_30._8_8_);
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._0_8_;
-        psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
-        psVar9 = local_20;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
+        psVar7 = local_20;
       }
       bVar4 = true;
     }
     else {
       bVar4 = false;
     }
-    if (psVar7 != (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-                (psVar7,psVar8,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *
                  )local_30);
-      uVar10 = (longlong)psVar9 - (longlong)psVar7 & 0xfffffffffffffff0;
-      psVar6 = psVar7;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
+      size = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
         psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)
-                  &psVar7[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar7 + (-8 - (longlong)psVar6))) {
+                  &_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar10);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
@@ -18674,7 +18667,7 @@ Concurrency::task_completion_event<unsigned___int64>::set
 // 1432961D0  set  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/ppltasks.h:2416)
 
 bool __thiscall
-Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,bool param_1)
+Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,bool _Result)
 
 {
   longlong lVar1;
@@ -18684,10 +18677,10 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
   bool bVar4;
   int iVar5;
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar6;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *_First;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Last;
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar7;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar8;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar9;
-  ulong64 uVar10;
+  ulong64 size;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *local_20;
   
@@ -18695,7 +18688,7 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
   if ((*(char *)(lVar1 + 0x80) == '\0') && (*(char *)(lVar1 + 0x81) == '\0')) {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
-    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
+    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
     bVar4 = false;
     iVar5 = _Mtx_lock(lVar1 + 0x18);
@@ -18703,15 +18696,15 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
       std::_Throw_C_error(iVar5);
     }
     lVar2 = *(longlong *)&this->_M_Impl;
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._0_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
     if ((*(char *)(lVar2 + 0x80) == '\0') && (*(char *)(lVar2 + 0x81) == '\0')) {
-      *(bool *)(lVar2 + 0x68) = param_1;
+      *(bool *)(lVar2 + 0x68) = _Result;
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x80) = 1;
       puVar3 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar3) {
         bVar4 = true;
-        psVar9 = psVar6;
+        psVar7 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)*puVar3;
@@ -18722,9 +18715,9 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)puVar3[2];
         puVar3[2] = 0;
         bVar4 = true;
-        psVar7 = psVar6;
-        psVar8 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
-        psVar9 = local_20;
+        _First = psVar6;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
+        psVar7 = local_20;
       }
     }
     iVar5 = _Mtx_unlock(lVar1 + 0x18);
@@ -18732,7 +18725,7 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar6 != psVar8) {
+      if (psVar6 != _Last) {
         do {
           this_00 = *(_Task_impl<bool> **)psVar6;
           if (*(int *)(*(longlong *)psVar6 + 8) == 2) {
@@ -18744,31 +18737,31 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
           }
           psVar6 = psVar6 + 1;
         } while (psVar6 != (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_);
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._0_8_;
-        psVar8 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
-        psVar9 = local_20;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
+        psVar7 = local_20;
       }
       bVar4 = true;
     }
     else {
       bVar4 = false;
     }
-    if (psVar7 != (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-                (psVar7,psVar8,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)local_30);
-      uVar10 = (longlong)psVar9 - (longlong)psVar7 & 0xfffffffffffffff0;
-      psVar6 = psVar7;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
-        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&psVar7[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar7 + (-8 - (longlong)psVar6))) {
+      size = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
+        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar10);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
@@ -18782,12 +18775,12 @@ Concurrency::task_completion_event<bool>::set(task_completion_event<bool> *this,
 
 bool __thiscall
 Concurrency::task_completion_event<int>::set_exception
-          (task_completion_event<int> *this,exception_ptr *param_1)
+          (task_completion_event<int> *this,exception_ptr *_ExceptionPtr)
 
 {
   bool bVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   undefined1 local_50 [16];
   exception_ptr local_40;
   undefined1 local_30 [8];
@@ -18796,7 +18789,7 @@ Concurrency::task_completion_event<int>::set_exception
   
   local_28 = (undefined1  [16])0x0;
   local_18 = 0;
-  __ExceptionPtrCopy(local_50,param_1);
+  __ExceptionPtrCopy(local_50,_ExceptionPtr);
   __ExceptionPtrCopy(&local_40,local_50);
   bVar1 = _StoreException<std::exception_ptr>(this,&local_40,(_TaskCreationCallstack *)local_30);
   if (bVar1) {
@@ -18807,19 +18800,19 @@ Concurrency::task_completion_event<int>::set_exception
   }
   __ExceptionPtrDestroy(local_50);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar3 = (local_18 - local_28._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_28._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_18 - local_28._0_8_ >> 3) * 8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExceptionPtr);
   return bVar1;
 }
 
@@ -18828,12 +18821,12 @@ Concurrency::task_completion_event<int>::set_exception
 
 bool __thiscall
 Concurrency::task_completion_event<unsigned___int64>::set_exception
-          (task_completion_event<unsigned___int64> *this,exception_ptr *param_1)
+          (task_completion_event<unsigned___int64> *this,exception_ptr *_ExceptionPtr)
 
 {
   bool bVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   undefined1 local_50 [16];
   exception_ptr local_40;
   undefined1 local_30 [8];
@@ -18842,7 +18835,7 @@ Concurrency::task_completion_event<unsigned___int64>::set_exception
   
   local_28 = (undefined1  [16])0x0;
   local_18 = 0;
-  __ExceptionPtrCopy(local_50,param_1);
+  __ExceptionPtrCopy(local_50,_ExceptionPtr);
   __ExceptionPtrCopy(&local_40,local_50);
   bVar1 = _StoreException<std::exception_ptr>(this,&local_40,(_TaskCreationCallstack *)local_30);
   if (bVar1) {
@@ -18853,19 +18846,19 @@ Concurrency::task_completion_event<unsigned___int64>::set_exception
   }
   __ExceptionPtrDestroy(local_50);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar3 = (local_18 - local_28._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_28._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_18 - local_28._0_8_ >> 3) * 8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExceptionPtr);
   return bVar1;
 }
 
@@ -18874,12 +18867,12 @@ Concurrency::task_completion_event<unsigned___int64>::set_exception
 
 bool __thiscall
 Concurrency::task_completion_event<bool>::set_exception
-          (task_completion_event<bool> *this,exception_ptr *param_1)
+          (task_completion_event<bool> *this,exception_ptr *_ExceptionPtr)
 
 {
   bool bVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   undefined1 local_50 [16];
   exception_ptr local_40;
   undefined1 local_30 [8];
@@ -18888,7 +18881,7 @@ Concurrency::task_completion_event<bool>::set_exception
   
   local_28 = (undefined1  [16])0x0;
   local_18 = 0;
-  __ExceptionPtrCopy(local_50,param_1);
+  __ExceptionPtrCopy(local_50,_ExceptionPtr);
   __ExceptionPtrCopy(&local_40,local_50);
   bVar1 = _StoreException<std::exception_ptr>(this,&local_40,(_TaskCreationCallstack *)local_30);
   if (bVar1) {
@@ -18899,19 +18892,19 @@ Concurrency::task_completion_event<bool>::set_exception
   }
   __ExceptionPtrDestroy(local_50);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar3 = (local_18 - local_28._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_28._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_18 - local_28._0_8_ >> 3) * 8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExceptionPtr);
   return bVar1;
 }
 
@@ -18922,8 +18915,8 @@ bool __thiscall
 Concurrency::task_completion_event<unsigned_char>::
 _Cancel<std::shared_ptr<Concurrency::details::_ExceptionHolder>_>
           (task_completion_event<unsigned_char> *this,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_1,
-          _TaskCreationCallstack *param_2)
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExHolder,
+          _TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   int *piVar1;
@@ -18938,14 +18931,14 @@ _Cancel<std::shared_ptr<Concurrency::details::_ExceptionHolder>_>
   undefined1 local_28 [16];
   
   local_38._8_8_ = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&_ExHolder->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&_ExHolder->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_38._8_8_ = *(undefined8 *)&param_1->field_0x8;
+    local_38._8_8_ = *(undefined8 *)&_ExHolder->field_0x8;
   }
-  local_38._0_8_ = *(undefined8 *)param_1;
+  local_38._0_8_ = *(undefined8 *)_ExHolder;
   lVar8 = *(longlong *)&this->_M_Impl + 0x18;
   iVar6 = _Mtx_lock(lVar8);
   if (iVar6 != 0) {
@@ -19019,7 +19012,7 @@ _Cancel<std::shared_ptr<Concurrency::details::_ExceptionHolder>_>
     }
     bVar5 = false;
   }
-  plVar3 = *(longlong **)&param_1->field_0x8;
+  plVar3 = *(longlong **)&_ExHolder->field_0x8;
   if (plVar3 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar3 + 1;
@@ -19046,22 +19039,22 @@ _Cancel<std::shared_ptr<Concurrency::details::_ExceptionHolder>_>
 
 bool __thiscall
 Concurrency::task_completion_event<unsigned_char>::_Cancel<std::exception_ptr>
-          (task_completion_event<unsigned_char> *this,exception_ptr *param_1,
-          _TaskCreationCallstack *param_2)
+          (task_completion_event<unsigned_char> *this,exception_ptr *_ExHolder,
+          _TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   bool bVar1;
   exception_ptr local_20;
   
-  __ExceptionPtrCopy(&local_20,param_1);
-  bVar1 = _StoreException<std::exception_ptr>(this,&local_20,param_2);
+  __ExceptionPtrCopy(&local_20,_ExHolder);
+  bVar1 = _StoreException<std::exception_ptr>(this,&local_20,_SetExceptionAddressHint);
   if (bVar1) {
     bVar1 = _CancelInternal(this);
   }
   else {
     bVar1 = false;
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExHolder);
   return bVar1;
 }
 
@@ -19070,36 +19063,36 @@ Concurrency::task_completion_event<unsigned_char>::_Cancel<std::exception_ptr>
 
 bool __thiscall
 Concurrency::task_completion_event<unsigned_char>::_StoreException<std::exception_ptr>
-          (task_completion_event<unsigned_char> *this,exception_ptr *param_1,
-          _TaskCreationCallstack *param_2)
+          (task_completion_event<unsigned_char> *this,exception_ptr *_ExHolder,
+          _TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   longlong *plVar1;
   int *piVar2;
   longlong lVar3;
   int iVar4;
-  shared_ptr<Concurrency::details::_ExceptionHolder> *psVar5;
-  longlong lVar6;
+  shared_ptr<Concurrency::details::_ExceptionHolder> *_Right;
+  longlong lVar5;
   exception_ptr local_38;
   undefined1 local_28 [16];
   
-  lVar6 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar4 = _Mtx_lock(lVar6);
+  lVar5 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar4 = _Mtx_lock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
   lVar3 = *(longlong *)&this->_M_Impl;
   if (((*(char *)(lVar3 + 0x80) == '\0') && (*(char *)(lVar3 + 0x81) == '\0')) &&
      (*(longlong *)(lVar3 + 0x70) == 0)) {
-    __ExceptionPtrCopy(&local_38,param_1);
-    psVar5 = std::
+    __ExceptionPtrCopy(&local_38,_ExHolder);
+    _Right = std::
              make_shared<Concurrency::details::_ExceptionHolder,std::exception_ptr_&,Concurrency::details::_TaskCreationCallstack_const_&>
                        ((shared_ptr<Concurrency::details::_ExceptionHolder> *)local_28,&local_38,
-                        param_2);
+                        _SetExceptionAddressHint);
     __ExceptionPtrDestroy(&local_38);
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
               ((shared_ptr<Concurrency::details::_ExceptionHolder> *)
-               (*(longlong *)&this->_M_Impl + 0x70),psVar5);
+               (*(longlong *)&this->_M_Impl + 0x70),_Right);
     if ((longlong *)local_28._8_8_ != (longlong *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_28._8_8_ + 8);
@@ -19118,18 +19111,18 @@ Concurrency::task_completion_event<unsigned_char>::_StoreException<std::exceptio
         }
       }
     }
-    iVar4 = _Mtx_unlock(lVar6);
+    iVar4 = _Mtx_unlock(lVar5);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    __ExceptionPtrDestroy(param_1);
+    __ExceptionPtrDestroy(_ExHolder);
     return true;
   }
-  iVar4 = _Mtx_unlock(lVar6);
+  iVar4 = _Mtx_unlock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExHolder);
   return false;
 }
 
@@ -19138,35 +19131,36 @@ Concurrency::task_completion_event<unsigned_char>::_StoreException<std::exceptio
 
 bool __thiscall
 Concurrency::task_completion_event<int>::_StoreException<std::exception_ptr>
-          (task_completion_event<int> *this,exception_ptr *param_1,_TaskCreationCallstack *param_2)
+          (task_completion_event<int> *this,exception_ptr *_ExHolder,
+          _TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   longlong *plVar1;
   int *piVar2;
   longlong lVar3;
   int iVar4;
-  shared_ptr<Concurrency::details::_ExceptionHolder> *psVar5;
-  longlong lVar6;
+  shared_ptr<Concurrency::details::_ExceptionHolder> *_Right;
+  longlong lVar5;
   exception_ptr local_38;
   undefined1 local_28 [16];
   
-  lVar6 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar4 = _Mtx_lock(lVar6);
+  lVar5 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar4 = _Mtx_lock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
   lVar3 = *(longlong *)&this->_M_Impl;
   if (((*(char *)(lVar3 + 0x80) == '\0') && (*(char *)(lVar3 + 0x81) == '\0')) &&
      (*(longlong *)(lVar3 + 0x70) == 0)) {
-    __ExceptionPtrCopy(&local_38,param_1);
-    psVar5 = std::
+    __ExceptionPtrCopy(&local_38,_ExHolder);
+    _Right = std::
              make_shared<Concurrency::details::_ExceptionHolder,std::exception_ptr_&,Concurrency::details::_TaskCreationCallstack_const_&>
                        ((shared_ptr<Concurrency::details::_ExceptionHolder> *)local_28,&local_38,
-                        param_2);
+                        _SetExceptionAddressHint);
     __ExceptionPtrDestroy(&local_38);
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
               ((shared_ptr<Concurrency::details::_ExceptionHolder> *)
-               (*(longlong *)&this->_M_Impl + 0x70),psVar5);
+               (*(longlong *)&this->_M_Impl + 0x70),_Right);
     if ((longlong *)local_28._8_8_ != (longlong *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_28._8_8_ + 8);
@@ -19185,18 +19179,18 @@ Concurrency::task_completion_event<int>::_StoreException<std::exception_ptr>
         }
       }
     }
-    iVar4 = _Mtx_unlock(lVar6);
+    iVar4 = _Mtx_unlock(lVar5);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    __ExceptionPtrDestroy(param_1);
+    __ExceptionPtrDestroy(_ExHolder);
     return true;
   }
-  iVar4 = _Mtx_unlock(lVar6);
+  iVar4 = _Mtx_unlock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExHolder);
   return false;
 }
 
@@ -19205,36 +19199,36 @@ Concurrency::task_completion_event<int>::_StoreException<std::exception_ptr>
 
 bool __thiscall
 Concurrency::task_completion_event<unsigned___int64>::_StoreException<std::exception_ptr>
-          (task_completion_event<unsigned___int64> *this,exception_ptr *param_1,
-          _TaskCreationCallstack *param_2)
+          (task_completion_event<unsigned___int64> *this,exception_ptr *_ExHolder,
+          _TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   longlong *plVar1;
   int *piVar2;
   longlong lVar3;
   int iVar4;
-  shared_ptr<Concurrency::details::_ExceptionHolder> *psVar5;
-  longlong lVar6;
+  shared_ptr<Concurrency::details::_ExceptionHolder> *_Right;
+  longlong lVar5;
   exception_ptr local_38;
   undefined1 local_28 [16];
   
-  lVar6 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar4 = _Mtx_lock(lVar6);
+  lVar5 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar4 = _Mtx_lock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
   lVar3 = *(longlong *)&this->_M_Impl;
   if (((*(char *)(lVar3 + 0x80) == '\0') && (*(char *)(lVar3 + 0x81) == '\0')) &&
      (*(longlong *)(lVar3 + 0x70) == 0)) {
-    __ExceptionPtrCopy(&local_38,param_1);
-    psVar5 = std::
+    __ExceptionPtrCopy(&local_38,_ExHolder);
+    _Right = std::
              make_shared<Concurrency::details::_ExceptionHolder,std::exception_ptr_&,Concurrency::details::_TaskCreationCallstack_const_&>
                        ((shared_ptr<Concurrency::details::_ExceptionHolder> *)local_28,&local_38,
-                        param_2);
+                        _SetExceptionAddressHint);
     __ExceptionPtrDestroy(&local_38);
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
               ((shared_ptr<Concurrency::details::_ExceptionHolder> *)
-               (*(longlong *)&this->_M_Impl + 0x70),psVar5);
+               (*(longlong *)&this->_M_Impl + 0x70),_Right);
     if ((longlong *)local_28._8_8_ != (longlong *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_28._8_8_ + 8);
@@ -19253,18 +19247,18 @@ Concurrency::task_completion_event<unsigned___int64>::_StoreException<std::excep
         }
       }
     }
-    iVar4 = _Mtx_unlock(lVar6);
+    iVar4 = _Mtx_unlock(lVar5);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    __ExceptionPtrDestroy(param_1);
+    __ExceptionPtrDestroy(_ExHolder);
     return true;
   }
-  iVar4 = _Mtx_unlock(lVar6);
+  iVar4 = _Mtx_unlock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExHolder);
   return false;
 }
 
@@ -19273,35 +19267,36 @@ Concurrency::task_completion_event<unsigned___int64>::_StoreException<std::excep
 
 bool __thiscall
 Concurrency::task_completion_event<bool>::_StoreException<std::exception_ptr>
-          (task_completion_event<bool> *this,exception_ptr *param_1,_TaskCreationCallstack *param_2)
+          (task_completion_event<bool> *this,exception_ptr *_ExHolder,
+          _TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   longlong *plVar1;
   int *piVar2;
   longlong lVar3;
   int iVar4;
-  shared_ptr<Concurrency::details::_ExceptionHolder> *psVar5;
-  longlong lVar6;
+  shared_ptr<Concurrency::details::_ExceptionHolder> *_Right;
+  longlong lVar5;
   exception_ptr local_38;
   undefined1 local_28 [16];
   
-  lVar6 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar4 = _Mtx_lock(lVar6);
+  lVar5 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar4 = _Mtx_lock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
   lVar3 = *(longlong *)&this->_M_Impl;
   if (((*(char *)(lVar3 + 0x80) == '\0') && (*(char *)(lVar3 + 0x81) == '\0')) &&
      (*(longlong *)(lVar3 + 0x70) == 0)) {
-    __ExceptionPtrCopy(&local_38,param_1);
-    psVar5 = std::
+    __ExceptionPtrCopy(&local_38,_ExHolder);
+    _Right = std::
              make_shared<Concurrency::details::_ExceptionHolder,std::exception_ptr_&,Concurrency::details::_TaskCreationCallstack_const_&>
                        ((shared_ptr<Concurrency::details::_ExceptionHolder> *)local_28,&local_38,
-                        param_2);
+                        _SetExceptionAddressHint);
     __ExceptionPtrDestroy(&local_38);
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
               ((shared_ptr<Concurrency::details::_ExceptionHolder> *)
-               (*(longlong *)&this->_M_Impl + 0x70),psVar5);
+               (*(longlong *)&this->_M_Impl + 0x70),_Right);
     if ((longlong *)local_28._8_8_ != (longlong *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_28._8_8_ + 8);
@@ -19320,18 +19315,18 @@ Concurrency::task_completion_event<bool>::_StoreException<std::exception_ptr>
         }
       }
     }
-    iVar4 = _Mtx_unlock(lVar6);
+    iVar4 = _Mtx_unlock(lVar5);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    __ExceptionPtrDestroy(param_1);
+    __ExceptionPtrDestroy(_ExHolder);
     return true;
   }
-  iVar4 = _Mtx_unlock(lVar6);
+  iVar4 = _Mtx_unlock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExHolder);
   return false;
 }
 
@@ -19349,12 +19344,12 @@ Concurrency::task_completion_event<unsigned_char>::_CancelInternal
   int iVar4;
   longlong *plVar5;
   shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *psVar6;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *psVar7;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *_First;
+  bool bVar7;
   shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *psVar8;
+  ulong64 size;
   bool bVar9;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *psVar10;
-  ulong64 uVar11;
-  bool bVar12;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *local_20;
   
@@ -19362,21 +19357,21 @@ Concurrency::task_completion_event<unsigned_char>::_CancelInternal
   if (*(char *)(lVar1 + 0x81) == '\0') {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)0x0;
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)0x0;
-    bVar9 = false;
+    bVar7 = false;
     iVar4 = _Mtx_lock(lVar1 + 0x18);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)local_30._8_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)local_30._0_8_;
     if (*(char *)(*(longlong *)&this->_M_Impl + 0x81) == '\0') {
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x81) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar2) {
-        bVar9 = true;
-        psVar10 = psVar6;
+        bVar7 = true;
+        psVar8 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)*puVar2;
@@ -19386,10 +19381,10 @@ Concurrency::task_completion_event<unsigned_char>::_CancelInternal
         puVar2[1] = 0;
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)puVar2[2];
         puVar2[2] = 0;
-        bVar9 = true;
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)local_30._8_8_;
-        psVar8 = psVar6;
-        psVar10 = local_20;
+        bVar7 = true;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)local_30._8_8_;
+        _First = psVar6;
+        psVar8 = local_20;
       }
     }
     iVar4 = _Mtx_unlock(lVar1 + 0x18);
@@ -19397,43 +19392,43 @@ Concurrency::task_completion_event<unsigned_char>::_CancelInternal
       std::_Throw_C_error(iVar4);
     }
     lVar1 = *(longlong *)(*(longlong *)&this->_M_Impl + 0x70);
-    if (bVar9 != false) {
-      for (; psVar6 != psVar7; psVar6 = psVar6 + 1) {
+    if (bVar7 != false) {
+      for (; psVar6 != _Last; psVar6 = psVar6 + 1) {
         plVar3 = *(longlong **)psVar6;
-        bVar12 = lVar1 == 0;
-        if (bVar12) {
+        bVar9 = lVar1 == 0;
+        if (bVar9) {
           plVar5 = plVar3 + 2;
         }
         else {
           plVar5 = (longlong *)(*(longlong *)&this->_M_Impl + 0x70);
         }
-        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar12,!bVar12,plVar5);
+        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar9,!bVar9,plVar5);
       }
     }
-    if (psVar8 != (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_>_>_>
-                (psVar8,psVar7,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_>_> *)
                  local_30);
-      uVar11 = (longlong)psVar10 - (longlong)psVar8 & 0xfffffffffffffff0;
-      psVar6 = psVar8;
-      if (0xfff < uVar11) {
-        uVar11 = uVar11 + 0x27;
+      size = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
         psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> **)
-                  &psVar8[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar8 + (-8 - (longlong)psVar6))) {
+                  &_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar11);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
-    bVar9 = false;
+    bVar7 = false;
   }
-  return bVar9;
+  return bVar7;
 }
 
 
@@ -19449,12 +19444,12 @@ Concurrency::task_completion_event<int>::_CancelInternal(task_completion_event<i
   int iVar4;
   longlong *plVar5;
   shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar6;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar7;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *_First;
+  bool bVar7;
   shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar8;
+  ulong64 size;
   bool bVar9;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar10;
-  ulong64 uVar11;
-  bool bVar12;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<int>_> *local_20;
   
@@ -19462,21 +19457,21 @@ Concurrency::task_completion_event<int>::_CancelInternal(task_completion_event<i
   if (*(char *)(lVar1 + 0x81) == '\0') {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0;
-    bVar9 = false;
+    bVar7 = false;
     iVar4 = _Mtx_lock(lVar1 + 0x18);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._0_8_;
     if (*(char *)(*(longlong *)&this->_M_Impl + 0x81) == '\0') {
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x81) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar2) {
-        bVar9 = true;
-        psVar10 = psVar6;
+        bVar7 = true;
+        psVar8 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)*puVar2;
@@ -19486,10 +19481,10 @@ Concurrency::task_completion_event<int>::_CancelInternal(task_completion_event<i
         puVar2[1] = 0;
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)puVar2[2];
         puVar2[2] = 0;
-        bVar9 = true;
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
-        psVar8 = psVar6;
-        psVar10 = local_20;
+        bVar7 = true;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<int>_> *)local_30._8_8_;
+        _First = psVar6;
+        psVar8 = local_20;
       }
     }
     iVar4 = _Mtx_unlock(lVar1 + 0x18);
@@ -19497,40 +19492,40 @@ Concurrency::task_completion_event<int>::_CancelInternal(task_completion_event<i
       std::_Throw_C_error(iVar4);
     }
     lVar1 = *(longlong *)(*(longlong *)&this->_M_Impl + 0x70);
-    if (bVar9 != false) {
-      for (; psVar6 != psVar7; psVar6 = psVar6 + 1) {
+    if (bVar7 != false) {
+      for (; psVar6 != _Last; psVar6 = psVar6 + 1) {
         plVar3 = *(longlong **)psVar6;
-        bVar12 = lVar1 == 0;
-        if (bVar12) {
+        bVar9 = lVar1 == 0;
+        if (bVar9) {
           plVar5 = plVar3 + 2;
         }
         else {
           plVar5 = (longlong *)(*(longlong *)&this->_M_Impl + 0x70);
         }
-        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar12,!bVar12,plVar5);
+        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar9,!bVar9,plVar5);
       }
     }
-    if (psVar8 != (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<int>_> *)0x0) {
       std::_Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
-                (psVar8,psVar7,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_> *)local_30);
-      uVar11 = (longlong)psVar10 - (longlong)psVar8 & 0xfffffffffffffff0;
-      psVar6 = psVar8;
-      if (0xfff < uVar11) {
-        uVar11 = uVar11 + 0x27;
-        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&psVar8[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar8 + (-8 - (longlong)psVar6))) {
+      size = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
+        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar11);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
-    bVar9 = false;
+    bVar7 = false;
   }
-  return bVar9;
+  return bVar7;
 }
 
 
@@ -19547,12 +19542,12 @@ Concurrency::task_completion_event<unsigned___int64>::_CancelInternal
   int iVar4;
   longlong *plVar5;
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar6;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar7;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_First;
+  bool bVar7;
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar8;
+  ulong64 size;
   bool bVar9;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar10;
-  ulong64 uVar11;
-  bool bVar12;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *local_20;
   
@@ -19560,21 +19555,21 @@ Concurrency::task_completion_event<unsigned___int64>::_CancelInternal
   if (*(char *)(lVar1 + 0x81) == '\0') {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0;
-    bVar9 = false;
+    bVar7 = false;
     iVar4 = _Mtx_lock(lVar1 + 0x18);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._0_8_;
     if (*(char *)(*(longlong *)&this->_M_Impl + 0x81) == '\0') {
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x81) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar2) {
-        bVar9 = true;
-        psVar10 = psVar6;
+        bVar7 = true;
+        psVar8 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)*puVar2;
@@ -19584,10 +19579,10 @@ Concurrency::task_completion_event<unsigned___int64>::_CancelInternal
         puVar2[1] = 0;
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)puVar2[2];
         puVar2[2] = 0;
-        bVar9 = true;
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
-        psVar8 = psVar6;
-        psVar10 = local_20;
+        bVar7 = true;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)local_30._8_8_;
+        _First = psVar6;
+        psVar8 = local_20;
       }
     }
     iVar4 = _Mtx_unlock(lVar1 + 0x18);
@@ -19595,43 +19590,43 @@ Concurrency::task_completion_event<unsigned___int64>::_CancelInternal
       std::_Throw_C_error(iVar4);
     }
     lVar1 = *(longlong *)(*(longlong *)&this->_M_Impl + 0x70);
-    if (bVar9 != false) {
-      for (; psVar6 != psVar7; psVar6 = psVar6 + 1) {
+    if (bVar7 != false) {
+      for (; psVar6 != _Last; psVar6 = psVar6 + 1) {
         plVar3 = *(longlong **)psVar6;
-        bVar12 = lVar1 == 0;
-        if (bVar12) {
+        bVar9 = lVar1 == 0;
+        if (bVar9) {
           plVar5 = plVar3 + 2;
         }
         else {
           plVar5 = (longlong *)(*(longlong *)&this->_M_Impl + 0x70);
         }
-        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar12,!bVar12,plVar5);
+        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar9,!bVar9,plVar5);
       }
     }
-    if (psVar8 != (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
-                (psVar8,psVar7,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_> *
                  )local_30);
-      uVar11 = (longlong)psVar10 - (longlong)psVar8 & 0xfffffffffffffff0;
-      psVar6 = psVar8;
-      if (0xfff < uVar11) {
-        uVar11 = uVar11 + 0x27;
+      size = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
         psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)
-                  &psVar8[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar8 + (-8 - (longlong)psVar6))) {
+                  &_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar11);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
-    bVar9 = false;
+    bVar7 = false;
   }
-  return bVar9;
+  return bVar7;
 }
 
 
@@ -19647,12 +19642,12 @@ Concurrency::task_completion_event<bool>::_CancelInternal(task_completion_event<
   int iVar4;
   longlong *plVar5;
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar6;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar7;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *_First;
+  bool bVar7;
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar8;
+  ulong64 size;
   bool bVar9;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar10;
-  ulong64 uVar11;
-  bool bVar12;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<bool>_> *local_20;
   
@@ -19660,21 +19655,21 @@ Concurrency::task_completion_event<bool>::_CancelInternal(task_completion_event<
   if (*(char *)(lVar1 + 0x81) == '\0') {
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0;
-    bVar9 = false;
+    bVar7 = false;
     iVar4 = _Mtx_lock(lVar1 + 0x18);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._0_8_;
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._0_8_;
     if (*(char *)(*(longlong *)&this->_M_Impl + 0x81) == '\0') {
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x81) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar2) {
-        bVar9 = true;
-        psVar10 = psVar6;
+        bVar7 = true;
+        psVar8 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)*puVar2;
@@ -19684,10 +19679,10 @@ Concurrency::task_completion_event<bool>::_CancelInternal(task_completion_event<
         puVar2[1] = 0;
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)puVar2[2];
         puVar2[2] = 0;
-        bVar9 = true;
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
-        psVar8 = psVar6;
-        psVar10 = local_20;
+        bVar7 = true;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)local_30._8_8_;
+        _First = psVar6;
+        psVar8 = local_20;
       }
     }
     iVar4 = _Mtx_unlock(lVar1 + 0x18);
@@ -19695,41 +19690,41 @@ Concurrency::task_completion_event<bool>::_CancelInternal(task_completion_event<
       std::_Throw_C_error(iVar4);
     }
     lVar1 = *(longlong *)(*(longlong *)&this->_M_Impl + 0x70);
-    if (bVar9 != false) {
-      for (; psVar6 != psVar7; psVar6 = psVar6 + 1) {
+    if (bVar7 != false) {
+      for (; psVar6 != _Last; psVar6 = psVar6 + 1) {
         plVar3 = *(longlong **)psVar6;
-        bVar12 = lVar1 == 0;
-        if (bVar12) {
+        bVar9 = lVar1 == 0;
+        if (bVar9) {
           plVar5 = plVar3 + 2;
         }
         else {
           plVar5 = (longlong *)(*(longlong *)&this->_M_Impl + 0x70);
         }
-        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar12,!bVar12,plVar5);
+        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar9,!bVar9,plVar5);
       }
     }
-    if (psVar8 != (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0) {
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<bool>_> *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
-                (psVar8,psVar7,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_> *)local_30);
-      uVar11 = (longlong)psVar10 - (longlong)psVar8 & 0xfffffffffffffff0;
-      psVar6 = psVar8;
-      if (0xfff < uVar11) {
-        uVar11 = uVar11 + 0x27;
-        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&psVar8[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar8 + (-8 - (longlong)psVar6))) {
+      size = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
+        psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar11);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
-    bVar9 = false;
+    bVar7 = false;
   }
-  return bVar9;
+  return bVar7;
 }
 
 
@@ -19738,66 +19733,67 @@ Concurrency::task_completion_event<bool>::_CancelInternal(task_completion_event<
 void __thiscall
 Concurrency::task_completion_event<int>::_RegisterTask
           (task_completion_event<int> *this,
-          shared_ptr<Concurrency::details::_Task_impl<int>_> *param_1)
+          shared_ptr<Concurrency::details::_Task_impl<int>_> *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
   *this_00;
-  shared_ptr<Concurrency::details::_Task_impl<int>_> *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  shared_ptr<Concurrency::details::_Task_impl<int>_> *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[4].field_0x10 == 0) {
     if (this_00[5].field_0x8 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this_00->field_0x8;
-      if (*(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this_00->field_0x10 == psVar2) {
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this_00->field_0x8;
+      if (*(shared_ptr<Concurrency::details::_Task_impl<int>_> **)&this_00->field_0x10 == _Whereptr)
+      {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<int>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_>_>
         ::_Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<int>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     Concurrency::details::_Task_impl<int>::_FinalizeAndRunContinuations
-              (*(_Task_impl<int> **)param_1,*(int *)(*(longlong *)&this->_M_Impl + 0x68));
+              (*(_Task_impl<int> **)_TaskParam,*(int *)(*(longlong *)&this->_M_Impl + 0x68));
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0x70);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0x70);
   }
   return;
 }
@@ -19808,70 +19804,70 @@ Concurrency::task_completion_event<int>::_RegisterTask
 void __thiscall
 Concurrency::task_completion_event<unsigned___int64>::_RegisterTask
           (task_completion_event<unsigned___int64> *this,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *param_1)
+          shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
   *this_00;
-  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[4].field_0x10 == 0) {
     if (this_00[5].field_0x8 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)
-                &this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)
+                   &this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_> **)&this_00->field_0x10
-          == psVar2) {
+          == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<unsigned___int64>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     Concurrency::details::_Task_impl<unsigned___int64>::_FinalizeAndRunContinuations
-              (*(_Task_impl<unsigned___int64> **)param_1,
+              (*(_Task_impl<unsigned___int64> **)_TaskParam,
                *(ulong64 *)(*(longlong *)&this->_M_Impl + 0x68));
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0x70);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0x70);
   }
   return;
 }
@@ -19882,66 +19878,67 @@ Concurrency::task_completion_event<unsigned___int64>::_RegisterTask
 void __thiscall
 Concurrency::task_completion_event<bool>::_RegisterTask
           (task_completion_event<bool> *this,
-          shared_ptr<Concurrency::details::_Task_impl<bool>_> *param_1)
+          shared_ptr<Concurrency::details::_Task_impl<bool>_> *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
   *this_00;
-  shared_ptr<Concurrency::details::_Task_impl<bool>_> *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  shared_ptr<Concurrency::details::_Task_impl<bool>_> *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[4].field_0x10 == 0) {
     if (this_00[5].field_0x8 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this_00->field_0x8;
-      if (*(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this_00->field_0x10 == psVar2) {
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this_00->field_0x8;
+      if (*(shared_ptr<Concurrency::details::_Task_impl<bool>_> **)&this_00->field_0x10 == _Whereptr
+         ) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_>_>
         ::_Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<bool>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     Concurrency::details::_Task_impl<bool>::_FinalizeAndRunContinuations
-              (*(_Task_impl<bool> **)param_1,*(bool *)(*(longlong *)&this->_M_Impl + 0x68));
+              (*(_Task_impl<bool> **)_TaskParam,*(bool *)(*(longlong *)&this->_M_Impl + 0x68));
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0x70);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0x70);
   }
   return;
 }
@@ -19951,13 +19948,13 @@ Concurrency::task_completion_event<bool>::_RegisterTask
 
 bool __thiscall
 Concurrency::task_completion_event<void>::set_exception<std::runtime_error>
-          (task_completion_event<void> *this,runtime_error *param_1)
+          (task_completion_event<void> *this,runtime_error *_Except)
 
 {
   bool bVar1;
-  ulonglong uVar2;
+  ulonglong size;
   undefined8 in_R8;
-  void *pvVar3;
+  void *ptr;
   undefined8 in_R9;
   undefined1 local_70 [16];
   exception_ptr local_60;
@@ -19973,7 +19970,7 @@ Concurrency::task_completion_event<void>::set_exception<std::runtime_error>
   local_50 = std::exception::vftable;
   local_48 = 0;
   local_40 = 0;
-  __std_exception_copy(&param_1->field_0x8,&local_48,in_R8,in_R9,0xfffffffffffffffe);
+  __std_exception_copy(&_Except->field_0x8,&local_48,in_R8,in_R9,0xfffffffffffffffe);
   local_50 = std::runtime_error::vftable;
   __ExceptionPtrCreate(local_70);
   __ExceptionPtrCopyException(local_70,&local_50,&_TI2_AVruntime_error_std__);
@@ -19984,20 +19981,20 @@ Concurrency::task_completion_event<void>::set_exception<std::runtime_error>
   bVar1 = task_completion_event<unsigned_char>::_Cancel<std::exception_ptr>
                     (&this->_M_unitEvent,&local_60,(_TaskCreationCallstack *)local_38);
   if ((void *)local_30._0_8_ != (void *)0x0) {
-    uVar2 = (local_20 - local_30._0_8_ >> 3) * 8;
-    pvVar3 = (void *)local_30._0_8_;
-    if (0xfff < uVar2) {
-      uVar2 = uVar2 + 0x27;
-      pvVar3 = *(void **)(local_30._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_30._0_8_ + (-8 - (longlong)pvVar3))) {
+    size = (local_20 - local_30._0_8_ >> 3) * 8;
+    ptr = (void *)local_30._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_30._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_30._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar2);
+    ::operator_delete(ptr,size);
   }
-  *(undefined ***)param_1 = std::exception::vftable;
-  __std_exception_destroy(&param_1->field_0x8);
+  *(undefined ***)_Except = std::exception::vftable;
+  __std_exception_destroy(&_Except->field_0x8);
   return bVar1;
 }
 
@@ -20006,12 +20003,12 @@ Concurrency::task_completion_event<void>::set_exception<std::runtime_error>
 
 bool __thiscall
 Concurrency::task_completion_event<void>::set_exception
-          (task_completion_event<void> *this,exception_ptr *param_1)
+          (task_completion_event<void> *this,exception_ptr *_ExceptionPtr)
 
 {
   bool bVar1;
-  ulonglong uVar2;
-  void *pvVar3;
+  ulonglong size;
+  void *ptr;
   exception_ptr local_40;
   undefined1 local_30 [8];
   undefined1 local_28 [16];
@@ -20019,23 +20016,23 @@ Concurrency::task_completion_event<void>::set_exception
   
   local_28 = (undefined1  [16])0x0;
   local_18 = 0;
-  __ExceptionPtrCopy(&local_40,param_1);
+  __ExceptionPtrCopy(&local_40,_ExceptionPtr);
   bVar1 = task_completion_event<unsigned_char>::_Cancel<std::exception_ptr>
                     (&this->_M_unitEvent,&local_40,(_TaskCreationCallstack *)local_30);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar2 = (local_18 - local_28._0_8_ >> 3) * 8;
-    pvVar3 = (void *)local_28._0_8_;
-    if (0xfff < uVar2) {
-      uVar2 = uVar2 + 0x27;
-      pvVar3 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar3))) {
+    size = (local_18 - local_28._0_8_ >> 3) * 8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar2);
+    ::operator_delete(ptr,size);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExceptionPtr);
   return bVar1;
 }
 
@@ -20045,7 +20042,7 @@ Concurrency::task_completion_event<void>::set_exception
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<unsigned_char,Concurrency::task_completion_event<unsigned_char>_>
-          (task_completion_event<unsigned_char> *param_1)
+          (task_completion_event<unsigned_char> *_Param)
 
 {
   return;
@@ -20056,7 +20053,7 @@ _ValidateTaskConstructorArgs<unsigned_char,Concurrency::task_completion_event<un
 
 void __cdecl
 Concurrency::details::_ValidateTaskConstructorArgs<int,Concurrency::task_completion_event<int>_>
-          (task_completion_event<int> *param_1)
+          (task_completion_event<int> *_Param)
 
 {
   return;
@@ -20068,7 +20065,7 @@ Concurrency::details::_ValidateTaskConstructorArgs<int,Concurrency::task_complet
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<unsigned___int64,Concurrency::task_completion_event<unsigned___int64>_>
-          (task_completion_event<unsigned___int64> *param_1)
+          (task_completion_event<unsigned___int64> *_Param)
 
 {
   return;
@@ -20079,7 +20076,7 @@ _ValidateTaskConstructorArgs<unsigned___int64,Concurrency::task_completion_event
 
 void __cdecl
 Concurrency::details::_ValidateTaskConstructorArgs<bool,Concurrency::task_completion_event<bool>_>
-          (task_completion_event<bool> *param_1)
+          (task_completion_event<bool> *_Param)
 
 {
   return;
@@ -20091,8 +20088,8 @@ Concurrency::details::_ValidateTaskConstructorArgs<bool,Concurrency::task_comple
 task<unsigned_char> * __thiscall
 Concurrency::task<unsigned_char>::
 task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
-          (task<unsigned_char> *this,task_completion_event<unsigned_char> *param_1,
-          task_options *param_2)
+          (task<unsigned_char> *this,task_completion_event<unsigned_char> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -20102,10 +20099,10 @@ task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -20115,7 +20112,7 @@ task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -20123,21 +20120,22 @@ task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -20148,49 +20146,50 @@ task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  task_completion_event<unsigned_char>::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  task_completion_event<unsigned_char>::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -20217,7 +20216,7 @@ task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
 
 task<int> * __thiscall
 Concurrency::task<int>::task<int><Concurrency::task_completion_event<int>_>
-          (task<int> *this,task_completion_event<int> *param_1,task_options *param_2)
+          (task<int> *this,task_completion_event<int> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -20227,10 +20226,10 @@ Concurrency::task<int>::task<int><Concurrency::task_completion_event<int>_>
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -20240,7 +20239,7 @@ Concurrency::task<int>::task<int><Concurrency::task_completion_event<int>_>
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -20248,21 +20247,22 @@ Concurrency::task<int>::task<int><Concurrency::task_completion_event<int>_>
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -20273,49 +20273,50 @@ Concurrency::task<int>::task<int><Concurrency::task_completion_event<int>_>
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  task_completion_event<int>::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  task_completion_event<int>::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -20343,8 +20344,8 @@ Concurrency::task<int>::task<int><Concurrency::task_completion_event<int>_>
 task<unsigned___int64> * __thiscall
 Concurrency::task<unsigned___int64>::
 task<unsigned___int64><Concurrency::task_completion_event<unsigned___int64>_>
-          (task<unsigned___int64> *this,task_completion_event<unsigned___int64> *param_1,
-          task_options *param_2)
+          (task<unsigned___int64> *this,task_completion_event<unsigned___int64> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -20354,10 +20355,10 @@ task<unsigned___int64><Concurrency::task_completion_event<unsigned___int64>_>
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -20367,7 +20368,7 @@ task<unsigned___int64><Concurrency::task_completion_event<unsigned___int64>_>
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -20375,21 +20376,22 @@ task<unsigned___int64><Concurrency::task_completion_event<unsigned___int64>_>
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -20400,49 +20402,50 @@ task<unsigned___int64><Concurrency::task_completion_event<unsigned___int64>_>
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  task_completion_event<unsigned___int64>::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  task_completion_event<unsigned___int64>::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -20469,7 +20472,7 @@ task<unsigned___int64><Concurrency::task_completion_event<unsigned___int64>_>
 
 task<bool> * __thiscall
 Concurrency::task<bool>::task<bool><Concurrency::task_completion_event<bool>_>
-          (task<bool> *this,task_completion_event<bool> *param_1,task_options *param_2)
+          (task<bool> *this,task_completion_event<bool> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -20479,10 +20482,10 @@ Concurrency::task<bool>::task<bool><Concurrency::task_completion_event<bool>_>
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -20492,7 +20495,7 @@ Concurrency::task<bool>::task<bool><Concurrency::task_completion_event<bool>_>
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -20500,21 +20503,22 @@ Concurrency::task<bool>::task<bool><Concurrency::task_completion_event<bool>_>
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -20525,49 +20529,50 @@ Concurrency::task<bool>::task<bool><Concurrency::task_completion_event<bool>_>
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  task_completion_event<bool>::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  task_completion_event<bool>::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -20608,7 +20613,7 @@ then<<lambda_2e9dc633fb655f0c69f98985a636959c>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_2e9dc633fb655f0c69f98985a636959c> *this_00;
+  <lambda_2e9dc633fb655f0c69f98985a636959c> *<_Args_0>;
   _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
   *p_Var7;
   void *pvVar8;
@@ -20717,16 +20722,17 @@ then<<lambda_2e9dc633fb655f0c69f98985a636959c>_>
         }
       }
     }
-    this_00 = <lambda_2e9dc633fb655f0c69f98985a636959c>::<lambda_2e9dc633fb655f0c69f98985a636959c>
-                        (&local_1c8,param_1);
+    <_Args_0> = <lambda_2e9dc633fb655f0c69f98985a636959c>::<lambda_2e9dc633fb655f0c69f98985a636959c>
+                          (&local_1c8,param_1);
     local_50 = (_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
                 *)0x0;
-    local_2e8 = this_00;
+    local_2e8 = <_Args_0>;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<void>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>,<lambda_2e9dc633fb655f0c69f98985a636959c>_>
-                       (this_00);
+                       (<_Args_0>);
     local_50 = p_Var7;
-    <lambda_2e9dc633fb655f0c69f98985a636959c>::~<lambda_2e9dc633fb655f0c69f98985a636959c>(this_00);
+    <lambda_2e9dc633fb655f0c69f98985a636959c>::~<lambda_2e9dc633fb655f0c69f98985a636959c>(<_Args_0>)
+    ;
     _ThenImpl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,std::function<Concurrency::task<void>___cdecl(xbox::services::xbox_live_result<xbox::services::user_context_auth_result>)>_>
               (this,__return_storage_ptr__,
                (function<Concurrency::task<void>___cdecl(xbox::services::xbox_live_result<xbox::services::user_context_auth_result>)>
@@ -21550,10 +21556,10 @@ Concurrency::task<int>::_Then<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>_>
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  longlong *plVar8;
+  void *ptr;
+  ulonglong size;
+  longlong *plVar5;
+  longlong *plVar6;
   undefined1 auStackY_188 [32];
   <unnamed_type__M_context> local_150;
   undefined1 local_148;
@@ -21576,13 +21582,13 @@ Concurrency::task<int>::_Then<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>_>
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
   lVar4 = *(longlong *)&this->_M_Impl;
-  plVar8 = (longlong *)0x0;
+  plVar6 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x128) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(lVar4 + 0x128) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar8 = *(longlong **)(lVar4 + 0x128);
+    plVar6 = *(longlong **)(lVar4 + 0x128);
   }
   local_128 = *(undefined8 *)(lVar4 + 0x120);
   local_130 = *(scheduler_interface **)(lVar4 + 0x130);
@@ -21590,50 +21596,50 @@ Concurrency::task<int>::_Then<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>_>
   local_148 = 0;
   local_110._8_16_ = (undefined1  [16])0x0;
   local_f8 = 0;
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+    *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
     UNLOCK();
   }
-  local_140._8_8_ = plVar8;
+  local_140._8_8_ = plVar6;
   local_140._0_8_ = local_128;
-  local_120 = plVar8;
+  local_120 = plVar6;
   local_118 = local_130;
   Concurrency::details::_ThenImplOptions::_ThenImplOptions
             ((_ThenImplOptions *)local_e8,param_2,(task_continuation_context *)&local_150,
              (scheduler_ptr *)local_140,(_TaskCreationCallstack *)local_110,param_3);
-  plVar7 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (*(longlong *)(param_1 + 8) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)(param_1 + 8);
+    plVar5 = *(longlong **)(param_1 + 8);
   }
   local_88[1] = *(undefined ***)param_1;
   local_88[0] = std::
                 _Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>
                 ::vftable;
-  local_78 = plVar7;
+  local_78 = plVar5;
   local_50 = (function<void___cdecl(Concurrency::task<int>)> *)local_88;
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
     LOCK();
-    plVar2 = plVar7 + 1;
+    plVar2 = plVar5 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -21648,25 +21654,25 @@ Concurrency::task<int>::_Then<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>_>
     local_50 = (function<void___cdecl(Concurrency::task<int>)> *)0x0;
   }
   if (local_c0 != (void *)0x0) {
-    uVar6 = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
-    pvVar5 = local_c0;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      pvVar5 = *(void **)((longlong)local_c0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)pvVar5))) {
+    size = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
+    ptr = local_c0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_c0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
     local_c0 = (void *)0x0;
     local_b8 = (undefined1  [16])0x0;
   }
   if ((longlong *)local_e8._16_8_ != (longlong *)0x0) {
     LOCK();
-    plVar7 = (longlong *)(local_e8._16_8_ + 8);
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = (longlong *)(local_e8._16_8_ + 8);
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
       (*(code *)**(undefined8 **)local_e8._16_8_)(local_e8._16_8_);
@@ -21681,21 +21687,21 @@ Concurrency::task<int>::_Then<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>_>
     }
   }
   Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)&local_150);
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar7 = plVar8 + 1;
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = plVar6 + 1;
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar8)(plVar8);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar8 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar8 + 8))(plVar8);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
@@ -21719,9 +21725,9 @@ Concurrency::task<unsigned_char>::_Then<<lambda_7cb4e0c59a024297ad4128f7ea737ac7
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
+  void *ptr;
+  ulonglong size;
+  longlong *plVar5;
   undefined1 auStackY_158 [32];
   <unnamed_type__M_context> local_120;
   undefined1 local_118;
@@ -21743,13 +21749,13 @@ Concurrency::task<unsigned_char>::_Then<<lambda_7cb4e0c59a024297ad4128f7ea737ac7
   local_c0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
   lVar4 = *(longlong *)&this->_M_Impl;
-  plVar7 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x128) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(lVar4 + 0x128) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)(lVar4 + 0x128);
+    plVar5 = *(longlong **)(lVar4 + 0x128);
   }
   local_f8 = *(undefined8 *)(lVar4 + 0x120);
   local_100 = *(scheduler_interface **)(lVar4 + 0x130);
@@ -21757,14 +21763,14 @@ Concurrency::task<unsigned_char>::_Then<<lambda_7cb4e0c59a024297ad4128f7ea737ac7
   local_118 = 0;
   local_e0._8_16_ = (undefined1  [16])0x0;
   local_c8 = 0;
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
   }
-  local_110._8_8_ = plVar7;
+  local_110._8_8_ = plVar5;
   local_110._0_8_ = local_f8;
-  local_f0 = plVar7;
+  local_f0 = plVar5;
   local_e8 = local_100;
   Concurrency::details::_ThenImplOptions::_ThenImplOptions
             ((_ThenImplOptions *)local_b8,param_2,(task_continuation_context *)&local_120,
@@ -21783,17 +21789,17 @@ Concurrency::task<unsigned_char>::_Then<<lambda_7cb4e0c59a024297ad4128f7ea737ac7
     local_30 = (longlong *)0x0;
   }
   if (local_90 != (void *)0x0) {
-    uVar6 = (local_88._8_8_ - (longlong)local_90 >> 3) * 8;
-    pvVar5 = local_90;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      pvVar5 = *(void **)((longlong)local_90 + -8);
-      if (0x1f < (ulonglong)((longlong)local_90 + (-8 - (longlong)pvVar5))) {
+    size = (local_88._8_8_ - (longlong)local_90 >> 3) * 8;
+    ptr = local_90;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_90 + -8);
+      if (0x1f < (ulonglong)((longlong)local_90 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
     local_90 = (void *)0x0;
     local_88 = (undefined1  [16])0x0;
   }
@@ -21816,21 +21822,21 @@ Concurrency::task<unsigned_char>::_Then<<lambda_7cb4e0c59a024297ad4128f7ea737ac7
     }
   }
   Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)&local_120);
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    plVar2 = plVar7 + 1;
+    plVar2 = plVar5 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -21854,10 +21860,10 @@ Concurrency::task<bool>::_Then<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>_>
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  longlong *plVar8;
+  void *ptr;
+  ulonglong size;
+  longlong *plVar5;
+  longlong *plVar6;
   undefined1 auStackY_188 [32];
   <unnamed_type__M_context> local_150;
   undefined1 local_148;
@@ -21880,13 +21886,13 @@ Concurrency::task<bool>::_Then<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>_>
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
   lVar4 = *(longlong *)&this->_M_Impl;
-  plVar8 = (longlong *)0x0;
+  plVar6 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x128) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(lVar4 + 0x128) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar8 = *(longlong **)(lVar4 + 0x128);
+    plVar6 = *(longlong **)(lVar4 + 0x128);
   }
   local_128 = *(undefined8 *)(lVar4 + 0x120);
   local_130 = *(scheduler_interface **)(lVar4 + 0x130);
@@ -21894,50 +21900,50 @@ Concurrency::task<bool>::_Then<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>_>
   local_148 = 0;
   local_110._8_16_ = (undefined1  [16])0x0;
   local_f8 = 0;
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+    *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
     UNLOCK();
   }
-  local_140._8_8_ = plVar8;
+  local_140._8_8_ = plVar6;
   local_140._0_8_ = local_128;
-  local_120 = plVar8;
+  local_120 = plVar6;
   local_118 = local_130;
   Concurrency::details::_ThenImplOptions::_ThenImplOptions
             ((_ThenImplOptions *)local_e8,param_2,(task_continuation_context *)&local_150,
              (scheduler_ptr *)local_140,(_TaskCreationCallstack *)local_110,param_3);
-  plVar7 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (*(longlong *)(param_1 + 8) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)(param_1 + 8);
+    plVar5 = *(longlong **)(param_1 + 8);
   }
   local_88[1] = *(undefined ***)param_1;
   local_88[0] = std::
                 _Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>
                 ::vftable;
-  local_78 = plVar7;
+  local_78 = plVar5;
   local_50 = (function<void___cdecl(Concurrency::task<bool>)> *)local_88;
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
     LOCK();
-    plVar2 = plVar7 + 1;
+    plVar2 = plVar5 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -21952,25 +21958,25 @@ Concurrency::task<bool>::_Then<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>_>
     local_50 = (function<void___cdecl(Concurrency::task<bool>)> *)0x0;
   }
   if (local_c0 != (void *)0x0) {
-    uVar6 = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
-    pvVar5 = local_c0;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      pvVar5 = *(void **)((longlong)local_c0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)pvVar5))) {
+    size = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
+    ptr = local_c0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_c0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
     local_c0 = (void *)0x0;
     local_b8 = (undefined1  [16])0x0;
   }
   if ((longlong *)local_e8._16_8_ != (longlong *)0x0) {
     LOCK();
-    plVar7 = (longlong *)(local_e8._16_8_ + 8);
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = (longlong *)(local_e8._16_8_ + 8);
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
       (*(code *)**(undefined8 **)local_e8._16_8_)(local_e8._16_8_);
@@ -21985,21 +21991,21 @@ Concurrency::task<bool>::_Then<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>_>
     }
   }
   Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)&local_150);
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar7 = plVar8 + 1;
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = plVar6 + 1;
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar8)(plVar8);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar8 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar8 + 8))(plVar8);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
@@ -22023,10 +22029,10 @@ Concurrency::task<unsigned___int64>::_Then<<lambda_d4ef44f28584ce66aaa2cbd681e6d
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  longlong *plVar8;
+  void *ptr;
+  ulonglong size;
+  longlong *plVar5;
+  longlong *plVar6;
   undefined1 auStackY_188 [32];
   <unnamed_type__M_context> local_150;
   undefined1 local_148;
@@ -22049,13 +22055,13 @@ Concurrency::task<unsigned___int64>::_Then<<lambda_d4ef44f28584ce66aaa2cbd681e6d
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
   lVar4 = *(longlong *)&this->_M_Impl;
-  plVar8 = (longlong *)0x0;
+  plVar6 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x128) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(lVar4 + 0x128) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar8 = *(longlong **)(lVar4 + 0x128);
+    plVar6 = *(longlong **)(lVar4 + 0x128);
   }
   local_128 = *(undefined8 *)(lVar4 + 0x120);
   local_130 = *(scheduler_interface **)(lVar4 + 0x130);
@@ -22063,50 +22069,50 @@ Concurrency::task<unsigned___int64>::_Then<<lambda_d4ef44f28584ce66aaa2cbd681e6d
   local_148 = 0;
   local_110._8_16_ = (undefined1  [16])0x0;
   local_f8 = 0;
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+    *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
     UNLOCK();
   }
-  local_140._8_8_ = plVar8;
+  local_140._8_8_ = plVar6;
   local_140._0_8_ = local_128;
-  local_120 = plVar8;
+  local_120 = plVar6;
   local_118 = local_130;
   Concurrency::details::_ThenImplOptions::_ThenImplOptions
             ((_ThenImplOptions *)local_e8,param_2,(task_continuation_context *)&local_150,
              (scheduler_ptr *)local_140,(_TaskCreationCallstack *)local_110,param_3);
-  plVar7 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (*(longlong *)(param_1 + 8) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)(param_1 + 8);
+    plVar5 = *(longlong **)(param_1 + 8);
   }
   local_88[1] = *(undefined ***)param_1;
   local_88[0] = std::
                 _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
                 ::vftable;
-  local_78 = plVar7;
+  local_78 = plVar5;
   local_50 = (function<void___cdecl(Concurrency::task<unsigned___int64>)> *)local_88;
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
     LOCK();
-    plVar2 = plVar7 + 1;
+    plVar2 = plVar5 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -22123,25 +22129,25 @@ Concurrency::task<unsigned___int64>::_Then<<lambda_d4ef44f28584ce66aaa2cbd681e6d
     local_50 = (function<void___cdecl(Concurrency::task<unsigned___int64>)> *)0x0;
   }
   if (local_c0 != (void *)0x0) {
-    uVar6 = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
-    pvVar5 = local_c0;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      pvVar5 = *(void **)((longlong)local_c0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)pvVar5))) {
+    size = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
+    ptr = local_c0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_c0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
     local_c0 = (void *)0x0;
     local_b8 = (undefined1  [16])0x0;
   }
   if ((longlong *)local_e8._16_8_ != (longlong *)0x0) {
     LOCK();
-    plVar7 = (longlong *)(local_e8._16_8_ + 8);
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = (longlong *)(local_e8._16_8_ + 8);
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
       (*(code *)**(undefined8 **)local_e8._16_8_)(local_e8._16_8_);
@@ -22156,21 +22162,21 @@ Concurrency::task<unsigned___int64>::_Then<<lambda_d4ef44f28584ce66aaa2cbd681e6d
     }
   }
   Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)&local_150);
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar7 = plVar8 + 1;
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = plVar6 + 1;
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar8)(plVar8);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar8 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar8 + 8))(plVar8);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
@@ -22740,13 +22746,13 @@ void __thiscall
 Concurrency::task<unsigned_char>::
 _ContinuationTaskHandle<unsigned_char,void,std::function<void___cdecl(unsigned_char)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<unsigned_char,void,std::function<void___cdecl(unsigned_char)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   undefined1 uVar1;
   undefined8 *puVar2;
-  uchar uVar3;
-  _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> *p_Var4
+  uchar _Result;
+  _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> *p_Var3
   ;
   _TaskEventLogger *this_00;
   undefined1 auStack_128 [32];
@@ -22781,10 +22787,10 @@ _ContinuationTaskHandle<unsigned_char,void,std::function<void___cdecl(unsigned_c
   local_100 = (_TaskEventLogger *)local_f0;
   local_30 = (_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
               *)0x0;
-  p_Var4 = std::
+  p_Var3 = std::
            _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_>
                      (local_f0);
-  local_30 = p_Var4;
+  local_30 = p_Var3;
   if (local_b8 != (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *)0x0) {
     (**(code **)(*(longlong *)local_b8 + 0x20))(local_b8,local_b8 != local_f0);
     local_b8 = (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *)0x0;
@@ -22798,14 +22804,14 @@ _ContinuationTaskHandle<unsigned_char,void,std::function<void___cdecl(unsigned_c
   local_100 = this_00;
   Concurrency::details::_TaskEventLogger::_LogWorkItemStarted(this_00);
   local_108[0] = uVar1;
-  if (p_Var4 != (_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
+  if (p_Var3 != (_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
                  *)0x0) {
-    uVar3 = (**(code **)(p_Var4->_padding_ + 0x10))(p_Var4,local_108);
+    _Result = (**(code **)(p_Var3->_padding_ + 0x10))(p_Var3,local_108);
     Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
     Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-              ((_Task_impl<unsigned_char> *)this->_padding_,uVar3);
-    (**(code **)(p_Var4->_padding_ + 0x20))
-              (p_Var4,p_Var4 != (_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
+              ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
+    (**(code **)(p_Var3->_padding_ + 0x20))
+              (p_Var3,p_Var3 != (_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
                                  *)local_68);
     return;
   }
@@ -22823,13 +22829,13 @@ void __thiscall
 Concurrency::task<bool>::
 _ContinuationTaskHandle<bool,void,std::function<void___cdecl(bool)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<bool,void,std::function<void___cdecl(bool)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   undefined1 uVar1;
   undefined8 *puVar2;
-  uchar uVar3;
-  _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *p_Var4;
+  uchar _Result;
+  _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *p_Var3;
   _TaskEventLogger *this_00;
   undefined1 auStack_128 [32];
   undefined1 local_108 [8];
@@ -22863,10 +22869,10 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(bool)>,std::integra
   local_100 = (_TaskEventLogger *)local_f0;
   local_30 = (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *)
              0x0;
-  p_Var4 = std::
+  p_Var3 = std::
            _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_>
                      (local_f0);
-  local_30 = p_Var4;
+  local_30 = p_Var3;
   if (local_b8 != (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *)0x0) {
     (**(code **)(*(longlong *)local_b8 + 0x20))(local_b8,local_b8 != local_f0);
     local_b8 = (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *)0x0;
@@ -22880,14 +22886,14 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(bool)>,std::integra
   local_100 = this_00;
   Concurrency::details::_TaskEventLogger::_LogWorkItemStarted(this_00);
   local_108[0] = uVar1;
-  if (p_Var4 != (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *
+  if (p_Var3 != (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *
                 )0x0) {
-    uVar3 = (**(code **)(p_Var4->_padding_ + 0x10))(p_Var4,local_108);
+    _Result = (**(code **)(p_Var3->_padding_ + 0x10))(p_Var3,local_108);
     Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
     Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-              ((_Task_impl<unsigned_char> *)this->_padding_,uVar3);
-    (**(code **)(p_Var4->_padding_ + 0x20))
-              (p_Var4,p_Var4 != (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>
+              ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
+    (**(code **)(p_Var3->_padding_ + 0x20))
+              (p_Var3,p_Var3 != (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>
                                  *)local_68);
     return;
   }
@@ -22905,7 +22911,7 @@ void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,void,std::function<Concurrency::task<void>___cdecl(xbox::services::xbox_live_result<xbox::services::user_context_auth_result>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorAsyncTask>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,void,std::function<Concurrency::task<void>___cdecl(xbox::services::xbox_live_result<xbox::services::user_context_auth_result>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorAsyncTask>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorAsyncOperationOrTask param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorAsyncOperationOrTask __formal_2)
 
 {
   int *piVar1;
@@ -22914,11 +22920,11 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::user_co
   void *pvVar4;
   longlong *plVar5;
   int iVar6;
-  void *pvVar7;
-  wchar_t *pwVar8;
-  char *pcVar9;
-  ulong64 uVar10;
-  xbox_live_result<xbox::services::user_context_auth_result> *pxVar11;
+  void *ptr;
+  wchar_t *_Ptr;
+  char *_Ptr_00;
+  ulong64 size;
+  xbox_live_result<xbox::services::user_context_auth_result> *pxVar7;
   _TaskEventLogger *this_00;
   undefined1 auStack_1d8 [32];
   longlong *local_1b8;
@@ -22938,7 +22944,7 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::user_co
   local_28 = __security_cookie ^ (ulonglong)auStack_1d8;
   local_1b8 = local_198;
   lVar2 = *(longlong *)&this->_M_ancestorTaskImpl;
-  pxVar11 = (xbox_live_result<xbox::services::user_context_auth_result> *)(lVar2 + 0x170);
+  pxVar7 = (xbox_live_result<xbox::services::user_context_auth_result> *)(lVar2 + 0x170);
   xbox::services::user_context_auth_result::user_context_auth_result(&local_d8.m_payload);
   local_d8.m_errorCode._0_8_ = (ulonglong)(uint)local_d8.m_errorCode._4_4_ << 0x20;
   iVar6 = std::_Execute_once((once_flag *)
@@ -22957,34 +22963,34 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::user_co
   local_d8.m_errorMessage._16_8_ = 0;
   local_d8.m_errorMessage._24_8_ = 0xf;
   local_d8.m_errorMessage._0_1_ = 0;
-  if (&local_d8 != pxVar11) {
+  if (&local_d8 != pxVar7) {
     if (7 < *(ulonglong *)(lVar2 + 0x188)) {
-      pxVar11 = *(xbox_live_result<xbox::services::user_context_auth_result> **)
-                 &(pxVar11->m_payload).m_token;
+      pxVar7 = *(xbox_live_result<xbox::services::user_context_auth_result> **)
+                &(pxVar7->m_payload).m_token;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)&local_d8
-               ,(wchar_t *)pxVar11,*(ulong64 *)(lVar2 + 0x180));
+               ,(wchar_t *)pxVar7,*(ulong64 *)(lVar2 + 0x180));
   }
-  pwVar8 = (wchar_t *)(lVar2 + 400);
+  _Ptr = (wchar_t *)(lVar2 + 400);
   if (&local_d8.m_payload.m_signature !=
-      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)pwVar8) {
+      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)_Ptr) {
     if (7 < *(ulonglong *)(lVar2 + 0x1a8)) {
-      pwVar8 = *(wchar_t **)pwVar8;
+      _Ptr = *(wchar_t **)_Ptr;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&local_d8.m_payload.m_signature,pwVar8,*(ulong64 *)(lVar2 + 0x1a0));
+              (&local_d8.m_payload.m_signature,_Ptr,*(ulong64 *)(lVar2 + 0x1a0));
   }
   local_d8.m_errorCode._0_8_ = *(undefined8 *)(lVar2 + 0x1b0);
   local_d8.m_errorCode._Mycat = *(error_category **)(lVar2 + 0x1b8);
-  pcVar9 = (char *)(lVar2 + 0x1c0);
+  _Ptr_00 = (char *)(lVar2 + 0x1c0);
   if (&local_d8.m_errorMessage !=
-      (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)pcVar9) {
+      (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)_Ptr_00) {
     if (0xf < *(ulonglong *)(lVar2 + 0x1d8)) {
-      pcVar9 = *(char **)pcVar9;
+      _Ptr_00 = *(char **)_Ptr_00;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&local_d8.m_errorMessage,pcVar9,*(ulong64 *)(lVar2 + 0x1d0));
+              (&local_d8.m_errorMessage,_Ptr_00,*(ulong64 *)(lVar2 + 0x1d0));
   }
   local_160 = (longlong *)0x0;
   puVar3 = *(undefined8 **)&(this->_M_function).field_0x38;
@@ -23015,16 +23021,16 @@ LAB_14328a073:
   this_00 = (_TaskEventLogger *)(this->_padding_ + 0x160);
   local_150 = this_00;
   Concurrency::details::_TaskEventLogger::_LogWorkItemStarted(this_00);
-  pxVar11 = xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
-            xbox_live_result<xbox::services::user_context_auth_result>(&local_148,&local_d8);
-  local_1b0 = pxVar11;
+  pxVar7 = xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
+           xbox_live_result<xbox::services::user_context_auth_result>(&local_148,&local_d8);
+  local_1b0 = pxVar7;
   if (local_30 == (longlong *)0x0) {
     std::_Xbad_function_call();
     return;
   }
-  (**(code **)(*local_30 + 0x10))(local_30,local_1a8,pxVar11);
+  (**(code **)(*local_30 + 0x10))(local_30,local_1a8,pxVar7);
   xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
-  ~xbox_live_result<xbox::services::user_context_auth_result>(pxVar11);
+  ~xbox_live_result<xbox::services::user_context_auth_result>(pxVar7);
   local_1b8 = (longlong *)CONCAT44(local_1b8._4_4_,0x1f);
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
   Concurrency::details::_Task_impl_base::_AsyncInit<unsigned_char,void>
@@ -23054,18 +23060,18 @@ LAB_14328a073:
     local_30 = (longlong *)0x0;
   }
   if (0xf < (ulonglong)local_d8.m_errorMessage._24_8_) {
-    uVar10 = local_d8.m_errorMessage._24_8_ + 1;
+    size = local_d8.m_errorMessage._24_8_ + 1;
     pvVar4 = (void *)CONCAT71(local_d8.m_errorMessage._1_7_,local_d8.m_errorMessage._0_1_);
-    pvVar7 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_d8.m_errorMessage._24_8_ + 0x28;
-      pvVar7 = *(void **)((longlong)pvVar4 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar7))) {
+    ptr = pvVar4;
+    if (0xfff < size) {
+      size = local_d8.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(ptr,size);
   }
   local_d8.m_errorMessage._16_8_ = 0;
   local_d8.m_errorMessage._24_8_ = 0xf;
@@ -23084,7 +23090,7 @@ void __thiscall
 Concurrency::task<unsigned_char>::
 _ContinuationTaskHandle<void,void,std::function<Concurrency::task<void>___cdecl(void)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorAsyncTask>
 ::_Continue(_ContinuationTaskHandle<void,void,std::function<Concurrency::task<void>___cdecl(void)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorAsyncTask>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorAsyncOperationOrTask param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorAsyncOperationOrTask __formal_2)
 
 {
   longlong *plVar1;
@@ -23194,7 +23200,7 @@ void __thiscall
 Concurrency::task<int>::
 _ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<int>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<int>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -23203,11 +23209,11 @@ _ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<in
   longlong lVar4;
   undefined8 uVar5;
   undefined8 *puVar6;
-  uchar uVar7;
+  uchar _Result;
   _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-  *p_Var8;
+  *p_Var7;
   _TaskEventLogger *this_00;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_148 [32];
   _TaskEventLogger *local_128;
   <lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *local_120;
@@ -23227,16 +23233,16 @@ _ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<in
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
   lVar4 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar5 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_108._8_8_ = plVar9;
+  local_108._8_8_ = plVar8;
   local_108._0_8_ = uVar5;
   local_128 = (_TaskEventLogger *)local_a8;
   local_70 = (longlong *)0x0;
@@ -23255,10 +23261,10 @@ _ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<in
   local_120 = local_f8;
   local_30 = (_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
               *)0x0;
-  p_Var8 = std::
+  p_Var7 = std::
            _Global_new<std::_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>,<lambda_4f2be027e4b5fe524fd8de894116feac>_>
                      (local_f8);
-  local_30 = p_Var8;
+  local_30 = p_Var7;
   if (local_c0 != (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *)0x0) {
     (**(code **)(*(longlong *)local_c0 + 0x20))(local_c0,local_c0 != local_f8);
     local_c0 = (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *)0x0;
@@ -23274,14 +23280,14 @@ _ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<in
   local_108 = (undefined1  [16])0x0;
   local_120 = (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *)&local_118;
   local_118 = uVar5;
-  local_110 = plVar9;
-  if (p_Var8 == (_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
+  local_110 = plVar8;
+  if (p_Var7 == (_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
                  *)0x0) {
     std::_Xbad_function_call();
     return;
   }
-  uVar7 = (**(code **)(p_Var8->_padding_ + 0x10))(p_Var8,&local_118);
-  plVar9 = local_110;
+  _Result = (**(code **)(p_Var7->_padding_ + 0x10))(p_Var7,&local_118);
+  plVar8 = local_110;
   if (local_110 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_110 + 1;
@@ -23292,22 +23298,22 @@ _ContinuationTaskHandle<int,void,std::function<void___cdecl(Concurrency::task<in
     if ((int)lVar4 == 1) {
       (**(code **)*local_110)(local_110);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_00 = local_128;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_00 = local_128;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
   Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-            ((_Task_impl<unsigned_char> *)this->_padding_,uVar7);
-  (**(code **)(p_Var8->_padding_ + 0x20))
-            (p_Var8,p_Var8 != (_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
+            ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
+  (**(code **)(p_Var7->_padding_ + 0x20))
+            (p_Var7,p_Var7 != (_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
                                *)local_68);
   return;
 }
@@ -23322,7 +23328,7 @@ void __thiscall
 Concurrency::task<unsigned___int64>::
 _ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurrency::task<unsigned___int64>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurrency::task<unsigned___int64>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -23331,11 +23337,11 @@ _ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurr
   longlong lVar4;
   undefined8 uVar5;
   undefined8 *puVar6;
-  uchar uVar7;
+  uchar _Result;
   _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-  *p_Var8;
+  *p_Var7;
   _TaskEventLogger *this_00;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_148 [32];
   _TaskEventLogger *local_128;
   <lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *local_120;
@@ -23355,16 +23361,16 @@ _ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurr
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
   lVar4 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar5 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_108._8_8_ = plVar9;
+  local_108._8_8_ = plVar8;
   local_108._0_8_ = uVar5;
   local_128 = (_TaskEventLogger *)local_a8;
   local_70 = (longlong *)0x0;
@@ -23383,10 +23389,10 @@ _ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurr
   local_120 = local_f8;
   local_30 = (_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
               *)0x0;
-  p_Var8 = std::
+  p_Var7 = std::
            _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_>
                      (local_f8);
-  local_30 = p_Var8;
+  local_30 = p_Var7;
   if (local_c0 != (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *)0x0) {
     (**(code **)(*(longlong *)local_c0 + 0x20))(local_c0,local_c0 != local_f8);
     local_c0 = (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *)0x0;
@@ -23402,14 +23408,14 @@ _ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurr
   local_108 = (undefined1  [16])0x0;
   local_120 = (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *)&local_118;
   local_118 = uVar5;
-  local_110 = plVar9;
-  if (p_Var8 == (_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
+  local_110 = plVar8;
+  if (p_Var7 == (_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
                  *)0x0) {
     std::_Xbad_function_call();
     return;
   }
-  uVar7 = (**(code **)(p_Var8->_padding_ + 0x10))(p_Var8,&local_118);
-  plVar9 = local_110;
+  _Result = (**(code **)(p_Var7->_padding_ + 0x10))(p_Var7,&local_118);
+  plVar8 = local_110;
   if (local_110 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_110 + 1;
@@ -23420,22 +23426,22 @@ _ContinuationTaskHandle<unsigned___int64,void,std::function<void___cdecl(Concurr
     if ((int)lVar4 == 1) {
       (**(code **)*local_110)(local_110);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_00 = local_128;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_00 = local_128;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
   Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-            ((_Task_impl<unsigned_char> *)this->_padding_,uVar7);
-  (**(code **)(p_Var8->_padding_ + 0x20))
-            (p_Var8,p_Var8 != (_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
+            ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
+  (**(code **)(p_Var7->_padding_ + 0x20))
+            (p_Var7,p_Var7 != (_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
                                *)local_68);
   return;
 }
@@ -23450,7 +23456,7 @@ void __thiscall
 Concurrency::task<bool>::
 _ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<bool>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<bool>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -23459,11 +23465,11 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<b
   longlong lVar4;
   undefined8 uVar5;
   undefined8 *puVar6;
-  uchar uVar7;
+  uchar _Result;
   _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-  *p_Var8;
+  *p_Var7;
   _TaskEventLogger *this_00;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_148 [32];
   _TaskEventLogger *local_128;
   <lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *local_120;
@@ -23483,16 +23489,16 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<b
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
   lVar4 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar5 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_108._8_8_ = plVar9;
+  local_108._8_8_ = plVar8;
   local_108._0_8_ = uVar5;
   local_128 = (_TaskEventLogger *)local_a8;
   local_70 = (longlong *)0x0;
@@ -23511,10 +23517,10 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<b
   local_120 = local_f8;
   local_30 = (_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
               *)0x0;
-  p_Var8 = std::
+  p_Var7 = std::
            _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_>
                      (local_f8);
-  local_30 = p_Var8;
+  local_30 = p_Var7;
   if (local_c0 != (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *)0x0) {
     (**(code **)(*(longlong *)local_c0 + 0x20))(local_c0,local_c0 != local_f8);
     local_c0 = (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *)0x0;
@@ -23530,14 +23536,14 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<b
   local_108 = (undefined1  [16])0x0;
   local_120 = (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *)&local_118;
   local_118 = uVar5;
-  local_110 = plVar9;
-  if (p_Var8 == (_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
+  local_110 = plVar8;
+  if (p_Var7 == (_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
                  *)0x0) {
     std::_Xbad_function_call();
     return;
   }
-  uVar7 = (**(code **)(p_Var8->_padding_ + 0x10))(p_Var8,&local_118);
-  plVar9 = local_110;
+  _Result = (**(code **)(p_Var7->_padding_ + 0x10))(p_Var7,&local_118);
+  plVar8 = local_110;
   if (local_110 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_110 + 1;
@@ -23548,22 +23554,22 @@ _ContinuationTaskHandle<bool,void,std::function<void___cdecl(Concurrency::task<b
     if ((int)lVar4 == 1) {
       (**(code **)*local_110)(local_110);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_00 = local_128;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_00 = local_128;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
   Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-            ((_Task_impl<unsigned_char> *)this->_padding_,uVar7);
-  (**(code **)(p_Var8->_padding_ + 0x20))
-            (p_Var8,p_Var8 != (_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
+            ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
+  (**(code **)(p_Var7->_padding_ + 0x20))
+            (p_Var7,p_Var7 != (_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
                                *)local_68);
   return;
 }
@@ -23575,7 +23581,7 @@ void __thiscall
 Concurrency::task<int>::
 _ContinuationTaskHandle<int,int,std::function<Concurrency::task<int>___cdecl(Concurrency::task<int>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
 ::_Continue(_ContinuationTaskHandle<int,int,std::function<Concurrency::task<int>___cdecl(Concurrency::task<int>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorAsyncOperationOrTask param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorAsyncOperationOrTask __formal_2)
 
 {
   int *piVar1;
@@ -23714,7 +23720,7 @@ void __thiscall
 Concurrency::task<unsigned___int64>::
 _ContinuationTaskHandle<unsigned___int64,unsigned___int64,std::function<Concurrency::task<unsigned___int64>___cdecl(Concurrency::task<unsigned___int64>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
 ::_Continue(_ContinuationTaskHandle<unsigned___int64,unsigned___int64,std::function<Concurrency::task<unsigned___int64>___cdecl(Concurrency::task<unsigned___int64>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorAsyncOperationOrTask param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorAsyncOperationOrTask __formal_2)
 
 {
   int *piVar1;
@@ -23853,7 +23859,7 @@ void __thiscall
 Concurrency::task<bool>::
 _ContinuationTaskHandle<bool,bool,std::function<Concurrency::task<bool>___cdecl(Concurrency::task<bool>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
 ::_Continue(_ContinuationTaskHandle<bool,bool,std::function<Concurrency::task<bool>___cdecl(Concurrency::task<bool>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorAsyncOperationOrTask param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorAsyncOperationOrTask __formal_2)
 
 {
   int *piVar1;
@@ -25843,10 +25849,10 @@ Concurrency::task<void>::_Then<<lambda_494488728888e6f82a23723cd2e0e663>_>
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  longlong *plVar8;
+  void *ptr;
+  ulonglong size;
+  longlong *plVar5;
+  longlong *plVar6;
   undefined1 auStackY_188 [32];
   <unnamed_type__M_context> local_150;
   undefined1 local_148;
@@ -25873,13 +25879,13 @@ Concurrency::task<void>::_Then<<lambda_494488728888e6f82a23723cd2e0e663>_>
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  plVar7 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x128) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(lVar4 + 0x128) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)(lVar4 + 0x128);
+    plVar5 = *(longlong **)(lVar4 + 0x128);
   }
   local_128 = *(undefined8 *)(lVar4 + 0x120);
   local_130 = *(scheduler_interface **)(lVar4 + 0x130);
@@ -25887,50 +25893,50 @@ Concurrency::task<void>::_Then<<lambda_494488728888e6f82a23723cd2e0e663>_>
   local_148 = 0;
   local_110._8_16_ = (undefined1  [16])0x0;
   local_f8 = 0;
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
   }
-  local_140._8_8_ = plVar7;
+  local_140._8_8_ = plVar5;
   local_140._0_8_ = local_128;
-  local_120 = plVar7;
+  local_120 = plVar5;
   local_118 = local_130;
   Concurrency::details::_ThenImplOptions::_ThenImplOptions
             ((_ThenImplOptions *)local_e8,param_2,(task_continuation_context *)&local_150,
              (scheduler_ptr *)local_140,(_TaskCreationCallstack *)local_110,param_3);
-  plVar8 = (longlong *)0x0;
+  plVar6 = (longlong *)0x0;
   if (*(longlong *)(param_1 + 8) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar8 = *(longlong **)(param_1 + 8);
+    plVar6 = *(longlong **)(param_1 + 8);
   }
   local_88[1] = *(undefined ***)param_1;
   local_88[0] = std::
                 _Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>
                 ::vftable;
-  local_78 = plVar8;
+  local_78 = plVar6;
   local_50 = (function<void___cdecl(Concurrency::task<void>)> *)local_88;
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+    *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
     UNLOCK();
     LOCK();
-    plVar2 = plVar8 + 1;
+    plVar2 = plVar6 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar8)(plVar8);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar8 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar8 + 8))(plVar8);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
@@ -25946,25 +25952,25 @@ Concurrency::task<void>::_Then<<lambda_494488728888e6f82a23723cd2e0e663>_>
     local_50 = (function<void___cdecl(Concurrency::task<void>)> *)0x0;
   }
   if (local_c0 != (void *)0x0) {
-    uVar6 = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
-    pvVar5 = local_c0;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      pvVar5 = *(void **)((longlong)local_c0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)pvVar5))) {
+    size = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
+    ptr = local_c0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_c0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
     local_c0 = (void *)0x0;
     local_b8 = (undefined1  [16])0x0;
   }
   if ((longlong *)local_e8._16_8_ != (longlong *)0x0) {
     LOCK();
-    plVar8 = (longlong *)(local_e8._16_8_ + 8);
-    lVar4 = *plVar8;
-    *(int *)plVar8 = (int)*plVar8 + -1;
+    plVar6 = (longlong *)(local_e8._16_8_ + 8);
+    lVar4 = *plVar6;
+    *(int *)plVar6 = (int)*plVar6 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
       (*(code *)**(undefined8 **)local_e8._16_8_)(local_e8._16_8_);
@@ -25979,21 +25985,21 @@ Concurrency::task<void>::_Then<<lambda_494488728888e6f82a23723cd2e0e663>_>
     }
   }
   Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)&local_150);
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    plVar8 = plVar7 + 1;
-    lVar4 = *plVar8;
-    *(int *)plVar8 = (int)*plVar8 + -1;
+    plVar6 = plVar5 + 1;
+    lVar4 = *plVar6;
+    *(int *)plVar6 = (int)*plVar6 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -26014,8 +26020,8 @@ Concurrency::create_task<Concurrency::task_completion_event<int>_>
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<int> local_50;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
@@ -26028,17 +26034,17 @@ Concurrency::create_task<Concurrency::task_completion_event<int>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -26089,8 +26095,8 @@ Concurrency::create_task<Concurrency::task_completion_event<unsigned___int64>_>
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<unsigned___int64> local_50;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
@@ -26103,17 +26109,17 @@ Concurrency::create_task<Concurrency::task_completion_event<unsigned___int64>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -26165,8 +26171,8 @@ Concurrency::create_task<Concurrency::task_completion_event<bool>_>
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<bool> local_50;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
@@ -26179,17 +26185,17 @@ Concurrency::create_task<Concurrency::task_completion_event<bool>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -26231,42 +26237,42 @@ Concurrency::create_task<Concurrency::task_completion_event<bool>_>
 
 void __cdecl
 Concurrency::details::_JoinAllTokens_Add
-          (cancellation_token_source *param_1,_CancellationTokenState *param_2)
+          (cancellation_token_source *_MergedSrc,_CancellationTokenState *_PJoinedTokenState)
 
 {
   longlong *plVar1;
   _CancellationTokenState *p_Var2;
   longlong lVar3;
-  _CancellationTokenRegistration *p_Var4;
+  _CancellationTokenRegistration *_PRegistration;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  if (((ulonglong)param_2 & 0xfffffffffffffffd) != 0) {
-    uVar5 = 0xfffffffffffffffe;
+  if (((ulonglong)_PJoinedTokenState & 0xfffffffffffffffd) != 0) {
+    uVar4 = 0xfffffffffffffffe;
     LOCK();
-    *(int *)&param_2->_padding_ = (int)param_2->_padding_ + 1;
+    *(int *)&_PJoinedTokenState->_padding_ = (int)_PJoinedTokenState->_padding_ + 1;
     UNLOCK();
-    p_Var2 = param_1->_M_Impl;
+    p_Var2 = _MergedSrc->_M_Impl;
     if (p_Var2 != (_CancellationTokenState *)0x0) {
       LOCK();
       *(int *)&p_Var2->_padding_ = (int)p_Var2->_padding_ + 1;
       UNLOCK();
     }
-    p_Var4 = ::operator_new(200);
-    if (p_Var4 == (_CancellationTokenRegistration *)0x0) {
-      p_Var4 = (_CancellationTokenRegistration *)0x0;
+    _PRegistration = ::operator_new(200);
+    if (_PRegistration == (_CancellationTokenRegistration *)0x0) {
+      _PRegistration = (_CancellationTokenRegistration *)0x0;
     }
     else {
-      p_Var4->_padding_ = (longlong)_RefCounter::vftable;
-      *(undefined4 *)&p_Var4->_padding_ = 1;
-      p_Var4->_padding_ = (longlong)_CancellationTokenRegistration::vftable;
-      p_Var4->_M_state = (atomic<long>)0x3;
-      _Cnd_init_in_situ(&p_Var4->_M_CondVar);
-      _Mtx_init_in_situ(&p_Var4->_M_Mutex,2,in_R8,in_R9,uVar5);
-      p_Var4->_M_signaled = false;
-      p_Var4->_M_pTokenState = (_CancellationTokenState *)0x0;
-      p_Var4->_padding_ =
+      _PRegistration->_padding_ = (longlong)_RefCounter::vftable;
+      *(undefined4 *)&_PRegistration->_padding_ = 1;
+      _PRegistration->_padding_ = (longlong)_CancellationTokenRegistration::vftable;
+      _PRegistration->_M_state = (atomic<long>)0x3;
+      _Cnd_init_in_situ(&_PRegistration->_M_CondVar);
+      _Mtx_init_in_situ(&_PRegistration->_M_Mutex,2,in_R8,in_R9,uVar4);
+      _PRegistration->_M_signaled = false;
+      _PRegistration->_M_pTokenState = (_CancellationTokenState *)0x0;
+      _PRegistration->_padding_ =
            (longlong)_CancellationTokenCallback<<lambda_a40cf361f6b489cdc7950415e60bfc49>_>::vftable
       ;
       if (p_Var2 != (_CancellationTokenState *)0x0) {
@@ -26274,17 +26280,17 @@ Concurrency::details::_JoinAllTokens_Add
         *(int *)&p_Var2->_padding_ = (int)p_Var2->_padding_ + 1;
         UNLOCK();
       }
-      p_Var4[1]._padding_ = (longlong)p_Var2;
+      _PRegistration[1]._padding_ = (longlong)p_Var2;
     }
-    _CancellationTokenState::_RegisterCallback(param_2,p_Var4);
-    if (p_Var4 != (_CancellationTokenRegistration *)0x0) {
+    _CancellationTokenState::_RegisterCallback(_PJoinedTokenState,_PRegistration);
+    if (_PRegistration != (_CancellationTokenRegistration *)0x0) {
       LOCK();
-      plVar1 = &p_Var4->_padding_;
+      plVar1 = &_PRegistration->_padding_;
       lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
       if ((int)lVar3 == 1) {
-        (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
+        (**(code **)(_PRegistration->_padding_ + 8))(_PRegistration);
       }
     }
     if (p_Var2 != (_CancellationTokenState *)0x0) {
@@ -26298,12 +26304,12 @@ Concurrency::details::_JoinAllTokens_Add
       }
     }
     LOCK();
-    plVar1 = &param_2->_padding_;
+    plVar1 = &_PJoinedTokenState->_padding_;
     lVar3 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      (**(code **)(param_2->_padding_ + 8))(param_2);
+      (**(code **)(_PJoinedTokenState->_padding_ + 8))(_PJoinedTokenState);
     }
   }
   return;
@@ -26315,8 +26321,8 @@ Concurrency::details::_JoinAllTokens_Add
 void __cdecl
 Concurrency::details::
 _WhenAllContinuationWrapper<unsigned_char,<lambda_5ad3e471644e3f6519e1066018e7a1de>,void>
-          (_RunAllParam<unsigned_char> *param_1,<lambda_5ad3e471644e3f6519e1066018e7a1de> param_2,
-          task<void> *param_3)
+          (_RunAllParam<unsigned_char> *_PParam,<lambda_5ad3e471644e3f6519e1066018e7a1de> _Func,
+          task<void> *_Task)
 
 {
   atomic<unsigned___int64> *paVar1;
@@ -26329,22 +26335,22 @@ _WhenAllContinuationWrapper<unsigned_char,<lambda_5ad3e471644e3f6519e1066018e7a1
   undefined1 local_30 [24];
   undefined8 local_18;
   
-  if (*(int *)(*(longlong *)&(param_3->_M_unitTask)._M_Impl + 8) == 3) {
+  if (*(int *)(*(longlong *)&(_Task->_M_unitTask)._M_Impl + 8) == 3) {
     LOCK();
-    paVar1 = &param_1->_M_completeCount;
+    paVar1 = &_PParam->_M_completeCount;
     aVar3 = *paVar1;
     *paVar1 = (atomic<unsigned___int64>)((longlong)*paVar1 + 1);
     UNLOCK();
-    if ((longlong)aVar3 + 1U != param_1->_M_numTasks) {
+    if ((longlong)aVar3 + 1U != _PParam->_M_numTasks) {
       return;
     }
-    task_completion_event<unsigned_char>::set(&param_1->_M_completed,'\0');
+    task_completion_event<unsigned_char>::set(&_PParam->_M_completed,'\0');
   }
   else {
-    lVar4 = *(longlong *)&(param_3->_M_unitTask)._M_Impl;
+    lVar4 = *(longlong *)&(_Task->_M_unitTask)._M_Impl;
     lVar6 = *(longlong *)(lVar4 + 0x10);
     if (lVar6 == 0) {
-      task_completion_event<unsigned_char>::_CancelInternal(&param_1->_M_completed);
+      task_completion_event<unsigned_char>::_CancelInternal(&_PParam->_M_completed);
     }
     else {
       local_30._8_16_ = (undefined1  [16])0x0;
@@ -26361,23 +26367,23 @@ _WhenAllContinuationWrapper<unsigned_char,<lambda_5ad3e471644e3f6519e1066018e7a1
       local_40._0_8_ = lVar6;
       bVar5 = task_completion_event<unsigned_char>::
               _Cancel<std::shared_ptr<Concurrency::details::_ExceptionHolder>_>
-                        (&param_1->_M_completed,&local_40,(_TaskCreationCallstack *)local_30);
+                        (&_PParam->_M_completed,&local_40,(_TaskCreationCallstack *)local_30);
       if (!bVar5) {
         LOCK();
-        **(undefined4 **)(*(longlong *)&(param_3->_M_unitTask)._M_Impl + 0x10) = 1;
+        **(undefined4 **)(*(longlong *)&(_Task->_M_unitTask)._M_Impl + 0x10) = 1;
         UNLOCK();
       }
     }
     LOCK();
-    paVar1 = &param_1->_M_completeCount;
+    paVar1 = &_PParam->_M_completeCount;
     aVar3 = *paVar1;
     *paVar1 = (atomic<unsigned___int64>)((longlong)*paVar1 + 1);
     UNLOCK();
-    if ((longlong)aVar3 + 1U != param_1->_M_numTasks) {
+    if ((longlong)aVar3 + 1U != _PParam->_M_numTasks) {
       return;
     }
   }
-  _RunAllParam<unsigned_char>::_scalar_deleting_destructor_(param_1,1);
+  _RunAllParam<unsigned_char>::_scalar_deleting_destructor_(_PParam,1);
   return;
 }
 
@@ -26401,14 +26407,14 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
   undefined8 uVar6;
   _CancellationTokenState *p_Var7;
   _CancellationTokenRegistration *p_Var8;
-  void *pvVar9;
-  ulonglong uVar10;
-  _CancellationTokenState *p_Var11;
-  longlong *plVar12;
-  _CancellationTokenState *p_Var13;
-  task<void> *ptVar14;
-  longlong lVar15;
-  task<unsigned_char> *ptVar16;
+  void *ptr;
+  ulonglong size;
+  _CancellationTokenState *_PJoinedTokenState;
+  longlong *plVar9;
+  _CancellationTokenState *p_Var10;
+  task<void> *ptVar11;
+  longlong lVar12;
+  task<unsigned_char> *ptVar13;
   undefined1 auStackY_278 [32];
   <lambda_7cb4e0c59a024297ad4128f7ea737ac7>_conflict local_244 [4];
   _CancellationTokenState *local_240;
@@ -26441,9 +26447,9 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
   
   local_178 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_278;
-  p_Var13 = (_CancellationTokenState *)0x0;
+  p_Var10 = (_CancellationTokenState *)0x0;
   bVar4 = false;
-  p_Var11 = p_Var13;
+  _PJoinedTokenState = p_Var10;
   if (param_1->_M_HasCancellationToken != false) {
     local_220._8_8_ = (param_1->_M_CancellationToken)._M_Impl;
     if ((_CancellationTokenState *)local_220._8_8_ != (_CancellationTokenState *)0x0) {
@@ -26453,9 +26459,9 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
       UNLOCK();
     }
     bVar4 = true;
-    p_Var11 = (_CancellationTokenState *)local_220._8_8_;
+    _PJoinedTokenState = (_CancellationTokenState *)local_220._8_8_;
     if ((_CancellationTokenState *)local_220._8_8_ == (_CancellationTokenState *)0x0) {
-      p_Var11 = (_CancellationTokenState *)0x2;
+      _PJoinedTokenState = (_CancellationTokenState *)0x2;
     }
   }
   local_238._8_8_ = param_3;
@@ -26465,9 +26471,9 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
   if (bVar4) {
     if ((_CancellationTokenState *)local_220._8_8_ != (_CancellationTokenState *)0x0) {
       LOCK();
-      plVar12 = (longlong *)(local_220._8_8_ + 8);
-      iVar3 = *(int *)plVar12;
-      *(int *)plVar12 = *(int *)plVar12 + -1;
+      plVar9 = (longlong *)(local_220._8_8_ + 8);
+      iVar3 = *(int *)plVar9;
+      *(int *)plVar9 = *(int *)plVar9 + -1;
       UNLOCK();
       if (iVar3 == 1) {
         (**(code **)(*(longlong *)local_220._8_8_ + 8))();
@@ -26488,7 +26494,7 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
     p_Var7->_M_stateFlag = (atomic<long>)0x0;
     p_Var7->_padding_ = 0;
     *(undefined8 *)&p_Var7->_M_listLock = 0;
-    p_Var13 = p_Var7;
+    p_Var10 = p_Var7;
   }
   p_Var7 = ::operator_new(0x78);
   local_240 = p_Var7;
@@ -26517,11 +26523,11 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
   local_220._0_8_ = local_238;
   if (local_e8._M_CancellationToken._M_Impl != (_CancellationTokenState *)0x0) {
     LOCK();
-    plVar12 = &(local_e8._M_CancellationToken._M_Impl)->_padding_;
-    lVar15 = *plVar12;
-    *(int *)plVar12 = (int)*plVar12 + -1;
+    plVar9 = &(local_e8._M_CancellationToken._M_Impl)->_padding_;
+    lVar12 = *plVar9;
+    *(int *)plVar9 = (int)*plVar9 + -1;
     UNLOCK();
-    if ((int)lVar15 == 1) {
+    if ((int)lVar12 == 1) {
       (**(code **)((local_e8._M_CancellationToken._M_Impl)->_padding_ + 8))();
     }
   }
@@ -26534,52 +26540,52 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
   local_e8._M_HasCancellationToken = true;
   if ((_CancellationTokenState *)local_238._0_8_ != (_CancellationTokenState *)0x0) {
     LOCK();
-    plVar12 = (longlong *)(local_238._0_8_ + 8);
-    lVar15 = *plVar12;
-    *(int *)plVar12 = (int)*plVar12 + -1;
+    plVar9 = (longlong *)(local_238._0_8_ + 8);
+    lVar12 = *plVar9;
+    *(int *)plVar9 = (int)*plVar9 + -1;
     UNLOCK();
-    if ((int)lVar15 == 1) {
+    if ((int)lVar12 == 1) {
       (**(code **)(*(longlong *)local_238._0_8_ + 8))();
     }
   }
   local_238._0_8_ = 0;
   lStack_200 = 0;
-  if (p_Var13->_padding_ != 0) {
+  if (p_Var10->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)(p_Var13->_padding_ + 8);
+    piVar1 = (int *)(p_Var10->_padding_ + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    lStack_200 = p_Var13->_padding_;
+    lStack_200 = p_Var10->_padding_;
   }
-  local_220._24_8_ = *(undefined8 *)&p_Var13->_padding_;
+  local_220._24_8_ = *(undefined8 *)&p_Var10->_padding_;
   task<unsigned_char>::task<unsigned_char><Concurrency::task_completion_event<unsigned_char>_>
             ((task<unsigned_char> *)local_1c0,
              (task_completion_event<unsigned_char> *)(local_220 + 0x18),&local_e8);
-  ptVar14 = (task<void> *)local_238._16_8_;
+  ptVar11 = (task<void> *)local_238._16_8_;
   local_244[0] = (<lambda_7cb4e0c59a024297ad4128f7ea737ac7>_conflict)0x0;
   task<unsigned_char>::_Then<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>_>
             ((task<unsigned_char> *)local_1c0,(task<void> *)local_238._16_8_,local_244,
              (_CancellationTokenState *)0x0,_ForceInline);
   uVar6 = local_238._8_8_;
-  if (p_Var11 == (_CancellationTokenState *)0x0) {
-    lVar15 = 0;
+  if (_PJoinedTokenState == (_CancellationTokenState *)0x0) {
+    lVar12 = 0;
     param_3 = (task<void> *)local_238._8_8_;
-    p_Var13 = (_CancellationTokenState *)local_220._16_8_;
-    for (ptVar16 = &param_2->_M_unitTask; local_238._8_8_ = param_3, local_220._16_8_ = p_Var13,
-        ptVar16 != (task<unsigned_char> *)uVar6; ptVar16 = ptVar16 + 1) {
-      lVar15 = lVar15 + 1;
-      p_Var13 = *(_CancellationTokenState **)
-                 (*(longlong *)&((task<unsigned_char> *)&ptVar16->_M_Impl)->_M_Impl + 0x78);
-      if (((ulonglong)p_Var13 & 0xfffffffffffffffd) != 0) {
+    p_Var10 = (_CancellationTokenState *)local_220._16_8_;
+    for (ptVar13 = &param_2->_M_unitTask; local_238._8_8_ = param_3, local_220._16_8_ = p_Var10,
+        ptVar13 != (task<unsigned_char> *)uVar6; ptVar13 = ptVar13 + 1) {
+      lVar12 = lVar12 + 1;
+      p_Var10 = *(_CancellationTokenState **)
+                 (*(longlong *)&((task<unsigned_char> *)&ptVar13->_M_Impl)->_M_Impl + 0x78);
+      if (((ulonglong)p_Var10 & 0xfffffffffffffffd) != 0) {
         LOCK();
-        *(int *)&p_Var13->_padding_ = (int)p_Var13->_padding_ + 1;
+        *(int *)&p_Var10->_padding_ = (int)p_Var10->_padding_ + 1;
         UNLOCK();
         if (p_Var7 != (_CancellationTokenState *)0x0) {
           LOCK();
           *(int *)&p_Var7->_padding_ = (int)p_Var7->_padding_ + 1;
           UNLOCK();
         }
-        local_168 = p_Var13;
+        local_168 = p_Var10;
         local_160 = p_Var7;
         p_Var8 = ::operator_new(200);
         local_220._0_8_ = p_Var8;
@@ -26605,12 +26611,12 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
           }
           p_Var8[1]._padding_ = (longlong)p_Var7;
         }
-        _CancellationTokenState::_RegisterCallback(p_Var13,p_Var8);
+        _CancellationTokenState::_RegisterCallback(p_Var10,p_Var8);
         if (p_Var8 != (_CancellationTokenRegistration *)0x0) {
           LOCK();
-          plVar12 = &p_Var8->_padding_;
-          lVar5 = *plVar12;
-          *(int *)plVar12 = (int)*plVar12 + -1;
+          plVar9 = &p_Var8->_padding_;
+          lVar5 = *plVar9;
+          *(int *)plVar9 = (int)*plVar9 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
             (**(code **)(p_Var8->_padding_ + 8))(p_Var8);
@@ -26619,94 +26625,94 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
         local_158 = 0;
         if (p_Var7 != (_CancellationTokenState *)0x0) {
           LOCK();
-          plVar12 = &p_Var7->_padding_;
-          lVar5 = *plVar12;
-          *(int *)plVar12 = (int)*plVar12 + -1;
+          plVar9 = &p_Var7->_padding_;
+          lVar5 = *plVar9;
+          *(int *)plVar9 = (int)*plVar9 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
             (**(code **)(p_Var7->_padding_ + 8))(p_Var7);
           }
         }
         LOCK();
-        plVar12 = &p_Var13->_padding_;
-        lVar5 = *plVar12;
-        *(int *)plVar12 = (int)*plVar12 + -1;
+        plVar9 = &p_Var10->_padding_;
+        lVar5 = *plVar9;
+        *(int *)plVar9 = (int)*plVar9 + -1;
         UNLOCK();
         if ((int)lVar5 == 1) {
-          (**(code **)(p_Var13->_padding_ + 8))(p_Var13);
+          (**(code **)(p_Var10->_padding_ + 8))(p_Var10);
         }
       }
       param_2 = (task<void> *)local_1f8[1];
       param_3 = (task<void> *)local_238._8_8_;
-      ptVar14 = (task<void> *)local_238._16_8_;
-      p_Var13 = (_CancellationTokenState *)local_220._16_8_;
+      ptVar11 = (task<void> *)local_238._16_8_;
+      p_Var10 = (_CancellationTokenState *)local_220._16_8_;
     }
-    *(longlong *)&p_Var13->_M_listLock = lVar15;
+    *(longlong *)&p_Var10->_M_listLock = lVar12;
   }
   else {
-    _JoinAllTokens_Add(local_1f8,p_Var11);
-    *(longlong *)&p_Var13->_M_listLock = (longlong)param_3 - (longlong)param_2 >> 4;
+    _JoinAllTokens_Add(local_1f8,_PJoinedTokenState);
+    *(longlong *)&p_Var10->_M_listLock = (longlong)param_3 - (longlong)param_2 >> 4;
   }
   if (param_2 == param_3) {
-    task_completion_event<unsigned_char>::set((task_completion_event<unsigned_char> *)p_Var13,'\0');
-    plVar12 = (longlong *)p_Var13->_padding_;
-    if (plVar12 != (longlong *)0x0) {
+    task_completion_event<unsigned_char>::set((task_completion_event<unsigned_char> *)p_Var10,'\0');
+    plVar9 = (longlong *)p_Var10->_padding_;
+    if (plVar9 != (longlong *)0x0) {
       LOCK();
-      plVar2 = plVar12 + 1;
-      lVar15 = *plVar2;
+      plVar2 = plVar9 + 1;
+      lVar12 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
-      if ((int)lVar15 == 1) {
-        (**(code **)*plVar12)(plVar12);
+      if ((int)lVar12 == 1) {
+        (**(code **)*plVar9)(plVar9);
         LOCK();
-        piVar1 = (int *)((longlong)plVar12 + 0xc);
+        piVar1 = (int *)((longlong)plVar9 + 0xc);
         iVar3 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar3 == 1) {
-          (**(code **)(*plVar12 + 8))(plVar12);
+          (**(code **)(*plVar9 + 8))(plVar9);
         }
       }
     }
-    ::operator_delete(p_Var13,0x20);
+    ::operator_delete(p_Var10,0x20);
   }
   else {
     do {
-      lVar15 = *(longlong *)&(param_2->_M_unitTask)._M_Impl;
-      if (lVar15 == 0) {
+      lVar12 = *(longlong *)&(param_2->_M_unitTask)._M_Impl;
+      if (lVar12 == 0) {
                     /* WARNING: Subroutine does not return */
         _DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
       }
-      if (*(char *)(lVar15 + 0xc) != '\0') {
-        *(undefined1 *)(*(longlong *)&(ptVar14->_M_unitTask)._M_Impl + 0xc) = 1;
-        lVar15 = *(longlong *)&(param_2->_M_unitTask)._M_Impl;
+      if (*(char *)(lVar12 + 0xc) != '\0') {
+        *(undefined1 *)(*(longlong *)&(ptVar11->_M_unitTask)._M_Impl + 0xc) = 1;
+        lVar12 = *(longlong *)&(param_2->_M_unitTask)._M_Impl;
       }
-      if (lVar15 == 0) {
+      if (lVar12 == 0) {
                     /* WARNING: Subroutine does not return */
         _DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
       }
-      plVar12 = (longlong *)0x0;
-      if (*(longlong *)(lVar15 + 0x128) != 0) {
+      plVar9 = (longlong *)0x0;
+      if (*(longlong *)(lVar12 + 0x128) != 0) {
         LOCK();
-        piVar1 = (int *)(*(longlong *)(lVar15 + 0x128) + 8);
+        piVar1 = (int *)(*(longlong *)(lVar12 + 0x128) + 8);
         *piVar1 = *piVar1 + 1;
         UNLOCK();
-        plVar12 = *(longlong **)(lVar15 + 0x128);
+        plVar9 = *(longlong **)(lVar12 + 0x128);
       }
-      local_1c0._16_8_ = *(undefined8 *)(lVar15 + 0x120);
-      local_1c8 = *(scheduler_interface **)(lVar15 + 0x130);
+      local_1c0._16_8_ = *(undefined8 *)(lVar12 + 0x120);
+      local_1c8 = *(scheduler_interface **)(lVar12 + 0x130);
       local_1e8._padding_ = 1;
       local_1e8._M_RunInline = false;
       local_190 = (undefined1  [16])0x0;
       local_180 = (_CancellationTokenState *)0x0;
-      if (plVar12 != (longlong *)0x0) {
+      if (plVar9 != (longlong *)0x0) {
         LOCK();
-        *(int *)(plVar12 + 1) = (int)plVar12[1] + 1;
+        *(int *)(plVar9 + 1) = (int)plVar9[1] + 1;
         UNLOCK();
       }
-      local_1d8._8_8_ = plVar12;
+      local_1d8._8_8_ = plVar9;
       local_1d8._0_8_ = local_1c0._16_8_;
-      local_1a8 = plVar12;
+      local_1a8 = plVar9;
       local_1a0 = local_1c8;
       _ThenImplOptions::_ThenImplOptions
                 ((_ThenImplOptions *)local_138,(_CancellationTokenState *)0x2,&local_1e8,
@@ -26716,7 +26722,7 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
            _Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>
            ::vftable;
       local_50 = (longlong *)local_88;
-      local_88._8_8_ = p_Var13;
+      local_88._8_8_ = p_Var10;
       task<unsigned_char>::_ThenImpl<void,std::function<void___cdecl(Concurrency::task<void>)>_>
                 (&param_2->_M_unitTask,(task<void> *)local_150,
                  (function<void___cdecl(Concurrency::task<void>)> *)local_88,
@@ -26728,17 +26734,17 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
         local_50 = (longlong *)0x0;
       }
       if (local_110 != (void *)0x0) {
-        uVar10 = (local_108._8_8_ - (longlong)local_110 >> 3) * 8;
-        pvVar9 = local_110;
-        if (0xfff < uVar10) {
-          uVar10 = uVar10 + 0x27;
-          pvVar9 = *(void **)((longlong)local_110 + -8);
-          if (0x1f < (ulonglong)((longlong)local_110 + (-8 - (longlong)pvVar9))) {
+        size = (local_108._8_8_ - (longlong)local_110 >> 3) * 8;
+        ptr = local_110;
+        if (0xfff < size) {
+          size = size + 0x27;
+          ptr = *(void **)((longlong)local_110 + -8);
+          if (0x1f < (ulonglong)((longlong)local_110 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar9,uVar10);
+        ::operator_delete(ptr,size);
         local_110 = (void *)0x0;
         local_108 = (undefined1  [16])0x0;
       }
@@ -26746,10 +26752,10 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
       if ((longlong *)local_138._16_8_ != (longlong *)0x0) {
         LOCK();
         plVar2 = (longlong *)(local_138._16_8_ + 8);
-        lVar15 = *plVar2;
+        lVar12 = *plVar2;
         *(int *)plVar2 = (int)*plVar2 + -1;
         UNLOCK();
-        if ((int)lVar15 == 1) {
+        if ((int)lVar12 == 1) {
           (*(code *)**(undefined8 **)local_138._16_8_)(local_138._16_8_);
           LOCK();
           piVar1 = (int *)(uVar6 + 0xc);
@@ -26762,32 +26768,32 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
         }
       }
       _ContextCallback::_Reset((_ContextCallback *)&local_1e8);
-      if (plVar12 != (longlong *)0x0) {
+      if (plVar9 != (longlong *)0x0) {
         LOCK();
-        plVar2 = plVar12 + 1;
-        lVar15 = *plVar2;
+        plVar2 = plVar9 + 1;
+        lVar12 = *plVar2;
         *(int *)plVar2 = (int)*plVar2 + -1;
         UNLOCK();
-        if ((int)lVar15 == 1) {
-          (**(code **)*plVar12)(plVar12);
+        if ((int)lVar12 == 1) {
+          (**(code **)*plVar9)(plVar9);
           LOCK();
-          piVar1 = (int *)((longlong)plVar12 + 0xc);
+          piVar1 = (int *)((longlong)plVar9 + 0xc);
           iVar3 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
           if (iVar3 == 1) {
-            (**(code **)(*plVar12 + 8))(plVar12);
+            (**(code **)(*plVar9 + 8))(plVar9);
           }
         }
       }
       uVar6 = local_150._8_8_;
       if ((longlong *)local_150._8_8_ != (longlong *)0x0) {
         LOCK();
-        plVar12 = (longlong *)(local_150._8_8_ + 8);
-        lVar15 = *plVar12;
-        *(int *)plVar12 = (int)*plVar12 + -1;
+        plVar9 = (longlong *)(local_150._8_8_ + 8);
+        lVar12 = *plVar9;
+        *(int *)plVar9 = (int)*plVar9 + -1;
         UNLOCK();
-        if ((int)lVar15 == 1) {
+        if ((int)lVar12 == 1) {
           (*(code *)**(undefined8 **)local_150._8_8_)(local_150._8_8_);
           LOCK();
           piVar1 = (int *)(uVar6 + 0xc);
@@ -26800,16 +26806,16 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
         }
       }
       param_2 = param_2 + 1;
-      ptVar14 = (task<void> *)local_238._16_8_;
+      ptVar11 = (task<void> *)local_238._16_8_;
     } while (param_2 != (task<void> *)local_238._8_8_);
   }
   if ((longlong *)local_1c0._8_8_ != (longlong *)0x0) {
     LOCK();
-    plVar12 = (longlong *)(local_1c0._8_8_ + 8);
-    lVar15 = *plVar12;
-    *(int *)plVar12 = (int)*plVar12 + -1;
+    plVar9 = (longlong *)(local_1c0._8_8_ + 8);
+    lVar12 = *plVar9;
+    *(int *)plVar9 = (int)*plVar9 + -1;
     UNLOCK();
-    if ((int)lVar15 == 1) {
+    if ((int)lVar12 == 1) {
       (*(code *)**(undefined8 **)local_1c0._8_8_)(local_1c0._8_8_);
       LOCK();
       piVar1 = (int *)(local_1c0._8_8_ + 0xc);
@@ -26824,11 +26830,11 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
   task_options::~task_options(&local_e8);
   if (p_Var7 != (_CancellationTokenState *)0x0) {
     LOCK();
-    plVar12 = &p_Var7->_padding_;
-    lVar15 = *plVar12;
-    *(int *)plVar12 = (int)*plVar12 + -1;
+    plVar9 = &p_Var7->_padding_;
+    lVar12 = *plVar9;
+    *(int *)plVar9 = (int)*plVar9 + -1;
     UNLOCK();
-    if ((int)lVar15 == 1) {
+    if ((int)lVar12 == 1) {
       (**(code **)(p_Var7->_padding_ + 8))(p_Var7);
     }
   }
@@ -26840,7 +26846,7 @@ Concurrency::details::_WhenAllImpl<void,Concurrency::task<void>_*>::_Perform
 
 void __thiscall
 <lambda_3938a3819053d88da9c7a5f076553211>::operator()
-          (<lambda_3938a3819053d88da9c7a5f076553211> *this,task<void> *param_1)
+          (<lambda_3938a3819053d88da9c7a5f076553211> *this,task<void> *_ResultTask)
 
 {
   atomic<unsigned___int64> *paVar1;
@@ -26858,7 +26864,7 @@ void __thiscall
   undefined8 local_18;
   
   this_00 = this->_PParam;
-  if (*(int *)(*(longlong *)&(param_1->_M_unitTask)._M_Impl + 8) == 3) {
+  if (*(int *)(*(longlong *)&(_ResultTask->_M_unitTask)._M_Impl + 8) == 3) {
     LOCK();
     paVar1 = &this_00->_M_completeCount;
     aVar5 = *paVar1;
@@ -26868,7 +26874,7 @@ void __thiscall
     Concurrency::task_completion_event<unsigned_char>::set(&this_00->_M_completed,'\0');
   }
   else {
-    lVar7 = *(longlong *)&(param_1->_M_unitTask)._M_Impl;
+    lVar7 = *(longlong *)&(_ResultTask->_M_unitTask)._M_Impl;
     lVar9 = *(longlong *)(lVar7 + 0x10);
     if (lVar9 == 0) {
       Concurrency::task_completion_event<unsigned_char>::_CancelInternal(&this_00->_M_completed);
@@ -26891,7 +26897,7 @@ void __thiscall
                         (&this_00->_M_completed,&local_40,(_TaskCreationCallstack *)local_30);
       if (!bVar8) {
         LOCK();
-        **(undefined4 **)(*(longlong *)&(param_1->_M_unitTask)._M_Impl + 0x10) = 1;
+        **(undefined4 **)(*(longlong *)&(_ResultTask->_M_unitTask)._M_Impl + 0x10) = 1;
         UNLOCK();
       }
     }
@@ -26904,7 +26910,7 @@ void __thiscall
   }
   Concurrency::details::_RunAllParam<unsigned_char>::_scalar_deleting_destructor_(this_00,1);
 LAB_1432869ca:
-  plVar6 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+  plVar6 = *(longlong **)&(_ResultTask->_M_unitTask)._M_Impl.field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -26947,10 +26953,10 @@ bool __cdecl
 msl::safeint3::operator<<unsigned___int64,unsigned___int64,msl::safeint3::SafeIntInternal::
 SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
           (SafeInt<unsigned___int64,msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
-           param_1,ulong64 param_2)
+           lhs,ulong64 rhs)
 
 {
-  return param_1.m_int < param_2;
+  return lhs.m_int < rhs;
 }
 
 
@@ -27026,17 +27032,17 @@ Concurrency::operator&&<void>
 SafeInt<unsigned___int64,msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
  __cdecl msl::safeint3::
          operator+<unsigned___int64,unsigned___int64,msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
-                   (ulong64 param_1,
+                   (ulong64 lhs,
                    SafeInt<unsigned___int64,msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
-                   param_2)
+                   rhs)
 
 {
   ulonglong in_R8;
   
-  if (in_R8 <= param_2.m_int + in_R8) {
-    *(ulong64 *)param_1 = param_2.m_int + in_R8;
+  if (in_R8 <= rhs.m_int + in_R8) {
+    *(ulong64 *)lhs = rhs.m_int + in_R8;
     return (SafeInt<unsigned___int64,msl::safeint3::SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>_>
-            )param_1;
+            )lhs;
   }
                     /* WARNING: Subroutine does not return */
   SafeIntInternal::SafeIntExceptionHandler<msl::safeint3::SafeIntException>::SafeIntOnOverflow();
@@ -29054,24 +29060,24 @@ web::websockets::client::websocket_client_config::~websocket_client_config
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   undefined1 local_res8 [8];
   
   uVar1 = *(ulonglong *)&(this->m_sni_hostname).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_sni_hostname;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      uVar4 = uVar1 + 0x28;
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_sni_hostname).field_0x10 = 0;
   *(undefined8 *)&(this->m_sni_hostname).field_0x18 = 0xf;
@@ -29086,7 +29092,7 @@ web::websockets::client::websocket_client_config::~websocket_client_config
              **)&(this->m_headers).m_headers);
   ::operator_delete(*(void **)&(this->m_headers).m_headers,0x60);
   credentials::~credentials(&(this->m_proxy).m_credentials);
-  uri::~uri((uri *)this);
+  web::uri::~uri((uri *)this);
   return;
 }
 
@@ -30422,10 +30428,10 @@ Concurrency::streams::details::streambuf_state_manager<char>::_scalar_deleting_d
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int> *this,
-          int *param_1)
+          int *<_Args_0>)
 
 {
-  return *param_1 == -1;
+  return *<_Args_0> == -1;
 }
 
 
@@ -30434,15 +30440,15 @@ std::_Func_impl_no_alloc<<lambda_08bf901815bf871f8c0387db740152ad>,bool,int>::_D
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   task<void> local_18;
   
-  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_0dca203b41b32a831395ac9ae052364a>::operator()(&this->_Callee,&local_18);
   return;
 }
@@ -30453,7 +30459,7 @@ _Do_call(_Func_impl_no_alloc<<lambda_0dca203b41b32a831395ac9ae052364a>,void,Conc
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_Do_call
           (_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool> *this,
-          bool *param_1)
+          bool *<_Args_0>)
 
 {
   return false;
@@ -30465,7 +30471,7 @@ std::_Func_impl_no_alloc<<lambda_10f9d2d145111362b93fd5b5d59f4420>,bool,bool>::_
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int> *this,
-          int *param_1)
+          int *<_Args_0>)
 
 {
   return false;
@@ -30477,24 +30483,24 @@ std::_Func_impl_no_alloc<<lambda_1ba82c3cc28be9265057d9c41848903b>,bool,int>::_D
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_22d962e396eaf4ccf68e9b3e80e8166e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Do_call(void *this,websocket_close_status *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          error_code *param_3)
+::_Do_call(void *this,websocket_close_status *<_Args_0>,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Args_1>,
+          error_code *<_Args_2>)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *closeReason;
   error_code local_38;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_28;
   
-  local_38._Myval = param_3->_Myval;
-  local_38._4_4_ = *(undefined4 *)&param_3->field_0x4;
-  local_38._Mycat = param_3->_Mycat;
-  pbVar1 = basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                     (&local_28,param_2);
+  local_38._Myval = <_Args_2>->_Myval;
+  local_38._4_4_ = *(undefined4 *)&<_Args_2>->field_0x4;
+  local_38._Mycat = <_Args_2>->_Mycat;
+  closeReason = basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
+                basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                          (&local_28,<_Args_1>);
   <lambda_22d962e396eaf4ccf68e9b3e80e8166e>::operator()
-            ((<lambda_22d962e396eaf4ccf68e9b3e80e8166e> *)((longlong)this + 8),*param_1,pbVar1,
-             &local_38);
+            ((<lambda_22d962e396eaf4ccf68e9b3e80e8166e> *)((longlong)this + 8),*<_Args_0>,
+             closeReason,&local_38);
   return;
 }
 
@@ -30525,10 +30531,10 @@ _Func_impl_no_alloc<<lambda_2e9dc633fb655f0c69f98985a636959c>,Concurrency::task<
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int> *this,
-          int *param_1)
+          int *<_Args_0>)
 
 {
-  return *param_1 == -1;
+  return *<_Args_0> == -1;
 }
 
 
@@ -30537,15 +30543,15 @@ std::_Func_impl_no_alloc<<lambda_340b9c1478fb4ec1fcccd71782fad987>,bool,int>::_D
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   task<void> local_18;
   
-  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_18._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_18._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_3938a3819053d88da9c7a5f076553211>::operator()(&this->_Callee,&local_18);
   return;
 }
@@ -30556,7 +30562,7 @@ _Do_call(_Func_impl_no_alloc<<lambda_3938a3819053d88da9c7a5f076553211>,void,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Concurrency::task<int>_>
-         *this,task<int> *param_1)
+         *this,task<int> *<_Args_0>)
 
 {
   int *piVar1;
@@ -30566,10 +30572,10 @@ _Do_call(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Conc
   _Task_impl<int> *this_00;
   longlong *plVar5;
   
-  lVar3 = *(longlong *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  lVar3 = *(longlong *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   this_00 = *(_Task_impl<int> **)&this->_Callee;
   if (*(int *)(lVar3 + 8) == 3) {
     Concurrency::details::_Task_impl<int>::_FinalizeAndRunContinuations
@@ -30613,10 +30619,10 @@ _Do_call(_Func_impl_no_alloc<<lambda_3a51cc8cca2c083751deb9855e1a6cd6>,void,Conc
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>::_Do_call
           (_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned___int64>
-           *this,ulong64 *param_1)
+           *this,ulong64 *<_Args_0>)
 
 {
-  return *param_1 == 0;
+  return *<_Args_0> == 0;
 }
 
 
@@ -30625,7 +30631,7 @@ std::_Func_impl_no_alloc<<lambda_3b60946a8595a47be65bf771af4471e3>,bool,unsigned
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   int *piVar1;
@@ -30635,10 +30641,10 @@ _Do_call(_Func_impl_no_alloc<<lambda_494488728888e6f82a23723cd2e0e663>,void,Conc
   _Task_impl<unsigned_char> *this_00;
   longlong *plVar5;
   
-  lVar3 = *(longlong *)&(param_1->_M_unitTask)._M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  lVar3 = *(longlong *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   this_00 = *(_Task_impl<unsigned_char> **)&(this->_Callee)._OuterTask;
   if (*(int *)(lVar3 + 8) == 3) {
     Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
@@ -30704,7 +30710,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-           *this,task<int> *param_1)
+           *this,task<int> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -30718,10 +30724,10 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -30782,7 +30788,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 uchar __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Do_call
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          bool *param_1)
+          bool *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -30790,7 +30796,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
   undefined1 local_res8 [32];
   
   plVar1 = *(longlong **)&(this->_Callee)._Func.field_0x38;
-  local_res8[0] = *param_1;
+  local_res8[0] = *<_Args_0>;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,local_res8);
     return '\0';
@@ -30805,7 +30811,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>::_Do_call
           (_Func_impl_no_alloc<<lambda_5dcc1b5dfa4eb53ea89ce5ff5f0c4bb9>,bool,unsigned___int64>
-           *this,ulong64 *param_1)
+           *this,ulong64 *<_Args_0>)
 
 {
   return false;
@@ -30838,10 +30844,10 @@ _Func_impl_no_alloc<<lambda_61336cab3b86b4ab029f29c643c868f6>,Concurrency::task<
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_797990bfa73d781f5165d076ea3577c7>,bool,int> *this,
-          int *param_1)
+          int *<_Args_0>)
 
 {
-  return *param_1 == -1;
+  return *<_Args_0> == -1;
 }
 
 
@@ -30861,7 +30867,7 @@ std::_Func_impl_no_alloc<<lambda_7a4c0edd7b0431dcafe9315640e5b331>,void>::_Do_ca
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char>::_Do_call
           (_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned_char> *this,
-          uchar *param_1)
+          uchar *<_Args_0>)
 
 {
   return;
@@ -30873,7 +30879,7 @@ std::_Func_impl_no_alloc<<lambda_7cb4e0c59a024297ad4128f7ea737ac7>,void,unsigned
 uchar __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-         *this,uchar *param_1)
+         *this,uchar *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -30881,7 +30887,7 @@ _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_
   uchar local_res8 [32];
   
   plVar1 = *(longlong **)&(this->_Callee)._Func.field_0x38;
-  local_res8[0] = *param_1;
+  local_res8[0] = *<_Args_0>;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,local_res8);
     return '\0';
@@ -30897,7 +30903,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websockets::client::websocket_incoming_message_const_&>
-           *this,websocket_incoming_message *param_1)
+           *this,websocket_incoming_message *<_Args_0>)
 
 {
   int *piVar1;
@@ -30907,20 +30913,20 @@ _Func_impl_no_alloc<<lambda_8834e67380b2c80fae59d53f7934b5b9>,void,web::websocke
   undefined8 uStack_18;
   websocket_message_type local_10;
   
-  lVar2 = *(longlong *)&(param_1->m_body).field_0x10;
+  lVar2 = *(longlong *)&(<_Args_0>->m_body).field_0x10;
   uStack_18 = 0;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uStack_18 = *(undefined8 *)&(param_1->m_body).field_0x10;
+    uStack_18 = *(undefined8 *)&(<_Args_0>->m_body).field_0x10;
   }
   local_28 = Concurrency::streams::
              container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
              ::vftable;
-  local_10 = param_1->m_msg_type;
-  local_20 = *(undefined8 *)&(param_1->m_body).field_0x8;
+  local_10 = <_Args_0>->m_msg_type;
+  local_20 = *(undefined8 *)&(<_Args_0>->m_body).field_0x8;
   <lambda_8834e67380b2c80fae59d53f7934b5b9>::operator()
             (&this->_Callee,(websocket_incoming_message *)&local_28);
   return;
@@ -30966,7 +30972,7 @@ _Func_impl_no_alloc<<lambda_904daec2c1983dedadbdf3c0e5ee6767>,Concurrency::task<
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>::_Do_call
           (_Func_impl_no_alloc<<lambda_949684059e76173f5b811ead1193a7a1>,bool,unsigned___int64>
-           *this,ulong64 *param_1)
+           *this,ulong64 *<_Args_0>)
 
 {
   return false;
@@ -31013,7 +31019,7 @@ std::_Func_impl_no_alloc<<lambda_a03bec514be48deec9044a896cb88299>,void>::_Do_ca
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Concurrency::task<bool>_>
-         *this,task<bool> *param_1)
+         *this,task<bool> *<_Args_0>)
 
 {
   int *piVar1;
@@ -31023,10 +31029,10 @@ _Do_call(_Func_impl_no_alloc<<lambda_b1dd2c0b3f7fd4866557157f2df26d77>,void,Conc
   _Task_impl<bool> *this_00;
   longlong *plVar5;
   
-  lVar3 = *(longlong *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  lVar3 = *(longlong *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   this_00 = *(_Task_impl<bool> **)&(this->_Callee)._OuterTask;
   if (*(int *)(lVar3 + 8) == 3) {
     Concurrency::details::_Task_impl<bool>::_FinalizeAndRunContinuations
@@ -31071,7 +31077,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-           *this,task<unsigned___int64> *param_1)
+           *this,task<unsigned___int64> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -31085,10 +31091,10 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -31163,7 +31169,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::task<unsigned___int64>_>
-           *this,task<unsigned___int64> *param_1)
+           *this,task<unsigned___int64> *<_Args_0>)
 
 {
   int *piVar1;
@@ -31173,10 +31179,10 @@ _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::
   _Task_impl<unsigned___int64> *this_00;
   longlong *plVar5;
   
-  lVar3 = *(longlong *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  lVar3 = *(longlong *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   this_00 = *(_Task_impl<unsigned___int64> **)&this->_Callee;
   if (*(int *)(lVar3 + 8) == 3) {
     Concurrency::details::_Task_impl<unsigned___int64>::_FinalizeAndRunContinuations
@@ -31220,7 +31226,7 @@ _Func_impl_no_alloc<<lambda_d4ef44f28584ce66aaa2cbd681e6dcab>,void,Concurrency::
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_da94ac0807483290e80f23aaf3ec64e1>,bool,int> *this,
-          int *param_1)
+          int *<_Args_0>)
 
 {
   return false;
@@ -31233,7 +31239,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *param_1)
+           *this,task<void> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -31247,10 +31253,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20 = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -31322,7 +31328,7 @@ std::_Func_impl_no_alloc<<lambda_ef12b714176adda68074b951a3fab0dc>,void>::_Do_ca
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool>::_Do_call
           (_Func_impl_no_alloc<<lambda_f0652d3e51155aec6ed5307b57472538>,void,bool> *this,
-          bool *param_1)
+          bool *<_Args_0>)
 
 {
   return;
@@ -31445,7 +31451,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-           *this,task<bool> *param_1)
+           *this,task<bool> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -31459,10 +31465,10 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;

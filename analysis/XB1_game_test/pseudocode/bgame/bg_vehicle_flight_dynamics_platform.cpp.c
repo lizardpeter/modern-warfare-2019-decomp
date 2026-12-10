@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,24 +107,24 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
 
 // 140332400  operator[]  (anticheat/secure_types.h:28)
 
-float * __thiscall SecureVec3::operator[](SecureVec3 *this,int param_1)
+float * __thiscall SecureVec3::operator[](SecureVec3 *this,int idx)
 
 {
-  if (2 < (uint)param_1) {
+  if (2 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)((longlong)&this->field0_0x0 + (longlong)param_1 * 4);
+  return (float *)((longlong)&this->field0_0x0 + (longlong)idx * 4);
 }
 
 
@@ -144,23 +144,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140332480  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:47)
 
-float * __thiscall vec3_t::operator[](vec3_t *this,int param_1)
+float * __thiscall vec3_t::operator[](vec3_t *this,int idx)
 
 {
-  if (2 < (uint)param_1) {
+  if (2 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)(this + (longlong)param_1 * 4);
+  return (float *)(this + (longlong)idx * 4);
 }
 
 
 // 140332370  UNUSED_VAR<unsigned_int_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<unsigned_int_*>(uint **param_1)
+void __cdecl UNUSED_VAR<unsigned_int_*>(uint **__formal)
 
 {
   return;
@@ -169,53 +169,53 @@ void __cdecl UNUSED_VAR<unsigned_int_*>(uint **param_1)
 
 // 140332500  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:97)
 
-float * __thiscall vec4_t::operator[](vec4_t *this,int param_1)
+float * __thiscall vec4_t::operator[](vec4_t *this,int idx)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)(this + (longlong)param_1 * 4);
+  return (float *)(this + (longlong)idx * 4);
 }
 
 
 // 140336170  FD_DebugLine  (bgame/bg_vehicle_flight_dynamics_platform.cpp:133)
 
-void __cdecl FD_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int param_5)
+void __cdecl FD_DebugLine(vec3_t *start,vec3_t *end,vec4_t *color,int depthTest,int duration)
 
 {
-  CG_DebugLine(param_1,param_2,param_3,0,0);
+  CG_DebugLine(start,end,color,0,0);
   return;
 }
 
 
 // 140336A50  I_pow  (bgame/bg_vehicle_flight_dynamics_platform.cpp:148)
 
-float __cdecl I_pow(float param_1,float param_2)
+float __cdecl I_pow(float value,float expo)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438b3bfc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = powf(param_1,param_2);
+  fVar1 = powf(value,expo);
   return fVar1;
 }
 
 
 // 140336110  FD_ControlInputStrength  (bgame/bg_vehicle_flight_dynamics_platform.cpp:154)
 
-float __cdecl FD_ControlInputStrength(float *param_1)
+float __cdecl FD_ControlInputStrength(float *inputArray)
 
 {
   float fVar1;
   
-  fVar1 = *param_1 * *param_1 + param_1[1] * param_1[1] + param_1[2] * param_1[2] +
-          param_1[3] * param_1[3];
+  fVar1 = *inputArray * *inputArray + inputArray[1] * inputArray[1] + inputArray[2] * inputArray[2]
+          + inputArray[3] * inputArray[3];
   if (fVar1 < 0.001) {
     return 0.0;
   }
@@ -232,8 +232,8 @@ float __cdecl FD_ControlInputStrength(float *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-FD_Trace(Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-        int param_6,TraceData *param_7)
+FD_Trace(Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+        int brushmask,TraceData *data)
 
 {
   undefined1 auVar1 [16];
@@ -251,7 +251,7 @@ FD_Trace(Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_
   
   local_48 = 0xfffffffffffffffe;
   Sys_ProfBeginNamedEvent(0xffff0000,"Vehicle FlightDynamics Trace");
-  this = PhysicsQuery_GetClosestResult(param_1);
+  this = PhysicsQuery_GetClosestResult(worldId);
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
@@ -262,50 +262,50 @@ FD_Trace(Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_
   local_a8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_a8.collisionBuffer = 0.0;
   local_a8.phaseSelection = All;
-  local_a8.contents = param_6;
+  local_a8.contents = brushmask;
   local_a8.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_80;
   local_a8.collectInsideHits = true;
   local_a8.disableBackFacingTriangleHits = false;
   local_a8.insideHitType = Physics_RaycastInsideHitType_InsideHits;
-  param_2->fraction = 1.0;
-  param_2->startsolid = false;
-  if (param_5 == (Bounds *)0x0) {
-    Physics_Raycast(param_1,param_3,param_4,&local_a8,this);
+  results->fraction = 1.0;
+  results->startsolid = false;
+  if (bounds == (Bounds *)0x0) {
+    Physics_Raycast(worldId,start,end,&local_a8,this);
   }
   else {
     PhysicsQuery_LegacyTraceSkipEntities
-              (param_1,param_2,param_3,param_4,param_5,(int *)0x0,0,0,param_6,0,(uchar *)0x0,All);
+              (worldId,results,start,end,bounds,(int *)0x0,0,0,brushmask,0,(uchar *)0x0,All);
   }
   uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
   if (uVar2 != 0) {
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
-    param_2->fraction = phVar3->m_fraction;
+    results->fraction = phVar3->m_fraction;
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
     auVar1 = vpshufb_avx((undefined1  [16])(phVar3->m_normal).m_quad,
                          hkVector4f_indexToComponent32_SSE3._0_16_);
-    (param_2->normal).v[0] = auVar1._0_4_;
+    (results->normal).v[0] = auVar1._0_4_;
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
     auVar1 = vpshufb_avx((undefined1  [16])(phVar3->m_normal).m_quad,
                          hkVector4f_indexToComponent32_SSE3._16_16_);
-    (param_2->normal).v[1] = auVar1._0_4_;
+    (results->normal).v[1] = auVar1._0_4_;
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
     auVar1 = vpshufb_avx((undefined1  [16])(phVar3->m_normal).m_quad,
                          hkVector4f_indexToComponent32_SSE3._32_16_);
-    (param_2->normal).v[2] = auVar1._0_4_;
+    (results->normal).v[2] = auVar1._0_4_;
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
     auVar1 = vpshufb_avx((undefined1  [16])(phVar3->m_position).m_quad,
                          hkVector4f_indexToComponent32_SSE3._0_16_);
-    (param_2->position).v[0] = auVar1._0_4_;
+    (results->position).v[0] = auVar1._0_4_;
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
     auVar1 = vpshufb_avx((undefined1  [16])(phVar3->m_position).m_quad,
                          hkVector4f_indexToComponent32_SSE3._16_16_);
-    (param_2->position).v[1] = auVar1._0_4_;
+    (results->position).v[1] = auVar1._0_4_;
     phVar3 = HavokPhysics_CollisionQueryResult::GetHit(this,0);
     auVar1 = vpshufb_avx((undefined1  [16])(phVar3->m_position).m_quad,
                          hkVector4f_indexToComponent32_SSE3._32_16_);
-    (param_2->position).v[2] = auVar1._0_4_;
-    if (param_2->fraction < 0.05) {
-      param_2->startsolid = true;
+    (results->position).v[2] = auVar1._0_4_;
+    if (results->fraction < 0.05) {
+      results->startsolid = true;
     }
   }
   phVar4 = hkMemHeapAllocator();
@@ -333,7 +333,8 @@ FD_Trace(Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_
 
 void __cdecl
 FD_UpdateLocalControlSurfaceValues
-          (LocalClientNum_t param_1,float *param_2,float *param_3,float *param_4,float *param_5)
+          (LocalClientNum_t localClientNum,float *out_aileron,float *out_elevator,float *out_rudder,
+          float *out_propeller)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -364,7 +365,9 @@ float __cdecl FD_GetVerticalSens(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FD_SetChaseCameraOffsetObject(LocalClientNum_t param_1,short param_2,bool param_3)
+void __cdecl
+FD_SetChaseCameraOffsetObject
+          (LocalClientNum_t localClientNum,short entNum,bool overrideOriginAndAngles)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -386,8 +389,8 @@ void __cdecl FD_SetChaseCameraOffsetObject(LocalClientNum_t param_1,short param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-FD_UpdateChaseCam(LocalClientNum_t param_1,playerState_s *param_2,float param_3,centity_t *param_4,
-                 vec3_t *param_5,vec3_t *param_6,bool param_7)
+FD_UpdateChaseCam(LocalClientNum_t localClientNum,playerState_s *ps,float dT,centity_t *cent,
+                 vec3_t *outViewOrigin,vec3_t *outViewAngles,bool isADS)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -425,20 +428,20 @@ bool __cdecl FD_AllowAceModeDistanceChanges(void)
 
 // 140336190  FD_GetAceModeDistancesFromDvars  (bgame/bg_vehicle_flight_dynamics_platform.cpp:271)
 
-void __cdecl FD_GetAceModeDistancesFromDvars(float *param_1,float *param_2,float *param_3)
+void __cdecl FD_GetAceModeDistancesFromDvars(float *min,float *optimal,float *max)
 
 {
-  if (param_1 == (float *)0x0) {
+  if (min == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
                        ,0x110,ASSERT_TYPE_ASSERT,"(min)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (max == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
                        ,0x111,ASSERT_TYPE_ASSERT,"(max)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (optimal == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
                        ,0x112,ASSERT_TYPE_ASSERT,"(optimal)","%s");
@@ -449,7 +452,7 @@ void __cdecl FD_GetAceModeDistancesFromDvars(float *param_1,float *param_2,float
 
 // 140336590  FD_SetParticleEffectsRelativeVelocity  (bgame/bg_vehicle_flight_dynamics_platform.cpp:285)
 
-void __cdecl FD_SetParticleEffectsRelativeVelocity(vec3_t *param_1)
+void __cdecl FD_SetParticleEffectsRelativeVelocity(vec3_t *newVelocity)
 
 {
   return;
@@ -503,8 +506,8 @@ bool __cdecl FD_GetTFRStatus(void)
 
 void __cdecl
 FD_UpdateControlSurfacesOnModel
-          (cpose_t *param_1,DObj *param_2,int *param_3,float param_4,float param_5,float param_6,
-          float param_7)
+          (cpose_t *pose,DObj *obj,int *partBits,float aileron,float elevator,float rudder,
+          float propeller)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -586,18 +589,18 @@ CG_FlightDynamicsCameraUpdate
   uint uVar13;
   uint uVar14;
   uint uVar15;
-  DObj *pDVar16;
-  int iVar17;
+  DObj *obj;
+  int iVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
+  undefined1 auVar20 [64];
   undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
-  float fVar23;
-  undefined1 auVar24 [16];
+  float fVar22;
+  undefined1 auVar23 [16];
+  float fVar24;
   float fVar25;
-  float fVar26;
+  undefined1 auVar26 [64];
   undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
   undefined1 auStackY_398 [32];
   vec3_t local_2f0 [2];
   vec3_t local_2d0 [4];
@@ -630,7 +633,7 @@ CG_FlightDynamicsCameraUpdate
   float local_12c;
   tmat33_t<vec3_t> local_118;
   ulonglong local_e0;
-  undefined1 auVar20 [16];
+  undefined1 auVar19 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   
@@ -669,11 +672,11 @@ CG_FlightDynamicsCameraUpdate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
                        ,0x15d,ASSERT_TYPE_ASSERT,"(fdLocalCameraData)","%s");
   }
-  fVar18 = I_fclamp(param_4,0.004166667,0.06666667);
-  fVar25 = pFVar9->m_fdCameraData[(int)LVar3].accumulatedDT;
-  fVar25 = (fVar25 - fVar25 * 0.1) + fVar18 * 0.1;
-  auVar27 = ZEXT464((uint)fVar25);
-  pFVar9->m_fdCameraData[(int)LVar3].accumulatedDT = fVar25;
+  fVar17 = I_fclamp(param_4,0.004166667,0.06666667);
+  fVar24 = pFVar9->m_fdCameraData[(int)LVar3].accumulatedDT;
+  fVar24 = (fVar24 - fVar24 * 0.1) + fVar17 * 0.1;
+  auVar26 = ZEXT464((uint)fVar24);
+  pFVar9->m_fdCameraData[(int)LVar3].accumulatedDT = fVar24;
   if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x196,
@@ -709,12 +712,12 @@ CG_FlightDynamicsCameraUpdate
                        ,0x168,ASSERT_TYPE_ASSERT,"(vehObj)","%s");
   }
   bVar6 = BgVehiclePhysics::IsDynamic(this_01);
-  auVar28 = ZEXT1264(ZEXT812(0));
-  fVar25 = 1.0;
+  auVar27 = ZEXT1264(ZEXT812(0));
+  fVar24 = 1.0;
   if (bVar6) {
-    fVar19 = *(float *)((longlong)&this_01->m_transform + 4) * (this_01->m_linearVelocityWs).v[1];
-    fVar23 = *(float *)&this_01->m_transform * (this_01->m_linearVelocityWs).v[0];
-    fVar18 = *(float *)((longlong)&this_01->m_transform + 8) * (this_01->m_linearVelocityWs).v[2];
+    fVar18 = *(float *)((longlong)&this_01->m_transform + 4) * (this_01->m_linearVelocityWs).v[1];
+    fVar22 = *(float *)&this_01->m_transform * (this_01->m_linearVelocityWs).v[0];
+    fVar17 = *(float *)((longlong)&this_01->m_transform + 8) * (this_01->m_linearVelocityWs).v[2];
   }
   else {
     uVar13 = BgVehiclePhysics::GetPhysicsBodyId(this_01);
@@ -747,7 +750,7 @@ CG_FlightDynamicsCameraUpdate
     local_168 = *pfVar12;
     local_164 = pfVar12[1];
     local_160 = pfVar12[2];
-    local_15c = auVar28._0_4_;
+    local_15c = auVar27._0_4_;
     local_158 = pfVar12[4];
     local_154 = pfVar12[5];
     local_150 = pfVar12[6];
@@ -760,38 +763,38 @@ CG_FlightDynamicsCameraUpdate
     uVar1 = *(undefined8 *)&(this_01->m_history).m_lastLinearVel;
     local_1e8 = (this_01->m_history).m_lastLinearVel.v[2];
     local_1f0._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
-    fVar19 = local_164 * local_1f0._4_4_;
+    fVar18 = local_164 * local_1f0._4_4_;
     local_1f0._0_4_ = (float)uVar1;
-    fVar23 = local_168 * (float)local_1f0;
-    fVar18 = local_160 * local_1e8;
+    fVar22 = local_168 * (float)local_1f0;
+    fVar17 = local_160 * local_1e8;
     local_1f0 = uVar1;
     local_14c = local_15c;
     local_13c = local_15c;
-    local_12c = fVar25;
+    local_12c = fVar24;
   }
-  fVar18 = fVar19 + fVar23 + fVar18;
-  if (fVar18 <= auVar28._0_4_) {
-    auVar22._0_4_ = BgVehiclePhysics::GetTopSpeedReverse(this_01);
-    auVar22._4_60_ = extraout_var_00;
-    auVar20 = auVar22._0_16_;
+  fVar17 = fVar18 + fVar22 + fVar17;
+  if (fVar17 <= auVar27._0_4_) {
+    auVar21._0_4_ = BgVehiclePhysics::GetTopSpeedReverse(this_01);
+    auVar21._4_60_ = extraout_var_00;
+    auVar19 = auVar21._0_16_;
   }
   else {
-    auVar21._0_4_ = BgVehiclePhysics::GetTopSpeedForward(this_01);
-    auVar21._4_60_ = extraout_var;
-    auVar20 = auVar21._0_16_;
+    auVar20._0_4_ = BgVehiclePhysics::GetTopSpeedForward(this_01);
+    auVar20._4_60_ = extraout_var;
+    auVar19 = auVar20._0_16_;
   }
-  auVar20 = vmaxss_avx(auVar20,ZEXT416(0x41200000));
-  fVar19 = I_fclamp(ABS(fVar18 / auVar20._0_4_),0.0,fVar25);
+  auVar19 = vmaxss_avx(auVar19,ZEXT416(0x41200000));
+  fVar18 = I_fclamp(ABS(fVar17 / auVar19._0_4_),0.0,fVar24);
   pdVar5 = DCONST_DVARFLT_fd_camera_fov_lerp_speed;
-  fVar18 = 0.5;
-  if (pFVar9->m_fdCameraData[(int)LVar3].lastNSpeed <= fVar19) {
+  fVar17 = 0.5;
+  if (pFVar9->m_fdCameraData[(int)LVar3].lastNSpeed <= fVar18) {
     if (DCONST_DVARFLT_fd_camera_fov_lerp_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_fd_camera_fov_lerp_speed);
-    fVar18 = (pdVar5->current).value;
+    fVar17 = (pdVar5->current).value;
   }
   pdVar5 = DCONST_DVARFLT_fd_camera_fov_max_delta;
   if (DCONST_DVARFLT_fd_camera_fov_max_delta == (dvar_t *)0x0) {
@@ -800,62 +803,62 @@ CG_FlightDynamicsCameraUpdate
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_fd_camera_fov_max_delta);
-  auVar20 = vmaxss_avx(ZEXT416((uint)(fVar19 - 0.3)),auVar28._0_16_);
-  fVar23 = auVar20._0_4_;
-  fVar23 = fVar23 * fVar23 * fVar23 * 2.915452 * (pdVar5->current).value;
-  fVar26 = auVar27._0_4_;
-  auVar20 = SUB6416(ZEXT464(0x3c83126f),0);
-  if ((fVar26 <= 0.016) || (fVar25 <= fVar26)) {
-    iVar17 = 1;
-    auVar24 = auVar27._0_16_;
+  auVar19 = vmaxss_avx(ZEXT416((uint)(fVar18 - 0.3)),auVar27._0_16_);
+  fVar22 = auVar19._0_4_;
+  fVar22 = fVar22 * fVar22 * fVar22 * 2.915452 * (pdVar5->current).value;
+  fVar25 = auVar26._0_4_;
+  auVar19 = SUB6416(ZEXT464(0x3c83126f),0);
+  if ((fVar25 <= 0.016) || (fVar24 <= fVar25)) {
+    iVar16 = 1;
+    auVar23 = auVar26._0_16_;
   }
   else {
-    auVar24 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar26 * 62.499996)),1);
-    fVar26 = fVar26 - auVar24._0_4_ * 0.016;
-    iVar17 = (int)auVar24._0_4_;
-    auVar24 = auVar20;
-    if (auVar28._0_4_ < fVar26) {
-      iVar17 = iVar17 + 1;
-      auVar24 = ZEXT416((uint)(fVar26 * 0.016));
+    auVar23 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar25 * 62.499996)),1);
+    fVar25 = fVar25 - auVar23._0_4_ * 0.016;
+    iVar16 = (int)auVar23._0_4_;
+    auVar23 = auVar19;
+    if (auVar27._0_4_ < fVar25) {
+      iVar16 = iVar16 + 1;
+      auVar23 = ZEXT416((uint)(fVar25 * 0.016));
     }
   }
   uVar13 = 0;
-  if (3 < iVar17) {
-    uVar15 = iVar17 - 1;
-    fVar26 = pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent;
+  if (3 < iVar16) {
+    uVar15 = iVar16 - 1;
+    fVar25 = pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent;
     uVar14 = 2;
     do {
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar13),ZEXT416(uVar15));
-      auVar4 = vblendvps_avx(auVar20,auVar24,auVar4);
-      fVar26 = auVar4._0_4_ * (fVar23 - fVar26) * fVar18 + fVar26;
+      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
+      fVar25 = auVar4._0_4_ * (fVar22 - fVar25) * fVar17 + fVar25;
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar14 - 1),ZEXT416(uVar15));
-      auVar4 = vblendvps_avx(auVar20,auVar24,auVar4);
-      fVar26 = auVar4._0_4_ * (fVar23 - fVar26) * fVar18 + fVar26;
+      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
+      fVar25 = auVar4._0_4_ * (fVar22 - fVar25) * fVar17 + fVar25;
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar14),ZEXT416(uVar15));
-      auVar4 = vblendvps_avx(auVar20,auVar24,auVar4);
-      fVar26 = auVar4._0_4_ * (fVar23 - fVar26) * fVar18 + fVar26;
+      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
+      fVar25 = auVar4._0_4_ * (fVar22 - fVar25) * fVar17 + fVar25;
       auVar4 = vpcmpeqd_avx(ZEXT416(uVar14 + 1),ZEXT416(uVar15));
-      auVar4 = vblendvps_avx(auVar20,auVar24,auVar4);
-      fVar26 = (fVar23 - fVar26) * auVar4._0_4_ * fVar18 + fVar26;
+      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
+      fVar25 = (fVar22 - fVar25) * auVar4._0_4_ * fVar17 + fVar25;
       uVar13 = uVar13 + 4;
       uVar14 = uVar14 + 4;
-    } while ((int)uVar13 < iVar17 + -3);
-    pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent = fVar26;
+    } while ((int)uVar13 < iVar16 + -3);
+    pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent = fVar25;
   }
-  if ((int)uVar13 < iVar17) {
+  if ((int)uVar13 < iVar16) {
     do {
-      auVar4 = vpcmpeqd_avx(ZEXT416(uVar13),ZEXT416(iVar17 - 1));
-      auVar4 = vblendvps_avx(auVar20,auVar24,auVar4);
-      fVar26 = pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent;
+      auVar4 = vpcmpeqd_avx(ZEXT416(uVar13),ZEXT416(iVar16 - 1));
+      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
+      fVar25 = pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent;
       pFVar9->m_fdCameraData[(int)LVar3].fovDeltaCurrent =
-           (fVar23 - fVar26) * auVar4._0_4_ * fVar18 + fVar26;
+           (fVar22 - fVar25) * auVar4._0_4_ * fVar17 + fVar25;
       uVar13 = uVar13 + 1;
-    } while ((int)uVar13 < iVar17);
+    } while ((int)uVar13 < iVar16);
   }
-  pFVar9->m_fdCameraData[(int)LVar3].lastNSpeed = fVar19;
+  pFVar9->m_fdCameraData[(int)LVar3].lastNSpeed = fVar18;
   pdVar5 = DVARINT_fd_camera_mode;
   iVar8 = 0;
-  iVar17 = 0;
+  iVar16 = 0;
   if (param_3 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
@@ -876,7 +879,7 @@ joined_r0x0001403331a8:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar5);
-    iVar17 = iVar8;
+    iVar16 = iVar8;
     pdVar5 = DVARFLT_fd_camera_default_chase_lateralOffset;
 joined_r0x00014033320b:
     if (pdVar5 == (dvar_t *)0x0) {
@@ -885,7 +888,7 @@ joined_r0x00014033320b:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar5);
-    fVar18 = auVar27._0_4_;
+    fVar17 = auVar26._0_4_;
   }
   else {
     if (DVARINT_fd_camera_mode == (dvar_t *)0x0) {
@@ -894,7 +897,7 @@ joined_r0x00014033320b:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_fd_camera_mode);
-    fVar18 = auVar27._0_4_;
+    fVar17 = auVar26._0_4_;
     iVar8 = (pdVar5->current).integer;
     if (iVar8 == 0) {
       iVar8 = 4;
@@ -909,7 +912,7 @@ joined_r0x00014033320b:
       goto joined_r0x0001403331a8;
     }
     if (iVar8 == 1) {
-      iVar17 = 2;
+      iVar16 = 2;
       if (DVARFLT_fd_camera_cockpit_chase_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -928,7 +931,7 @@ joined_r0x00014033320b:
       goto joined_r0x00014033320b;
     }
     if (iVar8 == 2) {
-      iVar17 = 5;
+      iVar16 = 5;
     }
   }
   if (param_2 == (centity_t *)0x0) {
@@ -965,7 +968,7 @@ joined_r0x00014033320b:
   }
   sVar2 = clientObjMap[(int)uVar13];
   if (sVar2 == 0) {
-    pDVar16 = (DObj *)0x0;
+    obj = (DObj *)0x0;
   }
   else {
     if (s_objCount <= (uint)(int)sVar2) {
@@ -975,9 +978,9 @@ joined_r0x00014033320b:
                          "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                          "%s\n\t( objIndex ) = %i");
     }
-    pDVar16 = (DObj *)(s_objBuf + (uint)(int)sVar2);
+    obj = (DObj *)(s_objBuf + (uint)(int)sVar2);
   }
-  if (pDVar16 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics_platform.cpp"
                        ,0x1ab,ASSERT_TYPE_ASSERT,"(dobj)","%s");
@@ -988,9 +991,9 @@ joined_r0x00014033320b:
                        ,0x1af,ASSERT_TYPE_ASSERT,"(fd)","%s");
   }
   if (pFVar9->m_Use1stPerson != pFVar9->m_Prefer1stPerson) {
-    fVar18 = fVar18 + pFVar9->m_InternalTimer;
-    pFVar9->m_InternalTimer = fVar18;
-    if (fVar18 <= fVar25) {
+    fVar17 = fVar17 + pFVar9->m_InternalTimer;
+    pFVar9->m_InternalTimer = fVar17;
+    if (fVar17 <= fVar24) {
       pFVar9->m_Prefer1stPerson = pFVar9->m_Use1stPerson;
       goto LAB_1403334bf;
     }
@@ -999,7 +1002,7 @@ joined_r0x00014033320b:
   pFVar9->m_InternalTimer = 0.0;
 LAB_1403334bf:
   if (pFVar9->m_Use1stPerson != false) {
-    iVar17 = 2;
+    iVar16 = 2;
     if (DVARFLT_fd_camera_cockpit_chase_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1019,8 +1022,7 @@ LAB_1403334bf:
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_camera_cockpit_chase_lateralOffset);
   }
-  iVar8 = CG_DObjGetWorldTagMatrix(&param_2->pose,pDVar16,scr_const.tag_origin,&local_118,local_2f0)
-  ;
+  iVar8 = CG_DObjGetWorldTagMatrix(&param_2->pose,obj,scr_const.tag_origin,&local_118,local_2f0);
   if (iVar8 != 0) {
     AxisToQuat(&local_118,local_1a8);
     AxisToAngles(&local_118,&local_178);
@@ -1034,9 +1036,9 @@ LAB_1403334bf:
                     /* WARNING: Could not recover jumptable at 0x0001403336b4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     uVar7 = (*(code *)(switchD_14300e9b1::caseD_2.e_magic +
-                      *(uint *)(&DAT_1403351e8 + (longlong)iVar17 * 4)))
+                      *(uint *)(&DAT_1403351e8 + (longlong)iVar16 * 4)))
                       (switchD_14300e9b1::caseD_2.e_magic +
-                       *(uint *)(&DAT_1403351e8 + (longlong)iVar17 * 4));
+                       *(uint *)(&DAT_1403351e8 + (longlong)iVar16 * 4));
     return (bool)uVar7;
   }
   return false;
@@ -1045,32 +1047,32 @@ LAB_1403334bf:
 
 // 140332380  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:341)
 
-vec3_t * __thiscall tmat43_t<vec3_t>::operator[](tmat43_t<vec3_t> *this,int param_1)
+vec3_t * __thiscall tmat43_t<vec3_t>::operator[](tmat43_t<vec3_t> *this,int idx)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x155,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
   }
-  return (vec3_t *)(this + (longlong)param_1 * 0xc);
+  return (vec3_t *)(this + (longlong)idx * 0xc);
 }
 
 
 // 140335CF0  CalculateDrag  (bgame/bg_vehicle_flight_dynamics.h:962)
 
-float __cdecl FlightDynamics::CalculateDrag(float param_1,float param_2,float param_3)
+float __cdecl FlightDynamics::CalculateDrag(float value,float dragCoefficient,float dT)
 
 {
   float fVar1;
   
-  fVar1 = param_1 * param_2 * param_3;
-  if (ABS(param_1) < ABS(fVar1)) {
+  fVar1 = value * dragCoefficient * dT;
+  if (ABS(value) < ABS(fVar1)) {
     return 0.0;
   }
-  return param_1 - fVar1;
+  return value - fVar1;
 }
 
 
@@ -1103,15 +1105,15 @@ float __cdecl FlightDynamics::CalculateDrag(float param_1,float param_2,float pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-float __cdecl FD_GetRandomFloat(float param_1,float param_2,uint param_3)
+float __cdecl FD_GetRandomFloat(float min,float max,uint additionalSeed)
 
 {
   float fVar1;
   uint local_res18 [4];
   
-  local_res18[0] = level.time + param_3;
+  local_res18[0] = level.time + additionalSeed;
   BG_srand(local_res18);
-  fVar1 = BG_flrand(param_1,param_2,local_res18);
+  fVar1 = BG_flrand(min,max,local_res18);
   return fVar1;
 }
 
@@ -1145,68 +1147,68 @@ float __cdecl FD_GetRandomFloat(float param_1,float param_2,uint param_3)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-float __cdecl FD_GetTimedSine(float param_1,float param_2)
+float __cdecl FD_GetTimedSine(float timeScale,float delta)
 
 {
   float local_res8 [2];
   float local_res10 [6];
   
-  FastSinCos(((float)level.time + param_2) * param_1,local_res8,local_res10);
+  FastSinCos(((float)level.time + delta) * timeScale,local_res8,local_res10);
   return local_res8[0];
 }
 
 
 // 1403360B0  FD_ClampWithinRange  (bgame/bg_vehicle_flight_dynamics_platform.cpp:1192)
 
-float __cdecl FD_ClampWithinRange(float param_1,float param_2)
+float __cdecl FD_ClampWithinRange(float thisValue,float withinThisValue)
 
 {
   float fVar1;
   
-  fVar1 = I_fclamp(param_1,-param_2,param_2);
+  fVar1 = I_fclamp(thisValue,-withinThisValue,withinThisValue);
   return fVar1;
 }
 
 
 // 1403360D0  FD_ComputeExpo  (bgame/bg_vehicle_flight_dynamics_platform.cpp:1199)
 
-float __cdecl FD_ComputeExpo(float param_1,float param_2)
+float __cdecl FD_ComputeExpo(float value,float expo)
 
 {
   float fVar1;
   
-  if (param_1 < 0.0) {
-    fVar1 = powf(-param_1,param_2);
+  if (value < 0.0) {
+    fVar1 = powf(-value,expo);
     return -fVar1;
   }
-  fVar1 = powf(param_1,param_2);
+  fVar1 = powf(value,expo);
   return fVar1;
 }
 
 
 // 140336420  FD_QuatToAngleAxis  (bgame/bg_vehicle_flight_dynamics_platform.cpp:1213)
 
-void __cdecl FD_QuatToAngleAxis(vec4_t *param_1,float *param_2,vec3_t *param_3)
+void __cdecl FD_QuatToAngleAxis(vec4_t *quat,float *angleOut,vec3_t *axisOut)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar2 = param_1->v[0];
-  fVar3 = SQRT(fVar2 * fVar2 + param_1->v[1] * param_1->v[1] + param_1->v[2] * param_1->v[2]);
-  fVar1 = atan2f(fVar3,param_1->v[3]);
+  fVar2 = quat->v[0];
+  fVar3 = SQRT(fVar2 * fVar2 + quat->v[1] * quat->v[1] + quat->v[2] * quat->v[2]);
+  fVar1 = atan2f(fVar3,quat->v[3]);
   if (fVar3 <= 1e-06) {
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
-    *param_2 = 0.0;
+    *(undefined8 *)axisOut = 0;
+    axisOut->v[2] = 0.0;
+    *angleOut = 0.0;
   }
   else {
     fVar3 = 1.0 / fVar3;
-    param_3->v[0] = fVar2 * fVar3;
-    param_3->v[1] = fVar3 * param_1->v[1];
-    param_3->v[2] = fVar3 * param_1->v[2];
-    *param_2 = fVar1 * 2.0;
+    axisOut->v[0] = fVar2 * fVar3;
+    axisOut->v[1] = fVar3 * quat->v[1];
+    axisOut->v[2] = fVar3 * quat->v[2];
+    *angleOut = fVar1 * 2.0;
   }
   return;
 }
@@ -1216,60 +1218,60 @@ void __cdecl FD_QuatToAngleAxis(vec4_t *param_1,float *param_2,vec3_t *param_3)
 
 float __cdecl
 FD_HarmonicCompressor
-          (float *param_1,float param_2,float *param_3,float param_4,float param_5,float param_6,
-          float param_7,float param_8)
+          (float *newSignal,float currentSignal,float *currentRateSignal,float dT,
+          float signalRateAttack,float signalRateDamping,float lowestSignal,float highestSignal)
 
 {
+  float val;
   float fVar1;
-  float fVar2;
   
-  fVar2 = (*param_1 - param_2) * param_5 * param_4 + *param_3;
-  fVar2 = fVar2 - fVar2 * param_6 * param_4;
-  fVar1 = fVar2 * param_4 + param_2;
-  *param_3 = fVar2;
-  *param_1 = fVar1;
-  fVar2 = I_fclamp(fVar1,param_7,param_8);
-  *param_1 = fVar2;
-  return fVar2;
+  fVar1 = (*newSignal - currentSignal) * signalRateAttack * dT + *currentRateSignal;
+  fVar1 = fVar1 - fVar1 * signalRateDamping * dT;
+  val = fVar1 * dT + currentSignal;
+  *currentRateSignal = fVar1;
+  *newSignal = val;
+  fVar1 = I_fclamp(val,lowestSignal,highestSignal);
+  *newSignal = fVar1;
+  return fVar1;
 }
 
 
 // 140336B70  RefdefView_SetOrg  (renderer/tr_types.h:1303)
 
-void __cdecl RefdefView_SetOrg(RefdefView *param_1,vec3_t *param_2)
+void __cdecl RefdefView_SetOrg(RefdefView *refdefView,vec3_t *inOrg)
 
 {
   RefdefViewOrg *pRVar1;
   float *pfVar2;
   uint uVar3;
   
-  if (param_1 == (RefdefView *)0x0) {
+  if (refdefView == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x518,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  pRVar1 = &param_1->org;
+  pRVar1 = &refdefView->org;
   if (pRVar1 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x4ee,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  param_1->refdefViewOrg_aab = param_1->refdefViewOrg_aab + param_1->refdefViewOrg_set_aab;
-  pfVar2 = (param_1->org).org.v + 1;
-  uVar3 = param_1->refdefViewOrg_aab ^ (uint)pRVar1;
-  (pRVar1->org).v[0] = (float)((uVar3 + 2) * uVar3 ^ (uint)param_2->v[0]);
-  uVar3 = param_1->refdefViewOrg_aab ^ (uint)pfVar2;
-  *pfVar2 = (float)((uVar3 + 2) * uVar3 ^ (uint)param_2->v[1]);
-  pfVar2 = (param_1->org).org.v + 2;
-  uVar3 = param_1->refdefViewOrg_aab ^ (uint)pfVar2;
-  *pfVar2 = (float)((uVar3 + 2) * uVar3 ^ (uint)param_2->v[2]);
+  refdefView->refdefViewOrg_aab = refdefView->refdefViewOrg_aab + refdefView->refdefViewOrg_set_aab;
+  pfVar2 = (refdefView->org).org.v + 1;
+  uVar3 = refdefView->refdefViewOrg_aab ^ (uint)pRVar1;
+  (pRVar1->org).v[0] = (float)((uVar3 + 2) * uVar3 ^ (uint)inOrg->v[0]);
+  uVar3 = refdefView->refdefViewOrg_aab ^ (uint)pfVar2;
+  *pfVar2 = (float)((uVar3 + 2) * uVar3 ^ (uint)inOrg->v[1]);
+  pfVar2 = (refdefView->org).org.v + 2;
+  uVar3 = refdefView->refdefViewOrg_aab ^ (uint)pfVar2;
+  *pfVar2 = (float)((uVar3 + 2) * uVar3 ^ (uint)inOrg->v[2]);
   return;
 }
 
 
 // 140336A60  RefdefView_GetOrg  (renderer/tr_types.h:1315)
 
-void __cdecl RefdefView_GetOrg(RefdefView *param_1,vec3_t *param_2)
+void __cdecl RefdefView_GetOrg(RefdefView *refdefView,vec3_t *outOrg)
 
 {
   uint uVar1;
@@ -1277,24 +1279,24 @@ void __cdecl RefdefView_GetOrg(RefdefView *param_1,vec3_t *param_2)
   uint uVar3;
   RefdefViewOrg *pRVar4;
   
-  if (param_1 == (RefdefView *)0x0) {
+  if (refdefView == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar3 = param_1->refdefViewOrg_aab;
-  pRVar4 = &param_1->org;
+  uVar3 = refdefView->refdefViewOrg_aab;
+  pRVar4 = &refdefView->org;
   if (pRVar4 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
   uVar1 = (uint)pRVar4 ^ uVar3;
-  uVar2 = (int)param_1 + 0xcU ^ uVar3;
-  param_2->v[0] = (float)((uVar1 + 2) * uVar1 ^ (uint)(pRVar4->org).v[0]);
-  uVar3 = (int)param_1 + 0x10U ^ uVar3;
-  param_2->v[1] = (float)((uVar2 + 2) * uVar2 ^ (uint)(param_1->org).org.v[1]);
-  param_2->v[2] = (float)((uVar3 + 2) * uVar3 ^ (uint)(param_1->org).org.v[2]);
+  uVar2 = (int)refdefView + 0xcU ^ uVar3;
+  outOrg->v[0] = (float)((uVar1 + 2) * uVar1 ^ (uint)(pRVar4->org).v[0]);
+  uVar3 = (int)refdefView + 0x10U ^ uVar3;
+  outOrg->v[1] = (float)((uVar2 + 2) * uVar2 ^ (uint)(refdefView->org).org.v[1]);
+  outOrg->v[2] = (float)((uVar3 + 2) * uVar3 ^ (uint)(refdefView->org).org.v[2]);
   return;
 }
 
@@ -1307,19 +1309,19 @@ void __cdecl RefdefView_GetOrg(RefdefView *param_1,vec3_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsSpectatingOrSpectator(playerState_s *param_1)
+bool __cdecl BG_IsSpectatingOrSpectator(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8f1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,GameModeFlagValues::ms_mpValue,0x21);
-  if ((!bVar1) && (param_1->pm_type != 5)) {
+          TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_mpValue,0x21);
+  if ((!bVar1) && (ps->pm_type != 5)) {
     return false;
   }
   return true;

@@ -2,36 +2,36 @@
 
 // 1420D7AE0  R_RTT_GetRTTAlias  (gfx_d3d/r_render_to_texture.cpp:54)
 
-char * __cdecl R_RTT_GetRTTAlias(uint param_1)
+char * __cdecl R_RTT_GetRTTAlias(uint slot)
 
 {
-  if (7 < param_1) {
+  if (7 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0x37
                        ,ASSERT_TYPE_ASSERT,"(slot < ( sizeof( *array_counter( s_rttAlias ) ) + 0 ))"
                        ,"%s");
   }
-  return s_rttAlias[param_1];
+  return s_rttAlias[slot];
 }
 
 
 // 1420D7A20  R_RTT_GetName  (gfx_d3d/r_render_to_texture.cpp:62)
 
-char * __cdecl R_RTT_GetName(uint param_1)
+char * __cdecl R_RTT_GetName(uint rttHandle)
 
 {
-  if (7 < param_1 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0x3f
                        ,ASSERT_TYPE_ASSERT,"(rttHandle > 0 && rttHandle <= 8)","%s");
   }
-  if (7 < param_1 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0x37
                        ,ASSERT_TYPE_ASSERT,"(slot < ( sizeof( *array_counter( s_rttAlias ) ) + 0 ))"
                        ,"%s");
   }
-  return s_rttAlias[param_1 - 1];
+  return s_rttAlias[rttHandle - 1];
 }
 
 
@@ -40,7 +40,7 @@ char * __cdecl R_RTT_GetName(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001420d768d) */
 
-uint __cdecl R_RTT_FindHandle(GfxRTTContext *param_1,char *param_2)
+uint __cdecl R_RTT_FindHandle(GfxRTTContext *context,char *name)
 
 {
   char *pcVar1;
@@ -89,10 +89,10 @@ uint __cdecl R_RTT_FindHandle(GfxRTTContext *param_1,char *param_2)
     uVar4 = 0;
     puVar14 = s_aliasChecksum;
     uVar6 = uVar6 + 1;
-  } while (param_2[uVar6] != '\0');
+  } while (name[uVar6] != '\0');
   uVar11 = uVar6 & 0xffffffff;
-  uVar8 = ~(int)*param_2;
-  pbVar10 = (byte *)param_2;
+  uVar8 = ~(int)*name;
+  pbVar10 = (byte *)name;
   if ((int)uVar6 != 0) {
     do {
       uVar8 = g_crc32Table[(ulonglong)(uVar8 & 0xff) ^ (ulonglong)*pbVar10] ^ uVar8 >> 8;
@@ -119,7 +119,7 @@ uint __cdecl R_RTT_FindHandle(GfxRTTContext *param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar12 = (longlong)param_2 - (longlong)pcVar7;
+  lVar12 = (longlong)name - (longlong)pcVar7;
   lVar9 = 0x7fffffff;
   do {
     pcVar1 = pcVar7 + lVar12;
@@ -140,15 +140,15 @@ uint __cdecl R_RTT_FindHandle(GfxRTTContext *param_1,char *param_2)
 
 // 1420D7C70  R_RTT_GetSlot  (gfx_d3d/r_render_to_texture.cpp:99)
 
-GfxRTTSlot * __cdecl R_RTT_GetSlot(GfxRTTContext *param_1,uint param_2)
+GfxRTTSlot * __cdecl R_RTT_GetSlot(GfxRTTContext *context,uint handle)
 
 {
-  if (7 < param_2 - 1) {
+  if (7 < handle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  return param_1->slots + (param_2 - 1);
+  return context->slots + (handle - 1);
 }
 
 
@@ -157,69 +157,69 @@ GfxRTTSlot * __cdecl R_RTT_GetSlot(GfxRTTContext *param_1,uint param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __cdecl
-R_RTT_Create(LocalClientNum_t param_1,char *param_2,int param_3,int param_4,int param_5,
-            vec4_t *param_6)
+R_RTT_Create(LocalClientNum_t clientIndex,char *name,int width,int height,int mipCount,
+            vec4_t *clearColor)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
-  uint uVar3;
-  GfxRTTSlot *pGVar4;
-  char *pcVar5;
-  GfxRTTContext *pGVar6;
-  uint uVar7;
+  uint handle;
+  GfxRTTSlot *pGVar3;
+  char *pcVar4;
+  GfxRTTContext *context;
+  uint uVar5;
   
-  pGVar6 = s_rttContext + (int)param_1;
-  uVar3 = R_RTT_FindHandle(pGVar6,param_2);
-  if (uVar3 == 0) {
+  context = s_rttContext + (int)clientIndex;
+  handle = R_RTT_FindHandle(context,name);
+  if (handle == 0) {
     Com_Printf(0xd,"UI RTT(%d): R_RTT_Create %s is not a valid RTT resource\n");
-    uVar3 = 0;
+    handle = 0;
   }
   else {
-    pGVar4 = R_RTT_GetSlot(pGVar6,uVar3);
-    if (pGVar4 == (GfxRTTSlot *)0x0) {
+    pGVar3 = R_RTT_GetSlot(context,handle);
+    if (pGVar3 == (GfxRTTSlot *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                          0x76,ASSERT_TYPE_ASSERT,"(rtt)","%s");
     }
-    if ((int)pGVar4->status < 1) {
-      uVar7 = param_3 * param_4 + s_rttContext[(int)param_1].allocPixelCount;
-      if (uVar7 < 0x200001) {
+    if ((int)pGVar3->status < 1) {
+      uVar5 = width * height + s_rttContext[(int)clientIndex].allocPixelCount;
+      if (uVar5 < 0x200001) {
         Com_Printf(0xd,"UI RTT(%d): R_RTT_Create RTT %s %dx%d mipCount %d.\n");
-        pcVar5 = R_RTT_GetRTTAlias(uVar3 - 1);
-        pGVar4->name = pcVar5;
-        pGVar4->width = param_3;
-        pGVar4->height = param_4;
-        pGVar4->mipCount = param_5;
-        uVar1 = *(undefined8 *)param_6;
-        uVar2 = *(undefined8 *)(param_6->v + 2);
-        pGVar4->status = RTT_ALLOCATED;
-        pGVar4->drawListChecksum = 0;
-        pGVar4->drawListBufferSize = 0;
-        *(undefined8 *)&pGVar4->clearColor = uVar1;
-        *(undefined8 *)((longlong)&pGVar4->clearColor + 8) = uVar2;
-        pGVar6->allocSlotCount = pGVar6->allocSlotCount + 1;
-        s_rttContext[(int)param_1].allocPixelCount = uVar7;
+        pcVar4 = R_RTT_GetRTTAlias(handle - 1);
+        pGVar3->name = pcVar4;
+        pGVar3->width = width;
+        pGVar3->height = height;
+        pGVar3->mipCount = mipCount;
+        uVar1 = *(undefined8 *)clearColor;
+        uVar2 = *(undefined8 *)(clearColor->v + 2);
+        pGVar3->status = RTT_ALLOCATED;
+        pGVar3->drawListChecksum = 0;
+        pGVar3->drawListBufferSize = 0;
+        *(undefined8 *)&pGVar3->clearColor = uVar1;
+        *(undefined8 *)((longlong)&pGVar3->clearColor + 8) = uVar2;
+        context->allocSlotCount = context->allocSlotCount + 1;
+        s_rttContext[(int)clientIndex].allocPixelCount = uVar5;
       }
       else {
         Com_Printf(0xd,
                    "UI RTT(%d): R_RTT_Create can\'t allocate RTT %s %dx%d. Out of RTT system budget.\n"
                   );
-        uVar3 = 0;
+        handle = 0;
       }
     }
     else {
-      if (((pGVar4->width != param_3) || (pGVar4->height != param_4)) ||
-         (pcVar5 = "UI RTT(%d): RTT %s %dx%d mipCount %d is already created\n",
-         pGVar4->mipCount != param_5)) {
-        pcVar5 = 
+      if (((pGVar3->width != width) || (pGVar3->height != height)) ||
+         (pcVar4 = "UI RTT(%d): RTT %s %dx%d mipCount %d is already created\n",
+         pGVar3->mipCount != mipCount)) {
+        pcVar4 = 
         "UI RTT(%d): Warning - RTT %s is already created with different setting %dx%d mipCount %d\n"
         ;
       }
-      Com_Printf(0xd,pcVar5);
+      Com_Printf(0xd,pcVar4);
     }
   }
-  return uVar3;
+  return handle;
 }
 
 
@@ -227,25 +227,25 @@ R_RTT_Create(LocalClientNum_t param_1,char *param_2,int param_3,int param_4,int 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_Delete(LocalClientNum_t param_1,uint param_2)
+void __cdecl R_RTT_Delete(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   GfxRTTSlot *pGVar1;
   int iVar2;
   GfxRTTContext *pGVar3;
   
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xa2
                        ,ASSERT_TYPE_ASSERT,"(rttHandle > 0 && rttHandle <= 8)","%s");
   }
-  pGVar3 = s_rttContext + (int)param_1;
-  if (7 < param_2 - 1) {
+  pGVar3 = s_rttContext + (int)clientIndex;
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  pGVar1 = pGVar3->slots + (param_2 - 1);
+  pGVar1 = pGVar3->slots + (rttHandle - 1);
   if (pGVar1 == (GfxRTTSlot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xa5
@@ -257,18 +257,19 @@ void __cdecl R_RTT_Delete(LocalClientNum_t param_1,uint param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                          0xbd,ASSERT_TYPE_ASSERT,"(rtt->width == 0 && rtt->height == 0)","%s");
     }
-    R_RTT_GetName(param_2);
+    R_RTT_GetName(rttHandle);
     Com_Printf(0xd,"UI RTT(%d): RTT %s is already deleted\n");
   }
   else {
     Com_Printf(0xd,"UI RTT(%d): R_RTT_Delete RTT %s\n");
     iVar2 = pGVar1->width * pGVar1->height;
-    if (s_rttContext[(int)param_1].allocPixelCount < iVar2) {
+    if (s_rttContext[(int)clientIndex].allocPixelCount < iVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                          0xad,ASSERT_TYPE_ASSERT,"(context->allocPixelCount >= pixelCount)","%s");
     }
-    s_rttContext[(int)param_1].allocPixelCount = s_rttContext[(int)param_1].allocPixelCount - iVar2;
+    s_rttContext[(int)clientIndex].allocPixelCount =
+         s_rttContext[(int)clientIndex].allocPixelCount - iVar2;
     if (pGVar3->allocSlotCount < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
@@ -291,35 +292,35 @@ void __cdecl R_RTT_Delete(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_DeleteAllSlots(LocalClientNum_t param_1)
+void __cdecl R_RTT_DeleteAllSlots(LocalClientNum_t clientIndex)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  GfxRTTStatus *pGVar3;
+  uint rttHandle;
+  longlong lVar1;
+  GfxRTTStatus *pGVar2;
   
-  uVar1 = 1;
-  lVar2 = 8;
-  pGVar3 = &s_rttContext[(int)param_1].slots[0].status;
+  rttHandle = 1;
+  lVar1 = 8;
+  pGVar2 = &s_rttContext[(int)clientIndex].slots[0].status;
   do {
-    if (7 < uVar1 - 1) {
+    if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                          100,ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
     }
-    if (0 < (int)*pGVar3) {
-      R_RTT_Delete(param_1,uVar1);
+    if (0 < (int)*pGVar2) {
+      R_RTT_Delete(clientIndex,rttHandle);
     }
-    uVar1 = uVar1 + 1;
-    pGVar3 = pGVar3 + 0x10;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  if (s_rttContext[(int)param_1].allocSlotCount != 0) {
+    rttHandle = rttHandle + 1;
+    pGVar2 = pGVar2 + 0x10;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  if (s_rttContext[(int)clientIndex].allocSlotCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xd0
                        ,ASSERT_TYPE_ASSERT,"(context->allocSlotCount == 0)","%s");
   }
-  if (s_rttContext[(int)param_1].allocPixelCount != 0) {
+  if (s_rttContext[(int)clientIndex].allocPixelCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xd1
                        ,ASSERT_TYPE_ASSERT,"(context->allocPixelCount == 0)","%s");
@@ -332,20 +333,20 @@ void __cdecl R_RTT_DeleteAllSlots(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_GetSize(LocalClientNum_t param_1,uint param_2,int *param_3,int *param_4)
+void __cdecl R_RTT_GetSize(LocalClientNum_t clientIndex,uint rttHandle,int *widthOut,int *heightOut)
 
 {
   int iVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  lVar2 = (longlong)(int)param_1;
-  if (7 < param_2 - 1) {
+  lVar2 = (longlong)(int)clientIndex;
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  uVar3 = (ulonglong)(param_2 - 1);
+  uVar3 = (ulonglong)(rttHandle - 1);
   if (uVar3 * 0x40 + lVar2 * 0x208 == -0x151b67cc8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xda
@@ -353,13 +354,13 @@ void __cdecl R_RTT_GetSize(LocalClientNum_t param_1,uint param_2,int *param_3,in
   }
   if ((int)s_rttContext[lVar2].slots[uVar3].status < 1) {
     iVar1 = 0;
-    *param_3 = 0;
+    *widthOut = 0;
   }
   else {
-    *param_3 = s_rttContext[lVar2].slots[uVar3].width;
+    *widthOut = s_rttContext[lVar2].slots[uVar3].width;
     iVar1 = s_rttContext[lVar2].slots[uVar3].height;
   }
-  *param_4 = iVar1;
+  *heightOut = iVar1;
   return;
 }
 
@@ -368,7 +369,7 @@ void __cdecl R_RTT_GetSize(LocalClientNum_t param_1,uint param_2,int *param_3,in
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_CopyContext(LocalClientNum_t param_1,GfxRTTContext *param_2)
+void __cdecl R_RTT_CopyContext(LocalClientNum_t clientIndex,GfxRTTContext *contextOut)
 
 {
   char *pcVar1;
@@ -382,9 +383,9 @@ void __cdecl R_RTT_CopyContext(LocalClientNum_t param_1,GfxRTTContext *param_2)
   GfxRTTContext *pGVar9;
   
   lVar8 = 4;
-  pGVar6 = s_rttContext + (int)param_1;
+  pGVar6 = s_rttContext + (int)clientIndex;
   do {
-    pGVar9 = param_2;
+    pGVar9 = contextOut;
     pGVar7 = pGVar6;
     iVar4 = pGVar7->allocPixelCount;
     pcVar1 = pGVar7->slots[0].name;
@@ -426,7 +427,7 @@ void __cdecl R_RTT_CopyContext(LocalClientNum_t param_1,GfxRTTContext *param_2)
     pGVar9->slots[1].drawListChecksum = uVar3;
     lVar8 = lVar8 + -1;
     pGVar6 = (GfxRTTContext *)&pGVar7->slots[1].status;
-    param_2 = (GfxRTTContext *)&pGVar9->slots[1].status;
+    contextOut = (GfxRTTContext *)&pGVar9->slots[1].status;
   } while (lVar8 != 0);
   uVar5 = *(undefined4 *)&pGVar7->slots[1].field_0x3c;
   pGVar9->slots[1].status = pGVar7->slots[1].status;
@@ -439,40 +440,40 @@ void __cdecl R_RTT_CopyContext(LocalClientNum_t param_1,GfxRTTContext *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_NotifyUpdated(LocalClientNum_t param_1,uint param_2)
+void __cdecl R_RTT_NotifyUpdated(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   uint uVar1;
   
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xf2
                        ,ASSERT_TYPE_ASSERT,"(rttHandle > 0 && rttHandle <= 8)","%s");
   }
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  uVar1 = param_2 - 1;
-  if (s_rttContext[(int)param_1].slots + uVar1 == (GfxRTTSlot *)0x0) {
+  uVar1 = rttHandle - 1;
+  if (s_rttContext[(int)clientIndex].slots + uVar1 == (GfxRTTSlot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",0xf5
                        ,ASSERT_TYPE_ASSERT,"(rtt)","%s");
   }
-  if ((int)s_rttContext[(int)param_1].slots[uVar1].status < 1) {
-    R_RTT_GetName(param_2);
+  if ((int)s_rttContext[(int)clientIndex].slots[uVar1].status < 1) {
+    R_RTT_GetName(rttHandle);
     Com_Printf(0xd,"UI RTT(%d): RTT %s is not allocated\n");
   }
   else {
-    if (((s_rttContext[(int)param_1].slots[uVar1].name == (char *)0x0) ||
-        (s_rttContext[(int)param_1].slots[uVar1].width == 0)) ||
-       (s_rttContext[(int)param_1].slots[uVar1].height == 0)) {
+    if (((s_rttContext[(int)clientIndex].slots[uVar1].name == (char *)0x0) ||
+        (s_rttContext[(int)clientIndex].slots[uVar1].width == 0)) ||
+       (s_rttContext[(int)clientIndex].slots[uVar1].height == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                          0xf8,ASSERT_TYPE_ASSERT,"(rtt->name && rtt->width && rtt->height)","%s");
     }
-    s_rttContext[(int)param_1].slots[uVar1].status = RTT_UPDATED;
+    s_rttContext[(int)clientIndex].slots[uVar1].status = RTT_UPDATED;
   }
   return;
 }
@@ -482,16 +483,16 @@ void __cdecl R_RTT_NotifyUpdated(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_ActivateDirtyCheck(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl R_RTT_ActivateDirtyCheck(LocalClientNum_t clientIndex,uint rttHandle,bool dirtyCheck)
 
 {
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  *(bool *)((ulonglong)(param_2 - 1) * 0x40 + (longlong)(int)param_1 * 0x208 + 0x151b67cec) =
-       param_3;
+  *(bool *)((ulonglong)(rttHandle - 1) * 0x40 + (longlong)(int)clientIndex * 0x208 + 0x151b67cec) =
+       dirtyCheck;
   return;
 }
 
@@ -502,7 +503,7 @@ void __cdecl R_RTT_ActivateDirtyCheck(LocalClientNum_t param_1,uint param_2,bool
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_RTT_UseDirtyCheck(LocalClientNum_t param_1,uint param_2)
+bool __cdecl R_RTT_UseDirtyCheck(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   uint uVar1;
@@ -510,12 +511,12 @@ bool __cdecl R_RTT_UseDirtyCheck(LocalClientNum_t param_1,uint param_2)
   bool bVar3;
   
   pdVar2 = DVARBOOL_r_rtt_dirtycheck;
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  if (s_rttContext[(int)param_1].slots[param_2 - 1].useDirtyCheck != false) {
+  if (s_rttContext[(int)clientIndex].slots[rttHandle - 1].useDirtyCheck != false) {
     if (DVARBOOL_r_rtt_dirtycheck == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -546,16 +547,18 @@ bool __cdecl R_RTT_UseDirtyCheck(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_SetChecksum(LocalClientNum_t param_1,uint param_2,ulong64 param_3,uint param_4)
+void __cdecl
+R_RTT_SetChecksum(LocalClientNum_t clientIndex,uint rttHandle,ulong64 drawListChecksum,
+                 uint drawListBufferSize)
 
 {
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  s_rttContext[(int)param_1].slots[param_2 - 1].drawListChecksum = param_3;
-  s_rttContext[(int)param_1].slots[param_2 - 1].drawListBufferSize = param_4;
+  s_rttContext[(int)clientIndex].slots[rttHandle - 1].drawListChecksum = drawListChecksum;
+  s_rttContext[(int)clientIndex].slots[rttHandle - 1].drawListBufferSize = drawListBufferSize;
   return;
 }
 
@@ -564,31 +567,33 @@ void __cdecl R_RTT_SetChecksum(LocalClientNum_t param_1,uint param_2,ulong64 par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_RTT_GetChecksum(LocalClientNum_t param_1,uint param_2,ulong64 *param_3,uint *param_4)
+void __cdecl
+R_RTT_GetChecksum(LocalClientNum_t clientIndex,uint rttHandle,ulong64 *drawListChecksum,
+                 uint *drawListBufferSize)
 
 {
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",100,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  *param_3 = s_rttContext[(int)param_1].slots[param_2 - 1].drawListChecksum;
-  *param_4 = s_rttContext[(int)param_1].slots[param_2 - 1].drawListBufferSize;
+  *drawListChecksum = s_rttContext[(int)clientIndex].slots[rttHandle - 1].drawListChecksum;
+  *drawListBufferSize = s_rttContext[(int)clientIndex].slots[rttHandle - 1].drawListBufferSize;
   return;
 }
 
 
 // 1420D7CF0  R_RTT_GetSlotReadOnly  (gfx_d3d/r_render_to_texture.cpp:298)
 
-GfxRTTSlot * __cdecl R_RTT_GetSlotReadOnly(GfxRTTContext *param_1,uint param_2)
+GfxRTTSlot * __cdecl R_RTT_GetSlotReadOnly(GfxRTTContext *context,uint handle)
 
 {
-  if (7 < param_2 - 1) {
+  if (7 < handle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",299,
                        ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  return param_1->slots + (param_2 - 1);
+  return context->slots + (handle - 1);
 }
 
 
@@ -597,15 +602,15 @@ GfxRTTSlot * __cdecl R_RTT_GetSlotReadOnly(GfxRTTContext *param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxRTTSlotBackend * __cdecl RB_RTT_GetSlot(GfxRTTConextBackend *param_1,uint param_2)
+GfxRTTSlotBackend * __cdecl RB_RTT_GetSlot(GfxRTTConextBackend *context,uint handle)
 
 {
-  if (7 < param_2 - 1) {
+  if (7 < handle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                        0x133,ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
   }
-  return param_1->slots + (param_2 - 1);
+  return context->slots + (handle - 1);
 }
 
 
@@ -763,25 +768,25 @@ RB_RTT_CreateRt(R_RT_ColorHandle *__return_storage_ptr__,LocalClientNum_t param_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_RTT_DeleteRt(LocalClientNum_t param_1,uint param_2)
+void __cdecl RB_RTT_DeleteRt(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   GfxRTTSlotBackend *pGVar1;
   R_RT_Surface *pRVar2;
   undefined1 local_28 [32];
   
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                        0x172,ASSERT_TYPE_ASSERT,"(rttHandle > 0 && rttHandle <= 8)","%s");
   }
-  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)param_1,param_2);
+  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)clientIndex,rttHandle);
   if ((int)pGVar1->status < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                        0x174,ASSERT_TYPE_ASSERT,"(rttBackend->status > RTT_UNUSED)","%s");
   }
-  R_RTT_GetName(param_2);
+  R_RTT_GetName(rttHandle);
   Com_Printf(0xd,"UI RTT(%d): RB_RTT_DeleteRt RTT %s\n");
   local_28._0_8_ = *(undefined8 *)&pGVar1->colorRt;
   local_28._8_4_ = *(undefined4 *)&(pGVar1->colorRt).field_0x8;
@@ -882,17 +887,17 @@ RB_RTT_GetSurface(R_RT_ColorHandle *__return_storage_ptr__,LocalClientNum_t para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl RB_RTT_NotifyUpdated(LocalClientNum_t param_1,uint param_2)
+void __cdecl RB_RTT_NotifyUpdated(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   GfxRTTSlotBackend *pGVar1;
   
-  if (7 < param_2 - 1) {
+  if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                        0x1a1,ASSERT_TYPE_ASSERT,"(rttHandle > 0 && rttHandle <= 8)","%s");
   }
-  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)param_1,param_2);
+  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)clientIndex,rttHandle);
   if (((pGVar1 != (GfxRTTSlotBackend *)0x0) && (0 < (int)pGVar1->status)) &&
      ((*(uint *)&pGVar1->colorRt & 0x7fff) != 0)) {
     pGVar1->updateCount = pGVar1->updateCount + 1;
@@ -913,54 +918,54 @@ void __cdecl RB_RTT_NotifyUpdated(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl RB_RTT_DeleteSlots(LocalClientNum_t param_1,GfxRTTContext *param_2)
+void __cdecl RB_RTT_DeleteSlots(LocalClientNum_t clientIndex,GfxRTTContext *context)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  R_RT_ColorHandle *pRVar3;
-  longlong lVar4;
+  uint rttHandle;
+  longlong lVar1;
+  R_RT_ColorHandle *pRVar2;
+  longlong lVar3;
   
-  uVar1 = 1;
-  lVar2 = 8;
-  if (param_2 == (GfxRTTContext *)0x0) {
-    pRVar3 = &s_rttContextBackend[(int)param_1].slots[0].colorRt;
+  rttHandle = 1;
+  lVar1 = 8;
+  if (context == (GfxRTTContext *)0x0) {
+    pRVar2 = &s_rttContextBackend[(int)clientIndex].slots[0].colorRt;
     do {
-      if (7 < uVar1 - 1) {
+      if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
       }
-      if ((*(uint *)pRVar3 & 0x7fff) != 0) {
-        RB_RTT_DeleteRt(param_1,uVar1);
+      if ((*(uint *)pRVar2 & 0x7fff) != 0) {
+        RB_RTT_DeleteRt(clientIndex,rttHandle);
       }
-      uVar1 = uVar1 + 1;
-      pRVar3 = (R_RT_ColorHandle *)((longlong)(pRVar3 + 1) + 0x10);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
+      rttHandle = rttHandle + 1;
+      pRVar2 = (R_RT_ColorHandle *)((longlong)(pRVar2 + 1) + 0x10);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
   }
   else {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      param_2 = (GfxRTTContext *)&param_2->slots[0].status;
-      if (7 < uVar1 - 1) {
+      context = (GfxRTTContext *)&context->slots[0].status;
+      if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                            299,ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
       }
-      if (7 < uVar1 - 1) {
+      if (7 < rttHandle - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
                            0x133,ASSERT_TYPE_ASSERT,"(handle > 0 && handle <= 8)","%s");
       }
-      if ((*(GfxRTTStatus *)param_2 == RTT_UNUSED) &&
-         ((*(uint *)&s_rttContextBackend[(int)param_1].slots[lVar4].colorRt & 0x7fff) != 0)) {
-        RB_RTT_DeleteRt(param_1,uVar1);
+      if ((*(GfxRTTStatus *)context == RTT_UNUSED) &&
+         ((*(uint *)&s_rttContextBackend[(int)clientIndex].slots[lVar3].colorRt & 0x7fff) != 0)) {
+        RB_RTT_DeleteRt(clientIndex,rttHandle);
       }
-      uVar1 = uVar1 + 1;
-      lVar4 = lVar4 + 1;
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
+      rttHandle = rttHandle + 1;
+      lVar3 = lVar3 + 1;
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
   }
   return;
 }
@@ -972,12 +977,12 @@ void __cdecl RB_RTT_DeleteSlots(LocalClientNum_t param_1,GfxRTTContext *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl RB_RTT_GetImage(LocalClientNum_t param_1,uint param_2)
+GfxImage * __cdecl RB_RTT_GetImage(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   GfxRTTSlotBackend *pGVar1;
   
-  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)param_1,param_2);
+  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)clientIndex,rttHandle);
   if (pGVar1 == (GfxRTTSlotBackend *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
@@ -996,12 +1001,12 @@ GfxImage * __cdecl RB_RTT_GetImage(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl RB_RTT_GetUpdateCount(LocalClientNum_t param_1,uint param_2)
+uint __cdecl RB_RTT_GetUpdateCount(LocalClientNum_t clientIndex,uint rttHandle)
 
 {
   GfxRTTSlotBackend *pGVar1;
   
-  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)param_1,param_2);
+  pGVar1 = RB_RTT_GetSlot(s_rttContextBackend + (int)clientIndex,rttHandle);
   if (pGVar1 == (GfxRTTSlotBackend *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_render_to_texture.cpp",
@@ -1038,7 +1043,7 @@ uint __cdecl RB_RTT_GetUpdateCount(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_RTT_UpdateInputCodeImages(LocalClientNum_t param_1,GfxCmdBufSourceState *param_2)
+void __cdecl RB_RTT_UpdateInputCodeImages(LocalClientNum_t clientIndex,GfxCmdBufSourceState *source)
 
 {
   GfxImage *pGVar1;
@@ -1050,7 +1055,7 @@ void __cdecl RB_RTT_UpdateInputCodeImages(LocalClientNum_t param_1,GfxCmdBufSour
   
   uVar3 = 0x3b;
   lVar5 = 0x19d8;
-  pGVar2 = s_rttContextBackend[(int)param_1].slots;
+  pGVar2 = s_rttContextBackend[(int)clientIndex].slots;
   lVar6 = 8;
   while( true ) {
     if (7 < uVar3 - 0x3b) {
@@ -1073,18 +1078,18 @@ void __cdecl RB_RTT_UpdateInputCodeImages(LocalClientNum_t param_1,GfxCmdBufSour
     if (pGVar1 != (GfxImage *)0x0) {
       pGVar4 = pGVar1;
     }
-    if (param_2 == (GfxCmdBufSourceState *)0x0) {
+    if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                          ASSERT_TYPE_ASSERT,"(source)","%s");
     }
-    if (&param_2->input == (GfxCmdBufInput *)0x0) {
+    if (&source->input == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
     if (0x55 < uVar3) break;
-    *(GfxImage **)((longlong)(param_2->input).consts + lVar5) = pGVar4;
+    *(GfxImage **)((longlong)(source->input).consts + lVar5) = pGVar4;
     lVar5 = lVar5 + 8;
     uVar3 = uVar3 + 1;
     pGVar2 = pGVar2 + 1;

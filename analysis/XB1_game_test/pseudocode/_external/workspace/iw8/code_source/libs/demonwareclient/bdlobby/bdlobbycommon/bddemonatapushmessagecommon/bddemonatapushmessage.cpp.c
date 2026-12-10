@@ -22,15 +22,15 @@ bdDemonataPushMessage::bdDemonataPushMessage(bdDemonataPushMessage *this)
 
 bool __thiscall
 bdDemonataPushMessage::initFromBufferWithProtobuf
-          (bdDemonataPushMessage *this,bdReference<bdByteBuffer> param_1)
+          (bdDemonataPushMessage *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
-  uint *puVar2;
-  undefined8 *puVar3;
-  bool bVar4;
-  int iVar5;
-  ulonglong uVar6;
+  uint *readSize;
+  undefined8 *puVar2;
+  bool bVar3;
+  int iVar4;
+  ulonglong uVar5;
   undefined1 auStackY_1d8 [32];
   uint local_1a8 [2];
   longlong local_1a0 [4];
@@ -41,21 +41,21 @@ bdDemonataPushMessage::initFromBufferWithProtobuf
   
   local_1a0[3] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_180 = param_1.m_ptr;
+  local_180 = buffer.m_ptr;
   memset(this,0,0x80);
   memset(this->m_schema,0,0x800);
   memset(this->m_mimeType,0,0x80);
   this->m_transactionID = 0;
   this->m_hasBody = false;
   this->m_body = (uchar *)0x0;
-  puVar2 = &this->m_contentLength;
-  *puVar2 = 0;
+  readSize = &this->m_contentLength;
+  *readSize = 0;
   local_1a8[0] = 0;
   local_1a0[2] = 0;
   local_1a0[1] = 0;
   memset(local_c8,0,0x80);
-  bVar4 = bdByteBuffer::readStructStart((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1a8);
-  local_1a0[0] = (param_1.m_ptr)->_padding_;
+  bVar3 = bdByteBuffer::readStructStart((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_1a8);
+  local_1a0[0] = (buffer.m_ptr)->_padding_;
   if (local_1a0[0] != 0) {
     LOCK();
     *(int *)(local_1a0[0] + 8) = *(int *)(local_1a0[0] + 8) + 1;
@@ -63,69 +63,70 @@ bdDemonataPushMessage::initFromBufferWithProtobuf
   }
   bdStructBufferDeserializer::bdStructBufferDeserializer
             (&local_178,(bdByteBuffer *)local_1a0,local_1a8[0],0);
-  if (bVar4) {
-    bVar4 = bdStructBufferDeserializer::readString(&local_178,1,this->m_sender,0x80);
-    if (!bVar4) goto LAB_1436acd1a;
-    bVar4 = bdStructBufferDeserializer::readString(&local_178,2,this->m_schema,0x800);
-    if (!bVar4) goto LAB_1436acd1a;
-    bVar4 = bdStructBufferDeserializer::readString(&local_178,3,this->m_mimeType,0x80);
-    if (!bVar4) goto LAB_1436acd1a;
-    bVar4 = bdStructBufferDeserializer::readObjectBegin(&local_178,4);
-    if (!bVar4) goto LAB_1436acd1a;
-    bVar4 = bdStructBufferDeserializer::readUInt64(&local_178,1,(ulong64 *)(local_1a0 + 1));
-    if (!bVar4) goto LAB_1436acd1a;
-    bVar4 = bdStructBufferDeserializer::readUInt64(&local_178,2,(ulong64 *)(local_1a0 + 2));
-    if (!bVar4) goto LAB_1436acd1a;
-    bVar4 = true;
+  if (bVar3) {
+    bVar3 = bdStructBufferDeserializer::readString(&local_178,1,this->m_sender,0x80);
+    if (!bVar3) goto LAB_1436acd1a;
+    bVar3 = bdStructBufferDeserializer::readString(&local_178,2,this->m_schema,0x800);
+    if (!bVar3) goto LAB_1436acd1a;
+    bVar3 = bdStructBufferDeserializer::readString(&local_178,3,this->m_mimeType,0x80);
+    if (!bVar3) goto LAB_1436acd1a;
+    bVar3 = bdStructBufferDeserializer::readObjectBegin(&local_178,4);
+    if (!bVar3) goto LAB_1436acd1a;
+    bVar3 = bdStructBufferDeserializer::readUInt64(&local_178,1,(ulong64 *)(local_1a0 + 1));
+    if (!bVar3) goto LAB_1436acd1a;
+    bVar3 = bdStructBufferDeserializer::readUInt64(&local_178,2,(ulong64 *)(local_1a0 + 2));
+    if (!bVar3) goto LAB_1436acd1a;
+    bVar3 = true;
   }
   else {
 LAB_1436acd1a:
-    bVar4 = false;
+    bVar3 = false;
   }
-  iVar5 = bdSnprintf(local_c8,0x80,"%llx%llx");
-  if (iVar5 - 1U < 0x14) {
-    uVar6 = _strtoui64(local_c8,(char **)0x0,10);
-    this->m_transactionID = uVar6;
+  iVar4 = bdSnprintf(local_c8,0x80,"%llx%llx");
+  if (iVar4 - 1U < 0x14) {
+    uVar5 = _strtoui64(local_c8,(char **)0x0,10);
+    this->m_transactionID = uVar5;
   }
-  if (bVar4) {
-    bVar4 = bdStructBufferDeserializer::readObjectEnd(&local_178);
-    if (bVar4) {
-      bVar4 = bdStructBufferDeserializer::readBlobPointer(&local_178,5,&this->m_body,0x1000,puVar2);
-      if (bVar4) {
-        bVar4 = bdByteBuffer::readStructEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
-        if (bVar4) {
-          bVar4 = true;
+  if (bVar3) {
+    bVar3 = bdStructBufferDeserializer::readObjectEnd(&local_178);
+    if (bVar3) {
+      bVar3 = bdStructBufferDeserializer::readBlobPointer
+                        (&local_178,5,&this->m_body,0x1000,readSize);
+      if (bVar3) {
+        bVar3 = bdByteBuffer::readStructEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
+        if (bVar3) {
+          bVar3 = true;
           goto LAB_1436acda7;
         }
       }
     }
   }
-  bVar4 = false;
+  bVar3 = false;
 LAB_1436acda7:
-  this->m_hasBody = *puVar2 != 0;
+  this->m_hasBody = *readSize != 0;
   bdStructBufferDeserializer::~bdStructBufferDeserializer(&local_178);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
-    iVar5 = *piVar1;
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
+    iVar4 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar5 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar3 != (undefined8 *)0x0) {
-        (**(code **)*puVar3)(puVar3,1);
+    if (iVar4 == 1) {
+      puVar2 = (undefined8 *)(buffer.m_ptr)->_padding_;
+      if (puVar2 != (undefined8 *)0x0) {
+        (**(code **)*puVar2)(puVar2,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar4;
+  return bVar3;
 }
 
 
 // 1436AC9E0  initFromBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bddemonatapushmessagecommon/bddemonatapushmessage.cpp:91)
 
 bool __thiscall
-bdDemonataPushMessage::initFromBuffer(bdDemonataPushMessage *this,bdReference<bdByteBuffer> param_1)
+bdDemonataPushMessage::initFromBuffer(bdDemonataPushMessage *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -140,16 +141,16 @@ bdDemonataPushMessage::initFromBuffer(bdDemonataPushMessage *this,bdReference<bd
   this->m_hasBody = false;
   this->m_body = (uchar *)0x0;
   this->m_contentLength = 0;
-  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_sender,0x80);
+  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_sender,0x80);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_schema,0x800);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_schema,0x800)
+    ;
     if (bVar4) {
       bVar4 = bdByteBuffer::readString
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_mimeType,0x80);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_mimeType,0x80);
       if (bVar4) {
         bVar4 = bdByteBuffer::readBlobPointer
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_body,
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_body,
                            &this->m_contentLength);
         if (bVar4) {
           bVar4 = true;
@@ -161,18 +162,18 @@ bdDemonataPushMessage::initFromBuffer(bdDemonataPushMessage *this,bdReference<bd
   bVar4 = false;
 LAB_1436acac6:
   this->m_hasBody = this->m_contentLength != 0;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -259,7 +260,7 @@ void * __thiscall bdDemonataPushMessage::getBodyRaw(bdDemonataPushMessage *this)
 // 1436AC360  getBodyAsJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bddemonatapushmessagecommon/bddemonatapushmessage.cpp:152)
 
 bool __thiscall
-bdDemonataPushMessage::getBodyAsJSON(bdDemonataPushMessage *this,bdJSONDeserializer *param_1)
+bdDemonataPushMessage::getBodyAsJSON(bdDemonataPushMessage *this,bdJSONDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -288,14 +289,14 @@ LAB_1436ac437:
   bVar2 = bdJSONDeserializer::parse(&local_30,(char *)this->m_body);
   if (bVar1) {
     if (bVar2) {
-      param_1->m_type = local_30.m_type;
-      *(undefined4 *)&param_1->field_0x4 = local_30._4_4_;
-      param_1->m_ptr = local_30.m_ptr;
-      param_1->m_end = local_30.m_end;
-      param_1->m_isFloatingPoint = local_30.m_isFloatingPoint;
-      param_1->m_parsed = local_30.m_parsed;
-      *(undefined2 *)&param_1->field_0x1a = local_30._26_2_;
-      param_1->m_count = local_30.m_count;
+      deserializer->m_type = local_30.m_type;
+      *(undefined4 *)&deserializer->field_0x4 = local_30._4_4_;
+      deserializer->m_ptr = local_30.m_ptr;
+      deserializer->m_end = local_30.m_end;
+      deserializer->m_isFloatingPoint = local_30.m_isFloatingPoint;
+      deserializer->m_parsed = local_30.m_parsed;
+      *(undefined2 *)&deserializer->field_0x1a = local_30._26_2_;
+      deserializer->m_count = local_30.m_count;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdDemonataPushMessage",
@@ -317,7 +318,7 @@ LAB_1436ac437:
 
 bool __thiscall
 bdDemonataPushMessage::getBodyAsStructBuffer
-          (bdDemonataPushMessage *this,bdStructBufferDeserializer *param_1)
+          (bdDemonataPushMessage *this,bdStructBufferDeserializer *deserializer)
 
 {
   int *piVar1;
@@ -398,28 +399,28 @@ bdDemonataPushMessage::getBodyAsStructBuffer
       pbVar10 = bdStructBufferDeserializer::bdStructBufferDeserializer
                           (&local_d8,(bdByteBuffer *)&local_f8,
                            ((int)plVar9[2] - (int)plVar9[4]) + (int)plVar9[3],0);
-      param_1->m_nextTag = pbVar10->m_nextTag;
-      param_1->m_nextType = pbVar10->m_nextType;
-      param_1->m_nestedDepth = pbVar10->m_nestedDepth;
-      param_1->m_lastReadResult = pbVar10->m_lastReadResult;
-      param_1->m_nestedObjectCount = pbVar10->m_nestedObjectCount;
-      param_1->m_nestedObjectInfo[0] = pbVar10->m_nestedObjectInfo[0];
-      param_1->m_nestedObjectInfo[1] = pbVar10->m_nestedObjectInfo[1];
-      param_1->m_nestedObjectInfo[2] = pbVar10->m_nestedObjectInfo[2];
-      param_1->m_nestedObjectInfo[3] = pbVar10->m_nestedObjectInfo[3];
-      param_1->m_nestedObjectInfo[4] = pbVar10->m_nestedObjectInfo[4];
-      param_1->m_nestedObjectInfo[5] = pbVar10->m_nestedObjectInfo[5];
-      param_1->m_nestedObjectInfo[6] = pbVar10->m_nestedObjectInfo[6];
-      param_1->m_nestedObjectInfo[7] = pbVar10->m_nestedObjectInfo[7];
-      param_1->m_nestedObjectInfo[8] = pbVar10->m_nestedObjectInfo[8];
-      param_1->m_nestedObjectInfo[9] = pbVar10->m_nestedObjectInfo[9];
-      param_1->m_nestedObjectInfo[10] = pbVar10->m_nestedObjectInfo[10];
-      param_1->m_nestedObjectInfo[0xb] = pbVar10->m_nestedObjectInfo[0xb];
-      param_1->m_nestedObjectInfo[0xc] = pbVar10->m_nestedObjectInfo[0xc];
-      param_1->m_nestedObjectInfo[0xd] = pbVar10->m_nestedObjectInfo[0xd];
-      param_1->m_nestedObjectInfo[0xe] = pbVar10->m_nestedObjectInfo[0xe];
-      param_1->m_nestedObjectInfo[0xf] = pbVar10->m_nestedObjectInfo[0xf];
-      pbVar3 = &param_1->m_stream;
+      deserializer->m_nextTag = pbVar10->m_nextTag;
+      deserializer->m_nextType = pbVar10->m_nextType;
+      deserializer->m_nestedDepth = pbVar10->m_nestedDepth;
+      deserializer->m_lastReadResult = pbVar10->m_lastReadResult;
+      deserializer->m_nestedObjectCount = pbVar10->m_nestedObjectCount;
+      deserializer->m_nestedObjectInfo[0] = pbVar10->m_nestedObjectInfo[0];
+      deserializer->m_nestedObjectInfo[1] = pbVar10->m_nestedObjectInfo[1];
+      deserializer->m_nestedObjectInfo[2] = pbVar10->m_nestedObjectInfo[2];
+      deserializer->m_nestedObjectInfo[3] = pbVar10->m_nestedObjectInfo[3];
+      deserializer->m_nestedObjectInfo[4] = pbVar10->m_nestedObjectInfo[4];
+      deserializer->m_nestedObjectInfo[5] = pbVar10->m_nestedObjectInfo[5];
+      deserializer->m_nestedObjectInfo[6] = pbVar10->m_nestedObjectInfo[6];
+      deserializer->m_nestedObjectInfo[7] = pbVar10->m_nestedObjectInfo[7];
+      deserializer->m_nestedObjectInfo[8] = pbVar10->m_nestedObjectInfo[8];
+      deserializer->m_nestedObjectInfo[9] = pbVar10->m_nestedObjectInfo[9];
+      deserializer->m_nestedObjectInfo[10] = pbVar10->m_nestedObjectInfo[10];
+      deserializer->m_nestedObjectInfo[0xb] = pbVar10->m_nestedObjectInfo[0xb];
+      deserializer->m_nestedObjectInfo[0xc] = pbVar10->m_nestedObjectInfo[0xc];
+      deserializer->m_nestedObjectInfo[0xd] = pbVar10->m_nestedObjectInfo[0xd];
+      deserializer->m_nestedObjectInfo[0xe] = pbVar10->m_nestedObjectInfo[0xe];
+      deserializer->m_nestedObjectInfo[0xf] = pbVar10->m_nestedObjectInfo[0xf];
+      pbVar3 = &deserializer->m_stream;
       if (&pbVar10->m_stream != pbVar3) {
         if (*(longlong *)pbVar3 != 0) {
           LOCK();
@@ -439,7 +440,8 @@ bdDemonataPushMessage::getBodyAsStructBuffer
           UNLOCK();
         }
       }
-      *(undefined4 *)&(param_1->m_stream).field_0x8 = *(undefined4 *)&(pbVar10->m_stream).field_0x8;
+      *(undefined4 *)&(deserializer->m_stream).field_0x8 =
+           *(undefined4 *)&(pbVar10->m_stream).field_0x8;
       bdStructBufferDeserializer::~bdStructBufferDeserializer(&local_d8);
       plVar9[5] = plVar9[3];
       plVar9[4] = plVar9[3];

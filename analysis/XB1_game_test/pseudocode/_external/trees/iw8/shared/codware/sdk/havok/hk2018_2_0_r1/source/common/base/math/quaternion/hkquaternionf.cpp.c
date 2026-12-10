@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *axis,hkSimdFloat32 *angle)
 
 {
   __m128 _Var1;
@@ -18,15 +18,15 @@ hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *param_1,hkSimdFloat3
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  local_48.m128_f32[0] = g_vectorfConstants[0x15].m128_f32[0] * (param_2->m_real).m128_f32[0];
-  local_48.m128_f32[1] = g_vectorfConstants[0x15].m128_f32[1] * (param_2->m_real).m128_f32[1];
-  local_48.m128_f32[2] = g_vectorfConstants[0x15].m128_f32[2] * (param_2->m_real).m128_f32[2];
-  local_48.m128_f32[3] = g_vectorfConstants[0x15].m128_f32[3] * (param_2->m_real).m128_f32[3];
+  local_48.m128_f32[0] = g_vectorfConstants[0x15].m128_f32[0] * (angle->m_real).m128_f32[0];
+  local_48.m128_f32[1] = g_vectorfConstants[0x15].m128_f32[1] * (angle->m_real).m128_f32[1];
+  local_48.m128_f32[2] = g_vectorfConstants[0x15].m128_f32[2] * (angle->m_real).m128_f32[2];
+  local_48.m128_f32[3] = g_vectorfConstants[0x15].m128_f32[3] * (angle->m_real).m128_f32[3];
   hkMath::quadSinCos(&local_48,&local_38,&local_28);
-  auVar2._0_4_ = local_38.m128_f32[0] * (param_1->m_quad).m128_f32[0];
-  auVar2._4_4_ = local_38.m128_f32[1] * (param_1->m_quad).m128_f32[1];
-  auVar2._8_4_ = local_38.m128_f32[2] * (param_1->m_quad).m128_f32[2];
-  auVar2._12_4_ = local_38.m128_f32[3] * (param_1->m_quad).m128_f32[3];
+  auVar2._0_4_ = local_38.m128_f32[0] * (axis->m_quad).m128_f32[0];
+  auVar2._4_4_ = local_38.m128_f32[1] * (axis->m_quad).m128_f32[1];
+  auVar2._8_4_ = local_38.m128_f32[2] * (axis->m_quad).m128_f32[2];
+  auVar2._12_4_ = local_38.m128_f32[3] * (axis->m_quad).m128_f32[3];
   _Var1.m128_f32 = (float  [4])vblendps_avx(auVar2,local_28.m128_f32,8);
   (this->m_vec).m_quad = _Var1;
   return;
@@ -35,17 +35,17 @@ hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *param_1,hkSimdFloat3
 
 // 142AF4910  setAxisAngle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaternionf.cpp:25)
 
-void __thiscall hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *param_1,float param_2)
+void __thiscall hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *axis,float angle)
 
 {
   undefined1 auVar1 [16];
   __m128 local_18;
   
   auVar1._4_8_ = SUB128(ZEXT812(0),4);
-  auVar1._0_4_ = param_2;
+  auVar1._0_4_ = angle;
   auVar1._12_4_ = 0;
   local_18 = (__m128)vshufps_avx(auVar1,auVar1,0);
-  setAxisAngle(this,param_1,(hkSimdFloat32 *)&local_18);
+  setAxisAngle(this,axis,(hkSimdFloat32 *)&local_18);
   return;
 }
 
@@ -54,8 +54,7 @@ void __thiscall hkQuaternionf::setAxisAngle(hkQuaternionf *this,hkVector4f *para
 // global hkSse_pi 144575bd0 HighGlobal uint[4] (16)
 
 void __thiscall
-hkQuaternionf::setAxisAngle_Approximate
-          (hkQuaternionf *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+hkQuaternionf::setAxisAngle_Approximate(hkQuaternionf *this,hkVector4f *axis,hkSimdFloat32 *angle)
 
 {
   __m128 _Var1;
@@ -70,10 +69,10 @@ hkQuaternionf::setAxisAngle_Approximate
   float fVar10;
   undefined1 auVar11 [16];
   
-  auVar6._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * (param_2->m_real).m128_f32[0] + 0.0;
-  auVar6._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * (param_2->m_real).m128_f32[1] + 1.5707964;
-  auVar6._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * (param_2->m_real).m128_f32[2] + 0.0;
-  auVar6._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * (param_2->m_real).m128_f32[3] + 1.5707964;
+  auVar6._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * (angle->m_real).m128_f32[0] + 0.0;
+  auVar6._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * (angle->m_real).m128_f32[1] + 1.5707964;
+  auVar6._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * (angle->m_real).m128_f32[2] + 0.0;
+  auVar6._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * (angle->m_real).m128_f32[3] + 1.5707964;
   auVar4 = vcmpps_avx(auVar6,(undefined1  [16])hkMath::hkSse_pi,5);
   auVar3._0_8_ = auVar4._0_8_ & 0x40c90fdb40c90fdb;
   auVar3._8_4_ = auVar4._8_4_ & 0x40c90fdb;
@@ -98,10 +97,10 @@ hkQuaternionf::setAxisAngle_Approximate
   auVar2._12_4_ = auVar4._12_4_ * 0.225 + auVar11._12_4_;
   auVar4 = vshufps_avx(auVar2,auVar2,0x55);
   auVar2 = vshufps_avx(auVar2,auVar2,0);
-  auVar5._0_4_ = auVar2._0_4_ * (param_1->m_quad).m128_f32[0];
-  auVar5._4_4_ = auVar2._4_4_ * (param_1->m_quad).m128_f32[1];
-  auVar5._8_4_ = auVar2._8_4_ * (param_1->m_quad).m128_f32[2];
-  auVar5._12_4_ = auVar2._12_4_ * (param_1->m_quad).m128_f32[3];
+  auVar5._0_4_ = auVar2._0_4_ * (axis->m_quad).m128_f32[0];
+  auVar5._4_4_ = auVar2._4_4_ * (axis->m_quad).m128_f32[1];
+  auVar5._8_4_ = auVar2._8_4_ * (axis->m_quad).m128_f32[2];
+  auVar5._12_4_ = auVar2._12_4_ * (axis->m_quad).m128_f32[3];
   _Var1 = (__m128)vblendps_avx(auVar5,auVar4,8);
   (this->m_vec).m_quad = _Var1;
   return;
@@ -115,7 +114,7 @@ hkQuaternionf::setAxisAngle_Approximate
 
 void __thiscall
 hkQuaternionf::setFromEulerAngles
-          (hkQuaternionf *this,hkSimdFloat32 *param_1,hkSimdFloat32 *param_2,hkSimdFloat32 *param_3)
+          (hkQuaternionf *this,hkSimdFloat32 *roll,hkSimdFloat32 *pitch,hkSimdFloat32 *yaw)
 
 {
   undefined1 auVar1 [16];
@@ -134,8 +133,8 @@ hkQuaternionf::setFromEulerAngles
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
-  auVar1 = vunpcklps_avx((undefined1  [16])param_1->m_real,(undefined1  [16])param_1->m_real);
-  auVar2 = vunpcklps_avx((undefined1  [16])param_2->m_real,(undefined1  [16])param_2->m_real);
+  auVar1 = vunpcklps_avx((undefined1  [16])roll->m_real,(undefined1  [16])roll->m_real);
+  auVar2 = vunpcklps_avx((undefined1  [16])pitch->m_real,(undefined1  [16])pitch->m_real);
   auVar1 = vmovlhps_avx(auVar2,auVar1);
   local_68.m128_f32[0] = auVar1._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
   local_68.m128_f32[1] = auVar1._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
@@ -153,10 +152,10 @@ hkQuaternionf::setFromEulerAngles
   fVar5 = auVar2._4_4_ * auVar1._4_4_;
   fVar6 = auVar2._8_4_ * auVar1._8_4_;
   fVar7 = auVar2._12_4_ * auVar1._12_4_;
-  local_78.m128_f32[0] = g_vectorfConstants[0x15].m128_f32[0] * (param_3->m_real).m128_f32[0];
-  local_78.m128_f32[1] = g_vectorfConstants[0x15].m128_f32[1] * (param_3->m_real).m128_f32[1];
-  local_78.m128_f32[2] = g_vectorfConstants[0x15].m128_f32[2] * (param_3->m_real).m128_f32[2];
-  local_78.m128_f32[3] = g_vectorfConstants[0x15].m128_f32[3] * (param_3->m_real).m128_f32[3];
+  local_78.m128_f32[0] = g_vectorfConstants[0x15].m128_f32[0] * (yaw->m_real).m128_f32[0];
+  local_78.m128_f32[1] = g_vectorfConstants[0x15].m128_f32[1] * (yaw->m_real).m128_f32[1];
+  local_78.m128_f32[2] = g_vectorfConstants[0x15].m128_f32[2] * (yaw->m_real).m128_f32[2];
+  local_78.m128_f32[3] = g_vectorfConstants[0x15].m128_f32[3] * (yaw->m_real).m128_f32[3];
   hkMath::quadSinCos(&local_78,&local_38,&local_48);
   auVar2._0_4_ = fVar4 * local_48.m128_f32[0];
   auVar2._4_4_ = fVar5 * local_48.m128_f32[1];
@@ -182,7 +181,7 @@ hkQuaternionf::setFromEulerAngles
 // 142AF4EE0  setFromEulerAngles  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaternionf.cpp:85)
 
 void __thiscall
-hkQuaternionf::setFromEulerAngles(hkQuaternionf *this,float param_1,float param_2,float param_3)
+hkQuaternionf::setFromEulerAngles(hkQuaternionf *this,float roll,float pitch,float yaw)
 
 {
   undefined8 uVar1;
@@ -195,15 +194,15 @@ hkQuaternionf::setFromEulerAngles(hkQuaternionf *this,float param_1,float param_
   
   uVar1 = SUB128(ZEXT812(0),4);
   auVar4._4_8_ = uVar1;
-  auVar4._0_4_ = param_3;
+  auVar4._0_4_ = yaw;
   auVar4._12_4_ = 0;
   local_38 = (__m128)vshufps_avx(auVar4,auVar4,0);
   auVar3._4_8_ = uVar1;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = pitch;
   auVar3._12_4_ = 0;
   local_28 = (__m128)vshufps_avx(auVar3,auVar3,0);
   auVar2._4_8_ = uVar1;
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = roll;
   auVar2._12_4_ = 0;
   local_18 = (__m128)vshufps_avx(auVar2,auVar2,0);
   setFromEulerAngles(this,(hkSimdFloat32 *)&local_18,(hkSimdFloat32 *)&local_28,
@@ -249,7 +248,7 @@ hkQuaternionf::getAngleSr(hkQuaternionf *this,hkSimdFloat32 *__return_storage_pt
 // global g_mantissaMaskf 144575a30 HighGlobal uint[4] (16)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-uint __thiscall hkQuaternionf::isOk(hkQuaternionf *this,float param_1)
+uint __thiscall hkQuaternionf::isOk(hkQuaternionf *this,float epsilon)
 
 {
   __m128 _Var1;
@@ -259,7 +258,7 @@ uint __thiscall hkQuaternionf::isOk(hkQuaternionf *this,float param_1)
   
   _Var1 = (this->m_vec).m_quad;
   auVar4._4_8_ = SUB128(ZEXT812(0),4);
-  auVar4._0_4_ = param_1;
+  auVar4._0_4_ = epsilon;
   auVar4._12_4_ = 0;
   auVar2 = vpand_avx((undefined1  [16])_Var1,(undefined1  [16])g_mantissaMaskf);
   auVar2 = vpcmpeqd_avx(auVar2,(undefined1  [16])g_mantissaMaskf);
@@ -279,7 +278,7 @@ uint __thiscall hkQuaternionf::isOk(hkQuaternionf *this,float param_1)
 // 142AF4CC0  setFlippedRotation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaternionf.cpp:110)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall hkQuaternionf::setFlippedRotation(hkQuaternionf *this,hkVector4f *param_1)
+void __thiscall hkQuaternionf::setFlippedRotation(hkQuaternionf *this,hkVector4f *from)
 
 {
   __m128 _Var1;
@@ -295,7 +294,7 @@ void __thiscall hkQuaternionf::setFlippedRotation(hkQuaternionf *this,hkVector4f
   float fVar11;
   undefined1 auVar12 [16];
   
-  _Var1 = param_1->m_quad;
+  _Var1 = from->m_quad;
   auVar3 = vpslldq_avx((undefined1  [16])_Var1,4);
   auVar8 = vpsrldq_avx(auVar3,4);
   auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x3f);
@@ -350,8 +349,7 @@ void __thiscall hkQuaternionf::setFlippedRotation(hkQuaternionf *this,hkVector4f
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkQuaternionf::setSlerp
-          (hkQuaternionf *this,hkQuaternionf *param_1,hkQuaternionf *param_2,hkSimdFloat32 *param_3)
+hkQuaternionf::setSlerp(hkQuaternionf *this,hkQuaternionf *q0,hkQuaternionf *q1,hkSimdFloat32 *t)
 
 {
   __m128 *p_Var1;
@@ -381,8 +379,8 @@ hkQuaternionf::setSlerp
   
   local_38 = in_ZMM8._0_16_;
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  auVar4 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.m128_f32;
-  auVar9 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(q1->m_vec).m_quad.m128_f32;
+  auVar9 = *(undefined1 (*) [16])(q0->m_vec).m_quad.m128_f32;
   auVar12 = ZEXT1664((undefined1  [16])g_vectorfConstants[6]);
   auVar6 = vdpps_avx(auVar9,auVar4,0xff);
   auVar16._0_12_ = ZEXT812(0);
@@ -398,12 +396,12 @@ hkQuaternionf::setSlerp
   local_68.m128_u32[2] = auVar6._8_4_ ^ auVar18._8_4_;
   local_68.m128_u32[3] = auVar6._12_4_ ^ auVar18._12_4_;
   if (0.999 <= local_68.m128_f32[0]) {
-    auVar6 = *(undefined1 (*) [16])(param_3->m_real).m128_f32;
+    auVar6 = *(undefined1 (*) [16])(t->m_real).m128_f32;
     auVar2 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],auVar6);
   }
   else {
-    p_Var1 = (__m128 *)param_1;
-    hkMath::quadAsin(&local_68,(__m128 *)param_1);
+    p_Var1 = (__m128 *)q0;
+    hkMath::quadAsin(&local_68,(__m128 *)q0);
     auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_piOver2,auVar3._0_16_);
     auVar4._0_4_ = local_68.m128_f32[0] * local_68.m128_f32[0];
     auVar4._4_4_ = local_68.m128_f32[1] * local_68.m128_f32[1];
@@ -420,10 +418,10 @@ hkQuaternionf::setSlerp
     auVar7._8_4_ = auVar6._8_4_ * fVar14 * fVar14;
     auVar7._12_4_ = auVar6._12_4_ * fVar15 * fVar15;
     auVar4 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
-    auVar5._0_4_ = auVar9._0_4_ * (param_3->m_real).m128_f32[0];
-    auVar5._4_4_ = auVar9._4_4_ * (param_3->m_real).m128_f32[1];
-    auVar5._8_4_ = auVar9._8_4_ * (param_3->m_real).m128_f32[2];
-    auVar5._12_4_ = auVar9._12_4_ * (param_3->m_real).m128_f32[3];
+    auVar5._0_4_ = auVar9._0_4_ * (t->m_real).m128_f32[0];
+    auVar5._4_4_ = auVar9._4_4_ * (t->m_real).m128_f32[1];
+    auVar5._8_4_ = auVar9._8_4_ * (t->m_real).m128_f32[2];
+    auVar5._12_4_ = auVar9._12_4_ * (t->m_real).m128_f32[3];
     fVar10 = auVar4._0_4_ * fVar10 * (float)0x3f000000;
     fVar13 = auVar4._4_4_ * fVar13 * (float)0x3f000000;
     fVar14 = auVar4._8_4_ * fVar14 * (float)0x3f000000;
@@ -435,8 +433,8 @@ hkQuaternionf::setSlerp
     auVar3 = ZEXT1664((undefined1  [16])local_58);
     hkMath::quadSin(&local_58,p_Var1);
     auVar16 = auVar17._0_16_;
-    auVar4 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.m128_f32;
-    auVar9 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.m128_f32;
+    auVar4 = *(undefined1 (*) [16])(q1->m_vec).m_quad.m128_f32;
+    auVar9 = *(undefined1 (*) [16])(q0->m_vec).m_quad.m128_f32;
     auVar2 = auVar3._0_16_;
     auVar6 = vshufps_avx(auVar2,auVar2,0);
     auVar5 = vshufps_avx(auVar2,auVar2,0x55);
@@ -487,7 +485,7 @@ hkQuaternionf::setSlerp
 // global g_vectorfConstants 1486ed0e0 HighGlobal __m128 (16)
 
 void __thiscall
-hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *param_1,hkVector4f *param_2)
+hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *qVerts,hkVector4f *vLambda)
 
 {
   __m128 _Var1;
@@ -509,7 +507,7 @@ hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *param_1,hkVecto
   __m128 local_48;
   __m128 local_38 [3];
   
-  _Var1 = param_2->m_quad;
+  _Var1 = vLambda->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xd2);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
   auVar11._0_4_ = auVar7._0_4_ + auVar3._0_4_;
@@ -542,7 +540,7 @@ hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *param_1,hkVecto
   auVar8._0_8_ = local_58.m128_u64[0] & 0x7fffffff7fffffff;
   auVar8._8_4_ = ABS(local_58.m128_f32[2]);
   auVar8._12_4_ = ABS(local_58.m128_f32[3]);
-  auVar7 = *(undefined1 (*) [16])param_1[(char)bVar2].m_vec.m_quad.m128_f32;
+  auVar7 = *(undefined1 (*) [16])qVerts[(char)bVar2].m_vec.m_quad.m128_f32;
   auVar13 = ZEXT1664(auVar7);
   auVar6 = vcmpps_avx((undefined1  [16])g_vectorfConstants[0x26],auVar8,1);
   auVar9._0_4_ = auVar11._0_4_ * auVar10._0_4_ * auVar3._0_4_;
@@ -550,7 +548,7 @@ hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *param_1,hkVecto
   auVar9._8_4_ = auVar11._8_4_ * auVar10._8_4_ * auVar3._8_4_;
   auVar9._12_4_ = auVar11._12_4_ * auVar10._12_4_ * auVar3._12_4_;
   local_38[0] = (__m128)vblendvps_avx(ZEXT816(0) << 0x20,auVar9,auVar6);
-  local_78 = *(__m128 *)(param_1 + uVar5);
+  local_78 = *(__m128 *)(qVerts + uVar5);
   auVar6 = vdpps_avx((undefined1  [16])local_78,auVar7,0xff);
   auVar6 = vpsrld_avx(auVar6,0x1f);
   auVar6 = vpslld_avx(auVar6,0x1f);
@@ -558,7 +556,7 @@ hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *param_1,hkVecto
   local_68.m128_u32[1] = auVar7._4_4_ ^ auVar6._4_4_;
   local_68.m128_u32[2] = auVar7._8_4_ ^ auVar6._8_4_;
   local_68.m128_u32[3] = auVar7._12_4_ ^ auVar6._12_4_;
-  local_48 = *(__m128 *)(param_1 + (1 << (sbyte)uVar5 & 3));
+  local_48 = *(__m128 *)(qVerts + (1 << (sbyte)uVar5 & 3));
   auVar12 = ZEXT1664((undefined1  [16])local_48);
   setSlerp((hkQuaternionf *)&local_68,(hkQuaternionf *)&local_68,(hkQuaternionf *)&local_78,
            (hkSimdFloat32 *)&local_58);
@@ -595,7 +593,7 @@ hkQuaternionf::setBarycentric(hkQuaternionf *this,hkQuaternionf *param_1,hkVecto
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkQuaternionf::removeAxisComponent(hkQuaternionf *this,hkVector4f *param_1)
+void __thiscall hkQuaternionf::removeAxisComponent(hkQuaternionf *this,hkVector4f *axis)
 
 {
   undefined1 auVar1 [16];
@@ -628,7 +626,7 @@ void __thiscall hkQuaternionf::removeAxisComponent(hkQuaternionf *this,hkVector4
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
   auVar4 = *(undefined1 (*) [16])(this->m_vec).m_quad.m128_f32;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axis->m_quad).m128_f32;
   auVar21 = vshufps_avx(auVar4,auVar4,0xff);
   auVar18 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar9._0_4_ = auVar18._0_4_ * auVar1._0_4_;
@@ -677,8 +675,8 @@ void __thiscall hkQuaternionf::removeAxisComponent(hkQuaternionf *this,hkVector4
                                          CONCAT44(g_vectorfConstants[6].m128_f32[1] +
                                                   local_58.m128_f32[1],fVar3))));
     if (0.001 <= fVar3) {
-      hkMath::quadAsin(&local_58,&param_1->m_quad);
-      auVar4 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+      hkMath::quadAsin(&local_58,&axis->m_quad);
+      auVar4 = *(undefined1 (*) [16])(axis->m_quad).m128_f32;
       local_78.m128_u32 = (uint  [4])vsubps_avx(hkMath::hkSse_piOver2,auVar5._0_16_);
       auVar1 = vshufps_avx(auVar4,auVar4,0xc9);
       auVar17._0_4_ = auVar1._0_4_ * auVar20._0_4_;
@@ -776,7 +774,7 @@ void __thiscall hkQuaternionf::removeAxisComponent(hkQuaternionf *this,hkVector4
 
 void __thiscall
 hkQuaternionf::decomposeRestAxis
-          (hkQuaternionf *this,hkVector4f *param_1,hkQuaternionf *param_2,hkSimdFloat32 *param_3)
+          (hkQuaternionf *this,hkVector4f *axis,hkQuaternionf *restOut,hkSimdFloat32 *angleOut)
 
 {
   float fVar1;
@@ -796,17 +794,17 @@ hkQuaternionf::decomposeRestAxis
   __m128 local_48 [4];
   
   uVar6 = (this->m_vec).m_quad.m128_u64[1];
-  (param_2->m_vec).m_quad.m128_u64[0] = (this->m_vec).m_quad.m128_u64[0];
-  (param_2->m_vec).m_quad.m128_u64[1] = uVar6;
-  removeAxisComponent(param_2,param_1);
-  auVar7 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.m128_f32;
+  (restOut->m_vec).m_quad.m128_u64[0] = (this->m_vec).m_quad.m128_u64[0];
+  (restOut->m_vec).m_quad.m128_u64[1] = uVar6;
+  removeAxisComponent(restOut,axis);
+  auVar7 = *(undefined1 (*) [16])(restOut->m_vec).m_quad.m128_f32;
   auVar3 = *(undefined1 (*) [16])(this->m_vec).m_quad.m128_f32;
   auVar9 = vshufps_avx(auVar3,auVar3,0xc9);
   auVar12._0_4_ = auVar9._0_4_ * auVar7._0_4_;
   auVar12._4_4_ = auVar9._4_4_ * auVar7._4_4_;
   auVar12._8_4_ = auVar9._8_4_ * auVar7._8_4_;
   auVar12._12_4_ = auVar9._12_4_ * auVar7._12_4_;
-  fVar1 = (param_2->m_vec).m_quad.m128_f32[3];
+  fVar1 = (restOut->m_vec).m_quad.m128_f32[3];
   auVar9 = vshufps_avx(auVar7,auVar7,0xc9);
   auVar8._0_4_ = auVar9._0_4_ * auVar3._0_4_;
   auVar8._4_4_ = auVar9._4_4_ * auVar3._4_4_;
@@ -847,17 +845,17 @@ hkQuaternionf::decomposeRestAxis
   auVar7._8_4_ = local_58.m128_i32[2];
   auVar7._12_4_ = local_58.m128_i32[3];
   auVar3 = vshufps_avx(auVar7,auVar7,0xff);
-  auVar7 = vdpps_avx(auVar7,(undefined1  [16])param_1->m_quad,0x7f);
+  auVar7 = vdpps_avx(auVar7,(undefined1  [16])axis->m_quad,0x7f);
   auVar11._0_4_ = auVar3._0_4_ * auVar7._0_4_;
   auVar11._4_4_ = auVar3._4_4_ * auVar7._4_4_;
   auVar11._8_4_ = auVar3._8_4_ * auVar7._8_4_;
   auVar11._12_4_ = auVar3._12_4_ * auVar7._12_4_;
   auVar7 = vpsrld_avx(auVar11,0x1f);
   auVar7 = vpslld_avx(auVar7,0x1f);
-  (param_3->m_real).m128_u32[0] = auVar7._0_4_ ^ local_48[0].m128_u32[0];
-  (param_3->m_real).m128_u32[1] = auVar7._4_4_ ^ local_48[0].m128_u32[1];
-  (param_3->m_real).m128_u32[2] = auVar7._8_4_ ^ local_48[0].m128_u32[2];
-  (param_3->m_real).m128_u32[3] = auVar7._12_4_ ^ local_48[0].m128_u32[3];
+  (angleOut->m_real).m128_u32[0] = auVar7._0_4_ ^ local_48[0].m128_u32[0];
+  (angleOut->m_real).m128_u32[1] = auVar7._4_4_ ^ local_48[0].m128_u32[1];
+  (angleOut->m_real).m128_u32[2] = auVar7._8_4_ ^ local_48[0].m128_u32[2];
+  (angleOut->m_real).m128_u32[3] = auVar7._12_4_ ^ local_48[0].m128_u32[3];
   return;
 }
 
@@ -867,7 +865,7 @@ hkQuaternionf::decomposeRestAxis
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkQuaternionf::set(hkQuaternionf *this,hkRotationImpl<float> *param_1)
+void __thiscall hkQuaternionf::set(hkQuaternionf *this,hkRotationImpl<float> *r)
 
 {
   undefined1 auVar1 [16];
@@ -882,42 +880,42 @@ void __thiscall hkQuaternionf::set(hkQuaternionf *this,hkRotationImpl<float> *pa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_58;
-  fVar6 = *(float *)param_1 + *(float *)&param_1->field_0x14 + *(float *)&param_1->field_0x28;
+  fVar6 = *(float *)r + *(float *)&r->field_0x14 + *(float *)&r->field_0x28;
   if (fVar6 <= 0.0) {
     local_48[0] = 1.4013e-45;
     local_48[1] = 2.8026e-45;
     local_48[2] = 0.0;
-    uVar3 = (ulonglong)(*(float *)param_1 < *(float *)&param_1->field_0x14);
-    if (*(float *)(&param_1->field_0x0 + uVar3 * 0x14) < *(float *)&param_1->field_0x28) {
+    uVar3 = (ulonglong)(*(float *)r < *(float *)&r->field_0x14);
+    if (*(float *)(&r->field_0x0 + uVar3 * 0x14) < *(float *)&r->field_0x28) {
       uVar3 = 2;
     }
     lVar4 = (longlong)(int)local_48[uVar3];
     lVar5 = (longlong)(int)local_48[lVar4];
-    fVar6 = SQRT((*(float *)(&param_1->field_0x0 + uVar3 * 0x14) -
-                 (*(float *)(&param_1->field_0x0 + lVar5 * 0x14) +
-                 *(float *)(&param_1->field_0x0 + lVar4 * 0x14))) + 1.0);
+    fVar6 = SQRT((*(float *)(&r->field_0x0 + uVar3 * 0x14) -
+                 (*(float *)(&r->field_0x0 + lVar5 * 0x14) +
+                 *(float *)(&r->field_0x0 + lVar4 * 0x14))) + 1.0);
     fVar7 = 0.5 / fVar6;
     local_48[uVar3] = fVar6 * 0.5;
-    local_48[3] = (*(float *)(&param_1->field_0x0 + (lVar5 + lVar4 * 4) * 4) -
-                  *(float *)(&param_1->field_0x0 + (lVar4 + lVar5 * 4) * 4)) * fVar7;
+    local_48[3] = (*(float *)(&r->field_0x0 + (lVar5 + lVar4 * 4) * 4) -
+                  *(float *)(&r->field_0x0 + (lVar4 + lVar5 * 4) * 4)) * fVar7;
     local_48[lVar4] =
-         (*(float *)(&param_1->field_0x0 + (lVar4 + uVar3 * 4) * 4) +
-         *(float *)(&param_1->field_0x0 + (uVar3 + lVar4 * 4) * 4)) * fVar7;
+         (*(float *)(&r->field_0x0 + (lVar4 + uVar3 * 4) * 4) +
+         *(float *)(&r->field_0x0 + (uVar3 + lVar4 * 4) * 4)) * fVar7;
     local_48[lVar5] =
-         (*(float *)(&param_1->field_0x0 + (uVar3 + lVar5 * 4) * 4) +
-         *(float *)(&param_1->field_0x0 + (lVar5 + uVar3 * 4) * 4)) * fVar7;
+         (*(float *)(&r->field_0x0 + (uVar3 + lVar5 * 4) * 4) +
+         *(float *)(&r->field_0x0 + (lVar5 + uVar3 * 4) * 4)) * fVar7;
     (this->m_vec).m_quad.m128_u64[0] = CONCAT44(local_48[1],local_48[0]);
     (this->m_vec).m_quad.m128_u64[1] = CONCAT44(local_48[3],local_48[2]);
   }
   else {
     fVar7 = SQRT(fVar6 + 1.0);
     fVar6 = 0.5 / fVar7;
-    auVar1 = vinsertps_avx(ZEXT416((uint)((*(float *)&param_1->field_0x18 -
-                                          *(float *)&param_1->field_0x24) * fVar6)),
-                           ZEXT416((uint)((*(float *)&param_1->field_0x20 -
-                                          *(float *)&param_1->field_0x8) * fVar6)),0x10);
-    auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)((*(float *)&param_1->field_0x4 -
-                                                 *(float *)&param_1->field_0x10) * fVar6)),0x20);
+    auVar1 = vinsertps_avx(ZEXT416((uint)((*(float *)&r->field_0x18 - *(float *)&r->field_0x24) *
+                                         fVar6)),
+                           ZEXT416((uint)((*(float *)&r->field_0x20 - *(float *)&r->field_0x8) *
+                                         fVar6)),0x10);
+    auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)((*(float *)&r->field_0x4 - *(float *)&r->field_0x10
+                                                 ) * fVar6)),0x20);
     _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416((uint)(fVar7 * 0.5)),0x30);
     (this->m_vec).m_quad = _Var2;
   }
@@ -931,7 +929,7 @@ void __thiscall hkQuaternionf::set(hkQuaternionf *this,hkRotationImpl<float> *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkQuaternionf::setAndNormalize(hkQuaternionf *this,hkRotationImpl<float> *param_1)
+void __thiscall hkQuaternionf::setAndNormalize(hkQuaternionf *this,hkRotationImpl<float> *r)
 
 {
   undefined1 auVar1 [16];
@@ -949,37 +947,37 @@ void __thiscall hkQuaternionf::setAndNormalize(hkQuaternionf *this,hkRotationImp
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_38;
-  fVar6 = *(float *)param_1 + *(float *)&param_1->field_0x14 + *(float *)&param_1->field_0x28;
+  fVar6 = *(float *)r + *(float *)&r->field_0x14 + *(float *)&r->field_0x28;
   if (fVar6 <= 0.0) {
     local_28[0] = 1.4013e-45;
     local_28[1] = 2.8026e-45;
     local_28[2] = 0.0;
-    uVar3 = (ulonglong)(*(float *)param_1 < *(float *)&param_1->field_0x14);
-    if (*(float *)(&param_1->field_0x0 + uVar3 * 0x14) < *(float *)&param_1->field_0x28) {
+    uVar3 = (ulonglong)(*(float *)r < *(float *)&r->field_0x14);
+    if (*(float *)(&r->field_0x0 + uVar3 * 0x14) < *(float *)&r->field_0x28) {
       uVar3 = 2;
     }
     lVar4 = (longlong)(int)local_28[uVar3];
     lVar5 = (longlong)(int)local_28[lVar4];
-    fVar6 = SQRT((*(float *)(&param_1->field_0x0 + uVar3 * 0x14) -
-                 (*(float *)(&param_1->field_0x0 + lVar5 * 0x14) +
-                 *(float *)(&param_1->field_0x0 + lVar4 * 0x14))) + 1.0);
+    fVar6 = SQRT((*(float *)(&r->field_0x0 + uVar3 * 0x14) -
+                 (*(float *)(&r->field_0x0 + lVar5 * 0x14) +
+                 *(float *)(&r->field_0x0 + lVar4 * 0x14))) + 1.0);
     fVar8 = 0.5 / fVar6;
     local_28[uVar3] = fVar6 * 0.5;
-    local_28[3] = (*(float *)(&param_1->field_0x0 + (lVar5 + lVar4 * 4) * 4) -
-                  *(float *)(&param_1->field_0x0 + (lVar4 + lVar5 * 4) * 4)) * fVar8;
+    local_28[3] = (*(float *)(&r->field_0x0 + (lVar5 + lVar4 * 4) * 4) -
+                  *(float *)(&r->field_0x0 + (lVar4 + lVar5 * 4) * 4)) * fVar8;
     local_28[lVar4] =
-         (*(float *)(&param_1->field_0x0 + (lVar4 + uVar3 * 4) * 4) +
-         *(float *)(&param_1->field_0x0 + (uVar3 + lVar4 * 4) * 4)) * fVar8;
+         (*(float *)(&r->field_0x0 + (lVar4 + uVar3 * 4) * 4) +
+         *(float *)(&r->field_0x0 + (uVar3 + lVar4 * 4) * 4)) * fVar8;
     local_28[lVar5] =
-         (*(float *)(&param_1->field_0x0 + (uVar3 + lVar5 * 4) * 4) +
-         *(float *)(&param_1->field_0x0 + (lVar5 + uVar3 * 4) * 4)) * fVar8;
+         (*(float *)(&r->field_0x0 + (uVar3 + lVar5 * 4) * 4) +
+         *(float *)(&r->field_0x0 + (lVar5 + uVar3 * 4) * 4)) * fVar8;
   }
   else {
     local_28[3] = SQRT(fVar6 + 1.0);
     local_28[2] = 0.5 / local_28[3];
-    local_28[0] = (*(float *)&param_1->field_0x18 - *(float *)&param_1->field_0x24) * local_28[2];
-    local_28[1] = (*(float *)&param_1->field_0x20 - *(float *)&param_1->field_0x8) * local_28[2];
-    local_28[2] = (*(float *)&param_1->field_0x4 - *(float *)&param_1->field_0x10) * local_28[2];
+    local_28[0] = (*(float *)&r->field_0x18 - *(float *)&r->field_0x24) * local_28[2];
+    local_28[1] = (*(float *)&r->field_0x20 - *(float *)&r->field_0x8) * local_28[2];
+    local_28[2] = (*(float *)&r->field_0x4 - *(float *)&r->field_0x10) * local_28[2];
     local_28[3] = local_28[3] * 0.5;
   }
   _Var2.m128_f32[1] = local_28[1];

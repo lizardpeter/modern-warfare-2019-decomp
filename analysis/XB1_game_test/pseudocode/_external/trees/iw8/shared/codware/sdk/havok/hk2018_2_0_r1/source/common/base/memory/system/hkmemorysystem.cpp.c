@@ -2,11 +2,13 @@
 
 // 142B1A2A0  FrameInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:14)
 
-FrameInfo * __thiscall hkMemorySystem::FrameInfo::FrameInfo(FrameInfo *this,int param_1,int param_2)
+FrameInfo * __thiscall
+hkMemorySystem::FrameInfo::FrameInfo
+          (FrameInfo *this,int physics2012SolverBufferSize,int stackAllocatorSizeHint)
 
 {
-  this->m_physics2012SolverBufferSize = param_1;
-  this->m_stackAllocatorSizeHint = param_2;
+  this->m_physics2012SolverBufferSize = physics2012SolverBufferSize;
+  this->m_stackAllocatorSizeHint = stackAllocatorSizeHint;
   return this;
 }
 
@@ -14,10 +16,10 @@ FrameInfo * __thiscall hkMemorySystem::FrameInfo::FrameInfo(FrameInfo *this,int 
 // 142B1A8B0  replaceInstance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:20)
 // global s_instance 1564accb0 HighGlobal hkMemorySystem * (8)
 
-void __cdecl hkMemorySystem::replaceInstance(hkMemorySystem *param_1)
+void __cdecl hkMemorySystem::replaceInstance(hkMemorySystem *m)
 
 {
-  s_instance = param_1;
+  s_instance = m;
   return;
 }
 
@@ -54,7 +56,7 @@ void __thiscall hkMemorySystem::~hkMemorySystem(hkMemorySystem *this)
 
 // 142B1A770  garbageCollectThread  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:70)
 
-void __thiscall hkMemorySystem::garbageCollectThread(hkMemorySystem *this,hkMemoryRouter *param_1)
+void __thiscall hkMemorySystem::garbageCollectThread(hkMemorySystem *this,hkMemoryRouter *__formal)
 
 {
   return;
@@ -93,13 +95,13 @@ void __thiscall hkMemorySystem::garbageCollect(hkMemorySystem *this)
 
 // 142B1A910  setHeapSoftLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:84)
 
-hkResult __thiscall hkMemorySystem::setHeapSoftLimit(hkMemorySystem *this,int param_1)
+hkResult __thiscall hkMemorySystem::setHeapSoftLimit(hkMemorySystem *this,int nbytes)
 
 {
   undefined4 in_register_00000014;
   
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,nbytes) = 0x80040200;
+  return (hkResult)nbytes;
 }
 
 
@@ -124,7 +126,7 @@ hkMemorySystem::LockedMemoryAllocator::getExtendedInterface(LockedMemoryAllocato
 
 // 142B1A920  solverCanAllocSingleBlock  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:94)
 
-bool __thiscall hkMemorySystem::solverCanAllocSingleBlock(hkMemorySystem *this,int param_1)
+bool __thiscall hkMemorySystem::solverCanAllocSingleBlock(hkMemorySystem *this,int numBytes)
 
 {
   return true;
@@ -133,7 +135,7 @@ bool __thiscall hkMemorySystem::solverCanAllocSingleBlock(hkMemorySystem *this,i
 
 // 142B1A8A0  heapCanAllocTotal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:99)
 
-bool __thiscall hkMemorySystem::heapCanAllocTotal(hkMemorySystem *this,int param_1)
+bool __thiscall hkMemorySystem::heapCanAllocTotal(hkMemorySystem *this,int numBytes)
 
 {
   return true;
@@ -144,10 +146,10 @@ bool __thiscall hkMemorySystem::heapCanAllocTotal(hkMemorySystem *this,int param
 
 LockedMemoryAllocator * __thiscall
 hkMemorySystem::LockedMemoryAllocator::LockedMemoryAllocator
-          (LockedMemoryAllocator *this,hkMemoryAllocator *param_1)
+          (LockedMemoryAllocator *this,hkMemoryAllocator *chainedAlloc)
 
 {
-  this->m_chainedAllocator = param_1;
+  this->m_chainedAllocator = chainedAlloc;
   this->_padding_ = (longlong)vftable;
   hkCriticalSection::hkCriticalSection(&this->m_section,0);
   return this;
@@ -157,14 +159,14 @@ hkMemorySystem::LockedMemoryAllocator::LockedMemoryAllocator
 // 142B1A3B0  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:109)
 
 void * __thiscall
-hkMemorySystem::LockedMemoryAllocator::blockAlloc(LockedMemoryAllocator *this,int param_1)
+hkMemorySystem::LockedMemoryAllocator::blockAlloc(LockedMemoryAllocator *this,int numBytes)
 
 {
   void *pvVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   pvVar1 = (void *)(**(code **)((longlong)*this->m_chainedAllocator + 8))
-                             (this->m_chainedAllocator,param_1);
+                             (this->m_chainedAllocator,numBytes);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   return pvVar1;
 }
@@ -173,13 +175,11 @@ hkMemorySystem::LockedMemoryAllocator::blockAlloc(LockedMemoryAllocator *this,in
 // 142B1A4A0  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:115)
 
 void __thiscall
-hkMemorySystem::LockedMemoryAllocator::blockFree
-          (LockedMemoryAllocator *this,void *param_1,int param_2)
+hkMemorySystem::LockedMemoryAllocator::blockFree(LockedMemoryAllocator *this,void *p,int numBytes)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
-  (**(code **)((longlong)*this->m_chainedAllocator + 0x10))
-            (this->m_chainedAllocator,param_1,param_2);
+  (**(code **)((longlong)*this->m_chainedAllocator + 0x10))(this->m_chainedAllocator,p,numBytes);
                     /* WARNING: Could not recover jumptable at 0x000142b1a4ef. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
@@ -190,14 +190,14 @@ hkMemorySystem::LockedMemoryAllocator::blockFree
 // 142B1A5A0  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:121)
 
 void * __thiscall
-hkMemorySystem::LockedMemoryAllocator::bufAlloc(LockedMemoryAllocator *this,int *param_1)
+hkMemorySystem::LockedMemoryAllocator::bufAlloc(LockedMemoryAllocator *this,int *reqNumBytesInOut)
 
 {
   void *pvVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   pvVar1 = (void *)(**(code **)((longlong)*this->m_chainedAllocator + 0x18))
-                             (this->m_chainedAllocator,param_1);
+                             (this->m_chainedAllocator,reqNumBytesInOut);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   return pvVar1;
 }
@@ -206,13 +206,11 @@ hkMemorySystem::LockedMemoryAllocator::bufAlloc(LockedMemoryAllocator *this,int 
 // 142B1A610  bufFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.cpp:127)
 
 void __thiscall
-hkMemorySystem::LockedMemoryAllocator::bufFree
-          (LockedMemoryAllocator *this,void *param_1,int param_2)
+hkMemorySystem::LockedMemoryAllocator::bufFree(LockedMemoryAllocator *this,void *p,int numBytes)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
-  (**(code **)((longlong)*this->m_chainedAllocator + 0x20))
-            (this->m_chainedAllocator,param_1,param_2);
+  (**(code **)((longlong)*this->m_chainedAllocator + 0x20))(this->m_chainedAllocator,p,numBytes);
                     /* WARNING: Could not recover jumptable at 0x000142b1a65f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
@@ -224,14 +222,14 @@ hkMemorySystem::LockedMemoryAllocator::bufFree
 
 void * __thiscall
 hkMemorySystem::LockedMemoryAllocator::bufRealloc
-          (LockedMemoryAllocator *this,void *param_1,int param_2,int *param_3)
+          (LockedMemoryAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   void *pvVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   pvVar1 = (void *)(**(code **)((longlong)*this->m_chainedAllocator + 0x28))
-                             (this->m_chainedAllocator,param_1,param_2,param_3);
+                             (this->m_chainedAllocator,pold,oldNumBytes,reqNumBytesInOut);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   return pvVar1;
 }
@@ -241,12 +239,12 @@ hkMemorySystem::LockedMemoryAllocator::bufRealloc
 
 void __thiscall
 hkMemorySystem::LockedMemoryAllocator::blockAllocBatch
-          (LockedMemoryAllocator *this,void **param_1,int param_2,int param_3)
+          (LockedMemoryAllocator *this,void **ptrsOut,int numPtrs,int blockSize)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   (**(code **)((longlong)*this->m_chainedAllocator + 0x30))
-            (this->m_chainedAllocator,param_1,param_2,param_3);
+            (this->m_chainedAllocator,ptrsOut,numPtrs,blockSize);
                     /* WARNING: Could not recover jumptable at 0x000142b1a471. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
@@ -258,12 +256,12 @@ hkMemorySystem::LockedMemoryAllocator::blockAllocBatch
 
 void __thiscall
 hkMemorySystem::LockedMemoryAllocator::blockFreeBatch
-          (LockedMemoryAllocator *this,void **param_1,int param_2,int param_3)
+          (LockedMemoryAllocator *this,void **ptrsIn,int numPtrs,int blockSize)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   (**(code **)((longlong)*this->m_chainedAllocator + 0x38))
-            (this->m_chainedAllocator,param_1,param_2,param_3);
+            (this->m_chainedAllocator,ptrsIn,numPtrs,blockSize);
                     /* WARNING: Could not recover jumptable at 0x000142b1a571. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
@@ -275,11 +273,11 @@ hkMemorySystem::LockedMemoryAllocator::blockFreeBatch
 
 void __thiscall
 hkMemorySystem::LockedMemoryAllocator::getMemoryStatistics
-          (LockedMemoryAllocator *this,MemoryStatistics *param_1)
+          (LockedMemoryAllocator *this,MemoryStatistics *u)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
-  (**(code **)((longlong)*this->m_chainedAllocator + 0x40))(this->m_chainedAllocator,param_1);
+  (**(code **)((longlong)*this->m_chainedAllocator + 0x40))(this->m_chainedAllocator,u);
                     /* WARNING: Could not recover jumptable at 0x000142b1a87f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
@@ -291,14 +289,14 @@ hkMemorySystem::LockedMemoryAllocator::getMemoryStatistics
 
 int __thiscall
 hkMemorySystem::LockedMemoryAllocator::getAllocatedSize
-          (LockedMemoryAllocator *this,void *param_1,int param_2)
+          (LockedMemoryAllocator *this,void *obj,int nbytes)
 
 {
   int iVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   iVar1 = (**(code **)((longlong)*this->m_chainedAllocator + 0x48))
-                    (this->m_chainedAllocator,param_1,param_2);
+                    (this->m_chainedAllocator,obj,nbytes);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_section);
   return iVar1;
 }

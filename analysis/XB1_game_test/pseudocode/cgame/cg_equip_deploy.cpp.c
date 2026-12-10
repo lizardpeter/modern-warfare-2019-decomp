@@ -31,7 +31,8 @@
 
 void __cdecl
 CG_Deploy_AdjustFXHeight
-          (LocalClientNum_t param_1,WeaponDef *param_2,tmat43_t<vec3_t> *param_3,vector4 *param_4)
+          (LocalClientNum_t localClientNum,WeaponDef *weaponDef,tmat43_t<vec3_t> *transform,
+          vector4 *matrix)
 
 {
   __m128 _Var1;
@@ -43,25 +44,25 @@ CG_Deploy_AdjustFXHeight
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2 == (WeaponDef *)0x0) {
+  if (weaponDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_equip_deploy.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(weaponDef)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   BG_Deploy_ComputeFXOffset
-            ((pcVar3->predictedPlayerState).origin.v[2],param_2->deployEffectHeightOffset,param_3,
-             &local_48);
+            ((pcVar3->predictedPlayerState).origin.v[2],weaponDef->deployEffectHeightOffset,
+             transform,&local_48);
   auVar2._4_4_ = local_48.v[1];
   auVar2._0_4_ = local_48.v[0];
   auVar2._8_4_ = local_48.v[2];
   auVar4._4_8_ = auVar2._4_8_;
-  auVar4._0_4_ = local_48.v[0] + param_3->m[3].v[0];
+  auVar4._0_4_ = local_48.v[0] + transform->m[3].v[0];
   auVar4._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(local_48.v[1] + (param_3->_s_1).row3.v[1])),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(local_48.v[2] + (param_3->_s_1).row3.v[2])),
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(local_48.v[1] + (transform->_s_1).row3.v[1])),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(local_48.v[2] + (transform->_s_1).row3.v[2])),
                                 0x20);
-  (param_4->w).v = _Var1;
+  (matrix->w).v = _Var1;
   return;
 }
 
@@ -109,10 +110,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param_3,
-                  WeaponDef *param_4,
-                  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *param_5,
-                  int param_6)
+CG_Deploy_UpdateFX(LocalClientNum_t localClientNum,tmat43_t<vec3_t> *transform,bool isOutOfRange,
+                  WeaponDef *weaponDef,
+                  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64>
+                  *r_otherFlags,int time)
 
 {
   undefined1 auVar1 [16];
@@ -127,20 +128,20 @@ CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param
   cg_t *pcVar10;
   ParticleManager *pPVar11;
   ParticleSystem *pPVar12;
-  ParticleGroupID PVar13;
+  ParticleGroupID emitterGroupID;
   ParticleSystem *this;
-  bool bVar14;
+  bool bVar13;
   __m128 local_78;
   __m128 _Stack_68;
   __m128 local_58;
   undefined1 auStack_48 [16];
   
-  if (param_4 == (WeaponDef *)0x0) {
+  if (weaponDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_equip_deploy.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(weaponDef)","%s");
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar10->equipDeployState).activeFx == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_equip_deploy.cpp",0x4e,
@@ -148,18 +149,18 @@ CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param
   }
   PVar2 = (pcVar10->equipDeployState).activeFx;
   pPVar12 = (ParticleSystem *)0x0;
-  if (g_particleSystemsGeneration[(int)param_1][PVar2 & 0xfff].__all32 == PVar2) {
+  if (g_particleSystemsGeneration[(int)localClientNum][PVar2 & 0xfff].__all32 == PVar2) {
     pPVar12 = (ParticleSystem *)(ulonglong)(PVar2 & 0xfff);
   }
   this = (ParticleSystem *)0x0;
-  if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][(longlong)pPVar12]) {
-    this = g_particleSystems[(int)param_1][(longlong)pPVar12];
+  if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][(longlong)pPVar12]) {
+    this = g_particleSystems[(int)localClientNum][(longlong)pPVar12];
   }
   if (this == (ParticleSystem *)0x0) {
     return;
   }
-  Float4x4LoadMat43(param_2,(vector4 *)&local_78);
-  CG_Deploy_AdjustFXHeight(param_1,param_4,param_2,(vector4 *)&local_78);
+  Float4x4LoadMat43(transform,(vector4 *)&local_78);
+  CG_Deploy_AdjustFXHeight(localClientNum,weaponDef,transform,(vector4 *)&local_78);
   Particle_AssertFloat4IsNormalized((float4 *)&local_78);
   Particle_AssertFloat4IsNormalized((float4 *)&_Stack_68);
   Particle_AssertFloat4IsNormalized((float4 *)&local_58);
@@ -196,16 +197,16 @@ CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param
   (this->m_systemTransformTranspose).w.v.m128_u64[0] = auStack_48._0_8_;
   (this->m_systemTransformTranspose).w.v.m128_u64[1] = auStack_48._8_8_;
   bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(param_5,ACTIVE,0x14);
-  if ((!bVar7) || (param_3)) {
+          TestFlagInternal(r_otherFlags,ACTIVE,0x14);
+  if ((!bVar7) || (isOutOfRange)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
   bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(param_5,ACTIVE,0x14);
-  if ((bVar8) || (param_3)) {
+          TestFlagInternal(r_otherFlags,ACTIVE,0x14);
+  if ((bVar8) || (isOutOfRange)) {
     bVar8 = false;
   }
   else {
@@ -213,21 +214,21 @@ CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param
   }
   if ((bVar7 == false) ||
      (bVar9 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(param_5,ACTIVE,0x15), !bVar9)) {
+              ::TestFlagInternal(r_otherFlags,ACTIVE,0x15), !bVar9)) {
     bVar9 = false;
   }
   else {
     bVar9 = true;
   }
   if (bVar7 == false) {
-    if ((bVar8 != false) && (param_3)) {
+    if ((bVar8 != false) && (isOutOfRange)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_equip_deploy.cpp",0x66,
                          ASSERT_TYPE_ASSERT,"(!(playInvalidFx && playOutOfRangeFx))","%s");
     }
   }
   else {
-    if (param_3) {
+    if (isOutOfRange) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_equip_deploy.cpp",100,
                          ASSERT_TYPE_ASSERT,"(!(playValidFx && playOutOfRangeFx))","%s");
@@ -238,30 +239,30 @@ CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param
                          ASSERT_TYPE_ASSERT,"(!(playValidFx && playInvalidFx))","%s");
     }
   }
-  bVar14 = true;
+  bVar13 = true;
   if (bVar9 != false) {
-    bVar14 = bVar7;
+    bVar13 = bVar7;
   }
-  if (bVar14 != false) {
-    pPVar11 = ParticleManager::GetParticleManager(param_1);
-    bVar14 = pPVar11->m_isHighPlayerCount;
-    ParticleSystem::EnableEmitterGroup(this,param_4->deployValidGroupId,bVar7,bVar14);
-    ParticleSystem::EnableEmitterGroup(this,param_4->deployIndoorGroupId,bVar9,bVar14);
-    if (param_4->deployOutOfRangeGroupId == NONE) {
-      if ((bVar8 != false) || (param_3)) {
-        PVar13 = param_4->deployInvalidGroupId;
-        param_3 = true;
+  if (bVar13 != false) {
+    pPVar11 = ParticleManager::GetParticleManager(localClientNum);
+    bVar13 = pPVar11->m_isHighPlayerCount;
+    ParticleSystem::EnableEmitterGroup(this,weaponDef->deployValidGroupId,bVar7,bVar13);
+    ParticleSystem::EnableEmitterGroup(this,weaponDef->deployIndoorGroupId,bVar9,bVar13);
+    if (weaponDef->deployOutOfRangeGroupId == NONE) {
+      if ((bVar8 != false) || (isOutOfRange)) {
+        emitterGroupID = weaponDef->deployInvalidGroupId;
+        isOutOfRange = true;
       }
       else {
-        PVar13 = param_4->deployInvalidGroupId;
-        param_3 = false;
+        emitterGroupID = weaponDef->deployInvalidGroupId;
+        isOutOfRange = false;
       }
     }
     else {
-      ParticleSystem::EnableEmitterGroup(this,param_4->deployInvalidGroupId,bVar8,bVar14);
-      PVar13 = param_4->deployOutOfRangeGroupId;
+      ParticleSystem::EnableEmitterGroup(this,weaponDef->deployInvalidGroupId,bVar8,bVar13);
+      emitterGroupID = weaponDef->deployOutOfRangeGroupId;
     }
-    ParticleSystem::EnableEmitterGroup(this,PVar13,param_3,bVar14);
+    ParticleSystem::EnableEmitterGroup(this,emitterGroupID,isOutOfRange,bVar13);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -299,34 +300,34 @@ CG_Deploy_UpdateFX(LocalClientNum_t param_1,tmat43_t<vec3_t> *param_2,bool param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Deploy_StopFX(LocalClientNum_t param_1)
+void __cdecl CG_Deploy_StopFX(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  ParticleSystemHandle PVar2;
-  dvar_t *pdVar3;
-  cg_t *pcVar4;
+  ParticleSystemHandle systemHandle;
+  dvar_t *pdVar2;
+  cg_t *pcVar3;
   ParticleManager *this;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  pdVar3 = DCONST_DVARBOOL_deploy_killFx;
-  if ((pcVar4->equipDeployState).activeFx != PARTICLE_SYSTEM_INVALID_HANDLE) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar2 = DCONST_DVARBOOL_deploy_killFx;
+  if ((pcVar3->equipDeployState).activeFx != PARTICLE_SYSTEM_INVALID_HANDLE) {
     if (DCONST_DVARBOOL_deploy_killFx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_deploy_killFx);
-    bVar1 = (pdVar3->current).enabled;
-    this = ParticleManager::GetParticleManager(param_1);
-    PVar2 = (pcVar4->equipDeployState).activeFx;
+    bVar1 = (pdVar2->current).enabled;
+    this = ParticleManager::GetParticleManager(localClientNum);
+    systemHandle = (pcVar3->equipDeployState).activeFx;
     if (bVar1 == false) {
-      ParticleManager::StopSystem(this,PVar2);
+      ParticleManager::StopSystem(this,systemHandle);
     }
     else {
-      ParticleManager::KillSystem(this,PVar2);
+      ParticleManager::KillSystem(this,systemHandle);
     }
-    (pcVar4->equipDeployState).activeFx = PARTICLE_SYSTEM_INVALID_HANDLE;
+    (pcVar3->equipDeployState).activeFx = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
   return;
 }
@@ -334,7 +335,7 @@ void __cdecl CG_Deploy_StopFX(LocalClientNum_t param_1)
 
 // 141CC34D0  Particle_AssertFloat4IsNormalized  (vfx/particles/particleutil.h:132)
 
-void __cdecl Particle_AssertFloat4IsNormalized(float4 *param_1)
+void __cdecl Particle_AssertFloat4IsNormalized(float4 *normal)
 
 {
   undefined1 auVar1 [16];
@@ -342,7 +343,7 @@ void __cdecl Particle_AssertFloat4IsNormalized(float4 *param_1)
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->v).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(normal->v).m128_f32;
   auVar2 = vshufps_avx(auVar1,auVar1,0x55);
   auVar3 = vshufps_avx(auVar1,auVar1,0xaa);
   auVar4 = vshufps_avx(auVar1,auVar1,0xff);
@@ -388,33 +389,33 @@ void __cdecl Particle_AssertFloat4IsNormalized(float4 *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Deploy_Update(LocalClientNum_t param_1)
+void __cdecl CG_Deploy_Update(LocalClientNum_t localClientNum)
 
 {
-  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *this;
+  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *r_otherFlags;
   ushort uVar1;
   uint uVar2;
-  int iVar3;
-  BgWeaponMap *pBVar4;
-  WeaponDef *pWVar5;
-  ParticleSystemDef *pPVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  bool bVar10;
-  ParticleSystemHandle PVar11;
+  int spawnTimeMsec;
+  BgWeaponMap *weaponMap;
+  WeaponDef *weapDef;
+  ParticleSystemDef *pSystemDef;
+  float fVar3;
+  float fVar4;
+  float fVar5;
+  bool bVar6;
+  ParticleSystemHandle PVar7;
+  cg_t *pcVar8;
+  Weapon *pWVar9;
+  CgHandler *pCVar10;
+  cg_t *pcVar11;
   cg_t *pcVar12;
-  Weapon *pWVar13;
-  CgHandler *pCVar14;
-  cg_t *pcVar15;
-  cg_t *pcVar16;
-  ParticleManager *this_00;
+  ParticleManager *this;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
   undefined1 auStackY_198 [32];
   undefined1 local_148 [16];
   undefined1 local_138 [24];
@@ -430,16 +431,16 @@ void __cdecl CG_Deploy_Update(LocalClientNum_t param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar4 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  (pcVar12->equipDeployState).state = NONE;
-  pWVar13 = BG_GetCurrentWeaponForPlayer(pBVar4,&pcVar12->predictedPlayerState);
-  uVar1 = pWVar13->weaponIdx;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  (pcVar8->equipDeployState).state = NONE;
+  pWVar9 = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar8->predictedPlayerState);
+  uVar1 = pWVar9->weaponIdx;
   if (uVar1 != 0) {
     if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -452,113 +453,113 @@ void __cdecl CG_Deploy_Update(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                          ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
     }
-    pWVar5 = bg_weaponDefs[uVar1];
-    if (pWVar5->weapType == WEAPTYPE_EQUIP_DEPLOY) {
-      this = &(pcVar12->predictedPlayerState).otherFlags;
-      bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-               ::TestFlagInternal(this,ACTIVE,0x16);
-      if ((!bVar10) &&
-         ((uVar2 = (pcVar12->predictedPlayerState).weapState[0].weaponState, 0x32 < uVar2 ||
+    weapDef = bg_weaponDefs[uVar1];
+    if (weapDef->weapType == WEAPTYPE_EQUIP_DEPLOY) {
+      r_otherFlags = &(pcVar8->predictedPlayerState).otherFlags;
+      bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(r_otherFlags,ACTIVE,0x16);
+      if ((!bVar6) &&
+         ((uVar2 = (pcVar8->predictedPlayerState).weapState[0].weaponState, 0x32 < uVar2 ||
           ((0x4000000001fbeU >> ((longlong)(int)uVar2 & 0x3fU) & 1) == 0)))) {
-        pCVar14 = CgHandler::getHandler(param_1);
+        pCVar10 = CgHandler::getHandler(localClientNum);
         BG_GetPlayerEyePosition
-                  (pBVar4,&pcVar12->predictedPlayerState,&local_a8,(BgHandler *)pCVar14);
-        pCVar14 = CgHandler::getHandler(param_1);
+                  (weaponMap,&pcVar8->predictedPlayerState,&local_a8,(BgHandler *)pCVar10);
+        pCVar10 = CgHandler::getHandler(localClientNum);
         BG_GetPlayerViewDirection
-                  (&pcVar12->predictedPlayerState,(vec3_t *)local_138,(vec3_t *)(local_138 + 0xc),
-                   local_120,(BgHandler *)pCVar14,false);
+                  (&pcVar8->predictedPlayerState,(vec3_t *)local_138,(vec3_t *)(local_138 + 0xc),
+                   local_120,(BgHandler *)pCVar10,false);
         local_138._12_4_ = local_138._12_4_ ^ 0x80000000;
         local_138._16_4_ = local_138._16_4_ ^ 0x80000000;
         local_138._20_4_ = local_138._20_4_ ^ 0x80000000;
         DeployTestResults::DeployTestResults((DeployTestResults *)local_108);
-        pCVar14 = CgHandler::getHandler(param_1);
+        pCVar10 = CgHandler::getHandler(localClientNum);
         BG_Deploy_TestLocation
-                  ((BgHandler *)pCVar14,param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
-                   &pcVar12->predictedPlayerState,&local_a8,(tmat33_t<vec3_t> *)local_138,pWVar5,
+                  ((BgHandler *)pCVar10,localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
+                   &pcVar8->predictedPlayerState,&local_a8,(tmat33_t<vec3_t> *)local_138,weapDef,
                    (DeployTestResults *)local_108);
-        if ((pWVar5->deployRequireOnWalkableSurface != false) && (local_108[0x19] == false)) {
+        if ((weapDef->deployRequireOnWalkableSurface != false) && (local_108[0x19] == false)) {
           GenerateAxisFromUpVector
                     (identityMatrix33.m + 2,(tmat33_t<vec3_t> *)local_138,
                      (tmat33_t<vec3_t> *)(local_108 + 0x24));
         }
-        if ((pcVar12->equipDeployState).activeFx == PARTICLE_SYSTEM_INVALID_HANDLE) {
-          iVar3 = pcVar12->time;
-          if (&pWVar5->deployEffect != (FxCombinedDef *)0x0) {
-            pcVar15 = CG_GetLocalClientGlobals(param_1);
-            pPVar6 = (pWVar5->deployEffect).particleSystemDef;
-            if ((pcVar15->equipDeployState).activeFx != PARTICLE_SYSTEM_INVALID_HANDLE) {
+        if ((pcVar8->equipDeployState).activeFx == PARTICLE_SYSTEM_INVALID_HANDLE) {
+          spawnTimeMsec = pcVar8->time;
+          if (&weapDef->deployEffect != (FxCombinedDef *)0x0) {
+            pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+            pSystemDef = (weapDef->deployEffect).particleSystemDef;
+            if ((pcVar11->equipDeployState).activeFx != PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_equip_deploy.cpp",
                                  0x30,ASSERT_TYPE_ASSERT,
                                  "(cgameGlob->equipDeployState.activeFx == PARTICLE_SYSTEM_INVALID_HANDLE)"
                                  ,"%s");
             }
-            auVar17._4_8_ = local_148._4_8_;
-            auVar17._0_4_ = local_e4._36_4_;
+            auVar13._4_8_ = local_148._4_8_;
+            auVar13._0_4_ = local_e4._36_4_;
+            auVar13._12_4_ = 0;
+            auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)local_e4._40_4_),0x10);
+            local_98 = (__m128)vinsertps_avx(auVar13,ZEXT416((uint)local_e4._44_4_),0x20);
+            auVar16._4_8_ = local_98._4_8_;
+            auVar16._0_4_ = local_e4._0_4_;
+            auVar16._12_4_ = 0;
+            auVar13 = vinsertps_avx(auVar16,ZEXT416((uint)local_e4._4_4_),0x10);
+            local_88 = (__m128)vinsertps_avx(auVar13,ZEXT416((uint)local_e4._8_4_),0x20);
+            auVar17._4_8_ = local_88._4_8_;
+            auVar17._0_4_ = local_e4._12_4_;
             auVar17._12_4_ = 0;
-            auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)local_e4._40_4_),0x10);
-            local_98 = (__m128)vinsertps_avx(auVar17,ZEXT416((uint)local_e4._44_4_),0x20);
-            auVar20._4_8_ = local_98._4_8_;
-            auVar20._0_4_ = local_e4._0_4_;
-            auVar20._12_4_ = 0;
-            auVar17 = vinsertps_avx(auVar20,ZEXT416((uint)local_e4._4_4_),0x10);
-            local_88 = (__m128)vinsertps_avx(auVar17,ZEXT416((uint)local_e4._8_4_),0x20);
-            auVar21._4_8_ = local_88._4_8_;
-            auVar21._0_4_ = local_e4._12_4_;
-            auVar21._12_4_ = 0;
-            auVar17 = vinsertps_avx(auVar21,ZEXT416((uint)local_e4._16_4_),0x10);
-            local_78 = vinsertps_avx(auVar17,ZEXT416((uint)local_e4._20_4_),0x20);
-            auVar22._4_8_ = local_78._4_8_;
-            auVar22._0_4_ = local_e4._24_4_;
-            auVar22._12_4_ = 0;
-            auVar17 = vinsertps_avx(auVar22,ZEXT416((uint)local_e4._28_4_),0x10);
-            local_68 = vinsertps_avx(auVar17,ZEXT416((uint)local_e4._32_4_),0x20);
-            auVar19._4_8_ = local_68._4_8_;
-            auVar19._0_4_ = local_e4._36_4_;
-            auVar19._12_4_ = 0;
-            auVar17 = vinsertps_avx(auVar19,ZEXT416((uint)local_e4._40_4_),0x10);
-            local_148 = vinsertps_avx(auVar17,ZEXT416((uint)local_e4._44_4_),0x20);
+            auVar13 = vinsertps_avx(auVar17,ZEXT416((uint)local_e4._16_4_),0x10);
+            local_78 = vinsertps_avx(auVar13,ZEXT416((uint)local_e4._20_4_),0x20);
+            auVar18._4_8_ = local_78._4_8_;
+            auVar18._0_4_ = local_e4._24_4_;
+            auVar18._12_4_ = 0;
+            auVar13 = vinsertps_avx(auVar18,ZEXT416((uint)local_e4._28_4_),0x10);
+            local_68 = vinsertps_avx(auVar13,ZEXT416((uint)local_e4._32_4_),0x20);
+            auVar15._4_8_ = local_68._4_8_;
+            auVar15._0_4_ = local_e4._36_4_;
+            auVar15._12_4_ = 0;
+            auVar13 = vinsertps_avx(auVar15,ZEXT416((uint)local_e4._40_4_),0x10);
+            local_148 = vinsertps_avx(auVar13,ZEXT416((uint)local_e4._44_4_),0x20);
             local_58._4_4_ = (local_148._4_4_ ^ g_one.v._4_4_) & g_keepW.v._4_4_ ^ local_148._4_4_;
             local_58._0_4_ = (local_148._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ local_148._0_4_;
             local_58._8_4_ = (local_148._8_4_ ^ g_one.v._8_4_) & g_keepW.v._8_4_ ^ local_148._8_4_;
             local_58._12_4_ =
                  (local_148._12_4_ ^ g_one.v._12_4_) & g_keepW.v._12_4_ ^ local_148._12_4_;
-            pcVar16 = CG_GetLocalClientGlobals(param_1);
+            pcVar12 = CG_GetLocalClientGlobals(localClientNum);
             BG_Deploy_ComputeFXOffset
-                      ((pcVar16->predictedPlayerState).origin.v[2],pWVar5->deployEffectHeightOffset,
-                       (tmat43_t<vec3_t> *)(local_108 + 0x24),(vec3_t *)local_148);
-            auVar17 = local_148;
-            fVar7 = (float)local_e4._36_4_ + (float)local_148._0_4_;
-            fVar8 = (float)local_e4._44_4_ + (float)local_148._8_4_;
-            fVar9 = (float)local_e4._40_4_ + (float)local_148._4_4_;
+                      ((pcVar12->predictedPlayerState).origin.v[2],weapDef->deployEffectHeightOffset
+                       ,(tmat43_t<vec3_t> *)(local_108 + 0x24),(vec3_t *)local_148);
+            auVar13 = local_148;
+            fVar3 = (float)local_e4._36_4_ + (float)local_148._0_4_;
+            fVar4 = (float)local_e4._44_4_ + (float)local_148._8_4_;
+            fVar5 = (float)local_e4._40_4_ + (float)local_148._4_4_;
             local_148._12_4_ = 0;
-            auVar18._4_8_ = auVar17._4_8_;
-            auVar18._0_4_ = fVar7;
-            auVar18._12_4_ = 0;
-            auVar17 = vinsertps_avx(auVar18,ZEXT416((uint)fVar9),0x10);
-            local_58 = vinsertps_avx(auVar17,ZEXT416((uint)fVar8),0x20);
-            this_00 = ParticleManager::GetParticleManager(param_1);
-            PVar11 = ParticleManager::AddSystem
-                               (this_00,param_1,pPVar6,(float4 *)&local_98,(vector3 *)&local_88,
-                                iVar3,PARTICLE_SYSTEM_FLAG_NONE,(FxCamera *)0x0,
-                                (FxMarkSpawnData *)0x0);
-            (pcVar15->equipDeployState).activeFx = PVar11;
+            auVar14._4_8_ = auVar13._4_8_;
+            auVar14._0_4_ = fVar3;
+            auVar14._12_4_ = 0;
+            auVar13 = vinsertps_avx(auVar14,ZEXT416((uint)fVar5),0x10);
+            local_58 = vinsertps_avx(auVar13,ZEXT416((uint)fVar4),0x20);
+            this = ParticleManager::GetParticleManager(localClientNum);
+            PVar7 = ParticleManager::AddSystem
+                              (this,localClientNum,pSystemDef,(float4 *)&local_98,
+                               (vector3 *)&local_88,spawnTimeMsec,PARTICLE_SYSTEM_FLAG_NONE,
+                               (FxCamera *)0x0,(FxMarkSpawnData *)0x0);
+            (pcVar11->equipDeployState).activeFx = PVar7;
           }
         }
-        CG_Deploy_UpdateFX(param_1,(tmat43_t<vec3_t> *)(local_108 + 0x24),local_108[0x18] == false,
-                           pWVar5,this,pcVar12->time);
-        bVar10 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                 ::TestFlagInternal(this,ACTIVE,0x14);
-        if ((bVar10) && (local_108[0x18] != false)) {
-          (pcVar12->equipDeployState).state = VALID;
+        CG_Deploy_UpdateFX(localClientNum,(tmat43_t<vec3_t> *)(local_108 + 0x24),
+                           local_108[0x18] == false,weapDef,r_otherFlags,pcVar8->time);
+        bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagInternal(r_otherFlags,ACTIVE,0x14);
+        if ((bVar6) && (local_108[0x18] != false)) {
+          (pcVar8->equipDeployState).state = VALID;
           return;
         }
-        (pcVar12->equipDeployState).state = INVALID;
+        (pcVar8->equipDeployState).state = INVALID;
         return;
       }
     }
   }
-  CG_Deploy_StopFX(param_1);
+  CG_Deploy_StopFX(localClientNum);
   return;
 }
 
@@ -567,7 +568,7 @@ void __cdecl CG_Deploy_Update(LocalClientNum_t param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4x4LoadMat43(tmat43_t<vec3_t> *param_1,vector4 *param_2)
+void Float4x4LoadMat43(tmat43_t<vec3_t> *base,vector4 *result)
 
 {
   uint uVar1;
@@ -583,42 +584,42 @@ void Float4x4LoadMat43(tmat43_t<vec3_t> *param_1,vector4 *param_2)
   undefined1 local_28 [16];
   
   auVar7._4_8_ = local_28._4_8_;
-  auVar7._0_4_ = *(undefined4 *)param_1;
+  auVar7._0_4_ = *(undefined4 *)base;
   auVar7._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row0.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row0.v[2]),0x20);
-  param_2->_padding_ = auVar7._0_8_;
-  param_2->_padding_ = auVar7._8_8_;
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row0.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row0.v[2]),0x20);
+  result->_padding_ = auVar7._0_8_;
+  result->_padding_ = auVar7._8_8_;
   auVar8._4_8_ = auVar7._4_8_;
-  auVar8._0_4_ = param_1->m[1].v[0];
+  auVar8._0_4_ = base->m[1].v[0];
   auVar8._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar8,ZEXT416((uint)(param_1->_s_1).row1.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row1.v[2]),0x20);
-  param_2->_padding_ = auVar7._0_8_;
-  param_2->_padding_ = auVar7._8_8_;
+  auVar7 = vinsertps_avx(auVar8,ZEXT416((uint)(base->_s_1).row1.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row1.v[2]),0x20);
+  result->_padding_ = auVar7._0_8_;
+  result->_padding_ = auVar7._8_8_;
   auVar9._4_8_ = auVar7._4_8_;
-  auVar9._0_4_ = param_1->m[2].v[0];
+  auVar9._0_4_ = base->m[2].v[0];
   auVar9._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar9,ZEXT416((uint)(param_1->_s_1).row2.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row2.v[2]),0x20);
-  param_2->_padding_ = auVar7._0_8_;
-  param_2->_padding_ = auVar7._8_8_;
+  auVar7 = vinsertps_avx(auVar9,ZEXT416((uint)(base->_s_1).row2.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row2.v[2]),0x20);
+  result->_padding_ = auVar7._0_8_;
+  result->_padding_ = auVar7._8_8_;
   auVar10._4_8_ = auVar7._4_8_;
-  auVar10._0_4_ = param_1->m[3].v[0];
+  auVar10._0_4_ = base->m[3].v[0];
   auVar10._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar10,ZEXT416((uint)(param_1->_s_1).row3.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row3.v[2]),0x20);
-  *(undefined1 (*) [16])(param_2->w).v.m128_f32 = auVar7;
+  auVar7 = vinsertps_avx(auVar10,ZEXT416((uint)(base->_s_1).row3.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row3.v[2]),0x20);
+  *(undefined1 (*) [16])(result->w).v.m128_f32 = auVar7;
   uVar4 = g_one.v._4_4_;
   uVar5 = g_one.v._8_4_;
   uVar6 = g_one.v._12_4_;
   uVar1 = g_keepW.v._4_4_;
   uVar2 = g_keepW.v._8_4_;
   uVar3 = g_keepW.v._12_4_;
-  (param_2->w).v.m128_u32[0] = (auVar7._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ auVar7._0_4_;
-  (param_2->w).v.m128_u32[1] = (auVar7._4_4_ ^ uVar4) & uVar1 ^ auVar7._4_4_;
-  (param_2->w).v.m128_u32[2] = (auVar7._8_4_ ^ uVar5) & uVar2 ^ auVar7._8_4_;
-  (param_2->w).v.m128_u32[3] = (auVar7._12_4_ ^ uVar6) & uVar3 ^ auVar7._12_4_;
+  (result->w).v.m128_u32[0] = (auVar7._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_ ^ auVar7._0_4_;
+  (result->w).v.m128_u32[1] = (auVar7._4_4_ ^ uVar4) & uVar1 ^ auVar7._4_4_;
+  (result->w).v.m128_u32[2] = (auVar7._8_4_ ^ uVar5) & uVar2 ^ auVar7._8_4_;
+  (result->w).v.m128_u32[3] = (auVar7._12_4_ ^ uVar6) & uVar3 ^ auVar7._12_4_;
   return;
 }
 

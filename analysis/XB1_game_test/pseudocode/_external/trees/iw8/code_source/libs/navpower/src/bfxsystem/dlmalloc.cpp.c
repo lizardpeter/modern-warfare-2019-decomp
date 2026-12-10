@@ -2,7 +2,7 @@
 
 // 142A0ACB0  win32munmap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:784)
 
-int __cdecl win32munmap(void *param_1,ulong64 param_2)
+int __cdecl win32munmap(void *ptr,ulong64 size)
 
 {
   BOOL BVar1;
@@ -10,15 +10,15 @@ int __cdecl win32munmap(void *param_1,ulong64 param_2)
   _MEMORY_BASIC_INFORMATION local_38;
   
   while( true ) {
-    if (param_2 == 0) {
+    if (size == 0) {
       return 0;
     }
-    SVar2 = VirtualQuery(param_1,&local_38,0x30);
-    if ((((SVar2 == 0) || (local_38.BaseAddress != param_1)) || (local_38.AllocationBase != param_1)
-        ) || (((local_38.State != 0x1000 || (param_2 < local_38.RegionSize)) ||
-              (BVar1 = VirtualFree(param_1,0,0x8000), BVar1 == 0)))) break;
-    param_1 = (void *)((longlong)param_1 + local_38.RegionSize);
-    param_2 = param_2 - local_38.RegionSize;
+    SVar2 = VirtualQuery(ptr,&local_38,0x30);
+    if ((((SVar2 == 0) || (local_38.BaseAddress != ptr)) || (local_38.AllocationBase != ptr)) ||
+       (((local_38.State != 0x1000 || (size < local_38.RegionSize)) ||
+        (BVar1 = VirtualFree(ptr,0,0x8000), BVar1 == 0)))) break;
+    ptr = (void *)((longlong)ptr + local_38.RegionSize);
+    size = size - local_38.RegionSize;
   }
   return -1;
 }
@@ -26,27 +26,27 @@ int __cdecl win32munmap(void *param_1,ulong64 param_2)
 
 // 142A08060  init_mparams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:1798)
 
-int __cdecl init_mparams(malloc_params *param_1)
+int __cdecl init_mparams(malloc_params *mallocParams)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   _SYSTEM_INFO local_38;
   
-  param_1->magic = 0;
-  param_1->page_size = 0;
-  param_1->granularity = 0;
-  *(undefined8 *)&param_1->default_mflags = 5;
-  param_1->mmap_threshold = 0x40000;
-  param_1->trim_threshold = 0x200000;
-  if (param_1->magic == 0) {
-    param_1->magic = 0x58585858;
+  mallocParams->magic = 0;
+  mallocParams->page_size = 0;
+  mallocParams->granularity = 0;
+  *(undefined8 *)&mallocParams->default_mflags = 5;
+  mallocParams->mmap_threshold = 0x40000;
+  mallocParams->trim_threshold = 0x200000;
+  if (mallocParams->magic == 0) {
+    mallocParams->magic = 0x58585858;
   }
   GetSystemInfo(&local_38);
   uVar1 = (ulonglong)local_38.dwAllocationGranularity;
   uVar2 = (ulonglong)local_38.dwPageSize;
-  param_1->page_size = uVar2;
-  param_1->granularity = uVar1;
+  mallocParams->page_size = uVar2;
+  mallocParams->granularity = uVar1;
   if (((uVar1 & uVar1 - 1) == 0) && ((uVar2 & uVar2 - 1) == 0)) {
     return 0;
   }
@@ -57,105 +57,105 @@ int __cdecl init_mparams(malloc_params *param_1)
 
 // 142A08100  init_top  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:2529)
 
-void __cdecl init_top(malloc_state *param_1,malloc_chunk *param_2,ulong64 param_3)
+void __cdecl init_top(malloc_state *m,malloc_chunk *p,ulong64 psize)
 
 {
   malloc_chunk *pmVar1;
   ulonglong uVar2;
   
-  if (((ulonglong)param_2 & 7) == 0) {
+  if (((ulonglong)p & 7) == 0) {
     uVar2 = 0;
   }
   else {
-    uVar2 = (ulonglong)(-((uint)param_2 & 7) & 7);
+    uVar2 = (ulonglong)(-((uint)p & 7) & 7);
   }
-  pmVar1 = (malloc_chunk *)((longlong)&param_2->prev_foot + uVar2);
-  uVar2 = param_3 - uVar2;
-  param_1->top = pmVar1;
-  param_1->topsize = uVar2;
+  pmVar1 = (malloc_chunk *)((longlong)&p->prev_foot + uVar2);
+  uVar2 = psize - uVar2;
+  m->top = pmVar1;
+  m->topsize = uVar2;
   pmVar1->head = uVar2 | 1;
   *(undefined8 *)((longlong)pmVar1 + uVar2 + 8) = 0x48;
-  param_1->trim_check = (param_1->m_params).trim_threshold;
+  m->trim_check = (m->m_params).trim_threshold;
   return;
 }
 
 
 // 142A07E10  init_bins  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:2544)
 
-void __cdecl init_bins(malloc_state *param_1)
+void __cdecl init_bins(malloc_state *m)
 
 {
-  param_1->smallbins[3] = (malloc_chunk *)param_1->smallbins;
-  param_1->smallbins[2] = (malloc_chunk *)param_1->smallbins;
-  param_1->smallbins[5] = (malloc_chunk *)(param_1->smallbins + 2);
-  param_1->smallbins[4] = (malloc_chunk *)(param_1->smallbins + 2);
-  param_1->smallbins[7] = (malloc_chunk *)(param_1->smallbins + 4);
-  param_1->smallbins[6] = (malloc_chunk *)(param_1->smallbins + 4);
-  param_1->smallbins[9] = (malloc_chunk *)(param_1->smallbins + 6);
-  param_1->smallbins[8] = (malloc_chunk *)(param_1->smallbins + 6);
-  param_1->smallbins[0xb] = (malloc_chunk *)(param_1->smallbins + 8);
-  param_1->smallbins[10] = (malloc_chunk *)(param_1->smallbins + 8);
-  param_1->smallbins[0xd] = (malloc_chunk *)(param_1->smallbins + 10);
-  param_1->smallbins[0xc] = (malloc_chunk *)(param_1->smallbins + 10);
-  param_1->smallbins[0xf] = (malloc_chunk *)(param_1->smallbins + 0xc);
-  param_1->smallbins[0xe] = (malloc_chunk *)(param_1->smallbins + 0xc);
-  param_1->smallbins[0x11] = (malloc_chunk *)(param_1->smallbins + 0xe);
-  param_1->smallbins[0x10] = (malloc_chunk *)(param_1->smallbins + 0xe);
-  param_1->smallbins[0x13] = (malloc_chunk *)(param_1->smallbins + 0x10);
-  param_1->smallbins[0x12] = (malloc_chunk *)(param_1->smallbins + 0x10);
-  param_1->smallbins[0x15] = (malloc_chunk *)(param_1->smallbins + 0x12);
-  param_1->smallbins[0x14] = (malloc_chunk *)(param_1->smallbins + 0x12);
-  param_1->smallbins[0x17] = (malloc_chunk *)(param_1->smallbins + 0x14);
-  param_1->smallbins[0x16] = (malloc_chunk *)(param_1->smallbins + 0x14);
-  param_1->smallbins[0x19] = (malloc_chunk *)(param_1->smallbins + 0x16);
-  param_1->smallbins[0x18] = (malloc_chunk *)(param_1->smallbins + 0x16);
-  param_1->smallbins[0x1b] = (malloc_chunk *)(param_1->smallbins + 0x18);
-  param_1->smallbins[0x1a] = (malloc_chunk *)(param_1->smallbins + 0x18);
-  param_1->smallbins[0x1d] = (malloc_chunk *)(param_1->smallbins + 0x1a);
-  param_1->smallbins[0x1c] = (malloc_chunk *)(param_1->smallbins + 0x1a);
-  param_1->smallbins[0x1f] = (malloc_chunk *)(param_1->smallbins + 0x1c);
-  param_1->smallbins[0x1e] = (malloc_chunk *)(param_1->smallbins + 0x1c);
-  param_1->smallbins[0x21] = (malloc_chunk *)(param_1->smallbins + 0x1e);
-  param_1->smallbins[0x20] = (malloc_chunk *)(param_1->smallbins + 0x1e);
-  param_1->smallbins[0x23] = (malloc_chunk *)(param_1->smallbins + 0x20);
-  param_1->smallbins[0x22] = (malloc_chunk *)(param_1->smallbins + 0x20);
-  param_1->smallbins[0x25] = (malloc_chunk *)(param_1->smallbins + 0x22);
-  param_1->smallbins[0x24] = (malloc_chunk *)(param_1->smallbins + 0x22);
-  param_1->smallbins[0x27] = (malloc_chunk *)(param_1->smallbins + 0x24);
-  param_1->smallbins[0x26] = (malloc_chunk *)(param_1->smallbins + 0x24);
-  param_1->smallbins[0x29] = (malloc_chunk *)(param_1->smallbins + 0x26);
-  param_1->smallbins[0x28] = (malloc_chunk *)(param_1->smallbins + 0x26);
-  param_1->smallbins[0x2b] = (malloc_chunk *)(param_1->smallbins + 0x28);
-  param_1->smallbins[0x2a] = (malloc_chunk *)(param_1->smallbins + 0x28);
-  param_1->smallbins[0x2d] = (malloc_chunk *)(param_1->smallbins + 0x2a);
-  param_1->smallbins[0x2c] = (malloc_chunk *)(param_1->smallbins + 0x2a);
-  param_1->smallbins[0x2f] = (malloc_chunk *)(param_1->smallbins + 0x2c);
-  param_1->smallbins[0x2e] = (malloc_chunk *)(param_1->smallbins + 0x2c);
-  param_1->smallbins[0x31] = (malloc_chunk *)(param_1->smallbins + 0x2e);
-  param_1->smallbins[0x30] = (malloc_chunk *)(param_1->smallbins + 0x2e);
-  param_1->smallbins[0x33] = (malloc_chunk *)(param_1->smallbins + 0x30);
-  param_1->smallbins[0x32] = (malloc_chunk *)(param_1->smallbins + 0x30);
-  param_1->smallbins[0x35] = (malloc_chunk *)(param_1->smallbins + 0x32);
-  param_1->smallbins[0x34] = (malloc_chunk *)(param_1->smallbins + 0x32);
-  param_1->smallbins[0x37] = (malloc_chunk *)(param_1->smallbins + 0x34);
-  param_1->smallbins[0x36] = (malloc_chunk *)(param_1->smallbins + 0x34);
-  param_1->smallbins[0x39] = (malloc_chunk *)(param_1->smallbins + 0x36);
-  param_1->smallbins[0x38] = (malloc_chunk *)(param_1->smallbins + 0x36);
-  param_1->smallbins[0x3b] = (malloc_chunk *)(param_1->smallbins + 0x38);
-  param_1->smallbins[0x3a] = (malloc_chunk *)(param_1->smallbins + 0x38);
-  param_1->smallbins[0x3d] = (malloc_chunk *)(param_1->smallbins + 0x3a);
-  param_1->smallbins[0x3c] = (malloc_chunk *)(param_1->smallbins + 0x3a);
-  param_1->smallbins[0x3f] = (malloc_chunk *)(param_1->smallbins + 0x3c);
-  param_1->smallbins[0x3e] = (malloc_chunk *)(param_1->smallbins + 0x3c);
-  param_1->smallbins[0x41] = (malloc_chunk *)(param_1->smallbins + 0x3e);
-  param_1->smallbins[0x40] = (malloc_chunk *)(param_1->smallbins + 0x3e);
+  m->smallbins[3] = (malloc_chunk *)m->smallbins;
+  m->smallbins[2] = (malloc_chunk *)m->smallbins;
+  m->smallbins[5] = (malloc_chunk *)(m->smallbins + 2);
+  m->smallbins[4] = (malloc_chunk *)(m->smallbins + 2);
+  m->smallbins[7] = (malloc_chunk *)(m->smallbins + 4);
+  m->smallbins[6] = (malloc_chunk *)(m->smallbins + 4);
+  m->smallbins[9] = (malloc_chunk *)(m->smallbins + 6);
+  m->smallbins[8] = (malloc_chunk *)(m->smallbins + 6);
+  m->smallbins[0xb] = (malloc_chunk *)(m->smallbins + 8);
+  m->smallbins[10] = (malloc_chunk *)(m->smallbins + 8);
+  m->smallbins[0xd] = (malloc_chunk *)(m->smallbins + 10);
+  m->smallbins[0xc] = (malloc_chunk *)(m->smallbins + 10);
+  m->smallbins[0xf] = (malloc_chunk *)(m->smallbins + 0xc);
+  m->smallbins[0xe] = (malloc_chunk *)(m->smallbins + 0xc);
+  m->smallbins[0x11] = (malloc_chunk *)(m->smallbins + 0xe);
+  m->smallbins[0x10] = (malloc_chunk *)(m->smallbins + 0xe);
+  m->smallbins[0x13] = (malloc_chunk *)(m->smallbins + 0x10);
+  m->smallbins[0x12] = (malloc_chunk *)(m->smallbins + 0x10);
+  m->smallbins[0x15] = (malloc_chunk *)(m->smallbins + 0x12);
+  m->smallbins[0x14] = (malloc_chunk *)(m->smallbins + 0x12);
+  m->smallbins[0x17] = (malloc_chunk *)(m->smallbins + 0x14);
+  m->smallbins[0x16] = (malloc_chunk *)(m->smallbins + 0x14);
+  m->smallbins[0x19] = (malloc_chunk *)(m->smallbins + 0x16);
+  m->smallbins[0x18] = (malloc_chunk *)(m->smallbins + 0x16);
+  m->smallbins[0x1b] = (malloc_chunk *)(m->smallbins + 0x18);
+  m->smallbins[0x1a] = (malloc_chunk *)(m->smallbins + 0x18);
+  m->smallbins[0x1d] = (malloc_chunk *)(m->smallbins + 0x1a);
+  m->smallbins[0x1c] = (malloc_chunk *)(m->smallbins + 0x1a);
+  m->smallbins[0x1f] = (malloc_chunk *)(m->smallbins + 0x1c);
+  m->smallbins[0x1e] = (malloc_chunk *)(m->smallbins + 0x1c);
+  m->smallbins[0x21] = (malloc_chunk *)(m->smallbins + 0x1e);
+  m->smallbins[0x20] = (malloc_chunk *)(m->smallbins + 0x1e);
+  m->smallbins[0x23] = (malloc_chunk *)(m->smallbins + 0x20);
+  m->smallbins[0x22] = (malloc_chunk *)(m->smallbins + 0x20);
+  m->smallbins[0x25] = (malloc_chunk *)(m->smallbins + 0x22);
+  m->smallbins[0x24] = (malloc_chunk *)(m->smallbins + 0x22);
+  m->smallbins[0x27] = (malloc_chunk *)(m->smallbins + 0x24);
+  m->smallbins[0x26] = (malloc_chunk *)(m->smallbins + 0x24);
+  m->smallbins[0x29] = (malloc_chunk *)(m->smallbins + 0x26);
+  m->smallbins[0x28] = (malloc_chunk *)(m->smallbins + 0x26);
+  m->smallbins[0x2b] = (malloc_chunk *)(m->smallbins + 0x28);
+  m->smallbins[0x2a] = (malloc_chunk *)(m->smallbins + 0x28);
+  m->smallbins[0x2d] = (malloc_chunk *)(m->smallbins + 0x2a);
+  m->smallbins[0x2c] = (malloc_chunk *)(m->smallbins + 0x2a);
+  m->smallbins[0x2f] = (malloc_chunk *)(m->smallbins + 0x2c);
+  m->smallbins[0x2e] = (malloc_chunk *)(m->smallbins + 0x2c);
+  m->smallbins[0x31] = (malloc_chunk *)(m->smallbins + 0x2e);
+  m->smallbins[0x30] = (malloc_chunk *)(m->smallbins + 0x2e);
+  m->smallbins[0x33] = (malloc_chunk *)(m->smallbins + 0x30);
+  m->smallbins[0x32] = (malloc_chunk *)(m->smallbins + 0x30);
+  m->smallbins[0x35] = (malloc_chunk *)(m->smallbins + 0x32);
+  m->smallbins[0x34] = (malloc_chunk *)(m->smallbins + 0x32);
+  m->smallbins[0x37] = (malloc_chunk *)(m->smallbins + 0x34);
+  m->smallbins[0x36] = (malloc_chunk *)(m->smallbins + 0x34);
+  m->smallbins[0x39] = (malloc_chunk *)(m->smallbins + 0x36);
+  m->smallbins[0x38] = (malloc_chunk *)(m->smallbins + 0x36);
+  m->smallbins[0x3b] = (malloc_chunk *)(m->smallbins + 0x38);
+  m->smallbins[0x3a] = (malloc_chunk *)(m->smallbins + 0x38);
+  m->smallbins[0x3d] = (malloc_chunk *)(m->smallbins + 0x3a);
+  m->smallbins[0x3c] = (malloc_chunk *)(m->smallbins + 0x3a);
+  m->smallbins[0x3f] = (malloc_chunk *)(m->smallbins + 0x3c);
+  m->smallbins[0x3e] = (malloc_chunk *)(m->smallbins + 0x3c);
+  m->smallbins[0x41] = (malloc_chunk *)(m->smallbins + 0x3e);
+  m->smallbins[0x40] = (malloc_chunk *)(m->smallbins + 0x3e);
   return;
 }
 
 
 // 142A09840  prepend_alloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:2576)
 
-void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,ulong64 param_4)
+void * __cdecl prepend_alloc(malloc_state *m,char *newbase,char *oldbase,ulong64 nb)
 
 {
   char *pcVar1;
@@ -179,28 +179,28 @@ void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,u
   
   uVar13 = 0;
   uVar18 = uVar13;
-  if (((ulonglong)param_2 & 7) != 0) {
-    uVar18 = (ulonglong)(-((uint)param_2 & 7) & 7);
+  if (((ulonglong)newbase & 7) != 0) {
+    uVar18 = (ulonglong)(-((uint)newbase & 7) & 7);
   }
-  pcVar1 = param_2 + uVar18;
+  pcVar1 = newbase + uVar18;
   uVar18 = uVar13;
-  if (((ulonglong)param_3 & 7) != 0) {
-    uVar18 = (ulonglong)(-((uint)param_3 & 7) & 7);
+  if (((ulonglong)oldbase & 7) != 0) {
+    uVar18 = (ulonglong)(-((uint)oldbase & 7) & 7);
   }
-  pmVar16 = (malloc_tree_chunk *)(param_3 + uVar18);
-  pmVar2 = (malloc_chunk *)(pcVar1 + param_4);
-  uVar18 = (longlong)pmVar16 + (-param_4 - (longlong)pcVar1);
-  *(ulong64 *)(pcVar1 + 8) = param_4 | 3;
-  if (pmVar16 == (malloc_tree_chunk *)param_1->top) {
-    param_1->topsize = param_1->topsize + uVar18;
-    param_1->top = pmVar2;
-    pmVar2->head = param_1->topsize | 1;
+  pmVar16 = (malloc_tree_chunk *)(oldbase + uVar18);
+  pmVar2 = (malloc_chunk *)(pcVar1 + nb);
+  uVar18 = (longlong)pmVar16 + (-nb - (longlong)pcVar1);
+  *(ulong64 *)(pcVar1 + 8) = nb | 3;
+  if (pmVar16 == (malloc_tree_chunk *)m->top) {
+    m->topsize = m->topsize + uVar18;
+    m->top = pmVar2;
+    pmVar2->head = m->topsize | 1;
     return pcVar1 + 0x10;
   }
-  if (pmVar16 == (malloc_tree_chunk *)param_1->dv) {
-    param_1->dvsize = param_1->dvsize + uVar18;
-    uVar18 = param_1->dvsize;
-    param_1->dv = pmVar2;
+  if (pmVar16 == (malloc_tree_chunk *)m->dv) {
+    m->dvsize = m->dvsize + uVar18;
+    uVar18 = m->dvsize;
+    m->dv = pmVar2;
     pmVar2->head = uVar18 | 1;
     *(ulonglong *)((longlong)&pmVar2->prev_foot + uVar18) = uVar18;
     return pcVar1 + 0x10;
@@ -211,7 +211,7 @@ void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,u
     pmVar12 = pmVar16->fd;
     pmVar4 = pmVar16->bk;
     if (pmVar12 == pmVar4) {
-      param_1->smallmap = param_1->smallmap & ~(1 << ((uint)(uVar3 >> 3) & 0x1f));
+      m->smallmap = m->smallmap & ~(1 << ((uint)(uVar3 >> 3) & 0x1f));
     }
     else {
       pmVar12->bk = pmVar4;
@@ -249,10 +249,10 @@ void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,u
     }
 LAB_142a09995:
     if (pmVar4 != (malloc_tree_chunk *)0x0) {
-      if (pmVar16 == param_1->treebins[*(uint *)(pmVar16->child + 3)]) {
-        param_1->treebins[*(uint *)(pmVar16->child + 3)] = pmVar12;
+      if (pmVar16 == m->treebins[*(uint *)(pmVar16->child + 3)]) {
+        m->treebins[*(uint *)(pmVar16->child + 3)] = pmVar12;
         if (pmVar12 == (malloc_tree_chunk *)0x0) {
-          param_1->treemap = param_1->treemap & ~(1 << (*(uint *)(pmVar16->child + 3) & 0x1f));
+          m->treemap = m->treemap & ~(1 << (*(uint *)(pmVar16->child + 3) & 0x1f));
         }
         else {
 LAB_142a099db:
@@ -288,9 +288,9 @@ LAB_142a09a0c:
   *(ulonglong *)((longlong)&pmVar2->prev_foot + uVar18) = uVar18;
   if (uVar18 >> 3 < 0x20) {
     uVar9 = (uint)(uVar18 >> 3);
-    pmVar6 = (malloc_chunk *)(param_1->smallbins + uVar9 * 2);
-    if ((param_1->smallmap >> (uVar9 & 0x1f) & 1) == 0) {
-      param_1->smallmap = param_1->smallmap | 1 << (uVar9 & 0x1f);
+    pmVar6 = (malloc_chunk *)(m->smallbins + uVar9 * 2);
+    if ((m->smallmap >> (uVar9 & 0x1f) & 1) == 0) {
+      m->smallmap = m->smallmap | 1 << (uVar9 & 0x1f);
       pmVar17 = pmVar6;
     }
     else {
@@ -321,9 +321,9 @@ LAB_142a09a0c:
   *(uint *)&pmVar2[1].bk = uVar9;
   pmVar2[1].head = 0;
   pmVar2[1].prev_foot = 0;
-  pmVar6 = (malloc_chunk *)(param_1->treebins + uVar9);
-  if ((param_1->treemap >> (uVar9 & 0x1f) & 1) == 0) {
-    param_1->treemap = param_1->treemap | 1 << (uVar9 & 0x1f);
+  pmVar6 = (malloc_chunk *)(m->treebins + uVar9);
+  if ((m->treemap >> (uVar9 & 0x1f) & 1) == 0) {
+    m->treemap = m->treemap | 1 << (uVar9 & 0x1f);
     pmVar6->prev_foot = (ulong64)pmVar2;
     pmVar2[1].fd = pmVar6;
     pmVar2->bk = pmVar2;
@@ -362,7 +362,7 @@ LAB_142a09a0c:
 
 // 142A074A0  add_segment  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:2619)
 
-void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3,uint param_4)
+void __cdecl add_segment(malloc_state *m,char *tbase,ulong64 tsize,uint mmapped)
 
 {
   malloc_chunk **ppmVar1;
@@ -382,8 +382,8 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3,uin
   malloc_segment *pmVar15;
   ulonglong uVar16;
   
-  pmVar2 = param_1->top;
-  pmVar15 = &param_1->seg;
+  pmVar2 = m->top;
+  pmVar15 = &m->seg;
   do {
     if (((malloc_chunk *)pmVar15->base <= pmVar2) &&
        (pmVar2 < (malloc_chunk *)
@@ -402,32 +402,32 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3,uin
   if ((malloc_chunk *)(pcVar14 + (uVar16 - 0x4f)) < pmVar2 + 1) {
     pmVar13 = pmVar2;
   }
-  if (((ulonglong)param_2 & 7) == 0) {
+  if (((ulonglong)tbase & 7) == 0) {
     uVar16 = 0;
   }
   else {
-    uVar16 = (ulonglong)(-((uint)param_2 & 7) & 7);
+    uVar16 = (ulonglong)(-((uint)tbase & 7) & 7);
   }
-  pmVar10 = (malloc_chunk *)(param_2 + uVar16);
-  uVar16 = (param_3 - 0x48) - uVar16;
-  param_1->top = pmVar10;
-  param_1->topsize = uVar16;
+  pmVar10 = (malloc_chunk *)(tbase + uVar16);
+  uVar16 = (tsize - 0x48) - uVar16;
+  m->top = pmVar10;
+  m->topsize = uVar16;
   pmVar10->head = uVar16 | 1;
   *(undefined8 *)((longlong)pmVar10 + uVar16 + 8) = 0x48;
-  param_1->trim_check = (param_1->m_params).trim_threshold;
+  m->trim_check = (m->m_params).trim_threshold;
   ppmVar1 = &pmVar13[1].fd;
   pmVar13->head = 0x2b;
-  pmVar10 = (malloc_chunk *)(param_1->seg).size;
-  pmVar15 = (param_1->seg).next;
-  uVar4 = *(ulong64 *)&(param_1->seg).sflags;
-  pmVar13->fd = (malloc_chunk *)(param_1->seg).base;
+  pmVar10 = (malloc_chunk *)(m->seg).size;
+  pmVar15 = (m->seg).next;
+  uVar4 = *(ulong64 *)&(m->seg).sflags;
+  pmVar13->fd = (malloc_chunk *)(m->seg).base;
   pmVar13->bk = pmVar10;
   pmVar13[1].prev_foot = (ulong64)pmVar15;
   pmVar13[1].head = uVar4;
-  (param_1->seg).base = param_2;
-  (param_1->seg).size = param_3;
-  (param_1->seg).sflags = param_4;
-  (param_1->seg).next = (malloc_segment *)&pmVar13->fd;
+  (m->seg).base = tbase;
+  (m->seg).size = tsize;
+  (m->seg).sflags = mmapped;
+  (m->seg).next = (malloc_segment *)&pmVar13->fd;
   *ppmVar1 = (malloc_chunk *)0xb;
   for (ppmVar11 = &pmVar13[1].bk; ppmVar11 < pcVar14; ppmVar11 = ppmVar11 + 1) {
     ppmVar1[1] = (malloc_chunk *)0xb;
@@ -440,9 +440,9 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3,uin
     pmVar13->prev_foot = uVar16;
     if (uVar16 >> 3 < 0x20) {
       uVar7 = (uint)(uVar16 >> 3);
-      pmVar13 = (malloc_chunk *)(param_1->smallbins + uVar7 * 2);
-      if ((param_1->smallmap >> (uVar7 & 0x1f) & 1) == 0) {
-        param_1->smallmap = param_1->smallmap | 1 << (uVar7 & 0x1f);
+      pmVar13 = (malloc_chunk *)(m->smallbins + uVar7 * 2);
+      if ((m->smallmap >> (uVar7 & 0x1f) & 1) == 0) {
+        m->smallmap = m->smallmap | 1 << (uVar7 & 0x1f);
         pmVar10 = pmVar13;
       }
       else {
@@ -473,9 +473,9 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3,uin
       *(uint *)&pmVar2[1].bk = uVar7;
       pmVar2[1].head = 0;
       pmVar2[1].prev_foot = 0;
-      pmVar13 = (malloc_chunk *)(param_1->treebins + uVar7);
-      if ((param_1->treemap >> (uVar7 & 0x1f) & 1) == 0) {
-        param_1->treemap = param_1->treemap | 1 << (uVar7 & 0x1f);
+      pmVar13 = (malloc_chunk *)(m->treebins + uVar7);
+      if ((m->treemap >> (uVar7 & 0x1f) & 1) == 0) {
+        m->treemap = m->treemap | 1 << (uVar7 & 0x1f);
         pmVar13->prev_foot = (ulong64)pmVar2;
         pmVar2[1].fd = pmVar13;
         pmVar2->bk = pmVar2;
@@ -519,7 +519,7 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3,uin
 
 // 142A0A040  sys_alloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:2674)
 
-void * __cdecl sys_alloc(malloc_state *param_1,ulong64 param_2)
+void * __cdecl sys_alloc(malloc_state *m,ulong64 nb)
 
 {
   ulonglong *puVar1;
@@ -537,11 +537,10 @@ void * __cdecl sys_alloc(malloc_state *param_1,ulong64 param_2)
   malloc_chunk *pmVar13;
   ulonglong uVar14;
   
-  init_mparams(&param_1->m_params);
+  init_mparams(&m->m_params);
   uVar12 = 0;
-  if ((((param_1->mflags & 1) != 0) && ((param_1->m_params).mmap_threshold <= param_2)) &&
-     (uVar3 = (param_1->m_params).granularity, uVar14 = uVar3 + 0x37 + param_2 & ~(uVar3 - 1),
-     param_2 < uVar14)) {
+  if ((((m->mflags & 1) != 0) && ((m->m_params).mmap_threshold <= nb)) &&
+     (uVar3 = (m->m_params).granularity, uVar14 = uVar3 + 0x37 + nb & ~(uVar3 - 1), nb < uVar14)) {
     pcVar5 = VirtualAlloc((LPVOID)0x0,uVar14,0x103000,4);
     pcVar11 = (char *)0xffffffffffffffff;
     if (pcVar5 != (char *)0x0) {
@@ -558,55 +557,55 @@ void * __cdecl sys_alloc(malloc_state *param_1,ulong64 param_2)
       puVar1[1] = lVar9 - 0x20U | 2;
       *(undefined8 *)((longlong)puVar1 + lVar9 + -0x18) = 0xb;
       *(undefined8 *)((longlong)puVar1 + lVar9 + -0x10) = 0;
-      if (pcVar11 < param_1->least_addr) {
-        param_1->least_addr = pcVar11;
+      if (pcVar11 < m->least_addr) {
+        m->least_addr = pcVar11;
       }
-      uVar14 = param_1->footprint + uVar14;
-      param_1->footprint = uVar14;
-      if (param_1->max_footprint < uVar14) {
-        param_1->max_footprint = uVar14;
+      uVar14 = m->footprint + uVar14;
+      m->footprint = uVar14;
+      if (m->max_footprint < uVar14) {
+        m->max_footprint = uVar14;
       }
       if (puVar1 + 2 != (ulonglong *)0x0) {
         return puVar1 + 2;
       }
     }
   }
-  uVar3 = (param_1->m_params).granularity;
-  uVar14 = uVar3 + 0x49 + param_2 & ~(uVar3 - 1);
-  if (param_2 < uVar14) {
+  uVar3 = (m->m_params).granularity;
+  uVar14 = uVar3 + 0x49 + nb & ~(uVar3 - 1);
+  if (nb < uVar14) {
     pmVar6 = VirtualAlloc((LPVOID)0x0,uVar14,0x3000,4);
     pmVar13 = (malloc_chunk *)0xffffffffffffffff;
     if (pmVar6 != (malloc_chunk *)0x0) {
       pmVar13 = pmVar6;
     }
     if (pmVar13 != (malloc_chunk *)0xffffffffffffffff) {
-      uVar10 = param_1->footprint + uVar14;
-      param_1->footprint = uVar10;
-      if (param_1->max_footprint < uVar10) {
-        param_1->max_footprint = uVar10;
+      uVar10 = m->footprint + uVar14;
+      m->footprint = uVar10;
+      if (m->max_footprint < uVar10) {
+        m->max_footprint = uVar10;
       }
-      pmVar6 = param_1->top;
-      pmVar7 = &param_1->seg;
+      pmVar6 = m->top;
+      pmVar7 = &m->seg;
       pmVar4 = pmVar7;
       if (pmVar6 == (malloc_chunk *)0x0) {
         pmVar7->base = (char *)pmVar13;
-        param_1->magic = (param_1->m_params).magic;
-        param_1->least_addr = (char *)pmVar13;
-        (param_1->seg).size = uVar14;
-        (param_1->seg).sflags = 1;
-        init_bins(param_1);
-        uVar10 = (longlong)param_1->smallbins +
-                 ((*(ulonglong *)&param_1[-1].m_params.default_mflags & 0xfffffffffffffffc) - 0x50);
+        m->magic = (m->m_params).magic;
+        m->least_addr = (char *)pmVar13;
+        (m->seg).size = uVar14;
+        (m->seg).sflags = 1;
+        init_bins(m);
+        uVar10 = (longlong)m->smallbins +
+                 ((*(ulonglong *)&m[-1].m_params.default_mflags & 0xfffffffffffffffc) - 0x50);
         if ((uVar10 & 7) != 0) {
           uVar12 = (ulonglong)(-((uint)uVar10 & 7) & 7);
         }
         uVar14 = (longlong)pmVar13 + ((uVar14 + (-0x48 - uVar10)) - uVar12);
         pmVar13 = (malloc_chunk *)(uVar12 + uVar10);
-        param_1->top = pmVar13;
-        param_1->topsize = uVar14;
+        m->top = pmVar13;
+        m->topsize = uVar14;
         pmVar13->head = uVar14 | 1;
         *(undefined8 *)((longlong)pmVar13 + uVar14 + 8) = 0x48;
-        param_1->trim_check = (param_1->m_params).trim_threshold;
+        m->trim_check = (m->m_params).trim_threshold;
       }
       else {
         for (; pmVar4 != (malloc_segment *)0x0; pmVar4 = pmVar4->next) {
@@ -616,14 +615,14 @@ void * __cdecl sys_alloc(malloc_state *param_1,ulong64 param_2)
             if ((((pmVar4->sflags & 8) == 0) && ((pmVar4->sflags & 1) != 0)) &&
                (((malloc_chunk *)pmVar4->base <= pmVar6 && (pmVar6 < pmVar2)))) {
               pmVar4->size = pmVar4->size + uVar14;
-              init_top(param_1,param_1->top,param_1->topsize + uVar14);
+              init_top(m,m->top,m->topsize + uVar14);
               goto LAB_142a0a2b9;
             }
             break;
           }
         }
-        if (pmVar13 < (malloc_chunk *)param_1->least_addr) {
-          param_1->least_addr = (char *)pmVar13;
+        if (pmVar13 < (malloc_chunk *)m->least_addr) {
+          m->least_addr = (char *)pmVar13;
         }
         if (pmVar7 != (malloc_segment *)0x0) {
           do {
@@ -632,7 +631,7 @@ void * __cdecl sys_alloc(malloc_state *param_1,ulong64 param_2)
               if (((pmVar7->sflags & 8) == 0) && ((pmVar7->sflags & 1) != 0)) {
                 pmVar7->size = pmVar7->size + uVar14;
                 pmVar7->base = (char *)pmVar13;
-                pvVar8 = prepend_alloc(param_1,(char *)pmVar13,pcVar11,param_2);
+                pvVar8 = prepend_alloc(m,(char *)pmVar13,pcVar11,nb);
                 return pvVar8;
               }
               break;
@@ -640,17 +639,17 @@ void * __cdecl sys_alloc(malloc_state *param_1,ulong64 param_2)
             pmVar7 = pmVar7->next;
           } while (pmVar7 != (malloc_segment *)0x0);
         }
-        add_segment(param_1,(char *)pmVar13,uVar14,1);
+        add_segment(m,(char *)pmVar13,uVar14,1);
       }
 LAB_142a0a2b9:
-      if (param_2 < param_1->topsize) {
-        pmVar6 = param_1->top;
-        uVar12 = param_1->topsize - param_2;
-        param_1->topsize = uVar12;
-        pmVar13 = (malloc_chunk *)((longlong)&pmVar6->prev_foot + param_2);
-        param_1->top = pmVar13;
+      if (nb < m->topsize) {
+        pmVar6 = m->top;
+        uVar12 = m->topsize - nb;
+        m->topsize = uVar12;
+        pmVar13 = (malloc_chunk *)((longlong)&pmVar6->prev_foot + nb);
+        m->top = pmVar13;
         pmVar13->head = uVar12 | 1;
-        pmVar6->head = param_2 | 3;
+        pmVar6->head = nb | 3;
         return &pmVar6->fd;
       }
     }
@@ -661,184 +660,184 @@ LAB_142a0a2b9:
 
 // 142A09C90  release_unused_segments  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:2890)
 
-ulong64 __cdecl release_unused_segments(malloc_state *param_1)
+ulong64 __cdecl release_unused_segments(malloc_state *m)
 
 {
   malloc_tree_chunk *pmVar1;
-  char *pcVar2;
-  ulong64 uVar3;
-  malloc_segment *pmVar4;
-  malloc_tree_chunk *pmVar5;
-  malloc_tree_chunk *pmVar6;
-  longlong lVar7;
-  malloc_segment *pmVar8;
+  char *ptr;
+  ulong64 size;
+  malloc_segment *pmVar2;
+  malloc_tree_chunk *pmVar3;
+  malloc_tree_chunk *pmVar4;
+  longlong lVar5;
+  malloc_segment *pmVar6;
+  malloc_segment *pmVar7;
+  malloc_tree_chunk **ppmVar8;
   malloc_segment *pmVar9;
-  malloc_tree_chunk **ppmVar10;
-  malloc_segment *pmVar11;
-  int iVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  byte bVar15;
-  uint uVar16;
-  uint uVar17;
-  malloc_tree_chunk *pmVar18;
-  ulonglong uVar19;
-  malloc_tree_chunk **ppmVar20;
-  ulong64 uVar21;
+  int iVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  byte bVar13;
+  uint uVar14;
+  uint uVar15;
+  malloc_tree_chunk *pmVar16;
+  ulonglong uVar17;
+  malloc_tree_chunk **ppmVar18;
+  ulong64 uVar19;
   
-  uVar21 = 0;
-  pmVar11 = &param_1->seg;
-  pmVar4 = (param_1->seg).next;
+  uVar19 = 0;
+  pmVar9 = &m->seg;
+  pmVar2 = (m->seg).next;
 joined_r0x000142a09cb3:
   do {
     do {
       do {
-        pmVar9 = pmVar4;
-        pmVar8 = pmVar11;
-        if (pmVar9 == (malloc_segment *)0x0) {
-          return uVar21;
+        pmVar7 = pmVar2;
+        pmVar6 = pmVar9;
+        if (pmVar7 == (malloc_segment *)0x0) {
+          return uVar19;
         }
-        uVar14 = 0;
-        pcVar2 = pmVar9->base;
-        uVar3 = pmVar9->size;
-        pmVar4 = pmVar9->next;
-        pmVar11 = pmVar9;
-      } while (((byte)pmVar9->sflags & 9) != 1);
-      if (((ulonglong)pcVar2 & 7) != 0) {
-        uVar14 = (ulonglong)(-((uint)pcVar2 & 7) & 7);
+        uVar12 = 0;
+        ptr = pmVar7->base;
+        size = pmVar7->size;
+        pmVar2 = pmVar7->next;
+        pmVar9 = pmVar7;
+      } while (((byte)pmVar7->sflags & 9) != 1);
+      if (((ulonglong)ptr & 7) != 0) {
+        uVar12 = (ulonglong)(-((uint)ptr & 7) & 7);
       }
-      pmVar1 = (malloc_tree_chunk *)(pcVar2 + uVar14);
-      uVar14 = *(ulonglong *)(pcVar2 + uVar14 + 8);
-      uVar19 = uVar14 & 0xfffffffffffffffc;
-    } while (((uVar14 & 2) != 0) ||
-            ((char *)((longlong)pmVar1->child + (uVar19 - 0x20)) < pcVar2 + (uVar3 - 0x48)));
-    if (pmVar1 == (malloc_tree_chunk *)param_1->dv) {
-      param_1->dv = (malloc_chunk *)0x0;
-      param_1->dvsize = 0;
+      pmVar1 = (malloc_tree_chunk *)(ptr + uVar12);
+      uVar12 = *(ulonglong *)(ptr + uVar12 + 8);
+      uVar17 = uVar12 & 0xfffffffffffffffc;
+    } while (((uVar12 & 2) != 0) ||
+            ((char *)((longlong)pmVar1->child + (uVar17 - 0x20)) < ptr + (size - 0x48)));
+    if (pmVar1 == (malloc_tree_chunk *)m->dv) {
+      m->dv = (malloc_chunk *)0x0;
+      m->dvsize = 0;
     }
     else {
-      pmVar18 = pmVar1->bk;
-      pmVar6 = pmVar1->child[2];
-      if (pmVar18 == pmVar1) {
-        pmVar5 = pmVar1->child[1];
-        ppmVar10 = pmVar1->child + 1;
+      pmVar16 = pmVar1->bk;
+      pmVar4 = pmVar1->child[2];
+      if (pmVar16 == pmVar1) {
+        pmVar3 = pmVar1->child[1];
+        ppmVar8 = pmVar1->child + 1;
         if (pmVar1->child[1] == (malloc_tree_chunk *)0x0) {
-          pmVar18 = pmVar1->child[0];
-          pmVar5 = pmVar18;
-          ppmVar10 = pmVar1->child;
-          if (pmVar18 == (malloc_tree_chunk *)0x0) goto LAB_142a09d90;
+          pmVar16 = pmVar1->child[0];
+          pmVar3 = pmVar16;
+          ppmVar8 = pmVar1->child;
+          if (pmVar16 == (malloc_tree_chunk *)0x0) goto LAB_142a09d90;
         }
         do {
           do {
-            ppmVar20 = ppmVar10;
-            pmVar18 = pmVar5;
-            pmVar5 = pmVar18->child[1];
-            ppmVar10 = pmVar18->child + 1;
-          } while (pmVar18->child[1] != (malloc_tree_chunk *)0x0);
-          pmVar5 = pmVar18->child[0];
-          ppmVar10 = pmVar18->child;
-        } while (pmVar18->child[0] != (malloc_tree_chunk *)0x0);
-        *ppmVar20 = (malloc_tree_chunk *)0x0;
+            ppmVar18 = ppmVar8;
+            pmVar16 = pmVar3;
+            pmVar3 = pmVar16->child[1];
+            ppmVar8 = pmVar16->child + 1;
+          } while (pmVar16->child[1] != (malloc_tree_chunk *)0x0);
+          pmVar3 = pmVar16->child[0];
+          ppmVar8 = pmVar16->child;
+        } while (pmVar16->child[0] != (malloc_tree_chunk *)0x0);
+        *ppmVar18 = (malloc_tree_chunk *)0x0;
       }
       else {
-        pmVar5 = pmVar1->fd;
-        pmVar5->bk = pmVar18;
-        pmVar18->fd = pmVar5;
+        pmVar3 = pmVar1->fd;
+        pmVar3->bk = pmVar16;
+        pmVar16->fd = pmVar3;
       }
 LAB_142a09d90:
-      if (pmVar6 != (malloc_tree_chunk *)0x0) {
-        if (pmVar1 == param_1->treebins[*(uint *)(pmVar1->child + 3)]) {
-          param_1->treebins[*(uint *)(pmVar1->child + 3)] = pmVar18;
-          if (pmVar18 == (malloc_tree_chunk *)0x0) {
-            param_1->treemap = param_1->treemap & ~(1 << (*(uint *)(pmVar1->child + 3) & 0x1f));
+      if (pmVar4 != (malloc_tree_chunk *)0x0) {
+        if (pmVar1 == m->treebins[*(uint *)(pmVar1->child + 3)]) {
+          m->treebins[*(uint *)(pmVar1->child + 3)] = pmVar16;
+          if (pmVar16 == (malloc_tree_chunk *)0x0) {
+            m->treemap = m->treemap & ~(1 << (*(uint *)(pmVar1->child + 3) & 0x1f));
           }
           else {
 LAB_142a09dd2:
-            pmVar18->child[2] = pmVar6;
-            pmVar6 = pmVar1->child[0];
-            if (pmVar6 != (malloc_tree_chunk *)0x0) {
-              pmVar18->child[0] = pmVar6;
-              pmVar6->parent = pmVar18;
+            pmVar16->child[2] = pmVar4;
+            pmVar4 = pmVar1->child[0];
+            if (pmVar4 != (malloc_tree_chunk *)0x0) {
+              pmVar16->child[0] = pmVar4;
+              pmVar4->parent = pmVar16;
             }
-            pmVar6 = pmVar1->child[1];
-            if (pmVar6 != (malloc_tree_chunk *)0x0) {
-              pmVar18->child[1] = pmVar6;
-              pmVar6->parent = pmVar18;
+            pmVar4 = pmVar1->child[1];
+            if (pmVar4 != (malloc_tree_chunk *)0x0) {
+              pmVar16->child[1] = pmVar4;
+              pmVar4->parent = pmVar16;
             }
           }
         }
         else {
-          if (pmVar6->child[0] == pmVar1) {
-            pmVar6->child[0] = pmVar18;
+          if (pmVar4->child[0] == pmVar1) {
+            pmVar4->child[0] = pmVar16;
           }
           else {
-            pmVar6->child[1] = pmVar18;
+            pmVar4->child[1] = pmVar16;
           }
-          if (pmVar18 != (malloc_tree_chunk *)0x0) goto LAB_142a09dd2;
+          if (pmVar16 != (malloc_tree_chunk *)0x0) goto LAB_142a09dd2;
         }
       }
     }
-    iVar12 = win32munmap(pcVar2,uVar3);
-    if (iVar12 == 0) {
-      param_1->footprint = param_1->footprint - uVar3;
-      uVar21 = uVar21 + uVar3;
-      pmVar8->next = pmVar4;
-      pmVar11 = pmVar8;
+    iVar10 = win32munmap(ptr,size);
+    if (iVar10 == 0) {
+      m->footprint = m->footprint - size;
+      uVar19 = uVar19 + size;
+      pmVar6->next = pmVar2;
+      pmVar9 = pmVar6;
     }
     else {
-      if (uVar14 >> 8 == 0) {
-        uVar13 = 0;
+      if (uVar12 >> 8 == 0) {
+        uVar11 = 0;
       }
-      else if (uVar14 >> 8 < 0x10000) {
-        iVar12 = (int)(uVar14 >> 8);
-        uVar13 = iVar12 - 0x100U >> 0x10 & 8;
-        iVar12 = iVar12 << (sbyte)uVar13;
-        uVar16 = iVar12 - 0x1000U >> 0x10 & 4;
-        iVar12 = iVar12 << (sbyte)uVar16;
-        uVar17 = iVar12 - 0x4000U >> 0x10 & 2;
-        iVar12 = (((uint)(iVar12 << (sbyte)uVar17) >> 0xf) - uVar17) - (uVar13 + uVar16);
-        uVar13 = ((uint)(uVar19 >> ((char)iVar12 + 0x15U & 0x3f)) & 1) + 0x1c + iVar12 * 2;
+      else if (uVar12 >> 8 < 0x10000) {
+        iVar10 = (int)(uVar12 >> 8);
+        uVar11 = iVar10 - 0x100U >> 0x10 & 8;
+        iVar10 = iVar10 << (sbyte)uVar11;
+        uVar14 = iVar10 - 0x1000U >> 0x10 & 4;
+        iVar10 = iVar10 << (sbyte)uVar14;
+        uVar15 = iVar10 - 0x4000U >> 0x10 & 2;
+        iVar10 = (((uint)(iVar10 << (sbyte)uVar15) >> 0xf) - uVar15) - (uVar11 + uVar14);
+        uVar11 = ((uint)(uVar17 >> ((char)iVar10 + 0x15U & 0x3f)) & 1) + 0x1c + iVar10 * 2;
       }
       else {
-        uVar13 = 0x1f;
+        uVar11 = 0x1f;
       }
-      bVar15 = 0;
-      *(uint *)(pmVar1->child + 3) = uVar13;
+      bVar13 = 0;
+      *(uint *)(pmVar1->child + 3) = uVar11;
       pmVar1->child[1] = (malloc_tree_chunk *)0x0;
       pmVar1->child[0] = (malloc_tree_chunk *)0x0;
-      pmVar18 = (malloc_tree_chunk *)(param_1->treebins + uVar13);
-      if ((param_1->treemap >> (uVar13 & 0x1f) & 1) == 0) {
-        param_1->treemap = param_1->treemap | 1 << (uVar13 & 0x1f);
-        pmVar18->prev_foot = (ulong64)pmVar1;
-        pmVar1->child[2] = pmVar18;
+      pmVar16 = (malloc_tree_chunk *)(m->treebins + uVar11);
+      if ((m->treemap >> (uVar11 & 0x1f) & 1) == 0) {
+        m->treemap = m->treemap | 1 << (uVar11 & 0x1f);
+        pmVar16->prev_foot = (ulong64)pmVar1;
+        pmVar1->child[2] = pmVar16;
         pmVar1->bk = pmVar1;
         pmVar1->fd = pmVar1;
       }
       else {
-        if (uVar13 != 0x1f) {
-          bVar15 = 0x3f - ((char)(uVar13 >> 1) + '\x06');
+        if (uVar11 != 0x1f) {
+          bVar13 = 0x3f - ((char)(uVar11 >> 1) + '\x06');
         }
-        uVar14 = ((malloc_tree_chunk *)pmVar18->prev_foot)->head;
-        pmVar18 = (malloc_tree_chunk *)pmVar18->prev_foot;
-        lVar7 = uVar19 << (bVar15 & 0x3f);
-        while ((uVar14 & 0xfffffffffffffffc) != uVar19) {
-          pmVar6 = *(malloc_tree_chunk **)((longlong)pmVar18 + (lVar7 >> 0x3f) * -8 + 0x20);
-          if (pmVar6 == (malloc_tree_chunk *)0x0) {
-            *(malloc_tree_chunk **)((longlong)pmVar18 + (lVar7 >> 0x3f) * -8 + 0x20) = pmVar1;
-            pmVar1->child[2] = pmVar18;
+        uVar12 = ((malloc_tree_chunk *)pmVar16->prev_foot)->head;
+        pmVar16 = (malloc_tree_chunk *)pmVar16->prev_foot;
+        lVar5 = uVar17 << (bVar13 & 0x3f);
+        while ((uVar12 & 0xfffffffffffffffc) != uVar17) {
+          pmVar4 = *(malloc_tree_chunk **)((longlong)pmVar16 + (lVar5 >> 0x3f) * -8 + 0x20);
+          if (pmVar4 == (malloc_tree_chunk *)0x0) {
+            *(malloc_tree_chunk **)((longlong)pmVar16 + (lVar5 >> 0x3f) * -8 + 0x20) = pmVar1;
+            pmVar1->child[2] = pmVar16;
             pmVar1->bk = pmVar1;
             pmVar1->fd = pmVar1;
             goto joined_r0x000142a09cb3;
           }
-          pmVar18 = pmVar6;
-          lVar7 = lVar7 * 2;
-          uVar14 = pmVar6->head;
+          pmVar16 = pmVar4;
+          lVar5 = lVar5 * 2;
+          uVar12 = pmVar4->head;
         }
-        pmVar6 = pmVar18->fd;
-        pmVar6->bk = pmVar1;
-        pmVar18->fd = pmVar1;
-        pmVar1->fd = pmVar6;
-        pmVar1->bk = pmVar18;
+        pmVar4 = pmVar16->fd;
+        pmVar4->bk = pmVar1;
+        pmVar16->fd = pmVar1;
+        pmVar1->fd = pmVar4;
+        pmVar1->bk = pmVar16;
         pmVar1->child[2] = (malloc_tree_chunk *)0x0;
       }
     }
@@ -850,7 +849,7 @@ LAB_142a09dd2:
 
 /* WARNING: Type propagation algorithm not settling */
 
-void * __cdecl tmalloc_large(malloc_state *param_1,ulong64 param_2)
+void * __cdecl tmalloc_large(malloc_state *m,ulong64 nb)
 
 {
   ulonglong *puVar1;
@@ -878,12 +877,12 @@ void * __cdecl tmalloc_large(malloc_state *param_1,ulong64 param_2)
   malloc_tree_chunk *pmVar23;
   
   pmVar22 = (malloc_tree_chunk *)0x0;
-  uVar18 = -param_2;
+  uVar18 = -nb;
   uVar17 = 0x1f;
   pmVar23 = pmVar22;
-  if (param_2 >> 8 != 0) {
-    if (param_2 >> 8 < 0x10000) {
-      iVar21 = (int)(param_2 >> 8);
+  if (nb >> 8 != 0) {
+    if (nb >> 8 < 0x10000) {
+      iVar21 = (int)(nb >> 8);
       uVar20 = iVar21 - 0x100U >> 0x10 & 8;
       iVar21 = iVar21 << (sbyte)uVar20;
       uVar6 = iVar21 - 0x1000U >> 0x10 & 4;
@@ -891,18 +890,17 @@ void * __cdecl tmalloc_large(malloc_state *param_1,ulong64 param_2)
       uVar7 = iVar21 - 0x4000U >> 0x10 & 2;
       iVar21 = (((uint)(iVar21 << (sbyte)uVar7) >> 0xf) - uVar7) - (uVar20 + uVar6);
       pmVar23 = (malloc_tree_chunk *)
-                (ulonglong)
-                (((uint)(param_2 >> ((char)iVar21 + 0x15U & 0x3f)) & 1) + 0x1c + iVar21 * 2);
+                (ulonglong)(((uint)(nb >> ((char)iVar21 + 0x15U & 0x3f)) & 1) + 0x1c + iVar21 * 2);
     }
     else {
       pmVar23 = (malloc_tree_chunk *)0x1f;
     }
   }
-  pmVar5 = param_1->treebins[(longlong)pmVar23];
+  pmVar5 = m->treebins[(longlong)pmVar23];
   pmVar10 = pmVar22;
   if (pmVar5 == (malloc_tree_chunk *)0x0) {
 LAB_142a0a58f:
-    uVar20 = -2 << ((byte)pmVar23 & 0x1f) & param_1->treemap;
+    uVar20 = -2 << ((byte)pmVar23 & 0x1f) & m->treemap;
     pmVar23 = pmVar5;
     if (uVar20 != 0) {
       uVar12 = (-uVar20 & uVar20) - 1;
@@ -915,12 +913,11 @@ LAB_142a0a58f:
       uVar8 = uVar12 >> 1 & 2;
       uVar12 = uVar12 >> (sbyte)uVar8;
       uVar9 = uVar12 >> 1 & 1;
-      pmVar23 = param_1->treebins[(uVar12 >> (sbyte)uVar9) + uVar20 + uVar6 + uVar7 + uVar8 + uVar9]
-      ;
+      pmVar23 = m->treebins[(uVar12 >> (sbyte)uVar9) + uVar20 + uVar6 + uVar7 + uVar8 + uVar9];
     }
     while (pmVar5 = pmVar23, pmVar5 != (malloc_tree_chunk *)0x0) {
 LAB_142a0a5f4:
-      uVar14 = (pmVar5->head & 0xfffffffffffffffc) - param_2;
+      uVar14 = (pmVar5->head & 0xfffffffffffffffc) - nb;
       pmVar3 = pmVar5;
       if (uVar18 <= uVar14) {
         uVar14 = uVar18;
@@ -941,13 +938,13 @@ LAB_142a0a5f4:
     if ((int)pmVar23 != 0x1f) {
       pmVar10 = (malloc_tree_chunk *)(0x3f - (ulonglong)((int)((ulonglong)pmVar23 >> 1) + 6));
     }
-    lVar15 = param_2 << ((byte)pmVar10 & 0x3f);
+    lVar15 = nb << ((byte)pmVar10 & 0x3f);
     pmVar3 = pmVar5;
     pmVar13 = pmVar22;
     uVar14 = uVar18;
     pmVar19 = pmVar22;
-    while ((pmVar5 = pmVar3, uVar11 = (pmVar5->head & 0xfffffffffffffffc) - param_2, uVar18 = uVar11
-           , pmVar10 = pmVar5, uVar14 <= uVar11 || (uVar11 != 0))) {
+    while ((pmVar5 = pmVar3, uVar11 = (pmVar5->head & 0xfffffffffffffffc) - nb, uVar18 = uVar11,
+           pmVar10 = pmVar5, uVar14 <= uVar11 || (uVar11 != 0))) {
       if (uVar14 <= uVar11) {
         uVar18 = uVar14;
       }
@@ -969,11 +966,11 @@ LAB_142a0a5f4:
     if (pmVar5 != (malloc_tree_chunk *)0x0) goto LAB_142a0a5f4;
     if (pmVar10 == (malloc_tree_chunk *)0x0) goto LAB_142a0a58f;
   }
-  if (param_1->dvsize - param_2 <= uVar18) {
+  if (m->dvsize - nb <= uVar18) {
     return (void *)0x0;
   }
   pmVar5 = pmVar10->bk;
-  pmVar23 = (malloc_tree_chunk *)((longlong)pmVar10->child + (param_2 - 0x20));
+  pmVar23 = (malloc_tree_chunk *)((longlong)pmVar10->child + (nb - 0x20));
   pmVar3 = pmVar10->parent;
   if (pmVar5 == pmVar10) {
     pmVar13 = pmVar10->child[1];
@@ -1003,10 +1000,10 @@ LAB_142a0a5f4:
   }
 LAB_142a0a6a4:
   if (pmVar3 != (malloc_tree_chunk *)0x0) {
-    if (pmVar10 == param_1->treebins[pmVar10->index]) {
-      param_1->treebins[pmVar10->index] = pmVar5;
+    if (pmVar10 == m->treebins[pmVar10->index]) {
+      m->treebins[pmVar10->index] = pmVar5;
       if (pmVar5 == (malloc_tree_chunk *)0x0) {
-        param_1->treemap = param_1->treemap & ~(1 << (pmVar10->index & 0x1f));
+        m->treemap = m->treemap & ~(1 << (pmVar10->index & 0x1f));
         goto LAB_142a0a70e;
       }
     }
@@ -1033,12 +1030,12 @@ LAB_142a0a6a4:
   }
 LAB_142a0a70e:
   if (uVar18 < 0x20) {
-    pmVar10->head = uVar18 + param_2 | 3;
-    puVar1 = (ulonglong *)((longlong)pmVar10->child + param_2 + uVar18 + -0x18);
+    pmVar10->head = uVar18 + nb | 3;
+    puVar1 = (ulonglong *)((longlong)pmVar10->child + nb + uVar18 + -0x18);
     *puVar1 = *puVar1 | 1;
     return &pmVar10->fd;
   }
-  pmVar10->head = param_2 | 3;
+  pmVar10->head = nb | 3;
   pmVar23->head = uVar18 | 1;
   *(ulonglong *)((longlong)&pmVar23->prev_foot + uVar18) = uVar18;
   if (0x1f < uVar18 >> 3) {
@@ -1058,8 +1055,8 @@ LAB_142a0a70e:
     pmVar23->index = uVar17;
     pmVar23->child[1] = (malloc_tree_chunk *)0x0;
     pmVar23->child[0] = (malloc_tree_chunk *)0x0;
-    pmVar5 = (malloc_tree_chunk *)(param_1->treebins + uVar17);
-    if ((param_1->treemap >> (uVar17 & 0x1f) & 1) != 0) {
+    pmVar5 = (malloc_tree_chunk *)(m->treebins + uVar17);
+    if ((m->treemap >> (uVar17 & 0x1f) & 1) != 0) {
       if (uVar17 != 0x1f) {
         pmVar22 = (malloc_tree_chunk *)(0x3f - (ulonglong)((uVar17 >> 1) + 6));
       }
@@ -1088,7 +1085,7 @@ LAB_142a0a70e:
       pmVar23->fd = pmVar23;
       return &pmVar10->fd;
     }
-    param_1->treemap = param_1->treemap | 1 << (uVar17 & 0x1f);
+    m->treemap = m->treemap | 1 << (uVar17 & 0x1f);
     pmVar5->prev_foot = (ulong64)pmVar23;
     pmVar23->parent = pmVar5;
     pmVar23->bk = pmVar23;
@@ -1096,9 +1093,9 @@ LAB_142a0a70e:
     return &pmVar10->fd;
   }
   uVar17 = (uint)(uVar18 >> 3);
-  pmVar22 = (malloc_tree_chunk *)(param_1->smallbins + uVar17 * 2);
-  if ((param_1->smallmap >> (uVar17 & 0x1f) & 1) == 0) {
-    param_1->smallmap = param_1->smallmap | 1 << (uVar17 & 0x1f);
+  pmVar22 = (malloc_tree_chunk *)(m->smallbins + uVar17 * 2);
+  if ((m->smallmap >> (uVar17 & 0x1f) & 1) == 0) {
+    m->smallmap = m->smallmap | 1 << (uVar17 & 0x1f);
     pmVar5 = pmVar22;
   }
   else {
@@ -1114,7 +1111,7 @@ LAB_142a0a70e:
 
 // 142A0AA00  tmalloc_small  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3080)
 
-void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
+void * __cdecl tmalloc_small(malloc_state *m,ulong64 nb)
 
 {
   malloc_chunk *pmVar1;
@@ -1137,7 +1134,7 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
   malloc_tree_chunk **ppmVar18;
   malloc_chunk *pmVar19;
   
-  uVar15 = (-param_1->treemap & param_1->treemap) - 1;
+  uVar15 = (-m->treemap & m->treemap) - 1;
   uVar7 = uVar15 >> 0xc & 0x10;
   uVar15 = uVar15 >> (sbyte)uVar7;
   uVar9 = uVar15 >> 5 & 8;
@@ -1147,9 +1144,9 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
   uVar11 = uVar15 >> 1 & 2;
   uVar15 = uVar15 >> (sbyte)uVar11;
   uVar12 = uVar15 >> 1 & 1;
-  pmVar8 = param_1->treebins[(uVar15 >> (sbyte)uVar12) + uVar7 + uVar9 + uVar10 + uVar11 + uVar12];
+  pmVar8 = m->treebins[(uVar15 >> (sbyte)uVar12) + uVar7 + uVar9 + uVar10 + uVar11 + uVar12];
   pmVar14 = pmVar8;
-  uVar13 = (pmVar8->head & 0xfffffffffffffffc) - param_2;
+  uVar13 = (pmVar8->head & 0xfffffffffffffffc) - nb;
   while( true ) {
     uVar17 = uVar13;
     pmVar16 = pmVar14;
@@ -1158,7 +1155,7 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
       pmVar14 = pmVar8->child[1];
     }
     if (pmVar14 == (malloc_tree_chunk *)0x0) break;
-    uVar13 = (pmVar14->head & 0xfffffffffffffffc) - param_2;
+    uVar13 = (pmVar14->head & 0xfffffffffffffffc) - nb;
     pmVar8 = pmVar14;
     if (uVar17 <= uVar13) {
       pmVar14 = pmVar16;
@@ -1166,7 +1163,7 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
     }
   }
   pmVar8 = pmVar16->bk;
-  pmVar1 = (malloc_chunk *)((longlong)pmVar16->child + (param_2 - 0x20));
+  pmVar1 = (malloc_chunk *)((longlong)pmVar16->child + (nb - 0x20));
   pmVar14 = pmVar16->parent;
   if (pmVar8 == pmVar16) {
     pmVar4 = pmVar16->child[1];
@@ -1196,10 +1193,10 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
   }
 LAB_142a0ab1b:
   if (pmVar14 != (malloc_tree_chunk *)0x0) {
-    if (pmVar16 == param_1->treebins[pmVar16->index]) {
-      param_1->treebins[pmVar16->index] = pmVar8;
+    if (pmVar16 == m->treebins[pmVar16->index]) {
+      m->treebins[pmVar16->index] = pmVar8;
       if (pmVar8 == (malloc_tree_chunk *)0x0) {
-        param_1->treemap = param_1->treemap & ~(1 << (pmVar16->index & 0x1f));
+        m->treemap = m->treemap & ~(1 << (pmVar16->index & 0x1f));
         goto LAB_142a0ab85;
       }
     }
@@ -1226,20 +1223,20 @@ LAB_142a0ab1b:
   }
 LAB_142a0ab85:
   if (uVar17 < 0x20) {
-    pmVar16->head = uVar17 + param_2 | 3;
-    puVar2 = (ulonglong *)((longlong)pmVar16->child + param_2 + uVar17 + -0x18);
+    pmVar16->head = uVar17 + nb | 3;
+    puVar2 = (ulonglong *)((longlong)pmVar16->child + nb + uVar17 + -0x18);
     *puVar2 = *puVar2 | 1;
     return &pmVar16->fd;
   }
-  pmVar16->head = param_2 | 3;
+  pmVar16->head = nb | 3;
   pmVar1->head = uVar17 | 1;
   *(ulonglong *)((longlong)&pmVar1->prev_foot + uVar17) = uVar17;
-  if (param_1->dvsize != 0) {
-    pmVar5 = param_1->dv;
-    uVar7 = (uint)(param_1->dvsize >> 3);
-    pmVar3 = (malloc_chunk *)(param_1->smallbins + uVar7 * 2);
-    if ((param_1->smallmap >> (uVar7 & 0x1f) & 1) == 0) {
-      param_1->smallmap = param_1->smallmap | 1 << (uVar7 & 0x1f);
+  if (m->dvsize != 0) {
+    pmVar5 = m->dv;
+    uVar7 = (uint)(m->dvsize >> 3);
+    pmVar3 = (malloc_chunk *)(m->smallbins + uVar7 * 2);
+    if ((m->smallmap >> (uVar7 & 0x1f) & 1) == 0) {
+      m->smallmap = m->smallmap | 1 << (uVar7 & 0x1f);
       pmVar19 = pmVar3;
     }
     else {
@@ -1250,15 +1247,15 @@ LAB_142a0ab85:
     pmVar5->fd = pmVar19;
     pmVar5->bk = pmVar3;
   }
-  param_1->dv = pmVar1;
-  param_1->dvsize = uVar17;
+  m->dv = pmVar1;
+  m->dvsize = uVar17;
   return &pmVar16->fd;
 }
 
 
 // 142A08500  internal_realloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3122)
 
-void * __cdecl internal_realloc(malloc_state *param_1,void *param_2,ulong64 param_3)
+void * __cdecl internal_realloc(malloc_state *m,void *oldmem,ulong64 bytes)
 
 {
   ulonglong *puVar1;
@@ -1270,62 +1267,62 @@ void * __cdecl internal_realloc(malloc_state *param_1,void *param_2,ulong64 para
   ulonglong uVar6;
   ulonglong uVar7;
   
-  if (0xffffffffffffff7f < param_3) {
+  if (0xffffffffffffff7f < bytes) {
     return (void *)0x0;
   }
-  uVar3 = *(ulonglong *)((longlong)param_2 + -8);
+  uVar3 = *(ulonglong *)((longlong)oldmem + -8);
   uVar6 = uVar3 & 0xfffffffffffffffc;
-  if (param_3 < 0x17) {
+  if (bytes < 0x17) {
     uVar5 = 0x20;
   }
   else {
-    uVar5 = param_3 + 0xf & 0xfffffffffffffff8;
+    uVar5 = bytes + 0xf & 0xfffffffffffffff8;
   }
   uVar7 = (ulonglong)((uint)uVar3 & 1);
-  if (((uVar3 & 1) == 0) && ((*(byte *)((longlong)param_2 + -0x10) & 1) != 0)) {
-    if (((0xff < uVar5) && (uVar5 + 8 <= uVar6)) &&
-       (uVar6 - uVar5 <= (param_1->m_params).granularity * 2)) {
-      return param_2;
+  if (((uVar3 & 1) == 0) && ((*(byte *)((longlong)oldmem + -0x10) & 1) != 0)) {
+    if (((0xff < uVar5) && (uVar5 + 8 <= uVar6)) && (uVar6 - uVar5 <= (m->m_params).granularity * 2)
+       ) {
+      return oldmem;
     }
   }
   else {
     if (uVar5 <= uVar6) {
       uVar6 = uVar6 - uVar5;
       if (uVar6 < 0x20) {
-        return param_2;
+        return oldmem;
       }
-      *(ulonglong *)((longlong)param_2 + -8) = uVar7 | uVar5 | 2;
-      *(ulonglong *)((longlong)param_2 + (uVar5 - 8)) = uVar6 | 3;
-      puVar1 = (ulonglong *)((longlong)param_2 + uVar6 + (uVar5 - 8));
+      *(ulonglong *)((longlong)oldmem + -8) = uVar7 | uVar5 | 2;
+      *(ulonglong *)((longlong)oldmem + (uVar5 - 8)) = uVar6 | 3;
+      puVar1 = (ulonglong *)((longlong)oldmem + uVar6 + (uVar5 - 8));
       *puVar1 = *puVar1 | 1;
-      if ((void *)((longlong)param_2 + uVar5) == (void *)0x0) {
-        return param_2;
+      if ((void *)((longlong)oldmem + uVar5) == (void *)0x0) {
+        return oldmem;
       }
-      bfx::mspace_free(param_1,(void *)((longlong)param_2 + uVar5));
-      return param_2;
+      bfx::mspace_free(m,(void *)((longlong)oldmem + uVar5));
+      return oldmem;
     }
-    if (((malloc_chunk *)((uVar6 - 0x10) + (longlong)param_2) == param_1->top) &&
-       (uVar5 < param_1->topsize + uVar6)) {
-      pmVar2 = (malloc_chunk *)((uVar5 - 0x10) + (longlong)param_2);
-      uVar6 = (param_1->topsize - uVar5) + uVar6;
-      *(ulonglong *)((longlong)param_2 + -8) = uVar7 | uVar5 | 2;
+    if (((malloc_chunk *)((uVar6 - 0x10) + (longlong)oldmem) == m->top) &&
+       (uVar5 < m->topsize + uVar6)) {
+      pmVar2 = (malloc_chunk *)((uVar5 - 0x10) + (longlong)oldmem);
+      uVar6 = (m->topsize - uVar5) + uVar6;
+      *(ulonglong *)((longlong)oldmem + -8) = uVar7 | uVar5 | 2;
       pmVar2->head = uVar6 | 1;
-      param_1->top = pmVar2;
-      param_1->topsize = uVar6;
-      return param_2;
+      m->top = pmVar2;
+      m->topsize = uVar6;
+      return oldmem;
     }
   }
-  _Dst = bfx::mspace_malloc(param_1,param_3);
+  _Dst = bfx::mspace_malloc(m,bytes);
   if (_Dst != (void *)0x0) {
-    if (((*(byte *)((longlong)param_2 + -8) & 1) != 0) ||
-       (lVar4 = 0x10, (*(byte *)((longlong)param_2 + -0x10) & 1) == 0)) {
+    if (((*(byte *)((longlong)oldmem + -8) & 1) != 0) ||
+       (lVar4 = 0x10, (*(byte *)((longlong)oldmem + -0x10) & 1) == 0)) {
       lVar4 = 8;
     }
-    if (uVar6 - lVar4 < param_3) {
-      param_3 = uVar6 - lVar4;
+    if (uVar6 - lVar4 < bytes) {
+      bytes = uVar6 - lVar4;
     }
-    memcpy(_Dst,param_2,param_3);
-    bfx::mspace_free(param_1,param_2);
+    memcpy(_Dst,oldmem,bytes);
+    bfx::mspace_free(m,oldmem);
   }
   return _Dst;
 }
@@ -1333,7 +1330,7 @@ void * __cdecl internal_realloc(malloc_state *param_1,void *param_2,ulong64 para
 
 // 142A082C0  internal_memalign  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3189)
 
-void * __cdecl internal_memalign(malloc_state *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl internal_memalign(malloc_state *m,ulong64 alignment,ulong64 bytes)
 
 {
   ulonglong *puVar1;
@@ -1343,17 +1340,17 @@ void * __cdecl internal_memalign(malloc_state *param_1,ulong64 param_2,ulong64 p
   ulonglong uVar5;
   ulonglong *puVar6;
   ulonglong uVar7;
-  byte *pbVar8;
-  byte *pbVar9;
+  byte *mem;
+  byte *mem_00;
   
-  if (param_2 < 9) {
-    pvVar2 = bfx::mspace_malloc(param_1,param_3);
+  if (alignment < 9) {
+    pvVar2 = bfx::mspace_malloc(m,bytes);
     return pvVar2;
   }
   uVar7 = 0x20;
   uVar5 = 0x20;
-  if (0x1f < param_2) {
-    uVar5 = param_2;
+  if (0x1f < alignment) {
+    uVar5 = alignment;
   }
   uVar3 = uVar5;
   if (((uVar5 & uVar5 - 1) != 0) && (uVar3 = 0x10, 0x10 < uVar5)) {
@@ -1361,16 +1358,16 @@ void * __cdecl internal_memalign(malloc_state *param_1,ulong64 param_2,ulong64 p
       uVar3 = uVar3 * 2;
     } while (uVar3 < uVar5);
   }
-  if (param_3 < -uVar3 - 0x80) {
-    if (0x16 < param_3) {
-      uVar7 = param_3 + 0xf & 0xfffffffffffffff8;
+  if (bytes < -uVar3 - 0x80) {
+    if (0x16 < bytes) {
+      uVar7 = bytes + 0xf & 0xfffffffffffffff8;
     }
-    pbVar4 = bfx::mspace_malloc(param_1,uVar7 + 0x18 + uVar3);
+    pbVar4 = bfx::mspace_malloc(m,uVar7 + 0x18 + uVar3);
     if (pbVar4 != (byte *)0x0) {
       puVar1 = (ulonglong *)(pbVar4 + -0x10);
-      pbVar8 = (byte *)0x0;
+      mem = (byte *)0x0;
       puVar6 = puVar1;
-      pbVar9 = pbVar8;
+      mem_00 = mem;
       if ((ulonglong)pbVar4 % uVar3 != 0) {
         puVar6 = (ulonglong *)(((ulonglong)(pbVar4 + (uVar3 - 1)) & -uVar3) - 0x10);
         if ((ulonglong)((longlong)puVar6 - (longlong)puVar1) < 0x20) {
@@ -1390,24 +1387,24 @@ void * __cdecl internal_memalign(malloc_state *param_1,ulong64 param_2,ulong64 p
           *(ulonglong *)(pbVar4 + -8) = *(ulonglong *)(pbVar4 + -8) & 1;
           *(ulonglong *)(pbVar4 + -8) = *(ulonglong *)(pbVar4 + -8) | uVar3 | 2;
           puVar6[1] = puVar6[1] | 1;
-          pbVar9 = pbVar4;
+          mem_00 = pbVar4;
         }
       }
       uVar5 = puVar6[1];
       if ((((uVar5 & 1) != 0) || ((*puVar6 & 1) == 0)) &&
-         (pbVar8 = (byte *)0x0, uVar7 + 0x20 < (uVar5 & 0xfffffffffffffffc))) {
+         (mem = (byte *)0x0, uVar7 + 0x20 < (uVar5 & 0xfffffffffffffffc))) {
         uVar3 = (uVar5 & 0xfffffffffffffffc) - uVar7;
-        pbVar8 = (byte *)((longlong)puVar6 + uVar7 + 0x10);
+        mem = (byte *)((longlong)puVar6 + uVar7 + 0x10);
         puVar6[1] = (uint)uVar5 & 1 | uVar7 | 2;
         *(ulonglong *)((longlong)puVar6 + uVar7 + 8) = uVar3 | 3;
         puVar1 = (ulonglong *)((longlong)puVar6 + uVar3 + uVar7 + 8);
         *puVar1 = *puVar1 | 1;
       }
-      if (pbVar9 != (byte *)0x0) {
-        bfx::mspace_free(param_1,pbVar9);
+      if (mem_00 != (byte *)0x0) {
+        bfx::mspace_free(m,mem_00);
       }
-      if (pbVar8 != (byte *)0x0) {
-        bfx::mspace_free(param_1,pbVar8);
+      if (mem != (byte *)0x0) {
+        bfx::mspace_free(m,mem);
       }
       return puVar6 + 2;
     }
@@ -1418,8 +1415,7 @@ void * __cdecl internal_memalign(malloc_state *param_1,ulong64 param_2,ulong64 p
 
 // 142A07BA0  ialloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3278)
 
-void ** __cdecl
-ialloc(malloc_state *param_1,ulong64 param_2,ulong64 *param_3,int param_4,void **param_5)
+void ** __cdecl ialloc(malloc_state *m,ulong64 n_elements,ulong64 *sizes,int opts,void **chunks)
 
 {
   uint uVar1;
@@ -1433,80 +1429,80 @@ ialloc(malloc_state *param_1,ulong64 param_2,ulong64 *param_3,int param_4,void *
   void **ppvVar9;
   ulonglong uVar10;
   
-  if (param_5 == (void **)0x0) {
-    if (param_2 == 0) {
-      ppvVar2 = bfx::mspace_malloc(param_1,0);
+  if (chunks == (void **)0x0) {
+    if (n_elements == 0) {
+      ppvVar2 = bfx::mspace_malloc(m,0);
       return ppvVar2;
     }
-    param_5 = (void **)0x0;
-    if (param_2 * 8 < 0x17) {
+    chunks = (void **)0x0;
+    if (n_elements * 8 < 0x17) {
       lVar6 = 0x20;
-      param_5 = (void **)0x0;
+      chunks = (void **)0x0;
     }
     else {
-      lVar6 = param_2 * 8 + 8;
+      lVar6 = n_elements * 8 + 8;
     }
   }
   else {
-    if (param_2 == 0) {
-      return param_5;
+    if (n_elements == 0) {
+      return chunks;
     }
     lVar6 = 0;
   }
   uVar3 = 0;
   uVar7 = uVar3;
   uVar8 = uVar3;
-  if ((param_4 & 1U) == 0) {
+  if ((opts & 1U) == 0) {
     do {
-      if (param_3[uVar7] < 0x17) {
+      if (sizes[uVar7] < 0x17) {
         uVar10 = 0x20;
       }
       else {
-        uVar10 = param_3[uVar7] + 0xf & 0xfffffffffffffff8;
+        uVar10 = sizes[uVar7] + 0xf & 0xfffffffffffffff8;
       }
       uVar8 = uVar8 + uVar10;
       uVar7 = uVar7 + 1;
       uVar10 = uVar3;
-    } while (uVar7 != param_2);
+    } while (uVar7 != n_elements);
   }
-  else if (*param_3 < 0x17) {
-    uVar8 = param_2 * 0x20;
+  else if (*sizes < 0x17) {
+    uVar8 = n_elements * 0x20;
     uVar10 = 0x20;
   }
   else {
-    uVar10 = *param_3 + 0xf & 0xfffffffffffffff8;
-    uVar8 = uVar10 * param_2;
+    uVar10 = *sizes + 0xf & 0xfffffffffffffff8;
+    uVar8 = uVar10 * n_elements;
   }
-  uVar1 = param_1->mflags;
-  param_1->mflags = uVar1 & 0xfffffffe;
-  ppvVar2 = bfx::mspace_malloc(param_1,lVar6 + -8 + uVar8);
+  uVar1 = m->mflags;
+  m->mflags = uVar1 & 0xfffffffe;
+  ppvVar2 = bfx::mspace_malloc(m,lVar6 + -8 + uVar8);
   if ((uVar1 & 1) != 0) {
-    param_1->mflags = param_1->mflags | 1;
+    m->mflags = m->mflags | 1;
   }
   ppvVar5 = ppvVar2;
   if (ppvVar2 != (void **)0x0) {
     ppvVar9 = ppvVar2 + -2;
     uVar7 = (ulonglong)ppvVar2[-1] & 0xfffffffffffffffc;
-    if ((param_4 & 2U) != 0) {
+    if ((opts & 2U) != 0) {
       memset(ppvVar2,0,(uVar7 - lVar6) - 8);
     }
-    ppvVar5 = param_5;
-    if (param_5 == (void **)0x0) {
+    ppvVar5 = chunks;
+    if (chunks == (void **)0x0) {
       ppvVar5 = (void **)((longlong)ppvVar2 + uVar8);
       *(ulonglong *)((longlong)ppvVar2 + (uVar8 - 8)) = uVar7 - uVar8 | 3;
       uVar7 = uVar8;
     }
     *ppvVar5 = ppvVar2;
     uVar8 = uVar3;
-    if (param_2 != 1) {
+    if (n_elements != 1) {
       do {
         uVar4 = uVar10;
         if (uVar10 == 0) {
-          if (*(ulonglong *)(uVar3 + (longlong)param_3) < 0x17) {
+          if (*(ulonglong *)(uVar3 + (longlong)sizes) < 0x17) {
             uVar4 = 0x20;
           }
           else {
-            uVar4 = *(ulonglong *)(uVar3 + (longlong)param_3) + 0xf & 0xfffffffffffffff8;
+            uVar4 = *(ulonglong *)(uVar3 + (longlong)sizes) + 0xf & 0xfffffffffffffff8;
           }
         }
         uVar8 = uVar8 + 1;
@@ -1515,7 +1511,7 @@ ialloc(malloc_state *param_1,ulong64 param_2,ulong64 *param_3,int param_4,void *
         ppvVar9 = (void **)((longlong)ppvVar9 + uVar4);
         uVar3 = uVar8 * 8;
         ppvVar5[uVar8] = ppvVar9 + 2;
-      } while (uVar8 != param_2 - 1);
+      } while (uVar8 != n_elements - 1);
     }
     ppvVar9[1] = (void *)(uVar7 | 3);
   }
@@ -1525,10 +1521,10 @@ ialloc(malloc_state *param_1,ulong64 param_2,ulong64 *param_3,int param_4,void *
 
 // 142A08150  init_user_mstate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3409)
 
-malloc_state * __cdecl bfx::init_user_mstate(char *param_1,ulong64 param_2,malloc_params *param_3)
+malloc_state * __cdecl bfx::init_user_mstate(char *tbase,ulong64 tsize,malloc_params *mallocParams)
 
 {
-  malloc_state *_Dst;
+  malloc_state *m;
   uint uVar1;
   ulong64 uVar2;
   ulong64 uVar3;
@@ -1541,24 +1537,24 @@ malloc_state * __cdecl bfx::init_user_mstate(char *param_1,ulong64 param_2,mallo
   
   uVar8 = 0;
   uVar9 = uVar8;
-  if (((ulonglong)param_1 & 7) != 0) {
-    uVar9 = (ulonglong)(-((uint)param_1 & 7) & 7);
+  if (((ulonglong)tbase & 7) != 0) {
+    uVar9 = (ulonglong)(-((uint)tbase & 7) & 7);
   }
-  _Dst = (malloc_state *)(param_1 + uVar9 + 0x10);
-  memset(_Dst,0,0x3c0);
-  uVar2 = param_3->page_size;
-  uVar3 = param_3->granularity;
-  uVar4 = param_3->mmap_threshold;
-  (_Dst->m_params).magic = param_3->magic;
-  (_Dst->m_params).page_size = uVar2;
-  (_Dst->m_params).granularity = uVar3;
-  (_Dst->m_params).mmap_threshold = uVar4;
-  uVar1 = param_3->default_mflags;
-  uVar5 = *(undefined4 *)&param_3->field_0x2c;
-  (_Dst->m_params).trim_threshold = param_3->trim_threshold;
-  (_Dst->m_params).default_mflags = uVar1;
-  *(undefined4 *)&(_Dst->m_params).field_0x2c = uVar5;
-  pcVar6 = param_1 + uVar9 + 8;
+  m = (malloc_state *)(tbase + uVar9 + 0x10);
+  memset(m,0,0x3c0);
+  uVar2 = mallocParams->page_size;
+  uVar3 = mallocParams->granularity;
+  uVar4 = mallocParams->mmap_threshold;
+  (m->m_params).magic = mallocParams->magic;
+  (m->m_params).page_size = uVar2;
+  (m->m_params).granularity = uVar3;
+  (m->m_params).mmap_threshold = uVar4;
+  uVar1 = mallocParams->default_mflags;
+  uVar5 = *(undefined4 *)&mallocParams->field_0x2c;
+  (m->m_params).trim_threshold = mallocParams->trim_threshold;
+  (m->m_params).default_mflags = uVar1;
+  *(undefined4 *)&(m->m_params).field_0x2c = uVar5;
+  pcVar6 = tbase + uVar9 + 8;
   pcVar6[0] = -0x3d;
   pcVar6[1] = '\x03';
   pcVar6[2] = '\0';
@@ -1567,24 +1563,24 @@ malloc_state * __cdecl bfx::init_user_mstate(char *param_1,ulong64 param_2,mallo
   pcVar6[5] = '\0';
   pcVar6[6] = '\0';
   pcVar6[7] = '\0';
-  _Dst->magic = (_Dst->m_params).magic;
-  uVar1 = (_Dst->m_params).default_mflags;
-  _Dst->least_addr = param_1;
-  _Dst->mflags = uVar1 | 4;
-  (_Dst->seg).base = param_1;
-  _Dst->max_footprint = param_2;
-  _Dst->footprint = param_2;
-  (_Dst->seg).size = param_2;
-  init_bins(_Dst);
-  uVar9 = (longlong)_Dst->smallbins +
-          ((*(ulonglong *)&_Dst[-1].m_params.default_mflags & 0xfffffffffffffffc) - 0x50);
+  m->magic = (m->m_params).magic;
+  uVar1 = (m->m_params).default_mflags;
+  m->least_addr = tbase;
+  m->mflags = uVar1 | 4;
+  (m->seg).base = tbase;
+  m->max_footprint = tsize;
+  m->footprint = tsize;
+  (m->seg).size = tsize;
+  init_bins(m);
+  uVar9 = (longlong)m->smallbins +
+          ((*(ulonglong *)&m[-1].m_params.default_mflags & 0xfffffffffffffffc) - 0x50);
   if ((uVar9 & 7) != 0) {
     uVar8 = (ulonglong)(-((uint)uVar9 & 7) & 7);
   }
-  pcVar6 = param_1 + (((param_2 - 0x48) - uVar9) - uVar8);
+  pcVar6 = tbase + (((tsize - 0x48) - uVar9) - uVar8);
   pmVar7 = (malloc_chunk *)(uVar9 + uVar8);
-  _Dst->topsize = (ulong64)pcVar6;
-  _Dst->top = pmVar7;
+  m->topsize = (ulong64)pcVar6;
+  m->top = pmVar7;
   pmVar7->head = (ulonglong)pcVar6 | 1;
   pcVar6 = pcVar6 + (longlong)&pmVar7->head;
   pcVar6[0] = 'H';
@@ -1595,20 +1591,20 @@ malloc_state * __cdecl bfx::init_user_mstate(char *param_1,ulong64 param_2,mallo
   pcVar6[5] = '\0';
   pcVar6[6] = '\0';
   pcVar6[7] = '\0';
-  _Dst->trim_check = (_Dst->m_params).trim_threshold;
-  return _Dst;
+  m->trim_check = (m->m_params).trim_threshold;
+  return m;
 }
 
 
 // 142A07840  create_mspace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3429)
 
-void * __cdecl bfx::create_mspace(ulong64 param_1)
+void * __cdecl bfx::create_mspace(ulong64 capacity)
 
 {
   char *pcVar1;
   malloc_state *pmVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  char *tbase;
+  ulonglong uVar3;
   malloc_params local_68;
   _SYSTEM_INFO local_38;
   
@@ -1623,19 +1619,19 @@ void * __cdecl bfx::create_mspace(ulong64 param_1)
   local_68.page_size = (ulong64)local_38.dwPageSize;
   if (((local_68.granularity & local_68.granularity - 1) == 0) &&
      ((local_68.page_size & local_68.page_size - 1) == 0)) {
-    if (param_1 < -local_68.page_size - 0x408) {
-      uVar4 = (ulonglong)local_38.dwAllocationGranularity;
-      if (param_1 != 0) {
-        uVar4 = param_1 + 0x408;
+    if (capacity < -local_68.page_size - 0x408) {
+      uVar3 = (ulonglong)local_38.dwAllocationGranularity;
+      if (capacity != 0) {
+        uVar3 = capacity + 0x408;
       }
-      uVar4 = uVar4 + local_68.granularity & ~(local_68.granularity - 1);
-      pcVar1 = VirtualAlloc((LPVOID)0x0,uVar4,0x3000,4);
-      pcVar3 = (char *)0xffffffffffffffff;
+      uVar3 = uVar3 + local_68.granularity & ~(local_68.granularity - 1);
+      pcVar1 = VirtualAlloc((LPVOID)0x0,uVar3,0x3000,4);
+      tbase = (char *)0xffffffffffffffff;
       if (pcVar1 != (char *)0x0) {
-        pcVar3 = pcVar1;
+        tbase = pcVar1;
       }
-      if (pcVar3 != (char *)0xffffffffffffffff) {
-        pmVar2 = init_user_mstate(pcVar3,uVar4,&local_68);
+      if (tbase != (char *)0xffffffffffffffff) {
+        pmVar2 = init_user_mstate(tbase,uVar3,&local_68);
         (pmVar2->seg).sflags = 1;
       }
     }
@@ -1648,7 +1644,7 @@ void * __cdecl bfx::create_mspace(ulong64 param_1)
 
 // 142A07990  create_mspace_with_base  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3448)
 
-void * __cdecl bfx::create_mspace_with_base(void *param_1,ulong64 param_2,int param_3)
+void * __cdecl bfx::create_mspace_with_base(void *base,ulong64 capacity,int fixed)
 
 {
   malloc_state *pmVar1;
@@ -1666,10 +1662,10 @@ void * __cdecl bfx::create_mspace_with_base(void *param_1,ulong64 param_2,int pa
   local_68.page_size = (ulong64)local_38.dwPageSize;
   if (((local_68.granularity & local_68.granularity - 1) == 0) &&
      ((local_68.page_size & local_68.page_size - 1) == 0)) {
-    if ((0x408 < param_2) && (param_2 < -local_68.page_size - 0x408)) {
-      pmVar1 = init_user_mstate(param_1,param_2,&local_68);
+    if ((0x408 < capacity) && (capacity < -local_68.page_size - 0x408)) {
+      pmVar1 = init_user_mstate(base,capacity,&local_68);
       (pmVar1->seg).sflags = 8;
-      if (param_3 != 0) {
+      if (fixed != 0) {
         pmVar1->mflags = pmVar1->mflags | 0x10;
       }
     }
@@ -1682,7 +1678,7 @@ void * __cdecl bfx::create_mspace_with_base(void *param_1,ulong64 param_2,int pa
 
 // 142A07AA0  destroy_mspace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3466)
 
-ulong64 __cdecl bfx::destroy_mspace(void *param_1)
+ulong64 __cdecl bfx::destroy_mspace(void *msp)
 
 {
   undefined8 *puVar1;
@@ -1696,7 +1692,7 @@ ulong64 __cdecl bfx::destroy_mspace(void *param_1)
   _MEMORY_BASIC_INFORMATION local_38;
   
   uVar7 = 0;
-  puVar2 = (undefined8 *)((longlong)param_1 + 0x368);
+  puVar2 = (undefined8 *)((longlong)msp + 0x368);
 joined_r0x000142a07ab8:
   do {
     do {
@@ -1724,7 +1720,7 @@ joined_r0x000142a07ab8:
 
 // 142A09190  mspace_malloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3497)
 
-void * __cdecl bfx::mspace_malloc(void *param_1,ulong64 param_2)
+void * __cdecl bfx::mspace_malloc(void *msp,ulong64 bytes)
 
 {
   longlong lVar1;
@@ -1742,27 +1738,27 @@ void * __cdecl bfx::mspace_malloc(void *param_1,ulong64 param_2)
   uint uVar13;
   ulonglong uVar14;
   ulonglong uVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  longlong lVar18;
+  ulonglong nb;
+  uint uVar16;
+  longlong lVar17;
   
-  if (param_2 < 0xf1) {
-    if (param_2 < 0x17) {
-      uVar16 = 0x20;
+  if (bytes < 0xf1) {
+    if (bytes < 0x17) {
+      nb = 0x20;
     }
     else {
-      uVar16 = param_2 + 0xf & 0xfffffffffffffff8;
+      nb = bytes + 0xf & 0xfffffffffffffff8;
     }
-    uVar17 = *(uint *)param_1;
-    bVar6 = (byte)(uVar16 >> 3);
-    uVar7 = uVar17 >> (bVar6 & 0x1f);
+    uVar16 = *(uint *)msp;
+    bVar6 = (byte)(nb >> 3);
+    uVar7 = uVar16 >> (bVar6 & 0x1f);
     if ((uVar7 & 3) != 0) {
-      uVar7 = (int)(uVar16 >> 3) + (~uVar7 & 1);
-      lVar3 = *(longlong *)((longlong)param_1 + (ulonglong)(uVar7 * 2) * 8 + 0x50);
-      lVar1 = (longlong)param_1 + (ulonglong)(uVar7 * 2) * 8 + 0x40;
+      uVar7 = (int)(nb >> 3) + (~uVar7 & 1);
+      lVar3 = *(longlong *)((longlong)msp + (ulonglong)(uVar7 * 2) * 8 + 0x50);
+      lVar1 = (longlong)msp + (ulonglong)(uVar7 * 2) * 8 + 0x40;
       lVar4 = *(longlong *)(lVar3 + 0x10);
       if (lVar1 == lVar4) {
-        *(uint *)param_1 = uVar17 & ~(1 << (uVar7 & 0x1f));
+        *(uint *)msp = uVar16 & ~(1 << (uVar7 & 0x1f));
       }
       else {
         *(longlong *)(lVar1 + 0x10) = lVar4;
@@ -1773,7 +1769,7 @@ void * __cdecl bfx::mspace_malloc(void *param_1,ulong64 param_2)
       *puVar2 = *puVar2 | 1;
       return (void *)(lVar3 + 0x10);
     }
-    if (*(ulonglong *)((longlong)param_1 + 8) < uVar16) {
+    if (*(ulonglong *)((longlong)msp + 8) < nb) {
       if (uVar7 != 0) {
         uVar7 = (uVar7 & 0xfffffffe) << (bVar6 & 0x1f);
         uVar13 = (-uVar7 & uVar7) - 1;
@@ -1787,41 +1783,41 @@ void * __cdecl bfx::mspace_malloc(void *param_1,ulong64 param_2)
         uVar13 = uVar13 >> (sbyte)uVar12;
         uVar7 = uVar13 >> 1 & 1;
         uVar7 = (uVar13 >> (sbyte)uVar7) + uVar8 + uVar10 + uVar11 + uVar12 + uVar7;
-        lVar3 = *(longlong *)((longlong)param_1 + (ulonglong)(uVar7 * 2) * 8 + 0x50);
-        lVar1 = (longlong)param_1 + (ulonglong)(uVar7 * 2) * 8 + 0x40;
+        lVar3 = *(longlong *)((longlong)msp + (ulonglong)(uVar7 * 2) * 8 + 0x50);
+        lVar1 = (longlong)msp + (ulonglong)(uVar7 * 2) * 8 + 0x40;
         lVar4 = *(longlong *)(lVar3 + 0x10);
         if (lVar1 == lVar4) {
-          *(uint *)param_1 = uVar17 & ~(1 << (uVar7 & 0x1f));
+          *(uint *)msp = uVar16 & ~(1 << (uVar7 & 0x1f));
         }
         else {
           *(longlong *)(lVar1 + 0x10) = lVar4;
           *(longlong *)(lVar4 + 0x18) = lVar1;
         }
         uVar7 = uVar7 * 8;
-        uVar14 = uVar7 - uVar16;
+        uVar14 = uVar7 - nb;
         if (0x1f < uVar14) {
-          lVar1 = lVar3 + uVar16;
-          *(ulonglong *)(lVar3 + 8) = uVar16 | 3;
+          lVar1 = lVar3 + nb;
+          *(ulonglong *)(lVar3 + 8) = nb | 3;
           *(ulonglong *)(lVar1 + 8) = uVar14 | 1;
           *(ulonglong *)(lVar1 + uVar14) = uVar14;
-          if (*(ulonglong *)((longlong)param_1 + 8) != 0) {
-            lVar5 = *(longlong *)((longlong)param_1 + 0x20);
-            uVar17 = (uint)(*(ulonglong *)((longlong)param_1 + 8) >> 3);
-            lVar4 = (longlong)param_1 + (ulonglong)(uVar17 * 2) * 8 + 0x40;
-            if ((*(uint *)param_1 >> (uVar17 & 0x1f) & 1) == 0) {
-              *(uint *)param_1 = *(uint *)param_1 | 1 << (uVar17 & 0x1f);
-              lVar18 = lVar4;
+          if (*(ulonglong *)((longlong)msp + 8) != 0) {
+            lVar5 = *(longlong *)((longlong)msp + 0x20);
+            uVar16 = (uint)(*(ulonglong *)((longlong)msp + 8) >> 3);
+            lVar4 = (longlong)msp + (ulonglong)(uVar16 * 2) * 8 + 0x40;
+            if ((*(uint *)msp >> (uVar16 & 0x1f) & 1) == 0) {
+              *(uint *)msp = *(uint *)msp | 1 << (uVar16 & 0x1f);
+              lVar17 = lVar4;
             }
             else {
-              lVar18 = *(longlong *)(lVar4 + 0x10);
+              lVar17 = *(longlong *)(lVar4 + 0x10);
             }
             *(longlong *)(lVar4 + 0x10) = lVar5;
-            *(longlong *)(lVar18 + 0x18) = lVar5;
-            *(longlong *)(lVar5 + 0x10) = lVar18;
+            *(longlong *)(lVar17 + 0x18) = lVar5;
+            *(longlong *)(lVar5 + 0x10) = lVar17;
             *(longlong *)(lVar5 + 0x18) = lVar4;
           }
-          *(ulonglong *)((longlong)param_1 + 8) = uVar14;
-          *(longlong *)((longlong)param_1 + 0x20) = lVar1;
+          *(ulonglong *)((longlong)msp + 8) = uVar14;
+          *(longlong *)((longlong)msp + 0x20) = lVar1;
           return (void *)(lVar3 + 0x10);
         }
         *(ulonglong *)(lVar3 + 8) = (ulonglong)uVar7 | 3;
@@ -1829,62 +1825,62 @@ void * __cdecl bfx::mspace_malloc(void *param_1,ulong64 param_2)
         *puVar2 = *puVar2 | 1;
         return (void *)(lVar3 + 0x10);
       }
-      if ((*(int *)((longlong)param_1 + 4) != 0) &&
-         (pvVar9 = tmalloc_small(param_1,uVar16), pvVar9 != (void *)0x0)) {
+      if ((*(int *)((longlong)msp + 4) != 0) &&
+         (pvVar9 = tmalloc_small(msp,nb), pvVar9 != (void *)0x0)) {
         return pvVar9;
       }
     }
   }
-  else if (param_2 < 0xffffffffffffff80) {
-    uVar16 = param_2 + 0xf & 0xfffffffffffffff8;
-    if ((*(int *)((longlong)param_1 + 4) != 0) &&
-       (pvVar9 = tmalloc_large(param_1,uVar16), pvVar9 != (void *)0x0)) {
+  else if (bytes < 0xffffffffffffff80) {
+    nb = bytes + 0xf & 0xfffffffffffffff8;
+    if ((*(int *)((longlong)msp + 4) != 0) &&
+       (pvVar9 = tmalloc_large(msp,nb), pvVar9 != (void *)0x0)) {
       return pvVar9;
     }
   }
   else {
-    uVar16 = 0xffffffffffffffff;
+    nb = 0xffffffffffffffff;
   }
-  uVar14 = *(ulonglong *)((longlong)param_1 + 8);
-  if (uVar16 <= uVar14) {
-    lVar1 = *(longlong *)((longlong)param_1 + 0x20);
-    uVar15 = uVar14 - uVar16;
+  uVar14 = *(ulonglong *)((longlong)msp + 8);
+  if (nb <= uVar14) {
+    lVar1 = *(longlong *)((longlong)msp + 0x20);
+    uVar15 = uVar14 - nb;
     if (uVar15 < 0x20) {
-      *(undefined8 *)((longlong)param_1 + 8) = 0;
-      *(undefined8 *)((longlong)param_1 + 0x20) = 0;
+      *(undefined8 *)((longlong)msp + 8) = 0;
+      *(undefined8 *)((longlong)msp + 0x20) = 0;
       *(ulonglong *)(lVar1 + 8) = uVar14 | 3;
       puVar2 = (ulonglong *)(uVar14 + 8 + lVar1);
       *puVar2 = *puVar2 | 1;
       return (void *)(lVar1 + 0x10);
     }
-    lVar3 = lVar1 + uVar16;
-    *(ulonglong *)((longlong)param_1 + 8) = uVar15;
-    *(longlong *)((longlong)param_1 + 0x20) = lVar3;
+    lVar3 = lVar1 + nb;
+    *(ulonglong *)((longlong)msp + 8) = uVar15;
+    *(longlong *)((longlong)msp + 0x20) = lVar3;
     *(ulonglong *)(lVar3 + 8) = uVar15 | 1;
     *(ulonglong *)(lVar3 + uVar15) = uVar15;
-    *(ulonglong *)(lVar1 + 8) = uVar16 | 3;
+    *(ulonglong *)(lVar1 + 8) = nb | 3;
     return (void *)(lVar1 + 0x10);
   }
-  if (*(ulonglong *)((longlong)param_1 + 0x10) <= uVar16) {
-    if ((*(byte *)((longlong)param_1 + 0x360) & 0x10) == 0) {
-      pvVar9 = sys_alloc(param_1,uVar16);
+  if (*(ulonglong *)((longlong)msp + 0x10) <= nb) {
+    if ((*(byte *)((longlong)msp + 0x360) & 0x10) == 0) {
+      pvVar9 = sys_alloc(msp,nb);
       return pvVar9;
     }
     return (void *)0x0;
   }
-  lVar1 = *(longlong *)((longlong)param_1 + 0x28);
-  uVar14 = *(ulonglong *)((longlong)param_1 + 0x10) - uVar16;
-  *(ulonglong *)((longlong)param_1 + 0x10) = uVar14;
-  *(ulonglong *)((longlong)param_1 + 0x28) = lVar1 + uVar16;
-  *(ulonglong *)(lVar1 + uVar16 + 8) = uVar14 | 1;
-  *(ulonglong *)(lVar1 + 8) = uVar16 | 3;
+  lVar1 = *(longlong *)((longlong)msp + 0x28);
+  uVar14 = *(ulonglong *)((longlong)msp + 0x10) - nb;
+  *(ulonglong *)((longlong)msp + 0x10) = uVar14;
+  *(ulonglong *)((longlong)msp + 0x28) = lVar1 + nb;
+  *(ulonglong *)(lVar1 + nb + 8) = uVar14 | 1;
+  *(ulonglong *)(lVar1 + 8) = nb | 3;
   return (void *)(lVar1 + 0x10);
 }
 
 
 // 142A087C0  mspace_free  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3617)
 
-void __cdecl bfx::mspace_free(void *param_1,void *param_2)
+void __cdecl bfx::mspace_free(void *msp,void *mem)
 
 {
   longlong lVar1;
@@ -1909,14 +1905,14 @@ void __cdecl bfx::mspace_free(void *param_1,void *param_2)
   ulonglong *puVar20;
   undefined8 *puVar21;
   
-  if (param_2 == (void *)0x0) {
+  if (mem == (void *)0x0) {
     return;
   }
-  puVar19 = (ulonglong *)((longlong)param_2 + -0x10);
-  uVar15 = *(ulonglong *)((longlong)param_2 + -8) & 0xfffffffffffffffc;
+  puVar19 = (ulonglong *)((longlong)mem + -0x10);
+  uVar15 = *(ulonglong *)((longlong)mem + -8) & 0xfffffffffffffffc;
   puVar14 = (ulonglong *)0x0;
   lVar1 = uVar15 + (longlong)puVar19;
-  if ((*(ulonglong *)((longlong)param_2 + -8) & 1) == 0) {
+  if ((*(ulonglong *)((longlong)mem + -8) & 1) == 0) {
     uVar16 = *puVar19;
     if ((uVar16 & 1) != 0) {
       uVar9 = uVar15 + 0x20 + (uVar16 & 0xfffffffffffffffe);
@@ -1924,14 +1920,14 @@ void __cdecl bfx::mspace_free(void *param_1,void *param_2)
       if (iVar7 != 0) {
         return;
       }
-      *(longlong *)((longlong)param_1 + 0x350) = *(longlong *)((longlong)param_1 + 0x350) - uVar9;
+      *(longlong *)((longlong)msp + 0x350) = *(longlong *)((longlong)msp + 0x350) - uVar9;
       return;
     }
     uVar15 = uVar15 + uVar16;
     puVar19 = (ulonglong *)((longlong)puVar19 - uVar16);
-    if (puVar19 == *(ulonglong **)((longlong)param_1 + 0x20)) {
+    if (puVar19 == *(ulonglong **)((longlong)msp + 0x20)) {
       if ((*(byte *)(lVar1 + 8) & 3) == 3) {
-        *(ulonglong *)((longlong)param_1 + 8) = uVar15;
+        *(ulonglong *)((longlong)msp + 8) = uVar15;
         *(ulonglong *)(lVar1 + 8) = *(ulonglong *)(lVar1 + 8) & 0xfffffffffffffffe;
         puVar19[1] = uVar15 | 1;
         *(ulonglong *)(uVar15 + (longlong)puVar19) = uVar15;
@@ -1942,7 +1938,7 @@ void __cdecl bfx::mspace_free(void *param_1,void *param_2)
       uVar2 = puVar19[2];
       uVar3 = puVar19[3];
       if (uVar2 == uVar3) {
-        *(uint *)param_1 = *(uint *)param_1 & ~(1 << ((uint)(uVar16 >> 3) & 0x1f));
+        *(uint *)msp = *(uint *)msp & ~(1 << ((uint)(uVar16 >> 3) & 0x1f));
       }
       else {
         *(ulonglong *)(uVar2 + 0x18) = uVar3;
@@ -1980,12 +1976,11 @@ void __cdecl bfx::mspace_free(void *param_1,void *param_2)
       }
 LAB_142a08a24:
       if (uVar16 != 0) {
-        if (puVar19 == *(ulonglong **)((longlong)param_1 + (ulonglong)(uint)puVar19[7] * 8 + 0x250))
-        {
-          *(ulonglong **)((longlong)param_1 + (ulonglong)(uint)puVar19[7] * 8 + 0x250) = puVar12;
+        if (puVar19 == *(ulonglong **)((longlong)msp + (ulonglong)(uint)puVar19[7] * 8 + 0x250)) {
+          *(ulonglong **)((longlong)msp + (ulonglong)(uint)puVar19[7] * 8 + 0x250) = puVar12;
           if (puVar12 == (ulonglong *)0x0) {
-            *(uint *)((longlong)param_1 + 4) =
-                 *(uint *)((longlong)param_1 + 4) & ~(1 << ((uint)puVar19[7] & 0x1f));
+            *(uint *)((longlong)msp + 4) =
+                 *(uint *)((longlong)msp + 4) & ~(1 << ((uint)puVar19[7] & 0x1f));
           }
           else {
 LAB_142a08a73:
@@ -2021,26 +2016,26 @@ LAB_142a08a73:
     *(ulonglong *)(uVar15 + (longlong)puVar19) = uVar15;
     goto LAB_142a08c45;
   }
-  if (lVar1 == *(longlong *)((longlong)param_1 + 0x28)) {
-    *(longlong *)((longlong)param_1 + 0x10) = *(longlong *)((longlong)param_1 + 0x10) + uVar15;
-    uVar15 = *(ulonglong *)((longlong)param_1 + 0x10);
-    *(ulonglong **)((longlong)param_1 + 0x28) = puVar19;
+  if (lVar1 == *(longlong *)((longlong)msp + 0x28)) {
+    *(longlong *)((longlong)msp + 0x10) = *(longlong *)((longlong)msp + 0x10) + uVar15;
+    uVar15 = *(ulonglong *)((longlong)msp + 0x10);
+    *(ulonglong **)((longlong)msp + 0x28) = puVar19;
     puVar19[1] = uVar15 | 1;
-    if (puVar19 == *(ulonglong **)((longlong)param_1 + 0x20)) {
-      *(undefined8 *)((longlong)param_1 + 0x20) = 0;
-      *(undefined8 *)((longlong)param_1 + 8) = 0;
+    if (puVar19 == *(ulonglong **)((longlong)msp + 0x20)) {
+      *(undefined8 *)((longlong)msp + 0x20) = 0;
+      *(undefined8 *)((longlong)msp + 8) = 0;
     }
-    if (uVar15 <= *(ulonglong *)((longlong)param_1 + 0x30)) {
+    if (uVar15 <= *(ulonglong *)((longlong)msp + 0x30)) {
       return;
     }
-    uVar15 = *(ulonglong *)((longlong)param_1 + 0x28);
+    uVar15 = *(ulonglong *)((longlong)msp + 0x28);
     if (uVar15 == 0) {
       return;
     }
-    if (0x48 < *(ulonglong *)((longlong)param_1 + 0x10)) {
-      uVar2 = *(ulonglong *)((longlong)param_1 + 0x398);
-      uVar16 = (uVar2 - 0x49) + *(ulonglong *)((longlong)param_1 + 0x10);
-      puVar19 = (ulonglong *)((longlong)param_1 + 0x368);
+    if (0x48 < *(ulonglong *)((longlong)msp + 0x10)) {
+      uVar2 = *(ulonglong *)((longlong)msp + 0x398);
+      uVar16 = (uVar2 - 0x49) + *(ulonglong *)((longlong)msp + 0x10);
+      puVar19 = (ulonglong *)((longlong)msp + 0x368);
       puVar17 = (ulonglong *)((uVar16 - uVar16 % uVar2) - uVar2);
       puVar12 = puVar19;
       do {
@@ -2061,25 +2056,25 @@ LAB_142a08a73:
                             (ulong64)puVar17);
         if ((iVar7 == 0) && (puVar14 = puVar17, puVar17 != (ulonglong *)0x0)) {
           puVar18[1] = puVar18[1] - (longlong)puVar17;
-          *(longlong *)((longlong)param_1 + 0x350) =
-               *(longlong *)((longlong)param_1 + 0x350) - (longlong)puVar17;
-          init_top(param_1,*(malloc_chunk **)((longlong)param_1 + 0x28),
-                   *(longlong *)((longlong)param_1 + 0x10) - (longlong)puVar17);
+          *(longlong *)((longlong)msp + 0x350) =
+               *(longlong *)((longlong)msp + 0x350) - (longlong)puVar17;
+          init_top(msp,*(malloc_chunk **)((longlong)msp + 0x28),
+                   *(longlong *)((longlong)msp + 0x10) - (longlong)puVar17);
         }
       }
     }
 LAB_142a08994:
-    uVar9 = release_unused_segments(param_1);
+    uVar9 = release_unused_segments(msp);
     if (uVar9 + (longlong)puVar14 != 0) {
       return;
     }
-    *(undefined8 *)((longlong)param_1 + 0x30) = 0xffffffffffffffff;
+    *(undefined8 *)((longlong)msp + 0x30) = 0xffffffffffffffff;
     return;
   }
-  if (lVar1 == *(longlong *)((longlong)param_1 + 0x20)) {
-    *(longlong *)((longlong)param_1 + 8) = *(longlong *)((longlong)param_1 + 8) + uVar15;
-    uVar15 = *(ulonglong *)((longlong)param_1 + 8);
-    *(ulonglong **)((longlong)param_1 + 0x20) = puVar19;
+  if (lVar1 == *(longlong *)((longlong)msp + 0x20)) {
+    *(longlong *)((longlong)msp + 8) = *(longlong *)((longlong)msp + 8) + uVar15;
+    uVar15 = *(ulonglong *)((longlong)msp + 8);
+    *(ulonglong **)((longlong)msp + 0x20) = puVar19;
     puVar19[1] = uVar15 | 1;
     *(ulonglong *)(uVar15 + (longlong)puVar19) = uVar15;
     return;
@@ -2089,7 +2084,7 @@ LAB_142a08994:
     lVar13 = *(longlong *)(lVar1 + 0x10);
     lVar1 = *(longlong *)(lVar1 + 0x18);
     if (lVar13 == lVar1) {
-      *(uint *)param_1 = *(uint *)param_1 & ~(1 << ((uint)(uVar16 >> 3) & 0x1f));
+      *(uint *)msp = *(uint *)msp & ~(1 << ((uint)(uVar16 >> 3) & 0x1f));
     }
     else {
       *(longlong *)(lVar13 + 0x18) = lVar1;
@@ -2127,12 +2122,11 @@ LAB_142a08994:
     }
 LAB_142a08b9b:
     if (lVar4 != 0) {
-      if (lVar1 == *(longlong *)((longlong)param_1 + (ulonglong)*(uint *)(lVar1 + 0x38) * 8 + 0x250)
-         ) {
-        *(longlong *)((longlong)param_1 + (ulonglong)*(uint *)(lVar1 + 0x38) * 8 + 0x250) = lVar13;
+      if (lVar1 == *(longlong *)((longlong)msp + (ulonglong)*(uint *)(lVar1 + 0x38) * 8 + 0x250)) {
+        *(longlong *)((longlong)msp + (ulonglong)*(uint *)(lVar1 + 0x38) * 8 + 0x250) = lVar13;
         if (lVar13 == 0) {
-          *(uint *)((longlong)param_1 + 4) =
-               *(uint *)((longlong)param_1 + 4) & ~(1 << (*(uint *)(lVar1 + 0x38) & 0x1f));
+          *(uint *)((longlong)msp + 4) =
+               *(uint *)((longlong)msp + 4) & ~(1 << (*(uint *)(lVar1 + 0x38) & 0x1f));
         }
         else {
 LAB_142a08bdf:
@@ -2162,16 +2156,16 @@ LAB_142a08bdf:
   }
   puVar19[1] = uVar15 | 1;
   *(ulonglong *)(uVar15 + (longlong)puVar19) = uVar15;
-  if (puVar19 == *(ulonglong **)((longlong)param_1 + 0x20)) {
-    *(ulonglong *)((longlong)param_1 + 8) = uVar15;
+  if (puVar19 == *(ulonglong **)((longlong)msp + 0x20)) {
+    *(ulonglong *)((longlong)msp + 8) = uVar15;
     return;
   }
 LAB_142a08c45:
   if (uVar15 >> 3 < 0x20) {
     uVar8 = (uint)(uVar15 >> 3);
-    uVar15 = (longlong)param_1 + (ulonglong)(uVar8 * 2) * 8 + 0x40;
-    if ((*(uint *)param_1 >> (uVar8 & 0x1f) & 1) == 0) {
-      *(uint *)param_1 = *(uint *)param_1 | 1 << (uVar8 & 0x1f);
+    uVar15 = (longlong)msp + (ulonglong)(uVar8 * 2) * 8 + 0x40;
+    if ((*(uint *)msp >> (uVar8 & 0x1f) & 1) == 0) {
+      *(uint *)msp = *(uint *)msp | 1 << (uVar8 & 0x1f);
       uVar16 = uVar15;
     }
     else {
@@ -2202,8 +2196,8 @@ LAB_142a08c45:
   *(uint *)(puVar19 + 7) = uVar8;
   puVar19[5] = 0;
   puVar19[4] = 0;
-  puVar12 = (ulonglong *)((longlong)param_1 + (ulonglong)uVar8 * 8 + 0x250);
-  if ((*(uint *)((longlong)param_1 + 4) >> (uVar8 & 0x1f) & 1) != 0) {
+  puVar12 = (ulonglong *)((longlong)msp + (ulonglong)uVar8 * 8 + 0x250);
+  if ((*(uint *)((longlong)msp + 4) >> (uVar8 & 0x1f) & 1) != 0) {
     if (uVar8 != 0x1f) {
       puVar14 = (ulonglong *)(0x3f - (ulonglong)((uVar8 >> 1) + 6));
     }
@@ -2232,7 +2226,7 @@ LAB_142a08c45:
     puVar19[2] = (ulonglong)puVar19;
     return;
   }
-  *(uint *)((longlong)param_1 + 4) = *(uint *)((longlong)param_1 + 4) | 1 << (uVar8 & 0x1f);
+  *(uint *)((longlong)msp + 4) = *(uint *)((longlong)msp + 4) | 1 << (uVar8 & 0x1f);
   *puVar12 = (ulonglong)puVar19;
   puVar19[6] = (ulonglong)puVar12;
   puVar19[3] = (ulonglong)puVar19;
@@ -2243,21 +2237,21 @@ LAB_142a08c45:
 
 // 142A08710  mspace_calloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3714)
 
-void * __cdecl bfx::mspace_calloc(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl bfx::mspace_calloc(void *msp,ulong64 n_elements,ulong64 elem_size)
 
 {
   void *_Dst;
-  ulong64 _Size;
+  ulong64 bytes;
   
-  _Size = 0;
-  if (((param_2 != 0) &&
-      (_Size = param_2 * param_3, ((param_2 | param_3) & 0xffffffffffff0000) != 0)) &&
-     (_Size / param_2 != param_3)) {
-    _Size = 0xffffffffffffffff;
+  bytes = 0;
+  if (((n_elements != 0) &&
+      (bytes = n_elements * elem_size, ((n_elements | elem_size) & 0xffffffffffff0000) != 0)) &&
+     (bytes / n_elements != elem_size)) {
+    bytes = 0xffffffffffffffff;
   }
-  _Dst = mspace_malloc(param_1,_Size);
+  _Dst = mspace_malloc(msp,bytes);
   if (_Dst != (void *)0x0) {
-    memset(_Dst,0,_Size);
+    memset(_Dst,0,bytes);
   }
   return _Dst;
 }
@@ -2265,23 +2259,23 @@ void * __cdecl bfx::mspace_calloc(void *param_1,ulong64 param_2,ulong64 param_3)
 
 // 142A09710  mspace_realloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3734)
 
-void * __cdecl bfx::mspace_realloc(void *param_1,void *param_2,ulong64 param_3)
+void * __cdecl bfx::mspace_realloc(void *msp,void *oldmem,ulong64 bytes)
 
 {
   void *pvVar1;
   
-  if (param_2 == (void *)0x0) {
-    pvVar1 = mspace_malloc(param_1,param_3);
+  if (oldmem == (void *)0x0) {
+    pvVar1 = mspace_malloc(msp,bytes);
     return pvVar1;
   }
-  pvVar1 = internal_realloc(param_1,param_2,param_3);
+  pvVar1 = internal_realloc(msp,oldmem,bytes);
   return pvVar1;
 }
 
 
 // 142A09700  mspace_memalign  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3758)
 
-void * __cdecl bfx::mspace_memalign(void *param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl bfx::mspace_memalign(void *msp,ulong64 alignment,ulong64 bytes)
 
 {
   ulonglong *puVar1;
@@ -2291,17 +2285,17 @@ void * __cdecl bfx::mspace_memalign(void *param_1,ulong64 param_2,ulong64 param_
   ulonglong uVar5;
   ulonglong *puVar6;
   ulonglong uVar7;
-  byte *pbVar8;
-  byte *pbVar9;
+  byte *mem;
+  byte *mem_00;
   
-  if (param_2 < 9) {
-    pvVar2 = mspace_malloc(param_1,param_3);
+  if (alignment < 9) {
+    pvVar2 = mspace_malloc(msp,bytes);
     return pvVar2;
   }
   uVar7 = 0x20;
   uVar5 = 0x20;
-  if (0x1f < param_2) {
-    uVar5 = param_2;
+  if (0x1f < alignment) {
+    uVar5 = alignment;
   }
   uVar3 = uVar5;
   if (((uVar5 & uVar5 - 1) != 0) && (uVar3 = 0x10, 0x10 < uVar5)) {
@@ -2309,16 +2303,16 @@ void * __cdecl bfx::mspace_memalign(void *param_1,ulong64 param_2,ulong64 param_
       uVar3 = uVar3 * 2;
     } while (uVar3 < uVar5);
   }
-  if (param_3 < -uVar3 - 0x80) {
-    if (0x16 < param_3) {
-      uVar7 = param_3 + 0xf & 0xfffffffffffffff8;
+  if (bytes < -uVar3 - 0x80) {
+    if (0x16 < bytes) {
+      uVar7 = bytes + 0xf & 0xfffffffffffffff8;
     }
-    pbVar4 = mspace_malloc(param_1,uVar7 + 0x18 + uVar3);
+    pbVar4 = mspace_malloc(msp,uVar7 + 0x18 + uVar3);
     if (pbVar4 != (byte *)0x0) {
       puVar1 = (ulonglong *)(pbVar4 + -0x10);
-      pbVar8 = (byte *)0x0;
+      mem = (byte *)0x0;
       puVar6 = puVar1;
-      pbVar9 = pbVar8;
+      mem_00 = mem;
       if ((ulonglong)pbVar4 % uVar3 != 0) {
         puVar6 = (ulonglong *)(((ulonglong)(pbVar4 + (uVar3 - 1)) & -uVar3) - 0x10);
         if ((ulonglong)((longlong)puVar6 - (longlong)puVar1) < 0x20) {
@@ -2338,24 +2332,24 @@ void * __cdecl bfx::mspace_memalign(void *param_1,ulong64 param_2,ulong64 param_
           *(ulonglong *)(pbVar4 + -8) = *(ulonglong *)(pbVar4 + -8) & 1;
           *(ulonglong *)(pbVar4 + -8) = *(ulonglong *)(pbVar4 + -8) | uVar3 | 2;
           puVar6[1] = puVar6[1] | 1;
-          pbVar9 = pbVar4;
+          mem_00 = pbVar4;
         }
       }
       uVar5 = puVar6[1];
       if ((((uVar5 & 1) != 0) || ((*puVar6 & 1) == 0)) &&
-         (pbVar8 = (byte *)0x0, uVar7 + 0x20 < (uVar5 & 0xfffffffffffffffc))) {
+         (mem = (byte *)0x0, uVar7 + 0x20 < (uVar5 & 0xfffffffffffffffc))) {
         uVar3 = (uVar5 & 0xfffffffffffffffc) - uVar7;
-        pbVar8 = (byte *)((longlong)puVar6 + uVar7 + 0x10);
+        mem = (byte *)((longlong)puVar6 + uVar7 + 0x10);
         puVar6[1] = (uint)uVar5 & 1 | uVar7 | 2;
         *(ulonglong *)((longlong)puVar6 + uVar7 + 8) = uVar3 | 3;
         puVar1 = (ulonglong *)((longlong)puVar6 + uVar3 + uVar7 + 8);
         *puVar1 = *puVar1 | 1;
       }
-      if (pbVar9 != (byte *)0x0) {
-        mspace_free(param_1,pbVar9);
+      if (mem_00 != (byte *)0x0) {
+        mspace_free(msp,mem_00);
       }
-      if (pbVar8 != (byte *)0x0) {
-        mspace_free(param_1,pbVar8);
+      if (mem != (byte *)0x0) {
+        mspace_free(msp,mem);
       }
       return puVar6 + 2;
     }
@@ -2367,14 +2361,14 @@ void * __cdecl bfx::mspace_memalign(void *param_1,ulong64 param_2,ulong64 param_
 // 142A08F70  mspace_independent_calloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3768)
 
 void ** __cdecl
-bfx::mspace_independent_calloc(void *param_1,ulong64 param_2,ulong64 param_3,void **param_4)
+bfx::mspace_independent_calloc(void *msp,ulong64 n_elements,ulong64 elem_size,void **chunks)
 
 {
   void **ppvVar1;
   ulong64 local_res8 [4];
   
-  local_res8[0] = param_3;
-  ppvVar1 = ialloc(param_1,param_2,local_res8,3,param_4);
+  local_res8[0] = elem_size;
+  ppvVar1 = ialloc(msp,n_elements,local_res8,3,chunks);
   return ppvVar1;
 }
 
@@ -2382,19 +2376,19 @@ bfx::mspace_independent_calloc(void *param_1,ulong64 param_2,ulong64 param_3,voi
 // 142A08FA0  mspace_independent_comalloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3779)
 
 void ** __cdecl
-bfx::mspace_independent_comalloc(void *param_1,ulong64 param_2,ulong64 *param_3,void **param_4)
+bfx::mspace_independent_comalloc(void *msp,ulong64 n_elements,ulong64 *sizes,void **chunks)
 
 {
   void **ppvVar1;
   
-  ppvVar1 = ialloc(param_1,param_2,param_3,0,param_4);
+  ppvVar1 = ialloc(msp,n_elements,sizes,0,chunks);
   return ppvVar1;
 }
 
 
 // 142A09560  mspace_malloc_stats  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3788)
 
-void __cdecl bfx::mspace_malloc_stats(void *param_1)
+void __cdecl bfx::mspace_malloc_stats(void *msp)
 
 {
   ulonglong *puVar1;
@@ -2402,8 +2396,8 @@ void __cdecl bfx::mspace_malloc_stats(void *param_1)
   _iobuf *p_Var3;
   ulonglong uVar4;
   
-  if (*(ulonglong *)((longlong)param_1 + 0x28) != 0) {
-    for (puVar1 = (ulonglong *)((longlong)param_1 + 0x368); puVar1 != (ulonglong *)0x0;
+  if (*(ulonglong *)((longlong)msp + 0x28) != 0) {
+    for (puVar1 = (ulonglong *)((longlong)msp + 0x368); puVar1 != (ulonglong *)0x0;
         puVar1 = (ulonglong *)puVar1[2]) {
       uVar2 = *puVar1;
       if ((uVar2 & 7) == 0) {
@@ -2415,8 +2409,8 @@ void __cdecl bfx::mspace_malloc_stats(void *param_1)
       uVar4 = uVar2 + uVar4;
       if (uVar2 <= uVar4) {
         do {
-          if (((puVar1[1] + uVar2 <= uVar4) || (uVar4 == *(ulonglong *)((longlong)param_1 + 0x28)))
-             || (*(ulonglong *)(uVar4 + 8) == 0xb)) break;
+          if (((puVar1[1] + uVar2 <= uVar4) || (uVar4 == *(ulonglong *)((longlong)msp + 0x28))) ||
+             (*(ulonglong *)(uVar4 + 8) == 0xb)) break;
           uVar4 = uVar4 + (*(ulonglong *)(uVar4 + 8) & 0xfffffffffffffffc);
         } while (uVar2 <= uVar4);
       }
@@ -2434,7 +2428,7 @@ void __cdecl bfx::mspace_malloc_stats(void *param_1)
 
 // 142A087A0  mspace_footprint  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3798)
 
-ulong64 __cdecl bfx::mspace_footprint(void *param_1)
+ulong64 __cdecl bfx::mspace_footprint(void *msp)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -2444,7 +2438,7 @@ ulong64 __cdecl bfx::mspace_footprint(void *param_1)
 
 // 142A096F0  mspace_max_footprint  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3809)
 
-ulong64 __cdecl bfx::mspace_max_footprint(void *param_1)
+ulong64 __cdecl bfx::mspace_max_footprint(void *msp)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -2538,15 +2532,14 @@ mallinfo * __cdecl bfx::mspace_mallinfo(mallinfo *__return_storage_ptr__,void *p
 
 // 142A096B0  mspace_malloc_usable_size  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3831)
 
-ulong64 __cdecl bfx::mspace_malloc_usable_size(void *param_1,void *param_2)
+ulong64 __cdecl bfx::mspace_malloc_usable_size(void *msp,void *mem)
 
 {
   ulonglong uVar1;
   longlong lVar2;
   
-  if ((param_2 != (void *)0x0) && (uVar1 = *(ulonglong *)((longlong)param_2 + -8), (uVar1 & 2) != 0)
-     ) {
-    if (((uVar1 & 1) != 0) || (lVar2 = 0x10, (*(byte *)((longlong)param_2 + -0x10) & 1) == 0)) {
+  if ((mem != (void *)0x0) && (uVar1 = *(ulonglong *)((longlong)mem + -8), (uVar1 & 2) != 0)) {
+    if (((uVar1 & 1) != 0) || (lVar2 = 0x10, (*(byte *)((longlong)mem + -0x10) & 1) == 0)) {
       lVar2 = 8;
     }
     return (uVar1 & 0xfffffffffffffffc) - lVar2;
@@ -2558,8 +2551,7 @@ ulong64 __cdecl bfx::mspace_malloc_usable_size(void *param_1,void *param_2)
 // 142A09730  mspace_traverse_inuse  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/dlmalloc.cpp:3874)
 
 void __cdecl
-bfx::mspace_traverse_inuse
-          (void *param_1,void *param_2,_func___cdecl_void_void_ptr_void_ptr *param_3)
+bfx::mspace_traverse_inuse(void *msp,void *pMemManager,_func___cdecl_void_void_ptr_void_ptr *cb)
 
 {
   ulonglong *puVar1;
@@ -2568,8 +2560,8 @@ bfx::mspace_traverse_inuse
   ulonglong uVar4;
   ulonglong uVar5;
   
-  if (*(longlong *)((longlong)param_1 + 0x28) != 0) {
-    for (puVar2 = (ulonglong *)((longlong)param_1 + 0x368); puVar2 != (ulonglong *)0x0;
+  if (*(longlong *)((longlong)msp + 0x28) != 0) {
+    for (puVar2 = (ulonglong *)((longlong)msp + 0x368); puVar2 != (ulonglong *)0x0;
         puVar2 = (ulonglong *)puVar2[2]) {
       uVar5 = *puVar2;
       if ((uVar5 & 7) == 0) {
@@ -2581,11 +2573,11 @@ bfx::mspace_traverse_inuse
       uVar4 = uVar5 + uVar4;
       if (uVar5 <= uVar4) {
         do {
-          if (((puVar2[1] + uVar5 <= uVar4) || (uVar4 == *(ulonglong *)((longlong)param_1 + 0x28)))
-             || (uVar3 = *(ulonglong *)(uVar4 + 8), uVar3 == 0xb)) break;
-          if ((((uVar3 & 2) != 0) && (puVar1 = (ulonglong *)(uVar4 + 0x10), puVar1 != param_1)) &&
+          if (((puVar2[1] + uVar5 <= uVar4) || (uVar4 == *(ulonglong *)((longlong)msp + 0x28))) ||
+             (uVar3 = *(ulonglong *)(uVar4 + 8), uVar3 == 0xb)) break;
+          if ((((uVar3 & 2) != 0) && (puVar1 = (ulonglong *)(uVar4 + 0x10), puVar1 != msp)) &&
              (puVar1 != puVar2)) {
-            (*param_3)(param_2,puVar1);
+            (*cb)(pMemManager,puVar1);
             uVar5 = *puVar2;
             uVar3 = *(ulonglong *)(uVar4 + 8);
           }

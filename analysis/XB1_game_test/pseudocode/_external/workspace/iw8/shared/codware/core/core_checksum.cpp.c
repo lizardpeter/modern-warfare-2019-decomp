@@ -2,7 +2,7 @@
 
 // 1435528B0  MD5_body  (<external>/workspace/iw8/shared/codware/core/core_checksum.cpp:54)
 
-void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
+void * __cdecl MD5_body(MD5_CTX *ctx,void *data,ulong size)
 
 {
   int *piVar1;
@@ -24,50 +24,50 @@ void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
   uint uVar17;
   ulong local_res18;
   
-  uVar12 = param_1->a;
-  uVar17 = param_1->b;
-  uVar15 = param_1->c;
-  uVar10 = param_1->d;
-  local_res18 = param_3;
+  uVar12 = ctx->a;
+  uVar17 = ctx->b;
+  uVar15 = ctx->c;
+  uVar10 = ctx->d;
+  local_res18 = size;
   do {
-    iVar2 = *(int *)((longlong)param_2 + 0x14);
-    iVar3 = *(int *)((longlong)param_2 + 0x1c);
-    uVar16 = ((uVar10 ^ uVar15) & uVar17 ^ uVar10) + *(int *)param_2 + -0x28955b88 + uVar12;
+    iVar2 = *(int *)((longlong)data + 0x14);
+    iVar3 = *(int *)((longlong)data + 0x1c);
+    uVar16 = ((uVar10 ^ uVar15) & uVar17 ^ uVar10) + *(int *)data + -0x28955b88 + uVar12;
     uVar9 = (uVar16 * 0x80 | uVar16 >> 0x19) + uVar17;
-    uVar16 = ((uVar15 ^ uVar17) & uVar9 ^ uVar15) + *(int *)((longlong)param_2 + 4) + -0x173848aa +
+    uVar16 = ((uVar15 ^ uVar17) & uVar9 ^ uVar15) + *(int *)((longlong)data + 4) + -0x173848aa +
              uVar10;
     uVar13 = (uVar16 * 0x1000 | uVar16 >> 0x14) + uVar9;
-    uVar16 = ((uVar17 ^ uVar9) & uVar13 ^ uVar17) + *(int *)((longlong)param_2 + 8) + 0x242070db +
+    uVar16 = ((uVar17 ^ uVar9) & uVar13 ^ uVar17) + *(int *)((longlong)data + 8) + 0x242070db +
              uVar15;
     uVar14 = (uVar16 >> 0xf | uVar16 * 0x20000) + uVar13;
-    uVar16 = ((uVar13 ^ uVar9) & uVar14 ^ uVar9) + *(int *)((longlong)param_2 + 0xc) + -0x3e423112 +
+    uVar16 = ((uVar13 ^ uVar9) & uVar14 ^ uVar9) + *(int *)((longlong)data + 0xc) + -0x3e423112 +
              uVar17;
     uVar16 = (uVar16 >> 10 | uVar16 * 0x400000) + uVar14;
-    uVar9 = ((uVar13 ^ uVar14) & uVar16 ^ uVar13) + *(int *)((longlong)param_2 + 0x10) + -0xa83f051
-            + uVar9;
+    uVar9 = ((uVar13 ^ uVar14) & uVar16 ^ uVar13) + *(int *)((longlong)data + 0x10) + -0xa83f051 +
+            uVar9;
     uVar9 = (uVar9 * 0x80 | uVar9 >> 0x19) + uVar16;
     uVar13 = ((uVar14 ^ uVar16) & uVar9 ^ uVar14) + iVar2 + 0x4787c62a + uVar13;
     uVar13 = (uVar13 * 0x1000 | uVar13 >> 0x14) + uVar9;
-    uVar14 = ((uVar16 ^ uVar9) & uVar13 ^ uVar16) + *(int *)((longlong)param_2 + 0x18) + -0x57cfb9ed
-             + uVar14;
+    uVar14 = ((uVar16 ^ uVar9) & uVar13 ^ uVar16) + *(int *)((longlong)data + 0x18) + -0x57cfb9ed +
+             uVar14;
     uVar14 = (uVar14 >> 0xf | uVar14 * 0x20000) + uVar13;
     uVar16 = ((uVar13 ^ uVar9) & uVar14 ^ uVar9) + iVar3 + -0x2b96aff + uVar16;
     uVar16 = (uVar16 >> 10 | uVar16 * 0x400000) + uVar14;
-    uVar9 = ((uVar13 ^ uVar14) & uVar16 ^ uVar13) + *(int *)((longlong)param_2 + 0x20) + 0x698098d8
-            + uVar9;
+    uVar9 = ((uVar13 ^ uVar14) & uVar16 ^ uVar13) + *(int *)((longlong)data + 0x20) + 0x698098d8 +
+            uVar9;
     uVar9 = (uVar9 * 0x80 | uVar9 >> 0x19) + uVar16;
-    iVar4 = *(int *)((longlong)param_2 + 0x28);
-    iVar5 = *(int *)((longlong)param_2 + 0x30);
-    iVar6 = *(int *)((longlong)param_2 + 0x34);
-    iVar7 = *(int *)((longlong)param_2 + 0x38);
-    uVar13 = ((uVar14 ^ uVar16) & uVar9 ^ uVar14) + *(int *)((longlong)param_2 + 0x24) + -0x74bb0851
-             + uVar13;
-    iVar8 = *(int *)((longlong)param_2 + 0x3c);
+    iVar4 = *(int *)((longlong)data + 0x28);
+    iVar5 = *(int *)((longlong)data + 0x30);
+    iVar6 = *(int *)((longlong)data + 0x34);
+    iVar7 = *(int *)((longlong)data + 0x38);
+    uVar13 = ((uVar14 ^ uVar16) & uVar9 ^ uVar14) + *(int *)((longlong)data + 0x24) + -0x74bb0851 +
+             uVar13;
+    iVar8 = *(int *)((longlong)data + 0x3c);
     uVar13 = (uVar13 * 0x1000 | uVar13 >> 0x14) + uVar9;
     uVar14 = ((uVar16 ^ uVar9) & uVar13 ^ uVar16) + iVar4 + -0xa44f + uVar14;
     uVar14 = (uVar14 >> 0xf | uVar14 * 0x20000) + uVar13;
-    uVar16 = ((uVar13 ^ uVar9) & uVar14 ^ uVar9) + *(int *)((longlong)param_2 + 0x2c) + -0x76a32842
-             + uVar16;
+    uVar16 = ((uVar13 ^ uVar9) & uVar14 ^ uVar9) + *(int *)((longlong)data + 0x2c) + -0x76a32842 +
+             uVar16;
     uVar16 = (uVar16 >> 10 | uVar16 * 0x400000) + uVar14;
     uVar9 = ((uVar13 ^ uVar14) & uVar16 ^ uVar13) + iVar5 + 0x6b901122 + uVar9;
     uVar9 = (uVar9 * 0x80 | uVar9 >> 0x19) + uVar16;
@@ -77,16 +77,16 @@ void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
     uVar14 = (uVar14 >> 0xf | uVar14 * 0x20000) + uVar13;
     uVar16 = ((uVar13 ^ uVar9) & uVar14 ^ uVar9) + iVar8 + 0x49b40821 + uVar16;
     uVar16 = (uVar16 >> 10 | uVar16 * 0x400000) + uVar14;
-    uVar9 = ((uVar14 ^ uVar16) & uVar13 ^ uVar14) + *(int *)((longlong)param_2 + 4) + -0x9e1da9e +
+    uVar9 = ((uVar14 ^ uVar16) & uVar13 ^ uVar14) + *(int *)((longlong)data + 4) + -0x9e1da9e +
             uVar9;
     uVar9 = (uVar9 * 0x20 | uVar9 >> 0x1b) + uVar16;
-    uVar13 = ((uVar16 ^ uVar9) & uVar14 ^ uVar16) + *(int *)((longlong)param_2 + 0x18) + -0x3fbf4cc0
-             + uVar13;
+    uVar13 = ((uVar16 ^ uVar9) & uVar14 ^ uVar16) + *(int *)((longlong)data + 0x18) + -0x3fbf4cc0 +
+             uVar13;
     uVar13 = (uVar13 * 0x200 | uVar13 >> 0x17) + uVar9;
-    uVar14 = ((uVar13 ^ uVar9) & uVar16 ^ uVar9) + *(int *)((longlong)param_2 + 0x2c) + 0x265e5a51 +
+    uVar14 = ((uVar13 ^ uVar9) & uVar16 ^ uVar9) + *(int *)((longlong)data + 0x2c) + 0x265e5a51 +
              uVar14;
     uVar14 = (uVar14 * 0x4000 | uVar14 >> 0x12) + uVar13;
-    uVar16 = ((uVar13 ^ uVar14) & uVar9 ^ uVar13) + *(int *)param_2 + -0x16493856 + uVar16;
+    uVar16 = ((uVar13 ^ uVar14) & uVar9 ^ uVar13) + *(int *)data + -0x16493856 + uVar16;
     uVar16 = (uVar16 >> 0xc | uVar16 * 0x100000) + uVar14;
     uVar9 = ((uVar14 ^ uVar16) & uVar13 ^ uVar14) + iVar2 + -0x29d0efa3 + uVar9;
     uVar9 = (uVar9 * 0x20 | uVar9 >> 0x1b) + uVar16;
@@ -94,23 +94,23 @@ void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
     uVar13 = (uVar13 * 0x200 | uVar13 >> 0x17) + uVar9;
     uVar14 = ((uVar13 ^ uVar9) & uVar16 ^ uVar9) + iVar8 + -0x275e197f + uVar14;
     uVar14 = (uVar14 * 0x4000 | uVar14 >> 0x12) + uVar13;
-    uVar16 = ((uVar13 ^ uVar14) & uVar9 ^ uVar13) + *(int *)((longlong)param_2 + 0x10) + -0x182c0438
-             + uVar16;
+    uVar16 = ((uVar13 ^ uVar14) & uVar9 ^ uVar13) + *(int *)((longlong)data + 0x10) + -0x182c0438 +
+             uVar16;
     uVar16 = (uVar16 >> 0xc | uVar16 * 0x100000) + uVar14;
-    uVar9 = ((uVar14 ^ uVar16) & uVar13 ^ uVar14) + *(int *)((longlong)param_2 + 0x24) + 0x21e1cde6
-            + uVar9;
+    uVar9 = ((uVar14 ^ uVar16) & uVar13 ^ uVar14) + *(int *)((longlong)data + 0x24) + 0x21e1cde6 +
+            uVar9;
     uVar9 = (uVar9 * 0x20 | uVar9 >> 0x1b) + uVar16;
     uVar13 = ((uVar16 ^ uVar9) & uVar14 ^ uVar16) + iVar7 + -0x3cc8f82a + uVar13;
     uVar13 = (uVar13 * 0x200 | uVar13 >> 0x17) + uVar9;
-    uVar14 = ((uVar13 ^ uVar9) & uVar16 ^ uVar9) + *(int *)((longlong)param_2 + 0xc) + -0xb2af279 +
+    uVar14 = ((uVar13 ^ uVar9) & uVar16 ^ uVar9) + *(int *)((longlong)data + 0xc) + -0xb2af279 +
              uVar14;
     uVar14 = (uVar14 * 0x4000 | uVar14 >> 0x12) + uVar13;
-    uVar16 = ((uVar13 ^ uVar14) & uVar9 ^ uVar13) + *(int *)((longlong)param_2 + 0x20) + 0x455a14ed
-             + uVar16;
+    uVar16 = ((uVar13 ^ uVar14) & uVar9 ^ uVar13) + *(int *)((longlong)data + 0x20) + 0x455a14ed +
+             uVar16;
     uVar16 = (uVar16 >> 0xc | uVar16 * 0x100000) + uVar14;
     uVar9 = ((uVar14 ^ uVar16) & uVar13 ^ uVar14) + iVar6 + -0x561c16fb + uVar9;
     uVar9 = (uVar9 * 0x20 | uVar9 >> 0x1b) + uVar16;
-    uVar13 = ((uVar16 ^ uVar9) & uVar14 ^ uVar16) + *(int *)((longlong)param_2 + 8) + -0x3105c08 +
+    uVar13 = ((uVar16 ^ uVar9) & uVar14 ^ uVar16) + *(int *)((longlong)data + 8) + -0x3105c08 +
              uVar13;
     uVar13 = (uVar13 * 0x200 | uVar13 >> 0x17) + uVar9;
     uVar14 = ((uVar13 ^ uVar9) & uVar16 ^ uVar9) + iVar3 + 0x676f02d9 + uVar14;
@@ -119,15 +119,15 @@ void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
     uVar16 = (uVar16 >> 0xc | uVar16 * 0x100000) + uVar14;
     uVar9 = (uVar13 ^ uVar14 ^ uVar16) + iVar2 + -0x5c6be + uVar9;
     uVar9 = (uVar9 * 0x10 | uVar9 >> 0x1c) + uVar16;
-    uVar13 = (uVar14 ^ uVar16 ^ uVar9) + *(int *)((longlong)param_2 + 0x20) + -0x788e097f + uVar13;
+    uVar13 = (uVar14 ^ uVar16 ^ uVar9) + *(int *)((longlong)data + 0x20) + -0x788e097f + uVar13;
     uVar13 = (uVar13 * 0x800 | uVar13 >> 0x15) + uVar9;
-    uVar14 = (uVar13 ^ uVar16 ^ uVar9) + *(int *)((longlong)param_2 + 0x2c) + 0x6d9d6122 + uVar14;
+    uVar14 = (uVar13 ^ uVar16 ^ uVar9) + *(int *)((longlong)data + 0x2c) + 0x6d9d6122 + uVar14;
     uVar14 = (uVar14 * 0x10000 | uVar14 >> 0x10) + uVar13;
     uVar16 = (uVar13 ^ uVar14 ^ uVar9) + iVar7 + -0x21ac7f4 + uVar16;
     uVar16 = (uVar16 >> 9 | uVar16 * 0x800000) + uVar14;
-    uVar9 = (uVar13 ^ uVar14 ^ uVar16) + *(int *)((longlong)param_2 + 4) + -0x5b4115bc + uVar9;
+    uVar9 = (uVar13 ^ uVar14 ^ uVar16) + *(int *)((longlong)data + 4) + -0x5b4115bc + uVar9;
     uVar9 = (uVar9 * 0x10 | uVar9 >> 0x1c) + uVar16;
-    uVar13 = (uVar14 ^ uVar16 ^ uVar9) + *(int *)((longlong)param_2 + 0x10) + 0x4bdecfa9 + uVar13;
+    uVar13 = (uVar14 ^ uVar16 ^ uVar9) + *(int *)((longlong)data + 0x10) + 0x4bdecfa9 + uVar13;
     uVar13 = (uVar13 * 0x800 | uVar13 >> 0x15) + uVar9;
     uVar14 = (uVar13 ^ uVar16 ^ uVar9) + iVar3 + -0x944b4a0 + uVar14;
     uVar14 = (uVar14 * 0x10000 | uVar14 >> 0x10) + uVar13;
@@ -135,21 +135,21 @@ void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
     uVar16 = (uVar16 >> 9 | uVar16 * 0x800000) + uVar14;
     uVar9 = (uVar13 ^ uVar14 ^ uVar16) + iVar6 + 0x289b7ec6 + uVar9;
     uVar9 = (uVar9 * 0x10 | uVar9 >> 0x1c) + uVar16;
-    uVar13 = (uVar14 ^ uVar16 ^ uVar9) + *(int *)param_2 + -0x155ed806 + uVar13;
+    uVar13 = (uVar14 ^ uVar16 ^ uVar9) + *(int *)data + -0x155ed806 + uVar13;
     uVar13 = (uVar13 * 0x800 | uVar13 >> 0x15) + uVar9;
-    uVar14 = (uVar13 ^ uVar16 ^ uVar9) + *(int *)((longlong)param_2 + 0xc) + -0x2b10cf7b + uVar14;
+    uVar14 = (uVar13 ^ uVar16 ^ uVar9) + *(int *)((longlong)data + 0xc) + -0x2b10cf7b + uVar14;
     uVar14 = (uVar14 * 0x10000 | uVar14 >> 0x10) + uVar13;
-    uVar16 = (uVar13 ^ uVar14 ^ uVar9) + *(int *)((longlong)param_2 + 0x18) + 0x4881d05 + uVar16;
+    uVar16 = (uVar13 ^ uVar14 ^ uVar9) + *(int *)((longlong)data + 0x18) + 0x4881d05 + uVar16;
     uVar16 = (uVar16 >> 9 | uVar16 * 0x800000) + uVar14;
-    uVar9 = (uVar13 ^ uVar14 ^ uVar16) + *(int *)((longlong)param_2 + 0x24) + -0x262b2fc7 + uVar9;
+    uVar9 = (uVar13 ^ uVar14 ^ uVar16) + *(int *)((longlong)data + 0x24) + -0x262b2fc7 + uVar9;
     uVar9 = (uVar9 * 0x10 | uVar9 >> 0x1c) + uVar16;
     uVar13 = (uVar14 ^ uVar16 ^ uVar9) + iVar5 + -0x1924661b + uVar13;
     uVar13 = (uVar13 * 0x800 | uVar13 >> 0x15) + uVar9;
     uVar14 = (uVar13 ^ uVar16 ^ uVar9) + iVar8 + 0x1fa27cf8 + uVar14;
     uVar14 = (uVar14 * 0x10000 | uVar14 >> 0x10) + uVar13;
-    uVar16 = (uVar13 ^ uVar14 ^ uVar9) + *(int *)((longlong)param_2 + 8) + -0x3b53a99b + uVar16;
+    uVar16 = (uVar13 ^ uVar14 ^ uVar9) + *(int *)((longlong)data + 8) + -0x3b53a99b + uVar16;
     uVar16 = (uVar16 >> 9 | uVar16 * 0x800000) + uVar14;
-    uVar9 = ((~uVar13 | uVar16) ^ uVar14) + *(int *)param_2 + -0xbd6ddbc + uVar9;
+    uVar9 = ((~uVar13 | uVar16) ^ uVar14) + *(int *)data + -0xbd6ddbc + uVar9;
     uVar9 = (uVar9 * 0x40 | uVar9 >> 0x1a) + uVar16;
     uVar13 = ((~uVar14 | uVar9) ^ uVar16) + iVar3 + 0x432aff97 + uVar13;
     uVar13 = (uVar13 * 0x400 | uVar13 >> 0x16) + uVar9;
@@ -159,64 +159,61 @@ void * __cdecl MD5_body(MD5_CTX *param_1,void *param_2,ulong param_3)
     uVar16 = (uVar16 >> 0xb | uVar16 * 0x200000) + uVar14;
     uVar9 = ((~uVar13 | uVar16) ^ uVar14) + iVar5 + 0x655b59c3 + uVar9;
     uVar9 = (uVar9 * 0x40 | uVar9 >> 0x1a) + uVar16;
-    uVar13 = ((~uVar14 | uVar9) ^ uVar16) + *(int *)((longlong)param_2 + 0xc) + -0x70f3336e + uVar13
-    ;
+    uVar13 = ((~uVar14 | uVar9) ^ uVar16) + *(int *)((longlong)data + 0xc) + -0x70f3336e + uVar13;
     uVar13 = (uVar13 * 0x400 | uVar13 >> 0x16) + uVar9;
     uVar14 = ((~uVar16 | uVar13) ^ uVar9) + iVar4 + -0x100b83 + uVar14;
     uVar14 = (uVar14 * 0x8000 | uVar14 >> 0x11) + uVar13;
-    uVar16 = ((~uVar9 | uVar14) ^ uVar13) + *(int *)((longlong)param_2 + 4) + -0x7a7ba22f + uVar16;
+    uVar16 = ((~uVar9 | uVar14) ^ uVar13) + *(int *)((longlong)data + 4) + -0x7a7ba22f + uVar16;
     uVar16 = (uVar16 >> 0xb | uVar16 * 0x200000) + uVar14;
-    uVar9 = ((~uVar13 | uVar16) ^ uVar14) + *(int *)((longlong)param_2 + 0x20) + 0x6fa87e4f + uVar9;
+    uVar9 = ((~uVar13 | uVar16) ^ uVar14) + *(int *)((longlong)data + 0x20) + 0x6fa87e4f + uVar9;
     uVar9 = (uVar9 * 0x40 | uVar9 >> 0x1a) + uVar16;
     uVar13 = ((~uVar14 | uVar9) ^ uVar16) + iVar8 + -0x1d31920 + uVar13;
     uVar13 = (uVar13 * 0x400 | uVar13 >> 0x16) + uVar9;
-    uVar14 = ((~uVar16 | uVar13) ^ uVar9) + *(int *)((longlong)param_2 + 0x18) + -0x5cfebcec +
-             uVar14;
+    uVar14 = ((~uVar16 | uVar13) ^ uVar9) + *(int *)((longlong)data + 0x18) + -0x5cfebcec + uVar14;
     uVar14 = (uVar14 * 0x8000 | uVar14 >> 0x11) + uVar13;
     uVar16 = ((~uVar9 | uVar14) ^ uVar13) + iVar6 + 0x4e0811a1 + uVar16;
     uVar16 = (uVar16 >> 0xb | uVar16 * 0x200000) + uVar14;
-    uVar9 = ((~uVar13 | uVar16) ^ uVar14) + *(int *)((longlong)param_2 + 0x10) + -0x8ac817e + uVar9;
+    uVar9 = ((~uVar13 | uVar16) ^ uVar14) + *(int *)((longlong)data + 0x10) + -0x8ac817e + uVar9;
     uVar11 = (uVar9 * 0x40 | uVar9 >> 0x1a) + uVar16;
-    uVar13 = ((~uVar14 | uVar11) ^ uVar16) + *(int *)((longlong)param_2 + 0x2c) + -0x42c50dcb +
-             uVar13;
+    uVar13 = ((~uVar14 | uVar11) ^ uVar16) + *(int *)((longlong)data + 0x2c) + -0x42c50dcb + uVar13;
     uVar9 = (uVar13 * 0x400 | uVar13 >> 0x16) + uVar11;
-    uVar14 = ((~uVar16 | uVar9) ^ uVar11) + *(int *)((longlong)param_2 + 8) + 0x2ad7d2bb + uVar14;
+    uVar14 = ((~uVar16 | uVar9) ^ uVar11) + *(int *)((longlong)data + 8) + 0x2ad7d2bb + uVar14;
     uVar12 = uVar11 + uVar12;
     uVar13 = (uVar14 * 0x8000 | uVar14 >> 0x11) + uVar9;
     uVar10 = uVar9 + uVar10;
-    piVar1 = (int *)((longlong)param_2 + 0x24);
-    param_2 = (void *)((longlong)param_2 + 0x40);
+    piVar1 = (int *)((longlong)data + 0x24);
+    data = (void *)((longlong)data + 0x40);
     uVar16 = ((~uVar11 | uVar13) ^ uVar9) + *piVar1 + -0x14792c6f + uVar16;
     uVar15 = uVar13 + uVar15;
     uVar17 = (uVar16 >> 0xb | uVar16 * 0x200000) + uVar13 + uVar17;
     local_res18 = local_res18 - 0x40;
   } while (local_res18 != 0);
-  param_1->a = uVar12;
-  param_1->b = uVar17;
-  param_1->c = uVar15;
-  param_1->d = uVar10;
-  return param_2;
+  ctx->a = uVar12;
+  ctx->b = uVar17;
+  ctx->c = uVar15;
+  ctx->d = uVar10;
+  return data;
 }
 
 
 // 143552880  MD5_Init  (<external>/workspace/iw8/shared/codware/core/core_checksum.cpp:159)
 
-void __cdecl MD5_Init(MD5_CTX *param_1)
+void __cdecl MD5_Init(MD5_CTX *ctx)
 
 {
-  param_1->a = 0x67452301;
-  param_1->lo = 0;
-  param_1->hi = 0;
-  param_1->b = 0xefcdab89;
-  param_1->c = 0x98badcfe;
-  param_1->d = 0x10325476;
+  ctx->a = 0x67452301;
+  ctx->lo = 0;
+  ctx->hi = 0;
+  ctx->b = 0xefcdab89;
+  ctx->c = 0x98badcfe;
+  ctx->d = 0x10325476;
   return;
 }
 
 
 // 143553040  MD5_Update  (<external>/workspace/iw8/shared/codware/core/core_checksum.cpp:170)
 
-void __cdecl MD5_Update(MD5_CTX *param_1,void *param_2,ulong param_3)
+void __cdecl MD5_Update(MD5_CTX *ctx,void *data,ulong size)
 
 {
   uint uVar1;
@@ -224,82 +221,82 @@ void __cdecl MD5_Update(MD5_CTX *param_1,void *param_2,ulong param_3)
   uchar *_Dst;
   uint uVar3;
   
-  uVar2 = param_1->lo;
-  uVar3 = param_1->hi;
-  uVar1 = uVar2 + param_3 & 0x1fffffff;
-  param_1->lo = uVar1;
+  uVar2 = ctx->lo;
+  uVar3 = ctx->hi;
+  uVar1 = uVar2 + size & 0x1fffffff;
+  ctx->lo = uVar1;
   if (uVar1 < uVar2) {
     uVar3 = uVar3 + 1;
   }
-  param_1->hi = (param_3 >> 0x1d) + uVar3;
+  ctx->hi = (size >> 0x1d) + uVar3;
   uVar2 = uVar2 & 0x3f;
   if (uVar2 != 0) {
     uVar3 = 0x40 - uVar2;
-    _Dst = param_1->buffer + uVar2;
-    if (param_3 < uVar3) goto LAB_1435530f0;
-    memcpy(_Dst,param_2,(ulonglong)uVar3);
-    param_2 = (void *)((longlong)param_2 + (ulonglong)uVar3);
-    param_3 = param_3 - uVar3;
-    MD5_body(param_1,param_1->buffer,0x40);
+    _Dst = ctx->buffer + uVar2;
+    if (size < uVar3) goto LAB_1435530f0;
+    memcpy(_Dst,data,(ulonglong)uVar3);
+    data = (void *)((longlong)data + (ulonglong)uVar3);
+    size = size - uVar3;
+    MD5_body(ctx,ctx->buffer,0x40);
   }
-  if (0x3f < param_3) {
-    param_2 = MD5_body(param_1,param_2,param_3 & 0xffffffc0);
-    param_3 = param_3 & 0x3f;
+  if (0x3f < size) {
+    data = MD5_body(ctx,data,size & 0xffffffc0);
+    size = size & 0x3f;
   }
-  _Dst = param_1->buffer;
+  _Dst = ctx->buffer;
 LAB_1435530f0:
-  memcpy(_Dst,param_2,(ulonglong)param_3);
+  memcpy(_Dst,data,(ulonglong)size);
   return;
 }
 
 
 // 143553110  MD5_Final  (<external>/workspace/iw8/shared/codware/core/core_checksum.cpp:204)
 
-void __cdecl MD5_Final(uchar *param_1,MD5_CTX *param_2)
+void __cdecl MD5_Final(uchar *result,MD5_CTX *ctx)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_2->lo & 0x3f;
-  param_2->buffer[uVar1] = 0x80;
+  uVar1 = ctx->lo & 0x3f;
+  ctx->buffer[uVar1] = 0x80;
   uVar1 = uVar1 + 1;
   uVar2 = (ulonglong)uVar1;
   uVar1 = 0x40 - uVar1;
   if (uVar1 < 8) {
-    memset(param_2->buffer + uVar2,0,(ulonglong)uVar1);
-    MD5_body(param_2,param_2->buffer,0x40);
+    memset(ctx->buffer + uVar2,0,(ulonglong)uVar1);
+    MD5_body(ctx,ctx->buffer,0x40);
     uVar2 = 0;
     uVar1 = 0x40;
   }
-  memset(param_2->buffer + uVar2,0,(ulonglong)(uVar1 - 8));
-  param_2->lo = param_2->lo << 3;
-  param_2->buffer[0x38] = (uchar)param_2->lo;
-  param_2->buffer[0x39] = *(uchar *)((longlong)&param_2->lo + 1);
-  param_2->buffer[0x3a] = *(uchar *)((longlong)&param_2->lo + 2);
-  param_2->buffer[0x3b] = *(uchar *)((longlong)&param_2->lo + 3);
-  param_2->buffer[0x3c] = (uchar)param_2->hi;
-  param_2->buffer[0x3d] = *(uchar *)((longlong)&param_2->hi + 1);
-  param_2->buffer[0x3e] = *(uchar *)((longlong)&param_2->hi + 2);
-  param_2->buffer[0x3f] = *(uchar *)((longlong)&param_2->hi + 3);
-  MD5_body(param_2,param_2->buffer,0x40);
-  *param_1 = (uchar)param_2->a;
-  param_1[1] = *(uchar *)((longlong)&param_2->a + 1);
-  param_1[2] = *(uchar *)((longlong)&param_2->a + 2);
-  param_1[3] = *(uchar *)((longlong)&param_2->a + 3);
-  param_1[4] = (uchar)param_2->b;
-  param_1[5] = *(uchar *)((longlong)&param_2->b + 1);
-  param_1[6] = *(uchar *)((longlong)&param_2->b + 2);
-  param_1[7] = *(uchar *)((longlong)&param_2->b + 3);
-  param_1[8] = (uchar)param_2->c;
-  param_1[9] = *(uchar *)((longlong)&param_2->c + 1);
-  param_1[10] = *(uchar *)((longlong)&param_2->c + 2);
-  param_1[0xb] = *(uchar *)((longlong)&param_2->c + 3);
-  param_1[0xc] = (uchar)param_2->d;
-  param_1[0xd] = *(uchar *)((longlong)&param_2->d + 1);
-  param_1[0xe] = *(uchar *)((longlong)&param_2->d + 2);
-  param_1[0xf] = *(uchar *)((longlong)&param_2->d + 3);
-  memset(param_2,0,0x98);
+  memset(ctx->buffer + uVar2,0,(ulonglong)(uVar1 - 8));
+  ctx->lo = ctx->lo << 3;
+  ctx->buffer[0x38] = (uchar)ctx->lo;
+  ctx->buffer[0x39] = *(uchar *)((longlong)&ctx->lo + 1);
+  ctx->buffer[0x3a] = *(uchar *)((longlong)&ctx->lo + 2);
+  ctx->buffer[0x3b] = *(uchar *)((longlong)&ctx->lo + 3);
+  ctx->buffer[0x3c] = (uchar)ctx->hi;
+  ctx->buffer[0x3d] = *(uchar *)((longlong)&ctx->hi + 1);
+  ctx->buffer[0x3e] = *(uchar *)((longlong)&ctx->hi + 2);
+  ctx->buffer[0x3f] = *(uchar *)((longlong)&ctx->hi + 3);
+  MD5_body(ctx,ctx->buffer,0x40);
+  *result = (uchar)ctx->a;
+  result[1] = *(uchar *)((longlong)&ctx->a + 1);
+  result[2] = *(uchar *)((longlong)&ctx->a + 2);
+  result[3] = *(uchar *)((longlong)&ctx->a + 3);
+  result[4] = (uchar)ctx->b;
+  result[5] = *(uchar *)((longlong)&ctx->b + 1);
+  result[6] = *(uchar *)((longlong)&ctx->b + 2);
+  result[7] = *(uchar *)((longlong)&ctx->b + 3);
+  result[8] = (uchar)ctx->c;
+  result[9] = *(uchar *)((longlong)&ctx->c + 1);
+  result[10] = *(uchar *)((longlong)&ctx->c + 2);
+  result[0xb] = *(uchar *)((longlong)&ctx->c + 3);
+  result[0xc] = (uchar)ctx->d;
+  result[0xd] = *(uchar *)((longlong)&ctx->d + 1);
+  result[0xe] = *(uchar *)((longlong)&ctx->d + 2);
+  result[0xf] = *(uchar *)((longlong)&ctx->d + 3);
+  memset(ctx,0,0x98);
   return;
 }
 
@@ -309,7 +306,7 @@ void __cdecl MD5_Final(uchar *param_1,MD5_CTX *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Core_Checksum(void *param_1,int param_2,checksum128_t *param_3)
+void __cdecl Core_Checksum(void *buffer,int length,checksum128_t *checksum)
 
 {
   undefined1 auStack_d8 [32];
@@ -323,8 +320,8 @@ void __cdecl Core_Checksum(void *param_1,int param_2,checksum128_t *param_3)
   local_b8.d = 0x10325476;
   local_b8.lo = 0;
   local_b8.hi = 0;
-  MD5_Update(&local_b8,param_1,param_2);
-  MD5_Final((uchar *)param_3,&local_b8);
+  MD5_Update(&local_b8,buffer,length);
+  MD5_Final((uchar *)checksum,&local_b8);
   return;
 }
 
@@ -334,7 +331,7 @@ void __cdecl Core_Checksum(void *param_1,int param_2,checksum128_t *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Core_StringChecksum(char *param_1,checksum128_t *param_2)
+void __cdecl Core_StringChecksum(char *str,checksum128_t *checksum)
 
 {
   longlong lVar1;
@@ -343,7 +340,7 @@ void __cdecl Core_StringChecksum(char *param_1,checksum128_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_checksum.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"( str )","Null str argument to Core_StringChecksum");
@@ -357,40 +354,40 @@ void __cdecl Core_StringChecksum(char *param_1,checksum128_t *param_2)
   local_b8.d = 0x10325476;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
-  MD5_Update(&local_b8,param_1,(ulong)lVar1);
-  MD5_Final((uchar *)param_2,&local_b8);
+  } while (str[lVar1] != '\0');
+  MD5_Update(&local_b8,str,(ulong)lVar1);
+  MD5_Final((uchar *)checksum,&local_b8);
   return;
 }
 
 
 // 1435533C0  Core_ChecksumToString  (<external>/workspace/iw8/shared/codware/core/core_checksum.cpp:279)
 
-void __cdecl Core_ChecksumToString(checksum128_t *param_1,char *param_2,int param_3)
+void __cdecl Core_ChecksumToString(checksum128_t *checksum,char *strOut,int strSize)
 
 {
   int iVar1;
   char *pcVar2;
   longlong lVar3;
   
-  if (0x20 < param_3) {
+  if (0x20 < strSize) {
     iVar1 = 0x20;
-    if (param_3 < 0x20) {
-      iVar1 = param_3;
+    if (strSize < 0x20) {
+      iVar1 = strSize;
     }
     iVar1 = iVar1 / 2;
     lVar3 = (longlong)iVar1;
-    pcVar2 = param_2;
+    pcVar2 = strOut;
     if (0 < iVar1) {
       do {
-        *pcVar2 = "0123456789abcdef"[(byte)((byte)param_1->hash[0] >> 4)];
-        pcVar2[1] = "0123456789abcdef"[(byte)param_1->hash[0] & 0xf];
+        *pcVar2 = "0123456789abcdef"[(byte)((byte)checksum->hash[0] >> 4)];
+        pcVar2[1] = "0123456789abcdef"[(byte)checksum->hash[0] & 0xf];
         lVar3 = lVar3 + -1;
         pcVar2 = pcVar2 + 2;
-        param_1 = (checksum128_t *)((longlong)param_1->hash + 1);
+        checksum = (checksum128_t *)((longlong)checksum->hash + 1);
       } while (lVar3 != 0);
     }
-    param_2[iVar1 * 2] = '\0';
+    strOut[iVar1 * 2] = '\0';
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -403,8 +400,8 @@ void __cdecl Core_ChecksumToString(checksum128_t *param_1,char *param_2,int para
 
 void __cdecl
 Core_ChecksumToBasicString
-          (checksum128_t *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (checksum128_t *checksum,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *strOut)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar1;
@@ -412,89 +409,89 @@ Core_ChecksumToBasicString
   byte *pbVar3;
   longlong lVar4;
   
-  pbVar3 = (byte *)((longlong)param_1->hash + 1);
-  std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::resize(param_2,0x20,'\0');
+  pbVar3 = (byte *)((longlong)checksum->hash + 1);
+  std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::resize(strOut,0x20,'\0');
   lVar2 = 0;
   lVar4 = 2;
   do {
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x0)[lVar2] = "0123456789abcdef"[pbVar3[-1] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x1)[lVar2] = "0123456789abcdef"[pbVar3[-1] & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x2)[lVar2] = "0123456789abcdef"[*pbVar3 >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x3)[lVar2] = "0123456789abcdef"[*pbVar3 & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x4)[lVar2] = "0123456789abcdef"[pbVar3[1] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x5)[lVar2] = "0123456789abcdef"[pbVar3[1] & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x6)[lVar2] = "0123456789abcdef"[pbVar3[2] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x7)[lVar2] = "0123456789abcdef"[pbVar3[2] & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x8)[lVar2] = "0123456789abcdef"[pbVar3[3] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0x9)[lVar2] = "0123456789abcdef"[pbVar3[3] & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0xa)[lVar2] = "0123456789abcdef"[pbVar3[4] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0xb)[lVar2] = "0123456789abcdef"[pbVar3[4] & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0xc)[lVar2] = "0123456789abcdef"[pbVar3[5] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0xd)[lVar2] = "0123456789abcdef"[pbVar3[5] & 0xf];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0xe)[lVar2] = "0123456789abcdef"[pbVar3[6] >> 4];
-    pbVar1 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+    pbVar1 = strOut;
+    if (0xf < *(ulonglong *)&strOut->field_0x18) {
+      pbVar1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)strOut;
     }
     (&pbVar1->field_0xf)[lVar2] = "0123456789abcdef"[pbVar3[6] & 0xf];
     pbVar3 = pbVar3 + 8;
@@ -510,7 +507,7 @@ Core_ChecksumToBasicString
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Core_BlockChecksum128(void *param_1,int param_2,int param_3,checksum128_t *param_4)
+void __cdecl Core_BlockChecksum128(void *buffer,int length,int key,checksum128_t *checksum)
 
 {
   undefined1 auStack_e8 [32];
@@ -525,10 +522,10 @@ void __cdecl Core_BlockChecksum128(void *param_1,int param_2,int param_3,checksu
   local_b8.d = 0x10325476;
   local_b8.lo = 4;
   local_b8.hi = 0;
-  local_c8 = param_3;
-  local_b8.buffer._0_4_ = param_3;
-  MD5_Update(&local_b8,param_1,param_2);
-  MD5_Final((uchar *)param_4,&local_b8);
+  local_c8 = key;
+  local_b8.buffer._0_4_ = key;
+  MD5_Update(&local_b8,buffer,length);
+  MD5_Final((uchar *)checksum,&local_b8);
   return;
 }
 
@@ -539,7 +536,8 @@ void __cdecl Core_BlockChecksum128(void *param_1,int param_2,int param_3,checksu
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Core_BlockChecksum128Cat(void *param_1,int param_2,void *param_3,int param_4,checksum128_t *param_5)
+Core_BlockChecksum128Cat
+          (void *buffer0,int length0,void *buffer1,int length1,checksum128_t *checksum)
 
 {
   undefined1 auStack_e8 [32];
@@ -553,9 +551,9 @@ Core_BlockChecksum128Cat(void *param_1,int param_2,void *param_3,int param_4,che
   local_c8.d = 0x10325476;
   local_c8.lo = 0;
   local_c8.hi = 0;
-  MD5_Update(&local_c8,param_1,param_2);
-  MD5_Update(&local_c8,param_3,param_4);
-  MD5_Final((uchar *)param_5,&local_c8);
+  MD5_Update(&local_c8,buffer0,length0);
+  MD5_Update(&local_c8,buffer1,length1);
+  MD5_Final((uchar *)checksum,&local_c8);
   return;
 }
 
@@ -565,7 +563,7 @@ Core_BlockChecksum128Cat(void *param_1,int param_2,void *param_3,int param_4,che
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl Core_BlockChecksum32_Legacy(void *param_1,int param_2)
+uint __cdecl Core_BlockChecksum32_Legacy(void *buffer,int length)
 
 {
   undefined1 auStack_e8 [32];
@@ -583,7 +581,7 @@ uint __cdecl Core_BlockChecksum32_Legacy(void *param_1,int param_2)
   local_b8.d = 0x10325476;
   local_b8.lo = 0;
   local_b8.hi = 0;
-  MD5_Update(&local_b8,param_1,param_2);
+  MD5_Update(&local_b8,buffer,length);
   MD5_Final((uchar *)&local_c8,&local_b8);
   return local_bc ^ local_c8 ^ local_c4 ^ local_c0;
 }
@@ -591,7 +589,7 @@ uint __cdecl Core_BlockChecksum32_Legacy(void *param_1,int param_2)
 
 // 143553710  Core_StringToChecksum  (<external>/workspace/iw8/shared/codware/core/core_checksum.cpp:359)
 
-void __cdecl Core_StringToChecksum(char *param_1,checksum128_t *param_2)
+void __cdecl Core_StringToChecksum(char *str,checksum128_t *checksumOut)
 
 {
   char cVar1;
@@ -604,15 +602,15 @@ void __cdecl Core_StringToChecksum(char *param_1,checksum128_t *param_2)
   lVar3 = -1;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
+  } while (str[lVar3] != '\0');
   if (lVar3 != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_checksum.cpp",0x169,
                        ASSERT_TYPE_SANITY,"( strlen( str ) == 32 )","%s");
   }
-  pcVar6 = (char *)((longlong)param_2->hash + 1);
+  pcVar6 = (char *)((longlong)checksumOut->hash + 1);
   lVar3 = 2;
-  pcVar5 = param_1 + 2;
+  pcVar5 = str + 2;
   do {
     cVar1 = pcVar5[-2];
     bVar2 = cVar1 - 0x30;

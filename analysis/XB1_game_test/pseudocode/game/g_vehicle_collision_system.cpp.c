@@ -19,17 +19,17 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl G_ExtractGEntityFromUserData(int param_1)
+gentity_s * __cdecl G_ExtractGEntityFromUserData(int bodyUserData)
 
 {
   ushort uVar1;
   Physics_RefSystem PVar2;
   
-  PVar2 = Physics_GetRefSystem(param_1);
+  PVar2 = Physics_GetRefSystem(bodyUserData);
   if (PVar2 != Physics_RefSystem_GEntities) {
     return (gentity_s *)0x0;
   }
-  uVar1 = Physics_GetRefId(param_1);
+  uVar1 = Physics_GetRefId(bodyUserData);
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
@@ -79,7 +79,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 GVehicleCollisionSystem::CollisionFiltering
-          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   int iVar1;
@@ -87,8 +87,8 @@ GVehicleCollisionSystem::CollisionFiltering
   gentity_s *pgVar3;
   int iVar4;
   
-  pgVar2 = G_ExtractGEntityFromUserData(param_1->bodyUserData[0]);
-  pgVar3 = G_ExtractGEntityFromUserData(param_1->bodyUserData[1]);
+  pgVar2 = G_ExtractGEntityFromUserData(inOutCollInfo->bodyUserData[0]);
+  pgVar3 = G_ExtractGEntityFromUserData(inOutCollInfo->bodyUserData[1]);
   if ((pgVar2 != (gentity_s *)0x0) && (pgVar3 != (gentity_s *)0x0)) {
     if (((pgVar2->s).eType != ET_VEHICLE) && ((pgVar3->s).eType != ET_VEHICLE)) {
                     /* WARNING: Subroutine does not return */
@@ -129,7 +129,7 @@ GVehicleCollisionSystem::CollisionFiltering
         iVar1 = *(int *)&pgVar3->sentient->eTeam;
       }
       if (iVar4 == iVar1) {
-        param_1->filterCollision = true;
+        inOutCollInfo->filterCollision = true;
       }
     }
   }
@@ -157,7 +157,7 @@ GVehicleCollisionSystem::CollisionFiltering
 
 bool __thiscall
 GVehicleCollisionSystem::FilterTeamTurrets
-          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   int iVar1;
@@ -165,8 +165,8 @@ GVehicleCollisionSystem::FilterTeamTurrets
   gentity_s *pgVar3;
   int iVar4;
   
-  pgVar2 = G_ExtractGEntityFromUserData(param_1->bodyUserData[0]);
-  pgVar3 = G_ExtractGEntityFromUserData(param_1->bodyUserData[1]);
+  pgVar2 = G_ExtractGEntityFromUserData(inOutCollInfo->bodyUserData[0]);
+  pgVar3 = G_ExtractGEntityFromUserData(inOutCollInfo->bodyUserData[1]);
   if ((pgVar2 != (gentity_s *)0x0) && (pgVar3 != (gentity_s *)0x0)) {
     if (((pgVar2->s).eType != ET_VEHICLE) && ((pgVar3->s).eType != ET_VEHICLE)) {
                     /* WARNING: Subroutine does not return */
@@ -253,8 +253,8 @@ GVehicleCollisionSystem::FilterTeamTurrets
 
 void __thiscall
 GVehicleCollisionSystem::CollideScriptable
-          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1,uint param_2,
-          gentity_s *param_3,gentity_s *param_4)
+          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo,
+          uint scriptableIndex,gentity_s *vehEnt,gentity_s *otherEnt)
 
 {
   BgVehiclePhysics *pBVar1;
@@ -268,23 +268,24 @@ GVehicleCollisionSystem::CollideScriptable
   VehicleScriptableDmg *this_00;
   undefined1 local_res10 [8];
   
-  if (param_1->vehicleCount != 1) {
+  if (inOutCollInfo->vehicleCount != 1) {
     return;
   }
-  iVar5 = ScriptableSv_IsServerInstance(param_2);
+  iVar5 = ScriptableSv_IsServerInstance(scriptableIndex);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_collision_system.cpp",
                        0x75,ASSERT_TYPE_ASSERT,
                        "( ScriptableSv_IsServerInstance( scriptableIndex ) )","%s");
   }
-  bVar3 = G_Door_ScriptableIsDoor(param_2);
+  bVar3 = G_Door_ScriptableIsDoor(scriptableIndex);
   if (bVar3) {
-    param_1->filterCollision = false;
+    inOutCollInfo->filterCollision = false;
   }
   else {
-    if ((param_4 != (gentity_s *)0x0) &&
-       (uVar6 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_4), uVar6 != 0xffffffff)) {
+    if ((otherEnt != (gentity_s *)0x0) &&
+       (uVar6 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,otherEnt), uVar6 != 0xffffffff))
+    {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -307,10 +308,10 @@ GVehicleCollisionSystem::CollideScriptable
       if ((bVar3) && (bVar3 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,uVar6), bVar3))
       goto LAB_140a641fd;
     }
-    pBVar1 = param_1->vehObjs[0];
+    pBVar1 = inOutCollInfo->vehObjs[0];
     if (((pBVar1 == (BgVehiclePhysics *)0x0) ||
         (cVar4 = (**(code **)(pBVar1->_padding_ + 0x48))(pBVar1,0x1b), cVar4 == '\0')) &&
-       ((pBVar1 = param_1->vehObjs[1], pBVar1 == (BgVehiclePhysics *)0x0 ||
+       ((pBVar1 = inOutCollInfo->vehObjs[1], pBVar1 == (BgVehiclePhysics *)0x0 ||
         (cVar4 = (**(code **)(pBVar1->_padding_ + 0x48))(pBVar1,0x1b), cVar4 == '\0')))) {
       bVar3 = false;
     }
@@ -325,7 +326,7 @@ GVehicleCollisionSystem::CollideScriptable
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_vehicle_filtering);
     if (((pdVar2->current).enabled == false) || (!bVar3)) {
-      bVar3 = ScriptableSv_AllowVehicleCollisionFilter(param_2);
+      bVar3 = ScriptableSv_AllowVehicleCollisionFilter(scriptableIndex);
     }
     else {
       if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
@@ -334,7 +335,7 @@ GVehicleCollisionSystem::CollideScriptable
                            ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
       }
       ScriptableCommon_AssertCountsInitialized();
-      if (g_scriptableWorldCounts.serverInstanceCount <= param_2) {
+      if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -344,26 +345,27 @@ GVehicleCollisionSystem::CollideScriptable
                            "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                           );
       }
-      if (((*(longlong *)&g_scriptableSv_instanceContexts[param_2].commonContext == 0) ||
-          (uVar6 = *(uint *)(*(longlong *)&g_scriptableSv_instanceContexts[param_2].commonContext +
-                            0x10), (uVar6 >> 7 & 1) == 0)) || ((uVar6 & 0x180000) != 0)) {
+      if (((*(longlong *)&g_scriptableSv_instanceContexts[scriptableIndex].commonContext == 0) ||
+          (uVar6 = *(uint *)(*(longlong *)
+                              &g_scriptableSv_instanceContexts[scriptableIndex].commonContext + 0x10
+                            ), (uVar6 >> 7 & 1) == 0)) || ((uVar6 & 0x180000) != 0)) {
         bVar3 = false;
       }
       else {
         bVar3 = true;
       }
     }
-    param_1->filterCollision = bVar3;
+    inOutCollInfo->filterCollision = bVar3;
   }
 LAB_140a641fd:
-  if (param_3 != (gentity_s *)0x0) {
+  if (vehEnt != (gentity_s *)0x0) {
     if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
     this_00 = GVehicles::PhysicsGetScriptableDamageSystem(GVehicles::ms_gVehiclesSystem);
-    VehicleScriptableDmg::Add(this_00,(param_3->s).number,param_2);
+    VehicleScriptableDmg::Add(this_00,(vehEnt->s).number,scriptableIndex);
   }
   return;
 }
@@ -389,37 +391,37 @@ LAB_140a641fd:
 
 void __thiscall
 GVehicleCollisionSystem::CollisionScriptables
-          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (GVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
-  uint uVar1;
+  uint bodyUserData;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  Physics_RefSystem PVar4;
-  gentity_s *pgVar5;
-  gentity_s *pgVar6;
+  Physics_RefSystem PVar3;
+  gentity_s *ent;
+  gentity_s *vehEnt;
   uint local_res10 [2];
   
-  if (param_1->vehicleCount == 1) {
-    bVar2 = BgVehicleCollisionCallbackInfo::IsPhysicsVehicle(param_1,0);
+  if (inOutCollInfo->vehicleCount == 1) {
+    bVar1 = BgVehicleCollisionCallbackInfo::IsPhysicsVehicle(inOutCollInfo,0);
     local_res10[0] = 0xffffffff;
-    uVar1 = *(uint *)((longlong)param_1 + (5 - (ulonglong)!bVar2) * 4);
-    pgVar5 = G_ExtractGEntityFromUserData(uVar1);
-    if (pgVar5 == (gentity_s *)0x0) {
-      PVar4 = Physics_GetRefSystem(uVar1);
-      if (PVar4 == Physics_RefSystem_Scriptable) {
-        local_res10[0] = uVar1 & 0x3fffff;
+    bodyUserData = *(uint *)((longlong)inOutCollInfo + (5 - (ulonglong)!bVar1) * 4);
+    ent = G_ExtractGEntityFromUserData(bodyUserData);
+    if (ent == (gentity_s *)0x0) {
+      PVar3 = Physics_GetRefSystem(bodyUserData);
+      if (PVar3 == Physics_RefSystem_Scriptable) {
+        local_res10[0] = bodyUserData & 0x3fffff;
       }
     }
     else {
-      bVar3 = ScriptableSv_TryGetIndexForEntity(pgVar5,local_res10);
-      if (!bVar3) {
+      bVar2 = ScriptableSv_TryGetIndexForEntity(ent,local_res10);
+      if (!bVar2) {
         return;
       }
     }
     if (local_res10[0] != 0xffffffff) {
-      pgVar6 = G_ExtractGEntityFromUserData(param_1->bodyUserData[!bVar2]);
-      CollideScriptable(this,param_1,local_res10[0],pgVar6,pgVar5);
+      vehEnt = G_ExtractGEntityFromUserData(inOutCollInfo->bodyUserData[!bVar1]);
+      CollideScriptable(this,inOutCollInfo,local_res10[0],vehEnt,ent);
     }
   }
   return;

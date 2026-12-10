@@ -50,7 +50,7 @@ bdAchievementProgressTarget::bdAchievementProgressTarget(bdAchievementProgressTa
 
 bdAchievementProgressTarget * __thiscall
 bdAchievementProgressTarget::bdAchievementProgressTarget
-          (bdAchievementProgressTarget *this,char *param_1,ulong64 param_2)
+          (bdAchievementProgressTarget *this,char *progressTargetName,ulong64 progress)
 
 {
   ulong64 uVar1;
@@ -66,7 +66,7 @@ bdAchievementProgressTarget::bdAchievementProgressTarget
   *(undefined ***)
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  uVar1 = bdStrlcpy((this->m_name).m_buffer,param_1,0x21);
+  uVar1 = bdStrlcpy((this->m_name).m_buffer,progressTargetName,0x21);
   if (0x20 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -77,7 +77,7 @@ bdAchievementProgressTarget::bdAchievementProgressTarget
                  ,"bdStructFixedSizeString<32>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  this->m_progress = param_2;
+  this->m_progress = progress;
   return this;
 }
 
@@ -86,13 +86,13 @@ bdAchievementProgressTarget::bdAchievementProgressTarget
 
 bool __thiscall
 bdAchievementProgressTarget::operator==
-          (bdAchievementProgressTarget *this,bdAchievementProgressTarget *param_1)
+          (bdAchievementProgressTarget *this,bdAchievementProgressTarget *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,0x20);
-  if ((iVar1 == 0) && (this->m_progress == param_1->m_progress)) {
+  iVar1 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,0x20);
+  if ((iVar1 == 0) && (this->m_progress == rhs->m_progress)) {
     return true;
   }
   return false;
@@ -103,13 +103,13 @@ bdAchievementProgressTarget::operator==
 
 bool __thiscall
 bdAchievementProgressTarget::operator!=
-          (bdAchievementProgressTarget *this,bdAchievementProgressTarget *param_1)
+          (bdAchievementProgressTarget *this,bdAchievementProgressTarget *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,0x20);
-  if ((iVar1 == 0) && (this->m_progress == param_1->m_progress)) {
+  iVar1 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,0x20);
+  if ((iVar1 == 0) && (this->m_progress == rhs->m_progress)) {
     return false;
   }
   return true;
@@ -138,7 +138,7 @@ ulong64 __thiscall bdAchievementProgressTarget::getProgress(bdAchievementProgres
 
 bool __thiscall
 bdAchievementProgressTarget::serialize
-          (bdAchievementProgressTarget *this,bdStructBufferSerializer *param_1)
+          (bdAchievementProgressTarget *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -152,14 +152,14 @@ bdAchievementProgressTarget::serialize
 
 bool __thiscall
 bdAchievementProgressTarget::deserialize
-          (bdAchievementProgressTarget *this,bdStructBufferDeserializer *param_1)
+          (bdAchievementProgressTarget *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,(this->m_name).m_buffer,0x21);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,(this->m_name).m_buffer,0x21);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,&this->m_progress);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,&this->m_progress);
     if (bVar1) {
       return true;
     }

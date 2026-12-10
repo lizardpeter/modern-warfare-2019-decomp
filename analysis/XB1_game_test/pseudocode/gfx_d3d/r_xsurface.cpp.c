@@ -2,7 +2,7 @@
 
 // 1423A94C0  XSurfacePackSelfVisibility  (gfx_d3d/r_xsurface.cpp:9)
 
-PackedSelfVisibility __cdecl XSurfacePackSelfVisibility(vec4_t *param_1)
+PackedSelfVisibility __cdecl XSurfacePackSelfVisibility(vec4_t *selfVisibility)
 
 {
   float fVar1;
@@ -13,13 +13,13 @@ PackedSelfVisibility __cdecl XSurfacePackSelfVisibility(vec4_t *param_1)
   
   fVar4 = 1.0;
   fVar5 = 0.5;
-  fVar1 = I_fclamp((param_1->v[0] + 1.0) * 0.5,0.0,1.0);
+  fVar1 = I_fclamp((selfVisibility->v[0] + 1.0) * 0.5,0.0,1.0);
   fVar1 = fVar1 * 511.0 + fVar5;
-  fVar2 = I_fclamp((fVar4 + param_1->v[1]) * fVar5,0.0,fVar4);
+  fVar2 = I_fclamp((fVar4 + selfVisibility->v[1]) * fVar5,0.0,fVar4);
   fVar2 = fVar2 * 511.0 + fVar5;
-  fVar3 = I_fclamp(param_1->v[2],0.0,fVar4);
+  fVar3 = I_fclamp(selfVisibility->v[2],0.0,fVar4);
   fVar3 = fVar3 * 127.0 + fVar5;
-  fVar4 = I_fclamp(param_1->v[3],0.0,fVar4);
+  fVar4 = I_fclamp(selfVisibility->v[3],0.0,fVar4);
   return (PackedSelfVisibility)
          ((((int)(longlong)(fVar4 * 127.0 + fVar5) << 7 | (uint)(longlong)fVar3) << 9 |
           (uint)(longlong)fVar2) << 9 | (uint)(longlong)fVar1);
@@ -28,44 +28,44 @@ PackedSelfVisibility __cdecl XSurfacePackSelfVisibility(vec4_t *param_1)
 
 // 1423A9B40  XSurfaceUnpackSelfVisibility  (gfx_d3d/r_xsurface.cpp:15)
 
-void __cdecl XSurfaceUnpackSelfVisibility(PackedSelfVisibility param_1,vec4_t *param_2)
+void __cdecl XSurfaceUnpackSelfVisibility(PackedSelfVisibility src,vec4_t *result)
 
 {
-  param_2->v[2] = (float)(param_1.packed >> 0x12 & 0x7f) * 0.007874016;
-  param_2->v[3] = (float)(param_1.packed >> 0x19) * 0.007874016;
-  param_2->v[0] = (float)(param_1.packed & 0x1ff) * 0.0019569471 * 2.0 - 1.0;
-  param_2->v[1] = (float)(param_1.packed >> 9 & 0x1ff) * 0.0019569471 * 2.0 - 1.0;
+  result->v[2] = (float)(src.packed >> 0x12 & 0x7f) * 0.007874016;
+  result->v[3] = (float)(src.packed >> 0x19) * 0.007874016;
+  result->v[0] = (float)(src.packed & 0x1ff) * 0.0019569471 * 2.0 - 1.0;
+  result->v[1] = (float)(src.packed >> 9 & 0x1ff) * 0.0019569471 * 2.0 - 1.0;
   return;
 }
 
 
 // 1423A91E0  XSurfaceGetModelVertDeclForSurfaceFlags  (gfx_d3d/r_xsurface.cpp:22)
 
-MaterialVertexDeclType __cdecl XSurfaceGetModelVertDeclForSurfaceFlags(uint param_1,bool param_2)
+MaterialVertexDeclType __cdecl XSurfaceGetModelVertDeclForSurfaceFlags(uint surfaceFlags,bool isLit)
 
 {
   MaterialVertexDeclType MVar1;
   
-  if ((!param_2) || ((param_1 & 0x40) == 0)) {
+  if ((!isLit) || ((surfaceFlags & 0x40) == 0)) {
     MVar1 = VERTDECL_PACKED_MAYHEM_CHANNELS;
-    if ((param_1 >> 8 & 1) == 0) {
+    if ((surfaceFlags >> 8 & 1) == 0) {
       MVar1 = VERTDECL_PACKED;
     }
     return MVar1;
   }
-  if ((param_1 >> 8 & 1) != 0) {
+  if ((surfaceFlags >> 8 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,
                        "(( surfaceFlags & SURF_FLAG_MAYHEM_CUSTOM_CHANNELS ) == 0)","%s");
   }
-  if ((param_1 & 4) != 0) {
+  if ((surfaceFlags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(( surfaceFlags & SURF_FLAG_REACTIVE_MOTION ) == 0)","%s"
                       );
   }
-  if ((char)param_1 < '\0') {
+  if ((char)surfaceFlags < '\0') {
     return VERTDECL_PACKED_SECONDUV_SELFVIS;
   }
   return VERTDECL_PACKED_SELFVIS;
@@ -74,14 +74,14 @@ MaterialVertexDeclType __cdecl XSurfaceGetModelVertDeclForSurfaceFlags(uint para
 
 // 1423A90E0  XSurfaceGetModelVertDecl  (gfx_d3d/r_xsurface.cpp:58)
 
-MaterialVertexDeclType __cdecl XSurfaceGetModelVertDecl(XSurface *param_1,bool param_2)
+MaterialVertexDeclType __cdecl XSurfaceGetModelVertDecl(XSurface *surface,bool isLit)
 
 {
   ushort uVar1;
   MaterialVertexDeclType MVar2;
   
-  uVar1 = param_1->flags;
-  if ((!param_2) || ((uVar1 & 0x40) == 0)) {
+  uVar1 = surface->flags;
+  if ((!isLit) || ((uVar1 & 0x40) == 0)) {
     MVar2 = VERTDECL_PACKED;
     if ((uVar1 >> 8 & 1) != 0) {
       MVar2 = VERTDECL_PACKED_MAYHEM_CHANNELS;
@@ -110,37 +110,37 @@ MaterialVertexDeclType __cdecl XSurfaceGetModelVertDecl(XSurface *param_1,bool p
 // 1423A8F80  XSurfaceGetModelSkinnedCachedVertDeclForSurfaceFlags  (gfx_d3d/r_xsurface.cpp:64)
 
 MaterialVertexDeclType __cdecl
-XSurfaceGetModelSkinnedCachedVertDeclForSurfaceFlags(uint param_1,bool param_2)
+XSurfaceGetModelSkinnedCachedVertDeclForSurfaceFlags(uint surfaceFlags,bool isLit)
 
 {
   MaterialVertexDeclType MVar1;
   
-  if ((param_1 & 4) != 0) {
+  if ((surfaceFlags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(( surfaceFlags & SURF_FLAG_REACTIVE_MOTION ) == 0)","%s"
                       );
   }
-  if ((!param_2) || ((param_1 & 0x40) == 0)) {
-    if ((param_1 & 0x20) != 0) {
+  if ((!isLit) || ((surfaceFlags & 0x40) == 0)) {
+    if ((surfaceFlags & 0x20) != 0) {
       return VERTDECL_PACKED_TENSION;
     }
     MVar1 = VERTDECL_PACKED_MAYHEM_CHANNELS;
-    if ((param_1 >> 8 & 1) == 0) {
+    if ((surfaceFlags >> 8 & 1) == 0) {
       MVar1 = VERTDECL_PACKED;
     }
     return MVar1;
   }
-  if ((param_1 >> 8 & 1) != 0) {
+  if ((surfaceFlags >> 8 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"((surfaceFlags & SURF_FLAG_MAYHEM_CUSTOM_CHANNELS) == 0)"
                        ,"%s");
   }
-  if ((param_1 & 0x20) != 0) {
+  if ((surfaceFlags & 0x20) != 0) {
     return VERTDECL_PACKED_SELFVIS_TENSION;
   }
-  if ((char)param_1 < '\0') {
+  if ((char)surfaceFlags < '\0') {
     return VERTDECL_PACKED_SECONDUV_SELFVIS;
   }
   return VERTDECL_PACKED_SELFVIS;
@@ -149,13 +149,13 @@ XSurfaceGetModelSkinnedCachedVertDeclForSurfaceFlags(uint param_1,bool param_2)
 
 // 1423A8E50  XSurfaceGetModelSkinnedCachedVertDecl  (gfx_d3d/r_xsurface.cpp:114)
 
-MaterialVertexDeclType __cdecl XSurfaceGetModelSkinnedCachedVertDecl(XSurface *param_1)
+MaterialVertexDeclType __cdecl XSurfaceGetModelSkinnedCachedVertDecl(XSurface *surface)
 
 {
   ushort uVar1;
   MaterialVertexDeclType MVar2;
   
-  uVar1 = param_1->flags;
+  uVar1 = surface->flags;
   if ((uVar1 & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.cpp",0x42,
@@ -190,13 +190,13 @@ MaterialVertexDeclType __cdecl XSurfaceGetModelSkinnedCachedVertDecl(XSurface *p
 
 // 1423A92E0  XSurfaceGetSubdivVertex1Size  (gfx_d3d/r_xsurface.cpp:122)
 
-int __cdecl XSurfaceGetSubdivVertex1Size(XSurface *param_1)
+int __cdecl XSurfaceGetSubdivVertex1Size(XSurface *surf)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar1 = param_1->flags;
+  uVar1 = surf->flags;
   if ((uVar1 & 8) == 0) {
     uVar2 = uVar1 & 0x20;
     if ((uVar1 & 0x40) == 0) {
@@ -226,7 +226,7 @@ int __cdecl XSurfaceGetSubdivVertex1Size(XSurface *param_1)
 
 // 1423A9390  XSurfacePackPosition  (gfx_d3d/r_xsurface.cpp:171)
 
-PackedPosition __cdecl XSurfacePackPosition(vec3_t *param_1,float param_2,Bounds *param_3)
+PackedPosition __cdecl XSurfacePackPosition(vec3_t *position,float binormalSign,Bounds *bounds)
 
 {
   undefined1 auVar1 [16];
@@ -239,20 +239,20 @@ PackedPosition __cdecl XSurfacePackPosition(vec3_t *param_1,float param_2,Bounds
   uint uVar8;
   float fVar9;
   
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_3->halfSize).v[1]),
-                      ZEXT416((uint)(param_3->halfSize).v[0]));
-  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)(param_3->halfSize).v[2]));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(bounds->halfSize).v[1]),ZEXT416((uint)(bounds->halfSize).v[0]))
+  ;
+  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)(bounds->halfSize).v[2]));
   fVar9 = 1.0 / auVar1._0_4_;
-  uVar8 = (uint)(((param_1->v[0] - (param_3->midPoint).v[0]) * fVar9 + 1.0) * 1048575.5);
+  uVar8 = (uint)(((position->v[0] - (bounds->midPoint).v[0]) * fVar9 + 1.0) * 1048575.5);
   if (0x1fffff < (int)uVar8) {
     uVar8 = 0x1fffff;
   }
-  uVar6 = (uint)(((param_1->v[1] - (param_3->midPoint).v[1]) * fVar9 + 1.0) * 1048575.5);
+  uVar6 = (uint)(((position->v[1] - (bounds->midPoint).v[1]) * fVar9 + 1.0) * 1048575.5);
   if (0x1fffff < (int)uVar6) {
     uVar6 = 0x1fffff;
   }
   uVar7 = (ulonglong)uVar6;
-  uVar4 = (uint)(((param_1->v[2] - (param_3->midPoint).v[2]) * fVar9 + 1.0) * 1048575.5);
+  uVar4 = (uint)(((position->v[2] - (bounds->midPoint).v[2]) * fVar9 + 1.0) * 1048575.5);
   if (0x1fffff < (int)uVar4) {
     uVar4 = 0x1fffff;
   }
@@ -279,7 +279,7 @@ PackedPosition __cdecl XSurfacePackPosition(vec3_t *param_1,float param_2,Bounds
 /* WARNING: Removing unreachable block (ram,0x0001423a9894) */
 /* WARNING: Removing unreachable block (ram,0x0001423a98e9) */
 
-void __cdecl XSurfaceUnpackPosition(PackedPosition param_1,Bounds *param_2,vec3_t *param_3)
+void __cdecl XSurfaceUnpackPosition(PackedPosition packedPosition,Bounds *bounds,vec3_t *result)
 
 {
   undefined1 auVar1 [16];
@@ -288,19 +288,19 @@ void __cdecl XSurfaceUnpackPosition(PackedPosition param_1,Bounds *param_2,vec3_
   float fVar4;
   float fVar5;
   
-  fVar2 = (float)(param_1.packedDWords[0] & 0x1fffff) * 4.768374e-07;
-  param_3->v[0] = fVar2;
-  fVar3 = (float)((uint)((ulonglong)param_1 >> 0x15) & 0x1fffff) * 4.768374e-07;
-  param_3->v[1] = fVar3;
-  fVar4 = (float)(param_1.packedDWords[1] >> 10 & 0x1fffff) * 4.768374e-07;
-  param_3->v[2] = fVar4;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_2->halfSize).v[1]),
-                      ZEXT416((uint)(param_2->halfSize).v[0]));
-  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)(param_2->halfSize).v[2]));
+  fVar2 = (float)(packedPosition.packedDWords[0] & 0x1fffff) * 4.768374e-07;
+  result->v[0] = fVar2;
+  fVar3 = (float)((uint)((ulonglong)packedPosition >> 0x15) & 0x1fffff) * 4.768374e-07;
+  result->v[1] = fVar3;
+  fVar4 = (float)(packedPosition.packedDWords[1] >> 10 & 0x1fffff) * 4.768374e-07;
+  result->v[2] = fVar4;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(bounds->halfSize).v[1]),ZEXT416((uint)(bounds->halfSize).v[0]))
+  ;
+  auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)(bounds->halfSize).v[2]));
   fVar5 = auVar1._0_4_;
-  param_3->v[0] = (fVar2 * 2.0 - 1.0) * fVar5 + (param_2->midPoint).v[0];
-  param_3->v[1] = (fVar3 * 2.0 - 1.0) * fVar5 + (param_2->midPoint).v[1];
-  param_3->v[2] = (fVar4 * 2.0 - 1.0) * fVar5 + (param_2->midPoint).v[2];
+  result->v[0] = (fVar2 * 2.0 - 1.0) * fVar5 + (bounds->midPoint).v[0];
+  result->v[1] = (fVar3 * 2.0 - 1.0) * fVar5 + (bounds->midPoint).v[1];
+  result->v[2] = (fVar4 * 2.0 - 1.0) * fVar5 + (bounds->midPoint).v[2];
   return;
 }
 
@@ -312,7 +312,8 @@ void __cdecl XSurfaceUnpackPosition(PackedPosition param_1,Bounds *param_2,vec3_
 /* WARNING: Removing unreachable block (ram,0x0001423a9a16) */
 /* WARNING: Removing unreachable block (ram,0x0001423a9a9e) */
 
-void __cdecl XSurfaceUnpackPositionToFloat4(PackedPosition param_1,Bounds *param_2,float4 *param_3)
+void __cdecl
+XSurfaceUnpackPositionToFloat4(PackedPosition packedPosition,Bounds *bounds,float4 *result)
 
 {
   __m128 _Var1;
@@ -320,20 +321,20 @@ void __cdecl XSurfaceUnpackPositionToFloat4(PackedPosition param_1,Bounds *param
   float fVar3;
   undefined8 uStack_30;
   
-  auVar2 = vmaxss_avx(ZEXT416((uint)(param_2->halfSize).v[1]),
-                      ZEXT416((uint)(param_2->halfSize).v[0]));
-  auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(param_2->halfSize).v[2]));
+  auVar2 = vmaxss_avx(ZEXT416((uint)(bounds->halfSize).v[1]),ZEXT416((uint)(bounds->halfSize).v[0]))
+  ;
+  auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(bounds->halfSize).v[2]));
   fVar3 = auVar2._0_4_;
-  auVar2._4_4_ = ((float)((uint)((ulonglong)param_1 >> 0x15) & 0x1fffff) * 4.768374e-07 * 2.0 - 1.0)
-                 * fVar3 + (param_2->midPoint).v[1];
-  auVar2._0_4_ = ((float)(param_1.packedDWords[0] & 0x1fffff) * 4.768374e-07 * 2.0 - 1.0) * fVar3 +
-                 (param_2->midPoint).v[0];
+  auVar2._4_4_ = ((float)((uint)((ulonglong)packedPosition >> 0x15) & 0x1fffff) * 4.768374e-07 * 2.0
+                 - 1.0) * fVar3 + (bounds->midPoint).v[1];
+  auVar2._0_4_ = ((float)(packedPosition.packedDWords[0] & 0x1fffff) * 4.768374e-07 * 2.0 - 1.0) *
+                 fVar3 + (bounds->midPoint).v[0];
   auVar2._8_8_ = uStack_30;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(((float)(param_1.packedDWords[1] >> 10 & 0x1fffff) *
-                                                4.768374e-07 * 2.0 - 1.0) * fVar3 +
-                                              (param_2->midPoint).v[2])),0x20);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(((float)(packedPosition.packedDWords[1] >> 10 &
+                                                       0x1fffff) * 4.768374e-07 * 2.0 - 1.0) * fVar3
+                                              + (bounds->midPoint).v[2])),0x20);
   _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT816(0),0x30);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -343,7 +344,7 @@ void __cdecl XSurfaceUnpackPositionToFloat4(PackedPosition param_1,Bounds *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XSurfaceUnpackNormal(PackedQuatDec3n param_1,vec3_t *param_2)
+void __cdecl XSurfaceUnpackNormal(PackedQuatDec3n packedQuat,vec3_t *result)
 
 {
   undefined1 auStackY_c8 [32];
@@ -352,7 +353,7 @@ void __cdecl XSurfaceUnpackNormal(PackedQuatDec3n param_1,vec3_t *param_2)
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_c8;
-  QuatDec3nToUnitQuat(param_1,&local_70,local_78);
+  QuatDec3nToUnitQuat(packedQuat,&local_70,local_78);
   if (0.002 <= ABS((local_70.v[0] * local_70.v[0] + local_70.v[1] * local_70.v[1] +
                     local_70.v[2] * local_70.v[2] + local_70.v[3] * local_70.v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
@@ -360,9 +361,9 @@ void __cdecl XSurfaceUnpackNormal(PackedQuatDec3n param_1,vec3_t *param_2)
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  param_2->v[0] = (local_70.v[1] * local_70.v[3] + local_70.v[0] * local_70.v[2]) * 2.0;
-  param_2->v[1] = (local_70.v[1] * local_70.v[2] - local_70.v[0] * local_70.v[3]) * 2.0;
-  param_2->v[2] = 1.0 - (local_70.v[0] * local_70.v[0] + local_70.v[1] * local_70.v[1]) * 2.0;
+  result->v[0] = (local_70.v[1] * local_70.v[3] + local_70.v[0] * local_70.v[2]) * 2.0;
+  result->v[1] = (local_70.v[1] * local_70.v[2] - local_70.v[0] * local_70.v[3]) * 2.0;
+  result->v[2] = 1.0 - (local_70.v[0] * local_70.v[0] + local_70.v[1] * local_70.v[1]) * 2.0;
   return;
 }
 
@@ -372,7 +373,7 @@ void __cdecl XSurfaceUnpackNormal(PackedQuatDec3n param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XSurfaceUnpackTangent(PackedQuatDec3n param_1,vec3_t *param_2)
+void __cdecl XSurfaceUnpackTangent(PackedQuatDec3n packedQuat,vec3_t *result)
 
 {
   undefined1 auStackY_c8 [32];
@@ -381,7 +382,7 @@ void __cdecl XSurfaceUnpackTangent(PackedQuatDec3n param_1,vec3_t *param_2)
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_c8;
-  QuatDec3nToUnitQuat(param_1,&local_70,local_78);
+  QuatDec3nToUnitQuat(packedQuat,&local_70,local_78);
   if (0.002 <= ABS((local_70.v[0] * local_70.v[0] + local_70.v[1] * local_70.v[1] +
                     local_70.v[2] * local_70.v[2] + local_70.v[3] * local_70.v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
@@ -389,19 +390,19 @@ void __cdecl XSurfaceUnpackTangent(PackedQuatDec3n param_1,vec3_t *param_2)
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  param_2->v[0] = 1.0 - (local_70.v[1] * local_70.v[1] + local_70.v[2] * local_70.v[2]) * 2.0;
-  param_2->v[1] = (local_70.v[0] * local_70.v[1] + local_70.v[3] * local_70.v[2]) * 2.0;
-  param_2->v[2] = (local_70.v[0] * local_70.v[2] - local_70.v[1] * local_70.v[3]) * 2.0;
+  result->v[0] = 1.0 - (local_70.v[1] * local_70.v[1] + local_70.v[2] * local_70.v[2]) * 2.0;
+  result->v[1] = (local_70.v[0] * local_70.v[1] + local_70.v[3] * local_70.v[2]) * 2.0;
+  result->v[2] = (local_70.v[0] * local_70.v[2] - local_70.v[1] * local_70.v[3]) * 2.0;
   return;
 }
 
 
 // 1423A9600  XSurfaceShared_PtrFixup  (gfx_d3d/r_xsurface.cpp:416)
 
-void __cdecl XSurfaceShared_PtrFixup(XSurfaceShared *param_1)
+void __cdecl XSurfaceShared_PtrFixup(XSurfaceShared *meshShared)
 
 {
-  if ((param_1->data).residentData == (uchar *)0x0) {
+  if ((meshShared->data).residentData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.cpp",0x1a1,
                        ASSERT_TYPE_ASSERT,"(meshShared->data.streamedDataHandle.data)","%s");

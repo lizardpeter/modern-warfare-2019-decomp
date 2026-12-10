@@ -4,7 +4,7 @@
 
 void __thiscall
 PagedHeap<65536,1956,1>::Init
-          (PagedHeap<65536,1956,1> *this,void *param_1,ulong64 param_2,char *param_3)
+          (PagedHeap<65536,1956,1> *this,void *ptr,ulong64 reserveSize,char *debugName)
 
 {
   undefined1 *puVar1;
@@ -17,14 +17,14 @@ PagedHeap<65536,1956,1>::Init
   undefined4 local_res8;
   uint uStackX_c;
   
-  if ((short)param_2 != 0) {
+  if ((short)reserveSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x1f,
                        ASSERT_TYPE_ASSERT,"(( reserveSize & ( HEAP_PAGE_SIZE - 1 ) ) == 0)","%s");
   }
-  this->memPtr = param_1;
+  this->memPtr = ptr;
   uVar4 = 0;
-  this->totalReservedPages = (uint)(param_2 >> 0x10);
+  this->totalReservedPages = (uint)(reserveSize >> 0x10);
   if (*(longlong *)&(this->freeBlocks).field_0x3d28 != 0) {
     do {
       if (0x7a4 < uVar4) {
@@ -106,14 +106,14 @@ PagedHeap<65536,1956,1>::Init
     *(longlong *)puVar5 = *(longlong *)puVar5 + 1;
     *(ulonglong *)pfVar6 = (ulonglong)uStackX_c << 0x20;
   }
-  IWMem_Allocator_CreateFixed(&this->iwMemID,param_3,PageReserve,param_1,param_2);
+  IWMem_Allocator_CreateFixed(&this->iwMemID,debugName,PageReserve,ptr,reserveSize);
   return;
 }
 
 
 // 141186B40  Allocate  (universal/paged_heap.h:57)
 
-void * __thiscall PagedHeap<65536,1956,1>::Allocate(PagedHeap<65536,1956,1> *this,ulong64 param_1)
+void * __thiscall PagedHeap<65536,1956,1>::Allocate(PagedHeap<65536,1956,1> *this,ulong64 size)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -138,7 +138,7 @@ void * __thiscall PagedHeap<65536,1956,1>::Allocate(PagedHeap<65536,1956,1> *thi
   uint local_res18;
   uint uStackX_1c;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -153,7 +153,7 @@ void * __thiscall PagedHeap<65536,1956,1>::Allocate(PagedHeap<65536,1956,1> *thi
         pfVar12 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
                    *)&pfVar12->field_0x8) {
       uVar5 = *(uint *)&pfVar12->field_0x4;
-      uVar18 = (uint)(param_1 + 0xffff >> 0x10);
+      uVar18 = (uint)(size + 0xffff >> 0x10);
       if (uVar18 <= uVar5) {
         uVar6 = *(uint *)pfVar12;
         if (lVar15 == 0) {
@@ -392,7 +392,7 @@ void * __thiscall PagedHeap<65536,1956,1>::Allocate(PagedHeap<65536,1956,1> *thi
         uStackX_1c = uVar18;
         pcVar7 = this->memPtr;
         IWMem_Alloc(this->iwMemID,pcVar7 + (ulonglong)uVar6 * 0x10000,
-                    (param_1 + 0xffff >> 0x10 & 0xffffffff) << 0x10);
+                    (size + 0xffff >> 0x10 & 0xffffffff) << 0x10);
         VerifyBlocks(this);
         return pcVar7 + (ulonglong)uVar6 * 0x10000;
       }
@@ -417,128 +417,127 @@ void __cdecl _dynamic_initializer_for__s_zoneMemoryAllocators__(void)
 
 // 1411898A0  Free  (universal/paged_heap.h:105)
 
-bool __thiscall PagedHeap<65536,1956,1>::Free(PagedHeap<65536,1956,1> *this,void *param_1)
+bool __thiscall PagedHeap<65536,1956,1>::Free(PagedHeap<65536,1956,1> *this,void *ptr)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
   undefined1 *puVar2;
   undefined8 *puVar3;
   longlong lVar4;
-  uint uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  uint newFreeSize;
+  longlong lVar5;
+  ulonglong uVar6;
+  longlong lVar7;
+  fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_> *pfVar8;
   fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_> *pfVar9;
-  fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_> *pfVar10;
-  undefined8 *puVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  undefined8 *puVar10;
+  ulonglong uVar11;
+  uint newFreeOffset;
   
-  if (param_1 < this->memPtr) {
+  if (ptr < this->memPtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6a,
                        ASSERT_TYPE_ASSERT,"(ptr >= memPtr)","%s");
   }
-  if (this->memPtr + (ulonglong)this->totalReservedPages * 0x10000 <= param_1) {
+  if (this->memPtr + (ulonglong)this->totalReservedPages * 0x10000 <= ptr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6b,
                        ASSERT_TYPE_ASSERT,
                        "(ptr < ( memPtr + ( totalReservedPages * HEAP_PAGE_SIZE ) ))","%s");
   }
-  if ((short)param_1 != 0) {
+  if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6c,
                        ASSERT_TYPE_ASSERT,
                        "(( reinterpret_cast<uintptr_t>( ptr ) & ( HEAP_PAGE_SIZE - 1 ) ) == 0)","%s"
                       );
   }
-  lVar6 = *(longlong *)&(this->usedBlocks).field_0x3d20;
+  lVar5 = *(longlong *)&(this->usedBlocks).field_0x3d20;
   pfVar1 = &this->usedBlocks;
-  lVar4 = lVar6 * 8;
-  uVar13 = (uint)((ulonglong)((longlong)param_1 - (longlong)this->memPtr) >> 0x10);
-  pfVar10 = pfVar1;
-  if (0 < lVar6) {
+  lVar4 = lVar5 * 8;
+  newFreeOffset = (uint)((ulonglong)((longlong)ptr - (longlong)this->memPtr) >> 0x10);
+  pfVar9 = pfVar1;
+  if (0 < lVar5) {
     do {
-      lVar8 = lVar6 >> 1;
-      if (*(uint *)((longlong)&pfVar10->field_0x0 + lVar8 * 2 * 4) < uVar13) {
-        pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
-                   *)(&pfVar10->field_0x8 + lVar8 * 8);
-        lVar8 = lVar6 + (-1 - lVar8);
+      lVar7 = lVar5 >> 1;
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar7 * 2 * 4) < newFreeOffset) {
+        pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+                  *)(&pfVar9->field_0x8 + lVar7 * 8);
+        lVar7 = lVar5 + (-1 - lVar7);
       }
-      lVar6 = lVar8;
-    } while (0 < lVar8);
-    lVar6 = *(longlong *)&(this->usedBlocks).field_0x3d20;
+      lVar5 = lVar7;
+    } while (0 < lVar7);
+    lVar5 = *(longlong *)&(this->usedBlocks).field_0x3d20;
   }
-  if (pfVar10 !=
-      (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_> *)
-      (&pfVar1->field_0x0 + lVar6 * 8)) {
-    pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+  if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+                 *)(&pfVar1->field_0x0 + lVar5 * 8)) {
+    pfVar8 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
               *)(&pfVar1->field_0x0 + lVar4);
-    if (*(uint *)pfVar10 <= uVar13) {
-      pfVar9 = pfVar10;
+    if (*(uint *)pfVar9 <= newFreeOffset) {
+      pfVar8 = pfVar9;
     }
-    if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
-                   *)(&pfVar1->field_0x0 + lVar6 * 8)) {
-      uVar5 = *(uint *)&pfVar9->field_0x4;
-      IWMem_Free(this->iwMemID,param_1,(ulonglong)uVar5 << 0x10);
+    if (pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+                   *)(&pfVar1->field_0x0 + lVar5 * 8)) {
+      newFreeSize = *(uint *)&pfVar8->field_0x4;
+      IWMem_Free(this->iwMemID,ptr,(ulonglong)newFreeSize << 0x10);
       if (*(longlong *)&(this->usedBlocks).field_0x3d20 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155
                            ,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
       }
-      if ((pfVar9 < pfVar1) ||
-         (&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x3d20 * 8 < pfVar9)) {
+      if ((pfVar8 < pfVar1) ||
+         (&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x3d20 * 8 < pfVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee
                            ,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
       }
-      if (((longlong)pfVar9 - (longlong)pfVar1 & 7U) != 0) {
+      if (((longlong)pfVar8 - (longlong)pfVar1 & 7U) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ef
                            ,ASSERT_TYPE_ASSERT,
                            "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                            ,"%s");
       }
-      if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+      if (pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
                      *)(&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x3d20 * 8)) {
         lVar4 = *(longlong *)&(this->usedBlocks).field_0x3d20;
-        pfVar10 = pfVar1;
+        pfVar9 = pfVar1;
         if (lVar4 != 0) {
-          pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
-                     *)(&pfVar1->field_0x0 + ((longlong)pfVar9 - (longlong)pfVar1 >> 3) * 8);
+          pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+                    *)(&pfVar1->field_0x0 + ((longlong)pfVar8 - (longlong)pfVar1 >> 3) * 8);
         }
-        puVar11 = (undefined8 *)&pfVar10->field_0x8;
+        puVar10 = (undefined8 *)&pfVar9->field_0x8;
         puVar3 = (undefined8 *)(&pfVar1->field_0x0 + lVar4 * 8);
         if ((fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
-             *)puVar11 == pfVar10) {
+             *)puVar10 == pfVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
         }
         if ((fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
-             *)puVar3 == pfVar10) {
+             *)puVar3 == pfVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        if (puVar11 <= puVar3) {
-          uVar7 = 0;
-          uVar12 = (ulonglong)((longlong)puVar3 + (7 - (longlong)puVar11)) >> 3;
-          if (puVar3 < puVar11) {
-            uVar12 = uVar7;
+        if (puVar10 <= puVar3) {
+          uVar6 = 0;
+          uVar11 = (ulonglong)((longlong)puVar3 + (7 - (longlong)puVar10)) >> 3;
+          if (puVar3 < puVar10) {
+            uVar11 = uVar6;
           }
-          if (uVar12 != 0) {
+          if (uVar11 != 0) {
             do {
-              uVar7 = uVar7 + 1;
-              *(undefined8 *)pfVar10 = *puVar11;
-              pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
-                         *)&pfVar10->field_0x8;
-              puVar11 = puVar11 + 1;
-            } while (uVar7 < uVar12);
+              uVar6 = uVar6 + 1;
+              *(undefined8 *)pfVar9 = *puVar10;
+              pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,1956,ntl::less<unsigned_int,unsigned_int>_>
+                        *)&pfVar9->field_0x8;
+              puVar10 = puVar10 + 1;
+            } while (uVar6 < uVar11);
           }
           puVar2 = &(this->usedBlocks).field_0x3d20;
           *(longlong *)puVar2 = *(longlong *)puVar2 + -1;
-          AddFreeBlock(this,uVar13,uVar5);
+          AddFreeBlock(this,newFreeOffset,newFreeSize);
           VerifyBlocks(this);
           return true;
         }
@@ -560,10 +559,10 @@ bool __thiscall PagedHeap<65536,1956,1>::Free(PagedHeap<65536,1956,1> *this,void
 
 // 1411890A0  DB_GetZoneAllocator  (database/db_memory.cpp:107)
 
-ZoneMemoryAllocator * __cdecl DB_GetZoneAllocator(DBMemoryType param_1)
+ZoneMemoryAllocator * __cdecl DB_GetZoneAllocator(DBMemoryType dbMemType)
 
 {
-  if (DM_MEMORY_GPUTEMP < param_1) {
+  if (DM_MEMORY_GPUTEMP < dbMemType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,
@@ -572,7 +571,7 @@ ZoneMemoryAllocator * __cdecl DB_GetZoneAllocator(DBMemoryType param_1)
                        "dbMemType doesn\'t index ARRAY_COUNT( s_dbAllocatorType )\n\t%i not in [0, %i)"
                       );
   }
-  if (ZMA_GPU_CPU_READ_ONLY < s_dbAllocatorType[(int)param_1]) {
+  if (ZMA_GPU_CPU_READ_ONLY < s_dbAllocatorType[(int)dbMemType]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,
@@ -581,7 +580,7 @@ ZoneMemoryAllocator * __cdecl DB_GetZoneAllocator(DBMemoryType param_1)
                        "allocType doesn\'t index ARRAY_COUNT( s_zoneMemoryAllocators )\n\t%i not in [0, %i)"
                       );
   }
-  return s_zoneMemoryAllocators + (int)s_dbAllocatorType[(int)param_1];
+  return s_zoneMemoryAllocators + (int)s_dbAllocatorType[(int)dbMemType];
 }
 
 
@@ -589,56 +588,56 @@ ZoneMemoryAllocator * __cdecl DB_GetZoneAllocator(DBMemoryType param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_AcquireWriteLock(RWLock *param_1)
+void __cdecl Sys_AcquireWriteLock(RWLock *lock)
 
 {
   long *plVar1;
   uint uVar2;
-  ThreadContext TVar3;
-  uint uVar4;
-  threadId_t tVar5;
-  uint uVar6;
-  bool bVar7;
+  ThreadContext threadContext;
+  uint uVar3;
+  threadId_t tVar4;
+  uint uVar5;
+  bool bVar6;
   
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0xa8,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  if (param_1->initialized != 0xabcd1234) {
+  if (lock->initialized != 0xabcd1234) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x34,
                        ASSERT_TYPE_ASSERT,"( lock->initialized == RWLOCK_INITIALIZED_SENTINEL )",
                        "RWLock needs to be initialized first via Sys_CreateReadWriteLock");
   }
-  TVar3 = Sys_GetCurrentThreadContext();
-  if ((TVar3 & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != TVar3) {
+  threadContext = Sys_GetCurrentThreadContext();
+  if ((threadContext & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x3d,
                        ASSERT_TYPE_ASSERT,"((context & 31) == context)",
                        "%s\n\tToo many thread contexts for acquireLock. The acquireLock bitfield needs to be wider to support more than 32 thread contexts"
                       );
   }
-  plVar1 = &param_1->acquireLock;
-  uVar6 = 1 << ((byte)TVar3 & 0x1f);
+  plVar1 = &lock->acquireLock;
+  uVar5 = 1 << ((byte)threadContext & 0x1f);
   if (((ulonglong)plVar1 & 3) == 0) {
-    uVar4 = *plVar1;
+    uVar3 = *plVar1;
     do {
       LOCK();
       uVar2 = *plVar1;
-      bVar7 = uVar4 == uVar2;
-      if (bVar7) {
-        *plVar1 = uVar4 | uVar6;
-        uVar2 = uVar4;
+      bVar6 = uVar3 == uVar2;
+      if (bVar6) {
+        *plVar1 = uVar3 | uVar5;
+        uVar2 = uVar3;
       }
-      uVar4 = uVar2;
+      uVar3 = uVar2;
       UNLOCK();
-    } while (!bVar7);
-    if ((uVar6 & uVar4) == 0) {
-      AcquireSRWLockExclusive((PSRWLOCK)param_1);
-      tVar5 = Sys_GetCurrentThreadId();
-      param_1->writeThreadId = tVar5;
-      if (tVar5 != 0) {
+    } while (!bVar6);
+    if ((uVar5 & uVar3) == 0) {
+      AcquireSRWLockExclusive((PSRWLOCK)lock);
+      tVar4 = Sys_GetCurrentThreadId();
+      lock->writeThreadId = tVar4;
+      if (tVar4 != 0) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -646,7 +645,7 @@ void __cdecl Sys_AcquireWriteLock(RWLock *param_1)
                          ASSERT_TYPE_ASSERT,"( lock->writeThreadId ) != ( INVALID_THREAD_ID )",
                          "%s != %s\n\t%i, %i");
     }
-    Sys_GetThreadContextName(TVar3);
+    Sys_GetThreadContextName(threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x40,
                        ASSERT_TYPE_ASSERT,
@@ -662,7 +661,7 @@ void __cdecl Sys_AcquireWriteLock(RWLock *param_1)
 
 // 1411893F0  DB_InitXZoneMemory  (database/db_memory.cpp:175)
 
-void __cdecl DB_InitXZoneMemory(XZoneMemory *param_1)
+void __cdecl DB_InitXZoneMemory(XZoneMemory *zoneMem)
 
 {
   bool bVar1;
@@ -673,24 +672,24 @@ void __cdecl DB_InitXZoneMemory(XZoneMemory *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  memset(param_1,0,0xa0);
-  param_1->alloc[0].pageRange.firstPageID = 0xffffffff;
-  param_1->alloc[0].pageRange.lastPageID = 0xffffffff;
-  param_1->alloc[1].pageRange.firstPageID = 0xffffffff;
-  param_1->alloc[1].pageRange.lastPageID = 0xffffffff;
-  param_1->alloc[2].pageRange.firstPageID = 0xffffffff;
-  param_1->alloc[2].pageRange.lastPageID = 0xffffffff;
-  param_1->alloc[3].pageRange.firstPageID = 0xffffffff;
-  param_1->alloc[3].pageRange.lastPageID = 0xffffffff;
-  param_1->alloc[4].pageRange.firstPageID = 0xffffffff;
-  param_1->alloc[4].pageRange.lastPageID = 0xffffffff;
-  param_1->alloc[5].pageRange.firstPageID = 0xffffffff;
-  param_1->alloc[5].pageRange.lastPageID = 0xffffffff;
+  memset(zoneMem,0,0xa0);
+  zoneMem->alloc[0].pageRange.firstPageID = 0xffffffff;
+  zoneMem->alloc[0].pageRange.lastPageID = 0xffffffff;
+  zoneMem->alloc[1].pageRange.firstPageID = 0xffffffff;
+  zoneMem->alloc[1].pageRange.lastPageID = 0xffffffff;
+  zoneMem->alloc[2].pageRange.firstPageID = 0xffffffff;
+  zoneMem->alloc[2].pageRange.lastPageID = 0xffffffff;
+  zoneMem->alloc[3].pageRange.firstPageID = 0xffffffff;
+  zoneMem->alloc[3].pageRange.lastPageID = 0xffffffff;
+  zoneMem->alloc[4].pageRange.firstPageID = 0xffffffff;
+  zoneMem->alloc[4].pageRange.lastPageID = 0xffffffff;
+  zoneMem->alloc[5].pageRange.firstPageID = 0xffffffff;
+  zoneMem->alloc[5].pageRange.lastPageID = 0xffffffff;
   return;
 }
 
@@ -766,10 +765,10 @@ DB_GrowStreamerMemLoanAndWait
 {
   bool bVar1;
   int iVar2;
-  StreamMemPool SVar3;
+  StreamMemPool poolPreference;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
   __return_storage_ptr__->mUpdateID = 0;
   *(undefined8 *)(__return_storage_ptr__->mPages).pages = 0;
@@ -782,24 +781,24 @@ DB_GrowStreamerMemLoanAndWait
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
   }
   iVar2 = Sys_Milliseconds();
-  SVar3 = Stream_Alloc_GetStreamMemPoolFromMemPool(param_1);
-  bVar1 = StreamerMemLoan::TryGrow(__return_storage_ptr__,SVar3,param_2);
+  poolPreference = Stream_Alloc_GetStreamMemPoolFromMemPool(param_1);
+  bVar1 = StreamerMemLoan::TryGrow(__return_storage_ptr__,poolPreference,param_2);
   if ((bVar1) && (bVar1 = StreamerMemLoan::Ready(__return_storage_ptr__), !bVar1)) {
-    uVar6 = param_2 / 0x500000;
+    uVar5 = param_2 / 0x500000;
     do {
       Sys_YieldWorkerCmd();
       Sys_Sleep(5);
-      if ((0x7fffffffffffffff < uVar6) || (0xffffffff < uVar6 + 0x80000000)) {
+      if ((0x7fffffffffffffff < uVar5) || (0xffffffff < uVar5 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      iVar4 = 1;
-      if (1 < (int)uVar6) {
-        iVar4 = (int)uVar6;
+      iVar3 = 1;
+      if (1 < (int)uVar5) {
+        iVar3 = (int)uVar5;
       }
-      iVar5 = Sys_Milliseconds();
-      if (iVar4 * 0x108 < iVar5 - iVar2) {
+      iVar4 = Sys_Milliseconds();
+      if (iVar3 * 0x108 < iVar4 - iVar2) {
         Com_PrintWarning(10,
                          "WARNING: DB_GrowStreamerMemLoanAndWait waited %d ms (threshold %d ms) for streamer to free %zu bytes. Aborting wait and doing forced commit. This will likely cause the streamer to flush.\n"
                         );
@@ -817,56 +816,56 @@ DB_GrowStreamerMemLoanAndWait
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ReleaseWriteLock(RWLock *param_1)
+void __cdecl Sys_ReleaseWriteLock(RWLock *lock)
 
 {
   uint uVar1;
-  ThreadContext TVar2;
-  uint uVar3;
-  long *plVar4;
-  uint uVar5;
-  bool bVar6;
+  ThreadContext threadContext;
+  uint uVar2;
+  long *plVar3;
+  uint uVar4;
+  bool bVar5;
   
-  if (param_1 == (RWLock *)0x0) {
+  if (lock == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0xd8,
                        ASSERT_TYPE_ASSERT,"(lock)","%s");
   }
-  param_1->writeThreadId = 0;
-  ReleaseSRWLockExclusive((PSRWLOCK)param_1);
-  if (param_1->initialized != 0xabcd1234) {
+  lock->writeThreadId = 0;
+  ReleaseSRWLockExclusive((PSRWLOCK)lock);
+  if (lock->initialized != 0xabcd1234) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x4b,
                        ASSERT_TYPE_ASSERT,"( lock->initialized == RWLOCK_INITIALIZED_SENTINEL )",
                        "RWLock needs to be initialized first via Sys_CreateReadWriteLock");
   }
-  TVar2 = Sys_GetCurrentThreadContext();
-  if ((TVar2 & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != TVar2) {
+  threadContext = Sys_GetCurrentThreadContext();
+  if ((threadContext & (THREAD_CONTEXT_COUNT|THREAD_CONTEXT_WORKER1)) != threadContext) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x54,
                        ASSERT_TYPE_ASSERT,"((context & 31) == context)",
                        "%s\n\tToo many thread contexts for acquireLock. The acquireLock bitfield needs to be wider to support more than 32 thread contexts"
                       );
   }
-  uVar5 = 1 << ((byte)TVar2 & 0x1f);
-  plVar4 = &param_1->acquireLock;
-  if (((ulonglong)plVar4 & 3) == 0) {
-    uVar3 = *plVar4;
+  uVar4 = 1 << ((byte)threadContext & 0x1f);
+  plVar3 = &lock->acquireLock;
+  if (((ulonglong)plVar3 & 3) == 0) {
+    uVar2 = *plVar3;
     do {
       LOCK();
-      uVar1 = *plVar4;
-      bVar6 = uVar3 == uVar1;
-      if (bVar6) {
-        *plVar4 = uVar3 & ~uVar5;
-        uVar1 = uVar3;
+      uVar1 = *plVar3;
+      bVar5 = uVar2 == uVar1;
+      if (bVar5) {
+        *plVar3 = uVar2 & ~uVar4;
+        uVar1 = uVar2;
       }
-      uVar3 = uVar1;
+      uVar2 = uVar1;
       UNLOCK();
-    } while (!bVar6);
-    if ((uVar3 & uVar5) == uVar5) {
+    } while (!bVar5);
+    if ((uVar2 & uVar4) == uVar4) {
       return;
     }
-    Sys_GetThreadContextName(TVar2);
+    Sys_GetThreadContextName(threadContext);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x57,
                        ASSERT_TYPE_ASSERT,
@@ -883,7 +882,8 @@ void __cdecl Sys_ReleaseWriteLock(RWLock *param_1)
 // 141186120  AddFreeBlock  (universal/paged_heap.h:219)
 
 void __thiscall
-PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1,uint param_2)
+PagedHeap<65536,1956,1>::AddFreeBlock
+          (PagedHeap<65536,1956,1> *this,uint newFreeOffset,uint newFreeSize)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -903,17 +903,17 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
   uint local_res8;
   uint uStackX_c;
   
-  if (param_2 == 0) {
+  if (newFreeSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xde,
                        ASSERT_TYPE_ASSERT,"(newFreeSize)","%s");
   }
-  if (this->totalReservedPages <= param_1) {
+  if (this->totalReservedPages <= newFreeOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xdf,
                        ASSERT_TYPE_ASSERT,"(newFreeOffset < totalReservedPages)","%s");
   }
-  if (this->totalReservedPages < param_1 + param_2) {
+  if (this->totalReservedPages < newFreeOffset + newFreeSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xe0,
                        ASSERT_TYPE_ASSERT,"(( newFreeOffset + newFreeSize ) <= totalReservedPages)",
@@ -925,7 +925,7 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
   if (0 < lVar14) {
     do {
       lVar6 = lVar14 >> 1;
-      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < newFreeOffset) {
         pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar9->field_0x8 + lVar6 * 8);
         lVar6 = lVar14 + (-1 - lVar6);
@@ -938,8 +938,8 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
   pfVar8 = pfVar1;
   if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
                  *)(&pfVar1->field_0x0 + lVar14 * 8)) {
-    if (*(uint *)pfVar9 == param_1 + param_2) {
-      param_2 = param_2 + *(int *)&pfVar9->field_0x4;
+    if (*(uint *)pfVar9 == newFreeOffset + newFreeSize) {
+      newFreeSize = newFreeSize + *(int *)&pfVar9->field_0x4;
       if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155
@@ -1019,9 +1019,9 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
   }
   if ((pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar1->field_0x0 + lVar14 * 8)) &&
-     (iVar5 = *(int *)&pfVar8->field_0x4, *(uint *)pfVar8 + iVar5 == param_1)) {
-    param_1 = param_1 - iVar5;
-    param_2 = param_2 + iVar5;
+     (iVar5 = *(int *)&pfVar8->field_0x4, *(uint *)pfVar8 + iVar5 == newFreeOffset)) {
+    newFreeOffset = newFreeOffset - iVar5;
+    newFreeSize = newFreeSize + iVar5;
     if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
@@ -1092,7 +1092,7 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
   if (0 < lVar14) {
     do {
       lVar6 = lVar14 >> 1;
-      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < newFreeOffset) {
         pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar9->field_0x8 + lVar6 * 8);
         lVar6 = lVar14 + (-1 - lVar6);
@@ -1102,9 +1102,9 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
     lVar14 = *(longlong *)&(this->freeBlocks).field_0x3d28;
   }
   if ((pfVar9 == (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
-                  *)(&pfVar1->field_0x0 + lVar14 * 8)) || (param_1 < *(uint *)pfVar9)) {
-    local_res8 = param_1;
-    uStackX_c = param_2;
+                  *)(&pfVar1->field_0x0 + lVar14 * 8)) || (newFreeOffset < *(uint *)pfVar9)) {
+    local_res8 = newFreeOffset;
+    uStackX_c = newFreeSize;
     if (lVar14 == 0x7a5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
@@ -1161,7 +1161,7 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
     }
     puVar3 = &(this->freeBlocks).field_0x3d28;
     *(longlong *)puVar3 = *(longlong *)puVar3 + 1;
-    *(ulonglong *)pfVar9 = CONCAT44(param_2,param_1);
+    *(ulonglong *)pfVar9 = CONCAT44(newFreeSize,newFreeOffset);
   }
   return;
 }
@@ -1175,29 +1175,29 @@ PagedHeap<65536,1956,1>::AddFreeBlock(PagedHeap<65536,1956,1> *this,uint param_1
 
 void __cdecl
 DB_AllocXZoneMemoryInternal
-          (ulong64 *param_1,char *param_2,XZoneMemory *param_3,XArchiveBlocks *param_4,
-          DBMemoryType param_5)
+          (ulong64 *blockSize,char *filename,XZoneMemory *zoneMem,XArchiveBlocks *archiveBlocks,
+          DBMemoryType type)
 
 {
-  Mem_PageRange *pMVar1;
-  ulong64 uVar2;
-  undefined1 *puVar3;
-  bool bVar4;
-  DBMemoryType DVar5;
-  ZoneMemoryAllocator *pZVar6;
-  Mem_PageRange MVar7;
-  StreamerMemLoan *pSVar8;
+  Mem_PageRange *inoutPageRange;
+  ulong64 uVar1;
+  undefined1 *puVar2;
+  bool bVar3;
+  DBMemoryType DVar4;
+  ZoneMemoryAllocator *pZVar5;
+  Mem_PageRange start;
+  StreamerMemLoan *other;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   uint uVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  uint uVar12;
-  uchar *puVar13;
-  fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_> *pfVar14;
-  ulong64 *puVar15;
-  ulong64 *puVar16;
-  ulong64 *puVar17;
-  uint *puVar18;
-  Mem_PageRange MVar19;
+  uchar *puVar10;
+  fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_> *pfVar11;
+  ulong64 *puVar12;
+  ulong64 *puVar13;
+  ulong64 *puVar14;
+  uint *puVar15;
+  Mem_PageRange size;
   undefined1 auStackY_108 [32];
   ulong64 *local_b0;
   uint *local_a8;
@@ -1206,136 +1206,136 @@ DB_AllocXZoneMemoryInternal
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_3 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_4 == (XArchiveBlocks *)0x0) {
+  if (archiveBlocks == (XArchiveBlocks *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(archiveBlocks)","%s");
   }
-  if (DM_MEMORY_GPUTEMP < param_5) {
+  if (DM_MEMORY_GPUTEMP < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( DM_MEMORY_COUNT )",
                        "type doesn\'t index DM_MEMORY_COUNT\n\t%i not in [0, %i)");
   }
-  lVar11 = 0;
-  uVar12 = 0;
+  lVar8 = 0;
+  uVar9 = 0;
   local_a8 = DB_XFILE_ALIGNMENT;
-  puVar18 = DB_XFILE_ALIGNMENT;
-  puVar16 = &param_4->blocks[0].size;
-  puVar15 = puVar16;
-  puVar17 = param_1;
+  puVar15 = DB_XFILE_ALIGNMENT;
+  puVar13 = &archiveBlocks->blocks[0].size;
+  puVar12 = puVar13;
+  puVar14 = blockSize;
   do {
-    if ((g_dbPreloading == false) || (uVar12 != 9)) {
-      DVar5 = DB_GetMemTypeFromXFileType(uVar12);
+    if ((g_dbPreloading == false) || (uVar9 != 9)) {
+      DVar4 = DB_GetMemTypeFromXFileType(uVar9);
     }
     else {
-      DVar5 = DM_MEMORY_TEMP;
+      DVar4 = DM_MEMORY_TEMP;
     }
-    if (DVar5 == param_5) {
-      if (*puVar15 != 0) {
+    if (DVar4 == type) {
+      if (*puVar12 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x103,
                            ASSERT_TYPE_ASSERT,"( archiveBlocks->blocks[blockIndex].size ) == ( 0 )",
                            "%s == %s\n\t%i, %i");
       }
-      if (*puVar17 != 0) {
-        uVar10 = (ulonglong)*puVar18;
-        if ((uVar10 == 0) || ((uVar10 & uVar10 - 1) != 0)) {
+      if (*puVar14 != 0) {
+        uVar7 = (ulonglong)*puVar15;
+        if ((uVar7 == 0) || ((uVar7 & uVar7 - 1) != 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
                              ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
         }
-        lVar11 = ((uVar10 - 1) + lVar11 & ~(uVar10 - 1)) + *puVar17;
+        lVar8 = ((uVar7 - 1) + lVar8 & ~(uVar7 - 1)) + *puVar14;
       }
     }
-    uVar12 = uVar12 + 1;
-    puVar15 = puVar15 + 2;
-    puVar17 = puVar17 + 1;
-    puVar18 = puVar18 + 1;
-  } while (uVar12 < 0xb);
-  if (lVar11 != 0) {
-    pMVar1 = &param_3->alloc[(int)param_5].pageRange;
-    if (pMVar1->firstPageID != 0xffffffff) {
+    uVar9 = uVar9 + 1;
+    puVar12 = puVar12 + 2;
+    puVar14 = puVar14 + 1;
+    puVar15 = puVar15 + 1;
+  } while (uVar9 < 0xb);
+  if (lVar8 != 0) {
+    inoutPageRange = &zoneMem->alloc[(int)type].pageRange;
+    if (inoutPageRange->firstPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x115,
                          ASSERT_TYPE_ASSERT,
                          "(zoneMem->alloc[type].pageRange.firstPageID == MEM_PAGEID_INVALID)","%s");
     }
-    if (pMVar1->lastPageID != 0xffffffff) {
+    if (inoutPageRange->lastPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x116,
                          ASSERT_TYPE_ASSERT,
                          "(zoneMem->alloc[type].pageRange.lastPageID == MEM_PAGEID_INVALID)","%s");
     }
-    MVar19 = (Mem_PageRange)(lVar11 + 0xffffU & 0xffffffffffff0000);
-    pZVar6 = DB_GetZoneAllocator(param_5);
-    Sys_AcquireWriteLock(&pZVar6->lock);
-    if (*(longlong *)&(pZVar6->heap).usedBlocks.field_0x3d20 == 0x7a4) {
-      pfVar14 = &(pZVar6->heap).freeBlocks;
-      puVar3 = &pfVar14->field_0x0;
-      uVar12 = 0;
-      for (; pfVar14 !=
+    size = (Mem_PageRange)(lVar8 + 0xffffU & 0xffffffffffff0000);
+    pZVar5 = DB_GetZoneAllocator(type);
+    Sys_AcquireWriteLock(&pZVar5->lock);
+    if (*(longlong *)&(pZVar5->heap).usedBlocks.field_0x3d20 == 0x7a4) {
+      pfVar11 = &(pZVar5->heap).freeBlocks;
+      puVar2 = &pfVar11->field_0x0;
+      uVar9 = 0;
+      for (; pfVar11 !=
              (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
-              *)(puVar3 + *(longlong *)&(pZVar6->heap).freeBlocks.field_0x3d28 * 8);
-          pfVar14 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
-                     *)&pfVar14->field_0x8) {
-        uVar9 = *(uint *)&pfVar14->field_0x4;
-        if (*(uint *)&pfVar14->field_0x4 <= uVar12) {
-          uVar9 = uVar12;
+              *)(puVar2 + *(longlong *)&(pZVar5->heap).freeBlocks.field_0x3d28 * 8);
+          pfVar11 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
+                     *)&pfVar11->field_0x8) {
+        uVar6 = *(uint *)&pfVar11->field_0x4;
+        if (*(uint *)&pfVar11->field_0x4 <= uVar9) {
+          uVar6 = uVar9;
         }
-        uVar12 = uVar9;
+        uVar9 = uVar6;
       }
       Mem_Error_CannotAlloc_Dev
                 (DATABASE,"DB_ZoneAllocatorReserve",
                  "c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x7d,
                  "At Capacity. size=%zu reserve=%zu largestFree=%zu type=%d");
     }
-    MVar7 = (Mem_PageRange)PagedHeap<65536,1956,1>::Allocate(&pZVar6->heap,(ulong64)MVar19);
-    if (MVar7 == (Mem_PageRange)0x0) {
-      pfVar14 = &(pZVar6->heap).freeBlocks;
-      puVar3 = &pfVar14->field_0x0;
-      uVar12 = 0;
-      for (; pfVar14 !=
+    start = (Mem_PageRange)PagedHeap<65536,1956,1>::Allocate(&pZVar5->heap,(ulong64)size);
+    if (start == (Mem_PageRange)0x0) {
+      pfVar11 = &(pZVar5->heap).freeBlocks;
+      puVar2 = &pfVar11->field_0x0;
+      uVar9 = 0;
+      for (; pfVar11 !=
              (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
-              *)(puVar3 + *(longlong *)&(pZVar6->heap).freeBlocks.field_0x3d28 * 8);
-          pfVar14 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
-                     *)&pfVar14->field_0x8) {
-        uVar9 = *(uint *)&pfVar14->field_0x4;
-        if (*(uint *)&pfVar14->field_0x4 <= uVar12) {
-          uVar9 = uVar12;
+              *)(puVar2 + *(longlong *)&(pZVar5->heap).freeBlocks.field_0x3d28 * 8);
+          pfVar11 = (fixed_vector_map<unsigned_int,unsigned_int,1957,ntl::less<unsigned_int,unsigned_int>_>
+                     *)&pfVar11->field_0x8) {
+        uVar6 = *(uint *)&pfVar11->field_0x4;
+        if (*(uint *)&pfVar11->field_0x4 <= uVar9) {
+          uVar6 = uVar9;
         }
-        uVar12 = uVar9;
+        uVar9 = uVar6;
       }
       Mem_Error_CannotAlloc_Dev
                 (DATABASE,"DB_ZoneAllocatorReserve",
                  "c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x84,
                  "size=%zu reserve=%zu largestFree=%zu type=%d");
     }
-    Sys_ReleaseWriteLock(&pZVar6->lock);
-    if ((short)MVar7.firstPageID != 0) {
+    Sys_ReleaseWriteLock(&pZVar5->lock);
+    if ((short)start.firstPageID != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x11c,
                          ASSERT_TYPE_ASSERT,"(IsAligned( buf, MEM_PHYSICAL_PAGE_SIZE ))","%s");
     }
-    pMVar1[1] = MVar7;
-    pMVar1[2] = MVar19;
+    inoutPageRange[1] = start;
+    inoutPageRange[2] = size;
     local_80.mUpdateID = 0;
     local_80.mPages.pages[0] = 0;
     local_80.mPages.pages[1] = 0;
     local_80.mCookie = 0xc0c0beef;
-    bVar4 = DB_IsDoingStreamOnlyWork();
-    if ((bVar4) || (g_dbPreloading != false)) {
-      if (ZMA_GPU_CPU_READ_ONLY < s_dbAllocatorType[(int)param_5]) {
+    bVar3 = DB_IsDoingStreamOnlyWork();
+    if ((bVar3) || (g_dbPreloading != false)) {
+      if (ZMA_GPU_CPU_READ_ONLY < s_dbAllocatorType[(int)type]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x132,
                            ASSERT_TYPE_ASSERT,
@@ -1344,74 +1344,74 @@ DB_AllocXZoneMemoryInternal
                            "allocType doesn\'t index ARRAY_COUNT( s_zoneMemoryAllocatorPool )\n\t%i not in [0, %i)"
                           );
       }
-      pSVar8 = DB_GrowStreamerMemLoanAndWait
-                         (&local_68,s_zoneMemoryAllocatorPool[(int)s_dbAllocatorType[(int)param_5]],
-                          (ulong64)MVar19);
-      StreamerMemLoan::operator=(&local_80,pSVar8);
+      other = DB_GrowStreamerMemLoanAndWait
+                        (&local_68,s_zoneMemoryAllocatorPool[(int)s_dbAllocatorType[(int)type]],
+                         (ulong64)size);
+      StreamerMemLoan::operator=(&local_80,other);
       StreamerMemLoan::~StreamerMemLoan(&local_68);
     }
-    bVar4 = Mem_Paged_CommitMemoryPartial
-                      ((uchar *)MVar7,(uchar *)((longlong)MVar7 + (longlong)MVar19),(uchar *)MVar7,
-                       &local_80,pMVar1,param_2);
-    if (!bVar4) {
+    bVar3 = Mem_Paged_CommitMemoryPartial
+                      ((uchar *)start,(uchar *)((longlong)start + (longlong)size),(uchar *)start,
+                       &local_80,inoutPageRange,filename);
+    if (!bVar3) {
       Mem_Error_CannotAlloc_Dev
                 (MEM_PAGED,"DB_AllocXZoneMemoryInternal",
                  "c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x13a,"size=%zu");
     }
-    IWMem_Profile_Push(param_2);
-    pZVar6 = DB_GetZoneAllocator(param_5);
-    IWMem_Alloc(pZVar6->iwMemCommit,(void *)MVar7,(ulong64)MVar19);
+    IWMem_Profile_Push(filename);
+    pZVar5 = DB_GetZoneAllocator(type);
+    IWMem_Alloc(pZVar5->iwMemCommit,(void *)start,(ulong64)size);
     IWMem_Profile_Pop();
-    if (pMVar1->firstPageID == 0xffffffff) {
+    if (inoutPageRange->firstPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x141,
                          ASSERT_TYPE_ASSERT,
                          "(zoneMem->alloc[type].pageRange.firstPageID != MEM_PAGEID_INVALID)","%s");
     }
-    if (pMVar1->lastPageID == 0xffffffff) {
+    if (inoutPageRange->lastPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x142,
                          ASSERT_TYPE_ASSERT,
                          "(zoneMem->alloc[type].pageRange.lastPageID != MEM_PAGEID_INVALID)","%s");
     }
-    uVar12 = 0;
-    local_b0 = param_1;
+    uVar9 = 0;
+    local_b0 = blockSize;
     do {
-      if ((g_dbPreloading == false) || (uVar12 != 9)) {
-        DVar5 = DB_GetMemTypeFromXFileType(uVar12);
+      if ((g_dbPreloading == false) || (uVar9 != 9)) {
+        DVar4 = DB_GetMemTypeFromXFileType(uVar9);
       }
       else {
-        DVar5 = DM_MEMORY_TEMP;
+        DVar4 = DM_MEMORY_TEMP;
       }
-      if (DVar5 == param_5) {
-        if (*puVar16 != 0) {
+      if (DVar4 == type) {
+        if (*puVar13 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x14b,
                              ASSERT_TYPE_ASSERT,
                              "( archiveBlocks->blocks[blockIndex].size ) == ( 0 )",
                              "%s == %s\n\t%i, %i");
         }
-        uVar2 = *local_b0;
-        if (uVar2 != 0) {
-          uVar10 = (ulonglong)*local_a8;
-          if ((uVar10 == 0) || ((uVar10 & uVar10 - 1) != 0)) {
+        uVar1 = *local_b0;
+        if (uVar1 != 0) {
+          uVar7 = (ulonglong)*local_a8;
+          if ((uVar7 == 0) || ((uVar7 & uVar7 - 1) != 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,
                                ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
           }
-          puVar13 = (uchar *)((uVar10 - 1) + (longlong)MVar7 & -uVar10);
-          *puVar16 = uVar2;
-          ((XBlock *)(puVar16 + -1))->data = puVar13;
-          MVar7 = (Mem_PageRange)((longlong)puVar13 + uVar2);
+          puVar10 = (uchar *)((uVar7 - 1) + (longlong)start & -uVar7);
+          *puVar13 = uVar1;
+          ((XBlock *)(puVar13 + -1))->data = puVar10;
+          start = (Mem_PageRange)((longlong)puVar10 + uVar1);
         }
       }
-      uVar12 = uVar12 + 1;
+      uVar9 = uVar9 + 1;
       local_b0 = local_b0 + 1;
       local_a8 = local_a8 + 1;
-      puVar16 = puVar16 + 2;
-    } while (uVar12 < 0xb);
-    if (((longlong)MVar7 + 0xffffU & 0xffffffffffff0000) != (longlong)pMVar1[1] + (longlong)MVar19)
-    {
+      puVar13 = puVar13 + 2;
+    } while (uVar9 < 0xb);
+    if (((longlong)start + 0xffffU & 0xffffffffffff0000) !=
+        (longlong)inoutPageRange[1] + (longlong)size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x15d,
                          ASSERT_TYPE_ASSERT,
@@ -1427,12 +1427,13 @@ DB_AllocXZoneMemoryInternal
 // 141187790  DB_AllocXZoneMemory  (database/db_memory.cpp:354)
 
 void __cdecl
-DB_AllocXZoneMemory(ulong64 *param_1,char *param_2,XZoneMemory *param_3,XArchiveBlocks *param_4)
+DB_AllocXZoneMemory(ulong64 *blockSize,char *filename,XZoneMemory *zoneMem,
+                   XArchiveBlocks *archiveBlocks)
 
 {
   bool bVar1;
   uchar **ppuVar2;
-  DBMemoryType DVar3;
+  DBMemoryType type;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -1440,23 +1441,23 @@ DB_AllocXZoneMemory(ulong64 *param_1,char *param_2,XZoneMemory *param_3,XArchive
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_3 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_4 == (XArchiveBlocks *)0x0) {
+  if (archiveBlocks == (XArchiveBlocks *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(archiveBlocks)","%s");
   }
-  DVar3 = DM_MEMORY_VIRTUAL;
-  ppuVar2 = &param_3->alloc[0].alloc;
+  type = DM_MEMORY_VIRTUAL;
+  ppuVar2 = &zoneMem->alloc[0].alloc;
   do {
     if ((((XZoneMemoryAllocation *)(ppuVar2 + -1))->pageRange).firstPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -1475,10 +1476,10 @@ DB_AllocXZoneMemory(ulong64 *param_1,char *param_2,XZoneMemory *param_3,XArchive
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x16c,
                          ASSERT_TYPE_ASSERT,"(zoneMem->alloc[i].alloc == nullptr)","%s");
     }
-    DB_AllocXZoneMemoryInternal(param_1,param_2,param_3,param_4,DVar3);
-    DVar3 = DVar3 + DM_MEMORY_PHYSICAL;
+    DB_AllocXZoneMemoryInternal(blockSize,filename,zoneMem,archiveBlocks,type);
+    type = type + DM_MEMORY_PHYSICAL;
     ppuVar2 = ppuVar2 + 3;
-  } while (DVar3 < DM_MEMORY_COUNT);
+  } while (type < DM_MEMORY_COUNT);
   return;
 }
 
@@ -1488,7 +1489,7 @@ DB_AllocXZoneMemory(ulong64 *param_1,char *param_2,XZoneMemory *param_3,XArchive
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DB_FixupPreloadScriptMemory(XZoneMemory *param_1,char *param_2)
+void __cdecl DB_FixupPreloadScriptMemory(XZoneMemory *zoneMem,char *zoneName)
 
 {
   XZoneTemporaryLoadData *pXVar1;
@@ -1500,12 +1501,12 @@ void __cdecl DB_FixupPreloadScriptMemory(XZoneMemory *param_1,char *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x178,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  pXVar1 = param_1->tempData;
+  pXVar1 = zoneMem->tempData;
   if (pXVar1 == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x17a,
@@ -1518,7 +1519,7 @@ void __cdecl DB_FixupPreloadScriptMemory(XZoneMemory *param_1,char *param_2)
   if (_Size != 0) {
     memset(local_98,0,0x58);
     local_50 = _Size;
-    DB_AllocXZoneMemoryInternal(local_98,param_2,param_1,&pXVar1->archiveBlocks,DM_MEMORY_SCRIPT);
+    DB_AllocXZoneMemoryInternal(local_98,zoneName,zoneMem,&pXVar1->archiveBlocks,DM_MEMORY_SCRIPT);
     memcpy((pXVar1->archiveBlocks).blocks[9].data,_Src,_Size);
     DB_RefreshStream(&pXVar1->archiveBlocks,9);
   }
@@ -1532,28 +1533,28 @@ void __cdecl DB_FixupPreloadScriptMemory(XZoneMemory *param_1,char *param_2)
 void __cdecl DB_MemoryInit(void)
 
 {
-  Mem_Pool MVar1;
-  char *pcVar2;
-  ulong64 uVar3;
-  void *pvVar4;
-  uint uVar5;
-  long *plVar6;
-  Mem_Pool *pMVar7;
-  longlong lVar8;
+  Mem_Pool pool;
+  char *debugName;
+  ulong64 size;
+  void *ptr;
+  uint uVar1;
+  long *plVar2;
+  Mem_Pool *pMVar3;
+  longlong lVar4;
   
   if (s_dbMemoryInited) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(!s_dbMemoryInited)","%s");
   }
-  uVar5 = 0;
-  pMVar7 = s_zoneMemoryAllocatorPool;
-  lVar8 = 0;
-  plVar6 = &s_zoneMemoryAllocators[0].lock.acquireLock;
+  uVar1 = 0;
+  pMVar3 = s_zoneMemoryAllocatorPool;
+  lVar4 = 0;
+  plVar2 = &s_zoneMemoryAllocators[0].lock.acquireLock;
   do {
-    pcVar2 = *(char **)((longlong)s_names + lVar8);
-    uVar3 = *(ulong64 *)((longlong)s_reserveSizes + lVar8);
-    if (3 < uVar5) {
+    debugName = *(char **)((longlong)s_names + lVar4);
+    size = *(ulong64 *)((longlong)s_reserveSizes + lVar4);
+    if (3 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x9d,
                          ASSERT_TYPE_ASSERT,
@@ -1562,31 +1563,30 @@ void __cdecl DB_MemoryInit(void)
                          "allocType doesn\'t index ARRAY_COUNT( s_zoneMemoryAllocators )\n\t%i not in [0, %i)"
                         );
     }
-    if ((RWLock *)(plVar6 + -2) == (RWLock *)0x0) {
+    if ((RWLock *)(plVar2 + -2) == (RWLock *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_rwlock.h",0x75,
                          ASSERT_TYPE_ASSERT,"(lock)","%s");
     }
-    InitializeSRWLock((PSRWLOCK)(plVar6 + -2));
-    MVar1 = *pMVar7;
-    plVar6[2] = 0xabcd1234;
-    *plVar6 = 0;
-    plVar6[1] = 0;
-    pvVar4 = (void *)Mem_Paged_ReserveVirtualAddressRange(MVar1,uVar3,pcVar2);
-    if (pvVar4 == (void *)0x0) {
+    InitializeSRWLock((PSRWLOCK)(plVar2 + -2));
+    pool = *pMVar3;
+    plVar2[2] = 0xabcd1234;
+    *plVar2 = 0;
+    plVar2[1] = 0;
+    ptr = (void *)Mem_Paged_ReserveVirtualAddressRange(pool,size,debugName);
+    if (ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0xa4,
                          ASSERT_TYPE_ASSERT,"(reservePtr)","%s");
     }
-    PagedHeap<65536,1956,1>::Init((PagedHeap<65536,1956,1> *)(plVar6 + -0x1ea2),pvVar4,uVar3,pcVar2)
-    ;
-    IWMem_Allocator_CreateFixed((IWMemID *)(plVar6 + 4),pcVar2,PageCommit,pvVar4,uVar3);
-    IWMem_Allocator_SetFlag(*(IWMemID *)(plVar6 + 4),RequiresLock);
-    uVar5 = uVar5 + 1;
-    lVar8 = lVar8 + 8;
-    plVar6 = plVar6 + 0x1ea8;
-    pMVar7 = pMVar7 + 1;
-  } while ((int)uVar5 < 4);
+    PagedHeap<65536,1956,1>::Init((PagedHeap<65536,1956,1> *)(plVar2 + -0x1ea2),ptr,size,debugName);
+    IWMem_Allocator_CreateFixed((IWMemID *)(plVar2 + 4),debugName,PageCommit,ptr,size);
+    IWMem_Allocator_SetFlag(*(IWMemID *)(plVar2 + 4),RequiresLock);
+    uVar1 = uVar1 + 1;
+    lVar4 = lVar4 + 8;
+    plVar2 = plVar2 + 0x1ea8;
+    pMVar3 = pMVar3 + 1;
+  } while ((int)uVar1 < 4);
   s_dbMemoryInited = true;
   return;
 }
@@ -1624,7 +1624,7 @@ void __cdecl DB_MemoryShutdown(void)
 // ptradd PTRSUB 14c89a7b0 1664 1
 // ptradd PTRADD 14c89a2c0 -1 1
 
-void * __cdecl DB_Alloc(ulong64 param_1,ulong64 param_2)
+void * __cdecl DB_Alloc(ulong64 size,ulong64 alignment)
 
 {
   XZoneTemporaryLoadData *pXVar1;
@@ -1632,18 +1632,18 @@ void * __cdecl DB_Alloc(ulong64 param_1,ulong64 param_2)
   ulonglong uVar3;
   uchar *puVar4;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  if (param_2 == 0) {
+  if (alignment == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,"(alignment >= 1)","%s");
   }
-  uVar3 = param_2 - 1;
-  if ((param_2 & uVar3) != 0) {
+  uVar3 = alignment - 1;
+  if ((alignment & uVar3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(!(alignment & (alignment - 1)))","%s");
@@ -1663,8 +1663,8 @@ void * __cdecl DB_Alloc(ulong64 param_1,ulong64 param_2)
   uVar3 = (g_streamPosGlob.tempData)->callbackPos + uVar3 & ~uVar3;
   (g_streamPosGlob.tempData)->callbackPos = uVar3;
   puVar4 = g_streamPosGlob.archiveBlocks.blocks[3].data + uVar3;
-  pXVar1->callbackPos = uVar3 + param_1;
-  if (g_streamPosGlob.archiveBlocks.blocks[3].size < uVar3 + param_1) {
+  pXVar1->callbackPos = uVar3 + size;
+  if (g_streamPosGlob.archiveBlocks.blocks[3].size < uVar3 + size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"( ( tempData->callbackPos <= callbackBlock->size ) )",
@@ -1679,38 +1679,38 @@ void * __cdecl DB_Alloc(ulong64 param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DB_FreeZoneMemAllocation(XZoneMemoryAllocation *param_1,DBMemoryType param_2)
+void __cdecl DB_FreeZoneMemAllocation(XZoneMemoryAllocation *alloc,DBMemoryType memType)
 
 {
   uchar *puVar1;
-  ulong64 uVar2;
-  bool bVar3;
-  ZoneMemoryAllocator *pZVar4;
+  ulong64 size;
+  bool bVar2;
+  ZoneMemoryAllocator *pZVar3;
   undefined1 auStackY_88 [32];
   Mem_PageRange local_48;
   StreamerMemLoan local_40;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (DM_MEMORY_GPUTEMP < param_2) {
+  if (DM_MEMORY_GPUTEMP < memType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,"(unsigned)( memType ) < (unsigned)( DM_MEMORY_COUNT )",
                        "memType doesn\'t index DM_MEMORY_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1->alloc == (uchar *)0x0) {
-    if (param_1->size != 0) {
+  if (alloc->alloc == (uchar *)0x0) {
+    if (alloc->size != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x20f,
                          ASSERT_TYPE_ASSERT,"(alloc.size == 0)","%s");
     }
-    if ((param_1->pageRange).firstPageID != 0xffffffff) {
+    if ((alloc->pageRange).firstPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x210,
                          ASSERT_TYPE_ASSERT,"(alloc.pageRange.firstPageID == MEM_PAGEID_INVALID)",
                          "%s");
     }
-    if ((param_1->pageRange).lastPageID != 0xffffffff) {
+    if ((alloc->pageRange).lastPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x211,
                          ASSERT_TYPE_ASSERT,"(alloc.pageRange.lastPageID == MEM_PAGEID_INVALID)",
@@ -1718,46 +1718,46 @@ void __cdecl DB_FreeZoneMemAllocation(XZoneMemoryAllocation *param_1,DBMemoryTyp
     }
   }
   else {
-    if ((param_1->pageRange).firstPageID == 0xffffffff) {
+    if ((alloc->pageRange).firstPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x1f2,
                          ASSERT_TYPE_ASSERT,"(alloc.pageRange.firstPageID != MEM_PAGEID_INVALID)",
                          "%s");
     }
-    if ((param_1->pageRange).lastPageID == 0xffffffff) {
+    if ((alloc->pageRange).lastPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",499,
                          ASSERT_TYPE_ASSERT,"(alloc.pageRange.lastPageID != MEM_PAGEID_INVALID)",
                          "%s");
     }
-    if (param_1->size == 0) {
+    if (alloc->size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",500,
                          ASSERT_TYPE_ASSERT,"(alloc.size)","%s");
     }
-    local_48 = param_1->pageRange;
-    puVar1 = param_1->alloc;
-    Mem_Paged_DecommitMemoryPartial(&local_40,puVar1,puVar1 + param_1->size,puVar1,&local_48);
+    local_48 = alloc->pageRange;
+    puVar1 = alloc->alloc;
+    Mem_Paged_DecommitMemoryPartial(&local_40,puVar1,puVar1 + alloc->size,puVar1,&local_48);
     StreamerMemLoan::~StreamerMemLoan(&local_40);
-    puVar1 = param_1->alloc;
-    pZVar4 = DB_GetZoneAllocator(param_2);
-    Sys_AcquireWriteLock(&pZVar4->lock);
-    bVar3 = PagedHeap<65536,1956,1>::Free(&pZVar4->heap,puVar1);
-    Sys_ReleaseWriteLock(&pZVar4->lock);
-    if (!bVar3) {
+    puVar1 = alloc->alloc;
+    pZVar3 = DB_GetZoneAllocator(memType);
+    Sys_AcquireWriteLock(&pZVar3->lock);
+    bVar2 = PagedHeap<65536,1956,1>::Free(&pZVar3->heap,puVar1);
+    Sys_ReleaseWriteLock(&pZVar3->lock);
+    if (!bVar2) {
       Mem_Error_CannotAlloc_Dev
                 (DATABASE,"DB_FreeZoneMemAllocation",
                  "c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x204,
                  "reserve free failed. alloc=%p type=%d");
     }
-    uVar2 = param_1->size;
-    puVar1 = param_1->alloc;
-    pZVar4 = DB_GetZoneAllocator(param_2);
-    IWMem_Free(pZVar4->iwMemCommit,puVar1,uVar2);
-    param_1->alloc = (uchar *)0x0;
-    param_1->size = 0;
-    (param_1->pageRange).firstPageID = 0xffffffff;
-    (param_1->pageRange).lastPageID = 0xffffffff;
+    size = alloc->size;
+    puVar1 = alloc->alloc;
+    pZVar3 = DB_GetZoneAllocator(memType);
+    IWMem_Free(pZVar3->iwMemCommit,puVar1,size);
+    alloc->alloc = (uchar *)0x0;
+    alloc->size = 0;
+    (alloc->pageRange).firstPageID = 0xffffffff;
+    (alloc->pageRange).lastPageID = 0xffffffff;
   }
   return;
 }
@@ -1765,12 +1765,12 @@ void __cdecl DB_FreeZoneMemAllocation(XZoneMemoryAllocation *param_1,DBMemoryTyp
 
 // 141188A80  DB_FreeXZoneMemory  (database/db_memory.cpp:545)
 
-void __cdecl DB_FreeXZoneMemory(XZoneMemory *param_1)
+void __cdecl DB_FreeXZoneMemory(XZoneMemory *zoneMem)
 
 {
   bool bVar1;
-  XZoneMemoryAllocation *pXVar2;
-  DBMemoryType DVar3;
+  XZoneMemoryAllocation *alloc;
+  DBMemoryType memType;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"DB_FreeXZoneMemory");
   bVar1 = Sys_IsMainThread();
@@ -1779,29 +1779,29 @@ void __cdecl DB_FreeXZoneMemory(XZoneMemory *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x224,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x225,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  DVar3 = DM_MEMORY_VIRTUAL;
+  memType = DM_MEMORY_VIRTUAL;
   do {
-    if (DVar3 == DM_MEMORY_GPUTEMP) {
-      pXVar2 = param_1->alloc + 5;
+    if (memType == DM_MEMORY_GPUTEMP) {
+      alloc = zoneMem->alloc + 5;
     }
     else {
-      if (DM_MEMORY_GPUTEMP < DVar3) {
+      if (DM_MEMORY_GPUTEMP < memType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x218,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( memType ) < (unsigned)( DM_MEMORY_COUNT )",
                            "memType doesn\'t index DM_MEMORY_COUNT\n\t%i not in [0, %i)");
       }
-      pXVar2 = param_1->alloc + (int)DVar3;
+      alloc = zoneMem->alloc + (int)memType;
     }
-    DB_FreeZoneMemAllocation(pXVar2,DVar3);
-    DVar3 = DVar3 + DM_MEMORY_PHYSICAL;
-  } while (DVar3 < DM_MEMORY_COUNT);
+    DB_FreeZoneMemAllocation(alloc,memType);
+    memType = memType + DM_MEMORY_PHYSICAL;
+  } while (memType < DM_MEMORY_COUNT);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1809,27 +1809,27 @@ void __cdecl DB_FreeXZoneMemory(XZoneMemory *param_1)
 
 // 141188A70  DB_FreeXZoneGpuTempMemory  (database/db_memory.cpp:577)
 
-void __cdecl DB_FreeXZoneGpuTempMemory(XZoneMemoryAllocation *param_1)
+void __cdecl DB_FreeXZoneGpuTempMemory(XZoneMemoryAllocation *alloc)
 
 {
-  DB_FreeZoneMemAllocation(param_1,DM_MEMORY_GPUTEMP);
+  DB_FreeZoneMemAllocation(alloc,DM_MEMORY_GPUTEMP);
   return;
 }
 
 
 // 141188BF0  DB_FreeXZoneTempMemory  (database/db_memory.cpp:584)
 
-void __cdecl DB_FreeXZoneTempMemory(XZoneMemory *param_1)
+void __cdecl DB_FreeXZoneTempMemory(XZoneMemory *zoneMem)
 
 {
   bool bVar1;
   
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_1->tempData == (XZoneTemporaryLoadData *)0x0) {
+  if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
@@ -1840,8 +1840,8 @@ void __cdecl DB_FreeXZoneTempMemory(XZoneMemory *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  DB_FreeZoneMemAllocation(param_1->alloc + 4,DM_MEMORY_TEMP);
-  param_1->tempData = (XZoneTemporaryLoadData *)0x0;
+  DB_FreeZoneMemAllocation(zoneMem->alloc + 4,DM_MEMORY_TEMP);
+  zoneMem->tempData = (XZoneTemporaryLoadData *)0x0;
   return;
 }
 
@@ -1853,51 +1853,51 @@ void __cdecl DB_FreeXZoneTempMemory(XZoneMemory *param_1)
 
 void __cdecl
 DB_DecommitUnusedPatchMem
-          (XZoneMemory *param_1,XZoneMemoryAllocation *param_2,int param_3,ulong64 param_4,
-          ulong64 param_5)
+          (XZoneMemory *zoneMem,XZoneMemoryAllocation *alloc,int streamIndex,ulong64 unusedBlockSize
+          ,ulong64 decommitSize)
 
 {
-  DBMemoryType DVar1;
-  ZoneMemoryAllocator *pZVar2;
-  uchar *puVar3;
-  XBlock *pXVar4;
+  DBMemoryType dbMemType;
+  ZoneMemoryAllocator *pZVar1;
+  uchar *puVar2;
+  XBlock *pXVar3;
   undefined1 auStackY_98 [32];
   StreamerMemLoan local_58;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x256,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_2 == (XZoneMemoryAllocation *)0x0) {
+  if (alloc == (XZoneMemoryAllocation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",599,
                        ASSERT_TYPE_ASSERT,"(alloc)","%s");
   }
-  if (param_4 == 0) {
+  if (unusedBlockSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",600,
                        ASSERT_TYPE_ASSERT,"(unusedBlockSize)","%s");
   }
-  if (param_5 == 0) {
+  if (decommitSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x259,
                        ASSERT_TYPE_ASSERT,"(decommitSize)","%s");
   }
-  if ((short)param_5 != 0) {
+  if ((short)decommitSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(IsAligned( decommitSize, MEM_PHYSICAL_PAGE_SIZE ))","%s"
                       );
   }
-  if (param_1->tempData == (XZoneTemporaryLoadData *)0x0) {
+  if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x25b,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
   }
-  if (10 < (uint)param_3) {
+  if (10 < (uint)streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,
@@ -1906,51 +1906,51 @@ DB_DecommitUnusedPatchMem
                        "streamIndex doesn\'t index ARRAY_COUNT( archiveBlocks->blocks )\n\t%i not in [0, %i)"
                       );
   }
-  pXVar4 = (param_1->tempData->archiveBlocks).blocks + param_3;
-  if (pXVar4->size < param_4) {
+  pXVar3 = (zoneMem->tempData->archiveBlocks).blocks + streamIndex;
+  if (pXVar3->size < unusedBlockSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(block.size >= unusedBlockSize)","%s");
   }
-  if (param_2->size < param_5) {
+  if (alloc->size < decommitSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"(alloc->size >= decommitSize)","%s");
   }
-  puVar3 = param_2->alloc + param_2->size;
-  DVar1 = DB_GetMemTypeFromXFileType(param_3);
-  pZVar2 = DB_GetZoneAllocator(DVar1);
-  IWMem_FreeRange(pZVar2->iwMemCommit,puVar3 + -param_5,param_5);
+  puVar2 = alloc->alloc + alloc->size;
+  dbMemType = DB_GetMemTypeFromXFileType(streamIndex);
+  pZVar1 = DB_GetZoneAllocator(dbMemType);
+  IWMem_FreeRange(pZVar1->iwMemCommit,puVar2 + -decommitSize,decommitSize);
   Mem_Paged_DecommitMemoryPartial
-            (&local_58,puVar3 + -param_5,puVar3,param_2->alloc,&param_2->pageRange);
+            (&local_58,puVar2 + -decommitSize,puVar2,alloc->alloc,&alloc->pageRange);
   StreamerMemLoan::~StreamerMemLoan(&local_58);
-  param_2->size = param_2->size - param_5;
-  pXVar4->size = pXVar4->size - param_4;
-  if (param_2->size < pXVar4->size) {
+  alloc->size = alloc->size - decommitSize;
+  pXVar3->size = pXVar3->size - unusedBlockSize;
+  if (alloc->size < pXVar3->size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x26f,
                        ASSERT_TYPE_ASSERT,"(block.size <= alloc->size)","%s");
   }
-  if (param_2->size == 0) {
-    if (pXVar4->size != 0) {
+  if (alloc->size == 0) {
+    if (pXVar3->size != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x274,
                          ASSERT_TYPE_ASSERT,"(block.size == 0)","%s");
     }
-    if ((param_2->pageRange).firstPageID != 0xffffffff) {
+    if ((alloc->pageRange).firstPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x275,
                          ASSERT_TYPE_ASSERT,"(alloc->pageRange.firstPageID == MEM_PAGEID_INVALID)",
                          "%s");
     }
-    if ((param_2->pageRange).lastPageID != 0xffffffff) {
+    if ((alloc->pageRange).lastPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_memory.cpp",0x276,
                          ASSERT_TYPE_ASSERT,"(alloc->pageRange.lastPageID == MEM_PAGEID_INVALID)",
                          "%s");
     }
-    param_2->alloc = (uchar *)0x0;
-    pXVar4->data = (uchar *)0x0;
+    alloc->alloc = (uchar *)0x0;
+    pXVar3->data = (uchar *)0x0;
   }
   return;
 }
@@ -1958,7 +1958,7 @@ DB_DecommitUnusedPatchMem
 
 // 1411894E0  DB_IsInDBMemory  (database/db_memory.cpp:653)
 
-bool __cdecl DB_IsInDBMemory(void *param_1)
+bool __cdecl DB_IsInDBMemory(void *ptr)
 
 {
   char *pcVar1;
@@ -1967,8 +1967,8 @@ bool __cdecl DB_IsInDBMemory(void *param_1)
   
   uVar3 = 0;
   pZVar2 = s_zoneMemoryAllocators;
-  while ((pcVar1 = (pZVar2->heap).memPtr, param_1 < pcVar1 ||
-         (pcVar1 + (ulonglong)(pZVar2->heap).totalReservedPages * 0x10000 <= param_1))) {
+  while ((pcVar1 = (pZVar2->heap).memPtr, ptr < pcVar1 ||
+         (pcVar1 + (ulonglong)(pZVar2->heap).totalReservedPages * 0x10000 <= ptr))) {
     uVar3 = uVar3 + 1;
     pZVar2 = pZVar2 + 1;
     if (3 < uVar3) {
@@ -1981,7 +1981,7 @@ bool __cdecl DB_IsInDBMemory(void *param_1)
 
 // 141189530  DB_IsRegionInDBMemory  (database/db_memory.cpp:674)
 
-bool __cdecl DB_IsRegionInDBMemory(void *param_1,ulong64 param_2)
+bool __cdecl DB_IsRegionInDBMemory(void *ptr,ulong64 size)
 
 {
   char *pcVar1;
@@ -1990,9 +1990,9 @@ bool __cdecl DB_IsRegionInDBMemory(void *param_1,ulong64 param_2)
   
   uVar3 = 0;
   pZVar2 = s_zoneMemoryAllocators;
-  while (((pcVar1 = (pZVar2->heap).memPtr, param_1 < pcVar1 &&
-          ((char *)((longlong)param_1 + (param_2 - 1)) < pcVar1)) ||
-         (pcVar1 + (ulonglong)(pZVar2->heap).totalReservedPages * 0x10000 <= param_1))) {
+  while (((pcVar1 = (pZVar2->heap).memPtr, ptr < pcVar1 &&
+          ((char *)((longlong)ptr + (size - 1)) < pcVar1)) ||
+         (pcVar1 + (ulonglong)(pZVar2->heap).totalReservedPages * 0x10000 <= ptr))) {
     uVar3 = uVar3 + 1;
     pZVar2 = pZVar2 + 1;
     if (3 < uVar3) {

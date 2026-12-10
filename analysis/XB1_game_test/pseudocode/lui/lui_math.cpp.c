@@ -2,64 +2,62 @@
 
 // 1426207D0  LUI_Vector3_DotProduct  (lui/lui_math.cpp:10)
 
-float __cdecl LUI_Vector3_DotProduct(vec3_t *param_1,vec3_t *param_2)
+float __cdecl LUI_Vector3_DotProduct(vec3_t *vec1,vec3_t *vec2)
 
 {
-  return param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-         param_1->v[2] * param_2->v[2];
+  return vec1->v[1] * vec2->v[1] + vec1->v[0] * vec2->v[0] + vec1->v[2] * vec2->v[2];
 }
 
 
 // 142620800  LUI_Vector3_DotProduct  (lui/lui_math.cpp:15)
 
-float __cdecl LUI_Vector3_DotProduct(vec3_t *param_1,vec4_t *param_2)
+float __cdecl LUI_Vector3_DotProduct(vec3_t *vec1,vec4_t *vec2)
 
 {
-  return param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-         param_1->v[2] * param_2->v[2];
+  return vec1->v[1] * vec2->v[1] + vec1->v[0] * vec2->v[0] + vec1->v[2] * vec2->v[2];
 }
 
 
 // 142620830  LUI_Vector_NormalizeInPlace  (lui/lui_math.cpp:20)
 
-void __cdecl LUI_Vector_NormalizeInPlace(float *param_1,float *param_2,float *param_3)
+void __cdecl LUI_Vector_NormalizeInPlace(float *x,float *y,float *z)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = *param_1;
-  fVar2 = 1.0 / SQRT(fVar1 * fVar1 + *param_2 * *param_2 + *param_3 * *param_3);
-  *param_1 = fVar2 * fVar1;
-  *param_2 = fVar2 * *param_2;
-  *param_3 = fVar2 * *param_3;
+  fVar1 = *x;
+  fVar2 = 1.0 / SQRT(fVar1 * fVar1 + *y * *y + *z * *z);
+  *x = fVar2 * fVar1;
+  *y = fVar2 * *y;
+  *z = fVar2 * *z;
   return;
 }
 
 
 // 14261F6C0  LUI_Matrix_Copy  (lui/lui_math.cpp:29)
 
-void __cdecl LUI_Matrix_Copy(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl LUI_Matrix_Copy(tmat44_t<vec4_t> *source,tmat44_t<vec4_t> *dest)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8);
-  uVar2 = *(undefined8 *)(param_1->m + 1);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 8);
-  *(undefined8 *)param_2 = *(undefined8 *)param_1;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 8) = uVar1;
-  *(undefined8 *)(param_2->m + 1) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 8) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->_s_1).row2 + 8);
-  uVar2 = *(undefined8 *)(param_1->m + 3);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->_s_1).row3 + 8);
-  *(undefined8 *)(param_2->m + 2) = *(undefined8 *)(param_1->m + 2);
-  *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 8) = uVar1;
-  *(undefined8 *)(param_2->m + 3) = uVar2;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row3 + 8) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(source->_s_1).row0 + 8);
+  uVar2 = *(undefined8 *)(source->m + 1);
+  uVar3 = *(undefined8 *)((longlong)&(source->_s_1).row1 + 8);
+  *(undefined8 *)dest = *(undefined8 *)source;
+  *(undefined8 *)((longlong)&(dest->_s_1).row0 + 8) = uVar1;
+  *(undefined8 *)(dest->m + 1) = uVar2;
+  *(undefined8 *)((longlong)&(dest->_s_1).row1 + 8) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)&(source->_s_1).row2 + 8);
+  uVar2 = *(undefined8 *)(source->m + 3);
+  uVar3 = *(undefined8 *)((longlong)&(source->_s_1).row3 + 8);
+  *(undefined8 *)(dest->m + 2) = *(undefined8 *)(source->m + 2);
+  *(undefined8 *)((longlong)&(dest->_s_1).row2 + 8) = uVar1;
+  *(undefined8 *)(dest->m + 3) = uVar2;
+  *(undefined8 *)((longlong)&(dest->_s_1).row3 + 8) = uVar3;
   return;
 }
 
@@ -80,45 +78,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142620060  LUI_Matrix_LoadIdentity  (lui/lui_math.cpp:35)
 
-void __cdecl LUI_Matrix_LoadIdentity(tmat44_t<vec4_t> *param_1)
+void __cdecl LUI_Matrix_LoadIdentity(tmat44_t<vec4_t> *matrix)
 
 {
-  *(undefined8 *)param_1 = 0x3f800000;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8) = 0;
-  param_1->m[1].v[0] = 0.0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 4) = 0x3f800000;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 0xc) = 0;
-  (param_1->_s_1).row2.v[1] = 0.0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row2 + 8) = 0x3f800000;
-  *(undefined8 *)(param_1->m + 3) = 0;
-  (param_1->_s_1).row3.v[2] = 0.0;
-  (param_1->_s_1).row3.v[3] = 1.0;
+  *(undefined8 *)matrix = 0x3f800000;
+  *(undefined8 *)((longlong)&(matrix->_s_1).row0 + 8) = 0;
+  matrix->m[1].v[0] = 0.0;
+  *(undefined8 *)((longlong)&(matrix->_s_1).row1 + 4) = 0x3f800000;
+  *(undefined8 *)((longlong)&(matrix->_s_1).row1 + 0xc) = 0;
+  (matrix->_s_1).row2.v[1] = 0.0;
+  *(undefined8 *)((longlong)&(matrix->_s_1).row2 + 8) = 0x3f800000;
+  *(undefined8 *)(matrix->m + 3) = 0;
+  (matrix->_s_1).row3.v[2] = 0.0;
+  (matrix->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 1426205F0  LUI_Matrix_MultiplyVector  (lui/lui_math.cpp:43)
 
-void __cdecl LUI_Matrix_MultiplyVector(tmat44_t<vec4_t> *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl LUI_Matrix_MultiplyVector(tmat44_t<vec4_t> *matrix,vec4_t *vec,vec4_t *result)
 
 {
-  if (param_3 == param_2) {
+  if (result == vec) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_math.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(&result != &vec)","%s");
   }
-  param_3->v[0] =
-       (param_1->_s_1).row0.v[1] * param_2->v[1] + *(float *)param_1 * param_2->v[0] +
-       (param_1->_s_1).row0.v[2] * param_2->v[2] + (param_1->_s_1).row0.v[3] * param_2->v[3];
-  param_3->v[1] =
-       (param_1->_s_1).row1.v[1] * param_2->v[1] + param_1->m[1].v[0] * param_2->v[0] +
-       (param_1->_s_1).row1.v[2] * param_2->v[2] + (param_1->_s_1).row1.v[3] * param_2->v[3];
-  param_3->v[2] =
-       (param_1->_s_1).row2.v[1] * param_2->v[1] + param_1->m[2].v[0] * param_2->v[0] +
-       (param_1->_s_1).row2.v[2] * param_2->v[2] + (param_1->_s_1).row2.v[3] * param_2->v[3];
-  param_3->v[3] =
-       (param_1->_s_1).row3.v[1] * param_2->v[1] + param_1->m[3].v[0] * param_2->v[0] +
-       (param_1->_s_1).row3.v[2] * param_2->v[2] + (param_1->_s_1).row3.v[3] * param_2->v[3];
+  result->v[0] = (matrix->_s_1).row0.v[1] * vec->v[1] + *(float *)matrix * vec->v[0] +
+                 (matrix->_s_1).row0.v[2] * vec->v[2] + (matrix->_s_1).row0.v[3] * vec->v[3];
+  result->v[1] = (matrix->_s_1).row1.v[1] * vec->v[1] + matrix->m[1].v[0] * vec->v[0] +
+                 (matrix->_s_1).row1.v[2] * vec->v[2] + (matrix->_s_1).row1.v[3] * vec->v[3];
+  result->v[2] = (matrix->_s_1).row2.v[1] * vec->v[1] + matrix->m[2].v[0] * vec->v[0] +
+                 (matrix->_s_1).row2.v[2] * vec->v[2] + (matrix->_s_1).row2.v[3] * vec->v[3];
+  result->v[3] = (matrix->_s_1).row3.v[1] * vec->v[1] + matrix->m[3].v[0] * vec->v[0] +
+                 (matrix->_s_1).row3.v[2] * vec->v[2] + (matrix->_s_1).row3.v[3] * vec->v[3];
   return;
 }
 
@@ -126,95 +120,95 @@ void __cdecl LUI_Matrix_MultiplyVector(tmat44_t<vec4_t> *param_1,vec4_t *param_2
 // 1426200B0  LUI_Matrix_Multiply  (lui/lui_math.cpp:54)
 
 void __cdecl
-LUI_Matrix_Multiply(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2,tmat44_t<vec4_t> *param_3)
+LUI_Matrix_Multiply(tmat44_t<vec4_t> *matrix1,tmat44_t<vec4_t> *matrix2,tmat44_t<vec4_t> *result)
 
 {
-  if (param_3 == param_1) {
+  if (result == matrix1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_math.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(&result != &matrix1)","%s");
   }
-  if (param_3 == param_2) {
+  if (result == matrix2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_math.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(&result != &matrix2)","%s");
   }
-  *(float *)param_3 =
-       *(float *)param_1 * *(float *)param_2 + param_2->m[1].v[0] * (param_1->_s_1).row0.v[1] +
-       (param_1->_s_1).row0.v[2] * param_2->m[2].v[0] +
-       (param_1->_s_1).row0.v[3] * param_2->m[3].v[0];
-  (param_3->_s_1).row0.v[1] =
-       (param_2->_s_1).row1.v[1] * (param_1->_s_1).row0.v[1] +
-       (param_2->_s_1).row0.v[1] * *(float *)param_1 +
-       (param_2->_s_1).row2.v[1] * (param_1->_s_1).row0.v[2] +
-       (param_1->_s_1).row0.v[3] * (param_2->_s_1).row3.v[1];
-  (param_3->_s_1).row0.v[2] =
-       (param_2->_s_1).row1.v[2] * (param_1->_s_1).row0.v[1] +
-       (param_2->_s_1).row0.v[2] * *(float *)param_1 +
-       (param_1->_s_1).row0.v[2] * (param_2->_s_1).row2.v[2] +
-       (param_1->_s_1).row0.v[3] * (param_2->_s_1).row3.v[2];
-  (param_3->_s_1).row0.v[3] =
-       *(float *)param_1 * (param_2->_s_1).row0.v[3] +
-       (param_2->_s_1).row1.v[3] * (param_1->_s_1).row0.v[1] +
-       (param_1->_s_1).row0.v[2] * (param_2->_s_1).row2.v[3] +
-       (param_2->_s_1).row3.v[3] * (param_1->_s_1).row0.v[3];
-  param_3->m[1].v[0] =
-       (param_1->_s_1).row1.v[1] * param_2->m[1].v[0] + param_1->m[1].v[0] * *(float *)param_2 +
-       (param_1->_s_1).row1.v[2] * param_2->m[2].v[0] +
-       (param_1->_s_1).row1.v[3] * param_2->m[3].v[0];
-  (param_3->_s_1).row1.v[1] =
-       (param_2->_s_1).row1.v[1] * (param_1->_s_1).row1.v[1] +
-       (param_2->_s_1).row0.v[1] * param_1->m[1].v[0] +
-       (param_2->_s_1).row2.v[1] * (param_1->_s_1).row1.v[2] +
-       (param_1->_s_1).row1.v[3] * (param_2->_s_1).row3.v[1];
-  (param_3->_s_1).row1.v[2] =
-       (param_2->_s_1).row1.v[2] * (param_1->_s_1).row1.v[1] +
-       (param_2->_s_1).row0.v[2] * param_1->m[1].v[0] +
-       (param_1->_s_1).row1.v[2] * (param_2->_s_1).row2.v[2] +
-       (param_1->_s_1).row1.v[3] * (param_2->_s_1).row3.v[2];
-  (param_3->_s_1).row1.v[3] =
-       (param_1->_s_1).row1.v[1] * (param_2->_s_1).row1.v[3] +
-       param_1->m[1].v[0] * (param_2->_s_1).row0.v[3] +
-       (param_1->_s_1).row1.v[2] * (param_2->_s_1).row2.v[3] +
-       (param_1->_s_1).row1.v[3] * (param_2->_s_1).row3.v[3];
-  param_3->m[2].v[0] =
-       (param_1->_s_1).row2.v[1] * param_2->m[1].v[0] + param_1->m[2].v[0] * *(float *)param_2 +
-       (param_1->_s_1).row2.v[2] * param_2->m[2].v[0] +
-       (param_1->_s_1).row2.v[3] * param_2->m[3].v[0];
-  (param_3->_s_1).row2.v[1] =
-       (param_2->_s_1).row1.v[1] * (param_1->_s_1).row2.v[1] +
-       (param_2->_s_1).row0.v[1] * param_1->m[2].v[0] +
-       (param_2->_s_1).row2.v[1] * (param_1->_s_1).row2.v[2] +
-       (param_1->_s_1).row2.v[3] * (param_2->_s_1).row3.v[1];
-  (param_3->_s_1).row2.v[2] =
-       (param_2->_s_1).row1.v[2] * (param_1->_s_1).row2.v[1] +
-       (param_2->_s_1).row0.v[2] * param_1->m[2].v[0] +
-       (param_1->_s_1).row2.v[2] * (param_2->_s_1).row2.v[2] +
-       (param_1->_s_1).row2.v[3] * (param_2->_s_1).row3.v[2];
-  (param_3->_s_1).row2.v[3] =
-       (param_1->_s_1).row2.v[1] * (param_2->_s_1).row1.v[3] +
-       param_1->m[2].v[0] * (param_2->_s_1).row0.v[3] +
-       (param_1->_s_1).row2.v[2] * (param_2->_s_1).row2.v[3] +
-       (param_1->_s_1).row2.v[3] * (param_2->_s_1).row3.v[3];
-  param_3->m[3].v[0] =
-       (param_1->_s_1).row3.v[1] * param_2->m[1].v[0] + param_1->m[3].v[0] * *(float *)param_2 +
-       (param_1->_s_1).row3.v[2] * param_2->m[2].v[0] +
-       (param_1->_s_1).row3.v[3] * param_2->m[3].v[0];
-  (param_3->_s_1).row3.v[1] =
-       (param_2->_s_1).row1.v[1] * (param_1->_s_1).row3.v[1] +
-       (param_2->_s_1).row0.v[1] * param_1->m[3].v[0] +
-       (param_2->_s_1).row2.v[1] * (param_1->_s_1).row3.v[2] +
-       (param_1->_s_1).row3.v[3] * (param_2->_s_1).row3.v[1];
-  (param_3->_s_1).row3.v[2] =
-       (param_2->_s_1).row1.v[2] * (param_1->_s_1).row3.v[1] +
-       (param_2->_s_1).row0.v[2] * param_1->m[3].v[0] +
-       (param_1->_s_1).row3.v[2] * (param_2->_s_1).row2.v[2] +
-       (param_1->_s_1).row3.v[3] * (param_2->_s_1).row3.v[2];
-  (param_3->_s_1).row3.v[3] =
-       (param_1->_s_1).row3.v[1] * (param_2->_s_1).row1.v[3] +
-       param_1->m[3].v[0] * (param_2->_s_1).row0.v[3] +
-       (param_1->_s_1).row3.v[2] * (param_2->_s_1).row2.v[3] +
-       (param_1->_s_1).row3.v[3] * (param_2->_s_1).row3.v[3];
+  *(float *)result =
+       *(float *)matrix1 * *(float *)matrix2 + matrix2->m[1].v[0] * (matrix1->_s_1).row0.v[1] +
+       (matrix1->_s_1).row0.v[2] * matrix2->m[2].v[0] +
+       (matrix1->_s_1).row0.v[3] * matrix2->m[3].v[0];
+  (result->_s_1).row0.v[1] =
+       (matrix2->_s_1).row1.v[1] * (matrix1->_s_1).row0.v[1] +
+       (matrix2->_s_1).row0.v[1] * *(float *)matrix1 +
+       (matrix2->_s_1).row2.v[1] * (matrix1->_s_1).row0.v[2] +
+       (matrix1->_s_1).row0.v[3] * (matrix2->_s_1).row3.v[1];
+  (result->_s_1).row0.v[2] =
+       (matrix2->_s_1).row1.v[2] * (matrix1->_s_1).row0.v[1] +
+       (matrix2->_s_1).row0.v[2] * *(float *)matrix1 +
+       (matrix1->_s_1).row0.v[2] * (matrix2->_s_1).row2.v[2] +
+       (matrix1->_s_1).row0.v[3] * (matrix2->_s_1).row3.v[2];
+  (result->_s_1).row0.v[3] =
+       *(float *)matrix1 * (matrix2->_s_1).row0.v[3] +
+       (matrix2->_s_1).row1.v[3] * (matrix1->_s_1).row0.v[1] +
+       (matrix1->_s_1).row0.v[2] * (matrix2->_s_1).row2.v[3] +
+       (matrix2->_s_1).row3.v[3] * (matrix1->_s_1).row0.v[3];
+  result->m[1].v[0] =
+       (matrix1->_s_1).row1.v[1] * matrix2->m[1].v[0] + matrix1->m[1].v[0] * *(float *)matrix2 +
+       (matrix1->_s_1).row1.v[2] * matrix2->m[2].v[0] +
+       (matrix1->_s_1).row1.v[3] * matrix2->m[3].v[0];
+  (result->_s_1).row1.v[1] =
+       (matrix2->_s_1).row1.v[1] * (matrix1->_s_1).row1.v[1] +
+       (matrix2->_s_1).row0.v[1] * matrix1->m[1].v[0] +
+       (matrix2->_s_1).row2.v[1] * (matrix1->_s_1).row1.v[2] +
+       (matrix1->_s_1).row1.v[3] * (matrix2->_s_1).row3.v[1];
+  (result->_s_1).row1.v[2] =
+       (matrix2->_s_1).row1.v[2] * (matrix1->_s_1).row1.v[1] +
+       (matrix2->_s_1).row0.v[2] * matrix1->m[1].v[0] +
+       (matrix1->_s_1).row1.v[2] * (matrix2->_s_1).row2.v[2] +
+       (matrix1->_s_1).row1.v[3] * (matrix2->_s_1).row3.v[2];
+  (result->_s_1).row1.v[3] =
+       (matrix1->_s_1).row1.v[1] * (matrix2->_s_1).row1.v[3] +
+       matrix1->m[1].v[0] * (matrix2->_s_1).row0.v[3] +
+       (matrix1->_s_1).row1.v[2] * (matrix2->_s_1).row2.v[3] +
+       (matrix1->_s_1).row1.v[3] * (matrix2->_s_1).row3.v[3];
+  result->m[2].v[0] =
+       (matrix1->_s_1).row2.v[1] * matrix2->m[1].v[0] + matrix1->m[2].v[0] * *(float *)matrix2 +
+       (matrix1->_s_1).row2.v[2] * matrix2->m[2].v[0] +
+       (matrix1->_s_1).row2.v[3] * matrix2->m[3].v[0];
+  (result->_s_1).row2.v[1] =
+       (matrix2->_s_1).row1.v[1] * (matrix1->_s_1).row2.v[1] +
+       (matrix2->_s_1).row0.v[1] * matrix1->m[2].v[0] +
+       (matrix2->_s_1).row2.v[1] * (matrix1->_s_1).row2.v[2] +
+       (matrix1->_s_1).row2.v[3] * (matrix2->_s_1).row3.v[1];
+  (result->_s_1).row2.v[2] =
+       (matrix2->_s_1).row1.v[2] * (matrix1->_s_1).row2.v[1] +
+       (matrix2->_s_1).row0.v[2] * matrix1->m[2].v[0] +
+       (matrix1->_s_1).row2.v[2] * (matrix2->_s_1).row2.v[2] +
+       (matrix1->_s_1).row2.v[3] * (matrix2->_s_1).row3.v[2];
+  (result->_s_1).row2.v[3] =
+       (matrix1->_s_1).row2.v[1] * (matrix2->_s_1).row1.v[3] +
+       matrix1->m[2].v[0] * (matrix2->_s_1).row0.v[3] +
+       (matrix1->_s_1).row2.v[2] * (matrix2->_s_1).row2.v[3] +
+       (matrix1->_s_1).row2.v[3] * (matrix2->_s_1).row3.v[3];
+  result->m[3].v[0] =
+       (matrix1->_s_1).row3.v[1] * matrix2->m[1].v[0] + matrix1->m[3].v[0] * *(float *)matrix2 +
+       (matrix1->_s_1).row3.v[2] * matrix2->m[2].v[0] +
+       (matrix1->_s_1).row3.v[3] * matrix2->m[3].v[0];
+  (result->_s_1).row3.v[1] =
+       (matrix2->_s_1).row1.v[1] * (matrix1->_s_1).row3.v[1] +
+       (matrix2->_s_1).row0.v[1] * matrix1->m[3].v[0] +
+       (matrix2->_s_1).row2.v[1] * (matrix1->_s_1).row3.v[2] +
+       (matrix1->_s_1).row3.v[3] * (matrix2->_s_1).row3.v[1];
+  (result->_s_1).row3.v[2] =
+       (matrix2->_s_1).row1.v[2] * (matrix1->_s_1).row3.v[1] +
+       (matrix2->_s_1).row0.v[2] * matrix1->m[3].v[0] +
+       (matrix1->_s_1).row3.v[2] * (matrix2->_s_1).row2.v[2] +
+       (matrix1->_s_1).row3.v[3] * (matrix2->_s_1).row3.v[2];
+  (result->_s_1).row3.v[3] =
+       (matrix1->_s_1).row3.v[1] * (matrix2->_s_1).row1.v[3] +
+       matrix1->m[3].v[0] * (matrix2->_s_1).row0.v[3] +
+       (matrix1->_s_1).row3.v[2] * (matrix2->_s_1).row2.v[3] +
+       (matrix1->_s_1).row3.v[3] * (matrix2->_s_1).row3.v[3];
   return;
 }
 
@@ -224,7 +218,7 @@ LUI_Matrix_Multiply(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2,tmat44_t
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2)
+bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *source,tmat44_t<vec4_t> *result)
 
 {
   float fVar1;
@@ -264,7 +258,7 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
   lVar14 = 0;
   do {
     uVar13 = 0;
-    ptVar15 = param_1;
+    ptVar15 = source;
     do {
       if (3 < uVar13) {
                     /* WARNING: Subroutine does not return */
@@ -286,7 +280,7 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
       lVar14 = lVar14 + 1;
     } while ((int)uVar13 < 4);
     uVar16 = uVar16 + 1;
-    param_1 = (tmat44_t<vec4_t> *)((param_1->_s_1).row0.v + 1);
+    source = (tmat44_t<vec4_t> *)((source->_s_1).row0.v + 1);
   } while ((int)uVar16 < 4);
   fVar1 = local_dc * local_f0;
   fVar2 = local_e8 * local_f0;
@@ -297,26 +291,26 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
   fVar7 = local_f8 * local_dc;
   fVar8 = local_f8 * local_e4;
   fVar9 = local_e8 * local_ec;
-  *(float *)param_2 =
+  *(float *)result =
        (fVar4 * local_100 + fVar1 * local_104 + local_f4 * local_e0 * local_fc) -
        (local_f4 * local_dc * local_100 + fVar3 * local_104 + local_e4 * local_f0 * local_fc);
-  (param_2->_s_1).row0.v[1] =
+  (result->_s_1).row0.v[1] =
        (fVar7 * local_100 + fVar3 * local_108 + fVar2 * local_fc) -
        (fVar1 * local_108 + fVar9 * local_100 + fVar5 * local_fc);
-  (param_2->_s_1).row0.v[2] =
+  (result->_s_1).row0.v[2] =
        (local_f4 * local_dc * local_108 + fVar9 * local_104 + local_fc * fVar8) -
        (fVar7 * local_104 + local_108 * fVar4 + local_fc * fVar6);
-  (param_2->_s_1).row0.v[3] =
+  (result->_s_1).row0.v[3] =
        (fVar5 * local_104 + local_108 * local_e4 * local_f0 + fVar6 * local_100) -
        (fVar2 * local_104 + local_108 * local_f4 * local_e0 + fVar8 * local_100);
-  param_2->m[1].v[0] =
+  result->m[1].v[0] =
        (local_f4 * local_dc * local_118[2] + fVar3 * local_118[1] +
        local_e4 * local_f0 * local_118[3]) -
        (fVar4 * local_118[2] + fVar1 * local_118[1] + local_f4 * local_e0 * local_118[3]);
-  (param_2->_s_1).row1.v[1] =
+  (result->_s_1).row1.v[1] =
        (fVar9 * local_118[2] + fVar1 * local_118[0] + fVar5 * local_118[3]) -
        (fVar7 * local_118[2] + fVar3 * local_118[0] + fVar2 * local_118[3]);
-  (param_2->_s_1).row1.v[2] =
+  (result->_s_1).row1.v[2] =
        (local_118[1] * fVar7 + local_118[0] * fVar4 + fVar6 * local_118[3]) -
        (local_118[1] * fVar9 + local_118[0] * local_f4 * local_dc + fVar8 * local_118[3]);
   fVar1 = local_118[3] * local_104;
@@ -325,7 +319,7 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
   fVar7 = local_118[1] * local_100;
   fVar9 = local_118[2] * local_fc;
   fVar10 = local_118[1] * local_fc;
-  (param_2->_s_1).row1.v[3] =
+  (result->_s_1).row1.v[3] =
        (local_118[1] * fVar2 + local_118[0] * local_f4 * local_e0 + local_118[2] * fVar8) -
        (local_118[1] * fVar5 + local_118[0] * local_e4 * local_f0 + local_118[2] * fVar6);
   fVar2 = local_118[0] * local_fc;
@@ -333,32 +327,32 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
   fVar6 = local_118[0] * local_104;
   fVar8 = local_118[3] * local_108;
   fVar11 = local_108 * local_118[1];
-  param_2->m[2].v[0] =
+  result->m[2].v[0] =
        (fVar1 * local_e0 + fVar9 * local_e4 + fVar7 * local_dc) -
        (fVar4 * local_e4 + fVar10 * local_e0 + local_118[2] * local_104 * local_dc);
-  (param_2->_s_1).row2.v[1] =
+  (result->_s_1).row2.v[1] =
        (fVar4 * local_e8 + fVar2 * local_e0 + fVar3 * local_dc) -
        (fVar8 * local_e0 + fVar9 * local_e8 + fVar5 * local_dc);
-  (param_2->_s_1).row2.v[2] =
+  (result->_s_1).row2.v[2] =
        (fVar8 * local_e4 + fVar10 * local_e8 + fVar6 * local_dc) -
        (fVar1 * local_e8 + fVar2 * local_e4 + fVar11 * local_dc);
-  (param_2->_s_1).row2.v[3] =
+  (result->_s_1).row2.v[3] =
        (local_118[2] * local_104 * local_e8 + fVar5 * local_e4 + fVar11 * local_e0) -
        (fVar7 * local_e8 + fVar3 * local_e4 + fVar6 * local_e0);
-  param_2->m[3].v[0] =
+  result->m[3].v[0] =
        (local_118[2] * local_104 * local_ec + fVar10 * local_f0 + fVar4 * local_f4) -
        (fVar7 * local_ec + fVar9 * local_f4 + fVar1 * local_f0);
-  (param_2->_s_1).row3.v[1] =
+  (result->_s_1).row3.v[1] =
        (fVar5 * local_ec + fVar9 * local_f8 + fVar8 * local_f0) -
        (fVar3 * local_ec + fVar2 * local_f0 + fVar4 * local_f8);
-  (param_2->_s_1).row3.v[2] =
+  (result->_s_1).row3.v[2] =
        (fVar11 * local_ec + fVar2 * local_f4 + local_f8 * fVar1) -
        (fVar6 * local_ec + local_f8 * fVar10 + fVar8 * local_f4);
-  (param_2->_s_1).row3.v[3] =
+  (result->_s_1).row3.v[3] =
        (local_f8 * fVar7 + fVar6 * local_f0 + fVar3 * local_f4) -
        (fVar5 * local_f4 + fVar11 * local_f0 + local_f8 * local_118[2] * local_104);
-  fVar1 = local_118[0] * *(float *)param_2 + local_118[1] * (param_2->_s_1).row0.v[1] +
-          local_118[2] * (param_2->_s_1).row0.v[2] + local_118[3] * (param_2->_s_1).row0.v[3];
+  fVar1 = local_118[0] * *(float *)result + local_118[1] * (result->_s_1).row0.v[1] +
+          local_118[2] * (result->_s_1).row0.v[2] + local_118[3] * (result->_s_1).row0.v[3];
   if (fVar1 == 0.0) {
     bVar12 = false;
   }
@@ -381,8 +375,8 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(float *)param_2 = (1.0 / fVar1) * *(float *)param_2;
-        param_2 = (tmat44_t<vec4_t> *)((param_2->_s_1).row0.v + 1);
+        *(float *)result = (1.0 / fVar1) * *(float *)result;
+        result = (tmat44_t<vec4_t> *)((result->_s_1).row0.v + 1);
         uVar13 = uVar13 + 1;
       } while ((int)uVar13 < 4);
       uVar16 = uVar16 + 1;
@@ -395,116 +389,113 @@ bool __cdecl LUI_Matrix_Invert(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param
 
 // 14261F4B0  LUI_Matrix_BuildTranslationMatrix  (lui/lui_math.cpp:171)
 
-void __cdecl
-LUI_Matrix_BuildTranslationMatrix
-          (float param_1,float param_2,float param_3,tmat44_t<vec4_t> *param_4)
+void __cdecl LUI_Matrix_BuildTranslationMatrix(float x,float y,float z,tmat44_t<vec4_t> *result)
 
 {
-  *(undefined8 *)param_4 = 0x3f800000;
-  (param_4->_s_1).row0.v[2] = 0.0;
-  (param_4->_s_1).row0.v[3] = param_1;
-  param_4->m[1].v[0] = 0.0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row1 + 4) = 0x3f800000;
-  (param_4->_s_1).row1.v[3] = param_2;
-  *(undefined8 *)(param_4->m + 2) = 0;
-  (param_4->_s_1).row2.v[2] = 1.0;
-  (param_4->_s_1).row2.v[3] = param_3;
-  *(undefined8 *)(param_4->m + 3) = 0;
-  (param_4->_s_1).row3.v[2] = 0.0;
-  (param_4->_s_1).row3.v[3] = 1.0;
+  *(undefined8 *)result = 0x3f800000;
+  (result->_s_1).row0.v[2] = 0.0;
+  (result->_s_1).row0.v[3] = x;
+  result->m[1].v[0] = 0.0;
+  *(undefined8 *)((longlong)&(result->_s_1).row1 + 4) = 0x3f800000;
+  (result->_s_1).row1.v[3] = y;
+  *(undefined8 *)(result->m + 2) = 0;
+  (result->_s_1).row2.v[2] = 1.0;
+  (result->_s_1).row2.v[3] = z;
+  *(undefined8 *)(result->m + 3) = 0;
+  (result->_s_1).row3.v[2] = 0.0;
+  (result->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 14261F510  LUI_Matrix_BuildXRotationMatrix  (lui/lui_math.cpp:180)
 
-void __cdecl LUI_Matrix_BuildXRotationMatrix(float param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl LUI_Matrix_BuildXRotationMatrix(float degrees,tmat44_t<vec4_t> *result)
 
 {
   float local_res8 [2];
   float local_res10 [6];
   
-  FastSinCos(param_1 * 0.017453292,local_res10,local_res8);
-  *(undefined8 *)param_2 = 0x3f800000;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 8) = 0;
-  param_2->m[1].v[0] = 0.0;
-  (param_2->_s_1).row1.v[1] = local_res8[0];
-  (param_2->_s_1).row1.v[2] = -local_res10[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 0xc) = 0;
-  (param_2->_s_1).row2.v[1] = local_res10[0];
-  (param_2->_s_1).row2.v[2] = local_res8[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row3 + 4) = 0;
-  (param_2->_s_1).row3.v[3] = 1.0;
+  FastSinCos(degrees * 0.017453292,local_res10,local_res8);
+  *(undefined8 *)result = 0x3f800000;
+  *(undefined8 *)((longlong)&(result->_s_1).row0 + 8) = 0;
+  result->m[1].v[0] = 0.0;
+  (result->_s_1).row1.v[1] = local_res8[0];
+  (result->_s_1).row1.v[2] = -local_res10[0];
+  *(undefined8 *)((longlong)&(result->_s_1).row1 + 0xc) = 0;
+  (result->_s_1).row2.v[1] = local_res10[0];
+  (result->_s_1).row2.v[2] = local_res8[0];
+  *(undefined8 *)((longlong)&(result->_s_1).row2 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(result->_s_1).row3 + 4) = 0;
+  (result->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 14261F5A0  LUI_Matrix_BuildYRotationMatrix  (lui/lui_math.cpp:191)
 
-void __cdecl LUI_Matrix_BuildYRotationMatrix(float param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl LUI_Matrix_BuildYRotationMatrix(float degrees,tmat44_t<vec4_t> *result)
 
 {
   float local_res8 [2];
   float local_res10 [6];
   
-  FastSinCos(param_1 * 0.017453292,local_res10,local_res8);
-  *(float *)param_2 = local_res8[0];
-  (param_2->_s_1).row0.v[1] = 0.0;
-  (param_2->_s_1).row0.v[2] = -local_res10[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 4) = 0x3f800000;
-  (param_2->_s_1).row1.v[3] = 0.0;
-  param_2->m[2].v[0] = local_res10[0];
-  (param_2->_s_1).row2.v[1] = 0.0;
-  (param_2->_s_1).row2.v[2] = local_res8[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row3 + 4) = 0;
-  (param_2->_s_1).row3.v[3] = 1.0;
+  FastSinCos(degrees * 0.017453292,local_res10,local_res8);
+  *(float *)result = local_res8[0];
+  (result->_s_1).row0.v[1] = 0.0;
+  (result->_s_1).row0.v[2] = -local_res10[0];
+  *(undefined8 *)((longlong)&(result->_s_1).row0 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(result->_s_1).row1 + 4) = 0x3f800000;
+  (result->_s_1).row1.v[3] = 0.0;
+  result->m[2].v[0] = local_res10[0];
+  (result->_s_1).row2.v[1] = 0.0;
+  (result->_s_1).row2.v[2] = local_res8[0];
+  *(undefined8 *)((longlong)&(result->_s_1).row2 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(result->_s_1).row3 + 4) = 0;
+  (result->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 14261F630  LUI_Matrix_BuildZRotationMatrix  (lui/lui_math.cpp:202)
 
-void __cdecl LUI_Matrix_BuildZRotationMatrix(float param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl LUI_Matrix_BuildZRotationMatrix(float degrees,tmat44_t<vec4_t> *result)
 
 {
   float local_res8 [2];
   float local_res10 [6];
   
-  FastSinCos(param_1 * 0.017453292,local_res10,local_res8);
-  *(float *)param_2 = local_res8[0];
-  (param_2->_s_1).row0.v[1] = -local_res10[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 8) = 0;
-  param_2->m[1].v[0] = local_res10[0];
-  (param_2->_s_1).row1.v[1] = local_res8[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_2->m + 2) = 0;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 8) = 0x3f800000;
-  *(undefined8 *)(param_2->m + 3) = 0;
-  (param_2->_s_1).row3.v[2] = 0.0;
-  (param_2->_s_1).row3.v[3] = 1.0;
+  FastSinCos(degrees * 0.017453292,local_res10,local_res8);
+  *(float *)result = local_res8[0];
+  (result->_s_1).row0.v[1] = -local_res10[0];
+  *(undefined8 *)((longlong)&(result->_s_1).row0 + 8) = 0;
+  result->m[1].v[0] = local_res10[0];
+  (result->_s_1).row1.v[1] = local_res8[0];
+  *(undefined8 *)((longlong)&(result->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(result->m + 2) = 0;
+  *(undefined8 *)((longlong)&(result->_s_1).row2 + 8) = 0x3f800000;
+  *(undefined8 *)(result->m + 3) = 0;
+  (result->_s_1).row3.v[2] = 0.0;
+  (result->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 14261F460  LUI_Matrix_BuildScaleMatrix  (lui/lui_math.cpp:213)
 
-void __cdecl
-LUI_Matrix_BuildScaleMatrix(float param_1,float param_2,float param_3,tmat44_t<vec4_t> *param_4)
+void __cdecl LUI_Matrix_BuildScaleMatrix(float x,float y,float z,tmat44_t<vec4_t> *result)
 
 {
-  *(float *)param_4 = param_1;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 4) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 0xc) = 0;
-  (param_4->_s_1).row1.v[1] = param_2;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_4->m + 2) = 0;
-  (param_4->_s_1).row2.v[2] = param_3;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row2 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row3 + 4) = 0;
-  (param_4->_s_1).row3.v[3] = 1.0;
+  *(float *)result = x;
+  *(undefined8 *)((longlong)&(result->_s_1).row0 + 4) = 0;
+  *(undefined8 *)((longlong)&(result->_s_1).row0 + 0xc) = 0;
+  (result->_s_1).row1.v[1] = y;
+  *(undefined8 *)((longlong)&(result->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(result->m + 2) = 0;
+  (result->_s_1).row2.v[2] = z;
+  *(undefined8 *)((longlong)&(result->_s_1).row2 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(result->_s_1).row3 + 4) = 0;
+  (result->_s_1).row3.v[3] = 1.0;
   return;
 }
 
@@ -514,7 +505,7 @@ LUI_Matrix_BuildScaleMatrix(float param_1,float param_2,float param_3,tmat44_t<v
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_ApplyTransformsToPoint(vec4_t *param_1)
+void __cdecl LUI_ApplyTransformsToPoint(vec4_t *point)
 
 {
   float fVar1;
@@ -545,17 +536,17 @@ void __cdecl LUI_ApplyTransformsToPoint(vec4_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_math.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(currentMatrix)","%s");
   }
-  if (&local_78 == param_1) {
+  if (&local_78 == point) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_math.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(&result != &vec)","%s");
   }
-  fVar1 = param_1->v[1];
+  fVar1 = point->v[1];
   fVar2 = (ptVar17->_s_1).row0.v[1];
-  fVar3 = param_1->v[0];
+  fVar3 = point->v[0];
   fVar4 = *(float *)ptVar17;
-  fVar5 = param_1->v[2];
-  fVar6 = param_1->v[3];
+  fVar5 = point->v[2];
+  fVar6 = point->v[3];
   fVar7 = (ptVar17->_s_1).row0.v[2];
   fVar8 = (ptVar17->_s_1).row0.v[3];
   fVar9 = ptVar17->m[1].v[0];
@@ -566,25 +557,23 @@ void __cdecl LUI_ApplyTransformsToPoint(vec4_t *param_1)
   fVar14 = (ptVar17->_s_1).row2.v[1];
   fVar15 = (ptVar17->_s_1).row2.v[2];
   fVar16 = (ptVar17->_s_1).row2.v[3];
-  param_1->v[3] =
-       fVar3 * ptVar17->m[3].v[0] + fVar1 * (ptVar17->_s_1).row3.v[1] +
-       fVar5 * (ptVar17->_s_1).row3.v[2] + fVar6 * (ptVar17->_s_1).row3.v[3];
-  param_1->v[0] = fVar1 * fVar2 + fVar3 * fVar4 + fVar5 * fVar7 + fVar6 * fVar8;
-  param_1->v[1] = fVar3 * fVar9 + fVar1 * fVar10 + fVar5 * fVar11 + fVar6 * fVar12;
-  param_1->v[2] = fVar3 * fVar13 + fVar1 * fVar14 + fVar5 * fVar15 + fVar6 * fVar16;
+  point->v[3] = fVar3 * ptVar17->m[3].v[0] + fVar1 * (ptVar17->_s_1).row3.v[1] +
+                fVar5 * (ptVar17->_s_1).row3.v[2] + fVar6 * (ptVar17->_s_1).row3.v[3];
+  point->v[0] = fVar1 * fVar2 + fVar3 * fVar4 + fVar5 * fVar7 + fVar6 * fVar8;
+  point->v[1] = fVar3 * fVar9 + fVar1 * fVar10 + fVar5 * fVar11 + fVar6 * fVar12;
+  point->v[2] = fVar3 * fVar13 + fVar1 * fVar14 + fVar5 * fVar15 + fVar6 * fVar16;
   return;
 }
 
 
 // 142620790  LUI_Vec3MadHighPrecision  (lui/lui_math.cpp:233)
 
-void __cdecl
-LUI_Vec3MadHighPrecision(dvec3_t *param_1,double param_2,dvec3_t *param_3,dvec3_t *param_4)
+void __cdecl LUI_Vec3MadHighPrecision(dvec3_t *start,double scale,dvec3_t *dir,dvec3_t *result)
 
 {
-  (param_4->_s_0).x = param_2 * (param_3->_s_0).x + (param_1->_s_0).x;
-  (param_4->_s_0).y = param_2 * (param_3->_s_0).y + (param_1->_s_0).y;
-  (param_4->_s_0).z = param_2 * (param_3->_s_0).z + (param_1->_s_0).z;
+  (result->_s_0).x = scale * (dir->_s_0).x + (start->_s_0).x;
+  (result->_s_0).y = scale * (dir->_s_0).y + (start->_s_0).y;
+  (result->_s_0).z = scale * (dir->_s_0).z + (start->_s_0).z;
   return;
 }
 

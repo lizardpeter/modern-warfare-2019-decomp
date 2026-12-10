@@ -10,7 +10,7 @@
 
 PlayerCorpseMPViewZone __cdecl
 BG_PlayerCorpseMP_CalculateCorpseZone
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float *param_4)
+          (vec3_t *viewOrigin,vec3_t *viewDir,vec3_t *corpseOrigin,float *outDistSq)
 
 {
   float fVar1;
@@ -51,19 +51,19 @@ BG_PlayerCorpseMP_CalculateCorpseZone
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_player_corpse_mp.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(corpseZone2AngleDeg < corpseZone3AngleDeg)","%s");
   }
-  fVar1 = param_3->v[0] - param_1->v[0];
-  fVar2 = param_3->v[1] - param_1->v[1];
-  fVar3 = param_3->v[2] - param_1->v[2];
+  fVar1 = corpseOrigin->v[0] - viewOrigin->v[0];
+  fVar2 = corpseOrigin->v[1] - viewOrigin->v[1];
+  fVar3 = corpseOrigin->v[2] - viewOrigin->v[2];
   fVar6 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
-  if (param_4 != (float *)0x0) {
-    *param_4 = fVar6;
+  if (outDistSq != (float *)0x0) {
+    *outDistSq = fVar6;
   }
   if (fVar6 <= fVar10) {
     if (fVar6 <= fVar4) {
       return PLAYER_CORPSE_ZONE_1;
     }
     fVar10 = SQRT(fVar6);
-    fVar4 = (fVar2 * param_2->v[1] + fVar1 * param_2->v[0] + fVar3 * param_2->v[2]) / fVar10;
+    fVar4 = (fVar2 * viewDir->v[1] + fVar1 * viewDir->v[0] + fVar3 * viewDir->v[2]) / fVar10;
     if (0.49999997 <= fVar4) {
       if (fVar7 <= fVar4) {
         return PLAYER_CORPSE_ZONE_2;

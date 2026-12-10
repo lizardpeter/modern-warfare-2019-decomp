@@ -20,9 +20,9 @@ xbox::services::system::string_service::string_service(string_service *this)
 
 string_service * __thiscall
 xbox::services::system::string_service::string_service
-          (string_service *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3)
+          (string_service *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig)
 
 {
   longlong *plVar1;
@@ -33,23 +33,24 @@ xbox::services::system::string_service::string_service
   
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)userContext;
+  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&userContext->field_0x8;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = 0;
-  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 =
+       *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = 0;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = 0;
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)appConfig;
+  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&appConfig->field_0x8;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -68,7 +69,7 @@ xbox::services::system::string_service::string_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -87,7 +88,7 @@ xbox::services::system::string_service::string_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -131,9 +132,9 @@ xbox::services::system::string_service::verify_string
   *pvVar8;
   task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
   *this_00;
-  void *pvVar9;
-  ulong64 uVar10;
-  undefined1 auVar11 [8];
+  void *ptr;
+  ulong64 uVar9;
+  undefined1 ptr_00 [8];
   <lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d> local_res18 [16];
   undefined1 local_158 [16];
   longlong local_148;
@@ -245,17 +246,17 @@ xbox::services::system::string_service::verify_string
                  local_158._8_8_,
                  (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   *)local_158);
-      uVar10 = local_148 - local_158._0_8_ & 0xffffffffffffffe0;
-      pvVar9 = (void *)local_158._0_8_;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
-        pvVar9 = *(void **)(local_158._0_8_ + -8);
-        if (0x1f < (ulonglong)(local_158._0_8_ + (-8 - (longlong)pvVar9))) {
+      uVar9 = local_148 - local_158._0_8_ & 0xffffffffffffffe0;
+      ptr = (void *)local_158._0_8_;
+      if (0xfff < uVar9) {
+        uVar9 = uVar9 + 0x27;
+        ptr = *(void **)(local_158._0_8_ + -8);
+        if (0x1f < (ulonglong)(local_158._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar9,uVar10);
+      ::operator_delete(ptr,uVar9);
       local_158 = (undefined1  [16])0x0;
       local_148 = 0;
     }
@@ -269,19 +270,19 @@ xbox::services::system::string_service::verify_string
                  local_138._0_8_,
                  (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   *)local_140);
-      uVar10 = local_138._8_8_ - (longlong)auVar5 & 0xffffffffffffffe0;
-      auVar11 = auVar5;
-      if (0xfff < uVar10) {
-        uVar10 = uVar10 + 0x27;
-        auVar11 = *(undefined1 (*) [8])
-                   &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                    ((longlong)auVar5 + -0x20))->field_0x18;
-        if (0x1f < (ulonglong)((longlong)auVar5 + (-8 - (longlong)auVar11))) {
+      uVar9 = local_138._8_8_ - (longlong)auVar5 & 0xffffffffffffffe0;
+      ptr_00 = auVar5;
+      if (0xfff < uVar9) {
+        uVar9 = uVar9 + 0x27;
+        ptr_00 = *(undefined1 (*) [8])
+                  &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                   ((longlong)auVar5 + -0x20))->field_0x18;
+        if (0x1f < (ulonglong)((longlong)auVar5 + (-8 - (longlong)ptr_00))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete((void *)auVar11,uVar10);
+      ::operator_delete((void *)ptr_00,uVar9);
     }
   }
   return __return_storage_ptr__;
@@ -827,8 +828,8 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
   *pxVar7;
   void *pvVar8;
-  ulonglong uVar9;
-  ulong64 uVar10;
+  ulonglong size;
+  ulong64 size_00;
   undefined1 auStackY_138 [32];
   error_code local_108;
   shared_ptr<xbox::services::http_call_response> *local_f8;
@@ -857,18 +858,18 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
             (&local_78,xbox::services::system::verify_string_result::_Deserialize,
              (value *)(*(longlong *)param_1 + 0x40),&local_98,&local_108,true);
   if (7 < (ulonglong)local_98._24_8_) {
-    uVar9 = local_98._24_8_ * 2 + 2;
+    size = local_98._24_8_ * 2 + 2;
     pvVar5 = (void *)CONCAT62(local_98._2_6_,local_98._0_2_);
     pvVar8 = pvVar5;
-    if (0xfff < uVar9) {
-      uVar9 = local_98._24_8_ * 2 + 0x29;
+    if (0xfff < size) {
+      size = local_98._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar5 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(pvVar8,size);
   }
   local_98._16_8_ = 0;
   local_98._24_8_ = 7;
@@ -882,18 +883,18 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   generate_xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
             (__return_storage_ptr__,pxVar7,param_1);
   if (0xf < (ulonglong)local_78.m_errorMessage._24_8_) {
-    uVar10 = local_78.m_errorMessage._24_8_ + 1;
+    size_00 = local_78.m_errorMessage._24_8_ + 1;
     pvVar5 = (void *)CONCAT71(local_78.m_errorMessage._1_7_,local_78.m_errorMessage._0_1_);
     pvVar8 = pvVar5;
-    if (0xfff < uVar10) {
-      uVar10 = local_78.m_errorMessage._24_8_ + 0x28;
+    if (0xfff < size_00) {
+      size_00 = local_78.m_errorMessage._24_8_ + 0x28;
       pvVar8 = *(void **)((longlong)pvVar5 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,size_00);
   }
   local_78.m_errorMessage._16_8_ = 0;
   local_78.m_errorMessage._24_8_ = 0xf;
@@ -1003,7 +1004,7 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
   ulong64 uVar9;
   value *pvVar10;
   verify_string_result *pvVar11;
-  verify_string_result *pvVar12;
+  verify_string_result *_Whereptr;
   undefined1 auStack_188 [32];
   bool local_168;
   value local_158;
@@ -1033,11 +1034,12 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
   if ((vVar4 == Array) && (param_4->_Myval == 0)) {
     paVar6 = web::json::value::as_array(&local_158);
     pvVar10 = *(value **)&paVar6->m_elements;
-    pvVar12 = (verify_string_result *)local_150._8_8_;
+    _Whereptr = (verify_string_result *)local_150._8_8_;
     if (pvVar10 != *(value **)&(paVar6->m_elements).field_0x8) {
       do {
         pxVar7 = (*param_1)(&local_b8,pvVar10);
-        system::verify_string_result::verify_string_result((verify_string_result *)local_118);
+        services::system::verify_string_result::verify_string_result
+                  ((verify_string_result *)local_118);
         local_118._40_8_ = local_118._40_8_ & 0xffffffff00000000;
         iVar5 = std::_Execute_once((once_flag *)
                                    &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
@@ -1108,29 +1110,29 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
         local_b8.m_errorMessage._16_8_ = 0;
         local_b8.m_errorMessage._24_8_ = 0xf;
         local_b8.m_errorMessage._0_1_ = 0;
-        system::verify_string_result::~verify_string_result(&local_b8.m_payload);
+        services::system::verify_string_result::~verify_string_result(&local_b8.m_payload);
         if (local_118._40_4_ != 0) {
           *(undefined8 *)param_4 = local_118._40_8_;
           param_4->_Mycat = (error_category *)local_118._48_8_;
         }
-        if (pvVar11 == pvVar12) {
+        if (pvVar11 == _Whereptr) {
           std::
           vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
           ::_Emplace_reallocate<xbox::services::system::verify_string_result_const_&>
                     ((vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-                      *)local_150,pvVar12,(verify_string_result *)local_118);
-          pvVar12 = (verify_string_result *)local_150._8_8_;
+                      *)local_150,_Whereptr,(verify_string_result *)local_118);
+          _Whereptr = (verify_string_result *)local_150._8_8_;
           pvVar11 = local_140;
         }
         else {
-          pvVar12->m_resultCode = local_118._0_4_;
+          _Whereptr->m_resultCode = local_118._0_4_;
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
           basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (&pvVar12->m_firstOffendingSubstring,
+                    (&_Whereptr->m_firstOffendingSubstring,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      (local_118 + 8));
-          local_150._8_8_ = pvVar12 + 1;
-          pvVar12 = pvVar12 + 1;
+          local_150._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_e0._24_8_) {
           uVar9 = local_e0._24_8_ + 1;
@@ -1148,13 +1150,14 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
         local_e0._16_8_ = 0;
         local_e0._24_8_ = 0xf;
         local_e0._0_8_ = local_e0._0_8_ & 0xffffffffffffff00;
-        system::verify_string_result::~verify_string_result((verify_string_result *)local_118);
+        services::system::verify_string_result::~verify_string_result
+                  ((verify_string_result *)local_118);
         pvVar10 = pvVar10 + 1;
         param_1 = local_130;
       } while (pvVar10 != *(value **)&(paVar6->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_150._0_8_;
-    *(verify_string_result **)&__return_storage_ptr__->field_0x8 = pvVar12;
+    *(verify_string_result **)&__return_storage_ptr__->field_0x8 = _Whereptr;
     *(verify_string_result **)&__return_storage_ptr__->field_0x10 = pvVar11;
     local_150 = (undefined1  [16])0x0;
     local_140 = (verify_string_result *)0x0;
@@ -1201,7 +1204,7 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1227,14 +1230,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -1307,8 +1310,8 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   undefined4 uVar4;
   vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
   *this;
-  void *pvVar5;
-  ulong64 uVar6;
+  void *ptr;
+  ulong64 size;
   vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
   local_58;
   vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
@@ -1352,18 +1355,18 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
   ::_Tidy(this);
   if (0xf < (ulonglong)local_28._24_8_) {
-    uVar6 = local_28._24_8_ + 1;
+    size = local_28._24_8_ + 1;
     pvVar2 = (void *)CONCAT71(local_28._1_7_,local_28._0_1_);
-    pvVar5 = pvVar2;
-    if (0xfff < uVar6) {
-      uVar6 = local_28._24_8_ + 0x28;
-      pvVar5 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = local_28._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
   }
   local_28._16_8_ = 0;
   local_28._24_8_ = 0xf;
@@ -1382,36 +1385,36 @@ Concurrency::details::
 _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::Set(_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-            *param_1)
+            *_type)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (&this->_Result != param_1) {
+  if (&this->_Result != _type) {
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Assign_range<xbox::services::system::verify_string_result_*>
               ((vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-                *)this,*(verify_string_result **)&param_1->m_payload,
-               *(verify_string_result **)&(param_1->m_payload).field_0x8,local_res8);
+                *)this,*(verify_string_result **)&_type->m_payload,
+               *(verify_string_result **)&(_type->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
+  uVar2 = *(undefined4 *)&(_type->m_errorCode).field_0x4;
+  peVar1 = (_type->m_errorCode)._Mycat;
+  _Ptr = &_type->m_errorMessage;
   this_00 = &(this->_Result).m_errorMessage;
-  (this->_Result).m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  (this->_Result).m_errorCode._Myval = (_type->m_errorCode)._Myval;
   *(undefined4 *)&(this->_Result).m_errorCode.field_0x4 = uVar2;
   (this->_Result).m_errorCode._Mycat = peVar1;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_type->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_type->m_errorMessage).field_0x10);
   }
   return;
 }
@@ -1427,31 +1430,31 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
 vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
           (vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
            *this,vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-                 *param_1)
+                 *_Right)
 
 {
-  ulonglong uVar1;
-  verify_string_result *pvVar2;
+  ulonglong _Count;
+  verify_string_result *pvVar1;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar1 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0x28;
-  if (uVar1 != 0) {
-    if (0x666666666666666 < uVar1) {
+  _Count = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0x28;
+  if (_Count != 0) {
+    if (0x666666666666666 < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    pvVar2 = allocator<xbox::services::system::verify_string_result>::allocate
-                       ((allocator<xbox::services::system::verify_string_result> *)this,uVar1);
-    *(verify_string_result **)this = pvVar2;
-    *(verify_string_result **)&this->field_0x8 = pvVar2;
-    *(verify_string_result **)&this->field_0x10 = *(verify_string_result **)this + uVar1;
-    pvVar2 = _Ucopy<xbox::services::system::verify_string_result_*>
-                       (this,*(verify_string_result **)param_1,
-                        *(verify_string_result **)&param_1->field_0x8,*(verify_string_result **)this
-                       );
-    *(verify_string_result **)&this->field_0x8 = pvVar2;
+    pvVar1 = allocator<xbox::services::system::verify_string_result>::allocate
+                       ((allocator<xbox::services::system::verify_string_result> *)this,_Count);
+    *(verify_string_result **)this = pvVar1;
+    *(verify_string_result **)&this->field_0x8 = pvVar1;
+    *(verify_string_result **)&this->field_0x10 = *(verify_string_result **)this + _Count;
+    pvVar1 = _Ucopy<xbox::services::system::verify_string_result_*>
+                       (this,*(verify_string_result **)_Right,
+                        *(verify_string_result **)&_Right->field_0x8,*(verify_string_result **)this)
+    ;
+    *(verify_string_result **)&this->field_0x8 = pvVar1;
   }
   return this;
 }
@@ -1499,8 +1502,8 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   undefined8 uVar7;
   xbox_services_error_code_category_impl *pxVar8;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
-  void *pvVar10;
-  ulong64 uVar11;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_88 [40];
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_60;
   error_category *local_40;
@@ -1558,17 +1561,17 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
     uVar2 = *(ulonglong *)&pbVar9->field_0x18;
     if (0xf < uVar2) {
       pvVar3 = *(void **)pbVar9;
-      uVar11 = uVar2 + 1;
-      pvVar10 = pvVar3;
-      if (0xfff < uVar11) {
-        uVar11 = uVar2 + 0x28;
-        pvVar10 = *(void **)((longlong)pvVar3 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar10))) {
+      size = uVar2 + 1;
+      ptr = pvVar3;
+      if (0xfff < size) {
+        size = uVar2 + 0x28;
+        ptr = *(void **)((longlong)pvVar3 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar11);
+      ::operator_delete(ptr,size);
     }
     *(undefined8 *)&pbVar9->field_0x10 = 0;
     *(undefined8 *)&pbVar9->field_0x18 = 0xf;
@@ -1598,8 +1601,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
         **)this !=
@@ -1613,17 +1616,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1644,8 +1647,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
         **)this !=
@@ -1659,17 +1662,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1689,31 +1692,31 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   verify_string_result *this_00;
-  verify_string_result *pvVar2;
+  verify_string_result *pvVar1;
   
   this_00 = *(verify_string_result **)this;
   if (this_00 != (verify_string_result *)0x0) {
-    pvVar2 = *(verify_string_result **)&this->field_0x8;
-    if (this_00 != pvVar2) {
+    pvVar1 = *(verify_string_result **)&this->field_0x8;
+    if (this_00 != pvVar1) {
       do {
         xbox::services::system::verify_string_result::~verify_string_result(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pvVar2);
+      } while (this_00 != pvVar1);
       this_00 = *(verify_string_result **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x28) * 0x28;
-    pvVar2 = this_00;
-    if (0xfff < uVar1) {
-      pvVar2 = *(verify_string_result **)&this_00[-1].m_firstOffendingSubstring.field_0x18;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x28) * 0x28;
+    pvVar1 = this_00;
+    if (0xfff < size) {
+      pvVar1 = *(verify_string_result **)&this_00[-1].m_firstOffendingSubstring.field_0x18;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pvVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar1);
+    ::operator_delete(pvVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1732,9 +1735,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -1750,22 +1753,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -1775,11 +1778,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_1432c23d5;
     }
@@ -1796,56 +1799,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_1432c23d5:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
               (psVar10,psVar10,
@@ -1853,28 +1856,28 @@ LAB_1432c23d5:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
@@ -1890,23 +1893,23 @@ LAB_1432c23d5:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -1922,9 +1925,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -1940,22 +1943,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -1965,11 +1968,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_1432c2735;
     }
@@ -1986,56 +1989,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_1432c2735:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
               (psVar10,psVar10,
@@ -2043,28 +2046,28 @@ LAB_1432c2735:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
@@ -2080,23 +2083,23 @@ LAB_1432c2735:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -2109,7 +2112,7 @@ std::
 vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
 ::_Emplace_reallocate<xbox::services::system::verify_string_result_const_&>
           (vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-           *this,verify_string_result *param_1,verify_string_result *param_2)
+           *this,verify_string_result *_Whereptr,verify_string_result *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -2121,132 +2124,132 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
   undefined8 uVar7;
   undefined8 uVar8;
   verify_string_result *pvVar9;
-  ulong64 uVar10;
-  undefined8 *puVar11;
+  ulong64 size;
+  undefined8 *puVar10;
+  verify_string_result *pvVar11;
   verify_string_result *pvVar12;
   verify_string_result *pvVar13;
-  verify_string_result *pvVar14;
-  longlong lVar15;
-  ulonglong uVar16;
+  longlong lVar14;
+  ulonglong _Count;
   
-  lVar15 = *(longlong *)this;
-  lVar5 = ((longlong)param_1 - lVar15) / 0x28;
-  lVar3 = (*(longlong *)&this->field_0x8 - lVar15) / 0x28;
+  lVar14 = *(longlong *)this;
+  lVar5 = ((longlong)_Whereptr - lVar14) / 0x28;
+  lVar3 = (*(longlong *)&this->field_0x8 - lVar14) / 0x28;
   if (lVar3 == 0x666666666666666) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar3 + 1;
-  uVar4 = (*(longlong *)&this->field_0x10 - lVar15) / 0x28;
-  uVar16 = uVar1;
-  if ((uVar4 <= 0x666666666666666 - (uVar4 >> 1)) && (uVar16 = (uVar4 >> 1) + uVar4, uVar16 < uVar1)
+  uVar4 = (*(longlong *)&this->field_0x10 - lVar14) / 0x28;
+  _Count = uVar1;
+  if ((uVar4 <= 0x666666666666666 - (uVar4 >> 1)) && (_Count = (uVar4 >> 1) + uVar4, _Count < uVar1)
      ) {
-    uVar16 = uVar1;
+    _Count = uVar1;
   }
   pvVar9 = allocator<xbox::services::system::verify_string_result>::allocate
-                     ((allocator<xbox::services::system::verify_string_result> *)this,uVar16);
-  pvVar12 = pvVar9 + lVar5;
-  pvVar12->m_resultCode = param_2->m_resultCode;
+                     ((allocator<xbox::services::system::verify_string_result> *)this,_Count);
+  pvVar11 = pvVar9 + lVar5;
+  pvVar11->m_resultCode = <_Val_0>->m_resultCode;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pvVar12->m_firstOffendingSubstring,&param_2->m_firstOffendingSubstring);
-  pvVar14 = *(verify_string_result **)&this->field_0x8;
-  pvVar13 = *(verify_string_result **)this;
-  if (param_1 == pvVar14) {
-    if (pvVar13 != pvVar14) {
-      puVar11 = (undefined8 *)&(pvVar9->m_firstOffendingSubstring).field_0x18;
-      lVar15 = (longlong)pvVar13 - (longlong)pvVar9;
+            (&pvVar11->m_firstOffendingSubstring,&<_Val_0>->m_firstOffendingSubstring);
+  pvVar13 = *(verify_string_result **)&this->field_0x8;
+  pvVar12 = *(verify_string_result **)this;
+  if (_Whereptr == pvVar13) {
+    if (pvVar12 != pvVar13) {
+      puVar10 = (undefined8 *)&(pvVar9->m_firstOffendingSubstring).field_0x18;
+      lVar14 = (longlong)pvVar12 - (longlong)pvVar9;
       do {
-        *(undefined4 *)(puVar11 + -4) = *(undefined4 *)(lVar15 + -0x20 + (longlong)puVar11);
-        puVar11[-1] = 0;
-        *puVar11 = 0;
-        puVar2 = (undefined8 *)(lVar15 + -0x18 + (longlong)puVar11);
+        *(undefined4 *)(puVar10 + -4) = *(undefined4 *)(lVar14 + -0x20 + (longlong)puVar10);
+        puVar10[-1] = 0;
+        *puVar10 = 0;
+        puVar2 = (undefined8 *)(lVar14 + -0x18 + (longlong)puVar10);
         uVar6 = puVar2[1];
         uVar7 = puVar2[2];
         uVar8 = puVar2[3];
-        puVar11[-3] = *puVar2;
-        puVar11[-2] = uVar6;
-        puVar11[-1] = uVar7;
-        *puVar11 = uVar8;
-        *(undefined8 *)(lVar15 + -8 + (longlong)puVar11) = 0;
-        *(undefined8 *)(lVar15 + (longlong)puVar11) = 7;
-        *(undefined2 *)(lVar15 + -0x18 + (longlong)puVar11) = 0;
-        puVar11 = puVar11 + 5;
-      } while ((verify_string_result *)(lVar15 + -0x20 + (longlong)puVar11) != pvVar14);
+        puVar10[-3] = *puVar2;
+        puVar10[-2] = uVar6;
+        puVar10[-1] = uVar7;
+        *puVar10 = uVar8;
+        *(undefined8 *)(lVar14 + -8 + (longlong)puVar10) = 0;
+        *(undefined8 *)(lVar14 + (longlong)puVar10) = 7;
+        *(undefined2 *)(lVar14 + -0x18 + (longlong)puVar10) = 0;
+        puVar10 = puVar10 + 5;
+      } while ((verify_string_result *)(lVar14 + -0x20 + (longlong)puVar10) != pvVar13);
     }
   }
   else {
-    if (pvVar13 != param_1) {
-      puVar11 = (undefined8 *)&(pvVar9->m_firstOffendingSubstring).field_0x18;
-      lVar15 = (longlong)pvVar13 - (longlong)pvVar9;
+    if (pvVar12 != _Whereptr) {
+      puVar10 = (undefined8 *)&(pvVar9->m_firstOffendingSubstring).field_0x18;
+      lVar14 = (longlong)pvVar12 - (longlong)pvVar9;
       do {
-        *(undefined4 *)(puVar11 + -4) = *(undefined4 *)(lVar15 + -0x20 + (longlong)puVar11);
-        puVar11[-1] = 0;
-        *puVar11 = 0;
-        puVar2 = (undefined8 *)(lVar15 + -0x18 + (longlong)puVar11);
+        *(undefined4 *)(puVar10 + -4) = *(undefined4 *)(lVar14 + -0x20 + (longlong)puVar10);
+        puVar10[-1] = 0;
+        *puVar10 = 0;
+        puVar2 = (undefined8 *)(lVar14 + -0x18 + (longlong)puVar10);
         uVar6 = puVar2[1];
         uVar7 = puVar2[2];
         uVar8 = puVar2[3];
-        puVar11[-3] = *puVar2;
-        puVar11[-2] = uVar6;
-        puVar11[-1] = uVar7;
-        *puVar11 = uVar8;
-        *(undefined8 *)(lVar15 + -8 + (longlong)puVar11) = 0;
-        *(undefined8 *)(lVar15 + (longlong)puVar11) = 7;
-        *(undefined2 *)(lVar15 + -0x18 + (longlong)puVar11) = 0;
-        puVar11 = puVar11 + 5;
-      } while ((verify_string_result *)(lVar15 + -0x20 + (longlong)puVar11) != param_1);
-      pvVar14 = *(verify_string_result **)&this->field_0x8;
+        puVar10[-3] = *puVar2;
+        puVar10[-2] = uVar6;
+        puVar10[-1] = uVar7;
+        *puVar10 = uVar8;
+        *(undefined8 *)(lVar14 + -8 + (longlong)puVar10) = 0;
+        *(undefined8 *)(lVar14 + (longlong)puVar10) = 7;
+        *(undefined2 *)(lVar14 + -0x18 + (longlong)puVar10) = 0;
+        puVar10 = puVar10 + 5;
+      } while ((verify_string_result *)(lVar14 + -0x20 + (longlong)puVar10) != _Whereptr);
+      pvVar13 = *(verify_string_result **)&this->field_0x8;
     }
-    if (param_1 != pvVar14) {
-      puVar11 = (undefined8 *)&pvVar12[1].m_firstOffendingSubstring.field_0x18;
-      lVar15 = lVar5 * -0x28 - (longlong)pvVar9;
+    if (_Whereptr != pvVar13) {
+      puVar10 = (undefined8 *)&pvVar11[1].m_firstOffendingSubstring.field_0x18;
+      lVar14 = lVar5 * -0x28 - (longlong)pvVar9;
       do {
-        *(undefined4 *)(puVar11 + -4) =
-             *(undefined4 *)((longlong)param_1 + lVar15 + -0x48 + (longlong)puVar11);
-        puVar11[-1] = 0;
-        *puVar11 = 0;
-        puVar2 = (undefined8 *)((longlong)param_1 + lVar15 + -0x40 + (longlong)puVar11);
+        *(undefined4 *)(puVar10 + -4) =
+             *(undefined4 *)((longlong)_Whereptr + lVar14 + -0x48 + (longlong)puVar10);
+        puVar10[-1] = 0;
+        *puVar10 = 0;
+        puVar2 = (undefined8 *)((longlong)_Whereptr + lVar14 + -0x40 + (longlong)puVar10);
         uVar6 = puVar2[1];
         uVar7 = puVar2[2];
         uVar8 = puVar2[3];
-        puVar11[-3] = *puVar2;
-        puVar11[-2] = uVar6;
-        puVar11[-1] = uVar7;
-        *puVar11 = uVar8;
-        *(undefined8 *)((longlong)param_1 + lVar15 + -0x30 + (longlong)puVar11) = 0;
-        *(undefined8 *)((longlong)param_1 + lVar15 + -0x28 + (longlong)puVar11) = 7;
-        *(undefined2 *)((longlong)param_1 + lVar15 + -0x40 + (longlong)puVar11) = 0;
-        puVar11 = puVar11 + 5;
-      } while ((verify_string_result *)((longlong)param_1 + lVar15 + -0x48 + (longlong)puVar11) !=
-               pvVar14);
+        puVar10[-3] = *puVar2;
+        puVar10[-2] = uVar6;
+        puVar10[-1] = uVar7;
+        *puVar10 = uVar8;
+        *(undefined8 *)((longlong)_Whereptr + lVar14 + -0x30 + (longlong)puVar10) = 0;
+        *(undefined8 *)((longlong)_Whereptr + lVar14 + -0x28 + (longlong)puVar10) = 7;
+        *(undefined2 *)((longlong)_Whereptr + lVar14 + -0x40 + (longlong)puVar10) = 0;
+        puVar10 = puVar10 + 5;
+      } while ((verify_string_result *)((longlong)_Whereptr + lVar14 + -0x48 + (longlong)puVar10) !=
+               pvVar13);
     }
   }
-  pvVar12 = *(verify_string_result **)this;
-  if (pvVar12 != (verify_string_result *)0x0) {
-    pvVar13 = *(verify_string_result **)&this->field_0x8;
-    if (pvVar12 != pvVar13) {
+  pvVar11 = *(verify_string_result **)this;
+  if (pvVar11 != (verify_string_result *)0x0) {
+    pvVar12 = *(verify_string_result **)&this->field_0x8;
+    if (pvVar11 != pvVar12) {
       do {
-        xbox::services::system::verify_string_result::~verify_string_result(pvVar12);
-        pvVar12 = pvVar12 + 1;
-      } while (pvVar12 != pvVar13);
-      pvVar12 = *(verify_string_result **)this;
+        xbox::services::system::verify_string_result::~verify_string_result(pvVar11);
+        pvVar11 = pvVar11 + 1;
+      } while (pvVar11 != pvVar12);
+      pvVar11 = *(verify_string_result **)this;
     }
-    uVar10 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar12) / 0x28) * 0x28;
-    pvVar13 = pvVar12;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
-      pvVar13 = *(verify_string_result **)&pvVar12[-1].m_firstOffendingSubstring.field_0x18;
-      if (0x1f < (ulonglong)((longlong)pvVar12 + (-8 - (longlong)pvVar13))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar11) / 0x28) * 0x28;
+    pvVar12 = pvVar11;
+    if (0xfff < size) {
+      size = size + 0x27;
+      pvVar12 = *(verify_string_result **)&pvVar11[-1].m_firstOffendingSubstring.field_0x18;
+      if (0x1f < (ulonglong)((longlong)pvVar11 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar13,uVar10);
+    ::operator_delete(pvVar12,size);
   }
   *(verify_string_result **)this = pvVar9;
   *(verify_string_result **)&this->field_0x8 = pvVar9 + uVar1;
-  *(verify_string_result **)&this->field_0x10 = pvVar9 + uVar16;
+  *(verify_string_result **)&this->field_0x10 = pvVar9 + _Count;
   return (verify_string_result *)(*(longlong *)this + lVar5 * 0x28);
 }
 
@@ -2335,25 +2338,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -2365,25 +2368,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -2392,24 +2395,24 @@ allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_
 
 void __thiscall
 std::allocator<xbox::services::system::verify_string_result>::deallocate
-          (allocator<xbox::services::system::verify_string_result> *this,
-          verify_string_result *param_1,ulong64 param_2)
+          (allocator<xbox::services::system::verify_string_result> *this,verify_string_result *_Ptr,
+          ulong64 _Count)
 
 {
-  verify_string_result *pvVar1;
-  ulong64 uVar2;
+  verify_string_result *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x28;
-  pvVar1 = param_1;
-  if (0xfff < uVar2) {
-    pvVar1 = *(verify_string_result **)&param_1[-1].m_firstOffendingSubstring.field_0x18;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pvVar1))) {
+  size = _Count * 0x28;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(verify_string_result **)&_Ptr[-1].m_firstOffendingSubstring.field_0x18;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pvVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -2418,36 +2421,36 @@ std::allocator<xbox::services::system::verify_string_result>::deallocate
 
 verify_string_result * __thiscall
 std::allocator<xbox::services::system::verify_string_result>::allocate
-          (allocator<xbox::services::system::verify_string_result> *this,ulong64 param_1)
+          (allocator<xbox::services::system::verify_string_result> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  verify_string_result *pvVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  verify_string_result *pvVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x28;
-  if (param_1 < 0x666666666666667) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pvVar3 = ::operator_new(uVar1);
-        return pvVar3;
+  size = _Count * 0x28;
+  if (_Count < 0x666666666666667) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pvVar2 = ::operator_new(size);
+        return pvVar2;
       }
       return (verify_string_result *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pvVar3 = (verify_string_result *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pvVar3[-1].m_firstOffendingSubstring.field_0x18 = pvVar2;
-    return pvVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pvVar2 = (verify_string_result *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pvVar2[-1].m_firstOffendingSubstring.field_0x18 = pvVar1;
+    return pvVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -2460,9 +2463,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2475,9 +2478,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2490,9 +2493,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2505,9 +2508,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2520,9 +2523,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -2535,9 +2537,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -2550,9 +2551,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -2565,9 +2565,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -2580,10 +2579,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -2592,8 +2591,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -2623,10 +2622,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -2635,8 +2634,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -2664,13 +2663,13 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2681,11 +2680,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::system::
 std::
 _Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -2693,13 +2692,13 @@ _Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2710,11 +2709,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::system::verify_strin
 std::
 _Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -2722,13 +2721,13 @@ _Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2739,11 +2738,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::system::
 std::
 _Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -2751,13 +2750,13 @@ _Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2768,11 +2767,11 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::system::verify_strin
 std::
 _Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -2876,10 +2875,10 @@ _Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_5f58f88a5edeff33ea588b0bb4e29306>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2893,10 +2892,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2908,10 +2907,10 @@ _Func_impl_no_alloc<<lambda_a52ae7978a690b0fc7553c58509844c5>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_a702cd0d816bd0d3ad216c6df5c735b7>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2925,10 +2924,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_e476ccfdb5369d1d91a6ef84b2ba2c0d>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -3100,74 +3099,74 @@ std::
 vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
 ::_Assign_range<xbox::services::system::verify_string_result_*>
           (vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-           *this,verify_string_result *param_1,verify_string_result *param_2,
-          forward_iterator_tag param_3)
+           *this,verify_string_result *_First,verify_string_result *_Last,
+          forward_iterator_tag __formal)
 
 {
   ulonglong uVar1;
-  ulonglong uVar2;
-  verify_string_result *pvVar3;
+  ulonglong _Count;
+  verify_string_result *pvVar2;
+  verify_string_result *_Dest;
   verify_string_result *this_00;
-  verify_string_result *this_01;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  pvVar3 = *(verify_string_result **)&this->field_0x8;
-  this_00 = *(verify_string_result **)this;
-  uVar1 = ((longlong)param_2 - (longlong)param_1) / 0x28;
-  uVar4 = ((longlong)pvVar3 - (longlong)this_00) / 0x28;
-  uVar2 = (*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x28;
-  if (uVar2 < uVar1) {
+  pvVar2 = *(verify_string_result **)&this->field_0x8;
+  _Dest = *(verify_string_result **)this;
+  uVar1 = ((longlong)_Last - (longlong)_First) / 0x28;
+  uVar3 = ((longlong)pvVar2 - (longlong)_Dest) / 0x28;
+  _Count = (*(longlong *)&this->field_0x10 - (longlong)_Dest) / 0x28;
+  if (_Count < uVar1) {
     if (0x666666666666666 < uVar1) {
 LAB_1432c208a:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = uVar1;
-    if ((uVar2 <= 0x666666666666666 - (uVar2 >> 1)) && (uVar4 = (uVar2 >> 1) + uVar2, uVar4 < uVar1)
-       ) {
-      uVar4 = uVar1;
+    uVar3 = uVar1;
+    if ((_Count <= 0x666666666666666 - (_Count >> 1)) &&
+       (uVar3 = (_Count >> 1) + _Count, uVar3 < uVar1)) {
+      uVar3 = uVar1;
     }
-    if (this_00 != (verify_string_result *)0x0) {
-      if (this_00 != pvVar3) {
+    if (_Dest != (verify_string_result *)0x0) {
+      if (_Dest != pvVar2) {
         do {
-          xbox::services::system::verify_string_result::~verify_string_result(this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pvVar3);
-        this_00 = *(verify_string_result **)this;
+          xbox::services::system::verify_string_result::~verify_string_result(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pvVar2);
+        _Dest = *(verify_string_result **)this;
       }
       allocator<xbox::services::system::verify_string_result>::deallocate
-                ((allocator<xbox::services::system::verify_string_result> *)this,this_00,uVar2);
+                ((allocator<xbox::services::system::verify_string_result> *)this,_Dest,_Count);
     }
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
-    if (uVar4 != 0) {
-      if (0x666666666666666 < uVar4) goto LAB_1432c208a;
-      pvVar3 = allocator<xbox::services::system::verify_string_result>::allocate
-                         ((allocator<xbox::services::system::verify_string_result> *)this,uVar4);
-      *(verify_string_result **)this = pvVar3;
-      *(verify_string_result **)&this->field_0x8 = pvVar3;
-      *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar4 * 0x28;
+    if (uVar3 != 0) {
+      if (0x666666666666666 < uVar3) goto LAB_1432c208a;
+      pvVar2 = allocator<xbox::services::system::verify_string_result>::allocate
+                         ((allocator<xbox::services::system::verify_string_result> *)this,uVar3);
+      *(verify_string_result **)this = pvVar2;
+      *(verify_string_result **)&this->field_0x8 = pvVar2;
+      *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar3 * 0x28;
     }
-    pvVar3 = _Ucopy<xbox::services::system::verify_string_result_*>
-                       (this,param_1,param_2,*(verify_string_result **)this);
-    *(verify_string_result **)&this->field_0x8 = pvVar3;
+    pvVar2 = _Ucopy<xbox::services::system::verify_string_result_*>
+                       (this,_First,_Last,*(verify_string_result **)this);
+    *(verify_string_result **)&this->field_0x8 = pvVar2;
   }
-  else if (uVar4 < uVar1) {
+  else if (uVar3 < uVar1) {
     _Copy_unchecked<xbox::services::system::verify_string_result_*,xbox::services::system::verify_string_result_*>
-              (param_1,param_1 + uVar4,this_00);
-    pvVar3 = _Ucopy<xbox::services::system::verify_string_result_*>
-                       (this,param_1 + uVar4,param_2,*(verify_string_result **)&this->field_0x8);
-    *(verify_string_result **)&this->field_0x8 = pvVar3;
+              (_First,_First + uVar3,_Dest);
+    pvVar2 = _Ucopy<xbox::services::system::verify_string_result_*>
+                       (this,_First + uVar3,_Last,*(verify_string_result **)&this->field_0x8);
+    *(verify_string_result **)&this->field_0x8 = pvVar2;
   }
   else {
     _Copy_unchecked<xbox::services::system::verify_string_result_*,xbox::services::system::verify_string_result_*>
-              (param_1,param_2,this_00);
-    pvVar3 = *(verify_string_result **)&this->field_0x8;
-    for (this_01 = this_00 + uVar1; this_01 != pvVar3; this_01 = this_01 + 1) {
-      xbox::services::system::verify_string_result::~verify_string_result(this_01);
+              (_First,_Last,_Dest);
+    pvVar2 = *(verify_string_result **)&this->field_0x8;
+    for (this_00 = _Dest + uVar1; this_00 != pvVar2; this_00 = this_00 + 1) {
+      xbox::services::system::verify_string_result::~verify_string_result(this_00);
     }
-    *(verify_string_result **)&this->field_0x8 = this_00 + uVar1;
+    *(verify_string_result **)&this->field_0x8 = _Dest + uVar1;
   }
   return;
 }
@@ -3214,7 +3213,7 @@ xbox_live_result<xbox::services::system::verify_string_result>
   error_category *peVar1;
   uint uStack_1c;
   
-  system::verify_string_result::verify_string_result(&this->m_payload);
+  services::system::verify_string_result::verify_string_result(&this->m_payload);
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
@@ -3316,8 +3315,8 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 ::
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
           (xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -3328,12 +3327,12 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
@@ -3342,34 +3341,34 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -3382,8 +3381,9 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 xbox_live_result<xbox::services::system::verify_string_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
 xbox_live_result<xbox::services::system::verify_string_result>
-          (xbox_live_result<xbox::services::system::verify_string_result> *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (xbox_live_result<xbox::services::system::verify_string_result> *this,
+          error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -3393,8 +3393,8 @@ xbox_live_result<xbox::services::system::verify_string_result>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_20;
@@ -3402,43 +3402,43 @@ xbox_live_result<xbox::services::system::verify_string_result>
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_2;
-  system::verify_string_result::verify_string_result(&this->m_payload);
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  local_20 = errorMessage;
+  services::system::verify_string_result::verify_string_result(&this->m_payload);
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    uVar9 = uVar1 + 1;
-    pvVar2 = *(void **)param_2;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar1 + 0x28;
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    size = uVar1 + 1;
+    pvVar2 = *(void **)errorMessage;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -3453,8 +3453,8 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
           (xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
            *this,vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-                 *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+                 *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -3465,57 +3465,57 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
-  *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
+  *(undefined8 *)&payload->field_0x10 = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   std::
   vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-  ::_Tidy(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  ::_Tidy(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -3526,8 +3526,8 @@ xbox_live_result<xbox::services::system::verify_string_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
 xbox_live_result<xbox::services::system::verify_string_result>
           (xbox_live_result<xbox::services::system::verify_string_result> *this,
-          verify_string_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          verify_string_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -3538,60 +3538,60 @@ xbox_live_result<xbox::services::system::verify_string_result>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  (this->m_payload).m_resultCode = param_1->m_resultCode;
+  (this->m_payload).m_resultCode = payload->m_resultCode;
   *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_firstOffendingSubstring).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_firstOffendingSubstring).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_firstOffendingSubstring).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_firstOffendingSubstring).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_firstOffendingSubstring).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_firstOffendingSubstring).field_0x18;
   *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring =
-       *(undefined8 *)&param_1->m_firstOffendingSubstring;
+       *(undefined8 *)&payload->m_firstOffendingSubstring;
   *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_firstOffendingSubstring).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_firstOffendingSubstring).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_firstOffendingSubstring = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_firstOffendingSubstring).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_firstOffendingSubstring).field_0x18 = 7;
+  *(undefined2 *)&payload->m_firstOffendingSubstring = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  system::verify_string_result::~verify_string_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  services::system::verify_string_result::~verify_string_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -3724,24 +3724,24 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
 ::set_payload(xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
               *this,vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-                    *param_1)
+                    *payload)
 
 {
   if (this != (xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-               *)param_1) {
+               *)payload) {
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   std::
   vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return;
 }
 
@@ -3877,15 +3877,15 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
 ::_Set_err(xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-           *this,error_code *param_1)
+           *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -4011,7 +4011,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
 ::_Set_err_message(xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -4020,41 +4020,41 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -4129,14 +4129,14 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
           (xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
            *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
   *(undefined8 *)&this->m_payload = 0;
@@ -4160,26 +4160,26 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     local_res8 = SUB81(this,0);
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Assign_range<xbox::services::system::verify_string_result_*>
-              (&this->m_payload,*(verify_string_result **)&param_1->m_payload,
-               *(verify_string_result **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(verify_string_result **)&other->m_payload,
+               *(verify_string_result **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -4191,12 +4191,12 @@ xbox_live_result<xbox::services::system::verify_string_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
 xbox_live_result<xbox::services::system::verify_string_result>
           (xbox_live_result<xbox::services::system::verify_string_result> *this,
-          xbox_live_result<xbox::services::system::verify_string_result> *param_1)
+          xbox_live_result<xbox::services::system::verify_string_result> *other)
 
 {
   int iVar1;
   
-  system::verify_string_result::verify_string_result(&this->m_payload);
+  services::system::verify_string_result::verify_string_result(&this->m_payload);
   (this->m_errorCode)._Myval = 0;
   iVar1 = std::_Execute_once((once_flag *)
                              &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
@@ -4214,7 +4214,7 @@ xbox_live_result<xbox::services::system::verify_string_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  operator=(this,param_1);
+  operator=(this,other);
   return this;
 }
 
@@ -4227,34 +4227,33 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
             *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                  *param_1)
+                  *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Assign_range<xbox::services::system::verify_string_result_*>
-              (&this->m_payload,*(verify_string_result **)&param_1->m_payload,
-               *(verify_string_result **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(verify_string_result **)&other->m_payload,
+               *(verify_string_result **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -4265,39 +4264,39 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 xbox_live_result<xbox::services::system::verify_string_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::operator=
           (xbox_live_result<xbox::services::system::verify_string_result> *this,
-          xbox_live_result<xbox::services::system::verify_string_result> *param_1)
+          xbox_live_result<xbox::services::system::verify_string_result> *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr_00;
   
-  pbVar3 = &(param_1->m_payload).m_firstOffendingSubstring;
-  (this->m_payload).m_resultCode = (param_1->m_payload).m_resultCode;
+  _Ptr = &(other->m_payload).m_firstOffendingSubstring;
+  (this->m_payload).m_resultCode = (other->m_payload).m_resultCode;
   this_00 = &(this->m_payload).m_firstOffendingSubstring;
-  if (this_00 != pbVar3) {
-    if (7 < *(ulonglong *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (7 < *(ulonglong *)&(other->m_payload).m_firstOffendingSubstring.field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (this_00,(wchar_t *)pbVar3,
-               *(ulong64 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x10);
+              (this_00,(wchar_t *)_Ptr,
+               *(ulong64 *)&(other->m_payload).m_firstOffendingSubstring.field_0x10);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar4 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr_00 = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (&this->m_errorMessage != _Ptr_00) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr_00 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr_00;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar4,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr_00,*(ulong64 *)&(other->m_errorMessage).field_0x10
+              );
   }
   return this;
 }
@@ -4313,7 +4312,7 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
           (xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
            *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -4346,34 +4345,34 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -4387,7 +4386,7 @@ xbox_live_result<xbox::services::system::verify_string_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
 xbox_live_result<xbox::services::system::verify_string_result>
           (xbox_live_result<xbox::services::system::verify_string_result> *this,
-          xbox_live_result<xbox::services::system::verify_string_result> *param_1)
+          xbox_live_result<xbox::services::system::verify_string_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -4401,7 +4400,7 @@ xbox_live_result<xbox::services::system::verify_string_result>
   int iVar7;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
   
-  system::verify_string_result::verify_string_result(&this->m_payload);
+  services::system::verify_string_result::verify_string_result(&this->m_payload);
   (this->m_errorCode)._Myval = 0;
   iVar7 = std::_Execute_once((once_flag *)
                              &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
@@ -4420,42 +4419,42 @@ xbox_live_result<xbox::services::system::verify_string_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     this_01 = &(this->m_payload).m_firstOffendingSubstring;
-    pbVar1 = &(param_1->m_payload).m_firstOffendingSubstring;
-    (this->m_payload).m_resultCode = (param_1->m_payload).m_resultCode;
+    pbVar1 = &(other->m_payload).m_firstOffendingSubstring;
+    (this->m_payload).m_resultCode = (other->m_payload).m_resultCode;
     if (this_01 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(this_01);
-      uVar3 = *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x18;
       *(undefined8 *)this_01 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x8 = uVar3;
       *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x10 = uVar4;
       *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar6 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar2 = (param_1->m_errorCode)._Mycat;
-    pbVar8 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    uVar6 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar2 = (other->m_errorCode)._Mycat;
+    pbVar8 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar6;
     (this->m_errorCode)._Mycat = peVar2;
     if (this_00 != pbVar8) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar8;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar8 = 0;
     }
   }
@@ -4471,7 +4470,7 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
             *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                  *param_1)
+                  *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -4482,35 +4481,35 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Tidy(&this->m_payload);
     this_00 = &this->m_errorMessage;
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -4524,7 +4523,7 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 xbox_live_result<xbox::services::system::verify_string_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::operator=
           (xbox_live_result<xbox::services::system::verify_string_result> *this,
-          xbox_live_result<xbox::services::system::verify_string_result> *param_1)
+          xbox_live_result<xbox::services::system::verify_string_result> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -4537,43 +4536,43 @@ xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
   undefined4 uVar6;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
   
-  if (this != param_1) {
+  if (this != other) {
     this_00 = &(this->m_payload).m_firstOffendingSubstring;
-    pbVar1 = &(param_1->m_payload).m_firstOffendingSubstring;
-    (this->m_payload).m_resultCode = (param_1->m_payload).m_resultCode;
+    pbVar1 = &(other->m_payload).m_firstOffendingSubstring;
+    (this->m_payload).m_resultCode = (other->m_payload).m_resultCode;
     if (this_00 != pbVar1) {
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       _Tidy_deallocate(this_00);
-      uVar3 = *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar1;
       *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x8 = uVar3;
       *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x10 = uVar4;
       *(undefined8 *)&(this->m_payload).m_firstOffendingSubstring.field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_payload).m_firstOffendingSubstring.field_0x18 = 7;
+      *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x10 = 0;
+      *(undefined8 *)&(other->m_payload).m_firstOffendingSubstring.field_0x18 = 7;
       *(undefined2 *)pbVar1 = 0;
     }
-    uVar6 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar2 = (param_1->m_errorCode)._Mycat;
+    uVar6 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar2 = (other->m_errorCode)._Mycat;
     this_01 = &this->m_errorMessage;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar6;
     (this->m_errorCode)._Mycat = peVar2;
     if (this_01 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_01);
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar5 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar5 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_01 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
     return this;
@@ -4815,18 +4814,18 @@ std::
 vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
 ::_Ucopy<xbox::services::system::verify_string_result_*>
           (vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-           *this,verify_string_result *param_1,verify_string_result *param_2,
-          verify_string_result *param_3)
+           *this,verify_string_result *_First,verify_string_result *_Last,
+          verify_string_result *_Dest)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    param_3->m_resultCode = param_1->m_resultCode;
+  for (; _First != _Last; _First = _First + 1) {
+    _Dest->m_resultCode = _First->m_resultCode;
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-              (&param_3->m_firstOffendingSubstring,&param_1->m_firstOffendingSubstring);
-    param_3 = param_3 + 1;
+              (&_Dest->m_firstOffendingSubstring,&_First->m_firstOffendingSubstring);
+    _Dest = _Dest + 1;
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -4837,13 +4836,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
               *)this);
   return;
@@ -4857,13 +4856,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
               *)this);
   return;
@@ -4876,11 +4875,11 @@ void __thiscall
 std::
 vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
 ::_Destroy(vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-           *this,verify_string_result *param_1,verify_string_result *param_2)
+           *this,verify_string_result *_First,verify_string_result *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::system::verify_string_result::~verify_string_result(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::system::verify_string_result::~verify_string_result(_First);
   }
   return;
 }
@@ -4900,81 +4899,81 @@ shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbo
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  _CancellationTokenState *p_Var5;
-  undefined8 *puVar6;
-  longlong *plVar7;
-  xbox_services_error_code_category_impl *pxVar8;
+  _CancellationTokenState *_PTokenState;
+  undefined8 *puVar5;
+  longlong *plVar6;
+  xbox_services_error_code_category_impl *pxVar7;
   ulonglong local_58;
   undefined1 local_30 [16];
   scheduler_interface *local_20;
   
-  puVar6 = ::operator_new(0x218);
-  if (puVar6 == (undefined8 *)0x0) {
-    puVar6 = (undefined8 *)0x0;
+  puVar5 = ::operator_new(0x218);
+  if (puVar5 == (undefined8 *)0x0) {
+    puVar5 = (undefined8 *)0x0;
   }
   else {
-    *(undefined4 *)(puVar6 + 1) = 1;
-    *(undefined4 *)((longlong)puVar6 + 0xc) = 1;
-    *puVar6 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+    *(undefined4 *)(puVar5 + 1) = 1;
+    *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
+    *puVar5 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
               ::vftable;
     lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
-    plVar7 = (longlong *)0x0;
+    plVar6 = (longlong *)0x0;
     if (lVar4 != 0) {
       LOCK();
       piVar1 = (int *)(lVar4 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+      plVar6 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
     }
     local_30._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
     local_20 = param_2->_M_scheduler;
-    p_Var5 = *param_1;
-    if (plVar7 != (longlong *)0x0) {
+    _PTokenState = *param_1;
+    if (plVar6 != (longlong *)0x0) {
       LOCK();
-      *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+      *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
       UNLOCK();
     }
-    local_30._8_8_ = plVar7;
+    local_30._8_8_ = plVar6;
     Concurrency::details::_Task_impl_base::_Task_impl_base
-              ((_Task_impl_base *)(puVar6 + 2),p_Var5,(scheduler_ptr *)local_30);
-    ((_Task_impl_base *)(puVar6 + 2))->_padding_ =
+              ((_Task_impl_base *)(puVar5 + 2),_PTokenState,(scheduler_ptr *)local_30);
+    ((_Task_impl_base *)(puVar5 + 2))->_padding_ =
          (longlong)
          Concurrency::details::
          _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
          ::vftable;
     xbox::services::system::verify_string_result::verify_string_result
-              ((verify_string_result *)(puVar6 + 0x30));
-    *(undefined4 *)(puVar6 + 0x35) = 0;
-    puVar6[0x36] = 0;
-    pxVar8 = xbox::services::xbox_services_error_code_category();
-    local_58 = (ulonglong)(puVar6 + 0x30) & 0xffffffff00000000;
-    puVar6[0x35] = local_58;
-    puVar6[0x36] = pxVar8;
-    puVar6[0x39] = 0;
-    puVar6[0x3a] = 0xf;
-    *(undefined1 *)(puVar6 + 0x37) = 0;
-    puVar6[0x42] = 0;
-    if (plVar7 != (longlong *)0x0) {
+              ((verify_string_result *)(puVar5 + 0x30));
+    *(undefined4 *)(puVar5 + 0x35) = 0;
+    puVar5[0x36] = 0;
+    pxVar7 = xbox::services::xbox_services_error_code_category();
+    local_58 = (ulonglong)(puVar5 + 0x30) & 0xffffffff00000000;
+    puVar5[0x35] = local_58;
+    puVar5[0x36] = pxVar7;
+    puVar5[0x39] = 0;
+    puVar5[0x3a] = 0xf;
+    *(undefined1 *)(puVar5 + 0x37) = 0;
+    puVar5[0x42] = 0;
+    if (plVar6 != (longlong *)0x0) {
       LOCK();
-      plVar2 = plVar7 + 1;
+      plVar2 = plVar6 + 1;
       lVar4 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
       if ((int)lVar4 == 1) {
-        (**(code **)*plVar7)(plVar7);
+        (**(code **)*plVar6)(plVar6);
         LOCK();
-        piVar1 = (int *)((longlong)plVar7 + 0xc);
+        piVar1 = (int *)((longlong)plVar6 + 0xc);
         iVar3 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar3 == 1) {
-          (**(code **)(*plVar7 + 8))(plVar7);
+          (**(code **)(*plVar6 + 8))(plVar6);
         }
       }
     }
   }
-  *(undefined8 **)__return_storage_ptr__ = puVar6 + 2;
-  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar6;
+  *(undefined8 **)__return_storage_ptr__ = puVar5 + 2;
+  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar5;
   return __return_storage_ptr__;
 }
 
@@ -4988,31 +4987,31 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
         *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   verify_string_result *this_00;
-  verify_string_result *pvVar2;
+  verify_string_result *pvVar1;
   
   this_00 = *(verify_string_result **)this;
   if (this_00 != (verify_string_result *)0x0) {
-    pvVar2 = *(verify_string_result **)&this->field_0x8;
-    if (this_00 != pvVar2) {
+    pvVar1 = *(verify_string_result **)&this->field_0x8;
+    if (this_00 != pvVar1) {
       do {
         xbox::services::system::verify_string_result::~verify_string_result(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pvVar2);
+      } while (this_00 != pvVar1);
       this_00 = *(verify_string_result **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x28) * 0x28;
-    pvVar2 = this_00;
-    if (0xfff < uVar1) {
-      pvVar2 = *(verify_string_result **)&this_00[-1].m_firstOffendingSubstring.field_0x18;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x28) * 0x28;
+    pvVar1 = this_00;
+    if (0xfff < size) {
+      pvVar1 = *(verify_string_result **)&this_00[-1].m_firstOffendingSubstring.field_0x18;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pvVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar1);
+    ::operator_delete(pvVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -5170,8 +5169,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -5192,7 +5191,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1432c7271:
       iVar2 = _Mtx_unlock(local_78);
@@ -5202,9 +5201,10 @@ LAB_1432c7271:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1432c7244:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -5217,7 +5217,7 @@ LAB_1432c7244:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1432c7271;
     if ((int)this->_padding_ != 2) goto LAB_1432c7244;
-    if (!param_1) goto LAB_1432c7271;
+    if (!_SynchronousCancel) goto LAB_1432c7271;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -5262,8 +5262,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>::
 _CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -5284,7 +5284,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_1432c7471:
       iVar2 = _Mtx_unlock(local_78);
@@ -5294,9 +5294,10 @@ LAB_1432c7471:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_1432c7444:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -5309,7 +5310,7 @@ LAB_1432c7444:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_1432c7471;
     if ((int)this->_padding_ != 2) goto LAB_1432c7444;
-    if (!param_1) goto LAB_1432c7471;
+    if (!_SynchronousCancel) goto LAB_1432c7471;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -5355,14 +5356,14 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
            *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   forward_iterator_tag local_28;
   undefined8 local_20;
@@ -5372,28 +5373,28 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_18 = param_1;
-  if (&(this->_M_Result)._Result != param_1) {
+  local_18 = _Result;
+  if (&(this->_M_Result)._Result != _Result) {
     std::
     vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
     ::_Assign_range<xbox::services::system::verify_string_result_*>
               ((vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-                *)&this->_M_Result,*(verify_string_result **)&param_1->m_payload,
-               *(verify_string_result **)&(param_1->m_payload).field_0x8,local_28);
+                *)&this->_M_Result,*(verify_string_result **)&_Result->m_payload,
+               *(verify_string_result **)&(_Result->m_payload).field_0x8,local_28);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -5418,7 +5419,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::
   xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -5433,7 +5434,7 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>::
 _FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-           *this,xbox_live_result<xbox::services::system::verify_string_result> *param_1)
+           *this,xbox_live_result<xbox::services::system::verify_string_result> *_Result)
 
 {
   int iVar1;
@@ -5444,9 +5445,9 @@ _FinalizeAndRunContinuations
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = _Result;
   xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::operator=
-            (&(this->_M_Result)._Result,param_1);
+            (&(this->_M_Result)._Result,_Result);
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -5467,7 +5468,7 @@ _FinalizeAndRunContinuations
     _Task_impl_base::_RunTaskContinuations((_Task_impl_base *)this);
   }
   xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
-  ~xbox_live_result<xbox::services::system::verify_string_result>(param_1);
+  ~xbox_live_result<xbox::services::system::verify_string_result>(_Result);
   return;
 }
 
@@ -5482,7 +5483,7 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-            *param_1)
+            *_Result)
 
 {
   longlong lVar1;
@@ -5495,11 +5496,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
   undefined1 local_b8 [16];
@@ -5516,11 +5517,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_48 = param_1;
+  local_48 = _Result;
   if ((*(char *)(lVar6 + 0xc0) == '\0') && (*(char *)(lVar6 + 0xc1) == '\0')) {
     local_b8 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
               *)0x0;
     local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
@@ -5537,49 +5538,49 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
       Concurrency::details::
       _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
       ::Set((_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-             *)(lVar1 + 0x68),param_1);
+             *)(lVar1 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc0) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_b8 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                   *)local_b8._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                  *)local_b8._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_b8._8_8_ = puVar2[1];
-        local_b8._0_8_ = psVar10;
+        local_b8._0_8_ = psVar9;
         puVar2[1] = 0;
         local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                *)local_b8._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                 *)local_b8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+               *)local_b8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                *)local_b8._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_c8 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -5595,61 +5596,58 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
             _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-                         **)psVar10,&local_90);
+                         **)psVar9,&local_90);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                  *)local_b8._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                            *)local_b8._8_8_);
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                   *)local_b8._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                  *)local_b8._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
                     *)local_b8);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::
       xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
       ::
       ~xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                (param_1);
+                (_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>
                   *)local_b8);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -5661,7 +5659,7 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-            (param_1);
+            (_Result);
   return false;
 }
 
@@ -5675,7 +5673,7 @@ bool __thiscall
 Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-      *this,xbox_live_result<xbox::services::system::verify_string_result> *param_1)
+      *this,xbox_live_result<xbox::services::system::verify_string_result> *_Result)
 
 {
   longlong lVar1;
@@ -5688,11 +5686,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_f8 [32];
   longlong *local_d8;
   undefined1 local_c8 [16];
@@ -5707,11 +5705,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
   local_a8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_f8;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_48 = param_1;
+  local_48 = _Result;
   if ((*(char *)(lVar6 + 0xd0) == '\0') && (*(char *)(lVar6 + 0xd1) == '\0')) {
     local_c8 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
               *)0x0;
     local_b8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
@@ -5727,49 +5725,49 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
     if ((*(char *)(lVar1 + 0xd0) == '\0') && (*(char *)(lVar1 + 0xd1) == '\0')) {
       xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::operator=
                 ((xbox_live_result<xbox::services::system::verify_string_result> *)(lVar1 + 0x68),
-                 param_1);
+                 _Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd0) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_c8 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                  *)local_c8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                   *)local_c8._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                 *)local_c8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                  *)local_c8._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_c8._8_8_ = puVar2[1];
-        local_c8._0_8_ = psVar10;
+        local_c8._0_8_ = psVar9;
         puVar2[1] = 0;
         local_b8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_b8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                  *)local_c8._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                 *)local_c8._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                *)local_c8._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                 *)local_c8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+               *)local_c8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                *)local_c8._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_d8 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -5783,58 +5781,55 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
             _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-                         **)psVar10,&local_a0);
+                         **)psVar9,&local_a0);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                  *)local_c8._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                            *)local_c8._8_8_);
         psVar7 = local_b8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                  *)local_c8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                   *)local_c8._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                 *)local_c8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                  *)local_c8._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
                     *)local_c8);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
-      ~xbox_live_result<xbox::services::system::verify_string_result>(param_1);
+      ~xbox_live_result<xbox::services::system::verify_string_result>(_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>
                   *)local_c8);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -5843,7 +5838,7 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
     }
   }
   xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
-  ~xbox_live_result<xbox::services::system::verify_string_result>(param_1);
+  ~xbox_live_result<xbox::services::system::verify_string_result>(_Result);
   return false;
 }
 
@@ -5853,36 +5848,35 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
 verify_string_result * __cdecl
 std::
 _Copy_unchecked<xbox::services::system::verify_string_result_*,xbox::services::system::verify_string_result_*>
-          (verify_string_result *param_1,verify_string_result *param_2,verify_string_result *param_3
-          )
+          (verify_string_result *_First,verify_string_result *_Last,verify_string_result *_Dest)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
-  longlong lVar3;
+  longlong lVar2;
   
-  if (param_1 != param_2) {
-    lVar3 = (longlong)param_3 - (longlong)param_1;
+  if (_First != _Last) {
+    lVar2 = (longlong)_Dest - (longlong)_First;
     do {
-      pbVar2 = &param_1->m_firstOffendingSubstring;
+      pbVar1 = &_First->m_firstOffendingSubstring;
       this = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)pbVar2 + lVar3);
-      param_3->m_resultCode = *(verify_string_result_code *)((longlong)(pbVar2 + -1) + 0x18);
-      if (this != pbVar2) {
-        pbVar1 = pbVar2;
-        if (7 < *(ulonglong *)&pbVar2->field_0x18) {
-          pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar2;
+             ((longlong)pbVar1 + lVar2);
+      _Dest->m_resultCode = *(verify_string_result_code *)((longlong)(pbVar1 + -1) + 0x18);
+      if (this != pbVar1) {
+        _Ptr = pbVar1;
+        if (7 < *(ulonglong *)&pbVar1->field_0x18) {
+          _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                  pbVar1;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (this,(wchar_t *)pbVar1,*(ulong64 *)&pbVar2->field_0x10);
+                  (this,(wchar_t *)_Ptr,*(ulong64 *)&pbVar1->field_0x10);
       }
-      param_1 = (verify_string_result *)(pbVar2 + 1);
-      param_3 = param_3 + 1;
-    } while ((verify_string_result *)(pbVar2 + 1) != param_2);
+      _First = (verify_string_result *)(pbVar1 + 1);
+      _Dest = _Dest + 1;
+    } while ((verify_string_result *)(pbVar1 + 1) != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -5893,66 +5887,66 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
   local_50;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[7].field_0x8 == 0) {
     if (*(char *)(this_00 + 8) == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::
     xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
     ::
@@ -5964,11 +5958,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
     _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-                 **)param_1,&local_50);
+                 **)_TaskParam,&local_50);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
   }
   return;
 }
@@ -5981,65 +5975,65 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<xbox::services::system::verify_string_result> local_60;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)(this_00 + 8) == 0) {
     if (this_00[8].field_0x10 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
     xbox_live_result<xbox::services::system::verify_string_result>
               (&local_60,
@@ -6049,11 +6043,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::system::v
     _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>::
     _FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-                 **)param_1,&local_60);
+                 **)_TaskParam,&local_60);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0xc0);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0xc0);
   }
   return;
 }
@@ -6065,7 +6059,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -6078,7 +6072,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           (task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -6095,7 +6089,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
 task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
           (task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
            *this,task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -6105,10 +6099,10 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -6118,7 +6112,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -6126,21 +6120,22 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -6151,50 +6146,51 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -6224,7 +6220,7 @@ Concurrency::task<xbox::services::xbox_live_result<xbox::services::system::verif
 task<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
           (task<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
            *this,task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -6234,10 +6230,10 @@ task<xbox::services::xbox_live_result<xbox::services::system::verify_string_resu
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -6247,7 +6243,7 @@ task<xbox::services::xbox_live_result<xbox::services::system::verify_string_resu
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -6255,21 +6251,22 @@ task<xbox::services::xbox_live_result<xbox::services::system::verify_string_resu
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -6280,50 +6277,51 @@ task<xbox::services::xbox_live_result<xbox::services::system::verify_string_resu
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -6716,7 +6714,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -6733,21 +6731,21 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -6791,7 +6789,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -6806,7 +6804,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -6834,7 +6832,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
 void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>::
 _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-            *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+            *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -6853,20 +6851,20 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::system::verify
   undefined1 local_40 [16];
   scheduler_interface *local_30;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._8_8_ = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_30 = param_2->_M_scheduler;
+  local_40._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_30 = _Scheduler->_M_scheduler;
   local_res10 = local_40;
-  local_res8 = param_1;
-  local_res18 = param_2;
+  local_res8 = _Ct;
+  local_res18 = _Scheduler;
   std::
   make_shared<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>,Concurrency::details::_CancellationTokenState_*_&,Concurrency::scheduler_ptr_&>
             (&local_50,&local_res8,(scheduler_ptr *)local_40);
@@ -6910,7 +6908,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::system::verify
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -6925,7 +6923,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::system::verify
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar5 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar5 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar5 + 1;
@@ -7183,7 +7181,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -7193,7 +7191,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -7244,15 +7242,15 @@ LAB_1432c76b5:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -7293,15 +7291,15 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
 ::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,std::function<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>,xbox::services::xbox_live_result<xbox::services::system::verify_string_result>,std::function<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   undefined8 *puVar1;
   void *pvVar2;
   longlong *plVar3;
-  xbox_live_result<xbox::services::system::verify_string_result> *pxVar4;
-  void *pvVar5;
-  ulong64 uVar6;
+  xbox_live_result<xbox::services::system::verify_string_result> *_Result;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_178 [32];
   longlong *local_158;
   longlong local_150 [7];
@@ -7349,15 +7347,15 @@ LAB_1432c78ae:
               (local_118,CONCAT71((int7)((ulonglong)local_150 >> 8),local_118 != local_150));
     local_118 = (longlong *)0x0;
   }
-  pxVar4 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>)>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-                     (this,&local_108,
-                      (function<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>)>
-                       *)local_a8,&local_68);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>)>,xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
+                      (this,&local_108,
+                       (function<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>___cdecl(xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>)>
+                        *)local_a8,&local_68);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>::
   _FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-              *)this->_padding_,pxVar4);
+              *)this->_padding_,_Result);
   if (local_70 != (longlong *)0x0) {
     (**(code **)(*local_70 + 0x20))
               (local_70,CONCAT71((int7)((ulonglong)local_a8 >> 8),local_70 != (longlong *)local_a8))
@@ -7365,18 +7363,18 @@ LAB_1432c78ae:
     local_70 = (longlong *)0x0;
   }
   if (0xf < (ulonglong)local_68.m_errorMessage._24_8_) {
-    uVar6 = local_68.m_errorMessage._24_8_ + 1;
+    size = local_68.m_errorMessage._24_8_ + 1;
     pvVar2 = (void *)CONCAT71(local_68.m_errorMessage._1_7_,local_68.m_errorMessage._0_1_);
-    pvVar5 = pvVar2;
-    if (0xfff < uVar6) {
-      uVar6 = local_68.m_errorMessage._24_8_ + 0x28;
-      pvVar5 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar5))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = local_68.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
   }
   local_68.m_errorMessage._16_8_ = 0;
   local_68.m_errorMessage._24_8_ = 0xf;
@@ -7653,8 +7651,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
   local_50;
   undefined1 local_40 [8];
@@ -7668,17 +7666,17 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -7734,8 +7732,8 @@ create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
   local_50;
   undefined1 local_40 [8];
@@ -7749,17 +7747,17 @@ create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -7818,8 +7816,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
   longlong *plVar4;
   longlong *plVar5;
   xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-  *pxVar6;
-  task_options *ptVar7;
+  *_Result;
+  task_options *ptVar6;
   undefined1 auStack_128 [32];
   longlong *local_108;
   longlong *plStack_100;
@@ -7863,15 +7861,15 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
     plStack_100 = plVar5;
   }
   local_108 = plStack_100 + 2;
-  pxVar6 = xbox::services::
-           xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-           ::
-           xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
-                     (&local_e0,param_1);
+  _Result = xbox::services::
+            xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
+            ::
+            xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>
+                      (&local_e0,param_1);
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-         *)&local_108,pxVar6);
-  ptVar7 = task_options::task_options(&local_98,param_2);
+         *)&local_108,_Result);
+  ptVar6 = task_options::task_options(&local_98,param_2);
   plVar5 = plStack_100;
   if (plStack_100 != (longlong *)0x0) {
     LOCK();
@@ -7883,7 +7881,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>
-              *)&local_f8,ptVar7);
+              *)&local_f8,ptVar6);
   plVar4 = plStack_100;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -7932,8 +7930,8 @@ task_from_result<xbox::services::xbox_live_result<xbox::services::system::verify
   longlong *plVar4;
   longlong *plVar5;
   xbox_services_error_code_category_impl *pxVar6;
-  xbox_live_result<xbox::services::system::verify_string_result> *pxVar7;
-  task_options *ptVar8;
+  xbox_live_result<xbox::services::system::verify_string_result> *_Result;
+  task_options *ptVar7;
   undefined1 auStack_158 [32];
   verify_string_result *local_138;
   xbox_services_error_code_category_impl *pxStack_130;
@@ -7983,12 +7981,12 @@ task_from_result<xbox::services::xbox_live_result<xbox::services::system::verify
     plStack_120 = plVar5;
   }
   local_128 = plStack_120 + 2;
-  pxVar7 = xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
-           xbox_live_result<xbox::services::system::verify_string_result>(&local_108,param_1);
+  _Result = xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
+            xbox_live_result<xbox::services::system::verify_string_result>(&local_108,param_1);
   task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-         *)&local_128,pxVar7);
-  ptVar8 = task_options::task_options(&local_b0,param_2);
+         *)&local_128,_Result);
+  ptVar7 = task_options::task_options(&local_b0,param_2);
   plVar5 = plStack_120;
   if (plStack_120 != (longlong *)0x0) {
     LOCK();
@@ -8000,7 +7998,7 @@ task_from_result<xbox::services::xbox_live_result<xbox::services::system::verify
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>
-              *)&local_138,ptVar8);
+              *)&local_138,ptVar7);
   plVar4 = plStack_120;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -8247,23 +8245,23 @@ xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::a
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -8285,28 +8283,28 @@ xbox::services::xbox_live_result<xbox::services::system::verify_string_result>::
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  system::verify_string_result::~verify_string_result(&this->m_payload);
+  services::system::verify_string_result::~verify_string_result(&this->m_payload);
   return;
 }
 
@@ -8319,24 +8317,24 @@ xbox::services::system::verify_string_result::~verify_string_result(verify_strin
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->m_firstOffendingSubstring).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->m_firstOffendingSubstring).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->m_firstOffendingSubstring;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x18 = 7;
   *(undefined8 *)&(this->m_firstOffendingSubstring).field_0x10 = 0;

@@ -39,23 +39,23 @@ NetInit * __thiscall NetInit::NetInit(NetInit *this)
 // 1413E6D50  Start  (qcommon/net_init.cpp:54)
 
 void __thiscall
-NetInit::Start(NetInit *this,NetEventListener *param_1,bdSocketRouterListener *param_2)
+NetInit::Start(NetInit *this,NetEventListener *listener,bdSocketRouterListener *routerListener)
 
 {
   bool bVar1;
-  NetMode NVar2;
+  NetMode mode;
   
-  this->m_routerListener = param_2;
-  this->m_listener = param_1;
-  NVar2 = NET_MODE_OFFLINE;
+  this->m_routerListener = routerListener;
+  this->m_listener = listener;
+  mode = NET_MODE_OFFLINE;
   if (this->m_config->flow - NET_INITFLOW_ONLINE < 2) {
     bVar1 = Live_IsOffline();
-    NVar2 = NET_MODE_OFFLINE;
+    mode = NET_MODE_OFFLINE;
     if (!bVar1) {
-      NVar2 = NET_MODE_ONLINE;
+      mode = NET_MODE_ONLINE;
     }
   }
-  DemonwareStart(this,NVar2);
+  DemonwareStart(this,mode);
   return;
 }
 
@@ -129,50 +129,50 @@ void __thiscall NetInit::Frame(NetInit *this)
 
 bool __thiscall
 bdSocketRouterRelayManager::shouldUseRelay
-          (bdSocketRouterRelayManager *this,bdReference<bdCommonAddr> param_1,
-          bdReference<bdCommonAddr> param_2,bool param_3)
+          (bdSocketRouterRelayManager *this,bdReference<bdCommonAddr> local,
+          bdReference<bdCommonAddr> remote,bool initialResult)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((local.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((local.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(local.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (local.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
-  return param_3;
+  return initialResult;
 }
 
 
 // 1413E68B0  Reset  (qcommon/net_init.cpp:89)
 
 void __thiscall
-NetInit::Reset(NetInit *this,NetConfig *param_1,NetThread *param_2,NetLoopback *param_3)
+NetInit::Reset(NetInit *this,NetConfig *config,NetThread *thread,NetLoopback *loopback)
 
 {
   longlong *plVar1;
@@ -186,10 +186,10 @@ NetInit::Reset(NetInit *this,NetConfig *param_1,NetThread *param_2,NetLoopback *
   NET_EnterCriticalSection();
   dwNetStop();
   NET_ExitCriticalSection();
-  NetRelay::Reset(&this->m_relay,param_1);
-  this->m_config = param_1;
-  this->m_thread = param_2;
-  this->m_loopback = param_3;
+  NetRelay::Reset(&this->m_relay,config);
+  this->m_config = config;
+  this->m_thread = thread;
+  this->m_loopback = loopback;
   this->m_offlinePending = false;
   this->m_onlineAttempted = false;
   this->m_localAddrResolved = false;
@@ -244,49 +244,49 @@ bdReference<bdCommonAddr> * __thiscall NetInit::GetLocalAddr(NetInit *this)
 
 bool __thiscall
 bdSocketRouterRelayManager::shouldUseRelayIfNatTravFails
-          (bdSocketRouterRelayManager *this,bdReference<bdCommonAddr> param_1,
-          bdReference<bdCommonAddr> param_2,bool param_3)
+          (bdSocketRouterRelayManager *this,bdReference<bdCommonAddr> local,
+          bdReference<bdCommonAddr> remote,bool initialResult)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((local.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((local.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(local.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (local.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
-  return param_3;
+  return initialResult;
 }
 
 
 // 1413E69F0  SetLocalAddr  (qcommon/net_init.cpp:121)
 
-void __thiscall NetInit::SetLocalAddr(NetInit *this,bdCommonAddr *param_1)
+void __thiscall NetInit::SetLocalAddr(NetInit *this,bdCommonAddr *localAddr)
 
 {
   bdCommonAddr *this_00;
@@ -301,9 +301,9 @@ void __thiscall NetInit::SetLocalAddr(NetInit *this,bdCommonAddr *param_1)
   bdFixedArray<bdAddr,5> *pbVar9;
   
   this_00 = (this->m_localAddr).m_ptr;
-  bdReferencable::operator=((bdReferencable *)this_00,(bdReferencable *)param_1);
+  bdReferencable::operator=((bdReferencable *)this_00,(bdReferencable *)localAddr);
   lVar8 = 6;
-  pbVar7 = &param_1->m_localAddrs;
+  pbVar7 = &localAddr->m_localAddrs;
   pbVar9 = &this_00->m_localAddrs;
   do {
     lVar1 = pbVar7->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align;
@@ -342,51 +342,51 @@ void __thiscall NetInit::SetLocalAddr(NetInit *this,bdCommonAddr *param_1)
     pbVar7 = (bdFixedArray<bdAddr,5> *)&pbVar7->m_array[0].m_relayRoute;
     pbVar9 = (bdFixedArray<bdAddr,5> *)&pbVar9->m_array[0].m_relayRoute;
   } while (lVar8 != 0);
-  lVar1 = (param_1->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x18);
+  lVar1 = (localAddr->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this_00->m_publicAddr).m_address.inUn =
-       *(undefined8 *)&(param_1->m_publicAddr).m_address.inUn;
+       *(undefined8 *)&(localAddr->m_publicAddr).m_address.inUn;
   (this_00->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_publicAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(localAddr->m_publicAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this_00->m_publicAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_1->m_publicAddr).m_relayRoute.m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_publicAddr).m_relayRoute.field_0xc;
-  (this_00->m_publicAddr).m_relayRoute.m_relayID = (param_1->m_publicAddr).m_relayRoute.m_relayID;
+  uVar5 = (localAddr->m_publicAddr).m_relayRoute.m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(localAddr->m_publicAddr).m_relayRoute.field_0xc;
+  (this_00->m_publicAddr).m_relayRoute.m_relayID = (localAddr->m_publicAddr).m_relayRoute.m_relayID;
   (this_00->m_publicAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this_00->m_publicAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&(param_1->m_publicAddr).field_0x94;
-  (this_00->m_publicAddr).m_type = (param_1->m_publicAddr).m_type;
+  uVar6 = *(undefined4 *)&(localAddr->m_publicAddr).field_0x94;
+  (this_00->m_publicAddr).m_type = (localAddr->m_publicAddr).m_type;
   *(undefined4 *)&(this_00->m_publicAddr).field_0x94 = uVar6;
-  this_00->m_natType = param_1->m_natType;
-  this_00->m_hash = param_1->m_hash;
-  this_00->m_isLoopback = param_1->m_isLoopback;
-  this_00->m_platformID = param_1->m_platformID;
-  bdRelayJoinData::operator=(&this_00->m_joinData,&param_1->m_joinData);
+  this_00->m_natType = localAddr->m_natType;
+  this_00->m_hash = localAddr->m_hash;
+  this_00->m_isLoopback = localAddr->m_isLoopback;
+  this_00->m_platformID = localAddr->m_platformID;
+  bdRelayJoinData::operator=(&this_00->m_joinData,&localAddr->m_joinData);
   this->m_localAddrResolved = true;
   return;
 }
@@ -479,7 +479,7 @@ void __thiscall NetInit::OnlineTransition(NetInit *this)
 // 1413E7110  handleMigrate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouterconfig.h:151)
 
 void __thiscall
-bdSocketRouterRelayManager::handleMigrate(bdSocketRouterRelayManager *this,bdAddr *param_1)
+bdSocketRouterRelayManager::handleMigrate(bdSocketRouterRelayManager *this,bdAddr *relayAddr)
 
 {
   return;
@@ -539,17 +539,17 @@ bdSocketRouterRelayManager::onRelayAssociationError(bdSocketRouterRelayManager *
 // ptradd PTRSUB 14cee96a0 360 1
 // ptradd PTRSUB 14f90d8c8 40 1
 
-bool __cdecl NetInit::DemonwareCallback(bool param_1,NetMode param_2,NetMode *param_3)
+bool __cdecl NetInit::DemonwareCallback(bool success,NetMode mode,NetMode *nextMode)
 
 {
   NetInitFlow NVar1;
   NetEventListener *pNVar2;
   NetInit *this;
   bool bVar3;
-  char *pcVar4;
-  ulong64 uVar5;
-  int iVar6;
-  char *pcVar7;
+  char *fmt;
+  ulong64 socket;
+  int line;
+  char *expr;
   
   this = ::s_instance;
   if (::s_instance == (NetInit *)0x0) {
@@ -557,60 +557,60 @@ bool __cdecl NetInit::DemonwareCallback(bool param_1,NetMode param_2,NetMode *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(s_instance != 0)","%s");
   }
-  if (param_1) {
+  if (success) {
     NVar1 = ::s_instance->m_config->flow;
     if (NVar1 == NET_INITFLOW_OFFLINE) {
-      if (param_2 != NET_MODE_OFFLINE) {
-        iVar6 = 0xdf;
-        pcVar7 = "(mode == NET_MODE_OFFLINE)";
-        pcVar4 = "%s\n\tExpected only offline";
+      if (mode != NET_MODE_OFFLINE) {
+        line = 0xdf;
+        expr = "(mode == NET_MODE_OFFLINE)";
+        fmt = "%s\n\tExpected only offline";
 LAB_1413e5b03:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",iVar6,
-                           ASSERT_TYPE_ASSERT,pcVar7,pcVar4);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",line,
+                           ASSERT_TYPE_ASSERT,expr,fmt);
       }
     }
     else if (NVar1 == NET_INITFLOW_ONLINE) {
-      if (param_2 != NET_MODE_ONLINE) {
-        iVar6 = 0xe2;
-        pcVar7 = "(mode == NET_MODE_ONLINE)";
-        pcVar4 = "%s\n\tExpected only online";
+      if (mode != NET_MODE_ONLINE) {
+        line = 0xe2;
+        expr = "(mode == NET_MODE_ONLINE)";
+        fmt = "%s\n\tExpected only online";
         goto LAB_1413e5b03;
       }
     }
-    else if (((NVar1 == NET_INITFLOW_OFFLINE_PRIMARY) && (param_2 == NET_MODE_OFFLINE)) &&
+    else if (((NVar1 == NET_INITFLOW_OFFLINE_PRIMARY) && (mode == NET_MODE_OFFLINE)) &&
             (::s_instance->m_onlineAttempted == false)) {
-      *param_3 = NET_MODE_ONLINE;
+      *nextMode = NET_MODE_ONLINE;
       this->m_onlineAttempted = true;
     }
     InitLocalAddr(this);
-    if (param_2 == NET_MODE_ONLINE) {
+    if (mode == NET_MODE_ONLINE) {
       (**(code **)(QosPayload::ms_qosPayload._padding_ + 0x28))(&QosPayload::ms_qosPayload);
       (**(code **)(QosPayload::ms_qosPayload._padding_ + 0x20))(&QosPayload::ms_qosPayload);
     }
   }
   else {
-    if ((param_2 == NET_MODE_ONLINE) && (::s_instance->m_config->flow != NET_INITFLOW_ONLINE)) {
-      *param_3 = NET_MODE_OFFLINE;
+    if ((mode == NET_MODE_ONLINE) && (::s_instance->m_config->flow != NET_INITFLOW_ONLINE)) {
+      *nextMode = NET_MODE_OFFLINE;
       return true;
     }
     if ((net_require_demonware->current).enabled != false) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144018d48);
     }
   }
-  if (*param_3 == NET_MODE_NONE) {
+  if (*nextMode == NET_MODE_NONE) {
     pNVar2 = this->m_listener;
     if (pNVar2 != (NetEventListener *)0x0) {
-      (**(code **)*pNVar2)(pNVar2,param_1);
+      (**(code **)*pNVar2)(pNVar2,success);
     }
-    if ((param_1) && (bVar3 = NetThread::IsStarted(this->m_thread), !bVar3)) {
-      uVar5 = dwGetGameSocket();
-      if (uVar5 == 0xffffffffffffffff) {
+    if ((success) && (bVar3 = NetThread::IsStarted(this->m_thread), !bVar3)) {
+      socket = dwGetGameSocket();
+      if (socket == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",0x139,
                            ASSERT_TYPE_ASSERT,"(socket != ( ~0ULL ))","%s");
       }
-      NetThread::Start(this->m_thread,uVar5,this->m_config);
+      NetThread::Start(this->m_thread,socket,this->m_config);
     }
   }
   return true;
@@ -619,7 +619,7 @@ LAB_1413e5b03:
 
 // 1413E5F00  DemonwareStart  (qcommon/net_init.cpp:188)
 
-void __thiscall NetInit::DemonwareStart(NetInit *this,NetMode param_1)
+void __thiscall NetInit::DemonwareStart(NetInit *this,NetMode mode)
 
 {
   if (this->m_thread == (NetThread *)0x0) {
@@ -629,7 +629,7 @@ void __thiscall NetInit::DemonwareStart(NetInit *this,NetMode param_1)
   }
   NetThread::Stop(this->m_thread);
   NET_EnterCriticalSection();
-  dwNetStart(param_1,this->m_routerListener,(bdSocketRouterRelayManager *)&this->m_relayOverride,
+  dwNetStart(mode,this->m_routerListener,(bdSocketRouterRelayManager *)&this->m_relayOverride,
              DemonwareCallback);
   NET_ExitCriticalSection();
   return;
@@ -657,71 +657,71 @@ void __thiscall NetInit::DemonwareStop(NetInit *this)
 // ptradd PTRSUB 14f90d8c8 40 1
 
 bool __thiscall
-NetInit::DemonwareCompleted(NetInit *this,bool param_1,NetMode param_2,NetMode *param_3)
+NetInit::DemonwareCompleted(NetInit *this,bool success,NetMode mode,NetMode *nextMode)
 
 {
   NetInitFlow NVar1;
   NetEventListener *pNVar2;
   bool bVar3;
-  char *pcVar4;
-  ulong64 uVar5;
-  int iVar6;
-  char *pcVar7;
+  char *fmt;
+  ulong64 socket;
+  int line;
+  char *expr;
   
-  if (param_1) {
+  if (success) {
     NVar1 = this->m_config->flow;
     if (NVar1 == NET_INITFLOW_OFFLINE) {
-      if (param_2 != NET_MODE_OFFLINE) {
-        iVar6 = 0xdf;
-        pcVar7 = "(mode == NET_MODE_OFFLINE)";
-        pcVar4 = "%s\n\tExpected only offline";
+      if (mode != NET_MODE_OFFLINE) {
+        line = 0xdf;
+        expr = "(mode == NET_MODE_OFFLINE)";
+        fmt = "%s\n\tExpected only offline";
 LAB_1413e5d5c:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",iVar6,
-                           ASSERT_TYPE_ASSERT,pcVar7,pcVar4);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",line,
+                           ASSERT_TYPE_ASSERT,expr,fmt);
       }
     }
     else if (NVar1 == NET_INITFLOW_ONLINE) {
-      if (param_2 != NET_MODE_ONLINE) {
-        iVar6 = 0xe2;
-        pcVar7 = "(mode == NET_MODE_ONLINE)";
-        pcVar4 = "%s\n\tExpected only online";
+      if (mode != NET_MODE_ONLINE) {
+        line = 0xe2;
+        expr = "(mode == NET_MODE_ONLINE)";
+        fmt = "%s\n\tExpected only online";
         goto LAB_1413e5d5c;
       }
     }
-    else if (((NVar1 == NET_INITFLOW_OFFLINE_PRIMARY) && (param_2 == NET_MODE_OFFLINE)) &&
+    else if (((NVar1 == NET_INITFLOW_OFFLINE_PRIMARY) && (mode == NET_MODE_OFFLINE)) &&
             (this->m_onlineAttempted == false)) {
-      *param_3 = NET_MODE_ONLINE;
+      *nextMode = NET_MODE_ONLINE;
       this->m_onlineAttempted = true;
     }
     InitLocalAddr(this);
-    if (param_2 == NET_MODE_ONLINE) {
+    if (mode == NET_MODE_ONLINE) {
       (**(code **)(QosPayload::ms_qosPayload._padding_ + 0x28))(&QosPayload::ms_qosPayload);
       (**(code **)(QosPayload::ms_qosPayload._padding_ + 0x20))(&QosPayload::ms_qosPayload);
     }
   }
   else {
-    if ((param_2 == NET_MODE_ONLINE) && (this->m_config->flow != NET_INITFLOW_ONLINE)) {
-      *param_3 = NET_MODE_OFFLINE;
+    if ((mode == NET_MODE_ONLINE) && (this->m_config->flow != NET_INITFLOW_ONLINE)) {
+      *nextMode = NET_MODE_OFFLINE;
       return true;
     }
     if ((net_require_demonware->current).enabled != false) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144018d48);
     }
   }
-  if (*param_3 == NET_MODE_NONE) {
+  if (*nextMode == NET_MODE_NONE) {
     pNVar2 = this->m_listener;
     if (pNVar2 != (NetEventListener *)0x0) {
-      (**(code **)*pNVar2)(pNVar2,param_1);
+      (**(code **)*pNVar2)(pNVar2,success);
     }
-    if ((param_1) && (bVar3 = NetThread::IsStarted(this->m_thread), !bVar3)) {
-      uVar5 = dwGetGameSocket();
-      if (uVar5 == 0xffffffffffffffff) {
+    if ((success) && (bVar3 = NetThread::IsStarted(this->m_thread), !bVar3)) {
+      socket = dwGetGameSocket();
+      if (socket == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",0x139,
                            ASSERT_TYPE_ASSERT,"(socket != ( ~0ULL ))","%s");
       }
-      NetThread::Start(this->m_thread,uVar5,this->m_config);
+      NetThread::Start(this->m_thread,socket,this->m_config);
     }
   }
   return true;
@@ -777,14 +777,14 @@ void __thiscall NetInit::RelayDisconnected(NetInit *this)
   bool bVar10;
   char cVar11;
   ushort uVar12;
-  bdNATType bVar13;
+  bdNATType natType;
   bdNetImpl *this_00;
-  bdAddr *pbVar14;
-  bdCommonAddr *pbVar15;
-  bdFixedArray<bdAddr,5> *pbVar16;
+  bdAddr *other;
+  bdCommonAddr *pbVar13;
+  bdFixedArray<bdAddr,5> *pbVar14;
   bdSocketRouter *this_01;
-  bdFixedArray<bdAddr,5> *pbVar17;
-  longlong lVar18;
+  bdFixedArray<bdAddr,5> *pbVar15;
+  longlong lVar16;
   undefined1 auStackY_1d8 [32];
   bdReference<bdCommonAddr> bStack_1a8;
   bdCommonAddr *pbStack_1a0;
@@ -807,39 +807,39 @@ void __thiscall NetInit::RelayDisconnected(NetInit *this)
   if (!bVar10) {
     Com_Printf(0x19,"[NET] ========== Local common address changed =========\n");
     if ((net_simulate_port_remapping->current).enabled != false) {
-      pbVar14 = bdCommonAddr::getPublicAddr(bStack_1a8.m_ptr);
-      bdAddr::bdAddr(&bStack_188,pbVar14);
+      other = bdCommonAddr::getPublicAddr(bStack_1a8.m_ptr);
+      bdAddr::bdAddr(&bStack_188,other);
       uVar12 = bdSockAddr::getPort(&bStack_188.m_address);
       uVar12 = uVar12 + s_publicPortOffset;
       s_publicPortOffset = s_publicPortOffset + 1;
       bdSockAddr::setPort(&bStack_188.m_address,uVar12);
-      pbVar15 = bdMemory::allocate(0x4e0);
-      pbStack_1a0 = pbVar15;
-      if (pbVar15 == (bdCommonAddr *)0x0) {
-        pbVar15 = (bdCommonAddr *)0x0;
+      pbVar13 = bdMemory::allocate(0x4e0);
+      pbStack_1a0 = pbVar13;
+      if (pbVar13 == (bdCommonAddr *)0x0) {
+        pbVar13 = (bdCommonAddr *)0x0;
       }
       else {
-        bVar13 = bdCommonAddr::getNATType(bStack_1a8.m_ptr);
-        pbVar16 = bdCommonAddr::getLocalAddrs(bStack_1a8.m_ptr);
-        pbVar15 = bdCommonAddr::bdCommonAddr
-                            (pbVar15,pbVar16,&bStack_188,bVar13,BD_PLATFORM_ID_XBOXONE);
+        natType = bdCommonAddr::getNATType(bStack_1a8.m_ptr);
+        pbVar14 = bdCommonAddr::getLocalAddrs(bStack_1a8.m_ptr);
+        pbVar13 = bdCommonAddr::bdCommonAddr
+                            (pbVar13,pbVar14,&bStack_188,natType,BD_PLATFORM_ID_XBOXONE);
       }
       if (bStack_1a8.m_ptr != (bdCommonAddr *)0x0) {
         LOCK();
         plVar1 = &(bStack_1a8.m_ptr)->_padding_;
-        lVar18 = *plVar1;
+        lVar16 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar18 == 1) && (bStack_1a8.m_ptr != (bdCommonAddr *)0x0)) {
+        if (((int)lVar16 == 1) && (bStack_1a8.m_ptr != (bdCommonAddr *)0x0)) {
           (**(code **)(bStack_1a8.m_ptr)->_padding_)(bStack_1a8.m_ptr,1);
         }
       }
-      if (pbVar15 != (bdCommonAddr *)0x0) {
+      if (pbVar13 != (bdCommonAddr *)0x0) {
         LOCK();
-        *(int *)&pbVar15->_padding_ = (int)pbVar15->_padding_ + 1;
+        *(int *)&pbVar13->_padding_ = (int)pbVar13->_padding_ + 1;
         UNLOCK();
       }
-      bStack_1a8.m_ptr = pbVar15;
+      bStack_1a8.m_ptr = pbVar13;
       this_01 = dwGetSocketRouter();
       pbStack_1a0 = bStack_1a8.m_ptr;
       if (bStack_1a8.m_ptr != (bdCommonAddr *)0x0) {
@@ -858,94 +858,94 @@ void __thiscall NetInit::RelayDisconnected(NetInit *this)
     bdCommonAddr::serialize((this->m_localAddr).m_ptr,auStack_88);
     bdCommonAddr::serialize(bStack_1a8.m_ptr,auStack_e8);
     bVar9.m_ptr = bStack_1a8.m_ptr;
-    pbVar15 = (this->m_localAddr).m_ptr;
-    bdReferencable::operator=((bdReferencable *)pbVar15,(bdReferencable *)bStack_1a8.m_ptr);
-    pbVar16 = &(bVar9.m_ptr)->m_localAddrs;
-    lVar18 = 6;
-    pbVar17 = &pbVar15->m_localAddrs;
+    pbVar13 = (this->m_localAddr).m_ptr;
+    bdReferencable::operator=((bdReferencable *)pbVar13,(bdReferencable *)bStack_1a8.m_ptr);
+    pbVar14 = &(bVar9.m_ptr)->m_localAddrs;
+    lVar16 = 6;
+    pbVar15 = &pbVar13->m_localAddrs;
     do {
-      lVar3 = pbVar16->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align;
-      *(undefined8 *)&pbVar17->m_array[0].m_address.inUn =
-           *(undefined8 *)&pbVar16->m_array[0].m_address.inUn;
-      pbVar17->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x18);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x10) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x10);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x18) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x28);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x20) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x20);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x28) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x38);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x30) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x30);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x38) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x48);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x40) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x40);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x48) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x58);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x50) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x50);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x58) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x68);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x60) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x60);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x68) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x78);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x70) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x70);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x78) = uVar4;
-      pbVar16 = (bdFixedArray<bdAddr,5> *)&pbVar16->m_array[0].m_relayRoute;
-      lVar18 = lVar18 + -1;
-      pbVar17 = (bdFixedArray<bdAddr,5> *)&pbVar17->m_array[0].m_relayRoute;
-    } while (lVar18 != 0);
+      lVar3 = pbVar14->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align;
+      *(undefined8 *)&pbVar15->m_array[0].m_address.inUn =
+           *(undefined8 *)&pbVar14->m_array[0].m_address.inUn;
+      pbVar15->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x18);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x10) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x10);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x18) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x28);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x20) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x20);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x28) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x38);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x30) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x30);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x38) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x48);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x40) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x40);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x48) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x58);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x50) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x50);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x58) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x68);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x60) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x60);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x68) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x78);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x70) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x70);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x78) = uVar4;
+      pbVar14 = (bdFixedArray<bdAddr,5> *)&pbVar14->m_array[0].m_relayRoute;
+      lVar16 = lVar16 + -1;
+      pbVar15 = (bdFixedArray<bdAddr,5> *)&pbVar15->m_array[0].m_relayRoute;
+    } while (lVar16 != 0);
     lVar3 = ((bVar9.m_ptr)->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x10);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x18);
-    *(undefined8 *)&(pbVar15->m_publicAddr).m_address.inUn =
+    *(undefined8 *)&(pbVar13->m_publicAddr).m_address.inUn =
          *(undefined8 *)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn;
-    (pbVar15->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x10) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x18) = uVar5;
+    (pbVar13->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x10) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x18) = uVar5;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x28);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x30);
     uVar6 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x38);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x20) =
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x20) =
          *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x20);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x28) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x30) = uVar5;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x38) = uVar6;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x28) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x30) = uVar5;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x38) = uVar6;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x48);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x50);
     uVar6 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x58);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x40) =
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x40) =
          *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x40);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x48) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x50) = uVar5;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x58) = uVar6;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x48) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x50) = uVar5;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x58) = uVar6;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x68);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x70);
     uVar6 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x78);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x60) =
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x60) =
          *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x60);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x68) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x70) = uVar5;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x78) = uVar6;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x68) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x70) = uVar5;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x78) = uVar6;
     uVar7 = ((bVar9.m_ptr)->m_publicAddr).m_relayRoute.m_relayRoutingID;
     uVar8 = *(undefined4 *)&((bVar9.m_ptr)->m_publicAddr).m_relayRoute.field_0xc;
-    (pbVar15->m_publicAddr).m_relayRoute.m_relayID =
+    (pbVar13->m_publicAddr).m_relayRoute.m_relayID =
          ((bVar9.m_ptr)->m_publicAddr).m_relayRoute.m_relayID;
-    (pbVar15->m_publicAddr).m_relayRoute.m_relayRoutingID = uVar7;
-    *(undefined4 *)&(pbVar15->m_publicAddr).m_relayRoute.field_0xc = uVar8;
+    (pbVar13->m_publicAddr).m_relayRoute.m_relayRoutingID = uVar7;
+    *(undefined4 *)&(pbVar13->m_publicAddr).m_relayRoute.field_0xc = uVar8;
     uVar8 = *(undefined4 *)&((bVar9.m_ptr)->m_publicAddr).field_0x94;
-    (pbVar15->m_publicAddr).m_type = ((bVar9.m_ptr)->m_publicAddr).m_type;
-    *(undefined4 *)&(pbVar15->m_publicAddr).field_0x94 = uVar8;
-    pbVar15->m_natType = (bVar9.m_ptr)->m_natType;
-    pbVar15->m_hash = (bVar9.m_ptr)->m_hash;
-    pbVar15->m_isLoopback = (bVar9.m_ptr)->m_isLoopback;
-    pbVar15->m_platformID = (bVar9.m_ptr)->m_platformID;
-    bdRelayJoinData::operator=(&pbVar15->m_joinData,&(bVar9.m_ptr)->m_joinData);
+    (pbVar13->m_publicAddr).m_type = ((bVar9.m_ptr)->m_publicAddr).m_type;
+    *(undefined4 *)&(pbVar13->m_publicAddr).field_0x94 = uVar8;
+    pbVar13->m_natType = (bVar9.m_ptr)->m_natType;
+    pbVar13->m_hash = (bVar9.m_ptr)->m_hash;
+    pbVar13->m_isLoopback = (bVar9.m_ptr)->m_isLoopback;
+    pbVar13->m_platformID = (bVar9.m_ptr)->m_platformID;
+    bdRelayJoinData::operator=(&pbVar13->m_joinData,&(bVar9.m_ptr)->m_joinData);
     this->m_localAddrResolved = true;
     pNVar2 = this->m_listener;
     if (pNVar2 != (NetEventListener *)0x0) {
@@ -960,10 +960,10 @@ void __thiscall NetInit::RelayDisconnected(NetInit *this)
   if (bStack_1a8.m_ptr != (bdCommonAddr *)0x0) {
     LOCK();
     plVar1 = &(bStack_1a8.m_ptr)->_padding_;
-    lVar18 = *plVar1;
+    lVar16 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar18 == 1) && (bStack_1a8.m_ptr != (bdCommonAddr *)0x0)) {
+    if (((int)lVar16 == 1) && (bStack_1a8.m_ptr != (bdCommonAddr *)0x0)) {
       (**(code **)(bStack_1a8.m_ptr)->_padding_)(bStack_1a8.m_ptr,1);
     }
   }
@@ -977,17 +977,17 @@ void __thiscall NetInit::StartThread(NetInit *this)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 socket;
   
   bVar1 = NetThread::IsStarted(this->m_thread);
   if (!bVar1) {
-    uVar2 = dwGetGameSocket();
-    if (uVar2 == 0xffffffffffffffff) {
+    socket = dwGetGameSocket();
+    if (socket == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_init.cpp",0x139,
                          ASSERT_TYPE_ASSERT,"(socket != ( ~0ULL ))","%s");
     }
-    NetThread::Start(this->m_thread,uVar2,this->m_config);
+    NetThread::Start(this->m_thread,socket,this->m_config);
   }
   return;
 }
@@ -996,11 +996,11 @@ void __thiscall NetInit::StartThread(NetInit *this)
 // 1413E6600  InitMode  (qcommon/net_init.cpp:320)
 // global ms_qosPayload 147c9a5b0 HighGlobal longlong (8)
 
-void __thiscall NetInit::InitMode(NetInit *this,NetMode param_1)
+void __thiscall NetInit::InitMode(NetInit *this,NetMode mode)
 
 {
   InitLocalAddr(this);
-  if (param_1 == NET_MODE_ONLINE) {
+  if (mode == NET_MODE_ONLINE) {
     (**(code **)(QosPayload::ms_qosPayload._padding_ + 0x28))(&QosPayload::ms_qosPayload);
                     /* WARNING: Could not recover jumptable at 0x0001413e6636. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1054,41 +1054,41 @@ void __thiscall NetInit::ProcessOffline(NetInit *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetInit::UpdateLoopbacks(NetInit *this,bdReference<bdCommonAddr> *param_1)
+void __thiscall NetInit::UpdateLoopbacks(NetInit *this,bdReference<bdCommonAddr> *localAddr)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
   NetEndpoint *this_00;
-  bdSecurityID *pbVar4;
-  NetAddress *pNVar5;
-  bdReference<bdAddrHandle> *pbVar6;
+  bdSecurityID *securityId;
+  NetAddress *pNVar4;
+  bdReference<bdAddrHandle> *pbVar5;
   NetSession *this_01;
-  XSECURITY_INFO *pXVar7;
-  int iVar8;
+  XSECURITY_INFO *security;
+  int addrHandleIndex;
   bdReference<bdAddrHandle> local_res18;
   bdReference<bdAddrHandle> local_res20;
   
-  iVar8 = 0x100;
+  addrHandleIndex = 0x100;
   do {
-    this_00 = NET_GetEndpoint(iVar8);
+    this_00 = NET_GetEndpoint(addrHandleIndex);
     bVar3 = NetEndpoint::IsOpened(this_00);
     if (bVar3) {
       bVar3 = NetEndpoint::IsLoopback(this_00);
       if (bVar3) {
         local_res18.m_ptr = (bdAddrHandle *)0x0;
-        pbVar4 = NetEndpoint::GetSecurityId(this_00);
-        bVar3 = NET_DemonwareConnect(pbVar4,param_1,&local_res18);
+        securityId = NetEndpoint::GetSecurityId(this_00);
+        bVar3 = NET_DemonwareConnect(securityId,localAddr,&local_res18);
         if (bVar3) {
-          pNVar5 = NetEndpoint::GetAddress(this_00);
-          pbVar6 = NetAddress::GetHandle(pNVar5);
-          if (local_res18.m_ptr != pbVar6->m_ptr) {
+          pNVar4 = NetEndpoint::GetAddress(this_00);
+          pbVar5 = NetAddress::GetHandle(pNVar4);
+          if (local_res18.m_ptr != pbVar5->m_ptr) {
             NetEndpoint::GetString(this_00);
             Com_Printf(0x19,"[NET] Updating local address: %s\n");
-            pNVar5 = NetEndpoint::GetAddress(this_00);
-            pbVar6 = NetAddress::GetHandle(pNVar5);
-            local_res20.m_ptr = pbVar6->m_ptr;
+            pNVar4 = NetEndpoint::GetAddress(this_00);
+            pbVar5 = NetAddress::GetHandle(pNVar4);
+            local_res20.m_ptr = pbVar5->m_ptr;
             if (local_res20.m_ptr != (bdAddrHandle *)0x0) {
               LOCK();
               *(int *)&(local_res20.m_ptr)->_padding_ = (int)(local_res20.m_ptr)->_padding_ + 1;
@@ -1119,8 +1119,8 @@ void __thiscall NetInit::UpdateLoopbacks(NetInit *this,bdReference<bdCommonAddr>
           }
           NET_EnterCriticalSection();
           this_01 = NetEndpoint::GetSession(this_00);
-          pXVar7 = NetSession::GetSecurityInfo(this_01);
-          dwRegisterSession(pXVar7);
+          security = NetSession::GetSecurityInfo(this_01);
+          dwRegisterSession(security);
           NET_ExitCriticalSection();
         }
         if (local_res18.m_ptr != (bdAddrHandle *)0x0) {
@@ -1135,8 +1135,8 @@ void __thiscall NetInit::UpdateLoopbacks(NetInit *this,bdReference<bdCommonAddr>
         }
       }
     }
-    iVar8 = iVar8 + 1;
-    if (0x290 < iVar8) {
+    addrHandleIndex = addrHandleIndex + 1;
+    if (0x290 < addrHandleIndex) {
       return;
     }
   } while( true );
@@ -1168,14 +1168,14 @@ void __thiscall NetInit::InitLocalAddr(NetInit *this)
   bool bVar10;
   char cVar11;
   ushort uVar12;
-  bdNATType bVar13;
+  bdNATType natType;
   bdNetImpl *this_00;
-  bdAddr *pbVar14;
-  bdCommonAddr *pbVar15;
-  bdFixedArray<bdAddr,5> *pbVar16;
+  bdAddr *other;
+  bdCommonAddr *pbVar13;
+  bdFixedArray<bdAddr,5> *pbVar14;
   bdSocketRouter *this_01;
-  bdFixedArray<bdAddr,5> *pbVar17;
-  longlong lVar18;
+  bdFixedArray<bdAddr,5> *pbVar15;
+  longlong lVar16;
   undefined1 auStackY_1d8 [32];
   bdReference<bdCommonAddr> local_1a8;
   bdCommonAddr *local_1a0;
@@ -1198,39 +1198,39 @@ void __thiscall NetInit::InitLocalAddr(NetInit *this)
   if (!bVar10) {
     Com_Printf(0x19,"[NET] ========== Local common address changed =========\n");
     if ((net_simulate_port_remapping->current).enabled != false) {
-      pbVar14 = bdCommonAddr::getPublicAddr(local_1a8.m_ptr);
-      bdAddr::bdAddr(&local_188,pbVar14);
+      other = bdCommonAddr::getPublicAddr(local_1a8.m_ptr);
+      bdAddr::bdAddr(&local_188,other);
       uVar12 = bdSockAddr::getPort(&local_188.m_address);
       uVar12 = uVar12 + s_publicPortOffset;
       s_publicPortOffset = s_publicPortOffset + 1;
       bdSockAddr::setPort(&local_188.m_address,uVar12);
-      pbVar15 = bdMemory::allocate(0x4e0);
-      local_1a0 = pbVar15;
-      if (pbVar15 == (bdCommonAddr *)0x0) {
-        pbVar15 = (bdCommonAddr *)0x0;
+      pbVar13 = bdMemory::allocate(0x4e0);
+      local_1a0 = pbVar13;
+      if (pbVar13 == (bdCommonAddr *)0x0) {
+        pbVar13 = (bdCommonAddr *)0x0;
       }
       else {
-        bVar13 = bdCommonAddr::getNATType(local_1a8.m_ptr);
-        pbVar16 = bdCommonAddr::getLocalAddrs(local_1a8.m_ptr);
-        pbVar15 = bdCommonAddr::bdCommonAddr
-                            (pbVar15,pbVar16,&local_188,bVar13,BD_PLATFORM_ID_XBOXONE);
+        natType = bdCommonAddr::getNATType(local_1a8.m_ptr);
+        pbVar14 = bdCommonAddr::getLocalAddrs(local_1a8.m_ptr);
+        pbVar13 = bdCommonAddr::bdCommonAddr
+                            (pbVar13,pbVar14,&local_188,natType,BD_PLATFORM_ID_XBOXONE);
       }
       if (local_1a8.m_ptr != (bdCommonAddr *)0x0) {
         LOCK();
         plVar1 = &(local_1a8.m_ptr)->_padding_;
-        lVar18 = *plVar1;
+        lVar16 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar18 == 1) && (local_1a8.m_ptr != (bdCommonAddr *)0x0)) {
+        if (((int)lVar16 == 1) && (local_1a8.m_ptr != (bdCommonAddr *)0x0)) {
           (**(code **)(local_1a8.m_ptr)->_padding_)(local_1a8.m_ptr,1);
         }
       }
-      if (pbVar15 != (bdCommonAddr *)0x0) {
+      if (pbVar13 != (bdCommonAddr *)0x0) {
         LOCK();
-        *(int *)&pbVar15->_padding_ = (int)pbVar15->_padding_ + 1;
+        *(int *)&pbVar13->_padding_ = (int)pbVar13->_padding_ + 1;
         UNLOCK();
       }
-      local_1a8.m_ptr = pbVar15;
+      local_1a8.m_ptr = pbVar13;
       this_01 = dwGetSocketRouter();
       local_1a0 = local_1a8.m_ptr;
       if (local_1a8.m_ptr != (bdCommonAddr *)0x0) {
@@ -1249,94 +1249,94 @@ void __thiscall NetInit::InitLocalAddr(NetInit *this)
     bdCommonAddr::serialize((this->m_localAddr).m_ptr,local_88);
     bdCommonAddr::serialize(local_1a8.m_ptr,local_e8);
     bVar9.m_ptr = local_1a8.m_ptr;
-    pbVar15 = (this->m_localAddr).m_ptr;
-    bdReferencable::operator=((bdReferencable *)pbVar15,(bdReferencable *)local_1a8.m_ptr);
-    pbVar16 = &(bVar9.m_ptr)->m_localAddrs;
-    lVar18 = 6;
-    pbVar17 = &pbVar15->m_localAddrs;
+    pbVar13 = (this->m_localAddr).m_ptr;
+    bdReferencable::operator=((bdReferencable *)pbVar13,(bdReferencable *)local_1a8.m_ptr);
+    pbVar14 = &(bVar9.m_ptr)->m_localAddrs;
+    lVar16 = 6;
+    pbVar15 = &pbVar13->m_localAddrs;
     do {
-      lVar3 = pbVar16->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align;
-      *(undefined8 *)&pbVar17->m_array[0].m_address.inUn =
-           *(undefined8 *)&pbVar16->m_array[0].m_address.inUn;
-      pbVar17->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x18);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x10) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x10);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x18) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x28);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x20) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x20);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x28) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x38);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x30) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x30);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x38) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x48);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x40) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x40);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x48) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x58);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x50) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x50);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x58) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x68);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x60) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x60);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x68) = uVar4;
-      uVar4 = *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x78);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x70) =
-           *(undefined8 *)((longlong)&pbVar16->m_array[0].m_address.inUn + 0x70);
-      *(undefined8 *)((longlong)&pbVar17->m_array[0].m_address.inUn + 0x78) = uVar4;
-      pbVar16 = (bdFixedArray<bdAddr,5> *)&pbVar16->m_array[0].m_relayRoute;
-      lVar18 = lVar18 + -1;
-      pbVar17 = (bdFixedArray<bdAddr,5> *)&pbVar17->m_array[0].m_relayRoute;
-    } while (lVar18 != 0);
+      lVar3 = pbVar14->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align;
+      *(undefined8 *)&pbVar15->m_array[0].m_address.inUn =
+           *(undefined8 *)&pbVar14->m_array[0].m_address.inUn;
+      pbVar15->m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x18);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x10) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x10);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x18) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x28);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x20) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x20);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x28) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x38);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x30) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x30);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x38) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x48);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x40) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x40);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x48) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x58);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x50) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x50);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x58) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x68);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x60) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x60);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x68) = uVar4;
+      uVar4 = *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x78);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x70) =
+           *(undefined8 *)((longlong)&pbVar14->m_array[0].m_address.inUn + 0x70);
+      *(undefined8 *)((longlong)&pbVar15->m_array[0].m_address.inUn + 0x78) = uVar4;
+      pbVar14 = (bdFixedArray<bdAddr,5> *)&pbVar14->m_array[0].m_relayRoute;
+      lVar16 = lVar16 + -1;
+      pbVar15 = (bdFixedArray<bdAddr,5> *)&pbVar15->m_array[0].m_relayRoute;
+    } while (lVar16 != 0);
     lVar3 = ((bVar9.m_ptr)->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x10);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x18);
-    *(undefined8 *)&(pbVar15->m_publicAddr).m_address.inUn =
+    *(undefined8 *)&(pbVar13->m_publicAddr).m_address.inUn =
          *(undefined8 *)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn;
-    (pbVar15->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x10) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x18) = uVar5;
+    (pbVar13->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar3;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x10) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x18) = uVar5;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x28);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x30);
     uVar6 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x38);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x20) =
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x20) =
          *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x20);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x28) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x30) = uVar5;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x38) = uVar6;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x28) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x30) = uVar5;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x38) = uVar6;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x48);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x50);
     uVar6 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x58);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x40) =
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x40) =
          *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x40);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x48) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x50) = uVar5;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x58) = uVar6;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x48) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x50) = uVar5;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x58) = uVar6;
     uVar4 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x68);
     uVar5 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x70);
     uVar6 = *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x78);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x60) =
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x60) =
          *(undefined8 *)((longlong)&((bVar9.m_ptr)->m_publicAddr).m_address.inUn + 0x60);
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x68) = uVar4;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x70) = uVar5;
-    *(undefined8 *)((longlong)&(pbVar15->m_publicAddr).m_address.inUn + 0x78) = uVar6;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x68) = uVar4;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x70) = uVar5;
+    *(undefined8 *)((longlong)&(pbVar13->m_publicAddr).m_address.inUn + 0x78) = uVar6;
     uVar7 = ((bVar9.m_ptr)->m_publicAddr).m_relayRoute.m_relayRoutingID;
     uVar8 = *(undefined4 *)&((bVar9.m_ptr)->m_publicAddr).m_relayRoute.field_0xc;
-    (pbVar15->m_publicAddr).m_relayRoute.m_relayID =
+    (pbVar13->m_publicAddr).m_relayRoute.m_relayID =
          ((bVar9.m_ptr)->m_publicAddr).m_relayRoute.m_relayID;
-    (pbVar15->m_publicAddr).m_relayRoute.m_relayRoutingID = uVar7;
-    *(undefined4 *)&(pbVar15->m_publicAddr).m_relayRoute.field_0xc = uVar8;
+    (pbVar13->m_publicAddr).m_relayRoute.m_relayRoutingID = uVar7;
+    *(undefined4 *)&(pbVar13->m_publicAddr).m_relayRoute.field_0xc = uVar8;
     uVar8 = *(undefined4 *)&((bVar9.m_ptr)->m_publicAddr).field_0x94;
-    (pbVar15->m_publicAddr).m_type = ((bVar9.m_ptr)->m_publicAddr).m_type;
-    *(undefined4 *)&(pbVar15->m_publicAddr).field_0x94 = uVar8;
-    pbVar15->m_natType = (bVar9.m_ptr)->m_natType;
-    pbVar15->m_hash = (bVar9.m_ptr)->m_hash;
-    pbVar15->m_isLoopback = (bVar9.m_ptr)->m_isLoopback;
-    pbVar15->m_platformID = (bVar9.m_ptr)->m_platformID;
-    bdRelayJoinData::operator=(&pbVar15->m_joinData,&(bVar9.m_ptr)->m_joinData);
+    (pbVar13->m_publicAddr).m_type = ((bVar9.m_ptr)->m_publicAddr).m_type;
+    *(undefined4 *)&(pbVar13->m_publicAddr).field_0x94 = uVar8;
+    pbVar13->m_natType = (bVar9.m_ptr)->m_natType;
+    pbVar13->m_hash = (bVar9.m_ptr)->m_hash;
+    pbVar13->m_isLoopback = (bVar9.m_ptr)->m_isLoopback;
+    pbVar13->m_platformID = (bVar9.m_ptr)->m_platformID;
+    bdRelayJoinData::operator=(&pbVar13->m_joinData,&(bVar9.m_ptr)->m_joinData);
     this->m_localAddrResolved = true;
     pNVar2 = this->m_listener;
     if (pNVar2 != (NetEventListener *)0x0) {
@@ -1351,10 +1351,10 @@ void __thiscall NetInit::InitLocalAddr(NetInit *this)
   if (local_1a8.m_ptr != (bdCommonAddr *)0x0) {
     LOCK();
     plVar1 = &(local_1a8.m_ptr)->_padding_;
-    lVar18 = *plVar1;
+    lVar16 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar18 == 1) && (local_1a8.m_ptr != (bdCommonAddr *)0x0)) {
+    if (((int)lVar16 == 1) && (local_1a8.m_ptr != (bdCommonAddr *)0x0)) {
       (**(code **)(local_1a8.m_ptr)->_padding_)(local_1a8.m_ptr,1);
     }
   }
@@ -1370,17 +1370,17 @@ void __thiscall NetInit::InitLocalAddr(NetInit *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall NetInit::SimulatePortRemapping(NetInit *this,bdReference<bdCommonAddr> *param_1)
+void __thiscall NetInit::SimulatePortRemapping(NetInit *this,bdReference<bdCommonAddr> *localAddr)
 
 {
   longlong *plVar1;
   bdCommonAddr *pbVar2;
   longlong lVar3;
   ushort uVar4;
-  bdNATType bVar5;
-  bdAddr *pbVar6;
-  bdCommonAddr *pbVar7;
-  bdFixedArray<bdAddr,5> *pbVar8;
+  bdNATType natType;
+  bdAddr *other;
+  bdCommonAddr *pbVar5;
+  bdFixedArray<bdAddr,5> *localAddrs;
   bdSocketRouter *this_00;
   undefined1 auStackY_f8 [32];
   bdCommonAddr *local_c8;
@@ -1391,40 +1391,41 @@ void __thiscall NetInit::SimulatePortRemapping(NetInit *this,bdReference<bdCommo
   local_c0 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_f8;
   if ((net_simulate_port_remapping->current).enabled != false) {
-    pbVar6 = bdCommonAddr::getPublicAddr(param_1->m_ptr);
-    bdAddr::bdAddr(&local_b8,pbVar6);
+    other = bdCommonAddr::getPublicAddr(localAddr->m_ptr);
+    bdAddr::bdAddr(&local_b8,other);
     uVar4 = bdSockAddr::getPort(&local_b8.m_address);
     uVar4 = uVar4 + s_publicPortOffset;
     s_publicPortOffset = s_publicPortOffset + 1;
     bdSockAddr::setPort(&local_b8.m_address,uVar4);
-    pbVar7 = bdMemory::allocate(0x4e0);
-    local_c8 = pbVar7;
-    if (pbVar7 == (bdCommonAddr *)0x0) {
-      pbVar7 = (bdCommonAddr *)0x0;
+    pbVar5 = bdMemory::allocate(0x4e0);
+    local_c8 = pbVar5;
+    if (pbVar5 == (bdCommonAddr *)0x0) {
+      pbVar5 = (bdCommonAddr *)0x0;
     }
     else {
-      bVar5 = bdCommonAddr::getNATType(param_1->m_ptr);
-      pbVar8 = bdCommonAddr::getLocalAddrs(param_1->m_ptr);
-      pbVar7 = bdCommonAddr::bdCommonAddr(pbVar7,pbVar8,&local_b8,bVar5,BD_PLATFORM_ID_XBOXONE);
+      natType = bdCommonAddr::getNATType(localAddr->m_ptr);
+      localAddrs = bdCommonAddr::getLocalAddrs(localAddr->m_ptr);
+      pbVar5 = bdCommonAddr::bdCommonAddr
+                         (pbVar5,localAddrs,&local_b8,natType,BD_PLATFORM_ID_XBOXONE);
     }
-    if (param_1->m_ptr != (bdCommonAddr *)0x0) {
+    if (localAddr->m_ptr != (bdCommonAddr *)0x0) {
       LOCK();
-      plVar1 = &param_1->m_ptr->_padding_;
+      plVar1 = &localAddr->m_ptr->_padding_;
       lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar3 == 1) && (pbVar2 = param_1->m_ptr, pbVar2 != (bdCommonAddr *)0x0)) {
+      if (((int)lVar3 == 1) && (pbVar2 = localAddr->m_ptr, pbVar2 != (bdCommonAddr *)0x0)) {
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    param_1->m_ptr = pbVar7;
-    if (pbVar7 != (bdCommonAddr *)0x0) {
+    localAddr->m_ptr = pbVar5;
+    if (pbVar5 != (bdCommonAddr *)0x0) {
       LOCK();
-      *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
+      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
       UNLOCK();
     }
     this_00 = dwGetSocketRouter();
-    local_c8 = param_1->m_ptr;
+    local_c8 = localAddr->m_ptr;
     if (local_c8 != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)&local_c8->_padding_ = (int)local_c8->_padding_ + 1;

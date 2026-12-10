@@ -22,19 +22,19 @@
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_DoSingleNotetrack(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_DoSingleNotetrack(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   BgPlayer_Asm *this;
   PlayerASM_Instance *pPVar1;
   ASM_State *pAVar2;
   
-  this = param_2->pAsm;
-  pPVar1 = BgPlayer_Asm::GetInstanceBySlot(this,param_1,param_2->slot);
+  this = parameters->pAsm;
+  pPVar1 = BgPlayer_Asm::GetInstanceBySlot(this,context,parameters->slot);
   if (pPVar1 != (PlayerASM_Instance *)0x0) {
     pAVar2 = Common_Asm::Utils::GetState((ASM *)pPVar1->_padding_,(int)pPVar1->_padding_);
-    if ((pAVar2 != (ASM_State *)0x0) && (pAVar2->m_Name == param_2->stateName)) {
-      (**(code **)(*(longlong *)this + 0x58))(this,pPVar1,param_2->noteName);
+    if ((pAVar2 != (ASM_State *)0x0) && (pAVar2->m_Name == parameters->stateName)) {
+      (**(code **)(*(longlong *)this + 0x58))(this,pPVar1,parameters->noteName);
     }
   }
   return 0;
@@ -78,7 +78,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl PlayerASM_DoFootNotetrack(PlayerASM_Context *param_1,PlayerASM_Parameters *param_2)
+int __cdecl PlayerASM_DoFootNotetrack(PlayerASM_Context *context,PlayerASM_Parameters *parameters)
 
 {
   byte bVar1;
@@ -92,14 +92,14 @@ int __cdecl PlayerASM_DoFootNotetrack(PlayerASM_Context *param_1,PlayerASM_Param
   uint uVar8;
   ulonglong uVar9;
   
-  this = param_2->pAsm;
-  pPVar4 = BgPlayer_Asm::GetInstanceBySlot(this,param_1,param_2->slot);
+  this = parameters->pAsm;
+  pPVar4 = BgPlayer_Asm::GetInstanceBySlot(this,context,parameters->slot);
   if (((pPVar4 != (PlayerASM_Instance *)0x0) &&
       (pAVar5 = Common_Asm::Utils::GetState((ASM *)pPVar4->_padding_,(int)pPVar4->_padding_),
-      pAVar5 != (ASM_State *)0x0)) && (pAVar5->m_Name == param_2->stateName)) {
-    (**(code **)(*(longlong *)this + 0x58))(this,pPVar4,param_2->noteName);
+      pAVar5 != (ASM_State *)0x0)) && (pAVar5->m_Name == parameters->stateName)) {
+    (**(code **)(*(longlong *)this + 0x58))(this,pPVar4,parameters->noteName);
   }
-  pPVar4 = BgPlayer_Asm::GetInstanceBySlot(param_2->pAsm,param_1,param_2->slot);
+  pPVar4 = BgPlayer_Asm::GetInstanceBySlot(parameters->pAsm,context,parameters->slot);
   if ((pPVar4 != (PlayerASM_Instance *)0x0) && (bVar1 = pPVar4->m_NumEvents, bVar1 != 0)) {
     bVar3 = false;
     uVar9 = (ulonglong)bVar1;
@@ -122,7 +122,7 @@ int __cdecl PlayerASM_DoFootNotetrack(PlayerASM_Context *param_1,PlayerASM_Param
         uVar9 = uVar9 - 1;
       } while (uVar9 != 0);
       if (-1 < (int)sVar7) {
-        if (param_2->ci == (characterInfo_t *)0x0) {
+        if (parameters->ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_notetrack_builtin.cpp"
                              ,0x45,ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -131,7 +131,7 @@ int __cdecl PlayerASM_DoFootNotetrack(PlayerASM_Context *param_1,PlayerASM_Param
         if (!bVar3) {
           uVar8 = 2;
         }
-        BG_SetConditionValue(param_2->ci,0x2f,(ulonglong)uVar8);
+        BG_SetConditionValue(parameters->ci,0x2f,(ulonglong)uVar8);
       }
     }
   }

@@ -38,7 +38,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl SelectNewActionForGameType(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl SelectNewActionForGameType(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
@@ -52,7 +52,7 @@ bool __cdecl SelectNewActionForGameType(LocalClientNum_t param_1,uint *param_2)
   float fVar9;
   float fVar10;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa6
                        ,ASSERT_TYPE_ASSERT,
@@ -66,23 +66,23 @@ bool __cdecl SelectNewActionForGameType(LocalClientNum_t param_1,uint *param_2)
                        ,ASSERT_TYPE_ASSERT,"(BG_GameInterface_GameModeIsMP( ms_activeClientType ))",
                        "%s");
   }
-  if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+  if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa8
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
   }
-  lVar4 = (**(code **)(ClActiveClient::ms_activeClients[(int)param_1]->_padding_ + 8))();
+  lVar4 = (**(code **)(ClActiveClient::ms_activeClients[(int)localClientNum]->_padding_ + 8))();
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal((void *)(lVar4 + 0x14),ACTIVE,0x20);
   if ((!bVar1) && (*(int *)(lVar4 + 0xc) != 5)) {
-    bVar1 = ATClient_IsLocalClientInVehicle(param_1);
+    bVar1 = ATClient_IsLocalClientInVehicle(localClientNum);
     if (bVar1) {
-      *param_2 = 0xc;
+      *outNewState = 0xc;
       return true;
     }
     GVar2 = ClStatic::GetActiveGameTypeQuick(&cls);
-    if ((GVar2 == BR) && (bVar1 = ATClient_IsLocalClientSkydiving(param_1), bVar1)) {
-      *param_2 = 5;
+    if ((GVar2 == BR) && (bVar1 = ATClient_IsLocalClientSkydiving(localClientNum), bVar1)) {
+      *outNewState = 5;
       return true;
     }
     fVar5 = Dvar_GetFloat_Internal_DebugName
@@ -106,23 +106,23 @@ bool __cdecl SelectNewActionForGameType(LocalClientNum_t param_1,uint *param_2)
       iVar3 = rand();
       fVar10 = (float)iVar3 * fVar10 * 3.051851e-05;
       if (fVar10 < fVar5) {
-        *param_2 = 10;
+        *outNewState = 10;
         return true;
       }
       if (fVar10 < fVar6) {
-        *param_2 = 8;
+        *outNewState = 8;
         return true;
       }
       if (fVar10 < fVar7) {
-        *param_2 = 0xb;
+        *outNewState = 0xb;
         return true;
       }
       if (fVar10 < fVar8) {
-        *param_2 = 0xd;
+        *outNewState = 0xd;
         return true;
       }
       if (fVar10 < fVar9) {
-        *param_2 = 0xe;
+        *outNewState = 0xe;
         return true;
       }
     }
@@ -139,7 +139,7 @@ bool __cdecl SelectNewActionForGameType(LocalClientNum_t param_1,uint *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_StateMachineInGameChooseActionTransition(LocalClientNum_t param_1,uint *param_2)
+ATClient_StateMachineInGameChooseActionTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   dvar_t *pdVar1;
@@ -147,25 +147,25 @@ ATClient_StateMachineInGameChooseActionTransition(LocalClientNum_t param_1,uint 
   int iVar3;
   float fVar4;
   
-  *param_2 = 0xfffffffe;
-  iVar3 = LUI_IsMenuOpenAndVisible(param_1,"???");
+  *outNewState = 0xfffffffe;
+  iVar3 = LUI_IsMenuOpenAndVisible(localClientNum,"???");
   if (iVar3 != 0) {
-    *param_2 = 9;
+    *outNewState = 9;
     return true;
   }
-  iVar3 = LUI_IsMenuOpenAndVisible(param_1,"LoadoutSelect");
+  iVar3 = LUI_IsMenuOpenAndVisible(localClientNum,"LoadoutSelect");
   if (iVar3 != 0) {
-    *param_2 = 2;
+    *outNewState = 2;
     return true;
   }
-  iVar3 = LUI_IsMenuOpenAndVisible(param_1,"TeamSelectMenu");
+  iVar3 = LUI_IsMenuOpenAndVisible(localClientNum,"TeamSelectMenu");
   if (iVar3 != 0) {
-    *param_2 = 1;
+    *outNewState = 1;
     return true;
   }
-  bVar2 = ATClient_IsLocalClientInInfil(param_1);
+  bVar2 = ATClient_IsLocalClientInInfil(localClientNum);
   if (bVar2) {
-    *param_2 = 3;
+    *outNewState = 3;
     return true;
   }
   bVar2 = Lobby_AreWeHost();
@@ -201,17 +201,17 @@ ATClient_StateMachineInGameChooseActionTransition(LocalClientNum_t param_1,uint 
     fVar4 = (pdVar1->current).value;
     iVar3 = rand();
     if ((float)iVar3 * 3.051851e-05 < fVar4) {
-      *param_2 = 7;
+      *outNewState = 7;
       return true;
     }
-    bVar2 = SelectNewActionForGameType(param_1,param_2);
+    bVar2 = SelectNewActionForGameType(localClientNum,outNewState);
     if (bVar2) {
       return true;
     }
     return false;
   }
 LAB_140234908:
-  *param_2 = 6;
+  *outNewState = 6;
   return true;
 }
 

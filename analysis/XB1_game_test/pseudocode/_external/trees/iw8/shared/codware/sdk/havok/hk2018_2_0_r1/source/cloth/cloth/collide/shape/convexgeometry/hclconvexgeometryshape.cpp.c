@@ -10,8 +10,9 @@
 
 void __thiscall
 hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
-          (hclConvexGeometryShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2,ushort param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkSimdFloat32 *param_6)
+          (hclConvexGeometryShape *this,hkVector4f *worldPos,hkSimdFloat32 *particleRadius,
+          ushort particleIndex,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkSimdFloat32 *signedDistance)
 
 {
   __m128 _Var1;
@@ -52,7 +53,7 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
   
-  _Var1 = param_1->m_quad;
+  _Var1 = worldPos->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar25 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -76,9 +77,9 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
        auVar25._12_4_ * *(float *)&(this->m_localFromWorld).m_rotation.field_0xc +
        auVar4._12_4_ * *(float *)&(this->m_localFromWorld).m_rotation.field_0x2c +
        (this->m_localFromWorld).m_translation.m_quad.m128_f32[3];
-  param_6->m_real = g_vectorfConstants[0x11];
+  signedDistance->m_real = g_vectorfConstants[0x11];
   auVar13 = hkMath::hkSse_floatTwo;
-  auVar3 = *(undefined1 (*) [16])(param_2->m_real).m128_f32;
+  auVar3 = *(undefined1 (*) [16])(particleRadius->m_real).m128_f32;
   auVar25._0_4_ = auVar3._0_4_ + (this->m_objAabb).m_max.m_quad.m128_f32[0];
   auVar25._4_4_ = auVar3._4_4_ + (this->m_objAabb).m_max.m_quad.m128_f32[1];
   auVar25._8_4_ = auVar3._8_4_ + (this->m_objAabb).m_max.m_quad.m128_f32[2];
@@ -193,20 +194,20 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
       auVar27._4_4_ = auVar4._4_4_ * auVar3._4_4_;
       auVar27._8_4_ = auVar4._8_4_ * auVar3._8_4_;
       auVar27._12_4_ = auVar4._12_4_ * auVar3._12_4_;
-      param_5->m_quad = _Var1;
+      normal->m_quad = _Var1;
       auVar3 = vsubps_avx((undefined1  [16])auVar13,auVar27);
       _Var1 = (__m128)vshufps_avx(auVar36,auVar36,0);
-      param_6->m_real = _Var1;
+      signedDistance->m_real = _Var1;
       auVar29 = vsubps_avx(auVar37,(undefined1  [16])_Var1);
-      (param_4->m_quad).m128_f32[0] =
+      (pointOnSurface->m_quad).m128_f32[0] =
            auVar3._0_4_ * auVar4._0_4_ * auVar29._0_4_ * auVar35._0_4_ + auVar25._0_4_;
-      (param_4->m_quad).m128_f32[1] =
+      (pointOnSurface->m_quad).m128_f32[1] =
            auVar3._4_4_ * auVar4._4_4_ * auVar29._4_4_ * auVar35._4_4_ + auVar25._4_4_;
-      (param_4->m_quad).m128_f32[2] =
+      (pointOnSurface->m_quad).m128_f32[2] =
            auVar3._8_4_ * auVar4._8_4_ * auVar29._8_4_ * auVar35._8_4_ + auVar25._8_4_;
-      (param_4->m_quad).m128_f32[3] =
+      (pointOnSurface->m_quad).m128_f32[3] =
            auVar3._12_4_ * auVar4._12_4_ * auVar29._12_4_ * auVar35._12_4_ + auVar25._12_4_;
-      _Var1 = param_5->m_quad;
+      _Var1 = normal->m_quad;
       auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
       fVar30 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x14;
       fVar31 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x18;
@@ -219,17 +220,17 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
       fVar7 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x24;
       fVar8 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x28;
       fVar9 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x2c;
-      (param_5->m_quad).m128_f32[0] =
+      (normal->m_quad).m128_f32[0] =
            auVar3._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x10 +
            auVar25._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation +
            auVar4._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x20;
-      (param_5->m_quad).m128_f32[1] =
+      (normal->m_quad).m128_f32[1] =
            auVar3._4_4_ * fVar30 + auVar25._4_4_ * fVar33 + auVar4._4_4_ * fVar7;
-      (param_5->m_quad).m128_f32[2] =
+      (normal->m_quad).m128_f32[2] =
            auVar3._8_4_ * fVar31 + auVar25._8_4_ * fVar5 + auVar4._8_4_ * fVar8;
-      (param_5->m_quad).m128_f32[3] =
+      (normal->m_quad).m128_f32[3] =
            auVar3._12_4_ * fVar32 + auVar25._12_4_ * fVar6 + auVar4._12_4_ * fVar9;
-      _Var1 = param_4->m_quad;
+      _Var1 = pointOnSurface->m_quad;
       auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
       fVar30 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x14;
       fVar31 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x18;
@@ -245,16 +246,16 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
       fVar10 = (this->m_worldFromLocal).m_translation.m_quad.m128_f32[1];
       fVar11 = (this->m_worldFromLocal).m_translation.m_quad.m128_f32[2];
       fVar12 = (this->m_worldFromLocal).m_translation.m_quad.m128_f32[3];
-      (param_4->m_quad).m128_f32[0] =
+      (pointOnSurface->m_quad).m128_f32[0] =
            auVar3._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x10 +
            auVar25._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation +
            auVar4._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x20 +
            (this->m_worldFromLocal).m_translation.m_quad.m128_f32[0];
-      (param_4->m_quad).m128_f32[1] =
+      (pointOnSurface->m_quad).m128_f32[1] =
            auVar3._4_4_ * fVar30 + auVar25._4_4_ * fVar33 + auVar4._4_4_ * fVar7 + fVar10;
-      (param_4->m_quad).m128_f32[2] =
+      (pointOnSurface->m_quad).m128_f32[2] =
            auVar3._8_4_ * fVar31 + auVar25._8_4_ * fVar5 + auVar4._8_4_ * fVar8 + fVar11;
-      (param_4->m_quad).m128_f32[3] =
+      (pointOnSurface->m_quad).m128_f32[3] =
            auVar3._12_4_ * fVar32 + auVar25._12_4_ * fVar6 + auVar4._12_4_ * fVar9 + fVar12;
     }
   }
@@ -276,8 +277,9 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeN>
 
 void __thiscall
 hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
-          (hclConvexGeometryShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2,ushort param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkSimdFloat32 *param_6)
+          (hclConvexGeometryShape *this,hkVector4f *worldPos,hkSimdFloat32 *particleRadius,
+          ushort particleIndex,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkSimdFloat32 *signedDistance)
 
 {
   __m128 _Var1;
@@ -309,7 +311,7 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   
-  _Var1 = param_1->m_quad;
+  _Var1 = worldPos->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar17 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -333,9 +335,9 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
        auVar17._12_4_ * *(float *)&(this->m_localFromWorld).m_rotation.field_0xc +
        auVar4._12_4_ * *(float *)&(this->m_localFromWorld).m_rotation.field_0x2c +
        (this->m_localFromWorld).m_translation.m_quad.m128_f32[3];
-  param_6->m_real = g_vectorfConstants[0x11];
+  signedDistance->m_real = g_vectorfConstants[0x11];
   auVar13 = hkMath::hkSse_floatTwo;
-  auVar3 = *(undefined1 (*) [16])(param_2->m_real).m128_f32;
+  auVar3 = *(undefined1 (*) [16])(particleRadius->m_real).m128_f32;
   auVar17._0_4_ = auVar3._0_4_ + (this->m_objAabb).m_max.m_quad.m128_f32[0];
   auVar17._4_4_ = auVar3._4_4_ + (this->m_objAabb).m_max.m_quad.m128_f32[1];
   auVar17._8_4_ = auVar3._8_4_ + (this->m_objAabb).m_max.m_quad.m128_f32[2];
@@ -422,20 +424,20 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
       auVar18._4_4_ = auVar4._4_4_ * auVar3._4_4_;
       auVar18._8_4_ = auVar4._8_4_ * auVar3._8_4_;
       auVar18._12_4_ = auVar4._12_4_ * auVar3._12_4_;
-      param_5->m_quad = _Var1;
+      normal->m_quad = _Var1;
       auVar3 = vsubps_avx((undefined1  [16])auVar13,auVar18);
       _Var1 = (__m128)vshufps_avx(auVar27,auVar27,0);
-      param_6->m_real = _Var1;
+      signedDistance->m_real = _Var1;
       auVar20 = vsubps_avx(auVar28,(undefined1  [16])_Var1);
-      (param_4->m_quad).m128_f32[0] =
+      (pointOnSurface->m_quad).m128_f32[0] =
            auVar3._0_4_ * auVar4._0_4_ * auVar20._0_4_ * auVar26._0_4_ + auVar17._0_4_;
-      (param_4->m_quad).m128_f32[1] =
+      (pointOnSurface->m_quad).m128_f32[1] =
            auVar3._4_4_ * auVar4._4_4_ * auVar20._4_4_ * auVar26._4_4_ + auVar17._4_4_;
-      (param_4->m_quad).m128_f32[2] =
+      (pointOnSurface->m_quad).m128_f32[2] =
            auVar3._8_4_ * auVar4._8_4_ * auVar20._8_4_ * auVar26._8_4_ + auVar17._8_4_;
-      (param_4->m_quad).m128_f32[3] =
+      (pointOnSurface->m_quad).m128_f32[3] =
            auVar3._12_4_ * auVar4._12_4_ * auVar20._12_4_ * auVar26._12_4_ + auVar17._12_4_;
-      _Var1 = param_5->m_quad;
+      _Var1 = normal->m_quad;
       auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
       fVar21 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x14;
       fVar22 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x18;
@@ -448,17 +450,17 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
       fVar7 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x24;
       fVar8 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x28;
       fVar9 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x2c;
-      (param_5->m_quad).m128_f32[0] =
+      (normal->m_quad).m128_f32[0] =
            auVar3._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x10 +
            auVar17._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation +
            auVar4._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x20;
-      (param_5->m_quad).m128_f32[1] =
+      (normal->m_quad).m128_f32[1] =
            auVar3._4_4_ * fVar21 + auVar17._4_4_ * fVar24 + auVar4._4_4_ * fVar7;
-      (param_5->m_quad).m128_f32[2] =
+      (normal->m_quad).m128_f32[2] =
            auVar3._8_4_ * fVar22 + auVar17._8_4_ * fVar5 + auVar4._8_4_ * fVar8;
-      (param_5->m_quad).m128_f32[3] =
+      (normal->m_quad).m128_f32[3] =
            auVar3._12_4_ * fVar23 + auVar17._12_4_ * fVar6 + auVar4._12_4_ * fVar9;
-      _Var1 = param_4->m_quad;
+      _Var1 = pointOnSurface->m_quad;
       auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
       fVar21 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x14;
       fVar22 = *(float *)&(this->m_worldFromLocal).m_rotation.field_0x18;
@@ -474,16 +476,16 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
       fVar10 = (this->m_worldFromLocal).m_translation.m_quad.m128_f32[1];
       fVar11 = (this->m_worldFromLocal).m_translation.m_quad.m128_f32[2];
       fVar12 = (this->m_worldFromLocal).m_translation.m_quad.m128_f32[3];
-      (param_4->m_quad).m128_f32[0] =
+      (pointOnSurface->m_quad).m128_f32[0] =
            auVar3._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x10 +
            auVar17._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation +
            auVar4._0_4_ * *(float *)&(this->m_worldFromLocal).m_rotation.field_0x20 +
            (this->m_worldFromLocal).m_translation.m_quad.m128_f32[0];
-      (param_4->m_quad).m128_f32[1] =
+      (pointOnSurface->m_quad).m128_f32[1] =
            auVar3._4_4_ * fVar21 + auVar17._4_4_ * fVar24 + auVar4._4_4_ * fVar7 + fVar10;
-      (param_4->m_quad).m128_f32[2] =
+      (pointOnSurface->m_quad).m128_f32[2] =
            auVar3._8_4_ * fVar22 + auVar17._8_4_ * fVar5 + auVar4._8_4_ * fVar8 + fVar11;
-      (param_4->m_quad).m128_f32[3] =
+      (pointOnSurface->m_quad).m128_f32[3] =
            auVar3._12_4_ * fVar23 + auVar17._12_4_ * fVar6 + auVar4._12_4_ * fVar9 + fVar12;
     }
   }
@@ -498,15 +500,18 @@ hclConvexGeometryShape::_getClosestPoint<ConvexGridSizeOne>
 
 void __thiscall
 hclConvexGeometryShape::getClosestPoint
-          (hclConvexGeometryShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2,ushort param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkSimdFloat32 *param_6)
+          (hclConvexGeometryShape *this,hkVector4f *worldPos,hkSimdFloat32 *particleRadius,
+          ushort particleIndex,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkSimdFloat32 *signedDistance)
 
 {
   if (1 < this->m_gridRes) {
-    _getClosestPoint<ConvexGridSizeN>(this,param_1,param_2,param_3,param_4,param_5,param_6);
+    _getClosestPoint<ConvexGridSizeN>
+              (this,worldPos,particleRadius,particleIndex,pointOnSurface,normal,signedDistance);
     return;
   }
-  _getClosestPoint<ConvexGridSizeOne>(this,param_1,param_2,param_3,param_4,param_5,param_6);
+  _getClosestPoint<ConvexGridSizeOne>
+            (this,worldPos,particleRadius,particleIndex,pointOnSurface,normal,signedDistance);
   return;
 }
 
@@ -515,8 +520,8 @@ hclConvexGeometryShape::getClosestPoint
 
 bool __cdecl
 _overlapBoxTetrahdron
-          (hkAabb *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          hkVector4f *param_5,hkMatrix4Impl<float> *param_6)
+          (hkAabb *box,hkVector4f *v0,hkVector4f *v1,hkVector4f *v2,hkVector4f *v3,
+          hkMatrix4Impl<float> *planeEquations)
 
 {
   __m128 _Var1;
@@ -527,33 +532,32 @@ _overlapBoxTetrahdron
   uint uVar6;
   undefined1 auVar7 [16];
   
-  uVar6 = hkcdIntersectAabbTriangle(param_1,param_2,param_3,param_4);
-  if ((((uVar6 == 0) &&
-       (uVar6 = hkcdIntersectAabbTriangle(param_1,param_3,param_4,param_5), uVar6 == 0)) &&
-      (uVar6 = hkcdIntersectAabbTriangle(param_1,param_4,param_5,param_2), uVar6 == 0)) &&
-     (uVar6 = hkcdIntersectAabbTriangle(param_1,param_2,param_3,param_5), uVar6 == 0)) {
-    _Var1 = (param_1->m_min).m_quad;
+  uVar6 = hkcdIntersectAabbTriangle(box,v0,v1,v2);
+  if ((((uVar6 == 0) && (uVar6 = hkcdIntersectAabbTriangle(box,v1,v2,v3), uVar6 == 0)) &&
+      (uVar6 = hkcdIntersectAabbTriangle(box,v2,v3,v0), uVar6 == 0)) &&
+     (uVar6 = hkcdIntersectAabbTriangle(box,v0,v1,v3), uVar6 == 0)) {
+    _Var1 = (box->m_min).m_quad;
     auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
     auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
     auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
     auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-    auVar7._0_4_ = auVar2._0_4_ * (param_6->m_col1).m_quad.m128_f32[0] +
-                   auVar3._0_4_ * (param_6->m_col0).m_quad.m128_f32[0] +
-                   auVar4._0_4_ * (param_6->m_col2).m_quad.m128_f32[0] +
-                   auVar5._0_4_ * (param_6->m_col3).m_quad.m128_f32[0];
-    auVar7._4_4_ = auVar2._4_4_ * (param_6->m_col1).m_quad.m128_f32[1] +
-                   auVar3._4_4_ * (param_6->m_col0).m_quad.m128_f32[1] +
-                   auVar4._4_4_ * (param_6->m_col2).m_quad.m128_f32[1] +
-                   auVar5._4_4_ * (param_6->m_col3).m_quad.m128_f32[1];
-    auVar7._8_4_ = auVar2._8_4_ * (param_6->m_col1).m_quad.m128_f32[2] +
-                   auVar3._8_4_ * (param_6->m_col0).m_quad.m128_f32[2] +
-                   auVar4._8_4_ * (param_6->m_col2).m_quad.m128_f32[2] +
-                   auVar5._8_4_ * (param_6->m_col3).m_quad.m128_f32[2];
+    auVar7._0_4_ = auVar2._0_4_ * (planeEquations->m_col1).m_quad.m128_f32[0] +
+                   auVar3._0_4_ * (planeEquations->m_col0).m_quad.m128_f32[0] +
+                   auVar4._0_4_ * (planeEquations->m_col2).m_quad.m128_f32[0] +
+                   auVar5._0_4_ * (planeEquations->m_col3).m_quad.m128_f32[0];
+    auVar7._4_4_ = auVar2._4_4_ * (planeEquations->m_col1).m_quad.m128_f32[1] +
+                   auVar3._4_4_ * (planeEquations->m_col0).m_quad.m128_f32[1] +
+                   auVar4._4_4_ * (planeEquations->m_col2).m_quad.m128_f32[1] +
+                   auVar5._4_4_ * (planeEquations->m_col3).m_quad.m128_f32[1];
+    auVar7._8_4_ = auVar2._8_4_ * (planeEquations->m_col1).m_quad.m128_f32[2] +
+                   auVar3._8_4_ * (planeEquations->m_col0).m_quad.m128_f32[2] +
+                   auVar4._8_4_ * (planeEquations->m_col2).m_quad.m128_f32[2] +
+                   auVar5._8_4_ * (planeEquations->m_col3).m_quad.m128_f32[2];
     auVar7._12_4_ =
-         auVar2._12_4_ * (param_6->m_col1).m_quad.m128_f32[3] +
-         auVar3._12_4_ * (param_6->m_col0).m_quad.m128_f32[3] +
-         auVar4._12_4_ * (param_6->m_col2).m_quad.m128_f32[3] +
-         auVar5._12_4_ * (param_6->m_col3).m_quad.m128_f32[3];
+         auVar2._12_4_ * (planeEquations->m_col1).m_quad.m128_f32[3] +
+         auVar3._12_4_ * (planeEquations->m_col0).m_quad.m128_f32[3] +
+         auVar4._12_4_ * (planeEquations->m_col2).m_quad.m128_f32[3] +
+         auVar5._12_4_ * (planeEquations->m_col3).m_quad.m128_f32[3];
     auVar2 = vcmpps_avx(auVar7,ZEXT416(0) << 0x20,2);
     auVar3 = vpcmpeqd_avx(auVar2,auVar2);
     if ((auVar3 & ~auVar2) != (undefined1  [16])0x0) {
@@ -568,8 +572,8 @@ _overlapBoxTetrahdron
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __cdecl
-_getPlaneEquation(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-                 hkVector4f *param_5)
+_getPlaneEquation(hkVector4f *v0,hkVector4f *v1,hkVector4f *v2,hkVector4f *inPoint,
+                 hkVector4f *planeEquation)
 
 {
   __m128 _Var1;
@@ -586,8 +590,8 @@ _getPlaneEquation(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hk
   float fVar12;
   undefined1 auVar13 [16];
   
-  auVar5 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])param_1->m_quad);
-  auVar2 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])param_2->m_quad);
+  auVar5 = vsubps_avx((undefined1  [16])v1->m_quad,(undefined1  [16])v0->m_quad);
+  auVar2 = vsubps_avx((undefined1  [16])v2->m_quad,(undefined1  [16])v1->m_quad);
   auVar3 = vshufps_avx(auVar2,auVar2,0xc9);
   auVar6._0_4_ = auVar3._0_4_ * auVar5._0_4_;
   auVar6._4_4_ = auVar3._4_4_ * auVar5._4_4_;
@@ -625,12 +629,12 @@ _getPlaneEquation(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hk
   auVar8._12_4_ =
        (float)(~auVar3._12_4_ & (uint)(auVar4._12_4_ * fVar12 * (float)0x3f000000)) * auVar2._12_4_;
   _Var1 = (__m128)vblendvps_avx(auVar2,auVar8,auVar5);
-  param_5->m_quad = _Var1;
-  auVar3 = vdpps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])_Var1,0x7f);
+  planeEquation->m_quad = _Var1;
+  auVar3 = vdpps_avx((undefined1  [16])v0->m_quad,(undefined1  [16])_Var1,0x7f);
   auVar3 = vsubps_avx(auVar13,auVar3);
-  auVar5 = vinsertps_avx((undefined1  [16])param_5->m_quad,auVar3,0x30);
-  *(undefined1 (*) [16])(param_5->m_quad).m128_f32 = auVar5;
-  auVar3 = vdpps_avx(auVar5,(undefined1  [16])param_4->m_quad,0x7f);
+  auVar5 = vinsertps_avx((undefined1  [16])planeEquation->m_quad,auVar3,0x30);
+  *(undefined1 (*) [16])(planeEquation->m_quad).m128_f32 = auVar5;
+  auVar3 = vdpps_avx(auVar5,(undefined1  [16])inPoint->m_quad,0x7f);
   auVar2 = vshufps_avx(auVar5,auVar5,0xff);
   auVar4._0_4_ = auVar2._0_4_ + auVar3._0_4_;
   auVar4._4_4_ = auVar2._4_4_ + auVar3._4_4_;
@@ -639,10 +643,10 @@ _getPlaneEquation(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hk
   auVar3 = vsubps_avx(auVar13,auVar4);
   auVar3 = vpsrld_avx(auVar3,0x1f);
   auVar3 = vpslld_avx(auVar3,0x1f);
-  (param_5->m_quad).m128_u32[0] = auVar5._0_4_ ^ auVar3._0_4_;
-  (param_5->m_quad).m128_u32[1] = auVar5._4_4_ ^ auVar3._4_4_;
-  (param_5->m_quad).m128_u32[2] = auVar5._8_4_ ^ auVar3._8_4_;
-  (param_5->m_quad).m128_u32[3] = auVar5._12_4_ ^ auVar3._12_4_;
+  (planeEquation->m_quad).m128_u32[0] = auVar5._0_4_ ^ auVar3._0_4_;
+  (planeEquation->m_quad).m128_u32[1] = auVar5._4_4_ ^ auVar3._4_4_;
+  (planeEquation->m_quad).m128_u32[2] = auVar5._8_4_ ^ auVar3._8_4_;
+  (planeEquation->m_quad).m128_u32[3] = auVar5._12_4_ ^ auVar3._12_4_;
   return;
 }
 
@@ -657,61 +661,61 @@ _getPlaneEquation(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hk
 
 hclConvexGeometryShape * __thiscall
 hclConvexGeometryShape::hclConvexGeometryShape
-          (hclConvexGeometryShape *this,hkGeometry *param_1,ushort param_2)
+          (hclConvexGeometryShape *this,hkGeometry *collisionGeometry,ushort gridSize)
 
 {
   undefined1 *puVar1;
-  hkVector4f *phVar2;
-  float *pfVar3;
-  short sVar4;
+  hkVector4f *v2;
+  float *pfVar2;
+  short sVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  __m128 _Var7;
-  undefined1 auVar8 [16];
-  bool bVar9;
-  uint uVar10;
-  hkMemoryAllocator *phVar11;
-  ushort uVar12;
-  ulonglong uVar13;
-  int *piVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  __m128 *p_Var17;
-  int iVar18;
-  hkVector4f *phVar19;
-  uint uVar20;
-  hkVector4f *phVar21;
-  __m128 *p_Var22;
-  __m128 *p_Var23;
-  hkVector4f *phVar24;
-  hkVector4f *phVar25;
-  hkVector4f *phVar26;
-  longlong lVar27;
-  ulonglong uVar28;
-  longlong lVar29;
+  __m128 _Var6;
+  undefined1 auVar7 [16];
+  bool bVar8;
+  uint uVar9;
+  hkMemoryAllocator *phVar10;
+  ushort uVar11;
+  ulonglong uVar12;
+  int *piVar13;
+  uint uVar14;
+  ulonglong uVar15;
+  __m128 *v0;
+  int iVar16;
+  hkVector4f *v0_00;
+  uint uVar17;
+  hkVector4f *v2_00;
+  __m128 *v1;
+  __m128 *v2_01;
+  hkVector4f *v1_00;
+  hkVector4f *v0_01;
+  hkVector4f *v2_02;
+  longlong lVar18;
+  ulonglong uVar19;
+  longlong lVar20;
+  undefined1 auVar21 [16];
+  float fVar22;
+  float fVar24;
+  float fVar25;
+  float fVar26;
+  undefined1 auVar23 [16];
+  undefined1 auVar27 [16];
+  undefined1 auVar28 [16];
+  undefined1 auVar29 [16];
   undefined1 auVar30 [16];
-  float fVar31;
-  float fVar33;
-  float fVar34;
-  float fVar35;
-  undefined1 auVar32 [16];
-  undefined1 auVar36 [16];
-  undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
-  undefined1 auVar42 [12];
-  undefined1 auVar40 [64];
-  undefined1 auVar41 [64];
-  undefined1 auVar43 [16];
+  undefined1 auVar33 [12];
+  undefined1 auVar31 [64];
+  undefined1 auVar32 [64];
+  undefined1 auVar34 [16];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar44 [64];
-  undefined1 auVar45 [64];
-  undefined1 auVar46 [64];
-  undefined1 auVar47 [64];
-  undefined1 auVar48 [64];
-  undefined1 auVar49 [16];
-  undefined1 auVar51 [64];
-  undefined1 auVar52 [64];
+  undefined1 auVar35 [64];
+  undefined1 auVar36 [64];
+  undefined1 auVar37 [64];
+  undefined1 auVar38 [64];
+  undefined1 auVar39 [64];
+  undefined1 auVar40 [16];
+  undefined1 auVar42 [64];
+  undefined1 auVar43 [64];
   undefined1 auStackY_188 [32];
   uint local_158;
   __m128 local_148;
@@ -725,10 +729,10 @@ hclConvexGeometryShape::hclConvexGeometryShape
   __m128 local_f8;
   ulonglong local_e8;
   undefined1 local_58 [16];
-  undefined1 auVar50 [64];
+  undefined1 auVar41 [64];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar28 = 0;
+  uVar19 = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined4 *)&this->field_0x18 = 9;
@@ -742,306 +746,304 @@ hclConvexGeometryShape::hclConvexGeometryShape
   *(undefined8 *)&this->m_tetrahedraEquations = 0;
   *(undefined4 *)&(this->m_tetrahedraEquations).field_0x8 = 0;
   *(undefined4 *)&(this->m_tetrahedraEquations).field_0xc = 0x80000000;
-  _Var7 = g_vectorfConstants[0x24];
+  _Var6 = g_vectorfConstants[0x24];
   (this->m_objAabb).m_min.m_quad = g_vectorfConstants[0x24];
-  auVar46 = ZEXT1664((undefined1  [16])0x0);
-  auVar49 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  auVar49 = vpshufd_avx(auVar49,0);
-  auVar48 = ZEXT1664(auVar49);
-  (this->m_objAabb).m_max.m_quad.m128_u32[0] = auVar49._0_4_ ^ _Var7.m128_u32[0];
-  (this->m_objAabb).m_max.m_quad.m128_u32[1] = auVar49._4_4_ ^ _Var7.m128_u32[1];
-  (this->m_objAabb).m_max.m_quad.m128_u32[2] = auVar49._8_4_ ^ _Var7.m128_u32[2];
-  (this->m_objAabb).m_max.m_quad.m128_u32[3] = auVar49._12_4_ ^ _Var7.m128_u32[3];
-  uVar13 = uVar28;
-  uVar16 = uVar28;
-  if (0 < *(int *)&(param_1->m_vertices).field_0x8) {
+  auVar37 = ZEXT1664((undefined1  [16])0x0);
+  auVar40 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+  auVar40 = vpshufd_avx(auVar40,0);
+  auVar39 = ZEXT1664(auVar40);
+  (this->m_objAabb).m_max.m_quad.m128_u32[0] = auVar40._0_4_ ^ _Var6.m128_u32[0];
+  (this->m_objAabb).m_max.m_quad.m128_u32[1] = auVar40._4_4_ ^ _Var6.m128_u32[1];
+  (this->m_objAabb).m_max.m_quad.m128_u32[2] = auVar40._8_4_ ^ _Var6.m128_u32[2];
+  (this->m_objAabb).m_max.m_quad.m128_u32[3] = auVar40._12_4_ ^ _Var6.m128_u32[3];
+  uVar12 = uVar19;
+  uVar15 = uVar19;
+  if (0 < *(int *)&(collisionGeometry->m_vertices).field_0x8) {
     do {
-      lVar27 = *(longlong *)&param_1->m_vertices;
-      uVar15 = (int)uVar16 + 1;
-      _Var7.m128_f32 =
+      lVar18 = *(longlong *)&collisionGeometry->m_vertices;
+      uVar14 = (int)uVar15 + 1;
+      _Var6.m128_f32 =
            (float  [4])
-           vminps_avx((this->m_objAabb).m_min.m_quad,*(undefined1 (*) [16])(uVar13 + lVar27));
-      (this->m_objAabb).m_min.m_quad = _Var7;
-      _Var7.m128_f32 =
+           vminps_avx((this->m_objAabb).m_min.m_quad,*(undefined1 (*) [16])(uVar12 + lVar18));
+      (this->m_objAabb).m_min.m_quad = _Var6;
+      _Var6.m128_f32 =
            (float  [4])
-           vmaxps_avx((this->m_objAabb).m_max.m_quad,*(undefined1 (*) [16])(uVar13 + lVar27));
-      (this->m_objAabb).m_max.m_quad = _Var7;
-      uVar13 = uVar13 + 0x10;
-      uVar16 = (ulonglong)uVar15;
-    } while ((int)uVar15 < *(int *)&(param_1->m_vertices).field_0x8);
+           vmaxps_avx((this->m_objAabb).m_max.m_quad,*(undefined1 (*) [16])(uVar12 + lVar18));
+      (this->m_objAabb).m_max.m_quad = _Var6;
+      uVar12 = uVar12 + 0x10;
+      uVar15 = (ulonglong)uVar14;
+    } while ((int)uVar14 < *(int *)&(collisionGeometry->m_vertices).field_0x8);
   }
-  auVar49._0_12_ = ZEXT812(0);
-  auVar49._12_4_ = 0;
-  auVar50 = ZEXT1664(auVar49);
-  phVar2 = &this->m_geomCentroid;
-  *(undefined1 (*) [16])(phVar2->m_quad).m128_f32 = auVar49;
-  iVar18 = *(int *)&(param_1->m_vertices).field_0x8;
-  fVar31 = 0.0;
-  fVar33 = 0.0;
-  fVar34 = 0.0;
-  fVar35 = 0.0;
-  uVar13 = uVar28;
-  uVar16 = uVar28;
-  if (0 < iVar18) {
+  auVar40._0_12_ = ZEXT812(0);
+  auVar40._12_4_ = 0;
+  auVar41 = ZEXT1664(auVar40);
+  v2 = &this->m_geomCentroid;
+  *(undefined1 (*) [16])(v2->m_quad).m128_f32 = auVar40;
+  iVar16 = *(int *)&(collisionGeometry->m_vertices).field_0x8;
+  fVar22 = 0.0;
+  fVar24 = 0.0;
+  fVar25 = 0.0;
+  fVar26 = 0.0;
+  uVar12 = uVar19;
+  uVar15 = uVar19;
+  if (0 < iVar16) {
     do {
-      uVar15 = (int)uVar16 + 1;
-      pfVar3 = (float *)(uVar13 + *(longlong *)&param_1->m_vertices);
-      fVar31 = *pfVar3 + (phVar2->m_quad).m128_f32[0];
-      fVar33 = pfVar3[1] + (this->m_geomCentroid).m_quad.m128_f32[1];
-      fVar34 = pfVar3[2] + (this->m_geomCentroid).m_quad.m128_f32[2];
-      fVar35 = pfVar3[3] + (this->m_geomCentroid).m_quad.m128_f32[3];
-      (phVar2->m_quad).m128_f32[0] = fVar31;
-      (this->m_geomCentroid).m_quad.m128_f32[1] = fVar33;
-      (this->m_geomCentroid).m_quad.m128_f32[2] = fVar34;
-      (this->m_geomCentroid).m_quad.m128_f32[3] = fVar35;
-      iVar18 = *(int *)&(param_1->m_vertices).field_0x8;
-      uVar13 = uVar13 + 0x10;
-      uVar16 = (ulonglong)uVar15;
-    } while ((int)uVar15 < iVar18);
+      uVar14 = (int)uVar15 + 1;
+      pfVar2 = (float *)(uVar12 + *(longlong *)&collisionGeometry->m_vertices);
+      fVar22 = *pfVar2 + (v2->m_quad).m128_f32[0];
+      fVar24 = pfVar2[1] + (this->m_geomCentroid).m_quad.m128_f32[1];
+      fVar25 = pfVar2[2] + (this->m_geomCentroid).m_quad.m128_f32[2];
+      fVar26 = pfVar2[3] + (this->m_geomCentroid).m_quad.m128_f32[3];
+      (v2->m_quad).m128_f32[0] = fVar22;
+      (this->m_geomCentroid).m_quad.m128_f32[1] = fVar24;
+      (this->m_geomCentroid).m_quad.m128_f32[2] = fVar25;
+      (this->m_geomCentroid).m_quad.m128_f32[3] = fVar26;
+      iVar16 = *(int *)&(collisionGeometry->m_vertices).field_0x8;
+      uVar12 = uVar12 + 0x10;
+      uVar15 = (ulonglong)uVar14;
+    } while ((int)uVar14 < iVar16);
   }
-  auVar40 = ZEXT464(0x3f800000);
-  auVar49 = vshufps_avx(ZEXT416((uint)(1.0 / (float)iVar18)),ZEXT416((uint)(1.0 / (float)iVar18)),0)
+  auVar31 = ZEXT464(0x3f800000);
+  auVar40 = vshufps_avx(ZEXT416((uint)(1.0 / (float)iVar16)),ZEXT416((uint)(1.0 / (float)iVar16)),0)
   ;
-  (phVar2->m_quad).m128_f32[0] = auVar49._0_4_ * fVar31;
-  (this->m_geomCentroid).m_quad.m128_f32[1] = auVar49._4_4_ * fVar33;
-  (this->m_geomCentroid).m_quad.m128_f32[2] = auVar49._8_4_ * fVar34;
-  (this->m_geomCentroid).m_quad.m128_f32[3] = auVar49._12_4_ * fVar35;
-  uVar15 = *(uint *)&(param_1->m_triangles).field_0x8;
-  phVar11 = hkMemHeapAllocator();
+  (v2->m_quad).m128_f32[0] = auVar40._0_4_ * fVar22;
+  (this->m_geomCentroid).m_quad.m128_f32[1] = auVar40._4_4_ * fVar24;
+  (this->m_geomCentroid).m_quad.m128_f32[2] = auVar40._8_4_ * fVar25;
+  (this->m_geomCentroid).m_quad.m128_f32[3] = auVar40._12_4_ * fVar26;
+  uVar14 = *(uint *)&(collisionGeometry->m_triangles).field_0x8;
+  phVar10 = hkMemHeapAllocator();
   local_58 = in_ZMM7._0_16_;
-  uVar10 = *(uint *)&(this->m_tetrahedraEquations).field_0xc & 0x3fffffff;
-  if ((int)uVar10 < (int)uVar15) {
-    uVar10 = uVar10 * 2;
-    if (0x3ffffffe < uVar10) {
-      uVar10 = 0x3ffffffe;
+  uVar9 = *(uint *)&(this->m_tetrahedraEquations).field_0xc & 0x3fffffff;
+  if ((int)uVar9 < (int)uVar14) {
+    uVar9 = uVar9 * 2;
+    if (0x3ffffffe < uVar9) {
+      uVar9 = 0x3ffffffe;
     }
-    uVar20 = uVar15;
-    if ((int)uVar15 < (int)uVar10) {
-      uVar20 = uVar10;
+    uVar17 = uVar14;
+    if ((int)uVar14 < (int)uVar9) {
+      uVar17 = uVar9;
     }
-    hkArrayUtil::_reserve(phVar11,&this->m_tetrahedraEquations,uVar20,0x40);
+    hkArrayUtil::_reserve(phVar10,&this->m_tetrahedraEquations,uVar17,0x40);
     local_58 = in_ZMM7._0_16_;
   }
-  *(uint *)&(this->m_tetrahedraEquations).field_0x8 = uVar15;
-  if (0 < *(int *)&(param_1->m_triangles).field_0x8) {
-    auVar44 = ZEXT1664(___xmm_3e8000003e8000003e8000003e800000);
-    lVar29 = 0;
-    lVar27 = 0;
+  *(uint *)&(this->m_tetrahedraEquations).field_0x8 = uVar14;
+  if (0 < *(int *)&(collisionGeometry->m_triangles).field_0x8) {
+    auVar35 = ZEXT1664(___xmm_3e8000003e8000003e8000003e800000);
+    lVar20 = 0;
+    lVar18 = 0;
     do {
-      lVar5 = *(longlong *)&param_1->m_triangles;
-      lVar6 = *(longlong *)&param_1->m_vertices;
-      phVar24 = (hkVector4f *)((longlong)*(int *)(lVar27 + 4 + lVar5) * 0x10 + lVar6);
-      phVar19 = (hkVector4f *)((longlong)*(int *)(lVar27 + lVar5) * 0x10 + lVar6);
-      phVar26 = (hkVector4f *)((longlong)*(int *)(lVar27 + 8 + lVar5) * 0x10 + lVar6);
+      lVar4 = *(longlong *)&collisionGeometry->m_triangles;
+      lVar5 = *(longlong *)&collisionGeometry->m_vertices;
+      v1_00 = (hkVector4f *)((longlong)*(int *)(lVar18 + 4 + lVar4) * 0x10 + lVar5);
+      v0_00 = (hkVector4f *)((longlong)*(int *)(lVar18 + lVar4) * 0x10 + lVar5);
+      v2_02 = (hkVector4f *)((longlong)*(int *)(lVar18 + 8 + lVar4) * 0x10 + lVar5);
       local_148.m128_f32[0] =
-           ((phVar24->m_quad).m128_f32[0] + (phVar19->m_quad).m128_f32[0] +
-            (phVar26->m_quad).m128_f32[0] + (phVar2->m_quad).m128_f32[0]) * auVar44._0_4_;
+           ((v1_00->m_quad).m128_f32[0] + (v0_00->m_quad).m128_f32[0] + (v2_02->m_quad).m128_f32[0]
+           + (v2->m_quad).m128_f32[0]) * auVar35._0_4_;
       local_148.m128_f32[1] =
-           ((phVar24->m_quad).m128_f32[1] + (phVar19->m_quad).m128_f32[1] +
-            (phVar26->m_quad).m128_f32[1] + (this->m_geomCentroid).m_quad.m128_f32[1]) *
-           auVar44._4_4_;
+           ((v1_00->m_quad).m128_f32[1] + (v0_00->m_quad).m128_f32[1] + (v2_02->m_quad).m128_f32[1]
+           + (this->m_geomCentroid).m_quad.m128_f32[1]) * auVar35._4_4_;
       local_148.m128_f32[2] =
-           ((phVar24->m_quad).m128_f32[2] + (phVar19->m_quad).m128_f32[2] +
-            (phVar26->m_quad).m128_f32[2] + (this->m_geomCentroid).m_quad.m128_f32[2]) *
-           auVar44._8_4_;
+           ((v1_00->m_quad).m128_f32[2] + (v0_00->m_quad).m128_f32[2] + (v2_02->m_quad).m128_f32[2]
+           + (this->m_geomCentroid).m_quad.m128_f32[2]) * auVar35._8_4_;
       local_148.m128_f32[3] =
-           ((phVar24->m_quad).m128_f32[3] + (phVar19->m_quad).m128_f32[3] +
-            (phVar26->m_quad).m128_f32[3] + (this->m_geomCentroid).m_quad.m128_f32[3]) *
-           auVar44._12_4_;
-      phVar25 = phVar24;
-      _getPlaneEquation(phVar19,phVar24,phVar26,(hkVector4f *)&local_148,(hkVector4f *)&local_118);
-      phVar21 = phVar2;
-      _getPlaneEquation(phVar19,phVar24,phVar2,(hkVector4f *)&local_148,(hkVector4f *)&local_108);
-      _getPlaneEquation(phVar25,phVar26,phVar21,(hkVector4f *)&local_148,(hkVector4f *)&local_f8);
-      _getPlaneEquation(phVar26,phVar19,phVar21,(hkVector4f *)&local_148,(hkVector4f *)&local_138);
-      lVar5 = *(longlong *)&this->m_tetrahedraEquations;
-      lVar27 = lVar27 + 0x10;
-      auVar49 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_108,0x44);
-      auVar30 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_108,0xee);
-      auVar32 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_138,0x44);
-      auVar38 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_138,0xee);
-      auVar43 = vshufps_avx(auVar49,auVar32,0x88);
-      *(undefined1 (*) [16])(lVar29 + lVar5) = auVar43;
-      auVar49 = vshufps_avx(auVar49,auVar32,0xdd);
-      *(undefined1 (*) [16])(lVar29 + 0x10 + lVar5) = auVar49;
-      auVar49 = vshufps_avx(auVar30,auVar38,0xdd);
-      *(undefined1 (*) [16])(lVar29 + 0x30 + lVar5) = auVar49;
-      auVar49 = vshufps_avx(auVar30,auVar38,0x88);
-      *(undefined1 (*) [16])(lVar29 + 0x20 + lVar5) = auVar49;
-      lVar29 = lVar29 + 0x40;
-      uVar15 = (int)uVar28 + 1;
-      uVar28 = (ulonglong)uVar15;
-    } while ((int)uVar15 < *(int *)&(param_1->m_triangles).field_0x8);
+           ((v1_00->m_quad).m128_f32[3] + (v0_00->m_quad).m128_f32[3] + (v2_02->m_quad).m128_f32[3]
+           + (this->m_geomCentroid).m_quad.m128_f32[3]) * auVar35._12_4_;
+      v0_01 = v1_00;
+      _getPlaneEquation(v0_00,v1_00,v2_02,(hkVector4f *)&local_148,(hkVector4f *)&local_118);
+      v2_00 = v2;
+      _getPlaneEquation(v0_00,v1_00,v2,(hkVector4f *)&local_148,(hkVector4f *)&local_108);
+      _getPlaneEquation(v0_01,v2_02,v2_00,(hkVector4f *)&local_148,(hkVector4f *)&local_f8);
+      _getPlaneEquation(v2_02,v0_00,v2_00,(hkVector4f *)&local_148,(hkVector4f *)&local_138);
+      lVar4 = *(longlong *)&this->m_tetrahedraEquations;
+      lVar18 = lVar18 + 0x10;
+      auVar40 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_108,0x44);
+      auVar21 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_108,0xee);
+      auVar23 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_138,0x44);
+      auVar29 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_138,0xee);
+      auVar34 = vshufps_avx(auVar40,auVar23,0x88);
+      *(undefined1 (*) [16])(lVar20 + lVar4) = auVar34;
+      auVar40 = vshufps_avx(auVar40,auVar23,0xdd);
+      *(undefined1 (*) [16])(lVar20 + 0x10 + lVar4) = auVar40;
+      auVar40 = vshufps_avx(auVar21,auVar29,0xdd);
+      *(undefined1 (*) [16])(lVar20 + 0x30 + lVar4) = auVar40;
+      auVar40 = vshufps_avx(auVar21,auVar29,0x88);
+      *(undefined1 (*) [16])(lVar20 + 0x20 + lVar4) = auVar40;
+      lVar20 = lVar20 + 0x40;
+      uVar14 = (int)uVar19 + 1;
+      uVar19 = (ulonglong)uVar14;
+    } while ((int)uVar14 < *(int *)&(collisionGeometry->m_triangles).field_0x8);
   }
-  uVar12 = 1;
-  if (param_2 != 0) {
-    uVar12 = param_2;
+  uVar11 = 1;
+  if (gridSize != 0) {
+    uVar11 = gridSize;
   }
-  this->m_gridRes = uVar12;
-  if (1 < uVar12) {
-    uVar10 = (uint)uVar12 * (uint)uVar12 * (uint)uVar12;
-    phVar11 = hkMemHeapAllocator();
-    auVar49 = auVar40._0_16_;
-    uVar15 = *(uint *)&(this->m_tetrahedraGrid).field_0xc & 0x3fffffff;
-    if ((int)uVar15 < (int)uVar10) {
-      uVar15 = uVar15 * 2;
-      if (0x3ffffffe < uVar15) {
-        uVar15 = 0x3ffffffe;
+  this->m_gridRes = uVar11;
+  if (1 < uVar11) {
+    uVar9 = (uint)uVar11 * (uint)uVar11 * (uint)uVar11;
+    phVar10 = hkMemHeapAllocator();
+    auVar40 = auVar31._0_16_;
+    uVar14 = *(uint *)&(this->m_tetrahedraGrid).field_0xc & 0x3fffffff;
+    if ((int)uVar14 < (int)uVar9) {
+      uVar14 = uVar14 * 2;
+      if (0x3ffffffe < uVar14) {
+        uVar14 = 0x3ffffffe;
       }
-      uVar20 = uVar10;
-      if ((int)uVar10 < (int)uVar15) {
-        uVar20 = uVar15;
+      uVar17 = uVar9;
+      if ((int)uVar9 < (int)uVar14) {
+        uVar17 = uVar14;
       }
-      hkArrayUtil::_reserve(phVar11,&this->m_tetrahedraGrid,uVar20,2);
-      auVar49 = auVar40._0_16_;
+      hkArrayUtil::_reserve(phVar10,&this->m_tetrahedraGrid,uVar17,2);
+      auVar40 = auVar31._0_16_;
     }
-    *(uint *)&(this->m_tetrahedraGrid).field_0x8 = uVar10;
-    auVar38 = vsubps_avx((undefined1  [16])(this->m_objAabb).m_max.m_quad,
+    *(uint *)&(this->m_tetrahedraGrid).field_0x8 = uVar9;
+    auVar29 = vsubps_avx((undefined1  [16])(this->m_objAabb).m_max.m_quad,
                          (undefined1  [16])(this->m_objAabb).m_min.m_quad);
-    auVar32 = vshufps_avx(auVar38,auVar38,0x55);
-    auVar30 = vcvtdq2ps_avx(ZEXT216(this->m_gridRes));
-    fVar35 = auVar49._0_4_;
-    fVar34 = fVar35 / auVar30._0_4_;
-    auVar42 = auVar49._4_12_;
-    fVar31 = auVar38._0_4_ * fVar34 + 1.1920929e-07;
-    auVar52 = ZEXT464((uint)fVar31);
-    fVar33 = auVar32._0_4_ * fVar34 + 1.1920929e-07;
-    auVar44 = ZEXT464((uint)fVar33);
-    auVar49 = vshufps_avx(auVar38,auVar38,0xaa);
-    fVar34 = auVar49._0_4_ * fVar34 + 1.1920929e-07;
-    auVar40 = ZEXT464((uint)fVar34);
-    auVar38._0_4_ = fVar35 / fVar31;
-    auVar38._4_12_ = auVar42;
-    auVar49 = vinsertps_avx(ZEXT816(0),auVar38,0);
-    auVar32._0_4_ = fVar35 / fVar33;
-    auVar32._4_12_ = auVar42;
-    auVar49 = vinsertps_avx(auVar49,auVar32,0x10);
-    auVar30._0_4_ = fVar35 / fVar34;
-    auVar30._4_12_ = auVar42;
-    _Var7 = (__m128)vinsertps_avx(auVar49,auVar30,0x20);
-    (this->m_invCellSize).m_quad = _Var7;
-    phVar11 = hkMemHeapAllocator();
-    uVar15 = *(uint *)&(this->m_gridCells).field_0x8;
-    if (uVar15 == (*(uint *)&(this->m_gridCells).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar11,&this->m_gridCells,1);
-      uVar15 = *(uint *)&(this->m_gridCells).field_0x8;
+    auVar23 = vshufps_avx(auVar29,auVar29,0x55);
+    auVar21 = vcvtdq2ps_avx(ZEXT216(this->m_gridRes));
+    fVar26 = auVar40._0_4_;
+    fVar25 = fVar26 / auVar21._0_4_;
+    auVar33 = auVar40._4_12_;
+    fVar22 = auVar29._0_4_ * fVar25 + 1.1920929e-07;
+    auVar43 = ZEXT464((uint)fVar22);
+    fVar24 = auVar23._0_4_ * fVar25 + 1.1920929e-07;
+    auVar35 = ZEXT464((uint)fVar24);
+    auVar40 = vshufps_avx(auVar29,auVar29,0xaa);
+    fVar25 = auVar40._0_4_ * fVar25 + 1.1920929e-07;
+    auVar31 = ZEXT464((uint)fVar25);
+    auVar29._0_4_ = fVar26 / fVar22;
+    auVar29._4_12_ = auVar33;
+    auVar40 = vinsertps_avx(ZEXT816(0),auVar29,0);
+    auVar23._0_4_ = fVar26 / fVar24;
+    auVar23._4_12_ = auVar33;
+    auVar40 = vinsertps_avx(auVar40,auVar23,0x10);
+    auVar21._0_4_ = fVar26 / fVar25;
+    auVar21._4_12_ = auVar33;
+    _Var6 = (__m128)vinsertps_avx(auVar40,auVar21,0x20);
+    (this->m_invCellSize).m_quad = _Var6;
+    phVar10 = hkMemHeapAllocator();
+    uVar14 = *(uint *)&(this->m_gridCells).field_0x8;
+    if (uVar14 == (*(uint *)&(this->m_gridCells).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar10,&this->m_gridCells,1);
+      uVar14 = *(uint *)&(this->m_gridCells).field_0x8;
     }
     local_158 = 0;
-    *(undefined1 *)((longlong)(int)uVar15 + *(longlong *)&this->m_gridCells) = 0;
+    *(undefined1 *)((longlong)(int)uVar14 + *(longlong *)&this->m_gridCells) = 0;
     puVar1 = &(this->m_gridCells).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
-    uVar12 = this->m_gridRes;
-    if (uVar12 != 0) {
+    uVar11 = this->m_gridRes;
+    if (uVar11 != 0) {
       do {
-        uVar10 = 0;
-        uVar15 = (uint)uVar12;
-        auVar51 = ZEXT464((uint)((float)local_158 * auVar52._0_4_ +
+        uVar9 = 0;
+        uVar14 = (uint)uVar11;
+        auVar42 = ZEXT464((uint)((float)local_158 * auVar43._0_4_ +
                                 (this->m_objAabb).m_min.m_quad.m128_f32[0]));
-        if (uVar12 != 0) {
+        if (uVar11 != 0) {
           do {
-            uVar15 = 0;
-            auVar47 = ZEXT464((uint)((float)uVar10 * auVar44._0_4_ +
+            uVar14 = 0;
+            auVar38 = ZEXT464((uint)((float)uVar9 * auVar35._0_4_ +
                                     (this->m_objAabb).m_min.m_quad.m128_f32[1]));
-            if (uVar12 != 0) {
-              auVar43._0_12_ = ZEXT812(0);
-              auVar43._12_4_ = 0;
-              auVar49 = vinsertps_avx(auVar43,auVar52._0_16_,0);
-              auVar49 = vinsertps_avx(auVar49,auVar44._0_16_,0x10);
-              auVar49 = vinsertps_avx(auVar49,auVar40._0_16_,0x20);
-              auVar45 = ZEXT1664(auVar49);
+            if (uVar11 != 0) {
+              auVar34._0_12_ = ZEXT812(0);
+              auVar34._12_4_ = 0;
+              auVar40 = vinsertps_avx(auVar34,auVar43._0_16_,0);
+              auVar40 = vinsertps_avx(auVar40,auVar35._0_16_,0x10);
+              auVar40 = vinsertps_avx(auVar40,auVar31._0_16_,0x20);
+              auVar36 = ZEXT1664(auVar40);
               do {
-                iVar18 = 0;
-                auVar39._0_12_ = ZEXT812(0);
-                auVar39._12_4_ = 0;
-                auVar49 = vinsertps_avx(auVar39,auVar51._0_16_,0);
-                auVar49 = vinsertps_avx(auVar49,auVar47._0_16_,0x10);
-                local_138 = (__m128)vinsertps_avx(auVar49,ZEXT416((uint)((float)uVar15 *
-                                                                         auVar40._0_4_ +
+                iVar16 = 0;
+                auVar30._0_12_ = ZEXT812(0);
+                auVar30._12_4_ = 0;
+                auVar40 = vinsertps_avx(auVar30,auVar42._0_16_,0);
+                auVar40 = vinsertps_avx(auVar40,auVar38._0_16_,0x10);
+                local_138 = (__m128)vinsertps_avx(auVar40,ZEXT416((uint)((float)uVar14 *
+                                                                         auVar31._0_4_ +
                                                                         (this->m_objAabb).m_min.
                                                                         m_quad.m128_f32[2])),0x20);
-                local_128 = auVar45._0_4_ + local_138.m128_f32[0];
-                fStack_124 = auVar45._4_4_ + local_138.m128_f32[1];
-                fStack_120 = auVar45._8_4_ + local_138.m128_f32[2];
-                fStack_11c = auVar45._12_4_ + local_138.m128_f32[3];
+                local_128 = auVar36._0_4_ + local_138.m128_f32[0];
+                fStack_124 = auVar36._4_4_ + local_138.m128_f32[1];
+                fStack_120 = auVar36._8_4_ + local_138.m128_f32[2];
+                fStack_11c = auVar36._12_4_ + local_138.m128_f32[3];
                 *(short *)(*(longlong *)&this->m_tetrahedraGrid +
-                          (longlong)(int)((uVar12 * local_158 + uVar10) * (uint)uVar12 + uVar15) * 2
-                          ) = *(short *)&(this->m_gridCells).field_0x8 + -1;
-                if (0 < *(int *)&(param_1->m_triangles).field_0x8) {
-                  auVar49 = vpcmpeqd_avx(auVar46._0_16_,auVar46._0_16_);
-                  auVar49 = vblendps_avx(auVar50._0_16_,auVar49,7);
-                  auVar41 = ZEXT1664(auVar49);
+                          (longlong)(int)((uVar11 * local_158 + uVar9) * (uint)uVar11 + uVar14) * 2)
+                     = *(short *)&(this->m_gridCells).field_0x8 + -1;
+                if (0 < *(int *)&(collisionGeometry->m_triangles).field_0x8) {
+                  auVar40 = vpcmpeqd_avx(auVar37._0_16_,auVar37._0_16_);
+                  auVar40 = vblendps_avx(auVar41._0_16_,auVar40,7);
+                  auVar32 = ZEXT1664(auVar40);
                   do {
-                    lVar27 = *(longlong *)&param_1->m_vertices;
-                    auVar36._0_4_ = auVar48._0_4_ ^ g_vectorfConstants[0x24].m128_u32[0];
-                    auVar36._4_4_ = auVar48._4_4_ ^ g_vectorfConstants[0x24].m128_u32[1];
-                    auVar36._8_4_ = auVar48._8_4_ ^ g_vectorfConstants[0x24].m128_u32[2];
-                    auVar36._12_4_ = auVar48._12_4_ ^ g_vectorfConstants[0x24].m128_u32[3];
-                    piVar14 = (int *)((longlong)iVar18 * 0x10 + *(longlong *)&param_1->m_triangles);
-                    p_Var17 = (__m128 *)((longlong)*piVar14 * 0x10 + lVar27);
-                    p_Var22 = (__m128 *)((longlong)piVar14[1] * 0x10 + lVar27);
-                    p_Var23 = (__m128 *)((longlong)piVar14[2] * 0x10 + lVar27);
-                    auVar30 = vmaxps_avx(auVar36,(undefined1  [16])*p_Var17);
-                    auVar49 = vminps_avx((undefined1  [16])g_vectorfConstants[0x24],
-                                         (undefined1  [16])*p_Var17);
-                    auVar49 = vminps_avx(auVar49,(undefined1  [16])*p_Var22);
-                    auVar49 = vminps_avx(auVar49,(undefined1  [16])*p_Var23);
-                    auVar49 = vminps_avx(auVar49,(undefined1  [16])*(float (*) [4])&phVar2->m_quad);
-                    auVar8._4_4_ = fStack_124;
-                    auVar8._0_4_ = local_128;
-                    auVar8._8_4_ = fStack_120;
-                    auVar8._12_4_ = fStack_11c;
-                    auVar49 = vcmpps_avx(auVar49,auVar8,2);
-                    auVar30 = vmaxps_avx(auVar30,(undefined1  [16])*p_Var22);
-                    auVar30 = vmaxps_avx(auVar30,(undefined1  [16])*p_Var23);
-                    auVar30 = vmaxps_avx(auVar30,(undefined1  [16])*(float (*) [4])&phVar2->m_quad);
-                    auVar30 = vcmpps_avx((undefined1  [16])local_138,auVar30,2);
-                    auVar37._0_4_ = auVar49._0_4_ & auVar30._0_4_;
-                    auVar37._4_4_ = auVar49._4_4_ & auVar30._4_4_;
-                    auVar37._8_4_ = auVar49._8_4_ & auVar30._8_4_;
-                    auVar37._12_4_ = auVar49._12_4_ & auVar30._12_4_;
-                    auVar49 = vpand_avx(auVar37,auVar41._0_16_);
-                    if (((auVar41._0_16_ & ~auVar49) == (undefined1  [16])0x0) &&
-                       (bVar9 = _overlapBoxTetrahdron
-                                          ((hkAabb *)&local_138,(hkVector4f *)p_Var17,
-                                           (hkVector4f *)p_Var22,(hkVector4f *)p_Var23,phVar2,
+                    lVar18 = *(longlong *)&collisionGeometry->m_vertices;
+                    auVar27._0_4_ = auVar39._0_4_ ^ g_vectorfConstants[0x24].m128_u32[0];
+                    auVar27._4_4_ = auVar39._4_4_ ^ g_vectorfConstants[0x24].m128_u32[1];
+                    auVar27._8_4_ = auVar39._8_4_ ^ g_vectorfConstants[0x24].m128_u32[2];
+                    auVar27._12_4_ = auVar39._12_4_ ^ g_vectorfConstants[0x24].m128_u32[3];
+                    piVar13 = (int *)((longlong)iVar16 * 0x10 +
+                                     *(longlong *)&collisionGeometry->m_triangles);
+                    v0 = (__m128 *)((longlong)*piVar13 * 0x10 + lVar18);
+                    v1 = (__m128 *)((longlong)piVar13[1] * 0x10 + lVar18);
+                    v2_01 = (__m128 *)((longlong)piVar13[2] * 0x10 + lVar18);
+                    auVar21 = vmaxps_avx(auVar27,(undefined1  [16])*v0);
+                    auVar40 = vminps_avx((undefined1  [16])g_vectorfConstants[0x24],
+                                         (undefined1  [16])*v0);
+                    auVar40 = vminps_avx(auVar40,(undefined1  [16])*v1);
+                    auVar40 = vminps_avx(auVar40,(undefined1  [16])*v2_01);
+                    auVar40 = vminps_avx(auVar40,(undefined1  [16])*(float (*) [4])&v2->m_quad);
+                    auVar7._4_4_ = fStack_124;
+                    auVar7._0_4_ = local_128;
+                    auVar7._8_4_ = fStack_120;
+                    auVar7._12_4_ = fStack_11c;
+                    auVar40 = vcmpps_avx(auVar40,auVar7,2);
+                    auVar21 = vmaxps_avx(auVar21,(undefined1  [16])*v1);
+                    auVar21 = vmaxps_avx(auVar21,(undefined1  [16])*v2_01);
+                    auVar21 = vmaxps_avx(auVar21,(undefined1  [16])*(float (*) [4])&v2->m_quad);
+                    auVar21 = vcmpps_avx((undefined1  [16])local_138,auVar21,2);
+                    auVar28._0_4_ = auVar40._0_4_ & auVar21._0_4_;
+                    auVar28._4_4_ = auVar40._4_4_ & auVar21._4_4_;
+                    auVar28._8_4_ = auVar40._8_4_ & auVar21._8_4_;
+                    auVar28._12_4_ = auVar40._12_4_ & auVar21._12_4_;
+                    auVar40 = vpand_avx(auVar28,auVar32._0_16_);
+                    if (((auVar32._0_16_ & ~auVar40) == (undefined1  [16])0x0) &&
+                       (bVar8 = _overlapBoxTetrahdron
+                                          ((hkAabb *)&local_138,(hkVector4f *)v0,(hkVector4f *)v1,
+                                           (hkVector4f *)v2_01,v2,
                                            (hkMatrix4Impl<float> *)
-                                           ((longlong)iVar18 * 0x40 +
-                                           *(longlong *)&this->m_tetrahedraEquations)), bVar9)) {
+                                           ((longlong)iVar16 * 0x40 +
+                                           *(longlong *)&this->m_tetrahedraEquations)), bVar8)) {
                       *(char *)((longlong)*(int *)&(this->m_gridCells).field_0x8 + -1 +
-                               *(longlong *)&this->m_gridCells) = (char)iVar18;
-                      phVar11 = hkMemHeapAllocator();
-                      uVar20 = *(uint *)&(this->m_gridCells).field_0x8;
-                      if (uVar20 == (*(uint *)&(this->m_gridCells).field_0xc & 0x3fffffff)) {
-                        hkArrayUtil::_reserveMore(phVar11,&this->m_gridCells,1);
-                        uVar20 = *(uint *)&(this->m_gridCells).field_0x8;
+                               *(longlong *)&this->m_gridCells) = (char)iVar16;
+                      phVar10 = hkMemHeapAllocator();
+                      uVar17 = *(uint *)&(this->m_gridCells).field_0x8;
+                      if (uVar17 == (*(uint *)&(this->m_gridCells).field_0xc & 0x3fffffff)) {
+                        hkArrayUtil::_reserveMore(phVar10,&this->m_gridCells,1);
+                        uVar17 = *(uint *)&(this->m_gridCells).field_0x8;
                       }
-                      *(undefined1 *)((longlong)(int)uVar20 + *(longlong *)&this->m_gridCells) = 0;
+                      *(undefined1 *)((longlong)(int)uVar17 + *(longlong *)&this->m_gridCells) = 0;
                       puVar1 = &(this->m_gridCells).field_0x8;
                       *(int *)puVar1 = *(int *)puVar1 + 1;
                     }
-                    iVar18 = iVar18 + 1;
-                  } while (iVar18 < *(int *)&(param_1->m_triangles).field_0x8);
+                    iVar16 = iVar16 + 1;
+                  } while (iVar16 < *(int *)&(collisionGeometry->m_triangles).field_0x8);
                 }
-                uVar12 = this->m_gridRes;
-                uVar15 = uVar15 + 1;
-              } while (uVar15 < uVar12);
+                uVar11 = this->m_gridRes;
+                uVar14 = uVar14 + 1;
+              } while (uVar14 < uVar11);
             }
-            uVar15 = (uint)uVar12;
-            uVar10 = uVar10 + 1;
-          } while (uVar10 < uVar15);
+            uVar14 = (uint)uVar11;
+            uVar9 = uVar9 + 1;
+          } while (uVar9 < uVar14);
         }
         local_158 = local_158 + 1;
-        uVar12 = (ushort)uVar15;
-      } while (local_158 < uVar15);
+        uVar11 = (ushort)uVar14;
+      } while (local_158 < uVar14);
     }
-    sVar4 = *(short *)&(this->m_gridCells).field_0x8;
-    phVar11 = hkMemHeapAllocator();
-    uVar15 = *(uint *)&(this->m_tetrahedraGrid).field_0x8;
-    if (uVar15 == (*(uint *)&(this->m_tetrahedraGrid).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar11,&this->m_tetrahedraGrid,2);
-      uVar15 = *(uint *)&(this->m_tetrahedraGrid).field_0x8;
+    sVar3 = *(short *)&(this->m_gridCells).field_0x8;
+    phVar10 = hkMemHeapAllocator();
+    uVar14 = *(uint *)&(this->m_tetrahedraGrid).field_0x8;
+    if (uVar14 == (*(uint *)&(this->m_tetrahedraGrid).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar10,&this->m_tetrahedraGrid,2);
+      uVar14 = *(uint *)&(this->m_tetrahedraGrid).field_0x8;
     }
-    *(short *)(*(longlong *)&this->m_tetrahedraGrid + (longlong)(int)uVar15 * 2) = sVar4 + -1;
+    *(short *)(*(longlong *)&this->m_tetrahedraGrid + (longlong)(int)uVar14 * 2) = sVar3 + -1;
     puVar1 = &(this->m_tetrahedraGrid).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
@@ -1063,7 +1065,8 @@ hclConvexGeometryShape::hclConvexGeometryShape
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-_intersectPlanes(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4)
+_intersectPlanes(hkVector4f *plane0,hkVector4f *plane1,hkVector4f *plane2,hkVector4f *intersectPoint
+                )
 
 {
   __m128 _Var1;
@@ -1087,9 +1090,9 @@ _intersectPlanes(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkV
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_98;
-  _Var1 = param_3->m_quad;
-  _Var2 = param_2->m_quad;
-  _Var3 = param_1->m_quad;
+  _Var1 = plane2->m_quad;
+  _Var2 = plane1->m_quad;
+  _Var3 = plane0->m_quad;
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
@@ -1117,15 +1120,15 @@ _intersectPlanes(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkV
     auVar4 = vshufps_avx(auVar8,auVar8,0x55);
     auVar6 = vshufps_avx(auVar8,auVar8,0);
     auVar8 = vshufps_avx(auVar8,auVar8,0xaa);
-    (param_4->m_quad).m128_f32[0] =
+    (intersectPoint->m_quad).m128_f32[0] =
          auVar4._0_4_ * (float)local_58._0_4_ + auVar6._0_4_ * local_68.m128_f32[0] +
          auVar8._0_4_ * (float)local_48._0_4_;
-    (param_4->m_quad).m128_f32[1] =
+    (intersectPoint->m_quad).m128_f32[1] =
          auVar4._4_4_ * (float)local_58._4_4_ + auVar6._4_4_ * local_68.m128_f32[1] +
          auVar8._4_4_ * (float)local_48._4_4_;
-    (param_4->m_quad).m128_f32[2] =
+    (intersectPoint->m_quad).m128_f32[2] =
          auVar4._8_4_ * fStack_50 + auVar6._8_4_ * local_68.m128_f32[2] + auVar8._8_4_ * fStack_40;
-    (param_4->m_quad).m128_f32[3] =
+    (intersectPoint->m_quad).m128_f32[3] =
          auVar4._12_4_ * fStack_4c + auVar6._12_4_ * local_68.m128_f32[3] +
          auVar8._12_4_ * fStack_3c;
   }
@@ -1136,7 +1139,7 @@ _intersectPlanes(hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkV
 // 142C87AB0  getGeometry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/collide/shape/convexgeometry/hclconvexgeometryshape.cpp:366)
 
 void __thiscall
-hclConvexGeometryShape::getGeometry(hclConvexGeometryShape *this,hkGeometry *param_1)
+hclConvexGeometryShape::getGeometry(hclConvexGeometryShape *this,hkGeometry *geometry)
 
 {
   undefined1 *puVar1;
@@ -1184,61 +1187,61 @@ hclConvexGeometryShape::getGeometry(hclConvexGeometryShape *this,hkGeometry *par
       _intersectPlanes((hkVector4f *)&local_68,(hkVector4f *)local_38,(hkVector4f *)&local_58,
                        (hkVector4f *)&local_88);
       phVar7 = hkMemHeapAllocator();
-      uVar10 = *(uint *)&(param_1->m_vertices).field_0x8;
-      if (uVar10 == (*(uint *)&(param_1->m_vertices).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,&param_1->m_vertices,0x10);
-        uVar10 = *(uint *)&(param_1->m_vertices).field_0x8;
+      uVar10 = *(uint *)&(geometry->m_vertices).field_0x8;
+      if (uVar10 == (*(uint *)&(geometry->m_vertices).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar7,&geometry->m_vertices,0x10);
+        uVar10 = *(uint *)&(geometry->m_vertices).field_0x8;
       }
-      puVar8 = (ulong64 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&param_1->m_vertices);
+      puVar8 = (ulong64 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&geometry->m_vertices);
       *puVar8 = local_88.m128_u64[0];
       puVar8[1] = local_88.m128_u64[1];
-      puVar1 = &(param_1->m_vertices).field_0x8;
+      puVar1 = &(geometry->m_vertices).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      local_78 = *(int *)&(param_1->m_vertices).field_0x8 + -1;
+      local_78 = *(int *)&(geometry->m_vertices).field_0x8 + -1;
       _intersectPlanes((hkVector4f *)&local_68,(hkVector4f *)&local_58,(hkVector4f *)&local_48,
                        (hkVector4f *)&local_88);
       phVar7 = hkMemHeapAllocator();
-      uVar10 = *(uint *)&(param_1->m_vertices).field_0x8;
-      if (uVar10 == (*(uint *)&(param_1->m_vertices).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,&param_1->m_vertices,0x10);
-        uVar10 = *(uint *)&(param_1->m_vertices).field_0x8;
+      uVar10 = *(uint *)&(geometry->m_vertices).field_0x8;
+      if (uVar10 == (*(uint *)&(geometry->m_vertices).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar7,&geometry->m_vertices,0x10);
+        uVar10 = *(uint *)&(geometry->m_vertices).field_0x8;
       }
-      puVar8 = (ulong64 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&param_1->m_vertices);
+      puVar8 = (ulong64 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&geometry->m_vertices);
       *puVar8 = local_88.m128_u64[0];
       puVar8[1] = local_88.m128_u64[1];
-      puVar1 = &(param_1->m_vertices).field_0x8;
+      puVar1 = &(geometry->m_vertices).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      iStack_74 = *(int *)&(param_1->m_vertices).field_0x8 + -1;
+      iStack_74 = *(int *)&(geometry->m_vertices).field_0x8 + -1;
       _intersectPlanes((hkVector4f *)&local_68,(hkVector4f *)local_38,(hkVector4f *)&local_48,
                        (hkVector4f *)&local_88);
       phVar7 = hkMemHeapAllocator();
-      uVar10 = *(uint *)&(param_1->m_vertices).field_0x8;
-      if (uVar10 == (*(uint *)&(param_1->m_vertices).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,&param_1->m_vertices,0x10);
-        uVar10 = *(uint *)&(param_1->m_vertices).field_0x8;
+      uVar10 = *(uint *)&(geometry->m_vertices).field_0x8;
+      if (uVar10 == (*(uint *)&(geometry->m_vertices).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar7,&geometry->m_vertices,0x10);
+        uVar10 = *(uint *)&(geometry->m_vertices).field_0x8;
       }
-      puVar8 = (ulong64 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&param_1->m_vertices);
+      puVar8 = (ulong64 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&geometry->m_vertices);
       *puVar8 = local_88.m128_u64[0];
       puVar8[1] = local_88.m128_u64[1];
-      puVar1 = &(param_1->m_vertices).field_0x8;
+      puVar1 = &(geometry->m_vertices).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      iStack_70 = *(int *)&(param_1->m_vertices).field_0x8 + -1;
+      iStack_70 = *(int *)&(geometry->m_vertices).field_0x8 + -1;
       phVar7 = hkMemHeapAllocator();
-      uVar10 = *(uint *)&(param_1->m_triangles).field_0x8;
-      if (uVar10 == (*(uint *)&(param_1->m_triangles).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,&param_1->m_triangles,0x10);
-        uVar10 = *(uint *)&(param_1->m_triangles).field_0x8;
+      uVar10 = *(uint *)&(geometry->m_triangles).field_0x8;
+      if (uVar10 == (*(uint *)&(geometry->m_triangles).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar7,&geometry->m_triangles,0x10);
+        uVar10 = *(uint *)&(geometry->m_triangles).field_0x8;
       }
       iVar11 = iVar11 + 1;
       lVar12 = lVar12 + 0x40;
-      puVar9 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&param_1->m_triangles);
+      puVar9 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&geometry->m_triangles);
       *puVar9 = CONCAT44(iStack_74,local_78);
       puVar9[1] = CONCAT44(uStack_6c,iStack_70);
-      puVar1 = &(param_1->m_triangles).field_0x8;
+      puVar1 = &(geometry->m_triangles).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
     } while (iVar11 < *(int *)&(this->m_tetrahedraEquations).field_0x8);
   }
-  hkGeometryUtils::weldVertices(param_1,0.001);
+  hkGeometryUtils::weldVertices(geometry,0.001);
   return;
 }
 
@@ -1247,7 +1250,8 @@ hclConvexGeometryShape::getGeometry(hclConvexGeometryShape *this,hkGeometry *par
 
 void __cdecl
 _createConvexGeometry
-          (hkgpConvexHull *param_1,hkStridedVertices *param_2,hkGeometry *param_3,bool param_4)
+          (hkgpConvexHull *convexHull,hkStridedVertices *stridedVertsIn,
+          hkGeometry *convexGeometryOut,bool offlineProcess)
 
 {
   int iVar1;
@@ -1256,13 +1260,13 @@ _createConvexGeometry
   hkgpConvexHull::BuildConfig::BuildConfig(&local_18);
   local_18.m_allowLowerDimensions.m_bool = '\x01';
   local_18.m_ensurePlaneEnclosing.m_bool = '\x01';
-  hkgpConvexHull::build(param_1,param_2,&local_18);
-  hkgpConvexHull::buildIndices(param_1,0.99999,(hkBool)0x0);
-  iVar1 = hkgpConvexHull::getNumTriangles(param_1);
+  hkgpConvexHull::build(convexHull,stridedVertsIn,&local_18);
+  hkgpConvexHull::buildIndices(convexHull,0.99999,(hkBool)0x0);
+  iVar1 = hkgpConvexHull::getNumTriangles(convexHull);
   if (0x100 < iVar1) {
-    hkgpConvexHull::collapseEdges(param_1,g_vectorfConstants[5].m128_f32[0],0x80);
+    hkgpConvexHull::collapseEdges(convexHull,g_vectorfConstants[5].m128_f32[0],0x80);
   }
-  hkgpConvexHull::generateGeometry(param_1,INTERNAL_VERTICES,param_3,-1,true);
+  hkgpConvexHull::generateGeometry(convexHull,INTERNAL_VERTICES,convexGeometryOut,-1,true);
   return;
 }
 
@@ -1271,13 +1275,13 @@ _createConvexGeometry
 
 void __cdecl
 hclConvexGeometryShape::createConvexGeometry
-          (hkStridedVertices *param_1,hkGeometry *param_2,bool param_3)
+          (hkStridedVertices *stridedVertsIn,hkGeometry *convexGeometryOut,bool offlineProcess)
 
 {
   hkgpConvexHull local_38;
   
   hkgpConvexHull::hkgpConvexHull(&local_38);
-  _createConvexGeometry(&local_38,param_1,param_2,param_3);
+  _createConvexGeometry(&local_38,stridedVertsIn,convexGeometryOut,offlineProcess);
   hkgpConvexHull::~hkgpConvexHull(&local_38);
   return;
 }
@@ -1287,15 +1291,15 @@ hclConvexGeometryShape::createConvexGeometry
 
 void __cdecl
 hclConvexGeometryShape::createConvexGeometry
-          (hkStridedVertices *param_1,hkGeometry *param_2,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_3,bool param_4)
+          (hkStridedVertices *stridedVertsIn,hkGeometry *convexGeometryOut,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquationsOut,bool offlineProcess)
 
 {
   hkgpConvexHull local_38;
   
   hkgpConvexHull::hkgpConvexHull(&local_38);
-  _createConvexGeometry(&local_38,param_1,param_2,param_4);
-  hkgpConvexHull::fetchPlanes(&local_38,param_3);
+  _createConvexGeometry(&local_38,stridedVertsIn,convexGeometryOut,offlineProcess);
+  hkgpConvexHull::fetchPlanes(&local_38,planeEquationsOut);
   hkgpConvexHull::~hkgpConvexHull(&local_38);
   return;
 }
@@ -1345,7 +1349,7 @@ void __thiscall hclConvexGeometryShape::~hclConvexGeometryShape(hclConvexGeometr
 
 hclConvexGeometryShape * __thiscall
 hclConvexGeometryShape::createTransformedShape
-          (hclConvexGeometryShape *this,hkTransformf *param_1,hclShapeBufferStorage *param_2)
+          (hclConvexGeometryShape *this,hkTransformf *transform,hclShapeBufferStorage *buffer)
 
 {
   ulong64 uVar1;
@@ -1365,104 +1369,104 @@ hclConvexGeometryShape::createTransformedShape
   undefined1 uVar15;
   undefined1 uVar16;
   
-  hkString::memCpy(param_2,this,0x120);
-  uVar2 = (param_1->m_rotation).field_0x1;
-  uVar3 = (param_1->m_rotation).field_0x2;
-  uVar4 = (param_1->m_rotation).field_0x3;
-  uVar5 = (param_1->m_rotation).field_0x4;
-  uVar6 = (param_1->m_rotation).field_0x5;
-  uVar7 = (param_1->m_rotation).field_0x6;
-  uVar8 = (param_1->m_rotation).field_0x7;
-  uVar9 = (param_1->m_rotation).field_0x8;
-  uVar10 = (param_1->m_rotation).field_0x9;
-  uVar11 = (param_1->m_rotation).field_0xa;
-  uVar12 = (param_1->m_rotation).field_0xb;
-  uVar13 = (param_1->m_rotation).field_0xc;
-  uVar14 = (param_1->m_rotation).field_0xd;
-  uVar15 = (param_1->m_rotation).field_0xe;
-  uVar16 = (param_1->m_rotation).field_0xf;
-  param_2->m_storage[0x90] = (param_1->m_rotation).field_0x0;
-  param_2->m_storage[0x91] = uVar2;
-  param_2->m_storage[0x92] = uVar3;
-  param_2->m_storage[0x93] = uVar4;
-  param_2->m_storage[0x94] = uVar5;
-  param_2->m_storage[0x95] = uVar6;
-  param_2->m_storage[0x96] = uVar7;
-  param_2->m_storage[0x97] = uVar8;
-  param_2->m_storage[0x98] = uVar9;
-  param_2->m_storage[0x99] = uVar10;
-  param_2->m_storage[0x9a] = uVar11;
-  param_2->m_storage[0x9b] = uVar12;
-  param_2->m_storage[0x9c] = uVar13;
-  param_2->m_storage[0x9d] = uVar14;
-  param_2->m_storage[0x9e] = uVar15;
-  param_2->m_storage[0x9f] = uVar16;
-  uVar2 = (param_1->m_rotation).field_0x11;
-  uVar3 = (param_1->m_rotation).field_0x12;
-  uVar4 = (param_1->m_rotation).field_0x13;
-  uVar5 = (param_1->m_rotation).field_0x14;
-  uVar6 = (param_1->m_rotation).field_0x15;
-  uVar7 = (param_1->m_rotation).field_0x16;
-  uVar8 = (param_1->m_rotation).field_0x17;
-  uVar9 = (param_1->m_rotation).field_0x18;
-  uVar10 = (param_1->m_rotation).field_0x19;
-  uVar11 = (param_1->m_rotation).field_0x1a;
-  uVar12 = (param_1->m_rotation).field_0x1b;
-  uVar13 = (param_1->m_rotation).field_0x1c;
-  uVar14 = (param_1->m_rotation).field_0x1d;
-  uVar15 = (param_1->m_rotation).field_0x1e;
-  uVar16 = (param_1->m_rotation).field_0x1f;
-  param_2->m_storage[0xa0] = (param_1->m_rotation).field_0x10;
-  param_2->m_storage[0xa1] = uVar2;
-  param_2->m_storage[0xa2] = uVar3;
-  param_2->m_storage[0xa3] = uVar4;
-  param_2->m_storage[0xa4] = uVar5;
-  param_2->m_storage[0xa5] = uVar6;
-  param_2->m_storage[0xa6] = uVar7;
-  param_2->m_storage[0xa7] = uVar8;
-  param_2->m_storage[0xa8] = uVar9;
-  param_2->m_storage[0xa9] = uVar10;
-  param_2->m_storage[0xaa] = uVar11;
-  param_2->m_storage[0xab] = uVar12;
-  param_2->m_storage[0xac] = uVar13;
-  param_2->m_storage[0xad] = uVar14;
-  param_2->m_storage[0xae] = uVar15;
-  param_2->m_storage[0xaf] = uVar16;
-  uVar2 = (param_1->m_rotation).field_0x21;
-  uVar3 = (param_1->m_rotation).field_0x22;
-  uVar4 = (param_1->m_rotation).field_0x23;
-  uVar5 = (param_1->m_rotation).field_0x24;
-  uVar6 = (param_1->m_rotation).field_0x25;
-  uVar7 = (param_1->m_rotation).field_0x26;
-  uVar8 = (param_1->m_rotation).field_0x27;
-  uVar9 = (param_1->m_rotation).field_0x28;
-  uVar10 = (param_1->m_rotation).field_0x29;
-  uVar11 = (param_1->m_rotation).field_0x2a;
-  uVar12 = (param_1->m_rotation).field_0x2b;
-  uVar13 = (param_1->m_rotation).field_0x2c;
-  uVar14 = (param_1->m_rotation).field_0x2d;
-  uVar15 = (param_1->m_rotation).field_0x2e;
-  uVar16 = (param_1->m_rotation).field_0x2f;
-  param_2->m_storage[0xb0] = (param_1->m_rotation).field_0x20;
-  param_2->m_storage[0xb1] = uVar2;
-  param_2->m_storage[0xb2] = uVar3;
-  param_2->m_storage[0xb3] = uVar4;
-  param_2->m_storage[0xb4] = uVar5;
-  param_2->m_storage[0xb5] = uVar6;
-  param_2->m_storage[0xb6] = uVar7;
-  param_2->m_storage[0xb7] = uVar8;
-  param_2->m_storage[0xb8] = uVar9;
-  param_2->m_storage[0xb9] = uVar10;
-  param_2->m_storage[0xba] = uVar11;
-  param_2->m_storage[0xbb] = uVar12;
-  param_2->m_storage[0xbc] = uVar13;
-  param_2->m_storage[0xbd] = uVar14;
-  param_2->m_storage[0xbe] = uVar15;
-  param_2->m_storage[0xbf] = uVar16;
-  uVar1 = (param_1->m_translation).m_quad.m128_u64[1];
-  *(ulong64 *)(param_2->m_storage + 0xc0) = (param_1->m_translation).m_quad.m128_u64[0];
-  *(ulong64 *)(param_2->m_storage + 200) = uVar1;
-  hkTransformf::setInverse((hkTransformf *)(param_2->m_storage + 0x50),param_1);
-  return (hclConvexGeometryShape *)param_2;
+  hkString::memCpy(buffer,this,0x120);
+  uVar2 = (transform->m_rotation).field_0x1;
+  uVar3 = (transform->m_rotation).field_0x2;
+  uVar4 = (transform->m_rotation).field_0x3;
+  uVar5 = (transform->m_rotation).field_0x4;
+  uVar6 = (transform->m_rotation).field_0x5;
+  uVar7 = (transform->m_rotation).field_0x6;
+  uVar8 = (transform->m_rotation).field_0x7;
+  uVar9 = (transform->m_rotation).field_0x8;
+  uVar10 = (transform->m_rotation).field_0x9;
+  uVar11 = (transform->m_rotation).field_0xa;
+  uVar12 = (transform->m_rotation).field_0xb;
+  uVar13 = (transform->m_rotation).field_0xc;
+  uVar14 = (transform->m_rotation).field_0xd;
+  uVar15 = (transform->m_rotation).field_0xe;
+  uVar16 = (transform->m_rotation).field_0xf;
+  buffer->m_storage[0x90] = (transform->m_rotation).field_0x0;
+  buffer->m_storage[0x91] = uVar2;
+  buffer->m_storage[0x92] = uVar3;
+  buffer->m_storage[0x93] = uVar4;
+  buffer->m_storage[0x94] = uVar5;
+  buffer->m_storage[0x95] = uVar6;
+  buffer->m_storage[0x96] = uVar7;
+  buffer->m_storage[0x97] = uVar8;
+  buffer->m_storage[0x98] = uVar9;
+  buffer->m_storage[0x99] = uVar10;
+  buffer->m_storage[0x9a] = uVar11;
+  buffer->m_storage[0x9b] = uVar12;
+  buffer->m_storage[0x9c] = uVar13;
+  buffer->m_storage[0x9d] = uVar14;
+  buffer->m_storage[0x9e] = uVar15;
+  buffer->m_storage[0x9f] = uVar16;
+  uVar2 = (transform->m_rotation).field_0x11;
+  uVar3 = (transform->m_rotation).field_0x12;
+  uVar4 = (transform->m_rotation).field_0x13;
+  uVar5 = (transform->m_rotation).field_0x14;
+  uVar6 = (transform->m_rotation).field_0x15;
+  uVar7 = (transform->m_rotation).field_0x16;
+  uVar8 = (transform->m_rotation).field_0x17;
+  uVar9 = (transform->m_rotation).field_0x18;
+  uVar10 = (transform->m_rotation).field_0x19;
+  uVar11 = (transform->m_rotation).field_0x1a;
+  uVar12 = (transform->m_rotation).field_0x1b;
+  uVar13 = (transform->m_rotation).field_0x1c;
+  uVar14 = (transform->m_rotation).field_0x1d;
+  uVar15 = (transform->m_rotation).field_0x1e;
+  uVar16 = (transform->m_rotation).field_0x1f;
+  buffer->m_storage[0xa0] = (transform->m_rotation).field_0x10;
+  buffer->m_storage[0xa1] = uVar2;
+  buffer->m_storage[0xa2] = uVar3;
+  buffer->m_storage[0xa3] = uVar4;
+  buffer->m_storage[0xa4] = uVar5;
+  buffer->m_storage[0xa5] = uVar6;
+  buffer->m_storage[0xa6] = uVar7;
+  buffer->m_storage[0xa7] = uVar8;
+  buffer->m_storage[0xa8] = uVar9;
+  buffer->m_storage[0xa9] = uVar10;
+  buffer->m_storage[0xaa] = uVar11;
+  buffer->m_storage[0xab] = uVar12;
+  buffer->m_storage[0xac] = uVar13;
+  buffer->m_storage[0xad] = uVar14;
+  buffer->m_storage[0xae] = uVar15;
+  buffer->m_storage[0xaf] = uVar16;
+  uVar2 = (transform->m_rotation).field_0x21;
+  uVar3 = (transform->m_rotation).field_0x22;
+  uVar4 = (transform->m_rotation).field_0x23;
+  uVar5 = (transform->m_rotation).field_0x24;
+  uVar6 = (transform->m_rotation).field_0x25;
+  uVar7 = (transform->m_rotation).field_0x26;
+  uVar8 = (transform->m_rotation).field_0x27;
+  uVar9 = (transform->m_rotation).field_0x28;
+  uVar10 = (transform->m_rotation).field_0x29;
+  uVar11 = (transform->m_rotation).field_0x2a;
+  uVar12 = (transform->m_rotation).field_0x2b;
+  uVar13 = (transform->m_rotation).field_0x2c;
+  uVar14 = (transform->m_rotation).field_0x2d;
+  uVar15 = (transform->m_rotation).field_0x2e;
+  uVar16 = (transform->m_rotation).field_0x2f;
+  buffer->m_storage[0xb0] = (transform->m_rotation).field_0x20;
+  buffer->m_storage[0xb1] = uVar2;
+  buffer->m_storage[0xb2] = uVar3;
+  buffer->m_storage[0xb3] = uVar4;
+  buffer->m_storage[0xb4] = uVar5;
+  buffer->m_storage[0xb5] = uVar6;
+  buffer->m_storage[0xb6] = uVar7;
+  buffer->m_storage[0xb7] = uVar8;
+  buffer->m_storage[0xb8] = uVar9;
+  buffer->m_storage[0xb9] = uVar10;
+  buffer->m_storage[0xba] = uVar11;
+  buffer->m_storage[0xbb] = uVar12;
+  buffer->m_storage[0xbc] = uVar13;
+  buffer->m_storage[0xbd] = uVar14;
+  buffer->m_storage[0xbe] = uVar15;
+  buffer->m_storage[0xbf] = uVar16;
+  uVar1 = (transform->m_translation).m_quad.m128_u64[1];
+  *(ulong64 *)(buffer->m_storage + 0xc0) = (transform->m_translation).m_quad.m128_u64[0];
+  *(ulong64 *)(buffer->m_storage + 200) = uVar1;
+  hkTransformf::setInverse((hkTransformf *)(buffer->m_storage + 0x50),transform);
+  return (hclConvexGeometryShape *)buffer;
 }
 

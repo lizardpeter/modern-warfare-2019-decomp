@@ -513,7 +513,7 @@ Umbra::MatrixFactory::orthonormalBasis(Matrix4x4 *__return_storage_ptr__,Vector3
 
 // 1438B4A50  operator*  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:258)
 
-Vector2 __cdecl Umbra::operator*(Vector2 *param_1,Matrix2x2 *param_2)
+Vector2 __cdecl Umbra::operator*(Vector2 *v,Matrix2x2 *m)
 
 {
   float fVar1;
@@ -522,13 +522,13 @@ Vector2 __cdecl Umbra::operator*(Vector2 *param_1,Matrix2x2 *param_2)
   float fVar4;
   float *in_R8;
   
-  fVar1 = param_2->m[0][1];
-  fVar2 = param_2->m[0][0];
+  fVar1 = m->m[0][1];
+  fVar2 = m->m[0][0];
   fVar3 = in_R8[2];
   fVar4 = in_R8[3];
-  param_1->v[0] = fVar1 * in_R8[1] + fVar2 * *in_R8;
-  param_1->v[1] = fVar2 * fVar3 + fVar1 * fVar4;
-  return (Vector2)(float  [2])param_1;
+  v->v[0] = fVar1 * in_R8[1] + fVar2 * *in_R8;
+  v->v[1] = fVar2 * fVar3 + fVar1 * fVar4;
+  return (Vector2)(float  [2])v;
 }
 
 
@@ -854,17 +854,17 @@ Umbra::operator*(Matrix2x2 *__return_storage_ptr__,Matrix2x2 *param_1,Matrix2x2 
 
 // 1438B4390  operator==  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:335)
 
-bool __thiscall Umbra::Matrix4x3::operator==(Matrix4x3 *this,Matrix4x3 *param_1)
+bool __thiscall Umbra::Matrix4x3::operator==(Matrix4x3 *this,Matrix4x3 *n)
 
 {
-  if (((((param_1->m[0][0] == this->m[0][0]) && (param_1->m[0][1] == this->m[0][1])) &&
-       (param_1->m[0][2] == this->m[0][2])) &&
-      ((((param_1->m[0][3] == this->m[0][3] && (param_1->m[1][0] == this->m[1][0])) &&
-        ((param_1->m[1][1] == this->m[1][1] &&
-         ((param_1->m[1][2] == this->m[1][2] && (param_1->m[1][3] == this->m[1][3])))))) &&
-       (param_1->m[2][0] == this->m[2][0])))) &&
-     (((param_1->m[2][1] == this->m[2][1] && (param_1->m[2][2] == this->m[2][2])) &&
-      (param_1->m[2][3] == this->m[2][3])))) {
+  if (((((n->m[0][0] == this->m[0][0]) && (n->m[0][1] == this->m[0][1])) &&
+       (n->m[0][2] == this->m[0][2])) &&
+      ((((n->m[0][3] == this->m[0][3] && (n->m[1][0] == this->m[1][0])) &&
+        ((n->m[1][1] == this->m[1][1] &&
+         ((n->m[1][2] == this->m[1][2] && (n->m[1][3] == this->m[1][3])))))) &&
+       (n->m[2][0] == this->m[2][0])))) &&
+     (((n->m[2][1] == this->m[2][1] && (n->m[2][2] == this->m[2][2])) &&
+      (n->m[2][3] == this->m[2][3])))) {
     return true;
   }
   return false;
@@ -993,7 +993,7 @@ Vector3 * __thiscall Umbra::Matrix4x3::getScale(Matrix4x3 *this,Vector3 *__retur
 
 // 1438B5000  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:402)
 
-Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,Matrix4x3 *param_1)
+Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,Matrix4x3 *n)
 
 {
   float fVar1;
@@ -1003,7 +1003,7 @@ Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,Matrix4x3 *p
   float fVar5;
   float fVar6;
   
-  if (param_1 == this) {
+  if (n == this) {
     _wassert(L"&n != this",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramatrix.cpp",
              0x193);
@@ -1011,40 +1011,34 @@ Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,Matrix4x3 *p
   fVar1 = this->m[0][0];
   fVar2 = this->m[1][0];
   fVar3 = this->m[2][0];
-  this->m[0][0] = fVar2 * param_1->m[0][1] + fVar1 * param_1->m[0][0] + fVar3 * param_1->m[0][2];
-  this->m[1][0] = fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2];
+  this->m[0][0] = fVar2 * n->m[0][1] + fVar1 * n->m[0][0] + fVar3 * n->m[0][2];
+  this->m[1][0] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0] + fVar3 * n->m[1][2];
   fVar4 = this->m[0][1];
   fVar5 = this->m[1][1];
   fVar6 = this->m[2][1];
-  this->m[2][0] = fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2];
-  this->m[0][1] = fVar5 * param_1->m[0][1] + fVar4 * param_1->m[0][0] + fVar6 * param_1->m[0][2];
-  this->m[1][1] = fVar5 * param_1->m[1][1] + fVar4 * param_1->m[1][0] + fVar6 * param_1->m[1][2];
+  this->m[2][0] = fVar2 * n->m[2][1] + fVar1 * n->m[2][0] + fVar3 * n->m[2][2];
+  this->m[0][1] = fVar5 * n->m[0][1] + fVar4 * n->m[0][0] + fVar6 * n->m[0][2];
+  this->m[1][1] = fVar5 * n->m[1][1] + fVar4 * n->m[1][0] + fVar6 * n->m[1][2];
   fVar1 = this->m[0][2];
   fVar2 = this->m[1][2];
   fVar3 = this->m[2][2];
-  this->m[2][1] = fVar5 * param_1->m[2][1] + fVar4 * param_1->m[2][0] + fVar6 * param_1->m[2][2];
-  this->m[0][2] = fVar2 * param_1->m[0][1] + fVar1 * param_1->m[0][0] + fVar3 * param_1->m[0][2];
-  this->m[1][2] = fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2];
+  this->m[2][1] = fVar5 * n->m[2][1] + fVar4 * n->m[2][0] + fVar6 * n->m[2][2];
+  this->m[0][2] = fVar2 * n->m[0][1] + fVar1 * n->m[0][0] + fVar3 * n->m[0][2];
+  this->m[1][2] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0] + fVar3 * n->m[1][2];
   fVar4 = this->m[1][3];
   fVar5 = this->m[0][3];
   fVar6 = this->m[2][3];
-  this->m[2][2] = fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2];
-  this->m[0][3] =
-       fVar4 * param_1->m[0][1] + fVar5 * param_1->m[0][0] + fVar6 * param_1->m[0][2] +
-       param_1->m[0][3];
-  this->m[1][3] =
-       fVar4 * param_1->m[1][1] + fVar5 * param_1->m[1][0] + fVar6 * param_1->m[1][2] +
-       param_1->m[1][3];
-  this->m[2][3] =
-       fVar4 * param_1->m[2][1] + fVar5 * param_1->m[2][0] + fVar6 * param_1->m[2][2] +
-       param_1->m[2][3];
+  this->m[2][2] = fVar2 * n->m[2][1] + fVar1 * n->m[2][0] + fVar3 * n->m[2][2];
+  this->m[0][3] = fVar4 * n->m[0][1] + fVar5 * n->m[0][0] + fVar6 * n->m[0][2] + n->m[0][3];
+  this->m[1][3] = fVar4 * n->m[1][1] + fVar5 * n->m[1][0] + fVar6 * n->m[1][2] + n->m[1][3];
+  this->m[2][3] = fVar4 * n->m[2][1] + fVar5 * n->m[2][0] + fVar6 * n->m[2][2] + n->m[2][3];
   return this;
 }
 
 
 // 1438B5260  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:431)
 
-Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,float param_1)
+Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,float f)
 
 {
   undefined1 auVar1 [16];
@@ -1056,7 +1050,7 @@ Matrix4x3 * __thiscall Umbra::Matrix4x3::operator*=(Matrix4x3 *this,float param_
   undefined1 in_register_00001244 [12];
   
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = f;
   auVar1 = vshufps_avx(auVar1,auVar1,0);
   lVar6 = 3;
   pafVar5 = (float (*) [4])this;
@@ -1135,7 +1129,7 @@ bool __thiscall Umbra::Matrix4x3::isUniform(Matrix4x3 *this)
 
 // 1438B6F60  invert  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:465)
 
-Matrix4x3 * __thiscall Umbra::Matrix4x3::invert(Matrix4x3 *this,Matrix4x3 *param_1)
+Matrix4x3 * __thiscall Umbra::Matrix4x3::invert(Matrix4x3 *this,Matrix4x3 *src)
 
 {
   float fVar1;
@@ -1157,18 +1151,18 @@ Matrix4x3 * __thiscall Umbra::Matrix4x3::invert(Matrix4x3 *this,Matrix4x3 *param
   float fVar17;
   float fVar18;
   
-  fVar1 = param_1->m[2][2];
-  fVar2 = param_1->m[0][3];
-  fVar3 = param_1->m[0][2];
-  fVar9 = param_1->m[0][0];
-  fVar12 = param_1->m[0][1];
-  fVar4 = param_1->m[1][3];
-  fVar14 = param_1->m[1][0];
-  fVar5 = param_1->m[2][3];
-  fVar15 = param_1->m[1][1];
-  fVar16 = param_1->m[1][2];
-  fVar18 = param_1->m[2][1];
-  fVar17 = param_1->m[2][0];
+  fVar1 = src->m[2][2];
+  fVar2 = src->m[0][3];
+  fVar3 = src->m[0][2];
+  fVar9 = src->m[0][0];
+  fVar12 = src->m[0][1];
+  fVar4 = src->m[1][3];
+  fVar14 = src->m[1][0];
+  fVar5 = src->m[2][3];
+  fVar15 = src->m[1][1];
+  fVar16 = src->m[1][2];
+  fVar18 = src->m[2][1];
+  fVar17 = src->m[2][0];
   fVar10 = fVar1 * fVar15 - fVar18 * fVar16;
   fVar11 = fVar17 * fVar16 - fVar1 * fVar14;
   fVar13 = fVar18 * fVar14 - fVar17 * fVar15;
@@ -1206,21 +1200,21 @@ Matrix4x3 * __thiscall Umbra::Matrix4x3::invert(Matrix4x3 *this,Matrix4x3 *param
 
 // 1438B7E90  make  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:526)
 
-void __thiscall Umbra::Matrix4x4::make(Matrix4x4 *this,Matrix4x3 *param_1)
+void __thiscall Umbra::Matrix4x4::make(Matrix4x4 *this,Matrix4x3 *src)
 
 {
-  this->m[0][0] = param_1->m[0][0];
-  this->m[0][1] = param_1->m[0][1];
-  this->m[0][2] = param_1->m[0][2];
-  this->m[0][3] = param_1->m[0][3];
-  this->m[1][0] = param_1->m[1][0];
-  this->m[1][1] = param_1->m[1][1];
-  this->m[1][2] = param_1->m[1][2];
-  this->m[1][3] = param_1->m[1][3];
-  this->m[2][0] = param_1->m[2][0];
-  this->m[2][1] = param_1->m[2][1];
-  this->m[2][2] = param_1->m[2][2];
-  this->m[2][3] = param_1->m[2][3];
+  this->m[0][0] = src->m[0][0];
+  this->m[0][1] = src->m[0][1];
+  this->m[0][2] = src->m[0][2];
+  this->m[0][3] = src->m[0][3];
+  this->m[1][0] = src->m[1][0];
+  this->m[1][1] = src->m[1][1];
+  this->m[1][2] = src->m[1][2];
+  this->m[1][3] = src->m[1][3];
+  this->m[2][0] = src->m[2][0];
+  this->m[2][1] = src->m[2][1];
+  this->m[2][2] = src->m[2][2];
+  this->m[2][3] = src->m[2][3];
   *(float *)((longlong)(this->m + 3) + 0) = 0.0;
   *(float *)((longlong)(this->m + 3) + 4) = 0.0;
   this->m[3][2] = 0.0;
@@ -1261,14 +1255,14 @@ void __thiscall Umbra::Matrix4x4::flushToZero(Matrix4x4 *this)
 
 // 1438B8AE0  transpose  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:548)
 
-void __thiscall Umbra::Matrix4x4::transpose(Matrix4x4 *this,Matrix4x4 *param_1)
+void __thiscall Umbra::Matrix4x4::transpose(Matrix4x4 *this,Matrix4x4 *src)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 == this) {
+  if (src == this) {
     fVar1 = this->m[0][1];
     fVar2 = this->m[0][2];
     this->m[0][1] = this->m[1][0];
@@ -1292,22 +1286,22 @@ void __thiscall Umbra::Matrix4x4::transpose(Matrix4x4 *this,Matrix4x4 *param_1)
     this->m[3][1] = fVar1;
     return;
   }
-  this->m[0][0] = param_1->m[0][0];
-  this->m[0][1] = param_1->m[1][0];
-  this->m[0][2] = param_1->m[2][0];
-  this->m[0][3] = param_1->m[3][0];
-  this->m[1][0] = param_1->m[0][1];
-  this->m[1][1] = param_1->m[1][1];
-  this->m[1][2] = param_1->m[2][1];
-  this->m[1][3] = param_1->m[3][1];
-  this->m[2][0] = param_1->m[0][2];
-  this->m[2][1] = param_1->m[1][2];
-  this->m[2][2] = param_1->m[2][2];
-  this->m[2][3] = param_1->m[3][2];
-  this->m[3][0] = param_1->m[0][3];
-  this->m[3][1] = param_1->m[1][3];
-  this->m[3][2] = param_1->m[2][3];
-  this->m[3][3] = param_1->m[3][3];
+  this->m[0][0] = src->m[0][0];
+  this->m[0][1] = src->m[1][0];
+  this->m[0][2] = src->m[2][0];
+  this->m[0][3] = src->m[3][0];
+  this->m[1][0] = src->m[0][1];
+  this->m[1][1] = src->m[1][1];
+  this->m[1][2] = src->m[2][1];
+  this->m[1][3] = src->m[3][1];
+  this->m[2][0] = src->m[0][2];
+  this->m[2][1] = src->m[1][2];
+  this->m[2][2] = src->m[2][2];
+  this->m[2][3] = src->m[3][2];
+  this->m[3][0] = src->m[0][3];
+  this->m[3][1] = src->m[1][3];
+  this->m[3][2] = src->m[2][3];
+  this->m[3][3] = src->m[3][3];
   return;
 }
 
@@ -1394,20 +1388,20 @@ float __thiscall Umbra::Matrix4x4::det(Matrix4x4 *this)
 
 // 1438B4460  operator==  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:609)
 
-bool __thiscall Umbra::Matrix4x4::operator==(Matrix4x4 *this,Matrix4x4 *param_1)
+bool __thiscall Umbra::Matrix4x4::operator==(Matrix4x4 *this,Matrix4x4 *n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
   lVar1 = 0;
-  lVar2 = (longlong)this - (longlong)param_1;
+  lVar2 = (longlong)this - (longlong)n;
   do {
-    if (*(float *)param_1 != *(float *)(lVar2 + (longlong)param_1)) {
+    if (*(float *)n != *(float *)(lVar2 + (longlong)n)) {
       return false;
     }
     lVar1 = lVar1 + 1;
-    param_1 = (Matrix4x4 *)((longlong)param_1 + 4);
+    n = (Matrix4x4 *)((longlong)n + 4);
   } while (lVar1 < 0x10);
   return true;
 }
@@ -1415,7 +1409,7 @@ bool __thiscall Umbra::Matrix4x4::operator==(Matrix4x4 *this,Matrix4x4 *param_1)
 
 // 1438B5660  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:619)
 
-Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x3 *param_1)
+Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x3 *n43)
 
 {
   float fVar1;
@@ -1432,60 +1426,48 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x3 *p
   fVar3 = this->m[0][0];
   fVar4 = this->m[3][0];
   this->m[0][0] =
-       fVar1 * param_1->m[0][1] + fVar3 * param_1->m[0][0] + fVar2 * param_1->m[0][2] +
-       fVar4 * param_1->m[0][3];
+       fVar1 * n43->m[0][1] + fVar3 * n43->m[0][0] + fVar2 * n43->m[0][2] + fVar4 * n43->m[0][3];
   this->m[1][0] =
-       fVar1 * param_1->m[1][1] + fVar3 * param_1->m[1][0] + fVar2 * param_1->m[1][2] +
-       fVar4 * param_1->m[1][3];
+       fVar1 * n43->m[1][1] + fVar3 * n43->m[1][0] + fVar2 * n43->m[1][2] + fVar4 * n43->m[1][3];
   fVar5 = this->m[0][1];
   fVar6 = this->m[1][1];
   fVar7 = this->m[2][1];
   fVar8 = this->m[3][1];
   this->m[2][0] =
-       fVar1 * param_1->m[2][1] + fVar3 * param_1->m[2][0] + fVar2 * param_1->m[2][2] +
-       fVar4 * param_1->m[2][3];
+       fVar1 * n43->m[2][1] + fVar3 * n43->m[2][0] + fVar2 * n43->m[2][2] + fVar4 * n43->m[2][3];
   this->m[0][1] =
-       fVar6 * param_1->m[0][1] + fVar5 * param_1->m[0][0] + fVar7 * param_1->m[0][2] +
-       fVar8 * param_1->m[0][3];
+       fVar6 * n43->m[0][1] + fVar5 * n43->m[0][0] + fVar7 * n43->m[0][2] + fVar8 * n43->m[0][3];
   this->m[1][1] =
-       fVar6 * param_1->m[1][1] + fVar5 * param_1->m[1][0] + fVar7 * param_1->m[1][2] +
-       fVar8 * param_1->m[1][3];
+       fVar6 * n43->m[1][1] + fVar5 * n43->m[1][0] + fVar7 * n43->m[1][2] + fVar8 * n43->m[1][3];
   fVar1 = this->m[0][2];
   fVar2 = this->m[1][2];
   fVar3 = this->m[2][2];
   fVar4 = this->m[3][2];
   this->m[2][1] =
-       fVar6 * param_1->m[2][1] + fVar5 * param_1->m[2][0] + fVar7 * param_1->m[2][2] +
-       fVar8 * param_1->m[2][3];
+       fVar6 * n43->m[2][1] + fVar5 * n43->m[2][0] + fVar7 * n43->m[2][2] + fVar8 * n43->m[2][3];
   this->m[0][2] =
-       fVar2 * param_1->m[0][1] + fVar1 * param_1->m[0][0] + fVar3 * param_1->m[0][2] +
-       fVar4 * param_1->m[0][3];
+       fVar2 * n43->m[0][1] + fVar1 * n43->m[0][0] + fVar3 * n43->m[0][2] + fVar4 * n43->m[0][3];
   this->m[1][2] =
-       fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2] +
-       fVar4 * param_1->m[1][3];
+       fVar2 * n43->m[1][1] + fVar1 * n43->m[1][0] + fVar3 * n43->m[1][2] + fVar4 * n43->m[1][3];
   fVar5 = this->m[0][3];
   fVar6 = this->m[1][3];
   fVar7 = this->m[2][3];
   fVar8 = this->m[3][3];
   this->m[2][2] =
-       fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2] +
-       fVar4 * param_1->m[2][3];
+       fVar2 * n43->m[2][1] + fVar1 * n43->m[2][0] + fVar3 * n43->m[2][2] + fVar4 * n43->m[2][3];
   this->m[0][3] =
-       fVar6 * param_1->m[0][1] + fVar5 * param_1->m[0][0] + fVar7 * param_1->m[0][2] +
-       fVar8 * param_1->m[0][3];
+       fVar6 * n43->m[0][1] + fVar5 * n43->m[0][0] + fVar7 * n43->m[0][2] + fVar8 * n43->m[0][3];
   this->m[1][3] =
-       fVar6 * param_1->m[1][1] + fVar5 * param_1->m[1][0] + fVar7 * param_1->m[1][2] +
-       fVar8 * param_1->m[1][3];
+       fVar6 * n43->m[1][1] + fVar5 * n43->m[1][0] + fVar7 * n43->m[1][2] + fVar8 * n43->m[1][3];
   this->m[2][3] =
-       fVar6 * param_1->m[2][1] + fVar5 * param_1->m[2][0] + fVar7 * param_1->m[2][2] +
-       fVar8 * param_1->m[2][3];
+       fVar6 * n43->m[2][1] + fVar5 * n43->m[2][0] + fVar7 * n43->m[2][2] + fVar8 * n43->m[2][3];
   return this;
 }
 
 
 // 1438B52B0  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:657)
 
-Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x4 *param_1)
+Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x4 *n)
 
 {
   float fVar1;
@@ -1497,7 +1479,7 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x4 *p
   float fVar7;
   float fVar8;
   
-  if (param_1 == this) {
+  if (n == this) {
     _wassert(L"&n != this",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramatrix.cpp",
              0x292);
@@ -1506,73 +1488,41 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,Matrix4x4 *p
   fVar2 = this->m[1][0];
   fVar3 = this->m[2][0];
   fVar4 = this->m[3][0];
-  this->m[0][0] =
-       fVar1 * param_1->m[0][0] + fVar2 * param_1->m[0][1] + fVar3 * param_1->m[0][2] +
-       fVar4 * param_1->m[0][3];
-  this->m[1][0] =
-       fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2] +
-       fVar4 * param_1->m[1][3];
-  this->m[2][0] =
-       fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2] +
-       fVar4 * param_1->m[2][3];
+  this->m[0][0] = fVar1 * n->m[0][0] + fVar2 * n->m[0][1] + fVar3 * n->m[0][2] + fVar4 * n->m[0][3];
+  this->m[1][0] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0] + fVar3 * n->m[1][2] + fVar4 * n->m[1][3];
+  this->m[2][0] = fVar2 * n->m[2][1] + fVar1 * n->m[2][0] + fVar3 * n->m[2][2] + fVar4 * n->m[2][3];
   fVar5 = this->m[0][1];
   fVar6 = this->m[1][1];
   fVar7 = this->m[2][1];
   fVar8 = this->m[3][1];
-  this->m[3][0] =
-       fVar2 * param_1->m[3][1] + fVar1 * param_1->m[3][0] + fVar3 * param_1->m[3][2] +
-       fVar4 * param_1->m[3][3];
-  this->m[0][1] =
-       fVar5 * param_1->m[0][0] + fVar6 * param_1->m[0][1] + fVar7 * param_1->m[0][2] +
-       fVar8 * param_1->m[0][3];
-  this->m[1][1] =
-       fVar6 * param_1->m[1][1] + fVar5 * param_1->m[1][0] + fVar7 * param_1->m[1][2] +
-       fVar8 * param_1->m[1][3];
-  this->m[2][1] =
-       fVar6 * param_1->m[2][1] + fVar5 * param_1->m[2][0] + fVar7 * param_1->m[2][2] +
-       fVar8 * param_1->m[2][3];
+  this->m[3][0] = fVar2 * n->m[3][1] + fVar1 * n->m[3][0] + fVar3 * n->m[3][2] + fVar4 * n->m[3][3];
+  this->m[0][1] = fVar5 * n->m[0][0] + fVar6 * n->m[0][1] + fVar7 * n->m[0][2] + fVar8 * n->m[0][3];
+  this->m[1][1] = fVar6 * n->m[1][1] + fVar5 * n->m[1][0] + fVar7 * n->m[1][2] + fVar8 * n->m[1][3];
+  this->m[2][1] = fVar6 * n->m[2][1] + fVar5 * n->m[2][0] + fVar7 * n->m[2][2] + fVar8 * n->m[2][3];
   fVar1 = this->m[0][2];
   fVar2 = this->m[1][2];
   fVar3 = this->m[2][2];
   fVar4 = this->m[3][2];
-  this->m[3][1] =
-       fVar6 * param_1->m[3][1] + fVar5 * param_1->m[3][0] + fVar7 * param_1->m[3][2] +
-       fVar8 * param_1->m[3][3];
-  this->m[0][2] =
-       fVar1 * param_1->m[0][0] + fVar2 * param_1->m[0][1] + fVar3 * param_1->m[0][2] +
-       fVar4 * param_1->m[0][3];
-  this->m[1][2] =
-       fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2] +
-       fVar4 * param_1->m[1][3];
-  this->m[2][2] =
-       fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2] +
-       fVar4 * param_1->m[2][3];
+  this->m[3][1] = fVar6 * n->m[3][1] + fVar5 * n->m[3][0] + fVar7 * n->m[3][2] + fVar8 * n->m[3][3];
+  this->m[0][2] = fVar1 * n->m[0][0] + fVar2 * n->m[0][1] + fVar3 * n->m[0][2] + fVar4 * n->m[0][3];
+  this->m[1][2] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0] + fVar3 * n->m[1][2] + fVar4 * n->m[1][3];
+  this->m[2][2] = fVar2 * n->m[2][1] + fVar1 * n->m[2][0] + fVar3 * n->m[2][2] + fVar4 * n->m[2][3];
   fVar5 = this->m[0][3];
   fVar6 = this->m[1][3];
   fVar7 = this->m[2][3];
   fVar8 = this->m[3][3];
-  this->m[3][2] =
-       fVar2 * param_1->m[3][1] + fVar1 * param_1->m[3][0] + fVar3 * param_1->m[3][2] +
-       fVar4 * param_1->m[3][3];
-  this->m[0][3] =
-       fVar5 * param_1->m[0][0] + fVar6 * param_1->m[0][1] + fVar7 * param_1->m[0][2] +
-       fVar8 * param_1->m[0][3];
-  this->m[1][3] =
-       fVar6 * param_1->m[1][1] + fVar5 * param_1->m[1][0] + fVar7 * param_1->m[1][2] +
-       fVar8 * param_1->m[1][3];
-  this->m[2][3] =
-       fVar6 * param_1->m[2][1] + fVar5 * param_1->m[2][0] + fVar7 * param_1->m[2][2] +
-       fVar8 * param_1->m[2][3];
-  this->m[3][3] =
-       fVar6 * param_1->m[3][1] + fVar5 * param_1->m[3][0] + fVar7 * param_1->m[3][2] +
-       fVar8 * param_1->m[3][3];
+  this->m[3][2] = fVar2 * n->m[3][1] + fVar1 * n->m[3][0] + fVar3 * n->m[3][2] + fVar4 * n->m[3][3];
+  this->m[0][3] = fVar5 * n->m[0][0] + fVar6 * n->m[0][1] + fVar7 * n->m[0][2] + fVar8 * n->m[0][3];
+  this->m[1][3] = fVar6 * n->m[1][1] + fVar5 * n->m[1][0] + fVar7 * n->m[1][2] + fVar8 * n->m[1][3];
+  this->m[2][3] = fVar6 * n->m[2][1] + fVar5 * n->m[2][0] + fVar7 * n->m[2][2] + fVar8 * n->m[2][3];
+  this->m[3][3] = fVar6 * n->m[3][1] + fVar5 * n->m[3][0] + fVar7 * n->m[3][2] + fVar8 * n->m[3][3];
   return this;
 }
 
 
 // 1438B5920  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:691)
 
-Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,float param_1)
+Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,float f)
 
 {
   undefined1 auVar1 [16];
@@ -1584,7 +1534,7 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::operator*=(Matrix4x4 *this,float param_
   undefined1 in_register_00001244 [12];
   
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = f;
   auVar1 = vshufps_avx(auVar1,auVar1,0);
   lVar6 = 4;
   pafVar5 = (float (*) [4])this;
@@ -1758,26 +1708,26 @@ Vector3 * __thiscall Umbra::Matrix4x4::getScale(Matrix4x4 *this,Vector3 *__retur
 
 // 1438B87A0  scale  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:752)
 
-Matrix4x4 * __thiscall Umbra::Matrix4x4::scale(Matrix4x4 *this,Vector3 *param_1)
+Matrix4x4 * __thiscall Umbra::Matrix4x4::scale(Matrix4x4 *this,Vector3 *v)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->v[0];
+  fVar1 = v->v[0];
   fVar2 = this->m[0][0];
   fVar3 = this->m[1][0];
   this->m[2][0] = fVar1 * this->m[2][0];
   this->m[0][0] = fVar1 * fVar2;
   this->m[1][0] = fVar1 * fVar3;
-  fVar1 = param_1->v[1];
+  fVar1 = v->v[1];
   fVar2 = this->m[0][1];
   fVar3 = this->m[1][1];
   this->m[2][1] = fVar1 * this->m[2][1];
   this->m[0][1] = fVar1 * fVar2;
   this->m[1][1] = fVar1 * fVar3;
-  fVar1 = param_1->v[2];
+  fVar1 = v->v[2];
   fVar2 = this->m[0][2];
   fVar3 = this->m[1][2];
   this->m[2][2] = fVar1 * this->m[2][2];
@@ -1789,7 +1739,7 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::scale(Matrix4x4 *this,Vector3 *param_1)
 
 // 1438B72A0  invert  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:767)
 
-Matrix4x4 * __thiscall Umbra::Matrix4x4::invert(Matrix4x4 *this,Matrix4x4 *param_1)
+Matrix4x4 * __thiscall Umbra::Matrix4x4::invert(Matrix4x4 *this,Matrix4x4 *src)
 
 {
   float fVar1;
@@ -1822,31 +1772,31 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::invert(Matrix4x4 *this,Matrix4x4 *param
   float fVar29;
   undefined1 auVar27 [64];
   
-  fVar28 = param_1->m[3][0];
-  if ((((fVar28 == 0.0) && (param_1->m[3][1] == 0.0)) && (param_1->m[3][2] == 0.0)) &&
-     (param_1->m[3][3] == 1.0)) {
-    Matrix4x3::invert((Matrix4x3 *)this,(Matrix4x3 *)param_1);
+  fVar28 = src->m[3][0];
+  if ((((fVar28 == 0.0) && (src->m[3][1] == 0.0)) && (src->m[3][2] == 0.0)) && (src->m[3][3] == 1.0)
+     ) {
+    Matrix4x3::invert((Matrix4x3 *)this,(Matrix4x3 *)src);
     this->m[3][3] = 1.0;
     *(float *)((longlong)(this->m + 3) + 0) = 0.0;
     *(float *)((longlong)(this->m + 3) + 4) = 0.0;
     this->m[3][2] = 0.0;
   }
   else {
-    fVar1 = param_1->m[2][1];
-    fVar2 = param_1->m[2][2];
-    fVar3 = param_1->m[0][0];
-    fVar4 = param_1->m[0][1];
-    fVar5 = param_1->m[0][2];
-    fVar6 = param_1->m[0][3];
-    fVar20 = param_1->m[1][1];
-    fVar22 = param_1->m[1][2];
-    fVar23 = param_1->m[1][3];
-    fVar24 = param_1->m[3][1];
-    fVar7 = param_1->m[3][3];
-    fVar8 = param_1->m[3][2];
-    fVar9 = param_1->m[1][0];
-    fVar10 = param_1->m[2][3];
-    fVar11 = param_1->m[2][0];
+    fVar1 = src->m[2][1];
+    fVar2 = src->m[2][2];
+    fVar3 = src->m[0][0];
+    fVar4 = src->m[0][1];
+    fVar5 = src->m[0][2];
+    fVar6 = src->m[0][3];
+    fVar20 = src->m[1][1];
+    fVar22 = src->m[1][2];
+    fVar23 = src->m[1][3];
+    fVar24 = src->m[3][1];
+    fVar7 = src->m[3][3];
+    fVar8 = src->m[3][2];
+    fVar9 = src->m[1][0];
+    fVar10 = src->m[2][3];
+    fVar11 = src->m[2][0];
     fVar13 = fVar11 * fVar24 - fVar1 * fVar28;
     fVar14 = fVar11 * fVar8 - fVar2 * fVar28;
     fVar15 = fVar1 * fVar8 - fVar2 * fVar24;
@@ -1937,10 +1887,10 @@ Matrix4x4 * __thiscall Umbra::Matrix4x4::invert(Matrix4x4 *this,Matrix4x4 *param
 
 // 1438B7A20  invert  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:873)
 
-Matrix4x4 * __thiscall Umbra::Matrix4x4::invert(Matrix4x4 *this,Matrix4x3 *param_1)
+Matrix4x4 * __thiscall Umbra::Matrix4x4::invert(Matrix4x4 *this,Matrix4x3 *src)
 
 {
-  Matrix4x3::invert((Matrix4x3 *)this,param_1);
+  Matrix4x3::invert((Matrix4x3 *)this,src);
   this->m[3][3] = 1.0;
   *(float *)((longlong)(this->m + 3) + 0) = 0.0;
   *(float *)((longlong)(this->m + 3) + 4) = 0.0;
@@ -1978,14 +1928,14 @@ void __thiscall Umbra::Matrix3x3::flushToZero(Matrix3x3 *this)
 
 // 1438B8A10  transpose  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:903)
 
-void __thiscall Umbra::Matrix3x3::transpose(Matrix3x3 *this,Matrix3x3 *param_1)
+void __thiscall Umbra::Matrix3x3::transpose(Matrix3x3 *this,Matrix3x3 *src)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 == this) {
+  if (src == this) {
     fVar1 = this->m[0][1];
     fVar2 = this->m[0][2];
     this->m[0][1] = this->m[1][0];
@@ -1998,15 +1948,15 @@ void __thiscall Umbra::Matrix3x3::transpose(Matrix3x3 *this,Matrix3x3 *param_1)
     this->m[2][0] = fVar2;
     return;
   }
-  this->m[0][0] = param_1->m[0][0];
-  this->m[0][1] = param_1->m[1][0];
-  this->m[0][2] = param_1->m[2][0];
-  this->m[1][0] = param_1->m[0][1];
-  this->m[1][1] = param_1->m[1][1];
-  this->m[1][2] = param_1->m[2][1];
-  this->m[2][0] = param_1->m[0][2];
-  this->m[2][1] = param_1->m[1][2];
-  this->m[2][2] = param_1->m[2][2];
+  this->m[0][0] = src->m[0][0];
+  this->m[0][1] = src->m[1][0];
+  this->m[0][2] = src->m[2][0];
+  this->m[1][0] = src->m[0][1];
+  this->m[1][1] = src->m[1][1];
+  this->m[1][2] = src->m[2][1];
+  this->m[2][0] = src->m[0][2];
+  this->m[2][1] = src->m[1][2];
+  this->m[2][2] = src->m[2][2];
   return;
 }
 
@@ -2054,20 +2004,20 @@ float __thiscall Umbra::Matrix3x3::det(Matrix3x3 *this)
 
 // 1438B4360  operator==  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:942)
 
-bool __thiscall Umbra::Matrix3x3::operator==(Matrix3x3 *this,Matrix3x3 *param_1)
+bool __thiscall Umbra::Matrix3x3::operator==(Matrix3x3 *this,Matrix3x3 *n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
   lVar1 = 0;
-  lVar2 = (longlong)this - (longlong)param_1;
+  lVar2 = (longlong)this - (longlong)n;
   do {
-    if (*(float *)param_1 != *(float *)(lVar2 + (longlong)param_1)) {
+    if (*(float *)n != *(float *)(lVar2 + (longlong)n)) {
       return false;
     }
     lVar1 = lVar1 + 1;
-    param_1 = (Matrix3x3 *)((longlong)param_1 + 4);
+    n = (Matrix3x3 *)((longlong)n + 4);
   } while (lVar1 < 9);
   return true;
 }
@@ -2075,7 +2025,7 @@ bool __thiscall Umbra::Matrix3x3::operator==(Matrix3x3 *this,Matrix3x3 *param_1)
 
 // 1438B4DF0  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:952)
 
-Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,Matrix3x3 *param_1)
+Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,Matrix3x3 *n)
 
 {
   float fVar1;
@@ -2085,7 +2035,7 @@ Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,Matrix3x3 *p
   float fVar5;
   float fVar6;
   
-  if (param_1 == this) {
+  if (n == this) {
     _wassert(L"&n != this",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramatrix.cpp",
              0x3b9);
@@ -2093,28 +2043,28 @@ Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,Matrix3x3 *p
   fVar1 = this->m[0][0];
   fVar2 = this->m[1][0];
   fVar3 = this->m[2][0];
-  this->m[0][0] = fVar2 * param_1->m[0][1] + fVar1 * param_1->m[0][0] + fVar3 * param_1->m[0][2];
-  this->m[1][0] = fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2];
+  this->m[0][0] = fVar2 * n->m[0][1] + fVar1 * n->m[0][0] + fVar3 * n->m[0][2];
+  this->m[1][0] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0] + fVar3 * n->m[1][2];
   fVar4 = this->m[0][1];
   fVar5 = this->m[1][1];
   fVar6 = this->m[2][1];
-  this->m[2][0] = fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2];
-  this->m[0][1] = fVar5 * param_1->m[0][1] + fVar4 * param_1->m[0][0] + fVar6 * param_1->m[0][2];
-  this->m[1][1] = fVar5 * param_1->m[1][1] + fVar4 * param_1->m[1][0] + fVar6 * param_1->m[1][2];
+  this->m[2][0] = fVar2 * n->m[2][1] + fVar1 * n->m[2][0] + fVar3 * n->m[2][2];
+  this->m[0][1] = fVar5 * n->m[0][1] + fVar4 * n->m[0][0] + fVar6 * n->m[0][2];
+  this->m[1][1] = fVar5 * n->m[1][1] + fVar4 * n->m[1][0] + fVar6 * n->m[1][2];
   fVar1 = this->m[0][2];
   fVar2 = this->m[1][2];
   fVar3 = this->m[2][2];
-  this->m[2][1] = fVar5 * param_1->m[2][1] + fVar4 * param_1->m[2][0] + fVar6 * param_1->m[2][2];
-  this->m[0][2] = fVar2 * param_1->m[0][1] + fVar1 * param_1->m[0][0] + fVar3 * param_1->m[0][2];
-  this->m[1][2] = fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0] + fVar3 * param_1->m[1][2];
-  this->m[2][2] = fVar2 * param_1->m[2][1] + fVar1 * param_1->m[2][0] + fVar3 * param_1->m[2][2];
+  this->m[2][1] = fVar5 * n->m[2][1] + fVar4 * n->m[2][0] + fVar6 * n->m[2][2];
+  this->m[0][2] = fVar2 * n->m[0][1] + fVar1 * n->m[0][0] + fVar3 * n->m[0][2];
+  this->m[1][2] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0] + fVar3 * n->m[1][2];
+  this->m[2][2] = fVar2 * n->m[2][1] + fVar1 * n->m[2][0] + fVar3 * n->m[2][2];
   return this;
 }
 
 
 // 1438B4FB0  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:976)
 
-Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,float param_1)
+Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,float f)
 
 {
   float fVar1;
@@ -2125,9 +2075,9 @@ Matrix3x3 * __thiscall Umbra::Matrix3x3::operator*=(Matrix3x3 *this,float param_
   lVar3 = 3;
   do {
     fVar1 = *pfVar2;
-    (*(float (*) [3])(pfVar2 + -2))[0] = param_1 * (*(float (*) [3])(pfVar2 + -2))[0];
-    pfVar2[-1] = param_1 * pfVar2[-1];
-    *pfVar2 = param_1 * fVar1;
+    (*(float (*) [3])(pfVar2 + -2))[0] = f * (*(float (*) [3])(pfVar2 + -2))[0];
+    pfVar2[-1] = f * pfVar2[-1];
+    *pfVar2 = f * fVar1;
     pfVar2 = pfVar2 + 3;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
@@ -2262,7 +2212,7 @@ Vector3 * __thiscall Umbra::Matrix3x3::getScale(Matrix3x3 *this,Vector3 *__retur
 
 // 1438B6CB0  invert  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:1045)
 
-Matrix3x3 * __thiscall Umbra::Matrix3x3::invert(Matrix3x3 *this,Matrix3x3 *param_1)
+Matrix3x3 * __thiscall Umbra::Matrix3x3::invert(Matrix3x3 *this,Matrix3x3 *src)
 
 {
   undefined1 auVar1 [32];
@@ -2290,8 +2240,8 @@ Matrix3x3 * __thiscall Umbra::Matrix3x3::invert(Matrix3x3 *this,Matrix3x3 *param
   undefined1 auVar19 [64];
   undefined1 auVar22 [64];
   
-  auVar1 = *(undefined1 (*) [32])param_1->m;
-  fVar20 = param_1->m[2][2];
+  auVar1 = *(undefined1 (*) [32])src->m;
+  fVar20 = src->m[2][2];
   auVar6 = auVar1._0_16_;
   auVar7 = auVar1._16_16_;
   auVar22 = ZEXT1664(auVar7);
@@ -2369,21 +2319,21 @@ void __thiscall Umbra::Matrix2x2::flushToZero(Matrix2x2 *this)
 
 // 1438B89B0  transpose  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:1090)
 
-void __thiscall Umbra::Matrix2x2::transpose(Matrix2x2 *this,Matrix2x2 *param_1)
+void __thiscall Umbra::Matrix2x2::transpose(Matrix2x2 *this,Matrix2x2 *src)
 
 {
   float fVar1;
   
-  if (param_1 == this) {
+  if (src == this) {
     fVar1 = this->m[1][0];
     this->m[1][0] = this->m[0][1];
     this->m[0][1] = fVar1;
     return;
   }
-  this->m[0][0] = param_1->m[0][0];
-  this->m[0][1] = param_1->m[1][0];
-  this->m[1][0] = param_1->m[0][1];
-  this->m[1][1] = param_1->m[1][1];
+  this->m[0][0] = src->m[0][0];
+  this->m[0][1] = src->m[1][0];
+  this->m[1][0] = src->m[0][1];
+  this->m[1][1] = src->m[1][1];
   return;
 }
 
@@ -2413,20 +2363,20 @@ float __thiscall Umbra::Matrix2x2::det(Matrix2x2 *this)
 
 // 1438B4320  operator==  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:1120)
 
-bool __thiscall Umbra::Matrix2x2::operator==(Matrix2x2 *this,Matrix2x2 *param_1)
+bool __thiscall Umbra::Matrix2x2::operator==(Matrix2x2 *this,Matrix2x2 *n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
   lVar1 = 0;
-  lVar2 = (longlong)this - (longlong)param_1;
+  lVar2 = (longlong)this - (longlong)n;
   do {
-    if (*(float *)param_1 != *(float *)(lVar2 + (longlong)param_1)) {
+    if (*(float *)n != *(float *)(lVar2 + (longlong)n)) {
       return false;
     }
     lVar1 = lVar1 + 1;
-    param_1 = (Matrix2x2 *)((longlong)param_1 + 4);
+    n = (Matrix2x2 *)((longlong)n + 4);
   } while (lVar1 < 4);
   return true;
 }
@@ -2434,7 +2384,7 @@ bool __thiscall Umbra::Matrix2x2::operator==(Matrix2x2 *this,Matrix2x2 *param_1)
 
 // 1438B4CE0  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:1130)
 
-Matrix2x2 * __thiscall Umbra::Matrix2x2::operator*=(Matrix2x2 *this,Matrix2x2 *param_1)
+Matrix2x2 * __thiscall Umbra::Matrix2x2::operator*=(Matrix2x2 *this,Matrix2x2 *n)
 
 {
   float fVar1;
@@ -2442,26 +2392,26 @@ Matrix2x2 * __thiscall Umbra::Matrix2x2::operator*=(Matrix2x2 *this,Matrix2x2 *p
   float fVar3;
   float fVar4;
   
-  if (param_1 == this) {
+  if (n == this) {
     _wassert(L"&n != this",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramatrix.cpp",
              0x46b);
   }
   fVar1 = this->m[0][0];
   fVar2 = this->m[1][0];
-  this->m[0][0] = fVar2 * param_1->m[0][1] + fVar1 * param_1->m[0][0];
+  this->m[0][0] = fVar2 * n->m[0][1] + fVar1 * n->m[0][0];
   fVar3 = this->m[0][1];
   fVar4 = this->m[1][1];
-  this->m[1][0] = fVar2 * param_1->m[1][1] + fVar1 * param_1->m[1][0];
-  this->m[0][1] = fVar4 * param_1->m[0][1] + fVar3 * param_1->m[0][0];
-  this->m[1][1] = fVar4 * param_1->m[1][1] + fVar3 * param_1->m[1][0];
+  this->m[1][0] = fVar2 * n->m[1][1] + fVar1 * n->m[1][0];
+  this->m[0][1] = fVar4 * n->m[0][1] + fVar3 * n->m[0][0];
+  this->m[1][1] = fVar4 * n->m[1][1] + fVar3 * n->m[1][0];
   return this;
 }
 
 
 // 1438B4DA0  operator*=  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:1149)
 
-Matrix2x2 * __thiscall Umbra::Matrix2x2::operator*=(Matrix2x2 *this,float param_1)
+Matrix2x2 * __thiscall Umbra::Matrix2x2::operator*=(Matrix2x2 *this,float f)
 
 {
   float (*pafVar1) [2];
@@ -2470,8 +2420,8 @@ Matrix2x2 * __thiscall Umbra::Matrix2x2::operator*=(Matrix2x2 *this,float param_
   lVar2 = 2;
   pafVar1 = (float (*) [2])this;
   do {
-    (*(float (*) [2])*pafVar1)[0] = param_1 * (*(float (*) [2])*pafVar1)[0];
-    (*(float (*) [2])*pafVar1)[1] = param_1 * (*(float (*) [2])*pafVar1)[1];
+    (*(float (*) [2])*pafVar1)[0] = f * (*(float (*) [2])*pafVar1)[0];
+    (*(float (*) [2])*pafVar1)[1] = f * (*(float (*) [2])*pafVar1)[1];
     pafVar1 = pafVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -2565,7 +2515,7 @@ Vector2 __thiscall Umbra::Matrix2x2::getScale(Matrix2x2 *this)
 
 // 1438B6BA0  invert  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramatrix.cpp:1209)
 
-Matrix2x2 * __thiscall Umbra::Matrix2x2::invert(Matrix2x2 *this,Matrix2x2 *param_1)
+Matrix2x2 * __thiscall Umbra::Matrix2x2::invert(Matrix2x2 *this,Matrix2x2 *src)
 
 {
   undefined1 auVar1 [16];
@@ -2580,7 +2530,7 @@ Matrix2x2 * __thiscall Umbra::Matrix2x2::invert(Matrix2x2 *this,Matrix2x2 *param
   undefined1 auVar9 [64];
   undefined1 auVar11 [64];
   
-  auVar1 = *(undefined1 (*) [16])param_1->m;
+  auVar1 = *(undefined1 (*) [16])src->m;
   auVar5 = ZEXT1664(auVar1);
   fVar4 = auVar1._0_4_;
   auVar2 = vshufps_avx(auVar1,auVar1,0xaa);

@@ -33,12 +33,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-DebugUmbraRenderer::addLine
-          (DebugUmbraRenderer *this,Vector3 *param_1,Vector3 *param_2,Vector4 *param_3)
+DebugUmbraRenderer::addLine(DebugUmbraRenderer *this,Vector3 *start,Vector3 *end,Vector4 *color)
 
 {
-  R_AddDebugLine(&frontEndDataOut->debugGlobals,(vec3_t *)param_1,(vec3_t *)param_2,
-                 (vec4_t *)param_3);
+  R_AddDebugLine(&frontEndDataOut->debugGlobals,(vec3_t *)start,(vec3_t *)end,(vec4_t *)color);
   return;
 }
 
@@ -65,8 +63,7 @@ DebugUmbraRenderer::addLine
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall
-DebugUmbraRenderer::addPoint(DebugUmbraRenderer *this,Vector3 *param_1,Vector4 *param_2)
+void __thiscall DebugUmbraRenderer::addPoint(DebugUmbraRenderer *this,Vector3 *pt,Vector4 *color)
 
 {
   undefined1 auStack_48 [32];
@@ -77,13 +74,13 @@ DebugUmbraRenderer::addPoint(DebugUmbraRenderer *this,Vector3 *param_1,Vector4 *
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28.v[0] = param_1->v[0];
-  local_28.v[1] = param_1->v[1];
-  local_28.v[2] = param_1->v[2];
+  local_28.v[0] = pt->v[0];
+  local_28.v[1] = pt->v[1];
+  local_28.v[2] = pt->v[2];
   local_1c = 0x40800000;
   local_18 = 0x40800000;
   local_14 = 0x40800000;
-  R_AddDebugBox(&frontEndDataOut->debugGlobals,(Bounds *)&local_28._s_1,(vec4_t *)param_2,
+  R_AddDebugBox(&frontEndDataOut->debugGlobals,(Bounds *)&local_28._s_1,(vec4_t *)color,
                 (r_showCullMode->current).integer != 0);
   return;
 }
@@ -110,8 +107,7 @@ DebugUmbraRenderer::addPoint(DebugUmbraRenderer *this,Vector3 *param_1,Vector4 *
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-DebugUmbraRenderer::addAABB
-          (DebugUmbraRenderer *this,Vector3 *param_1,Vector3 *param_2,Vector4 *param_3)
+DebugUmbraRenderer::addAABB(DebugUmbraRenderer *this,Vector3 *mn,Vector3 *mx,Vector4 *color)
 
 {
   undefined1 auStack_78 [32];
@@ -122,13 +118,13 @@ DebugUmbraRenderer::addAABB
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
-  local_58.v[0] = (param_2->v[0] + param_1->v[0]) * 0.5;
-  local_58.v[1] = (param_2->v[1] + param_1->v[1]) * 0.5;
-  local_58.v[2] = (param_2->v[2] + param_1->v[2]) * 0.5;
-  local_4c = (param_2->v[0] - param_1->v[0]) * 0.5;
-  local_48 = (param_2->v[1] - param_1->v[1]) * 0.5;
-  local_44 = (param_2->v[2] - param_1->v[2]) * 0.5;
-  R_AddDebugBoxDepthTest(&frontEndDataOut->debugGlobals,(Bounds *)&local_58._s_1,(vec4_t *)param_3);
+  local_58.v[0] = (mx->v[0] + mn->v[0]) * 0.5;
+  local_58.v[1] = (mx->v[1] + mn->v[1]) * 0.5;
+  local_58.v[2] = (mx->v[2] + mn->v[2]) * 0.5;
+  local_4c = (mx->v[0] - mn->v[0]) * 0.5;
+  local_48 = (mx->v[1] - mn->v[1]) * 0.5;
+  local_44 = (mx->v[2] - mn->v[2]) * 0.5;
+  R_AddDebugBoxDepthTest(&frontEndDataOut->debugGlobals,(Bounds *)&local_58._s_1,(vec4_t *)color);
   return;
 }
 
@@ -155,8 +151,8 @@ DebugUmbraRenderer::addAABB
 
 void __thiscall
 DebugUmbraRenderer::addQuad
-          (DebugUmbraRenderer *this,Vector3 *param_1,Vector3 *param_2,Vector3 *param_3,
-          Vector3 *param_4,Vector4 *param_5)
+          (DebugUmbraRenderer *this,Vector3 *x0y0,Vector3 *x0y1,Vector3 *x1y1,Vector3 *x1y0,
+          Vector4 *color)
 
 {
   undefined1 auStackY_88 [32];
@@ -173,26 +169,26 @@ DebugUmbraRenderer::addQuad
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_24 = param_1->v[0];
-  local_20 = param_1->v[1];
-  local_1c = param_1->v[2];
-  local_30 = param_4->v[0];
-  local_28 = param_4->v[2];
-  local_2c = param_4->v[1];
-  local_38 = param_3->v[1];
-  local_3c = param_3->v[0];
-  local_48.v[0] = param_2->v[0];
-  local_34 = param_3->v[2];
-  local_48.v[2] = param_2->v[2];
-  local_48.v[1] = param_2->v[1];
-  R_AddDebugPolygon(&frontEndDataOut->debugGlobals,(vec4_t *)param_5,4,&local_48,false,true,false);
+  local_24 = x0y0->v[0];
+  local_20 = x0y0->v[1];
+  local_1c = x0y0->v[2];
+  local_30 = x1y0->v[0];
+  local_28 = x1y0->v[2];
+  local_2c = x1y0->v[1];
+  local_38 = x1y1->v[1];
+  local_3c = x1y1->v[0];
+  local_48.v[0] = x0y1->v[0];
+  local_34 = x1y1->v[2];
+  local_48.v[2] = x0y1->v[2];
+  local_48.v[1] = x0y1->v[1];
+  R_AddDebugPolygon(&frontEndDataOut->debugGlobals,(vec4_t *)color,4,&local_48,false,true,false);
   return;
 }
 
 
 // 1421E3BA0  addStat  (gfx_d3d/r_umbra_dpvs.cpp:95)
 
-void __thiscall DebugUmbraRenderer::addStat(DebugUmbraRenderer *this,char *param_1,int param_2)
+void __thiscall DebugUmbraRenderer::addStat(DebugUmbraRenderer *this,char *stat,int val)
 
 {
   return;
@@ -299,31 +295,31 @@ void __cdecl _dynamic_initializer_for__s_umbraShadowCullersPool__(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer(uint param_1,uint param_2)
+OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer(uint sceneViewType,uint viewInfoIndex)
 
 {
   bool bVar1;
-  char *pcVar2;
-  OcclusionBuffer *pOVar3;
-  int iVar4;
-  ulonglong uVar5;
-  char *pcVar6;
+  char *fmt;
+  OcclusionBuffer *pOVar2;
+  int line;
+  ulonglong uVar3;
+  char *expr;
   
-  uVar5 = (ulonglong)param_1;
-  if (0x20 < param_1) {
+  uVar3 = (ulonglong)sceneViewType;
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h",0xbd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  switch(uVar5) {
+  switch(uVar3) {
   case 0:
     bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_UMBRA_QUERY_STATIC_CAMERA);
     if (bVar1) {
-      iVar4 = 0xc4;
-      pcVar6 = "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_UMBRA_QUERY_STATIC_CAMERA ))";
-      pcVar2 = "%s";
+      line = 0xc4;
+      expr = "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_UMBRA_QUERY_STATIC_CAMERA ))";
+      fmt = "%s";
       goto LAB_1421e711b;
     }
     break;
@@ -339,10 +335,10 @@ OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer(uint param_1,uint param_2)
   case 9:
   case 10:
   case 0xb:
-    if (*(longlong *)(&s_umbraOcclusionBuffer + uVar5 * 8) != 0) {
-      iVar4 = 0xd6;
-      pcVar6 = "(s_umbraOcclusionBuffer[sceneViewType] == nullptr)";
-      pcVar2 = "%s";
+    if (*(longlong *)(&s_umbraOcclusionBuffer + uVar3 * 8) != 0) {
+      line = 0xd6;
+      expr = "(s_umbraOcclusionBuffer[sceneViewType] == nullptr)";
+      fmt = "%s";
       goto LAB_1421e711b;
     }
     break;
@@ -356,10 +352,10 @@ OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer(uint param_1,uint param_2)
   case 0x13:
   case 0x14:
   case 0x15:
-    if (*(longlong *)(&s_umbraOcclusionBuffer + uVar5 * 8) != 0) {
-      iVar4 = 0xe5;
-      pcVar6 = "(s_umbraOcclusionBuffer[sceneViewType] == nullptr)";
-      pcVar2 = "%s";
+    if (*(longlong *)(&s_umbraOcclusionBuffer + uVar3 * 8) != 0) {
+      line = 0xe5;
+      expr = "(s_umbraOcclusionBuffer[sceneViewType] == nullptr)";
+      fmt = "%s";
       goto LAB_1421e711b;
     }
     break;
@@ -375,37 +371,37 @@ OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer(uint param_1,uint param_2)
   case 0x1f:
     bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS);
     if (bVar1) {
-      iVar4 = 0xf3;
-      pcVar6 = "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS ))";
-      pcVar2 = "%s";
+      line = 0xf3;
+      expr = "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS ))";
+      fmt = "%s";
       goto LAB_1421e711b;
     }
     break;
   default:
-    pcVar2 = 
+    fmt = 
     "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h(249): unhandled case %d in switch statement"
     ;
-    pcVar6 = "";
-    iVar4 = 0xf9;
+    expr = "";
+    line = 0xf9;
 LAB_1421e711b:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h",iVar4,
-                       ASSERT_TYPE_ASSERT,pcVar6,pcVar2);
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h",line,
+                       ASSERT_TYPE_ASSERT,expr,fmt);
   }
-  pOVar3 = R_Umbra_GetOcclusionBuffer_Internal(param_1,param_2);
-  return pOVar3;
+  pOVar2 = R_Umbra_GetOcclusionBuffer_Internal(sceneViewType,viewInfoIndex);
+  return pOVar2;
 }
 
 
 // 1421E73A0  R_Umbra_GetVisMask  (gfx_d3d/r_umbra_dpvs.cpp:187)
 
-uint * __cdecl R_Umbra_GetVisMask(uint param_1,uint param_2)
+uint * __cdecl R_Umbra_GetVisMask(uint sceneViewType,uint viewInfoIndex)
 
 {
-  if ((param_2 != 0) && (param_1 == 0)) {
+  if ((viewInfoIndex != 0) && (sceneViewType == 0)) {
     return s_umbraVisMaskCameraAlternate;
   }
-  return s_umbraVisMask[param_1];
+  return s_umbraVisMask[sceneViewType];
 }
 
 
@@ -414,13 +410,13 @@ uint * __cdecl R_Umbra_GetVisMask(uint param_1,uint param_2)
 /* class Umbra::OcclusionBuffer * __ptr64 __cdecl R_Umbra_GetOcclusionBuffer_Internal(unsigned
    int,unsigned int) */
 
-OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer_Internal(uint param_1,uint param_2)
+OcclusionBuffer * __cdecl R_Umbra_GetOcclusionBuffer_Internal(uint sceneViewType,uint viewInfoIndex)
 
 {
-  if ((param_2 != 0) && (param_1 == 0)) {
+  if ((viewInfoIndex != 0) && (sceneViewType == 0)) {
     return &s_umbraCameraOcclusionBufferAlternate;
   }
-  return *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + (ulonglong)param_1 * 8);
+  return *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + (ulonglong)sceneViewType * 8);
 }
 
 
@@ -450,7 +446,7 @@ UmbraQueryMode __cdecl R_Umbra_ShadowQueryMode(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl R_Umbra_IsBoxVisible(Bounds *param_1,OcclusionBuffer *param_2)
+int __cdecl R_Umbra_IsBoxVisible(Bounds *bounds,OcclusionBuffer *occlusionBuffer)
 
 {
   VisibilityTestResult VVar1;
@@ -460,14 +456,15 @@ int __cdecl R_Umbra_IsBoxVisible(Bounds *param_1,OcclusionBuffer *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2 != (OcclusionBuffer *)0x0) {
-    local_48.v[0] = (param_1->midPoint).v[0] + (param_1->halfSize).v[0];
-    local_38.v[0] = (param_1->midPoint).v[0] - (param_1->halfSize).v[0];
-    local_48.v[1] = (param_1->midPoint).v[1] + (param_1->halfSize).v[1];
-    local_48.v[2] = (param_1->midPoint).v[2] + (param_1->halfSize).v[2];
-    local_38.v[1] = (param_1->midPoint).v[1] - (param_1->halfSize).v[1];
-    local_38.v[2] = (param_1->midPoint).v[2] - (param_1->halfSize).v[2];
-    VVar1 = Umbra::OcclusionBuffer::testAABBVisibility(param_2,&local_38,&local_48,0,(float *)0x0);
+  if (occlusionBuffer != (OcclusionBuffer *)0x0) {
+    local_48.v[0] = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+    local_38.v[0] = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+    local_48.v[1] = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+    local_48.v[2] = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+    local_38.v[1] = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+    local_38.v[2] = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+    VVar1 = Umbra::OcclusionBuffer::testAABBVisibility
+                      (occlusionBuffer,&local_38,&local_48,0,(float *)0x0);
     if (VVar1 == OCCLUDED) {
       return 0;
     }
@@ -485,25 +482,25 @@ int __cdecl R_Umbra_IsBoxVisible(Bounds *param_1,OcclusionBuffer *param_2)
 
 // 1421E3C20  Load_UmbraTome  (gfx_d3d/r_umbra_dpvs.cpp:277)
 
-void __cdecl Load_UmbraTome(Tome **param_1,void *param_2,uint param_3)
+void __cdecl Load_UmbraTome(Tome **tome,void *bufferData,uint bufferSize)
 
 {
   Status SVar1;
   int iVar2;
   
-  if (param_2 == (void *)0x0) {
-    *param_1 = (Tome *)0x0;
+  if (bufferData == (void *)0x0) {
+    *tome = (Tome *)0x0;
   }
   else {
-    SVar1 = Umbra::Tome::init(param_1,param_2,(ulonglong)param_3);
+    SVar1 = Umbra::Tome::init(tome,bufferData,(ulonglong)bufferSize);
     if (SVar1 != STATUS_OK) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x11c,
                          ASSERT_TYPE_ASSERT,"(tomeStatus == Umbra::Tome::STATUS_OK)","%s");
     }
-    iVar2 = Umbra::Tome::getObjectCount(*param_1);
+    iVar2 = Umbra::Tome::getObjectCount(*tome);
     if (0x20000 < iVar2) {
-      Umbra::Tome::getObjectCount(*param_1);
+      Umbra::Tome::getObjectCount(*tome);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x11d,
                          ASSERT_TYPE_ASSERT,
@@ -517,11 +514,11 @@ void __cdecl Load_UmbraTome(Tome **param_1,void *param_2,uint param_3)
 
 // 1421EBB20  R_Umbra_ToggleUmbraFrame  (gfx_d3d/r_umbra_dpvs.cpp:295)
 
-void __cdecl R_Umbra_ToggleUmbraFrame(uint param_1)
+void __cdecl R_Umbra_ToggleUmbraFrame(uint smpFrame)
 
 {
-  if ((ulonglong)param_1 < 2) {
-    s_umbraOcclusionCameraViewValid[param_1] = false;
+  if ((ulonglong)smpFrame < 2) {
+    s_umbraOcclusionCameraViewValid[smpFrame] = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -573,30 +570,30 @@ GfxImage * __cdecl R_Umbra_GetUmbraOcclusionSceneImage(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_Umbra_FillOcclusionTexture(GfxImage *param_1,OcclusionBuffer *param_2)
+void __cdecl R_Umbra_FillOcclusionTexture(GfxImage *image,OcclusionBuffer *occlusion)
 
 {
   uint uVar1;
   uint uVar2;
-  int iVar3;
-  GfxTexture *pGVar4;
+  int hr;
+  GfxTexture *pGVar3;
   undefined1 auStackY_78 [32];
   void *local_48;
   undefined8 local_40;
   undefined8 local_38;
   ulonglong local_30;
   
-  if (param_2 != (OcclusionBuffer *)0x0) {
+  if (occlusion != (OcclusionBuffer *)0x0) {
     local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-    pGVar4 = R_Texture_GetResident(param_1->textureId);
-    uVar1 = Umbra::OcclusionBuffer::getWidth(param_2);
-    uVar2 = Umbra::OcclusionBuffer::getHeight(param_2);
-    if (uVar1 != param_1->width) {
+    pGVar3 = R_Texture_GetResident(image->textureId);
+    uVar1 = Umbra::OcclusionBuffer::getWidth(occlusion);
+    uVar2 = Umbra::OcclusionBuffer::getHeight(occlusion);
+    if (uVar1 != image->width) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x176,
                          ASSERT_TYPE_ASSERT,"(occlDesc.width == image->width)","%s");
     }
-    if (uVar2 != param_1->height) {
+    if (uVar2 != image->height) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x177,
                          ASSERT_TYPE_ASSERT,"(occlDesc.height == image->height)","%s");
@@ -604,15 +601,15 @@ void __cdecl R_Umbra_FillOcclusionTexture(GfxImage *param_1,OcclusionBuffer *par
     local_40 = 0;
     local_38 = 0;
     local_48 = (void *)0x0;
-    iVar3 = (**(code **)(*(longlong *)(pGVar4->field0_0x0).basemap + 0x40))
-                      ((pGVar4->field0_0x0).basemap,0,&local_40,&local_48);
-    if (iVar3 < 0) {
-      R_ErrorDescription(iVar3);
+    hr = (**(code **)(*(longlong *)(pGVar3->field0_0x0).basemap + 0x40))
+                   ((pGVar3->field0_0x0).basemap,0,&local_40,&local_48);
+    if (hr < 0) {
+      R_ErrorDescription(hr);
       Sys_Error((ObfuscateErrorText)0x1443cd3f0);
     }
-    Umbra::OcclusionBuffer::getBuffer(param_2,local_48,(BufferDesc *)0x0);
-    (**(code **)(*(longlong *)(pGVar4->field0_0x0).basemap + 0x48))
-              ((pGVar4->field0_0x0).basemap,0,0);
+    Umbra::OcclusionBuffer::getBuffer(occlusion,local_48,(BufferDesc *)0x0);
+    (**(code **)(*(longlong *)(pGVar3->field0_0x0).basemap + 0x48))
+              ((pGVar3->field0_0x0).basemap,0,0);
   }
   return;
 }
@@ -631,8 +628,7 @@ void __thiscall Umbra::DebugRenderer::~DebugRenderer(DebugRenderer *this)
 // 1421E3750  addLine  (<external>/workspace/iw8/code_source/libs/umbra/interface/runtime/umbraquery.hpp:387)
 
 void __thiscall
-Umbra::DebugRenderer::addLine
-          (DebugRenderer *this,Vector3 *param_1,Vector3 *param_2,Vector4 *param_3)
+Umbra::DebugRenderer::addLine(DebugRenderer *this,Vector3 *start,Vector3 *end,Vector4 *color)
 
 {
   return;
@@ -641,13 +637,12 @@ Umbra::DebugRenderer::addLine
 
 // 1421E3760  addPoint  (<external>/workspace/iw8/code_source/libs/umbra/interface/runtime/umbraquery.hpp:400)
 
-void __thiscall
-Umbra::DebugRenderer::addPoint(DebugRenderer *this,Vector3 *param_1,Vector4 *param_2)
+void __thiscall Umbra::DebugRenderer::addPoint(DebugRenderer *this,Vector3 *pt,Vector4 *color)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001421e3769. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*this + 8))(this,param_1,param_1,param_2);
+  (**(code **)((longlong)*this + 8))(this,pt,pt,color);
   return;
 }
 
@@ -655,8 +650,7 @@ Umbra::DebugRenderer::addPoint(DebugRenderer *this,Vector3 *param_1,Vector4 *par
 // 1421E3770  addAABB  (<external>/workspace/iw8/code_source/libs/umbra/interface/runtime/umbraquery.hpp:414)
 
 void __thiscall
-Umbra::DebugRenderer::addAABB
-          (DebugRenderer *this,Vector3 *param_1,Vector3 *param_2,Vector4 *param_3)
+Umbra::DebugRenderer::addAABB(DebugRenderer *this,Vector3 *mn,Vector3 *mx,Vector4 *color)
 
 {
   float fStack_28;
@@ -666,90 +660,90 @@ Umbra::DebugRenderer::addAABB
   float fStack_14;
   float fStack_10;
   
-  fStack_18 = param_1->v[0];
-  fStack_24 = param_1->v[1];
-  fStack_20 = param_1->v[2];
-  fStack_28 = param_2->v[0];
+  fStack_18 = mn->v[0];
+  fStack_24 = mn->v[1];
+  fStack_20 = mn->v[2];
+  fStack_28 = mx->v[0];
   fStack_14 = fStack_24;
   fStack_10 = fStack_20;
   (**(code **)((longlong)*this + 8))(fStack_28,&fStack_18,&fStack_28);
-  fStack_28 = param_1->v[0];
-  fStack_24 = param_2->v[1];
-  fStack_20 = param_1->v[2];
-  fStack_18 = param_2->v[0];
+  fStack_28 = mn->v[0];
+  fStack_24 = mx->v[1];
+  fStack_20 = mn->v[2];
+  fStack_18 = mx->v[0];
   fStack_14 = fStack_24;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_28 = param_1->v[0];
-  fStack_24 = param_1->v[1];
-  fStack_20 = param_2->v[2];
-  fStack_18 = param_2->v[0];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_28 = mn->v[0];
+  fStack_24 = mn->v[1];
+  fStack_20 = mx->v[2];
+  fStack_18 = mx->v[0];
   fStack_14 = fStack_24;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_28 = param_1->v[0];
-  fStack_24 = param_2->v[1];
-  fStack_20 = param_2->v[2];
-  fStack_18 = param_2->v[0];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_28 = mn->v[0];
+  fStack_24 = mx->v[1];
+  fStack_20 = mx->v[2];
+  fStack_18 = mx->v[0];
   fStack_14 = fStack_24;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_24 = param_1->v[1];
-  fStack_28 = param_1->v[0];
-  fStack_20 = param_1->v[2];
-  fStack_14 = param_2->v[1];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_24 = mn->v[1];
+  fStack_28 = mn->v[0];
+  fStack_20 = mn->v[2];
+  fStack_14 = mx->v[1];
   fStack_18 = fStack_28;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_24 = param_1->v[1];
-  fStack_28 = param_1->v[0];
-  fStack_20 = param_2->v[2];
-  fStack_14 = param_2->v[1];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_24 = mn->v[1];
+  fStack_28 = mn->v[0];
+  fStack_20 = mx->v[2];
+  fStack_14 = mx->v[1];
   fStack_18 = fStack_28;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_24 = param_1->v[1];
-  fStack_28 = param_2->v[0];
-  fStack_20 = param_1->v[2];
-  fStack_14 = param_2->v[1];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_24 = mn->v[1];
+  fStack_28 = mx->v[0];
+  fStack_20 = mn->v[2];
+  fStack_14 = mx->v[1];
   fStack_18 = fStack_28;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_24 = param_1->v[1];
-  fStack_28 = param_2->v[0];
-  fStack_20 = param_2->v[2];
-  fStack_14 = param_2->v[1];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_24 = mn->v[1];
+  fStack_28 = mx->v[0];
+  fStack_20 = mx->v[2];
+  fStack_14 = mx->v[1];
   fStack_18 = fStack_28;
   fStack_10 = fStack_20;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_20 = param_1->v[2];
-  fStack_28 = param_1->v[0];
-  fStack_24 = param_1->v[1];
-  fStack_10 = param_2->v[2];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_20 = mn->v[2];
+  fStack_28 = mn->v[0];
+  fStack_24 = mn->v[1];
+  fStack_10 = mx->v[2];
   fStack_18 = fStack_28;
   fStack_14 = fStack_24;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_20 = param_1->v[2];
-  fStack_28 = param_1->v[0];
-  fStack_24 = param_2->v[1];
-  fStack_10 = param_2->v[2];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_20 = mn->v[2];
+  fStack_28 = mn->v[0];
+  fStack_24 = mx->v[1];
+  fStack_10 = mx->v[2];
   fStack_18 = fStack_28;
   fStack_14 = fStack_24;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_20 = param_1->v[2];
-  fStack_28 = param_2->v[0];
-  fStack_24 = param_1->v[1];
-  fStack_10 = param_2->v[2];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_20 = mn->v[2];
+  fStack_28 = mx->v[0];
+  fStack_24 = mn->v[1];
+  fStack_10 = mx->v[2];
   fStack_18 = fStack_28;
   fStack_14 = fStack_24;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
-  fStack_20 = param_1->v[2];
-  fStack_28 = param_2->v[0];
-  fStack_24 = param_2->v[1];
-  fStack_10 = param_2->v[2];
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
+  fStack_20 = mn->v[2];
+  fStack_28 = mx->v[0];
+  fStack_24 = mx->v[1];
+  fStack_10 = mx->v[2];
   fStack_18 = fStack_28;
   fStack_14 = fStack_24;
-  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,param_3);
+  (**(code **)((longlong)*this + 8))(this,&fStack_28,&fStack_18,color);
   return;
 }
 
@@ -758,23 +752,23 @@ Umbra::DebugRenderer::addAABB
 
 void __thiscall
 Umbra::DebugRenderer::addQuad
-          (DebugRenderer *this,Vector3 *param_1,Vector3 *param_2,Vector3 *param_3,Vector3 *param_4,
-          Vector4 *param_5)
+          (DebugRenderer *this,Vector3 *x0y0,Vector3 *x0y1,Vector3 *x1y1,Vector3 *x1y0,
+          Vector4 *color)
 
 {
   (**(code **)((longlong)*this + 8))();
-  (**(code **)((longlong)*this + 8))(this,param_2,param_3,param_5);
-  (**(code **)((longlong)*this + 8))(this,param_3,param_4,param_5);
+  (**(code **)((longlong)*this + 8))(this,x0y1,x1y1,color);
+  (**(code **)((longlong)*this + 8))(this,x1y1,x1y0,color);
                     /* WARNING: Could not recover jumptable at 0x0001421e3805. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*this + 8))(this,param_4,param_1,param_5);
+  (**(code **)((longlong)*this + 8))(this,x1y0,x0y0,color);
   return;
 }
 
 
 // 1421E3830  addStat  (<external>/workspace/iw8/code_source/libs/umbra/interface/runtime/umbraquery.hpp:448)
 
-void __thiscall Umbra::DebugRenderer::addStat(DebugRenderer *this,char *param_1,int param_2)
+void __thiscall Umbra::DebugRenderer::addStat(DebugRenderer *this,char *stat,int val)
 
 {
   return;
@@ -790,22 +784,22 @@ void __cdecl R_Umbra_InitOcclusionImages(void)
 {
   void *pvVar1;
   uint uVar2;
-  GfxWrappedBuffer *pGVar3;
-  float **ppfVar4;
+  GfxWrappedBuffer *buffer;
+  float **ppfVar3;
   
   pvVar1 = PMem_Alloc(0x8000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"s_umbraOcclusionCameraView");
   uVar2 = 0;
-  ppfVar4 = s_umbraOcclusionCameraView;
-  pGVar3 = s_umbraOcclusionCameraViewBuffer;
+  ppfVar3 = s_umbraOcclusionCameraView;
+  buffer = s_umbraOcclusionCameraViewBuffer;
   do {
-    *ppfVar4 = (float *)((longlong)pvVar1 + (ulonglong)(uVar2 << 0xc) * 4);
+    *ppfVar3 = (float *)((longlong)pvVar1 + (ulonglong)(uVar2 << 0xc) * 4);
     R_CreateGfxWrappedBuffer
-              (pGVar3,GfxWrappedBuffer_Structured,4,0x1000,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Structured,4,0x1000,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "s_umbraOcclusionCameraViewBuffer");
     uVar2 = uVar2 + 1;
-    ppfVar4 = ppfVar4 + 1;
-    pGVar3 = pGVar3 + 1;
+    ppfVar3 = ppfVar3 + 1;
+    buffer = buffer + 1;
   } while (uVar2 < 2);
   return;
 }
@@ -851,17 +845,17 @@ void __cdecl R_Umbra_ShutdownOcclusionImages(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-float * __cdecl R_Umbra_GetOcclusionImageCameraView(GfxBackEndData *param_1)
+float * __cdecl R_Umbra_GetOcclusionImageCameraView(GfxBackEndData *data)
 
 {
-  if (1 < param_1->smpFrame) {
+  if (1 < data->smpFrame) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( data->smpFrame ) < (unsigned)( 2 )",
                        "data->smpFrame doesn\'t index BACKEND_DATA_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_umbraOcclusionCameraViewValid[param_1->smpFrame] != false) {
-    return s_umbraOcclusionCameraView[param_1->smpFrame];
+  if (s_umbraOcclusionCameraViewValid[data->smpFrame] != false) {
+    return s_umbraOcclusionCameraView[data->smpFrame];
   }
   return (float *)0x0;
 }
@@ -899,8 +893,8 @@ float * __cdecl R_Umbra_GetOcclusionImageCameraView(GfxBackEndData *param_1)
 
 void __cdecl
 R_Umbra_ResolveOcclusion
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *umbraFloatZ0)
 
 {
   uint uVar1;
@@ -935,41 +929,41 @@ R_Umbra_ResolveOcclusion
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (1 < param_3->smpFrame) {
+  if (1 < data->smpFrame) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( data->smpFrame ) < (unsigned)( 2 )",
                        "data->smpFrame doesn\'t index BACKEND_DATA_COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = param_3->smpFrame;
+  uVar1 = data->smpFrame;
   if ((s_umbraOcclusionCameraViewValid[uVar1] != false) &&
      (s_umbraOcclusionCameraView[uVar1] != (float *)0x0)) {
     R_UpdateGfxWrappedBuffer
               (s_umbraOcclusionCameraViewBuffer + uVar1,s_umbraOcclusionCameraView[uVar1],0x4000);
-    local_158[0] = (GfxTexture *)param_1->data->globalSceneConstantBuffer->_padding_;
-    R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)local_158);
-    pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+    local_158[0] = (GfxTexture *)computeState->data->globalSceneConstantBuffer->_padding_;
+    R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)local_158);
+    pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)umbraFloatZ0);
     if ((pRVar14->m_image).m_base.width != 0x40) {
-      R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      R_RT_Handle::GetSurface((R_RT_Handle *)umbraFloatZ0);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x1f6,
                          ASSERT_TYPE_ASSERT,"( umbraFloatZ0.GetWidth() ) == ( 64 )",
                          "%s == %s\n\t%u, %u");
     }
-    pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+    pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)umbraFloatZ0);
     if ((pRVar14->m_image).m_base.height != 0x40) {
-      R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      R_RT_Handle::GetSurface((R_RT_Handle *)umbraFloatZ0);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x1f7,
                          ASSERT_TYPE_ASSERT,"( umbraFloatZ0.GetHeight() ) == ( 64 )",
                          "%s == %s\n\t%u, %u");
     }
-    local_88.m_surfaceID = *(ushort *)&param_4->field_0x0;
-    local_88._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    local_88.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-    local_88.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-    local_88.m_tracking.m_name = *(char **)&param_4->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_4->field_0x18;
+    local_88.m_surfaceID = *(ushort *)&umbraFloatZ0->field_0x0;
+    local_88._2_6_ = *(undefined6 *)&umbraFloatZ0->field_0x2;
+    local_88.m_tracking.m_allocCounter = *(uint *)&umbraFloatZ0->field_0x8;
+    local_88.m_tracking._4_4_ = *(undefined4 *)&umbraFloatZ0->field_0xc;
+    local_88.m_tracking.m_name = *(char **)&umbraFloatZ0->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&umbraFloatZ0->field_0x18;
     pRVar15 = R_RT_GetViewInternal(&local_128,&local_88,0,1);
     local_148.m_surfaceID = pRVar15->m_surfaceID;
     local_148._2_2_ = *(undefined2 *)&pRVar15->field_0x2;
@@ -1056,10 +1050,10 @@ LAB_1421eabcd:
         goto LAB_1421eabcd;
       }
     }
-    uVar4._0_2_ = *(ushort *)&param_4->field_0x0;
-    uVar4._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    uVar5._0_4_ = *(uint *)&param_4->field_0x8;
-    uVar5._4_4_ = *(undefined4 *)&param_4->field_0xc;
+    uVar4._0_2_ = *(ushort *)&umbraFloatZ0->field_0x0;
+    uVar4._2_6_ = *(undefined6 *)&umbraFloatZ0->field_0x2;
+    uVar5._0_4_ = *(uint *)&umbraFloatZ0->field_0x8;
+    uVar5._4_4_ = *(undefined4 *)&umbraFloatZ0->field_0xc;
     local_108.m_surfaceID = local_88.m_surfaceID;
     local_108._2_6_ = local_88._2_6_;
     local_108.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
@@ -1068,8 +1062,8 @@ LAB_1421eabcd:
     local_108.m_tracking.m_location = local_88.m_tracking.m_location;
     local_88._0_8_ = uVar4;
     local_88.m_tracking._0_8_ = uVar5;
-    local_88.m_tracking.m_name = *(char **)&param_4->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_4->field_0x18;
+    local_88.m_tracking.m_name = *(char **)&umbraFloatZ0->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&umbraFloatZ0->field_0x18;
     pRVar15 = R_RT_GetViewInternal(&local_128,&local_88,0,2);
     local_148.m_surfaceID = pRVar15->m_surfaceID;
     local_148._2_2_ = *(undefined2 *)&pRVar15->field_0x2;
@@ -1155,10 +1149,10 @@ LAB_1421ead5b:
         goto LAB_1421ead5b;
       }
     }
-    uVar6._0_2_ = *(ushort *)&param_4->field_0x0;
-    uVar6._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    uVar7._0_4_ = *(uint *)&param_4->field_0x8;
-    uVar7._4_4_ = *(undefined4 *)&param_4->field_0xc;
+    uVar6._0_2_ = *(ushort *)&umbraFloatZ0->field_0x0;
+    uVar6._2_6_ = *(undefined6 *)&umbraFloatZ0->field_0x2;
+    uVar7._0_4_ = *(uint *)&umbraFloatZ0->field_0x8;
+    uVar7._4_4_ = *(undefined4 *)&umbraFloatZ0->field_0xc;
     local_e8.m_surfaceID = local_88.m_surfaceID;
     local_e8._2_6_ = local_88._2_6_;
     local_e8.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
@@ -1167,8 +1161,8 @@ LAB_1421ead5b:
     local_e8.m_tracking.m_location = local_88.m_tracking.m_location;
     local_88._0_8_ = uVar6;
     local_88.m_tracking._0_8_ = uVar7;
-    local_88.m_tracking.m_name = *(char **)&param_4->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_4->field_0x18;
+    local_88.m_tracking.m_name = *(char **)&umbraFloatZ0->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&umbraFloatZ0->field_0x18;
     pRVar15 = R_RT_GetViewInternal(&local_128,&local_88,0,3);
     local_148.m_surfaceID = pRVar15->m_surfaceID;
     local_148._2_2_ = *(undefined2 *)&pRVar15->field_0x2;
@@ -1255,10 +1249,10 @@ LAB_1421eaef0:
         goto LAB_1421eaef0;
       }
     }
-    uVar8._0_2_ = *(ushort *)&param_4->field_0x0;
-    uVar8._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    uVar9._0_4_ = *(uint *)&param_4->field_0x8;
-    uVar9._4_4_ = *(undefined4 *)&param_4->field_0xc;
+    uVar8._0_2_ = *(ushort *)&umbraFloatZ0->field_0x0;
+    uVar8._2_6_ = *(undefined6 *)&umbraFloatZ0->field_0x2;
+    uVar9._0_4_ = *(uint *)&umbraFloatZ0->field_0x8;
+    uVar9._4_4_ = *(undefined4 *)&umbraFloatZ0->field_0xc;
     local_c8.m_surfaceID = local_88.m_surfaceID;
     local_c8._2_6_ = local_88._2_6_;
     local_c8.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
@@ -1267,8 +1261,8 @@ LAB_1421eaef0:
     local_c8.m_tracking.m_location = local_88.m_tracking.m_location;
     local_88._0_8_ = uVar8;
     local_88.m_tracking._0_8_ = uVar9;
-    local_88.m_tracking.m_name = *(char **)&param_4->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_4->field_0x18;
+    local_88.m_tracking.m_name = *(char **)&umbraFloatZ0->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&umbraFloatZ0->field_0x18;
     pRVar15 = R_RT_GetViewInternal(&local_128,&local_88,0,4);
     local_148.m_surfaceID = pRVar15->m_surfaceID;
     local_148._2_2_ = *(undefined2 *)&pRVar15->field_0x2;
@@ -1355,10 +1349,10 @@ LAB_1421eb085:
         goto LAB_1421eb085;
       }
     }
-    uVar10._0_2_ = *(ushort *)&param_4->field_0x0;
-    uVar10._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    uVar11._0_4_ = *(uint *)&param_4->field_0x8;
-    uVar11._4_4_ = *(undefined4 *)&param_4->field_0xc;
+    uVar10._0_2_ = *(ushort *)&umbraFloatZ0->field_0x0;
+    uVar10._2_6_ = *(undefined6 *)&umbraFloatZ0->field_0x2;
+    uVar11._0_4_ = *(uint *)&umbraFloatZ0->field_0x8;
+    uVar11._4_4_ = *(undefined4 *)&umbraFloatZ0->field_0xc;
     local_68.m_surfaceID = local_88.m_surfaceID;
     local_68._2_6_ = local_88._2_6_;
     local_68.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
@@ -1367,8 +1361,8 @@ LAB_1421eb085:
     local_68.m_tracking.m_location = local_88.m_tracking.m_location;
     local_88._0_8_ = uVar10;
     local_88.m_tracking._0_8_ = uVar11;
-    local_88.m_tracking.m_name = *(char **)&param_4->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_4->field_0x18;
+    local_88.m_tracking.m_name = *(char **)&umbraFloatZ0->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&umbraFloatZ0->field_0x18;
     pRVar15 = R_RT_GetViewInternal(&local_128,&local_88,0,5);
     local_148.m_surfaceID = pRVar15->m_surfaceID;
     local_148._2_2_ = *(undefined2 *)&pRVar15->field_0x2;
@@ -1448,10 +1442,10 @@ LAB_1421eb21a:
         goto LAB_1421eb21a;
       }
     }
-    uVar12._0_2_ = *(ushort *)&param_4->field_0x0;
-    uVar12._2_6_ = *(undefined6 *)&param_4->field_0x2;
-    uVar13._0_4_ = *(uint *)&param_4->field_0x8;
-    uVar13._4_4_ = *(undefined4 *)&param_4->field_0xc;
+    uVar12._0_2_ = *(ushort *)&umbraFloatZ0->field_0x0;
+    uVar12._2_6_ = *(undefined6 *)&umbraFloatZ0->field_0x2;
+    uVar13._0_4_ = *(uint *)&umbraFloatZ0->field_0x8;
+    uVar13._4_4_ = *(undefined4 *)&umbraFloatZ0->field_0xc;
     local_128.m_surfaceID = local_88.m_surfaceID;
     local_128._2_6_ = local_88._2_6_;
     local_128.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
@@ -1460,8 +1454,8 @@ LAB_1421eb21a:
     local_128.m_tracking.m_location = local_88.m_tracking.m_location;
     local_88._0_8_ = uVar12;
     local_88.m_tracking._0_8_ = uVar13;
-    local_88.m_tracking.m_name = *(char **)&param_4->field_0x10;
-    local_88.m_tracking.m_location = *(char **)&param_4->field_0x18;
+    local_88.m_tracking.m_name = *(char **)&umbraFloatZ0->field_0x10;
+    local_88.m_tracking.m_location = *(char **)&umbraFloatZ0->field_0x18;
     pRVar15 = R_RT_GetViewInternal(&local_a8,&local_88,0,6);
     local_148.m_surfaceID = pRVar15->m_surfaceID;
     local_148._2_2_ = *(undefined2 *)&pRVar15->field_0x2;
@@ -1541,31 +1535,31 @@ LAB_1421eb3b7:
         goto LAB_1421eb3b7;
       }
     }
-    R_SetComputeShader(param_1,rgp.resolveUmbraOcclusion);
-    local_158[0] = (GfxTexture *)&s_umbraOcclusionCameraViewBuffer[param_3->smpFrame]._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_158);
-    pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+    R_SetComputeShader(computeState,rgp.resolveUmbraOcclusion);
+    local_158[0] = (GfxTexture *)&s_umbraOcclusionCameraViewBuffer[data->smpFrame]._padding_;
+    R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)local_158);
+    pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)umbraFloatZ0);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,0,1,local_158);
+    R_SetComputeRWTextures(computeState,0,1,local_158);
     pRVar14 = R_RT_Handle::GetSurface(&local_108);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,1,1,local_158);
+    R_SetComputeRWTextures(computeState,1,1,local_158);
     pRVar14 = R_RT_Handle::GetSurface(&local_e8);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,2,1,local_158);
+    R_SetComputeRWTextures(computeState,2,1,local_158);
     pRVar14 = R_RT_Handle::GetSurface(&local_c8);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,3,1,local_158);
+    R_SetComputeRWTextures(computeState,3,1,local_158);
     pRVar14 = R_RT_Handle::GetSurface(&local_68);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,4,1,local_158);
+    R_SetComputeRWTextures(computeState,4,1,local_158);
     pRVar14 = R_RT_Handle::GetSurface(&local_128);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,5,1,local_158);
+    R_SetComputeRWTextures(computeState,5,1,local_158);
     pRVar14 = R_RT_Handle::GetSurface(&local_88);
     local_158[0] = R_Texture_GetResident((pRVar14->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,6,1,local_158);
-    R_Dispatch(param_1,1,1,1);
+    R_SetComputeRWTextures(computeState,6,1,local_158);
+    R_Dispatch(computeState,1,1,1);
   }
   return;
 }
@@ -1577,7 +1571,7 @@ LAB_1421eb3b7:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl R_Umbra_CullProjectedBounds(Bounds *param_1,float param_2)
+int __cdecl R_Umbra_CullProjectedBounds(Bounds *bounds,float thresholdSq)
 
 {
   float fVar1;
@@ -1590,19 +1584,19 @@ int __cdecl R_Umbra_CullProjectedBounds(Bounds *param_1,float param_2)
   undefined1 auVar8 [16];
   undefined1 local_68 [16];
   
-  fVar1 = (param_1->halfSize).v[0];
-  fVar2 = (param_1->halfSize).v[1];
-  fVar3 = (param_1->halfSize).v[2];
+  fVar1 = (bounds->halfSize).v[0];
+  fVar2 = (bounds->halfSize).v[1];
+  fVar3 = (bounds->halfSize).v[2];
   auVar8._4_8_ = local_68._4_8_;
   auVar8._0_4_ = rg.correctedLodParms.origin.v[0];
   auVar8._12_4_ = 0;
   auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)rg.correctedLodParms.origin.v[1]),0x10);
   auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)rg.correctedLodParms.origin.v[2]),0x20);
   auVar7._4_8_ = auVar6._4_8_;
-  auVar7._0_4_ = (param_1->midPoint).v[0];
+  auVar7._0_4_ = (bounds->midPoint).v[0];
   auVar7._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->midPoint).v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_1->midPoint).v[2]),0x20);
+  auVar5 = vinsertps_avx(auVar7,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
   auVar6 = vsubps_avx(auVar6,auVar5);
   auVar4._0_4_ = ~g_negativeZero.v._0_4_ & auVar6._0_4_;
   auVar4._4_4_ = ~g_negativeZero.v._4_4_ & auVar6._4_4_;
@@ -1624,7 +1618,7 @@ int __cdecl R_Umbra_CullProjectedBounds(Bounds *param_1,float param_2)
   auVar6 = vmaxss_avx(auVar6,ZEXT416(0x3f800000));
   return (int)((fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) /
                (rg.correctedLodParms.invFovScale * rg.correctedLodParms.invFovScale * auVar6._0_4_)
-              <= param_2);
+              <= thresholdSq);
 }
 
 
@@ -1635,7 +1629,7 @@ int __cdecl R_Umbra_CullProjectedBounds(Bounds *param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl R_Umbra_CullProjectedBounds_SunShadows(Bounds *param_1,uint param_2)
+int __cdecl R_Umbra_CullProjectedBounds_SunShadows(Bounds *bounds,uint sceneViewType)
 
 {
   float fVar1;
@@ -1650,7 +1644,7 @@ int __cdecl R_Umbra_CullProjectedBounds_SunShadows(Bounds *param_1,uint param_2)
   undefined1 local_68 [16];
   
   pdVar4 = DCONST_DVARFLT_r_sunShadowProjectedBoundsCullThreshold;
-  if (1 < param_2 - 2) {
+  if (1 < sceneViewType - 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x223,
                        ASSERT_TYPE_ASSERT,
@@ -1663,19 +1657,19 @@ int __cdecl R_Umbra_CullProjectedBounds_SunShadows(Bounds *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_sunShadowProjectedBoundsCullThreshold);
-  fVar1 = (param_1->halfSize).v[0];
-  fVar2 = (param_1->halfSize).v[1];
-  fVar3 = (param_1->halfSize).v[2];
+  fVar1 = (bounds->halfSize).v[0];
+  fVar2 = (bounds->halfSize).v[1];
+  fVar3 = (bounds->halfSize).v[2];
   auVar9._4_8_ = local_68._4_8_;
   auVar9._0_4_ = rg.correctedLodParms.origin.v[0];
   auVar9._12_4_ = 0;
   auVar7 = vinsertps_avx(auVar9,ZEXT416((uint)rg.correctedLodParms.origin.v[1]),0x10);
   auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)rg.correctedLodParms.origin.v[2]),0x20);
   auVar8._4_8_ = auVar7._4_8_;
-  auVar8._0_4_ = (param_1->midPoint).v[0];
+  auVar8._0_4_ = (bounds->midPoint).v[0];
   auVar8._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)(param_1->midPoint).v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_1->midPoint).v[2]),0x20);
+  auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
   auVar7 = vsubps_avx(auVar7,auVar6);
   auVar5._0_4_ = ~g_negativeZero.v._0_4_ & auVar7._0_4_;
   auVar5._4_4_ = ~g_negativeZero.v._4_4_ & auVar7._4_4_;
@@ -1704,7 +1698,8 @@ int __cdecl R_Umbra_CullProjectedBounds_SunShadows(Bounds *param_1,uint param_2)
 // 1421E7E10  R_Umbra_IsBoxVisible_CachedSunShadows  (gfx_d3d/r_umbra_dpvs.cpp:564)
 // global rg 152ad50ec HighGlobal ushort (2)
 
-int __cdecl R_Umbra_IsBoxVisible_CachedSunShadows(Bounds *param_1,uint param_2,bool param_3)
+int __cdecl
+R_Umbra_IsBoxVisible_CachedSunShadows(Bounds *bounds,uint sceneViewType,bool projectedBoundsTest)
 
 {
   float fVar1;
@@ -1714,27 +1709,27 @@ int __cdecl R_Umbra_IsBoxVisible_CachedSunShadows(Bounds *param_1,uint param_2,b
   int iVar5;
   DpvsView *pDVar6;
   uint uVar7;
+  uint sceneViewType_00;
   uint uVar8;
-  uint uVar9;
-  float fVar10;
+  float fVar9;
   
   uVar7 = 0xffffffff;
-  if (param_2 - rg.firstCachedSunShadowPartition == 1) {
+  if (sceneViewType - rg.firstCachedSunShadowPartition == 1) {
     uVar7 = 0xc;
   }
-  if (param_2 - rg.firstCachedSunShadowPartition == 2) {
+  if (sceneViewType - rg.firstCachedSunShadowPartition == 2) {
     uVar7 = 0x16;
   }
   if (uVar7 == 0xffffffff) {
     return 1;
   }
-  if (((!param_3) || (param_2 < 2)) ||
-     (iVar5 = R_Umbra_CullProjectedBounds_SunShadows(param_1,param_2), iVar5 == 0)) {
-    uVar9 = 0x7fffffff;
-    fVar10 = 0.0;
-    uVar8 = uVar7;
+  if (((!projectedBoundsTest) || (sceneViewType < 2)) ||
+     (iVar5 = R_Umbra_CullProjectedBounds_SunShadows(bounds,sceneViewType), iVar5 == 0)) {
+    uVar8 = 0x7fffffff;
+    fVar9 = 0.0;
+    sceneViewType_00 = uVar7;
     do {
-      pDVar6 = R_GetDpvsView(uVar8);
+      pDVar6 = R_GetDpvsView(sceneViewType_00);
       uVar4 = pDVar6->frustumPlaneCount;
       if (uVar4 == 0) {
         return 0;
@@ -1745,28 +1740,28 @@ int __cdecl R_Umbra_IsBoxVisible_CachedSunShadows(Bounds *param_1,uint param_2,b
           fVar1 = pDVar6->frustumPlanes[0].coeffs.v[0];
           fVar2 = pDVar6->frustumPlanes[0].coeffs.v[1];
           fVar3 = pDVar6->frustumPlanes[0].coeffs.v[2];
-          if ((float)((uint)fVar1 & uVar9) * (param_1->halfSize).v[0] +
-              (param_1->midPoint).v[0] * fVar1 + pDVar6->frustumPlanes[0].coeffs.v[3] +
-              (param_1->midPoint).v[1] * fVar2 +
-              (float)((uint)fVar2 & uVar9) * (param_1->halfSize).v[1] +
-              (param_1->midPoint).v[2] * fVar3 +
-              (float)((uint)fVar3 & uVar9) * (param_1->halfSize).v[2] <= fVar10) goto LAB_1421e7f77;
+          if ((float)((uint)fVar1 & uVar8) * (bounds->halfSize).v[0] +
+              (bounds->midPoint).v[0] * fVar1 + pDVar6->frustumPlanes[0].coeffs.v[3] +
+              (bounds->midPoint).v[1] * fVar2 +
+              (float)((uint)fVar2 & uVar8) * (bounds->halfSize).v[1] +
+              (bounds->midPoint).v[2] * fVar3 +
+              (float)((uint)fVar3 & uVar8) * (bounds->halfSize).v[2] <= fVar9) goto LAB_1421e7f77;
           iVar5 = iVar5 + 1;
           pDVar6 = (DpvsView *)pDVar6->frustumPlanes;
         } while (iVar5 < (int)uVar4);
       }
-      if (0 < s_umbraQueryJobCount[uVar8]) {
+      if (0 < s_umbraQueryJobCount[sceneViewType_00]) {
         return 1;
       }
       iVar5 = R_Umbra_IsBoxVisible
-                        (param_1,*(OcclusionBuffer **)
-                                  (&s_umbraOcclusionBuffer + (ulonglong)uVar8 * 8));
+                        (bounds,*(OcclusionBuffer **)
+                                 (&s_umbraOcclusionBuffer + (ulonglong)sceneViewType_00 * 8));
       if (iVar5 != 0) {
         return 1;
       }
 LAB_1421e7f77:
-      uVar8 = uVar8 + 1;
-    } while (uVar8 - uVar7 < 10);
+      sceneViewType_00 = sceneViewType_00 + 1;
+    } while (sceneViewType_00 - uVar7 < 10);
   }
   return 0;
 }
@@ -1797,24 +1792,24 @@ void __cdecl R_Umbra_Init(void)
 {
   void *pvVar1;
   uint uVar2;
-  GfxWrappedBuffer *pGVar3;
-  float **ppfVar4;
+  GfxWrappedBuffer *buffer;
+  float **ppfVar3;
   
   memset(&DAT_15218c838,0,0x100);
   _s_umbraOcclusionBuffer = &s_umbraCameraOcclusionBuffer;
   pvVar1 = PMem_Alloc(0x8000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"s_umbraOcclusionCameraView");
   uVar2 = 0;
-  ppfVar4 = s_umbraOcclusionCameraView;
-  pGVar3 = s_umbraOcclusionCameraViewBuffer;
+  ppfVar3 = s_umbraOcclusionCameraView;
+  buffer = s_umbraOcclusionCameraViewBuffer;
   do {
-    *ppfVar4 = (float *)((longlong)pvVar1 + (ulonglong)(uVar2 << 0xc) * 4);
+    *ppfVar3 = (float *)((longlong)pvVar1 + (ulonglong)(uVar2 << 0xc) * 4);
     R_CreateGfxWrappedBuffer
-              (pGVar3,GfxWrappedBuffer_Structured,4,0x1000,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Structured,4,0x1000,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "s_umbraOcclusionCameraViewBuffer");
     uVar2 = uVar2 + 1;
-    ppfVar4 = ppfVar4 + 1;
-    pGVar3 = pGVar3 + 1;
+    ppfVar3 = ppfVar3 + 1;
+    buffer = buffer + 1;
   } while (uVar2 < 2);
   return;
 }
@@ -1822,17 +1817,17 @@ void __cdecl R_Umbra_Init(void)
 
 // 1421EB8D0  R_Umbra_SetOcclusionBuffer  (gfx_d3d/r_umbra_dpvs.cpp:693)
 
-void __cdecl R_Umbra_SetOcclusionBuffer(OcclusionBuffer *param_1,uint param_2)
+void __cdecl R_Umbra_SetOcclusionBuffer(OcclusionBuffer *occlusionBuffer,uint sceneViewType)
 
 {
-  if (0x20 < param_2) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + (ulonglong)param_2 * 8) = param_1;
+  *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + (ulonglong)sceneViewType * 8) = occlusionBuffer;
   return;
 }
 
@@ -1901,7 +1896,7 @@ void __cdecl R_Umbra_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_Umbra_MergeStalticModelCollectionVisibility(uint param_1)
+void __cdecl R_Umbra_MergeStalticModelCollectionVisibility(uint sceneViewType)
 
 {
   uint *puVar1;
@@ -1982,7 +1977,7 @@ void __cdecl R_Umbra_MergeStalticModelCollectionVisibility(uint param_1)
       puVar3 = ((rgp.world)->smodels).collectionVisData;
       uVar67 = ((rgp.world)->smodels).collectionVisDataCount & 0xffffffe0;
       uVar68 = (ulonglong)uVar67;
-      puVar4 = ((rgp.world)->dpvs).smodelVisData[param_1];
+      puVar4 = ((rgp.world)->dpvs).smodelVisData[sceneViewType];
       if (puVar3 < puVar3 + uVar68) {
         lVar69 = (longlong)puVar4 - (longlong)puVar3;
         puVar70 = puVar3 + 0x10;
@@ -2149,7 +2144,9 @@ void __cdecl R_Umbra_MergeStalticModelCollectionVisibility(uint param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Umbra_MergeBspSurfaceAndTransientVisibility(uint param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_MergeBspSurfaceAndTransientVisibility
+          (uint sceneViewType,uint minBspSurfaceId,uint maxBspSurfaceId)
 
 {
   uint *puVar1;
@@ -2162,11 +2159,11 @@ void __cdecl R_Umbra_MergeBspSurfaceAndTransientVisibility(uint param_1,uint par
   uint uVar8;
   uint uVar9;
   
-  if (((1 < ((rgp.world)->draw).transientZoneCount) && (param_2 <= param_3)) &&
+  if (((1 < ((rgp.world)->draw).transientZoneCount) && (minBspSurfaceId <= maxBspSurfaceId)) &&
      ((r_umbraMergeBspTransientVisibility->current).enabled != false)) {
     Profile_Begin(0xcd);
-    uVar7 = param_2 >> 5;
-    uVar9 = (param_3 - param_2 >> 5) + 1;
+    uVar7 = minBspSurfaceId >> 5;
+    uVar9 = (maxBspSurfaceId - minBspSurfaceId >> 5) + 1;
     if (((rgp.world)->dpvs).surfaceVisDataCount < uVar9 + uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x35a,
@@ -2175,7 +2172,7 @@ void __cdecl R_Umbra_MergeBspSurfaceAndTransientVisibility(uint param_1,uint par
                          "%s <= %s\n\t%u, %u");
     }
     puVar3 = ((rgp.world)->surfaces).surfacesTransientZone;
-    puVar1 = ((rgp.world)->dpvs).surfaceVisData[param_1] + uVar7;
+    puVar1 = ((rgp.world)->dpvs).surfaceVisData[sceneViewType] + uVar7;
     uVar5 = 0;
     uVar4 = *puVar1;
     while( true ) {
@@ -2270,7 +2267,8 @@ void __cdecl R_Umbra_MergeBspSurfaceAndTransientVisibility(uint param_1,uint par
 
 uint __cdecl
 R_Umbra_FillVisBuffers
-          (Tome *param_1,uint *param_2,int param_3,uint param_4,OcclusionBuffer *param_5)
+          (Tome *umbraTome,uint *objIndexArray,int numObjects,uint sceneViewType,
+          OcclusionBuffer *occlussionBuffer)
 
 {
   ushort uVar1;
@@ -2305,14 +2303,14 @@ R_Umbra_FillVisBuffers
   
   uStack_40 = 0x1421e661a;
   local_58 = __security_cookie ^ (ulonglong)auStackY_40e8;
-  local_4070 = param_5;
-  local_4080 = param_1;
-  if (param_1 == (Tome *)0x0) {
+  local_4070 = occlussionBuffer;
+  local_4080 = umbraTome;
+  if (umbraTome == (Tome *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"(umbraTome)","%s");
   }
-  if (param_3 < 0) {
+  if (numObjects < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x372,
                        ASSERT_TYPE_ASSERT,"(numObjects >= 0)","%s");
@@ -2320,11 +2318,11 @@ R_Umbra_FillVisBuffers
   local_40a0 = 0;
   Sys_ProfBeginNamedEvent(0xff8b4513,"Umbra Fill Vis Buffers");
   uVar10 = 0;
-  uVar14 = param_3 + 0x1f >> 5;
+  uVar14 = numObjects + 0x1f >> 5;
   uVar15 = 0;
   local_409c = 0;
   if (uVar14 != 0) {
-    uVar15 = *param_2;
+    uVar15 = *objIndexArray;
   }
   local_40a4 = 0xffffffff;
   local_40a8 = 0;
@@ -2333,7 +2331,7 @@ R_Umbra_FillVisBuffers
       local_409c = (int)uVar10 + 1;
       uVar10 = (ulonglong)local_409c;
       if (uVar14 <= local_409c) goto LAB_1421e6c00;
-      uVar15 = param_2[uVar10];
+      uVar15 = objIndexArray[uVar10];
     }
     iVar5 = 0;
     for (uVar8 = uVar15; (uVar8 & 1) == 0; uVar8 = uVar8 >> 1 | 0x80000000) {
@@ -2347,8 +2345,8 @@ R_Umbra_FillVisBuffers
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar15 = uVar15 & ~uVar8;
-    if ((uint)param_3 <= uVar13) break;
-    iVar5 = Umbra::Tome::getObjectUserIDs(param_1,uVar13,local_4058,0x1000);
+    if ((uint)numObjects <= uVar13) break;
+    iVar5 = Umbra::Tome::getObjectUserIDs(umbraTome,uVar13,local_4058,0x1000);
     if ((iVar5 < 0) || (0x1000 < (ulonglong)(longlong)iVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x386,
@@ -2358,7 +2356,7 @@ R_Umbra_FillVisBuffers
       ;
     }
     lVar12 = 0;
-    param_1 = local_4080;
+    umbraTome = local_4080;
     if (0 < iVar5) {
       local_40a0 = local_40a0 + iVar5;
       do {
@@ -2375,7 +2373,7 @@ R_Umbra_FillVisBuffers
                                  "%s\n\tUmbra primary light (%d) exceeds world primary light count (%d).  Was this map compiled with only ents, even though a primary light change was made?"
                                 );
             }
-            if (param_4 == 0) {
+            if (sceneViewType == 0) {
               puVar7 = ((rgp.world)->dpvs).primaryLightVisData;
               goto LAB_1421e6bb4;
             }
@@ -2390,7 +2388,7 @@ R_Umbra_FillVisBuffers
                                    "%s\n\tUmbra surface ID (%d) exceeds world surface count (%d).  Was this map compiled with only ents, even though a world BSP change was made?"
                                   );
               }
-              puVar7 = ((rgp.world)->dpvs).surfaceVisData[param_4] + (uVar9 >> 5);
+              puVar7 = ((rgp.world)->dpvs).surfaceVisData[sceneViewType] + (uVar9 >> 5);
               *puVar7 = *puVar7 | 0x80000000U >> ((byte)uVar9 & 0x1f);
               if (uVar9 < local_40a4) {
                 local_40a4 = uVar9;
@@ -2414,7 +2412,7 @@ R_Umbra_FillVisBuffers
                                    "%s\n\tUmbra static model (%d) exceeds world model count (%d).  Was this map compiled with only ents, even though a misc_model change was made?"
                                   );
               }
-              puVar7 = ((rgp.world)->dpvs).smodelVisData[param_4] + (uVar8 >> 5);
+              puVar7 = ((rgp.world)->dpvs).smodelVisData[sceneViewType] + (uVar8 >> 5);
               *puVar7 = *puVar7 | 0x80000000U >> ((byte)uVar8 & 0x1f);
             }
           }
@@ -2428,7 +2426,7 @@ R_Umbra_FillVisBuffers
                                  "%s\n\tUmbra volumetric (%d) exceeds world volumetric count (%d).  Was this map compiled with only ents, even though a volumetric change was made?"
                                 );
             }
-            if (param_4 == 0) {
+            if (sceneViewType == 0) {
               puVar7 = ((rgp.world)->dpvs).volumetricVisData;
               goto LAB_1421e6bb4;
             }
@@ -2444,7 +2442,7 @@ R_Umbra_FillVisBuffers
                                "%s\n\tUmbra reflection probe (%d) exceeds world reflection probe count (%d).  Was this map compiled with only ents, even though a reflection probe change was made?"
                               );
           }
-          if (param_4 == 0) {
+          if (sceneViewType == 0) {
             puVar7 = ((rgp.world)->dpvs).reflectionProbeVisData;
 LAB_1421e6bb4:
             puVar7[uVar9 >> 5] = puVar7[uVar9 >> 5] | 0x80000000U >> ((byte)uVar8 & 0x1f);
@@ -2465,7 +2463,7 @@ LAB_1421e6ab4:
                                "%s\n\tUmbra decal (%d) exceeds world decal count (%d).  Was this map compiled with only ents, even though a decal change was made?"
                               );
           }
-          if (param_4 == 0) {
+          if (sceneViewType == 0) {
             puVar7 = ((rgp.world)->dpvs).decalVisData;
             goto LAB_1421e6bb4;
           }
@@ -2476,8 +2474,8 @@ LAB_1421e6ab4:
     }
   }
 LAB_1421e6c00:
-  R_Umbra_MergeStalticModelCollectionVisibility(param_4);
-  if ((param_4 == 0) && ((r_st_clutterEnable->current).enabled != false)) {
+  R_Umbra_MergeStalticModelCollectionVisibility(sceneViewType);
+  if ((sceneViewType == 0) && ((r_st_clutterEnable->current).enabled != false)) {
     uVar15 = ((rgp.world)->smodels).clutterCollectionCount;
     pGVar2 = ((rgp.world)->smodels).clutterCollections;
     R_GP_ClearClutterCollectionVisData(0,uVar15);
@@ -2526,7 +2524,7 @@ LAB_1421e6d6b:
       } while (uVar14 < uVar15);
     }
   }
-  R_Umbra_MergeBspSurfaceAndTransientVisibility(param_4,local_40a4,local_40a8);
+  R_Umbra_MergeBspSurfaceAndTransientVisibility(sceneViewType,local_40a4,local_40a8);
   Sys_ProfEndNamedEvent();
   return local_40a0;
 }
@@ -2569,7 +2567,8 @@ LAB_1421e6d6b:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,uint param_4)
+uint __cdecl
+R_Umbra_InvertVisBuffers(Tome *umbraTome,uint *objIndexArray,int numObjects,uint sceneViewType)
 
 {
   int iVar1;
@@ -2589,7 +2588,7 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
   
   uStack_40 = 0x1421e7625;
   local_48 = __security_cookie ^ (ulonglong)auStackY_40b8;
-  if (param_1 == (Tome *)0x0) {
+  if (umbraTome == (Tome *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x3ed,
                        ASSERT_TYPE_ASSERT,"(umbraTome)","%s");
@@ -2598,11 +2597,11 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
   uVar6 = 0;
   Sys_ProfBeginNamedEvent(0xff8b4513,"Umbra Invert Vis Buffers");
   local_4078 = 0;
-  if (0 < param_3) {
+  if (0 < numObjects) {
     local_4058 = 0;
     do {
-      if ((param_2[local_4058 >> 5] & local_4074) != 0) {
-        iVar1 = Umbra::Tome::getObjectUserIDs(param_1,local_4078,local_4048,0x1000);
+      if ((objIndexArray[local_4058 >> 5] & local_4074) != 0) {
+        iVar1 = Umbra::Tome::getObjectUserIDs(umbraTome,local_4078,local_4048,0x1000);
         if ((iVar1 < 0) || (0x1000 < (ulonglong)(longlong)iVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x400
@@ -2629,7 +2628,7 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
                                      "%s\n\tUmbra primary light (%d) exceeds world primary light count (%d).  Was this map compiled with only ents, even though a primary light change was made?"
                                     );
                 }
-                if (param_4 == 0) {
+                if (sceneViewType == 0) {
                   puVar3 = ((rgp.world)->dpvs).primaryLightVisData;
                   goto LAB_1421e7ac8;
                 }
@@ -2645,7 +2644,7 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
                                        "%s\n\tUmbra surface ID (%d) exceeds world surface count (%d).  Was this map compiled with only ents, even though a world BSP change was made?"
                                       );
                   }
-                  puVar3 = ((rgp.world)->dpvs).surfaceVisData[param_4] + (uVar7 >> 5);
+                  puVar3 = ((rgp.world)->dpvs).surfaceVisData[sceneViewType] + (uVar7 >> 5);
                   *puVar3 = *puVar3 ^ 0x80000000U >> ((byte)uVar7 & 0x1f);
                 }
               }
@@ -2663,7 +2662,7 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
                                        "%s\n\tUmbra static model (%d) exceeds world model count (%d).  Was this map compiled with only ents, even though a misc_model change was made?"
                                       );
                   }
-                  puVar3 = ((rgp.world)->dpvs).smodelVisData[param_4] + (uVar7 >> 5);
+                  puVar3 = ((rgp.world)->dpvs).smodelVisData[sceneViewType] + (uVar7 >> 5);
                   *puVar3 = *puVar3 ^ 0x80000000U >> ((byte)uVar7 & 0x1f);
                 }
               }
@@ -2678,7 +2677,7 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
                                      "%s\n\tUmbra volumetric (%d) exceeds world volumetric count (%d).  Was this map compiled with only ents, even though a volumetric change was made?"
                                     );
                 }
-                if (param_4 == 0) {
+                if (sceneViewType == 0) {
                   puVar3 = ((rgp.world)->dpvs).volumetricVisData;
                   goto LAB_1421e7ac8;
                 }
@@ -2694,7 +2693,7 @@ uint __cdecl R_Umbra_InvertVisBuffers(Tome *param_1,uint *param_2,int param_3,ui
                                    "%s\n\tUmbra reflection probe (%d) exceeds world reflection probe count (%d).  Was this map compiled with only ents, even though a reflection probe change was made?"
                                   );
               }
-              if (param_4 == 0) {
+              if (sceneViewType == 0) {
                 puVar3 = ((rgp.world)->dpvs).reflectionProbeVisData;
 LAB_1421e7ac8:
                 puVar3[uVar4 >> 5] = puVar3[uVar4 >> 5] ^ 0x80000000U >> ((byte)uVar7 & 0x1f);
@@ -2715,7 +2714,7 @@ LAB_1421e79ca:
                                    "%s\n\tUmbra decal (%d) exceeds world decal count (%d).  Was this map compiled with only ents, even though a decal change was made?"
                                   );
               }
-              if (param_4 == 0) {
+              if (sceneViewType == 0) {
                 puVar3 = ((rgp.world)->dpvs).decalVisData;
                 goto LAB_1421e7ac8;
               }
@@ -2727,7 +2726,7 @@ LAB_1421e79ca:
       local_4078 = local_4078 + 1;
       local_4074 = local_4074 << 1 | (uint)((int)local_4074 < 0);
       local_4058 = local_4058 + 1;
-    } while (local_4078 < param_3);
+    } while (local_4078 < numObjects);
   }
   Sys_ProfEndNamedEvent();
   return uVar6;
@@ -2736,20 +2735,20 @@ LAB_1421e79ca:
 
 // 1421E3D30  R_Umbra_ClearVisMask  (gfx_d3d/r_umbra_dpvs.cpp:1114)
 
-void __cdecl R_Umbra_ClearVisMask(uint param_1,uint param_2)
+void __cdecl R_Umbra_ClearVisMask(uint sceneViewType,uint viewInfoIndex)
 
 {
   uint *puVar1;
   
-  puVar1 = R_Umbra_GetVisMask(param_1,param_2);
+  puVar1 = R_Umbra_GetVisMask(sceneViewType,viewInfoIndex);
   if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"(R_Umbra_GetVisMask( sceneViewType, viewInfoIndex ))",
                        "%s");
   }
-  if ((param_2 == 0) || (param_1 != 0)) {
-    puVar1 = s_umbraVisMask[param_1];
+  if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+    puVar1 = s_umbraVisMask[sceneViewType];
   }
   else {
     puVar1 = s_umbraVisMaskCameraAlternate;
@@ -2762,15 +2761,15 @@ void __cdecl R_Umbra_ClearVisMask(uint param_1,uint param_2)
 // 1421EB950  R_Umbra_SetScriptedGateStates  (gfx_d3d/r_umbra_dpvs.cpp:1121)
 // global s_umbraScriptedGateStates 152339b88 HighGlobal undefined8 (8)
 
-void __cdecl R_Umbra_SetScriptedGateStates(bitarray<384> *param_1)
+void __cdecl R_Umbra_SetScriptedGateStates(bitarray<384> *gateStates)
 
 {
-  s_umbraScriptedGateStates.array._0_8_ = *(undefined8 *)param_1->array;
-  s_umbraScriptedGateStates.array._8_8_ = *(undefined8 *)(param_1->array + 2);
-  s_umbraScriptedGateStates.array._16_8_ = *(undefined8 *)(param_1->array + 4);
-  s_umbraScriptedGateStates.array._24_8_ = *(undefined8 *)(param_1->array + 6);
-  s_umbraScriptedGateStates.array._32_8_ = *(undefined8 *)(param_1->array + 8);
-  s_umbraScriptedGateStates.array._40_8_ = *(undefined8 *)(param_1->array + 10);
+  s_umbraScriptedGateStates.array._0_8_ = *(undefined8 *)gateStates->array;
+  s_umbraScriptedGateStates.array._8_8_ = *(undefined8 *)(gateStates->array + 2);
+  s_umbraScriptedGateStates.array._16_8_ = *(undefined8 *)(gateStates->array + 4);
+  s_umbraScriptedGateStates.array._24_8_ = *(undefined8 *)(gateStates->array + 6);
+  s_umbraScriptedGateStates.array._32_8_ = *(undefined8 *)(gateStates->array + 8);
+  s_umbraScriptedGateStates.array._40_8_ = *(undefined8 *)(gateStates->array + 10);
   return;
 }
 
@@ -2819,38 +2818,38 @@ void __cdecl R_Umbra_SetScriptedGateStates(bitarray<384> *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_Umbra_QueryStaticVisibilityCmd(void *param_1)
+void __cdecl R_Umbra_QueryStaticVisibilityCmd(void *cmdInfo)
 
 {
   int *piVar1;
   char cVar2;
-  uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  int iVar6;
-  Tome *this;
-  float *pfVar7;
-  dvar_t *pdVar8;
-  ThreadContext TVar9;
-  ErrorCode EVar10;
-  int iVar11;
-  ErrorCode EVar12;
-  OcclusionBuffer *this_00;
-  uint uVar13;
-  GfxWarningType GVar14;
-  uint *puVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  uint *puVar18;
-  ulonglong uVar19;
-  OcclusionBuffer *this_01;
-  uint uVar20;
-  ulonglong uVar21;
-  OcclusionBuffer *pOVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
+  uint jobIdx;
+  uint sceneViewType;
+  uint viewInfoIndex;
+  int xSplits;
+  Tome *tome;
+  float *data;
+  dvar_t *pdVar3;
+  ThreadContext threadContext;
+  ErrorCode EVar4;
+  int iVar5;
+  ErrorCode EVar6;
+  OcclusionBuffer *occlussionBuffer;
+  uint uVar7;
+  GfxWarningType warnType;
+  uint *puVar8;
+  uint numJobs;
+  ulonglong uVar9;
+  uint *objIndexArray;
+  ulonglong uVar10;
+  OcclusionBuffer *this;
+  uint uVar11;
+  ulonglong uVar12;
+  OcclusionBuffer *buffer;
+  float fVar13;
+  float fVar14;
+  float distance;
+  float distance_00;
   BufferDesc BStack_19370;
   IndexList IStack_19360;
   ObjectDistanceParams OStack_19338;
@@ -2858,112 +2857,112 @@ void __cdecl R_Umbra_QueryStaticVisibilityCmd(void *param_1)
   CameraTransform CStack_19278;
   Query QStack_19078;
   
-  TVar9 = Sys_GetCurrentThreadContext();
-  uVar21 = (ulonglong)(int)TVar9;
-  if (7 < uVar21) {
+  threadContext = Sys_GetCurrentThreadContext();
+  uVar12 = (ulonglong)(int)threadContext;
+  if (7 < uVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x4a4,
                        ASSERT_TYPE_ASSERT,
                        "(threadContext < ( sizeof( *array_counter( s_umbraThreadJobActive ) ) + 0 ))"
                        ,"%s");
   }
-  if (s_umbraThreadJobActive[uVar21] != false) {
+  if (s_umbraThreadJobActive[uVar12] != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x4a5,
                        ASSERT_TYPE_ASSERT,"(!s_umbraThreadJobActive[threadContext])","%s");
   }
-  s_umbraThreadJobActive[uVar21] = true;
+  s_umbraThreadJobActive[uVar12] = true;
   Profile_Begin(0xc9);
   Sys_ProfBeginNamedEvent(0xffffc0cb,"Umbra Query Static Visibility");
-  uVar3 = *(uint *)((longlong)param_1 + 0x7c);
-  uVar16 = *(int *)((longlong)param_1 + 0x84) * *(int *)((longlong)param_1 + 0x80);
-  iVar11 = *(int *)((longlong)param_1 + 0x88);
-  uVar4 = *(uint *)((longlong)param_1 + 0x8c);
-  uVar19 = (ulonglong)uVar4;
-  fVar25 = *(float *)((longlong)param_1 + 0x5c);
-  cVar2 = *(char *)((longlong)param_1 + 0x98);
-  uVar5 = *(uint *)((longlong)param_1 + 0x94);
-  this = (rgp.world)->umbraTome;
-  if (uVar16 <= uVar3) {
+  jobIdx = *(uint *)((longlong)cmdInfo + 0x7c);
+  numJobs = *(int *)((longlong)cmdInfo + 0x84) * *(int *)((longlong)cmdInfo + 0x80);
+  iVar5 = *(int *)((longlong)cmdInfo + 0x88);
+  sceneViewType = *(uint *)((longlong)cmdInfo + 0x8c);
+  uVar10 = (ulonglong)sceneViewType;
+  distance = *(float *)((longlong)cmdInfo + 0x5c);
+  cVar2 = *(char *)((longlong)cmdInfo + 0x98);
+  viewInfoIndex = *(uint *)((longlong)cmdInfo + 0x94);
+  tome = (rgp.world)->umbraTome;
+  if (numJobs <= jobIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x4b8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( jobIdx ) < (unsigned)( numJobs )",
                        "jobIdx doesn\'t index numJobs\n\t%i not in [0, %i)");
   }
-  if (0x10 < uVar3) {
+  if (0x10 < jobIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x4b9,
                        ASSERT_TYPE_ASSERT,"( jobIdx ) <= ( 16 )","%s <= %s\n\t%i, %i");
   }
-  if (0x20 < uVar4) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x4ba,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  if (iVar11 == 1) {
-    if ((uVar5 == 0) || (uVar4 != 0)) {
-      this_00 = *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + uVar19 * 8);
+  if (iVar5 == 1) {
+    if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+      occlussionBuffer = *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + uVar10 * 8);
     }
     else {
-      this_00 = &s_umbraCameraOcclusionBufferAlternate;
+      occlussionBuffer = &s_umbraCameraOcclusionBufferAlternate;
     }
   }
   else {
-    this_00 = (OcclusionBuffer *)0x0;
+    occlussionBuffer = (OcclusionBuffer *)0x0;
   }
   Umbra::QueryExt::QueryExt((QueryExt *)&QStack_19078);
   Umbra::Visibility::Visibility(&VStack_192f8);
   Umbra::CameraTransform::CameraTransform(&CStack_19278);
-  uVar20 = 0;
+  uVar11 = 0;
   Umbra::ObjectDistanceParams::ObjectDistanceParams(&OStack_19338);
-  pOVar22 = this_00;
-  if ((this_00 != (OcclusionBuffer *)0x0) && (1 < uVar16)) {
-    if (7 < uVar21) {
-      Sys_GetThreadContextName(TVar9);
+  buffer = occlussionBuffer;
+  if ((occlussionBuffer != (OcclusionBuffer *)0x0) && (1 < numJobs)) {
+    if (7 < uVar12) {
+      Sys_GetThreadContextName(threadContext);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x49a,
                          ASSERT_TYPE_ASSERT,"",
                          "R_Umbra_GetThreadLocalOcclusionBuffer: Thread context %s has no local occlusion buffer for umbra query jobs.\n"
                         );
     }
-    Umbra::OcclusionBuffer::clear(s_umbraThreadLocalOcclusionBuffers + uVar21);
-    pOVar22 = s_umbraThreadLocalOcclusionBuffers + uVar21;
+    Umbra::OcclusionBuffer::clear(s_umbraThreadLocalOcclusionBuffers + uVar12);
+    buffer = s_umbraThreadLocalOcclusionBuffers + uVar12;
   }
   Umbra::IndexList::IndexList(&IStack_19360);
-  fVar26 = 0.0;
-  if ((this != (Tome *)0x0) && (cVar2 == '\0')) {
-    Umbra::Query::init(&QStack_19078,this);
-    Umbra::Query::setGateStates(&QStack_19078,s_umbraGateStateVectors + uVar19);
+  distance_00 = 0.0;
+  if ((tome != (Tome *)0x0) && (cVar2 == '\0')) {
+    Umbra::Query::init(&QStack_19078,tome);
+    Umbra::Query::setGateStates(&QStack_19078,s_umbraGateStateVectors + uVar10);
     Umbra::Query::setDebugRenderer(&QStack_19078,(DebugRenderer *)&s_umbraRender);
-    if ((uVar5 == 0) || (uVar4 != 0)) {
-      puVar15 = s_umbraVisMask[uVar19];
+    if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+      puVar8 = s_umbraVisMask[uVar10];
     }
     else {
-      puVar15 = s_umbraVisMaskCameraAlternate;
+      puVar8 = s_umbraVisMaskCameraAlternate;
     }
-    Umbra::Visibility::setOutputObjectMask(&VStack_192f8,puVar15);
-    if (pOVar22 != (OcclusionBuffer *)0x0) {
-      Umbra::Visibility::setOutputBuffer(&VStack_192f8,pOVar22);
+    Umbra::Visibility::setOutputObjectMask(&VStack_192f8,puVar8);
+    if (buffer != (OcclusionBuffer *)0x0) {
+      Umbra::Visibility::setOutputBuffer(&VStack_192f8,buffer);
     }
     Umbra::CameraTransform::set
-              (&CStack_19278,param_1,(Vector3 *)((longlong)param_1 + 0x40),DEPTHRANGE_ZERO_TO_ONE,
+              (&CStack_19278,cmdInfo,(Vector3 *)((longlong)cmdInfo + 0x40),DEPTHRANGE_ZERO_TO_ONE,
                MF_COLUMN_MAJOR);
-    if (*(int *)((longlong)param_1 + 0x78) != 0) {
-      if (*(longlong *)((longlong)param_1 + 0x70) == 0) {
+    if (*(int *)((longlong)cmdInfo + 0x78) != 0) {
+      if (*(longlong *)((longlong)cmdInfo + 0x70) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x4e7,
                            ASSERT_TYPE_ASSERT,"(cmd->userClipPlanes)","%s");
       }
       Umbra::CameraTransform::setUserClipPlanes
-                (&CStack_19278,*(Vector4 **)((longlong)param_1 + 0x70),
-                 *(int *)((longlong)param_1 + 0x78));
+                (&CStack_19278,*(Vector4 **)((longlong)cmdInfo + 0x70),
+                 *(int *)((longlong)cmdInfo + 0x78));
     }
-    pdVar8 = DCONST_DVARBOOL_r_draw_frustum;
-    iVar6 = *(int *)((longlong)param_1 + 0x80);
-    uVar13 = 0;
-    if (uVar4 == (r_umbraDebugView->current).integer) {
+    pdVar3 = DCONST_DVARBOOL_r_draw_frustum;
+    xSplits = *(int *)((longlong)cmdInfo + 0x80);
+    uVar7 = 0;
+    if (sceneViewType == (r_umbraDebugView->current).integer) {
       if (DCONST_DVARBOOL_r_draw_frustum == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2971,115 +2970,116 @@ void __cdecl R_Umbra_QueryStaticVisibilityCmd(void *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_draw_frustum);
-      uVar13 = -(uint)((pdVar8->current).enabled != false) & 0x200;
-      uVar20 = uVar13 | 0x10;
+      uVar7 = -(uint)((pdVar3->current).enabled != false) & 0x200;
+      uVar11 = uVar7 | 0x10;
       if ((r_umbraShowViewCells->current).enabled == false) {
-        uVar20 = uVar13;
+        uVar11 = uVar7;
       }
-      uVar13 = uVar20 | 0x20;
+      uVar7 = uVar11 | 0x20;
       if ((r_umbraShowPortals->current).enabled == false) {
-        uVar13 = uVar20;
+        uVar7 = uVar11;
       }
-      uVar20 = uVar13 | 0x40;
+      uVar11 = uVar7 | 0x40;
       if ((r_umbraShowVisibilityLines->current).enabled == false) {
-        uVar20 = uVar13;
+        uVar11 = uVar7;
       }
-      uVar13 = uVar20 | 0x80;
+      uVar7 = uVar11 | 0x80;
       if ((r_umbraShowObjectBounds->current).enabled == false) {
-        uVar13 = uVar20;
+        uVar7 = uVar11;
       }
       if ((r_umbraShowVisibleVolume->current).enabled != false) {
-        uVar13 = uVar13 | 0x100;
+        uVar7 = uVar7 | 0x100;
       }
     }
-    uVar20 = uVar13 | 2;
-    if (*(int *)((longlong)param_1 + 0x58) == 0) {
-      uVar20 = uVar13;
+    uVar11 = uVar7 | 2;
+    if (*(int *)((longlong)cmdInfo + 0x58) == 0) {
+      uVar11 = uVar7;
     }
-    fVar23 = *(float *)((longlong)param_1 + 100);
-    fVar24 = *(float *)((longlong)param_1 + 0x68);
-    if ((fVar26 <= fVar24) && (fVar24 <= 1.0)) {
-      Umbra::ObjectDistanceParams::setMinRelativeContribution(&OStack_19338,fVar24);
+    fVar13 = *(float *)((longlong)cmdInfo + 100);
+    fVar14 = *(float *)((longlong)cmdInfo + 0x68);
+    if ((distance_00 <= fVar14) && (fVar14 <= 1.0)) {
+      Umbra::ObjectDistanceParams::setMinRelativeContribution(&OStack_19338,fVar14);
     }
-    if (fVar26 < *(float *)((longlong)param_1 + 0x60)) {
+    if (distance_00 < *(float *)((longlong)cmdInfo + 0x60)) {
       Umbra::ObjectDistanceParams::setDistanceScale
-                (&OStack_19338,*(float *)((longlong)param_1 + 0x60));
+                (&OStack_19338,*(float *)((longlong)cmdInfo + 0x60));
     }
-    if (((*(float *)((longlong)param_1 + 0x40) == ((Vector3 *)((longlong)param_1 + 0x4c))->v[0]) &&
-        (*(float *)((longlong)param_1 + 0x44) == *(float *)((longlong)param_1 + 0x50))) &&
-       (*(float *)((longlong)param_1 + 0x48) == *(float *)((longlong)param_1 + 0x54))) {
+    if (((*(float *)((longlong)cmdInfo + 0x40) == ((Vector3 *)((longlong)cmdInfo + 0x4c))->v[0]) &&
+        (*(float *)((longlong)cmdInfo + 0x44) == *(float *)((longlong)cmdInfo + 0x50))) &&
+       (*(float *)((longlong)cmdInfo + 0x48) == *(float *)((longlong)cmdInfo + 0x54))) {
 LAB_1421e9dba:
-      fVar24 = fVar23;
-      if (iVar11 == 0) {
-        EVar10 = Umbra::Query::queryFrustumVisibility
-                           (&QStack_19078,uVar20,&VStack_192f8,&CStack_19278,fVar25,&OStack_19338,
-                            uVar3,uVar16);
+      fVar14 = fVar13;
+      if (iVar5 == 0) {
+        EVar4 = Umbra::Query::queryFrustumVisibility
+                          (&QStack_19078,uVar11,&VStack_192f8,&CStack_19278,distance,&OStack_19338,
+                           jobIdx,numJobs);
       }
       else {
-        if (iVar11 == 1) goto LAB_1421e9dfc;
-        if (iVar11 == 2) {
-          if (0x13 < uVar4 - 0xc) {
+        if (iVar5 == 1) goto LAB_1421e9dfc;
+        if (iVar5 == 2) {
+          if (0x13 < sceneViewType - 0xc) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",
                                0x523,ASSERT_TYPE_ASSERT,
                                "(sceneViewType >= SCENE_VIEW_CACHED_SUNSHADOW_FIRST && sceneViewType <= SCENE_VIEW_CACHED_SUNSHADOW_LAST)"
                                ,"%s");
           }
-          if ((uVar5 == 0) || (uVar4 != 0)) {
-            puVar15 = s_umbraVisMask[uVar19];
+          if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+            puVar8 = s_umbraVisMask[uVar10];
           }
           else {
-            puVar15 = s_umbraVisMaskCameraAlternate;
+            puVar8 = s_umbraVisMaskCameraAlternate;
           }
-          Umbra::IndexList::setPtr(&IStack_19360,(int *)puVar15);
+          Umbra::IndexList::setPtr(&IStack_19360,(int *)puVar8);
           Umbra::IndexList::setCapacity(&IStack_19360,0x1001);
           Umbra::IndexList::setSize(&IStack_19360,0);
-          EVar10 = Umbra::QueryExt::queryStaticShadowCasters
-                             ((QueryExt *)&QStack_19078,s_umbraShadowCullersPool + (uVar4 - 0xc),
-                              &IStack_19360,&OStack_19338,uVar3,uVar16,(IndexList *)0x0);
+          EVar4 = Umbra::QueryExt::queryStaticShadowCasters
+                            ((QueryExt *)&QStack_19078,
+                             s_umbraShadowCullersPool + (sceneViewType - 0xc),&IStack_19360,
+                             &OStack_19338,jobIdx,numJobs,(IndexList *)0x0);
         }
         else {
-          EVar10 = ERROR_UNSUPPORTED_OPERATION;
+          EVar4 = ERROR_UNSUPPORTED_OPERATION;
         }
       }
     }
     else {
       Umbra::ObjectDistanceParams::setReferencePoint
-                (&OStack_19338,(Vector3 *)((longlong)param_1 + 0x4c));
-      fVar24 = 3.4028235e+38;
-      if ((fVar23 == 3.4028235e+38) || (iVar11 != 1)) goto LAB_1421e9dba;
+                (&OStack_19338,(Vector3 *)((longlong)cmdInfo + 0x4c));
+      fVar14 = 3.4028235e+38;
+      if ((fVar13 == 3.4028235e+38) || (iVar5 != 1)) goto LAB_1421e9dba;
       Com_PrintWarning(8,
                        "R_Umbra_QueryStaticVisibilityCmd: query requires base level geo - forcing accurateOcclusionThreshold to FLT_MAX"
                       );
 LAB_1421e9dfc:
-      EVar10 = Umbra::Query::queryPortalVisibility
-                         (&QStack_19078,uVar20,&VStack_192f8,&CStack_19278,fVar25,fVar24,
-                          &OStack_19338,uVar3,uVar16,iVar6);
+      EVar4 = Umbra::Query::queryPortalVisibility
+                        (&QStack_19078,uVar11,&VStack_192f8,&CStack_19278,distance,fVar14,
+                         &OStack_19338,jobIdx,numJobs,xSplits);
     }
-    if (EVar10 != ERROR_OK) {
-      if (EVar10 == ERROR_OUT_OF_MEMORY) {
-        GVar14 = R_WARN_UMBRA_OUT_OF_MEMORY;
+    if (EVar4 != ERROR_OK) {
+      if (EVar4 == ERROR_OUT_OF_MEMORY) {
+        warnType = R_WARN_UMBRA_OUT_OF_MEMORY;
       }
-      else if (EVar10 == ERROR_OUTSIDE_SCENE) {
-        GVar14 = R_WARN_UMBRA_OUTSIDE_SCENE;
+      else if (EVar4 == ERROR_OUTSIDE_SCENE) {
+        warnType = R_WARN_UMBRA_OUTSIDE_SCENE;
       }
       else {
-        if (EVar10 != ERROR_UNSUPPORTED_OPERATION) {
+        if (EVar4 != ERROR_UNSUPPORTED_OPERATION) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x284
                              ,ASSERT_TYPE_ASSERT,"","Unknown Umbra Failure %d");
         }
-        GVar14 = R_WARN_UMBRA_UNSUPPORTED_OPERATION;
+        warnType = R_WARN_UMBRA_UNSUPPORTED_OPERATION;
       }
-      R_WarnOncePerFrame(GVar14);
+      R_WarnOncePerFrame(warnType);
     }
   }
   Sys_ProfEndNamedEvent();
-  if (((pOVar22 != (OcclusionBuffer *)0x0) && (1 < uVar16)) && (cVar2 == '\0')) {
-    if ((uVar5 == 0) || (uVar4 != 0)) {
-      this_01 = *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + uVar19 * 8);
-      uVar17 = uVar19;
-      if (0x20 < uVar4) {
+  if (((buffer != (OcclusionBuffer *)0x0) && (1 < numJobs)) && (cVar2 == '\0')) {
+    if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+      this = *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + uVar10 * 8);
+      uVar9 = uVar10;
+      if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x28d,
                            ASSERT_TYPE_ASSERT,
@@ -3088,55 +3088,55 @@ LAB_1421e9dfc:
       }
     }
     else {
-      this_01 = &s_umbraCameraOcclusionBufferAlternate;
-      uVar17 = 0;
+      this = &s_umbraCameraOcclusionBufferAlternate;
+      uVar9 = 0;
     }
     Sys_ProfBeginNamedEvent(0xffffb6c1,"Umbra Merge Occlusion Buffers");
-    piVar1 = s_umbraOcclusionBufferWriteLock + uVar17;
+    piVar1 = s_umbraOcclusionBufferWriteLock + uVar9;
     do {
       if (*piVar1 == 0) {
         LOCK();
-        iVar11 = *piVar1;
-        if (iVar11 == 0) {
+        iVar5 = *piVar1;
+        if (iVar5 == 0) {
           *piVar1 = 1;
         }
         UNLOCK();
-        if (iVar11 == 0) goto LAB_1421ea06a;
+        if (iVar5 == 0) goto LAB_1421ea06a;
       }
       Sys_Sleep(0);
     } while( true );
   }
 LAB_1421ea0ce:
-  piVar1 = s_umbraQueryJobCount + uVar19;
+  piVar1 = s_umbraQueryJobCount + uVar10;
   LOCK();
-  iVar11 = *piVar1;
+  iVar5 = *piVar1;
   *piVar1 = *piVar1 + -1;
   UNLOCK();
-  if ((iVar11 == 1) && (this != (Tome *)0x0)) {
-    iVar11 = Umbra::Tome::getObjectCount(this);
-    if ((uVar5 == 0) || (uVar4 != 0)) {
-      puVar15 = s_umbraVisMask[uVar19];
+  if ((iVar5 == 1) && (tome != (Tome *)0x0)) {
+    iVar5 = Umbra::Tome::getObjectCount(tome);
+    if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+      puVar8 = s_umbraVisMask[uVar10];
     }
     else {
-      puVar15 = s_umbraVisMaskCameraAlternate;
+      puVar8 = s_umbraVisMaskCameraAlternate;
     }
-    puVar18 = s_umbraVisMaskCameraAlternate;
-    R_Umbra_FillVisBuffers(this,puVar15,iVar11,uVar4,this_00);
+    objIndexArray = s_umbraVisMaskCameraAlternate;
+    R_Umbra_FillVisBuffers(tome,puVar8,iVar5,sceneViewType,occlussionBuffer);
     if ((r_umbraInvertStaticVisibility->current).enabled == false) {
-      if ((((uVar4 == 0) && (this_00 != (OcclusionBuffer *)0x0)) &&
+      if ((((sceneViewType == 0) && (occlussionBuffer != (OcclusionBuffer *)0x0)) &&
           ((rg.gpuCullOcclusionUmbra != false || (rg.gpuCullTriOcclusionUmbra != false)))) &&
          ((r_lockPvs->current).enabled == false)) {
-        if (s_umbraOcclusionCameraViewValid[*(uint *)((longlong)param_1 + 0x90)] != false) {
+        if (s_umbraOcclusionCameraViewValid[*(uint *)((longlong)cmdInfo + 0x90)] != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x562
                              ,ASSERT_TYPE_ASSERT,
                              "( ( !s_umbraOcclusionCameraViewValid[cmd->smpFrame] ) )",
                              "( sceneViewType ) = %u");
         }
-        pfVar7 = s_umbraOcclusionCameraView[*(uint *)((longlong)param_1 + 0x90)];
+        data = s_umbraOcclusionCameraView[*(uint *)((longlong)cmdInfo + 0x90)];
         Profile_Begin(0xce);
-        BStack_19370.width = Umbra::OcclusionBuffer::getWidth(this_00);
-        BStack_19370.height = Umbra::OcclusionBuffer::getHeight(this_00);
+        BStack_19370.width = Umbra::OcclusionBuffer::getWidth(occlussionBuffer);
+        BStack_19370.height = Umbra::OcclusionBuffer::getHeight(occlussionBuffer);
         if (BStack_19370.width != 0x40) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x1b7
@@ -3151,8 +3151,8 @@ LAB_1421ea0ce:
         }
         BStack_19370.format = FORMAT_NDC_FLOAT;
         BStack_19370.stride = 0x100;
-        EVar12 = Umbra::OcclusionBuffer::getBuffer(this_00,pfVar7,&BStack_19370);
-        if (EVar12 != ERROR_OK) {
+        EVar6 = Umbra::OcclusionBuffer::getBuffer(occlussionBuffer,data,&BStack_19370);
+        if (EVar6 != ERROR_OK) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x1be
                              ,ASSERT_TYPE_ASSERT,
@@ -3160,7 +3160,7 @@ LAB_1421ea0ce:
                              "%s == %s\n\t%i, %i");
         }
         Profile_EndInternal((double *)0x0);
-        s_umbraOcclusionCameraViewValid[*(uint *)((longlong)param_1 + 0x90)] = true;
+        s_umbraOcclusionCameraViewValid[*(uint *)((longlong)cmdInfo + 0x90)] = true;
       }
     }
     else {
@@ -3169,23 +3169,23 @@ LAB_1421ea0ce:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x549,
                            ASSERT_TYPE_ASSERT,"(!reuseOcclusion)","%s");
       }
-      R_Umbra_ClearVisMask(uVar4,uVar5);
+      R_Umbra_ClearVisMask(sceneViewType,viewInfoIndex);
       Umbra::Query::queryFrustumVisibility
-                (&QStack_19078,uVar20,&VStack_192f8,&CStack_19278,fVar26,&OStack_19338,0,1);
-      iVar11 = Umbra::Tome::getObjectCount(this);
-      if ((uVar5 == 0) || (uVar4 != 0)) {
-        puVar18 = s_umbraVisMask[uVar19];
+                (&QStack_19078,uVar11,&VStack_192f8,&CStack_19278,distance_00,&OStack_19338,0,1);
+      iVar5 = Umbra::Tome::getObjectCount(tome);
+      if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+        objIndexArray = s_umbraVisMask[uVar10];
       }
-      R_Umbra_InvertVisBuffers(this,puVar18,iVar11,uVar4);
+      R_Umbra_InvertVisBuffers(tome,objIndexArray,iVar5,sceneViewType);
     }
   }
-  if (s_umbraThreadJobActive[uVar21] == false) {
+  if (s_umbraThreadJobActive[uVar12] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x56b,
                        ASSERT_TYPE_ASSERT,"(s_umbraThreadJobActive[threadContext])","%s");
   }
-  if (uVar21 < 8) {
-    s_umbraThreadJobActive[uVar21] = false;
+  if (uVar12 < 8) {
+    s_umbraThreadJobActive[uVar12] = false;
     Umbra::Query::~Query(&QStack_19078);
     Profile_EndInternal((double *)0x0);
     return;
@@ -3193,12 +3193,12 @@ LAB_1421ea0ce:
                     /* WARNING: Subroutine does not return */
   __report_rangecheckfailure();
 LAB_1421ea06a:
-  if (this_01 == (OcclusionBuffer *)0x0) {
+  if (this == (OcclusionBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x299,
                        ASSERT_TYPE_ASSERT,"(mergedOcclusionBuffer)","%s");
   }
-  Umbra::OcclusionBuffer::combine(this_01,pOVar22);
+  Umbra::OcclusionBuffer::combine(this,buffer);
   *piVar1 = 0;
   Sys_ProfEndNamedEvent();
   goto LAB_1421ea0ce;
@@ -3228,7 +3228,8 @@ LAB_1421ea06a:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullDObjEntities(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_CullDObjEntities(LocalClientNum_t localClientNum,uint viewInfoIndex,uint sceneViewType)
 
 {
   uchar **ppuVar1;
@@ -3260,7 +3261,7 @@ void __cdecl R_Umbra_CullDObjEntities(LocalClientNum_t param_1,uint param_2,uint
   
   local_60 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_b8;
-  pDVar5 = R_GetDpvsView(param_2,param_3);
+  pDVar5 = R_GetDpvsView(viewInfoIndex,sceneViewType);
   iVar3 = scene.sceneDObjCount;
   local_90 = pDVar5->frustumPlanes;
   local_98 = pDVar5->frustumPlaneCount;
@@ -3273,19 +3274,19 @@ void __cdecl R_Umbra_CullDObjEntities(LocalClientNum_t param_1,uint param_2,uint
     do {
       uVar7 = puVar9[-1] >> 10 & 0xfff;
       if ((uVar7 != gfxCfg.entnumNone) && (((*puVar9 & 0xfffff ^ uVar12) & uVar2) == uVar2)) {
-        ppuVar1 = scene.dpvs.entVisData + param_3;
+        ppuVar1 = scene.dpvs.entVisData + sceneViewType;
         if ((*ppuVar1)[uVar7] == '\0') {
           GfxSceneEntity_GetBounds((GfxSceneEntityCull *)(puVar9 + -0x149),&local_58);
-          if ((((param_3 == 0) && ((*puVar9 & 0x40000) != 0)) ||
-              (iVar4 = R_Umbra_IsBoxVisible(&local_58,param_3,param_2,true), iVar4 != 0)) &&
-             (iVar4 = R_CullBoxDpvs(&local_58,local_90,local_98), iVar4 == 0)) {
+          if ((((sceneViewType == 0) && ((*puVar9 & 0x40000) != 0)) ||
+              (iVar4 = R_Umbra_IsBoxVisible(&local_58,sceneViewType,viewInfoIndex,true), iVar4 != 0)
+              ) && (iVar4 = R_CullBoxDpvs(&local_58,local_90,local_98), iVar4 == 0)) {
             local_88 = *ppuVar1;
             local_78 = local_90;
             local_70 = local_98;
             local_80 = uVar8 * 0x590 + 0x153f0d480;
             local_6c = 0xffffffff;
-            local_68 = param_3;
-            local_64 = param_2;
+            local_68 = sceneViewType;
+            local_64 = viewInfoIndex;
             Sys_AddWorkerCmd(WRKCMD_DPVS_ENTITY,&local_88);
             uVar12 = local_94;
           }
@@ -3334,48 +3335,49 @@ void __cdecl R_Umbra_CullDObjEntities(LocalClientNum_t param_1,uint param_2,uint
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullDObjModelEntities(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_CullDObjModelEntities(LocalClientNum_t localClientNum,uint viewInfoIndex,uint sceneViewType)
 
 {
   uchar **ppuVar1;
   uint uVar2;
   uint uVar3;
+  uint planeCount;
   uint uVar4;
-  uint uVar5;
-  int iVar6;
-  DpvsView *pDVar7;
-  uint uVar8;
-  Bounds *pBVar9;
-  ulonglong uVar10;
+  int iVar5;
+  DpvsView *pDVar6;
+  uint uVar7;
+  Bounds *bounds;
+  ulonglong uVar8;
   
-  pDVar7 = R_GetDpvsView(param_2,param_3);
-  uVar2 = pDVar7->sceneEntRenderFlags;
-  uVar3 = pDVar7->sceneEntRenderFlagsMask;
-  uVar4 = pDVar7->frustumPlaneCount;
+  pDVar6 = R_GetDpvsView(viewInfoIndex,sceneViewType);
+  uVar2 = pDVar6->sceneEntRenderFlags;
+  uVar3 = pDVar6->sceneEntRenderFlagsMask;
+  planeCount = pDVar6->frustumPlaneCount;
   if (scene.sceneDObjModelCountValidRead != 0) {
     if (scene.sceneDObjModelCount != 0) {
-      pBVar9 = &scene.sceneModel[0].bounds;
-      uVar10 = (ulonglong)(uint)scene.sceneDObjModelCount;
+      bounds = &scene.sceneModel[0].bounds;
+      uVar8 = (ulonglong)(uint)scene.sceneDObjModelCount;
       do {
-        uVar8 = (uint)pBVar9[3].halfSize.v[1] >> 10 & 0xfff;
-        if ((uVar8 != gfxCfg.entnumNone) &&
-           (uVar5 = *(uint *)((longlong)&pBVar9[3].halfSize + 8),
-           ((uVar5 & 0xfffff ^ uVar3) & uVar2) == uVar2)) {
-          ppuVar1 = scene.dpvs.entVisData + param_3;
-          if (scene.dpvs.entVisData[param_3][uVar8] == '\0') {
-            if ((((param_3 == 0) && ((uVar5 >> 0x12 & 1) != 0)) ||
-                (iVar6 = R_Umbra_IsBoxVisible(pBVar9,param_3,param_2,true), iVar6 != 0)) &&
-               (iVar6 = R_CullBoxDpvs(pBVar9,pDVar7->frustumPlanes,uVar4), iVar6 == 0)) {
-              (*ppuVar1)[uVar8] = '\x01';
+        uVar7 = (uint)bounds[3].halfSize.v[1] >> 10 & 0xfff;
+        if ((uVar7 != gfxCfg.entnumNone) &&
+           (uVar4 = *(uint *)((longlong)&bounds[3].halfSize + 8),
+           ((uVar4 & 0xfffff ^ uVar3) & uVar2) == uVar2)) {
+          ppuVar1 = scene.dpvs.entVisData + sceneViewType;
+          if (scene.dpvs.entVisData[sceneViewType][uVar7] == '\0') {
+            if ((((sceneViewType == 0) && ((uVar4 >> 0x12 & 1) != 0)) ||
+                (iVar5 = R_Umbra_IsBoxVisible(bounds,sceneViewType,viewInfoIndex,true), iVar5 != 0))
+               && (iVar5 = R_CullBoxDpvs(bounds,pDVar6->frustumPlanes,planeCount), iVar5 == 0)) {
+              (*ppuVar1)[uVar7] = '\x01';
             }
             else {
-              (*ppuVar1)[uVar8] = '\x02';
+              (*ppuVar1)[uVar7] = '\x02';
             }
           }
         }
-        pBVar9 = (Bounds *)((longlong)&pBVar9[6].midPoint + 8);
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        bounds = (Bounds *)((longlong)&bounds[6].midPoint + 8);
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
     return;
   }
@@ -3405,46 +3407,50 @@ void __cdecl R_Umbra_CullDObjModelEntities(LocalClientNum_t param_1,uint param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullSceneBrushEntities(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_CullSceneBrushEntities
+          (LocalClientNum_t localClientNum,uint viewInfoIndex,uint sceneViewType)
 
 {
   uchar **ppuVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
-  GfxBrushModel *pGVar5;
-  int iVar6;
-  DpvsView *pDVar7;
-  uint uVar8;
-  uint *puVar9;
-  ulonglong uVar10;
+  uint planeCount;
+  GfxBrushModel *bounds;
+  int iVar4;
+  DpvsView *pDVar5;
+  uint uVar6;
+  uint *puVar7;
+  ulonglong uVar8;
   
-  pDVar7 = R_GetDpvsView(param_2,param_3);
-  uVar2 = pDVar7->sceneEntRenderFlags;
-  uVar3 = pDVar7->sceneEntRenderFlagsMask;
-  uVar4 = pDVar7->frustumPlaneCount;
+  pDVar5 = R_GetDpvsView(viewInfoIndex,sceneViewType);
+  uVar2 = pDVar5->sceneEntRenderFlags;
+  uVar3 = pDVar5->sceneEntRenderFlagsMask;
+  planeCount = pDVar5->frustumPlaneCount;
   if (scene.sceneBrushCount != 0) {
-    puVar9 = &scene.sceneBrush[0].renderFlags;
-    uVar10 = (ulonglong)(uint)scene.sceneBrushCount;
+    puVar7 = &scene.sceneBrush[0].renderFlags;
+    uVar8 = (ulonglong)(uint)scene.sceneBrushCount;
     do {
-      uVar8 = (uint)*(ushort *)(puVar9 + -0x12);
-      if ((uVar8 != gfxCfg.entnumNone) && (((*puVar9 ^ uVar3) & uVar2) == uVar2)) {
-        ppuVar1 = scene.dpvs.entVisData + param_3;
-        if (scene.dpvs.entVisData[param_3][*(ushort *)(puVar9 + -0x12)] == '\0') {
-          pGVar5 = *(GfxBrushModel **)(puVar9 + -0x10);
-          if ((((param_3 == 0) && ((*puVar9 >> 0x12 & 1) != 0)) ||
-              (iVar6 = R_Umbra_IsBoxVisible((Bounds *)pGVar5,param_3,param_2,false), iVar6 != 0)) &&
-             (iVar6 = R_CullBoxDpvs((Bounds *)pGVar5,pDVar7->frustumPlanes,uVar4), iVar6 == 0)) {
-            (*ppuVar1)[uVar8] = '\x01';
+      uVar6 = (uint)*(ushort *)(puVar7 + -0x12);
+      if ((uVar6 != gfxCfg.entnumNone) && (((*puVar7 ^ uVar3) & uVar2) == uVar2)) {
+        ppuVar1 = scene.dpvs.entVisData + sceneViewType;
+        if (scene.dpvs.entVisData[sceneViewType][*(ushort *)(puVar7 + -0x12)] == '\0') {
+          bounds = *(GfxBrushModel **)(puVar7 + -0x10);
+          if ((((sceneViewType == 0) && ((*puVar7 >> 0x12 & 1) != 0)) ||
+              (iVar4 = R_Umbra_IsBoxVisible((Bounds *)bounds,sceneViewType,viewInfoIndex,false),
+              iVar4 != 0)) &&
+             (iVar4 = R_CullBoxDpvs((Bounds *)bounds,pDVar5->frustumPlanes,planeCount), iVar4 == 0))
+          {
+            (*ppuVar1)[uVar6] = '\x01';
           }
           else {
-            (*ppuVar1)[uVar8] = '\x02';
+            (*ppuVar1)[uVar6] = '\x02';
           }
         }
       }
-      puVar9 = puVar9 + 0x16;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      puVar7 = puVar7 + 0x16;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   return;
 }
@@ -3474,7 +3480,8 @@ void __cdecl R_Umbra_CullSceneBrushEntities(LocalClientNum_t param_1,uint param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullDynModelEntities(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_CullDynModelEntities(LocalClientNum_t localClientNum,uint viewInfoIndex,uint sceneViewType)
 
 {
   float fVar1;
@@ -3488,76 +3495,76 @@ void __cdecl R_Umbra_CullDynModelEntities(LocalClientNum_t param_1,uint param_2,
   int iVar9;
   DpvsView *pDVar10;
   DpvsView *pDVar11;
-  OcclusionBuffer *pOVar12;
-  float *pfVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  DynEntityPose *pDVar16;
-  ulonglong uVar17;
-  ushort uVar18;
+  OcclusionBuffer *occlusionBuffer;
+  float *pfVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  DynEntityPose *pDVar15;
+  ulonglong uVar16;
+  ushort uVar17;
+  uint uVar18;
   uint uVar19;
   uint uVar20;
   uint uVar21;
-  uint uVar22;
-  uint *puVar23;
-  uint uVar24;
-  float fVar25;
+  uint *puVar22;
+  uint uVar23;
+  float fVar24;
   uint local_res20;
   
-  uVar15 = (ulonglong)(int)param_1;
-  pDVar10 = R_GetDpvsView(param_2,param_3);
+  uVar14 = (ulonglong)(int)localClientNum;
+  pDVar10 = R_GetDpvsView(viewInfoIndex,sceneViewType);
   pGVar8 = rgp.world;
   uVar5 = pDVar10->frustumPlaneCount;
-  uVar24 = ((rgp.world)->dpvsDyn).dynEntClientWordCount[0];
-  uVar19 = ((rgp.world)->dpvsDyn).dynEntClientCount[0] + 0x1f;
-  uVar20 = uVar19 >> 5;
+  uVar23 = ((rgp.world)->dpvsDyn).dynEntClientWordCount[0];
+  uVar18 = ((rgp.world)->dpvsDyn).dynEntClientCount[0] + 0x1f;
+  uVar19 = uVar18 >> 5;
   iVar9 = R_Dpvs_GetWiewOrgCell();
-  uVar14 = (pGVar8->dpvsDyn).dynEntClientCount[0] * param_1;
-  puVar7 = ((GfxWorldDpvsDynamic *)(&pGVar8->dpvs + 1))->dynEntVisData[0][param_3];
-  puVar23 = (pGVar8->dpvsDyn).dynEntCellBits[0] +
-            (ulonglong)(iVar9 * uVar24) + (ulonglong)(uVar20 * param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar13 = (pGVar8->dpvsDyn).dynEntClientCount[0] * localClientNum;
+  puVar7 = ((GfxWorldDpvsDynamic *)(&pGVar8->dpvs + 1))->dynEntVisData[0][sceneViewType];
+  puVar22 = (pGVar8->dpvsDyn).dynEntCellBits[0] +
+            (ulonglong)(iVar9 * uVar23) + (ulonglong)(uVar19 * localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = g_dynEntClientEntsAllocCount[uVar15][0];
+  uVar4 = g_dynEntClientEntsAllocCount[uVar14][0];
   local_res20 = 0;
-  if (uVar19 >> 5 != 0) {
-    uVar24 = 0x7fffffff;
-    fVar25 = 0.0;
-    uVar17 = uVar15;
+  if (uVar18 >> 5 != 0) {
+    uVar23 = 0x7fffffff;
+    fVar24 = 0.0;
+    uVar16 = uVar14;
     do {
-      uVar19 = *puVar23;
-      uVar21 = LZCOUNT(uVar19);
-      if (uVar21 < 0x20) {
+      uVar18 = *puVar22;
+      uVar20 = LZCOUNT(uVar18);
+      if (uVar20 < 0x20) {
         do {
-          uVar22 = local_res20 * 0x20 + uVar21;
-          if (0xffff < uVar22) {
+          uVar21 = local_res20 * 0x20 + uVar20;
+          if (0xffff < uVar21) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          if (0x1f < uVar21) {
+          if (0x1f < uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar21 = 0x80000000 >> ((byte)uVar21 & 0x1f);
-          if ((uVar19 & uVar21) == 0) {
+          uVar20 = 0x80000000 >> ((byte)uVar20 & 0x1f);
+          if ((uVar18 & uVar20) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",
                                0x61a,ASSERT_TYPE_ASSERT,"(bits & bit)","%s");
           }
-          uVar18 = (ushort)uVar22;
-          uVar19 = uVar19 & ~uVar21;
-          if (puVar7[(ulonglong)uVar18 + (ulonglong)uVar14] == '\0') {
-            if (uVar18 < uVar4) {
-              if (1 < (uint)uVar17) {
+          uVar17 = (ushort)uVar21;
+          uVar18 = uVar18 & ~uVar20;
+          if (puVar7[(ulonglong)uVar17 + (ulonglong)uVar13] == '\0') {
+            if (uVar17 < uVar4) {
+              if (1 < (uint)uVar16) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0xb8,ASSERT_TYPE_ASSERT,
@@ -3565,13 +3572,13 @@ void __cdecl R_Umbra_CullDynModelEntities(LocalClientNum_t param_1,uint param_2,
                                    "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                   );
               }
-              if (g_dynEntPoseLists[uVar15][0] == (DynEntityPose *)0x0) {
+              if (g_dynEntPoseLists[uVar14][0] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0xba,ASSERT_TYPE_ASSERT,
                                    "(g_dynEntPoseLists[localClientNum][basis])","%s");
               }
-              if (g_dynEntClientEntsAllocCount[uVar15][0] <= uVar18) {
+              if (g_dynEntClientEntsAllocCount[uVar14][0] <= uVar17) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0xbb,ASSERT_TYPE_ASSERT,
@@ -3580,9 +3587,9 @@ void __cdecl R_Umbra_CullDynModelEntities(LocalClientNum_t param_1,uint param_2,
                                    "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                   );
               }
-              pDVar16 = g_dynEntPoseLists[uVar15][0] + uVar18;
-              if (pDVar16 != (DynEntityPose *)0x0) {
-                if (0x20 < param_3) {
+              pDVar15 = g_dynEntPoseLists[uVar14][0] + uVar17;
+              if (pDVar15 != (DynEntityPose *)0x0) {
+                if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h"
                                      ,0x13f,ASSERT_TYPE_ASSERT,
@@ -3590,28 +3597,28 @@ void __cdecl R_Umbra_CullDynModelEntities(LocalClientNum_t param_1,uint param_2,
                                      "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)"
                                     );
                 }
-                if ((rg.useCachedSunShadow == 0) || (2 < param_3 - 1)) {
-                  pOVar12 = R_Umbra_GetOcclusionBuffer(param_3,param_2);
-                  iVar9 = R_Umbra_IsBoxVisible(&pDVar16->bounds,pOVar12);
+                if ((rg.useCachedSunShadow == 0) || (2 < sceneViewType - 1)) {
+                  occlusionBuffer = R_Umbra_GetOcclusionBuffer(sceneViewType,viewInfoIndex);
+                  iVar9 = R_Umbra_IsBoxVisible(&pDVar15->bounds,occlusionBuffer);
                 }
                 else {
-                  uVar21 = 0xffffffff;
-                  if (param_3 - rg.firstCachedSunShadowPartition == 1) {
-                    uVar21 = 0xc;
+                  uVar20 = 0xffffffff;
+                  if (sceneViewType - rg.firstCachedSunShadowPartition == 1) {
+                    uVar20 = 0xc;
                   }
-                  if (param_3 - rg.firstCachedSunShadowPartition == 2) {
-                    uVar21 = 0x16;
+                  if (sceneViewType - rg.firstCachedSunShadowPartition == 2) {
+                    uVar20 = 0x16;
                   }
-                  if (uVar21 == 0xffffffff) {
+                  if (uVar20 == 0xffffffff) {
                     iVar9 = 1;
                   }
                   else {
-                    uVar22 = uVar21;
-                    if ((param_3 < 2) ||
-                       (iVar9 = R_Umbra_CullProjectedBounds_SunShadows(&pDVar16->bounds,param_3),
-                       iVar9 == 0)) {
+                    uVar21 = uVar20;
+                    if ((sceneViewType < 2) ||
+                       (iVar9 = R_Umbra_CullProjectedBounds_SunShadows
+                                          (&pDVar15->bounds,sceneViewType), iVar9 == 0)) {
                       do {
-                        pDVar11 = R_GetDpvsView(uVar22);
+                        pDVar11 = R_GetDpvsView(uVar21);
                         uVar6 = pDVar11->frustumPlaneCount;
                         if (uVar6 == 0) break;
                         iVar9 = 0;
@@ -3620,30 +3627,30 @@ void __cdecl R_Umbra_CullDynModelEntities(LocalClientNum_t param_1,uint param_2,
                             fVar1 = pDVar11->frustumPlanes[0].coeffs.v[0];
                             fVar2 = pDVar11->frustumPlanes[0].coeffs.v[1];
                             fVar3 = pDVar11->frustumPlanes[0].coeffs.v[2];
-                            if ((float)((uint)fVar1 & uVar24) * (pDVar16->bounds).halfSize.v[0] +
-                                (pDVar16->bounds).midPoint.v[0] * fVar1 +
+                            if ((float)((uint)fVar1 & uVar23) * (pDVar15->bounds).halfSize.v[0] +
+                                (pDVar15->bounds).midPoint.v[0] * fVar1 +
                                 pDVar11->frustumPlanes[0].coeffs.v[3] +
-                                (pDVar16->bounds).midPoint.v[1] * fVar2 +
-                                (float)((uint)fVar2 & uVar24) * (pDVar16->bounds).halfSize.v[1] +
-                                (pDVar16->bounds).midPoint.v[2] * fVar3 +
-                                (float)((uint)fVar3 & uVar24) * (pDVar16->bounds).halfSize.v[2] <=
-                                fVar25) goto LAB_1421e5031;
+                                (pDVar15->bounds).midPoint.v[1] * fVar2 +
+                                (float)((uint)fVar2 & uVar23) * (pDVar15->bounds).halfSize.v[1] +
+                                (pDVar15->bounds).midPoint.v[2] * fVar3 +
+                                (float)((uint)fVar3 & uVar23) * (pDVar15->bounds).halfSize.v[2] <=
+                                fVar24) goto LAB_1421e5031;
                             iVar9 = iVar9 + 1;
                             pDVar11 = (DpvsView *)pDVar11->frustumPlanes;
                           } while (iVar9 < (int)uVar6);
                         }
-                        if ((0 < s_umbraQueryJobCount[uVar22]) ||
+                        if ((0 < s_umbraQueryJobCount[uVar21]) ||
                            (iVar9 = R_Umbra_IsBoxVisible
-                                              (&pDVar16->bounds,
+                                              (&pDVar15->bounds,
                                                *(OcclusionBuffer **)
-                                                (&s_umbraOcclusionBuffer + (ulonglong)uVar22 * 8)),
+                                                (&s_umbraOcclusionBuffer + (ulonglong)uVar21 * 8)),
                            iVar9 != 0)) {
                           iVar9 = 1;
                           goto LAB_1421e5070;
                         }
 LAB_1421e5031:
-                        uVar22 = uVar22 + 1;
-                      } while (uVar22 - uVar21 < 10);
+                        uVar21 = uVar21 + 1;
+                      } while (uVar21 - uVar20 < 10);
                       iVar9 = 0;
                     }
                     else {
@@ -3655,35 +3662,35 @@ LAB_1421e5070:
                 if (iVar9 != 0) {
                   iVar9 = 0;
                   if (0 < (int)uVar5) {
-                    pfVar13 = pDVar10->frustumPlanes[0].coeffs.v + 3;
+                    pfVar12 = pDVar10->frustumPlanes[0].coeffs.v + 3;
                     do {
-                      if ((float)((uint)pfVar13[-3] & uVar24) * (pDVar16->bounds).halfSize.v[0] +
-                          (pDVar16->bounds).midPoint.v[0] * pfVar13[-3] + *pfVar13 +
-                          (pDVar16->bounds).midPoint.v[1] * pfVar13[-2] +
-                          (float)((uint)pfVar13[-2] & uVar24) * (pDVar16->bounds).halfSize.v[1] +
-                          (pDVar16->bounds).midPoint.v[2] * pfVar13[-1] +
-                          (float)((uint)pfVar13[-1] & uVar24) * (pDVar16->bounds).halfSize.v[2] <=
-                          fVar25) goto LAB_1421e5113;
+                      if ((float)((uint)pfVar12[-3] & uVar23) * (pDVar15->bounds).halfSize.v[0] +
+                          (pDVar15->bounds).midPoint.v[0] * pfVar12[-3] + *pfVar12 +
+                          (pDVar15->bounds).midPoint.v[1] * pfVar12[-2] +
+                          (float)((uint)pfVar12[-2] & uVar23) * (pDVar15->bounds).halfSize.v[1] +
+                          (pDVar15->bounds).midPoint.v[2] * pfVar12[-1] +
+                          (float)((uint)pfVar12[-1] & uVar23) * (pDVar15->bounds).halfSize.v[2] <=
+                          fVar24) goto LAB_1421e5113;
                       iVar9 = iVar9 + 1;
-                      pfVar13 = pfVar13 + 4;
+                      pfVar12 = pfVar12 + 4;
                     } while (iVar9 < (int)uVar5);
                   }
-                  puVar7[(ulonglong)uVar18 + (ulonglong)uVar14] = '\x01';
+                  puVar7[(ulonglong)uVar17 + (ulonglong)uVar13] = '\x01';
                   goto LAB_1421e5118;
                 }
               }
             }
 LAB_1421e5113:
-            puVar7[(ulonglong)uVar18 + (ulonglong)uVar14] = '\x02';
+            puVar7[(ulonglong)uVar17 + (ulonglong)uVar13] = '\x02';
           }
 LAB_1421e5118:
-          uVar17 = (ulonglong)param_1;
-          uVar21 = LZCOUNT(uVar19);
-        } while (uVar21 < 0x20);
+          uVar16 = (ulonglong)localClientNum;
+          uVar20 = LZCOUNT(uVar18);
+        } while (uVar20 < 0x20);
       }
       local_res20 = local_res20 + 1;
-      puVar23 = puVar23 + 1;
-    } while (local_res20 < uVar20);
+      puVar22 = puVar22 + 1;
+    } while (local_res20 < uVar19);
   }
   return;
 }
@@ -3714,7 +3721,8 @@ LAB_1421e5118:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullDynBrushEntities(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_CullDynBrushEntities(LocalClientNum_t localClientNum,uint viewInfoIndex,uint sceneViewType)
 
 {
   float fVar1;
@@ -3728,73 +3736,73 @@ void __cdecl R_Umbra_CullDynBrushEntities(LocalClientNum_t param_1,uint param_2,
   int iVar9;
   DpvsView *pDVar10;
   DynEntityList *pDVar11;
-  GfxBrushModel *pGVar12;
-  DpvsView *pDVar13;
-  OcclusionBuffer *pOVar14;
-  float *pfVar15;
-  uint *puVar16;
-  ushort uVar17;
+  GfxBrushModel *bounds;
+  DpvsView *pDVar12;
+  OcclusionBuffer *occlusionBuffer;
+  float *pfVar13;
+  uint *puVar14;
+  ushort uVar15;
+  uint uVar16;
+  uint uVar17;
   uint uVar18;
   uint uVar19;
   uint uVar20;
   uint uVar21;
-  uint uVar22;
-  uint uVar23;
-  float fVar24;
+  float fVar22;
   uint local_108;
   
-  pDVar10 = R_GetDpvsView(param_2,param_3);
+  pDVar10 = R_GetDpvsView(viewInfoIndex,sceneViewType);
   pGVar8 = rgp.world;
   uVar5 = pDVar10->frustumPlaneCount;
-  uVar23 = ((rgp.world)->dpvsDyn).dynEntClientWordCount[1];
-  uVar21 = ((rgp.world)->dpvsDyn).dynEntClientCount[1] + 0x1f;
-  uVar22 = uVar21 >> 5;
+  uVar21 = ((rgp.world)->dpvsDyn).dynEntClientWordCount[1];
+  uVar19 = ((rgp.world)->dpvsDyn).dynEntClientCount[1] + 0x1f;
+  uVar20 = uVar19 >> 5;
   iVar9 = R_Dpvs_GetWiewOrgCell();
-  uVar20 = (pGVar8->dpvsDyn).dynEntClientCount[0] * param_1;
-  puVar7 = (pGVar8->dpvsDyn).dynEntVisData[1][param_3];
-  puVar16 = (pGVar8->dpvsDyn).dynEntCellBits[1] +
-            (ulonglong)(iVar9 * uVar23) + (ulonglong)(uVar22 * param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  uVar18 = (pGVar8->dpvsDyn).dynEntClientCount[0] * localClientNum;
+  puVar7 = (pGVar8->dpvsDyn).dynEntVisData[1][sceneViewType];
+  puVar14 = (pGVar8->dpvsDyn).dynEntCellBits[1] +
+            (ulonglong)(iVar9 * uVar21) + (ulonglong)(uVar20 * localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = g_dynEntClientEntsAllocCount[(int)param_1][1];
+  uVar4 = g_dynEntClientEntsAllocCount[(int)localClientNum][1];
   local_108 = 0;
-  if (uVar21 >> 5 != 0) {
-    uVar23 = 0x7fffffff;
-    fVar24 = 0.0;
+  if (uVar19 >> 5 != 0) {
+    uVar21 = 0x7fffffff;
+    fVar22 = 0.0;
     do {
-      uVar21 = *puVar16;
-      uVar18 = LZCOUNT(uVar21);
-      if (uVar18 < 0x20) {
+      uVar19 = *puVar14;
+      uVar16 = LZCOUNT(uVar19);
+      if (uVar16 < 0x20) {
         do {
-          uVar19 = local_108 * 0x20 + uVar18;
-          if (0xffff < uVar19) {
+          uVar17 = local_108 * 0x20 + uVar16;
+          if (0xffff < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          if (0x1f < uVar18) {
+          if (0x1f < uVar16) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar18 = 0x80000000 >> ((byte)uVar18 & 0x1f);
-          if ((uVar21 & uVar18) == 0) {
+          uVar16 = 0x80000000 >> ((byte)uVar16 & 0x1f);
+          if ((uVar19 & uVar16) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",
                                0x64b,ASSERT_TYPE_ASSERT,"(bits & bit)","%s");
           }
-          uVar17 = (ushort)uVar19;
-          uVar21 = uVar21 & ~uVar18;
-          if (puVar7[(ulonglong)uVar17 + (ulonglong)uVar20] == '\0') {
-            if (uVar17 < uVar4) {
-              if (LOCAL_CLIENT_1 < param_1) {
+          uVar15 = (ushort)uVar17;
+          uVar19 = uVar19 & ~uVar16;
+          if (puVar7[(ulonglong)uVar15 + (ulonglong)uVar18] == '\0') {
+            if (uVar15 < uVar4) {
+              if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0x142,ASSERT_TYPE_ASSERT,
@@ -3802,7 +3810,7 @@ void __cdecl R_Umbra_CullDynBrushEntities(LocalClientNum_t param_1,uint param_2,
                                    "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                   );
               }
-              if (g_dynEntClientEntsAllocCount[(int)param_1][1] <= uVar17) {
+              if (g_dynEntClientEntsAllocCount[(int)localClientNum][1] <= uVar15) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0x144,ASSERT_TYPE_ASSERT,
@@ -3811,22 +3819,22 @@ void __cdecl R_Umbra_CullDynBrushEntities(LocalClientNum_t param_1,uint param_2,
                                    "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                   );
               }
-              if (g_dynEntClientLists[(int)param_1][1] == (DynEntityClient *)0x0) {
+              if (g_dynEntClientLists[(int)localClientNum][1] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0x145,ASSERT_TYPE_ASSERT,
                                    "(g_dynEntClientLists[localClientNum][basis])","%s");
               }
-              if ((g_dynEntClientLists[(int)param_1][1] + uVar17 != (DynEntityClient *)0x0) &&
-                 (uVar18 = g_dynEntClientLists[(int)param_1][1][uVar17].dynEntDefId,
-                 uVar18 != 0xffffffff)) {
-                pDVar11 = DynEnt_GetDynEntityList((DynEntityListId)(uVar18 >> 0x13));
+              if ((g_dynEntClientLists[(int)localClientNum][1] + uVar15 != (DynEntityClient *)0x0)
+                 && (uVar16 = g_dynEntClientLists[(int)localClientNum][1][uVar15].dynEntDefId,
+                    uVar16 != 0xffffffff)) {
+                pDVar11 = DynEnt_GetDynEntityList((DynEntityListId)(uVar16 >> 0x13));
                 if (pDVar11 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                 }
-                if (pDVar11->dynEntCount[1] <= (uVar18 & 0x7ffff)) {
+                if (pDVar11->dynEntCount[1] <= (uVar16 & 0x7ffff)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",
                                      0xef,ASSERT_TYPE_ASSERT,
@@ -3835,10 +3843,10 @@ void __cdecl R_Umbra_CullDynBrushEntities(LocalClientNum_t param_1,uint param_2,
                                      "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                     );
                 }
-                if ((pDVar11->dynEntDefList[1] + (uVar18 & 0x7ffff) != (DynEntityDef *)0x0) &&
-                   (pGVar12 = R_GetBrushModel((uint)pDVar11->dynEntDefList[1][uVar18 & 0x7ffff].
-                                                    brushModel), pGVar12 != (GfxBrushModel *)0x0)) {
-                  if (0x20 < param_3) {
+                if ((pDVar11->dynEntDefList[1] + (uVar16 & 0x7ffff) != (DynEntityDef *)0x0) &&
+                   (bounds = R_GetBrushModel((uint)pDVar11->dynEntDefList[1][uVar16 & 0x7ffff].
+                                                   brushModel), bounds != (GfxBrushModel *)0x0)) {
+                  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h"
                                        ,0x13f,ASSERT_TYPE_ASSERT,
@@ -3847,61 +3855,61 @@ void __cdecl R_Umbra_CullDynBrushEntities(LocalClientNum_t param_1,uint param_2,
                                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  if ((rg.useCachedSunShadow == 0) || (2 < param_3 - 1)) {
-                    pOVar14 = R_Umbra_GetOcclusionBuffer(param_3,param_2);
-                    iVar9 = R_Umbra_IsBoxVisible((Bounds *)pGVar12,pOVar14);
+                  if ((rg.useCachedSunShadow == 0) || (2 < sceneViewType - 1)) {
+                    occlusionBuffer = R_Umbra_GetOcclusionBuffer(sceneViewType,viewInfoIndex);
+                    iVar9 = R_Umbra_IsBoxVisible((Bounds *)bounds,occlusionBuffer);
                   }
                   else {
-                    uVar18 = 0xffffffff;
-                    if (param_3 - rg.firstCachedSunShadowPartition == 1) {
-                      uVar18 = 0xc;
+                    uVar16 = 0xffffffff;
+                    if (sceneViewType - rg.firstCachedSunShadowPartition == 1) {
+                      uVar16 = 0xc;
                     }
-                    if (param_3 - rg.firstCachedSunShadowPartition == 2) {
-                      uVar18 = 0x16;
+                    if (sceneViewType - rg.firstCachedSunShadowPartition == 2) {
+                      uVar16 = 0x16;
                     }
-                    if (uVar18 == 0xffffffff) {
+                    if (uVar16 == 0xffffffff) {
 LAB_1421e46b2:
                       iVar9 = 1;
                     }
                     else {
-                      uVar19 = uVar18;
-                      if ((param_3 < 2) ||
-                         (iVar9 = R_Umbra_CullProjectedBounds_SunShadows((Bounds *)pGVar12,param_3),
-                         iVar9 == 0)) {
+                      uVar17 = uVar16;
+                      if ((sceneViewType < 2) ||
+                         (iVar9 = R_Umbra_CullProjectedBounds_SunShadows
+                                            ((Bounds *)bounds,sceneViewType), iVar9 == 0)) {
                         do {
-                          pDVar13 = R_GetDpvsView(uVar19);
-                          uVar6 = pDVar13->frustumPlaneCount;
+                          pDVar12 = R_GetDpvsView(uVar17);
+                          uVar6 = pDVar12->frustumPlaneCount;
                           if (uVar6 == 0) goto LAB_1421e46cf;
                           iVar9 = 0;
                           if (0 < (int)uVar6) {
                             do {
-                              fVar1 = pDVar13->frustumPlanes[0].coeffs.v[0];
-                              fVar2 = pDVar13->frustumPlanes[0].coeffs.v[1];
-                              fVar3 = pDVar13->frustumPlanes[0].coeffs.v[2];
-                              if ((float)((uint)fVar1 & uVar23) *
-                                  (pGVar12->writable).bounds.halfSize.v[0] +
-                                  (pGVar12->writable).bounds.midPoint.v[0] * fVar1 +
-                                  pDVar13->frustumPlanes[0].coeffs.v[3] +
-                                  (pGVar12->writable).bounds.midPoint.v[1] * fVar2 +
-                                  (float)((uint)fVar2 & uVar23) *
-                                  (pGVar12->writable).bounds.halfSize.v[1] +
-                                  (pGVar12->writable).bounds.midPoint.v[2] * fVar3 +
-                                  (float)((uint)fVar3 & uVar23) *
-                                  (pGVar12->writable).bounds.halfSize.v[2] <= fVar24)
+                              fVar1 = pDVar12->frustumPlanes[0].coeffs.v[0];
+                              fVar2 = pDVar12->frustumPlanes[0].coeffs.v[1];
+                              fVar3 = pDVar12->frustumPlanes[0].coeffs.v[2];
+                              if ((float)((uint)fVar1 & uVar21) *
+                                  (bounds->writable).bounds.halfSize.v[0] +
+                                  (bounds->writable).bounds.midPoint.v[0] * fVar1 +
+                                  pDVar12->frustumPlanes[0].coeffs.v[3] +
+                                  (bounds->writable).bounds.midPoint.v[1] * fVar2 +
+                                  (float)((uint)fVar2 & uVar21) *
+                                  (bounds->writable).bounds.halfSize.v[1] +
+                                  (bounds->writable).bounds.midPoint.v[2] * fVar3 +
+                                  (float)((uint)fVar3 & uVar21) *
+                                  (bounds->writable).bounds.halfSize.v[2] <= fVar22)
                               goto LAB_1421e47a1;
                               iVar9 = iVar9 + 1;
-                              pDVar13 = (DpvsView *)pDVar13->frustumPlanes;
+                              pDVar12 = (DpvsView *)pDVar12->frustumPlanes;
                             } while (iVar9 < (int)uVar6);
                           }
-                          if ((0 < s_umbraQueryJobCount[uVar19]) ||
+                          if ((0 < s_umbraQueryJobCount[uVar17]) ||
                              (iVar9 = R_Umbra_IsBoxVisible
-                                                ((Bounds *)pGVar12,
+                                                ((Bounds *)bounds,
                                                  *(OcclusionBuffer **)
-                                                  (&s_umbraOcclusionBuffer + (ulonglong)uVar19 * 8))
+                                                  (&s_umbraOcclusionBuffer + (ulonglong)uVar17 * 8))
                              , iVar9 != 0)) goto LAB_1421e46b2;
 LAB_1421e47a1:
-                          uVar19 = uVar19 + 1;
-                        } while (uVar19 - uVar18 < 10);
+                          uVar17 = uVar17 + 1;
+                        } while (uVar17 - uVar16 < 10);
                         iVar9 = 0;
                       }
                       else {
@@ -3913,37 +3921,37 @@ LAB_1421e46cf:
                   if (iVar9 != 0) {
                     iVar9 = 0;
                     if (0 < (int)uVar5) {
-                      pfVar15 = pDVar10->frustumPlanes[0].coeffs.v + 3;
+                      pfVar13 = pDVar10->frustumPlanes[0].coeffs.v + 3;
                       do {
-                        if ((float)((uint)pfVar15[-3] & uVar23) *
-                            (pGVar12->writable).bounds.halfSize.v[0] +
-                            (pGVar12->writable).bounds.midPoint.v[0] * pfVar15[-3] + *pfVar15 +
-                            (pGVar12->writable).bounds.midPoint.v[1] * pfVar15[-2] +
-                            (float)((uint)pfVar15[-2] & uVar23) *
-                            (pGVar12->writable).bounds.halfSize.v[1] +
-                            (pGVar12->writable).bounds.midPoint.v[2] * pfVar15[-1] +
-                            (float)((uint)pfVar15[-1] & uVar23) *
-                            (pGVar12->writable).bounds.halfSize.v[2] <= fVar24) goto LAB_1421e486f;
+                        if ((float)((uint)pfVar13[-3] & uVar21) *
+                            (bounds->writable).bounds.halfSize.v[0] +
+                            (bounds->writable).bounds.midPoint.v[0] * pfVar13[-3] + *pfVar13 +
+                            (bounds->writable).bounds.midPoint.v[1] * pfVar13[-2] +
+                            (float)((uint)pfVar13[-2] & uVar21) *
+                            (bounds->writable).bounds.halfSize.v[1] +
+                            (bounds->writable).bounds.midPoint.v[2] * pfVar13[-1] +
+                            (float)((uint)pfVar13[-1] & uVar21) *
+                            (bounds->writable).bounds.halfSize.v[2] <= fVar22) goto LAB_1421e486f;
                         iVar9 = iVar9 + 1;
-                        pfVar15 = pfVar15 + 4;
+                        pfVar13 = pfVar13 + 4;
                       } while (iVar9 < (int)uVar5);
                     }
-                    puVar7[(ulonglong)uVar17 + (ulonglong)uVar20] = '\x01';
+                    puVar7[(ulonglong)uVar15 + (ulonglong)uVar18] = '\x01';
                     goto LAB_1421e4874;
                   }
                 }
               }
             }
 LAB_1421e486f:
-            puVar7[(ulonglong)uVar17 + (ulonglong)uVar20] = '\x02';
+            puVar7[(ulonglong)uVar15 + (ulonglong)uVar18] = '\x02';
           }
 LAB_1421e4874:
-          uVar18 = LZCOUNT(uVar21);
-        } while (uVar18 < 0x20);
+          uVar16 = LZCOUNT(uVar19);
+        } while (uVar16 < 0x20);
       }
       local_108 = local_108 + 1;
-      puVar16 = puVar16 + 1;
-    } while (local_108 < uVar22);
+      puVar14 = puVar14 + 1;
+    } while (local_108 < uVar20);
   }
   return;
 }
@@ -3970,28 +3978,30 @@ LAB_1421e4874:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullVolumetricEntities(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+R_Umbra_CullVolumetricEntities
+          (LocalClientNum_t localClientNum,uint viewInfoIndex,uint sceneViewType)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  uint uVar4;
-  VisibilityTestResult VVar5;
-  int iVar6;
+  uint planeCount;
+  VisibilityTestResult VVar4;
+  int iVar5;
   OcclusionBuffer *this;
-  DpvsView *pDVar7;
-  uchar *puVar8;
-  ulonglong uVar9;
-  float *pfVar10;
+  DpvsView *pDVar6;
+  uchar *puVar7;
+  ulonglong uVar8;
+  float *pfVar9;
+  uint uVar10;
   uint uVar11;
   uint uVar12;
   uint uVar13;
-  uint uVar14;
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
   undefined1 auStackY_f8 [32];
   Vector3 local_c8;
   Vector3 local_b8;
@@ -4005,83 +4015,83 @@ void __cdecl R_Umbra_CullVolumetricEntities(LocalClientNum_t param_1,uint param_
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_3 != 0) {
+  if (sceneViewType != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x689,
                        ASSERT_TYPE_ASSERT,"",
                        "R_Umbra_CullVolumetricEntites: unsupported umbra view type %d");
   }
-  this = R_Umbra_GetOcclusionBuffer(0,param_2);
-  pDVar7 = R_GetDpvsView(param_2,0);
-  uVar4 = pDVar7->frustumPlaneCount;
+  this = R_Umbra_GetOcclusionBuffer(0,viewInfoIndex);
+  pDVar6 = R_GetDpvsView(viewInfoIndex,0);
+  planeCount = pDVar6->frustumPlaneCount;
   if (scene.sceneVolumetricCount != 0) {
-    puVar8 = scene.sceneVolumetricVisData;
-    uVar9 = (ulonglong)scene.sceneVolumetricCount;
-    pfVar10 = scene.sceneVolumetrics[0].volumetric.obb.xAxis.v + 2;
+    puVar7 = scene.sceneVolumetricVisData;
+    uVar8 = (ulonglong)scene.sceneVolumetricCount;
+    pfVar9 = scene.sceneVolumetrics[0].volumetric.obb.xAxis.v + 2;
     do {
-      if (*puVar8 == '\0') {
-        local_78.v[1] = pfVar10[-4];
-        local_78.v[2] = pfVar10[-3];
-        auVar18._4_8_ = local_a8._4_8_;
-        auVar18._0_4_ = pfVar10[-2];
-        auVar18._12_4_ = 0;
-        auVar16 = vinsertps_avx(auVar18,ZEXT416((uint)pfVar10[-1]),0x10);
-        local_a8 = vinsertps_avx(auVar16,ZEXT416((uint)*pfVar10),0x20);
-        auVar16._4_8_ = local_98._4_8_;
-        auVar16._0_4_ = pfVar10[1];
-        auVar16._12_4_ = 0;
-        auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)pfVar10[2]),0x10);
-        local_98 = vinsertps_avx(auVar16,ZEXT416((uint)pfVar10[3]),0x20);
-        auVar17._4_8_ = local_88._4_8_;
-        auVar17._0_4_ = pfVar10[4];
+      if (*puVar7 == '\0') {
+        local_78.v[1] = pfVar9[-4];
+        local_78.v[2] = pfVar9[-3];
+        auVar17._4_8_ = local_a8._4_8_;
+        auVar17._0_4_ = pfVar9[-2];
         auVar17._12_4_ = 0;
-        auVar16 = vinsertps_avx(auVar17,ZEXT416((uint)pfVar10[5]),0x10);
-        local_88 = vinsertps_avx(auVar16,ZEXT416((uint)pfVar10[6]),0x20);
-        uVar11 = g_negativeZero.v._0_4_;
-        uVar12 = g_negativeZero.v._4_4_;
-        uVar13 = g_negativeZero.v._8_4_;
-        uVar14 = g_negativeZero.v._12_4_;
-        fVar1 = pfVar10[7];
-        fVar2 = pfVar10[8];
-        fVar3 = pfVar10[9];
-        auVar15._0_4_ =
-             fVar3 * (float)(~uVar11 & local_88._0_4_) +
-             fVar2 * (float)(~uVar11 & local_98._0_4_) + fVar1 * (float)(~uVar11 & local_a8._0_4_);
-        auVar15._4_4_ =
-             fVar3 * (float)(~uVar12 & local_88._4_4_) +
-             fVar2 * (float)(~uVar12 & local_98._4_4_) + fVar1 * (float)(~uVar12 & local_a8._4_4_);
-        auVar15._8_4_ =
-             fVar3 * (float)(~uVar13 & local_88._8_4_) +
-             fVar2 * (float)(~uVar13 & local_98._8_4_) + fVar1 * (float)(~uVar13 & local_a8._8_4_);
-        auVar15._12_4_ =
-             fVar3 * (float)(~uVar14 & local_88._12_4_) +
-             fVar2 * (float)(~uVar14 & local_98._12_4_) + fVar1 * (float)(~uVar14 & local_a8._12_4_)
+        auVar15 = vinsertps_avx(auVar17,ZEXT416((uint)pfVar9[-1]),0x10);
+        local_a8 = vinsertps_avx(auVar15,ZEXT416((uint)*pfVar9),0x20);
+        auVar15._4_8_ = local_98._4_8_;
+        auVar15._0_4_ = pfVar9[1];
+        auVar15._12_4_ = 0;
+        auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)pfVar9[2]),0x10);
+        local_98 = vinsertps_avx(auVar15,ZEXT416((uint)pfVar9[3]),0x20);
+        auVar16._4_8_ = local_88._4_8_;
+        auVar16._0_4_ = pfVar9[4];
+        auVar16._12_4_ = 0;
+        auVar15 = vinsertps_avx(auVar16,ZEXT416((uint)pfVar9[5]),0x10);
+        local_88 = vinsertps_avx(auVar15,ZEXT416((uint)pfVar9[6]),0x20);
+        uVar10 = g_negativeZero.v._0_4_;
+        uVar11 = g_negativeZero.v._4_4_;
+        uVar12 = g_negativeZero.v._8_4_;
+        uVar13 = g_negativeZero.v._12_4_;
+        fVar1 = pfVar9[7];
+        fVar2 = pfVar9[8];
+        fVar3 = pfVar9[9];
+        auVar14._0_4_ =
+             fVar3 * (float)(~uVar10 & local_88._0_4_) +
+             fVar2 * (float)(~uVar10 & local_98._0_4_) + fVar1 * (float)(~uVar10 & local_a8._0_4_);
+        auVar14._4_4_ =
+             fVar3 * (float)(~uVar11 & local_88._4_4_) +
+             fVar2 * (float)(~uVar11 & local_98._4_4_) + fVar1 * (float)(~uVar11 & local_a8._4_4_);
+        auVar14._8_4_ =
+             fVar3 * (float)(~uVar12 & local_88._8_4_) +
+             fVar2 * (float)(~uVar12 & local_98._8_4_) + fVar1 * (float)(~uVar12 & local_a8._8_4_);
+        auVar14._12_4_ =
+             fVar3 * (float)(~uVar13 & local_88._12_4_) +
+             fVar2 * (float)(~uVar13 & local_98._12_4_) + fVar1 * (float)(~uVar13 & local_a8._12_4_)
         ;
-        local_78.v[0] = pfVar10[-5];
-        auVar16 = vshufps_avx(auVar15,auVar15,0x55);
-        auVar17 = vshufps_avx(auVar15,auVar15,0xaa);
-        local_68 = auVar16._0_4_;
-        local_64 = auVar17._0_4_;
-        local_6c = auVar15._0_4_;
+        local_78.v[0] = pfVar9[-5];
+        auVar15 = vshufps_avx(auVar14,auVar14,0x55);
+        auVar16 = vshufps_avx(auVar14,auVar14,0xaa);
+        local_68 = auVar15._0_4_;
+        local_64 = auVar16._0_4_;
+        local_6c = auVar14._0_4_;
         if (this == (OcclusionBuffer *)0x0) {
 LAB_1421e62b9:
-          iVar6 = R_CullBoxDpvs((Bounds *)&local_78._s_1,pDVar7->frustumPlanes,uVar4);
-          if (iVar6 == 0) {
-            *puVar8 = '\x01';
+          iVar5 = R_CullBoxDpvs((Bounds *)&local_78._s_1,pDVar6->frustumPlanes,planeCount);
+          if (iVar5 == 0) {
+            *puVar7 = '\x01';
             goto LAB_1421e62d4;
           }
         }
         else {
-          local_c8.v[0] = local_78.v[0] + auVar15._0_4_;
+          local_c8.v[0] = local_78.v[0] + auVar14._0_4_;
           local_c8.v[1] = local_78.v[1] + local_68;
           local_c8.v[2] = local_78.v[2] + local_64;
-          local_b8.v[0] = local_78.v[0] - auVar15._0_4_;
+          local_b8.v[0] = local_78.v[0] - auVar14._0_4_;
           local_b8.v[1] = local_78.v[1] - local_68;
           local_b8.v[2] = local_78.v[2] - local_64;
-          VVar5 = Umbra::OcclusionBuffer::testAABBVisibility
+          VVar4 = Umbra::OcclusionBuffer::testAABBVisibility
                             (this,&local_b8,&local_c8,0,(float *)0x0);
-          if (VVar5 != OCCLUDED) {
-            if ((VVar5 != VISIBLE) && (VVar5 != FULLY_VISIBLE)) {
+          if (VVar4 != OCCLUDED) {
+            if ((VVar4 != VISIBLE) && (VVar4 != FULLY_VISIBLE)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h",
                                  0x119,ASSERT_TYPE_ASSERT,"",
@@ -4091,13 +4101,13 @@ LAB_1421e62b9:
             goto LAB_1421e62b9;
           }
         }
-        *puVar8 = '\x02';
+        *puVar7 = '\x02';
       }
 LAB_1421e62d4:
-      pfVar10 = pfVar10 + 0x42;
-      puVar8 = puVar8 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      pfVar9 = pfVar9 + 0x42;
+      puVar7 = puVar7 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   return;
 }
@@ -4128,28 +4138,28 @@ LAB_1421e62d4:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullSceneEnts(void *param_1)
+void __cdecl R_Umbra_CullSceneEnts(void *cmdInfo)
 
 {
   uchar **ppuVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  uint viewInfoIndex;
+  uint uVar2;
+  uint sceneViewType;
   uint uVar3;
   uint uVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  GfxBrushModel *pGVar10;
-  int iVar11;
-  int iVar12;
-  DpvsView *pDVar13;
-  longlong lVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  vec3_t *pvVar17;
-  Bounds *pBVar18;
-  uint *puVar19;
+  GfxBrushModel *bounds;
+  int iVar7;
+  int iVar8;
+  DpvsView *pDVar9;
+  longlong lVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  vec3_t *pvVar13;
+  Bounds *pBVar14;
+  uint *puVar15;
   undefined1 auStackY_d8 [32];
   uchar *local_80;
   longlong local_78;
@@ -4166,140 +4176,143 @@ void __cdecl R_Umbra_CullSceneEnts(void *param_1)
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
   Profile_Begin(0xca);
   Sys_ProfBeginNamedEvent(0xffffc0cb,"Umbra Cull Scene Ents");
-  LVar2 = *(LocalClientNum_t *)param_1;
-  uVar3 = *(uint *)((longlong)param_1 + 4);
-  uVar4 = *(uint *)((longlong)param_1 + 0xc);
-  uVar5 = *(uint *)((longlong)param_1 + 8);
-  if (5 < uVar3) {
+  localClientNum = *(LocalClientNum_t *)cmdInfo;
+  viewInfoIndex = *(uint *)((longlong)cmdInfo + 4);
+  uVar2 = *(uint *)((longlong)cmdInfo + 0xc);
+  sceneViewType = *(uint *)((longlong)cmdInfo + 8);
+  if (5 < viewInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x69c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( viewInfoIndex ) < (unsigned)( 6 )",
                        "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)")
     ;
   }
-  if (uVar5 < 0x21) {
+  if (sceneViewType < 0x21) {
     if (rg.drawXModels != false) {
-      if ((uVar4 & 1) != 0) {
-        pDVar13 = R_GetDpvsView(uVar3,uVar5);
-        iVar12 = scene.sceneDObjCount;
-        uVar6 = pDVar13->frustumPlaneCount;
-        uVar7 = pDVar13->sceneEntRenderFlags;
-        uVar8 = pDVar13->sceneEntRenderFlagsMask;
-        uVar16 = 0;
+      if ((uVar2 & 1) != 0) {
+        pDVar9 = R_GetDpvsView(viewInfoIndex,sceneViewType);
+        iVar8 = scene.sceneDObjCount;
+        uVar3 = pDVar9->frustumPlaneCount;
+        uVar4 = pDVar9->sceneEntRenderFlags;
+        uVar5 = pDVar9->sceneEntRenderFlagsMask;
+        uVar12 = 0;
         if (scene.sceneDObjCount != 0) {
-          puVar19 = (uint *)&scene.sceneDObj[0].field_0x56c;
+          puVar15 = (uint *)&scene.sceneDObj[0].field_0x56c;
           do {
-            uVar15 = puVar19[-1] >> 10 & 0xfff;
-            if ((uVar15 != gfxCfg.entnumNone) && (((*puVar19 & 0xfffff ^ uVar8) & uVar7) == uVar7))
+            uVar11 = puVar15[-1] >> 10 & 0xfff;
+            if ((uVar11 != gfxCfg.entnumNone) && (((*puVar15 & 0xfffff ^ uVar5) & uVar4) == uVar4))
             {
-              ppuVar1 = scene.dpvs.entVisData + uVar5;
-              if ((*ppuVar1)[uVar15] == '\0') {
-                GfxSceneEntity_GetBounds((GfxSceneEntityCull *)(puVar19 + -0x149),&local_50);
-                if ((((uVar5 == 0) && ((*puVar19 & 0x40000) != 0)) ||
-                    (iVar11 = R_Umbra_IsBoxVisible(&local_50,uVar5,uVar3,true), iVar11 != 0)) &&
-                   (iVar11 = R_CullBoxDpvs(&local_50,pDVar13->frustumPlanes,uVar6), iVar11 == 0)) {
+              ppuVar1 = scene.dpvs.entVisData + sceneViewType;
+              if ((*ppuVar1)[uVar11] == '\0') {
+                GfxSceneEntity_GetBounds((GfxSceneEntityCull *)(puVar15 + -0x149),&local_50);
+                if ((((sceneViewType == 0) && ((*puVar15 & 0x40000) != 0)) ||
+                    (iVar7 = R_Umbra_IsBoxVisible(&local_50,sceneViewType,viewInfoIndex,true),
+                    iVar7 != 0)) &&
+                   (iVar7 = R_CullBoxDpvs(&local_50,pDVar9->frustumPlanes,uVar3), iVar7 == 0)) {
                   local_80 = *ppuVar1;
-                  local_78 = uVar16 * 0x590 + 0x153f0d480;
+                  local_78 = uVar12 * 0x590 + 0x153f0d480;
                   local_64 = 0xffffffff;
-                  local_70 = pDVar13->frustumPlanes;
-                  local_68 = uVar6;
-                  local_60 = uVar5;
-                  local_5c = uVar3;
+                  local_70 = pDVar9->frustumPlanes;
+                  local_68 = uVar3;
+                  local_60 = sceneViewType;
+                  local_5c = viewInfoIndex;
                   Sys_AddWorkerCmd(WRKCMD_DPVS_ENTITY,&local_80);
                 }
                 else {
-                  (*ppuVar1)[uVar15] = '\x02';
+                  (*ppuVar1)[uVar11] = '\x02';
                 }
               }
             }
-            uVar15 = (int)uVar16 + 1;
-            uVar16 = (ulonglong)uVar15;
-            puVar19 = puVar19 + 0x164;
-          } while (uVar15 < (uint)iVar12);
+            uVar11 = (int)uVar12 + 1;
+            uVar12 = (ulonglong)uVar11;
+            puVar15 = puVar15 + 0x164;
+          } while (uVar11 < (uint)iVar8);
         }
-        pBVar18 = &local_50;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)&pBVar18->midPoint = 0;
-          pBVar18 = (Bounds *)((longlong)&pBVar18->midPoint + 1);
+        pBVar14 = &local_50;
+        for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+          *(undefined1 *)&pBVar14->midPoint = 0;
+          pBVar14 = (Bounds *)((longlong)&pBVar14->midPoint + 1);
         }
-        pvVar17 = &local_50.halfSize;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)pvVar17 = 0;
-          pvVar17 = (vec3_t *)((longlong)pvVar17 + 1);
+        pvVar13 = &local_50.halfSize;
+        for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+          *(undefined1 *)pvVar13 = 0;
+          pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
         }
       }
-      if ((uVar4 & 2) != 0) {
-        pDVar13 = R_GetDpvsView(uVar3,uVar5);
-        uVar6 = pDVar13->frustumPlaneCount;
-        uVar7 = pDVar13->sceneEntRenderFlags;
-        uVar8 = pDVar13->sceneEntRenderFlagsMask;
+      if ((uVar2 & 2) != 0) {
+        pDVar9 = R_GetDpvsView(viewInfoIndex,sceneViewType);
+        uVar3 = pDVar9->frustumPlaneCount;
+        uVar4 = pDVar9->sceneEntRenderFlags;
+        uVar5 = pDVar9->sceneEntRenderFlagsMask;
         if (scene.sceneDObjModelCountValidRead == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x5b0
                              ,ASSERT_TYPE_ASSERT,"(scene.sceneDObjModelCountValidRead)","%s");
         }
         if (scene.sceneDObjModelCount != 0) {
-          pBVar18 = &scene.sceneModel[0].bounds;
-          uVar16 = (ulonglong)(uint)scene.sceneDObjModelCount;
+          pBVar14 = &scene.sceneModel[0].bounds;
+          uVar12 = (ulonglong)(uint)scene.sceneDObjModelCount;
           do {
-            uVar15 = (uint)pBVar18[3].halfSize.v[1] >> 10 & 0xfff;
-            if (((uVar15 != gfxCfg.entnumNone) &&
-                (uVar9 = *(uint *)((longlong)&pBVar18[3].halfSize + 8),
-                ((uVar9 & 0xfffff ^ uVar8) & uVar7) == uVar7)) &&
-               (scene.dpvs.entVisData[uVar5][uVar15] == '\0')) {
-              if ((((uVar5 == 0) && ((uVar9 >> 0x12 & 1) != 0)) ||
-                  (iVar12 = R_Umbra_IsBoxVisible(pBVar18,uVar5,uVar3,true), iVar12 != 0)) &&
-                 (iVar12 = R_CullBoxDpvs(pBVar18,pDVar13->frustumPlanes,uVar6), iVar12 == 0)) {
-                scene.dpvs.entVisData[uVar5][uVar15] = '\x01';
+            uVar11 = (uint)pBVar14[3].halfSize.v[1] >> 10 & 0xfff;
+            if (((uVar11 != gfxCfg.entnumNone) &&
+                (uVar6 = *(uint *)((longlong)&pBVar14[3].halfSize + 8),
+                ((uVar6 & 0xfffff ^ uVar5) & uVar4) == uVar4)) &&
+               (scene.dpvs.entVisData[sceneViewType][uVar11] == '\0')) {
+              if ((((sceneViewType == 0) && ((uVar6 >> 0x12 & 1) != 0)) ||
+                  (iVar8 = R_Umbra_IsBoxVisible(pBVar14,sceneViewType,viewInfoIndex,true),
+                  iVar8 != 0)) &&
+                 (iVar8 = R_CullBoxDpvs(pBVar14,pDVar9->frustumPlanes,uVar3), iVar8 == 0)) {
+                scene.dpvs.entVisData[sceneViewType][uVar11] = '\x01';
               }
               else {
-                scene.dpvs.entVisData[uVar5][uVar15] = '\x02';
+                scene.dpvs.entVisData[sceneViewType][uVar11] = '\x02';
               }
             }
-            pBVar18 = (Bounds *)((longlong)&pBVar18[6].midPoint + 8);
-            uVar16 = uVar16 - 1;
-          } while (uVar16 != 0);
+            pBVar14 = (Bounds *)((longlong)&pBVar14[6].midPoint + 8);
+            uVar12 = uVar12 - 1;
+          } while (uVar12 != 0);
         }
       }
-      if ((uVar4 & 0x10) != 0) {
-        R_Umbra_CullDynModelEntities(LVar2,uVar3,uVar5);
+      if ((uVar2 & 0x10) != 0) {
+        R_Umbra_CullDynModelEntities(localClientNum,viewInfoIndex,sceneViewType);
       }
     }
     if (rg.drawBModels != false) {
-      if ((uVar4 & 4) != 0) {
-        pDVar13 = R_GetDpvsView(uVar3,uVar5);
-        uVar6 = pDVar13->frustumPlaneCount;
-        uVar7 = pDVar13->sceneEntRenderFlags;
-        uVar8 = pDVar13->sceneEntRenderFlagsMask;
+      if ((uVar2 & 4) != 0) {
+        pDVar9 = R_GetDpvsView(viewInfoIndex,sceneViewType);
+        uVar3 = pDVar9->frustumPlaneCount;
+        uVar4 = pDVar9->sceneEntRenderFlags;
+        uVar5 = pDVar9->sceneEntRenderFlagsMask;
         if (scene.sceneBrushCount != 0) {
-          puVar19 = &scene.sceneBrush[0].renderFlags;
-          uVar16 = (ulonglong)(uint)scene.sceneBrushCount;
+          puVar15 = &scene.sceneBrush[0].renderFlags;
+          uVar12 = (ulonglong)(uint)scene.sceneBrushCount;
           do {
-            uVar15 = (uint)*(ushort *)(puVar19 + -0x12);
-            if (((uVar15 != gfxCfg.entnumNone) && (((*puVar19 ^ uVar8) & uVar7) == uVar7)) &&
-               (scene.dpvs.entVisData[uVar5][*(ushort *)(puVar19 + -0x12)] == '\0')) {
-              pGVar10 = *(GfxBrushModel **)(puVar19 + -0x10);
-              if ((((uVar5 == 0) && ((*puVar19 >> 0x12 & 1) != 0)) ||
-                  (iVar12 = R_Umbra_IsBoxVisible((Bounds *)pGVar10,uVar5,uVar3,false), iVar12 != 0))
-                 && (iVar12 = R_CullBoxDpvs((Bounds *)pGVar10,pDVar13->frustumPlanes,uVar6),
-                    iVar12 == 0)) {
-                scene.dpvs.entVisData[uVar5][uVar15] = '\x01';
+            uVar11 = (uint)*(ushort *)(puVar15 + -0x12);
+            if (((uVar11 != gfxCfg.entnumNone) && (((*puVar15 ^ uVar5) & uVar4) == uVar4)) &&
+               (scene.dpvs.entVisData[sceneViewType][*(ushort *)(puVar15 + -0x12)] == '\0')) {
+              bounds = *(GfxBrushModel **)(puVar15 + -0x10);
+              if ((((sceneViewType == 0) && ((*puVar15 >> 0x12 & 1) != 0)) ||
+                  (iVar8 = R_Umbra_IsBoxVisible((Bounds *)bounds,sceneViewType,viewInfoIndex,false),
+                  iVar8 != 0)) &&
+                 (iVar8 = R_CullBoxDpvs((Bounds *)bounds,pDVar9->frustumPlanes,uVar3), iVar8 == 0))
+              {
+                scene.dpvs.entVisData[sceneViewType][uVar11] = '\x01';
               }
               else {
-                scene.dpvs.entVisData[uVar5][uVar15] = '\x02';
+                scene.dpvs.entVisData[sceneViewType][uVar11] = '\x02';
               }
             }
-            puVar19 = puVar19 + 0x16;
-            uVar16 = uVar16 - 1;
-          } while (uVar16 != 0);
+            puVar15 = puVar15 + 0x16;
+            uVar12 = uVar12 - 1;
+          } while (uVar12 != 0);
         }
       }
-      if ((uVar4 & 0x20) != 0) {
-        R_Umbra_CullDynBrushEntities(LVar2,uVar3,uVar5);
+      if ((uVar2 & 0x20) != 0) {
+        R_Umbra_CullDynBrushEntities(localClientNum,viewInfoIndex,sceneViewType);
       }
     }
-    if ((uVar4 & 8) != 0) {
-      R_Umbra_CullVolumetricEntities(LVar2,uVar3,uVar5);
+    if ((uVar2 & 8) != 0) {
+      R_Umbra_CullVolumetricEntities(localClientNum,viewInfoIndex,sceneViewType);
     }
     Sys_ProfEndNamedEvent();
     Profile_EndInternal((double *)0x0);
@@ -4334,12 +4347,12 @@ void __cdecl R_Umbra_CullSceneEnts(void *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl R_Umbra_CullParticleSprites(void *param_1)
+void __cdecl R_Umbra_CullParticleSprites(void *cmdInfo)
 
 {
   Profile_Begin(0xcb);
   Sys_ProfBeginNamedEvent(0xffffc0cb,"Umbra Cull Particle Sprites");
-  if (1 < *(uint *)((longlong)param_1 + 8)) {
+  if (1 < *(uint *)((longlong)cmdInfo + 8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -4347,7 +4360,7 @@ void __cdecl R_Umbra_CullParticleSprites(void *param_1)
                       );
   }
   ParticleManager::UpdateCulling
-            (g_particleManager + (int)*(uint *)((longlong)param_1 + 8),*(FxSystem **)param_1);
+            (g_particleManager + (int)*(uint *)((longlong)cmdInfo + 8),*(FxSystem **)cmdInfo);
   Sys_ProfEndNamedEvent();
   Profile_EndInternal((double *)0x0);
   return;
@@ -4380,20 +4393,20 @@ void __cdecl R_Umbra_CullParticleSprites(void *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_Umbra_UpdateGatesForView(uint param_1)
+void __cdecl R_Umbra_UpdateGatesForView(uint sceneViewType)
 
 {
   UmbraGate *pUVar1;
   GateStateVector *pGVar2;
-  uint uVar3;
+  uint idx;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  float fVar10;
-  undefined1 auVar11 [64];
+  float fVar9;
+  undefined1 auVar10 [64];
   undefined1 auStackY_b8 [32];
   undefined1 local_78 [16];
   undefined1 local_68 [16];
@@ -4401,7 +4414,7 @@ void __cdecl R_Umbra_UpdateGatesForView(uint param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (0x20 < param_1) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x6e6,
                        ASSERT_TYPE_ASSERT,
@@ -4409,70 +4422,69 @@ void __cdecl R_Umbra_UpdateGatesForView(uint param_1)
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
   pGVar2 = Umbra::GateStateVector::GateStateVector
-                     ((GateStateVector *)local_78,s_umbraGateStates + param_1,0x30,true);
-  s_umbraGateStateVectors[param_1].m_data = pGVar2->m_data;
-  if (param_1 == 0) {
+                     ((GateStateVector *)local_78,s_umbraGateStates + sceneViewType,0x30,true);
+  s_umbraGateStateVectors[sceneViewType].m_data = pGVar2->m_data;
+  if (sceneViewType == 0) {
     if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x6ee,
                          ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
     }
-    uVar3 = 0;
+    idx = 0;
     if ((rgp.world)->numUmbraGates != 0) {
-      auVar11 = ZEXT464(0x3f800000);
-      fVar10 = 0.0;
+      auVar10 = ZEXT464(0x3f800000);
+      fVar9 = 0.0;
       do {
-        if (0x17f < uVar3) {
+        if (0x17f < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((s_umbraScriptedGateStates.array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) == 0
-           ) {
+        if ((s_umbraScriptedGateStates.array[idx >> 5] & 0x80000000U >> ((byte)idx & 0x1f)) == 0) {
 LAB_1421ebdc4:
-          Umbra::GateStateVector::setState(s_umbraGateStateVectors,uVar3,false);
+          Umbra::GateStateVector::setState(s_umbraGateStateVectors,idx,false);
         }
         else {
           pUVar1 = (rgp.world)->umbraGates;
-          if (fVar10 < pUVar1[uVar3].closeDistance) {
-            auVar9._4_8_ = local_78._4_8_;
-            auVar9._0_4_ = rg.correctedLodParms.origin.v[0];
-            auVar9._12_4_ = 0;
-            auVar7 = vinsertps_avx(auVar9,ZEXT416((uint)rg.correctedLodParms.origin.v[1]),0x10);
-            local_78 = vinsertps_avx(auVar7,ZEXT416((uint)rg.correctedLodParms.origin.v[2]),0x20);
-            auVar8._4_8_ = local_68._4_8_;
-            auVar8._0_4_ = pUVar1[uVar3].bounds.midPoint.v[0];
+          if (fVar9 < pUVar1[idx].closeDistance) {
+            auVar8._4_8_ = local_78._4_8_;
+            auVar8._0_4_ = rg.correctedLodParms.origin.v[0];
             auVar8._12_4_ = 0;
-            auVar7 = vinsertps_avx(auVar8,ZEXT416((uint)pUVar1[uVar3].bounds.midPoint.v[1]),0x10);
-            local_68 = vinsertps_avx(auVar7,ZEXT416((uint)pUVar1[uVar3].bounds.midPoint.v[2]),0x20);
-            auVar7._4_8_ = local_58._4_8_;
-            auVar7._0_4_ = pUVar1[uVar3].bounds.halfSize.v[0];
+            auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)rg.correctedLodParms.origin.v[1]),0x10);
+            local_78 = vinsertps_avx(auVar6,ZEXT416((uint)rg.correctedLodParms.origin.v[2]),0x20);
+            auVar7._4_8_ = local_68._4_8_;
+            auVar7._0_4_ = pUVar1[idx].bounds.midPoint.v[0];
             auVar7._12_4_ = 0;
-            auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)pUVar1[uVar3].bounds.halfSize.v[1]),0x10);
-            local_58 = vinsertps_avx(auVar7,ZEXT416((uint)pUVar1[uVar3].bounds.halfSize.v[2]),0x20);
-            auVar7 = vsubps_avx(local_78,local_68);
-            auVar5._0_4_ = ~g_negativeZero.v._0_4_ & auVar7._0_4_;
-            auVar5._4_4_ = ~g_negativeZero.v._4_4_ & auVar7._4_4_;
-            auVar5._8_4_ = ~g_negativeZero.v._8_4_ & auVar7._8_4_;
-            auVar5._12_4_ = ~g_negativeZero.v._12_4_ & auVar7._12_4_;
-            auVar7 = vsubps_avx(auVar5,local_58);
-            auVar7 = vmaxps_avx(auVar7,ZEXT816(0) << 0x20);
-            auVar6._0_4_ = auVar7._0_4_ * auVar7._0_4_;
-            auVar6._4_4_ = auVar7._4_4_ * auVar7._4_4_;
-            auVar6._8_4_ = auVar7._8_4_ * auVar7._8_4_;
-            auVar6._12_4_ = auVar7._12_4_ * auVar7._12_4_;
-            auVar7 = vhaddps_avx(auVar6,auVar6);
-            auVar7 = vhaddps_avx(auVar7,auVar7);
-            auVar4._0_4_ = SQRT(auVar7._0_4_);
-            auVar4._4_12_ = auVar7._4_12_;
-            auVar7 = vmaxss_avx(auVar4,auVar11._0_16_);
-            if (pUVar1[uVar3].closeDistance <= auVar7._0_4_ * rg.correctedLodParms.cappedLodScale)
+            auVar6 = vinsertps_avx(auVar7,ZEXT416((uint)pUVar1[idx].bounds.midPoint.v[1]),0x10);
+            local_68 = vinsertps_avx(auVar6,ZEXT416((uint)pUVar1[idx].bounds.midPoint.v[2]),0x20);
+            auVar6._4_8_ = local_58._4_8_;
+            auVar6._0_4_ = pUVar1[idx].bounds.halfSize.v[0];
+            auVar6._12_4_ = 0;
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)pUVar1[idx].bounds.halfSize.v[1]),0x10);
+            local_58 = vinsertps_avx(auVar6,ZEXT416((uint)pUVar1[idx].bounds.halfSize.v[2]),0x20);
+            auVar6 = vsubps_avx(local_78,local_68);
+            auVar4._0_4_ = ~g_negativeZero.v._0_4_ & auVar6._0_4_;
+            auVar4._4_4_ = ~g_negativeZero.v._4_4_ & auVar6._4_4_;
+            auVar4._8_4_ = ~g_negativeZero.v._8_4_ & auVar6._8_4_;
+            auVar4._12_4_ = ~g_negativeZero.v._12_4_ & auVar6._12_4_;
+            auVar6 = vsubps_avx(auVar4,local_58);
+            auVar6 = vmaxps_avx(auVar6,ZEXT816(0) << 0x20);
+            auVar5._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+            auVar5._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+            auVar5._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+            auVar5._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+            auVar6 = vhaddps_avx(auVar5,auVar5);
+            auVar6 = vhaddps_avx(auVar6,auVar6);
+            auVar3._0_4_ = SQRT(auVar6._0_4_);
+            auVar3._4_12_ = auVar6._4_12_;
+            auVar6 = vmaxss_avx(auVar3,auVar10._0_16_);
+            if (pUVar1[idx].closeDistance <= auVar6._0_4_ * rg.correctedLodParms.cappedLodScale)
             goto LAB_1421ebdc4;
           }
         }
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < (rgp.world)->numUmbraGates);
+        idx = idx + 1;
+      } while (idx < (rgp.world)->numUmbraGates);
     }
   }
   return;
@@ -4508,19 +4520,21 @@ LAB_1421ebdc4:
 
 void __cdecl
 R_Umbra_QueryStaticVisibility
-          (GfxMatrix *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6,int param_7,float param_8,float param_9,float param_10,DpvsPlane *param_11,
-          uint param_12,UmbraQueryMode param_13,uint param_14,uint param_15,uint param_16,
-          bool param_17)
+          (GfxMatrix *viewProjMatrix,vec3_t *viewOrigin,vec3_t *visibilityOrigin,
+          vec3_t *distanceReferencePoint,vec3_t *lightDir,float queryDistance,
+          int ignoreCameraPosition,float lodDistanceScale,float accurateOcclusionThreshold,
+          float minRelativeContribution,DpvsPlane *userClipPlanes,uint userClipPlaneCount,
+          UmbraQueryMode queryMode,uint sceneViewType,uint smpFrame,uint viewInfoIndex,
+          bool reuseOcclusion)
 
 {
-  Tome *pTVar1;
+  Tome *tome;
   OcclusionBuffer *this;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  WorkerCmdType WVar6;
+  ulonglong uVar3;
+  uint uVar4;
+  WorkerCmdType type;
   tmat44_t<vec4_t> tStack_19338;
   Vector3 VStack_192f8;
   float fStack_192ec;
@@ -4547,44 +4561,44 @@ R_Umbra_QueryStaticVisibility
   CameraTransform CStack_19248;
   Query QStack_19048;
   
-  uStack_19298 = param_11;
-  uVar4 = (ulonglong)param_14;
-  if (0x20 < param_14) {
+  uStack_19298 = userClipPlanes;
+  uVar3 = (ulonglong)sceneViewType;
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x70b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_umbraQueryJobLimit[uVar4][0] == 0) {
+  if (s_umbraQueryJobLimit[uVar3][0] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x70c,
                        ASSERT_TYPE_ASSERT,"(s_umbraQueryJobLimit[sceneViewType][0] != 0)","%s");
   }
-  if (s_umbraQueryJobLimit[uVar4][1] == 0) {
+  if (s_umbraQueryJobLimit[uVar3][1] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x70d,
                        ASSERT_TYPE_ASSERT,"(s_umbraQueryJobLimit[sceneViewType][1] != 0)","%s");
   }
-  pTVar1 = (rgp.world)->umbraTome;
+  tome = (rgp.world)->umbraTome;
   uStack_192b8 = (uint)(longlong)(r_umbraQueryParts->current).value;
-  if (s_umbraQueryJobLimit[uVar4][0] < uStack_192b8) {
-    uStack_192b8 = s_umbraQueryJobLimit[uVar4][0];
+  if (s_umbraQueryJobLimit[uVar3][0] < uStack_192b8) {
+    uStack_192b8 = s_umbraQueryJobLimit[uVar3][0];
   }
-  uVar5 = (uint)(longlong)*(float *)((longlong)&r_umbraQueryParts->current + 4);
-  if ((int)s_umbraQueryJobLimit[uVar4][1] < (int)uVar5) {
-    uVar5 = s_umbraQueryJobLimit[uVar4][1];
+  uVar4 = (uint)(longlong)*(float *)((longlong)&r_umbraQueryParts->current + 4);
+  if ((int)s_umbraQueryJobLimit[uVar3][1] < (int)uVar4) {
+    uVar4 = s_umbraQueryJobLimit[uVar3][1];
   }
   uStack_192b4 = (uint)(0x10 / (ulonglong)uStack_192b8);
-  if ((int)uVar5 < (int)uStack_192b4) {
-    uStack_192b4 = uVar5;
+  if ((int)uVar4 < (int)uStack_192b4) {
+    uStack_192b4 = uVar4;
   }
-  UStack_192b0 = param_13;
-  uStack_192ac = param_14;
-  uStack_192a8 = param_15;
-  bStack_192a0 = param_17;
-  uStack_192a4 = param_16;
-  if (param_17) {
+  UStack_192b0 = queryMode;
+  uStack_192ac = sceneViewType;
+  uStack_192a8 = smpFrame;
+  bStack_192a0 = reuseOcclusion;
+  uStack_192a4 = viewInfoIndex;
+  if (reuseOcclusion) {
     uStack_192b4 = 1;
     uStack_192b8 = 1;
   }
@@ -4594,100 +4608,100 @@ R_Umbra_QueryStaticVisibility
   tStack_19288._24_8_ = 0;
   tStack_19288._32_8_ = 0;
   tStack_19288._40_8_ = 0x3f800000;
-  uVar5 = 0x80000000;
-  tStack_19288._48_4_ = -param_2->v[0];
-  tStack_19288._52_4_ = -param_2->v[1];
-  tStack_19288._56_4_ = -param_2->v[2];
+  uVar4 = 0x80000000;
+  tStack_19288._48_4_ = -viewOrigin->v[0];
+  tStack_19288._52_4_ = -viewOrigin->v[1];
+  tStack_19288._56_4_ = -viewOrigin->v[2];
   tStack_19288._60_4_ = 0x3f800000;
-  MatrixMultiply44Aligned(&tStack_19288,&param_1->m,&tStack_19338);
+  MatrixMultiply44Aligned(&tStack_19288,&viewProjMatrix->m,&tStack_19338);
   tStack_19338._8_4_ = (float)tStack_19338._12_4_ - (float)tStack_19338._8_4_;
   tStack_19338._24_4_ = (float)tStack_19338._28_4_ - (float)tStack_19338._24_4_;
   tStack_19338._40_4_ = (float)tStack_19338._44_4_ - (float)tStack_19338._40_4_;
   tStack_19338._56_4_ = (float)tStack_19338._60_4_ - (float)tStack_19338._56_4_;
-  VStack_192f8.v[0] = param_3->v[0];
-  VStack_192f8.v[1] = param_3->v[1];
-  VStack_192f8.v[2] = param_3->v[2];
-  fStack_192ec = param_4->v[0];
-  fStack_192e8 = param_4->v[1];
-  fStack_192e4 = param_4->v[2];
-  iStack_192e0 = param_7;
-  fStack_192dc = param_6;
-  fStack_192d8 = param_8;
-  fStack_192d4 = param_9;
-  fStack_192d0 = param_10;
+  VStack_192f8.v[0] = visibilityOrigin->v[0];
+  VStack_192f8.v[1] = visibilityOrigin->v[1];
+  VStack_192f8.v[2] = visibilityOrigin->v[2];
+  fStack_192ec = distanceReferencePoint->v[0];
+  fStack_192e8 = distanceReferencePoint->v[1];
+  fStack_192e4 = distanceReferencePoint->v[2];
+  iStack_192e0 = ignoreCameraPosition;
+  fStack_192dc = queryDistance;
+  fStack_192d8 = lodDistanceScale;
+  fStack_192d4 = accurateOcclusionThreshold;
+  fStack_192d0 = minRelativeContribution;
   pDStack_192c8 = uStack_19298;
   uStack_192c0 = 0x10;
-  if ((int)param_12 < 0x10) {
-    uStack_192c0 = param_12;
+  if ((int)userClipPlaneCount < 0x10) {
+    uStack_192c0 = userClipPlaneCount;
   }
-  if (0x10 < param_12) {
+  if (0x10 < userClipPlaneCount) {
     Com_PrintWarning(8,"R_Umbra_QueryStaticVisibility: too many user clip planes (%u > %u)");
   }
-  uVar3 = uStack_192b4 * uStack_192b8;
-  if (!param_17) {
-    R_Umbra_ClearVisMask(param_14,param_16);
-    R_Umbra_UpdateGatesForView(param_14);
+  uVar2 = uStack_192b4 * uStack_192b8;
+  if (!reuseOcclusion) {
+    R_Umbra_ClearVisMask(sceneViewType,viewInfoIndex);
+    R_Umbra_UpdateGatesForView(sceneViewType);
   }
-  s_umbraQueryJobCount[uVar4] = uVar3;
-  if (param_14 == 0) {
-    WVar6 = WRKCMD_UMBRA_QUERY_STATIC_CAMERA;
+  s_umbraQueryJobCount[uVar3] = uVar2;
+  if (sceneViewType == 0) {
+    type = WRKCMD_UMBRA_QUERY_STATIC_CAMERA;
   }
   else {
-    if (0x13 < param_14 - 0xc) {
+    if (0x13 < sceneViewType - 0xc) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x77f,
                          ASSERT_TYPE_ASSERT,"",
                          "R_Umbra_QueryStaticVisibility: unimplemted worker cmd for scene view %d");
     }
-    WVar6 = WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS;
+    type = WRKCMD_UMBRA_QUERY_STATIC_CACHED_SUNSHADOWS;
   }
-  uVar2 = 0;
-  if (param_13 != R_UMBRAMODE_PORTALS) {
-    *(undefined8 *)(&s_umbraOcclusionBuffer + uVar4 * 8) = 0;
+  uVar1 = 0;
+  if (queryMode != R_UMBRAMODE_PORTALS) {
+    *(undefined8 *)(&s_umbraOcclusionBuffer + uVar3 * 8) = 0;
   }
-  if (uVar3 < 2) goto LAB_1421e9500;
-  if ((param_16 == 0) || (param_14 != 0)) {
-    this = *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + uVar4 * 8);
+  if (uVar2 < 2) goto LAB_1421e9500;
+  if ((viewInfoIndex == 0) || (sceneViewType != 0)) {
+    this = *(OcclusionBuffer **)(&s_umbraOcclusionBuffer + uVar3 * 8);
     if (this != (OcclusionBuffer *)0x0) goto LAB_1421e94d8;
   }
   else {
     this = &s_umbraCameraOcclusionBufferAlternate;
 LAB_1421e94d8:
-    if (!param_17) {
+    if (!reuseOcclusion) {
       Umbra::OcclusionBuffer::clear(this);
     }
   }
-  s_umbraOcclusionBufferWriteLock[uVar4] = 0;
+  s_umbraOcclusionBufferWriteLock[uVar3] = 0;
 LAB_1421e9500:
-  if ((pTVar1 != (Tome *)0x0) && (param_13 == R_UMBRAMODE_SCENE_COUNT)) {
+  if ((tome != (Tome *)0x0) && (queryMode == R_UMBRAMODE_SCENE_COUNT)) {
     Umbra::QueryExt::QueryExt((QueryExt *)&QStack_19048);
-    Umbra::Query::init(&QStack_19048,pTVar1);
-    Umbra::Query::setGateStates(&QStack_19048,s_umbraGateStateVectors + uVar4);
+    Umbra::Query::init(&QStack_19048,tome);
+    Umbra::Query::setGateStates(&QStack_19048,s_umbraGateStateVectors + uVar3);
     Umbra::Query::setDebugRenderer(&QStack_19048,(DebugRenderer *)&s_umbraRender);
     Umbra::CameraTransform::CameraTransform(&CStack_19248);
     Umbra::CameraTransform::set
               (&CStack_19248,(Matrix4x4 *)&tStack_19338._s_1,&VStack_192f8,DEPTHRANGE_ZERO_TO_ONE,
                MF_COLUMN_MAJOR);
-    if (0x13 < param_14 - 0xc) {
+    if (0x13 < sceneViewType - 0xc) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x7a8,
                          ASSERT_TYPE_ASSERT,
                          "(sceneViewType >= SCENE_VIEW_CACHED_SUNSHADOW_FIRST && sceneViewType <= SCENE_VIEW_CACHED_SUNSHADOW_LAST)"
                          ,"%s");
     }
-    uStack_19298 = (DpvsPlane *)CONCAT44((uint)param_5->v[1] ^ uVar5,(uint)param_5->v[0] ^ uVar5);
-    fStack_19290 = (float)((uint)param_5->v[2] ^ uVar5);
+    uStack_19298 = (DpvsPlane *)CONCAT44((uint)lightDir->v[1] ^ uVar4,(uint)lightDir->v[0] ^ uVar4);
+    fStack_19290 = (float)((uint)lightDir->v[2] ^ uVar4);
     Umbra::QueryExt::buildPlaneShadowCuller
-              ((QueryExt *)&QStack_19048,s_umbraShadowCullersPool + (param_14 - 0xc),&CStack_19248,
-               (Vector3 *)&uStack_19298,(float *)0x0,0,(CameraTransform **)0x0,0);
+              ((QueryExt *)&QStack_19048,s_umbraShadowCullersPool + (sceneViewType - 0xc),
+               &CStack_19248,(Vector3 *)&uStack_19298,(float *)0x0,0,(CameraTransform **)0x0,0);
     Umbra::Query::~Query(&QStack_19048);
   }
-  if (uVar3 != 0) {
+  if (uVar2 != 0) {
     do {
-      uStack_192bc = uVar2;
-      Sys_AddWorkerCmd(WVar6,&tStack_19338);
-      uVar2 = uVar2 + 1;
-    } while (uVar2 < uVar3);
+      uStack_192bc = uVar1;
+      Sys_AddWorkerCmd(type,&tStack_19338);
+      uVar1 = uVar1 + 1;
+    } while (uVar1 < uVar2);
   }
   return;
 }
@@ -4718,31 +4732,31 @@ LAB_1421e9500:
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "UmbraQueryMode": Some values do not have unique names */
 
-void __cdecl R_Umbra_QueryStaticSunShadows(GfxViewInfo *param_1,GfxSunShadow *param_2)
+void __cdecl R_Umbra_QueryStaticSunShadows(GfxViewInfo *viewInfo,GfxSunShadow *sunShadow)
 
 {
-  GfxSceneViewType GVar1;
-  GfxCachedSunShadow *pGVar2;
-  bool bVar3;
-  UmbraQueryMode UVar4;
+  GfxSceneViewType sceneViewType;
+  GfxCachedSunShadow *pGVar1;
+  bool bVar2;
+  UmbraQueryMode UVar3;
+  uint uVar4;
   uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
-  char *pcVar9;
-  longlong lVar10;
-  uint uVar11;
-  char *pcVar12;
-  UmbraQueryMode UVar13;
-  int iVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
+  char *filename;
+  longlong lVar8;
+  uint uVar9;
+  char *expr;
+  UmbraQueryMode queryMode;
+  int iVar10;
+  undefined1 auVar11 [16];
+  float minRelativeContribution;
+  float accurateOcclusionThreshold;
+  float queryDistance;
+  undefined1 auVar12 [64];
+  float lodDistanceScale;
   undefined1 auStackY_178 [32];
-  char *pcVar21;
+  char *fmt;
   uint local_e8;
   vec4_t vStack_c8;
   vec3_t vStack_b8;
@@ -4751,11 +4765,11 @@ void __cdecl R_Umbra_QueryStaticSunShadows(GfxViewInfo *param_1,GfxSunShadow *pa
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_178;
   if (rg.umbraShadowCasters) {
-    if (param_1->useCachedSunShadow == 0) {
-      lVar10 = 3;
-      iVar14 = 1;
+    if (viewInfo->useCachedSunShadow == 0) {
+      lVar8 = 3;
+      iVar10 = 1;
 LAB_1421e8e44:
-      switch(iVar14) {
+      switch(iVar10) {
       case 1:
       case 2:
       case 3:
@@ -4789,53 +4803,54 @@ LAB_1421e8e44:
       case 0x1e:
       case 0x1f:
       case 0:
-        pcVar12 = "(!R_Umbra_UseForStatics( SCENE_VIEW_SUNSHADOW_FIRST + partition ))";
-        pcVar21 = "%s";
-        pcVar9 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp";
-        iVar14 = 0x83d;
+        expr = "(!R_Umbra_UseForStatics( SCENE_VIEW_SUNSHADOW_FIRST + partition ))";
+        fmt = "%s";
+        filename = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp";
+        iVar10 = 0x83d;
         break;
       default:
-        pcVar12 = "";
-        pcVar21 = 
+        expr = "";
+        fmt = 
         "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h(399): unhandled case %d in switch statement"
         ;
-        pcVar9 = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h";
-        iVar14 = 399;
+        filename = "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h";
+        iVar10 = 399;
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler(pcVar9,iVar14,ASSERT_TYPE_ASSERT,pcVar12,pcVar21);
+      CoreAssert_Handler(filename,iVar10,ASSERT_TYPE_ASSERT,expr,fmt);
     }
-    UVar4 = R_Umbra_ShadowQueryMode();
-    uVar7 = (uint)param_2->lastCachedSunShadowPartition;
-    local_e8 = (uint)param_2->firstCachedSunShadowPartition;
-    if (local_e8 < uVar7 || param_2->firstCachedSunShadowPartition == uVar7) {
-      auVar19 = ZEXT464(0x3f800000);
-      fVar20 = 1e-06;
-      fVar18 = 0.0;
+    UVar3 = R_Umbra_ShadowQueryMode();
+    uVar6 = (uint)sunShadow->lastCachedSunShadowPartition;
+    local_e8 = (uint)sunShadow->firstCachedSunShadowPartition;
+    if (local_e8 < uVar6 || sunShadow->firstCachedSunShadowPartition == uVar6) {
+      auVar12 = ZEXT464(0x3f800000);
+      lodDistanceScale = 1e-06;
+      queryDistance = 0.0;
       do {
-        bVar3 = R_IsCachedSunShadowPartition(param_2,local_e8);
-        if (!bVar3) {
+        bVar2 = R_IsCachedSunShadowPartition(sunShadow,local_e8);
+        if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x180,
                              ASSERT_TYPE_ASSERT,
                              "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
         }
-        uVar8 = local_e8 - param_2->firstCachedSunShadowPartition;
-        uVar11 = 0;
-        if (param_2->partitionCache[uVar8].gfxCachedSunShadowOverlapCount != 0) {
+        uVar7 = local_e8 - sunShadow->firstCachedSunShadowPartition;
+        uVar9 = 0;
+        if (sunShadow->partitionCache[uVar7].gfxCachedSunShadowOverlapCount != 0) {
           do {
-            GVar1 = param_2->partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar11].sceneViewType;
-            pGVar2 = param_2->partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar11].staticEntry;
-            switch((ulonglong)GVar1) {
+            sceneViewType =
+                 sunShadow->partitionCache[uVar7].gfxCachedSunShadowOverlap[uVar9].sceneViewType;
+            pGVar1 = sunShadow->partitionCache[uVar7].gfxCachedSunShadowOverlap[uVar9].staticEntry;
+            switch((ulonglong)sceneViewType) {
             case 0:
 switchD_1421e8af7_caseD_0:
-              if (UVar4 == R_UMBRAMODE_PORTALS) {
+              if (UVar3 == R_UMBRAMODE_PORTALS) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp"
                                    ,0x82a,ASSERT_TYPE_ASSERT,
                                    "(queryMode != UmbraQueryMode::R_UMBRAMODE_PORTALS)","%s");
               }
-              if (SCENE_VIEW_CAMERA_DEPTH_HACK < GVar1) {
+              if (SCENE_VIEW_CAMERA_DEPTH_HACK < sceneViewType) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp"
                                    ,0x2b6,ASSERT_TYPE_ASSERT,
@@ -4843,10 +4858,10 @@ switchD_1421e8af7_caseD_0:
                                    "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)"
                                   );
               }
-              *(undefined8 *)(&s_umbraOcclusionBuffer + (ulonglong)GVar1 * 8) = 0;
-              if (param_2->partitionCache[uVar8].gfxCachedSunShadowOverlap[uVar11].gen != false) {
+              *(undefined8 *)(&s_umbraOcclusionBuffer + (ulonglong)sceneViewType * 8) = 0;
+              if (sunShadow->partitionCache[uVar7].gfxCachedSunShadowOverlap[uVar9].gen != false) {
                 if ((r_umbraShadows->current).integer == 0) {
-                  UVar13 = R_UMBRAMODE_FRUSTUM_ONLY;
+                  queryMode = R_UMBRAMODE_FRUSTUM_ONLY;
                 }
                 else {
                   if ((r_umbraShadows->current).integer != 1) {
@@ -4855,36 +4870,39 @@ switchD_1421e8af7_caseD_0:
                                        ,0xe2,ASSERT_TYPE_ASSERT,"",
                                        "Unexpected Umbra Shadow Query Mode!");
                   }
-                  UVar13 = R_UMBRAMODE_SCENE_COUNT;
+                  queryMode = R_UMBRAMODE_SCENE_COUNT;
                 }
-                fVar17 = rg.umbraShadowAccurateOcclusionThreshold;
+                accurateOcclusionThreshold = rg.umbraShadowAccurateOcclusionThreshold;
+                uVar4 = R_SunShadow_GetMapSize();
                 uVar5 = R_SunShadow_GetMapSize();
-                uVar6 = R_SunShadow_GetMapSize();
-                fVar16 = (rg.umbraMinShadowObjectContribution * rg.umbraMinShadowObjectContribution)
-                         / (float)((uVar6 >> 1) * (uVar5 >> 1));
+                minRelativeContribution =
+                     (rg.umbraMinShadowObjectContribution * rg.umbraMinShadowObjectContribution) /
+                     (float)((uVar5 >> 1) * (uVar4 >> 1));
                 vStack_a8._0_8_ = 0;
                 vStack_a8._8_8_ = 0x3f8000003f800000;
                 MatrixTransformVector44Aligned
-                          (&vStack_a8,&(pGVar2->viewParms).inverseViewProjectionMatrix.m,&vStack_c8)
+                          (&vStack_a8,&(pGVar1->viewParms).inverseViewProjectionMatrix.m,&vStack_c8)
                 ;
-                auVar15._0_4_ = auVar19._0_4_ / vStack_c8.v[3];
-                auVar15._4_12_ = auVar19._4_12_;
-                auVar15 = vshufps_avx(auVar15,auVar15,0);
-                vStack_c8.v[3] = auVar15._12_4_ * vStack_c8.v[3];
+                auVar11._0_4_ = auVar12._0_4_ / vStack_c8.v[3];
+                auVar11._4_12_ = auVar12._4_12_;
+                auVar11 = vshufps_avx(auVar11,auVar11,0);
+                vStack_c8.v[3] = auVar11._12_4_ * vStack_c8.v[3];
                 vStack_c8.v[0] =
-                     auVar15._0_4_ * vStack_c8.v[0] + (pGVar2->viewParms).camera.origin.v[0];
+                     auVar11._0_4_ * vStack_c8.v[0] + (pGVar1->viewParms).camera.origin.v[0];
                 vStack_c8.v[1] =
-                     auVar15._4_4_ * vStack_c8.v[1] + (pGVar2->viewParms).camera.origin.v[1];
+                     auVar11._4_4_ * vStack_c8.v[1] + (pGVar1->viewParms).camera.origin.v[1];
                 vStack_c8.v[2] =
-                     auVar15._8_4_ * vStack_c8.v[2] + (pGVar2->viewParms).camera.origin.v[2];
-                vStack_b8.v[0] = fVar18;
-                vStack_b8.v[1] = fVar18;
-                vStack_b8.v[2] = fVar18;
+                     auVar11._8_4_ * vStack_c8.v[2] + (pGVar1->viewParms).camera.origin.v[2];
+                vStack_b8.v[0] = queryDistance;
+                vStack_b8.v[1] = queryDistance;
+                vStack_b8.v[2] = queryDistance;
                 R_Umbra_QueryStaticVisibility
-                          (&(pGVar2->viewParms).viewProjectionMatrix,&vStack_b8,&vStack_c8.xyz,
-                           &vStack_c8.xyz,&pGVar2->sunShadowLightDir,fVar18,1,fVar20,fVar17,fVar16,
-                           (DpvsPlane *)0x0,0,UVar13,GVar1,2,param_1->viewInfoIndex,false);
-                pGVar2->genVis = frontEndDataOut->frameCount;
+                          (&(pGVar1->viewParms).viewProjectionMatrix,&vStack_b8,&vStack_c8.xyz,
+                           &vStack_c8.xyz,&pGVar1->sunShadowLightDir,queryDistance,1,
+                           lodDistanceScale,accurateOcclusionThreshold,minRelativeContribution,
+                           (DpvsPlane *)0x0,0,queryMode,sceneViewType,2,viewInfo->viewInfoIndex,
+                           false);
+                pGVar1->genVis = frontEndDataOut->frameCount;
               }
               break;
             case 1:
@@ -4928,18 +4946,18 @@ switchD_1421e8af7_caseD_0:
                                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.h(399): unhandled case %d in switch statement"
                                 );
             }
-            uVar11 = uVar11 + 1;
-          } while (uVar11 < param_2->partitionCache[uVar8].gfxCachedSunShadowOverlapCount);
+            uVar9 = uVar9 + 1;
+          } while (uVar9 < sunShadow->partitionCache[uVar7].gfxCachedSunShadowOverlapCount);
         }
         local_e8 = local_e8 + 1;
-      } while (local_e8 <= uVar7);
+      } while (local_e8 <= uVar6);
     }
   }
   return;
 switchD_1421e8e61_caseD_1:
-  iVar14 = iVar14 + 1;
-  lVar10 = lVar10 + -1;
-  if (lVar10 == 0) {
+  iVar10 = iVar10 + 1;
+  lVar8 = lVar8 + -1;
+  if (lVar8 == 0) {
     return;
   }
   goto LAB_1421e8e44;
@@ -4979,60 +4997,60 @@ switchD_1421e8e61_caseD_1:
 
 void __cdecl
 R_Umbra_QueryStaticCamera
-          (GfxViewParms *param_1,GfxMatrix *param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6,uint param_7,bool param_8)
+          (GfxViewParms *viewParms,GfxMatrix *viewProjMatrix,uint width,uint height,uint smpFrame,
+          uint frameCount,uint viewInfoIndex,bool requireOcclusionUpdate)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   undefined1 auVar4 [16];
-  bool bVar5;
-  undefined1 auVar6 [16];
-  float fVar7;
+  bool reuseOcclusion;
+  undefined1 auVar5 [16];
+  float accurateOcclusionThreshold;
   undefined1 auStackY_128 [32];
   vec3_t local_90;
   vec3_t local_80;
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_128;
-  if ((param_8) || (((~param_6 ^ param_7) & 1) != 0)) {
-    bVar5 = false;
+  if ((requireOcclusionUpdate) || (((~frameCount ^ viewInfoIndex) & 1) != 0)) {
+    reuseOcclusion = false;
   }
   else {
-    bVar5 = true;
+    reuseOcclusion = true;
   }
   if (!rg.correctedLodParms.valid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_umbra_dpvs.cpp",0x850,
                        ASSERT_TYPE_ASSERT,"(rg.correctedLodParms.valid)","%s");
   }
-  fVar7 = rg.umbraAccurateOcclusionThreshold;
+  accurateOcclusionThreshold = rg.umbraAccurateOcclusionThreshold;
   if ((rgp.world)->umbraTome != (Tome *)0x0) {
     fVar1 = *(float *)((rgp.world)->umbraTome + 0xc);
-    auVar6._0_12_ = ZEXT812(0);
-    auVar6._12_4_ = 0;
-    auVar6 = vcmpss_avx(ZEXT416((uint)rg.umbraAccurateOcclusionThreshold),auVar6,1);
-    auVar6 = vblendvps_avx(ZEXT416((uint)rg.umbraAccurateOcclusionThreshold),ZEXT416((uint)fVar1),
-                           auVar6);
-    if (auVar6._0_4_ * rg.correctedLodParms.cappedLodScale < fVar1) {
-      fVar7 = auVar6._0_4_ / rg.correctedLodParms.cappedLodScale;
+    auVar5._0_12_ = ZEXT812(0);
+    auVar5._12_4_ = 0;
+    auVar5 = vcmpss_avx(ZEXT416((uint)rg.umbraAccurateOcclusionThreshold),auVar5,1);
+    auVar5 = vblendvps_avx(ZEXT416((uint)rg.umbraAccurateOcclusionThreshold),ZEXT416((uint)fVar1),
+                           auVar5);
+    if (auVar5._0_4_ * rg.correctedLodParms.cappedLodScale < fVar1) {
+      accurateOcclusionThreshold = auVar5._0_4_ / rg.correctedLodParms.cappedLodScale;
     }
   }
-  auVar6 = vmaxss_avx(ZEXT416((uint)rg.umbraMinObjectContribution),
+  auVar5 = vmaxss_avx(ZEXT416((uint)rg.umbraMinObjectContribution),
                       ZEXT416((uint)rg.umbraWorstCaseMinObjectContribution));
   auVar4 = vmaxss_avx(ZEXT416((r_umbraDistance->current).unsignedInt),
-                      ZEXT416((uint)(param_1->camera).visibilityQueryDistance));
-  fVar1 = (param_1->camera).origin.v[2];
-  fVar2 = (param_1->camera).origin.v[1];
-  local_80.v[1] = fVar2 + (param_1->camera).visibilityOffset.v[1];
-  fVar3 = (param_1->camera).origin.v[0];
-  local_80.v[2] = fVar1 + (param_1->camera).visibilityOffset.v[2];
-  local_80.v[0] = fVar3 + (param_1->camera).visibilityOffset.v[0];
+                      ZEXT416((uint)(viewParms->camera).visibilityQueryDistance));
+  fVar1 = (viewParms->camera).origin.v[2];
+  fVar2 = (viewParms->camera).origin.v[1];
+  local_80.v[1] = fVar2 + (viewParms->camera).visibilityOffset.v[1];
+  fVar3 = (viewParms->camera).origin.v[0];
+  local_80.v[2] = fVar1 + (viewParms->camera).visibilityOffset.v[2];
+  local_80.v[0] = fVar3 + (viewParms->camera).visibilityOffset.v[0];
   local_90.v[0] = local_80.v[0];
   local_90.v[1] = local_80.v[1];
   local_90.v[2] = local_80.v[2];
-  if ((param_1->camera).visibilityOffsetApplyToRefPoint == false) {
+  if ((viewParms->camera).visibilityOffsetApplyToRefPoint == false) {
     local_90.v[0] = fVar3;
     local_90.v[1] = fVar2;
     local_90.v[2] = fVar1;
@@ -5045,10 +5063,10 @@ R_Umbra_QueryStaticCamera
                        ASSERT_TYPE_ASSERT,"(Vec3Compare( origin, visibilityOrigin ))","%s");
   }
   R_Umbra_QueryStaticVisibility
-            (param_2,&local_90,&local_80,&local_90,&local_90,auVar4._0_4_,0,
-             rg.correctedLodParms.cappedLodScale,fVar7,
-             (auVar6._0_4_ * auVar6._0_4_) / ((float)param_3 * (float)param_4),(DpvsPlane *)0x0,0,
-             (r_umbra->current).unsignedInt,0,param_5,param_7,bVar5);
+            (viewProjMatrix,&local_90,&local_80,&local_90,&local_90,auVar4._0_4_,0,
+             rg.correctedLodParms.cappedLodScale,accurateOcclusionThreshold,
+             (auVar5._0_4_ * auVar5._0_4_) / ((float)width * (float)height),(DpvsPlane *)0x0,0,
+             (r_umbra->current).unsignedInt,0,smpFrame,viewInfoIndex,reuseOcclusion);
   return;
 }
 

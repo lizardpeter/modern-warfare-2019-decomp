@@ -6,7 +6,7 @@
 
 void __cdecl
 hknpSimulation::checkConsistencyOfJacobians
-          (hknpWorld *param_1,int param_2,hknpCsContactJacGrid *param_3)
+          (hknpWorld *world,int checkFlags,hknpCsContactJacGrid *jacGrid)
 
 {
   return;
@@ -19,7 +19,7 @@ hknpSimulation::checkConsistencyOfJacobians
 
 void __cdecl
 hknpSimulation::checkConsistencyOfCacheStream
-          (hknpWorld *param_1,int param_2,hknpCollisionCacheStream *param_3)
+          (hknpWorld *world,int checkFlags,hknpCollisionCacheStream *childCacheStream)
 
 {
   return;
@@ -32,9 +32,9 @@ hknpSimulation::checkConsistencyOfCacheStream
 
 void __cdecl
 hknpSimulation::checkConsistencyOfCacheGrids
-          (hknpWorld *param_1,int param_2,hknpCollisionCacheStreams *param_3,
-          hknpGrid<hkBlockStream::Range> *param_4,hknpGrid<hkBlockStream::Range> *param_5,
-          bool param_6)
+          (hknpWorld *world,int checkFlags,hknpCollisionCacheStreams *cacheStream,
+          hknpGrid<hkBlockStream::Range> *contiguousGrid,
+          hknpGrid<hkBlockStream::Range> *randomAccessGrid,bool allowUnusedData)
 
 {
   return;
@@ -47,7 +47,8 @@ hknpSimulation::checkConsistencyOfCacheGrids
 
 void __cdecl
 hknpSimulation::checkConsistencyOfCacheStream
-          (hknpWorld *param_1,int param_2,hknpCollisionCacheStreams *param_3,bool param_4)
+          (hknpWorld *world,int checkFlags,hknpCollisionCacheStreams *cacheStream,
+          bool allowUnsusedData)
 
 {
   return;

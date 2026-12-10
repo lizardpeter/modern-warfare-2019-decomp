@@ -2,17 +2,17 @@
 
 // 14153CE20  Scr_Mem_CheckClearInternal  (script/scr_memory.cpp:19)
 
-void __cdecl Scr_Mem_CheckClearInternal(HunkUser *param_1)
+void __cdecl Scr_Mem_CheckClearInternal(HunkUser *hunkUser)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"( hunkUser )","%s");
   }
-  uVar1 = Mem_HunkUser_GetUsedSize(param_1);
+  uVar1 = Mem_HunkUser_GetUsedSize(hunkUser);
   if (uVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x15,
@@ -31,21 +31,21 @@ void __cdecl Scr_Mem_CheckClearInternal(HunkUser *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_TempInit(scrContext_t *param_1)
+void __cdecl Scr_Mem_TempInit(scrContext_t *scrContext)
 
 {
   HunkUser *pHVar1;
   
   Mem_Ownership_CheckNone(SCRIPT_TEMP);
-  if ((param_1->m_varPub).tempMemHunkUser != (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).tempMemHunkUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.tempMemHunkUser == nullptr)","%s");
   }
   pHVar1 = Mem_HunkUser_Create(0x1000000,"scrContext.m_varPub.tempMemHunkUser",TRACK_MISC,
                                MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_varPub).tempMemHunkUser = pHVar1;
-  param_1->m_tempAllocHighWatermark = 0;
+  (scrContext->m_varPub).tempMemHunkUser = pHVar1;
+  scrContext->m_tempAllocHighWatermark = 0;
   return;
 }
 
@@ -59,20 +59,20 @@ void __cdecl Scr_Mem_TempInit(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_TempShutdown(scrContext_t *param_1)
+void __cdecl Scr_Mem_TempShutdown(scrContext_t *scrContext)
 
 {
   ulong64 uVar1;
   
   Mem_Ownership_CheckNone(SCRIPT_TEMP);
-  if ((param_1->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.tempMemHunkUser != nullptr)","%s");
   }
-  Mem_HunkUser_Destroy((param_1->m_varPub).tempMemHunkUser);
-  uVar1 = param_1->m_tempAllocHighWatermark;
-  (param_1->m_varPub).tempMemHunkUser = (HunkUser *)0x0;
+  Mem_HunkUser_Destroy((scrContext->m_varPub).tempMemHunkUser);
+  uVar1 = scrContext->m_tempAllocHighWatermark;
+  (scrContext->m_varPub).tempMemHunkUser = (HunkUser *)0x0;
   if (uVar1 != 0) {
     Com_Printf(0xf,"Scr_ShutdownProgramHunkUser: Temp Alloc High watermark: %.2f mb (%zu%%)\n");
     return;
@@ -90,16 +90,16 @@ void __cdecl Scr_Mem_TempShutdown(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_TempPreAllocate(scrContext_t *param_1)
+void __cdecl Scr_Mem_TempPreAllocate(scrContext_t *scrContext)
 
 {
   Mem_Ownership_CheckNone(SCRIPT_TEMP);
-  if ((param_1->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.tempMemHunkUser != nullptr)","%s");
   }
-  Mem_HunkUser_CommitReserve((param_1->m_varPub).tempMemHunkUser);
+  Mem_HunkUser_CommitReserve((scrContext->m_varPub).tempMemHunkUser);
   return;
 }
 
@@ -113,16 +113,16 @@ void __cdecl Scr_Mem_TempPreAllocate(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_TempDecommitUnused(scrContext_t *param_1)
+void __cdecl Scr_Mem_TempDecommitUnused(scrContext_t *scrContext)
 
 {
   Mem_Ownership_CheckNone(SCRIPT_TEMP);
-  if ((param_1->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.tempMemHunkUser != nullptr)","%s");
   }
-  Mem_HunkUser_DecommitUnused((param_1->m_varPub).tempMemHunkUser);
+  Mem_HunkUser_DecommitUnused((scrContext->m_varPub).tempMemHunkUser);
   return;
 }
 
@@ -136,25 +136,25 @@ void __cdecl Scr_Mem_TempDecommitUnused(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl Scr_Mem_TempAlloc(scrContext_t *param_1,ulong64 param_2,char *param_3)
+void * __cdecl Scr_Mem_TempAlloc(scrContext_t *scrContext,ulong64 size,char *debugName)
 
 {
   void *_Dst;
   ulong64 uVar1;
   
   Mem_Ownership_AllocVerify(SCRIPT_TEMP);
-  if ((param_1->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.tempMemHunkUser != nullptr )","%s")
     ;
   }
   _Dst = Mem_HunkUser_AllocInternal
-                   ((param_1->m_varPub).tempMemHunkUser,param_2,8,"Scr_Mem_TempAlloc");
-  memset(_Dst,0,param_2);
-  uVar1 = Mem_HunkUser_GetUsedSize((param_1->m_varPub).tempMemHunkUser);
-  if (param_1->m_tempAllocHighWatermark < uVar1) {
-    param_1->m_tempAllocHighWatermark = uVar1;
+                   ((scrContext->m_varPub).tempMemHunkUser,size,8,"Scr_Mem_TempAlloc");
+  memset(_Dst,0,size);
+  uVar1 = Mem_HunkUser_GetUsedSize((scrContext->m_varPub).tempMemHunkUser);
+  if (scrContext->m_tempAllocHighWatermark < uVar1) {
+    scrContext->m_tempAllocHighWatermark = uVar1;
   }
   return _Dst;
 }
@@ -169,17 +169,17 @@ void * __cdecl Scr_Mem_TempAlloc(scrContext_t *param_1,ulong64 param_2,char *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_TempClear(scrContext_t *param_1)
+void __cdecl Scr_Mem_TempClear(scrContext_t *scrContext)
 
 {
   Mem_Ownership_AllocVerify(SCRIPT_TEMP);
-  if ((param_1->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).tempMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",100,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.tempMemHunkUser != nullptr )","%s")
     ;
   }
-  Mem_HunkUser_Reset((param_1->m_varPub).tempMemHunkUser);
+  Mem_HunkUser_Reset((scrContext->m_varPub).tempMemHunkUser);
   return;
 }
 
@@ -193,10 +193,10 @@ void __cdecl Scr_Mem_TempClear(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_TempCheckClear(scrContext_t *param_1)
+void __cdecl Scr_Mem_TempCheckClear(scrContext_t *scrContext)
 
 {
-  Scr_Mem_CheckClearInternal((param_1->m_varPub).tempMemHunkUser);
+  Scr_Mem_CheckClearInternal((scrContext->m_varPub).tempMemHunkUser);
   return;
 }
 
@@ -210,12 +210,12 @@ void __cdecl Scr_Mem_TempCheckClear(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugInit(scrContext_t *param_1)
+void __cdecl Scr_Mem_DebugInit(scrContext_t *scrContext)
 
 {
   HunkUser *pHVar1;
   
-  if ((param_1->m_varPub).debugMemHunkUser != (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.debugMemHunkUser == nullptr)","%s");
@@ -223,7 +223,7 @@ void __cdecl Scr_Mem_DebugInit(scrContext_t *param_1)
   Mem_Ownership_CheckNone(SCRIPT_COMPILE_DEBUG);
   pHVar1 = Mem_HunkUser_Create(0x4000000,"scrContext.m_varPub.debugMemHunkUser",TRACK_MISC,
                                MEM_ALLOC_FLAG_MINIMAL_TRACKING|MEM_ALLOC_FLAG_NO_MEM_CLEAR);
-  (param_1->m_varPub).debugMemHunkUser = pHVar1;
+  (scrContext->m_varPub).debugMemHunkUser = pHVar1;
   return;
 }
 
@@ -237,17 +237,17 @@ void __cdecl Scr_Mem_DebugInit(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugShutdown(scrContext_t *param_1)
+void __cdecl Scr_Mem_DebugShutdown(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.debugMemHunkUser != nullptr)","%s");
   }
   Mem_Ownership_CheckNone(SCRIPT_COMPILE_DEBUG);
-  Mem_HunkUser_Destroy((param_1->m_varPub).debugMemHunkUser);
-  (param_1->m_varPub).debugMemHunkUser = (HunkUser *)0x0;
+  Mem_HunkUser_Destroy((scrContext->m_varPub).debugMemHunkUser);
+  (scrContext->m_varPub).debugMemHunkUser = (HunkUser *)0x0;
   return;
 }
 
@@ -261,16 +261,16 @@ void __cdecl Scr_Mem_DebugShutdown(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugPreAllocate(scrContext_t *param_1)
+void __cdecl Scr_Mem_DebugPreAllocate(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.debugMemHunkUser != nullptr)","%s");
   }
   Mem_Ownership_CheckNone(SCRIPT_COMPILE_DEBUG);
-  Mem_HunkUser_CommitReserve((param_1->m_varPub).debugMemHunkUser);
+  Mem_HunkUser_CommitReserve((scrContext->m_varPub).debugMemHunkUser);
   return;
 }
 
@@ -284,16 +284,16 @@ void __cdecl Scr_Mem_DebugPreAllocate(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugDecommitUnused(scrContext_t *param_1)
+void __cdecl Scr_Mem_DebugDecommitUnused(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.debugMemHunkUser != nullptr)","%s");
   }
   Mem_Ownership_CheckNone(SCRIPT_COMPILE_DEBUG);
-  Mem_HunkUser_DecommitUnused((param_1->m_varPub).debugMemHunkUser);
+  Mem_HunkUser_DecommitUnused((scrContext->m_varPub).debugMemHunkUser);
   return;
 }
 
@@ -307,18 +307,18 @@ void __cdecl Scr_Mem_DebugDecommitUnused(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugReset(scrContext_t *param_1)
+void __cdecl Scr_Mem_DebugReset(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(scrContext.m_varPub.debugMemHunkUser != nullptr)","%s");
   }
   Mem_Ownership_CheckNone(SCRIPT_COMPILE_DEBUG);
-  Mem_HunkUser_GetUsedSize((param_1->m_varPub).debugMemHunkUser);
+  Mem_HunkUser_GetUsedSize((scrContext->m_varPub).debugMemHunkUser);
   Com_Printf(0xf,"Scr_Mem_DebugReset: Used %zu bytes of debugMemHunkUser\n");
-  Mem_HunkUser_Reset((param_1->m_varPub).debugMemHunkUser);
+  Mem_HunkUser_Reset((scrContext->m_varPub).debugMemHunkUser);
   return;
 }
 
@@ -332,10 +332,10 @@ void __cdecl Scr_Mem_DebugReset(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugCheckClear(scrContext_t *param_1)
+void __cdecl Scr_Mem_DebugCheckClear(scrContext_t *scrContext)
 
 {
-  Scr_Mem_CheckClearInternal((param_1->m_varPub).debugMemHunkUser);
+  Scr_Mem_CheckClearInternal((scrContext->m_varPub).debugMemHunkUser);
   return;
 }
 
@@ -349,12 +349,12 @@ void __cdecl Scr_Mem_DebugCheckClear(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl Scr_Mem_DebugAlloc(scrContext_t *param_1,ulong64 param_2,char *param_3)
+void * __cdecl Scr_Mem_DebugAlloc(scrContext_t *scrContext,ulong64 size,char *debugName)
 
 {
   void *_Dst;
   
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.debugMemHunkUser != nullptr )","%s"
@@ -362,8 +362,8 @@ void * __cdecl Scr_Mem_DebugAlloc(scrContext_t *param_1,ulong64 param_2,char *pa
   }
   Mem_Ownership_AllocVerify(SCRIPT_COMPILE_DEBUG);
   _Dst = Mem_HunkUser_AllocInternal
-                   ((param_1->m_varPub).debugMemHunkUser,param_2,1,"Scr_Mem_DebugAlloc");
-  memset(_Dst,0,param_2);
+                   ((scrContext->m_varPub).debugMemHunkUser,size,1,"Scr_Mem_DebugAlloc");
+  memset(_Dst,0,size);
   return _Dst;
 }
 
@@ -378,12 +378,12 @@ void * __cdecl Scr_Mem_DebugAlloc(scrContext_t *param_1,ulong64 param_2,char *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void * __cdecl
-Scr_Mem_DebugAllocAlign(scrContext_t *param_1,ulong64 param_2,ulong64 param_3,char *param_4)
+Scr_Mem_DebugAllocAlign(scrContext_t *scrContext,ulong64 size,ulong64 alignment,char *debugName)
 
 {
   void *_Dst;
   
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.debugMemHunkUser != nullptr )","%s"
@@ -391,8 +391,9 @@ Scr_Mem_DebugAllocAlign(scrContext_t *param_1,ulong64 param_2,ulong64 param_3,ch
   }
   Mem_Ownership_AllocVerify(SCRIPT_COMPILE_DEBUG);
   _Dst = Mem_HunkUser_AllocInternal
-                   ((param_1->m_varPub).debugMemHunkUser,param_2,param_3,"Scr_Mem_DebugAllocAlign");
-  memset(_Dst,0,param_2);
+                   ((scrContext->m_varPub).debugMemHunkUser,size,alignment,"Scr_Mem_DebugAllocAlign"
+                   );
+  memset(_Dst,0,size);
   return _Dst;
 }
 
@@ -406,11 +407,11 @@ Scr_Mem_DebugAllocAlign(scrContext_t *param_1,ulong64 param_2,ulong64 param_3,ch
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_DebugFree(scrContext_t *param_1,void *param_2)
+void __cdecl Scr_Mem_DebugFree(scrContext_t *scrContext,void *ptr)
 
 {
   Mem_Ownership_AllocVerify(SCRIPT_COMPILE_DEBUG);
-  if ((param_1->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
+  if ((scrContext->m_varPub).debugMemHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memory.cpp",199,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.debugMemHunkUser != nullptr )","%s"
@@ -453,7 +454,7 @@ void __cdecl Scr_Mem_ReleaseScriptLocks(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Mem_ErrorCleanup(scrContext_t *param_1)
+void __cdecl Scr_Mem_ErrorCleanup(scrContext_t *scrContext)
 
 {
   HunkUser *pHVar1;
@@ -466,11 +467,11 @@ void __cdecl Scr_Mem_ErrorCleanup(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   Mem_Ownership_CheckNone(SCRIPT_TEMP);
-  pHVar1 = (param_1->m_varPub).tempMemHunkUser;
+  pHVar1 = (scrContext->m_varPub).tempMemHunkUser;
   if (pHVar1 != (HunkUser *)0x0) {
     Mem_HunkUser_Reset(pHVar1);
   }
-  pHVar1 = (param_1->m_varPub).readWriteTempHunkUser;
+  pHVar1 = (scrContext->m_varPub).readWriteTempHunkUser;
   if (pHVar1 != (HunkUser *)0x0) {
     Mem_HunkUser_Reset(pHVar1);
     return;

@@ -694,15 +694,16 @@ void __thiscall FenceObject::UpdateIsPassingInternal(FenceObject *this)
 
 // 140B78DF0  UpdateDependencies  (online/fence_manager.h:305)
 
-void __thiscall FenceObject::UpdateDependencies(FenceObject *this,ulong64 param_1,ulong64 param_2)
+void __thiscall
+FenceObject::UpdateDependencies(FenceObject *this,ulong64 passingFlags,ulong64 failedFlags)
 
 {
   ulonglong uVar1;
   
   uVar1 = this->m_fenceDependencies;
-  this->m_dependenciesMet = (uVar1 & param_1) == uVar1;
-  if ((param_2 & uVar1) != 0) {
-    this->m_failed = ((param_1 | param_2) & uVar1) == uVar1;
+  this->m_dependenciesMet = (uVar1 & passingFlags) == uVar1;
+  if ((failedFlags & uVar1) != 0) {
+    this->m_failed = ((passingFlags | failedFlags) & uVar1) == uVar1;
     return;
   }
   this->m_failed = false;

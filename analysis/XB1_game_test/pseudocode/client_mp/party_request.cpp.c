@@ -3,11 +3,10 @@
 // 140478BC0  AddRequest  (client_mp/party_request.cpp:20)
 
 void __thiscall
-PartyRequestBuffer::AddRequest
-          (PartyRequestBuffer *this,PartyRequestType param_1,void *param_2,int param_3)
+PartyRequestBuffer::AddRequest(PartyRequestBuffer *this,PartyRequestType type,void *data,int size)
 
 {
-  AddRequest(this,param_1,param_2,param_3,(PartyRequestHandle *)0x0);
+  AddRequest(this,type,data,size,(PartyRequestHandle *)0x0);
   return;
 }
 
@@ -19,8 +18,8 @@ PartyRequestBuffer::AddRequest
 
 void __thiscall
 PartyRequestBuffer::AddRequest
-          (PartyRequestBuffer *this,PartyRequestType param_1,void *param_2,int param_3,
-          PartyRequestHandle *param_4)
+          (PartyRequestBuffer *this,PartyRequestType type,void *data,int dataSize,
+          PartyRequestHandle *handle)
 
 {
   CircularBuffer<2048> *_Dst;
@@ -39,22 +38,22 @@ PartyRequestBuffer::AddRequest
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  uVar3 = param_3 + 0x19;
+  uVar3 = dataSize + 0x19;
   if (0x800 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\party_request.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(sizeof( requestBuffer ) >= requestSize)","%s");
   }
-  if ((param_4 != (PartyRequestHandle *)0x0) && (param_4->m_complete != false)) {
+  if ((handle != (PartyRequestHandle *)0x0) && (handle->m_complete != false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\party_request.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(handle == 0 || !handle->IsComplete())","%s");
   }
-  local_858 = CONCAT44(uStack_86c,param_1);
-  local_848 = CONCAT44(uStack_85c,param_3);
-  pPStack_850 = param_4;
-  memcpy(local_840,param_2,(longlong)param_3);
-  local_840[param_3] = 0xff;
+  local_858 = CONCAT44(uStack_86c,type);
+  local_848 = CONCAT44(uStack_85c,dataSize);
+  pPStack_850 = handle;
+  memcpy(local_840,data,(longlong)dataSize);
+  local_840[dataSize] = 0xff;
   iVar1 = Sys_Milliseconds();
   do {
     if ((int)uVar3 <=
@@ -111,23 +110,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140479840  Write  (universal/circular_buffer.h:35)
 
 int __thiscall
-CircularBuffer<2048>::Write(CircularBuffer<2048> *this,void *param_1,int param_2,uint param_3)
+CircularBuffer<2048>::Write(CircularBuffer<2048> *this,void *data,int length,uint offset)
 
 {
   int iVar1;
   
-  if (0x800 < param_2) {
+  if (0x800 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x4e,
                        ASSERT_TYPE_ASSERT,"(length <= circCapacity)","%s");
   }
-  iVar1 = 0x800 - (param_3 & 0x7ff);
-  if (param_2 < iVar1) {
-    iVar1 = param_2;
+  iVar1 = 0x800 - (offset & 0x7ff);
+  if (length < iVar1) {
+    iVar1 = length;
   }
-  memcpy(this->m_data + (param_3 & 0x7ff),param_1,(longlong)iVar1);
-  memcpy(this,(void *)((longlong)iVar1 + (longlong)param_1),(longlong)(param_2 - iVar1));
-  return param_2;
+  memcpy(this->m_data + (offset & 0x7ff),data,(longlong)iVar1);
+  memcpy(this,(void *)((longlong)iVar1 + (longlong)data),(longlong)(length - iVar1));
+  return length;
 }
 
 
@@ -144,91 +143,91 @@ void __thiscall SpscStream<2048>::Reset(SpscStream<2048> *this)
 
 // 140479920  Write  (universal/spsc_stream.h:49)
 
-int __thiscall SpscStream<2048>::Write(SpscStream<2048> *this,void *param_1,int param_2)
+int __thiscall SpscStream<2048>::Write(SpscStream<2048> *this,void *data,int length)
 
 {
   int iVar1;
   uint uVar2;
   
-  if ((int)(this->m_readOffset + (0x800 - this->m_writeOffset)) < param_2) {
+  if ((int)(this->m_readOffset + (0x800 - this->m_writeOffset)) < length) {
     return -1;
   }
-  if (0x800 < param_2) {
+  if (0x800 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x4e,
                        ASSERT_TYPE_ASSERT,"(length <= circCapacity)","%s");
   }
   uVar2 = this->m_writeOffset & 0x7ff;
   iVar1 = 0x800 - uVar2;
-  if (param_2 < iVar1) {
-    iVar1 = param_2;
+  if (length < iVar1) {
+    iVar1 = length;
   }
-  memcpy((this->m_buffer).m_data + uVar2,param_1,(longlong)iVar1);
-  memcpy(&this->m_buffer,(void *)((longlong)iVar1 + (longlong)param_1),(longlong)(param_2 - iVar1));
-  if ((int)(this->m_readOffset + (0x800 - this->m_writeOffset)) < param_2) {
+  memcpy((this->m_buffer).m_data + uVar2,data,(longlong)iVar1);
+  memcpy(&this->m_buffer,(void *)((longlong)iVar1 + (longlong)data),(longlong)(length - iVar1));
+  if ((int)(this->m_readOffset + (0x800 - this->m_writeOffset)) < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\spsc_stream.h",0x4a,
                        ASSERT_TYPE_ASSERT,"(Space( length ))","%s");
   }
-  this->m_writeOffset = this->m_writeOffset + param_2;
-  return param_2;
+  this->m_writeOffset = this->m_writeOffset + length;
+  return length;
 }
 
 
 // 140479170  Read  (universal/circular_buffer.h:57)
 
 int __thiscall
-CircularBuffer<2048>::Read(CircularBuffer<2048> *this,void *param_1,int param_2,uint param_3)
+CircularBuffer<2048>::Read(CircularBuffer<2048> *this,void *buffer,int capacity,uint offset)
 
 {
   int iVar1;
   
-  if (0x800 < param_2) {
+  if (0x800 < capacity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x5f,
                        ASSERT_TYPE_ASSERT,"(capacity <= circCapacity)","%s");
   }
-  iVar1 = 0x800 - (param_3 & 0x7ff);
-  if (param_2 < iVar1) {
-    iVar1 = param_2;
+  iVar1 = 0x800 - (offset & 0x7ff);
+  if (capacity < iVar1) {
+    iVar1 = capacity;
   }
-  memcpy(param_1,this->m_data + (param_3 & 0x7ff),(longlong)iVar1);
-  memcpy((void *)((longlong)iVar1 + (longlong)param_1),this,(longlong)(param_2 - iVar1));
-  return param_2;
+  memcpy(buffer,this->m_data + (offset & 0x7ff),(longlong)iVar1);
+  memcpy((void *)((longlong)iVar1 + (longlong)buffer),this,(longlong)(capacity - iVar1));
+  return capacity;
 }
 
 
 // 140479250  Read  (universal/spsc_stream.h:62)
 
-int __thiscall SpscStream<2048>::Read(SpscStream<2048> *this,void *param_1,int param_2)
+int __thiscall SpscStream<2048>::Read(SpscStream<2048> *this,void *buffer,int capacity)
 
 {
   int iVar1;
   uint uVar2;
   
   iVar1 = this->m_writeOffset - this->m_readOffset;
-  if (iVar1 < param_2) {
-    param_2 = iVar1;
+  if (iVar1 < capacity) {
+    capacity = iVar1;
   }
-  if (0x800 < param_2) {
+  if (0x800 < capacity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x5f,
                        ASSERT_TYPE_ASSERT,"(capacity <= circCapacity)","%s");
   }
   uVar2 = this->m_readOffset & 0x7ff;
   iVar1 = 0x800 - uVar2;
-  if (param_2 < iVar1) {
-    iVar1 = param_2;
+  if (capacity < iVar1) {
+    iVar1 = capacity;
   }
-  memcpy(param_1,(this->m_buffer).m_data + uVar2,(longlong)iVar1);
-  memcpy((void *)((longlong)iVar1 + (longlong)param_1),&this->m_buffer,(longlong)(param_2 - iVar1));
-  if ((int)(this->m_writeOffset - this->m_readOffset) < param_2) {
+  memcpy(buffer,(this->m_buffer).m_data + uVar2,(longlong)iVar1);
+  memcpy((void *)((longlong)iVar1 + (longlong)buffer),&this->m_buffer,(longlong)(capacity - iVar1));
+  if ((int)(this->m_writeOffset - this->m_readOffset) < capacity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\spsc_stream.h",0x52,
                        ASSERT_TYPE_ASSERT,"(Size() >= length)","%s");
   }
-  this->m_readOffset = this->m_readOffset + param_2;
-  return param_2;
+  this->m_readOffset = this->m_readOffset + capacity;
+  return capacity;
 }
 
 
@@ -240,7 +239,7 @@ int __thiscall SpscStream<2048>::Read(SpscStream<2048> *this,void *param_1,int p
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall PartyRequestBuffer::SyncRequests(PartyRequestBuffer *this,PartyData *param_1)
+void __thiscall PartyRequestBuffer::SyncRequests(PartyRequestBuffer *this,PartyData *party)
 
 {
   bool bVar1;
@@ -264,7 +263,7 @@ void __thiscall PartyRequestBuffer::SyncRequests(PartyRequestBuffer *this,PartyD
     }
     bVar1 = Sys_IsMainThread();
     if (bVar1) {
-      iVar2 = Party_AreWeHost(param_1);
+      iVar2 = Party_AreWeHost(party);
       if (iVar2 != 0) {
         iVar2 = (this->m_requests).m_writeOffset - (this->m_requests).m_readOffset;
         while (0 < iVar2) {
@@ -276,10 +275,10 @@ void __thiscall PartyRequestBuffer::SyncRequests(PartyRequestBuffer *this,PartyD
           }
           SpscStream<2048>::Read(&this->m_requests,&local_238,local_240);
           if (local_250[0] == 0) {
-            PartyHost_RemovePlayer(param_1,local_238,(uint)local_234,local_230,local_228);
+            PartyHost_RemovePlayer(party,local_238,(uint)local_234,local_230,local_228);
           }
           else if (local_250[0] == 1) {
-            PartyHost_ClearGo(param_1);
+            PartyHost_ClearGo(party);
           }
           else {
             if (local_250[0] != 2) {
@@ -287,7 +286,7 @@ void __thiscall PartyRequestBuffer::SyncRequests(PartyRequestBuffer *this,PartyD
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\party_request.cpp"
                                  ,0x74,ASSERT_TYPE_ASSERT,"","Unhandled party request type %u\n");
             }
-            PartyHost_AddBot(param_1,local_238);
+            PartyHost_AddBot(party,local_238);
           }
           SpscStream<2048>::Read(&this->m_requests,local_258,1);
           if (local_248 != (undefined4 *)0x0) {
@@ -316,15 +315,15 @@ void __thiscall PartyRequestBuffer::SyncRequests(PartyRequestBuffer *this,PartyD
 
 // 140479440  SeekW  (universal/spsc_stream.h:73)
 
-void __thiscall SpscStream<2048>::SeekW(SpscStream<2048> *this,int param_1)
+void __thiscall SpscStream<2048>::SeekW(SpscStream<2048> *this,int length)
 
 {
-  if ((int)(this->m_readOffset + (0x800 - this->m_writeOffset)) < param_1) {
+  if ((int)(this->m_readOffset + (0x800 - this->m_writeOffset)) < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\spsc_stream.h",0x4a,
                        ASSERT_TYPE_ASSERT,"(Space( length ))","%s");
   }
-  this->m_writeOffset = this->m_writeOffset + param_1;
+  this->m_writeOffset = this->m_writeOffset + length;
   return;
 }
 
@@ -337,7 +336,7 @@ void __thiscall SpscStream<2048>::SeekW(SpscStream<2048> *this,int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall PartyRequestBuffer::ProcessRequests(PartyRequestBuffer *this,PartyData *param_1)
+void __thiscall PartyRequestBuffer::ProcessRequests(PartyRequestBuffer *this,PartyData *party)
 
 {
   int iVar1;
@@ -353,7 +352,7 @@ void __thiscall PartyRequestBuffer::ProcessRequests(PartyRequestBuffer *this,Par
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  iVar1 = Party_AreWeHost(param_1);
+  iVar1 = Party_AreWeHost(party);
   if (iVar1 != 0) {
     iVar1 = (this->m_requests).m_writeOffset - (this->m_requests).m_readOffset;
     while (0 < iVar1) {
@@ -365,10 +364,10 @@ void __thiscall PartyRequestBuffer::ProcessRequests(PartyRequestBuffer *this,Par
       }
       SpscStream<2048>::Read(&this->m_requests,&local_238,local_240);
       if (local_250[0] == 0) {
-        PartyHost_RemovePlayer(param_1,local_238,(uint)local_234,local_230,local_228);
+        PartyHost_RemovePlayer(party,local_238,(uint)local_234,local_230,local_228);
       }
       else if (local_250[0] == 1) {
-        PartyHost_ClearGo(param_1);
+        PartyHost_ClearGo(party);
       }
       else {
         if (local_250[0] != 2) {
@@ -376,7 +375,7 @@ void __thiscall PartyRequestBuffer::ProcessRequests(PartyRequestBuffer *this,Par
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\party_request.cpp",
                              0x74,ASSERT_TYPE_ASSERT,"","Unhandled party request type %u\n");
         }
-        PartyHost_AddBot(param_1,local_238);
+        PartyHost_AddBot(party,local_238);
       }
       SpscStream<2048>::Read(&this->m_requests,local_258,1);
       if (local_248 != (undefined4 *)0x0) {
@@ -400,15 +399,15 @@ void __thiscall PartyRequestBuffer::ProcessRequests(PartyRequestBuffer *this,Par
 
 // 1404793C0  SeekR  (universal/spsc_stream.h:81)
 
-void __thiscall SpscStream<2048>::SeekR(SpscStream<2048> *this,int param_1)
+void __thiscall SpscStream<2048>::SeekR(SpscStream<2048> *this,int length)
 
 {
-  if ((int)(this->m_writeOffset - this->m_readOffset) < param_1) {
+  if ((int)(this->m_writeOffset - this->m_readOffset) < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\spsc_stream.h",0x52,
                        ASSERT_TYPE_ASSERT,"(Size() >= length)","%s");
   }
-  this->m_readOffset = this->m_readOffset + param_1;
+  this->m_readOffset = this->m_readOffset + length;
   return;
 }
 
@@ -424,10 +423,10 @@ int __thiscall SpscStream<2048>::Size(SpscStream<2048> *this)
 
 // 140479540  Space  (universal/spsc_stream.h:95)
 
-bool __thiscall SpscStream<2048>::Space(SpscStream<2048> *this,int param_1)
+bool __thiscall SpscStream<2048>::Space(SpscStream<2048> *this,int length)
 
 {
-  return param_1 <= (int)(this->m_readOffset + (0x800 - this->m_writeOffset));
+  return length <= (int)(this->m_readOffset + (0x800 - this->m_writeOffset));
 }
 
 

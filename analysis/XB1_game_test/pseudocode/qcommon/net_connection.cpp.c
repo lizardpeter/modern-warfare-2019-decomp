@@ -37,14 +37,13 @@ NetConnection * __thiscall NetConnection::NetConnection(NetConnection *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetConnection * __thiscall NetConnection::operator=(NetConnection *this,NetConnection *param_1)
+NetConnection * __thiscall NetConnection::operator=(NetConnection *this,NetConnection *other)
 
 {
-  undefined1 uVar1;
+  undefined1 localId;
   
-  uVar1 = param_1->m_localId;
-  Update(this,param_1->m_endpoint,uVar1,(netsrc_t)*(undefined4 *)&param_1->m_remoteId,
-         param_1->m_type);
+  localId = other->m_localId;
+  Update(this,other->m_endpoint,localId,(netsrc_t)*(undefined4 *)&other->m_remoteId,other->m_type);
   return this;
 }
 
@@ -53,13 +52,13 @@ NetConnection * __thiscall NetConnection::operator=(NetConnection *this,NetConne
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetConnection * __thiscall NetConnection::operator=(NetConnection *this,NetEndpoint *param_1)
+NetConnection * __thiscall NetConnection::operator=(NetConnection *this,NetEndpoint *endpoint)
 
 {
-  undefined1 uVar1;
+  undefined1 localId;
   
-  uVar1 = this->m_localId;
-  Update(this,param_1,uVar1,(netsrc_t)*(undefined4 *)&this->m_remoteId,this->m_type);
+  localId = this->m_localId;
+  Update(this,endpoint,localId,(netsrc_t)*(undefined4 *)&this->m_remoteId,this->m_type);
   return this;
 }
 
@@ -68,28 +67,28 @@ NetConnection * __thiscall NetConnection::operator=(NetConnection *this,NetEndpo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetConnection * __thiscall NetConnection::operator=(NetConnection *this,netadr_t *param_1)
+NetConnection * __thiscall NetConnection::operator=(NetConnection *this,netadr_t *addr)
 
 {
-  undefined1 uVar1;
-  Type TVar2;
-  bool bVar3;
-  NetEndpoint *pNVar4;
+  undefined1 localId;
+  Type type;
+  bool bVar1;
+  NetEndpoint *endpoint;
   
   if (this->m_endpoint != (NetEndpoint *)0x0) {
-    bVar3 = NetEndpoint::IsOpened(this->m_endpoint);
-    if (!bVar3) {
+    bVar1 = NetEndpoint::IsOpened(this->m_endpoint);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x13e,
                          ASSERT_TYPE_ASSERT,"(m_endpoint == 0 || m_endpoint->IsOpened())",
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      TVar2 = this->m_type;
-      uVar1 = this->m_localId;
-      pNVar4 = NET_AcceptConnection(this,param_1->addrHandleIndex);
-      if (pNVar4 != (NetEndpoint *)0x0) {
-        Update(this,pNVar4,uVar1,(netsrc_t)*(undefined4 *)&param_1->localNetID,TVar2);
+      type = this->m_type;
+      localId = this->m_localId;
+      endpoint = NET_AcceptConnection(this,addr->addrHandleIndex);
+      if (endpoint != (NetEndpoint *)0x0) {
+        Update(this,endpoint,localId,(netsrc_t)*(undefined4 *)&addr->localNetID,type);
       }
       return this;
     }
@@ -105,7 +104,7 @@ NetConnection * __thiscall NetConnection::operator=(NetConnection *this,netadr_t
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::operator==(NetConnection *this,NetConnection *param_1)
+bool __thiscall NetConnection::operator==(NetConnection *this,NetConnection *other)
 
 {
   bool bVar1;
@@ -122,8 +121,8 @@ bool __thiscall NetConnection::operator==(NetConnection *this,NetConnection *par
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      if (param_1->m_endpoint != (NetEndpoint *)0x0) {
-        bVar1 = NetEndpoint::IsOpened(param_1->m_endpoint);
+      if (other->m_endpoint != (NetEndpoint *)0x0) {
+        bVar1 = NetEndpoint::IsOpened(other->m_endpoint);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",
@@ -131,12 +130,12 @@ bool __thiscall NetConnection::operator==(NetConnection *this,NetConnection *par
                              "%s\n\tEndpoint should always be open when referenced by a connection")
           ;
         }
-        if (param_1->m_endpoint != (NetEndpoint *)0x0) {
+        if (other->m_endpoint != (NetEndpoint *)0x0) {
           pNVar4 = NetEndpoint::GetAddress(this->m_endpoint);
           iVar2 = NetAddress::GetIndex(pNVar4);
-          pNVar4 = NetEndpoint::GetAddress(param_1->m_endpoint);
+          pNVar4 = NetEndpoint::GetAddress(other->m_endpoint);
           iVar3 = NetAddress::GetIndex(pNVar4);
-          if ((iVar2 == iVar3) && (*(int *)&param_1->m_remoteId == *(int *)&this->m_remoteId)) {
+          if ((iVar2 == iVar3) && (*(int *)&other->m_remoteId == *(int *)&this->m_remoteId)) {
             bVar1 = true;
           }
           else {
@@ -160,7 +159,7 @@ bool __thiscall NetConnection::operator==(NetConnection *this,NetConnection *par
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::operator==(NetConnection *this,netadr_t *param_1)
+bool __thiscall NetConnection::operator==(NetConnection *this,netadr_t *addr)
 
 {
   bool bVar1;
@@ -178,8 +177,8 @@ bool __thiscall NetConnection::operator==(NetConnection *this,netadr_t *param_1)
     if (this->m_endpoint != (NetEndpoint *)0x0) {
       this_00 = NetEndpoint::GetAddress(this->m_endpoint);
       iVar2 = NetAddress::GetIndex(this_00);
-      if ((iVar2 == param_1->addrHandleIndex) &&
-         (*(int *)&param_1->localNetID == *(int *)&this->m_remoteId)) {
+      if ((iVar2 == addr->addrHandleIndex) &&
+         (*(int *)&addr->localNetID == *(int *)&this->m_remoteId)) {
         return true;
       }
       return false;
@@ -195,7 +194,7 @@ bool __thiscall NetConnection::operator==(NetConnection *this,netadr_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::operator!=(NetConnection *this,netadr_t *param_1)
+bool __thiscall NetConnection::operator!=(NetConnection *this,netadr_t *other)
 
 {
   bool bVar1;
@@ -213,8 +212,8 @@ bool __thiscall NetConnection::operator!=(NetConnection *this,netadr_t *param_1)
     if (this->m_endpoint != (NetEndpoint *)0x0) {
       this_00 = NetEndpoint::GetAddress(this->m_endpoint);
       iVar2 = NetAddress::GetIndex(this_00);
-      if ((iVar2 == param_1->addrHandleIndex) &&
-         (*(int *)&param_1->localNetID == *(int *)&this->m_remoteId)) {
+      if ((iVar2 == other->addrHandleIndex) &&
+         (*(int *)&other->localNetID == *(int *)&this->m_remoteId)) {
         return false;
       }
       return true;
@@ -233,12 +232,12 @@ bool __thiscall NetConnection::operator!=(NetConnection *this,netadr_t *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-NetConnection::Open(NetConnection *this,netsrc_t param_1,XSESSION_INFO *param_2,XNADDR *param_3,
-                   netsrc_t param_4,Type param_5)
+NetConnection::Open(NetConnection *this,netsrc_t localNetId,XSESSION_INFO *sessionInfo,XNADDR *addr,
+                   netsrc_t netId,Type type)
 
 {
   bool bVar1;
-  NetEndpoint *pNVar2;
+  NetEndpoint *endpoint;
   undefined7 in_register_00000011;
   undefined1 auStackY_78 [32];
   netadr_t local_48;
@@ -260,35 +259,35 @@ NetConnection::Open(NetConnection *this,netsrc_t param_1,XSESSION_INFO *param_2,
                          "%s\n\tConnection already open - close first");
     }
   }
-  bVar1 = XSESSION_INFO::IsValidSessionId(param_2);
+  bVar1 = XSESSION_INFO::IsValidSessionId(sessionInfo);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(sessionInfo.IsValidSessionId())",
                        "%s\n\tSecurity id/key not initialized correctly");
   }
-  bVar1 = XNADDR::IsNull(param_3);
+  bVar1 = XNADDR::IsNull(addr);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(!addr.IsNull())","%s\n\tInvalid remote address");
   }
-  if ((int)CONCAT71(in_register_00000011,param_1) == 2) {
+  if ((int)CONCAT71(in_register_00000011,localNetId) == 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(localNetId != NS_SERVER)",
                        "%s\n\tHost should not initiate connections");
   }
-  bVar1 = NET_OpenConnection(param_2,param_3,param_4,&local_48);
-  pNVar2 = NET_AcceptConnection(this,local_48.addrHandleIndex);
-  if (pNVar2 != (NetEndpoint *)0x0) {
-    Update(this,pNVar2,param_1,local_48.localNetID,param_5);
+  bVar1 = NET_OpenConnection(sessionInfo,addr,netId,&local_48);
+  endpoint = NET_AcceptConnection(this,local_48.addrHandleIndex);
+  if (endpoint != (NetEndpoint *)0x0) {
+    Update(this,endpoint,localNetId,local_48.localNetID,type);
     if (bVar1) {
       GetString(this);
       Com_Printf(0x19,"[NET] Opening connection %s:%s\n");
     }
     else {
-      XNADDR::GetString(param_3);
+      XNADDR::GetString(addr);
       Com_PrintWarning(0x19,"[NET] Failed to open connection to %s\n");
     }
     return bVar1;
@@ -304,7 +303,7 @@ NetConnection::Open(NetConnection *this,netsrc_t param_1,XSESSION_INFO *param_2,
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetConnection::Close(NetConnection *this,NetCloseStyle param_1)
+void __thiscall NetConnection::Close(NetConnection *this,NetCloseStyle closeStyle)
 
 {
   bool bVar1;
@@ -320,7 +319,7 @@ void __thiscall NetConnection::Close(NetConnection *this,NetCloseStyle param_1)
     if (this->m_endpoint != (NetEndpoint *)0x0) {
       GetString(this);
       Com_Printf(0x19,"[NET] Closing connection %s:%s %s\n");
-      NET_CloseConnection(this,param_1);
+      NET_CloseConnection(this,closeStyle);
       NetEndpoint::Unbind(this->m_endpoint,this);
       bVar1 = IsLoopback(this);
       if (!bVar1) {
@@ -346,11 +345,11 @@ void __thiscall NetConnection::Close(NetConnection *this,NetCloseStyle param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-NetConnection::Accept(NetConnection *this,netadr_t *param_1,Type param_2,AcceptStyle param_3)
+NetConnection::Accept(NetConnection *this,netadr_t *addr,Type type,AcceptStyle acceptStyle)
 
 {
   bool bVar1;
-  NetEndpoint *pNVar2;
+  NetEndpoint *endpoint;
   netadr_t local_28;
   
   if (this->m_endpoint != (NetEndpoint *)0x0) {
@@ -361,34 +360,34 @@ NetConnection::Accept(NetConnection *this,netadr_t *param_1,Type param_2,AcceptS
                          ASSERT_TYPE_ASSERT,"(m_endpoint == 0 || m_endpoint->IsOpened())",
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
-    if ((this->m_endpoint != (NetEndpoint *)0x0) && (param_3 != ACCEPT_REPLACE)) {
+    if ((this->m_endpoint != (NetEndpoint *)0x0) && (acceptStyle != ACCEPT_REPLACE)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x75,
                          ASSERT_TYPE_ASSERT,"(!IsOpened() || acceptStyle == ACCEPT_REPLACE)",
                          "%s\n\tConnection already open - close first");
     }
   }
-  pNVar2 = NET_AcceptConnection(this,param_1->addrHandleIndex);
-  if (pNVar2 == (NetEndpoint *)0x0) {
-    local_28.addrHandleIndex = param_1->addrHandleIndex;
-    local_28.type = param_1->type;
-    local_28.ip[0] = param_1->ip[0];
-    local_28.ip[1] = param_1->ip[1];
-    local_28.ip[2] = param_1->ip[2];
-    local_28.ip[3] = param_1->ip[3];
-    local_28.port = param_1->port;
-    local_28.flags = param_1->flags;
-    local_28.localNetID = param_1->localNetID;
-    local_28._13_3_ = *(undefined3 *)&param_1->field_0xd;
+  endpoint = NET_AcceptConnection(this,addr->addrHandleIndex);
+  if (endpoint == (NetEndpoint *)0x0) {
+    local_28.addrHandleIndex = addr->addrHandleIndex;
+    local_28.type = addr->type;
+    local_28.ip[0] = addr->ip[0];
+    local_28.ip[1] = addr->ip[1];
+    local_28.ip[2] = addr->ip[2];
+    local_28.ip[3] = addr->ip[3];
+    local_28.port = addr->port;
+    local_28.flags = addr->flags;
+    local_28.localNetID = addr->localNetID;
+    local_28._13_3_ = *(undefined3 *)&addr->field_0xd;
     NET_AdrToString(&local_28);
     Com_PrintWarning(0x20019,"[NET] Failed to accept connection %s\n");
   }
   else {
-    Update(this,pNVar2,NS_MAXCLIENTS,(netsrc_t)*(undefined4 *)&param_1->localNetID,param_2);
+    Update(this,endpoint,NS_MAXCLIENTS,(netsrc_t)*(undefined4 *)&addr->localNetID,type);
     GetString(this);
     Com_Printf(0x19,"[NET] Accepted connection %s:%s\n");
   }
-  return pNVar2 != (NetEndpoint *)0x0;
+  return endpoint != (NetEndpoint *)0x0;
 }
 
 
@@ -406,33 +405,33 @@ bool __thiscall NetConnection::Reconnect(NetConnection *this)
   longlong lVar2;
   bool bVar3;
   NetEndpoint *this_00;
-  bdReference<bdCommonAddr> *pbVar4;
-  bdSecurityID *pbVar5;
+  bdReference<bdCommonAddr> *commonAddr;
+  bdSecurityID *secId;
   NetAddress *this_01;
-  bdReference<bdAddrHandle> *pbVar6;
-  uint uVar7;
+  bdReference<bdAddrHandle> *pbVar4;
+  uint openFlags;
   bdReference<bdAddrHandle> bStackX_10;
   
   if ((net_reconnect->current).enabled != false) {
     this_00 = GetEndpoint(this);
     bStackX_10.m_ptr = (bdAddrHandle *)0x0;
-    pbVar4 = NetEndpoint::GetCommonAddr(this_00);
-    pbVar5 = NetEndpoint::GetSecurityId(this_00);
-    uVar7 = 0;
+    commonAddr = NetEndpoint::GetCommonAddr(this_00);
+    secId = NetEndpoint::GetSecurityId(this_00);
+    openFlags = 0;
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-    dwRegisterAddress(pbVar5,pbVar4,&bStackX_10);
+    dwRegisterAddress(secId,commonAddr,&bStackX_10);
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
     bVar3 = SV_IsDemoPlaying();
     if (bVar3) {
-      uVar7 = 2;
+      openFlags = 2;
     }
     Sys_EnterCriticalSection(CRITSECT_DEMONWARE);
-    bVar3 = dwOpenConnection(pbVar5,&bStackX_10,uVar7);
+    bVar3 = dwOpenConnection(secId,&bStackX_10,openFlags);
     Sys_LeaveCriticalSection(CRITSECT_DEMONWARE);
     if (bVar3) {
       this_01 = NetEndpoint::GetAddress(this_00);
-      pbVar6 = NetAddress::GetHandle(this_01);
-      if (bStackX_10.m_ptr != pbVar6->m_ptr) {
+      pbVar4 = NetAddress::GetHandle(this_01);
+      if (bStackX_10.m_ptr != pbVar4->m_ptr) {
         NetEndpoint::Update(this_00,&bStackX_10);
       }
     }
@@ -456,7 +455,7 @@ bool __thiscall NetConnection::Reconnect(NetConnection *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetConnection::Migrate(NetConnection *this,netsrc_t param_1,netsrc_t param_2)
+void __thiscall NetConnection::Migrate(NetConnection *this,netsrc_t localId,netsrc_t remoteId)
 
 {
   bool bVar1;
@@ -470,7 +469,7 @@ void __thiscall NetConnection::Migrate(NetConnection *this,netsrc_t param_1,nets
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      Update(this,this->m_endpoint,param_1,param_2,this->m_type);
+      Update(this,this->m_endpoint,localId,remoteId,this->m_type);
       return;
     }
   }
@@ -484,15 +483,15 @@ void __thiscall NetConnection::Migrate(NetConnection *this,netsrc_t param_1,nets
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::Migrate(NetConnection *this,XNADDR *param_1)
+bool __thiscall NetConnection::Migrate(NetConnection *this,XNADDR *addr)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
-  bdReference<bdCommonAddr> bVar4;
+  bdReference<bdCommonAddr> commonAddr;
   NetAddress *this_00;
-  bdReference<bdAddrHandle> *pbVar5;
+  bdReference<bdAddrHandle> *addrHandle;
   undefined8 *local_res8;
   
   if (this->m_endpoint != (NetEndpoint *)0x0) {
@@ -504,10 +503,10 @@ bool __thiscall NetConnection::Migrate(NetConnection *this,XNADDR *param_1)
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      bVar4 = XNADDR::ToCommonAddr(param_1);
+      commonAddr = XNADDR::ToCommonAddr(addr);
       this_00 = GetAddress(this);
-      pbVar5 = NetAddress::GetHandle(this_00);
-      bVar3 = dwMigrateConnection(pbVar5,(bdReference<bdCommonAddr> *)bVar4.m_ptr);
+      addrHandle = NetAddress::GetHandle(this_00);
+      bVar3 = dwMigrateConnection(addrHandle,(bdReference<bdCommonAddr> *)commonAddr.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -531,8 +530,7 @@ bool __thiscall NetConnection::Migrate(NetConnection *this,XNADDR *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall
-NetConnection::Set(NetConnection *this,netsrc_t param_1,netsrc_t param_2,Type param_3)
+void __thiscall NetConnection::Set(NetConnection *this,netsrc_t localId,netsrc_t remoteId,Type type)
 
 {
   bool bVar1;
@@ -555,12 +553,12 @@ NetConnection::Set(NetConnection *this,netsrc_t param_1,netsrc_t param_2,Type pa
                          "%s\n\tCannot set after connection is opened");
     }
   }
-  uVar2 = (undefined4)CONCAT71(in_register_00000011,param_1);
+  uVar2 = (undefined4)CONCAT71(in_register_00000011,localId);
   this->m_localId = (char)uVar2;
   this->field_0x11 = (char)((uint)uVar2 >> 8);
   this->_padding_ = (short)((uint)uVar2 >> 0x10);
-  *(int *)&this->m_remoteId = (int)CONCAT71(in_register_00000081,param_2);
-  this->m_type = param_3;
+  *(int *)&this->m_remoteId = (int)CONCAT71(in_register_00000081,remoteId);
+  this->m_type = type;
   return;
 }
 
@@ -571,26 +569,26 @@ NetConnection::Set(NetConnection *this,netsrc_t param_1,netsrc_t param_2,Type pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *param_1)
+bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *msg)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
+  undefined1 fromLocalNetID;
+  bool bVar1;
   Online_ErrorReporting *this_00;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
                        "%s\n\tCannot send peer-to-peer traffic reliably");
   }
-  bVar2 = IsOpened(this);
-  if (!bVar2) {
+  bVar1 = IsOpened(this);
+  if (!bVar1) {
     this_00 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError
               (this_00,NET_CONNECTION_SEND_RELIABLE_ON_NON_CONNECTED,(char *)0x0);
@@ -602,8 +600,8 @@ bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *param_1)
   }
   GetNetadr(this,&local_28);
   OnSend(this,0);
-  uVar1 = this->m_localId;
-  RMsg_AddMessage(&local_28,param_1,uVar1);
+  fromLocalNetID = this->m_localId;
+  RMsg_AddMessage(&local_28,msg,fromLocalNetID);
   return true;
 }
 
@@ -614,35 +612,35 @@ bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *param_1,uint param_2)
+bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *msg,uint sendFlags)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
-  State SVar3;
+  undefined1 fromLocalNetID;
+  bool bVar1;
+  State SVar2;
   Online_ErrorReporting *this_00;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
                        "%s\n\tCannot send peer-to-peer traffic reliably");
   }
-  if (((param_2 & 4) != 0) && (SVar3 = GetState(this), SVar3 != STATE_CONNECTED)) {
+  if (((sendFlags & 4) != 0) && (SVar2 = GetState(this), SVar2 != STATE_CONNECTED)) {
     return false;
   }
-  bVar2 = IsOpened(this);
-  if (bVar2) {
+  bVar1 = IsOpened(this);
+  if (bVar1) {
     GetNetadr(this,&local_28);
-    OnSend(this,param_2);
-    uVar1 = this->m_localId;
-    RMsg_AddMessage(&local_28,param_1,uVar1);
-    if ((param_2 & 2) != 0) {
+    OnSend(this,sendFlags);
+    fromLocalNetID = this->m_localId;
+    RMsg_AddMessage(&local_28,msg,fromLocalNetID);
+    if ((sendFlags & 2) != 0) {
       RMsg_SendMessages();
     }
     return true;
@@ -665,40 +663,40 @@ bool __thiscall NetConnection::SendReliable(NetConnection *this,msg_t *param_1,u
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-NetConnection::SendReliable(NetConnection *this,msg_t *param_1,uint param_2,uint *param_3)
+NetConnection::SendReliable(NetConnection *this,msg_t *msg,uint sendFlags,uint *outHandle)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
-  State SVar3;
+  undefined1 fromLocalNetID;
+  bool bVar1;
+  State SVar2;
   Online_ErrorReporting *this_00;
   undefined1 auStackY_68 [32];
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
                        "%s\n\tCannot send peer-to-peer traffic reliably");
   }
-  if (((param_2 & 4) != 0) && (SVar3 = GetState(this), SVar3 != STATE_CONNECTED)) {
+  if (((sendFlags & 4) != 0) && (SVar2 = GetState(this), SVar2 != STATE_CONNECTED)) {
     return false;
   }
-  bVar2 = IsOpened(this);
-  if (bVar2) {
+  bVar1 = IsOpened(this);
+  if (bVar1) {
     GetNetadr(this,&local_38);
-    OnSend(this,param_2);
-    uVar1 = this->m_localId;
-    if (param_3 == (uint *)0x0) {
-      RMsg_AddMessage(&local_38,param_1,uVar1);
+    OnSend(this,sendFlags);
+    fromLocalNetID = this->m_localId;
+    if (outHandle == (uint *)0x0) {
+      RMsg_AddMessage(&local_38,msg,fromLocalNetID);
     }
     else {
-      RMsg_AddMessageWithHandle(&local_38,param_1,param_3,uVar1);
+      RMsg_AddMessageWithHandle(&local_38,msg,outHandle,fromLocalNetID);
     }
-    if ((param_2 & 2) != 0) {
+    if ((sendFlags & 2) != 0) {
       RMsg_SendMessages();
     }
     return true;
@@ -720,18 +718,18 @@ NetConnection::SendReliable(NetConnection *this,msg_t *param_1,uint param_2,uint
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::SendReliable(NetConnection *this,char *param_1)
+bool __thiscall NetConnection::SendReliable(NetConnection *this,char *string)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
+  undefined1 fromLocalNetID;
+  bool bVar1;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
@@ -739,8 +737,8 @@ bool __thiscall NetConnection::SendReliable(NetConnection *this,char *param_1)
   }
   GetNetadr(this,&local_28);
   OnSend(this,0x20);
-  uVar1 = this->m_localId;
-  RMsg_AddPrint(&local_28,param_1,uVar1);
+  fromLocalNetID = this->m_localId;
+  RMsg_AddPrint(&local_28,string,fromLocalNetID);
   return true;
 }
 
@@ -751,28 +749,28 @@ bool __thiscall NetConnection::SendReliable(NetConnection *this,char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::SendReliable(NetConnection *this,char *param_1,uint param_2)
+bool __thiscall NetConnection::SendReliable(NetConnection *this,char *string,uint sendFlags)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
+  undefined1 fromLocalNetID;
+  bool bVar1;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
                        "%s\n\tCannot send peer-to-peer traffic reliably");
   }
   GetNetadr(this,&local_28);
-  OnSend(this,param_2);
-  uVar1 = this->m_localId;
-  RMsg_AddPrint(&local_28,param_1,uVar1);
-  if ((param_2 & 2) != 0) {
+  OnSend(this,sendFlags);
+  fromLocalNetID = this->m_localId;
+  RMsg_AddPrint(&local_28,string,fromLocalNetID);
+  if ((sendFlags & 2) != 0) {
     RMsg_SendMessages();
   }
   return true;
@@ -817,19 +815,19 @@ void __thiscall NetConnection::DropReliable(NetConnection *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall NetConnection::SendUnreliable(NetConnection *this,uchar *param_1,int param_2)
+int __thiscall NetConnection::SendUnreliable(NetConnection *this,uchar *data,int length)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
-  int iVar3;
+  undefined1 sock;
+  bool bVar1;
+  int iVar2;
   undefined1 auStackY_68 [32];
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
@@ -837,9 +835,9 @@ int __thiscall NetConnection::SendUnreliable(NetConnection *this,uchar *param_1,
   }
   GetNetadr(this,&local_38);
   OnSend(this,8);
-  uVar1 = this->m_localId;
-  iVar3 = NET_OutOfBandData(uVar1,&local_38,param_1,param_2,8);
-  return iVar3;
+  sock = this->m_localId;
+  iVar2 = NET_OutOfBandData(sock,&local_38,data,length,8);
+  return iVar2;
 }
 
 
@@ -850,29 +848,29 @@ int __thiscall NetConnection::SendUnreliable(NetConnection *this,uchar *param_1,
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __thiscall
-NetConnection::SendUnreliable(NetConnection *this,uchar *param_1,int param_2,uint param_3)
+NetConnection::SendUnreliable(NetConnection *this,uchar *data,int length,uint sendFlags)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
-  int iVar3;
+  undefined1 sock;
+  bool bVar1;
+  int iVar2;
   undefined1 auStackY_78 [32];
   netadr_t local_48;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
                        "%s\n\tPeer-to-peer traffic should be provided local id explicitly");
   }
   GetNetadr(this,&local_48);
-  OnSend(this,param_3);
-  uVar1 = this->m_localId;
-  iVar3 = NET_OutOfBandData(uVar1,&local_48,param_1,param_2,param_3);
-  return iVar3;
+  OnSend(this,sendFlags);
+  sock = this->m_localId;
+  iVar2 = NET_OutOfBandData(sock,&local_48,data,length,sendFlags);
+  return iVar2;
 }
 
 
@@ -882,19 +880,19 @@ NetConnection::SendUnreliable(NetConnection *this,uchar *param_1,int param_2,uin
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall NetConnection::SendUnreliable(NetConnection *this,char *param_1)
+int __thiscall NetConnection::SendUnreliable(NetConnection *this,char *string)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
-  int iVar3;
+  undefined1 sock;
+  bool bVar1;
+  int iVar2;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  bVar2 = IsP2P(this);
-  if (bVar2) {
+  bVar1 = IsP2P(this);
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"(!IsP2P())",
@@ -902,9 +900,9 @@ int __thiscall NetConnection::SendUnreliable(NetConnection *this,char *param_1)
   }
   GetNetadr(this,&local_28);
   OnSend(this,0x20);
-  uVar1 = this->m_localId;
-  iVar3 = NET_OutOfBandPrint(uVar1,&local_28,param_1);
-  return iVar3;
+  sock = this->m_localId;
+  iVar2 = NET_OutOfBandPrint(sock,&local_28,string);
+  return iVar2;
 }
 
 
@@ -914,24 +912,23 @@ int __thiscall NetConnection::SendUnreliable(NetConnection *this,char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall
-NetConnection::SendP2P(NetConnection *this,netsrc_t param_1,uchar *param_2,int param_3)
+int __thiscall NetConnection::SendP2P(NetConnection *this,netsrc_t localId,uchar *data,int length)
 
 {
-  undefined1 uVar1;
-  int iVar2;
+  undefined1 sock;
+  int iVar1;
   undefined7 in_register_00000011;
   undefined1 auStackY_68 [32];
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (((uint)CONCAT71(in_register_00000011,param_1) < 2) && (*(uint *)&this->m_remoteId < 2)) {
+  if (((uint)CONCAT71(in_register_00000011,localId) < 2) && (*(uint *)&this->m_remoteId < 2)) {
     GetNetadr(this,&local_38);
     OnSend(this,8);
-    uVar1 = this->m_localId;
-    iVar2 = NET_OutOfBandData(uVar1,&local_38,param_2,param_3,8);
-    return iVar2;
+    sock = this->m_localId;
+    iVar1 = NET_OutOfBandData(sock,&local_38,data,length,8);
+    return iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x126,
@@ -948,23 +945,23 @@ NetConnection::SendP2P(NetConnection *this,netsrc_t param_1,uchar *param_2,int p
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __thiscall
-NetConnection::SendP2P(NetConnection *this,netsrc_t param_1,uchar *param_2,int param_3,uint param_4)
+NetConnection::SendP2P(NetConnection *this,netsrc_t localId,uchar *data,int length,uint sendFlags)
 
 {
-  undefined1 uVar1;
-  int iVar2;
+  undefined1 sock;
+  int iVar1;
   undefined7 in_register_00000011;
   undefined1 auStackY_68 [32];
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (((uint)CONCAT71(in_register_00000011,param_1) < 2) && (*(uint *)&this->m_remoteId < 2)) {
+  if (((uint)CONCAT71(in_register_00000011,localId) < 2) && (*(uint *)&this->m_remoteId < 2)) {
     GetNetadr(this,&local_38);
-    OnSend(this,param_4);
-    uVar1 = this->m_localId;
-    iVar2 = NET_OutOfBandData(uVar1,&local_38,param_2,param_3,param_4);
-    return iVar2;
+    OnSend(this,sendFlags);
+    sock = this->m_localId;
+    iVar1 = NET_OutOfBandData(sock,&local_38,data,length,sendFlags);
+    return iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x126,
@@ -980,23 +977,23 @@ NetConnection::SendP2P(NetConnection *this,netsrc_t param_1,uchar *param_2,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall NetConnection::SendP2P(NetConnection *this,netsrc_t param_1,char *param_2)
+int __thiscall NetConnection::SendP2P(NetConnection *this,netsrc_t localId,char *string)
 
 {
-  undefined1 uVar1;
-  int iVar2;
+  undefined1 sock;
+  int iVar1;
   undefined7 in_register_00000011;
   undefined1 auStackY_58 [32];
   netadr_t local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (((uint)CONCAT71(in_register_00000011,param_1) < 2) && (*(uint *)&this->m_remoteId < 2)) {
+  if (((uint)CONCAT71(in_register_00000011,localId) < 2) && (*(uint *)&this->m_remoteId < 2)) {
     GetNetadr(this,&local_28);
     OnSend(this,0x20);
-    uVar1 = this->m_localId;
-    iVar2 = NET_OutOfBandPrint(uVar1,&local_28,param_2);
-    return iVar2;
+    sock = this->m_localId;
+    iVar1 = NET_OutOfBandPrint(sock,&local_28,string);
+    return iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x132,
@@ -1030,10 +1027,10 @@ bool __thiscall NetConnection::IsOpened(NetConnection *this)
 
 // 140F81F80  Core_strcpy<22>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<22>(char (*param_1) [22],char *param_2)
+void __cdecl Core_strcpy<22>(char (*dest) [22],char *src)
 
 {
-  Core_strcpy(*param_1,0x16,param_2);
+  Core_strcpy(*dest,0x16,src);
   return;
 }
 
@@ -1254,15 +1251,15 @@ bool __thiscall NetConnection::IsDedicated(NetConnection *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uchar __cdecl truncate_cast<unsigned_char,enum_netsrc_t>(netsrc_t param_1)
+uchar __cdecl truncate_cast<unsigned_char,enum_netsrc_t>(netsrc_t val)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,val);
   if ((-1 < (int)uVar1) && (uVar1 < 0x100)) {
-    return param_1;
+    return val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1353,7 +1350,7 @@ bool __thiscall NetConnection::IsP2P(NetConnection *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::CompareAddr(NetConnection *this,netadr_t *param_1)
+bool __thiscall NetConnection::CompareAddr(NetConnection *this,netadr_t *addr)
 
 {
   bool bVar1;
@@ -1371,7 +1368,7 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,netadr_t *param_1
     if (this->m_endpoint != (NetEndpoint *)0x0) {
       this_00 = NetEndpoint::GetAddress(this->m_endpoint);
       iVar2 = NetAddress::GetIndex(this_00);
-      return iVar2 == param_1->addrHandleIndex;
+      return iVar2 == addr->addrHandleIndex;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -1386,7 +1383,7 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,netadr_t *param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::CompareAddr(NetConnection *this,XNADDR *param_1)
+bool __thiscall NetConnection::CompareAddr(NetConnection *this,XNADDR *xnaddr)
 
 {
   bool bVar1;
@@ -1410,7 +1407,7 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,XNADDR *param_1)
       this_00 = GetAddress(this);
       pbVar3 = NetAddress::GetHandle(this_00);
       bdCommonAddr::serialize((pbVar3->m_ptr->m_endpoint).m_ca.m_ptr,local_78);
-      iVar2 = memcmp(param_1,local_78,0x54);
+      iVar2 = memcmp(xnaddr,local_78,0x54);
       if (iVar2 == 0) {
         return true;
       }
@@ -1424,7 +1421,7 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,XNADDR *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::CompareAddr(NetConnection *this,NetConnection *param_1)
+bool __thiscall NetConnection::CompareAddr(NetConnection *this,NetConnection *connection)
 
 {
   bool bVar1;
@@ -1441,8 +1438,8 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,NetConnection *pa
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      if (param_1->m_endpoint != (NetEndpoint *)0x0) {
-        bVar1 = NetEndpoint::IsOpened(param_1->m_endpoint);
+      if (connection->m_endpoint != (NetEndpoint *)0x0) {
+        bVar1 = NetEndpoint::IsOpened(connection->m_endpoint);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",
@@ -1450,10 +1447,10 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,NetConnection *pa
                              "%s\n\tEndpoint should always be open when referenced by a connection")
           ;
         }
-        if (param_1->m_endpoint != (NetEndpoint *)0x0) {
+        if (connection->m_endpoint != (NetEndpoint *)0x0) {
           pNVar4 = NetEndpoint::GetAddress(this->m_endpoint);
           iVar2 = NetAddress::GetIndex(pNVar4);
-          pNVar4 = NetEndpoint::GetAddress(param_1->m_endpoint);
+          pNVar4 = NetEndpoint::GetAddress(connection->m_endpoint);
           iVar3 = NetAddress::GetIndex(pNVar4);
           return iVar2 == iVar3;
         }
@@ -1475,14 +1472,14 @@ bool __thiscall NetConnection::CompareAddr(NetConnection *this,NetConnection *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::CompareSession(NetConnection *this,XSESSION_INFO *param_1)
+bool __thiscall NetConnection::CompareSession(NetConnection *this,XSESSION_INFO *other)
 
 {
   bool bVar1;
   NetAddress *this_00;
   bdReference<bdAddrHandle> *pbVar2;
   NetSession *this_01;
-  XSECURITY_INFO *pXVar3;
+  XSECURITY_INFO *security;
   undefined1 auStackY_138 [32];
   XSESSION_INFO local_f8;
   XNADDR local_88;
@@ -1529,11 +1526,11 @@ bool __thiscall NetConnection::CompareSession(NetConnection *this,XSESSION_INFO 
                            ,ASSERT_TYPE_ASSERT,"(IsOpened())","%s");
       }
       this_01 = NetEndpoint::GetSession(this->m_endpoint);
-      pXVar3 = NetSession::GetSecurityInfo(this_01);
-      XSESSION_INFO::Set(&local_f8,pXVar3,&local_88);
+      security = NetSession::GetSecurityInfo(this_01);
+      XSESSION_INFO::Set(&local_f8,security,&local_88);
     }
   }
-  bVar1 = XSESSION_INFO::operator==(&local_f8,param_1);
+  bVar1 = XSESSION_INFO::operator==(&local_f8,other);
   bdSecurityKey::~bdSecurityKey(&local_f8.m_security.m_key);
   bdSecurityID::~bdSecurityID(&local_f8.m_security.m_id);
   return bVar1;
@@ -1629,7 +1626,7 @@ netadr_t * __thiscall NetConnection::GetNetadr(NetConnection *this,netadr_t *__r
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::GetXnaddr(NetConnection *this,XNADDR *param_1)
+bool __thiscall NetConnection::GetXnaddr(NetConnection *this,XNADDR *outAddr)
 
 {
   bool bVar1;
@@ -1647,7 +1644,7 @@ bool __thiscall NetConnection::GetXnaddr(NetConnection *this,XNADDR *param_1)
     if (this->m_endpoint != (NetEndpoint *)0x0) {
       this_00 = GetAddress(this);
       pbVar2 = NetAddress::GetHandle(this_00);
-      bdCommonAddr::serialize((pbVar2->m_ptr->m_endpoint).m_ca.m_ptr,param_1->addrBuff);
+      bdCommonAddr::serialize((pbVar2->m_ptr->m_endpoint).m_ca.m_ptr,outAddr->addrBuff);
       return true;
     }
   }
@@ -1661,14 +1658,14 @@ bool __thiscall NetConnection::GetXnaddr(NetConnection *this,XNADDR *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall NetConnection::GetSessionInfo(NetConnection *this,XSESSION_INFO *param_1)
+bool __thiscall NetConnection::GetSessionInfo(NetConnection *this,XSESSION_INFO *outSession)
 
 {
   bool bVar1;
   NetAddress *this_00;
   bdReference<bdAddrHandle> *pbVar2;
   NetSession *this_01;
-  XSECURITY_INFO *pXVar3;
+  XSECURITY_INFO *security;
   undefined1 auStackY_b8 [32];
   XNADDR local_88;
   ulonglong local_28;
@@ -1705,8 +1702,8 @@ bool __thiscall NetConnection::GetSessionInfo(NetConnection *this,XSESSION_INFO 
       }
       if (this->m_endpoint != (NetEndpoint *)0x0) {
         this_01 = NetEndpoint::GetSession(this->m_endpoint);
-        pXVar3 = NetSession::GetSecurityInfo(this_01);
-        XSESSION_INFO::Set(param_1,pXVar3,&local_88);
+        security = NetSession::GetSecurityInfo(this_01);
+        XSESSION_INFO::Set(outSession,security,&local_88);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -1753,33 +1750,33 @@ XSECURITY_INFO * __thiscall NetConnection::GetSecurityInfo(NetConnection *this)
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,uchar param_5,
-          char *param_6,char *param_7,char *param_8,uchar param_9,char *param_10,float param_11,
-          char *param_12,uint param_13,char *param_14,uint param_15,char *param_16,uint param_17,
-          char *param_18,uchar param_19,char *param_20,uchar param_21)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,uchar <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,uchar <args_15>,char *<args_16>,uchar <args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_UInt8(param_1,param_8,param_9);
+        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt8(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt8(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt8(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt8(context,<args_16>,<args_17>);
                     if (bVar1) {
                       return true;
                     }
@@ -1800,24 +1797,24 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,char_*,char_c
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,char_*,char_const_*,char_*,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,uchar param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,int param_11,
-          char *param_12,int param_13)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,int <args_7>,char *<args_8>,
+          int <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -1834,26 +1831,26 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,char_*,char_c
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,float param_5,
-          char *param_6,uint param_7,char *param_8,uint param_9,char *param_10,uint param_11,
-          char *param_12,uchar param_13,char *param_14,uchar param_15)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,float <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          uchar <args_9>,char *<args_10>,uchar <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt8(param_1,param_12,param_13);
+            bVar1 = DLog_UInt8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt8(param_1,param_14,param_15);
+              bVar1 = DLog_UInt8(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -1871,31 +1868,31 @@ DLog_Columns<unsigned_char,char_const_*,float,char_const_*,unsigned_int,char_con
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,char *param_5,
-          char *param_6,uchar param_7,char *param_8,float param_9,char *param_10,uint param_11,
-          char *param_12,uint param_13,char *param_14,uint param_15,char *param_16,uchar param_17,
-          char *param_18,uchar param_19)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,char *<args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,float <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,uchar <args_13>,
+          char *<args_14>,uchar <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt8(param_1,param_16,param_17);
+                bVar1 = DLog_UInt8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt8(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt8(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -1915,21 +1912,21 @@ DLog_Columns<unsigned_char,char_const_*,char_*,char_const_*,unsigned_char,char_c
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,char_*,char_const_*,char_*,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,int param_9,char *param_10,int param_11)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,int <args_5>,char *<args_6>,int <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -1945,17 +1942,17 @@ DLog_Columns<unsigned_char,char_const_*,char_*,char_const_*,char_*,char_const_*,
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,uchar param_5,char *param_6
-          ,uchar param_7)
+          (DLogContext *context,char *name,uint value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1969,19 +1966,19 @@ DLog_Columns<unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,uint param_5,char *param_6,
-          uchar param_7,char *param_8,uchar param_9)
+          (DLogContext *context,char *name,uint value,char *<args_0>,uint <args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,uchar <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt8(param_1,param_6,param_7);
+      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt8(param_1,param_8,param_9);
+        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1996,21 +1993,21 @@ DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,c
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,uint param_5,char *param_6,
-          uint param_7,char *param_8,uchar param_9,char *param_10,uchar param_11)
+          (DLogContext *context,char *name,uint value,char *<args_0>,uint <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,uchar <args_5>,char *<args_6>,uchar <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt8(param_1,param_8,param_9);
+        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt8(param_1,param_10,param_11);
+          bVar1 = DLog_UInt8(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -2026,24 +2023,24 @@ DLog_Columns<unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,ch
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,uint param_5,char *param_6
-          ,uint param_7,char *param_8,uint param_9,char *param_10,uchar param_11,char *param_12,
-          uchar param_13)
+          (DLogContext *context,char *name,float value,char *<args_0>,uint <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,uchar <args_7>,char *<args_8>,
+          uchar <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt8(param_1,param_10,param_11);
+          bVar1 = DLog_UInt8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt8(param_1,param_12,param_13);
+            bVar1 = DLog_UInt8(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -2060,28 +2057,28 @@ DLog_Columns<float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_cons
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,unsigned_char,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,uchar param_5,
-          char *param_6,float param_7,char *param_8,uint param_9,char *param_10,uint param_11,
-          char *param_12,uint param_13,char *param_14,uchar param_15,char *param_16,uchar param_17)
+          (DLogContext *context,char *name,char *value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,uchar <args_11>,char *<args_12>,uchar <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt8(param_1,param_14,param_15);
+              bVar1 = DLog_UInt8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt8(param_1,param_16,param_17);
+                bVar1 = DLog_UInt8(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -2100,17 +2097,17 @@ DLog_Columns<char_*,char_const_*,unsigned_char,char_const_*,float,char_const_*,u
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,int param_5,char *param_6,
-          int param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -2124,19 +2121,19 @@ DLog_Columns<char_*,char_const_*,int,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,char_*,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,int param_7,char *param_8,int param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -2279,33 +2276,34 @@ State __thiscall NetConnection::GetState(NetConnection *this)
 
 bool __cdecl
 DLog_Row<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,float,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_int,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          uchar param_6,char *param_7,char *param_8,char *param_9,uchar param_10,char *param_11,
-          float param_12,char *param_13,uint param_14,char *param_15,uint param_16,char *param_17,
-          uint param_18,char *param_19,uchar param_20,char *param_21,uchar param_22)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,uchar <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,uchar <args_17>,char *<args_18>,
+          uchar <args_19>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if (((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-         (bVar1 = DLog_UInt8(param_1,param_5,param_6), bVar1)) &&
-        ((((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-           (bVar1 = DLog_UInt8(param_1,param_9,param_10), bVar1)) &&
-          ((bVar1 = DLog_Float32(param_1,param_11,param_12), bVar1 &&
-           ((bVar1 = DLog_UInt32(param_1,param_13,param_14), bVar1 &&
-            (bVar1 = DLog_UInt32(param_1,param_15,param_16), bVar1)))))) &&
-         (bVar1 = DLog_UInt32(param_1,param_17,param_18), bVar1)))) &&
-       (((bVar1 = DLog_UInt8(param_1,param_19,param_20), bVar1 &&
-         (bVar1 = DLog_UInt8(param_1,param_21,param_22), bVar1)) &&
-        (bVar1 = DLog_EndRow(param_1), bVar1)))) {
+    bVar1 = DLog_BeginRow(context,name);
+    if (((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+         (bVar1 = DLog_UInt8(context,<args_2>,<args_3>), bVar1)) &&
+        ((((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+           (bVar1 = DLog_UInt8(context,<args_6>,<args_7>), bVar1)) &&
+          ((bVar1 = DLog_Float32(context,<args_8>,<args_9>), bVar1 &&
+           ((bVar1 = DLog_UInt32(context,<args_10>,<args_11>), bVar1 &&
+            (bVar1 = DLog_UInt32(context,<args_12>,<args_13>), bVar1)))))) &&
+         (bVar1 = DLog_UInt32(context,<args_14>,<args_15>), bVar1)))) &&
+       (((bVar1 = DLog_UInt8(context,<args_16>,<args_17>), bVar1 &&
+         (bVar1 = DLog_UInt8(context,<args_18>,<args_19>), bVar1)) &&
+        (bVar1 = DLog_EndRow(context), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -2315,28 +2313,28 @@ DLog_Row<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,char
 
 bool __cdecl
 DLog_Row<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,char_*,char_const_*,char_*,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          uchar param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          int param_12,char *param_13,int param_14)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          int <args_9>,char *<args_10>,int <args_11>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if (((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-         (bVar1 = DLog_UInt8(param_1,param_5,param_6), bVar1)) &&
-        ((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-         (bVar1 = DLog_String(param_1,param_9,param_10,false), bVar1)))) &&
-       ((bVar1 = DLog_Int32(param_1,param_11,param_12), bVar1 &&
-        ((bVar1 = DLog_Int32(param_1,param_13,param_14), bVar1 &&
-         (bVar1 = DLog_EndRow(param_1), bVar1)))))) {
+    bVar1 = DLog_BeginRow(context,name);
+    if (((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+         (bVar1 = DLog_UInt8(context,<args_2>,<args_3>), bVar1)) &&
+        ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+         (bVar1 = DLog_String(context,<args_6>,<args_7>,false), bVar1)))) &&
+       ((bVar1 = DLog_Int32(context,<args_8>,<args_9>), bVar1 &&
+        ((bVar1 = DLog_Int32(context,<args_10>,<args_11>), bVar1 &&
+         (bVar1 = DLog_EndRow(context), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -2377,7 +2375,7 @@ char * __thiscall NetConnection::GetString(NetConnection *this)
       pcVar2 = "SERVER";
     }
     else if (iVar1 - 4U < 10000) {
-      pcVar2 = va("BOT%d");
+      pcVar2 = ::va("BOT%d");
     }
     else {
       pcVar2 = "INVALID";
@@ -2385,7 +2383,7 @@ char * __thiscall NetConnection::GetString(NetConnection *this)
     Core_strcpy(local_78,0x20,pcVar2);
     this_00 = GetAddress(this);
     NetAddress::GetIndex(this_00);
-    pcVar2 = va("%s:%s (%d)");
+    pcVar2 = ::va("%s:%s (%d)");
   }
   return pcVar2;
 }
@@ -2412,7 +2410,7 @@ char * __thiscall NetConnection::GetNetIdString(NetConnection *this)
     return "SERVER";
   }
   if (iVar1 - 4U < 10000) {
-    pcVar2 = va("BOT%d");
+    pcVar2 = ::va("BOT%d");
     return pcVar2;
   }
   return "INVALID";
@@ -2480,31 +2478,31 @@ int __thiscall NetConnection::GetLastRecv(NetConnection *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-NetConnection::GetTelemetry(NetConnection *this,DLogContext *param_1,char *param_2,bool param_3)
+NetConnection::GetTelemetry(NetConnection *this,DLogContext *context,char *prefix,bool includeAddrs)
 
 {
-  undefined1 uVar1;
-  uint uVar2;
-  uint uVar3;
-  uint uVar4;
-  bdAddrHandleStatus bVar5;
-  bdDTLSAssociationState bVar6;
-  code *pcVar7;
-  bool bVar8;
-  uchar uVar9;
-  uchar uVar10;
-  int iVar11;
-  uint uVar12;
-  int iVar13;
-  int iVar14;
-  bdDTLSAssociationTelemetry *pbVar15;
+  undefined1 val;
+  uint value;
+  uint value_00;
+  uint value_01;
+  bdAddrHandleStatus bVar1;
+  bdDTLSAssociationState bVar2;
+  code *pcVar3;
+  bool bVar4;
+  uchar uVar5;
+  uchar uVar6;
+  int iVar7;
+  uint uVar8;
+  int iVar9;
+  int iVar10;
+  bdDTLSAssociationTelemetry *pbVar11;
   NetAddress *this_00;
-  bdReference<bdAddrHandle> *pbVar16;
-  bdReference<bdCommonAddr> *pbVar17;
-  bdSocketRouter *pbVar18;
-  bdAddr *pbVar19;
-  char *pcVar20;
-  float fVar21;
+  bdReference<bdAddrHandle> *pbVar12;
+  bdReference<bdCommonAddr> *pbVar13;
+  bdSocketRouter *pbVar14;
+  bdAddr *pbVar15;
+  char *pcVar16;
+  float value_02;
   undefined1 auStackY_108 [32];
   bdAddrHandle *local_b0;
   char *local_a8;
@@ -2518,9 +2516,9 @@ NetConnection::GetTelemetry(NetConnection *this,DLogContext *param_1,char *param
   if (this->m_endpoint == (NetEndpoint *)0x0) {
     return false;
   }
-  local_a8 = param_2;
-  bVar8 = NetEndpoint::IsOpened(this->m_endpoint);
-  if (!bVar8) {
+  local_a8 = prefix;
+  bVar4 = NetEndpoint::IsOpened(this->m_endpoint);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(m_endpoint == 0 || m_endpoint->IsOpened())",
@@ -2529,22 +2527,22 @@ NetConnection::GetTelemetry(NetConnection *this,DLogContext *param_1,char *param
   if (this->m_endpoint == (NetEndpoint *)0x0) {
     return false;
   }
-  iVar11 = Sys_Milliseconds();
-  pbVar15 = NetEndpoint::GetTelemetry(this->m_endpoint);
+  iVar7 = Sys_Milliseconds();
+  pbVar11 = NetEndpoint::GetTelemetry(this->m_endpoint);
   this_00 = GetAddress(this);
-  pbVar16 = NetAddress::GetHandle(this_00);
-  local_a0 = pbVar16;
-  pbVar17 = NetEndpoint::GetCommonAddr(this->m_endpoint);
+  pbVar12 = NetAddress::GetHandle(this_00);
+  local_a0 = pbVar12;
+  pbVar13 = NetEndpoint::GetCommonAddr(this->m_endpoint);
   NET_EnterCriticalSection();
-  pbVar18 = dwGetSocketRouter();
-  local_b0 = pbVar16->m_ptr;
-  pcVar7 = *(code **)(pbVar18->_padding_ + 0x48);
+  pbVar14 = dwGetSocketRouter();
+  local_b0 = pbVar12->m_ptr;
+  pcVar3 = *(code **)(pbVar14->_padding_ + 0x48);
   if (local_b0 != (bdAddrHandle *)0x0) {
     LOCK();
     *(int *)&local_b0->_padding_ = (int)local_b0->_padding_ + 1;
     UNLOCK();
   }
-  uVar12 = (*pcVar7)(pbVar18,&local_b0);
+  uVar8 = (*pcVar3)(pbVar14,&local_b0);
   NET_ExitCriticalSection();
   local_98[0] = '\0';
   local_98[1] = '\0';
@@ -2612,148 +2610,148 @@ NetConnection::GetTelemetry(NetConnection *this,DLogContext *param_1,char *param
   local_68[0x13] = '\0';
   local_68[0x14] = '\0';
   local_68[0x15] = '\0';
-  if (param_3) {
-    pbVar19 = bdCommonAddr::getPublicAddr(pbVar17->m_ptr);
-    pcVar20 = dwAddrToString(pbVar19);
-    Core_strcpy(local_98,0x16,pcVar20);
-    pbVar19 = bdCommonAddr::getLocalAddrByIndex(pbVar17->m_ptr,0);
-    pcVar20 = dwAddrToString(pbVar19);
-    Core_strcpy(local_80,0x16,pcVar20);
-    pcVar20 = dwAddrToString(&pbVar15->m_peerAddr);
-    Core_strcpy(local_68,0x16,pcVar20);
+  if (includeAddrs) {
+    pbVar15 = bdCommonAddr::getPublicAddr(pbVar13->m_ptr);
+    pcVar16 = dwAddrToString(pbVar15);
+    Core_strcpy(local_98,0x16,pcVar16);
+    pbVar15 = bdCommonAddr::getLocalAddrByIndex(pbVar13->m_ptr,0);
+    pcVar16 = dwAddrToString(pbVar15);
+    Core_strcpy(local_80,0x16,pcVar16);
+    pcVar16 = dwAddrToString(&pbVar11->m_peerAddr);
+    Core_strcpy(local_68,0x16,pcVar16);
   }
-  iVar13 = GetLastRecv(this);
+  iVar9 = GetLastRecv(this);
   if (this->m_endpoint != (NetEndpoint *)0x0) {
-    bVar8 = NetEndpoint::IsOpened(this->m_endpoint);
-    if (!bVar8) {
+    bVar4 = NetEndpoint::IsOpened(this->m_endpoint);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x13e,
                          ASSERT_TYPE_ASSERT,"(m_endpoint == 0 || m_endpoint->IsOpened())",
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      iVar14 = NetEndpoint::GetLastSent(this->m_endpoint);
+      iVar10 = NetEndpoint::GetLastSent(this->m_endpoint);
       goto LAB_140f84e71;
     }
   }
-  iVar14 = 0;
+  iVar10 = 0;
 LAB_140f84e71:
-  uVar9 = truncate_cast<unsigned_char,enum_netsrc_t>((netsrc_t)*(undefined4 *)&this->m_remoteId);
-  uVar1 = this->m_localId;
-  uVar10 = truncate_cast<unsigned_char,enum_netsrc_t>(uVar1);
-  pcVar20 = va("%s_connection");
-  bVar8 = DLog_IsActive();
-  if (bVar8) {
-    bVar8 = DLog_BeginRow(param_1,pcVar20);
-    if (!bVar8) {
+  uVar5 = truncate_cast<unsigned_char,enum_netsrc_t>((netsrc_t)*(undefined4 *)&this->m_remoteId);
+  val = this->m_localId;
+  uVar6 = truncate_cast<unsigned_char,enum_netsrc_t>(val);
+  pcVar16 = ::va("%s_connection");
+  bVar4 = DLog_IsActive();
+  if (bVar4) {
+    bVar4 = DLog_BeginRow(context,pcVar16);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_UInt8(param_1,"local_id",uVar10);
-    if (!bVar8) {
+    bVar4 = DLog_UInt8(context,"local_id",uVar6);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_UInt8(param_1,"remote_id",uVar9);
-    if (!bVar8) {
+    bVar4 = DLog_UInt8(context,"remote_id",uVar5);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_String(param_1,"public_addr",local_98,false);
-    if (!bVar8) {
+    bVar4 = DLog_String(context,"public_addr",local_98,false);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_String(param_1,"private_addr",local_80,false);
-    if (!bVar8) {
+    bVar4 = DLog_String(context,"private_addr",local_80,false);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_Int32(param_1,"last_sent",iVar11 - iVar14);
-    if (!bVar8) {
+    bVar4 = DLog_Int32(context,"last_sent",iVar7 - iVar10);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_Int32(param_1,"last_recv",iVar11 - iVar13);
-    if (!bVar8) {
+    bVar4 = DLog_Int32(context,"last_recv",iVar7 - iVar9);
+    if (!bVar4) {
       return false;
     }
-    bVar8 = DLog_EndRow(param_1);
-    if (!bVar8) {
+    bVar4 = DLog_EndRow(context);
+    if (!bVar4) {
       return false;
     }
-    uVar9 = pbVar15->m_cookieResends;
-    uVar2 = pbVar15->m_establishedMsSinceStart;
-    uVar3 = pbVar15->m_stageCookieAckMsSinceStart;
-    uVar4 = pbVar15->m_stageInitAckMsSinceStart;
-    uVar10 = pbVar15->m_initResends;
-    fVar21 = (float)pbVar15->m_lifetimeMs * 0.001;
-    bVar5 = local_a0->m_ptr->m_status;
-    if (((int)bVar5 < 0) || (0xff < bVar5)) {
+    uVar5 = pbVar11->m_cookieResends;
+    value = pbVar11->m_establishedMsSinceStart;
+    value_00 = pbVar11->m_stageCookieAckMsSinceStart;
+    value_01 = pbVar11->m_stageInitAckMsSinceStart;
+    uVar6 = pbVar11->m_initResends;
+    value_02 = (float)pbVar11->m_lifetimeMs * 0.001;
+    bVar1 = local_a0->m_ptr->m_status;
+    if (((int)bVar1 < 0) || (0xff < bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    bVar6 = pbVar15->m_lastState;
-    if (((int)bVar6 < 0) || (0xff < bVar6)) {
+    bVar2 = pbVar11->m_lastState;
+    if (((int)bVar2 < 0) || (0xff < bVar2)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (((int)uVar12 < 0) || (0xff < uVar12)) {
+    if (((int)uVar8 < 0) || (0xff < uVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    pcVar20 = va("%s_dtls");
-    bVar8 = DLog_IsActive();
-    if (bVar8) {
-      bVar8 = DLog_BeginRow(param_1,pcVar20);
-      if (!bVar8) {
+    pcVar16 = ::va("%s_dtls");
+    bVar4 = DLog_IsActive();
+    if (bVar4) {
+      bVar4 = DLog_BeginRow(context,pcVar16);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt8(param_1,"state",(uchar)uVar12);
-      if (!bVar8) {
+      bVar4 = DLog_UInt8(context,"state",(uchar)uVar8);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt8(param_1,"error",(uchar)bVar6);
-      if (!bVar8) {
+      bVar4 = DLog_UInt8(context,"error",(uchar)bVar2);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_String(param_1,"addr",local_68,false);
-      if (!bVar8) {
+      bVar4 = DLog_String(context,"addr",local_68,false);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt8(param_1,"addr_state",(uchar)bVar5);
-      if (!bVar8) {
+      bVar4 = DLog_UInt8(context,"addr_state",(uchar)bVar1);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_Float32(param_1,"lifetime",fVar21);
-      if (!bVar8) {
+      bVar4 = DLog_Float32(context,"lifetime",value_02);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt32(param_1,"init_ack_time",uVar4);
-      if (!bVar8) {
+      bVar4 = DLog_UInt32(context,"init_ack_time",value_01);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt32(param_1,"cookie_ack_time",uVar3);
-      if (!bVar8) {
+      bVar4 = DLog_UInt32(context,"cookie_ack_time",value_00);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt32(param_1,"established_time",uVar2);
-      if (!bVar8) {
+      bVar4 = DLog_UInt32(context,"established_time",value);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt8(param_1,"init_resends",uVar10);
-      if (!bVar8) {
+      bVar4 = DLog_UInt8(context,"init_resends",uVar6);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_UInt8(param_1,"cookie_resends",uVar9);
-      if (!bVar8) {
+      bVar4 = DLog_UInt8(context,"cookie_resends",uVar5);
+      if (!bVar4) {
         return false;
       }
-      bVar8 = DLog_EndRow(param_1);
-      if (!bVar8) {
+      bVar4 = DLog_EndRow(context);
+      if (!bVar4) {
         return false;
       }
       return true;
     }
   }
-  param_1->error = DLOG_ERROR_NOT_ACTIVE;
+  context->error = DLOG_ERROR_NOT_ACTIVE;
   return false;
 }
 
@@ -2870,8 +2868,8 @@ char * __thiscall NetConnection::GetTypeString(NetConnection *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-NetConnection::Init(NetConnection *this,NetEndpoint *param_1,netsrc_t param_2,netsrc_t param_3,
-                   Type param_4)
+NetConnection::Init(NetConnection *this,NetEndpoint *endpoint,netsrc_t localId,netsrc_t remoteId,
+                   Type type)
 
 {
   bool bVar1;
@@ -2882,37 +2880,37 @@ NetConnection::Init(NetConnection *this,NetEndpoint *param_1,netsrc_t param_2,ne
   undefined7 in_register_00000081;
   undefined7 in_register_00000089;
   
-  if (param_1 == (NetEndpoint *)0x0) {
+  if (endpoint == (NetEndpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x314,
                        ASSERT_TYPE_ASSERT,"(endpoint != 0)","%s");
   }
-  if (param_4 == TYPE_NONE) {
+  if (type == TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x315,
                        ASSERT_TYPE_ASSERT,"(type != TYPE_NONE)","%s");
   }
-  uVar4 = (uint)CONCAT71(in_register_00000081,param_2);
+  uVar4 = (uint)CONCAT71(in_register_00000081,localId);
   if (0x2713 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x316,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localId ) < (unsigned)( NS_INVALID_NETSRC )",
                        "localId doesn\'t index NS_INVALID_NETSRC\n\t%i not in [0, %i)");
   }
-  uVar5 = (uint)CONCAT71(in_register_00000089,param_3);
+  uVar5 = (uint)CONCAT71(in_register_00000089,remoteId);
   if (0x2713 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_connection.cpp",0x317,
                        ASSERT_TYPE_ASSERT,"(unsigned)( remoteId ) < (unsigned)( NS_INVALID_NETSRC )"
                        ,"remoteId doesn\'t index NS_INVALID_NETSRC\n\t%i not in [0, %i)");
   }
-  this->m_type = param_4;
+  this->m_type = type;
   this->m_localId = (char)uVar4;
   this->field_0x11 = (char)(uVar4 >> 8);
   this->_padding_ = (short)(uVar4 >> 0x10);
   *(uint *)&this->m_remoteId = uVar5;
-  this->m_endpoint = param_1;
-  NetEndpoint::AddReference(param_1);
+  this->m_endpoint = endpoint;
+  NetEndpoint::AddReference(endpoint);
   bVar1 = IsLoopback(this);
   if (!bVar1) {
     pNVar2 = NET_CreateChannel(this);
@@ -2944,13 +2942,13 @@ NetConnection::Init(NetConnection *this,NetEndpoint *param_1,netsrc_t param_2,ne
 
 void __thiscall
 NetConnection::Update
-          (NetConnection *this,NetEndpoint *param_1,netsrc_t param_2,netsrc_t param_3,Type param_4)
+          (NetConnection *this,NetEndpoint *endpoint,netsrc_t localId,netsrc_t remoteId,Type type)
 
 {
   int iVar1;
   NetEndpoint *this_00;
   bool bVar2;
-  char *pcVar3;
+  char *src;
   undefined7 in_register_00000081;
   undefined7 in_register_00000089;
   undefined1 auStackY_c8 [32];
@@ -2967,16 +2965,16 @@ NetConnection::Update
                          "%s\n\tEndpoint should always be open when referenced by a connection");
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
-      if ((((this->m_endpoint == param_1) &&
+      if ((((this->m_endpoint == endpoint) &&
            (iVar1._0_1_ = this->m_localId, iVar1._1_1_ = this->field_0x11,
-           iVar1._2_2_ = this->_padding_, iVar1 == (int)CONCAT71(in_register_00000081,param_2))) &&
-          (*(int *)&this->m_remoteId == (int)CONCAT71(in_register_00000089,param_3))) &&
-         (this->m_type == param_4)) {
+           iVar1._2_2_ = this->_padding_, iVar1 == (int)CONCAT71(in_register_00000081,localId))) &&
+          (*(int *)&this->m_remoteId == (int)CONCAT71(in_register_00000089,remoteId))) &&
+         (this->m_type == type)) {
         return;
       }
-      pcVar3 = GetString(this);
-      Core_strcpy(local_88,0x40,pcVar3);
-      NetEndpoint::GetString(param_1);
+      src = GetString(this);
+      Core_strcpy(local_88,0x40,src);
+      NetEndpoint::GetString(endpoint);
       Com_Printf(0x19,"[NET] Updating connection %s:%s to use endpoint %s:%d:%d\n");
       this_00 = this->m_endpoint;
       NetEndpoint::AddReference(this_00);
@@ -2995,12 +2993,12 @@ NetConnection::Update
       this->m_localId = NS_INVALID_NETSRC;
       this->field_0x11 = 0x27;
       this->_padding_ = 0;
-      Init(this,param_1,param_2,param_3,param_4);
+      Init(this,endpoint,localId,remoteId,type);
       NetEndpoint::RemoveReference(this_00,false);
       return;
     }
   }
-  Init(this,param_1,param_2,param_3,param_4);
+  Init(this,endpoint,localId,remoteId,type);
   return;
 }
 
@@ -3010,16 +3008,16 @@ NetConnection::Update
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-NetConnection::AcceptInternal(NetConnection *this,netsrc_t param_1,netadr_t *param_2,Type param_3)
+NetConnection::AcceptInternal(NetConnection *this,netsrc_t localId,netadr_t *addr,Type type)
 
 {
-  NetEndpoint *pNVar1;
+  NetEndpoint *endpoint;
   
-  pNVar1 = NET_AcceptConnection(this,param_2->addrHandleIndex);
-  if (pNVar1 != (NetEndpoint *)0x0) {
-    Update(this,pNVar1,param_1,(netsrc_t)*(undefined4 *)&param_2->localNetID,param_3);
+  endpoint = NET_AcceptConnection(this,addr->addrHandleIndex);
+  if (endpoint != (NetEndpoint *)0x0) {
+    Update(this,endpoint,localId,(netsrc_t)*(undefined4 *)&addr->localNetID,type);
   }
-  return pNVar1 != (NetEndpoint *)0x0;
+  return endpoint != (NetEndpoint *)0x0;
 }
 
 
@@ -3027,12 +3025,12 @@ NetConnection::AcceptInternal(NetConnection *this,netsrc_t param_1,netadr_t *par
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetConnection::CloseInternal(NetConnection *this,NetCloseStyle param_1)
+void __thiscall NetConnection::CloseInternal(NetConnection *this,NetCloseStyle closeStyle)
 
 {
   bool bVar1;
   
-  NET_CloseConnection(this,param_1);
+  NET_CloseConnection(this,closeStyle);
   NetEndpoint::Unbind(this->m_endpoint,this);
   bVar1 = IsLoopback(this);
   if (!bVar1) {
@@ -3086,7 +3084,7 @@ bdReference<bdCommonAddr> * __thiscall NetConnection::GetCommonAddr(NetConnectio
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetConnection::OnSend(NetConnection *this,uint param_1)
+void __thiscall NetConnection::OnSend(NetConnection *this,uint sendFlags)
 
 {
   int iVar1;
@@ -3103,7 +3101,7 @@ void __thiscall NetConnection::OnSend(NetConnection *this,uint param_1)
     }
     if (this->m_endpoint != (NetEndpoint *)0x0) {
       SVar3 = GetState(this);
-      if ((SVar3 == STATE_LOST) && ((param_1 & 4) == 0)) {
+      if ((SVar3 == STATE_LOST) && ((sendFlags & 4) == 0)) {
         GetString(this);
         Com_PrintWarning(0x19,"[NET] DTLS lost when sending via connection %s\n");
         iVar1._0_1_ = this->m_localId;
@@ -3126,14 +3124,14 @@ void __thiscall NetConnection::OnSend(NetConnection *this,uint param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-char * __thiscall NetConnection::GetCloseStyleString(NetConnection *this,NetCloseStyle param_1)
+char * __thiscall NetConnection::GetCloseStyleString(NetConnection *this,NetCloseStyle closeStyle)
 
 {
-  if (param_1 == NET_CLOSE_SOFT) {
+  if (closeStyle == NET_CLOSE_SOFT) {
     return "SOFT";
   }
-  if (param_1 != NET_CLOSE_HARD) {
-    if (param_1 != NET_CLOSE_DTLS) {
+  if (closeStyle != NET_CLOSE_HARD) {
+    if (closeStyle != NET_CLOSE_DTLS) {
       return (char *)0x0;
     }
     return "DTLS";

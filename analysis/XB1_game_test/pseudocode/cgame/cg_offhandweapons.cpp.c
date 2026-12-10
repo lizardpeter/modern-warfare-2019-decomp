@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -135,23 +135,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 Weapon * __cdecl
-CG_Weapons_GetBestOffhand(LocalClientNum_t param_1,playerState_s *param_2,OffhandSlot param_3)
+CG_Weapons_GetBestOffhand
+          (LocalClientNum_t localClientNum,playerState_s *predictedPlayerState,OffhandSlot slot)
 
 {
-  BgWeaponMap *pBVar1;
-  Weapon *pWVar2;
+  BgWeaponMap *weaponMap;
+  Weapon *pWVar1;
   
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pWVar2 = BG_GetFirstAvailableOffhandBySlot(pBVar1,param_2,param_3);
-  if (pWVar2->weaponIdx == 0) {
-    pWVar2 = BG_GetFirstEquippedOffhandBySlot(pBVar1,param_2,param_3);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  pWVar1 = BG_GetFirstAvailableOffhandBySlot(weaponMap,predictedPlayerState,slot);
+  if (pWVar1->weaponIdx == 0) {
+    pWVar1 = BG_GetFirstEquippedOffhandBySlot(weaponMap,predictedPlayerState,slot);
   }
-  return pWVar2;
+  return pWVar1;
 }
 
 
@@ -182,22 +183,22 @@ CG_Weapons_GetBestOffhand(LocalClientNum_t param_1,playerState_s *param_2,Offhan
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_Weapons_IsOffHandDisplayVisible(cg_t *param_1)
+bool __cdecl CG_Weapons_IsOffHandDisplayVisible(cg_t *cgameGlob)
 
 {
   bool bVar1;
   
-  if ((param_1->predictedPlayerState).pm_type < 7) {
+  if ((cgameGlob->predictedPlayerState).pm_type < 7) {
     bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_1->predictedPlayerState).weapCommon.weapFlags,ACTIVE,10);
+            ::TestFlagInternal(&(cgameGlob->predictedPlayerState).weapCommon.weapFlags,ACTIVE,10);
     if (!bVar1) {
-      if (param_1 == (cg_t *)0xfffffffffffffff8) {
+      if (cgameGlob == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x888,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_1->predictedPlayerState).eFlags,ACTIVE,0xb);
+              ::TestFlagInternal(&(cgameGlob->predictedPlayerState).eFlags,ACTIVE,0xb);
       if (!bVar1) {
         bVar1 = CG_Draw_IsHudHidden();
         if (!bVar1) {
@@ -237,54 +238,54 @@ bool __cdecl CG_Weapons_IsOffHandDisplayVisible(cg_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_Weapons_GetOffhandWeaponForHUD(LocalClientNum_t param_1,OffhandSlot param_2)
+Weapon * __cdecl CG_Weapons_GetOffhandWeaponForHUD(LocalClientNum_t localClientNum,OffhandSlot slot)
 
 {
-  playerState_s *ppVar1;
-  OffhandSlot OVar2;
-  BgWeaponMap *pBVar3;
-  OffhandClass OVar4;
-  cg_t *pcVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  PlayerEquippedWeaponState *pPVar8;
+  playerState_s *ps;
+  OffhandSlot OVar1;
+  BgWeaponMap *weaponMap;
+  OffhandClass OVar2;
+  cg_t *pcVar3;
+  Weapon *pWVar4;
+  WeaponDef *pWVar5;
+  PlayerEquippedWeaponState *pPVar6;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar3 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  ppVar1 = &pcVar5->predictedPlayerState;
-  OVar4 = BG_GetOffhandClass(ppVar1,param_2,pBVar3);
-  if (OVar4 == OFFHAND_CLASS_NONE) {
-    pWVar6 = &NULL_WEAPON;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  ps = &pcVar3->predictedPlayerState;
+  OVar2 = BG_GetOffhandClass(ps,slot,weaponMap);
+  if (OVar2 == OFFHAND_CLASS_NONE) {
+    pWVar4 = &NULL_WEAPON;
   }
   else {
-    if ((int)OVar4 < 1) {
+    if ((int)OVar2 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x5a,
                          ASSERT_TYPE_ASSERT,"(weaponType > OFFHAND_CLASS_NONE)","%s");
     }
-    if (7 < (int)OVar4) {
+    if (7 < (int)OVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x5b,
                          ASSERT_TYPE_ASSERT,"(weaponType < OFFHAND_CLASS_COUNT)","%s");
     }
-    pWVar6 = &pcVar5->equippedOffHand;
-    if (pWVar6->weaponIdx != 0) {
-      pWVar7 = BG_WeaponDef(pWVar6,false);
-      pPVar8 = BG_GetEquippedWeaponState(pBVar3,ppVar1,pWVar6);
-      if (((pPVar8 != (PlayerEquippedWeaponState *)0x0) &&
-          (OVar2 = pPVar8->offhandSlot, OVar4 = BG_GetOffhandClass(ppVar1,param_2,pBVar3),
-          OVar2 == param_2)) && (OVar4 == pWVar7->offhandClass)) {
-        return pWVar6;
+    pWVar4 = &pcVar3->equippedOffHand;
+    if (pWVar4->weaponIdx != 0) {
+      pWVar5 = BG_WeaponDef(pWVar4,false);
+      pPVar6 = BG_GetEquippedWeaponState(weaponMap,ps,pWVar4);
+      if (((pPVar6 != (PlayerEquippedWeaponState *)0x0) &&
+          (OVar1 = pPVar6->offhandSlot, OVar2 = BG_GetOffhandClass(ps,slot,weaponMap), OVar1 == slot
+          )) && (OVar2 == pWVar5->offhandClass)) {
+        return pWVar4;
       }
     }
-    pWVar6 = CG_Weapons_GetBestOffhand(param_1,ppVar1,param_2);
+    pWVar4 = CG_Weapons_GetBestOffhand(localClientNum,ps,slot);
   }
-  return pWVar6;
+  return pWVar4;
 }
 
 
@@ -313,7 +314,9 @@ Weapon * __cdecl CG_Weapons_GetOffhandWeaponForHUD(LocalClientNum_t param_1,Offh
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,OffhandSlot param_3)
+int __cdecl
+CG_CalcOffHandAmmo(LocalClientNum_t localClientNum,playerState_s *predictedPlayerState,
+                  OffhandSlot slot)
 
 {
   BgWeaponMap *this;
@@ -387,12 +390,12 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
   local_88.attachmentVariationIndices[0x1a] = '\0';
   local_88.attachmentVariationIndices[0x1b] = '\0';
   local_88.attachmentVariationIndices[0x1c] = '\0';
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
+  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
   uVar3 = uVar10;
   if ((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
      (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar2->current).enabled == false)) {
@@ -402,7 +405,7 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -415,7 +418,8 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
         ;
       }
       pWVar6 = BgWeaponMap::GetWeapon
-                         (this,(BgWeaponHandle)param_2->weaponsEquipped[(int)uVar3].m_mapEntryId);
+                         (this,(BgWeaponHandle)
+                               predictedPlayerState->weaponsEquipped[(int)uVar3].m_mapEntryId);
       uVar8._0_2_ = pWVar6->weaponIdx;
       uVar8._2_2_ = pWVar6->stickerIndices[0];
       local_88.weaponIdx = pWVar6->weaponIdx;
@@ -458,18 +462,19 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x427,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (param_2 == (playerState_s *)0x0) {
+        if (predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x428,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        iVar5 = BG_GetEquippedWeaponIndex(this,param_2,&local_88);
+        iVar5 = BG_GetEquippedWeaponIndex(this,predictedPlayerState,&local_88);
         if ((((-1 < iVar5) &&
-             (param_2->weapEquippedData + iVar5 != (PlayerEquippedWeaponState *)0x0)) &&
-            (OVar4 = BG_GetOffhandClass(param_2,param_3,this),
-            param_2->weapEquippedData[iVar5].offhandSlot == param_3)) &&
+             (predictedPlayerState->weapEquippedData + iVar5 != (PlayerEquippedWeaponState *)0x0))
+            && (OVar4 = BG_GetOffhandClass(predictedPlayerState,slot,this),
+               predictedPlayerState->weapEquippedData[iVar5].offhandSlot == slot)) &&
            ((OVar4 == pWVar1->offhandClass &&
-            (iVar5 = BG_GetAmmoInClip(param_2,&local_88,false,WEAPON_HAND_DEFAULT), 0 < iVar5)))) {
+            (iVar5 = BG_GetAmmoInClip(predictedPlayerState,&local_88,false,WEAPON_HAND_DEFAULT),
+            0 < iVar5)))) {
           return iVar5;
         }
       }
@@ -483,7 +488,7 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    OVar4 = BG_GetOffhandClass(param_2,param_3,this);
+    OVar4 = BG_GetOffhandClass(predictedPlayerState,slot,this);
     uVar8 = 1;
     if (1 < (byte)uVar3) {
       ppWVar9 = bg_weaponDefs;
@@ -507,7 +512,7 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
                              0x9c,ASSERT_TYPE_ASSERT,"(weapDef)","%s");
         }
         if ((*ppWVar9)->offhandClass == OVar4) {
-          iVar5 = BG_GetAmmoInClip(param_2,&local_88,false,WEAPON_HAND_DEFAULT);
+          iVar5 = BG_GetAmmoInClip(predictedPlayerState,&local_88,false,WEAPON_HAND_DEFAULT);
           uVar10 = uVar10 + iVar5;
         }
         bVar7 = (char)uVar8 + 1;
@@ -546,23 +551,23 @@ int __cdecl CG_CalcOffHandAmmo(LocalClientNum_t param_1,playerState_s *param_2,O
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_GetOffHandAmmoCommon(LocalClientNum_t param_1,OffhandSlot param_2)
+int __cdecl CG_GetOffHandAmmoCommon(LocalClientNum_t localClientNum,OffhandSlot offhandSlot)
 
 {
   bool bVar1;
   int iVar2;
   cg_t *pcVar3;
   Weapon *pWVar4;
-  playerState_s *ppVar5;
-  OffhandClass OVar6;
+  playerState_s *predictedPlayerState;
+  OffhandClass OVar5;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (((pcVar3->predictedPlayerState).pm_type < 7) &&
      (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
               ::TestFlagInternal(&(pcVar3->predictedPlayerState).weapCommon.weapFlags,ACTIVE,10),
      !bVar1)) {
-    ppVar5 = &pcVar3->predictedPlayerState;
-    if (ppVar5 == (playerState_s *)0x0) {
+    predictedPlayerState = &pcVar3->predictedPlayerState;
+    if (predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x888,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -570,39 +575,39 @@ int __cdecl CG_GetOffHandAmmoCommon(LocalClientNum_t param_1,OffhandSlot param_2
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(&(pcVar3->predictedPlayerState).eFlags,ACTIVE,0xb);
     if ((!bVar1) && (bVar1 = CG_Draw_IsHudHidden(), !bVar1)) {
-      if (ppVar5 == (playerState_s *)0x0) {
+      if (predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0xeb
                            ,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (param_2 == OFFHAND_SLOT_PRIMARY) {
-        OVar6 = (pcVar3->predictedPlayerState).weapCommon.offhandPrimary;
+      if (offhandSlot == OFFHAND_SLOT_PRIMARY) {
+        OVar5 = (pcVar3->predictedPlayerState).weapCommon.offhandPrimary;
       }
       else {
-        OVar6 = (pcVar3->predictedPlayerState).weapCommon.offhandSecondary;
+        OVar5 = (pcVar3->predictedPlayerState).weapCommon.offhandSecondary;
       }
-      if (OVar6 != OFFHAND_CLASS_NONE) {
-        if (7 < (int)OVar6) {
+      if (OVar5 != OFFHAND_CLASS_NONE) {
+        if (7 < (int)OVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",
                              0xf2,ASSERT_TYPE_ASSERT,"( ( weaponType < OFFHAND_CLASS_COUNT ) )",
                              "( weaponType ) = %i");
         }
-        if ((OVar6 == (pcVar3->predictedPlayerState).weapCommon.offhandPrimary) &&
+        if ((OVar5 == (pcVar3->predictedPlayerState).weapCommon.offhandPrimary) &&
            ((pcVar3->predictedPlayerState).weaponHudIconOverrides[0] != 0)) {
           return 1;
         }
-        if ((OVar6 == (pcVar3->predictedPlayerState).weapCommon.offhandSecondary) &&
+        if ((OVar5 == (pcVar3->predictedPlayerState).weapCommon.offhandSecondary) &&
            ((pcVar3->predictedPlayerState).weaponHudIconOverrides[1] != 0)) {
           return 1;
         }
-        if ((OVar6 == (pcVar3->predictedPlayerState).weapCommon.offhandSpecial) &&
+        if ((OVar5 == (pcVar3->predictedPlayerState).weapCommon.offhandSpecial) &&
            ((pcVar3->predictedPlayerState).weaponHudIconOverrides[2] != 0)) {
           return 1;
         }
-        pWVar4 = CG_Weapons_GetBestOffhand(param_1,ppVar5,param_2);
+        pWVar4 = CG_Weapons_GetBestOffhand(localClientNum,predictedPlayerState,offhandSlot);
         if (pWVar4->weaponIdx != 0) {
-          iVar2 = CG_CalcOffHandAmmo(param_1,ppVar5,param_2);
+          iVar2 = CG_CalcOffHandAmmo(localClientNum,predictedPlayerState,offhandSlot);
           return iVar2;
         }
         return 0;
@@ -617,12 +622,12 @@ int __cdecl CG_GetOffHandAmmoCommon(LocalClientNum_t param_1,OffhandSlot param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_GetOffHandPrimaryAmmo(LocalClientNum_t param_1)
+int __cdecl CG_GetOffHandPrimaryAmmo(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_GetOffHandAmmoCommon(param_1,OFFHAND_SLOT_PRIMARY);
+  iVar1 = CG_GetOffHandAmmoCommon(localClientNum,OFFHAND_SLOT_PRIMARY);
   return iVar1;
 }
 
@@ -631,12 +636,12 @@ int __cdecl CG_GetOffHandPrimaryAmmo(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_GetOffHandSecondaryAmmo(LocalClientNum_t param_1)
+int __cdecl CG_GetOffHandSecondaryAmmo(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_GetOffHandAmmoCommon(param_1,OFFHAND_SLOT_SECONDARY);
+  iVar1 = CG_GetOffHandAmmoCommon(localClientNum,OFFHAND_SLOT_SECONDARY);
   return iVar1;
 }
 
@@ -645,12 +650,12 @@ int __cdecl CG_GetOffHandSecondaryAmmo(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_GetOffHandSpecialAmmo(LocalClientNum_t param_1)
+int __cdecl CG_GetOffHandSpecialAmmo(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CG_GetOffHandAmmoCommon(param_1,OFFHAND_SLOT_SPECIAL);
+  iVar1 = CG_GetOffHandAmmoCommon(localClientNum,OFFHAND_SLOT_SPECIAL);
   return iVar1;
 }
 
@@ -661,15 +666,15 @@ int __cdecl CG_GetOffHandSpecialAmmo(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl CG_GetOffhandPrimaryMaterial(LocalClientNum_t param_1)
+GfxImage * __cdecl CG_GetOffhandPrimaryMaterial(LocalClientNum_t localClientNum)
 
 {
-  Weapon *pWVar1;
-  GfxImage *pGVar2;
+  Weapon *r_weapon;
+  GfxImage *pGVar1;
   
-  pWVar1 = CG_Weapons_GetOffhandWeaponForHUD(param_1,OFFHAND_SLOT_PRIMARY);
-  pGVar2 = BG_HudIcon(pWVar1,false);
-  return pGVar2;
+  r_weapon = CG_Weapons_GetOffhandWeaponForHUD(localClientNum,OFFHAND_SLOT_PRIMARY);
+  pGVar1 = BG_HudIcon(r_weapon,false);
+  return pGVar1;
 }
 
 
@@ -679,15 +684,15 @@ GfxImage * __cdecl CG_GetOffhandPrimaryMaterial(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl CG_GetOffhandSecondaryMaterial(LocalClientNum_t param_1)
+GfxImage * __cdecl CG_GetOffhandSecondaryMaterial(LocalClientNum_t localClientNum)
 
 {
-  Weapon *pWVar1;
-  GfxImage *pGVar2;
+  Weapon *r_weapon;
+  GfxImage *pGVar1;
   
-  pWVar1 = CG_Weapons_GetOffhandWeaponForHUD(param_1,OFFHAND_SLOT_SECONDARY);
-  pGVar2 = BG_HudIcon(pWVar1,false);
-  return pGVar2;
+  r_weapon = CG_Weapons_GetOffhandWeaponForHUD(localClientNum,OFFHAND_SLOT_SECONDARY);
+  pGVar1 = BG_HudIcon(r_weapon,false);
+  return pGVar1;
 }
 
 
@@ -695,12 +700,12 @@ GfxImage * __cdecl CG_GetOffhandSecondaryMaterial(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_GetOffhandPrimaryWeapon(LocalClientNum_t param_1)
+Weapon * __cdecl CG_GetOffhandPrimaryWeapon(LocalClientNum_t localClientNum)
 
 {
   Weapon *pWVar1;
   
-  pWVar1 = CG_Weapons_GetOffhandWeaponForHUD(param_1,OFFHAND_SLOT_PRIMARY);
+  pWVar1 = CG_Weapons_GetOffhandWeaponForHUD(localClientNum,OFFHAND_SLOT_PRIMARY);
   return pWVar1;
 }
 
@@ -709,12 +714,12 @@ Weapon * __cdecl CG_GetOffhandPrimaryWeapon(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_GetOffhandSecondaryWeapon(LocalClientNum_t param_1)
+Weapon * __cdecl CG_GetOffhandSecondaryWeapon(LocalClientNum_t localClientNum)
 
 {
   Weapon *pWVar1;
   
-  pWVar1 = CG_Weapons_GetOffhandWeaponForHUD(param_1,OFFHAND_SLOT_SECONDARY);
+  pWVar1 = CG_Weapons_GetOffhandWeaponForHUD(localClientNum,OFFHAND_SLOT_SECONDARY);
   return pWVar1;
 }
 
@@ -749,14 +754,14 @@ Weapon * __cdecl CG_GetOffhandSecondaryWeapon(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SwitchOffHandCmd(LocalClientNum_t param_1)
+void __cdecl CG_SwitchOffHandCmd(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
-  BgWeaponMap *pBVar2;
-  WeaponDef *pWVar3;
-  PlayerEquippedWeaponState *pPVar4;
-  Weapon *pWVar5;
+  BgWeaponMap *weaponMap;
+  WeaponDef *pWVar2;
+  PlayerEquippedWeaponState *pPVar3;
+  Weapon *pWVar4;
   undefined1 auStackY_4a8 [32];
   Weapon local_468;
   char local_428 [1024];
@@ -816,37 +821,37 @@ void __cdecl CG_SwitchOffHandCmd(LocalClientNum_t param_1)
   local_468.weaponLootId = '\0';
   local_468.scopeVariation = '\0';
   local_468.visualAttachmentHighAddr = '\0';
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pWVar5 = &pcVar1->equippedOffHand;
-  if (pWVar5->weaponIdx != 0) {
-    pBVar2 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar3 = BG_WeaponDef(pWVar5,false);
-    if (pWVar3->offhandClass == OFFHAND_CLASS_NONE) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pWVar4 = &pcVar1->equippedOffHand;
+  if (pWVar4->weaponIdx != 0) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar2 = BG_WeaponDef(pWVar4,false);
+    if (pWVar2->offhandClass == OFFHAND_CLASS_NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x13f,
                          ASSERT_TYPE_ASSERT,"(weapDef->offhandClass != OFFHAND_CLASS_NONE)","%s");
     }
-    pPVar4 = BG_GetEquippedWeaponState(pBVar2,&pcVar1->predictedPlayerState,pWVar5);
-    if (pPVar4 != (PlayerEquippedWeaponState *)0x0) {
-      pWVar5 = BG_GetFirstAvailableOffhandBySlot
-                         (pBVar2,&pcVar1->predictedPlayerState,pPVar4->offhandSlot);
-      local_468.weaponIdx = pWVar5->weaponIdx;
-      local_468.stickerIndices[0] = pWVar5->stickerIndices[0];
-      local_468.stickerIndices[1] = pWVar5->stickerIndices[1];
-      local_468.stickerIndices[2] = pWVar5->stickerIndices[2];
-      local_468._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-      local_468.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-      local_468._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+    pPVar3 = BG_GetEquippedWeaponState(weaponMap,&pcVar1->predictedPlayerState,pWVar4);
+    if (pPVar3 != (PlayerEquippedWeaponState *)0x0) {
+      pWVar4 = BG_GetFirstAvailableOffhandBySlot
+                         (weaponMap,&pcVar1->predictedPlayerState,pPVar3->offhandSlot);
+      local_468.weaponIdx = pWVar4->weaponIdx;
+      local_468.stickerIndices[0] = pWVar4->stickerIndices[0];
+      local_468.stickerIndices[1] = pWVar4->stickerIndices[1];
+      local_468.stickerIndices[2] = pWVar4->stickerIndices[2];
+      local_468._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
+      local_468.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
+      local_468._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
       local_468.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
       local_468.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
       local_468.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-      local_468.weaponCamo = pWVar5->weaponCamo;
-      local_468.weaponLootId = pWVar5->weaponLootId;
-      local_468.scopeVariation = pWVar5->scopeVariation;
-      local_468.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
+           *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
+      local_468.weaponCamo = pWVar4->weaponCamo;
+      local_468.weaponLootId = pWVar4->weaponLootId;
+      local_468.scopeVariation = pWVar4->scopeVariation;
+      local_468.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
     }
     if (local_468.weaponIdx != 0) {
       if (bg_lastParsedWeaponIndex < local_468.weaponIdx) {
@@ -868,7 +873,7 @@ void __cdecl CG_SwitchOffHandCmd(LocalClientNum_t param_1)
                            "(offHand.weaponIdx == 0 || BG_WeaponDef( offHand, false )->offhandClass != OFFHAND_CLASS_NONE)"
                            ,"%s\n\toffHand = %s\n");
       }
-      pcVar1 = CG_GetLocalClientGlobals(param_1);
+      pcVar1 = CG_GetLocalClientGlobals(localClientNum);
       (pcVar1->equippedOffHand).weaponIdx = local_468.weaponIdx;
       (pcVar1->equippedOffHand).stickerIndices[0] = local_468.stickerIndices[0];
       (pcVar1->equippedOffHand).stickerIndices[1] = local_468.stickerIndices[1];
@@ -914,7 +919,7 @@ void __cdecl CG_SwitchOffHandCmd(LocalClientNum_t param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-CG_PrepOffHand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_3,bool param_4)
+CG_PrepOffHand(LocalClientNum_t localClientNum,entityState_t *ent,Weapon *weapon,bool isPlayerView)
 
 {
   ushort uVar1;
@@ -922,16 +927,16 @@ CG_PrepOffHand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_3,b
   uint uVar3;
   CgWeaponSystem *this;
   
-  bVar2 = BG_IsCharacterEntity(param_2);
+  bVar2 = BG_IsCharacterEntity(ent);
   if (!bVar2) {
     return;
   }
-  uVar1 = param_3->weaponIdx;
+  uVar1 = weapon->weaponIdx;
   if ((uVar1 != 0) && (uVar3 = BG_GetNumWeapons(), uVar1 < uVar3)) {
-    BG_WeaponDef(param_3,false);
-    this = CgWeaponSystem::GetWeaponSystem(param_1);
+    BG_WeaponDef(weapon,false);
+    this = CgWeaponSystem::GetWeaponSystem(localClientNum);
     if (this != (CgWeaponSystem *)0x0) {
-      CgWeaponSystem::PlayPullbackSound(this,(int)param_2->number,param_4,param_3,false);
+      CgWeaponSystem::PlayPullbackSound(this,(int)ent->number,isPlayerView,weapon,false);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -967,7 +972,8 @@ CG_PrepOffHand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_3,b
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-CG_PutAwayOffhand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_3,bool param_4)
+CG_PutAwayOffhand(LocalClientNum_t localClientNum,entityState_t *ent,Weapon *weapon,
+                 bool isPlayerView)
 
 {
   ushort uVar1;
@@ -977,12 +983,12 @@ CG_PutAwayOffhand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_
   CgSoundSystem *this;
   WeaponDef *pWVar5;
   CgWeaponSystem *this_00;
-  SndAliasLookup SVar6;
+  SndAliasLookup lookup;
   
-  bVar3 = BG_IsCharacterEntity(param_2);
+  bVar3 = BG_IsCharacterEntity(ent);
   if (bVar3) {
-    this = CgSoundSystem::GetSoundSystem(param_1);
-    uVar1 = param_3->weaponIdx;
+    this = CgSoundSystem::GetSoundSystem(localClientNum);
+    uVar1 = weapon->weaponIdx;
     if ((uVar1 == 0) || (uVar4 = BG_GetNumWeapons(), uVar4 <= uVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x173,
@@ -990,24 +996,24 @@ CG_PutAwayOffhand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_
                          "( ( weapon.weaponIdx != 0 && weapon.weaponIdx < BG_GetNumWeapons() ) )",
                          "( weapon.weaponIdx ) = %i");
     }
-    pWVar5 = BG_WeaponDef(param_3,false);
-    this_00 = CgWeaponSystem::GetWeaponSystem(param_1);
-    CgWeaponSystem::StopPullbackSound(this_00,(int)param_2->number);
+    pWVar5 = BG_WeaponDef(weapon,false);
+    this_00 = CgWeaponSystem::GetWeaponSystem(localClientNum);
+    CgWeaponSystem::StopPullbackSound(this_00,(int)ent->number);
     if (pWVar5->sfxPackage != (WeaponSFXPackage *)0x0) {
       pWVar2 = pWVar5->sfxPackage->sounds;
-      if (param_4) {
+      if (isPlayerView) {
         if ((pWVar2->putawaySoundPlayer).name == (char *)0x0) {
           return;
         }
-        SVar6.name = (pWVar2->putawaySoundPlayer).name;
+        lookup.name = (pWVar2->putawaySoundPlayer).name;
       }
       else {
         if ((pWVar2->putawaySound).name == (char *)0x0) {
           return;
         }
-        SVar6.name = (pWVar2->putawaySound).name;
+        lookup.name = (pWVar2->putawaySound).name;
       }
-      CgSoundSystem::PlayEntitySoundAliasByLookup(this,(int)param_2->number,SVar6);
+      CgSoundSystem::PlayEntitySoundAliasByLookup(this,(int)ent->number,lookup);
     }
   }
   return;
@@ -1036,7 +1042,7 @@ CG_PutAwayOffhand(LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_
 
 void __cdecl
 CG_QuickPullbackOffhand
-          (LocalClientNum_t param_1,entityState_t *param_2,Weapon *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,entityState_t *ent,Weapon *weapon,bool isPlayerView)
 
 {
   ushort uVar1;
@@ -1046,12 +1052,12 @@ CG_QuickPullbackOffhand
   CgSoundSystem *this;
   WeaponDef *pWVar5;
   CgWeaponSystem *this_00;
-  SndAliasLookup SVar6;
+  SndAliasLookup lookup;
   
-  bVar3 = BG_IsCharacterEntity(param_2);
+  bVar3 = BG_IsCharacterEntity(ent);
   if (bVar3) {
-    this = CgSoundSystem::GetSoundSystem(param_1);
-    uVar1 = param_3->weaponIdx;
+    this = CgSoundSystem::GetSoundSystem(localClientNum);
+    uVar1 = weapon->weaponIdx;
     if ((uVar1 == 0) || (uVar4 = BG_GetNumWeapons(), uVar4 <= uVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x199,
@@ -1059,24 +1065,24 @@ CG_QuickPullbackOffhand
                          "( ( weapon.weaponIdx != 0 && weapon.weaponIdx < BG_GetNumWeapons() ) )",
                          "( weapon.weaponIdx ) = %i");
     }
-    pWVar5 = BG_WeaponDef(param_3,false);
-    this_00 = CgWeaponSystem::GetWeaponSystem(param_1);
-    CgWeaponSystem::StopPullbackSound(this_00,(int)param_2->number);
+    pWVar5 = BG_WeaponDef(weapon,false);
+    this_00 = CgWeaponSystem::GetWeaponSystem(localClientNum);
+    CgWeaponSystem::StopPullbackSound(this_00,(int)ent->number);
     if (pWVar5->sfxPackage != (WeaponSFXPackage *)0x0) {
       pWVar2 = pWVar5->sfxPackage->sounds;
-      if (param_4) {
+      if (isPlayerView) {
         if ((pWVar2->pullbackSoundQuickPlayer).name == (char *)0x0) {
           return;
         }
-        SVar6.name = (pWVar2->pullbackSoundQuickPlayer).name;
+        lookup.name = (pWVar2->pullbackSoundQuickPlayer).name;
       }
       else {
         if ((pWVar2->pullbackSoundQuick).name == (char *)0x0) {
           return;
         }
-        SVar6.name = (pWVar2->pullbackSoundQuick).name;
+        lookup.name = (pWVar2->pullbackSoundQuick).name;
       }
-      CgSoundSystem::PlayEntitySoundAliasByLookup(this,(int)param_2->number,SVar6);
+      CgSoundSystem::PlayEntitySoundAliasByLookup(this,(int)ent->number,lookup);
     }
   }
   return;
@@ -1087,7 +1093,7 @@ CG_QuickPullbackOffhand
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_OffhandShield_PopulateDepthScanParams(LocalClientNum_t param_1)
+bool __cdecl CG_OffhandShield_PopulateDepthScanParams(LocalClientNum_t localClientNum)
 
 {
   return false;
@@ -1124,20 +1130,21 @@ bool __cdecl CG_OffhandShield_PopulateDepthScanParams(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_UseOffHand(LocalClientNum_t param_1,centity_t *param_2,Weapon *param_3,bool param_4,bool param_5)
+CG_UseOffHand(LocalClientNum_t localClientNum,centity_t *cent,Weapon *weapon,bool isAlternate,
+             bool isPlayerView)
 
 {
   ushort uVar1;
-  DObj *pDVar2;
-  bool bVar3;
-  uint uVar4;
-  int iVar5;
-  cg_t *pcVar6;
-  CgSoundSystem *pCVar7;
+  DObj *obj;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  cg_t *pcVar5;
+  CgSoundSystem *pCVar6;
   CgWeaponSystem *this;
-  WeaponDef *pWVar8;
-  SndAliasList *pSVar9;
-  centity_t *pcVar10;
+  WeaponDef *pWVar7;
+  SndAliasList *aliasList;
+  centity_t *pose;
   undefined1 auStackY_d8 [32];
   uchar local_a8 [4];
   scr_string_t local_a4;
@@ -1147,65 +1154,65 @@ CG_UseOffHand(LocalClientNum_t param_1,centity_t *param_2,Weapon *param_3,bool p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x387,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  bVar3 = BG_IsCharacterEntity(&param_2->nextState);
-  if (!bVar3) {
+  bVar2 = BG_IsCharacterEntity(&cent->nextState);
+  if (!bVar2) {
     return;
   }
-  uVar1 = param_3->weaponIdx;
-  if ((uVar1 == 0) || (uVar4 = BG_GetNumWeapons(), uVar4 <= uVar1)) {
+  uVar1 = weapon->weaponIdx;
+  if ((uVar1 == 0) || (uVar3 = BG_GetNumWeapons(), uVar3 <= uVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x38e,
                        ASSERT_TYPE_ASSERT,
                        "( ( weapon.weaponIdx != 0 && weapon.weaponIdx < BG_GetNumWeapons() ) )",
                        "( weapon.weaponIdx ) = %i");
   }
-  if (!param_5) {
-    pCVar7 = CgSoundSystem::GetSoundSystem(param_1);
-    pSVar9 = BG_FireSound(param_3,param_4,false);
-    if (pSVar9 == (SndAliasList *)0x0) {
+  if (!isPlayerView) {
+    pCVar6 = CgSoundSystem::GetSoundSystem(localClientNum);
+    aliasList = BG_FireSound(weapon,isAlternate,false);
+    if (aliasList == (SndAliasList *)0x0) {
       return;
     }
-    CgSoundSystem::PlayEntitySoundAlias(pCVar7,(int)(param_2->nextState).number,pSVar9);
+    CgSoundSystem::PlayEntitySoundAlias(pCVar6,(int)(cent->nextState).number,aliasList);
     return;
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  local_a0._8_8_ = BG_FireSound(param_3,param_4,true);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  local_a0._8_8_ = BG_FireSound(weapon,isAlternate,true);
   if ((SndAliasList *)local_a0._8_8_ == (SndAliasList *)0x0) goto LAB_141d2a165;
-  BG_GetWeaponFlashTagname((Weapon *)local_a0,SUB81(param_3,0),(uint)param_4);
+  BG_GetWeaponFlashTagname((Weapon *)local_a0,SUB81(weapon,0),(uint)isAlternate);
   CgTrajectory::CgTrajectory
-            ((CgTrajectory *)(local_a0 + 0x10),param_1,param_2,&(param_2->nextState).lerp);
-  pDVar2 = pcVar6->m_weaponHand[0].viewModelDObj;
+            ((CgTrajectory *)(local_a0 + 0x10),localClientNum,cent,&(cent->nextState).lerp);
+  obj = pcVar5->m_weaponHand[0].viewModelDObj;
   local_a8[0] = 0xfe;
   local_a4 = 0;
-  bVar3 = TagPair::GetTagNameAndBoneIndex((TagPair *)local_a0,pDVar2,&local_a4,local_a8);
-  if ((int)(param_2->nextState).number == (pcVar6->predictedPlayerState).clientNum) {
-    CG_UpdateViewModelPose(pDVar2,param_1);
-    if (!bVar3) goto LAB_141d2a120;
-    pcVar10 = (centity_t *)&pcVar6->viewModelPose;
+  bVar2 = TagPair::GetTagNameAndBoneIndex((TagPair *)local_a0,obj,&local_a4,local_a8);
+  if ((int)(cent->nextState).number == (pcVar5->predictedPlayerState).clientNum) {
+    CG_UpdateViewModelPose(obj,localClientNum);
+    if (!bVar2) goto LAB_141d2a120;
+    pose = (centity_t *)&pcVar5->viewModelPose;
 LAB_141d2a10a:
-    iVar5 = CG_DObjGetWorldTagPos(&pcVar10->pose,pDVar2,local_a4,&local_68);
-    if (iVar5 == 0) goto LAB_141d2a120;
+    iVar4 = CG_DObjGetWorldTagPos(&pose->pose,obj,local_a4,&local_68);
+    if (iVar4 == 0) goto LAB_141d2a120;
   }
   else {
-    pcVar10 = param_2;
-    if (bVar3) goto LAB_141d2a10a;
+    pose = cent;
+    if (bVar2) goto LAB_141d2a10a;
 LAB_141d2a120:
-    BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)(local_a0 + 0x10),pcVar6->time,&local_68);
+    BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)(local_a0 + 0x10),pcVar5->time,&local_68);
   }
-  pCVar7 = CgSoundSystem::GetSoundSystem(param_1);
+  pCVar6 = CgSoundSystem::GetSoundSystem(localClientNum);
   CgSoundSystem::PlaySoundAlias
-            (pCVar7,(int)(param_2->nextState).number,&local_68,(SndAliasList *)local_a0._8_8_);
+            (pCVar6,(int)(cent->nextState).number,&local_68,(SndAliasList *)local_a0._8_8_);
 LAB_141d2a165:
-  this = CgWeaponSystem::GetWeaponSystem(param_1);
-  CgWeaponSystem::OffHandWeaponsPlayerFireFx(this,param_2,param_3,param_4);
-  pWVar8 = BG_WeaponDef(param_3,param_4);
-  if (pWVar8->disableBreathOffhand == false) {
-    CG_SND_PlayerBreathsSetOffhand(param_1);
+  this = CgWeaponSystem::GetWeaponSystem(localClientNum);
+  CgWeaponSystem::OffHandWeaponsPlayerFireFx(this,cent,weapon,isAlternate);
+  pWVar7 = BG_WeaponDef(weapon,isAlternate);
+  if (pWVar7->disableBreathOffhand == false) {
+    CG_SND_PlayerBreathsSetOffhand(localClientNum);
   }
   return;
 }
@@ -1241,7 +1248,7 @@ LAB_141d2a165:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SetEquippedOffHand(LocalClientNum_t param_1,Weapon *param_2)
+void __cdecl CG_SetEquippedOffHand(LocalClientNum_t localClientNum,Weapon *offHand)
 
 {
   ushort uVar1;
@@ -1259,7 +1266,7 @@ void __cdecl CG_SetEquippedOffHand(LocalClientNum_t param_1,Weapon *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_458;
-  uVar1 = param_2->weaponIdx;
+  uVar1 = offHand->weaponIdx;
   if (uVar1 != 0) {
     if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1273,7 +1280,7 @@ void __cdecl CG_SetEquippedOffHand(LocalClientNum_t param_1,Weapon *param_2)
                          ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
     }
     if (bg_weaponDefs[uVar1]->offhandClass == OFFHAND_CLASS_NONE) {
-      BG_GetWeaponName(param_2,local_418,0x400);
+      BG_GetWeaponName(offHand,local_418,0x400);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x3b6,
                          ASSERT_TYPE_ASSERT,
@@ -1281,30 +1288,30 @@ void __cdecl CG_SetEquippedOffHand(LocalClientNum_t param_1,Weapon *param_2)
                          ,"%s\n\toffHand = %s\n");
     }
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  uVar1 = param_2->stickerIndices[0];
-  uVar5 = param_2->stickerIndices[1];
-  uVar6 = param_2->stickerIndices[2];
-  uVar2 = *(undefined8 *)(param_2->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(param_2->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(param_2->weaponAttachments + 10);
-  (pcVar10->equippedOffHand).weaponIdx = param_2->weaponIdx;
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  uVar1 = offHand->stickerIndices[0];
+  uVar5 = offHand->stickerIndices[1];
+  uVar6 = offHand->stickerIndices[2];
+  uVar2 = *(undefined8 *)(offHand->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(offHand->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(offHand->weaponAttachments + 10);
+  (pcVar10->equippedOffHand).weaponIdx = offHand->weaponIdx;
   (pcVar10->equippedOffHand).stickerIndices[0] = uVar1;
   (pcVar10->equippedOffHand).stickerIndices[1] = uVar5;
   (pcVar10->equippedOffHand).stickerIndices[2] = uVar6;
   *(undefined8 *)((pcVar10->equippedOffHand).stickerIndices + 3) = uVar2;
   *(undefined8 *)((pcVar10->equippedOffHand).weaponAttachments + 2) = uVar3;
   *(undefined8 *)((pcVar10->equippedOffHand).weaponAttachments + 10) = uVar4;
-  uVar2 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
+  uVar2 = *(undefined8 *)(offHand->attachmentVariationIndices + 0xd);
   *(undefined8 *)((pcVar10->equippedOffHand).attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_2->attachmentVariationIndices + 5);
+       *(undefined8 *)(offHand->attachmentVariationIndices + 5);
   *(undefined8 *)((pcVar10->equippedOffHand).attachmentVariationIndices + 0xd) = uVar2;
   *(undefined8 *)((pcVar10->equippedOffHand).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-  uVar7 = param_2->weaponLootId;
-  uVar8 = param_2->scopeVariation;
-  uVar9 = param_2->visualAttachmentHighAddr;
-  (pcVar10->equippedOffHand).weaponCamo = param_2->weaponCamo;
+       *(undefined8 *)(offHand->attachmentVariationIndices + 0x15);
+  uVar7 = offHand->weaponLootId;
+  uVar8 = offHand->scopeVariation;
+  uVar9 = offHand->visualAttachmentHighAddr;
+  (pcVar10->equippedOffHand).weaponCamo = offHand->weaponCamo;
   (pcVar10->equippedOffHand).weaponLootId = uVar7;
   (pcVar10->equippedOffHand).scopeVariation = uVar8;
   (pcVar10->equippedOffHand).visualAttachmentHighAddr = uVar9;
@@ -1339,38 +1346,38 @@ void __cdecl CG_SetEquippedOffHand(LocalClientNum_t param_1,Weapon *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgWeaponSystem::OffHandWeaponsUpdate(CgWeaponSystem *this,playerState_s *param_1)
+void __thiscall CgWeaponSystem::OffHandWeaponsUpdate(CgWeaponSystem *this,playerState_s *ps)
 
 {
   int iVar1;
   int iVar2;
   ClientOffHandCameraFireFxInfo *pCVar3;
   cg_t *pcVar4;
-  int iVar5;
+  int fireFxIndex;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar5 = 0;
+  fireFxIndex = 0;
   do {
-    pCVar3 = OffHandGetFireFxInfo(this,iVar5);
+    pCVar3 = OffHandGetFireFxInfo(this,fireFxIndex);
     if (pCVar3 == (ClientOffHandCameraFireFxInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x3c7,
                          ASSERT_TYPE_ASSERT,"(fireFxInfo)","%s");
     }
     if (pCVar3->isPlaying != false) {
-      iVar1 = param_1->pm_type;
+      iVar1 = ps->pm_type;
       iVar2 = pCVar3->endTimeMs;
       pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
       if ((6 < iVar1) || ((pCVar3->endTimeMs < pcVar4->time && (iVar2 != 0)))) {
-        OffHandWeaponsStopPlayerFireFx(this,iVar5);
+        OffHandWeaponsStopPlayerFireFx(this,fireFxIndex);
       }
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 4);
+    fireFxIndex = fireFxIndex + 1;
+  } while (fireFxIndex < 4);
   return;
 }
 
@@ -1406,7 +1413,7 @@ void __thiscall CgWeaponSystem::OffHandWeaponsUpdate(CgWeaponSystem *this,player
 
 void __thiscall
 CgWeaponSystem::OffHandWeaponsPlayerFireFx
-          (CgWeaponSystem *this,centity_t *param_1,Weapon *param_2,bool param_3)
+          (CgWeaponSystem *this,centity_t *cent,Weapon *weapon,bool isAlternate)
 
 {
   undefined1 auVar1 [16];
@@ -1423,11 +1430,11 @@ CgWeaponSystem::OffHandWeaponsPlayerFireFx
   cg_t *pcVar12;
   FxCombinedDef FVar13;
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var14;
-  char *pcVar15;
-  longlong lVar16;
-  int iVar17;
-  vec3_t *pvVar18;
-  float fVar19;
+  char *newValue;
+  longlong lVar15;
+  int iVar16;
+  vec3_t *pvVar17;
+  float fVar18;
   undefined1 auStackY_4c8 [32];
   vec3_t local_498;
   undefined8 local_488;
@@ -1437,101 +1444,100 @@ CgWeaponSystem::OffHandWeaponsPlayerFireFx
   
   local_488 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x3df,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  iVar17 = 0;
+  iVar16 = 0;
   do {
-    pCVar11 = OffHandGetFireFxInfo(this,iVar17);
-    if ((pCVar11->isPlaying != false) && ((pCVar11->weapon).weaponIdx == param_2->weaponIdx)) {
-      if (iVar17 != -1) {
-        OffHandWeaponsStopPlayerFireFx(this,iVar17);
+    pCVar11 = OffHandGetFireFxInfo(this,iVar16);
+    if ((pCVar11->isPlaying != false) && ((pCVar11->weapon).weaponIdx == weapon->weaponIdx)) {
+      if (iVar16 != -1) {
+        OffHandWeaponsStopPlayerFireFx(this,iVar16);
       }
       break;
     }
-    iVar17 = iVar17 + 1;
-  } while (iVar17 < 4);
-  iVar17 = 0;
+    iVar16 = iVar16 + 1;
+  } while (iVar16 < 4);
+  iVar16 = 0;
   while( true ) {
-    pCVar11 = OffHandGetFireFxInfo(this,iVar17);
+    pCVar11 = OffHandGetFireFxInfo(this,iVar16);
     if (pCVar11 == (ClientOffHandCameraFireFxInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x46d,
                          ASSERT_TYPE_ASSERT,"(fireFxInfo)","%s");
     }
     if (pCVar11->isPlaying == false) break;
-    iVar17 = iVar17 + 1;
-    if (3 < iVar17) {
+    iVar16 = iVar16 + 1;
+    if (3 < iVar16) {
 LAB_141d2ae46:
       Com_PrintWarning(0x11,
                        "Too many concurrent OffHand Weapon Fire FXs - ignoring fire FX request\n");
       return;
     }
   }
-  if (iVar17 != -1) {
-    pCVar11 = OffHandGetFireFxInfo(this,iVar17);
+  if (iVar16 != -1) {
+    pCVar11 = OffHandGetFireFxInfo(this,iVar16);
     if (pCVar11 == (ClientOffHandCameraFireFxInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x3f0,
                          ASSERT_TYPE_ASSERT,"(fireFxInfo)","%s");
     }
-    fVar19 = BG_Weapon_GetCameraFireEffectDurationSec(param_2,param_3);
-    if (fVar19 == 0.0) {
+    fVar18 = BG_Weapon_GetCameraFireEffectDurationSec(weapon,isAlternate);
+    if (fVar18 == 0.0) {
       pCVar11->endTimeMs = 0;
     }
     else {
       pcVar12 = CG_GetLocalClientGlobals(this->m_localClientNum);
-      iVar17 = pcVar12->time;
-      fVar19 = BG_Weapon_GetCameraFireEffectDurationSec(param_2,param_3);
-      pCVar11->endTimeMs = iVar17 - (int)(fVar19 * -1000.0);
+      iVar16 = pcVar12->time;
+      fVar18 = BG_Weapon_GetCameraFireEffectDurationSec(weapon,isAlternate);
+      pCVar11->endTimeMs = iVar16 - (int)(fVar18 * -1000.0);
     }
     pCVar11->isPlaying = true;
-    uVar9 = param_2->stickerIndices[0];
-    uVar10 = param_2->stickerIndices[1];
-    uVar5 = param_2->stickerIndices[2];
-    uVar2 = *(undefined8 *)(param_2->stickerIndices + 3);
-    uVar3 = *(undefined8 *)(param_2->weaponAttachments + 2);
-    uVar4 = *(undefined8 *)(param_2->weaponAttachments + 10);
-    (pCVar11->weapon).weaponIdx = param_2->weaponIdx;
+    uVar9 = weapon->stickerIndices[0];
+    uVar10 = weapon->stickerIndices[1];
+    uVar5 = weapon->stickerIndices[2];
+    uVar2 = *(undefined8 *)(weapon->stickerIndices + 3);
+    uVar3 = *(undefined8 *)(weapon->weaponAttachments + 2);
+    uVar4 = *(undefined8 *)(weapon->weaponAttachments + 10);
+    (pCVar11->weapon).weaponIdx = weapon->weaponIdx;
     (pCVar11->weapon).stickerIndices[0] = uVar9;
     (pCVar11->weapon).stickerIndices[1] = uVar10;
     (pCVar11->weapon).stickerIndices[2] = uVar5;
     *(undefined8 *)((pCVar11->weapon).stickerIndices + 3) = uVar2;
     *(undefined8 *)((pCVar11->weapon).weaponAttachments + 2) = uVar3;
     *(undefined8 *)((pCVar11->weapon).weaponAttachments + 10) = uVar4;
-    uVar2 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
+    uVar2 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
     *(undefined8 *)((pCVar11->weapon).attachmentVariationIndices + 5) =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 5);
+         *(undefined8 *)(weapon->attachmentVariationIndices + 5);
     *(undefined8 *)((pCVar11->weapon).attachmentVariationIndices + 0xd) = uVar2;
     *(undefined8 *)((pCVar11->weapon).attachmentVariationIndices + 0x15) =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-    uVar6 = param_2->weaponLootId;
-    uVar7 = param_2->scopeVariation;
-    uVar8 = param_2->visualAttachmentHighAddr;
-    (pCVar11->weapon).weaponCamo = param_2->weaponCamo;
+         *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+    uVar6 = weapon->weaponLootId;
+    uVar7 = weapon->scopeVariation;
+    uVar8 = weapon->visualAttachmentHighAddr;
+    (pCVar11->weapon).weaponCamo = weapon->weaponCamo;
     (pCVar11->weapon).weaponLootId = uVar6;
     (pCVar11->weapon).scopeVariation = uVar7;
     (pCVar11->weapon).visualAttachmentHighAddr = uVar8;
-    FVar13 = BG_Weapon_GetCameraFireEffect(param_2,param_3);
+    FVar13 = BG_Weapon_GetCameraFireEffect(weapon,isAlternate);
     if (FVar13.particleSystemDef != (ParticleSystemDef *)0x0) {
       (pCVar11->regFx).m_particleSystemDef = FVar13.particleSystemDef;
-      AnglesToAxis(&(param_1->pose).angles,&local_480);
-      if (param_1 == (centity_t *)0x0) {
+      AnglesToAxis(&(cent->pose).angles,&local_480);
+      if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      if ((param_1->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+      if ((cent->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var14 = ObfuscateGetFunctionPointer_origin((param_1->pose).origin.Get_origin,&param_1->pose)
-      ;
-      (*p_Var14)((vec4_t *)&(param_1->pose).origin.origin,&local_498);
-      if ((param_1->pose).isPosePrecise != '\0') {
+      p_Var14 = ObfuscateGetFunctionPointer_origin((cent->pose).origin.Get_origin,&cent->pose);
+      (*p_Var14)((vec4_t *)&(cent->pose).origin.origin,&local_498);
+      if ((cent->pose).isPosePrecise != '\0') {
         auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[0]));
         local_498.v[0] = (float)(auVar1._0_8_ * 0.000244140625);
         auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[1]));
@@ -1542,21 +1548,21 @@ LAB_141d2ae46:
       pcVar12 = CG_GetLocalClientGlobals(this->m_localClientNum);
       FX_PlayOrientedEffect
                 (this->m_localClientNum,&pCVar11->regFx,pcVar12->time,&local_498,&local_480);
-      pvVar18 = &local_498;
-      for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-        *(undefined1 *)pvVar18 = 0;
-        pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+      pvVar17 = &local_498;
+      for (lVar15 = 0xc; lVar15 != 0; lVar15 = lVar15 + -1) {
+        *(undefined1 *)pvVar17 = 0;
+        pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
       }
     }
-    iVar17 = CL_Mgr_GetControllerFromClient(this->m_localClientNum);
-    uVar9 = LUI_Model_GetModelForController(iVar17);
+    iVar16 = CL_Mgr_GetControllerFromClient(this->m_localClientNum);
+    uVar9 = LUI_Model_GetModelForController(iVar16);
     Com_sprintf(local_458,0x400,"cg.player.offhand.fired.%d.active");
     uVar10 = LUI_Model_CreateModelFromPath(uVar9,local_458);
     LUI_Model_SetBool(uVar10,true);
     Com_sprintf(local_458,0x400,"cg.player.offhand.fired.%d.name");
     uVar9 = LUI_Model_CreateModelFromPath(uVar9,local_458);
-    pcVar15 = BG_GetWeaponName(param_2,local_458,0x400);
-    LUI_Model_SetString(uVar9,pcVar15);
+    newValue = BG_GetWeaponName(weapon,local_458,0x400);
+    LUI_Model_SetString(uVar9,newValue);
     return;
   }
   goto LAB_141d2ae46;
@@ -1583,31 +1589,31 @@ LAB_141d2ae46:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __thiscall CgWeaponSystem::OffHandWeaponsStopPlayerFireFx(CgWeaponSystem *this,int param_1)
+void __thiscall CgWeaponSystem::OffHandWeaponsStopPlayerFireFx(CgWeaponSystem *this,int fireFxIndex)
 
 {
   ushort uVar1;
-  int iVar2;
-  ClientOffHandCameraFireFxInfo *pCVar3;
+  int controllerIndex;
+  ClientOffHandCameraFireFxInfo *registeredDef;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
   
-  if (param_1 != -1) {
+  if (fireFxIndex != -1) {
     local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-    pCVar3 = OffHandGetFireFxInfo(this,param_1);
-    if (pCVar3 == (ClientOffHandCameraFireFxInfo *)0x0) {
+    registeredDef = OffHandGetFireFxInfo(this,fireFxIndex);
+    if (registeredDef == (ClientOffHandCameraFireFxInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x429,
                          ASSERT_TYPE_ASSERT,"(fireFxInfo)","%s");
     }
-    if (pCVar3->isPlaying != false) {
-      FX_KillEffectDef(this->m_localClientNum,&pCVar3->regFx);
+    if (registeredDef->isPlaying != false) {
+      FX_KillEffectDef(this->m_localClientNum,&registeredDef->regFx);
     }
-    pCVar3->isPlaying = false;
+    registeredDef->isPlaying = false;
     Com_sprintf(local_418,0x400,"cg.player.offhand.fired.%d.active");
-    iVar2 = CL_Mgr_GetControllerFromClient(this->m_localClientNum);
-    uVar1 = LUI_Model_GetModelForController(iVar2);
+    controllerIndex = CL_Mgr_GetControllerFromClient(this->m_localClientNum);
+    uVar1 = LUI_Model_GetModelForController(controllerIndex);
     uVar1 = LUI_Model_CreateModelFromPath(uVar1,local_418);
     LUI_Model_SetBool(uVar1,false);
   }
@@ -1643,7 +1649,7 @@ void __thiscall CgWeaponSystem::OffHandWeaponsStopPlayerFireFx(CgWeaponSystem *t
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __thiscall
-CgWeaponSystem::OffHandWeaponGetFireFxIndexForWeapon(CgWeaponSystem *this,Weapon *param_1)
+CgWeaponSystem::OffHandWeaponGetFireFxIndexForWeapon(CgWeaponSystem *this,Weapon *weapon)
 
 {
   cg_t *pcVar1;
@@ -1664,7 +1670,7 @@ CgWeaponSystem::OffHandWeaponGetFireFxIndexForWeapon(CgWeaponSystem *this,Weapon
     if (3 < uVar2) break;
     if ((*(char *)((longlong)(&pCVar4->fireFxInfos[0].weapon + 1) + lVar3 + 4) != '\0') &&
        (*(ushort *)((longlong)pCVar4->fireFxInfos[0].weapon.stickerIndices + lVar3 + -2) ==
-        param_1->weaponIdx)) {
+        weapon->weaponIdx)) {
       return uVar2;
     }
     uVar2 = uVar2 + 1;
@@ -1745,7 +1751,7 @@ ClientOffHandWeaponInfo * __thiscall CgWeaponSystem::OffHandGetWeaponInfo(CgWeap
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 ClientOffHandCameraFireFxInfo * __thiscall
-CgWeaponSystem::OffHandGetFireFxInfo(CgWeaponSystem *this,int param_1)
+CgWeaponSystem::OffHandGetFireFxInfo(CgWeaponSystem *this,int fireFxIndex)
 
 {
   cg_t *pcVar1;
@@ -1756,13 +1762,13 @@ CgWeaponSystem::OffHandGetFireFxInfo(CgWeaponSystem *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x45e,
                        ASSERT_TYPE_ASSERT,"(offHandInfo)","%s");
   }
-  if (3 < (uint)param_1) {
+  if (3 < (uint)fireFxIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_offhandweapons.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fireFxIndex ) < (unsigned)( (4) )",
                        "fireFxIndex doesn\'t index OFFHAND_FIRE_FX_MAX\n\t%i not in [0, %i)");
   }
-  return (pcVar1->offHandWeaponInfo).fireFxInfos + param_1;
+  return (pcVar1->offHandWeaponInfo).fireFxInfos + fireFxIndex;
 }
 
 

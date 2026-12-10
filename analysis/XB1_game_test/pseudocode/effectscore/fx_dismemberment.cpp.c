@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -128,21 +128,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1419B8740  Sys_InterlockedAnd  (qcommon/threads_interlock_pc.h:50)
 
-int __cdecl Sys_InterlockedAnd(long *param_1,int param_2)
+int __cdecl Sys_InterlockedAnd(long *target,int mask)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  if (((ulonglong)param_1 & 3) == 0) {
-    uVar2 = *param_1;
+  if (((ulonglong)target & 3) == 0) {
+    uVar2 = *target;
     do {
       LOCK();
-      uVar1 = *param_1;
+      uVar1 = *target;
       bVar3 = uVar2 == uVar1;
       if (bVar3) {
-        *param_1 = uVar2 & param_2;
+        *target = uVar2 & mask;
         uVar1 = uVar2;
       }
       uVar2 = uVar1;
@@ -259,14 +259,14 @@ FXRegisteredDef * __thiscall FXRegisteredDef::FXRegisteredDef(FXRegisteredDef *t
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Dismemberment_FindDObjEntry(LocalClientNum_t param_1,int param_2)
+int __cdecl Dismemberment_FindDObjEntry(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   DismembermentEntry *pDVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0xb1,ASSERT_TYPE_ASSERT,
@@ -274,10 +274,10 @@ int __cdecl Dismemberment_FindDObjEntry(LocalClientNum_t param_1,int param_2)
                        ,"dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)");
   }
   uVar2 = 0;
-  pDVar1 = g_dismembermentGlob.users[(int)param_1].dismembermentEntries;
+  pDVar1 = g_dismembermentGlob.users[(int)localClientNum].dismembermentEntries;
   uVar3 = uVar2;
   do {
-    if (pDVar1->dobjHandle == param_2) {
+    if (pDVar1->dobjHandle == dobjHandle) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -308,14 +308,14 @@ int __cdecl Dismemberment_FindDObjEntry(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Dismemberment_AddDObjEntry(LocalClientNum_t param_1,int param_2)
+int __cdecl Dismemberment_AddDObjEntry(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   ulonglong uVar1;
   DismembermentEntry *pDVar2;
   ulonglong uVar3;
   
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0xbe,ASSERT_TYPE_ASSERT,
@@ -323,12 +323,12 @@ int __cdecl Dismemberment_AddDObjEntry(LocalClientNum_t param_1,int param_2)
                        ,"dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)");
   }
   uVar1 = 0;
-  pDVar2 = g_dismembermentGlob.users[(int)param_1].dismembermentEntries;
+  pDVar2 = g_dismembermentGlob.users[(int)localClientNum].dismembermentEntries;
   uVar3 = uVar1;
   do {
     if (pDVar2->dobjHandle == 0x9e5) {
       memset(&pDVar2->baseBoneCount,0,0x3b4);
-      pDVar2->dobjHandle = param_2;
+      pDVar2->dobjHandle = dobjHandle;
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -364,50 +364,50 @@ int __cdecl Dismemberment_AddDObjEntry(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Dismemberment_ClearEntry(LocalClientNum_t param_1,int param_2)
+void __cdecl Dismemberment_ClearEntry(LocalClientNum_t localClientNum,int dismemberHandle)
 
 {
   DismembermentEntry *pDVar1;
+  ParticleSystemHandle handle;
   ParticleSystemHandle PVar2;
-  ParticleSystemHandle PVar3;
-  ParticleSystem *pPVar4;
-  ParticleSystemHandle *pPVar5;
-  uint uVar6;
-  ParticleSystem *pPVar7;
+  ParticleSystem *pPVar3;
+  ParticleSystemHandle *pPVar4;
+  uint uVar5;
+  ParticleSystem *pPVar6;
   
-  pDVar1 = g_dismembermentGlob.users[(int)param_1].dismembermentEntries + param_2;
-  uVar6 = pDVar1->dobjHandle;
-  if ((uVar6 != 0x9e5) && (uVar6 < 0x800)) {
-    Sys_InterlockedAnd(g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse +
-                       ((longlong)(int)uVar6 >> 5),~(0x80000000U >> ((byte)uVar6 & 0x1f)));
+  pDVar1 = g_dismembermentGlob.users[(int)localClientNum].dismembermentEntries + dismemberHandle;
+  uVar5 = pDVar1->dobjHandle;
+  if ((uVar5 != 0x9e5) && (uVar5 < 0x800)) {
+    Sys_InterlockedAnd(g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse +
+                       ((longlong)(int)uVar5 >> 5),~(0x80000000U >> ((byte)uVar5 & 0x1f)));
   }
   pDVar1->dobjHandle = 0x9e5;
   if (pDVar1->desiredDismemberCount == '\0') {
     pDVar1->desiredDismemberCount = '\0';
   }
   else {
-    pPVar5 = pDVar1->attachmentVfxHandle;
-    pPVar7 = (ParticleSystem *)0x0;
+    pPVar4 = pDVar1->attachmentVfxHandle;
+    pPVar6 = (ParticleSystem *)0x0;
     do {
-      PVar2 = *pPVar5;
-      if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-        PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (g_particleSystemsGeneration[(int)param_1][PVar2 & 0xfff].__all32 == PVar2) {
-          PVar3 = PVar2 & 0xfff;
+      handle = *pPVar4;
+      if (handle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+        PVar2 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (g_particleSystemsGeneration[(int)localClientNum][handle & 0xfff].__all32 == handle) {
+          PVar2 = handle & 0xfff;
         }
-        pPVar4 = (ParticleSystem *)0x0;
-        if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar3]) {
-          pPVar4 = g_particleSystems[(int)param_1][PVar3];
+        pPVar3 = (ParticleSystem *)0x0;
+        if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar2]) {
+          pPVar3 = g_particleSystems[(int)localClientNum][PVar2];
         }
-        if (pPVar4 != (ParticleSystem *)0x0) {
-          FX_KillEffect(param_1,PVar2);
+        if (pPVar3 != (ParticleSystem *)0x0) {
+          FX_KillEffect(localClientNum,handle);
         }
-        *pPVar5 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        *pPVar4 = PARTICLE_SYSTEM_INVALID_HANDLE;
       }
-      uVar6 = (int)pPVar7 + 1;
-      pPVar7 = (ParticleSystem *)(ulonglong)uVar6;
-      pPVar5 = pPVar5 + 1;
-    } while ((int)uVar6 < (int)(uint)pDVar1->desiredDismemberCount);
+      uVar5 = (int)pPVar6 + 1;
+      pPVar6 = (ParticleSystem *)(ulonglong)uVar5;
+      pPVar4 = pPVar4 + 1;
+    } while ((int)uVar5 < (int)(uint)pDVar1->desiredDismemberCount);
     pDVar1->desiredDismemberCount = '\0';
   }
   return;
@@ -436,7 +436,8 @@ void __cdecl Dismemberment_ClearEntry(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-Dismemberment_BoneRemapIndex(LocalClientNum_t param_1,DObj *param_2,int param_3,vec3_t *param_4)
+Dismemberment_BoneRemapIndex
+          (LocalClientNum_t localClientNum,DObj *obj,int boneIndex,vec3_t *boneOffset)
 
 {
   dvar_t *pdVar1;
@@ -459,23 +460,23 @@ Dismemberment_BoneRemapIndex(LocalClientNum_t param_1,DObj *param_2,int param_3,
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_dismemberment_bone_torso_remap_enabled);
   if ((pdVar1->current).enabled != false) {
-    if (param_4 == (vec3_t *)0x0) {
+    if (boneOffset == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                          0xef,ASSERT_TYPE_ASSERT,"(boneOffset)","%s");
     }
-    if ((uint)param_2->numBones <= (uint)param_3) {
+    if ((uint)obj->numBones <= (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                          0xf0,ASSERT_TYPE_ASSERT,
                          "(unsigned)( boneIndex ) < (unsigned)( obj->numBones )",
                          "boneIndex doesn\'t index obj->numBones\n\t%i not in [0, %i)");
     }
-    fVar2 = (float)DObjGetBoneNameScriptString(param_2,param_3);
+    fVar2 = (float)DObjGetBoneNameScriptString(obj,boneIndex);
     pdVar1 = DVARFLT_dismemberment_bone_torso_remap_max_dist;
     if (fVar2 != 0.0) {
-      fVar9 = param_4->v[2];
-      fVar8 = param_4->v[0];
+      fVar9 = boneOffset->v[2];
+      fVar8 = boneOffset->v[0];
       if (DVARFLT_dismemberment_bone_torso_remap_max_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -494,8 +495,8 @@ Dismemberment_BoneRemapIndex(LocalClientNum_t param_1,DObj *param_2,int param_3,
               (*pfVar5 - fVar9) * (*pfVar5 - fVar9) <= fVar7)) {
             local_68[0] = 0xfe;
             if ((pfVar5[-3] != 0.0) &&
-               (iVar3 = DObjGetBoneIndexInternal(param_2,(scr_string_t)pfVar5[-3],local_68,local_64)
-               , uVar4 = g_dismembermentGlob.config._8064_8_, iVar3 != 0)) {
+               (iVar3 = DObjGetBoneIndexInternal(obj,(scr_string_t)pfVar5[-3],local_68,local_64),
+               uVar4 = g_dismembermentGlob.config._8064_8_, iVar3 != 0)) {
               return (uint)local_68[0];
             }
           }
@@ -505,7 +506,7 @@ Dismemberment_BoneRemapIndex(LocalClientNum_t param_1,DObj *param_2,int param_3,
       }
     }
   }
-  return param_3;
+  return boneIndex;
 }
 
 
@@ -533,94 +534,94 @@ Dismemberment_BoneRemapIndex(LocalClientNum_t param_1,DObj *param_2,int param_3,
 
 scr_string_t __cdecl
 Dismemberment_FindDismembermentBoneTag
-          (LocalClientNum_t param_1,DObj *param_2,int param_3,vec3_t *param_4,uchar *param_5,
-          DismembermentPointType param_6)
+          (LocalClientNum_t localClientNum,DObj *obj,int boneIndex,vec3_t *boneOffset,
+          uchar *outConfigPointIdx,DismembermentPointType pointType)
 
 {
-  XModel *pXVar1;
-  bool bVar2;
-  byte bVar3;
-  uchar uVar4;
-  int iVar5;
-  undefined8 uVar6;
-  uint uVar7;
-  longlong lVar8;
-  DismembermentUser *pDVar9;
-  int iVar10;
-  longlong lVar11;
+  XModel *model;
+  bool bVar1;
+  byte bVar2;
+  uchar uVar3;
+  int iVar4;
+  undefined8 uVar5;
+  uint offset;
+  longlong lVar6;
+  DismembermentUser *pDVar7;
+  int iVar8;
+  longlong lVar9;
   byte local_38 [4];
   int local_34;
   DismembermentUser *local_30;
   
-  *param_5 = '2';
-  bVar2 = DObjIsValidBoneIndex(param_2,param_3);
-  if (bVar2) {
-    pDVar9 = g_dismembermentGlob.users + (int)param_1;
-    local_30 = pDVar9;
-    if (param_4 != (vec3_t *)0x0) {
-      param_3 = Dismemberment_BoneRemapIndex(param_1,param_2,param_3,param_4);
+  *outConfigPointIdx = '2';
+  bVar1 = DObjIsValidBoneIndex(obj,boneIndex);
+  if (bVar1) {
+    pDVar7 = g_dismembermentGlob.users + (int)localClientNum;
+    local_30 = pDVar7;
+    if (boneOffset != (vec3_t *)0x0) {
+      boneIndex = Dismemberment_BoneRemapIndex(localClientNum,obj,boneIndex,boneOffset);
     }
-    iVar10 = 0;
-    uVar6 = g_dismembermentGlob.config._4_8_;
+    iVar8 = 0;
+    uVar5 = g_dismembermentGlob.config._4_8_;
     if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-      lVar8 = 0;
+      lVar6 = 0;
       do {
-        if (((g_dismembermentGlob.config.pointType[lVar8] == param_6) &&
-            (pDVar9->dismemberBoneDisabled[lVar8] == false)) &&
-           (bVar3 = DObjGetNextBoneIndex
-                              (param_2,g_dismembermentGlob.config.dismembermentDetectBoneNames
-                                       [lVar8],0xfe), uVar6 = g_dismembermentGlob.config._4_8_,
-           (uint)bVar3 == param_3)) {
-          uVar4 = truncate_cast<unsigned_char,int>(iVar10);
-          *param_5 = uVar4;
-          return g_dismembermentGlob.config.dismembermentBoneNames[iVar10];
+        if (((g_dismembermentGlob.config.pointType[lVar6] == pointType) &&
+            (pDVar7->dismemberBoneDisabled[lVar6] == false)) &&
+           (bVar2 = DObjGetNextBoneIndex
+                              (obj,g_dismembermentGlob.config.dismembermentDetectBoneNames[lVar6],
+                               0xfe), uVar5 = g_dismembermentGlob.config._4_8_,
+           (uint)bVar2 == boneIndex)) {
+          uVar3 = truncate_cast<unsigned_char,int>(iVar8);
+          *outConfigPointIdx = uVar3;
+          return g_dismembermentGlob.config.dismembermentBoneNames[iVar8];
         }
-        iVar10 = iVar10 + 1;
-        lVar8 = lVar8 + 1;
-      } while (iVar10 < (int)uVar6);
+        iVar8 = iVar8 + 1;
+        lVar6 = lVar6 + 1;
+      } while (iVar8 < (int)uVar5);
     }
-    if ((g_dismembermentGlob.config.requireExactBone == false) && (local_34 = 0, 0 < (int)uVar6)) {
-      lVar8 = 0;
+    if ((g_dismembermentGlob.config.requireExactBone == false) && (local_34 = 0, 0 < (int)uVar5)) {
+      lVar6 = 0;
       do {
-        if ((g_dismembermentGlob.config.pointType[lVar8] == param_6) &&
-           (pDVar9->dismemberBoneDisabled[lVar8] == false)) {
-          uVar7 = 0;
-          iVar10 = 0;
-          if (param_2->numModels != '\0') {
-            lVar11 = 0;
+        if ((g_dismembermentGlob.config.pointType[lVar6] == pointType) &&
+           (pDVar7->dismemberBoneDisabled[lVar6] == false)) {
+          offset = 0;
+          iVar8 = 0;
+          if (obj->numModels != '\0') {
+            lVar9 = 0;
             do {
-              pXVar1 = *(XModel **)(lVar11 + (longlong)param_2->models);
-              if (param_3 < (int)(uint)pXVar1->numBones) {
-                uVar6 = g_dismembermentGlob.config._4_8_;
-                pDVar9 = local_30;
-                if (param_3 <= (int)uVar7) break;
-                iVar5 = XModelGetBoneIndex(pXVar1,g_dismembermentGlob.config.
-                                                  dismembermentDetectBoneNames[lVar8],uVar7,local_38
+              model = *(XModel **)(lVar9 + (longlong)obj->models);
+              if (boneIndex < (int)(uint)model->numBones) {
+                uVar5 = g_dismembermentGlob.config._4_8_;
+                pDVar7 = local_30;
+                if (boneIndex <= (int)offset) break;
+                iVar4 = XModelGetBoneIndex(model,g_dismembermentGlob.config.
+                                                 dismembermentDetectBoneNames[lVar6],offset,local_38
                                           );
-                if (iVar5 != 0) {
-                  if ((uint)local_38[0] == param_3) {
+                if (iVar4 != 0) {
+                  if ((uint)local_38[0] == boneIndex) {
 LAB_1419b5001:
-                    lVar8 = (longlong)local_34;
-                    uVar4 = truncate_cast<unsigned_char,int>(local_34);
-                    *param_5 = uVar4;
-                    return g_dismembermentGlob.config.dismembermentBoneNames[lVar8];
+                    lVar6 = (longlong)local_34;
+                    uVar3 = truncate_cast<unsigned_char,int>(local_34);
+                    *outConfigPointIdx = uVar3;
+                    return g_dismembermentGlob.config.dismembermentBoneNames[lVar6];
                   }
-                  uVar4 = truncate_cast<unsigned_char,int>(local_38[0] - uVar7);
-                  iVar5 = XModelHasParentBone(pXVar1,uVar4,param_3 - uVar7);
-                  if (iVar5 != 0) goto LAB_1419b5001;
+                  uVar3 = truncate_cast<unsigned_char,int>(local_38[0] - offset);
+                  iVar4 = XModelHasParentBone(model,uVar3,boneIndex - offset);
+                  if (iVar4 != 0) goto LAB_1419b5001;
                 }
               }
-              iVar10 = iVar10 + 1;
-              uVar7 = uVar7 + pXVar1->numBones;
-              lVar11 = lVar11 + 8;
-              uVar6 = g_dismembermentGlob.config._4_8_;
-              pDVar9 = local_30;
-            } while (iVar10 < (int)(uint)param_2->numModels);
+              iVar8 = iVar8 + 1;
+              offset = offset + model->numBones;
+              lVar9 = lVar9 + 8;
+              uVar5 = g_dismembermentGlob.config._4_8_;
+              pDVar7 = local_30;
+            } while (iVar8 < (int)(uint)obj->numModels);
           }
         }
         local_34 = local_34 + 1;
-        lVar8 = lVar8 + 1;
-      } while (local_34 < (int)uVar6);
+        lVar6 = lVar6 + 1;
+      } while (local_34 < (int)uVar5);
     }
   }
   return 0;
@@ -649,8 +650,8 @@ LAB_1419b5001:
 
 void __cdecl
 Dismemberment_DismemberBone
-          (LocalClientNum_t param_1,int param_2,DObj *param_3,int param_4,vec3_t *param_5,
-          DismembermentPointType param_6)
+          (LocalClientNum_t localClientNum,int dobjHandle,DObj *obj,int boneIndex,vec3_t *boneOffset
+          ,DismembermentPointType pointType)
 
 {
   uchar *puVar1;
@@ -666,11 +667,11 @@ Dismemberment_DismemberBone
   byte local_res8 [16];
   
   pDVar4 = g_dismembermentGlob.users;
-  uVar10 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  if (((uint)param_2 < 0x800) &&
-     ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse[(longlong)param_2 >> 5] &
-      uVar10) != 0)) {
-    iVar5 = Dismemberment_FindDObjEntry(param_1,param_2);
+  uVar10 = 0x80000000 >> ((byte)dobjHandle & 0x1f);
+  if (((uint)dobjHandle < 0x800) &&
+     ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+       [(longlong)dobjHandle >> 5] & uVar10) != 0)) {
+    iVar5 = Dismemberment_FindDObjEntry(localClientNum,dobjHandle);
     if (iVar5 == 0x20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
@@ -678,17 +679,17 @@ Dismemberment_DismemberBone
     }
   }
   else {
-    iVar5 = Dismemberment_AddDObjEntry(param_1,param_2);
+    iVar5 = Dismemberment_AddDObjEntry(localClientNum,dobjHandle);
     if (iVar5 == 0x20) {
       return;
     }
-    if ((uint)param_2 < 0x800) {
-      Sys_InterlockedOr(pDVar4[(int)param_1].dismembermentEntNumInUse + ((longlong)param_2 >> 5),
-                        uVar10);
+    if ((uint)dobjHandle < 0x800) {
+      Sys_InterlockedOr(pDVar4[(int)localClientNum].dismembermentEntNumInUse +
+                        ((longlong)dobjHandle >> 5),uVar10);
     }
   }
-  sVar6 = Dismemberment_FindDismembermentBoneTag(param_1,param_3,param_4,param_5,local_res8,param_6)
-  ;
+  sVar6 = Dismemberment_FindDismembermentBoneTag
+                    (localClientNum,obj,boneIndex,boneOffset,local_res8,pointType);
   if (sVar6 != 0) {
     if (0x31 < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -698,16 +699,17 @@ Dismemberment_DismemberBone
                          "configPointIdx doesn\'t index DISMEMBERMENT_MAX_POINTS\n\t%i not in [0, %i)"
                         );
     }
-    bVar3 = pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount;
+    bVar3 = pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount;
     uVar10 = 0;
     if (bVar3 != 0) {
       lVar8 = 0;
-      psVar9 = pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberBoneTags;
+      psVar9 = pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberBoneTags;
       do {
         if ((*psVar9 == sVar6) &&
-           (pDVar4[(int)param_1].dismembermentEntries[iVar5].pointType[lVar8] == param_6)) {
-          if (pDVar4[(int)param_1].dismembermentEntries[iVar5].configPointIndex[(int)uVar10] !=
-              local_res8[0]) {
+           (pDVar4[(int)localClientNum].dismembermentEntries[iVar5].pointType[lVar8] == pointType))
+        {
+          if (pDVar4[(int)localClientNum].dismembermentEntries[iVar5].configPointIndex[(int)uVar10]
+              != local_res8[0]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                                ,0x19c,ASSERT_TYPE_ASSERT,
@@ -721,27 +723,28 @@ Dismemberment_DismemberBone
         psVar9 = psVar9 + 1;
       } while ((int)uVar10 < (int)(uint)bVar3);
     }
-    bVar3 = pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount;
+    bVar3 = pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount;
     if (uVar10 == bVar3) {
       if (bVar3 < 8) {
         iVar7 = I_irand(0,g_dismembermentGlob.config.numOfAttachmentVariations[local_res8[0]]);
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].attachmentVariationIndex
-        [pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] = iVar7;
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].attachmentVfxHandle
-        [pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].attachmentVariationIndex
+        [pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount] = iVar7;
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].attachmentVfxHandle
+        [pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount] =
              PARTICLE_SYSTEM_INVALID_HANDLE;
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].configPointIndex
-        [pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] = local_res8[0];
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberBoneTags
-        [pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] = sVar6;
-        iVar7 = CG_GetLocalClientTime(param_1);
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes
-        [pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] = iVar7;
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].pointType
-        [pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] = param_6;
-        puVar1 = &pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount;
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].configPointIndex
+        [pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount] =
+             local_res8[0];
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberBoneTags
+        [pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount] = sVar6;
+        iVar7 = CG_GetLocalClientTime(localClientNum);
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberTimes
+        [pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount] = iVar7;
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].pointType
+        [pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount] = pointType;
+        puVar1 = &pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount;
         *puVar1 = *puVar1 + '\x01';
-        pDVar4[(int)param_1].dismembermentEntries[iVar5].indicesValid = false;
+        pDVar4[(int)localClientNum].dismembermentEntries[iVar5].indicesValid = false;
       }
       else {
         Com_PrintWarning(0x15,"Dismemberment_DismemberBone exhausted all dismemberment points %d\n")
@@ -749,9 +752,10 @@ Dismemberment_DismemberBone
       }
     }
     else {
-      piVar2 = pDVar4[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes + (int)uVar10;
+      piVar2 = pDVar4[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberTimes +
+               (int)uVar10;
       if (*piVar2 != -1) {
-        iVar5 = CG_GetLocalClientTime(param_1);
+        iVar5 = CG_GetLocalClientTime(localClientNum);
         *piVar2 = iVar5;
       }
     }
@@ -804,29 +808,31 @@ void __cdecl FX_Dismemberment_AcquireWriteLock(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-FX_Dismemberment_AllocateClientMemory(HunkUser *param_1,int param_2,DismembermentConfig *param_3)
+FX_Dismemberment_AllocateClientMemory
+          (HunkUser *hunkUser,int maxLocalClients,DismembermentConfig *config)
 
 {
   g_dismembermentGlob.users =
        Mem_HunkUser_AllocInternal
-                 (param_1,(longlong)param_2 * 0x7834,0x80,"FX_Dismemberment_AllocateClientMemory");
-  memset(g_dismembermentGlob.users,0,(longlong)param_2 * 0x7834);
+                 (hunkUser,(longlong)maxLocalClients * 0x7834,0x80,
+                  "FX_Dismemberment_AllocateClientMemory");
+  memset(g_dismembermentGlob.users,0,(longlong)maxLocalClients * 0x7834);
   g_dismembermentLock.lock = (void *)0x0;
   g_dismembermentLock.acquireLock = 0;
   g_dismembermentLock.writeThreadId = 0;
   g_dismembermentLock.initialized = 0;
   g_dismembermentLock._20_4_ = 0;
-  if (0x32 < param_3->numDismembermentPoints) {
+  if (0x32 < config->numDismembermentPoints) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x1f0,ASSERT_TYPE_ASSERT,"(config.numDismembermentPoints <= (50))","%s");
   }
-  if (param_3->numDismembermentPoints < 0) {
+  if (config->numDismembermentPoints < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x1f1,ASSERT_TYPE_ASSERT,"(config.numDismembermentPoints >= 0)","%s");
   }
-  memcpy(&g_dismembermentGlob.config,param_3,0x2028);
+  memcpy(&g_dismembermentGlob.config,config,0x2028);
   InitializeSRWLock((PSRWLOCK)&g_dismembermentLock);
   g_dismembermentLock.initialized = 0xabcd1234;
   g_dismembermentLock.acquireLock = 0;
@@ -905,83 +911,83 @@ void __cdecl FX_Dismemberment_FreeClientMemory(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Init(LocalClientNum_t param_1)
+void __cdecl FX_Dismemberment_Init(LocalClientNum_t localClientNum)
 
 {
   DismembermentUser *pDVar1;
   longlong lVar2;
-  int iVar3;
-  DismembermentUser *pDVar4;
+  int dismemberHandle;
+  DismembermentUser *pDVar3;
   
   if (!g_dismembermentGlob.allocated) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x20f,ASSERT_TYPE_ASSERT,"(g_dismembermentGlob.allocated)","%s");
   }
-  pDVar4 = g_dismembermentGlob.users + (int)param_1;
-  iVar3 = 0;
-  pDVar4->dismemberBoneDisabled[0] = false;
-  pDVar4->dismemberBoneDisabled[1] = false;
-  pDVar4->dismemberBoneDisabled[2] = false;
-  pDVar4->dismemberBoneDisabled[3] = false;
-  pDVar4->dismemberBoneDisabled[4] = false;
-  pDVar4->dismemberBoneDisabled[5] = false;
-  pDVar4->dismemberBoneDisabled[6] = false;
-  pDVar4->dismemberBoneDisabled[7] = false;
-  pDVar4->dismemberBoneDisabled[8] = false;
-  pDVar4->dismemberBoneDisabled[9] = false;
-  pDVar4->dismemberBoneDisabled[10] = false;
-  pDVar4->dismemberBoneDisabled[0xb] = false;
-  pDVar4->dismemberBoneDisabled[0xc] = false;
-  pDVar4->dismemberBoneDisabled[0xd] = false;
-  pDVar4->dismemberBoneDisabled[0xe] = false;
-  pDVar4->dismemberBoneDisabled[0xf] = false;
-  pDVar4->dismemberBoneDisabled[0x10] = false;
-  pDVar4->dismemberBoneDisabled[0x11] = false;
-  pDVar4->dismemberBoneDisabled[0x12] = false;
-  pDVar4->dismemberBoneDisabled[0x13] = false;
-  pDVar4->dismemberBoneDisabled[0x14] = false;
-  pDVar4->dismemberBoneDisabled[0x15] = false;
-  pDVar4->dismemberBoneDisabled[0x16] = false;
-  pDVar4->dismemberBoneDisabled[0x17] = false;
-  pDVar4->dismemberBoneDisabled[0x18] = false;
-  pDVar4->dismemberBoneDisabled[0x19] = false;
-  pDVar4->dismemberBoneDisabled[0x1a] = false;
-  pDVar4->dismemberBoneDisabled[0x1b] = false;
-  pDVar4->dismemberBoneDisabled[0x1c] = false;
-  pDVar4->dismemberBoneDisabled[0x1d] = false;
-  pDVar4->dismemberBoneDisabled[0x1e] = false;
-  pDVar4->dismemberBoneDisabled[0x1f] = false;
-  pDVar4->dismemberBoneDisabled[0x20] = false;
-  pDVar4->dismemberBoneDisabled[0x21] = false;
-  pDVar4->dismemberBoneDisabled[0x22] = false;
-  pDVar4->dismemberBoneDisabled[0x23] = false;
-  pDVar4->dismemberBoneDisabled[0x24] = false;
-  pDVar4->dismemberBoneDisabled[0x25] = false;
-  pDVar4->dismemberBoneDisabled[0x26] = false;
-  pDVar4->dismemberBoneDisabled[0x27] = false;
-  pDVar4->dismemberBoneDisabled[0x28] = false;
-  pDVar4->dismemberBoneDisabled[0x29] = false;
-  pDVar4->dismemberBoneDisabled[0x2a] = false;
-  pDVar4->dismemberBoneDisabled[0x2b] = false;
-  pDVar4->dismemberBoneDisabled[0x2c] = false;
-  pDVar4->dismemberBoneDisabled[0x2d] = false;
-  pDVar4->dismemberBoneDisabled[0x2e] = false;
-  pDVar4->dismemberBoneDisabled[0x2f] = false;
-  pDVar4->dismemberBoneDisabled[0x30] = false;
-  pDVar4->dismemberBoneDisabled[0x31] = false;
+  pDVar3 = g_dismembermentGlob.users + (int)localClientNum;
+  dismemberHandle = 0;
+  pDVar3->dismemberBoneDisabled[0] = false;
+  pDVar3->dismemberBoneDisabled[1] = false;
+  pDVar3->dismemberBoneDisabled[2] = false;
+  pDVar3->dismemberBoneDisabled[3] = false;
+  pDVar3->dismemberBoneDisabled[4] = false;
+  pDVar3->dismemberBoneDisabled[5] = false;
+  pDVar3->dismemberBoneDisabled[6] = false;
+  pDVar3->dismemberBoneDisabled[7] = false;
+  pDVar3->dismemberBoneDisabled[8] = false;
+  pDVar3->dismemberBoneDisabled[9] = false;
+  pDVar3->dismemberBoneDisabled[10] = false;
+  pDVar3->dismemberBoneDisabled[0xb] = false;
+  pDVar3->dismemberBoneDisabled[0xc] = false;
+  pDVar3->dismemberBoneDisabled[0xd] = false;
+  pDVar3->dismemberBoneDisabled[0xe] = false;
+  pDVar3->dismemberBoneDisabled[0xf] = false;
+  pDVar3->dismemberBoneDisabled[0x10] = false;
+  pDVar3->dismemberBoneDisabled[0x11] = false;
+  pDVar3->dismemberBoneDisabled[0x12] = false;
+  pDVar3->dismemberBoneDisabled[0x13] = false;
+  pDVar3->dismemberBoneDisabled[0x14] = false;
+  pDVar3->dismemberBoneDisabled[0x15] = false;
+  pDVar3->dismemberBoneDisabled[0x16] = false;
+  pDVar3->dismemberBoneDisabled[0x17] = false;
+  pDVar3->dismemberBoneDisabled[0x18] = false;
+  pDVar3->dismemberBoneDisabled[0x19] = false;
+  pDVar3->dismemberBoneDisabled[0x1a] = false;
+  pDVar3->dismemberBoneDisabled[0x1b] = false;
+  pDVar3->dismemberBoneDisabled[0x1c] = false;
+  pDVar3->dismemberBoneDisabled[0x1d] = false;
+  pDVar3->dismemberBoneDisabled[0x1e] = false;
+  pDVar3->dismemberBoneDisabled[0x1f] = false;
+  pDVar3->dismemberBoneDisabled[0x20] = false;
+  pDVar3->dismemberBoneDisabled[0x21] = false;
+  pDVar3->dismemberBoneDisabled[0x22] = false;
+  pDVar3->dismemberBoneDisabled[0x23] = false;
+  pDVar3->dismemberBoneDisabled[0x24] = false;
+  pDVar3->dismemberBoneDisabled[0x25] = false;
+  pDVar3->dismemberBoneDisabled[0x26] = false;
+  pDVar3->dismemberBoneDisabled[0x27] = false;
+  pDVar3->dismemberBoneDisabled[0x28] = false;
+  pDVar3->dismemberBoneDisabled[0x29] = false;
+  pDVar3->dismemberBoneDisabled[0x2a] = false;
+  pDVar3->dismemberBoneDisabled[0x2b] = false;
+  pDVar3->dismemberBoneDisabled[0x2c] = false;
+  pDVar3->dismemberBoneDisabled[0x2d] = false;
+  pDVar3->dismemberBoneDisabled[0x2e] = false;
+  pDVar3->dismemberBoneDisabled[0x2f] = false;
+  pDVar3->dismemberBoneDisabled[0x30] = false;
+  pDVar3->dismemberBoneDisabled[0x31] = false;
   do {
-    Dismemberment_ClearEntry(param_1,iVar3);
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 0x20);
+    Dismemberment_ClearEntry(localClientNum,dismemberHandle);
+    dismemberHandle = dismemberHandle + 1;
+  } while (dismemberHandle < 0x20);
   lVar2 = 0x40;
-  pDVar1 = pDVar4;
+  pDVar1 = pDVar3;
   do {
     pDVar1->dismembermentEntNumInUse[0] = 0;
     pDVar1 = (DismembermentUser *)(pDVar1->dismembermentEntNumInUse + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pDVar4->initialized = true;
+  pDVar3->initialized = true;
   return;
 }
 
@@ -1007,7 +1013,7 @@ void __cdecl FX_Dismemberment_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Shutdown(LocalClientNum_t param_1)
+void __cdecl FX_Dismemberment_Shutdown(LocalClientNum_t localClientNum)
 
 {
   if (!g_dismembermentGlob.allocated) {
@@ -1015,7 +1021,7 @@ void __cdecl FX_Dismemberment_Shutdown(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x220,ASSERT_TYPE_ASSERT,"(g_dismembermentGlob.allocated)","%s");
   }
-  g_dismembermentGlob.users[(int)param_1].initialized = false;
+  g_dismembermentGlob.users[(int)localClientNum].initialized = false;
   return;
 }
 
@@ -1046,20 +1052,20 @@ void __cdecl FX_Dismemberment_Shutdown(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_ProcessTimeout(LocalClientNum_t param_1,DObj *param_2)
+void __cdecl FX_Dismemberment_ProcessTimeout(LocalClientNum_t localClientNum,DObj *obj)
 
 {
   uchar *puVar1;
   bool bVar2;
   DismembermentUser *pDVar3;
   byte bVar4;
+  int dismemberHandle;
   int iVar5;
-  int iVar6;
-  char cVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  char cVar6;
+  uint dobjHandle;
+  ulonglong uVar7;
   
-  if (param_2 != (DObj *)0x0) {
+  if (obj != (DObj *)0x0) {
     if (((master_dismemberment_setting == (dvar_t *)0x0) ||
         ((master_dismemberment_setting->current).enabled == false)) ||
        ((fx_dismemberment_enabled != (dvar_t *)0x0 &&
@@ -1070,58 +1076,72 @@ void __cdecl FX_Dismemberment_ProcessTimeout(LocalClientNum_t param_1,DObj *para
       bVar2 = true;
     }
     if ((g_dismembermentGlob.config.numDismembermentPoints == 0) || (!bVar2)) {
-      param_2->flags = param_2->flags & 0x3f;
+      obj->flags = obj->flags & 0x3f;
     }
     pDVar3 = g_dismembermentGlob.users;
-    uVar8 = param_2->entnum - 1;
-    if ((uVar8 < 0x800) &&
-       ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse
-         [(longlong)((ulonglong)param_2->entnum - 1) >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)) !=
-        0)) {
+    dobjHandle = obj->entnum - 1;
+    if ((dobjHandle < 0x800) &&
+       ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+         [(longlong)((ulonglong)obj->entnum - 1) >> 5] & 0x80000000U >> ((byte)dobjHandle & 0x1f))
+        != 0)) {
       FX_Dismemberment_AcquireWriteLock();
-      iVar5 = Dismemberment_FindDObjEntry(param_1,uVar8);
-      if (iVar5 != 0x20) {
-        iVar6 = CG_GetLocalClientTime(param_1);
-        if (pDVar3[(int)param_1].dismembermentEntries[iVar5].dismembermentPointCount != '\0') {
+      dismemberHandle = Dismemberment_FindDObjEntry(localClientNum,dobjHandle);
+      if (dismemberHandle != 0x20) {
+        iVar5 = CG_GetLocalClientTime(localClientNum);
+        if (pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+            dismembermentPointCount != '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                              ,0x23d,ASSERT_TYPE_ASSERT,"(entry.dismembermentPointCount == 0)","%s");
         }
-        uVar9 = 0;
+        uVar7 = 0;
         bVar4 = 0;
-        if (pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount != '\0') {
+        if (pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].desiredDismemberCount
+            != '\0') {
           do {
-            cVar7 = (char)uVar9;
-            if (pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes[uVar9] < 0) {
+            cVar6 = (char)uVar7;
+            if (pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                desiredDismemberTimes[uVar7] < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                                  ,0x240,ASSERT_TYPE_ASSERT,
                                  "(entry.desiredDismemberTimes[boneTagIdx] >= 0)","%s");
             }
-            if (499 < iVar6 - pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes
-                              [uVar9]) {
-              puVar1 = &pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount;
+            if (499 < iVar5 - pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                              desiredDismemberTimes[uVar7]) {
+              puVar1 = &pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                        desiredDismemberCount;
               *puVar1 = *puVar1 + 0xff;
-              cVar7 = cVar7 + -1;
-              pDVar3[(int)param_1].dismembermentEntries[iVar5].configPointIndex[uVar9] =
-                   pDVar3[(int)param_1].dismembermentEntries[iVar5].configPointIndex
-                   [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount];
-              pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberBoneTags[uVar9] =
-                   pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberBoneTags
-                   [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount];
-              pDVar3[(int)param_1].dismembermentEntries[iVar5].pointType[uVar9] =
-                   pDVar3[(int)param_1].dismembermentEntries[iVar5].pointType
-                   [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount];
-              pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes[uVar9] =
-                   pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes
-                   [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount];
+              cVar6 = cVar6 + -1;
+              pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].configPointIndex
+              [uVar7] = pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                        configPointIndex
+                        [pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                         desiredDismemberCount];
+              pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+              desiredDismemberBoneTags[uVar7] =
+                   pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                   desiredDismemberBoneTags
+                   [pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                    desiredDismemberCount];
+              pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].pointType[uVar7] =
+                   pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].pointType
+                   [pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                    desiredDismemberCount];
+              pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+              desiredDismemberTimes[uVar7] =
+                   pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                   desiredDismemberTimes
+                   [pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                    desiredDismemberCount];
             }
-            bVar4 = pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount;
-            uVar9 = (ulonglong)(byte)(cVar7 + 1U);
-          } while ((byte)(cVar7 + 1U) < bVar4);
+            bVar4 = pDVar3[(int)localClientNum].dismembermentEntries[dismemberHandle].
+                    desiredDismemberCount;
+            uVar7 = (ulonglong)(byte)(cVar6 + 1U);
+          } while ((byte)(cVar6 + 1U) < bVar4);
         }
         if (bVar4 == 0) {
-          Dismemberment_ClearEntry(param_1,iVar5);
+          Dismemberment_ClearEntry(localClientNum,dismemberHandle);
         }
       }
       g_dismembermentLock.writeThreadId = 0;
@@ -1177,7 +1197,7 @@ void __cdecl FX_Dismemberment_ProcessTimeout(LocalClientNum_t param_1,DObj *para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param_2,bool param_3)
+bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t localClientNum,DObj *obj,bool hideVFX)
 
 {
   FXRegisteredDef *pFVar1;
@@ -1234,8 +1254,8 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar25 = (ulonglong)(int)param_1;
-  if (param_2 == (DObj *)0x0) {
+  uVar25 = (ulonglong)(int)localClientNum;
+  if (obj == (DObj *)0x0) {
     return false;
   }
   if (((master_dismemberment_setting == (dvar_t *)0x0) ||
@@ -1248,29 +1268,29 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
     bVar7 = true;
   }
   if (((g_dismembermentGlob.config.numDismembermentPoints == 0) || (!bVar7)) ||
-     ((param_2->flags & 0x40) == 0)) {
+     ((obj->flags & 0x40) == 0)) {
     cVar34 = '\0';
-    param_2->flags = param_2->flags & 0x3f;
+    obj->flags = obj->flags & 0x3f;
   }
   else {
     cVar34 = '\x01';
   }
-  uVar23 = param_2->entnum - 1;
+  uVar23 = obj->entnum - 1;
   pDVar32 = g_dismembermentGlob.users + uVar25;
   if (0x7ff < uVar23) {
     return false;
   }
-  if ((pDVar32->dismembermentEntNumInUse[(longlong)((ulonglong)param_2->entnum - 1) >> 5] &
+  if ((pDVar32->dismembermentEntNumInUse[(longlong)((ulonglong)obj->entnum - 1) >> 5] &
       0x80000000U >> ((byte)uVar23 & 0x1f)) == 0) {
     return false;
   }
   local_d6 = cVar34;
-  local_d5 = param_3;
-  local_d4 = param_1;
+  local_d5 = hideVFX;
+  local_d4 = localClientNum;
   local_cc = uVar23;
   local_b0 = pDVar32;
   FX_Dismemberment_AcquireWriteLock();
-  local_c0 = Dismemberment_FindDObjEntry(param_1,uVar23);
+  local_c0 = Dismemberment_FindDObjEntry(localClientNum,uVar23);
   iVar15 = 0;
   bVar7 = true;
   if (local_c0 == 0x20) goto LAB_1419b77c9;
@@ -1278,14 +1298,14 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
   pDVar33 = pDVar32->dismembermentEntries + local_c0;
   local_c8 = pDVar33;
   if (((pDVar33->indicesValid != false) && (pDVar33->dismembermentPointCount != '\0')) &&
-     ((iVar8 = DObjNumBones(param_2), pDVar33->baseBoneCount != iVar8 ||
-      (iVar8 = DObjNumClientOnlyBones(param_2),
+     ((iVar8 = DObjNumBones(obj), pDVar33->baseBoneCount != iVar8 ||
+      (iVar8 = DObjNumClientOnlyBones(obj),
       pDVar33->totalBoneCount != iVar8 + pDVar33->baseBoneCount)))) {
     Com_PrintWarning(0x15,"FX_Dismemberment_ProcessEntity unexpected dobj change dish:%d dobjh:%d\n"
                     );
     pDVar33->indicesValid = false;
   }
-  if ((cVar34 == '\0') || (iVar8 = DObjTotalNumBones(param_2), 0x2ff < iVar8)) {
+  if ((cVar34 == '\0') || (iVar8 = DObjTotalNumBones(obj), 0x2ff < iVar8)) {
     pDVar33->desiredDismemberCount = '\0';
     uVar22 = '\0';
   }
@@ -1294,9 +1314,9 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
   }
   if ((pDVar33->indicesValid == false) && (uVar22 != '\0')) {
     pDVar33->dismembermentPointCount = uVar22;
-    iVar8 = DObjNumBones(param_2);
+    iVar8 = DObjNumBones(obj);
     pDVar33->baseBoneCount = iVar8;
-    iVar8 = DObjNumClientOnlyBones(param_2);
+    iVar8 = DObjNumClientOnlyBones(obj);
     puVar26 = pDVar33->boneDismembermentIndices;
     iVar8 = iVar8 + pDVar33->baseBoneCount;
     pDVar33->totalBoneCount = iVar8;
@@ -1314,31 +1334,31 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
       do {
         uVar22 = (uchar)uVar25;
         sVar3 = pDVar33->desiredDismemberBoneTags[uVar25];
-        bVar4 = DObjGetNextBoneIndex(param_2,sVar3,0xfe);
+        bVar4 = DObjGetNextBoneIndex(obj,sVar3,0xfe);
         pDVar33->dismembermentPointBoneIndices[uVar25] = bVar4;
         if (puVar26[bVar4] == 0xff) {
-          bVar4 = DObjGetNextBoneIndex(param_2,sVar3,0xfe);
+          bVar4 = DObjGetNextBoneIndex(obj,sVar3,0xfe);
           while (bVar4 != 0xff) {
             local_d8 = 0xfe;
             puVar26[bVar4] = uVar22;
-            iVar15 = DObjGetNextChildBoneIndex(param_2,bVar4,&local_d8);
+            iVar15 = DObjGetNextChildBoneIndex(obj,bVar4,&local_d8);
             while (iVar15 != 0) {
               puVar26[local_d8] = uVar22;
-              sVar9 = DObjGetBoneNameScriptString(param_2,(uint)local_d8);
-              for (bVar5 = DObjGetNextBoneIndex(param_2,sVar9,local_d8); bVar5 != 0xff;
-                  bVar5 = DObjGetNextBoneIndex(param_2,sVar9,bVar5)) {
+              sVar9 = DObjGetBoneNameScriptString(obj,(uint)local_d8);
+              for (bVar5 = DObjGetNextBoneIndex(obj,sVar9,local_d8); bVar5 != 0xff;
+                  bVar5 = DObjGetNextBoneIndex(obj,sVar9,bVar5)) {
                 if (bVar5 != local_d8) {
                   local_d7 = 0xfe;
-                  iVar15 = DObjGetNextChildBoneIndex(param_2,bVar5,&local_d7);
+                  iVar15 = DObjGetNextChildBoneIndex(obj,bVar5,&local_d7);
                   while (iVar15 != 0) {
                     puVar26[local_d7] = uVar22;
-                    iVar15 = DObjGetNextChildBoneIndex(param_2,bVar5,&local_d7);
+                    iVar15 = DObjGetNextChildBoneIndex(obj,bVar5,&local_d7);
                   }
                 }
               }
-              iVar15 = DObjGetNextChildBoneIndex(param_2,bVar4,&local_d8);
+              iVar15 = DObjGetNextChildBoneIndex(obj,bVar4,&local_d8);
             }
-            bVar4 = DObjGetNextBoneIndex(param_2,sVar3,bVar4);
+            bVar4 = DObjGetNextBoneIndex(obj,sVar3,bVar4);
             pDVar33 = local_c8;
           }
         }
@@ -1348,15 +1368,15 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
     }
     iVar15 = 0;
     if (0 < iVar8 - pDVar33->baseBoneCount) {
-      iVar10 = DObjGetNumModels(param_2);
+      iVar10 = DObjGetNumModels(obj);
       local_d0 = 0;
       local_b8 = iVar10;
-      uVar23 = DObjGetClientBoneOffset(param_2);
+      uVar23 = DObjGetClientBoneOffset(obj);
       pDVar33 = local_c8;
       iVar8 = iVar15;
       if (0 < iVar10) {
         do {
-          pXVar13 = DObjGetModel(param_2,iVar15);
+          pXVar13 = DObjGetModel(obj,iVar15);
           if (pXVar13 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
@@ -1505,8 +1525,8 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
       if ((((local_d5 == '\0') && (pDVar33->render != false)) &&
           (g_dismembermentGlob.config.dismembermentBoneNames[bVar4] == pPVar35[-0x12])) &&
          (g_dismembermentGlob.config.pointType[bVar4] == pDVar33->pointType[uVar31])) {
-        bVar5 = DObjGetNextBoneIndex
-                          (param_2,g_dismembermentGlob.config.attachmentBoneNames[bVar4],0xfe);
+        bVar5 = DObjGetNextBoneIndex(obj,g_dismembermentGlob.config.attachmentBoneNames[bVar4],0xfe)
+        ;
         if (*pPVar35 == PARTICLE_SYSTEM_INVALID_HANDLE) {
           if ((uint)cg_t::ms_allocatedCount <= LVar24) {
                     /* WARNING: Subroutine does not return */
@@ -1542,7 +1562,7 @@ bool __cdecl FX_Dismemberment_ProcessEntity(LocalClientNum_t param_1,DObj *param
             sVar3 = g_dismembermentGlob.config.onAttachBoneNames[bVar4];
             bVar6 = bVar5;
             if (sVar3 != g_dismembermentGlob.config.attachmentBoneNames[bVar4]) {
-              bVar6 = DObjGetNextBoneIndex(param_2,sVar3,0xfe);
+              bVar6 = DObjGetNextBoneIndex(obj,sVar3,0xfe);
             }
             pFVar1 = g_dismembermentGlob.config.onAttachFXDef[bVar4] + (int)pPVar35[8];
             local_c8->onAttachFXPlayed[uVar31] = true;
@@ -1680,7 +1700,8 @@ LAB_1419b77c9:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Transfer(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl
+FX_Dismemberment_Transfer(LocalClientNum_t localClientNum,int fromDObjHandle,int toDObjHandle)
 
 {
   uchar *puVar1;
@@ -1698,74 +1719,82 @@ void __cdecl FX_Dismemberment_Transfer(LocalClientNum_t param_1,int param_2,int 
   
   pDVar3 = g_dismembermentGlob.users;
   bVar12 = true;
-  if (param_2 != param_3) {
-    lVar7 = (longlong)param_3 >> 5;
-    bVar2 = (byte)param_3;
-    if (((uint)param_2 < 0x800) &&
-       ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse[(longlong)param_2 >> 5] &
-        0x80000000U >> ((byte)param_2 & 0x1f)) != 0)) {
+  if (fromDObjHandle != toDObjHandle) {
+    lVar7 = (longlong)toDObjHandle >> 5;
+    bVar2 = (byte)toDObjHandle;
+    if (((uint)fromDObjHandle < 0x800) &&
+       ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+         [(longlong)fromDObjHandle >> 5] & 0x80000000U >> ((byte)fromDObjHandle & 0x1f)) != 0)) {
       FX_Dismemberment_AcquireWriteLock();
-      iVar4 = Dismemberment_FindDObjEntry(param_1,param_2);
+      iVar4 = Dismemberment_FindDObjEntry(localClientNum,fromDObjHandle);
       if (iVar4 != 0x20) {
-        pDVar8 = Com_GetClientDObj(param_2,param_1);
+        pDVar8 = Com_GetClientDObj(fromDObjHandle,localClientNum);
         if ((pDVar8 != (DObj *)0x0) && ((pDVar8->flags & 0xc0) != 0)) {
-          if (((uint)param_3 < 0x800) &&
-             (((pDVar3[(int)param_1].dismembermentEntNumInUse[lVar7] & 0x80000000U >> (bVar2 & 0x1f)
-               ) != 0 && (iVar5 = Dismemberment_FindDObjEntry(param_1,param_3), iVar5 != 0x20)))) {
-            Dismemberment_ClearEntry(param_1,iVar5);
+          if (((uint)toDObjHandle < 0x800) &&
+             (((pDVar3[(int)localClientNum].dismembermentEntNumInUse[lVar7] &
+               0x80000000U >> (bVar2 & 0x1f)) != 0 &&
+              (iVar5 = Dismemberment_FindDObjEntry(localClientNum,toDObjHandle), iVar5 != 0x20)))) {
+            Dismemberment_ClearEntry(localClientNum,iVar5);
           }
-          if (pDVar3[(int)param_1].dismembermentEntries[iVar4].desiredDismemberCount != '\0') {
-            iVar5 = Dismemberment_AddDObjEntry(param_1,param_3);
+          if (pDVar3[(int)localClientNum].dismembermentEntries[iVar4].desiredDismemberCount != '\0')
+          {
+            iVar5 = Dismemberment_AddDObjEntry(localClientNum,toDObjHandle);
             if (iVar5 != 0x20) {
-              if ((uint)param_3 < 0x800) {
-                Sys_InterlockedOr(pDVar3[(int)param_1].dismembermentEntNumInUse + lVar7,
+              if ((uint)toDObjHandle < 0x800) {
+                Sys_InterlockedOr(pDVar3[(int)localClientNum].dismembermentEntNumInUse + lVar7,
                                   0x80000000 >> (bVar2 & 0x1f));
               }
-              iVar6 = CG_GetLocalClientTime(param_1);
+              iVar6 = CG_GetLocalClientTime(localClientNum);
               iVar11 = 0;
-              if (pDVar3[(int)param_1].dismembermentEntries[iVar4].desiredDismemberCount != '\0') {
+              if (pDVar3[(int)localClientNum].dismembermentEntries[iVar4].desiredDismemberCount !=
+                  '\0') {
                 lVar10 = 0;
-                piVar9 = pDVar3[(int)param_1].dismembermentEntries[iVar4].desiredDismemberTimes;
+                piVar9 = pDVar3[(int)localClientNum].dismembermentEntries[iVar4].
+                         desiredDismemberTimes;
                 do {
                   if ((*piVar9 == -1) || (iVar6 - *piVar9 < 500)) {
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].configPointIndex
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         pDVar3[(int)param_1].dismembermentEntries[iVar4].configPointIndex[lVar10];
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberBoneTags
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         piVar9[-8];
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].pointType
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         pDVar3[(int)param_1].dismembermentEntries[iVar4].pointType[lVar10];
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberTimes
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         *piVar9;
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].attachmentVariationIndex
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         piVar9[0x12];
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].onAttachFXPlayed
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         pDVar3[(int)param_1].dismembermentEntries[iVar4].onAttachFXPlayed[lVar10];
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].onAttachSFXPlayed
-                    [pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount] =
-                         pDVar3[(int)param_1].dismembermentEntries[iVar4].onAttachSFXPlayed[lVar10];
-                    puVar1 = &pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].configPointIndex
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = pDVar3[(int)localClientNum].dismembermentEntries[iVar4].configPointIndex
+                           [lVar10];
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberBoneTags
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = piVar9[-8];
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].pointType
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = pDVar3[(int)localClientNum].dismembermentEntries[iVar4].pointType[lVar10]
                     ;
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberTimes
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = *piVar9;
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].attachmentVariationIndex
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = piVar9[0x12];
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].onAttachFXPlayed
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = pDVar3[(int)localClientNum].dismembermentEntries[iVar4].onAttachFXPlayed
+                           [lVar10];
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].onAttachSFXPlayed
+                    [pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount]
+                         = pDVar3[(int)localClientNum].dismembermentEntries[iVar4].onAttachSFXPlayed
+                           [lVar10];
+                    puVar1 = &pDVar3[(int)localClientNum].dismembermentEntries[iVar5].
+                              desiredDismemberCount;
                     *puVar1 = *puVar1 + '\x01';
-                    pDVar3[(int)param_1].dismembermentEntries[iVar5].indicesValid = false;
+                    pDVar3[(int)localClientNum].dismembermentEntries[iVar5].indicesValid = false;
                   }
                   iVar11 = iVar11 + 1;
                   lVar10 = lVar10 + 1;
                   piVar9 = piVar9 + 1;
-                } while (iVar11 < (int)(uint)pDVar3[(int)param_1].dismembermentEntries[iVar4].
-                                             desiredDismemberCount);
+                } while (iVar11 < (int)(uint)pDVar3[(int)localClientNum].dismembermentEntries[iVar4]
+                                             .desiredDismemberCount);
               }
-              bVar12 = pDVar3[(int)param_1].dismembermentEntries[iVar5].desiredDismemberCount ==
-                       '\0';
+              bVar12 = pDVar3[(int)localClientNum].dismembermentEntries[iVar5].desiredDismemberCount
+                       == '\0';
             }
           }
         }
-        Dismemberment_ClearEntry(param_1,iVar4);
+        Dismemberment_ClearEntry(localClientNum,iVar4);
       }
       g_dismembermentLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&g_dismembermentLock);
@@ -1774,13 +1803,13 @@ void __cdecl FX_Dismemberment_Transfer(LocalClientNum_t param_1,int param_2,int 
         return;
       }
     }
-    if (((uint)param_3 < 0x800) &&
-       ((pDVar3[(int)param_1].dismembermentEntNumInUse[lVar7] & 0x80000000U >> (bVar2 & 0x1f)) != 0)
-       ) {
+    if (((uint)toDObjHandle < 0x800) &&
+       ((pDVar3[(int)localClientNum].dismembermentEntNumInUse[lVar7] & 0x80000000U >> (bVar2 & 0x1f)
+        ) != 0)) {
       FX_Dismemberment_AcquireWriteLock();
-      iVar4 = Dismemberment_FindDObjEntry(param_1,param_3);
+      iVar4 = Dismemberment_FindDObjEntry(localClientNum,toDObjHandle);
       if (iVar4 != 0x20) {
-        Dismemberment_ClearEntry(param_1,iVar4);
+        Dismemberment_ClearEntry(localClientNum,iVar4);
       }
       g_dismembermentLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&g_dismembermentLock);
@@ -1812,24 +1841,24 @@ void __cdecl FX_Dismemberment_Transfer(LocalClientNum_t param_1,int param_2,int 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_DObjUpdate(LocalClientNum_t param_1,DObj *param_2)
+void __cdecl FX_Dismemberment_DObjUpdate(LocalClientNum_t localClientNum,DObj *obj)
 
 {
   DismembermentUser *pDVar1;
   int iVar2;
-  uint uVar3;
+  uint dobjHandle;
   
   pDVar1 = g_dismembermentGlob.users;
-  if (param_2 != (DObj *)0x0) {
-    uVar3 = param_2->entnum - 1;
-    if ((uVar3 < 0x800) &&
-       ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse
-         [(longlong)((ulonglong)param_2->entnum - 1) >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) !=
-        0)) {
+  if (obj != (DObj *)0x0) {
+    dobjHandle = obj->entnum - 1;
+    if ((dobjHandle < 0x800) &&
+       ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+         [(longlong)((ulonglong)obj->entnum - 1) >> 5] & 0x80000000U >> ((byte)dobjHandle & 0x1f))
+        != 0)) {
       FX_Dismemberment_AcquireWriteLock();
-      iVar2 = Dismemberment_FindDObjEntry(param_1,uVar3);
+      iVar2 = Dismemberment_FindDObjEntry(localClientNum,dobjHandle);
       if (iVar2 != 0x20) {
-        pDVar1[(int)param_1].dismembermentEntries[iVar2].indicesValid = false;
+        pDVar1[(int)localClientNum].dismembermentEntries[iVar2].indicesValid = false;
       }
       g_dismembermentLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&g_dismembermentLock);
@@ -1863,7 +1892,7 @@ void __cdecl FX_Dismemberment_DObjUpdate(LocalClientNum_t param_1,DObj *param_2)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-bool __cdecl FX_Dismemberment_IsStateValid(LocalClientNum_t param_1,DObj *param_2)
+bool __cdecl FX_Dismemberment_IsStateValid(LocalClientNum_t localClientNum,DObj *obj)
 
 {
   longlong lVar1;
@@ -1875,7 +1904,7 @@ bool __cdecl FX_Dismemberment_IsStateValid(LocalClientNum_t param_1,DObj *param_
   int iVar7;
   
   pdVar4 = DVARINT_dismemberment_corpse_mutilation_timeout_ms;
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x3f8,ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -1892,7 +1921,7 @@ LAB_1419b62e6:
     bVar5 = true;
   }
   else {
-    uVar2 = param_2->entnum;
+    uVar2 = obj->entnum;
     if (uVar2 != 0) {
       if (uVar2 - 1 < 0x7ff) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -1902,7 +1931,7 @@ LAB_1419b62e6:
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -1910,7 +1939,7 @@ LAB_1419b62e6:
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -1925,7 +1954,7 @@ LAB_1419b62e6:
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
         lVar1 = (ulonglong)uVar2 * 0x2f8 + -0x2e8 +
-                (longlong)CgEntitySystem::ms_entitySystemArray[(int)param_1];
+                (longlong)CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
         if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
@@ -1940,7 +1969,7 @@ LAB_1419b62e6:
           if (((*(ushort *)(lVar1 + 0x198) < 0x16) &&
               ((0x240004U >> ((int)(short)*(ushort *)(lVar1 + 0x198) & 0x1fU) & 1) != 0)) &&
              (iVar3 != -1)) {
-            iVar6 = CG_GetLocalClientTime(param_1);
+            iVar6 = CG_GetLocalClientTime(localClientNum);
             iVar6 = iVar6 - *(int *)(lVar1 + 0x2f4);
             iVar7 = 0;
             if (0 < iVar6) {
@@ -1982,29 +2011,29 @@ LAB_1419b62e2:
 
 void __cdecl
 FX_Dismemberment_DismemberBone
-          (LocalClientNum_t param_1,int param_2,int param_3,vec3_t *param_4,
-          DismembermentPointType param_5)
+          (LocalClientNum_t localClientNum,int dobjHandle,int boneIndex,vec3_t *boneOffset,
+          DismembermentPointType pointType)
 
 {
   bool bVar1;
   int iVar2;
-  DObj *pDVar3;
+  DObj *obj;
   
-  if (param_3 - 0xfeU < 2) {
+  if (boneIndex - 0xfeU < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x425,ASSERT_TYPE_ASSERT,"(boneIndex != 255 && boneIndex != 254)","%s");
   }
-  pDVar3 = Com_GetClientDObj(param_2,param_1);
-  if ((((pDVar3 != (DObj *)0x0) && ((pDVar3->flags & 0xc0) != 0)) &&
+  obj = Com_GetClientDObj(dobjHandle,localClientNum);
+  if ((((obj != (DObj *)0x0) && ((obj->flags & 0xc0) != 0)) &&
       (master_dismemberment_setting != (dvar_t *)0x0)) &&
      ((master_dismemberment_setting->current).enabled != false)) {
-    iVar2 = DObjTotalNumBones(pDVar3);
+    iVar2 = DObjTotalNumBones(obj);
     if (iVar2 < 0x300) {
-      bVar1 = FX_Dismemberment_IsStateValid(param_1,pDVar3);
+      bVar1 = FX_Dismemberment_IsStateValid(localClientNum,obj);
       if (bVar1) {
         FX_Dismemberment_AcquireWriteLock();
-        Dismemberment_DismemberBone(param_1,param_2,pDVar3,param_3,param_4,param_5);
+        Dismemberment_DismemberBone(localClientNum,dobjHandle,obj,boneIndex,boneOffset,pointType);
         g_dismembermentLock.writeThreadId = 0;
         ReleaseSRWLockExclusive((PSRWLOCK)&g_dismembermentLock);
         Sys_CheckReleaseLock(&g_dismembermentLock);
@@ -2036,18 +2065,18 @@ FX_Dismemberment_DismemberBone
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Clear(LocalClientNum_t param_1,int param_2)
+void __cdecl FX_Dismemberment_Clear(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
-  int iVar1;
+  int dismemberHandle;
   
-  if (((uint)param_2 < 0x800) &&
-     ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse[(longlong)param_2 >> 5] &
-      0x80000000U >> ((byte)param_2 & 0x1f)) != 0)) {
+  if (((uint)dobjHandle < 0x800) &&
+     ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+       [(longlong)dobjHandle >> 5] & 0x80000000U >> ((byte)dobjHandle & 0x1f)) != 0)) {
     FX_Dismemberment_AcquireWriteLock();
-    iVar1 = Dismemberment_FindDObjEntry(param_1,param_2);
-    if (iVar1 != 0x20) {
-      Dismemberment_ClearEntry(param_1,iVar1);
+    dismemberHandle = Dismemberment_FindDObjEntry(localClientNum,dobjHandle);
+    if (dismemberHandle != 0x20) {
+      Dismemberment_ClearEntry(localClientNum,dismemberHandle);
     }
     g_dismembermentLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&g_dismembermentLock);
@@ -2080,48 +2109,51 @@ void __cdecl FX_Dismemberment_Clear(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-FX_Dismemberment_IsBoneDismembered(LocalClientNum_t param_1,DObj *param_2,int param_3,bool param_4)
+FX_Dismemberment_IsBoneDismembered
+          (LocalClientNum_t localClientNum,DObj *obj,int boneIndex,bool skipBoneIndex)
 
 {
   byte bVar1;
   DismembermentUser *pDVar2;
   int iVar3;
-  uint uVar4;
-  bool bVar5;
+  uint dobjHandle;
+  bool bVar4;
   
   pDVar2 = g_dismembermentGlob.users;
-  if ((((param_2 != (DObj *)0x0) && ((param_2->flags & 0x40) != 0)) &&
+  if ((((obj != (DObj *)0x0) && ((obj->flags & 0x40) != 0)) &&
       (master_dismemberment_setting != (dvar_t *)0x0)) &&
      ((master_dismemberment_setting->current).enabled != false)) {
-    uVar4 = param_2->entnum - 1;
-    bVar5 = false;
-    if ((uVar4 < 0x800) &&
-       ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse
-         [(longlong)((ulonglong)param_2->entnum - 1) >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) !=
-        0)) {
+    dobjHandle = obj->entnum - 1;
+    bVar4 = false;
+    if ((dobjHandle < 0x800) &&
+       ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+         [(longlong)((ulonglong)obj->entnum - 1) >> 5] & 0x80000000U >> ((byte)dobjHandle & 0x1f))
+        != 0)) {
       Sys_CheckAcquireLock(&g_dismembermentLock);
       AcquireSRWLockShared((PSRWLOCK)&g_dismembermentLock);
-      iVar3 = Dismemberment_FindDObjEntry(param_1,uVar4);
+      iVar3 = Dismemberment_FindDObjEntry(localClientNum,dobjHandle);
       if ((iVar3 != 0x20) &&
-         (pDVar2[(int)param_1].dismembermentEntries[iVar3].dismembermentPointCount != '\0')) {
-        if (pDVar2[(int)param_1].dismembermentEntries[iVar3].totalBoneCount <= param_3) {
+         (pDVar2[(int)localClientNum].dismembermentEntries[iVar3].dismembermentPointCount != '\0'))
+      {
+        if (pDVar2[(int)localClientNum].dismembermentEntries[iVar3].totalBoneCount <= boneIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                              ,0x45f,ASSERT_TYPE_ASSERT,"(boneIndex < entry.totalBoneCount)","%s");
         }
-        if ((pDVar2[(int)param_1].dismembermentEntries[iVar3].render == false) ||
-           ((bVar1 = pDVar2[(int)param_1].dismembermentEntries[iVar3].boneDismembermentIndices
-                     [param_3], bVar1 != 0xff && ((!param_4 || ((uint)bVar1 != param_3)))))) {
-          bVar5 = true;
+        if ((pDVar2[(int)localClientNum].dismembermentEntries[iVar3].render == false) ||
+           ((bVar1 = pDVar2[(int)localClientNum].dismembermentEntries[iVar3].
+                     boneDismembermentIndices[boneIndex], bVar1 != 0xff &&
+            ((!skipBoneIndex || ((uint)bVar1 != boneIndex)))))) {
+          bVar4 = true;
         }
         else {
-          bVar5 = false;
+          bVar4 = false;
         }
       }
       ReleaseSRWLockShared((PSRWLOCK)&g_dismembermentLock);
       Sys_CheckReleaseLock(&g_dismembermentLock);
     }
-    return bVar5;
+    return bVar4;
   }
   return false;
 }
@@ -2147,12 +2179,12 @@ FX_Dismemberment_IsBoneDismembered(LocalClientNum_t param_1,DObj *param_2,int pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl FX_Dismemberment_EntryExists(LocalClientNum_t param_1,int param_2)
+bool __cdecl FX_Dismemberment_EntryExists(LocalClientNum_t localClientNum,int dobjHandle)
 
 {
-  if ((uint)param_2 < 0x800) {
-    return (g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse[(longlong)param_2 >> 5]
-           & 0x80000000U >> ((byte)param_2 & 0x1f)) != 0;
+  if ((uint)dobjHandle < 0x800) {
+    return (g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+            [(longlong)dobjHandle >> 5] & 0x80000000U >> ((byte)dobjHandle & 0x1f)) != 0;
   }
   return false;
 }
@@ -2180,48 +2212,52 @@ bool __cdecl FX_Dismemberment_EntryExists(LocalClientNum_t param_1,int param_2)
 
 bool __cdecl
 FX_Dismemberment_GetIndices
-          (LocalClientNum_t param_1,DObj *param_2,int param_3,uchar *param_4,uchar *param_5,
-          uchar *param_6)
+          (LocalClientNum_t localClientNum,DObj *obj,int totalBoneCount,
+          uchar *dismembermentIndicesBuffer,uchar *dismembermentPointCount,
+          uchar *dismembermentPointBoneIndices)
 
 {
   byte bVar1;
   DismembermentUser *pDVar2;
   int iVar3;
   bool bVar4;
-  uint uVar5;
+  uint dobjHandle;
   
   pDVar2 = g_dismembermentGlob.users;
   bVar4 = false;
-  uVar5 = param_2->entnum - 1;
-  if ((uVar5 < 0x800) &&
-     ((g_dismembermentGlob.users[(int)param_1].dismembermentEntNumInUse
-       [(longlong)((ulonglong)param_2->entnum - 1) >> 5] & 0x80000000U >> ((byte)uVar5 & 0x1f)) != 0
-     )) {
+  dobjHandle = obj->entnum - 1;
+  if ((dobjHandle < 0x800) &&
+     ((g_dismembermentGlob.users[(int)localClientNum].dismembermentEntNumInUse
+       [(longlong)((ulonglong)obj->entnum - 1) >> 5] & 0x80000000U >> ((byte)dobjHandle & 0x1f)) !=
+      0)) {
     Sys_CheckAcquireLock(&g_dismembermentLock);
     AcquireSRWLockShared((PSRWLOCK)&g_dismembermentLock);
-    iVar3 = Dismemberment_FindDObjEntry(param_1,uVar5);
+    iVar3 = Dismemberment_FindDObjEntry(localClientNum,dobjHandle);
     if (iVar3 != 0x20) {
-      if (param_4 == (uchar *)0x0) {
+      if (dismembermentIndicesBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                            ,0x47c,ASSERT_TYPE_ASSERT,"(dismembermentIndicesBuffer)","%s");
       }
-      if (param_3 != pDVar2[(int)param_1].dismembermentEntries[iVar3].totalBoneCount) {
+      if (totalBoneCount != pDVar2[(int)localClientNum].dismembermentEntries[iVar3].totalBoneCount)
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                            ,0x47d,ASSERT_TYPE_ASSERT,"(totalBoneCount == entry.totalBoneCount)","%s"
                           );
       }
-      if (pDVar2[(int)param_1].dismembermentEntries[iVar3].dismembermentPointCount == '\0') {
+      if (pDVar2[(int)localClientNum].dismembermentEntries[iVar3].dismembermentPointCount == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                            ,0x47e,ASSERT_TYPE_ASSERT,"(entry.dismembermentPointCount > 0)","%s");
       }
-      memcpy(param_4,pDVar2[(int)param_1].dismembermentEntries[iVar3].boneDismembermentIndices,
-             (longlong)param_3);
-      bVar1 = pDVar2[(int)param_1].dismembermentEntries[iVar3].dismembermentPointCount;
-      *param_5 = bVar1;
-      memcpy(param_6,pDVar2[(int)param_1].dismembermentEntries[iVar3].dismembermentPointBoneIndices,
+      memcpy(dismembermentIndicesBuffer,
+             pDVar2[(int)localClientNum].dismembermentEntries[iVar3].boneDismembermentIndices,
+             (longlong)totalBoneCount);
+      bVar1 = pDVar2[(int)localClientNum].dismembermentEntries[iVar3].dismembermentPointCount;
+      *dismembermentPointCount = bVar1;
+      memcpy(dismembermentPointBoneIndices,
+             pDVar2[(int)localClientNum].dismembermentEntries[iVar3].dismembermentPointBoneIndices,
              (ulonglong)bVar1);
       bVar4 = true;
     }
@@ -2260,7 +2296,7 @@ FX_Dismemberment_GetIndices
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-FX_Dismemberment_SetBoneEnabled(LocalClientNum_t param_1,scr_string_t param_2,bool param_3)
+FX_Dismemberment_SetBoneEnabled(LocalClientNum_t localClientNum,scr_string_t boneName,bool enabled)
 
 {
   longlong lVar1;
@@ -2273,8 +2309,8 @@ FX_Dismemberment_SetBoneEnabled(LocalClientNum_t param_1,scr_string_t param_2,bo
     lVar1 = 0;
     uVar3 = g_dismembermentGlob.config._4_8_;
     do {
-      if (param_2 == g_dismembermentGlob.config.dismembermentBoneNames[lVar1]) {
-        g_dismembermentGlob.users[(int)param_1].dismemberBoneDisabled[lVar1] = !param_3;
+      if (boneName == g_dismembermentGlob.config.dismembermentBoneNames[lVar1]) {
+        g_dismembermentGlob.users[(int)localClientNum].dismemberBoneDisabled[lVar1] = !enabled;
         uVar3 = g_dismembermentGlob.config._4_8_;
       }
       iVar2 = iVar2 + 1;
@@ -2309,7 +2345,7 @@ FX_Dismemberment_SetBoneEnabled(LocalClientNum_t param_1,scr_string_t param_2,bo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Save(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl FX_Dismemberment_Save(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -2325,14 +2361,14 @@ void __cdecl FX_Dismemberment_Save(LocalClientNum_t param_1,MemoryFile *param_2)
   
   local_res8[0]._0_1_ = 100;
   cVar4 = '\0';
-  MemFile_WriteData(param_2,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   local_res8[0]._0_1_ = 0x6d;
-  MemFile_WriteData(param_2,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   Sys_CheckAcquireLock(&g_dismembermentLock);
   AcquireSRWLockShared((PSRWLOCK)&g_dismembermentLock);
   pDVar2 = g_dismembermentGlob.users;
   if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-    pbVar5 = g_dismembermentGlob.users[(int)param_1].dismemberBoneDisabled;
+    pbVar5 = g_dismembermentGlob.users[(int)localClientNum].dismemberBoneDisabled;
     uVar9 = g_dismembermentGlob.config._4_8_ & 0xffffffff;
     cVar7 = '\0';
     do {
@@ -2347,16 +2383,16 @@ void __cdecl FX_Dismemberment_Save(LocalClientNum_t param_1,MemoryFile *param_2)
     } while (uVar9 != 0);
   }
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,cVar4);
-  MemFile_WriteData(param_2,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   iVar8 = 0;
   if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-    pbVar5 = pDVar2[(int)param_1].dismemberBoneDisabled;
+    pbVar5 = pDVar2[(int)localClientNum].dismemberBoneDisabled;
     psVar6 = g_dismembermentGlob.config.dismembermentBoneNames;
     uVar3 = g_dismembermentGlob.config._4_8_;
     do {
       if (*pbVar5 != false) {
         local_res8[0] = *psVar6;
-        MemFile_WriteData(param_2,4,local_res8);
+        MemFile_WriteData(memFile,4,local_res8);
         uVar3 = g_dismembermentGlob.config._4_8_;
       }
       iVar8 = iVar8 + 1;
@@ -2392,7 +2428,7 @@ void __cdecl FX_Dismemberment_Save(LocalClientNum_t param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl FX_Dismemberment_Restore(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
   DismembermentUser *pDVar1;
@@ -2405,8 +2441,8 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   scr_string_t local_res8 [2];
   char local_res18 [16];
   
-  MemFile_ReadData(param_2,1,local_res18);
-  MemFile_ReadData(param_2,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res18);
+  MemFile_ReadData(memFile,1,local_res8);
   if ((local_res18[0] != 'd') || ((undefined1)local_res8[0] != 0x6d)) {
     Com_PrintError(0xe,
                    "FX_Dismemberment_Restore() expected 0x%x and 0x%x to guarantee beginning of dismemberment section, but found 0x%x and 0x%x instead.\n"
@@ -2415,7 +2451,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   }
   FX_Dismemberment_AcquireWriteLock();
   pDVar2 = g_dismembermentGlob.users;
-  pDVar1 = g_dismembermentGlob.users + (int)param_1;
+  pDVar1 = g_dismembermentGlob.users + (int)localClientNum;
   pDVar1->dismemberBoneDisabled[0] = false;
   pDVar1->dismemberBoneDisabled[1] = false;
   pDVar1->dismemberBoneDisabled[2] = false;
@@ -2424,7 +2460,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   pDVar1->dismemberBoneDisabled[5] = false;
   pDVar1->dismemberBoneDisabled[6] = false;
   pDVar1->dismemberBoneDisabled[7] = false;
-  pDVar1 = pDVar2 + (int)param_1;
+  pDVar1 = pDVar2 + (int)localClientNum;
   pDVar1->dismemberBoneDisabled[8] = false;
   pDVar1->dismemberBoneDisabled[9] = false;
   pDVar1->dismemberBoneDisabled[10] = false;
@@ -2433,7 +2469,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   pDVar1->dismemberBoneDisabled[0xd] = false;
   pDVar1->dismemberBoneDisabled[0xe] = false;
   pDVar1->dismemberBoneDisabled[0xf] = false;
-  pDVar1 = pDVar2 + (int)param_1;
+  pDVar1 = pDVar2 + (int)localClientNum;
   pDVar1->dismemberBoneDisabled[0x10] = false;
   pDVar1->dismemberBoneDisabled[0x11] = false;
   pDVar1->dismemberBoneDisabled[0x12] = false;
@@ -2442,7 +2478,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   pDVar1->dismemberBoneDisabled[0x15] = false;
   pDVar1->dismemberBoneDisabled[0x16] = false;
   pDVar1->dismemberBoneDisabled[0x17] = false;
-  pDVar1 = pDVar2 + (int)param_1;
+  pDVar1 = pDVar2 + (int)localClientNum;
   pDVar1->dismemberBoneDisabled[0x18] = false;
   pDVar1->dismemberBoneDisabled[0x19] = false;
   pDVar1->dismemberBoneDisabled[0x1a] = false;
@@ -2451,7 +2487,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   pDVar1->dismemberBoneDisabled[0x1d] = false;
   pDVar1->dismemberBoneDisabled[0x1e] = false;
   pDVar1->dismemberBoneDisabled[0x1f] = false;
-  pDVar1 = pDVar2 + (int)param_1;
+  pDVar1 = pDVar2 + (int)localClientNum;
   pDVar1->dismemberBoneDisabled[0x20] = false;
   pDVar1->dismemberBoneDisabled[0x21] = false;
   pDVar1->dismemberBoneDisabled[0x22] = false;
@@ -2460,7 +2496,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   pDVar1->dismemberBoneDisabled[0x25] = false;
   pDVar1->dismemberBoneDisabled[0x26] = false;
   pDVar1->dismemberBoneDisabled[0x27] = false;
-  pDVar1 = pDVar2 + (int)param_1;
+  pDVar1 = pDVar2 + (int)localClientNum;
   pDVar1->dismemberBoneDisabled[0x28] = false;
   pDVar1->dismemberBoneDisabled[0x29] = false;
   pDVar1->dismemberBoneDisabled[0x2a] = false;
@@ -2469,16 +2505,16 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
   pDVar1->dismemberBoneDisabled[0x2d] = false;
   pDVar1->dismemberBoneDisabled[0x2e] = false;
   pDVar1->dismemberBoneDisabled[0x2f] = false;
-  pDVar2[(int)param_1].dismemberBoneDisabled[0x30] = false;
-  pDVar2[(int)param_1].dismemberBoneDisabled[0x31] = false;
-  MemFile_ReadData(param_2,1,local_res8);
+  pDVar2[(int)localClientNum].dismemberBoneDisabled[0x30] = false;
+  pDVar2[(int)localClientNum].dismemberBoneDisabled[0x31] = false;
+  MemFile_ReadData(memFile,1,local_res8);
   if ((undefined1)local_res8[0] != 0) {
     uVar6 = (ulonglong)(byte)(undefined1)local_res8[0];
     do {
-      MemFile_ReadData(param_2,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       iVar5 = 0;
       if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-        pbVar4 = pDVar2[(int)param_1].dismemberBoneDisabled;
+        pbVar4 = pDVar2[(int)localClientNum].dismemberBoneDisabled;
         psVar3 = g_dismembermentGlob.config.dismembermentBoneNames;
         iVar7 = g_dismembermentGlob.config.numDismembermentPoints;
         do {
@@ -2524,7 +2560,7 @@ void __cdecl FX_Dismemberment_Restore(LocalClientNum_t param_1,MemoryFile *param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl FX_Dismemberment_Archive(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
   DismembermentUser *pDVar1;
@@ -2540,18 +2576,18 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
   scr_string_t local_res18 [2];
   char local_res20 [8];
   
-  bVar3 = MemFile_IsWriting(param_2);
+  bVar3 = MemFile_IsWriting(memFile);
   if (bVar3) {
     local_res18[0]._0_1_ = 100;
     cVar6 = '\0';
-    MemFile_WriteData(param_2,1,local_res18);
+    MemFile_WriteData(memFile,1,local_res18);
     local_res18[0]._0_1_ = 0x6d;
-    MemFile_WriteData(param_2,1,local_res18);
+    MemFile_WriteData(memFile,1,local_res18);
     Sys_CheckAcquireLock(&g_dismembermentLock);
     AcquireSRWLockShared((PSRWLOCK)&g_dismembermentLock);
     pDVar1 = g_dismembermentGlob.users;
     if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-      pbVar8 = g_dismembermentGlob.users[(int)param_1].dismemberBoneDisabled;
+      pbVar8 = g_dismembermentGlob.users[(int)localClientNum].dismemberBoneDisabled;
       uVar10 = g_dismembermentGlob.config._4_8_ & 0xffffffff;
       cVar7 = '\0';
       do {
@@ -2566,16 +2602,16 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
       } while (uVar10 != 0);
     }
     local_res18[0] = CONCAT31(local_res18[0]._1_3_,cVar6);
-    MemFile_WriteData(param_2,1,local_res18);
+    MemFile_WriteData(memFile,1,local_res18);
     iVar9 = 0;
     if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-      pbVar8 = pDVar1[(int)param_1].dismemberBoneDisabled;
+      pbVar8 = pDVar1[(int)localClientNum].dismemberBoneDisabled;
       psVar5 = g_dismembermentGlob.config.dismembermentBoneNames;
       uVar4 = g_dismembermentGlob.config._4_8_;
       do {
         if (*pbVar8 != false) {
           local_res18[0] = *psVar5;
-          MemFile_WriteData(param_2,4,local_res18);
+          MemFile_WriteData(memFile,4,local_res18);
           uVar4 = g_dismembermentGlob.config._4_8_;
         }
         iVar9 = iVar9 + 1;
@@ -2586,8 +2622,8 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     ReleaseSRWLockShared((PSRWLOCK)&g_dismembermentLock);
   }
   else {
-    MemFile_ReadData(param_2,1,local_res20);
-    MemFile_ReadData(param_2,1,local_res18);
+    MemFile_ReadData(memFile,1,local_res20);
+    MemFile_ReadData(memFile,1,local_res18);
     if ((local_res20[0] != 'd') || ((undefined1)local_res18[0] != 0x6d)) {
       Com_PrintError(0xe,
                      "FX_Dismemberment_Restore() expected 0x%x and 0x%x to guarantee beginning of dismemberment section, but found 0x%x and 0x%x instead.\n"
@@ -2596,7 +2632,7 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     }
     FX_Dismemberment_AcquireWriteLock();
     pDVar2 = g_dismembermentGlob.users;
-    pDVar1 = g_dismembermentGlob.users + (int)param_1;
+    pDVar1 = g_dismembermentGlob.users + (int)localClientNum;
     pDVar1->dismemberBoneDisabled[0] = false;
     pDVar1->dismemberBoneDisabled[1] = false;
     pDVar1->dismemberBoneDisabled[2] = false;
@@ -2605,7 +2641,7 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     pDVar1->dismemberBoneDisabled[5] = false;
     pDVar1->dismemberBoneDisabled[6] = false;
     pDVar1->dismemberBoneDisabled[7] = false;
-    pDVar1 = pDVar2 + (int)param_1;
+    pDVar1 = pDVar2 + (int)localClientNum;
     pDVar1->dismemberBoneDisabled[8] = false;
     pDVar1->dismemberBoneDisabled[9] = false;
     pDVar1->dismemberBoneDisabled[10] = false;
@@ -2614,7 +2650,7 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     pDVar1->dismemberBoneDisabled[0xd] = false;
     pDVar1->dismemberBoneDisabled[0xe] = false;
     pDVar1->dismemberBoneDisabled[0xf] = false;
-    pDVar1 = pDVar2 + (int)param_1;
+    pDVar1 = pDVar2 + (int)localClientNum;
     pDVar1->dismemberBoneDisabled[0x10] = false;
     pDVar1->dismemberBoneDisabled[0x11] = false;
     pDVar1->dismemberBoneDisabled[0x12] = false;
@@ -2623,7 +2659,7 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     pDVar1->dismemberBoneDisabled[0x15] = false;
     pDVar1->dismemberBoneDisabled[0x16] = false;
     pDVar1->dismemberBoneDisabled[0x17] = false;
-    pDVar1 = pDVar2 + (int)param_1;
+    pDVar1 = pDVar2 + (int)localClientNum;
     pDVar1->dismemberBoneDisabled[0x18] = false;
     pDVar1->dismemberBoneDisabled[0x19] = false;
     pDVar1->dismemberBoneDisabled[0x1a] = false;
@@ -2632,7 +2668,7 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     pDVar1->dismemberBoneDisabled[0x1d] = false;
     pDVar1->dismemberBoneDisabled[0x1e] = false;
     pDVar1->dismemberBoneDisabled[0x1f] = false;
-    pDVar1 = pDVar2 + (int)param_1;
+    pDVar1 = pDVar2 + (int)localClientNum;
     pDVar1->dismemberBoneDisabled[0x20] = false;
     pDVar1->dismemberBoneDisabled[0x21] = false;
     pDVar1->dismemberBoneDisabled[0x22] = false;
@@ -2641,7 +2677,7 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     pDVar1->dismemberBoneDisabled[0x25] = false;
     pDVar1->dismemberBoneDisabled[0x26] = false;
     pDVar1->dismemberBoneDisabled[0x27] = false;
-    pDVar1 = pDVar2 + (int)param_1;
+    pDVar1 = pDVar2 + (int)localClientNum;
     pDVar1->dismemberBoneDisabled[0x28] = false;
     pDVar1->dismemberBoneDisabled[0x29] = false;
     pDVar1->dismemberBoneDisabled[0x2a] = false;
@@ -2650,16 +2686,16 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
     pDVar1->dismemberBoneDisabled[0x2d] = false;
     pDVar1->dismemberBoneDisabled[0x2e] = false;
     pDVar1->dismemberBoneDisabled[0x2f] = false;
-    pDVar2[(int)param_1].dismemberBoneDisabled[0x30] = false;
-    pDVar2[(int)param_1].dismemberBoneDisabled[0x31] = false;
-    MemFile_ReadData(param_2,1,local_res18);
+    pDVar2[(int)localClientNum].dismemberBoneDisabled[0x30] = false;
+    pDVar2[(int)localClientNum].dismemberBoneDisabled[0x31] = false;
+    MemFile_ReadData(memFile,1,local_res18);
     if ((undefined1)local_res18[0] != 0) {
       uVar10 = (ulonglong)(byte)(undefined1)local_res18[0];
       do {
-        MemFile_ReadData(param_2,4,local_res18);
+        MemFile_ReadData(memFile,4,local_res18);
         iVar9 = 0;
         if (0 < g_dismembermentGlob.config.numDismembermentPoints) {
-          pbVar8 = pDVar2[(int)param_1].dismemberBoneDisabled;
+          pbVar8 = pDVar2[(int)localClientNum].dismemberBoneDisabled;
           psVar5 = g_dismembermentGlob.config.dismembermentBoneNames;
           uVar4 = g_dismembermentGlob.config._4_8_;
           do {
@@ -2712,10 +2748,10 @@ void __cdecl FX_Dismemberment_Archive(LocalClientNum_t param_1,MemoryFile *param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_GetLocalClientTime(LocalClientNum_t param_1)
+int __cdecl CG_GetLocalClientTime(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -2723,7 +2759,7 @@ int __cdecl CG_GetLocalClientTime(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -2737,7 +2773,7 @@ int __cdecl CG_GetLocalClientTime(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  return cg_t::ms_cgArray[(int)param_1]->time;
+  return cg_t::ms_cgArray[(int)localClientNum]->time;
 }
 
 
@@ -2758,32 +2794,32 @@ int __cdecl CG_GetLocalClientTime(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_Dismemberment_LoadConfig(char *param_1,DismembermentConfig *param_2)
+void __cdecl FX_Dismemberment_LoadConfig(char *remapFilename,DismembermentConfig *config)
 
 {
   int iVar1;
   float fVar2;
   char *pcVar3;
   float *pfVar4;
-  int iVar5;
-  double dVar6;
+  int row;
+  double dVar5;
   StringTable *local_res8;
   
-  if (param_1 == (char *)0x0) {
+  if (remapFilename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x529,ASSERT_TYPE_ASSERT,"(remapFilename)","%s");
   }
-  iVar5 = 0;
+  row = 0;
   local_res8 = (StringTable *)0x0;
-  StringTable_GetAsset(param_1,&local_res8);
+  StringTable_GetAsset(remapFilename,&local_res8);
   if (local_res8 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x52d,ASSERT_TYPE_ASSERT,"(table)","%s");
   }
   iVar1 = StringTable_GetRowCount(local_res8);
-  param_2->numDismembermentRemap = iVar1;
+  config->numDismembermentRemap = iVar1;
   if (8 < iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
@@ -2795,25 +2831,25 @@ void __cdecl FX_Dismemberment_LoadConfig(char *param_1,DismembermentConfig *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                        0x534,ASSERT_TYPE_ASSERT,"( columnCount ) == ( 4 )","%s == %s\n\t%i, %i");
   }
-  if (0 < param_2->numDismembermentRemap) {
-    pfVar4 = param_2->dismembermentRemap[0].srcBoneOffset.v + 1;
+  if (0 < config->numDismembermentRemap) {
+    pfVar4 = config->dismembermentRemap[0].srcBoneOffset.v + 1;
     do {
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar5,0);
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,0);
       fVar2 = (float)SL_FindString(pcVar3);
       pfVar4[-3] = fVar2;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar5,1);
-      dVar6 = atof(pcVar3);
-      pfVar4[-1] = (float)dVar6;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,1);
+      dVar5 = atof(pcVar3);
+      pfVar4[-1] = (float)dVar5;
       *pfVar4 = 0.0;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar5,2);
-      dVar6 = atof(pcVar3);
-      pfVar4[1] = (float)dVar6;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar5,3);
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,2);
+      dVar5 = atof(pcVar3);
+      pfVar4[1] = (float)dVar5;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,3);
       fVar2 = (float)SL_FindString(pcVar3);
       pfVar4[-2] = fVar2;
       pfVar4 = pfVar4 + 5;
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < param_2->numDismembermentRemap);
+      row = row + 1;
+    } while (row < config->numDismembermentRemap);
   }
   return;
 }
@@ -2837,7 +2873,8 @@ void __cdecl FX_Dismemberment_LoadConfig(char *param_1,DismembermentConfig *para
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-FX_Dismemberment_LoadConfig(char *param_1,char *param_2,DismembermentConfig *param_3,bool param_4)
+FX_Dismemberment_LoadConfig
+          (char *filename,char *remapFilename,DismembermentConfig *config,bool isFrontEnd)
 
 {
   bool bVar1;
@@ -2847,25 +2884,25 @@ FX_Dismemberment_LoadConfig(char *param_1,char *param_2,DismembermentConfig *par
   scr_string_t sVar5;
   char *pcVar6;
   SndAliasList **ppSVar7;
-  int iVar8;
-  DismembermentPointType *pDVar9;
-  scr_string_t *psVar10;
+  int row;
+  DismembermentPointType *pDVar8;
+  scr_string_t *psVar9;
   StringTable *local_58;
   SndAliasList **local_50;
   DismembermentPointType *local_48;
   
-  memset(param_3,0,0x2028);
-  if (!param_4) {
-    StringTable_GetAsset(param_1,&local_58);
+  memset(config,0,0x2028);
+  if (!isFrontEnd) {
+    StringTable_GetAsset(filename,&local_58);
     if (local_58 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                          0x566,ASSERT_TYPE_ASSERT,"(table)","%s");
     }
     iVar3 = StringTable_GetRowCount(local_58);
-    param_3->numDismembermentPoints = iVar3;
+    config->numDismembermentPoints = iVar3;
     iVar3 = StringTable_GetColumnCount(local_58);
-    if (0x32 < param_3->numDismembermentPoints) {
+    if (0x32 < config->numDismembermentPoints) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                          0x56b,ASSERT_TYPE_ASSERT,"(config.numDismembermentPoints <= (50))","%s");
@@ -2875,15 +2912,15 @@ FX_Dismemberment_LoadConfig(char *param_1,char *param_2,DismembermentConfig *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp",
                          0x56c,ASSERT_TYPE_ASSERT,"((columnCount - 3) <= ( (8) * 2 ))","%s");
     }
-    iVar8 = 0;
-    if (0 < param_3->numDismembermentPoints) {
-      ppSVar7 = param_3->attachmentSFX;
-      pDVar9 = param_3->pointType;
-      psVar10 = param_3->dismembermentDetectBoneNames;
+    row = 0;
+    if (0 < config->numDismembermentPoints) {
+      ppSVar7 = config->attachmentSFX;
+      pDVar8 = config->pointType;
+      psVar9 = config->dismembermentDetectBoneNames;
       do {
         local_50 = ppSVar7;
-        local_48 = pDVar9;
-        pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,0);
+        local_48 = pDVar8;
+        pcVar6 = StringTable_GetColumnValueForRow(local_58,row,0);
         iVar4 = I_stricmp(pcVar6,"default");
         if (iVar4 == 0) {
 LAB_1419b662c:
@@ -2947,62 +2984,62 @@ LAB_1419b662c:
             }
           }
         }
-        *pDVar9 = DVar2;
-        pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,1);
+        *pDVar8 = DVar2;
+        pcVar6 = StringTable_GetColumnValueForRow(local_58,row,1);
         sVar5 = SL_FindString(pcVar6);
-        psVar10[-0x32] = sVar5;
-        pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,2);
+        psVar9[-0x32] = sVar5;
+        pcVar6 = StringTable_GetColumnValueForRow(local_58,row,2);
         sVar5 = SL_FindString(pcVar6);
-        *psVar10 = sVar5;
-        pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,3);
+        *psVar9 = sVar5;
+        pcVar6 = StringTable_GetColumnValueForRow(local_58,row,3);
         sVar5 = SL_FindString(pcVar6);
-        psVar10[0x32] = sVar5;
-        pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,4);
+        psVar9[0x32] = sVar5;
+        pcVar6 = StringTable_GetColumnValueForRow(local_58,row,4);
         sVar5 = SL_FindString(pcVar6);
-        psVar10[100] = sVar5;
-        pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,5);
+        psVar9[100] = sVar5;
+        pcVar6 = StringTable_GetColumnValueForRow(local_58,row,5);
         sVar5 = SL_FindString(pcVar6);
         iVar4 = 6;
-        psVar10[0x96] = sVar5;
+        psVar9[0x96] = sVar5;
         *ppSVar7 = (SndAliasList *)0x0;
         if (6 < iVar3) {
           do {
-            sVar5 = psVar10[0x76d];
+            sVar5 = psVar9[0x76d];
             bVar1 = false;
             if (7 < (int)sVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_dismemberment.cpp"
                                  ,0x57c,ASSERT_TYPE_ASSERT,"(varIdx < (8))","%s");
             }
-            pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,iVar4);
+            pcVar6 = StringTable_GetColumnValueForRow(local_58,row,iVar4);
             if ((pcVar6 != (char *)0x0) && (*pcVar6 != '\0')) {
               bVar1 = true;
-              FX_LoadEffect(pcVar6,param_3->attachmentFXDef[iVar8] + (int)sVar5);
+              FX_LoadEffect(pcVar6,config->attachmentFXDef[row] + (int)sVar5);
             }
-            pcVar6 = StringTable_GetColumnValueForRow(local_58,iVar8,iVar4 + 1);
+            pcVar6 = StringTable_GetColumnValueForRow(local_58,row,iVar4 + 1);
             if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) {
               if (bVar1) goto LAB_1419b679a;
             }
             else {
-              FX_LoadEffect(pcVar6,param_3->onAttachFXDef[iVar8] + (int)sVar5);
+              FX_LoadEffect(pcVar6,config->onAttachFXDef[row] + (int)sVar5);
 LAB_1419b679a:
-              psVar10[0x76d] = psVar10[0x76d] + 1;
+              psVar9[0x76d] = psVar9[0x76d] + 1;
             }
             iVar4 = iVar4 + 2;
             ppSVar7 = local_50;
-            pDVar9 = local_48;
+            pDVar8 = local_48;
           } while (iVar4 < iVar3);
         }
         ppSVar7 = ppSVar7 + 1;
-        pDVar9 = pDVar9 + 1;
-        iVar8 = iVar8 + 1;
-        psVar10 = psVar10 + 1;
+        pDVar8 = pDVar8 + 1;
+        row = row + 1;
+        psVar9 = psVar9 + 1;
         local_50 = ppSVar7;
-        local_48 = pDVar9;
-      } while (iVar8 < param_3->numDismembermentPoints);
+        local_48 = pDVar8;
+      } while (row < config->numDismembermentPoints);
     }
-    if (param_2 != (char *)0x0) {
-      FX_Dismemberment_LoadConfig(param_2,param_3);
+    if (remapFilename != (char *)0x0) {
+      FX_Dismemberment_LoadConfig(remapFilename,config);
     }
   }
   return;

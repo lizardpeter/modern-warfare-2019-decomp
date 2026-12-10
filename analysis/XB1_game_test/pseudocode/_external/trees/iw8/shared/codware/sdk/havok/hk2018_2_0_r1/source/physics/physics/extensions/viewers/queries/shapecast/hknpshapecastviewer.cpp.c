@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions_const_>
-          (Var *this,ShapeCastOptions *param_1,UnusedType param_2)
+          (Var *this,ShapeCastOptions *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (ShapeCastOptions *)0x0) {
+  if (addr == (ShapeCastOptions *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpShapeCastViewer::ShapeCastOptions::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpShapeCastViewer::ShapeCastOptions::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -46,7 +46,7 @@ hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions_const_>
 
 Var * __thiscall
 hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
-          (Var *this,ShapeCastOptions *param_1,UnusedType param_2)
+          (Var *this,ShapeCastOptions *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -58,13 +58,13 @@ hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (ShapeCastOptions *)0x0) {
+  if (addr == (ShapeCastOptions *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpShapeCastViewer::ShapeCastOptions::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpShapeCastViewer::ShapeCastOptions::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -87,10 +87,10 @@ hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
 // 143012F70  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/queries/shapecast/hknpshapecastviewer.cpp:24)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpShapeCastViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpShapeCastViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   UnusedType local_res10;
   ShapeCastOptions local_38;
   Var local_28;
@@ -99,11 +99,11 @@ void __cdecl hknpShapeCastViewer::registerViewer(hkProcessFactory *param_1)
   local_38.m_drawCastCollector = true;
   local_38.m_drawStartCollector = false;
   local_38._4_4_ = 0x3dcccccd;
-  pVVar1 = hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
-                     (&local_28,&local_38,local_res10);
+  options = hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
+                      (&local_28,&local_38,local_res10);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Queries/Shape Casts",create,pVVar1,(hkProcessRegisterFlags)0x0
-                    );
+                    (factory,"Physics/Queries/Shape Casts",create,options,
+                     (hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -114,56 +114,56 @@ void __cdecl hknpShapeCastViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hknpShapeCastViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
-  ShapeCastOptions *pSVar1;
-  hkMemoryRouter *phVar2;
-  hknpShapeCastViewer *phVar3;
-  hkProcess *phVar4;
+  ShapeCastOptions *options;
+  hkMemoryRouter *phVar1;
+  hknpShapeCastViewer *phVar2;
+  hkProcess *phVar3;
   Options local_18;
   undefined2 local_10;
   
-  pSVar1 = hkReflect::upCast<hknpShapeCastViewer::ShapeCastOptions,void>
-                     (param_2->m_addr,(param_2->m_type).m_type);
-  if (pSVar1 == (ShapeCastOptions *)0x0) {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+  options = hkReflect::upCast<hknpShapeCastViewer::ShapeCastOptions,void>
+                      (initialOptions->m_addr,(initialOptions->m_type).m_type);
+  if (options == (ShapeCastOptions *)0x0) {
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar3 = (hknpShapeCastViewer *)
-             (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x88);
-    if (phVar3 != (hknpShapeCastViewer *)0x0) {
+    phVar2 = (hknpShapeCastViewer *)
+             (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x88);
+    if (phVar2 != (hknpShapeCastViewer *)0x0) {
       local_18.m_colorBasedOnTime = false;
       local_10 = 1;
       local_18.m_maxTimeMs = 0.1;
-      phVar3 = hknpShapeCastViewer(phVar3,param_1,&local_18);
+      phVar2 = hknpShapeCastViewer(phVar2,contexts,&local_18);
       goto LAB_143012402;
     }
   }
   else {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar3 = (hknpShapeCastViewer *)
-             (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x88);
-    if (phVar3 != (hknpShapeCastViewer *)0x0) {
-      phVar3 = hknpShapeCastViewer(phVar3,param_1,(Options *)pSVar1);
+    phVar2 = (hknpShapeCastViewer *)
+             (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x88);
+    if (phVar2 != (hknpShapeCastViewer *)0x0) {
+      phVar2 = hknpShapeCastViewer(phVar2,contexts,(Options *)options);
       goto LAB_143012402;
     }
   }
-  phVar3 = (hknpShapeCastViewer *)0x0;
+  phVar2 = (hknpShapeCastViewer *)0x0;
 LAB_143012402:
-  phVar4 = (hkProcess *)&phVar3->_padding_;
-  if (phVar3 == (hknpShapeCastViewer *)0x0) {
-    phVar4 = (hkProcess *)0x0;
+  phVar3 = (hkProcess *)&phVar2->_padding_;
+  if (phVar2 == (hknpShapeCastViewer *)0x0) {
+    phVar3 = (hkProcess *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
-  return phVar4;
+  return phVar3;
 }
 
 
@@ -195,26 +195,26 @@ hknpShapeCastViewer::getProcessOptions(hknpShapeCastViewer *this,Var *__return_s
 
 hkResult __thiscall
 hknpShapeCastViewer::tweakProcessOptions
-          (hknpShapeCastViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hknpShapeCastViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   UnusedType local_res8;
   Var local_28;
   
-  pVVar2 = hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
+  object = hkReflect::Var::Var<hknpShapeCastViewer::ShapeCastOptions>
                      (&local_28,(ShapeCastOptions *)&this->_padding_,local_res8);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (hVar1.m_code < 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)tweakedValues = 0x80040200;
   }
   else {
     this->_padding_ = this->_padding_;
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)tweakedValues = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)tweakedValues;
 }
 
 
@@ -222,19 +222,19 @@ hknpShapeCastViewer::tweakProcessOptions
 
 hknpShapeCastViewer * __thiscall
 hknpShapeCastViewer::hknpShapeCastViewer
-          (hknpShapeCastViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,
-          Options *param_2)
+          (hknpShapeCastViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,
+          Options *options)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)hknpWorldQueryViewer::vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)hknpWorldQueryViewer::vftable_for_hkProcess_;
   this->_padding_ = (longlong)hknpWorldQueryViewer::vftable;
-  this->_padding_ = (longlong)*param_2;
+  this->_padding_ = (longlong)*options;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   this->_padding_ = (longlong)vftable;
@@ -257,8 +257,9 @@ hknpShapeCastViewer::hknpShapeCastViewer
 
 void __thiscall
 hknpShapeCastViewer::onShapeCast
-          (hknpShapeCastViewer *this,hknpShapeCastQuery *param_1,hkRotationImpl<float> *param_2,
-          hknpCollisionQueryCollector *param_3,hknpCollisionQueryCollector *param_4,float param_5)
+          (hknpShapeCastViewer *this,hknpShapeCastQuery *query,hkRotationImpl<float> *orientation,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector,
+          float timeTaken)
 
 {
   uint uVar1;
@@ -360,25 +361,25 @@ hknpShapeCastViewer::onShapeCast
       plVar11 = *(longlong **)
                  (*(longlong *)(lVar10 + 0x48) + -8 + (longlong)*(int *)(lVar10 + 0x50) * 8);
     }
-    cVar8 = (**(code **)(*plVar11 + 0x20))(plVar11,param_1,2,param_5);
+    cVar8 = (**(code **)(*plVar11 + 0x20))(plVar11,query,2,timeTaken);
     if (cVar8 == '\0') goto LAB_143012cf6;
   }
   else {
     local_1d8[0] = *(float *)((longlong)&this->_padding_ + 4);
-    auVar19 = vminss_avx(ZEXT416((uint)(param_5 * 1000.0)),ZEXT416((uint)local_1d8[0]));
+    auVar19 = vminss_avx(ZEXT416((uint)(timeTaken * 1000.0)),ZEXT416((uint)local_1d8[0]));
     local_1d0 = hkColor::getSpectrumColor(auVar19._0_4_ / (local_1d8[0] + 1.1920929e-07));
   }
-  if ((param_4 != (hknpCollisionQueryCollector *)0x0) &&
+  if ((startCollector != (hknpCollisionQueryCollector *)0x0) &&
      (*(char *)((longlong)&this->_padding_ + 1) != '\0')) {
-    local_178._0_8_ = *(undefined8 *)param_2;
-    local_178._8_8_ = *(undefined8 *)&param_2->field_0x8;
-    local_178._16_8_ = *(undefined8 *)&param_2->field_0x10;
-    local_178._24_8_ = *(undefined8 *)&param_2->field_0x18;
-    _local_148 = (param_1->m_ray).m_origin.m_quad;
-    local_178._32_8_ = *(undefined8 *)&param_2->field_0x20;
-    local_178._40_8_ = *(undefined8 *)&param_2->field_0x28;
+    local_178._0_8_ = *(undefined8 *)orientation;
+    local_178._8_8_ = *(undefined8 *)&orientation->field_0x8;
+    local_178._16_8_ = *(undefined8 *)&orientation->field_0x10;
+    local_178._24_8_ = *(undefined8 *)&orientation->field_0x18;
+    _local_148 = (query->m_ray).m_origin.m_quad;
+    local_178._32_8_ = *(undefined8 *)&orientation->field_0x20;
+    local_178._40_8_ = *(undefined8 *)&orientation->field_0x28;
     hknpClosestPointsQueryViewer::draw
-              (param_1->m_shape,(hkTransformf *)local_178,param_4,local_1d0,
+              (query->m_shape,(hkTransformf *)local_178,startCollector,local_1d0,
                (hkDebugDisplayHandler *)this[-1]._padding_,s_tag);
   }
   if ((char)this->_padding_ != '\0') {
@@ -386,13 +387,13 @@ hknpShapeCastViewer::onShapeCast
     local_198._8_4_ = 0;
     local_198._12_4_ = 0x80000001;
     hknpShapeUtil::buildShapeDisplayGeometries
-              (param_1->m_shape,CONVEX_RADIUS_DISPLAY_NONE,&local_198,false);
-    hkQuaternionf::set((hkQuaternionf *)&local_c8,param_2);
-    local_108 = *(undefined1 (*) [16])(param_1->m_rotationCenterLocal).m_quad.m128_f32;
-    fVar42 = (param_1->m_ray).m_origin.m_quad.m128_f32[0];
-    fVar46 = (param_1->m_ray).m_origin.m_quad.m128_f32[1];
-    fVar47 = (param_1->m_ray).m_origin.m_quad.m128_f32[2];
-    fVar48 = (param_1->m_ray).m_origin.m_quad.m128_f32[3];
+              (query->m_shape,CONVEX_RADIUS_DISPLAY_NONE,&local_198,false);
+    hkQuaternionf::set((hkQuaternionf *)&local_c8,orientation);
+    local_108 = *(undefined1 (*) [16])(query->m_rotationCenterLocal).m_quad.m128_f32;
+    fVar42 = (query->m_ray).m_origin.m_quad.m128_f32[0];
+    fVar46 = (query->m_ray).m_origin.m_quad.m128_f32[1];
+    fVar47 = (query->m_ray).m_origin.m_quad.m128_f32[2];
+    fVar48 = (query->m_ray).m_origin.m_quad.m128_f32[3];
     auVar19 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xff);
     auVar14 = vshufps_avx(local_108,local_108,0xc9);
     auVar27._0_4_ = auVar14._0_4_ * local_c8.m128_f32[0];
@@ -416,7 +417,7 @@ hknpShapeCastViewer::onShapeCast
     auVar49 = vsubps_avx(auVar14,(undefined1  [16])g_vectorfConstants[0x15]);
     auVar14 = vdpps_avx((undefined1  [16])local_c8,local_108,0x7f);
     auVar33 = vshufps_avx(auVar27,auVar27,0xc9);
-    auVar19 = *(undefined1 (*) [16])(param_1->m_deltaAngleLocal).m_quad.m128_f32;
+    auVar19 = *(undefined1 (*) [16])(query->m_deltaAngleLocal).m_quad.m128_f32;
     auVar27 = vdpps_avx(auVar19,auVar19,0x7f);
     auVar25 = vrsqrtps_avx(auVar27);
     fVar13 = auVar49._0_4_ * local_108._0_4_ + auVar14._0_4_ * local_c8.m128_f32[0] +
@@ -431,10 +432,10 @@ hknpShapeCastViewer::onShapeCast
     fStack_124 = fVar22 + fVar22 + fVar46;
     fStack_120 = fVar23 + fVar23 + fVar47;
     fStack_11c = fVar24 + fVar24 + fVar48;
-    local_118 = local_128 + (param_1->m_ray).m_direction.m_quad.m128_f32[0];
-    fStack_114 = fStack_124 + (param_1->m_ray).m_direction.m_quad.m128_f32[1];
-    fStack_110 = fStack_120 + (param_1->m_ray).m_direction.m_quad.m128_f32[2];
-    fStack_10c = fStack_11c + (param_1->m_ray).m_direction.m_quad.m128_f32[3];
+    local_118 = local_128 + (query->m_ray).m_direction.m_quad.m128_f32[0];
+    fStack_114 = fStack_124 + (query->m_ray).m_direction.m_quad.m128_f32[1];
+    fStack_110 = fStack_120 + (query->m_ray).m_direction.m_quad.m128_f32[2];
+    fStack_10c = fStack_11c + (query->m_ray).m_direction.m_quad.m128_f32[3];
     fVar13 = auVar25._0_4_;
     fVar22 = auVar25._4_4_;
     fVar23 = auVar25._8_4_;
@@ -464,10 +465,10 @@ hknpShapeCastViewer::onShapeCast
     if (0.0 < (float)local_1a8._0_4_) {
       hkQuaternionf::setAxisAngle
                 ((hkQuaternionf *)&local_138,(hkVector4f *)local_1b8,(hkSimdFloat32 *)local_1a8);
-      fVar42 = (float)(param_1->m_ray).m_origin.m_quad.m128_i32[0];
-      fVar46 = (float)(param_1->m_ray).m_origin.m_quad.m128_i32[1];
-      fVar47 = (float)(param_1->m_ray).m_origin.m_quad.m128_i32[2];
-      fVar48 = (float)(param_1->m_ray).m_origin.m_quad.m128_i32[3];
+      fVar42 = (float)(query->m_ray).m_origin.m_quad.m128_i32[0];
+      fVar46 = (float)(query->m_ray).m_origin.m_quad.m128_i32[1];
+      fVar47 = (float)(query->m_ray).m_origin.m_quad.m128_i32[2];
+      fVar48 = (float)(query->m_ray).m_origin.m_quad.m128_i32[3];
       auVar14 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xff);
       auVar19 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xc9);
       auVar28._0_4_ = auVar19._0_4_ * local_138.m128_f32[0];
@@ -502,7 +503,7 @@ hknpShapeCastViewer::onShapeCast
            local_c8.m128_f32[3] * auVar27._12_4_;
       local_c8 = (__m128)vblendps_avx(auVar29,auVar33,8);
     }
-    uVar1 = param_3->m_numHits;
+    uVar1 = collector->m_numHits;
     uVar12 = (ulonglong)uVar1;
     auVar41._0_4_ = local_f8.m128_f32[0] + local_c8.m128_f32[0];
     auVar41._4_4_ = local_f8.m128_f32[1] + local_c8.m128_f32[1];
@@ -523,12 +524,12 @@ hknpShapeCastViewer::onShapeCast
     local_d8._4_4_ = auVar19._4_4_ * fVar22 * (float)0x3f000000 * auVar41._4_4_;
     local_d8._8_4_ = auVar19._8_4_ * fVar23 * (float)0x3f000000 * auVar41._8_4_;
     local_d8._12_4_ = auVar19._12_4_ * fVar24 * (float)0x3f000000 * auVar41._12_4_;
-    local_178._0_8_ = *(undefined8 *)param_2;
-    local_178._8_8_ = *(undefined8 *)&param_2->field_0x8;
-    local_178._16_8_ = *(undefined8 *)&param_2->field_0x10;
-    local_178._24_8_ = *(undefined8 *)&param_2->field_0x18;
-    local_178._32_8_ = *(undefined8 *)&param_2->field_0x20;
-    local_178._40_8_ = *(undefined8 *)&param_2->field_0x28;
+    local_178._0_8_ = *(undefined8 *)orientation;
+    local_178._8_8_ = *(undefined8 *)&orientation->field_0x8;
+    local_178._16_8_ = *(undefined8 *)&orientation->field_0x10;
+    local_178._24_8_ = *(undefined8 *)&orientation->field_0x18;
+    local_178._32_8_ = *(undefined8 *)&orientation->field_0x20;
+    local_178._40_8_ = *(undefined8 *)&orientation->field_0x28;
     local_148._4_4_ = fVar46;
     local_148._0_4_ = fVar42;
     fStack_140 = fVar47;
@@ -537,20 +538,20 @@ hknpShapeCastViewer::onShapeCast
     (**(code **)(*(longlong *)this[-1]._padding_ + 0x170))();
     (**(code **)(*(longlong *)this[-1]._padding_ + 0x100))
               ((longlong *)this[-1]._padding_,local_1d8,0,&local_198);
-    auVar19 = *(undefined1 (*) [16])(param_1->m_ray).m_direction.m_quad.m128_f32;
+    auVar19 = *(undefined1 (*) [16])(query->m_ray).m_direction.m_quad.m128_f32;
     auVar14 = vshufps_avx(auVar19,auVar19,0xff);
     local_138._0_4_ = auVar14._0_4_ * auVar19._0_4_;
     local_138._4_4_ = auVar14._4_4_ * auVar19._4_4_;
     local_138._8_4_ = auVar14._8_4_ * auVar19._8_4_;
     local_138._12_4_ = auVar14._12_4_ * auVar19._12_4_;
     (**(code **)(*(longlong *)this[-1]._padding_ + 0xb8))
-              ((longlong *)this[-1]._padding_,local_1d8,0,&param_1->m_ray);
+              ((longlong *)this[-1]._padding_,local_1d8,0,&query->m_ray);
     auVar19 = auVar50._0_16_;
-    local_1d8[0] = (float)(param_1->m_ray).m_direction.m_quad.m128_i32[3];
+    local_1d8[0] = (float)(query->m_ray).m_direction.m_quad.m128_i32[3];
     auVar45 = ZEXT1664(CONCAT412(local_1d8[0],
                                  CONCAT48(local_1d8[0],CONCAT44(local_1d8[0],local_1d8[0]))));
     if (0 < (int)uVar1) {
-      lVar10 = (**(code **)(*(longlong *)param_3 + 0x18))(param_3);
+      lVar10 = (**(code **)(*(longlong *)collector + 0x18))(collector);
       if (lVar10 == 0) {
         local_1a8._4_4_ = local_1d8[0];
         local_1a8._0_4_ = local_1d8[0];
@@ -617,7 +618,7 @@ hknpShapeCastViewer::onShapeCast
       }
       else {
         auVar45 = ZEXT464(0xbf800000);
-        lVar10 = (**(code **)(*(longlong *)param_3 + 0x18))(param_3);
+        lVar10 = (**(code **)(*(longlong *)collector + 0x18))(collector);
         auVar19 = auVar50._0_16_;
         if (0 < (int)uVar1) {
           do {
@@ -696,7 +697,7 @@ hknpShapeCastViewer::onShapeCast
         }
       }
     }
-    auVar19 = vcmpps_avx(auVar19,(undefined1  [16])(param_1->m_deltaAngleLocal).m_quad,4);
+    auVar19 = vcmpps_avx(auVar19,(undefined1  [16])(query->m_deltaAngleLocal).m_quad,4);
     iVar9 = vmovmskps_avx(auVar19);
     if (iVar9 != 0) {
       fVar13 = 0.2;
@@ -796,12 +797,12 @@ hkReflect::Var::dynCast<hknpShapeCastViewer::ShapeCastOptions>(Var *this)
 // 143012180  upCast<hknpShapeCastViewer::ShapeCastOptions,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
 ShapeCastOptions * __cdecl
-hkReflect::upCast<hknpShapeCastViewer::ShapeCastOptions,void>(void *param_1,Type *param_2)
+hkReflect::upCast<hknpShapeCastViewer::ShapeCastOptions,void>(void *object,Type *srcType)
 
 {
   ShapeCastOptions *pSVar1;
   
-  pSVar1 = upCast<void>(param_1,param_2,(Type *)&hknpShapeCastViewer::ShapeCastOptions::typeData);
+  pSVar1 = upCast<void>(object,srcType,(Type *)&hknpShapeCastViewer::ShapeCastOptions::typeData);
   return pSVar1;
 }
 

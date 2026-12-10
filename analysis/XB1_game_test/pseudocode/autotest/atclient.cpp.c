@@ -120,7 +120,7 @@ void __cdecl _dynamic_initializer_for__s_autoTestClientInGamePerfTestSM__(void)
 
 // 14021C4A0  NOWARN_UNUSED_VARIABLE<dvar_t_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<dvar_t_const_*>(dvar_t **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<dvar_t_const_*>(dvar_t **__formal)
 
 {
   return;
@@ -129,10 +129,10 @@ void __cdecl NOWARN_UNUSED_VARIABLE<dvar_t_const_*>(dvar_t **param_1)
 
 // 14021C6B0  ATClient_GetSMName  (autotest/atclient.cpp:192)
 
-char * __cdecl ATClient_GetSMName(int param_1)
+char * __cdecl ATClient_GetSMName(int smID)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)smID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,
@@ -140,16 +140,16 @@ char * __cdecl ATClient_GetSMName(int param_1)
                        ,"smID doesn\'t index ARRAY_COUNT( s_atclientSMNames )\n\t%i not in [0, %i)")
     ;
   }
-  return s_atclientSMNames[param_1];
+  return s_atclientSMNames[smID];
 }
 
 
 // 14021C720  ATClient_GetStateName  (autotest/atclient.cpp:199)
 
-char * __cdecl ATClient_GetStateName(int param_1)
+char * __cdecl ATClient_GetStateName(int stateID)
 
 {
-  if (0x22 < (uint)param_1) {
+  if (0x22 < (uint)stateID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient.cpp",200,
                        ASSERT_TYPE_ASSERT,
@@ -158,7 +158,7 @@ char * __cdecl ATClient_GetStateName(int param_1)
                        "stateID doesn\'t index ARRAY_COUNT( s_atclientStateNames )\n\t%i not in [0, %i)"
                       );
   }
-  return s_atclientStateNames[param_1];
+  return s_atclientStateNames[stateID];
 }
 
 
@@ -175,13 +175,13 @@ char * __cdecl ATClient_GetStateName(int param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl ATClient_SendState(LocalClientNum_t param_1)
+void __cdecl ATClient_SendState(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
+  LocalClientNum_t LVar2;
   LocalClientNum_t LVar3;
-  LocalClientNum_t LVar4;
   undefined1 auStackY_178 [32];
   uint local_148 [4];
   char local_138 [160];
@@ -189,40 +189,42 @@ void __cdecl ATClient_SendState(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_178;
-  LVar4 = LOCAL_CLIENT_0;
   LVar3 = LOCAL_CLIENT_0;
+  LVar2 = LOCAL_CLIENT_0;
   if (s_initialized) {
     local_148[0] = 0;
     local_148[1] = 0;
-    LVar3 = LVar4;
+    LVar2 = LVar3;
     do {
       iVar1 = ATClient_StateMachine::PrintState
-                        (&s_autoTestClientSM,LVar4,local_148,local_98 + (int)LVar3,0x80 - LVar3,
+                        (&s_autoTestClientSM,LVar3,local_148,local_98 + (int)LVar2,0x80 - LVar2,
                          false);
-      LVar3 = LVar3 + iVar1;
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
-    } while ((int)LVar4 < 2);
+      LVar2 = LVar2 + iVar1;
+      LVar3 = LVar3 + LOCAL_CLIENT_1;
+    } while ((int)LVar3 < 2);
   }
-  LVar4 = 0x7f;
-  if ((int)LVar3 < 0x7f) {
-    LVar4 = LVar3;
+  LVar3 = 0x7f;
+  if ((int)LVar2 < 0x7f) {
+    LVar3 = LVar2;
   }
-  if ((ulonglong)(longlong)(int)LVar4 < 0x80) {
-    local_98[(int)LVar4] = '\0';
+  if ((ulonglong)(longlong)(int)LVar3 < 0x80) {
+    local_98[(int)LVar3] = '\0';
     Com_sprintf(local_138,0xa0,"ATClientState \"%s\"\n");
-    if (s_cmd_textArray + (int)param_1 == (CmdText *)0x0) {
+    if (s_cmd_textArray + (int)localClientNum == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                          ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
     }
     Sys_EnterCriticalSection(CRITSECT_CBUF);
     iVar1 = strlen_noncrt(local_138);
-    if (s_cmd_textArray[(int)param_1].cmdsize + iVar1 < s_cmd_textArray[(int)param_1].maxsize) {
-      memcpy_noncrt(s_cmd_textArray[(int)param_1].data + s_cmd_textArray[(int)param_1].cmdsize,
-                    local_138,(longlong)(iVar1 + 1));
-      s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar1;
-      psVar2 = ScriptContext_Server();
-      Scr_MonitorCommand(psVar2,local_138);
+    if (s_cmd_textArray[(int)localClientNum].cmdsize + iVar1 <
+        s_cmd_textArray[(int)localClientNum].maxsize) {
+      memcpy_noncrt(s_cmd_textArray[(int)localClientNum].data +
+                    s_cmd_textArray[(int)localClientNum].cmdsize,local_138,(longlong)(iVar1 + 1));
+      s_cmd_textArray[(int)localClientNum].cmdsize =
+           s_cmd_textArray[(int)localClientNum].cmdsize + iVar1;
+      scrContext = ScriptContext_Server();
+      Scr_MonitorCommand(scrContext,local_138);
     }
     else {
       Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -301,7 +303,7 @@ void __cdecl ATClient_PrintStateCmd(void)
 {
   int iVar1;
   LocalClientNum_t LVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   uint local_res8 [2];
   
   LVar2 = LOCAL_CLIENT_0;
@@ -309,14 +311,14 @@ void __cdecl ATClient_PrintStateCmd(void)
     Com_Printf(0xe,"\n\n---= ATClient State Machine State =---\n\n");
     local_res8[0] = 0;
     local_res8[1] = 0;
-    LVar3 = LVar2;
+    localClientNum = LVar2;
     do {
       iVar1 = ATClient_StateMachine::PrintState
-                        (&s_autoTestClientSM,LVar3,local_res8,(char *)(longlong)(int)LVar2,-LVar2,
-                         true);
+                        (&s_autoTestClientSM,localClientNum,local_res8,(char *)(longlong)(int)LVar2,
+                         -LVar2,true);
       LVar2 = LVar2 + iVar1;
-      LVar3 = LVar3 + LOCAL_CLIENT_1;
-    } while ((int)LVar3 < 2);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
   }
   return;
 }
@@ -421,38 +423,38 @@ void __cdecl ATClient_RegisterDvars(void)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
+  float value;
+  float value_00;
+  float max;
   
   DVARBOOL_ATClient_Enabled =
        Dvar_RegisterBool("PPQLQTKTP",false,4,"Enable the autotest client system.");
   DVARSTR_ATClient_DeferredUiNav =
        Dvar_RegisterString("MNOPOLOMOK","",4,"ui_nav CFG file for deferred ui_nav_test execution");
-  fVar4 = 1.0;
+  max = 1.0;
   DVARFLT_ATClient_ChanceRandomWalk =
        Dvar_RegisterFloat("LQOMKQTNRS",0.0,0.0,1.0,4,
                           "Percent chance to enter the random walk state.");
   DVARFLT_ATClient_ChanceCaptureObjective =
-       Dvar_RegisterFloat("LTOMOOQPTP",0.0,0.0,fVar4,4,
+       Dvar_RegisterFloat("LTOMOOQPTP",0.0,0.0,max,4,
                           "Percent chance to select an objective to capture.");
   DVARFLT_ATClient_ChanceHuntEnemy =
-       Dvar_RegisterFloat("PTQMKPTLR",0.0,0.0,fVar4,4,
-                          "Percent chance to enter the hunt enemy state.");
+       Dvar_RegisterFloat("PTQMKPTLR",0.0,0.0,max,4,"Percent chance to enter the hunt enemy state.")
+  ;
   DVARFLT_ATClient_ChanceDoNothing =
-       Dvar_RegisterFloat("MTKNROMMMM",0.0,0.0,fVar4,4,"Percent chance to select ATClient NOP.");
+       Dvar_RegisterFloat("MTKNROMMMM",0.0,0.0,max,4,"Percent chance to select ATClient NOP.");
   DVARFLT_ATClient_ChanceDriveAround =
-       Dvar_RegisterFloat("LKQKSLNKKR",0.0,0.0,fVar4,4,
+       Dvar_RegisterFloat("LKQKSLNKKR",0.0,0.0,max,4,
                           "Percent chance to enter the drive around state.");
   DVARFLT_ATClient_ChancePerfTest =
-       Dvar_RegisterFloat("LSMQLNSRLP",0.0,0.0,fVar4,4,
+       Dvar_RegisterFloat("LSMQLNSRLP",0.0,0.0,max,4,
                           "Percent chance to enter the performance grid walk state.");
-  fVar3 = 0.5;
+  value_00 = 0.5;
   DVARFLT_ATClient_ChanceHuntRandomEnemy =
-       Dvar_RegisterFloat("NSPMMOMSPO",0.5,0.0,fVar4,4,
+       Dvar_RegisterFloat("NSPMMOMSPO",0.5,0.0,max,4,
                           "Percent chance to select a random enemy to hunt.");
   DVARFLT_ATClient_ChanceHuntClosestEnemy =
-       Dvar_RegisterFloat("LKKNPOSLNM",fVar3,0.0,fVar4,4,
+       Dvar_RegisterFloat("LKKNPOSLNM",value_00,0.0,max,4,
                           "Percent chance to select the closest enemy to hunt.");
   DVARINT_ATClient_HuntEnemyDurationMS =
        Dvar_RegisterInt("POPMNRL",20000,0,0x7fffffff,4,
@@ -514,9 +516,9 @@ void __cdecl ATClient_RegisterDvars(void)
   DVARINT_ATClient_PerfModeAngles =
        Dvar_RegisterInt("TSRTLQLKM",0,0,3,4,
                         "0: QA Reference/Random Yaw. . 1: NSWE. 2: NSWE+UD. 3: QA+NSWE+UD.");
-  fVar2 = 10.0;
+  value = 10.0;
   DVARFLT_ATClient_PerfEpsImageMem =
-       Dvar_RegisterFloat("NPKRMRPQTP",fVar3,0.0,10.0,4,
+       Dvar_RegisterFloat("NPKRMRPQTP",value_00,0.0,10.0,4,
                           "Permitted epsilon up/down variation at which we log performance.");
   fVar1 = 3.4028235e+38;
   DVARFLT_ATClient_PerfNavGridDeltaX =
@@ -587,7 +589,7 @@ void __cdecl ATClient_RegisterDvars(void)
        Dvar_RegisterFloat("LSRPPPLLSM",1000.0,0.0,fVar1,4,
                           "The destination is considered reached if within X squared distance.");
   DVARFLT_ATClient_NegligeableMovementSq =
-       Dvar_RegisterFloat("NKQKMRSOOQ",fVar2,0.0,fVar1,4,
+       Dvar_RegisterFloat("NKQKMRSOOQ",value,0.0,fVar1,4,
                           "The player is considered immobile if the squared distance travelled during his last move was less than X."
                          );
   DVARINT_ATClient_CaptureObjectiveDurationMS =
@@ -600,10 +602,10 @@ void __cdecl ATClient_RegisterDvars(void)
   DVARBOOL_ATClient_CaptureObjectiveUseADS =
        Dvar_RegisterBool("MMPTQKOPPM",true,4,"ADS when defending position.");
   DVARFLT_ATClient_ChanceCaptureRandomObjective =
-       Dvar_RegisterFloat("PMMSPPOO",fVar3,0.0,fVar4,4,
+       Dvar_RegisterFloat("PMMSPPOO",value_00,0.0,max,4,
                           "Percent chance to select a random objective to capture.");
   DVARFLT_ATClient_ChanceCaptureClosestObjective =
-       Dvar_RegisterFloat("OKKNKQMNPK",fVar3,0.0,fVar4,4,
+       Dvar_RegisterFloat("OKKNKQMNPK",value_00,0.0,max,4,
                           "Percent chance to select the closest objective to capture.");
   DVARINT_ATClient_DriveToTargetInputDurationMS =
        Dvar_RegisterInt("NLSLLLQPTS",200,0,1000,4,
@@ -616,45 +618,44 @@ void __cdecl ATClient_RegisterDvars(void)
   DVARBOOL_ATClient_AllowOffensiveBehavior =
        Dvar_RegisterBool("NMKQTSMQNO",true,4,"Allow behaviors like shooting, throwing grenades...");
   DVARFLT_ATClient_ChanceShootAtEnemiesInLoS =
-       Dvar_RegisterFloat("MMOKSLNSOP",fVar4,0.0,fVar4,4,
+       Dvar_RegisterFloat("MMOKSLNSOP",max,0.0,max,4,
                           "Percent chance to automatically shoot at enemies in line of sight.");
   DVARFLT_ATClient_ChanceHeal =
-       Dvar_RegisterFloat("MROQNSTNOS",fVar3,0.0,fVar4,4,
+       Dvar_RegisterFloat("MROQNSTNOS",value_00,0.0,max,4,
                           "Percent chance to enter the heal state when wounded.");
   DVARFLT_ATClient_ChanceRandomThrowGrenade =
-       Dvar_RegisterFloat("PMRQMMNLP",0.01,0.0,fVar4,4,
+       Dvar_RegisterFloat("PMRQMMNLP",0.01,0.0,max,4,
                           "Percent chance to enter the throw grenade state.");
   DVARFLT_ATClient_ChanceRandomShoot =
-       Dvar_RegisterFloat("MKRMMKRPNQ",0.0,0.0,fVar4,4,
+       Dvar_RegisterFloat("MKRMMKRPNQ",0.0,0.0,max,4,
                           "Percent chance to randomly enter the shoot state without an enemy in target."
                          );
   DVARINT_ATClient_ShootDistanceSq =
        Dvar_RegisterInt("NLKKKOOO",1000000,0,0x7fffffff,4,"Max engagement distance squared.");
   DVARFLT_ATClient_ShootDotProduct =
-       Dvar_RegisterFloat("MRTRNONOML",0.97,0.0,fVar4,4,"Shoot at enemy if aligned with direction.")
-  ;
+       Dvar_RegisterFloat("MRTRNONOML",0.97,0.0,max,4,"Shoot at enemy if aligned with direction.");
   DVARFLT_ATClient_MeleeDistanceSq =
        Dvar_RegisterFloat("LOLKQNRKNP",1000.0,0.0,fVar1,4,
                           "Melee enemies within this distance squared.");
   DVARFLT_ATClient_ChanceAddCalloutMarker =
-       Dvar_RegisterFloat("NKTSMKTQRP",0.1,0.0,fVar4,4,
+       Dvar_RegisterFloat("NKTSMKTQRP",0.1,0.0,max,4,
                           "Percent chance to randomly add a callout marker.");
   DVARINT_ATClient_CalloutMarkerCooldown =
        Dvar_RegisterInt("LKOMLKKRLN",10000,0,0x7fffffff,4,
                         "Time in ms before another callout marker can be added by the player.");
   DVARFLT_ATClient_ChanceAimAtEnemy =
-       Dvar_RegisterFloat("LSKPSNLRPS",fVar3,0.0,fVar4,4,
+       Dvar_RegisterFloat("LSKPSNLRPS",value_00,0.0,max,4,
                           "Percent chance to enter the aim at enemy state.");
   DVARFLT_ATClient_ChanceKillstreak =
-       Dvar_RegisterFloat("MMNNLLORTQ",0.01,0.0,fVar4,4,
+       Dvar_RegisterFloat("MMNNLLORTQ",0.01,0.0,max,4,
                           "Percent chance to call in a random killstreak.");
   DVARFLT_ATClient_ChanceQuitGame =
-       Dvar_RegisterFloat("MLKTOKKRLL",0.0,0.0,fVar4,4,"Percent chance to quit during a match.");
+       Dvar_RegisterFloat("MLKTOKKRLL",0.0,0.0,max,4,"Percent chance to quit during a match.");
   DVARFLT_ATClient_ChanceHostQuitGame =
-       Dvar_RegisterFloat("LTLKRNKNRT",0.0,0.0,fVar4,4,
+       Dvar_RegisterFloat("LTLKRNKNRT",0.0,0.0,max,4,
                           "Percent chance to quit during a match if you\'re the host.");
   DVARFLT_ATClient_ChanceSendInvite =
-       Dvar_RegisterFloat("NRTKRMRMML",0.0,0.0,fVar4,4,
+       Dvar_RegisterFloat("NRTKRMRMML",0.0,0.0,max,4,
                           "Percent chance to send an invite during a match. Use ATClient_FriendToInvite to specify invitee."
                          );
   DVARSTR_ATClient_FriendToInvite =
@@ -662,17 +663,16 @@ void __cdecl ATClient_RegisterDvars(void)
                            "When ATClient_ChanceSendInvite is non-zero, specify a partial/complete name of player to invite to the match. Empty string will choose a random victim."
                           );
   DVARFLT_ATClient_RandomWalkTimeMinimum =
-       Dvar_RegisterFloat("NSKKOPRRT",fVar4,0.0,fVar2,4,
+       Dvar_RegisterFloat("NSKKOPRRT",max,0.0,value,4,
                           "Minimum time to spend doing this random walk movement.");
   DVARFLT_ATClient_RandomWalkTimeDurationRange =
        Dvar_RegisterFloat("LKMPSTMQMS",4.0,0.0,30.0,4,
                           "Maximum limit for range to be added to minimum time (min + (rand*range))."
                          );
   DVARFLT_ATClient_AimAtTimeMinimum =
-       Dvar_RegisterFloat("NNSQSNQPMT",fVar4,0.0,fVar2,4,"Minimum time to spend aiming at an enemy."
-                         );
+       Dvar_RegisterFloat("NNSQSNQPMT",max,0.0,value,4,"Minimum time to spend aiming at an enemy.");
   DVARFLT_ATClient_AimAtTimeDurationRange =
-       Dvar_RegisterFloat("LQQTPRKKPO",fVar2,0.0,30.0,4,
+       Dvar_RegisterFloat("LQQTPRKKPO",value,0.0,30.0,4,
                           "Maximum limit for range to be added to minimum time (min + (rand*range))."
                          );
   DVARINT_ATClient_ClassSelect =
@@ -691,17 +691,17 @@ void __cdecl ATClient_RegisterDvars(void)
   DVARFLT_ATClient_BRInfilWaitMax =
        Dvar_RegisterFloat("LNNSNTPPTN",60.0,20.0,150.0,4,"Maximum time to wait before deploying.");
   DVARFLT_ATClient_BRInfilPctMin =
-       Dvar_RegisterFloat("MNQQNLMMMN",0.2,0.0,fVar4,4,
+       Dvar_RegisterFloat("MNQQNLMMMN",0.2,0.0,max,4,
                           "Minimum percentage of infil length before deploying.");
   DVARFLT_ATClient_BRInfilPctMax =
-       Dvar_RegisterFloat("MKQPTKTSPR",0.8,0.0,fVar4,4,
+       Dvar_RegisterFloat("MKQPTKTSPR",0.8,0.0,max,4,
                           "Maximum percentage of infil length before deploying.");
   DVARBOOL_ATClient_DebugPrint =
        Dvar_RegisterBool("MQSNTRKKSM",false,0,"Enable debug output from the automated client.");
   DVARBOOL_ATClient_DebugPrintTransitions =
        Dvar_RegisterBool("NLMOQQQRKM",false,0,"Print states everytime a transition happen.");
   DVARFLT_ATClient_DebugStateSendRate =
-       Dvar_RegisterFloat("MMLOTOLRRO",fVar4,0.1,60.0,4,
+       Dvar_RegisterFloat("MMLOTOLRRO",max,0.1,60.0,4,
                           "Time in seconds between automatic state updates to send");
   DVARINT_ATClient_PlaylistId =
        Dvar_RegisterInt("MSNSLQQKTR",0,0,0x7fffffff,0,
@@ -767,38 +767,38 @@ void __cdecl ATClient_Init_PreLobby(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_Init_InGame_RandomWalk(ATClient_StateMachine *param_1)
+void __cdecl ATClient_Init_InGame_RandomWalk(ATClient_StateMachine *stateMachine)
 
 {
   ATClient_State *pAVar1;
   ATClient_State local_50;
   
-  ATClient_StateMachine::Initialize(param_1,7);
+  ATClient_StateMachine::Initialize(stateMachine,7);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,ATClient_StateMachineDefaultEnter,
                       ATClient_StateMachineDefaultExit,ATClient_StateMachineDefaultUpdate,
                       ATClient_StateMachineInGameRandomWalkChooseActionTransition,
                       (ATClient_StateMachine *)0x0,0,0xf);
-  ATClient_StateMachine::RegisterState(param_1,0,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,0,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,
                       ATClient_StateMachineThrowGrenadeEnter,ATClient_StateMachineDefaultExit,
                       ATClient_StateMachineDefaultUpdate,ATClient_StateMachineThrowGrenadeTransition
                       ,(ATClient_StateMachine *)0x0,0,10);
-  ATClient_StateMachine::RegisterState(param_1,1,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,1,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,ATClient_StateMachineShootEnter,
                       ATClient_StateMachineDefaultExit,ATClient_StateMachineShootUpdate,
                       ATClient_StateMachineShootTransition,(ATClient_StateMachine *)0x0,0,0xb);
-  ATClient_StateMachine::RegisterState(param_1,2,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,2,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,ATClient_StateMachineHealEnter,
                       ATClient_StateMachineDefaultExit,ATClient_StateMachineHealUpdate,
                       ATClient_StateMachineHealTransition,(ATClient_StateMachine *)0x0,0,0xc);
-  ATClient_StateMachine::RegisterState(param_1,3,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,3,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,
@@ -806,20 +806,20 @@ void __cdecl ATClient_Init_InGame_RandomWalk(ATClient_StateMachine *param_1)
                       ATClient_StateMachineDefaultUpdate,
                       ATClient_StateMachineAddCalloutMarkerTransition,(ATClient_StateMachine *)0x0,0
                       ,0xc);
-  ATClient_StateMachine::RegisterState(param_1,4,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,4,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,ATClient_StateMachineAimAtEnter,
                       ATClient_StateMachineDefaultExit,ATClient_StateMachineAimAtUpdate,
                       ATClient_StateMachineAimAtTransition,(ATClient_StateMachine *)0x0,0,0xd);
-  ATClient_StateMachine::RegisterState(param_1,5,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,5,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   pAVar1 = ATClient_State::ATClient_State
                      (&local_50,ATClient_StateMachineDefaultReset,
                       ATClient_StateMachineKillstreakEnter,ATClient_StateMachineDefaultExit,
                       ATClient_StateMachineKillstreakUpdate,
                       ATClient_StateMachineKillstreakTransition,(ATClient_StateMachine *)0x0,0,0xe);
-  ATClient_StateMachine::RegisterState(param_1,6,pAVar1);
+  ATClient_StateMachine::RegisterState(stateMachine,6,pAVar1);
   ATClient_State::~ATClient_State(&local_50);
   return;
 }
@@ -926,14 +926,14 @@ void __cdecl ATClient_Init_InGame_InputAutomatedSystem(void)
 // 14021F7E0  Dvar_CheckFrontendServerThread  (universal/dvar.h:610)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
-void __cdecl Dvar_CheckFrontendServerThread(dvar_t *param_1)
+void __cdecl Dvar_CheckFrontendServerThread(dvar_t *dvar)
 
 {
   bool bVar1;
   
   if (g_checkServerThread) {
     bVar1 = Sys_IsAnyServerThreadWork();
-    if (((bVar1) && ((param_1->flags & 0x81488) != 0)) && ((param_1->flags >> 0x12 & 1) == 0)) {
+    if (((bVar1) && ((dvar->flags & 0x81488) != 0)) && ((dvar->flags >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -1009,8 +1009,8 @@ void __cdecl ATClient_Init(void)
 
 {
   dvar_t *pdVar1;
-  LocalClientNum_t LVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t localClientNum_00;
   
   pdVar1 = DVARBOOL_ATClient_Enabled;
   if (DVARBOOL_ATClient_Enabled == (dvar_t *)0x0) {
@@ -1025,19 +1025,19 @@ void __cdecl ATClient_Init(void)
     Cmd_AddCommandInternal
               ("ATClient_DevHost_SendState",ATClient_DevHost_SendState,
                (cmd_function_s *)&DAT_1489b0fe8);
-    LVar3 = LOCAL_CLIENT_0;
-    LVar2 = LOCAL_CLIENT_0;
+    localClientNum_00 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     do {
-      ATClient_ResetBlackboard(LVar2);
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-    } while ((int)LVar2 < 2);
+      ATClient_ResetBlackboard(localClientNum);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
     ATClient_StateMachine::Initialize(&s_autoTestClientSM,2);
     ATClient_Init_PreLobby();
     ATClient_Init_InGame();
     do {
-      ATClient_StateMachine::Start(&s_autoTestClientSM,LVar3,0);
-      LVar3 = LVar3 + LOCAL_CLIENT_1;
-    } while ((int)LVar3 < 2);
+      ATClient_StateMachine::Start(&s_autoTestClientSM,localClientNum_00,0);
+      localClientNum_00 = localClientNum_00 + LOCAL_CLIENT_1;
+    } while ((int)localClientNum_00 < 2);
     s_initialized = true;
   }
   return;
@@ -1049,7 +1049,7 @@ void __cdecl ATClient_Init(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_ResetAutoSendTime(LocalClientNum_t param_1)
+void __cdecl ATClient_ResetAutoSendTime(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -1061,7 +1061,7 @@ void __cdecl ATClient_ResetAutoSendTime(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_ATClient_DebugStateSendRate);
-  s_debugSendTimeRemaining[(int)param_1] = (int)((pdVar1->current).value * 1000.0);
+  s_debugSendTimeRemaining[(int)localClientNum] = (int)((pdVar1->current).value * 1000.0);
   return;
 }
 
@@ -1076,7 +1076,7 @@ void __cdecl ATClient_ResetAutoSendTime(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_Update(int param_1)
+void __cdecl ATClient_Update(int msec)
 
 {
   dvar_t *pdVar1;
@@ -1086,8 +1086,8 @@ void __cdecl ATClient_Update(int param_1)
   LocalClientNum_t LVar5;
   LocalClientNum_t LVar6;
   int *piVar7;
+  LocalClientNum_t localClientNum;
   LocalClientNum_t LVar8;
-  LocalClientNum_t LVar9;
   uint local_res10 [2];
   
   pdVar1 = DVARBOOL_ATClient_Enabled;
@@ -1105,7 +1105,7 @@ void __cdecl ATClient_Update(int param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_Enabled);
-    LVar9 = LOCAL_CLIENT_0;
+    LVar8 = LOCAL_CLIENT_0;
     if ((pdVar2->current).enabled == false) {
       if (s_initialized == false) {
         return;
@@ -1117,7 +1117,7 @@ void __cdecl ATClient_Update(int param_1)
       Cmd_AddCommandInternal
                 ("ATClient_DevHost_SendState",ATClient_DevHost_SendState,
                  (cmd_function_s *)&DAT_1489b0fe8);
-      LVar5 = LVar9;
+      LVar5 = LVar8;
       do {
         ATClient_ResetBlackboard(LVar5);
         LVar5 = LVar5 + LOCAL_CLIENT_1;
@@ -1125,7 +1125,7 @@ void __cdecl ATClient_Update(int param_1)
       ATClient_StateMachine::Initialize(&s_autoTestClientSM,2);
       ATClient_Init_PreLobby();
       ATClient_Init_InGame();
-      LVar5 = LVar9;
+      LVar5 = LVar8;
       do {
         ATClient_StateMachine::Start(&s_autoTestClientSM,LVar5,0);
         LVar5 = LVar5 + LOCAL_CLIENT_1;
@@ -1145,11 +1145,11 @@ void __cdecl ATClient_Update(int param_1)
       bVar3 = Com_FrontEnd_IsInFrontEnd();
       if ((!bVar3) || (iVar4 != 0)) {
         piVar7 = s_debugSendTimeRemaining;
-        LVar5 = LVar9;
+        LVar5 = LVar8;
         do {
           bVar3 = CL_Mgr_IsClientActive(LVar5);
           if ((bVar3) &&
-             (bVar3 = ATClient_StateMachine::Update(&s_autoTestClientSM,LVar5,param_1),
+             (bVar3 = ATClient_StateMachine::Update(&s_autoTestClientSM,LVar5,msec),
              pdVar1 = DVARBOOL_ATClient_DebugPrintTransitions, bVar3)) {
             if (DVARBOOL_ATClient_DebugPrintTransitions == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1162,15 +1162,15 @@ void __cdecl ATClient_Update(int param_1)
               Com_Printf(0xe,"\n\n---= ATClient State Machine State =---\n\n");
               local_res10[0] = 0;
               local_res10[1] = 0;
-              LVar6 = LVar9;
-              LVar8 = LVar9;
+              LVar6 = LVar8;
+              localClientNum = LVar8;
               do {
                 iVar4 = ATClient_StateMachine::PrintState
-                                  (&s_autoTestClientSM,LVar8,local_res10,
+                                  (&s_autoTestClientSM,localClientNum,local_res10,
                                    (char *)(longlong)(int)LVar6,-LVar6,true);
                 LVar6 = LVar6 + iVar4;
-                LVar8 = LVar8 + LOCAL_CLIENT_1;
-              } while ((int)LVar8 < 2);
+                localClientNum = localClientNum + LOCAL_CLIENT_1;
+              } while ((int)localClientNum < 2);
             }
             pdVar1 = DVARBOOL_ATClient_RemoteDebug;
             if (DVARBOOL_ATClient_RemoteDebug == (dvar_t *)0x0) {
@@ -1196,8 +1196,7 @@ void __cdecl ATClient_Update(int param_1)
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_RemoteDebug);
-            if (((pdVar1->current).enabled != false) && (*piVar7 = *piVar7 - param_1, *piVar7 < 1))
-            {
+            if (((pdVar1->current).enabled != false) && (*piVar7 = *piVar7 - msec, *piVar7 < 1)) {
               ATClient_SendState(LVar5);
               ATClient_ResetAutoSendTime(LVar5);
             }
@@ -1218,27 +1217,27 @@ void __cdecl ATClient_Update(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_ErrorCleanup(errorParm_t param_1)
+void __cdecl ATClient_ErrorCleanup(errorParm_t errorCode)
 
 {
   dvar_t *pdVar1;
-  LocalClientNum_t LVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t localClientNum_00;
   
   pdVar1 = DVARBOOL_ATClient_Enabled;
   if (DVARBOOL_ATClient_Enabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_ATClient_Enabled);
     if (((pdVar1->current).enabled != false) && (s_initialized != false)) {
-      LVar2 = LOCAL_CLIENT_0;
-      LVar3 = LOCAL_CLIENT_0;
+      localClientNum = LOCAL_CLIENT_0;
+      localClientNum_00 = LOCAL_CLIENT_0;
       do {
-        ATClient_StateMachine::Reset(&s_autoTestClientSM,LVar3,param_1);
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
-      } while ((int)LVar3 < 2);
+        ATClient_StateMachine::Reset(&s_autoTestClientSM,localClientNum_00,errorCode);
+        localClientNum_00 = localClientNum_00 + LOCAL_CLIENT_1;
+      } while ((int)localClientNum_00 < 2);
       do {
-        ATClient_StateMachine::Start(&s_autoTestClientSM,LVar2,0);
-        LVar2 = LVar2 + LOCAL_CLIENT_1;
-      } while ((int)LVar2 < 2);
+        ATClient_StateMachine::Start(&s_autoTestClientSM,localClientNum,0);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < 2);
     }
     return;
   }

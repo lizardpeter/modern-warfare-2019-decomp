@@ -116,21 +116,21 @@ void __cdecl OnlineChatMessage::CheckProfanityFilterTasks(void)
 // 142661D50  SetFilteredString  (online/online_chat.cpp:133)
 
 void __thiscall
-OnlineChatMessage::SetFilteredString(OnlineChatMessage *this,bool param_1,char *param_2)
+OnlineChatMessage::SetFilteredString(OnlineChatMessage *this,bool success,char *filteredString)
 
 {
   OnlineChat *pOVar1;
   OnlineChatId local_res8;
   OnlineChatType local_res10 [2];
   
-  if (param_2 == (char *)0x0) {
+  if (filteredString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(filteredString)","%s");
   }
   this->m_profanityFilterState = FILTERED;
-  if (param_1) {
-    Core_strcpy(this->m_message,500,param_2);
+  if (success) {
+    Core_strcpy(this->m_message,500,filteredString);
   }
   pOVar1 = this->m_chat;
   local_res10[0] = pOVar1->m_chatType;
@@ -145,25 +145,25 @@ OnlineChatMessage::SetFilteredString(OnlineChatMessage *this,bool param_1,char *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnlineChatMessage::BeginFilterStringTaskComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineChatMessage::BeginFilterStringTaskComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   longlong *plVar1;
   OnlineChatMessage *this;
-  char *pcVar2;
+  char *filteredString;
   
-  plVar1 = param_1->m_appData;
+  plVar1 = task->m_appData;
   if (*plVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(taskData->messageRef)","%s");
   }
-  if (param_2 != TASKSTATE_SUCCESS) {
+  if (state != TASKSTATE_SUCCESS) {
     Com_PrintError(0xe,"[Chat] %s: Unable to filter string \"%s\"\n");
   }
   this = (OnlineChatMessage *)*plVar1;
-  pcVar2 = bdSanitizeStringBase::getString((bdSanitizeStringBase *)(plVar1 + 1));
-  SetFilteredString(this,param_2 == TASKSTATE_SUCCESS,pcVar2);
+  filteredString = bdSanitizeStringBase::getString((bdSanitizeStringBase *)(plVar1 + 1));
+  SetFilteredString(this,state == TASKSTATE_SUCCESS,filteredString);
   *plVar1 = 0;
   return;
 }
@@ -174,19 +174,19 @@ OnlineChatMessage::BeginFilterStringTaskComplete(GenericTask *param_1,eTaskManag
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineChatMessage::BeginFilterStringTask(OnlineChatMessage *this,ProfanityAsyncTaskData *param_1)
+OnlineChatMessage::BeginFilterStringTask(OnlineChatMessage *this,ProfanityAsyncTaskData *taskData)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
-  int iVar4;
-  OnlineChat *pOVar5;
-  longlong lVar6;
-  bool bVar7;
+  int controllerIndex;
+  OnlineChat *pOVar4;
+  longlong lVar5;
+  bool bVar6;
   DWServicesAccess *this_00;
   DWTitleUtilities *this_01;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> bVar7;
   TaskManager *this_02;
   OnlineChatType local_res8 [2];
   undefined8 *local_res10;
@@ -199,9 +199,9 @@ OnlineChatMessage::BeginFilterStringTask(OnlineChatMessage *this,ProfanityAsyncT
   uint local_3c;
   
   this->m_profanityFilterState = FILTERING;
-  param_1->messageRef = this;
-  bdSanitizeStringBase::reset((bdSanitizeStringBase *)&param_1->sanitizeStringResponse);
-  iVar4 = this->m_chat->m_controllerIndex;
+  taskData->messageRef = this;
+  bdSanitizeStringBase::reset((bdSanitizeStringBase *)&taskData->sanitizeStringResponse);
+  controllerIndex = this->m_chat->m_controllerIndex;
   local_78._24_8_ = (IAsyncInfo *)0x0;
   local_78._0_4_ = -1;
   local_78._4_4_ = -1;
@@ -215,21 +215,21 @@ OnlineChatMessage::BeginFilterStringTask(OnlineChatMessage *this,ProfanityAsyncT
   local_90.m_localTaskId = 0;
   local_90.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetTitleUtilities(this_00,iVar4);
-  bVar8 = DWTitleUtilities::sanitizeString
+  this_01 = DWServicesAccess::GetTitleUtilities(this_00,controllerIndex);
+  bVar7 = DWTitleUtilities::sanitizeString
                     (this_01,(char *)&local_res10,(bdSanitizeStringResponse *)this->m_message);
-  if (bVar8.m_ptr != (bdRemoteTask *)(local_78 + 0x20)) {
+  if (bVar7.m_ptr != (bdRemoteTask *)(local_78 + 0x20)) {
     if ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_78._32_8_ + 8);
-      lVar6 = *plVar1;
+      lVar5 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar6 == 1) && ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0)) {
+      if (((int)lVar5 == 1) && ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0)) {
         (**(code **)*(longlong *)local_78._32_8_)(local_78._32_8_,1);
       }
     }
-    local_78._32_8_ = (bVar8.m_ptr)->_padding_;
+    local_78._32_8_ = (bVar7.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_78._32_8_)->_padding_ =
@@ -251,12 +251,12 @@ OnlineChatMessage::BeginFilterStringTask(OnlineChatMessage *this,ProfanityAsyncT
     }
   }
   local_50 = BeginFilterStringTaskComplete;
-  local_78._0_4_ = iVar4;
-  local_78._8_8_ = param_1;
+  local_78._0_4_ = controllerIndex;
+  local_78._8_8_ = taskData;
   if ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0) {
     this_02 = TaskManager::GetInstance();
-    bVar7 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_78,&local_90);
-    if (bVar7) goto LAB_142660b74;
+    bVar6 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_78,&local_90);
+    if (bVar6) goto LAB_142660b74;
   }
   Com_PrintError(0xe,"[Chat] %s: Unable to filter string \"%s\"\n");
   if (this->m_message == (char *)0x0) {
@@ -265,10 +265,10 @@ OnlineChatMessage::BeginFilterStringTask(OnlineChatMessage *this,ProfanityAsyncT
                        ASSERT_TYPE_ASSERT,"(filteredString)","%s");
   }
   this->m_profanityFilterState = FILTERED;
-  pOVar5 = this->m_chat;
-  local_res8[0] = pOVar5->m_chatType;
-  local_res18.m_id = (pOVar5->m_chatId).m_id;
-  LUI_Social_SendReceivedMessageEvent(pOVar5->m_controllerIndex,&local_res18,local_res8,this);
+  pOVar4 = this->m_chat;
+  local_res8[0] = pOVar4->m_chatType;
+  local_res18.m_id = (pOVar4->m_chatId).m_id;
+  LUI_Social_SendReceivedMessageEvent(pOVar4->m_controllerIndex,&local_res18,local_res8,this);
 LAB_142660b74:
   local_50 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_48 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -281,10 +281,10 @@ LAB_142660b74:
   if ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_78._32_8_ + 8);
-    lVar6 = *plVar1;
+    lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar6 == 1) {
+    if ((int)lVar5 == 1) {
       if ((bdRemoteTask *)local_78._32_8_ != (bdRemoteTask *)0x0) {
         (**(code **)*(longlong *)local_78._32_8_)(local_78._32_8_,1);
       }
@@ -335,8 +335,8 @@ void __thiscall OnlineChatMessage::FilterStringAsync(OnlineChatMessage *this)
 
 void __thiscall
 OnlineChatMessage::Set
-          (OnlineChatMessage *this,ulong64 param_1,ulong64 param_2,char *param_3,char *param_4,
-          State param_5,OnlineChat *param_6,bool param_7)
+          (OnlineChatMessage *this,ulong64 fromId,ulong64 toId,char *fromGamerTag,char *message,
+          State state,OnlineChat *chat,bool shouldFilter)
 
 {
   bool bVar1;
@@ -344,22 +344,22 @@ OnlineChatMessage::Set
   ulonglong uVar3;
   ProfanityAsyncTaskData *pPVar4;
   
-  if (param_3 == (char *)0x0) {
+  if (fromGamerTag == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"(fromGamerTag)","%s");
   }
-  if (param_4 != (char *)0x0) {
-    this->m_toId = param_2;
-    this->m_chat = param_6;
-    this->m_fromId = param_1;
-    this->m_state = param_5;
+  if (message != (char *)0x0) {
+    this->m_toId = toId;
+    this->m_chat = chat;
+    this->m_fromId = fromId;
+    this->m_state = state;
     uVar3 = _time64((__time64_t *)0x0);
     if ((-1 < (longlong)uVar3) && (uVar3 < 0x100000000)) {
       this->m_receivedTime = (uint)uVar3;
-      Core_strcpy(this->m_fromGamerTag,0x24,param_3);
-      Core_strcpy(this->m_message,500,param_4);
-      if (((param_7) && (param_6 != (OnlineChat *)0x0)) && (2 < (int)param_6->m_chatType)) {
+      Core_strcpy(this->m_fromGamerTag,0x24,fromGamerTag);
+      Core_strcpy(this->m_message,500,message);
+      if (((shouldFilter) && (chat != (OnlineChat *)0x0)) && (2 < (int)chat->m_chatType)) {
         bVar1 = Sys_IsMainThread();
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -396,7 +396,7 @@ OnlineChatMessage::Set
 
 // 142661E30  SetState  (online/online_chat.cpp:251)
 
-void __thiscall OnlineChatMessage::SetState(OnlineChatMessage *this,State param_1)
+void __thiscall OnlineChatMessage::SetState(OnlineChatMessage *this,State state)
 
 {
   if (this->m_message[0] == '\0') {
@@ -405,7 +405,7 @@ void __thiscall OnlineChatMessage::SetState(OnlineChatMessage *this,State param_
                        ASSERT_TYPE_ASSERT,"(m_message[0])","%s");
   }
   Com_Printf(0xe,"[Chat] Setting Online Chat Message \"%s\" State to %i (was %i)\n");
-  this->m_state = param_1;
+  this->m_state = state;
   return;
 }
 
@@ -429,7 +429,7 @@ void __thiscall OnlineChatMessage::Clear(OnlineChatMessage *this)
 // 1426613C0  Init  (online/online_chat.cpp:271)
 
 void __thiscall
-OnlineChat::Init(OnlineChat *this,int param_1,OnlineChatId param_2,OnlineChatType param_3)
+OnlineChat::Init(OnlineChat *this,int controllerIndex,OnlineChatId chatId,OnlineChatType chatType)
 
 {
   if (this->m_state != INACTIVE) {
@@ -439,9 +439,9 @@ OnlineChat::Init(OnlineChat *this,int param_1,OnlineChatId param_2,OnlineChatTyp
   }
   if (this->m_state == INACTIVE) {
     this->m_state = JOINED;
-    (this->m_chatId).m_id = param_2.m_id;
-    this->m_chatType = param_3;
-    this->m_controllerIndex = param_1;
+    (this->m_chatId).m_id = chatId.m_id;
+    this->m_chatType = chatType;
+    this->m_controllerIndex = controllerIndex;
   }
   return;
 }
@@ -485,8 +485,8 @@ void __thiscall OnlineChat::UnInit(OnlineChat *this)
 
 OnlineChatMessage * __thiscall
 OnlineChat::AddMessageToChat
-          (OnlineChat *this,ulong64 param_1,ulong64 param_2,char *param_3,char *param_4,
-          State param_5)
+          (OnlineChat *this,ulong64 fromId,ulong64 toId,char *fromGamerTag,char *message,
+          State messageState)
 
 {
   OnlineChatType OVar1;
@@ -537,7 +537,7 @@ OnlineChat::AddMessageToChat
         pOVar9 = this->m_memberCache;
         uVar7 = uVar10;
         do {
-          if (pOVar9->id == param_1) {
+          if (pOVar9->id == fromId) {
             XVar8 = XUID::FromUInt64((ulong64)local_res8);
                     /* WARNING: Load size is inaccurate */
             bVar3 = OnlineChatManager::CanCommunicateWithUser
@@ -600,7 +600,7 @@ LAB_142660771:
     }
     this_01 = OnlineChatManager::GetInstance();
     bVar3 = OnlineChatManager::ShouldFilterProfanity(this_01,this->m_controllerIndex);
-    OnlineChatMessage::Set(this_00,param_1,param_2,param_3,param_4,param_5,this,bVar3);
+    OnlineChatMessage::Set(this_00,fromId,toId,fromGamerTag,message,messageState,this,bVar3);
     iVar5 = Sys_Milliseconds();
     this->m_lastReceivedMessageTime = iVar5;
     this->m_messageHandleCache[this->m_nextMessageIndex % 200] = this_00;
@@ -616,10 +616,10 @@ LAB_142660771:
 
 // 142660200  Core_strcpy<500>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<500>(char (*param_1) [500],char *param_2)
+void __cdecl Core_strcpy<500>(char (*dest) [500],char *src)
 
 {
-  Core_strcpy(*param_1,500,param_2);
+  Core_strcpy(*dest,500,src);
   return;
 }
 
@@ -627,7 +627,7 @@ void __cdecl Core_strcpy<500>(char (*param_1) [500],char *param_2)
 // 1426602A0  AddMemberToChat  (online/online_chat.cpp:358)
 
 void __thiscall
-OnlineChat::AddMemberToChat(OnlineChat *this,ulong64 param_1,char *param_2,bool param_3)
+OnlineChat::AddMemberToChat(OnlineChat *this,ulong64 memberId,char *gamerTag,bool isHost)
 
 {
   uint uVar1;
@@ -639,13 +639,13 @@ OnlineChat::AddMemberToChat(OnlineChat *this,ulong64 param_1,char *param_2,bool 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(m_state == OnlineChatState::JOINED)","%s");
   }
-  if (param_1 != 0) {
-    if (param_2 == (char *)0x0) {
+  if (memberId != 0) {
+    if (gamerTag == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0x170,
                          ASSERT_TYPE_ASSERT,"(gamerTag)","%s");
     }
-    if (*param_2 == '\0') {
+    if (*gamerTag == '\0') {
       Com_PrintError(0xe,
                      "[Chat] %s: Couldn\'t add member %zu in chat %zu because gamertag is null or empty\n"
                     );
@@ -657,7 +657,7 @@ OnlineChat::AddMemberToChat(OnlineChat *this,ulong64 param_1,char *param_2,bool 
         if (0 < (int)uVar1) {
           pOVar2 = this->m_memberCache;
           do {
-            if (pOVar2->id == param_1) {
+            if (pOVar2->id == memberId) {
               Com_PrintError(0xe,"[Chat] %s: We already have member %zu in chat %zu\n");
               return;
             }
@@ -666,20 +666,20 @@ OnlineChat::AddMemberToChat(OnlineChat *this,ulong64 param_1,char *param_2,bool 
           } while (iVar3 < (int)uVar1);
         }
         pOVar2 = this->m_memberCache + (int)uVar1;
-        Com_TruncatePlayerName(param_2,pOVar2->gamerTag,0x24);
+        Com_TruncatePlayerName(gamerTag,pOVar2->gamerTag,0x24);
         pOVar2->isTyping = false;
         pOVar2->isTextMuted = false;
-        pOVar2->id = param_1;
-        pOVar2->isHost = param_3;
+        pOVar2->id = memberId;
+        pOVar2->isHost = isHost;
         this->m_memberCount = this->m_memberCount + 1;
         Com_Printf(0xe,"[Chat] %s: Successfully added member %s (id: %zu) to chat %zu\n");
         if (this->m_memberJoinedCallback !=
             (_func___cdecl_void_int_OnlineChatId_ptr_OnlineChatType_ptr_ulong64 *)0x0) {
           (*this->m_memberJoinedCallback)
-                    (this->m_controllerIndex,&this->m_chatId,&this->m_chatType,param_1);
+                    (this->m_controllerIndex,&this->m_chatId,&this->m_chatType,memberId);
         }
         LUI_Social_SendMemberAddedEvent
-                  (this->m_controllerIndex,(OnlineChatId)(this->m_chatId).m_id,param_1,param_2);
+                  (this->m_controllerIndex,(OnlineChatId)(this->m_chatId).m_id,memberId,gamerTag);
       }
       else {
         Com_PrintError(0xe,
@@ -697,7 +697,7 @@ OnlineChat::AddMemberToChat(OnlineChat *this,ulong64 param_1,char *param_2,bool 
 
 // 142661860  RemoveMemberFromChat  (online/online_chat.cpp:412)
 
-void __thiscall OnlineChat::RemoveMemberFromChat(OnlineChat *this,ulong64 param_1)
+void __thiscall OnlineChat::RemoveMemberFromChat(OnlineChat *this,ulong64 memberId)
 
 {
   OnlineChatMemberInfo *pOVar1;
@@ -710,8 +710,8 @@ void __thiscall OnlineChat::RemoveMemberFromChat(OnlineChat *this,ulong64 param_
   undefined5 uVar8;
   OnlineChatMemberInfo *pOVar9;
   uint uVar10;
-  char *pcVar12;
-  OnlineChatMemberInfo *pOVar13;
+  char *fmt;
+  OnlineChatMemberInfo *pOVar12;
   OnlineChatMemberInfo *pOVar11;
   
   if (this->m_state != JOINED) {
@@ -731,7 +731,7 @@ void __thiscall OnlineChat::RemoveMemberFromChat(OnlineChat *this,ulong64 param_
   }
   iVar2 = this->m_memberCount;
   if (iVar2 < 1) {
-    pcVar12 = 
+    fmt = 
     "[Chat] %s: We don\'t have any players in our chat since m_memberCount is 0. Can\'t remove player %zu from chat %zu\n"
     ;
   }
@@ -740,40 +740,40 @@ void __thiscall OnlineChat::RemoveMemberFromChat(OnlineChat *this,ulong64 param_
     pOVar1 = this->m_memberCache + (longlong)iVar2 + -1;
     pOVar11 = (OnlineChatMemberInfo *)0x0;
     do {
-      pOVar13 = pOVar9;
-      if (pOVar9->id == param_1) break;
+      pOVar12 = pOVar9;
+      if (pOVar9->id == memberId) break;
       uVar10 = (int)pOVar11 + 1;
       pOVar11 = (OnlineChatMemberInfo *)(ulonglong)uVar10;
       pOVar9 = pOVar9 + 1;
-      pOVar13 = (OnlineChatMemberInfo *)0x0;
+      pOVar12 = (OnlineChatMemberInfo *)0x0;
     } while ((int)uVar10 < iVar2);
-    if (pOVar13 != (OnlineChatMemberInfo *)0x0) {
+    if (pOVar12 != (OnlineChatMemberInfo *)0x0) {
       uVar3 = *(undefined8 *)pOVar1->gamerTag;
       uVar4 = *(undefined8 *)(pOVar1->gamerTag + 8);
       uVar5 = *(undefined8 *)(pOVar1->gamerTag + 0x10);
-      pOVar13->id = pOVar1->id;
-      *(undefined8 *)pOVar13->gamerTag = uVar3;
-      *(undefined8 *)(pOVar13->gamerTag + 8) = uVar4;
-      *(undefined8 *)(pOVar13->gamerTag + 0x10) = uVar5;
+      pOVar12->id = pOVar1->id;
+      *(undefined8 *)pOVar12->gamerTag = uVar3;
+      *(undefined8 *)(pOVar12->gamerTag + 8) = uVar4;
+      *(undefined8 *)(pOVar12->gamerTag + 0x10) = uVar5;
       uVar3 = *(undefined8 *)(pOVar1->gamerTag + 0x20);
-      *(undefined8 *)(pOVar13->gamerTag + 0x18) = *(undefined8 *)(pOVar1->gamerTag + 0x18);
-      *(undefined8 *)(pOVar13->gamerTag + 0x20) = uVar3;
+      *(undefined8 *)(pOVar12->gamerTag + 0x18) = *(undefined8 *)(pOVar1->gamerTag + 0x18);
+      *(undefined8 *)(pOVar12->gamerTag + 0x20) = uVar3;
       bVar6 = pOVar1->isTyping;
       bVar7 = pOVar1->isTextMuted;
       uVar8 = *(undefined5 *)&pOVar1->field_0x33;
-      pOVar13->isHost = pOVar1->isHost;
-      pOVar13->isTyping = bVar6;
-      pOVar13->isTextMuted = bVar7;
-      *(undefined5 *)&pOVar13->field_0x33 = uVar8;
+      pOVar12->isHost = pOVar1->isHost;
+      pOVar12->isTyping = bVar6;
+      pOVar12->isTextMuted = bVar7;
+      *(undefined5 *)&pOVar12->field_0x33 = uVar8;
       this->m_memberCount = this->m_memberCount + -1;
       Com_Printf(0xe,"[Chat] %s: Successfully removed member %zu from chat %zu\n");
       LUI_Social_SendMemberRemovedEvent
-                (this->m_controllerIndex,(OnlineChatId)(this->m_chatId).m_id,param_1);
+                (this->m_controllerIndex,(OnlineChatId)(this->m_chatId).m_id,memberId);
       return;
     }
-    pcVar12 = "[Chat] %s: Couldn\'t find member %zu in chat %zu\n";
+    fmt = "[Chat] %s: Couldn\'t find member %zu in chat %zu\n";
   }
-  Com_PrintError(0xe,pcVar12);
+  Com_PrintError(0xe,fmt);
   return;
 }
 
@@ -831,8 +831,7 @@ OnlineChatMessage * __cdecl OnlineChat::GetOnlineChatMessageFromPool(void)
 
 // 142660FC0  GetMemberFromChatById  (online/online_chat.cpp:481)
 
-OnlineChatMemberInfo * __thiscall
-OnlineChat::GetMemberFromChatById(OnlineChat *this,ulong64 param_1)
+OnlineChatMemberInfo * __thiscall OnlineChat::GetMemberFromChatById(OnlineChat *this,ulong64 id)
 
 {
   OnlineChatMemberInfo *pOVar1;
@@ -842,7 +841,7 @@ OnlineChat::GetMemberFromChatById(OnlineChat *this,ulong64 param_1)
     lVar2 = 0;
     pOVar1 = this->m_memberCache;
     do {
-      if (pOVar1->id == param_1) {
+      if (pOVar1->id == id) {
         return pOVar1;
       }
       lVar2 = lVar2 + 1;
@@ -855,8 +854,7 @@ OnlineChat::GetMemberFromChatById(OnlineChat *this,ulong64 param_1)
 
 // 142661000  GetMemberFromChatByName  (online/online_chat.cpp:496)
 
-OnlineChatMemberInfo * __thiscall
-OnlineChat::GetMemberFromChatByName(OnlineChat *this,char *param_1)
+OnlineChatMemberInfo * __thiscall OnlineChat::GetMemberFromChatByName(OnlineChat *this,char *name)
 
 {
   char *pcVar1;
@@ -875,15 +873,15 @@ OnlineChat::GetMemberFromChatByName(OnlineChat *this,char *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_1 == (char *)0x0) {
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar4 = param_1;
+      pcVar4 = name;
       lVar6 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar4 + (longlong)pOVar2 + (8 - (longlong)param_1);
+        pcVar1 = pcVar4 + (longlong)pOVar2 + (8 - (longlong)name);
         cVar3 = *pcVar4;
         pcVar4 = pcVar4 + 1;
         if (lVar6 == 0) {
@@ -904,7 +902,7 @@ OnlineChat::GetMemberFromChatByName(OnlineChat *this,char *param_1)
 
 // 142661480  IsMemberTextMuted  (online/online_chat.cpp:511)
 
-bool __thiscall OnlineChat::IsMemberTextMuted(OnlineChat *this,ulong64 param_1)
+bool __thiscall OnlineChat::IsMemberTextMuted(OnlineChat *this,ulong64 memberId)
 
 {
   bool bVar1;
@@ -918,7 +916,7 @@ bool __thiscall OnlineChat::IsMemberTextMuted(OnlineChat *this,ulong64 param_1)
     lVar2 = 0;
     pOVar4 = this->m_memberCache;
     do {
-      if (pOVar4->id == param_1) {
+      if (pOVar4->id == memberId) {
         XVar3 = XUID::FromUInt64((ulong64)local_res8);
                     /* WARNING: Load size is inaccurate */
         bVar1 = OnlineChatManager::CanCommunicateWithUser
@@ -946,18 +944,19 @@ bool __thiscall OnlineChat::IsMemberTextMuted(OnlineChat *this,ulong64 param_1)
 // 1426611A0  GetMessageFromIndex  (online/online_chat.cpp:550)
 
 bool __thiscall
-OnlineChat::GetMessageFromIndex(OnlineChat *this,int param_1,OnlineChatMessage **param_2)
+OnlineChat::GetMessageFromIndex(OnlineChat *this,int messageIndex,OnlineChatMessage **message)
 
 {
   bool bVar1;
   
-  if ((this->m_firstMessageIndex <= param_1) && (param_1 <= this->m_nextMessageIndex + -1)) {
-    if ((param_1 < this->m_firstMessageIndex) || (this->m_nextMessageIndex <= param_1)) {
+  if ((this->m_firstMessageIndex <= messageIndex) && (messageIndex <= this->m_nextMessageIndex + -1)
+     ) {
+    if ((messageIndex < this->m_firstMessageIndex) || (this->m_nextMessageIndex <= messageIndex)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
-      *param_2 = this->m_messageHandleCache[param_1 % 200];
+      *message = this->m_messageHandleCache[messageIndex % 200];
     }
     return bVar1;
   }
@@ -974,11 +973,11 @@ OnlineChat::GetMessageFromIndex(OnlineChat *this,int param_1,OnlineChatMessage *
 // 142661180  GetMembersListFromChat  (online/online_chat.cpp:563)
 
 void __thiscall
-OnlineChat::GetMembersListFromChat(OnlineChat *this,OnlineChatMemberInfo **param_1,int *param_2)
+OnlineChat::GetMembersListFromChat(OnlineChat *this,OnlineChatMemberInfo **members,int *memberSize)
 
 {
-  *param_1 = this->m_memberCache;
-  *param_2 = this->m_memberCount;
+  *members = this->m_memberCache;
+  *memberSize = this->m_memberCount;
   return;
 }
 
@@ -988,10 +987,10 @@ OnlineChat::GetMembersListFromChat(OnlineChat *this,OnlineChatMemberInfo **param
 void __thiscall
 OnlineChat::RegisterMemberAddedCallback
           (OnlineChat *this,
-          _func___cdecl_void_int_OnlineChatId_ptr_OnlineChatType_ptr_ulong64 *param_1)
+          _func___cdecl_void_int_OnlineChatId_ptr_OnlineChatType_ptr_ulong64 *callback)
 
 {
-  if (param_1 == (_func___cdecl_void_int_OnlineChatId_ptr_OnlineChatType_ptr_ulong64 *)0x0) {
+  if (callback == (_func___cdecl_void_int_OnlineChatId_ptr_OnlineChatType_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -1002,14 +1001,14 @@ OnlineChat::RegisterMemberAddedCallback
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_chat.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,"(!m_memberJoinedCallback)","%s");
   }
-  this->m_memberJoinedCallback = param_1;
+  this->m_memberJoinedCallback = callback;
   return;
 }
 
 
 // 1426616E0  PromoteToHost  (online/online_chat.cpp:579)
 
-void __thiscall OnlineChat::PromoteToHost(OnlineChat *this,ulong64 param_1)
+void __thiscall OnlineChat::PromoteToHost(OnlineChat *this,ulong64 memberId)
 
 {
   bool bVar1;
@@ -1025,7 +1024,7 @@ void __thiscall OnlineChat::PromoteToHost(OnlineChat *this,ulong64 param_1)
     pOVar6 = this->m_memberCache;
     pOVar5 = (OnlineChatMemberInfo *)0x0;
     pOVar2 = pOVar5;
-    while (pOVar6->id != param_1) {
+    while (pOVar6->id != memberId) {
       pOVar2 = (OnlineChatMemberInfo *)((longlong)&pOVar2->id + 1);
       pOVar6 = pOVar6 + 1;
       if (lVar7 <= (longlong)pOVar2) {
@@ -1082,14 +1081,14 @@ void __thiscall OnlineChat::Print(OnlineChat *this)
 
 // 142660570  AddMessage  (online/online_chat.cpp:632)
 
-void __thiscall OnlineChat::AddMessage(OnlineChat *this,OnlineChatMessage *param_1)
+void __thiscall OnlineChat::AddMessage(OnlineChat *this,OnlineChatMessage *messageHandle)
 
 {
   int iVar1;
   
   iVar1 = Sys_Milliseconds();
   this->m_lastReceivedMessageTime = iVar1;
-  this->m_messageHandleCache[this->m_nextMessageIndex % 200] = param_1;
+  this->m_messageHandleCache[this->m_nextMessageIndex % 200] = messageHandle;
   this->m_nextMessageIndex = this->m_nextMessageIndex + 1;
   return;
 }

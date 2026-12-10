@@ -2,18 +2,18 @@
 
 // 140B286A0  BG_GameInterface_GameModeIsMP  (igame_iw8/bgame/bg_gameinterface_gamemodes_gs.cpp:11)
 
-bool __cdecl BG_GameInterface_GameModeIsMP(GameModeType param_1)
+bool __cdecl BG_GameInterface_GameModeIsMP(GameModeType gameMode)
 
 {
-  return param_1 == MP;
+  return gameMode == MP;
 }
 
 
 // 140B286B0  BG_GameInterface_GameModeIsOnline  (igame_iw8/bgame/bg_gameinterface_gamemodes_gs.cpp:17)
 
-bool __cdecl BG_GameInterface_GameModeIsOnline(GameModeType param_1)
+bool __cdecl BG_GameInterface_GameModeIsOnline(GameModeType gameMode)
 
 {
-  return (byte)(param_1 - MP) < 2;
+  return (byte)(gameMode - MP) < 2;
 }
 

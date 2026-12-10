@@ -12,18 +12,18 @@ uint __cdecl G_ExampleSystemFunctions_GetAllocationSize(void)
 // 140B2B0D0  G_ExampleSystemFunctions_OnAllocate  (igame_iw8/game/g_example_system_functions.cpp:30)
 // global g_exampleSystemFunctions_Global register:00000000 HighGlobal int * (8)
 
-void __cdecl G_ExampleSystemFunctions_OnAllocate(HunkUser *param_1)
+void __cdecl G_ExampleSystemFunctions_OnAllocate(HunkUser *hunkUser)
 
 {
   int *piVar1;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\igame_iw8\\game\\g_example_system_functions.cpp"
                        ,0x1f,ASSERT_TYPE_ASSERT,"( hunkUser )","%s");
   }
   g_exampleSystemFunctions_Global =
-       Mem_HunkUser_AllocInternal(param_1,8,4,"G_ExampleSystemFunctions_OnAllocate");
+       Mem_HunkUser_AllocInternal(hunkUser,8,4,"G_ExampleSystemFunctions_OnAllocate");
   piVar1 = g_exampleSystemFunctions_Global + 1;
   g_exampleSystemFunctions_Global[0] = 0;
   *piVar1 = 0;
@@ -61,7 +61,7 @@ void __cdecl G_ExampleSystemFunctions_OnShutdownGameMemory(void)
 
 // 140B2B170  G_ExampleSystemFunctions_OnSave  (igame_iw8/game/g_example_system_functions.cpp:52)
 
-void __cdecl G_ExampleSystemFunctions_OnSave(bool param_1,MemoryFile *param_2)
+void __cdecl G_ExampleSystemFunctions_OnSave(bool savegame,MemoryFile *memFile)
 
 {
   return;
@@ -70,7 +70,7 @@ void __cdecl G_ExampleSystemFunctions_OnSave(bool param_1,MemoryFile *param_2)
 
 // 140B2B160  G_ExampleSystemFunctions_OnLoad  (igame_iw8/game/g_example_system_functions.cpp:57)
 
-void __cdecl G_ExampleSystemFunctions_OnLoad(MemoryFile *param_1)
+void __cdecl G_ExampleSystemFunctions_OnLoad(MemoryFile *memFile)
 
 {
   return;

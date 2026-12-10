@@ -65,32 +65,32 @@ int __cdecl CG_PredictMP_ItemListLocalClientNum(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_ClearCharacterInfo(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_PredictMP_ClearCharacterInfo(LocalClientNum_t localClientNum,int entNum)
 
 {
   CgStatic *pCVar1;
-  cg_t *pcVar2;
-  characterInfo_t *pcVar3;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar2;
   
-  pCVar1 = CgStatic::GetLocalClientStatics(param_1);
+  pCVar1 = CgStatic::GetLocalClientStatics(localClientNum);
   if (pCVar1 == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(cgameStatic)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(pCVar1->m_localClientNum);
-  if (pcVar2 == (cg_t *)0x0) {
+  cgGlobals = CG_GetLocalClientGlobals(pCVar1->m_localClientNum);
+  if (cgGlobals == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pcVar3 = CG_GetCharacterInfo(pcVar2,param_2);
-  if (pcVar3 == (characterInfo_t *)0x0) {
+  pcVar2 = CG_GetCharacterInfo(cgGlobals,entNum);
+  if (pcVar2 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  pcVar3->suitIndex = 0;
+  pcVar2->suitIndex = 0;
   return;
 }
 
@@ -124,7 +124,7 @@ void __cdecl CG_PredictMP_ClearItemList(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *param_2)
+void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t localClientNum,CgSnapshotMP *nextSnap)
 
 {
   centity_t *pcVar1;
@@ -134,7 +134,7 @@ void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *p
   int iVar4;
   entityState_t *peVar5;
   
-  if (param_2 == (CgSnapshotMP *)0x0) {
+  if (nextSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
@@ -147,15 +147,15 @@ void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *p
   }
   iVar4 = 0;
   cg_itemEntityCount = 0;
-  cg_itemLocalClientNum = param_1;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  cg_itemLocalClientNum = localClientNum;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  if (0 < param_2->numEntities) {
-    peVar5 = param_2->entities;
+  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  if (0 < nextSnap->numEntities) {
+    peVar5 = nextSnap->entities;
     do {
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -164,14 +164,14 @@ void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *p
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -185,7 +185,8 @@ void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *p
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + peVar5->number;
+      pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+               peVar5->number;
       if ((pcVar1->nextState).eType == ET_ITEM) {
         if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -201,7 +202,7 @@ void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *p
       }
       iVar4 = iVar4 + 1;
       peVar5 = peVar5 + 1;
-    } while (iVar4 < param_2->numEntities);
+    } while (iVar4 < nextSnap->numEntities);
   }
   return;
 }
@@ -234,21 +235,21 @@ void __cdecl CG_PredictMP_BuildItemList(LocalClientNum_t param_1,CgSnapshotMP *p
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_PredictMP_IsItemPickupPredicted(LocalClientNum_t param_1,centity_t *param_2)
+bool __cdecl CG_PredictMP_IsItemPickupPredicted(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   cg_t *pcVar1;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2->pickupPredictionTime == 0) {
+  if (cent->pickupPredictionTime == 0) {
     return false;
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  return pcVar1->time <= param_2->pickupPredictionTime;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  return pcVar1->time <= cent->pickupPredictionTime;
 }
 
 
@@ -280,91 +281,91 @@ bool __cdecl CG_PredictMP_IsItemPickupPredicted(LocalClientNum_t param_1,centity
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_TouchItem(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PredictMP_TouchItem(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  playerState_s *ppVar1;
-  short sVar2;
-  BgWeaponMap *pBVar3;
-  dvar_t *pdVar4;
-  int iVar5;
-  Weapon *pWVar6;
-  cg_t *pcVar7;
-  PlayerEquippedWeaponState *pPVar8;
+  playerState_s *ps;
+  short sVar1;
+  BgWeaponMap *weaponMap;
+  dvar_t *pdVar2;
+  int iVar3;
+  Weapon *weapon;
+  cg_t *pcVar4;
+  PlayerEquippedWeaponState *pPVar5;
   CgTrajectory local_58;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar3 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pWVar6 = BG_GetWeaponForEntity(pBVar3,&param_2->nextState);
-  if ((ushort)(pWVar6->weaponIdx - 1) < 0x225) {
-    if ((param_2->pickupPredictionTime == 0) ||
-       (pcVar7 = CG_GetLocalClientGlobals(param_1), param_2->pickupPredictionTime < pcVar7->time)) {
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      CgTrajectory::CgTrajectory(&local_58,param_1,param_2,&(param_2->nextState).lerp);
-      ppVar1 = &pcVar7->predictedPlayerState;
-      iVar5 = BG_PlayerTouchesItem
-                        (ppVar1,&param_2->nextState,pcVar7->time,(BgTrajectory *)&local_58);
-      if ((iVar5 != 0) &&
-         (iVar5 = BG_CanItemBeGrabbed(pBVar3,&param_2->nextState,ppVar1,1), iVar5 != 0)) {
-        iVar5 = BG_IsScavengerPickup(pWVar6);
-        pdVar4 = DVARBOOL_bg_giveAll;
-        if (iVar5 == 0) {
-          if (pBVar3 == (BgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  weapon = BG_GetWeaponForEntity(weaponMap,&cent->nextState);
+  if ((ushort)(weapon->weaponIdx - 1) < 0x225) {
+    if ((cent->pickupPredictionTime == 0) ||
+       (pcVar4 = CG_GetLocalClientGlobals(localClientNum), cent->pickupPredictionTime < pcVar4->time
+       )) {
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+      CgTrajectory::CgTrajectory(&local_58,localClientNum,cent,&(cent->nextState).lerp);
+      ps = &pcVar4->predictedPlayerState;
+      iVar3 = BG_PlayerTouchesItem(ps,&cent->nextState,pcVar4->time,(BgTrajectory *)&local_58);
+      if ((iVar3 != 0) && (iVar3 = BG_CanItemBeGrabbed(weaponMap,&cent->nextState,ps,1), iVar3 != 0)
+         ) {
+        iVar3 = BG_IsScavengerPickup(weapon);
+        pdVar2 = DVARBOOL_bg_giveAll;
+        if (iVar3 == 0) {
+          if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                                ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
           }
-          if (ppVar1 == (playerState_s *)0x0) {
+          if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                                ASSERT_TYPE_ASSERT,"(ps)","%s");
           }
           if ((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
              (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll),
-             (pdVar4->current).enabled == false)) {
-            if (pBVar3 == (BgWeaponMap *)0x0) {
+             (pdVar2->current).enabled == false)) {
+            if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                                  ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
             }
-            if (ppVar1 == (playerState_s *)0x0) {
+            if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                                  ASSERT_TYPE_ASSERT,"(ps)","%s");
             }
-            if ((pWVar6->weaponIdx == 0) ||
-               (iVar5 = BG_GetEquippedWeaponIndex(pBVar3,ppVar1,pWVar6), iVar5 < 0)) {
-              pPVar8 = (PlayerEquippedWeaponState *)0x0;
+            if ((weapon->weaponIdx == 0) ||
+               (iVar3 = BG_GetEquippedWeaponIndex(weaponMap,ps,weapon), iVar3 < 0)) {
+              pPVar5 = (PlayerEquippedWeaponState *)0x0;
             }
             else {
-              pPVar8 = (pcVar7->predictedPlayerState).weapEquippedData + iVar5;
+              pPVar5 = (pcVar4->predictedPlayerState).weapEquippedData + iVar3;
             }
-            if (pPVar8 == (PlayerEquippedWeaponState *)0x0) {
+            if (pPVar5 == (PlayerEquippedWeaponState *)0x0) {
               return;
             }
           }
-          iVar5 = BG_PlayerHasRoomForEntAllAmmoTypes(pBVar3,&param_2->nextState,ppVar1);
-          if (iVar5 == 0) {
+          iVar3 = BG_PlayerHasRoomForEntAllAmmoTypes(weaponMap,&cent->nextState,ps);
+          if (iVar3 == 0) {
             return;
           }
         }
-        sVar2 = (param_2->nextState).number;
-        param_2->pickupPredictionTime = pcVar7->time + 5000;
-        CG_GrabWeapon(param_1,(int)sVar2,0xe,pWVar6,false,true);
+        sVar1 = (cent->nextState).number;
+        cent->pickupPredictionTime = pcVar4->time + 5000;
+        CG_GrabWeapon(localClientNum,(int)sVar1,0xe,weapon,false,true);
       }
     }
     return;
@@ -379,7 +380,7 @@ void __cdecl CG_PredictMP_TouchItem(LocalClientNum_t param_1,centity_t *param_2)
 
 // 141EF4A10  NOWARN_UNUSED_VARIABLE<MountHintProperties_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<MountHintProperties_*>(MountHintProperties **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<MountHintProperties_*>(MountHintProperties **__formal)
 
 {
   return;
@@ -394,7 +395,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<MountHintProperties_*>(MountHintProperties *
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_PredictMP_IsExecutionBlockingPrediction(playerState_s *param_1)
+bool __cdecl CG_PredictMP_IsExecutionBlockingPrediction(playerState_s *ps)
 
 {
   bool bVar1;
@@ -408,7 +409,7 @@ bool __cdecl CG_PredictMP_IsExecutionBlockingPrediction(playerState_s *param_1)
                        "%s\n\tThis function must be used in a MP-only context");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0x22);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x22);
   if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xbe,
@@ -416,10 +417,10 @@ bool __cdecl CG_PredictMP_IsExecutionBlockingPrediction(playerState_s *param_1)
                        "%s\n\tThis function must be used in a MP-only context");
   }
   bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0x29);
-  bVar3 = BG_IsPlayerInExecution(param_1);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x29);
+  bVar3 = BG_IsPlayerInExecution(ps);
   if (bVar3) {
-    bVar3 = BG_Execution_CanUpdateViewangles(param_1);
+    bVar3 = BG_Execution_CanUpdateViewangles(ps);
     if (bVar3) {
       bVar3 = true;
       goto LAB_141ef6adb;
@@ -466,16 +467,16 @@ LAB_141ef6adb:
 
 bool __cdecl
 CG_PredictMP_ShouldSkipPredictionForGameplay
-          (LocalClientNum_t param_1,cg_t *param_2,playerState_s *param_3)
+          (LocalClientNum_t localClientNum,cg_t *cgameGlob,playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_2->demoType == NONE) {
+  if (cgameGlob->demoType == NONE) {
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagStrict(&param_3->otherFlags,SPECTATE);
+            TestFlagStrict(&ps->otherFlags,SPECTATE);
     if (!bVar1) {
-      bVar1 = CG_PredictMP_IsExecutionBlockingPrediction(param_3);
+      bVar1 = CG_PredictMP_IsExecutionBlockingPrediction(ps);
       if (!bVar1) {
         return false;
       }
@@ -500,7 +501,7 @@ CG_PredictMP_ShouldSkipPredictionForGameplay
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-CG_PredictMP_ShouldSkipPredictionForCollision(LocalClientNum_t param_1,playerState_s *param_2)
+CG_PredictMP_ShouldSkipPredictionForCollision(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   int iVar1;
@@ -518,10 +519,10 @@ CG_PredictMP_ShouldSkipPredictionForCollision(LocalClientNum_t param_1,playerSta
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_requireCollisionForPrediction);
   bVar4 = (pdVar2->current).enabled;
-  pcVar5 = CG_GetEntity(param_1,param_2->clientNum);
+  pcVar5 = CG_GetEntity(localClientNum,ps->clientNum);
   iVar1 = pcVar5->flags;
   bVar3 = WorldCollision_IsCollisionReadyAt
-                    (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(vec2_t *)&param_2->origin,
+                    (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(vec2_t *)&ps->origin,
                      local_res8);
   if (((bVar4 == false) || ((iVar1 & 1) == 0)) || (bVar3)) {
     bVar4 = false;
@@ -560,21 +561,21 @@ CG_PredictMP_ShouldSkipPredictionForCollision(LocalClientNum_t param_1,playerSta
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_PredictMP_ShouldRunPrediction(LocalClientNum_t param_1)
+bool __cdecl CG_PredictMP_ShouldRunPrediction(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
   cg_t *pcVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3->demoType == NONE) {
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagStrict(&(pcVar3->predictedPlayerState).otherFlags,SPECTATE);
@@ -588,7 +589,8 @@ bool __cdecl CG_PredictMP_ShouldRunPrediction(LocalClientNum_t param_1)
   else {
     bVar1 = true;
   }
-  bVar2 = CG_PredictMP_ShouldSkipPredictionForCollision(param_1,&pcVar3->predictedPlayerState);
+  bVar2 = CG_PredictMP_ShouldSkipPredictionForCollision
+                    (localClientNum,&pcVar3->predictedPlayerState);
   if ((bVar1 == false) && (!bVar2)) {
     return true;
   }
@@ -603,21 +605,21 @@ bool __cdecl CG_PredictMP_ShouldRunPrediction(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_InitPredictedPlayerEntity(centity_t *param_1,int param_2)
+void __cdecl CG_PredictMP_InitPredictedPlayerEntity(centity_t *cent,int clientNum)
 
 {
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (0xffff < param_2 + 0x8000U) {
+  if (0xffff < clientNum + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  (param_1->nextState).number = (short)param_2;
-  (param_1->nextState).otherEntityNum = 0x7ff;
+  (cent->nextState).number = (short)clientNum;
+  (cent->nextState).otherEntityNum = 0x7ff;
   return;
 }
 
@@ -656,45 +658,47 @@ void __cdecl CG_PredictMP_InitPredictedPlayerEntity(centity_t *param_1,int param
 /* WARNING: Enum "CharacterModelType": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_InterpolatePlayerState(LocalClientNum_t param_1,int param_2,bool param_3)
+void __cdecl
+CG_PredictMP_InterpolatePlayerState
+          (LocalClientNum_t localClientNum,int grabStance,bool interpolateWorldUp)
 
 {
-  playerState_s *_Src;
-  playerState_s *ppVar1;
+  playerState_s *nextPs;
+  playerState_s *prevPs;
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
-  vec3_t *pvVar2;
-  vec3_t *pvVar3;
-  CameraType CVar4;
-  int iVar5;
-  int iVar6;
-  undefined1 auVar7 [16];
-  longlong lVar8;
-  longlong lVar9;
-  longlong lVar10;
-  longlong lVar11;
-  dvar_t *pdVar12;
-  bool bVar13;
-  bool bVar14;
-  bool bVar15;
+  vec3_t *end;
+  vec3_t *start;
+  CameraType nextCameraType;
+  int iVar1;
+  int iVar2;
+  undefined1 auVar3 [16];
+  longlong lVar4;
+  longlong lVar5;
+  longlong lVar6;
+  longlong lVar7;
+  dvar_t *pdVar8;
+  bool bVar9;
+  bool bVar10;
+  bool bVar11;
+  bool bVar12;
+  char cVar13;
+  cg_t *cgGlobals;
+  undefined8 prevSnap;
+  CgSnapshotMP *nextSnap;
+  characterInfo_t *pcVar14;
+  DoorState *pDVar15;
+  DoorState *nextDoorState;
+  undefined8 outPs;
   bool bVar16;
-  char cVar17;
-  cg_t *pcVar18;
-  undefined8 uVar19;
-  CgSnapshotMP *pCVar20;
-  characterInfo_t *pcVar21;
-  DoorState *pDVar22;
-  DoorState *pDVar23;
-  undefined8 _Dst;
-  bool bVar24;
-  uint uVar25;
-  vec2_t *pvVar26;
-  longlong lVar27;
-  float fVar28;
-  float fVar29;
-  undefined1 auVar30 [16];
-  undefined1 auVar32 [16];
-  float fVar33;
-  float fVar34;
+  uint uVar17;
+  vec2_t *pvVar18;
+  longlong lVar19;
+  float fVar20;
+  float fVar21;
+  undefined1 auVar22 [16];
+  undefined1 auVar24 [16];
+  float frameInterpolation;
+  float fVar25;
   undefined1 auStackY_308 [32];
   BobCycle local_240 [2];
   CgTraceGroundWorkerEvent local_200;
@@ -703,187 +707,192 @@ void __cdecl CG_PredictMP_InterpolatePlayerState(LocalClientNum_t param_1,int pa
   float local_e8;
   vec3_t local_e0;
   ulonglong local_d0;
-  undefined1 auVar31 [64];
+  undefined1 auVar23 [64];
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_308;
-  pcVar18 = CG_GetLocalClientGlobals(param_1);
-  _Dst = &pcVar18->predictedPlayerState;
-  local_e0._0_8_ = _Dst;
-  uVar19 = CG_SnapshotMP_GetPrevSnap(param_1);
-  local_100._0_8_ = uVar19;
-  pCVar20 = CG_SnapshotMP_GetNextSnap(param_1);
-  local_f0 = pCVar20;
-  if ((CgSnapshotMP *)uVar19 == (CgSnapshotMP *)0x0) {
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+  outPs = &cgGlobals->predictedPlayerState;
+  local_e0._0_8_ = outPs;
+  prevSnap = CG_SnapshotMP_GetPrevSnap(localClientNum);
+  local_100._0_8_ = prevSnap;
+  nextSnap = CG_SnapshotMP_GetNextSnap(localClientNum);
+  local_f0 = nextSnap;
+  if ((CgSnapshotMP *)prevSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(prevSnap)","%s");
   }
-  if (pCVar20 == (CgSnapshotMP *)0x0) {
+  if (nextSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
   }
-  _Src = &pCVar20->ps;
-  memcpy((void *)_Dst,_Src,0x53a4);
-  fVar33 = pcVar18->frameInterpolation;
-  bVar13 = CG_PredictMP_ShouldRunPrediction(param_1);
-  pdVar12 = DVARBOOL_cg_psInterpolationDiffClientsFix;
+  nextPs = &nextSnap->ps;
+  memcpy((void *)outPs,nextPs,0x53a4);
+  frameInterpolation = cgGlobals->frameInterpolation;
+  bVar9 = CG_PredictMP_ShouldRunPrediction(localClientNum);
+  pdVar8 = DVARBOOL_cg_psInterpolationDiffClientsFix;
   if (DVARBOOL_cg_psInterpolationDiffClientsFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_psInterpolationDiffClientsFix);
-  if (((pdVar12->current).enabled == false) ||
-     ((((CgSnapshotMP *)uVar19)->ps).clientNum == (pCVar20->ps).clientNum)) {
-    ppVar1 = &((CgSnapshotMP *)uVar19)->ps;
+  if (((pdVar8->current).enabled == false) ||
+     ((((CgSnapshotMP *)prevSnap)->ps).clientNum == (nextSnap->ps).clientNum)) {
+    prevPs = &((CgSnapshotMP *)prevSnap)->ps;
     CG_Predict_InterpolatePlayerState
-              (param_1,bVar13,fVar33,ppVar1,&pCVar20->ps,(playerState_s *)_Dst);
-    CVar4 = (pCVar20->ps).cameraTypeIndex;
-    if (((((CgSnapshotMP *)uVar19)->ps).cameraTypeIndex == CVar4) ||
-       (bVar14 = CG_Camera_ShouldInterpolateViewTransition(param_1,CVar4), bVar14)) {
-      bVar14 = false;
+              (localClientNum,bVar9,frameInterpolation,prevPs,&nextSnap->ps,(playerState_s *)outPs);
+    nextCameraType = (nextSnap->ps).cameraTypeIndex;
+    if (((((CgSnapshotMP *)prevSnap)->ps).cameraTypeIndex == nextCameraType) ||
+       (bVar10 = CG_Camera_ShouldInterpolateViewTransition(localClientNum,nextCameraType), bVar10))
+    {
+      bVar10 = false;
     }
     else {
-      bVar14 = true;
+      bVar10 = true;
     }
-    bVar15 = CG_Predict_ShouldLerpViewFields(ppVar1,&pCVar20->ps);
-    if ((!bVar15) || (bVar14)) {
-      bVar15 = false;
+    bVar11 = CG_Predict_ShouldLerpViewFields(prevPs,&nextSnap->ps);
+    if ((!bVar11) || (bVar10)) {
+      bVar11 = false;
     }
     else {
-      bVar15 = true;
+      bVar11 = true;
     }
-    iVar5 = *(int *)((longlong)&pCVar20->_padding_ + 4);
-    iVar6 = *(int *)((longlong)&((CgSnapshotMP *)uVar19)->_padding_ + 4);
-    if (iVar6 < iVar5) {
-      if (param_2 != 0) {
-        BG_InterpolateBobCycle(local_240,ppVar1,&pCVar20->ps,fVar33);
-        BobCycle::PackBobCycle(local_240,&(pcVar18->predictedPlayerState).packedBobCycle);
-        fVar29 = (((CgSnapshotMP *)uVar19)->ps).weapCommon.aimSpreadScale;
-        (pcVar18->predictedPlayerState).weapCommon.aimSpreadScale =
-             ((pCVar20->ps).weapCommon.aimSpreadScale - fVar29) * fVar33 + fVar29;
-        fVar29 = (((CgSnapshotMP *)uVar19)->ps).weapCommon.fWeaponPosFrac;
-        (pcVar18->predictedPlayerState).weapCommon.fWeaponPosFrac =
-             ((pCVar20->ps).weapCommon.fWeaponPosFrac - fVar29) * fVar33 + fVar29;
-        fVar29 = (((CgSnapshotMP *)uVar19)->ps).viewHeightCurrent;
-        (pcVar18->predictedPlayerState).viewHeightCurrent =
-             ((pCVar20->ps).viewHeightCurrent - fVar29) * fVar33 + fVar29;
-        iVar5 = (((CgSnapshotMP *)uVar19)->ps).weapCommon.weaponIdleTime;
-        (pcVar18->predictedPlayerState).weapCommon.weaponIdleTime =
-             (int)((float)((pCVar20->ps).weapCommon.weaponIdleTime - iVar5) * fVar33) + iVar5;
-        iVar5 = (((CgSnapshotMP *)uVar19)->ps).weapCommon.weaponIdleTime2;
-        (pcVar18->predictedPlayerState).weapCommon.weaponIdleTime2 =
-             (int)((float)((pCVar20->ps).weapCommon.weaponIdleTime2 - iVar5) * fVar33) + iVar5;
-        fVar29 = (((CgSnapshotMP *)uVar19)->ps).weapCommon.offhandAdsFrac;
-        (pcVar18->predictedPlayerState).weapCommon.offhandAdsFrac =
-             (float)(int)(((pCVar20->ps).weapCommon.offhandAdsFrac - fVar29) * fVar33) + fVar29;
+    iVar1 = *(int *)((longlong)&nextSnap->_padding_ + 4);
+    iVar2 = *(int *)((longlong)&((CgSnapshotMP *)prevSnap)->_padding_ + 4);
+    if (iVar2 < iVar1) {
+      if (grabStance != 0) {
+        BG_InterpolateBobCycle(local_240,prevPs,&nextSnap->ps,frameInterpolation);
+        BobCycle::PackBobCycle(local_240,&(cgGlobals->predictedPlayerState).packedBobCycle);
+        fVar21 = (((CgSnapshotMP *)prevSnap)->ps).weapCommon.aimSpreadScale;
+        (cgGlobals->predictedPlayerState).weapCommon.aimSpreadScale =
+             ((nextSnap->ps).weapCommon.aimSpreadScale - fVar21) * frameInterpolation + fVar21;
+        fVar21 = (((CgSnapshotMP *)prevSnap)->ps).weapCommon.fWeaponPosFrac;
+        (cgGlobals->predictedPlayerState).weapCommon.fWeaponPosFrac =
+             ((nextSnap->ps).weapCommon.fWeaponPosFrac - fVar21) * frameInterpolation + fVar21;
+        fVar21 = (((CgSnapshotMP *)prevSnap)->ps).viewHeightCurrent;
+        (cgGlobals->predictedPlayerState).viewHeightCurrent =
+             ((nextSnap->ps).viewHeightCurrent - fVar21) * frameInterpolation + fVar21;
+        iVar1 = (((CgSnapshotMP *)prevSnap)->ps).weapCommon.weaponIdleTime;
+        (cgGlobals->predictedPlayerState).weapCommon.weaponIdleTime =
+             (int)((float)((nextSnap->ps).weapCommon.weaponIdleTime - iVar1) * frameInterpolation) +
+             iVar1;
+        iVar1 = (((CgSnapshotMP *)prevSnap)->ps).weapCommon.weaponIdleTime2;
+        (cgGlobals->predictedPlayerState).weapCommon.weaponIdleTime2 =
+             (int)((float)((nextSnap->ps).weapCommon.weaponIdleTime2 - iVar1) * frameInterpolation)
+             + iVar1;
+        fVar21 = (((CgSnapshotMP *)prevSnap)->ps).weapCommon.offhandAdsFrac;
+        (cgGlobals->predictedPlayerState).weapCommon.offhandAdsFrac =
+             (float)(int)(((nextSnap->ps).weapCommon.offhandAdsFrac - fVar21) * frameInterpolation)
+             + fVar21;
       }
       BG_ContextMount_InterpolateMountState
-                (ppVar1,&pCVar20->ps,fVar33,&(pcVar18->predictedPlayerState).mountState);
-      if (bVar15) {
-        (pcVar18->predictedPlayerState).origin.v[0] =
-             ((pCVar20->ps).origin.v[0] - (((CgSnapshotMP *)uVar19)->ps).origin.v[0]) * fVar33 +
-             (((CgSnapshotMP *)uVar19)->ps).origin.v[0];
-        (pcVar18->predictedPlayerState).origin.v[1] =
-             ((pCVar20->ps).origin.v[1] - (((CgSnapshotMP *)uVar19)->ps).origin.v[1]) * fVar33 +
-             (((CgSnapshotMP *)uVar19)->ps).origin.v[1];
-        (pcVar18->predictedPlayerState).origin.v[2] =
-             ((pCVar20->ps).origin.v[2] - (((CgSnapshotMP *)uVar19)->ps).origin.v[2]) * fVar33 +
-             (((CgSnapshotMP *)uVar19)->ps).origin.v[2];
-        pcVar18->originInterpolated = true;
-        (pcVar18->predictedPlayerState).velocity.v[0] =
-             ((pCVar20->ps).velocity.v[0] - (((CgSnapshotMP *)uVar19)->ps).velocity.v[0]) * fVar33 +
-             (((CgSnapshotMP *)uVar19)->ps).velocity.v[0];
-        (pcVar18->predictedPlayerState).velocity.v[1] =
-             ((pCVar20->ps).velocity.v[1] - (((CgSnapshotMP *)uVar19)->ps).velocity.v[1]) * fVar33 +
-             (((CgSnapshotMP *)uVar19)->ps).velocity.v[1];
-        (pcVar18->predictedPlayerState).velocity.v[2] =
-             ((pCVar20->ps).velocity.v[2] - (((CgSnapshotMP *)uVar19)->ps).velocity.v[2]) * fVar33 +
-             (((CgSnapshotMP *)uVar19)->ps).velocity.v[2];
+                (prevPs,&nextSnap->ps,frameInterpolation,
+                 &(cgGlobals->predictedPlayerState).mountState);
+      if (bVar11) {
+        (cgGlobals->predictedPlayerState).origin.v[0] =
+             ((nextSnap->ps).origin.v[0] - (((CgSnapshotMP *)prevSnap)->ps).origin.v[0]) *
+             frameInterpolation + (((CgSnapshotMP *)prevSnap)->ps).origin.v[0];
+        (cgGlobals->predictedPlayerState).origin.v[1] =
+             ((nextSnap->ps).origin.v[1] - (((CgSnapshotMP *)prevSnap)->ps).origin.v[1]) *
+             frameInterpolation + (((CgSnapshotMP *)prevSnap)->ps).origin.v[1];
+        (cgGlobals->predictedPlayerState).origin.v[2] =
+             ((nextSnap->ps).origin.v[2] - (((CgSnapshotMP *)prevSnap)->ps).origin.v[2]) *
+             frameInterpolation + (((CgSnapshotMP *)prevSnap)->ps).origin.v[2];
+        cgGlobals->originInterpolated = true;
+        (cgGlobals->predictedPlayerState).velocity.v[0] =
+             ((nextSnap->ps).velocity.v[0] - (((CgSnapshotMP *)prevSnap)->ps).velocity.v[0]) *
+             frameInterpolation + (((CgSnapshotMP *)prevSnap)->ps).velocity.v[0];
+        (cgGlobals->predictedPlayerState).velocity.v[1] =
+             ((nextSnap->ps).velocity.v[1] - (((CgSnapshotMP *)prevSnap)->ps).velocity.v[1]) *
+             frameInterpolation + (((CgSnapshotMP *)prevSnap)->ps).velocity.v[1];
+        (cgGlobals->predictedPlayerState).velocity.v[2] =
+             ((nextSnap->ps).velocity.v[2] - (((CgSnapshotMP *)prevSnap)->ps).velocity.v[2]) *
+             frameInterpolation + (((CgSnapshotMP *)prevSnap)->ps).velocity.v[2];
       }
-      else if (bVar14) {
-        (pcVar18->predictedPlayerState).origin.v[0] = (pCVar20->ps).origin.v[0];
-        (pcVar18->predictedPlayerState).origin.v[1] = (pCVar20->ps).origin.v[1];
-        (pcVar18->predictedPlayerState).origin.v[2] = (pCVar20->ps).origin.v[2];
-        (pcVar18->predictedPlayerState).velocity.v[0] = (pCVar20->ps).velocity.v[0];
-        (pcVar18->predictedPlayerState).velocity.v[1] = (pCVar20->ps).velocity.v[1];
-        (pcVar18->predictedPlayerState).velocity.v[2] = (pCVar20->ps).velocity.v[2];
+      else if (bVar10) {
+        (cgGlobals->predictedPlayerState).origin.v[0] = (nextSnap->ps).origin.v[0];
+        (cgGlobals->predictedPlayerState).origin.v[1] = (nextSnap->ps).origin.v[1];
+        (cgGlobals->predictedPlayerState).origin.v[2] = (nextSnap->ps).origin.v[2];
+        (cgGlobals->predictedPlayerState).velocity.v[0] = (nextSnap->ps).velocity.v[0];
+        (cgGlobals->predictedPlayerState).velocity.v[1] = (nextSnap->ps).velocity.v[1];
+        (cgGlobals->predictedPlayerState).velocity.v[2] = (nextSnap->ps).velocity.v[2];
       }
-      uVar25 = (((CgSnapshotMP *)uVar19)->ps).linkFlags.m_flags[0] >> 2;
-      bVar24 = (bool)((byte)uVar25 & 1);
-      bVar16 = BG_IsPlayerLinked(ppVar1);
-      lVar27 = 2;
-      if (bVar15) {
-        bVar14 = CG_PredictMP_ShouldRunPrediction(param_1);
-        if (((!bVar14) || (bVar14 = BG_IsPlayerLinked(ppVar1), bVar14)) ||
-           (bVar14 = BG_IsPlayerInExecution(ppVar1), bVar14)) {
-          LerpAngles(&(((CgSnapshotMP *)uVar19)->ps).viewangles,&(pCVar20->ps).viewangles,fVar33,
-                     &(pcVar18->predictedPlayerState).viewangles);
+      uVar17 = (((CgSnapshotMP *)prevSnap)->ps).linkFlags.m_flags[0] >> 2;
+      bVar16 = (bool)((byte)uVar17 & 1);
+      bVar12 = BG_IsPlayerLinked(prevPs);
+      lVar19 = 2;
+      if (bVar11) {
+        bVar10 = CG_PredictMP_ShouldRunPrediction(localClientNum);
+        if (((!bVar10) || (bVar10 = BG_IsPlayerLinked(prevPs), bVar10)) ||
+           (bVar10 = BG_IsPlayerInExecution(prevPs), bVar10)) {
+          LerpAngles(&(((CgSnapshotMP *)prevSnap)->ps).viewangles,&(nextSnap->ps).viewangles,
+                     frameInterpolation,&(cgGlobals->predictedPlayerState).viewangles);
         }
         else {
-          (pcVar18->predictedPlayerState).viewangles.v[0] = (pCVar20->ps).viewangles.v[0];
-          (pcVar18->predictedPlayerState).viewangles.v[1] = (pCVar20->ps).viewangles.v[1];
-          (pcVar18->predictedPlayerState).viewangles.v[2] = (pCVar20->ps).viewangles.v[2];
+          (cgGlobals->predictedPlayerState).viewangles.v[0] = (nextSnap->ps).viewangles.v[0];
+          (cgGlobals->predictedPlayerState).viewangles.v[1] = (nextSnap->ps).viewangles.v[1];
+          (cgGlobals->predictedPlayerState).viewangles.v[2] = (nextSnap->ps).viewangles.v[2];
         }
-        if (((uVar25 & 1) != 0) || (bVar16 != bVar24)) {
-          LerpAngles(&(((CgSnapshotMP *)uVar19)->ps).linkAngles,&(pCVar20->ps).linkAngles,fVar33,
-                     &(pcVar18->predictedPlayerState).linkAngles);
+        if (((uVar17 & 1) != 0) || (bVar12 != bVar16)) {
+          LerpAngles(&(((CgSnapshotMP *)prevSnap)->ps).linkAngles,&(nextSnap->ps).linkAngles,
+                     frameInterpolation,&(cgGlobals->predictedPlayerState).linkAngles);
         }
-        LerpAngles(&(((CgSnapshotMP *)uVar19)->ps).delta_angles,&(pCVar20->ps).delta_angles,fVar33,
-                   &(pcVar18->predictedPlayerState).delta_angles);
-        fVar28 = 0.5;
-        fVar34 = 360.0;
-        auVar30._0_12_ = ZEXT812(0);
-        auVar30._12_4_ = 0;
-        auVar31 = ZEXT1664(auVar30);
-        auVar7 = vroundss_avx(auVar30,ZEXT416((uint)((pcVar18->predictedPlayerState).delta_angles.v
-                                                     [0] * 182.04445 + 0.5)),1);
-        auVar7 = vcvtdq2ps_avx(ZEXT416((int)auVar7._0_4_ & 0xffff));
-        fVar29 = auVar7._0_4_ * 1.5258789e-05;
-        auVar7 = vroundss_avx(auVar30,ZEXT416((uint)(fVar29 + 0.5)),1);
-        (pcVar18->predictedPlayerState).delta_angles.v[0] = (fVar29 - auVar7._0_4_) * 360.0;
-        auVar7 = vroundss_avx(auVar30,ZEXT416((uint)((pcVar18->predictedPlayerState).delta_angles.v
-                                                     [1] * 182.04445 + 0.5)),1);
-        auVar7 = vcvtdq2ps_avx(ZEXT416((int)auVar7._0_4_ & 0xffff));
-        fVar29 = auVar7._0_4_ * 1.5258789e-05;
-        auVar7 = vroundss_avx(auVar30,ZEXT416((uint)(fVar29 + 0.5)),1);
-        (pcVar18->predictedPlayerState).delta_angles.v[1] = (fVar29 - auVar7._0_4_) * 360.0;
-        auVar7 = vroundss_avx(auVar30,ZEXT416((uint)((pcVar18->predictedPlayerState).delta_angles.v
-                                                     [2] * 182.04445 + 0.5)),1);
-        auVar7 = vcvtdq2ps_avx(ZEXT416((int)auVar7._0_4_ & 0xffff));
-        fVar29 = auVar7._0_4_ * 1.5258789e-05;
-        auVar7 = vroundss_avx(auVar30,ZEXT416((uint)(fVar29 + 0.5)),1);
-        (pcVar18->predictedPlayerState).delta_angles.v[2] = (fVar29 - auVar7._0_4_) * 360.0;
-        if (((uVar25 & 1) == 0) && (bVar16 == bVar24)) {
-          if (ppVar1 == (playerState_s *)0x0) {
+        LerpAngles(&(((CgSnapshotMP *)prevSnap)->ps).delta_angles,&(nextSnap->ps).delta_angles,
+                   frameInterpolation,&(cgGlobals->predictedPlayerState).delta_angles);
+        fVar20 = 0.5;
+        fVar25 = 360.0;
+        auVar22._0_12_ = ZEXT812(0);
+        auVar22._12_4_ = 0;
+        auVar23 = ZEXT1664(auVar22);
+        auVar3 = vroundss_avx(auVar22,ZEXT416((uint)((cgGlobals->predictedPlayerState).delta_angles.
+                                                     v[0] * 182.04445 + 0.5)),1);
+        auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
+        fVar21 = auVar3._0_4_ * 1.5258789e-05;
+        auVar3 = vroundss_avx(auVar22,ZEXT416((uint)(fVar21 + 0.5)),1);
+        (cgGlobals->predictedPlayerState).delta_angles.v[0] = (fVar21 - auVar3._0_4_) * 360.0;
+        auVar3 = vroundss_avx(auVar22,ZEXT416((uint)((cgGlobals->predictedPlayerState).delta_angles.
+                                                     v[1] * 182.04445 + 0.5)),1);
+        auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
+        fVar21 = auVar3._0_4_ * 1.5258789e-05;
+        auVar3 = vroundss_avx(auVar22,ZEXT416((uint)(fVar21 + 0.5)),1);
+        (cgGlobals->predictedPlayerState).delta_angles.v[1] = (fVar21 - auVar3._0_4_) * 360.0;
+        auVar3 = vroundss_avx(auVar22,ZEXT416((uint)((cgGlobals->predictedPlayerState).delta_angles.
+                                                     v[2] * 182.04445 + 0.5)),1);
+        auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
+        fVar21 = auVar3._0_4_ * 1.5258789e-05;
+        auVar3 = vroundss_avx(auVar22,ZEXT416((uint)(fVar21 + 0.5)),1);
+        (cgGlobals->predictedPlayerState).delta_angles.v[2] = (fVar21 - auVar3._0_4_) * 360.0;
+        if (((uVar17 & 1) == 0) && (bVar12 == bVar16)) {
+          if (prevPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x868,
                                ASSERT_TYPE_ASSERT,"(ps)","%s");
           }
-          this = &(((CgSnapshotMP *)uVar19)->ps).eFlags;
+          this = &(((CgSnapshotMP *)prevSnap)->ps).eFlags;
           if (this == (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                        *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7fa,
                                ASSERT_TYPE_ASSERT,"(esFlags)","%s");
           }
-          fVar28 = 0.5;
-          fVar34 = 360.0;
-          bVar14 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          fVar20 = 0.5;
+          fVar25 = 360.0;
+          bVar10 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                    ::TestFlagInternal(this,ACTIVE,5);
-          auVar30 = auVar31._0_16_;
-          if (!bVar14) {
-            bVar14 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          auVar22 = auVar23._0_16_;
+          if (!bVar10) {
+            bVar10 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                      ::TestFlagInternal(this,ACTIVE,6);
-            auVar30 = auVar31._0_16_;
-            if (!bVar14) {
-              bVar14 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+            auVar22 = auVar23._0_16_;
+            if (!bVar10) {
+              bVar10 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
                        ::TestFlagInternal(this,ACTIVE,7);
-              if (!bVar14) goto LAB_141ef62c0;
-              bVar14 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
-              auVar30 = auVar31._0_16_;
-              if (!bVar14) {
+              if (!bVar10) goto LAB_141ef62c0;
+              bVar10 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
+              auVar22 = auVar23._0_16_;
+              if (!bVar10) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x804,
                                    ASSERT_TYPE_ASSERT,
@@ -893,166 +902,171 @@ void __cdecl CG_PredictMP_InterpolatePlayerState(LocalClientNum_t param_1,int pa
             }
           }
         }
-        pvVar26 = &(((CgSnapshotMP *)uVar19)->ps).viewAngleClampBase;
-        uVar25 = 0;
-        lVar8 = 0x200 - (longlong)pvVar26->v;
-        lVar9 = 0x228 - (longlong)pvVar26->v;
-        lVar10 = 0x208 - (longlong)pvVar26->v;
-        lVar11 = 0x220 - (longlong)pvVar26->v;
-        bVar14 = true;
+        pvVar18 = &(((CgSnapshotMP *)prevSnap)->ps).viewAngleClampBase;
+        uVar17 = 0;
+        lVar4 = 0x200 - (longlong)pvVar18->v;
+        lVar5 = 0x228 - (longlong)pvVar18->v;
+        lVar6 = 0x208 - (longlong)pvVar18->v;
+        lVar7 = 0x220 - (longlong)pvVar18->v;
+        bVar10 = true;
         do {
-          if (!bVar14) {
+          if (!bVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (1 < uVar25) {
+          if (1 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar29 = (*(float *)((longlong)pCVar20 + lVar11 + (longlong)pvVar26) - pvVar26->v[0]) *
+          fVar21 = (*(float *)((longlong)nextSnap + lVar7 + (longlong)pvVar18) - pvVar18->v[0]) *
                    0.0027777778;
-          auVar7 = vroundss_avx(auVar30,ZEXT416((uint)(fVar29 + fVar28)),1);
-          if (1 < uVar25) {
+          auVar3 = vroundss_avx(auVar22,ZEXT416((uint)(fVar21 + fVar20)),1);
+          if (1 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)pcVar18 + lVar8 + (longlong)pvVar26) =
-               (fVar29 - auVar7._0_4_) * fVar34 * fVar33 + pvVar26->v[0];
-          if (1 < uVar25) {
+          *(float *)((longlong)cgGlobals + lVar4 + (longlong)pvVar18) =
+               (fVar21 - auVar3._0_4_) * fVar25 * frameInterpolation + pvVar18->v[0];
+          if (1 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (1 < uVar25) {
+          if (1 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          uVar25 = uVar25 + 1;
-          *(float *)((longlong)pcVar18 + lVar10 + (longlong)pvVar26) =
-               (*(float *)((longlong)pvVar26 + (longlong)pCVar20 + lVar9) - pvVar26[1].v[0]) *
-               fVar33 + pvVar26[1].v[0];
-          pvVar26 = (vec2_t *)((longlong)pvVar26 + 4);
-          bVar14 = uVar25 < 2;
-        } while ((int)uVar25 < 2);
-        bVar14 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
-        pCVar20 = local_f0;
-        _Dst = local_e0._0_8_;
-        uVar19 = local_100._0_8_;
-        if (bVar14) {
+          uVar17 = uVar17 + 1;
+          *(float *)((longlong)cgGlobals + lVar6 + (longlong)pvVar18) =
+               (*(float *)((longlong)pvVar18 + (longlong)nextSnap + lVar5) - pvVar18[1].v[0]) *
+               frameInterpolation + pvVar18[1].v[0];
+          pvVar18 = (vec2_t *)((longlong)pvVar18 + 4);
+          bVar10 = uVar17 < 2;
+        } while ((int)uVar17 < 2);
+        bVar10 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
+        nextSnap = local_f0;
+        outPs = local_e0._0_8_;
+        prevSnap = local_100._0_8_;
+        if (bVar10) {
           ((vec2_t *)(local_e0._0_8_ + 0x210))->v[0] =
                ((local_f0->ps).viewAngleResistMin.v[0] - ((vec2_t *)(local_100._0_8_ + 0x238))->v[0]
-               ) * fVar33 + ((vec2_t *)(local_100._0_8_ + 0x238))->v[0];
+               ) * frameInterpolation + ((vec2_t *)(local_100._0_8_ + 0x238))->v[0];
           *(float *)(local_e0._0_8_ + 0x214) =
                ((local_f0->ps).viewAngleResistMin.v[1] - *(float *)(local_100._0_8_ + 0x23c)) *
-               fVar33 + *(float *)(local_100._0_8_ + 0x23c);
+               frameInterpolation + *(float *)(local_100._0_8_ + 0x23c);
           ((vec2_t *)(local_e0._0_8_ + 0x208))->v[0] =
                ((local_f0->ps).viewAngleResistMax.v[0] - ((vec2_t *)(local_100._0_8_ + 0x230))->v[0]
-               ) * fVar33 + ((vec2_t *)(local_100._0_8_ + 0x230))->v[0];
+               ) * frameInterpolation + ((vec2_t *)(local_100._0_8_ + 0x230))->v[0];
           *(float *)(local_e0._0_8_ + 0x20c) =
                ((local_f0->ps).viewAngleResistMax.v[1] - *(float *)(local_100._0_8_ + 0x234)) *
-               fVar33 + *(float *)(local_100._0_8_ + 0x234);
+               frameInterpolation + *(float *)(local_100._0_8_ + 0x234);
         }
       }
-      else if (bVar14) {
-        (pcVar18->predictedPlayerState).viewangles.v[0] = (pCVar20->ps).viewangles.v[0];
-        (pcVar18->predictedPlayerState).viewangles.v[1] = (pCVar20->ps).viewangles.v[1];
-        (pcVar18->predictedPlayerState).viewangles.v[2] = (pCVar20->ps).viewangles.v[2];
-        fVar29 = (pCVar20->ps).delta_angles.v[0];
-        (pcVar18->predictedPlayerState).delta_angles.v[0] = fVar29;
-        (pcVar18->predictedPlayerState).delta_angles.v[1] = (pCVar20->ps).delta_angles.v[1];
-        (pcVar18->predictedPlayerState).delta_angles.v[2] = (pCVar20->ps).delta_angles.v[2];
-        if (((uVar25 & 1) != 0) || (bVar16)) {
-          (pcVar18->predictedPlayerState).linkAngles.v[0] = (pCVar20->ps).linkAngles.v[0];
-          (pcVar18->predictedPlayerState).linkAngles.v[1] = (pCVar20->ps).linkAngles.v[1];
-          (pcVar18->predictedPlayerState).linkAngles.v[2] = (pCVar20->ps).linkAngles.v[2];
+      else if (bVar10) {
+        (cgGlobals->predictedPlayerState).viewangles.v[0] = (nextSnap->ps).viewangles.v[0];
+        (cgGlobals->predictedPlayerState).viewangles.v[1] = (nextSnap->ps).viewangles.v[1];
+        (cgGlobals->predictedPlayerState).viewangles.v[2] = (nextSnap->ps).viewangles.v[2];
+        fVar21 = (nextSnap->ps).delta_angles.v[0];
+        (cgGlobals->predictedPlayerState).delta_angles.v[0] = fVar21;
+        (cgGlobals->predictedPlayerState).delta_angles.v[1] = (nextSnap->ps).delta_angles.v[1];
+        (cgGlobals->predictedPlayerState).delta_angles.v[2] = (nextSnap->ps).delta_angles.v[2];
+        if (((uVar17 & 1) != 0) || (bVar12)) {
+          (cgGlobals->predictedPlayerState).linkAngles.v[0] = (nextSnap->ps).linkAngles.v[0];
+          (cgGlobals->predictedPlayerState).linkAngles.v[1] = (nextSnap->ps).linkAngles.v[1];
+          (cgGlobals->predictedPlayerState).linkAngles.v[2] = (nextSnap->ps).linkAngles.v[2];
         }
-        auVar32._0_12_ = ZEXT812(0);
-        auVar32._12_4_ = 0;
-        auVar7 = vroundss_avx(auVar32,ZEXT416((uint)(fVar29 * 182.04445 + 0.5)),1);
-        auVar7 = vcvtdq2ps_avx(ZEXT416((int)auVar7._0_4_ & 0xffff));
-        fVar29 = auVar7._0_4_ * 1.5258789e-05;
-        auVar7 = vroundss_avx(auVar32,ZEXT416((uint)(fVar29 + 0.5)),1);
-        (pcVar18->predictedPlayerState).delta_angles.v[0] = (fVar29 - auVar7._0_4_) * 360.0;
-        auVar7 = vroundss_avx(auVar32,ZEXT416((uint)((pcVar18->predictedPlayerState).delta_angles.v
-                                                     [1] * 182.04445 + 0.5)),1);
-        auVar7 = vcvtdq2ps_avx(ZEXT416((int)auVar7._0_4_ & 0xffff));
-        fVar29 = auVar7._0_4_ * 1.5258789e-05;
-        auVar7 = vroundss_avx(auVar32,ZEXT416((uint)(fVar29 + 0.5)),1);
-        (pcVar18->predictedPlayerState).delta_angles.v[1] = (fVar29 - auVar7._0_4_) * 360.0;
-        auVar7 = vroundss_avx(auVar32,ZEXT416((uint)((pcVar18->predictedPlayerState).delta_angles.v
-                                                     [2] * 182.04445 + 0.5)),1);
-        auVar7 = vcvtdq2ps_avx(ZEXT416((int)auVar7._0_4_ & 0xffff));
-        fVar29 = auVar7._0_4_ * 1.5258789e-05;
-        auVar7 = vroundss_avx(auVar32,ZEXT416((uint)(fVar29 + 0.5)),1);
-        (pcVar18->predictedPlayerState).delta_angles.v[2] = (fVar29 - auVar7._0_4_) * 360.0;
+        auVar24._0_12_ = ZEXT812(0);
+        auVar24._12_4_ = 0;
+        auVar3 = vroundss_avx(auVar24,ZEXT416((uint)(fVar21 * 182.04445 + 0.5)),1);
+        auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
+        fVar21 = auVar3._0_4_ * 1.5258789e-05;
+        auVar3 = vroundss_avx(auVar24,ZEXT416((uint)(fVar21 + 0.5)),1);
+        (cgGlobals->predictedPlayerState).delta_angles.v[0] = (fVar21 - auVar3._0_4_) * 360.0;
+        auVar3 = vroundss_avx(auVar24,ZEXT416((uint)((cgGlobals->predictedPlayerState).delta_angles.
+                                                     v[1] * 182.04445 + 0.5)),1);
+        auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
+        fVar21 = auVar3._0_4_ * 1.5258789e-05;
+        auVar3 = vroundss_avx(auVar24,ZEXT416((uint)(fVar21 + 0.5)),1);
+        (cgGlobals->predictedPlayerState).delta_angles.v[1] = (fVar21 - auVar3._0_4_) * 360.0;
+        auVar3 = vroundss_avx(auVar24,ZEXT416((uint)((cgGlobals->predictedPlayerState).delta_angles.
+                                                     v[2] * 182.04445 + 0.5)),1);
+        auVar3 = vcvtdq2ps_avx(ZEXT416((int)auVar3._0_4_ & 0xffff));
+        fVar21 = auVar3._0_4_ * 1.5258789e-05;
+        auVar3 = vroundss_avx(auVar24,ZEXT416((uint)(fVar21 + 0.5)),1);
+        (cgGlobals->predictedPlayerState).delta_angles.v[2] = (fVar21 - auVar3._0_4_) * 360.0;
       }
 LAB_141ef62c0:
-      if ((pCVar20->ps).cursorHint == HINT_NONE) {
-        ((playerState_s *)_Dst)->cursorHintString = 0;
-        ((playerState_s *)_Dst)->cursorHintData = '\0';
-        ((playerState_s *)_Dst)->cursorHintClass = USE_CLASS_GENTITY;
-        ((playerState_s *)_Dst)->cursorHintEntIndex = 0x7ff;
+      if ((nextSnap->ps).cursorHint == HINT_NONE) {
+        ((playerState_s *)outPs)->cursorHintString = 0;
+        ((playerState_s *)outPs)->cursorHintData = '\0';
+        ((playerState_s *)outPs)->cursorHintClass = USE_CLASS_GENTITY;
+        ((playerState_s *)outPs)->cursorHintEntIndex = 0x7ff;
       }
       CG_Vehicle_InterpolatePlayerState
-                (param_1,(snapshot_t *)uVar19,(snapshot_t *)pCVar20,fVar33,(playerState_s *)_Dst);
-      if (param_3) {
-        pvVar2 = &(pCVar20->ps).worldUpAngles;
-        pvVar3 = &(((CgSnapshotMP *)uVar19)->ps).worldUpAngles;
-        if ((((pvVar2->v[0] != pvVar3->v[0]) ||
-             ((pCVar20->ps).worldUpAngles.v[1] != (((CgSnapshotMP *)uVar19)->ps).worldUpAngles.v[1])
-             ) || ((pCVar20->ps).worldUpAngles.v[2] !=
-                   (((CgSnapshotMP *)uVar19)->ps).worldUpAngles.v[2])) && (bVar15)) {
-          BgSpaceship::AngleLerp(pvVar3,pvVar2,fVar33,&((playerState_s *)_Dst)->worldUpAngles);
+                (localClientNum,(snapshot_t *)prevSnap,(snapshot_t *)nextSnap,frameInterpolation,
+                 (playerState_s *)outPs);
+      if (interpolateWorldUp) {
+        end = &(nextSnap->ps).worldUpAngles;
+        start = &(((CgSnapshotMP *)prevSnap)->ps).worldUpAngles;
+        if ((((end->v[0] != start->v[0]) ||
+             ((nextSnap->ps).worldUpAngles.v[1] !=
+              (((CgSnapshotMP *)prevSnap)->ps).worldUpAngles.v[1])) ||
+            ((nextSnap->ps).worldUpAngles.v[2] !=
+             (((CgSnapshotMP *)prevSnap)->ps).worldUpAngles.v[2])) && (bVar11)) {
+          BgSpaceship::AngleLerp
+                    (start,end,frameInterpolation,&((playerState_s *)outPs)->worldUpAngles);
         }
       }
       CG_FireAnimStabilizer_InterpolatePlayerState
-                (param_1,(CgSnapshotMP *)uVar19,pCVar20,(playerState_s *)_Dst);
-      if (bVar15) {
-        CG_PlayerState_InterpolateSlopeProperties(param_1,(playerState_s *)_Dst);
+                (localClientNum,(CgSnapshotMP *)prevSnap,nextSnap,(playerState_s *)outPs);
+      if (bVar11) {
+        CG_PlayerState_InterpolateSlopeProperties(localClientNum,(playerState_s *)outPs);
       }
-      fVar29 = 1.0;
-      (((playerState_s *)_Dst)->weapCommon).crouchProneBlendMap =
-           (int)((float)(((CgSnapshotMP *)uVar19)->ps).weapCommon.crouchProneBlendMap *
-                 (1.0 - fVar33) + (float)(pCVar20->ps).weapCommon.crouchProneBlendMap * fVar33);
-      if (!bVar13) {
+      fVar21 = 1.0;
+      (((playerState_s *)outPs)->weapCommon).crouchProneBlendMap =
+           (int)((float)(((CgSnapshotMP *)prevSnap)->ps).weapCommon.crouchProneBlendMap *
+                 (1.0 - frameInterpolation) +
+                (float)(nextSnap->ps).weapCommon.crouchProneBlendMap * frameInterpolation);
+      if (!bVar9) {
         CG_View_UpdatePlayerView
-                  (param_1,true,pcVar18->frametime,((playerState_s *)_Dst)->inputTimeInterpolated,
-                   ((playerState_s *)_Dst)->serverTimeInterpolated,&pcVar18->predictedViewState);
-        iVar5 = (pcVar18->predictedPlayerState).clientNum;
-        cVar17 = (**(code **)(*(longlong *)pcVar18 + 0x48))(pcVar18,iVar5);
-        if ((cVar17 != '\0') &&
-           (pcVar21 = CG_GetCharacterInfo(pcVar18,iVar5), pcVar21 != (characterInfo_t *)0x0)) {
-          fVar28 = CG_TraceGroundWorkers_GetTraceOffset();
-          bVar13 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                   ::TestFlagInternal(&(((CgSnapshotMP *)uVar19)->ps).pm_flags,ACTIVE,6);
-          if (bVar13) {
-            YawVectors((pcVar21->legs).yawAngle,&local_e0,&local_100);
-            local_100._0_8_ = *(undefined8 *)&((playerState_s *)_Dst)->origin;
-            local_100.v[2] = fVar28 + (((playerState_s *)_Dst)->origin).v[2];
+                  (localClientNum,true,cgGlobals->frametime,
+                   ((playerState_s *)outPs)->inputTimeInterpolated,
+                   ((playerState_s *)outPs)->serverTimeInterpolated,&cgGlobals->predictedViewState);
+        iVar1 = (cgGlobals->predictedPlayerState).clientNum;
+        cVar13 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,iVar1);
+        if ((cVar13 != '\0') &&
+           (pcVar14 = CG_GetCharacterInfo(cgGlobals,iVar1), pcVar14 != (characterInfo_t *)0x0)) {
+          fVar20 = CG_TraceGroundWorkers_GetTraceOffset();
+          bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&(((CgSnapshotMP *)prevSnap)->ps).pm_flags,ACTIVE,6);
+          if (bVar9) {
+            YawVectors((pcVar14->legs).yawAngle,&local_e0,&local_100);
+            local_100._0_8_ = *(undefined8 *)&((playerState_s *)outPs)->origin;
+            local_100.v[2] = fVar20 + (((playerState_s *)outPs)->origin).v[2];
             local_f0 = (CgSnapshotMP *)
-                       CONCAT44(local_e0.v[1] * 32.0 + (((playerState_s *)_Dst)->origin).v[1],
-                                local_e0.v[0] * 32.0 + (((playerState_s *)_Dst)->origin).v[0]);
+                       CONCAT44(local_e0.v[1] * 32.0 + (((playerState_s *)outPs)->origin).v[1],
+                                local_e0.v[0] * 32.0 + (((playerState_s *)outPs)->origin).v[0]);
             local_e8 = local_e0.v[2] * 32.0 + local_100.v[2];
           }
           else {
-            local_f0 = *(CgSnapshotMP **)&((playerState_s *)_Dst)->origin;
-            local_100._0_8_ = *(undefined8 *)&((playerState_s *)_Dst)->origin;
-            local_100.v[2] = fVar28 + (((playerState_s *)_Dst)->origin).v[2];
-            local_e8 = (((playerState_s *)_Dst)->origin).v[2] - fVar28 * fVar29;
+            local_f0 = *(CgSnapshotMP **)&((playerState_s *)outPs)->origin;
+            local_100._0_8_ = *(undefined8 *)&((playerState_s *)outPs)->origin;
+            local_100.v[2] = fVar20 + (((playerState_s *)outPs)->origin).v[2];
+            local_e8 = (((playerState_s *)outPs)->origin).v[2] - fVar20 * fVar21;
           }
           local_200.start._0_8_ = local_100._0_8_;
           local_200.start.v[2] = local_100.v[2];
@@ -1062,41 +1076,47 @@ LAB_141ef62c0:
           local_200.isLeft = false;
           local_200.footstepFlags = SCRIPTABLE_FOOTSTEP_NONE;
           local_200.footstepVFX = (FootstepVFX *)0x0;
-          local_200.entNum = iVar5;
+          local_200.entNum = iVar1;
           CG_TraceGroundWorkers_AddEvent(&local_200);
         }
       }
-      pDVar22 = (pCVar20->ps).doorState;
-      pDVar23 = pDVar22;
+      pDVar15 = (nextSnap->ps).doorState;
+      nextDoorState = pDVar15;
       do {
         CG_Door_InterpolateDoorState
-                  ((DoorState *)((longlong)pDVar23 + uVar19 + (0x424 - (longlong)pDVar22)),pDVar23,
-                   fVar33,(DoorState *)(_Dst + (0x3fc - (longlong)pDVar22) + (longlong)pDVar23));
-        pDVar23 = pDVar23 + 1;
-        lVar27 = lVar27 + -1;
-      } while (lVar27 != 0);
-      CGMovingPlatforms::InterpolatePlayerLocalOffset(ppVar1,_Src,fVar33,(playerState_s *)_Dst);
-      CG_DrawDebug_Player_InterpolatePs(param_1);
+                  ((DoorState *)((longlong)nextDoorState + prevSnap + (0x424 - (longlong)pDVar15)),
+                   nextDoorState,frameInterpolation,
+                   (DoorState *)(outPs + (0x3fc - (longlong)pDVar15) + (longlong)nextDoorState));
+        nextDoorState = nextDoorState + 1;
+        lVar19 = lVar19 + -1;
+      } while (lVar19 != 0);
+      CGMovingPlatforms::InterpolatePlayerLocalOffset
+                (prevPs,nextPs,frameInterpolation,(playerState_s *)outPs);
+      CG_DrawDebug_Player_InterpolatePs(localClientNum);
       return;
     }
-    if (bVar13) {
+    if (bVar9) {
       return;
     }
-    if ((iVar5 == iVar6) && (bVar15)) {
-      pcVar18->originInterpolated = true;
+    if ((iVar1 == iVar2) && (bVar11)) {
+      cgGlobals->originInterpolated = true;
     }
-    CGMovingPlatforms::InterpolatePlayerLocalOffset(ppVar1,_Src,fVar33,(playerState_s *)_Dst);
+    CGMovingPlatforms::InterpolatePlayerLocalOffset
+              (prevPs,nextPs,frameInterpolation,(playerState_s *)outPs);
   }
   else {
     CG_Predict_InterpolatePlayerState
-              (param_1,true,fVar33,&((CgSnapshotMP *)uVar19)->ps,_Src,(playerState_s *)_Dst);
-    if (bVar13) {
+              (localClientNum,true,frameInterpolation,&((CgSnapshotMP *)prevSnap)->ps,nextPs,
+               (playerState_s *)outPs);
+    if (bVar9) {
       return;
     }
   }
   CG_View_UpdatePlayerView
-            (param_1,true,pcVar18->frametime,(pcVar18->predictedPlayerState).inputTimeInterpolated,
-             (pcVar18->predictedPlayerState).serverTimeInterpolated,&pcVar18->predictedViewState);
+            (localClientNum,true,cgGlobals->frametime,
+             (cgGlobals->predictedPlayerState).inputTimeInterpolated,
+             (cgGlobals->predictedPlayerState).serverTimeInterpolated,&cgGlobals->predictedViewState
+            );
   return;
 }
 
@@ -1119,12 +1139,12 @@ LAB_141ef62c0:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_ClearSavedPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PredictMP_ClearSavedPlayerState(LocalClientNum_t localClientNum)
 
 {
   CgGlobalsMP *pCVar1;
   
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   pCVar1->_padding_ = 0;
   pCVar1->_padding_ = 0;
   *(undefined4 *)&pCVar1->_padding_ = 0;
@@ -1159,12 +1179,12 @@ void __cdecl CG_PredictMP_ClearSavedPlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_SavePlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PredictMP_SavePlayerState(LocalClientNum_t localClientNum)
 
 {
   CgGlobalsMP *pCVar1;
   
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   *(int *)&pCVar1->_padding_ = (int)pCVar1->_padding_;
   *(undefined4 *)((longlong)&pCVar1->_padding_ + 4) =
        *(undefined4 *)((longlong)&pCVar1->_padding_ + 4);
@@ -1225,164 +1245,167 @@ void __cdecl CG_PredictMP_SavePlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "CameraType": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_SetupPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PredictMP_SetupPlayerState(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *_Src;
+  playerState_s *ps;
   float fVar1;
   ushort uVar2;
-  CameraType CVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  cg_t *pcVar7;
+  CameraType nextCameraType;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
+  cg_t *pcVar6;
+  CgSnapshotMP *pCVar7;
+  CgHandler *handler;
   CgSnapshotMP *pCVar8;
-  CgHandler *pCVar9;
-  CgSnapshotMP *pCVar10;
-  float fVar11;
+  float fVar9;
   
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  (pcVar7->refdef).viewOffsetPrev.v[0] = (pcVar7->refdef).viewOffset.v[0];
-  (pcVar7->refdef).viewOffsetPrev.v[1] = (pcVar7->refdef).viewOffset.v[1];
-  (pcVar7->refdef).viewOffsetPrev.v[2] = (pcVar7->refdef).viewOffset.v[2];
-  pcVar7->physicsTime = pcVar7->nextSnap->serverTime;
-  pCVar8 = CG_SnapshotMP_GetNextSnap(param_1);
-  if (pCVar8 == (CgSnapshotMP *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  (pcVar6->refdef).viewOffsetPrev.v[0] = (pcVar6->refdef).viewOffset.v[0];
+  (pcVar6->refdef).viewOffsetPrev.v[1] = (pcVar6->refdef).viewOffset.v[1];
+  (pcVar6->refdef).viewOffsetPrev.v[2] = (pcVar6->refdef).viewOffset.v[2];
+  pcVar6->physicsTime = pcVar6->nextSnap->serverTime;
+  pCVar7 = CG_SnapshotMP_GetNextSnap(localClientNum);
+  if (pCVar7 == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x25c,
                        ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
   }
-  _Src = &pCVar8->ps;
-  pCVar9 = CgHandler::getHandler(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  ps = &pCVar7->ps;
+  handler = CgHandler::getHandler(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
   BG_UpdateWeaponAnimArrays
-            ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],_Src,(BgHandler *)pCVar9);
-  bVar5 = CG_View_IsKillCamEntityView(param_1);
-  if (bVar5) {
-    CG_KillCam_UpdateKillCamEntityViewOffset(param_1);
+            ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps,(BgHandler *)handler);
+  bVar4 = CG_View_IsKillCamEntityView(localClientNum);
+  if (bVar4) {
+    CG_KillCam_UpdateKillCamEntityViewOffset(localClientNum);
   }
   else {
-    iVar6 = CG_IsCinematicCameraActive(param_1);
-    if ((iVar6 != 0) || (bVar5 = CG_ModelPreviewerNeedsVieworgInterpSkipped(param_1), bVar5)) {
-      RefdefView_GetOrg(&(pcVar7->refdef).view,&(pcVar7->refdef).viewOffset);
+    iVar5 = CG_IsCinematicCameraActive(localClientNum);
+    if ((iVar5 != 0) || (bVar4 = CG_ModelPreviewerNeedsVieworgInterpSkipped(localClientNum), bVar4))
+    {
+      RefdefView_GetOrg(&(pcVar6->refdef).view,&(pcVar6->refdef).viewOffset);
     }
     else {
-      bVar5 = CG_Weapons_GetWeaponViewRoughOriginIfValid(param_1,_Src,&(pcVar7->refdef).viewOffset);
-      if (!bVar5) {
-        if (((pCVar8->ps).pm_type == 3) ||
-           (((bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                      ::TestFlagInternal(&(pCVar8->ps).otherFlags,ACTIVE,1), !bVar5 &&
-             (((pCVar8->ps).linkFlags.m_flags[0] & 0x44) == 0)) &&
-            (iVar6 = BG_GetRemoteControlledVehicleEntityNum(_Src,(BgHandler *)pCVar9),
-            iVar6 == 0x7ff)))) {
-          iVar6 = (pCVar8->ps).vehicleState.entity;
-          pCVar10 = CG_SnapshotMP_GetPrevSnap(param_1);
-          if (iVar6 == 0x7ff) {
-            if (pCVar10 == (CgSnapshotMP *)0x0) {
+      bVar4 = CG_Weapons_GetWeaponViewRoughOriginIfValid
+                        (localClientNum,ps,&(pcVar6->refdef).viewOffset);
+      if (!bVar4) {
+        if (((pCVar7->ps).pm_type == 3) ||
+           (((bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                      ::TestFlagInternal(&(pCVar7->ps).otherFlags,ACTIVE,1), !bVar4 &&
+             (((pCVar7->ps).linkFlags.m_flags[0] & 0x44) == 0)) &&
+            (iVar5 = BG_GetRemoteControlledVehicleEntityNum(ps,(BgHandler *)handler), iVar5 == 0x7ff
+            )))) {
+          iVar5 = (pCVar7->ps).vehicleState.entity;
+          pCVar8 = CG_SnapshotMP_GetPrevSnap(localClientNum);
+          if (iVar5 == 0x7ff) {
+            if (pCVar8 == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp"
                                  ,0x293,ASSERT_TYPE_ASSERT,"(prevSnap)","%s");
             }
-            CVar3 = (pCVar8->ps).cameraTypeIndex;
-            if (((pCVar10->ps).cameraTypeIndex == CVar3) ||
-               (bVar5 = CG_Camera_ShouldInterpolateViewTransition(param_1,CVar3), bVar5)) {
-              fVar11 = pcVar7->frameInterpolation;
-              (pcVar7->refdef).viewOffset.v[0] =
-                   ((pCVar8->ps).origin.v[0] - (pCVar10->ps).origin.v[0]) * fVar11 +
-                   (pCVar10->ps).origin.v[0];
-              (pcVar7->refdef).viewOffset.v[1] =
-                   ((pCVar8->ps).origin.v[1] - (pCVar10->ps).origin.v[1]) * fVar11 +
-                   (pCVar10->ps).origin.v[1];
-              fVar11 = ((pCVar8->ps).origin.v[2] - (pCVar10->ps).origin.v[2]) * fVar11 +
-                       (pCVar10->ps).origin.v[2];
+            nextCameraType = (pCVar7->ps).cameraTypeIndex;
+            if (((pCVar8->ps).cameraTypeIndex == nextCameraType) ||
+               (bVar4 = CG_Camera_ShouldInterpolateViewTransition(localClientNum,nextCameraType),
+               bVar4)) {
+              fVar9 = pcVar6->frameInterpolation;
+              (pcVar6->refdef).viewOffset.v[0] =
+                   ((pCVar7->ps).origin.v[0] - (pCVar8->ps).origin.v[0]) * fVar9 +
+                   (pCVar8->ps).origin.v[0];
+              (pcVar6->refdef).viewOffset.v[1] =
+                   ((pCVar7->ps).origin.v[1] - (pCVar8->ps).origin.v[1]) * fVar9 +
+                   (pCVar8->ps).origin.v[1];
+              fVar9 = ((pCVar7->ps).origin.v[2] - (pCVar8->ps).origin.v[2]) * fVar9 +
+                      (pCVar8->ps).origin.v[2];
             }
             else {
-              (pcVar7->refdef).viewOffset.v[0] = (pCVar8->ps).origin.v[0];
-              (pcVar7->refdef).viewOffset.v[1] = (pCVar8->ps).origin.v[1];
-              fVar11 = (pCVar8->ps).origin.v[2];
+              (pcVar6->refdef).viewOffset.v[0] = (pCVar7->ps).origin.v[0];
+              (pcVar6->refdef).viewOffset.v[1] = (pCVar7->ps).origin.v[1];
+              fVar9 = (pCVar7->ps).origin.v[2];
             }
-            (pcVar7->refdef).viewOffset.v[2] = fVar11;
+            (pcVar6->refdef).viewOffset.v[2] = fVar9;
           }
           else {
-            if (pCVar10 == (CgSnapshotMP *)0x0) {
+            if (pCVar8 == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp"
                                  ,0x28b,ASSERT_TYPE_ASSERT,"(prevSnap)","%s");
             }
-            fVar11 = pcVar7->frameInterpolation;
-            fVar1 = (pCVar10->ps).vehicleState.origin.v[0];
-            (pcVar7->refdef).viewOffset.v[0] =
-                 ((pCVar8->ps).vehicleState.origin.v[0] - fVar1) * fVar11 + fVar1;
-            fVar1 = (pCVar10->ps).vehicleState.origin.v[1];
-            (pcVar7->refdef).viewOffset.v[1] =
-                 ((pCVar8->ps).vehicleState.origin.v[1] - fVar1) * fVar11 + fVar1;
-            fVar1 = (pCVar10->ps).vehicleState.origin.v[2];
-            (pcVar7->refdef).viewOffset.v[2] =
-                 ((pCVar8->ps).vehicleState.origin.v[2] - fVar1) * fVar11 + fVar1;
+            fVar9 = pcVar6->frameInterpolation;
+            fVar1 = (pCVar8->ps).vehicleState.origin.v[0];
+            (pcVar6->refdef).viewOffset.v[0] =
+                 ((pCVar7->ps).vehicleState.origin.v[0] - fVar1) * fVar9 + fVar1;
+            fVar1 = (pCVar8->ps).vehicleState.origin.v[1];
+            (pcVar6->refdef).viewOffset.v[1] =
+                 ((pCVar7->ps).vehicleState.origin.v[1] - fVar1) * fVar9 + fVar1;
+            fVar1 = (pCVar8->ps).vehicleState.origin.v[2];
+            (pcVar6->refdef).viewOffset.v[2] =
+                 ((pCVar7->ps).vehicleState.origin.v[2] - fVar1) * fVar9 + fVar1;
           }
-          (pcVar7->refdef).viewOffset.v[2] =
-               (pCVar8->ps).viewHeightCurrent + (pcVar7->refdef).viewOffset.v[2];
+          (pcVar6->refdef).viewOffset.v[2] =
+               (pCVar7->ps).viewHeightCurrent + (pcVar6->refdef).viewOffset.v[2];
         }
         else {
-          RefdefView_GetOrg(&(pcVar7->refdef).view,&(pcVar7->refdef).viewOffset);
+          RefdefView_GetOrg(&(pcVar6->refdef).view,&(pcVar6->refdef).viewOffset);
         }
-        CG_ViewMP_GetCorpseViewPosition(param_1,&(pcVar7->refdef).viewOffset,false);
+        CG_ViewMP_GetCorpseViewPosition(localClientNum,&(pcVar6->refdef).viewOffset,false);
       }
     }
   }
-  pdVar4 = DVARBOOL_cg_drawPlayerBoundingBox;
+  pdVar3 = DVARBOOL_cg_drawPlayerBoundingBox;
   if (DVARBOOL_cg_drawPlayerBoundingBox == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawPlayerBoundingBox);
-  if ((pdVar4->current).enabled == false) {
-    if (_Src == (playerState_s *)0x0) {
+  if ((pdVar3->current).enabled == false) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x979,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&(pCVar8->ps).otherFlags,ACTIVE,0x20);
-    if (!bVar5) goto LAB_141ef871e;
+    bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&(pCVar7->ps).otherFlags,ACTIVE,0x20);
+    if (!bVar4) goto LAB_141ef871e;
   }
-  CG_DebugBox(&(pCVar8->ps).origin,&pcVar7->playerBox,(pCVar8->ps).viewangles.v[1],&colorRed,1,0);
+  CG_DebugBox(&(pCVar7->ps).origin,&pcVar6->playerBox,(pCVar7->ps).viewangles.v[1],&colorRed,1,0);
 LAB_141ef871e:
-  bVar5 = CG_PredictMP_ShouldRunPrediction(param_1);
-  if (!bVar5) {
-    CG_PredictMP_InterpolatePlayerState(param_1,1,true);
+  bVar4 = CG_PredictMP_ShouldRunPrediction(localClientNum);
+  if (!bVar4) {
+    CG_PredictMP_InterpolatePlayerState(localClientNum,1,true);
     return;
   }
-  iVar6 = (pCVar8->ps).pm_type;
-  if (((iVar6 != 1) && (iVar6 != 8)) &&
-     ((((pCVar8->ps).linkFlags.m_flags[0] >> 2 & 1) == 0 &&
-      (bVar5 = CG_PredictMP_IsExecutionBlockingPrediction(_Src), !bVar5)))) {
-    uVar2 = (pCVar8->ps).groundEntityNum;
+  iVar5 = (pCVar7->ps).pm_type;
+  if (((iVar5 != 1) && (iVar5 != 8)) &&
+     ((((pCVar7->ps).linkFlags.m_flags[0] >> 2 & 1) == 0 &&
+      (bVar4 = CG_PredictMP_IsExecutionBlockingPrediction(ps), !bVar4)))) {
+    uVar2 = (pCVar7->ps).groundEntityNum;
     if ((((short)uVar2 < 1) || (0x7fd < uVar2)) &&
-       (iVar6 = BGMovingPlatforms::IsOnMovingPlatform(&pcVar7->predictedPlayerState), iVar6 == 0)) {
-      iVar6 = pcVar7->time;
+       (iVar5 = BGMovingPlatforms::IsOnMovingPlatform(&pcVar6->predictedPlayerState), iVar5 == 0)) {
+      iVar5 = pcVar6->time;
     }
     else {
-      iVar6 = pcVar7->time;
-      pcVar7->groundEntityTime = iVar6;
+      iVar5 = pcVar6->time;
+      pcVar6->groundEntityTime = iVar5;
     }
-    if (999 < (uint)(iVar6 - pcVar7->groundEntityTime)) {
+    if (999 < (uint)(iVar5 - pcVar6->groundEntityTime)) {
       return;
     }
-    memcpy(&pcVar7->predictedPlayerState,_Src,0x53a4);
-    (pcVar7->predictedPlayerState).commandTimeInterpolated =
-         (pcVar7->predictedPlayerState).commandTime;
-    (pcVar7->predictedPlayerState).serverTimeInterpolated =
-         (pcVar7->predictedPlayerState).serverTime;
-    (pcVar7->predictedPlayerState).inputTimeInterpolated = (pcVar7->predictedPlayerState).inputTime;
+    memcpy(&pcVar6->predictedPlayerState,ps,0x53a4);
+    (pcVar6->predictedPlayerState).commandTimeInterpolated =
+         (pcVar6->predictedPlayerState).commandTime;
+    (pcVar6->predictedPlayerState).serverTimeInterpolated =
+         (pcVar6->predictedPlayerState).serverTime;
+    (pcVar6->predictedPlayerState).inputTimeInterpolated = (pcVar6->predictedPlayerState).inputTime;
     return;
   }
-  CG_PredictMP_InterpolatePlayerState(param_1,0,false);
+  CG_PredictMP_InterpolatePlayerState(localClientNum,0,false);
   return;
 }
 
@@ -1394,33 +1417,34 @@ LAB_141ef871e:
 
 void __cdecl
 CG_PredictMP_InitPMove
-          (LocalClientNum_t param_1,BgGroundState *param_2,BgGroundPersistentState *param_3,
-          Bounds *param_4,MountHintProperties *param_5)
+          (LocalClientNum_t localClientNum,BgGroundState *playerGround,
+          BgGroundPersistentState *playerGroundPersistent,Bounds *playerBounds,
+          MountHintProperties *mountHint)
 
 {
-  if (param_2 == (BgGroundState *)0x0) {
+  if (playerGround == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x2ce,
                        ASSERT_TYPE_ASSERT,"(playerGround)","%s");
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (playerBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x2cf,
                        ASSERT_TYPE_ASSERT,"(playerBounds)","%s");
   }
-  *(undefined8 *)&cg_pmove[(int)param_1].field_0x8 = 0;
-  *(LocalClientNum_t *)&cg_pmove[(int)param_1].field_0x37c = param_1;
-  *(Bounds **)&cg_pmove[(int)param_1].field_0x3a0 = param_4;
-  *(BgGroundState **)&cg_pmove[(int)param_1].field_0x3a8 = param_2;
-  *(BgGroundPersistentState **)&cg_pmove[(int)param_1].field_0x3b0 = param_3;
-  *(undefined4 *)&cg_pmove[(int)param_1].field_0x3e0 = 0;
-  cg_pmove[(int)param_1].field_0x3e4 = 0;
-  *(MountHintProperties **)&cg_pmove[(int)param_1].field_0x328 = param_5;
-  *(undefined4 *)&cg_pmove[(int)param_1].field_0x2e4 = 0;
-  *(undefined4 *)&cg_pmove[(int)param_1].field_0x384 = 0;
-  cg_pmove[(int)param_1].field_0x34c = 0;
-  cg_pmove[(int)param_1].field_0x34e = 0;
-  CgPMove::InitExternalSystems(cg_pmove + (int)param_1);
+  *(undefined8 *)&cg_pmove[(int)localClientNum].field_0x8 = 0;
+  *(LocalClientNum_t *)&cg_pmove[(int)localClientNum].field_0x37c = localClientNum;
+  *(Bounds **)&cg_pmove[(int)localClientNum].field_0x3a0 = playerBounds;
+  *(BgGroundState **)&cg_pmove[(int)localClientNum].field_0x3a8 = playerGround;
+  *(BgGroundPersistentState **)&cg_pmove[(int)localClientNum].field_0x3b0 = playerGroundPersistent;
+  *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x3e0 = 0;
+  cg_pmove[(int)localClientNum].field_0x3e4 = 0;
+  *(MountHintProperties **)&cg_pmove[(int)localClientNum].field_0x328 = mountHint;
+  *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x2e4 = 0;
+  *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x384 = 0;
+  cg_pmove[(int)localClientNum].field_0x34c = 0;
+  cg_pmove[(int)localClientNum].field_0x34e = 0;
+  CgPMove::InitExternalSystems(cg_pmove + (int)localClientNum);
   return;
 }
 
@@ -1460,7 +1484,8 @@ CG_PredictMP_InitPMove
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 void __cdecl
-CG_PredictMP_UpdatePMove(pmove_t *param_1,playerState_s *param_2,bool param_3,bool param_4)
+CG_PredictMP_UpdatePMove
+          (pmove_t *pm,playerState_s *playerState,bool isInitialCall,bool isExtrapolation)
 
 {
   LocalClientNum_t LVar1;
@@ -1472,15 +1497,15 @@ CG_PredictMP_UpdatePMove(pmove_t *param_1,playerState_s *param_2,bool param_3,bo
   int iVar7;
   cg_t *pcVar8;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  param_1->isExtrapolation = param_4;
-  LVar1 = param_1->localClientNum;
-  param_1->ps = param_2;
-  param_1->initialCall = param_3;
+  pm->isExtrapolation = isExtrapolation;
+  LVar1 = pm->localClientNum;
+  pm->ps = playerState;
+  pm->initialCall = isInitialCall;
   if ((uint)cl_maxLocalClients <= LVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
@@ -1507,46 +1532,46 @@ CG_PredictMP_UpdatePMove(pmove_t *param_1,playerState_s *param_2,bool param_3,bo
                        "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                        "%s\n\tClient active data has not been setup");
   }
-  if ((LVar1 == cls.m_localClientsActive.firstActiveIndex) && (param_3)) {
+  if ((LVar1 == cls.m_localClientsActive.firstActiveIndex) && (isInitialCall)) {
     bVar6 = true;
   }
-  else if ((LVar1 == cls.m_localClientsActive.firstActiveIndex) || (param_3)) {
+  else if ((LVar1 == cls.m_localClientsActive.firstActiveIndex) || (isInitialCall)) {
     bVar6 = false;
   }
   else {
     bVar6 = true;
   }
-  if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+  if (LOCAL_CLIENT_1 < pm->localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0xfe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  cVar2 = clientUIActives[(int)param_1->localClientNum].migrationState;
-  pcVar8 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  cVar2 = clientUIActives[(int)pm->localClientNum].migrationState;
+  pcVar8 = CG_GetLocalClientGlobals(pm->localClientNum);
   bVar4 = false;
   if (cVar2 == CMSTATE_INACTIVE) {
     bVar4 = bVar6;
   }
   if (bVar4) {
     CGMovingPlatformClient::UpdatePredictedClient
-              (&pcVar8->movingPlatforms,param_1->localClientNum,param_1,&pcVar8->moverTransform,
+              (&pcVar8->movingPlatforms,pm->localClientNum,pm,&pcVar8->moverTransform,
                &pcVar8->originMoverLocal);
   }
-  iVar3 = param_1->ps->pm_type;
+  iVar3 = pm->ps->pm_type;
   if (iVar3 < 7) {
     iVar7 = 0x2014011;
     if (iVar3 == 5) {
       iVar7 = 0x800a91;
     }
-    param_1->tracemask = iVar7;
+    pm->tracemask = iVar7;
   }
   else {
-    param_1->tracemask = 0x10011;
+    pm->tracemask = 0x10011;
   }
-  CG_Door_GetPMoveData(param_1);
-  param_1->footstepEventType = (entity_event_t *)0x0;
+  CG_Door_GetPMoveData(pm);
+  pm->footstepEventType = (entity_event_t *)0x0;
   pdVar5 = DVARBOOL_killswitch_footstep_player_moveblend_enabled;
   if (DVARBOOL_killswitch_footstep_player_moveblend_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1557,7 +1582,7 @@ CG_PredictMP_UpdatePMove(pmove_t *param_1,playerState_s *param_2,bool param_3,bo
   if ((pdVar5->current).enabled != false) {
     bVar6 = Com_GameMode_SupportsFeature(FOOTSTEP_MOVETYPE_BLEND);
     if (bVar6) {
-      param_1->footstepEventType = &pcVar8->footstepEventType;
+      pm->footstepEventType = &pcVar8->footstepEventType;
     }
   }
   return;
@@ -1571,23 +1596,23 @@ CG_PredictMP_UpdatePMove(pmove_t *param_1,playerState_s *param_2,bool param_3,bo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Weapon * __cdecl BG_GetServerDObjHeldWeaponForPlayer(BgWeaponMap *param_1,playerState_s *param_2)
+Weapon * __cdecl BG_GetServerDObjHeldWeaponForPlayer(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   Weapon *pWVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x311,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x312,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar1 = BgWeaponMap::GetWeapon
-                     (param_1,(BgWeaponHandle)(param_2->serverDobjHeldWeapon).m_mapEntryId);
+  pWVar1 = BgWeaponMap::GetWeapon(weaponMap,(BgWeaponHandle)(ps->serverDobjHeldWeapon).m_mapEntryId)
+  ;
   return pWVar1;
 }
 
@@ -1604,31 +1629,31 @@ Weapon * __cdecl BG_GetServerDObjHeldWeaponForPlayer(BgWeaponMap *param_1,player
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_PredictMP_ShouldProcessMove(pmove_t *param_1,usercmd_s *param_2)
+bool __cdecl CG_PredictMP_ShouldProcessMove(pmove_t *pm,usercmd_s *latestCmd)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x32f,
                        ASSERT_TYPE_ASSERT,"(pm->ps)","%s");
   }
-  if (param_2 == (usercmd_s *)0x0) {
+  if (latestCmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x330,
                        ASSERT_TYPE_ASSERT,"(latestCmd)","%s");
   }
-  iVar1 = (param_1->cmd).commandTime;
-  if ((((param_1->ps->commandTime <= iVar1) &&
-       (iVar2 = (param_1->cmd).serverTime, param_1->ps->serverTime <= iVar2)) &&
-      (iVar1 <= param_2->commandTime)) && (iVar2 <= param_2->serverTime)) {
+  iVar1 = (pm->cmd).commandTime;
+  if ((((pm->ps->commandTime <= iVar1) &&
+       (iVar2 = (pm->cmd).serverTime, pm->ps->serverTime <= iVar2)) &&
+      (iVar1 <= latestCmd->commandTime)) && (iVar2 <= latestCmd->serverTime)) {
     return true;
   }
   return false;
@@ -1671,7 +1696,8 @@ bool __cdecl CG_PredictMP_ShouldProcessMove(pmove_t *param_1,usercmd_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-bool __cdecl CG_PredictMP_PredictPlayerState_Internal(LocalClientNum_t param_1,int param_2)
+bool __cdecl
+CG_PredictMP_PredictPlayerState_Internal(LocalClientNum_t localClientNum,int initialCall)
 
 {
   longlong lVar1;
@@ -1684,14 +1710,14 @@ bool __cdecl CG_PredictMP_PredictPlayerState_Internal(LocalClientNum_t param_1,i
   int iVar8;
   entity_event_t eVar9;
   CgGlobalsMP *pCVar10;
-  ClActiveClient *pCVar11;
+  ClActiveClient *activeClient;
   CgPlayer_Asm *this;
-  cg_t *pcVar12;
-  centity_t **ppcVar13;
-  pmove_t *ppVar14;
-  playerState_s *ppVar15;
-  bool bVar16;
-  int iVar17;
+  cg_t *pcVar11;
+  centity_t **ppcVar12;
+  pmove_t *pm;
+  playerState_s *playerState;
+  bool bVar13;
+  int cmdNumber;
   undefined1 auStackY_2d8 [32];
   uint local_284;
   usercmd_s *local_280;
@@ -1705,29 +1731,29 @@ bool __cdecl CG_PredictMP_PredictPlayerState_Internal(LocalClientNum_t param_1,i
   local_268 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_2d8;
   Profile_Begin(0x1ad);
-  pCVar10 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar10 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   local_270 = pCVar10;
   if (pCVar10->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  ppVar15 = (playerState_s *)&pCVar10->_padding_;
-  pCVar11 = ClActiveClient::GetClient(param_1);
-  iVar5 = ClActiveClient_GetCmdNumber(pCVar11);
-  bVar16 = false;
+  playerState = (playerState_s *)&pCVar10->_padding_;
+  activeClient = ClActiveClient::GetClient(localClientNum);
+  iVar5 = ClActiveClient_GetCmdNumber(activeClient);
+  bVar13 = false;
   bVar4 = false;
-  bVar3 = CG_PredictMP_ShouldRunPrediction(param_1);
+  bVar3 = CG_PredictMP_ShouldRunPrediction(localClientNum);
   if (bVar3) {
-    ppVar14 = (pmove_t *)(cg_pmove + (int)param_1);
-    local_278 = ppVar14;
-    CG_PredictMP_UpdatePMove(ppVar14,ppVar15,param_2 != 0,false);
-    iVar17 = iVar5 + -0x7f;
-    iVar6 = CL_GetUserCmd(param_1,iVar17,&local_258);
+    pm = (pmove_t *)(cg_pmove + (int)localClientNum);
+    local_278 = pm;
+    CG_PredictMP_UpdatePMove(pm,playerState,initialCall != 0,false);
+    cmdNumber = iVar5 + -0x7f;
+    iVar6 = CL_GetUserCmd(localClientNum,cmdNumber,&local_258);
     if (iVar6 == 0) {
-      iVar5 = CL_GetUserCmd(param_1,iVar5,&local_148);
+      iVar5 = CL_GetUserCmd(localClientNum,iVar5,&local_148);
       if (iVar5 != 0) {
-        BG_UpdateViewAngles_ClampDefault(ppVar15,&local_148);
+        BG_UpdateViewAngles_ClampDefault(playerState,&local_148);
       }
       pdVar2 = DVARINT_cg_showmiss;
       if (DVARINT_cg_showmiss == (dvar_t *)0x0) {
@@ -1742,80 +1768,81 @@ bool __cdecl CG_PredictMP_PredictPlayerState_Internal(LocalClientNum_t param_1,i
       }
     }
     else {
-      iVar6 = CL_GetUserCmd(param_1,iVar5,&local_148);
+      iVar6 = CL_GetUserCmd(localClientNum,iVar5,&local_148);
       if (iVar6 != 0) {
-        if (((int)*(longlong *)ppVar15 < local_148.commandTime) && (iVar17 <= iVar5)) {
-          local_280 = (usercmd_s *)&cg_pmove[(int)param_1].field_0x10;
+        if (((int)*(longlong *)playerState < local_148.commandTime) && (cmdNumber <= iVar5)) {
+          local_280 = (usercmd_s *)&cg_pmove[(int)localClientNum].field_0x10;
           do {
-            iVar6 = CL_GetUserCmd(param_1,iVar17,local_280);
+            iVar6 = CL_GetUserCmd(localClientNum,cmdNumber,local_280);
             if (((iVar6 != 0) &&
-                (iVar6 = CL_GetUserCmd(param_1,iVar17 + -1,
-                                       (usercmd_s *)&cg_pmove[(int)param_1].field_0x118), iVar6 != 0
-                )) && (bVar3 = CG_PredictMP_ShouldProcessMove(ppVar14,&local_148), bVar3)) {
+                (iVar6 = CL_GetUserCmd(localClientNum,cmdNumber + -1,
+                                       (usercmd_s *)&cg_pmove[(int)localClientNum].field_0x118),
+                iVar6 != 0)) && (bVar3 = CG_PredictMP_ShouldProcessMove(pm,&local_148), bVar3)) {
               bVar4 = *(bool *)((longlong)&pCVar10->_padding_ + 1);
-              iVar7 = BGMovingPlatforms::IsOnMovingPlatform(ppVar15);
-              iVar6 = ppVar15->commandTime;
+              iVar7 = BGMovingPlatforms::IsOnMovingPlatform(playerState);
+              iVar6 = playerState->commandTime;
               iVar8 = Com_GetUserCommandTime(local_280);
-              ppVar14 = local_278;
+              pm = local_278;
               iVar8 = iVar8 - iVar6;
               CgPMove::UpdatePredictionError((CgPMove *)local_278,iVar7 != 0,bVar4);
-              bVar4 = PM_Skydive_ShouldLockViewInput(ppVar14);
+              bVar4 = PM_Skydive_ShouldLockViewInput(pm);
               if (bVar4) {
-                lVar1 = *(longlong *)&cg_pmove[(int)param_1].field_0x8;
+                lVar1 = *(longlong *)&cg_pmove[(int)localClientNum].field_0x8;
                 *(longlong *)(lVar1 + 0x1d8) = pCVar10->_padding_;
                 *(int *)(lVar1 + 0x1e0) = (int)pCVar10->_padding_;
               }
               Profile_Begin(10);
-              bVar3 = Pmove(ppVar14);
-              bVar4 = bVar16;
+              bVar3 = Pmove(pm);
+              bVar4 = bVar13;
               if (bVar3) {
                 bVar4 = true;
               }
               Profile_EndInternal((double *)0x0);
               if (bVar4 != false) {
-                if (param_2 == 0) {
+                if (initialCall == 0) {
                   CG_View_UpdatePlayerView
-                            (param_1,true,iVar8,*(int *)&cg_pmove[(int)param_1].field_0x24,
-                             *(int *)&cg_pmove[(int)param_1].field_0x1c,
+                            (localClientNum,true,iVar8,
+                             *(int *)&cg_pmove[(int)localClientNum].field_0x24,
+                             *(int *)&cg_pmove[(int)localClientNum].field_0x1c,
                              (PlayerViewState *)&pCVar10->_padding_);
                   eVar9 = PM_Footstep_UpdateMoveType
-                                    (iVar8,ppVar14,*(float *)&cg_pmove[(int)param_1].field_0x330,
+                                    (iVar8,pm,*(float *)&cg_pmove[(int)localClientNum].field_0x330,
                                      (float *)((longlong)&pCVar10->_padding_ + 4));
-                  **(entity_event_t **)&cg_pmove[(int)param_1].field_0x3b8 = eVar9;
+                  **(entity_event_t **)&cg_pmove[(int)localClientNum].field_0x3b8 = eVar9;
                 }
                 local_284 = PM_Pmove_GetHoldRand(local_280,(playerState_s *)&pCVar10->_padding_);
-                this = CgPlayer_Asm::Singleton(param_1);
+                this = CgPlayer_Asm::Singleton(localClientNum);
                 CgPlayer_Asm::HandleMisprediction
                           (this,*(int *)((longlong)&pCVar10->_padding_ + 4),
                            (PlayerASM_State *)&pCVar10->_padding_,
                            (playerState_s *)&pCVar10->_padding_,&local_284);
               }
-              ppVar15 = (playerState_s *)&pCVar10->_padding_;
-              pcVar12 = CG_GetLocalClientGlobals(param_1);
-              bVar16 = bVar4;
-              if (((uint)(pcVar12->predictedPlayerState).pm_type < 2) &&
+              playerState = (playerState_s *)&pCVar10->_padding_;
+              pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+              bVar13 = bVar4;
+              if (((uint)(pcVar11->predictedPlayerState).pm_type < 2) &&
                  (iVar6 = 0, 0 < cg_itemEntityCount)) {
-                ppcVar13 = cg_itemEntities;
+                ppcVar12 = cg_itemEntities;
                 do {
-                  if (((*ppcVar13)->nextState).eType != ET_ITEM) {
+                  if (((*ppcVar12)->nextState).eType != ET_ITEM) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp"
                                        ,0xda,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_ITEM)"
                                        ,"%s");
                   }
-                  CG_PredictMP_TouchItem(param_1,*ppcVar13);
+                  CG_PredictMP_TouchItem(localClientNum,*ppcVar12);
                   iVar6 = iVar6 + 1;
-                  ppcVar13 = ppcVar13 + 1;
+                  ppcVar12 = ppcVar12 + 1;
                 } while (iVar6 < cg_itemEntityCount);
-                ppVar15 = (playerState_s *)&local_270->_padding_;
-                ppVar14 = local_278;
+                playerState = (playerState_s *)&local_270->_padding_;
+                pm = local_278;
                 pCVar10 = local_270;
               }
             }
-            iVar17 = iVar17 + 1;
-          } while (iVar17 <= iVar5);
+            cmdNumber = cmdNumber + 1;
+          } while (cmdNumber <= iVar5);
         }
-        *(undefined8 *)&cg_pmove[(int)param_1].field_0x3b8 = 0;
+        *(undefined8 *)&cg_pmove[(int)localClientNum].field_0x3b8 = 0;
         if (bVar4 == false) {
           if (*(char *)((longlong)&pCVar10->_padding_ + 4) == '\0') {
             *(float *)&pCVar10->_padding_ = (pCVar10->oldViewangles).v[0];
@@ -1897,18 +1924,18 @@ LAB_141ef7c20:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl CG_PredictMP_ExtrapolatePlayerState(LocalClientNum_t param_1)
+bool __cdecl CG_PredictMP_ExtrapolatePlayerState(LocalClientNum_t localClientNum)
 
 {
-  undefined1 *puVar1;
-  bool bVar2;
+  undefined1 *outCmd;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  cg_t *pcVar5;
+  cg_t *pcVar4;
   CgStatic *this;
   characterInfo_t *_Src;
-  ClActiveClient *pCVar6;
-  pmove_t *ppVar7;
+  ClActiveClient *activeClient;
+  pmove_t *pm;
   undefined1 auStackY_4848 [32];
   Mem_LargeLocal local_4810;
   undefined1 local_47f8 [14800];
@@ -1918,14 +1945,14 @@ bool __cdecl CG_PredictMP_ExtrapolatePlayerState(LocalClientNum_t param_1)
   
   local_30 = 0x141ef5084;
   local_38 = __security_cookie ^ (ulonglong)auStackY_4848;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  bVar2 = Com_FrontEndScene_IsActive();
-  if ((((!bVar2) || (bVar2 = Com_FrontEndScene_FreeCamEnabled(), !bVar2)) &&
-      (bVar2 = CG_PredictMP_ShouldRunPrediction(param_1), bVar2)) &&
-     (bVar2 = CG_Predict_ShouldRunExtrapolation(param_1), bVar2)) {
-    puVar1 = &cg_pmove[(int)param_1].field_0x10;
-    bVar2 = CL_GetExtrapolatedCmd(param_1,(usercmd_s *)puVar1);
-    if (bVar2) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  bVar1 = Com_FrontEndScene_IsActive();
+  if ((((!bVar1) || (bVar1 = Com_FrontEndScene_FreeCamEnabled(), !bVar1)) &&
+      (bVar1 = CG_PredictMP_ShouldRunPrediction(localClientNum), bVar1)) &&
+     (bVar1 = CG_Predict_ShouldRunExtrapolation(localClientNum), bVar1)) {
+    outCmd = &cg_pmove[(int)localClientNum].field_0x10;
+    bVar1 = CL_GetExtrapolatedCmd(localClientNum,(usercmd_s *)outCmd);
+    if (bVar1) {
       BSplineRelaxedCBezier::BSplineRelaxedCBezier
                 (&local_e28.viewMoveState.idleMotionCache.idleMotion1Spline);
       BSplineRelaxedCBezier::BSplineRelaxedCBezier
@@ -1935,47 +1962,49 @@ bool __cdecl CG_PredictMP_ExtrapolatePlayerState(LocalClientNum_t param_1)
       BSplineRelaxedCBezier::BSplineRelaxedCBezier
                 (&local_e28.weapMoveState.idleMotionCache.idleMotion2Spline);
       Mem_LargeLocal::Mem_LargeLocal(&local_4810,0x53a4,"playerState_t extrapolatedPlayerState");
-      this = CgStatic::GetLocalClientStatics(param_1);
-      _Src = CgStatic::GetCharacterInfo(this,pcVar5->clientNum);
-      memcpy(&local_e28,&pcVar5->predictedViewState,0xde8);
-      memcpy(local_4810.m_ptr,&pcVar5->predictedPlayerState,0x53a4);
+      this = CgStatic::GetLocalClientStatics(localClientNum);
+      _Src = CgStatic::GetCharacterInfo(this,pcVar4->clientNum);
+      memcpy(&local_e28,&pcVar4->predictedViewState,0xde8);
+      memcpy(local_4810.m_ptr,&pcVar4->predictedPlayerState,0x53a4);
       memcpy(local_47f8,_Src,0x39c8);
-      ppVar7 = (pmove_t *)(cg_pmove + (int)param_1);
-      bVar2 = Dvar_GetBool_Internal_DebugName
+      pm = (pmove_t *)(cg_pmove + (int)localClientNum);
+      bVar1 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_cg_extrapolation_full_move,"cg_extrapolation_full_move");
-      CG_PredictMP_UpdatePMove(ppVar7,local_4810.m_ptr,false,!bVar2);
-      pCVar6 = ClActiveClient::GetClient(param_1);
-      iVar3 = ClActiveClient_GetCmdNumber(pCVar6);
-      iVar3 = CL_GetUserCmd(param_1,iVar3,(usercmd_s *)&cg_pmove[(int)param_1].field_0x118);
-      if ((iVar3 == 0) ||
-         (bVar2 = CG_PredictMP_ShouldProcessMove(ppVar7,(usercmd_s *)puVar1), !bVar2)) {
-        bVar2 = false;
+      CG_PredictMP_UpdatePMove(pm,local_4810.m_ptr,false,!bVar1);
+      activeClient = ClActiveClient::GetClient(localClientNum);
+      iVar2 = ClActiveClient_GetCmdNumber(activeClient);
+      iVar2 = CL_GetUserCmd(localClientNum,iVar2,
+                            (usercmd_s *)&cg_pmove[(int)localClientNum].field_0x118);
+      if ((iVar2 == 0) || (bVar1 = CG_PredictMP_ShouldProcessMove(pm,(usercmd_s *)outCmd), !bVar1))
+      {
+        bVar1 = false;
       }
       else {
-        iVar3 = (pcVar5->predictedPlayerState).commandTime;
-        iVar4 = Com_GetUserCommandTime((usercmd_s *)puVar1);
-        CG_PlayerState_SavePredictedPlayerState(param_1);
-        bVar2 = Dvar_GetBool_Internal_DebugName
+        iVar2 = (pcVar4->predictedPlayerState).commandTime;
+        iVar3 = Com_GetUserCommandTime((usercmd_s *)outCmd);
+        CG_PlayerState_SavePredictedPlayerState(localClientNum);
+        bVar1 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_cg_extrapolation_full_move,"cg_extrapolation_full_move");
-        if (bVar2) {
+        if (bVar1) {
           Profile_Begin(10);
-          Pmove(ppVar7);
+          Pmove(pm);
         }
         else {
           Profile_Begin(0x338);
-          PM_ExtrapolateMove(ppVar7);
+          PM_ExtrapolateMove(pm);
         }
         Profile_EndInternal((double *)0x0);
-        CG_PlayerState_SetExtrapolatedPlayerState(param_1,local_4810.m_ptr);
+        CG_PlayerState_SetExtrapolatedPlayerState(localClientNum,local_4810.m_ptr);
         CG_View_UpdatePlayerView
-                  (param_1,false,iVar4 - iVar3,*(int *)&cg_pmove[(int)param_1].field_0x24,
-                   *(int *)&cg_pmove[(int)param_1].field_0x1c,&local_e28);
+                  (localClientNum,false,iVar3 - iVar2,
+                   *(int *)&cg_pmove[(int)localClientNum].field_0x24,
+                   *(int *)&cg_pmove[(int)localClientNum].field_0x1c,&local_e28);
         memcpy(_Src,local_47f8,0x39c8);
-        CG_View_PrintPlayerViewState(param_1,&local_e28);
-        bVar2 = true;
+        CG_View_PrintPlayerViewState(localClientNum,&local_e28);
+        bVar1 = true;
       }
       Mem_LargeLocal::~Mem_LargeLocal(&local_4810);
-      return bVar2;
+      return bVar1;
     }
   }
   return false;
@@ -2021,7 +2050,7 @@ bool __cdecl CG_PredictMP_ExtrapolatePlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t localClientNum)
 
 {
   undefined4 uVar1;
@@ -2049,80 +2078,81 @@ void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t param_1)
   char cVar23;
   ushort uVar24;
   int iVar25;
-  cg_t *pcVar26;
-  CgGlobalsMP *pCVar27;
-  centity_t *pcVar28;
-  CgHandler *pCVar29;
-  BgWeaponMap *pBVar30;
-  ClActiveClient *pCVar31;
-  characterInfo_t *pcVar32;
-  Weapon *pWVar33;
+  cg_t *cgGlobals;
+  CgGlobalsMP *pCVar26;
+  centity_t *cent;
+  CgHandler *pCVar27;
+  BgWeaponMap *pBVar28;
+  ClActiveClient *activeClient;
+  characterInfo_t *ci;
+  Weapon *pWVar29;
   CgAntiLag *this;
-  uint *puVar34;
-  pmove_t *ppVar35;
-  PlayerHandIndex PVar36;
+  uint *puVar30;
+  pmove_t *pm;
+  PlayerHandIndex hand;
   undefined1 auStackY_1c8 [32];
   CgTrajectory local_170;
   usercmd_s local_148;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  pcVar26 = CG_GetLocalClientGlobals(param_1);
-  ppVar35 = (pmove_t *)(cg_pmove + (int)param_1);
-  pCVar27 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  CG_GameInterface_OnPredictPlayerState(param_1);
-  (pcVar26->lastFrame).aimSpreadScale = (pcVar26->predictedPlayerState).weapCommon.aimSpreadScale;
-  cVar23 = cg_pmove[(int)param_1].field_0x3e4;
-  *(char *)((longlong)&pCVar27->_padding_ + 4) = cVar23;
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+  pm = (pmove_t *)(cg_pmove + (int)localClientNum);
+  pCVar26 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  CG_GameInterface_OnPredictPlayerState(localClientNum);
+  (cgGlobals->lastFrame).aimSpreadScale =
+       (cgGlobals->predictedPlayerState).weapCommon.aimSpreadScale;
+  cVar23 = cg_pmove[(int)localClientNum].field_0x3e4;
+  *(char *)((longlong)&pCVar26->_padding_ + 4) = cVar23;
   if (cVar23 != '\0') {
-    *(undefined4 *)&pCVar27->_padding_ = *(undefined4 *)&cg_pmove[(int)param_1].field_0x3e0;
+    *(undefined4 *)&pCVar26->_padding_ = *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x3e0;
   }
   CG_PredictMP_InitPMove
-            (param_1,&pcVar26->playerGround,&pcVar26->playerGroundPersistent,&pcVar26->playerBox,
-             &pcVar26->mountHint);
-  bVar22 = CG_PredictMP_PredictPlayerState_Internal(param_1,0);
-  pcVar26->originPredicted = bVar22;
-  CL_CGameMP_SetPredictedData(param_1,&pcVar26->predictedPlayerState);
-  bVar22 = CG_PredictMP_ExtrapolatePlayerState(param_1);
+            (localClientNum,&cgGlobals->playerGround,&cgGlobals->playerGroundPersistent,
+             &cgGlobals->playerBox,&cgGlobals->mountHint);
+  bVar22 = CG_PredictMP_PredictPlayerState_Internal(localClientNum,0);
+  cgGlobals->originPredicted = bVar22;
+  CL_CGameMP_SetPredictedData(localClientNum,&cgGlobals->predictedPlayerState);
+  bVar22 = CG_PredictMP_ExtrapolatePlayerState(localClientNum);
   if (!bVar22) {
-    CG_View_PrintPlayerViewState(param_1,&pcVar26->predictedViewState);
-    CG_PlayerState_ClearExtrapolatedPlayerState(param_1);
+    CG_View_PrintPlayerViewState(localClientNum,&cgGlobals->predictedViewState);
+    CG_PlayerState_ClearExtrapolatedPlayerState(localClientNum);
   }
-  CL_CGameMP_SetExtrapolatedData(param_1,&pcVar26->predictedPlayerState);
-  CG_PMove_UpdateZSmoothing(ppVar35);
-  CG_PMove_ApplyPMoveFlags(ppVar35);
+  CL_CGameMP_SetExtrapolatedData(localClientNum,&cgGlobals->predictedPlayerState);
+  CG_PMove_UpdateZSmoothing(pm);
+  CG_PMove_ApplyPMoveFlags(pm);
   bVar22 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-           TestFlagInternal(&(pcVar26->predictedPlayerState).pm_flags,ACTIVE,0xf);
+           TestFlagInternal(&(cgGlobals->predictedPlayerState).pm_flags,ACTIVE,0xf);
   if (bVar22) {
-    CL_SetStance(param_1,CL_STANCE_STAND,0);
+    CL_SetStance(localClientNum,CL_STANCE_STAND,0);
   }
-  PVar36 = WEAPON_HAND_DEFAULT;
-  if ((pcVar26->predictedPlayerState).cursorHint == HINT_NONE) {
-    (pcVar26->predictedPlayerState).cursorHintString = 0;
-    (pcVar26->predictedPlayerState).cursorHintEntIndex = 0x7ff;
+  hand = WEAPON_HAND_DEFAULT;
+  if ((cgGlobals->predictedPlayerState).cursorHint == HINT_NONE) {
+    (cgGlobals->predictedPlayerState).cursorHintString = 0;
+    (cgGlobals->predictedPlayerState).cursorHintEntIndex = 0x7ff;
   }
-  pcVar28 = CG_GetEntity(param_1,(pcVar26->predictedPlayerState).clientNum);
-  CG_SetPoseOrigin(&pcVar28->pose,&(pcVar26->predictedPlayerState).origin);
+  cent = CG_GetEntity(localClientNum,(cgGlobals->predictedPlayerState).clientNum);
+  CG_SetPoseOrigin(&cent->pose,&(cgGlobals->predictedPlayerState).origin);
   bVar22 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-           TestFlagInternal(&(pcVar26->predictedPlayerState).pm_flags,ACTIVE,5);
+           TestFlagInternal(&(cgGlobals->predictedPlayerState).pm_flags,ACTIVE,5);
   if (!bVar22) {
     bVar22 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-             ::TestFlagInternal(&(pcVar26->predictedPlayerState).otherFlags,ACTIVE,0x1b);
+             ::TestFlagInternal(&(cgGlobals->predictedPlayerState).otherFlags,ACTIVE,0x1b);
     if (!bVar22) {
-      CgTrajectory::CgTrajectory(&local_170,param_1,pcVar28,&(pcVar28->nextState).lerp);
+      CgTrajectory::CgTrajectory(&local_170,localClientNum,cent,&(cent->nextState).lerp);
       BgTrajectory::EvaluateAngTrajectory
-                ((BgTrajectory *)&local_170,pcVar26->time,&(pcVar28->pose).angles);
+                ((BgTrajectory *)&local_170,cgGlobals->time,&(cent->pose).angles);
     }
   }
-  uVar24 = (pcVar26->predictedPlayerState).meleeChargeEnt;
+  uVar24 = (cgGlobals->predictedPlayerState).meleeChargeEnt;
   if ((-1 < (short)uVar24) && (uVar24 < 0x7ff)) {
-    CG_PlayersMP_CorpseSyncMelee(param_1,&pcVar26->predictedPlayerState);
+    CG_PlayersMP_CorpseSyncMelee(localClientNum,&cgGlobals->predictedPlayerState);
   }
-  CG_Vehicle_PlayerStateToVehicleState(param_1);
-  bVar22 = CG_PredictMP_ShouldRunPrediction(param_1);
+  CG_Vehicle_PlayerStateToVehicleState(localClientNum);
+  bVar22 = CG_PredictMP_ShouldRunPrediction(localClientNum);
   if (bVar22) {
-    iVar25 = (pcVar26->predictedPlayerState).clientNum;
-    if (pcVar28 == (centity_t *)0x0) {
+    iVar25 = (cgGlobals->predictedPlayerState).clientNum;
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x126,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -2132,68 +2162,69 @@ void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    (pcVar28->nextState).number = (short)iVar25;
-    (pcVar28->nextState).otherEntityNum = 0x7ff;
-    pCVar29 = CgHandler::getHandler(*(LocalClientNum_t *)&cg_pmove[(int)param_1].field_0x37c);
-    pBVar30 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+    (cent->nextState).number = (short)iVar25;
+    (cent->nextState).otherEntityNum = 0x7ff;
+    pCVar27 = CgHandler::getHandler(*(LocalClientNum_t *)&cg_pmove[(int)localClientNum].field_0x37c)
+    ;
+    pBVar28 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
     BG_PlayerStateToEntityState
-              (pBVar30,&pcVar26->predictedPlayerState,&pcVar28->nextState,0,(BgHandler *)pCVar29);
-    GVar12.m_flags[0] = (pcVar28->nextState).lerp.eFlags.m_flags[0];
-    tVar13 = (pcVar28->nextState).lerp.pos.trType;
-    uVar14 = *(undefined3 *)&(pcVar28->nextState).lerp.pos.field_0x1;
-    iVar25 = (pcVar28->nextState).lerp.pos.trTime;
-    iVar15 = (pcVar28->nextState).lerp.pos.trDuration;
-    uVar2 = *(undefined8 *)&(pcVar28->nextState).lerp.pos.trBase;
-    uVar3 = *(undefined8 *)((longlong)&(pcVar28->nextState).lerp.pos.trBase + 8);
-    uVar4 = *(undefined8 *)((longlong)&(pcVar28->nextState).lerp.pos.trDelta + 4);
-    uVar5 = *(undefined8 *)&(pcVar28->nextState).lerp.apos;
-    uVar6 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x8;
-    uVar7 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x10;
-    pcVar28->flags = pcVar28->flags | 1;
-    (pcVar28->prevState).eFlags =
+              (pBVar28,&cgGlobals->predictedPlayerState,&cent->nextState,0,(BgHandler *)pCVar27);
+    GVar12.m_flags[0] = (cent->nextState).lerp.eFlags.m_flags[0];
+    tVar13 = (cent->nextState).lerp.pos.trType;
+    uVar14 = *(undefined3 *)&(cent->nextState).lerp.pos.field_0x1;
+    iVar25 = (cent->nextState).lerp.pos.trTime;
+    iVar15 = (cent->nextState).lerp.pos.trDuration;
+    uVar2 = *(undefined8 *)&(cent->nextState).lerp.pos.trBase;
+    uVar3 = *(undefined8 *)((longlong)&(cent->nextState).lerp.pos.trBase + 8);
+    uVar4 = *(undefined8 *)((longlong)&(cent->nextState).lerp.pos.trDelta + 4);
+    uVar5 = *(undefined8 *)&(cent->nextState).lerp.apos;
+    uVar6 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x8;
+    uVar7 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x10;
+    cent->flags = cent->flags | 1;
+    (cent->prevState).eFlags =
          (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>)
          GVar12.m_flags[0];
-    (pcVar28->prevState).pos.trType = tVar13;
-    *(undefined3 *)&(pcVar28->prevState).pos.field_0x1 = uVar14;
-    (pcVar28->prevState).pos.trTime = iVar25;
-    (pcVar28->prevState).pos.trDuration = iVar15;
-    *(undefined8 *)&(pcVar28->prevState).pos.trBase = uVar2;
-    *(undefined8 *)((longlong)&(pcVar28->prevState).pos.trBase + 8) = uVar3;
-    uVar8 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x18;
-    uVar9 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x20;
-    uVar10 = *(undefined8 *)((longlong)&(pcVar28->nextState).lerp.u + 4);
-    uVar11 = *(undefined8 *)((longlong)&(pcVar28->nextState).lerp.u + 0xc);
-    *(undefined8 *)((longlong)&(pcVar28->prevState).pos.trDelta + 4) = uVar4;
-    *(undefined8 *)&(pcVar28->prevState).apos = uVar5;
-    *(undefined8 *)&(pcVar28->prevState).apos.field_0x8 = uVar6;
-    *(undefined8 *)&(pcVar28->prevState).apos.field_0x10 = uVar7;
-    uVar2 = *(undefined8 *)((longlong)&(pcVar28->nextState).lerp.u + 0x14);
-    uVar3 = *(undefined8 *)((longlong)&(pcVar28->nextState).lerp.u + 0x1c);
-    *(undefined8 *)&(pcVar28->prevState).apos.field_0x18 = uVar8;
-    *(undefined8 *)&(pcVar28->prevState).apos.field_0x20 = uVar9;
-    *(undefined8 *)((longlong)&(pcVar28->prevState).u + 4) = uVar10;
-    *(undefined8 *)((longlong)&(pcVar28->prevState).u + 0xc) = uVar11;
-    *(undefined8 *)((longlong)&(pcVar28->prevState).u + 0x14) = uVar2;
-    *(undefined8 *)((longlong)&(pcVar28->prevState).u + 0x1c) = uVar3;
-    uVar24 = BG_AnimationMP_PackPitch(*(float *)&cg_pmove[(int)param_1].field_0x344);
-    (pcVar28->nextState).lerp.u.player.torsoPitchPacked = uVar24;
-    uVar24 = BG_AnimationMP_PackPitch(*(float *)&cg_pmove[(int)param_1].field_0x348);
-    (pcVar28->nextState).lerp.u.player.waistPitchPacked = uVar24;
+    (cent->prevState).pos.trType = tVar13;
+    *(undefined3 *)&(cent->prevState).pos.field_0x1 = uVar14;
+    (cent->prevState).pos.trTime = iVar25;
+    (cent->prevState).pos.trDuration = iVar15;
+    *(undefined8 *)&(cent->prevState).pos.trBase = uVar2;
+    *(undefined8 *)((longlong)&(cent->prevState).pos.trBase + 8) = uVar3;
+    uVar8 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x18;
+    uVar9 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x20;
+    uVar10 = *(undefined8 *)((longlong)&(cent->nextState).lerp.u + 4);
+    uVar11 = *(undefined8 *)((longlong)&(cent->nextState).lerp.u + 0xc);
+    *(undefined8 *)((longlong)&(cent->prevState).pos.trDelta + 4) = uVar4;
+    *(undefined8 *)&(cent->prevState).apos = uVar5;
+    *(undefined8 *)&(cent->prevState).apos.field_0x8 = uVar6;
+    *(undefined8 *)&(cent->prevState).apos.field_0x10 = uVar7;
+    uVar2 = *(undefined8 *)((longlong)&(cent->nextState).lerp.u + 0x14);
+    uVar3 = *(undefined8 *)((longlong)&(cent->nextState).lerp.u + 0x1c);
+    *(undefined8 *)&(cent->prevState).apos.field_0x18 = uVar8;
+    *(undefined8 *)&(cent->prevState).apos.field_0x20 = uVar9;
+    *(undefined8 *)((longlong)&(cent->prevState).u + 4) = uVar10;
+    *(undefined8 *)((longlong)&(cent->prevState).u + 0xc) = uVar11;
+    *(undefined8 *)((longlong)&(cent->prevState).u + 0x14) = uVar2;
+    *(undefined8 *)((longlong)&(cent->prevState).u + 0x1c) = uVar3;
+    uVar24 = BG_AnimationMP_PackPitch(*(float *)&cg_pmove[(int)localClientNum].field_0x344);
+    (cent->nextState).lerp.u.player.torsoPitchPacked = uVar24;
+    uVar24 = BG_AnimationMP_PackPitch(*(float *)&cg_pmove[(int)localClientNum].field_0x348);
+    (cent->nextState).lerp.u.player.waistPitchPacked = uVar24;
   }
-  if (pcVar26->demoType == NONE) {
+  if (cgGlobals->demoType == NONE) {
     bVar22 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-             ::TestFlagStrict(&(pcVar26->predictedPlayerState).otherFlags,SPECTATE);
+             ::TestFlagStrict(&(cgGlobals->predictedPlayerState).otherFlags,SPECTATE);
     if (!bVar22) {
-      bVar22 = CG_PredictMP_IsExecutionBlockingPrediction(&pcVar26->predictedPlayerState);
+      bVar22 = CG_PredictMP_IsExecutionBlockingPrediction(&cgGlobals->predictedPlayerState);
       if (!bVar22) {
         bVar22 = CG_PredictMP_ShouldSkipPredictionForCollision
-                           (param_1,&pcVar26->predictedPlayerState);
+                           (localClientNum,&cgGlobals->predictedPlayerState);
         if (bVar22) {
           memset(&local_148,0,0x108);
-          pCVar31 = ClActiveClient::GetClient(param_1);
-          iVar25 = ClActiveClient_GetCmdNumber(pCVar31);
-          CL_GetUserCmd(param_1,iVar25,&local_148);
-          BG_UpdateViewAngles_ClampDefault(&pcVar26->predictedPlayerState,&local_148);
+          activeClient = ClActiveClient::GetClient(localClientNum);
+          iVar25 = ClActiveClient_GetCmdNumber(activeClient);
+          CL_GetUserCmd(localClientNum,iVar25,&local_148);
+          BG_UpdateViewAngles_ClampDefault(&cgGlobals->predictedPlayerState,&local_148);
           pdVar21 = DVARBOOL_killswitch_missing_collision_predicted_pose_enabled;
           if (DVARBOOL_killswitch_missing_collision_predicted_pose_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2204,154 +2235,153 @@ void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t param_1)
           Dvar_CheckFrontendServerThread
                     (DVARBOOL_killswitch_missing_collision_predicted_pose_enabled);
           if ((pdVar21->current).enabled != false) {
-            pCVar29 = CgHandler::getHandler
-                                (*(LocalClientNum_t *)&cg_pmove[(int)param_1].field_0x37c);
+            pCVar27 = CgHandler::getHandler
+                                (*(LocalClientNum_t *)&cg_pmove[(int)localClientNum].field_0x37c);
             BG_PlayerToEntity_SetTrajectory_Angles
-                      (&pcVar26->predictedPlayerState,&(pcVar28->nextState).lerp,0,
-                       (BgHandler *)pCVar29);
-            uVar2 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x8;
-            uVar3 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x10;
-            uVar4 = *(undefined8 *)&(pcVar28->nextState).lerp.apos.field_0x18;
-            uVar1 = *(undefined4 *)&(pcVar28->nextState).lerp.apos.field_0x20;
-            *(undefined8 *)&(pcVar28->prevState).apos =
-                 *(undefined8 *)&(pcVar28->nextState).lerp.apos;
-            *(undefined8 *)&(pcVar28->prevState).apos.field_0x8 = uVar2;
-            *(undefined8 *)&(pcVar28->prevState).apos.field_0x10 = uVar3;
-            *(undefined8 *)&(pcVar28->prevState).apos.field_0x18 = uVar4;
-            *(undefined4 *)&(pcVar28->prevState).apos.field_0x20 = uVar1;
+                      (&cgGlobals->predictedPlayerState,&(cent->nextState).lerp,0,
+                       (BgHandler *)pCVar27);
+            uVar2 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x8;
+            uVar3 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x10;
+            uVar4 = *(undefined8 *)&(cent->nextState).lerp.apos.field_0x18;
+            uVar1 = *(undefined4 *)&(cent->nextState).lerp.apos.field_0x20;
+            *(undefined8 *)&(cent->prevState).apos = *(undefined8 *)&(cent->nextState).lerp.apos;
+            *(undefined8 *)&(cent->prevState).apos.field_0x8 = uVar2;
+            *(undefined8 *)&(cent->prevState).apos.field_0x10 = uVar3;
+            *(undefined8 *)&(cent->prevState).apos.field_0x18 = uVar4;
+            *(undefined4 *)&(cent->prevState).apos.field_0x20 = uVar1;
           }
         }
       }
     }
   }
-  iVar25 = (pcVar26->predictedPlayerState).clientNum;
-  cVar23 = (**(code **)(*(longlong *)pcVar26 + 0x48))(pcVar26,iVar25);
+  iVar25 = (cgGlobals->predictedPlayerState).clientNum;
+  cVar23 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,iVar25);
   if (cVar23 != '\0') {
-    pcVar32 = CG_GetCharacterInfo(pcVar26,iVar25);
-    if (pcVar32 != (characterInfo_t *)0x0) {
+    ci = CG_GetCharacterInfo(cgGlobals,iVar25);
+    if (ci != (characterInfo_t *)0x0) {
       BG_AnimationMP_UpdateCharacterInfoHeightOffset
-                (&pcVar26->predictedPlayerState,pcVar32,
-                 *(float *)&cg_pmove[(int)param_1].field_0x384,
-                 *(int *)&cg_pmove[(int)param_1].field_0x2e4,pcVar26->frametime);
-      *(uint *)&cg_pmove[(int)param_1].field_0x2e4 =
-           *(uint *)&cg_pmove[(int)param_1].field_0x2e4 & 0xfffffeff;
-      if (LOCAL_CLIENT_1 < param_1) {
+                (&cgGlobals->predictedPlayerState,ci,
+                 *(float *)&cg_pmove[(int)localClientNum].field_0x384,
+                 *(int *)&cg_pmove[(int)localClientNum].field_0x2e4,cgGlobals->frametime);
+      *(uint *)&cg_pmove[(int)localClientNum].field_0x2e4 =
+           *(uint *)&cg_pmove[(int)localClientNum].field_0x2e4 & 0xfffffeff;
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x479
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+      if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                            ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
       }
-      pBVar30 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-      if (pBVar30 == (BgWeaponMap *)0x0) {
+      pBVar28 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+      if (pBVar28 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x47e
                            ,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      pWVar33 = BG_GetServerDObjHeldWeaponForPlayer(pBVar30,&pcVar26->predictedPlayerState);
-      uVar24 = pWVar33->stickerIndices[0];
-      uVar16 = pWVar33->stickerIndices[1];
-      uVar17 = pWVar33->stickerIndices[2];
-      uVar2 = *(undefined8 *)(pWVar33->stickerIndices + 3);
-      uVar3 = *(undefined8 *)(pWVar33->weaponAttachments + 2);
-      uVar4 = *(undefined8 *)(pWVar33->weaponAttachments + 10);
-      (pcVar32->serverDobjHeldWeapon).weaponIdx = pWVar33->weaponIdx;
-      (pcVar32->serverDobjHeldWeapon).stickerIndices[0] = uVar24;
-      (pcVar32->serverDobjHeldWeapon).stickerIndices[1] = uVar16;
-      (pcVar32->serverDobjHeldWeapon).stickerIndices[2] = uVar17;
-      *(undefined8 *)((pcVar32->serverDobjHeldWeapon).stickerIndices + 3) = uVar2;
-      *(undefined8 *)((pcVar32->serverDobjHeldWeapon).weaponAttachments + 2) = uVar3;
-      *(undefined8 *)((pcVar32->serverDobjHeldWeapon).weaponAttachments + 10) = uVar4;
-      uVar2 = *(undefined8 *)(pWVar33->attachmentVariationIndices + 0xd);
-      *(undefined8 *)((pcVar32->serverDobjHeldWeapon).attachmentVariationIndices + 5) =
-           *(undefined8 *)(pWVar33->attachmentVariationIndices + 5);
-      *(undefined8 *)((pcVar32->serverDobjHeldWeapon).attachmentVariationIndices + 0xd) = uVar2;
-      *(undefined8 *)((pcVar32->serverDobjHeldWeapon).attachmentVariationIndices + 0x15) =
-           *(undefined8 *)(pWVar33->attachmentVariationIndices + 0x15);
-      uVar18 = pWVar33->weaponLootId;
-      uVar19 = pWVar33->scopeVariation;
-      uVar20 = pWVar33->visualAttachmentHighAddr;
-      (pcVar32->serverDobjHeldWeapon).weaponCamo = pWVar33->weaponCamo;
-      (pcVar32->serverDobjHeldWeapon).weaponLootId = uVar18;
-      (pcVar32->serverDobjHeldWeapon).scopeVariation = uVar19;
-      (pcVar32->serverDobjHeldWeapon).visualAttachmentHighAddr = uVar20;
-      pWVar33 = BG_GetServerDObjHeldWeaponForPlayer(pBVar30,&pcVar26->predictedPlayerState);
-      uVar24 = pWVar33->stickerIndices[0];
-      uVar16 = pWVar33->stickerIndices[1];
-      uVar17 = pWVar33->stickerIndices[2];
-      uVar2 = *(undefined8 *)(pWVar33->stickerIndices + 3);
-      uVar3 = *(undefined8 *)(pWVar33->weaponAttachments + 2);
-      uVar4 = *(undefined8 *)(pWVar33->weaponAttachments + 10);
-      (pcVar32->serverDobjTurretWeapon).weaponIdx = pWVar33->weaponIdx;
-      (pcVar32->serverDobjTurretWeapon).stickerIndices[0] = uVar24;
-      (pcVar32->serverDobjTurretWeapon).stickerIndices[1] = uVar16;
-      (pcVar32->serverDobjTurretWeapon).stickerIndices[2] = uVar17;
-      *(undefined8 *)((pcVar32->serverDobjTurretWeapon).stickerIndices + 3) = uVar2;
-      *(undefined8 *)((pcVar32->serverDobjTurretWeapon).weaponAttachments + 2) = uVar3;
-      *(undefined8 *)((pcVar32->serverDobjTurretWeapon).weaponAttachments + 10) = uVar4;
-      uVar2 = *(undefined8 *)(pWVar33->attachmentVariationIndices + 0xd);
-      *(undefined8 *)((pcVar32->serverDobjTurretWeapon).attachmentVariationIndices + 5) =
-           *(undefined8 *)(pWVar33->attachmentVariationIndices + 5);
-      *(undefined8 *)((pcVar32->serverDobjTurretWeapon).attachmentVariationIndices + 0xd) = uVar2;
-      *(undefined8 *)((pcVar32->serverDobjTurretWeapon).attachmentVariationIndices + 0x15) =
-           *(undefined8 *)(pWVar33->attachmentVariationIndices + 0x15);
-      uVar18 = pWVar33->weaponLootId;
-      uVar19 = pWVar33->scopeVariation;
-      uVar20 = pWVar33->visualAttachmentHighAddr;
-      (pcVar32->serverDobjTurretWeapon).weaponCamo = pWVar33->weaponCamo;
-      (pcVar32->serverDobjTurretWeapon).weaponLootId = uVar18;
-      (pcVar32->serverDobjTurretWeapon).scopeVariation = uVar19;
-      (pcVar32->serverDobjTurretWeapon).visualAttachmentHighAddr = uVar20;
-      pcVar32->serverDobjHideWeapon = (pcVar26->predictedPlayerState).serverDobjHideWeapon == 1;
-      pcVar32->serverDobjStowHeldWeapon =
-           (pcVar26->predictedPlayerState).serverDobjStowHeldWeapon == 1;
+      pWVar29 = BG_GetServerDObjHeldWeaponForPlayer(pBVar28,&cgGlobals->predictedPlayerState);
+      uVar24 = pWVar29->stickerIndices[0];
+      uVar16 = pWVar29->stickerIndices[1];
+      uVar17 = pWVar29->stickerIndices[2];
+      uVar2 = *(undefined8 *)(pWVar29->stickerIndices + 3);
+      uVar3 = *(undefined8 *)(pWVar29->weaponAttachments + 2);
+      uVar4 = *(undefined8 *)(pWVar29->weaponAttachments + 10);
+      (ci->serverDobjHeldWeapon).weaponIdx = pWVar29->weaponIdx;
+      (ci->serverDobjHeldWeapon).stickerIndices[0] = uVar24;
+      (ci->serverDobjHeldWeapon).stickerIndices[1] = uVar16;
+      (ci->serverDobjHeldWeapon).stickerIndices[2] = uVar17;
+      *(undefined8 *)((ci->serverDobjHeldWeapon).stickerIndices + 3) = uVar2;
+      *(undefined8 *)((ci->serverDobjHeldWeapon).weaponAttachments + 2) = uVar3;
+      *(undefined8 *)((ci->serverDobjHeldWeapon).weaponAttachments + 10) = uVar4;
+      uVar2 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 0xd);
+      *(undefined8 *)((ci->serverDobjHeldWeapon).attachmentVariationIndices + 5) =
+           *(undefined8 *)(pWVar29->attachmentVariationIndices + 5);
+      *(undefined8 *)((ci->serverDobjHeldWeapon).attachmentVariationIndices + 0xd) = uVar2;
+      *(undefined8 *)((ci->serverDobjHeldWeapon).attachmentVariationIndices + 0x15) =
+           *(undefined8 *)(pWVar29->attachmentVariationIndices + 0x15);
+      uVar18 = pWVar29->weaponLootId;
+      uVar19 = pWVar29->scopeVariation;
+      uVar20 = pWVar29->visualAttachmentHighAddr;
+      (ci->serverDobjHeldWeapon).weaponCamo = pWVar29->weaponCamo;
+      (ci->serverDobjHeldWeapon).weaponLootId = uVar18;
+      (ci->serverDobjHeldWeapon).scopeVariation = uVar19;
+      (ci->serverDobjHeldWeapon).visualAttachmentHighAddr = uVar20;
+      pWVar29 = BG_GetServerDObjHeldWeaponForPlayer(pBVar28,&cgGlobals->predictedPlayerState);
+      uVar24 = pWVar29->stickerIndices[0];
+      uVar16 = pWVar29->stickerIndices[1];
+      uVar17 = pWVar29->stickerIndices[2];
+      uVar2 = *(undefined8 *)(pWVar29->stickerIndices + 3);
+      uVar3 = *(undefined8 *)(pWVar29->weaponAttachments + 2);
+      uVar4 = *(undefined8 *)(pWVar29->weaponAttachments + 10);
+      (ci->serverDobjTurretWeapon).weaponIdx = pWVar29->weaponIdx;
+      (ci->serverDobjTurretWeapon).stickerIndices[0] = uVar24;
+      (ci->serverDobjTurretWeapon).stickerIndices[1] = uVar16;
+      (ci->serverDobjTurretWeapon).stickerIndices[2] = uVar17;
+      *(undefined8 *)((ci->serverDobjTurretWeapon).stickerIndices + 3) = uVar2;
+      *(undefined8 *)((ci->serverDobjTurretWeapon).weaponAttachments + 2) = uVar3;
+      *(undefined8 *)((ci->serverDobjTurretWeapon).weaponAttachments + 10) = uVar4;
+      uVar2 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 0xd);
+      *(undefined8 *)((ci->serverDobjTurretWeapon).attachmentVariationIndices + 5) =
+           *(undefined8 *)(pWVar29->attachmentVariationIndices + 5);
+      *(undefined8 *)((ci->serverDobjTurretWeapon).attachmentVariationIndices + 0xd) = uVar2;
+      *(undefined8 *)((ci->serverDobjTurretWeapon).attachmentVariationIndices + 0x15) =
+           *(undefined8 *)(pWVar29->attachmentVariationIndices + 0x15);
+      uVar18 = pWVar29->weaponLootId;
+      uVar19 = pWVar29->scopeVariation;
+      uVar20 = pWVar29->visualAttachmentHighAddr;
+      (ci->serverDobjTurretWeapon).weaponCamo = pWVar29->weaponCamo;
+      (ci->serverDobjTurretWeapon).weaponLootId = uVar18;
+      (ci->serverDobjTurretWeapon).scopeVariation = uVar19;
+      (ci->serverDobjTurretWeapon).visualAttachmentHighAddr = uVar20;
+      ci->serverDobjHideWeapon = (cgGlobals->predictedPlayerState).serverDobjHideWeapon == 1;
+      ci->serverDobjStowHeldWeapon = (cgGlobals->predictedPlayerState).serverDobjStowHeldWeapon == 1
+      ;
     }
   }
-  CG_Door_PlayerStateToCharacterInfo(param_1,&pcVar26->predictedPlayerState);
-  iVar25 = pcVar26->time;
-  pCVar29 = CgHandler::getHandler(*(LocalClientNum_t *)&cg_pmove[(int)param_1].field_0x37c);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  CG_Door_PlayerStateToCharacterInfo(localClientNum,&cgGlobals->predictedPlayerState);
+  iVar25 = cgGlobals->time;
+  pCVar27 = CgHandler::getHandler(*(LocalClientNum_t *)&cg_pmove[(int)localClientNum].field_0x37c);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
   BG_PlayerToEntity_ProcessEvents
-            ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&pcVar26->predictedPlayerState,
-             &pcVar28->nextState,(BgHandler *)pCVar29,iVar25);
-  (pcVar28->pose).eType = (char)(pcVar28->nextState).eType;
-  bVar22 = CgAntiLag::IsDisabledForMigration(param_1);
+            ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+             &cgGlobals->predictedPlayerState,&cent->nextState,(BgHandler *)pCVar27,iVar25);
+  (cent->pose).eType = (char)(cent->nextState).eType;
+  bVar22 = CgAntiLag::IsDisabledForMigration(localClientNum);
   if (!bVar22) {
-    this = CgAntiLag::GetInstance(param_1);
+    this = CgAntiLag::GetInstance(localClientNum);
     if (this == (CgAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_predict_mp.cpp",0x521,
                          ASSERT_TYPE_ASSERT,"(antiLag)","%s");
     }
-    CgAntiLag::ArchiveEntity(this,pcVar28,true);
+    CgAntiLag::ArchiveEntity(this,cent,true);
   }
-  puVar34 = &(pcVar26->predictedPlayerState).weapState[0].weaponShotCount;
+  puVar30 = &(cgGlobals->predictedPlayerState).weapState[0].weaponShotCount;
   do {
-    Tracer_SetDrawCounter(param_1,(int)(pcVar28->nextState).number,PVar36,*puVar34);
-    PVar36 = PVar36 + WEAPON_HAND_LEFT;
-    puVar34 = puVar34 + 0x14;
-  } while ((int)PVar36 < 2);
-  pcVar26->predictedPlayerEntity = pcVar28;
+    Tracer_SetDrawCounter(localClientNum,(int)(cent->nextState).number,hand,*puVar30);
+    hand = hand + WEAPON_HAND_LEFT;
+    puVar30 = puVar30 + 0x14;
+  } while ((int)hand < 2);
+  cgGlobals->predictedPlayerEntity = cent;
   bVar22 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(pcVar26->predictedPlayerState).otherFlags,
+           TestFlagInternal(&(cgGlobals->predictedPlayerState).otherFlags,
                             GameModeFlagValues::ms_mpValue,0x21);
   if (!bVar22) {
-    pcVar26->lastGroundSurfaceType =
-         *(uint *)(*(longlong *)&cg_pmove[(int)param_1].field_0x3a8 + 0x58);
-    pcVar28->surfaceType = *(uchar *)(*(longlong *)&cg_pmove[(int)param_1].field_0x3a8 + 0x58);
+    cgGlobals->lastGroundSurfaceType =
+         *(uint *)(*(longlong *)&cg_pmove[(int)localClientNum].field_0x3a8 + 0x58);
+    cent->surfaceType = *(uchar *)(*(longlong *)&cg_pmove[(int)localClientNum].field_0x3a8 + 0x58);
   }
-  AimAssist_UpdateAimAssistPlayerState(param_1,&pcVar26->predictedPlayerState);
-  pcVar26->fWeaponPosFrac = (pcVar26->predictedPlayerState).weapCommon.fWeaponPosFrac;
-  pcVar26->fOffhandPosFrac = (pcVar26->predictedPlayerState).weapCommon.offhandAdsFrac;
+  AimAssist_UpdateAimAssistPlayerState(localClientNum,&cgGlobals->predictedPlayerState);
+  cgGlobals->fWeaponPosFrac = (cgGlobals->predictedPlayerState).weapCommon.fWeaponPosFrac;
+  cgGlobals->fOffhandPosFrac = (cgGlobals->predictedPlayerState).weapCommon.offhandAdsFrac;
   if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x196,
@@ -2359,21 +2389,21 @@ void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                       );
   }
-  if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+  if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                        ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n");
   }
-  CgVehicleSystem::UpdatePlayerVehicle(CgVehicleSystem::ms_vehicleSystemArray[(int)param_1]);
-  CG_PlayerState_PMoveSlopeProperties(param_1,ppVar35,&pcVar26->predictedPlayerState);
+  CgVehicleSystem::UpdatePlayerVehicle(CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum]);
+  CG_PlayerState_PMoveSlopeProperties(localClientNum,pm,&cgGlobals->predictedPlayerState);
   return;
 }
 
@@ -2408,7 +2438,7 @@ void __cdecl CG_PredictMP_PredictPlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_PrePredictSinglePlayerState(LocalClientNum_t param_1)
+void __cdecl CG_PredictMP_PrePredictSinglePlayerState(LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -2436,32 +2466,32 @@ void __cdecl CG_PredictMP_PrePredictSinglePlayerState(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].connectionState == CA_ACTIVE) &&
-     (pcVar8 = CG_GetLocalClientGlobals(param_1), pcVar8->nextSnap != (snapshot_t *)0x0)) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
+  if ((clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) &&
+     (pcVar8 = CG_GetLocalClientGlobals(localClientNum), pcVar8->nextSnap != (snapshot_t *)0x0)) {
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
     CG_SetupPrePredictBounds(pcVar8,(Bounds *)&local_98[0]._s_1);
     memset(&local_78,0,0x60);
-    *(vec3_t **)&cg_pmove[(int)param_1].field_0x3a0 = local_98;
-    *(undefined8 *)&cg_pmove[(int)param_1].field_0x8 = 0;
-    *(undefined8 *)&cg_pmove[(int)param_1].field_0x3b0 = 0;
-    *(undefined4 *)&cg_pmove[(int)param_1].field_0x3e0 = 0;
-    cg_pmove[(int)param_1].field_0x3e4 = 0;
-    *(undefined8 *)&cg_pmove[(int)param_1].field_0x328 = 0;
-    *(undefined4 *)&cg_pmove[(int)param_1].field_0x2e4 = 0;
-    *(undefined4 *)&cg_pmove[(int)param_1].field_0x384 = 0;
-    cg_pmove[(int)param_1].field_0x34c = 0;
-    cg_pmove[(int)param_1].field_0x34e = 0;
-    *(undefined8 **)&cg_pmove[(int)param_1].field_0x3a8 = &local_78;
-    *(LocalClientNum_t *)&cg_pmove[(int)param_1].field_0x37c = param_1;
-    CgPMove::InitExternalSystems(cg_pmove + (int)param_1);
-    bVar7 = CG_PredictMP_PredictPlayerState_Internal(param_1,1);
+    *(vec3_t **)&cg_pmove[(int)localClientNum].field_0x3a0 = local_98;
+    *(undefined8 *)&cg_pmove[(int)localClientNum].field_0x8 = 0;
+    *(undefined8 *)&cg_pmove[(int)localClientNum].field_0x3b0 = 0;
+    *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x3e0 = 0;
+    cg_pmove[(int)localClientNum].field_0x3e4 = 0;
+    *(undefined8 *)&cg_pmove[(int)localClientNum].field_0x328 = 0;
+    *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x2e4 = 0;
+    *(undefined4 *)&cg_pmove[(int)localClientNum].field_0x384 = 0;
+    cg_pmove[(int)localClientNum].field_0x34c = 0;
+    cg_pmove[(int)localClientNum].field_0x34e = 0;
+    *(undefined8 **)&cg_pmove[(int)localClientNum].field_0x3a8 = &local_78;
+    *(LocalClientNum_t *)&cg_pmove[(int)localClientNum].field_0x37c = localClientNum;
+    CgPMove::InitExternalSystems(cg_pmove + (int)localClientNum);
+    bVar7 = CG_PredictMP_PredictPlayerState_Internal(localClientNum,1);
     pdVar6 = DVARBOOL_killswitch_player_event_fix;
     if (bVar7) {
       if (DVARBOOL_killswitch_player_event_fix == (dvar_t *)0x0) {
@@ -2549,17 +2579,17 @@ void __cdecl CG_PredictMP_PrePredictSinglePlayerState(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PredictMP_GetPlayerBounds(LocalClientNum_t param_1,Bounds *param_2)
+void __cdecl CG_PredictMP_GetPlayerBounds(LocalClientNum_t localClientNum,Bounds *bounds)
 
 {
   undefined8 uVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   uVar1 = *(undefined8 *)((longlong)&(pcVar2->playerBox).midPoint + 8);
-  *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(pcVar2->playerBox).midPoint;
-  *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar1;
-  *(undefined8 *)((longlong)&param_2->halfSize + 4) =
+  *(undefined8 *)&bounds->midPoint = *(undefined8 *)&(pcVar2->playerBox).midPoint;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar1;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) =
        *(undefined8 *)((longlong)&(pcVar2->playerBox).halfSize + 4);
   return;
 }

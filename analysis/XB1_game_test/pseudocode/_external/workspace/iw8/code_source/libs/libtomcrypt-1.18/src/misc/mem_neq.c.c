@@ -2,7 +2,7 @@
 
 // 1437B4D40  mem_neq  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/mem_neq.c:36)
 
-int __cdecl mem_neq(void *param_1,void *param_2,ulong64 param_3)
+int __cdecl mem_neq(void *a,void *b,ulong64 len)
 
 {
   byte *pbVar1;
@@ -11,15 +11,15 @@ int __cdecl mem_neq(void *param_1,void *param_2,ulong64 param_3)
   byte bVar4;
   
   bVar4 = 0;
-  if (param_3 != 0) {
-    lVar3 = (longlong)param_2 - (longlong)param_1;
+  if (len != 0) {
+    lVar3 = (longlong)b - (longlong)a;
     do {
-      pbVar1 = (byte *)((longlong)param_1 + lVar3);
-      bVar2 = *(byte *)param_1;
-      param_1 = (void *)((longlong)param_1 + 1);
+      pbVar1 = (byte *)((longlong)a + lVar3);
+      bVar2 = *(byte *)a;
+      a = (void *)((longlong)a + 1);
       bVar4 = bVar4 | *pbVar1 ^ bVar2;
-      param_3 = param_3 - 1;
-    } while (param_3 != 0);
+      len = len - 1;
+    } while (len != 0);
   }
   bVar4 = bVar4 | bVar4 >> 4;
   bVar4 = bVar4 >> 2 | bVar4;

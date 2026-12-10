@@ -122,7 +122,7 @@ void __cdecl Com_InitParse(void)
 
 // 141892950  Com_BeginParseSession  (universal/q_parse.cpp:254)
 
-void __cdecl Com_BeginParseSession(char *param_1)
+void __cdecl Com_BeginParseSession(char *filename)
 
 {
   parseInfo_t *ppVar1;
@@ -144,7 +144,7 @@ void __cdecl Com_BeginParseSession(char *param_1)
     iVar3 = pPVar2->parseInfoNum;
   }
   pPVar2->parseInfoNum = iVar3 + 1;
-  pPVar2->parseInfo[(longlong)iVar3 + 1].parseFile = param_1;
+  pPVar2->parseInfo[(longlong)iVar3 + 1].parseFile = filename;
   pPVar2->parseInfo[(longlong)iVar3 + 1].lines = 1;
   ppVar1 = pPVar2->parseInfo + (longlong)iVar3 + 1;
   ppVar1->ungetToken = false;
@@ -193,52 +193,52 @@ void __cdecl Com_ResetParseSessions(void)
 
 // 141894C40  Com_SetSpaceDelimited  (universal/q_parse.cpp:307)
 
-void __cdecl Com_SetSpaceDelimited(int param_1)
+void __cdecl Com_SetSpaceDelimited(int spaceDelimited)
 
 {
   ParseThreadInfo *pPVar1;
   
   pPVar1 = Com_GetParseThreadInfo();
-  pPVar1->parseInfo[pPVar1->parseInfoNum].spaceDelimited = param_1 != 0;
+  pPVar1->parseInfo[pPVar1->parseInfoNum].spaceDelimited = spaceDelimited != 0;
   return;
 }
 
 
 // 1418949E0  Com_SetKeepStringQuotes  (universal/q_parse.cpp:333)
 
-void __cdecl Com_SetKeepStringQuotes(int param_1)
+void __cdecl Com_SetKeepStringQuotes(int keepStringQuotes)
 
 {
   ParseThreadInfo *pPVar1;
   
   pPVar1 = Com_GetParseThreadInfo();
-  pPVar1->parseInfo[pPVar1->parseInfoNum].keepStringQuotes = param_1 != 0;
+  pPVar1->parseInfo[pPVar1->parseInfoNum].keepStringQuotes = keepStringQuotes != 0;
   return;
 }
 
 
 // 1418949A0  Com_SetCSV  (universal/q_parse.cpp:345)
 
-void __cdecl Com_SetCSV(int param_1)
+void __cdecl Com_SetCSV(int csv)
 
 {
   ParseThreadInfo *pPVar1;
   
   pPVar1 = Com_GetParseThreadInfo();
-  pPVar1->parseInfo[pPVar1->parseInfoNum].csv = param_1 != 0;
+  pPVar1->parseInfo[pPVar1->parseInfoNum].csv = csv != 0;
   return;
 }
 
 
 // 141894A20  Com_SetParseNegativeNumbers  (universal/q_parse.cpp:357)
 
-void __cdecl Com_SetParseNegativeNumbers(int param_1)
+void __cdecl Com_SetParseNegativeNumbers(int negativeNumbers)
 
 {
   ParseThreadInfo *pPVar1;
   
   pPVar1 = Com_GetParseThreadInfo();
-  pPVar1->parseInfo[pPVar1->parseInfoNum].negativeNumbers = param_1 != 0;
+  pPVar1->parseInfo[pPVar1->parseInfoNum].negativeNumbers = negativeNumbers != 0;
   return;
 }
 
@@ -269,13 +269,13 @@ char * __cdecl Com_GetCurrentParseFile(void)
 
 // 141894A60  Com_SetScriptErrorPrefix  (universal/q_parse.cpp:402)
 
-void __cdecl Com_SetScriptErrorPrefix(char *param_1)
+void __cdecl Com_SetScriptErrorPrefix(char *prefix)
 
 {
   ParseThreadInfo *pPVar1;
   
   pPVar1 = Com_GetParseThreadInfo();
-  if (param_1 == (char *)0x0) {
+  if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"(prefix)","%s");
@@ -286,20 +286,20 @@ void __cdecl Com_SetScriptErrorPrefix(char *param_1)
                        ASSERT_TYPE_ASSERT,"( ( parse->parseInfoNum > 0 ) )",
                        "( parse->parseInfoNum ) = %i");
   }
-  pPVar1->parseInfo[pPVar1->parseInfoNum].errorPrefix = param_1;
+  pPVar1->parseInfo[pPVar1->parseInfoNum].errorPrefix = prefix;
   return;
 }
 
 
 // 141894B50  Com_SetScriptWarningPrefix  (universal/q_parse.cpp:416)
 
-void __cdecl Com_SetScriptWarningPrefix(char *param_1)
+void __cdecl Com_SetScriptWarningPrefix(char *prefix)
 
 {
   ParseThreadInfo *pPVar1;
   
   pPVar1 = Com_GetParseThreadInfo();
-  if (param_1 == (char *)0x0) {
+  if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(prefix)","%s");
@@ -310,7 +310,7 @@ void __cdecl Com_SetScriptWarningPrefix(char *param_1)
                        ASSERT_TYPE_ASSERT,"( ( parse->parseInfoNum > 0 ) )",
                        "( parse->parseInfoNum ) = %i");
   }
-  pPVar1->parseInfo[pPVar1->parseInfoNum].warningPrefix = param_1;
+  pPVar1->parseInfo[pPVar1->parseInfoNum].warningPrefix = prefix;
   return;
 }
 
@@ -321,7 +321,7 @@ void __cdecl Com_SetScriptWarningPrefix(char *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_ScriptErrorDrop(char *param_1)
+void __cdecl Com_ScriptErrorDrop(char *msg)
 
 {
   ParseThreadInfo *pPVar1;
@@ -334,7 +334,7 @@ void __cdecl Com_ScriptErrorDrop(char *param_1)
   uStack_18 = 0x141894890;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1068;
   pPVar1 = Com_GetParseThreadInfo();
-  Com_vsprintf_truncate(local_1028,0x1000,0x1000,param_1,local_res10);
+  Com_vsprintf_truncate(local_1028,0x1000,0x1000,msg,local_res10);
   if (pPVar1->parseInfoNum == 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fb69fc);
   }
@@ -351,7 +351,7 @@ void __cdecl Com_ScriptErrorDrop(char *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_ScriptError(char *param_1)
+void __cdecl Com_ScriptError(char *msg)
 
 {
   ParseThreadInfo *pPVar1;
@@ -364,7 +364,7 @@ void __cdecl Com_ScriptError(char *param_1)
   uStack_18 = 0x141894770;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1058;
   pPVar1 = Com_GetParseThreadInfo();
-  Com_vsprintf_truncate(local_1028,0x1000,0x1000,param_1,local_res10);
+  Com_vsprintf_truncate(local_1028,0x1000,0x1000,msg,local_res10);
   if (pPVar1->parseInfoNum == 0) {
     Com_PrintError(0x17,"%s");
   }
@@ -396,7 +396,7 @@ void __cdecl Com_UngetToken(void)
 
 // 141894610  Com_ParseSetMark  (universal/q_parse.cpp:506)
 
-void __cdecl Com_ParseSetMark(char **param_1,com_parse_mark_t *param_2)
+void __cdecl Com_ParseSetMark(char **text,com_parse_mark_t *mark)
 
 {
   int iVar1;
@@ -404,28 +404,28 @@ void __cdecl Com_ParseSetMark(char **param_1,com_parse_mark_t *param_2)
   
   pPVar2 = Com_GetParseThreadInfo();
   iVar1 = pPVar2->parseInfoNum;
-  if (param_1 == (char **)0x0) {
+  if (text == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x201,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == (com_parse_mark_t *)0x0) {
+  if (mark == (com_parse_mark_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x202,
                        ASSERT_TYPE_ASSERT,"(mark)","%s");
   }
-  param_2->lines = pPVar2->parseInfo[iVar1].lines;
-  param_2->text = *param_1;
-  param_2->ungetToken = (uint)pPVar2->parseInfo[iVar1].ungetToken;
-  param_2->backup_lines = pPVar2->parseInfo[iVar1].backup_lines;
-  param_2->backup_text = pPVar2->parseInfo[iVar1].backup_text;
+  mark->lines = pPVar2->parseInfo[iVar1].lines;
+  mark->text = *text;
+  mark->ungetToken = (uint)pPVar2->parseInfo[iVar1].ungetToken;
+  mark->backup_lines = pPVar2->parseInfo[iVar1].backup_lines;
+  mark->backup_text = pPVar2->parseInfo[iVar1].backup_text;
   return;
 }
 
 
 // 1418944E0  Com_ParseReturnToMark  (universal/q_parse.cpp:530)
 
-void __cdecl Com_ParseReturnToMark(char **param_1,com_parse_mark_t *param_2)
+void __cdecl Com_ParseReturnToMark(char **text,com_parse_mark_t *mark)
 
 {
   int iVar1;
@@ -433,21 +433,21 @@ void __cdecl Com_ParseReturnToMark(char **param_1,com_parse_mark_t *param_2)
   
   pPVar2 = Com_GetParseThreadInfo();
   iVar1 = pPVar2->parseInfoNum;
-  if (param_1 == (char **)0x0) {
+  if (text == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == (com_parse_mark_t *)0x0) {
+  if (mark == (com_parse_mark_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(mark)","%s");
   }
-  pPVar2->parseInfo[iVar1].lines = param_2->lines;
-  *param_1 = param_2->text;
-  pPVar2->parseInfo[iVar1].ungetToken = param_2->ungetToken != 0;
-  pPVar2->parseInfo[iVar1].backup_lines = param_2->backup_lines;
-  pPVar2->parseInfo[iVar1].backup_text = param_2->backup_text;
+  pPVar2->parseInfo[iVar1].lines = mark->lines;
+  *text = mark->text;
+  pPVar2->parseInfo[iVar1].ungetToken = mark->ungetToken != 0;
+  pPVar2->parseInfo[iVar1].backup_lines = mark->backup_lines;
+  pPVar2->parseInfo[iVar1].backup_text = mark->backup_text;
   return;
 }
 
@@ -466,7 +466,7 @@ char * __cdecl Com_GetLastTokenPos(void)
 
 // 141893A80  Com_ParseCSV  (universal/q_parse.cpp:615)
 
-char * __cdecl Com_ParseCSV(char **param_1,int param_2)
+char * __cdecl Com_ParseCSV(char **data_p,int allowLineBreaks)
 
 {
   ParseThreadInfo *pPVar1;
@@ -481,11 +481,11 @@ char * __cdecl Com_ParseCSV(char **param_1,int param_2)
   parseInfo_t *ppVar10;
   
   pPVar1 = Com_GetParseThreadInfo();
-  pcVar5 = *param_1;
+  pcVar5 = *data_p;
   uVar7 = 0;
   ppVar10 = pPVar1->parseInfo + pPVar1->parseInfoNum;
   ppVar10->token[0] = '\0';
-  if (param_2 == 0) {
+  if (allowLineBreaks == 0) {
     if (*pcVar5 == '\r') {
       return ppVar10->token;
     }
@@ -571,7 +571,7 @@ LAB_141893be3:
   }
   pcVar8 = pcVar5;
 LAB_141893beb:
-  *param_1 = pcVar8;
+  *data_p = pcVar8;
   ppVar10->token[uVar7] = '\0';
   return ppVar10->token;
 }
@@ -583,7 +583,7 @@ LAB_141893beb:
 // ptradd PTRADD 147f8b078 -1 2
 // ptradd PTRADD 147f8b078 -1 2
 
-char * __cdecl Com_ParseExt(char **param_1,int param_2)
+char * __cdecl Com_ParseExt(char **data_p,int allowLineBreaks)
 
 {
   int *piVar1;
@@ -610,22 +610,22 @@ char * __cdecl Com_ParseExt(char **param_1,int param_2)
   uVar15 = 0;
   pPVar5 = Com_GetParseThreadInfo();
   _Dst = pPVar5->parseInfo + pPVar5->parseInfoNum;
-  if (param_1 == (char **)0x0) {
+  if (data_p == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(data_p)","%s");
   }
-  pbVar10 = (byte *)*param_1;
+  pbVar10 = (byte *)*data_p;
   _Dst->token[0] = '\0';
   if (pbVar10 == (byte *)0x0) {
-    *param_1 = (char *)0x0;
+    *data_p = (char *)0x0;
   }
   else {
     _Dst->backup_lines = _Dst->lines;
-    _Dst->backup_text = *param_1;
+    _Dst->backup_text = *data_p;
     uVar12 = uVar15;
     if (_Dst->csv != false) {
-      pcVar6 = Com_ParseCSV(param_1,param_2);
+      pcVar6 = Com_ParseCSV(data_p,allowLineBreaks);
       return pcVar6;
     }
 LAB_141893d4e:
@@ -636,7 +636,7 @@ LAB_141893d4e:
     pbVar14 = pbVar10;
     while ((char)bVar11 < '!') {
       if (bVar11 == 0) {
-        *param_1 = (char *)0x0;
+        *data_p = (char *)0x0;
         return _Dst->token;
       }
       if (bVar11 == 10) {
@@ -648,7 +648,7 @@ LAB_141893d4e:
       pbVar14 = pbVar14 + 1;
       bVar11 = *pbVar10;
     }
-    if (((int)uVar12 != 0) && (param_2 == 0)) {
+    if (((int)uVar12 != 0) && (allowLineBreaks == 0)) {
       _Dst->lines = iVar13;
       return _Dst->token;
     }
@@ -718,7 +718,7 @@ LAB_141893e29:
               _Dst->token[lVar8] = '\"';
             }
             _Dst->token[iVar13] = '\0';
-            *param_1 = (char *)pbVar14;
+            *data_p = (char *)pbVar14;
             return _Dst->token;
           }
           if (*pbVar14 == 10) {
@@ -747,7 +747,7 @@ LAB_141893e29:
             if (pcVar6 == (char *)0x0) {
               _Dst->token[0] = *pbVar14;
               _Dst->token[1] = '\0';
-              *param_1 = (char *)(pbVar14 + 1);
+              *data_p = (char *)(pbVar14 + 1);
               return _Dst->token;
             }
             pbVar10 = pbVar14;
@@ -757,7 +757,7 @@ LAB_141893e29:
                 _Size = (size_t)(int)uVar12;
                 memcpy(_Dst,*ppcVar16,_Size);
                 _Dst->token[_Size] = '\0';
-                *param_1 = (char *)(pbVar14 + _Size);
+                *data_p = (char *)(pbVar14 + _Size);
                 return _Dst->token;
               }
               if (*pbVar10 != pbVar10[(longlong)pcVar6 - (longlong)pbVar14]) break;
@@ -840,7 +840,7 @@ LAB_141893e29:
       iVar17 = iVar13;
     }
     _Dst->token[iVar17] = '\0';
-    *param_1 = (char *)pbVar14;
+    *data_p = (char *)pbVar14;
   }
   return _Dst->token;
 }
@@ -848,7 +848,7 @@ LAB_141893e29:
 
 // 141893A00  Com_Parse  (universal/q_parse.cpp:1058)
 
-char * __cdecl Com_Parse(char **param_1)
+char * __cdecl Com_Parse(char **data_p)
 
 {
   int iVar1;
@@ -860,17 +860,17 @@ char * __cdecl Com_Parse(char **param_1)
   if (pPVar2->parseInfo[iVar1].ungetToken != false) {
     pcVar3 = pPVar2->parseInfo[iVar1].backup_text;
     pPVar2->parseInfo[iVar1].ungetToken = false;
-    *param_1 = pcVar3;
+    *data_p = pcVar3;
     pPVar2->parseInfo[iVar1].lines = pPVar2->parseInfo[iVar1].backup_lines;
   }
-  pcVar3 = Com_ParseExt(param_1,1);
+  pcVar3 = Com_ParseExt(data_p,1);
   return pcVar3;
 }
 
 
 // 141894360  Com_ParseOnLine  (universal/q_parse.cpp:1081)
 
-char * __cdecl Com_ParseOnLine(char **param_1)
+char * __cdecl Com_ParseOnLine(char **data_p)
 
 {
   ParseThreadInfo *pPVar1;
@@ -884,17 +884,17 @@ char * __cdecl Com_ParseOnLine(char **param_1)
     if (ppVar3->spaceDelimited == false) {
       return ppVar3->token;
     }
-    *param_1 = ppVar3->backup_text;
+    *data_p = ppVar3->backup_text;
     ppVar3->lines = ppVar3->backup_lines;
   }
-  pcVar2 = Com_ParseExt(param_1,0);
+  pcVar2 = Com_ParseExt(data_p,0);
   return pcVar2;
 }
 
 
 // 1418931C0  Com_MatchToken  (universal/q_parse.cpp:1110)
 
-int __cdecl Com_MatchToken(char **param_1,char *param_2,int param_3)
+int __cdecl Com_MatchToken(char **buf_p,char *match,int warning)
 
 {
   char cVar1;
@@ -909,11 +909,11 @@ int __cdecl Com_MatchToken(char **param_1,char *param_2,int param_3)
   if (pPVar4->parseInfo[iVar3].ungetToken != false) {
     pcVar5 = pPVar4->parseInfo[iVar3].backup_text;
     pPVar4->parseInfo[iVar3].ungetToken = false;
-    *param_1 = pcVar5;
+    *buf_p = pcVar5;
     pPVar4->parseInfo[iVar3].lines = pPVar4->parseInfo[iVar3].backup_lines;
   }
-  pcVar5 = Com_ParseExt(param_1,1);
-  lVar6 = (longlong)param_2 - (longlong)pcVar5;
+  pcVar5 = Com_ParseExt(buf_p,1);
+  lVar6 = (longlong)match - (longlong)pcVar5;
   do {
     cVar1 = *pcVar5;
     cVar2 = pcVar5[lVar6];
@@ -923,7 +923,7 @@ int __cdecl Com_MatchToken(char **param_1,char *param_2,int param_3)
   if (cVar1 == cVar2) {
     return 1;
   }
-  if (param_3 != 0) {
+  if (warning != 0) {
     Com_ScriptError("MatchToken: got \'%s\', expected \'%s\'\n");
     return 0;
   }
@@ -934,7 +934,7 @@ int __cdecl Com_MatchToken(char **param_1,char *param_2,int param_3)
 
 // 141894C80  Com_SkipBracedSection  (universal/q_parse.cpp:1135)
 
-int __cdecl Com_SkipBracedSection(char **param_1,uint param_2,int param_3)
+int __cdecl Com_SkipBracedSection(char **program,uint startDepth,int iMaxNesting)
 
 {
   char *pcVar1;
@@ -957,28 +957,28 @@ int __cdecl Com_SkipBracedSection(char **param_1,uint param_2,int param_3)
     if (pcVar7[1] == '\0') {
       cVar8 = *pcVar7;
       if (cVar8 == '{') {
-        param_2 = param_2 + 1;
+        startDepth = startDepth + 1;
       }
       else if (cVar8 == '}') {
         return 0;
       }
     }
   }
-  pcVar7 = *param_1;
+  pcVar7 = *program;
   cVar8 = *pcVar7;
   do {
-    uVar5 = param_2;
+    uVar5 = startDepth;
     if (cVar8 == '{') {
-      uVar5 = param_2 + 1;
-      if (param_2 == param_3) {
+      uVar5 = startDepth + 1;
+      if (startDepth == iMaxNesting) {
         iVar9 = 1;
-        uVar5 = param_2;
+        uVar5 = startDepth;
       }
     }
     else if (cVar8 == '}') {
-      uVar5 = param_2 - 1;
-      if (param_2 - 1 == 0) {
-        *param_1 = pcVar7 + 1;
+      uVar5 = startDepth - 1;
+      if (startDepth - 1 == 0) {
+        *program = pcVar7 + 1;
         return iVar9;
       }
     }
@@ -1031,11 +1031,11 @@ int __cdecl Com_SkipBracedSection(char **param_1,uint param_2,int param_3)
         pcVar7 = pcVar7 + 1;
       }
     }
-    param_2 = uVar5;
+    startDepth = uVar5;
     cVar8 = pcVar7[1];
     pcVar7 = pcVar7 + 1;
     if (cVar8 == '\0') {
-      *param_1 = (char *)0x0;
+      *program = (char *)0x0;
       return iVar9;
     }
   } while( true );
@@ -1044,7 +1044,7 @@ int __cdecl Com_SkipBracedSection(char **param_1,uint param_2,int param_3)
 
 // 141894E80  Com_SkipRestOfLine  (universal/q_parse.cpp:1246)
 
-void __cdecl Com_SkipRestOfLine(char **param_1)
+void __cdecl Com_SkipRestOfLine(char **data)
 
 {
   int *piVar1;
@@ -1053,21 +1053,21 @@ void __cdecl Com_SkipRestOfLine(char **param_1)
   char cVar4;
   
   pPVar2 = Com_GetParseThreadInfo();
-  pcVar3 = *param_1;
+  pcVar3 = *data;
   if (pcVar3 != (char *)0x0) {
     cVar4 = *pcVar3;
     if (cVar4 != '\0') {
       while (pcVar3 = pcVar3 + 1, cVar4 != '\n') {
         cVar4 = *pcVar3;
         if (cVar4 == '\0') {
-          *param_1 = pcVar3;
+          *data = pcVar3;
           return;
         }
       }
       piVar1 = &pPVar2->parseInfo[pPVar2->parseInfoNum].lines;
       *piVar1 = *piVar1 + 1;
     }
-    *param_1 = pcVar3;
+    *data = pcVar3;
   }
   return;
 }
@@ -1075,7 +1075,7 @@ void __cdecl Com_SkipRestOfLine(char **param_1)
 
 // 141892D40  Com_GetMaxArgColumnOnLine  (universal/q_parse.cpp:1273)
 
-int __cdecl Com_GetMaxArgColumnOnLine(char **param_1)
+int __cdecl Com_GetMaxArgColumnOnLine(char **data_p)
 
 {
   bool bVar1;
@@ -1091,12 +1091,12 @@ int __cdecl Com_GetMaxArgColumnOnLine(char **param_1)
   
   pPVar6 = Com_GetParseThreadInfo();
   iVar9 = pPVar6->parseInfoNum;
-  if (param_1 == (char **)0x0) {
+  if (data_p == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x201,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  pcVar4 = *param_1;
+  pcVar4 = *data_p;
   iVar2 = pPVar6->parseInfo[iVar9].lines;
   bVar1 = pPVar6->parseInfo[iVar9].ungetToken;
   iVar3 = pPVar6->parseInfo[iVar9].backup_lines;
@@ -1114,12 +1114,12 @@ int __cdecl Com_GetMaxArgColumnOnLine(char **param_1)
       ppVar8 = pPVar6->parseInfo + pPVar6->parseInfoNum;
       if (ppVar8->ungetToken == false) {
 LAB_141892e3a:
-        ppVar8 = (parseInfo_t *)Com_ParseExt(param_1,0);
+        ppVar8 = (parseInfo_t *)Com_ParseExt(data_p,0);
       }
       else {
         ppVar8->ungetToken = false;
         if (ppVar8->spaceDelimited != false) {
-          *param_1 = ppVar8->backup_text;
+          *data_p = ppVar8->backup_text;
           ppVar8->lines = ppVar8->backup_lines;
           goto LAB_141892e3a;
         }
@@ -1128,12 +1128,12 @@ LAB_141892e3a:
       if ((ppVar8->token[0] != '\0') && (iVar9 < iVar10)) {
         iVar9 = iVar10;
       }
-      pcVar7 = *param_1;
+      pcVar7 = *data_p;
     } while (pcVar7 != (char *)0x0);
     pPVar6 = Com_GetParseThreadInfo();
     iVar10 = pPVar6->parseInfoNum;
     pPVar6->parseInfo[iVar10].lines = iVar2;
-    *param_1 = pcVar4;
+    *data_p = pcVar4;
     pPVar6->parseInfo[iVar10].ungetToken = bVar1 != false;
     pPVar6->parseInfo[iVar10].backup_lines = iVar3;
     pPVar6->parseInfo[iVar10].backup_text = pcVar5;
@@ -1144,7 +1144,7 @@ LAB_141892e3a:
 
 // 141892B00  Com_GetArgCountOnLine  (universal/q_parse.cpp:1302)
 
-int __cdecl Com_GetArgCountOnLine(char **param_1)
+int __cdecl Com_GetArgCountOnLine(char **data_p)
 
 {
   bool bVar1;
@@ -1160,7 +1160,7 @@ int __cdecl Com_GetArgCountOnLine(char **param_1)
   
   pPVar7 = Com_GetParseThreadInfo();
   iVar2 = pPVar7->parseInfoNum;
-  if (param_1 == (char **)0x0) {
+  if (data_p == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_parse.cpp",0x201,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
@@ -1168,7 +1168,7 @@ int __cdecl Com_GetArgCountOnLine(char **param_1)
   pcVar4 = pPVar7->parseInfo[iVar2].backup_text;
   iVar10 = 0;
   iVar3 = pPVar7->parseInfo[iVar2].lines;
-  pcVar5 = *param_1;
+  pcVar5 = *data_p;
   bVar1 = pPVar7->parseInfo[iVar2].ungetToken;
   iVar2 = pPVar7->parseInfo[iVar2].backup_lines;
 LAB_141892b99:
@@ -1178,12 +1178,12 @@ LAB_141892b99:
     ppVar8 = pPVar7->parseInfo + pPVar7->parseInfoNum;
     if (ppVar8->ungetToken == false) {
 LAB_141892be5:
-      ppVar8 = (parseInfo_t *)Com_ParseExt(param_1,0);
+      ppVar8 = (parseInfo_t *)Com_ParseExt(data_p,0);
     }
     else {
       ppVar8->ungetToken = false;
       if (ppVar8->spaceDelimited != false) {
-        *param_1 = ppVar8->backup_text;
+        *data_p = ppVar8->backup_text;
         ppVar8->lines = ppVar8->backup_lines;
         goto LAB_141892be5;
       }
@@ -1195,7 +1195,7 @@ LAB_141892be5:
       pPVar7 = Com_GetParseThreadInfo();
       iVar9 = pPVar7->parseInfoNum;
       pPVar7->parseInfo[iVar9].lines = iVar3;
-      *param_1 = pcVar5;
+      *data_p = pcVar5;
       pPVar7->parseInfo[iVar9].backup_text = pcVar4;
       pPVar7->parseInfo[iVar9].ungetToken = bVar1 != false;
       pPVar7->parseInfo[iVar9].backup_lines = iVar2;
@@ -1209,45 +1209,45 @@ LAB_141892be5:
 
 // 1418943F0  Com_ParseRestOfLine  (universal/q_parse.cpp:1339)
 
-char * __cdecl Com_ParseRestOfLine(char **param_1)
+char * __cdecl Com_ParseRestOfLine(char **data_p)
 
 {
-  char *pcVar1;
-  ParseThreadInfo *pPVar2;
-  parseInfo_t *ppVar3;
+  char *dest;
+  ParseThreadInfo *pPVar1;
+  parseInfo_t *src;
   
-  pPVar2 = Com_GetParseThreadInfo();
-  pcVar1 = pPVar2->line;
-  *pcVar1 = '\0';
+  pPVar1 = Com_GetParseThreadInfo();
+  dest = pPVar1->line;
+  *dest = '\0';
   do {
-    pPVar2 = Com_GetParseThreadInfo();
-    ppVar3 = pPVar2->parseInfo + pPVar2->parseInfoNum;
-    if (ppVar3->ungetToken == false) {
+    pPVar1 = Com_GetParseThreadInfo();
+    src = pPVar1->parseInfo + pPVar1->parseInfoNum;
+    if (src->ungetToken == false) {
 LAB_141894459:
-      ppVar3 = (parseInfo_t *)Com_ParseExt(param_1,0);
+      src = (parseInfo_t *)Com_ParseExt(data_p,0);
     }
     else {
-      ppVar3->ungetToken = false;
-      if (ppVar3->spaceDelimited != false) {
-        *param_1 = ppVar3->backup_text;
-        ppVar3->lines = ppVar3->backup_lines;
+      src->ungetToken = false;
+      if (src->spaceDelimited != false) {
+        *data_p = src->backup_text;
+        src->lines = src->backup_lines;
         goto LAB_141894459;
       }
     }
-    if (ppVar3->token[0] == '\0') {
-      return pcVar1;
+    if (src->token[0] == '\0') {
+      return dest;
     }
-    if (*pcVar1 != '\0') {
-      I_strcat(pcVar1,0x400," ");
+    if (*dest != '\0') {
+      I_strcat(dest,0x400," ");
     }
-    I_strcat(pcVar1,0x400,ppVar3->token);
+    I_strcat(dest,0x400,src->token);
   } while( true );
 }
 
 
 // 141894200  Com_ParseFloat  (universal/q_parse.cpp:1503)
 
-float __cdecl Com_ParseFloat(char **param_1)
+float __cdecl Com_ParseFloat(char **buf_p)
 
 {
   int iVar1;
@@ -1260,10 +1260,10 @@ float __cdecl Com_ParseFloat(char **param_1)
   if (pPVar2->parseInfo[iVar1].ungetToken != false) {
     pcVar3 = pPVar2->parseInfo[iVar1].backup_text;
     pPVar2->parseInfo[iVar1].ungetToken = false;
-    *param_1 = pcVar3;
+    *buf_p = pcVar3;
     pPVar2->parseInfo[iVar1].lines = pPVar2->parseInfo[iVar1].backup_lines;
   }
-  pcVar3 = Com_ParseExt(param_1,1);
+  pcVar3 = Com_ParseExt(buf_p,1);
   dVar4 = atof(pcVar3);
   return (float)dVar4;
 }
@@ -1271,13 +1271,13 @@ float __cdecl Com_ParseFloat(char **param_1)
 
 // 141894290  Com_ParseFloatOnLine  (universal/q_parse.cpp:1512)
 
-float __cdecl Com_ParseFloatOnLine(char **param_1)
+float __cdecl Com_ParseFloatOnLine(char **buf_p)
 
 {
   char *_String;
   double dVar1;
   
-  _String = Com_ParseOnLine(param_1);
+  _String = Com_ParseOnLine(buf_p);
   dVar1 = atof(_String);
   return (float)dVar1;
 }
@@ -1285,7 +1285,7 @@ float __cdecl Com_ParseFloatOnLine(char **param_1)
 
 // 1418942C0  Com_ParseInt  (universal/q_parse.cpp:1521)
 
-int __cdecl Com_ParseInt(char **param_1)
+int __cdecl Com_ParseInt(char **buf_p)
 
 {
   int iVar1;
@@ -1297,10 +1297,10 @@ int __cdecl Com_ParseInt(char **param_1)
   if (pPVar2->parseInfo[iVar1].ungetToken != false) {
     pcVar3 = pPVar2->parseInfo[iVar1].backup_text;
     pPVar2->parseInfo[iVar1].ungetToken = false;
-    *param_1 = pcVar3;
+    *buf_p = pcVar3;
     pPVar2->parseInfo[iVar1].lines = pPVar2->parseInfo[iVar1].backup_lines;
   }
-  pcVar3 = Com_ParseExt(param_1,1);
+  pcVar3 = Com_ParseExt(buf_p,1);
                     /* WARNING: Could not recover jumptable at 0x00014189431e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   iVar1 = atoi(pcVar3);
@@ -1310,13 +1310,13 @@ int __cdecl Com_ParseInt(char **param_1)
 
 // 141894340  Com_ParseIntOnLine  (universal/q_parse.cpp:1530)
 
-int __cdecl Com_ParseIntOnLine(char **param_1)
+int __cdecl Com_ParseIntOnLine(char **buf_p)
 
 {
   int iVar1;
   char *_Str;
   
-  _Str = Com_ParseOnLine(param_1);
+  _Str = Com_ParseOnLine(buf_p);
                     /* WARNING: Could not recover jumptable at 0x000141894350. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   iVar1 = atoi(_Str);
@@ -1326,7 +1326,7 @@ int __cdecl Com_ParseIntOnLine(char **param_1)
 
 // 1418932F0  Com_Parse1DMatrix  (universal/q_parse.cpp:1539)
 
-void __cdecl Com_Parse1DMatrix(char **param_1,int param_2,float *param_3)
+void __cdecl Com_Parse1DMatrix(char **buf_p,int x,float *m)
 
 {
   int iVar1;
@@ -1335,8 +1335,8 @@ void __cdecl Com_Parse1DMatrix(char **param_1,int param_2,float *param_3)
   longlong lVar4;
   double dVar5;
   
-  Com_MatchToken(param_1,"(",0);
-  if (0 < param_2) {
+  Com_MatchToken(buf_p,"(",0);
+  if (0 < x) {
     lVar4 = 0;
     do {
       pPVar2 = Com_GetParseThreadInfo();
@@ -1344,24 +1344,24 @@ void __cdecl Com_Parse1DMatrix(char **param_1,int param_2,float *param_3)
       if (pPVar2->parseInfo[iVar1].ungetToken != false) {
         pcVar3 = pPVar2->parseInfo[iVar1].backup_text;
         pPVar2->parseInfo[iVar1].ungetToken = false;
-        *param_1 = pcVar3;
+        *buf_p = pcVar3;
         pPVar2->parseInfo[iVar1].lines = pPVar2->parseInfo[iVar1].backup_lines;
       }
-      pcVar3 = Com_ParseExt(param_1,1);
+      pcVar3 = Com_ParseExt(buf_p,1);
       dVar5 = atof(pcVar3);
-      param_3[lVar4] = (float)dVar5;
+      m[lVar4] = (float)dVar5;
       lVar4 = lVar4 + 1;
-    } while (lVar4 < param_2);
+    } while (lVar4 < x);
   }
   pPVar2 = Com_GetParseThreadInfo();
   iVar1 = pPVar2->parseInfoNum;
   if (pPVar2->parseInfo[iVar1].ungetToken != false) {
     pcVar3 = pPVar2->parseInfo[iVar1].backup_text;
     pPVar2->parseInfo[iVar1].ungetToken = false;
-    *param_1 = pcVar3;
+    *buf_p = pcVar3;
     pPVar2->parseInfo[iVar1].lines = pPVar2->parseInfo[iVar1].backup_lines;
   }
-  pcVar3 = Com_ParseExt(param_1,1);
+  pcVar3 = Com_ParseExt(buf_p,1);
   if ((*pcVar3 != ')') || (pcVar3[1] != '\0')) {
     Com_ScriptErrorDrop("MatchToken: got \'%s\', expected \'%s\'\n");
   }
@@ -1371,7 +1371,7 @@ void __cdecl Com_Parse1DMatrix(char **param_1,int param_2,float *param_3)
 
 // 141893470  Com_Parse2DMatrix  (universal/q_parse.cpp:1556)
 
-void __cdecl Com_Parse2DMatrix(char **param_1,int param_2,int param_3,float *param_4)
+void __cdecl Com_Parse2DMatrix(char **buf_p,int y,int x,float *m)
 
 {
   int iVar1;
@@ -1384,24 +1384,24 @@ void __cdecl Com_Parse2DMatrix(char **param_1,int param_2,int param_3,float *par
   ulonglong uVar8;
   double dVar9;
   
-  lVar6 = (longlong)param_3;
-  Com_MatchToken(param_1,"(",0);
-  if (0 < param_2) {
-    uVar8 = (ulonglong)(uint)param_2;
+  lVar6 = (longlong)x;
+  Com_MatchToken(buf_p,"(",0);
+  if (0 < y) {
+    uVar8 = (ulonglong)(uint)y;
     do {
       pPVar3 = Com_GetParseThreadInfo();
       iVar1 = pPVar3->parseInfoNum;
       if (pPVar3->parseInfo[iVar1].ungetToken != false) {
         pcVar4 = pPVar3->parseInfo[iVar1].backup_text;
         pPVar3->parseInfo[iVar1].ungetToken = false;
-        *param_1 = pcVar4;
+        *buf_p = pcVar4;
         pPVar3->parseInfo[iVar1].lines = pPVar3->parseInfo[iVar1].backup_lines;
       }
-      pcVar4 = Com_ParseExt(param_1,1);
+      pcVar4 = Com_ParseExt(buf_p,1);
       if ((*pcVar4 != '(') || (pcVar4[1] != '\0')) {
         Com_ScriptErrorDrop("MatchToken: got \'%s\', expected \'%s\'\n");
       }
-      pfVar5 = param_4;
+      pfVar5 = m;
       lVar7 = lVar6;
       if (0 < lVar6) {
         do {
@@ -1435,10 +1435,10 @@ void __cdecl Com_Parse2DMatrix(char **param_1,int param_2,int param_3,float *par
           if (pPVar3->parseInfo[iVar1].ungetToken != false) {
             pcVar4 = pPVar3->parseInfo[iVar1].backup_text;
             pPVar3->parseInfo[iVar1].ungetToken = false;
-            *param_1 = pcVar4;
+            *buf_p = pcVar4;
             pPVar3->parseInfo[iVar1].lines = pPVar3->parseInfo[iVar1].backup_lines;
           }
-          pcVar4 = Com_ParseExt(param_1,1);
+          pcVar4 = Com_ParseExt(buf_p,1);
           dVar9 = atof(pcVar4);
           *pfVar5 = (float)dVar9;
           lVar7 = lVar7 + -1;
@@ -1474,14 +1474,14 @@ void __cdecl Com_Parse2DMatrix(char **param_1,int param_2,int param_3,float *par
       if (pPVar3->parseInfo[iVar1].ungetToken != false) {
         pcVar4 = pPVar3->parseInfo[iVar1].backup_text;
         pPVar3->parseInfo[iVar1].ungetToken = false;
-        *param_1 = pcVar4;
+        *buf_p = pcVar4;
         pPVar3->parseInfo[iVar1].lines = pPVar3->parseInfo[iVar1].backup_lines;
       }
-      pcVar4 = Com_ParseExt(param_1,1);
+      pcVar4 = Com_ParseExt(buf_p,1);
       if ((*pcVar4 != ')') || (pcVar4[1] != '\0')) {
         Com_ScriptErrorDrop("MatchToken: got \'%s\', expected \'%s\'\n");
       }
-      param_4 = param_4 + lVar6;
+      m = m + lVar6;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
@@ -1490,10 +1490,10 @@ void __cdecl Com_Parse2DMatrix(char **param_1,int param_2,int param_3,float *par
   if (pPVar3->parseInfo[iVar1].ungetToken != false) {
     pcVar4 = pPVar3->parseInfo[iVar1].backup_text;
     pPVar3->parseInfo[iVar1].ungetToken = false;
-    *param_1 = pcVar4;
+    *buf_p = pcVar4;
     pPVar3->parseInfo[iVar1].lines = pPVar3->parseInfo[iVar1].backup_lines;
   }
-  pcVar4 = Com_ParseExt(param_1,1);
+  pcVar4 = Com_ParseExt(buf_p,1);
   if ((*pcVar4 == ')') && (pcVar4[1] == '\0')) {
     return;
   }
@@ -1504,7 +1504,7 @@ void __cdecl Com_Parse2DMatrix(char **param_1,int param_2,int param_3,float *par
 
 // 1418938B0  Com_Parse3DMatrix  (universal/q_parse.cpp:1571)
 
-void __cdecl Com_Parse3DMatrix(char **param_1,int param_2,int param_3,int param_4,float *param_5)
+void __cdecl Com_Parse3DMatrix(char **buf_p,int z,int y,int x,float *m)
 
 {
   int iVar1;
@@ -1512,12 +1512,12 @@ void __cdecl Com_Parse3DMatrix(char **param_1,int param_2,int param_3,int param_
   char *pcVar3;
   ulonglong uVar4;
   
-  uVar4 = (ulonglong)(uint)param_2;
-  Com_MatchToken(param_1,"(",0);
-  if (0 < param_2) {
+  uVar4 = (ulonglong)(uint)z;
+  Com_MatchToken(buf_p,"(",0);
+  if (0 < z) {
     do {
-      Com_Parse2DMatrix(param_1,param_3,param_4,param_5);
-      param_5 = param_5 + param_3 * param_4;
+      Com_Parse2DMatrix(buf_p,y,x,m);
+      m = m + y * x;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
@@ -1526,10 +1526,10 @@ void __cdecl Com_Parse3DMatrix(char **param_1,int param_2,int param_3,int param_
   if (pPVar2->parseInfo[iVar1].ungetToken != false) {
     pcVar3 = pPVar2->parseInfo[iVar1].backup_text;
     pPVar2->parseInfo[iVar1].ungetToken = false;
-    *param_1 = pcVar3;
+    *buf_p = pcVar3;
     pPVar2->parseInfo[iVar1].lines = pPVar2->parseInfo[iVar1].backup_lines;
   }
-  pcVar3 = Com_ParseExt(param_1,1);
+  pcVar3 = Com_ParseExt(buf_p,1);
   if ((*pcVar3 == ')') && (pcVar3[1] == '\0')) {
     return;
   }

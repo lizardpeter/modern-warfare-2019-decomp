@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -142,19 +142,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipNonPlayer(LocalClientNum_t param_1,bool param_2)
+void __cdecl CG_SetPipNonPlayer(LocalClientNum_t pipClient,bool status)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipNonPlayer = param_2;
+  pCVar1->pipViews[0].pipNonPlayer = status;
   return;
 }
 
@@ -175,19 +175,19 @@ void __cdecl CG_SetPipNonPlayer(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipRenderToTexture(LocalClientNum_t param_1,bool param_2)
+void __cdecl CG_SetPipRenderToTexture(LocalClientNum_t pipClient,bool renderToTexture)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].renderToTexture = param_2;
+  pCVar1->pipViews[0].renderToTexture = renderToTexture;
   return;
 }
 
@@ -208,12 +208,12 @@ void __cdecl CG_SetPipRenderToTexture(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_GetPipPos(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_GetPipPos(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -257,7 +257,7 @@ vec3_t * __cdecl CG_GetPipPos(LocalClientNum_t param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-CgGlobalsSP * __cdecl CgGlobalsSP::GetLocalClientGlobals(LocalClientNum_t param_1)
+CgGlobalsSP * __cdecl CgGlobalsSP::GetLocalClientGlobals(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -277,7 +277,7 @@ CgGlobalsSP * __cdecl CgGlobalsSP::GetLocalClientGlobals(LocalClientNum_t param_
                        "%s\n\tShould not use this function when more than one local clients are possible."
                       );
   }
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_globals_sp.h",0x45,
                        ASSERT_TYPE_ASSERT,"( ( localClientNum == CL_GetOnlyLocalClientNum() ) )",
@@ -310,12 +310,12 @@ CgGlobalsSP * __cdecl CgGlobalsSP::GetLocalClientGlobals(LocalClientNum_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_GetPipRight(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_GetPipRight(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -342,12 +342,12 @@ vec3_t * __cdecl CG_GetPipRight(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_GetPipForward(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_GetPipForward(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -374,12 +374,12 @@ vec3_t * __cdecl CG_GetPipForward(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-vec3_t * __cdecl CG_GetPipUp(LocalClientNum_t param_1)
+vec3_t * __cdecl CG_GetPipUp(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -406,21 +406,21 @@ vec3_t * __cdecl CG_GetPipUp(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipPos(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_SetPipPos(LocalClientNum_t pipClient,vec3_t *pos)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipCameraPos.v[0] = param_2->v[0];
-  pCVar1->pipViews[0].pipCameraPos.v[1] = param_2->v[1];
-  pCVar1->pipViews[0].pipCameraPos.v[2] = param_2->v[2];
+  pCVar1->pipViews[0].pipCameraPos.v[0] = pos->v[0];
+  pCVar1->pipViews[0].pipCameraPos.v[1] = pos->v[1];
+  pCVar1->pipViews[0].pipCameraPos.v[2] = pos->v[2];
   return;
 }
 
@@ -441,21 +441,21 @@ void __cdecl CG_SetPipPos(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipPosOffset(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_SetPipPosOffset(LocalClientNum_t pipClient,vec3_t *pos)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipCameraPosOffset.v[0] = param_2->v[0];
-  pCVar1->pipViews[0].pipCameraPosOffset.v[1] = param_2->v[1];
-  pCVar1->pipViews[0].pipCameraPosOffset.v[2] = param_2->v[2];
+  pCVar1->pipViews[0].pipCameraPosOffset.v[0] = pos->v[0];
+  pCVar1->pipViews[0].pipCameraPosOffset.v[1] = pos->v[1];
+  pCVar1->pipViews[0].pipCameraPosOffset.v[2] = pos->v[2];
   return;
 }
 
@@ -476,21 +476,21 @@ void __cdecl CG_SetPipPosOffset(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipAnglesOffset(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_SetPipAnglesOffset(LocalClientNum_t pipClient,vec3_t *angles)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipCameraAnglesOffset.v[0] = param_2->v[0];
-  pCVar1->pipViews[0].pipCameraAnglesOffset.v[1] = param_2->v[1];
-  pCVar1->pipViews[0].pipCameraAnglesOffset.v[2] = param_2->v[2];
+  pCVar1->pipViews[0].pipCameraAnglesOffset.v[0] = angles->v[0];
+  pCVar1->pipViews[0].pipCameraAnglesOffset.v[1] = angles->v[1];
+  pCVar1->pipViews[0].pipCameraAnglesOffset.v[2] = angles->v[2];
   return;
 }
 
@@ -511,21 +511,21 @@ void __cdecl CG_SetPipAnglesOffset(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipRight(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_SetPipRight(LocalClientNum_t pipClient,vec3_t *v)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipCameraRight.v[0] = param_2->v[0];
-  pCVar1->pipViews[0].pipCameraRight.v[1] = param_2->v[1];
-  pCVar1->pipViews[0].pipCameraRight.v[2] = param_2->v[2];
+  pCVar1->pipViews[0].pipCameraRight.v[0] = v->v[0];
+  pCVar1->pipViews[0].pipCameraRight.v[1] = v->v[1];
+  pCVar1->pipViews[0].pipCameraRight.v[2] = v->v[2];
   return;
 }
 
@@ -546,21 +546,21 @@ void __cdecl CG_SetPipRight(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipForward(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_SetPipForward(LocalClientNum_t pipClient,vec3_t *v)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipCameraForward.v[0] = param_2->v[0];
-  pCVar1->pipViews[0].pipCameraForward.v[1] = param_2->v[1];
-  pCVar1->pipViews[0].pipCameraForward.v[2] = param_2->v[2];
+  pCVar1->pipViews[0].pipCameraForward.v[0] = v->v[0];
+  pCVar1->pipViews[0].pipCameraForward.v[1] = v->v[1];
+  pCVar1->pipViews[0].pipCameraForward.v[2] = v->v[2];
   return;
 }
 
@@ -581,21 +581,21 @@ void __cdecl CG_SetPipForward(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipUp(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_SetPipUp(LocalClientNum_t pipClient,vec3_t *v)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipCameraUp.v[0] = param_2->v[0];
-  pCVar1->pipViews[0].pipCameraUp.v[1] = param_2->v[1];
-  pCVar1->pipViews[0].pipCameraUp.v[2] = param_2->v[2];
+  pCVar1->pipViews[0].pipCameraUp.v[0] = v->v[0];
+  pCVar1->pipViews[0].pipCameraUp.v[1] = v->v[1];
+  pCVar1->pipViews[0].pipCameraUp.v[2] = v->v[2];
   return;
 }
 
@@ -616,19 +616,19 @@ void __cdecl CG_SetPipUp(LocalClientNum_t param_1,vec3_t *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipFOV(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPipFOV(LocalClientNum_t pipClient,float fov)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipFOV = param_2;
+  pCVar1->pipViews[0].pipFOV = fov;
   return;
 }
 
@@ -649,19 +649,19 @@ void __cdecl CG_SetPipFOV(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipDofPhysicalFstop(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPipDofPhysicalFstop(LocalClientNum_t pipClient,float fstop)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipDofPhysicalFstop = param_2;
+  pCVar1->pipViews[0].pipDofPhysicalFstop = fstop;
   return;
 }
 
@@ -682,19 +682,19 @@ void __cdecl CG_SetPipDofPhysicalFstop(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipDofPhysicalFocusDistance(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPipDofPhysicalFocusDistance(LocalClientNum_t pipClient,float focusDistance)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipDofPhysicalFocusDistance = param_2;
+  pCVar1->pipViews[0].pipDofPhysicalFocusDistance = focusDistance;
   return;
 }
 
@@ -715,19 +715,19 @@ void __cdecl CG_SetPipDofPhysicalFocusDistance(LocalClientNum_t param_1,float pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipThermalBodyMaterial(LocalClientNum_t param_1,Material *param_2)
+void __cdecl CG_SetPipThermalBodyMaterial(LocalClientNum_t pipClient,Material *handle)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipthermalBodyMaterial = param_2;
+  pCVar1->pipViews[0].pipthermalBodyMaterial = handle;
   return;
 }
 
@@ -748,19 +748,19 @@ void __cdecl CG_SetPipThermalBodyMaterial(LocalClientNum_t param_1,Material *par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPLinkEntity(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_SetPIPLinkEntity(LocalClientNum_t pipClient,int entity)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipAttachedEnt = param_2;
+  pCVar1->pipViews[0].pipAttachedEnt = entity;
   return;
 }
 
@@ -781,19 +781,19 @@ void __cdecl CG_SetPIPLinkEntity(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPLinkTagname(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_SetPIPLinkTagname(LocalClientNum_t pipClient,int tag)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipAttachedTagname = param_2;
+  pCVar1->pipViews[0].pipAttachedTagname = tag;
   return;
 }
 
@@ -814,24 +814,24 @@ void __cdecl CG_SetPIPLinkTagname(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPNearZ(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPIPNearZ(LocalClientNum_t pipClient,float nearZ)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if (param_2 < 0.0) {
+  if (nearZ < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"( ( nearZ >= 0.0f ) )","( nearZ ) = %g");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipNearZ = param_2;
+  pCVar1->pipViews[0].pipNearZ = nearZ;
   return;
 }
 
@@ -852,24 +852,24 @@ void __cdecl CG_SetPIPNearZ(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPBlur(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPIPBlur(LocalClientNum_t pipClient,float blur)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if (param_2 < 0.0) {
+  if (blur < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"( ( blur >= 0.0f ) )","( blur ) = %g");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipBlurRadius = param_2;
+  pCVar1->pipViews[0].pipBlurRadius = blur;
   return;
 }
 
@@ -890,20 +890,20 @@ void __cdecl CG_SetPIPBlur(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPLod(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPIPLod(LocalClientNum_t pipClient,float lod)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if ((1.0 <= param_2) && (param_2 <= 2048.0)) {
+  if ((1.0 <= lod) && (lod <= 2048.0)) {
     pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pCVar1->pipViews[0].lodOverride = param_2;
+    pCVar1->pipViews[0].lodOverride = lod;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -929,20 +929,20 @@ void __cdecl CG_SetPIPLod(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetAspectRatio(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_SetAspectRatio(LocalClientNum_t pipClient,float aspectRatio)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if ((0.1 <= param_2) && (param_2 <= 20.0)) {
+  if ((0.1 <= aspectRatio) && (aspectRatio <= 20.0)) {
     pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pCVar1->pipViews[0].aspectRatio = param_2;
+    pCVar1->pipViews[0].aspectRatio = aspectRatio;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -970,24 +970,24 @@ void __cdecl CG_PIP_SetAspectRatio(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPFarZ(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_SetPIPFarZ(LocalClientNum_t pipClient,float farZ)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if (param_2 < 0.0) {
+  if (farZ < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"( ( farZ >= 0.0f ) )","( farZ ) = %g");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].farPlaneZ = param_2;
+  pCVar1->pipViews[0].farPlaneZ = farZ;
   return;
 }
 
@@ -1008,19 +1008,19 @@ void __cdecl CG_SetPIPFarZ(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPipShadowMaps(LocalClientNum_t param_1,bool param_2)
+void __cdecl CG_SetPipShadowMaps(LocalClientNum_t pipClient,bool status)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].shadowMapsEnabled = param_2;
+  pCVar1->pipViews[0].shadowMapsEnabled = status;
   return;
 }
 
@@ -1041,24 +1041,24 @@ void __cdecl CG_SetPipShadowMaps(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_EnableNightVision(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_EnableNightVision(LocalClientNum_t pipClient,float fadeInTime)
 
 {
   float fVar1;
   CgGlobalsSP *pCVar2;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar2 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar2->pipViews[0].cvsData.transitory.nightVisionActive = 0.0 <= param_2;
-  if (0.0 <= param_2) {
+  pCVar2->pipViews[0].cvsData.transitory.nightVisionActive = 0.0 <= fadeInTime;
+  if (0.0 <= fadeInTime) {
     fVar1 = (float)*(int *)&pCVar2->field_0x65ec * 0.001;
     pCVar2->pipViews[0].pipFadeStartTime = fVar1;
-    pCVar2->pipViews[0].pipFadeEndTime = fVar1 + param_2;
+    pCVar2->pipViews[0].pipFadeEndTime = fVar1 + fadeInTime;
   }
   return;
 }
@@ -1080,19 +1080,19 @@ void __cdecl CG_PIP_EnableNightVision(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetPainVision(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_SetPainVision(LocalClientNum_t pipClient,float fadeInTime)
 
 {
   float fVar1;
   CgGlobalsSP *pCVar2;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x135,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if (param_2 < 0.0) {
+  if (fadeInTime < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"( ( fadeInTime >= 0.0f ) )","( fadeInTime ) = %g");
@@ -1100,7 +1100,7 @@ void __cdecl CG_PIP_SetPainVision(LocalClientNum_t param_1,float param_2)
   pCVar2 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
   fVar1 = (float)*(int *)&pCVar2->field_0x65ec * 0.001;
   pCVar2->pipViews[0].pipFadeStartTime = fVar1;
-  pCVar2->pipViews[0].pipFadeEndTime = fVar1 + param_2;
+  pCVar2->pipViews[0].pipFadeEndTime = fVar1 + fadeInTime;
   pCVar2->pipViews[0].cvsData.archived.painVisionActive = true;
   pCVar2->pipViews[0].cvsData.archived.painVisionLerp = 0.0;
   return;
@@ -1264,7 +1264,7 @@ void __cdecl CG_PIPInit(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl CG_PIP_ArchiveState(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -1274,49 +1274,49 @@ void __cdecl CG_PIP_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2)
   CgGlobalsSP *pCVar5;
   char local_res18 [8];
   
-  pCVar2 = CgGlobalsSP::GetLocalClientGlobals(param_1);
-  MemFile_ArchiveData(param_2,1,&pCVar2->pipViews[0].pipEnabled);
-  MemFile_ArchiveData(param_2,1,&pCVar2->pipViews[0].pipNonPlayer);
-  MemFile_ArchiveData(param_2,1,&pCVar2->pipViews[0].renderToTexture);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipFadeStartTime);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipFadeEndTime);
-  MemFile_ArchiveData(param_2,0xc,&pCVar2->pipViews[0].pipCameraPos);
-  MemFile_ArchiveData(param_2,0xc,&pCVar2->pipViews[0].pipCameraPosOffset);
-  MemFile_ArchiveData(param_2,0xc,&pCVar2->pipViews[0].pipCameraAnglesOffset);
-  MemFile_ArchiveData(param_2,0xc,&pCVar2->pipViews[0].pipCameraRight);
-  MemFile_ArchiveData(param_2,0xc,&pCVar2->pipViews[0].pipCameraForward);
-  MemFile_ArchiveData(param_2,0xc,&pCVar2->pipViews[0].pipCameraUp);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipFOV);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipDofPhysicalFstop);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipDofPhysicalFocusDistance);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipNearZ);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].pipBlurRadius);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].lodOverride);
-  MemFile_ArchiveFloat(param_2,&pCVar2->pipViews[0].farPlaneZ);
-  MemFile_ArchiveData(param_2,1,&pCVar2->pipViews[0].shadowMapsEnabled);
-  MemFile_ArchiveData(param_2,4,&pCVar2->pipViews[0].pipAttachedEnt);
-  MemFile_ArchiveData(param_2,4,&pCVar2->pipViews[0].pipAttachedTagname);
-  bVar1 = MemFile_IsWriting(param_2);
+  pCVar2 = CgGlobalsSP::GetLocalClientGlobals(localClientNum);
+  MemFile_ArchiveData(memFile,1,&pCVar2->pipViews[0].pipEnabled);
+  MemFile_ArchiveData(memFile,1,&pCVar2->pipViews[0].pipNonPlayer);
+  MemFile_ArchiveData(memFile,1,&pCVar2->pipViews[0].renderToTexture);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipFadeStartTime);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipFadeEndTime);
+  MemFile_ArchiveData(memFile,0xc,&pCVar2->pipViews[0].pipCameraPos);
+  MemFile_ArchiveData(memFile,0xc,&pCVar2->pipViews[0].pipCameraPosOffset);
+  MemFile_ArchiveData(memFile,0xc,&pCVar2->pipViews[0].pipCameraAnglesOffset);
+  MemFile_ArchiveData(memFile,0xc,&pCVar2->pipViews[0].pipCameraRight);
+  MemFile_ArchiveData(memFile,0xc,&pCVar2->pipViews[0].pipCameraForward);
+  MemFile_ArchiveData(memFile,0xc,&pCVar2->pipViews[0].pipCameraUp);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipFOV);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipDofPhysicalFstop);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipDofPhysicalFocusDistance);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipNearZ);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].pipBlurRadius);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].lodOverride);
+  MemFile_ArchiveFloat(memFile,&pCVar2->pipViews[0].farPlaneZ);
+  MemFile_ArchiveData(memFile,1,&pCVar2->pipViews[0].shadowMapsEnabled);
+  MemFile_ArchiveData(memFile,4,&pCVar2->pipViews[0].pipAttachedEnt);
+  MemFile_ArchiveData(memFile,4,&pCVar2->pipViews[0].pipAttachedTagname);
+  bVar1 = MemFile_IsWriting(memFile);
   if (bVar1) {
     pMVar4 = pCVar2->pipViews[0].pipthermalBodyMaterial;
     local_res18[0] = '\0';
     if (pMVar4 == (Material *)0x0) {
-      MemFile_WriteCString(param_2,local_res18);
+      MemFile_WriteCString(memFile,local_res18);
     }
     else {
       pcVar3 = Material_GetName(pMVar4);
-      MemFile_WriteCString(param_2,pcVar3);
+      MemFile_WriteCString(memFile,pcVar3);
     }
   }
   else {
-    pcVar3 = MemFile_ReadCString(param_2);
+    pcVar3 = MemFile_ReadCString(memFile);
     if (*pcVar3 == '\0') {
       pMVar4 = (Material *)0x0;
     }
     else {
       pMVar4 = Material_RegisterHandle(pcVar3,IMAGE_TRACK_MODEL);
     }
-    if (param_1 != LOCAL_CLIENT_0) {
+    if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",199,
                          ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -1325,8 +1325,8 @@ void __cdecl CG_PIP_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2)
     pCVar5 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
     pCVar5->pipViews[0].pipthermalBodyMaterial = pMVar4;
   }
-  CG_VisionSet_ArchiveSP(param_2,&pCVar2->pipViews[0].cvsData);
-  MemFile_ArchiveData(param_2,0x18,pCVar2->pipViewParams);
+  CG_VisionSet_ArchiveSP(memFile,&pCVar2->pipViews[0].cvsData);
+  MemFile_ArchiveData(memFile,0x18,pCVar2->pipViewParams);
   return;
 }
 
@@ -1349,11 +1349,13 @@ void __cdecl CG_PIP_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_GetPIPOffsetPos(LocalClientNum_t param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3)
+void __cdecl
+CG_GetPIPOffsetPos(LocalClientNum_t localClientNum,tmat33_t<vec3_t> *outAxis,vec3_t *outPos)
 
 {
+  vec3_t *angles;
   vec3_t *pvVar1;
-  vec3_t *pvVar2;
+  float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
@@ -1365,52 +1367,50 @@ void __cdecl CG_GetPIPOffsetPos(LocalClientNum_t param_1,tmat33_t<vec3_t> *param
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  CgGlobalsSP *pCVar15;
+  CgGlobalsSP *pCVar14;
   undefined1 auStackY_108 [32];
   float local_c8 [4];
   tmat33_t<vec3_t> local_b8;
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 1 )",
                        "localClientNum doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  pCVar15 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pvVar1 = &pCVar15->pipViews[0].pipCameraAnglesOffset;
-  fVar3 = pvVar1->v[0];
-  fVar4 = pCVar15->pipViews[0].pipCameraAnglesOffset.v[1];
-  fVar5 = pCVar15->pipViews[0].pipCameraAnglesOffset.v[2];
-  pvVar2 = &pCVar15->pipViews[0].pipCameraPosOffset;
-  fVar6 = pCVar15->pipViews[0].pipCameraPosOffset.v[1];
-  fVar7 = pCVar15->pipViews[0].pipCameraPosOffset.v[2];
-  if (0.0 < pvVar2->v[0] * pvVar2->v[0] + fVar6 * fVar6 + fVar7 * fVar7) {
-    if (pvVar2 == (vec3_t *)local_c8) {
+  pCVar14 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
+  angles = &pCVar14->pipViews[0].pipCameraAnglesOffset;
+  fVar2 = angles->v[0];
+  fVar3 = pCVar14->pipViews[0].pipCameraAnglesOffset.v[1];
+  fVar4 = pCVar14->pipViews[0].pipCameraAnglesOffset.v[2];
+  pvVar1 = &pCVar14->pipViews[0].pipCameraPosOffset;
+  fVar5 = pCVar14->pipViews[0].pipCameraPosOffset.v[1];
+  fVar6 = pCVar14->pipViews[0].pipCameraPosOffset.v[2];
+  if (0.0 < pvVar1->v[0] * pvVar1->v[0] + fVar5 * fVar5 + fVar6 * fVar6) {
+    if (pvVar1 == (vec3_t *)local_c8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar6 = pCVar15->pipViews[0].pipCameraPosOffset.v[1];
-    fVar7 = pvVar2->v[0];
-    fVar8 = pCVar15->pipViews[0].pipCameraPosOffset.v[2];
-    fVar9 = (param_2->_s_1).row1.v[2];
-    fVar10 = (param_2->_s_1).row0.v[2];
-    fVar11 = (param_2->_s_1).row2.v[2];
-    fVar12 = (param_2->_s_1).row1.v[1];
-    fVar13 = (param_2->_s_1).row0.v[1];
-    fVar14 = (param_2->_s_1).row2.v[1];
-    param_3->v[0] =
-         fVar6 * param_2->m[1].v[0] + fVar7 * *(float *)param_2 + fVar8 * param_2->m[2].v[0] +
-         param_3->v[0];
-    param_3->v[1] = fVar7 * fVar13 + fVar6 * fVar12 + fVar8 * fVar14 + param_3->v[1];
-    param_3->v[2] = fVar7 * fVar10 + fVar6 * fVar9 + fVar8 * fVar11 + param_3->v[2];
+    fVar5 = pCVar14->pipViews[0].pipCameraPosOffset.v[1];
+    fVar6 = pvVar1->v[0];
+    fVar7 = pCVar14->pipViews[0].pipCameraPosOffset.v[2];
+    fVar8 = (outAxis->_s_1).row1.v[2];
+    fVar9 = (outAxis->_s_1).row0.v[2];
+    fVar10 = (outAxis->_s_1).row2.v[2];
+    fVar11 = (outAxis->_s_1).row1.v[1];
+    fVar12 = (outAxis->_s_1).row0.v[1];
+    fVar13 = (outAxis->_s_1).row2.v[1];
+    outPos->v[0] = fVar5 * outAxis->m[1].v[0] + fVar6 * *(float *)outAxis +
+                   fVar7 * outAxis->m[2].v[0] + outPos->v[0];
+    outPos->v[1] = fVar6 * fVar12 + fVar5 * fVar11 + fVar7 * fVar13 + outPos->v[1];
+    outPos->v[2] = fVar6 * fVar9 + fVar5 * fVar8 + fVar7 * fVar10 + outPos->v[2];
   }
-  if (0.0 < fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5) {
-    AnglesToAxis(pvVar1,&local_b8);
-    MatrixMultiplyEquals(&local_b8,param_2);
+  if (0.0 < fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4) {
+    AnglesToAxis(angles,&local_b8);
+    MatrixMultiplyEquals(&local_b8,outAxis);
   }
   return;
 }
@@ -1456,12 +1456,14 @@ void __cdecl CG_GetPIPOffsetPos(LocalClientNum_t param_1,tmat33_t<vec3_t> *param
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl CG_GetPIPEntityPos(LocalClientNum_t param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3)
+bool __cdecl CG_GetPIPEntityPos(LocalClientNum_t localClientNum,tmat33_t<vec3_t> *axis,vec3_t *pos)
 
 {
+  vec3_t *angles;
   vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  centity_t *pcVar3;
+  centity_t *cent;
+  float fVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
@@ -1472,34 +1474,32 @@ bool __cdecl CG_GetPIPEntityPos(LocalClientNum_t param_1,tmat33_t<vec3_t> *param
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  short sVar16;
-  dvar_t *pdVar17;
-  bool bVar18;
-  scr_string_t sVar19;
-  int iVar20;
-  ClConfigStrings *pCVar21;
-  char *pcVar22;
-  CgGlobalsSP *pCVar23;
-  DObj *pDVar24;
-  uint uVar25;
+  short sVar14;
+  dvar_t *pdVar15;
+  bool bVar16;
+  scr_string_t tagName;
+  int iVar17;
+  ClConfigStrings *pCVar18;
+  char *str;
+  CgGlobalsSP *pCVar19;
+  DObj *obj;
+  uint uVar20;
   undefined1 auStackY_d8 [32];
   CgGlobalsSP *local_98 [2];
   tmat33_t<vec3_t> local_88;
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 1 )",
                        "localClientNum doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   local_98[0] = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  sVar19 = scr_const.tag_origin;
-  uVar25 = local_98[0]->pipViews[0].pipAttachedEnt;
-  if (uVar25 != 0x7ff) {
+  tagName = scr_const.tag_origin;
+  uVar20 = local_98[0]->pipViews[0].pipAttachedEnt;
+  if (uVar20 != 0x7ff) {
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1521,90 +1521,89 @@ bool __cdecl CG_GetPIPEntityPos(LocalClientNum_t param_1,tmat33_t<vec3_t> *param
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < uVar25) {
+    if (0x7ff < uVar20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar3 = CgEntitySystem::ms_entitySystemArray[0]->m_entities + (int)uVar25;
-    uVar25 = (uint)(pcVar3->nextState).number;
-    if (0x9e4 < uVar25) {
+    cent = CgEntitySystem::ms_entitySystemArray[0]->m_entities + (int)uVar20;
+    uVar20 = (uint)(cent->nextState).number;
+    if (0x9e4 < uVar20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (0x13c9 < uVar25) {
+    if (0x13c9 < uVar20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar16 = clientObjMap[(int)uVar25];
-    if (sVar16 != 0) {
-      if (s_objCount <= (uint)(int)sVar16) {
+    sVar14 = clientObjMap[(int)uVar20];
+    if (sVar14 != 0) {
+      if (s_objCount <= (uint)(int)sVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40,
                            ASSERT_TYPE_ASSERT,
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar24 = (DObj *)(s_objBuf + (uint)(int)sVar16);
-      if (pDVar24 != (DObj *)0x0) {
-        pCVar21 = ClConfigStrings::GetClConfigStrings();
-        pcVar22 = (char *)(**(code **)((longlong)*pCVar21 + 0x18))
-                                    (pCVar21,local_98[0]->pipViews[0].pipAttachedTagname);
-        if ((*pcVar22 == '\0') || (sVar19 = SL_FindString(pcVar22), sVar19 != 0)) {
-          bVar18 = CG_Entity_IsNoDraw(LOCAL_CLIENT_0,&pcVar3->nextState,(playerState_s *)0x0);
-          if (bVar18) {
-            CG_EntitySP_ProcessEntity(pcVar3,false,1);
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar14);
+      if (obj != (DObj *)0x0) {
+        pCVar18 = ClConfigStrings::GetClConfigStrings();
+        str = (char *)(**(code **)((longlong)*pCVar18 + 0x18))
+                                (pCVar18,local_98[0]->pipViews[0].pipAttachedTagname);
+        if ((*str == '\0') || (tagName = SL_FindString(str), tagName != 0)) {
+          bVar16 = CG_Entity_IsNoDraw(LOCAL_CLIENT_0,&cent->nextState,(playerState_s *)0x0);
+          if (bVar16) {
+            CG_EntitySP_ProcessEntity(cent,false,1);
           }
-          iVar20 = CG_DObjGetWorldTagMatrix(&pcVar3->pose,pDVar24,sVar19,param_2,param_3);
-          if (iVar20 != 0) {
+          iVar17 = CG_DObjGetWorldTagMatrix(&cent->pose,obj,tagName,axis,pos);
+          if (iVar17 != 0) {
 LAB_141f4a220:
-            pCVar23 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-            pvVar1 = &pCVar23->pipViews[0].pipCameraAnglesOffset;
-            fVar4 = pvVar1->v[0];
-            fVar5 = pCVar23->pipViews[0].pipCameraAnglesOffset.v[1];
-            fVar6 = pCVar23->pipViews[0].pipCameraAnglesOffset.v[2];
-            pvVar2 = &pCVar23->pipViews[0].pipCameraPosOffset;
-            fVar7 = pCVar23->pipViews[0].pipCameraPosOffset.v[1];
-            fVar8 = pCVar23->pipViews[0].pipCameraPosOffset.v[2];
-            if (0.0 < pvVar2->v[0] * pvVar2->v[0] + fVar7 * fVar7 + fVar8 * fVar8) {
-              if (pvVar2 == (vec3_t *)local_98) {
+            pCVar19 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
+            angles = &pCVar19->pipViews[0].pipCameraAnglesOffset;
+            fVar2 = angles->v[0];
+            fVar3 = pCVar19->pipViews[0].pipCameraAnglesOffset.v[1];
+            fVar4 = pCVar19->pipViews[0].pipCameraAnglesOffset.v[2];
+            pvVar1 = &pCVar19->pipViews[0].pipCameraPosOffset;
+            fVar5 = pCVar19->pipViews[0].pipCameraPosOffset.v[1];
+            fVar6 = pCVar19->pipViews[0].pipCameraPosOffset.v[2];
+            if (0.0 < pvVar1->v[0] * pvVar1->v[0] + fVar5 * fVar5 + fVar6 * fVar6) {
+              if (pvVar1 == (vec3_t *)local_98) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                                    ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
               }
-              fVar7 = pCVar23->pipViews[0].pipCameraPosOffset.v[1];
-              fVar8 = pvVar2->v[0];
-              fVar9 = pCVar23->pipViews[0].pipCameraPosOffset.v[2];
-              fVar10 = (param_2->_s_1).row1.v[1];
-              fVar11 = (param_2->_s_1).row0.v[1];
-              fVar12 = (param_2->_s_1).row2.v[1];
-              fVar13 = (param_2->_s_1).row1.v[2];
-              fVar14 = (param_2->_s_1).row0.v[2];
-              fVar15 = (param_2->_s_1).row2.v[2];
-              param_3->v[0] =
-                   fVar7 * param_2->m[1].v[0] + fVar8 * *(float *)param_2 +
-                   fVar9 * param_2->m[2].v[0] + param_3->v[0];
-              param_3->v[2] = fVar8 * fVar14 + fVar7 * fVar13 + fVar9 * fVar15 + param_3->v[2];
-              param_3->v[1] = fVar8 * fVar11 + fVar7 * fVar10 + fVar9 * fVar12 + param_3->v[1];
+              fVar5 = pCVar19->pipViews[0].pipCameraPosOffset.v[1];
+              fVar6 = pvVar1->v[0];
+              fVar7 = pCVar19->pipViews[0].pipCameraPosOffset.v[2];
+              fVar8 = (axis->_s_1).row1.v[1];
+              fVar9 = (axis->_s_1).row0.v[1];
+              fVar10 = (axis->_s_1).row2.v[1];
+              fVar11 = (axis->_s_1).row1.v[2];
+              fVar12 = (axis->_s_1).row0.v[2];
+              fVar13 = (axis->_s_1).row2.v[2];
+              pos->v[0] = fVar5 * axis->m[1].v[0] + fVar6 * *(float *)axis + fVar7 * axis->m[2].v[0]
+                          + pos->v[0];
+              pos->v[2] = fVar6 * fVar12 + fVar5 * fVar11 + fVar7 * fVar13 + pos->v[2];
+              pos->v[1] = fVar6 * fVar9 + fVar5 * fVar8 + fVar7 * fVar10 + pos->v[1];
             }
-            if (0.0 < fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) {
-              AnglesToAxis(pvVar1,&local_88);
-              MatrixMultiplyEquals(&local_88,param_2);
+            if (0.0 < fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4) {
+              AnglesToAxis(angles,&local_88);
+              MatrixMultiplyEquals(&local_88,axis);
             }
-            (pDVar24->skel).timeStamp = 0;
-            pdVar17 = DCONST_DVARBOOL_pip_camera_debug;
+            (obj->skel).timeStamp = 0;
+            pdVar15 = DCONST_DVARBOOL_pip_camera_debug;
             if (DCONST_DVARBOOL_pip_camera_debug != (dvar_t *)0x0) {
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_pip_camera_debug);
-              if ((pdVar17->current).enabled != false) {
-                CL_AddOrientedDebugStar(param_3,param_2,&colorGreen,4.0,0,0);
+              if ((pdVar15->current).enabled != false) {
+                CL_AddOrientedDebugStar(pos,axis,&colorGreen,4.0,0,0);
               }
               return true;
             }
@@ -1613,13 +1612,12 @@ LAB_141f4a220:
                                ASSERT_TYPE_ASSERT,"(dvar)",
                                "%s\n\tDvar %s accessed after deregistration");
           }
-          if (*pcVar22 != '\0') {
+          if (*str != '\0') {
             Com_PrintWarning(0xe,
                              "CG_GetPIPEntityPos(): Couldn\'t find tag \'%s\' in dobj for ent #%i.\n"
                             );
-            iVar20 = CG_DObjGetWorldTagMatrix
-                               (&pcVar3->pose,pDVar24,scr_const.tag_origin,param_2,param_3);
-            if (iVar20 != 0) goto LAB_141f4a220;
+            iVar17 = CG_DObjGetWorldTagMatrix(&cent->pose,obj,scr_const.tag_origin,axis,pos);
+            if (iVar17 != 0) goto LAB_141f4a220;
           }
         }
         else {
@@ -1658,24 +1656,24 @@ LAB_141f4a220:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetScreenView(LocalClientNum_t param_1)
+void __cdecl CG_PIP_SetScreenView(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   cgs_t *pcVar2;
   CgGlobalsSP *pCVar3;
-  ScreenPlacement *pSVar4;
+  ScreenPlacement *scrPlace;
+  int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
+  float fVar8;
   float fVar9;
-  float fVar10;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
-  char *pcVar11;
+  char *fmt;
   int local_68;
   int local_64;
   int local_60;
@@ -1683,7 +1681,7 @@ void __cdecl CG_PIP_SetScreenView(LocalClientNum_t param_1)
   float local_58;
   float local_54 [11];
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x212,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -1702,64 +1700,64 @@ void __cdecl CG_PIP_SetScreenView(LocalClientNum_t param_1)
     CL_GetScreenDimensions(&local_60,&local_5c,local_54);
     CL_GetSceneDimensions(&local_64,&local_68,&local_58);
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar4 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar5 = 0x7f;
-          pcVar11 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          iVar4 = 0x7f;
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar5 = 0x82;
-          pcVar11 = "Unsupported activeScreenPlacementMode";
+          iVar4 = 0x82;
+          fmt = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar5,
-                           ASSERT_TYPE_ASSERT,"",pcVar11);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar4 = scrPlaceViewDisplay;
+      scrPlace = scrPlaceViewDisplay;
     }
-    fVar9 = (float)local_64 / (float)local_60;
+    fVar8 = (float)local_64 / (float)local_60;
     local_res8[0] = pCVar1->pipViewParams[0].x;
-    fVar10 = (float)local_68 / (float)local_5c;
+    fVar9 = (float)local_68 / (float)local_5c;
     local_res10[0] = pCVar1->pipViewParams[0].y;
     local_res20[0] = pCVar1->pipViewParams[0].height;
     local_res18[0] = pCVar1->pipViewParams[0].width;
-    ScrPlace_ApplyRect(pSVar4,local_res8,local_res10,local_res18,local_res20,0,0);
-    local_res8[0] = fVar9 * local_res8[0];
-    local_res10[0] = fVar10 * local_res10[0];
-    local_res18[0] = fVar9 * local_res18[0];
-    local_res20[0] = fVar10 * local_res20[0];
+    ScrPlace_ApplyRect(scrPlace,local_res8,local_res10,local_res18,local_res20,0,0);
+    local_res8[0] = fVar8 * local_res8[0];
+    local_res10[0] = fVar9 * local_res10[0];
+    local_res18[0] = fVar8 * local_res18[0];
+    local_res20[0] = fVar9 * local_res20[0];
     pcVar2 = CG_GetLocalClientStaticGlobals(LOCAL_CLIENT_0);
-    iVar7 = (int)(local_res8[0] + 0.5);
-    pcVar2->viewX = iVar7;
-    iVar8 = (int)(local_res10[0] + 0.5);
-    pcVar2->viewY = iVar8;
-    iVar6 = (int)(local_res18[0] + 0.5);
-    pcVar2->viewWidth = iVar6;
-    iVar5 = (int)(local_res20[0] + 0.5);
-    pcVar2->viewHeight = iVar5;
-    if (iVar7 < 0) {
+    iVar6 = (int)(local_res8[0] + 0.5);
+    pcVar2->viewX = iVar6;
+    iVar7 = (int)(local_res10[0] + 0.5);
+    pcVar2->viewY = iVar7;
+    iVar5 = (int)(local_res18[0] + 0.5);
+    pcVar2->viewWidth = iVar5;
+    iVar4 = (int)(local_res20[0] + 0.5);
+    pcVar2->viewHeight = iVar4;
+    if (iVar6 < 0) {
       pcVar2->viewX = 0;
+      iVar6 = 0;
+    }
+    if (iVar7 < 0) {
+      pcVar2->viewY = 0;
       iVar7 = 0;
     }
-    if (iVar8 < 0) {
-      pcVar2->viewY = 0;
-      iVar8 = 0;
+    if (local_64 < iVar5 + iVar6) {
+      iVar5 = local_64 - iVar6;
+      pcVar2->viewWidth = iVar5;
     }
-    if (local_64 < iVar6 + iVar7) {
-      iVar6 = local_64 - iVar7;
-      pcVar2->viewWidth = iVar6;
-    }
-    if (local_68 < iVar5 + iVar8) {
-      iVar5 = local_68 - iVar8;
-      pcVar2->viewHeight = iVar5;
-    }
-    if (iVar6 < 1) {
-      pcVar2->viewWidth = 1;
+    if (local_68 < iVar4 + iVar7) {
+      iVar4 = local_68 - iVar7;
+      pcVar2->viewHeight = iVar4;
     }
     if (iVar5 < 1) {
+      pcVar2->viewWidth = 1;
+    }
+    if (iVar4 < 1) {
       pcVar2->viewHeight = 1;
     }
     pcVar2->viewAspect =
@@ -1822,26 +1820,27 @@ void __cdecl CG_PIP_SetScreenView(LocalClientNum_t param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-CG_PIP_DrawActiveFrame(LocalClientNum_t param_1,Scr_UpdateFrame_State param_2,uint param_3)
+CG_PIP_DrawActiveFrame
+          (LocalClientNum_t localClientNum,Scr_UpdateFrame_State updateState,uint drawType)
 
 {
-  RefdefView *pRVar1;
-  refdef_t *prVar2;
-  CgViewSystem *pCVar3;
-  float fVar4;
-  bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  uint uVar8;
-  CgGlobalsSP *pCVar9;
-  cgs_t *pcVar10;
-  longlong lVar11;
-  byte bVar12;
-  RefdefViewOrg *pRVar13;
-  float *pfVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  RefdefView *refdefView;
+  refdef_t *refDef;
+  CgViewSystem *pCVar1;
+  float fVar2;
+  bool bVar3;
+  bool bVar4;
+  uint uVar5;
+  uint uVar6;
+  CgGlobalsSP *pCVar7;
+  cgs_t *pcVar8;
+  longlong lVar9;
+  byte bVar10;
+  RefdefViewOrg *pRVar11;
+  float *pfVar12;
+  float dist;
+  float fVar13;
+  float fVar14;
   undefined1 auStackY_168 [32];
   float local_120;
   float local_11c;
@@ -1859,13 +1858,13 @@ CG_PIP_DrawActiveFrame(LocalClientNum_t param_1,Scr_UpdateFrame_State param_2,ui
   
   local_f8 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_110 = param_3;
-  if (0 < (int)param_1) {
+  local_110 = drawType;
+  if (0 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x276,
                        ASSERT_TYPE_ASSERT,"(localClientNum < 1)","%s");
   }
-  pCVar9 = CgGlobalsSP::GetLocalClientGlobals(param_1);
+  pCVar7 = CgGlobalsSP::GetLocalClientGlobals(localClientNum);
   if (CgViewSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view.h",0x10b,
@@ -1873,48 +1872,48 @@ CG_PIP_DrawActiveFrame(LocalClientNum_t param_1,Scr_UpdateFrame_State param_2,ui
                        "%s\n\tTrying to access the view system for localClientNum %d but the view system type is not known\n"
                       );
   }
-  if ((uint)CgViewSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgViewSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view.h",0x10c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgViewSystem::ms_viewSystemArray[(int)param_1] == (CgViewSystem *)0x0) {
+  if (CgViewSystem::ms_viewSystemArray[(int)localClientNum] == (CgViewSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view.h",0x10d,
                        ASSERT_TYPE_ASSERT,"(ms_viewSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated view system for localClientNum %d\n");
   }
-  pCVar3 = CgViewSystem::ms_viewSystemArray[(int)param_1];
-  fVar15 = R_GetFarPlaneDist();
-  RefdefView_SetOrg(&pCVar9->pipViews[0].pipRefDef.view,&pCVar9->pipViews[0].pipCameraPos);
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0xc) =
-       pCVar9->pipViews[0].pipCameraRight.v[0];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x10) =
-       pCVar9->pipViews[0].pipCameraRight.v[1];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x14) =
-       pCVar9->pipViews[0].pipCameraRight.v[2];
-  *(float *)&pCVar9->pipViews[0].pipRefDef.view.axis = pCVar9->pipViews[0].pipCameraForward.v[0];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 4) =
-       pCVar9->pipViews[0].pipCameraForward.v[1];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 8) =
-       pCVar9->pipViews[0].pipCameraForward.v[2];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x18) =
-       pCVar9->pipViews[0].pipCameraUp.v[0];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x1c) =
-       pCVar9->pipViews[0].pipCameraUp.v[1];
-  *(float *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x20) =
-       pCVar9->pipViews[0].pipCameraUp.v[2];
-  uVar8 = 0x80000000;
-  *(uint *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0xc) =
-       *(uint *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0xc) ^ 0x80000000;
-  *(uint *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x10) =
-       *(uint *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x10) ^ 0x80000000;
-  *(uint *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x14) =
-       *(uint *)((longlong)&pCVar9->pipViews[0].pipRefDef.view.axis + 0x14) ^ 0x80000000;
-  g_activeRefDef = &pCVar9->pipViews[0].pipRefDef;
-  R_SetLodOrigin(&pCVar9->pipViews[0].pipRefDef,pCVar9->pipViews[0].lodOverride);
+  pCVar1 = CgViewSystem::ms_viewSystemArray[(int)localClientNum];
+  dist = R_GetFarPlaneDist();
+  RefdefView_SetOrg(&pCVar7->pipViews[0].pipRefDef.view,&pCVar7->pipViews[0].pipCameraPos);
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0xc) =
+       pCVar7->pipViews[0].pipCameraRight.v[0];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x10) =
+       pCVar7->pipViews[0].pipCameraRight.v[1];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x14) =
+       pCVar7->pipViews[0].pipCameraRight.v[2];
+  *(float *)&pCVar7->pipViews[0].pipRefDef.view.axis = pCVar7->pipViews[0].pipCameraForward.v[0];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 4) =
+       pCVar7->pipViews[0].pipCameraForward.v[1];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 8) =
+       pCVar7->pipViews[0].pipCameraForward.v[2];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x18) =
+       pCVar7->pipViews[0].pipCameraUp.v[0];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x1c) =
+       pCVar7->pipViews[0].pipCameraUp.v[1];
+  *(float *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x20) =
+       pCVar7->pipViews[0].pipCameraUp.v[2];
+  uVar6 = 0x80000000;
+  *(uint *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0xc) =
+       *(uint *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0xc) ^ 0x80000000;
+  *(uint *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x10) =
+       *(uint *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x10) ^ 0x80000000;
+  *(uint *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x14) =
+       *(uint *)((longlong)&pCVar7->pipViews[0].pipRefDef.view.axis + 0x14) ^ 0x80000000;
+  g_activeRefDef = &pCVar7->pipViews[0].pipRefDef;
+  R_SetLodOrigin(&pCVar7->pipViews[0].pipRefDef,pCVar7->pipViews[0].lodOverride);
   if (*(longlong *)
        (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) != 0
      ) {
@@ -1929,14 +1928,14 @@ CG_PIP_DrawActiveFrame(LocalClientNum_t param_1,Scr_UpdateFrame_State param_2,ui
                        "%s\n\tTrying to set the active bgs to the client game static but the allocated type is not known."
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x56,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x57,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum] != 0)",
@@ -1945,186 +1944,188 @@ CG_PIP_DrawActiveFrame(LocalClientNum_t param_1,Scr_UpdateFrame_State param_2,ui
   }
   *(CgStatic **)
    (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) =
-       CgStatic::ms_cgameStaticsArray[(int)param_1];
+       CgStatic::ms_cgameStaticsArray[(int)localClientNum];
   Sys_ProfBeginNamedEvent(0xffff6347,"clear scene view");
-  R_ClearSceneView(param_1);
+  R_ClearSceneView(localClientNum);
   Sys_ProfEndNamedEvent();
-  if (pCVar9->pipViews[0].pipNonPlayer == false) {
-    bVar5 = false;
-    lVar11 = 0x6920;
+  if (pCVar7->pipViews[0].pipNonPlayer == false) {
+    bVar3 = false;
+    lVar9 = 0x6920;
   }
   else {
-    g_activeRefDef = (refdef_t *)&pCVar9->field_0x6920;
-    bVar5 = CG_GetPIPEntityPos(param_1,&local_b0,&local_c0);
-    lVar11 = 0xc52b0;
+    g_activeRefDef = (refdef_t *)&pCVar7->field_0x6920;
+    bVar3 = CG_GetPIPEntityPos(localClientNum,&local_b0,&local_c0);
+    lVar9 = 0xc52b0;
   }
-  prVar2 = (refdef_t *)(&pCVar9->field_0x0 + lVar11);
-  g_activeRefDef = prVar2;
-  prVar2->localClientNum = param_1;
-  pcVar10 = CG_GetLocalClientStaticGlobals(param_1);
-  local_10c = pcVar10->viewX;
-  local_108 = pcVar10->viewY;
-  local_104 = pcVar10->viewWidth;
-  local_100 = pcVar10->viewHeight;
-  fVar17 = pcVar10->viewAspect;
+  refDef = (refdef_t *)(&pCVar7->field_0x0 + lVar9);
+  g_activeRefDef = refDef;
+  refDef->localClientNum = localClientNum;
+  pcVar8 = CG_GetLocalClientStaticGlobals(localClientNum);
+  local_10c = pcVar8->viewX;
+  local_108 = pcVar8->viewY;
+  local_104 = pcVar8->viewWidth;
+  local_100 = pcVar8->viewHeight;
+  fVar14 = pcVar8->viewAspect;
   ScrPlace_BeginDisplayView();
-  CG_PIP_SetScreenView(param_1);
-  if (pCVar9->pipViews[0].pipNonPlayer == false) {
-    bVar6 = CG_View_IsThermalVisionOn(param_1);
-    pCVar9->field_0x58d2d = bVar6;
+  CG_PIP_SetScreenView(localClientNum);
+  if (pCVar7->pipViews[0].pipNonPlayer == false) {
+    bVar4 = CG_View_IsThermalVisionOn(localClientNum);
+    pCVar7->field_0x58d2d = bVar4;
     Sys_ProfBeginNamedEvent(0xffffffff,"view anim");
-    CG_UpdateViewWeaponAnim(param_1);
+    CG_UpdateViewWeaponAnim(localClientNum);
     Sys_ProfEndNamedEvent();
-    if (pCVar9->pipViews[0].pipNonPlayer == false) {
+    if (pCVar7->pipViews[0].pipNonPlayer == false) {
       CG_ViewSP_DrawActiveFrameInit
-                (param_1,param_2,(ClientVisionSetData *)&pCVar9->field_0x4a5dc,prVar2,
-                 *(int *)&pCVar9->field_0x65ec,*(int *)&pCVar9->field_0x65e4,
-                 pCVar9->pipViews[0].lodOverride);
+                (localClientNum,updateState,(ClientVisionSetData *)&pCVar7->field_0x4a5dc,refDef,
+                 *(int *)&pCVar7->field_0x65ec,*(int *)&pCVar7->field_0x65e4,
+                 pCVar7->pipViews[0].lodOverride);
       goto LAB_141f4ba6b;
     }
   }
-  R_SetCullDist(pCVar9->pipViews[0].farPlaneZ);
-  prVar2->playerTeleported = false;
-  bVar6 = R_DOF_GetPhysicalEnable();
-  (prVar2->dofPhysical).enabled = bVar6;
-  (prVar2->dofPhysical).hipEnabled = false;
-  (prVar2->dofPhysical).scriptingEnabled = false;
-  (prVar2->dofPhysical).adsEnabled = false;
-  (prVar2->dofPhysical).filmDiagonal = (float)(r_dof_physical_filmDiagonal->current).integer;
-  (prVar2->dofPhysical).minFocusDistance = (float)(r_dof_physical_minFocusDistance->current).integer
+  R_SetCullDist(pCVar7->pipViews[0].farPlaneZ);
+  refDef->playerTeleported = false;
+  bVar4 = R_DOF_GetPhysicalEnable();
+  (refDef->dofPhysical).enabled = bVar4;
+  (refDef->dofPhysical).hipEnabled = false;
+  (refDef->dofPhysical).scriptingEnabled = false;
+  (refDef->dofPhysical).adsEnabled = false;
+  (refDef->dofPhysical).filmDiagonal = (float)(r_dof_physical_filmDiagonal->current).integer;
+  (refDef->dofPhysical).minFocusDistance = (float)(r_dof_physical_minFocusDistance->current).integer
   ;
-  (prVar2->dofPhysical).maxCocDiameter = (float)(r_dof_physical_maxCocDiameter->current).integer;
-  (prVar2->dofPhysical).fstop = pCVar9->pipViews[0].pipDofPhysicalFstop;
-  (prVar2->dofPhysical).focusDistance = pCVar9->pipViews[0].pipDofPhysicalFocusDistance;
-  (prVar2->dofPhysical).cocScale = 1.0;
-  (prVar2->lensProfile).mode = 0;
-  (prVar2->lensProfile).focalLength = 0.0;
-  (prVar2->lensProfile).aperture = 0.0;
-  (prVar2->lensProfile).scale = 1.0;
-  (prVar2->lensProfile).UVScale = 1.0;
-  (prVar2->view).zNear = pCVar9->pipViews[0].pipNearZ;
-  prVar2->time = *(int *)&pCVar9->field_0x65ec;
-  prVar2->frameTime = *(int *)&pCVar9->field_0x65e4;
-  fVar16 = pCVar9->pipViews[0].pipBlurRadius;
-  prVar2->blurRadius =
-       SQRT(cgDC[(int)param_1].blurRadiusOut * cgDC[(int)param_1].blurRadiusOut + fVar16 * fVar16);
-  prVar2->uiBlur = false;
-  prVar2->daltonizeMode = R_DALTONIZE_NONE;
-  prVar2->daltonizeTargets = '\0';
-  prVar2->playerTeleported = false;
-  (prVar2->displayViewport).x = pcVar10->viewX;
-  (prVar2->displayViewport).y = pcVar10->viewY;
-  (prVar2->displayViewport).width = pcVar10->viewWidth;
-  (prVar2->displayViewport).height = pcVar10->viewHeight;
-  prVar2->useScissorViewport = false;
-  pRVar1 = &prVar2->view;
-  if (bVar5 == false) {
-    RefdefView_SetOrg(pRVar1,&pCVar9->pipViews[0].pipCameraPos);
-    *(float *)((longlong)&(prVar2->view).axis + 0xc) = pCVar9->pipViews[0].pipCameraRight.v[0];
-    *(float *)((longlong)&(prVar2->view).axis + 0x10) = pCVar9->pipViews[0].pipCameraRight.v[1];
-    *(float *)((longlong)&(prVar2->view).axis + 0x14) = pCVar9->pipViews[0].pipCameraRight.v[2];
-    *(float *)&(prVar2->view).axis = pCVar9->pipViews[0].pipCameraForward.v[0];
-    *(float *)((longlong)&(prVar2->view).axis + 4) = pCVar9->pipViews[0].pipCameraForward.v[1];
-    *(float *)((longlong)&(prVar2->view).axis + 8) = pCVar9->pipViews[0].pipCameraForward.v[2];
-    *(float *)((longlong)&(prVar2->view).axis + 0x18) = pCVar9->pipViews[0].pipCameraUp.v[0];
-    *(float *)((longlong)&(prVar2->view).axis + 0x1c) = pCVar9->pipViews[0].pipCameraUp.v[1];
-    *(float *)((longlong)&(prVar2->view).axis + 0x20) = pCVar9->pipViews[0].pipCameraUp.v[2];
-    *(uint *)((longlong)&(prVar2->view).axis + 0xc) =
-         *(uint *)((longlong)&(prVar2->view).axis + 0xc) ^ uVar8;
-    *(uint *)((longlong)&(prVar2->view).axis + 0x10) =
-         *(uint *)((longlong)&(prVar2->view).axis + 0x10) ^ uVar8;
-    *(uint *)((longlong)&(prVar2->view).axis + 0x14) =
-         *(uint *)((longlong)&(prVar2->view).axis + 0x14) ^ uVar8;
+  (refDef->dofPhysical).maxCocDiameter = (float)(r_dof_physical_maxCocDiameter->current).integer;
+  (refDef->dofPhysical).fstop = pCVar7->pipViews[0].pipDofPhysicalFstop;
+  (refDef->dofPhysical).focusDistance = pCVar7->pipViews[0].pipDofPhysicalFocusDistance;
+  (refDef->dofPhysical).cocScale = 1.0;
+  (refDef->lensProfile).mode = 0;
+  (refDef->lensProfile).focalLength = 0.0;
+  (refDef->lensProfile).aperture = 0.0;
+  (refDef->lensProfile).scale = 1.0;
+  (refDef->lensProfile).UVScale = 1.0;
+  (refDef->view).zNear = pCVar7->pipViews[0].pipNearZ;
+  refDef->time = *(int *)&pCVar7->field_0x65ec;
+  refDef->frameTime = *(int *)&pCVar7->field_0x65e4;
+  fVar13 = pCVar7->pipViews[0].pipBlurRadius;
+  refDef->blurRadius =
+       SQRT(cgDC[(int)localClientNum].blurRadiusOut * cgDC[(int)localClientNum].blurRadiusOut +
+            fVar13 * fVar13);
+  refDef->uiBlur = false;
+  refDef->daltonizeMode = R_DALTONIZE_NONE;
+  refDef->daltonizeTargets = '\0';
+  refDef->playerTeleported = false;
+  (refDef->displayViewport).x = pcVar8->viewX;
+  (refDef->displayViewport).y = pcVar8->viewY;
+  (refDef->displayViewport).width = pcVar8->viewWidth;
+  (refDef->displayViewport).height = pcVar8->viewHeight;
+  refDef->useScissorViewport = false;
+  refdefView = &refDef->view;
+  if (bVar3 == false) {
+    RefdefView_SetOrg(refdefView,&pCVar7->pipViews[0].pipCameraPos);
+    *(float *)((longlong)&(refDef->view).axis + 0xc) = pCVar7->pipViews[0].pipCameraRight.v[0];
+    *(float *)((longlong)&(refDef->view).axis + 0x10) = pCVar7->pipViews[0].pipCameraRight.v[1];
+    *(float *)((longlong)&(refDef->view).axis + 0x14) = pCVar7->pipViews[0].pipCameraRight.v[2];
+    *(float *)&(refDef->view).axis = pCVar7->pipViews[0].pipCameraForward.v[0];
+    *(float *)((longlong)&(refDef->view).axis + 4) = pCVar7->pipViews[0].pipCameraForward.v[1];
+    *(float *)((longlong)&(refDef->view).axis + 8) = pCVar7->pipViews[0].pipCameraForward.v[2];
+    *(float *)((longlong)&(refDef->view).axis + 0x18) = pCVar7->pipViews[0].pipCameraUp.v[0];
+    *(float *)((longlong)&(refDef->view).axis + 0x1c) = pCVar7->pipViews[0].pipCameraUp.v[1];
+    *(float *)((longlong)&(refDef->view).axis + 0x20) = pCVar7->pipViews[0].pipCameraUp.v[2];
+    *(uint *)((longlong)&(refDef->view).axis + 0xc) =
+         *(uint *)((longlong)&(refDef->view).axis + 0xc) ^ uVar6;
+    *(uint *)((longlong)&(refDef->view).axis + 0x10) =
+         *(uint *)((longlong)&(refDef->view).axis + 0x10) ^ uVar6;
+    *(uint *)((longlong)&(refDef->view).axis + 0x14) =
+         *(uint *)((longlong)&(refDef->view).axis + 0x14) ^ uVar6;
   }
   else {
-    RefdefView_SetOrg(pRVar1,&local_c0);
-    AxisCopy(&local_b0,&(prVar2->view).axis);
+    RefdefView_SetOrg(refdefView,&local_c0);
+    AxisCopy(&local_b0,&(refDef->view).axis);
   }
-  TanHalfAngles(pCVar9->pipViews[0].pipFOV,pCVar9->pipViews[0].aspectRatio * pcVar10->viewAspect,
-                (float *)pRVar1,&(prVar2->view).field0_0x0.fov.tanHalfFovY);
-  (prVar2->view).depthHackFov = (GfxFovVector)pRVar1->field0_0x0;
-  if (pRVar1 == (RefdefView *)0x0) {
+  TanHalfAngles(pCVar7->pipViews[0].pipFOV,pCVar7->pipViews[0].aspectRatio * pcVar8->viewAspect,
+                (float *)refdefView,&(refDef->view).field0_0x0.fov.tanHalfFovY);
+  (refDef->view).depthHackFov = (GfxFovVector)refdefView->field0_0x0;
+  if (refdefView == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar8 = (prVar2->view).refdefViewOrg_aab;
-  pRVar13 = &(prVar2->view).org;
-  if (pRVar13 == (RefdefViewOrg *)0x0) {
+  uVar6 = (refDef->view).refdefViewOrg_aab;
+  pRVar11 = &(refDef->view).org;
+  if (pRVar11 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar7 = (uint)pRVar13 ^ uVar8;
-  local_120 = (float)((uVar7 + 2) * uVar7 ^ (uint)(pRVar13->org).v[0]);
-  uVar7 = (int)pRVar1 + 0xcU ^ uVar8;
-  local_11c = (float)((uVar7 + 2) * uVar7 ^ (uint)(prVar2->view).org.org.v[1]);
-  uVar8 = (int)pRVar1 + 0x10U ^ uVar8;
-  local_118 = (float)((uint)(prVar2->view).org.org.v[2] ^ (uVar8 + 2) * uVar8);
-  (prVar2->viewOffset).v[0] = local_120;
-  (prVar2->viewOffset).v[1] = local_11c;
-  (prVar2->viewOffset).v[2] = local_118;
-  if ((pCVar9->pipViews[0].cvsData.transitory.nightVisionActive == false) &&
-     (pCVar9->pipViews[0].cvsData.archived.painVisionActive == false)) {
-    fVar16 = 1.0;
+  uVar5 = (uint)pRVar11 ^ uVar6;
+  local_120 = (float)((uVar5 + 2) * uVar5 ^ (uint)(pRVar11->org).v[0]);
+  uVar5 = (int)refdefView + 0xcU ^ uVar6;
+  local_11c = (float)((uVar5 + 2) * uVar5 ^ (uint)(refDef->view).org.org.v[1]);
+  uVar6 = (int)refdefView + 0x10U ^ uVar6;
+  local_118 = (float)((uint)(refDef->view).org.org.v[2] ^ (uVar6 + 2) * uVar6);
+  (refDef->viewOffset).v[0] = local_120;
+  (refDef->viewOffset).v[1] = local_11c;
+  (refDef->viewOffset).v[2] = local_118;
+  if ((pCVar7->pipViews[0].cvsData.transitory.nightVisionActive == false) &&
+     (pCVar7->pipViews[0].cvsData.archived.painVisionActive == false)) {
+    fVar13 = 1.0;
   }
   else {
-    fVar16 = pCVar9->pipViews[0].pipFadeEndTime;
-    fVar4 = fVar16 - (float)*(int *)&pCVar9->field_0x65ec * 0.001;
-    if (0.0 < fVar4) {
-      if (fVar16 - pCVar9->pipViews[0].pipFadeStartTime <= 0.0) {
+    fVar13 = pCVar7->pipViews[0].pipFadeEndTime;
+    fVar2 = fVar13 - (float)*(int *)&pCVar7->field_0x65ec * 0.001;
+    if (0.0 < fVar2) {
+      if (fVar13 - pCVar7->pipViews[0].pipFadeStartTime <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x30b,
                            ASSERT_TYPE_ASSERT,
                            "(( pip->pipFadeEndTime - pip->pipFadeStartTime ) > 0.0f)","%s");
       }
-      fVar16 = I_fclamp(1.0 - fVar4 / (pCVar9->pipViews[0].pipFadeEndTime -
-                                      pCVar9->pipViews[0].pipFadeStartTime),0.0,1.0);
+      fVar13 = I_fclamp(1.0 - fVar2 / (pCVar7->pipViews[0].pipFadeEndTime -
+                                      pCVar7->pipViews[0].pipFadeStartTime),0.0,1.0);
     }
     else {
-      fVar16 = 1.0;
+      fVar13 = 1.0;
     }
   }
-  if (pCVar9->pipViews[0].cvsData.archived.painVisionActive != false) {
-    pCVar9->pipViews[0].cvsData.archived.painVisionLerp = fVar16;
+  if (pCVar7->pipViews[0].cvsData.archived.painVisionActive != false) {
+    pCVar7->pipViews[0].cvsData.archived.painVisionLerp = fVar13;
   }
-  CG_VisionSetSetBlendOff(&pCVar9->pipViews[0].cvsData,VISIONSET_BLENDTYPE_CT_DELAY);
-  CG_VisionSetSetBlendOff(&pCVar9->pipViews[0].cvsData,VISIONSET_BLENDTYPE_SCRIPT_OVERRIDE);
-  CG_VisionSetUpdate(&pCVar9->pipViews[0].cvsData,prVar2->time);
-  CG_VisionSetApplyToRefdef(prVar2,&pCVar9->pipViews[0].cvsData);
+  CG_VisionSetSetBlendOff(&pCVar7->pipViews[0].cvsData,VISIONSET_BLENDTYPE_CT_DELAY);
+  CG_VisionSetSetBlendOff(&pCVar7->pipViews[0].cvsData,VISIONSET_BLENDTYPE_SCRIPT_OVERRIDE);
+  CG_VisionSetUpdate(&pCVar7->pipViews[0].cvsData,refDef->time);
+  CG_VisionSetApplyToRefdef(refDef,&pCVar7->pipViews[0].cvsData);
   CG_ViewSP_DrawActiveFrameInit
-            (param_1,param_2,&pCVar9->pipViews[0].cvsData,prVar2,*(int *)&pCVar9->field_0x65ec,
-             *(int *)&pCVar9->field_0x65e4,pCVar9->pipViews[0].lodOverride);
-  pfVar14 = &local_120;
-  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-    *(undefined1 *)pfVar14 = 0;
-    pfVar14 = (float *)((longlong)pfVar14 + 1);
+            (localClientNum,updateState,&pCVar7->pipViews[0].cvsData,refDef,
+             *(int *)&pCVar7->field_0x65ec,*(int *)&pCVar7->field_0x65e4,
+             pCVar7->pipViews[0].lodOverride);
+  pfVar12 = &local_120;
+  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+    *(undefined1 *)pfVar12 = 0;
+    pfVar12 = (float *)((longlong)pfVar12 + 1);
   }
 LAB_141f4ba6b:
-  R_PIP_ToggleSmpFrame(param_1);
+  R_PIP_ToggleSmpFrame(localClientNum);
   R_EndDelayedSceneModels(true);
   R_ClearDObjInScene(0x800);
   R_ClearDObjInScene(0x801);
   R_ResetSceneEnts();
-  CG_PlayersSP_ClearPlayersFromScene(param_1);
-  CG_PlayersSP_AddLocalPlayerToScene(param_1,pCVar9->pipViews[0].pipNonPlayer == false);
+  CG_PlayersSP_ClearPlayersFromScene(localClientNum);
+  CG_PlayersSP_AddLocalPlayerToScene(localClientNum,pCVar7->pipViews[0].pipNonPlayer == false);
   R_Clear_IsPipClientView();
-  if (pCVar9->pipViews[0].pipNonPlayer == false) {
-    (**(code **)pCVar3->_padding_)(pCVar3);
+  if (pCVar7->pipViews[0].pipNonPlayer == false) {
+    (**(code **)pCVar1->_padding_)(pCVar1);
   }
-  bVar5 = BG_IsPlayerZeroG((playerState_s *)&pCVar9->field_0x8);
-  if (pCVar9->pipViews[0].pipNonPlayer == false) {
-    bVar12 = pCVar9->field_0x58d2d;
+  bVar3 = BG_IsPlayerZeroG((playerState_s *)&pCVar7->field_0x8);
+  if (pCVar7->pipViews[0].pipNonPlayer == false) {
+    bVar10 = pCVar7->field_0x58d2d;
   }
   else {
-    bVar12 = pCVar9->pipViews[0].cvsData.transitory.thermalVisionActive;
+    bVar10 = pCVar7->pipViews[0].cvsData.transitory.thermalVisionActive;
   }
-  fVar16 = R_GetFarPlaneDist();
-  FX_Update2(param_1,prVar2,&prVar2->view,fVar16,(uint)bVar12,(uint)bVar5,true);
+  fVar13 = R_GetFarPlaneDist();
+  FX_Update2(localClientNum,refDef,&refDef->view,fVar13,(uint)bVar10,(uint)bVar3,true);
   R_EndDObjScene();
-  FX_Update3(param_1);
-  (**(code **)(pCVar3->_padding_ + 8))(pCVar3);
-  R_PIP_SetViewInfoIndex((GfxViewport *)prVar2);
+  FX_Update3(localClientNum);
+  (**(code **)(pCVar1->_padding_ + 8))(pCVar1);
+  R_PIP_SetViewInfoIndex((GfxViewport *)refDef);
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x60,
@@ -2132,17 +2133,17 @@ LAB_141f4ba6b:
                        "%s\n\tTrying to clear the active bgs from the client game statics but the allocated type is not known."
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x61,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)param_1] != (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] != (CgStatic *)0x0) {
     if (*(CgStatic **)
          (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) ==
-        CgStatic::ms_cgameStaticsArray[(int)param_1]) {
+        CgStatic::ms_cgameStaticsArray[(int)localClientNum]) {
       *(undefined8 *)
        (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) = 0;
       R_SetupDefaultViewportFeatures(&local_f0);
@@ -2174,9 +2175,9 @@ LAB_141f4ba6b:
       local_f0.m_useDisplayViewportDimensions = 1;
       local_f0._44_4_ =
            local_f0._44_4_ ^
-           ((uint)pCVar9->pipViews[0].shadowMapsEnabled << 2 ^ local_f0._44_4_) & 4;
+           ((uint)pCVar7->pipViews[0].shadowMapsEnabled << 2 ^ local_f0._44_4_) & 4;
       local_f0._44_4_ =
-           ((uint)pCVar9->pipViews[0].shadowMapsEnabled * 2 ^ local_f0._44_4_) & 2 ^ local_f0._44_4_
+           ((uint)pCVar7->pipViews[0].shadowMapsEnabled * 2 ^ local_f0._44_4_) & 2 ^ local_f0._44_4_
       ;
       if (((r_gpShowStats->current).integer < 1) && ((r_showStats->current).integer < 1)) {
         R_TrackStatisticsStop();
@@ -2184,13 +2185,13 @@ LAB_141f4ba6b:
       else {
         R_TrackStatistics();
       }
-      R_RenderScene(prVar2,pCVar9->pipViews[0].lodOverride,local_110,&local_f0);
-      R_SetCullDist(fVar15);
-      pcVar10->viewX = local_10c;
-      pcVar10->viewY = local_108;
-      pcVar10->viewWidth = local_104;
-      pcVar10->viewHeight = local_100;
-      pcVar10->viewAspect = fVar17;
+      R_RenderScene(refDef,pCVar7->pipViews[0].lodOverride,local_110,&local_f0);
+      R_SetCullDist(dist);
+      pcVar8->viewX = local_10c;
+      pcVar8->viewY = local_108;
+      pcVar8->viewWidth = local_104;
+      pcVar8->viewHeight = local_100;
+      pcVar8->viewAspect = fVar14;
       R_AddCmdEndOfList();
       return;
     }
@@ -2224,13 +2225,13 @@ LAB_141f4ba6b:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CG_PIP_IsActive(LocalClientNum_t param_1)
+bool __cdecl CG_PIP_IsActive(LocalClientNum_t localClientNum)
 
 {
   CgGlobalsSP *pCVar1;
   
-  pCVar1 = CgGlobalsSP::GetLocalClientGlobals(param_1);
-  if ((pCVar1->pipViews[0].pipEnabled != false) && (0 < (int)param_1)) {
+  pCVar1 = CgGlobalsSP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar1->pipViews[0].pipEnabled != false) && (0 < (int)localClientNum)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x393,
                        ASSERT_TYPE_ASSERT,
@@ -2256,12 +2257,12 @@ bool __cdecl CG_PIP_IsActive(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CG_PIP_IsRenderToTexture(LocalClientNum_t param_1)
+bool __cdecl CG_PIP_IsRenderToTexture(LocalClientNum_t localClientNum)
 
 {
   CgGlobalsSP *pCVar1;
   
-  pCVar1 = CgGlobalsSP::GetLocalClientGlobals(param_1);
+  pCVar1 = CgGlobalsSP::GetLocalClientGlobals(localClientNum);
   return pCVar1->pipViews[0].renderToTexture;
 }
 
@@ -2282,19 +2283,19 @@ bool __cdecl CG_PIP_IsRenderToTexture(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetViewX(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_SetViewX(LocalClientNum_t pipClient,float x)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3a6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViewParams[0].x = param_2;
+  pCVar1->pipViewParams[0].x = x;
   return;
 }
 
@@ -2315,19 +2316,19 @@ void __cdecl CG_PIP_SetViewX(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetViewY(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_SetViewY(LocalClientNum_t pipClient,float y)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3b2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViewParams[0].y = param_2;
+  pCVar1->pipViewParams[0].y = y;
   return;
 }
 
@@ -2348,19 +2349,19 @@ void __cdecl CG_PIP_SetViewY(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetViewWidth(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_SetViewWidth(LocalClientNum_t pipClient,float width)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3be,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViewParams[0].width = param_2;
+  pCVar1->pipViewParams[0].width = width;
   return;
 }
 
@@ -2381,19 +2382,19 @@ void __cdecl CG_PIP_SetViewWidth(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_PIP_SetViewHeight(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_PIP_SetViewHeight(LocalClientNum_t pipClient,float height)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3ca,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViewParams[0].height = param_2;
+  pCVar1->pipViewParams[0].height = height;
   return;
 }
 
@@ -2414,12 +2415,12 @@ void __cdecl CG_PIP_SetViewHeight(LocalClientNum_t param_1,float param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __cdecl CG_PIP_GetViewX(LocalClientNum_t param_1)
+float __cdecl CG_PIP_GetViewX(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -2446,12 +2447,12 @@ float __cdecl CG_PIP_GetViewX(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __cdecl CG_PIP_GetViewY(LocalClientNum_t param_1)
+float __cdecl CG_PIP_GetViewY(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -2478,12 +2479,12 @@ float __cdecl CG_PIP_GetViewY(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __cdecl CG_PIP_GetViewWidth(LocalClientNum_t param_1)
+float __cdecl CG_PIP_GetViewWidth(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -2510,12 +2511,12 @@ float __cdecl CG_PIP_GetViewWidth(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-float __cdecl CG_PIP_GetViewHeight(LocalClientNum_t param_1)
+float __cdecl CG_PIP_GetViewHeight(LocalClientNum_t pipClient)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",1000,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
@@ -2542,19 +2543,19 @@ float __cdecl CG_PIP_GetViewHeight(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_SetPIPActive(LocalClientNum_t param_1,bool param_2)
+void __cdecl CG_SetPIPActive(LocalClientNum_t pipClient,bool status)
 
 {
   CgGlobalsSP *pCVar1;
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (pipClient != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_pip_sp.cpp",0x3f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pipClient ) < (unsigned)( 1 )",
                        "pipClient doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
   pCVar1 = CgGlobalsSP::GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pCVar1->pipViews[0].pipEnabled = param_2;
+  pCVar1->pipViews[0].pipEnabled = status;
   return;
 }
 

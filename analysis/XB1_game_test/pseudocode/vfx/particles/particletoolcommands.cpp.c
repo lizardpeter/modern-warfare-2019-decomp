@@ -193,19 +193,19 @@ void __cdecl _dynamic_initializer_for__s_controlPointNameLength__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Particle_GetLocalClientTime(LocalClientNum_t param_1)
+int __cdecl Particle_GetLocalClientTime(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return pcVar1->time;
 }
 
@@ -244,7 +244,7 @@ void __cdecl Particle_ToolCommandInit(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-ParticleSystem * __cdecl Particle_ToolGetCurrentSystem(LocalClientNum_t param_1)
+ParticleSystem * __cdecl Particle_ToolGetCurrentSystem(LocalClientNum_t localClientNum)
 
 {
   ParticleSystem *pPVar1;
@@ -253,12 +253,12 @@ ParticleSystem * __cdecl Particle_ToolGetCurrentSystem(LocalClientNum_t param_1)
   pPVar1 = (ParticleSystem *)0x0;
   if (s_toolCommandInit) {
     PVar2 = PARTICLE_SYSTEM_INVALID_HANDLE;
-    if (g_particleSystemsGeneration[(int)param_1][s_pCurrentSystem & 0xfff].__all32 ==
+    if (g_particleSystemsGeneration[(int)localClientNum][s_pCurrentSystem & 0xfff].__all32 ==
         s_pCurrentSystem) {
       PVar2 = s_pCurrentSystem & 0xfff;
     }
-    if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar2]) {
-      pPVar1 = g_particleSystems[(int)param_1][PVar2];
+    if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar2]) {
+      pPVar1 = g_particleSystems[(int)localClientNum][PVar2];
     }
   }
   return pPVar1;
@@ -282,7 +282,7 @@ ParticleSystem * __cdecl Particle_ToolGetCurrentSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-ParticleSystemDef * __cdecl Particle_FindSystemDef(char *param_1)
+ParticleSystemDef * __cdecl Particle_FindSystemDef(char *vfxName)
 
 {
   return (ParticleSystemDef *)0x0;
@@ -324,13 +324,13 @@ void __cdecl Particle_ToolCommandClose(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Particle_ToolCommandRemoveCurrentEffect(LocalClientNum_t param_1)
+void __cdecl Particle_ToolCommandRemoveCurrentEffect(LocalClientNum_t localClientNum)
 
 {
   ParticleManager *this;
   
   if (s_pCurrentSystem != PARTICLE_SYSTEM_INVALID_HANDLE) {
-    this = ParticleManager::GetParticleManager(param_1);
+    this = ParticleManager::GetParticleManager(localClientNum);
     ParticleManager::KillSystem(this,s_pCurrentSystem);
     s_pCurrentSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
@@ -375,13 +375,13 @@ void __cdecl Particle_ToolCommandRemoveCurrentEffect(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl Particle_ToolCommandRestoreCurrentEffect(LocalClientNum_t param_1)
+void __cdecl Particle_ToolCommandRestoreCurrentEffect(LocalClientNum_t localClientNum)
 
 {
   FxSystem *pFVar1;
-  int iVar2;
-  char *pcVar3;
-  XAssetHeader XVar4;
+  int spawnTimeMsec;
+  char *pcVar2;
+  XAssetHeader pSystemDef;
   ParticleManager *this;
   undefined1 auStackY_98 [32];
   __m128 local_38;
@@ -390,26 +390,26 @@ void __cdecl Particle_ToolCommandRestoreCurrentEffect(LocalClientNum_t param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
   if (s_vfxName[0] != '\0') {
-    pcVar3 = strrchr(s_vfxName,0x2e);
-    if (pcVar3 != (char *)0x0) {
-      *pcVar3 = '\0';
+    pcVar2 = strrchr(s_vfxName,0x2e);
+    if (pcVar2 != (char *)0x0) {
+      *pcVar2 = '\0';
     }
-    XVar4 = DB_FindXAssetHeader(ASSET_TYPE_VFX,s_vfxName,0);
-    if (pcVar3 != (char *)0x0) {
-      *pcVar3 = '.';
+    pSystemDef = DB_FindXAssetHeader(ASSET_TYPE_VFX,s_vfxName,0);
+    if (pcVar2 != (char *)0x0) {
+      *pcVar2 = '.';
     }
-    if (XVar4.physicsLibrary != (PhysicsLibrary *)0x0) {
-      this = ParticleManager::GetParticleManager(param_1);
+    if (pSystemDef.physicsLibrary != (PhysicsLibrary *)0x0) {
+      this = ParticleManager::GetParticleManager(localClientNum);
       local_38._0_12_ = ZEXT812(0);
       local_38.m128_f32[3] = 0.0;
       pFVar1 = this->m_pFxSystem;
       local_28 = local_38;
-      iVar2 = Particle_GetLocalClientTime(param_1);
+      spawnTimeMsec = Particle_GetLocalClientTime(localClientNum);
       s_pCurrentSystem =
            ParticleManager::AddSystem
-                     (this,param_1,XVar4.vfx,(float4 *)&local_28,(float4 *)&local_38,iVar2,
-                      PARTICLE_SYSTEM_FLAG_NONE,0xfff,0xffff,(orientation_t *)0x0,&pFVar1->camera,
-                      (FxMarkSpawnData *)0x0);
+                     (this,localClientNum,pSystemDef.vfx,(float4 *)&local_28,(float4 *)&local_38,
+                      spawnTimeMsec,PARTICLE_SYSTEM_FLAG_NONE,0xfff,0xffff,(orientation_t *)0x0,
+                      &pFVar1->camera,(FxMarkSpawnData *)0x0);
     }
   }
   return;
@@ -452,7 +452,8 @@ void __cdecl Particle_ToolCommandRestoreCurrentEffect(LocalClientNum_t param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Particle_ToolCommandTweakParticleTypes(ParticleSystemDef *param_1,Particle_ToolCommandType param_2)
+Particle_ToolCommandTweakParticleTypes
+          (ParticleSystemDef *pSystemDef,Particle_ToolCommandType commandType)
 
 {
   int iVar1;
@@ -464,7 +465,7 @@ Particle_ToolCommandTweakParticleTypes(ParticleSystemDef *param_1,Particle_ToolC
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particletoolcommands.cpp"
                        ,0x121,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
@@ -583,7 +584,9 @@ Particle_ToolCommandTweakParticleTypes(ParticleSystemDef *param_1,Particle_ToolC
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl Particle_ToolCommandTweakVFXFile(char *param_1,char *param_2,uint param_3)
+void __cdecl
+Particle_ToolCommandTweakVFXFile
+          (char *commandList,char *responseCommandBuffer,uint responseCommandBufferSize)
 
 {
   FxSystem *pFVar1;
@@ -596,24 +599,24 @@ void __cdecl Particle_ToolCommandTweakVFXFile(char *param_1,char *param_2,uint p
   cg_t *pcVar7;
   ulonglong uVar8;
   ParticleSystemDef *pPVar9;
-  XAssetHeader XVar10;
+  XAssetHeader pSystemDef;
   ParticleManager *this_00;
-  char *pcVar11;
-  ParticleSystem *pPVar12;
-  RefdefViewOrg *pRVar13;
-  longlong lVar14;
-  ulonglong uVar16;
+  char *pcVar10;
+  ParticleSystem *pPVar11;
+  RefdefViewOrg *pRVar12;
+  longlong lVar13;
+  ulonglong uVar15;
   undefined1 auStackY_e8 [32];
   __m128 local_98;
   __m128 local_88;
   ulonglong local_78;
-  longlong lVar15;
+  longlong lVar14;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
   if (!s_toolCommandInit) {
     s_toolCommandInit = true;
   }
-  pcVar6 = strtok(param_1,",");
+  pcVar6 = strtok(commandList,",");
   uVar2 = atoi(pcVar6);
   if (8 < uVar2) {
     Com_PrintWarning(0x15,"Unsupported COMET command %d");
@@ -632,7 +635,7 @@ void __cdecl Particle_ToolCommandTweakVFXFile(char *param_1,char *param_2,uint p
   }
   else {
     if (uVar2 == 7) {
-      Particle_OutputSystemNamesToBuffer(param_2,param_3,7);
+      Particle_OutputSystemNamesToBuffer(responseCommandBuffer,responseCommandBufferSize,7);
       return;
     }
     if (uVar2 == 8) {
@@ -643,19 +646,20 @@ void __cdecl Particle_ToolCommandTweakVFXFile(char *param_1,char *param_2,uint p
                            ASSERT_TYPE_ASSERT,"(refdefView)","%s");
       }
       uVar2 = (pcVar7->refdef).view.refdefViewOrg_aab;
-      pRVar13 = &(pcVar7->refdef).view.org;
-      if (pRVar13 != (RefdefViewOrg *)0x0) {
-        uVar3 = (uint)pRVar13 ^ uVar2;
+      pRVar12 = &(pcVar7->refdef).view.org;
+      if (pRVar12 != (RefdefViewOrg *)0x0) {
+        uVar3 = (uint)pRVar12 ^ uVar2;
         uVar4 = (int)pcVar7 + 0x693cU ^ uVar2;
-        local_98.m128_u32[0] = (uVar3 + 2) * uVar3 ^ (uint)(pRVar13->org).v[0];
+        local_98.m128_u32[0] = (uVar3 + 2) * uVar3 ^ (uint)(pRVar12->org).v[0];
         uVar2 = (int)pcVar7 + 0x6940U ^ uVar2;
         local_98.m128_u32[1] = (uVar4 + 2) * uVar4 ^ (uint)(pcVar7->refdef).view.org.org.v[1];
         local_98.m128_u32[2] = (uVar2 + 2) * uVar2 ^ (uint)(pcVar7->refdef).view.org.org.v[2];
         CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-        uVar2 = sprintf_s(param_2,(ulonglong)param_3,"%d,");
-        iVar5 = sprintf_s(param_2 + uVar2,(ulonglong)(param_3 - uVar2),"%.2f,%.2f,%.2f,");
-        sprintf_s(param_2 + (uVar2 + iVar5),(ulonglong)(param_3 - (uVar2 + iVar5)),"%.2f,%.2f,%.2f,"
-                 );
+        uVar2 = sprintf_s(responseCommandBuffer,(ulonglong)responseCommandBufferSize,"%d,");
+        iVar5 = sprintf_s(responseCommandBuffer + uVar2,
+                          (ulonglong)(responseCommandBufferSize - uVar2),"%.2f,%.2f,%.2f,");
+        sprintf_s(responseCommandBuffer + (uVar2 + iVar5),
+                  (ulonglong)(responseCommandBufferSize - (uVar2 + iVar5)),"%.2f,%.2f,%.2f,");
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -670,98 +674,99 @@ void __cdecl Particle_ToolCommandTweakVFXFile(char *param_1,char *param_2,uint p
     return;
   }
   I_strlwr(pcVar6);
-  lVar14 = -1;
+  lVar13 = -1;
   do {
-    lVar15 = lVar14;
-    lVar14 = lVar15 + 1;
-  } while (pcVar6[lVar14] != '\0');
-  if (0x7f < (uint)lVar14) {
+    lVar14 = lVar13;
+    lVar13 = lVar14 + 1;
+  } while (pcVar6[lVar13] != '\0');
+  if (0x7f < (uint)lVar13) {
     Com_PrintWarning(0x15,"The effect name %s (%d characters) is longer than the max length of %d");
     return;
   }
-  uVar16 = (ulonglong)s_pCurrentSystem;
+  uVar15 = (ulonglong)s_pCurrentSystem;
   uVar8 = 0;
   if (g_particleSystemsGeneration[0][s_pCurrentSystem & 0xfff].__all32 == s_pCurrentSystem) {
     uVar8 = (ulonglong)s_pCurrentSystem & 0xffffffff00000fff;
   }
-  pPVar12 = (ParticleSystem *)0x0;
+  pPVar11 = (ParticleSystem *)0x0;
   if ((ParticleSystem *)0xfff < g_particleSystems[0][uVar8]) {
-    pPVar12 = g_particleSystems[0][uVar8];
+    pPVar11 = g_particleSystems[0][uVar8];
   }
-  XVar10.physicsLibrary = (PhysicsLibrary *)0x0;
-  if (pPVar12 != (ParticleSystem *)0x0) {
-    pPVar9 = ParticleSystem::GetDef(pPVar12);
-    iVar5 = I_strnicmp(pPVar9->name,pcVar6,(ulonglong)((int)lVar15 - 3));
+  pSystemDef.physicsLibrary = (PhysicsLibrary *)0x0;
+  if (pPVar11 != (ParticleSystem *)0x0) {
+    pPVar9 = ParticleSystem::GetDef(pPVar11);
+    iVar5 = I_strnicmp(pPVar9->name,pcVar6,(ulonglong)((int)lVar14 - 3));
     if (((uVar2 == 4) || (uVar2 == 1)) || (iVar5 != 0)) {
-      uVar16 = (ulonglong)s_pCurrentSystem;
+      uVar15 = (ulonglong)s_pCurrentSystem;
       if (s_pCurrentSystem != PARTICLE_SYSTEM_INVALID_HANDLE) {
         this_00 = ParticleManager::GetParticleManager(LOCAL_CLIENT_0);
         ParticleManager::KillSystem(this_00,s_pCurrentSystem);
-        uVar16 = 0;
+        uVar15 = 0;
         s_pCurrentSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
-        XVar10.physicsLibrary = (PhysicsLibrary *)0x0;
+        pSystemDef.physicsLibrary = (PhysicsLibrary *)0x0;
       }
     }
     else {
-      XVar10.vfx = ParticleSystem::GetDef(pPVar12);
-      uVar16 = (ulonglong)s_pCurrentSystem;
+      pSystemDef.vfx = ParticleSystem::GetDef(pPVar11);
+      uVar15 = (ulonglong)s_pCurrentSystem;
     }
   }
   if ((uVar2 & 0xfffffffb) == 0) goto LAB_1428175ee;
-  if ((ParticleSystemDef *)XVar10.physicsLibrary == (ParticleSystemDef *)0x0) {
-    pcVar11 = strrchr(pcVar6,0x2e);
-    if (pcVar11 != (char *)0x0) {
-      *pcVar11 = '\0';
+  if ((ParticleSystemDef *)pSystemDef.physicsLibrary == (ParticleSystemDef *)0x0) {
+    pcVar10 = strrchr(pcVar6,0x2e);
+    if (pcVar10 != (char *)0x0) {
+      *pcVar10 = '\0';
     }
     iVar5 = DB_XAssetExists(ASSET_TYPE_VFX,pcVar6);
     if (iVar5 != 0) {
-      XVar10 = DB_FindXAssetHeader(ASSET_TYPE_VFX,pcVar6,0);
+      pSystemDef = DB_FindXAssetHeader(ASSET_TYPE_VFX,pcVar6,0);
     }
-    if (pcVar11 != (char *)0x0) {
-      *pcVar11 = '.';
+    if (pcVar10 != (char *)0x0) {
+      *pcVar10 = '.';
     }
-    uVar16 = (ulonglong)s_pCurrentSystem;
-    if ((ParticleSystemDef *)XVar10.physicsLibrary != (ParticleSystemDef *)0x0) goto LAB_1428174db;
+    uVar15 = (ulonglong)s_pCurrentSystem;
+    if ((ParticleSystemDef *)pSystemDef.physicsLibrary != (ParticleSystemDef *)0x0)
+    goto LAB_1428174db;
   }
   else {
 LAB_1428174db:
     if (uVar2 == 2) {
       g_lastParticleToolTweakTime = Sys_Milliseconds();
-      Particle_ToolCommandTweakParticleTypes(XVar10.vfx,PARTICLE_TOOL_COMMAND_TWEAK);
+      Particle_ToolCommandTweakParticleTypes(pSystemDef.vfx,PARTICLE_TOOL_COMMAND_TWEAK);
       return;
     }
   }
   if (uVar2 != 1) {
     return;
   }
-  if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (pSystemDef.physicsLibrary == (PhysicsLibrary *)0x0) {
     return;
   }
   uVar8 = 0;
-  if (g_particleSystemsGeneration[0][(uint)uVar16 & 0xfff].__all32 == (uint)uVar16) {
-    uVar8 = uVar16 & 0xffffffff00000fff;
+  if (g_particleSystemsGeneration[0][(uint)uVar15 & 0xfff].__all32 == (uint)uVar15) {
+    uVar8 = uVar15 & 0xffffffff00000fff;
   }
-  pPVar12 = (ParticleSystem *)0x0;
+  pPVar11 = (ParticleSystem *)0x0;
   if ((ParticleSystem *)0xfff < g_particleSystems[0][uVar8]) {
-    pPVar12 = g_particleSystems[0][uVar8];
+    pPVar11 = g_particleSystems[0][uVar8];
   }
-  if ((pPVar12 != (ParticleSystem *)0x0) &&
-     (pPVar9 = ParticleSystem::GetDef(pPVar12), pPVar9 == (ParticleSystemDef *)XVar10.physicsLibrary
-     )) {
+  if ((pPVar11 != (ParticleSystem *)0x0) &&
+     (pPVar9 = ParticleSystem::GetDef(pPVar11),
+     pPVar9 == (ParticleSystemDef *)pSystemDef.physicsLibrary)) {
     return;
   }
-  local_88.m128_u64[0] = (ulong64)(XVar10.material)->constantBufferIndex;
-  local_88.m128_u64[1] = (ulong64)(XVar10.material)->constantBufferTable;
-  local_98.m128_u64[0] = (ulong64)(XVar10.material)->subMaterials;
-  local_98.m128_u64[1] = (ulong64)(XVar10.model)->scriptableMoverDef;
-  if (*(int *)((longlong)&((XVar10.physicsSFXEventAsset)->rules).rules + 4) < 1) {
+  local_88.m128_u64[0] = (ulong64)(pSystemDef.material)->constantBufferIndex;
+  local_88.m128_u64[1] = (ulong64)(pSystemDef.material)->constantBufferTable;
+  local_98.m128_u64[0] = (ulong64)(pSystemDef.material)->subMaterials;
+  local_98.m128_u64[1] = (ulong64)(pSystemDef.model)->scriptableMoverDef;
+  if (*(int *)((longlong)&((pSystemDef.physicsSFXEventAsset)->rules).rules + 4) < 1) {
     return;
   }
   pFVar1 = this->m_pFxSystem;
   iVar5 = Particle_GetLocalClientTime(LOCAL_CLIENT_0);
   s_pCurrentSystem =
        ParticleManager::AddSystem
-                 (this,LOCAL_CLIENT_0,XVar10.vfx,(float4 *)&local_88,(float4 *)&local_98,iVar5,
+                 (this,LOCAL_CLIENT_0,pSystemDef.vfx,(float4 *)&local_88,(float4 *)&local_98,iVar5,
                   PARTICLE_SYSTEM_FLAG_NONE,&pFVar1->camera,(FxMarkSpawnData *)0x0);
 LAB_1428175ee:
   Core_strcpy(s_vfxName,0x80,pcVar6);
@@ -771,10 +776,10 @@ LAB_1428175ee:
 
 // 1428168D0  Particle_ToolAddToQueue  (vfx/particles/particletoolcommands.cpp:680)
 
-bool __cdecl Particle_ToolAddToQueue(char *param_1,char *param_2,uint param_3)
+bool __cdecl Particle_ToolAddToQueue(char *command,char *responseBuffer,uint responseBufferSize)
 
 {
-  Particle_ToolCommandTweakVFXFile(param_1,param_2,param_3);
+  Particle_ToolCommandTweakVFXFile(command,responseBuffer,responseBufferSize);
   return true;
 }
 

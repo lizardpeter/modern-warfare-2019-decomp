@@ -4,50 +4,50 @@
 
 void __cdecl
 R_ImageUtil_SetupDescWithPitch
-          (ImageDesc *param_1,GfxPixelFormat param_2,int param_3,int param_4,int param_5,int param_6
-          )
+          (ImageDesc *image,GfxPixelFormat pixelFormat,int width,int height,int blockRowPitch,
+          int allocateBuffer)
 
 {
   uint uVar1;
   int iVar2;
   void *pvVar3;
   
-  (param_1->field0_0x0).imageBufferTypeless = (void *)0x0;
-  param_1->blockSize = 0;
-  param_1->imageWidth = 0;
-  param_1->imageHeight = 0;
-  param_1->blockCountX = 0;
-  param_1->blockCountY = 0;
-  param_1->blockRowPitch = 0;
-  param_1->imageBufferSize = 0;
-  param_1->pixelFormat = param_2;
+  (image->field0_0x0).imageBufferTypeless = (void *)0x0;
+  image->blockSize = 0;
+  image->imageWidth = 0;
+  image->imageHeight = 0;
+  image->blockCountX = 0;
+  image->blockCountY = 0;
+  image->blockRowPitch = 0;
+  image->imageBufferSize = 0;
+  image->pixelFormat = pixelFormat;
   iVar2 = 1;
-  if (param_2 - GFX_PF_BC1 < 0xd) {
+  if (pixelFormat - GFX_PF_BC1 < 0xd) {
     iVar2 = 4;
   }
-  param_1->blockHeight = iVar2;
-  param_1->blockWidth = iVar2;
-  if (param_2 - GFX_PF_BC1 < 0xd) {
-    uVar1 = PixelFormat_GetBytesPerBlock(param_2);
+  image->blockHeight = iVar2;
+  image->blockWidth = iVar2;
+  if (pixelFormat - GFX_PF_BC1 < 0xd) {
+    uVar1 = PixelFormat_GetBytesPerBlock(pixelFormat);
   }
   else {
-    uVar1 = PixelFormat_GetBytesPerPixel(param_2);
+    uVar1 = PixelFormat_GetBytesPerPixel(pixelFormat);
   }
-  param_1->blockSize = uVar1;
-  param_1->imageWidth = param_3;
-  param_1->imageHeight = param_4;
-  iVar2 = (param_1->blockWidth + -1 + param_3) / param_1->blockWidth;
-  param_1->blockCountX = iVar2;
-  param_1->blockCountY = (param_1->blockHeight + -1 + param_4) / param_1->blockHeight;
-  if (param_5 == 0) {
-    param_5 = iVar2 * uVar1;
+  image->blockSize = uVar1;
+  image->imageWidth = width;
+  image->imageHeight = height;
+  iVar2 = (image->blockWidth + -1 + width) / image->blockWidth;
+  image->blockCountX = iVar2;
+  image->blockCountY = (image->blockHeight + -1 + height) / image->blockHeight;
+  if (blockRowPitch == 0) {
+    blockRowPitch = iVar2 * uVar1;
   }
-  param_1->blockRowPitch = param_5;
-  iVar2 = param_1->blockCountY * param_5;
-  param_1->imageBufferSize = iVar2;
-  if (param_6 != 0) {
+  image->blockRowPitch = blockRowPitch;
+  iVar2 = image->blockCountY * blockRowPitch;
+  image->imageBufferSize = iVar2;
+  if (allocateBuffer != 0) {
     pvVar3 = Mem_Virtual_Alloc((longlong)iVar2,"Image_SetupDesc",TRACK_RENDERER_MISC);
-    (param_1->field0_0x0).imageBufferTypeless = pvVar3;
+    (image->field0_0x0).imageBufferTypeless = pvVar3;
     if (pvVar3 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x37,
@@ -61,7 +61,8 @@ R_ImageUtil_SetupDescWithPitch
 // 1422CF4F0  R_ImageUtil_SetupDesc  (gfx_d3d/r_image_utils.cpp:61)
 
 void __cdecl
-R_ImageUtil_SetupDesc(ImageDesc *param_1,GfxPixelFormat param_2,int param_3,int param_4,int param_5)
+R_ImageUtil_SetupDesc
+          (ImageDesc *image,GfxPixelFormat pixelFormat,int width,int height,int allocateBuffer)
 
 {
   uint uVar1;
@@ -69,41 +70,41 @@ R_ImageUtil_SetupDesc(ImageDesc *param_1,GfxPixelFormat param_2,int param_3,int 
   int iVar3;
   void *pvVar4;
   
-  (param_1->field0_0x0).imageBufferTypeless = (void *)0x0;
-  param_1->blockSize = 0;
-  param_1->imageWidth = 0;
-  param_1->imageHeight = 0;
-  param_1->blockCountX = 0;
-  param_1->blockCountY = 0;
-  param_1->blockRowPitch = 0;
-  param_1->imageBufferSize = 0;
-  param_1->pixelFormat = param_2;
+  (image->field0_0x0).imageBufferTypeless = (void *)0x0;
+  image->blockSize = 0;
+  image->imageWidth = 0;
+  image->imageHeight = 0;
+  image->blockCountX = 0;
+  image->blockCountY = 0;
+  image->blockRowPitch = 0;
+  image->imageBufferSize = 0;
+  image->pixelFormat = pixelFormat;
   iVar2 = 1;
-  if (param_2 - GFX_PF_BC1 < 0xd) {
+  if (pixelFormat - GFX_PF_BC1 < 0xd) {
     iVar2 = 4;
   }
-  param_1->blockHeight = iVar2;
-  param_1->blockWidth = iVar2;
-  if (param_2 - GFX_PF_BC1 < 0xd) {
-    uVar1 = PixelFormat_GetBytesPerBlock(param_2);
+  image->blockHeight = iVar2;
+  image->blockWidth = iVar2;
+  if (pixelFormat - GFX_PF_BC1 < 0xd) {
+    uVar1 = PixelFormat_GetBytesPerBlock(pixelFormat);
   }
   else {
-    uVar1 = PixelFormat_GetBytesPerPixel(param_2);
+    uVar1 = PixelFormat_GetBytesPerPixel(pixelFormat);
   }
-  param_1->blockSize = uVar1;
-  param_1->imageWidth = param_3;
-  param_1->imageHeight = param_4;
-  iVar2 = (param_1->blockWidth + -1 + param_3) / param_1->blockWidth;
-  param_1->blockCountX = iVar2;
+  image->blockSize = uVar1;
+  image->imageWidth = width;
+  image->imageHeight = height;
+  iVar2 = (image->blockWidth + -1 + width) / image->blockWidth;
+  image->blockCountX = iVar2;
   iVar2 = iVar2 * uVar1;
-  iVar3 = (param_1->blockHeight + -1 + param_4) / param_1->blockHeight;
-  param_1->blockRowPitch = iVar2;
+  iVar3 = (image->blockHeight + -1 + height) / image->blockHeight;
+  image->blockRowPitch = iVar2;
   iVar2 = iVar2 * iVar3;
-  param_1->blockCountY = iVar3;
-  param_1->imageBufferSize = iVar2;
-  if (param_5 != 0) {
+  image->blockCountY = iVar3;
+  image->imageBufferSize = iVar2;
+  if (allocateBuffer != 0) {
     pvVar4 = Mem_Virtual_Alloc((longlong)iVar2,"Image_SetupDesc",TRACK_RENDERER_MISC);
-    (param_1->field0_0x0).imageBufferTypeless = pvVar4;
+    (image->field0_0x0).imageBufferTypeless = pvVar4;
     if (pvVar4 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x37,
@@ -116,12 +117,12 @@ R_ImageUtil_SetupDesc(ImageDesc *param_1,GfxPixelFormat param_2,int param_3,int 
 
 // 1422CE9B0  R_ImageUtil_ReleaseBuffer  (gfx_d3d/r_image_utils.cpp:67)
 
-void __cdecl R_ImageUtil_ReleaseBuffer(ImageDesc *param_1)
+void __cdecl R_ImageUtil_ReleaseBuffer(ImageDesc *image)
 
 {
-  if ((param_1->field0_0x0).imageBufferTypeless != (void *)0x0) {
-    Mem_Virtual_Free((param_1->field0_0x0).imageBufferTypeless);
-    (param_1->field0_0x0).imageBufferTypeless = (void *)0x0;
+  if ((image->field0_0x0).imageBufferTypeless != (void *)0x0) {
+    Mem_Virtual_Free((image->field0_0x0).imageBufferTypeless);
+    (image->field0_0x0).imageBufferTypeless = (void *)0x0;
   }
   return;
 }
@@ -129,13 +130,13 @@ void __cdecl R_ImageUtil_ReleaseBuffer(ImageDesc *param_1)
 
 // 1422CE1A0  R_ImageUtil_GetBlockAddress  (gfx_d3d/r_image_utils.cpp:81)
 
-void * __cdecl R_ImageUtil_GetBlockAddress(ImageDesc *param_1,int param_2,int param_3)
+void * __cdecl R_ImageUtil_GetBlockAddress(ImageDesc *image,int blockX,int blockY)
 
 {
-  if ((((-1 < param_2) && (param_2 < param_1->blockCountX)) && (-1 < param_3)) &&
-     (param_3 < param_1->blockCountY)) {
-    return (void *)((longlong)(param_1->blockRowPitch * param_3 + param_1->blockSize * param_2) +
-                   (longlong)(param_1->field0_0x0).imageBufferTypeless);
+  if ((((-1 < blockX) && (blockX < image->blockCountX)) && (-1 < blockY)) &&
+     (blockY < image->blockCountY)) {
+    return (void *)((longlong)(image->blockRowPitch * blockY + image->blockSize * blockX) +
+                   (longlong)(image->field0_0x0).imageBufferTypeless);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x52,
@@ -150,7 +151,7 @@ void * __cdecl R_ImageUtil_GetBlockAddress(ImageDesc *param_1,int param_2,int pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_UnpackPixel(void *param_1,GfxPixelFormat param_2,vec4_t *param_3)
+void __cdecl R_ImageUtil_UnpackPixel(void *pixelBuffer,GfxPixelFormat pixelFormat,vec4_t *outColor)
 
 {
   byte bVar1;
@@ -160,60 +161,60 @@ void __cdecl R_ImageUtil_UnpackPixel(void *param_1,GfxPixelFormat param_2,vec4_t
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  switch(param_2) {
+  switch(pixelFormat) {
   case GFX_PF_R8:
   case GFX_PF_L8:
-    bVar1 = *(byte *)param_1;
-    param_3->v[3] = 1.0;
-    param_3->v[0] = (float)bVar1 * 0.003921569;
-    *(float *)((longlong)param_3 + 4) = 0.0;
-    *(float *)((longlong)param_3 + 8) = 0.0;
+    bVar1 = *(byte *)pixelBuffer;
+    outColor->v[3] = 1.0;
+    outColor->v[0] = (float)bVar1 * 0.003921569;
+    *(float *)((longlong)outColor + 4) = 0.0;
+    *(float *)((longlong)outColor + 8) = 0.0;
     break;
   default:
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144402960);
     break;
   case GFX_PF_R8G8:
-    param_3->v[0] = (float)*(byte *)param_1 * 0.003921569;
-    bVar1 = *(byte *)((longlong)param_1 + 1);
-    param_3->v[3] = 1.0;
-    param_3->v[1] = (float)bVar1 * 0.003921569;
-    param_3->v[2] = 0.0;
+    outColor->v[0] = (float)*(byte *)pixelBuffer * 0.003921569;
+    bVar1 = *(byte *)((longlong)pixelBuffer + 1);
+    outColor->v[3] = 1.0;
+    outColor->v[1] = (float)bVar1 * 0.003921569;
+    outColor->v[2] = 0.0;
     break;
   case GFX_PF_R8G8B8A8:
-    param_3->v[0] = (float)*(byte *)param_1 * 0.003921569;
-    param_3->v[1] = (float)*(byte *)((longlong)param_1 + 1) * 0.003921569;
-    param_3->v[2] = (float)*(byte *)((longlong)param_1 + 2) * 0.003921569;
-    param_3->v[3] = (float)*(byte *)((longlong)param_1 + 3) * 0.003921569;
+    outColor->v[0] = (float)*(byte *)pixelBuffer * 0.003921569;
+    outColor->v[1] = (float)*(byte *)((longlong)pixelBuffer + 1) * 0.003921569;
+    outColor->v[2] = (float)*(byte *)((longlong)pixelBuffer + 2) * 0.003921569;
+    outColor->v[3] = (float)*(byte *)((longlong)pixelBuffer + 3) * 0.003921569;
     break;
   case GFX_PF_R16G16B16A16F:
-    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)param_1);
-    param_3->v[0] = fVar2;
-    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)param_1 + 2));
-    param_3->v[1] = fVar2;
-    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)param_1 + 4));
-    param_3->v[2] = fVar2;
-    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)param_1 + 6));
-    param_3->v[3] = fVar2;
+    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)pixelBuffer);
+    outColor->v[0] = fVar2;
+    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)pixelBuffer + 2));
+    outColor->v[1] = fVar2;
+    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)pixelBuffer + 4));
+    outColor->v[2] = fVar2;
+    fVar2 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)pixelBuffer + 6));
+    outColor->v[3] = fVar2;
     break;
   case GFX_PF_R32F:
   case GFX_PF_D32F_S8:
-    param_3->v[0] = *(float *)param_1;
-    *(float *)((longlong)param_3 + 4) = 0.0;
-    *(float *)((longlong)param_3 + 8) = 0.0;
-    param_3->v[3] = 1.0;
+    outColor->v[0] = *(float *)pixelBuffer;
+    *(float *)((longlong)outColor + 4) = 0.0;
+    *(float *)((longlong)outColor + 8) = 0.0;
+    outColor->v[3] = 1.0;
     break;
   case GFX_PF_R32G32B32A32F:
-    param_3->v[0] = *(float *)param_1;
-    param_3->v[1] = *(float *)((longlong)param_1 + 4);
-    param_3->v[2] = *(float *)((longlong)param_1 + 8);
-    param_3->v[3] = *(float *)((longlong)param_1 + 0xc);
+    outColor->v[0] = *(float *)pixelBuffer;
+    outColor->v[1] = *(float *)((longlong)pixelBuffer + 4);
+    outColor->v[2] = *(float *)((longlong)pixelBuffer + 8);
+    outColor->v[3] = *(float *)((longlong)pixelBuffer + 0xc);
     break;
   case GFX_PF_R11G11B10F:
-    Vec3UnpackR11G11B10F(*(uint *)param_1,&vStack_28);
-    param_3->v[0] = vStack_28.v[0];
-    param_3->v[2] = vStack_28.v[2];
-    param_3->v[1] = vStack_28.v[1];
-    param_3->v[3] = 1.0;
+    Vec3UnpackR11G11B10F(*(uint *)pixelBuffer,&vStack_28);
+    outColor->v[0] = vStack_28.v[0];
+    outColor->v[2] = vStack_28.v[2];
+    outColor->v[1] = vStack_28.v[1];
+    outColor->v[3] = 1.0;
   }
   return;
 }
@@ -221,7 +222,7 @@ void __cdecl R_ImageUtil_UnpackPixel(void *param_1,GfxPixelFormat param_2,vec4_t
 
 // 1422CE6C0  R_ImageUtil_PackPixel  (gfx_d3d/r_image_utils.cpp:190)
 
-void __cdecl R_ImageUtil_PackPixel(void *param_1,GfxPixelFormat param_2,vec4_t *param_3)
+void __cdecl R_ImageUtil_PackPixel(void *pixelBuffer,GfxPixelFormat pixelFormat,vec4_t *color)
 
 {
   undefined1 auVar1 [16];
@@ -231,12 +232,12 @@ void __cdecl R_ImageUtil_PackPixel(void *param_1,GfxPixelFormat param_2,vec4_t *
   float fVar5;
   undefined1 auVar6 [64];
   
-  switch(param_2) {
+  switch(pixelFormat) {
   case GFX_PF_R8:
   case GFX_PF_L8:
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_3->v[0] * 255.0 + 0.5)),1);
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(color->v[0] * 255.0 + 0.5)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)param_1 = uVar2;
+    *(uchar *)pixelBuffer = uVar2;
     break;
   default:
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144402960);
@@ -244,60 +245,60 @@ void __cdecl R_ImageUtil_PackPixel(void *param_1,GfxPixelFormat param_2,vec4_t *
   case GFX_PF_R8G8:
     fVar4 = 255.0;
     auVar6 = ZEXT1664(ZEXT816(0));
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_3->v[0] * 255.0 + 0.5)),1);
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(color->v[0] * 255.0 + 0.5)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)param_1 = uVar2;
-    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar4 * param_3->v[1] + 0.5)),1);
+    *(uchar *)pixelBuffer = uVar2;
+    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar4 * color->v[1] + 0.5)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)((longlong)param_1 + 1) = uVar2;
+    *(uchar *)((longlong)pixelBuffer + 1) = uVar2;
     break;
   case GFX_PF_R8G8B8A8:
     fVar5 = 255.0;
     fVar4 = 0.5;
     auVar6 = ZEXT1664(ZEXT816(0));
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_3->v[0] * 255.0 + 0.5)),1);
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(color->v[0] * 255.0 + 0.5)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)param_1 = uVar2;
-    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * param_3->v[1] + fVar4)),1);
+    *(uchar *)pixelBuffer = uVar2;
+    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * color->v[1] + fVar4)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)((longlong)param_1 + 1) = uVar2;
-    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * param_3->v[2] + fVar4)),1);
+    *(uchar *)((longlong)pixelBuffer + 1) = uVar2;
+    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * color->v[2] + fVar4)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)((longlong)param_1 + 2) = uVar2;
-    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * param_3->v[3] + fVar4)),1);
+    *(uchar *)((longlong)pixelBuffer + 2) = uVar2;
+    auVar1 = vroundss_avx(auVar6._0_16_,ZEXT416((uint)(fVar5 * color->v[3] + fVar4)),1);
     uVar2 = truncate_cast<unsigned_char,int>((int)auVar1._0_4_);
-    *(uchar *)((longlong)param_1 + 3) = uVar2;
+    *(uchar *)((longlong)pixelBuffer + 3) = uVar2;
     break;
   case GFX_PF_R16F:
-    uVar3 = FloatPackFloat16HQ(param_3->v[0]);
-    *(short *)param_1 = (short)uVar3;
+    uVar3 = FloatPackFloat16HQ(color->v[0]);
+    *(short *)pixelBuffer = (short)uVar3;
     break;
   case GFX_PF_R16G16B16A16F:
-    uVar3 = FloatPackFloat16HQ(param_3->v[0]);
-    *(short *)param_1 = (short)uVar3;
-    uVar3 = FloatPackFloat16HQ(param_3->v[1]);
-    *(short *)((longlong)param_1 + 2) = (short)uVar3;
-    uVar3 = FloatPackFloat16HQ(param_3->v[2]);
-    *(short *)((longlong)param_1 + 4) = (short)uVar3;
-    uVar3 = FloatPackFloat16HQ(param_3->v[3]);
-    *(short *)((longlong)param_1 + 6) = (short)uVar3;
+    uVar3 = FloatPackFloat16HQ(color->v[0]);
+    *(short *)pixelBuffer = (short)uVar3;
+    uVar3 = FloatPackFloat16HQ(color->v[1]);
+    *(short *)((longlong)pixelBuffer + 2) = (short)uVar3;
+    uVar3 = FloatPackFloat16HQ(color->v[2]);
+    *(short *)((longlong)pixelBuffer + 4) = (short)uVar3;
+    uVar3 = FloatPackFloat16HQ(color->v[3]);
+    *(short *)((longlong)pixelBuffer + 6) = (short)uVar3;
     break;
   case GFX_PF_R32F:
-    *(float *)param_1 = param_3->v[0];
+    *(float *)pixelBuffer = color->v[0];
     break;
   case GFX_PF_R32G32B32A32F:
-    *(float *)param_1 = param_3->v[0];
-    *(float *)((longlong)param_1 + 4) = param_3->v[1];
-    *(float *)((longlong)param_1 + 8) = param_3->v[2];
-    *(float *)((longlong)param_1 + 0xc) = param_3->v[3];
+    *(float *)pixelBuffer = color->v[0];
+    *(float *)((longlong)pixelBuffer + 4) = color->v[1];
+    *(float *)((longlong)pixelBuffer + 8) = color->v[2];
+    *(float *)((longlong)pixelBuffer + 0xc) = color->v[3];
     break;
   case GFX_PF_R9G9B9E5_SHAREDEXP:
-    uVar3 = Vec3PackR9G9B9E5SharedExp(&param_3->xyz);
-    *(uint *)param_1 = uVar3;
+    uVar3 = Vec3PackR9G9B9E5SharedExp(&color->xyz);
+    *(uint *)pixelBuffer = uVar3;
     break;
   case GFX_PF_R11G11B10F:
-    uVar3 = Vec3PackR11G11B10F(&param_3->xyz);
-    *(uint *)param_1 = uVar3;
+    uVar3 = Vec3PackR11G11B10F(&color->xyz);
+    *(uint *)pixelBuffer = uVar3;
   }
   return;
 }
@@ -308,7 +309,7 @@ void __cdecl R_ImageUtil_PackPixel(void *param_1,GfxPixelFormat param_2,vec4_t *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_GetPixel(ImageDesc *param_1,int param_2,int param_3,vec4_t *param_4)
+void __cdecl R_ImageUtil_GetPixel(ImageDesc *image,int x,int y,vec4_t *color)
 
 {
   byte bVar1;
@@ -319,67 +320,67 @@ void __cdecl R_ImageUtil_GetPixel(ImageDesc *param_1,int param_2,int param_3,vec
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1->blockWidth != 1) {
+  if (image->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
   }
-  if (param_1->blockHeight == 1) {
-    pfVar2 = R_ImageUtil_GetBlockAddress(param_1,param_2,param_3);
-    switch(param_1->pixelFormat) {
+  if (image->blockHeight == 1) {
+    pfVar2 = R_ImageUtil_GetBlockAddress(image,x,y);
+    switch(image->pixelFormat) {
     case GFX_PF_R8:
     case GFX_PF_L8:
       bVar1 = *(byte *)pfVar2;
-      param_4->v[3] = 1.0;
-      param_4->v[0] = (float)bVar1 * 0.003921569;
-      *(float *)((longlong)param_4 + 4) = 0.0;
-      *(float *)((longlong)param_4 + 8) = 0.0;
+      color->v[3] = 1.0;
+      color->v[0] = (float)bVar1 * 0.003921569;
+      *(float *)((longlong)color + 4) = 0.0;
+      *(float *)((longlong)color + 8) = 0.0;
       break;
     default:
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144402960);
       break;
     case GFX_PF_R8G8:
-      param_4->v[0] = (float)*(byte *)pfVar2 * 0.003921569;
+      color->v[0] = (float)*(byte *)pfVar2 * 0.003921569;
       bVar1 = *(byte *)((longlong)pfVar2 + 1);
-      param_4->v[3] = 1.0;
-      param_4->v[1] = (float)bVar1 * 0.003921569;
-      param_4->v[2] = 0.0;
+      color->v[3] = 1.0;
+      color->v[1] = (float)bVar1 * 0.003921569;
+      color->v[2] = 0.0;
       break;
     case GFX_PF_R8G8B8A8:
-      param_4->v[0] = (float)*(byte *)pfVar2 * 0.003921569;
-      param_4->v[1] = (float)*(byte *)((longlong)pfVar2 + 1) * 0.003921569;
-      param_4->v[2] = (float)*(byte *)((longlong)pfVar2 + 2) * 0.003921569;
-      param_4->v[3] = (float)*(byte *)((longlong)pfVar2 + 3) * 0.003921569;
+      color->v[0] = (float)*(byte *)pfVar2 * 0.003921569;
+      color->v[1] = (float)*(byte *)((longlong)pfVar2 + 1) * 0.003921569;
+      color->v[2] = (float)*(byte *)((longlong)pfVar2 + 2) * 0.003921569;
+      color->v[3] = (float)*(byte *)((longlong)pfVar2 + 3) * 0.003921569;
       break;
     case GFX_PF_R16G16B16A16F:
       fVar3 = FloatUnpackFloat16HQ((uint)*(ushort *)pfVar2);
-      param_4->v[0] = fVar3;
+      color->v[0] = fVar3;
       fVar3 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)pfVar2 + 2));
-      param_4->v[1] = fVar3;
+      color->v[1] = fVar3;
       fVar3 = FloatUnpackFloat16HQ((uint)*(ushort *)(pfVar2 + 1));
-      param_4->v[2] = fVar3;
+      color->v[2] = fVar3;
       fVar3 = FloatUnpackFloat16HQ((uint)*(ushort *)((longlong)pfVar2 + 6));
-      param_4->v[3] = fVar3;
+      color->v[3] = fVar3;
       break;
     case GFX_PF_R32F:
     case GFX_PF_D32F_S8:
-      param_4->v[0] = *pfVar2;
-      *(float *)((longlong)param_4 + 4) = 0.0;
-      *(float *)((longlong)param_4 + 8) = 0.0;
-      param_4->v[3] = 1.0;
+      color->v[0] = *pfVar2;
+      *(float *)((longlong)color + 4) = 0.0;
+      *(float *)((longlong)color + 8) = 0.0;
+      color->v[3] = 1.0;
       break;
     case GFX_PF_R32G32B32A32F:
-      param_4->v[0] = *pfVar2;
-      param_4->v[1] = pfVar2[1];
-      param_4->v[2] = pfVar2[2];
-      param_4->v[3] = pfVar2[3];
+      color->v[0] = *pfVar2;
+      color->v[1] = pfVar2[1];
+      color->v[2] = pfVar2[2];
+      color->v[3] = pfVar2[3];
       break;
     case GFX_PF_R11G11B10F:
       Vec3UnpackR11G11B10F((uint)*pfVar2,&vStack_48);
-      param_4->v[0] = vStack_48.v[0];
-      param_4->v[2] = vStack_48.v[2];
-      param_4->v[1] = vStack_48.v[1];
-      param_4->v[3] = 1.0;
+      color->v[0] = vStack_48.v[0];
+      color->v[2] = vStack_48.v[2];
+      color->v[1] = vStack_48.v[1];
+      color->v[3] = 1.0;
     }
     return;
   }
@@ -391,37 +392,36 @@ void __cdecl R_ImageUtil_GetPixel(ImageDesc *param_1,int param_2,int param_3,vec
 
 // 1422CE5A0  R_ImageUtil_GetPixelLinearColor  (gfx_d3d/r_image_utils.cpp:292)
 
-void __cdecl
-R_ImageUtil_GetPixelLinearColor(ImageDesc *param_1,int param_2,int param_3,vec4_t *param_4)
+void __cdecl R_ImageUtil_GetPixelLinearColor(ImageDesc *image,int x,int y,vec4_t *color)
 
 {
   float fVar1;
   
-  R_ImageUtil_GetPixel(param_1,param_2,param_3,param_4);
-  if (param_1->pixelFormat == GFX_PF_R8G8B8A8) {
-    fVar1 = param_4->v[0];
+  R_ImageUtil_GetPixel(image,x,y,color);
+  if (image->pixelFormat == GFX_PF_R8G8B8A8) {
+    fVar1 = color->v[0];
     if (0.03928 < fVar1) {
       fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
     }
     else {
       fVar1 = fVar1 * 0.07739938;
     }
-    param_4->v[0] = fVar1;
-    fVar1 = param_4->v[1];
+    color->v[0] = fVar1;
+    fVar1 = color->v[1];
     if (0.03928 < fVar1) {
       fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
     }
     else {
       fVar1 = fVar1 * 0.07739938;
     }
-    param_4->v[1] = fVar1;
-    fVar1 = param_4->v[2];
+    color->v[1] = fVar1;
+    fVar1 = color->v[2];
     if (fVar1 <= 0.03928) {
-      param_4->v[2] = fVar1 * 0.07739938;
+      color->v[2] = fVar1 * 0.07739938;
       return;
     }
     fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
-    param_4->v[2] = fVar1;
+    color->v[2] = fVar1;
   }
   return;
 }
@@ -429,23 +429,23 @@ R_ImageUtil_GetPixelLinearColor(ImageDesc *param_1,int param_2,int param_3,vec4_
 
 // 1422CF240  R_ImageUtil_SetPixel  (gfx_d3d/r_image_utils.cpp:302)
 
-void __cdecl R_ImageUtil_SetPixel(ImageDesc *param_1,int param_2,int param_3,vec4_t *param_4)
+void __cdecl R_ImageUtil_SetPixel(ImageDesc *image,int x,int y,vec4_t *color)
 
 {
-  void *pvVar1;
+  void *pixelBuffer;
   
-  if (param_1->blockWidth != 1) {
+  if (image->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
   }
-  if (param_1->blockHeight != 1) {
+  if (image->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
   }
-  pvVar1 = R_ImageUtil_GetBlockAddress(param_1,param_2,param_3);
-  R_ImageUtil_PackPixel(pvVar1,param_1->pixelFormat,param_4);
+  pixelBuffer = R_ImageUtil_GetBlockAddress(image,x,y);
+  R_ImageUtil_PackPixel(pixelBuffer,image->pixelFormat,color);
   return;
 }
 
@@ -455,8 +455,7 @@ void __cdecl R_ImageUtil_SetPixel(ImageDesc *param_1,int param_2,int param_3,vec
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-R_ImageUtil_SetPixelLinearColor(ImageDesc *param_1,int param_2,int param_3,vec4_t *param_4)
+void __cdecl R_ImageUtil_SetPixelLinearColor(ImageDesc *image,int x,int y,vec4_t *color)
 
 {
   float fVar1;
@@ -468,13 +467,13 @@ R_ImageUtil_SetPixelLinearColor(ImageDesc *param_1,int param_2,int param_3,vec4_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  local_58.v[3] = param_4->v[3];
-  local_58.v[0] = param_4->v[0];
-  local_58.v[1] = param_4->v[1];
+  local_58.v[3] = color->v[3];
+  local_58.v[0] = color->v[0];
+  local_58.v[1] = color->v[1];
   auVar4 = ZEXT464((uint)local_58.v[1]);
-  local_58.v[2] = param_4->v[2];
+  local_58.v[2] = color->v[2];
   auVar3 = ZEXT464((uint)local_58.v[2]);
-  if (param_1->pixelFormat == GFX_PF_R8G8B8A8) {
+  if (image->pixelFormat == GFX_PF_R8G8B8A8) {
     if (0.0031308 < local_58.v[0]) {
       fVar2 = powf(local_58.v[0],0.41666666);
       local_58.v[1] = (float)auVar4._0_4_;
@@ -500,14 +499,14 @@ R_ImageUtil_SetPixelLinearColor(ImageDesc *param_1,int param_2,int param_3,vec4_
       local_58.v[2] = fVar2 * 12.92;
     }
   }
-  R_ImageUtil_SetPixel(param_1,param_2,param_3,&local_58);
+  R_ImageUtil_SetPixel(image,x,y,&local_58);
   return;
 }
 
 
 // 1422CCB00  R_ImageUtil_CopyImageData  (gfx_d3d/r_image_utils.cpp:330)
 
-void __cdecl R_ImageUtil_CopyImageData(ImageDesc *param_1,ImageDesc *param_2)
+void __cdecl R_ImageUtil_CopyImageData(ImageDesc *srcImage,ImageDesc *outDstImage)
 
 {
   int iVar1;
@@ -516,41 +515,41 @@ void __cdecl R_ImageUtil_CopyImageData(ImageDesc *param_1,ImageDesc *param_2)
   void *_Src;
   ulonglong uVar3;
   
-  if (param_1 == (ImageDesc *)0x0) {
+  if (srcImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(srcImage)","%s");
   }
-  if (param_2 == (ImageDesc *)0x0) {
+  if (outDstImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(outDstImage)","%s");
   }
-  if ((param_1->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((srcImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(srcImage->imageBuffer)","%s");
   }
-  if ((param_2->field0_0x0).imageBufferTypeless != (void *)0x0) {
-    if (param_1->pixelFormat != param_2->pixelFormat) {
+  if ((outDstImage->field0_0x0).imageBufferTypeless != (void *)0x0) {
+    if (srcImage->pixelFormat != outDstImage->pixelFormat) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x151,
                          ASSERT_TYPE_ASSERT,
                          "( srcImage->pixelFormat ) == ( outDstImage->pixelFormat )",
                          "%s == %s\n\t%i, %i");
     }
-    if (param_1->imageWidth == param_2->imageWidth) {
-      if (param_1->imageHeight == param_2->imageHeight) {
-        iVar1 = param_1->blockCountX;
-        iVar2 = param_1->blockSize;
-        _Src = (param_1->field0_0x0).imageBufferTypeless;
-        _Dst = (param_2->field0_0x0).imageBufferTypeless;
-        if (0 < param_1->blockCountY) {
-          uVar3 = (ulonglong)(uint)param_1->blockCountY;
+    if (srcImage->imageWidth == outDstImage->imageWidth) {
+      if (srcImage->imageHeight == outDstImage->imageHeight) {
+        iVar1 = srcImage->blockCountX;
+        iVar2 = srcImage->blockSize;
+        _Src = (srcImage->field0_0x0).imageBufferTypeless;
+        _Dst = (outDstImage->field0_0x0).imageBufferTypeless;
+        if (0 < srcImage->blockCountY) {
+          uVar3 = (ulonglong)(uint)srcImage->blockCountY;
           do {
             memcpy(_Dst,_Src,(longlong)(iVar1 * iVar2));
-            _Src = (void *)((longlong)_Src + (longlong)param_1->blockRowPitch);
-            _Dst = (void *)((longlong)_Dst + (longlong)param_2->blockRowPitch);
+            _Src = (void *)((longlong)_Src + (longlong)srcImage->blockRowPitch);
+            _Dst = (void *)((longlong)_Dst + (longlong)outDstImage->blockRowPitch);
             uVar3 = uVar3 - 1;
           } while (uVar3 != 0);
         }
@@ -578,73 +577,73 @@ void __cdecl R_ImageUtil_CopyImageData(ImageDesc *param_1,ImageDesc *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_CopyImage(ImageDesc *param_1,ImageDesc *param_2)
+void __cdecl R_ImageUtil_CopyImage(ImageDesc *srcImage,ImageDesc *outDstImage)
 
 {
   int iVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
+  int y;
+  int x;
   undefined1 auStackY_a8 [32];
   vec4_t local_50;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (ImageDesc *)0x0) {
+  if (srcImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(srcImage)","%s");
   }
-  if (param_2 == (ImageDesc *)0x0) {
+  if (outDstImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(outDstImage)","%s");
   }
-  if ((param_1->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((srcImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"(srcImage->imageBuffer)","%s");
   }
-  if ((param_2->field0_0x0).imageBufferTypeless != (void *)0x0) {
-    if (param_1->imageWidth != param_2->imageWidth) {
+  if ((outDstImage->field0_0x0).imageBufferTypeless != (void *)0x0) {
+    if (srcImage->imageWidth != outDstImage->imageWidth) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x16c,
                          ASSERT_TYPE_ASSERT,
                          "( srcImage->imageWidth ) == ( outDstImage->imageWidth )",
                          "%s == %s\n\t%i, %i");
     }
-    if (param_1->imageHeight != param_2->imageHeight) {
+    if (srcImage->imageHeight != outDstImage->imageHeight) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x16d,
                          ASSERT_TYPE_ASSERT,
                          "( srcImage->imageHeight ) == ( outDstImage->imageHeight )",
                          "%s == %s\n\t%i, %i");
     }
-    if (param_1->pixelFormat == param_2->pixelFormat) {
-      R_ImageUtil_CopyImageData(param_1,param_2);
+    if (srcImage->pixelFormat == outDstImage->pixelFormat) {
+      R_ImageUtil_CopyImageData(srcImage,outDstImage);
     }
     else {
-      iVar3 = 0;
-      iVar1 = param_1->imageWidth;
-      iVar2 = param_1->imageHeight;
+      y = 0;
+      iVar1 = srcImage->imageWidth;
+      iVar2 = srcImage->imageHeight;
       if (0 < iVar2) {
         do {
-          iVar4 = 0;
+          x = 0;
           if (0 < iVar1) {
             do {
-              R_ImageUtil_GetPixel(param_1,iVar4,iVar3,&local_50);
-              if (param_2->blockWidth != 1) {
+              R_ImageUtil_GetPixel(srcImage,x,y,&local_50);
+              if (outDstImage->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp"
                                    ,0x130,ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
               }
-              if (param_2->blockHeight != 1) {
+              if (outDstImage->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp"
                                    ,0x131,ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
               }
-              if ((((iVar4 < 0) || (param_2->blockCountX <= iVar4)) || (iVar3 < 0)) ||
-                 (param_2->blockCountY <= iVar3)) {
+              if ((((x < 0) || (outDstImage->blockCountX <= x)) || (y < 0)) ||
+                 (outDstImage->blockCountY <= y)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp"
                                    ,0x52,ASSERT_TYPE_ASSERT,
@@ -653,14 +652,14 @@ void __cdecl R_ImageUtil_CopyImage(ImageDesc *param_1,ImageDesc *param_2)
               }
               R_ImageUtil_PackPixel
                         ((void *)((longlong)
-                                  (param_2->blockSize * iVar4 + param_2->blockRowPitch * iVar3) +
-                                 (longlong)(param_2->field0_0x0).imageBufferTypeless),
-                         param_2->pixelFormat,&local_50);
-              iVar4 = iVar4 + 1;
-            } while (iVar4 < iVar1);
+                                  (outDstImage->blockSize * x + outDstImage->blockRowPitch * y) +
+                                 (longlong)(outDstImage->field0_0x0).imageBufferTypeless),
+                         outDstImage->pixelFormat,&local_50);
+              x = x + 1;
+            } while (x < iVar1);
           }
-          iVar3 = iVar3 + 1;
-        } while (iVar3 < iVar2);
+          y = y + 1;
+        } while (y < iVar2);
       }
     }
     return;
@@ -673,7 +672,8 @@ void __cdecl R_ImageUtil_CopyImage(ImageDesc *param_1,ImageDesc *param_2)
 
 // 1422CD2C0  R_ImageUtil_CopyTileData  (gfx_d3d/r_image_utils.cpp:389)
 
-void __cdecl R_ImageUtil_CopyTileData(ImageDesc *param_1,ImageDesc *param_2,int param_3,int param_4)
+void __cdecl
+R_ImageUtil_CopyTileData(ImageDesc *srcImage,ImageDesc *outDstImage,int dstXOffset,int dstYOffset)
 
 {
   int iVar1;
@@ -682,69 +682,69 @@ void __cdecl R_ImageUtil_CopyTileData(ImageDesc *param_1,ImageDesc *param_2,int 
   ulonglong uVar3;
   void *_Src;
   
-  if (param_1 == (ImageDesc *)0x0) {
+  if (srcImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(srcImage)","%s");
   }
-  if (param_2 == (ImageDesc *)0x0) {
+  if (outDstImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(outDstImage)","%s");
   }
-  if ((param_1->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((srcImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x189,
                        ASSERT_TYPE_ASSERT,"(srcImage->imageBuffer)","%s");
   }
-  if ((param_2->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((outDstImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(outDstImage->imageBuffer)","%s");
   }
-  if (param_1->pixelFormat != param_2->pixelFormat) {
+  if (srcImage->pixelFormat != outDstImage->pixelFormat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,
                        "( srcImage->pixelFormat ) == ( outDstImage->pixelFormat )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_3 < 0) {
+  if (dstXOffset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"( dstXOffset ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  if (param_4 < 0) {
+  if (dstYOffset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",399,
                        ASSERT_TYPE_ASSERT,"( dstYOffset ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  if (param_2->blockCountX < param_1->blockCountX + param_3 / param_2->blockWidth) {
+  if (outDstImage->blockCountX < srcImage->blockCountX + dstXOffset / outDstImage->blockWidth) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x191,
                        ASSERT_TYPE_ASSERT,
                        "( srcImage->blockCountX + dstXOffset / outDstImage->blockWidth ) <= ( outDstImage->blockCountX )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  if (param_2->blockCountY < param_1->blockCountY + param_4 / param_2->blockHeight) {
+  if (outDstImage->blockCountY < srcImage->blockCountY + dstYOffset / outDstImage->blockHeight) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x192,
                        ASSERT_TYPE_ASSERT,
                        "( srcImage->blockCountY + dstYOffset / outDstImage->blockHeight ) <= ( outDstImage->blockCountY )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  _Src = (param_1->field0_0x0).imageBufferTypeless;
-  iVar1 = param_1->blockSize;
-  iVar2 = param_1->blockCountX;
-  _Dst = (void *)((longlong)((param_3 / param_2->blockWidth) * param_2->blockSize) +
-                  (longlong)((param_4 / param_2->blockHeight) * param_2->blockRowPitch) +
-                 (longlong)(param_2->field0_0x0).imageBufferTypeless);
-  if (0 < param_1->blockCountY) {
-    uVar3 = (ulonglong)(uint)param_1->blockCountY;
+  _Src = (srcImage->field0_0x0).imageBufferTypeless;
+  iVar1 = srcImage->blockSize;
+  iVar2 = srcImage->blockCountX;
+  _Dst = (void *)((longlong)((dstXOffset / outDstImage->blockWidth) * outDstImage->blockSize) +
+                  (longlong)((dstYOffset / outDstImage->blockHeight) * outDstImage->blockRowPitch) +
+                 (longlong)(outDstImage->field0_0x0).imageBufferTypeless);
+  if (0 < srcImage->blockCountY) {
+    uVar3 = (ulonglong)(uint)srcImage->blockCountY;
     do {
       memcpy(_Dst,_Src,(longlong)(iVar1 * iVar2));
-      _Src = (void *)((longlong)_Src + (longlong)param_1->blockRowPitch);
-      _Dst = (void *)((longlong)_Dst + (longlong)param_2->blockRowPitch);
+      _Src = (void *)((longlong)_Src + (longlong)srcImage->blockRowPitch);
+      _Dst = (void *)((longlong)_Dst + (longlong)outDstImage->blockRowPitch);
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
@@ -757,83 +757,84 @@ void __cdecl R_ImageUtil_CopyTileData(ImageDesc *param_1,ImageDesc *param_2,int 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_CopyTile(ImageDesc *param_1,ImageDesc *param_2,int param_3,int param_4)
+void __cdecl
+R_ImageUtil_CopyTile(ImageDesc *srcImage,ImageDesc *outDstImage,int dstXOffset,int dstYOffset)
 
 {
   int iVar1;
   int iVar2;
+  int y;
   int iVar3;
   int iVar4;
-  int iVar5;
   undefined1 auStackY_c8 [32];
   vec4_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (ImageDesc *)0x0) {
+  if (srcImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"(srcImage)","%s");
   }
-  if (param_2 == (ImageDesc *)0x0) {
+  if (outDstImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"(outDstImage)","%s");
   }
-  if ((param_1->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((srcImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(srcImage->imageBuffer)","%s");
   }
-  if ((param_2->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((outDstImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(outDstImage->imageBuffer)","%s");
   }
-  iVar3 = 0;
-  if (param_3 < 0) {
+  y = 0;
+  if (dstXOffset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"( dstXOffset ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  if (param_4 < 0) {
+  if (dstYOffset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"( dstYOffset ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  if (param_2->imageWidth < param_1->imageWidth + param_3) {
+  if (outDstImage->imageWidth < srcImage->imageWidth + dstXOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,
                        "( srcImage->imageWidth + dstXOffset ) <= ( outDstImage->imageWidth )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1->imageHeight + param_4 <= param_2->imageHeight) {
-    if (param_1->pixelFormat == param_2->pixelFormat) {
-      R_ImageUtil_CopyTileData(param_1,param_2,param_3,param_4);
+  if (srcImage->imageHeight + dstYOffset <= outDstImage->imageHeight) {
+    if (srcImage->pixelFormat == outDstImage->pixelFormat) {
+      R_ImageUtil_CopyTileData(srcImage,outDstImage,dstXOffset,dstYOffset);
     }
     else {
-      iVar1 = param_1->imageHeight;
-      iVar2 = param_1->imageWidth;
+      iVar1 = srcImage->imageHeight;
+      iVar2 = srcImage->imageWidth;
       if (0 < iVar1) {
         do {
           if (0 < iVar2) {
-            iVar4 = param_4 + iVar3;
-            iVar5 = param_3;
+            iVar3 = dstYOffset + y;
+            iVar4 = dstXOffset;
             do {
-              R_ImageUtil_GetPixel(param_1,-param_3 + iVar5,iVar3,&local_68);
-              if (param_2->blockWidth != 1) {
+              R_ImageUtil_GetPixel(srcImage,-dstXOffset + iVar4,y,&local_68);
+              if (outDstImage->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp"
                                    ,0x130,ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
               }
-              if (param_2->blockHeight != 1) {
+              if (outDstImage->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp"
                                    ,0x131,ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
               }
-              if ((((iVar5 < 0) || (param_2->blockCountX <= iVar5)) || (iVar4 < 0)) ||
-                 (param_2->blockCountY <= iVar4)) {
+              if ((((iVar4 < 0) || (outDstImage->blockCountX <= iVar4)) || (iVar3 < 0)) ||
+                 (outDstImage->blockCountY <= iVar3)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp"
                                    ,0x52,ASSERT_TYPE_ASSERT,
@@ -842,14 +843,15 @@ void __cdecl R_ImageUtil_CopyTile(ImageDesc *param_1,ImageDesc *param_2,int para
               }
               R_ImageUtil_PackPixel
                         ((void *)((longlong)
-                                  (param_2->blockSize * iVar5 + param_2->blockRowPitch * iVar4) +
-                                 (longlong)(param_2->field0_0x0).imageBufferTypeless),
-                         param_2->pixelFormat,&local_68);
-              iVar5 = iVar5 + 1;
-            } while (-param_3 + iVar5 < iVar2);
+                                  (outDstImage->blockSize * iVar4 +
+                                  outDstImage->blockRowPitch * iVar3) +
+                                 (longlong)(outDstImage->field0_0x0).imageBufferTypeless),
+                         outDstImage->pixelFormat,&local_68);
+              iVar4 = iVar4 + 1;
+            } while (-dstXOffset + iVar4 < iVar2);
           }
-          iVar3 = iVar3 + 1;
-        } while (iVar3 < iVar1);
+          y = y + 1;
+        } while (y < iVar1);
       }
     }
     return;
@@ -867,105 +869,105 @@ void __cdecl R_ImageUtil_CopyTile(ImageDesc *param_1,ImageDesc *param_2,int para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_ResamplePointFilter(ImageDesc *param_1,ImageDesc *param_2)
+void __cdecl R_ImageUtil_ResamplePointFilter(ImageDesc *srcImage,ImageDesc *outDstImage)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   int iVar4;
+  int x;
+  int y;
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
-  int iVar9;
   undefined1 auStackY_a8 [32];
   int local_68;
   vec4_t local_50;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (ImageDesc *)0x0) {
+  if (srcImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(srcImage)","%s");
   }
-  if (param_2 == (ImageDesc *)0x0) {
+  if (outDstImage == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1c8,
                        ASSERT_TYPE_ASSERT,"(outDstImage)","%s");
   }
-  if ((param_1->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((srcImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,"(srcImage->imageBuffer)","%s");
   }
-  if ((param_2->field0_0x0).imageBufferTypeless == (void *)0x0) {
+  if ((outDstImage->field0_0x0).imageBufferTypeless == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1cb,
                        ASSERT_TYPE_ASSERT,"(outDstImage->imageBuffer)","%s");
   }
-  iVar8 = param_1->imageWidth + -1;
-  if (iVar8 < 1) {
-    iVar8 = 1;
+  iVar6 = srcImage->imageWidth + -1;
+  if (iVar6 < 1) {
+    iVar6 = 1;
   }
-  iVar7 = param_1->imageHeight + -1;
-  if (iVar7 < 1) {
-    iVar7 = 1;
+  iVar5 = srcImage->imageHeight + -1;
+  if (iVar5 < 1) {
+    iVar5 = 1;
   }
-  iVar1 = param_2->imageWidth + -1;
+  iVar1 = outDstImage->imageWidth + -1;
   if (iVar1 < 1) {
     iVar1 = 1;
   }
-  iVar2 = param_2->imageHeight + -1;
+  iVar2 = outDstImage->imageHeight + -1;
   if (iVar2 < 1) {
     iVar2 = 1;
   }
   iVar3 = 0;
-  if (0 < param_2->imageHeight) {
+  if (0 < outDstImage->imageHeight) {
     local_68 = 0;
     do {
-      if (iVar7 < 0) {
+      if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
       }
       iVar4 = 0;
-      iVar6 = local_68 / iVar2;
-      if (iVar7 < local_68 / iVar2) {
-        iVar6 = iVar7;
+      y = local_68 / iVar2;
+      if (iVar5 < local_68 / iVar2) {
+        y = iVar5;
       }
-      if (iVar6 < 0) {
-        iVar6 = 0;
+      if (y < 0) {
+        y = 0;
       }
-      if (0 < param_2->imageWidth) {
-        iVar9 = 0;
+      if (0 < outDstImage->imageWidth) {
+        iVar7 = 0;
         do {
-          if (iVar8 < 0) {
+          if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                                ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
           }
-          iVar5 = iVar9 / iVar1;
-          if (iVar8 < iVar9 / iVar1) {
-            iVar5 = iVar8;
+          x = iVar7 / iVar1;
+          if (iVar6 < iVar7 / iVar1) {
+            x = iVar6;
           }
-          if (iVar5 < 0) {
-            iVar5 = 0;
+          if (x < 0) {
+            x = 0;
           }
-          R_ImageUtil_GetPixel(param_1,iVar5,iVar6,&local_50);
-          if (param_2->blockWidth != 1) {
+          R_ImageUtil_GetPixel(srcImage,x,y,&local_50);
+          if (outDstImage->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x130,ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
           }
-          if (param_2->blockHeight != 1) {
+          if (outDstImage->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x131,ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
           }
-          if ((((iVar4 < 0) || (param_2->blockCountX <= iVar4)) || (iVar3 < 0)) ||
-             (param_2->blockCountY <= iVar3)) {
+          if ((((iVar4 < 0) || (outDstImage->blockCountX <= iVar4)) || (iVar3 < 0)) ||
+             (outDstImage->blockCountY <= iVar3)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x52,ASSERT_TYPE_ASSERT,
@@ -974,16 +976,16 @@ void __cdecl R_ImageUtil_ResamplePointFilter(ImageDesc *param_1,ImageDesc *param
           }
           R_ImageUtil_PackPixel
                     ((void *)((longlong)
-                              (param_2->blockSize * iVar4 + param_2->blockRowPitch * iVar3) +
-                             (longlong)(param_2->field0_0x0).imageBufferTypeless),
-                     param_2->pixelFormat,&local_50);
+                              (outDstImage->blockSize * iVar4 + outDstImage->blockRowPitch * iVar3)
+                             + (longlong)(outDstImage->field0_0x0).imageBufferTypeless),
+                     outDstImage->pixelFormat,&local_50);
           iVar4 = iVar4 + 1;
-          iVar9 = iVar9 + iVar8;
-        } while (iVar4 < param_2->imageWidth);
+          iVar7 = iVar7 + iVar6;
+        } while (iVar4 < outDstImage->imageWidth);
       }
-      local_68 = local_68 + iVar7;
+      local_68 = local_68 + iVar5;
       iVar3 = iVar3 + 1;
-    } while (iVar3 < param_2->imageHeight);
+    } while (iVar3 < outDstImage->imageHeight);
   }
   return;
 }
@@ -994,7 +996,7 @@ void __cdecl R_ImageUtil_ResamplePointFilter(ImageDesc *param_1,ImageDesc *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_FlipDiagonally(ImageDesc *param_1)
+void __cdecl R_ImageUtil_FlipDiagonally(ImageDesc *image)
 
 {
   int iVar1;
@@ -1008,63 +1010,63 @@ void __cdecl R_ImageUtil_FlipDiagonally(ImageDesc *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1->imageWidth != param_1->imageHeight) {
+  if (image->imageWidth != image->imageHeight) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(image->imageWidth == image->imageHeight)","%s");
   }
   iVar3 = 0;
-  if (0 < param_1->imageWidth) {
+  if (0 < image->imageWidth) {
     do {
       iVar1 = iVar3 + 1;
       iVar4 = iVar1;
-      if (iVar1 < param_1->imageHeight) {
+      if (iVar1 < image->imageHeight) {
         do {
-          if (0xf < param_1->blockSize - 1U) {
+          if (0xf < image->blockSize - 1U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x1e5,ASSERT_TYPE_ASSERT,
                                "(image->blockSize > 0 && image->blockSize <= 16)","%s");
           }
-          if (param_1->blockWidth != 1) {
+          if (image->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x1e6,ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
           }
-          if (param_1->blockHeight != 1) {
+          if (image->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x1e7,ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
           }
-          if ((((iVar3 < 0) || (param_1->blockCountX <= iVar3)) || (iVar4 < 0)) ||
-             (param_1->blockCountY <= iVar4)) {
+          if ((((iVar3 < 0) || (image->blockCountX <= iVar3)) || (iVar4 < 0)) ||
+             (image->blockCountY <= iVar4)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x52,ASSERT_TYPE_ASSERT,
                                "(blockX >= 0 && blockX < image->blockCountX && blockY >= 0 && blockY < image->blockCountY)"
                                ,"%s");
           }
-          _Src_00 = (void *)((longlong)(param_1->blockSize * iVar3 + param_1->blockRowPitch * iVar4)
-                            + (longlong)(param_1->field0_0x0).imageBufferTypeless);
-          if (((iVar4 < 0) || (param_1->blockCountX <= iVar4)) ||
-             ((iVar3 < 0 || (param_1->blockCountY <= iVar3)))) {
+          _Src_00 = (void *)((longlong)(image->blockSize * iVar3 + image->blockRowPitch * iVar4) +
+                            (longlong)(image->field0_0x0).imageBufferTypeless);
+          if (((iVar4 < 0) || (image->blockCountX <= iVar4)) ||
+             ((iVar3 < 0 || (image->blockCountY <= iVar3)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x52,ASSERT_TYPE_ASSERT,
                                "(blockX >= 0 && blockX < image->blockCountX && blockY >= 0 && blockY < image->blockCountY)"
                                ,"%s");
           }
-          iVar2 = param_1->blockSize;
-          _Src = (void *)((longlong)(param_1->blockRowPitch * iVar3 + iVar2 * iVar4) +
-                         (longlong)(param_1->field0_0x0).imageBufferTypeless);
+          iVar2 = image->blockSize;
+          _Src = (void *)((longlong)(image->blockRowPitch * iVar3 + iVar2 * iVar4) +
+                         (longlong)(image->field0_0x0).imageBufferTypeless);
           memcpy(local_40,_Src_00,(longlong)iVar2);
           memcpy(_Src_00,_Src,(longlong)iVar2);
-          memcpy(_Src,local_40,(longlong)param_1->blockSize);
+          memcpy(_Src,local_40,(longlong)image->blockSize);
           iVar4 = iVar4 + 1;
-        } while (iVar4 < param_1->imageHeight);
+        } while (iVar4 < image->imageHeight);
       }
       iVar3 = iVar1;
-    } while (iVar1 < param_1->imageWidth);
+    } while (iVar1 < image->imageWidth);
   }
   return;
 }
@@ -1075,7 +1077,7 @@ void __cdecl R_ImageUtil_FlipDiagonally(ImageDesc *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_FlipHorizontally(ImageDesc *param_1)
+void __cdecl R_ImageUtil_FlipHorizontally(ImageDesc *image)
 
 {
   int iVar1;
@@ -1090,59 +1092,59 @@ void __cdecl R_ImageUtil_FlipHorizontally(ImageDesc *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
   iVar2 = 0;
-  if (0 < param_1->imageHeight) {
+  if (0 < image->imageHeight) {
     do {
-      iVar3 = param_1->imageWidth;
+      iVar3 = image->imageWidth;
       iVar4 = 0;
       if (0 < iVar3 / 2) {
         do {
           iVar3 = (iVar3 - iVar4) + -1;
-          if (0xf < param_1->blockSize - 1U) {
+          if (0xf < image->blockSize - 1U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x1e5,ASSERT_TYPE_ASSERT,
                                "(image->blockSize > 0 && image->blockSize <= 16)","%s");
           }
-          if (param_1->blockWidth != 1) {
+          if (image->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x1e6,ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
           }
-          if (param_1->blockHeight != 1) {
+          if (image->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x1e7,ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
           }
-          if ((((iVar4 < 0) || (param_1->blockCountX <= iVar4)) || (iVar2 < 0)) ||
-             (param_1->blockCountY <= iVar2)) {
+          if ((((iVar4 < 0) || (image->blockCountX <= iVar4)) || (iVar2 < 0)) ||
+             (image->blockCountY <= iVar2)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x52,ASSERT_TYPE_ASSERT,
                                "(blockX >= 0 && blockX < image->blockCountX && blockY >= 0 && blockY < image->blockCountY)"
                                ,"%s");
           }
-          _Src_00 = (void *)((longlong)(iVar4 * param_1->blockSize + iVar2 * param_1->blockRowPitch)
-                            + (longlong)(param_1->field0_0x0).imageBufferTypeless);
-          if (((iVar3 < 0) || (param_1->blockCountX <= iVar3)) ||
-             ((iVar2 < 0 || (param_1->blockCountY <= iVar2)))) {
+          _Src_00 = (void *)((longlong)(iVar4 * image->blockSize + iVar2 * image->blockRowPitch) +
+                            (longlong)(image->field0_0x0).imageBufferTypeless);
+          if (((iVar3 < 0) || (image->blockCountX <= iVar3)) ||
+             ((iVar2 < 0 || (image->blockCountY <= iVar2)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",
                                0x52,ASSERT_TYPE_ASSERT,
                                "(blockX >= 0 && blockX < image->blockCountX && blockY >= 0 && blockY < image->blockCountY)"
                                ,"%s");
           }
-          iVar1 = param_1->blockSize;
-          _Src = (void *)((longlong)(iVar1 * iVar3 + iVar2 * param_1->blockRowPitch) +
-                         (longlong)(param_1->field0_0x0).imageBufferTypeless);
+          iVar1 = image->blockSize;
+          _Src = (void *)((longlong)(iVar1 * iVar3 + iVar2 * image->blockRowPitch) +
+                         (longlong)(image->field0_0x0).imageBufferTypeless);
           memcpy(local_48,_Src_00,(longlong)iVar1);
           memcpy(_Src_00,_Src,(longlong)iVar1);
-          memcpy(_Src,local_48,(longlong)param_1->blockSize);
-          iVar3 = param_1->imageWidth;
+          memcpy(_Src,local_48,(longlong)image->blockSize);
+          iVar3 = image->imageWidth;
           iVar4 = iVar4 + 1;
         } while (iVar4 < iVar3 / 2);
       }
       iVar2 = iVar2 + 1;
-    } while (iVar2 < param_1->imageHeight);
+    } while (iVar2 < image->imageHeight);
   }
   return;
 }
@@ -1150,7 +1152,7 @@ void __cdecl R_ImageUtil_FlipHorizontally(ImageDesc *param_1)
 
 // 1422CDF30  R_ImageUtil_FlipVertically  (gfx_d3d/r_image_utils.cpp:535)
 
-void __cdecl R_ImageUtil_FlipVertically(ImageDesc *param_1)
+void __cdecl R_ImageUtil_FlipVertically(ImageDesc *image)
 
 {
   void *_Dst;
@@ -1159,50 +1161,50 @@ void __cdecl R_ImageUtil_FlipVertically(ImageDesc *param_1)
   int iVar2;
   void *_Src_00;
   
-  if (param_1->blockWidth != 1) {
+  if (image->blockWidth != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x21e,
                        ASSERT_TYPE_ASSERT,"(image->blockWidth == 1)","%s");
   }
-  if (param_1->blockHeight != 1) {
+  if (image->blockHeight != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x21f,
                        ASSERT_TYPE_ASSERT,"(image->blockHeight == 1)","%s");
   }
-  _Dst = Mem_Virtual_Alloc((longlong)param_1->blockRowPitch,"R_ImageUtil_FlipVertically",
+  _Dst = Mem_Virtual_Alloc((longlong)image->blockRowPitch,"R_ImageUtil_FlipVertically",
                            TRACK_RENDERER_MISC);
   if (_Dst == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"(tempRow)","%s");
   }
-  iVar2 = param_1->imageHeight;
+  iVar2 = image->imageHeight;
   iVar1 = 0;
   if (0 < iVar2 / 2) {
     do {
       iVar2 = (iVar2 - iVar1) + -1;
-      if (((param_1->blockCountX < 1) || (iVar1 < 0)) || (param_1->blockCountY <= iVar1)) {
+      if (((image->blockCountX < 1) || (iVar1 < 0)) || (image->blockCountY <= iVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x52,
                            ASSERT_TYPE_ASSERT,
                            "(blockX >= 0 && blockX < image->blockCountX && blockY >= 0 && blockY < image->blockCountY)"
                            ,"%s");
       }
-      _Src = (void *)((longlong)(param_1->blockRowPitch * iVar1) +
-                     (longlong)(param_1->field0_0x0).imageBufferTypeless);
-      if (((param_1->blockCountX < 1) || (iVar2 < 0)) || (param_1->blockCountY <= iVar2)) {
+      _Src = (void *)((longlong)(image->blockRowPitch * iVar1) +
+                     (longlong)(image->field0_0x0).imageBufferTypeless);
+      if (((image->blockCountX < 1) || (iVar2 < 0)) || (image->blockCountY <= iVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x52,
                            ASSERT_TYPE_ASSERT,
                            "(blockX >= 0 && blockX < image->blockCountX && blockY >= 0 && blockY < image->blockCountY)"
                            ,"%s");
       }
-      _Src_00 = (void *)((longlong)(param_1->blockRowPitch * iVar2) +
-                        (longlong)(param_1->field0_0x0).imageBufferTypeless);
-      memcpy(_Dst,_Src,(longlong)param_1->blockRowPitch);
-      memcpy(_Src,_Src_00,(longlong)param_1->blockRowPitch);
-      memcpy(_Src_00,_Dst,(longlong)param_1->blockRowPitch);
-      iVar2 = param_1->imageHeight;
+      _Src_00 = (void *)((longlong)(image->blockRowPitch * iVar2) +
+                        (longlong)(image->field0_0x0).imageBufferTypeless);
+      memcpy(_Dst,_Src,(longlong)image->blockRowPitch);
+      memcpy(_Src,_Src_00,(longlong)image->blockRowPitch);
+      memcpy(_Src_00,_Dst,(longlong)image->blockRowPitch);
+      iVar2 = image->imageHeight;
       iVar1 = iVar1 + 1;
     } while (iVar1 < iVar2 / 2);
   }
@@ -1216,14 +1218,14 @@ void __cdecl R_ImageUtil_FlipVertically(ImageDesc *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_CubeMapFlipSides(uchar *(*param_1) [6],int param_2,int param_3)
+void __cdecl R_ImageUtil_CubeMapFlipSides(uchar *(*pixel) [6],int imageSize,int bitDepth)
 
 {
   ImageDesc_u_0 IVar1;
   uint uVar2;
-  GfxPixelFormat GVar3;
-  int *piVar4;
-  longlong lVar5;
+  GfxPixelFormat format;
+  int *piVar3;
+  longlong lVar4;
   undefined1 auStack_158 [32];
   ImageDesc local_138;
   ImageDesc local_108;
@@ -1234,35 +1236,35 @@ void __cdecl R_ImageUtil_CubeMapFlipSides(uchar *(*param_1) [6],int param_2,int 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
-  piVar4 = &local_138.blockHeight;
-  lVar5 = 0;
+  piVar3 = &local_138.blockHeight;
+  lVar4 = 0;
   do {
-    GVar3 = GFX_PF_INVALID;
-    if (param_3 == 1) {
-      GVar3 = GFX_PF_R8G8B8A8;
+    format = GFX_PF_INVALID;
+    if (bitDepth == 1) {
+      format = GFX_PF_R8G8B8A8;
     }
-    else if (param_3 == 2) {
-      GVar3 = GFX_PF_R16G16B16A16F;
+    else if (bitDepth == 2) {
+      format = GFX_PF_R16G16B16A16F;
     }
-    else if (param_3 == 4) {
-      GVar3 = GFX_PF_R32G32B32A32F;
+    else if (bitDepth == 4) {
+      format = GFX_PF_R32G32B32A32F;
     }
-    piVar4[-2] = GVar3;
-    *piVar4 = 1;
-    piVar4[-1] = 1;
-    uVar2 = PixelFormat_GetBytesPerPixel(GVar3);
-    piVar4[1] = uVar2;
-    IVar1 = *(ImageDesc_u_0 *)(*param_1 + lVar5);
-    lVar5 = lVar5 + 1;
-    piVar4[2] = param_2;
-    piVar4[3] = param_2;
-    piVar4[4] = param_2;
-    piVar4[6] = param_2 * uVar2;
-    piVar4[5] = param_2;
-    piVar4[7] = param_2 * uVar2 * param_2;
-    ((ImageDesc *)(piVar4 + -4))->field0_0x0 = IVar1;
-    piVar4 = piVar4 + 0xc;
-  } while (lVar5 < 6);
+    piVar3[-2] = format;
+    *piVar3 = 1;
+    piVar3[-1] = 1;
+    uVar2 = PixelFormat_GetBytesPerPixel(format);
+    piVar3[1] = uVar2;
+    IVar1 = *(ImageDesc_u_0 *)(*pixel + lVar4);
+    lVar4 = lVar4 + 1;
+    piVar3[2] = imageSize;
+    piVar3[3] = imageSize;
+    piVar3[4] = imageSize;
+    piVar3[6] = imageSize * uVar2;
+    piVar3[5] = imageSize;
+    piVar3[7] = imageSize * uVar2 * imageSize;
+    ((ImageDesc *)(piVar3 + -4))->field0_0x0 = IVar1;
+    piVar3 = piVar3 + 0xc;
+  } while (lVar4 < 6);
   R_ImageUtil_FlipDiagonally(&local_138);
   R_ImageUtil_FlipDiagonally(&local_108);
   R_ImageUtil_FlipHorizontally(&local_108);
@@ -1277,17 +1279,17 @@ void __cdecl R_ImageUtil_CubeMapFlipSides(uchar *(*param_1) [6],int param_2,int 
 
 // 1422CD840  R_ImageUtil_CubeMapFlipSides  (gfx_d3d/r_image_utils.cpp:603)
 
-void __cdecl R_ImageUtil_CubeMapFlipSides(ImageDesc (*param_1) [6])
+void __cdecl R_ImageUtil_CubeMapFlipSides(ImageDesc (*srcImageArray) [6])
 
 {
-  R_ImageUtil_FlipDiagonally(*param_1);
-  R_ImageUtil_FlipDiagonally(*param_1 + 1);
-  R_ImageUtil_FlipHorizontally(*param_1 + 1);
-  R_ImageUtil_FlipVertically(*param_1 + 1);
-  R_ImageUtil_FlipVertically(*param_1 + 2);
-  R_ImageUtil_FlipHorizontally(*param_1 + 3);
-  R_ImageUtil_FlipDiagonally(*param_1 + 4);
-  R_ImageUtil_FlipDiagonally(*param_1 + 5);
+  R_ImageUtil_FlipDiagonally(*srcImageArray);
+  R_ImageUtil_FlipDiagonally(*srcImageArray + 1);
+  R_ImageUtil_FlipHorizontally(*srcImageArray + 1);
+  R_ImageUtil_FlipVertically(*srcImageArray + 1);
+  R_ImageUtil_FlipVertically(*srcImageArray + 2);
+  R_ImageUtil_FlipHorizontally(*srcImageArray + 3);
+  R_ImageUtil_FlipDiagonally(*srcImageArray + 4);
+  R_ImageUtil_FlipDiagonally(*srcImageArray + 5);
   return;
 }
 
@@ -1295,36 +1297,37 @@ void __cdecl R_ImageUtil_CubeMapFlipSides(ImageDesc (*param_1) [6])
 // 1422CFA50  R_ParseTargaHeader  (gfx_d3d/r_image_utils.cpp:841)
 
 bool __cdecl
-R_ParseTargaHeader(uchar *param_1,ushort *param_2,ushort *param_3,ushort *param_4,bool *param_5)
+R_ParseTargaHeader(uchar *headerData,ushort *widthOut,ushort *heightOut,ushort *bitDepthOut,
+                  bool *topDownOut)
 
 {
   bool bVar1;
   
-  if (param_1 == (uchar *)0x0) {
+  if (headerData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x34a,
                        ASSERT_TYPE_ASSERT,"(headerData)","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (widthOut == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x34b,
                        ASSERT_TYPE_ASSERT,"(widthOut)","%s");
   }
-  if (param_3 == (ushort *)0x0) {
+  if (heightOut == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"(heightOut)","%s");
   }
-  if (param_4 == (ushort *)0x0) {
+  if (bitDepthOut == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"(bitDepthOut)","%s");
   }
-  if ((param_1[2] == '\x02') && ((param_1[0x11] & 8) != 0)) {
-    *param_2 = *(ushort *)(param_1 + 0xc);
-    *param_3 = *(ushort *)(param_1 + 0xe);
-    *param_4 = (ushort)param_1[0x10];
-    *param_5 = (param_1[0x11] & 0xf7) == 0x20;
+  if ((headerData[2] == '\x02') && ((headerData[0x11] & 8) != 0)) {
+    *widthOut = *(ushort *)(headerData + 0xc);
+    *heightOut = *(ushort *)(headerData + 0xe);
+    *bitDepthOut = (ushort)headerData[0x10];
+    *topDownOut = (headerData[0x11] & 0xf7) == 0x20;
     bVar1 = true;
   }
   else {
@@ -1336,7 +1339,7 @@ R_ParseTargaHeader(uchar *param_1,ushort *param_2,ushort *param_3,ushort *param_
 
 // 1422CC2B0  FloatPackFloat16HQ  (<external>/workspace/iw8/shared/codware/core/core_vector4_sse.h:951)
 
-uint __cdecl FloatPackFloat16HQ(float param_1)
+uint __cdecl FloatPackFloat16HQ(float v)
 
 {
   uint uVar1;
@@ -1345,18 +1348,18 @@ uint __cdecl FloatPackFloat16HQ(float param_1)
   uint uVar4;
   int iVar5;
   
-  if (((uint)param_1 & 0x7f800000) == 0x7f800000) {
+  if (((uint)v & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector4_sse.h",0x3bf,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( v ) )","%s");
   }
-  fVar2 = ABS(param_1);
-  uVar4 = (uint)param_1 >> 0x10 & 0x8000;
+  fVar2 = ABS(v);
+  uVar4 = (uint)v >> 0x10 & 0x8000;
   if (0x32ffffff < (uint)fVar2) {
     if ((uint)fVar2 < 0x477fd000) {
       iVar5 = 0;
       uVar1 = (uint)fVar2 >> 0x17;
-      uVar3 = (uint)param_1 & 0x7fffff;
+      uVar3 = (uint)v & 0x7fffff;
       if (uVar1 < 0x71) {
         uVar3 = (uVar3 | 0x800000) >> (0x71U - (char)uVar1 & 0x1f);
       }
@@ -1376,64 +1379,64 @@ uint __cdecl FloatPackFloat16HQ(float param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ImageUtil_SavePortableFloatmap(char *param_1,ImageDesc *param_2,bool param_3)
+void __cdecl R_ImageUtil_SavePortableFloatmap(char *filename,ImageDesc *image,bool flipY)
 
 {
   int iVar1;
   FILE *_File;
   int iVar2;
   int iVar3;
-  int iVar4;
+  int y;
   undefined1 auStackY_78 [32];
   undefined1 local_48 [8];
   vec4_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2 == (ImageDesc *)0x0) {
+  if (image == (ImageDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_2->blockSize < 1) || (0x10 < (uint)param_2->blockSize)) {
+  if ((image->blockSize < 1) || (0x10 < (uint)image->blockSize)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3db,
                        ASSERT_TYPE_ASSERT,
                        "(( image->blockSize > 0 ) && ( image->blockSize <= 4 * sizeof( float ) ))",
                        "%s");
   }
-  if (param_2->blockRowPitch < 1) {
+  if (image->blockRowPitch < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3dc,
                        ASSERT_TYPE_ASSERT,"(image->blockRowPitch > 0)","%s");
   }
-  if (param_2->imageWidth < 1) {
+  if (image->imageWidth < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3dd,
                        ASSERT_TYPE_ASSERT,"(image->imageWidth > 0)","%s");
   }
-  if (param_2->imageHeight < 1) {
+  if (image->imageHeight < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3de,
                        ASSERT_TYPE_ASSERT,"(image->imageHeight > 0)","%s");
   }
   local_48[0] = 10;
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3b0,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2->imageWidth < 1) {
+  if (image->imageWidth < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3b1,
                        ASSERT_TYPE_ASSERT,"(width > 0)","%s");
   }
-  if (param_2->imageHeight < 1) {
+  if (image->imageHeight < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x3b2,
                        ASSERT_TYPE_ASSERT,"(height > 0)","%s");
   }
-  _File = fopen(param_1,"wb");
+  _File = fopen(filename,"wb");
   if (_File == (FILE *)0x0) {
     printf("OpenPortableFloatmapForWrite: Failed to create %s\n");
     printf("SavePortableFloatmap: Failed to create %s\n");
@@ -1445,25 +1448,25 @@ void __cdecl R_ImageUtil_SavePortableFloatmap(char *param_1,ImageDesc *param_2,b
     fwrite(local_48,1,1,_File);
     fprintf((_iobuf *)_File,"-1.0000");
     fwrite(local_48,1,1,_File);
-    iVar2 = param_2->imageHeight;
+    iVar2 = image->imageHeight;
     iVar3 = 0;
     if (0 < iVar2) {
-      iVar1 = param_2->imageWidth;
+      iVar1 = image->imageWidth;
       do {
-        iVar4 = iVar3;
-        if (param_3) {
-          iVar4 = (iVar2 - iVar3) + -1;
+        y = iVar3;
+        if (flipY) {
+          y = (iVar2 - iVar3) + -1;
         }
         iVar2 = 0;
         if (0 < iVar1) {
           do {
-            R_ImageUtil_GetPixel(param_2,iVar2,iVar4,&local_40);
+            R_ImageUtil_GetPixel(image,iVar2,y,&local_40);
             fwrite(&local_40,0xc,1,_File);
-            iVar1 = param_2->imageWidth;
+            iVar1 = image->imageWidth;
             iVar2 = iVar2 + 1;
           } while (iVar2 < iVar1);
         }
-        iVar2 = param_2->imageHeight;
+        iVar2 = image->imageHeight;
         iVar3 = iVar3 + 1;
       } while (iVar3 < iVar2);
     }
@@ -1475,47 +1478,47 @@ void __cdecl R_ImageUtil_SavePortableFloatmap(char *param_1,ImageDesc *param_2,b
 
 // 1422CC3C0  FloatUnpackFloat16HQ  (<external>/workspace/iw8/shared/codware/core/core_vector4_sse.h:1003)
 
-float __cdecl FloatUnpackFloat16HQ(uint param_1)
+float __cdecl FloatUnpackFloat16HQ(uint packedInt)
 
 {
   uint uVar1;
   uint uVar2;
   float fVar3;
   
-  uVar2 = (param_1 & 0xffff8000) << 0x10;
-  uVar1 = param_1 >> 10 & 0x1f;
+  uVar2 = (packedInt & 0xffff8000) << 0x10;
+  uVar1 = packedInt >> 10 & 0x1f;
   if (uVar1 == 0) {
     fVar3 = (float)(uVar2 | 0x3f000000);
-    return (float)((param_1 & 0x3ff) + (int)fVar3) - fVar3;
+    return (float)((packedInt & 0x3ff) + (int)fVar3) - fVar3;
   }
-  return (float)((uVar1 + 0x70) * 0x800000 | (param_1 & 0x3ff) << 0xd | uVar2);
+  return (float)((uVar1 + 0x70) * 0x800000 | (packedInt & 0x3ff) << 0xd | uVar2);
 }
 
 
 // 1422CC690  Image_TextureSemanticToString  (gfx_d3d/r_image_utils.cpp:1030)
 
-char * __cdecl Image_TextureSemanticToString(TextureSemantic param_1)
+char * __cdecl Image_TextureSemanticToString(TextureSemantic semantic)
 
 {
-  if (TS_CARD_IMPOSTER_NORMAL < param_1) {
+  if (TS_CARD_IMPOSTER_NORMAL < semantic) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_utils.cpp",0x407,
                        ASSERT_TYPE_ASSERT,"(semantic < TS_COUNT)","%s");
   }
-  return s_semanticTable[param_1];
+  return s_semanticTable[semantic];
 }
 
 
 // 1422CC5A0  Image_PackScaleToByte  (gfx_d3d/r_image_utils.cpp:1535)
 
-uint __cdecl Image_PackScaleToByte(float param_1)
+uint __cdecl Image_PackScaleToByte(float scale)
 
 {
   uint uVar1;
   undefined1 auVar2 [16];
   
   auVar2._4_8_ = SUB128(ZEXT812(0),4);
-  auVar2._0_4_ = param_1 * 256.0 + 0.5;
+  auVar2._0_4_ = scale * 256.0 + 0.5;
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(ZEXT816(0),auVar2,1);
   uVar1 = (uint)auVar2._0_4_;
@@ -1535,13 +1538,13 @@ uint __cdecl Image_PackScaleToByte(float param_1)
 
 // 1422CC480  Image_PackBiasToByte  (gfx_d3d/r_image_utils.cpp:1544)
 
-uint __cdecl Image_PackBiasToByte(float param_1)
+uint __cdecl Image_PackBiasToByte(float bias)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._4_8_ = SUB128(ZEXT812(0),4);
-  auVar1._0_4_ = param_1 * 256.0 + 0.5;
+  auVar1._0_4_ = bias * 256.0 + 0.5;
   auVar1._12_4_ = 0;
   auVar1 = vroundss_avx(ZEXT816(0),auVar1,1);
   if (0xff < (uint)(int)auVar1._0_4_) {
@@ -1555,30 +1558,30 @@ uint __cdecl Image_PackBiasToByte(float param_1)
 
 // 1422CC430  Image_PackAlbedoMapScaleBias  (gfx_d3d/r_image_utils.cpp:1553)
 
-uint __cdecl Image_PackAlbedoMapScaleBias(float param_1,float param_2)
+uint __cdecl Image_PackAlbedoMapScaleBias(float metalnessScale,float metalnessBias)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = Image_PackBiasToByte(param_2);
-  uVar2 = Image_PackScaleToByte(param_1);
+  uVar1 = Image_PackBiasToByte(metalnessBias);
+  uVar2 = Image_PackScaleToByte(metalnessScale);
   return uVar2 | uVar1 << 8;
 }
 
 
 // 1422CC520  Image_PackNormalMapScaleBias  (gfx_d3d/r_image_utils.cpp:1560)
 
-uint __cdecl Image_PackNormalMapScaleBias(float param_1,float param_2,float param_3)
+uint __cdecl Image_PackNormalMapScaleBias(float glossScale,float glossBias,float normalScale)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = Image_PackScaleToByte(param_3);
-  uVar2 = Image_PackBiasToByte(param_2);
-  uVar3 = Image_PackScaleToByte(param_1);
+  uVar1 = Image_PackScaleToByte(normalScale);
+  uVar2 = Image_PackBiasToByte(glossBias);
+  uVar3 = Image_PackScaleToByte(glossScale);
   return uVar3 | (uVar2 | uVar1 << 8) << 8;
 }
 

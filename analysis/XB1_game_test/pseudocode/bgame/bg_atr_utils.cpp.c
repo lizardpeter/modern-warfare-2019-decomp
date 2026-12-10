@@ -4,17 +4,17 @@
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl BG_HasAnimFile(char *param_1)
+bool __cdecl BG_HasAnimFile(char *name)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_atr_utils.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  iVar1 = DB_XAssetExists(ASSET_TYPE_RAWFILE,param_1);
+  iVar1 = DB_XAssetExists(ASSET_TYPE_RAWFILE,name);
   return iVar1 != 0;
 }
 
@@ -28,7 +28,8 @@ bool __cdecl BG_HasAnimFile(char *param_1)
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 void __cdecl
-BG_FindAnimsInAtr(char *param_1,char *param_2,AtrAnimData *param_3,uint param_4,int param_5)
+BG_FindAnimsInAtr(char *atrFileName,char *atrTreeName,AtrAnimData *animData,uint dataSize,
+                 int animUser)
 
 {
   undefined1 *puVar1;
@@ -72,30 +73,30 @@ BG_FindAnimsInAtr(char *param_1,char *param_2,AtrAnimData *param_3,uint param_4,
   
   local_128 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_140 = param_4;
-  local_138 = param_1;
-  local_130 = param_2;
-  if (param_1 == (char *)0x0) {
+  local_140 = dataSize;
+  local_138 = atrFileName;
+  local_130 = atrTreeName;
+  if (atrFileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_atr_utils.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(atrFileName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (atrTreeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_atr_utils.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(atrTreeName)","%s");
   }
-  if (param_3 == (AtrAnimData *)0x0) {
+  if (animData == (AtrAnimData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_atr_utils.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,"(animData)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (atrFileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_atr_utils.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  iVar4 = DB_XAssetExists(ASSET_TYPE_RAWFILE,param_1);
+  iVar4 = DB_XAssetExists(ASSET_TYPE_RAWFILE,atrFileName);
   if (iVar4 != 0) {
     Mem_LargeLocal::Mem_LargeLocal(&local_108,0x8000,"AtrAnimBuf animParseBuffer");
     local_e8 = 0;
@@ -107,7 +108,7 @@ BG_FindAnimsInAtr(char *param_1,char *param_2,AtrAnimData *param_3,uint param_4,
     uStack_b8 = 0;
     uStack_b0 = 0;
     local_a8 = 0;
-    local_148 = DB_ReadRawFile(param_1,local_108.m_ptr,0x8000);
+    local_148 = DB_ReadRawFile(atrFileName,local_108.m_ptr,0x8000);
     pcVar6 = va("Load Atr ... %s");
     Com_BeginParseSession(pcVar6);
     Com_SetParseNegativeNumbers(1);
@@ -115,7 +116,7 @@ BG_FindAnimsInAtr(char *param_1,char *param_2,AtrAnimData *param_3,uint param_4,
     pcVar6 = Com_Parse(&local_148);
     while (local_148 != (char *)0x0) {
       if ((*pcVar6 + 0x85U & 0xfd) != 0) {
-        if ((ulonglong)param_4 <= *(ulonglong *)&(param_3->anims).field_0xf3e8) {
+        if ((ulonglong)dataSize <= *(ulonglong *)&(animData->anims).field_0xf3e8) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9e8f8);
         }
         ntl::internal::string_assign((char *)&local_98,0x40,pcVar6);
@@ -129,8 +130,8 @@ BG_FindAnimsInAtr(char *param_1,char *param_2,AtrAnimData *param_3,uint param_4,
         uStack_b8 = uStack_68;
         uStack_b0 = uStack_60;
         bVar3 = 1;
-        ppVar2 = (pair<ntl::fixed_string<64>,scr_anim_t> *)&(param_3->anims).field_0xf3c8;
-        ppVar10 = *(pair<ntl::fixed_string<64>,scr_anim_t> **)&(param_3->anims).field_0xf3d0;
+        ppVar2 = (pair<ntl::fixed_string<64>,scr_anim_t> *)&(animData->anims).field_0xf3c8;
+        ppVar10 = *(pair<ntl::fixed_string<64>,scr_anim_t> **)&(animData->anims).field_0xf3d0;
         while (ppVar10 != (pair<ntl::fixed_string<64>,scr_anim_t> *)0x0) {
           puVar1 = &(ppVar10->first).field_0x20;
           if (puVar1 == (undefined1 *)0x0) {
@@ -152,7 +153,7 @@ BG_FindAnimsInAtr(char *param_1,char *param_2,AtrAnimData *param_3,uint param_4,
 LAB_140260738:
           bVar3 = (byte)(uVar5 >> 0x1f);
           ppVar2 = ppVar10;
-          param_4 = local_140;
+          dataSize = local_140;
           if ((int)uVar5 < 0) {
             ppVar10 = *(pair<ntl::fixed_string<64>,scr_anim_t> **)&(ppVar10->first).field_0x10;
           }
@@ -162,13 +163,13 @@ LAB_140260738:
         }
         ppVar10 = ppVar2;
         if (bVar3 != 0) {
-          if (ppVar2 == *(pair<ntl::fixed_string<64>,scr_anim_t> **)&(param_3->anims).field_0xf3d8)
+          if (ppVar2 == *(pair<ntl::fixed_string<64>,scr_anim_t> **)&(animData->anims).field_0xf3d8)
           {
             ntl::
             red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
             ::insert_node((red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
-                           *)param_3,(red_black_tree_node_base *)local_118,ppVar2,SUB81(&local_e8,0)
-                          ,true);
+                           *)animData,(red_black_tree_node_base *)local_118,ppVar2,
+                          SUB81(&local_e8,0),true);
             goto LAB_1402608b4;
           }
           if (ppVar2 == (pair<ntl::fixed_string<64>,scr_anim_t> *)0x0) {
@@ -223,7 +224,7 @@ LAB_140260738:
           ntl::
           red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
           ::insert_node((red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
-                         *)param_3,(red_black_tree_node_base *)(local_118 + 8),ppVar2,
+                         *)animData,(red_black_tree_node_base *)(local_118 + 8),ppVar2,
                         SUB81(&local_e8,0),false);
         }
         else {
@@ -236,15 +237,15 @@ LAB_1402608b4:
     }
     Com_EndParseSession();
     Mem_LargeLocal::~Mem_LargeLocal(&local_108);
-    param_2 = local_130;
+    atrTreeName = local_130;
   }
-  this = *(red_black_tree_node_base **)&(param_3->anims).field_0xf3d8;
+  this = *(red_black_tree_node_base **)&(animData->anims).field_0xf3d8;
   while( true ) {
-    if (this == (red_black_tree_node_base *)&(param_3->anims).field_0xf3c8) {
+    if (this == (red_black_tree_node_base *)&(animData->anims).field_0xf3c8) {
       return;
     }
     if (this == (red_black_tree_node_base *)0x0) break;
-    Scr_FindAnim(param_2,(char *)(this + 1),(scr_anim_t *)(this + 3),param_5);
+    Scr_FindAnim(atrTreeName,(char *)(this + 1),(scr_anim_t *)(this + 3),animUser);
     if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x5d,
@@ -268,27 +269,27 @@ LAB_1402608b4:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BG_FindTreeForAtr(char *param_1,char *param_2,AtrAnimData *param_3,int param_4)
+void __cdecl BG_FindTreeForAtr(char *fileName,char *treeName,AtrAnimData *animData,int animUser)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  scr_animtree_t sVar3;
+  scrContext_t *scrContext;
+  scr_animtree_t sVar2;
   
-  psVar2 = ScriptContext_GetFromAnimUser(param_4);
-  if (param_1 == (char *)0x0) {
+  scrContext = ScriptContext_GetFromAnimUser(animUser);
+  if (fileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_atr_utils.cpp",0xb,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  iVar1 = DB_XAssetExists(ASSET_TYPE_RAWFILE,param_1);
+  iVar1 = DB_XAssetExists(ASSET_TYPE_RAWFILE,fileName);
   if (iVar1 == 0) {
-    sVar3.anims = (XAnim_s *)0x0;
+    sVar2.anims = (XAnim_s *)0x0;
   }
   else {
-    sVar3 = Scr_FindAnimTree(psVar2,param_2);
+    sVar2 = Scr_FindAnimTree(scrContext,treeName);
   }
-  (param_3->animTree).anims = sVar3.anims;
+  (animData->animTree).anims = sVar2.anims;
   return;
 }
 
@@ -298,34 +299,34 @@ void __cdecl BG_FindTreeForAtr(char *param_1,char *param_2,AtrAnimData *param_3,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_ClearAtrData(AtrAnimData *param_1)
+void __cdecl BG_ClearAtrData(AtrAnimData *animData)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
   undefined8 *puVar3;
   
-  if (param_1 != (AtrAnimData *)0x0) {
-    if (*(longlong *)&(param_1->anims).field_0xf3e8 != 0) {
-      puVar3 = *(undefined8 **)&(param_1->anims).field_0xf3d0;
+  if (animData != (AtrAnimData *)0x0) {
+    if (*(longlong *)&(animData->anims).field_0xf3e8 != 0) {
+      puVar3 = *(undefined8 **)&(animData->anims).field_0xf3d0;
       while (puVar3 != (undefined8 *)0x0) {
         ntl::
         red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
         ::erase_tree((red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
-                      *)param_1,
+                      *)animData,
                      (red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)puVar3[3])
         ;
         puVar2 = (undefined8 *)puVar3[2];
-        *puVar3 = *(undefined8 *)&(param_1->anims).field_0xf3c0;
-        *(undefined8 **)&(param_1->anims).field_0xf3c0 = puVar3;
+        *puVar3 = *(undefined8 *)&(animData->anims).field_0xf3c0;
+        *(undefined8 **)&(animData->anims).field_0xf3c0 = puVar3;
         puVar3 = puVar2;
       }
-      puVar1 = &(param_1->anims).field_0xf3c8;
-      *(undefined1 **)&(param_1->anims).field_0xf3d8 = puVar1;
-      *(undefined1 **)&(param_1->anims).field_0xf3e0 = puVar1;
-      *(undefined8 *)&(param_1->anims).field_0xf3d0 = 0;
-      *(undefined8 *)&(param_1->anims).field_0xf3e8 = 0;
-      (param_1->animTree).anims = (XAnim_s *)0x0;
+      puVar1 = &(animData->anims).field_0xf3c8;
+      *(undefined1 **)&(animData->anims).field_0xf3d8 = puVar1;
+      *(undefined1 **)&(animData->anims).field_0xf3e0 = puVar1;
+      *(undefined8 *)&(animData->anims).field_0xf3d0 = 0;
+      *(undefined8 *)&(animData->anims).field_0xf3e8 = 0;
+      (animData->animTree).anims = (XAnim_s *)0x0;
     }
     return;
   }
@@ -337,7 +338,8 @@ void __cdecl BG_ClearAtrData(AtrAnimData *param_1)
 
 // 140260FF0  string_assign  (<external>/workspace/iw8/code_source/libs/ntl/ntl/string/char_string_utils.inl:362)
 
-void __cdecl ntl::internal::string_assign(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl
+ntl::internal::string_assign(char *p_destString,ulong64 destBufferLength,char *p_rhsString)
 
 {
   ulonglong uVar1;
@@ -345,15 +347,15 @@ void __cdecl ntl::internal::string_assign(char *param_1,ulong64 param_2,char *pa
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_3[uVar1] != '\0');
-  if (param_2 <= uVar1) {
+  } while (p_rhsString[uVar1] != '\0');
+  if (destBufferLength <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\char_string_utils.inl"
                        ,0x16b,ASSERT_TYPE_ASSERT,"( strlen( p_rhsString ) < destBufferLength )",
                        "String too big to fit in this buffer");
   }
-  strncpy(param_1,param_3,param_2);
-  param_1[param_2 - 1] = '\0';
+  strncpy(p_destString,p_rhsString,destBufferLength);
+  p_destString[destBufferLength - 1] = '\0';
   return;
 }
 
@@ -365,32 +367,33 @@ red_black_tree_iterator<ntl::fixed_string<64>,ntl::red_black_tree_node<ntl::pair
 ntl::
 red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
 ::insert_node(red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<ntl::fixed_string<64>,scr_anim_t> *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<ntl::fixed_string<64>,scr_anim_t> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   undefined1 *puVar1;
   longlong *plVar2;
   undefined8 uVar3;
   byte bVar4;
-  red_black_tree_node_base *prVar5;
-  undefined8 uVar6;
+  red_black_tree_node_base *p_node;
+  undefined8 uVar5;
+  red_black_tree_node_base *prVar6;
   red_black_tree_node_base *prVar7;
   red_black_tree_node_base *prVar8;
-  red_black_tree_node_base *prVar9;
-  undefined8 uVar10;
+  undefined8 uVar9;
+  red_black_tree_node_base *prVar10;
   red_black_tree_node_base *prVar11;
   red_black_tree_node_base *prVar12;
-  red_black_tree_node_base *prVar13;
-  uint uVar14;
-  byte *pbVar15;
-  longlong lVar16;
+  uint uVar13;
+  byte *pbVar14;
+  longlong lVar15;
   undefined7 in_register_00000089;
   char in_stack_00000030;
   uint uStack_94;
   
-  pbVar15 = (byte *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<ntl::fixed_string<64>,scr_anim_t> *)0x0) {
+  pbVar14 = (byte *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<ntl::fixed_string<64>,scr_anim_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -408,70 +411,70 @@ red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar5 = (red_black_tree_node_base *)*plVar2;
-  *plVar2 = *(longlong *)prVar5;
-  uVar6 = *(undefined8 *)pbVar15;
-  prVar7 = *(red_black_tree_node_base **)(pbVar15 + 8);
-  prVar8 = *(red_black_tree_node_base **)(pbVar15 + 0x10);
-  prVar9 = *(red_black_tree_node_base **)(pbVar15 + 0x18);
-  uVar10 = *(undefined8 *)(pbVar15 + 0x20);
-  prVar11 = *(red_black_tree_node_base **)(pbVar15 + 0x28);
-  prVar12 = *(red_black_tree_node_base **)(pbVar15 + 0x30);
-  prVar13 = *(red_black_tree_node_base **)(pbVar15 + 0x38);
-  uVar3 = *(undefined8 *)(pbVar15 + 0x40);
-  *(ulonglong *)prVar5 = (ulonglong)uStack_94 << 0x20;
-  prVar5->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar5->mp_left = (red_black_tree_node_base *)0x0;
-  prVar5->mp_right = (red_black_tree_node_base *)0x0;
-  *(undefined8 *)(prVar5 + 1) = uVar6;
-  prVar5[1].mp_parent = prVar7;
-  prVar5[1].mp_left = prVar8;
-  prVar5[1].mp_right = prVar9;
-  *(undefined8 *)(prVar5 + 2) = uVar10;
-  prVar5[2].mp_parent = prVar11;
-  prVar5[2].mp_left = prVar12;
-  prVar5[2].mp_right = prVar13;
-  *(undefined8 *)(prVar5 + 3) = uVar3;
-  if (param_2 == (pair<ntl::fixed_string<64>,scr_anim_t> *)&this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar5;
-    (this->m_endNodeBase).mp_parent = prVar5;
+  p_node = (red_black_tree_node_base *)*plVar2;
+  *plVar2 = *(longlong *)p_node;
+  uVar5 = *(undefined8 *)pbVar14;
+  prVar6 = *(red_black_tree_node_base **)(pbVar14 + 8);
+  prVar7 = *(red_black_tree_node_base **)(pbVar14 + 0x10);
+  prVar8 = *(red_black_tree_node_base **)(pbVar14 + 0x18);
+  uVar9 = *(undefined8 *)(pbVar14 + 0x20);
+  prVar10 = *(red_black_tree_node_base **)(pbVar14 + 0x28);
+  prVar11 = *(red_black_tree_node_base **)(pbVar14 + 0x30);
+  prVar12 = *(red_black_tree_node_base **)(pbVar14 + 0x38);
+  uVar3 = *(undefined8 *)(pbVar14 + 0x40);
+  *(ulonglong *)p_node = (ulonglong)uStack_94 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  *(undefined8 *)(p_node + 1) = uVar5;
+  p_node[1].mp_parent = prVar6;
+  p_node[1].mp_left = prVar7;
+  p_node[1].mp_right = prVar8;
+  *(undefined8 *)(p_node + 2) = uVar9;
+  p_node[2].mp_parent = prVar10;
+  p_node[2].mp_left = prVar11;
+  p_node[2].mp_right = prVar12;
+  *(undefined8 *)(p_node + 3) = uVar3;
+  if (r_element == (pair<ntl::fixed_string<64>,scr_anim_t> *)&this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
     if (in_stack_00000030 == '\0') {
-      if (!param_4) {
-        puVar1 = &(param_2->first).field_0x20;
+      if (!hintInsertLessElement) {
+        puVar1 = &(r_element->first).field_0x20;
         if (puVar1 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\string_storage.h"
                              ,0x29,ASSERT_TYPE_ASSERT,"( p_constString != 0 )","%s");
         }
-        lVar16 = (longlong)puVar1 - (longlong)pbVar15;
+        lVar15 = (longlong)puVar1 - (longlong)pbVar14;
         do {
-          bVar4 = *pbVar15;
-          uVar14 = (uint)pbVar15[lVar16];
-          if (bVar4 != uVar14) break;
-          pbVar15 = pbVar15 + 1;
-        } while (uVar14 != 0);
-        if (-1 < (int)(bVar4 - uVar14)) goto LAB_140260f14;
+          bVar4 = *pbVar14;
+          uVar13 = (uint)pbVar14[lVar15];
+          if (bVar4 != uVar13) break;
+          pbVar14 = pbVar14 + 1;
+        } while (uVar13 != 0);
+        if (-1 < (int)(bVar4 - uVar13)) goto LAB_140260f14;
       }
-      *(red_black_tree_node_base **)&(param_2->first).field_0x10 = prVar5;
-      if (param_2 == (pair<ntl::fixed_string<64>,scr_anim_t> *)(this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar5;
+      *(red_black_tree_node_base **)&(r_element->first).field_0x10 = p_node;
+      if (r_element == (pair<ntl::fixed_string<64>,scr_anim_t> *)(this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_140260f28;
     }
 LAB_140260f14:
-    *(red_black_tree_node_base **)&(param_2->first).field_0x18 = prVar5;
-    if (param_2 != (pair<ntl::fixed_string<64>,scr_anim_t> *)(this->m_endNodeBase).mp_right)
+    *(red_black_tree_node_base **)&(r_element->first).field_0x18 = p_node;
+    if (r_element != (pair<ntl::fixed_string<64>,scr_anim_t> *)(this->m_endNodeBase).mp_right)
     goto LAB_140260f28;
   }
-  (this->m_endNodeBase).mp_right = prVar5;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_140260f28:
-  red_black_tree_node_base::rebalance(prVar5,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar5;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<ntl::fixed_string<64>,ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>_*,ntl::pair<ntl::fixed_string<64>,scr_anim_t>_&>
-          )(red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)p_insert;
 }
 
 
@@ -481,19 +484,18 @@ void __thiscall
 ntl::
 red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
 ::erase_tree(red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_>,600,8>,ntl::return_pair_first<ntl::fixed_string<64>,scr_anim_t>,ntl::less<ntl::fixed_string<64>,ntl::fixed_string<64>_>_>
-             *this,red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)
-                    param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)param_1->_padding_
-    ;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+                    p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<ntl::fixed_string<64>,scr_anim_t>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -501,37 +503,37 @@ red_black_tree<ntl::fixed_string<64>,ntl::pair<ntl::fixed_string<64>,scr_anim_t>
 
 // 140261090  string_tolower  (<external>/workspace/iw8/code_source/libs/ntl/ntl/string/char_string_utils.inl:784)
 
-void __cdecl ntl::internal::string_tolower(char *param_1,ulong64 param_2)
+void __cdecl ntl::internal::string_tolower(char *p_string,ulong64 bufferLength)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (p_string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\char_string_utils.inl"
                        ,0x311,ASSERT_TYPE_ASSERT,"( p_string )","%s");
   }
-  if (param_2 == 0) {
+  if (bufferLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\char_string_utils.inl"
                        ,0x312,ASSERT_TYPE_ASSERT,"( bufferLength )","%s");
   }
   uVar2 = 0;
-  if (*param_1 == '\0') {
+  if (*p_string == '\0') {
     return;
   }
   do {
-    if (uVar2 == param_2) {
+    if (uVar2 == bufferLength) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\char_string_utils.inl"
                          ,0x31a,ASSERT_TYPE_ASSERT,"( 0 )","Bad string: %s (%zu)");
     }
-    iVar1 = tolower((int)*param_1);
-    *param_1 = (char)iVar1;
+    iVar1 = tolower((int)*p_string);
+    *p_string = (char)iVar1;
     uVar2 = uVar2 + 1;
-    param_1 = param_1 + 1;
-  } while (*param_1 != '\0');
+    p_string = p_string + 1;
+  } while (*p_string != '\0');
   return;
 }
 

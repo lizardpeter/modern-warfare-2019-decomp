@@ -29,15 +29,14 @@ bdMarketplaceCouponInventoryV3::bdMarketplaceCouponInventoryV3(bdMarketplaceCoup
 // 1436CCED0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacecouponinventoryv3.cpp:22)
 
 bool __thiscall
-bdMarketplaceCouponInventoryV3::serialize
-          (bdMarketplaceCouponInventoryV3 *this,bdByteBuffer *param_1)
+bdMarketplaceCouponInventoryV3::serialize(bdMarketplaceCouponInventoryV3 *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdMarketplaceCouponInventoryV2::serialize((bdMarketplaceCouponInventoryV2 *)this,param_1);
+  bVar1 = bdMarketplaceCouponInventoryV2::serialize((bdMarketplaceCouponInventoryV2 *)this,buffer);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x128);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x128);
     if (bVar1) {
       return true;
     }
@@ -50,7 +49,7 @@ bdMarketplaceCouponInventoryV3::serialize
 
 bool __thiscall
 bdMarketplaceCouponInventoryV3::deserialize
-          (bdMarketplaceCouponInventoryV3 *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplaceCouponInventoryV3 *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -62,7 +61,7 @@ bdMarketplaceCouponInventoryV3::deserialize
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (buffer.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -72,7 +71,7 @@ bdMarketplaceCouponInventoryV3::deserialize
                     ((bdMarketplaceCouponInventoryV2 *)this,(bdByteBuffer *)local_res18);
   if (bVar4) {
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_startDateTime);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_startDateTime);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436cce2c;
@@ -80,18 +79,18 @@ bdMarketplaceCouponInventoryV3::deserialize
   }
   bVar4 = false;
 LAB_1436cce2c:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

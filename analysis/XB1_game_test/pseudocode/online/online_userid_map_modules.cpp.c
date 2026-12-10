@@ -2,31 +2,31 @@
 
 // 140E6B550  LocalUserGetXuidFromPlatformIdCallback  (online/online_userid_map_modules.cpp:21)
 
-bool __cdecl LocalUserGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *param_2)
+bool __cdecl LocalUserGetXuidFromPlatformIdCallback(ulong64 platformId,XUID *xuid)
 
 {
   bool bVar1;
   ulong64 uVar2;
-  XUID XVar3;
-  int iVar4;
+  XUID xuid_00;
+  int controllerIndex;
   undefined1 local_res18 [16];
   
-  iVar4 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(iVar4);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
-      bVar1 = Live_IsUserSignedInToDemonware(iVar4);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
       if (bVar1) {
-        uVar2 = Live_GetPlatformUserId(iVar4);
-        if (uVar2 == param_1) {
-          XVar3 = Live_GetXuid((int)local_res18);
-          XUID::operator=(param_2,(XUID *)XVar3.m_id);
+        uVar2 = Live_GetPlatformUserId(controllerIndex);
+        if (uVar2 == platformId) {
+          xuid_00 = Live_GetXuid((int)local_res18);
+          XUID::operator=(xuid,(XUID *)xuid_00.m_id);
           return true;
         }
       }
     }
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
@@ -47,34 +47,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140E6B4C0  LocalUserGetPlatformIdFromXuidCallback  (online/online_userid_map_modules.cpp:36)
 
-bool __cdecl LocalUserGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *param_2)
+bool __cdecl LocalUserGetPlatformIdFromXuidCallback(XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
   XUID this;
   ulong64 uVar2;
-  int iVar3;
+  int controllerIndex;
   XUID local_res8;
   undefined1 local_res18 [16];
   
-  iVar3 = 0;
-  local_res8.m_id = param_1.m_id;
+  controllerIndex = 0;
+  local_res8.m_id = xuid.m_id;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(iVar3);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
-      bVar1 = Live_IsUserSignedInToDemonware(iVar3);
+      bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
       if (bVar1) {
         this = Live_GetXuid((int)local_res18);
         bVar1 = XUID::operator==((XUID *)this.m_id,&local_res8);
         if (bVar1) {
-          uVar2 = Live_GetPlatformUserId(iVar3);
-          *param_2 = uVar2;
+          uVar2 = Live_GetPlatformUserId(controllerIndex);
+          *platformId = uVar2;
           return true;
         }
       }
     }
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
@@ -85,24 +85,24 @@ bool __cdecl LocalUserGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *param_
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyGetXuidFromPlatformId(PartyData *param_1,ulong64 param_2,XUID *param_3)
+bool __cdecl PartyGetXuidFromPlatformId(PartyData *party,ulong64 platformId,XUID *xuid)
 
 {
   int iVar1;
   ulong64 uVar2;
-  XUID XVar3;
-  uint uVar4;
+  XUID xuid_00;
+  uint memberIndex;
   
-  uVar4 = 0;
-  while ((iVar1 = Party_IsMemberIndexDataAvailable(param_1,uVar4), iVar1 == 0 ||
-         (uVar2 = Party_GetPlatformId(param_1,uVar4), uVar2 != param_2))) {
-    uVar4 = uVar4 + 1;
-    if (199 < (int)uVar4) {
+  memberIndex = 0;
+  while ((iVar1 = Party_IsMemberIndexDataAvailable(party,memberIndex), iVar1 == 0 ||
+         (uVar2 = Party_GetPlatformId(party,memberIndex), uVar2 != platformId))) {
+    memberIndex = memberIndex + 1;
+    if (199 < (int)memberIndex) {
       return false;
     }
   }
-  XVar3 = Party_GetXuid((PartyData *)&stack0x00000020,(int)param_1);
-  XUID::operator=(param_3,(XUID *)XVar3.m_id);
+  xuid_00 = Party_GetXuid((PartyData *)&stack0x00000020,(int)party);
+  XUID::operator=(xuid,(XUID *)xuid_00.m_id);
   return true;
 }
 
@@ -113,31 +113,31 @@ bool __cdecl PartyGetXuidFromPlatformId(PartyData *param_1,ulong64 param_2,XUID 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyGetPlatformIdFromXuid(PartyData *param_1,XUID param_2,ulong64 *param_3)
+bool __cdecl PartyGetPlatformIdFromXuid(PartyData *party,XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
   int iVar2;
   XUID this;
   ulong64 uVar3;
-  uint uVar4;
+  uint memberIndex;
   XUID local_res10;
   
-  uVar4 = 0;
-  local_res10.m_id = param_2.m_id;
+  memberIndex = 0;
+  local_res10.m_id = xuid.m_id;
   do {
-    iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar4);
+    iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex);
     if (iVar2 != 0) {
-      this = Party_GetXuid((PartyData *)&stack0x00000020,(int)param_1);
+      this = Party_GetXuid((PartyData *)&stack0x00000020,(int)party);
       bVar1 = XUID::operator==((XUID *)this.m_id,&local_res10);
       if (bVar1) {
-        uVar3 = Party_GetPlatformId(param_1,uVar4);
-        *param_3 = uVar3;
+        uVar3 = Party_GetPlatformId(party,memberIndex);
+        *platformId = uVar3;
         return true;
       }
     }
-    uVar4 = uVar4 + 1;
-  } while ((int)uVar4 < 200);
+    memberIndex = memberIndex + 1;
+  } while ((int)memberIndex < 200);
   return false;
 }
 
@@ -148,14 +148,14 @@ bool __cdecl PartyGetPlatformIdFromXuid(PartyData *param_1,XUID param_2,ulong64 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LobbyPartyGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *param_2)
+bool __cdecl LobbyPartyGetXuidFromPlatformIdCallback(ulong64 platformId,XUID *xuid)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  pPVar2 = Lobby_GetPartyData();
-  bVar1 = PartyGetXuidFromPlatformId(pPVar2,param_1,param_2);
+  party = Lobby_GetPartyData();
+  bVar1 = PartyGetXuidFromPlatformId(party,platformId,xuid);
   return bVar1;
 }
 
@@ -166,14 +166,14 @@ bool __cdecl LobbyPartyGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *param
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LobbbyPartyGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *param_2)
+bool __cdecl LobbbyPartyGetPlatformIdFromXuidCallback(XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  pPVar2 = Lobby_GetPartyData();
-  bVar1 = PartyGetPlatformIdFromXuid(pPVar2,param_1,param_2);
+  party = Lobby_GetPartyData();
+  bVar1 = PartyGetPlatformIdFromXuid(party,xuid,platformId);
   return bVar1;
 }
 
@@ -184,27 +184,27 @@ bool __cdecl LobbbyPartyGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *para
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PrivatePartyGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *param_2)
+bool __cdecl PrivatePartyGetXuidFromPlatformIdCallback(ulong64 platformId,XUID *xuid)
 
 {
   int iVar1;
   ulong64 uVar2;
-  XUID XVar3;
-  uint uVar4;
+  XUID xuid_00;
+  uint memberIndex;
   
-  uVar4 = 0;
+  memberIndex = 0;
   do {
-    iVar1 = Party_IsMemberIndexDataAvailable(&g_partyData,uVar4);
+    iVar1 = Party_IsMemberIndexDataAvailable(&g_partyData,memberIndex);
     if (iVar1 != 0) {
-      uVar2 = Party_GetPlatformId(&g_partyData,uVar4);
-      if (uVar2 == param_1) {
-        XVar3 = Party_GetXuid((PartyData *)&stack0x00000018,0x4bc2bee0);
-        XUID::operator=(param_2,(XUID *)XVar3.m_id);
+      uVar2 = Party_GetPlatformId(&g_partyData,memberIndex);
+      if (uVar2 == platformId) {
+        xuid_00 = Party_GetXuid((PartyData *)&stack0x00000018,0x4bc2bee0);
+        XUID::operator=(xuid,(XUID *)xuid_00.m_id);
         return true;
       }
     }
-    uVar4 = uVar4 + 1;
-  } while ((int)uVar4 < 200);
+    memberIndex = memberIndex + 1;
+  } while ((int)memberIndex < 200);
   return false;
 }
 
@@ -215,132 +215,132 @@ bool __cdecl PrivatePartyGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *par
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PrivatePartyGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *param_2)
+bool __cdecl PrivatePartyGetPlatformIdFromXuidCallback(XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
   
-  bVar1 = PartyGetPlatformIdFromXuid(&g_partyData,param_1,param_2);
+  bVar1 = PartyGetPlatformIdFromXuid(&g_partyData,xuid,platformId);
   return bVar1;
 }
 
 
 // 140E6B7C0  PresenceGetXuidFromPlatformIdCallback  (online/online_userid_map_modules.cpp:106)
 
-bool __cdecl PresenceGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *param_2)
+bool __cdecl PresenceGetXuidFromPlatformIdCallback(ulong64 platformId,XUID *xuid)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   XUID local_res18 [2];
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(iVar2);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
       XUID::XUID(local_res18);
-      bVar1 = Social_GetXUIDFromPlatformID(iVar2,param_1,local_res18);
+      bVar1 = Social_GetXUIDFromPlatformID(controllerIndex,platformId,local_res18);
       if (bVar1) {
-        XUID::operator=(param_2,local_res18);
+        XUID::operator=(xuid,local_res18);
         return true;
       }
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
 
 // 140E6B740  PresenceGetPlatformIdFromXuidCallback  (online/online_userid_map_modules.cpp:125)
 
-bool __cdecl PresenceGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *param_2)
+bool __cdecl PresenceGetPlatformIdFromXuidCallback(XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
   SocialPresence *this;
   ulong64 uVar2;
-  int iVar3;
+  int controllerIndex;
   
-  iVar3 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(iVar3);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
-      this = Social_GetPresence(iVar3,param_1);
+      this = Social_GetPresence(controllerIndex,xuid);
       if (this != (SocialPresence *)0x0) {
         uVar2 = SocialPresence::GetPlatformId(this);
-        *param_2 = uVar2;
+        *platformId = uVar2;
         return true;
       }
     }
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 
 
 // 140E6B380  FriendsGetXuidFromPlatformIdCallback  (online/online_userid_map_modules.cpp:144)
 
-bool __cdecl FriendsGetXuidFromPlatformIdCallback(ulong64 param_1,XUID *param_2)
+bool __cdecl FriendsGetXuidFromPlatformIdCallback(ulong64 platformId,XUID *xuid)
 
 {
   bool bVar1;
   int iVar2;
   Online_Friends *pOVar3;
   XUID XVar4;
-  uint uVar5;
+  uint friendIndex;
   undefined1 local_res18 [16];
   
-  uVar5 = 0;
+  friendIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(uVar5);
+    bVar1 = CL_Mgr_IsControllerActive(friendIndex);
     if (bVar1) {
       pOVar3 = Online_Friends::GetInstance();
-      iVar2 = Online_Friends::FindIndexByPlatformId(pOVar3,uVar5,param_1);
+      iVar2 = Online_Friends::FindIndexByPlatformId(pOVar3,friendIndex,platformId);
       if (iVar2 != -1) {
         pOVar3 = Online_Friends::GetInstance();
-        XVar4 = Online_Friends::GetUserId(pOVar3,(int)local_res18,uVar5);
-        XUID::operator=(param_2,(XUID *)XVar4.m_id);
+        XVar4 = Online_Friends::GetUserId(pOVar3,(int)local_res18,friendIndex);
+        XUID::operator=(xuid,(XUID *)XVar4.m_id);
         XVar4 = XUID::NullXUID();
-        bVar1 = XUID::operator!=(param_2,(XUID *)XVar4.m_id);
+        bVar1 = XUID::operator!=(xuid,(XUID *)XVar4.m_id);
         if (bVar1) {
           return true;
         }
       }
     }
-    uVar5 = uVar5 + 1;
-  } while ((int)uVar5 < 8);
+    friendIndex = friendIndex + 1;
+  } while ((int)friendIndex < 8);
   return false;
 }
 
 
 // 140E6B2E0  FriendsGetPlatformIdFromXuidCallback  (online/online_userid_map_modules.cpp:166)
 
-bool __cdecl FriendsGetPlatformIdFromXuidCallback(XUID param_1,ulong64 *param_2)
+bool __cdecl FriendsGetPlatformIdFromXuidCallback(XUID xuid,ulong64 *platformId)
 
 {
   bool bVar1;
-  uint uVar2;
-  Online_Friends *pOVar3;
-  ulong64 uVar4;
-  int iVar5;
+  uint friendIndex;
+  Online_Friends *pOVar2;
+  ulong64 uVar3;
+  int controllerIndex;
   
-  iVar5 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(iVar5);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
     if (bVar1) {
-      pOVar3 = Online_Friends::GetInstance();
-      uVar2 = Online_Friends::FindIndex(pOVar3,iVar5,param_1);
-      if (uVar2 != 0xffffffff) {
-        pOVar3 = Online_Friends::GetInstance();
-        uVar4 = Online_Friends::GetPlatformUserId(pOVar3,iVar5,uVar2);
-        *param_2 = uVar4;
-        if (uVar4 != 0) {
+      pOVar2 = Online_Friends::GetInstance();
+      friendIndex = Online_Friends::FindIndex(pOVar2,controllerIndex,xuid);
+      if (friendIndex != 0xffffffff) {
+        pOVar2 = Online_Friends::GetInstance();
+        uVar3 = Online_Friends::GetPlatformUserId(pOVar2,controllerIndex,friendIndex);
+        *platformId = uVar3;
+        if (uVar3 != 0) {
           return true;
         }
       }
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return false;
 }
 

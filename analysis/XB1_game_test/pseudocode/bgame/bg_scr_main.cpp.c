@@ -9,20 +9,20 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl BGScr_Main_GetArrayObject(scrContext_t *param_1,uint param_2)
+uint __cdecl BGScr_Main_GetArrayObject(scrContext_t *scrContext,uint index)
 
 {
   VariableType VVar1;
   uint uVar2;
-  char *pcVar3;
+  char *error;
   
-  VVar1 = Scr_GetPointerType(param_1,param_2);
+  VVar1 = Scr_GetPointerType(scrContext,index);
   if (VVar1 != VAR_ARRAY) {
-    Scr_GetTypeName(param_1,param_2);
-    pcVar3 = va("Parameter (%s) must be an array");
-    Scr_ParamError(COM_ERR_2536,param_1,param_2,pcVar3);
+    Scr_GetTypeName(scrContext,index);
+    error = va("Parameter (%s) must be an array");
+    Scr_ParamError(COM_ERR_2536,scrContext,index,error);
   }
-  uVar2 = Scr_GetObject(param_1,param_2);
+  uVar2 = Scr_GetObject(scrContext,index);
   return uVar2;
 }
 
@@ -52,23 +52,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 char * __cdecl
-BGScr_TableLookupInternal(scrContext_t *param_1,char *param_2,int param_3,char *param_4,int param_5)
+BGScr_TableLookupInternal
+          (scrContext_t *scrContext,char *tableName,int comparisonColumn,char *stringValue,
+          int returnValueColumn)
 
 {
   int iVar1;
   char *pcVar2;
   StringTable *local_res10;
   
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
-    Scr_Error(COM_ERR_6336,param_1,"Table name for lookup cannot be empty");
+  if ((tableName == (char *)0x0) || (*tableName == '\0')) {
+    Scr_Error(COM_ERR_6336,scrContext,"Table name for lookup cannot be empty");
   }
-  StringTable_GetAsset(param_2,&local_res10);
-  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,param_2);
+  StringTable_GetAsset(tableName,&local_res10);
+  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,tableName);
   if (iVar1 != 0) {
     pcVar2 = va("Unable to find the lookup table \'%s\' in the fastfile");
-    Scr_Error(COM_ERR_2537,param_1,pcVar2);
+    Scr_Error(COM_ERR_2537,scrContext,pcVar2);
   }
-  pcVar2 = StringTable_Lookup(local_res10,param_3,param_4,param_5);
+  pcVar2 = StringTable_Lookup(local_res10,comparisonColumn,stringValue,returnValueColumn);
   return pcVar2;
 }
 
@@ -82,14 +84,14 @@ BGScr_TableLookupInternal(scrContext_t *param_1,char *param_2,int param_3,char *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_sin(scrContext_t *param_1)
+void __cdecl BGScr_sin(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   fVar1 = sinf(fVar1 * 0.017453292);
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -103,14 +105,14 @@ void __cdecl BGScr_sin(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_cos(scrContext_t *param_1)
+void __cdecl BGScr_cos(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   fVar1 = cosf(fVar1 * 0.017453292);
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -124,19 +126,19 @@ void __cdecl BGScr_cos(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_tan(scrContext_t *param_1)
+void __cdecl BGScr_tan(scrContext_t *scrContext)
 
 {
   float fVar1;
   float local_res10 [2];
   float local_res18 [4];
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   FastSinCos(fVar1 * 0.017453292,local_res18,local_res10);
   if (local_res10[0] == 0.0) {
-    Scr_Error(COM_ERR_2538,param_1,"divide by 0");
+    Scr_Error(COM_ERR_2538,scrContext,"divide by 0");
   }
-  Scr_AddFloat(param_1,local_res18[0] / local_res10[0]);
+  Scr_AddFloat(scrContext,local_res18[0] / local_res10[0]);
   return;
 }
 
@@ -150,24 +152,24 @@ void __cdecl BGScr_tan(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_asin(scrContext_t *param_1)
+void __cdecl BGScr_asin(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
+  char *error;
+  undefined1 auVar1 [64];
   undefined1 auVar2 [64];
-  undefined1 auVar3 [64];
   undefined1 extraout_var [60];
   
-  auVar2._0_4_ = Scr_GetFloat(param_1,0);
-  auVar2._4_60_ = extraout_var;
-  auVar3 = ZEXT1664(auVar2._0_16_);
-  if ((auVar2._0_4_ < -1.0) || (1.0 < auVar2._0_4_)) {
-    pcVar1 = va("%g out of range");
-    Scr_Error(COM_ERR_2539,param_1,pcVar1);
-    auVar2._0_4_ = auVar3._0_4_;
+  auVar1._0_4_ = Scr_GetFloat(scrContext,0);
+  auVar1._4_60_ = extraout_var;
+  auVar2 = ZEXT1664(auVar1._0_16_);
+  if ((auVar1._0_4_ < -1.0) || (1.0 < auVar1._0_4_)) {
+    error = va("%g out of range");
+    Scr_Error(COM_ERR_2539,scrContext,error);
+    auVar1._0_4_ = auVar2._0_4_;
   }
-  auVar2._0_4_ = asinf(auVar2._0_4_);
-  Scr_AddFloat(param_1,auVar2._0_4_ * 57.295776);
+  auVar1._0_4_ = asinf(auVar1._0_4_);
+  Scr_AddFloat(scrContext,auVar1._0_4_ * 57.295776);
   return;
 }
 
@@ -181,24 +183,24 @@ void __cdecl BGScr_asin(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_acos(scrContext_t *param_1)
+void __cdecl BGScr_acos(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
+  char *error;
+  undefined1 auVar1 [64];
   undefined1 auVar2 [64];
-  undefined1 auVar3 [64];
   undefined1 extraout_var [60];
   
-  auVar2._0_4_ = Scr_GetFloat(param_1,0);
-  auVar2._4_60_ = extraout_var;
-  auVar3 = ZEXT1664(auVar2._0_16_);
-  if ((auVar2._0_4_ < -1.0) || (1.0 < auVar2._0_4_)) {
-    pcVar1 = va("%g out of range");
-    Scr_Error(COM_ERR_2540,param_1,pcVar1);
-    auVar2._0_4_ = auVar3._0_4_;
+  auVar1._0_4_ = Scr_GetFloat(scrContext,0);
+  auVar1._4_60_ = extraout_var;
+  auVar2 = ZEXT1664(auVar1._0_16_);
+  if ((auVar1._0_4_ < -1.0) || (1.0 < auVar1._0_4_)) {
+    error = va("%g out of range");
+    Scr_Error(COM_ERR_2540,scrContext,error);
+    auVar1._0_4_ = auVar2._0_4_;
   }
-  auVar2._0_4_ = acosf(auVar2._0_4_);
-  Scr_AddFloat(param_1,auVar2._0_4_ * 57.295776);
+  auVar1._0_4_ = acosf(auVar1._0_4_);
+  Scr_AddFloat(scrContext,auVar1._0_4_ * 57.295776);
   return;
 }
 
@@ -212,43 +214,43 @@ void __cdecl BGScr_acos(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_atan(scrContext_t *param_1)
+void __cdecl BGScr_atan(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   fVar1 = atanf(fVar1);
-  Scr_AddFloat(param_1,fVar1 * 57.295776);
+  Scr_AddFloat(scrContext,fVar1 * 57.295776);
   return;
 }
 
 
 // 1402FAD20  I_strncmp  (<external>/workspace/iw8/shared/codware/core/core_string.h:178)
 
-int __cdecl I_strncmp(char *param_1,char *param_2,ulong64 param_3)
+int __cdecl I_strncmp(char *s0,char *s1,ulong64 n)
 
 {
   char cVar1;
   char cVar2;
   longlong lVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    lVar3 = (longlong)param_1 - (longlong)param_2;
+  if (s1 != (char *)0x0) {
+    lVar3 = (longlong)s0 - (longlong)s1;
     while( true ) {
-      cVar1 = param_2[lVar3];
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
-      if (param_3 == 0) {
+      cVar1 = s1[lVar3];
+      cVar2 = *s1;
+      s1 = s1 + 1;
+      if (n == 0) {
         return 0;
       }
       if (cVar1 != cVar2) break;
-      param_3 = param_3 - 1;
+      n = n - 1;
       if (cVar1 == '\0') {
         return 0;
       }
@@ -273,7 +275,7 @@ int __cdecl I_strncmp(char *param_1,char *param_2,ulong64 param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_CastInt(scrContext_t *param_1)
+void __cdecl BGScr_CastInt(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -281,26 +283,26 @@ void __cdecl BGScr_CastInt(scrContext_t *param_1)
   char *pcVar3;
   float fVar4;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    pcVar3 = Scr_GetString(param_1,0);
+    pcVar3 = Scr_GetString(scrContext,0);
     iVar2 = atoi(pcVar3);
-    Scr_AddInt(param_1,iVar2);
+    Scr_AddInt(scrContext,iVar2);
     return;
   }
   if (VVar1 != VAR_END_REF) {
     if (VVar1 != VAR_INTEGER) {
-      Scr_GetTypeName(param_1,0);
+      Scr_GetTypeName(scrContext,0);
       pcVar3 = va("cannot cast %s to int");
-      Scr_ParamError(COM_ERR_2541,param_1,0,pcVar3);
+      Scr_ParamError(COM_ERR_2541,scrContext,0,pcVar3);
       return;
     }
-    iVar2 = Scr_GetInt(param_1,0);
-    Scr_AddInt(param_1,iVar2);
+    iVar2 = Scr_GetInt(scrContext,0);
+    Scr_AddInt(scrContext,iVar2);
     return;
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  Scr_AddInt(param_1,(int)fVar4);
+  fVar4 = Scr_GetFloat(scrContext,0);
+  Scr_AddInt(scrContext,(int)fVar4);
   return;
 }
 
@@ -314,35 +316,35 @@ void __cdecl BGScr_CastInt(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_CastFloat(scrContext_t *param_1)
+void __cdecl BGScr_CastFloat(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   int iVar2;
   char *pcVar3;
-  float fVar4;
-  double dVar5;
+  float value;
+  double dVar4;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    pcVar3 = Scr_GetString(param_1,0);
-    dVar5 = atof(pcVar3);
-    Scr_AddFloat(param_1,(float)dVar5);
+    pcVar3 = Scr_GetString(scrContext,0);
+    dVar4 = atof(pcVar3);
+    Scr_AddFloat(scrContext,(float)dVar4);
     return;
   }
   if (VVar1 != VAR_END_REF) {
     if (VVar1 != VAR_INTEGER) {
-      Scr_GetTypeName(param_1,0);
+      Scr_GetTypeName(scrContext,0);
       pcVar3 = va("cannot cast %s to float");
-      Scr_ParamError(COM_ERR_2542,param_1,0,pcVar3);
+      Scr_ParamError(COM_ERR_2542,scrContext,0,pcVar3);
       return;
     }
-    iVar2 = Scr_GetInt(param_1,0);
-    Scr_AddFloat(param_1,(float)iVar2);
+    iVar2 = Scr_GetInt(scrContext,0);
+    Scr_AddFloat(scrContext,(float)iVar2);
     return;
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  Scr_AddFloat(param_1,fVar4);
+  value = Scr_GetFloat(scrContext,0);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -356,13 +358,13 @@ void __cdecl BGScr_CastFloat(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_abs(scrContext_t *param_1)
+void __cdecl BGScr_abs(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
-  Scr_AddFloat(param_1,ABS(fVar1));
+  fVar1 = Scr_GetFloat(scrContext,0);
+  Scr_AddFloat(scrContext,ABS(fVar1));
   return;
 }
 
@@ -376,7 +378,7 @@ void __cdecl BGScr_abs(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_min(scrContext_t *param_1)
+void __cdecl BGScr_min(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -385,13 +387,13 @@ void __cdecl BGScr_min(scrContext_t *param_1)
   undefined1 extraout_var_00 [12];
   undefined1 auVar3 [64];
   
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   auVar3 = ZEXT1664(CONCAT124(extraout_var,fVar2));
-  fVar2 = Scr_GetFloat(param_1,1);
+  fVar2 = Scr_GetFloat(scrContext,1);
   auVar1._4_12_ = extraout_var_00;
   auVar1._0_4_ = fVar2;
   auVar1 = vminss_avx(auVar1,auVar3._0_16_);
-  Scr_AddFloat(param_1,auVar1._0_4_);
+  Scr_AddFloat(scrContext,auVar1._0_4_);
   return;
 }
 
@@ -405,7 +407,7 @@ void __cdecl BGScr_min(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_max(scrContext_t *param_1)
+void __cdecl BGScr_max(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -414,13 +416,13 @@ void __cdecl BGScr_max(scrContext_t *param_1)
   undefined1 extraout_var_00 [12];
   undefined1 auVar3 [64];
   
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   auVar3 = ZEXT1664(CONCAT124(extraout_var,fVar2));
-  fVar2 = Scr_GetFloat(param_1,1);
+  fVar2 = Scr_GetFloat(scrContext,1);
   auVar1._4_12_ = extraout_var_00;
   auVar1._0_4_ = fVar2;
   auVar1 = vmaxss_avx(auVar1,auVar3._0_16_);
-  Scr_AddFloat(param_1,auVar1._0_4_);
+  Scr_AddFloat(scrContext,auVar1._0_4_);
   return;
 }
 
@@ -434,7 +436,7 @@ void __cdecl BGScr_max(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_floor(scrContext_t *param_1)
+void __cdecl BGScr_floor(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -442,13 +444,13 @@ void __cdecl BGScr_floor(scrContext_t *param_1)
   undefined1 extraout_var [12];
   undefined1 auVar3 [16];
   
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   auVar1._4_12_ = extraout_var;
   auVar1._0_4_ = fVar2;
   auVar1 = vroundss_avx(auVar3,auVar1,1);
-  Scr_AddFloat(param_1,auVar1._0_4_);
+  Scr_AddFloat(scrContext,auVar1._0_4_);
   return;
 }
 
@@ -462,7 +464,7 @@ void __cdecl BGScr_floor(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_ceil(scrContext_t *param_1)
+void __cdecl BGScr_ceil(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -470,13 +472,13 @@ void __cdecl BGScr_ceil(scrContext_t *param_1)
   undefined1 extraout_var [12];
   undefined1 auVar3 [16];
   
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   auVar1._4_12_ = extraout_var;
   auVar1._0_4_ = fVar2;
   auVar1 = vroundss_avx(auVar3,auVar1,2);
-  Scr_AddFloat(param_1,auVar1._0_4_);
+  Scr_AddFloat(scrContext,auVar1._0_4_);
   return;
 }
 
@@ -490,14 +492,14 @@ void __cdecl BGScr_ceil(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_exp(scrContext_t *param_1)
+void __cdecl BGScr_exp(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   fVar1 = expf(fVar1);
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -511,14 +513,14 @@ void __cdecl BGScr_exp(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_log(scrContext_t *param_1)
+void __cdecl BGScr_log(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   fVar1 = logf(fVar1);
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -532,13 +534,13 @@ void __cdecl BGScr_log(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_sqrt(scrContext_t *param_1)
+void __cdecl BGScr_sqrt(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
-  Scr_AddFloat(param_1,SQRT(fVar1));
+  fVar1 = Scr_GetFloat(scrContext,0);
+  Scr_AddFloat(scrContext,SQRT(fVar1));
   return;
 }
 
@@ -552,13 +554,13 @@ void __cdecl BGScr_sqrt(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_squared(scrContext_t *param_1)
+void __cdecl BGScr_squared(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
-  Scr_AddFloat(param_1,fVar1 * fVar1);
+  fVar1 = Scr_GetFloat(scrContext,0);
+  Scr_AddFloat(scrContext,fVar1 * fVar1);
   return;
 }
 
@@ -572,18 +574,18 @@ void __cdecl BGScr_squared(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_clamp(scrContext_t *param_1)
+void __cdecl BGScr_clamp(scrContext_t *scrContext)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
+  float min;
+  float max;
   
-  fVar1 = Scr_GetFloat(param_1,0);
-  fVar2 = Scr_GetFloat(param_1,1);
-  fVar3 = Scr_GetFloat(param_1,2);
-  fVar1 = I_fclamp(fVar1,fVar2,fVar3);
-  Scr_AddFloat(param_1,fVar1);
+  fVar1 = Scr_GetFloat(scrContext,0);
+  min = Scr_GetFloat(scrContext,1);
+  max = Scr_GetFloat(scrContext,2);
+  fVar1 = I_fclamp(fVar1,min,max);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -597,16 +599,16 @@ void __cdecl BGScr_clamp(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_pow(scrContext_t *param_1)
+void __cdecl BGScr_pow(scrContext_t *scrContext)
 
 {
   float fVar1;
   float _Y;
   
-  fVar1 = Scr_GetFloat(param_1,0);
-  _Y = Scr_GetFloat(param_1,1);
+  fVar1 = Scr_GetFloat(scrContext,0);
+  _Y = Scr_GetFloat(scrContext,1);
   fVar1 = powf(fVar1,_Y);
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -622,7 +624,7 @@ void __cdecl BGScr_pow(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorFromLineToPoint(scrContext_t *param_1)
+void __cdecl BGScr_VectorFromLineToPoint(scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -639,15 +641,15 @@ void __cdecl BGScr_VectorFromLineToPoint(scrContext_t *param_1)
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_d8;
-  Scr_GetVector(param_1,0,&local_b8);
-  Scr_GetVector(param_1,1,&local_a8);
-  Scr_GetVector(param_1,2,&local_98);
+  Scr_GetVector(scrContext,0,&local_b8);
+  Scr_GetVector(scrContext,1,&local_a8);
+  Scr_GetVector(scrContext,2,&local_98);
   fVar2 = local_a8.v[0] - local_b8.v[0];
   fVar3 = local_a8.v[1] - local_b8.v[1];
   fVar4 = local_a8.v[2] - local_b8.v[2];
   fVar1 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
   if (fVar1 < 0.001) {
-    Scr_ParamError(COM_ERR_2543,param_1,0,
+    Scr_ParamError(COM_ERR_2543,scrContext,0,
                    "The two points on the line must be different from each other");
   }
   fVar1 = -(((local_98.v[0] - local_b8.v[0]) * fVar2 + (local_98.v[1] - local_b8.v[1]) * fVar3 +
@@ -655,7 +657,7 @@ void __cdecl BGScr_VectorFromLineToPoint(scrContext_t *param_1)
   local_88 = fVar1 * fVar2 + (local_98.v[0] - local_b8.v[0]);
   local_84 = fVar1 * fVar3 + (local_98.v[1] - local_b8.v[1]);
   local_80 = fVar1 * fVar4 + (local_98.v[2] - local_b8.v[2]);
-  Scr_AddVector(param_1,&local_88);
+  Scr_AddVector(scrContext,&local_88);
   return;
 }
 
@@ -671,14 +673,14 @@ void __cdecl BGScr_VectorFromLineToPoint(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_PointOnSegmentNearestToPoint(scrContext_t *param_1)
+void __cdecl BGScr_PointOnSegmentNearestToPoint(scrContext_t *scrContext)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *value;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
   undefined1 auStack_e8 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -687,33 +689,33 @@ void __cdecl BGScr_PointOnSegmentNearestToPoint(scrContext_t *param_1)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_e8;
-  Scr_GetVector(param_1,0,&local_c8);
-  Scr_GetVector(param_1,1,&local_b8);
-  Scr_GetVector(param_1,2,&local_a8);
-  fVar3 = local_b8.v[0] - local_c8.v[0];
-  fVar4 = local_b8.v[1] - local_c8.v[1];
-  fVar5 = local_b8.v[2] - local_c8.v[2];
-  fVar2 = fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5;
-  if (fVar2 < 0.001) {
-    Scr_ParamError(COM_ERR_2544,param_1,0,"Line segment must not have zero length");
+  Scr_GetVector(scrContext,0,&local_c8);
+  Scr_GetVector(scrContext,1,&local_b8);
+  Scr_GetVector(scrContext,2,&local_a8);
+  fVar2 = local_b8.v[0] - local_c8.v[0];
+  fVar3 = local_b8.v[1] - local_c8.v[1];
+  fVar4 = local_b8.v[2] - local_c8.v[2];
+  fVar1 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
+  if (fVar1 < 0.001) {
+    Scr_ParamError(COM_ERR_2544,scrContext,0,"Line segment must not have zero length");
   }
-  fVar2 = ((local_a8.v[1] - local_c8.v[1]) * fVar4 + (local_a8.v[0] - local_c8.v[0]) * fVar3 +
-          (local_a8.v[2] - local_c8.v[2]) * fVar5) / fVar2;
-  if (0.0 <= fVar2) {
-    if (fVar2 <= 1.0) {
-      local_98.v[0] = fVar3 * fVar2 + local_c8.v[0];
-      local_98.v[1] = fVar4 * fVar2 + local_c8.v[1];
-      local_98.v[2] = fVar5 * fVar2 + local_c8.v[2];
-      pvVar1 = &local_98;
+  fVar1 = ((local_a8.v[1] - local_c8.v[1]) * fVar3 + (local_a8.v[0] - local_c8.v[0]) * fVar2 +
+          (local_a8.v[2] - local_c8.v[2]) * fVar4) / fVar1;
+  if (0.0 <= fVar1) {
+    if (fVar1 <= 1.0) {
+      local_98.v[0] = fVar2 * fVar1 + local_c8.v[0];
+      local_98.v[1] = fVar3 * fVar1 + local_c8.v[1];
+      local_98.v[2] = fVar4 * fVar1 + local_c8.v[2];
+      value = &local_98;
     }
     else {
-      pvVar1 = &local_b8;
+      value = &local_b8;
     }
   }
   else {
-    pvVar1 = &local_c8;
+    value = &local_c8;
   }
-  Scr_AddVector(param_1,pvVar1->v);
+  Scr_AddVector(scrContext,value->v);
   return;
 }
 
@@ -729,7 +731,7 @@ void __cdecl BGScr_PointOnSegmentNearestToPoint(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Distance(scrContext_t *param_1)
+void __cdecl BGScr_Distance(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -738,11 +740,12 @@ void __cdecl BGScr_Distance(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  Scr_AddFloat(param_1,SQRT((local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
-                            (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]) +
-                            (local_38.v[2] - local_28.v[2]) * (local_38.v[2] - local_28.v[2])));
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  Scr_AddFloat(scrContext,
+               SQRT((local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
+                    (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]) +
+                    (local_38.v[2] - local_28.v[2]) * (local_38.v[2] - local_28.v[2])));
   return;
 }
 
@@ -758,7 +761,7 @@ void __cdecl BGScr_Distance(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Distance2D(scrContext_t *param_1)
+void __cdecl BGScr_Distance2D(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -767,10 +770,11 @@ void __cdecl BGScr_Distance2D(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  Scr_AddFloat(param_1,SQRT((local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
-                            (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0])));
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  Scr_AddFloat(scrContext,
+               SQRT((local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
+                    (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0])));
   return;
 }
 
@@ -786,7 +790,7 @@ void __cdecl BGScr_Distance2D(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Distance2DSquared(scrContext_t *param_1)
+void __cdecl BGScr_Distance2DSquared(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -795,10 +799,11 @@ void __cdecl BGScr_Distance2DSquared(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  Scr_AddFloat(param_1,(local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
-                       (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]));
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  Scr_AddFloat(scrContext,
+               (local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
+               (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]));
   return;
 }
 
@@ -814,7 +819,7 @@ void __cdecl BGScr_Distance2DSquared(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_DistanceSquared(scrContext_t *param_1)
+void __cdecl BGScr_DistanceSquared(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -823,11 +828,12 @@ void __cdecl BGScr_DistanceSquared(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  Scr_AddFloat(param_1,(local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
-                       (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]) +
-                       (local_38.v[2] - local_28.v[2]) * (local_38.v[2] - local_28.v[2]));
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  Scr_AddFloat(scrContext,
+               (local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
+               (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]) +
+               (local_38.v[2] - local_28.v[2]) * (local_38.v[2] - local_28.v[2]));
   return;
 }
 
@@ -843,7 +849,7 @@ void __cdecl BGScr_DistanceSquared(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Length(scrContext_t *param_1)
+void __cdecl BGScr_Length(scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -851,9 +857,10 @@ void __cdecl BGScr_Length(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_AddFloat(param_1,SQRT(local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] +
-                            local_28.v[2] * local_28.v[2]));
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_AddFloat(scrContext,
+               SQRT(local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] +
+                    local_28.v[2] * local_28.v[2]));
   return;
 }
 
@@ -869,7 +876,7 @@ void __cdecl BGScr_Length(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Length2D(scrContext_t *param_1)
+void __cdecl BGScr_Length2D(scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -877,8 +884,8 @@ void __cdecl BGScr_Length2D(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_AddFloat(param_1,SQRT(local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1]));
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_AddFloat(scrContext,SQRT(local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1]));
   return;
 }
 
@@ -894,7 +901,7 @@ void __cdecl BGScr_Length2D(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_LengthSquared(scrContext_t *param_1)
+void __cdecl BGScr_LengthSquared(scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -902,9 +909,10 @@ void __cdecl BGScr_LengthSquared(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_AddFloat(param_1,local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] +
-                       local_28.v[2] * local_28.v[2]);
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_AddFloat(scrContext,
+               local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] +
+               local_28.v[2] * local_28.v[2]);
   return;
 }
 
@@ -920,7 +928,7 @@ void __cdecl BGScr_LengthSquared(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Length2DSquared(scrContext_t *param_1)
+void __cdecl BGScr_Length2DSquared(scrContext_t *scrContext)
 
 {
   undefined1 auStack_48 [32];
@@ -928,8 +936,8 @@ void __cdecl BGScr_Length2DSquared(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_AddFloat(param_1,local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1]);
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_AddFloat(scrContext,local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1]);
   return;
 }
 
@@ -945,7 +953,7 @@ void __cdecl BGScr_Length2DSquared(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_Closer(scrContext_t *param_1)
+void __cdecl BGScr_Closer(scrContext_t *scrContext)
 
 {
   undefined1 auStack_98 [32];
@@ -955,15 +963,16 @@ void __cdecl BGScr_Closer(scrContext_t *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  Scr_GetVector(param_1,0,&local_78);
-  Scr_GetVector(param_1,1,&local_68);
-  Scr_GetVector(param_1,2,&local_58);
-  Scr_AddInt(param_1,(uint)((local_78.v[1] - local_68.v[1]) * (local_78.v[1] - local_68.v[1]) +
-                            (local_78.v[0] - local_68.v[0]) * (local_78.v[0] - local_68.v[0]) +
-                            (local_78.v[2] - local_68.v[2]) * (local_78.v[2] - local_68.v[2]) <
-                           (local_78.v[1] - local_58.v[1]) * (local_78.v[1] - local_58.v[1]) +
-                           (local_78.v[0] - local_58.v[0]) * (local_78.v[0] - local_58.v[0]) +
-                           (local_78.v[2] - local_58.v[2]) * (local_78.v[2] - local_58.v[2])));
+  Scr_GetVector(scrContext,0,&local_78);
+  Scr_GetVector(scrContext,1,&local_68);
+  Scr_GetVector(scrContext,2,&local_58);
+  Scr_AddInt(scrContext,
+             (uint)((local_78.v[1] - local_68.v[1]) * (local_78.v[1] - local_68.v[1]) +
+                    (local_78.v[0] - local_68.v[0]) * (local_78.v[0] - local_68.v[0]) +
+                    (local_78.v[2] - local_68.v[2]) * (local_78.v[2] - local_68.v[2]) <
+                   (local_78.v[1] - local_58.v[1]) * (local_78.v[1] - local_58.v[1]) +
+                   (local_78.v[0] - local_58.v[0]) * (local_78.v[0] - local_58.v[0]) +
+                   (local_78.v[2] - local_58.v[2]) * (local_78.v[2] - local_58.v[2])));
   return;
 }
 
@@ -979,7 +988,7 @@ void __cdecl BGScr_Closer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorDot(scrContext_t *param_1)
+void __cdecl BGScr_VectorDot(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -988,10 +997,11 @@ void __cdecl BGScr_VectorDot(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_28);
-  Scr_GetVector(param_1,1,&local_38);
-  Scr_AddFloat(param_1,local_38.v[0] * local_28.v[0] + local_38.v[1] * local_28.v[1] +
-                       local_38.v[2] * local_28.v[2]);
+  Scr_GetVector(scrContext,0,&local_28);
+  Scr_GetVector(scrContext,1,&local_38);
+  Scr_AddFloat(scrContext,
+               local_38.v[0] * local_28.v[0] + local_38.v[1] * local_28.v[1] +
+               local_38.v[2] * local_28.v[2]);
   return;
 }
 
@@ -1007,7 +1017,7 @@ void __cdecl BGScr_VectorDot(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorCross(scrContext_t *param_1)
+void __cdecl BGScr_VectorCross(scrContext_t *scrContext)
 
 {
   undefined1 auStack_78 [32];
@@ -1019,12 +1029,12 @@ void __cdecl BGScr_VectorCross(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  Scr_GetVector(param_1,0,&local_58);
-  Scr_GetVector(param_1,1,&local_48);
+  Scr_GetVector(scrContext,0,&local_58);
+  Scr_GetVector(scrContext,1,&local_48);
   local_38 = local_48.v[2] * local_58.v[1] - local_48.v[1] * local_58.v[2];
   local_34 = local_48.v[0] * local_58.v[2] - local_48.v[2] * local_58.v[0];
   local_30 = local_48.v[1] * local_58.v[0] - local_48.v[0] * local_58.v[1];
-  Scr_AddVector(param_1,&local_38);
+  Scr_AddVector(scrContext,&local_38);
   return;
 }
 
@@ -1040,7 +1050,7 @@ void __cdecl BGScr_VectorCross(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorNormalize(scrContext_t *param_1)
+void __cdecl BGScr_VectorNormalize(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -1052,11 +1062,11 @@ void __cdecl BGScr_VectorNormalize(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    Scr_Error(COM_ERR_2545,param_1,"wrong number of arguments to vectornormalize!");
+    Scr_Error(COM_ERR_2545,scrContext,"wrong number of arguments to vectornormalize!");
   }
-  Scr_GetVector(param_1,0,&local_38);
+  Scr_GetVector(scrContext,0,&local_38);
   auVar4 = ZEXT416((uint)SQRT(local_38.v[0] * local_38.v[0] + local_38.v[1] * local_38.v[1] +
                               local_38.v[2] * local_38.v[2]));
   auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
@@ -1065,7 +1075,7 @@ void __cdecl BGScr_VectorNormalize(scrContext_t *param_1)
   local_38.v[0] = local_38.v[0] * fVar3;
   local_38.v[2] = local_38.v[2] * fVar3;
   local_38.v[1] = local_38.v[1] * fVar3;
-  Scr_AddVector(param_1,local_38.v);
+  Scr_AddVector(scrContext,local_38.v);
   return;
 }
 
@@ -1081,7 +1091,7 @@ void __cdecl BGScr_VectorNormalize(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GenerateAxisAnglesFromForwardVector(scrContext_t *param_1)
+void __cdecl BGScr_GenerateAxisAnglesFromForwardVector(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1094,16 +1104,16 @@ void __cdecl BGScr_GenerateAxisAnglesFromForwardVector(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_Error(COM_ERR_2546,param_1,"Wrong number of arguments to GenerateAxisFromForwardVector");
+    Scr_Error(COM_ERR_2546,scrContext,"Wrong number of arguments to GenerateAxisFromForwardVector");
   }
-  Scr_GetVector(param_1,0,&local_88);
-  Scr_GetVector(param_1,1,&local_98);
+  Scr_GetVector(scrContext,0,&local_88);
+  Scr_GetVector(scrContext,1,&local_98);
   AnglesToAxis(&local_98,&local_68);
   GenerateAxisFromForwardVector(&local_88,&local_68,&local_40);
   AxisToAngles(&local_40,&local_78);
-  Scr_AddVector(param_1,local_78.v);
+  Scr_AddVector(scrContext,local_78.v);
   return;
 }
 
@@ -1119,7 +1129,7 @@ void __cdecl BGScr_GenerateAxisAnglesFromForwardVector(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GenerateAxisAnglesFromUpVector(scrContext_t *param_1)
+void __cdecl BGScr_GenerateAxisAnglesFromUpVector(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1132,16 +1142,16 @@ void __cdecl BGScr_GenerateAxisAnglesFromUpVector(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_Error(COM_ERR_2547,param_1,"Wrong number of arguments to GenerateAxisFromUpVector");
+    Scr_Error(COM_ERR_2547,scrContext,"Wrong number of arguments to GenerateAxisFromUpVector");
   }
-  Scr_GetVector(param_1,0,&local_88);
-  Scr_GetVector(param_1,1,&local_98);
+  Scr_GetVector(scrContext,0,&local_88);
+  Scr_GetVector(scrContext,1,&local_98);
   AnglesToAxis(&local_98,&local_68);
   GenerateAxisFromUpVector(&local_88,&local_68,&local_40);
   AxisToAngles(&local_40,&local_78);
-  Scr_AddVector(param_1,local_78.v);
+  Scr_AddVector(scrContext,local_78.v);
   return;
 }
 
@@ -1157,23 +1167,23 @@ void __cdecl BGScr_GenerateAxisAnglesFromUpVector(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorToYaw(scrContext_t *param_1)
+void __cdecl BGScr_VectorToYaw(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  float fVar2;
+  float value;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2548,param_1,"wrong number of arguments to vectortoyaw!");
+    Scr_Error(COM_ERR_2548,scrContext,"wrong number of arguments to vectortoyaw!");
   }
-  Scr_GetVector(param_1,0,&local_28);
-  fVar2 = vectoyaw((vec2_t *)&local_28);
-  Scr_AddFloat(param_1,fVar2);
+  Scr_GetVector(scrContext,0,&local_28);
+  value = vectoyaw((vec2_t *)&local_28);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1189,23 +1199,23 @@ void __cdecl BGScr_VectorToYaw(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorToPitch(scrContext_t *param_1)
+void __cdecl BGScr_VectorToPitch(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  float fVar2;
+  float value;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2549,param_1,"wrong number of arguments to vectortopitch!");
+    Scr_Error(COM_ERR_2549,scrContext,"wrong number of arguments to vectortopitch!");
   }
-  Scr_GetVector(param_1,0,&local_28);
-  fVar2 = vectopitch(&local_28);
-  Scr_AddFloat(param_1,fVar2);
+  Scr_GetVector(scrContext,0,&local_28);
+  value = vectopitch(&local_28);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1221,7 +1231,7 @@ void __cdecl BGScr_VectorToPitch(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorLerp(scrContext_t *param_1)
+void __cdecl BGScr_VectorLerp(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1235,17 +1245,17 @@ void __cdecl BGScr_VectorLerp(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 3) {
-    Scr_Error(COM_ERR_2550,param_1,"wrong number of arguments to vectorlerp");
+    Scr_Error(COM_ERR_2550,scrContext,"wrong number of arguments to vectorlerp");
   }
-  Scr_GetVector(param_1,0,&local_58);
-  Scr_GetVector(param_1,1,&local_48);
-  fVar2 = Scr_GetFloat(param_1,2);
+  Scr_GetVector(scrContext,0,&local_58);
+  Scr_GetVector(scrContext,1,&local_48);
+  fVar2 = Scr_GetFloat(scrContext,2);
   local_38 = (local_48.v[0] - local_58.v[0]) * fVar2 + local_58.v[0];
   local_34 = (local_48.v[1] - local_58.v[1]) * fVar2 + local_58.v[1];
   local_30 = (local_48.v[2] - local_58.v[2]) * fVar2 + local_58.v[2];
-  Scr_AddVector(param_1,&local_38);
+  Scr_AddVector(scrContext,&local_38);
   return;
 }
 
@@ -1262,7 +1272,7 @@ void __cdecl BGScr_VectorLerp(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_TransformMove(scrContext_t *param_1)
+void __cdecl BGScr_TransformMove(scrContext_t *scrContext)
 
 {
   undefined1 auStack_168 [32];
@@ -1276,24 +1286,24 @@ void __cdecl BGScr_TransformMove(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_168;
-  Scr_GetVector(param_1,0,(vec3_t *)(local_d8 + 0x24));
-  Scr_GetVector(param_1,1,&local_148);
+  Scr_GetVector(scrContext,0,(vec3_t *)(local_d8 + 0x24));
+  Scr_GetVector(scrContext,1,&local_148);
   AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)local_d8);
-  Scr_GetVector(param_1,2,(vec3_t *)(local_138 + 0x24));
-  Scr_GetVector(param_1,3,&local_148);
+  Scr_GetVector(scrContext,2,(vec3_t *)(local_138 + 0x24));
+  Scr_GetVector(scrContext,3,&local_148);
   AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)local_138);
-  Scr_GetVector(param_1,4,(vec3_t *)(local_108 + 0x24));
-  Scr_GetVector(param_1,5,&local_148);
+  Scr_GetVector(scrContext,4,(vec3_t *)(local_108 + 0x24));
+  Scr_GetVector(scrContext,5,&local_148);
   AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)local_108);
   MatrixInverseOrthogonal43((tmat43_t<vec3_t> *)local_138,&local_78);
   MatrixMultiply43((tmat43_t<vec3_t> *)local_108,&local_78,&local_48);
   MatrixMultiply43(&local_48,(tmat43_t<vec3_t> *)local_d8,(tmat43_t<vec3_t> *)local_a8);
-  Scr_MakeArray(param_1);
-  Scr_AddVector(param_1,(float *)(local_a8 + 0x24));
-  Scr_AddArrayStringIndexed(param_1,scr_const.origin);
+  Scr_MakeArray(scrContext);
+  Scr_AddVector(scrContext,(float *)(local_a8 + 0x24));
+  Scr_AddArrayStringIndexed(scrContext,scr_const.origin);
   AxisToAngles((tmat33_t<vec3_t> *)local_a8,&local_148);
-  Scr_AddVector(param_1,local_148.v);
-  Scr_AddArrayStringIndexed(param_1,scr_const.angles);
+  Scr_AddVector(scrContext,local_148.v);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.angles);
   return;
 }
 
@@ -1309,7 +1319,7 @@ void __cdecl BGScr_TransformMove(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_RotateVectorInverted(scrContext_t *param_1)
+void __cdecl BGScr_RotateVectorInverted(scrContext_t *scrContext)
 
 {
   undefined1 auStack_c8 [32];
@@ -1323,8 +1333,8 @@ void __cdecl BGScr_RotateVectorInverted(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  Scr_GetVector(param_1,0,&local_a8);
-  Scr_GetVector(param_1,1,&local_60);
+  Scr_GetVector(scrContext,0,&local_a8);
+  Scr_GetVector(scrContext,1,&local_60);
   AnglesToAxis(&local_60,&local_50);
   MatrixTranspose(&local_50,&local_88);
   local_98 = (float)local_88._0_4_ * local_a8.v[0] + local_a8.v[1] * (float)local_88._12_4_ +
@@ -1333,7 +1343,7 @@ void __cdecl BGScr_RotateVectorInverted(scrContext_t *param_1)
              local_a8.v[2] * (float)local_88._28_4_;
   local_90 = (float)local_88._8_4_ * local_a8.v[0] + local_a8.v[1] * (float)local_88._20_4_ +
              local_a8.v[2] * (float)local_88._32_4_;
-  Scr_AddVector(param_1,&local_98);
+  Scr_AddVector(scrContext,&local_98);
   return;
 }
 
@@ -1349,7 +1359,7 @@ void __cdecl BGScr_RotateVectorInverted(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_CalculateStartOrientation(scrContext_t *param_1)
+void __cdecl BGScr_CalculateStartOrientation(scrContext_t *scrContext)
 
 {
   undefined1 auStack_108 [32];
@@ -1363,10 +1373,10 @@ void __cdecl BGScr_CalculateStartOrientation(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
-  Scr_GetVector(param_1,0,&local_d8);
-  Scr_GetVector(param_1,1,&local_c8);
-  Scr_GetVector(param_1,2,&local_e8);
-  Scr_GetVector(param_1,3,&local_b8);
+  Scr_GetVector(scrContext,0,&local_d8);
+  Scr_GetVector(scrContext,1,&local_c8);
+  Scr_GetVector(scrContext,2,&local_e8);
+  Scr_GetVector(scrContext,3,&local_b8);
   AnglesToAxis(&local_c8,(tmat33_t<vec3_t> *)local_a8);
   local_a8._36_4_ = local_d8.v[0];
   local_a8._44_4_ = local_d8.v[2];
@@ -1378,11 +1388,11 @@ void __cdecl BGScr_CalculateStartOrientation(scrContext_t *param_1)
   MatrixInverseOrthogonal43((tmat43_t<vec3_t> *)local_a8,&local_48);
   MatrixMultiply43(&local_48,&local_78,(tmat43_t<vec3_t> *)local_a8);
   AxisToAngles((tmat33_t<vec3_t> *)local_a8,&local_e8);
-  Scr_MakeArray(param_1);
-  Scr_AddVector(param_1,(float *)(local_a8 + 0x24));
-  Scr_AddArray(param_1);
-  Scr_AddVector(param_1,local_e8.v);
-  Scr_AddArray(param_1);
+  Scr_MakeArray(scrContext);
+  Scr_AddVector(scrContext,(float *)(local_a8 + 0x24));
+  Scr_AddArray(scrContext);
+  Scr_AddVector(scrContext,local_e8.v);
+  Scr_AddArray(scrContext);
   return;
 }
 
@@ -1398,7 +1408,7 @@ void __cdecl BGScr_CalculateStartOrientation(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_RotateVector(scrContext_t *param_1)
+void __cdecl BGScr_RotateVector(scrContext_t *scrContext)
 
 {
   undefined1 auStack_98 [32];
@@ -1411,8 +1421,8 @@ void __cdecl BGScr_RotateVector(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_98;
-  Scr_GetVector(param_1,0,&local_78);
-  Scr_GetVector(param_1,1,&local_30);
+  Scr_GetVector(scrContext,0,&local_78);
+  Scr_GetVector(scrContext,1,&local_30);
   AnglesToAxis(&local_30,&local_58);
   local_68 = (float)local_58._0_4_ * local_78.v[0] + local_78.v[1] * (float)local_58._12_4_ +
              local_78.v[2] * (float)local_58._24_4_;
@@ -1420,7 +1430,7 @@ void __cdecl BGScr_RotateVector(scrContext_t *param_1)
              local_78.v[2] * (float)local_58._28_4_;
   local_60 = (float)local_58._8_4_ * local_78.v[0] + local_78.v[1] * (float)local_58._20_4_ +
              local_78.v[2] * (float)local_58._32_4_;
-  Scr_AddVector(param_1,&local_68);
+  Scr_AddVector(scrContext,&local_68);
   return;
 }
 
@@ -1436,7 +1446,7 @@ void __cdecl BGScr_RotateVector(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_RotatePointAroundVector(scrContext_t *param_1)
+void __cdecl BGScr_RotatePointAroundVector(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -1448,8 +1458,8 @@ void __cdecl BGScr_RotatePointAroundVector(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  Scr_GetVector(param_1,0,&local_58);
-  Scr_GetVector(param_1,1,&local_48);
+  Scr_GetVector(scrContext,0,&local_58);
+  Scr_GetVector(scrContext,1,&local_48);
   fVar2 = local_58.v[0] * local_58.v[0] + local_58.v[1] * local_58.v[1] +
           local_58.v[2] * local_58.v[2];
   if (0.001 <= fVar2) {
@@ -1461,12 +1471,12 @@ void __cdecl BGScr_RotatePointAroundVector(scrContext_t *param_1)
       local_58.v[2] = local_58.v[2] * fVar2;
       local_58.v[1] = local_58.v[1] * fVar2;
     }
-    fVar2 = Scr_GetFloat(param_1,2);
+    fVar2 = Scr_GetFloat(scrContext,2);
     RotatePointAroundVector(&local_38,&local_58,&local_48,fVar2);
-    Scr_AddVector(param_1,local_38.v);
+    Scr_AddVector(scrContext,local_38.v);
   }
   else {
-    Scr_Error(COM_ERR_2551,param_1,"Zero length vector was passed as first parameter!");
+    Scr_Error(COM_ERR_2551,scrContext,"Zero length vector was passed as first parameter!");
   }
   return;
 }
@@ -1481,49 +1491,49 @@ void __cdecl BGScr_RotatePointAroundVector(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SummarizeArrayPoints(scrContext_t *param_1,uint *param_2,vec3_t *param_3)
+void __cdecl SummarizeArrayPoints(scrContext_t *scrContext,uint *resultCnt,vec3_t *resultSum)
 
 {
   float *pfVar1;
   VariableType VVar2;
+  uint id;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  char *pcVar6;
-  VariableUnion *pVVar7;
-  uint uVar8;
+  uint id_00;
+  char *error;
+  VariableUnion *pVVar4;
+  uint unsignedValue;
   
-  if (param_2 != (uint *)0x0) {
-    VVar2 = Scr_GetPointerType(param_1,0);
+  if (resultCnt != (uint *)0x0) {
+    VVar2 = Scr_GetPointerType(scrContext,0);
     if (VVar2 != VAR_ARRAY) {
-      Scr_GetTypeName(param_1,0);
-      pcVar6 = va("Parameter (%s) must be an array");
-      Scr_ParamError(COM_ERR_2536,param_1,0,pcVar6);
+      Scr_GetTypeName(scrContext,0);
+      error = va("Parameter (%s) must be an array");
+      Scr_ParamError(COM_ERR_2536,scrContext,0,error);
     }
-    uVar3 = Scr_GetObject(param_1,0);
-    uVar4 = GetArraySize(param_1,uVar3);
-    if (uVar4 == 0) {
-      Scr_Error(COM_ERR_2552,param_1,"An empty array is not valid.");
+    id = Scr_GetObject(scrContext,0);
+    uVar3 = GetArraySize(scrContext,id);
+    if (uVar3 == 0) {
+      Scr_Error(COM_ERR_2552,scrContext,"An empty array is not valid.");
     }
-    uVar8 = 0;
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
-    if (uVar4 != 0) {
+    unsignedValue = 0;
+    *(undefined8 *)resultSum = 0;
+    resultSum->v[2] = 0.0;
+    if (uVar3 != 0) {
       do {
-        uVar5 = GetArrayVariable(param_1,uVar3,uVar8);
-        VVar2 = GetValueType(param_1,uVar5);
+        id_00 = GetArrayVariable(scrContext,id,unsignedValue);
+        VVar2 = GetValueType(scrContext,id_00);
         if (VVar2 != VAR_VECTOR) {
-          Scr_Error(COM_ERR_2553,param_1,"All elements need to be 3d points.");
+          Scr_Error(COM_ERR_2553,scrContext,"All elements need to be 3d points.");
         }
-        pVVar7 = GetVariableValueAddress(param_1,uVar5);
-        uVar8 = uVar8 + 1;
-        pfVar1 = pVVar7->vectorValue;
-        param_3->v[0] = *pfVar1 + param_3->v[0];
-        param_3->v[1] = pfVar1[1] + param_3->v[1];
-        param_3->v[2] = pfVar1[2] + param_3->v[2];
-      } while (uVar8 < uVar4);
+        pVVar4 = GetVariableValueAddress(scrContext,id_00);
+        unsignedValue = unsignedValue + 1;
+        pfVar1 = pVVar4->vectorValue;
+        resultSum->v[0] = *pfVar1 + resultSum->v[0];
+        resultSum->v[1] = pfVar1[1] + resultSum->v[1];
+        resultSum->v[2] = pfVar1[2] + resultSum->v[2];
+      } while (unsignedValue < uVar3);
     }
-    *param_2 = uVar4;
+    *resultCnt = uVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1543,7 +1553,7 @@ void __cdecl SummarizeArrayPoints(scrContext_t *param_1,uint *param_2,vec3_t *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AveragePoint(scrContext_t *param_1)
+void __cdecl BGScr_AveragePoint(scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -1553,12 +1563,12 @@ void __cdecl BGScr_AveragePoint(scrContext_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  SummarizeArrayPoints(param_1,local_28,&local_20);
+  SummarizeArrayPoints(scrContext,local_28,&local_20);
   fVar1 = (float)local_28[0];
   local_20.v[0] = local_20.v[0] / fVar1;
   local_20.v[1] = local_20.v[1] / fVar1;
   local_20.v[2] = local_20.v[2] / fVar1;
-  Scr_AddVector(param_1,local_20.v);
+  Scr_AddVector(scrContext,local_20.v);
   return;
 }
 
@@ -1574,7 +1584,7 @@ void __cdecl BGScr_AveragePoint(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AverageNormal(scrContext_t *param_1)
+void __cdecl BGScr_AverageNormal(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -1586,7 +1596,7 @@ void __cdecl BGScr_AverageNormal(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  SummarizeArrayPoints(param_1,local_38,&local_30);
+  SummarizeArrayPoints(scrContext,local_38,&local_30);
   auVar3 = ZEXT416((uint)SQRT(local_30.v[0] * local_30.v[0] + local_30.v[1] * local_30.v[1] +
                               local_30.v[2] * local_30.v[2]));
   auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
@@ -1595,7 +1605,7 @@ void __cdecl BGScr_AverageNormal(scrContext_t *param_1)
   local_30.v[0] = local_30.v[0] * fVar2;
   local_30.v[2] = local_30.v[2] * fVar2;
   local_30.v[1] = local_30.v[1] * fVar2;
-  Scr_AddVector(param_1,local_30.v);
+  Scr_AddVector(scrContext,local_30.v);
   return;
 }
 
@@ -1611,12 +1621,12 @@ void __cdecl BGScr_AverageNormal(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_ProjectileIntercept(scrContext_t *param_1)
+void __cdecl BGScr_ProjectileIntercept(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  float fVar3;
+  float projSpeed;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -1626,18 +1636,18 @@ void __cdecl BGScr_ProjectileIntercept(scrContext_t *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 5) {
-    Scr_Error(COM_ERR_2554,param_1,"Incorrect number of parameters for ProjectileIntercept.");
+    Scr_Error(COM_ERR_2554,scrContext,"Incorrect number of parameters for ProjectileIntercept.");
   }
-  Scr_GetVector(param_1,0,&local_48);
-  Scr_GetVector(param_1,1,&local_58);
-  fVar3 = Scr_GetFloat(param_1,2);
-  Scr_GetVector(param_1,3,&local_68);
-  Scr_GetVector(param_1,4,&local_78);
-  bVar1 = ProjectileIntercept(&local_48,&local_58,fVar3,&local_68,&local_78,&local_38);
+  Scr_GetVector(scrContext,0,&local_48);
+  Scr_GetVector(scrContext,1,&local_58);
+  projSpeed = Scr_GetFloat(scrContext,2);
+  Scr_GetVector(scrContext,3,&local_68);
+  Scr_GetVector(scrContext,4,&local_78);
+  bVar1 = ProjectileIntercept(&local_48,&local_58,projSpeed,&local_68,&local_78,&local_38);
   if (bVar1) {
-    Scr_AddVector(param_1,local_38.v);
+    Scr_AddVector(scrContext,local_38.v);
   }
   return;
 }
@@ -1652,14 +1662,14 @@ void __cdecl BGScr_ProjectileIntercept(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AngleClamp360(scrContext_t *param_1)
+void __cdecl BGScr_AngleClamp360(scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   fVar1 = AngleNormalize360(fVar1);
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -1673,21 +1683,21 @@ void __cdecl BGScr_AngleClamp360(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AngleClamp180(scrContext_t *param_1)
+void __cdecl BGScr_AngleClamp180(scrContext_t *scrContext)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 * 0.0027777778 + 0.5;
   auVar3._12_4_ = 0;
   auVar2._0_12_ = ZEXT412(0);
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(auVar2,auVar3,1);
-  Scr_AddFloat(param_1,(fVar1 * 0.0027777778 - auVar2._0_4_) * 360.0);
+  Scr_AddFloat(scrContext,(fVar1 * 0.0027777778 - auVar2._0_4_) * 360.0);
   return;
 }
 
@@ -1704,7 +1714,7 @@ void __cdecl BGScr_AngleClamp180(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AnglesToAxis(scrContext_t *param_1)
+void __cdecl BGScr_AnglesToAxis(scrContext_t *scrContext)
 
 {
   undefined1 auStack_68 [32];
@@ -1714,18 +1724,18 @@ void __cdecl BGScr_AnglesToAxis(scrContext_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  Scr_GetVector(param_1,0,&local_20);
+  Scr_GetVector(scrContext,0,&local_20);
   AnglesToAxis(&local_20,(tmat33_t<vec3_t> *)local_48);
-  Scr_MakeArray(param_1);
-  Scr_AddVector(param_1,(float *)local_48);
-  Scr_AddArrayStringIndexed(param_1,scr_const.forward);
+  Scr_MakeArray(scrContext);
+  Scr_AddVector(scrContext,(float *)local_48);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.forward);
   local_48._12_4_ = local_48._12_4_ ^ 0x80000000;
   local_48._16_4_ = local_48._16_4_ ^ 0x80000000;
   local_48._20_4_ = local_48._20_4_ ^ 0x80000000;
-  Scr_AddVector(param_1,(float *)(local_48 + 0xc));
-  Scr_AddArrayStringIndexed(param_1,scr_const.right);
-  Scr_AddVector(param_1,local_30);
-  Scr_AddArrayStringIndexed(param_1,scr_const.up);
+  Scr_AddVector(scrContext,(float *)(local_48 + 0xc));
+  Scr_AddArrayStringIndexed(scrContext,scr_const.right);
+  Scr_AddVector(scrContext,local_30);
+  Scr_AddArrayStringIndexed(scrContext,scr_const.up);
   return;
 }
 
@@ -1741,7 +1751,7 @@ void __cdecl BGScr_AnglesToAxis(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AnglesToUp(scrContext_t *param_1)
+void __cdecl BGScr_AnglesToUp(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1751,13 +1761,13 @@ void __cdecl BGScr_AnglesToUp(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2555,param_1,"wrong number of arguments to anglestoup!");
+    Scr_Error(COM_ERR_2555,scrContext,"wrong number of arguments to anglestoup!");
   }
-  Scr_GetVector(param_1,0,&local_38);
+  Scr_GetVector(scrContext,0,&local_38);
   AngleVectors(&local_38,(vec3_t *)0x0,(vec3_t *)0x0,&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -1773,7 +1783,7 @@ void __cdecl BGScr_AnglesToUp(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AnglesToRight(scrContext_t *param_1)
+void __cdecl BGScr_AnglesToRight(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -1782,9 +1792,9 @@ void __cdecl BGScr_AnglesToRight(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_38);
+  Scr_GetVector(scrContext,0,&local_38);
   AngleVectors(&local_38,(vec3_t *)0x0,&local_28,(vec3_t *)0x0);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -1800,7 +1810,7 @@ void __cdecl BGScr_AnglesToRight(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AnglesToLeft(scrContext_t *param_1)
+void __cdecl BGScr_AnglesToLeft(scrContext_t *scrContext)
 
 {
   undefined1 auStack_68 [32];
@@ -1812,12 +1822,12 @@ void __cdecl BGScr_AnglesToLeft(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  Scr_GetVector(param_1,0,&local_28);
+  Scr_GetVector(scrContext,0,&local_28);
   AngleVectors(&local_28,(vec3_t *)0x0,&local_48,(vec3_t *)0x0);
   local_38 = local_48.v[0] * -1.0;
   local_34 = local_48.v[1] * -1.0;
   local_30 = local_48.v[2] * -1.0;
-  Scr_AddVector(param_1,&local_38);
+  Scr_AddVector(scrContext,&local_38);
   return;
 }
 
@@ -1833,7 +1843,7 @@ void __cdecl BGScr_AnglesToLeft(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AnglesToForward(scrContext_t *param_1)
+void __cdecl BGScr_AnglesToForward(scrContext_t *scrContext)
 
 {
   undefined1 auStack_58 [32];
@@ -1842,9 +1852,9 @@ void __cdecl BGScr_AnglesToForward(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  Scr_GetVector(param_1,0,&local_38);
+  Scr_GetVector(scrContext,0,&local_38);
   AngleVectors(&local_38,&local_28,(vec3_t *)0x0,(vec3_t *)0x0);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -1860,7 +1870,7 @@ void __cdecl BGScr_AnglesToForward(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AnglesDelta(scrContext_t *param_1)
+void __cdecl BGScr_AnglesDelta(scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -1872,8 +1882,8 @@ void __cdecl BGScr_AnglesDelta(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  Scr_GetVector(param_1,0,&local_38);
-  Scr_GetVector(param_1,1,&local_28);
+  Scr_GetVector(scrContext,0,&local_38);
+  Scr_GetVector(scrContext,1,&local_28);
   AnglesToQuat(&local_38,&local_48);
   AnglesToQuat(&local_28,&local_58);
   fVar1 = ABS(local_58.v[0] * local_48.v[0] + local_58.v[1] * local_48.v[1] +
@@ -1885,7 +1895,7 @@ void __cdecl BGScr_AnglesDelta(scrContext_t *param_1)
   else {
     fVar1 = 0.0;
   }
-  Scr_AddFloat(param_1,fVar1);
+  Scr_AddFloat(scrContext,fVar1);
   return;
 }
 
@@ -1901,7 +1911,7 @@ void __cdecl BGScr_AnglesDelta(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_CombineAngles(scrContext_t *param_1)
+void __cdecl BGScr_CombineAngles(scrContext_t *scrContext)
 
 {
   undefined1 auStack_d8 [32];
@@ -1914,13 +1924,13 @@ void __cdecl BGScr_CombineAngles(scrContext_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_d8;
-  Scr_GetVector(param_1,0,&local_b8);
-  Scr_GetVector(param_1,1,&local_a8);
+  Scr_GetVector(scrContext,0,&local_b8);
+  Scr_GetVector(scrContext,1,&local_a8);
   AnglesToAxis(&local_b8,&local_88);
   AnglesToAxis(&local_a8,&local_60);
   MatrixMultiply(&local_60,&local_88,&local_38);
   AxisToAngles(&local_38,&local_98);
-  Scr_AddVector(param_1,local_98.v);
+  Scr_AddVector(scrContext,local_98.v);
   return;
 }
 
@@ -1936,7 +1946,7 @@ void __cdecl BGScr_CombineAngles(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AngleLerpQuat(scrContext_t *param_1)
+void __cdecl BGScr_AngleLerpQuat(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1952,21 +1962,21 @@ void __cdecl BGScr_AngleLerpQuat(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 3) {
-    Scr_Error(COM_ERR_2556,param_1,
+    Scr_Error(COM_ERR_2556,scrContext,
               "Wrong number of arguments to AngleLerpQuat( <startAngles>, <end>, <maxAngleDelta> )")
     ;
   }
-  Scr_GetVector(param_1,0,&local_a8);
-  Scr_GetVector(param_1,1,&local_98);
-  fVar2 = Scr_GetFloat(param_1,2);
+  Scr_GetVector(scrContext,0,&local_a8);
+  Scr_GetVector(scrContext,1,&local_98);
+  fVar2 = Scr_GetFloat(scrContext,2);
   AnglesToQuat(&local_a8,&local_68);
   AnglesToQuat(&local_98,&local_78);
   QuatSlerpLimited(&local_68,&local_78,fVar2 * 0.017453292,&local_58);
   QuatToAxis(&local_58,&local_48);
   AxisToAngles(&local_48,&local_88);
-  Scr_AddVector(param_1,local_88.v);
+  Scr_AddVector(scrContext,local_88.v);
   return;
 }
 
@@ -1982,11 +1992,11 @@ void __cdecl BGScr_AngleLerpQuat(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AngleLerpQuatFrac(scrContext_t *param_1)
+void __cdecl BGScr_AngleLerpQuatFrac(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  float fVar2;
+  float frac;
   undefined1 auStack_c8 [32];
   vec3_t local_a8;
   vec3_t local_98;
@@ -1998,20 +2008,20 @@ void __cdecl BGScr_AngleLerpQuatFrac(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 3) {
-    Scr_Error(COM_ERR_2557,param_1,
+    Scr_Error(COM_ERR_2557,scrContext,
               "Wrong number of arguments to AngleLerpQuatFrac( <startAngles>, <end>, <fraction> )");
   }
-  Scr_GetVector(param_1,0,&local_a8);
-  Scr_GetVector(param_1,1,&local_98);
-  fVar2 = Scr_GetFloat(param_1,2);
+  Scr_GetVector(scrContext,0,&local_a8);
+  Scr_GetVector(scrContext,1,&local_98);
+  frac = Scr_GetFloat(scrContext,2);
   AnglesToQuat(&local_a8,&local_68);
   AnglesToQuat(&local_98,&local_78);
-  QuatSlerp(&local_68,&local_78,fVar2,&local_58);
+  QuatSlerp(&local_68,&local_78,frac,&local_58);
   QuatToAxis(&local_58,&local_48);
   AxisToAngles(&local_48,&local_88);
-  Scr_AddVector(param_1,local_88.v);
+  Scr_AddVector(scrContext,local_88.v);
   return;
 }
 
@@ -2027,7 +2037,7 @@ void __cdecl BGScr_AngleLerpQuatFrac(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_InvertAngles(scrContext_t *param_1)
+void __cdecl BGScr_InvertAngles(scrContext_t *scrContext)
 
 {
   undefined1 auStack_98 [32];
@@ -2037,11 +2047,11 @@ void __cdecl BGScr_InvertAngles(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  Scr_GetVector(param_1,0,&local_78);
+  Scr_GetVector(scrContext,0,&local_78);
   AnglesToAxis(&local_78,&local_68);
   MatrixTranspose(&local_68,&local_40);
   AxisToAngles(&local_40,&local_78);
-  Scr_AddVector(param_1,local_78.v);
+  Scr_AddVector(scrContext,local_78.v);
   return;
 }
 
@@ -2057,7 +2067,7 @@ void __cdecl BGScr_InvertAngles(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_AxisToAngles(scrContext_t *param_1)
+void __cdecl BGScr_AxisToAngles(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -2068,18 +2078,18 @@ void __cdecl BGScr_AxisToAngles(scrContext_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 3) {
-    Scr_Error(COM_ERR_2558,param_1,"wrong number of arguments to axistoangles");
+    Scr_Error(COM_ERR_2558,scrContext,"wrong number of arguments to axistoangles");
   }
-  Scr_GetVector(param_1,0,(vec3_t *)local_48);
-  Scr_GetVector(param_1,1,(vec3_t *)(local_48 + 0xc));
-  Scr_GetVector(param_1,2,&local_30);
+  Scr_GetVector(scrContext,0,(vec3_t *)local_48);
+  Scr_GetVector(scrContext,1,(vec3_t *)(local_48 + 0xc));
+  Scr_GetVector(scrContext,2,&local_30);
   local_48._12_4_ = local_48._12_4_ ^ 0x80000000;
   local_48._16_4_ = local_48._16_4_ ^ 0x80000000;
   local_48._20_4_ = local_48._20_4_ ^ 0x80000000;
   AxisToAngles((tmat33_t<vec3_t> *)local_48,&local_20);
-  Scr_AddVector(param_1,local_20.v);
+  Scr_AddVector(scrContext,local_20.v);
   return;
 }
 
@@ -2095,7 +2105,7 @@ void __cdecl BGScr_AxisToAngles(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_VectorToAngles(scrContext_t *param_1)
+void __cdecl BGScr_VectorToAngles(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -2105,13 +2115,13 @@ void __cdecl BGScr_VectorToAngles(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2559,param_1,"wrong number of arguments to vectortoangle!");
+    Scr_Error(COM_ERR_2559,scrContext,"wrong number of arguments to vectortoangle!");
   }
-  Scr_GetVector(param_1,0,&local_38);
+  Scr_GetVector(scrContext,0,&local_38);
   vectoangles(&local_38,&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -2125,16 +2135,16 @@ void __cdecl BGScr_VectorToAngles(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsSubStr(scrContext_t *param_1)
+void __cdecl BGScr_IsSubStr(scrContext_t *scrContext)
 
 {
   char *pcVar1;
   char *_SubStr;
   
-  pcVar1 = Scr_GetString(param_1,0);
-  _SubStr = Scr_GetString(param_1,1);
+  pcVar1 = Scr_GetString(scrContext,0);
+  _SubStr = Scr_GetString(scrContext,1);
   pcVar1 = strstr(pcVar1,_SubStr);
-  Scr_AddBool(param_1,(uint)(pcVar1 != (char *)0x0));
+  Scr_AddBool(scrContext,(uint)(pcVar1 != (char *)0x0));
   return;
 }
 
@@ -2148,7 +2158,7 @@ void __cdecl BGScr_IsSubStr(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsEndStr(scrContext_t *param_1)
+void __cdecl BGScr_IsEndStr(scrContext_t *scrContext)
 
 {
   char cVar1;
@@ -2156,35 +2166,35 @@ void __cdecl BGScr_IsEndStr(scrContext_t *param_1)
   char *pcVar3;
   char *pcVar4;
   ulonglong uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  int value;
+  ulonglong uVar6;
+  longlong lVar7;
   
-  pcVar3 = Scr_GetString(param_1,0);
-  iVar6 = 1;
-  pcVar4 = Scr_GetString(param_1,1);
-  uVar7 = 0xffffffffffffffff;
+  pcVar3 = Scr_GetString(scrContext,0);
+  value = 1;
+  pcVar4 = Scr_GetString(scrContext,1);
+  uVar6 = 0xffffffffffffffff;
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
   } while (pcVar3[uVar5] != '\0');
   do {
-    uVar7 = uVar7 + 1;
-  } while (pcVar4[uVar7] != '\0');
-  if (uVar7 <= uVar5) {
-    pcVar3 = pcVar3 + (uVar5 - uVar7);
-    lVar8 = (longlong)pcVar4 - (longlong)pcVar3;
+    uVar6 = uVar6 + 1;
+  } while (pcVar4[uVar6] != '\0');
+  if (uVar6 <= uVar5) {
+    pcVar3 = pcVar3 + (uVar5 - uVar6);
+    lVar7 = (longlong)pcVar4 - (longlong)pcVar3;
     do {
       cVar1 = *pcVar3;
-      cVar2 = pcVar3[lVar8];
+      cVar2 = pcVar3[lVar7];
       if (cVar1 != cVar2) break;
       pcVar3 = pcVar3 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) goto LAB_1402fa57a;
   }
-  iVar6 = 0;
+  value = 0;
 LAB_1402fa57a:
-  Scr_AddBool(param_1,iVar6);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2198,36 +2208,36 @@ LAB_1402fa57a:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsStartStr(scrContext_t *param_1)
+void __cdecl BGScr_IsStartStr(scrContext_t *scrContext)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
-  ulonglong uVar4;
-  int iVar5;
-  ulong64 uVar6;
+  char *s0;
+  char *s1;
+  ulonglong uVar2;
+  int value;
+  ulong64 n;
   
-  pcVar2 = Scr_GetString(param_1,0);
-  iVar5 = 1;
-  pcVar3 = Scr_GetString(param_1,1);
-  uVar4 = 0xffffffffffffffff;
-  uVar6 = 0xffffffffffffffff;
+  s0 = Scr_GetString(scrContext,0);
+  value = 1;
+  s1 = Scr_GetString(scrContext,1);
+  uVar2 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
   do {
-    uVar6 = uVar6 + 1;
-  } while (pcVar3[uVar6] != '\0');
-  if (uVar6 != 0) {
+    n = n + 1;
+  } while (s1[n] != '\0');
+  if (n != 0) {
     do {
-      uVar4 = uVar4 + 1;
-    } while (pcVar2[uVar4] != '\0');
-    if (uVar6 <= uVar4) {
-      iVar1 = I_strncmp(pcVar2,pcVar3,uVar6);
+      uVar2 = uVar2 + 1;
+    } while (s0[uVar2] != '\0');
+    if (n <= uVar2) {
+      iVar1 = I_strncmp(s0,s1,n);
       if (iVar1 == 0) goto LAB_1402fa623;
     }
   }
-  iVar5 = 0;
+  value = 0;
 LAB_1402fa623:
-  Scr_AddBool(param_1,iVar5);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -2243,7 +2253,7 @@ LAB_1402fa623:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetSubStr(scrContext_t *param_1)
+void __cdecl BGScr_GetSubStr(scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -2257,22 +2267,22 @@ void __cdecl BGScr_GetSubStr(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_458;
-  pcVar3 = Scr_GetString(param_1,0);
-  iVar1 = Scr_GetInt(param_1,1);
+  pcVar3 = Scr_GetString(scrContext,0);
+  iVar1 = Scr_GetInt(scrContext,1);
   lVar4 = (longlong)iVar1;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 3) {
     iVar1 = 0x7fffffff;
   }
   else {
-    iVar1 = Scr_GetInt(param_1,2);
+    iVar1 = Scr_GetInt(scrContext,2);
   }
   iVar6 = 0;
   if (lVar4 < iVar1) {
     pcVar5 = pcVar3 + lVar4;
     do {
       if (0x3ff < (longlong)pcVar5 - (longlong)(pcVar3 + lVar4)) {
-        Scr_Error(COM_ERR_2560,param_1,"string too long");
+        Scr_Error(COM_ERR_2560,scrContext,"string too long");
       }
       if (*pcVar5 == '\0') break;
       pcVar5[(longlong)(local_438 + (-(longlong)pcVar3 - lVar4))] = *pcVar5;
@@ -2285,7 +2295,7 @@ void __cdecl BGScr_GetSubStr(scrContext_t *param_1)
     __report_rangecheckfailure();
   }
   local_438[iVar6] = '\0';
-  Scr_AddString(param_1,local_438);
+  Scr_AddString(scrContext,local_438);
   return;
 }
 
@@ -2301,45 +2311,45 @@ void __cdecl BGScr_GetSubStr(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_ToLower(scrContext_t *param_1)
+void __cdecl BGScr_ToLower(scrContext_t *scrContext)
 
 {
   char cVar1;
   bool bVar2;
   char extraout_AL;
-  scr_string_t sVar3;
-  char *pcVar5;
-  longlong lVar6;
+  scr_string_t stringValue;
+  char *pcVar4;
+  longlong lVar5;
   undefined1 auStack_448 [32];
   char local_428 [1024];
   ulonglong local_28;
-  int iVar4;
+  int iVar3;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_448;
-  sVar3 = Scr_GetConstString(param_1,0);
-  pcVar5 = SL_ConvertToString(sVar3);
+  stringValue = Scr_GetConstString(scrContext,0);
+  pcVar4 = SL_ConvertToString(stringValue);
   bVar2 = false;
-  lVar6 = 0;
+  lVar5 = 0;
   do {
-    cVar1 = *pcVar5;
-    iVar4 = tolower((int)cVar1);
-    extraout_AL = (char)iVar4;
-    local_428[lVar6] = extraout_AL;
+    cVar1 = *pcVar4;
+    iVar3 = tolower((int)cVar1);
+    extraout_AL = (char)iVar3;
+    local_428[lVar5] = extraout_AL;
     bVar2 = (bool)(bVar2 | extraout_AL != cVar1);
     if (extraout_AL == '\0') {
       if (bVar2) {
-        Scr_AddString(param_1,local_428);
+        Scr_AddString(scrContext,local_428);
         return;
       }
-      SL_AddRefToString(sVar3);
-      Scr_AddConstString(param_1,sVar3);
-      SL_RemoveRefToString(sVar3);
+      SL_AddRefToString(stringValue);
+      Scr_AddConstString(scrContext,stringValue);
+      SL_RemoveRefToString(stringValue);
       return;
     }
-    lVar6 = lVar6 + 1;
-    pcVar5 = pcVar5 + 1;
-  } while (lVar6 < 0x400);
-  Scr_Error(COM_ERR_2561,param_1,"string too long");
+    lVar5 = lVar5 + 1;
+    pcVar4 = pcVar4 + 1;
+  } while (lVar5 < 0x400);
+  Scr_Error(COM_ERR_2561,scrContext,"string too long");
   return;
 }
 
@@ -2355,86 +2365,86 @@ void __cdecl BGScr_ToLower(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_StrTok(scrContext_t *param_1)
+void __cdecl BGScr_StrTok(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  char *pcVar4;
-  longlong lVar5;
-  char cVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  scr_string_t stringValue;
+  scr_string_t stringValue_00;
+  char *pcVar1;
+  char *pcVar2;
+  longlong lVar3;
+  char cVar4;
+  ulonglong uVar5;
+  ulonglong uVar6;
+  int iVar7;
   undefined1 auStackY_488 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  sVar1 = Scr_GetConstString(param_1,0);
-  sVar2 = Scr_GetConstString(param_1,1);
-  pcVar3 = SL_ConvertToString(sVar1);
-  pcVar4 = SL_ConvertToString(sVar2);
-  SL_AddRefToString(sVar1);
-  SL_AddRefToString(sVar2);
-  uVar7 = 0xffffffffffffffff;
+  stringValue = Scr_GetConstString(scrContext,0);
+  stringValue_00 = Scr_GetConstString(scrContext,1);
+  pcVar1 = SL_ConvertToString(stringValue);
+  pcVar2 = SL_ConvertToString(stringValue_00);
+  SL_AddRefToString(stringValue);
+  SL_AddRefToString(stringValue_00);
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar8 = uVar7;
-    uVar7 = uVar8 + 1;
-  } while (pcVar4[uVar7] != '\0');
-  if ((0x7fffffffffffffff < uVar7) || (0xffffffff < uVar8 + 0x80000001)) {
+    uVar6 = uVar5;
+    uVar5 = uVar6 + 1;
+  } while (pcVar2[uVar5] != '\0');
+  if ((0x7fffffffffffffff < uVar5) || (0xffffffff < uVar6 + 0x80000001)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  iVar9 = 0;
-  Scr_MakeArray(param_1);
-  cVar6 = *pcVar3;
-  if (cVar6 != '\0') {
-    uVar8 = 0;
+  iVar7 = 0;
+  Scr_MakeArray(scrContext);
+  cVar4 = *pcVar1;
+  if (cVar4 != '\0') {
+    uVar6 = 0;
     do {
-      lVar5 = 0;
-      if (0 < (longlong)(int)uVar7) {
+      lVar3 = 0;
+      if (0 < (longlong)(int)uVar5) {
         do {
-          if (cVar6 == pcVar4[lVar5]) {
-            if (uVar8 == 0) goto LAB_1402faa90;
-            if (0x3ff < uVar8) goto LAB_1402fab3a;
-            local_438[uVar8] = '\0';
-            Scr_AddString(param_1,local_438);
-            Scr_AddArray(param_1);
-            iVar9 = 0;
-            uVar8 = 0;
+          if (cVar4 == pcVar2[lVar3]) {
+            if (uVar6 == 0) goto LAB_1402faa90;
+            if (0x3ff < uVar6) goto LAB_1402fab3a;
+            local_438[uVar6] = '\0';
+            Scr_AddString(scrContext,local_438);
+            Scr_AddArray(scrContext);
+            iVar7 = 0;
+            uVar6 = 0;
             goto LAB_1402faa90;
           }
-          lVar5 = lVar5 + 1;
-        } while (lVar5 < (int)uVar7);
+          lVar3 = lVar3 + 1;
+        } while (lVar3 < (int)uVar5);
       }
-      local_438[uVar8] = cVar6;
-      iVar9 = iVar9 + 1;
-      uVar8 = uVar8 + 1;
-      if (0x3ff < (longlong)uVar8) {
-        SL_RemoveRefToString(sVar1);
-        SL_RemoveRefToString(sVar2);
-        Scr_Error(COM_ERR_2562,param_1,"string too long");
+      local_438[uVar6] = cVar4;
+      iVar7 = iVar7 + 1;
+      uVar6 = uVar6 + 1;
+      if (0x3ff < (longlong)uVar6) {
+        SL_RemoveRefToString(stringValue);
+        SL_RemoveRefToString(stringValue_00);
+        Scr_Error(COM_ERR_2562,scrContext,"string too long");
       }
 LAB_1402faa90:
-      cVar6 = pcVar3[1];
-      pcVar3 = pcVar3 + 1;
-    } while (cVar6 != '\0');
-    if (iVar9 != 0) {
-      if (0x3ff < (ulonglong)(longlong)iVar9) {
+      cVar4 = pcVar1[1];
+      pcVar1 = pcVar1 + 1;
+    } while (cVar4 != '\0');
+    if (iVar7 != 0) {
+      if (0x3ff < (ulonglong)(longlong)iVar7) {
 LAB_1402fab3a:
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      local_438[iVar9] = '\0';
-      Scr_AddString(param_1,local_438);
-      Scr_AddArray(param_1);
+      local_438[iVar7] = '\0';
+      Scr_AddString(scrContext,local_438);
+      Scr_AddArray(scrContext);
     }
   }
-  SL_RemoveRefToString(sVar1);
-  SL_RemoveRefToString(sVar2);
+  SL_RemoveRefToString(stringValue);
+  SL_RemoveRefToString(stringValue_00);
   return;
 }
 
@@ -2448,66 +2458,66 @@ LAB_1402fab3a:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_StrICmp(scrContext_t *param_1)
+void __cdecl BGScr_StrICmp(scrContext_t *scrContext)
 
 {
   byte bVar1;
   byte bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  char *pcVar6;
-  byte *pbVar7;
-  uint uVar8;
-  longlong lVar9;
-  int iVar10;
-  longlong lVar11;
+  scr_string_t stringValue;
+  scr_string_t stringValue_00;
+  uint uVar3;
+  char *pcVar4;
+  byte *pbVar5;
+  uint uVar6;
+  longlong lVar7;
+  int value;
+  longlong lVar8;
   
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  pcVar6 = SL_ConvertToString(sVar3);
-  pbVar7 = (byte *)SL_ConvertToString(sVar4);
-  if (pcVar6 == (char *)0x0) {
+  stringValue = Scr_GetConstString(scrContext,0);
+  stringValue_00 = Scr_GetConstString(scrContext,1);
+  pcVar4 = SL_ConvertToString(stringValue);
+  pbVar5 = (byte *)SL_ConvertToString(stringValue_00);
+  if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar7 == (byte *)0x0) {
+  if (pbVar5 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)pcVar6 - (longlong)pbVar7;
-  lVar11 = 0x7fffffff;
+  lVar7 = (longlong)pcVar4 - (longlong)pbVar5;
+  lVar8 = 0x7fffffff;
   while( true ) {
-    bVar1 = pbVar7[lVar9];
-    uVar5 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar11 == 0) break;
+    bVar1 = pbVar5[lVar7];
+    uVar3 = (uint)bVar1;
+    bVar2 = *pbVar5;
+    pbVar5 = pbVar5 + 1;
+    if (lVar8 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar5 = bVar1 + 0x20;
+      uVar3 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar5 = (uint)bVar1;
+        uVar3 = (uint)bVar1;
       }
-      uVar8 = bVar2 + 0x20;
+      uVar6 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar8 = (uint)bVar2;
+        uVar6 = (uint)bVar2;
       }
-      if (uVar5 != uVar8) {
-        iVar10 = 1;
-        if (uVar5 < uVar8) {
-          iVar10 = -1;
+      if (uVar3 != uVar6) {
+        value = 1;
+        if (uVar3 < uVar6) {
+          value = -1;
         }
         goto LAB_1402f58c7;
       }
     }
-    lVar11 = lVar11 + -1;
-    if (uVar5 == 0) break;
+    lVar8 = lVar8 + -1;
+    if (uVar3 == 0) break;
   }
-  iVar10 = 0;
+  value = 0;
 LAB_1402f58c7:
-  Scr_AddInt(param_1,iVar10);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -2521,21 +2531,21 @@ LAB_1402f58c7:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetArrayKeys(scrContext_t *param_1)
+void __cdecl BGScr_GetArrayKeys(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint parentId;
+  char *error;
   
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 != VAR_ARRAY) {
-    Scr_GetTypeName(param_1,0);
-    pcVar3 = va("Parameter (%s) must be an array");
-    Scr_ParamError(COM_ERR_2536,param_1,0,pcVar3);
+    Scr_GetTypeName(scrContext,0);
+    error = va("Parameter (%s) must be an array");
+    Scr_ParamError(COM_ERR_2536,scrContext,0,error);
   }
-  uVar2 = Scr_GetObject(param_1,0);
-  Scr_AddArrayKeys(param_1,uVar2);
+  parentId = Scr_GetObject(scrContext,0);
+  Scr_AddArrayKeys(scrContext,parentId);
   return;
 }
 
@@ -2549,21 +2559,21 @@ void __cdecl BGScr_GetArrayKeys(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetFirstArrayKey(scrContext_t *param_1)
+void __cdecl BGScr_GetFirstArrayKey(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint parentId;
+  char *error;
   
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 != VAR_ARRAY) {
-    Scr_GetTypeName(param_1,0);
-    pcVar3 = va("Parameter (%s) must be an array");
-    Scr_ParamError(COM_ERR_2536,param_1,0,pcVar3);
+    Scr_GetTypeName(scrContext,0);
+    error = va("Parameter (%s) must be an array");
+    Scr_ParamError(COM_ERR_2536,scrContext,0,error);
   }
-  uVar2 = Scr_GetObject(param_1,0);
-  Scr_AddFirstArrayKey(param_1,uVar2);
+  parentId = Scr_GetObject(scrContext,0);
+  Scr_AddFirstArrayKey(scrContext,parentId);
   return;
 }
 
@@ -2577,21 +2587,21 @@ void __cdecl BGScr_GetFirstArrayKey(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetLastArrayKey(scrContext_t *param_1)
+void __cdecl BGScr_GetLastArrayKey(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint parentId;
+  char *error;
   
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 != VAR_ARRAY) {
-    Scr_GetTypeName(param_1,0);
-    pcVar3 = va("Parameter (%s) must be an array");
-    Scr_ParamError(COM_ERR_2536,param_1,0,pcVar3);
+    Scr_GetTypeName(scrContext,0);
+    error = va("Parameter (%s) must be an array");
+    Scr_ParamError(COM_ERR_2536,scrContext,0,error);
   }
-  uVar2 = Scr_GetObject(param_1,0);
-  Scr_AddLastArrayKey(param_1,uVar2);
+  parentId = Scr_GetObject(scrContext,0);
+  Scr_AddLastArrayKey(scrContext,parentId);
   return;
 }
 
@@ -2605,23 +2615,23 @@ void __cdecl BGScr_GetLastArrayKey(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetPrevArrayKey(scrContext_t *param_1)
+void __cdecl BGScr_GetPrevArrayKey(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  uint uVar2;
-  char *pcVar3;
-  VariableValue *pVVar4;
+  uint parentId;
+  char *error;
+  VariableValue *value;
   
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 != VAR_ARRAY) {
-    Scr_GetTypeName(param_1,0);
-    pcVar3 = va("Parameter (%s) must be an array");
-    Scr_ParamError(COM_ERR_2536,param_1,0,pcVar3);
+    Scr_GetTypeName(scrContext,0);
+    error = va("Parameter (%s) must be an array");
+    Scr_ParamError(COM_ERR_2536,scrContext,0,error);
   }
-  uVar2 = Scr_GetObject(param_1,0);
-  pVVar4 = Scr_GetVariable(param_1,1);
-  Scr_AddPrevArrayKey(param_1,uVar2,pVVar4);
+  parentId = Scr_GetObject(scrContext,0);
+  value = Scr_GetVariable(scrContext,1);
+  Scr_AddPrevArrayKey(scrContext,parentId,value);
   return;
 }
 
@@ -2635,23 +2645,23 @@ void __cdecl BGScr_GetPrevArrayKey(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetNextArrayKey(scrContext_t *param_1)
+void __cdecl BGScr_GetNextArrayKey(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
-  uint uVar2;
-  char *pcVar3;
-  VariableValue *pVVar4;
+  uint parentId;
+  char *error;
+  VariableValue *value;
   
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 != VAR_ARRAY) {
-    Scr_GetTypeName(param_1,0);
-    pcVar3 = va("Parameter (%s) must be an array");
-    Scr_ParamError(COM_ERR_2536,param_1,0,pcVar3);
+    Scr_GetTypeName(scrContext,0);
+    error = va("Parameter (%s) must be an array");
+    Scr_ParamError(COM_ERR_2536,scrContext,0,error);
   }
-  uVar2 = Scr_GetObject(param_1,0);
-  pVVar4 = Scr_GetVariable(param_1,1);
-  Scr_AddNextArrayKey(param_1,uVar2,pVVar4);
+  parentId = Scr_GetObject(scrContext,0);
+  value = Scr_GetVariable(scrContext,1);
+  Scr_AddNextArrayKey(scrContext,parentId,value);
   return;
 }
 
@@ -2665,13 +2675,13 @@ void __cdecl BGScr_GetNextArrayKey(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_GetSystemTimeInMicroseconds(scrContext_t *param_1)
+void __cdecl BGScr_GetSystemTimeInMicroseconds(scrContext_t *scrContext)
 
 {
   ulong64 uVar1;
   
   uVar1 = Sys_Microseconds();
-  Scr_AddInt(param_1,(uint)uVar1 & 0x7fffffff);
+  Scr_AddInt(scrContext,(uint)uVar1 & 0x7fffffff);
   return;
 }
 
@@ -2685,28 +2695,28 @@ void __cdecl BGScr_GetSystemTimeInMicroseconds(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsArray(scrContext_t *param_1)
+void __cdecl BGScr_IsArray(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_BEGIN_REF) {
     if (VAR_ANIM_TREE < VVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_scr_main.cpp",0x7f9,
                          ASSERT_TYPE_ASSERT,"(type < VAR_FIRST_OBJECT)","%s");
     }
-    Scr_AddInt(param_1,0);
+    Scr_AddInt(scrContext,0);
     return;
   }
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 < VAR_FIRST_OBJECT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_scr_main.cpp",0x7f4,
                        ASSERT_TYPE_ASSERT,"(type >= VAR_FIRST_OBJECT)","%s");
   }
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_ARRAY));
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_ARRAY));
   return;
 }
 
@@ -2720,28 +2730,28 @@ void __cdecl BGScr_IsArray(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsStruct(scrContext_t *param_1)
+void __cdecl BGScr_IsStruct(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_BEGIN_REF) {
     if (VAR_ANIM_TREE < VVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_scr_main.cpp",0x815,
                          ASSERT_TYPE_ASSERT,"(type < VAR_FIRST_OBJECT)","%s");
     }
-    Scr_AddInt(param_1,0);
+    Scr_AddInt(scrContext,0);
     return;
   }
-  VVar1 = Scr_GetPointerType(param_1,0);
+  VVar1 = Scr_GetPointerType(scrContext,0);
   if (VVar1 < VAR_FIRST_OBJECT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_scr_main.cpp",0x810,
                        ASSERT_TYPE_ASSERT,"(type >= VAR_FIRST_OBJECT)","%s");
   }
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_FIRST_CLEARABLE_OBJECT));
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_FIRST_CLEARABLE_OBJECT));
   return;
 }
 
@@ -2755,13 +2765,13 @@ void __cdecl BGScr_IsStruct(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsVector(scrContext_t *param_1)
+void __cdecl BGScr_IsVector(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_VECTOR));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_VECTOR));
   return;
 }
 
@@ -2776,24 +2786,24 @@ void __cdecl BGScr_IsVector(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl BGScr_IsEnt(scrContext_t *param_1)
+void __cdecl BGScr_IsEnt(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   scr_entref_t sVar2;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,0);
+    VVar1 = Scr_GetPointerType(scrContext,0);
     if (VVar1 == VAR_ENTITY) {
-      sVar2 = Scr_GetEntityRef(param_1,0);
+      sVar2 = Scr_GetEntityRef(scrContext,0);
       if (sVar2.entclass == ENTITY_CLASS_GENTITY) {
-        Scr_AddInt(param_1,1);
+        Scr_AddInt(scrContext,1);
         return;
       }
     }
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -2808,24 +2818,24 @@ void __cdecl BGScr_IsEnt(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl BGScr_IsNode(scrContext_t *param_1)
+void __cdecl BGScr_IsNode(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   scr_entref_t sVar2;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,0);
+    VVar1 = Scr_GetPointerType(scrContext,0);
     if (VVar1 == VAR_ENTITY) {
-      sVar2 = Scr_GetEntityRef(param_1,0);
+      sVar2 = Scr_GetEntityRef(scrContext,0);
       if (sVar2.entclass == ENTITY_CLASS_PATHNODE) {
-        Scr_AddInt(param_1,1);
+        Scr_AddInt(scrContext,1);
         return;
       }
     }
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -2840,24 +2850,24 @@ void __cdecl BGScr_IsNode(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl BGScr_IsNonEntSpawner(scrContext_t *param_1)
+void __cdecl BGScr_IsNonEntSpawner(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   scr_entref_t sVar2;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,0);
+    VVar1 = Scr_GetPointerType(scrContext,0);
     if (VVar1 == VAR_ENTITY) {
-      sVar2 = Scr_GetEntityRef(param_1,0);
+      sVar2 = Scr_GetEntityRef(scrContext,0);
       if (sVar2.entclass == ENTITY_CLASS_SPAWNER) {
-        Scr_AddInt(param_1,1);
+        Scr_AddInt(scrContext,1);
         return;
       }
     }
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -2871,13 +2881,13 @@ void __cdecl BGScr_IsNonEntSpawner(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsInt(scrContext_t *param_1)
+void __cdecl BGScr_IsInt(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_INTEGER));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_INTEGER));
   return;
 }
 
@@ -2891,13 +2901,13 @@ void __cdecl BGScr_IsInt(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsFloat(scrContext_t *param_1)
+void __cdecl BGScr_IsFloat(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_END_REF));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_END_REF));
   return;
 }
 
@@ -2911,13 +2921,13 @@ void __cdecl BGScr_IsFloat(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsNumber(scrContext_t *param_1)
+void __cdecl BGScr_IsNumber(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddBool(param_1,(uint)(VVar1 - 5 < 2));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddBool(scrContext,(uint)(VVar1 - 5 < 2));
   return;
 }
 
@@ -2931,13 +2941,13 @@ void __cdecl BGScr_IsNumber(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsString(scrContext_t *param_1)
+void __cdecl BGScr_IsString(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_STRING));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_STRING));
   return;
 }
 
@@ -2951,13 +2961,13 @@ void __cdecl BGScr_IsString(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsIString(scrContext_t *param_1)
+void __cdecl BGScr_IsIString(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_ISTRING));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_ISTRING));
   return;
 }
 
@@ -2971,13 +2981,13 @@ void __cdecl BGScr_IsIString(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsFunction(scrContext_t *param_1)
+void __cdecl BGScr_IsFunction(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_FUNCTION));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_FUNCTION));
   return;
 }
 
@@ -2991,13 +3001,13 @@ void __cdecl BGScr_IsFunction(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsBuiltinFunction(scrContext_t *param_1)
+void __cdecl BGScr_IsBuiltinFunction(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_BUILTIN_FUNCTION));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_BUILTIN_FUNCTION));
   return;
 }
 
@@ -3011,13 +3021,13 @@ void __cdecl BGScr_IsBuiltinFunction(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsBuiltinMethod(scrContext_t *param_1)
+void __cdecl BGScr_IsBuiltinMethod(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_BUILTIN_METHOD));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_BUILTIN_METHOD));
   return;
 }
 
@@ -3031,13 +3041,13 @@ void __cdecl BGScr_IsBuiltinMethod(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_IsAnimation(scrContext_t *param_1)
+void __cdecl BGScr_IsAnimation(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
-  Scr_AddInt(param_1,(uint)(VVar1 == VAR_ANIMATION));
+  VVar1 = Scr_GetType(scrContext,0);
+  Scr_AddInt(scrContext,(uint)(VVar1 == VAR_ANIMATION));
   return;
 }
 
@@ -3051,14 +3061,14 @@ void __cdecl BGScr_IsAnimation(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_assertCmd(scrContext_t *param_1)
+void __cdecl BGScr_assertCmd(scrContext_t *scrContext)
 
 {
   int iVar1;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if (iVar1 == 0) {
-    Scr_Error(COM_ERR_2563,param_1,"assert fail");
+    Scr_Error(COM_ERR_2563,scrContext,"assert fail");
     return;
   }
   return;
@@ -3074,17 +3084,17 @@ void __cdecl BGScr_assertCmd(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_assertexCmd(scrContext_t *param_1)
+void __cdecl BGScr_assertexCmd(scrContext_t *scrContext)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *error;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if (iVar1 == 0) {
-    Scr_GetString(param_1,1);
-    pcVar2 = va("assert fail: %s");
-    Scr_Error(COM_ERR_2564,param_1,pcVar2);
+    Scr_GetString(scrContext,1);
+    error = va("assert fail: %s");
+    Scr_Error(COM_ERR_2564,scrContext,error);
     return;
   }
   return;
@@ -3100,14 +3110,14 @@ void __cdecl BGScr_assertexCmd(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_assertmsgCmd(scrContext_t *param_1)
+void __cdecl BGScr_assertmsgCmd(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
+  char *error;
   
-  Scr_GetString(param_1,0);
-  pcVar1 = va("assert fail: %s");
-  Scr_Error(COM_ERR_2565,param_1,pcVar1);
+  Scr_GetString(scrContext,0);
+  error = va("assert fail: %s");
+  Scr_Error(COM_ERR_2565,scrContext,error);
   return;
 }
 
@@ -3121,27 +3131,28 @@ void __cdecl BGScr_assertmsgCmd(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookup(scrContext_t *param_1)
+void __cdecl BGScr_TableLookup(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  int iVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  int comparisonColumn;
+  int returnValueColumn;
+  char *pcVar2;
+  char *stringValue;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 4) {
-    Scr_Error(COM_ERR_2566,param_1,
+    Scr_Error(COM_ERR_2566,scrContext,
               "USAGE: tableLookup( filename, searchColumnNum, searchValue, returnValueColumnNum )\n"
              );
   }
-  pcVar4 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pcVar5 = Scr_GetString(param_1,2);
-  iVar3 = Scr_GetInt(param_1,3);
-  pcVar4 = BGScr_TableLookupInternal(param_1,pcVar4,iVar2,pcVar5,iVar3);
-  Scr_AddString(param_1,pcVar4);
+  pcVar2 = Scr_GetString(scrContext,0);
+  comparisonColumn = Scr_GetInt(scrContext,1);
+  stringValue = Scr_GetString(scrContext,2);
+  returnValueColumn = Scr_GetInt(scrContext,3);
+  pcVar2 = BGScr_TableLookupInternal
+                     (scrContext,pcVar2,comparisonColumn,stringValue,returnValueColumn);
+  Scr_AddString(scrContext,pcVar2);
   return;
 }
 
@@ -3156,35 +3167,35 @@ void __cdecl BGScr_TableLookup(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupByRow(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupByRow(scrContext_t *scrContext)
 
 {
   uint uVar1;
+  int row;
+  int column;
   int iVar2;
-  int iVar3;
-  int iVar4;
-  char *pcVar5;
+  char *pcVar3;
   StringTable *local_res10;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 3) {
-    Scr_Error(COM_ERR_2568,param_1,
+    Scr_Error(COM_ERR_2568,scrContext,
               "USAGE: tableLookupByRow( filename, rowNum, returnValueColumnNum )\n");
   }
-  pcVar5 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  iVar3 = Scr_GetInt(param_1,2);
-  if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    Scr_Error(COM_ERR_6330,param_1,"Table name for lookup cannot be empty");
+  pcVar3 = Scr_GetString(scrContext,0);
+  row = Scr_GetInt(scrContext,1);
+  column = Scr_GetInt(scrContext,2);
+  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
+    Scr_Error(COM_ERR_6330,scrContext,"Table name for lookup cannot be empty");
   }
-  StringTable_GetAsset(pcVar5,&local_res10);
-  iVar4 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar5);
-  if (iVar4 != 0) {
-    pcVar5 = va("TableLookupByRow: Unable to find the lookup table \'%s\' in the fastfile");
-    Scr_Error(COM_ERR_2567,param_1,pcVar5);
+  StringTable_GetAsset(pcVar3,&local_res10);
+  iVar2 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar3);
+  if (iVar2 != 0) {
+    pcVar3 = va("TableLookupByRow: Unable to find the lookup table \'%s\' in the fastfile");
+    Scr_Error(COM_ERR_2567,scrContext,pcVar3);
   }
-  pcVar5 = StringTable_GetColumnValueForRow(local_res10,iVar2,iVar3);
-  Scr_AddString(param_1,pcVar5);
+  pcVar3 = StringTable_GetColumnValueForRow(local_res10,row,column);
+  Scr_AddString(scrContext,pcVar3);
   return;
 }
 
@@ -3198,27 +3209,28 @@ void __cdecl BGScr_TableLookupByRow(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupIString(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupIString(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  int iVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  int comparisonColumn;
+  int returnValueColumn;
+  char *pcVar2;
+  char *stringValue;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 3) {
-    Scr_Error(COM_ERR_2569,param_1,
+    Scr_Error(COM_ERR_2569,scrContext,
               "USAGE: tableLookup( filename, searchColumnNum, searchValue, returnValueColumnNum )\n"
              );
   }
-  pcVar4 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pcVar5 = Scr_GetString(param_1,2);
-  iVar3 = Scr_GetInt(param_1,3);
-  pcVar4 = BGScr_TableLookupInternal(param_1,pcVar4,iVar2,pcVar5,iVar3);
-  Scr_AddIString(param_1,pcVar4);
+  pcVar2 = Scr_GetString(scrContext,0);
+  comparisonColumn = Scr_GetInt(scrContext,1);
+  stringValue = Scr_GetString(scrContext,2);
+  returnValueColumn = Scr_GetInt(scrContext,3);
+  pcVar2 = BGScr_TableLookupInternal
+                     (scrContext,pcVar2,comparisonColumn,stringValue,returnValueColumn);
+  Scr_AddIString(scrContext,pcVar2);
   return;
 }
 
@@ -3233,35 +3245,35 @@ void __cdecl BGScr_TableLookupIString(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupIStringByRow(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupIStringByRow(scrContext_t *scrContext)
 
 {
   uint uVar1;
+  int row;
+  int column;
   int iVar2;
-  int iVar3;
-  int iVar4;
-  char *pcVar5;
+  char *pcVar3;
   StringTable *local_res10;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 3) {
-    Scr_Error(COM_ERR_2570,param_1,
+    Scr_Error(COM_ERR_2570,scrContext,
               "USAGE: tableLookupByRow( filename, rowNum, returnValueColumnNum )\n");
   }
-  pcVar5 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  iVar3 = Scr_GetInt(param_1,2);
-  if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    Scr_Error(COM_ERR_6330,param_1,"Table name for lookup cannot be empty");
+  pcVar3 = Scr_GetString(scrContext,0);
+  row = Scr_GetInt(scrContext,1);
+  column = Scr_GetInt(scrContext,2);
+  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
+    Scr_Error(COM_ERR_6330,scrContext,"Table name for lookup cannot be empty");
   }
-  StringTable_GetAsset(pcVar5,&local_res10);
-  iVar4 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar5);
-  if (iVar4 != 0) {
-    pcVar5 = va("TableLookupByRow: Unable to find the lookup table \'%s\' in the fastfile");
-    Scr_Error(COM_ERR_2567,param_1,pcVar5);
+  StringTable_GetAsset(pcVar3,&local_res10);
+  iVar2 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar3);
+  if (iVar2 != 0) {
+    pcVar3 = va("TableLookupByRow: Unable to find the lookup table \'%s\' in the fastfile");
+    Scr_Error(COM_ERR_2567,scrContext,pcVar3);
   }
-  pcVar5 = StringTable_GetColumnValueForRow(local_res10,iVar2,iVar3);
-  Scr_AddIString(param_1,pcVar5);
+  pcVar3 = StringTable_GetColumnValueForRow(local_res10,row,column);
+  Scr_AddIString(scrContext,pcVar3);
   return;
 }
 
@@ -3276,35 +3288,35 @@ void __cdecl BGScr_TableLookupIStringByRow(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupRowNum(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupRowNum(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
   int iVar3;
   char *pcVar4;
-  char *pcVar5;
+  char *value;
   StringTable *local_res10;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 3) {
-    Scr_Error(COM_ERR_2571,param_1,
+    Scr_Error(COM_ERR_2571,scrContext,
               "USAGE: tableLookupRowNum( filename, searchColumnNum, searchValue )\n");
   }
-  pcVar4 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pcVar5 = Scr_GetString(param_1,2);
+  pcVar4 = Scr_GetString(scrContext,0);
+  iVar2 = Scr_GetInt(scrContext,1);
+  value = Scr_GetString(scrContext,2);
   if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) {
-    Scr_ParamError(COM_ERR_6331,param_1,0,"Table name for lookup cannot be empty");
+    Scr_ParamError(COM_ERR_6331,scrContext,0,"Table name for lookup cannot be empty");
   }
   StringTable_GetAsset(pcVar4,&local_res10);
   iVar3 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar4);
   if (iVar3 != 0) {
     pcVar4 = va("Unable to find the lookup table \'%s\' in the fastfile");
-    Scr_Error(COM_ERR_2572,param_1,pcVar4);
+    Scr_Error(COM_ERR_2572,scrContext,pcVar4);
   }
-  iVar2 = StringTable_LookupRowNumForValue(local_res10,iVar2,pcVar5);
-  Scr_AddInt(param_1,iVar2);
+  iVar2 = StringTable_LookupRowNumForValue(local_res10,iVar2,value);
+  Scr_AddInt(scrContext,iVar2);
   return;
 }
 
@@ -3319,26 +3331,26 @@ void __cdecl BGScr_TableLookupRowNum(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableExists(scrContext_t *param_1)
+void __cdecl BGScr_TableExists(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  char *pcVar3;
+  char *name;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_2573,param_1,"TableExists() called with no table name id.");
+    Scr_Error(COM_ERR_2573,scrContext,"TableExists() called with no table name id.");
   }
   else {
-    pcVar3 = Scr_GetString(param_1,0);
-    iVar2 = DB_XAssetExists(ASSET_TYPE_STRINGTABLE,pcVar3);
+    name = Scr_GetString(scrContext,0);
+    iVar2 = DB_XAssetExists(ASSET_TYPE_STRINGTABLE,name);
     if (iVar2 != 0) {
-      Scr_AddBool(param_1,1);
+      Scr_AddBool(scrContext,1);
       return;
     }
   }
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -3353,7 +3365,7 @@ void __cdecl BGScr_TableExists(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupGetNumRows(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupGetNumRows(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -3361,22 +3373,22 @@ void __cdecl BGScr_TableLookupGetNumRows(scrContext_t *param_1)
   char *pcVar3;
   StringTable *local_res10 [3];
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_2574,param_1,"USAGE: tableLookupGetNumRows( filename )\n");
+    Scr_Error(COM_ERR_2574,scrContext,"USAGE: tableLookupGetNumRows( filename )\n");
   }
-  pcVar3 = Scr_GetString(param_1,0);
+  pcVar3 = Scr_GetString(scrContext,0);
   if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
-    Scr_ParamError(COM_ERR_6332,param_1,0,"Table name for lookup cannot be empty");
+    Scr_ParamError(COM_ERR_6332,scrContext,0,"Table name for lookup cannot be empty");
   }
   StringTable_GetAsset(pcVar3,local_res10);
   iVar2 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar3);
   if (iVar2 != 0) {
     pcVar3 = va("TableLookupGetNumRows: Unable to find the lookup table \'%s\' in the fastfile");
-    Scr_Error(COM_ERR_2575,param_1,pcVar3);
+    Scr_Error(COM_ERR_2575,scrContext,pcVar3);
   }
   iVar2 = StringTable_GetRowCount(local_res10[0]);
-  Scr_AddInt(param_1,iVar2);
+  Scr_AddInt(scrContext,iVar2);
   return;
 }
 
@@ -3391,7 +3403,7 @@ void __cdecl BGScr_TableLookupGetNumRows(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupGetNumCols(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupGetNumCols(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -3399,22 +3411,22 @@ void __cdecl BGScr_TableLookupGetNumCols(scrContext_t *param_1)
   char *pcVar3;
   StringTable *local_res10 [3];
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_2576,param_1,"USAGE: tableLookupGetNumCols( filename )\n");
+    Scr_Error(COM_ERR_2576,scrContext,"USAGE: tableLookupGetNumCols( filename )\n");
   }
-  pcVar3 = Scr_GetString(param_1,0);
+  pcVar3 = Scr_GetString(scrContext,0);
   if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
-    Scr_ParamError(COM_ERR_6333,param_1,0,"Table name for lookup cannot be empty");
+    Scr_ParamError(COM_ERR_6333,scrContext,0,"Table name for lookup cannot be empty");
   }
   StringTable_GetAsset(pcVar3,local_res10);
   iVar2 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar3);
   if (iVar2 != 0) {
     pcVar3 = va("TableLookupGetNumCols: Unable to find the lookup table \'%s\' in the fastfile");
-    Scr_Error(COM_ERR_2577,param_1,pcVar3);
+    Scr_Error(COM_ERR_2577,scrContext,pcVar3);
   }
   iVar2 = StringTable_GetColumnCount(local_res10[0]);
-  Scr_AddInt(param_1,iVar2);
+  Scr_AddInt(scrContext,iVar2);
   return;
 }
 
@@ -3429,7 +3441,7 @@ void __cdecl BGScr_TableLookupGetNumCols(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupRowNum_StartFromRow(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupRowNum_StartFromRow(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -3437,21 +3449,21 @@ void __cdecl BGScr_TableLookupRowNum_StartFromRow(scrContext_t *param_1)
   int iVar3;
   int iVar4;
   char *pcVar5;
-  char *pcVar6;
+  char *value;
   StringTable *local_res10;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 3) {
-    Scr_Error(COM_ERR_2578,param_1,
+    Scr_Error(COM_ERR_2578,scrContext,
               "USAGE: TableLookupRowNum_StartFromRow( filename, searchColumnNum, searchValue, index )\n"
              );
   }
-  pcVar5 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pcVar6 = Scr_GetString(param_1,2);
-  iVar3 = Scr_GetInt(param_1,3);
+  pcVar5 = Scr_GetString(scrContext,0);
+  iVar2 = Scr_GetInt(scrContext,1);
+  value = Scr_GetString(scrContext,2);
+  iVar3 = Scr_GetInt(scrContext,3);
   if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    Scr_ParamError(COM_ERR_6334,param_1,0,"Table name for lookup cannot be empty");
+    Scr_ParamError(COM_ERR_6334,scrContext,0,"Table name for lookup cannot be empty");
   }
   StringTable_GetAsset(pcVar5,&local_res10);
   iVar4 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar5);
@@ -3459,10 +3471,10 @@ void __cdecl BGScr_TableLookupRowNum_StartFromRow(scrContext_t *param_1)
     pcVar5 = va(
                "TableLookupRowNum_StartFromRow: Unable to find the lookup table \'%s\' in the fastfile"
                );
-    Scr_Error(COM_ERR_2579,param_1,pcVar5);
+    Scr_Error(COM_ERR_2579,scrContext,pcVar5);
   }
-  iVar2 = StringTable_LookupRowNumForValue_StartFromIndex(local_res10,iVar2,pcVar6,iVar3 + -1);
-  Scr_AddInt(param_1,iVar2);
+  iVar2 = StringTable_LookupRowNumForValue_StartFromIndex(local_res10,iVar2,value,iVar3 + -1);
+  Scr_AddInt(scrContext,iVar2);
   return;
 }
 
@@ -3477,7 +3489,7 @@ void __cdecl BGScr_TableLookupRowNum_StartFromRow(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl BGScr_TableLookupRowNum_ReverseFromRow(scrContext_t *param_1)
+void __cdecl BGScr_TableLookupRowNum_ReverseFromRow(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -3485,21 +3497,21 @@ void __cdecl BGScr_TableLookupRowNum_ReverseFromRow(scrContext_t *param_1)
   int iVar3;
   int iVar4;
   char *pcVar5;
-  char *pcVar6;
+  char *value;
   StringTable *local_res10;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 3) {
-    Scr_Error(COM_ERR_2580,param_1,
+    Scr_Error(COM_ERR_2580,scrContext,
               "USAGE: TableLookupRowNum_ReverseFromRow( filename, searchColumnNum, searchValue, index )\n"
              );
   }
-  pcVar5 = Scr_GetString(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
-  pcVar6 = Scr_GetString(param_1,2);
-  iVar3 = Scr_GetInt(param_1,3);
+  pcVar5 = Scr_GetString(scrContext,0);
+  iVar2 = Scr_GetInt(scrContext,1);
+  value = Scr_GetString(scrContext,2);
+  iVar3 = Scr_GetInt(scrContext,3);
   if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    Scr_ParamError(COM_ERR_6335,param_1,0,"Table name for lookup cannot be empty");
+    Scr_ParamError(COM_ERR_6335,scrContext,0,"Table name for lookup cannot be empty");
   }
   StringTable_GetAsset(pcVar5,&local_res10);
   iVar4 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,pcVar5);
@@ -3507,10 +3519,10 @@ void __cdecl BGScr_TableLookupRowNum_ReverseFromRow(scrContext_t *param_1)
     pcVar5 = va(
                "TableLookupRowNum_ReverseFromRow: Unable to find the lookup table \'%s\' in the fastfile"
                );
-    Scr_Error(COM_ERR_2581,param_1,pcVar5);
+    Scr_Error(COM_ERR_2581,scrContext,pcVar5);
   }
-  iVar2 = StringTable_LookupRowNumForValue_ReverseFromIndex(local_res10,iVar2,pcVar6,iVar3 + -1);
-  Scr_AddInt(param_1,iVar2);
+  iVar2 = StringTable_LookupRowNumForValue_ReverseFromIndex(local_res10,iVar2,value,iVar3 + -1);
+  Scr_AddInt(scrContext,iVar2);
   return;
 }
 
@@ -3524,62 +3536,62 @@ void __cdecl BGScr_TableLookupRowNum_ReverseFromRow(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EasePower(scrContext_t *param_1)
+void __cdecl BGScr_EasePower(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  bool bVar4;
-  bool bVar5;
-  float fVar6;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   undefined1 extraout_var [60];
-  float fVar7;
-  undefined1 auVar8 [64];
+  float power;
+  undefined1 auVar5 [64];
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1402f6c76:
-    Scr_Error(COM_ERR_2582,param_1,"EasePower() requires a percentage parameter.\n");
+    Scr_Error(COM_ERR_2582,scrContext,"EasePower() requires a percentage parameter.\n");
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1402f6c76;
   }
-  auVar8 = ZEXT464(0x40000000);
-  bVar5 = false;
-  fVar6 = 0.0;
-  bVar4 = false;
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar7 = auVar8._0_4_;
+  auVar5 = ZEXT464(0x40000000);
+  easeIn = false;
+  fVar4 = 0.0;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  power = auVar5._0_4_;
   if (uVar2 != 1) {
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (uVar2 != 4) goto LAB_1402f6d2e;
-        VVar1 = Scr_GetType(param_1,3);
+        VVar1 = Scr_GetType(scrContext,3);
         if (VVar1 != VAR_UNDEFINED) {
-          iVar3 = Scr_GetInt(param_1,3);
-          bVar4 = iVar3 != 0;
+          iVar3 = Scr_GetInt(scrContext,3);
+          easeOut = iVar3 != 0;
         }
       }
-      VVar1 = Scr_GetType(param_1,2);
+      VVar1 = Scr_GetType(scrContext,2);
       if (VVar1 != VAR_UNDEFINED) {
-        iVar3 = Scr_GetInt(param_1,2);
-        bVar5 = iVar3 != 0;
+        iVar3 = Scr_GetInt(scrContext,2);
+        easeIn = iVar3 != 0;
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar8._0_4_ = Scr_GetFloat(param_1,1);
-      auVar8._4_60_ = extraout_var;
-      auVar8 = ZEXT1664(auVar8._0_16_);
+      auVar5._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar5._4_60_ = extraout_var;
+      auVar5 = ZEXT1664(auVar5._0_16_);
     }
   }
-  fVar6 = Scr_GetFloat(param_1,0);
-  fVar7 = auVar8._0_4_;
+  fVar4 = Scr_GetFloat(scrContext,0);
+  power = auVar5._0_4_;
 LAB_1402f6d2e:
-  fVar6 = EasePower(fVar6,fVar7,bVar5,bVar4);
-  Scr_AddFloat(param_1,fVar6);
+  fVar4 = EasePower(fVar4,power,easeIn,easeOut);
+  Scr_AddFloat(scrContext,fVar4);
   return;
 }
 
@@ -3593,62 +3605,62 @@ LAB_1402f6d2e:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EaseExponential(scrContext_t *param_1)
+void __cdecl BGScr_EaseExponential(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  bool bVar4;
-  bool bVar5;
-  float fVar6;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   undefined1 extraout_var [60];
-  float fVar7;
-  undefined1 auVar8 [64];
+  float scale;
+  undefined1 auVar5 [64];
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1402f6df6:
-    Scr_Error(COM_ERR_2583,param_1,"EaseExponential() requires a percentage parameter.\n");
+    Scr_Error(COM_ERR_2583,scrContext,"EaseExponential() requires a percentage parameter.\n");
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1402f6df6;
   }
-  auVar8 = ZEXT464(0x3f800000);
-  bVar5 = false;
-  fVar6 = 0.0;
-  bVar4 = false;
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar7 = auVar8._0_4_;
+  auVar5 = ZEXT464(0x3f800000);
+  easeIn = false;
+  fVar4 = 0.0;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  scale = auVar5._0_4_;
   if (uVar2 != 1) {
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (uVar2 != 4) goto LAB_1402f6eae;
-        VVar1 = Scr_GetType(param_1,3);
+        VVar1 = Scr_GetType(scrContext,3);
         if (VVar1 != VAR_UNDEFINED) {
-          iVar3 = Scr_GetInt(param_1,3);
-          bVar4 = iVar3 != 0;
+          iVar3 = Scr_GetInt(scrContext,3);
+          easeOut = iVar3 != 0;
         }
       }
-      VVar1 = Scr_GetType(param_1,2);
+      VVar1 = Scr_GetType(scrContext,2);
       if (VVar1 != VAR_UNDEFINED) {
-        iVar3 = Scr_GetInt(param_1,2);
-        bVar5 = iVar3 != 0;
+        iVar3 = Scr_GetInt(scrContext,2);
+        easeIn = iVar3 != 0;
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar8._0_4_ = Scr_GetFloat(param_1,1);
-      auVar8._4_60_ = extraout_var;
-      auVar8 = ZEXT1664(auVar8._0_16_);
+      auVar5._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar5._4_60_ = extraout_var;
+      auVar5 = ZEXT1664(auVar5._0_16_);
     }
   }
-  fVar6 = Scr_GetFloat(param_1,0);
-  fVar7 = auVar8._0_4_;
+  fVar4 = Scr_GetFloat(scrContext,0);
+  scale = auVar5._0_4_;
 LAB_1402f6eae:
-  fVar6 = EaseExponential(fVar6,fVar7,bVar5,bVar4);
-  Scr_AddFloat(param_1,fVar6);
+  fVar4 = EaseExponential(fVar4,scale,easeIn,easeOut);
+  Scr_AddFloat(scrContext,fVar4);
   return;
 }
 
@@ -3662,62 +3674,62 @@ LAB_1402f6eae:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EaseLogarithmic(scrContext_t *param_1)
+void __cdecl BGScr_EaseLogarithmic(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  bool bVar4;
-  bool bVar5;
-  float fVar6;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   undefined1 extraout_var [60];
-  float fVar7;
-  undefined1 auVar8 [64];
+  float logBase;
+  undefined1 auVar5 [64];
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1402f6f76:
-    Scr_Error(COM_ERR_2584,param_1,"EaseLogarithmic() requires a percentage parameter.\n");
+    Scr_Error(COM_ERR_2584,scrContext,"EaseLogarithmic() requires a percentage parameter.\n");
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1402f6f76;
   }
-  auVar8 = ZEXT464(0x40000000);
-  bVar5 = false;
-  fVar6 = 0.0;
-  bVar4 = false;
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar7 = auVar8._0_4_;
+  auVar5 = ZEXT464(0x40000000);
+  easeIn = false;
+  fVar4 = 0.0;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  logBase = auVar5._0_4_;
   if (uVar2 != 1) {
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (uVar2 != 4) goto LAB_1402f702e;
-        VVar1 = Scr_GetType(param_1,3);
+        VVar1 = Scr_GetType(scrContext,3);
         if (VVar1 != VAR_UNDEFINED) {
-          iVar3 = Scr_GetInt(param_1,3);
-          bVar4 = iVar3 != 0;
+          iVar3 = Scr_GetInt(scrContext,3);
+          easeOut = iVar3 != 0;
         }
       }
-      VVar1 = Scr_GetType(param_1,2);
+      VVar1 = Scr_GetType(scrContext,2);
       if (VVar1 != VAR_UNDEFINED) {
-        iVar3 = Scr_GetInt(param_1,2);
-        bVar5 = iVar3 != 0;
+        iVar3 = Scr_GetInt(scrContext,2);
+        easeIn = iVar3 != 0;
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar8._0_4_ = Scr_GetFloat(param_1,1);
-      auVar8._4_60_ = extraout_var;
-      auVar8 = ZEXT1664(auVar8._0_16_);
+      auVar5._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar5._4_60_ = extraout_var;
+      auVar5 = ZEXT1664(auVar5._0_16_);
     }
   }
-  fVar6 = Scr_GetFloat(param_1,0);
-  fVar7 = auVar8._0_4_;
+  fVar4 = Scr_GetFloat(scrContext,0);
+  logBase = auVar5._0_4_;
 LAB_1402f702e:
-  fVar6 = EaseLogarithmic(fVar6,fVar7,bVar5,bVar4);
-  Scr_AddFloat(param_1,fVar6);
+  fVar4 = EaseLogarithmic(fVar4,logBase,easeIn,easeOut);
+  Scr_AddFloat(scrContext,fVar4);
   return;
 }
 
@@ -3731,48 +3743,48 @@ LAB_1402f702e:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EaseSine(scrContext_t *param_1)
+void __cdecl BGScr_EaseSine(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  bool bVar4;
-  bool bVar5;
-  float fVar6;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1402f70f0:
-    Scr_Error(COM_ERR_2585,param_1,"EaseSine() requires a percentage parameter.\n");
+    Scr_Error(COM_ERR_2585,scrContext,"EaseSine() requires a percentage parameter.\n");
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1402f70f0;
   }
-  bVar5 = false;
-  fVar6 = 0.0;
-  bVar4 = false;
-  uVar2 = Scr_GetNumParam(param_1);
+  easeIn = false;
+  fVar4 = 0.0;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
     if (uVar2 != 2) {
       if (uVar2 != 3) goto LAB_1402f7179;
-      VVar1 = Scr_GetType(param_1,2);
+      VVar1 = Scr_GetType(scrContext,2);
       if (VVar1 != VAR_UNDEFINED) {
-        iVar3 = Scr_GetInt(param_1,2);
-        bVar4 = iVar3 != 0;
+        iVar3 = Scr_GetInt(scrContext,2);
+        easeOut = iVar3 != 0;
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,1);
-      bVar5 = iVar3 != 0;
+      iVar3 = Scr_GetInt(scrContext,1);
+      easeIn = iVar3 != 0;
     }
   }
-  fVar6 = Scr_GetFloat(param_1,0);
+  fVar4 = Scr_GetFloat(scrContext,0);
 LAB_1402f7179:
-  fVar6 = EaseSine(fVar6,bVar5,bVar4);
-  Scr_AddFloat(param_1,fVar6);
+  fVar4 = EaseSine(fVar4,easeIn,easeOut);
+  Scr_AddFloat(scrContext,fVar4);
   return;
 }
 
@@ -3786,76 +3798,76 @@ LAB_1402f7179:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EaseBack(scrContext_t *param_1)
+void __cdecl BGScr_EaseBack(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  bool bVar4;
-  bool bVar5;
-  float fVar6;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
-  undefined1 auVar10 [64];
+  float overshootScalar;
+  undefined1 auVar5 [64];
+  float power;
+  undefined1 auVar6 [64];
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1402f722c:
-    Scr_Error(COM_ERR_2586,param_1,"EaseBack() requires a percentage parameter.\n");
+    Scr_Error(COM_ERR_2586,scrContext,"EaseBack() requires a percentage parameter.\n");
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1402f722c;
   }
-  auVar8 = ZEXT464(0x3eb33333);
-  auVar10 = ZEXT464(0x40400000);
-  bVar5 = false;
-  fVar6 = 0.0;
-  bVar4 = false;
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar7 = auVar8._0_4_;
-  fVar9 = auVar10._0_4_;
+  auVar5 = ZEXT464(0x3eb33333);
+  auVar6 = ZEXT464(0x40400000);
+  easeIn = false;
+  fVar4 = 0.0;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  overshootScalar = auVar5._0_4_;
+  power = auVar6._0_4_;
   if (uVar2 != 1) {
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (uVar2 != 4) {
           if (uVar2 != 5) goto LAB_1402f731b;
-          VVar1 = Scr_GetType(param_1,4);
+          VVar1 = Scr_GetType(scrContext,4);
           if (VVar1 != VAR_UNDEFINED) {
-            iVar3 = Scr_GetInt(param_1,4);
-            bVar4 = iVar3 != 0;
+            iVar3 = Scr_GetInt(scrContext,4);
+            easeOut = iVar3 != 0;
           }
         }
-        VVar1 = Scr_GetType(param_1,3);
+        VVar1 = Scr_GetType(scrContext,3);
         if (VVar1 != VAR_UNDEFINED) {
-          iVar3 = Scr_GetInt(param_1,3);
-          bVar5 = iVar3 != 0;
+          iVar3 = Scr_GetInt(scrContext,3);
+          easeIn = iVar3 != 0;
         }
       }
-      VVar1 = Scr_GetType(param_1,2);
+      VVar1 = Scr_GetType(scrContext,2);
       if (VVar1 != VAR_UNDEFINED) {
-        auVar10._0_4_ = Scr_GetFloat(param_1,2);
-        auVar10._4_60_ = extraout_var;
-        auVar10 = ZEXT1664(auVar10._0_16_);
+        auVar6._0_4_ = Scr_GetFloat(scrContext,2);
+        auVar6._4_60_ = extraout_var;
+        auVar6 = ZEXT1664(auVar6._0_16_);
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar8._0_4_ = Scr_GetFloat(param_1,1);
-      auVar8._4_60_ = extraout_var_00;
-      auVar8 = ZEXT1664(auVar8._0_16_);
+      auVar5._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar5._4_60_ = extraout_var_00;
+      auVar5 = ZEXT1664(auVar5._0_16_);
     }
   }
-  fVar6 = Scr_GetFloat(param_1,0);
-  fVar7 = auVar8._0_4_;
-  fVar9 = auVar10._0_4_;
+  fVar4 = Scr_GetFloat(scrContext,0);
+  overshootScalar = auVar5._0_4_;
+  power = auVar6._0_4_;
 LAB_1402f731b:
-  fVar6 = EaseBack(fVar6,fVar7,fVar9,bVar5,bVar4);
-  Scr_AddFloat(param_1,fVar6);
+  fVar4 = EaseBack(fVar4,overshootScalar,power,easeIn,easeOut);
+  Scr_AddFloat(scrContext,fVar4);
   return;
 }
 
@@ -3869,81 +3881,81 @@ LAB_1402f731b:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EaseElastic(scrContext_t *param_1)
+void __cdecl BGScr_EaseElastic(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  bool bVar4;
-  bool bVar5;
-  float fVar6;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
+  float frequency;
+  undefined1 auVar5 [64];
+  float amplitude;
+  undefined1 auVar6 [64];
+  float fadeScalar;
+  undefined1 auVar7 [64];
   
-  uVar2 = Scr_GetNumParam(param_1);
-  if ((uVar2 == 0) || (VVar1 = Scr_GetType(param_1,0), VVar1 == VAR_UNDEFINED)) {
-    Scr_Error(COM_ERR_2587,param_1,"EaseElastic() requires a percentage parameter.\n");
+  uVar2 = Scr_GetNumParam(scrContext);
+  if ((uVar2 == 0) || (VVar1 = Scr_GetType(scrContext,0), VVar1 == VAR_UNDEFINED)) {
+    Scr_Error(COM_ERR_2587,scrContext,"EaseElastic() requires a percentage parameter.\n");
   }
-  auVar8 = ZEXT464(0x40800000);
-  auVar10 = ZEXT464(0x3f800000);
-  bVar5 = false;
-  auVar12 = ZEXT1664(auVar8._0_16_);
-  fVar6 = 0.0;
-  bVar4 = false;
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar9 = auVar10._0_4_;
-  fVar7 = auVar8._0_4_;
-  fVar11 = auVar12._0_4_;
+  auVar5 = ZEXT464(0x40800000);
+  auVar6 = ZEXT464(0x3f800000);
+  easeIn = false;
+  auVar7 = ZEXT1664(auVar5._0_16_);
+  fVar4 = 0.0;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  amplitude = auVar6._0_4_;
+  frequency = auVar5._0_4_;
+  fadeScalar = auVar7._0_4_;
   switch(uVar2) {
   case 6:
-    VVar1 = Scr_GetType(param_1,5);
+    VVar1 = Scr_GetType(scrContext,5);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,5);
-      bVar4 = iVar3 != 0;
+      iVar3 = Scr_GetInt(scrContext,5);
+      easeOut = iVar3 != 0;
     }
   case 5:
-    VVar1 = Scr_GetType(param_1,4);
+    VVar1 = Scr_GetType(scrContext,4);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar3 = Scr_GetInt(param_1,4);
-      bVar5 = iVar3 != 0;
+      iVar3 = Scr_GetInt(scrContext,4);
+      easeIn = iVar3 != 0;
     }
   case 4:
-    VVar1 = Scr_GetType(param_1,3);
+    VVar1 = Scr_GetType(scrContext,3);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar12._0_4_ = Scr_GetFloat(param_1,3);
-      auVar12._4_60_ = extraout_var;
-      auVar12 = ZEXT1664(auVar12._0_16_);
+      auVar7._0_4_ = Scr_GetFloat(scrContext,3);
+      auVar7._4_60_ = extraout_var;
+      auVar7 = ZEXT1664(auVar7._0_16_);
     }
   case 3:
-    VVar1 = Scr_GetType(param_1,2);
+    VVar1 = Scr_GetType(scrContext,2);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar8._0_4_ = Scr_GetFloat(param_1,2);
-      auVar8._4_60_ = extraout_var_00;
-      auVar8 = ZEXT1664(auVar8._0_16_);
+      auVar5._0_4_ = Scr_GetFloat(scrContext,2);
+      auVar5._4_60_ = extraout_var_00;
+      auVar5 = ZEXT1664(auVar5._0_16_);
     }
   case 2:
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      auVar10._0_4_ = Scr_GetFloat(param_1,1);
-      auVar10._4_60_ = extraout_var_01;
-      auVar10 = ZEXT1664(auVar10._0_16_);
+      auVar6._0_4_ = Scr_GetFloat(scrContext,1);
+      auVar6._4_60_ = extraout_var_01;
+      auVar6 = ZEXT1664(auVar6._0_16_);
     }
   case 1:
-    fVar6 = Scr_GetFloat(param_1,0);
-    fVar9 = auVar10._0_4_;
-    fVar7 = auVar8._0_4_;
-    fVar11 = auVar12._0_4_;
+    fVar4 = Scr_GetFloat(scrContext,0);
+    amplitude = auVar6._0_4_;
+    frequency = auVar5._0_4_;
+    fadeScalar = auVar7._0_4_;
   default:
-    fVar6 = EaseElastic(fVar6,fVar9,fVar7,fVar11,bVar5,bVar4);
-    Scr_AddFloat(param_1,fVar6);
+    fVar4 = EaseElastic(fVar4,amplitude,frequency,fadeScalar,easeIn,easeOut);
+    Scr_AddFloat(scrContext,fVar4);
     return;
   }
 }
@@ -3958,70 +3970,70 @@ void __cdecl BGScr_EaseElastic(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BGScr_EaseBounce(scrContext_t *param_1)
+void __cdecl BGScr_EaseBounce(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   int iVar3;
-  int iVar4;
-  bool bVar5;
-  bool bVar6;
-  float fVar7;
+  int bounces;
+  bool easeOut;
+  bool easeIn;
+  float fVar4;
   undefined1 extraout_var [60];
-  float fVar8;
-  undefined1 auVar9 [64];
+  float decayScalar;
+  undefined1 auVar5 [64];
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
 LAB_1402f763b:
-    Scr_Error(COM_ERR_2588,param_1,"EaseBounce() requires a percentage parameter.\n");
+    Scr_Error(COM_ERR_2588,scrContext,"EaseBounce() requires a percentage parameter.\n");
   }
   else {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 == VAR_UNDEFINED) goto LAB_1402f763b;
   }
-  auVar9 = ZEXT464(0x3e800000);
-  iVar4 = 4;
-  fVar7 = 0.0;
-  bVar6 = false;
-  bVar5 = false;
-  uVar2 = Scr_GetNumParam(param_1);
-  fVar8 = auVar9._0_4_;
+  auVar5 = ZEXT464(0x3e800000);
+  bounces = 4;
+  fVar4 = 0.0;
+  easeIn = false;
+  easeOut = false;
+  uVar2 = Scr_GetNumParam(scrContext);
+  decayScalar = auVar5._0_4_;
   if (uVar2 != 1) {
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (uVar2 != 4) {
           if (uVar2 != 5) goto LAB_1402f7721;
-          VVar1 = Scr_GetType(param_1,4);
+          VVar1 = Scr_GetType(scrContext,4);
           if (VVar1 != VAR_UNDEFINED) {
-            iVar3 = Scr_GetInt(param_1,4);
-            bVar5 = iVar3 != 0;
+            iVar3 = Scr_GetInt(scrContext,4);
+            easeOut = iVar3 != 0;
           }
         }
-        VVar1 = Scr_GetType(param_1,3);
+        VVar1 = Scr_GetType(scrContext,3);
         if (VVar1 != VAR_UNDEFINED) {
-          iVar3 = Scr_GetInt(param_1,3);
-          bVar6 = iVar3 != 0;
+          iVar3 = Scr_GetInt(scrContext,3);
+          easeIn = iVar3 != 0;
         }
       }
-      VVar1 = Scr_GetType(param_1,2);
+      VVar1 = Scr_GetType(scrContext,2);
       if (VVar1 != VAR_UNDEFINED) {
-        auVar9._0_4_ = Scr_GetFloat(param_1,2);
-        auVar9._4_60_ = extraout_var;
-        auVar9 = ZEXT1664(auVar9._0_16_);
+        auVar5._0_4_ = Scr_GetFloat(scrContext,2);
+        auVar5._4_60_ = extraout_var;
+        auVar5 = ZEXT1664(auVar5._0_16_);
       }
     }
-    VVar1 = Scr_GetType(param_1,1);
+    VVar1 = Scr_GetType(scrContext,1);
     if (VVar1 != VAR_UNDEFINED) {
-      iVar4 = Scr_GetInt(param_1,1);
+      bounces = Scr_GetInt(scrContext,1);
     }
   }
-  fVar7 = Scr_GetFloat(param_1,0);
-  fVar8 = auVar9._0_4_;
+  fVar4 = Scr_GetFloat(scrContext,0);
+  decayScalar = auVar5._0_4_;
 LAB_1402f7721:
-  fVar7 = EaseBounce(fVar7,iVar4,fVar8,bVar6,bVar5);
-  Scr_AddFloat(param_1,fVar7);
+  fVar4 = EaseBounce(fVar4,bounces,decayScalar,easeIn,easeOut);
+  Scr_AddFloat(scrContext,fVar4);
   return;
 }
 

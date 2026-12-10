@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdMatchScheduler * __thiscall
-bdMatchScheduler::bdMatchScheduler(bdMatchScheduler *this,bdRemoteTaskManager *param_1)
+bdMatchScheduler::bdMatchScheduler(bdMatchScheduler *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -30,7 +30,7 @@ void __thiscall bdMatchScheduler::~bdMatchScheduler(bdMatchScheduler *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdMatchScheduler::getScheduledMatch
-          (bdMatchScheduler *this,ulong64 param_1,bdScheduledMatchInfo *param_2)
+          (bdMatchScheduler *this,ulong64 matchID,bdScheduledMatchInfo *scheduledMatchInfo)
 
 {
   longlong *plVar1;
@@ -45,8 +45,8 @@ bdMatchScheduler::getScheduledMatch
   bdTaskParams local_68;
   
   local_78 = 0xfffffffffffffffe;
-  *(undefined8 *)param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)matchID = 0;
+  uVar6 = (undefined7)((ulonglong)scheduledMatchInfo >> 8);
   bdTaskParams::bdTaskParams(&local_68,0x96,'\x02',0x400,0xffff);
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar6,1));
   if (cVar3 != '\0') {
@@ -54,7 +54,8 @@ bdMatchScheduler::getScheduledMatch
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar4 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_68._padding_,(ulong64)scheduledMatchInfo);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_14366c6ac;
     }
@@ -74,9 +75,9 @@ LAB_14366c712:
         UNLOCK();
       }
       bVar5 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_80);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)matchID,&local_80);
       if (bVar5 == BD_NO_ERROR) {
-        bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,in_R9,1);
+        bdRemoteTask::setTaskResult(*(bdRemoteTask **)matchID,in_R9,1);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","matchScheduler",
@@ -108,7 +109,7 @@ LAB_14366c712:
                ,"bdMatchScheduler::getScheduledMatch",0x3f,"Failed to serialize the task buffer.");
 LAB_14366c82b:
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)matchID;
 }
 
 
@@ -118,7 +119,8 @@ LAB_14366c82b:
 
 bdReference<bdRemoteTask> __thiscall
 bdMatchScheduler::listScheduledMatches
-          (bdMatchScheduler *this,bdScheduledMatchInfo *param_1,uint param_2)
+          (bdMatchScheduler *this,bdScheduledMatchInfo *scheduledMatchInfos,
+          uint numScheduledMatchInfos)
 
 {
   longlong *plVar1;
@@ -134,8 +136,8 @@ bdMatchScheduler::listScheduledMatches
   bdTaskParams local_68;
   
   local_78 = 0xfffffffffffffffe;
-  *(undefined8 *)param_1 = 0;
-  uVar6 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  *(undefined8 *)scheduledMatchInfos = 0;
+  uVar6 = (undefined7)(CONCAT44(in_register_00000084,numScheduledMatchInfos) >> 8);
   bdTaskParams::bdTaskParams(&local_68,0x96,'\x01',0x400,0xffff);
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar6,1));
   if (cVar3 != '\0') {
@@ -163,11 +165,12 @@ LAB_14366cd01:
         UNLOCK();
       }
       bVar5 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_80);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)scheduledMatchInfos,
+                         &local_80);
       if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-                   in_R9D);
+                  (*(bdRemoteTask **)scheduledMatchInfos,
+                   (bdTaskResult *)CONCAT44(in_register_00000084,numScheduledMatchInfos),in_R9D);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","matchScheduler",
@@ -201,7 +204,7 @@ LAB_14366cd01:
               );
 LAB_14366ce17:
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)scheduledMatchInfos;
 }
 
 
@@ -211,7 +214,7 @@ LAB_14366ce17:
 
 bdReference<bdRemoteTask> __thiscall
 bdMatchScheduler::recordScheduledMatchEvent
-          (bdMatchScheduler *this,ulong64 param_1,uchar *param_2,uint param_3)
+          (bdMatchScheduler *this,ulong64 matchID,uchar *eventData,uint eventSizeBytes)
 
 {
   longlong *plVar1;
@@ -232,8 +235,8 @@ bdMatchScheduler::recordScheduledMatchEvent
   bdReference<bdTaskByteBuffer> local_20;
   
   local_78 = 0xfffffffffffffffe;
-  *(undefined8 *)param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)matchID = 0;
+  uVar6 = (undefined7)((ulonglong)eventData >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,0x96,'\x03',0x400,0xffff);
   cVar3 = (**(code **)(local_68._0_8_ + 8))(local_68,8,CONCAT71(uVar6,1));
   if (cVar3 != '\0') {
@@ -241,7 +244,7 @@ bdMatchScheduler::recordScheduledMatchEvent
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar4 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar4 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)eventData);
       local_58 = true;
       if (bVar4) goto LAB_14366cf6c;
     }
@@ -249,7 +252,7 @@ bdMatchScheduler::recordScheduledMatchEvent
   }
 LAB_14366cf6c:
   bdBufferParams::addBlob
-            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,param_3),
+            ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,eventSizeBytes),
              in_stack_00000028);
   if ((local_48 == false) && (local_44 == 0)) {
 LAB_14366cfe0:
@@ -262,7 +265,7 @@ LAB_14366cfe0:
         UNLOCK();
       }
       bVar5 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_80);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)matchID,&local_80);
       if (bVar5 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","matchScheduler",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchscheduler\\bdmatchscheduler.cpp"
@@ -295,7 +298,7 @@ LAB_14366cfe0:
                "Failed to serialize the task buffer.");
 LAB_14366d0e6:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)matchID;
 }
 
 
@@ -305,7 +308,8 @@ LAB_14366d0e6:
 
 bdReference<bdRemoteTask> __thiscall
 bdMatchScheduler::listMatchEvents
-          (bdMatchScheduler *this,ulong64 param_1,bdMatchEventInfo *param_2,uint param_3)
+          (bdMatchScheduler *this,ulong64 matchID,bdMatchEventInfo *matchEventInfos,
+          uint numMatchEventInfos)
 
 {
   longlong *plVar1;
@@ -321,8 +325,8 @@ bdMatchScheduler::listMatchEvents
   bdTaskParams local_68;
   
   local_78 = 0xfffffffffffffffe;
-  *(undefined8 *)param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)matchID = 0;
+  uVar6 = (undefined7)((ulonglong)matchEventInfos >> 8);
   bdTaskParams::bdTaskParams(&local_68,0x96,'\x04',0x400,0xffff);
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar6,1));
   if (cVar3 != '\0') {
@@ -330,7 +334,8 @@ bdMatchScheduler::listMatchEvents
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)matchEventInfos)
+      ;
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_14366c97c;
     }
@@ -363,10 +368,11 @@ LAB_14366ca22:
         UNLOCK();
       }
       bVar5 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_80);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)matchID,&local_80);
       if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+                  (*(bdRemoteTask **)matchID,
+                   (bdTaskResult *)CONCAT44(in_register_0000008c,numMatchEventInfos),
                    in_stack_00000028);
       }
       else {
@@ -399,7 +405,7 @@ LAB_14366ca22:
                ,"bdMatchScheduler::listMatchEvents",0xa2,"Failed to serialize the task buffer.");
 LAB_14366cb38:
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)matchID;
 }
 
 

@@ -6,11 +6,12 @@
 
 bdLootGeneration * __thiscall
 bdLootGeneration::bdLootGeneration
-          (bdLootGeneration *this,bdRemoteTaskManager *param_1,bdLobbyService *param_2)
+          (bdLootGeneration *this,bdRemoteTaskManager *remoteTaskManager,
+          bdLobbyService *lobbyService)
 
 {
-  this->m_remoteTaskManager = param_1;
-  this->m_lobbyService = param_2;
+  this->m_remoteTaskManager = remoteTaskManager;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -32,8 +33,8 @@ void __thiscall bdLootGeneration::~bdLootGeneration(bdLootGeneration *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdLootGeneration::openLootDrop
-          (bdLootGeneration *this,bdLootGenerationOpenLootDropRequest *param_1,
-          bdLootGenerationOpenLootDropResponse *param_2)
+          (bdLootGeneration *this,bdLootGenerationOpenLootDropRequest *request,
+          bdLootGenerationOpenLootDropResponse *response)
 
 {
   longlong *plVar1;
@@ -45,13 +46,13 @@ bdLootGeneration::openLootDrop
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,0xc3,'\x01',
-                     (bdStructBufferSerializable *)param_2,in_R9,this->m_lobbyService);
+                     (bdStructBufferSerializable *)response,in_R9,this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLootGeneration",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlootgeneration\\bdlootgeneration.cpp"
                  ,"bdLootGeneration::openLootDrop",0x26,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -65,7 +66,7 @@ bdLootGeneration::openLootDrop
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -75,8 +76,8 @@ bdLootGeneration::openLootDrop
 
 bdReference<bdRemoteTask> __thiscall
 bdLootGeneration::getPlayerState
-          (bdLootGeneration *this,bdLootGenerationGetPlayerStateRequest *param_1,
-          bdLootGenerationGetPlayerStateResponse *param_2)
+          (bdLootGeneration *this,bdLootGenerationGetPlayerStateRequest *request,
+          bdLootGenerationGetPlayerStateResponse *response)
 
 {
   longlong *plVar1;
@@ -88,13 +89,13 @@ bdLootGeneration::getPlayerState
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,0xc3,'\x02',
-                     (bdStructBufferSerializable *)param_2,in_R9,this->m_lobbyService);
+                     (bdStructBufferSerializable *)response,in_R9,this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLootGeneration",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlootgeneration\\bdlootgeneration.cpp"
                  ,"bdLootGeneration::getPlayerState",0x3a,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -108,7 +109,7 @@ bdLootGeneration::getPlayerState
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 

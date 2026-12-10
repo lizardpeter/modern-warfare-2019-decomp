@@ -27,7 +27,7 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-OmnvarData * __cdecl CG_Omnvar_GetData(LocalClientNum_t param_1,uint param_2)
+OmnvarData * __cdecl CG_Omnvar_GetData(LocalClientNum_t localClientNum,uint omnIdx)
 
 {
   bool bVar1;
@@ -37,19 +37,19 @@ OmnvarData * __cdecl CG_Omnvar_GetData(LocalClientNum_t param_1,uint param_2)
   OmnvarDef *pOVar5;
   cg_t *pcVar6;
   
-  pOVar5 = BG_Omnvar_GetDef(param_2);
+  pOVar5 = BG_Omnvar_GetDef(omnIdx);
   if ((pOVar5->flags & 4) == 0) {
     uVar2 = BG_Omnvar_PerGameCount();
     uVar3 = BG_Omnvar_PerClientCount();
     uVar4 = BG_Omnvar_PerPlayerstateCount();
     uVar4 = uVar4 + uVar2 + uVar3;
-    if (uVar4 <= param_2) {
+    if (uVar4 <= omnIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x27,
                          ASSERT_TYPE_ASSERT,"(unsigned)( omnIdx ) < (unsigned)( omnvarCount )",
                          "omnIdx doesn\'t index omnvarCount\n\t%i not in [0, %i)");
     }
-    uVar2 = uVar4 * param_1 + param_2;
+    uVar2 = uVar4 * localClientNum + omnIdx;
     if (0xfff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x28,
@@ -69,10 +69,10 @@ OmnvarData * __cdecl CG_Omnvar_GetData(LocalClientNum_t param_1,uint param_2)
                        "(Com_GameMode_SupportsFeature ( Com_GameMode_Feature::OMNVARS_MULTIPLAYER ))"
                        ,"%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   uVar2 = BG_Omnvar_PerSnapCount();
   uVar3 = BG_Omnvar_PerPlayerstateCount();
-  if (uVar3 <= param_2 - uVar2) {
+  if (uVar3 <= omnIdx - uVar2) {
     BG_Omnvar_PerPlayerstateCount();
     BG_Omnvar_PerSnapCount();
                     /* WARNING: Subroutine does not return */
@@ -84,7 +84,7 @@ OmnvarData * __cdecl CG_Omnvar_GetData(LocalClientNum_t param_1,uint param_2)
                       );
   }
   uVar2 = BG_Omnvar_PerSnapCount();
-  return (pcVar6->predictedPlayerState).rxvOmnvars + (param_2 - uVar2);
+  return (pcVar6->predictedPlayerState).rxvOmnvars + (omnIdx - uVar2);
 }
 
 
@@ -104,24 +104,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1419EAB50  CG_Omnvar_AreValuesEqual  (cgame/cg_omnvar.cpp:46)
 
-bool __cdecl CG_Omnvar_AreValuesEqual(OmnvarDef *param_1,OmnvarData *param_2,OmnvarData *param_3)
+bool __cdecl CG_Omnvar_AreValuesEqual(OmnvarDef *omnvarDef,OmnvarData *lhs,OmnvarData *rhs)
 
 {
   bool bVar1;
   
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (omnvarDef == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(omnvarDef)","%s");
   }
-  if (param_2 != (OmnvarData *)0x0) {
-    if (param_3 != (OmnvarData *)0x0) {
-      switch(param_1->type) {
+  if (lhs != (OmnvarData *)0x0) {
+    if (rhs != (OmnvarData *)0x0) {
+      switch(omnvarDef->type) {
       case OMNVAR_TYPE_BOOL:
-        bVar1 = (param_2->current).enabled == (param_3->current).enabled;
+        bVar1 = (lhs->current).enabled == (rhs->current).enabled;
         break;
       case OMNVAR_TYPE_FLOAT:
-        if ((param_3->current).value == (param_2->current).value) {
+        if ((rhs->current).value == (lhs->current).value) {
           bVar1 = true;
         }
         else {
@@ -132,7 +132,7 @@ bool __cdecl CG_Omnvar_AreValuesEqual(OmnvarDef *param_1,OmnvarData *param_2,Omn
       case OMNVAR_TYPE_UINT:
       case OMNVAR_TYPE_TIME:
       case OMNVAR_TYPE_NCS_LUI:
-        bVar1 = (param_2->current).integer == (param_3->current).integer;
+        bVar1 = (lhs->current).integer == (rhs->current).integer;
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -153,28 +153,28 @@ bool __cdecl CG_Omnvar_AreValuesEqual(OmnvarDef *param_1,OmnvarData *param_2,Omn
 
 // 1419EB600  CG_Omnvar_IsDefault  (cgame/cg_omnvar.cpp:73)
 
-bool __cdecl CG_Omnvar_IsDefault(OmnvarDef *param_1,OmnvarData *param_2)
+bool __cdecl CG_Omnvar_IsDefault(OmnvarDef *omnvarDef,OmnvarData *current)
 
 {
   OmnvarValue OVar1;
   bool bVar2;
   bool local_resc;
   
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (omnvarDef == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"(omnvarDef)","%s");
   }
-  if (param_2 != (OmnvarData *)0x0) {
-    OVar1 = param_1->initial;
-    if (param_2 != (OmnvarData *)0x0) {
-      switch(param_1->type) {
+  if (current != (OmnvarData *)0x0) {
+    OVar1 = omnvarDef->initial;
+    if (current != (OmnvarData *)0x0) {
+      switch(omnvarDef->type) {
       case OMNVAR_TYPE_BOOL:
         local_resc = OVar1.enabled;
-        bVar2 = local_resc == (param_2->current).enabled;
+        bVar2 = local_resc == (current->current).enabled;
         break;
       case OMNVAR_TYPE_FLOAT:
-        if (OVar1.value == (param_2->current).value) {
+        if (OVar1.value == (current->current).value) {
           bVar2 = true;
         }
         else {
@@ -185,7 +185,7 @@ bool __cdecl CG_Omnvar_IsDefault(OmnvarDef *param_1,OmnvarData *param_2)
       case OMNVAR_TYPE_UINT:
       case OMNVAR_TYPE_TIME:
       case OMNVAR_TYPE_NCS_LUI:
-        bVar2 = OVar1.integer == (param_2->current).integer;
+        bVar2 = OVar1.integer == (current->current).integer;
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -207,31 +207,31 @@ bool __cdecl CG_Omnvar_IsDefault(OmnvarDef *param_1,OmnvarData *param_2)
 // 1419EB7C0  CG_Omnvar_NetworkTimeOmnvarChanged  (cgame/cg_omnvar.cpp:87)
 
 bool __cdecl
-CG_Omnvar_NetworkTimeOmnvarChanged(OmnvarDef *param_1,OmnvarData *param_2,OmnvarData *param_3)
+CG_Omnvar_NetworkTimeOmnvarChanged(OmnvarDef *omnvarDef,OmnvarData *lhs,OmnvarData *rhs)
 
 {
   bool bVar1;
   
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (omnvarDef == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(omnvarDef)","%s");
   }
-  if (param_2 == (OmnvarData *)0x0) {
+  if (lhs == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(lhs)","%s");
   }
-  if (param_3 == (OmnvarData *)0x0) {
+  if (rhs == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(rhs)","%s");
   }
-  if ((param_1->flags & 0x40) == 0) {
+  if ((omnvarDef->flags & 0x40) == 0) {
     bVar1 = false;
   }
   else {
-    bVar1 = param_2->timeModified != param_3->timeModified;
+    bVar1 = lhs->timeModified != rhs->timeModified;
   }
   return bVar1;
 }
@@ -243,65 +243,65 @@ CG_Omnvar_NetworkTimeOmnvarChanged(OmnvarDef *param_1,OmnvarData *param_2,Omnvar
 
 int __cdecl
 CG_GetOmnvar_IntegerByName
-          (LocalClientNum_t param_1,char *param_2,int *param_3,OmnvarDef **param_4,
-          OmnvarData **param_5)
+          (LocalClientNum_t localClientNum,char *name,int *result,OmnvarDef **optionalOutDef,
+          OmnvarData **optionalOutData)
 
 {
-  uint uVar1;
-  int iVar2;
-  OmnvarDef *pOVar3;
-  OmnvarData *pOVar4;
+  uint idx;
+  int iVar1;
+  OmnvarDef *pOVar2;
+  OmnvarData *pOVar3;
   
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x80,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (result == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = BG_Omnvar_GetIndexByName(param_2);
-  if (uVar1 == 0xffffffff) {
+  idx = BG_Omnvar_GetIndexByName(name);
+  if (idx == 0xffffffff) {
     Com_PrintError(1,"CG_Omnvar_GetDataDefsByName: failed retrieving data defs for omnvar \'%s\'\n")
     ;
     Com_PrintError(1,"CG_GetOmnvar_IntegerByName: failed retrieving data defs for omnvar \'%s\'\n");
-    iVar2 = 0;
+    iVar1 = 0;
   }
   else {
-    pOVar3 = BG_Omnvar_GetDef(uVar1);
-    pOVar4 = CG_Omnvar_GetData(param_1,uVar1);
-    if (param_4 != (OmnvarDef **)0x0) {
-      *param_4 = pOVar3;
+    pOVar2 = BG_Omnvar_GetDef(idx);
+    pOVar3 = CG_Omnvar_GetData(localClientNum,idx);
+    if (optionalOutDef != (OmnvarDef **)0x0) {
+      *optionalOutDef = pOVar2;
     }
-    if (param_5 != (OmnvarData **)0x0) {
-      *param_5 = pOVar4;
+    if (optionalOutData != (OmnvarData **)0x0) {
+      *optionalOutData = pOVar3;
     }
-    if (pOVar3 == (OmnvarDef *)0x0) {
+    if (pOVar2 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xce,
                          ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    if (pOVar4 == (OmnvarData *)0x0) {
+    if (pOVar3 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(data)","%s");
     }
-    if (pOVar3->type != OMNVAR_TYPE_INT) {
+    if (pOVar2->type != OMNVAR_TYPE_INT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd0,
                          ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
     }
-    *param_3 = pOVar3->minvalue + (pOVar4->current).integer;
-    iVar2 = 1;
+    *result = pOVar2->minvalue + (pOVar3->current).integer;
+    iVar1 = 1;
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -311,65 +311,65 @@ CG_GetOmnvar_IntegerByName
 
 int __cdecl
 CG_GetOmnvar_BooleanByName
-          (LocalClientNum_t param_1,char *param_2,bool *param_3,OmnvarDef **param_4,
-          OmnvarData **param_5)
+          (LocalClientNum_t localClientNum,char *name,bool *result,OmnvarDef **optionalOutDef,
+          OmnvarData **optionalOutData)
 
 {
-  uint uVar1;
-  int iVar2;
-  OmnvarDef *pOVar3;
-  OmnvarData *pOVar4;
+  uint idx;
+  int iVar1;
+  OmnvarDef *pOVar2;
+  OmnvarData *pOVar3;
   
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (result == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = BG_Omnvar_GetIndexByName(param_2);
-  if (uVar1 == 0xffffffff) {
+  idx = BG_Omnvar_GetIndexByName(name);
+  if (idx == 0xffffffff) {
     Com_PrintError(1,"CG_Omnvar_GetDataDefsByName: failed retrieving data defs for omnvar \'%s\'\n")
     ;
     Com_PrintError(1,"CG_GetOmnvar_BooleanByName: failed retrieving data defs for omnvar \'%s\'\n");
-    iVar2 = 0;
+    iVar1 = 0;
   }
   else {
-    pOVar3 = BG_Omnvar_GetDef(uVar1);
-    pOVar4 = CG_Omnvar_GetData(param_1,uVar1);
-    if (param_4 != (OmnvarDef **)0x0) {
-      *param_4 = pOVar3;
+    pOVar2 = BG_Omnvar_GetDef(idx);
+    pOVar3 = CG_Omnvar_GetData(localClientNum,idx);
+    if (optionalOutDef != (OmnvarDef **)0x0) {
+      *optionalOutDef = pOVar2;
     }
-    if (param_5 != (OmnvarData **)0x0) {
-      *param_5 = pOVar4;
+    if (optionalOutData != (OmnvarData **)0x0) {
+      *optionalOutData = pOVar3;
     }
-    if (pOVar3 == (OmnvarDef *)0x0) {
+    if (pOVar2 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe0,
                          ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    if (pOVar4 == (OmnvarData *)0x0) {
+    if (pOVar3 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe1,
                          ASSERT_TYPE_ASSERT,"(data)","%s");
     }
-    if (pOVar3->type != OMNVAR_TYPE_BOOL) {
+    if (pOVar2->type != OMNVAR_TYPE_BOOL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe2,
                          ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_BOOL)","%s");
     }
-    *param_3 = (pOVar4->current).enabled;
-    iVar2 = 1;
+    *result = (pOVar3->current).enabled;
+    iVar1 = 1;
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -379,58 +379,58 @@ CG_GetOmnvar_BooleanByName
 
 int __cdecl
 CG_GetOmnvar_StringByName
-          (LocalClientNum_t param_1,char *param_2,char **param_3,OmnvarDef **param_4,
-          OmnvarData **param_5)
+          (LocalClientNum_t localClientNum,char *name,char **result,OmnvarDef **optionalOutDef,
+          OmnvarData **optionalOutData)
 
 {
-  uint uVar1;
-  int iVar2;
-  OmnvarDef *pOVar3;
-  OmnvarData *pOVar4;
+  uint idx;
+  int iVar1;
+  OmnvarDef *def;
+  OmnvarData *data;
   
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_3 == (char **)0x0) {
+  if (result == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = BG_Omnvar_GetIndexByName(param_2);
-  if (uVar1 == 0xffffffff) {
+  idx = BG_Omnvar_GetIndexByName(name);
+  if (idx == 0xffffffff) {
     Com_PrintError(1,"CG_Omnvar_GetDataDefsByName: failed retrieving data defs for omnvar \'%s\'\n")
     ;
     Com_PrintError(1,"CG_GetOmnvar_StringByName: failed retrieving data defs for omnvar \'%s\'\n");
-    iVar2 = 0;
+    iVar1 = 0;
   }
   else {
-    pOVar3 = BG_Omnvar_GetDef(uVar1);
-    pOVar4 = CG_Omnvar_GetData(param_1,uVar1);
-    if (param_4 != (OmnvarDef **)0x0) {
-      *param_4 = pOVar3;
+    def = BG_Omnvar_GetDef(idx);
+    data = CG_Omnvar_GetData(localClientNum,idx);
+    if (optionalOutDef != (OmnvarDef **)0x0) {
+      *optionalOutDef = def;
     }
-    if (param_5 != (OmnvarData **)0x0) {
-      *param_5 = pOVar4;
+    if (optionalOutData != (OmnvarData **)0x0) {
+      *optionalOutData = data;
     }
-    iVar2 = BG_Omnvar_GetNCString(pOVar3,pOVar4,param_3);
-    if (iVar2 == 0) {
+    iVar1 = BG_Omnvar_GetNCString(def,data,result);
+    if (iVar1 == 0) {
       Com_PrintError(1,
                      "CG_GetOmnvar_StringByName: failed finding net const string for omnvar \'%s\'\n"
                     );
-      iVar2 = 0;
+      iVar1 = 0;
     }
     else {
-      iVar2 = 1;
+      iVar1 = 1;
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -438,7 +438,7 @@ CG_GetOmnvar_StringByName
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Omnvar_InitDefaults(LocalClientNum_t param_1)
+void __cdecl CG_Omnvar_InitDefaults(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -449,14 +449,14 @@ void __cdecl CG_Omnvar_InitDefaults(LocalClientNum_t param_1)
   uVar2 = BG_Omnvar_PerGameCount();
   uVar3 = BG_Omnvar_PerClientCount();
   uVar4 = BG_Omnvar_PerPlayerstateCount();
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = (uVar2 + uVar3 + uVar4) * param_1;
+  uVar4 = (uVar2 + uVar3 + uVar4) * localClientNum;
   uVar2 = BG_Omnvar_PerGameCount();
   uVar3 = BG_Omnvar_PerClientCount();
   if (uVar2 != 0) {
@@ -541,30 +541,30 @@ void __cdecl CG_Omnvar_InitDefaults(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-uint __cdecl CG_Omnvar_GetTime(OmnvarDef *param_1,OmnvarData *param_2,LocalClientNum_t param_3)
+uint __cdecl CG_Omnvar_GetTime(OmnvarDef *def,OmnvarData *data,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   uint uVar3;
   
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (def == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_2 == (OmnvarData *)0x0) {
+  if (data == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_1->type != OMNVAR_TYPE_TIME) {
+  if (def->type != OMNVAR_TYPE_TIME) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_TIME)","%s");
   }
-  uVar3 = (param_2->current).unsignedInteger;
-  if ((uVar3 != 0) && ((param_1->flags & 4) != 0)) {
+  uVar3 = (data->current).unsignedInteger;
+  if ((uVar3 != 0) && ((def->flags & 4) != 0)) {
     bVar1 = Com_GameMode_SupportsFeature(OMNVARS_MULTIPLAYER);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -573,7 +573,7 @@ uint __cdecl CG_Omnvar_GetTime(OmnvarDef *param_1,OmnvarData *param_2,LocalClien
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::OMNVARS_MULTIPLAYER ))"
                          ,"%s");
     }
-    pcVar2 = CG_GetLocalClientGlobals(param_3);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     uVar3 = uVar3 + (pcVar2->predictedPlayerState).deltaTime;
   }
   return uVar3;
@@ -587,43 +587,43 @@ uint __cdecl CG_Omnvar_GetTime(OmnvarDef *param_1,OmnvarData *param_2,LocalClien
 
 void __cdecl
 CG_Omnvar_Interpolate
-          (LocalClientNum_t param_1,OmnvarDef *param_2,OmnvarData *param_3,OmnvarData *param_4,
-          OmnvarData *param_5,float param_6,OmnvarData *param_7)
+          (LocalClientNum_t localClientNum,OmnvarDef *def,OmnvarData *oldData,OmnvarData *newData,
+          OmnvarData *currentData,float lerpValue,OmnvarData *outData)
 
 {
   OmnvarType OVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  lua_State *plVar4;
-  int iVar5;
-  float fVar6;
+  lua_State *luaVM;
+  int controllerIndex;
+  float fVar4;
   
-  OVar1 = param_2->type;
+  OVar1 = def->type;
   if (OVar1 == OMNVAR_TYPE_FLOAT) {
-    fVar6 = (param_4->current).value;
-    if (fVar6 == (param_5->current).value) {
+    fVar4 = (newData->current).value;
+    if (fVar4 == (currentData->current).value) {
       return;
     }
-    if (param_2->userType == OMNVAR_USER_TYPE_ANGLE) {
-      fVar6 = (fVar6 - (param_3->current).value) * 0.0027777778;
-      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 + 0.5)),1);
-      fVar6 = (fVar6 - auVar3._0_4_) * 360.0 * param_6 + (param_3->current).value;
+    if (def->userType == OMNVAR_USER_TYPE_ANGLE) {
+      fVar4 = (fVar4 - (oldData->current).value) * 0.0027777778;
+      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar4 + 0.5)),1);
+      fVar4 = (fVar4 - auVar3._0_4_) * 360.0 * lerpValue + (oldData->current).value;
     }
     else {
-      fVar6 = (1.0 - param_6) * (param_3->current).value + fVar6 * param_6;
+      fVar4 = (1.0 - lerpValue) * (oldData->current).value + fVar4 * lerpValue;
     }
-    (param_7->current).value = fVar6;
+    (outData->current).value = fVar4;
   }
   else if (OVar1 == OMNVAR_TYPE_INT) {
-    if ((param_5->current).integer == (param_4->current).unsignedInteger) {
+    if ((currentData->current).integer == (newData->current).unsignedInteger) {
       return;
     }
-    auVar3 = vcvtdq2ps_avx(ZEXT416((param_3->current).unsignedInteger));
-    auVar2 = vcvtdq2ps_avx(ZEXT416((param_4->current).unsignedInteger));
+    auVar3 = vcvtdq2ps_avx(ZEXT416((oldData->current).unsignedInteger));
+    auVar2 = vcvtdq2ps_avx(ZEXT416((newData->current).unsignedInteger));
     auVar3 = vroundss_avx(ZEXT816(0),
-                          ZEXT416((uint)(auVar3._0_4_ * (1.0 - param_6) + auVar2._0_4_ * param_6 +
-                                        0.5)),1);
-    (param_7->current).integer = (int)auVar3._0_4_;
+                          ZEXT416((uint)(auVar3._0_4_ * (1.0 - lerpValue) + auVar2._0_4_ * lerpValue
+                                        + 0.5)),1);
+    (outData->current).integer = (int)auVar3._0_4_;
   }
   else {
     if (OVar1 != OMNVAR_TYPE_TIME) {
@@ -633,24 +633,25 @@ CG_Omnvar_Interpolate
                          "CG_Omnvar_UpdateInterpolation - Cannot interpolate for non-numeric omnvar!"
                         );
     }
-    if (param_2->userType == OMNVAR_USER_TYPE_NOTIFY) {
+    if (def->userType == OMNVAR_USER_TYPE_NOTIFY) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x134,
                          ASSERT_TYPE_ASSERT,"(def->userType != OMNVAR_USER_TYPE_NOTIFY)","%s");
     }
-    if ((param_5->current).integer == (param_4->current).unsignedInteger) {
+    if ((currentData->current).integer == (newData->current).unsignedInteger) {
       return;
     }
     auVar3 = vroundss_avx(ZEXT816(0),
-                          ZEXT416((uint)((float)(param_3->current).unsignedInteger * (1.0 - param_6)
-                                         + (float)(param_4->current).unsignedInteger * param_6 + 0.5
+                          ZEXT416((uint)((float)(oldData->current).unsignedInteger *
+                                         (1.0 - lerpValue) +
+                                         (float)(newData->current).unsignedInteger * lerpValue + 0.5
                                         )),1);
-    (param_7->current).integer = (int)auVar3._0_4_;
+    (outData->current).integer = (int)auVar3._0_4_;
   }
-  plVar4 = LUI_luaVM;
-  if ((param_2->flags & 1) != 0) {
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    LUI_NotifyOmnvarChanged(iVar5,param_2,param_7,plVar4);
+  luaVM = LUI_luaVM;
+  if ((def->flags & 1) != 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    LUI_NotifyOmnvarChanged(controllerIndex,def,outData,luaVM);
   }
   return;
 }
@@ -685,7 +686,8 @@ CG_Omnvar_Interpolate
 
 void __cdecl
 CG_Omnvar_UpdateInterpolation
-          (LocalClientNum_t param_1,uint param_2,OmnvarData *param_3,OmnvarData *param_4)
+          (LocalClientNum_t localClientNum,uint perSnapOmnvarCount,OmnvarData *oldSnapOmnvars,
+          OmnvarData *newSnapOmnvars)
 
 {
   snapshot_t *psVar1;
@@ -697,72 +699,73 @@ CG_Omnvar_UpdateInterpolation
   uint uVar7;
   cg_t *pcVar8;
   OmnvarDef *pOVar9;
-  OmnvarData *pOVar10;
+  OmnvarData *currentData;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  cg_t *pcVar13;
-  ulonglong uVar14;
-  int iVar15;
-  ulonglong uVar16;
-  float fVar17;
+  cg_t *pcVar12;
+  ulonglong uVar13;
+  int iVar14;
+  ulonglong uVar15;
+  float fVar16;
   
-  if (param_3 == (OmnvarData *)0x0) {
+  if (oldSnapOmnvars == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_omnvar.cpp",0x171,
                        ASSERT_TYPE_ASSERT,"(oldSnapOmnvars)","%s");
   }
-  if (param_4 != (OmnvarData *)0x0) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
+  if (newSnapOmnvars != (OmnvarData *)0x0) {
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
     psVar1 = pcVar8->nextSnap;
     psVar2 = pcVar8->snap;
-    iVar15 = psVar2->serverTime;
-    if (psVar1->serverTime == iVar15) {
-      fVar17 = 1.0;
+    iVar14 = psVar2->serverTime;
+    if (psVar1->serverTime == iVar14) {
+      fVar16 = 1.0;
     }
     else {
-      fVar17 = (float)(pcVar8->time - iVar15) / (float)(psVar1->serverTime - iVar15);
+      fVar16 = (float)(pcVar8->time - iVar14) / (float)(psVar1->serverTime - iVar14);
     }
-    fVar17 = I_fclamp(fVar17,0.0,1.0);
-    uVar16 = 0;
-    uVar14 = uVar16;
-    if (param_2 != 0) {
+    fVar16 = I_fclamp(fVar16,0.0,1.0);
+    uVar15 = 0;
+    uVar13 = uVar15;
+    if (perSnapOmnvarCount != 0) {
       do {
-        uVar3 = (uint)uVar14;
+        uVar3 = (uint)uVar13;
         pOVar9 = BG_Omnvar_GetDef(uVar3);
         if ((pOVar9->flags & 8) != 0) {
-          pOVar10 = CG_Omnvar_GetData(param_1,uVar3);
+          currentData = CG_Omnvar_GetData(localClientNum,uVar3);
           CG_Omnvar_Interpolate
-                    (param_1,pOVar9,param_3 + uVar14,param_4 + uVar14,pOVar10,fVar17,pOVar10);
+                    (localClientNum,pOVar9,oldSnapOmnvars + uVar13,newSnapOmnvars + uVar13,
+                     currentData,fVar16,currentData);
         }
-        uVar14 = (ulonglong)(uVar3 + 1);
-      } while (uVar3 + 1 < param_2);
+        uVar13 = (ulonglong)(uVar3 + 1);
+      } while (uVar3 + 1 < perSnapOmnvarCount);
     }
-    lVar11 = (**(code **)(psVar1->_padding_ + 8))(psVar1,param_1);
-    lVar12 = (**(code **)(psVar2->_padding_ + 8))(psVar2,param_1);
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
+    lVar10 = (**(code **)(psVar1->_padding_ + 8))(psVar1,localClientNum);
+    lVar11 = (**(code **)(psVar2->_padding_ + 8))(psVar2,localClientNum);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
     uVar3 = BG_Omnvar_PerGameCount();
     uVar4 = BG_Omnvar_PerClientCount();
     uVar5 = BG_Omnvar_PerPlayerstateCount();
     uVar6 = BG_Omnvar_PerGameCount();
     uVar7 = BG_Omnvar_PerClientCount();
-    iVar15 = (uVar3 + uVar4 + uVar5) * param_1 + uVar6 + uVar7;
-    pcVar13 = CG_GetLocalClientGlobals(param_1);
+    iVar14 = (uVar3 + uVar4 + uVar5) * localClientNum + uVar6 + uVar7;
+    pcVar12 = CG_GetLocalClientGlobals(localClientNum);
     uVar3 = BG_Omnvar_PerPlayerstateCount();
     if (uVar3 != 0) {
       do {
-        uVar3 = (int)uVar16 + iVar15;
-        pOVar9 = BG_Omnvar_GetDef((param_2 - iVar15) + uVar3);
+        uVar3 = (int)uVar15 + iVar14;
+        pOVar9 = BG_Omnvar_GetDef((perSnapOmnvarCount - iVar14) + uVar3);
         if ((pOVar9->flags & 8) != 0) {
           CG_Omnvar_Interpolate
-                    (param_1,pOVar9,(OmnvarData *)(lVar12 + 0x4fd0 + uVar16 * 8),
-                     (OmnvarData *)(lVar11 + 0x4fd0 + uVar16 * 8),s_localClientOmnvars + uVar3,
-                     fVar17,(pcVar8->predictedPlayerState).rxvOmnvars + uVar16);
+                    (localClientNum,pOVar9,(OmnvarData *)(lVar11 + 0x4fd0 + uVar15 * 8),
+                     (OmnvarData *)(lVar10 + 0x4fd0 + uVar15 * 8),s_localClientOmnvars + uVar3,
+                     fVar16,(pcVar8->predictedPlayerState).rxvOmnvars + uVar15);
           s_localClientOmnvars[uVar3].current =
-               (pcVar8->predictedPlayerState).rxvOmnvars[uVar16].current;
-          s_localClientOmnvars[uVar3].timeModified = pcVar13->time;
+               (pcVar8->predictedPlayerState).rxvOmnvars[uVar15].current;
+          s_localClientOmnvars[uVar3].timeModified = pcVar12->time;
         }
-        uVar4 = (int)uVar16 + 1;
-        uVar16 = (ulonglong)uVar4;
+        uVar4 = (int)uVar15 + 1;
+        uVar15 = (ulonglong)uVar4;
         uVar3 = BG_Omnvar_PerPlayerstateCount();
       } while (uVar4 < uVar3);
     }
@@ -801,27 +804,27 @@ CG_Omnvar_UpdateInterpolation
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Omnvar_UpdatePmoveValues(LocalClientNum_t param_1)
+void __cdecl CG_Omnvar_UpdatePmoveValues(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
-  uint uVar2;
-  cg_t *pcVar3;
-  OmnvarData *pOVar4;
-  uint uVar5;
+  uint omnIdx;
+  cg_t *pcVar2;
+  OmnvarData *data;
+  uint pmoveIdx;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if ((pcVar3 != (cg_t *)0x0) && (uVar1 = BG_Omnvar_PmoveCount(), uVar1 != 0)) {
-    uVar5 = 0;
-    (pcVar3->omnvarPmoveData).currentBufferIndex =
-         ((pcVar3->omnvarPmoveData).currentBufferIndex + 1) % 10;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if ((pcVar2 != (cg_t *)0x0) && (uVar1 = BG_Omnvar_PmoveCount(), uVar1 != 0)) {
+    pmoveIdx = 0;
+    (pcVar2->omnvarPmoveData).currentBufferIndex =
+         ((pcVar2->omnvarPmoveData).currentBufferIndex + 1) % 10;
     if (uVar1 != 0) {
       do {
-        uVar2 = BG_Omnvar_PmoveIndexToPrimaryIndex(uVar5);
-        pOVar4 = CG_Omnvar_GetData(param_1,uVar2);
-        BG_Omnvar_InsertPmoveValue(pOVar4,uVar5,&pcVar3->omnvarPmoveData);
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < uVar1);
+        omnIdx = BG_Omnvar_PmoveIndexToPrimaryIndex(pmoveIdx);
+        data = CG_Omnvar_GetData(localClientNum,omnIdx);
+        BG_Omnvar_InsertPmoveValue(data,pmoveIdx,&pcVar2->omnvarPmoveData);
+        pmoveIdx = pmoveIdx + 1;
+      } while (pmoveIdx < uVar1);
     }
   }
   return;

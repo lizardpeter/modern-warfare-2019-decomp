@@ -31,11 +31,11 @@ bdClansUserMembershipProposal::bdClansUserMembershipProposal(bdClansUserMembersh
 
 bdClansUserMembershipProposal * __thiscall
 bdClansUserMembershipProposal::bdClansUserMembershipProposal
-          (bdClansUserMembershipProposal *this,bdUserAccountID *param_1)
+          (bdClansUserMembershipProposal *this,bdUserAccountID *user)
 
 {
-  char *pcVar1;
-  bdStructUserDetails *pbVar2;
+  char *accountType;
+  bdStructUserDetails *other;
   int in_R8D;
   undefined1 auStack_118 [32];
   uint local_f8;
@@ -54,7 +54,7 @@ bdClansUserMembershipProposal::bdClansUserMembershipProposal
   }
   local_f8 = (uint)(in_R8D != 0);
   local_e0 = this;
-  local_d8 = param_1;
+  local_d8 = user;
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
@@ -62,22 +62,22 @@ bdClansUserMembershipProposal::bdClansUserMembershipProposal
   bdStructUserDetails::bdStructUserDetails(&this->m_user);
   this->m_role = 0;
   this->m_attachmentSize = 0;
-  pcVar1 = bdUserAccountID::getAccountType(param_1);
-  local_f0[0] = bdUserAccountID::getUserID(param_1);
-  pbVar2 = bdStructUserDetails::bdStructUserDetails((bdStructUserDetails *)local_c8,local_f0,pcVar1)
-  ;
-  bdUserDetails::operator=((bdUserDetails *)&this->m_user,(bdUserDetails *)pbVar2);
+  accountType = bdUserAccountID::getAccountType(user);
+  local_f0[0] = bdUserAccountID::getUserID(user);
+  other = bdStructUserDetails::bdStructUserDetails
+                    ((bdStructUserDetails *)local_c8,local_f0,accountType);
+  bdUserDetails::operator=((bdUserDetails *)&this->m_user,(bdUserDetails *)other);
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_attachment +
              (longlong)*(int *)(*(longlong *)&(this->m_user).field_0x88 + 4) + -0x20),
-             (bdReferencable *)
-             (&pbVar2->field_0x88 + *(int *)(*(longlong *)&pbVar2->field_0x88 + 4)));
+             (bdReferencable *)(&other->field_0x88 + *(int *)(*(longlong *)&other->field_0x88 + 4)))
+  ;
   bdStructBufferSerializable::~bdStructBufferSerializable(&local_38);
   bdUserDetails::~bdUserDetails((bdUserDetails *)(local_c8 + 0x80));
   bdReferencable::~bdReferencable((bdReferencable *)&local_38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
   return this;
 }
 
@@ -89,13 +89,13 @@ bdClansUserMembershipProposal::getUser
           (bdClansUserMembershipProposal *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID((bdUserDetails *)&this->m_user);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -155,11 +155,11 @@ uchar * __thiscall bdClansUserMembershipProposal::getAttachment(bdClansUserMembe
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdClansUserMembershipProposal::setUser(bdClansUserMembershipProposal *this,bdUserAccountID *param_1)
+bdClansUserMembershipProposal::setUser(bdClansUserMembershipProposal *this,bdUserAccountID *user)
 
 {
-  char *pcVar1;
-  bdStructUserDetails *pbVar2;
+  char *accountType;
+  bdStructUserDetails *other;
   undefined1 auStack_108 [32];
   ulong64 local_e8 [2];
   bdUserAccountID *local_d8;
@@ -168,23 +168,23 @@ bdClansUserMembershipProposal::setUser(bdClansUserMembershipProposal *this,bdUse
   
   local_e8[1] = 0xfffffffffffffffe;
   local_38._16_8_ = __security_cookie ^ (ulonglong)auStack_108;
-  local_d8 = param_1;
-  pcVar1 = bdUserAccountID::getAccountType(param_1);
-  local_e8[0] = bdUserAccountID::getUserID(param_1);
-  pbVar2 = bdStructUserDetails::bdStructUserDetails((bdStructUserDetails *)local_c8,local_e8,pcVar1)
-  ;
-  bdUserDetails::operator=((bdUserDetails *)&this->m_user,(bdUserDetails *)pbVar2);
+  local_d8 = user;
+  accountType = bdUserAccountID::getAccountType(user);
+  local_e8[0] = bdUserAccountID::getUserID(user);
+  other = bdStructUserDetails::bdStructUserDetails
+                    ((bdStructUserDetails *)local_c8,local_e8,accountType);
+  bdUserDetails::operator=((bdUserDetails *)&this->m_user,(bdUserDetails *)other);
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_attachment +
              (longlong)*(int *)(*(longlong *)&(this->m_user).field_0x88 + 4) + -0x20),
-             (bdReferencable *)
-             (&pbVar2->field_0x88 + *(int *)(*(longlong *)&pbVar2->field_0x88 + 4)));
+             (bdReferencable *)(&other->field_0x88 + *(int *)(*(longlong *)&other->field_0x88 + 4)))
+  ;
   bdStructBufferSerializable::~bdStructBufferSerializable(&local_38);
   bdUserDetails::~bdUserDetails((bdUserDetails *)(local_c8 + 0x80));
   bdReferencable::~bdReferencable((bdReferencable *)&local_38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
   return;
 }
 
@@ -192,10 +192,10 @@ bdClansUserMembershipProposal::setUser(bdClansUserMembershipProposal *this,bdUse
 // 14367AD60  setRole  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansusermembershipproposal.cpp:60)
 
 void __thiscall
-bdClansUserMembershipProposal::setRole(bdClansUserMembershipProposal *this,ushort param_1)
+bdClansUserMembershipProposal::setRole(bdClansUserMembershipProposal *this,ushort role)
 
 {
-  this->m_role = param_1;
+  this->m_role = role;
   return;
 }
 
@@ -204,12 +204,12 @@ bdClansUserMembershipProposal::setRole(bdClansUserMembershipProposal *this,ushor
 
 bool __thiscall
 bdClansUserMembershipProposal::setAttachment
-          (bdClansUserMembershipProposal *this,uchar *param_1,uint param_2)
+          (bdClansUserMembershipProposal *this,uchar *attachment,uint attachmentSize)
 
 {
-  if (param_2 < 0x401) {
-    this->m_attachmentSize = param_2;
-    memcpy(this->m_attachment,param_1,(ulonglong)param_2);
+  if (attachmentSize < 0x401) {
+    this->m_attachmentSize = attachmentSize;
+    memcpy(this->m_attachment,attachment,(ulonglong)attachmentSize);
     return true;
   }
   return false;
@@ -220,15 +220,15 @@ bdClansUserMembershipProposal::setAttachment
 
 bool __thiscall
 bdClansUserMembershipProposal::serialize
-          (bdClansUserMembershipProposal *this,bdStructBufferSerializer *param_1)
+          (bdClansUserMembershipProposal *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
+                    (serializer,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt16(param_1,2,this->m_role);
+    bVar1 = bdStructBufferSerializer::writeUInt16(serializer,2,this->m_role);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14367acb7;
@@ -239,7 +239,7 @@ LAB_14367acb7:
   if (this->m_attachmentSize != 0) {
     if (bVar1 != false) {
       bVar1 = bdStructBufferSerializer::writeBlob
-                        (param_1,3,this->m_attachment,this->m_attachmentSize);
+                        (serializer,3,this->m_attachment,this->m_attachmentSize);
       if (bVar1) {
         return true;
       }
@@ -254,18 +254,18 @@ LAB_14367acb7:
 
 bool __thiscall
 bdClansUserMembershipProposal::deserialize
-          (bdClansUserMembershipProposal *this,bdStructBufferDeserializer *param_1)
+          (bdClansUserMembershipProposal *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt16(param_1,2,&this->m_role);
+    bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,2,&this->m_role);
     if (bVar1) {
       bVar1 = bdStructBufferDeserializer::readBlob
-                        (param_1,3,this->m_attachment,0x400,&this->m_attachmentSize);
+                        (deserializer,3,this->m_attachment,0x400,&this->m_attachmentSize);
       if (bVar1) {
         return true;
       }

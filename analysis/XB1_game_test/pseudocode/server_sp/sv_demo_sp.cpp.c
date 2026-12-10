@@ -24,7 +24,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Removing unreachable block (ram,0x0001426d01c1) */
 
-void __cdecl SV_DemoSP_HistoryFree(uchar *param_1,ulong64 param_2)
+void __cdecl SV_DemoSP_HistoryFree(uchar *ptr,ulong64 size)
 
 {
   SvDemo *pSVar1;
@@ -40,8 +40,8 @@ void __cdecl SV_DemoSP_HistoryFree(uchar *param_1,ulong64 param_2)
   uVar3 = 0;
   while( true ) {
     iVar2 = (int)uVar3;
-    if ((SvDemo::ms_gServerDemoSystem + (longlong)iVar2 * 0xc0a00 + 3 <= param_1) &&
-       (param_1 < SvDemo::ms_gServerDemoSystem + (longlong)iVar2 * 0xc0a00 + 0xc0a03)) break;
+    if ((SvDemo::ms_gServerDemoSystem + (longlong)iVar2 * 0xc0a00 + 3 <= ptr) &&
+       (ptr < SvDemo::ms_gServerDemoSystem + (longlong)iVar2 * 0xc0a00 + 0xc0a03)) break;
     uVar3 = (ulonglong)(iVar2 + 1U);
     if (1 < (int)(iVar2 + 1U)) {
                     /* WARNING: Subroutine does not return */
@@ -50,14 +50,14 @@ void __cdecl SV_DemoSP_HistoryFree(uchar *param_1,ulong64 param_2)
                          "SV_GetBufferIndex: ptr 0x%p isn\'t in either of the history buffers.\n");
     }
   }
-  if ((ulonglong)SvDemo::ms_gServerDemoSystem[uVar3 + 0x181403] < param_2) {
+  if ((ulonglong)SvDemo::ms_gServerDemoSystem[uVar3 + 0x181403] < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(svDemo->m_bufSize[bufferIndex] >= size)","%s");
   }
   SvDemo::ms_gServerDemoSystem[uVar3 + 0x181403] =
-       (SvDemo)((longlong)SvDemo::ms_gServerDemoSystem[uVar3 + 0x181403] - param_2);
-  if (param_1 == &pSVar1[uVar3 * 0xc0a00 + 3].field_0x0 + (longlong)pSVar1[uVar3 + 0x181403]) {
+       (SvDemo)((longlong)SvDemo::ms_gServerDemoSystem[uVar3 + 0x181403] - size);
+  if (ptr == &pSVar1[uVar3 * 0xc0a00 + 3].field_0x0 + (longlong)pSVar1[uVar3 + 0x181403]) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -77,7 +77,7 @@ void __cdecl SV_DemoSP_HistoryFree(uchar *param_1,ulong64 param_2)
 
 /* WARNING: Removing unreachable block (ram,0x0001426d003e) */
 
-int __cdecl SV_DemoSP_HistoryAlloc(server_demo_history_t *param_1,uchar **param_2,ulong64 param_3)
+int __cdecl SV_DemoSP_HistoryAlloc(server_demo_history_t *history,uchar **pData,ulong64 size)
 
 {
   ulonglong uVar1;
@@ -88,23 +88,23 @@ int __cdecl SV_DemoSP_HistoryAlloc(server_demo_history_t *param_1,uchar **param_
   longlong lVar6;
   
   pSVar4 = SvDemo::ms_gServerDemoSystem;
-  if (param_3 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,"( ( size > 0 ) )","( size ) = %zu");
   }
-  if (param_1 != (server_demo_history_t *)0x0) {
+  if (history != (server_demo_history_t *)0x0) {
     if (SvDemo::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.h",0x80,
                          ASSERT_TYPE_ASSERT,"( ms_allocatedType == GameModeType::SP )","%s");
     }
-    if (param_1 == (server_demo_history_t *)(SvDemo::ms_gServerDemoSystem + 0x182ddf)) {
+    if (history == (server_demo_history_t *)(SvDemo::ms_gServerDemoSystem + 0x182ddf)) {
       lVar5 = 0x605000;
       lVar6 = 0xc0a020;
     }
     else {
-      if (param_1 != (server_demo_history_t *)(SvDemo::ms_gServerDemoSystem + 0x181405)) {
+      if (history != (server_demo_history_t *)(SvDemo::ms_gServerDemoSystem + 0x181405)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xd3,
                            ASSERT_TYPE_ASSERT,"(history == &svDemo->m_historyBuffers[0])","%s");
@@ -113,14 +113,14 @@ int __cdecl SV_DemoSP_HistoryAlloc(server_demo_history_t *param_1,uchar **param_
       lVar6 = 0xc0a018;
     }
     lVar2 = *(longlong *)(&SvDemo::ms_gServerDemoSystem->field_0x0 + lVar6);
-    uVar1 = lVar2 + param_3;
+    uVar1 = lVar2 + size;
     if (0x605000 < uVar1) {
       Com_PrintError(1,"SV_HistoryAlloc failed. Needed %zd more memory\n");
     }
     else {
       pSVar3 = SvDemo::ms_gServerDemoSystem + 3;
-      *param_2 = &pSVar3->field_0x0 + lVar2 + lVar5;
-      memset(&pSVar3->field_0x0 + lVar2 + lVar5,0,param_3);
+      *pData = &pSVar3->field_0x0 + lVar2 + lVar5;
+      memset(&pSVar3->field_0x0 + lVar2 + lVar5,0,size);
       *(ulonglong *)(&pSVar4->field_0x0 + lVar6) = uVar1;
     }
     return (uint)(0x605000 >= uVar1);
@@ -142,20 +142,20 @@ uint __cdecl SvDemoSP::GetServerDemoMessageSize(void)
 
 // 1426CD2A0  InitServerDemoMessageMem  (server_sp/sv_demo_sp.cpp:284)
 
-void __thiscall SvDemoSP::InitServerDemoMessageMem(SvDemoSP *this,uchar *param_1,ulong64 param_2)
+void __thiscall SvDemoSP::InitServerDemoMessageMem(SvDemoSP *this,uchar *mem,ulong64 size)
 
 {
-  if (param_1 == (uchar *)0x0) {
+  if (mem == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(mem)","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  if (param_2 != 0x800000) {
+  if (size != 0x800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"( GetServerDemoMessageSize() ) == ( size )",
@@ -172,7 +172,7 @@ void __thiscall SvDemoSP::InitServerDemoMessageMem(SvDemoSP *this,uchar *param_1
                        ASSERT_TYPE_ASSERT,"(m_msgBufSize == 0)","%s");
   }
   this->m_msgBufSize = 0x800000;
-  this->m_msgBuf = param_1;
+  this->m_msgBuf = mem;
   Com_Printf(0,"SvDemoSP::InitServerDemoMessageMem() %zukb total\n");
   return;
 }
@@ -189,13 +189,13 @@ void __thiscall SvDemoSP::InitServerDemoMessageMem(SvDemoSP *this,uchar *param_1
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl SV_DemoSP_MsgAlloc(uint param_1)
+bool __cdecl SV_DemoSP_MsgAlloc(uint maxsize)
 
 {
   SvDemo SVar1;
   
   SVar1._4_4_ = 0;
-  SVar1._0_4_ = param_1;
+  SVar1._0_4_ = maxsize;
   if (sv_demo.msg.data != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",300,
@@ -258,7 +258,7 @@ void __cdecl SV_DemoSP_CheckSize(void)
 // 1426CEAE0  SV_DemoSP_FindMarkSkip  (server_sp/sv_demo_sp.cpp:582)
 // global g_numFileMarkSkips 15505f364 HighGlobal int (4)
 
-FileMarkSkip * __cdecl SV_DemoSP_FindMarkSkip(char *param_1)
+FileMarkSkip * __cdecl SV_DemoSP_FindMarkSkip(char *name)
 
 {
   FileMarkSkip *pFVar1;
@@ -281,15 +281,15 @@ LAB_1426ceb22:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_1;
+  pbVar6 = (byte *)name;
   lVar8 = 0x7fffffff;
   do {
-    bVar2 = pbVar6[(longlong)pFVar1 - (longlong)param_1];
+    bVar2 = pbVar6[(longlong)pFVar1 - (longlong)name];
     uVar4 = (uint)bVar2;
     bVar3 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -324,7 +324,7 @@ LAB_1426ceb22:
 // global g_fileTimeHistory 1486c00c0 HighGlobal sysFileHandle_t (8)
 // global g_numFileSkips 15505f360 HighGlobal int (4)
 
-void __cdecl SV_DemoSP_TruncateHistoryTimeCache(int param_1)
+void __cdecl SV_DemoSP_TruncateHistoryTimeCache(int maxTime)
 
 {
   int iVar1;
@@ -338,7 +338,7 @@ void __cdecl SV_DemoSP_TruncateHistoryTimeCache(int param_1)
   if (0 < g_numFileSkips) {
     pFVar2 = g_fileSkips;
     do {
-      if (param_1 < pFVar2->time) break;
+      if (maxTime < pFVar2->time) break;
       iVar1 = iVar1 + 1;
       pFVar2 = pFVar2 + 2;
     } while (iVar1 < g_numFileSkips);
@@ -366,13 +366,13 @@ void __cdecl SV_DemoSP_TruncateHistoryTimeCache(int param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_EndDemo(char *param_1)
+void __cdecl SV_DemoSP_EndDemo(char *errorMessage)
 
 {
   CLPauseReason CVar1;
-  int iVar2;
-  SvGameGlobalsSP *pSVar3;
-  SvGameModeApplication *pSVar4;
+  int maxTime;
+  SvGameGlobalsSP *pSVar2;
+  SvGameModeApplication *pSVar3;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -384,7 +384,7 @@ void __cdecl SV_DemoSP_EndDemo(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(!sv_demo.recording)","%s");
   }
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((errorMessage == (char *)0x0) || (*errorMessage == '\0')) {
     G_Main_GetTime();
     Com_Printf(0xf,"End of replay at time %d (%d).\n");
     sv_demo.recording = true;
@@ -396,8 +396,8 @@ void __cdecl SV_DemoSP_EndDemo(char *param_1)
         g_history = (server_demo_history_t *)0x0;
       }
     }
-    iVar2 = G_Main_GetTime();
-    SV_DemoSP_TruncateHistoryTimeCache(iVar2);
+    maxTime = G_Main_GetTime();
+    SV_DemoSP_TruncateHistoryTimeCache(maxTime);
   }
   else {
     Com_Printf(0xf,"Aborted replay due to inconsistency:\n%s.\n");
@@ -407,17 +407,17 @@ void __cdecl SV_DemoSP_EndDemo(char *param_1)
   sv_demo.playing = false;
   sv_demo.nextFramePos = -1;
   sv_demo.forwardTime = 0;
-  pSVar3 = SvGameGlobalsSP::GetSvGameGlobalsSP();
-  pSVar4 = SvGameModeApplication::GetActiveServerApplication();
-  if (pSVar4->m_frameDuration == 0) {
+  pSVar2 = SvGameGlobalsSP::GetSvGameGlobalsSP();
+  pSVar3 = SvGameModeApplication::GetActiveServerApplication();
+  if (pSVar3->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
                        ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
                        "%s\n\tFrame duration has not been initialized");
   }
-  if ((int)(uint)sv_demo.residualTime < (int)pSVar4->m_frameDuration) {
-    pSVar3->demoResetTimeResidual = true;
-    pSVar3->demoResetTimeResidualValue = sv_demo.residualTime;
+  if ((int)(uint)sv_demo.residualTime < (int)pSVar3->m_frameDuration) {
+    pSVar2->demoResetTimeResidual = true;
+    pSVar2->demoResetTimeResidualValue = sv_demo.residualTime;
     sv_demo.residualTime = '\0';
     sv_demo.startLive = false;
     if (g_history != (server_demo_history_t *)0x0) {
@@ -427,8 +427,8 @@ void __cdecl SV_DemoSP_EndDemo(char *param_1)
     G_MainSP_CheckSoundsFinish();
     return;
   }
-  pSVar4 = SvGameModeApplication::GetActiveServerApplication();
-  if (pSVar4->m_frameDuration == 0) {
+  pSVar3 = SvGameModeApplication::GetActiveServerApplication();
+  if (pSVar3->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
                        ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
@@ -453,7 +453,7 @@ void __cdecl SV_DemoSP_EndDemo(char *param_1)
 void __cdecl SV_DemoSP_ReadNextDemoType(void)
 
 {
-  char *pcVar1;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -502,8 +502,8 @@ void __cdecl SV_DemoSP_ReadNextDemoType(void)
       if (0x19 < (uint)sv_demo.readType) {
         va("invalid:%i");
       }
-      pcVar1 = va("SV_DemoSP_ReadNextDemoType() Invalid sv_demo.readType: \'%s\'");
-      SV_DemoSP_EndDemo(pcVar1);
+      errorMessage = va("SV_DemoSP_ReadNextDemoType() Invalid sv_demo.readType: \'%s\'");
+      SV_DemoSP_EndDemo(errorMessage);
       return;
     }
   }
@@ -514,26 +514,26 @@ void __cdecl SV_DemoSP_ReadNextDemoType(void)
 
 // 1426CEE60  SV_DemoSP_FreeHistoryData  (server_sp/sv_demo_sp.cpp:819)
 
-void __cdecl SV_DemoSP_FreeHistoryData(server_demo_history_t *param_1)
+void __cdecl SV_DemoSP_FreeHistoryData(server_demo_history_t *history)
 
 {
-  uchar *puVar1;
+  uchar *ptr;
   
-  if (param_1 == (server_demo_history_t *)0x0) {
+  if (history == (server_demo_history_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x334,
                        ASSERT_TYPE_ASSERT,"(history)","%s");
   }
-  if (param_1->freeEntBuf != (uchar *)0x0) {
-    SV_DemoSP_HistoryFree(param_1->freeEntBuf,(longlong)param_1->freeEntBufLen);
-    param_1->freeEntBuf = (uchar *)0x0;
-    param_1->freeEntBufLen = 0;
+  if (history->freeEntBuf != (uchar *)0x0) {
+    SV_DemoSP_HistoryFree(history->freeEntBuf,(longlong)history->freeEntBufLen);
+    history->freeEntBuf = (uchar *)0x0;
+    history->freeEntBufLen = 0;
   }
-  puVar1 = (param_1->save).buf;
-  if (puVar1 != (uchar *)0x0) {
-    SV_DemoSP_HistoryFree(puVar1,(param_1->save).bufLen);
-    (param_1->save).buf = (uchar *)0x0;
-    (param_1->save).bufLen = 0;
+  ptr = (history->save).buf;
+  if (ptr != (uchar *)0x0) {
+    SV_DemoSP_HistoryFree(ptr,(history->save).bufLen);
+    (history->save).buf = (uchar *)0x0;
+    (history->save).bufLen = 0;
   }
   return;
 }
@@ -598,10 +598,10 @@ void __cdecl SV_DemoSP_Shutdown(void)
 // global ms_gSaveMemory 14a6bb8d0 HighGlobal GSaveMemory * (8)
 // ptradd PTRADD 14a6bb8d0 1573168 8
 
-void __cdecl SV_DemoSP_SaveMemory_InitializeDemoSave(MemoryFile *param_1)
+void __cdecl SV_DemoSP_SaveMemory_InitializeDemoSave(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -617,7 +617,7 @@ void __cdecl SV_DemoSP_SaveMemory_InitializeDemoSave(MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"( ms_gSaveMemory )","%s");
   }
   MemFile_InitForWriting
-            (param_1,0x600000,GSaveMemory::ms_gSaveMemory + 0x180130,false,false,
+            (memFile,0x600000,GSaveMemory::ms_gSaveMemory + 0x180130,false,false,
              StreamModeSource_SPInitializeDemoSave);
   return;
 }
@@ -641,16 +641,16 @@ void __cdecl SV_DemoSP_SaveMemory_InitializeDemoSave(MemoryFile *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl SV_DemoSP_AddDemoSave(SaveGame *param_1,server_demo_save_t *param_2,int param_3)
+int __cdecl SV_DemoSP_AddDemoSave(SaveGame *savehandle,server_demo_save_t *save,int createSave)
 
 {
   uchar *puVar1;
-  scrContext_t *psVar2;
-  ulong64 uVar3;
-  MemoryFile *pMVar4;
-  ulong64 uVar5;
-  int iVar6;
-  server_demo_history_t *psVar7;
+  scrContext_t *scrContext;
+  ulong64 uVar2;
+  MemoryFile *pMVar3;
+  ulong64 uVar4;
+  int iVar5;
+  server_demo_history_t *history;
   undefined1 auStackY_148 [32];
   int local_118 [2];
   int local_110 [2];
@@ -666,16 +666,16 @@ int __cdecl SV_DemoSP_AddDemoSave(SaveGame *param_1,server_demo_save_t *param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.h",0x80,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == GameModeType::SP )","%s");
   }
-  psVar7 = g_history;
+  history = g_history;
   if (g_history == (server_demo_history_t *)0x0) {
     if (g_historySaving != (server_demo_history_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x3a1,
                          ASSERT_TYPE_ASSERT,"(!g_historySaving)","%s");
     }
-    psVar7 = (server_demo_history_t *)(SvDemo::ms_gServerDemoSystem + 0x181405);
+    history = (server_demo_history_t *)(SvDemo::ms_gServerDemoSystem + 0x181405);
   }
-  if (param_2->buf != (uchar *)0x0) {
+  if (save->buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x3a8,
                        ASSERT_TYPE_ASSERT,"(!save->buf)","%s");
@@ -690,34 +690,34 @@ int __cdecl SV_DemoSP_AddDemoSave(SaveGame *param_1,server_demo_save_t *param_2,
               (&local_e8,0x600000,GSaveMemory::ms_gSaveMemory + 0x180130,false,false,
                StreamModeSource_SPInitializeDemoSave);
     Dvar_SaveDvars(&local_e8,0x80);
-    iVar6 = 0;
+    iVar5 = 0;
     do {
-      GamerProfile_GetIntelligence(iVar6,local_110,local_100);
-      local_118[0] = iVar6;
+      GamerProfile_GetIntelligence(iVar5,local_110,local_100);
+      local_118[0] = iVar5;
       MemFile_WriteData(&local_e8,4,local_118);
       local_108[0] = local_110[0];
       MemFile_WriteData(&local_e8,4,local_108);
       local_f8[0] = local_100[0];
       MemFile_WriteData(&local_e8,4,local_f8);
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 8);
-    for (psVar2 = ScriptContext_GetFirst(); psVar2 != (scrContext_t *)0x0;
-        psVar2 = ScriptContext_GetNext(psVar2)) {
-      Scr_SaveSource(psVar2,&local_e8);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < 8);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_SaveSource(scrContext,&local_e8);
     }
-    if (param_1 == (SaveGame *)0x0) {
-      if (param_3 != 0) {
+    if (savehandle == (SaveGame *)0x0) {
+      if (createSave != 0) {
         SV_TransientsSP_SyncForDemoSave();
         G_SaveSP_SaveState(false,&local_e8);
       }
       MemFile_StartSegment(&local_e8,-1,StreamModeSource_SPAddDemoSave);
       if (local_e8.memoryOverflow == false) {
-        uVar3 = MemFile_CopySegments(&local_e8,0,(void *)0x0);
-        iVar6 = SV_DemoSP_HistoryAlloc(psVar7,&param_2->buf,uVar3);
-        if (iVar6 != 0) {
-          iVar6 = truncate_cast<int,unsigned___int64>(uVar3);
-          param_2->bufLen = (longlong)iVar6;
-          MemFile_CopySegments(&local_e8,0,param_2->buf);
+        uVar2 = MemFile_CopySegments(&local_e8,0,(void *)0x0);
+        iVar5 = SV_DemoSP_HistoryAlloc(history,&save->buf,uVar2);
+        if (iVar5 != 0) {
+          iVar5 = truncate_cast<int,unsigned___int64>(uVar2);
+          save->bufLen = (longlong)iVar5;
+          MemFile_CopySegments(&local_e8,0,save->buf);
           return 1;
         }
       }
@@ -725,17 +725,17 @@ int __cdecl SV_DemoSP_AddDemoSave(SaveGame *param_1,server_demo_save_t *param_2,
     else {
       MemFile_StartSegment(&local_e8,-1,StreamModeSource_SPAddDemoSave);
       if (local_e8.memoryOverflow == false) {
-        uVar3 = MemFile_CopySegments(&local_e8,0,(void *)0x0);
-        pMVar4 = SaveMemory_GetMemoryFile(param_1);
-        uVar5 = MemFile_CopySegments(pMVar4,1,(void *)0x0);
-        iVar6 = SV_DemoSP_HistoryAlloc(psVar7,&param_2->buf,uVar5 + uVar3);
-        if (iVar6 != 0) {
-          iVar6 = truncate_cast<int,unsigned___int64>(uVar5 + uVar3);
-          param_2->bufLen = (longlong)iVar6;
-          MemFile_CopySegments(&local_e8,0,param_2->buf);
-          puVar1 = param_2->buf;
-          pMVar4 = SaveMemory_GetMemoryFile(param_1);
-          MemFile_CopySegments(pMVar4,1,puVar1 + uVar3);
+        uVar2 = MemFile_CopySegments(&local_e8,0,(void *)0x0);
+        pMVar3 = SaveMemory_GetMemoryFile(savehandle);
+        uVar4 = MemFile_CopySegments(pMVar3,1,(void *)0x0);
+        iVar5 = SV_DemoSP_HistoryAlloc(history,&save->buf,uVar4 + uVar2);
+        if (iVar5 != 0) {
+          iVar5 = truncate_cast<int,unsigned___int64>(uVar4 + uVar2);
+          save->bufLen = (longlong)iVar5;
+          MemFile_CopySegments(&local_e8,0,save->buf);
+          puVar1 = save->buf;
+          pMVar3 = SaveMemory_GetMemoryFile(savehandle);
+          MemFile_CopySegments(pMVar3,1,puVar1 + uVar2);
           return 1;
         }
       }
@@ -753,28 +753,28 @@ int __cdecl SV_DemoSP_AddDemoSave(SaveGame *param_1,server_demo_save_t *param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl SV_DemoSP_OpenFile(char *param_1)
+sysFileHandle_t __cdecl SV_DemoSP_OpenFile(char *fileName)
 
 {
   int iVar1;
-  char *pcVar2;
-  sysFileHandle_t sVar3;
+  char *base;
+  sysFileHandle_t sVar2;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  pcVar2 = Sys_GetDevHddPath();
-  FS_BuildOSPath(pcVar2,"",param_1,&local_118);
+  base = Sys_GetDevHddPath();
+  FS_BuildOSPath(base,"",fileName,&local_118);
   iVar1 = FS_CreatePath(local_118);
   if (iVar1 == 0) {
-    sVar3 = FS_FileOpenWriteReadBinary(local_118);
+    sVar2 = FS_FileOpenWriteReadBinary(local_118);
   }
   else {
     Com_PrintError(1,"Failed to create path \'%s\'\n");
-    sVar3 = (sysFileHandle_t)-1;
+    sVar2 = (sysFileHandle_t)-1;
   }
-  return (sysFileHandle_t)sVar3.handle;
+  return (sysFileHandle_t)sVar2.handle;
 }
 
 
@@ -803,21 +803,21 @@ bool __cdecl SV_DemoSP_IsInReadTransientStateSync(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_InitReadDemoSavegame(SaveGame **param_1)
+void __cdecl SV_DemoSP_InitReadDemoSavegame(SaveGame **saveHandle)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
-  SaveGame *pSVar3;
-  MemoryFile *pMVar4;
-  SaveHeader *pSVar5;
-  scrContext_t *psVar6;
-  server_demo_save_t *psVar7;
+  SaveGame *save;
+  MemoryFile *pMVar2;
+  SaveHeader *pSVar3;
+  scrContext_t *psVar4;
+  server_demo_save_t *psVar5;
   int local_res8 [2];
   int local_res10 [2];
   int local_res18 [4];
   
-  if (param_1 == (SaveGame **)0x0) {
+  if (saveHandle == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x4cd,
                        ASSERT_TYPE_ASSERT,"(saveHandle)","%s");
@@ -827,44 +827,44 @@ void __cdecl SV_DemoSP_InitReadDemoSavegame(SaveGame **param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x4ce,
                        ASSERT_TYPE_ASSERT,"(sv_demo.nextLevelplaying)","%s");
   }
-  pSVar3 = *param_1;
-  if (pSVar3 == (SaveGame *)0x0) {
+  save = *saveHandle;
+  if (save == (SaveGame *)0x0) {
     if (sv_demo.nextLevelSave == (server_demo_history_t *)0x0) {
-      psVar7 = &sv_demo.save;
-      for (psVar6 = ScriptContext_GetFirst(); psVar6 != (scrContext_t *)0x0;
-          psVar6 = ScriptContext_GetNext(psVar6)) {
-        Scr_SetUseCodePosMap(psVar6,1);
+      psVar5 = &sv_demo.save;
+      for (psVar4 = ScriptContext_GetFirst(); psVar4 != (scrContext_t *)0x0;
+          psVar4 = ScriptContext_GetNext(psVar4)) {
+        Scr_SetUseCodePosMap(psVar4,1);
       }
     }
     else {
-      psVar7 = &(sv_demo.nextLevelSave)->save;
+      psVar5 = &(sv_demo.nextLevelSave)->save;
     }
-    if (psVar7->buf == (uchar *)0x0) {
+    if (psVar5->buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x4e9,
                          ASSERT_TYPE_ASSERT,"(demosave->buf)","%s");
     }
-    pSVar3 = G_SaveMemorySP_GetSaveHandle(SAVE_LAST_COMMITTED);
-    G_SaveMemory_InitializeLoadFromBuffer(pSVar3,psVar7->buf,psVar7->bufLen,false);
-    pMVar4 = SaveMemory_GetMemoryFile(pSVar3);
-    Dvar_LoadDvars(pMVar4);
-    iVar2 = 0;
+    save = G_SaveMemorySP_GetSaveHandle(SAVE_LAST_COMMITTED);
+    G_SaveMemory_InitializeLoadFromBuffer(save,psVar5->buf,psVar5->bufLen,false);
+    pMVar2 = SaveMemory_GetMemoryFile(save);
+    Dvar_LoadDvars(pMVar2);
+    iVar1 = 0;
     do {
-      MemFile_ReadData(pMVar4,4,local_res8);
-      iVar1 = local_res8[0];
-      if (local_res8[0] != iVar2) {
+      MemFile_ReadData(pMVar2,4,local_res8);
+      controllerIndex = local_res8[0];
+      if (local_res8[0] != iVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x6aa,
                            ASSERT_TYPE_ASSERT,"(cntrllrIndex == controllerIndex)","%s");
       }
-      MemFile_ReadData(pMVar4,4,local_res18);
-      MemFile_ReadData(pMVar4,4,local_res10);
-      GamerProfile_SetIntelligence(iVar1,local_res18[0],local_res10[0]);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 8);
-    for (psVar6 = ScriptContext_GetFirst(); psVar6 != (scrContext_t *)0x0;
-        psVar6 = ScriptContext_GetNext(psVar6)) {
-      Scr_SkipSource(psVar6,pMVar4,(MemCardFileHandle)0x0,false);
+      MemFile_ReadData(pMVar2,4,local_res18);
+      MemFile_ReadData(pMVar2,4,local_res10);
+      GamerProfile_SetIntelligence(controllerIndex,local_res18[0],local_res10[0]);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 8);
+    for (psVar4 = ScriptContext_GetFirst(); psVar4 != (scrContext_t *)0x0;
+        psVar4 = ScriptContext_GetNext(psVar4)) {
+      Scr_SkipSource(psVar4,pMVar2,(MemCardFileHandle)0x0,false);
     }
   }
   else {
@@ -872,19 +872,19 @@ void __cdecl SV_DemoSP_InitReadDemoSavegame(SaveGame **param_1)
     g_numFileMarkSkips = 0;
     FS_FileSeek(g_fileMarkHistory,0,2);
   }
-  pMVar4 = SaveMemory_GetMemoryFile(pSVar3);
-  iVar2 = MemFile_AtEnd(pMVar4);
-  if (iVar2 != 0) {
-    MemFile_MoveToSegment(pMVar4,-1,StreamModeSource_SPInitReadDemoSavegame);
-    G_SaveMemorySP_FinalizeLoad(pSVar3);
-    *param_1 = (SaveGame *)0x0;
+  pMVar2 = SaveMemory_GetMemoryFile(save);
+  iVar1 = MemFile_AtEnd(pMVar2);
+  if (iVar1 != 0) {
+    MemFile_MoveToSegment(pMVar2,-1,StreamModeSource_SPInitReadDemoSavegame);
+    G_SaveMemorySP_FinalizeLoad(save);
+    *saveHandle = (SaveGame *)0x0;
     return;
   }
-  if (*param_1 == (SaveGame *)0x0) {
-    pSVar5 = G_SaveMemorySP_GetHeader(pSVar3);
-    psVar6 = ScriptContext_Server();
-    Scr_GetChecksum(psVar6,pSVar5->scrCheckSum);
-    *param_1 = pSVar3;
+  if (*saveHandle == (SaveGame *)0x0) {
+    pSVar3 = G_SaveMemorySP_GetHeader(save);
+    psVar4 = ScriptContext_Server();
+    Scr_GetChecksum(psVar4,pSVar3->scrCheckSum);
+    *saveHandle = save;
   }
   return;
 }
@@ -924,7 +924,7 @@ void __cdecl SV_DemoSP_InitReadDemoSavegame(SaveGame **param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_InitReadDemo(uint *param_1)
+void __cdecl SV_DemoSP_InitReadDemo(uint *randomSeed)
 
 {
   usercmd_s *puVar1;
@@ -949,7 +949,7 @@ void __cdecl SV_DemoSP_InitReadDemo(uint *param_1)
   longlong lVar20;
   
   ProfLoad_Begin("SV_InitReadDemo");
-  if (param_1 == (uint *)0x0) {
+  if (randomSeed == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x511,
                        ASSERT_TYPE_ASSERT,"(randomSeed)","%s");
@@ -966,7 +966,7 @@ void __cdecl SV_DemoSP_InitReadDemo(uint *param_1)
   MSG_BeginReading(&sv_demo.msg);
   if (sv_demo.nextLevelSave == (server_demo_history_t *)0x0) {
     uVar15 = MSG_ReadLong(&sv_demo.msg);
-    *param_1 = uVar15;
+    *randomSeed = uVar15;
     sv_serverId_value = MSG_ReadLong(&sv_demo.msg);
     iVar16 = MSG_ReadLong(&sv_demo.msg);
     if (iVar16 != 0x20) {
@@ -1004,7 +1004,7 @@ void __cdecl SV_DemoSP_InitReadDemo(uint *param_1)
     }
     G_DemoSP_LoadFreeEntities((sv_demo.nextLevelSave)->freeEntBuf);
     G_SaveSP_UpdateAllEntities();
-    *param_1 = (sv_demo.nextLevelSave)->randomSeed;
+    *randomSeed = (sv_demo.nextLevelSave)->randomSeed;
     sv_serverId_value = (sv_demo.nextLevelSave)->serverId;
     if (SvClient::ms_clientCount != 1) {
                     /* WARNING: Subroutine does not return */
@@ -1108,12 +1108,12 @@ void __cdecl SV_DemoSP_InitReadDemo(uint *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_InitSavegame(SaveGame **param_1)
+void __cdecl SV_DemoSP_InitSavegame(SaveGame **save)
 
 {
   int iVar1;
   
-  if (param_1 == (SaveGame **)0x0) {
+  if (save == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x585,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -1124,7 +1124,7 @@ void __cdecl SV_DemoSP_InitSavegame(SaveGame **param_1)
                        ASSERT_TYPE_ASSERT,"( SvDemo::IsSystemEnabled() )","%s");
   }
   if (sv_demo.nextLevelplaying) {
-    SV_DemoSP_InitReadDemoSavegame(param_1);
+    SV_DemoSP_InitReadDemoSavegame(save);
   }
   else {
     sv_demo.nextLevelSave = (server_demo_history_t *)0x0;
@@ -1133,7 +1133,7 @@ void __cdecl SV_DemoSP_InitSavegame(SaveGame **param_1)
       sv_demo.save.buf = (uchar *)0x0;
       sv_demo.save.bufLen = 0;
     }
-    iVar1 = SV_DemoSP_AddDemoSave(*param_1,&sv_demo.save,0);
+    iVar1 = SV_DemoSP_AddDemoSave(*save,&sv_demo.save,0);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x594,
@@ -1159,15 +1159,15 @@ void __cdecl SV_DemoSP_InitSavegame(SaveGame **param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_Init(uint *param_1)
+void __cdecl SV_DemoSP_Init(uint *randomSeed)
 
 {
-  uint uVar1;
-  TransientSPZoneState TVar2;
-  long64 lVar3;
-  uint uVar4;
+  uint value;
+  TransientSPZoneState TVar1;
+  long64 value_00;
+  uint index;
   
-  if (param_1 == (uint *)0x0) {
+  if (randomSeed == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x59f,
                        ASSERT_TYPE_ASSERT,"( randomSeed )","%s");
@@ -1179,17 +1179,17 @@ void __cdecl SV_DemoSP_Init(uint *param_1)
   }
   sv_demo.autoSaveTime = G_Main_GetTime();
   if (sv_demo.nextLevelplaying != false) {
-    SV_DemoSP_InitReadDemo(param_1);
+    SV_DemoSP_InitReadDemo(randomSeed);
     return;
   }
-  uVar1 = *param_1;
+  value = *randomSeed;
   ProfLoad_Begin("SV_InitWriteDemo");
   if (sv_demo.nextLevelplaying != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(!sv_demo.nextLevelplaying)","%s");
   }
-  uVar4 = 0;
+  index = 0;
   sv_demo.changed = false;
   if (g_history != (server_demo_history_t *)0x0) {
     SV_DemoSP_FreeHistoryData(g_history);
@@ -1208,25 +1208,25 @@ void __cdecl SV_DemoSP_Init(uint *param_1)
   }
   MSG_Init(&sv_demo.msg,(uchar *)0x0,0);
   SV_DemoSP_CheckSize();
-  MSG_WriteLong(&sv_demo.msg,uVar1);
+  MSG_WriteLong(&sv_demo.msg,value);
   MSG_WriteLong(&sv_demo.msg,sv_serverId_value);
   MSG_WriteLong(&sv_demo.msg,0x20);
   do {
-    TVar2 = CL_TransientsSP_GetZoneModeByIndex(uVar4);
-    if (TVar2 == EMPTY) {
-      lVar3 = 0;
+    TVar1 = CL_TransientsSP_GetZoneModeByIndex(index);
+    if (TVar1 == EMPTY) {
+      value_00 = 0;
     }
     else {
-      if (TVar2 != LOADED) {
+      if (TVar1 != LOADED) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x47b,
                            ASSERT_TYPE_ASSERT,"","Bad transient state recorded: %d %d");
       }
-      lVar3 = 1;
+      value_00 = 1;
     }
-    MSG_WriteByte(&sv_demo.msg,lVar3);
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x20);
+    MSG_WriteByte(&sv_demo.msg,value_00);
+    index = index + 1;
+  } while (index < 0x20);
   g_numFileSkips = 0;
   g_writtenFileTimeHistory = 0;
   if (g_fileTimeHistory.handle != -1) {
@@ -1279,7 +1279,7 @@ bool __cdecl SV_DemoSP_UsingDemoSave(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_ReadPacket(int param_1)
+void __cdecl SV_DemoSP_ReadPacket(int framePos)
 
 {
   longlong lVar1;
@@ -1298,7 +1298,7 @@ void __cdecl SV_DemoSP_ReadPacket(int param_1)
   local_38 = __security_cookie ^ (ulonglong)auStackY_f88;
   if (sv_demo.playing) {
     pSVar3 = SvGameModeApplication::GetActiveServerApplication();
-    while (param_1 == sv_demo.nextFramePos) {
+    while (framePos == sv_demo.nextFramePos) {
       if (sv_demo.playing == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x5c4,
@@ -1369,41 +1369,41 @@ void __cdecl SV_DemoSP_ReadPacket(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_ReadDvarPacket(int param_1)
+void __cdecl SV_DemoSP_ReadDvarPacket(int framePos)
 
 {
-  uint uVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  char *pcVar1;
+  dvar_t *dvar;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
   if (sv_demo.playing) {
-    while (param_1 == sv_demo.nextFramePos) {
+    while (framePos == sv_demo.nextFramePos) {
       if (sv_demo.playing == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x605,
                            ASSERT_TYPE_ASSERT,"(sv_demo.playing)","%s");
       }
       if (sv_demo.readType == 10) {
-        uVar1 = MSG_ReadLong(&sv_demo.msg);
-        pdVar3 = Dvar_FindVarByChecksum(uVar1);
-        if (pdVar3 == (dvar_t *)0x0) {
-          pcVar2 = va("SV_ReadDvarPacket() could not find a dvar named \'%s\'");
-          SV_DemoSP_EndDemo(pcVar2);
+        checksum = MSG_ReadLong(&sv_demo.msg);
+        dvar = Dvar_FindVarByChecksum(checksum);
+        if (dvar == (dvar_t *)0x0) {
+          pcVar1 = va("SV_ReadDvarPacket() could not find a dvar named \'%s\'");
+          SV_DemoSP_EndDemo(pcVar1);
         }
         else {
-          pcVar2 = MSG_ReadString(&sv_demo.msg,local_418,0x400);
-          if (pcVar2 == (char *)0x0) {
+          pcVar1 = MSG_ReadString(&sv_demo.msg,local_418,0x400);
+          if (pcVar1 == (char *)0x0) {
             SV_DemoSP_EndDemo(
                              "SV_ReadDvarPacket() svd_setDvarString somehow got a NULL string when parsing sv_demo.msg the second time"
                              );
           }
           else {
             SV_DemoSP_ReadNextDemoType();
-            Dvar_SetFromString(pdVar3,local_418);
+            Dvar_SetFromString(dvar,local_418);
           }
         }
       }
@@ -1411,8 +1411,8 @@ void __cdecl SV_DemoSP_ReadDvarPacket(int param_1)
         if (0x19 < (uint)sv_demo.readType) {
           va("invalid:%i");
         }
-        pcVar2 = va("SV_ReadDvarPacket(): Invalid sv_demo.readType: \'%s\'");
-        SV_DemoSP_EndDemo(pcVar2);
+        pcVar1 = va("SV_ReadDvarPacket(): Invalid sv_demo.readType: \'%s\'");
+        SV_DemoSP_EndDemo(pcVar1);
       }
     }
   }
@@ -1425,18 +1425,18 @@ void __cdecl SV_DemoSP_ReadDvarPacket(int param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordClientCommand(int param_1,char *param_2)
+void __cdecl SV_DemoSP_RecordClientCommand(int clientNum,char *s)
 
 {
-  int iVar1;
+  int value;
   
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,2);
-    iVar1 = G_MainSP_GetFramePos();
-    MSG_WriteLong(&sv_demo.msg,iVar1);
-    MSG_WriteByte(&sv_demo.msg,(longlong)param_1);
-    MSG_WriteString(&sv_demo.msg,param_2);
+    value = G_MainSP_GetFramePos();
+    MSG_WriteLong(&sv_demo.msg,value);
+    MSG_WriteByte(&sv_demo.msg,(longlong)clientNum);
+    MSG_WriteString(&sv_demo.msg,s);
   }
   return;
 }
@@ -1464,11 +1464,11 @@ void __cdecl SV_DemoSP_RecordClientCommand(int param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordClientThink(int param_1,usercmd_s *param_2)
+void __cdecl SV_DemoSP_RecordClientThink(int clientNum,usercmd_s *cmd)
 
 {
-  int iVar1;
-  SvClient *pSVar2;
+  int value;
+  SvClient *pSVar1;
   undefined1 auStackY_a38 [32];
   msg_t local_a08;
   uchar local_9c8 [2480];
@@ -1477,23 +1477,23 @@ void __cdecl SV_DemoSP_RecordClientThink(int param_1,usercmd_s *param_2)
   local_18 = __security_cookie ^ (ulonglong)auStackY_a38;
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
-    if (param_2 == (usercmd_s *)0x0) {
+    if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x647,
                          ASSERT_TYPE_ASSERT,"( cmd )","%s");
     }
     MSG_WriteByte(&sv_demo.msg,0);
-    iVar1 = G_MainSP_GetFramePos();
-    MSG_WriteLong(&sv_demo.msg,iVar1);
-    MSG_WriteByte(&sv_demo.msg,(longlong)param_1);
+    value = G_MainSP_GetFramePos();
+    MSG_WriteLong(&sv_demo.msg,value);
+    MSG_WriteByte(&sv_demo.msg,(longlong)clientNum);
     if (SvClient::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                          ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
     }
-    pSVar2 = SvClient::GetCommonClient(param_1);
+    pSVar1 = SvClient::GetCommonClient(clientNum);
     MSG_Init(&local_a08,local_9c8,0x9aa);
-    MSG_WriteDeltaUsercmd(&local_a08,&pSVar2->lastUsercmd,param_2);
+    MSG_WriteDeltaUsercmd(&local_a08,&pSVar1->lastUsercmd,cmd);
     MSG_WriteShort(&sv_demo.msg,local_a08.cursize);
     MSG_WriteData(&sv_demo.msg,local_9c8,local_a08.cursize);
   }
@@ -1507,13 +1507,14 @@ void __cdecl SV_DemoSP_RecordClientThink(int param_1,usercmd_s *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordIntelligence(int param_1,int *param_2,int *param_3)
+void __cdecl
+SV_DemoSP_RecordIntelligence(int controllerIndex,int *cheat_items_set1,int *cheat_items_set2)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
+  char *errorMessage;
   
   bVar1 = SV_IsDemoPlaying();
   if (bVar1) {
@@ -1526,31 +1527,31 @@ void __cdecl SV_DemoSP_RecordIntelligence(int param_1,int *param_2,int *param_3)
     if (sv_demo.readType == 0x11) {
       iVar2 = MSG_ReadLong(&sv_demo.msg);
       iVar3 = MSG_ReadLong(&sv_demo.msg);
-      *param_2 = iVar3;
+      *cheat_items_set1 = iVar3;
       iVar3 = MSG_ReadLong(&sv_demo.msg);
-      *param_3 = iVar3;
+      *cheat_items_set2 = iVar3;
       SV_DemoSP_ReadNextDemoType();
     }
     else {
       if (0x19 < (uint)sv_demo.readType) {
         va("invalid:%i");
       }
-      pcVar4 = va("SV_DemoSetIntelligence(): Invalid sv_demo.readType: \'%s\'");
-      SV_DemoSP_EndDemo(pcVar4);
+      errorMessage = va("SV_DemoSetIntelligence(): Invalid sv_demo.readType: \'%s\'");
+      SV_DemoSP_EndDemo(errorMessage);
     }
-    if (iVar2 != param_1) {
+    if (iVar2 != controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x68c,
                          ASSERT_TYPE_ASSERT,"(ctrllrIndex == controllerIndex)","%s");
     }
   }
   else {
-    iVar2 = *param_3;
-    iVar3 = *param_2;
+    iVar2 = *cheat_items_set2;
+    iVar3 = *cheat_items_set1;
     if (sv_demo.recording != false) {
       SV_DemoSP_CheckSize();
       MSG_WriteByte(&sv_demo.msg,0x11);
-      MSG_WriteLong(&sv_demo.msg,param_1);
+      MSG_WriteLong(&sv_demo.msg,controllerIndex);
       MSG_WriteLong(&sv_demo.msg,iVar3);
       MSG_WriteLong(&sv_demo.msg,iVar2);
       return;
@@ -1562,29 +1563,29 @@ void __cdecl SV_DemoSP_RecordIntelligence(int param_1,int *param_2,int *param_3)
 
 // 1426CF9C0  SV_DemoSP_GetLoadIntelligence  (server_sp/sv_demo_sp.cpp:1697)
 
-void __cdecl SV_DemoSP_GetLoadIntelligence(MemoryFile *param_1)
+void __cdecl SV_DemoSP_GetLoadIntelligence(MemoryFile *memFile)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
   int local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   
-  iVar2 = 0;
+  iVar1 = 0;
   do {
-    MemFile_ReadData(param_1,4,local_res10);
-    iVar1 = local_res10[0];
-    if (local_res10[0] != iVar2) {
+    MemFile_ReadData(memFile,4,local_res10);
+    controllerIndex = local_res10[0];
+    if (local_res10[0] != iVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x6aa,
                          ASSERT_TYPE_ASSERT,"(cntrllrIndex == controllerIndex)","%s");
     }
-    MemFile_ReadData(param_1,4,local_res20);
-    MemFile_ReadData(param_1,4,local_res18);
-    GamerProfile_SetIntelligence(iVar1,local_res20[0],local_res18[0]);
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    MemFile_ReadData(memFile,4,local_res20);
+    MemFile_ReadData(memFile,4,local_res18);
+    GamerProfile_SetIntelligence(controllerIndex,local_res20[0],local_res18[0]);
+    iVar1 = iVar1 + 1;
+  } while (iVar1 < 8);
   return;
 }
 
@@ -1594,13 +1595,13 @@ void __cdecl SV_DemoSP_GetLoadIntelligence(MemoryFile *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordFxVisibility(float param_1)
+void __cdecl SV_DemoSP_RecordFxVisibility(float visibility)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,1);
-    MSG_WriteFloat(&sv_demo.msg,param_1);
+    MSG_WriteFloat(&sv_demo.msg,visibility);
   }
   return;
 }
@@ -1615,8 +1616,8 @@ void __cdecl SV_DemoSP_RecordFxVisibility(float param_1)
 float __cdecl SV_DemoSP_GetFxVisibility(void)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *errorMessage;
+  float fVar1;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -1624,15 +1625,15 @@ float __cdecl SV_DemoSP_GetFxVisibility(void)
                        ASSERT_TYPE_ASSERT,"(sv_demo.playing)","%s");
   }
   if (sv_demo.readType == 1) {
-    fVar2 = MSG_ReadFloat(&sv_demo.msg);
+    fVar1 = MSG_ReadFloat(&sv_demo.msg);
     SV_DemoSP_ReadNextDemoType();
-    return fVar2;
+    return fVar1;
   }
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar1 = va("SV_DemoFxVisibility(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar1);
+  errorMessage = va("SV_DemoFxVisibility(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0.0;
 }
 
@@ -1648,20 +1649,20 @@ void __cdecl SV_DemoSP_RecordCorpseOrigins(void)
 
 {
   GameScriptDataSP *pGVar1;
-  vec3_t *pvVar2;
-  longlong lVar3;
+  vec3_t *v;
+  longlong lVar2;
   
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x18);
     pGVar1 = GameScriptDataSP::GetGameScriptDataSP();
-    lVar3 = 0x1c;
-    pvVar2 = &pGVar1->actorCorpseInfo[0].physicsOrigin;
+    lVar2 = 0x1c;
+    v = &pGVar1->actorCorpseInfo[0].physicsOrigin;
     do {
-      MSG_WriteVec3(&sv_demo.msg,pvVar2);
-      pvVar2 = pvVar2 + 4;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      MSG_WriteVec3(&sv_demo.msg,v);
+      v = v + 4;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
   return;
 }
@@ -1678,10 +1679,10 @@ void __cdecl SV_DemoSP_RecordCorpseOrigins(void)
 void __cdecl SV_DemoSP_GetCorpseOrigins(void)
 
 {
-  char *pcVar1;
-  GameScriptDataSP *pGVar2;
-  vec3_t *pvVar3;
-  longlong lVar4;
+  char *errorMessage;
+  GameScriptDataSP *pGVar1;
+  vec3_t *v;
+  longlong lVar2;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -1689,22 +1690,22 @@ void __cdecl SV_DemoSP_GetCorpseOrigins(void)
                        ASSERT_TYPE_ASSERT,"(sv_demo.playing)","%s");
   }
   if (sv_demo.readType == 0x18) {
-    pGVar2 = GameScriptDataSP::GetGameScriptDataSP();
-    lVar4 = 0x1c;
-    pvVar3 = &pGVar2->actorCorpseInfo[0].physicsOrigin;
+    pGVar1 = GameScriptDataSP::GetGameScriptDataSP();
+    lVar2 = 0x1c;
+    v = &pGVar1->actorCorpseInfo[0].physicsOrigin;
     do {
-      MSG_ReadVec3(&sv_demo.msg,pvVar3);
-      pvVar3 = pvVar3 + 4;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      MSG_ReadVec3(&sv_demo.msg,v);
+      v = v + 4;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     SV_DemoSP_ReadNextDemoType();
     return;
   }
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar1 = va("SV_DemoSP_GetCorpseOrigins(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar1);
+  errorMessage = va("SV_DemoSP_GetCorpseOrigins(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return;
 }
 
@@ -1714,13 +1715,13 @@ void __cdecl SV_DemoSP_GetCorpseOrigins(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordCheatsOk(SvDemoSP *this,int param_1)
+void __thiscall SvDemoSP::RecordCheatsOk(SvDemoSP *this,int cheatsOk)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0xb);
-    MSG_WriteLong(&sv_demo.msg,param_1);
+    MSG_WriteLong(&sv_demo.msg,cheatsOk);
     return;
   }
   return;
@@ -1737,7 +1738,7 @@ int __thiscall SvDemoSP::GetCheatsOk(SvDemoSP *this)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (sv_demo.playing) {
     if (sv_demo.readType == 0xb) {
@@ -1746,10 +1747,10 @@ int __thiscall SvDemoSP::GetCheatsOk(SvDemoSP *this)
       return iVar1;
     }
     if (0x19 < (uint)sv_demo.readType) {
-      va("invalid:%i");
+      ::va("invalid:%i");
     }
-    pcVar2 = va("SV_DemoSP_CheatsOk(): Invalid sv_demo.readType: \'%s\'");
-    SV_DemoSP_EndDemo(pcVar2);
+    errorMessage = ::va("SV_DemoSP_CheatsOk(): Invalid sv_demo.readType: \'%s\'");
+    SV_DemoSP_EndDemo(errorMessage);
   }
   return 0;
 }
@@ -1761,28 +1762,28 @@ int __thiscall SvDemoSP::GetCheatsOk(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl SV_DemoSP_GetBoolInternal(int param_1)
+bool __cdecl SV_DemoSP_GetBoolInternal(int readType)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
     return false;
   }
-  if (sv_demo.readType == param_1) {
+  if (sv_demo.readType == readType) {
     iVar1 = MSG_ReadByte(&sv_demo.msg);
     SV_DemoSP_ReadNextDemoType();
     return iVar1 != 0;
   }
-  if (0x19 < (uint)param_1) {
+  if (0x19 < (uint)readType) {
     va("invalid:%i");
   }
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar2 = va("DemoBool_Internal(): Invalid sv_demo.readType: \'%s\'. Should be \'%s\'.");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = va("DemoBool_Internal(): Invalid sv_demo.readType: \'%s\'. Should be \'%s\'.");
+  SV_DemoSP_EndDemo(errorMessage);
   return false;
 }
 
@@ -1792,13 +1793,13 @@ bool __cdecl SV_DemoSP_GetBoolInternal(int param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordTransientState(int param_1)
+void __cdecl SV_DemoSP_RecordTransientState(int syncType)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x13);
-    MSG_WriteLong(&sv_demo.msg,param_1);
+    MSG_WriteLong(&sv_demo.msg,syncType);
     return;
   }
   return;
@@ -1815,7 +1816,7 @@ int __cdecl SV_DemoSP_GetTransientState(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -1830,8 +1831,8 @@ int __cdecl SV_DemoSP_GetTransientState(void)
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar2 = va("SV_DemoGetTransientState(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = va("SV_DemoGetTransientState(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -1842,28 +1843,28 @@ int __cdecl SV_DemoSP_GetTransientState(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl SV_DemoSP_GetIntInternal(int param_1)
+int __cdecl SV_DemoSP_GetIntInternal(int readType)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
     return 0;
   }
-  if (sv_demo.readType == param_1) {
+  if (sv_demo.readType == readType) {
     iVar1 = MSG_ReadLong(&sv_demo.msg);
     SV_DemoSP_ReadNextDemoType();
     return iVar1;
   }
-  if (0x19 < (uint)param_1) {
+  if (0x19 < (uint)readType) {
     va("invalid:%i");
   }
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar2 = va("DemoInt_Internal(): Invalid sv_demo.readType: \'%s\'. Should be \'%s\'.");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = va("DemoInt_Internal(): Invalid sv_demo.readType: \'%s\'. Should be \'%s\'.");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -1873,13 +1874,13 @@ int __cdecl SV_DemoSP_GetIntInternal(int param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordIsRecentlyLoaded(bool param_1)
+void __cdecl SV_DemoSP_RecordIsRecentlyLoaded(bool isRecentlyLoaded)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0xe);
-    MSG_WriteByte(&sv_demo.msg,(ulonglong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(ulonglong)isRecentlyLoaded);
     return;
   }
   return;
@@ -1903,13 +1904,13 @@ bool __cdecl SV_DemoSP_GetIsRecentlyLoaded(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordIsCinematicPlaying(bool param_1)
+void __cdecl SV_DemoSP_RecordIsCinematicPlaying(bool isCinematicPlaying)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x10);
-    MSG_WriteByte(&sv_demo.msg,(ulonglong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(ulonglong)isCinematicPlaying);
     return;
   }
   return;
@@ -1933,13 +1934,13 @@ bool __cdecl SV_DemoSP_GetIsCinematicPlaying(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordIsCinematicLoaded(bool param_1)
+void __cdecl SV_DemoSP_RecordIsCinematicLoaded(bool isCinematicLoaded)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x14);
-    MSG_WriteByte(&sv_demo.msg,(ulonglong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(ulonglong)isCinematicLoaded);
     return;
   }
   return;
@@ -1963,13 +1964,13 @@ bool __cdecl SV_DemoSP_GetIsCinematicLoaded(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordCinematicGetFrame(int param_1)
+void __cdecl SV_DemoSP_RecordCinematicGetFrame(int frame)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x15);
-    MSG_WriteLong(&sv_demo.msg,param_1);
+    MSG_WriteLong(&sv_demo.msg,frame);
     return;
   }
   return;
@@ -1993,13 +1994,13 @@ int __cdecl SV_DemoSP_CinematicGetFrame(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordCinematicGetTimeInMsec(int param_1)
+void __cdecl SV_DemoSP_RecordCinematicGetTimeInMsec(int timeMsec)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x16);
-    MSG_WriteLong(&sv_demo.msg,param_1);
+    MSG_WriteLong(&sv_demo.msg,timeMsec);
     return;
   }
   return;
@@ -2023,13 +2024,13 @@ int __cdecl SV_DemoSP_CinematicGetTimeInMsec(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordPreloadZonesState(bool param_1)
+void __cdecl SV_DemoSP_RecordPreloadZonesState(bool loadComplete)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x17);
-    MSG_WriteByte(&sv_demo.msg,(ulonglong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(ulonglong)loadComplete);
     return;
   }
   return;
@@ -2053,13 +2054,13 @@ bool __cdecl SV_DemoSP_GetPreloadZonesState(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordSaveCommitWouldBeValid(bool param_1)
+void __cdecl SV_DemoSP_RecordSaveCommitWouldBeValid(bool saveCommitWouldBeValid)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x12);
-    MSG_WriteByte(&sv_demo.msg,(ulonglong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(ulonglong)saveCommitWouldBeValid);
     return;
   }
   return;
@@ -2083,13 +2084,13 @@ bool __cdecl SV_DemoSP_GetSaveCommitWouldBeValid(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordString(SvDemoSP *this,char *param_1)
+void __thiscall SvDemoSP::RecordString(SvDemoSP *this,char *buffer)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,3);
-    MSG_WriteString(&sv_demo.msg,param_1);
+    MSG_WriteString(&sv_demo.msg,buffer);
     return;
   }
   return;
@@ -2122,14 +2123,14 @@ char * __thiscall SvDemoSP::GetString(SvDemoSP *this)
       }
       else {
         SV_DemoSP_ReadNextDemoType();
-        pcVar1 = va("%s");
+        pcVar1 = ::va("%s");
       }
     }
     else {
       if (0x19 < (uint)sv_demo.readType) {
-        va("invalid:%i");
+        ::va("invalid:%i");
       }
-      pcVar1 = va("SV_Demo_GetString(): Invalid sv_demo.readType: \'%s\'");
+      pcVar1 = ::va("SV_Demo_GetString(): Invalid sv_demo.readType: \'%s\'");
       SV_DemoSP_EndDemo(pcVar1);
       pcVar1 = "";
     }
@@ -2145,7 +2146,7 @@ char * __thiscall SvDemoSP::GetString(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordByte(SvDemoSP *this,uchar param_1)
+void __thiscall SvDemoSP::RecordByte(SvDemoSP *this,uchar value)
 
 {
   bool bVar1;
@@ -2154,7 +2155,7 @@ void __thiscall SvDemoSP::RecordByte(SvDemoSP *this,uchar param_1)
   if (bVar1) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,4);
-    MSG_WriteByte(&sv_demo.msg,(ulonglong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(ulonglong)value);
     return;
   }
   return;
@@ -2171,7 +2172,7 @@ uchar __thiscall SvDemoSP::GetByte(SvDemoSP *this)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2184,10 +2185,10 @@ uchar __thiscall SvDemoSP::GetByte(SvDemoSP *this)
     return (uchar)iVar1;
   }
   if (0x19 < (uint)sv_demo.readType) {
-    va("invalid:%i");
+    ::va("invalid:%i");
   }
-  pcVar2 = va("SV_Demo_GetByte(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = ::va("SV_Demo_GetByte(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return '\0';
 }
 
@@ -2196,7 +2197,7 @@ uchar __thiscall SvDemoSP::GetByte(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordShort(SvDemoSP *this,short param_1)
+void __thiscall SvDemoSP::RecordShort(SvDemoSP *this,short value)
 
 {
   bool bVar1;
@@ -2205,7 +2206,7 @@ void __thiscall SvDemoSP::RecordShort(SvDemoSP *this,short param_1)
   if (bVar1) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,5);
-    MSG_WriteShort(&sv_demo.msg,(int)param_1);
+    MSG_WriteShort(&sv_demo.msg,(int)value);
     return;
   }
   return;
@@ -2222,7 +2223,7 @@ short __thiscall SvDemoSP::GetShort(SvDemoSP *this)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2240,10 +2241,10 @@ short __thiscall SvDemoSP::GetShort(SvDemoSP *this)
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   if (0x19 < (uint)sv_demo.readType) {
-    va("invalid:%i");
+    ::va("invalid:%i");
   }
-  pcVar2 = va("SV_Demo_GetByte(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = ::va("SV_Demo_GetByte(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -2252,7 +2253,7 @@ short __thiscall SvDemoSP::GetShort(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordInt(SvDemoSP *this,int param_1)
+void __thiscall SvDemoSP::RecordInt(SvDemoSP *this,int value)
 
 {
   bool bVar1;
@@ -2261,7 +2262,7 @@ void __thiscall SvDemoSP::RecordInt(SvDemoSP *this,int param_1)
   if (bVar1) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,6);
-    MSG_WriteLong(&sv_demo.msg,param_1);
+    MSG_WriteLong(&sv_demo.msg,value);
     return;
   }
   return;
@@ -2278,7 +2279,7 @@ int __thiscall SvDemoSP::GetInt(SvDemoSP *this)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2291,10 +2292,10 @@ int __thiscall SvDemoSP::GetInt(SvDemoSP *this)
     return iVar1;
   }
   if (0x19 < (uint)sv_demo.readType) {
-    va("invalid:%i");
+    ::va("invalid:%i");
   }
-  pcVar2 = va("SV_Demo_GetInt(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = ::va("SV_Demo_GetInt(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -2303,7 +2304,7 @@ int __thiscall SvDemoSP::GetInt(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordInt64(SvDemoSP *this,long64 param_1)
+void __thiscall SvDemoSP::RecordInt64(SvDemoSP *this,long64 value)
 
 {
   bool bVar1;
@@ -2312,7 +2313,7 @@ void __thiscall SvDemoSP::RecordInt64(SvDemoSP *this,long64 param_1)
   if (bVar1) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0x19);
-    MSG_WriteInt64(&sv_demo.msg,param_1);
+    MSG_WriteInt64(&sv_demo.msg,value);
     return;
   }
   return;
@@ -2328,8 +2329,8 @@ void __thiscall SvDemoSP::RecordInt64(SvDemoSP *this,long64 param_1)
 long64 __thiscall SvDemoSP::GetInt64(SvDemoSP *this)
 
 {
-  char *pcVar1;
-  ulong64 uVar2;
+  char *errorMessage;
+  ulong64 uVar1;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2337,15 +2338,15 @@ long64 __thiscall SvDemoSP::GetInt64(SvDemoSP *this)
                        ASSERT_TYPE_ASSERT,"(sv_demo.playing)","%s");
   }
   if (sv_demo.readType == 0x19) {
-    uVar2 = MSG_ReadInt64(&sv_demo.msg);
+    uVar1 = MSG_ReadInt64(&sv_demo.msg);
     SV_DemoSP_ReadNextDemoType();
-    return uVar2;
+    return uVar1;
   }
   if (0x19 < (uint)sv_demo.readType) {
-    va("invalid:%i");
+    ::va("invalid:%i");
   }
-  pcVar1 = va("SV_Demo_GetInt64(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar1);
+  errorMessage = ::va("SV_Demo_GetInt64(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -2354,7 +2355,7 @@ long64 __thiscall SvDemoSP::GetInt64(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::RecordFloat(SvDemoSP *this,float param_1)
+void __thiscall SvDemoSP::RecordFloat(SvDemoSP *this,float value)
 
 {
   bool bVar1;
@@ -2363,7 +2364,7 @@ void __thiscall SvDemoSP::RecordFloat(SvDemoSP *this,float param_1)
   if (bVar1) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,7);
-    MSG_WriteFloat(&sv_demo.msg,param_1);
+    MSG_WriteFloat(&sv_demo.msg,value);
   }
   return;
 }
@@ -2378,8 +2379,8 @@ void __thiscall SvDemoSP::RecordFloat(SvDemoSP *this,float param_1)
 float __thiscall SvDemoSP::GetFloat(SvDemoSP *this)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *errorMessage;
+  float fVar1;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2387,15 +2388,15 @@ float __thiscall SvDemoSP::GetFloat(SvDemoSP *this)
                        ASSERT_TYPE_ASSERT,"(sv_demo.playing)","%s");
   }
   if (sv_demo.readType == 7) {
-    fVar2 = MSG_ReadFloat(&sv_demo.msg);
+    fVar1 = MSG_ReadFloat(&sv_demo.msg);
     SV_DemoSP_ReadNextDemoType();
-    return fVar2;
+    return fVar1;
   }
   if (0x19 < (uint)sv_demo.readType) {
-    va("invalid:%i");
+    ::va("invalid:%i");
   }
-  pcVar1 = va("SV_Demo_GetFloat(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar1);
+  errorMessage = ::va("SV_Demo_GetFloat(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0.0;
 }
 
@@ -2405,13 +2406,13 @@ float __thiscall SvDemoSP::GetFloat(SvDemoSP *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordButtonPressed(int param_1)
+void __cdecl SV_DemoSP_RecordButtonPressed(int buttonPressed)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0xc);
-    MSG_WriteByte(&sv_demo.msg,(longlong)param_1);
+    MSG_WriteByte(&sv_demo.msg,(longlong)buttonPressed);
     return;
   }
   return;
@@ -2428,7 +2429,7 @@ int __cdecl SV_DemoSP_GetButtonPressed(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2443,8 +2444,8 @@ int __cdecl SV_DemoSP_GetButtonPressed(void)
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar2 = va("SV_DemoButtonPressed(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = va("SV_DemoButtonPressed(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -2454,13 +2455,13 @@ int __cdecl SV_DemoSP_GetButtonPressed(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_RecordTimeSincePaused(int param_1)
+void __cdecl SV_DemoSP_RecordTimeSincePaused(int timeSincePaused)
 
 {
   if (sv_demo.recording) {
     SV_DemoSP_CheckSize();
     MSG_WriteByte(&sv_demo.msg,0xf);
-    MSG_WriteLong(&sv_demo.msg,param_1);
+    MSG_WriteLong(&sv_demo.msg,timeSincePaused);
     return;
   }
   return;
@@ -2477,7 +2478,7 @@ int __cdecl SV_DemoSP_GetTimeSincePaused(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *errorMessage;
   
   if (!sv_demo.playing) {
                     /* WARNING: Subroutine does not return */
@@ -2492,8 +2493,8 @@ int __cdecl SV_DemoSP_GetTimeSincePaused(void)
   if (0x19 < (uint)sv_demo.readType) {
     va("invalid:%i");
   }
-  pcVar2 = va("SV_DemoTimeSincePaused(): Invalid sv_demo.readType: \'%s\'");
-  SV_DemoSP_EndDemo(pcVar2);
+  errorMessage = va("SV_DemoTimeSincePaused(): Invalid sv_demo.readType: \'%s\'");
+  SV_DemoSP_EndDemo(errorMessage);
   return 0;
 }
 
@@ -2503,7 +2504,7 @@ int __cdecl SV_DemoSP_GetTimeSincePaused(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_DemoSP_GetFreeDemoName(char *param_1,int param_2,char *param_3)
+void __cdecl SV_DemoSP_GetFreeDemoName(char *baseName,int demoCount,char *testDemoName)
 
 {
   long64 lVar1;
@@ -2515,9 +2516,9 @@ void __cdecl SV_DemoSP_GetFreeDemoName(char *param_1,int param_2,char *param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_178;
-  for (iVar2 = 1; (param_2 == 0 || (iVar2 < param_2)); iVar2 = iVar2 + 1) {
+  for (iVar2 = 1; (demoCount == 0 || (iVar2 < demoCount)); iVar2 = iVar2 + 1) {
     local_158 = iVar2;
-    Com_sprintf(param_3,0x40,"%s%i");
+    Com_sprintf(testDemoName,0x40,"%s%i");
     Com_BuildPlayerProfilePath(local_138,0x100,"save/%s.svg");
     lVar1 = FS_FOpenFileReadCurrentThread(local_138,local_148);
     FS_FCloseFile(local_148[0]);
@@ -2525,13 +2526,13 @@ void __cdecl SV_DemoSP_GetFreeDemoName(char *param_1,int param_2,char *param_3)
   }
   iVar2 = 0;
 LAB_1426cf6d7:
-  if (param_2 != 0) {
-    local_158 = (iVar2 + 1) % param_2;
-    Com_sprintf(param_3,0x40,"%s%i");
+  if (demoCount != 0) {
+    local_158 = (iVar2 + 1) % demoCount;
+    Com_sprintf(testDemoName,0x40,"%s%i");
     Com_BuildPlayerProfilePath(local_138,0x100,"save/%s.svg");
     FS_Delete(local_138);
     local_158 = iVar2;
-    Com_sprintf(param_3,0x40,"%s%i");
+    Com_sprintf(testDemoName,0x40,"%s%i");
   }
   return;
 }
@@ -2543,7 +2544,7 @@ LAB_1426cf6d7:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvDemoSP::SaveImmediate(SvDemoSP *this,SaveImmediate *param_1)
+void __thiscall SvDemoSP::SaveImmediate(SvDemoSP *this,SaveImmediate *save)
 
 {
   if (sv_demo.msg.data == (uchar *)0x0) {
@@ -2551,22 +2552,22 @@ void __thiscall SvDemoSP::SaveImmediate(SvDemoSP *this,SaveImmediate *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x92e,
                        ASSERT_TYPE_ASSERT,"(sv_demo.msg.data)","%s");
   }
-  if (param_1 == (SaveImmediate *)0x0) {
+  if (save == (SaveImmediate *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x92f,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->buf == (uchar *)0x0) {
+  if (save->buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x931,
                        ASSERT_TYPE_ASSERT,"(save->buf != nullptr)","%s");
   }
-  param_1->bufOffset = 0;
-  SaveMemory_SaveWriteImmediate(&sv_demo,4,param_1);
-  SaveMemory_SaveWriteImmediate(&sv_demo.endTime,4,param_1);
-  SaveMemory_SaveWriteImmediate(&sv_demo.msg.cursize,4,param_1);
-  SaveMemory_SaveWriteImmediate(sv_demo.msg.data,sv_demo.msg.cursize,param_1);
-  SaveMemory_SaveWriteImmediateBufFlush(param_1);
+  save->bufOffset = 0;
+  SaveMemory_SaveWriteImmediate(&sv_demo,4,save);
+  SaveMemory_SaveWriteImmediate(&sv_demo.endTime,4,save);
+  SaveMemory_SaveWriteImmediate(&sv_demo.msg.cursize,4,save);
+  SaveMemory_SaveWriteImmediate(sv_demo.msg.data,sv_demo.msg.cursize,save);
+  SaveMemory_SaveWriteImmediateBufFlush(save);
   return;
 }
 
@@ -2580,7 +2581,7 @@ void __thiscall SvDemoSP::SaveImmediate(SvDemoSP *this,SaveImmediate *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_SaveDemo(char *param_1,char *param_2,SaveType param_3)
+void __cdecl SV_DemoSP_SaveDemo(char *demoName,char *description,SaveType saveType)
 
 {
   bool bVar1;
@@ -2601,9 +2602,9 @@ void __cdecl SV_DemoSP_SaveDemo(char *param_1,char *param_2,SaveType param_3)
   }
   else {
     sv_demo.changed = false;
-    if (param_1 == (char *)0x0) {
+    if (demoName == (char *)0x0) {
       SV_DemoSP_GetFreeDemoName("replay",0x32,local_100);
-      param_1 = local_100;
+      demoName = local_100;
     }
     memset(&local_580,0,0x480);
     SV_DemoSP_SaveMemory_InitializeDemoSave(&local_580.memFile);
@@ -2620,12 +2621,12 @@ void __cdecl SV_DemoSP_SaveDemo(char *param_1,char *param_2,SaveType param_3)
                            ASSERT_TYPE_ASSERT,"(sv_demo.save.buf)","%s");
       }
       MemFile_CommonInit(&local_580.memFile,sv_demo.save.bufLen,sv_demo.save.buf,false,true);
-      bVar1 = BuildCleanSavePath(local_c0,0x40,param_1,param_3);
+      bVar1 = BuildCleanSavePath(local_c0,0x40,demoName,saveType);
       if (bVar1) {
         pSVar3 = SvGameGlobalsSP::GetSvGameGlobalsSP();
         G_SaveMemorySP_CreateHeaderInternal
-                  (local_c0,param_2,(char *)0x0,*(int *)((longlong)&pSVar3->_padding_ + 4),true,
-                   false,param_3,0,&local_580.header,&local_580.memFile);
+                  (local_c0,description,(char *)0x0,*(int *)((longlong)&pSVar3->_padding_ + 4),true,
+                   false,saveType,0,&local_580.header,&local_580.memFile);
         MemCard_PushUseDevDrive(true);
         local_580.suppressPlayerNotify = false;
         iVar2 = SaveMemory_WriteSaveToDeviceInternal(&local_580);
@@ -2654,7 +2655,8 @@ void __cdecl SV_DemoSP_SaveDemo(char *param_1,char *param_2,SaveType param_3)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-SvDemoSP::AutoSave(SvDemoSP *this,AutoSaveType param_1,char *param_2,int param_3,bool param_4)
+SvDemoSP::AutoSave(SvDemoSP *this,AutoSaveType autosaveType,char *description,int demoCount,
+                  bool force)
 
 {
   int iVar1;
@@ -2670,13 +2672,13 @@ SvDemoSP::AutoSave(SvDemoSP *this,AutoSaveType param_1,char *param_2,int param_3
   if ((((DVARBOOL_replay_autosaveOnError != (dvar_t *)0x0) &&
        (Dvar_CheckFrontendServerThread(DVARBOOL_replay_autosaveOnError),
        (pdVar2->current).enabled != false)) && (sv_demo.msg.data != (uchar *)0x0)) &&
-     ((param_4 || (sv_demo.changed != false)))) {
-    SV_DemoSP_GetFreeDemoName(s_autoSaveBaseNamesSP[param_1],param_3,local_168);
+     ((force || (sv_demo.changed != false)))) {
+    SV_DemoSP_GetFreeDemoName(s_autoSaveBaseNamesSP[autosaveType],demoCount,local_168);
     bVar3 = Sys_IsMainThread();
-    if ((bVar3) && (!param_4)) {
+    if ((bVar3) && (!force)) {
       SV_WaitServer();
     }
-    Core_strcpy_truncate(local_128,0x100,param_2);
+    Core_strcpy_truncate(local_128,0x100,description);
     iVar1 = g_serverThreadOwnership;
     if (g_serverThreadOwnership == 0) {
       LOCK();
@@ -2754,7 +2756,7 @@ void __cdecl SV_DemoSP_Save_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *demoName;
   
   iVar1 = SV_Cmd_Argc();
   if (2 < iVar1) {
@@ -2767,12 +2769,12 @@ void __cdecl SV_DemoSP_Save_f(void)
     g_serverThreadOwnership = g_serverThreadOwnership + 1;
     iVar1 = SV_Cmd_Argc();
     if (iVar1 == 2) {
-      pcVar2 = SV_Cmd_Argv(1);
+      demoName = SV_Cmd_Argv(1);
     }
     else {
-      pcVar2 = (char *)0x0;
+      demoName = (char *)0x0;
     }
-    SV_DemoSP_SaveDemo(pcVar2,"replay_save",SAVE_TYPE_CONSOLE);
+    SV_DemoSP_SaveDemo(demoName,"replay_save",SAVE_TYPE_CONSOLE);
     iVar1 = g_serverThreadOwnership;
     LOCK();
     g_serverThreadOwnership = g_serverThreadOwnership + -1;
@@ -2871,7 +2873,7 @@ bool __cdecl SV_DemoSP_HasMark(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_LoadDemo(SaveHeader *param_1,MemoryFile *param_2,MemCardFileHandle param_3)
+void __cdecl SV_DemoSP_LoadDemo(SaveHeader *header,MemoryFile *memFile,MemCardFileHandle fileHandle)
 
 {
   bool bVar1;
@@ -2891,9 +2893,9 @@ void __cdecl SV_DemoSP_LoadDemo(SaveHeader *param_1,MemoryFile *param_2,MemCardF
   sv_demo.nextLevelplaying = true;
   sv_demo.nextLevelSave = (server_demo_history_t *)0x0;
   sv_demo.nextLevelTime = 0;
-  ReadFromDevice(&sv_demo,4,param_3);
-  ReadFromDevice(&sv_demo.endTime,4,param_3);
-  ReadFromDevice(local_res8,4,param_3);
+  ReadFromDevice(&sv_demo,4,fileHandle);
+  ReadFromDevice(&sv_demo.endTime,4,fileHandle);
+  ReadFromDevice(local_res8,4,fileHandle);
   if (sv_demo.msg.data != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x9f2,
@@ -2908,18 +2910,18 @@ void __cdecl SV_DemoSP_LoadDemo(SaveHeader *param_1,MemoryFile *param_2,MemCardF
   }
   MSG_Init(&sv_demo.msg,sv_demo.msg.data,sv_demo.msg.maxsize);
   sv_demo.msg.cursize = local_res8[0];
-  ReadFromDevice(sv_demo.msg.data,(longlong)(int)local_res8[0],param_3);
+  ReadFromDevice(sv_demo.msg.data,(longlong)(int)local_res8[0],fileHandle);
   if (sv_demo.save.buf != (uchar *)0x0) {
     SV_DemoSP_HistoryFree(sv_demo.save.buf,sv_demo.save.bufLen);
     sv_demo.save.buf = (uchar *)0x0;
     sv_demo.save.bufLen = 0;
   }
-  if (param_1->bodySize == 0) {
+  if (header->bodySize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0x9fe,
                        ASSERT_TYPE_ASSERT,"(header->bodySize)","%s");
   }
-  sv_demo.save.bufLen = (ulong64)param_1->bodySize;
+  sv_demo.save.bufLen = (ulong64)header->bodySize;
   if (SvDemo::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.h",0x80,
@@ -2939,7 +2941,7 @@ void __cdecl SV_DemoSP_LoadDemo(SaveHeader *param_1,MemoryFile *param_2,MemCardF
                "c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xa07,
                "sv_demo.save.bufLen=%zu");
   }
-  MemFile_CopySegments(param_2,0,sv_demo.save.buf);
+  MemFile_CopySegments(memFile,0,sv_demo.save.buf);
   return;
 }
 
@@ -2948,11 +2950,11 @@ void __cdecl SV_DemoSP_LoadDemo(SaveHeader *param_1,MemoryFile *param_2,MemCardF
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall SvDemoSP::DvarSet(SvDemoSP *this,uint param_1,char *param_2)
+bool __thiscall SvDemoSP::DvarSet(SvDemoSP *this,uint var_checksum,char *value)
 
 {
   bool bVar1;
-  int iVar2;
+  int value_00;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2981,17 +2983,17 @@ bool __thiscall SvDemoSP::DvarSet(SvDemoSP *this,uint param_1,char *param_2)
   }
   SV_DemoSP_CheckSize();
   MSG_WriteByte(&sv_demo.msg,10);
-  iVar2 = G_MainSP_GetFramePos();
-  MSG_WriteLong(&sv_demo.msg,iVar2);
-  MSG_WriteLong(&sv_demo.msg,param_1);
-  MSG_WriteString(&sv_demo.msg,param_2);
+  value_00 = G_MainSP_GetFramePos();
+  MSG_WriteLong(&sv_demo.msg,value_00);
+  MSG_WriteLong(&sv_demo.msg,var_checksum);
+  MSG_WriteString(&sv_demo.msg,value);
   return true;
 }
 
 
 // 1426D3C00  SV_DemoSP_WriteHistory  (server_sp/sv_demo_sp.cpp:2624)
 
-bool __cdecl SV_DemoSP_WriteHistory(sysFileHandle_t param_1,server_demo_history_t *param_2)
+bool __cdecl SV_DemoSP_WriteHistory(sysFileHandle_t fileHistory,server_demo_history_t *history)
 
 {
   int iVar1;
@@ -2999,19 +3001,19 @@ bool __cdecl SV_DemoSP_WriteHistory(sysFileHandle_t param_1,server_demo_history_
   ulong64 uVar3;
   ulong64 uVar4;
   
-  if (param_2 == (server_demo_history_t *)0x0) {
+  if (history == (server_demo_history_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xa41,
                        ASSERT_TYPE_ASSERT,"(history)","%s");
   }
-  FS_FileSeek(param_1,0,0);
-  lVar2 = FS_FileWrite(param_2,0xced0,param_1);
+  FS_FileSeek(fileHistory,0,0);
+  lVar2 = FS_FileWrite(history,0xced0,fileHistory);
   if (lVar2 == 0xced0) {
-    uVar4 = (param_2->save).bufLen;
-    uVar3 = FS_FileWrite((param_2->save).buf,uVar4,param_1);
+    uVar4 = (history->save).bufLen;
+    uVar3 = FS_FileWrite((history->save).buf,uVar4,fileHistory);
     if (uVar4 == uVar3) {
-      iVar1 = param_2->freeEntBufLen;
-      uVar4 = FS_FileWrite(param_2->freeEntBuf,(longlong)iVar1,param_1);
+      iVar1 = history->freeEntBufLen;
+      uVar4 = FS_FileWrite(history->freeEntBuf,(longlong)iVar1,fileHistory);
       if ((longlong)iVar1 == uVar4) {
         return true;
       }
@@ -3029,69 +3031,69 @@ bool __cdecl SV_DemoSP_WriteHistory(sysFileHandle_t param_1,server_demo_history_
 // global g_fileMarkHistory 1486c00c8 HighGlobal sysFileHandle_t (8)
 // global g_numFileMarkSkips 15505f364 HighGlobal int (4)
 
-void __cdecl SV_DemoSP_SaveHistory(server_demo_history_t *param_1)
+void __cdecl SV_DemoSP_SaveHistory(server_demo_history_t *history)
 
 {
   bool bVar1;
-  FileMarkSkip *pFVar2;
-  long64 lVar3;
-  FileSkip FVar4;
-  longlong lVar5;
+  FileMarkSkip *dest;
+  long64 lVar2;
+  FileSkip FVar3;
+  longlong lVar4;
   
   Profile_Begin(0x21f);
-  if (param_1->manual == false) {
+  if (history->manual == false) {
     if (g_fileTimeHistory.handle != -1) {
-      if (param_1->freeEntBufLen < 0) {
+      if (history->freeEntBufLen < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xa54,
                            ASSERT_TYPE_ASSERT,"(history->freeEntBufLen >= 0)","%s");
       }
       if ((g_numFileSkips == 0xe10) ||
-         (lVar5 = (param_1->save).bufLen + 0xced0 + (longlong)param_1->freeEntBufLen,
-         0x7fffffffffffffff - lVar5 <= g_writtenFileTimeHistory)) {
+         (lVar4 = (history->save).bufLen + 0xced0 + (longlong)history->freeEntBufLen,
+         0x7fffffffffffffff - lVar4 <= g_writtenFileTimeHistory)) {
         Com_PrintWarning(0xf,"Failed to save demo history.  Disabling autosave.\n");
         Dvar_SetInt_Internal(DVARINT_replay_autosave,0);
       }
       else {
         if ((g_numFileSkips != 0) &&
-           (param_1->time <= g_fileSkips[(longlong)(g_numFileSkips + -1) * 2].time)) {
+           (history->time <= g_fileSkips[(longlong)(g_numFileSkips + -1) * 2].time)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xa70
                              ,ASSERT_TYPE_ASSERT,
                              "(g_numFileSkips == 0 || g_fileSkips[g_numFileSkips - 1].time < history->time)"
                              ,"%s");
         }
-        bVar1 = SV_DemoSP_WriteHistory(g_fileTimeHistory,param_1);
+        bVar1 = SV_DemoSP_WriteHistory(g_fileTimeHistory,history);
         if (!bVar1) {
           Com_PrintError(1,"Failed to save demo history.\n");
         }
-        g_writtenFileTimeHistory = g_writtenFileTimeHistory + lVar5;
-        g_fileSkips[(longlong)g_numFileSkips * 2].time = param_1->time;
-        FVar4 = (FileSkip)FS_FileTell(g_fileTimeHistory);
-        lVar5 = (longlong)g_numFileSkips;
+        g_writtenFileTimeHistory = g_writtenFileTimeHistory + lVar4;
+        g_fileSkips[(longlong)g_numFileSkips * 2].time = history->time;
+        FVar3 = (FileSkip)FS_FileTell(g_fileTimeHistory);
+        lVar4 = (longlong)g_numFileSkips;
         g_numFileSkips = g_numFileSkips + 1;
-        g_fileSkips[lVar5 * 2 + 1] = FVar4;
+        g_fileSkips[lVar4 * 2 + 1] = FVar3;
       }
       goto LAB_1426d335c;
     }
   }
   else if (g_fileMarkHistory.handle != -1) {
-    pFVar2 = SV_DemoSP_FindMarkSkip(param_1->name);
-    if (pFVar2 == (FileMarkSkip *)0x0) {
+    dest = SV_DemoSP_FindMarkSkip(history->name);
+    if (dest == (FileMarkSkip *)0x0) {
       if (g_numFileMarkSkips == 0x32) {
         Com_PrintError(1,"Out of mark slots.\n");
         goto LAB_1426d335c;
       }
-      pFVar2 = g_fileMarkSkips + g_numFileMarkSkips;
-      Core_strcpy(pFVar2->name,0x40,param_1->name);
+      dest = g_fileMarkSkips + g_numFileMarkSkips;
+      Core_strcpy(dest->name,0x40,history->name);
       g_numFileMarkSkips = g_numFileMarkSkips + 1;
     }
-    lVar3 = FS_FileTell(g_fileMarkHistory);
-    pFVar2->fileOffset = lVar3;
-    bVar1 = SV_DemoSP_WriteHistory(g_fileMarkHistory,param_1);
+    lVar2 = FS_FileTell(g_fileMarkHistory);
+    dest->fileOffset = lVar2;
+    bVar1 = SV_DemoSP_WriteHistory(g_fileMarkHistory,history);
     if (!bVar1) {
       Com_PrintError(1,"Failed to save demo history.\n");
-      pFVar2->name[0] = '\0';
+      dest->name[0] = '\0';
     }
     goto LAB_1426d335c;
   }
@@ -3260,38 +3262,38 @@ void __cdecl SV_DemoSP_GetBuffer(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl SV_DemoSP_DemoSaveHistory(server_demo_history_t *param_1)
+int __cdecl SV_DemoSP_DemoSaveHistory(server_demo_history_t *history)
 
 {
-  server_demo_save_t *psVar1;
-  usercmd_s *puVar2;
-  base_vec2_t<int> bVar3;
-  undefined8 uVar4;
-  UserCommandStateFlags UVar5;
+  server_demo_save_t *save;
+  usercmd_s *puVar1;
+  base_vec2_t<int> bVar2;
+  undefined8 uVar3;
+  UserCommandStateFlags UVar4;
+  uchar uVar5;
   uchar uVar6;
   uchar uVar7;
   uchar uVar8;
   uchar uVar9;
   uchar uVar10;
-  uchar uVar11;
+  ushort uVar11;
   ushort uVar12;
   ushort uVar13;
-  ushort uVar14;
-  int iVar15;
-  uint *puVar16;
-  SvClient *pSVar17;
+  int iVar14;
+  uint *puVar15;
+  SvClient *pSVar16;
+  usercmd_s *puVar17;
   usercmd_s *puVar18;
-  usercmd_s *puVar19;
-  longlong lVar20;
-  int iVar21;
+  longlong lVar19;
+  int iVar20;
   
-  psVar1 = &param_1->save;
-  if (psVar1->buf != (uchar *)0x0) {
+  save = &history->save;
+  if (save->buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xb32,
                        ASSERT_TYPE_ASSERT,"(!history->save.buf)","%s");
   }
-  if (param_1->freeEntBuf != (uchar *)0x0) {
+  if (history->freeEntBuf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xb33,
                        ASSERT_TYPE_ASSERT,"(!history->freeEntBuf)","%s");
@@ -3303,10 +3305,10 @@ int __cdecl SV_DemoSP_DemoSaveHistory(server_demo_history_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xb44,
                          ASSERT_TYPE_ASSERT,"(sv_demo.recording)","%s");
     }
-    iVar15 = G_MainSP_GetFramePos();
-    param_1->nextFramePos = iVar15;
-    param_1->readType = 0xd;
-    iVar15 = sv_demo.msg.cursize;
+    iVar14 = G_MainSP_GetFramePos();
+    history->nextFramePos = iVar14;
+    history->readType = 0xd;
+    iVar14 = sv_demo.msg.cursize;
   }
   else {
     if (sv_demo.recording != false) {
@@ -3314,20 +3316,20 @@ int __cdecl SV_DemoSP_DemoSaveHistory(server_demo_history_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xb39,
                          ASSERT_TYPE_ASSERT,"(!sv_demo.recording)","%s");
     }
-    param_1->nextFramePos = sv_demo.nextFramePos;
-    param_1->readType = sv_demo.readType;
-    iVar15 = sv_demo.msg.readcount;
+    history->nextFramePos = sv_demo.nextFramePos;
+    history->readType = sv_demo.readType;
+    iVar14 = sv_demo.msg.readcount;
   }
-  param_1->msgReadcount = iVar15;
+  history->msgReadcount = iVar14;
   if ((sv_demo.msg.bit & 7U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xb54,
                        ASSERT_TYPE_ASSERT,"( sv_demo.msg.bit & 7 ) == ( 0 )",
                        "sv_demo.msg.bit & 7 == 0\n\t%i, %i");
   }
-  puVar16 = G_GetRandomSeed();
-  param_1->randomSeed = *puVar16;
-  param_1->serverId = sv_serverId_value;
+  puVar15 = G_GetRandomSeed();
+  history->randomSeed = *puVar15;
+  history->serverId = sv_serverId_value;
   if (SvClient::ms_clientCount != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xb59,
@@ -3338,95 +3340,95 @@ int __cdecl SV_DemoSP_DemoSaveHistory(server_demo_history_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar17 = SvClient::GetCommonClient(0);
-  puVar18 = &pSVar17->lastUsercmd;
-  lVar20 = 2;
-  puVar19 = param_1->lastUsercmd;
+  pSVar16 = SvClient::GetCommonClient(0);
+  puVar17 = &pSVar16->lastUsercmd;
+  lVar19 = 2;
+  puVar18 = history->lastUsercmd;
   do {
-    UVar5 = puVar18->stateFlags;
-    iVar15 = puVar18->serverTime;
-    puVar19->buttons = puVar18->buttons;
-    puVar19->stateFlags = UVar5;
-    puVar19->serverTime = iVar15;
-    iVar15 = puVar18->inputTime;
-    bVar3 = (puVar18->angles).xy;
-    puVar19->commandTime = puVar18->commandTime;
-    puVar19->inputTime = iVar15;
-    (puVar19->angles).xy = bVar3;
-    uVar4 = *(undefined8 *)((puVar18->weapon).stickerIndices + 1);
-    *(undefined8 *)((longlong)&puVar19->angles + 8) =
-         *(undefined8 *)((longlong)&puVar18->angles + 8);
-    *(undefined8 *)((puVar19->weapon).stickerIndices + 1) = uVar4;
-    uVar6 = (puVar18->weapon).weaponAttachments[0];
-    uVar7 = (puVar18->weapon).weaponAttachments[1];
-    uVar8 = (puVar18->weapon).weaponAttachments[2];
-    uVar9 = (puVar18->weapon).weaponAttachments[3];
-    uVar10 = (puVar18->weapon).weaponAttachments[4];
-    uVar11 = (puVar18->weapon).weaponAttachments[5];
-    uVar4 = *(undefined8 *)((puVar18->weapon).weaponAttachments + 6);
-    (puVar19->weapon).weaponOthers = (puVar18->weapon).weaponOthers;
-    (puVar19->weapon).weaponAttachments[0] = uVar6;
-    (puVar19->weapon).weaponAttachments[1] = uVar7;
-    (puVar19->weapon).weaponAttachments[2] = uVar8;
-    (puVar19->weapon).weaponAttachments[3] = uVar9;
-    (puVar19->weapon).weaponAttachments[4] = uVar10;
-    (puVar19->weapon).weaponAttachments[5] = uVar11;
-    *(undefined8 *)((puVar19->weapon).weaponAttachments + 6) = uVar4;
-    uVar4 = *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 9);
-    *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 1) =
-         *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 1);
-    *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 9) = uVar4;
-    uVar4 = *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x19);
-    *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x11) =
-         *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x11);
-    *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x19) = uVar4;
-    uVar12 = (puVar18->offHand).stickerIndices[0];
-    uVar13 = (puVar18->offHand).stickerIndices[1];
-    uVar14 = (puVar18->offHand).stickerIndices[2];
-    uVar4 = *(undefined8 *)((puVar18->offHand).stickerIndices + 3);
-    (puVar19->offHand).weaponIdx = (puVar18->offHand).weaponIdx;
-    (puVar19->offHand).stickerIndices[0] = uVar12;
-    (puVar19->offHand).stickerIndices[1] = uVar13;
-    (puVar19->offHand).stickerIndices[2] = uVar14;
-    *(undefined8 *)((puVar19->offHand).stickerIndices + 3) = uVar4;
-    puVar2 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
-    uVar4 = *(undefined8 *)((puVar18->offHand).weaponAttachments + 10);
-    *(undefined8 *)((puVar19->offHand).weaponAttachments + 2) =
-         *(undefined8 *)((puVar18->offHand).weaponAttachments + 2);
-    *(undefined8 *)((puVar19->offHand).weaponAttachments + 10) = uVar4;
-    puVar18 = (usercmd_s *)((puVar18->offHand).attachmentVariationIndices + 5);
-    lVar20 = lVar20 + -1;
-    puVar19 = puVar2;
-  } while (lVar20 != 0);
-  puVar2->buttons = puVar18->buttons;
-  if (psVar1 == (server_demo_save_t *)0x0) {
+    UVar4 = puVar17->stateFlags;
+    iVar14 = puVar17->serverTime;
+    puVar18->buttons = puVar17->buttons;
+    puVar18->stateFlags = UVar4;
+    puVar18->serverTime = iVar14;
+    iVar14 = puVar17->inputTime;
+    bVar2 = (puVar17->angles).xy;
+    puVar18->commandTime = puVar17->commandTime;
+    puVar18->inputTime = iVar14;
+    (puVar18->angles).xy = bVar2;
+    uVar3 = *(undefined8 *)((puVar17->weapon).stickerIndices + 1);
+    *(undefined8 *)((longlong)&puVar18->angles + 8) =
+         *(undefined8 *)((longlong)&puVar17->angles + 8);
+    *(undefined8 *)((puVar18->weapon).stickerIndices + 1) = uVar3;
+    uVar5 = (puVar17->weapon).weaponAttachments[0];
+    uVar6 = (puVar17->weapon).weaponAttachments[1];
+    uVar7 = (puVar17->weapon).weaponAttachments[2];
+    uVar8 = (puVar17->weapon).weaponAttachments[3];
+    uVar9 = (puVar17->weapon).weaponAttachments[4];
+    uVar10 = (puVar17->weapon).weaponAttachments[5];
+    uVar3 = *(undefined8 *)((puVar17->weapon).weaponAttachments + 6);
+    (puVar18->weapon).weaponOthers = (puVar17->weapon).weaponOthers;
+    (puVar18->weapon).weaponAttachments[0] = uVar5;
+    (puVar18->weapon).weaponAttachments[1] = uVar6;
+    (puVar18->weapon).weaponAttachments[2] = uVar7;
+    (puVar18->weapon).weaponAttachments[3] = uVar8;
+    (puVar18->weapon).weaponAttachments[4] = uVar9;
+    (puVar18->weapon).weaponAttachments[5] = uVar10;
+    *(undefined8 *)((puVar18->weapon).weaponAttachments + 6) = uVar3;
+    uVar3 = *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 9);
+    *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 1) =
+         *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 1);
+    *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 9) = uVar3;
+    uVar3 = *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x19);
+    *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x11) =
+         *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x11);
+    *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x19) = uVar3;
+    uVar11 = (puVar17->offHand).stickerIndices[0];
+    uVar12 = (puVar17->offHand).stickerIndices[1];
+    uVar13 = (puVar17->offHand).stickerIndices[2];
+    uVar3 = *(undefined8 *)((puVar17->offHand).stickerIndices + 3);
+    (puVar18->offHand).weaponIdx = (puVar17->offHand).weaponIdx;
+    (puVar18->offHand).stickerIndices[0] = uVar11;
+    (puVar18->offHand).stickerIndices[1] = uVar12;
+    (puVar18->offHand).stickerIndices[2] = uVar13;
+    *(undefined8 *)((puVar18->offHand).stickerIndices + 3) = uVar3;
+    puVar1 = (usercmd_s *)((puVar18->offHand).attachmentVariationIndices + 5);
+    uVar3 = *(undefined8 *)((puVar17->offHand).weaponAttachments + 10);
+    *(undefined8 *)((puVar18->offHand).weaponAttachments + 2) =
+         *(undefined8 *)((puVar17->offHand).weaponAttachments + 2);
+    *(undefined8 *)((puVar18->offHand).weaponAttachments + 10) = uVar3;
+    puVar17 = (usercmd_s *)((puVar17->offHand).attachmentVariationIndices + 5);
+    lVar19 = lVar19 + -1;
+    puVar18 = puVar1;
+  } while (lVar19 != 0);
+  puVar1->buttons = puVar17->buttons;
+  if (save == (server_demo_save_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xa36,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (psVar1->buf != (uchar *)0x0) {
+  if (save->buf != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xa37,
                        ASSERT_TYPE_ASSERT,"(!save->buf)","%s");
   }
-  psVar1->buf = (uchar *)0x0;
-  (param_1->save).bufLen = 0;
-  (param_1->save).file.handle = 0;
-  iVar21 = 1;
-  iVar15 = SV_DemoSP_AddDemoSave((SaveGame *)0x0,psVar1,1);
-  if (iVar15 != 0) {
-    iVar15 = G_DemoSP_SaveFreeEntities((uchar *)0x0);
-    param_1->freeEntBufLen = iVar15;
-    iVar15 = SV_DemoSP_HistoryAlloc(param_1,&param_1->freeEntBuf,(longlong)iVar15);
-    if (iVar15 != 0) {
-      G_DemoSP_SaveFreeEntities(param_1->freeEntBuf);
+  save->buf = (uchar *)0x0;
+  (history->save).bufLen = 0;
+  (history->save).file.handle = 0;
+  iVar20 = 1;
+  iVar14 = SV_DemoSP_AddDemoSave((SaveGame *)0x0,save,1);
+  if (iVar14 != 0) {
+    iVar14 = G_DemoSP_SaveFreeEntities((uchar *)0x0);
+    history->freeEntBufLen = iVar14;
+    iVar14 = SV_DemoSP_HistoryAlloc(history,&history->freeEntBuf,(longlong)iVar14);
+    if (iVar14 != 0) {
+      G_DemoSP_SaveFreeEntities(history->freeEntBuf);
       goto LAB_1426ce57d;
     }
   }
-  iVar21 = 0;
+  iVar20 = 0;
 LAB_1426ce57d:
   Profile_EndInternal((double *)0x0);
-  return iVar21;
+  return iVar20;
 }
 
 
@@ -3446,7 +3448,7 @@ void __cdecl SV_DemoSP_Mark_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *src;
   
   if (sv_demo.msg.data == (uchar *)0x0) {
     Com_Printf(0,"No replay.\n");
@@ -3469,15 +3471,15 @@ void __cdecl SV_DemoSP_Mark_f(void)
   g_serverThreadOwnership = g_serverThreadOwnership + 1;
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 2) {
-    pcVar2 = "";
+    src = "";
   }
   else {
-    pcVar2 = SV_Cmd_Argv(1);
+    src = SV_Cmd_Argv(1);
   }
   SV_DemoSP_GetBuffer();
   SV_Demo_WaitForSaveHistoryDone();
   g_history->manual = true;
-  Core_strcpy(g_history->name,0x40,pcVar2);
+  Core_strcpy(g_history->name,0x40,src);
   SV_DemoSP_FreeHistoryData(g_history);
   iVar1 = SV_DemoSP_DemoSaveHistory(g_history);
   if ((iVar1 == 0) && (g_history != (server_demo_history_t *)0x0)) {
@@ -3502,17 +3504,16 @@ void __cdecl SV_DemoSP_Mark_f(void)
 // 1426CDBA0  SV_DemoSP_AllocRead  (server_sp/sv_demo_sp.cpp:2974)
 
 bool __cdecl
-SV_DemoSP_AllocRead(server_demo_history_t *param_1,uchar **param_2,ulong64 param_3,
-                   sysFileHandle_t param_4)
+SV_DemoSP_AllocRead(server_demo_history_t *history,uchar **buffer,ulong64 len,sysFileHandle_t file)
 
 {
   int iVar1;
   ulong64 uVar2;
   
-  iVar1 = SV_DemoSP_HistoryAlloc(param_1,param_2,param_3);
+  iVar1 = SV_DemoSP_HistoryAlloc(history,buffer,len);
   if (iVar1 != 0) {
-    uVar2 = FS_FileRead(*param_2,param_3,param_4);
-    if (param_3 == uVar2) {
+    uVar2 = FS_FileRead(*buffer,len,file);
+    if (len == uVar2) {
       return true;
     }
     Com_PrintError(1,"SV_DemoRead: read failed\n");
@@ -3525,46 +3526,46 @@ SV_DemoSP_AllocRead(server_demo_history_t *param_1,uchar **param_2,ulong64 param
 // global g_historySaving unique:100000fa HighGlobal server_demo_history_t * (8)
 // global g_history 155051250 HighGlobal server_demo_history_t * (8)
 
-bool __cdecl SV_DemoSP_LoadHistory(sysFileHandle_t param_1,long64 param_2)
+bool __cdecl SV_DemoSP_LoadHistory(sysFileHandle_t fileHistory,long64 fileOffset)
 
 {
-  ulong64 uVar1;
-  server_demo_history_t *_Dst;
-  bool bVar2;
-  int iVar3;
-  long64 lVar4;
+  ulong64 len;
+  server_demo_history_t *history;
+  bool bVar1;
+  int iVar2;
+  long64 lVar3;
   
-  if (param_1.handle != -1) {
+  if (fileHistory.handle != -1) {
     while (g_historySaving != (server_demo_history_t *)0x0) {
       Sys_Sleep(1);
     }
-    iVar3 = FS_FileSeek(param_1,param_2,2);
-    if (iVar3 != 0) {
+    iVar2 = FS_FileSeek(fileHistory,fileOffset,2);
+    if (iVar2 != 0) {
       Com_PrintError(1,"SV_DemoLoadHistory: seek failed\n");
       return false;
     }
     SV_DemoSP_FreeHistoryData(g_history);
-    _Dst = g_history;
+    history = g_history;
     if (g_history == (server_demo_history_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xbab,
                          ASSERT_TYPE_ASSERT,"(history)","%s");
     }
-    lVar4 = FS_FileRead(g_history,0xced0,param_1);
-    if (lVar4 == 0xced0) {
-      uVar1 = (_Dst->save).bufLen;
-      if ((((uVar1 != 0) &&
-           (bVar2 = SV_DemoSP_AllocRead(_Dst,&(_Dst->save).buf,uVar1,param_1), bVar2)) &&
-          (0 < _Dst->freeEntBufLen)) &&
-         (bVar2 = SV_DemoSP_AllocRead(_Dst,&_Dst->freeEntBuf,(longlong)_Dst->freeEntBufLen,param_1),
-         bVar2)) {
+    lVar3 = FS_FileRead(g_history,0xced0,fileHistory);
+    if (lVar3 == 0xced0) {
+      len = (history->save).bufLen;
+      if ((((len != 0) &&
+           (bVar1 = SV_DemoSP_AllocRead(history,&(history->save).buf,len,fileHistory), bVar1)) &&
+          (0 < history->freeEntBufLen)) &&
+         (bVar1 = SV_DemoSP_AllocRead(history,&history->freeEntBuf,(longlong)history->freeEntBufLen,
+                                      fileHistory), bVar1)) {
         return true;
       }
     }
     else {
       Com_PrintError(1,"SV_DemoRead: read failed\n");
     }
-    memset(_Dst,0,0xced0);
+    memset(history,0,0xced0);
   }
   return false;
 }
@@ -3575,39 +3576,39 @@ bool __cdecl SV_DemoSP_LoadHistory(sysFileHandle_t param_1,long64 param_2)
 // global g_fileTimeHistory 1486c00c0 HighGlobal sysFileHandle_t (8)
 // global g_history 155051250 HighGlobal server_demo_history_t * (8)
 
-void __cdecl SV_DemoSP_LoadHistoryForTime(int param_1)
+void __cdecl SV_DemoSP_LoadHistoryForTime(int time)
 
 {
   bool bVar1;
   FileSkip *pFVar2;
-  FileSkip FVar3;
-  int iVar4;
+  FileSkip fileOffset;
+  int iVar3;
   
   SV_DemoSP_GetBuffer();
   SV_Demo_WaitForSaveHistoryDone();
-  iVar4 = 0;
+  iVar3 = 0;
   if (0 < g_numFileSkips) {
     pFVar2 = g_fileSkips;
     do {
-      if (param_1 < pFVar2->time) break;
-      iVar4 = iVar4 + 1;
+      if (time < pFVar2->time) break;
+      iVar3 = iVar3 + 1;
       pFVar2 = pFVar2 + 2;
-    } while (iVar4 < g_numFileSkips);
+    } while (iVar3 < g_numFileSkips);
   }
-  if (iVar4 + -1 != -1) {
-    if (g_numFileSkips <= iVar4 + -1) {
+  if (iVar3 + -1 != -1) {
+    if (g_numFileSkips <= iVar3 + -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_demo_sp.cpp",0xbe9,
                          ASSERT_TYPE_ASSERT,"(fileSkipIndex < g_numFileSkips)","%s");
     }
-    if (iVar4 == 1) {
-      FVar3.time = 0;
-      FVar3.fileEndOffset = 0;
+    if (iVar3 == 1) {
+      fileOffset.time = 0;
+      fileOffset.fileEndOffset = 0;
     }
     else {
-      FVar3 = g_fileSkips[((longlong)iVar4 + -2) * 2 + 1];
+      fileOffset = g_fileSkips[((longlong)iVar3 + -2) * 2 + 1];
     }
-    bVar1 = SV_DemoSP_LoadHistory(g_fileTimeHistory,(long64)FVar3);
+    bVar1 = SV_DemoSP_LoadHistory(g_fileTimeHistory,(long64)fileOffset);
     if (bVar1) {
       return;
     }
@@ -3638,8 +3639,8 @@ void __cdecl SV_DemoSP_Goto_f(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  FileMarkSkip *pFVar4;
+  char *s1;
+  FileMarkSkip *pFVar3;
   
   if (sv_demo.msg.data == (uchar *)0x0) {
     Com_Printf(0,"No replay.\n");
@@ -3647,22 +3648,22 @@ void __cdecl SV_DemoSP_Goto_f(void)
   }
   iVar2 = SV_Cmd_Argc();
   if (iVar2 < 2) {
-    pcVar3 = "";
+    s1 = "";
   }
   else {
-    pcVar3 = SV_Cmd_Argv(1);
+    s1 = SV_Cmd_Argv(1);
   }
   if ((g_history != (server_demo_history_t *)0x0) && (g_history->manual != false)) {
-    iVar2 = I_stricmp(g_history->name,pcVar3);
+    iVar2 = I_stricmp(g_history->name,s1);
     if (iVar2 == 0) goto LAB_1426cfdf9;
   }
   SV_DemoSP_GetBuffer();
-  pFVar4 = SV_DemoSP_FindMarkSkip(pcVar3);
-  if (pFVar4 == (FileMarkSkip *)0x0) {
+  pFVar3 = SV_DemoSP_FindMarkSkip(s1);
+  if (pFVar3 == (FileMarkSkip *)0x0) {
     g_history = (server_demo_history_t *)0x0;
   }
   else {
-    bVar1 = SV_DemoSP_LoadHistory(g_fileMarkHistory,pFVar4->fileOffset);
+    bVar1 = SV_DemoSP_LoadHistory(g_fileMarkHistory,pFVar3->fileOffset);
     if (bVar1) {
       if ((g_history->save).buf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3697,18 +3698,18 @@ LAB_1426cfdf9:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_SetNextLevelTime(int param_1)
+void __cdecl SV_DemoSP_SetNextLevelTime(int time)
 
 {
   if ((sv_demo.nextLevelSave != (server_demo_history_t *)0x0) &&
-     (param_1 <= (sv_demo.nextLevelSave)->time + 0x9c4)) {
+     (time <= (sv_demo.nextLevelSave)->time + 0x9c4)) {
     sv_demo.nextLevelTime = (sv_demo.nextLevelSave)->time;
     return;
   }
-  if (param_1 < 0x9c4) {
-    param_1 = 0;
+  if (time < 0x9c4) {
+    time = 0;
   }
-  sv_demo.nextLevelTime = param_1;
+  sv_demo.nextLevelTime = time;
   return;
 }
 
@@ -3725,22 +3726,21 @@ void __cdecl SV_DemoSP_SetNextLevelTime(int param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl SV_DemoSP_SetMsecTime(int param_1)
+void __cdecl SV_DemoSP_SetMsecTime(int time)
 
 {
   int iVar1;
-  char *pcVar2;
-  scrContext_t *psVar3;
+  char *str;
+  scrContext_t *scrContext;
   
-  pcVar2 = va("replay_setmsectime %d");
+  str = va("replay_setmsectime %d");
   Sys_EnterCriticalSection(CRITSECT_CBUF);
-  iVar1 = strlen_noncrt(pcVar2);
+  iVar1 = strlen_noncrt(str);
   if (s_cmd_textArray[0].cmdsize + iVar1 < s_cmd_textArray[0].maxsize) {
-    memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,pcVar2,(longlong)(iVar1 + 1))
-    ;
+    memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,str,(longlong)(iVar1 + 1));
     s_cmd_textArray[0].cmdsize = s_cmd_textArray[0].cmdsize + iVar1;
-    psVar3 = ScriptContext_Server();
-    Scr_MonitorCommand(psVar3,pcVar2);
+    scrContext = ScriptContext_Server();
+    Scr_MonitorCommand(scrContext,str);
   }
   else {
     Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");

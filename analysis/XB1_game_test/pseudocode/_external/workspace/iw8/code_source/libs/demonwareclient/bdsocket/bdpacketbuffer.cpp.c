@@ -22,36 +22,35 @@ bdPacketBuffer * __thiscall bdPacketBuffer::bdPacketBuffer(bdPacketBuffer *this)
 
 // 14376D990  bufferPacket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdpacketbuffer.cpp:22)
 
-bool __thiscall
-bdPacketBuffer::bufferPacket(bdPacketBuffer *this,uint param_1,void *param_2,uint param_3)
+bool __thiscall bdPacketBuffer::bufferPacket(bdPacketBuffer *this,uint key,void *data,uint length)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
-  bdPacketBufferInternal *pbVar4;
-  int iVar5;
-  bdPacketBufferInternal *pbVar6;
-  uint *puVar7;
+  bdPacketBufferInternal *dest;
+  int iVar4;
+  bdPacketBufferInternal *pbVar5;
+  uint *puVar6;
   
-  pbVar4 = (bdPacketBufferInternal *)0x0;
-  puVar7 = &this->m_buffers[0].m_key;
-  pbVar6 = pbVar4;
+  dest = (bdPacketBufferInternal *)0x0;
+  puVar6 = &this->m_buffers[0].m_key;
+  pbVar5 = dest;
   do {
-    iVar5 = (int)pbVar6;
-    if (*puVar7 == 0) {
-      if (pbVar4 == (bdPacketBufferInternal *)0x0) {
-        pbVar4 = this->m_buffers + iVar5;
+    iVar4 = (int)pbVar5;
+    if (*puVar6 == 0) {
+      if (dest == (bdPacketBufferInternal *)0x0) {
+        dest = this->m_buffers + iVar4;
       }
     }
-    else if (*puVar7 == param_1) {
-      pbVar4 = this->m_buffers + iVar5;
+    else if (*puVar6 == key) {
+      dest = this->m_buffers + iVar4;
       break;
     }
-    pbVar6 = (bdPacketBufferInternal *)(ulonglong)(iVar5 + 1U);
-    puVar7 = puVar7 + 0x102;
-  } while ((int)(iVar5 + 1U) < 10);
-  if (pbVar4 == (bdPacketBufferInternal *)0x0) {
+    pbVar5 = (bdPacketBufferInternal *)(ulonglong)(iVar4 + 1U);
+    puVar6 = puVar6 + 0x102;
+  } while ((int)(iVar4 + 1U) < 10);
+  if (dest == (bdPacketBufferInternal *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/socketbuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdpacketbuffer.cpp"
                  ,"bdPacketBuffer::bufferPacket",0x26,
@@ -59,21 +58,20 @@ bdPacketBuffer::bufferPacket(bdPacketBuffer *this,uint param_1,void *param_2,uin
                 );
     return false;
   }
-  if (pbVar4->m_key == 0) {
-    pbVar4->m_key = param_1;
+  if (dest->m_key == 0) {
+    dest->m_key = key;
     this->m_numActiveBuffers = this->m_numActiveBuffers + 1;
   }
-  uVar1 = pbVar4->m_offset;
-  if ((ulonglong)(uVar1 + param_3) + 4 < 0x400) {
+  uVar1 = dest->m_offset;
+  if ((ulonglong)(uVar1 + length) + 4 < 0x400) {
     uVar3 = uVar1 + 4;
-    pbVar4->m_offset = uVar3;
+    dest->m_offset = uVar3;
     bdHandleAssert(uVar3 < 0x401,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
     if (uVar3 < 0x401) {
-      *(uint *)(pbVar4->m_buffer + uVar1) = param_3;
-      bVar2 = bdBytePacker::appendBuffer
-                        (pbVar4,0x400,pbVar4->m_offset,&pbVar4->m_offset,param_2,param_3);
+      *(uint *)(dest->m_buffer + uVar1) = length;
+      bVar2 = bdBytePacker::appendBuffer(dest,0x400,dest->m_offset,&dest->m_offset,data,length);
       if (bVar2) {
         return true;
       }
@@ -92,7 +90,7 @@ bdPacketBuffer::bufferPacket(bdPacketBuffer *this,uint param_1,void *param_2,uin
 
 // 14376DDC0  clearBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdpacketbuffer.cpp:44)
 
-void __thiscall bdPacketBuffer::clearBuffer(bdPacketBuffer *this,uint param_1)
+void __thiscall bdPacketBuffer::clearBuffer(bdPacketBuffer *this,uint key)
 
 {
   int iVar1;
@@ -101,7 +99,7 @@ void __thiscall bdPacketBuffer::clearBuffer(bdPacketBuffer *this,uint param_1)
   
   iVar1 = 0;
   puVar3 = &this->m_buffers[0].m_key;
-  while ((*puVar3 == 0 || (*puVar3 != param_1))) {
+  while ((*puVar3 == 0 || (*puVar3 != key))) {
     iVar1 = iVar1 + 1;
     puVar3 = puVar3 + 0x102;
     if (9 < iVar1) {
@@ -156,7 +154,7 @@ void __thiscall bdPacketBuffer::clearAll(bdPacketBuffer *this)
 
 int __thiscall
 bdPacketBuffer::flushBuffer
-          (bdPacketBuffer *this,uint param_1,bdDTLSAssociation *param_2,bdAddr *param_3)
+          (bdPacketBuffer *this,uint key,bdDTLSAssociation *dtlsSocket,bdAddr *realAddr)
 
 {
   uint uVar1;
@@ -176,7 +174,7 @@ bdPacketBuffer::flushBuffer
     puVar5 = &this->m_buffers[0].m_key;
     uVar4 = uVar6;
     do {
-      if ((*puVar5 != 0) && (*puVar5 == param_1)) {
+      if ((*puVar5 != 0) && (*puVar5 == key)) {
         pbVar7 = this->m_buffers + (int)uVar4;
         uVar4 = uVar6;
         if (pbVar7 == (bdPacketBufferInternal *)0x0) {
@@ -209,9 +207,10 @@ LAB_14376e09b:
   bdHandleAssert((ulonglong)uVar1 < 0x400 - (ulonglong)uVar2,"length < sizeof(m_buffer) - offset",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdpacketbuffer.cpp"
                  ,"bdPacketBufferInternal::flushBuffer",0x94,"Buffer overflow");
-  iVar3 = (**(code **)(param_2->_padding_ + 8))(param_2,param_3,pbVar7->m_buffer + uVar2,uVar1);
+  iVar3 = (**(code **)(dtlsSocket->_padding_ + 8))
+                    (dtlsSocket,realAddr,pbVar7->m_buffer + uVar2,uVar1);
   if (iVar3 < 0) {
-    bdAddr::toString(param_3,local_58,0x16);
+    bdAddr::toString(realAddr,local_58,0x16);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/socketbuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdpacketbuffer.cpp"
                  ,"bdPacketBufferInternal::flushBuffer",0xa0,
@@ -227,7 +226,7 @@ LAB_14376e09b:
 // 14376DE30  findBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdpacketbuffer.cpp:82)
 
 bdPacketBufferInternal * __thiscall
-bdPacketBuffer::findBuffer(bdPacketBuffer *this,uint param_1,bool param_2)
+bdPacketBuffer::findBuffer(bdPacketBuffer *this,uint key,bool findEmpty)
 
 {
   uint uVar1;
@@ -242,7 +241,7 @@ bdPacketBuffer::findBuffer(bdPacketBuffer *this,uint param_1,bool param_2)
   do {
     uVar1 = *puVar5;
     iVar2 = (int)pbVar3;
-    if (param_2) {
+    if (findEmpty) {
       if (uVar1 == 0) {
         if (pbVar4 == (bdPacketBufferInternal *)0x0) {
           pbVar4 = this->m_buffers + iVar2;
@@ -250,7 +249,7 @@ bdPacketBuffer::findBuffer(bdPacketBuffer *this,uint param_1,bool param_2)
       }
       else {
 LAB_14376de61:
-        if (uVar1 == param_1) {
+        if (uVar1 == key) {
           return this->m_buffers + iVar2;
         }
       }
@@ -281,7 +280,7 @@ bdPacketBufferInternal::bdPacketBufferInternal(bdPacketBufferInternal *this)
 // 14376DBE0  bufferPacket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdpacketbuffer.cpp:112)
 
 bool __thiscall
-bdPacketBufferInternal::bufferPacket(bdPacketBufferInternal *this,void *param_1,uint param_2)
+bdPacketBufferInternal::bufferPacket(bdPacketBufferInternal *this,void *data,uint length)
 
 {
   uint uVar1;
@@ -289,15 +288,15 @@ bdPacketBufferInternal::bufferPacket(bdPacketBufferInternal *this,void *param_1,
   uint uVar3;
   
   uVar1 = this->m_offset;
-  if ((ulonglong)(uVar1 + param_2) + 4 < 0x400) {
+  if ((ulonglong)(uVar1 + length) + 4 < 0x400) {
     uVar3 = uVar1 + 4;
     this->m_offset = uVar3;
     bdHandleAssert(uVar3 < 0x401,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
     if (uVar3 < 0x401) {
-      *(uint *)(this->m_buffer + uVar1) = param_2;
-      bVar2 = bdBytePacker::appendBuffer(this,0x400,this->m_offset,&this->m_offset,param_1,param_2);
+      *(uint *)(this->m_buffer + uVar1) = length;
+      bVar2 = bdBytePacker::appendBuffer(this,0x400,this->m_offset,&this->m_offset,data,length);
       if (bVar2) {
         return true;
       }
@@ -332,7 +331,7 @@ void __thiscall bdPacketBufferInternal::clearBuffer(bdPacketBufferInternal *this
 
 int __thiscall
 bdPacketBufferInternal::flushBuffer
-          (bdPacketBufferInternal *this,bdDTLSAssociation *param_1,bdAddr *param_2)
+          (bdPacketBufferInternal *this,bdDTLSAssociation *dtlsSocket,bdAddr *realAddr)
 
 {
   int iVar1;
@@ -364,9 +363,10 @@ LAB_14376e30f:
     bdHandleAssert((ulonglong)uVar3 < 0x400 - (ulonglong)uVar2,"length < sizeof(m_buffer) - offset",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdpacketbuffer.cpp"
                    ,"bdPacketBufferInternal::flushBuffer",0x94,"Buffer overflow");
-    iVar1 = (**(code **)(param_1->_padding_ + 8))(param_1,param_2,this->m_buffer + uVar2,uVar3);
+    iVar1 = (**(code **)(dtlsSocket->_padding_ + 8))
+                      (dtlsSocket,realAddr,this->m_buffer + uVar2,uVar3);
     if (iVar1 < 0) {
-      bdAddr::toString(param_2,local_60,0x16);
+      bdAddr::toString(realAddr,local_60,0x16);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/socketbuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdpacketbuffer.cpp"
                    ,"bdPacketBufferInternal::flushBuffer",0xa0,
@@ -390,10 +390,10 @@ uint __thiscall bdPacketBufferInternal::getKey(bdPacketBufferInternal *this)
 
 // 14376E3C0  setKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdpacketbuffer.cpp:177)
 
-void __thiscall bdPacketBufferInternal::setKey(bdPacketBufferInternal *this,uint param_1)
+void __thiscall bdPacketBufferInternal::setKey(bdPacketBufferInternal *this,uint key)
 
 {
-  this->m_key = param_1;
+  this->m_key = key;
   return;
 }
 

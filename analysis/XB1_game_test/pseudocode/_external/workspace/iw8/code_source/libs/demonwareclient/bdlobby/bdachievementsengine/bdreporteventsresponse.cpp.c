@@ -23,18 +23,18 @@ bdReportEventsResponse::bdReportEventsResponse(bdReportEventsResponse *this)
 
 bdHandleStatus __thiscall
 bdReportEventsResponse::handleReplySuccess
-          (bdReportEventsResponse *this,bdRESTResponseMessage *param_1)
+          (bdReportEventsResponse *this,bdRESTResponseMessage *reply)
 
 {
   char *pcVar1;
   bool bVar2;
   bool bVar3;
-  bdRESTErrorMap *pbVar4;
-  void *pvVar5;
+  bdRESTErrorMap *maps;
+  void *pvVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   size_t _Size;
-  bdHandleStatus bVar8;
+  bdHandleStatus bVar7;
   undefined1 auStackY_198 [32];
   bool local_158 [4];
   bdLobbyErrorCode local_154;
@@ -49,7 +49,7 @@ bdReportEventsResponse::handleReplySuccess
   local_110 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   bdJSONDeserializer::bdJSONDeserializer(&local_150);
-  bVar2 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_150);
+  bVar2 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_150);
   bVar3 = bdJSONDeserializer::isObject(&local_150);
   bdHandleAssert(bVar3,"deserializer.isObject()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdreporteventsresponse.cpp"
@@ -63,7 +63,7 @@ bdReportEventsResponse::handleReplySuccess
   else {
     bVar2 = false;
   }
-  bVar8 = BD_HANDLED_OK;
+  bVar7 = BD_HANDLED_OK;
   if (local_158[0] == false) {
     bdJSONDeserializer::bdJSONDeserializer(&local_130);
     if ((bVar2) && (bVar2 = bdJSONDeserializer::getArray(&local_150,"results",&local_130), bVar2)) {
@@ -90,19 +90,19 @@ bdReportEventsResponse::handleReplySuccess
     else {
       bVar2 = false;
     }
-    pbVar4 = bdAchievementsEngineService::getDefaultErrorMap();
+    maps = bdAchievementsEngineService::getDefaultErrorMap();
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    uVar6 = 0xffffffffffffffff;
+    uVar5 = 0xffffffffffffffff;
     do {
-      uVar7 = uVar6 + 1;
-      pcVar1 = &DAT_143c190d8 + uVar6;
-      uVar6 = uVar7;
+      uVar6 = uVar5 + 1;
+      pcVar1 = &DAT_143c190d8 + uVar5;
+      uVar5 = uVar6;
     } while (*pcVar1 != '\0');
     _Size = 0x80;
-    if (uVar7 < 0x80) {
-      _Size = uVar7;
+    if (uVar6 < 0x80) {
+      _Size = uVar6;
     }
     memcpy(local_c8,"",_Size);
     local_c8[_Size] = '\0';
@@ -114,7 +114,7 @@ bdReportEventsResponse::handleReplySuccess
       bVar2 = false;
     }
     local_154 = BD_NO_ERROR;
-    bVar3 = bdRESTErrorMap::errorNameToCode(pbVar4,1,local_c8,&local_154);
+    bVar3 = bdRESTErrorMap::errorNameToCode(maps,1,local_c8,&local_154);
     if (!bVar3) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdReportUserEventsResponse",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdreporteventsresponse.cpp"
@@ -122,14 +122,14 @@ bdReportEventsResponse::handleReplySuccess
       local_154 = BD_ACHIEVEMENTS_ENGINE_SERVER_ERROR;
     }
     bdRESTResponse::setTaskErrorCode((bdRESTResponse *)this,local_154);
-    pvVar5 = memchr(local_c8,0,0x81);
-    if (pvVar5 == (void *)0x0) {
-      uVar6 = 0x81;
+    pvVar4 = memchr(local_c8,0,0x81);
+    if (pvVar4 == (void *)0x0) {
+      uVar5 = 0x81;
     }
     else {
-      uVar6 = (longlong)pvVar5 - (longlong)local_c8;
+      uVar5 = (longlong)pvVar4 - (longlong)local_c8;
     }
-    bdHandleAssert(uVar6 < 0x81,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+    bdHandleAssert(uVar5 < 0x81,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<128>::~bdStructFixedSizeString",0x1f,
                    "Buffer overrun detected");
@@ -138,10 +138,10 @@ bdReportEventsResponse::handleReplySuccess
     bdJSONDeserializer::~bdJSONDeserializer(&local_130);
   }
   if ((!bVar2) || (local_158[0] == false)) {
-    bVar8 = BD_HANDLED_FAIL;
+    bVar7 = BD_HANDLED_FAIL;
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_150);
-  return bVar8;
+  return bVar7;
 }
 
 

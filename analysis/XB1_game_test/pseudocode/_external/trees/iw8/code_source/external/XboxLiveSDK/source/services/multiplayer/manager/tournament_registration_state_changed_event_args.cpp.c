@@ -6,12 +6,12 @@ tournament_registration_state_changed_event_args * __thiscall
 xbox::services::multiplayer::manager::tournament_registration_state_changed_event_args::
 tournament_registration_state_changed_event_args
           (tournament_registration_state_changed_event_args *this,
-          tournament_registration_state param_1,tournament_registration_reason param_2)
+          tournament_registration_state state,tournament_registration_reason reason)
 
 {
-  this->m_registrationState = param_1;
+  this->m_registrationState = state;
   this->_padding_ = (longlong)vftable;
-  this->m_registrationReason = param_2;
+  this->m_registrationReason = reason;
   return this;
 }
 

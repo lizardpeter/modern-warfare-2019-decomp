@@ -72,36 +72,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GTargetAssistSP::EvaluatePotentialTargetEntity(GTargetAssistSP *this,gentity_s *param_1)
+void __thiscall GTargetAssistSP::EvaluatePotentialTargetEntity(GTargetAssistSP *this,gentity_s *ent)
 
 {
   entityType_s eVar1;
   bool bVar2;
-  team_t tVar3;
+  team_t val;
   TargetInfo local_res10 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_targetassist_sp.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,0x11);
+          ::TestFlagInternal(&(ent->s).lerp,ACTIVE,0x11);
   if (((!bVar2) &&
-      (bVar2 = BgTargetAssist::IsEntityPotentialTarget((BgTargetAssist *)this,&param_1->s), bVar2))
-     && (((eVar1 = (param_1->s).eType, eVar1 < ET_ACTOR_SPAWNER &&
-          ((0x84002U >> (eVar1 & 0x1f) & 1) != 0)) ||
-         (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                  ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,8), bVar2)))) {
-    local_res10[0].entNum = (param_1->s).number;
+      (bVar2 = BgTargetAssist::IsEntityPotentialTarget((BgTargetAssist *)this,&ent->s), bVar2)) &&
+     (((eVar1 = (ent->s).eType, eVar1 < ET_ACTOR_SPAWNER && ((0x84002U >> (eVar1 & 0x1f) & 1) != 0))
+      || (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                  ::TestFlagInternal(&(ent->s).lerp,ACTIVE,8), bVar2)))) {
+    local_res10[0].entNum = (ent->s).number;
     if (eVar1 == ET_ACTOR) {
-      if (param_1->actor == (actor_s *)0x0) {
+      if (ent->actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_targetassist_sp.cpp",
                            0x4b,ASSERT_TYPE_ASSERT,"(actor)","%s");
       }
-      tVar3 = (team_t)*(undefined4 *)(param_1->actor->_padding_ + 0x10);
+      val = (team_t)*(undefined4 *)(ent->actor->_padding_ + 0x10);
     }
     else if (eVar1 == ET_VEHICLE) {
       if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
@@ -114,16 +112,16 @@ GTargetAssistSP::EvaluatePotentialTargetEntity(GTargetAssistSP *this,gentity_s *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_targetassist_sp.cpp",
                            0x51,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
       }
-      tVar3 = (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x58))
-                        (GVehicles::ms_gVehiclesSystem,param_1);
+      val = (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x58))
+                      (GVehicles::ms_gVehiclesSystem,ent);
     }
     else {
-      tVar3 = TEAM_ALLIES;
+      val = TEAM_ALLIES;
       if (eVar1 != ET_PLAYER) {
-        tVar3 = TEAM_AXIS;
+        val = TEAM_AXIS;
       }
     }
-    local_res10[0].teamIndex = truncate_cast<short,enum_team_t>(tVar3);
+    local_res10[0].teamIndex = truncate_cast<short,enum_team_t>(val);
     BgTargetAssist::AddTarget((BgTargetAssist *)this,local_res10);
   }
   return;

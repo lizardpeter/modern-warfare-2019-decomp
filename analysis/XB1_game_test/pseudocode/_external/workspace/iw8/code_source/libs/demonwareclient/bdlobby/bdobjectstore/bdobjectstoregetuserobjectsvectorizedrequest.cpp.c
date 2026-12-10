@@ -4,8 +4,8 @@
 
 bdObjectStoreGetUserObjectsVectorizedRequest * __thiscall
 bdObjectStoreGetUserObjectsVectorizedRequest::bdObjectStoreGetUserObjectsVectorizedRequest
-          (bdObjectStoreGetUserObjectsVectorizedRequest *this,char *param_1,
-          bdArray<bdObjectStoreCacheAwareObjectID> *param_2)
+          (bdObjectStoreGetUserObjectsVectorizedRequest *this,char *context,
+          bdArray<bdObjectStoreCacheAwareObjectID> *objectIDs)
 
 {
   int in_R9D;
@@ -26,8 +26,8 @@ bdObjectStoreGetUserObjectsVectorizedRequest::bdObjectStoreGetUserObjectsVectori
   (this->m_objectIDs).m_data = (bdObjectStoreCacheAwareObjectID *)0x0;
   (this->m_objectIDs).m_capacity = 0;
   (this->m_objectIDs).m_size = 0;
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdArray<bdObjectStoreCacheAwareObjectID>::operator=(&this->m_objectIDs,param_2);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdArray<bdObjectStoreCacheAwareObjectID>::operator=(&this->m_objectIDs,objectIDs);
   return this;
 }
 
@@ -36,8 +36,8 @@ bdObjectStoreGetUserObjectsVectorizedRequest::bdObjectStoreGetUserObjectsVectori
 
 bdObjectStoreGetUserObjectsVectorizedRequest * __thiscall
 bdObjectStoreGetUserObjectsVectorizedRequest::bdObjectStoreGetUserObjectsVectorizedRequest
-          (bdObjectStoreGetUserObjectsVectorizedRequest *this,char *param_1,char *param_2,
-          bdArray<bdObjectStoreCacheAwareObjectID> *param_3)
+          (bdObjectStoreGetUserObjectsVectorizedRequest *this,char *client,char *context,
+          bdArray<bdObjectStoreCacheAwareObjectID> *objectIDs)
 
 {
   int in_stack_00000028;
@@ -58,8 +58,8 @@ bdObjectStoreGetUserObjectsVectorizedRequest::bdObjectStoreGetUserObjectsVectori
   (this->m_objectIDs).m_data = (bdObjectStoreCacheAwareObjectID *)0x0;
   (this->m_objectIDs).m_capacity = 0;
   (this->m_objectIDs).m_size = 0;
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_2);
-  bdArray<bdObjectStoreCacheAwareObjectID>::operator=(&this->m_objectIDs,param_3);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdArray<bdObjectStoreCacheAwareObjectID>::operator=(&this->m_objectIDs,objectIDs);
   return this;
 }
 
@@ -68,12 +68,12 @@ bdObjectStoreGetUserObjectsVectorizedRequest::bdObjectStoreGetUserObjectsVectori
 
 void __thiscall
 bdObjectStoreGetUserObjectsVectorizedRequest::init
-          (bdObjectStoreGetUserObjectsVectorizedRequest *this,char *param_1,
-          bdArray<bdObjectStoreCacheAwareObjectID> *param_2)
+          (bdObjectStoreGetUserObjectsVectorizedRequest *this,char *context,
+          bdArray<bdObjectStoreCacheAwareObjectID> *objectIDs)
 
 {
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdArray<bdObjectStoreCacheAwareObjectID>::operator=(&this->m_objectIDs,param_2);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdArray<bdObjectStoreCacheAwareObjectID>::operator=(&this->m_objectIDs,objectIDs);
   return;
 }
 
@@ -113,7 +113,8 @@ bdObjectStoreGetUserObjectsVectorizedRequest::reset
 
 bool __thiscall
 bdObjectStoreGetUserObjectsVectorizedRequest::deserialize
-          (bdObjectStoreGetUserObjectsVectorizedRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetUserObjectsVectorizedRequest *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -129,7 +130,7 @@ bdObjectStoreGetUserObjectsVectorizedRequest::deserialize
 void __thiscall
 bdArray<bdObjectStoreCacheAwareObjectID>::operator=
           (bdArray<bdObjectStoreCacheAwareObjectID> *this,
-          bdArray<bdObjectStoreCacheAwareObjectID> *param_1)
+          bdArray<bdObjectStoreCacheAwareObjectID> *a)
 
 {
   uint uVar1;
@@ -172,18 +173,18 @@ bdArray<bdObjectStoreCacheAwareObjectID>::operator=
   ulonglong uVar38;
   bdObjectStoreCacheAwareObjectID *pbVar39;
   
-  if (this != param_1) {
-    uVar1 = param_1->m_size;
+  if (this != a) {
+    uVar1 = a->m_size;
     uVar36 = (ulonglong)uVar1;
     if (this->m_capacity < uVar1) {
       clear(this);
       pbVar31 = (bdObjectStoreCacheAwareObjectID *)0x0;
-      if (param_1->m_capacity != 0) {
-        pbVar31 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0xb8);
-        copyConstructArrayArray(this,pbVar31,param_1->m_data,param_1->m_size);
+      if (a->m_capacity != 0) {
+        pbVar31 = bdMemory::allocate((ulonglong)a->m_capacity * 0xb8);
+        copyConstructArrayArray(this,pbVar31,a->m_data,a->m_size);
       }
       this->m_data = pbVar31;
-      this->m_capacity = param_1->m_capacity;
+      this->m_capacity = a->m_capacity;
       this->m_size = uVar1;
     }
     else {
@@ -193,12 +194,12 @@ bdArray<bdObjectStoreCacheAwareObjectID>::operator=
         uVar34 = 0;
         if (uVar35 != 0) {
           do {
-            bdHandleAssert((uint)pbVar31 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar31 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdObjectStoreCacheAwareObjectID>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
             uVar35 = (uint)pbVar31 + 1;
-            pbVar37 = param_1->m_data + (longlong)pbVar31;
+            pbVar37 = a->m_data + (longlong)pbVar31;
             uVar25 = (pbVar37->m_objectID).field_0x1;
             sVar26 = (pbVar37->m_objectID)._padding_;
             cVar27 = (pbVar37->m_objectID).m_owner[0];
@@ -261,7 +262,7 @@ bdArray<bdObjectStoreCacheAwareObjectID>::operator=
             pbVar31 = (bdObjectStoreCacheAwareObjectID *)(ulonglong)uVar35;
           } while (uVar35 < uVar34);
         }
-        copyConstructArrayArray(this,this->m_data + uVar34,param_1->m_data + uVar34,uVar1 - uVar34);
+        copyConstructArrayArray(this,this->m_data + uVar34,a->m_data + uVar34,uVar1 - uVar34);
         this->m_size = uVar1;
       }
       else {
@@ -269,12 +270,12 @@ bdArray<bdObjectStoreCacheAwareObjectID>::operator=
         pbVar39 = pbVar31;
         if (uVar1 != 0) {
           do {
-            bdHandleAssert((uint)pbVar39 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar39 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdObjectStoreCacheAwareObjectID>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
             pcVar32 = ((bdObjectStoreObjectID *)((pbVar37->m_objectID).m_owner + -4))->m_owner +
-                      (longlong)((param_1->m_data->m_objectID).m_owner + -8);
+                      (longlong)((a->m_data->m_objectID).m_owner + -8);
             uVar35 = (uint)pbVar39 + 1;
             uVar5 = *(undefined8 *)(pcVar32 + 8);
             uVar6 = *(undefined8 *)(pcVar32 + 0x10);
@@ -375,18 +376,18 @@ bdArray<bdObjectStoreCacheAwareObjectID>::operator=
 
 bool __thiscall
 bdObjectStoreGetUserObjectsVectorizedRequest::serializeWithLobbyService
-          (bdObjectStoreGetUserObjectsVectorizedRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreGetUserObjectsVectorizedRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   longlong lVar1;
   bool bVar2;
-  char *pcVar3;
-  undefined8 *puVar4;
-  ulonglong uVar5;
-  uint uVar7;
+  char *client;
+  undefined8 *puVar3;
+  ulonglong uVar4;
+  uint uVar6;
   size_t _Size;
-  bool bVar8;
+  bool expr;
   undefined1 auStackY_16f8 [32];
   bdJSONSerializer local_16a8;
   bdObjectStoreCacheAwareObjectID local_1588;
@@ -396,18 +397,18 @@ bdObjectStoreGetUserObjectsVectorizedRequest::serializeWithLobbyService
   char local_438 [1024];
   ulonglong local_38;
   undefined8 uStack_30;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
   uStack_30 = 0x1436988b1;
   local_38 = __security_cookie ^ (ulonglong)auStackY_16f8;
-  pcVar3 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_objectIDs,param_2);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_objectIDs,lobbyService);
   bdObjectStoreRequestBase::buildUserObjectsVectorizedURL
-            ((bdObjectStoreRequestBase *)&this[-1].m_objectIDs,local_438,0x400,pcVar3,
+            ((bdObjectStoreRequestBase *)&this[-1].m_objectIDs,local_438,0x400,client,
              (char *)&this[-1].m_objectIDs.m_size,false,false);
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,"GET",0x10);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,"GET",0x10);
   if (bVar2) {
-    bVar2 = bdStructBufferSerializer::writeString(param_1,2,local_438,0x400);
+    bVar2 = bdStructBufferSerializer::writeString(serializer,2,local_438,0x400);
     if (!bVar2) goto LAB_143698950;
     bVar2 = true;
   }
@@ -426,38 +427,38 @@ LAB_143698950:
 LAB_143698995:
     bVar2 = false;
   }
-  uVar7 = 0;
+  uVar6 = 0;
   if (*(int *)&this->field_0x24 != 0) {
-    bVar8 = *(int *)&this->field_0x24 != 0;
+    expr = *(int *)&this->field_0x24 != 0;
     do {
-      bdHandleAssert(bVar8,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdObjectStoreCacheAwareObjectID>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      puVar4 = (undefined8 *)(*(longlong *)&this->field_0x18 + (ulonglong)uVar7 * 0xb8);
-      local_1588.m_objectID._0_8_ = *puVar4;
-      local_1588.m_objectID.m_owner._4_8_ = puVar4[1];
-      local_1588.m_objectID.m_owner._12_8_ = puVar4[2];
-      local_1588.m_objectID.m_owner._20_8_ = puVar4[3];
-      local_1588.m_objectID._32_8_ = puVar4[4];
-      local_1588.m_objectID.m_objectName._6_8_ = puVar4[5];
-      local_1588.m_objectID.m_objectName._14_8_ = puVar4[6];
-      local_1588.m_objectID.m_objectName._22_8_ = puVar4[7];
-      local_1588.m_objectID.m_objectName._30_8_ = puVar4[8];
-      local_1588.m_objectID.m_objectName._38_8_ = puVar4[9];
-      local_1588.m_objectID.m_objectName._46_8_ = puVar4[10];
-      local_1588.m_objectID.m_objectName._54_8_ = puVar4[0xb];
-      local_1588.m_objectID._96_8_ = puVar4[0xc];
-      local_1588.m_objectID.m_ID = puVar4[0xd];
-      local_1588.m_cachedObjectVersion._0_8_ = puVar4[0xe];
-      local_1588.m_cachedObjectVersion._8_8_ = puVar4[0xf];
-      local_1588.m_cachedObjectVersion._16_8_ = puVar4[0x10];
-      local_1588.m_cachedObjectVersion._24_8_ = puVar4[0x11];
-      local_1588._144_8_ = puVar4[0x12];
-      local_1588.m_cachedChecksum._7_8_ = puVar4[0x13];
-      local_1588.m_cachedChecksum._15_8_ = puVar4[0x14];
-      local_1588.m_cachedChecksum._23_8_ = puVar4[0x15];
-      local_1588._176_8_ = puVar4[0x16];
+      puVar3 = (undefined8 *)(*(longlong *)&this->field_0x18 + (ulonglong)uVar6 * 0xb8);
+      local_1588.m_objectID._0_8_ = *puVar3;
+      local_1588.m_objectID.m_owner._4_8_ = puVar3[1];
+      local_1588.m_objectID.m_owner._12_8_ = puVar3[2];
+      local_1588.m_objectID.m_owner._20_8_ = puVar3[3];
+      local_1588.m_objectID._32_8_ = puVar3[4];
+      local_1588.m_objectID.m_objectName._6_8_ = puVar3[5];
+      local_1588.m_objectID.m_objectName._14_8_ = puVar3[6];
+      local_1588.m_objectID.m_objectName._22_8_ = puVar3[7];
+      local_1588.m_objectID.m_objectName._30_8_ = puVar3[8];
+      local_1588.m_objectID.m_objectName._38_8_ = puVar3[9];
+      local_1588.m_objectID.m_objectName._46_8_ = puVar3[10];
+      local_1588.m_objectID.m_objectName._54_8_ = puVar3[0xb];
+      local_1588.m_objectID._96_8_ = puVar3[0xc];
+      local_1588.m_objectID.m_ID = puVar3[0xd];
+      local_1588.m_cachedObjectVersion._0_8_ = puVar3[0xe];
+      local_1588.m_cachedObjectVersion._8_8_ = puVar3[0xf];
+      local_1588.m_cachedObjectVersion._16_8_ = puVar3[0x10];
+      local_1588.m_cachedObjectVersion._24_8_ = puVar3[0x11];
+      local_1588._144_8_ = puVar3[0x12];
+      local_1588.m_cachedChecksum._7_8_ = puVar3[0x13];
+      local_1588.m_cachedChecksum._15_8_ = puVar3[0x14];
+      local_1588.m_cachedChecksum._23_8_ = puVar3[0x15];
+      local_1588._176_8_ = puVar3[0x16];
       if (bVar2) {
         bVar2 = bdObjectStoreCacheAwareObjectID::serializeToJSON(&local_1588,&local_16a8);
         if (!bVar2) goto LAB_143698a9e;
@@ -468,9 +469,9 @@ LAB_143698a9e:
         bVar2 = false;
       }
       bdObjectStoreCacheAwareObjectID::~bdObjectStoreCacheAwareObjectID(&local_1588);
-      uVar7 = uVar7 + 1;
-      bVar8 = true;
-    } while (uVar7 < *(uint *)&this->field_0x24);
+      uVar6 = uVar6 + 1;
+      expr = true;
+    } while (uVar6 < *(uint *)&this->field_0x24);
   }
   if (bVar2) {
     bVar2 = bdJSONSerializer::writeEndArray(&local_16a8);
@@ -484,21 +485,21 @@ LAB_143698ad1:
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar6 + 1;
-    lVar1 = uVar6 + 1;
-    uVar6 = uVar5;
+    uVar4 = uVar5 + 1;
+    lVar1 = uVar5 + 1;
+    uVar5 = uVar4;
   } while ("DW-Objectstore-ObjectIDs"[lVar1] != '\0');
   _Size = 99;
-  if (uVar5 < 99) {
-    _Size = uVar5;
+  if (uVar4 < 99) {
+    _Size = uVar4;
   }
   memcpy(local_14c8 + 0x10,"DW-Objectstore-ObjectIDs",_Size);
   local_14c8[_Size + 0x10] = 0;
   if (bVar2) {
     bVar2 = bdStructBufferSerializer::writeObject
-                      (param_1,4,(bdStructBufferSerializable *)local_14c8);
+                      (serializer,4,(bdStructBufferSerializable *)local_14c8);
     if (bVar2) {
       bVar2 = true;
       goto LAB_143698b66;
@@ -524,16 +525,16 @@ LAB_143698b66:
 
 bool __thiscall
 bdObjectStoreGetUserObjectsVectorizedRequest::restSerializeRequest
-          (bdObjectStoreGetUserObjectsVectorizedRequest *this,bdRESTRequestBuilder *param_1)
+          (bdObjectStoreGetUserObjectsVectorizedRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
   bdLobbyService *this_00;
   bdAuthInfo *pbVar2;
-  char *pcVar3;
-  bdRESTURI *pbVar4;
-  bdRESTHeaders *pbVar5;
-  uint uVar6;
+  char *serviceName;
+  bdRESTURI *pbVar3;
+  bdRESTHeaders *pbVar4;
+  uint uVar5;
   undefined1 auStackY_1188 [32];
   bdJSONSerializer local_1148;
   char local_1028 [4096];
@@ -542,28 +543,28 @@ bdObjectStoreGetUserObjectsVectorizedRequest::restSerializeRequest
   
   uStack_20 = 0x14369860e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1188;
-  this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_00 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_00);
-  bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET);
+  bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET);
   if (bVar1) {
-    pcVar3 = bdObjectStoreRequestBase::getBaseRestUrl
-                       ((bdObjectStoreRequestBase *)&this[-1].field_0x28);
-    bVar1 = bdRESTRequestBuilder::setServiceName(param_1,pcVar3);
+    serviceName = bdObjectStoreRequestBase::getBaseRestUrl
+                            ((bdObjectStoreRequestBase *)&this[-1].field_0x28);
+    bVar1 = bdRESTRequestBuilder::setServiceName(builder,serviceName);
     if (!bVar1) goto LAB_143698711;
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
-    bVar1 = bdRESTURI::formatPath(pbVar4,"/v2/core/users/objects/");
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
+    bVar1 = bdRESTURI::formatPath(pbVar3,"/v2/core/users/objects/");
     if (!bVar1) goto LAB_143698711;
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
-    bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar2->m_clientID);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
+    bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar2->m_clientID);
     if (!bVar1) goto LAB_143698711;
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
-    bVar1 = bdRESTURI::addQueryParam(pbVar4,"context",&this[-1].field_0x34);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
+    bVar1 = bdRESTURI::addQueryParam(pbVar3,"context",&this[-1].field_0x34);
     if ((!bVar1) ||
        (bVar1 = bdRESTRequestBuilder::setResourceName
-                          (param_1,"ObjectsVectorizedResourceUsers","get_objects"), !bVar1))
+                          (builder,"ObjectsVectorizedResourceUsers","get_objects"), !bVar1))
     goto LAB_143698711;
-    pbVar5 = bdRESTRequestBuilder::headers(param_1);
-    bVar1 = bdRESTHeaders::setFieldAccept(pbVar5,BD_MIME_JSON);
+    pbVar4 = bdRESTRequestBuilder::headers(builder);
+    bVar1 = bdRESTHeaders::setFieldAccept(pbVar4,BD_MIME_JSON);
     if (!bVar1) goto LAB_143698711;
     bVar1 = true;
   }
@@ -578,17 +579,17 @@ LAB_143698711:
   else {
     bVar1 = false;
   }
-  uVar6 = 0;
+  uVar5 = 0;
   if (*(int *)&this->field_0x14 != 0) {
     do {
       if (bVar1) {
-        bdHandleAssert(uVar6 < *(uint *)&this->field_0x14,"rangeCheck(i)",
+        bdHandleAssert(uVar5 < *(uint *)&this->field_0x14,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreCacheAwareObjectID>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
         bVar1 = bdObjectStoreCacheAwareObjectID::serializeToJSON
                           ((bdObjectStoreCacheAwareObjectID *)
-                           ((ulonglong)uVar6 * 0xb8 + *(longlong *)&this->field_0x8),&local_1148);
+                           ((ulonglong)uVar5 * 0xb8 + *(longlong *)&this->field_0x8),&local_1148);
         if (!bVar1) goto LAB_1436987a5;
         bVar1 = true;
       }
@@ -596,12 +597,12 @@ LAB_143698711:
 LAB_1436987a5:
         bVar1 = false;
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < *(uint *)&this->field_0x14);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < *(uint *)&this->field_0x14);
   }
   if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndArray(&local_1148), bVar1)) {
-    pbVar5 = bdRESTRequestBuilder::headers(param_1);
-    bVar1 = bdRESTHeaders::addField(pbVar5,"DW-Objectstore-ObjectIDs",local_1028);
+    pbVar4 = bdRESTRequestBuilder::headers(builder);
+    bVar1 = bdRESTHeaders::addField(pbVar4,"DW-Objectstore-ObjectIDs",local_1028);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1436987e9;
@@ -645,8 +646,8 @@ bdArray<bdObjectStoreCacheAwareObjectID>::clear(bdArray<bdObjectStoreCacheAwareO
 
 void __thiscall
 bdArray<bdObjectStoreCacheAwareObjectID>::copyConstructArrayArray
-          (bdArray<bdObjectStoreCacheAwareObjectID> *this,bdObjectStoreCacheAwareObjectID *param_1,
-          bdObjectStoreCacheAwareObjectID *param_2,uint param_3)
+          (bdArray<bdObjectStoreCacheAwareObjectID> *this,bdObjectStoreCacheAwareObjectID *dest,
+          bdObjectStoreCacheAwareObjectID *src,uint n)
 
 {
   undefined8 *puVar1;
@@ -656,65 +657,64 @@ bdArray<bdObjectStoreCacheAwareObjectID>::copyConstructArrayArray
   longlong lVar5;
   ulonglong uVar6;
   
-  if (param_3 != 0) {
-    lVar5 = (longlong)param_2 - (longlong)param_1;
-    uVar6 = (ulonglong)param_3;
+  if (n != 0) {
+    lVar5 = (longlong)src - (longlong)dest;
+    uVar6 = (ulonglong)n;
     do {
-      if (param_1 != (bdObjectStoreCacheAwareObjectID *)0x0) {
-        uVar2 = *(undefined8 *)(lVar5 + (longlong)param_1);
-        uVar3 = ((undefined8 *)(lVar5 + (longlong)param_1))[1];
-        (param_1->m_objectID).m_ownerType = (char)uVar2;
-        (param_1->m_objectID).field_0x1 = (char)((ulonglong)uVar2 >> 8);
-        (param_1->m_objectID)._padding_ = (short)((ulonglong)uVar2 >> 0x10);
-        (param_1->m_objectID).m_owner[0] = (char)((ulonglong)uVar2 >> 0x20);
-        (param_1->m_objectID).m_owner[1] = (char)((ulonglong)uVar2 >> 0x28);
-        (param_1->m_objectID).m_owner[2] = (char)((ulonglong)uVar2 >> 0x30);
-        (param_1->m_objectID).m_owner[3] = (char)((ulonglong)uVar2 >> 0x38);
-        *(undefined8 *)((param_1->m_objectID).m_owner + 4) = uVar3;
-        puVar1 = (undefined8 *)(lVar5 + 0x10 + (longlong)param_1);
+      if (dest != (bdObjectStoreCacheAwareObjectID *)0x0) {
+        uVar2 = *(undefined8 *)(lVar5 + (longlong)dest);
+        uVar3 = ((undefined8 *)(lVar5 + (longlong)dest))[1];
+        (dest->m_objectID).m_ownerType = (char)uVar2;
+        (dest->m_objectID).field_0x1 = (char)((ulonglong)uVar2 >> 8);
+        (dest->m_objectID)._padding_ = (short)((ulonglong)uVar2 >> 0x10);
+        (dest->m_objectID).m_owner[0] = (char)((ulonglong)uVar2 >> 0x20);
+        (dest->m_objectID).m_owner[1] = (char)((ulonglong)uVar2 >> 0x28);
+        (dest->m_objectID).m_owner[2] = (char)((ulonglong)uVar2 >> 0x30);
+        (dest->m_objectID).m_owner[3] = (char)((ulonglong)uVar2 >> 0x38);
+        *(undefined8 *)((dest->m_objectID).m_owner + 4) = uVar3;
+        puVar1 = (undefined8 *)(lVar5 + 0x10 + (longlong)dest);
         uVar2 = puVar1[1];
-        *(undefined8 *)((param_1->m_objectID).m_owner + 0xc) = *puVar1;
-        *(undefined8 *)((param_1->m_objectID).m_owner + 0x14) = uVar2;
-        puVar1 = (undefined8 *)(lVar5 + 0x20 + (longlong)param_1);
+        *(undefined8 *)((dest->m_objectID).m_owner + 0xc) = *puVar1;
+        *(undefined8 *)((dest->m_objectID).m_owner + 0x14) = uVar2;
+        puVar1 = (undefined8 *)(lVar5 + 0x20 + (longlong)dest);
         uVar2 = puVar1[1];
-        *(undefined8 *)((param_1->m_objectID).m_owner + 0x1c) = *puVar1;
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 6) = uVar2;
-        puVar1 = (undefined8 *)(lVar5 + 0x30 + (longlong)param_1);
+        *(undefined8 *)((dest->m_objectID).m_owner + 0x1c) = *puVar1;
+        *(undefined8 *)((dest->m_objectID).m_objectName + 6) = uVar2;
+        puVar1 = (undefined8 *)(lVar5 + 0x30 + (longlong)dest);
         uVar2 = puVar1[1];
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0xe) = *puVar1;
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0x16) = uVar2;
-        puVar1 = (undefined8 *)(lVar5 + 0x40 + (longlong)param_1);
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0xe) = *puVar1;
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0x16) = uVar2;
+        puVar1 = (undefined8 *)(lVar5 + 0x40 + (longlong)dest);
         uVar2 = puVar1[1];
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0x1e) = *puVar1;
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0x26) = uVar2;
-        puVar1 = (undefined8 *)(lVar5 + 0x50 + (longlong)param_1);
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0x1e) = *puVar1;
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0x26) = uVar2;
+        puVar1 = (undefined8 *)(lVar5 + 0x50 + (longlong)dest);
         uVar2 = puVar1[1];
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0x2e) = *puVar1;
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0x36) = uVar2;
-        uVar4 = *(ulong64 *)((longlong)param_1 + lVar5 + 0x68);
-        *(undefined8 *)((param_1->m_objectID).m_objectName + 0x3e) =
-             *(undefined8 *)((longlong)param_1 + lVar5 + 0x60);
-        (param_1->m_objectID).m_ID = uVar4;
-        uVar2 = *(undefined8 *)((longlong)param_1 + lVar5 + 0x78);
-        *(undefined8 *)param_1->m_cachedObjectVersion =
-             *(undefined8 *)((longlong)param_1 + lVar5 + 0x70);
-        *(undefined8 *)(param_1->m_cachedObjectVersion + 8) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)param_1 + lVar5 + 0x88);
-        *(undefined8 *)(param_1->m_cachedObjectVersion + 0x10) =
-             *(undefined8 *)((longlong)param_1 + lVar5 + 0x80);
-        *(undefined8 *)(param_1->m_cachedObjectVersion + 0x18) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)param_1 + lVar5 + 0x98);
-        *(undefined8 *)(param_1->m_cachedObjectVersion + 0x20) =
-             *(undefined8 *)((longlong)param_1 + lVar5 + 0x90);
-        *(undefined8 *)(param_1->m_cachedChecksum + 7) = uVar2;
-        uVar2 = *(undefined8 *)((longlong)param_1 + lVar5 + 0xa8);
-        *(undefined8 *)(param_1->m_cachedChecksum + 0xf) =
-             *(undefined8 *)((longlong)param_1 + lVar5 + 0xa0);
-        *(undefined8 *)(param_1->m_cachedChecksum + 0x17) = uVar2;
-        *(undefined8 *)(param_1->m_cachedChecksum + 0x1f) =
-             *(undefined8 *)((longlong)param_1 + lVar5 + 0xb0);
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0x2e) = *puVar1;
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0x36) = uVar2;
+        uVar4 = *(ulong64 *)((longlong)dest + lVar5 + 0x68);
+        *(undefined8 *)((dest->m_objectID).m_objectName + 0x3e) =
+             *(undefined8 *)((longlong)dest + lVar5 + 0x60);
+        (dest->m_objectID).m_ID = uVar4;
+        uVar2 = *(undefined8 *)((longlong)dest + lVar5 + 0x78);
+        *(undefined8 *)dest->m_cachedObjectVersion = *(undefined8 *)((longlong)dest + lVar5 + 0x70);
+        *(undefined8 *)(dest->m_cachedObjectVersion + 8) = uVar2;
+        uVar2 = *(undefined8 *)((longlong)dest + lVar5 + 0x88);
+        *(undefined8 *)(dest->m_cachedObjectVersion + 0x10) =
+             *(undefined8 *)((longlong)dest + lVar5 + 0x80);
+        *(undefined8 *)(dest->m_cachedObjectVersion + 0x18) = uVar2;
+        uVar2 = *(undefined8 *)((longlong)dest + lVar5 + 0x98);
+        *(undefined8 *)(dest->m_cachedObjectVersion + 0x20) =
+             *(undefined8 *)((longlong)dest + lVar5 + 0x90);
+        *(undefined8 *)(dest->m_cachedChecksum + 7) = uVar2;
+        uVar2 = *(undefined8 *)((longlong)dest + lVar5 + 0xa8);
+        *(undefined8 *)(dest->m_cachedChecksum + 0xf) =
+             *(undefined8 *)((longlong)dest + lVar5 + 0xa0);
+        *(undefined8 *)(dest->m_cachedChecksum + 0x17) = uVar2;
+        *(undefined8 *)(dest->m_cachedChecksum + 0x1f) =
+             *(undefined8 *)((longlong)dest + lVar5 + 0xb0);
       }
-      param_1 = param_1 + 1;
+      dest = dest + 1;
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }

@@ -7,8 +7,9 @@
 
 void __thiscall
 hkpPointToPathDrawer::drawConstraint
-          (hkpPointToPathDrawer *this,hkpPointToPathConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpPointToPathDrawer *this,hkpPointToPathConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   ulong64 *puVar1;
@@ -17,8 +18,8 @@ hkpPointToPathDrawer::drawConstraint
   hkMemoryAllocator *this_00;
   longlong lVar4;
   longlong lVar5;
-  float fVar6;
-  float fVar7;
+  float blue;
+  float green;
   undefined1 auStack_138 [32];
   hkVector4f *local_118;
   uint local_110;
@@ -34,17 +35,19 @@ hkpPointToPathDrawer::drawConstraint
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_138;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
-  uVar3 = (param_3->m_translation).m_quad.m128_u64[1];
-  *(ulong64 *)&this->field_0x50 = (param_3->m_translation).m_quad.m128_u64[0];
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
+  uVar3 = (localToWorldB->m_translation).m_quad.m128_u64[1];
+  *(ulong64 *)&this->field_0x50 = (localToWorldB->m_translation).m_quad.m128_u64[0];
   *(ulong64 *)&this->field_0x58 = uVar3;
-  hkpPointToPathConstraintData::calcPivot(param_1,param_2,(hkVector4f *)&this->field_0x40);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  if (param_1->m_path != (hkpParametricCurve *)0x0) {
-    hkTransformf::setMul(&local_a8,param_3,param_1->m_transform_OS_KS + 1);
-    phVar2 = param_1->m_path;
+  hkpPointToPathConstraintData::calcPivot
+            (constraintData,localToWorldA,(hkVector4f *)&this->field_0x40);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  if (constraintData->m_path != (hkpParametricCurve *)0x0) {
+    hkTransformf::setMul(&local_a8,localToWorldB,constraintData->m_transform_OS_KS + 1);
+    phVar2 = constraintData->m_path;
     if (phVar2 != (hkpParametricCurve *)0x0) {
       local_ec = 0x80000000;
       local_f8 = (void *)0x0;
@@ -52,9 +55,9 @@ hkpPointToPathDrawer::drawConstraint
       (**(code **)(*(longlong *)phVar2 + 0x58))(phVar2,&local_f8);
       if (1 < (longlong)local_f0) {
         lVar4 = 0x10;
-        fVar6 = 1.0;
+        blue = 1.0;
         lVar5 = (longlong)local_f0 + -1;
-        fVar7 = 0.25;
+        green = 0.25;
         do {
           local_d8.m128_u64[0] = *(ulong64 *)(lVar4 + (longlong)local_f8);
           local_d8.m128_u64[1] = ((ulong64 *)(lVar4 + (longlong)local_f8))[1];
@@ -63,10 +66,10 @@ hkpPointToPathDrawer::drawConstraint
           local_d8.m128_u64[0] = *puVar1;
           local_d8.m128_u64[1] = puVar1[1];
           hkVector4f::setTransformedPos(&local_c8,&local_a8,(hkVector4f *)&local_d8);
-          local_110 = hkColor::rgbFromFloats(0.0,fVar7,fVar6,fVar6);
-          local_108 = param_6;
+          local_110 = hkColor::rgbFromFloats(0.0,green,blue,blue);
+          local_108 = tag;
           local_118 = &local_c8;
-          (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_e8,param_5,&local_b8);
+          (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_e8,id,&local_b8);
           lVar4 = lVar4 + 0x10;
           lVar5 = lVar5 + -1;
         } while (lVar5 != 0);

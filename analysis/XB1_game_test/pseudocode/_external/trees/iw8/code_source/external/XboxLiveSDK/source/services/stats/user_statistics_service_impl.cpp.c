@@ -5,7 +5,8 @@
 user_statistics_service_impl * __thiscall
 xbox::services::user_statistics::user_statistics_service_impl::user_statistics_service_impl
           (user_statistics_service_impl *this,
-          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *param_1)
+          shared_ptr<xbox::services::real_time_activity::real_time_activity_service>
+          *realTimeActivityService)
 
 {
   int *piVar1;
@@ -16,24 +17,25 @@ xbox::services::user_statistics::user_statistics_service_impl::user_statistics_s
   
   this->_padding_ = 0;
   this->_padding_ = 0;
-  system::xbox_live_mutex::xbox_live_mutex(&this->m_statisticHandlerLock);
+  services::system::xbox_live_mutex::xbox_live_mutex(&this->m_statisticHandlerLock);
   *(undefined8 *)&this->m_realTimeActivityService = 0;
   *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&realTimeActivityService->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&realTimeActivityService->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_realTimeActivityService = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_realTimeActivityService = *(undefined8 *)realTimeActivityService;
+  *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 =
+       *(undefined8 *)&realTimeActivityService->field_0x8;
   std::
   unordered_map<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::hash<int>,std::equal_to<int>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
   ::
   unordered_map<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::hash<int>,std::equal_to<int>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
             (&this->m_statisticChangeHandler);
   this->m_statisticChangeHandlerCounter = 0;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  plVar4 = *(longlong **)&realTimeActivityService->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
@@ -155,7 +157,7 @@ int __thiscall
 xbox::services::user_statistics::user_statistics_service_impl::add_statistic_changed_handler
           (user_statistics_service_impl *this,
           function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-          *param_1)
+          *handler)
 
 {
   function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
@@ -165,25 +167,25 @@ xbox::services::user_statistics::user_statistics_service_impl::add_statistic_cha
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   _Var4;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var5;
+  *_Next;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var6;
+  *_Prev;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var7;
+  _Var5;
   function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-  *pfVar8;
-  int iVar9;
+  *pfVar6;
+  int iVar7;
   int extraout_EAX;
-  mutex *pmVar10;
+  mutex *pmVar8;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var11;
+  *p_Var9;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var12;
-  undefined8 uVar13;
-  ulonglong uVar14;
+  _Var10;
+  undefined8 uVar11;
+  ulonglong uVar12;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var15;
-  uint uVar16;
+  _Var13;
+  uint uVar14;
   tuple<> local_res8 [8];
   function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
   *local_res10;
@@ -192,61 +194,61 @@ xbox::services::user_statistics::user_statistics_service_impl::add_statistic_cha
   pair<std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,bool>
   local_60 [2];
   
-  local_res10 = param_1;
-  pmVar10 = system::xbox_live_mutex::get(&this->m_statisticHandlerLock);
-  local_res20 = pmVar10;
-  iVar9 = _Mtx_lock(pmVar10);
-  if (iVar9 != 0) {
-    std::_Throw_C_error(iVar9);
+  local_res10 = handler;
+  pmVar8 = services::system::xbox_live_mutex::get(&this->m_statisticHandlerLock);
+  local_res20 = pmVar8;
+  iVar7 = _Mtx_lock(pmVar8);
+  if (iVar7 != 0) {
+    std::_Throw_C_error(iVar7);
   }
-  uVar16 = 0xffffffff;
-  if (*(longlong *)&param_1->field_0x38 != 0) {
+  uVar14 = 0xffffffff;
+  if (*(longlong *)&handler->field_0x38 != 0) {
     piVar2 = &this->m_statisticChangeHandlerCounter;
-    uVar16 = *piVar2 + 1;
-    *piVar2 = uVar16;
-    uVar14 = *(ulonglong *)&(this->m_statisticChangeHandler).field_0x30 &
-             ((((ulonglong)(uVar16 >> 8 & 0xff) ^
-               ((ulonglong)(uVar16 & 0xff) ^ 0xcbf29ce484222325) * 0x100000001b3) * 0x100000001b3 ^
-              (ulonglong)(uVar16 >> 0x10 & 0xff)) * 0x100000001b3 ^ (ulonglong)(uVar16 >> 0x18)) *
+    uVar14 = *piVar2 + 1;
+    *piVar2 = uVar14;
+    uVar12 = *(ulonglong *)&(this->m_statisticChangeHandler).field_0x30 &
+             ((((ulonglong)(uVar14 >> 8 & 0xff) ^
+               ((ulonglong)(uVar14 & 0xff) ^ 0xcbf29ce484222325) * 0x100000001b3) * 0x100000001b3 ^
+              (ulonglong)(uVar14 >> 0x10 & 0xff)) * 0x100000001b3 ^ (ulonglong)(uVar14 >> 0x18)) *
              0x100000001b3;
     lVar3 = *(longlong *)&(this->m_statisticChangeHandler).field_0x18;
-    _Var12 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-               *)(lVar3 + uVar14 * 0x10);
+    _Var10 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+               *)(lVar3 + uVar12 * 0x10);
     _Var4 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
               *)&(this->m_statisticChangeHandler).field_0x8;
     while( true ) {
-      _Var15 = _Var4;
+      _Var13 = _Var4;
       if (*(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-            *)(lVar3 + uVar14 * 0x10) != _Var4) {
-        _Var15 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                    **)(uVar14 * 0x10 + 8 + lVar3);
+            *)(lVar3 + uVar12 * 0x10) != _Var4) {
+        _Var13 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                    **)(uVar12 * 0x10 + 8 + lVar3);
       }
-      if (_Var12 == _Var15) goto LAB_1434082a9;
-      if (*(uint *)((longlong)_Var12 + 0x10) == uVar16) break;
-      _Var12 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 *)_Var12;
+      if (_Var10 == _Var13) goto LAB_1434082a9;
+      if (*(uint *)((longlong)_Var10 + 0x10) == uVar14) break;
+      _Var10 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                 *)_Var10;
     }
-    if (_Var12 == _Var4) {
+    if (_Var10 == _Var4) {
 LAB_1434082a9:
-      p_Var5 = *(_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-                 **)_Var4;
-      p_Var6 = p_Var5->_Prev;
+      _Next = *(_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+                **)_Var4;
+      _Prev = _Next->_Prev;
       local_res18._Myfirst._Val = (_Tuple_val<int_const_&>)(_Tuple_val<int_const_&>)piVar2;
-      p_Var11 = std::
-                _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
-                ::_Buynode<std::piecewise_construct_t_const_&,std::tuple<int_const_&>,std::tuple<>_>
-                          ((_List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
-                            *)&(this->m_statisticChangeHandler).field_0x8,p_Var5,p_Var6,
-                           &std::piecewise_construct,&local_res18,local_res8);
+      p_Var9 = std::
+               _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
+               ::_Buynode<std::piecewise_construct_t_const_&,std::tuple<int_const_&>,std::tuple<>_>
+                         ((_List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
+                           *)&(this->m_statisticChangeHandler).field_0x8,_Next,_Prev,
+                          &std::piecewise_construct,&local_res18,local_res8);
       lVar3 = *(longlong *)&(this->m_statisticChangeHandler).field_0x10;
       if (lVar3 == 0x2e8ba2e8ba2e8b9) {
         std::_Xlength_error("list<T> too long");
         return extraout_EAX;
       }
       *(longlong *)&(this->m_statisticChangeHandler).field_0x10 = lVar3 + 1;
-      p_Var5->_Prev = p_Var11;
-      p_Var6->_Next = p_Var11;
-      _Var7 = **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+      _Next->_Prev = p_Var9;
+      _Prev->_Next = p_Var9;
+      _Var5 = **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                  **)&(this->m_statisticChangeHandler).field_0x8;
       std::
       _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
@@ -255,53 +257,53 @@ LAB_1434082a9:
                 ((_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
                   *)&this->m_statisticChangeHandler,local_60,
                  (pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-                  *)((longlong)_Var7 + 0x10),_Var7);
-      _Var12 = local_60[0].first;
+                  *)((longlong)_Var5 + 0x10),_Var5);
+      _Var10 = local_60[0].first;
     }
     pfVar1 = (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-              *)((longlong)_Var12 + 0x18);
-    if (pfVar1 != param_1) {
-      pfVar8 = *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-                 **)((longlong)_Var12 + 0x50);
-      if (pfVar8 != (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
+              *)((longlong)_Var10 + 0x18);
+    if (pfVar1 != handler) {
+      pfVar6 = *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
+                 **)((longlong)_Var10 + 0x50);
+      if (pfVar6 != (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
                      *)0x0) {
-        (**(code **)(*(longlong *)pfVar8 + 0x20))(pfVar8,pfVar8 != pfVar1);
-        *(undefined8 *)((longlong)_Var12 + 0x50) = 0;
+        (**(code **)(*(longlong *)pfVar6 + 0x20))(pfVar6,pfVar6 != pfVar1);
+        *(undefined8 *)((longlong)_Var10 + 0x50) = 0;
       }
-      pfVar8 = *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-                 **)&param_1->field_0x38;
-      if (pfVar8 != (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
+      pfVar6 = *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
+                 **)&handler->field_0x38;
+      if (pfVar6 != (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
                      *)0x0) {
-        if (pfVar8 == param_1) {
-          uVar13 = (**(code **)(*(longlong *)pfVar8 + 8))(pfVar8,pfVar1);
-          *(undefined8 *)((longlong)_Var12 + 0x50) = uVar13;
+        if (pfVar6 == handler) {
+          uVar11 = (**(code **)(*(longlong *)pfVar6 + 8))(pfVar6,pfVar1);
+          *(undefined8 *)((longlong)_Var10 + 0x50) = uVar11;
           pfVar1 = *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-                     **)&param_1->field_0x38;
+                     **)&handler->field_0x38;
           if (pfVar1 == (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
                          *)0x0) goto LAB_14340838d;
-          (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != param_1);
+          (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != handler);
         }
         else {
           *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-            **)((longlong)_Var12 + 0x50) = pfVar8;
+            **)((longlong)_Var10 + 0x50) = pfVar6;
         }
-        *(undefined8 *)&param_1->field_0x38 = 0;
+        *(undefined8 *)&handler->field_0x38 = 0;
       }
     }
   }
 LAB_14340838d:
-  iVar9 = _Mtx_unlock(pmVar10);
-  if (iVar9 != 0) {
-    std::_Throw_C_error(iVar9);
+  iVar7 = _Mtx_unlock(pmVar8);
+  if (iVar7 != 0) {
+    std::_Throw_C_error(iVar7);
   }
   pfVar1 = *(function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar1 != (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
-  return uVar16;
+  return uVar14;
 }
 
 
@@ -309,15 +311,15 @@ LAB_14340838d:
 
 void __thiscall
 xbox::services::user_statistics::user_statistics_service_impl::remove_statistic_changed_handler
-          (user_statistics_service_impl *this,int param_1)
+          (user_statistics_service_impl *this,int context)
 
 {
   int iVar1;
   mutex *pmVar2;
   int local_res10 [2];
   
-  local_res10[0] = param_1;
-  pmVar2 = system::xbox_live_mutex::get(&this->m_statisticHandlerLock);
+  local_res10[0] = context;
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_statisticHandlerLock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -341,24 +343,24 @@ xbox::services::user_statistics::user_statistics_service_impl::remove_statistic_
 
 void __thiscall
 xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
-          (user_statistics_service_impl *this,statistic_change_event_args *param_1)
+          (user_statistics_service_impl *this,statistic_change_event_args *eventArgs)
 
 {
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+  ptr;
+  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   _Var1;
-  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var2;
-  longlong *plVar3;
+  longlong *plVar2;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var4;
-  int iVar5;
-  mutex *pmVar6;
+  *p_Var3;
+  int iVar4;
+  mutex *pmVar5;
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var7;
-  void *pvVar8;
-  ulong64 uVar9;
+  _Last;
+  void *ptr_00;
+  ulong64 size;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var10;
+  _Var6;
   undefined1 auStack_248 [32];
   forward_iterator_tag local_228;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
@@ -389,7 +391,7 @@ xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
        (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
         *)0x0;
   local_200._Mypair._Myval2._Mysize = 0;
-  local_1b8 = param_1;
+  local_1b8 = eventArgs;
   local_200._Mypair._Myval2._Myhead =
        std::
        _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
@@ -415,12 +417,12 @@ xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
             *)&local_1f0,0x10,&local_220);
   local_1d8 = 7;
   local_1d0 = 8;
-  pmVar6 = system::xbox_live_mutex::get(&this->m_statisticHandlerLock);
+  pmVar5 = services::system::xbox_live_mutex::get(&this->m_statisticHandlerLock);
   local_218 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-               )pmVar6;
-  iVar5 = _Mtx_lock(pmVar6);
-  if (iVar5 != 0) {
-    std::_Throw_C_error(iVar5);
+               )pmVar5;
+  iVar4 = _Mtx_lock(pmVar5);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
   }
   if ((unordered_map<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::hash<int>,std::equal_to<int>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
        *)local_208 != &this->m_statisticChangeHandler) {
@@ -428,7 +430,7 @@ xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
          (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
           *)0x0;
     local_1c8._Mypair._Myval2._Mysize = 0;
-    _Var7 = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+    _Last = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
              )std::
               _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
               ::_Buynode0(&local_1c8,
@@ -437,7 +439,7 @@ xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
                                   *)0x0);
     local_1c8._Mypair._Myval2._Myhead =
          (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-          *)_Var7;
+          *)_Last;
     std::
     list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
     ::
@@ -445,7 +447,7 @@ xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
               ((list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
                 *)&local_200,
                *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 *)_Var7,_Var7);
+                 *)_Last,_Last);
     local_1b0 = (undefined1  [16])0x0;
     local_1a0 = 0;
     std::
@@ -463,60 +465,60 @@ xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
              *)local_208,
             (_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
              *)&this->m_statisticChangeHandler);
-    _Var1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              *)_Var7;
+    ptr = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+            *)_Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-      *)_Var7 = _Var7;
+      *)_Last = _Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-      *)((longlong)_Var7 + 8) = _Var7;
-    while (_Var1 != _Var7) {
-      _Var2 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                *)_Var1;
-      plVar3 = *(longlong **)((longlong)_Var1 + 0x50);
-      if (plVar3 != (longlong *)0x0) {
-        (**(code **)(*plVar3 + 0x20))(plVar3,plVar3 != (longlong *)((longlong)_Var1 + 0x18));
-        *(undefined8 *)((longlong)_Var1 + 0x50) = 0;
+      *)((longlong)_Last + 8) = _Last;
+    while (ptr != _Last) {
+      _Var1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                *)ptr;
+      plVar2 = *(longlong **)((longlong)ptr + 0x50);
+      if (plVar2 != (longlong *)0x0) {
+        (**(code **)(*plVar2 + 0x20))(plVar2,plVar2 != (longlong *)((longlong)ptr + 0x18));
+        *(undefined8 *)((longlong)ptr + 0x50) = 0;
       }
-      ::operator_delete((void *)_Var1,0x58);
-      _Var1 = _Var2;
+      ::operator_delete((void *)ptr,0x58);
+      ptr = _Var1;
     }
-    ::operator_delete((void *)_Var7,0x58);
+    ::operator_delete((void *)_Last,0x58);
   }
-  iVar5 = _Mtx_unlock(pmVar6);
-  if (iVar5 != 0) {
-    std::_Throw_C_error(iVar5);
+  iVar4 = _Mtx_unlock(pmVar5);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
   }
-  p_Var4 = local_200._Mypair._Myval2._Myhead;
-  _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-             *)local_200._Mypair._Myval2._Myhead;
+  p_Var3 = local_200._Mypair._Myval2._Myhead;
+  _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+            *)local_200._Mypair._Myval2._Myhead;
   local_218 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                )local_200._Mypair._Myval2._Myhead;
-  while (local_220 = _Var10,
-        _Var10 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                   )p_Var4) {
-    if (*(longlong *)((longlong)_Var10 + 0x50) == 0) {
-      _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 *)_Var10;
+  while (local_220 = _Var6,
+        _Var6 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                  )p_Var3) {
+    if (*(longlong *)((longlong)_Var6 + 0x50) == 0) {
+      _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                *)_Var6;
     }
     else {
-      (**(code **)(**(longlong **)((longlong)_Var10 + 0x50) + 0x10))
-                (*(longlong **)((longlong)_Var10 + 0x50),param_1);
-      _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 *)_Var10;
+      (**(code **)(**(longlong **)((longlong)_Var6 + 0x50) + 0x10))
+                (*(longlong **)((longlong)_Var6 + 0x50),eventArgs);
+      _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                *)_Var6;
     }
   }
   if (local_1f0 != (void *)0x0) {
-    uVar9 = local_1e8._8_8_ - (longlong)local_1f0 & 0xfffffffffffffff8;
-    pvVar8 = local_1f0;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pvVar8 = *(void **)((longlong)local_1f0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_1f0 + (-8 - (longlong)pvVar8))) {
+    size = local_1e8._8_8_ - (longlong)local_1f0 & 0xfffffffffffffff8;
+    ptr_00 = local_1f0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr_00 = *(void **)((longlong)local_1f0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_1f0 + (-8 - (longlong)ptr_00))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr_00,size);
     local_1f0 = (void *)0x0;
     local_1e8 = (undefined1  [16])0x0;
   }
@@ -537,7 +539,7 @@ undefined *
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -554,14 +556,14 @@ undefined *
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0xb8),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0xf0),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0xb8),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x98));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0xf0),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0xb8),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x98));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0xf0));
   }
   return &DAT_143408f41;
@@ -597,14 +599,14 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar11;
   statistic *psVar12;
   longlong *plVar13;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar14;
-  error_category *peVar15;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar16;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId;
+  error_category *peVar14;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar15;
+  void *pvVar16;
   void *pvVar17;
-  void *pvVar18;
-  ulong64 uVar19;
-  longlong *plVar20;
-  bool bVar21;
+  ulong64 uVar18;
+  longlong *plVar19;
+  bool bVar20;
   undefined1 auStackY_3a8 [32];
   uint uStack_36c;
   undefined1 local_360 [16];
@@ -648,12 +650,12 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
     iVar2 = *(int *)(lVar3 + 8);
     while (iVar2 != 0) {
       LOCK();
-      bVar21 = iVar2 == *(int *)(lVar3 + 8);
-      if (bVar21) {
+      bVar20 = iVar2 == *(int *)(lVar3 + 8);
+      if (bVar20) {
         *(int *)(lVar3 + 8) = iVar2 + 1;
       }
       UNLOCK();
-      if (bVar21) {
+      if (bVar20) {
         lVar3 = this->_padding_;
         plVar4 = (longlong *)this->_padding_;
         auVar9._0_8_ = this->_padding_;
@@ -707,7 +709,7 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
         local_328 = plVar13;
         if (plVar13 == (longlong *)0x0) {
           plVar13 = (longlong *)0x0;
-          plVar20 = plVar4;
+          plVar19 = plVar4;
         }
         else {
           *(undefined4 *)(plVar13 + 1) = 1;
@@ -761,23 +763,23 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
           pbVar11 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
                     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                               (&local_1a8,local_340);
-          pbVar14 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-                    basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                              (&local_188,local_338);
+          xboxUserId = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                       ::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                                 (&local_188,local_338);
           statistic_change_subscription::statistic_change_subscription
-                    ((statistic_change_subscription *)(plVar13 + 2),pbVar14,pbVar11,&local_148,
+                    ((statistic_change_subscription *)(plVar13 + 2),xboxUserId,pbVar11,&local_148,
                      (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>
                       *)local_250,
                      (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                       *)local_290);
-          plVar20 = (longlong *)0x0;
+          plVar19 = (longlong *)0x0;
         }
         local_300 = plVar13 + 2;
         local_2f8 = plVar13;
         statistic::~statistic(&local_b8);
-        if (plVar20 != (longlong *)0x0) {
+        if (plVar19 != (longlong *)0x0) {
           LOCK();
-          piVar1 = (int *)((longlong)plVar20 + 0xc);
+          piVar1 = (int *)((longlong)plVar19 + 0xc);
           iVar2 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
@@ -816,34 +818,34 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
           *(longlong **)&(__return_storage_ptr__->m_payload).field_0x8 = plVar13;
           (__return_storage_ptr__->m_errorCode)._Myval = 0;
           (__return_storage_ptr__->m_errorCode)._Mycat = (error_category *)0x0;
-          peVar15 = (error_category *)xbox_services_error_code_category();
+          peVar14 = (error_category *)xbox_services_error_code_category();
           *(ulonglong *)&__return_storage_ptr__->m_errorCode = (ulonglong)uStack_36c << 0x20;
-          (__return_storage_ptr__->m_errorCode)._Mycat = peVar15;
+          (__return_storage_ptr__->m_errorCode)._Mycat = peVar14;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = 0;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = 0xf;
           *(undefined1 *)&__return_storage_ptr__->m_errorMessage = 0;
           if (0xf < (ulonglong)local_e8.m_errorMessage._24_8_) {
-            uVar19 = local_e8.m_errorMessage._24_8_ + 1;
-            pvVar17 = (void *)CONCAT71(local_e8.m_errorMessage._1_7_,local_e8.m_errorMessage._0_1_);
-            pvVar18 = pvVar17;
-            if (0xfff < uVar19) {
-              uVar19 = local_e8.m_errorMessage._24_8_ + 0x28;
-              pvVar18 = *(void **)((longlong)pvVar17 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar17 + (-8 - (longlong)pvVar18))) {
+            uVar18 = local_e8.m_errorMessage._24_8_ + 1;
+            pvVar16 = (void *)CONCAT71(local_e8.m_errorMessage._1_7_,local_e8.m_errorMessage._0_1_);
+            pvVar17 = pvVar16;
+            if (0xfff < uVar18) {
+              uVar18 = local_e8.m_errorMessage._24_8_ + 0x28;
+              pvVar17 = *(void **)((longlong)pvVar16 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar16 + (-8 - (longlong)pvVar17))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar18,uVar19);
+            ::operator_delete(pvVar17,uVar18);
           }
           local_e8.m_errorMessage._16_8_ = 0;
           local_e8.m_errorMessage._24_8_ = 0xf;
           local_e8.m_errorMessage._0_1_ = 0;
           if (plVar13 != (longlong *)0x0) {
             LOCK();
-            plVar20 = plVar13 + 1;
-            lVar3 = *plVar20;
-            *(int *)plVar20 = (int)*plVar20 + -1;
+            plVar19 = plVar13 + 1;
+            lVar3 = *plVar19;
+            *(int *)plVar19 = (int)*plVar19 + -1;
             UNLOCK();
             if ((int)lVar3 == 1) {
               (**(code **)*plVar13)(plVar13);
@@ -869,7 +871,7 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
           }
         }
         else {
-          pbVar16 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
+          pbVar15 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
                     basic_string<char,std::char_traits<char>,std::allocator<char>_>
                               (&local_168,&local_e8.m_errorMessage);
           *(undefined8 *)&__return_storage_ptr__->m_payload = 0;
@@ -879,56 +881,56 @@ xbox::services::user_statistics::user_statistics_service_impl::subscribe_to_stat
           (__return_storage_ptr__->m_errorCode)._Mycat = local_e8.m_errorCode._Mycat;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = 0;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = 0;
-          uVar6 = *(undefined8 *)&pbVar16->field_0x8;
-          uVar7 = *(undefined8 *)&pbVar16->field_0x10;
-          uVar8 = *(undefined8 *)&pbVar16->field_0x18;
-          *(undefined8 *)&__return_storage_ptr__->m_errorMessage = *(undefined8 *)pbVar16;
+          uVar6 = *(undefined8 *)&pbVar15->field_0x8;
+          uVar7 = *(undefined8 *)&pbVar15->field_0x10;
+          uVar8 = *(undefined8 *)&pbVar15->field_0x18;
+          *(undefined8 *)&__return_storage_ptr__->m_errorMessage = *(undefined8 *)pbVar15;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = uVar6;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = uVar7;
           *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = uVar8;
-          *(undefined8 *)&pbVar16->field_0x10 = 0;
-          *(undefined8 *)&pbVar16->field_0x18 = 0xf;
-          *(undefined1 *)pbVar16 = 0;
-          uVar5 = *(ulonglong *)&pbVar16->field_0x18;
+          *(undefined8 *)&pbVar15->field_0x10 = 0;
+          *(undefined8 *)&pbVar15->field_0x18 = 0xf;
+          *(undefined1 *)pbVar15 = 0;
+          uVar5 = *(ulonglong *)&pbVar15->field_0x18;
           if (0xf < uVar5) {
-            pvVar18 = *(void **)pbVar16;
-            uVar19 = uVar5 + 1;
-            pvVar17 = pvVar18;
-            if (0xfff < uVar19) {
-              uVar19 = uVar5 + 0x28;
-              pvVar17 = *(void **)((longlong)pvVar18 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar18 + (-8 - (longlong)pvVar17))) {
+            pvVar17 = *(void **)pbVar15;
+            uVar18 = uVar5 + 1;
+            pvVar16 = pvVar17;
+            if (0xfff < uVar18) {
+              uVar18 = uVar5 + 0x28;
+              pvVar16 = *(void **)((longlong)pvVar17 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar17 + (-8 - (longlong)pvVar16))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar17,uVar19);
+            ::operator_delete(pvVar16,uVar18);
           }
-          *(undefined8 *)&pbVar16->field_0x10 = 0;
-          *(undefined8 *)&pbVar16->field_0x18 = 0xf;
-          *(undefined1 *)pbVar16 = 0;
+          *(undefined8 *)&pbVar15->field_0x10 = 0;
+          *(undefined8 *)&pbVar15->field_0x18 = 0xf;
+          *(undefined1 *)pbVar15 = 0;
           if (0xf < (ulonglong)local_e8.m_errorMessage._24_8_) {
-            uVar19 = local_e8.m_errorMessage._24_8_ + 1;
-            pvVar17 = (void *)CONCAT71(local_e8.m_errorMessage._1_7_,local_e8.m_errorMessage._0_1_);
-            pvVar18 = pvVar17;
-            if (0xfff < uVar19) {
-              uVar19 = local_e8.m_errorMessage._24_8_ + 0x28;
-              pvVar18 = *(void **)((longlong)pvVar17 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar17 + (-8 - (longlong)pvVar18))) {
+            uVar18 = local_e8.m_errorMessage._24_8_ + 1;
+            pvVar16 = (void *)CONCAT71(local_e8.m_errorMessage._1_7_,local_e8.m_errorMessage._0_1_);
+            pvVar17 = pvVar16;
+            if (0xfff < uVar18) {
+              uVar18 = local_e8.m_errorMessage._24_8_ + 0x28;
+              pvVar17 = *(void **)((longlong)pvVar16 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar16 + (-8 - (longlong)pvVar17))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar18,uVar19);
+            ::operator_delete(pvVar17,uVar18);
           }
           local_e8.m_errorMessage._16_8_ = 0;
           local_e8.m_errorMessage._24_8_ = 0xf;
           local_e8.m_errorMessage._0_1_ = 0;
           if (plVar13 != (longlong *)0x0) {
             LOCK();
-            plVar20 = plVar13 + 1;
-            lVar3 = *plVar20;
-            *(int *)plVar20 = (int)*plVar20 + -1;
+            plVar19 = plVar13 + 1;
+            lVar3 = *plVar19;
+            *(int *)plVar19 = (int)*plVar19 + -1;
             UNLOCK();
             if ((int)lVar3 == 1) {
               (**(code **)*plVar13)(plVar13);
@@ -1061,15 +1063,15 @@ std::
 _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
 ::_Make_iter(_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
              *this,_List_unchecked_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>,std::_Iterator_base0>
-                   param_1)
+                   _Where)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
   *in_R8;
   
-  (param_1._Ptr)->_Next = in_R8;
+  (_Where._Ptr)->_Next = in_R8;
   return (_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-          )param_1._Ptr;
+          )_Where._Ptr;
 }
 
 
@@ -1081,12 +1083,11 @@ _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_
 ::
 _Freenode0<std::allocator<std::_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>_>_>
           (allocator<std::_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>_>
-           *param_1,
-          _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-          *param_2)
+           *_Al,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+                *_Ptr)
 
 {
-  ::operator_delete(param_2,0x58);
+  ::operator_delete(_Ptr,0x58);
   return;
 }
 
@@ -1116,12 +1117,12 @@ _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_stat
 erase<std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,void>
           (_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
            *this,_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 param_1)
+                 _Plist)
 
 {
   erase(this,(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              )param_1);
-  return param_1;
+              )_Plist);
+  return _Plist;
 }
 
 
@@ -1133,7 +1134,7 @@ std::
 _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
 ::erase(_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
         *this,_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              param_1)
+              _Plist)
 
 {
   longlong *plVar1;
@@ -1159,9 +1160,9 @@ _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_stat
     *plVar1 = *in_R8;
   }
   list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
-  ::erase(&this->_List,param_1);
+  ::erase(&this->_List,_Plist);
   return (_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-          )param_1;
+          )_Plist;
 }
 
 
@@ -1173,23 +1174,22 @@ std::
 _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
 ::_Buynode0(_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
             *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-                  *param_1,
+                  *_Next,
            _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-           *param_2)
+           *_Prev)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
   *p_Var1;
   
   p_Var1 = ::operator_new(0x58);
-  if (param_1 ==
-      (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-       *)0x0) {
-    param_1 = p_Var1;
-    param_2 = p_Var1;
+  if (_Next == (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+                *)0x0) {
+    _Next = p_Var1;
+    _Prev = p_Var1;
   }
-  p_Var1->_Next = param_1;
-  p_Var1->_Prev = param_2;
+  p_Var1->_Next = _Next;
+  p_Var1->_Prev = _Prev;
   return p_Var1;
 }
 
@@ -1218,7 +1218,7 @@ ulong64 __thiscall
 std::
 _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
 ::erase(_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
-        *this,int *param_1)
+        *this,int *_Keyval)
 
 {
   undefined1 *puVar1;
@@ -1228,16 +1228,16 @@ _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_stat
   ulonglong uVar5;
   longlong *plVar6;
   longlong *plVar7;
-  longlong *plVar8;
-  ulong64 uVar9;
+  longlong *ptr;
+  ulong64 uVar8;
   
   uVar5 = this->_Mask &
-          (((((ulonglong)(byte)*param_1 ^ 0xcbf29ce484222325) * 0x100000001b3 ^
-            (ulonglong)*(byte *)((longlong)param_1 + 1)) * 0x100000001b3 ^
-           (ulonglong)*(byte *)((longlong)param_1 + 2)) * 0x100000001b3 ^
-          (ulonglong)*(byte *)((longlong)param_1 + 3)) * 0x100000001b3;
+          (((((ulonglong)(byte)*_Keyval ^ 0xcbf29ce484222325) * 0x100000001b3 ^
+            (ulonglong)*(byte *)((longlong)_Keyval + 1)) * 0x100000001b3 ^
+           (ulonglong)*(byte *)((longlong)_Keyval + 2)) * 0x100000001b3 ^
+          (ulonglong)*(byte *)((longlong)_Keyval + 3)) * 0x100000001b3;
   lVar2 = *(longlong *)&this->_Vec;
-  plVar8 = *(longlong **)(lVar2 + uVar5 * 0x10);
+  ptr = *(longlong **)(lVar2 + uVar5 * 0x10);
   plVar3 = *(longlong **)&this->_List;
   plVar4 = *(longlong **)(lVar2 + uVar5 * 0x10);
   while( true ) {
@@ -1245,68 +1245,68 @@ _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_stat
     if (plVar4 != plVar3) {
       plVar6 = (longlong *)**(undefined8 **)(uVar5 * 0x10 + 8 + lVar2);
     }
-    if (plVar8 == plVar6) goto LAB_143408a15;
-    plVar6 = plVar8;
-    if ((int)plVar8[2] == *param_1) break;
-    plVar8 = (longlong *)*plVar8;
+    if (ptr == plVar6) goto LAB_143408a15;
+    plVar6 = ptr;
+    if ((int)ptr[2] == *_Keyval) break;
+    ptr = (longlong *)*ptr;
   }
   while( true ) {
     plVar7 = plVar3;
     if (plVar4 != plVar3) {
       plVar7 = (longlong *)**(undefined8 **)(lVar2 + 8 + uVar5 * 0x10);
     }
-    if ((plVar6 == plVar7) || (*param_1 != (int)plVar6[2])) break;
+    if ((plVar6 == plVar7) || (*_Keyval != (int)plVar6[2])) break;
     plVar6 = (longlong *)*plVar6;
   }
-  if (plVar8 == plVar6) {
+  if (ptr == plVar6) {
 LAB_143408a15:
     plVar6 = plVar3;
-    plVar8 = plVar3;
+    ptr = plVar3;
   }
-  uVar9 = 0;
-  for (plVar4 = plVar8; plVar4 != plVar6; plVar4 = (longlong *)*plVar4) {
-    uVar9 = uVar9 + 1;
+  uVar8 = 0;
+  for (plVar4 = ptr; plVar4 != plVar6; plVar4 = (longlong *)*plVar4) {
+    uVar8 = uVar8 + 1;
   }
-  if ((plVar8 == (longlong *)*plVar3) && (plVar6 == plVar3)) {
+  if ((ptr == (longlong *)*plVar3) && (plVar6 == plVar3)) {
     list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
     ::clear(&this->_List);
     _Init(this,8);
   }
   else {
-    while (plVar8 != plVar6) {
-      plVar3 = (longlong *)*plVar8;
-      uVar5 = (((((ulonglong)*(byte *)(plVar8 + 2) ^ 0xcbf29ce484222325) * 0x100000001b3 ^
-                (ulonglong)*(byte *)((longlong)plVar8 + 0x11)) * 0x100000001b3 ^
-               (ulonglong)*(byte *)((longlong)plVar8 + 0x12)) * 0x100000001b3 ^
-              (ulonglong)*(byte *)((longlong)plVar8 + 0x13)) * 0x100000001b3 & this->_Mask;
+    while (ptr != plVar6) {
+      plVar3 = (longlong *)*ptr;
+      uVar5 = (((((ulonglong)*(byte *)(ptr + 2) ^ 0xcbf29ce484222325) * 0x100000001b3 ^
+                (ulonglong)*(byte *)((longlong)ptr + 0x11)) * 0x100000001b3 ^
+               (ulonglong)*(byte *)((longlong)ptr + 0x12)) * 0x100000001b3 ^
+              (ulonglong)*(byte *)((longlong)ptr + 0x13)) * 0x100000001b3 & this->_Mask;
       lVar2 = *(longlong *)&this->_Vec;
-      if (*(longlong **)(lVar2 + 8 + uVar5 * 0x10) == plVar8) {
-        if (*(longlong **)(lVar2 + uVar5 * 0x10) == plVar8) {
+      if (*(longlong **)(lVar2 + 8 + uVar5 * 0x10) == ptr) {
+        if (*(longlong **)(lVar2 + uVar5 * 0x10) == ptr) {
           *(undefined8 *)(lVar2 + uVar5 * 0x10) = *(undefined8 *)&this->_List;
           *(undefined8 *)(*(longlong *)&this->_Vec + 8 + uVar5 * 0x10) = *(undefined8 *)&this->_List
           ;
         }
         else {
-          *(longlong *)(lVar2 + 8 + uVar5 * 0x10) = plVar8[1];
+          *(longlong *)(lVar2 + 8 + uVar5 * 0x10) = ptr[1];
         }
       }
-      else if (*(longlong **)(lVar2 + uVar5 * 0x10) == plVar8) {
+      else if (*(longlong **)(lVar2 + uVar5 * 0x10) == ptr) {
         *(longlong **)(lVar2 + uVar5 * 0x10) = plVar3;
       }
-      *(longlong *)plVar8[1] = *plVar8;
-      *(longlong *)(*plVar8 + 8) = plVar8[1];
+      *(longlong *)ptr[1] = *ptr;
+      *(longlong *)(*ptr + 8) = ptr[1];
       puVar1 = &(this->_List).field_0x8;
       *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
-      plVar4 = (longlong *)plVar8[10];
+      plVar4 = (longlong *)ptr[10];
       if (plVar4 != (longlong *)0x0) {
-        (**(code **)(*plVar4 + 0x20))(plVar4,CONCAT71((int7)(uVar5 * 2 >> 8),plVar4 != plVar8 + 3));
-        plVar8[10] = 0;
+        (**(code **)(*plVar4 + 0x20))(plVar4,CONCAT71((int7)(uVar5 * 2 >> 8),plVar4 != ptr + 3));
+        ptr[10] = 0;
       }
-      ::operator_delete(plVar8,0x58);
-      plVar8 = plVar3;
+      ::operator_delete(ptr,0x58);
+      ptr = plVar3;
     }
   }
-  return uVar9;
+  return uVar8;
 }
 
 
@@ -1336,10 +1336,10 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_s
 _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_const_&>
           (_List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-                 *param_1,
+                 *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-          *param_2,pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-                   *param_3)
+          *_Prev,pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
+                 *<_Val_0>)
 
 {
   undefined8 *puVar1;
@@ -1349,10 +1349,10 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_st
   
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                        *)this,param_1,param_2);
-  (p_Var2->_Myval).first = param_3->first;
+                        *)this,_Next,_Prev);
+  (p_Var2->_Myval).first = <_Val_0>->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(param_3->second).field_0x38;
+  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -1370,9 +1370,9 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_s
 ::_Buynode<std::piecewise_construct_t_const_&,std::tuple<int_const_&>,std::tuple<>_>
           (_List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-                 *param_1,
+                 *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-          *param_2,piecewise_construct_t *param_3,tuple<int_const_&> *param_4,tuple<> *param_5)
+          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
@@ -1380,8 +1380,8 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_s
   
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                        *)this,param_1,param_2);
-  (p_Var1->_Myval).first = *(param_4->_Myfirst)._Val;
+                        *)this,_Next,_Prev);
+  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -1433,26 +1433,26 @@ std::
 _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
 ::_Destroy_if_node(_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
                    *this,_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                         param_1)
+                         _Plist)
 
 {
   undefined1 *puVar1;
   longlong lVar2;
   longlong *plVar3;
   
-  **(undefined8 **)((longlong)param_1 + 8) = *(undefined8 *)param_1;
-  lVar2 = *(longlong *)param_1;
-  *(undefined8 *)(lVar2 + 8) = *(undefined8 *)((longlong)param_1 + 8);
+  **(undefined8 **)((longlong)_Plist + 8) = *(undefined8 *)_Plist;
+  lVar2 = *(longlong *)_Plist;
+  *(undefined8 *)(lVar2 + 8) = *(undefined8 *)((longlong)_Plist + 8);
   puVar1 = &(this->_List).field_0x8;
   *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
-  plVar3 = *(longlong **)((longlong)param_1 + 0x50);
+  plVar3 = *(longlong **)((longlong)_Plist + 0x50);
   if (plVar3 != (longlong *)0x0) {
     (**(code **)(*plVar3 + 0x20))
               (plVar3,CONCAT71((int7)((ulonglong)lVar2 >> 8),
-                               plVar3 != (longlong *)((longlong)param_1 + 0x18)));
-    *(undefined8 *)((longlong)param_1 + 0x50) = 0;
+                               plVar3 != (longlong *)((longlong)_Plist + 0x18)));
+    *(undefined8 *)((longlong)_Plist + 0x50) = 0;
   }
-  ::operator_delete((void *)param_1,0x58);
+  ::operator_delete((void *)_Plist,0x58);
   return;
 }
 
@@ -1469,22 +1469,22 @@ vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)this;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1518,82 +1518,82 @@ _Insert<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_sta
   _Var5;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   _Var6;
-  ulong64 uVar7;
+  ulong64 _Buckets;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var8;
-  ulonglong uVar9;
+  _Var7;
+  ulonglong uVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
   pair<std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,bool>
   local_28;
   
-  uVar9 = this->_Mask &
+  uVar8 = this->_Mask &
           (((((ulonglong)(byte)param_1->first ^ 0xcbf29ce484222325) * 0x100000001b3 ^
             (ulonglong)*(byte *)((longlong)&param_1->first + 1)) * 0x100000001b3 ^
            (ulonglong)*(byte *)((longlong)&param_1->first + 2)) * 0x100000001b3 ^
           (ulonglong)*(byte *)((longlong)&param_1->first + 3)) * 0x100000001b3;
-  _Var8 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+  _Var7 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
             *)&this->_List;
   _Var1 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-            *)(*(longlong *)&this->_Vec + uVar9 * 0x10);
-  if (_Var8 == _Var1) {
+            *)(*(longlong *)&this->_Vec + uVar8 * 0x10);
+  if (_Var7 == _Var1) {
 LAB_143406ccc:
     _Var1 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
               *)param_2;
-    if (_Var8 != _Var1) {
+    if (_Var7 != _Var1) {
       **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
          **)((longlong)param_2 + 8) = _Var1;
       **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-         **)((longlong)_Var1 + 8) = _Var8;
+         **)((longlong)_Var1 + 8) = _Var7;
       **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-         **)((longlong)_Var8 + 8) = param_2;
-      uVar2 = *(undefined8 *)((longlong)_Var8 + 8);
-      *(undefined8 *)((longlong)_Var8 + 8) = *(undefined8 *)((longlong)_Var1 + 8);
+         **)((longlong)_Var7 + 8) = param_2;
+      uVar2 = *(undefined8 *)((longlong)_Var7 + 8);
+      *(undefined8 *)((longlong)_Var7 + 8) = *(undefined8 *)((longlong)_Var1 + 8);
       *(undefined8 *)((longlong)_Var1 + 8) = *(undefined8 *)((longlong)param_2 + 8);
       *(undefined8 *)((longlong)param_2 + 8) = uVar2;
     }
     lVar3 = *(longlong *)&this->_Vec;
     _Var1 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              *)(lVar3 + uVar9 * 0x10);
+              *)(lVar3 + uVar8 * 0x10);
     if (_Var1 == *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                    *)&this->_List) {
       *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-        *)(lVar3 + uVar9 * 0x10) = param_2;
+        *)(lVar3 + uVar8 * 0x10) = param_2;
       *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-        *)(*(longlong *)&this->_Vec + 8 + uVar9 * 0x10) = param_2;
+        *)(*(longlong *)&this->_Vec + 8 + uVar8 * 0x10) = param_2;
     }
-    else if (_Var1 == _Var8) {
+    else if (_Var1 == _Var7) {
       *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-        *)(lVar3 + uVar9 * 0x10) = param_2;
+        *)(lVar3 + uVar8 * 0x10) = param_2;
     }
     else {
       _Var5 = **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 **)(lVar3 + 8 + uVar9 * 0x10);
+                 **)(lVar3 + 8 + uVar8 * 0x10);
       *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-        *)(lVar3 + 8 + uVar9 * 0x10) = _Var5;
+        *)(lVar3 + 8 + uVar8 * 0x10) = _Var5;
       if (_Var5 != param_2) {
-        *(undefined8 *)(*(longlong *)&this->_Vec + 8 + uVar9 * 0x10) =
-             *(undefined8 *)(*(longlong *)(*(longlong *)&this->_Vec + 8 + uVar9 * 0x10) + 8);
+        *(undefined8 *)(*(longlong *)&this->_Vec + 8 + uVar8 * 0x10) =
+             *(undefined8 *)(*(longlong *)(*(longlong *)&this->_Vec + 8 + uVar8 * 0x10) + 8);
       }
     }
     lVar3 = *(longlong *)&(this->_List).field_0x8;
-    uVar7 = this->_Maxidx;
-    fVar11 = (float)lVar3;
+    _Buckets = this->_Maxidx;
+    fVar10 = (float)lVar3;
     if (lVar3 < 0) {
-      fVar11 = fVar11 + 1.8446744e+19;
-    }
-    fVar10 = (float)(longlong)uVar7;
-    if ((longlong)uVar7 < 0) {
       fVar10 = fVar10 + 1.8446744e+19;
     }
-    if ((float)this->_Traitsobj < fVar11 / fVar10) {
-      if (uVar7 < 0x200) {
-        uVar7 = uVar7 * 8;
+    fVar9 = (float)(longlong)_Buckets;
+    if ((longlong)_Buckets < 0) {
+      fVar9 = fVar9 + 1.8446744e+19;
+    }
+    if ((float)this->_Traitsobj < fVar10 / fVar9) {
+      if (_Buckets < 0x200) {
+        _Buckets = _Buckets * 8;
       }
-      else if (uVar7 < 0xfffffffffffffff) {
-        uVar7 = uVar7 * 2;
+      else if (_Buckets < 0xfffffffffffffff) {
+        _Buckets = _Buckets * 2;
       }
-      _Init(this,uVar7);
+      _Init(this,_Buckets);
       plVar4 = *(longlong **)&this->_List;
       if ((longlong *)*plVar4 != plVar4) {
         _Var5 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
@@ -1614,15 +1614,15 @@ LAB_143406ccc:
     __return_storage_ptr__->second = true;
   }
   else {
-    _Var8 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-               **)(*(longlong *)&this->_Vec + 8 + uVar9 * 0x10);
+    _Var7 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+               **)(*(longlong *)&this->_Vec + 8 + uVar8 * 0x10);
     do {
-      if (_Var8 == _Var1) goto LAB_143406ccc;
-      _Var8 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                *)((longlong)_Var8 + 8);
-    } while (param_1->first != *(int *)((longlong)_Var8 + 0x10));
+      if (_Var7 == _Var1) goto LAB_143406ccc;
+      _Var7 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                *)((longlong)_Var7 + 8);
+    } while (param_1->first != *(int *)((longlong)_Var7 + 0x10));
     _Destroy_if_node(this,param_2);
-    __return_storage_ptr__->first = _Var8;
+    __return_storage_ptr__->first = _Var7;
     __return_storage_ptr__->second = false;
   }
   return __return_storage_ptr__;
@@ -1653,25 +1653,25 @@ std::
 allocator<std::_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>_>
 ::deallocate(allocator<std::_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>_>
              *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x58;
-  p_Var1 = param_1;
-  if (0xfff < uVar2) {
-    p_Var1 = *(_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-               **)&param_1[-1]._Myval.second.field_0x38;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)p_Var1))) {
+  size = _Count * 0x58;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+            **)&_Ptr[-1]._Myval.second.field_0x38;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(p_Var1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -1683,25 +1683,25 @@ std::
 allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
 ::deallocate(allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
              *this,_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var1;
-  ulonglong uVar2;
+  ptr;
+  ulonglong size;
   
-  uVar2 = param_2 * 8;
-  _Var1 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-           )param_1;
-  if (0xfff < uVar2) {
-    _Var1 = param_1[-1];
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)_Var1))) {
+  size = _Count * 8;
+  ptr = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+         )_Ptr;
+  if (0xfff < size) {
+    ptr = _Ptr[-1];
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete((void *)_Var1,uVar2);
+  ::operator_delete((void *)ptr,size);
   return;
 }
 
@@ -1713,42 +1713,42 @@ _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_co
 std::
 allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
 ::allocate(allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
+  ulonglong size;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var2;
+  _Var1;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  *p_Var3;
-  ulonglong uVar4;
+  *p_Var2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        p_Var3 = ::operator_new(uVar1);
-        return p_Var3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        p_Var2 = ::operator_new(size);
+        return p_Var2;
       }
       return (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
               *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  _Var2 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-           )::operator_new(uVar4);
-  if (_Var2 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+  _Var1 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+           )::operator_new(size_00);
+  if (_Var1 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                 )0x0) {
-    p_Var3 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              *)((longlong)_Var2 + 0x27U & 0xffffffffffffffe0);
-    p_Var3[-1] = _Var2;
-    return p_Var3;
+    p_Var2 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+              *)((longlong)_Var1 + 0x27U & 0xffffffffffffffe0);
+    p_Var2[-1] = _Var1;
+    return p_Var2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1808,8 +1808,8 @@ void `std::
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::user_statistics::statistic_change_subscription,xbox::services::user_statistics::statistic_change_subscription>
-          (shared_ptr<xbox::services::user_statistics::statistic_change_subscription> *param_1,
-          statistic_change_subscription *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::user_statistics::statistic_change_subscription> *__formal,
+          statistic_change_subscription *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1821,8 +1821,8 @@ _Enable_shared_from_this1<xbox::services::user_statistics::statistic_change_subs
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::user_statistics::statistic_change_subscription,xbox::services::user_statistics::statistic_change_subscription>
-          (shared_ptr<xbox::services::user_statistics::statistic_change_subscription> *param_1,
-          statistic_change_subscription *param_2)
+          (shared_ptr<xbox::services::user_statistics::statistic_change_subscription> *_This,
+          statistic_change_subscription *_Ptr)
 
 {
   return;
@@ -1836,54 +1836,54 @@ std::
 _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
 ::_Copy(_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
         *this,_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
-              *param_1)
+              *_Right)
 
 {
   undefined8 *puVar1;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var2;
+  *_Next;
+  _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+  *_Prev;
+  longlong lVar2;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
   *p_Var3;
-  longlong lVar4;
-  _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var5;
-  undefined8 *puVar6;
+  undefined8 *puVar4;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   local_res10;
   pair<std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,bool>
   local_40;
   
-  this->_Mask = param_1->_Mask;
-  this->_Maxidx = param_1->_Maxidx;
+  this->_Mask = _Right->_Mask;
+  this->_Maxidx = _Right->_Maxidx;
   list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
   ::clear(&this->_List);
-  this->_Traitsobj = param_1->_Traitsobj;
+  this->_Traitsobj = _Right->_Traitsobj;
   local_res10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                   *)&this->_List;
   vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
-  ::assign(&this->_Vec,*(longlong *)&(param_1->_Vec).field_0x8 - *(longlong *)&param_1->_Vec >> 3,
+  ::assign(&this->_Vec,*(longlong *)&(_Right->_Vec).field_0x8 - *(longlong *)&_Right->_Vec >> 3,
            &local_res10);
-  puVar1 = *(undefined8 **)&param_1->_List;
-  puVar6 = (undefined8 *)*puVar1;
+  puVar1 = *(undefined8 **)&_Right->_List;
+  puVar4 = (undefined8 *)*puVar1;
   while( true ) {
-    if (puVar6 == puVar1) {
+    if (puVar4 == puVar1) {
       return;
     }
-    p_Var2 = (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-              *)**(undefined8 **)&this->_List;
-    p_Var3 = p_Var2->_Prev;
-    p_Var5 = _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
+    _Next = (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+             *)**(undefined8 **)&this->_List;
+    _Prev = _Next->_Prev;
+    p_Var3 = _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
              ::
              _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_const_&>
                        ((_List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
-                         *)&this->_List,p_Var2,p_Var3,
+                         *)&this->_List,_Next,_Prev,
                         (pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-                         *)(puVar6 + 2));
-    lVar4 = *(longlong *)&(this->_List).field_0x8;
-    if (lVar4 == 0x2e8ba2e8ba2e8b9) break;
-    *(longlong *)&(this->_List).field_0x8 = lVar4 + 1;
-    p_Var2->_Prev = p_Var5;
-    p_Var3->_Next = p_Var5;
+                         *)(puVar4 + 2));
+    lVar2 = *(longlong *)&(this->_List).field_0x8;
+    if (lVar2 == 0x2e8ba2e8ba2e8b9) break;
+    *(longlong *)&(this->_List).field_0x8 = lVar2 + 1;
+    _Next->_Prev = p_Var3;
+    _Prev->_Next = p_Var3;
     _Insert<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_&,std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
               (this,&local_40,
                (pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
@@ -1892,7 +1892,7 @@ _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_stat
                       **)&this->_List + 0x10),
                **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                   **)&this->_List);
-    puVar6 = (undefined8 *)*puVar6;
+    puVar4 = (undefined8 *)*puVar4;
   }
   _Xlength_error("list<T> too long");
   return;
@@ -1921,29 +1921,30 @@ void __thiscall
 std::
 _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
 ::_Init(_Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>,std::_Uhash_compare<int,std::hash<int>,std::equal_to<int>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>,0>_>
-        *this,ulong64 param_1)
+        *this,ulong64 _Buckets)
 
 {
-  ulonglong uVar1;
+  ulonglong _Newcapacity;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   local_res8;
   
-  uVar1 = param_1 * 2;
-  if ((ulonglong)(*(longlong *)&(this->_Vec).field_0x10 - *(longlong *)&this->_Vec >> 3) < uVar1) {
-    if (0x1fffffffffffffff < uVar1) {
+  _Newcapacity = _Buckets * 2;
+  if ((ulonglong)(*(longlong *)&(this->_Vec).field_0x10 - *(longlong *)&this->_Vec >> 3) <
+      _Newcapacity) {
+    if (0x1fffffffffffffff < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
       ::_Xlength();
     }
     vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
-    ::_Reallocate_exactly(&this->_Vec,uVar1);
+    ::_Reallocate_exactly(&this->_Vec,_Newcapacity);
   }
   local_res8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                  *)&this->_List;
   vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
-  ::assign(&this->_Vec,uVar1,&local_res8);
-  this->_Mask = param_1 - 1;
-  this->_Maxidx = param_1;
+  ::assign(&this->_Vec,_Newcapacity,&local_res8);
+  this->_Mask = _Buckets - 1;
+  this->_Maxidx = _Buckets;
   return;
 }
 
@@ -1957,85 +1958,85 @@ list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statis
 assign<std::_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,void>
           (list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
            *this,_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 param_1,
+                 _First,
           _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-          param_2)
+          _Last)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+  *_Next;
+  _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+  *_Prev;
+  _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   *p_Var1;
+  _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+  _Var2;
+  longlong *plVar3;
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var2;
+  *p_Var4;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  *p_Var3;
-  _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var4;
-  longlong *plVar5;
-  _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-  *p_Var6;
-  _List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-  _Var7;
+  _Where;
   
-  _Var7 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-             **)this;
-  for (; param_1 != param_2;
-      param_1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                  *)param_1) {
-    if (_Var7 == *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                   *)this) goto LAB_143406f9f;
+  _Where = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+              **)this;
+  for (; _First != _Last;
+      _First = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                 *)_First) {
+    if (_Where == *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                    *)this) goto LAB_143406f9f;
     _Reusenode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_const_&>
-              (this,_Var7,
+              (this,_Where,
                (pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-                *)((longlong)param_1 + 0x10));
-    _Var7 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              *)_Var7;
+                *)((longlong)_First + 0x10));
+    _Where = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+               *)_Where;
   }
 LAB_143406fe8:
-  p_Var3 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+  p_Var1 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
              **)this;
-  if (_Var7 == *p_Var3) {
+  if (_Where == *p_Var1) {
     clear(this);
   }
   else {
-    while (_Var7 != (_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                     )p_Var3) {
-      _Var4 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                *)_Var7;
+    while (_Where != (_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                      )p_Var1) {
+      _Var2 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                *)_Where;
       **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-         **)((longlong)_Var7 + 8) = _Var4;
-      *(longlong *)(*(longlong *)_Var7 + 8) = *(longlong *)((longlong)_Var7 + 8);
+         **)((longlong)_Where + 8) = _Var2;
+      *(longlong *)(*(longlong *)_Where + 8) = *(longlong *)((longlong)_Where + 8);
       *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + -1;
-      plVar5 = *(longlong **)((longlong)_Var7 + 0x50);
-      if (plVar5 != (longlong *)0x0) {
-        (**(code **)(*plVar5 + 0x20))(plVar5,plVar5 != (longlong *)((longlong)_Var7 + 0x18));
-        *(longlong *)((longlong)_Var7 + 0x50) = 0;
+      plVar3 = *(longlong **)((longlong)_Where + 0x50);
+      if (plVar3 != (longlong *)0x0) {
+        (**(code **)(*plVar3 + 0x20))(plVar3,plVar3 != (longlong *)((longlong)_Where + 0x18));
+        *(longlong *)((longlong)_Where + 0x50) = 0;
       }
-      ::operator_delete((void *)_Var7,0x58);
-      _Var7 = _Var4;
+      ::operator_delete((void *)_Where,0x58);
+      _Where = _Var2;
     }
   }
   return;
 LAB_143406f9f:
-  for (; param_1 != param_2;
-      param_1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                  *)param_1) {
-    p_Var1 = *(_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-               **)this;
-    p_Var2 = p_Var1->_Prev;
-    p_Var6 = _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
+  for (; _First != _Last;
+      _First = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                 *)_First) {
+    _Next = *(_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
+              **)this;
+    _Prev = _Next->_Prev;
+    p_Var4 = _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
              ::
              _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_const_&>
                        ((_List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
-                         *)this,p_Var1,p_Var2,
+                         *)this,_Next,_Prev,
                         (pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-                         *)((longlong)param_1 + 0x10));
+                         *)((longlong)_First + 0x10));
     if (*(longlong *)&this->field_0x8 == 0x2e8ba2e8ba2e8b9) {
       _Xlength_error("list<T> too long");
       return;
     }
     *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 1;
-    p_Var1->_Prev = p_Var6;
-    p_Var2->_Next = p_Var6;
+    _Next->_Prev = p_Var4;
+    _Prev->_Next = p_Var4;
   }
   goto LAB_143406fe8;
 }
@@ -2068,9 +2069,9 @@ list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statis
 _Reusenode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_const_&>
           (list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
            *this,_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 param_1,
+                 _Where,
           pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-          *param_2)
+          *_Arg)
 
 {
   longlong *plVar1;
@@ -2078,19 +2079,19 @@ _Reusenode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_
   undefined8 uVar3;
   undefined8 in_R9;
   
-  plVar1 = *(longlong **)((longlong)param_1 + 0x50);
+  plVar1 = *(longlong **)((longlong)_Where + 0x50);
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x20))
-              (plVar1,plVar1 != (longlong *)((longlong)param_1 + 0x18),param_2,in_R9,
-               0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x50) = 0;
+              (plVar1,plVar1 != (longlong *)((longlong)_Where + 0x18),_Arg,in_R9,0xfffffffffffffffe)
+    ;
+    *(undefined8 *)((longlong)_Where + 0x50) = 0;
   }
-  *(int *)((longlong)param_1 + 0x10) = param_2->first;
-  *(undefined8 *)((longlong)param_1 + 0x50) = 0;
-  puVar2 = *(undefined8 **)&(param_2->second).field_0x38;
+  *(int *)((longlong)_Where + 0x10) = _Arg->first;
+  *(undefined8 *)((longlong)_Where + 0x50) = 0;
+  puVar2 = *(undefined8 **)&(_Arg->second).field_0x38;
   if (puVar2 != (undefined8 *)0x0) {
-    uVar3 = (**(code **)*puVar2)(puVar2,(longlong)param_1 + 0x18);
-    *(undefined8 *)((longlong)param_1 + 0x50) = uVar3;
+    uVar3 = (**(code **)*puVar2)(puVar2,(longlong)_Where + 0x18);
+    *(undefined8 *)((longlong)_Where + 0x50) = uVar3;
   }
   return;
 }
@@ -2103,17 +2104,17 @@ _Func_base<void,xbox::services::real_time_activity::real_time_activity_subscript
 std::
 _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Copy(_Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -2121,9 +2122,9 @@ _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::service
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  return _Where;
 }
 
 
@@ -2133,17 +2134,17 @@ _Func_base<void,xbox::services::user_statistics::statistic_change_event_args_con
 std::
 _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
 ::_Copy(_Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -2151,9 +2152,9 @@ _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::service
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  return _Where;
 }
 
 
@@ -2192,19 +2193,19 @@ _Func_base<void,xbox::services::real_time_activity::real_time_activity_subscript
 std::
 _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Move(_Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -2214,19 +2215,19 @@ _Func_base<void,xbox::services::user_statistics::statistic_change_event_args_con
 std::
 _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
 ::_Move(_Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -2288,7 +2289,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   int *piVar1;
@@ -2306,7 +2307,7 @@ _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::service
       (**(code **)(*plVar3 + 8))();
     }
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -2319,7 +2320,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   int *piVar1;
@@ -2337,7 +2338,7 @@ _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::service
       (**(code **)(*plVar3 + 8))();
     }
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -2350,39 +2351,39 @@ void __thiscall
 std::
 vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
 ::assign(vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
-         *this,ulong64 param_1,
+         *this,ulong64 _Newsize,
         _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-        *param_2)
+        *_Val)
 
 {
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   *p_Var1;
   longlong lVar2;
   ulonglong uVar3;
-  ulong64 uVar4;
+  ulong64 _Count;
   
   p_Var1 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
              **)this;
   uVar3 = (longlong)
           *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
             **)&this->field_0x8 - (longlong)p_Var1 >> 3;
-  uVar4 = *(longlong *)&this->field_0x10 - (longlong)p_Var1 >> 3;
-  if (uVar4 < param_1) {
-    if (0x1fffffffffffffff < param_1) {
+  _Count = *(longlong *)&this->field_0x10 - (longlong)p_Var1 >> 3;
+  if (_Count < _Newsize) {
+    if (0x1fffffffffffffff < _Newsize) {
 LAB_143408657:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar3 = param_1;
-    if ((uVar4 <= 0x1fffffffffffffff - (uVar4 >> 1)) &&
-       (uVar3 = (uVar4 >> 1) + uVar4, uVar3 < param_1)) {
-      uVar3 = param_1;
+    uVar3 = _Newsize;
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar3 = (_Count >> 1) + _Count, uVar3 < _Newsize)) {
+      uVar3 = _Newsize;
     }
     if (p_Var1 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                    *)0x0) {
       allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
       ::deallocate((allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
-                    *)this,p_Var1,uVar4);
+                    *)this,p_Var1,_Count);
     }
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
@@ -2400,21 +2401,21 @@ LAB_143408657:
     }
     p_Var1 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                **)this;
-    for (; param_1 != 0; param_1 = param_1 - 1) {
-      *p_Var1 = *param_2;
+    for (; _Newsize != 0; _Newsize = _Newsize - 1) {
+      *p_Var1 = *_Val;
       p_Var1 = p_Var1 + 1;
     }
     *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
       **)&this->field_0x8 = p_Var1;
   }
-  else if (uVar3 < param_1) {
+  else if (uVar3 < _Newsize) {
     _Fill_unchecked<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_*,std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
               (p_Var1,*(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                        **)&this->field_0x8,param_2);
+                        **)&this->field_0x8,_Val);
     p_Var1 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                **)&this->field_0x8;
-    for (lVar2 = param_1 - uVar3; lVar2 != 0; lVar2 = lVar2 + -1) {
-      *p_Var1 = *param_2;
+    for (lVar2 = _Newsize - uVar3; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *p_Var1 = *_Val;
       p_Var1 = p_Var1 + 1;
     }
     *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
@@ -2422,9 +2423,9 @@ LAB_143408657:
   }
   else {
     _Fill_unchecked<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_*,std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
-              (p_Var1,p_Var1 + param_1,param_2);
+              (p_Var1,p_Var1 + _Newsize,_Val);
     *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-      **)&this->field_0x8 = p_Var1 + param_1;
+      **)&this->field_0x8 = p_Var1 + _Newsize;
   }
   return;
 }
@@ -2438,14 +2439,14 @@ std::
 list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
 ::_Unlinknode(list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
               *this,_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                    param_1)
+                    _Where)
 
 {
-  **(undefined8 **)((longlong)param_1 + 8) = *(undefined8 *)param_1;
-  *(undefined8 *)(*(longlong *)param_1 + 8) = *(undefined8 *)((longlong)param_1 + 8);
+  **(undefined8 **)((longlong)_Where + 8) = *(undefined8 *)_Where;
+  *(undefined8 *)(*(longlong *)_Where + 8) = *(undefined8 *)((longlong)_Where + 8);
   *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + -1;
   return (_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-          *)param_1;
+          *)_Where;
 }
 
 
@@ -2458,9 +2459,9 @@ vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std:
 _Assign_range<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_*>
           (vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
            *this,_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                 *param_1,
+                 *_First,
           _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-          *param_2,forward_iterator_tag param_3)
+          *_Last,forward_iterator_tag __formal)
 
 {
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
@@ -2471,31 +2472,31 @@ _Assign_range<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_typ
   *p_Var3;
   ulonglong uVar4;
   ulonglong uVar5;
-  ulong64 uVar6;
+  ulong64 _Count;
   size_t _Size;
   
   p_Var2 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
              **)this;
-  _Size = (longlong)param_2 - (longlong)param_1;
+  _Size = (longlong)_Last - (longlong)_First;
   uVar4 = *(longlong *)&this->field_0x8 - (longlong)p_Var2 >> 3;
   uVar5 = (longlong)_Size >> 3;
-  uVar6 = *(longlong *)&this->field_0x10 - (longlong)p_Var2 >> 3;
-  if (uVar6 < uVar5) {
+  _Count = *(longlong *)&this->field_0x10 - (longlong)p_Var2 >> 3;
+  if (_Count < uVar5) {
     if (0x1fffffffffffffff < uVar5) {
 LAB_1434069b1:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     uVar4 = uVar5;
-    if ((uVar6 <= 0x1fffffffffffffff - (uVar6 >> 1)) &&
-       (uVar4 = (uVar6 >> 1) + uVar6, uVar4 < uVar5)) {
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar4 = (_Count >> 1) + _Count, uVar4 < uVar5)) {
       uVar4 = uVar5;
     }
     if (p_Var2 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                    *)0x0) {
       allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
       ::deallocate((allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
-                    *)this,p_Var2,uVar6);
+                    *)this,p_Var2,_Count);
     }
     uVar5 = 0;
     *(undefined8 *)this = 0;
@@ -2515,13 +2516,13 @@ LAB_1434069b1:
     p_Var2 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                **)this;
     uVar4 = _Size + 7 >> 3;
-    if (param_2 < param_1) {
+    if (_Last < _First) {
       uVar4 = uVar5;
     }
     if (uVar4 != 0) {
       do {
-        _Var1 = *param_1;
-        param_1 = param_1 + 1;
+        _Var1 = *_First;
+        _First = _First + 1;
         *p_Var2 = _Var1;
         uVar5 = uVar5 + 1;
         p_Var2 = p_Var2 + 1;
@@ -2531,13 +2532,13 @@ LAB_1434069b1:
       **)&this->field_0x8 = p_Var2;
   }
   else if (uVar4 < uVar5) {
-    memmove(p_Var2,param_1,uVar4 * 8);
+    memmove(p_Var2,_First,uVar4 * 8);
     p_Var3 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                **)&this->field_0x8;
-    p_Var2 = param_1 + uVar4;
+    p_Var2 = _First + uVar4;
     uVar5 = 0;
-    uVar4 = (ulonglong)((longlong)param_2 + (7 - (longlong)p_Var2)) >> 3;
-    if (param_2 < p_Var2) {
+    uVar4 = (ulonglong)((longlong)_Last + (7 - (longlong)p_Var2)) >> 3;
+    if (_Last < p_Var2) {
       uVar4 = uVar5;
     }
     if (uVar4 != 0) {
@@ -2553,7 +2554,7 @@ LAB_1434069b1:
       **)&this->field_0x8 = p_Var3;
   }
   else {
-    memmove(p_Var2,param_1,_Size);
+    memmove(p_Var2,_First,_Size);
     *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
       **)&this->field_0x8 = p_Var2 + uVar5;
   }
@@ -2569,7 +2570,7 @@ std::
 list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
 ::erase(list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>
         *this,_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-              param_1)
+              _Where)
 
 {
   longlong lVar1;
@@ -2586,9 +2587,9 @@ list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statis
     in_R8[10] = 0;
   }
   ::operator_delete(in_R8,0x58);
-  *(longlong *)param_1 = lVar1;
+  *(longlong *)_Where = lVar1;
   return (_List_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-          )param_1;
+          )_Where;
 }
 
 
@@ -2603,23 +2604,23 @@ list<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statis
 {
   longlong *plVar1;
   longlong *plVar2;
-  longlong *plVar3;
+  longlong *ptr;
   
   plVar1 = *(longlong **)this;
-  plVar3 = (longlong *)*plVar1;
+  ptr = (longlong *)*plVar1;
   *plVar1 = (longlong)plVar1;
   *(longlong *)(*(longlong *)this + 8) = *(longlong *)this;
   *(undefined8 *)&this->field_0x8 = 0;
-  if (plVar3 != *(longlong **)this) {
+  if (ptr != *(longlong **)this) {
     do {
-      plVar1 = (longlong *)plVar3[10];
-      plVar2 = (longlong *)*plVar3;
+      plVar1 = (longlong *)ptr[10];
+      plVar2 = (longlong *)*ptr;
       if (plVar1 != (longlong *)0x0) {
-        (**(code **)(*plVar1 + 0x20))(plVar1,plVar1 != plVar3 + 3);
-        plVar3[10] = 0;
+        (**(code **)(*plVar1 + 0x20))(plVar1,plVar1 != ptr + 3);
+        ptr[10] = 0;
       }
-      ::operator_delete(plVar3,0x58);
-      plVar3 = plVar2;
+      ::operator_delete(ptr,0x58);
+      ptr = plVar2;
     } while (plVar2 != (longlong *)*(longlong *)this);
   }
   return;
@@ -2671,7 +2672,7 @@ xbox::services::
 xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_change_subscription>_>::
 xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_change_subscription>_>
           (xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_change_subscription>_>
-           *this,shared_ptr<xbox::services::user_statistics::statistic_change_subscription> *param_1
+           *this,shared_ptr<xbox::services::user_statistics::statistic_change_subscription> *payload
           )
 
 {
@@ -2685,10 +2686,10 @@ xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_chan
   
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
-  *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar6 = (error_category *)xbox_services_error_code_category();
@@ -2697,7 +2698,7 @@ xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_chan
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  plVar4 = *(longlong **)&payload->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -2728,8 +2729,8 @@ xbox::services::
 xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_change_subscription>_>::
 xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_change_subscription>_>
           (xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_change_subscription>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -2740,12 +2741,12 @@ xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_chan
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   (this->m_errorCode)._Myval = iVar7;
@@ -2753,34 +2754,34 @@ xbox_live_result<std::shared_ptr<xbox::services::user_statistics::statistic_chan
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -2792,7 +2793,7 @@ std::
 vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
 ::_Reallocate_exactly
           (vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>,std::allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Newcapacity)
 
 {
   longlong lVar1;
@@ -2801,51 +2802,51 @@ vector<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std:
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
   *p_Var4;
   longlong lVar5;
-  void *pvVar6;
-  undefined8 *puVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
+  void *ptr;
+  undefined8 *puVar6;
+  ulong64 size;
+  ulonglong uVar7;
+  ulonglong uVar8;
   
   lVar1 = *(longlong *)&this->field_0x8;
   lVar2 = *(longlong *)this;
   p_Var4 = allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
            ::allocate((allocator<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
-                       *)this,param_1);
-  puVar7 = *(undefined8 **)this;
-  uVar9 = 0;
-  uVar10 = (*(longlong *)&this->field_0x8 - (longlong)puVar7) + 7U >> 3;
-  if (*(undefined8 **)&this->field_0x8 < puVar7) {
-    uVar10 = uVar9;
+                       *)this,_Newcapacity);
+  puVar6 = *(undefined8 **)this;
+  uVar7 = 0;
+  uVar8 = (*(longlong *)&this->field_0x8 - (longlong)puVar6) + 7U >> 3;
+  if (*(undefined8 **)&this->field_0x8 < puVar6) {
+    uVar8 = uVar7;
   }
-  if (uVar10 != 0) {
-    lVar5 = (longlong)p_Var4 - (longlong)puVar7;
+  if (uVar8 != 0) {
+    lVar5 = (longlong)p_Var4 - (longlong)puVar6;
     do {
-      *(undefined8 *)(lVar5 + (longlong)puVar7) = *puVar7;
-      puVar7 = puVar7 + 1;
-      uVar9 = uVar9 + 1;
-    } while (uVar9 != uVar10);
+      *(undefined8 *)(lVar5 + (longlong)puVar6) = *puVar6;
+      puVar6 = puVar6 + 1;
+      uVar7 = uVar7 + 1;
+    } while (uVar7 != uVar8);
   }
   pvVar3 = *(void **)this;
   if (pvVar3 != (void *)0x0) {
-    uVar8 = *(longlong *)&this->field_0x10 - (longlong)pvVar3 & 0xfffffffffffffff8;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar8) {
-      uVar8 = uVar8 + 0x27;
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar3 & 0xfffffffffffffff8;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(ptr,size);
   }
   *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
     **)this = p_Var4;
   *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
     **)&this->field_0x8 = p_Var4 + (lVar1 - lVar2 >> 3);
   *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-    **)&this->field_0x10 = p_Var4 + param_1;
+    **)&this->field_0x10 = p_Var4 + _Newcapacity;
   return;
 }
 
@@ -2877,11 +2878,11 @@ void `std::
 
 bool __cdecl
 std::operator!=<xbox::services::user_statistics::user_statistics_service_impl>
-          (shared_ptr<xbox::services::user_statistics::user_statistics_service_impl> *param_1,
-          void *param_2)
+          (shared_ptr<xbox::services::user_statistics::user_statistics_service_impl> *_Left,
+          void *__formal)
 
 {
-  return *(longlong *)param_1 != 0;
+  return *(longlong *)_Left != 0;
 }
 
 
@@ -2966,10 +2967,10 @@ void __cdecl
 std::
 _Fill_unchecked<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_*,std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>_>
           (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-           *param_1,
+           *_First,_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
+                   *_Last,
           _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-          *param_2,_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
-                   *param_3)
+          *_Val)
 
 {
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
@@ -2981,28 +2982,28 @@ _Fill_unchecked<std::_List_unchecked_iterator<std::_List_val<std::_List_simple_t
   ulonglong uVar5;
   
   uVar4 = 0;
-  uVar5 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar5 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar5 = uVar4;
   }
   if (uVar5 != 0) {
     if (1 < uVar5) {
-      _Var1 = *param_3;
-      if ((param_3 < param_1) || (param_1 + (uVar5 - 1) < param_3)) {
+      _Var1 = *_Val;
+      if ((_Val < _First) || (_First + (uVar5 - 1) < _Val)) {
         do {
           uVar4 = uVar4 + 2;
         } while (uVar4 != (uVar5 & 0xfffffffffffffffe));
-        p_Var3 = param_1;
+        p_Var3 = _First;
         for (uVar2 = uVar5 & 0x1ffffffffffffffe; uVar2 != 0; uVar2 = uVar2 - 1) {
           *p_Var3 = _Var1;
           p_Var3 = p_Var3 + 1;
         }
-        param_1 = param_1 + (uVar5 & 0xfffffffffffffffe);
+        _First = _First + (uVar5 & 0xfffffffffffffffe);
       }
     }
     for (; uVar4 != uVar5; uVar4 = uVar4 + 1) {
-      *param_1 = *param_3;
-      param_1 = param_1 + 1;
+      *_First = *_Val;
+      _First = _First + 1;
     }
   }
   return;
@@ -3079,22 +3080,22 @@ _Hash<std::_Umap_traits<int,std::function<void___cdecl(xbox::services::user_stat
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)&this->_Vec;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&(this->_Vec).field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&(this->_Vec).field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&this->_Vec = 0;
     *(undefined8 *)&(this->_Vec).field_0x8 = 0;
     *(undefined8 *)&(this->_Vec).field_0x10 = 0;
@@ -3141,22 +3142,22 @@ unordered_map<int,std::function<void___cdecl(xbox::services::user_statistics::st
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)&this->field_0x18;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&this->field_0x28 - (longlong)pvVar1 & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x28 - (longlong)pvVar1 & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&this->field_0x18 = 0;
     *(undefined8 *)&this->field_0x20 = 0;
     *(undefined8 *)&this->field_0x28 = 0;
@@ -3191,7 +3192,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *param_1)
+           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -3228,26 +3229,26 @@ LAB_143407c43:
   if (local_f8 != 0) {
     local_e0.m_subscription._padding_ =
          (longlong)xbox::services::real_time_activity::real_time_activity_subscription::vftable;
-    local_e0.m_subscription.m_state = (param_1->m_subscription).m_state;
+    local_e0.m_subscription.m_state = (<_Args_0>->m_subscription).m_state;
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-              (&local_e0.m_subscription.m_resourceUri,&(param_1->m_subscription).m_resourceUri);
-    local_e0.m_subscription.m_subscriptionId = (param_1->m_subscription).m_subscriptionId;
+              (&local_e0.m_subscription.m_resourceUri,&(<_Args_0>->m_subscription).m_resourceUri);
+    local_e0.m_subscription.m_subscriptionId = (<_Args_0>->m_subscription).m_subscriptionId;
     local_e0.m_subscription.m_subscriptionErrorHandler._56_8_ = 0;
-    puVar5 = *(undefined8 **)&(param_1->m_subscription).m_subscriptionErrorHandler.field_0x38;
+    puVar5 = *(undefined8 **)&(<_Args_0>->m_subscription).m_subscriptionErrorHandler.field_0x38;
     if (puVar5 != (undefined8 *)0x0) {
       local_e0.m_subscription.m_subscriptionErrorHandler._56_8_ =
            (**(code **)*puVar5)(puVar5,&local_e0.m_subscription.m_subscriptionErrorHandler);
     }
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-              (&local_e0.m_subscription.m_guid,&(param_1->m_subscription).m_guid);
-    local_e0.m_err._Myval = (param_1->m_err)._Myval;
-    local_e0.m_err._4_4_ = *(undefined4 *)&(param_1->m_err).field_0x4;
-    local_e0.m_err._Mycat = (param_1->m_err)._Mycat;
+              (&local_e0.m_subscription.m_guid,&(<_Args_0>->m_subscription).m_guid);
+    local_e0.m_err._Myval = (<_Args_0>->m_err)._Myval;
+    local_e0.m_err._4_4_ = *(undefined4 *)&(<_Args_0>->m_err).field_0x4;
+    local_e0.m_err._Mycat = (<_Args_0>->m_err)._Mycat;
     basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     basic_string<char,std::char_traits<char>,std::allocator<char>_>
-              (&local_e0.m_errorMessage,&param_1->m_errorMessage);
+              (&local_e0.m_errorMessage,&<_Args_0>->m_errorMessage);
     xbox::services::real_time_activity::real_time_activity_service::_Trigger_subscription_error
               (*(real_time_activity_service **)(local_f8 + 0x60),&local_e0);
   }
@@ -3279,7 +3280,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
-           *this,statistic_change_event_args *param_1)
+           *this,statistic_change_event_args *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -3313,7 +3314,7 @@ _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::service
 LAB_143407dfd:
   if (local_20 != (user_statistics_service_impl *)0x0) {
     xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
-              (local_20,param_1);
+              (local_20,<_Args_0>);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();

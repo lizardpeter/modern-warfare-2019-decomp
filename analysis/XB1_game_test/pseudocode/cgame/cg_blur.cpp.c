@@ -28,20 +28,21 @@
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_Blur(LocalClientNum_t param_1,int param_2,float param_3,BlurTime param_4,BlurPriority param_5)
+CG_Blur(LocalClientNum_t localClientNum,int duration,float endBlur,BlurTime timeType,
+       BlurPriority priority)
 
 {
   float fVar1;
   int iVar2;
   cg_t *pcVar3;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if (param_2 < 0) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (duration < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(duration >= 0)","%s");
   }
-  if (param_3 < 0.0) {
+  if (endBlur < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"( ( endBlur >= 0 ) )","( endBlur ) = %g");
@@ -52,20 +53,20 @@ CG_Blur(LocalClientNum_t param_1,int param_2,float param_3,BlurTime param_4,Blur
                        ASSERT_TYPE_ASSERT,"( ( cgameGlob->refdef.blurRadius >= 0 ) )",
                        "( cgameGlob->refdef.blurRadius ) = %g");
   }
-  if ((int)s_screenBlur[(int)param_1].priority <= (int)param_5) {
-    if (param_4 == BLUR_TIME_ABSOLUTE) {
+  if ((int)s_screenBlur[(int)localClientNum].priority <= (int)priority) {
+    if (timeType == BLUR_TIME_ABSOLUTE) {
       iVar2 = Sys_Milliseconds();
     }
     else {
       iVar2 = pcVar3->time;
     }
-    s_screenBlur[(int)param_1].timeStart = iVar2;
-    s_screenBlur[(int)param_1].timeEnd = iVar2 + param_2;
+    s_screenBlur[(int)localClientNum].timeStart = iVar2;
+    s_screenBlur[(int)localClientNum].timeEnd = iVar2 + duration;
     fVar1 = (pcVar3->refdef).blurRadius;
-    s_screenBlur[(int)param_1].end = param_3;
-    s_screenBlur[(int)param_1].start = fVar1;
-    s_screenBlur[(int)param_1].time = param_4;
-    s_screenBlur[(int)param_1].priority = param_5;
+    s_screenBlur[(int)localClientNum].end = endBlur;
+    s_screenBlur[(int)localClientNum].start = fVar1;
+    s_screenBlur[(int)localClientNum].time = timeType;
+    s_screenBlur[(int)localClientNum].priority = priority;
   }
   return;
 }
@@ -89,15 +90,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClearBlur(LocalClientNum_t param_1)
+void __cdecl CG_ClearBlur(LocalClientNum_t localClientNum)
 
 {
-  s_screenBlur[(int)param_1].timeStart = 0;
-  s_screenBlur[(int)param_1].timeEnd = 0;
-  s_screenBlur[(int)param_1].start = 0.0;
-  s_screenBlur[(int)param_1].end = 0.0;
-  s_screenBlur[(int)param_1].radius = 0.0;
-  s_screenBlur[(int)param_1].priority = BLUR_PRIORITY_NONE;
+  s_screenBlur[(int)localClientNum].timeStart = 0;
+  s_screenBlur[(int)localClientNum].timeEnd = 0;
+  s_screenBlur[(int)localClientNum].start = 0.0;
+  s_screenBlur[(int)localClientNum].end = 0.0;
+  s_screenBlur[(int)localClientNum].radius = 0.0;
+  s_screenBlur[(int)localClientNum].priority = BLUR_PRIORITY_NONE;
   return;
 }
 
@@ -106,16 +107,16 @@ void __cdecl CG_ClearBlur(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl CG_GetBlurRadius(LocalClientNum_t param_1)
+float __cdecl CG_GetBlurRadius(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CG_View_IsKillCamEntityView(param_1);
+  bVar1 = CG_View_IsKillCamEntityView(localClientNum);
   if (bVar1) {
     return 0.0;
   }
-  return s_screenBlur[(int)param_1].radius;
+  return s_screenBlur[(int)localClientNum].radius;
 }
 
 
@@ -146,7 +147,7 @@ float __cdecl CG_GetBlurRadius(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ScreenBlur(LocalClientNum_t param_1)
+void __cdecl CG_ScreenBlur(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -156,47 +157,48 @@ void __cdecl CG_ScreenBlur(LocalClientNum_t param_1)
   cg_t *pcVar5;
   float fVar6;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   iVar4 = pcVar5->time;
-  if (s_screenBlur[(int)param_1].time == BLUR_TIME_ABSOLUTE) {
+  if (s_screenBlur[(int)localClientNum].time == BLUR_TIME_ABSOLUTE) {
     iVar4 = Sys_Milliseconds();
   }
-  if (s_screenBlur[(int)param_1].timeStart != 0) {
-    if (iVar4 < s_screenBlur[(int)param_1].timeStart) {
+  if (s_screenBlur[(int)localClientNum].timeStart != 0) {
+    if (iVar4 < s_screenBlur[(int)localClientNum].timeStart) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0x57,
                          ASSERT_TYPE_ASSERT,"(scrBlur->timeStart <= time)","%s");
     }
-    if (s_screenBlur[(int)param_1].timeEnd < s_screenBlur[(int)param_1].timeStart) {
+    if (s_screenBlur[(int)localClientNum].timeEnd < s_screenBlur[(int)localClientNum].timeStart) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0x58,
                          ASSERT_TYPE_ASSERT,"(scrBlur->timeStart <= scrBlur->timeEnd)","%s");
     }
-    if (iVar4 < s_screenBlur[(int)param_1].timeEnd) {
-      if ((float)(s_screenBlur[(int)param_1].timeEnd - s_screenBlur[(int)param_1].timeStart) <= 0.0)
-      {
+    if (iVar4 < s_screenBlur[(int)localClientNum].timeEnd) {
+      if ((float)(s_screenBlur[(int)localClientNum].timeEnd -
+                 s_screenBlur[(int)localClientNum].timeStart) <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0x5c,
                            ASSERT_TYPE_ASSERT,"(scrBlur->timeEnd - scrBlur->timeStart > 0.0f)","%s")
         ;
       }
-      fVar6 = (float)(iVar4 - s_screenBlur[(int)param_1].timeStart) /
-              (float)(s_screenBlur[(int)param_1].timeEnd - s_screenBlur[(int)param_1].timeStart);
+      fVar6 = (float)(iVar4 - s_screenBlur[(int)localClientNum].timeStart) /
+              (float)(s_screenBlur[(int)localClientNum].timeEnd -
+                     s_screenBlur[(int)localClientNum].timeStart);
       if ((fVar6 < 0.0) || (1.0 <= fVar6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0x5e,
                            ASSERT_TYPE_ASSERT,"( ( t >= 0 && t < 1 ) )","( t ) = %g");
       }
-      fVar1 = s_screenBlur[(int)param_1].start;
-      fVar6 = (s_screenBlur[(int)param_1].end - fVar1) * fVar6 + fVar1;
-      fVar2 = s_screenBlur[(int)param_1].end;
+      fVar1 = s_screenBlur[(int)localClientNum].start;
+      fVar6 = (s_screenBlur[(int)localClientNum].end - fVar1) * fVar6 + fVar1;
+      fVar2 = s_screenBlur[(int)localClientNum].end;
     }
     else {
-      fVar6 = s_screenBlur[(int)param_1].end;
-      fVar1 = s_screenBlur[(int)param_1].start;
-      s_screenBlur[(int)param_1].timeStart = 0;
-      s_screenBlur[(int)param_1].timeEnd = 0;
-      s_screenBlur[(int)param_1].priority = BLUR_PRIORITY_NONE;
+      fVar6 = s_screenBlur[(int)localClientNum].end;
+      fVar1 = s_screenBlur[(int)localClientNum].start;
+      s_screenBlur[(int)localClientNum].timeStart = 0;
+      s_screenBlur[(int)localClientNum].timeEnd = 0;
+      s_screenBlur[(int)localClientNum].priority = BLUR_PRIORITY_NONE;
       fVar2 = fVar6;
     }
     auVar3 = vminss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar2));
@@ -208,7 +210,7 @@ void __cdecl CG_ScreenBlur(LocalClientNum_t param_1)
                          "( ( blur >= I_fmin( scrBlur->start, scrBlur->end ) && blur <= I_fmax( scrBlur->start, scrBlur->end ) ) )"
                          ,"( blur ) = %g");
     }
-    s_screenBlur[(int)param_1].radius = fVar6;
+    s_screenBlur[(int)localClientNum].radius = fVar6;
   }
   return;
 }
@@ -241,33 +243,33 @@ void __cdecl CG_ScreenBlur(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Blur_SnapToTargetValue(LocalClientNum_t param_1)
+void __cdecl CG_Blur_SnapToTargetValue(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   cg_t *pcVar3;
-  float fVar4;
+  float endBlur;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3->inKillCam == 0) {
     if ((pcVar3->predictedPlayerState).pm_type != 5) {
 LAB_141bd423c:
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
-      fVar4 = (pcVar3->predictedPlayerState).blurTarget;
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      endBlur = (pcVar3->predictedPlayerState).blurTarget;
       goto LAB_141bd424b;
     }
   }
   else {
-    iVar2 = CG_IsCinematicCameraActive(param_1);
+    iVar2 = CG_IsCinematicCameraActive(localClientNum);
     if (iVar2 == 0) {
-      bVar1 = CG_View_IsKillCamEntityView(param_1);
+      bVar1 = CG_View_IsKillCamEntityView(localClientNum);
       if (!bVar1) goto LAB_141bd423c;
     }
   }
-  fVar4 = 0.0;
+  endBlur = 0.0;
 LAB_141bd424b:
-  CG_Blur(param_1,0,fVar4,BLUR_TIME_RELATIVE,BLUR_PRIORITY_SCRIPT);
+  CG_Blur(localClientNum,0,endBlur,BLUR_TIME_RELATIVE,BLUR_PRIORITY_SCRIPT);
   return;
 }
 
@@ -299,42 +301,42 @@ LAB_141bd424b:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Blur_Transition(LocalClientNum_t param_1)
+void __cdecl CG_Blur_Transition(LocalClientNum_t localClientNum)
 
 {
-  float fVar1;
-  bool bVar2;
+  float endBlur;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
+  cg_t *pcVar4;
   cg_t *pcVar5;
-  cg_t *pcVar6;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar5->inKillCam == 0) {
-    if ((pcVar5->predictedPlayerState).pm_type != 5) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar4->inKillCam == 0) {
+    if ((pcVar4->predictedPlayerState).pm_type != 5) {
 LAB_141bd42bf:
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      pcVar6 = CG_GetLocalClientGlobals(param_1);
-      fVar1 = (pcVar6->predictedPlayerState).blurTarget;
-      if (fVar1 != s_screenBlur[(int)param_1].end) {
-        iVar4 = (pcVar6->predictedPlayerState).blurEndTime - pcVar5->time;
-        iVar3 = 0;
-        if (0 < iVar4) {
-          iVar3 = iVar4;
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      endBlur = (pcVar5->predictedPlayerState).blurTarget;
+      if (endBlur != s_screenBlur[(int)localClientNum].end) {
+        iVar3 = (pcVar5->predictedPlayerState).blurEndTime - pcVar4->time;
+        iVar2 = 0;
+        if (0 < iVar3) {
+          iVar2 = iVar3;
         }
-        CG_Blur(param_1,iVar3,fVar1,BLUR_TIME_RELATIVE,BLUR_PRIORITY_SCRIPT);
+        CG_Blur(localClientNum,iVar2,endBlur,BLUR_TIME_RELATIVE,BLUR_PRIORITY_SCRIPT);
       }
       return;
     }
   }
   else {
-    iVar3 = CG_IsCinematicCameraActive(param_1);
-    if (iVar3 == 0) {
-      bVar2 = CG_View_IsKillCamEntityView(param_1);
-      if (!bVar2) goto LAB_141bd42bf;
+    iVar2 = CG_IsCinematicCameraActive(localClientNum);
+    if (iVar2 == 0) {
+      bVar1 = CG_View_IsKillCamEntityView(localClientNum);
+      if (!bVar1) goto LAB_141bd42bf;
     }
   }
-  CG_Blur(param_1,0,0.0,BLUR_TIME_RELATIVE,BLUR_PRIORITY_SCRIPT);
+  CG_Blur(localClientNum,0,0.0,BLUR_TIME_RELATIVE,BLUR_PRIORITY_SCRIPT);
   return;
 }
 
@@ -343,7 +345,7 @@ LAB_141bd42bf:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Blur_SaveMigrationPers(LocalClientNum_t param_1,ScreenBlur *param_2)
+void __cdecl CG_Blur_SaveMigrationPers(LocalClientNum_t localClientNum,ScreenBlur *outBlur)
 
 {
   BlurTime BVar1;
@@ -351,22 +353,22 @@ void __cdecl CG_Blur_SaveMigrationPers(LocalClientNum_t param_1,ScreenBlur *para
   int iVar3;
   float fVar4;
   
-  if (param_2 == (ScreenBlur *)0x0) {
+  if (outBlur == (ScreenBlur *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(outBlur)","%s");
   }
-  BVar1 = s_screenBlur[(int)param_1].time;
-  iVar2 = s_screenBlur[(int)param_1].timeStart;
-  iVar3 = s_screenBlur[(int)param_1].timeEnd;
-  param_2->priority = s_screenBlur[(int)param_1].priority;
-  param_2->time = BVar1;
-  param_2->timeStart = iVar2;
-  param_2->timeEnd = iVar3;
-  fVar4 = s_screenBlur[(int)param_1].end;
-  param_2->start = s_screenBlur[(int)param_1].start;
-  param_2->end = fVar4;
-  param_2->radius = s_screenBlur[(int)param_1].radius;
+  BVar1 = s_screenBlur[(int)localClientNum].time;
+  iVar2 = s_screenBlur[(int)localClientNum].timeStart;
+  iVar3 = s_screenBlur[(int)localClientNum].timeEnd;
+  outBlur->priority = s_screenBlur[(int)localClientNum].priority;
+  outBlur->time = BVar1;
+  outBlur->timeStart = iVar2;
+  outBlur->timeEnd = iVar3;
+  fVar4 = s_screenBlur[(int)localClientNum].end;
+  outBlur->start = s_screenBlur[(int)localClientNum].start;
+  outBlur->end = fVar4;
+  outBlur->radius = s_screenBlur[(int)localClientNum].radius;
   return;
 }
 
@@ -375,7 +377,7 @@ void __cdecl CG_Blur_SaveMigrationPers(LocalClientNum_t param_1,ScreenBlur *para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Blur_LoadMigrationPers(LocalClientNum_t param_1,ScreenBlur *param_2)
+void __cdecl CG_Blur_LoadMigrationPers(LocalClientNum_t localClientNum,ScreenBlur *inBlur)
 
 {
   BlurTime BVar1;
@@ -383,22 +385,22 @@ void __cdecl CG_Blur_LoadMigrationPers(LocalClientNum_t param_1,ScreenBlur *para
   int iVar3;
   float fVar4;
   
-  if (param_2 == (ScreenBlur *)0x0) {
+  if (inBlur == (ScreenBlur *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blur.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(inBlur)","%s");
   }
-  BVar1 = param_2->time;
-  iVar2 = param_2->timeStart;
-  iVar3 = param_2->timeEnd;
-  s_screenBlur[(int)param_1].priority = param_2->priority;
-  s_screenBlur[(int)param_1].time = BVar1;
-  s_screenBlur[(int)param_1].timeStart = iVar2;
-  s_screenBlur[(int)param_1].timeEnd = iVar3;
-  fVar4 = param_2->end;
-  s_screenBlur[(int)param_1].start = param_2->start;
-  s_screenBlur[(int)param_1].end = fVar4;
-  s_screenBlur[(int)param_1].radius = param_2->radius;
+  BVar1 = inBlur->time;
+  iVar2 = inBlur->timeStart;
+  iVar3 = inBlur->timeEnd;
+  s_screenBlur[(int)localClientNum].priority = inBlur->priority;
+  s_screenBlur[(int)localClientNum].time = BVar1;
+  s_screenBlur[(int)localClientNum].timeStart = iVar2;
+  s_screenBlur[(int)localClientNum].timeEnd = iVar3;
+  fVar4 = inBlur->end;
+  s_screenBlur[(int)localClientNum].start = inBlur->start;
+  s_screenBlur[(int)localClientNum].end = fVar4;
+  s_screenBlur[(int)localClientNum].radius = inBlur->radius;
   return;
 }
 

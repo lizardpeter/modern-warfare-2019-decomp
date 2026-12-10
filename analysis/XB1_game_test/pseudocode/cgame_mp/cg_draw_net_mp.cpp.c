@@ -77,7 +77,7 @@ void __cdecl _dynamic_initializer_for__s_deathMonitor__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawNetMP_AddDeathMonitorSample(LocalClientNum_t param_1)
+void __cdecl CG_DrawNetMP_AddDeathMonitorSample(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -88,28 +88,28 @@ void __cdecl CG_DrawNetMP_AddDeathMonitorSample(LocalClientNum_t param_1)
   int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
-  int iVar10;
-  int iVar11;
-  int iVar12;
-  int iVar13;
-  bool bVar14;
-  bool bVar15;
-  uint uVar16;
-  int iVar17;
-  cg_t *pcVar18;
-  ulong64 uVar19;
-  deathMonitorSample_t *pdVar20;
-  uint uVar21;
-  deathMonitorSample_t *pdVar22;
-  float fVar23;
+  int value;
+  int value_00;
+  int value_01;
+  int value_02;
+  int value_03;
+  bool bVar9;
+  bool bVar10;
+  uint uVar11;
+  int controllerIndex;
+  cg_t *pcVar12;
+  ulong64 userId;
+  deathMonitorSample_t *pdVar13;
+  uint uVar14;
+  deathMonitorSample_t *pdVar15;
+  float fVar16;
   undefined1 auStackY_1218 [32];
   DLogContext local_11a8;
   undefined1 local_1048 [4096];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1218;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x79,
                        ASSERT_TYPE_ASSERT,
@@ -118,102 +118,104 @@ void __cdecl CG_DrawNetMP_AddDeathMonitorSample(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( s_deathMonitor )\n\t%i not in [0, %i)"
                       );
   }
-  bVar14 = CG_View_IsKillCamView(param_1);
-  if (!bVar14) {
-    pcVar18 = CG_GetLocalClientGlobals(param_1);
-    fVar23 = CG_PlayerState_CalcPlayerHealth(param_1,&pcVar18->predictedPlayerState);
-    bVar14 = 0.0 < fVar23;
-    if ((bVar14) || (s_deathMonitor[(int)param_1].sampleCount != 0)) {
-      uVar16 = s_deathMonitor[(int)param_1].sampleCount & 0x7f;
-      uVar21 = s_deathMonitor[(int)param_1].sampleCount - 1U & 0x7f;
-      pdVar22 = s_deathMonitor[(int)param_1].samples + uVar16;
-      if ((bVar14) || (-1 < s_deathMonitor[(int)param_1].deathIdx)) {
-        bVar15 = false;
+  bVar9 = CG_View_IsKillCamView(localClientNum);
+  if (!bVar9) {
+    pcVar12 = CG_GetLocalClientGlobals(localClientNum);
+    fVar16 = CG_PlayerState_CalcPlayerHealth(localClientNum,&pcVar12->predictedPlayerState);
+    bVar9 = 0.0 < fVar16;
+    if ((bVar9) || (s_deathMonitor[(int)localClientNum].sampleCount != 0)) {
+      uVar11 = s_deathMonitor[(int)localClientNum].sampleCount & 0x7f;
+      uVar14 = s_deathMonitor[(int)localClientNum].sampleCount - 1U & 0x7f;
+      pdVar15 = s_deathMonitor[(int)localClientNum].samples + uVar11;
+      if ((bVar9) || (-1 < s_deathMonitor[(int)localClientNum].deathIdx)) {
+        bVar10 = false;
       }
       else {
-        bVar15 = true;
+        bVar10 = true;
       }
-      if ((!bVar14) && (!bVar15)) {
-        if (0x7f < (uint)s_deathMonitor[(int)param_1].deathIdx) {
+      if ((!bVar9) && (!bVar10)) {
+        if (0x7f < (uint)s_deathMonitor[(int)localClientNum].deathIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",
                              0x9a,ASSERT_TYPE_ASSERT,
                              "(unsigned)( dm->deathIdx ) < (unsigned)( 128 )",
                              "dm->deathIdx doesn\'t index LAG_SAMPLES\n\t%i not in [0, %i)");
         }
-        if (pcVar18->snap->serverTime !=
-            s_deathMonitor[(int)param_1].samples[s_deathMonitor[(int)param_1].deathIdx].snapTime) {
+        if (pcVar12->snap->serverTime !=
+            s_deathMonitor[(int)localClientNum].samples
+            [s_deathMonitor[(int)localClientNum].deathIdx].snapTime) {
           return;
         }
       }
-      pdVar22->frameNumber = com_frameNumber;
-      pdVar22->clTime = pcVar18->time;
-      pdVar22->snapTime = pcVar18->snap->serverTime;
-      iVar1 = pcVar18->nextSnap->serverTime;
-      pdVar22->health = fVar23;
-      pdVar22->nextSnapTime = iVar1;
-      pdVar22->damageCount = (uint)(pcVar18->predictedPlayerState).damageCount;
-      pdVar22->damageEvent = (uint)(pcVar18->predictedPlayerState).damageEvent;
-      pdVar22->damageEventCount =
-           (uint)(pcVar18->predictedPlayerState).damageEvent -
-           (pcVar18->oldTransPlayerState).damageEvent;
-      s_deathMonitor[(int)param_1].sampleCount = s_deathMonitor[(int)param_1].sampleCount + 1;
-      if (bVar15) {
-        uVar2 = s_deathMonitor[(int)param_1].firstDamageIdx;
-        s_deathMonitor[(int)param_1].deathIdx = uVar16;
+      pdVar15->frameNumber = com_frameNumber;
+      pdVar15->clTime = pcVar12->time;
+      pdVar15->snapTime = pcVar12->snap->serverTime;
+      iVar1 = pcVar12->nextSnap->serverTime;
+      pdVar15->health = fVar16;
+      pdVar15->nextSnapTime = iVar1;
+      pdVar15->damageCount = (uint)(pcVar12->predictedPlayerState).damageCount;
+      pdVar15->damageEvent = (uint)(pcVar12->predictedPlayerState).damageEvent;
+      pdVar15->damageEventCount =
+           (uint)(pcVar12->predictedPlayerState).damageEvent -
+           (pcVar12->oldTransPlayerState).damageEvent;
+      s_deathMonitor[(int)localClientNum].sampleCount =
+           s_deathMonitor[(int)localClientNum].sampleCount + 1;
+      if (bVar10) {
+        uVar2 = s_deathMonitor[(int)localClientNum].firstDamageIdx;
+        s_deathMonitor[(int)localClientNum].deathIdx = uVar11;
         if ((-1 < (int)uVar2) && (uVar2 < 0x80)) {
-          pdVar20 = s_deathMonitor[(int)param_1].samples + (int)uVar2;
-          iVar1 = s_deathMonitor[(int)param_1].samples[uVar16].damageEvent;
-          iVar3 = s_deathMonitor[(int)param_1].samples[uVar16].frameNumber;
-          iVar4 = s_deathMonitor[(int)param_1].samples[uVar16].clTime;
-          iVar5 = pdVar20->damageEvent;
-          iVar6 = pdVar20->damageEventCount;
-          iVar7 = pdVar20->frameNumber;
-          iVar8 = pdVar20->clTime;
+          pdVar13 = s_deathMonitor[(int)localClientNum].samples + (int)uVar2;
+          iVar1 = s_deathMonitor[(int)localClientNum].samples[uVar11].damageEvent;
+          iVar3 = s_deathMonitor[(int)localClientNum].samples[uVar11].frameNumber;
+          iVar4 = s_deathMonitor[(int)localClientNum].samples[uVar11].clTime;
+          iVar5 = pdVar13->damageEvent;
+          iVar6 = pdVar13->damageEventCount;
+          iVar7 = pdVar13->frameNumber;
+          iVar8 = pdVar13->clTime;
           Com_Printf(0,
                      "Death Monitor: frameNumber=%i, clTime=%i, snapTime=%i, nextSnapTime=%i, ttk=%i, frames=%i, snaps=%i, dmgEvents=%i\n"
                     );
-          iVar9 = s_deathMonitor[(int)param_1].snaps;
-          iVar10 = pdVar22->nextSnapTime;
-          iVar11 = pdVar22->snapTime;
-          iVar12 = pdVar22->clTime;
-          iVar13 = pdVar22->frameNumber;
-          iVar17 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-          uVar19 = DLog_GetUserId(iVar17);
-          bVar15 = DLog_IsActive();
-          if ((bVar15) &&
-             ((bVar15 = DLog_CreateContext(&local_11a8,uVar19,local_1048,0x1000), bVar15 &&
-              (bVar15 = DLog_IsActive(), bVar15)))) {
-            bVar15 = DLog_BeginEvent(&local_11a8,"latency_death_monitor");
+          value = s_deathMonitor[(int)localClientNum].snaps;
+          value_00 = pdVar15->nextSnapTime;
+          value_01 = pdVar15->snapTime;
+          value_02 = pdVar15->clTime;
+          value_03 = pdVar15->frameNumber;
+          controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+          userId = DLog_GetUserId(controllerIndex);
+          bVar10 = DLog_IsActive();
+          if ((bVar10) &&
+             ((bVar10 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar10 &&
+              (bVar10 = DLog_IsActive(), bVar10)))) {
+            bVar10 = DLog_BeginEvent(&local_11a8,"latency_death_monitor");
             local_11a8.autoEndEvent = true;
-            if ((bVar15) &&
-               (((((bVar15 = DLog_Int32(&local_11a8,"frame_number",iVar13), bVar15 &&
-                   (bVar15 = DLog_Int32(&local_11a8,"cl_time",iVar12), bVar15)) &&
-                  (bVar15 = DLog_Int32(&local_11a8,"snap_time",iVar11), bVar15)) &&
-                 ((bVar15 = DLog_Int32(&local_11a8,"next_snap_time",iVar10), bVar15 &&
-                  (bVar15 = DLog_Int32(&local_11a8,"ttk",iVar4 - iVar8), bVar15)))) &&
-                ((bVar15 = DLog_Int32(&local_11a8,"frames",iVar3 - iVar7), bVar15 &&
-                 ((bVar15 = DLog_Int32(&local_11a8,"snaps",iVar9), bVar15 &&
-                  (bVar15 = DLog_Int32(&local_11a8,"dmg_events",(iVar1 - iVar5) + iVar6), bVar15))))
+            if ((bVar10) &&
+               (((((bVar10 = DLog_Int32(&local_11a8,"frame_number",value_03), bVar10 &&
+                   (bVar10 = DLog_Int32(&local_11a8,"cl_time",value_02), bVar10)) &&
+                  (bVar10 = DLog_Int32(&local_11a8,"snap_time",value_01), bVar10)) &&
+                 ((bVar10 = DLog_Int32(&local_11a8,"next_snap_time",value_00), bVar10 &&
+                  (bVar10 = DLog_Int32(&local_11a8,"ttk",iVar4 - iVar8), bVar10)))) &&
+                ((bVar10 = DLog_Int32(&local_11a8,"frames",iVar3 - iVar7), bVar10 &&
+                 ((bVar10 = DLog_Int32(&local_11a8,"snaps",value), bVar10 &&
+                  (bVar10 = DLog_Int32(&local_11a8,"dmg_events",(iVar1 - iVar5) + iVar6), bVar10))))
                 )))) {
               DLog_RecordContext(&local_11a8);
             }
           }
         }
       }
-      if (pdVar22->health < 1.0) {
-        if (1.0 <= s_deathMonitor[(int)param_1].samples[uVar21].health) {
-          s_deathMonitor[(int)param_1].firstDamageIdx = uVar16;
+      if (pdVar15->health < 1.0) {
+        if (1.0 <= s_deathMonitor[(int)localClientNum].samples[uVar14].health) {
+          s_deathMonitor[(int)localClientNum].firstDamageIdx = uVar11;
         }
-        if ((bVar14) && (s_deathMonitor[(int)param_1].samples[uVar21].snapTime != pdVar22->snapTime)
-           ) {
-          s_deathMonitor[(int)param_1].snaps = s_deathMonitor[(int)param_1].snaps + 1;
+        if ((bVar9) &&
+           (s_deathMonitor[(int)localClientNum].samples[uVar14].snapTime != pdVar15->snapTime)) {
+          s_deathMonitor[(int)localClientNum].snaps = s_deathMonitor[(int)localClientNum].snaps + 1;
         }
       }
       else {
-        s_deathMonitor[(int)param_1].firstDamageIdx = -1;
-        s_deathMonitor[(int)param_1].deathIdx = -1;
-        s_deathMonitor[(int)param_1].snaps = 0;
+        s_deathMonitor[(int)localClientNum].firstDamageIdx = -1;
+        s_deathMonitor[(int)localClientNum].deathIdx = -1;
+        s_deathMonitor[(int)localClientNum].snaps = 0;
       }
     }
   }
@@ -249,16 +251,16 @@ void __cdecl CG_DrawNetMP_AddDeathMonitorSample(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawNetMP_AddLagometerFrameInfo(cg_t *param_1)
+void __cdecl CG_DrawNetMP_AddLagometerFrameInfo(cg_t *cgameGlob)
 
 {
   uint uVar1;
   int local_res8 [2];
   int local_res10 [6];
   
-  CG_DrawDebugMP_GetServerTimeDilation(param_1->localClientNum,local_res8,local_res10);
+  CG_DrawDebugMP_GetServerTimeDilation(cgameGlob->localClientNum,local_res8,local_res10);
   uVar1 = lagometer.frameCount & 0x7f;
-  lagometer.frameSamples[uVar1] = param_1->time - param_1->latestSnapshotTime;
+  lagometer.frameSamples[uVar1] = cgameGlob->time - cgameGlob->latestSnapshotTime;
   if (100 < local_res10[0]) {
     local_res8[0] = 0x7fffffff;
   }
@@ -280,16 +282,16 @@ void __cdecl CG_DrawNetMP_AddLagometerFrameInfo(cg_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_DrawNetMP_AddLagometerSnapshotInfo(CgSnapshotMP *param_1)
+void __cdecl CG_DrawNetMP_AddLagometerSnapshotInfo(CgSnapshotMP *snap)
 
 {
-  if (param_1 == (CgSnapshotMP *)0x0) {
+  if (snap == (CgSnapshotMP *)0x0) {
     lagometer.snapshotSamples[lagometer.snapshotCount & 0x7f] = -1;
     lagometer.snapshotCount = lagometer.snapshotCount + 1;
     return;
   }
-  lagometer.snapshotSamples[lagometer.snapshotCount & 0x7f] = param_1->ping;
-  lagometer.snapshotFlags[lagometer.snapshotCount & 0x7f] = (int)param_1->_padding_;
+  lagometer.snapshotSamples[lagometer.snapshotCount & 0x7f] = snap->ping;
+  lagometer.snapshotFlags[lagometer.snapshotCount & 0x7f] = (int)snap->_padding_;
   lagometer.snapshotCount = lagometer.snapshotCount + 1;
   return;
 }
@@ -298,10 +300,10 @@ void __cdecl CG_DrawNetMP_AddLagometerSnapshotInfo(CgSnapshotMP *param_1)
 // 141E8C6E0  CG_DrawNetMP_TrackServerBandwidth  (cgame_mp/cg_draw_net_mp.cpp:286)
 // global lagometer 151447d84 HighGlobal int (4)
 
-void __cdecl CG_DrawNetMP_TrackServerBandwidth(int param_1)
+void __cdecl CG_DrawNetMP_TrackServerBandwidth(int kbps)
 
 {
-  lagometer.serverBandwidth[lagometer.snapshotCount & 0x7f] = param_1;
+  lagometer.serverBandwidth[lagometer.snapshotCount & 0x7f] = kbps;
   return;
 }
 
@@ -309,10 +311,10 @@ void __cdecl CG_DrawNetMP_TrackServerBandwidth(int param_1)
 // 141E8C6A0  CG_DrawNetMP_TrackClientEntities  (cgame_mp/cg_draw_net_mp.cpp:292)
 // global lagometer 151447d84 HighGlobal int (4)
 
-void __cdecl CG_DrawNetMP_TrackClientEntities(int param_1)
+void __cdecl CG_DrawNetMP_TrackClientEntities(int numChangedEntities)
 
 {
-  lagometer.changedEntitySamples[lagometer.snapshotCount & 0x7f] = param_1;
+  lagometer.changedEntitySamples[lagometer.snapshotCount & 0x7f] = numChangedEntities;
   return;
 }
 
@@ -320,12 +322,12 @@ void __cdecl CG_DrawNetMP_TrackClientEntities(int param_1)
 // 141E8C700  CG_DrawNetMP_TrackServerEntities  (cgame_mp/cg_draw_net_mp.cpp:298)
 // global lagometer 151447d84 HighGlobal int (4)
 
-void __cdecl CG_DrawNetMP_TrackServerEntities(int param_1,int param_2,int param_3)
+void __cdecl CG_DrawNetMP_TrackServerEntities(int entities,int fullEntities,int archivedEntities)
 
 {
-  lagometer.entityAllSamples[lagometer.snapshotCount & 0x7f] = param_1;
-  lagometer.entityChangeSamples[lagometer.snapshotCount & 0x7f] = param_2;
-  lagometer.archivedEntitySamples[lagometer.snapshotCount & 0x7f] = param_3;
+  lagometer.entityAllSamples[lagometer.snapshotCount & 0x7f] = entities;
+  lagometer.entityChangeSamples[lagometer.snapshotCount & 0x7f] = fullEntities;
+  lagometer.archivedEntitySamples[lagometer.snapshotCount & 0x7f] = archivedEntities;
   return;
 }
 
@@ -333,10 +335,10 @@ void __cdecl CG_DrawNetMP_TrackServerEntities(int param_1,int param_2,int param_
 // 141E8C6C0  CG_DrawNetMP_TrackKillcamTime  (cgame_mp/cg_draw_net_mp.cpp:306)
 // global lagometer 151447d84 HighGlobal int (4)
 
-void __cdecl CG_DrawNetMP_TrackKillcamTime(int param_1)
+void __cdecl CG_DrawNetMP_TrackKillcamTime(int oldestKillcamTime)
 
 {
-  lagometer.killcamTimes[lagometer.snapshotCount & 0x7f] = param_1;
+  lagometer.killcamTimes[lagometer.snapshotCount & 0x7f] = oldestKillcamTime;
   return;
 }
 
@@ -346,7 +348,7 @@ void __cdecl CG_DrawNetMP_TrackKillcamTime(int param_1)
 // ptradd PTRADD 15144a270 -1 1
 // ptradd PTRADD 15144a270 -1 1
 
-int __cdecl CG_ComparePacketAnalysisSamples(void *param_1,void *param_2)
+int __cdecl CG_ComparePacketAnalysisSamples(void *a,void *b)
 
 {
   if (s_clientAnalysisData == (uchar *)0x0) {
@@ -354,10 +356,10 @@ int __cdecl CG_ComparePacketAnalysisSamples(void *param_1,void *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"(s_clientAnalysisData)","%s");
   }
-  if (*(int *)param_1 == 0x11) {
+  if (*(int *)a == 0x11) {
     return -1;
   }
-  return (uint)s_clientAnalysisData[*(int *)param_2] - (uint)s_clientAnalysisData[*(int *)param_1];
+  return (uint)s_clientAnalysisData[*(int *)b] - (uint)s_clientAnalysisData[*(int *)a];
 }
 
 
@@ -397,21 +399,22 @@ int __cdecl CG_ComparePacketAnalysisSamples(void *param_1,void *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
+void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
   undefined1 auVar2 [16];
-  Material *pMVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  CgGlobalsMP *pCVar7;
-  ulonglong uVar8;
-  ScreenPlacement *pSVar9;
-  CgStatic *pCVar10;
-  char cVar11;
-  undefined1 uVar12;
+  Material *material;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
+  CgGlobalsMP *pCVar6;
+  ulonglong uVar7;
+  ScreenPlacement *pSVar8;
+  CgStatic *pCVar9;
+  char cVar10;
+  undefined1 uVar11;
+  uint uVar12;
   uint uVar13;
   uint uVar14;
   uint uVar15;
@@ -420,11 +423,11 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
   uint uVar18;
   uint uVar19;
   uint uVar20;
-  uint uVar21;
+  longlong lVar21;
   longlong lVar22;
-  longlong lVar23;
-  int *piVar24;
-  int iVar25;
+  int *piVar23;
+  int iVar24;
+  uint uVar25;
   uint uVar26;
   uint uVar27;
   uint uVar28;
@@ -432,32 +435,34 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
   uint uVar30;
   uint uVar31;
   uint uVar32;
-  uint uVar33;
-  longlong lVar34;
-  int iVar35;
-  ulonglong uVar36;
-  char *pcVar37;
-  vec4_t *pvVar38;
+  longlong lVar33;
+  int iVar34;
+  ulonglong uVar35;
+  char *pcVar36;
+  vec4_t *pvVar37;
+  uint uVar38;
   uint uVar39;
-  uint uVar40;
-  longlong lVar41;
-  int iVar42;
-  uint uVar43;
-  int iVar44;
-  LocalClientNum_t LVar45;
-  ulonglong uVar46;
-  longlong lVar47;
-  undefined1 auVar48 [16];
-  undefined1 auVar49 [64];
-  undefined1 auVar50 [64];
+  longlong lVar40;
+  int iVar41;
+  uint uVar42;
+  int iVar43;
+  LocalClientNum_t localClientNum_00;
+  ulonglong uVar44;
+  longlong lVar45;
+  undefined1 auVar46 [16];
+  undefined1 auVar47 [64];
+  undefined1 auVar48 [64];
+  float fVar49;
+  float fVar50;
   float fVar51;
+  undefined1 in_ZMM6 [64];
   float fVar52;
   float fVar53;
-  undefined1 in_ZMM6 [64];
-  float fVar54;
-  float fVar55;
-  float fVar56;
-  undefined1 auVar57 [64];
+  float x;
+  undefined1 auVar54 [64];
+  int iVar55;
+  int iVar56;
+  int iVar57;
   int iVar58;
   int iVar59;
   int iVar60;
@@ -468,9 +473,6 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
   int iVar65;
   int iVar66;
   int iVar67;
-  int iVar68;
-  int iVar69;
-  int iVar70;
   undefined1 auStackY_1d8 [32];
   ClientSnapshotDetailedData *local_168;
   float local_15c;
@@ -484,77 +486,77 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
   ulonglong local_d8;
   undefined1 local_38 [16];
   
-  pdVar4 = DVARFLT_cg_packetAnalysisTextSize;
+  pdVar3 = DVARFLT_cg_packetAnalysisTextSize;
   local_38 = in_ZMM6._0_16_;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  uVar46 = (ulonglong)(int)param_1;
+  uVar44 = (ulonglong)(int)localClientNum;
   if (DVARFLT_cg_packetAnalysisTextSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_packetAnalysisTextSize);
-  fVar53 = (float)(pdVar4->current).integer;
-  local_15c = fVar53;
-  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  uVar36 = 0;
+  fVar51 = (float)(pdVar3->current).integer;
+  local_15c = fVar51;
+  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  uVar35 = 0;
   local_168 = (ClientSnapshotDetailedData *)0x0;
-  local_150 = pCVar7;
-  bVar5 = SV_GetAvailableClientPacketAnalysis(&local_168);
-  pdVar4 = DVARBOOL_cg_packetAnalysisAutoScale;
-  auVar57 = ZEXT464(0x3f800000);
-  LVar45 = param_1;
-  if (bVar5) {
-    lVar47 = pCVar7->_padding_;
+  local_150 = pCVar6;
+  bVar4 = SV_GetAvailableClientPacketAnalysis(&local_168);
+  pdVar3 = DVARBOOL_cg_packetAnalysisAutoScale;
+  auVar54 = ZEXT464(0x3f800000);
+  localClientNum_00 = localClientNum;
+  if (bVar4) {
+    lVar45 = pCVar6->_padding_;
     if (DVARBOOL_cg_packetAnalysisAutoScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_packetAnalysisAutoScale);
-    if ((pdVar4->current).enabled == false) {
-      cVar11 = '\a';
+    if ((pdVar3->current).enabled == false) {
+      cVar10 = '\a';
     }
     else {
-      auVar49 = ZEXT1664((undefined1  [16])0x0);
-      auVar50 = ZEXT1664((undefined1  [16])0x0);
-      uVar8 = uVar36;
+      auVar47 = ZEXT1664((undefined1  [16])0x0);
+      auVar48 = ZEXT1664((undefined1  [16])0x0);
+      uVar7 = uVar35;
       do {
-        auVar2 = vpmaxud_avx(auVar49._0_16_,*(undefined1 (*) [16])(local_168->bitsSent + uVar8));
-        auVar49 = ZEXT1664(auVar2);
-        auVar48 = vpmaxud_avx(auVar50._0_16_,*(undefined1 (*) [16])(local_168->bitsSent + uVar8 + 4)
+        auVar2 = vpmaxud_avx(auVar47._0_16_,*(undefined1 (*) [16])(local_168->bitsSent + uVar7));
+        auVar47 = ZEXT1664(auVar2);
+        auVar46 = vpmaxud_avx(auVar48._0_16_,*(undefined1 (*) [16])(local_168->bitsSent + uVar7 + 4)
                              );
-        auVar50 = ZEXT1664(auVar48);
-        uVar8 = uVar8 + 8;
-      } while ((longlong)uVar8 < 0x10);
-      auVar2 = vpmaxud_avx(auVar2,auVar48);
-      auVar48 = vpsrldq_avx(auVar2,8);
-      auVar2 = vpmaxud_avx(auVar2,auVar48);
-      auVar48 = vpsrldq_avx(auVar2,4);
-      auVar2 = vpmaxud_avx(auVar2,auVar48);
-      uVar39 = auVar2._0_4_;
-      lVar22 = 0x10;
+        auVar48 = ZEXT1664(auVar46);
+        uVar7 = uVar7 + 8;
+      } while ((longlong)uVar7 < 0x10);
+      auVar2 = vpmaxud_avx(auVar2,auVar46);
+      auVar46 = vpsrldq_avx(auVar2,8);
+      auVar2 = vpmaxud_avx(auVar2,auVar46);
+      auVar46 = vpsrldq_avx(auVar2,4);
+      auVar2 = vpmaxud_avx(auVar2,auVar46);
+      uVar38 = auVar2._0_4_;
+      lVar21 = 0x10;
       do {
-        uVar40 = local_168->bitsSent[lVar22];
-        if (local_168->bitsSent[lVar22] < uVar39) {
-          uVar40 = uVar39;
+        uVar39 = local_168->bitsSent[lVar21];
+        if (local_168->bitsSent[lVar21] < uVar38) {
+          uVar39 = uVar38;
         }
-        uVar39 = uVar40;
-        lVar22 = lVar22 + 1;
-      } while (lVar22 < 0x12);
-      cVar11 = -1;
-      if (0xfe < uVar39 / 0xff) {
-        cVar11 = (char)(uVar39 / 0xff) + '\x01';
+        uVar38 = uVar39;
+        lVar21 = lVar21 + 1;
+      } while (lVar21 < 0x12);
+      cVar10 = -1;
+      if (0xfe < uVar38 / 0xff) {
+        cVar10 = (char)(uVar38 / 0xff) + '\x01';
       }
     }
-    lVar47 = (longlong)((int)lVar47 % 100);
-    *(char *)((longlong)&pCVar7->_padding_ + lVar47) = cVar11;
-    uVar39 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar47) * 0xff;
-    uVar8 = uVar36;
+    lVar45 = (longlong)((int)lVar45 % 100);
+    *(char *)((longlong)&pCVar6->_padding_ + lVar45) = cVar10;
+    uVar38 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar45) * 0xff;
+    uVar7 = uVar35;
     do {
-      if (local_168->bitsSent[uVar8] < uVar39) {
-        fVar52 = auVar57._0_4_ / (float)uVar39;
-        if (256.0 <= (float)local_168->bitsSent[uVar8] * 255.0 * fVar52) {
+      if (local_168->bitsSent[uVar7] < uVar38) {
+        fVar50 = auVar54._0_4_ / (float)uVar38;
+        if (256.0 <= (float)local_168->bitsSent[uVar7] * 255.0 * fVar50) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",
                              0x18b,ASSERT_TYPE_ASSERT,
@@ -563,29 +565,29 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
                              "( BAR_MAX_BITS * packetAnalysis->bitsSent[field] / BITS_ENCODING_MAX_COUNT ) = %i"
                             );
         }
-        uVar12 = (undefined1)(int)((float)local_168->bitsSent[uVar8] * 255.0 * fVar52);
+        uVar11 = (undefined1)(int)((float)local_168->bitsSent[uVar7] * 255.0 * fVar50);
       }
       else {
-        uVar12 = 0xff;
+        uVar11 = 0xff;
       }
-      lVar22 = uVar8 + lVar47 * 0x12;
-      uVar8 = uVar8 + 1;
-      *(undefined1 *)((longlong)&pCVar7->_padding_ + lVar22) = uVar12;
-    } while ((longlong)uVar8 < 0x12);
-    *(undefined4 *)((longlong)&pCVar7->_padding_ + lVar47 * 4 + 4) =
-         *(undefined4 *)((longlong)&pCVar7->_padding_ + 4);
-    local_158 = (longlong)((int)pCVar7->_padding_ % 10);
-    lVar47 = local_158 * 0x78;
-    memset((void *)((longlong)&pCVar7->_padding_ + lVar47 + 4),0,0x78);
-    memset((void *)((longlong)&pCVar7->_padding_ + lVar47 + 4),0,0x78);
-    memset((void *)((longlong)&pCVar7->_padding_ + lVar47 + 4),0,0x78);
-    lVar22 = 0;
-    lVar41 = 0x48;
-    uVar8 = uVar46;
-    lVar47 = lVar22;
+      lVar21 = uVar7 + lVar45 * 0x12;
+      uVar7 = uVar7 + 1;
+      *(undefined1 *)((longlong)&pCVar6->_padding_ + lVar21) = uVar11;
+    } while ((longlong)uVar7 < 0x12);
+    *(undefined4 *)((longlong)&pCVar6->_padding_ + lVar45 * 4 + 4) =
+         *(undefined4 *)((longlong)&pCVar6->_padding_ + 4);
+    local_158 = (longlong)((int)pCVar6->_padding_ % 10);
+    lVar45 = local_158 * 0x78;
+    memset((void *)((longlong)&pCVar6->_padding_ + lVar45 + 4),0,0x78);
+    memset((void *)((longlong)&pCVar6->_padding_ + lVar45 + 4),0,0x78);
+    memset((void *)((longlong)&pCVar6->_padding_ + lVar45 + 4),0,0x78);
+    lVar21 = 0;
+    lVar40 = 0x48;
+    uVar7 = uVar44;
+    lVar45 = lVar21;
     do {
-      iVar25 = *(int *)((longlong)local_168->bitsSent + lVar41);
-      if (iVar25 != 0) {
+      iVar24 = *(int *)((longlong)local_168->bitsSent + lVar40);
+      if (iVar24 != 0) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -593,7 +595,7 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= (uint)uVar8) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -601,320 +603,320 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[uVar46] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[uVar44] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (uint)uVar36) {
+        if (0x7ff < (uint)uVar35) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        iVar42 = (int)*(short *)((longlong)
-                                 (&CgEntitySystem::ms_entitySystemArray[uVar46]->m_entities[0].
-                                   nextState.lerp.eFlags + -1) + lVar47);
-        uVar8 = (ulonglong)param_1;
-        if (0x1d < iVar42) {
-          iVar42 = 0x1d;
+        iVar41 = (int)*(short *)((longlong)
+                                 (&CgEntitySystem::ms_entitySystemArray[uVar44]->m_entities[0].
+                                   nextState.lerp.eFlags + -1) + lVar45);
+        uVar7 = (ulonglong)localClientNum;
+        if (0x1d < iVar41) {
+          iVar41 = 0x1d;
         }
-        lVar34 = local_158 * 0x1e;
-        lVar23 = (longlong)iVar42;
-        piVar24 = (int *)((longlong)&pCVar7->_padding_ + (lVar23 + lVar34) * 4 + 4);
-        *piVar24 = *piVar24 + iVar25;
-        lVar1 = lVar23 + lVar34;
-        piVar24 = (int *)((longlong)&pCVar7->_padding_ + (lVar23 + lVar34) * 4 + 4);
-        *piVar24 = *piVar24 + 1;
-        iVar25 = (uint)local_168->fieldsSentPerEntity[lVar22] +
-                 *(int *)((longlong)&pCVar7->_padding_ + lVar1 * 4 + 4);
-        *(int *)((longlong)&pCVar7->_padding_ + lVar1 * 4 + 4) = iVar25;
-        if (iVar42 == 1) {
-          *(uint *)((longlong)&pCVar7->_padding_ + lVar1 * 4 + 4) =
-               (uint)local_168->fieldsSentPlayerState + iVar25;
+        lVar33 = local_158 * 0x1e;
+        lVar22 = (longlong)iVar41;
+        piVar23 = (int *)((longlong)&pCVar6->_padding_ + (lVar22 + lVar33) * 4 + 4);
+        *piVar23 = *piVar23 + iVar24;
+        lVar1 = lVar22 + lVar33;
+        piVar23 = (int *)((longlong)&pCVar6->_padding_ + (lVar22 + lVar33) * 4 + 4);
+        *piVar23 = *piVar23 + 1;
+        iVar24 = (uint)local_168->fieldsSentPerEntity[lVar21] +
+                 *(int *)((longlong)&pCVar6->_padding_ + lVar1 * 4 + 4);
+        *(int *)((longlong)&pCVar6->_padding_ + lVar1 * 4 + 4) = iVar24;
+        if (iVar41 == 1) {
+          *(uint *)((longlong)&pCVar6->_padding_ + lVar1 * 4 + 4) =
+               (uint)local_168->fieldsSentPlayerState + iVar24;
         }
       }
-      LVar45 = (LocalClientNum_t)uVar8;
-      uVar39 = (uint)uVar36 + 1;
-      uVar36 = (ulonglong)uVar39;
-      lVar22 = lVar22 + 1;
-      lVar41 = lVar41 + 4;
-      lVar47 = lVar47 + 0x2f8;
-    } while ((int)uVar39 < 0x800);
-    piVar24 = (int *)((longlong)&pCVar7->_padding_ + 4);
-    *piVar24 = *piVar24 + 1;
-    iVar25 = *(int *)((longlong)&pCVar7->_padding_ + 4);
-    if (10 < iVar25) {
-      iVar25 = 10;
+      localClientNum_00 = (LocalClientNum_t)uVar7;
+      uVar38 = (uint)uVar35 + 1;
+      uVar35 = (ulonglong)uVar38;
+      lVar21 = lVar21 + 1;
+      lVar40 = lVar40 + 4;
+      lVar45 = lVar45 + 0x2f8;
+    } while ((int)uVar38 < 0x800);
+    piVar23 = (int *)((longlong)&pCVar6->_padding_ + 4);
+    *piVar23 = *piVar23 + 1;
+    iVar24 = *(int *)((longlong)&pCVar6->_padding_ + 4);
+    if (10 < iVar24) {
+      iVar24 = 10;
     }
-    *(int *)&pCVar7->_padding_ = (int)pCVar7->_padding_ + 1;
-    *(int *)((longlong)&pCVar7->_padding_ + 4) = iVar25;
-    iVar25 = 0;
-    *(undefined4 *)((longlong)&pCVar7->_padding_ + 4) = 0;
-    pdVar4 = DVARBOOL_cg_packetAnalysisAutoScale;
+    *(int *)&pCVar6->_padding_ = (int)pCVar6->_padding_ + 1;
+    *(int *)((longlong)&pCVar6->_padding_ + 4) = iVar24;
+    iVar24 = 0;
+    *(undefined4 *)((longlong)&pCVar6->_padding_ + 4) = 0;
+    pdVar3 = DVARBOOL_cg_packetAnalysisAutoScale;
     if (DVARBOOL_cg_packetAnalysisAutoScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_packetAnalysisAutoScale);
-    if ((pdVar4->current).enabled == false) {
-      *(undefined4 *)((longlong)&pCVar7->_padding_ + 4) = 2000;
-      *(undefined4 *)&pCVar7->_padding_ = 36000;
+    if ((pdVar3->current).enabled == false) {
+      *(undefined4 *)((longlong)&pCVar6->_padding_ + 4) = 2000;
+      *(undefined4 *)&pCVar6->_padding_ = 36000;
     }
     else {
-      iVar44 = *(int *)((longlong)&pCVar7->_padding_ + 4);
-      uVar39 = 0;
-      lVar47 = pCVar7->_padding_;
-      *(undefined8 *)((longlong)&pCVar7->_padding_ + 4) = 0;
-      iVar42 = *(int *)((longlong)&pCVar7->_padding_ + 4);
-      uVar40 = uVar39;
-      iVar35 = iVar44;
+      iVar43 = *(int *)((longlong)&pCVar6->_padding_ + 4);
+      uVar38 = 0;
+      lVar45 = pCVar6->_padding_;
+      *(undefined8 *)((longlong)&pCVar6->_padding_ + 4) = 0;
+      iVar41 = *(int *)((longlong)&pCVar6->_padding_ + 4);
+      uVar39 = uVar38;
+      iVar34 = iVar43;
       do {
-        lVar22 = (longlong)(((int)lVar47 + iVar25) % 100);
-        iVar58 = *(int *)((longlong)&pCVar7->_padding_ + lVar22 * 4 + 4);
-        if (iVar35 < iVar58) {
-          iVar58 = iVar35;
+        lVar21 = (longlong)(((int)lVar45 + iVar24) % 100);
+        iVar55 = *(int *)((longlong)&pCVar6->_padding_ + lVar21 * 4 + 4);
+        if (iVar34 < iVar55) {
+          iVar55 = iVar34;
         }
-        iVar35 = iVar58;
-        uVar43 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar43;
-        if (uVar43 < uVar40) {
-          uVar13 = uVar40;
+        iVar34 = iVar55;
+        uVar42 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar42;
+        if (uVar42 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar26 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 1) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar26;
-        if (uVar26 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar25 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 1) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar25;
+        if (uVar25 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar14 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 2) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar14;
-        if (uVar14 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar13 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 2) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar13;
+        if (uVar13 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar27 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 3) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar27;
-        if (uVar27 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar26 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 3) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar26;
+        if (uVar26 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar15 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 4) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar15;
-        if (uVar15 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar14 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 4) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar14;
+        if (uVar14 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar28 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 5) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar28;
-        if (uVar28 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar27 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 5) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar27;
+        if (uVar27 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar16 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 6) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar16;
-        if (uVar16 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar15 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 6) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar15;
+        if (uVar15 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar29 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 7) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar29;
-        if (uVar29 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar28 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 7) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar28;
+        if (uVar28 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar17 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar17;
-        if (uVar17 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar16 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar16;
+        if (uVar16 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar30 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 1) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar30;
-        if (uVar30 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar29 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 1) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar29;
+        if (uVar29 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar18 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 2) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar18;
-        if (uVar18 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar17 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 2) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar17;
+        if (uVar17 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar31 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 3) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar31;
-        if (uVar31 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar30 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 3) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar30;
+        if (uVar30 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar19 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 4) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar19;
-        if (uVar19 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar18 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 4) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar18;
+        if (uVar18 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar32 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 5) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar32;
-        if (uVar32 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar31 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 5) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar31;
+        if (uVar31 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar20 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 6) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar20;
-        if (uVar20 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar19 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 6) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar19;
+        if (uVar19 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar33 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 7) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar40 = uVar33;
-        if (uVar33 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar32 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 7) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar39 = uVar32;
+        if (uVar32 < uVar12) {
+          uVar39 = uVar12;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        uVar21 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar13 = uVar21;
-        if (uVar21 < uVar40) {
-          uVar13 = uVar40;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        uVar20 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar12 = uVar20;
+        if (uVar20 < uVar39) {
+          uVar12 = uVar39;
         }
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar13;
-        uVar40 = (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22 * 0x12 + 1) *
-                 (uint)*(byte *)((longlong)&pCVar7->_padding_ + lVar22);
-        uVar43 = uVar43 + uVar26 + uVar14 + uVar27 + uVar15 + uVar28 + uVar16 + uVar29 + uVar17 +
-                 uVar30 + uVar18 + uVar31 + uVar19 + uVar32 + uVar20 + uVar33 + uVar21 + uVar40;
-        if (uVar40 < uVar13) {
-          uVar40 = uVar13;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar12;
+        uVar39 = (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21 * 0x12 + 1) *
+                 (uint)*(byte *)((longlong)&pCVar6->_padding_ + lVar21);
+        uVar42 = uVar42 + uVar25 + uVar13 + uVar26 + uVar14 + uVar27 + uVar15 + uVar28 + uVar16 +
+                 uVar29 + uVar17 + uVar30 + uVar18 + uVar31 + uVar19 + uVar32 + uVar20 + uVar39;
+        if (uVar39 < uVar12) {
+          uVar39 = uVar12;
         }
-        iVar42 = iVar42 + uVar43;
-        *(uint *)((longlong)&pCVar7->_padding_ + 4) = uVar40;
-        if ((int)uVar43 < (int)uVar39) {
-          uVar43 = uVar39;
+        iVar41 = iVar41 + uVar42;
+        *(uint *)((longlong)&pCVar6->_padding_ + 4) = uVar39;
+        if ((int)uVar42 < (int)uVar38) {
+          uVar42 = uVar38;
         }
-        uVar39 = uVar43;
-        *(int *)((longlong)&pCVar7->_padding_ + 4) = iVar42;
-        iVar25 = iVar25 + 1;
-        *(uint *)&pCVar7->_padding_ = uVar39;
-      } while (iVar25 < 100);
-      iVar44 = iVar44 - iVar35;
-      if (iVar44 < 1) {
-        iVar44 = 1;
+        uVar38 = uVar42;
+        *(int *)((longlong)&pCVar6->_padding_ + 4) = iVar41;
+        iVar24 = iVar24 + 1;
+        *(uint *)&pCVar6->_padding_ = uVar38;
+      } while (iVar24 < 100);
+      iVar43 = iVar43 - iVar34;
+      if (iVar43 < 1) {
+        iVar43 = 1;
       }
-      iVar44 = (iVar42 * 1000) / iVar44;
-      *(int *)((longlong)&pCVar7->_padding_ + 4) = (int)(iVar44 + (iVar44 >> 0x1f & 7U)) >> 3;
+      iVar43 = (iVar41 * 1000) / iVar43;
+      *(int *)((longlong)&pCVar6->_padding_ + 4) = (int)(iVar43 + (iVar43 >> 0x1f & 7U)) >> 3;
     }
     SV_ClearAvailableClientPacketAnalysis();
   }
-  pdVar4 = DVARINT_cg_packetAnalysisTextY;
-  iVar25 = 0;
+  pdVar3 = DVARINT_cg_packetAnalysisTextY;
+  iVar24 = 0;
   if (DVARINT_cg_packetAnalysisTextY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_packetAnalysisTextY);
-  fVar52 = (float)(pdVar4->current).integer;
+  fVar50 = (float)(pdVar3->current).integer;
   Com_sprintf(local_f8,0x20,"MAX: %i (SUM %i)");
-  pSVar9 = ScrPlace_GetActivePlacement(LVar45);
-  fVar54 = 290.0;
-  CG_DrawStringExt(pSVar9,290.0,fVar52,local_f8,&colorWhite,0,1,fVar53,0);
-  fVar52 = fVar52 + fVar53;
+  pSVar8 = ScrPlace_GetActivePlacement(localClientNum_00);
+  fVar52 = 290.0;
+  CG_DrawStringExt(pSVar8,290.0,fVar50,local_f8,&colorWhite,0,1,fVar51,0);
+  fVar50 = fVar50 + fVar51;
   Com_sprintf(local_f8,0x20,"BPS: %i");
-  pSVar9 = ScrPlace_GetActivePlacement(LVar45);
-  CG_DrawStringExt(pSVar9,fVar54,fVar52,local_f8,&colorWhite,0,1,fVar53,0);
-  pMVar3 = cgMedia.whiteMaterial;
-  auVar49 = ZEXT464(0x42c80000);
-  fVar52 = fVar52 + fVar53 + 100.0;
-  pSVar9 = ScrPlace_GetActivePlacement(LVar45);
-  fVar55 = auVar49._0_4_;
-  UI_DrawHandlePic(pSVar9,fVar54,fVar52 - fVar55,fVar55,fVar55,1,1,&colorBlack,pMVar3);
-  iVar42 = SV_GetPacketAnalysisClientNum();
-  if (iVar42 < 0) {
-    pcVar37 = "All Clients";
+  pSVar8 = ScrPlace_GetActivePlacement(localClientNum_00);
+  CG_DrawStringExt(pSVar8,fVar52,fVar50,local_f8,&colorWhite,0,1,fVar51,0);
+  material = cgMedia.whiteMaterial;
+  auVar47 = ZEXT464(0x42c80000);
+  fVar50 = fVar50 + fVar51 + 100.0;
+  pSVar8 = ScrPlace_GetActivePlacement(localClientNum_00);
+  fVar53 = auVar47._0_4_;
+  UI_DrawHandlePic(pSVar8,fVar52,fVar50 - fVar53,fVar53,fVar53,1,1,&colorBlack,material);
+  iVar41 = SV_GetPacketAnalysisClientNum();
+  if (iVar41 < 0) {
+    pcVar36 = "All Clients";
   }
   else {
-    pCVar10 = CgStatic::GetLocalClientStatics(LVar45);
-    lVar47 = (**(code **)(pCVar10->_padding_ + 0xd0))(pCVar10,iVar42);
-    if (lVar47 == 0) {
+    pCVar9 = CgStatic::GetLocalClientStatics(localClientNum_00);
+    lVar45 = (**(code **)(pCVar9->_padding_ + 0xd0))(pCVar9,iVar41);
+    if (lVar45 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x1f2,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
-    pcVar37 = (char *)(lVar47 + 4);
+    pcVar36 = (char *)(lVar45 + 4);
   }
-  pSVar9 = ScrPlace_GetActivePlacement(LVar45);
-  CG_DrawStringExt(pSVar9,fVar54,fVar52,pcVar37,&colorWhite,0,1,fVar53,0);
-  iVar42 = 0;
-  iVar44 = 1;
-  iVar35 = 2;
-  iVar58 = 3;
+  pSVar8 = ScrPlace_GetActivePlacement(localClientNum_00);
+  CG_DrawStringExt(pSVar8,fVar52,fVar50,pcVar36,&colorWhite,0,1,fVar51,0);
+  iVar41 = 0;
+  iVar43 = 1;
+  iVar34 = 2;
+  iVar55 = 3;
+  iVar60 = 4;
+  iVar61 = 4;
+  iVar62 = 4;
   iVar63 = 4;
-  iVar64 = 4;
-  iVar65 = 4;
-  iVar66 = 4;
+  iVar64 = 8;
+  iVar65 = 8;
+  iVar66 = 8;
   iVar67 = 8;
-  iVar68 = 8;
-  iVar69 = 8;
-  iVar70 = 8;
-  fVar54 = 389.0;
+  fVar52 = 389.0;
+  iVar56 = 0;
+  iVar57 = 0;
+  iVar58 = 0;
   iVar59 = 0;
-  iVar60 = 0;
-  iVar61 = 0;
-  iVar62 = 0;
-  fVar53 = 0.0;
+  fVar51 = 0.0;
   do {
-    lVar22 = 0;
-    local_148[0] = iVar42 + iVar59;
-    local_148[1] = iVar44 + iVar60;
-    local_148[2] = iVar35 + iVar61;
-    local_148[3] = iVar58 + iVar62;
-    local_148[4] = iVar42 + iVar63;
-    local_148[5] = iVar44 + iVar64;
-    local_148[6] = iVar35 + iVar65;
-    local_148[7] = iVar58 + iVar66;
-    local_128._0_4_ = iVar42 + iVar67;
-    local_128._4_4_ = iVar44 + iVar68;
-    local_128._8_4_ = iVar35 + iVar69;
-    local_128._12_4_ = iVar58 + iVar70;
-    lVar47 = (longlong)(((int)pCVar7->_padding_ + iVar25) % 100);
-    piVar24 = local_108;
-    local_118._0_4_ = iVar42 + (int)__xmm_0000000c0000000c0000000c0000000c;
-    local_118._4_4_ = iVar44 + __xmm_0000000c0000000c0000000c0000000c._4_4_;
-    local_118._8_4_ = iVar35 + __xmm_0000000c0000000c0000000c0000000c._8_4_;
-    local_118._12_4_ = iVar58 + __xmm_0000000c0000000c0000000c0000000c._12_4_;
-    s_clientAnalysisData = (uchar *)((longlong)&pCVar7->_padding_ + lVar47 * 0x12);
-    iVar6 = 0x10;
+    lVar21 = 0;
+    local_148[0] = iVar41 + iVar56;
+    local_148[1] = iVar43 + iVar57;
+    local_148[2] = iVar34 + iVar58;
+    local_148[3] = iVar55 + iVar59;
+    local_148[4] = iVar41 + iVar60;
+    local_148[5] = iVar43 + iVar61;
+    local_148[6] = iVar34 + iVar62;
+    local_148[7] = iVar55 + iVar63;
+    local_128._0_4_ = iVar41 + iVar64;
+    local_128._4_4_ = iVar43 + iVar65;
+    local_128._8_4_ = iVar34 + iVar66;
+    local_128._12_4_ = iVar55 + iVar67;
+    lVar45 = (longlong)(((int)pCVar6->_padding_ + iVar24) % 100);
+    piVar23 = local_108;
+    local_118._0_4_ = iVar41 + (int)__xmm_0000000c0000000c0000000c0000000c;
+    local_118._4_4_ = iVar43 + __xmm_0000000c0000000c0000000c0000000c._4_4_;
+    local_118._8_4_ = iVar34 + __xmm_0000000c0000000c0000000c0000000c._8_4_;
+    local_118._12_4_ = iVar55 + __xmm_0000000c0000000c0000000c0000000c._12_4_;
+    s_clientAnalysisData = (uchar *)((longlong)&pCVar6->_padding_ + lVar45 * 0x12);
+    iVar5 = 0x10;
     do {
-      *piVar24 = iVar6;
-      piVar24 = piVar24 + 1;
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 0x12);
+      *piVar23 = iVar5;
+      piVar23 = piVar23 + 1;
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < 0x12);
     qsort(local_148,0x12,4,CG_ComparePacketAnalysisSamples);
-    fVar55 = (float)*(byte *)((longlong)&pCVar7->_padding_ + lVar47) /
-             (float)*(int *)((longlong)&pCVar7->_padding_ + 4);
+    fVar53 = (float)*(byte *)((longlong)&pCVar6->_padding_ + lVar45) /
+             (float)*(int *)((longlong)&pCVar6->_padding_ + 4);
     do {
-      uVar39 = local_148[lVar22];
-      if (0x11 < uVar39) {
+      uVar38 = local_148[lVar21];
+      if (0x11 < uVar38) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",
                            0x211,ASSERT_TYPE_ASSERT,
@@ -922,223 +924,223 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
                            "field doesn\'t index ANALYZE_SNAPSHOT_DATATYPE_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      iVar6 = (int)((float)*(byte *)((longlong)&pCVar7->_padding_ +
-                                    (longlong)(int)uVar39 + lVar47 * 0x12) * fVar55 * auVar49._0_4_)
+      iVar5 = (int)((float)*(byte *)((longlong)&pCVar6->_padding_ +
+                                    (longlong)(int)uVar38 + lVar45 * 0x12) * fVar53 * auVar47._0_4_)
       ;
-      if (0 < iVar6) {
-        switch(uVar39) {
+      if (0 < iVar5) {
+        switch(uVar38) {
         case 0:
-          pvVar38 = &colorRed;
+          pvVar37 = &colorRed;
           break;
         case 1:
-          pvVar38 = &colorGreen;
+          pvVar37 = &colorGreen;
           break;
         case 2:
-          pvVar38 = &colorBlue;
+          pvVar37 = &colorBlue;
           break;
         case 3:
-          pvVar38 = &colorMagenta;
+          pvVar37 = &colorMagenta;
           break;
         case 4:
-          pvVar38 = &colorLtBlue;
+          pvVar37 = &colorLtBlue;
           break;
         case 5:
-          pvVar38 = &colorYellow;
+          pvVar37 = &colorYellow;
           break;
         case 6:
-          pvVar38 = &colorOrange;
+          pvVar37 = &colorOrange;
           break;
         case 7:
-          pvVar38 = &colorMdGrey;
+          pvVar37 = &colorMdGrey;
           break;
         case 8:
-          pvVar38 = &colorLtYellow;
+          pvVar37 = &colorLtYellow;
           break;
         case 9:
-          pvVar38 = &colorMdYellow;
+          pvVar37 = &colorMdYellow;
           break;
         case 10:
-          pvVar38 = &colorLtCyan;
+          pvVar37 = &colorLtCyan;
           break;
         case 0xb:
         case 0xd:
         case 0xe:
-          pvVar38 = &colorLtOrange;
+          pvVar37 = &colorLtOrange;
           break;
         case 0xc:
-          pvVar38 = &colorLtGrey;
+          pvVar37 = &colorLtGrey;
           break;
         case 0xf:
-          pvVar38 = &colorBlueHeat;
+          pvVar37 = &colorBlueHeat;
           break;
         case 0x10:
-          pvVar38 = &colorGreenFaded;
+          pvVar37 = &colorGreenFaded;
           break;
         case 0x11:
-          pvVar38 = &colorDkGrey;
+          pvVar37 = &colorDkGrey;
           break;
         default:
-          pvVar38 = &colorWhite;
+          pvVar37 = &colorWhite;
         }
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar9 = &scrPlaceFull;
+          pSVar8 = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
             if (activeScreenPlacementMode == SCRMODE_INVALID) {
-              iVar25 = 0x7f;
-              pcVar37 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+              iVar24 = 0x7f;
+              pcVar36 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
             }
             else {
-              iVar25 = 0x82;
-              pcVar37 = "Unsupported activeScreenPlacementMode";
+              iVar24 = 0x82;
+              pcVar36 = "Unsupported activeScreenPlacementMode";
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                               iVar25,ASSERT_TYPE_ASSERT,"",pcVar37);
+                               iVar24,ASSERT_TYPE_ASSERT,"",pcVar36);
           }
-          pSVar9 = scrPlaceViewDisplay + (int)LVar45;
+          pSVar8 = scrPlaceViewDisplay + (int)localClientNum_00;
         }
-        fVar51 = (float)iVar6;
-        CL_DrawStretchPic(pSVar9,fVar54 - (float)iVar25,fVar52 - fVar51,auVar57._0_4_,fVar51,1,1,
-                          fVar53,fVar53,fVar53,fVar53,pvVar38,cgMedia.whiteMaterial);
+        fVar49 = (float)iVar5;
+        CL_DrawStretchPic(pSVar8,fVar52 - (float)iVar24,fVar50 - fVar49,auVar54._0_4_,fVar49,1,1,
+                          fVar51,fVar51,fVar51,fVar51,pvVar37,cgMedia.whiteMaterial);
       }
-      pdVar4 = DVARINT_cg_packetAnalysisTextY;
-      lVar22 = lVar22 + 1;
-    } while (lVar22 < 0x12);
-    iVar25 = iVar25 + 1;
-    pCVar7 = local_150;
-  } while (iVar25 < 100);
+      pdVar3 = DVARINT_cg_packetAnalysisTextY;
+      lVar21 = lVar21 + 1;
+    } while (lVar21 < 0x12);
+    iVar24 = iVar24 + 1;
+    pCVar6 = local_150;
+  } while (iVar24 < 100);
   if (DVARINT_cg_packetAnalysisTextY != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_cg_packetAnalysisTextY);
-    fVar52 = local_15c * 0.5;
-    fVar55 = 3.0;
-    fVar56 = 400.0;
-    fVar51 = 405.0;
-    iVar25 = 0;
-    fVar53 = (float)(pdVar4->current).integer;
-    fVar54 = local_15c;
+    fVar50 = local_15c * 0.5;
+    fVar53 = 3.0;
+    x = 400.0;
+    fVar49 = 405.0;
+    iVar24 = 0;
+    fVar51 = (float)(pdVar3->current).integer;
+    fVar52 = local_15c;
     do {
-      switch(iVar25) {
+      switch(iVar24) {
       case 0:
-        pvVar38 = &colorRed;
-        pcVar37 = "Entity update";
+        pvVar37 = &colorRed;
+        pcVar36 = "Entity update";
         break;
       case 1:
-        pvVar38 = &colorGreen;
-        pcVar37 = "New entity";
+        pvVar37 = &colorGreen;
+        pcVar36 = "New entity";
         break;
       case 2:
-        pvVar38 = &colorBlue;
-        pcVar37 = "Removed entity";
+        pvVar37 = &colorBlue;
+        pcVar36 = "Removed entity";
         break;
       case 3:
-        pvVar38 = &colorMagenta;
-        pcVar37 = "Temp entity";
+        pvVar37 = &colorMagenta;
+        pcVar36 = "Temp entity";
         break;
       case 4:
-        pvVar38 = &colorLtBlue;
-        pcVar37 = "Client update";
+        pvVar37 = &colorLtBlue;
+        pcVar36 = "Client update";
         break;
       case 5:
-        pvVar38 = &colorYellow;
-        pcVar37 = "New client";
+        pvVar37 = &colorYellow;
+        pcVar36 = "New client";
         break;
       case 6:
-        pvVar38 = &colorOrange;
-        pcVar37 = "Removed client";
+        pvVar37 = &colorOrange;
+        pcVar36 = "Removed client";
         break;
       case 7:
-        pvVar38 = &colorMdGrey;
-        pcVar37 = "Agent update";
+        pvVar37 = &colorMdGrey;
+        pcVar36 = "Agent update";
         break;
       case 8:
-        pvVar38 = &colorLtYellow;
-        pcVar37 = "New agent";
+        pvVar37 = &colorLtYellow;
+        pcVar36 = "New agent";
         break;
       case 9:
-        pvVar38 = &colorMdYellow;
-        pcVar37 = "Removed agent";
+        pvVar37 = &colorMdYellow;
+        pcVar36 = "Removed agent";
         break;
       case 10:
-        pvVar38 = &colorLtCyan;
-        pcVar37 = "Playerstate update";
+        pvVar37 = &colorLtCyan;
+        pcVar36 = "Playerstate update";
         break;
       case 0xb:
-        pvVar38 = &colorLtOrange;
-        pcVar37 = "Full playerstate";
+        pvVar37 = &colorLtOrange;
+        pcVar36 = "Full playerstate";
         break;
       case 0xc:
-        pvVar38 = &colorLtGrey;
-        pcVar37 = "Server commands";
+        pvVar37 = &colorLtGrey;
+        pcVar36 = "Server commands";
         break;
       case 0xd:
-        pvVar38 = &colorLtOrange;
-        pcVar37 = "Glass";
+        pvVar37 = &colorLtOrange;
+        pcVar36 = "Glass";
         break;
       case 0xe:
-        pvVar38 = &colorLtOrange;
-        pcVar37 = "Scriptables";
+        pvVar37 = &colorLtOrange;
+        pcVar36 = "Scriptables";
         break;
       case 0xf:
-        pvVar38 = &colorBlueHeat;
-        pcVar37 = "Weapon Map";
+        pvVar37 = &colorBlueHeat;
+        pcVar36 = "Weapon Map";
         break;
       case 0x10:
-        pvVar38 = &colorGreenFaded;
-        pcVar37 = "Umbra gate states";
+        pvVar37 = &colorGreenFaded;
+        pcVar36 = "Umbra gate states";
         break;
       case 0x11:
-        pvVar38 = &colorDkGrey;
-        pcVar37 = "Generic";
+        pvVar37 = &colorDkGrey;
+        pcVar36 = "Generic";
         break;
       default:
-        pvVar38 = &colorWhite;
-        pcVar37 = "<Unknown>";
+        pvVar37 = &colorWhite;
+        pcVar36 = "<Unknown>";
       }
       if (activeScreenPlacementMode == SCRMODE_FULL) {
-        pSVar9 = &scrPlaceFull;
+        pSVar8 = &scrPlaceFull;
       }
       else {
         if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
           if (activeScreenPlacementMode == SCRMODE_INVALID) {
-            iVar25 = 0x7f;
-            pcVar37 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+            iVar24 = 0x7f;
+            pcVar36 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
           }
           else {
-            iVar25 = 0x82;
-            pcVar37 = "Unsupported activeScreenPlacementMode";
+            iVar24 = 0x82;
+            pcVar36 = "Unsupported activeScreenPlacementMode";
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                             iVar25,ASSERT_TYPE_ASSERT,"",pcVar37);
+                             iVar24,ASSERT_TYPE_ASSERT,"",pcVar36);
         }
-        pSVar9 = scrPlaceViewDisplay + (int)LVar45;
+        pSVar8 = scrPlaceViewDisplay + (int)localClientNum_00;
       }
-      UI_DrawHandlePic(pSVar9,fVar56,fVar53,fVar55,fVar55,1,1,pvVar38,cgMedia.whiteMaterial);
+      UI_DrawHandlePic(pSVar8,x,fVar51,fVar53,fVar53,1,1,pvVar37,cgMedia.whiteMaterial);
       if (activeScreenPlacementMode == SCRMODE_FULL) {
-        pSVar9 = &scrPlaceFull;
+        pSVar8 = &scrPlaceFull;
       }
       else {
         if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
           if (activeScreenPlacementMode == SCRMODE_INVALID) {
-            iVar25 = 0x7f;
-            pcVar37 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+            iVar24 = 0x7f;
+            pcVar36 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
           }
           else {
-            iVar25 = 0x82;
-            pcVar37 = "Unsupported activeScreenPlacementMode";
+            iVar24 = 0x82;
+            pcVar36 = "Unsupported activeScreenPlacementMode";
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                             iVar25,ASSERT_TYPE_ASSERT,"",pcVar37);
+                             iVar24,ASSERT_TYPE_ASSERT,"",pcVar36);
         }
-        pSVar9 = scrPlaceViewDisplay + (int)LVar45;
+        pSVar8 = scrPlaceViewDisplay + (int)localClientNum_00;
       }
-      CG_DrawStringExt(pSVar9,fVar51,fVar53 - fVar52,pcVar37,pvVar38,0,1,fVar54,0);
-      iVar25 = iVar25 + 1;
-      fVar53 = fVar53 + fVar54;
-    } while (iVar25 < 0x12);
+      CG_DrawStringExt(pSVar8,fVar49,fVar51 - fVar50,pcVar36,pvVar37,0,1,fVar52,0);
+      iVar24 = iVar24 + 1;
+      fVar51 = fVar51 + fVar52;
+    } while (iVar24 < 0x12);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1155,9 +1157,9 @@ void __cdecl CG_DrawSnapshotAnalysis(LocalClientNum_t param_1)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,int param_10,char *param_11,int param_12,
-          char *param_13,int param_14,char *param_15,int param_16,char *param_17,int param_18)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,int <args_9>,
+          char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
@@ -1172,22 +1174,22 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,int,char_co
   
   uStack_48 = 0x141e88667;
   local_58 = __security_cookie ^ (ulonglong)auStack_11f8;
-  local_11d8 = param_13;
-  local_11d0 = param_15;
-  local_11c8 = param_17;
+  local_11d8 = <args_10>;
+  local_11d0 = <args_12>;
+  local_11c8 = <args_14>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_Int32(&local_11b8,param_5,param_6), bVar1 &&
-         ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,param_9,param_10), bVar1)))))) &&
-       ((bVar1 = DLog_Int32(&local_11b8,param_11,param_12), bVar1 &&
-        ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,param_14), bVar1 &&
-           (bVar1 = DLog_Int32(&local_11b8,local_11d0,param_16), bVar1)) &&
-          (bVar1 = DLog_Int32(&local_11b8,local_11c8,param_18), bVar1)) &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_Int32(&local_11b8,<args_2>,<args_3>), bVar1 &&
+         ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+       ((bVar1 = DLog_Int32(&local_11b8,<args_8>,<args_9>), bVar1 &&
+        ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,<args_11>), bVar1 &&
+           (bVar1 = DLog_Int32(&local_11b8,local_11d0,<args_13>), bVar1)) &&
+          (bVar1 = DLog_Int32(&local_11b8,local_11c8,<args_15>), bVar1)) &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -1204,9 +1206,9 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,int,char_co
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,int param_10,char *param_11,int param_12,
-          char *param_13,int param_14,char *param_15,int param_16,char *param_17,int param_18)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,int <args_9>,
+          char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
@@ -1221,22 +1223,22 @@ DLog_RecordEvent<char_const_*,int,char_const_*,int,char_const_*,int,char_const_*
   
   uStack_48 = 0x141e888c7;
   local_58 = __security_cookie ^ (ulonglong)auStack_11f8;
-  local_11d8 = param_13;
-  local_11d0 = param_15;
-  local_11c8 = param_17;
+  local_11d8 = <args_10>;
+  local_11d0 = <args_12>;
+  local_11c8 = <args_14>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_Int32(&local_11b8,param_5,param_6), bVar1 &&
-         ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,param_9,param_10), bVar1)))))) &&
-       ((bVar1 = DLog_Int32(&local_11b8,param_11,param_12), bVar1 &&
-        ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,param_14), bVar1 &&
-           (bVar1 = DLog_Int32(&local_11b8,local_11d0,param_16), bVar1)) &&
-          (bVar1 = DLog_Int32(&local_11b8,local_11c8,param_18), bVar1)) &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_Int32(&local_11b8,<args_2>,<args_3>), bVar1 &&
+         ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+       ((bVar1 = DLog_Int32(&local_11b8,<args_8>,<args_9>), bVar1 &&
+        ((((bVar1 = DLog_Int32(&local_11b8,local_11d8,<args_11>), bVar1 &&
+           (bVar1 = DLog_Int32(&local_11b8,local_11d0,<args_13>), bVar1)) &&
+          (bVar1 = DLog_Int32(&local_11b8,local_11c8,<args_15>), bVar1)) &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -1249,30 +1251,30 @@ DLog_RecordEvent<char_const_*,int,char_const_*,int,char_const_*,int,char_const_*
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,int param_10,char *param_11,int param_12,
-          char *param_13,int param_14,char *param_15,int param_16,char *param_17,int param_18)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,int <args_7>,char *<args_8>,int <args_9>,
+          char *<args_10>,int <args_11>,char *<args_12>,int <args_13>,char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-          (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-         ((bVar1 = DLog_Int32(param_1,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Int32(param_1,param_9,param_10), bVar1)))) &&
-        ((bVar1 = DLog_Int32(param_1,param_11,param_12), bVar1 &&
-         ((bVar1 = DLog_Int32(param_1,param_13,param_14), bVar1 &&
-          (bVar1 = DLog_Int32(param_1,param_15,param_16), bVar1)))))) &&
-       (bVar1 = DLog_Int32(param_1,param_17,param_18), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+          (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+         ((bVar1 = DLog_Int32(context,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Int32(context,<args_6>,<args_7>), bVar1)))) &&
+        ((bVar1 = DLog_Int32(context,<args_8>,<args_9>), bVar1 &&
+         ((bVar1 = DLog_Int32(context,<args_10>,<args_11>), bVar1 &&
+          (bVar1 = DLog_Int32(context,<args_12>,<args_13>), bVar1)))))) &&
+       (bVar1 = DLog_Int32(context,<args_14>,<args_15>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1281,11 +1283,10 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int,char_const_*,int,c
 // 141E88B40  CG_CompareEntityAnalysisSamples  (cgame_mp/cg_draw_net_mp.cpp:710)
 // global s_sampleNum 151447d88 HighGlobal int (4)
 
-int __cdecl CG_CompareEntityAnalysisSamples(void *param_1,void *param_2)
+int __cdecl CG_CompareEntityAnalysisSamples(void *a,void *b)
 
 {
-  return s_entitySamples[s_sampleNum][*(int *)param_2] -
-         s_entitySamples[s_sampleNum][*(int *)param_1];
+  return s_entitySamples[s_sampleNum][*(int *)b] - s_entitySamples[s_sampleNum][*(int *)a];
 }
 
 
@@ -1320,42 +1321,42 @@ int __cdecl CG_CompareEntityAnalysisSamples(void *param_1,void *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t param_1)
+void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
-  Material *pMVar2;
-  dvar_t *pdVar3;
+  Material *material;
+  dvar_t *pdVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  CgGlobalsMP *pCVar6;
-  ScreenPlacement *pSVar7;
-  CgStatic *pCVar8;
-  longlong lVar9;
-  int *piVar10;
-  int iVar11;
-  char *pcVar12;
-  vec4_t *pvVar13;
-  longlong lVar14;
+  CgGlobalsMP *pCVar5;
+  ScreenPlacement *pSVar6;
+  CgStatic *pCVar7;
+  longlong lVar8;
+  int *piVar9;
+  int iVar10;
+  char *pcVar11;
+  vec4_t *color;
+  longlong lVar12;
+  int iVar13;
+  int iVar14;
   int iVar15;
-  int iVar16;
-  int iVar17;
+  float fVar16;
+  undefined1 auVar17 [64];
+  float w;
   float fVar18;
+  float w_00;
   undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
+  int iVar20;
+  int iVar21;
+  undefined1 auVar22 [64];
+  float fVar23;
   int iVar24;
   int iVar25;
-  undefined1 auVar26 [64];
-  float fVar27;
+  int iVar26;
+  int iVar27;
   int iVar28;
   int iVar29;
-  int iVar30;
-  int iVar31;
-  int iVar32;
-  int iVar33;
   undefined1 auStackY_208 [32];
   vec4_t *local_1b8;
   int iStack_194;
@@ -1364,7 +1365,7 @@ void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t param_1)
   int aiStack_158 [32];
   ulonglong local_d8;
   
-  pdVar3 = DVARFLT_cg_packetAnalysisEntTextSize;
+  pdVar2 = DVARFLT_cg_packetAnalysisEntTextSize;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_208;
   if (DVARFLT_cg_packetAnalysisEntTextSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1372,36 +1373,36 @@ void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_packetAnalysisEntTextSize);
-  fVar21 = (float)(pdVar3->current).integer;
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pMVar2 = cgMedia.whiteMaterial;
-  pSVar7 = ScrPlace_GetActivePlacement(param_1);
-  auVar26 = ZEXT464(0x41200000);
-  auVar19 = ZEXT464(0x42c80000);
-  fVar27 = 0.0;
-  UI_DrawHandlePic(pSVar7,10.0,0.0,80.0,100.0,1,1,&colorBlack,pMVar2);
-  iVar4 = SV_GetPacketAnalysisClientNum();
-  if (iVar4 < 0) {
-    pcVar12 = "All Clients";
+  fVar18 = (float)(pdVar2->current).integer;
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  material = cgMedia.whiteMaterial;
+  pSVar6 = ScrPlace_GetActivePlacement(localClientNum);
+  auVar22 = ZEXT464(0x41200000);
+  auVar17 = ZEXT464(0x42c80000);
+  fVar23 = 0.0;
+  UI_DrawHandlePic(pSVar6,10.0,0.0,80.0,100.0,1,1,&colorBlack,material);
+  iVar3 = SV_GetPacketAnalysisClientNum();
+  if (iVar3 < 0) {
+    pcVar11 = "All Clients";
   }
   else {
-    pCVar8 = CgStatic::GetLocalClientStatics(param_1);
-    lVar9 = (**(code **)(pCVar8->_padding_ + 0xd0))(pCVar8,iVar4);
-    if (lVar9 == 0) {
+    pCVar7 = CgStatic::GetLocalClientStatics(localClientNum);
+    lVar8 = (**(code **)(pCVar7->_padding_ + 0xd0))(pCVar7,iVar3);
+    if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x2fe,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
-    pcVar12 = (char *)(lVar9 + 4);
+    pcVar11 = (char *)(lVar8 + 4);
   }
-  pSVar7 = ScrPlace_GetActivePlacement(param_1);
-  CG_DrawStringExt(pSVar7,auVar26._0_4_,auVar19._0_4_,pcVar12,&colorWhite,0,1,fVar21,0);
-  pdVar3 = DVARINT_cg_packetAnalysisEntTextY;
+  pSVar6 = ScrPlace_GetActivePlacement(localClientNum);
+  CG_DrawStringExt(pSVar6,auVar22._0_4_,auVar17._0_4_,pcVar11,&colorWhite,0,1,fVar18,0);
+  pdVar2 = DVARINT_cg_packetAnalysisEntTextY;
   if (DVARINT_cg_packetAnalysisEntTextY != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_cg_packetAnalysisEntTextY);
-    fVar20 = 8.0;
-    fVar22 = 3.0;
-    fVar18 = (float)(pdVar3->current).integer;
+    w = 8.0;
+    w_00 = 3.0;
+    fVar16 = (float)(pdVar2->current).integer;
     local_18c = 0;
     do {
       switch(local_18c) {
@@ -1498,239 +1499,239 @@ void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t param_1)
                            0x37f,ASSERT_TYPE_ASSERT,"",
                            "Missing handler for snapshot entity type \'%s\'");
       }
-      lVar9 = (longlong)local_18c;
+      lVar8 = (longlong)local_18c;
       iStack_194 = 0;
-      iVar17 = 0;
-      iVar4 = 0;
-      iVar16 = 0;
-      piVar10 = (int *)((longlong)&pCVar6->_padding_ + lVar9 * 4 + 4);
+      iVar15 = 0;
+      iVar3 = 0;
+      iVar14 = 0;
+      piVar9 = (int *)((longlong)&pCVar5->_padding_ + lVar8 * 4 + 4);
       iStack_190 = 0;
       do {
-        iVar24 = piVar10[-0x14a];
-        iVar11 = (int)pCVar6->_padding_ - iStack_190;
-        iVar25 = piVar10[-0x1e];
-        iVar28 = piVar10[0x10e];
-        iVar29 = piVar10[300];
-        iVar30 = iVar24;
-        if (iVar24 <= iVar17) {
-          iVar30 = iVar17;
+        iVar20 = piVar9[-0x14a];
+        iVar10 = (int)pCVar5->_padding_ - iStack_190;
+        iVar21 = piVar9[-0x1e];
+        iVar24 = piVar9[0x10e];
+        iVar25 = piVar9[300];
+        iVar26 = iVar20;
+        if (iVar20 <= iVar15) {
+          iVar26 = iVar15;
         }
-        s_entitySamples[(iVar11 + -1) % 10][lVar9] = iVar24;
-        iVar24 = piVar10[-300];
-        if (iVar25 <= iVar4) {
-          iVar25 = iVar4;
+        s_entitySamples[(iVar10 + -1) % 10][lVar8] = iVar20;
+        iVar20 = piVar9[-300];
+        if (iVar21 <= iVar3) {
+          iVar21 = iVar3;
         }
-        iVar31 = piVar10[-0x10e];
-        if (iVar28 <= iVar16) {
-          iVar28 = iVar16;
+        iVar27 = piVar9[-0x10e];
+        if (iVar24 <= iVar14) {
+          iVar24 = iVar14;
         }
-        iVar16 = iVar24;
-        if (iVar24 <= iVar30) {
-          iVar16 = iVar30;
+        iVar14 = iVar20;
+        if (iVar20 <= iVar26) {
+          iVar14 = iVar26;
         }
-        s_entitySamples[(iVar11 + -2) % 10][lVar9] = iVar24;
-        iVar4 = *piVar10;
-        if (*piVar10 <= iVar25) {
-          iVar4 = iVar25;
+        s_entitySamples[(iVar10 + -2) % 10][lVar8] = iVar20;
+        iVar3 = *piVar9;
+        if (*piVar9 <= iVar21) {
+          iVar3 = iVar21;
         }
-        if (iVar29 <= iVar28) {
-          iVar29 = iVar28;
+        if (iVar25 <= iVar24) {
+          iVar25 = iVar24;
         }
-        s_entitySamples[(iVar11 + -3) % 10][lVar9] = iVar31;
-        iVar24 = piVar10[0x1e];
-        iVar25 = iVar31;
-        if (iVar31 <= iVar16) {
-          iVar25 = iVar16;
+        s_entitySamples[(iVar10 + -3) % 10][lVar8] = iVar27;
+        iVar20 = piVar9[0x1e];
+        iVar21 = iVar27;
+        if (iVar27 <= iVar14) {
+          iVar21 = iVar14;
         }
-        iVar28 = iVar24;
-        if (iVar24 <= iVar4) {
-          iVar28 = iVar4;
+        iVar24 = iVar20;
+        if (iVar20 <= iVar3) {
+          iVar24 = iVar3;
         }
-        iVar4 = piVar10[0x14a];
-        if (piVar10[0x14a] <= iVar29) {
-          iVar4 = iVar29;
+        iVar3 = piVar9[0x14a];
+        if (piVar9[0x14a] <= iVar25) {
+          iVar3 = iVar25;
         }
-        iVar29 = piVar10[-0xf0];
-        iVar15 = piVar10[0x3c];
-        iVar32 = piVar10[0x168];
-        iVar33 = iVar29;
-        if (iVar29 <= iVar25) {
-          iVar33 = iVar25;
+        iVar25 = piVar9[-0xf0];
+        iVar13 = piVar9[0x3c];
+        iVar28 = piVar9[0x168];
+        iVar29 = iVar25;
+        if (iVar25 <= iVar21) {
+          iVar29 = iVar21;
         }
-        s_entitySamples[(iVar11 + -4) % 10][lVar9] = iVar29;
-        iVar5 = iVar15;
-        if (iVar15 <= iVar28) {
-          iVar5 = iVar28;
+        s_entitySamples[(iVar10 + -4) % 10][lVar8] = iVar25;
+        iVar4 = iVar13;
+        if (iVar13 <= iVar24) {
+          iVar4 = iVar24;
         }
-        if (iVar32 <= iVar4) {
-          iVar32 = iVar4;
+        if (iVar28 <= iVar3) {
+          iVar28 = iVar3;
         }
-        iVar28 = piVar10[-0xd2];
-        s_entitySamples[(iVar11 + -5) % 10][lVar9] = iVar28;
-        iVar4 = piVar10[0x5a];
-        iVar11 = piVar10[-0x1e];
-        if (piVar10[-0x14a] <= iVar17) {
-          iVar11 = iStack_194;
+        iVar24 = piVar9[-0xd2];
+        s_entitySamples[(iVar10 + -5) % 10][lVar8] = iVar24;
+        iVar3 = piVar9[0x5a];
+        iVar10 = piVar9[-0x1e];
+        if (piVar9[-0x14a] <= iVar15) {
+          iVar10 = iStack_194;
         }
-        iVar17 = *piVar10;
-        if (piVar10[-300] <= iVar30) {
-          iVar17 = iVar11;
+        iVar15 = *piVar9;
+        if (piVar9[-300] <= iVar26) {
+          iVar15 = iVar10;
         }
-        if (iVar31 <= iVar16) {
-          iVar24 = iVar17;
+        if (iVar27 <= iVar14) {
+          iVar20 = iVar15;
         }
-        if (iVar29 <= iVar25) {
-          iVar15 = iVar24;
+        if (iVar25 <= iVar21) {
+          iVar13 = iVar20;
         }
-        iVar17 = iVar28;
-        iStack_194 = iVar4;
-        if (iVar28 <= iVar33) {
-          iVar17 = iVar33;
-          iStack_194 = iVar15;
+        iVar15 = iVar24;
+        iStack_194 = iVar3;
+        if (iVar24 <= iVar29) {
+          iVar15 = iVar29;
+          iStack_194 = iVar13;
         }
-        if (iVar4 <= iVar5) {
-          iVar4 = iVar5;
+        if (iVar3 <= iVar4) {
+          iVar3 = iVar4;
         }
-        iVar16 = piVar10[0x186];
-        if (piVar10[0x186] <= iVar32) {
-          iVar16 = iVar32;
+        iVar14 = piVar9[0x186];
+        if (piVar9[0x186] <= iVar28) {
+          iVar14 = iVar28;
         }
-        piVar10 = piVar10 + 0x96;
+        piVar9 = piVar9 + 0x96;
         iStack_190 = iStack_190 + 5;
       } while (iStack_190 < 10);
       if (iStack_194 != 0) {
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar7 = &scrPlaceFull;
+          pSVar6 = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
             if (activeScreenPlacementMode == SCRMODE_INVALID) {
-              iVar4 = 0x7f;
-              pcVar12 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+              iVar3 = 0x7f;
+              pcVar11 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
             }
             else {
-              iVar4 = 0x82;
-              pcVar12 = "Unsupported activeScreenPlacementMode";
+              iVar3 = 0x82;
+              pcVar11 = "Unsupported activeScreenPlacementMode";
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                               iVar4,ASSERT_TYPE_ASSERT,"",pcVar12);
+                               iVar3,ASSERT_TYPE_ASSERT,"",pcVar11);
           }
-          pSVar7 = scrPlaceViewDisplay + (int)param_1;
+          pSVar6 = scrPlaceViewDisplay + (int)localClientNum;
         }
-        UI_DrawHandlePic(pSVar7,auVar19._0_4_,fVar18 - fVar20,fVar22,fVar22,3,1,local_1b8,
+        UI_DrawHandlePic(pSVar6,auVar17._0_4_,fVar16 - w,w_00,w_00,3,1,local_1b8,
                          cgMedia.whiteMaterial);
-        pcVar12 = va("%s: %.1fx%.1fb (%.1f fields), max %ix%.1fb (%i f)");
+        pcVar11 = va("%s: %.1fx%.1fb (%.1f fields), max %ix%.1fb (%i f)");
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar7 = &scrPlaceFull;
+          pSVar6 = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
             if (activeScreenPlacementMode == SCRMODE_INVALID) {
-              iVar4 = 0x7f;
-              pcVar12 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+              iVar3 = 0x7f;
+              pcVar11 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
             }
             else {
-              iVar4 = 0x82;
-              pcVar12 = "Unsupported activeScreenPlacementMode";
+              iVar3 = 0x82;
+              pcVar11 = "Unsupported activeScreenPlacementMode";
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                               iVar4,ASSERT_TYPE_ASSERT,"",pcVar12);
+                               iVar3,ASSERT_TYPE_ASSERT,"",pcVar11);
           }
-          pSVar7 = scrPlaceViewDisplay + (int)param_1;
+          pSVar6 = scrPlaceViewDisplay + (int)localClientNum;
         }
-        CG_DrawStringExt(pSVar7,auVar19._0_4_,fVar18,pcVar12,local_1b8,0,1,fVar21,0);
-        fVar18 = fVar18 + fVar21;
+        CG_DrawStringExt(pSVar6,auVar17._0_4_,fVar16,pcVar11,local_1b8,0,1,fVar18,0);
+        fVar16 = fVar16 + fVar18;
       }
       local_18c = local_18c + 1;
     } while (local_18c < 0x1e);
-    iVar16 = 0;
-    iVar17 = 1;
-    iVar24 = 2;
-    iVar25 = 3;
-    iVar31 = 4;
-    iVar15 = 4;
-    iVar32 = 4;
-    iVar33 = 4;
-    fVar21 = 0.000625;
-    auVar23 = ZEXT464(0x3f800000);
-    iVar4 = 0;
-    lVar9 = 0;
-    iVar28 = 0;
-    iVar29 = 0;
-    iVar30 = 0;
-    iVar11 = 0;
+    iVar14 = 0;
+    iVar15 = 1;
+    iVar20 = 2;
+    iVar21 = 3;
+    iVar27 = 4;
+    iVar13 = 4;
+    iVar28 = 4;
+    iVar29 = 4;
+    fVar18 = 0.000625;
+    auVar19 = ZEXT464(0x3f800000);
+    iVar3 = 0;
+    lVar8 = 0;
+    iVar24 = 0;
+    iVar25 = 0;
+    iVar26 = 0;
+    iVar10 = 0;
     do {
-      aiStack_158[0] = iVar16 + iVar28;
-      aiStack_158[1] = iVar17 + iVar29;
-      aiStack_158[2] = iVar24 + iVar30;
-      aiStack_158[3] = iVar25 + iVar11;
-      aiStack_158[4] = iVar16 + iVar31;
-      aiStack_158[5] = iVar17 + iVar15;
-      aiStack_158[6] = iVar24 + iVar32;
-      aiStack_158[7] = iVar25 + iVar33;
-      aiStack_158[8] = iVar16 + 8;
-      aiStack_158[9] = iVar17 + 8;
-      aiStack_158[10] = iVar24 + 8;
-      aiStack_158[0xb] = iVar25 + 8;
-      aiStack_158[0xc] = iVar16 + 0xc;
-      aiStack_158[0xd] = iVar17 + 0xc;
-      aiStack_158[0xe] = iVar24 + 0xc;
-      aiStack_158[0xf] = iVar25 + 0xc;
-      piVar10 = aiStack_158 + 0x10;
-      iVar5 = 0x10;
+      aiStack_158[0] = iVar14 + iVar24;
+      aiStack_158[1] = iVar15 + iVar25;
+      aiStack_158[2] = iVar20 + iVar26;
+      aiStack_158[3] = iVar21 + iVar10;
+      aiStack_158[4] = iVar14 + iVar27;
+      aiStack_158[5] = iVar15 + iVar13;
+      aiStack_158[6] = iVar20 + iVar28;
+      aiStack_158[7] = iVar21 + iVar29;
+      aiStack_158[8] = iVar14 + 8;
+      aiStack_158[9] = iVar15 + 8;
+      aiStack_158[10] = iVar20 + 8;
+      aiStack_158[0xb] = iVar21 + 8;
+      aiStack_158[0xc] = iVar14 + 0xc;
+      aiStack_158[0xd] = iVar15 + 0xc;
+      aiStack_158[0xe] = iVar20 + 0xc;
+      aiStack_158[0xf] = iVar21 + 0xc;
+      piVar9 = aiStack_158 + 0x10;
+      iVar4 = 0x10;
       do {
-        *piVar10 = iVar5;
-        piVar10 = piVar10 + 1;
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 0x1e);
-      s_sampleNum = iVar4;
+        *piVar9 = iVar4;
+        piVar9 = piVar9 + 1;
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < 0x1e);
+      s_sampleNum = iVar3;
       qsort(aiStack_158,0x1e,4,CG_CompareEntityAnalysisSamples);
-      lVar14 = 0;
+      lVar12 = 0;
       do {
-        auVar1 = vminss_avx(ZEXT416((uint)((float)s_entitySamples[0][lVar9 + aiStack_158[lVar14]] *
-                                          fVar21)),auVar23._0_16_);
-        if (fVar27 < auVar1._0_4_) {
-          switch(aiStack_158[lVar14]) {
+        auVar1 = vminss_avx(ZEXT416((uint)((float)s_entitySamples[0][lVar8 + aiStack_158[lVar12]] *
+                                          fVar18)),auVar19._0_16_);
+        if (fVar23 < auVar1._0_4_) {
+          switch(aiStack_158[lVar12]) {
           case 0:
           case 0x1c:
-            pvVar13 = &colorOrange;
+            color = &colorOrange;
             break;
           case 1:
-            pvVar13 = &colorRed;
+            color = &colorRed;
             break;
           case 2:
-            pvVar13 = &colorGreen;
+            color = &colorGreen;
             break;
           case 3:
-            pvVar13 = &colorBlue;
+            color = &colorBlue;
             break;
           case 4:
-            pvVar13 = &colorLtGreen;
+            color = &colorLtGreen;
             break;
           case 5:
           case 0xc:
-            pvVar13 = &colorLtBlue;
+            color = &colorLtBlue;
             break;
           case 6:
-            pvVar13 = &colorMagenta;
+            color = &colorMagenta;
             break;
           case 7:
           case 10:
           case 0xd:
           case 0xe:
-            pvVar13 = &colorLtOrange;
+            color = &colorLtOrange;
             break;
           case 8:
-            pvVar13 = &colorLtGrey;
+            color = &colorLtGrey;
             break;
           case 9:
           case 0x12:
-            pvVar13 = &colorLtCyan;
+            color = &colorLtCyan;
             break;
           case 0xb:
-            pvVar13 = &colorMdYellow;
+            color = &colorMdYellow;
             break;
           default:
                     /* WARNING: Subroutine does not return */
@@ -1739,55 +1740,55 @@ void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t param_1)
                                "Missing handler for snapshot entity type %i");
           case 0x11:
           case 0x17:
-            pvVar13 = &colorDkCyan;
+            color = &colorDkCyan;
             break;
           case 0x13:
           case 0x14:
           case 0x15:
           case 0x18:
-            pvVar13 = &colorWhite;
+            color = &colorWhite;
             break;
           case 0x16:
-            pvVar13 = &colorGreenFaded;
+            color = &colorGreenFaded;
             break;
           case 0x19:
-            pvVar13 = &colorFacebookBlue;
+            color = &colorFacebookBlue;
             break;
           case 0x1a:
-            pvVar13 = &colorRedHeat;
+            color = &colorRedHeat;
             break;
           case 0x1d:
-            pvVar13 = &colorYellow;
+            color = &colorYellow;
           }
-          fVar18 = auVar1._0_4_ * auVar19._0_4_;
+          fVar16 = auVar1._0_4_ * auVar17._0_4_;
           if (activeScreenPlacementMode == SCRMODE_FULL) {
-            pSVar7 = &scrPlaceFull;
+            pSVar6 = &scrPlaceFull;
           }
           else {
             if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
               if (activeScreenPlacementMode == SCRMODE_INVALID) {
-                iVar4 = 0x7f;
-                pcVar12 = 
+                iVar3 = 0x7f;
+                pcVar11 = 
                 "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
               }
               else {
-                iVar4 = 0x82;
-                pcVar12 = "Unsupported activeScreenPlacementMode";
+                iVar3 = 0x82;
+                pcVar11 = "Unsupported activeScreenPlacementMode";
               }
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                                 iVar4,ASSERT_TYPE_ASSERT,"",pcVar12);
+                                 iVar3,ASSERT_TYPE_ASSERT,"",pcVar11);
             }
-            pSVar7 = scrPlaceViewDisplay + (int)param_1;
+            pSVar6 = scrPlaceViewDisplay + (int)localClientNum;
           }
-          UI_DrawHandlePic(pSVar7,(float)iVar4 * fVar20 + auVar26._0_4_,auVar19._0_4_ - fVar18,
-                           fVar20,fVar18,1,1,pvVar13,cgMedia.whiteMaterial);
+          UI_DrawHandlePic(pSVar6,(float)iVar3 * w + auVar22._0_4_,auVar17._0_4_ - fVar16,w,fVar16,1
+                           ,1,color,cgMedia.whiteMaterial);
         }
-        lVar14 = lVar14 + 1;
-      } while (lVar14 < 0x1e);
-      iVar4 = iVar4 + 1;
-      lVar9 = lVar9 + 0x1e;
-    } while (iVar4 < 10);
+        lVar12 = lVar12 + 1;
+      } while (lVar12 < 0x1e);
+      iVar3 = iVar3 + 1;
+      lVar8 = lVar8 + 0x1e;
+    } while (iVar3 < 10);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1819,26 +1820,26 @@ void __cdecl CG_DrawSnapshotEntityAnalysis(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_DrawPingAnalysis(LocalClientNum_t param_1)
+void __cdecl CG_DrawPingAnalysis(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
+  int clientNum;
   int iVar3;
+  ScreenPlacement *scrPlace;
+  ScreenPlacement *scrPlace_00;
+  int snapshotNum;
   int iVar4;
-  ScreenPlacement *pSVar5;
-  ScreenPlacement *pSVar6;
-  int iVar7;
-  int iVar8;
+  float s1;
+  float fVar5;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar8 [64];
+  float w;
+  float y;
+  float h;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   undefined1 auStackY_138 [32];
   float local_c8;
   float fStack_c4;
@@ -1847,14 +1848,14 @@ void __cdecl CG_DrawPingAnalysis(LocalClientNum_t param_1)
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
-  iVar3 = SV_GetPacketAnalysisClientNum();
-  if (-1 < iVar3) {
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
-    pSVar6 = ScrPlace_GetActivePlacement(param_1);
-    fVar16 = 10.0;
-    fVar17 = 520.0;
-    CG_DrawStringExt(pSVar6,520.0,100.0,"Ping",&colorWhite,0,1,10.0,0);
-    if ((uint)cl_maxLocalClients <= param_1) {
+  clientNum = SV_GetPacketAnalysisClientNum();
+  if (-1 < clientNum) {
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    scrPlace_00 = ScrPlace_GetActivePlacement(localClientNum);
+    h = 10.0;
+    fVar9 = 520.0;
+    CG_DrawStringExt(scrPlace_00,520.0,100.0,"Ping",&colorWhite,0,1,10.0,0);
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x94,
                          ASSERT_TYPE_ASSERT,
@@ -1868,55 +1869,55 @@ void __cdecl CG_DrawPingAnalysis(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,
                          "(BG_GameInterface_GameModeIsMP( ms_activeConnectionType ))","%s");
     }
-    if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+    if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x96,
                          ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
     }
-    if ((int)ClConnection::ms_connections[(int)param_1][0x914e]._padding_ < 1) {
+    if ((int)ClConnection::ms_connections[(int)localClientNum][0x914e]._padding_ < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0xab,
                          ASSERT_TYPE_ASSERT,"( m_packetBackupCount ) > ( 0 )","%s > %s\n\t%i, %i");
     }
-    iVar7 = (int)ClConnection::ms_connections[(int)param_1][0x914e]._padding_ + -1;
-    if (-1 < iVar7) {
-      iVar8 = iVar7 * 3;
-      fVar10 = 1.0;
-      fVar11 = 0.008;
-      fVar12 = 0.004;
-      auVar13 = ZEXT464(0x3e4ccccd);
-      fVar14 = 3.0;
-      fVar15 = 90.0;
-      fVar9 = 0.0;
+    snapshotNum = (int)ClConnection::ms_connections[(int)localClientNum][0x914e]._padding_ + -1;
+    if (-1 < snapshotNum) {
+      iVar4 = snapshotNum * 3;
+      fVar5 = 1.0;
+      fVar6 = 0.008;
+      fVar7 = 0.004;
+      auVar8 = ZEXT464(0x3e4ccccd);
+      w = 3.0;
+      y = 90.0;
+      s1 = 0.0;
       do {
-        iVar4 = SV_GetClientSnapshotPing(iVar3,iVar7);
-        if (iVar4 < 0) {
+        iVar3 = SV_GetClientSnapshotPing(clientNum,snapshotNum);
+        if (iVar3 < 0) {
           _local_c8 = 0;
           _fStack_c0 = 0x3f80000000000000;
         }
         else {
-          if (iVar4 < 100) {
-            fStack_c4 = fVar10 - (float)iVar4 * fVar11;
-            local_c8 = fVar9;
+          if (iVar3 < 100) {
+            fStack_c4 = fVar5 - (float)iVar3 * fVar6;
+            local_c8 = s1;
           }
-          else if (iVar4 < 200) {
-            fStack_c4 = fVar10 - (float)(iVar4 + -100) * fVar11;
+          else if (iVar3 < 200) {
+            fStack_c4 = fVar5 - (float)(iVar3 + -100) * fVar6;
             local_c8 = fStack_c4;
           }
           else {
-            auVar1 = vmaxss_avx(ZEXT416((uint)(fVar10 - (float)(iVar4 + -200) * fVar12)),
-                                auVar13._0_16_);
-            fStack_c4 = fVar9;
+            auVar1 = vmaxss_avx(ZEXT416((uint)(fVar5 - (float)(iVar3 + -200) * fVar7)),auVar8._0_16_
+                               );
+            fStack_c4 = s1;
             local_c8 = (float)auVar1._0_4_;
           }
-          fStack_bc = fVar10;
-          fStack_c0 = fVar9;
+          fStack_bc = fVar5;
+          fStack_c0 = s1;
         }
-        CL_DrawStretchPic(pSVar5,(float)iVar8 + fVar17,fVar15,fVar14,fVar16,1,1,fVar9,fVar9,fVar9,
-                          fVar9,(vec4_t *)&local_c8,cgMedia.whiteMaterial);
-        iVar8 = iVar8 + -3;
-        iVar7 = iVar7 + -1;
-      } while (-1 < iVar7);
+        CL_DrawStretchPic(scrPlace,(float)iVar4 + fVar9,y,w,h,1,1,s1,s1,s1,s1,(vec4_t *)&local_c8,
+                          cgMedia.whiteMaterial);
+        iVar4 = iVar4 + -3;
+        snapshotNum = snapshotNum + -1;
+      } while (-1 < snapshotNum);
     }
   }
   return;
@@ -1948,19 +1949,19 @@ void __cdecl CG_DrawPingAnalysis(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_DrawNetSnapshotAnalysis(LocalClientNum_t param_1)
+void __cdecl CG_DrawNetSnapshotAnalysis(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cgs_t *pcVar2;
   
-  bVar1 = CL_IsGameClientActive(param_1);
+  bVar1 = CL_IsGameClientActive(localClientNum);
   if (bVar1) {
-    pcVar2 = CG_GetLocalClientStaticGlobals(param_1);
+    pcVar2 = CG_GetLocalClientStaticGlobals(localClientNum);
     if ((pcVar2->localServer != 0) && ((net_showprofile->current).integer != 0)) {
-      CG_DrawPingAnalysis(param_1);
-      CG_DrawSnapshotAnalysis(param_1);
-      CG_DrawSnapshotEntityAnalysis(param_1);
+      CG_DrawPingAnalysis(localClientNum);
+      CG_DrawSnapshotAnalysis(localClientNum);
+      CG_DrawSnapshotEntityAnalysis(localClientNum);
       return;
     }
   }
@@ -1996,36 +1997,36 @@ void __cdecl CG_DrawNetSnapshotAnalysis(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_DrawLagometer(LocalClientNum_t param_1)
+void __cdecl CG_DrawLagometer(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  ScreenPlacement *pSVar3;
-  uint uVar4;
+  ScreenPlacement *scrPlace;
+  uint uVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  float fVar7;
+  float fVar6;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
+  undefined1 auVar12 [64];
+  float fVar13;
+  undefined1 auVar14 [64];
+  float x;
   undefined1 auVar15 [64];
   float fVar16;
-  undefined1 auVar17 [64];
+  float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  undefined4 uVar22;
-  undefined4 uVar23;
-  undefined4 uVar24;
-  vec4_t *pvVar25;
+  float h;
+  undefined4 uVar19;
+  undefined4 uVar20;
+  undefined4 uVar21;
+  vec4_t *pvVar22;
   
-  CG_GetLocalClientStaticGlobals(param_1);
+  CG_GetLocalClientStaticGlobals(localClientNum);
   pdVar1 = DVARBOOL_drawLagometer;
   if (DVARBOOL_drawLagometer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2042,140 +2043,139 @@ void __cdecl CG_DrawLagometer(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARVEC2_cg_lagometerPos);
     pdVar1 = DVARVEC2_cg_lagometerSize;
-    fVar20 = *(float *)((longlong)&pdVar2->current + 4);
-    fVar16 = (pdVar2->current).value;
+    fVar18 = *(float *)((longlong)&pdVar2->current + 4);
+    x = (pdVar2->current).value;
     if (DVARVEC2_cg_lagometerSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar18 = fVar20;
+    fVar16 = fVar18;
     Dvar_CheckFrontendServerThread(DVARVEC2_cg_lagometerSize);
-    auVar13 = ZEXT464((pdVar1->current).unsignedInt);
-    fVar21 = *(float *)((longlong)&pdVar1->current + 4);
-    pSVar3 = ScrPlace_GetActivePlacement(param_1);
-    UI_DrawHandlePic(pSVar3,fVar16,fVar18,auVar13._0_4_,fVar21,3,3,&colorBlack,cgMedia.whiteMaterial
-                    );
-    fVar12 = fVar21 * 0.2;
-    auVar15 = ZEXT464((uint)fVar12);
-    fVar19 = fVar12 * 0.01;
-    uVar4 = 0x80000000;
-    uVar22 = 0;
-    uVar23 = 0;
-    uVar24 = 0;
-    fVar7 = 2.0;
-    auVar17 = ZEXT464(0x3f800000);
-    iVar6 = 0;
-    fVar18 = fVar18 + fVar12;
-    fVar12 = 0.0;
+    auVar12 = ZEXT464((pdVar1->current).unsignedInt);
+    h = *(float *)((longlong)&pdVar1->current + 4);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_DrawHandlePic(scrPlace,x,fVar16,auVar12._0_4_,h,3,3,&colorBlack,cgMedia.whiteMaterial);
+    fVar11 = h * 0.2;
+    auVar14 = ZEXT464((uint)fVar11);
+    fVar17 = fVar11 * 0.01;
+    uVar3 = 0x80000000;
+    uVar19 = 0;
+    uVar20 = 0;
+    uVar21 = 0;
+    fVar6 = 2.0;
+    auVar15 = ZEXT464(0x3f800000);
     iVar5 = 0;
-    if (0.0 < auVar13._0_4_) {
-      fVar11 = 0.0;
-      fVar7 = 2.0;
+    fVar16 = fVar16 + fVar11;
+    fVar11 = 0.0;
+    iVar4 = 0;
+    if (0.0 < auVar12._0_4_) {
+      fVar10 = 0.0;
+      fVar6 = 2.0;
       do {
-        if (lagometer.timeDilationSamples[(lagometer.frameCount - iVar5) - 1U & 0x7f] == 0x7fffffff)
+        if (lagometer.timeDilationSamples[(lagometer.frameCount - iVar4) - 1U & 0x7f] == 0x7fffffff)
         {
-          pvVar25 = &colorRed;
-          fVar14 = auVar15._0_4_;
-          fVar10 = fVar14 * fVar7;
+          pvVar22 = &colorRed;
+          fVar13 = auVar14._0_4_;
+          fVar9 = fVar13 * fVar6;
 LAB_141e8a8bf:
-          fVar14 = fVar18 - fVar14;
+          fVar13 = fVar16 - fVar13;
 LAB_141e8a8ed:
-          CL_DrawStretchPic(pSVar3,(auVar13._0_4_ + fVar16) - fVar11,fVar14,auVar17._0_4_,fVar10,3,3
-                            ,fVar12,fVar12,fVar12,fVar12,pvVar25,cgMedia.whiteMaterial);
+          CL_DrawStretchPic(scrPlace,(auVar12._0_4_ + x) - fVar10,fVar13,auVar15._0_4_,fVar9,3,3,
+                            fVar11,fVar11,fVar11,fVar11,pvVar22,cgMedia.whiteMaterial);
         }
         else {
-          fVar10 = (float)lagometer.timeDilationSamples[(lagometer.frameCount - iVar5) - 1U & 0x7f]
-                   * fVar19;
-          if (fVar12 < fVar10) {
-            pvVar25 = &colorCyan;
-            auVar8 = vminss_avx(ZEXT416((uint)fVar10),auVar15._0_16_);
-            fVar10 = auVar8._0_4_;
-            fVar14 = fVar18;
+          fVar9 = (float)lagometer.timeDilationSamples[(lagometer.frameCount - iVar4) - 1U & 0x7f] *
+                  fVar17;
+          if (fVar11 < fVar9) {
+            pvVar22 = &colorCyan;
+            auVar7 = vminss_avx(ZEXT416((uint)fVar9),auVar14._0_16_);
+            fVar9 = auVar7._0_4_;
+            fVar13 = fVar16;
             goto LAB_141e8a8ed;
           }
-          if (fVar10 < fVar12) {
-            auVar8._0_4_ = (uint)fVar10 ^ uVar4;
-            auVar8._4_4_ = uVar22;
-            auVar8._8_4_ = uVar23;
-            auVar8._12_4_ = uVar24;
-            auVar8 = vminss_avx(auVar8,auVar15._0_16_);
-            fVar14 = auVar8._0_4_;
-            pvVar25 = &colorLtBlue;
-            fVar10 = fVar14;
+          if (fVar9 < fVar11) {
+            auVar7._0_4_ = (uint)fVar9 ^ uVar3;
+            auVar7._4_4_ = uVar19;
+            auVar7._8_4_ = uVar20;
+            auVar7._12_4_ = uVar21;
+            auVar7 = vminss_avx(auVar7,auVar14._0_16_);
+            fVar13 = auVar7._0_4_;
+            pvVar22 = &colorLtBlue;
+            fVar9 = fVar13;
             goto LAB_141e8a8bf;
           }
         }
-        iVar5 = iVar5 + 1;
-        fVar11 = (float)iVar5;
-      } while (fVar11 < auVar13._0_4_);
+        iVar4 = iVar4 + 1;
+        fVar10 = (float)iVar4;
+      } while (fVar10 < auVar12._0_4_);
     }
-    fVar19 = fVar21 * 0.00066666666;
-    fVar18 = fVar18 + auVar15._0_4_ * fVar7;
-    iVar5 = 0;
-    fVar7 = fVar12;
-    if (fVar12 < auVar13._0_4_) {
+    fVar17 = h * 0.00066666666;
+    fVar16 = fVar16 + auVar14._0_4_ * fVar6;
+    iVar4 = 0;
+    fVar6 = fVar11;
+    if (fVar11 < auVar12._0_4_) {
       do {
-        fVar11 = (float)lagometer.frameSamples[(lagometer.frameCount - iVar5) - 1U & 0x7f] * fVar19;
-        if (fVar11 <= fVar12) {
-          if (fVar11 < fVar12) {
-            pvVar25 = &colorBlue;
-            auVar9._0_4_ = (uint)fVar11 ^ uVar4;
-            auVar9._4_4_ = uVar22;
-            auVar9._8_4_ = uVar23;
-            auVar9._12_4_ = uVar24;
-            auVar8 = vminss_avx(auVar9,auVar15._0_16_);
-            fVar11 = auVar8._0_4_;
-            fVar10 = fVar18;
+        fVar10 = (float)lagometer.frameSamples[(lagometer.frameCount - iVar4) - 1U & 0x7f] * fVar17;
+        if (fVar10 <= fVar11) {
+          if (fVar10 < fVar11) {
+            pvVar22 = &colorBlue;
+            auVar8._0_4_ = (uint)fVar10 ^ uVar3;
+            auVar8._4_4_ = uVar19;
+            auVar8._8_4_ = uVar20;
+            auVar8._12_4_ = uVar21;
+            auVar7 = vminss_avx(auVar8,auVar14._0_16_);
+            fVar10 = auVar7._0_4_;
+            fVar9 = fVar16;
             goto LAB_141e8aa15;
           }
         }
         else {
-          pvVar25 = &colorYellow;
-          auVar8 = vminss_avx(ZEXT416((uint)fVar11),auVar15._0_16_);
-          fVar11 = auVar8._0_4_;
-          fVar10 = fVar18 - fVar11;
+          pvVar22 = &colorYellow;
+          auVar7 = vminss_avx(ZEXT416((uint)fVar10),auVar14._0_16_);
+          fVar10 = auVar7._0_4_;
+          fVar9 = fVar16 - fVar10;
 LAB_141e8aa15:
-          CL_DrawStretchPic(pSVar3,(auVar13._0_4_ + fVar16) - fVar7,fVar10,auVar17._0_4_,fVar11,3,3,
-                            fVar12,fVar12,fVar12,fVar12,pvVar25,cgMedia.whiteMaterial);
+          CL_DrawStretchPic(scrPlace,(auVar12._0_4_ + x) - fVar6,fVar9,auVar15._0_4_,fVar10,3,3,
+                            fVar11,fVar11,fVar11,fVar11,pvVar22,cgMedia.whiteMaterial);
         }
-        iVar5 = iVar5 + 1;
-        fVar7 = (float)iVar5;
-      } while ((float)iVar5 < auVar13._0_4_);
+        iVar4 = iVar4 + 1;
+        fVar6 = (float)iVar4;
+      } while ((float)iVar4 < auVar12._0_4_);
     }
-    auVar15 = ZEXT464((uint)(fVar21 * 0.5));
-    fVar18 = fVar21 * 0.5 * 0.0011111111;
-    fVar19 = fVar12;
-    if (fVar12 < auVar13._0_4_) {
+    auVar14 = ZEXT464((uint)(h * 0.5));
+    fVar16 = h * 0.5 * 0.0011111111;
+    fVar17 = fVar11;
+    if (fVar11 < auVar12._0_4_) {
       do {
-        uVar4 = (lagometer.snapshotCount - iVar6) - 1U & 0x7f;
-        fVar7 = (float)lagometer.snapshotSamples[uVar4];
-        if (fVar7 <= fVar12) {
-          if (fVar7 < fVar12) {
-            pvVar25 = &colorRed;
-            fVar11 = auVar15._0_4_;
-            fVar7 = (fVar21 + fVar20) - fVar11;
+        uVar3 = (lagometer.snapshotCount - iVar5) - 1U & 0x7f;
+        fVar6 = (float)lagometer.snapshotSamples[uVar3];
+        if (fVar6 <= fVar11) {
+          if (fVar6 < fVar11) {
+            pvVar22 = &colorRed;
+            fVar10 = auVar14._0_4_;
+            fVar6 = (h + fVar18) - fVar10;
             goto LAB_141e8ab42;
           }
         }
         else {
-          pvVar25 = &colorYellow;
-          if ((lagometer.snapshotFlags[uVar4] & 1) == 0) {
-            pvVar25 = &colorGreen;
+          pvVar22 = &colorYellow;
+          if ((lagometer.snapshotFlags[uVar3] & 1) == 0) {
+            pvVar22 = &colorGreen;
           }
-          auVar8 = vminss_avx(ZEXT416((uint)(fVar7 * fVar18)),auVar15._0_16_);
-          fVar11 = auVar8._0_4_;
-          fVar7 = (fVar21 + fVar20) - fVar11;
+          auVar7 = vminss_avx(ZEXT416((uint)(fVar6 * fVar16)),auVar14._0_16_);
+          fVar10 = auVar7._0_4_;
+          fVar6 = (h + fVar18) - fVar10;
 LAB_141e8ab42:
-          CL_DrawStretchPic(pSVar3,(auVar13._0_4_ + fVar16) - fVar19,fVar7,auVar17._0_4_,fVar11,3,3,
-                            fVar12,fVar12,fVar12,fVar12,pvVar25,cgMedia.whiteMaterial);
+          CL_DrawStretchPic(scrPlace,(auVar12._0_4_ + x) - fVar17,fVar6,auVar15._0_4_,fVar10,3,3,
+                            fVar11,fVar11,fVar11,fVar11,pvVar22,cgMedia.whiteMaterial);
         }
-        iVar6 = iVar6 + 1;
-        fVar19 = (float)iVar6;
-      } while ((float)iVar6 < auVar13._0_4_);
+        iVar5 = iVar5 + 1;
+        fVar17 = (float)iVar5;
+      } while ((float)iVar5 < auVar12._0_4_);
     }
   }
-  CG_DrawDisconnect(param_1);
+  CG_DrawDisconnect(localClientNum);
   return;
 }
 
@@ -2213,7 +2213,7 @@ LAB_141e8ab42:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t param_1)
+void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -2222,26 +2222,26 @@ void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t param_1)
   dvar_t *pdVar4;
   uint uVar5;
   int iVar6;
-  ScreenPlacement *pSVar7;
-  GfxFont *pGVar8;
-  vec4_t *pvVar9;
-  deathMonitorSample_t *pdVar10;
-  int iVar11;
-  int iVar12;
-  char cVar13;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  vec4_t *pvVar7;
+  deathMonitorSample_t *pdVar8;
+  int iVar9;
+  int iVar10;
+  char cVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [64];
   float fVar17;
   undefined1 auVar18 [64];
   float fVar19;
-  undefined1 auVar20 [64];
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
+  float fVar20;
+  float w;
+  float y;
+  float y_00;
+  float h;
   undefined1 auStackY_1a8 [32];
   char local_138;
   int local_134;
@@ -2263,7 +2263,7 @@ void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t param_1)
                        "(Dvar_GetBool_Internal_DebugName( DVARBOOL_cg_drawDeathMonitor, \"cg_drawDeathMonitor\" ))"
                        ,"%s");
   }
-  CG_GetLocalClientStaticGlobals(param_1);
+  CG_GetLocalClientStaticGlobals(localClientNum);
   pdVar3 = DVARVEC2_cg_deathMonitorPos;
   if (DVARVEC2_cg_deathMonitorPos == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2272,26 +2272,26 @@ void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARVEC2_cg_deathMonitorPos);
   pdVar4 = DVARVEC2_cg_deathMonitorSize;
-  fVar17 = (pdVar3->current).value;
-  fVar21 = *(float *)((longlong)&pdVar3->current + 4);
+  fVar15 = (pdVar3->current).value;
+  fVar19 = *(float *)((longlong)&pdVar3->current + 4);
   if (DVARVEC2_cg_deathMonitorSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  fVar15 = fVar17;
-  fVar16 = fVar21;
+  fVar13 = fVar15;
+  fVar14 = fVar19;
   Dvar_CheckFrontendServerThread(DVARVEC2_cg_deathMonitorSize);
-  fVar19 = (pdVar4->current).value;
-  fVar14 = *(float *)((longlong)&pdVar4->current + 4);
-  pSVar7 = ScrPlace_GetActivePlacement(param_1);
-  UI_DrawHandlePic(pSVar7,fVar15,fVar16,fVar19,fVar14,3,3,&colorBlack,cgMedia.whiteMaterial);
-  fVar14 = fVar14 * 0.33333334;
-  auVar20 = ZEXT464((uint)fVar14);
+  fVar17 = (pdVar4->current).value;
+  fVar12 = *(float *)((longlong)&pdVar4->current + 4);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  UI_DrawHandlePic(scrPlace,fVar13,fVar14,fVar17,fVar12,3,3,&colorBlack,cgMedia.whiteMaterial);
+  fVar12 = fVar12 * 0.33333334;
+  auVar18 = ZEXT464((uint)fVar12);
   local_138 = s_currentSnapIsWhite;
   iVar6 = 0;
-  fVar24 = fVar16 + fVar14;
-  if (LOCAL_CLIENT_1 < param_1) {
+  y = fVar14 + fVar12;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x525,
                        ASSERT_TYPE_ASSERT,
@@ -2301,126 +2301,126 @@ void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t param_1)
                       );
   }
   local_134 = 0;
-  auVar18 = ZEXT1264(ZEXT812(0));
-  if (0.0 < fVar19) {
-    fVar26 = 2.0;
-    fVar23 = 1.0;
-    fVar1 = fVar19 + fVar15;
-    fVar25 = fVar24 + 3.0;
-    fVar22 = 0.0;
-    iVar12 = s_currentSnapTime;
-    cVar13 = s_currentFrameIsWhite;
+  auVar16 = ZEXT1264(ZEXT812(0));
+  if (0.0 < fVar17) {
+    h = 2.0;
+    w = 1.0;
+    fVar1 = fVar17 + fVar13;
+    y_00 = y + 3.0;
+    fVar20 = 0.0;
+    iVar10 = s_currentSnapTime;
+    cVar11 = s_currentFrameIsWhite;
     do {
-      uVar5 = (s_deathMonitor[(int)param_1].sampleCount - local_134) - 1U & 0x7f;
-      pdVar10 = s_deathMonitor[(int)param_1].samples + uVar5;
-      iVar11 = iVar6;
+      uVar5 = (s_deathMonitor[(int)localClientNum].sampleCount - local_134) - 1U & 0x7f;
+      pdVar8 = s_deathMonitor[(int)localClientNum].samples + uVar5;
+      iVar9 = iVar6;
       if (local_134 == 0) {
-        if (pdVar10->snapTime != s_currentSnapTime) {
+        if (pdVar8->snapTime != s_currentSnapTime) {
           s_currentSnapIsWhite = s_currentSnapIsWhite == false;
-          s_currentSnapTime = pdVar10->snapTime;
+          s_currentSnapTime = pdVar8->snapTime;
         }
-        iVar6 = pdVar10->frameNumber;
-        iVar12 = s_currentSnapTime;
-        iVar11 = s_currentFrame;
+        iVar6 = pdVar8->frameNumber;
+        iVar10 = s_currentSnapTime;
+        iVar9 = s_currentFrame;
         local_138 = s_currentSnapIsWhite;
-        cVar13 = s_currentFrameIsWhite;
+        cVar11 = s_currentFrameIsWhite;
         if (iVar6 != s_currentFrame) {
           s_currentFrameIsWhite = s_currentFrameIsWhite == false;
-          iVar11 = iVar6;
+          iVar9 = iVar6;
           s_currentFrame = iVar6;
-          cVar13 = s_currentFrameIsWhite;
+          cVar11 = s_currentFrameIsWhite;
         }
       }
-      fVar15 = auVar18._0_4_;
-      if (auVar20._0_4_ < fVar15) {
+      fVar13 = auVar16._0_4_;
+      if (auVar18._0_4_ < fVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)(auVar20._0_4_ * pdVar10->health)),auVar18._0_16_);
-      auVar2 = vminss_avx(auVar2,auVar20._0_16_);
-      fVar22 = fVar1 - fVar22;
-      CL_DrawStretchPic(pSVar7,fVar22,fVar24 - auVar2._0_4_,fVar23,auVar2._0_4_,3,3,fVar15,fVar15,
-                        fVar15,fVar15,&colorGreen,cgMedia.whiteMaterial);
-      if (uVar5 == s_deathMonitor[(int)param_1].deathIdx) {
-        fVar15 = auVar18._0_4_;
-        CL_DrawStretchPic(pSVar7,fVar22,fVar24 - auVar20._0_4_,fVar23,auVar20._0_4_,3,3,fVar15,
-                          fVar15,fVar15,fVar15,&colorOrange,cgMedia.whiteMaterial);
+      auVar2 = vmaxss_avx(ZEXT416((uint)(auVar18._0_4_ * pdVar8->health)),auVar16._0_16_);
+      auVar2 = vminss_avx(auVar2,auVar18._0_16_);
+      fVar20 = fVar1 - fVar20;
+      CL_DrawStretchPic(scrPlace,fVar20,y - auVar2._0_4_,w,auVar2._0_4_,3,3,fVar13,fVar13,fVar13,
+                        fVar13,&colorGreen,cgMedia.whiteMaterial);
+      if (uVar5 == s_deathMonitor[(int)localClientNum].deathIdx) {
+        fVar13 = auVar16._0_4_;
+        CL_DrawStretchPic(scrPlace,fVar20,y - auVar18._0_4_,w,auVar18._0_4_,3,3,fVar13,fVar13,fVar13
+                          ,fVar13,&colorOrange,cgMedia.whiteMaterial);
       }
-      if (pdVar10->snapTime != iVar12) {
+      if (pdVar8->snapTime != iVar10) {
         local_138 = local_138 == '\0';
-        iVar12 = pdVar10->snapTime;
+        iVar10 = pdVar8->snapTime;
       }
-      pvVar9 = &colorBlack;
+      pvVar7 = &colorBlack;
       if (local_138 != '\0') {
-        pvVar9 = &colorWhite;
+        pvVar7 = &colorWhite;
       }
-      fVar15 = auVar18._0_4_;
-      CL_DrawStretchPic(pSVar7,fVar22,fVar24,fVar23,fVar26,3,3,fVar15,fVar15,fVar15,fVar15,pvVar9,
+      fVar13 = auVar16._0_4_;
+      CL_DrawStretchPic(scrPlace,fVar20,y,w,h,3,3,fVar13,fVar13,fVar13,fVar13,pvVar7,
                         cgMedia.whiteMaterial);
-      iVar6 = pdVar10->frameNumber;
-      if (iVar6 != iVar11) {
-        cVar13 = cVar13 == '\0';
+      iVar6 = pdVar8->frameNumber;
+      if (iVar6 != iVar9) {
+        cVar11 = cVar11 == '\0';
       }
-      if (iVar6 == iVar11 || iVar6 == iVar11) {
-        iVar6 = iVar11;
+      if (iVar6 == iVar9 || iVar6 == iVar9) {
+        iVar6 = iVar9;
       }
-      pvVar9 = &colorBlack;
-      if (cVar13 != '\0') {
-        pvVar9 = &colorWhite;
+      pvVar7 = &colorBlack;
+      if (cVar11 != '\0') {
+        pvVar7 = &colorWhite;
       }
-      fVar15 = auVar18._0_4_;
-      CL_DrawStretchPic(pSVar7,fVar22,fVar24 + fVar26,fVar23,fVar23,3,3,fVar15,fVar15,fVar15,fVar15,
-                        pvVar9,cgMedia.whiteMaterial);
-      fVar15 = auVar18._0_4_;
-      if (auVar20._0_4_ < fVar15) {
+      fVar13 = auVar16._0_4_;
+      CL_DrawStretchPic(scrPlace,fVar20,y + h,w,w,3,3,fVar13,fVar13,fVar13,fVar13,pvVar7,
+                        cgMedia.whiteMaterial);
+      fVar13 = auVar16._0_4_;
+      if (auVar18._0_4_ < fVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)((float)pdVar10->damageCount * auVar20._0_4_ * 0.01)),
-                          auVar18._0_16_);
-      auVar2 = vminss_avx(auVar2,auVar20._0_16_);
-      CL_DrawStretchPic(pSVar7,fVar22,fVar25,fVar23,auVar2._0_4_,3,3,fVar15,fVar15,fVar15,fVar15,
+      auVar2 = vmaxss_avx(ZEXT416((uint)((float)pdVar8->damageCount * auVar18._0_4_ * 0.01)),
+                          auVar16._0_16_);
+      auVar2 = vminss_avx(auVar2,auVar18._0_16_);
+      CL_DrawStretchPic(scrPlace,fVar20,y_00,w,auVar2._0_4_,3,3,fVar13,fVar13,fVar13,fVar13,
                         &colorRed,cgMedia.whiteMaterial);
-      fVar16 = auVar18._0_4_;
-      fVar15 = (float)pdVar10->damageEventCount * fVar14 * 0.2;
-      if (auVar20._0_4_ < fVar16) {
+      fVar14 = auVar16._0_4_;
+      fVar13 = (float)pdVar8->damageEventCount * fVar12 * 0.2;
+      if (auVar18._0_4_ < fVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar2 = vmaxss_avx(ZEXT416((uint)fVar15),auVar18._0_16_);
-      auVar2 = vminss_avx(auVar2,auVar20._0_16_);
-      CL_DrawStretchPic(pSVar7,fVar22,auVar2._0_4_ + fVar25,fVar23,fVar15,3,3,fVar16,fVar16,fVar16,
-                        fVar16,&colorYellow,cgMedia.whiteMaterial);
+      auVar2 = vmaxss_avx(ZEXT416((uint)fVar13),auVar16._0_16_);
+      auVar2 = vminss_avx(auVar2,auVar18._0_16_);
+      CL_DrawStretchPic(scrPlace,fVar20,auVar2._0_4_ + y_00,w,fVar13,3,3,fVar14,fVar14,fVar14,fVar14
+                        ,&colorYellow,cgMedia.whiteMaterial);
       local_134 = local_134 + 1;
-      fVar22 = (float)local_134;
-      fVar15 = fVar17;
-      fVar16 = fVar21;
-    } while (fVar22 < fVar19);
+      fVar20 = (float)local_134;
+      fVar13 = fVar15;
+      fVar14 = fVar19;
+    } while (fVar20 < fVar17);
   }
-  fVar14 = 0.2;
-  pGVar8 = UI_GetFontHandle(pSVar7,5,0.5);
-  fVar21 = fVar15 - 70.0;
-  iVar6 = UI_TextHeight(pGVar8,0.5);
-  fVar19 = (float)(iVar6 / 2);
-  fVar17 = fVar19 + fVar16;
-  if ((-1 < s_deathMonitor[(int)param_1].firstDamageIdx) &&
-     (-1 < s_deathMonitor[(int)param_1].deathIdx)) {
+  fVar12 = 0.2;
+  font = UI_GetFontHandle(scrPlace,5,0.5);
+  fVar19 = fVar13 - 70.0;
+  iVar6 = UI_TextHeight(font,0.5);
+  fVar17 = (float)(iVar6 / 2);
+  fVar15 = fVar17 + fVar14;
+  if ((-1 < s_deathMonitor[(int)localClientNum].firstDamageIdx) &&
+     (-1 < s_deathMonitor[(int)localClientNum].deathIdx)) {
     Com_sprintf(local_118,0x40,"TTK: %i");
-    UI_DrawText(pSVar7,local_118,0x40,pGVar8,fVar21,fVar17,3,3,fVar14,&colorWhite,3);
-    fVar17 = fVar17 + fVar19;
+    UI_DrawText(scrPlace,local_118,0x40,font,fVar19,fVar15,3,3,fVar12,&colorWhite,3);
+    fVar15 = fVar15 + fVar17;
     Com_sprintf(local_118,0x40,"Snaps: %i");
-    UI_DrawText(pSVar7,local_118,0x40,pGVar8,fVar21,fVar17,3,3,fVar14,&colorWhite,3);
-    fVar17 = fVar17 + fVar19;
+    UI_DrawText(scrPlace,local_118,0x40,font,fVar19,fVar15,3,3,fVar12,&colorWhite,3);
+    fVar15 = fVar15 + fVar17;
     Com_sprintf(local_118,0x40,"Frames: %i");
-    UI_DrawText(pSVar7,local_118,0x40,pGVar8,fVar21,fVar17,3,3,fVar14,&colorWhite,3);
+    UI_DrawText(scrPlace,local_118,0x40,font,fVar19,fVar15,3,3,fVar12,&colorWhite,3);
     Com_sprintf(local_118,0x40,"Dmg Events: %i");
-    UI_DrawText(pSVar7,local_118,0x40,pGVar8,fVar21,fVar19 + fVar17,3,3,fVar14,&colorWhite,3);
+    UI_DrawText(scrPlace,local_118,0x40,font,fVar19,fVar17 + fVar15,3,3,fVar12,&colorWhite,3);
   }
   Com_sprintf(local_118,0x40,"Time: %04i Snap: %04i");
-  UI_DrawText(pSVar7,local_118,0x40,pGVar8,fVar15,fVar16,3,3,fVar14,&colorWhite,3);
+  UI_DrawText(scrPlace,local_118,0x40,font,fVar13,fVar14,3,3,fVar12,&colorWhite,3);
   return;
 }
 
@@ -2447,25 +2447,25 @@ void __cdecl CG_DrawNetMP_DrawDeathMonitor(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_DrawEntityCount(LocalClientNum_t param_1)
+void __cdecl CG_DrawEntityCount(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  ScreenPlacement *pSVar3;
-  char *pcVar4;
-  ScreenPlacement *pSVar5;
-  uint uVar6;
-  int iVar7;
+  ScreenPlacement *scrPlace;
+  char *string;
+  ScreenPlacement *scrPlace_00;
+  uint uVar3;
+  int iVar4;
+  float fVar5;
+  float fVar6;
+  float fVar7;
   float fVar8;
+  float x;
   float fVar9;
+  float w;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  vec4_t *pvVar16;
+  vec4_t *pvVar11;
   
   pdVar1 = DVARVEC2_drawEntityCountPos;
   if (DVARVEC2_drawEntityCountPos == (dvar_t *)0x0) {
@@ -2474,58 +2474,58 @@ void __cdecl CG_DrawEntityCount(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC2_drawEntityCountPos);
-  fVar15 = (pdVar1->current).value;
-  fVar10 = *(float *)((longlong)&pdVar1->current + 4);
-  pSVar3 = ScrPlace_GetActivePlacement(param_1);
+  fVar10 = (pdVar1->current).value;
+  fVar7 = *(float *)((longlong)&pdVar1->current + 4);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
   pdVar1 = DVARINT_drawEntityCountSize;
   if (DVARINT_drawEntityCountSize != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_drawEntityCountSize);
     pdVar2 = DVARINT_drawEntityCountSize;
-    fVar14 = (float)(pdVar1->current).integer;
+    w = (float)(pdVar1->current).integer;
     if (DVARINT_drawEntityCountSize != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARINT_drawEntityCountSize);
-      fVar11 = (float)(pdVar2->current).integer;
-      pcVar4 = va("Snp%3i Arc%3i All%3i Chg%3i");
-      fVar9 = fVar15 - 50.0;
-      fVar13 = fVar10 + fVar11;
-      fVar8 = fVar13 + 18.0;
-      pSVar5 = ScrPlace_GetActivePlacement(param_1);
-      iVar7 = 0;
-      CG_DrawStringExt(pSVar5,fVar9,fVar8,pcVar4,&colorWhite,0,1,10.0,0);
-      UI_DrawHandlePic(pSVar3,fVar15,fVar10,fVar14,fVar11,1,1,&colorBlack,cgMedia.whiteMaterial);
-      fVar11 = fVar11 * 0.0015384615;
-      fVar10 = 0.0;
-      if (0.0 < fVar14) {
-        fVar9 = 1.0;
-        fVar15 = fVar15 + fVar14;
-        fVar8 = 0.0;
+      fVar8 = (float)(pdVar2->current).integer;
+      string = va("Snp%3i Arc%3i All%3i Chg%3i");
+      fVar6 = fVar10 - 50.0;
+      fVar9 = fVar7 + fVar8;
+      fVar5 = fVar9 + 18.0;
+      scrPlace_00 = ScrPlace_GetActivePlacement(localClientNum);
+      iVar4 = 0;
+      CG_DrawStringExt(scrPlace_00,fVar6,fVar5,string,&colorWhite,0,1,10.0,0);
+      UI_DrawHandlePic(scrPlace,fVar10,fVar7,w,fVar8,1,1,&colorBlack,cgMedia.whiteMaterial);
+      fVar8 = fVar8 * 0.0015384615;
+      fVar7 = 0.0;
+      if (0.0 < w) {
+        fVar6 = 1.0;
+        fVar10 = fVar10 + w;
+        fVar5 = 0.0;
         do {
-          uVar6 = (lagometer.frameCount - iVar7) - 1U & 0x7f;
-          fVar12 = (fVar15 - fVar8) - fVar9;
-          fVar8 = (float)lagometer.entityAllSamples[uVar6] * fVar11;
-          if (lagometer.entityAllSamples[uVar6] < 500) {
-            pvVar16 = &colorBlue;
+          uVar3 = (lagometer.frameCount - iVar4) - 1U & 0x7f;
+          x = (fVar10 - fVar5) - fVar6;
+          fVar5 = (float)lagometer.entityAllSamples[uVar3] * fVar8;
+          if (lagometer.entityAllSamples[uVar3] < 500) {
+            pvVar11 = &colorBlue;
           }
           else {
-            pvVar16 = &colorRed;
+            pvVar11 = &colorRed;
           }
-          CL_DrawStretchPic(pSVar3,fVar12,fVar13 - fVar8,fVar9,fVar8,1,1,fVar10,fVar10,fVar9,fVar9,
-                            pvVar16,cgMedia.whiteMaterial);
-          fVar8 = (float)lagometer.archivedEntitySamples[uVar6] * fVar11;
-          if (lagometer.archivedEntitySamples[uVar6] < 300) {
-            pvVar16 = &colorMdCyan;
+          CL_DrawStretchPic(scrPlace,x,fVar9 - fVar5,fVar6,fVar5,1,1,fVar7,fVar7,fVar6,fVar6,pvVar11
+                            ,cgMedia.whiteMaterial);
+          fVar5 = (float)lagometer.archivedEntitySamples[uVar3] * fVar8;
+          if (lagometer.archivedEntitySamples[uVar3] < 300) {
+            pvVar11 = &colorMdCyan;
           }
           else {
-            pvVar16 = &colorOrange;
+            pvVar11 = &colorOrange;
           }
-          CL_DrawStretchPic(pSVar3,fVar12,fVar13 - fVar8,fVar9,fVar8,1,1,fVar10,fVar10,fVar9,fVar9,
-                            pvVar16,cgMedia.whiteMaterial);
-          fVar8 = (float)lagometer.changedEntitySamples[uVar6] * fVar11;
-          CL_DrawStretchPic(pSVar3,fVar12,fVar13 - fVar8,fVar9,fVar8,1,1,fVar10,fVar10,fVar9,fVar9,
+          CL_DrawStretchPic(scrPlace,x,fVar9 - fVar5,fVar6,fVar5,1,1,fVar7,fVar7,fVar6,fVar6,pvVar11
+                            ,cgMedia.whiteMaterial);
+          fVar5 = (float)lagometer.changedEntitySamples[uVar3] * fVar8;
+          CL_DrawStretchPic(scrPlace,x,fVar9 - fVar5,fVar6,fVar5,1,1,fVar7,fVar7,fVar6,fVar6,
                             &colorWhite,cgMedia.whiteMaterial);
-          iVar7 = iVar7 + 1;
-          fVar8 = (float)iVar7;
-        } while (fVar8 < fVar14);
+          iVar4 = iVar4 + 1;
+          fVar5 = (float)iVar4;
+        } while (fVar5 < w);
       }
       return;
     }
@@ -2568,26 +2568,26 @@ void __cdecl CG_DrawEntityCount(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_DrawServerBandwidth(LocalClientNum_t param_1)
+void __cdecl CG_DrawServerBandwidth(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   int iVar4;
-  ScreenPlacement *pSVar5;
-  char *pcVar6;
-  ScreenPlacement *pSVar7;
-  vec4_t *pvVar8;
-  int iVar9;
-  float fVar10;
+  ScreenPlacement *scrPlace;
+  char *string;
+  ScreenPlacement *scrPlace_00;
+  vec4_t *pvVar5;
+  int iVar6;
+  float fVar7;
+  float fVar8;
+  float w;
+  float fVar9;
+  float w_00;
+  undefined1 auVar10 [64];
   float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
-  undefined1 auVar17 [64];
+  undefined1 auVar12 [64];
   
   pdVar2 = DVARVEC2_drawServerBandwidthPos;
   if (DVARVEC2_drawServerBandwidthPos == (dvar_t *)0x0) {
@@ -2596,53 +2596,52 @@ void __cdecl CG_DrawServerBandwidth(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC2_drawServerBandwidthPos);
-  fVar11 = (float)(pdVar2->current).integer;
-  fVar13 = *(float *)((longlong)&pdVar2->current + 4);
-  pSVar5 = ScrPlace_GetActivePlacement(param_1);
+  fVar8 = (float)(pdVar2->current).integer;
+  fVar9 = *(float *)((longlong)&pdVar2->current + 4);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
   pdVar2 = DVARINT_drawEntityCountSize;
   if (DVARINT_drawEntityCountSize != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_drawEntityCountSize);
     pdVar3 = DVARINT_drawEntityCountSize;
-    fVar14 = (float)(pdVar2->current).integer;
+    w_00 = (float)(pdVar2->current).integer;
     if (DVARINT_drawEntityCountSize != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARINT_drawEntityCountSize);
-      auVar15 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(pdVar3->current).integer));
+      auVar10 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(pdVar3->current).integer));
       iVar4 = Live_GetNecessaryBandwidth(cls.maxClients);
-      iVar9 = (int)((float)iVar4 * 0.0008789062);
+      iVar6 = (int)((float)iVar4 * 0.0008789062);
       iVar4 = lagometer.serverBandwidth[lagometer.frameCount & 0x7f];
-      pcVar6 = va("kbps: %3i");
-      pSVar7 = ScrPlace_GetActivePlacement(param_1);
-      pvVar8 = &colorRed;
-      if (iVar4 <= iVar9) {
-        pvVar8 = &colorWhite;
+      string = va("kbps: %3i");
+      scrPlace_00 = ScrPlace_GetActivePlacement(localClientNum);
+      pvVar5 = &colorRed;
+      if (iVar4 <= iVar6) {
+        pvVar5 = &colorWhite;
       }
       iVar4 = 0;
-      fVar16 = fVar13 + auVar15._0_4_;
-      CG_DrawStringExt(pSVar7,fVar11 - 50.0,fVar16 + 18.0,pcVar6,pvVar8,0,1,10.0,0);
-      UI_DrawHandlePic(pSVar5,fVar11,fVar13,fVar14,auVar15._0_4_,1,1,&colorBlack,
-                       cgMedia.whiteMaterial);
-      fVar13 = 0.0;
-      auVar17 = ZEXT1664(CONCAT124(auVar15._4_12_,auVar15._0_4_ / (float)iVar9));
-      if (0.0 < fVar14) {
-        fVar11 = fVar11 + fVar14;
-        fVar12 = 1.0;
-        fVar10 = 0.0;
+      fVar11 = fVar9 + auVar10._0_4_;
+      CG_DrawStringExt(scrPlace_00,fVar8 - 50.0,fVar11 + 18.0,string,pvVar5,0,1,10.0,0);
+      UI_DrawHandlePic(scrPlace,fVar8,fVar9,w_00,auVar10._0_4_,1,1,&colorBlack,cgMedia.whiteMaterial
+                      );
+      fVar9 = 0.0;
+      auVar12 = ZEXT1664(CONCAT124(auVar10._4_12_,auVar10._0_4_ / (float)iVar6));
+      if (0.0 < w_00) {
+        fVar8 = fVar8 + w_00;
+        w = 1.0;
+        fVar7 = 0.0;
         do {
           auVar1 = vminss_avx(ZEXT416((uint)((float)lagometer.serverBandwidth
                                                     [(lagometer.frameCount - iVar4) - 1U & 0x7f] *
-                                            auVar17._0_4_)),auVar15._0_16_);
-          if (lagometer.serverBandwidth[(lagometer.frameCount - iVar4) - 1U & 0x7f] < iVar9) {
-            pvVar8 = &colorBlue;
+                                            auVar12._0_4_)),auVar10._0_16_);
+          if (lagometer.serverBandwidth[(lagometer.frameCount - iVar4) - 1U & 0x7f] < iVar6) {
+            pvVar5 = &colorBlue;
           }
           else {
-            pvVar8 = &colorRed;
+            pvVar5 = &colorRed;
           }
-          CL_DrawStretchPic(pSVar5,(fVar11 - fVar10) - fVar12,fVar16 - auVar1._0_4_,fVar12,
-                            auVar1._0_4_,1,1,fVar13,fVar13,fVar12,fVar12,pvVar8,
-                            cgMedia.whiteMaterial);
+          CL_DrawStretchPic(scrPlace,(fVar8 - fVar7) - w,fVar11 - auVar1._0_4_,w,auVar1._0_4_,1,1,
+                            fVar9,fVar9,w,w,pvVar5,cgMedia.whiteMaterial);
           iVar4 = iVar4 + 1;
-          fVar10 = (float)iVar4;
-        } while (fVar10 < fVar14);
+          fVar7 = (float)iVar4;
+        } while (fVar7 < w_00);
       }
       return;
     }
@@ -2684,77 +2683,76 @@ void __cdecl CG_DrawServerBandwidth(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_DrawDisconnectPercentage(LocalClientNum_t param_1)
+void __cdecl CG_DrawDisconnectPercentage(LocalClientNum_t localClientNum)
 
 {
   SvClientConnectionState SVar1;
-  float fVar2;
-  bool bVar3;
-  ScreenPlacement *pSVar4;
-  PartyData *pPVar5;
-  SvClient *pSVar6;
-  SvClient *pSVar7;
-  ClActiveClientMP *pCVar8;
-  uint uVar9;
+  float y;
+  bool bVar2;
+  ScreenPlacement *scrPlace;
+  PartyData *party;
+  SvClient *pSVar3;
+  SvClient *pSVar4;
+  ClActiveClientMP *pCVar5;
+  uint clientNum;
+  float fVar6;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
   float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
+  float x;
+  float x_00;
+  undefined1 auVar12 [64];
   
-  pSVar4 = ScrPlace_GetActivePlacement(param_1);
-  bVar3 = Com_IsAnyLocalServerRunning();
-  if (bVar3) {
-    pPVar5 = Live_GetCurrentParty();
-    uVar9 = 0;
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  bVar2 = Com_IsAnyLocalServerRunning();
+  if (bVar2) {
+    party = Live_GetCurrentParty();
+    clientNum = 0;
     if (0 < (int)SvClient::ms_clientCount) {
-      fVar11 = 6.0;
-      fVar12 = 1.0;
-      fVar14 = -20.0;
-      fVar15 = 650.0;
-      fVar16 = -716.0;
-      fVar17 = -66.0;
-      auVar18 = ZEXT464(0xc4348000);
+      fVar7 = 6.0;
+      fVar8 = 1.0;
+      fVar10 = -20.0;
+      fVar11 = 650.0;
+      x = -716.0;
+      x_00 = -66.0;
+      auVar12 = ZEXT464(0xc4348000);
       do {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar6 = SvClient::GetCommonClient(uVar9);
-        pSVar7 = SvClient::GetCommonClient(uVar9);
-        SVar1 = pSVar7->state;
-        if ((((SVar1 == CS_ZOMBIE) || ((int)pSVar6[0x357]._padding_ == 0)) &&
-            (bVar3 = NetConnection::IsLoopback
+        pSVar3 = SvClient::GetCommonClient(clientNum);
+        pSVar4 = SvClient::GetCommonClient(clientNum);
+        SVar1 = pSVar4->state;
+        if ((((SVar1 == CS_ZOMBIE) || ((int)pSVar3[0x357]._padding_ == 0)) &&
+            (bVar2 = NetConnection::IsLoopback
                                ((NetConnection *)
-                                (pSVar6[0x282].lastUsercmd.sightedClientsMask.data + 6)), !bVar3))
-           && ((SVar1 != CS_FREE || (bVar3 = Party_IsMemberRegistered(pPVar5,uVar9), bVar3)))) {
-          fVar10 = I_fclamp(*(float *)&pSVar6[0x45b].lastUsercmd.upmove,0.0,fVar12);
-          fVar2 = (float)(int)(uVar9 + 1) * fVar14;
-          auVar13 = ZEXT464((uint)fVar2);
-          UI_DrawHandlePic(pSVar4,fVar16,fVar2,fVar10 * fVar15,fVar11,3,3,&colorWhite,
-                           cls.whiteMaterial);
-          UI_DrawHandlePic(pSVar4,fVar17,auVar13._0_4_,fVar11,fVar11,3,3,&colorWhite,
-                           cls.whiteMaterial);
-          UI_DrawHandlePic(pSVar4,auVar18._0_4_,auVar13._0_4_,fVar11,fVar11,3,3,&colorWhite,
+                                (pSVar3[0x282].lastUsercmd.sightedClientsMask.data + 6)), !bVar2))
+           && ((SVar1 != CS_FREE || (bVar2 = Party_IsMemberRegistered(party,clientNum), bVar2)))) {
+          fVar6 = I_fclamp(*(float *)&pSVar3[0x45b].lastUsercmd.upmove,0.0,fVar8);
+          y = (float)(int)(clientNum + 1) * fVar10;
+          auVar9 = ZEXT464((uint)y);
+          UI_DrawHandlePic(scrPlace,x,y,fVar6 * fVar11,fVar7,3,3,&colorWhite,cls.whiteMaterial);
+          UI_DrawHandlePic(scrPlace,x_00,auVar9._0_4_,fVar7,fVar7,3,3,&colorWhite,cls.whiteMaterial)
+          ;
+          UI_DrawHandlePic(scrPlace,auVar12._0_4_,auVar9._0_4_,fVar7,fVar7,3,3,&colorWhite,
                            cls.whiteMaterial);
         }
-        uVar9 = uVar9 + 1;
-      } while ((int)uVar9 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
   }
   else {
-    pCVar8 = ClActiveClientMP::GetClientMP(param_1);
-    fVar11 = I_fclamp(pCVar8->disconnectPercentage,0.0,1.0);
-    fVar12 = -20.0;
-    fVar14 = 6.0;
-    UI_DrawHandlePic(pSVar4,-716.0,-20.0,fVar11 * 650.0,6.0,3,3,&colorWhite,cls.whiteMaterial);
-    UI_DrawHandlePic(pSVar4,-66.0,fVar12,fVar14,fVar14,3,3,&colorWhite,cls.whiteMaterial);
-    UI_DrawHandlePic(pSVar4,-722.0,fVar12,fVar14,fVar14,3,3,&colorWhite,cls.whiteMaterial);
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
+    fVar7 = I_fclamp(pCVar5->disconnectPercentage,0.0,1.0);
+    fVar8 = -20.0;
+    fVar10 = 6.0;
+    UI_DrawHandlePic(scrPlace,-716.0,-20.0,fVar7 * 650.0,6.0,3,3,&colorWhite,cls.whiteMaterial);
+    UI_DrawHandlePic(scrPlace,-66.0,fVar8,fVar10,fVar10,3,3,&colorWhite,cls.whiteMaterial);
+    UI_DrawHandlePic(scrPlace,-722.0,fVar8,fVar10,fVar10,3,3,&colorWhite,cls.whiteMaterial);
   }
   return;
 }
@@ -2782,25 +2780,25 @@ void __cdecl CG_DrawDisconnectPercentage(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_DrawServerKillcamData(LocalClientNum_t param_1)
+void __cdecl CG_DrawServerKillcamData(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  ScreenPlacement *pSVar4;
-  char *pcVar5;
-  ScreenPlacement *pSVar6;
-  int iVar7;
-  float fVar8;
+  ScreenPlacement *scrPlace;
+  char *string;
+  ScreenPlacement *scrPlace_00;
+  int iVar4;
+  float fVar5;
+  float fVar6;
+  float w;
+  float fVar7;
+  float s1;
+  float w_00;
+  undefined1 auVar8 [64];
   float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  vec4_t *pvVar16;
+  vec4_t *color;
   
   pdVar2 = DVARVEC2_drawKillcamDataPos;
   if (DVARVEC2_drawKillcamDataPos == (dvar_t *)0x0) {
@@ -2809,46 +2807,45 @@ void __cdecl CG_DrawServerKillcamData(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC2_drawKillcamDataPos);
-  fVar9 = (float)(pdVar2->current).integer;
-  fVar11 = *(float *)((longlong)&pdVar2->current + 4);
-  pSVar4 = ScrPlace_GetActivePlacement(param_1);
+  fVar6 = (float)(pdVar2->current).integer;
+  fVar7 = *(float *)((longlong)&pdVar2->current + 4);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
   pdVar2 = DVARINT_drawKillcamDataSize;
   if (DVARINT_drawKillcamDataSize != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_drawKillcamDataSize);
     pdVar3 = DVARINT_drawKillcamDataSize;
-    fVar13 = (float)(pdVar2->current).integer;
+    w_00 = (float)(pdVar2->current).integer;
     if (DVARINT_drawKillcamDataSize != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARINT_drawKillcamDataSize);
-      auVar14 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(pdVar3->current).integer));
-      pcVar5 = va("killcam: %3i");
-      pSVar6 = ScrPlace_GetActivePlacement(param_1);
-      iVar7 = 0;
-      fVar15 = fVar11 + auVar14._0_4_;
-      CG_DrawStringExt(pSVar6,fVar9 - 50.0,fVar15 + 18.0,pcVar5,&colorWhite,0,1,10.0,0);
-      UI_DrawHandlePic(pSVar4,fVar9,fVar11,fVar13,auVar14._0_4_,1,1,&colorBlack,
-                       cgMedia.whiteMaterial);
-      fVar11 = auVar14._0_4_ * 5e-05;
-      fVar12 = 0.0;
-      if (0.0 < fVar13) {
-        fVar9 = fVar9 + fVar13;
-        fVar10 = 1.0;
-        fVar8 = 0.0;
+      auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(pdVar3->current).integer));
+      string = va("killcam: %3i");
+      scrPlace_00 = ScrPlace_GetActivePlacement(localClientNum);
+      iVar4 = 0;
+      fVar9 = fVar7 + auVar8._0_4_;
+      CG_DrawStringExt(scrPlace_00,fVar6 - 50.0,fVar9 + 18.0,string,&colorWhite,0,1,10.0,0);
+      UI_DrawHandlePic(scrPlace,fVar6,fVar7,w_00,auVar8._0_4_,1,1,&colorBlack,cgMedia.whiteMaterial)
+      ;
+      fVar7 = auVar8._0_4_ * 5e-05;
+      s1 = 0.0;
+      if (0.0 < w_00) {
+        fVar6 = fVar6 + w_00;
+        w = 1.0;
+        fVar5 = 0.0;
         do {
           auVar1 = vminss_avx(ZEXT416((uint)((float)lagometer.killcamTimes
-                                                    [(lagometer.frameCount - iVar7) - 1U & 0x7f] *
-                                            fVar11)),auVar14._0_16_);
-          if (lagometer.killcamTimes[(lagometer.frameCount - iVar7) - 1U & 0x7f] < 10000) {
-            pvVar16 = &colorRed;
+                                                    [(lagometer.frameCount - iVar4) - 1U & 0x7f] *
+                                            fVar7)),auVar8._0_16_);
+          if (lagometer.killcamTimes[(lagometer.frameCount - iVar4) - 1U & 0x7f] < 10000) {
+            color = &colorRed;
           }
           else {
-            pvVar16 = &colorBlue;
+            color = &colorBlue;
           }
-          CL_DrawStretchPic(pSVar4,(fVar9 - fVar8) - fVar10,fVar15 - auVar1._0_4_,fVar10,
-                            auVar1._0_4_,1,1,fVar12,fVar12,fVar10,fVar10,pvVar16,
-                            cgMedia.whiteMaterial);
-          iVar7 = iVar7 + 1;
-          fVar8 = (float)iVar7;
-        } while (fVar8 < fVar13);
+          CL_DrawStretchPic(scrPlace,(fVar6 - fVar5) - w,fVar9 - auVar1._0_4_,w,auVar1._0_4_,1,1,s1,
+                            s1,w,w,color,cgMedia.whiteMaterial);
+          iVar4 = iVar4 + 1;
+          fVar5 = (float)iVar4;
+        } while (fVar5 < w_00);
       }
       return;
     }
@@ -2897,45 +2894,44 @@ void __cdecl CG_DrawServerKillcamData(LocalClientNum_t param_1)
 
 void __cdecl
 CG_Debug_DrawHiContrastColumn
-          (LocalClientNum_t param_1,char *param_2,char *param_3,bool param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,char *headerText,char *text,bool isWhite,float positionX,
+          float width)
 
 {
-  ScreenPlacement *pSVar1;
-  GfxFont *pGVar2;
-  GfxFont *pGVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  GfxFont *font_00;
+  float y;
+  float fVar1;
+  float fVar2;
   undefined1 auStackY_f8 [32];
   vec4_t local_88;
   vec4_t local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pSVar1 = ScrPlace_GetActivePlacement(param_1);
-  pGVar2 = UI_GetFontHandle(pSVar1,FONT_TYPE,FONT_SCALE);
-  pGVar3 = UI_GetFontHandle(pSVar1,FONT_TYPE,HEADER_FONT_SCALE);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  font = UI_GetFontHandle(scrPlace,FONT_TYPE,FONT_SCALE);
+  font_00 = UI_GetFontHandle(scrPlace,FONT_TYPE,HEADER_FONT_SCALE);
   local_78 = colorBlack;
   local_88 = colorWhite;
-  if (param_4) {
+  if (isWhite) {
     local_78 = colorWhite;
     local_88 = colorBlack;
   }
-  CL_DrawStretchPic(pSVar1,param_5,BAR_Y,BAR_W,BAR_H,4,4,0.0,0.0,1.0,1.0,&local_78,
+  CL_DrawStretchPic(scrPlace,positionX,BAR_Y,BAR_W,BAR_H,4,4,0.0,0.0,1.0,1.0,&local_78,
                     cgMedia.whiteMaterial);
-  UI_DrawText(pSVar1,param_2,0x24,pGVar3,param_5 + TEXT_X_OFFSET,TEXT_Y,4,4,HEADER_FONT_SCALE,
-              &local_88,3);
-  fVar6 = 480.0;
-  fVar4 = TEXT_Y + HEADER_TEXT_OFFSET_Y;
-  fVar5 = HEADER_TEXT_OFFSET_Y;
-  if (fVar4 < 480.0) {
+  UI_DrawText(scrPlace,headerText,0x24,font_00,positionX + TEXT_X_OFFSET,TEXT_Y,4,4,
+              HEADER_FONT_SCALE,&local_88,3);
+  fVar2 = 480.0;
+  y = TEXT_Y + HEADER_TEXT_OFFSET_Y;
+  fVar1 = HEADER_TEXT_OFFSET_Y;
+  if (y < 480.0) {
     do {
-      UI_DrawText(pSVar1,param_3,0x24,pGVar2,param_5 + TEXT_X_OFFSET,fVar4,4,4,FONT_SCALE,&local_88,
-                  3);
-      fVar5 = fVar5 + TEXT_Y_OFFSET;
-      fVar4 = TEXT_Y + fVar5;
-    } while (fVar4 < fVar6);
+      UI_DrawText(scrPlace,text,0x24,font,positionX + TEXT_X_OFFSET,y,4,4,FONT_SCALE,&local_88,3);
+      fVar1 = fVar1 + TEXT_Y_OFFSET;
+      y = TEXT_Y + fVar1;
+    } while (y < fVar2);
   }
   return;
 }
@@ -2944,7 +2940,7 @@ CG_Debug_DrawHiContrastColumn
 // 141E901B0  CG_ToggleBWColor  (cgame_mp/cg_draw_net_mp.cpp:1738)
 // global DVARINT_cg_drawNetTiming 151506cf8 HighGlobal dvar_t * (8)
 
-void __cdecl CG_ToggleBWColor(bool *param_1)
+void __cdecl CG_ToggleBWColor(bool *isWhite)
 
 {
   dvar_t *pdVar1;
@@ -2957,10 +2953,10 @@ void __cdecl CG_ToggleBWColor(bool *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_drawNetTiming);
   if ((pdVar1->current).integer < 3) {
-    *param_1 = *param_1 == false;
+    *isWhite = *isWhite == false;
     return;
   }
-  *param_1 = false;
+  *isWhite = false;
   return;
 }
 
@@ -3010,7 +3006,7 @@ void __cdecl CG_ToggleBWColor(bool *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
+void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -3034,15 +3030,16 @@ void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_drawNetTiming);
   iVar1 = (pdVar2->current).integer;
-  pCVar4 = ClActiveClientMP::GetClientMP(param_1);
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pCVar4 = ClActiveClientMP::GetClientMP(localClientNum);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (iVar1 != 2) {
     if (lastFrameNumber != com_frameNumber) {
       CG_ToggleBWColor(&lastFrameNumberIsWhite);
       lastFrameNumber = com_frameNumber;
     }
     Com_sprintf(local_68,0x24,"%04i");
-    CG_Debug_DrawHiContrastColumn(param_1,"FRAME #",local_68,lastFrameNumberIsWhite,fVar7,WIDTH);
+    CG_Debug_DrawHiContrastColumn
+              (localClientNum,"FRAME #",local_68,lastFrameNumberIsWhite,fVar7,WIDTH);
     fVar7 = WIDTH;
     if (iVar1 != 2) {
       if (lastRealTime != cls.realtime) {
@@ -3050,7 +3047,8 @@ void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
         lastRealTime = cls.realtime;
       }
       Com_sprintf(local_68,0x24,"%04i");
-      CG_Debug_DrawHiContrastColumn(param_1,"REAL TIME",local_68,lastRealTimeIsWhite,fVar7,WIDTH);
+      CG_Debug_DrawHiContrastColumn
+                (localClientNum,"REAL TIME",local_68,lastRealTimeIsWhite,fVar7,WIDTH);
       fVar7 = fVar7 + WIDTH;
     }
   }
@@ -3066,7 +3064,8 @@ void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
     lastClientTime = pCVar4->serverTime;
   }
   Com_sprintf(local_68,0x24,"%04i");
-  CG_Debug_DrawHiContrastColumn(param_1,"CL TIME",local_68,lastClientTimeIsWhite,fVar7,WIDTH);
+  CG_Debug_DrawHiContrastColumn(localClientNum,"CL TIME",local_68,lastClientTimeIsWhite,fVar7,WIDTH)
+  ;
   pdVar2 = DVARINT_cg_drawNetTiming;
   fVar7 = fVar7 + WIDTH;
   if (lastSnapTime != pcVar5->snap->serverTime) {
@@ -3080,7 +3079,8 @@ void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
     lastSnapTime = pcVar5->snap->serverTime;
   }
   Com_sprintf(local_68,0x24,"%04i");
-  CG_Debug_DrawHiContrastColumn(param_1,"SNAP TIME",local_68,lastSnapTimeIsWhite,fVar7,WIDTH);
+  CG_Debug_DrawHiContrastColumn(localClientNum,"SNAP TIME",local_68,lastSnapTimeIsWhite,fVar7,WIDTH)
+  ;
   fVar7 = fVar7 + WIDTH;
   bVar3 = Com_IsGameLocalServerRunning();
   if (bVar3) {
@@ -3091,7 +3091,8 @@ void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
       lastServerTime = iVar1;
     }
     Com_sprintf(local_68,0x24,"%04i");
-    CG_Debug_DrawHiContrastColumn(param_1,"SV TIME",local_68,lastServerTimeIsWhite,fVar7,WIDTH);
+    CG_Debug_DrawHiContrastColumn
+              (localClientNum,"SV TIME",local_68,lastServerTimeIsWhite,fVar7,WIDTH);
   }
   return;
 }
@@ -3107,15 +3108,15 @@ void __cdecl CG_Debug_DrawLatencyTestTimingColumns(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
+void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  bVar2 = CL_IsGameClientActive(param_1);
+  bVar2 = CL_IsGameClientActive(localClientNum);
   if (bVar2) {
-    CG_DrawLagometer(param_1);
+    CG_DrawLagometer(localClientNum);
     pdVar1 = DVARBOOL_drawEntityCount;
     if (DVARBOOL_drawEntityCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3124,7 +3125,7 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_drawEntityCount);
     if ((pdVar1->current).enabled != false) {
-      CG_DrawEntityCount(param_1);
+      CG_DrawEntityCount(localClientNum);
     }
     pdVar1 = DVARBOOL_drawServerBandwidth;
     if (DVARBOOL_drawServerBandwidth == (dvar_t *)0x0) {
@@ -3134,7 +3135,7 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_drawServerBandwidth);
     if ((pdVar1->current).enabled != false) {
-      CG_DrawServerBandwidth(param_1);
+      CG_DrawServerBandwidth(localClientNum);
     }
     pdVar1 = DVARBOOL_drawKillcamData;
     if (DVARBOOL_drawKillcamData == (dvar_t *)0x0) {
@@ -3144,7 +3145,7 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_drawKillcamData);
     if ((pdVar1->current).enabled != false) {
-      CG_DrawServerKillcamData(param_1);
+      CG_DrawServerKillcamData(localClientNum);
     }
     pdVar1 = DVARINT_cg_drawNetTiming;
     if (DVARINT_cg_drawNetTiming == (dvar_t *)0x0) {
@@ -3154,7 +3155,7 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARINT_cg_drawNetTiming);
     if (0 < (pdVar1->current).integer) {
-      CG_Debug_DrawLatencyTestTimingColumns(param_1);
+      CG_Debug_DrawLatencyTestTimingColumns(localClientNum);
     }
     pdVar1 = DVARBOOL_cg_drawLatencyTest;
     if (DVARBOOL_cg_drawLatencyTest == (dvar_t *)0x0) {
@@ -3164,7 +3165,7 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawLatencyTest);
     if ((pdVar1->current).enabled != false) {
-      CG_LatencyTestMP_DrawResults(param_1);
+      CG_LatencyTestMP_DrawResults(localClientNum);
     }
     pdVar1 = DVARBOOL_cg_drawDeathMonitor;
     if (DVARBOOL_cg_drawDeathMonitor == (dvar_t *)0x0) {
@@ -3174,7 +3175,7 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawDeathMonitor);
     if ((pdVar1->current).enabled != false) {
-      CG_DrawNetMP_DrawDeathMonitor(param_1);
+      CG_DrawNetMP_DrawDeathMonitor(localClientNum);
       return;
     }
   }
@@ -3191,13 +3192,13 @@ void __cdecl CG_DrawNetDebugOverlays(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawNetMP_BuildSavingReplayString(LocalClientNum_t param_1,char *param_2,int param_3)
+CG_DrawNetMP_BuildSavingReplayString(LocalClientNum_t localClientNum,char *output,int size)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   ClConnectionDataMP *pCVar3;
-  char *pcVar4;
+  char *sourceString;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [24];
   char *pcStack_90;
@@ -3208,18 +3209,18 @@ CG_DrawNetMP_BuildSavingReplayString(LocalClientNum_t param_1,char *param_2,int 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (char *)0x0) {
+  if (output == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x769,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  if (param_3 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x76a,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  pCVar3 = ClConnectionMP::GetClientConnectionData(param_1);
-  iVar2 = CL_GetClientName(param_1,pCVar3->replayRequestor,local_58,0x2f);
+  pCVar3 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  iVar2 = CL_GetClientName(localClientNum,pCVar3->replayRequestor,local_58,0x2f);
   if (iVar2 == 0) {
     Com_sprintf(local_58,0x2f,"Unknown Player");
   }
@@ -3238,8 +3239,8 @@ CG_DrawNetMP_BuildSavingReplayString(LocalClientNum_t param_1,char *param_2,int 
   Dvar_CheckFrontendServerThread(DVARSTR_party_hostname);
   pcStack_90 = pCVar3->replayPath;
   local_a8._16_8_ = (pdVar1->current).integer64;
-  pcVar4 = UI_SafeTranslateString("CGAME/SAVINGREPLAY");
-  UI_ReplaceConversions(pcVar4,(ConversionArguments *)local_a8,param_2,(longlong)param_3);
+  sourceString = UI_SafeTranslateString("CGAME/SAVINGREPLAY");
+  UI_ReplaceConversions(sourceString,(ConversionArguments *)local_a8,output,(longlong)size);
   return;
 }
 
@@ -3278,7 +3279,7 @@ CG_DrawNetMP_BuildSavingReplayString(LocalClientNum_t param_1,char *param_2,int 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_DrawDisconnect(LocalClientNum_t param_1)
+void __cdecl CG_DrawDisconnect(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -3289,10 +3290,10 @@ void __cdecl CG_DrawDisconnect(LocalClientNum_t param_1)
   ClConnectionDataMP *pCVar6;
   char *pcVar7;
   ScreenPlacement *pSVar8;
-  GfxFont *pGVar9;
-  Material *pMVar10;
-  float fVar11;
-  float fVar12;
+  GfxFont *font;
+  Material *material;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_528 [32];
   undefined1 local_4c8 [24];
   char *pcStack_4b0;
@@ -3304,34 +3305,35 @@ void __cdecl CG_DrawDisconnect(LocalClientNum_t param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_528;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_draw_net_mp.cpp",0x7b2,
                        ASSERT_TYPE_ASSERT,
                        "(CL_GetLocalClientFrontEntState( localClientNum ) == ClFrontEndSceneState::INACTIVE)"
                        ,"%s");
   }
-  bVar2 = CL_CGameMP_IsServerRestarting(param_1);
-  if ((!bVar2) && (bVar2 = CL_Demo_IsPlayingAny(param_1), !bVar2)) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  bVar2 = CL_CGameMP_IsServerRestarting(localClientNum);
+  if ((!bVar2) && (bVar2 = CL_Demo_IsPlayingAny(localClientNum), !bVar2)) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\client_mp.h",0xfe,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].migrationState == CMSTATE_INACTIVE) {
-      bVar2 = CL_CGameMP_IsServerSavingReplay(param_1);
-      if ((bVar2) && (pcVar5 = CG_GetLocalClientGlobals(param_1), (pcVar5->time & 0x400U) == 0)) {
-        pCVar6 = ClConnectionMP::GetClientConnectionData(param_1);
-        iVar3 = CL_GetClientName(param_1,pCVar6->replayRequestor,local_478,0x2f);
+    if (clientUIActives[(int)localClientNum].migrationState == CMSTATE_INACTIVE) {
+      bVar2 = CL_CGameMP_IsServerSavingReplay(localClientNum);
+      if ((bVar2) &&
+         (pcVar5 = CG_GetLocalClientGlobals(localClientNum), (pcVar5->time & 0x400U) == 0)) {
+        pCVar6 = ClConnectionMP::GetClientConnectionData(localClientNum);
+        iVar3 = CL_GetClientName(localClientNum,pCVar6->replayRequestor,local_478,0x2f);
         if (iVar3 == 0) {
           Com_sprintf(local_478,0x2f,"Unknown Player");
         }
@@ -3353,15 +3355,15 @@ void __cdecl CG_DrawDisconnect(LocalClientNum_t param_1)
         local_4c8._16_8_ = (pdVar1->current).integer64;
         pcVar7 = UI_SafeTranslateString("CGAME/SAVINGREPLAY");
         UI_ReplaceConversions(pcVar7,(ConversionArguments *)local_4c8,local_448,0x400);
-        pSVar8 = ScrPlace_GetActivePlacement(param_1);
-        fVar11 = 0.5833333;
-        pGVar9 = UI_GetFontHandle(pSVar8,0,0.5833333);
-        iVar3 = UI_TextWidth(local_448,0,pGVar9,fVar11);
-        UI_DrawText(pSVar8,local_448,0x7fffffff,pGVar9,(float)((0x280 - iVar3) / 2),240.0,0,0,fVar11
-                    ,&colorWhite,3);
+        pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
+        fVar9 = 0.5833333;
+        font = UI_GetFontHandle(pSVar8,0,0.5833333);
+        iVar3 = UI_TextWidth(local_448,0,font,fVar9);
+        UI_DrawText(pSVar8,local_448,0x7fffffff,font,(float)((0x280 - iVar3) / 2),240.0,0,0,fVar9,
+                    &colorWhite,3);
       }
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      pCVar6 = ClConnectionMP::GetClientConnectionData(param_1);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar6 = ClConnectionMP::GetClientConnectionData(localClientNum);
       bVar2 = Com_GameMode_SupportsFeature(MP_ALLOW_SERVER_PAUSE_IF_ALONE);
       if (bVar2) {
         iVar3 = Sys_Milliseconds();
@@ -3377,15 +3379,15 @@ void __cdecl CG_DrawDisconnect(LocalClientNum_t param_1)
           return;
         }
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xb6,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-        if (LOCAL_CLIENT_1 < param_1) {
+      if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                              0xae,ASSERT_TYPE_ASSERT,
@@ -3393,18 +3395,18 @@ void __cdecl CG_DrawDisconnect(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if ((clientUIActives[(int)param_1].connectionState == CA_ACTIVE) &&
+        if ((clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) &&
            (0 < pCVar6->lastPacketTime)) {
-          fVar12 = (float)(cls.realtime - pCVar6->lastPacketTime);
-          fVar11 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cl_timeout,"cl_timeout");
-          if (0.5 <= fVar12 / (fVar11 * 1000.0)) {
+          fVar10 = (float)(cls.realtime - pCVar6->lastPacketTime);
+          fVar9 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cl_timeout,"cl_timeout");
+          if (0.5 <= fVar10 / (fVar9 * 1000.0)) {
             pcVar7 = UI_SafeTranslateString("CGAME/CONNECTION_INTERRUPTED");
-            pSVar8 = ScrPlace_GetActivePlacement(param_1);
+            pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
             CG_DrawStringExt(pSVar8,300.0,100.0,pcVar7,&colorWhite,0,1,10.0,0);
             if ((pcVar5->time & 0x200U) == 0) {
-              pMVar10 = Material_RegisterHandle("hud_icon_net_disconnect_mat",IMAGE_TRACK_HUD);
-              pSVar8 = ScrPlace_GetActivePlacement(param_1);
-              UI_DrawHandlePic(pSVar8,296.0,320.0,48.0,48.0,0,0,&colorWhite,pMVar10);
+              material = Material_RegisterHandle("hud_icon_net_disconnect_mat",IMAGE_TRACK_HUD);
+              pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
+              UI_DrawHandlePic(pSVar8,296.0,320.0,48.0,48.0,0,0,&colorWhite,material);
             }
           }
         }

@@ -2,25 +2,25 @@
 
 // 140A440F0  G_Omnvar_SetUnsignedInteger  (game/g_omnvar.h:28)
 
-void __cdecl G_Omnvar_SetUnsignedInteger(OmnvarDef *param_1,OmnvarData *param_2,uint param_3)
+void __cdecl G_Omnvar_SetUnsignedInteger(OmnvarDef *def,OmnvarData *data,uint value)
 
 {
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (def == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1d,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_2 == (OmnvarData *)0x0) {
+  if (data == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1e,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_1->type != OMNVAR_TYPE_UINT) {
+  if (def->type != OMNVAR_TYPE_UINT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1f,
                        ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_UINT)","%s");
   }
-  (param_2->current).unsignedInteger = param_3;
+  (data->current).unsignedInteger = value;
   return;
 }
 
@@ -106,51 +106,51 @@ void __cdecl G_MinimizedUsePrompts_Shutdown(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_MinimizedUsePrompts_MarkOmnvarsUnused(playerState_s *param_1,int param_2)
+void __cdecl G_MinimizedUsePrompts_MarkOmnvarsUnused(playerState_s *ps,int startIndex)
 
 {
-  uint uVar1;
-  bool bVar2;
-  OmnvarDef *pOVar3;
-  OmnvarData *pOVar4;
-  ulonglong uVar5;
-  uint (*pauVar6) [3];
+  uint idx;
+  bool bVar1;
+  OmnvarDef *pOVar2;
+  OmnvarData *data;
+  ulonglong uVar3;
+  uint (*pauVar4) [3];
   
-  if (param_2 < 8) {
-    uVar5 = (ulonglong)(8 - param_2);
-    pauVar6 = s_omnvarIndices + param_2;
+  if (startIndex < 8) {
+    uVar3 = (ulonglong)(8 - startIndex);
+    pauVar4 = s_omnvarIndices + startIndex;
     do {
-      uVar1 = (*pauVar6)[0];
-      pOVar3 = BG_Omnvar_GetDef(uVar1);
-      pOVar4 = G_Omnvar_GetData(uVar1,param_1->clientNum,(playerState_s *)0x0);
-      bVar2 = Sys_IsServerClientFrameWorker();
-      if ((bVar2) && ((pOVar3->flags & 6) == 0)) {
+      idx = (*pauVar4)[0];
+      pOVar2 = BG_Omnvar_GetDef(idx);
+      data = G_Omnvar_GetData(idx,ps->clientNum,(playerState_s *)0x0);
+      bVar1 = Sys_IsServerClientFrameWorker();
+      if ((bVar1) && ((pOVar2->flags & 6) == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x47,
                            ASSERT_TYPE_ASSERT,
                            "( !Sys_IsServerClientFrameWorker() || ( ( omnvarDef->flags & ( ( 1 << 2 ) | ( 1 << 1 ) ) ) != 0) )"
                            ,"%s");
       }
-      if (pOVar3 == (OmnvarDef *)0x0) {
+      if (pOVar2 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1d,
                            ASSERT_TYPE_ASSERT,"(def)","%s");
       }
-      if (pOVar4 == (OmnvarData *)0x0) {
+      if (data == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1e,
                            ASSERT_TYPE_ASSERT,"(data)","%s");
       }
-      if (pOVar3->type != OMNVAR_TYPE_UINT) {
+      if (pOVar2->type != OMNVAR_TYPE_UINT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1f,
                            ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_UINT)","%s");
       }
-      (pOVar4->current).integer = 0x7ff;
-      G_Omnvar_MarkChanged(pOVar4);
-      pauVar6 = pauVar6 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      (data->current).integer = 0x7ff;
+      G_Omnvar_MarkChanged(data);
+      pauVar4 = pauVar4 + 1;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   return;
 }
@@ -163,170 +163,170 @@ void __cdecl G_MinimizedUsePrompts_MarkOmnvarsUnused(playerState_s *param_1,int 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_UpdateMinimizedUseOmnvars(playerState_s *param_1,UsableList *param_2)
+void __cdecl G_UpdateMinimizedUseOmnvars(playerState_s *ps,UsableList *useList)
 
 {
-  UsableRef *pUVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  UsableClass UVar4;
-  uchar uVar5;
-  HintType HVar6;
-  ushort uVar7;
-  uint uVar8;
-  OmnvarDef *pOVar9;
-  OmnvarData *pOVar10;
-  uint (*pauVar11) [3];
+  UsableRef *ref;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  UsableClass UVar3;
+  uchar uVar4;
+  HintType HVar5;
+  ushort uVar6;
+  uint uVar7;
+  OmnvarDef *pOVar8;
+  OmnvarData *pOVar9;
+  uint (*pauVar10) [3];
+  ushort uVar11;
   ushort uVar12;
-  ushort uVar13;
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
   undefined1 extraout_var [60];
   
-  if (param_2 == (UsableList *)0x0) {
+  if (useList == (UsableList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"( useList )","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar3 = Com_GameMode_SupportsFeature(UI_MINIMIZED_CURSOR_HINTS);
-  if (!bVar3) {
+  bVar2 = Com_GameMode_SupportsFeature(UI_MINIMIZED_CURSOR_HINTS);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x52,
                        ASSERT_TYPE_ASSERT,
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::UI_MINIMIZED_CURSOR_HINTS ) )"
                        ,"%s");
   }
-  uVar12 = 0;
-  uVar13 = uVar12;
-  if (param_2->itemCount != 0) {
-    auVar15 = ZEXT1264(ZEXT812(0));
+  uVar11 = 0;
+  uVar12 = uVar11;
+  if (useList->itemCount != 0) {
+    auVar14 = ZEXT1264(ZEXT812(0));
     do {
-      if (7 < uVar13) break;
-      pUVar1 = &param_2->items[uVar12].ref;
-      uVar8 = UsableRef_GetCursorHintEntIndex(pUVar1);
-      if ((((uVar8 != param_1->cursorHintEntIndex) ||
-           (UVar4 = UsableRef_GetCursorHintClass(pUVar1), UVar4 != param_1->cursorHintClass)) ||
-          (uVar5 = UsableRef_GetCursorHintPart(pUVar1), uVar5 != param_1->cursorHintData)) &&
-         ((HVar6 = UsableRef_GetCursorHintType(pUVar1,param_1), HVar6 != HINT_NOICON &&
-          (HVar6 != HINT_WEAPON)))) {
-        uVar8 = s_omnvarIndices[uVar13][0];
-        pOVar9 = BG_Omnvar_GetDef(uVar8);
-        pOVar10 = G_Omnvar_GetData(uVar8,param_1->clientNum,(playerState_s *)0x0);
-        uVar8 = UsableKeyEncode(pUVar1->useIndex,pUVar1->useClass,pUVar1->useData);
-        bVar3 = Sys_IsServerClientFrameWorker();
-        if ((bVar3) && ((pOVar9->flags & 6) == 0)) {
+      if (7 < uVar12) break;
+      ref = &useList->items[uVar11].ref;
+      uVar7 = UsableRef_GetCursorHintEntIndex(ref);
+      if ((((uVar7 != ps->cursorHintEntIndex) ||
+           (UVar3 = UsableRef_GetCursorHintClass(ref), UVar3 != ps->cursorHintClass)) ||
+          (uVar4 = UsableRef_GetCursorHintPart(ref), uVar4 != ps->cursorHintData)) &&
+         ((HVar5 = UsableRef_GetCursorHintType(ref,ps), HVar5 != HINT_NOICON &&
+          (HVar5 != HINT_WEAPON)))) {
+        uVar7 = s_omnvarIndices[uVar12][0];
+        pOVar8 = BG_Omnvar_GetDef(uVar7);
+        pOVar9 = G_Omnvar_GetData(uVar7,ps->clientNum,(playerState_s *)0x0);
+        uVar7 = UsableKeyEncode(ref->useIndex,ref->useClass,ref->useData);
+        bVar2 = Sys_IsServerClientFrameWorker();
+        if ((bVar2) && ((pOVar8->flags & 6) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x77,
                              ASSERT_TYPE_ASSERT,
                              "( !Sys_IsServerClientFrameWorker() || ((omnvarDef->flags & (( 1 << 2 ) | ( 1 << 1 ))) != 0) )"
                              ,"%s");
         }
-        G_Omnvar_SetUnsignedInteger(pOVar9,pOVar10,uVar8);
-        G_Omnvar_MarkChanged(pOVar10);
-        uVar8 = s_omnvarIndices[uVar13][1];
-        pOVar9 = BG_Omnvar_GetDef(uVar8);
-        pOVar10 = G_Omnvar_GetData(uVar8,param_1->clientNum,(playerState_s *)0x0);
-        bVar3 = Sys_IsServerClientFrameWorker();
-        if ((bVar3) && ((pOVar9->flags & 6) == 0)) {
+        G_Omnvar_SetUnsignedInteger(pOVar8,pOVar9,uVar7);
+        G_Omnvar_MarkChanged(pOVar9);
+        uVar7 = s_omnvarIndices[uVar12][1];
+        pOVar8 = BG_Omnvar_GetDef(uVar7);
+        pOVar9 = G_Omnvar_GetData(uVar7,ps->clientNum,(playerState_s *)0x0);
+        bVar2 = Sys_IsServerClientFrameWorker();
+        if ((bVar2) && ((pOVar8->flags & 6) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x7f,
                              ASSERT_TYPE_ASSERT,
                              "( !Sys_IsServerClientFrameWorker() || ((omnvarDef->flags & (( 1 << 2 ) | ( 1 << 1 ))) != 0) )"
                              ,"%s");
         }
-        uVar7 = UsableRef_GetCursorHintTag(pUVar1);
-        if (pOVar9 == (OmnvarDef *)0x0) {
+        uVar6 = UsableRef_GetCursorHintTag(ref);
+        if (pOVar8 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x14,
                              ASSERT_TYPE_ASSERT,"(def)","%s");
         }
-        if (pOVar10 == (OmnvarData *)0x0) {
+        if (pOVar9 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x15,
                              ASSERT_TYPE_ASSERT,"(data)","%s");
         }
-        if (pOVar9->type != OMNVAR_TYPE_INT) {
+        if (pOVar8->type != OMNVAR_TYPE_INT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x16,
                              ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
         }
-        (pOVar10->current).integer = (uint)uVar7 - pOVar9->minvalue;
-        G_Omnvar_MarkChanged(pOVar10);
-        uVar8 = s_omnvarIndices[uVar13][2];
-        pOVar9 = BG_Omnvar_GetDef(uVar8);
-        pOVar10 = G_Omnvar_GetData(uVar8,param_1->clientNum,(playerState_s *)0x0);
-        bVar3 = Sys_IsServerClientFrameWorker();
-        if ((bVar3) && ((pOVar9->flags & 6) == 0)) {
+        (pOVar9->current).integer = (uint)uVar6 - pOVar8->minvalue;
+        G_Omnvar_MarkChanged(pOVar9);
+        uVar7 = s_omnvarIndices[uVar12][2];
+        pOVar8 = BG_Omnvar_GetDef(uVar7);
+        pOVar9 = G_Omnvar_GetData(uVar7,ps->clientNum,(playerState_s *)0x0);
+        bVar2 = Sys_IsServerClientFrameWorker();
+        if ((bVar2) && ((pOVar8->flags & 6) == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x87,
                              ASSERT_TYPE_ASSERT,
                              "( !Sys_IsServerClientFrameWorker() || ((omnvarDef->flags & (( 1 << 2 ) | ( 1 << 1 ))) != 0) )"
                              ,"%s");
         }
-        auVar14._0_4_ = UsableRef_GetDisplayRadius(pUVar1);
-        auVar14._4_60_ = extraout_var;
-        if (pOVar9 == (OmnvarDef *)0x0) {
+        auVar13._0_4_ = UsableRef_GetDisplayRadius(ref);
+        auVar13._4_60_ = extraout_var;
+        if (pOVar8 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x26,
                              ASSERT_TYPE_ASSERT,"(def)","%s");
         }
-        if (pOVar10 == (OmnvarData *)0x0) {
+        if (pOVar9 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x27,
                              ASSERT_TYPE_ASSERT,"(data)","%s");
         }
-        if (pOVar9->type != OMNVAR_TYPE_FLOAT) {
+        if (pOVar8->type != OMNVAR_TYPE_FLOAT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x28,
                              ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_FLOAT)","%s");
         }
-        auVar2 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)pOVar9->type),ZEXT416(1));
-        auVar2 = vblendvps_avx(auVar15._0_16_,auVar14._0_16_,auVar2);
-        (pOVar10->current).integer = auVar2._0_4_;
-        G_Omnvar_MarkChanged(pOVar10);
-        uVar13 = uVar13 + 1;
+        auVar1 = vpcmpeqd_avx(ZEXT416((uint)(int)(char)pOVar8->type),ZEXT416(1));
+        auVar1 = vblendvps_avx(auVar14._0_16_,auVar13._0_16_,auVar1);
+        (pOVar9->current).integer = auVar1._0_4_;
+        G_Omnvar_MarkChanged(pOVar9);
+        uVar12 = uVar12 + 1;
       }
-      uVar12 = uVar12 + 1;
-    } while (uVar12 < param_2->itemCount);
+      uVar11 = uVar11 + 1;
+    } while (uVar11 < useList->itemCount);
   }
-  if ((ulonglong)uVar13 < 8) {
-    pauVar11 = s_omnvarIndices + uVar13;
+  if ((ulonglong)uVar12 < 8) {
+    pauVar10 = s_omnvarIndices + uVar12;
     do {
-      uVar8 = (*pauVar11)[0];
-      pOVar9 = BG_Omnvar_GetDef(uVar8);
-      pOVar10 = G_Omnvar_GetData(uVar8,param_1->clientNum,(playerState_s *)0x0);
-      bVar3 = Sys_IsServerClientFrameWorker();
-      if ((bVar3) && ((pOVar9->flags & 6) == 0)) {
+      uVar7 = (*pauVar10)[0];
+      pOVar8 = BG_Omnvar_GetDef(uVar7);
+      pOVar9 = G_Omnvar_GetData(uVar7,ps->clientNum,(playerState_s *)0x0);
+      bVar2 = Sys_IsServerClientFrameWorker();
+      if ((bVar2) && ((pOVar8->flags & 6) == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_minimized_use.cpp",0x47,
                            ASSERT_TYPE_ASSERT,
                            "( !Sys_IsServerClientFrameWorker() || ( ( omnvarDef->flags & ( ( 1 << 2 ) | ( 1 << 1 ) ) ) != 0) )"
                            ,"%s");
       }
-      if (pOVar9 == (OmnvarDef *)0x0) {
+      if (pOVar8 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1d,
                            ASSERT_TYPE_ASSERT,"(def)","%s");
       }
-      if (pOVar10 == (OmnvarData *)0x0) {
+      if (pOVar9 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1e,
                            ASSERT_TYPE_ASSERT,"(data)","%s");
       }
-      if (pOVar9->type != OMNVAR_TYPE_UINT) {
+      if (pOVar8->type != OMNVAR_TYPE_UINT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_omnvar.h",0x1f,
                            ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_UINT)","%s");
       }
-      (pOVar10->current).integer = 0x7ff;
-      G_Omnvar_MarkChanged(pOVar10);
-      pauVar11 = pauVar11 + 1;
-    } while ((longlong)pauVar11 < 0x1491b6200);
+      (pOVar9->current).integer = 0x7ff;
+      G_Omnvar_MarkChanged(pOVar9);
+      pauVar10 = pauVar10 + 1;
+    } while ((longlong)pauVar10 < 0x1491b6200);
   }
   return;
 }
@@ -336,14 +336,14 @@ void __cdecl G_UpdateMinimizedUseOmnvars(playerState_s *param_1,UsableList *para
 
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
-uint __cdecl UsableKeyEncode(uint param_1,UsableClass param_2,uchar param_3)
+uint __cdecl UsableKeyEncode(uint useIndex,UsableClass useClass,uchar useData)
 
 {
-  if (0x3fffff < param_1) {
+  if (0x3fffff < useIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerstate.h",0xd2,
                        ASSERT_TYPE_ASSERT,"(useIndex <= ( 0x3FFFFF ))","%s");
   }
-  return (uint)CONCAT11(param_2,param_3) << 0x16 | param_1;
+  return (uint)CONCAT11(useClass,useData) << 0x16 | useIndex;
 }
 

@@ -2,10 +2,10 @@
 
 // 14239A470  VertDecl_IsSuperTerrain  (gfx_d3d/r_state_vertex.cpp:485)
 
-bool __cdecl VertDecl_IsSuperTerrain(MaterialVertexDeclType param_1)
+bool __cdecl VertDecl_IsSuperTerrain(MaterialVertexDeclType vertDeclType)
 
 {
-  return (ushort)(param_1 - VERTDECL_TERRAIN) < 5;
+  return (ushort)(vertDeclType - VERTDECL_TERRAIN) < 5;
 }
 
 
@@ -13,27 +13,27 @@ bool __cdecl VertDecl_IsSuperTerrain(MaterialVertexDeclType param_1)
 
 bool __cdecl
 R_HW_CreateVertexElementDescs
-          (D3D12_INPUT_ELEMENT_DESC *param_1,MaterialVertexDeclType param_2,uint param_3,
-          MaterialStreamSource *param_4)
+          (D3D12_INPUT_ELEMENT_DESC *descs,MaterialVertexDeclType vertDeclType,uint streamCount,
+          MaterialStreamSource *streams)
 
 {
   byte *pbVar1;
   D3D12_INPUT_ELEMENT_DESC *pDVar2;
-  MaterialStreamSource MVar3;
+  MaterialStreamSource streamSource;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  D3D12_INPUT_CLASSIFICATION DVar7;
-  uint uVar8;
-  DXGI_FORMAT DVar9;
-  D3D12_INPUT_ELEMENT_DESC *pDVar10;
-  char *pcVar11;
-  ulonglong uVar12;
-  int iVar13;
-  uint uVar14;
-  longlong lVar15;
+  D3D12_INPUT_CLASSIFICATION DVar6;
+  uint uVar7;
+  DXGI_FORMAT DVar8;
+  D3D12_INPUT_ELEMENT_DESC *pDVar9;
+  char *pcVar10;
+  ulonglong uVar11;
+  int iVar12;
+  uint uVar13;
+  longlong lVar14;
   
-  if (VERTDECL_GENERIC_LITE < param_2) {
+  if (VERTDECL_GENERIC_LITE < vertDeclType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state_vertex.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,
@@ -42,54 +42,54 @@ R_HW_CreateVertexElementDescs
                        "vertDeclType doesn\'t index ARRAY_COUNT( g_vertexFormats )\n\t%i not in [0, %i)"
                       );
   }
-  uVar12 = 0;
-  if (param_3 != 0) {
-    lVar15 = (ulonglong)param_2 * 0x80 + 0x148004088;
+  uVar11 = 0;
+  if (streamCount != 0) {
+    lVar14 = (ulonglong)vertDeclType * 0x80 + 0x148004088;
     do {
-      MVar3 = *param_4;
-      pbVar1 = (byte *)(lVar15 + (ulonglong)MVar3 * 8);
-      if (*(char *)(lVar15 + (ulonglong)MVar3 * 8) == -1) {
+      streamSource = *streams;
+      pbVar1 = (byte *)(lVar14 + (ulonglong)streamSource * 8);
+      if (*(char *)(lVar14 + (ulonglong)streamSource * 8) == -1) {
         return false;
       }
-      iVar13 = (int)uVar12;
-      if (iVar13 != 0) {
-        pDVar10 = param_1 + uVar12;
+      iVar12 = (int)uVar11;
+      if (iVar12 != 0) {
+        pDVar9 = descs + uVar11;
         do {
-          uVar14 = (int)uVar12 - 1;
-          if (param_1[uVar14].InputSlot <= (uint)*pbVar1) break;
-          pDVar2 = param_1 + uVar14;
-          uVar4 = pDVar2->SemanticIndex;
-          DVar9 = pDVar2->Format;
-          uVar5 = pDVar2->InputSlot;
-          uVar6 = pDVar2->AlignedByteOffset;
-          DVar7 = pDVar2->InputSlotClass;
-          uVar8 = pDVar2->InstanceDataStepRate;
-          pDVar10->SemanticName = pDVar2->SemanticName;
-          pDVar10->SemanticIndex = uVar4;
-          pDVar10->Format = DVar9;
-          pDVar10->InputSlot = uVar5;
-          pDVar10->AlignedByteOffset = uVar6;
-          pDVar10->InputSlotClass = DVar7;
-          pDVar10->InstanceDataStepRate = uVar8;
-          pDVar10 = pDVar10 + -1;
-          uVar12 = (ulonglong)uVar14;
-        } while (uVar14 != 0);
+          uVar13 = (int)uVar11 - 1;
+          if (descs[uVar13].InputSlot <= (uint)*pbVar1) break;
+          pDVar2 = descs + uVar13;
+          uVar3 = pDVar2->SemanticIndex;
+          DVar8 = pDVar2->Format;
+          uVar4 = pDVar2->InputSlot;
+          uVar5 = pDVar2->AlignedByteOffset;
+          DVar6 = pDVar2->InputSlotClass;
+          uVar7 = pDVar2->InstanceDataStepRate;
+          pDVar9->SemanticName = pDVar2->SemanticName;
+          pDVar9->SemanticIndex = uVar3;
+          pDVar9->Format = DVar8;
+          pDVar9->InputSlot = uVar4;
+          pDVar9->AlignedByteOffset = uVar5;
+          pDVar9->InputSlotClass = DVar6;
+          pDVar9->InstanceDataStepRate = uVar7;
+          pDVar9 = pDVar9 + -1;
+          uVar11 = (ulonglong)uVar13;
+        } while (uVar13 != 0);
       }
-      pDVar10 = param_1 + uVar12;
-      pcVar11 = R_GetStreamSourceSemanticName(MVar3);
-      pDVar10->SemanticName = pcVar11;
-      uVar14 = R_GetStreamSourceSemanticIndex(MVar3);
-      pDVar10->SemanticIndex = uVar14;
-      DVar9 = R_D3D_GetDXGIFormatFromVertexElementFormat(*(GfxVertexElementFormat *)(pbVar1 + 4));
-      pDVar10->Format = DVar9;
-      uVar14 = iVar13 + 1;
-      uVar12 = (ulonglong)uVar14;
-      pDVar10->InputSlot = (uint)*pbVar1;
-      param_4 = param_4 + 1;
-      pDVar10->AlignedByteOffset = (uint)pbVar1[1];
-      pDVar10->InputSlotClass = D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA;
-      pDVar10->InstanceDataStepRate = 0;
-    } while (uVar14 < param_3);
+      pDVar9 = descs + uVar11;
+      pcVar10 = R_GetStreamSourceSemanticName(streamSource);
+      pDVar9->SemanticName = pcVar10;
+      uVar13 = R_GetStreamSourceSemanticIndex(streamSource);
+      pDVar9->SemanticIndex = uVar13;
+      DVar8 = R_D3D_GetDXGIFormatFromVertexElementFormat(*(GfxVertexElementFormat *)(pbVar1 + 4));
+      pDVar9->Format = DVar8;
+      uVar13 = iVar12 + 1;
+      uVar11 = (ulonglong)uVar13;
+      pDVar9->InputSlot = (uint)*pbVar1;
+      streams = streams + 1;
+      pDVar9->AlignedByteOffset = (uint)pbVar1[1];
+      pDVar9->InputSlotClass = D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA;
+      pDVar9->InstanceDataStepRate = 0;
+    } while (uVar13 < streamCount);
   }
   return true;
 }

@@ -5,10 +5,11 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-CgVehicleCollisionSystem::SetLocalClientNum(CgVehicleCollisionSystem *this,LocalClientNum_t param_1)
+CgVehicleCollisionSystem::SetLocalClientNum
+          (CgVehicleCollisionSystem *this,LocalClientNum_t localClientNum)
 
 {
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   return;
 }
 
@@ -24,7 +25,7 @@ CgVehicleCollisionSystem::SetLocalClientNum(CgVehicleCollisionSystem *this,Local
 
 void __thiscall
 CgVehicleCollisionSystem::CollisionFiltering
-          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   centity_t *pcVar1;
@@ -35,8 +36,8 @@ CgVehicleCollisionSystem::CollisionFiltering
   undefined1 local_res18 [8];
   undefined1 local_res20 [8];
   
-  pcVar1 = CG_ExtractCEntityFromUserData(this->m_localClientNum,param_1->bodyUserData[0]);
-  pcVar2 = CG_ExtractCEntityFromUserData(this->m_localClientNum,param_1->bodyUserData[1]);
+  pcVar1 = CG_ExtractCEntityFromUserData(this->m_localClientNum,inOutCollInfo->bodyUserData[0]);
+  pcVar2 = CG_ExtractCEntityFromUserData(this->m_localClientNum,inOutCollInfo->bodyUserData[1]);
   if (((pcVar1 != (centity_t *)0x0) && (pcVar2 != (centity_t *)0x0)) &&
      (((pcVar1->nextState).eType == ET_TURRET || ((pcVar2->nextState).eType == ET_TURRET)))) {
     pCVar3 = CgHandler::getHandler(this->m_localClientNum);
@@ -50,7 +51,7 @@ CgVehicleCollisionSystem::CollisionFiltering
     (**(code **)(pCVar3->_padding_ + 0x70))
               (pCVar3,local_res8,(int)(pcVar2->nextState).number,local_res20);
     if (local_res10[0] == local_res8[0]) {
-      param_1->filterCollision = true;
+      inOutCollInfo->filterCollision = true;
     }
   }
   return;
@@ -82,7 +83,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __thiscall
 CgVehicleCollisionSystem::FilterTeamTurrets
-          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
   centity_t *pcVar1;
@@ -93,8 +94,8 @@ CgVehicleCollisionSystem::FilterTeamTurrets
   undefined1 local_res18 [8];
   undefined1 local_res20 [8];
   
-  pcVar1 = CG_ExtractCEntityFromUserData(this->m_localClientNum,param_1->bodyUserData[0]);
-  pcVar2 = CG_ExtractCEntityFromUserData(this->m_localClientNum,param_1->bodyUserData[1]);
+  pcVar1 = CG_ExtractCEntityFromUserData(this->m_localClientNum,inOutCollInfo->bodyUserData[0]);
+  pcVar2 = CG_ExtractCEntityFromUserData(this->m_localClientNum,inOutCollInfo->bodyUserData[1]);
   if (((pcVar1 != (centity_t *)0x0) && (pcVar2 != (centity_t *)0x0)) &&
      (((pcVar1->nextState).eType == ET_TURRET || ((pcVar2->nextState).eType == ET_TURRET)))) {
     pCVar3 = CgHandler::getHandler(this->m_localClientNum);
@@ -139,7 +140,8 @@ CgVehicleCollisionSystem::FilterTeamTurrets
 
 void __thiscall
 CgVehicleCollisionSystem::CollideScriptable
-          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1,uint param_2)
+          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo,
+          uint scriptableIndex)
 
 {
   LocalClientNum_t LVar1;
@@ -150,18 +152,18 @@ CgVehicleCollisionSystem::CollideScriptable
   bool bVar6;
   char cVar7;
   
-  if (param_1->vehicleCount != 1) {
+  if (inOutCollInfo->vehicleCount != 1) {
     return;
   }
-  bVar6 = CG_Door_ScriptableIsDoor(this->m_localClientNum,param_2);
+  bVar6 = CG_Door_ScriptableIsDoor(this->m_localClientNum,scriptableIndex);
   if (bVar6) {
-    param_1->filterCollision = false;
+    inOutCollInfo->filterCollision = false;
     return;
   }
-  pBVar3 = param_1->vehObjs[0];
+  pBVar3 = inOutCollInfo->vehObjs[0];
   if (((pBVar3 == (BgVehiclePhysics *)0x0) ||
       (cVar7 = (**(code **)(pBVar3->_padding_ + 0x48))(pBVar3,0x1b), cVar7 == '\0')) &&
-     ((pBVar3 = param_1->vehObjs[1], pBVar3 == (BgVehiclePhysics *)0x0 ||
+     ((pBVar3 = inOutCollInfo->vehObjs[1], pBVar3 == (BgVehiclePhysics *)0x0 ||
       (cVar7 = (**(code **)(pBVar3->_padding_ + 0x48))(pBVar3,0x1b), cVar7 == '\0')))) {
     bVar6 = false;
   }
@@ -176,12 +178,12 @@ CgVehicleCollisionSystem::CollideScriptable
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_vehicle_filtering);
   if (((pdVar5->current).enabled == false) || (!bVar6)) {
-    bVar6 = ScriptableCl_AllowVehicleCollisionFilter(this->m_localClientNum,param_2);
+    bVar6 = ScriptableCl_AllowVehicleCollisionFilter(this->m_localClientNum,scriptableIndex);
   }
   else {
     LVar1 = this->m_localClientNum;
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+    if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -206,7 +208,7 @@ CgVehicleCollisionSystem::CollideScriptable
                          ,0x73,ASSERT_TYPE_ASSERT,
                          "(g_scriptableCl_instanceContexts[localClientNum])","%s");
     }
-    pSVar4 = g_scriptableCl_instanceContexts[(int)LVar1][param_2].commonContext.def;
+    pSVar4 = g_scriptableCl_instanceContexts[(int)LVar1][scriptableIndex].commonContext.def;
     if (((pSVar4 == (ScriptableDef *)0x0) || (uVar2 = pSVar4->flags, (uVar2 >> 7 & 1) == 0)) ||
        ((uVar2 & 0x180000) != 0)) {
       bVar6 = false;
@@ -215,7 +217,7 @@ CgVehicleCollisionSystem::CollideScriptable
       bVar6 = true;
     }
   }
-  param_1->filterCollision = bVar6;
+  inOutCollInfo->filterCollision = bVar6;
   return;
 }
 
@@ -231,39 +233,39 @@ CgVehicleCollisionSystem::CollideScriptable
 
 void __thiscall
 CgVehicleCollisionSystem::CollisionScriptables
-          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *param_1)
+          (CgVehicleCollisionSystem *this,BgVehicleCollisionCallbackInfo *inOutCollInfo)
 
 {
-  uint uVar1;
-  bool bVar2;
-  Physics_RefSystem PVar3;
-  centity_t *pcVar4;
-  longlong lVar5;
+  uint bodyUserData;
+  bool bVar1;
+  Physics_RefSystem PVar2;
+  centity_t *cent;
+  longlong lVar3;
   uint local_res10 [2];
   
-  if (param_1->vehicleCount == 1) {
-    bVar2 = BgVehicleCollisionCallbackInfo::IsPhysicsVehicle(param_1,0);
+  if (inOutCollInfo->vehicleCount == 1) {
+    bVar1 = BgVehicleCollisionCallbackInfo::IsPhysicsVehicle(inOutCollInfo,0);
     local_res10[0] = 0xffffffff;
-    lVar5 = 0x10;
-    if (bVar2) {
-      lVar5 = 0x14;
+    lVar3 = 0x10;
+    if (bVar1) {
+      lVar3 = 0x14;
     }
-    uVar1 = *(uint *)((longlong)param_1->bodyUserData + lVar5 + -0x10);
-    pcVar4 = CG_ExtractCEntityFromUserData(this->m_localClientNum,uVar1);
-    if (pcVar4 == (centity_t *)0x0) {
-      PVar3 = Physics_GetRefSystem(uVar1);
-      if (PVar3 == Physics_RefSystem_Scriptable) {
-        local_res10[0] = uVar1 & 0x3fffff;
+    bodyUserData = *(uint *)((longlong)inOutCollInfo->bodyUserData + lVar3 + -0x10);
+    cent = CG_ExtractCEntityFromUserData(this->m_localClientNum,bodyUserData);
+    if (cent == (centity_t *)0x0) {
+      PVar2 = Physics_GetRefSystem(bodyUserData);
+      if (PVar2 == Physics_RefSystem_Scriptable) {
+        local_res10[0] = bodyUserData & 0x3fffff;
       }
     }
     else {
-      bVar2 = ScriptableCl_GetIndexForEntity(this->m_localClientNum,pcVar4,local_res10);
-      if (!bVar2) {
+      bVar1 = ScriptableCl_GetIndexForEntity(this->m_localClientNum,cent,local_res10);
+      if (!bVar1) {
         return;
       }
     }
     if (local_res10[0] != 0xffffffff) {
-      CollideScriptable(this,param_1,local_res10[0]);
+      CollideScriptable(this,inOutCollInfo,local_res10[0]);
     }
   }
   return;

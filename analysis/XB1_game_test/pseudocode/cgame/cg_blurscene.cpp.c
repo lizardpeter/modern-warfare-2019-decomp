@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -116,8 +116,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
 
 void __cdecl
 ProjectPositionToScreen
-          (vec3_t *param_1,vec2_t *param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4,float param_5,
-          float param_6,vec2_t *param_7)
+          (vec3_t *pos,vec2_t *screenSize,vec3_t *eyePos,tmat33_t<vec3_t> *axis,float tanHalfFovX,
+          float tanHalfFovY,vec2_t *outScreenPos)
 
 {
   float fVar1;
@@ -129,9 +129,9 @@ ProjectPositionToScreen
   float fVar7;
   undefined1 auVar8 [64];
   
-  fVar4 = param_1->v[1] - param_3->v[1];
-  fVar7 = param_1->v[0] - param_3->v[0];
-  fVar3 = param_1->v[2] - param_3->v[2];
+  fVar4 = pos->v[1] - eyePos->v[1];
+  fVar7 = pos->v[0] - eyePos->v[0];
+  fVar3 = pos->v[2] - eyePos->v[2];
   auVar6 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar7 * fVar7 + fVar3 * fVar3));
   auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar8 = ZEXT464(0x3f800000);
@@ -140,56 +140,53 @@ ProjectPositionToScreen
   fVar7 = fVar7 * fVar5;
   fVar4 = fVar4 * fVar5;
   fVar3 = fVar3 * fVar5;
-  fVar5 = fVar4 * (param_4->_s_1).row0.v[1] + fVar7 * *(float *)param_4 +
-          fVar3 * (param_4->_s_1).row0.v[2];
-  fVar1 = fVar4 * (param_4->_s_1).row1.v[1] + fVar7 * param_4->m[1].v[0] +
-          fVar3 * (param_4->_s_1).row1.v[2];
-  fVar7 = fVar4 * (param_4->_s_1).row2.v[1] + fVar7 * param_4->m[2].v[0] +
-          fVar3 * (param_4->_s_1).row2.v[2];
+  fVar5 = fVar4 * (axis->_s_1).row0.v[1] + fVar7 * *(float *)axis + fVar3 * (axis->_s_1).row0.v[2];
+  fVar1 = fVar4 * (axis->_s_1).row1.v[1] + fVar7 * axis->m[1].v[0] + fVar3 * (axis->_s_1).row1.v[2];
+  fVar7 = fVar4 * (axis->_s_1).row2.v[1] + fVar7 * axis->m[2].v[0] + fVar3 * (axis->_s_1).row2.v[2];
   if (0.0 < fVar5) {
     fVar5 = 1.0 / fVar5;
-    fVar4 = (1.0 - (fVar1 / param_5) * fVar5) * param_2->v[0] * 0.5;
-    param_7->v[0] = fVar4;
-    fVar7 = (1.0 - (fVar7 / param_6) * fVar5) * param_2->v[1] * 0.5;
+    fVar4 = (1.0 - (fVar1 / tanHalfFovX) * fVar5) * screenSize->v[0] * 0.5;
+    outScreenPos->v[0] = fVar4;
+    fVar7 = (1.0 - (fVar7 / tanHalfFovY) * fVar5) * screenSize->v[1] * 0.5;
   }
   else {
     fVar5 = -fVar1;
     fVar7 = -fVar7;
-    param_7->v[0] = fVar5;
-    param_7->v[1] = fVar7;
-    fVar4 = param_2->v[0];
+    outScreenPos->v[0] = fVar5;
+    outScreenPos->v[1] = fVar7;
+    fVar4 = screenSize->v[0];
     if (fVar1 == -0.0) {
       fVar4 = fVar4 * 0.5;
-      param_7->v[0] = fVar4;
+      outScreenPos->v[0] = fVar4;
       auVar2 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)fVar7),2);
-      auVar2 = vblendvps_avx(ZEXT416((uint)-param_2->v[1]),ZEXT416((uint)(param_2->v[1] * 2.0)),
-                             auVar2);
+      auVar2 = vblendvps_avx(ZEXT416((uint)-screenSize->v[1]),
+                             ZEXT416((uint)(screenSize->v[1] * 2.0)),auVar2);
       fVar7 = auVar2._0_4_;
     }
     else if (fVar7 == 0.0) {
       auVar2 = vcmpss_avx(ZEXT416((uint)fVar1),ZEXT416(0x80000000),2);
       auVar2 = vblendvps_avx(ZEXT416((uint)-fVar4),ZEXT416((uint)(fVar4 * 2.0)),auVar2);
       fVar4 = auVar2._0_4_;
-      param_7->v[0] = fVar4;
-      fVar7 = param_2->v[1] * 0.5;
+      outScreenPos->v[0] = fVar4;
+      fVar7 = screenSize->v[1] * 0.5;
     }
     else {
-      auVar2 = vminss_avx(ZEXT416((uint)ABS(param_2->v[1] / fVar7)),
+      auVar2 = vminss_avx(ZEXT416((uint)ABS(screenSize->v[1] / fVar7)),
                           ZEXT416((uint)ABS(fVar4 / fVar5)));
       fVar5 = fVar5 * auVar2._0_4_;
-      param_7->v[0] = fVar5;
+      outScreenPos->v[0] = fVar5;
       fVar7 = fVar7 * auVar2._0_4_;
-      param_7->v[1] = fVar7;
-      fVar4 = param_2->v[0] * 0.5 + fVar5;
-      param_7->v[0] = fVar4;
-      fVar7 = param_2->v[1] * 0.5 + fVar7;
+      outScreenPos->v[1] = fVar7;
+      fVar4 = screenSize->v[0] * 0.5 + fVar5;
+      outScreenPos->v[0] = fVar4;
+      fVar7 = screenSize->v[1] * 0.5 + fVar7;
     }
   }
-  param_7->v[1] = fVar7;
-  fVar5 = I_fclamp(fVar4,0.0,param_2->v[0] + 1.0);
-  param_7->v[0] = fVar5;
-  fVar5 = I_fclamp(param_7->v[1],0.0,auVar8._0_4_ + param_2->v[1]);
-  param_7->v[1] = fVar5;
+  outScreenPos->v[1] = fVar7;
+  fVar5 = I_fclamp(fVar4,0.0,screenSize->v[0] + 1.0);
+  outScreenPos->v[0] = fVar5;
+  fVar5 = I_fclamp(outScreenPos->v[1],0.0,auVar8._0_4_ + screenSize->v[1]);
+  outScreenPos->v[1] = fVar5;
   return;
 }
 
@@ -249,26 +246,27 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t param_1,vec3_t *param_2)
+bool __cdecl
+CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t localClientNum,vec3_t *outBoundingCircle)
 
 {
-  cpose_t *pcVar1;
-  RefdefView *pRVar2;
-  DObj *pDVar3;
-  cgs_t *pcVar4;
-  ScreenPlacement *pSVar5;
-  int iVar6;
+  cpose_t *pose;
+  RefdefView *pRVar1;
+  DObj *obj;
+  cgs_t *pcVar2;
+  ScreenPlacement *pSVar3;
+  int iVar4;
+  uint uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  cg_t *pcVar10;
-  DObjAnimMat *pDVar11;
-  ClientFov *pCVar12;
-  longlong lVar13;
-  RefdefViewOrg *pRVar14;
-  undefined1 *puVar15;
+  cg_t *pcVar8;
+  DObjAnimMat *pDVar9;
+  ClientFov *pCVar10;
+  longlong lVar11;
+  RefdefViewOrg *pRVar12;
+  undefined1 *puVar13;
   undefined1 auStackY_f8 [32];
-  char *pcVar16;
+  char *fmt;
   float local_b8;
   float local_b4;
   undefined1 local_b0 [16];
@@ -281,13 +279,13 @@ bool __cdecl CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t param_1,vec
   
   local_a0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  if ((pcVar10->m_weaponHand != (WeaponHand *)0x0) &&
-     (pDVar3 = pcVar10->m_weaponHand[0].viewModelDObj, pDVar3 != (DObj *)0x0)) {
-    pcVar1 = &pcVar10->viewModelPose;
-    iVar6 = CG_DObjGetWorldTagMatrix(pcVar1,pDVar3,scr_const.scope_center,&local_70,&local_98);
-    if (iVar6 != 0) {
-      if (pcVar1 == (cpose_t *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  if ((pcVar8->m_weaponHand != (WeaponHand *)0x0) &&
+     (obj = pcVar8->m_weaponHand[0].viewModelDObj, obj != (DObj *)0x0)) {
+    pose = &pcVar8->viewModelPose;
+    iVar4 = CG_DObjGetWorldTagMatrix(pose,obj,scr_const.scope_center,&local_70,&local_98);
+    if (iVar4 != 0) {
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x74,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
@@ -297,31 +295,31 @@ bool __cdecl CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t param_1,vec
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x75,
                            ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
       }
-      pDVar11 = CG_DObjGetLocalTagMatrix(pcVar1,pDVar3,scr_const.scope_top);
-      if (pDVar11 != (DObjAnimMat *)0x0) {
-        local_80.v[0] = (pDVar11->trans).v[0] + (g_activeRefDef->viewOffset).v[0];
-        local_80.v[1] = (pDVar11->trans).v[1] + (g_activeRefDef->viewOffset).v[1];
-        local_80.v[2] = (pDVar11->trans).v[2] + (g_activeRefDef->viewOffset).v[2];
+      pDVar9 = CG_DObjGetLocalTagMatrix(pose,obj,scr_const.scope_top);
+      if (pDVar9 != (DObjAnimMat *)0x0) {
+        local_80.v[0] = (pDVar9->trans).v[0] + (g_activeRefDef->viewOffset).v[0];
+        local_80.v[1] = (pDVar9->trans).v[1] + (g_activeRefDef->viewOffset).v[1];
+        local_80.v[2] = (pDVar9->trans).v[2] + (g_activeRefDef->viewOffset).v[2];
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar5 = &scrPlaceFull;
+          pSVar3 = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
             if (activeScreenPlacementMode == SCRMODE_INVALID) {
-              pcVar16 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
-              iVar6 = 0x7f;
+              fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+              iVar4 = 0x7f;
             }
             else {
-              pcVar16 = "Unsupported activeScreenPlacementMode";
-              iVar6 = 0x82;
+              fmt = "Unsupported activeScreenPlacementMode";
+              iVar4 = 0x82;
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                               iVar6,ASSERT_TYPE_ASSERT,"",pcVar16);
+                               iVar4,ASSERT_TYPE_ASSERT,"",fmt);
           }
-          pSVar5 = scrPlaceViewDisplay + (int)param_1;
+          pSVar3 = scrPlaceViewDisplay + (int)localClientNum;
         }
-        if ((uint)cgs_t::ms_allocatedCount <= param_1) {
+        if ((uint)cgs_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x70
                              ,ASSERT_TYPE_ASSERT,
@@ -330,7 +328,7 @@ bool __cdecl CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t param_1,vec
                              "localClientNum doesn\'t index cgs_t::ms_allocatedCount\n\t%i not in [0, %i)"
                             );
         }
-        if (cgs_t::ms_cgsArray[(int)param_1] == (cgs_t *)0x0) {
+        if (cgs_t::ms_cgsArray[(int)localClientNum] == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x71
                              ,ASSERT_TYPE_ASSERT,"(cgs_t::ms_cgsArray[localClientNum])",
@@ -338,44 +336,45 @@ bool __cdecl CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t param_1,vec
                             );
         }
         if (cgs_t::ms_allocatedType != STATIC_GLOB_TYPE_UNKNOWN) {
-          pcVar4 = cgs_t::ms_cgsArray[(int)param_1];
-          pCVar12 = CG_GetViewFovBySpace((ClientFov *)local_b0,param_1,CG_FovSpace_DepthHack,false);
-          local_b0._0_4_ = pCVar12->finalFov;
-          local_b0._4_4_ = pCVar12->baseFov;
-          local_b0._8_4_ = pCVar12->baseFovAdjustment;
-          TanHalfAngles((float)local_b0._0_4_,pcVar4->viewMult * pcVar4->viewAspect,&local_b4,
+          pcVar2 = cgs_t::ms_cgsArray[(int)localClientNum];
+          pCVar10 = CG_GetViewFovBySpace
+                              ((ClientFov *)local_b0,localClientNum,CG_FovSpace_DepthHack,false);
+          local_b0._0_4_ = pCVar10->finalFov;
+          local_b0._4_4_ = pCVar10->baseFov;
+          local_b0._8_4_ = pCVar10->baseFovAdjustment;
+          TanHalfAngles((float)local_b0._0_4_,pcVar2->viewMult * pcVar2->viewAspect,&local_b4,
                         &local_b8);
-          pRVar2 = &(pcVar10->refdef).view;
-          if (pRVar2 == (RefdefView *)0x0) {
+          pRVar1 = &(pcVar8->refdef).view;
+          if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                                ASSERT_TYPE_ASSERT,"(refdefView)","%s");
           }
-          uVar9 = (pcVar10->refdef).view.refdefViewOrg_aab;
-          pRVar14 = &(pcVar10->refdef).view.org;
-          if (pRVar14 != (RefdefViewOrg *)0x0) {
-            uVar7 = (uint)pRVar14 ^ uVar9;
-            iVar6 = (int)pRVar2;
-            uVar8 = iVar6 + 0xcU ^ uVar9;
-            local_b0._4_4_ = (uVar8 + 2) * uVar8 ^ (uint)(pcVar10->refdef).view.org.org.v[1];
-            local_b0._0_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pRVar14->org).v[0];
-            uVar9 = iVar6 + 0x10U ^ uVar9;
-            local_b0._8_4_ = (uVar9 + 2) * uVar9 ^ (uint)(pcVar10->refdef).view.org.org.v[2];
+          uVar7 = (pcVar8->refdef).view.refdefViewOrg_aab;
+          pRVar12 = &(pcVar8->refdef).view.org;
+          if (pRVar12 != (RefdefViewOrg *)0x0) {
+            uVar5 = (uint)pRVar12 ^ uVar7;
+            iVar4 = (int)pRVar1;
+            uVar6 = iVar4 + 0xcU ^ uVar7;
+            local_b0._4_4_ = (uVar6 + 2) * uVar6 ^ (uint)(pcVar8->refdef).view.org.org.v[1];
+            local_b0._0_4_ = (uVar5 + 2) * uVar5 ^ (uint)(pRVar12->org).v[0];
+            uVar7 = iVar4 + 0x10U ^ uVar7;
+            local_b0._8_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pcVar8->refdef).view.org.org.v[2];
             ProjectPositionToScreen
-                      (&local_98,&pSVar5->realViewportSize,(vec3_t *)local_b0,
-                       &(pcVar10->refdef).view.axis,local_b4,local_b8,&local_88);
+                      (&local_98,&pSVar3->realViewportSize,(vec3_t *)local_b0,
+                       &(pcVar8->refdef).view.axis,local_b4,local_b8,&local_88);
             ProjectPositionToScreen
-                      (&local_80,&pSVar5->realViewportSize,(vec3_t *)local_b0,
-                       &(pcVar10->refdef).view.axis,local_b4,local_b8,(vec2_t *)&local_98);
-            param_2->v[0] = local_88.v[0];
-            param_2->v[1] = local_88.v[1];
-            param_2->v[2] =
+                      (&local_80,&pSVar3->realViewportSize,(vec3_t *)local_b0,
+                       &(pcVar8->refdef).view.axis,local_b4,local_b8,(vec2_t *)&local_98);
+            outBoundingCircle->v[0] = local_88.v[0];
+            outBoundingCircle->v[1] = local_88.v[1];
+            outBoundingCircle->v[2] =
                  (local_98.v[0] - local_88.v[0]) * (local_98.v[0] - local_88.v[0]) +
                  (local_98.v[1] - local_88.v[1]) * (local_98.v[1] - local_88.v[1]);
-            puVar15 = local_b0;
-            for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-              *puVar15 = 0;
-              puVar15 = puVar15 + 1;
+            puVar13 = local_b0;
+            for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+              *puVar13 = 0;
+              puVar13 = puVar13 + 1;
             }
             return true;
           }
@@ -427,27 +426,27 @@ bool __cdecl CG_FetchScreenSpaceScopeBoundingCircle(LocalClientNum_t param_1,vec
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_BlurScene_EnableCheck(LocalClientNum_t param_1)
+void __cdecl CG_BlurScene_EnableCheck(LocalClientNum_t localClientNum)
 
 {
-  BgWeaponMap *pBVar1;
-  AdsAltSwitch *pAVar2;
+  BgWeaponMap *weaponMap;
+  AdsAltSwitch *pAVar1;
+  bool bVar2;
   bool bVar3;
   bool bVar4;
-  bool bVar5;
+  cg_t *pcVar5;
   cg_t *pcVar6;
-  cg_t *pcVar7;
-  Weapon *pWVar8;
-  WeaponAttachment *pWVar9;
+  Weapon *pWVar7;
+  WeaponAttachment *pWVar8;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
-  bool bVar10;
-  playerState_s *ppVar11;
+  bool bVar9;
+  playerState_s *ps;
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  float max;
+  float val;
   undefined1 auStackY_f8 [32];
   Weapon local_c8;
   ulonglong local_88;
@@ -456,147 +455,147 @@ void __cdecl CG_BlurScene_EnableCheck(LocalClientNum_t param_1)
   if (cg_t::ms_allocatedType == GLOB_TYPE_UNKNOWN) {
     return;
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar6 == (cg_t *)0x0) {
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar5 == (cg_t *)0x0) {
     return;
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  ppVar11 = &pcVar7->predictedPlayerState;
-  if (ppVar11 == (playerState_s *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar6->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_blurscene.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(predictedPlayerState)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  bVar4 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar1,ppVar11);
-  if (bVar4) {
-    pWVar8 = BG_GetOffhandGestureWeapon(pBVar1,ppVar11);
-    bVar4 = false;
-    local_c8.weaponIdx = pWVar8->weaponIdx;
-    local_c8.stickerIndices[0] = pWVar8->stickerIndices[0];
-    local_c8.stickerIndices[1] = pWVar8->stickerIndices[1];
-    local_c8.stickerIndices[2] = pWVar8->stickerIndices[2];
-    local_c8._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
-    local_c8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-    local_c8._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  bVar3 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+  if (bVar3) {
+    pWVar7 = BG_GetOffhandGestureWeapon(weaponMap,ps);
+    bVar3 = false;
+    local_c8.weaponIdx = pWVar7->weaponIdx;
+    local_c8.stickerIndices[0] = pWVar7->stickerIndices[0];
+    local_c8.stickerIndices[1] = pWVar7->stickerIndices[1];
+    local_c8.stickerIndices[2] = pWVar7->stickerIndices[2];
+    local_c8._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
+    local_c8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
+    local_c8._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
     local_c8.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
     local_c8.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
     local_c8.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-    local_c8.weaponCamo = pWVar8->weaponCamo;
-    local_c8.weaponLootId = pWVar8->weaponLootId;
-    local_c8.scopeVariation = pWVar8->scopeVariation;
-    local_c8.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
-    fVar12 = BG_GetOffhandAdsFrac(ppVar11);
-    fVar15 = pcVar6->lastfOffhandPosFrac;
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+    local_c8.weaponCamo = pWVar7->weaponCamo;
+    local_c8.weaponLootId = pWVar7->weaponLootId;
+    local_c8.scopeVariation = pWVar7->scopeVariation;
+    local_c8.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
+    fVar10 = BG_GetOffhandAdsFrac(ps);
+    fVar13 = pcVar5->lastfOffhandPosFrac;
   }
   else {
-    pWVar8 = BG_GetCurrentWeaponForPlayer(pBVar1,ppVar11);
-    local_c8.weaponIdx = pWVar8->weaponIdx;
-    local_c8.stickerIndices[0] = pWVar8->stickerIndices[0];
-    local_c8.stickerIndices[1] = pWVar8->stickerIndices[1];
-    local_c8.stickerIndices[2] = pWVar8->stickerIndices[2];
-    local_c8._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
-    local_c8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-    local_c8._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
+    pWVar7 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+    local_c8.weaponIdx = pWVar7->weaponIdx;
+    local_c8.stickerIndices[0] = pWVar7->stickerIndices[0];
+    local_c8.stickerIndices[1] = pWVar7->stickerIndices[1];
+    local_c8.stickerIndices[2] = pWVar7->stickerIndices[2];
+    local_c8._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
+    local_c8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
+    local_c8._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
     local_c8.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
     local_c8.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
     local_c8.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-    local_c8.weaponCamo = pWVar8->weaponCamo;
-    local_c8.weaponLootId = pWVar8->weaponLootId;
-    local_c8.scopeVariation = pWVar8->scopeVariation;
-    local_c8.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
-    if (ppVar11 == (playerState_s *)0x0) {
+         *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+    local_c8.weaponCamo = pWVar7->weaponCamo;
+    local_c8.weaponLootId = pWVar7->weaponLootId;
+    local_c8.scopeVariation = pWVar7->scopeVariation;
+    local_c8.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
+    if (ps == (playerState_s *)0x0) {
       this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_141bd493c:
-      if ((ppVar11 == (playerState_s *)0x0) ||
-         ((bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                   ::TestFlagInternal(this,ACTIVE,0x11), !bVar4 &&
-          ((ppVar11 == (playerState_s *)0x0 ||
-           (bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                    ::TestFlagInternal(this,ACTIVE,0x1b), !bVar4)))))) goto LAB_141bd4870;
-      bVar4 = true;
+      if ((ps == (playerState_s *)0x0) ||
+         ((bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                   ::TestFlagInternal(this,ACTIVE,0x11), !bVar3 &&
+          ((ps == (playerState_s *)0x0 ||
+           (bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                    ::TestFlagInternal(this,ACTIVE,0x1b), !bVar3)))))) goto LAB_141bd4870;
+      bVar3 = true;
     }
     else {
-      this = &(pcVar7->predictedPlayerState).weapCommon.weapFlags;
-      bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+      this = &(pcVar6->predictedPlayerState).weapCommon.weapFlags;
+      bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
               ::TestFlagInternal(this,ACTIVE,0x22);
-      if (!bVar4) goto LAB_141bd493c;
+      if (!bVar3) goto LAB_141bd493c;
 LAB_141bd4870:
-      bVar4 = false;
+      bVar3 = false;
     }
-    fVar12 = (pcVar6->weaponPosFracAnimData).correctedWeaponPosFrac;
-    fVar15 = pcVar6->lastfWeaponReloadPosFrac;
+    fVar10 = (pcVar5->weaponPosFracAnimData).correctedWeaponPosFrac;
+    fVar13 = pcVar5->lastfWeaponReloadPosFrac;
   }
-  fVar16 = 1.0;
-  bVar10 = false;
-  fVar17 = 0.0;
-  if (pcVar6->renderingThirdPerson == 0) {
-    fVar13 = BG_BlurSceneAdsInFraction(&local_c8,bVar4);
-    fVar14 = BG_BlurSceneAdsOutFraction(&local_c8,bVar4);
-    bVar5 = CG_View_IsUsingDualFOV(param_1);
-    pWVar9 = BG_GetUnderbarrelAttachment(&local_c8);
-    if ((pcVar6->adsAltSwitchInProgress == false) ||
-       ((((pcVar6->adsAltSwitchCurrentWeaponIsDualFOV == false &&
-          (pcVar6->adsAltSwitchNextWeaponIsDualFOV == false)) || (pWVar9 == (WeaponAttachment *)0x0)
-         ) || (pAVar2 = pWVar9->adsAltSwitch, pAVar2 == (AdsAltSwitch *)0x0)))) {
-      if (!bVar5) goto LAB_141bd4a2c;
-      bVar5 = fVar15 <= fVar12;
-      bVar3 = fVar12 < fVar15;
+  max = 1.0;
+  bVar9 = false;
+  val = 0.0;
+  if (pcVar5->renderingThirdPerson == 0) {
+    fVar11 = BG_BlurSceneAdsInFraction(&local_c8,bVar3);
+    fVar12 = BG_BlurSceneAdsOutFraction(&local_c8,bVar3);
+    bVar4 = CG_View_IsUsingDualFOV(localClientNum);
+    pWVar8 = BG_GetUnderbarrelAttachment(&local_c8);
+    if ((pcVar5->adsAltSwitchInProgress == false) ||
+       ((((pcVar5->adsAltSwitchCurrentWeaponIsDualFOV == false &&
+          (pcVar5->adsAltSwitchNextWeaponIsDualFOV == false)) || (pWVar8 == (WeaponAttachment *)0x0)
+         ) || (pAVar1 = pWVar8->adsAltSwitch, pAVar1 == (AdsAltSwitch *)0x0)))) {
+      if (!bVar4) goto LAB_141bd4a2c;
+      bVar4 = fVar13 <= fVar10;
+      bVar2 = fVar10 < fVar13;
     }
     else {
-      if (pcVar6->adsAltSwitchIsMainToAlt == false) {
-        fVar15 = pAVar2->dualFovSwitchRateAltToMain;
+      if (pcVar5->adsAltSwitchIsMainToAlt == false) {
+        fVar13 = pAVar1->dualFovSwitchRateAltToMain;
       }
       else {
-        fVar15 = pAVar2->dualFovSwitchRateMainToAlt;
+        fVar13 = pAVar1->dualFovSwitchRateMainToAlt;
       }
-      if ((pcVar6->adsAltSwitchCurrentWeaponIsDualFOV == false) ||
-         (pcVar6->adsAltSwitchNextWeaponIsDualFOV == false)) {
-        fVar12 = pcVar6->adsAltSwitchFOVFrac;
-        if (pcVar6->adsAltSwitchNextWeaponIsDualFOV == false) {
-          bVar5 = false;
-          bVar3 = true;
-          fVar12 = fVar16 - fVar12;
-          fVar14 = fVar16 - fVar15;
+      if ((pcVar5->adsAltSwitchCurrentWeaponIsDualFOV == false) ||
+         (pcVar5->adsAltSwitchNextWeaponIsDualFOV == false)) {
+        fVar10 = pcVar5->adsAltSwitchFOVFrac;
+        if (pcVar5->adsAltSwitchNextWeaponIsDualFOV == false) {
+          bVar4 = false;
+          bVar2 = true;
+          fVar10 = max - fVar10;
+          fVar12 = max - fVar13;
         }
         else {
-          bVar5 = true;
-          bVar3 = false;
-          fVar13 = fVar15;
+          bVar4 = true;
+          bVar2 = false;
+          fVar11 = fVar13;
         }
       }
       else {
-        bVar5 = true;
-        bVar3 = false;
-        fVar12 = fVar16;
+        bVar4 = true;
+        bVar2 = false;
+        fVar10 = max;
       }
     }
-    if (((bVar5) && (fVar13 < fVar12)) || ((bVar3 && (fVar13 = fVar14, fVar14 < fVar12)))) {
-      fVar17 = (fVar12 - fVar13) / (fVar16 - fVar13);
-      bVar10 = true;
+    if (((bVar4) && (fVar11 < fVar10)) || ((bVar2 && (fVar11 = fVar12, fVar12 < fVar10)))) {
+      val = (fVar10 - fVar11) / (max - fVar11);
+      bVar9 = true;
     }
   }
 LAB_141bd4a2c:
-  pcVar6->lastfWeaponReloadPosFrac = pcVar6->fWeaponPosFrac;
-  pcVar6->lastfOffhandPosFrac = pcVar6->fOffhandPosFrac;
-  bVar4 = BG_ShowViewModelInDualFOV(&local_c8,bVar4);
-  if ((!bVar4) && (pcVar6->dualViewScope != bVar10)) {
-    pcVar6->dualViewScopeRefreshDobj = true;
+  pcVar5->lastfWeaponReloadPosFrac = pcVar5->fWeaponPosFrac;
+  pcVar5->lastfOffhandPosFrac = pcVar5->fOffhandPosFrac;
+  bVar3 = BG_ShowViewModelInDualFOV(&local_c8,bVar3);
+  if ((!bVar3) && (pcVar5->dualViewScope != bVar9)) {
+    pcVar5->dualViewScopeRefreshDobj = true;
   }
-  pcVar6->dualViewScope = bVar10;
-  fVar15 = I_fclamp(fVar17,0.0,fVar16);
-  (pcVar6->refdef).dualViewScopeState.m_fade = fVar15;
+  pcVar5->dualViewScope = bVar9;
+  fVar13 = I_fclamp(val,0.0,max);
+  (pcVar5->refdef).dualViewScopeState.m_fade = fVar13;
   return;
 }
 

@@ -4,7 +4,8 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachinePreLobbyReset(LocalClientNum_t param_1,errorParm_t param_2)
+void __cdecl
+ATClient_StateMachinePreLobbyReset(LocalClientNum_t localClientNum,errorParm_t errorcode)
 
 {
   return;
@@ -15,27 +16,28 @@ void __cdecl ATClient_StateMachinePreLobbyReset(LocalClientNum_t param_1,errorPa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachinePreLobbyTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachinePreLobbyTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  *param_2 = 0xfffffffe;
-  if (LOCAL_CLIENT_1 < param_1) {
+  *outNewState = 0xfffffffe;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
-      *param_2 = 1;
+    if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+      *outNewState = 1;
       return true;
     }
   }

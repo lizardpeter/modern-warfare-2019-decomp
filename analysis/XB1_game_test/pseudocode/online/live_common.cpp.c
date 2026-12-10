@@ -42,7 +42,7 @@ void __cdecl _dynamic_initializer_for__s_cachedOfflineXuid__(void)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
@@ -55,11 +55,11 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64>
   uStack_28 = 0x1419c216f;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,param_3,param_4), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -72,7 +72,7 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64>
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl Live_IsInQueue(int param_1)
+bool __cdecl Live_IsInQueue(int controllerIndex)
 
 {
   bool bVar1;
@@ -82,7 +82,7 @@ bool __cdecl Live_IsInQueue(int param_1)
   bdLoginStatus *pbVar3;
   
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetLogin(this,param_1);
+  this_00 = DWServicesAccess::GetLogin(this,controllerIndex);
   bVar1 = DWLogin::hasStarted(this_00);
   if ((bVar1) && (bVar1 = DWLogin::isPending(this_00), bVar1)) {
     pbVar3 = DWLogin::getStatus(this_00);
@@ -104,7 +104,7 @@ bool __cdecl Live_IsInQueue(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl Live_GetQueueWaitTimeSecs(int param_1)
+int __cdecl Live_GetQueueWaitTimeSecs(int controllerIndex)
 
 {
   bool bVar1;
@@ -116,7 +116,7 @@ int __cdecl Live_GetQueueWaitTimeSecs(int param_1)
   float fVar7;
   
   pDVar3 = DWServicesAccess::GetInstance();
-  pDVar4 = DWServicesAccess::GetLogin(pDVar3,param_1);
+  pDVar4 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
   bVar1 = DWLogin::hasStarted(pDVar4);
   if ((bVar1) && (bVar1 = DWLogin::isPending(pDVar4), bVar1)) {
     pbVar5 = DWLogin::getStatus(pDVar4);
@@ -129,7 +129,7 @@ int __cdecl Live_GetQueueWaitTimeSecs(int param_1)
       }
     }
     pDVar3 = DWServicesAccess::GetInstance();
-    pDVar4 = DWServicesAccess::GetLogin(pDVar3,param_1);
+    pDVar4 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
     pbVar5 = DWLogin::getStatus(pDVar4);
     uVar6 = bdLoginStatus::getEstimatedQueueTimeMS(pbVar5);
     fVar7 = (float)(longlong)uVar6;
@@ -147,10 +147,10 @@ int __cdecl Live_GetQueueWaitTimeSecs(int param_1)
 void __cdecl Live_ConfirmProfileChange(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  Live_OnConfirmUserDesiresProfileChange(iVar1);
+  controllerIndex = Cmd_LocalControllerIndex();
+  Live_OnConfirmUserDesiresProfileChange(controllerIndex);
   return;
 }
 
@@ -163,7 +163,7 @@ void __cdecl Live_ConfirmProfileChange(void)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
@@ -176,11 +176,11 @@ DLog_RecordEvent<char_const_*,unsigned___int64>
   uStack_28 = 0x1419c225f;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,param_3,param_4), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -277,7 +277,7 @@ void __cdecl LiveCommon_Init(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t param_1,int param_2)
+void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t localClientNum,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -289,7 +289,7 @@ void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t param_1,int param_2)
   DWServicesAccess *pDVar7;
   DWLobbyService *this;
   Online_PatchStreamer *this_00;
-  PartyData *pPVar8;
+  PartyData *party;
   OnlinePlayFailureReason local_res18 [4];
   
   Profile_Begin(0x327);
@@ -304,9 +304,9 @@ void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t param_1,int param_2)
       bVar2 = false;
     }
     iVar4 = Sys_Milliseconds();
-    if (((bVar2) && (bVar2 = Live_IsUserSignedInToLive(param_2), bVar2)) &&
-       (bVar2 = Live_UserIsGuest(param_2), !bVar2)) {
-      DVar5 = dwGetLogOnStatus(param_2);
+    if (((bVar2) && (bVar2 = Live_IsUserSignedInToLive(controllerIndex), bVar2)) &&
+       (bVar2 = Live_UserIsGuest(controllerIndex), !bVar2)) {
+      DVar5 = dwGetLogOnStatus(controllerIndex);
       bVar2 = DVar5 == DW_LIVE_CONNECTED;
       if (((bVar2 != dw_connected) &&
           (last_dw_lobby_connect_status_change = iVar4, dw_connected = bVar2, !bVar2)) &&
@@ -323,115 +323,115 @@ void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t param_1,int param_2)
       else if (((dw_disconnect_detected != false) && (30000 < iVar4 - dw_last_disconnect_time)) &&
               (pcVar6 = Dvar_GetStringSafe("OMSSQKRMLQ"), *pcVar6 == '\0')) {
         dw_disconnect_detected = false;
-        DW_DisableLogon(param_2);
-        Live_DemonwareDisconnectCleanup(param_2);
+        DW_DisableLogon(controllerIndex);
+        Live_DemonwareDisconnectCleanup(controllerIndex);
       }
     }
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar2 = DWServicesAccess::isReady(pDVar7,param_2);
-  if ((((bVar2) && (bVar2 = Live_IsUserSignedInToLive(param_2), bVar2)) &&
-      (DVar5 = dwGetLogOnStatus(param_2), DVar5 == DW_LIVE_CONNECTED)) &&
+  bVar2 = DWServicesAccess::isReady(pDVar7,controllerIndex);
+  if ((((bVar2) && (bVar2 = Live_IsUserSignedInToLive(controllerIndex), bVar2)) &&
+      (DVar5 = dwGetLogOnStatus(controllerIndex), DVar5 == DW_LIVE_CONNECTED)) &&
      (((dw_test_disconnect != (dvar_t *)0x0 && (0 < (dw_test_disconnect->current).integer)) ||
       ((dw_test_retry_disconnect != (dvar_t *)0x0 &&
        ((dw_test_retry_disconnect->current).enabled != false)))))) {
     pDVar7 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetDWLobbyService(pDVar7,param_2);
+    this = DWServicesAccess::GetDWLobbyService(pDVar7,controllerIndex);
     DWLobbyService::disconnect(this);
-    dwLobbyServiceCleanup(param_2);
+    dwLobbyServiceCleanup(controllerIndex);
   }
-  LiveStorage_CheckNotResettingStats(param_2);
+  LiveStorage_CheckNotResettingStats(controllerIndex);
   pdVar1 = DVARBOOL_online_parties_in_main_menu_feature_enabled;
   if (DVARBOOL_online_parties_in_main_menu_feature_enabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_online_parties_in_main_menu_feature_enabled);
     if ((pdVar1->current).enabled == false) {
-      CL_MainMP_CheckSplitscreenOnlineStats(param_2);
+      CL_MainMP_CheckSplitscreenOnlineStats(controllerIndex);
     }
     else {
-      CL_MainMP_AddSplitscreenControllerToPartyIfRequired(param_2);
+      CL_MainMP_AddSplitscreenControllerToPartyIfRequired(controllerIndex);
     }
-    Live_OnlineServicesFence_Frame(param_2);
-    bVar2 = Live_IsUserSignedInToLive(param_2);
+    Live_OnlineServicesFence_Frame(controllerIndex);
+    bVar2 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar2) {
-      LiveStorage_PlaylistFrame(param_2);
-      bVar2 = FenceManager_IsFencePassing(param_2,FENCE_PLAYLISTS);
+      LiveStorage_PlaylistFrame(controllerIndex);
+      bVar2 = FenceManager_IsFencePassing(controllerIndex,FENCE_PLAYLISTS);
       if (bVar2) {
         Playlist_IsOutOfDate();
       }
       bVar2 = LiveStorage_DoWeHaveMotd();
       if (!bVar2) {
         pDVar7 = DWServicesAccess::GetInstance();
-        bVar2 = DWServicesAccess::isReady(pDVar7,param_2);
-        if (((bVar2) && (bVar2 = Live_IsUserSignedInToLive(param_2), bVar2)) &&
-           (DVar5 = dwGetLogOnStatus(param_2), DVar5 == DW_LIVE_CONNECTED)) {
-          LiveStorage_FetchMotd(param_2);
+        bVar2 = DWServicesAccess::isReady(pDVar7,controllerIndex);
+        if (((bVar2) && (bVar2 = Live_IsUserSignedInToLive(controllerIndex), bVar2)) &&
+           (DVar5 = dwGetLogOnStatus(controllerIndex), DVar5 == DW_LIVE_CONNECTED)) {
+          LiveStorage_FetchMotd(controllerIndex);
         }
       }
       this_00 = Online_PatchStreamer::GetInstance();
       Online_PatchStreamer::DoWeHaveManifest(this_00,CCS_PATCH);
-      FenceManager_IsFencePassing(param_2,FENCE_DW_TIME);
+      FenceManager_IsFencePassing(controllerIndex,FENCE_DW_TIME);
     }
     GameBattles_ValidateData();
-    bVar2 = Live_CanUserPlayOnline(param_2,local_res18);
-    if ((bVar2) && (bVar2 = Live_UserIsGuest(param_2), !bVar2)) {
-      bVar2 = LiveStorage_ShouldReadOnlineStats(param_2);
-      if ((bVar2) && (bVar2 = LiveStorage_AreStatsFetched(param_2,STATS_ONLINE), !bVar2)) {
-        LiveStorage_DownloadStats(param_2);
+    bVar2 = Live_CanUserPlayOnline(controllerIndex,local_res18);
+    if ((bVar2) && (bVar2 = Live_UserIsGuest(controllerIndex), !bVar2)) {
+      bVar2 = LiveStorage_ShouldReadOnlineStats(controllerIndex);
+      if ((bVar2) && (bVar2 = LiveStorage_AreStatsFetched(controllerIndex,STATS_ONLINE), !bVar2)) {
+        LiveStorage_DownloadStats(controllerIndex);
       }
-      bVar2 = LiveStorage_DoWeNeedOnlineStatsWrite(param_2);
-      if ((bVar2) && (bVar2 = Live_IsUserSignedInToDemonware(param_2), bVar2)) {
-        LiveStorage_UploadStats(param_2);
+      bVar2 = LiveStorage_DoWeNeedOnlineStatsWrite(controllerIndex);
+      if ((bVar2) && (bVar2 = Live_IsUserSignedInToDemonware(controllerIndex), bVar2)) {
+        LiveStorage_UploadStats(controllerIndex);
       }
-      Live_UpdateOnlinePlayPrivilege(param_2);
-      bVar2 = LiveStorage_ShouldReadPeriodicChallenges(param_2);
+      Live_UpdateOnlinePlayPrivilege(controllerIndex);
+      bVar2 = LiveStorage_ShouldReadPeriodicChallenges(controllerIndex);
       if (bVar2) {
-        LiveStorage_CheckPeriodicChallengeUpdate(param_2);
+        LiveStorage_CheckPeriodicChallengeUpdate(controllerIndex);
       }
-      bVar2 = LiveStorage_ShouldReadPeriodicExtinctionBonus(param_2);
+      bVar2 = LiveStorage_ShouldReadPeriodicExtinctionBonus(controllerIndex);
       if (bVar2) {
-        LiveStorage_CheckPeriodicExtinctionBonusUpdate(param_2);
+        LiveStorage_CheckPeriodicExtinctionBonusUpdate(controllerIndex);
       }
-      PlayercardCache_Update(param_2);
-      pPVar8 = Lobby_GetPartyData();
-      Party_AddRecentPlayers(pPVar8,param_2);
-      Party_AddRecentPlayers(&g_partyData,param_2);
-      Content_UpdateTrialFind(param_2);
-      MatchRules_Frame(param_2);
-      OnlineMgr::ControllerFrame(&g_onlineMgr,param_2);
+      PlayercardCache_Update(controllerIndex);
+      party = Lobby_GetPartyData();
+      Party_AddRecentPlayers(party,controllerIndex);
+      Party_AddRecentPlayers(&g_partyData,controllerIndex);
+      Content_UpdateTrialFind(controllerIndex);
+      MatchRules_Frame(controllerIndex);
+      OnlineMgr::ControllerFrame(&g_onlineMgr,controllerIndex);
       iVar4 = 0;
       do {
-        Live_SyncOnlineDataFence_Frame(param_2,iVar4);
+        Live_SyncOnlineDataFence_Frame(controllerIndex,iVar4);
         iVar4 = iVar4 + 1;
       } while (iVar4 < 4);
       pDVar7 = DWServicesAccess::GetInstance();
-      bVar2 = DWServicesAccess::isReady(pDVar7,param_2);
-      if (((bVar2) && (bVar2 = Live_IsUserSignedInToLive(param_2), bVar2)) &&
-         (DVar5 = dwGetLogOnStatus(param_2), DVar5 == DW_LIVE_CONNECTED)) {
-        Online_Telemetry_Update(param_2);
-        bVar2 = LiveStorage_CS_IsInited(param_2);
+      bVar2 = DWServicesAccess::isReady(pDVar7,controllerIndex);
+      if (((bVar2) && (bVar2 = Live_IsUserSignedInToLive(controllerIndex), bVar2)) &&
+         (DVar5 = dwGetLogOnStatus(controllerIndex), DVar5 == DW_LIVE_CONNECTED)) {
+        Online_Telemetry_Update(controllerIndex);
+        bVar2 = LiveStorage_CS_IsInited(controllerIndex);
         if (!bVar2) {
-          LiveStorage_CS_Init(param_2);
+          LiveStorage_CS_Init(controllerIndex);
         }
-        LiveAntiCheat_UpdateForController(param_2);
-        LiveCounter_Update(param_2);
-        GameBattles_Update(param_2);
-        LiveTracker_Process(param_2);
+        LiveAntiCheat_UpdateForController(controllerIndex);
+        LiveCounter_Update(controllerIndex);
+        GameBattles_Update(controllerIndex);
+        LiveTracker_Process(controllerIndex);
       }
       else {
-        bVar2 = LiveStorage_CS_IsInited(param_2);
+        bVar2 = LiveStorage_CS_IsInited(controllerIndex);
         if (bVar2) {
-          LiveStorage_CS_ClearDWOverlappedTasks(param_2);
+          LiveStorage_CS_ClearDWOverlappedTasks(controllerIndex);
         }
       }
-      LiveParty_Frame(param_2);
+      LiveParty_Frame(controllerIndex);
     }
-    bVar2 = Live_UserIsGuest(param_2);
+    bVar2 = Live_UserIsGuest(controllerIndex);
     if (bVar2) {
-      LiveStorage_CopySponsorStats(param_2);
+      LiveStorage_CopySponsorStats(controllerIndex);
     }
     if (((s_systemTimeSignedOutOfDW != 0) && (s_hasShownSPSignOutWarning == false)) &&
        ((GVar3 = Com_GameMode_GetActiveGameMode(), GVar3 == SP &&
-        (DVar5 = dwGetLogOnStatus(param_2), DVar5 != DW_LIVE_CONNECTED)))) {
+        (DVar5 = dwGetLogOnStatus(controllerIndex), DVar5 != DW_LIVE_CONNECTED)))) {
       iVar4 = Sys_Milliseconds();
       pdVar1 = DVARINT_sp_disconnected_from_live_grace_period_ms;
       iVar4 = iVar4 - s_systemTimeSignedOutOfDW;
@@ -443,7 +443,7 @@ void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t param_1,int param_2)
       }
       Dvar_CheckFrontendServerThread(DVARINT_sp_disconnected_from_live_grace_period_ms);
       if (((pdVar1->current).integer != 0) && ((pdVar1->current).integer <= iVar4)) {
-        LUI_OpenMenuForController(param_2,"popup_warn_sp_progress_not_online",1,1,0);
+        LUI_OpenMenuForController(controllerIndex,"popup_warn_sp_progress_not_online",1,1,0);
         s_systemTimeSignedOutOfDW = 0;
         s_hasShownSPSignOutWarning = true;
       }
@@ -461,21 +461,21 @@ void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t param_1,int param_2)
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,ulong64 param_4)
+          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((bVar1) && (bVar1 = DLog_UInt64(param_1,param_3,param_4), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -494,7 +494,7 @@ DLog_Event<char_const_*,unsigned___int64>
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl LiveCommon_Frame(int param_1,int param_2)
+void __cdecl LiveCommon_Frame(int msec,int localControllerIndex)
 
 {
   bool bVar1;
@@ -502,14 +502,14 @@ void __cdecl LiveCommon_Frame(int param_1,int param_2)
   DWOnlineStatus DVar3;
   DWServicesAccess *pDVar4;
   longlong lVar5;
-  PartyData *pPVar6;
+  PartyData *gameLobby;
   PrivatePartySessionHSM *this;
   GameLobbySessionHSM *this_00;
-  char (*pacVar7) [512];
-  bool *pbVar8;
-  int iVar9;
-  LocalClientNum_t LVar10;
-  ulonglong uVar11;
+  char (*pacVar6) [512];
+  bool *pbVar7;
+  int controllerIndex;
+  LocalClientNum_t localClientNum;
+  ulonglong uVar8;
   undefined1 auStackY_1278 [32];
   ScopedCriticalSection local_1248;
   undefined8 local_1238;
@@ -521,12 +521,12 @@ void __cdecl LiveCommon_Frame(int param_1,int param_2)
   local_1238 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1278;
   LiveAntiCheat_StartFrame();
-  iVar9 = 0;
-  LVar10 = LOCAL_CLIENT_0;
+  controllerIndex = 0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_IsLocalClientActive(LVar10);
+    bVar1 = CL_IsLocalClientActive(localClientNum);
     if (bVar1) {
-      iVar2 = CL_Mgr_GetControllerFromClient(LVar10);
+      iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar1 = Live_UserIsGuest(iVar2);
       if (bVar1) {
         bVar1 = Live_HasValidSponsor(iVar2);
@@ -534,15 +534,15 @@ void __cdecl LiveCommon_Frame(int param_1,int param_2)
       }
       else {
 LAB_1419c29b5:
-        LiveCommon_ControllerFrame(LVar10,iVar2);
+        LiveCommon_ControllerFrame(localClientNum,iVar2);
       }
       bVar1 = CL_Mgr_IsControllerActive(iVar2);
       if (bVar1) {
-        CL_MainMP_CheckSplitscreenOfflineStats(LVar10,iVar2);
+        CL_MainMP_CheckSplitscreenOfflineStats(localClientNum,iVar2);
       }
     }
-    LVar10 = LVar10 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar10) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    if (1 < (int)localClientNum) {
       FenceManager_Frame();
       OnlineMatchmakerOmniscient::Pump(&OnlineMatchmakerOmniscient::ms_instance);
       OnlineMgr::Frame(&g_onlineMgr);
@@ -550,11 +550,11 @@ LAB_1419c29b5:
       Live_DisplayActiveDialog();
       Live_PatchFence_Frame();
       pDVar4 = DWServicesAccess::GetInstance();
-      bVar1 = DWServicesAccess::isReady(pDVar4,param_2);
+      bVar1 = DWServicesAccess::isReady(pDVar4,localControllerIndex);
       if (bVar1) {
-        bVar1 = Live_IsUserSignedInToLive(param_2);
+        bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
         if (bVar1) {
-          DVar3 = dwGetLogOnStatus(param_2);
+          DVar3 = dwGetLogOnStatus(localControllerIndex);
           if (DVar3 == DW_LIVE_CONNECTED) {
             LB_CheckOngoingTasks();
             LiveAntiCheat_Update();
@@ -567,22 +567,22 @@ LAB_1419c29b5:
                           (local_1228,0x48,0x40,bdEventInfo::bdEventInfo,
                            bdEventInfo::_vbase_destructor_);
                 if (0 < s_matchdata_queue_size) {
-                  pbVar8 = &local_1228[0].m_isBinary;
-                  pacVar7 = s_matchdata_queue;
-                  uVar11 = (ulonglong)(uint)s_matchdata_queue_size;
+                  pbVar7 = &local_1228[0].m_isBinary;
+                  pacVar6 = s_matchdata_queue;
+                  uVar8 = (ulonglong)(uint)s_matchdata_queue_size;
                   do {
-                    *(uint *)(pbVar8 + 4) = 0x2331;
-                    *pbVar8 = true;
+                    *(uint *)(pbVar7 + 4) = 0x2331;
+                    *pbVar7 = true;
                     lVar5 = -1;
                     do {
                       lVar5 = lVar5 + 1;
-                    } while ((*pacVar7)[lVar5] != '\0');
-                    *(uint *)(pbVar8 + 8) = (uint)lVar5;
-                    *(char (**) [512])(pbVar8 + 0x10) = pacVar7;
-                    pacVar7 = pacVar7 + 1;
-                    pbVar8 = pbVar8 + 0x48;
-                    uVar11 = uVar11 - 1;
-                  } while (uVar11 != 0);
+                    } while ((*pacVar6)[lVar5] != '\0');
+                    *(uint *)(pbVar7 + 8) = (uint)lVar5;
+                    *(char (**) [512])(pbVar7 + 0x10) = pacVar6;
+                    pacVar6 = pacVar6 + 1;
+                    pbVar7 = pbVar7 + 0x48;
+                    uVar8 = uVar8 - 1;
+                  } while (uVar8 != 0);
                 }
                 dwRecordEventBatchFF(local_1228,s_matchdata_queue_size);
                 s_matchdata_queue_size = 0;
@@ -596,33 +596,33 @@ LAB_1419c29b5:
           }
         }
       }
-      InviteJoinHSM::InviteHSMUpdate((InviteJoinHSM *)&g_invitationHSM,param_1);
-      CrosslaunchHSM::CrosslauncHSMUpdate((CrosslaunchHSM *)&g_crosslaunchHSM,param_1);
+      InviteJoinHSM::InviteHSMUpdate((InviteJoinHSM *)&g_invitationHSM,msec);
+      CrosslaunchHSM::CrosslauncHSMUpdate((CrosslaunchHSM *)&g_crosslaunchHSM,msec);
       OnlineTournament_Frame();
       Online_DcQos_Frame();
       do {
         pDVar4 = DWServicesAccess::GetInstance();
-        bVar1 = DWServicesAccess::isReady(pDVar4,iVar9);
+        bVar1 = DWServicesAccess::isReady(pDVar4,controllerIndex);
         if (bVar1) {
-          bVar1 = Live_IsUserSignedInToLive(iVar9);
+          bVar1 = Live_IsUserSignedInToLive(controllerIndex);
           if (bVar1) {
-            DVar3 = dwGetLogOnStatus(iVar9);
+            DVar3 = dwGetLogOnStatus(controllerIndex);
             if (DVar3 == DW_LIVE_CONNECTED) {
-              Social_UpdatePresence(iVar9);
-              Live_PresenceFrame(iVar9);
+              Social_UpdatePresence(controllerIndex);
+              Live_PresenceFrame(controllerIndex);
             }
           }
         }
-        iVar9 = iVar9 + 1;
-      } while (iVar9 < 8);
+        controllerIndex = controllerIndex + 1;
+      } while (controllerIndex < 8);
       bVar1 = PlatformSessionsHSMEnabled();
       if (bVar1) {
-        pPVar6 = Lobby_GetPartyData();
-        Party_Frame_PlatformSessions(&g_partyData,pPVar6);
+        gameLobby = Lobby_GetPartyData();
+        Party_Frame_PlatformSessions(&g_partyData,gameLobby);
         this = PrivatePartySessionHSM::GetInstance();
-        PrivatePartySessionHSM::PlatformSessionsHSMUpdate(this,param_1);
+        PrivatePartySessionHSM::PlatformSessionsHSMUpdate(this,msec);
         this_00 = GameLobbySessionHSM::GetInstance();
-        GameLobbySessionHSM::PlatformSessionsHSMUpdate(this_00,param_1);
+        GameLobbySessionHSM::PlatformSessionsHSMUpdate(this_00,msec);
       }
       Voice_Frame();
       DS_UtilsFrame();
@@ -723,16 +723,16 @@ int __cdecl Live_IsAnybodySignedIn(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsUserSignedIn(iVar2);
+    bVar1 = Live_IsUserSignedIn(controllerIndex);
     if (bVar1) {
       return 1;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return 0;
 }
 
@@ -743,23 +743,23 @@ int __cdecl Live_IsAnybodySignedInToLive(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsUserSignedInToLive(iVar2);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar1) {
       return 1;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return 0;
 }
 
 
 // 1419C48F0  Live_GetConsoleID  (online/live_common.cpp:891)
 
-ulong64 __cdecl Live_GetConsoleID(int param_1)
+ulong64 __cdecl Live_GetConsoleID(int verboseIfErrorIn)
 
 {
   int iVar1;
@@ -779,9 +779,9 @@ ulong64 __cdecl Live_GetConsoleID(int param_1)
   local_res10[2] = '\0';
   local_res10[3] = '\0';
   local_res20 = 0;
-  iVar1 = Live_GetConsoleDetails(param_1,local_res18,local_res10,local_18 + 1,local_18,&local_res20)
-  ;
-  if ((iVar1 == 0) && (param_1 != 0)) {
+  iVar1 = Live_GetConsoleDetails
+                    (verboseIfErrorIn,local_res18,local_res10,local_18 + 1,local_18,&local_res20);
+  if ((iVar1 == 0) && (verboseIfErrorIn != 0)) {
     Com_PrintError(0x10,"ERROR: Getting console details failed.\n");
   }
   return 0;
@@ -809,7 +809,7 @@ int __cdecl Live_CanGetConsoleDetails(void)
 // 1419C3E60  Live_DemonwareConnected_Internal  (online/live_common.cpp:923)
 // global s_systemTimeSignedOutOfDW 150a51ff4 HighGlobal int (4)
 
-void __cdecl Live_DemonwareConnected_Internal(int param_1)
+void __cdecl Live_DemonwareConnected_Internal(int controllerIndex)
 
 {
   LiveRegionInfo_Init(false);
@@ -822,7 +822,7 @@ void __cdecl Live_DemonwareConnected_Internal(int param_1)
 // 1419C3E30  Live_DemonwareConnected  (online/live_common.cpp:972)
 // global s_systemTimeSignedOutOfDW 150a51ff4 HighGlobal int (4)
 
-void __cdecl Live_DemonwareConnected(int param_1)
+void __cdecl Live_DemonwareConnected(int controllerIndex)
 
 {
   LiveRegionInfo_Init(false);
@@ -837,13 +837,13 @@ void __cdecl Live_DemonwareConnected(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_DemonwareDisconnected(int param_1)
+void __cdecl Live_DemonwareDisconnected(int controllerIndex)
 
 {
   Online_BandwidthTest *this;
   
   NET_OfflineTransition();
-  DW_ResetLogon(param_1);
+  DW_ResetLogon(controllerIndex);
   this = Online_BandwidthTest::GetInstance();
   Online_BandwidthTest::Reset(this);
   OnlineMgr::OnDisconnect(&g_onlineMgr,ONLINE_DISCONNECT_DEMONWARE);
@@ -1595,9 +1595,9 @@ void __cdecl Live_DemonwareDisconnected(int param_1)
 void __cdecl Live_RegisterCommonDvars(void)
 
 {
-  float fVar1;
-  float fVar2;
-  float fVar3;
+  float value;
+  float max;
+  float max_00;
   
   dwRegisterEnvironmentDvars();
   xblive_loggedin = Dvar_RegisterBool("LLOKQOSPPP",false,0,"User is logged into xbox live");
@@ -1853,8 +1853,8 @@ void __cdecl Live_RegisterCommonDvars(void)
        Dvar_RegisterInt("NSNLTQSSKS",1000,0,0x7fffffff,0,
                         "The minimum time (milliseconds) before refreshing the datacenter QoS after a failure, used for backoff"
                        );
-  fVar2 = 3.4028235e+38;
-  fVar1 = 2.0;
+  max = 3.4028235e+38;
+  value = 2.0;
   DVARFLT_online_qos_backoff_factor =
        Dvar_RegisterFloat("NMMNKMRRN",2.0,0.1,3.4028235e+38,0,
                           "The refresh factor used for backoff calculation");
@@ -1896,7 +1896,7 @@ void __cdecl Live_RegisterCommonDvars(void)
   DVARINT_online_standalone_umbrella_retry_time_ms =
        Dvar_RegisterInt("NPKPMKRSON",30000,0,0x7fffffff,0,
                         "How long to wait in between attempts to get an umbrella token.");
-  fVar3 = 1.0;
+  max_00 = 1.0;
   DVARFLT_online_cohort_sample_percentage =
        Dvar_RegisterFloat("RPOLSKLNS",0.02,0.0,1.0,0,
                           "Represents the percent of population that should report non-required data. Between 0 and 1."
@@ -1987,7 +1987,7 @@ void __cdecl Live_RegisterCommonDvars(void)
        Dvar_RegisterInt("SRMOSPSMT",2000,0,0x7fffffff,0,
                         "XB3: the cooldown on how often we can check for mutelist changes. (ms)");
   DVARFLT_xb3_gpad_stick_deadzone_min =
-       Dvar_RegisterFloat("LOTPKQTKOS",0.07,0.0,fVar3,0,
+       Dvar_RegisterFloat("LOTPKQTKOS",0.07,0.0,max_00,0,
                           "XB3: Min value for gpad deadzone, xbox specific");
   DVARINT_gamebattle_account_refresh_interval =
        Dvar_RegisterInt("MQNKTKQKST",5,0,0x7fffffff,0,
@@ -2458,7 +2458,7 @@ void __cdecl Live_RegisterCommonDvars(void)
                          "If true, rather than skipping vehicleState interpolation when player is linked to the vehicle, skip it if the player is linked to anything."
                         );
   DVARFLT_corpse_moving_platform_link_fix_start_offset =
-       Dvar_RegisterFloat("LNMMKSNLSS",10.0,0.0,fVar2,0,
+       Dvar_RegisterFloat("LNMMKSNLSS",10.0,0.0,max,0,
                           "Indicates how many inches above the player origin the trace start point should be. This is needed because of the potential difference between the player clip and what ragdolls collide with."
                          );
   DVARINT_dismemberment_corpse_mutilation_timeout_ms =
@@ -2470,7 +2470,7 @@ void __cdecl Live_RegisterCommonDvars(void)
                          "If true, dismemberment bone remapping logic is enabled.  This remaps dismemberment hits on some bones to other bones (e.g., upper right torso hit to right arm dismemberment)."
                         );
   DVARFLT_dismemberment_bone_torso_remap_max_dist =
-       Dvar_RegisterFloat("LKMRKTPQQK",7.0,0.0,fVar2,0,
+       Dvar_RegisterFloat("LKMRKTPQQK",7.0,0.0,max,0,
                           "Maximum distance from the specified offset point for a hit to use the destination bone."
                          );
   DVARBOOL_riotshield_ignoreonstick_enabled =
@@ -2501,11 +2501,11 @@ void __cdecl Live_RegisterCommonDvars(void)
        Dvar_RegisterBool("MLKOOQSQOO",true,0,
                          "Enables the fall damage fix for the new collision model.");
   DVARFLT_fall_damage_fix_min_fall_speed =
-       Dvar_RegisterFloat("QOQSPMMOR",300.0,0.0,fVar2,0,
+       Dvar_RegisterFloat("QOQSPMMOR",300.0,0.0,max,0,
                           "If the fall speed is below this threshold, fall damage fix is not applied. Unit is in inches/sec"
                          );
   DVARFLT_fall_damage_fix_min_surface_dot =
-       Dvar_RegisterFloat("MPTMLPPRST",0.46,-1.0,fVar3,0,
+       Dvar_RegisterFloat("MPTMLPPRST",0.46,-1.0,max_00,0,
                           "If the dot result between the world up and surface normal is greater than this value, the surface is considered walkable and the fall damage fix is applied."
                          );
   DVARBOOL_killswitch_agent_radius_damage_fix_enabled =
@@ -2954,7 +2954,7 @@ void __cdecl Live_RegisterCommonDvars(void)
                           "The frequency with which the player\'s movement is logged throughout a match in br"
                          );
   DVARFLT_online_mp_breadcrumbing_frequency =
-       Dvar_RegisterFloat("NSMKNLRLON",fVar1,fVar1,fVar1,0,
+       Dvar_RegisterFloat("NSMKNLRLON",value,value,value,0,
                           "The frequency with which the player\'s movement is logged throughout a match in mp"
                          );
   DVARBOOL_online_matchmaking_reduce_print_spam =
@@ -2974,7 +2974,7 @@ void __cdecl Live_RegisterCommonDvars(void)
                         "Minimum amount of time (in milliseconds) to delay before completing a Breaker Task"
                        );
   DVARFLT_taskbreaker_break_percentage =
-       Dvar_RegisterFloat("OTRMORTOR",0.2,0.0,fVar3,0,
+       Dvar_RegisterFloat("OTRMORTOR",0.2,0.0,max_00,0,
                           "Chance ( 0.0 to 1.0 ) that a task will break when that system is registered to TaskBreaker"
                          );
   DVARBOOL_online_should_check_platforms_can_play_gametype_for_party_join =
@@ -3511,7 +3511,7 @@ void __cdecl Live_RegisterCommonDvars(void)
   DVARBOOL_online_store_shuffle_recommendations =
        Dvar_RegisterBool("OKKOKTLTP",false,0,"Toggle whether to shuffle recommended sku list");
   DVARFLT_online_store_hide_dedicated_item_chance =
-       Dvar_RegisterFloat("OMTLRQOPLK",0.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("OMTLRQOPLK",0.0,0.0,max_00,0,
                           "Chance (0.0 - 1.0) to hide the dedicated items from the recommended list"
                          );
   DVARSTR_online_store_category_5 =
@@ -3685,11 +3685,11 @@ void __cdecl Live_RegisterCommonDvars(void)
                          "IW8 ship hack for IWH-209383, we this switch makes it so that in case of a wan failure we dont show the not signed in message"
                         );
   DVARFLT_mount_tuning_shapecast_cylinder_forward_distance_min =
-       Dvar_RegisterFloat("NRSNQTTSOP",20.0,0.0,fVar2,0,
+       Dvar_RegisterFloat("NRSNQTTSOP",20.0,0.0,max,0,
                           "Minimum distance from the edge to use when sweeping the player\'s worldmodel cylinder around a mount point.  Minimum distance compared with the weapon\'s \'mount*EdgeToEyeDistanceForward\'"
                          );
   DVARFLT_mount_tuning_shapecast_eye_cylinder_forward_distance_min =
-       Dvar_RegisterFloat("NTPQSNSNOR",14.0,0.0,fVar2,0,
+       Dvar_RegisterFloat("NTPQSNSNOR",14.0,0.0,max,0,
                           "Minimum distance from the edge to use when sweeping the player\'s view cylinder around a mount point.  Minimum distance compared with the weapon\'s \'mount*EdgeToEyeDistanceForward\'"
                          );
   DVARBOOL_killswitch_mount_eye_shapecast_clamp_enabled =
@@ -3724,7 +3724,7 @@ void __cdecl Live_RegisterCommonDvars(void)
        Dvar_RegisterBool("OLRPPMLTO",false,0,
                          "Enable compression of the uploaded server archive data");
   DVARFLT_online_archive_streamer_percentage =
-       Dvar_RegisterFloat("NSSQQNPQK",0.0,0.0,fVar3,0,"The percentage of games that are streamed");
+       Dvar_RegisterFloat("NSSQQNPQK",0.0,0.0,max_00,0,"The percentage of games that are streamed");
   DVARBOOL_online_archive_streamer_force =
        Dvar_RegisterBool("OLPRPQSPNN",false,0,
                          "Force archive streaming regardless of percentage sample rate");
@@ -3827,7 +3827,7 @@ void __cdecl Live_RegisterCommonDvars(void)
                          "if the bypass DLC is set we should append all mappacks to CONTENT_ALL_MAP_PACKS in the function Content_GetAvailableContentPacks."
                         );
   DVARFLT_online_bandwith_test_f2p_pct =
-       Dvar_RegisterFloat("NOPRTMNSLM",0.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("NOPRTMNSLM",0.0,0.0,max_00,0,
                           "Percentage of f2p that will run the bandwidth test");
   DVARBOOL_online_mail_enabled =
        Dvar_RegisterBool("MPMTPTRLTO",false,0,"Mail system master kill switch");
@@ -3965,13 +3965,13 @@ bool __cdecl Live_CanCheckGamerProfileContents(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
   bVar1 = CL_AllLocalClientsInactive();
   if (!bVar1) {
-    iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    if (-1 < iVar2) {
-      bVar1 = GamerProfile_IsProfileLoggedIn(iVar2);
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    if (-1 < controllerIndex) {
+      bVar1 = GamerProfile_IsProfileLoggedIn(controllerIndex);
       if (bVar1) {
         return true;
       }
@@ -3989,10 +3989,10 @@ bool __cdecl Live_HasAcceptedEULA(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  bVar1 = GamerProfile_GetAcceptedEULA(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  bVar1 = GamerProfile_GetAcceptedEULA(controllerIndex);
   return bVar1;
 }
 
@@ -4055,10 +4055,10 @@ bool __cdecl Live_HasEverPlayedMainMenu(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  bVar1 = GamerProfile_GetHasEverPlayedMainMenu(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  bVar1 = GamerProfile_GetHasEverPlayedMainMenu(controllerIndex);
   return bVar1;
 }
 
@@ -4133,17 +4133,17 @@ LAB_1419d025e:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_TryCloseDialog(LocalClientNum_t param_1,UI_LiveDialogState param_2)
+void __cdecl Live_TryCloseDialog(LocalClientNum_t localClientNum,UI_LiveDialogState state)
 
 {
   int iVar1;
   
-  if ((s_uiJoiningDialogState.desiredMenuState != param_2) &&
-     (s_uiJoiningDialogState.activeMenuState != param_2)) {
-    iVar1 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)param_2]);
+  if ((s_uiJoiningDialogState.desiredMenuState != state) &&
+     (s_uiJoiningDialogState.activeMenuState != state)) {
+    iVar1 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)state]);
     if (iVar1 != 0) {
       Com_Printf(0xd,"Live_TryCloseDialog state %d dialog name %s\n");
-      LUI_CloseMenu(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)param_2],0);
+      LUI_CloseMenu(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)state],0);
     }
   }
   return;
@@ -4155,25 +4155,25 @@ void __cdecl Live_TryCloseDialog(LocalClientNum_t param_1,UI_LiveDialogState par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_OpenDialog(UI_LiveDialogState param_1,uint param_2)
+void __cdecl Live_OpenDialog(UI_LiveDialogState state,uint curTime)
 
 {
   int iVar1;
   
-  if (LIVE_DIALOG_ACCEPTING_INVITE_WITHOUT_CANCEL < param_1) {
+  if (LIVE_DIALOG_ACCEPTING_INVITE_WITHOUT_CANCEL < state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0x526,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( state ) < (unsigned)( LIVE_DIALOG_STATE_COUNT )",
                        "state doesn\'t index LIVE_DIALOG_STATE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_uiJoiningDialogMenuName[(int)param_1] != (char *)0x0) {
-    iVar1 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)param_1]);
+  if (s_uiJoiningDialogMenuName[(int)state] != (char *)0x0) {
+    iVar1 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)state]);
     if (iVar1 == 0) {
       CL_Keys_AddCatcher(LOCAL_CLIENT_0,0x40);
-      LUI_OpenMenu(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)param_1],1,1,0);
-      iVar1 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)param_1]);
-      if ((iVar1 != 0) && (param_2 != s_uiJoiningDialogState.lastStateTransition)) {
+      LUI_OpenMenu(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)state],1,1,0);
+      iVar1 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[(int)state]);
+      if ((iVar1 != 0) && (curTime != s_uiJoiningDialogState.lastStateTransition)) {
         Com_PrintWarning(0xd,"Live_OpenDialog opened \'%s\' while not on state transition edge\n");
       }
     }
@@ -4195,9 +4195,9 @@ void __cdecl Live_DisplayActiveDialog(void)
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint curTime;
   Online_AccountRegistration *this;
-  longlong lVar4;
+  longlong lVar3;
   
   bVar1 = InviteJoinHSM::ShouldShowJoiningGameSessionPopup((InviteJoinHSM *)&g_invitationHSM);
   if (bVar1) {
@@ -4244,11 +4244,11 @@ LAB_1419c4421:
   }
   s_uiJoiningDialogState.desiredMenuState = LIVE_DIALOG_NONE;
 LAB_1419c4438:
-  uVar3 = Sys_Milliseconds();
-  lVar4 = (longlong)(int)s_uiJoiningDialogState.activeMenuState;
+  curTime = Sys_Milliseconds();
+  lVar3 = (longlong)(int)s_uiJoiningDialogState.activeMenuState;
   if ((s_uiJoiningDialogState.activeMenuState != s_uiJoiningDialogState.desiredMenuState) &&
-     (s_uiJoiningDialogState.lastStateTransition + 500 < uVar3)) {
-    s_uiJoiningDialogState.lastStateTransition = uVar3;
+     (s_uiJoiningDialogState.lastStateTransition + 500 < curTime)) {
+    s_uiJoiningDialogState.lastStateTransition = curTime;
     if (LIVE_DIALOG_ACCEPTING_INVITE_WITHOUT_CANCEL < s_uiJoiningDialogState.activeMenuState) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0x53b,
@@ -4256,35 +4256,35 @@ LAB_1419c4438:
                          "(unsigned)( state ) < (unsigned)( LIVE_DIALOG_STATE_COUNT )",
                          "state doesn\'t index LIVE_DIALOG_STATE_COUNT\n\t%i not in [0, %i)");
     }
-    if (s_uiJoiningDialogMenuName[lVar4] != (char *)0x0) {
-      iVar2 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[lVar4]);
+    if (s_uiJoiningDialogMenuName[lVar3] != (char *)0x0) {
+      iVar2 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[lVar3]);
       if (iVar2 != 0) {
         Com_Printf(0xd,"Live_CloseDialog state %d dialog name %s\n");
-        LUI_CloseMenu(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[lVar4],0);
-        iVar2 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[lVar4]);
-        if ((iVar2 == 0) && (uVar3 != s_uiJoiningDialogState.lastStateTransition)) {
+        LUI_CloseMenu(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[lVar3],0);
+        iVar2 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,s_uiJoiningDialogMenuName[lVar3]);
+        if ((iVar2 == 0) && (curTime != s_uiJoiningDialogState.lastStateTransition)) {
           Com_PrintWarning(0xd,"Live_CloseDialog closed \'%s\' while not on state transition edge\n"
                           );
         }
       }
     }
-    Live_OpenDialog(s_uiJoiningDialogState.desiredMenuState,uVar3);
+    Live_OpenDialog(s_uiJoiningDialogState.desiredMenuState,curTime);
     s_uiJoiningDialogState.activeMenuState = s_uiJoiningDialogState.desiredMenuState;
   }
-  Live_OpenDialog(s_uiJoiningDialogState.activeMenuState,uVar3);
+  Live_OpenDialog(s_uiJoiningDialogState.activeMenuState,curTime);
   return;
 }
 
 
 // 1419C6A40  Live_IsWaitingForConnection  (online/live_common.cpp:1397)
 
-int __cdecl Live_IsWaitingForConnection(int param_1)
+int __cdecl Live_IsWaitingForConnection(int controllerIndex)
 
 {
   int iVar1;
   WaitingForOnlineServicesReason local_res10 [6];
   
-  iVar1 = Live_IsWaitingForOnlineServices(param_1,local_res10);
+  iVar1 = Live_IsWaitingForOnlineServices(controllerIndex,local_res10);
   return (int)(iVar1 != 0);
 }
 
@@ -4316,11 +4316,11 @@ void __cdecl Live_CancelConnecting(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_DisconnectOnSignInStatusChanged(char *param_1)
+void __cdecl Live_DisconnectOnSignInStatusChanged(char *disconnectMessage)
 
 {
   bool bVar1;
-  errorParm_t eVar2;
+  errorParm_t code;
   
   *(undefined4 *)
    (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c) =
@@ -4332,7 +4332,7 @@ void __cdecl Live_DisconnectOnSignInStatusChanged(char *param_1)
   Com_ScreenShotSaveGame_ClearScreenShot();
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,CANCEL_CONNECTING);
   Live_DeclineInvitation();
-  if (param_1 == (char *)0x0) {
+  if (disconnectMessage == (char *)0x0) {
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PLATFORM_SIGNIN_CHANGED_DISCONNECT,(char *)0x0);
     bVar1 = OnlineErrorManager::DoesErrorExist(&g_onlineMgr.m_errorManager);
@@ -4343,7 +4343,7 @@ void __cdecl Live_DisconnectOnSignInStatusChanged(char *param_1)
     if (!bVar1) {
       PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,COM_ERROR);
       Live_DeclineInvitation();
-      eVar2 = ERR_DISCONNECT;
+      code = ERR_DISCONNECT;
       goto LAB_1419c42db;
     }
   }
@@ -4359,9 +4359,9 @@ void __cdecl Live_DisconnectOnSignInStatusChanged(char *param_1)
     if (!bVar1) {
       PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,COM_ERROR);
       Live_DeclineInvitation();
-      eVar2 = ERR_DROP;
+      code = ERR_DROP;
 LAB_1419c42db:
-      Com_Error_impl(eVar2,(ObfuscateErrorText)0x143c190d4);
+      Com_Error_impl(code,(ObfuscateErrorText)0x143c190d4);
       goto LAB_1419c42e7;
     }
   }
@@ -4378,7 +4378,7 @@ LAB_1419c42e7:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_ThrowError_Helper(errorParm_t param_1,char *param_2,int param_3)
+void __cdecl Live_ThrowError_Helper(errorParm_t level,char *msg,int shouldDeclineInvite)
 
 {
   bool bVar1;
@@ -4389,86 +4389,87 @@ void __cdecl Live_ThrowError_Helper(errorParm_t param_1,char *param_2,int param_
     return;
   }
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,COM_ERROR);
-  if (param_3 != 0) {
+  if (shouldDeclineInvite != 0) {
     Live_DeclineInvitation();
   }
-  Com_Error_impl(param_1,(ObfuscateErrorText)0x143c190d4);
+  Com_Error_impl(level,(ObfuscateErrorText)0x143c190d4);
   return;
 }
 
 
 // 1419C4E70  Live_GetShouldDemonwareRetry  (online/live_common.cpp:1508)
 
-bool __cdecl Live_GetShouldDemonwareRetry(uint param_1,uint param_2,uint param_3)
+bool __cdecl Live_GetShouldDemonwareRetry(uint secondsSinceLastTry,uint retryCount,uint maxValue)
 
 {
   uint uVar1;
   
-  uVar1 = 1 << ((byte)param_2 & 0x1f);
-  if (uVar1 < param_3) {
-    param_3 = uVar1;
+  uVar1 = 1 << ((byte)retryCount & 0x1f);
+  if (uVar1 < maxValue) {
+    maxValue = uVar1;
   }
-  return param_3 <= param_1;
+  return maxValue <= secondsSinceLastTry;
 }
 
 
 // 1419C4E90  Live_GetShouldDemonwareRetryWithBase  (online/live_common.cpp:1514)
 
 bool __cdecl
-Live_GetShouldDemonwareRetryWithBase(uint param_1,uint param_2,uint param_3,uint param_4)
+Live_GetShouldDemonwareRetryWithBase
+          (uint baseRetry,uint secondsSinceLastTry,uint retryCount,uint maxValue)
 
 {
   uint uVar1;
   
-  uVar1 = param_1 << ((byte)param_3 & 0x1f);
-  if (uVar1 < param_4) {
-    param_4 = uVar1;
+  uVar1 = baseRetry << ((byte)retryCount & 0x1f);
+  if (uVar1 < maxValue) {
+    maxValue = uVar1;
   }
-  return param_4 <= param_2;
+  return maxValue <= secondsSinceLastTry;
 }
 
 
 // 1419C4790  Live_GenerateRandomTimeToRetryInSeconds  (online/live_common.cpp:1527)
 
-uint __cdecl Live_GenerateRandomTimeToRetryInSeconds(uint param_1,uint param_2)
+uint __cdecl Live_GenerateRandomTimeToRetryInSeconds(uint retryCount,uint maxValue)
 
 {
   uint uVar1;
   float fVar2;
   
-  if (param_1 < 0x10) {
-    uVar1 = 1 << ((byte)param_1 & 0x1f);
+  if (retryCount < 0x10) {
+    uVar1 = 1 << ((byte)retryCount & 0x1f);
   }
   else {
     uVar1 = 0x10000;
   }
   fVar2 = I_random();
   uVar1 = (int)(longlong)(fVar2 * (float)uVar1) + uVar1;
-  if (uVar1 < param_2) {
-    param_2 = uVar1;
+  if (uVar1 < maxValue) {
+    maxValue = uVar1;
   }
-  return param_2;
+  return maxValue;
 }
 
 
 // 1419C47F0  Live_GenerateTimeToRetryInSeconds  (online/live_common.cpp:1543)
 
-uint __cdecl Live_GenerateTimeToRetryInSeconds(uint param_1,uint param_2)
+uint __cdecl Live_GenerateTimeToRetryInSeconds(uint retryCount,uint maxValue)
 
 {
   uint uVar1;
   
-  if (param_1 < 0x10) {
-    uVar1 = 1 << ((byte)param_1 & 0x1f);
-    if (uVar1 < param_2) {
-      param_2 = uVar1;
+  if (retryCount < 0x10) {
+    uVar1 = 1 << ((byte)retryCount & 0x1f);
+    if (uVar1 < maxValue) {
+      maxValue = uVar1;
     }
-    return param_2;
+    return maxValue;
   }
-  if (0x10000 < param_2) {
-    param_2 = 0x10000;
+  if (0x10000 < maxValue) {
+    maxValue = 0x10000;
   }
-  return param_2;
+  return maxValue;
 }
 
 
@@ -4478,7 +4479,7 @@ uint __cdecl Live_GenerateTimeToRetryInSeconds(uint param_1,uint param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_ThrowError_DontDeclineInvite(errorParm_t param_1,char *param_2)
+void __cdecl Live_ThrowError_DontDeclineInvite(errorParm_t level,char *msg)
 
 {
   bool bVar1;
@@ -4489,7 +4490,7 @@ void __cdecl Live_ThrowError_DontDeclineInvite(errorParm_t param_1,char *param_2
     return;
   }
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,COM_ERROR);
-  Com_Error_impl(param_1,(ObfuscateErrorText)0x143c190d4);
+  Com_Error_impl(level,(ObfuscateErrorText)0x143c190d4);
   return;
 }
 
@@ -4501,7 +4502,7 @@ void __cdecl Live_ThrowError_DontDeclineInvite(errorParm_t param_1,char *param_2
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_ThrowError(errorParm_t param_1,char *param_2)
+void __cdecl Live_ThrowError(errorParm_t level,char *msg)
 
 {
   bool bVar1;
@@ -4517,7 +4518,7 @@ void __cdecl Live_ThrowError(errorParm_t param_1,char *param_2)
   }
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,COM_ERROR);
   Live_DeclineInvitation();
-  Com_Error_impl(param_1,(ObfuscateErrorText)0x143c190d4);
+  Com_Error_impl(level,(ObfuscateErrorText)0x143c190d4);
   return;
 }
 
@@ -4540,13 +4541,13 @@ bool __cdecl Live_Invitation_HasAcceptedInvite(void)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 // global selectedPlaylist 150a50898 HighGlobal int (4)
 
-void __cdecl Live_SetPlaylistNum(int param_1,int param_2)
+void __cdecl Live_SetPlaylistNum(int localControllerIndex,int playlistNum)
 
 {
-  Playlist_GetPlaylistIdForNum(param_2);
+  Playlist_GetPlaylistIdForNum(playlistNum);
   Com_Printf(0x19,"Setting playlistId to %i for controller %i\n");
-  Dvar_SetInt_Internal(DVARINT_playlist,param_2);
-  selectedPlaylist = param_2;
+  Dvar_SetInt_Internal(DVARINT_playlist,playlistNum);
+  selectedPlaylist = playlistNum;
   return;
 }
 
@@ -4572,10 +4573,10 @@ bool __cdecl Playlist_IsNewPlaylistAvailable(void)
 // 1419D0580  Playlist_SetPlaylistAvailable  (online/live_common.cpp:1622)
 // global g_shouldReloadPlaylist 150a5089c HighGlobal bool (1)
 
-void __cdecl Playlist_SetPlaylistAvailable(bool param_1)
+void __cdecl Playlist_SetPlaylistAvailable(bool available)
 
 {
-  g_shouldReloadPlaylist = param_1;
+  g_shouldReloadPlaylist = available;
   return;
 }
 
@@ -4608,7 +4609,7 @@ void __cdecl Live_DeclineInvitation(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl Live_SyncOnlineDataFrame(int param_1)
+int __cdecl Live_SyncOnlineDataFrame(int controllerIndex)
 
 {
   bool bVar1;
@@ -4619,11 +4620,11 @@ int __cdecl Live_SyncOnlineDataFrame(int param_1)
   int iVar4;
   int iVar5;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   iVar5 = 0;
   if (bVar1) {
-    LiveStorage_PlaylistFrame(param_1);
-    bVar1 = FenceManager_IsFencePassing(param_1,FENCE_PLAYLISTS);
+    LiveStorage_PlaylistFrame(controllerIndex);
+    bVar1 = FenceManager_IsFencePassing(controllerIndex,FENCE_PLAYLISTS);
     iVar3 = 1;
     if ((!bVar1) || (bVar1 = Playlist_IsOutOfDate(), bVar1)) {
       iVar5 = iVar3;
@@ -4632,11 +4633,11 @@ int __cdecl Live_SyncOnlineDataFrame(int param_1)
     if (!bVar1) {
       iVar4 = 1;
       this = DWServicesAccess::GetInstance();
-      bVar1 = DWServicesAccess::isReady(this,param_1);
+      bVar1 = DWServicesAccess::isReady(this,controllerIndex);
       iVar5 = iVar3;
-      if (((bVar1) && (bVar1 = Live_IsUserSignedInToLive(param_1), iVar5 = iVar4, bVar1)) &&
-         (DVar2 = dwGetLogOnStatus(param_1), DVar2 == DW_LIVE_CONNECTED)) {
-        LiveStorage_FetchMotd(param_1);
+      if (((bVar1) && (bVar1 = Live_IsUserSignedInToLive(controllerIndex), iVar5 = iVar4, bVar1)) &&
+         (DVar2 = dwGetLogOnStatus(controllerIndex), DVar2 == DW_LIVE_CONNECTED)) {
+        LiveStorage_FetchMotd(controllerIndex);
       }
     }
     this_00 = Online_PatchStreamer::GetInstance();
@@ -4644,7 +4645,7 @@ int __cdecl Live_SyncOnlineDataFrame(int param_1)
     if (!bVar1) {
       iVar5 = iVar3;
     }
-    bVar1 = FenceManager_IsFencePassing(param_1,FENCE_DW_TIME);
+    bVar1 = FenceManager_IsFencePassing(controllerIndex,FENCE_DW_TIME);
     if (!bVar1) {
       iVar5 = iVar3;
     }
@@ -4657,7 +4658,7 @@ int __cdecl Live_SyncOnlineDataFrame(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_ConfirmAcceptInvitation_ErrorWithoutPartyShutdown(char *param_1)
+void __cdecl Live_ConfirmAcceptInvitation_ErrorWithoutPartyShutdown(char *error)
 
 {
   bool bVar1;
@@ -4669,7 +4670,7 @@ void __cdecl Live_ConfirmAcceptInvitation_ErrorWithoutPartyShutdown(char *param_
   }
   Live_DeclineInvitation();
   Com_Printf(0x10,"Live_ConfirmAcceptInvitation_Error - %s\n");
-  Com_SetErrorMessage(param_1);
+  Com_SetErrorMessage(error);
   PartyUI_RecoverFromError();
   return;
 }
@@ -4679,7 +4680,7 @@ void __cdecl Live_ConfirmAcceptInvitation_ErrorWithoutPartyShutdown(char *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_ConfirmAcceptInvitation_Error(char *param_1)
+void __cdecl Live_ConfirmAcceptInvitation_Error(char *error)
 
 {
   bool bVar1;
@@ -4691,7 +4692,7 @@ void __cdecl Live_ConfirmAcceptInvitation_Error(char *param_1)
   }
   Live_DeclineInvitation();
   Com_Printf(0x10,"Live_ConfirmAcceptInvitation_Error - %s\n");
-  Com_SetErrorMessage(param_1);
+  Com_SetErrorMessage(error);
   PartyUI_RecoverFromError();
   return;
 }
@@ -4701,7 +4702,7 @@ void __cdecl Live_ConfirmAcceptInvitation_Error(char *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_ConfirmAcceptInvitation_ErrorNoParty(char *param_1)
+void __cdecl Live_ConfirmAcceptInvitation_ErrorNoParty(char *error)
 
 {
   bool bVar1;
@@ -4714,7 +4715,7 @@ void __cdecl Live_ConfirmAcceptInvitation_ErrorNoParty(char *param_1)
   Live_DeclineInvitation();
   Com_Printf(0x10,"Live_ConfirmAcceptInvitation_Error - %s\n");
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c190d4);
-  Com_SetErrorMessage(param_1);
+  Com_SetErrorMessage(error);
   PartyUI_RecoverFromError();
   return;
 }
@@ -4761,7 +4762,7 @@ bool __cdecl Live_IsInMatchMakerArea(void)
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  PartyData *pPVar5;
+  PartyData *party;
   
   pdVar1 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
@@ -4779,8 +4780,8 @@ bool __cdecl Live_IsInMatchMakerArea(void)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
     if ((pdVar2->current).enabled != false) {
-      pPVar5 = Lobby_GetPartyData();
-      iVar4 = Party_PrivateMatchmakingAllowed(pPVar5);
+      party = Lobby_GetPartyData();
+      iVar4 = Party_PrivateMatchmakingAllowed(party);
       if (iVar4 == 0) {
         return false;
       }
@@ -4803,7 +4804,8 @@ bool __cdecl Live_IsInMatchMakerArea(void)
 
 bool __cdecl
 Live_HasOnlineServicesAndRequirementsToInvite
-          (int param_1,char **param_2,char **param_3,bool param_4)
+          (int localControllerIndex,char **errorString,char **devErrorString,
+          bool shouldCheckPlatformSessionRequirements)
 
 {
   bool bVar1;
@@ -4811,34 +4813,36 @@ Live_HasOnlineServicesAndRequirementsToInvite
   int iVar3;
   char *pcVar4;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
   if (bVar1) {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(localControllerIndex);
     if (((DVar2 == DW_LIVE_CONNECTED) && (bVar1 = NET_IsStarted(), bVar1)) &&
        (bVar1 = NET_IsRelayStarted(), bVar1)) {
-      iVar3 = Live_ContentRatingAllowed(param_1,param_3);
+      iVar3 = Live_ContentRatingAllowed(localControllerIndex,devErrorString);
       if (iVar3 == 0) {
-        *param_2 = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
+        *errorString = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
         return false;
       }
-      if (((!param_4) || (bVar1 = PlatformSessionsHSMEnabled(), !bVar1)) ||
+      if (((!shouldCheckPlatformSessionRequirements) ||
+          (bVar1 = PlatformSessionsHSMEnabled(), !bVar1)) ||
          ((g_partyData.inParty == 0 ||
-          (bVar1 = Plat_CheckIfPrivatePartySessionExistsForController(param_1), bVar1)))) {
+          (bVar1 = Plat_CheckIfPrivatePartySessionExistsForController(localControllerIndex), bVar1))
+         )) {
         return true;
       }
-      *param_2 = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
+      *errorString = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
       pcVar4 = "Private party session does not exist";
     }
     else {
-      *param_2 = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
+      *errorString = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
       pcVar4 = "Not signed into DW";
     }
   }
   else {
-    *param_2 = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
+    *errorString = "ONLINE/CANT_INVITE_NO_ONLINE_SERVICES";
     pcVar4 = "Not signed into live";
   }
-  *param_3 = pcVar4;
+  *devErrorString = pcVar4;
   return false;
 }
 
@@ -4852,7 +4856,7 @@ Live_HasOnlineServicesAndRequirementsToInvite
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_IsInGamemodeToInvite(char **param_1,char **param_2)
+bool __cdecl Live_IsInGamemodeToInvite(char **errorString,char **devErrorString)
 
 {
   dvar_t *pdVar1;
@@ -4860,7 +4864,7 @@ bool __cdecl Live_IsInGamemodeToInvite(char **param_1,char **param_2)
   GameModeType GVar3;
   bool bVar4;
   int iVar5;
-  PartyData *pPVar6;
+  PartyData *party;
   
   GVar3 = Com_GameMode_GetActiveGameMode();
   pdVar1 = DVARBOOL_onlinegame;
@@ -4872,13 +4876,13 @@ bool __cdecl Live_IsInGamemodeToInvite(char **param_1,char **param_2)
   Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
   pdVar2 = DVARBOOL_xblive_privatematch;
   if ((pdVar1->current).enabled == false) {
-    *param_1 = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
-    *param_2 = "Not online game";
+    *errorString = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
+    *devErrorString = "Not online game";
     return false;
   }
   if (GVar3 == SP) {
-    *param_1 = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
-    *param_2 = "SP gamemode active";
+    *errorString = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
+    *devErrorString = "SP gamemode active";
     return false;
   }
   if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
@@ -4896,13 +4900,13 @@ bool __cdecl Live_IsInGamemodeToInvite(char **param_1,char **param_2)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch_solo);
     if ((pdVar1->current).enabled != false) {
-      *param_1 = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
-      *param_2 = "Solo gamemode active";
+      *errorString = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
+      *devErrorString = "Solo gamemode active";
       return false;
     }
   }
-  pPVar6 = Lobby_GetPartyData();
-  iVar5 = Party_IsSessionSharable(pPVar6);
+  party = Lobby_GetPartyData();
+  iVar5 = Party_IsSessionSharable(party);
   if (iVar5 == 0) {
     iVar5 = Party_IsSessionSharable(&g_partyData);
     if (iVar5 != 0) {
@@ -4919,19 +4923,21 @@ bool __cdecl Live_IsInGamemodeToInvite(char **param_1,char **param_2)
     Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
     if ((pdVar1->current).enabled == false) goto LAB_1419c6253;
   }
-  if (pPVar6 != (PartyData *)0x0) {
+  if (party != (PartyData *)0x0) {
     return true;
   }
 LAB_1419c6253:
-  *param_1 = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
-  *param_2 = "No Party active";
+  *errorString = "ONLINE/CANT_INVITE_UNINVITABLE_AREA";
+  *devErrorString = "No Party active";
   return false;
 }
 
 
 // 1419C51A0  Live_HasOnlineServicesAndRequirementsToJoin  (online/live_common.cpp:1897)
 
-bool __cdecl Live_HasOnlineServicesAndRequirementsToJoin(int param_1,char **param_2,char **param_3)
+bool __cdecl
+Live_HasOnlineServicesAndRequirementsToJoin
+          (int localControllerIndex,char **errorString,char **devErrorString)
 
 {
   bool bVar1;
@@ -4939,32 +4945,32 @@ bool __cdecl Live_HasOnlineServicesAndRequirementsToJoin(int param_1,char **para
   int iVar3;
   char *pcVar4;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(localControllerIndex);
   if (bVar1) {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(localControllerIndex);
     if (DVar2 == DW_LIVE_CONNECTED) {
       bVar1 = NET_IsStarted();
       if (bVar1) {
         bVar1 = NET_IsRelayStarted();
         if (bVar1) {
-          iVar3 = Live_ContentRatingAllowed(param_1,param_3);
+          iVar3 = Live_ContentRatingAllowed(localControllerIndex,devErrorString);
           if (iVar3 == 0) {
-            *param_2 = "ONLINE/CANT_JOIN_NO_ONLINE_SERVICES";
+            *errorString = "ONLINE/CANT_JOIN_NO_ONLINE_SERVICES";
             return false;
           }
-          *param_3 = "";
+          *devErrorString = "";
           return true;
         }
       }
     }
-    *param_2 = "ONLINE/CANT_JOIN_NO_ONLINE_SERVICES";
+    *errorString = "ONLINE/CANT_JOIN_NO_ONLINE_SERVICES";
     pcVar4 = "Not signed into DW";
   }
   else {
-    *param_2 = "ONLINE/CANT_JOIN_NO_ONLINE_SERVICES";
+    *errorString = "ONLINE/CANT_JOIN_NO_ONLINE_SERVICES";
     pcVar4 = "Not signed into live";
   }
-  *param_3 = pcVar4;
+  *devErrorString = pcVar4;
   return false;
 }
 
@@ -4981,7 +4987,7 @@ bool __cdecl Live_HasOnlineServicesAndRequirementsToJoin(int param_1,char **para
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(int param_1)
+bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -4996,7 +5002,7 @@ bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(
   WaitingForOnlineServicesReason local_res10 [2];
   
   pdVar1 = DVARBOOL_onlinegame;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0x794,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -5015,8 +5021,8 @@ bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(
   }
   CVar5 = CL_Mgr_GetMode();
   if (CVar5 == CLIENT_MANAGER_MODE_ONE_CLIENT) {
-    bVar4 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
-    if ((!bVar4) && (bVar4 = CL_Mgr_HandleSignIn(param_1,true), !bVar4)) {
+    bVar4 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
+    if ((!bVar4) && (bVar4 = CL_Mgr_HandleSignIn(controllerIndex,true), !bVar4)) {
       return false;
     }
   }
@@ -5026,7 +5032,7 @@ bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(
       Com_PrintError(0x19,"Joining somebody with no clients active\n");
     }
   }
-  iVar6 = Live_IsWaitingForOnlineServices(param_1,local_res10);
+  iVar6 = Live_IsWaitingForOnlineServices(controllerIndex,local_res10);
   if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0x7b2,
@@ -5037,14 +5043,14 @@ bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0x7b3,
                        ASSERT_TYPE_ASSERT,"(xblive_loggedin->current.enabled)","%s");
   }
-  bVar4 = Live_IsUserSignedInToLive(param_1);
+  bVar4 = Live_IsUserSignedInToLive(controllerIndex);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0x7b4,
                        ASSERT_TYPE_ASSERT,"(Live_IsUserSignedInToLive( controllerIndex ))","%s");
   }
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,INVITE_JOIN_REQUESTED);
-  bVar4 = FenceManager_IsFencePassing(param_1,FENCE_ONLINE);
+  bVar4 = FenceManager_IsFencePassing(controllerIndex,FENCE_ONLINE);
   if (!bVar4) {
     return false;
   }
@@ -5064,7 +5070,8 @@ bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(
     R_Cinematic_UnsetNextPlayback();
     if (((g_partyData.inParty != 0) && (g_partyData.party_systemActive == 0)) &&
        (g_partyData.areWeHost == 0)) {
-      Cbuf_ExecuteBufferInternal(LOCAL_CLIENT_0,param_1,"xstopprivateparty 1 1",false,false);
+      Cbuf_ExecuteBufferInternal(LOCAL_CLIENT_0,controllerIndex,"xstopprivateparty 1 1",false,false)
+      ;
     }
     pdVar1 = DVARBOOL_online_parties_in_main_menu_feature_enabled;
     if (DVARBOOL_online_parties_in_main_menu_feature_enabled == (dvar_t *)0x0) {
@@ -5126,7 +5133,7 @@ bool __cdecl Live_InviteProcessingSessionSearchAndGameModeCheckFencePassedFrame(
       iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
       bVar4 = GamerProfile_GetHasEverPlayedMainMenu(iVar6);
       if (bVar4) {
-        uVar7 = Live_SyncOnlineDataFlags(param_1);
+        uVar7 = Live_SyncOnlineDataFlags(controllerIndex);
         if ((uVar7 & 0x71b34) != 0) {
           return false;
         }
@@ -5164,7 +5171,7 @@ int __cdecl Live_ShouldKickIfNotOnline(void)
 // global demonwareConsideredConnectedTime 150a508f0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a508f0 40 1
 
-void __cdecl Live_CheckForFullDisconnect(int param_1)
+void __cdecl Live_CheckForFullDisconnect(int controllerIndex)
 
 {
   bool bVar1;
@@ -5183,9 +5190,9 @@ void __cdecl Live_CheckForFullDisconnect(int param_1)
       bVar1 = false;
     }
     iVar2 = Sys_Milliseconds();
-    if (((bVar1) && (bVar1 = Live_IsUserSignedInToLive(param_1), bVar1)) &&
-       (bVar1 = Live_UserIsGuest(param_1), !bVar1)) {
-      DVar3 = dwGetLogOnStatus(param_1);
+    if (((bVar1) && (bVar1 = Live_IsUserSignedInToLive(controllerIndex), bVar1)) &&
+       (bVar1 = Live_UserIsGuest(controllerIndex), !bVar1)) {
+      DVar3 = dwGetLogOnStatus(controllerIndex);
       bVar1 = DVar3 == DW_LIVE_CONNECTED;
       if (((bVar1 != dw_connected) &&
           (last_dw_lobby_connect_status_change = iVar2, dw_connected = bVar1, !bVar1)) &&
@@ -5203,8 +5210,8 @@ void __cdecl Live_CheckForFullDisconnect(int param_1)
       else if (((dw_disconnect_detected != false) && (30000 < iVar2 - dw_last_disconnect_time)) &&
               (pcVar4 = Dvar_GetStringSafe("OMSSQKRMLQ"), *pcVar4 == '\0')) {
         dw_disconnect_detected = false;
-        DW_DisableLogon(param_1);
-        Live_DemonwareDisconnectCleanup(param_1);
+        DW_DisableLogon(controllerIndex);
+        Live_DemonwareDisconnectCleanup(controllerIndex);
       }
     }
   }
@@ -5222,17 +5229,17 @@ void __cdecl Live_CheckForFullDisconnect(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_DemonwareDisconnectCleanup(int param_1)
+void __cdecl Live_DemonwareDisconnectCleanup(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
-  LocalClientNum_t LVar4;
-  PartyData *pPVar5;
-  DWServicesAccess *pDVar6;
+  LocalClientNum_t localClientNum;
+  PartyData *party;
+  DWServicesAccess *pDVar4;
   DWLobbyService *this;
-  char *pcVar7;
+  char *fmt;
   
   Com_DPrintf(0x19,"%s( %d )\n");
   bVar2 = Com_GameMode_SupportsFeature(LIVE_SIGNOUT_ON_DISCONNECT);
@@ -5249,8 +5256,8 @@ void __cdecl Live_DemonwareDisconnectCleanup(int param_1)
   }
   else {
     PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,DW_DISCONNECT);
-    pPVar5 = Lobby_GetPartyData();
-    Party_StopParty(pPVar5);
+    party = Lobby_GetPartyData();
+    Party_StopParty(party);
     Party_StopParty(&g_partyData);
   }
   pdVar1 = DVARBOOL_online_signout_on_dw_disconnect_cleanup;
@@ -5261,37 +5268,37 @@ void __cdecl Live_DemonwareDisconnectCleanup(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_signout_on_dw_disconnect_cleanup);
   if ((pdVar1->current).enabled != false) {
-    OnlineMgr::OnSignedOut(&g_onlineMgr,param_1,SignedOutFromOnline);
+    OnlineMgr::OnSignedOut(&g_onlineMgr,controllerIndex,SignedOutFromOnline);
   }
-  pDVar6 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isDisconnected(pDVar6,param_1);
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar3 = DWServicesAccess::isDisconnected(pDVar4,controllerIndex);
   if (!bVar3) {
-    LiveStorage_CS_ClearDWOverlappedTasks(param_1);
-    LiveStorage_ClearDWOverlappedTasks(param_1);
-    LB_ClearDWOverlappedTasks(param_1);
-    LiveCounter_ClearDWOverlappedTasks(param_1);
-    pDVar6 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetDWLobbyService(pDVar6,param_1);
+    LiveStorage_CS_ClearDWOverlappedTasks(controllerIndex);
+    LiveStorage_ClearDWOverlappedTasks(controllerIndex);
+    LB_ClearDWOverlappedTasks(controllerIndex);
+    LiveCounter_ClearDWOverlappedTasks(controllerIndex);
+    pDVar4 = DWServicesAccess::GetInstance();
+    this = DWServicesAccess::GetDWLobbyService(pDVar4,controllerIndex);
     DWLobbyService::disconnect(this);
-    dwLobbyServiceCleanup(param_1);
+    dwLobbyServiceCleanup(controllerIndex);
   }
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,CANCEL_CONNECTING);
   Live_DeclineInvitation();
   if (bVar2) {
     Dvar_SetBool_Internal(DVARBOOL_systemlink,false);
     if (g_disableReconnectMultipleLogons == false) {
-      pcVar7 = "EXE/DEMONWARE_DISCONNECT";
+      fmt = "EXE/DEMONWARE_DISCONNECT";
     }
     else {
       bVar2 = Com_IsGameLocalServerRunning();
       if (bVar2) {
-        LVar4 = CL_Mgr_GetClientFromController(param_1);
-        Live_FakeUserSignout(LVar4,param_1);
+        localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+        Live_FakeUserSignout(localClientNum,controllerIndex);
         return;
       }
-      pcVar7 = "EXE/DEMONWARE_MULTIPLE_LOGINS_GENERIC";
+      fmt = "EXE/DEMONWARE_MULTIPLE_LOGINS_GENERIC";
     }
-    Com_Error_impl(ERR_DROP,(ObfuscateErrorText)pcVar7);
+    Com_Error_impl(ERR_DROP,(ObfuscateErrorText)fmt);
   }
   return;
 }
@@ -5299,7 +5306,7 @@ void __cdecl Live_DemonwareDisconnectCleanup(int param_1)
 
 // 1419C37E0  Live_CancelPotentiallyBlockingTasks  (online/live_common.cpp:2300)
 
-void __cdecl Live_CancelPotentiallyBlockingTasks(int param_1)
+void __cdecl Live_CancelPotentiallyBlockingTasks(int controllerIndex)
 
 {
   return;
@@ -5310,7 +5317,7 @@ void __cdecl Live_CancelPotentiallyBlockingTasks(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_DisconnectFromWebServices(int param_1)
+void __cdecl Live_DisconnectFromWebServices(int controllerIndex)
 
 {
   bool bVar1;
@@ -5318,16 +5325,16 @@ void __cdecl Live_DisconnectFromWebServices(int param_1)
   DWLobbyService *this;
   
   pDVar2 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isDisconnected(pDVar2,param_1);
+  bVar1 = DWServicesAccess::isDisconnected(pDVar2,controllerIndex);
   if (!bVar1) {
-    LiveStorage_CS_ClearDWOverlappedTasks(param_1);
-    LiveStorage_ClearDWOverlappedTasks(param_1);
-    LB_ClearDWOverlappedTasks(param_1);
-    LiveCounter_ClearDWOverlappedTasks(param_1);
+    LiveStorage_CS_ClearDWOverlappedTasks(controllerIndex);
+    LiveStorage_ClearDWOverlappedTasks(controllerIndex);
+    LB_ClearDWOverlappedTasks(controllerIndex);
+    LiveCounter_ClearDWOverlappedTasks(controllerIndex);
     pDVar2 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetDWLobbyService(pDVar2,param_1);
+    this = DWServicesAccess::GetDWLobbyService(pDVar2,controllerIndex);
     DWLobbyService::disconnect(this);
-    dwLobbyServiceCleanup(param_1);
+    dwLobbyServiceCleanup(controllerIndex);
     return;
   }
   return;
@@ -5342,7 +5349,7 @@ void __cdecl Live_DisconnectFromWebServices(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Test_ShutdownDemonware(int param_1)
+void __cdecl Test_ShutdownDemonware(int controllerIndex)
 
 {
   bool bVar1;
@@ -5351,19 +5358,19 @@ void __cdecl Test_ShutdownDemonware(int param_1)
   DWLobbyService *this;
   
   pDVar3 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar3,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar3,controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToLive(param_1);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar1) {
-      DVar2 = dwGetLogOnStatus(param_1);
+      DVar2 = dwGetLogOnStatus(controllerIndex);
       if ((DVar2 == DW_LIVE_CONNECTED) &&
          (((dw_test_disconnect != (dvar_t *)0x0 && (0 < (dw_test_disconnect->current).integer)) ||
           ((dw_test_retry_disconnect != (dvar_t *)0x0 &&
            ((dw_test_retry_disconnect->current).enabled != false)))))) {
         pDVar3 = DWServicesAccess::GetInstance();
-        this = DWServicesAccess::GetDWLobbyService(pDVar3,param_1);
+        this = DWServicesAccess::GetDWLobbyService(pDVar3,controllerIndex);
         DWLobbyService::disconnect(this);
-        dwLobbyServiceCleanup(param_1);
+        dwLobbyServiceCleanup(controllerIndex);
         return;
       }
     }
@@ -5379,7 +5386,7 @@ void __cdecl Test_ShutdownDemonware(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Live_SyncOnlineDataFlags(int param_1)
+uint __cdecl Live_SyncOnlineDataFlags(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -5395,9 +5402,9 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
   uint uVar5;
   WaitingForOnlineServicesReason local_res10 [2];
   
-  bVar2 = Live_IsUserSignedInToLive(param_1);
+  bVar2 = Live_IsUserSignedInToLive(controllerIndex);
   uVar5 = (uint)!bVar2;
-  iVar3 = Live_IsWaitingForOnlineServices(param_1,local_res10);
+  iVar3 = Live_IsWaitingForOnlineServices(controllerIndex,local_res10);
   if (iVar3 != 0) {
     uVar5 = uVar5 | 2;
   }
@@ -5417,7 +5424,7 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
   if (iVar3 != 0) {
     uVar5 = uVar5 | 0x200;
   }
-  bVar2 = LiveStorage_IsWaitingOnStats(param_1);
+  bVar2 = LiveStorage_IsWaitingOnStats(controllerIndex);
   pdVar1 = DVARBOOL_online_blueprints_enabled;
   if (bVar2) {
     uVar5 = uVar5 | 0x20;
@@ -5426,7 +5433,7 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
     Dvar_CheckFrontendServerThread(DVARBOOL_online_blueprints_enabled);
     if ((pdVar1->current).enabled != false) {
       this = Online_GunSmith::GetInstance();
-      bVar2 = Online_GunSmith::HasBlueprints(this,param_1);
+      bVar2 = Online_GunSmith::HasBlueprints(this,controllerIndex);
       if (!bVar2) {
         uVar5 = uVar5 | 0x800;
       }
@@ -5436,7 +5443,7 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
     if ((bVar2) && (bVar2 = LiveStorage_DoWeHaveMotd(), !bVar2)) {
       uVar5 = uVar5 | 0x40;
     }
-    bVar2 = BG_MatchRulesHistory_IsPreloaded(param_1);
+    bVar2 = BG_MatchRulesHistory_IsPreloaded(controllerIndex);
     if (!bVar2) {
       uVar5 = uVar5 | 0x400;
     }
@@ -5445,7 +5452,7 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
     if (!bVar2) {
       uVar5 = uVar5 | 0x10000;
     }
-    bVar2 = LiveStorage_ShouldReadPeriodicChallenges(param_1);
+    bVar2 = LiveStorage_ShouldReadPeriodicChallenges(controllerIndex);
     if (bVar2) {
       uVar5 = uVar5 | 0x80;
     }
@@ -5454,16 +5461,16 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
       uVar5 = uVar5 | 0x1000;
     }
     this_02 = Online_Loot::GetInstance();
-    bVar2 = Online_Loot::HasInventory(this_02,param_1);
+    bVar2 = Online_Loot::HasInventory(this_02,controllerIndex);
     if (!bVar2) {
       uVar5 = uVar5 | 0x20000;
     }
-    bVar2 = PlayercardCache_HasLocalPlayercard(param_1);
+    bVar2 = PlayercardCache_HasLocalPlayercard(controllerIndex);
     if (!bVar2) {
       uVar5 = uVar5 | 0x40000;
     }
     this_03 = Online_Dailylogin::GetInstance();
-    bVar2 = Online_Dailylogin::GetShouldPassFence(this_03,param_1);
+    bVar2 = Online_Dailylogin::GetShouldPassFence(this_03,controllerIndex);
     pdVar1 = DVARBOOL_online_challenge_fence_enabled;
     if (!bVar2) {
       uVar5 = uVar5 | 0x80000;
@@ -5476,9 +5483,10 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_fence_enabled);
     if ((pdVar1->current).enabled != false) {
       this_04 = OnlineChallengesManager::GetInstance();
-      bVar2 = OnlineChallengesManager::ChallengeProgressFetched(this_04,param_1);
+      bVar2 = OnlineChallengesManager::ChallengeProgressFetched(this_04,controllerIndex);
       if ((!bVar2) ||
-         (pOVar4 = OnlineProgression::GetInstance(), (int)pOVar4->m_userStateStage[param_1] < 3)) {
+         (pOVar4 = OnlineProgression::GetInstance(),
+         (int)pOVar4->m_userStateStage[controllerIndex] < 3)) {
         uVar5 = uVar5 | 0x2000;
       }
     }
@@ -5492,26 +5500,26 @@ uint __cdecl Live_SyncOnlineDataFlags(int param_1)
 
 // 1419C3A20  Live_CheckRequiredOnlineDataFlags  (online/live_common.cpp:2453)
 
-bool __cdecl Live_CheckRequiredOnlineDataFlags(int param_1,int param_2)
+bool __cdecl Live_CheckRequiredOnlineDataFlags(int controllerIndex,int requiredFlags)
 
 {
   uint uVar1;
   
-  uVar1 = Live_SyncOnlineDataFlags(param_1);
-  return (param_2 & uVar1) == 0;
+  uVar1 = Live_SyncOnlineDataFlags(controllerIndex);
+  return (requiredFlags & uVar1) == 0;
 }
 
 
 // 1419C4BE0  Live_GetMachineId  (online/live_common.cpp:2468)
 // global s_cachedConsoleID 156441b60 HighGlobal ulong64 (8)
 
-bool __cdecl Live_GetMachineId(ulong64 *param_1,ulong64 *param_2)
+bool __cdecl Live_GetMachineId(ulong64 *machineIdLow,ulong64 *machineIdHigh)
 
 {
   UpdateConsoleIdCache();
   if (s_cachedConsoleID[0] != 0) {
-    *param_2 = s_cachedConsoleID[0];
-    *param_1 = s_cachedConsoleID[1];
+    *machineIdHigh = s_cachedConsoleID[0];
+    *machineIdLow = s_cachedConsoleID[1];
     Com_Printf(0x10,"Live_GetConsoleDetails using cached machine ID %llu, %llu.\n");
     return true;
   }
@@ -5522,12 +5530,12 @@ bool __cdecl Live_GetMachineId(ulong64 *param_1,ulong64 *param_2)
 // 1419C4BD0  Live_GetMACAddressAsUint64  (online/live_common.cpp:2474)
 // global s_cachedConsoleID 156441b60 HighGlobal ulong64 (8)
 
-bool __cdecl Live_GetMACAddressAsUint64(ulong64 *param_1)
+bool __cdecl Live_GetMACAddressAsUint64(ulong64 *macAddr)
 
 {
   UpdateConsoleIdCache();
   if (s_cachedConsoleID[0] != 0) {
-    *param_1 = s_cachedConsoleID[2];
+    *macAddr = s_cachedConsoleID[2];
     return true;
   }
   return false;
@@ -5538,17 +5546,17 @@ bool __cdecl Live_GetMACAddressAsUint64(ulong64 *param_1)
 // global s_cachedConsoleID 156441b60 HighGlobal ulong64 (8)
 // global s_cachedConsoleID 156441b70 HighGlobal uchar (1)
 
-bool __cdecl Live_GetMACAddress(uchar *param_1)
+bool __cdecl Live_GetMACAddress(uchar *macAddr)
 
 {
   UpdateConsoleIdCache();
   if (s_cachedConsoleID[0] != 0) {
-    *param_1 = (uchar)s_cachedConsoleID[2];
-    param_1[1] = s_cachedConsoleID[2]._1_1_;
-    param_1[2] = s_cachedConsoleID[2]._2_1_;
-    param_1[3] = s_cachedConsoleID[2]._3_1_;
-    param_1[4] = s_cachedConsoleID[2]._4_1_;
-    param_1[5] = s_cachedConsoleID[2]._5_1_;
+    *macAddr = (uchar)s_cachedConsoleID[2];
+    macAddr[1] = s_cachedConsoleID[2]._1_1_;
+    macAddr[2] = s_cachedConsoleID[2]._2_1_;
+    macAddr[3] = s_cachedConsoleID[2]._3_1_;
+    macAddr[4] = s_cachedConsoleID[2]._4_1_;
+    macAddr[5] = s_cachedConsoleID[2]._5_1_;
     return true;
   }
   return false;
@@ -5587,7 +5595,7 @@ bool __cdecl Live_IsLobbyTeamSelectionLocked(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl Live_IsUserSignedInToDemonware(int param_1)
+bool __cdecl Live_IsUserSignedInToDemonware(int controllerIndex)
 
 {
   bool bVar1;
@@ -5595,11 +5603,11 @@ bool __cdecl Live_IsUserSignedInToDemonware(int param_1)
   DWServicesAccess *this;
   
   this = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(this,param_1);
+  bVar1 = DWServicesAccess::isReady(this,controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToLive(param_1);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar1) {
-      DVar2 = dwGetLogOnStatus(param_1);
+      DVar2 = dwGetLogOnStatus(controllerIndex);
       if (DVar2 == DW_LIVE_CONNECTED) {
         return true;
       }
@@ -5631,10 +5639,10 @@ bool __cdecl Live_IsDemonwareNetStarted(void)
 
 FenceDemonwareStatusCodes __cdecl
 Live_GetFenceDemonwareStatusFromWaitingForOnlineServicesReason
-          (WaitingForOnlineServicesReason param_1)
+          (WaitingForOnlineServicesReason reason)
 
 {
-  switch(param_1) {
+  switch(reason) {
   case NOT_SIGNED_INTO_PLATFORM:
     return WAITING_FOR_ONLINE_SERVICES_NOT_SIGNED_INTO_PLATFORM;
   case PLATFORM_DATA_NOT_AVAILABLE:
@@ -5655,7 +5663,7 @@ Live_GetFenceDemonwareStatusFromWaitingForOnlineServicesReason
 
 // 1419C5EA0  Live_IsDemonwareReady  (online/live_common.cpp:2562)
 
-bool __cdecl Live_IsDemonwareReady(int param_1,FenceDemonwareStatusCodes *param_2)
+bool __cdecl Live_IsDemonwareReady(int controllerIndex,FenceDemonwareStatusCodes *statusCode)
 
 {
   int iVar1;
@@ -5664,9 +5672,9 @@ bool __cdecl Live_IsDemonwareReady(int param_1,FenceDemonwareStatusCodes *param_
   bool bVar4;
   WaitingForOnlineServicesReason local_res10 [2];
   
-  iVar1 = Live_IsWaitingForOnlineServices(param_1,local_res10);
-  Live_UpdateOnlinePlayPrivilege(param_1);
-  PVar2 = Live_GetOnlinePlayPrivilegeCheckState(param_1);
+  iVar1 = Live_IsWaitingForOnlineServices(controllerIndex,local_res10);
+  Live_UpdateOnlinePlayPrivilege(controllerIndex);
+  PVar2 = Live_GetOnlinePlayPrivilegeCheckState(controllerIndex);
   if ((iVar1 == 0) && (PVar2 == CHECKED)) {
     bVar4 = true;
   }
@@ -5695,7 +5703,7 @@ bool __cdecl Live_IsDemonwareReady(int param_1,FenceDemonwareStatusCodes *param_
   default:
     FVar3 = NONE;
   }
-  *param_2 = FVar3;
+  *statusCode = FVar3;
   return bVar4;
 }
 
@@ -5704,7 +5712,7 @@ bool __cdecl Live_IsDemonwareReady(int param_1,FenceDemonwareStatusCodes *param_
 // global dw_test_disconnect 150a50880 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a50880 40 1
 
-int __cdecl Live_IsDemonwareFailed(int param_1,FenceDemonwareStatusCodes *param_2)
+int __cdecl Live_IsDemonwareFailed(int controllerIndex,FenceDemonwareStatusCodes *statusCode)
 
 {
   bool bVar1;
@@ -5725,10 +5733,10 @@ int __cdecl Live_IsDemonwareFailed(int param_1,FenceDemonwareStatusCodes *param_
   }
   bVar1 = Live_HasDetectedNetConnectionLost();
   if (bVar1) {
-    *param_2 = NO_NET_CONNECTION;
+    *statusCode = NO_NET_CONNECTION;
     return 1;
   }
-  iVar3 = Live_IsWaitingForOnlineServices(param_1,local_res18);
+  iVar3 = Live_IsWaitingForOnlineServices(controllerIndex,local_res18);
   if (iVar3 == 0) {
     pPVar6 = PublisherVariableManager::GetInstance();
     bVar1 = PublisherVariableManager::HasRetrievedVariables(pPVar6);
@@ -5737,28 +5745,28 @@ int __cdecl Live_IsDemonwareFailed(int param_1,FenceDemonwareStatusCodes *param_
   if (30000 < iVar2) {
     if (local_res18[0] != NONE) {
       FVar4 = Live_GetFenceDemonwareStatusFromWaitingForOnlineServicesReason(local_res18[0]);
-      *param_2 = FVar4;
+      *statusCode = FVar4;
       return 1;
     }
     pPVar6 = PublisherVariableManager::GetInstance();
     bVar1 = PublisherVariableManager::HasRetrievedVariables(pPVar6);
     if (!bVar1) {
-      *param_2 = NO_PUBVARS;
+      *statusCode = NO_PUBVARS;
     }
     return 1;
   }
 LAB_1419c5d71:
-  DVar5 = dwGetLogOnStatus(param_1);
+  DVar5 = dwGetLogOnStatus(controllerIndex);
   if (DVar5 == DW_LIVE_DISCONNECTED) {
-    iVar3 = dwGetNumLogonAttempts(param_1);
+    iVar3 = dwGetNumLogonAttempts(controllerIndex);
     if (2 < iVar3) {
-      *param_2 = LOGIN_ATTEMPTS_EXPIRED;
+      *statusCode = LOGIN_ATTEMPTS_EXPIRED;
       return 1;
     }
     if (30000 < iVar2) {
-      iVar2 = dwGetNumLogonAttempts(param_1);
+      iVar2 = dwGetNumLogonAttempts(controllerIndex);
       if (0 < iVar2) {
-        *param_2 = LOGIN_ATTEMPT_TAKING_TOO_LONG;
+        *statusCode = LOGIN_ATTEMPT_TAKING_TOO_LONG;
         return 1;
       }
       if ((dw_test_disconnect != (dvar_t *)0x0) && (0 < (dw_test_disconnect->current).integer)) {
@@ -5778,16 +5786,16 @@ LAB_1419c5d71:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_NetworkingFenceStart(int param_1)
+void __cdecl Live_NetworkingFenceStart(int controllerIndex)
 
 {
-  PartyData *pPVar1;
+  PartyData *party;
   
-  pPVar1 = Lobby_GetPartyData();
-  Party_StopParty(pPVar1);
+  party = Lobby_GetPartyData();
+  Party_StopParty(party);
   Party_StopParty(&g_partyData);
   NET_OnlineTransition();
-  DW_OnlineTransition(param_1);
+  DW_OnlineTransition(controllerIndex);
   return;
 }
 
@@ -5797,7 +5805,7 @@ void __cdecl Live_NetworkingFenceStart(int param_1)
 // global badHost 150a508c0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a508c0 40 1
 
-bool __cdecl Online_CanHostServer(int param_1)
+bool __cdecl Online_CanHostServer(int playerCount)
 
 {
   if (g_shouldWeHost) {
@@ -5813,10 +5821,10 @@ bool __cdecl Online_CanHostServer(int param_1)
 // 1419D0520  Online_SetShouldWeHost  (online/live_common.cpp:2664)
 // global g_shouldWeHost 147f91064 HighGlobal bool (1)
 
-void __cdecl Online_SetShouldWeHost(bool param_1)
+void __cdecl Online_SetShouldWeHost(bool shouldHost)
 
 {
-  if ((g_shouldWeHost) && (g_shouldWeHost = param_1, !param_1)) {
+  if ((g_shouldWeHost) && (g_shouldWeHost = shouldHost, !shouldHost)) {
     Com_Printf(0x19,"We should never host - setting g_shouldWeHost to false\n");
     return;
   }
@@ -5863,9 +5871,9 @@ void __cdecl Online_PanicButtonPushed(void)
 
 {
   bool bVar1;
-  int iVar2;
-  ulong64 uVar3;
-  ulong64 uVar4;
+  int controllerIndex;
+  ulong64 value;
+  ulong64 userId;
   undefined1 auStackY_11a8 [32];
   DLogContext local_1178;
   undefined1 local_1018 [4096];
@@ -5874,19 +5882,19 @@ void __cdecl Online_PanicButtonPushed(void)
   local_18 = __security_cookie ^ (ulonglong)auStackY_11a8;
   bVar1 = Lobby_IsInRunningLobby();
   if (bVar1) {
-    uVar3 = Online_GetEpochTimeFromAuth_ms();
-    iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    uVar4 = DLog_GetUserId(iVar2);
+    value = Online_GetEpochTimeFromAuth_ms();
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    userId = DLog_GetUserId(controllerIndex);
     bVar1 = DLog_IsActive();
     if (bVar1) {
-      bVar1 = DLog_CreateContext(&local_1178,uVar4,local_1018,0x1000);
+      bVar1 = DLog_CreateContext(&local_1178,userId,local_1018,0x1000);
       if (bVar1) {
         bVar1 = DLog_IsActive();
         if (bVar1) {
           bVar1 = DLog_BeginEvent(&local_1178,"online_panic");
           local_1178.autoEndEvent = true;
           if (bVar1) {
-            bVar1 = DLog_UInt64(&local_1178,"servertime_utc",uVar3);
+            bVar1 = DLog_UInt64(&local_1178,"servertime_utc",value);
             if (bVar1) {
               DLog_RecordContext(&local_1178);
             }
@@ -5908,19 +5916,19 @@ int __cdecl Live_CountSignedInUsers(void)
 
 {
   bool bVar1;
+  int controllerIndex;
   int iVar2;
-  int iVar3;
   
-  iVar3 = 0;
   iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsUserSignedIn(iVar2);
+    bVar1 = Live_IsUserSignedIn(controllerIndex);
     if (bVar1) {
-      iVar3 = iVar3 + 1;
+      iVar2 = iVar2 + 1;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
-  return iVar3;
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
+  return iVar2;
 }
 
 
@@ -6116,12 +6124,12 @@ PartyData * __cdecl Live_GetCurrentParty(void)
 
 // 1419C5B00  Live_IsConnectedToDemonware  (online/live_common.cpp:2857)
 
-bool __cdecl Live_IsConnectedToDemonware(int param_1)
+bool __cdecl Live_IsConnectedToDemonware(int controllerIndex)
 
 {
   DWOnlineStatus DVar1;
   
-  DVar1 = dwGetLogOnStatus(param_1);
+  DVar1 = dwGetLogOnStatus(controllerIndex);
   return DVar1 == DW_LIVE_CONNECTED;
 }
 
@@ -6133,7 +6141,7 @@ bool __cdecl Live_IsConnectedToDemonware(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl Live_GetOurClientNum(int param_1,PartyData *param_2)
+int __cdecl Live_GetOurClientNum(int controllerIndex,PartyData *party)
 
 {
   bool bVar1;
@@ -6141,22 +6149,22 @@ int __cdecl Live_GetOurClientNum(int param_1,PartyData *param_2)
   int iVar3;
   DWServicesAccess *this;
   XUID XVar4;
-  ulong64 uVar5;
+  ulong64 platformId;
   undefined1 local_res18 [16];
   
   this = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(this,param_1);
-  if (((bVar1) && (bVar1 = Live_IsUserSignedInToLive(param_1), bVar1)) &&
-     (DVar2 = dwGetLogOnStatus(param_1), DVar2 == DW_LIVE_CONNECTED)) {
+  bVar1 = DWServicesAccess::isReady(this,controllerIndex);
+  if (((bVar1) && (bVar1 = Live_IsUserSignedInToLive(controllerIndex), bVar1)) &&
+     (DVar2 = dwGetLogOnStatus(controllerIndex), DVar2 == DW_LIVE_CONNECTED)) {
     XVar4 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
-    iVar3 = Party_FindMemberByXUID(param_2,(XUID)*XVar4.m_id);
+    iVar3 = Party_FindMemberByXUID(party,(XUID)*XVar4.m_id);
     if (iVar3 != -1) {
       return iVar3;
     }
   }
-  uVar5 = Live_GetPlatformUserId(param_1);
-  iVar3 = Party_FindMemberByPlatformId(param_2,uVar5);
+  platformId = Live_GetPlatformUserId(controllerIndex);
+  iVar3 = Party_FindMemberByPlatformId(party,platformId);
   return iVar3;
 }
 
@@ -6174,12 +6182,12 @@ PartyData * __cdecl Live_GetSharableParty(void)
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
-  pPVar4 = Lobby_GetPartyData();
-  iVar3 = Party_IsSessionSharable(pPVar4);
+  party = Lobby_GetPartyData();
+  iVar3 = Party_IsSessionSharable(party);
   if (iVar3 != 0) {
-    return pPVar4;
+    return party;
   }
   iVar3 = Party_IsSessionSharable(&g_partyData);
   if (iVar3 != 0) {
@@ -6195,7 +6203,7 @@ PartyData * __cdecl Live_GetSharableParty(void)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
     if ((pdVar1->current).enabled != false) {
-      return pPVar4;
+      return party;
     }
   }
   return (PartyData *)0x0;
@@ -6208,39 +6216,39 @@ PartyData * __cdecl Live_GetSharableParty(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_IsClientAFriendOfAnyLocalPlayer(PartyData *param_1,int param_2)
+bool __cdecl Live_IsClientAFriendOfAnyLocalPlayer(PartyData *party,int clientNum)
 
 {
   ClientPlatform CVar1;
   ClientPlatform CVar2;
   int iVar3;
-  ulong64 uVar4;
-  Online_Friends *pOVar5;
-  uint uVar6;
+  ulong64 platformId;
+  Online_Friends *pOVar4;
+  uint localControllerIndex;
   XUID local_res18;
   
-  Party_GetXuid((PartyData *)&local_res18,(int)param_1);
-  uVar4 = 0;
-  CVar1 = Party_GetMemberPlatform(param_1,param_2);
+  Party_GetXuid((PartyData *)&local_res18,(int)party);
+  platformId = 0;
+  CVar1 = Party_GetMemberPlatform(party,clientNum);
   CVar2 = GetClientPlatform();
-  uVar6 = 0;
+  localControllerIndex = 0;
   if (CVar1 == CVar2) {
-    uVar4 = Party_GetPlatformId(param_1,param_2);
-    uVar6 = 0;
+    platformId = Party_GetPlatformId(party,clientNum);
+    localControllerIndex = 0;
   }
   while( true ) {
-    if (uVar4 != 0) {
-      pOVar5 = Online_Friends::GetInstance();
-      iVar3 = Online_Friends::FindIndexByPlatformId(pOVar5,uVar6,uVar4);
+    if (platformId != 0) {
+      pOVar4 = Online_Friends::GetInstance();
+      iVar3 = Online_Friends::FindIndexByPlatformId(pOVar4,localControllerIndex,platformId);
       if (iVar3 != -1) {
         return true;
       }
     }
-    pOVar5 = Online_Friends::GetInstance();
-    iVar3 = Online_Friends::Crossplay_FindIndex(pOVar5,uVar6,local_res18);
+    pOVar4 = Online_Friends::GetInstance();
+    iVar3 = Online_Friends::Crossplay_FindIndex(pOVar4,localControllerIndex,local_res18);
     if (iVar3 != -1) break;
-    uVar6 = uVar6 + 1;
-    if (7 < uVar6) {
+    localControllerIndex = localControllerIndex + 1;
+    if (7 < localControllerIndex) {
       return false;
     }
   }
@@ -6253,25 +6261,25 @@ bool __cdecl Live_IsClientAFriendOfAnyLocalPlayer(PartyData *param_1,int param_2
 void __cdecl Live_ShutdownDueToTerminalErrorForAllControllers(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = 0;
+  controllerIndex = 0;
   do {
     Com_Printf(0x19,"Live_ShutdownDueToTerminalError called\n");
-    Live_DemonwareDisconnectCleanup(iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    Live_DemonwareDisconnectCleanup(controllerIndex);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
 
 // 1419CFB90  Live_ShutdownDueToTerminalError  (online/live_common.cpp:2955)
 
-void __cdecl Live_ShutdownDueToTerminalError(int param_1)
+void __cdecl Live_ShutdownDueToTerminalError(int controllerIndex)
 
 {
   Com_Printf(0x19,"Live_ShutdownDueToTerminalError called\n");
-  Live_DemonwareDisconnectCleanup(param_1);
+  Live_DemonwareDisconnectCleanup(controllerIndex);
   return;
 }
 
@@ -6283,10 +6291,10 @@ void __cdecl Live_ShutdownDueToTerminalError(int param_1)
 void __cdecl Live_OnPlayerQuit(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  Live_TrackMigrateableQuit(iVar1);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  Live_TrackMigrateableQuit(controllerIndex);
   OnlineTournament_OnPlayerQuit();
   return;
 }
@@ -6294,30 +6302,30 @@ void __cdecl Live_OnPlayerQuit(void)
 
 // 1419C5290  Live_HasOnlineSubscription  (online/live_common.cpp:2977)
 
-bool __cdecl Live_HasOnlineSubscription(int param_1)
+bool __cdecl Live_HasOnlineSubscription(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_live.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return (bool)(xenonUserData.m_guardedUserData[param_1].userPrivileges >> 1 & 1);
+  return (bool)(xenonUserData.m_guardedUserData[controllerIndex].userPrivileges >> 1 & 1);
 }
 
 
 // 1419C4FE0  Live_HasCrossPlayPermissions  (online/live_common.cpp:2989)
 
-bool __cdecl Live_HasCrossPlayPermissions(int param_1)
+bool __cdecl Live_HasCrossPlayPermissions(int controllerIndex)
 
 {
   bool bVar1;
   bool bVar2;
   
-  bVar1 = Online_PlayerData_IsCrossPlayEnabled(param_1);
+  bVar1 = Online_PlayerData_IsCrossPlayEnabled(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_HasCrossPlayPermissionsOnPlatform(param_1);
+    bVar1 = Live_HasCrossPlayPermissionsOnPlatform(controllerIndex);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1419c5006;
@@ -6325,7 +6333,7 @@ bool __cdecl Live_HasCrossPlayPermissions(int param_1)
   }
   bVar1 = false;
 LAB_1419c5006:
-  bVar2 = LiveAntiCheat_FeatureIsBanned(param_1,0x14);
+  bVar2 = LiveAntiCheat_FeatureIsBanned(controllerIndex,0x14);
   if ((bVar1) && (!bVar2)) {
     return true;
   }
@@ -6339,7 +6347,7 @@ LAB_1419c5006:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_CanToggleCrossPlayOption(int param_1)
+bool __cdecl Live_CanToggleCrossPlayOption(int controllerIndex)
 
 {
   int iVar1;
@@ -6348,8 +6356,8 @@ bool __cdecl Live_CanToggleCrossPlayOption(int param_1)
   bool bVar4;
   PartyData *pPVar5;
   
-  bVar2 = Live_HasCrossPlayPermissionsOnPlatform(param_1);
-  bVar3 = LiveAntiCheat_FeatureIsBanned(param_1,0x14);
+  bVar2 = Live_HasCrossPlayPermissionsOnPlatform(controllerIndex);
+  bVar3 = LiveAntiCheat_FeatureIsBanned(controllerIndex,0x14);
   pPVar5 = Lobby_GetPartyData();
   iVar1 = pPVar5->inParty;
   bVar4 = OnlineTournament_IsActive();
@@ -6369,50 +6377,50 @@ bool __cdecl Live_CanToggleCrossPlayOption(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_IsCrossPlayEnabled(int param_1)
+bool __cdecl Live_IsCrossPlayEnabled(int controllerIndex)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
-  bVar2 = Online_PlayerData_IsCrossPlayEnabled(param_1);
-  if ((bVar2) && (bVar2 = Live_HasCrossPlayPermissionsOnPlatform(param_1), bVar2)) {
-    bVar2 = true;
+  bVar1 = Online_PlayerData_IsCrossPlayEnabled(controllerIndex);
+  if ((bVar1) && (bVar1 = Live_HasCrossPlayPermissionsOnPlatform(controllerIndex), bVar1)) {
+    bVar1 = true;
   }
   else {
-    bVar2 = false;
+    bVar1 = false;
   }
-  bVar3 = LiveAntiCheat_FeatureIsBanned(param_1,0x14);
-  if ((!bVar2) || (bVar3)) {
-    bVar2 = false;
+  bVar2 = LiveAntiCheat_FeatureIsBanned(controllerIndex,0x14);
+  if ((!bVar1) || (bVar2)) {
+    bVar1 = false;
   }
   else {
-    bVar2 = true;
+    bVar1 = true;
   }
-  bVar3 = Live_IsInSystemlinkLobby();
-  pdVar1 = DVARBOOL_online_lan_cross_play;
-  if (!bVar3) {
-    pPVar4 = Lobby_GetPartyData();
-    if (pPVar4->inParty == 0) goto LAB_1419c5c1a;
-    bVar3 = Party_IsPrivateMatchLobby(pPVar4);
-    pdVar1 = DVARBOOL_online_matchmaking_cross_play;
-    if (bVar3) {
-      pdVar1 = DVARBOOL_online_privatematch_cross_play;
+  bVar2 = Live_IsInSystemlinkLobby();
+  dvar = DVARBOOL_online_lan_cross_play;
+  if (!bVar2) {
+    party = Lobby_GetPartyData();
+    if (party->inParty == 0) goto LAB_1419c5c1a;
+    bVar2 = Party_IsPrivateMatchLobby(party);
+    dvar = DVARBOOL_online_matchmaking_cross_play;
+    if (bVar2) {
+      dvar = DVARBOOL_online_privatematch_cross_play;
     }
   }
-  if (pdVar1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar1);
-  if ((pdVar1->current).enabled == false) {
+  Dvar_CheckFrontendServerThread(dvar);
+  if ((dvar->current).enabled == false) {
     return false;
   }
 LAB_1419c5c1a:
-  if (!bVar2) {
+  if (!bVar1) {
     return false;
   }
   return true;
@@ -6431,64 +6439,64 @@ LAB_1419c5c1a:
 bool __cdecl Live_DoAllActiveControllersHaveCrossplayPermissions(void)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  int iVar4;
-  PartyData *pPVar5;
-  LocalClientNum_t LVar6;
+  int controllerIndex;
+  PartyData *party;
+  LocalClientNum_t localClientNum;
   
-  LVar6 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar2 = CL_IsLocalClientActive(LVar6);
-    if (bVar2) {
-      iVar4 = CL_Mgr_GetControllerFromClient(LVar6);
-      bVar2 = Online_PlayerData_IsCrossPlayEnabled(iVar4);
-      if ((bVar2) && (bVar2 = Live_HasCrossPlayPermissionsOnPlatform(iVar4), bVar2)) {
-        bVar2 = true;
+    bVar1 = CL_IsLocalClientActive(localClientNum);
+    if (bVar1) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar1 = Online_PlayerData_IsCrossPlayEnabled(controllerIndex);
+      if ((bVar1) && (bVar1 = Live_HasCrossPlayPermissionsOnPlatform(controllerIndex), bVar1)) {
+        bVar1 = true;
       }
       else {
-        bVar2 = false;
+        bVar1 = false;
       }
-      bVar3 = LiveAntiCheat_FeatureIsBanned(iVar4,0x14);
-      if ((!bVar2) || (bVar3)) {
-        bVar2 = false;
+      bVar2 = LiveAntiCheat_FeatureIsBanned(controllerIndex,0x14);
+      if ((!bVar1) || (bVar2)) {
+        bVar1 = false;
       }
       else {
-        bVar2 = true;
+        bVar1 = true;
       }
-      bVar3 = Live_IsInSystemlinkLobby();
-      pdVar1 = DVARBOOL_online_lan_cross_play;
-      if (bVar3) {
+      bVar2 = Live_IsInSystemlinkLobby();
+      dvar = DVARBOOL_online_lan_cross_play;
+      if (bVar2) {
 joined_r0x0001419c46b4:
-        if (pdVar1 == (dvar_t *)0x0) {
+        if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                              ASSERT_TYPE_ASSERT,"(dvar)",
                              "%s\n\tDvar %s accessed after deregistration");
         }
-        Dvar_CheckFrontendServerThread(pdVar1);
-        if ((pdVar1->current).enabled == false) {
+        Dvar_CheckFrontendServerThread(dvar);
+        if ((dvar->current).enabled == false) {
           return false;
         }
       }
       else {
-        pPVar5 = Lobby_GetPartyData();
-        if (pPVar5->inParty != 0) {
-          bVar3 = Party_IsPrivateMatchLobby(pPVar5);
-          pdVar1 = DVARBOOL_online_matchmaking_cross_play;
-          if (bVar3) {
-            pdVar1 = DVARBOOL_online_privatematch_cross_play;
+        party = Lobby_GetPartyData();
+        if (party->inParty != 0) {
+          bVar2 = Party_IsPrivateMatchLobby(party);
+          dvar = DVARBOOL_online_matchmaking_cross_play;
+          if (bVar2) {
+            dvar = DVARBOOL_online_privatematch_cross_play;
           }
           goto joined_r0x0001419c46b4;
         }
       }
-      if (!bVar2) {
+      if (!bVar1) {
         return false;
       }
     }
-    LVar6 = LVar6 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar6) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    if (1 < (int)localClientNum) {
       return true;
     }
   } while( true );
@@ -6507,64 +6515,64 @@ joined_r0x0001419c46b4:
 bool __cdecl Live_GetCrossPlayPermissionsToBeSentForPartyJoin(void)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  int iVar4;
-  PartyData *pPVar5;
-  LocalClientNum_t LVar6;
+  int controllerIndex;
+  PartyData *party;
+  LocalClientNum_t localClientNum;
   
-  LVar6 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar2 = CL_IsLocalClientActive(LVar6);
-    if (bVar2) {
-      iVar4 = CL_Mgr_GetControllerFromClient(LVar6);
-      bVar2 = Online_PlayerData_IsCrossPlayEnabled(iVar4);
-      if ((bVar2) && (bVar2 = Live_HasCrossPlayPermissionsOnPlatform(iVar4), bVar2)) {
-        bVar2 = true;
+    bVar1 = CL_IsLocalClientActive(localClientNum);
+    if (bVar1) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar1 = Online_PlayerData_IsCrossPlayEnabled(controllerIndex);
+      if ((bVar1) && (bVar1 = Live_HasCrossPlayPermissionsOnPlatform(controllerIndex), bVar1)) {
+        bVar1 = true;
       }
       else {
-        bVar2 = false;
+        bVar1 = false;
       }
-      bVar3 = LiveAntiCheat_FeatureIsBanned(iVar4,0x14);
-      if ((!bVar2) || (bVar3)) {
-        bVar2 = false;
+      bVar2 = LiveAntiCheat_FeatureIsBanned(controllerIndex,0x14);
+      if ((!bVar1) || (bVar2)) {
+        bVar1 = false;
       }
       else {
-        bVar2 = true;
+        bVar1 = true;
       }
-      bVar3 = Live_IsInSystemlinkLobby();
-      pdVar1 = DVARBOOL_online_lan_cross_play;
-      if (bVar3) {
+      bVar2 = Live_IsInSystemlinkLobby();
+      dvar = DVARBOOL_online_lan_cross_play;
+      if (bVar2) {
 joined_r0x0001419c46b4:
-        if (pdVar1 == (dvar_t *)0x0) {
+        if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                              ASSERT_TYPE_ASSERT,"(dvar)",
                              "%s\n\tDvar %s accessed after deregistration");
         }
-        Dvar_CheckFrontendServerThread(pdVar1);
-        if ((pdVar1->current).enabled == false) {
+        Dvar_CheckFrontendServerThread(dvar);
+        if ((dvar->current).enabled == false) {
           return false;
         }
       }
       else {
-        pPVar5 = Lobby_GetPartyData();
-        if (pPVar5->inParty != 0) {
-          bVar3 = Party_IsPrivateMatchLobby(pPVar5);
-          pdVar1 = DVARBOOL_online_matchmaking_cross_play;
-          if (bVar3) {
-            pdVar1 = DVARBOOL_online_privatematch_cross_play;
+        party = Lobby_GetPartyData();
+        if (party->inParty != 0) {
+          bVar2 = Party_IsPrivateMatchLobby(party);
+          dvar = DVARBOOL_online_matchmaking_cross_play;
+          if (bVar2) {
+            dvar = DVARBOOL_online_privatematch_cross_play;
           }
           goto joined_r0x0001419c46b4;
         }
       }
-      if (!bVar2) {
+      if (!bVar1) {
         return false;
       }
     }
-    LVar6 = LVar6 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar6) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    if (1 < (int)localClientNum) {
       return true;
     }
   } while( true );
@@ -6579,7 +6587,7 @@ joined_r0x0001419c46b4:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_CrossplaySettingChanged(int param_1,bool param_2)
+void __cdecl Live_CrossplaySettingChanged(int controllerIndex,bool enabled)
 
 {
   dvar_t *pdVar1;
@@ -6597,10 +6605,10 @@ void __cdecl Live_CrossplaySettingChanged(int param_1,bool param_2)
             (
             DVARBOOL_online_should_show_toast_for_disabling_crossplay_with_other_platform_users_in_party
             );
-  if (((pdVar1->current).enabled != false) && (!param_2)) {
+  if (((pdVar1->current).enabled != false) && (!enabled)) {
     iVar2 = Party_IsRunning(&g_partyData);
     if ((iVar2 != 0) && (g_partyData.iscrossplayParty != false)) {
-      LUI_CoD_CrossplaySettingsDisabledOtherPlatformInPartyWarning(param_1);
+      LUI_CoD_CrossplaySettingsDisabledOtherPlatformInPartyWarning(controllerIndex);
     }
   }
   return;
@@ -6609,11 +6617,11 @@ void __cdecl Live_CrossplaySettingChanged(int param_1,bool param_2)
 
 // 1419D0300  Live_UserSignedIntoDemonware  (online/live_common.cpp:3104)
 
-void __cdecl Live_UserSignedIntoDemonware(int param_1)
+void __cdecl Live_UserSignedIntoDemonware(int controllerIndex)
 
 {
-  PlayercardCache_UserSignedIn(param_1);
-  OnlineTournament_OnUserSignedIntoDemonware(param_1);
+  PlayercardCache_UserSignedIn(controllerIndex);
+  OnlineTournament_OnUserSignedIntoDemonware(controllerIndex);
   return;
 }
 
@@ -6622,13 +6630,13 @@ void __cdecl Live_UserSignedIntoDemonware(int param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl Live_CanGameTypeBePlayedOnPlatform(char *param_1,ClientPlatform param_2)
+bool __cdecl Live_CanGameTypeBePlayedOnPlatform(char *gameType,ClientPlatform platform)
 
 {
   int iVar1;
   
-  iVar1 = strcmp(param_1,"cp_wave_sv");
-  if ((iVar1 == 0) && (param_2 != PLATFORM_PS4)) {
+  iVar1 = strcmp(gameType,"cp_wave_sv");
+  if ((iVar1 == 0) && (platform != PLATFORM_PS4)) {
     return false;
   }
   return true;
@@ -6642,7 +6650,7 @@ bool __cdecl Live_CanGameTypeBePlayedOnPlatform(char *param_1,ClientPlatform par
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
+void __cdecl LiveCommon_UpdatedXuid(int controllerIndex,XUID newXuid)
 
 {
   XUID *pXVar1;
@@ -6654,17 +6662,17 @@ void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
   bool bVar7;
   int iVar8;
   ulong64 uVar9;
-  XUID XVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  longlong *plVar13;
+  XUID xuid;
+  longlong lVar10;
+  ulonglong uVar11;
+  longlong *plVar12;
   integral_constant<bool,1> local_res8;
   XUID local_res10;
   ulong64 local_res18;
   uint uStack_3c;
   
-  local_res10.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res10.m_id = newXuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0xc3d,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -6672,11 +6680,11 @@ void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
   }
   bVar7 = XUID::IsNull(&local_res10);
   if (bVar7) {
-    DLog_SetUserId(param_1,0);
+    DLog_SetUserId(controllerIndex,0);
   }
-  bVar7 = Live_IsUserSignedInToLive(param_1);
+  bVar7 = Live_IsUserSignedInToLive(controllerIndex);
   if ((bVar7) && (bVar7 = Live_IsInSystemlinkLobby(), bVar7)) {
-    pXVar1 = s_cachedOfflineXuid + param_1;
+    pXVar1 = s_cachedOfflineXuid + controllerIndex;
     bVar7 = XUID::IsValid(pXVar1);
     if (bVar7) {
       iVar8 = Party_FindMemberByXUID(&g_partyData,(XUID)pXVar1->m_id);
@@ -6688,12 +6696,12 @@ void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
                   );
         pXVar1 = &g_partyData.partyMembers[iVar8].playerUpdatedUID;
         local_res18 = XUID::ToUint64(pXVar1);
-        uVar12 = local_res18 >> 0x20 ^ local_res18 & 0xffffffff;
+        uVar11 = local_res18 >> 0x20 ^ local_res18 & 0xffffffff;
         auVar3._8_8_ = 0;
-        auVar3._0_8_ = uVar12;
-        lVar11 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar3,8);
-        uVar12 = uVar12 + ((uVar12 - lVar11 >> 1) + lVar11 >> 8) * -0x185;
-        if (0x184 < uVar12) {
+        auVar3._0_8_ = uVar11;
+        lVar10 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar3,8);
+        uVar11 = uVar11 + ((uVar11 - lVar10 >> 1) + lVar10 >> 8) * -0x185;
+        if (0x184 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
@@ -6704,7 +6712,7 @@ void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
                           ((hash_table<unsigned___int64,int,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned___int64,int>,202,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned___int64,int>_>,389>,ntl::hash<unsigned___int64>,ntl::equal_to<unsigned___int64>,ntl::integral_constant<bool,1>_>
                             *)&g_partyData.memberMap,
                            (intrusive_slist<ntl::internal::hash_table_node<unsigned___int64,int>_> *
-                           )((longlong)&g_partyData + uVar12 * 8 + 0x1a548),&local_res18,local_res8)
+                           )((longlong)&g_partyData + uVar11 * 8 + 0x1a548),&local_res18,local_res8)
         ;
         if ((ulonglong)g_partyData.memberMap._7968_8_ < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -6715,37 +6723,37 @@ void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
         XUID::operator=(pXVar1,&local_res10);
         uVar9 = XUID::ToUint64(&local_res10);
         uVar5 = g_partyData.memberMap._4848_8_;
-        uVar12 = uVar9 >> 0x20 ^ uVar9 & 0xffffffff;
+        uVar11 = uVar9 >> 0x20 ^ uVar9 & 0xffffffff;
         auVar4._8_8_ = 0;
-        auVar4._0_8_ = uVar12;
-        lVar11 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar4,8);
-        uVar12 = uVar12 + ((uVar12 - lVar11 >> 1) + lVar11 >> 8) * -0x185;
-        if (0x184 < uVar12) {
+        auVar4._0_8_ = uVar11;
+        lVar10 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar4,8);
+        uVar11 = uVar11 + ((uVar11 - lVar10 >> 1) + lVar10 >> 8) * -0x185;
+        if (0x184 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        plVar2 = (longlong *)((longlong)&g_partyData + uVar12 * 8 + 0x1a548);
-        plVar13 = (longlong *)*plVar2;
-        if (plVar13 != plVar2) {
+        plVar2 = (longlong *)((longlong)&g_partyData + uVar11 * 8 + 0x1a548);
+        plVar12 = (longlong *)*plVar2;
+        if (plVar12 != plVar2) {
           do {
-            if (plVar13 == (longlong *)0x0) {
+            if (plVar12 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                  ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            if (plVar13[1] == uVar9) goto LAB_1419c3305;
-            plVar13 = (longlong *)*plVar13;
-          } while (plVar13 != plVar2);
-          plVar13 = (longlong *)*plVar2;
+            if (plVar12[1] == uVar9) goto LAB_1419c3305;
+            plVar12 = (longlong *)*plVar12;
+          } while (plVar12 != plVar2);
+          plVar12 = (longlong *)*plVar2;
         }
-        for (; plVar13 != plVar2; plVar13 = (longlong *)*plVar13) {
-          if (plVar13 == (longlong *)0x0) {
+        for (; plVar12 != plVar2; plVar12 = (longlong *)*plVar12) {
+          if (plVar12 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (plVar13[1] == uVar9) {
+          if (plVar12[1] == uVar9) {
             g_partyData.memberMap._7968_8_ = g_partyData.memberMap._7968_8_ + 1;
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table.h"
@@ -6772,19 +6780,19 @@ void __cdecl LiveCommon_UpdatedXuid(int param_1,XUID param_2)
         *(longlong *)uVar5 = *plVar2;
         *plVar2 = uVar5;
         g_partyData.memberMap._7968_8_ = g_partyData.memberMap._7968_8_ + 1;
-        plVar13 = (longlong *)uVar5;
+        plVar12 = (longlong *)uVar5;
 LAB_1419c3305:
-        *(int *)(plVar13 + 2) = iVar8;
+        *(int *)(plVar12 + 2) = iVar8;
       }
     }
   }
-  bVar7 = Live_IsUserSignedIn(param_1);
+  bVar7 = Live_IsUserSignedIn(controllerIndex);
   if (bVar7) {
-    XUID::operator=(s_cachedOfflineXuid + param_1,&local_res10);
+    XUID::operator=(s_cachedOfflineXuid + controllerIndex,&local_res10);
     return;
   }
-  XVar10 = XUID::NullXUID();
-  XUID::operator=(s_cachedOfflineXuid + param_1,(XUID *)XVar10.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(s_cachedOfflineXuid + controllerIndex,(XUID *)xuid.m_id);
   return;
 }
 
@@ -6794,7 +6802,7 @@ LAB_1419c3305:
 // global s_hasShownSPSignOutWarning 150a51ff2 HighGlobal bool (1)
 // global DVARINT_sp_disconnected_from_live_grace_period_ms 150a51960 HighGlobal dvar_t * (8)
 
-void __cdecl Live_CheckInformNotConnectedToDW(int param_1)
+void __cdecl Live_CheckInformNotConnectedToDW(int controllerIndex)
 
 {
   GameModeType GVar1;
@@ -6804,14 +6812,14 @@ void __cdecl Live_CheckInformNotConnectedToDW(int param_1)
   
   if ((((s_systemTimeSignedOutOfDW != 0) && (!s_hasShownSPSignOutWarning)) &&
       (GVar1 = Com_GameMode_GetActiveGameMode(), GVar1 == SP)) &&
-     (DVar2 = dwGetLogOnStatus(param_1), DVar2 != DW_LIVE_CONNECTED)) {
+     (DVar2 = dwGetLogOnStatus(controllerIndex), DVar2 != DW_LIVE_CONNECTED)) {
     iVar3 = Sys_Milliseconds();
     iVar3 = iVar3 - s_systemTimeSignedOutOfDW;
     iVar4 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_sp_disconnected_from_live_grace_period_ms,
                        "sp_disconnected_from_live_grace_period_ms");
     if ((iVar4 != 0) && (iVar4 <= iVar3)) {
-      LUI_OpenMenuForController(param_1,"popup_warn_sp_progress_not_online",1,1,0);
+      LUI_OpenMenuForController(controllerIndex,"popup_warn_sp_progress_not_online",1,1,0);
       s_systemTimeSignedOutOfDW = 0;
       s_hasShownSPSignOutWarning = true;
     }
@@ -6824,42 +6832,42 @@ void __cdecl Live_CheckInformNotConnectedToDW(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_DWLoginComplete(int param_1)
+void __cdecl Live_DWLoginComplete(int controllerIndex)
 
 {
   DWServicesAccess *pDVar1;
   bdLoginResult *this;
-  char *pcVar2;
-  DWCrossPlatformIdentityEventHandler *pDVar3;
+  char *userName;
+  DWCrossPlatformIdentityEventHandler *handler;
   DWCrossPlatformIdentity *this_00;
-  ulong64 uVar4;
+  ulong64 userId;
   XUID local_res10 [3];
   
   pDVar1 = DWServicesAccess::GetInstance();
-  this = DWServicesAccess::getLoginResult(pDVar1,param_1);
+  this = DWServicesAccess::getLoginResult(pDVar1,controllerIndex);
   bdLoginResult::getUserID(this);
   XUID::FromUniversalId((ulong64)local_res10);
-  Live_SetUniversalId(param_1,local_res10[0]);
-  pcVar2 = bdLoginResult::getUsername(this);
-  Live_SetLocalClientUserName(param_1,pcVar2);
-  pDVar3 = DWCrossPlatformIdentityEventHandler::GetInstance(param_1);
+  Live_SetUniversalId(controllerIndex,local_res10[0]);
+  userName = bdLoginResult::getUsername(this);
+  Live_SetLocalClientUserName(controllerIndex,userName);
+  handler = DWCrossPlatformIdentityEventHandler::GetInstance(controllerIndex);
   pDVar1 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetCrossPlatformIdentity(pDVar1,param_1);
+  this_00 = DWServicesAccess::GetCrossPlatformIdentity(pDVar1,controllerIndex);
   DWCrossPlatformIdentity::registerPushMessageHandler
-            (this_00,(bdCrossPlatformIdentityPushMessageHandler *)pDVar3);
-  uVar4 = XUID::GetUniversalId(local_res10);
-  DLog_SetUserId(param_1,uVar4);
+            (this_00,(bdCrossPlatformIdentityPushMessageHandler *)handler);
+  userId = XUID::GetUniversalId(local_res10);
+  DLog_SetUserId(controllerIndex,userId);
   return;
 }
 
 
 // 1419C4F10  Live_HandleDWLoginError  (online/live_common.cpp:3217)
 
-bool __cdecl Live_HandleDWLoginError(int param_1,uint param_2)
+bool __cdecl Live_HandleDWLoginError(int controllerIndex,uint errorCode)
 
 {
-  if (param_2 == 0x36c3) {
-    dwSetPlayerBannedType(param_1,BanType_UmbrellaBan);
+  if (errorCode == 0x36c3) {
+    dwSetPlayerBannedType(controllerIndex,BanType_UmbrellaBan);
     return true;
   }
   return false;
@@ -6870,13 +6878,13 @@ bool __cdecl Live_HandleDWLoginError(int param_1,uint param_2)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-ulong64 __cdecl Live_GetUnoIdFromPlayerInfo(BG_SynchronizedPlayerInfo *param_1)
+ulong64 __cdecl Live_GetUnoIdFromPlayerInfo(BG_SynchronizedPlayerInfo *playerInfo)
 
 {
   ulong64 uVar1;
   
-  uVar1 = XUID::ToUint64(&param_1->xuid);
-  if (uVar1 == param_1->platformId) {
+  uVar1 = XUID::ToUint64(&playerInfo->xuid);
+  if (uVar1 == playerInfo->platformId) {
     uVar1 = 0;
   }
   return uVar1;
@@ -6887,20 +6895,20 @@ ulong64 __cdecl Live_GetUnoIdFromPlayerInfo(BG_SynchronizedPlayerInfo *param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-char * __cdecl Live_GetFirstPartyAccountTypeForPlatform(ClientPlatform param_1)
+char * __cdecl Live_GetFirstPartyAccountTypeForPlatform(ClientPlatform platform)
 
 {
-  if (param_1 == PLATFORM_START) {
+  if (platform == PLATFORM_START) {
     return "steam";
   }
-  if (param_1 == PLATFORM_BATTLENET) {
+  if (platform == PLATFORM_BATTLENET) {
     return "bnet";
   }
-  if (param_1 == PLATFORM_XB3) {
+  if (platform == PLATFORM_XB3) {
     return "xbl";
   }
-  if (param_1 != PLATFORM_PS4) {
-    if (param_1 != PLATFORM_WEGAME) {
+  if (platform != PLATFORM_PS4) {
+    if (platform != PLATFORM_WEGAME) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_common.cpp",0xce1,
                          ASSERT_TYPE_ASSERT,"(0)","%s");
@@ -6915,14 +6923,14 @@ char * __cdecl Live_GetFirstPartyAccountTypeForPlatform(ClientPlatform param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Live_GetLoginDelayMs(int param_1)
+uint __cdecl Live_GetLoginDelayMs(int controllerIndex)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex_00;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  bVar1 = GamerProfile_GetAcceptedEULA(iVar2);
+  controllerIndex_00 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  bVar1 = GamerProfile_GetAcceptedEULA(controllerIndex_00);
   if (!bVar1) {
     Com_Printf(0x19,"Delaying DW Login %u ms to mitigate login burst.\n");
     return 60000;
@@ -6935,20 +6943,22 @@ uint __cdecl Live_GetLoginDelayMs(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Live_ShouldControllerStartLogon(int param_1)
+bool __cdecl Live_ShouldControllerStartLogon(int controllerIndex)
 
 {
   bool bVar1;
-  int iVar2;
-  DWOnlineStatus DVar3;
+  int controllerIndex_00;
+  DWOnlineStatus DVar2;
   
-  bVar1 = LiveStorage_IsPaidUserReady(param_1);
+  bVar1 = LiveStorage_IsPaidUserReady(controllerIndex);
   if (!bVar1) {
     return false;
   }
   bVar1 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
-  if (((bVar1) && (iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0), iVar2 != param_1)) &&
-     (DVar3 = dwGetLogOnStatus(iVar2), DVar3 != DW_LIVE_CONNECTED)) {
+  if (((bVar1) &&
+      (controllerIndex_00 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0),
+      controllerIndex_00 != controllerIndex)) &&
+     (DVar2 = dwGetLogOnStatus(controllerIndex_00), DVar2 != DW_LIVE_CONNECTED)) {
     return false;
   }
   return true;
@@ -6968,28 +6978,29 @@ bool __cdecl Live_CanCurrentGamemodeSupportSplitscreen(void)
 {
   GameModeType GVar1;
   bool bVar2;
-  uint uVar3;
-  int iVar4;
-  PartyData *pPVar5;
-  PartyData *pPVar6;
+  uint category;
+  int playlistId;
+  PartyData *party;
+  PartyData *party_00;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == MP) {
-    pPVar5 = Party_GetActiveParty();
-    pPVar6 = Party_GetActiveParty();
-    bVar2 = Party_IsGameLobby(pPVar6);
+    party = Party_GetActiveParty();
+    party_00 = Party_GetActiveParty();
+    bVar2 = Party_IsGameLobby(party_00);
     if (((bVar2) &&
         (bVar2 = OnlineMatchmakerOmniscient::IsActive(&OnlineMatchmakerOmniscient::ms_instance),
         bVar2)) && (bVar2 = GameBattles_IsGameBattleActive(), !bVar2)) {
-      uVar3 = Dvar_GetInt_Internal_DebugName(DVARINT_playlistCategory,"playlistCategory");
-      iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_playlistID,"playlistID");
-      bVar2 = Party_IsMatchmakingLobby(pPVar5);
+      category = Dvar_GetInt_Internal_DebugName(DVARINT_playlistCategory,"playlistCategory");
+      playlistId = Dvar_GetInt_Internal_DebugName(DVARINT_playlistID,"playlistID");
+      bVar2 = Party_IsMatchmakingLobby(party);
       if (bVar2) {
-        uVar3 = OnlineMatchmakerOmniscient::GetPlaylistCategory
-                          (&OnlineMatchmakerOmniscient::ms_instance);
-        iVar4 = OnlineMatchmakerOmniscient::GetPlaylist(&OnlineMatchmakerOmniscient::ms_instance);
+        category = OnlineMatchmakerOmniscient::GetPlaylistCategory
+                             (&OnlineMatchmakerOmniscient::ms_instance);
+        playlistId = OnlineMatchmakerOmniscient::GetPlaylist
+                               (&OnlineMatchmakerOmniscient::ms_instance);
       }
-      bVar2 = Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(iVar4,uVar3);
+      bVar2 = Playlist_AnyPlaylistInCategoryRestrictsSplitscreen(playlistId,category);
       if (bVar2) {
         return false;
       }
@@ -7009,7 +7020,7 @@ bool __cdecl Live_CanCurrentGamemodeSupportSplitscreen(void)
 
 bool __cdecl
 Live_IsFlagSetInRealtimeMultiplayBRGameSpecificKillswitchDvar
-          (RealTimeMultiplayBRGameSpecificKillswitchFlags param_1)
+          (RealTimeMultiplayBRGameSpecificKillswitchFlags flag)
 
 {
   return false;
@@ -7019,7 +7030,7 @@ Live_IsFlagSetInRealtimeMultiplayBRGameSpecificKillswitchDvar
 // 1419C6030  Live_IsFlagSetInRealtimeMultiplayBRPumpDisabledDvar  (online/live_common.cpp:3389)
 
 bool __cdecl
-Live_IsFlagSetInRealtimeMultiplayBRPumpDisabledDvar(RealTimeMultiplayBRPumpDisabledFlags param_1)
+Live_IsFlagSetInRealtimeMultiplayBRPumpDisabledDvar(RealTimeMultiplayBRPumpDisabledFlags flag)
 
 {
   return false;

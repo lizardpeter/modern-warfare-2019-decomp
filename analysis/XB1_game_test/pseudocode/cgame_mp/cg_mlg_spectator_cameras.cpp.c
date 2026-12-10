@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -231,7 +231,7 @@ CgMLGCameraManager * __thiscall CgMLGCameraManager::CgMLGCameraManager(CgMLGCame
 
 void __thiscall
 CgMLGCameraManager::HandleMLGSpectatorCameraInputs
-          (CgMLGCameraManager *this,cg_t *param_1,usercmd_s *param_2)
+          (CgMLGCameraManager *this,cg_t *cgameGlob,usercmd_s *cmd)
 
 {
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *pGVar1;
@@ -250,61 +250,61 @@ CgMLGCameraManager::HandleMLGSpectatorCameraInputs
   undefined1 auVar10 [64];
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x5b,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x5c,ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  pcVar6 = CG_GetCharacterInfo(param_1,param_1->clientNum);
-  this_00 = CgMLGSpectator::GetCameraManager(param_1->m_mlgSpectatorPtr);
+  pcVar6 = CG_GetCharacterInfo(cgameGlob,cgameGlob->clientNum);
+  this_00 = CgMLGSpectator::GetCameraManager(cgameGlob->m_mlgSpectatorPtr);
   cVar3 = (**(code **)((longlong)*this_00->m_mlgCurrentCameraState + 0x10))();
   iVar5._0_1_ = pcVar6->team;
   iVar5._1_1_ = pcVar6->field_0xd;
   iVar5._2_2_ = pcVar6->_padding_;
   if (iVar5 == 0xc9) {
     if (cVar3 != '\x01') {
-      fVar2 = (param_1->refdefViewAngles).v[0] * 0.0027777778;
+      fVar2 = (cgameGlob->refdefViewAngles).v[0] * 0.0027777778;
       auVar9._0_12_ = ZEXT812(0);
       auVar9._12_4_ = 0;
       auVar10 = ZEXT1664(auVar9);
       auVar9 = vroundss_avx(auVar9,ZEXT416((uint)(fVar2 + 0.5)),1);
       iVar5 = MSG_PackSignedFloat((fVar2 - auVar9._0_4_) * 360.0,180.0,0x14);
-      (param_2->angles).v[0] = iVar5;
-      fVar2 = (param_1->refdefViewAngles).v[1] * 0.0027777778;
+      (cmd->angles).v[0] = iVar5;
+      fVar2 = (cgameGlob->refdefViewAngles).v[1] * 0.0027777778;
       auVar9 = vroundss_avx(auVar10._0_16_,ZEXT416((uint)(fVar2 + 0.5)),1);
       iVar5 = MSG_PackSignedFloat((fVar2 - auVar9._0_4_) * 360.0,180.0,0x14);
-      (param_2->angles).v[1] = iVar5;
-      fVar2 = (param_1->refdefViewAngles).v[2] * 0.0027777778;
+      (cmd->angles).v[1] = iVar5;
+      fVar2 = (cgameGlob->refdefViewAngles).v[2] * 0.0027777778;
       auVar9 = vroundss_avx(auVar10._0_16_,ZEXT416((uint)(fVar2 + 0.5)),1);
       iVar5 = MSG_PackSignedFloat((fVar2 - auVar9._0_4_) * 360.0,180.0,0x14);
-      (param_2->angles).v[2] = iVar5;
-      RefdefView_GetOrg(&(param_1->refdef).view,&local_48);
-      param_2->vehOrgX = local_48.v[0];
-      param_2->vehOrgZ = local_48.v[2];
-      param_2->vehOrgY = local_48.v[1];
+      (cmd->angles).v[2] = iVar5;
+      RefdefView_GetOrg(&(cgameGlob->refdef).view,&local_48);
+      cmd->vehOrgX = local_48.v[0];
+      cmd->vehOrgZ = local_48.v[2];
+      cmd->vehOrgY = local_48.v[1];
       iVar5 = I_clamp((int)this_00->m_mlgCurrentCameraFoV,0x3c,0x78);
-      param_2->mlgSelectedAngle = (schar)iVar5;
+      cmd->mlgSelectedAngle = (schar)iVar5;
     }
-    iVar5 = GetFocusedPlayer(this_00,param_1->localClientNum);
+    iVar5 = GetFocusedPlayer(this_00,cgameGlob->localClientNum);
     if (0xff < iVar5 + 0x80U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    param_2->mlgSelectedLoc[0] = (schar)iVar5;
-    CVar4 = GetMLGCameraType(this_00,param_1->localClientNum);
-    param_2->mlgSelectedLoc[1] = CVar4;
+    cmd->mlgSelectedLoc[0] = (schar)iVar5;
+    CVar4 = GetMLGCameraType(this_00,cgameGlob->localClientNum);
+    cmd->mlgSelectedLoc[1] = CVar4;
   }
-  else if (param_1->ps != (playerState_s *)0x0) {
+  else if (cgameGlob->ps != (playerState_s *)0x0) {
     pMVar7 = CgMLGSpectator::GetMLGSpectatorClientInfo
-                       (param_1->m_mlgSpectatorPtr,param_1->ps->clientNum);
+                       (cgameGlob->m_mlgSpectatorPtr,cgameGlob->ps->clientNum);
     if (pMVar7->mlgMessageSent != 0) {
-      pCVar8 = ClActiveClientMP::GetClientMP(param_1->localClientNum);
+      pCVar8 = ClActiveClientMP::GetClientMP(cgameGlob->localClientNum);
       pGVar1 = &(pCVar8->snap).ps.pm_flags;
       pGVar1->m_flags[0] = pGVar1->m_flags[0] | 0x10000;
     }
@@ -325,10 +325,11 @@ bool __thiscall CgMLGCameraManager::ShouldRenderThirdPerson(CgMLGCameraManager *
 // 141EDC610  SetShouldRenderThirdPerson  (cgame_mp/cg_mlg_spectator_cameras.cpp:140)
 
 void __thiscall
-CgMLGCameraManager::SetShouldRenderThirdPerson(CgMLGCameraManager *this,bool param_1)
+CgMLGCameraManager::SetShouldRenderThirdPerson
+          (CgMLGCameraManager *this,bool shouldRenderThirdPerson)
 
 {
-  this->m_shouldRenderThirdPerson = param_1;
+  this->m_shouldRenderThirdPerson = shouldRenderThirdPerson;
   return;
 }
 
@@ -336,10 +337,10 @@ CgMLGCameraManager::SetShouldRenderThirdPerson(CgMLGCameraManager *this,bool par
 // 141ED9B30  GetCameraState  (cgame_mp/cg_mlg_spectator_cameras.cpp:146)
 
 CameraStateInterface * __thiscall
-CgMLGCameraManager::GetCameraState(CgMLGCameraManager *this,CoDCasterCameraState *param_1)
+CgMLGCameraManager::GetCameraState(CgMLGCameraManager *this,CoDCasterCameraState *state)
 
 {
-  if (AERIALCAM_ACTIVE < *param_1) {
+  if (AERIALCAM_ACTIVE < *state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x93,ASSERT_TYPE_ASSERT,
@@ -348,7 +349,7 @@ CgMLGCameraManager::GetCameraState(CgMLGCameraManager *this,CoDCasterCameraState
                        "state doesn\'t index CoDCasterCameraState::CAMERA_STATE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_mlgCameraStates[*param_1];
+  return this->m_mlgCameraStates[*state];
 }
 
 
@@ -357,12 +358,12 @@ CgMLGCameraManager::GetCameraState(CgMLGCameraManager *this,CoDCasterCameraState
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-CgMLGCameraManager::IsAerialCameraTethered(CgMLGCameraManager *this,LocalClientNum_t param_1)
+CgMLGCameraManager::IsAerialCameraTethered(CgMLGCameraManager *this,LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   
-  uVar1 = GetFocusedPlayer(this,param_1);
+  uVar1 = GetFocusedPlayer(this,localClientNum);
   return uVar1 < 0x80000000;
 }
 
@@ -398,28 +399,28 @@ CgMLGCameraManager::IsAerialCameraTethered(CgMLGCameraManager *this,LocalClientN
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __thiscall
-CgMLGCameraManager::GetFocusedPlayer(CgMLGCameraManager *this,LocalClientNum_t param_1)
+CgMLGCameraManager::GetFocusedPlayer(CgMLGCameraManager *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   int iVar2;
   cg_t *pcVar3;
   CgMLGSpectator *this_00;
-  CgGlobalsMP *pCVar4;
-  characterInfo_t *pcVar5;
-  MLGSpectatorClientInfo *pMVar6;
+  CgGlobalsMP *cgGlobals;
+  characterInfo_t *pcVar4;
+  MLGSpectatorClientInfo *pMVar5;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar2 = pcVar3->clientNum;
-  this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pcVar5 = CG_GetCharacterInfo((cg_t *)pCVar4,(int)pCVar4->_padding_);
-  iVar1._0_1_ = pcVar5->team;
-  iVar1._1_1_ = pcVar5->field_0xd;
-  iVar1._2_2_ = pcVar5->_padding_;
+  this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  cgGlobals = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  pcVar4 = CG_GetCharacterInfo((cg_t *)cgGlobals,(int)cgGlobals->_padding_);
+  iVar1._0_1_ = pcVar4->team;
+  iVar1._1_1_ = pcVar4->field_0xd;
+  iVar1._2_2_ = pcVar4->_padding_;
   if (iVar1 == 0xca) {
-    pMVar6 = CgMLGSpectator::GetMLGSpectatorClientInfo(this_00,iVar2);
-    iVar2 = pMVar6->cameraAerialFocusedClient;
+    pMVar5 = CgMLGSpectator::GetMLGSpectatorClientInfo(this_00,iVar2);
+    iVar2 = pMVar5->cameraAerialFocusedClient;
   }
   else {
     iVar2 = this->m_localFocusedPlayer;
@@ -456,15 +457,16 @@ CgMLGCameraManager::GetFocusedPlayer(CgMLGCameraManager *this,LocalClientNum_t p
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMLGCameraManager::SetFocusedClient(CgMLGCameraManager *this,LocalClientNum_t param_1,int param_2)
+CgMLGCameraManager::SetFocusedClient
+          (CgMLGCameraManager *this,LocalClientNum_t localClientNum,int focusedClient)
 
 {
-  char *pcVar1;
+  char *text;
   
-  CG_GetLocalClientGlobals(param_1);
-  pcVar1 = va("setmlgcamerafocusedclient %i %i\n");
-  Cbuf_AddText(param_1,pcVar1);
-  this->m_localFocusedPlayer = param_2;
+  CG_GetLocalClientGlobals(localClientNum);
+  text = ::va("setmlgcamerafocusedclient %i %i\n");
+  Cbuf_AddText(localClientNum,text);
+  this->m_localFocusedPlayer = focusedClient;
   return;
 }
 
@@ -500,34 +502,34 @@ CgMLGCameraManager::SetFocusedClient(CgMLGCameraManager *this,LocalClientNum_t p
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 CoDCasterCameraType __thiscall
-CgMLGCameraManager::GetMLGCameraType(CgMLGCameraManager *this,LocalClientNum_t param_1)
+CgMLGCameraManager::GetMLGCameraType(CgMLGCameraManager *this,LocalClientNum_t localClientNum)
 
 {
+  int clientIndex;
   int iVar1;
-  int iVar2;
-  CoDCasterCameraType CVar3;
-  cg_t *pcVar4;
+  CoDCasterCameraType CVar2;
+  cg_t *pcVar3;
   CgMLGSpectator *this_00;
-  CgGlobalsMP *pCVar5;
-  characterInfo_t *pcVar6;
-  MLGSpectatorClientInfo *pMVar7;
+  CgGlobalsMP *cgGlobals;
+  characterInfo_t *pcVar4;
+  MLGSpectatorClientInfo *pMVar5;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  iVar1 = pcVar4->clientNum;
-  this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pcVar6 = CG_GetCharacterInfo((cg_t *)pCVar5,(int)pCVar5->_padding_);
-  iVar2._0_1_ = pcVar6->team;
-  iVar2._1_1_ = pcVar6->field_0xd;
-  iVar2._2_2_ = pcVar6->_padding_;
-  if (iVar2 == 0xca) {
-    pMVar7 = CgMLGSpectator::GetMLGSpectatorClientInfo(this_00,iVar1);
-    CVar3 = pMVar7->cameraTypeMLGSpectator;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  clientIndex = pcVar3->clientNum;
+  this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  cgGlobals = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  pcVar4 = CG_GetCharacterInfo((cg_t *)cgGlobals,(int)cgGlobals->_padding_);
+  iVar1._0_1_ = pcVar4->team;
+  iVar1._1_1_ = pcVar4->field_0xd;
+  iVar1._2_2_ = pcVar4->_padding_;
+  if (iVar1 == 0xca) {
+    pMVar5 = CgMLGSpectator::GetMLGSpectatorClientInfo(this_00,clientIndex);
+    CVar2 = pMVar5->cameraTypeMLGSpectator;
   }
   else {
-    CVar3 = this->m_localCameraType;
+    CVar2 = this->m_localCameraType;
   }
-  return CVar3;
+  return CVar2;
 }
 
 
@@ -560,15 +562,15 @@ CgMLGCameraManager::GetMLGCameraType(CgMLGCameraManager *this,LocalClientNum_t p
 
 void __thiscall
 CgMLGCameraManager::SetMLGCameraType
-          (CgMLGCameraManager *this,LocalClientNum_t param_1,CoDCasterCameraType param_2)
+          (CgMLGCameraManager *this,LocalClientNum_t localClientNum,CoDCasterCameraType cameraType)
 
 {
-  char *pcVar1;
+  char *text;
   
-  CG_GetLocalClientGlobals(param_1);
-  pcVar1 = va("setmlgcameratype %i %i\n");
-  Cbuf_AddText(param_1,pcVar1);
-  this->m_localCameraType = param_2;
+  CG_GetLocalClientGlobals(localClientNum);
+  text = ::va("setmlgcameratype %i %i\n");
+  Cbuf_AddText(localClientNum,text);
+  this->m_localCameraType = cameraType;
   return;
 }
 
@@ -592,12 +594,12 @@ CgMLGCameraManager::GetMLGCurrentCameraPosition
 // 141EDC140  SetMLGCurrentCameraPosition  (cgame_mp/cg_mlg_spectator_cameras.cpp:209)
 
 void __thiscall
-CgMLGCameraManager::SetMLGCurrentCameraPosition(CgMLGCameraManager *this,vec3_t *param_1)
+CgMLGCameraManager::SetMLGCurrentCameraPosition(CgMLGCameraManager *this,vec3_t *pos)
 
 {
-  (this->m_mlgCurrentCameraPos).v[0] = param_1->v[0];
-  (this->m_mlgCurrentCameraPos).v[1] = param_1->v[1];
-  (this->m_mlgCurrentCameraPos).v[2] = param_1->v[2];
+  (this->m_mlgCurrentCameraPos).v[0] = pos->v[0];
+  (this->m_mlgCurrentCameraPos).v[1] = pos->v[1];
+  (this->m_mlgCurrentCameraPos).v[2] = pos->v[2];
   return;
 }
 
@@ -621,12 +623,12 @@ CgMLGCameraManager::GetMLGCurrentCameraAngles
 // 141EDC110  SetMLGCurrentCameraAngles  (cgame_mp/cg_mlg_spectator_cameras.cpp:221)
 
 void __thiscall
-CgMLGCameraManager::SetMLGCurrentCameraAngles(CgMLGCameraManager *this,vec3_t *param_1)
+CgMLGCameraManager::SetMLGCurrentCameraAngles(CgMLGCameraManager *this,vec3_t *angles)
 
 {
-  (this->m_mlgCurrentCameraAngles).v[0] = param_1->v[0];
-  (this->m_mlgCurrentCameraAngles).v[1] = param_1->v[1];
-  (this->m_mlgCurrentCameraAngles).v[2] = param_1->v[2];
+  (this->m_mlgCurrentCameraAngles).v[0] = angles->v[0];
+  (this->m_mlgCurrentCameraAngles).v[1] = angles->v[1];
+  (this->m_mlgCurrentCameraAngles).v[2] = angles->v[2];
   return;
 }
 
@@ -642,10 +644,10 @@ float __thiscall CgMLGCameraManager::GetMLGCurrentCameraFoV(CgMLGCameraManager *
 
 // 141EDC130  SetMLGCurrentCameraFoV  (cgame_mp/cg_mlg_spectator_cameras.cpp:233)
 
-void __thiscall CgMLGCameraManager::SetMLGCurrentCameraFoV(CgMLGCameraManager *this,float param_1)
+void __thiscall CgMLGCameraManager::SetMLGCurrentCameraFoV(CgMLGCameraManager *this,float fov)
 
 {
-  this->m_mlgCurrentCameraFoV = param_1;
+  this->m_mlgCurrentCameraFoV = fov;
   return;
 }
 
@@ -668,13 +670,12 @@ CgMLGCameraManager::GetMLGTargetCameraPosition
 
 // 141EDC590  SetMLGTargetCameraPosition  (cgame_mp/cg_mlg_spectator_cameras.cpp:245)
 
-void __thiscall
-CgMLGCameraManager::SetMLGTargetCameraPosition(CgMLGCameraManager *this,vec3_t *param_1)
+void __thiscall CgMLGCameraManager::SetMLGTargetCameraPosition(CgMLGCameraManager *this,vec3_t *pos)
 
 {
-  (this->m_mlgTargetCameraPos).v[0] = param_1->v[0];
-  (this->m_mlgTargetCameraPos).v[1] = param_1->v[1];
-  (this->m_mlgTargetCameraPos).v[2] = param_1->v[2];
+  (this->m_mlgTargetCameraPos).v[0] = pos->v[0];
+  (this->m_mlgTargetCameraPos).v[1] = pos->v[1];
+  (this->m_mlgTargetCameraPos).v[2] = pos->v[2];
   return;
 }
 
@@ -698,12 +699,12 @@ CgMLGCameraManager::GetMLGTargetCameraAngles
 // 141EDC560  SetMLGTargetCameraAngles  (cgame_mp/cg_mlg_spectator_cameras.cpp:257)
 
 void __thiscall
-CgMLGCameraManager::SetMLGTargetCameraAngles(CgMLGCameraManager *this,vec3_t *param_1)
+CgMLGCameraManager::SetMLGTargetCameraAngles(CgMLGCameraManager *this,vec3_t *angles)
 
 {
-  (this->m_mlgTargetCameraAngles).v[0] = param_1->v[0];
-  (this->m_mlgTargetCameraAngles).v[1] = param_1->v[1];
-  (this->m_mlgTargetCameraAngles).v[2] = param_1->v[2];
+  (this->m_mlgTargetCameraAngles).v[0] = angles->v[0];
+  (this->m_mlgTargetCameraAngles).v[1] = angles->v[1];
+  (this->m_mlgTargetCameraAngles).v[2] = angles->v[2];
   return;
 }
 
@@ -719,30 +720,30 @@ float __thiscall CgMLGCameraManager::GetMLGTargetCameraFoV(CgMLGCameraManager *t
 
 // 141EDC580  SetMLGTargetCameraFoV  (cgame_mp/cg_mlg_spectator_cameras.cpp:269)
 
-void __thiscall CgMLGCameraManager::SetMLGTargetCameraFoV(CgMLGCameraManager *this,float param_1)
+void __thiscall CgMLGCameraManager::SetMLGTargetCameraFoV(CgMLGCameraManager *this,float fov)
 
 {
-  this->m_mlgTargetCameraFoV = param_1;
+  this->m_mlgTargetCameraFoV = fov;
   return;
 }
 
 
 // 141EDC020  SetAerialMinHeight  (cgame_mp/cg_mlg_spectator_cameras.cpp:275)
 
-void __thiscall CgMLGCameraManager::SetAerialMinHeight(CgMLGCameraManager *this,float param_1)
+void __thiscall CgMLGCameraManager::SetAerialMinHeight(CgMLGCameraManager *this,float minHeight)
 
 {
-  this->m_aerialMinHeight = param_1;
+  this->m_aerialMinHeight = minHeight;
   return;
 }
 
 
 // 141EDC010  SetAerialMaxHeight  (cgame_mp/cg_mlg_spectator_cameras.cpp:281)
 
-void __thiscall CgMLGCameraManager::SetAerialMaxHeight(CgMLGCameraManager *this,float param_1)
+void __thiscall CgMLGCameraManager::SetAerialMaxHeight(CgMLGCameraManager *this,float maxHeight)
 
 {
-  this->m_aerialMaxHeight = param_1;
+  this->m_aerialMaxHeight = maxHeight;
   return;
 }
 
@@ -767,10 +768,11 @@ float __thiscall CgMLGCameraManager::GetAerialMaxHeight(CgMLGCameraManager *this
 
 // 141EDC000  SetAerialCameraEnabled  (cgame_mp/cg_mlg_spectator_cameras.cpp:299)
 
-void __thiscall CgMLGCameraManager::SetAerialCameraEnabled(CgMLGCameraManager *this,bool param_1)
+void __thiscall
+CgMLGCameraManager::SetAerialCameraEnabled(CgMLGCameraManager *this,bool aerialCameraEnabled)
 
 {
-  this->m_aerialCameraEnabled = param_1;
+  this->m_aerialCameraEnabled = aerialCameraEnabled;
   return;
 }
 
@@ -788,7 +790,7 @@ bool __thiscall CgMLGCameraManager::IsAerialCameraEnabled(CgMLGCameraManager *th
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
 CameraPose * __thiscall
-CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(CgMLGCameraManager *this,int param_1)
+CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(CgMLGCameraManager *this,int poseIndex)
 
 {
   dvar_t *pdVar1;
@@ -797,7 +799,7 @@ CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(CgMLGCameraManager *this,int 
   uint local_res10 [2];
   
   pdVar1 = DVARSTR_ui_mapname;
-  if (0x13 < (uint)param_1) {
+  if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x138,ASSERT_TYPE_ASSERT,
@@ -812,7 +814,7 @@ CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(CgMLGCameraManager *this,int 
   Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
   bVar2 = Com_GameInfo_GetMapIndexForLoadName((pdVar1->current).string,(int *)local_res10);
   if (bVar2) {
-    if (0x13 < (uint)param_1) {
+    if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                          ,0x17d,ASSERT_TYPE_ASSERT,
@@ -825,7 +827,7 @@ CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(CgMLGCameraManager *this,int 
                          ,0x17e,ASSERT_TYPE_ASSERT,"(unsigned)( mapIndex ) < (unsigned)( 128 )",
                          "mapIndex doesn\'t index MAX_MAPS\n\t%i not in [0, %i)");
     }
-    pCVar3 = this->m_mlgFreeCamPoses[(int)local_res10[0]] + param_1;
+    pCVar3 = this->m_mlgFreeCamPoses[(int)local_res10[0]] + poseIndex;
   }
   else {
     pCVar3 = (CameraPose *)0x0;
@@ -839,7 +841,7 @@ CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(CgMLGCameraManager *this,int 
 
 void __thiscall
 CgMLGCameraManager::SetMLGFreeCamPoseForCurrentMap
-          (CgMLGCameraManager *this,int param_1,CameraPose *param_2)
+          (CgMLGCameraManager *this,int poseIndex,CameraPose *pose)
 
 {
   dvar_t *pdVar1;
@@ -848,7 +850,7 @@ CgMLGCameraManager::SetMLGFreeCamPoseForCurrentMap
   uint local_res10 [2];
   
   pdVar1 = DVARSTR_ui_mapname;
-  if (0x13 < (uint)param_1) {
+  if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x143,ASSERT_TYPE_ASSERT,
@@ -863,7 +865,7 @@ CgMLGCameraManager::SetMLGFreeCamPoseForCurrentMap
   Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
   bVar2 = Com_GameInfo_GetMapIndexForLoadName((pdVar1->current).string,(int *)local_res10);
   if (bVar2) {
-    if (0x13 < (uint)param_1) {
+    if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                          ,0x186,ASSERT_TYPE_ASSERT,
@@ -876,14 +878,14 @@ CgMLGCameraManager::SetMLGFreeCamPoseForCurrentMap
                          ,0x187,ASSERT_TYPE_ASSERT,"(unsigned)( mapIndex ) < (unsigned)( 128 )",
                          "mapIndex doesn\'t index MAX_MAPS\n\t%i not in [0, %i)");
     }
-    pCVar3 = this->m_mlgFreeCamPoses[(int)local_res10[0]] + param_1;
-    (pCVar3->pos).v[0] = (param_2->pos).v[0];
-    (pCVar3->pos).v[1] = (param_2->pos).v[1];
-    (pCVar3->pos).v[2] = (param_2->pos).v[2];
-    (pCVar3->angles).v[0] = (param_2->angles).v[0];
-    (pCVar3->angles).v[1] = (param_2->angles).v[1];
-    (pCVar3->angles).v[2] = (param_2->angles).v[2];
-    pCVar3->fov = param_2->fov;
+    pCVar3 = this->m_mlgFreeCamPoses[(int)local_res10[0]] + poseIndex;
+    (pCVar3->pos).v[0] = (pose->pos).v[0];
+    (pCVar3->pos).v[1] = (pose->pos).v[1];
+    (pCVar3->pos).v[2] = (pose->pos).v[2];
+    (pCVar3->angles).v[0] = (pose->angles).v[0];
+    (pCVar3->angles).v[1] = (pose->angles).v[1];
+    (pCVar3->angles).v[2] = (pose->angles).v[2];
+    pCVar3->fov = pose->fov;
     pCVar3->hasBeenSet = true;
   }
   return;
@@ -895,7 +897,7 @@ CgMLGCameraManager::SetMLGFreeCamPoseForCurrentMap
 
 void __thiscall
 CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPresetForCurrentMap
-          (CgMLGCameraManager *this,int param_1)
+          (CgMLGCameraManager *this,int poseIndex)
 
 {
   dvar_t *pdVar1;
@@ -904,7 +906,7 @@ CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPresetForCurrentMap
   uint local_res10 [2];
   
   pdVar1 = DVARSTR_ui_mapname;
-  if (0x13 < (uint)param_1) {
+  if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x14d,ASSERT_TYPE_ASSERT,
@@ -919,7 +921,7 @@ CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPresetForCurrentMap
   Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
   bVar2 = Com_GameInfo_GetMapIndexForLoadName((pdVar1->current).string,(int *)local_res10);
   if (bVar2) {
-    if (0x13 < (uint)param_1) {
+    if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                          ,0x1b3,ASSERT_TYPE_ASSERT,
@@ -932,7 +934,7 @@ CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPresetForCurrentMap
                          ,0x1b4,ASSERT_TYPE_ASSERT,"(unsigned)( mapIndex ) < (unsigned)( 128 )",
                          "mapIndex doesn\'t index MAX_MAPS\n\t%i not in [0, %i)");
     }
-    pCVar3 = this->m_mlgFreeCamPoses[(int)local_res10[0]] + param_1;
+    pCVar3 = this->m_mlgFreeCamPoses[(int)local_res10[0]] + poseIndex;
     (pCVar3->pos).v[0] = (this->m_mlgCurrentCameraPos).v[0];
     (pCVar3->pos).v[1] = (this->m_mlgCurrentCameraPos).v[1];
     (pCVar3->pos).v[2] = (this->m_mlgCurrentCameraPos).v[2];
@@ -966,16 +968,16 @@ void __thiscall CgMLGCameraManager::MemorizeCurrentCameraPose(CgMLGCameraManager
 // 141EDC5B0  SetMemorizedCameraPose  (cgame_mp/cg_mlg_spectator_cameras.cpp:351)
 
 void __thiscall
-CgMLGCameraManager::SetMemorizedCameraPose(CgMLGCameraManager *this,CameraPose *param_1)
+CgMLGCameraManager::SetMemorizedCameraPose(CgMLGCameraManager *this,CameraPose *pose)
 
 {
-  (this->m_mlgMemorizedFreeCamPose).pos.v[0] = (param_1->pos).v[0];
-  (this->m_mlgMemorizedFreeCamPose).pos.v[1] = (param_1->pos).v[1];
-  (this->m_mlgMemorizedFreeCamPose).pos.v[2] = (param_1->pos).v[2];
-  (this->m_mlgMemorizedFreeCamPose).angles.v[0] = (param_1->angles).v[0];
-  (this->m_mlgMemorizedFreeCamPose).angles.v[1] = (param_1->angles).v[1];
-  (this->m_mlgMemorizedFreeCamPose).angles.v[2] = (param_1->angles).v[2];
-  (this->m_mlgMemorizedFreeCamPose).fov = param_1->fov;
+  (this->m_mlgMemorizedFreeCamPose).pos.v[0] = (pose->pos).v[0];
+  (this->m_mlgMemorizedFreeCamPose).pos.v[1] = (pose->pos).v[1];
+  (this->m_mlgMemorizedFreeCamPose).pos.v[2] = (pose->pos).v[2];
+  (this->m_mlgMemorizedFreeCamPose).angles.v[0] = (pose->angles).v[0];
+  (this->m_mlgMemorizedFreeCamPose).angles.v[1] = (pose->angles).v[1];
+  (this->m_mlgMemorizedFreeCamPose).angles.v[2] = (pose->angles).v[2];
+  (this->m_mlgMemorizedFreeCamPose).fov = pose->fov;
   (this->m_mlgMemorizedFreeCamPose).hasBeenSet = true;
   return;
 }
@@ -1026,23 +1028,23 @@ CameraPose * __thiscall CgMLGCameraManager::GetMemorizedCameraPose(CgMLGCameraMa
 // 141ED9DB0  GetMLGFreeCamPose  (cgame_mp/cg_mlg_spectator_cameras.cpp:380)
 
 CameraPose * __thiscall
-CgMLGCameraManager::GetMLGFreeCamPose(CgMLGCameraManager *this,int param_1,int param_2)
+CgMLGCameraManager::GetMLGFreeCamPose(CgMLGCameraManager *this,int mapIndex,int poseIndex)
 
 {
-  if (0x13 < (uint)param_2) {
+  if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x17d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( poseIndex ) < (unsigned)( CAMERA_PRESETS_COUNT )",
                        "poseIndex doesn\'t index CAMERA_PRESETS_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)mapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x17e,ASSERT_TYPE_ASSERT,"(unsigned)( mapIndex ) < (unsigned)( 128 )",
                        "mapIndex doesn\'t index MAX_MAPS\n\t%i not in [0, %i)");
   }
-  return this->m_mlgFreeCamPoses[param_1] + param_2;
+  return this->m_mlgFreeCamPoses[mapIndex] + poseIndex;
 }
 
 
@@ -1050,32 +1052,32 @@ CgMLGCameraManager::GetMLGFreeCamPose(CgMLGCameraManager *this,int param_1,int p
 
 void __thiscall
 CgMLGCameraManager::SetMLGFreeCamPose
-          (CgMLGCameraManager *this,int param_1,int param_2,CameraPose *param_3)
+          (CgMLGCameraManager *this,int mapIndex,int poseIndex,CameraPose *pose)
 
 {
   CameraPose *pCVar1;
   
-  if (0x13 < (uint)param_2) {
+  if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,
                        "(unsigned)( poseIndex ) < (unsigned)( CAMERA_PRESETS_COUNT )",
                        "poseIndex doesn\'t index CAMERA_PRESETS_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)mapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x187,ASSERT_TYPE_ASSERT,"(unsigned)( mapIndex ) < (unsigned)( 128 )",
                        "mapIndex doesn\'t index MAX_MAPS\n\t%i not in [0, %i)");
   }
-  pCVar1 = this->m_mlgFreeCamPoses[param_1] + param_2;
-  (pCVar1->pos).v[0] = (param_3->pos).v[0];
-  (pCVar1->pos).v[1] = (param_3->pos).v[1];
-  (pCVar1->pos).v[2] = (param_3->pos).v[2];
-  (pCVar1->angles).v[0] = (param_3->angles).v[0];
-  (pCVar1->angles).v[1] = (param_3->angles).v[1];
-  (pCVar1->angles).v[2] = (param_3->angles).v[2];
-  pCVar1->fov = param_3->fov;
+  pCVar1 = this->m_mlgFreeCamPoses[mapIndex] + poseIndex;
+  (pCVar1->pos).v[0] = (pose->pos).v[0];
+  (pCVar1->pos).v[1] = (pose->pos).v[1];
+  (pCVar1->pos).v[2] = (pose->pos).v[2];
+  (pCVar1->angles).v[0] = (pose->angles).v[0];
+  (pCVar1->angles).v[1] = (pose->angles).v[1];
+  (pCVar1->angles).v[2] = (pose->angles).v[2];
+  pCVar1->fov = pose->fov;
   pCVar1->hasBeenSet = true;
   return;
 }
@@ -1094,14 +1096,14 @@ CgMLGCameraManager::GetMLGCurrentCameraState(CgMLGCameraManager *this)
 // 141EDC160  SetMLGCurrentCameraState  (cgame_mp/cg_mlg_spectator_cameras.cpp:407)
 
 void __thiscall
-CgMLGCameraManager::SetMLGCurrentCameraState(CgMLGCameraManager *this,CoDCasterCameraState *param_1)
+CgMLGCameraManager::SetMLGCurrentCameraState(CgMLGCameraManager *this,CoDCasterCameraState *state)
 
 {
   float fVar1;
   CoDCasterCameraState CVar2;
   CameraStateInterface *pCVar3;
   
-  if (AERIALCAM_ACTIVE < *param_1) {
+  if (AERIALCAM_ACTIVE < *state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x198,ASSERT_TYPE_ASSERT,
@@ -1111,14 +1113,14 @@ CgMLGCameraManager::SetMLGCurrentCameraState(CgMLGCameraManager *this,CoDCasterC
                       );
   }
   CVar2 = (**(code **)((longlong)*this->m_mlgCurrentCameraState + 0x10))();
-  if (*param_1 != CVar2) {
+  if (*state != CVar2) {
     fVar1 = (this->m_mlgCurrentCameraAngles).v[2];
     *(undefined8 *)&this->m_mlgTargetCameraAngles = *(undefined8 *)&this->m_mlgCurrentCameraAngles;
     (this->m_mlgTargetCameraAngles).v[2] = fVar1;
     fVar1 = (this->m_mlgCurrentCameraPos).v[2];
     *(undefined8 *)&this->m_mlgTargetCameraPos = *(undefined8 *)&this->m_mlgCurrentCameraPos;
     (this->m_mlgTargetCameraPos).v[2] = fVar1;
-    pCVar3 = GetCameraState(this,param_1);
+    pCVar3 = GetCameraState(this,state);
     this->m_mlgCurrentCameraState = pCVar3;
   }
   return;
@@ -1131,7 +1133,7 @@ CgMLGCameraManager::SetMLGCurrentCameraState(CgMLGCameraManager *this,CoDCasterC
 
 CameraStateInterface * __thiscall
 CgMLGCameraManager::UpdateMLGCameraState
-          (CgMLGCameraManager *this,LocalClientNum_t param_1,CoDCasterCameraState *param_2)
+          (CgMLGCameraManager *this,LocalClientNum_t localClientNum,CoDCasterCameraState *state)
 
 {
   float fVar1;
@@ -1141,15 +1143,15 @@ CgMLGCameraManager::UpdateMLGCameraState
   
   if (this->m_mlgCurrentCameraState != (CameraStateInterface *)0x0) {
     CVar2 = (**(code **)((longlong)*this->m_mlgCurrentCameraState + 0x10))();
-    if (*param_2 == CVar2) {
+    if (*state == CVar2) {
       return this->m_mlgCurrentCameraState;
     }
   }
   pCVar3 = this->m_mlgCurrentCameraState;
   if (pCVar3 != (CameraStateInterface *)0x0) {
-    (**(code **)((longlong)*pCVar3 + 8))(pCVar3,param_1);
+    (**(code **)((longlong)*pCVar3 + 8))(pCVar3,localClientNum);
   }
-  if (AERIALCAM_ACTIVE < *param_2) {
+  if (AERIALCAM_ACTIVE < *state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x198,ASSERT_TYPE_ASSERT,
@@ -1159,20 +1161,20 @@ CgMLGCameraManager::UpdateMLGCameraState
                       );
   }
   CVar2 = (**(code **)((longlong)*this->m_mlgCurrentCameraState + 0x10))();
-  if (*param_2 != CVar2) {
+  if (*state != CVar2) {
     fVar1 = (this->m_mlgCurrentCameraAngles).v[2];
     *(undefined8 *)&this->m_mlgTargetCameraAngles = *(undefined8 *)&this->m_mlgCurrentCameraAngles;
     (this->m_mlgTargetCameraAngles).v[2] = fVar1;
     fVar1 = (this->m_mlgCurrentCameraPos).v[2];
     *(undefined8 *)&this->m_mlgTargetCameraPos = *(undefined8 *)&this->m_mlgCurrentCameraPos;
     (this->m_mlgTargetCameraPos).v[2] = fVar1;
-    pCVar3 = GetCameraState(this,param_2);
+    pCVar3 = GetCameraState(this,state);
     this->m_mlgCurrentCameraState = pCVar3;
   }
   pCVar3 = this->m_mlgCurrentCameraState;
   pCVar4 = (CameraStateInterface *)0x0;
   if (pCVar3 != (CameraStateInterface *)0x0) {
-    (**(code **)*pCVar3)(pCVar3,param_1);
+    (**(code **)*pCVar3)(pCVar3,localClientNum);
     pCVar4 = this->m_mlgCurrentCameraState;
   }
   return pCVar4;
@@ -1183,25 +1185,25 @@ CgMLGCameraManager::UpdateMLGCameraState
 
 void __thiscall
 CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPreset
-          (CgMLGCameraManager *this,int param_1,int param_2)
+          (CgMLGCameraManager *this,int mapIndex,int poseIndex)
 
 {
   CameraPose *pCVar1;
   
-  if (0x13 < (uint)param_2) {
+  if (0x13 < (uint)poseIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x1b3,ASSERT_TYPE_ASSERT,
                        "(unsigned)( poseIndex ) < (unsigned)( CAMERA_PRESETS_COUNT )",
                        "poseIndex doesn\'t index CAMERA_PRESETS_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)mapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x1b4,ASSERT_TYPE_ASSERT,"(unsigned)( mapIndex ) < (unsigned)( 128 )",
                        "mapIndex doesn\'t index MAX_MAPS\n\t%i not in [0, %i)");
   }
-  pCVar1 = this->m_mlgFreeCamPoses[param_1] + param_2;
+  pCVar1 = this->m_mlgFreeCamPoses[mapIndex] + poseIndex;
   (pCVar1->pos).v[0] = (this->m_mlgCurrentCameraPos).v[0];
   (pCVar1->pos).v[1] = (this->m_mlgCurrentCameraPos).v[1];
   (pCVar1->pos).v[2] = (this->m_mlgCurrentCameraPos).v[2];
@@ -1219,7 +1221,7 @@ CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPreset
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-CgMLGCameraManager::LoadMLGFreeCamPoses(CgMLGCameraManager *this,LocalClientNum_t param_1)
+CgMLGCameraManager::LoadMLGFreeCamPoses(CgMLGCameraManager *this,LocalClientNum_t localClientNum)
 
 {
   return;
@@ -1253,13 +1255,13 @@ void __thiscall CgMLGCameraManager::SaveMLGFreeCamPoses(CgMLGCameraManager *this
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_ServerCmdMP_SetMLGThirdPersonEnabled(LocalClientNum_t param_1,bool param_2)
+void __cdecl CG_ServerCmdMP_SetMLGThirdPersonEnabled(LocalClientNum_t localClientNum,bool enabled)
 
 {
   CgGlobalsMP *pCVar1;
   
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  *(uint *)&pCVar1->_padding_ = (uint)param_2;
+  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  *(uint *)&pCVar1->_padding_ = (uint)enabled;
   return;
 }
 
@@ -1284,7 +1286,7 @@ void __cdecl CG_ServerCmdMP_SetMLGThirdPersonEnabled(LocalClientNum_t param_1,bo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl CG_MLGCameraShouldRenderCharacter(LocalClientNum_t param_1,centity_t *param_2)
+int __cdecl CG_MLGCameraShouldRenderCharacter(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   undefined8 uVar1;
@@ -1300,23 +1302,23 @@ int __cdecl CG_MLGCameraShouldRenderCharacter(LocalClientNum_t param_1,centity_t
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x2a2,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
-  CVar3 = CgMLGCameraManager::GetMLGCameraType(this,param_1);
+  CVar3 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
   fVar2 = (this->m_mlgCurrentCameraPos).v[2];
   uVar1 = *(undefined8 *)&this->m_mlgCurrentCameraPos;
-  CG_GetPoseOrigin(&param_2->pose,&local_28);
+  CG_GetPoseOrigin(&cent->pose,&local_28);
   fVar2 = fVar2 - local_28.v[2];
   if ((((1 < (byte)(CVar3 - FREE)) ||
        (fStack_34 = (float)((ulonglong)uVar1 >> 0x20), local_38 = (float)uVar1,
        225.0 <= (local_28.v[1] - fStack_34) * (local_28.v[1] - fStack_34) +
                 (local_28.v[0] - local_38) * (local_28.v[0] - local_38))) || (fVar2 < 0.0)) ||
-     ((param_2->pose).field20_0xa0.actor.height <= fVar2)) {
+     ((cent->pose).field20_0xa0.actor.height <= fVar2)) {
     iVar4 = 1;
   }
   else {
@@ -1330,10 +1332,10 @@ int __cdecl CG_MLGCameraShouldRenderCharacter(LocalClientNum_t param_1,centity_t
 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-bool __cdecl CG_MLG_IsEntityTypeFollowable(entityType_s param_1)
+bool __cdecl CG_MLG_IsEntityTypeFollowable(entityType_s eType)
 
 {
-  return (param_1 - ET_PLAYER & 0xffef) == 0;
+  return (eType - ET_PLAYER & 0xffef) == 0;
 }
 
 
@@ -1356,7 +1358,8 @@ bool __cdecl CG_MLG_IsEntityTypeFollowable(entityType_s param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-CG_MLG_GetLocalClientPose(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,float *param_4)
+CG_MLG_GetLocalClientPose
+          (LocalClientNum_t localClientNum,vec3_t *outPosition,vec3_t *outAngles,float *outFoV)
 
 {
   undefined4 uVar1;
@@ -1364,14 +1367,14 @@ CG_MLG_GetLocalClientPose(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param
   ClientFov *pCVar3;
   ClientFov local_18;
   
-  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  RefdefView_GetOrg((RefdefView *)&pCVar2->_padding_,param_2);
-  param_3->v[0] = *(float *)&pCVar2->_padding_;
-  param_3->v[1] = *(float *)((longlong)&pCVar2->_padding_ + 4);
-  param_3->v[2] = *(float *)&pCVar2->_padding_;
-  pCVar3 = CG_GetViewFovBySpace(&local_18,param_1,CG_FovSpace_Scene,false);
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  RefdefView_GetOrg((RefdefView *)&pCVar2->_padding_,outPosition);
+  outAngles->v[0] = *(float *)&pCVar2->_padding_;
+  outAngles->v[1] = *(float *)((longlong)&pCVar2->_padding_ + 4);
+  outAngles->v[2] = *(float *)&pCVar2->_padding_;
+  pCVar3 = CG_GetViewFovBySpace(&local_18,localClientNum,CG_FovSpace_Scene,false);
   uVar1 = pCVar3->finalFov;
-  *param_4 = (float)uVar1;
+  *outFoV = (float)uVar1;
   return;
 }
 
@@ -1386,18 +1389,20 @@ CG_MLG_GetLocalClientPose(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param
 
 bool __cdecl
 CG_MLG_TryGetClientPose
-          (LocalClientNum_t param_1,int param_2,vec3_t *param_3,vec3_t *param_4,float *param_5)
+          (LocalClientNum_t localClientNum,int clientNum,vec3_t *outPosition,vec3_t *outAngles,
+          float *outFoV)
 
 {
-  centity_t *pcVar1;
-  float fVar2;
+  centity_t *pose;
+  float fVar1;
   
-  if (((param_2 != -1) && (pcVar1 = CG_GetEntity(param_1,param_2), pcVar1 != (centity_t *)0x0)) &&
-     (((pcVar1->nextState).eType - ET_PLAYER & 0xffef) == 0)) {
-    CG_GetPoseOrigin(&pcVar1->pose,param_3);
-    CG_GetPoseAngles(&pcVar1->pose,param_4);
-    fVar2 = CG_View_GetFovDvarDefaultValue(param_1);
-    *param_5 = fVar2;
+  if (((clientNum != -1) &&
+      (pose = CG_GetEntity(localClientNum,clientNum), pose != (centity_t *)0x0)) &&
+     (((pose->nextState).eType - ET_PLAYER & 0xffef) == 0)) {
+    CG_GetPoseOrigin(&pose->pose,outPosition);
+    CG_GetPoseAngles(&pose->pose,outAngles);
+    fVar1 = CG_View_GetFovDvarDefaultValue(localClientNum);
+    *outFoV = fVar1;
     return true;
   }
   return false;
@@ -1406,13 +1411,13 @@ CG_MLG_TryGetClientPose
 
 // 141ED7830  CG_MLG_GetEaseInOutFactor  (cgame_mp/cg_mlg_spectator_cameras.cpp:727)
 
-float __cdecl CG_MLG_GetEaseInOutFactor(float param_1)
+float __cdecl CG_MLG_GetEaseInOutFactor(float linearFactor)
 
 {
-  if (param_1 < 0.5) {
-    return param_1 * 2.0 * param_1;
+  if (linearFactor < 0.5) {
+    return linearFactor * 2.0 * linearFactor;
   }
-  return (4.0 - param_1 * 2.0) * param_1 - 1.0;
+  return (4.0 - linearFactor * 2.0) * linearFactor - 1.0;
 }
 
 
@@ -1423,7 +1428,7 @@ float __cdecl CG_MLG_GetEaseInOutFactor(float param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-int __cdecl CG_MLG_GetGamepadKeyNum(LocalClientNum_t param_1,char *param_2)
+int __cdecl CG_MLG_GetGamepadKeyNum(LocalClientNum_t localClientNum,char *command)
 
 {
   int iVar1;
@@ -1432,7 +1437,8 @@ int __cdecl CG_MLG_GetGamepadKeyNum(LocalClientNum_t param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  iVar1 = CL_Keys_GetGamePadBinding(param_1,param_2,(char (*) [128])local_118,CODCASTER_FREECAM);
+  iVar1 = CL_Keys_GetGamePadBinding
+                    (localClientNum,command,(char (*) [128])local_118,CODCASTER_FREECAM);
   if (0 < iVar1) {
     iVar1 = Com_Keys_StringToKeynum(local_118);
     return iVar1;
@@ -1443,15 +1449,15 @@ int __cdecl CG_MLG_GetGamepadKeyNum(LocalClientNum_t param_1,char *param_2)
 
 // 141ED7620  CG_MLG_AngleDistance  (cgame_mp/cg_mlg_spectator_cameras.cpp:743)
 
-float __cdecl CG_MLG_AngleDistance(vec3_t *param_1,vec3_t *param_2)
+float __cdecl CG_MLG_AngleDistance(vec3_t *v1,vec3_t *v2)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   
-  fVar1 = SQRT((param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-               (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]) +
-               (param_2->v[2] - param_1->v[2]) * (param_2->v[2] - param_1->v[2])) * 0.0027777778;
+  fVar1 = SQRT((v2->v[1] - v1->v[1]) * (v2->v[1] - v1->v[1]) +
+               (v2->v[0] - v1->v[0]) * (v2->v[0] - v1->v[0]) +
+               (v2->v[2] - v1->v[2]) * (v2->v[2] - v1->v[2])) * 0.0027777778;
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(fVar1 + 0.5)),1);
@@ -1461,7 +1467,7 @@ float __cdecl CG_MLG_AngleDistance(vec3_t *param_1,vec3_t *param_2)
 
 // 141ED76A0  CG_MLG_ArePosesNearlyEqual  (cgame_mp/cg_mlg_spectator_cameras.cpp:749)
 
-bool __cdecl CG_MLG_ArePosesNearlyEqual(CameraPose *param_1,CameraPose *param_2)
+bool __cdecl CG_MLG_ArePosesNearlyEqual(CameraPose *pose1,CameraPose *pose2)
 
 {
   float fVar1;
@@ -1469,17 +1475,17 @@ bool __cdecl CG_MLG_ArePosesNearlyEqual(CameraPose *param_1,CameraPose *param_2)
   float fVar3;
   undefined1 auVar4 [16];
   
-  fVar1 = (param_2->pos).v[0] - (param_1->pos).v[0];
-  fVar2 = (param_2->pos).v[1] - (param_1->pos).v[1];
-  fVar3 = (param_2->pos).v[2] - (param_1->pos).v[2];
+  fVar1 = (pose2->pos).v[0] - (pose1->pos).v[0];
+  fVar2 = (pose2->pos).v[1] - (pose1->pos).v[1];
+  fVar3 = (pose2->pos).v[2] - (pose1->pos).v[2];
   if (((fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= 1.0) &&
-      (fVar1 = (param_2->angles).v[0] - (param_1->angles).v[0],
-      fVar2 = (param_2->angles).v[1] - (param_1->angles).v[1],
-      fVar3 = (param_2->angles).v[2] - (param_1->angles).v[2],
+      (fVar1 = (pose2->angles).v[0] - (pose1->angles).v[0],
+      fVar2 = (pose2->angles).v[1] - (pose1->angles).v[1],
+      fVar3 = (pose2->angles).v[2] - (pose1->angles).v[2],
       fVar1 = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) * 0.0027777778,
       auVar4._0_12_ = ZEXT812(0), auVar4._12_4_ = 0,
       auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(fVar1 + 0.5)),1),
-      ABS((fVar1 - auVar4._0_4_) * 360.0) <= 1.0)) && (ABS(param_1->fov - param_2->fov) <= 1.0)) {
+      ABS((fVar1 - auVar4._0_4_) * 360.0) <= 1.0)) && (ABS(pose1->fov - pose2->fov) <= 1.0)) {
     return true;
   }
   return false;
@@ -1495,7 +1501,7 @@ bool __cdecl CG_MLG_ArePosesNearlyEqual(CameraPose *param_1,CameraPose *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_MLG_GetTransitionDuration(LocalClientNum_t param_1)
+float __cdecl CG_MLG_GetTransitionDuration(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -1535,7 +1541,7 @@ float __cdecl CG_MLG_GetTransitionDuration(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_animation_max_duration);
   fVar19 = (pdVar7->current).value * 1000.0;
-  this = CgMLGSpectator::GetMLGSpectator(param_1);
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
   pCVar8 = CgMLGSpectator::GetCameraManager(this);
   pdVar6 = DVARFLT_cg_mlg_cam_animation_distance_max_time;
   auVar10._8_8_ = 0;
@@ -1613,21 +1619,21 @@ float __cdecl CG_MLG_GetTransitionDuration(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-centity_t * __cdecl CG_MLG_GetClientEntity(LocalClientNum_t param_1,int param_2)
+centity_t * __cdecl CG_MLG_GetClientEntity(LocalClientNum_t localClientNum,int clientNum)
 
 {
   char cVar1;
-  cg_t *pcVar2;
-  characterInfo_t *pcVar3;
-  centity_t *pcVar4;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar2;
+  centity_t *pcVar3;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  cVar1 = (**(code **)(*(longlong *)pcVar2 + 0x48))(pcVar2,param_2);
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+  cVar1 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,clientNum);
   if (cVar1 != '\0') {
-    pcVar3 = CG_GetCharacterInfo(pcVar2,param_2);
-    if (pcVar3 != (characterInfo_t *)0x0) {
-      pcVar4 = CG_GetEntity(param_1,pcVar3->entityNum);
-      return pcVar4;
+    pcVar2 = CG_GetCharacterInfo(cgGlobals,clientNum);
+    if (pcVar2 != (characterInfo_t *)0x0) {
+      pcVar3 = CG_GetEntity(localClientNum,pcVar2->entityNum);
+      return pcVar3;
     }
   }
   return (centity_t *)0x0;
@@ -1655,7 +1661,8 @@ centity_t * __cdecl CG_MLG_GetClientEntity(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraManager *param_2)
+void __cdecl
+CG_MLG_UpdateFollowerCamera(LocalClientNum_t localClientNum,CgMLGCameraManager *cameraManager)
 
 {
   float fVar1;
@@ -1672,7 +1679,7 @@ void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraMan
   float fVar12;
   float fVar13;
   undefined1 auVar14 [16];
-  float fVar15;
+  float max;
   undefined1 auStackY_148 [32];
   vec3_t local_100;
   undefined8 local_f0;
@@ -1682,7 +1689,7 @@ void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraMan
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_148;
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   pMVar6 = CgMLGSpectator::GetMLGSpectatorClientInfo
                      ((CgMLGSpectator *)pCVar5->_padding_,*(int *)((longlong)&pCVar5->_padding_ + 4)
                      );
@@ -1693,19 +1700,19 @@ void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraMan
     fVar10 = *(float *)&pCVar5->_padding_;
     fVar11 = *(float *)((longlong)&pCVar5->_padding_ + 4);
     fVar12 = *(float *)&pCVar5->_padding_;
-    (param_2->m_mlgTargetCameraPos).v[0] = fVar10;
-    (param_2->m_mlgTargetCameraPos).v[1] = fVar11;
-    (param_2->m_mlgTargetCameraPos).v[2] = fVar12;
-    (param_2->m_mlgTargetCameraAngles).v[0] = local_100.v[0];
-    (param_2->m_mlgTargetCameraAngles).v[1] = local_100.v[1];
-    (param_2->m_mlgTargetCameraAngles).v[2] = 0.0;
-    local_e8 = (param_2->m_mlgCurrentCameraPos).v[2];
-    param_2->m_mlgTargetCameraFoV = fVar7;
+    (cameraManager->m_mlgTargetCameraPos).v[0] = fVar10;
+    (cameraManager->m_mlgTargetCameraPos).v[1] = fVar11;
+    (cameraManager->m_mlgTargetCameraPos).v[2] = fVar12;
+    (cameraManager->m_mlgTargetCameraAngles).v[0] = local_100.v[0];
+    (cameraManager->m_mlgTargetCameraAngles).v[1] = local_100.v[1];
+    (cameraManager->m_mlgTargetCameraAngles).v[2] = 0.0;
+    local_e8 = (cameraManager->m_mlgCurrentCameraPos).v[2];
+    cameraManager->m_mlgTargetCameraFoV = fVar7;
     pdVar4 = DVARFLT_cg_mlg_cam_smooth_factor;
-    local_d8 = (param_2->m_mlgCurrentCameraAngles).v[2];
-    local_f0 = *(undefined8 *)&param_2->m_mlgCurrentCameraPos;
-    local_e0 = *(undefined8 *)&param_2->m_mlgCurrentCameraAngles;
-    fVar1 = param_2->m_mlgCurrentCameraFoV;
+    local_d8 = (cameraManager->m_mlgCurrentCameraAngles).v[2];
+    local_f0 = *(undefined8 *)&cameraManager->m_mlgCurrentCameraPos;
+    local_e0 = *(undefined8 *)&cameraManager->m_mlgCurrentCameraAngles;
+    fVar1 = cameraManager->m_mlgCurrentCameraFoV;
     local_100.v[2] = 0.0;
     if (DVARFLT_cg_mlg_cam_smooth_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1714,7 +1721,7 @@ void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraMan
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
     fVar13 = 0.95;
-    fVar15 = 1.0;
+    max = 1.0;
     fVar8 = I_fclamp((float)*(int *)((longlong)&pCVar5->_padding_ + 4) * (pdVar4->current).value *
                      0.95,0.0,1.0);
     pdVar4 = DVARFLT_cg_mlg_cam_smooth_factor;
@@ -1728,25 +1735,26 @@ void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraMan
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
     auVar2 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar5->_padding_ + 4)));
-    fVar9 = I_fclamp(auVar2._0_4_ * (pdVar4->current).value * fVar13,0.0,fVar15);
+    fVar9 = I_fclamp(auVar2._0_4_ * (pdVar4->current).value * fVar13,0.0,max);
     AnglesNormalize360(&local_100,&local_100);
     fVar8 = (local_100.v[0] - (float)local_e0) * 0.0027777778;
     auVar14._0_12_ = ZEXT812(0);
     auVar14._12_4_ = 0;
     auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar8 + 0.5)),1);
     fVar13 = (local_100.v[1] - local_e0._4_4_) * 0.0027777778;
-    (param_2->m_mlgCurrentCameraPos).v[0] = fVar10;
-    (param_2->m_mlgCurrentCameraPos).v[1] = fVar11;
+    (cameraManager->m_mlgCurrentCameraPos).v[0] = fVar10;
+    (cameraManager->m_mlgCurrentCameraPos).v[1] = fVar11;
     auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 + 0.5)),1);
-    (param_2->m_mlgCurrentCameraPos).v[2] = fVar12;
+    (cameraManager->m_mlgCurrentCameraPos).v[2] = fVar12;
     fVar10 = (local_100.v[2] - local_d8) * 0.0027777778;
     auVar14 = vroundss_avx(auVar14,ZEXT416((uint)(fVar10 + 0.5)),1);
-    (param_2->m_mlgCurrentCameraAngles).v[1] =
+    (cameraManager->m_mlgCurrentCameraAngles).v[1] =
          (fVar13 - auVar3._0_4_) * 360.0 * fVar9 + local_e0._4_4_;
-    (param_2->m_mlgCurrentCameraAngles).v[0] =
+    (cameraManager->m_mlgCurrentCameraAngles).v[0] =
          (fVar8 - auVar2._0_4_) * 360.0 * fVar9 + (float)local_e0;
-    (param_2->m_mlgCurrentCameraAngles).v[2] = (fVar10 - auVar14._0_4_) * 360.0 * fVar9 + local_d8;
-    param_2->m_mlgCurrentCameraFoV = (fVar15 - fVar9) * fVar1 + fVar9 * fVar7;
+    (cameraManager->m_mlgCurrentCameraAngles).v[2] =
+         (fVar10 - auVar14._0_4_) * 360.0 * fVar9 + local_d8;
+    cameraManager->m_mlgCurrentCameraFoV = (max - fVar9) * fVar1 + fVar9 * fVar7;
   }
   return;
 }
@@ -1786,7 +1794,8 @@ void __cdecl CG_MLG_UpdateFollowerCamera(LocalClientNum_t param_1,CgMLGCameraMan
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-bool __cdecl CG_GetPlayersBarycenter(LocalClientNum_t param_1,vec3_t *param_2,float *param_3)
+bool __cdecl
+CG_GetPlayersBarycenter(LocalClientNum_t localClientNum,vec3_t *outPosition,float *outHeight)
 
 {
   int iVar1;
@@ -1794,44 +1803,44 @@ bool __cdecl CG_GetPlayersBarycenter(LocalClientNum_t param_1,vec3_t *param_2,fl
   undefined1 auVar3 [16];
   char cVar4;
   CgGlobalsMP *pCVar5;
-  cg_t *pcVar6;
-  characterInfo_t *pcVar7;
-  centity_t *pcVar8;
-  longlong lVar9;
-  CgMLGCameraManager *pCVar10;
-  int iVar11;
-  uint uVar12;
-  float fVar13;
-  float fVar14;
-  double dVar15;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar6;
+  centity_t *pose;
+  longlong lVar7;
+  CgMLGCameraManager *pCVar8;
+  int characterIndex;
+  uint uVar9;
+  float fVar10;
+  float fVar11;
+  double dVar12;
+  double dVar13;
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
   double dVar16;
-  undefined1 auVar17 [64];
+  double dVar17;
   undefined1 auVar18 [64];
-  double dVar19;
-  double dVar20;
-  undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
+  undefined1 auVar19 [64];
   undefined1 auStackY_138 [32];
   vec3_t local_d8;
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_138;
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  auVar17 = ZEXT464(0x4f000000);
-  auVar18 = ZEXT464(0xcf000000);
-  uVar12 = 0;
-  iVar11 = 0;
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  auVar14 = ZEXT464(0x4f000000);
+  auVar15 = ZEXT464(0xcf000000);
+  uVar9 = 0;
+  characterIndex = 0;
+  dVar13 = 0.0;
   dVar16 = 0.0;
-  dVar19 = 0.0;
-  dVar20 = 0.0;
-  auVar21 = ZEXT1664(auVar17._0_16_);
-  auVar22 = ZEXT1664(auVar18._0_16_);
+  dVar17 = 0.0;
+  auVar18 = ZEXT1664(auVar14._0_16_);
+  auVar19 = ZEXT1664(auVar15._0_16_);
   do {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    cVar4 = (**(code **)(*(longlong *)pcVar6 + 0x48))(pcVar6,iVar11);
+    cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+    cVar4 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,characterIndex);
     if (((cVar4 != '\0') &&
-        (pcVar7 = CG_GetCharacterInfo(pcVar6,iVar11), pcVar7 != (characterInfo_t *)0x0)) &&
-       (pcVar8 = CG_GetEntity(param_1,pcVar7->entityNum), pcVar8 != (centity_t *)0x0)) {
+        (pcVar6 = CG_GetCharacterInfo(cgGlobals,characterIndex), pcVar6 != (characterInfo_t *)0x0))
+       && (pose = CG_GetEntity(localClientNum,pcVar6->entityNum), pose != (centity_t *)0x0)) {
       if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -1840,62 +1849,63 @@ bool __cdecl CG_GetPlayersBarycenter(LocalClientNum_t param_1,vec3_t *param_2,fl
                            "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                           );
       }
-      if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+      if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                            ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                           );
       }
-      lVar9 = (**(code **)CgCompassSystem::ms_compassSystemArray[(int)param_1]->_padding_)
-                        (CgCompassSystem::ms_compassSystemArray[(int)param_1],iVar11);
-      if (lVar9 != 0) {
-        iVar1 = *(int *)(lVar9 + 4);
+      lVar7 = (**(code **)CgCompassSystem::ms_compassSystemArray[(int)localClientNum]->_padding_)
+                        (CgCompassSystem::ms_compassSystemArray[(int)localClientNum],characterIndex)
+      ;
+      if (lVar7 != 0) {
+        iVar1 = *(int *)(lVar7 + 4);
         iVar2 = *(int *)((longlong)&pCVar5->_padding_ + 4);
-        if (((((pcVar8->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
-            (cVar4 = (**(code **)(pCVar5->_padding_ + 0x48))(pCVar5,iVar11), cVar4 != '\0')) &&
-           (iVar2 + -500 <= iVar1)) {
-          CG_GetPoseOrigin(&pcVar8->pose,&local_d8);
-          dVar16 = dVar16 + (double)local_d8.v[0];
-          dVar20 = dVar20 + (double)local_d8.v[2];
-          dVar19 = dVar19 + (double)local_d8.v[1];
-          uVar12 = uVar12 + 1;
-          auVar3 = vminss_avx(auVar17._0_16_,ZEXT416((uint)local_d8.v[0]));
-          auVar17 = ZEXT1664(auVar3);
-          auVar3 = vminss_avx(auVar21._0_16_,ZEXT416((uint)local_d8.v[1]));
-          auVar21 = ZEXT1664(auVar3);
-          auVar3 = vmaxss_avx(auVar18._0_16_,ZEXT416((uint)local_d8.v[0]));
+        if (((((pose->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
+            (cVar4 = (**(code **)(pCVar5->_padding_ + 0x48))(pCVar5,characterIndex), cVar4 != '\0'))
+           && (iVar2 + -500 <= iVar1)) {
+          CG_GetPoseOrigin(&pose->pose,&local_d8);
+          dVar13 = dVar13 + (double)local_d8.v[0];
+          dVar17 = dVar17 + (double)local_d8.v[2];
+          dVar16 = dVar16 + (double)local_d8.v[1];
+          uVar9 = uVar9 + 1;
+          auVar3 = vminss_avx(auVar14._0_16_,ZEXT416((uint)local_d8.v[0]));
+          auVar14 = ZEXT1664(auVar3);
+          auVar3 = vminss_avx(auVar18._0_16_,ZEXT416((uint)local_d8.v[1]));
           auVar18 = ZEXT1664(auVar3);
-          auVar3 = vmaxss_avx(auVar22._0_16_,ZEXT416((uint)local_d8.v[1]));
-          auVar22 = ZEXT1664(auVar3);
+          auVar3 = vmaxss_avx(auVar15._0_16_,ZEXT416((uint)local_d8.v[0]));
+          auVar15 = ZEXT1664(auVar3);
+          auVar3 = vmaxss_avx(auVar19._0_16_,ZEXT416((uint)local_d8.v[1]));
+          auVar19 = ZEXT1664(auVar3);
         }
       }
     }
-    iVar11 = iVar11 + 1;
-    if (199 < iVar11) {
-      if (0 < (int)uVar12) {
-        fVar13 = CG_View_GetClientAspectRatio(param_1);
-        pCVar10 = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
-        auVar3 = vcvtdq2pd_avx(ZEXT416(uVar12));
-        fVar14 = pCVar10->m_mlgTargetCameraFoV;
-        dVar15 = 1.0 / auVar3._0_8_;
-        param_2->v[0] = (float)(dVar15 * dVar16);
-        param_2->v[1] = (float)(dVar15 * dVar19);
-        param_2->v[2] = (float)(dVar15 * dVar20);
-        auVar3 = vmaxss_avx(ZEXT416((uint)((auVar18._0_4_ - auVar17._0_4_) * fVar13)),
-                            ZEXT416((uint)(auVar22._0_4_ - auVar21._0_4_)));
-        fVar13 = auVar3._0_4_ * 0.5 + 150.0;
-        fVar14 = tanf(fVar14 * 0.008726646);
-        *param_3 = fVar13 / fVar14;
+    characterIndex = characterIndex + 1;
+    if (199 < characterIndex) {
+      if (0 < (int)uVar9) {
+        fVar10 = CG_View_GetClientAspectRatio(localClientNum);
+        pCVar8 = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
+        auVar3 = vcvtdq2pd_avx(ZEXT416(uVar9));
+        fVar11 = pCVar8->m_mlgTargetCameraFoV;
+        dVar12 = 1.0 / auVar3._0_8_;
+        outPosition->v[0] = (float)(dVar12 * dVar13);
+        outPosition->v[1] = (float)(dVar12 * dVar16);
+        outPosition->v[2] = (float)(dVar12 * dVar17);
+        auVar3 = vmaxss_avx(ZEXT416((uint)((auVar15._0_4_ - auVar14._0_4_) * fVar10)),
+                            ZEXT416((uint)(auVar19._0_4_ - auVar18._0_4_)));
+        fVar10 = auVar3._0_4_ * 0.5 + 150.0;
+        fVar11 = tanf(fVar11 * 0.008726646);
+        *outHeight = fVar10 / fVar11;
       }
-      return 0 < (int)uVar12;
+      return 0 < (int)uVar9;
     }
   } while( true );
 }
@@ -1905,12 +1915,12 @@ bool __cdecl CG_GetPlayersBarycenter(LocalClientNum_t param_1,vec3_t *param_2,fl
 
 SpectatorActiveCameraState * __thiscall
 SpectatorActiveCameraState::SpectatorActiveCameraState
-          (SpectatorActiveCameraState *this,CgMLGCameraManager *param_1)
+          (SpectatorActiveCameraState *this,CgMLGCameraManager *cameraManager)
 
 {
-  this->m_cameraManager = param_1;
+  this->m_cameraManager = cameraManager;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (CgMLGCameraManager *)0x0) {
+  if (cameraManager == (CgMLGCameraManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x37f,ASSERT_TYPE_ASSERT,"(cameraManager)","%s");
@@ -1957,13 +1967,14 @@ SpectatorActiveCameraState::GetCameraState(SpectatorActiveCameraState *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-SpectatorActiveCameraState::EnterState(SpectatorActiveCameraState *this,LocalClientNum_t param_1)
+SpectatorActiveCameraState::EnterState
+          (SpectatorActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   CgMLGCameraManager *pCVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pCVar1 = this->m_cameraManager;
   (pCVar1->m_mlgCurrentCameraPos).v[0] = (pcVar2->predictedPlayerState).origin.v[0];
   (pCVar1->m_mlgCurrentCameraPos).v[1] = (pcVar2->predictedPlayerState).origin.v[1];
@@ -1981,7 +1992,7 @@ SpectatorActiveCameraState::EnterState(SpectatorActiveCameraState *this,LocalCli
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-SpectatorActiveCameraState::ExitState(SpectatorActiveCameraState *this,LocalClientNum_t param_1)
+SpectatorActiveCameraState::ExitState(SpectatorActiveCameraState *this,LocalClientNum_t __formal)
 
 {
   return;
@@ -2009,7 +2020,8 @@ SpectatorActiveCameraState::ExitState(SpectatorActiveCameraState *this,LocalClie
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 CameraStateInterface * __thiscall
-SpectatorActiveCameraState::UpdateState(SpectatorActiveCameraState *this,LocalClientNum_t param_1)
+SpectatorActiveCameraState::UpdateState
+          (SpectatorActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   undefined4 uVar1;
@@ -2027,24 +2039,24 @@ SpectatorActiveCameraState::UpdateState(SpectatorActiveCameraState *this,LocalCl
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_88;
-  CVar3 = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,param_1);
+  CVar3 = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,localClientNum);
   if (CVar3 == FREE) {
     local_68[0] = FREECAM_ENTERING;
     this = (SpectatorActiveCameraState *)
-           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_68);
+           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_68);
   }
   else if (CVar3 == AERIAL) {
     local_68[0] = AERIALCAM_ENTERING;
     this = (SpectatorActiveCameraState *)
-           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_68);
+           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_68);
   }
   else {
-    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     RefdefView_GetOrg((RefdefView *)&pCVar4->_padding_,&local_50);
     fVar6 = *(float *)&pCVar4->_padding_;
     fVar7 = *(float *)((longlong)&pCVar4->_padding_ + 4);
     fVar8 = *(float *)&pCVar4->_padding_;
-    pCVar5 = CG_GetViewFovBySpace(&local_60,param_1,CG_FovSpace_Scene,false);
+    pCVar5 = CG_GetViewFovBySpace(&local_60,localClientNum,CG_FovSpace_Scene,false);
     pCVar2 = this->m_cameraManager;
     uVar1 = pCVar5->finalFov;
     (pCVar2->m_mlgCurrentCameraPos).v[0] = local_50.v[0];
@@ -2070,12 +2082,12 @@ SpectatorActiveCameraState::UpdateState(SpectatorActiveCameraState *this,LocalCl
 
 SpectatorEnteringCameraState * __thiscall
 SpectatorEnteringCameraState::SpectatorEnteringCameraState
-          (SpectatorEnteringCameraState *this,CgMLGCameraManager *param_1)
+          (SpectatorEnteringCameraState *this,CgMLGCameraManager *cameraManager)
 
 {
-  this->m_cameraManager = param_1;
+  this->m_cameraManager = cameraManager;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (CgMLGCameraManager *)0x0) {
+  if (cameraManager == (CgMLGCameraManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x3b5,ASSERT_TYPE_ASSERT,"(cameraManager)","%s");
@@ -2116,8 +2128,8 @@ SpectatorEnteringCameraState::GetCameraState(SpectatorEnteringCameraState *this)
 
 bool __thiscall
 SpectatorEnteringCameraState::TrySpectateClient
-          (SpectatorEnteringCameraState *this,LocalClientNum_t param_1,int param_2,vec3_t *param_3,
-          vec3_t *param_4,float *param_5)
+          (SpectatorEnteringCameraState *this,LocalClientNum_t localClientNum,int followedClient,
+          vec3_t *outTargetPosition,vec3_t *outTargetAngles,float *outTargetFoV)
 
 {
   float fVar1;
@@ -2129,17 +2141,21 @@ SpectatorEnteringCameraState::TrySpectateClient
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  bVar2 = CG_MLG_TryGetClientPose(param_1,param_2,param_3,param_4,param_5);
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  bVar2 = CG_MLG_TryGetClientPose
+                    (localClientNum,followedClient,outTargetPosition,outTargetAngles,outTargetFoV);
   if (bVar2) {
-    local_68.v[1] = param_4->v[1];
+    local_68.v[1] = outTargetAngles->v[1];
     local_68.v[0] = 0.0;
     local_68.v[2] = 0.0;
     AnglesToAxis(&local_68,&local_58);
     fVar1 = *(float *)&pCVar3->_padding_;
-    param_3->v[0] = fVar1 * (float)local_58._24_4_ + (float)local_58._0_4_ * 10.0 + param_3->v[0];
-    param_3->v[1] = fVar1 * (float)local_58._28_4_ + (float)local_58._4_4_ * 10.0 + param_3->v[1];
-    param_3->v[2] = fVar1 * (float)local_58._32_4_ + (float)local_58._8_4_ * 10.0 + param_3->v[2];
+    outTargetPosition->v[0] =
+         fVar1 * (float)local_58._24_4_ + (float)local_58._0_4_ * 10.0 + outTargetPosition->v[0];
+    outTargetPosition->v[1] =
+         fVar1 * (float)local_58._28_4_ + (float)local_58._4_4_ * 10.0 + outTargetPosition->v[1];
+    outTargetPosition->v[2] =
+         fVar1 * (float)local_58._32_4_ + (float)local_58._8_4_ * 10.0 + outTargetPosition->v[2];
   }
   return bVar2;
 }
@@ -2158,71 +2174,71 @@ SpectatorEnteringCameraState::TrySpectateClient
 
 void __thiscall
 SpectatorEnteringCameraState::EnterState
-          (SpectatorEnteringCameraState *this,LocalClientNum_t param_1)
+          (SpectatorEnteringCameraState *this,LocalClientNum_t localClientNum)
 
 {
   PostGameState PVar1;
-  int iVar2;
+  int entityIndex;
   CgMLGSpectator *this_00;
-  centity_t *pcVar3;
-  CgMLGCameraManager *pCVar4;
+  centity_t *pose;
+  CgMLGCameraManager *pCVar2;
+  float fVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
-  float fVar10;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
+  float fVar8;
   undefined1 auStack_88 [32];
   vec3_t local_68 [2];
   float local_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_88;
-  this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-  iVar2 = CgMLGSpectator::GetSelectedClientNum(this_00);
+  this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  entityIndex = CgMLGSpectator::GetSelectedClientNum(this_00);
   this->m_cameraManager->m_shouldRenderThirdPerson = true;
   this->m_elapsedTransitionTime = 0.0;
-  if (iVar2 != -1) {
-    pcVar3 = CG_GetEntity(param_1,iVar2);
-    if ((pcVar3 != (centity_t *)0x0) && (((pcVar3->nextState).eType - ET_PLAYER & 0xffef) == 0)) {
-      CG_GetPoseOrigin(&pcVar3->pose,local_68);
-      auVar9 = ZEXT464((uint)(pcVar3->pose).angles.v[0]);
-      fVar6 = (pcVar3->pose).angles.v[1];
-      fVar10 = (pcVar3->pose).angles.v[2];
-      fVar5 = CG_View_GetFovDvarDefaultValue(param_1);
-      fVar7 = auVar9._0_4_;
-      pCVar4 = this->m_cameraManager;
+  if (entityIndex != -1) {
+    pose = CG_GetEntity(localClientNum,entityIndex);
+    if ((pose != (centity_t *)0x0) && (((pose->nextState).eType - ET_PLAYER & 0xffef) == 0)) {
+      CG_GetPoseOrigin(&pose->pose,local_68);
+      auVar7 = ZEXT464((uint)(pose->pose).angles.v[0]);
+      fVar4 = (pose->pose).angles.v[1];
+      fVar8 = (pose->pose).angles.v[2];
+      fVar3 = CG_View_GetFovDvarDefaultValue(localClientNum);
+      fVar5 = auVar7._0_4_;
+      pCVar2 = this->m_cameraManager;
       goto LAB_141ed9245;
     }
   }
-  pCVar4 = this->m_cameraManager;
-  local_68[0]._8_4_ = (pCVar4->m_mlgCurrentCameraPos).v[2];
-  local_68[0]._0_8_ = *(undefined8 *)&pCVar4->m_mlgCurrentCameraPos;
-  auVar8._8_8_ = 0;
-  auVar8._0_8_ = *(ulonglong *)&pCVar4->m_mlgCurrentCameraAngles;
-  fVar7 = (float)*(ulonglong *)&pCVar4->m_mlgCurrentCameraAngles;
-  fVar10 = (pCVar4->m_mlgCurrentCameraAngles).v[2];
-  fVar5 = pCVar4->m_mlgCurrentCameraFoV;
-  auVar8 = vshufps_avx(auVar8,auVar8,0x55);
-  fVar6 = auVar8._0_4_;
-  local_50 = fVar10;
+  pCVar2 = this->m_cameraManager;
+  local_68[0]._8_4_ = (pCVar2->m_mlgCurrentCameraPos).v[2];
+  local_68[0]._0_8_ = *(undefined8 *)&pCVar2->m_mlgCurrentCameraPos;
+  auVar6._8_8_ = 0;
+  auVar6._0_8_ = *(ulonglong *)&pCVar2->m_mlgCurrentCameraAngles;
+  fVar5 = (float)*(ulonglong *)&pCVar2->m_mlgCurrentCameraAngles;
+  fVar8 = (pCVar2->m_mlgCurrentCameraAngles).v[2];
+  fVar3 = pCVar2->m_mlgCurrentCameraFoV;
+  auVar6 = vshufps_avx(auVar6,auVar6,0x55);
+  fVar4 = auVar6._0_4_;
+  local_50 = fVar8;
 LAB_141ed9245:
-  (pCVar4->m_mlgTargetCameraPos).v[0] = (float)local_68[0]._0_4_;
-  (pCVar4->m_mlgTargetCameraPos).v[1] = (float)local_68[0]._4_4_;
-  (pCVar4->m_mlgTargetCameraPos).v[2] = (float)local_68[0]._8_4_;
-  pCVar4 = this->m_cameraManager;
-  (pCVar4->m_mlgTargetCameraAngles).v[0] = fVar7;
-  (pCVar4->m_mlgTargetCameraAngles).v[1] = fVar6;
-  (pCVar4->m_mlgTargetCameraAngles).v[2] = fVar10;
-  this->m_cameraManager->m_mlgTargetCameraFoV = fVar5;
-  PVar1 = CG_MainMP_GetPostGameState(param_1);
+  (pCVar2->m_mlgTargetCameraPos).v[0] = (float)local_68[0]._0_4_;
+  (pCVar2->m_mlgTargetCameraPos).v[1] = (float)local_68[0]._4_4_;
+  (pCVar2->m_mlgTargetCameraPos).v[2] = (float)local_68[0]._8_4_;
+  pCVar2 = this->m_cameraManager;
+  (pCVar2->m_mlgTargetCameraAngles).v[0] = fVar5;
+  (pCVar2->m_mlgTargetCameraAngles).v[1] = fVar4;
+  (pCVar2->m_mlgTargetCameraAngles).v[2] = fVar8;
+  this->m_cameraManager->m_mlgTargetCameraFoV = fVar3;
+  PVar1 = CG_MainMP_GetPostGameState(localClientNum);
   if ((byte)(PVar1 - UI_POST_GAME_FINAL_KILLCAM) < 2) {
-    fVar6 = 0.0;
+    fVar4 = 0.0;
   }
   else {
-    fVar6 = CG_MLG_GetTransitionDuration(param_1);
+    fVar4 = CG_MLG_GetTransitionDuration(localClientNum);
   }
-  this->m_currentTransitionDuration = fVar6;
+  this->m_currentTransitionDuration = fVar4;
   return;
 }
 
@@ -2233,7 +2249,8 @@ LAB_141ed9245:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-SpectatorEnteringCameraState::ExitState(SpectatorEnteringCameraState *this,LocalClientNum_t param_1)
+SpectatorEnteringCameraState::ExitState
+          (SpectatorEnteringCameraState *this,LocalClientNum_t __formal)
 
 {
   ulonglong uVar1;
@@ -2285,7 +2302,7 @@ SpectatorEnteringCameraState::ExitState(SpectatorEnteringCameraState *this,Local
 
 CameraStateInterface * __thiscall
 SpectatorEnteringCameraState::UpdateState
-          (SpectatorEnteringCameraState *this,LocalClientNum_t param_1)
+          (SpectatorEnteringCameraState *this,LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -2295,25 +2312,25 @@ SpectatorEnteringCameraState::UpdateState
   undefined1 auVar5 [16];
   CoDCasterCameraType CVar6;
   bool bVar7;
-  int iVar8;
-  CameraStateInterface *pCVar9;
-  CgGlobalsMP *pCVar10;
-  centity_t *pcVar11;
+  int entityIndex;
+  CameraStateInterface *pCVar8;
+  CgGlobalsMP *pCVar9;
+  centity_t *pose;
+  float fVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  uint uVar15;
-  undefined1 auVar16 [16];
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
+  uint uVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
+  float fVar16;
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [16];
   undefined1 auVar21 [64];
-  undefined1 auVar22 [16];
-  undefined1 auVar23 [64];
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [16];
   undefined1 auVar24 [64];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
   undefined1 auStack_198 [32];
   CoDCasterCameraState local_178 [4];
   float local_174;
@@ -2340,19 +2357,21 @@ SpectatorEnteringCameraState::UpdateState
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStack_198;
-  CVar6 = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,param_1);
+  CVar6 = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,localClientNum);
   if (CVar6 == FREE) {
     local_178[0] = FREECAM_ENTERING;
-    pCVar9 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_178);
+    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState
+                       (this->m_cameraManager,localClientNum,local_178);
   }
   else if (CVar6 == AERIAL) {
     local_178[0] = AERIALCAM_ENTERING;
-    pCVar9 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_178);
+    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState
+                       (this->m_cameraManager,localClientNum,local_178);
   }
   else {
-    pCVar10 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+    pCVar9 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
     pCVar2 = this->m_cameraManager;
-    fVar18 = (pCVar2->m_mlgCurrentCameraPos).v[0];
+    fVar16 = (pCVar2->m_mlgCurrentCameraPos).v[0];
     fStack_134 = (pCVar2->m_mlgCurrentCameraPos).v[1];
     local_130 = (pCVar2->m_mlgCurrentCameraPos).v[2];
     local_128 = *(undefined8 *)&pCVar2->m_mlgCurrentCameraAngles;
@@ -2361,24 +2380,24 @@ SpectatorEnteringCameraState::UpdateState
     uVar1 = *(undefined8 *)&pCVar2->m_mlgTargetCameraPos;
     local_158.v[2] = (pCVar2->m_mlgTargetCameraPos).v[2];
     local_158.v[1] = (float)((ulonglong)uVar1 >> 0x20);
-    fVar13 = (float)*(int *)((longlong)&pCVar10->_padding_ + 4) + this->m_elapsedTransitionTime;
+    fVar11 = (float)*(int *)((longlong)&pCVar9->_padding_ + 4) + this->m_elapsedTransitionTime;
     local_158.v[0] = (float)uVar1;
     local_148 = *(undefined8 *)&pCVar2->m_mlgTargetCameraAngles;
     local_140 = (pCVar2->m_mlgTargetCameraAngles).v[2];
-    fVar17 = pCVar2->m_mlgTargetCameraFoV;
-    this->m_elapsedTransitionTime = fVar13;
+    fVar15 = pCVar2->m_mlgTargetCameraFoV;
+    this->m_elapsedTransitionTime = fVar11;
     if ((local_158.v[1] - fStack_134) * (local_158.v[1] - fStack_134) +
-        (local_158.v[0] - fVar18) * (local_158.v[0] - fVar18) +
+        (local_158.v[0] - fVar16) * (local_158.v[0] - fVar16) +
         (local_158.v[2] - local_130) * (local_158.v[2] - local_130) <= 900.0) {
       pCVar2->m_shouldRenderThirdPerson = false;
-      fVar13 = this->m_elapsedTransitionTime;
+      fVar11 = this->m_elapsedTransitionTime;
     }
     local_158._0_8_ = uVar1;
-    local_138 = fVar18;
-    if (fVar13 < this->m_currentTransitionDuration) {
+    local_138 = fVar16;
+    if (fVar11 < this->m_currentTransitionDuration) {
       local_c4 = 0;
       local_118._28_4_ = local_118._28_4_ & 0xffffff00;
-      local_118._0_4_ = fVar18;
+      local_118._0_4_ = fVar16;
       local_118._4_4_ = fStack_134;
       local_118._8_4_ = local_130;
       local_118._12_8_ = local_128;
@@ -2388,110 +2407,110 @@ SpectatorEnteringCameraState::UpdateState
       local_e0.v[2] = local_158.v[2];
       local_d4 = local_148;
       local_cc = local_140;
-      local_c8 = fVar17;
+      local_c8 = fVar15;
       bVar7 = CG_MLG_ArePosesNearlyEqual((CameraPose *)local_118,(CameraPose *)&local_e0._s_1);
       if (!bVar7) {
-        iVar8 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
-        if (iVar8 == -1) {
+        entityIndex = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
+        if (entityIndex == -1) {
           return (CameraStateInterface *)this;
         }
-        pCVar10 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-        pcVar11 = CG_GetEntity(param_1,iVar8);
-        if (pcVar11 == (centity_t *)0x0) {
+        pCVar9 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+        pose = CG_GetEntity(localClientNum,entityIndex);
+        if (pose == (centity_t *)0x0) {
           return (CameraStateInterface *)this;
         }
-        if (((pcVar11->nextState).eType - ET_PLAYER & 0xffef) != 0) {
+        if (((pose->nextState).eType - ET_PLAYER & 0xffef) != 0) {
           return (CameraStateInterface *)this;
         }
-        CG_GetPoseOrigin(&pcVar11->pose,&local_158);
-        auVar26 = ZEXT464((uint)(pcVar11->pose).angles.v[0]);
-        auVar23 = ZEXT464((uint)(pcVar11->pose).angles.v[1]);
-        auVar24 = ZEXT464((uint)(pcVar11->pose).angles.v[2]);
-        fVar12 = CG_View_GetFovDvarDefaultValue(param_1);
-        auVar21 = ZEXT1264(ZEXT812(0));
+        CG_GetPoseOrigin(&pose->pose,&local_158);
+        auVar24 = ZEXT464((uint)(pose->pose).angles.v[0]);
+        auVar21 = ZEXT464((uint)(pose->pose).angles.v[1]);
+        auVar22 = ZEXT464((uint)(pose->pose).angles.v[2]);
+        fVar10 = CG_View_GetFovDvarDefaultValue(localClientNum);
+        auVar19 = ZEXT1264(ZEXT812(0));
         local_f0.v[0] = 0.0;
         local_f0.v[2] = 0.0;
-        local_f0.v[1] = (float)auVar23._0_4_;
-        local_170 = fVar12;
+        local_f0.v[1] = (float)auVar21._0_4_;
+        local_170 = fVar10;
         AnglesToAxis(&local_f0,(tmat33_t<vec3_t> *)local_118);
-        auVar19 = auVar24._0_16_;
-        auVar20 = auVar21._0_16_;
-        fVar17 = *(float *)&pCVar10->_padding_;
+        auVar17 = auVar22._0_16_;
+        auVar18 = auVar19._0_16_;
+        fVar15 = *(float *)&pCVar9->_padding_;
         pCVar2 = this->m_cameraManager;
-        fVar13 = fVar17 * (float)local_118._24_4_ + (float)local_118._0_4_ * 10.0 + local_158.v[0];
+        fVar11 = fVar15 * (float)local_118._24_4_ + (float)local_118._0_4_ * 10.0 + local_158.v[0];
         local_158.v[1] =
-             fVar17 * (float)local_118._28_4_ + (float)local_118._4_4_ * 10.0 + local_158.v[1];
+             fVar15 * (float)local_118._28_4_ + (float)local_118._4_4_ * 10.0 + local_158.v[1];
         local_158.v[2] =
-             fVar17 * (float)local_118._32_4_ + (float)local_118._8_4_ * 10.0 + local_158.v[2];
-        (pCVar2->m_mlgTargetCameraPos).v[0] = fVar13;
+             fVar15 * (float)local_118._32_4_ + (float)local_118._8_4_ * 10.0 + local_158.v[2];
+        (pCVar2->m_mlgTargetCameraPos).v[0] = fVar11;
         (pCVar2->m_mlgTargetCameraPos).v[1] = local_158.v[1];
         (pCVar2->m_mlgTargetCameraPos).v[2] = local_158.v[2];
         pCVar2 = this->m_cameraManager;
-        local_160 = auVar23._0_4_;
-        local_16c = auVar24._0_4_;
-        (pCVar2->m_mlgTargetCameraAngles).v[0] = auVar26._0_4_;
+        local_160 = auVar21._0_4_;
+        local_16c = auVar22._0_4_;
+        (pCVar2->m_mlgTargetCameraAngles).v[0] = auVar24._0_4_;
         *(float *)((longlong)&pCVar2->m_mlgTargetCameraAngles + 4) = local_160;
         *(float *)((longlong)&pCVar2->m_mlgTargetCameraAngles + 8) = local_16c;
-        auVar25 = auVar26._0_16_;
-        auVar22 = auVar23._0_16_;
-        this->m_cameraManager->m_mlgTargetCameraFoV = fVar12;
+        auVar23 = auVar24._0_16_;
+        auVar20 = auVar21._0_16_;
+        this->m_cameraManager->m_mlgTargetCameraFoV = fVar10;
         local_164 = local_16c;
         if (1.0 <= (local_158.v[1] - fStack_134) * (local_158.v[1] - fStack_134) +
-                   (fVar13 - fVar18) * (fVar13 - fVar18) +
+                   (fVar11 - fVar16) * (fVar11 - fVar16) +
                    (local_158.v[2] - local_130) * (local_158.v[2] - local_130)) {
-          fVar17 = fStack_134;
-          fVar12 = local_130;
+          fVar15 = fStack_134;
+          fVar10 = local_130;
           local_168 = local_16c;
-          local_158.v[0] = fVar13;
-          fVar13 = I_fclamp(this->m_elapsedTransitionTime / this->m_currentTransitionDuration,0.0,
+          local_158.v[0] = fVar11;
+          fVar11 = I_fclamp(this->m_elapsedTransitionTime / this->m_currentTransitionDuration,0.0,
                             1.0);
-          fVar14 = CG_MLG_GetEaseInOutFactor(fVar13);
-          auVar20 = auVar21._0_16_;
-          fVar13 = (local_158.v[0] - fVar18) * fVar14 + fVar18;
-          local_158.v[1] = (local_158.v[1] - fVar17) * fVar14 + fVar17;
-          auVar19._0_12_ = ZEXT812(0);
-          auVar19._12_4_ = 0;
-          local_158.v[2] = (local_158.v[2] - fVar12) * fVar14 + fVar12;
-          fVar17 = (auVar26._0_4_ - (float)local_128) * 0.0027777778;
-          auVar22 = vroundss_avx(auVar19,ZEXT416((uint)(fVar17 + 0.5)),1);
-          auVar25 = ZEXT416((uint)((fVar17 - auVar22._0_4_) * 360.0 * fVar14 + (float)local_128));
-          fVar17 = (auVar23._0_4_ - local_128._4_4_) * 0.0027777778;
-          auVar22 = vroundss_avx(auVar19,ZEXT416((uint)(fVar17 + 0.5)),1);
-          local_160 = (fVar17 - auVar22._0_4_) * 360.0 * fVar14 + local_128._4_4_;
-          auVar23 = ZEXT464((uint)local_160);
-          fVar17 = (auVar24._0_4_ - local_120) * 0.0027777778;
-          auVar22 = vroundss_avx(auVar19,ZEXT416((uint)(fVar17 + 0.5)),1);
-          local_164 = (fVar17 - auVar22._0_4_) * 360.0 * fVar14 + local_120;
-          auVar19 = ZEXT416((uint)local_164);
-          fVar12 = (1.0 - fVar14) * local_174 + fVar14 * local_170;
-          auVar22 = ZEXT416((uint)local_160);
+          fVar12 = CG_MLG_GetEaseInOutFactor(fVar11);
+          auVar18 = auVar19._0_16_;
+          fVar11 = (local_158.v[0] - fVar16) * fVar12 + fVar16;
+          local_158.v[1] = (local_158.v[1] - fVar15) * fVar12 + fVar15;
+          auVar17._0_12_ = ZEXT812(0);
+          auVar17._12_4_ = 0;
+          local_158.v[2] = (local_158.v[2] - fVar10) * fVar12 + fVar10;
+          fVar15 = (auVar24._0_4_ - (float)local_128) * 0.0027777778;
+          auVar20 = vroundss_avx(auVar17,ZEXT416((uint)(fVar15 + 0.5)),1);
+          auVar23 = ZEXT416((uint)((fVar15 - auVar20._0_4_) * 360.0 * fVar12 + (float)local_128));
+          fVar15 = (auVar21._0_4_ - local_128._4_4_) * 0.0027777778;
+          auVar20 = vroundss_avx(auVar17,ZEXT416((uint)(fVar15 + 0.5)),1);
+          local_160 = (fVar15 - auVar20._0_4_) * 360.0 * fVar12 + local_128._4_4_;
+          auVar21 = ZEXT464((uint)local_160);
+          fVar15 = (auVar22._0_4_ - local_120) * 0.0027777778;
+          auVar20 = vroundss_avx(auVar17,ZEXT416((uint)(fVar15 + 0.5)),1);
+          local_164 = (fVar15 - auVar20._0_4_) * 360.0 * fVar12 + local_120;
+          auVar17 = ZEXT416((uint)local_164);
+          fVar10 = (1.0 - fVar12) * local_174 + fVar12 * local_170;
+          auVar20 = ZEXT416((uint)local_160);
         }
-        fVar17 = auVar23._0_4_;
-        auVar16 = SUB6416(ZEXT464(0x80000000),0);
-        auVar3 = vcmpss_avx(auVar25,auVar16,0);
-        auVar3 = vblendvps_avx(auVar25,auVar20,auVar3);
-        auVar4 = vcmpss_avx(auVar25,auVar16,0);
+        fVar15 = auVar21._0_4_;
+        auVar14 = SUB6416(ZEXT464(0x80000000),0);
+        auVar3 = vcmpss_avx(auVar23,auVar14,0);
+        auVar3 = vblendvps_avx(auVar23,auVar18,auVar3);
+        auVar4 = vcmpss_avx(auVar23,auVar14,0);
         auVar4 = vblendvps_avx(ZEXT416((uint)local_164),ZEXT416((uint)local_164),auVar4);
-        auVar5 = vcmpss_avx(auVar25,auVar16,0);
-        auVar5 = vblendvps_avx(auVar19,ZEXT416((uint)local_164),auVar5);
-        uVar15 = auVar5._0_4_;
-        auVar25 = vcmpss_avx(auVar25,auVar16,0);
-        auVar22 = vblendvps_avx(auVar22,ZEXT416((uint)local_160),auVar25);
-        if (auVar22._0_4_ == -0.0) {
-          fVar17 = 0.0;
-          uVar15 = auVar4._0_4_;
+        auVar5 = vcmpss_avx(auVar23,auVar14,0);
+        auVar5 = vblendvps_avx(auVar17,ZEXT416((uint)local_164),auVar5);
+        uVar13 = auVar5._0_4_;
+        auVar23 = vcmpss_avx(auVar23,auVar14,0);
+        auVar20 = vblendvps_avx(auVar20,ZEXT416((uint)local_160),auVar23);
+        if (auVar20._0_4_ == -0.0) {
+          fVar15 = 0.0;
+          uVar13 = auVar4._0_4_;
         }
         pCVar2 = this->m_cameraManager;
-        auVar22 = vcmpss_avx(ZEXT416(uVar15),auVar16,0);
-        auVar22 = vblendvps_avx(auVar19,auVar20,auVar22);
-        (pCVar2->m_mlgCurrentCameraPos).v[0] = fVar13;
+        auVar20 = vcmpss_avx(ZEXT416(uVar13),auVar14,0);
+        auVar20 = vblendvps_avx(auVar17,auVar18,auVar20);
+        (pCVar2->m_mlgCurrentCameraPos).v[0] = fVar11;
         (pCVar2->m_mlgCurrentCameraPos).v[1] = local_158.v[1];
         (pCVar2->m_mlgCurrentCameraPos).v[2] = local_158.v[2];
         pCVar2 = this->m_cameraManager;
-        (pCVar2->m_mlgCurrentCameraAngles).v[1] = fVar17;
+        (pCVar2->m_mlgCurrentCameraAngles).v[1] = fVar15;
         (pCVar2->m_mlgCurrentCameraAngles).v[0] = auVar3._0_4_;
-        (pCVar2->m_mlgCurrentCameraAngles).v[2] = auVar22._0_4_;
-        this->m_cameraManager->m_mlgCurrentCameraFoV = fVar12;
+        (pCVar2->m_mlgCurrentCameraAngles).v[2] = auVar20._0_4_;
+        this->m_cameraManager->m_mlgCurrentCameraFoV = fVar10;
         return (CameraStateInterface *)this;
       }
     }
@@ -2504,10 +2523,11 @@ SpectatorEnteringCameraState::UpdateState
     (pCVar2->m_mlgCurrentCameraPos).v[0] = local_158.v[0];
     (pCVar2->m_mlgCurrentCameraPos).v[1] = local_158.v[1];
     (pCVar2->m_mlgCurrentCameraPos).v[2] = local_158.v[2];
-    this->m_cameraManager->m_mlgCurrentCameraFoV = fVar17;
-    pCVar9 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_178);
+    this->m_cameraManager->m_mlgCurrentCameraFoV = fVar15;
+    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState
+                       (this->m_cameraManager,localClientNum,local_178);
   }
-  return pCVar9;
+  return pCVar8;
 }
 
 
@@ -2515,12 +2535,12 @@ SpectatorEnteringCameraState::UpdateState
 
 FreeCamEnteringCameraState * __thiscall
 FreeCamEnteringCameraState::FreeCamEnteringCameraState
-          (FreeCamEnteringCameraState *this,CgMLGCameraManager *param_1)
+          (FreeCamEnteringCameraState *this,CgMLGCameraManager *cameraManager)
 
 {
-  this->m_cameraManager = param_1;
+  this->m_cameraManager = cameraManager;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (CgMLGCameraManager *)0x0) {
+  if (cameraManager == (CgMLGCameraManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x42d,ASSERT_TYPE_ASSERT,"(cameraManager)","%s");
@@ -2560,7 +2580,8 @@ FreeCamEnteringCameraState::GetCameraState(FreeCamEnteringCameraState *this)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __thiscall
-FreeCamEnteringCameraState::EnterState(FreeCamEnteringCameraState *this,LocalClientNum_t param_1)
+FreeCamEnteringCameraState::EnterState
+          (FreeCamEnteringCameraState *this,LocalClientNum_t localClientNum)
 
 {
   CgMLGCameraManager *pCVar1;
@@ -2589,15 +2610,15 @@ FreeCamEnteringCameraState::EnterState(FreeCamEnteringCameraState *this,LocalCli
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_148;
-  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   this->m_cameraManager->m_shouldRenderThirdPerson = true;
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   RefdefView_GetOrg((RefdefView *)&pCVar3->_padding_,&local_100);
   fVar7 = *(float *)&pCVar3->_padding_;
   fVar15 = *(float *)((longlong)&pCVar3->_padding_ + 4);
   local_128 = fVar7;
   local_124 = fVar15;
-  pCVar4 = CG_GetViewFovBySpace(&local_110,param_1,CG_FovSpace_Scene,false);
+  pCVar4 = CG_GetViewFovBySpace(&local_110,localClientNum,CG_FovSpace_Scene,false);
   uVar11 = local_100.v[0];
   fVar8 = 0.0;
   local_120._0_4_ = pCVar4->finalFov;
@@ -2618,7 +2639,7 @@ FreeCamEnteringCameraState::EnterState(FreeCamEnteringCameraState *this,LocalCli
     fVar12 = ((float)local_f0._24_4_ * 20.0 - (float)local_f0._0_4_ * 50.0) + (float)uVar11;
     fVar14 = ((float)local_f0._32_4_ * 20.0 - (float)local_f0._8_4_ * 50.0) + (float)uVar9;
     fVar13 = ((float)local_f0._28_4_ * 20.0 - (float)local_f0._4_4_ * 50.0) + fVar10;
-    fVar6 = CG_View_GetFovDvarDefaultValue(param_1);
+    fVar6 = CG_View_GetFovDvarDefaultValue(localClientNum);
   }
   else {
     fVar12 = (pCVar5->pos).v[0];
@@ -2658,7 +2679,7 @@ FreeCamEnteringCameraState::EnterState(FreeCamEnteringCameraState *this,LocalCli
   (pCVar1->m_mlgCurrentCameraAngles).v[2] = 0.0;
   this->m_cameraManager->m_mlgCurrentCameraFoV = (float)local_120;
   this->m_elapsedTransitionTime = 0.0;
-  fVar7 = CG_MLG_GetTransitionDuration(param_1);
+  fVar7 = CG_MLG_GetTransitionDuration(localClientNum);
   this->m_currentTransitionDuration = fVar7;
   return;
 }
@@ -2669,7 +2690,7 @@ FreeCamEnteringCameraState::EnterState(FreeCamEnteringCameraState *this,LocalCli
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-FreeCamEnteringCameraState::ExitState(FreeCamEnteringCameraState *this,LocalClientNum_t param_1)
+FreeCamEnteringCameraState::ExitState(FreeCamEnteringCameraState *this,LocalClientNum_t __formal)
 
 {
   return;
@@ -2709,7 +2730,8 @@ FreeCamEnteringCameraState::ExitState(FreeCamEnteringCameraState *this,LocalClie
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 CameraStateInterface * __thiscall
-FreeCamEnteringCameraState::UpdateState(FreeCamEnteringCameraState *this,LocalClientNum_t param_1)
+FreeCamEnteringCameraState::UpdateState
+          (FreeCamEnteringCameraState *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -2720,13 +2742,13 @@ FreeCamEnteringCameraState::UpdateState(FreeCamEnteringCameraState *this,LocalCl
   undefined1 auVar6 [16];
   bool bVar7;
   CameraStateInterface *pCVar8;
-  CgGlobalsMP *pCVar9;
-  characterInfo_t *pcVar10;
+  CgGlobalsMP *cgGlobals;
+  characterInfo_t *pcVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
+  undefined1 auVar13 [16];
+  float fVar14;
   undefined1 auStack_158 [32];
   CoDCasterCameraType local_138 [4];
   float local_134;
@@ -2752,24 +2774,26 @@ FreeCamEnteringCameraState::UpdateState(FreeCamEnteringCameraState *this,LocalCl
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_158;
-  local_138[0] = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,param_1);
+  local_138[0] = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,localClientNum);
   if (local_138[0] == AERIAL) {
     local_138[0] = 4;
-    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_138);
+    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState
+                       (this->m_cameraManager,localClientNum,local_138);
   }
   else if (local_138[0] == SPECTATOR) {
-    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_138);
+    pCVar8 = CgMLGCameraManager::UpdateMLGCameraState
+                       (this->m_cameraManager,localClientNum,local_138);
   }
   else {
-    pCVar9 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    pcVar10 = CG_GetCharacterInfo((cg_t *)pCVar9,(int)pCVar9->_padding_);
+    cgGlobals = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    pcVar9 = CG_GetCharacterInfo((cg_t *)cgGlobals,(int)cgGlobals->_padding_);
     pCVar2 = this->m_cameraManager;
-    iVar1._0_1_ = pcVar10->team;
-    iVar1._1_1_ = pcVar10->field_0xd;
-    iVar1._2_2_ = pcVar10->_padding_;
+    iVar1._0_1_ = pcVar9->team;
+    iVar1._1_1_ = pcVar9->field_0xd;
+    iVar1._2_2_ = pcVar9->_padding_;
     if (iVar1 == 0xca) {
       local_138[0] = AERIAL|FREE;
-      pCVar8 = CgMLGCameraManager::UpdateMLGCameraState(pCVar2,param_1,local_138);
+      pCVar8 = CgMLGCameraManager::UpdateMLGCameraState(pCVar2,localClientNum,local_138);
     }
     else {
       local_f8 = *(undefined8 *)&pCVar2->m_mlgTargetCameraPos;
@@ -2780,19 +2804,19 @@ FreeCamEnteringCameraState::UpdateState(FreeCamEnteringCameraState *this,LocalCl
       local_110 = (pCVar2->m_mlgTargetCameraAngles).v[2];
       local_100 = (pCVar2->m_mlgCurrentCameraPos).v[2];
       local_120 = (pCVar2->m_mlgCurrentCameraAngles).v[2];
-      fVar13 = pCVar2->m_mlgTargetCameraFoV;
-      fVar11 = (float)*(int *)((longlong)&pCVar9->_padding_ + 4) + this->m_elapsedTransitionTime;
+      fVar12 = pCVar2->m_mlgTargetCameraFoV;
+      fVar10 = (float)*(int *)((longlong)&cgGlobals->_padding_ + 4) + this->m_elapsedTransitionTime;
       local_134 = pCVar2->m_mlgCurrentCameraFoV;
-      this->m_elapsedTransitionTime = fVar11;
-      local_130 = fVar13;
-      if (fVar11 < this->m_currentTransitionDuration) {
+      this->m_elapsedTransitionTime = fVar10;
+      local_130 = fVar12;
+      if (fVar10 < this->m_currentTransitionDuration) {
         local_cc = 0;
         local_ac = 0;
         local_e8._0_8_ = local_f8;
         local_e8.v[2] = local_f0;
         local_dc = local_118;
         local_d4 = local_110;
-        local_d0 = fVar13;
+        local_d0 = fVar12;
         local_c8._0_8_ = local_108;
         local_c8.v[2] = local_100;
         local_bc = local_128;
@@ -2801,38 +2825,39 @@ FreeCamEnteringCameraState::UpdateState(FreeCamEnteringCameraState *this,LocalCl
         bVar7 = CG_MLG_ArePosesNearlyEqual
                           ((CameraPose *)&local_c8._s_1,(CameraPose *)&local_e8._s_1);
         if (!bVar7) {
-          fVar15 = 1.0;
-          fVar11 = I_fclamp(this->m_elapsedTransitionTime / this->m_currentTransitionDuration,0.0,
+          fVar14 = 1.0;
+          fVar10 = I_fclamp(this->m_elapsedTransitionTime / this->m_currentTransitionDuration,0.0,
                             1.0);
-          fVar12 = CG_MLG_GetEaseInOutFactor(fVar11);
+          fVar11 = CG_MLG_GetEaseInOutFactor(fVar10);
           pCVar2 = this->m_cameraManager;
-          fVar11 = ((float)local_118 - (float)local_128) * 0.0027777778;
+          fVar10 = ((float)local_118 - (float)local_128) * 0.0027777778;
           (pCVar2->m_mlgCurrentCameraPos).v[0] =
-               ((float)local_f8 - (float)local_108) * fVar12 + (float)local_108;
+               ((float)local_f8 - (float)local_108) * fVar11 + (float)local_108;
           (pCVar2->m_mlgCurrentCameraPos).v[1] =
-               (local_f8._4_4_ - local_108._4_4_) * fVar12 + local_108._4_4_;
-          auVar14._0_12_ = ZEXT812(0);
-          auVar14._12_4_ = 0;
-          auVar5 = vroundss_avx(auVar14,ZEXT416((uint)(fVar11 + 0.5)),1);
+               (local_f8._4_4_ - local_108._4_4_) * fVar11 + local_108._4_4_;
+          auVar13._0_12_ = ZEXT812(0);
+          auVar13._12_4_ = 0;
+          auVar5 = vroundss_avx(auVar13,ZEXT416((uint)(fVar10 + 0.5)),1);
           fVar3 = (local_118._4_4_ - local_128._4_4_) * 0.0027777778;
-          auVar6 = vroundss_avx(auVar14,ZEXT416((uint)(fVar3 + 0.5)),1);
+          auVar6 = vroundss_avx(auVar13,ZEXT416((uint)(fVar3 + 0.5)),1);
           fVar4 = (local_110 - local_120) * 0.0027777778;
-          (pCVar2->m_mlgCurrentCameraPos).v[2] = (local_f0 - local_100) * fVar12 + local_100;
+          (pCVar2->m_mlgCurrentCameraPos).v[2] = (local_f0 - local_100) * fVar11 + local_100;
           pCVar2 = this->m_cameraManager;
-          auVar14 = vroundss_avx(auVar14,ZEXT416((uint)(fVar4 + 0.5)),1);
+          auVar13 = vroundss_avx(auVar13,ZEXT416((uint)(fVar4 + 0.5)),1);
           (pCVar2->m_mlgCurrentCameraAngles).v[2] =
-               (fVar4 - auVar14._0_4_) * 360.0 * fVar12 + local_120;
+               (fVar4 - auVar13._0_4_) * 360.0 * fVar11 + local_120;
           (pCVar2->m_mlgCurrentCameraAngles).v[0] =
-               (fVar11 - auVar5._0_4_) * 360.0 * fVar12 + (float)local_128;
+               (fVar10 - auVar5._0_4_) * 360.0 * fVar11 + (float)local_128;
           (pCVar2->m_mlgCurrentCameraAngles).v[1] =
-               (fVar3 - auVar6._0_4_) * 360.0 * fVar12 + local_128._4_4_;
+               (fVar3 - auVar6._0_4_) * 360.0 * fVar11 + local_128._4_4_;
           this->m_cameraManager->m_mlgCurrentCameraFoV =
-               (fVar15 - fVar12) * local_134 + fVar12 * fVar13;
+               (fVar14 - fVar11) * local_134 + fVar11 * fVar12;
           return (CameraStateInterface *)this;
         }
       }
       local_138[0] = AERIAL|FREE;
-      pCVar8 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_138);
+      pCVar8 = CgMLGCameraManager::UpdateMLGCameraState
+                         (this->m_cameraManager,localClientNum,local_138);
     }
   }
   return pCVar8;
@@ -2843,12 +2868,12 @@ FreeCamEnteringCameraState::UpdateState(FreeCamEnteringCameraState *this,LocalCl
 
 FreeCamActiveCameraState * __thiscall
 FreeCamActiveCameraState::FreeCamActiveCameraState
-          (FreeCamActiveCameraState *this,CgMLGCameraManager *param_1)
+          (FreeCamActiveCameraState *this,CgMLGCameraManager *cameraManager)
 
 {
-  this->m_cameraManager = param_1;
+  this->m_cameraManager = cameraManager;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (CgMLGCameraManager *)0x0) {
+  if (cameraManager == (CgMLGCameraManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x4a0,ASSERT_TYPE_ASSERT,"(cameraManager)","%s");
@@ -2872,7 +2897,7 @@ FreeCamActiveCameraState::GetCameraState(FreeCamActiveCameraState *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-FreeCamActiveCameraState::EnterState(FreeCamActiveCameraState *this,LocalClientNum_t param_1)
+FreeCamActiveCameraState::EnterState(FreeCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -2911,7 +2936,7 @@ FreeCamActiveCameraState::EnterState(FreeCamActiveCameraState *this,LocalClientN
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-FreeCamActiveCameraState::ExitState(FreeCamActiveCameraState *this,LocalClientNum_t param_1)
+FreeCamActiveCameraState::ExitState(FreeCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
@@ -2975,7 +3000,8 @@ FreeCamActiveCameraState::ExitState(FreeCamActiveCameraState *this,LocalClientNu
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 CameraStateInterface * __thiscall
-FreeCamActiveCameraState::UpdateState(FreeCamActiveCameraState *this,LocalClientNum_t param_1)
+FreeCamActiveCameraState::UpdateState
+          (FreeCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -2986,18 +3012,18 @@ FreeCamActiveCameraState::UpdateState(FreeCamActiveCameraState *this,LocalClient
   undefined1 auVar6 [16];
   InputContext IVar7;
   bool bVar8;
-  CgGlobalsMP *pCVar9;
-  characterInfo_t *pcVar10;
+  CgGlobalsMP *cgGlobals;
+  characterInfo_t *pcVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
+  undefined8 uVar13;
   undefined8 uVar14;
   undefined8 uVar15;
   undefined8 uVar16;
-  undefined8 uVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
-  float fVar20;
+  float fVar17;
+  undefined1 auVar18 [16];
+  float fVar19;
   undefined1 auStack_188 [32];
   CoDCasterCameraType local_168 [4];
   float local_164;
@@ -3023,128 +3049,128 @@ FreeCamActiveCameraState::UpdateState(FreeCamActiveCameraState *this,LocalClient
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_188;
-  local_168[0] = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,param_1);
+  local_168[0] = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,localClientNum);
   if (local_168[0] == AERIAL) {
     local_168[0] = 4;
     this = (FreeCamActiveCameraState *)
-           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_168);
+           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_168);
   }
   else if (local_168[0] == SPECTATOR) {
     this = (FreeCamActiveCameraState *)
-           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_168);
+           CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_168);
   }
   else {
-    pCVar9 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    pcVar10 = CG_GetCharacterInfo((cg_t *)pCVar9,(int)pCVar9->_padding_);
-    iVar1._0_1_ = pcVar10->team;
-    iVar1._1_1_ = pcVar10->field_0xd;
-    iVar1._2_2_ = pcVar10->_padding_;
+    cgGlobals = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    pcVar9 = CG_GetCharacterInfo((cg_t *)cgGlobals,(int)cgGlobals->_padding_);
+    iVar1._0_1_ = pcVar9->team;
+    iVar1._1_1_ = pcVar9->field_0xd;
+    iVar1._2_2_ = pcVar9->_padding_;
     if (iVar1 == 0xca) {
-      CG_MLG_UpdateFollowerCamera(param_1,this->m_cameraManager);
+      CG_MLG_UpdateFollowerCamera(localClientNum,this->m_cameraManager);
     }
     else {
-      IVar7 = CL_Keys_GetActiveInputContext(param_1);
+      IVar7 = CL_Keys_GetActiveInputContext(localClientNum);
       if (IVar7 == CODCASTER_FREECAM) {
         pCVar4 = this->m_cameraManager;
         fVar2 = (pCVar4->m_mlgTargetCameraPos).v[2];
         fVar3 = (pCVar4->m_mlgCurrentCameraPos).v[2];
-        fVar13 = (pCVar4->m_mlgCurrentCameraAngles).v[2];
-        fVar20 = (pCVar4->m_mlgTargetCameraAngles).v[2];
-        uVar14 = *(undefined8 *)&pCVar4->m_mlgTargetCameraPos;
+        fVar12 = (pCVar4->m_mlgCurrentCameraAngles).v[2];
+        fVar19 = (pCVar4->m_mlgTargetCameraAngles).v[2];
+        uVar13 = *(undefined8 *)&pCVar4->m_mlgTargetCameraPos;
         local_128._0_8_ = *(undefined8 *)&this->m_lastTargetPos;
-        uVar15 = *(undefined8 *)&pCVar4->m_mlgTargetCameraAngles;
-        fVar12 = pCVar4->m_mlgTargetCameraFoV;
-        uVar16 = *(undefined8 *)&pCVar4->m_mlgCurrentCameraPos;
+        uVar14 = *(undefined8 *)&pCVar4->m_mlgTargetCameraAngles;
+        fVar11 = pCVar4->m_mlgTargetCameraFoV;
+        uVar15 = *(undefined8 *)&pCVar4->m_mlgCurrentCameraPos;
         local_11c = *(undefined8 *)&this->m_lastTargetAngles;
-        uVar17 = *(undefined8 *)&pCVar4->m_mlgCurrentCameraAngles;
+        uVar16 = *(undefined8 *)&pCVar4->m_mlgCurrentCameraAngles;
         local_110 = this->m_lastTargetFoV;
-        fVar18 = pCVar4->m_mlgCurrentCameraFoV;
+        fVar17 = pCVar4->m_mlgCurrentCameraFoV;
         local_128.v[2] = (this->m_lastTargetPos).v[2];
         local_114 = (this->m_lastTargetAngles).v[2];
         this->m_elapsedTransitionTime =
-             (float)*(int *)((longlong)&pCVar9->_padding_ + 4) + this->m_elapsedTransitionTime;
+             (float)*(int *)((longlong)&cgGlobals->_padding_ + 4) + this->m_elapsedTransitionTime;
         local_12c = 0;
         local_10c = 0;
-        local_164 = fVar18;
-        local_160 = fVar12;
-        local_158 = uVar14;
+        local_164 = fVar17;
+        local_160 = fVar11;
+        local_158 = uVar13;
         local_150 = fVar2;
-        local_148._0_8_ = uVar14;
+        local_148._0_8_ = uVar13;
         local_148.v[2] = fVar2;
-        local_13c = uVar15;
-        local_134 = fVar20;
-        local_130 = fVar12;
-        local_108 = uVar17;
-        local_100 = fVar13;
-        local_f8 = uVar15;
-        local_f0 = fVar20;
-        local_e8 = uVar16;
+        local_13c = uVar14;
+        local_134 = fVar19;
+        local_130 = fVar11;
+        local_108 = uVar16;
+        local_100 = fVar12;
+        local_f8 = uVar14;
+        local_f0 = fVar19;
+        local_e8 = uVar15;
         local_e0 = fVar3;
         bVar8 = CG_MLG_ArePosesNearlyEqual
                           ((CameraPose *)&local_128._s_1,(CameraPose *)&local_148._s_1);
         if (!bVar8) {
-          *(undefined8 *)&this->m_lastTargetPos = uVar14;
-          *(undefined8 *)&this->m_lastTargetAngles = uVar15;
+          *(undefined8 *)&this->m_lastTargetPos = uVar13;
+          *(undefined8 *)&this->m_lastTargetAngles = uVar14;
           (this->m_lastTargetPos).v[2] = fVar2;
-          (this->m_lastTargetAngles).v[2] = fVar20;
-          this->m_lastTargetFoV = fVar12;
+          (this->m_lastTargetAngles).v[2] = fVar19;
+          this->m_lastTargetFoV = fVar11;
           this->m_elapsedTransitionTime = 0.0;
-          fVar11 = CG_MLG_GetTransitionDuration(param_1);
-          this->m_currentTransitionDuration = fVar11;
+          fVar10 = CG_MLG_GetTransitionDuration(localClientNum);
+          this->m_currentTransitionDuration = fVar10;
         }
         if (this->m_elapsedTransitionTime <= this->m_currentTransitionDuration) {
           local_10c = 0;
           local_12c = 0;
-          local_148._0_8_ = uVar16;
+          local_148._0_8_ = uVar15;
           local_148.v[2] = fVar3;
-          local_13c = uVar17;
-          local_134 = fVar13;
-          local_130 = fVar18;
-          local_128._0_8_ = uVar14;
+          local_13c = uVar16;
+          local_134 = fVar12;
+          local_130 = fVar17;
+          local_128._0_8_ = uVar13;
           local_128.v[2] = fVar2;
-          local_11c = uVar15;
-          local_114 = fVar20;
-          local_110 = fVar12;
+          local_11c = uVar14;
+          local_114 = fVar19;
+          local_110 = fVar11;
           bVar8 = CG_MLG_ArePosesNearlyEqual
                             ((CameraPose *)&local_148._s_1,(CameraPose *)&local_128._s_1);
           if (!bVar8) {
-            fVar20 = 1.0;
-            fVar12 = I_fclamp(this->m_elapsedTransitionTime / this->m_currentTransitionDuration,0.0,
+            fVar19 = 1.0;
+            fVar11 = I_fclamp(this->m_elapsedTransitionTime / this->m_currentTransitionDuration,0.0,
                               1.0);
-            fVar13 = CG_MLG_GetEaseInOutFactor(fVar12);
+            fVar12 = CG_MLG_GetEaseInOutFactor(fVar11);
             pCVar4 = this->m_cameraManager;
-            fVar18 = ((float)local_f8 - (float)local_108) * 0.0027777778;
+            fVar17 = ((float)local_f8 - (float)local_108) * 0.0027777778;
             (pCVar4->m_mlgCurrentCameraPos).v[0] =
-                 ((float)local_158 - (float)local_e8) * fVar13 + (float)local_e8;
+                 ((float)local_158 - (float)local_e8) * fVar12 + (float)local_e8;
             (pCVar4->m_mlgCurrentCameraPos).v[1] =
-                 (local_158._4_4_ - local_e8._4_4_) * fVar13 + local_e8._4_4_;
-            auVar19._0_12_ = ZEXT812(0);
-            auVar19._12_4_ = 0;
-            auVar5 = vroundss_avx(auVar19,ZEXT416((uint)(fVar18 + 0.5)),1);
+                 (local_158._4_4_ - local_e8._4_4_) * fVar12 + local_e8._4_4_;
+            auVar18._0_12_ = ZEXT812(0);
+            auVar18._12_4_ = 0;
+            auVar5 = vroundss_avx(auVar18,ZEXT416((uint)(fVar17 + 0.5)),1);
             fVar2 = (local_f8._4_4_ - local_108._4_4_) * 0.0027777778;
-            auVar6 = vroundss_avx(auVar19,ZEXT416((uint)(fVar2 + 0.5)),1);
+            auVar6 = vroundss_avx(auVar18,ZEXT416((uint)(fVar2 + 0.5)),1);
             fVar3 = (local_f0 - local_100) * 0.0027777778;
-            fVar12 = (fVar20 - fVar13) * local_164 + fVar13 * local_160;
-            (pCVar4->m_mlgCurrentCameraPos).v[2] = (local_150 - local_e0) * fVar13 + local_e0;
+            fVar11 = (fVar19 - fVar12) * local_164 + fVar12 * local_160;
+            (pCVar4->m_mlgCurrentCameraPos).v[2] = (local_150 - local_e0) * fVar12 + local_e0;
             pCVar4 = this->m_cameraManager;
-            auVar19 = vroundss_avx(auVar19,ZEXT416((uint)(fVar3 + 0.5)),1);
+            auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar3 + 0.5)),1);
             (pCVar4->m_mlgCurrentCameraAngles).v[0] =
-                 (fVar18 - auVar5._0_4_) * 360.0 * fVar13 + (float)local_108;
+                 (fVar17 - auVar5._0_4_) * 360.0 * fVar12 + (float)local_108;
             (pCVar4->m_mlgCurrentCameraAngles).v[1] =
-                 (fVar2 - auVar6._0_4_) * 360.0 * fVar13 + local_108._4_4_;
+                 (fVar2 - auVar6._0_4_) * 360.0 * fVar12 + local_108._4_4_;
             (pCVar4->m_mlgCurrentCameraAngles).v[2] =
-                 (fVar3 - auVar19._0_4_) * 360.0 * fVar13 + local_100;
+                 (fVar3 - auVar18._0_4_) * 360.0 * fVar12 + local_100;
             auVar5 = vunpcklps_avx(ZEXT816(0),ZEXT816(0));
-            this->m_cameraManager->m_mlgCurrentCameraFoV = fVar12;
+            this->m_cameraManager->m_mlgCurrentCameraFoV = fVar11;
             *(longlong *)&this->m_lastInputVector = auVar5._0_8_;
             (this->m_lastInputVector).v[2] = 0.0;
-            this->m_entryFoV = fVar12;
+            this->m_entryFoV = fVar11;
             this->m_lastInputFoV = 0.0;
             return (CameraStateInterface *)this;
           }
         }
-        HandleInputsInternal(this,param_1);
-        HandleMovementsInternal(this,param_1);
+        HandleInputsInternal(this,localClientNum);
+        HandleMovementsInternal(this,localClientNum);
         this->m_elapsedTransitionTime = 0.0;
         this->m_currentTransitionDuration = 0.0;
       }
@@ -3184,7 +3210,7 @@ FreeCamActiveCameraState::UpdateState(FreeCamActiveCameraState *this,LocalClient
 
 void __thiscall
 FreeCamActiveCameraState::HandleInputsInternal
-          (FreeCamActiveCameraState *this,LocalClientNum_t param_1)
+          (FreeCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -3200,12 +3226,13 @@ FreeCamActiveCameraState::HandleInputsInternal
   keyNum_t kVar11;
   keyNum_t kVar12;
   int iVar13;
-  int iVar14;
-  uint uVar15;
-  int iVar16;
-  CgGlobalsMP *pCVar17;
-  char *pcVar18;
-  bool bVar19;
+  int keynum;
+  uint uVar14;
+  int iVar15;
+  CgGlobalsMP *pCVar16;
+  char *pcVar17;
+  bool bVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
@@ -3213,47 +3240,51 @@ FreeCamActiveCameraState::HandleInputsInternal
   float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
+  undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
+  undefined1 auVar30 [64];
   undefined1 auVar31 [64];
   undefined1 auVar32 [64];
-  undefined1 auVar33 [64];
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [64];
+  undefined1 auVar33 [16];
+  undefined1 auVar34 [64];
   
-  pCVar17 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  kVar3 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_UP,PRIMARY,true);
-  kVar4 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_DOWN,PRIMARY,true);
-  kVar5 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_FORWARD,PRIMARY,
+  pCVar16 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  kVar3 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_UP,PRIMARY,
                               true);
-  kVar6 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_BACKWARD,PRIMARY,
-                              true);
-  kVar7 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_LEFT,PRIMARY,true);
-  kVar8 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_RIGHT,PRIMARY,true)
-  ;
-  kVar9 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_SPEEDUP,PRIMARY,
-                              true);
-  kVar10 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_SLOWDOWN,PRIMARY,
+  kVar4 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_DOWN,PRIMARY
+                              ,true);
+  kVar5 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_FORWARD,
+                              PRIMARY,true);
+  kVar6 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_BACKWARD,
+                              PRIMARY,true);
+  kVar7 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_LEFT,PRIMARY
+                              ,true);
+  kVar8 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_RIGHT,
+                              PRIMARY,true);
+  kVar9 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_SPEEDUP,
+                              PRIMARY,true);
+  kVar10 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_MLGCAMERA_SLOWDOWN,
+                               PRIMARY,true);
+  pcVar17 = Com_Keys_GetCommandForBinding(0xe6);
+  iVar13 = CG_MLG_GetGamepadKeyNum(localClientNum,pcVar17);
+  pcVar17 = Com_Keys_GetCommandForBinding(0xe7);
+  keynum = CG_MLG_GetGamepadKeyNum(localClientNum,pcVar17);
+  kVar11 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_FOV_INCREASE,PRIMARY,
                                true);
-  pcVar18 = Com_Keys_GetCommandForBinding(0xe6);
-  iVar13 = CG_MLG_GetGamepadKeyNum(param_1,pcVar18);
-  pcVar18 = Com_Keys_GetCommandForBinding(0xe7);
-  iVar14 = CG_MLG_GetGamepadKeyNum(param_1,pcVar18);
-  kVar11 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_FOV_INCREASE,PRIMARY,true);
-  kVar12 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_FOV_DECREASE,PRIMARY,true);
-  auVar35 = ZEXT1264(ZEXT812(0));
-  uVar15 = CL_Keys_IsKeyDown(param_1,(uint)kVar11);
-  auVar31 = ZEXT464(0x3f800000);
-  auVar34 = vpcmpeqd_avx(ZEXT416(uVar15),ZEXT416(0));
-  auVar34 = vblendvps_avx(auVar31._0_16_,auVar35._0_16_,auVar34);
-  fVar20 = auVar34._0_4_;
-  iVar16 = CL_Keys_IsKeyDown(param_1,(uint)kVar12);
+  kVar12 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_FOV_DECREASE,PRIMARY,
+                               true);
+  auVar34 = ZEXT1264(ZEXT812(0));
+  uVar14 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar11);
+  auVar30 = ZEXT464(0x3f800000);
+  auVar33 = vpcmpeqd_avx(ZEXT416(uVar14),ZEXT416(0));
+  auVar33 = vblendvps_avx(auVar30._0_16_,auVar34._0_16_,auVar33);
+  fVar19 = auVar33._0_4_;
+  iVar15 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar12);
   pdVar1 = DVARFLT_cg_mlg_cam_smooth_factor;
-  fVar26 = -1.0;
-  if (iVar16 != 0) {
-    fVar20 = fVar20 + -1.0;
+  fVar25 = -1.0;
+  if (iVar15 != 0) {
+    fVar19 = fVar19 + -1.0;
   }
   if (DVARFLT_cg_mlg_cam_smooth_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3261,11 +3292,11 @@ FreeCamActiveCameraState::HandleInputsInternal
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
-  fVar21 = I_fclamp((float)*(int *)((longlong)&pCVar17->_padding_ + 4) * (pdVar1->current).value,0.0
-                    ,auVar31._0_4_);
-  fVar20 = (fVar20 - this->m_lastInputFoV) * fVar21 + this->m_lastInputFoV;
-  this->m_lastInputFoV = fVar20;
-  this->m_updatedFoV = (float)*(int *)((longlong)&pCVar17->_padding_ + 4) * fVar20 * 0.05;
+  fVar20 = I_fclamp((float)*(int *)((longlong)&pCVar16->_padding_ + 4) * (pdVar1->current).value,0.0
+                    ,auVar30._0_4_);
+  fVar19 = (fVar19 - this->m_lastInputFoV) * fVar20 + this->m_lastInputFoV;
+  this->m_lastInputFoV = fVar19;
+  this->m_updatedFoV = (float)*(int *)((longlong)&pCVar16->_padding_ + 4) * fVar19 * 0.05;
   pdVar1 = DVARFLT_cg_mlg_freecam_sensitivity;
   if (DVARFLT_cg_mlg_freecam_sensitivity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3274,23 +3305,23 @@ FreeCamActiveCameraState::HandleInputsInternal
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_freecam_sensitivity);
   pdVar2 = DVARBOOL_cg_mlg_freecam_speed_toggle;
-  fVar20 = (pdVar1->current).value;
+  fVar19 = (pdVar1->current).value;
   if (DVARBOOL_cg_mlg_freecam_speed_toggle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_mlg_freecam_speed_toggle);
-  bVar19 = (pdVar2->current).enabled;
-  iVar16 = CL_Keys_IsKeyDown(param_1,(uint)kVar9);
-  if ((iVar16 == 0) && (iVar13 = CL_Keys_IsKeyDown(param_1,iVar13), iVar13 == 0)) {
+  bVar18 = (pdVar2->current).enabled;
+  iVar15 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar9);
+  if ((iVar15 == 0) && (iVar13 = CL_Keys_IsKeyDown(localClientNum,iVar13), iVar13 == 0)) {
     this->m_speedUpKeyDown = false;
-    if (bVar19 == false) {
+    if (bVar18 == false) {
       this->m_speedUp = false;
     }
   }
   else {
-    if (bVar19 == false) {
+    if (bVar18 == false) {
       this->m_speedUp = true;
     }
     else if (this->m_speedUpKeyDown == false) {
@@ -3299,15 +3330,15 @@ FreeCamActiveCameraState::HandleInputsInternal
     }
     this->m_speedUpKeyDown = true;
   }
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar10);
-  if ((iVar13 == 0) && (iVar13 = CL_Keys_IsKeyDown(param_1,iVar14), iVar13 == 0)) {
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar10);
+  if ((iVar13 == 0) && (iVar13 = CL_Keys_IsKeyDown(localClientNum,keynum), iVar13 == 0)) {
     this->m_slowDownKeyDown = false;
-    if (bVar19 == false) {
+    if (bVar18 == false) {
       this->m_slowDown = false;
     }
   }
   else {
-    if (bVar19 == false) {
+    if (bVar18 == false) {
       this->m_slowDown = true;
     }
     else if (this->m_slowDownKeyDown == false) {
@@ -3317,10 +3348,10 @@ FreeCamActiveCameraState::HandleInputsInternal
     this->m_slowDownKeyDown = true;
   }
   pdVar1 = DVARFLT_cg_mlg_freecam_speed_base;
-  bVar19 = this->m_speedUp != false;
-  uVar15 = bVar19 - 1;
+  bVar18 = this->m_speedUp != false;
+  uVar14 = bVar18 - 1;
   if (this->m_slowDown == false) {
-    uVar15 = (uint)bVar19;
+    uVar14 = (uint)bVar18;
   }
   if (DVARFLT_cg_mlg_freecam_speed_base == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3328,126 +3359,126 @@ FreeCamActiveCameraState::HandleInputsInternal
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_freecam_speed_base);
-  fVar21 = (pdVar1->current).value;
+  fVar20 = (pdVar1->current).value;
   pdVar1 = DVARFLT_cg_mlg_freecam_speed_fast_factor;
-  if ((0 < (int)uVar15) || (pdVar1 = DVARFLT_cg_mlg_freecam_speed_slow_factor, (int)uVar15 < 0)) {
+  if ((0 < (int)uVar14) || (pdVar1 = DVARFLT_cg_mlg_freecam_speed_slow_factor, (int)uVar14 < 0)) {
     if (pdVar1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(pdVar1);
-    fVar21 = fVar21 * (pdVar1->current).value;
+    fVar20 = fVar20 * (pdVar1->current).value;
   }
-  fVar22 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LSTICK_Y);
-  fVar23 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LSTICK_X);
-  fVar24 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LTRIGGER);
-  fVar25 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RTRIGGER);
-  fVar27 = auVar35._0_4_;
-  fVar24 = fVar24 - fVar25;
-  auVar29 = auVar31._0_16_;
-  auVar34 = auVar29;
-  if (fVar22 != fVar27) {
-    auVar34 = ZEXT416((uint)ABS(fVar22));
+  fVar21 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LSTICK_Y);
+  fVar22 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LSTICK_X);
+  fVar23 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LTRIGGER);
+  fVar24 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RTRIGGER);
+  fVar26 = auVar34._0_4_;
+  fVar23 = fVar23 - fVar24;
+  auVar28 = auVar30._0_16_;
+  auVar33 = auVar28;
+  if (fVar21 != fVar26) {
+    auVar33 = ZEXT416((uint)ABS(fVar21));
   }
-  auVar35 = ZEXT1664(auVar34);
-  auVar34 = auVar29;
-  if (fVar23 != fVar27) {
-    auVar34 = ZEXT416((uint)ABS(fVar23));
+  auVar34 = ZEXT1664(auVar33);
+  auVar33 = auVar28;
+  if (fVar22 != fVar26) {
+    auVar33 = ZEXT416((uint)ABS(fVar22));
   }
-  auVar33 = ZEXT1664(auVar34);
-  if (fVar24 != fVar27) {
-    auVar29 = ZEXT416((uint)ABS(fVar24));
+  auVar32 = ZEXT1664(auVar33);
+  if (fVar23 != fVar26) {
+    auVar28 = ZEXT416((uint)ABS(fVar23));
   }
-  auVar32 = ZEXT1664(auVar29);
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar5);
+  auVar31 = ZEXT1664(auVar28);
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar5);
   if (iVar13 != 0) {
-    fVar22 = fVar22 + auVar31._0_4_;
+    fVar21 = fVar21 + auVar30._0_4_;
   }
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar6);
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar6);
   if (iVar13 != 0) {
-    fVar22 = fVar22 + fVar26;
+    fVar21 = fVar21 + fVar25;
   }
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar7);
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar7);
   if (iVar13 != 0) {
-    fVar23 = fVar23 + fVar26;
+    fVar22 = fVar22 + fVar25;
   }
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar8);
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar8);
   if (iVar13 != 0) {
-    fVar23 = fVar23 + auVar31._0_4_;
+    fVar22 = fVar22 + auVar30._0_4_;
   }
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar3);
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar3);
   if (iVar13 != 0) {
-    fVar24 = fVar24 + auVar31._0_4_;
+    fVar23 = fVar23 + auVar30._0_4_;
   }
-  iVar13 = CL_Keys_IsKeyDown(param_1,(uint)kVar4);
+  iVar13 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar4);
   pdVar1 = DVARFLT_cg_mlg_cam_smooth_factor;
   if (iVar13 != 0) {
-    fVar24 = fVar24 + fVar26;
+    fVar23 = fVar23 + fVar25;
   }
-  auVar29 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar23 * fVar23 + fVar24 * fVar24));
-  auVar34 = vcmpss_avx(auVar29,ZEXT416(0x80000000),2);
-  auVar34 = vblendvps_avx(auVar29,auVar31._0_16_,auVar34);
-  fVar25 = auVar31._0_4_ / auVar34._0_4_;
-  fVar22 = fVar22 * fVar25 * auVar35._0_4_;
-  fVar24 = fVar24 * fVar25 * auVar32._0_4_;
-  fVar23 = fVar23 * fVar25 * auVar33._0_4_;
+  auVar28 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar22 * fVar22 + fVar23 * fVar23));
+  auVar33 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
+  auVar33 = vblendvps_avx(auVar28,auVar30._0_16_,auVar33);
+  fVar24 = auVar30._0_4_ / auVar33._0_4_;
+  fVar21 = fVar21 * fVar24 * auVar34._0_4_;
+  fVar23 = fVar23 * fVar24 * auVar31._0_4_;
+  fVar22 = fVar22 * fVar24 * auVar32._0_4_;
   if (DVARFLT_cg_mlg_cam_smooth_factor != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
-    auVar34 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar17->_padding_ + 4)));
-    fVar25 = I_fclamp(auVar34._0_4_ * (pdVar1->current).value,0.0,auVar31._0_4_);
-    fVar22 = (fVar22 - (this->m_lastInputVector).v[0]) * fVar25 + (this->m_lastInputVector).v[0];
-    fVar23 = (fVar23 - (this->m_lastInputVector).v[1]) * fVar25 + (this->m_lastInputVector).v[1];
-    fVar24 = (fVar24 - (this->m_lastInputVector).v[2]) * fVar25 + (this->m_lastInputVector).v[2];
-    (this->m_lastInputVector).v[2] = fVar24;
-    (this->m_lastInputVector).v[0] = fVar22;
-    (this->m_lastInputVector).v[1] = fVar23;
-    fVar22 = I_fclamp(fVar22,fVar26,auVar31._0_4_);
-    auVar34 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar17->_padding_ + 4)));
-    fVar22 = fVar22 * fVar21 * auVar34._0_4_;
-    fVar23 = I_fclamp(fVar23,fVar26,auVar31._0_4_);
-    auVar34 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar17->_padding_ + 4)));
-    fVar25 = -(fVar23 * fVar21 * auVar34._0_4_);
-    fVar26 = I_fclamp(fVar24,fVar26,auVar31._0_4_);
-    auVar34 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar17->_padding_ + 4)));
-    fVar26 = fVar26 * fVar21 * auVar34._0_4_;
-    fVar21 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RSTICK_Y);
-    fVar23 = CL_Input_GetClientLookInversion(param_1);
-    fVar21 = fVar21 * fVar23;
-    fVar23 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RSTICK_X);
+    auVar33 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar16->_padding_ + 4)));
+    fVar24 = I_fclamp(auVar33._0_4_ * (pdVar1->current).value,0.0,auVar30._0_4_);
+    fVar21 = (fVar21 - (this->m_lastInputVector).v[0]) * fVar24 + (this->m_lastInputVector).v[0];
+    fVar22 = (fVar22 - (this->m_lastInputVector).v[1]) * fVar24 + (this->m_lastInputVector).v[1];
+    fVar23 = (fVar23 - (this->m_lastInputVector).v[2]) * fVar24 + (this->m_lastInputVector).v[2];
+    (this->m_lastInputVector).v[2] = fVar23;
+    (this->m_lastInputVector).v[0] = fVar21;
+    (this->m_lastInputVector).v[1] = fVar22;
+    fVar21 = I_fclamp(fVar21,fVar25,auVar30._0_4_);
+    auVar33 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar16->_padding_ + 4)));
+    fVar21 = fVar21 * fVar20 * auVar33._0_4_;
+    fVar22 = I_fclamp(fVar22,fVar25,auVar30._0_4_);
+    auVar33 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar16->_padding_ + 4)));
+    fVar24 = -(fVar22 * fVar20 * auVar33._0_4_);
+    fVar25 = I_fclamp(fVar23,fVar25,auVar30._0_4_);
+    auVar33 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar16->_padding_ + 4)));
+    fVar25 = fVar25 * fVar20 * auVar33._0_4_;
+    fVar20 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RSTICK_Y);
+    fVar22 = CL_Input_GetClientLookInversion(localClientNum);
+    fVar20 = fVar20 * fVar22;
+    fVar22 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RSTICK_X);
     pdVar1 = DVARFLT_cg_mlg_cam_smooth_factor;
-    auVar34 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar17->_padding_ + 4)));
-    fVar21 = fVar21 * auVar34._0_4_ * 57.295776 * fVar20;
+    auVar33 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar16->_padding_ + 4)));
+    fVar20 = fVar20 * auVar33._0_4_ * 57.295776 * fVar19;
     if (DVARFLT_cg_mlg_cam_smooth_factor != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
-      auVar29 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar17->_padding_ + 4)));
-      fVar27 = I_fclamp(auVar29._0_4_ * (pdVar1->current).value,0.0,auVar31._0_4_);
-      fVar21 = (fVar21 - (this->m_lastInputAngles).v[0]) * 0.0027777778;
-      auVar29._8_8_ = 0;
-      auVar29._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar28._4_12_ = SUB1612(auVar29 << 0x40,4);
-      auVar28._0_4_ = fVar21 + 0.5;
-      auVar30._0_12_ = ZEXT812(0);
-      auVar30._12_4_ = 0;
-      auVar29 = vroundss_avx(auVar30,auVar28,1);
-      fVar21 = (fVar21 - auVar29._0_4_) * 360.0 * fVar27 + (this->m_lastInputAngles).v[0];
-      fVar23 = (-(fVar23 * 57.295776 * auVar34._0_4_ * fVar20) - (this->m_lastInputAngles).v[1]) *
+      auVar28 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar16->_padding_ + 4)));
+      fVar26 = I_fclamp(auVar28._0_4_ * (pdVar1->current).value,0.0,auVar30._0_4_);
+      fVar20 = (fVar20 - (this->m_lastInputAngles).v[0]) * 0.0027777778;
+      auVar28._8_8_ = 0;
+      auVar28._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+      auVar27._4_12_ = SUB1612(auVar28 << 0x40,4);
+      auVar27._0_4_ = fVar20 + 0.5;
+      auVar29._0_12_ = ZEXT812(0);
+      auVar29._12_4_ = 0;
+      auVar28 = vroundss_avx(auVar29,auVar27,1);
+      fVar20 = (fVar20 - auVar28._0_4_) * 360.0 * fVar26 + (this->m_lastInputAngles).v[0];
+      fVar22 = (-(fVar22 * 57.295776 * auVar33._0_4_ * fVar19) - (this->m_lastInputAngles).v[1]) *
                0.0027777778;
-      auVar34 = vroundss_avx(auVar30,ZEXT416((uint)(fVar23 + 0.5)),1);
-      fVar20 = (this->m_lastInputAngles).v[2];
-      fVar24 = fVar20 * -0.0027777778;
-      fVar23 = (fVar23 - auVar34._0_4_) * 360.0 * fVar27 + (this->m_lastInputAngles).v[1];
-      (this->m_updatedPos).v[0] = fVar22;
-      (this->m_updatedPos).v[1] = fVar25;
-      (this->m_updatedPos).v[2] = fVar26;
-      auVar34 = vroundss_avx(auVar30,ZEXT416((uint)(fVar24 + 0.5)),1);
-      (this->m_updatedAngles).v[0] = fVar21;
-      (this->m_updatedAngles).v[1] = fVar23;
-      fVar20 = (fVar24 - auVar34._0_4_) * 360.0 * fVar27 + fVar20;
-      (this->m_updatedAngles).v[2] = fVar20;
-      (this->m_lastInputAngles).v[0] = fVar21;
-      (this->m_lastInputAngles).v[1] = fVar23;
-      (this->m_lastInputAngles).v[2] = fVar20;
+      auVar33 = vroundss_avx(auVar29,ZEXT416((uint)(fVar22 + 0.5)),1);
+      fVar19 = (this->m_lastInputAngles).v[2];
+      fVar23 = fVar19 * -0.0027777778;
+      fVar22 = (fVar22 - auVar33._0_4_) * 360.0 * fVar26 + (this->m_lastInputAngles).v[1];
+      (this->m_updatedPos).v[0] = fVar21;
+      (this->m_updatedPos).v[1] = fVar24;
+      (this->m_updatedPos).v[2] = fVar25;
+      auVar33 = vroundss_avx(auVar29,ZEXT416((uint)(fVar23 + 0.5)),1);
+      (this->m_updatedAngles).v[0] = fVar20;
+      (this->m_updatedAngles).v[1] = fVar22;
+      fVar19 = (fVar23 - auVar33._0_4_) * 360.0 * fVar26 + fVar19;
+      (this->m_updatedAngles).v[2] = fVar19;
+      (this->m_lastInputAngles).v[0] = fVar20;
+      (this->m_lastInputAngles).v[1] = fVar22;
+      (this->m_lastInputAngles).v[2] = fVar19;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -3490,7 +3521,7 @@ FreeCamActiveCameraState::HandleInputsInternal
 
 void __thiscall
 FreeCamActiveCameraState::HandleMovementsInternal
-          (FreeCamActiveCameraState *this,LocalClientNum_t param_1)
+          (FreeCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
@@ -3516,8 +3547,8 @@ FreeCamActiveCameraState::HandleMovementsInternal
   
   local_a0 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pCVar9 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pCVar10 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar9 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  pCVar10 = ClActiveClientMP::GetClientMP(localClientNum);
   fVar14 = this->m_entryFoV;
   if (pCVar10 == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3582,14 +3613,15 @@ FreeCamActiveCameraState::HandleMovementsInternal
   fVar14 = I_fclamp(fVar14,65.0,110.0);
   this->m_entryFoV = fVar14;
   this->m_cameraManager->m_mlgCurrentCameraFoV = fVar14;
-  kVar6 = CL_Keys_GetBoundKey(param_1,CODCASTER_FREECAM,BIND_CODCASTER_PLAYERCARD,PRIMARY,true);
-  iVar8 = CL_Keys_IsKeyDown(param_1,(uint)kVar6);
+  kVar6 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_FREECAM,BIND_CODCASTER_PLAYERCARD,PRIMARY,
+                              true);
+  iVar8 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar6);
   if (iVar8 == 0) {
     this->m_cameraManager->m_mlgTargetCameraFoV = fVar14;
   }
   else {
     pCVar4 = this->m_cameraManager;
-    fVar14 = CG_View_GetFovDvarDefaultValue(param_1);
+    fVar14 = CG_View_GetFovDvarDefaultValue(localClientNum);
     pCVar4->m_mlgTargetCameraFoV = fVar14;
   }
   pvVar13 = local_b8;
@@ -3605,12 +3637,12 @@ FreeCamActiveCameraState::HandleMovementsInternal
 
 AerialCamEnteringCameraState * __thiscall
 AerialCamEnteringCameraState::AerialCamEnteringCameraState
-          (AerialCamEnteringCameraState *this,CgMLGCameraManager *param_1)
+          (AerialCamEnteringCameraState *this,CgMLGCameraManager *cameraManager)
 
 {
-  this->m_cameraManager = param_1;
+  this->m_cameraManager = cameraManager;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (CgMLGCameraManager *)0x0) {
+  if (cameraManager == (CgMLGCameraManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x5d4,ASSERT_TYPE_ASSERT,"(cameraManager)","%s");
@@ -3652,7 +3684,7 @@ AerialCamEnteringCameraState::GetCameraState(AerialCamEnteringCameraState *this)
 
 void __thiscall
 AerialCamEnteringCameraState::EnterState
-          (AerialCamEnteringCameraState *this,LocalClientNum_t param_1)
+          (AerialCamEnteringCameraState *this,LocalClientNum_t localClientNum)
 
 {
   undefined4 uVar1;
@@ -3670,12 +3702,12 @@ AerialCamEnteringCameraState::EnterState
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
   this->m_cameraManager->m_shouldRenderThirdPerson = true;
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   RefdefView_GetOrg((RefdefView *)&pCVar4->_padding_,&local_98);
   fVar6 = *(float *)&pCVar4->_padding_;
   fVar7 = *(float *)((longlong)&pCVar4->_padding_ + 4);
   fVar8 = *(float *)&pCVar4->_padding_;
-  pCVar5 = CG_GetViewFovBySpace(&local_a8,param_1,CG_FovSpace_Scene,false);
+  pCVar5 = CG_GetViewFovBySpace(&local_a8,localClientNum,CG_FovSpace_Scene,false);
   pCVar2 = this->m_cameraManager;
   uVar1 = pCVar5->finalFov;
   (pCVar2->m_mlgCurrentCameraPos).v[0] = local_98.v[0];
@@ -3698,7 +3730,7 @@ AerialCamEnteringCameraState::EnterState
   (pCVar2->m_mlgTargetCameraPos).v[0] = local_98.v[0];
   (pCVar2->m_mlgTargetCameraPos).v[1] = local_98.v[1];
   (pCVar2->m_mlgTargetCameraPos).v[2] = local_98.v[2];
-  fVar6 = CG_View_GetFovDvarDefaultValue(param_1);
+  fVar6 = CG_View_GetFovDvarDefaultValue(localClientNum);
   pCVar2->m_mlgTargetCameraFoV = fVar6;
   return;
 }
@@ -3710,7 +3742,8 @@ AerialCamEnteringCameraState::EnterState
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-AerialCamEnteringCameraState::ExitState(AerialCamEnteringCameraState *this,LocalClientNum_t param_1)
+AerialCamEnteringCameraState::ExitState
+          (AerialCamEnteringCameraState *this,LocalClientNum_t __formal)
 
 {
   ulonglong uVar1;
@@ -3746,14 +3779,14 @@ AerialCamEnteringCameraState::ExitState(AerialCamEnteringCameraState *this,Local
 
 CameraStateInterface * __thiscall
 AerialCamEnteringCameraState::UpdateState
-          (AerialCamEnteringCameraState *this,LocalClientNum_t param_1)
+          (AerialCamEnteringCameraState *this,LocalClientNum_t localClientNum)
 
 {
   CoDCasterCameraType CVar1;
   CameraStateInterface *pCVar2;
   CoDCasterCameraState local_res8 [8];
   
-  CVar1 = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,param_1);
+  CVar1 = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,localClientNum);
   if (CVar1 == FREE) {
     local_res8[0] = FREECAM_ENTERING;
   }
@@ -3763,7 +3796,8 @@ AerialCamEnteringCameraState::UpdateState
       local_res8[0] = AERIALCAM_ACTIVE;
     }
   }
-  pCVar2 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_res8);
+  pCVar2 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_res8)
+  ;
   return pCVar2;
 }
 
@@ -3772,12 +3806,12 @@ AerialCamEnteringCameraState::UpdateState
 
 AerialCamActiveCameraState * __thiscall
 AerialCamActiveCameraState::AerialCamActiveCameraState
-          (AerialCamActiveCameraState *this,CgMLGCameraManager *param_1)
+          (AerialCamActiveCameraState *this,CgMLGCameraManager *cameraManager)
 
 {
-  this->m_cameraManager = param_1;
+  this->m_cameraManager = cameraManager;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (CgMLGCameraManager *)0x0) {
+  if (cameraManager == (CgMLGCameraManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x606,ASSERT_TYPE_ASSERT,"(cameraManager)","%s");
@@ -3830,7 +3864,8 @@ AerialCamActiveCameraState::GetCameraState(AerialCamActiveCameraState *this)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __thiscall
-AerialCamActiveCameraState::EnterState(AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+AerialCamActiveCameraState::EnterState
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
@@ -3847,15 +3882,15 @@ AerialCamActiveCameraState::EnterState(AerialCamActiveCameraState *this,LocalCli
   CgGlobalsMP *pCVar12;
   characterInfo_t *pcVar13;
   MLGSpectatorClientInfo *pMVar14;
-  centity_t *pcVar15;
-  byte bVar17;
-  longlong lVar16;
-  int iVar18;
-  float fVar19;
+  centity_t *pose;
+  byte bVar16;
+  longlong lVar15;
+  int iVar17;
+  float fVar18;
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar23 [64];
   undefined1 auVar22 [64];
+  undefined1 auVar21 [64];
   
   pdVar5 = DVARFLT_cg_mlg_aerialcam_pitch;
   if (DVARFLT_cg_mlg_aerialcam_pitch == (dvar_t *)0x0) {
@@ -3865,15 +3900,15 @@ AerialCamActiveCameraState::EnterState(AerialCamActiveCameraState *this,LocalCli
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_aerialcam_pitch);
   pdVar6 = DVARFLT_cg_mlg_aerialcam_base_vertical_distance;
-  auVar23 = ZEXT464((pdVar5->current).unsignedInt);
+  auVar22 = ZEXT464((pdVar5->current).unsignedInt);
   if (DVARFLT_cg_mlg_aerialcam_base_vertical_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_aerialcam_base_vertical_distance);
-  fVar19 = (float)(pdVar6->current).integer;
-  lVar16 = 0xc;
+  fVar18 = (float)(pdVar6->current).integer;
+  lVar15 = 0xc;
   pPVar7 = this->m_arrowFx;
   do {
     pPVar9 = pPVar7;
@@ -3894,8 +3929,8 @@ AerialCamActiveCameraState::EnterState(AerialCamActiveCameraState *this,LocalCli
     pPVar9[0xd] = PARTICLE_SYSTEM_INVALID_HANDLE;
     pPVar9[0xe] = PARTICLE_SYSTEM_INVALID_HANDLE;
     pPVar9[0xf] = PARTICLE_SYSTEM_INVALID_HANDLE;
-    lVar16 = lVar16 + -1;
-  } while (lVar16 != 0);
+    lVar15 = lVar15 + -1;
+  } while (lVar15 != 0);
   pPVar7[0] = PARTICLE_SYSTEM_INVALID_HANDLE;
   pPVar7[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
   pPVar9[0x12] = PARTICLE_SYSTEM_INVALID_HANDLE;
@@ -3904,89 +3939,88 @@ AerialCamActiveCameraState::EnterState(AerialCamActiveCameraState *this,LocalCli
   pPVar9[0x15] = PARTICLE_SYSTEM_INVALID_HANDLE;
   pPVar9[0x16] = PARTICLE_SYSTEM_INVALID_HANDLE;
   pPVar9[0x17] = PARTICLE_SYSTEM_INVALID_HANDLE;
-  auVar21._0_12_ = ZEXT812(0);
-  auVar21._12_4_ = 0;
-  auVar22 = ZEXT1664(auVar21);
-  auVar20 = vunpcklps_avx(auVar21,auVar21);
+  auVar20._0_12_ = ZEXT812(0);
+  auVar20._12_4_ = 0;
+  auVar21 = ZEXT1664(auVar20);
+  auVar19 = vunpcklps_avx(auVar20,auVar20);
   this->m_cameraManager->m_shouldRenderThirdPerson = true;
   pCVar4 = this->m_cameraManager;
-  *(longlong *)&this->m_currentOffset = auVar20._0_8_;
-  auVar20 = vunpcklps_avx(auVar23._0_16_,auVar21);
-  (this->m_currentOffset).v[2] = fVar19;
-  *(longlong *)&this->m_currentAngles = auVar20._0_8_;
+  *(longlong *)&this->m_currentOffset = auVar19._0_8_;
+  auVar19 = vunpcklps_avx(auVar22._0_16_,auVar20);
+  (this->m_currentOffset).v[2] = fVar18;
+  *(longlong *)&this->m_currentAngles = auVar19._0_8_;
   (this->m_currentAngles).v[2] = 0.0;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  iVar18 = pcVar10->clientNum;
-  pCVar11 = CgMLGSpectator::GetMLGSpectator(param_1);
-  pCVar12 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  iVar17 = pcVar10->clientNum;
+  pCVar11 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  pCVar12 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   pcVar13 = CG_GetCharacterInfo((cg_t *)pCVar12,(int)pCVar12->_padding_);
   iVar2._0_1_ = pcVar13->team;
   iVar2._1_1_ = pcVar13->field_0xd;
   iVar2._2_2_ = pcVar13->_padding_;
   if (iVar2 == 0xca) {
-    pMVar14 = CgMLGSpectator::GetMLGSpectatorClientInfo(pCVar11,iVar18);
-    bVar17 = (byte)((uint)pMVar14->cameraAerialFocusedClient >> 0x18);
+    pMVar14 = CgMLGSpectator::GetMLGSpectatorClientInfo(pCVar11,iVar17);
+    bVar16 = (byte)((uint)pMVar14->cameraAerialFocusedClient >> 0x18);
   }
   else {
-    bVar17 = (byte)((uint)pCVar4->m_localFocusedPlayer >> 0x18);
+    bVar16 = (byte)((uint)pCVar4->m_localFocusedPlayer >> 0x18);
   }
   pCVar4 = this->m_cameraManager;
   this->m_focusOnBarycenter = false;
-  this->m_lastLockStatus = (bool)(bVar17 >> 7 ^ 1);
+  this->m_lastLockStatus = (bool)(bVar16 >> 7 ^ 1);
   *(undefined8 *)&this->m_groundPosition = *(undefined8 *)&pCVar4->m_mlgCurrentCameraPos;
   (this->m_groundPosition).v[2] = (pCVar4->m_mlgCurrentCameraPos).v[2];
   this->m_lastFollowedClientNum = -1;
   this->m_elapsedTransitionTime = 0.0;
   this->m_currentTransitionDuration = 0.0;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  iVar18 = pcVar10->clientNum;
-  pCVar11 = CgMLGSpectator::GetMLGSpectator(param_1);
-  pCVar12 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  iVar17 = pcVar10->clientNum;
+  pCVar11 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  pCVar12 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   pcVar13 = CG_GetCharacterInfo((cg_t *)pCVar12,(int)pCVar12->_padding_);
   iVar3._0_1_ = pcVar13->team;
   iVar3._1_1_ = pcVar13->field_0xd;
   iVar3._2_2_ = pcVar13->_padding_;
   if (iVar3 == 0xca) {
-    pMVar14 = CgMLGSpectator::GetMLGSpectatorClientInfo(pCVar11,iVar18);
-    iVar18 = pMVar14->cameraAerialFocusedClient;
+    pMVar14 = CgMLGSpectator::GetMLGSpectatorClientInfo(pCVar11,iVar17);
+    iVar17 = pMVar14->cameraAerialFocusedClient;
   }
   else {
-    iVar18 = pCVar4->m_localFocusedPlayer;
+    iVar17 = pCVar4->m_localFocusedPlayer;
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  cVar8 = (**(code **)(*(longlong *)pcVar10 + 0x48))(pcVar10,iVar18);
-  fVar19 = auVar23._0_4_;
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  cVar8 = (**(code **)(*(longlong *)pcVar10 + 0x48))(pcVar10,iVar17);
+  fVar18 = auVar22._0_4_;
   if (cVar8 != '\0') {
-    pcVar13 = CG_GetCharacterInfo(pcVar10,iVar18);
-    fVar19 = auVar23._0_4_;
+    pcVar13 = CG_GetCharacterInfo(pcVar10,iVar17);
+    fVar18 = auVar22._0_4_;
     if (pcVar13 != (characterInfo_t *)0x0) {
-      pcVar15 = CG_GetEntity(param_1,pcVar13->entityNum);
-      fVar19 = auVar23._0_4_;
-      if ((pcVar15 != (centity_t *)0x0) && (((pcVar15->nextState).eType - ET_PLAYER & 0xffef) == 0))
-      {
-        CG_GetPoseOrigin(&pcVar15->pose,&this->m_groundPosition);
-        fVar19 = auVar23._0_4_;
+      pose = CG_GetEntity(localClientNum,pcVar13->entityNum);
+      fVar18 = auVar22._0_4_;
+      if ((pose != (centity_t *)0x0) && (((pose->nextState).eType - ET_PLAYER & 0xffef) == 0)) {
+        CG_GetPoseOrigin(&pose->pose,&this->m_groundPosition);
+        fVar18 = auVar22._0_4_;
         goto LAB_141ed895d;
       }
     }
   }
   uVar1 = *(ulonglong *)&this->m_cameraManager->m_mlgCurrentCameraPos;
-  auVar20._8_8_ = 0;
-  auVar20._0_8_ = uVar1;
-  auVar20 = vshufps_avx(auVar20,auVar20,0x55);
-  (this->m_groundPosition).v[1] = auVar20._0_4_;
+  auVar19._8_8_ = 0;
+  auVar19._0_8_ = uVar1;
+  auVar19 = vshufps_avx(auVar19,auVar19,0x55);
+  (this->m_groundPosition).v[1] = auVar19._0_4_;
   (this->m_groundPosition).v[0] = (float)uVar1;
   (this->m_groundPosition).v[2] = 0.0;
 LAB_141ed895d:
   pCVar4 = this->m_cameraManager;
-  (pCVar4->m_mlgTargetCameraAngles).v[0] = fVar19;
+  (pCVar4->m_mlgTargetCameraAngles).v[0] = fVar18;
   *(undefined8 *)((longlong)&pCVar4->m_mlgTargetCameraAngles + 4) = 0;
   pCVar4 = this->m_cameraManager;
-  fVar19 = CG_View_GetFovDvarDefaultValue(param_1);
-  pCVar4->m_mlgTargetCameraFoV = fVar19;
-  auVar20 = vunpcklps_avx(auVar22._0_16_,auVar22._0_16_);
-  *(longlong *)&this->m_lastInputVector = auVar20._0_8_;
-  (this->m_lastInputVector).v[2] = auVar22._0_4_;
+  fVar18 = CG_View_GetFovDvarDefaultValue(localClientNum);
+  pCVar4->m_mlgTargetCameraFoV = fVar18;
+  auVar19 = vunpcklps_avx(auVar21._0_16_,auVar21._0_16_);
+  *(longlong *)&this->m_lastInputVector = auVar19._0_8_;
+  (this->m_lastInputVector).v[2] = auVar21._0_4_;
   return;
 }
 
@@ -4014,7 +4048,8 @@ LAB_141ed895d:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-AerialCamActiveCameraState::ExitState(AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+AerialCamActiveCameraState::ExitState
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
@@ -4046,7 +4081,7 @@ AerialCamActiveCameraState::ExitState(AerialCamActiveCameraState *this,LocalClie
   pCVar3->m_mlgTargetCameraFoV = pCVar3->m_mlgCurrentCameraFoV;
   do {
     if (*pPVar4 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                            ,0x362,ASSERT_TYPE_ASSERT,
@@ -4054,7 +4089,7 @@ AerialCamActiveCameraState::ExitState(AerialCamActiveCameraState *this,LocalClie
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      ParticleManager::StopSystem(g_particleManager + (int)param_1,*pPVar4);
+      ParticleManager::StopSystem(g_particleManager + (int)localClientNum,*pPVar4);
       *pPVar4 = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
     pPVar4 = pPVar4 + 1;
@@ -4093,7 +4128,7 @@ AerialCamActiveCameraState::ExitState(AerialCamActiveCameraState *this,LocalClie
 
 void __thiscall
 AerialCamActiveCameraState::HandleInputsInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -4125,33 +4160,34 @@ AerialCamActiveCameraState::HandleInputsInternal
   undefined1 auVar27 [16];
   undefined1 auVar28 [64];
   
-  pCVar13 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  kVar2 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_UP,PRIMARY,true);
-  kVar3 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_DOWN,PRIMARY,true
-                             );
-  kVar4 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_FORWARD,PRIMARY,
-                              true);
-  kVar5 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_BACKWARD,PRIMARY,
-                              true);
-  kVar6 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_LEFT,PRIMARY,true
-                             );
-  kVar7 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_RIGHT,PRIMARY,
-                              true);
-  kVar8 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_SPEEDUP,PRIMARY,
-                              true);
-  kVar9 = CL_Keys_GetBoundKey(param_1,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_SLOWDOWN,PRIMARY,
-                              true);
+  pCVar13 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  kVar2 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_UP,PRIMARY
+                              ,true);
+  kVar3 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_DOWN,
+                              PRIMARY,true);
+  kVar4 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_FORWARD,
+                              PRIMARY,true);
+  kVar5 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_BACKWARD,
+                              PRIMARY,true);
+  kVar6 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_LEFT,
+                              PRIMARY,true);
+  kVar7 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_RIGHT,
+                              PRIMARY,true);
+  kVar8 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_SPEEDUP,
+                              PRIMARY,true);
+  kVar9 = CL_Keys_GetBoundKey(localClientNum,CODCASTER_AERIALCAM,BIND_CODCASTER_MLGCAMERA_SLOWDOWN,
+                              PRIMARY,true);
   pcVar14 = Com_Keys_GetCommandForBinding(0xe6);
-  iVar10 = CG_MLG_GetGamepadKeyNum(param_1,pcVar14);
+  iVar10 = CG_MLG_GetGamepadKeyNum(localClientNum,pcVar14);
   pcVar14 = Com_Keys_GetCommandForBinding(0xe7);
-  iVar11 = CG_MLG_GetGamepadKeyNum(param_1,pcVar14);
+  iVar11 = CG_MLG_GetGamepadKeyNum(localClientNum,pcVar14);
   iVar15 = 0;
-  iVar12 = CL_Keys_IsKeyDown(param_1,(uint)kVar8);
-  if ((iVar12 != 0) || (iVar10 = CL_Keys_IsKeyDown(param_1,iVar10), iVar10 != 0)) {
+  iVar12 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar8);
+  if ((iVar12 != 0) || (iVar10 = CL_Keys_IsKeyDown(localClientNum,iVar10), iVar10 != 0)) {
     iVar15 = 1;
   }
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar9);
-  if ((iVar10 != 0) || (iVar10 = CL_Keys_IsKeyDown(param_1,iVar11), iVar10 != 0)) {
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar9);
+  if ((iVar10 != 0) || (iVar10 = CL_Keys_IsKeyDown(localClientNum,iVar11), iVar10 != 0)) {
     iVar15 = iVar15 + -1;
   }
   pdVar1 = DVARFLT_cg_mlg_freecam_speed_base;
@@ -4172,10 +4208,10 @@ AerialCamActiveCameraState::HandleInputsInternal
     Dvar_CheckFrontendServerThread(pdVar1);
     fVar22 = fVar22 * (pdVar1->current).value;
   }
-  fVar16 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LSTICK_Y);
-  fVar17 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LSTICK_X);
-  fVar18 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LTRIGGER);
-  fVar19 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RTRIGGER);
+  fVar16 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LSTICK_Y);
+  fVar17 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LSTICK_X);
+  fVar18 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LTRIGGER);
+  fVar19 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RTRIGGER);
   auVar23 = ZEXT464(0x3f800000);
   auVar24._0_12_ = ZEXT812(0);
   auVar24._12_4_ = 0;
@@ -4198,28 +4234,28 @@ AerialCamActiveCameraState::HandleInputsInternal
   auVar27 = vunpcklps_avx(auVar24,auVar24);
   *(longlong *)&this->m_currentAngles = auVar27._0_8_;
   (this->m_currentAngles).v[2] = 0.0;
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar4);
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar4);
   if (iVar10 != 0) {
     fVar16 = fVar16 + auVar23._0_4_;
   }
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar5);
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar5);
   fVar19 = -1.0;
   if (iVar10 != 0) {
     fVar16 = fVar16 + -1.0;
   }
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar6);
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar6);
   if (iVar10 != 0) {
     fVar17 = fVar17 + fVar19;
   }
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar7);
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar7);
   if (iVar10 != 0) {
     fVar17 = fVar17 + auVar23._0_4_;
   }
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar2);
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar2);
   if (iVar10 != 0) {
     fVar18 = fVar18 + auVar23._0_4_;
   }
-  iVar10 = CL_Keys_IsKeyDown(param_1,(uint)kVar3);
+  iVar10 = CL_Keys_IsKeyDown(localClientNum,(uint)kVar3);
   pdVar1 = DVARFLT_cg_mlg_cam_smooth_factor;
   if (iVar10 != 0) {
     fVar18 = fVar18 + fVar19;
@@ -4254,7 +4290,7 @@ AerialCamActiveCameraState::HandleInputsInternal
     if (DVARFLT_cg_mlg_aerialcam_maximal_tether_radius != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_aerialcam_maximal_tether_radius);
       fVar22 = (pdVar1->current).value;
-      iVar10 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
+      iVar10 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
       if (-1 < iVar10) {
         fVar16 = (this->m_currentOffset).v[0];
         fVar17 = fVar16 * fVar16 + (this->m_currentOffset).v[1] * (this->m_currentOffset).v[1];
@@ -4290,40 +4326,40 @@ AerialCamActiveCameraState::HandleInputsInternal
 
 void __thiscall
 AerialCamActiveCameraState::ApplyOffsetInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   float fVar1;
-  float fVar2;
-  undefined8 uVar3;
+  float min;
+  undefined8 uVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  CgMLGCameraManager *pCVar6;
+  CgMLGCameraManager *pCVar5;
+  float max;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
   float fStack_a4;
   
-  pdVar4 = DVARFLT_cg_mlg_aerialcam_horizontal_distance_factor;
+  pdVar3 = DVARFLT_cg_mlg_aerialcam_horizontal_distance_factor;
   if (DVARFLT_cg_mlg_aerialcam_horizontal_distance_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_aerialcam_horizontal_distance_factor);
-  pdVar5 = DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance;
-  fVar8 = (pdVar4->current).value;
-  uVar3 = *(undefined8 *)&this->m_cameraManager->m_mlgTargetCameraAngles;
-  fVar9 = (this->m_currentOffset).v[0] + (this->m_groundPosition).v[0];
-  fVar13 = (this->m_currentOffset).v[1] + (this->m_groundPosition).v[1];
-  fVar12 = (this->m_cameraManager->m_mlgTargetCameraAngles).v[2] + (this->m_currentAngles).v[2];
-  fVar10 = (this->m_groundPosition).v[2];
-  fVar11 = (float)uVar3 + (this->m_currentAngles).v[0];
-  fStack_a4 = (float)((ulonglong)uVar3 >> 0x20);
+  pdVar4 = DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance;
+  fVar6 = (pdVar3->current).value;
+  uVar2 = *(undefined8 *)&this->m_cameraManager->m_mlgTargetCameraAngles;
+  fVar7 = (this->m_currentOffset).v[0] + (this->m_groundPosition).v[0];
+  fVar11 = (this->m_currentOffset).v[1] + (this->m_groundPosition).v[1];
+  fVar10 = (this->m_cameraManager->m_mlgTargetCameraAngles).v[2] + (this->m_currentAngles).v[2];
+  fVar8 = (this->m_groundPosition).v[2];
+  fVar9 = (float)uVar2 + (this->m_currentAngles).v[0];
+  fStack_a4 = (float)((ulonglong)uVar2 >> 0x20);
   fStack_a4 = fStack_a4 + (this->m_currentAngles).v[1];
   if (DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4331,11 +4367,11 @@ AerialCamActiveCameraState::ApplyOffsetInternal
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance);
-  pdVar4 = DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance;
-  pCVar6 = this->m_cameraManager;
+  pdVar3 = DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance;
+  pCVar5 = this->m_cameraManager;
   fVar1 = (this->m_groundPosition).v[2];
-  fVar2 = pCVar6->m_aerialMinHeight;
-  if (fVar2 < fVar1 + (pdVar5->current).value) {
+  min = pCVar5->m_aerialMinHeight;
+  if (min < fVar1 + (pdVar4->current).value) {
     if (DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4343,23 +4379,23 @@ AerialCamActiveCameraState::ApplyOffsetInternal
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_aerialcam_minimal_vertical_distance);
     fVar1 = (this->m_groundPosition).v[2];
-    fVar2 = fVar1 + (pdVar4->current).value;
-    pCVar6 = this->m_cameraManager;
+    min = fVar1 + (pdVar3->current).value;
+    pCVar5 = this->m_cameraManager;
   }
-  fVar7 = pCVar6->m_aerialMaxHeight;
-  if (fVar2 <= fVar7) {
-    fVar7 = I_fclamp((this->m_currentOffset).v[2],fVar2,fVar7);
+  max = pCVar5->m_aerialMaxHeight;
+  if (min <= max) {
+    max = I_fclamp((this->m_currentOffset).v[2],min,max);
     fVar1 = (this->m_groundPosition).v[2];
-    pCVar6 = this->m_cameraManager;
+    pCVar5 = this->m_cameraManager;
   }
-  (this->m_currentOffset).v[2] = fVar7;
-  (pCVar6->m_mlgTargetCameraPos).v[1] = fVar13;
-  (pCVar6->m_mlgTargetCameraPos).v[0] = fVar9 - (fVar7 - fVar1) / fVar8;
-  (pCVar6->m_mlgTargetCameraPos).v[2] = fVar10 + (fVar7 - fVar1);
-  pCVar6 = this->m_cameraManager;
-  (pCVar6->m_mlgTargetCameraAngles).v[0] = fVar11;
-  (pCVar6->m_mlgTargetCameraAngles).v[1] = fStack_a4;
-  (pCVar6->m_mlgTargetCameraAngles).v[2] = fVar12;
+  (this->m_currentOffset).v[2] = max;
+  (pCVar5->m_mlgTargetCameraPos).v[1] = fVar11;
+  (pCVar5->m_mlgTargetCameraPos).v[0] = fVar7 - (max - fVar1) / fVar6;
+  (pCVar5->m_mlgTargetCameraPos).v[2] = fVar8 + (max - fVar1);
+  pCVar5 = this->m_cameraManager;
+  (pCVar5->m_mlgTargetCameraAngles).v[0] = fVar9;
+  (pCVar5->m_mlgTargetCameraAngles).v[1] = fStack_a4;
+  (pCVar5->m_mlgTargetCameraAngles).v[2] = fVar10;
   return;
 }
 
@@ -4386,7 +4422,7 @@ AerialCamActiveCameraState::ApplyOffsetInternal
 
 void __thiscall
 AerialCamActiveCameraState::UpdatePositionInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -4401,12 +4437,12 @@ AerialCamActiveCameraState::UpdatePositionInternal
   undefined1 auVar10 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
+  float max;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
+  float fVar18;
   float fVar19;
-  float fVar20;
   float local_128;
   float local_120;
   float local_11c;
@@ -4429,24 +4465,24 @@ AerialCamActiveCameraState::UpdatePositionInternal
   auVar10._8_8_ = 0;
   auVar10._0_8_ = uVar2;
   auVar11 = ZEXT1664(auVar10);
-  fVar16 = (pCVar3->m_mlgCurrentCameraAngles).v[2];
-  fVar19 = pCVar3->m_mlgCurrentCameraFoV;
+  fVar15 = (pCVar3->m_mlgCurrentCameraAngles).v[2];
+  fVar18 = pCVar3->m_mlgCurrentCameraFoV;
   local_128 = pCVar3->m_mlgTargetCameraFoV;
-  fVar17 = (pCVar3->m_mlgCurrentCameraPos).v[2];
+  fVar16 = (pCVar3->m_mlgCurrentCameraPos).v[2];
   local_11c = (pCVar3->m_mlgTargetCameraPos).v[2];
-  fVar20 = (pCVar3->m_mlgTargetCameraAngles).v[2];
+  fVar19 = (pCVar3->m_mlgTargetCameraAngles).v[2];
   fVar8 = (float)uVar2 - fVar9;
   fStack_ec = (float)(uVar2 >> 0x20);
-  auVar18 = ZEXT464((uint)fVar5);
-  fVar4 = local_11c - fVar17;
+  auVar17 = ZEXT464((uint)fVar5);
+  fVar4 = local_11c - fVar16;
   local_120 = fStack_ec;
-  if (((fVar9 == 0.0) && (fVar5 == 0.0)) && (fVar17 == 0.0)) {
-    fVar17 = (pCVar3->m_mlgTargetCameraPos).v[2];
+  if (((fVar9 == 0.0) && (fVar5 == 0.0)) && (fVar16 == 0.0)) {
+    fVar16 = (pCVar3->m_mlgTargetCameraPos).v[2];
     auVar10 = vshufps_avx(auVar10,auVar10,0x55);
-    auVar18 = ZEXT1664(auVar10);
+    auVar17 = ZEXT1664(auVar10);
     fVar9 = (float)uVar2;
   }
-  fVar15 = 1.0;
+  max = 1.0;
   local_100 = (float)*(undefined8 *)&pCVar3->m_mlgTargetCameraAngles;
   fStack_fc = (float)((ulonglong)*(undefined8 *)&pCVar3->m_mlgTargetCameraAngles >> 0x20);
   if (1.0 <= (fStack_ec - fVar5) * (fStack_ec - fVar5) + fVar8 * fVar8 + fVar4 * fVar4) {
@@ -4454,7 +4490,7 @@ AerialCamActiveCameraState::UpdatePositionInternal
     fVar8 = this->m_currentTransitionDuration;
     if (fVar4 <= fVar8) {
       if (fVar4 == 0.0) {
-        fVar8 = CG_MLG_GetTransitionDuration(param_1);
+        fVar8 = CG_MLG_GetTransitionDuration(localClientNum);
         auVar13 = auVar14._0_16_;
         fVar4 = this->m_elapsedTransitionTime;
         this->m_currentTransitionDuration = fVar8;
@@ -4462,15 +4498,15 @@ AerialCamActiveCameraState::UpdatePositionInternal
       auVar10 = vunpcklps_avx(auVar13,auVar13);
       *(longlong *)&this->m_lastInputVector = auVar10._0_8_;
       (this->m_lastInputVector).v[2] = auVar13._0_4_;
-      fVar8 = I_fclamp(fVar4 / fVar8,0.0,fVar15);
+      fVar8 = I_fclamp(fVar4 / fVar8,0.0,max);
       if (0.5 <= fVar8) {
-        fVar8 = (4.0 - fVar8 * 2.0) * fVar8 - fVar15;
+        fVar8 = (4.0 - fVar8 * 2.0) * fVar8 - max;
       }
       else {
         fVar8 = fVar8 * 2.0 * fVar8;
       }
-      local_120 = (fStack_ec - auVar18._0_4_) * fVar8 + auVar18._0_4_;
-      local_11c = (local_11c - fVar17) * fVar8 + fVar17;
+      local_120 = (fStack_ec - auVar17._0_4_) * fVar8 + auVar17._0_4_;
+      local_11c = (local_11c - fVar16) * fVar8 + fVar16;
       local_e0 = (float)uVar1;
       fVar4 = (local_100 - local_e0) * 0.0027777778;
       auVar12._0_12_ = ZEXT812(0);
@@ -4481,36 +4517,36 @@ AerialCamActiveCameraState::UpdatePositionInternal
       fVar4 = (fStack_fc - fStack_dc) * 0.0027777778;
       auVar10 = vroundss_avx(auVar12,ZEXT416((uint)(fVar4 + 0.5)),1);
       fStack_fc = (fVar4 - auVar10._0_4_) * 360.0 * fVar8 + fStack_dc;
-      fVar20 = (fVar20 - fVar16) * 0.0027777778;
-      auVar10 = vroundss_avx(auVar12,ZEXT416((uint)(fVar20 + 0.5)),1);
+      fVar19 = (fVar19 - fVar15) * 0.0027777778;
+      auVar10 = vroundss_avx(auVar12,ZEXT416((uint)(fVar19 + 0.5)),1);
       auVar11 = ZEXT464((uint)((auVar11._0_4_ - fVar9) * fVar8 + fVar9));
-      fVar20 = (fVar20 - auVar10._0_4_) * 360.0 * fVar8 + fVar16;
-      local_128 = (fVar15 - fVar8) * fVar19 + fVar8 * local_128;
+      fVar19 = (fVar19 - auVar10._0_4_) * 360.0 * fVar8 + fVar15;
+      local_128 = (max - fVar8) * fVar18 + fVar8 * local_128;
     }
   }
-  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   pdVar6 = DVARFLT_cg_mlg_cam_smooth_factor;
   if (DVARFLT_cg_mlg_cam_smooth_factor != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
     auVar10 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)&pCVar7->_padding_ + 4)));
-    fVar8 = I_fclamp(auVar10._0_4_ * (pdVar6->current).value,0.0,fVar15);
+    fVar8 = I_fclamp(auVar10._0_4_ * (pdVar6->current).value,0.0,max);
     pdVar6 = DVARFLT_cg_mlg_cam_smooth_factor;
     fVar9 = (auVar11._0_4_ - fVar9) * fVar8 + fVar9;
-    fVar16 = (local_120 - auVar18._0_4_) * fVar8 + auVar18._0_4_;
-    fVar17 = (local_11c - fVar17) * fVar8 + fVar17;
+    fVar15 = (local_120 - auVar17._0_4_) * fVar8 + auVar17._0_4_;
+    fVar16 = (local_11c - fVar16) * fVar8 + fVar16;
     if (DVARFLT_cg_mlg_cam_smooth_factor != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARFLT_cg_mlg_cam_smooth_factor);
       fVar8 = I_fclamp((float)*(int *)((longlong)&pCVar7->_padding_ + 4) * (pdVar6->current).value,
-                       0.0,fVar15);
+                       0.0,max);
       pCVar3 = this->m_cameraManager;
       (pCVar3->m_mlgCurrentCameraPos).v[0] = fVar9;
-      (pCVar3->m_mlgCurrentCameraPos).v[1] = fVar16;
-      (pCVar3->m_mlgCurrentCameraPos).v[2] = fVar17;
+      (pCVar3->m_mlgCurrentCameraPos).v[1] = fVar15;
+      (pCVar3->m_mlgCurrentCameraPos).v[2] = fVar16;
       pCVar3 = this->m_cameraManager;
       (pCVar3->m_mlgCurrentCameraAngles).v[0] = local_100;
       (pCVar3->m_mlgCurrentCameraAngles).v[1] = fStack_fc;
-      (pCVar3->m_mlgCurrentCameraAngles).v[2] = fVar20;
-      this->m_cameraManager->m_mlgCurrentCameraFoV = (fVar15 - fVar8) * fVar19 + fVar8 * local_128;
+      (pCVar3->m_mlgCurrentCameraAngles).v[2] = fVar19;
+      this->m_cameraManager->m_mlgCurrentCameraFoV = (max - fVar8) * fVar18 + fVar8 * local_128;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4567,7 +4603,7 @@ AerialCamActiveCameraState::UpdatePositionInternal
 
 void __thiscall
 AerialCamActiveCameraState::StartVFXInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1,int param_2)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum,int clientNum)
 
 {
   byte bVar1;
@@ -4575,20 +4611,20 @@ AerialCamActiveCameraState::StartVFXInternal
   int iVar3;
   ParticleSystemHandle PVar4;
   ParticleManager *pPVar5;
-  centity_t *pcVar6;
-  DObjAnimMat *pDVar7;
-  characterInfo_t *pcVar8;
-  ParticleSystem *pPVar9;
-  ParticleSystemHandle PVar10;
-  uchar uVar11;
-  uint uVar12;
-  longlong lVar13;
+  centity_t *pose;
+  DObjAnimMat *pDVar6;
+  characterInfo_t *pcVar7;
+  ParticleSystem *pPVar8;
+  ParticleSystemHandle PVar9;
+  uchar globalTintIndex;
+  uint uVar10;
+  longlong lVar11;
   ParticleSystem *this_00;
-  DObj *pDVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  DObj *obj;
+  undefined1 auVar12 [16];
+  float fVar13;
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_158 [32];
   byte local_f8 [8];
   float local_f0 [2];
@@ -4602,55 +4638,55 @@ AerialCamActiveCameraState::StartVFXInternal
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_158;
-  lVar13 = (longlong)(int)param_1;
+  lVar11 = (longlong)(int)localClientNum;
   this_00 = (ParticleSystem *)0x0;
-  local_e0 = lVar13 * 0x1000;
-  PVar4 = this->m_arrowFx[param_2];
-  PVar10 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[lVar13][PVar4 & 0xfff].__all32 == PVar4) {
-    PVar10 = PVar4 & 0xfff;
+  local_e0 = lVar11 * 0x1000;
+  PVar4 = this->m_arrowFx[clientNum];
+  PVar9 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (g_particleSystemsGeneration[lVar11][PVar4 & 0xfff].__all32 == PVar4) {
+    PVar9 = PVar4 & 0xfff;
   }
-  pPVar9 = this_00;
-  if ((ParticleSystem *)0xfff < g_particleSystems[lVar13][PVar10]) {
-    pPVar9 = g_particleSystems[lVar13][PVar10];
+  pPVar8 = this_00;
+  if ((ParticleSystem *)0xfff < g_particleSystems[lVar11][PVar9]) {
+    pPVar8 = g_particleSystems[lVar11][PVar9];
   }
-  if ((pPVar9 != (ParticleSystem *)0x0) && (PVar4 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
-    pPVar5 = ParticleManager::GetParticleManager(param_1);
-    ParticleManager::StopSystem(pPVar5,this->m_arrowFx[param_2]);
-    this->m_arrowFx[param_2] = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if ((pPVar8 != (ParticleSystem *)0x0) && (PVar4 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
+    pPVar5 = ParticleManager::GetParticleManager(localClientNum);
+    ParticleManager::StopSystem(pPVar5,this->m_arrowFx[clientNum]);
+    this->m_arrowFx[clientNum] = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
-  local_e8 = CG_GetLocalClientGlobals(param_1);
+  local_e8 = CG_GetLocalClientGlobals(localClientNum);
   if (local_e8 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator_cameras.cpp"
                        ,0x6d7,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pcVar6 = CG_GetEntity(param_1,param_2);
-  if (pcVar6 == (centity_t *)0x0) {
+  pose = CG_GetEntity(localClientNum,clientNum);
+  if (pose == (centity_t *)0x0) {
     return;
   }
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar12 = param_1 * 0x9e5 + param_2;
-  if (0x13c9 < uVar12) {
+  uVar10 = localClientNum * 0x9e5 + clientNum;
+  if (0x13c9 < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  sVar2 = clientObjMap[(int)uVar12];
+  sVar2 = clientObjMap[(int)uVar10];
   if (sVar2 == 0) {
     return;
   }
@@ -4660,8 +4696,8 @@ AerialCamActiveCameraState::StartVFXInternal
                        ASSERT_TYPE_ASSERT,"( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )"
                        ,"%s\n\t( objIndex ) = %i");
   }
-  pDVar14 = (DObj *)(s_objBuf + (uint)(int)sVar2);
-  if (pDVar14 == (DObj *)0x0) {
+  obj = (DObj *)(s_objBuf + (uint)(int)sVar2);
+  if (obj == (DObj *)0x0) {
     return;
   }
   if (g_activeRefDef == (refdef_t *)0x0) {
@@ -4670,22 +4706,22 @@ AerialCamActiveCameraState::StartVFXInternal
                        ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
   }
   local_f8[0] = 0xfe;
-  iVar3 = ::DObjGetBoneIndexInternal(pDVar14,scr_const.j_base,local_f8,(int *)local_f0);
+  iVar3 = ::DObjGetBoneIndexInternal(obj,scr_const.j_base,local_f8,(int *)local_f0);
   if ((iVar3 == 0) ||
-     (pDVar7 = CG_DObjGetLocalBoneMatrix(&pcVar6->pose,pDVar14,(uint)local_f8[0]),
-     pDVar7 == (DObjAnimMat *)0x0)) {
-    fVar16 = 0.0;
-    auVar17 = ZEXT1264(ZEXT812(0));
-    auVar18 = ZEXT1264(ZEXT812(0));
+     (pDVar6 = CG_DObjGetLocalBoneMatrix(&pose->pose,obj,(uint)local_f8[0]),
+     pDVar6 == (DObjAnimMat *)0x0)) {
+    fVar13 = 0.0;
+    auVar14 = ZEXT1264(ZEXT812(0));
+    auVar15 = ZEXT1264(ZEXT812(0));
   }
   else {
-    fVar16 = (g_activeRefDef->viewOffset).v[0] + (pDVar7->trans).v[0];
-    auVar18 = ZEXT464((uint)((pDVar7->trans).v[2] + (g_activeRefDef->viewOffset).v[2]));
-    auVar17 = ZEXT464((uint)((pDVar7->trans).v[1] + (g_activeRefDef->viewOffset).v[1]));
+    fVar13 = (g_activeRefDef->viewOffset).v[0] + (pDVar6->trans).v[0];
+    auVar15 = ZEXT464((uint)((pDVar6->trans).v[2] + (g_activeRefDef->viewOffset).v[2]));
+    auVar14 = ZEXT464((uint)((pDVar6->trans).v[1] + (g_activeRefDef->viewOffset).v[1]));
   }
-  local_f0[0] = (pcVar6->pose).angles.v[0];
-  local_d8.v[1] = (pcVar6->pose).angles.v[1];
-  local_d8.v[2] = (pcVar6->pose).angles.v[2];
+  local_f0[0] = (pose->pose).angles.v[0];
+  local_d8.v[1] = (pose->pose).angles.v[1];
+  local_d8.v[2] = (pose->pose).angles.v[2];
   local_d8.v[0] = local_f0[0];
   sVar2 = _fdtest(local_f0);
   if (sVar2 == 2) {
@@ -4703,46 +4739,46 @@ AerialCamActiveCameraState::StartVFXInternal
   }
   AnglesToAxis(&local_d8,&local_98);
   AxisToQuat(&local_98,&local_b8);
-  pcVar8 = CG_GetCharacterInfo(local_e8,param_2);
-  bVar1 = DObjGetNextBoneIndex(pDVar14,scr_const.tag_sync,0xfe);
-  auVar15._4_8_ = local_c8._4_8_;
-  auVar15._0_4_ = fVar16;
-  auVar15._12_4_ = 0;
-  auVar15 = vinsertps_avx(auVar15,auVar17._0_16_,0x10);
-  local_c8 = (__m128)vinsertps_avx(auVar15,auVar18._0_16_,0x20);
+  pcVar7 = CG_GetCharacterInfo(local_e8,clientNum);
+  bVar1 = DObjGetNextBoneIndex(obj,scr_const.tag_sync,0xfe);
+  auVar12._4_8_ = local_c8._4_8_;
+  auVar12._0_4_ = fVar13;
+  auVar12._12_4_ = 0;
+  auVar12 = vinsertps_avx(auVar12,auVar14._0_16_,0x10);
+  local_c8 = (__m128)vinsertps_avx(auVar12,auVar15._0_16_,0x20);
   local_a8 = local_c8;
-  pPVar5 = ParticleManager::GetParticleManager(param_1);
-  auVar15 = vinsertps_avx(ZEXT416((uint)local_b8.v[0]),ZEXT416((uint)local_b8.v[1]),0x10);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)local_b8.v[2]),0x20);
-  local_c8 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)local_b8.v[3]),0x30);
+  pPVar5 = ParticleManager::GetParticleManager(localClientNum);
+  auVar12 = vinsertps_avx(ZEXT416((uint)local_b8.v[0]),ZEXT416((uint)local_b8.v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)local_b8.v[2]),0x20);
+  local_c8 = (__m128)vinsertps_avx(auVar12,ZEXT416((uint)local_b8.v[3]),0x30);
   PVar4 = ParticleManager::AddSystem
-                    (pPVar5,param_1,cgMedia.fxMlgArrow.m_particleSystemDef,(float4 *)&local_a8,
-                     (float4 *)&local_c8,local_e8->time,PARTICLE_SYSTEM_FLAG_USE_GLOBAL_TINT,
-                     pDVar14->entnum - 1,(uint)bVar1,(orientation_t *)0x0,(FxCamera *)0x0,
-                     (FxMarkSpawnData *)0x0);
-  pPVar9 = (ParticleSystem *)(ulonglong)(PVar4 & 0xfff);
+                    (pPVar5,localClientNum,cgMedia.fxMlgArrow.m_particleSystemDef,
+                     (float4 *)&local_a8,(float4 *)&local_c8,local_e8->time,
+                     PARTICLE_SYSTEM_FLAG_USE_GLOBAL_TINT,obj->entnum - 1,(uint)bVar1,
+                     (orientation_t *)0x0,(FxCamera *)0x0,(FxMarkSpawnData *)0x0);
+  pPVar8 = (ParticleSystem *)(ulonglong)(PVar4 & 0xfff);
   if (g_particleSystemsGeneration[0][(ulonglong)(PVar4 & 0xfff) + local_e0].__all32 != PVar4) {
-    pPVar9 = this_00;
+    pPVar8 = this_00;
   }
   if ((ParticleSystem *)0xfff <
-      g_particleSystems[0][(longlong)&(pPVar9->m_systemTransform)._padding_ + local_e0]) {
-    this_00 = g_particleSystems[0][(longlong)&(pPVar9->m_systemTransform)._padding_ + local_e0];
+      g_particleSystems[0][(longlong)&(pPVar8->m_systemTransform)._padding_ + local_e0]) {
+    this_00 = g_particleSystems[0][(longlong)&(pPVar8->m_systemTransform)._padding_ + local_e0];
   }
   if (this_00 != (ParticleSystem *)0x0) {
-    iVar3._0_1_ = pcVar8->team;
-    iVar3._1_1_ = pcVar8->field_0xd;
-    iVar3._2_2_ = pcVar8->_padding_;
+    iVar3._0_1_ = pcVar7->team;
+    iVar3._1_1_ = pcVar7->field_0xd;
+    iVar3._2_2_ = pcVar7->_padding_;
     if (iVar3 == 2) {
-      uVar11 = '\x01';
+      globalTintIndex = '\x01';
     }
     else {
       if (iVar3 != 1) goto LAB_141edcb03;
-      uVar11 = '\x02';
+      globalTintIndex = '\x02';
     }
-    ParticleSystem::SetGlobalTintIndex(this_00,uVar11);
+    ParticleSystem::SetGlobalTintIndex(this_00,globalTintIndex);
   }
 LAB_141edcb03:
-  this->m_arrowFx[param_2] = PVar4;
+  this->m_arrowFx[clientNum] = PVar4;
   return;
 }
 
@@ -4770,15 +4806,15 @@ LAB_141edcb03:
 
 void __thiscall
 AerialCamActiveCameraState::StopVFXInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1,int param_2)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum,int clientNum)
 
 {
   ParticleManager *this_00;
   
-  if (this->m_arrowFx[param_2] != PARTICLE_SYSTEM_INVALID_HANDLE) {
-    this_00 = ParticleManager::GetParticleManager(param_1);
-    ParticleManager::StopSystem(this_00,this->m_arrowFx[param_2]);
-    this->m_arrowFx[param_2] = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (this->m_arrowFx[clientNum] != PARTICLE_SYSTEM_INVALID_HANDLE) {
+    this_00 = ParticleManager::GetParticleManager(localClientNum);
+    ParticleManager::StopSystem(this_00,this->m_arrowFx[clientNum]);
+    this->m_arrowFx[clientNum] = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
   return;
 }
@@ -4819,30 +4855,30 @@ AerialCamActiveCameraState::StopVFXInternal
 
 void __thiscall
 AerialCamActiveCameraState::UpdateVFXInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   int iVar2;
   char cVar3;
   cg_t *pcVar4;
-  cg_t *pcVar5;
-  characterInfo_t *pcVar6;
-  centity_t *pcVar7;
-  longlong lVar8;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar5;
+  centity_t *pcVar6;
+  longlong lVar7;
   ParticleManager *this_00;
-  int iVar9;
-  ParticleSystemHandle *pPVar10;
+  int characterIndex;
+  ParticleSystemHandle *pPVar8;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  iVar9 = 0;
-  pPVar10 = this->m_arrowFx;
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  characterIndex = 0;
+  pPVar8 = this->m_arrowFx;
   do {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    cVar3 = (**(code **)(*(longlong *)pcVar5 + 0x48))(pcVar5,iVar9);
+    cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+    cVar3 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,characterIndex);
     if (((cVar3 != '\0') &&
-        (pcVar6 = CG_GetCharacterInfo(pcVar5,iVar9), pcVar6 != (characterInfo_t *)0x0)) &&
-       (pcVar7 = CG_GetEntity(param_1,pcVar6->entityNum), pcVar7 != (centity_t *)0x0)) {
+        (pcVar5 = CG_GetCharacterInfo(cgGlobals,characterIndex), pcVar5 != (characterInfo_t *)0x0))
+       && (pcVar6 = CG_GetEntity(localClientNum,pcVar5->entityNum), pcVar6 != (centity_t *)0x0)) {
       if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -4851,42 +4887,43 @@ AerialCamActiveCameraState::UpdateVFXInternal
                            "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                           );
       }
-      if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+      if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                            ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                           );
       }
-      lVar8 = (**(code **)CgCompassSystem::ms_compassSystemArray[(int)param_1]->_padding_)
-                        (CgCompassSystem::ms_compassSystemArray[(int)param_1],iVar9);
-      if (lVar8 != 0) {
-        iVar1 = *(int *)(lVar8 + 4);
+      lVar7 = (**(code **)CgCompassSystem::ms_compassSystemArray[(int)localClientNum]->_padding_)
+                        (CgCompassSystem::ms_compassSystemArray[(int)localClientNum],characterIndex)
+      ;
+      if (lVar7 != 0) {
+        iVar1 = *(int *)(lVar7 + 4);
         iVar2 = pcVar4->time;
-        if (((((pcVar7->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
-            (cVar3 = (**(code **)(*(longlong *)pcVar4 + 0x48))(pcVar4,iVar9), cVar3 != '\0')) &&
-           (iVar2 + -500 <= iVar1)) {
-          if (*pPVar10 == PARTICLE_SYSTEM_INVALID_HANDLE) {
-            StartVFXInternal(this,param_1,iVar9);
+        if (((((pcVar6->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
+            (cVar3 = (**(code **)(*(longlong *)pcVar4 + 0x48))(pcVar4,characterIndex), cVar3 != '\0'
+            )) && (iVar2 + -500 <= iVar1)) {
+          if (*pPVar8 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+            StartVFXInternal(this,localClientNum,characterIndex);
           }
         }
-        else if (*pPVar10 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-          this_00 = ParticleManager::GetParticleManager(param_1);
-          ParticleManager::StopSystem(this_00,*pPVar10);
-          *pPVar10 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        else if (*pPVar8 != PARTICLE_SYSTEM_INVALID_HANDLE) {
+          this_00 = ParticleManager::GetParticleManager(localClientNum);
+          ParticleManager::StopSystem(this_00,*pPVar8);
+          *pPVar8 = PARTICLE_SYSTEM_INVALID_HANDLE;
         }
       }
     }
-    iVar9 = iVar9 + 1;
-    pPVar10 = pPVar10 + 1;
-    if (199 < iVar9) {
+    characterIndex = characterIndex + 1;
+    pPVar8 = pPVar8 + 1;
+    if (199 < characterIndex) {
       return;
     }
   } while( true );
@@ -4915,14 +4952,14 @@ AerialCamActiveCameraState::UpdateVFXInternal
 
 void __thiscall
 AerialCamActiveCameraState::UpdateGroundPosition
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1,CgGlobalsMP *param_2)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum,CgGlobalsMP *cgameGlob)
 
 {
   bool bVar1;
   uint uVar2;
+  int clientNum;
   int iVar3;
-  int iVar4;
-  centity_t *pcVar5;
+  centity_t *pose;
   CgMLGSpectator *this_00;
   undefined1 auStack_58 [32];
   float local_38 [2];
@@ -4930,7 +4967,7 @@ AerialCamActiveCameraState::UpdateGroundPosition
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar2 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
+  uVar2 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
   bVar1 = this->m_lastLockStatus;
   this->m_lastLockStatus = uVar2 < 0x80000000;
   if (bVar1 != uVar2 < 0x80000000) {
@@ -4945,7 +4982,7 @@ LAB_141edcf40:
       local_30.v[1] = 0.0;
       local_30.v[2] = 0.0;
       local_38[0] = 0.0;
-      bVar1 = CG_GetPlayersBarycenter(param_1,&local_30,local_38);
+      bVar1 = CG_GetPlayersBarycenter(localClientNum,&local_30,local_38);
       if (bVar1) {
         (this->m_currentOffset).v[2] = local_38[0];
         (this->m_groundPosition).v[0] = local_30.v[0];
@@ -4955,19 +4992,19 @@ LAB_141edcf40:
     }
     return;
   }
-  iVar3 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
+  clientNum = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
   this->m_focusOnBarycenter = false;
-  if (iVar3 == (int)param_2->_padding_) {
+  if (clientNum == (int)cgameGlob->_padding_) {
     return;
   }
-  if (iVar3 != -1) {
-    pcVar5 = CG_MLG_GetClientEntity(param_1,iVar3);
-    if (((pcVar5 != (centity_t *)0x0) && (((pcVar5->nextState).eType - ET_PLAYER & 0xffef) == 0)) &&
-       (iVar4 = this->m_lastFollowedClientNum,
-       CG_GetPoseOrigin(&pcVar5->pose,&this->m_groundPosition), iVar4 == iVar3)) {
-      this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-      iVar4 = CgMLGSpectator::IsMLGMessageSent(this_00,iVar3);
-      if ((iVar4 != 0) ||
+  if (clientNum != -1) {
+    pose = CG_MLG_GetClientEntity(localClientNum,clientNum);
+    if (((pose != (centity_t *)0x0) && (((pose->nextState).eType - ET_PLAYER & 0xffef) == 0)) &&
+       (iVar3 = this->m_lastFollowedClientNum, CG_GetPoseOrigin(&pose->pose,&this->m_groundPosition)
+       , iVar3 == clientNum)) {
+      this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+      iVar3 = CgMLGSpectator::IsMLGMessageSent(this_00,clientNum);
+      if ((iVar3 != 0) ||
          (((this->m_currentOffset).v[0] == 0.0 && ((this->m_currentOffset).v[1] == 0.0))))
       goto LAB_141edcf1d;
     }
@@ -4975,7 +5012,7 @@ LAB_141edcf40:
     this->m_elapsedTransitionTime = 0.0;
   }
 LAB_141edcf1d:
-  this->m_lastFollowedClientNum = iVar3;
+  this->m_lastFollowedClientNum = clientNum;
   return;
 }
 
@@ -5000,27 +5037,27 @@ LAB_141edcf1d:
 
 void __thiscall
 AerialCamActiveCameraState::UpdateTetheredPositionInternal
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1,CgGlobalsMP *param_2)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum,CgGlobalsMP *cgameGlob)
 
 {
+  int clientNum;
   int iVar1;
-  int iVar2;
-  centity_t *pcVar3;
+  centity_t *pose;
   CgMLGSpectator *this_00;
   
-  iVar1 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
+  clientNum = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
   this->m_focusOnBarycenter = false;
-  if (iVar1 == (int)param_2->_padding_) {
+  if (clientNum == (int)cgameGlob->_padding_) {
     return;
   }
-  if (iVar1 != -1) {
-    pcVar3 = CG_MLG_GetClientEntity(param_1,iVar1);
-    if (((pcVar3 != (centity_t *)0x0) && (((pcVar3->nextState).eType - ET_PLAYER & 0xffef) == 0)) &&
-       (iVar2 = this->m_lastFollowedClientNum,
-       CG_GetPoseOrigin(&pcVar3->pose,&this->m_groundPosition), iVar2 == iVar1)) {
-      this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-      iVar2 = CgMLGSpectator::IsMLGMessageSent(this_00,iVar1);
-      if ((iVar2 != 0) ||
+  if (clientNum != -1) {
+    pose = CG_MLG_GetClientEntity(localClientNum,clientNum);
+    if (((pose != (centity_t *)0x0) && (((pose->nextState).eType - ET_PLAYER & 0xffef) == 0)) &&
+       (iVar1 = this->m_lastFollowedClientNum, CG_GetPoseOrigin(&pose->pose,&this->m_groundPosition)
+       , iVar1 == clientNum)) {
+      this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+      iVar1 = CgMLGSpectator::IsMLGMessageSent(this_00,clientNum);
+      if ((iVar1 != 0) ||
          (((this->m_currentOffset).v[0] == 0.0 && ((this->m_currentOffset).v[1] == 0.0))))
       goto LAB_141edeffa;
     }
@@ -5028,7 +5065,7 @@ AerialCamActiveCameraState::UpdateTetheredPositionInternal
     this->m_elapsedTransitionTime = 0.0;
   }
 LAB_141edeffa:
-  this->m_lastFollowedClientNum = iVar1;
+  this->m_lastFollowedClientNum = clientNum;
   return;
 }
 
@@ -5067,7 +5104,8 @@ LAB_141edeffa:
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 CameraStateInterface * __thiscall
-AerialCamActiveCameraState::UpdateState(AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+AerialCamActiveCameraState::UpdateState
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   InputContext IVar1;
@@ -5076,9 +5114,9 @@ AerialCamActiveCameraState::UpdateState(AerialCamActiveCameraState *this,LocalCl
   int iVar4;
   int iVar5;
   CameraStateInterface *pCVar6;
-  CgGlobalsMP *pCVar7;
-  characterInfo_t *pcVar8;
-  centity_t *pcVar9;
+  CgGlobalsMP *cgGlobals;
+  characterInfo_t *pcVar7;
+  centity_t *pose;
   CgMLGSpectator *this_00;
   undefined1 auStack_68 [32];
   CoDCasterCameraType local_48 [4];
@@ -5087,32 +5125,34 @@ AerialCamActiveCameraState::UpdateState(AerialCamActiveCameraState *this,LocalCl
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
-  local_48[0] = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,param_1);
+  local_48[0] = CgMLGCameraManager::GetMLGCameraType(this->m_cameraManager,localClientNum);
   if (local_48[0] == FREE) {
     local_48[0] = AERIAL;
-    pCVar6 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_48);
+    pCVar6 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_48)
+    ;
     return pCVar6;
   }
   if (local_48[0] == SPECTATOR) {
-    pCVar6 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,param_1,local_48);
+    pCVar6 = CgMLGCameraManager::UpdateMLGCameraState(this->m_cameraManager,localClientNum,local_48)
+    ;
     return pCVar6;
   }
-  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pcVar8 = CG_GetCharacterInfo((cg_t *)pCVar7,(int)pCVar7->_padding_);
-  iVar4._0_1_ = pcVar8->team;
-  iVar4._1_1_ = pcVar8->field_0xd;
-  iVar4._2_2_ = pcVar8->_padding_;
+  cgGlobals = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  pcVar7 = CG_GetCharacterInfo((cg_t *)cgGlobals,(int)cgGlobals->_padding_);
+  iVar4._0_1_ = pcVar7->team;
+  iVar4._1_1_ = pcVar7->field_0xd;
+  iVar4._2_2_ = pcVar7->_padding_;
   if (iVar4 == 0xca) {
-    CG_MLG_UpdateFollowerCamera(param_1,this->m_cameraManager);
-    UpdateVFXInternal(this,param_1);
+    CG_MLG_UpdateFollowerCamera(localClientNum,this->m_cameraManager);
+    UpdateVFXInternal(this,localClientNum);
     return (CameraStateInterface *)this;
   }
-  IVar1 = CL_Keys_GetActiveInputContext(param_1);
+  IVar1 = CL_Keys_GetActiveInputContext(localClientNum);
   if (IVar1 != CODCASTER_AERIALCAM) {
     return (CameraStateInterface *)this;
   }
-  HandleInputsInternal(this,param_1);
-  uVar3 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
+  HandleInputsInternal(this,localClientNum);
+  uVar3 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
   bVar2 = this->m_lastLockStatus;
   this->m_lastLockStatus = uVar3 < 0x80000000;
   if ((bVar2 != uVar3 < 0x80000000) && (uVar3 < 0x80000000)) {
@@ -5125,7 +5165,7 @@ AerialCamActiveCameraState::UpdateState(AerialCamActiveCameraState *this,LocalCl
       local_40.v[1] = 0.0;
       local_40.v[2] = 0.0;
       local_44 = 0.0;
-      bVar2 = CG_GetPlayersBarycenter(param_1,&local_40,&local_44);
+      bVar2 = CG_GetPlayersBarycenter(localClientNum,&local_40,&local_44);
       if (bVar2) {
         (this->m_currentOffset).v[2] = local_44;
         (this->m_groundPosition).v[0] = local_40.v[0];
@@ -5135,15 +5175,15 @@ AerialCamActiveCameraState::UpdateState(AerialCamActiveCameraState *this,LocalCl
     }
     goto LAB_141edd983;
   }
-  iVar4 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,param_1);
+  iVar4 = CgMLGCameraManager::GetFocusedPlayer(this->m_cameraManager,localClientNum);
   this->m_focusOnBarycenter = false;
-  if (iVar4 == (int)pCVar7->_padding_) goto LAB_141edd983;
+  if (iVar4 == (int)cgGlobals->_padding_) goto LAB_141edd983;
   if (iVar4 != -1) {
-    pcVar9 = CG_MLG_GetClientEntity(param_1,iVar4);
-    if (((pcVar9 != (centity_t *)0x0) && (((pcVar9->nextState).eType - ET_PLAYER & 0xffef) == 0)) &&
-       (iVar5 = this->m_lastFollowedClientNum,
-       CG_GetPoseOrigin(&pcVar9->pose,&this->m_groundPosition), iVar5 == iVar4)) {
-      this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
+    pose = CG_MLG_GetClientEntity(localClientNum,iVar4);
+    if (((pose != (centity_t *)0x0) && (((pose->nextState).eType - ET_PLAYER & 0xffef) == 0)) &&
+       (iVar5 = this->m_lastFollowedClientNum, CG_GetPoseOrigin(&pose->pose,&this->m_groundPosition)
+       , iVar5 == iVar4)) {
+      this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
       iVar5 = CgMLGSpectator::IsMLGMessageSent(this_00,iVar4);
       if ((iVar5 != 0) ||
          (((this->m_currentOffset).v[0] == 0.0 && ((this->m_currentOffset).v[1] == 0.0))))
@@ -5155,11 +5195,11 @@ AerialCamActiveCameraState::UpdateState(AerialCamActiveCameraState *this,LocalCl
 LAB_141edd91b:
   this->m_lastFollowedClientNum = iVar4;
 LAB_141edd983:
-  ApplyOffsetInternal(this,param_1);
-  UpdatePositionInternal(this,param_1);
-  UpdateVFXInternal(this,param_1);
+  ApplyOffsetInternal(this,localClientNum);
+  UpdatePositionInternal(this,localClientNum);
+  UpdateVFXInternal(this,localClientNum);
   this->m_elapsedTransitionTime =
-       (float)*(int *)((longlong)&pCVar7->_padding_ + 4) + this->m_elapsedTransitionTime;
+       (float)*(int *)((longlong)&cgGlobals->_padding_ + 4) + this->m_elapsedTransitionTime;
   return (CameraStateInterface *)this;
 }
 
@@ -5205,16 +5245,16 @@ void __thiscall AerialCamActiveCameraState::FocusSpectatedPlayer(AerialCamActive
 
 void __thiscall
 AerialCamActiveCameraState::FocusBarycenter
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   CgMLGCameraManager *pCVar1;
-  char *pcVar2;
+  char *text;
   
   pCVar1 = this->m_cameraManager;
-  CG_GetLocalClientGlobals(param_1);
-  pcVar2 = va("setmlgcamerafocusedclient %i %i\n");
-  Cbuf_AddText(param_1,pcVar2);
+  CG_GetLocalClientGlobals(localClientNum);
+  text = ::va("setmlgcamerafocusedclient %i %i\n");
+  Cbuf_AddText(localClientNum,text);
   pCVar1->m_localFocusedPlayer = -1;
   *(undefined8 *)&this->m_currentOffset = 0;
   this->m_elapsedTransitionTime = 0.0;
@@ -5259,7 +5299,7 @@ AerialCamActiveCameraState::FocusBarycenter
 
 void __thiscall
 AerialCamActiveCameraState::FocusNearestPlayer
-          (AerialCamActiveCameraState *this,LocalClientNum_t param_1)
+          (AerialCamActiveCameraState *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -5267,36 +5307,36 @@ AerialCamActiveCameraState::FocusNearestPlayer
   CgMLGCameraManager *pCVar3;
   char cVar4;
   CgGlobalsMP *pCVar5;
-  cg_t *pcVar6;
-  characterInfo_t *pcVar7;
-  centity_t *pcVar8;
-  longlong lVar9;
-  char *pcVar10;
-  int iVar11;
-  int iVar12;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar6;
+  centity_t *pose;
+  longlong lVar7;
+  char *text;
+  int characterIndex;
+  int iVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
   undefined1 auStackY_e8 [32];
   vec3_t local_90;
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  fVar15 = (this->m_currentOffset).v[0] + (this->m_groundPosition).v[0];
-  fVar16 = (this->m_groundPosition).v[1] + (this->m_currentOffset).v[1];
-  fVar14 = -1.0;
-  iVar12 = -1;
-  iVar11 = 0;
-  fVar17 = 0.0;
+  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  fVar11 = (this->m_currentOffset).v[0] + (this->m_groundPosition).v[0];
+  fVar12 = (this->m_groundPosition).v[1] + (this->m_currentOffset).v[1];
+  fVar10 = -1.0;
+  iVar8 = -1;
+  characterIndex = 0;
+  fVar13 = 0.0;
   do {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
-    cVar4 = (**(code **)(*(longlong *)pcVar6 + 0x48))(pcVar6,iVar11);
+    cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+    cVar4 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,characterIndex);
     if (((cVar4 != '\0') &&
-        (pcVar7 = CG_GetCharacterInfo(pcVar6,iVar11), pcVar7 != (characterInfo_t *)0x0)) &&
-       (pcVar8 = CG_GetEntity(param_1,pcVar7->entityNum), pcVar8 != (centity_t *)0x0)) {
+        (pcVar6 = CG_GetCharacterInfo(cgGlobals,characterIndex), pcVar6 != (characterInfo_t *)0x0))
+       && (pose = CG_GetEntity(localClientNum,pcVar6->entityNum), pose != (centity_t *)0x0)) {
       if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -5305,47 +5345,48 @@ AerialCamActiveCameraState::FocusNearestPlayer
                            "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                           );
       }
-      if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+      if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                            ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                           );
       }
-      lVar9 = (**(code **)CgCompassSystem::ms_compassSystemArray[(int)param_1]->_padding_)
-                        (CgCompassSystem::ms_compassSystemArray[(int)param_1],iVar11);
-      if (lVar9 != 0) {
-        iVar1 = *(int *)(lVar9 + 4);
+      lVar7 = (**(code **)CgCompassSystem::ms_compassSystemArray[(int)localClientNum]->_padding_)
+                        (CgCompassSystem::ms_compassSystemArray[(int)localClientNum],characterIndex)
+      ;
+      if (lVar7 != 0) {
+        iVar1 = *(int *)(lVar7 + 4);
         iVar2 = *(int *)((longlong)&pCVar5->_padding_ + 4);
-        if (((((pcVar8->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
-            (cVar4 = (**(code **)(pCVar5->_padding_ + 0x48))(pCVar5,iVar11), cVar4 != '\0')) &&
-           (iVar2 + -500 <= iVar1)) {
-          CG_GetPoseOrigin(&pcVar8->pose,&local_90);
-          fVar13 = SQRT((local_90.v[1] - fVar16) * (local_90.v[1] - fVar16) +
-                        (local_90.v[0] - fVar15) * (local_90.v[0] - fVar15));
-          if ((fVar14 < fVar17) || (fVar13 < fVar14)) {
-            iVar12 = (pcVar8->nextState).clientNum;
-            fVar14 = fVar13;
+        if (((((pose->nextState).eType - ET_PLAYER & 0xffef) == 0) &&
+            (cVar4 = (**(code **)(pCVar5->_padding_ + 0x48))(pCVar5,characterIndex), cVar4 != '\0'))
+           && (iVar2 + -500 <= iVar1)) {
+          CG_GetPoseOrigin(&pose->pose,&local_90);
+          fVar9 = SQRT((local_90.v[1] - fVar12) * (local_90.v[1] - fVar12) +
+                       (local_90.v[0] - fVar11) * (local_90.v[0] - fVar11));
+          if ((fVar10 < fVar13) || (fVar9 < fVar10)) {
+            iVar8 = (pose->nextState).clientNum;
+            fVar10 = fVar9;
           }
         }
       }
     }
-    iVar11 = iVar11 + 1;
-    if (199 < iVar11) {
-      if (iVar12 != -1) {
+    characterIndex = characterIndex + 1;
+    if (199 < characterIndex) {
+      if (iVar8 != -1) {
         this->m_focusOnBarycenter = false;
         pCVar3 = this->m_cameraManager;
-        CG_GetLocalClientGlobals(param_1);
-        pcVar10 = va("setmlgcamerafocusedclient %i %i\n");
-        Cbuf_AddText(param_1,pcVar10);
-        pCVar3->m_localFocusedPlayer = iVar12;
+        CG_GetLocalClientGlobals(localClientNum);
+        text = ::va("setmlgcamerafocusedclient %i %i\n");
+        Cbuf_AddText(localClientNum,text);
+        pCVar3->m_localFocusedPlayer = iVar8;
       }
       return;
     }

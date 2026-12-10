@@ -30,7 +30,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-Slide_CollisionTrace(pmove_t *param_1,vec3_t *param_2,int param_3,float param_4,float param_5)
+Slide_CollisionTrace(pmove_t *pm,vec3_t *traceDir,int traceOffset,float traceDist,float checkRadius)
 
 {
   playerState_s *ppVar1;
@@ -51,39 +51,37 @@ Slide_CollisionTrace(pmove_t *param_1,vec3_t *param_2,int param_3,float param_4,
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  auVar3 = vcmpss_avx(ZEXT416((uint)param_5),ZEXT416(0x3a83126f),1);
-  pBVar2 = param_1->bounds;
-  auVar3 = vblendvps_avx(ZEXT416((uint)param_5),SUB6416(ZEXT464(0x3f000000),0),auVar3);
+  auVar3 = vcmpss_avx(ZEXT416((uint)checkRadius),ZEXT416(0x3a83126f),1);
+  pBVar2 = pm->bounds;
+  auVar3 = vblendvps_avx(ZEXT416((uint)checkRadius),SUB6416(ZEXT464(0x3f000000),0),auVar3);
   local_58._0_8_ = *(undefined8 *)&pBVar2->midPoint;
   stack0xffffffffffffffb0 =
        CONCAT44(auVar3._0_4_,(int)*(undefined8 *)((longlong)&pBVar2->midPoint + 8));
   _local_48 = CONCAT44((int)((ulonglong)*(undefined8 *)((longlong)&pBVar2->halfSize + 4) >> 0x20),
                        auVar3._0_4_);
-  local_78.v[0] = param_2->v[0] + (ppVar1->origin).v[0];
-  local_78.v[1] = param_2->v[1] + (ppVar1->origin).v[1];
-  local_78.v[2] = param_2->v[2] + (ppVar1->origin).v[2];
-  local_68.v[0] = param_2->v[0] * param_4 + (ppVar1->origin).v[0];
-  local_68.v[1] = param_2->v[1] * param_4 + (ppVar1->origin).v[1];
-  local_68.v[2] = param_2->v[2] * param_4 + (ppVar1->origin).v[2];
-  fVar7 = (float)param_3;
-  WorldUpReferenceFrame::AddUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,fVar7,&local_78);
-  WorldUpReferenceFrame::AddUpContribution
-            ((WorldUpReferenceFrame *)&param_1->refFrame,fVar7,&local_68);
+  local_78.v[0] = traceDir->v[0] + (ppVar1->origin).v[0];
+  local_78.v[1] = traceDir->v[1] + (ppVar1->origin).v[1];
+  local_78.v[2] = traceDir->v[2] + (ppVar1->origin).v[2];
+  local_68.v[0] = traceDir->v[0] * traceDist + (ppVar1->origin).v[0];
+  local_68.v[1] = traceDir->v[1] * traceDist + (ppVar1->origin).v[1];
+  local_68.v[2] = traceDir->v[2] * traceDist + (ppVar1->origin).v[2];
+  fVar7 = (float)traceOffset;
+  WorldUpReferenceFrame::AddUpContribution((WorldUpReferenceFrame *)&pm->refFrame,fVar7,&local_78);
+  WorldUpReferenceFrame::AddUpContribution((WorldUpReferenceFrame *)&pm->refFrame,fVar7,&local_68);
   BgTrace::LegacyPlayerTrace
-            (param_1->m_trace,param_1,&local_d8,&local_78,&local_68,(Bounds *)&local_58._s_1,
-             ppVar1->clientNum,0x1010001,true);
+            (pm->m_trace,pm,&local_d8,&local_78,&local_68,(Bounds *)&local_58._s_1,ppVar1->clientNum
+             ,0x1010001,true);
   pdVar4 = DCONST_DVARBOOL_slide_debug;
   if (DCONST_DVARBOOL_slide_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -93,12 +91,9 @@ Slide_CollisionTrace(pmove_t *param_1,vec3_t *param_2,int param_3,float param_4,
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_slide_debug);
   fVar7 = 1.0;
   if (((pdVar4->current).enabled != false) &&
-     (fVar7 = 1.0, cVar5 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))(), cVar5 != '\0'))
-  {
-    (**(code **)((longlong)*param_1->m_bgHandler + 0x140))
-              (param_1->m_bgHandler,&local_78,&local_58,0);
-    (**(code **)((longlong)*param_1->m_bgHandler + 0x140))
-              (param_1->m_bgHandler,&local_68,&local_58,0);
+     (fVar7 = 1.0, cVar5 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))(), cVar5 != '\0')) {
+    (**(code **)((longlong)*pm->m_bgHandler + 0x140))(pm->m_bgHandler,&local_78,&local_58,0);
+    (**(code **)((longlong)*pm->m_bgHandler + 0x140))(pm->m_bgHandler,&local_68,&local_58,0);
   }
   if (((local_d8.startsolid != false) || (local_d8.allsolid != false)) ||
      (local_d8.fraction < fVar7)) {
@@ -128,7 +123,7 @@ Slide_CollisionTrace(pmove_t *param_1,vec3_t *param_2,int param_3,float param_4,
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_HasClearance(pmove_t *param_1,pml_t *param_2)
+bool __cdecl Slide_HasClearance(pmove_t *pm,pml_t *pml)
 
 {
   undefined1 auVar1 [16];
@@ -137,19 +132,19 @@ bool __cdecl Slide_HasClearance(pmove_t *param_1,pml_t *param_2)
   bool bVar4;
   float fVar5;
   undefined1 auVar6 [16];
-  float fVar7;
+  float traceDist;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   pdVar3 = DCONST_DVARFLT_slide_clearance_check_dist;
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -160,13 +155,12 @@ bool __cdecl Slide_HasClearance(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_clearance_check_dist);
-  fVar7 = (pdVar3->current).value;
-  if (0.0 < fVar7) {
-    local_58.v[0] = (param_2->forward).v[0];
-    local_58.v[1] = (param_2->forward).v[1];
-    local_58.v[2] = (param_2->forward).v[2];
-    WorldUpReferenceFrame::SetUpContribution
-              ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_58);
+  traceDist = (pdVar3->current).value;
+  if (0.0 < traceDist) {
+    local_58.v[0] = (pml->forward).v[0];
+    local_58.v[1] = (pml->forward).v[1];
+    local_58.v[2] = (pml->forward).v[2];
+    WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_58);
     pdVar3 = DCONST_DVARFLT_slide_clearance_check_radius;
     auVar6 = ZEXT416((uint)SQRT(local_58.v[1] * local_58.v[1] + local_58.v[0] * local_58.v[0] +
                                 local_58.v[2] * local_58.v[2]));
@@ -190,7 +184,7 @@ bool __cdecl Slide_HasClearance(pmove_t *param_1,pml_t *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPINT_slide_player_trace_offset);
-    bVar4 = Slide_CollisionTrace(param_1,&local_58,(pdVar2->current).integer,fVar7,fVar5);
+    bVar4 = Slide_CollisionTrace(pm,&local_58,(pdVar2->current).integer,traceDist,fVar5);
   }
   else {
     bVar4 = true;
@@ -215,29 +209,29 @@ bool __cdecl Slide_HasClearance(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_IsUnderSomething(pmove_t *param_1)
+bool __cdecl Slide_IsUnderSomething(pmove_t *pm)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  float fVar4;
+  float checkRadius;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&param_1->refFrame,&local_38);
+  WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&pm->refFrame,&local_38);
   pdVar2 = DCONST_DVARFLT_slide_under_geo_trace_radius;
   if (DCONST_DVARFLT_slide_under_geo_trace_radius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -246,14 +240,14 @@ bool __cdecl Slide_IsUnderSomething(pmove_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_under_geo_trace_radius);
   pdVar1 = DCONST_DVARFLT_slide_under_geo_trace_dist;
-  fVar4 = (pdVar2->current).value;
+  checkRadius = (pdVar2->current).value;
   if (DCONST_DVARFLT_slide_under_geo_trace_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_under_geo_trace_dist);
-  bVar3 = Slide_CollisionTrace(param_1,&local_38,0,(pdVar1->current).value,fVar4);
+  bVar3 = Slide_CollisionTrace(pm,&local_38,0,(pdVar1->current).value,checkRadius);
   return !bVar3;
 }
 
@@ -266,13 +260,13 @@ bool __cdecl Slide_IsUnderSomething(pmove_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Slide_IsEnabled(playerState_s *param_1)
+int __cdecl Slide_IsEnabled(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DCONST_DVARBOOL_slide_enable;
-  if (((param_1->slideState).flags & 8) == 0) {
+  if (((ps->slideState).flags & 8) == 0) {
     if (DCONST_DVARBOOL_slide_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -294,18 +288,18 @@ int __cdecl Slide_IsEnabled(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl Slide_SetEnabled(playerState_s *param_1,int param_2)
+void __cdecl Slide_SetEnabled(playerState_s *ps,int enabled)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = (param_1->slideState).flags;
+  uVar1 = (ps->slideState).flags;
   uVar2 = uVar1 & 0xfffffff7;
-  if (param_2 == 0) {
+  if (enabled == 0) {
     uVar2 = uVar1 | 8;
   }
-  (param_1->slideState).flags = uVar2;
+  (ps->slideState).flags = uVar2;
   return;
 }
 
@@ -335,23 +329,23 @@ void __cdecl Slide_SetEnabled(playerState_s *param_1,int param_2)
 
 void __cdecl
 Slide_PlayOrStopGesture
-          (playerState_s *param_1,BgWeaponMap *param_2,BgHandler *param_3,int param_4,
-          SlideGestureRequest param_5)
+          (playerState_s *ps,BgWeaponMap *weaponMap,BgHandler *pmHandler,int time,
+          SlideGestureRequest request)
 
 {
   undefined4 uVar1;
+  bool isAlternate;
   bool bVar2;
-  bool bVar3;
+  int iVar3;
+  uint index;
   int iVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  Weapon *pWVar8;
-  Gesture *pGVar9;
-  GesturePlayRequest *pGVar10;
-  SuitDef *pSVar11;
-  PlayerHandIndex PVar12;
-  undefined1 auVar13 [64];
+  int iVar5;
+  Weapon *r_weapon;
+  Gesture *gesture;
+  GesturePlayRequest *pGVar6;
+  SuitDef *pSVar7;
+  PlayerHandIndex hand;
+  undefined1 auVar8 [64];
   float local_d4;
   PlayerHandIndex local_d0;
   uint local_cc;
@@ -360,79 +354,77 @@ Slide_PlayOrStopGesture
   GesturePlayRequest local_b8;
   GesturePlayRequest local_80;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar8 = BG_GetCurrentWeaponForPlayer(param_2,param_1);
-  local_c0 = pWVar8;
-  bVar2 = BG_UsingAlternate(param_1);
-  iVar4 = BG_PlayerDualWielding(param_1);
-  local_d0 = BG_PlayerLastWeaponHandForViewWeapon(param_2,param_1);
-  PVar12 = WEAPON_HAND_DEFAULT;
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  local_c0 = r_weapon;
+  isAlternate = BG_UsingAlternate(ps);
+  iVar3 = BG_PlayerDualWielding(ps);
+  local_d0 = BG_PlayerLastWeaponHandForViewWeapon(weaponMap,ps);
+  hand = WEAPON_HAND_DEFAULT;
   if (-1 < (int)local_d0) {
-    auVar13 = ZEXT464(0x3f800000);
+    auVar8 = ZEXT464(0x3f800000);
     do {
-      pGVar9 = BG_Suit_GetGesture(param_1,PVar12,pWVar8,bVar2,iVar4 != 0,
-                                  (iVar4 != 0) + GESTUREANIMTYPE_BEGIN);
-      if ((pGVar9 != (Gesture *)0x0) &&
-         (uVar5 = BG_Gesture_GetIndexFromGesture(pGVar9), uVar5 != 0x100)) {
-        if (param_5 == SLIDEGESTUREREQUEST_PLAY) {
-          iVar6 = 0;
-          bVar3 = BG_Gesture_IsPlayingByIndex(param_1,uVar5,&local_cc);
-          if (bVar3) {
-            iVar6 = BG_Gesture_CalcRestartTimeOutToIn(param_1,uVar5,param_4);
-            BG_Gesture_StopByIndex(param_1,uVar5,param_4,true,0,false);
+      gesture = BG_Suit_GetGesture(ps,hand,r_weapon,isAlternate,iVar3 != 0,
+                                   (iVar3 != 0) + GESTUREANIMTYPE_BEGIN);
+      if ((gesture != (Gesture *)0x0) &&
+         (index = BG_Gesture_GetIndexFromGesture(gesture), index != 0x100)) {
+        if (request == SLIDEGESTUREREQUEST_PLAY) {
+          iVar4 = 0;
+          bVar2 = BG_Gesture_IsPlayingByIndex(ps,index,&local_cc);
+          if (bVar2) {
+            iVar4 = BG_Gesture_CalcRestartTimeOutToIn(ps,index,time);
+            BG_Gesture_StopByIndex(ps,index,time,true,0,false);
           }
-          pGVar10 = BG_GesturePriority_SetupRequest(&local_80,param_2,param_1,param_3,uVar5,param_4)
-          ;
-          local_b8.weaponMap = pGVar10->weaponMap;
-          local_b8.ps = pGVar10->ps;
-          local_b8.pmHandler = pGVar10->pmHandler;
-          local_b8.gestureIndex = pGVar10->gestureIndex;
-          local_b8.gameTime = pGVar10->gameTime;
-          uVar1 = pGVar10->slotBlendDuration;
-          local_b8.targetEntNumber = pGVar10->targetEntNumber;
-          local_b8.ignoreGamePlayState = pGVar10->ignoreGamePlayState;
-          local_b8.checkStateAkimboHands = pGVar10->checkStateAkimboHands;
-          local_b8.stopAllGestures = pGVar10->stopAllGestures;
-          local_b8.slotBlend = pGVar10->slotBlend;
-          local_b8.cancelTransitions = pGVar10->cancelTransitions;
-          local_b8._49_7_ = *(undefined7 *)&pGVar10->field_0x31;
+          pGVar6 = BG_GesturePriority_SetupRequest(&local_80,weaponMap,ps,pmHandler,index,time);
+          local_b8.weaponMap = pGVar6->weaponMap;
+          local_b8.ps = pGVar6->ps;
+          local_b8.pmHandler = pGVar6->pmHandler;
+          local_b8.gestureIndex = pGVar6->gestureIndex;
+          local_b8.gameTime = pGVar6->gameTime;
+          uVar1 = pGVar6->slotBlendDuration;
+          local_b8.targetEntNumber = pGVar6->targetEntNumber;
+          local_b8.ignoreGamePlayState = pGVar6->ignoreGamePlayState;
+          local_b8.checkStateAkimboHands = pGVar6->checkStateAkimboHands;
+          local_b8.stopAllGestures = pGVar6->stopAllGestures;
+          local_b8.slotBlend = pGVar6->slotBlend;
+          local_b8.cancelTransitions = pGVar6->cancelTransitions;
+          local_b8._49_7_ = *(undefined7 *)&pGVar6->field_0x31;
           local_b8.slotBlendDuration = uVar1;
-          local_b8.startTime = iVar6;
+          local_b8.startTime = iVar4;
           BG_GesturePriority_TryPlay(&local_b8,(uint *)0x0,(GestureError *)0x0);
-          pWVar8 = local_c0;
+          r_weapon = local_c0;
         }
-        else if (param_5 == SLIDEGESTUREREQUEST_STOP_FOR_ADS) {
-          BG_GetADSTransTimes(param_2,param_1,pWVar8,bVar2,&local_d4,local_c8);
-          iVar7 = (int)(auVar13._0_4_ / local_d4);
-          iVar6 = iVar7;
-          if (iVar7 < 1) {
-            iVar6 = 0;
+        else if (request == SLIDEGESTUREREQUEST_STOP_FOR_ADS) {
+          BG_GetADSTransTimes(weaponMap,ps,r_weapon,isAlternate,&local_d4,local_c8);
+          iVar5 = (int)(auVar8._0_4_ / local_d4);
+          iVar4 = iVar5;
+          if (iVar5 < 1) {
+            iVar4 = 0;
           }
-          BG_Gesture_StopByIndex(param_1,uVar5,param_4,0 < iVar7,iVar6,false);
+          BG_Gesture_StopByIndex(ps,index,time,0 < iVar5,iVar4,false);
         }
-        else if (param_5 == SLIDEGESTUREREQUEST_STOP_FOR_JUMP) {
-          pSVar11 = BG_GetSuitDef(param_1->suitIndex);
-          BG_Gesture_StopByIndex
-                    (param_1,uVar5,param_4,true,pSVar11->slide_gestureOutTimeForJumpMs,true);
+        else if (request == SLIDEGESTUREREQUEST_STOP_FOR_JUMP) {
+          pSVar7 = BG_GetSuitDef(ps->suitIndex);
+          BG_Gesture_StopByIndex(ps,index,time,true,pSVar7->slide_gestureOutTimeForJumpMs,true);
         }
-        else if (param_5 == SLIDEGESTUREREQUEST_STOP_NOW) {
-          BG_Gesture_StopByIndex(param_1,uVar5,param_4,true,0,true);
+        else if (request == SLIDEGESTUREREQUEST_STOP_NOW) {
+          BG_Gesture_StopByIndex(ps,index,time,true,0,true);
         }
         else {
-          if (param_5 != SLIDEGESTUREREQUEST_STOP) {
+          if (request != SLIDEGESTUREREQUEST_STOP) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x102,
                                ASSERT_TYPE_ASSERT,"(0)","%s");
           }
-          BG_Gesture_StopByIndex(param_1,uVar5,param_4,false,0,false);
+          BG_Gesture_StopByIndex(ps,index,time,false,0,false);
         }
       }
-      PVar12 = PVar12 + WEAPON_HAND_LEFT;
-    } while ((int)PVar12 <= (int)local_d0);
+      hand = hand + WEAPON_HAND_LEFT;
+    } while ((int)hand <= (int)local_d0);
   }
   return;
 }
@@ -451,32 +443,32 @@ Slide_PlayOrStopGesture
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-Gesture * __cdecl Slide_GetSlideGesture(pmove_t *param_1)
+Gesture * __cdecl Slide_GetSlideGesture(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
-  Weapon *pWVar4;
-  Gesture *pGVar5;
+  playerState_s *ps;
+  bool isAlternate;
+  int iVar1;
+  Weapon *r_weapon;
+  Gesture *pGVar2;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar4 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar1);
-  bVar2 = BG_UsingAlternate(ppVar1);
-  iVar3 = BG_PlayerDualWielding(ppVar1);
-  pGVar5 = BG_Suit_GetGesture(ppVar1,WEAPON_HAND_DEFAULT,pWVar4,bVar2,iVar3 != 0,
-                              (iVar3 != 0) + GESTUREANIMTYPE_BEGIN);
-  return pGVar5;
+  r_weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_PlayerDualWielding(ps);
+  pGVar2 = BG_Suit_GetGesture(ps,WEAPON_HAND_DEFAULT,r_weapon,isAlternate,iVar1 != 0,
+                              (iVar1 != 0) + GESTUREANIMTYPE_BEGIN);
+  return pGVar2;
 }
 
 
@@ -493,98 +485,97 @@ Gesture * __cdecl Slide_GetSlideGesture(pmove_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Slide_UpdateGesture(pmove_t *param_1,int param_2)
+void __cdecl Slide_UpdateGesture(pmove_t *pm,int timeRemaining)
 
 {
-  int iVar1;
-  playerState_s *ppVar2;
-  BgWeaponMap *pBVar3;
-  bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  int iVar7;
-  PlayerHandIndex PVar8;
-  Gesture *pGVar9;
-  GestureAnimationSettings *pGVar10;
-  Weapon *pWVar11;
-  PlayerHandIndex PVar12;
+  int gameTime;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  PlayerHandIndex PVar5;
+  Gesture *pGVar6;
+  GestureAnimationSettings *pGVar7;
+  Weapon *r_weapon;
+  PlayerHandIndex hand;
   uint local_res8 [2];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar5 = true;
-  pGVar9 = Slide_GetSlideGesture(param_1);
-  if (pGVar9 != (Gesture *)0x0) {
-    uVar6 = BG_Gesture_GetIndexFromGesture(pGVar9);
-    bVar4 = BG_Gesture_IsPlayingByIndex(ppVar2,uVar6,local_res8);
-    bVar5 = true;
-    if (!bVar4) {
-      bVar5 = false;
+  bVar2 = true;
+  pGVar6 = Slide_GetSlideGesture(pm);
+  if (pGVar6 != (Gesture *)0x0) {
+    uVar3 = BG_Gesture_GetIndexFromGesture(pGVar6);
+    bVar1 = BG_Gesture_IsPlayingByIndex(ps,uVar3,local_res8);
+    bVar2 = true;
+    if (!bVar1) {
+      bVar2 = false;
     }
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x119,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar6 = param_1->ps->weapState[0].weaponState;
-  if ((uVar6 < 0x33) && ((0x4000000001fbeU >> ((longlong)(int)uVar6 & 0x3fU) & 1) != 0)) {
-    bVar4 = false;
+  uVar3 = pm->ps->weapState[0].weaponState;
+  if ((uVar3 < 0x33) && ((0x4000000001fbeU >> ((longlong)(int)uVar3 & 0x3fU) & 1) != 0)) {
+    bVar1 = false;
   }
   else {
-    if ((!bVar5) && (pGVar9 = Slide_GetSlideGesture(param_1), pGVar9 != (Gesture *)0x0)) {
-      pGVar10 = BG_Gesture_GetAnimationSettings(pGVar9);
-      if (pGVar10 == (GestureAnimationSettings *)0x0) {
+    if ((!bVar2) && (pGVar6 = Slide_GetSlideGesture(pm), pGVar6 != (Gesture *)0x0)) {
+      pGVar7 = BG_Gesture_GetAnimationSettings(pGVar6);
+      if (pGVar7 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x127,
                            ASSERT_TYPE_ASSERT,"(gestureAnimSettings)","%s");
       }
-      if (param_2 < pGVar10->inDuration) {
+      if (timeRemaining < pGVar7->inDuration) {
         return;
       }
     }
-    bVar4 = true;
+    bVar1 = true;
   }
-  if (bVar5) {
-    if (!bVar4) {
-      iVar1 = (param_1->cmd).serverTime;
-      pBVar3 = param_1->weaponMap;
-      if (ppVar2 == (playerState_s *)0x0) {
+  if (bVar2) {
+    if (!bVar1) {
+      gameTime = (pm->cmd).serverTime;
+      weaponMap = pm->weaponMap;
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0xbc,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      pWVar11 = BG_GetCurrentWeaponForPlayer(pBVar3,ppVar2);
-      bVar5 = BG_UsingAlternate(ppVar2);
-      iVar7 = BG_PlayerDualWielding(ppVar2);
-      PVar8 = BG_PlayerLastWeaponHandForViewWeapon(pBVar3,ppVar2);
-      PVar12 = WEAPON_HAND_DEFAULT;
-      if (-1 < (int)PVar8) {
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+      bVar2 = BG_UsingAlternate(ps);
+      iVar4 = BG_PlayerDualWielding(ps);
+      PVar5 = BG_PlayerLastWeaponHandForViewWeapon(weaponMap,ps);
+      hand = WEAPON_HAND_DEFAULT;
+      if (-1 < (int)PVar5) {
         do {
-          pGVar9 = BG_Suit_GetGesture(ppVar2,PVar12,pWVar11,bVar5,iVar7 != 0,
-                                      (iVar7 != 0) + GESTUREANIMTYPE_BEGIN);
-          if ((pGVar9 != (Gesture *)0x0) &&
-             (uVar6 = BG_Gesture_GetIndexFromGesture(pGVar9), uVar6 != 0x100)) {
-            BG_Gesture_StopByIndex(ppVar2,uVar6,iVar1,true,0,true);
+          pGVar6 = BG_Suit_GetGesture(ps,hand,r_weapon,bVar2,iVar4 != 0,
+                                      (iVar4 != 0) + GESTUREANIMTYPE_BEGIN);
+          if ((pGVar6 != (Gesture *)0x0) &&
+             (uVar3 = BG_Gesture_GetIndexFromGesture(pGVar6), uVar3 != 0x100)) {
+            BG_Gesture_StopByIndex(ps,uVar3,gameTime,true,0,true);
           }
-          PVar12 = PVar12 + WEAPON_HAND_LEFT;
-        } while ((int)PVar12 <= (int)PVar8);
+          hand = hand + WEAPON_HAND_LEFT;
+        } while ((int)hand <= (int)PVar5);
       }
     }
   }
-  else if (bVar4) {
+  else if (bVar1) {
     Slide_PlayOrStopGesture
-              (ppVar2,param_1->weaponMap,param_1->m_bgHandler,(param_1->cmd).serverTime,
-               SLIDEGESTUREREQUEST_PLAY);
+              (ps,pm->weaponMap,pm->m_bgHandler,(pm->cmd).serverTime,SLIDEGESTUREREQUEST_PLAY);
   }
   return;
 }
@@ -619,97 +610,96 @@ void __cdecl Slide_UpdateGesture(pmove_t *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl Slide_SetStanceForSlideEnd(pmove_t *param_1,pml_t *param_2)
+void __cdecl Slide_SetStanceForSlideEnd(pmove_t *pm,pml_t *pml)
 
 {
   float fVar1;
-  int iVar2;
-  playerState_s *ppVar3;
-  BgWeaponMap *pBVar4;
-  ulonglong uVar5;
-  bool bVar6;
-  bool bVar7;
-  uint uVar8;
-  SuitDef *pSVar9;
-  entity_event_t eVar10;
+  int eventTime;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  ulonglong uVar2;
+  bool bVar3;
+  bool bVar4;
+  uint uVar5;
+  SuitDef *pSVar6;
+  entity_event_t newEvent;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  bVar6 = BG_ContextMount_IsActive(ppVar3);
-  if (bVar6) {
+  bVar3 = BG_ContextMount_IsActive(ps);
+  if (bVar3) {
     return;
   }
-  iVar2 = (param_1->cmd).serverTime;
-  pBVar4 = param_1->weaponMap;
-  uVar8 = PM_GroundSurfaceType(param_1);
-  BG_AddPredictableEventToPlayerstate(EV_SLIDE_EASE_OUT,uVar8,iVar2,pBVar4,ppVar3);
-  bVar6 = PM_CanStand(ppVar3,param_1,true);
-  if (bVar6) {
-    uVar5 = (param_1->cmd).buttons;
-    if ((uVar5 >> 8 & 1) != 0) {
-      if ((param_1->ground->walking != false) || (bVar6 = Jump_CanDoLateJump(param_1), bVar6)) {
-        bVar6 = true;
+  eventTime = (pm->cmd).serverTime;
+  weaponMap = pm->weaponMap;
+  uVar5 = PM_GroundSurfaceType(pm);
+  BG_AddPredictableEventToPlayerstate(EV_SLIDE_EASE_OUT,uVar5,eventTime,weaponMap,ps);
+  bVar3 = PM_CanStand(ps,pm,true);
+  if (bVar3) {
+    uVar2 = (pm->cmd).buttons;
+    if ((uVar2 >> 8 & 1) != 0) {
+      if ((pm->ground->walking != false) || (bVar3 = Jump_CanDoLateJump(pm), bVar3)) {
+        bVar3 = true;
       }
       else {
-        bVar6 = false;
+        bVar3 = false;
       }
-      bVar7 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-      if (bVar7) {
-        BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar3,AISTATE_COMBAT,ANIM_MT_SPRINT,1,0);
+      bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+      if (bVar4) {
+        BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,ANIM_MT_SPRINT,1,0);
       }
       BG_AddPredictableEventToPlayerstate
-                (EV_STANCE_FORCE_STAND,0,(param_1->cmd).serverTime,param_1->weaponMap,ppVar3);
-      if (!bVar6) {
+                (EV_STANCE_FORCE_STAND,0,(pm->cmd).serverTime,pm->weaponMap,ps);
+      if (!bVar3) {
         return;
       }
-      (param_1->oldcmd).buttons = (param_1->oldcmd).buttons & 0xfffffffffffffeff;
-      (param_1->cmd).buttons = (param_1->cmd).buttons | 0x100;
-      pSVar9 = BG_GetSuitDef(ppVar3->suitIndex);
-      fVar1 = pSVar9->slide_jump_speed_scale;
-      (ppVar3->velocity).v[0] = fVar1 * (ppVar3->velocity).v[0];
-      (ppVar3->velocity).v[1] = fVar1 * (ppVar3->velocity).v[1];
-      (ppVar3->velocity).v[2] = fVar1 * (ppVar3->velocity).v[2];
-      Jump_Check(param_1,param_2);
+      (pm->oldcmd).buttons = (pm->oldcmd).buttons & 0xfffffffffffffeff;
+      (pm->cmd).buttons = (pm->cmd).buttons | 0x100;
+      pSVar6 = BG_GetSuitDef(ps->suitIndex);
+      fVar1 = pSVar6->slide_jump_speed_scale;
+      (ps->velocity).v[0] = fVar1 * (ps->velocity).v[0];
+      (ps->velocity).v[1] = fVar1 * (ps->velocity).v[1];
+      (ps->velocity).v[2] = fVar1 * (ps->velocity).v[2];
+      Jump_Check(pm,pml);
       return;
     }
-    if ((uVar5 & 0x40000000000000) != 0) {
-      bVar6 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-      if (bVar6) {
-        BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar3,AISTATE_COMBAT,ANIM_MT_SPRINT,1,0);
+    if ((uVar2 & 0x40000000000000) != 0) {
+      bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+      if (bVar3) {
+        BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,ANIM_MT_SPRINT,1,0);
       }
-      uVar8 = 0;
-      eVar10 = EV_STANCE_FORCE_STAND;
+      uVar5 = 0;
+      newEvent = EV_STANCE_FORCE_STAND;
       goto LAB_1410791f4;
     }
   }
-  pSVar9 = BG_GetSuitDef(ppVar3->suitIndex);
-  if (pSVar9 == (SuitDef *)0x0) {
+  pSVar6 = BG_GetSuitDef(ps->suitIndex);
+  if (pSVar6 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  uVar8 = 5;
-  if (pSVar9->slide_disableProneTransition != false) {
-    uVar8 = 0;
+  uVar5 = 5;
+  if (pSVar6->slide_disableProneTransition != false) {
+    uVar5 = 0;
   }
-  eVar10 = EV_STANCE_FORCE_CROUCH;
+  newEvent = EV_STANCE_FORCE_CROUCH;
 LAB_1410791f4:
-  BG_AddPredictableEventToPlayerstate
-            (eVar10,uVar8,(param_1->cmd).serverTime,param_1->weaponMap,ppVar3);
+  BG_AddPredictableEventToPlayerstate(newEvent,uVar5,(pm->cmd).serverTime,pm->weaponMap,ps);
   return;
 }
 
@@ -723,7 +713,7 @@ LAB_1410791f4:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl Slide_GetViewAngleOffsets(playerState_s *param_1,int param_2,vec3_t *param_3)
+void __cdecl Slide_GetViewAngleOffsets(playerState_s *ps,int gameTime,vec3_t *outAngles)
 
 {
   dvar_t *pdVar1;
@@ -733,7 +723,7 @@ void __cdecl Slide_GetViewAngleOffsets(playerState_s *param_1,int param_2,vec3_t
   float fVar5;
   float fVar6;
   
-  fVar3 = Slide_GetSlideFraction(param_1,param_2);
+  fVar3 = Slide_GetSlideFraction(ps,gameTime);
   pdVar1 = DCONST_DVARVEC3_slide_view_angles;
   if (DCONST_DVARVEC3_slide_view_angles == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -776,9 +766,9 @@ void __cdecl Slide_GetViewAngleOffsets(playerState_s *param_1,int param_2,vec3_t
       fVar3 = powf(2.0,fVar3 * -10.0);
       fVar3 = 1.0 - fVar3;
     }
-    param_3->v[0] = fVar4 * fVar3;
-    param_3->v[2] = fVar6 * fVar3;
-    param_3->v[1] = fVar5 * fVar3;
+    outAngles->v[0] = fVar4 * fVar3;
+    outAngles->v[2] = fVar6 * fVar3;
+    outAngles->v[1] = fVar5 * fVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -810,7 +800,7 @@ void __cdecl Slide_GetViewAngleOffsets(playerState_s *param_1,int param_2,vec3_t
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_GetSlideFraction(playerState_s *param_1,int param_2)
+float __cdecl Slide_GetSlideFraction(playerState_s *ps,int gameTime)
 
 {
   int iVar1;
@@ -818,27 +808,27 @@ float __cdecl Slide_GetSlideFraction(playerState_s *param_1,int param_2)
   SuitDef *pSVar3;
   float fVar4;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1cc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar3 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar3 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar3 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1cf,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
-  fVar4 = MSG_UnpackUnsignedFloat((param_1->weapCommon).slideFractionOnStateChange,1.0,8);
-  iVar1 = (param_1->slideState).slideStartTime;
-  iVar2 = (param_1->slideState).slideEndTime;
+  fVar4 = MSG_UnpackUnsignedFloat((ps->weapCommon).slideFractionOnStateChange,1.0,8);
+  iVar1 = (ps->slideState).slideStartTime;
+  iVar2 = (ps->slideState).slideEndTime;
   if (iVar2 < iVar1) {
     if (pSVar3->slide_viewBlendInTimeMs < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1da,
                          ASSERT_TYPE_ASSERT,"(suitDef->slide_viewBlendInTimeMs > 0)","%s");
     }
-    fVar4 = (float)(param_2 - iVar1) / (float)pSVar3->slide_viewBlendInTimeMs + fVar4;
+    fVar4 = (float)(gameTime - iVar1) / (float)pSVar3->slide_viewBlendInTimeMs + fVar4;
   }
   else {
     if (pSVar3->slide_viewBlendOutTimeMs < 1) {
@@ -846,7 +836,7 @@ float __cdecl Slide_GetSlideFraction(playerState_s *param_1,int param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1e5,
                          ASSERT_TYPE_ASSERT,"(suitDef->slide_viewBlendOutTimeMs > 0)","%s");
     }
-    fVar4 = fVar4 - (float)(param_2 - iVar2) / (float)pSVar3->slide_viewBlendOutTimeMs;
+    fVar4 = fVar4 - (float)(gameTime - iVar2) / (float)pSVar3->slide_viewBlendOutTimeMs;
   }
   fVar4 = I_fclamp(fVar4,0.0,1.0);
   return fVar4;
@@ -865,32 +855,32 @@ float __cdecl Slide_GetSlideFraction(playerState_s *param_1,int param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Slide_UpdateSlideFractionOnStateChange(pmove_t *param_1)
+void __cdecl Slide_UpdateSlideFractionOnStateChange(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  float fVar3;
+  playerState_s *ps;
+  int iVar1;
+  float value;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar3 = Slide_GetSlideFraction(ppVar1,(param_1->cmd).serverTime);
-  if (ppVar1 == (playerState_s *)0x0) {
+  value = Slide_GetSlideFraction(ps,(pm->cmd).serverTime);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerstate.h",0x49c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar2 = MSG_PackUnsignedFloat(fVar3,1.0,8);
-  (ppVar1->weapCommon).slideFractionOnStateChange = iVar2;
+  iVar1 = MSG_PackUnsignedFloat(value,1.0,8);
+  (ps->weapCommon).slideFractionOnStateChange = iVar1;
   return;
 }
 
@@ -928,54 +918,54 @@ void __cdecl Slide_UpdateSlideFractionOnStateChange(pmove_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl Slide_End(pmove_t *param_1,pml_t *param_2,SlideEndReason param_3)
+void __cdecl Slide_End(pmove_t *pm,pml_t *pml,SlideEndReason slideEndReason)
 
 {
   uint uVar1;
-  playerState_s *ppVar2;
+  playerState_s *ps;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  int iVar5;
-  SlideGestureRequest SVar6;
-  SuitDef *pSVar7;
-  uint uVar8;
-  int iVar9;
+  int iVar4;
+  SlideGestureRequest request;
+  SuitDef *pSVar5;
+  uint uVar6;
+  int remainingTime;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1fa,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 != (playerState_s *)0x0) {
-    Slide_UpdateSlideFractionOnStateChange(param_1);
-    Slide_SetStanceForSlideEnd(param_1,param_2);
-    (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] & 0xdfffffff;
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
+    Slide_UpdateSlideFractionOnStateChange(pm);
+    Slide_SetStanceForSlideEnd(pm,pml);
+    (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xdfffffff;
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(&ppVar2->eFlags,GameModeFlagValues::ms_mpValue,0x1d);
-    (ppVar2->slideState).flags = (ppVar2->slideState).flags & 0xffffffdf;
-    (ppVar2->slideState).slideEndTime = (param_1->cmd).serverTime;
-    PM_CheckDuck(param_1,param_2);
-    uVar1 = (ppVar2->slideState).flags;
-    uVar8 = uVar1 | 0x40;
-    if (param_3 != SLIDE_END_REASON_LOST_GROUND_CONTACT) {
-      uVar8 = uVar1 & 0xffffffbf;
+    ::ClearFlagInternal(&ps->eFlags,GameModeFlagValues::ms_mpValue,0x1d);
+    (ps->slideState).flags = (ps->slideState).flags & 0xffffffdf;
+    (ps->slideState).slideEndTime = (pm->cmd).serverTime;
+    PM_CheckDuck(pm,pml);
+    uVar1 = (ps->slideState).flags;
+    uVar6 = uVar1 | 0x40;
+    if (slideEndReason != SLIDE_END_REASON_LOST_GROUND_CONTACT) {
+      uVar6 = uVar1 & 0xffffffbf;
     }
-    (ppVar2->slideState).flags = uVar8;
-    iVar5 = (ppVar2->sprintState).lastSprintStart;
-    (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] & 0xffefffff;
-    pdVar3 = DCONST_DVARBOOL_slide_use_sprint_meter;
-    if (0 < iVar5) {
+    (ps->slideState).flags = uVar6;
+    iVar4 = (ps->sprintState).lastSprintStart;
+    (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xffefffff;
+    pdVar2 = DCONST_DVARBOOL_slide_use_sprint_meter;
+    if (0 < iVar4) {
       if (DCONST_DVARBOOL_slide_use_sprint_meter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -983,8 +973,8 @@ void __cdecl Slide_End(pmove_t *param_1,pml_t *param_2,SlideEndReason param_3)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_slide_use_sprint_meter);
-      pdVar4 = DVARBOOL_killswitch_enforce_sprint_out_fire_interrupt_enabled;
-      if ((pdVar3->current).enabled != false) {
+      pdVar3 = DVARBOOL_killswitch_enforce_sprint_out_fire_interrupt_enabled;
+      if ((pdVar2->current).enabled != false) {
         if (DVARBOOL_killswitch_enforce_sprint_out_fire_interrupt_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -993,11 +983,11 @@ void __cdecl Slide_End(pmove_t *param_1,pml_t *param_2,SlideEndReason param_3)
         }
         Dvar_CheckFrontendServerThread
                   (DVARBOOL_killswitch_enforce_sprint_out_fire_interrupt_enabled);
-        if ((pdVar4->current).enabled == false) {
-          (ppVar2->sprintState).lastSprintEnd = (param_1->cmd).serverTime;
+        if ((pdVar3->current).enabled == false) {
+          (ps->sprintState).lastSprintEnd = (pm->cmd).serverTime;
         }
       }
-      pdVar3 = DCONST_DVARMPBOOL_superSprintEnable;
+      pdVar2 = DCONST_DVARMPBOOL_superSprintEnable;
       if (DCONST_DVARMPBOOL_superSprintEnable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1005,9 +995,9 @@ void __cdecl Slide_End(pmove_t *param_1,pml_t *param_2,SlideEndReason param_3)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_superSprintEnable);
-      if ((pdVar3->current).enabled == false) {
-        iVar5 = PM_GetSprintLeft(param_1->weaponMap,param_1,(param_1->cmd).serverTime);
-        pdVar3 = DCONST_DVARFLT_player_sprintMinActivationTime;
+      if ((pdVar2->current).enabled == false) {
+        iVar4 = PM_GetSprintLeft(pm->weaponMap,pm,(pm->cmd).serverTime);
+        pdVar2 = DCONST_DVARFLT_player_sprintMinActivationTime;
         if (DCONST_DVARFLT_player_sprintMinActivationTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1015,29 +1005,28 @@ void __cdecl Slide_End(pmove_t *param_1,pml_t *param_2,SlideEndReason param_3)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_sprintMinActivationTime);
-        iVar9 = (int)((pdVar3->current).value * 1000.0);
-        pSVar7 = BG_GetSuitDef(ppVar2->suitIndex);
-        iVar5 = iVar5 + pSVar7->slide_sprint_penalty_ms * -1000;
-        if (iVar9 <= iVar5) {
-          iVar9 = iVar5;
+        remainingTime = (int)((pdVar2->current).value * 1000.0);
+        pSVar5 = BG_GetSuitDef(ps->suitIndex);
+        iVar4 = iVar4 + pSVar5->slide_sprint_penalty_ms * -1000;
+        if (remainingTime <= iVar4) {
+          remainingTime = iVar4;
         }
-        PM_SetSprintLeft(param_1->weaponMap,ppVar2,(param_1->cmd).serverTime,iVar9);
+        PM_SetSprintLeft(pm->weaponMap,ps,(pm->cmd).serverTime,remainingTime);
       }
     }
-    if (param_3 == SLIDE_END_REASON_ADS) {
-      SVar6 = SLIDEGESTUREREQUEST_STOP_FOR_ADS;
+    if (slideEndReason == SLIDE_END_REASON_ADS) {
+      request = SLIDEGESTUREREQUEST_STOP_FOR_ADS;
     }
-    else if (param_3 == SLIDE_END_REASON_JUMP) {
-      SVar6 = SLIDEGESTUREREQUEST_STOP_FOR_JUMP;
+    else if (slideEndReason == SLIDE_END_REASON_JUMP) {
+      request = SLIDEGESTUREREQUEST_STOP_FOR_JUMP;
     }
     else {
-      SVar6 = SLIDEGESTUREREQUEST_STOP;
-      if (param_3 == SLIDE_END_REASON_LAST_STAND) {
-        SVar6 = SLIDEGESTUREREQUEST_STOP_NOW;
+      request = SLIDEGESTUREREQUEST_STOP;
+      if (slideEndReason == SLIDE_END_REASON_LAST_STAND) {
+        request = SLIDEGESTUREREQUEST_STOP_NOW;
       }
     }
-    Slide_PlayOrStopGesture
-              (ppVar2,param_1->weaponMap,param_1->m_bgHandler,(param_1->cmd).serverTime,SVar6);
+    Slide_PlayOrStopGesture(ps,pm->weaponMap,pm->m_bgHandler,(pm->cmd).serverTime,request);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1071,37 +1060,37 @@ void __cdecl Slide_End(pmove_t *param_1,pml_t *param_2,SlideEndReason param_3)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-Slide_CanSwitchWeapons(LocalClientNum_t param_1,BgWeaponMap *param_2,playerState_s *param_3)
+Slide_CanSwitchWeapons(LocalClientNum_t localClientNum,BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   bool bVar1;
   uint uVar2;
   SuitDef *pSVar3;
-  CgHandler *pCVar4;
+  CgHandler *pmoveHandler;
   
-  if (param_2 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_3->pm_flags,ACTIVE,0x1d);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(ps->pm_flags.TestFlag( PMoveFlagsCommon::SLIDE ))","%s")
     ;
   }
-  pSVar3 = BG_GetSuitDef(param_3->suitIndex);
+  pSVar3 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar3->slide_allow_weapon_switch == false) {
-    pCVar4 = CgHandler::getHandler(param_1);
+    pmoveHandler = CgHandler::getHandler(localClientNum);
     bVar1 = PM_Weapon_IsInInterruptibleState
-                      (param_2,param_3,WEAPON_HAND_DEFAULT,(BgHandler *)pCVar4);
+                      (weaponMap,ps,WEAPON_HAND_DEFAULT,(BgHandler *)pmoveHandler);
     uVar2 = (uint)bVar1;
   }
   else {
@@ -1119,19 +1108,19 @@ Slide_CanSwitchWeapons(LocalClientNum_t param_1,BgWeaponMap *param_2,playerState
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Slide_CanDoLateSlideJump(playerState_s *param_1,int param_2)
+bool __cdecl Slide_CanDoLateSlideJump(playerState_s *ps,int time)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,0x1d);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d);
   pdVar1 = DCONST_DVARINT_slide_lateJumpGraceMs;
   if (!bVar2) {
     if (DCONST_DVARINT_slide_lateJumpGraceMs == (dvar_t *)0x0) {
@@ -1140,7 +1129,7 @@ bool __cdecl Slide_CanDoLateSlideJump(playerState_s *param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_lateJumpGraceMs);
-    if (param_2 - (param_1->slideState).slideEndTime < (pdVar1->current).integer) {
+    if (time - (ps->slideState).slideEndTime < (pdVar1->current).integer) {
       return true;
     }
   }
@@ -1171,17 +1160,17 @@ bool __cdecl Slide_CanDoLateSlideJump(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl Slide_ScaleVelocityBeforeJump(playerState_s *param_1)
+void __cdecl Slide_ScaleVelocityBeforeJump(playerState_s *ps)
 
 {
   float fVar1;
   SuitDef *pSVar2;
   
-  pSVar2 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
   fVar1 = pSVar2->slide_jump_speed_scale;
-  (param_1->velocity).v[0] = fVar1 * (param_1->velocity).v[0];
-  (param_1->velocity).v[1] = fVar1 * (param_1->velocity).v[1];
-  (param_1->velocity).v[2] = fVar1 * (param_1->velocity).v[2];
+  (ps->velocity).v[0] = fVar1 * (ps->velocity).v[0];
+  (ps->velocity).v[1] = fVar1 * (ps->velocity).v[1];
+  (ps->velocity).v[2] = fVar1 * (ps->velocity).v[2];
   return;
 }
 
@@ -1200,7 +1189,7 @@ void __cdecl Slide_ScaleVelocityBeforeJump(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl Slide_GetPlayerMovementViewDelta(playerState_s *param_1,pmove_t *param_2)
+float __cdecl Slide_GetPlayerMovementViewDelta(playerState_s *ps,pmove_t *pm)
 
 {
   float fVar1;
@@ -1209,13 +1198,13 @@ float __cdecl Slide_GetPlayerMovementViewDelta(playerState_s *param_1,pmove_t *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28.v[0] = (param_1->velocity).v[0];
-  local_28.v[1] = (param_1->velocity).v[1];
-  local_28.v[2] = (param_1->velocity).v[2];
+  local_28.v[0] = (ps->velocity).v[0];
+  local_28.v[1] = (ps->velocity).v[1];
+  local_28.v[2] = (ps->velocity).v[2];
   WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-            ((WorldUpReferenceFrame *)&param_2->refFrame,&local_28);
+            ((WorldUpReferenceFrame *)&pm->refFrame,&local_28);
   fVar1 = vectoyaw((vec2_t *)&local_28);
-  fVar1 = AngleDelta(fVar1,(param_1->viewangles).v[1]);
+  fVar1 = AngleDelta(fVar1,(ps->viewangles).v[1]);
   return fVar1;
 }
 
@@ -1236,7 +1225,7 @@ float __cdecl Slide_GetPlayerMovementViewDelta(playerState_s *param_1,pmove_t *p
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_CanSlideFromAir(pmove_t *param_1)
+bool __cdecl Slide_CanSlideFromAir(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
@@ -1252,12 +1241,12 @@ bool __cdecl Slide_CanSlideFromAir(pmove_t *param_1)
   
   pdVar3 = DCONST_DVARFLT_slide_min_required_airVelocity;
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x29c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x29c,
@@ -1310,7 +1299,7 @@ bool __cdecl Slide_CanSlideFromAir(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_CanSlideFromGround(pmove_t *param_1)
+bool __cdecl Slide_CanSlideFromGround(pmove_t *pm)
 
 {
   int iVar1;
@@ -1319,21 +1308,21 @@ bool __cdecl Slide_CanSlideFromGround(pmove_t *param_1)
   bool bVar4;
   
   pdVar3 = DCONST_DVARINT_slide_min_sprint_time_ms;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((uint)(param_1->cmd).buttons >> 0x16 & 1) == 0) {
+  if (((uint)(pm->cmd).buttons >> 0x16 & 1) == 0) {
     return false;
   }
-  iVar1 = (param_1->cmd).serverTime;
+  iVar1 = (pm->cmd).serverTime;
   if (ppVar2 != (playerState_s *)0x0) {
     if (DCONST_DVARINT_slide_min_sprint_time_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1375,14 +1364,14 @@ bool __cdecl Slide_CanSlideFromGround(pmove_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Slide_CanSlideFromGroundConditionsMet(playerState_s *param_1,int param_2)
+bool __cdecl Slide_CanSlideFromGroundConditionsMet(playerState_s *ps,int serverTime)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
   pdVar1 = DCONST_DVARINT_slide_min_sprint_time_ms;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x2ca,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1393,11 +1382,11 @@ bool __cdecl Slide_CanSlideFromGroundConditionsMet(playerState_s *param_1,int pa
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_min_sprint_time_ms);
-  if ((((pdVar1->current).integer <= param_2 - (param_1->sprintState).lastSprintStart) ||
+  if ((((pdVar1->current).integer <= serverTime - (ps->sprintState).lastSprintStart) ||
       (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&param_1->pm_flags,ACTIVE,0x13), bVar2)) &&
+               TestFlagInternal(&ps->pm_flags,ACTIVE,0x13), bVar2)) &&
      (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&param_1->pm_flags,ACTIVE,0x14),
+              TestFlagInternal(&ps->pm_flags,ACTIVE,0x14),
      pdVar1 = DCONST_DVARFLT_slide_min_required_velocity, bVar2)) {
     if (DCONST_DVARFLT_slide_min_required_velocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1406,9 +1395,8 @@ bool __cdecl Slide_CanSlideFromGroundConditionsMet(playerState_s *param_1,int pa
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_min_required_velocity);
     if ((pdVar1->current).value <=
-        SQRT((param_1->velocity).v[0] * (param_1->velocity).v[0] +
-             (param_1->velocity).v[1] * (param_1->velocity).v[1] +
-             (param_1->velocity).v[2] * (param_1->velocity).v[2])) {
+        SQRT((ps->velocity).v[0] * (ps->velocity).v[0] + (ps->velocity).v[1] * (ps->velocity).v[1] +
+             (ps->velocity).v[2] * (ps->velocity).v[2])) {
       return true;
     }
   }
@@ -1423,16 +1411,15 @@ bool __cdecl Slide_CanSlideFromGroundConditionsMet(playerState_s *param_1,int pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Slide_CanSlideNowConditionsMet(playerState_s *param_1)
+bool __cdecl Slide_CanSlideNowConditionsMet(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x30a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((param_1->slideState).subsequentCount < 0xf) && ((param_1->weapCommon).fWeaponPosFrac <= 0.0)
-     ) {
+  if (((ps->slideState).subsequentCount < 0xf) && ((ps->weapCommon).fWeaponPosFrac <= 0.0)) {
     return true;
   }
   return false;
@@ -1457,75 +1444,75 @@ bool __cdecl Slide_CanSlideNowConditionsMet(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Slide_CanSlide(pmove_t *param_1,pml_t *param_2)
+int __cdecl Slide_CanSlide(pmove_t *pm,pml_t *pml)
 
 {
+  playerState_s *ps;
   playerState_s *ppVar1;
-  playerState_s *ppVar2;
-  BgHandler *pBVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar13 [64];
+  BgHandler *handler;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  int iVar6;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar11 [64];
   undefined1 auStackY_d8 [32];
   vec2_t local_98;
   WorldUpReferenceFrame local_90;
   ulonglong local_68;
-  undefined1 auVar12 [64];
+  undefined1 auVar10 [64];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x1d);
-  if (bVar7) {
+  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d);
+  if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x31e,
                        ASSERT_TYPE_SANITY,"( !ps->pm_flags.TestFlag( PMoveFlagsCommon::SLIDE ) )",
                        "%s");
   }
-  if ((ppVar1->skydivePlayerState).state != None) {
+  if ((ps->skydivePlayerState).state != None) {
     return 0;
   }
-  iVar8 = Slide_IsEnabled(ppVar1);
-  if (iVar8 == 0) {
+  iVar6 = Slide_IsEnabled(ps);
+  if (iVar6 == 0) {
     return 0;
   }
-  bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar1->pm_flags,ACTIVE,5);
-  if (bVar7) {
+  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
+  if (bVar5) {
     return 0;
   }
-  bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&ppVar1->otherFlags,ACTIVE,0xb);
-  if (bVar7) {
+  bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0xb);
+  if (bVar5) {
     return 0;
   }
-  bVar7 = BG_IsPlayerInExecution(ppVar1);
-  if (bVar7) {
+  bVar5 = BG_IsPlayerInExecution(ps);
+  if (bVar5) {
     return 0;
   }
-  bVar7 = BG_IsPlayerZeroG(ppVar1);
-  pdVar5 = DCONST_DVARINT_slide_delayTime;
-  if (bVar7) {
+  bVar5 = BG_IsPlayerZeroG(ps);
+  pdVar3 = DCONST_DVARINT_slide_delayTime;
+  if (bVar5) {
     return 0;
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ppVar1 = pm->ps;
+  if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1536,75 +1523,72 @@ int __cdecl Slide_CanSlide(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_delayTime);
-  pdVar6 = DCONST_DVARFLT_slide_min_required_airVelocity;
-  if ((param_1->cmd).serverTime < (ppVar2->slideState).slideEndTime + (pdVar5->current).integer) {
+  pdVar4 = DCONST_DVARFLT_slide_min_required_airVelocity;
+  if ((pm->cmd).serverTime < (ppVar1->slideState).slideEndTime + (pdVar3->current).integer) {
     return 0;
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2->groundEntityNum == 0x7ff) {
+  ppVar1 = pm->ps;
+  if (ppVar1->groundEntityNum == 0x7ff) {
     return 0;
   }
-  if (param_1->ground->groundPlane == false) {
+  if (pm->ground->groundPlane == false) {
     return 0;
   }
-  auVar13 = ZEXT464(0x3f800000);
-  if (((uint)(ppVar1->slideState).flags >> 5 & 1) == 0) {
-    bVar7 = Slide_CanSlideFromGround(param_1);
-    if (bVar7) {
+  auVar11 = ZEXT464(0x3f800000);
+  if (((uint)(ps->slideState).flags >> 5 & 1) == 0) {
+    bVar5 = Slide_CanSlideFromGround(pm);
+    if (bVar5) {
 LAB_14107542e:
-      pBVar3 = param_1->m_bgHandler;
-      if (param_1->weaponMap == (BgWeaponMap *)0x0) {
+      handler = pm->m_bgHandler;
+      if (pm->weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x2e3,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if ((((ppVar1->slideState).subsequentCount < 0xf) &&
-          ((ppVar1->weapCommon).fWeaponPosFrac <= 0.0)) &&
-         (bVar7 = Slide_HasClearance(param_1,param_2), bVar7)) {
-        if (param_1->ground->groundPlane == false) {
+      if ((((ps->slideState).subsequentCount < 0xf) && ((ps->weapCommon).fWeaponPosFrac <= 0.0)) &&
+         (bVar5 = Slide_HasClearance(pm,pml), bVar5)) {
+        if (pm->ground->groundPlane == false) {
           return 1;
         }
-        fVar9 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_slide_angle,"slide_angle");
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_90,ppVar1,pBVar3);
-        fVar10 = WorldUpReferenceFrame::GetUpContribution
-                           (&local_90,&(param_1->ground->trace).normal);
-        if (auVar13._0_4_ - fVar9 * fVar9 <= fVar10 * fVar10) {
+        fVar7 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_slide_angle,"slide_angle");
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_90,ps,handler);
+        fVar8 = WorldUpReferenceFrame::GetUpContribution(&local_90,&(pm->ground->trace).normal);
+        if (auVar11._0_4_ - fVar7 * fVar7 <= fVar8 * fVar8) {
           return 1;
         }
       }
     }
-    else if (((uint)(param_1->cmd).buttons >> 0x16 & 1) == 0) {
+    else if (((uint)(pm->cmd).buttons >> 0x16 & 1) == 0) {
       return 0;
     }
     BG_AddPredictableEventToPlayerstate
-              (EV_STANCE_FORCE_CROUCH,5,(param_1->cmd).serverTime,param_1->weaponMap,ppVar1);
+              (EV_STANCE_FORCE_CROUCH,5,(pm->cmd).serverTime,pm->weaponMap,ps);
   }
   else {
-    if (ppVar2 == (playerState_s *)0x0) {
+    if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x29c,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    fVar9 = (ppVar2->velocity).v[0];
-    auVar11 = ZEXT416((uint)SQRT(fVar9 * fVar9 + (ppVar2->velocity).v[1] * (ppVar2->velocity).v[1]))
-    ;
-    auVar12 = ZEXT1664(auVar11);
-    auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(auVar11,auVar13._0_16_,auVar4);
-    fVar10 = 1.0 / auVar4._0_4_;
-    local_98.v[0] = fVar9 * fVar10;
-    local_98.v[1] = fVar10 * (ppVar2->velocity).v[1];
+    fVar7 = (ppVar1->velocity).v[0];
+    auVar9 = ZEXT416((uint)SQRT(fVar7 * fVar7 + (ppVar1->velocity).v[1] * (ppVar1->velocity).v[1]));
+    auVar10 = ZEXT1664(auVar9);
+    auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar9,auVar11._0_16_,auVar2);
+    fVar8 = 1.0 / auVar2._0_4_;
+    local_98.v[0] = fVar7 * fVar8;
+    local_98.v[1] = fVar8 * (ppVar1->velocity).v[1];
     if (DCONST_DVARFLT_slide_min_required_airVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_min_required_airVelocity);
-    if ((pdVar6->current).value <= auVar12._0_4_) {
-      fVar9 = vectoyaw(&local_98);
-      fVar9 = AngleDelta(fVar9,(ppVar2->viewangles).v[1]);
-      pdVar5 = DCONST_DVARFLT_slide_required_airAngle;
-      fVar9 = ABS(fVar9);
+    if ((pdVar4->current).value <= auVar10._0_4_) {
+      fVar7 = vectoyaw(&local_98);
+      fVar7 = AngleDelta(fVar7,(ppVar1->viewangles).v[1]);
+      pdVar3 = DCONST_DVARFLT_slide_required_airAngle;
+      fVar7 = ABS(fVar7);
       if (DCONST_DVARFLT_slide_required_airAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1612,12 +1596,12 @@ LAB_14107542e:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_required_airAngle);
-      if (fVar9 <= (pdVar5->current).value) goto LAB_14107542e;
+      if (fVar7 <= (pdVar3->current).value) goto LAB_14107542e;
     }
     BG_AddPredictableEventToPlayerstate
-              (((ppVar1->slideState).flags & 0x10U | 0xa0) >> 4,5,(param_1->cmd).serverTime,
-               param_1->weaponMap,ppVar1);
-    (ppVar1->slideState).flags = (ppVar1->slideState).flags & 0xffffffef;
+              (((ps->slideState).flags & 0x10U | 0xa0) >> 4,5,(pm->cmd).serverTime,pm->weaponMap,ps)
+    ;
+    (ps->slideState).flags = (ps->slideState).flags & 0xffffffef;
   }
   return 0;
 }
@@ -1637,38 +1621,38 @@ LAB_14107542e:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_IsTimeToEndSlide(pmove_t *param_1,int *param_2)
+bool __cdecl Slide_IsTimeToEndSlide(pmove_t *pm,int *outTimeRemaining)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  float fVar6;
+  float fVar5;
   bool local_res8 [8];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 != (playerState_s *)0x0) {
-    if (param_2 == (int *)0x0) {
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
+    if (outTimeRemaining == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x38c,
                          ASSERT_TYPE_ASSERT,"(outTimeRemaining)","%s");
     }
-    iVar4 = Slide_GetSlideTime(ppVar1,(ppVar1->slideState).slideType);
+    iVar3 = Slide_GetSlideTime(ps,(ps->slideState).slideType);
     local_res8[0] = false;
-    bVar3 = PM_GameInterface_Slide_IsTimeToEndSlide(param_1,iVar4,param_2,local_res8);
-    if (!bVar3) {
-      iVar4 = ((param_1->ps->slideState).slideStartTime - (param_1->cmd).serverTime) + iVar4;
-      *param_2 = iVar4;
-      bVar3 = Slide_IsUnderSomething(param_1);
-      pdVar2 = DCONST_DVARINT_slide_friction_duration_ms;
-      if (bVar3) {
+    bVar2 = PM_GameInterface_Slide_IsTimeToEndSlide(pm,iVar3,outTimeRemaining,local_res8);
+    if (!bVar2) {
+      iVar3 = ((pm->ps->slideState).slideStartTime - (pm->cmd).serverTime) + iVar3;
+      *outTimeRemaining = iVar3;
+      bVar2 = Slide_IsUnderSomething(pm);
+      pdVar1 = DCONST_DVARINT_slide_friction_duration_ms;
+      if (bVar2) {
         if (DCONST_DVARINT_slide_friction_duration_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1676,19 +1660,19 @@ bool __cdecl Slide_IsTimeToEndSlide(pmove_t *param_1,int *param_2)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_friction_duration_ms);
-        iVar5 = (pdVar2->current).integer;
-        if ((((param_1->cmd).buttons & 2) != 0) &&
-           (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                    ::TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,0), !bVar3)) {
-          fVar6 = Dvar_GetFloat_Internal_DebugName
+        iVar4 = (pdVar1->current).integer;
+        if ((((pm->cmd).buttons & 2) != 0) &&
+           (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                    ::TestFlagInternal(&pm->ps->pm_flags,ACTIVE,0), !bVar2)) {
+          fVar5 = Dvar_GetFloat_Internal_DebugName
                             (DCONST_DVARFLT_slide_to_sprint_friction_time_scale,
                              "slide_to_sprint_friction_time_scale");
-          iVar5 = (int)(fVar6 * (float)iVar5);
-          if ((float)iVar5 < 180.0) {
-            iVar5 = 0xb4;
+          iVar4 = (int)(fVar5 * (float)iVar4);
+          if ((float)iVar4 < 180.0) {
+            iVar4 = 0xb4;
           }
         }
-        if ((iVar4 < 1) && (iVar5 < -iVar4)) {
+        if ((iVar3 < 1) && (iVar4 < -iVar3)) {
           local_res8[0] = true;
         }
         else {
@@ -1696,7 +1680,7 @@ bool __cdecl Slide_IsTimeToEndSlide(pmove_t *param_1,int *param_2)
         }
       }
       else {
-        local_res8[0] = iVar4 < 1;
+        local_res8[0] = iVar3 < 1;
       }
     }
     return local_res8[0];
@@ -1739,15 +1723,15 @@ bool __cdecl Slide_IsTimeToEndSlide(pmove_t *param_1,int *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-SlideEndReason __cdecl Slide_EndCheck(pmove_t *param_1,pml_t *param_2,int *param_3)
+SlideEndReason __cdecl Slide_EndCheck(pmove_t *pm,pml_t *pml,int *outTimeRemaining)
 
 {
+  playerState_s *ps;
   playerState_s *ppVar1;
-  playerState_s *ppVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  SuitDef *pSVar6;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  SuitDef *pSVar5;
   undefined1 auStackY_118 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -1755,39 +1739,38 @@ SlideEndReason __cdecl Slide_EndCheck(pmove_t *param_1,pml_t *param_2,int *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x3d0,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x3d0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x3d1,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (outTimeRemaining == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x3d2,
                        ASSERT_TYPE_ASSERT,"(outTimeRemaining)","%s");
   }
-  bVar4 = Slide_IsTimeToEndSlide(param_1,param_3);
-  if ((!bVar4) &&
-     ((((param_1->cmd).buttons & 0x80) == 0 || (((param_1->oldcmd).buttons & 0x80) != 0)))) {
-    iVar5 = BG_PlayerDualWielding(param_1->ps);
-    if ((iVar5 == 0) &&
-       (((((uint)(param_1->cmd).buttons >> 9 & 1) != 0 &&
-         (pSVar6 = BG_GetSuitDef(param_1->ps->suitIndex), pSVar6->slide_allow_ads == false)) &&
-        (bVar4 = PM_CalcIsAdsAllowed(param_1), bVar4)))) {
+  bVar3 = Slide_IsTimeToEndSlide(pm,outTimeRemaining);
+  if ((!bVar3) && ((((pm->cmd).buttons & 0x80) == 0 || (((pm->oldcmd).buttons & 0x80) != 0)))) {
+    iVar4 = BG_PlayerDualWielding(pm->ps);
+    if ((iVar4 == 0) &&
+       (((((uint)(pm->cmd).buttons >> 9 & 1) != 0 &&
+         (pSVar5 = BG_GetSuitDef(pm->ps->suitIndex), pSVar5->slide_allow_ads == false)) &&
+        (bVar3 = PM_CalcIsAdsAllowed(pm), bVar3)))) {
       return SLIDE_END_REASON_ADS;
     }
-    pdVar3 = DCONST_DVARFLT_slide_min_continue_velocity;
-    if (((uint)(param_1->cmd).buttons >> 8 & 1) != 0) {
+    pdVar2 = DCONST_DVARFLT_slide_min_continue_velocity;
+    if (((uint)(pm->cmd).buttons >> 8 & 1) != 0) {
       return SLIDE_END_REASON_JUMP;
     }
     if (DCONST_DVARFLT_slide_min_continue_velocity == (dvar_t *)0x0) {
@@ -1796,20 +1779,20 @@ SlideEndReason __cdecl Slide_EndCheck(pmove_t *param_1,pml_t *param_2,int *param
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_min_continue_velocity);
-    if (((((pdVar3->current).value <=
-           SQRT((ppVar1->velocity).v[0] * (ppVar1->velocity).v[0] +
-                (ppVar1->velocity).v[1] * (ppVar1->velocity).v[1] +
-                (ppVar1->velocity).v[2] * (ppVar1->velocity).v[2])) && (ppVar1->pm_type < 7)) &&
-        ((((param_1->cmd).buttons & 0x3000) == 0 ||
-         (pSVar6 = BG_GetSuitDef(param_1->ps->suitIndex), pSVar6->slide_allow_firing != false)))) &&
-       (pdVar3 = DCONST_DVARFLT_slide_maxHeightFromGround, ((param_1->cmd).buttons & 0x40) == 0)) {
-      ppVar2 = param_1->ps;
-      if (ppVar2 == (playerState_s *)0x0) {
+    if (((((pdVar2->current).value <=
+           SQRT((ps->velocity).v[0] * (ps->velocity).v[0] +
+                (ps->velocity).v[1] * (ps->velocity).v[1] +
+                (ps->velocity).v[2] * (ps->velocity).v[2])) && (ps->pm_type < 7)) &&
+        ((((pm->cmd).buttons & 0x3000) == 0 ||
+         (pSVar5 = BG_GetSuitDef(pm->ps->suitIndex), pSVar5->slide_allow_firing != false)))) &&
+       (pdVar2 = DCONST_DVARFLT_slide_maxHeightFromGround, ((pm->cmd).buttons & 0x40) == 0)) {
+      ppVar1 = pm->ps;
+      if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x3b1,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (ppVar2->groundEntityNum == 0x7ff) {
+      if (ppVar1->groundEntityNum == 0x7ff) {
         if (DCONST_DVARFLT_slide_maxHeightFromGround == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1817,29 +1800,29 @@ SlideEndReason __cdecl Slide_EndCheck(pmove_t *param_1,pml_t *param_2,int *param
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_maxHeightFromGround);
-        local_b8.v[0] = (ppVar2->origin).v[0];
-        local_b8.v[1] = (ppVar2->origin).v[1];
-        local_b8.v[2] = (ppVar2->origin).v[2];
-        local_c8.v[0] = (ppVar2->origin).v[0];
-        local_c8.v[1] = (ppVar2->origin).v[1];
-        local_c8.v[2] = (ppVar2->origin).v[2];
+        local_b8.v[0] = (ppVar1->origin).v[0];
+        local_b8.v[1] = (ppVar1->origin).v[1];
+        local_b8.v[2] = (ppVar1->origin).v[2];
+        local_c8.v[0] = (ppVar1->origin).v[0];
+        local_c8.v[1] = (ppVar1->origin).v[1];
+        local_c8.v[2] = (ppVar1->origin).v[2];
         WorldUpReferenceFrame::AddUpContribution
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,-(float)(pdVar3->current).unsignedInt
-                   ,&local_c8);
+                  ((WorldUpReferenceFrame *)&pm->refFrame,-(float)(pdVar2->current).unsignedInt,
+                   &local_c8);
         BgTrace::LegacyPlayerTrace
-                  (param_1->m_trace,param_1,&local_a8,&local_b8,&local_c8,param_1->bounds,
-                   ppVar2->clientNum,param_1->tracemask & 0xfd7fffef,false);
+                  (pm->m_trace,pm,&local_a8,&local_b8,&local_c8,pm->bounds,ppVar1->clientNum,
+                   pm->tracemask & 0xfd7fffef,false);
         if (local_a8.fraction == 1.0) {
           return SLIDE_END_REASON_LOST_GROUND_CONTACT;
         }
       }
-      bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&ppVar1->otherFlags,ACTIVE,0xb);
-      if (bVar4) {
+      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xb);
+      if (bVar3) {
         return SLIDE_END_REASON_LAST_STAND;
       }
-      bVar4 = BG_IsPlayerInExecution(ppVar1);
-      if (!bVar4) {
+      bVar3 = BG_IsPlayerInExecution(ps);
+      if (!bVar3) {
         return SLIDE_END_REASON_NONE;
       }
     }
@@ -1871,20 +1854,20 @@ SlideEndReason __cdecl Slide_EndCheck(pmove_t *param_1,pml_t *param_2,int *param
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Slide_IsInSlideInState(playerState_s *param_1,int param_2)
+bool __cdecl Slide_IsInSlideInState(playerState_s *ps,int gameTime)
 
 {
   SuitDef *pSVar1;
   int iVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x420,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   if (((0 < pSVar1->slide_inTimeMs) &&
-      (iVar2 = param_2 - (param_1->slideState).slideStartTime, -1 < iVar2)) &&
+      (iVar2 = gameTime - (ps->slideState).slideStartTime, -1 < iVar2)) &&
      (iVar2 <= pSVar1->slide_inTimeMs)) {
     return true;
   }
@@ -1916,7 +1899,7 @@ bool __cdecl Slide_IsInSlideInState(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_SlideInSpeedScale(playerState_s *param_1,int param_2)
+float __cdecl Slide_SlideInSpeedScale(playerState_s *ps,int gameTime)
 
 {
   int iVar1;
@@ -1925,17 +1908,17 @@ float __cdecl Slide_SlideInSpeedScale(playerState_s *param_1,int param_2)
   SuitDef *pSVar4;
   float fVar5;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x433,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar3 = Slide_IsInSlideInState(param_1,param_2);
+  bVar3 = Slide_IsInSlideInState(ps,gameTime);
   pdVar2 = DCONST_DVARFLT_slide_subsequentSlideScale;
   if (!bVar3) {
     return 1.0;
   }
-  iVar1 = (param_1->slideState).subsequentCount;
+  iVar1 = (ps->slideState).subsequentCount;
   if (DCONST_DVARFLT_slide_subsequentSlideScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1949,7 +1932,7 @@ float __cdecl Slide_SlideInSpeedScale(playerState_s *param_1,int param_2)
   else {
     fVar5 = powf(fVar5,(float)iVar1);
   }
-  pSVar4 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar4 = BG_GetSuitDef(ps->suitIndex);
   if (pSVar4 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x43a,
@@ -1982,22 +1965,22 @@ float __cdecl Slide_SlideInSpeedScale(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Slide_IsInSprintDelay(playerState_s *param_1,int param_2)
+bool __cdecl Slide_IsInSprintDelay(playerState_s *ps,int gameTime)
 
 {
   int iVar1;
   SuitDef *pSVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x446,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar2 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
   if (((0 < pSVar2->slide_sprintDelayMs) &&
-      (iVar1 = (param_1->slideState).slideEndTime, (param_1->slideState).slideStartTime <= iVar1))
-     && (iVar1 <= param_2)) {
-    return param_2 - iVar1 <= pSVar2->slide_sprintDelayMs;
+      (iVar1 = (ps->slideState).slideEndTime, (ps->slideState).slideStartTime <= iVar1)) &&
+     (iVar1 <= gameTime)) {
+    return gameTime - iVar1 <= pSVar2->slide_sprintDelayMs;
   }
   return false;
 }
@@ -2026,7 +2009,7 @@ bool __cdecl Slide_IsInSprintDelay(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_SlideOutStateFraction(playerState_s *param_1,int param_2)
+float __cdecl Slide_SlideOutStateFraction(playerState_s *ps,int gameTime)
 
 {
   int iVar1;
@@ -2034,16 +2017,16 @@ float __cdecl Slide_SlideOutStateFraction(playerState_s *param_1,int param_2)
   int iVar3;
   float fVar4;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x464,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pSVar2 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar2 = BG_GetSuitDef(ps->suitIndex);
   iVar1 = pSVar2->slide_outTimeMs;
   if ((((0 < iVar1) &&
-       (iVar3 = (param_1->slideState).slideEndTime, (param_1->slideState).slideStartTime <= iVar3))
-      && (iVar3 <= param_2)) && ((iVar3 = param_2 - iVar3, iVar3 <= iVar1 && (-1 < iVar3)))) {
+       (iVar3 = (ps->slideState).slideEndTime, (ps->slideState).slideStartTime <= iVar3)) &&
+      (iVar3 <= gameTime)) && ((iVar3 = gameTime - iVar3, iVar3 <= iVar1 && (-1 < iVar3)))) {
     fVar4 = I_fclamp((float)iVar3 / (float)iVar1,0.0,1.0);
     return fVar4;
   }
@@ -2074,22 +2057,22 @@ float __cdecl Slide_SlideOutStateFraction(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_SlideOutFrictionScale(playerState_s *param_1,int param_2)
+float __cdecl Slide_SlideOutFrictionScale(playerState_s *ps,int gameTime)
 
 {
   SuitDef *pSVar1;
   float fVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x487,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar2 = Slide_SlideOutStateFraction(param_1,param_2);
+  fVar2 = Slide_SlideOutStateFraction(ps,gameTime);
   if (fVar2 == -3.4028235e+38) {
     return 1.0;
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   return (1.0 - fVar2) * pSVar1->slide_outFrictionScaleStart +
          fVar2 * pSVar1->slide_outFrictionScaleFinish;
 }
@@ -2118,22 +2101,22 @@ float __cdecl Slide_SlideOutFrictionScale(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_SlideOutSpeedScale(playerState_s *param_1,int param_2)
+float __cdecl Slide_SlideOutSpeedScale(playerState_s *ps,int gameTime)
 
 {
   SuitDef *pSVar1;
   float fVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x498,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar2 = Slide_SlideOutStateFraction(param_1,param_2);
+  fVar2 = Slide_SlideOutStateFraction(ps,gameTime);
   if (fVar2 == -3.4028235e+38) {
     return 1.0;
   }
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   return (1.0 - fVar2) * pSVar1->slide_outSpeedScaleStart +
          fVar2 * pSVar1->slide_outSpeedScaleFinish;
 }
@@ -2162,7 +2145,7 @@ float __cdecl Slide_SlideOutSpeedScale(playerState_s *param_1,int param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_SlideOutInAirFrictionScale(playerState_s *param_1,int param_2)
+float __cdecl Slide_SlideOutInAirFrictionScale(playerState_s *ps,int gameTime)
 
 {
   undefined1 auVar1 [16];
@@ -2172,14 +2155,14 @@ float __cdecl Slide_SlideOutInAirFrictionScale(playerState_s *param_1,int param_
   float fVar5;
   float fVar6;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->slideState).slideStartTime <= (param_1->slideState).slideEndTime) {
-    pSVar3 = BG_GetSuitDef(param_1->suitIndex);
-    uVar4 = param_2 - (param_1->slideState).slideEndTime;
+  if ((ps->slideState).slideStartTime <= (ps->slideState).slideEndTime) {
+    pSVar3 = BG_GetSuitDef(ps->suitIndex);
+    uVar4 = gameTime - (ps->slideState).slideEndTime;
     if ((int)uVar4 <= pSVar3->slide_inAirTimeMs) {
       auVar1 = vcvtdq2ps_avx(ZEXT416(uVar4));
       auVar2 = vcvtdq2ps_avx(ZEXT416((uint)pSVar3->slide_inAirTimeMs));
@@ -2207,74 +2190,74 @@ float __cdecl Slide_SlideOutInAirFrictionScale(playerState_s *param_1,int param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Slide_UpdateMovement(pmove_t *param_1)
+void __cdecl Slide_UpdateMovement(pmove_t *pm)
 
 {
   uint uVar1;
   int iVar2;
-  playerState_s *ppVar3;
+  playerState_s *ps;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  uint uVar7;
+  bool bVar5;
+  uint uVar6;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x4c3,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x4c3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar6 = PM_GameInterface_Slide_UpdateMovement(param_1);
-  if (bVar6) {
+  bVar5 = PM_GameInterface_Slide_UpdateMovement(pm);
+  if (bVar5) {
     return;
   }
-  bVar6 = Slide_IsInSlideInState(ppVar3,(param_1->cmd).serverTime);
-  (param_1->cmd).forwardmove = -bVar6 & 0x7f;
-  pdVar4 = DCONST_DVARBOOL_slide_enable_tweak_left_right;
+  bVar5 = Slide_IsInSlideInState(ps,(pm->cmd).serverTime);
+  (pm->cmd).forwardmove = -bVar5 & 0x7f;
+  pdVar3 = DCONST_DVARBOOL_slide_enable_tweak_left_right;
   if (DCONST_DVARBOOL_slide_enable_tweak_left_right == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_slide_enable_tweak_left_right);
-  pdVar5 = DCONST_DVARINT_slide_deadzoneTweak;
-  if ((pdVar4->current).enabled != false) {
+  pdVar4 = DCONST_DVARINT_slide_deadzoneTweak;
+  if ((pdVar3->current).enabled != false) {
     if (DCONST_DVARINT_slide_deadzoneTweak == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_deadzoneTweak);
-    uVar1 = (ppVar3->slideState).flags;
-    iVar2 = (pdVar5->current).integer;
-    uVar7 = uVar1 >> 1;
-    if (((ppVar3->slideState).flags & 1) == 0) {
-      if ((uVar7 & 1) == 0) {
-        uVar7 = (uint)(param_1->cmd).rightmove;
-        if ((int)((uVar7 ^ (int)uVar7 >> 0x1f) - ((int)uVar7 >> 0x1f)) <= iVar2) {
+    uVar1 = (ps->slideState).flags;
+    iVar2 = (pdVar4->current).integer;
+    uVar6 = uVar1 >> 1;
+    if (((ps->slideState).flags & 1) == 0) {
+      if ((uVar6 & 1) == 0) {
+        uVar6 = (uint)(pm->cmd).rightmove;
+        if ((int)((uVar6 ^ (int)uVar6 >> 0x1f) - ((int)uVar6 >> 0x1f)) <= iVar2) {
           return;
         }
-        (ppVar3->slideState).flags = (iVar2 < (int)uVar7) + 1 | uVar1;
+        (ps->slideState).flags = (iVar2 < (int)uVar6) + 1 | uVar1;
         return;
       }
     }
     else {
-      if (iVar2 < (param_1->cmd).rightmove) goto LAB_14107a9ad;
-      if ((uVar7 & 1) == 0) {
+      if (iVar2 < (pm->cmd).rightmove) goto LAB_14107a9ad;
+      if ((uVar6 & 1) == 0) {
         return;
       }
     }
-    if (-iVar2 <= (int)(param_1->cmd).rightmove) {
+    if (-iVar2 <= (int)(pm->cmd).rightmove) {
       return;
     }
   }
 LAB_14107a9ad:
-  (param_1->cmd).rightmove = '\0';
+  (pm->cmd).rightmove = '\0';
   return;
 }
 
@@ -2292,7 +2275,7 @@ LAB_14107a9ad:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
+void __cdecl Slide_Update(pmove_t *pm,pml_t *pml)
 
 {
   uint uVar1;
@@ -2301,15 +2284,15 @@ void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
   dvar_t *pdVar4;
   bool bVar5;
   int iVar6;
-  SlideEndReason SVar7;
+  SlideEndReason slideEndReason;
   int local_res8 [2];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x540,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x540,
@@ -2320,22 +2303,22 @@ void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
   pdVar4 = DCONST_DVARMPSPINT_slide_subsequentSlideTime;
   if (bVar5) {
     local_res8[0] = 0x7fffffff;
-    SVar7 = Slide_EndCheck(param_1,param_2,local_res8);
+    slideEndReason = Slide_EndCheck(pm,pml,local_res8);
     if (local_res8[0] == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x563,
                          ASSERT_TYPE_ASSERT,"(timeRemaining != 2147483647)",
                          "%s\n\tSlide_EndCheck did not return the time remaining for slide!");
     }
-    if (SVar7 == SLIDE_END_REASON_NONE) {
-      Slide_UpdateMovement(param_1);
-      Slide_UpdateGesture(param_1,local_res8[0]);
+    if (slideEndReason == SLIDE_END_REASON_NONE) {
+      Slide_UpdateMovement(pm);
+      Slide_UpdateGesture(pm,local_res8[0]);
       return;
     }
-    Slide_End(param_1,param_2,SVar7);
+    Slide_End(pm,pml,slideEndReason);
     return;
   }
-  ppVar3 = param_1->ps;
+  ppVar3 = pm->ps;
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x37f,
@@ -2347,12 +2330,12 @@ void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPINT_slide_subsequentSlideTime);
-  if ((ppVar3->slideState).slideEndTime + (pdVar4->current).integer < (param_1->cmd).serverTime) {
+  if ((ppVar3->slideState).slideEndTime + (pdVar4->current).integer < (pm->cmd).serverTime) {
     (ppVar3->slideState).subsequentCount = 0;
   }
-  iVar6 = Slide_CanSlide(param_1,param_2);
+  iVar6 = Slide_CanSlide(pm,pml);
   if (iVar6 == 0) {
-    ppVar3 = param_1->ps;
+    ppVar3 = pm->ps;
     if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x4f6,
@@ -2370,31 +2353,31 @@ void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
          (iVar6 = Slide_IsEnabled(ppVar3), iVar6 != 0)) &&
         (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                  ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,5), !bVar5)) &&
-       (((ppVar3->groundEntityNum == 0x7ff || (param_1->ground->groundPlane == false)) &&
-        ((((uint)(param_1->cmd).buttons >> 0x16 & 1) != 0 &&
+       (((ppVar3->groundEntityNum == 0x7ff || (pm->ground->groundPlane == false)) &&
+        ((((uint)(pm->cmd).buttons >> 0x16 & 1) != 0 &&
          ((bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
                    ::TestFlagInternal(&ppVar3->otherFlags,ACTIVE,0xb), !bVar5 &&
           (bVar5 = BG_IsPlayerInExecution(ppVar3), !bVar5)))))))) {
       uVar1 = (ppVar2->slideState).flags;
       (ppVar2->slideState).flags = uVar1 | 0x20;
-      if (((param_1->cmd).buttons & 0x1000000080) == 0) {
+      if (((pm->cmd).buttons & 0x1000000080) == 0) {
         return;
       }
       (ppVar2->slideState).flags = uVar1 | 0x30;
       return;
     }
-    ppVar3 = param_1->ps;
+    ppVar3 = pm->ps;
     if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x52c,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_1->ground == (BgGroundState *)0x0) {
+    if (pm->ground == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x52e,
                          ASSERT_TYPE_ASSERT,"(pm->ground)","%s");
     }
-    if (((ppVar3->groundEntityNum == 0x7ff) || (param_1->ground->groundPlane == false)) &&
+    if (((ppVar3->groundEntityNum == 0x7ff) || (pm->ground->groundPlane == false)) &&
        (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                 ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,5), !bVar5)) {
       return;
@@ -2402,7 +2385,7 @@ void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
     (ppVar2->slideState).flags = (ppVar2->slideState).flags & 0xffffffdf;
   }
   else {
-    Slide_Start(param_1,param_2,SLIDE_TYPE_BOOST);
+    Slide_Start(pm,pml,SLIDE_TYPE_BOOST);
   }
   return;
 }
@@ -2431,12 +2414,12 @@ void __cdecl Slide_Update(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Slide_CanShootAndSlide(playerState_s *param_1)
+int __cdecl Slide_CanShootAndSlide(playerState_s *ps)
 
 {
   SuitDef *pSVar1;
   
-  pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  pSVar1 = BG_GetSuitDef(ps->suitIndex);
   return (int)pSVar1->slide_allow_firing;
 }
 
@@ -2454,40 +2437,41 @@ int __cdecl Slide_CanShootAndSlide(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_GetEarliestValidStartFireTime(pmove_t *param_1,int *param_2)
+bool __cdecl Slide_GetEarliestValidStartFireTime(pmove_t *pm,int *outEarliestValidFireTime)
 
 {
   playerState_s *ppVar1;
   dvar_t *pdVar2;
-  Gesture *pGVar3;
-  GestureAnimationSettings *pGVar4;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar3;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x57b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x57b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  *param_2 = 0;
+  *outEarliestValidFireTime = 0;
   if (((ppVar1->slideState).slideStartTime < 1) ||
-     (pGVar3 = Slide_GetSlideGesture(param_1), pGVar3 == (Gesture *)0x0)) {
+     (gesture = Slide_GetSlideGesture(pm), gesture == (Gesture *)0x0)) {
     return false;
   }
-  pGVar4 = BG_Gesture_GetAnimationSettings(pGVar3);
+  pGVar3 = BG_Gesture_GetAnimationSettings(gesture);
   pdVar2 = DCONST_DVARINT_slide_gestureInStateBlocksFiringExtendedTimeMs;
-  if (pGVar4 == (GestureAnimationSettings *)0x0) {
+  if (pGVar3 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x58b,
                        ASSERT_TYPE_ASSERT,"(gestureAnimSettings)","%s");
   }
   if (DCONST_DVARINT_slide_gestureInStateBlocksFiringExtendedTimeMs != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_gestureInStateBlocksFiringExtendedTimeMs);
-    *param_2 = (pdVar2->current).integer + pGVar4->inDuration + (ppVar1->slideState).slideStartTime;
+    *outEarliestValidFireTime =
+         (pdVar2->current).integer + pGVar3->inDuration + (ppVar1->slideState).slideStartTime;
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2508,31 +2492,31 @@ bool __cdecl Slide_GetEarliestValidStartFireTime(pmove_t *param_1,int *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_GesturePlayingInState(pmove_t *param_1,int *param_2)
+bool __cdecl Slide_GesturePlayingInState(pmove_t *pm,int *outGestureInStateEndTime)
 
 {
   playerState_s *ppVar1;
   bool bVar2;
-  Gesture *pGVar3;
-  GestureAnimationSettings *pGVar4;
-  int iVar5;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar3;
+  int iVar4;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x593,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 != (playerState_s *)0x0) {
-    *param_2 = 0;
+    *outGestureInStateEndTime = 0;
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x1d);
-    if ((bVar2) && (pGVar3 = Slide_GetSlideGesture(param_1), pGVar3 != (Gesture *)0x0)) {
-      pGVar4 = BG_Gesture_GetAnimationSettings(pGVar3);
-      if (pGVar4 != (GestureAnimationSettings *)0x0) {
-        iVar5 = (ppVar1->slideState).slideStartTime + pGVar4->inDuration;
-        *param_2 = iVar5;
-        return (param_1->cmd).serverTime <= iVar5;
+    if ((bVar2) && (gesture = Slide_GetSlideGesture(pm), gesture != (Gesture *)0x0)) {
+      pGVar3 = BG_Gesture_GetAnimationSettings(gesture);
+      if (pGVar3 != (GestureAnimationSettings *)0x0) {
+        iVar4 = (ppVar1->slideState).slideStartTime + pGVar3->inDuration;
+        *outGestureInStateEndTime = iVar4;
+        return (pm->cmd).serverTime <= iVar4;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x5a5,
@@ -2560,15 +2544,15 @@ bool __cdecl Slide_GesturePlayingInState(pmove_t *param_1,int *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Slide_CurrrentSlideStatePreventsFiring(pmove_t *param_1)
+bool __cdecl Slide_CurrrentSlideStatePreventsFiring(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  Gesture *pGVar4;
-  GestureAnimationSettings *pGVar5;
-  int iVar6;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar4;
+  int iVar5;
   
   pdVar2 = DCONST_DVARBOOL_slide_gestureInStateBlocksFiring;
   if (DCONST_DVARBOOL_slide_gestureInStateBlocksFiring == (dvar_t *)0x0) {
@@ -2578,12 +2562,12 @@ bool __cdecl Slide_CurrrentSlideStatePreventsFiring(pmove_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_slide_gestureInStateBlocksFiring);
   if ((pdVar2->current).enabled != false) {
-    if (param_1 == (pmove_t *)0x0) {
+    if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x593,
                          ASSERT_TYPE_ASSERT,"(pm)","%s");
     }
-    ppVar1 = param_1->ps;
+    ppVar1 = pm->ps;
     if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x593,
@@ -2591,23 +2575,23 @@ bool __cdecl Slide_CurrrentSlideStatePreventsFiring(pmove_t *param_1)
     }
     bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x1d);
-    if ((bVar3) && (pGVar4 = Slide_GetSlideGesture(param_1), pGVar4 != (Gesture *)0x0)) {
-      pGVar5 = BG_Gesture_GetAnimationSettings(pGVar4);
+    if ((bVar3) && (gesture = Slide_GetSlideGesture(pm), gesture != (Gesture *)0x0)) {
+      pGVar4 = BG_Gesture_GetAnimationSettings(gesture);
       pdVar2 = DCONST_DVARINT_slide_gestureInStateBlocksFiringExtendedTimeMs;
-      if (pGVar5 == (GestureAnimationSettings *)0x0) {
+      if (pGVar4 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x5a5,
                            ASSERT_TYPE_ASSERT,"(gestureAnimSettings)","%s");
       }
-      iVar6 = (ppVar1->slideState).slideStartTime + pGVar5->inDuration;
-      if ((param_1->cmd).serverTime <= iVar6) {
+      iVar5 = (ppVar1->slideState).slideStartTime + pGVar4->inDuration;
+      if ((pm->cmd).serverTime <= iVar5) {
         return true;
       }
-      if (0 < iVar6) {
+      if (0 < iVar5) {
         if (DCONST_DVARINT_slide_gestureInStateBlocksFiringExtendedTimeMs != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread
                     (DCONST_DVARINT_slide_gestureInStateBlocksFiringExtendedTimeMs);
-          return (param_1->cmd).serverTime <= iVar6 + (pdVar2->current).integer;
+          return (pm->cmd).serverTime <= iVar5 + (pdVar2->current).integer;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2649,7 +2633,7 @@ bool __cdecl Slide_CurrrentSlideStatePreventsFiring(pmove_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Slide_ShouldReadyWeapon(pmove_t *param_1)
+bool __cdecl Slide_ShouldReadyWeapon(pmove_t *pm)
 
 {
   ulonglong uVar1;
@@ -2658,16 +2642,16 @@ bool __cdecl Slide_ShouldReadyWeapon(pmove_t *param_1)
   SuitDef *pSVar4;
   
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,0x1d);
+          TestFlagInternal(&pm->ps->pm_flags,ACTIVE,0x1d);
   if (bVar3) {
-    bVar3 = Slide_CurrrentSlideStatePreventsFiring(param_1);
+    bVar3 = Slide_CurrrentSlideStatePreventsFiring(pm);
     if (!bVar3) {
-      uVar1 = (param_1->cmd).buttons;
+      uVar1 = (pm->cmd).buttons;
       if ((uVar1 >> 9 & 1) != 0) {
         return true;
       }
       if (((uVar1 & 1) != 0) &&
-         (pSVar4 = BG_GetSuitDef(param_1->ps->suitIndex), pSVar4->slide_allow_firing != false)) {
+         (pSVar4 = BG_GetSuitDef(pm->ps->suitIndex), pSVar4->slide_allow_firing != false)) {
         return true;
       }
     }
@@ -2678,7 +2662,7 @@ bool __cdecl Slide_ShouldReadyWeapon(pmove_t *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_cancels_slide_enabled);
-    if (((pdVar2->current).enabled != false) && (((param_1->cmd).buttons & 0x80000000000) != 0)) {
+    if (((pdVar2->current).enabled != false) && (((pm->cmd).buttons & 0x80000000000) != 0)) {
       return true;
     }
   }
@@ -2703,27 +2687,27 @@ bool __cdecl Slide_ShouldReadyWeapon(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Slide_StartViewAngleTransition(pmove_t *param_1)
+void __cdecl Slide_StartViewAngleTransition(pmove_t *pm)
 
 {
-  EViewAngleEaseMode EVar1;
-  EViewAngleEaseMode EVar2;
-  playerState_s *ppVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
+  EViewAngleEaseMode eastOutMode;
+  EViewAngleEaseMode easeInMode;
+  playerState_s *ppVar1;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
   undefined1 auStackY_68 [32];
   vec2_t local_28;
   ulonglong local_20;
   
-  pdVar5 = DCONST_DVARFLT_slide_cameraPitchOffset;
+  pdVar3 = DCONST_DVARFLT_slide_cameraPitchOffset;
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x5de,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ppVar1 = pm->ps;
+  if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x5de,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2734,33 +2718,33 @@ void __cdecl Slide_StartViewAngleTransition(pmove_t *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_slide_cameraPitchOffset);
-  pdVar4 = DCONST_DVARINT_slide_cameraAlignmentEaseMode;
-  local_28.v[0] = (pdVar5->current).value;
+  pdVar2 = DCONST_DVARINT_slide_cameraAlignmentEaseMode;
+  local_28.v[0] = (pdVar3->current).value;
   local_28.v[1] = 0.0;
-  if (local_28.v[0] < (ppVar3->viewangles).v[0]) {
+  if (local_28.v[0] < (ppVar1->viewangles).v[0]) {
     if (DCONST_DVARINT_slide_cameraAlignmentEaseMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_cameraAlignmentEaseMode);
-    pdVar5 = DCONST_DVARINT_slide_cameraAlignmentEaseMode;
-    EVar1 = (pdVar4->current).unsignedInt;
+    pdVar3 = DCONST_DVARINT_slide_cameraAlignmentEaseMode;
+    eastOutMode = (pdVar2->current).unsignedInt;
     if (DCONST_DVARINT_slide_cameraAlignmentEaseMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_cameraAlignmentEaseMode);
-    pdVar4 = DCONST_DVARINT_slide_cameraRotateTimeMs;
-    EVar2 = (pdVar5->current).unsignedInt;
+    pdVar2 = DCONST_DVARINT_slide_cameraRotateTimeMs;
+    easeInMode = (pdVar3->current).unsignedInt;
     if (DCONST_DVARINT_slide_cameraRotateTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_cameraRotateTimeMs);
-    PM_StartViewAngleTransition(param_1,(pdVar4->current).integer,EVar2,EVar1,&local_28,9);
+    PM_StartViewAngleTransition(pm,(pdVar2->current).integer,easeInMode,eastOutMode,&local_28,9);
   }
   return;
 }
@@ -2790,7 +2774,7 @@ void __cdecl Slide_StartViewAngleTransition(pmove_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Slide_GetSlideTime(playerState_s *param_1,SlideType param_2)
+int __cdecl Slide_GetSlideTime(playerState_s *ps,SlideType slideType)
 
 {
   dvar_t *pdVar1;
@@ -2799,7 +2783,7 @@ int __cdecl Slide_GetSlideTime(playerState_s *param_1,SlideType param_2)
   float fVar4;
   float fVar5;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x5ee,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2814,7 +2798,7 @@ int __cdecl Slide_GetSlideTime(playerState_s *param_1,SlideType param_2)
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((param_1->perks).array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
+    if (((ps->perks).array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
       if (DCONST_DVARFLT_slide_perk_fastslide_scale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2825,11 +2809,11 @@ int __cdecl Slide_GetSlideTime(playerState_s *param_1,SlideType param_2)
       fVar5 = (pdVar1->current).value;
     }
   }
-  pSVar3 = BG_GetSuitDef(param_1->suitIndex);
-  if (param_2 == SLIDE_TYPE_REDUCED) {
+  pSVar3 = BG_GetSuitDef(ps->suitIndex);
+  if (slideType == SLIDE_TYPE_REDUCED) {
     fVar4 = (float)pSVar3->slide_max_time_reduced_ms;
   }
-  else if (param_2 == SLIDE_TYPE_BASE) {
+  else if (slideType == SLIDE_TYPE_BASE) {
     fVar4 = (float)pSVar3->slide_max_time_base_ms;
   }
   else {
@@ -2854,73 +2838,72 @@ int __cdecl Slide_GetSlideTime(playerState_s *param_1,SlideType param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Slide_Start(pmove_t *param_1,pml_t *param_2,SlideType param_3)
+void __cdecl Slide_Start(pmove_t *pm,pml_t *pml,SlideType slideType)
 
 {
   int *piVar1;
   int iVar2;
-  playerState_s *ppVar3;
-  BgWeaponMap *pBVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  uint uVar7;
-  int iVar8;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  dvar_t *pdVar3;
+  bool bVar4;
+  uint eventParm;
+  int iVar5;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x607,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x607,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  Slide_UpdateSlideFractionOnStateChange(param_1);
-  Jump_ClearState(param_1);
-  Slide_StartViewAngleTransition(param_1);
-  pBVar4 = param_1->weaponMap;
-  iVar2 = (param_1->cmd).serverTime;
-  uVar7 = PM_GroundSurfaceType(param_1);
-  BG_AddPredictableEventToPlayerstate(EV_SLIDE_START,uVar7,iVar2,pBVar4,ppVar3);
-  (ppVar3->pm_flags).m_flags[0] = (ppVar3->pm_flags).m_flags[0] | 0x20000000;
+  Slide_UpdateSlideFractionOnStateChange(pm);
+  Jump_ClearState(pm);
+  Slide_StartViewAngleTransition(pm);
+  weaponMap = pm->weaponMap;
+  iVar2 = (pm->cmd).serverTime;
+  eventParm = PM_GroundSurfaceType(pm);
+  BG_AddPredictableEventToPlayerstate(EV_SLIDE_START,eventParm,iVar2,weaponMap,ps);
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] | 0x20000000;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&ppVar3->eFlags,GameModeFlagValues::ms_mpValue,0x1d);
-  (ppVar3->slideState).flags = 0;
-  (ppVar3->slideState).slideStartTime = (param_1->cmd).serverTime;
-  (ppVar3->slideState).slideType = param_3;
-  (ppVar3->sprintState).sprintButtonUpRequired = 1;
-  pdVar5 = DCONST_DVARMPSPINT_slide_subsequentSlideTime;
+  ::SetFlagInternal(&ps->eFlags,GameModeFlagValues::ms_mpValue,0x1d);
+  (ps->slideState).flags = 0;
+  (ps->slideState).slideStartTime = (pm->cmd).serverTime;
+  (ps->slideState).slideType = slideType;
+  (ps->sprintState).sprintButtonUpRequired = 1;
+  pdVar3 = DCONST_DVARMPSPINT_slide_subsequentSlideTime;
   if (DCONST_DVARMPSPINT_slide_subsequentSlideTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPINT_slide_subsequentSlideTime);
-  if ((param_1->cmd).serverTime < (ppVar3->slideState).slideEndTime + (pdVar5->current).integer) {
-    piVar1 = &(ppVar3->slideState).subsequentCount;
+  if ((pm->cmd).serverTime < (ps->slideState).slideEndTime + (pdVar3->current).integer) {
+    piVar1 = &(ps->slideState).subsequentCount;
     *piVar1 = *piVar1 + 1;
   }
-  bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x23);
-  pdVar5 = DCONST_DVARINT_slide_allow_prone_min_slide_ms;
-  if (!bVar6) {
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x23);
+  pdVar3 = DCONST_DVARINT_slide_allow_prone_min_slide_ms;
+  if (!bVar4) {
     if (DCONST_DVARINT_slide_allow_prone_min_slide_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_slide_allow_prone_min_slide_ms);
-    iVar2 = (pdVar5->current).integer;
-    iVar8 = Slide_GetSlideTime(ppVar3,param_3);
-    if (iVar2 <= iVar8) goto LAB_141079bd4;
+    iVar2 = (pdVar3->current).integer;
+    iVar5 = Slide_GetSlideTime(ps,slideType);
+    if (iVar2 <= iVar5) goto LAB_141079bd4;
   }
-  (ppVar3->slideState).flags = (ppVar3->slideState).flags | 4;
+  (ps->slideState).flags = (ps->slideState).flags | 4;
 LAB_141079bd4:
   Slide_PlayOrStopGesture
-            (ppVar3,param_1->weaponMap,param_1->m_bgHandler,(param_1->cmd).serverTime,
-             SLIDEGESTUREREQUEST_PLAY);
+            (ps,pm->weaponMap,pm->m_bgHandler,(pm->cmd).serverTime,SLIDEGESTUREREQUEST_PLAY);
   return;
 }
 
@@ -2934,41 +2917,40 @@ LAB_141079bd4:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl
-Slide_Interrupt(playerState_s *param_1,BgWeaponMap *param_2,BgHandler *param_3,int param_4)
+void __cdecl Slide_Interrupt(playerState_s *ps,BgWeaponMap *weaponMap,BgHandler *pmHandler,int time)
 
 {
-  bool bVar1;
-  int iVar2;
-  PlayerHandIndex PVar3;
-  uint uVar4;
-  Weapon *pWVar5;
-  Gesture *pGVar6;
-  PlayerHandIndex PVar7;
+  bool isAlternate;
+  int iVar1;
+  PlayerHandIndex PVar2;
+  uint index;
+  Weapon *r_weapon;
+  Gesture *gesture;
+  PlayerHandIndex hand;
   
-  PM_EndViewAngleTransition(param_1);
-  (param_1->pm_flags).m_flags[0] = (param_1->pm_flags).m_flags[0] & 0xdfffffff;
+  PM_EndViewAngleTransition(ps);
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0xdfffffff;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::ClearFlagInternal(&param_1->eFlags,GameModeFlagValues::ms_mpValue,0x1d);
-  (param_1->slideState).flags = 0;
-  (param_1->sprintState).sprintButtonUpRequired = 0;
-  pWVar5 = BG_GetCurrentWeaponForPlayer(param_2,param_1);
-  bVar1 = BG_UsingAlternate(param_1);
-  iVar2 = BG_PlayerDualWielding(param_1);
-  PVar3 = BG_PlayerLastWeaponHandForViewWeapon(param_2,param_1);
-  PVar7 = WEAPON_HAND_DEFAULT;
-  if (-1 < (int)PVar3) {
+  ::ClearFlagInternal(&ps->eFlags,GameModeFlagValues::ms_mpValue,0x1d);
+  (ps->slideState).flags = 0;
+  (ps->sprintState).sprintButtonUpRequired = 0;
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_PlayerDualWielding(ps);
+  PVar2 = BG_PlayerLastWeaponHandForViewWeapon(weaponMap,ps);
+  hand = WEAPON_HAND_DEFAULT;
+  if (-1 < (int)PVar2) {
     do {
-      pGVar6 = BG_Suit_GetGesture(param_1,PVar7,pWVar5,bVar1,iVar2 != 0,
-                                  (iVar2 != 0) + GESTUREANIMTYPE_BEGIN);
-      if (pGVar6 != (Gesture *)0x0) {
-        uVar4 = BG_Gesture_GetIndexFromGesture(pGVar6);
-        if (uVar4 != 0x100) {
-          BG_Gesture_StopByIndex(param_1,uVar4,param_4,false,0,false);
+      gesture = BG_Suit_GetGesture(ps,hand,r_weapon,isAlternate,iVar1 != 0,
+                                   (iVar1 != 0) + GESTUREANIMTYPE_BEGIN);
+      if (gesture != (Gesture *)0x0) {
+        index = BG_Gesture_GetIndexFromGesture(gesture);
+        if (index != 0x100) {
+          BG_Gesture_StopByIndex(ps,index,time,false,0,false);
         }
       }
-      PVar7 = PVar7 + WEAPON_HAND_LEFT;
-    } while ((int)PVar7 <= (int)PVar3);
+      hand = hand + WEAPON_HAND_LEFT;
+    } while ((int)hand <= (int)PVar2);
   }
   return;
 }
@@ -3002,18 +2984,18 @@ Slide_Interrupt(playerState_s *param_1,BgWeaponMap *param_2,BgHandler *param_3,i
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl Slide_SetSlideViewHeight(pmove_t *param_1)
+void __cdecl Slide_SetSlideViewHeight(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
   SuitDef *pSVar2;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x63c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x63f,
@@ -3060,7 +3042,7 @@ void __cdecl Slide_SetSlideViewHeight(pmove_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Slide_FrictionScale(pmove_t *param_1,pml_t *param_2)
+float __cdecl Slide_FrictionScale(pmove_t *pm,pml_t *pml)
 
 {
   playerState_s *ppVar1;
@@ -3076,12 +3058,12 @@ float __cdecl Slide_FrictionScale(pmove_t *param_1,pml_t *param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x66e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 != (playerState_s *)0x0) {
     pSVar5 = BG_GetSuitDef(ppVar1->suitIndex);
     if (pSVar5 == (SuitDef *)0x0) {
@@ -3089,7 +3071,7 @@ float __cdecl Slide_FrictionScale(pmove_t *param_1,pml_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slide.cpp",0x671,
                          ASSERT_TYPE_ASSERT,"(suitDef)","%s");
     }
-    bVar4 = Slide_IsUnderSomething(param_1);
+    bVar4 = Slide_IsUnderSomething(pm);
     if (bVar4) {
       local_48[0] = pSVar5->slide_frictionScaleBlocked;
     }
@@ -3102,15 +3084,15 @@ float __cdecl Slide_FrictionScale(pmove_t *param_1,pml_t *param_2)
                            ASSERT_TYPE_ASSERT,"(ps->pm_flags.TestFlag( PMoveFlagsCommon::SLIDE ))",
                            "%s");
       }
-      bVar4 = PM_GameInterface_Slide_FrictionScale(param_1,param_2,local_48);
+      bVar4 = PM_GameInterface_Slide_FrictionScale(pm,pml,local_48);
       if ((!bVar4) &&
-         (local_48[0] = pSVar5->slide_frictionScaleNormal, param_1->ground->groundPlane != false)) {
+         (local_48[0] = pSVar5->slide_frictionScaleNormal, pm->ground->groundPlane != false)) {
         local_40.v[0] = (ppVar1->velocity).v[0];
         local_40.v[1] = (ppVar1->velocity).v[1];
         local_40.v[2] = (ppVar1->velocity).v[2];
         WorldUpReferenceFrame::SetUpContribution
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,0.0,&local_40);
-        pBVar2 = param_1->ground;
+                  ((WorldUpReferenceFrame *)&pm->refFrame,0.0,&local_40);
+        pBVar2 = pm->ground;
         auVar7 = ZEXT416((uint)SQRT(local_40.v[1] * local_40.v[1] + local_40.v[0] * local_40.v[0] +
                                     local_40.v[2] * local_40.v[2]));
         auVar3 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);

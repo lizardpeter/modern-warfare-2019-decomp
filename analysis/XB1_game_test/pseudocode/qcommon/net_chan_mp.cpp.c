@@ -22,12 +22,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-char * __cdecl NET_AdrToString(netadr_t *param_1)
+char * __cdecl NET_AdrToString(netadr_t *a)
 
 {
   longlong lVar1;
   int iVar2;
-  char *pcVar3;
+  char *dest;
   undefined1 auStackY_78 [32];
   undefined8 local_38;
   undefined8 uStack_30;
@@ -36,16 +36,16 @@ char * __cdecl NET_AdrToString(netadr_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_28 = param_1->addrHandleIndex;
-  local_38._0_4_ = param_1->type;
-  local_38._4_1_ = param_1->ip[0];
-  local_38._5_1_ = param_1->ip[1];
-  local_38._6_1_ = param_1->ip[2];
-  local_38._7_1_ = param_1->ip[3];
-  uStack_30._0_2_ = param_1->port;
-  uStack_30._2_2_ = param_1->flags;
-  uStack_30._4_1_ = param_1->localNetID;
-  uStack_30._5_3_ = *(undefined3 *)&param_1->field_0xd;
+  local_28 = a->addrHandleIndex;
+  local_38._0_4_ = a->type;
+  local_38._4_1_ = a->ip[0];
+  local_38._5_1_ = a->ip[1];
+  local_38._6_1_ = a->ip[2];
+  local_38._7_1_ = a->ip[3];
+  uStack_30._0_2_ = a->port;
+  uStack_30._2_2_ = a->flags;
+  uStack_30._4_1_ = a->localNetID;
+  uStack_30._5_3_ = *(undefined3 *)&a->field_0xd;
   if (2 < *(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x2e0)) {
                     /* WARNING: Subroutine does not return */
@@ -56,20 +56,20 @@ char * __cdecl NET_AdrToString(netadr_t *param_1)
                       );
   }
   lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  pcVar3 = (char *)((longlong)*(int *)(lVar1 + 0x2e0) * 0x40 + lVar1 + 0x2f0);
+  dest = (char *)((longlong)*(int *)(lVar1 + 0x2e0) * 0x40 + lVar1 + 0x2f0);
   iVar2 = *(int *)(lVar1 + 0x2e0) + 1;
   *(int *)(lVar1 + 0x2e0) =
        iVar2 + (iVar2 / 3 + (iVar2 >> 0x1f) +
                (int)(((longlong)iVar2 / 3 + ((longlong)iVar2 >> 0x3f) & 0xffffffffU) >> 0x1f)) * -3;
-  Com_sprintf(pcVar3,0x40,"unknown");
+  Com_sprintf(dest,0x40,"unknown");
   if ((int)local_38 == 1) {
-    Com_sprintf(pcVar3,0x40,"loopback");
+    Com_sprintf(dest,0x40,"loopback");
   }
   else if ((int)local_38 - 2U < 3) {
     NET_InAddrToString((uint *)((longlong)&local_38 + 4),local_20);
-    Com_sprintf(pcVar3,0x40,"%s:%u:%d (%i)");
+    Com_sprintf(dest,0x40,"%s:%u:%d (%i)");
   }
-  return pcVar3;
+  return dest;
 }
 
 
@@ -79,7 +79,7 @@ char * __cdecl NET_AdrToString(netadr_t *param_1)
 // ptradd PTRSUB 14cee3560 40 1
 // ptradd PTRSUB 14cee3560 40 1
 
-void __cdecl NetProf_PrepProfiling(netProfileInfo_t *param_1)
+void __cdecl NetProf_PrepProfiling(netProfileInfo_t *prof)
 
 {
   bool bVar1;
@@ -108,7 +108,7 @@ void __cdecl NetProf_PrepProfiling(netProfileInfo_t *param_1)
     net_iProfilingOn = iVar3;
     Com_Printf(0x19,"Net Profiling turned on: %s\n");
   }
-  memset(param_1,0,0x1300);
+  memset(prof,0,0x1300);
   return;
 }
 
@@ -116,7 +116,7 @@ void __cdecl NetProf_PrepProfiling(netProfileInfo_t *param_1)
 // 1413E3090  NetProf_AddPacket  (qcommon/net_chan_mp.cpp:253)
 // global net_iProfilingOn 14cee35c0 HighGlobal int (4)
 
-void __cdecl NetProf_AddPacket(netProfileStream_t *param_1,int param_2,int param_3)
+void __cdecl NetProf_AddPacket(netProfileStream_t *pProfStream,int iSize,int bFragment)
 
 {
   netProfilePacket_t *pnVar1;
@@ -127,13 +127,13 @@ void __cdecl NetProf_AddPacket(netProfileStream_t *param_1,int param_2,int param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(net_iProfilingOn)","%s");
   }
-  iVar2 = (param_1->iCurrPacket + 1) % 200;
-  param_1->iCurrPacket = iVar2;
-  pnVar1 = param_1->packets + iVar2;
+  iVar2 = (pProfStream->iCurrPacket + 1) % 200;
+  pProfStream->iCurrPacket = iVar2;
+  pnVar1 = pProfStream->packets + iVar2;
   iVar2 = Sys_Milliseconds();
-  pnVar1->iSize = param_2;
+  pnVar1->iSize = iSize;
   pnVar1->iTime = iVar2;
-  pnVar1->bFragment = param_3;
+  pnVar1->bFragment = bFragment;
   return;
 }
 
@@ -145,11 +145,11 @@ void __cdecl NetProf_AddPacket(netProfileStream_t *param_1,int param_2,int param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl NetProf_NewSendPacket(netchan_t *param_1,int param_2,int param_3)
+void __cdecl NetProf_NewSendPacket(netchan_t *pChan,int iSize,int bFragment)
 
 {
   if ((net_iProfilingOn != 0) &&
-     (NetProf_AddPacket(&(param_1->prof).send,param_2,param_3),
+     (NetProf_AddPacket(&(pChan->prof).send,iSize,bFragment),
      ((net_showprofile->current).color[0] & 2) != 0)) {
     Com_Printf(0x19,"[%s] send%s: %i\n");
   }
@@ -164,11 +164,11 @@ void __cdecl NetProf_NewSendPacket(netchan_t *param_1,int param_2,int param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl NetProf_NewRecievePacket(netchan_t *param_1,int param_2,int param_3)
+void __cdecl NetProf_NewRecievePacket(netchan_t *pChan,int iSize,int bFragment)
 
 {
   if ((net_iProfilingOn != 0) &&
-     (NetProf_AddPacket(&(param_1->prof).recieve,param_2,param_3),
+     (NetProf_AddPacket(&(pChan->prof).recieve,iSize,bFragment),
      ((net_showprofile->current).color[0] & 2) != 0)) {
     Com_Printf(0x19,"[%s] recieve%s: %i\n");
   }
@@ -179,7 +179,7 @@ void __cdecl NetProf_NewRecievePacket(netchan_t *param_1,int param_2,int param_3
 // 1413E33B0  NetProf_UpdateStatistics  (qcommon/net_chan_mp.cpp:319)
 // global net_iProfilingOn 14cee35c0 HighGlobal int (4)
 
-void __cdecl NetProf_UpdateStatistics(netProfileStream_t *param_1)
+void __cdecl NetProf_UpdateStatistics(netProfileStream_t *pStream)
 
 {
   int iVar1;
@@ -196,7 +196,7 @@ void __cdecl NetProf_UpdateStatistics(netProfileStream_t *param_1)
   int local_res18;
   int local_res20;
   
-  if (param_1 == (netProfileStream_t *)0x0) {
+  if (pStream == (netProfileStream_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(pStream)","%s");
@@ -215,7 +215,7 @@ void __cdecl NetProf_UpdateStatistics(netProfileStream_t *param_1)
   local_res20 = 0;
   iVar5 = 9999;
   iVar10 = 0;
-  pnVar6 = param_1;
+  pnVar6 = pStream;
   local_res10 = iVar2;
   do {
     if (pnVar6->packets[0].iTime != 0) {
@@ -255,12 +255,12 @@ void __cdecl NetProf_UpdateStatistics(netProfileStream_t *param_1)
   } while (iVar10 < 200);
   iVar2 = 0;
   if (iVar7 == 0) {
-    param_1->iBytesPerSecond = 0;
-    param_1->iLastBPSCalcTime = 0;
+    pStream->iBytesPerSecond = 0;
+    pStream->iLastBPSCalcTime = 0;
     iVar7 = 0;
-    param_1->iFragmentPercentage = 0;
-    param_1->iLargestPacket = 0;
-    param_1->iSmallestPacket = 0;
+    pStream->iFragmentPercentage = 0;
+    pStream->iLargestPacket = 0;
+    pStream->iSmallestPacket = 0;
     iVar9 = iVar2;
   }
   else {
@@ -270,34 +270,34 @@ void __cdecl NetProf_UpdateStatistics(netProfileStream_t *param_1)
     else {
       iVar10 = (iVar9 * 100) / iVar7;
     }
-    param_1->iFragmentPercentage = iVar10;
-    param_1->iLargestPacket = iVar4;
-    param_1->iSmallestPacket = iVar5;
+    pStream->iFragmentPercentage = iVar10;
+    pStream->iLargestPacket = iVar4;
+    pStream->iSmallestPacket = iVar5;
     iVar4 = Sys_Milliseconds();
-    if (param_1->iLastBPSCalcTime + 100 < iVar4) {
+    if (pStream->iLastBPSCalcTime + 100 < iVar4) {
       iVar4 = Sys_Milliseconds();
       if (iVar8 != -1) {
         iVar7 = iVar7 + -1;
-        local_res18 = local_res18 - param_1->packets[iVar8].iSize;
-        if (param_1->packets[iVar8].bFragment != 0) {
+        local_res18 = local_res18 - pStream->packets[iVar8].iSize;
+        if (pStream->packets[iVar8].bFragment != 0) {
           iVar9 = iVar9 + -1;
         }
       }
       if ((iVar4 - local_res10 < 1) || (iVar7 == 0)) {
-        param_1->iBytesPerSecond = 0;
+        pStream->iBytesPerSecond = 0;
       }
       else {
         if (local_res18 != 0) {
           iVar2 = (int)((999.99994 / (float)(iVar4 - local_res10)) * (float)local_res18);
         }
-        param_1->iBytesPerSecond = iVar2;
+        pStream->iBytesPerSecond = iVar2;
         iVar2 = Sys_Milliseconds();
-        param_1->iLastBPSCalcTime = iVar2;
+        pStream->iLastBPSCalcTime = iVar2;
       }
     }
   }
-  param_1->iCountedPackets = iVar7;
-  param_1->iCountedFragments = iVar9;
+  pStream->iCountedPackets = iVar7;
+  pStream->iCountedFragments = iVar9;
   return;
 }
 
@@ -310,15 +310,15 @@ void __cdecl NetProf_UpdateStatistics(netProfileStream_t *param_1)
 void __cdecl Net_DumpProfile_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
   if (net_iProfilingOn == 0) {
     Com_Printf(0,"Network profiling is not on. Set net_profile to turn on network profiling\n");
     return;
   }
   if (net_iProfilingOn == 1) {
-    LVar1 = Cmd_LocalClientNum();
-    CL_Netchan_PrintProfileStats(LVar1,1);
+    localClientNum = Cmd_LocalClientNum();
+    CL_Netchan_PrintProfileStats(localClientNum,1);
     return;
   }
   SV_Netchan_PrintProfileStats(1);
@@ -331,14 +331,14 @@ void __cdecl Net_DumpProfile_f(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Net_DisplayProfile(LocalClientNum_t param_1)
+void __cdecl Net_DisplayProfile(LocalClientNum_t localClientNum)
 
 {
   if (net_iProfilingOn == 0) {
     return;
   }
   if (net_iProfilingOn == 1) {
-    CL_Netchan_PrintProfileStats(param_1,0);
+    CL_Netchan_PrintProfileStats(localClientNum,0);
     return;
   }
   SV_Netchan_PrintProfileStats(0);
@@ -390,7 +390,7 @@ void __cdecl Netchan_Init(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_GetMaxFragmentLength(netchan_t *param_1)
+int __cdecl NET_GetMaxFragmentLength(netchan_t *chan)
 
 {
   return 0x4d5;
@@ -401,10 +401,10 @@ int __cdecl NET_GetMaxFragmentLength(netchan_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl Netchan_SetUpBuffers(netchan_t *param_1,uchar *param_2,int param_3)
+void __cdecl Netchan_SetUpBuffers(netchan_t *chan,uchar *buffer,int bufferSize)
 
 {
-  NetTransferWindow::Init(&param_1->recvWindow,param_2,param_3);
+  NetTransferWindow::Init(&chan->recvWindow,buffer,bufferSize);
   return;
 }
 
@@ -414,24 +414,24 @@ void __cdecl Netchan_SetUpBuffers(netchan_t *param_1,uchar *param_2,int param_3)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-Netchan_Setup(netsrc_t param_1,netchan_t *param_2,NetConnection *param_3,char *param_4,int param_5,
-             NetchanTelemetry *param_6)
+Netchan_Setup(netsrc_t sock,netchan_t *chan,NetConnection *connection,char *buffer,int bufferSize,
+             NetchanTelemetry *serverTelemetry)
 
 {
   undefined7 in_register_00000009;
   
-  param_2->error = NET_CHAN_ERROR_NONE;
-  memset(&param_2->recvWindow,0,0x9d20);
-  *(int *)&param_2->sock = (int)CONCAT71(in_register_00000009,param_1);
-  param_2->outgoingOffset = 0;
-  param_2->incomingSequence = 0;
-  param_2->connection = param_3;
-  param_2->outgoingSequence = 1;
-  param_2->outgoingPacketSequence = 0;
-  NetchanTelemetry::Init(&param_2->clientTelemetry);
-  param_2->serverTelemetry = param_6;
-  NetTransferWindow::Init(&param_2->recvWindow,(uchar *)param_4,param_5);
-  NetProf_PrepProfiling(&param_2->prof);
+  chan->error = NET_CHAN_ERROR_NONE;
+  memset(&chan->recvWindow,0,0x9d20);
+  *(int *)&chan->sock = (int)CONCAT71(in_register_00000009,sock);
+  chan->outgoingOffset = 0;
+  chan->incomingSequence = 0;
+  chan->connection = connection;
+  chan->outgoingSequence = 1;
+  chan->outgoingPacketSequence = 0;
+  NetchanTelemetry::Init(&chan->clientTelemetry);
+  chan->serverTelemetry = serverTelemetry;
+  NetTransferWindow::Init(&chan->recvWindow,(uchar *)buffer,bufferSize);
+  NetProf_PrepProfiling(&chan->prof);
   return;
 }
 
@@ -451,13 +451,12 @@ Netchan_Setup(netsrc_t param_1,netchan_t *param_2,NetConnection *param_3,char *p
 
 int __cdecl
 Netchan_TransmitFragment
-          (netchan_t *param_1,uchar *param_2,int param_3,uint *param_4,Type param_5,
-          NetPingInfo *param_6)
+          (netchan_t *chan,uchar *data,int size,uint *offset,Type type,NetPingInfo *packetInfo)
 
 {
   bool bVar1;
   int iVar2;
-  netadr_t *pnVar3;
+  netadr_t *to;
   undefined1 auStackY_5d8 [32];
   msg_t local_598;
   netadr_t local_560;
@@ -465,54 +464,54 @@ Netchan_TransmitFragment
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_5d8;
-  if (param_1 == (netchan_t *)0x0) {
+  if (chan == (netchan_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(chan)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x254,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  NetProf_PrepProfiling(&param_1->prof);
+  NetProf_PrepProfiling(&chan->prof);
   MSG_Init(&local_598,local_548,0x4e4);
-  MSG_WriteLong(&local_598,(uint)param_5 << 0x1d | param_1->outgoingPacketSequence);
-  if (param_5 == TYPE_UNFRAGMENTED) {
-    MSG_WriteLong(&local_598,param_1->outgoingSequence);
+  MSG_WriteLong(&local_598,(uint)type << 0x1d | chan->outgoingPacketSequence);
+  if (type == TYPE_UNFRAGMENTED) {
+    MSG_WriteLong(&local_598,chan->outgoingSequence);
   }
-  else if (param_5 == TYPE_START) {
-    MSG_WriteLong(&local_598,*param_4);
-    MSG_WriteLong(&local_598,param_1->outgoingSequence);
-    *param_4 = *param_4 + param_3 + 4;
+  else if (type == TYPE_START) {
+    MSG_WriteLong(&local_598,*offset);
+    MSG_WriteLong(&local_598,chan->outgoingSequence);
+    *offset = *offset + size + 4;
   }
   else {
-    if (1 < (byte)(param_5 - TYPE_END)) {
+    if (1 < (byte)(type - TYPE_END)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x26f,
                          ASSERT_TYPE_ASSERT,"","invalid fragment type %d");
     }
-    MSG_WriteLong(&local_598,*param_4);
-    *param_4 = *param_4 + param_3;
+    MSG_WriteLong(&local_598,*offset);
+    *offset = *offset + size;
   }
-  MSG_WriteData(&local_598,param_2,param_3);
+  MSG_WriteData(&local_598,data,size);
   if (local_598.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x27b,
                        ASSERT_TYPE_ASSERT,"(!send.overflowed)","%s");
   }
-  pnVar3 = NetConnection::GetNetadr(param_1->connection,&local_560);
-  iVar2 = NET_SendPacket((netsrc_t)*(undefined4 *)&param_1->sock,local_598.cursize,local_598.data,
-                         pnVar3,8,param_6);
-  param_1->outgoingPacketSequence = param_1->outgoingPacketSequence + (uint)(0 < iVar2);
-  NetchanTelemetry::TrackPacketTx(&param_1->clientTelemetry,param_3,0 < iVar2);
+  to = NetConnection::GetNetadr(chan->connection,&local_560);
+  iVar2 = NET_SendPacket((netsrc_t)*(undefined4 *)&chan->sock,local_598.cursize,local_598.data,to,8,
+                         packetInfo);
+  chan->outgoingPacketSequence = chan->outgoingPacketSequence + (uint)(0 < iVar2);
+  NetchanTelemetry::TrackPacketTx(&chan->clientTelemetry,size,0 < iVar2);
   if ((net_iProfilingOn != 0) &&
-     (NetProf_AddPacket(&(param_1->prof).send,local_598.cursize,1),
+     (NetProf_AddPacket(&(chan->prof).send,local_598.cursize,1),
      ((net_showprofile->current).color[0] & 2) != 0)) {
     Com_Printf(0x19,"[%s] send%s: %i\n");
   }
@@ -522,12 +521,12 @@ Netchan_TransmitFragment
     }
   }
   else if (1 < (showpackets->current).integer) goto LAB_1413e4a9b;
-  bVar1 = NetConnection::IsLoopback(param_1->connection);
+  bVar1 = NetConnection::IsLoopback(chan->connection);
   if (bVar1) {
     return iVar2;
   }
 LAB_1413e4a9b:
-  NetConnection::GetString(param_1->connection);
+  NetConnection::GetString(chan->connection);
   Com_Printf(0x20019,"[NET] (%s) send %5i : size=%i, offset=%i, res=%d\n");
   return iVar2;
 }
@@ -535,14 +534,14 @@ LAB_1413e4a9b:
 
 // 1413E3840  Netchan_GetFragmentType  (qcommon/net_chan_mp.cpp:657)
 
-Type __cdecl Netchan_GetFragmentType(int param_1,int param_2)
+Type __cdecl Netchan_GetFragmentType(int length,int offset)
 
 {
-  if (param_1 < 0x4d6) {
+  if (length < 0x4d6) {
     return TYPE_UNFRAGMENTED;
   }
-  if (param_2 == 0) {
-    if (param_1 - param_2 < 0x4d6) {
+  if (offset == 0) {
+    if (length - offset < 0x4d6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x299,
                          ASSERT_TYPE_ASSERT,
@@ -550,7 +549,7 @@ Type __cdecl Netchan_GetFragmentType(int param_1,int param_2)
     }
     return TYPE_START;
   }
-  return (0x4d5 < param_1 - param_2) + TYPE_END;
+  return (0x4d5 < length - offset) + TYPE_END;
 }
 
 
@@ -559,30 +558,30 @@ Type __cdecl Netchan_GetFragmentType(int param_1,int param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-int __cdecl Netchan_Transmit(netchan_t *param_1,int param_2,uchar *param_3,NetPingInfo *param_4)
+int __cdecl Netchan_Transmit(netchan_t *chan,int length,uchar *data,NetPingInfo *packetInfo)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  int iVar6;
-  uint uVar7;
-  void *pvVar8;
-  fileHandle_t fVar9;
-  Type TVar10;
+  ThreadContext threadContext;
+  int iVar5;
+  uint uVar6;
+  void *pvVar7;
+  fileHandle_t h;
+  Type type;
+  int iVar8;
+  ulonglong uVar9;
+  int size;
+  int iVar10;
   int iVar11;
-  ulonglong uVar12;
-  int iVar13;
-  int iVar14;
-  int iVar15;
   uint local_res10 [4];
   NetPingInfo *local_res20;
   
-  local_res20 = param_4;
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0x43e0);
+  local_res20 = packetInfo;
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x43e0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -592,9 +591,9 @@ int __cdecl Netchan_Transmit(netchan_t *param_1,int param_2,uchar *param_3,NetPi
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar7 = *puVar1;
-  *puVar1 = uVar7 + 1;
-  if (2 < uVar7 + 1) {
+  uVar6 = *puVar1;
+  *puVar1 = uVar6 + 1;
+  if (2 < uVar6 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -603,8 +602,8 @@ int __cdecl Netchan_Transmit(netchan_t *param_1,int param_2,uchar *param_3,NetPi
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -618,71 +617,71 @@ int __cdecl Netchan_Transmit(netchan_t *param_1,int param_2,uchar *param_3,NetPi
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x43e8) = (int)uVar3;
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x43e8) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  iVar14 = 0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x17e,(char *)0x0,0);
-  if (0x243d8 < param_2) {
-    fVar9 = FS_FOpenFileWrite("badpacket.dat");
-    if (fVar9.handle.handle != -1) {
-      FS_Write(param_3,(longlong)param_2,fVar9);
-      FS_FCloseFile(fVar9);
+  iVar10 = 0;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x17e,(char *)0x0,0);
+  if (0x243d8 < length) {
+    h = FS_FOpenFileWrite("badpacket.dat");
+    if (h.handle.handle != -1) {
+      FS_Write(data,(longlong)length,h);
+      FS_FCloseFile(h);
     }
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144018090);
   }
-  local_res10[0] = param_1->outgoingOffset;
-  uVar12 = 0;
-  uVar7 = 0;
-  iVar15 = (int)(((longlong)param_2 + 0x4d4U) / 0x4d5);
-  if (0 < iVar15) {
+  local_res10[0] = chan->outgoingOffset;
+  uVar9 = 0;
+  uVar6 = 0;
+  iVar11 = (int)(((longlong)length + 0x4d4U) / 0x4d5);
+  if (0 < iVar11) {
     do {
-      iVar11 = (int)uVar12;
-      if (param_2 < 0x4d6) {
-        TVar10 = TYPE_UNFRAGMENTED;
-        iVar6 = param_2 - iVar11;
+      iVar8 = (int)uVar9;
+      if (length < 0x4d6) {
+        type = TYPE_UNFRAGMENTED;
+        iVar5 = length - iVar8;
       }
-      else if (iVar11 == 0) {
-        TVar10 = TYPE_START;
-        iVar6 = param_2;
+      else if (iVar8 == 0) {
+        type = TYPE_START;
+        iVar5 = length;
       }
       else {
-        iVar6 = param_2 - iVar11;
-        TVar10 = TYPE_END;
-        if (0x4d5 < iVar6) {
-          TVar10 = TYPE_FRAGMENT;
+        iVar5 = length - iVar8;
+        type = TYPE_END;
+        if (0x4d5 < iVar5) {
+          type = TYPE_FRAGMENT;
         }
       }
-      iVar13 = 0x4d5;
-      if (iVar6 < 0x4d5) {
-        iVar13 = iVar6;
+      size = 0x4d5;
+      if (iVar5 < 0x4d5) {
+        size = iVar5;
       }
-      uVar7 = Netchan_TransmitFragment(param_1,param_3 + uVar12,iVar13,local_res10,TVar10,param_4);
-      if ((int)uVar7 < 1) goto LAB_1413e46ea;
-      uVar7 = iVar11 + iVar13;
-      uVar12 = (ulonglong)uVar7;
-      iVar14 = iVar14 + 1;
-      param_4 = local_res20;
-    } while (iVar14 < iVar15);
+      uVar6 = Netchan_TransmitFragment(chan,data + uVar9,size,local_res10,type,packetInfo);
+      if ((int)uVar6 < 1) goto LAB_1413e46ea;
+      uVar6 = iVar8 + size;
+      uVar9 = (ulonglong)uVar6;
+      iVar10 = iVar10 + 1;
+      packetInfo = local_res20;
+    } while (iVar10 < iVar11);
   }
-  param_1->outgoingSequence = param_1->outgoingSequence + 1;
-  param_1->outgoingOffset = local_res10[0];
-  NetchanTelemetry::TrackMessageTx(&param_1->clientTelemetry,uVar7);
+  chan->outgoingSequence = chan->outgoingSequence + 1;
+  chan->outgoingOffset = local_res10[0];
+  NetchanTelemetry::TrackMessageTx(&chan->clientTelemetry,uVar6);
 LAB_1413e46ea:
   Profile_EndInternal((double *)0x0);
-  return uVar7;
+  return uVar6;
 }
 
 
@@ -690,20 +689,19 @@ LAB_1413e46ea:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-Netchan_TrackPacketRx(netchan_t *param_1,int param_2,int param_3,int param_4,int param_5)
+void __cdecl Netchan_TrackPacketRx(netchan_t *chan,int size,int dropCount,int oooCount,int sequence)
 
 {
-  NetchanTelemetry::TrackPacketRx(&param_1->clientTelemetry,param_2,param_3,param_4);
-  if (param_1->serverTelemetry != (NetchanTelemetry *)0x0) {
-    NetchanTelemetry::TrackPacketRx(param_1->serverTelemetry,param_2,param_3,param_4);
+  NetchanTelemetry::TrackPacketRx(&chan->clientTelemetry,size,dropCount,oooCount);
+  if (chan->serverTelemetry != (NetchanTelemetry *)0x0) {
+    NetchanTelemetry::TrackPacketRx(chan->serverTelemetry,size,dropCount,oooCount);
   }
-  if (0 < param_3) {
-    NetConnection::GetString(param_1->connection);
+  if (0 < dropCount) {
+    NetConnection::GetString(chan->connection);
     Com_Printf(0x20019,"[NET] (%s) Dropped %i packets at %i\n");
   }
-  if (0 < param_4) {
-    NetConnection::GetString(param_1->connection);
+  if (0 < oooCount) {
+    NetConnection::GetString(chan->connection);
     Com_Printf(0x20019,"[NET] (%s) Out-of-order %i packets at %i\n");
   }
   return;
@@ -714,12 +712,12 @@ Netchan_TrackPacketRx(netchan_t *param_1,int param_2,int param_3,int param_4,int
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl Netchan_TrackMessageRx(netchan_t *param_1,int param_2,int param_3,bool param_4)
+void __cdecl Netchan_TrackMessageRx(netchan_t *chan,int size,int dropCount,bool fragmented)
 
 {
-  NetchanTelemetry::TrackMessageRx(&param_1->clientTelemetry,param_2,param_3,param_4);
-  if (param_1->serverTelemetry != (NetchanTelemetry *)0x0) {
-    NetchanTelemetry::TrackMessageRx(param_1->serverTelemetry,param_2,param_3,param_4);
+  NetchanTelemetry::TrackMessageRx(&chan->clientTelemetry,size,dropCount,fragmented);
+  if (chan->serverTelemetry != (NetchanTelemetry *)0x0) {
+    NetchanTelemetry::TrackMessageRx(chan->serverTelemetry,size,dropCount,fragmented);
   }
   return;
 }
@@ -729,7 +727,7 @@ void __cdecl Netchan_TrackMessageRx(netchan_t *param_1,int param_2,int param_3,b
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl Netchan_AccumulateStat(netchan_t *param_1,AccumType param_2,int param_3)
+void __cdecl Netchan_AccumulateStat(netchan_t *chan,AccumType accum,int value)
 
 {
   bool bVar1;
@@ -743,9 +741,9 @@ void __cdecl Netchan_AccumulateStat(netchan_t *param_1,AccumType param_2,int par
                          ASSERT_TYPE_ASSERT,"(Sys_IsServerThread() || Sys_IsMainThread())","%s");
     }
   }
-  NetchanTelemetry::Accumulate(&param_1->clientTelemetry,param_2,param_3);
-  if (param_1->serverTelemetry != (NetchanTelemetry *)0x0) {
-    NetchanTelemetry::Accumulate(param_1->serverTelemetry,param_2,param_3);
+  NetchanTelemetry::Accumulate(&chan->clientTelemetry,accum,value);
+  if (chan->serverTelemetry != (NetchanTelemetry *)0x0) {
+    NetchanTelemetry::Accumulate(chan->serverTelemetry,accum,value);
   }
   return;
 }
@@ -761,134 +759,134 @@ void __cdecl Netchan_AccumulateStat(netchan_t *param_1,AccumType param_2,int par
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl Netchan_Process(netchan_t *param_1,msg_t *param_2)
+int __cdecl Netchan_Process(netchan_t *chan,msg_t *msg)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  uint uVar4;
+  uint offset;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  Type TVar7;
-  uint uVar8;
-  bool bVar9;
+  Type type;
+  uint sequence;
+  bool bVar6;
   
-  if (param_2->cursize < 8) {
-    param_1->error = NET_CHAN_ERROR_RUNT;
-    Netchan_AccumulateStat(param_1,ACCUM_PACKETS_INVALID,1);
-    NetConnection::GetString(param_1->connection);
+  if (msg->cursize < 8) {
+    chan->error = NET_CHAN_ERROR_RUNT;
+    Netchan_AccumulateStat(chan,ACCUM_PACKETS_INVALID,1);
+    NetConnection::GetString(chan->connection);
     Com_Printf(0x20019,"[NET] (%s) Runt packet %d bytes\n");
     return 0;
   }
-  NetProf_PrepProfiling(&param_1->prof);
-  MSG_BeginReading(param_2);
-  uVar2 = MSG_ReadLong(param_2);
-  uVar8 = uVar2 & 0x1fffffff;
-  bVar9 = (uVar2 & 0xe0000000) != 0;
+  NetProf_PrepProfiling(&chan->prof);
+  MSG_BeginReading(msg);
+  uVar2 = MSG_ReadLong(msg);
+  sequence = uVar2 & 0x1fffffff;
+  bVar6 = (uVar2 & 0xe0000000) != 0;
   if ((net_iProfilingOn != 0) &&
-     (NetProf_AddPacket(&(param_1->prof).recieve,param_2->cursize,(uint)bVar9),
+     (NetProf_AddPacket(&(chan->prof).recieve,msg->cursize,(uint)bVar6),
      ((net_showprofile->current).color[0] & 2) != 0)) {
     Com_Printf(0x19,"[%s] recieve%s: %i\n");
   }
   if (((showpackets->current).integer != 0) &&
      ((1 < (showpackets->current).integer ||
-      (bVar1 = NetConnection::IsLoopback(param_1->connection), !bVar1)))) {
-    NetTransferWindow::GetEnd(&param_1->recvWindow);
-    NetTransferWindow::GetStart(&param_1->recvWindow);
-    NetConnection::GetString(param_1->connection);
+      (bVar1 = NetConnection::IsLoopback(chan->connection), !bVar1)))) {
+    NetTransferWindow::GetEnd(&chan->recvWindow);
+    NetTransferWindow::GetStart(&chan->recvWindow);
+    NetConnection::GetString(chan->connection);
     Com_Printf(0x19,"[NET] (%s) recv %5i : size=%i, window=[%i,%i]\n");
   }
-  NetTransferWindow::ResetCounts(&param_1->recvWindow);
-  param_1->error = NET_CHAN_ERROR_NONE;
-  bVar1 = NetTransferWindow::IsWithin(&param_1->recvWindow,uVar8);
+  NetTransferWindow::ResetCounts(&chan->recvWindow);
+  chan->error = NET_CHAN_ERROR_NONE;
+  bVar1 = NetTransferWindow::IsWithin(&chan->recvWindow,sequence);
   if (!bVar1) {
-    NetTransferWindow::GetEnd(&param_1->recvWindow);
-    NetTransferWindow::GetStart(&param_1->recvWindow);
-    NetConnection::GetString(param_1->connection);
+    NetTransferWindow::GetEnd(&chan->recvWindow);
+    NetTransferWindow::GetStart(&chan->recvWindow);
+    NetConnection::GetString(chan->connection);
     Com_Printf(0x20019,"[NET] (%s) Out-of-bounds packet %i - expected [%i,%i]\n");
-    bVar1 = NetTransferWindow::IsBelow(&param_1->recvWindow,uVar8);
+    bVar1 = NetTransferWindow::IsBelow(&chan->recvWindow,sequence);
     if (bVar1) {
-      Netchan_AccumulateStat(param_1,ACCUM_PACKETS_OOO,1);
+      Netchan_AccumulateStat(chan,ACCUM_PACKETS_OOO,1);
       return 0;
     }
-    iVar3 = NetTransferWindow::GetSize(&param_1->recvWindow);
-    NetTransferWindow::Flush(&param_1->recvWindow,(uVar8 - iVar3) + 1);
-    bVar1 = NetTransferWindow::IsWithin(&param_1->recvWindow,uVar8);
+    iVar3 = NetTransferWindow::GetSize(&chan->recvWindow);
+    NetTransferWindow::Flush(&chan->recvWindow,(sequence - iVar3) + 1);
+    bVar1 = NetTransferWindow::IsWithin(&chan->recvWindow,sequence);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x344,
                          ASSERT_TYPE_ASSERT,"(chan->recvWindow.IsWithin( sequence ))","%s");
     }
   }
-  bVar1 = NetTransferWindow::IsDuplicate(&param_1->recvWindow,uVar8);
+  bVar1 = NetTransferWindow::IsDuplicate(&chan->recvWindow,sequence);
   if (bVar1) {
-    param_1->error = NET_CHAN_ERROR_DUPLICATE;
-    Netchan_AccumulateStat(param_1,ACCUM_PACKETS_DUPLICATE,1);
-    NetTransferWindow::GetEnd(&param_1->recvWindow);
-    NetTransferWindow::GetStart(&param_1->recvWindow);
-    NetConnection::GetString(param_1->connection);
+    chan->error = NET_CHAN_ERROR_DUPLICATE;
+    Netchan_AccumulateStat(chan,ACCUM_PACKETS_DUPLICATE,1);
+    NetTransferWindow::GetEnd(&chan->recvWindow);
+    NetTransferWindow::GetStart(&chan->recvWindow);
+    NetConnection::GetString(chan->connection);
     Com_Printf(0x20019,"[NET] (%s) Duplicate packet %i - expected [%i,%i]\n");
     return 0;
   }
   if ((uVar2 & 0xe0000000) == 0) {
-    NetTransferWindow::Touch(&param_1->recvWindow,uVar8);
-    NetTransferWindow::Flush(&param_1->recvWindow,uVar8 + 1);
-    iVar3 = NetTransferWindow::GetOutOfOrderCount(&param_1->recvWindow);
-    iVar5 = NetTransferWindow::GetDropCount(&param_1->recvWindow);
-    Netchan_TrackPacketRx(param_1,param_2->cursize,iVar5,iVar3,uVar2 & 0x1fffffff);
+    NetTransferWindow::Touch(&chan->recvWindow,sequence);
+    NetTransferWindow::Flush(&chan->recvWindow,sequence + 1);
+    iVar3 = NetTransferWindow::GetOutOfOrderCount(&chan->recvWindow);
+    iVar4 = NetTransferWindow::GetDropCount(&chan->recvWindow);
+    Netchan_TrackPacketRx(chan,msg->cursize,iVar4,iVar3,uVar2 & 0x1fffffff);
 LAB_1413e3f65:
-    iVar3 = MSG_ReadLong(param_2);
-    if (iVar3 <= param_1->incomingSequence) {
+    iVar3 = MSG_ReadLong(msg);
+    if (iVar3 <= chan->incomingSequence) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x379,
                          ASSERT_TYPE_ASSERT,"(messageSequence > chan->incomingSequence)",
                          "%s\n\tPacket sequence should have filtered out duplicate / old packets");
     }
-    iVar5 = param_2->cursize;
-    iVar6 = iVar3 - param_1->incomingSequence;
-    NetchanTelemetry::TrackMessageRx(&param_1->clientTelemetry,iVar5,iVar6 + -1,bVar9);
-    if (param_1->serverTelemetry != (NetchanTelemetry *)0x0) {
-      NetchanTelemetry::TrackMessageRx(param_1->serverTelemetry,iVar5,iVar6 + -1,bVar9);
+    iVar4 = msg->cursize;
+    iVar5 = iVar3 - chan->incomingSequence;
+    NetchanTelemetry::TrackMessageRx(&chan->clientTelemetry,iVar4,iVar5 + -1,bVar6);
+    if (chan->serverTelemetry != (NetchanTelemetry *)0x0) {
+      NetchanTelemetry::TrackMessageRx(chan->serverTelemetry,iVar4,iVar5 + -1,bVar6);
     }
-    param_1->incomingSequence = iVar3;
+    chan->incomingSequence = iVar3;
     if (((showpackets->current).integer != 0) &&
        ((1 < (showpackets->current).integer ||
-        (bVar9 = NetConnection::IsLoopback(param_1->connection), !bVar9)))) {
-      NetTransferWindow::GetEnd(&param_1->recvWindow);
-      NetTransferWindow::GetStart(&param_1->recvWindow);
-      NetConnection::GetString(param_1->connection);
+        (bVar6 = NetConnection::IsLoopback(chan->connection), !bVar6)))) {
+      NetTransferWindow::GetEnd(&chan->recvWindow);
+      NetTransferWindow::GetStart(&chan->recvWindow);
+      NetConnection::GetString(chan->connection);
       Com_Printf(0x19,"[NET] (%s) msg %6i : size=%i, window=[%i,%i]\n");
     }
     iVar3 = 1;
   }
   else {
-    uVar4 = MSG_ReadLong(param_2);
-    TVar7 = (Type)(uVar2 >> 0x1d);
-    if (TYPE_FRAGMENT < TVar7) {
+    offset = MSG_ReadLong(msg);
+    type = (Type)(uVar2 >> 0x1d);
+    if (TYPE_FRAGMENT < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_fragment.h",0x23,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( TYPE_COUNT )",
                          "type doesn\'t index TYPE_COUNT\n\t%i not in [0, %i)");
     }
     NetTransferWindow::Write
-              (&param_1->recvWindow,uVar8,TVar7,param_2->data + param_2->readcount,
-               param_2->cursize - param_2->readcount,uVar4);
-    iVar3 = NetTransferWindow::Read(&param_1->recvWindow,param_2->data,param_2->maxsize);
-    iVar5 = NetTransferWindow::GetOutOfOrderCount(&param_1->recvWindow);
-    iVar6 = NetTransferWindow::GetDropCount(&param_1->recvWindow);
-    Netchan_TrackPacketRx(param_1,param_2->cursize,iVar6,iVar5,uVar8);
+              (&chan->recvWindow,sequence,type,msg->data + msg->readcount,
+               msg->cursize - msg->readcount,offset);
+    iVar3 = NetTransferWindow::Read(&chan->recvWindow,msg->data,msg->maxsize);
+    iVar4 = NetTransferWindow::GetOutOfOrderCount(&chan->recvWindow);
+    iVar5 = NetTransferWindow::GetDropCount(&chan->recvWindow);
+    Netchan_TrackPacketRx(chan,msg->cursize,iVar5,iVar4,sequence);
     if (iVar3 != 0) {
       if (-1 < iVar3) {
-        iVar5 = param_2->maxsize;
-        MSG_InitReadOnly(param_2,param_2->data,iVar3);
-        param_2->maxsize = iVar5;
-        MSG_BeginReading(param_2);
+        iVar4 = msg->maxsize;
+        MSG_InitReadOnly(msg,msg->data,iVar3);
+        msg->maxsize = iVar4;
+        MSG_BeginReading(msg);
         goto LAB_1413e3f65;
       }
-      param_1->error = NET_CHAN_ERROR_OVERFLOW;
-      Netchan_AccumulateStat(param_1,ACCUM_PACKETS_INVALID,1);
-      NetConnection::GetString(param_1->connection);
+      chan->error = NET_CHAN_ERROR_OVERFLOW;
+      Netchan_AccumulateStat(chan,ACCUM_PACKETS_INVALID,1);
+      NetConnection::GetString(chan->connection);
       Com_Printf(0x20019,"[NET] (%s) Reassembled packet size overflow - maximum %i\n");
     }
     iVar3 = 0;
@@ -901,7 +899,7 @@ LAB_1413e3f65:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_CompareAdrSigned(netadr_t *param_1,netadr_t *param_2,bool param_3)
+int __cdecl NET_CompareAdrSigned(netadr_t *a,netadr_t *b,bool skipLocalClients)
 
 {
   netadrtype_t nVar1;
@@ -910,13 +908,13 @@ int __cdecl NET_CompareAdrSigned(netadr_t *param_1,netadr_t *param_2,bool param_
   longlong lVar4;
   longlong lVar5;
   
-  nVar1 = param_1->type;
-  if (nVar1 != param_2->type) {
-    return nVar1 - param_2->type;
+  nVar1 = a->type;
+  if (nVar1 != b->type) {
+    return nVar1 - b->type;
   }
-  if (!param_3) {
-    uVar2 = *(uint *)&param_1->localNetID;
-    uVar3 = *(uint *)&param_2->localNetID;
+  if (!skipLocalClients) {
+    uVar2 = *(uint *)&a->localNetID;
+    uVar3 = *(uint *)&b->localNetID;
     if (((uVar2 != uVar3) && (uVar2 != 2)) && (uVar3 != 2)) goto LAB_1413e21db;
   }
   if ((nVar1 - NA_BROADCAST & 0xfffffffd) != 0) {
@@ -926,21 +924,21 @@ int __cdecl NET_CompareAdrSigned(netadr_t *param_1,netadr_t *param_2,bool param_
                          ASSERT_TYPE_ASSERT,"(a->type == NA_IP || a->type == NA_LOOPBACK)",
                          "%s\n\tUnexpected address type %d");
     }
-    return param_1->addrHandleIndex - param_2->addrHandleIndex;
+    return a->addrHandleIndex - b->addrHandleIndex;
   }
-  if (param_1->port == param_2->port) {
+  if (a->port == b->port) {
     lVar4 = 0;
     do {
       lVar5 = lVar4 + 1;
-      if (param_1->ip[lVar4] != param_2->ip[lVar4]) {
-        return -(uint)(param_1->ip[lVar4] < param_2->ip[lVar4]) | 1;
+      if (a->ip[lVar4] != b->ip[lVar4]) {
+        return -(uint)(a->ip[lVar4] < b->ip[lVar4]) | 1;
       }
       lVar4 = lVar5;
     } while (lVar5 != 4);
     return 0;
   }
-  uVar3 = (uint)param_2->port;
-  uVar2 = (uint)param_1->port;
+  uVar3 = (uint)b->port;
+  uVar2 = (uint)a->port;
 LAB_1413e21db:
   return uVar2 - uVar3;
 }
@@ -952,7 +950,7 @@ LAB_1413e21db:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_CompareIPAdr(netadr_t *param_1,netadr_t *param_2)
+int __cdecl NET_CompareIPAdr(netadr_t *a,netadr_t *b)
 
 {
   int iVar1;
@@ -962,26 +960,26 @@ int __cdecl NET_CompareIPAdr(netadr_t *param_1,netadr_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  local_30.type = param_1->type;
-  local_30.ip[0] = param_1->ip[0];
-  local_30.ip[1] = param_1->ip[1];
-  local_30.ip[2] = param_1->ip[2];
-  local_30.ip[3] = param_1->ip[3];
-  local_30.port = param_1->port;
-  local_30.flags = param_1->flags;
-  local_30.localNetID = param_1->localNetID;
-  local_30._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_30.addrHandleIndex = param_1->addrHandleIndex;
-  local_48.type = param_2->type;
-  local_48.ip[0] = param_2->ip[0];
-  local_48.ip[1] = param_2->ip[1];
-  local_48.ip[2] = param_2->ip[2];
-  local_48.ip[3] = param_2->ip[3];
-  local_48.port = param_2->port;
-  local_48.flags = param_2->flags;
-  local_48.localNetID = param_2->localNetID;
-  local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-  local_48.addrHandleIndex = param_2->addrHandleIndex;
+  local_30.type = a->type;
+  local_30.ip[0] = a->ip[0];
+  local_30.ip[1] = a->ip[1];
+  local_30.ip[2] = a->ip[2];
+  local_30.ip[3] = a->ip[3];
+  local_30.port = a->port;
+  local_30.flags = a->flags;
+  local_30.localNetID = a->localNetID;
+  local_30._13_3_ = *(undefined3 *)&a->field_0xd;
+  local_30.addrHandleIndex = a->addrHandleIndex;
+  local_48.type = b->type;
+  local_48.ip[0] = b->ip[0];
+  local_48.ip[1] = b->ip[1];
+  local_48.ip[2] = b->ip[2];
+  local_48.ip[3] = b->ip[3];
+  local_48.port = b->port;
+  local_48.flags = b->flags;
+  local_48.localNetID = b->localNetID;
+  local_48._13_3_ = *(undefined3 *)&b->field_0xd;
+  local_48.addrHandleIndex = b->addrHandleIndex;
   iVar1 = NET_CompareAdrSigned(&local_30,&local_48,true);
   return (int)(iVar1 == 0);
 }
@@ -993,7 +991,7 @@ int __cdecl NET_CompareIPAdr(netadr_t *param_1,netadr_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_CompareAdr(netadr_t *param_1,netadr_t *param_2)
+int __cdecl NET_CompareAdr(netadr_t *a,netadr_t *b)
 
 {
   int iVar1;
@@ -1003,26 +1001,26 @@ int __cdecl NET_CompareAdr(netadr_t *param_1,netadr_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  local_30.type = param_1->type;
-  local_30.ip[0] = param_1->ip[0];
-  local_30.ip[1] = param_1->ip[1];
-  local_30.ip[2] = param_1->ip[2];
-  local_30.ip[3] = param_1->ip[3];
-  local_30.port = param_1->port;
-  local_30.flags = param_1->flags;
-  local_30.localNetID = param_1->localNetID;
-  local_30._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_30.addrHandleIndex = param_1->addrHandleIndex;
-  local_48.type = param_2->type;
-  local_48.ip[0] = param_2->ip[0];
-  local_48.ip[1] = param_2->ip[1];
-  local_48.ip[2] = param_2->ip[2];
-  local_48.ip[3] = param_2->ip[3];
-  local_48.port = param_2->port;
-  local_48.flags = param_2->flags;
-  local_48.localNetID = param_2->localNetID;
-  local_48._13_3_ = *(undefined3 *)&param_2->field_0xd;
-  local_48.addrHandleIndex = param_2->addrHandleIndex;
+  local_30.type = a->type;
+  local_30.ip[0] = a->ip[0];
+  local_30.ip[1] = a->ip[1];
+  local_30.ip[2] = a->ip[2];
+  local_30.ip[3] = a->ip[3];
+  local_30.port = a->port;
+  local_30.flags = a->flags;
+  local_30.localNetID = a->localNetID;
+  local_30._13_3_ = *(undefined3 *)&a->field_0xd;
+  local_30.addrHandleIndex = a->addrHandleIndex;
+  local_48.type = b->type;
+  local_48.ip[0] = b->ip[0];
+  local_48.ip[1] = b->ip[1];
+  local_48.ip[2] = b->ip[2];
+  local_48.ip[3] = b->ip[3];
+  local_48.port = b->port;
+  local_48.flags = b->flags;
+  local_48.localNetID = b->localNetID;
+  local_48._13_3_ = *(undefined3 *)&b->field_0xd;
+  local_48.addrHandleIndex = b->addrHandleIndex;
   iVar1 = NET_CompareAdrSigned(&local_30,&local_48,false);
   return (int)(iVar1 == 0);
 }
@@ -1032,10 +1030,10 @@ int __cdecl NET_CompareAdr(netadr_t *param_1,netadr_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_IsLocalAddress(netadr_t *param_1)
+int __cdecl NET_IsLocalAddress(netadr_t *adr)
 
 {
-  return (int)(param_1->type == NA_LOOPBACK);
+  return (int)(adr->type == NA_LOOPBACK);
 }
 
 
@@ -1043,11 +1041,11 @@ int __cdecl NET_IsLocalAddress(netadr_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl Net_IsZeroIP(netadr_t *param_1)
+int __cdecl Net_IsZeroIP(netadr_t *adr)
 
 {
-  if ((((param_1->ip[0] == '\0') && (param_1->ip[1] == '\0')) && (param_1->ip[2] == '\0')) &&
-     (param_1->ip[3] == '\0')) {
+  if ((((adr->ip[0] == '\0') && (adr->ip[1] == '\0')) && (adr->ip[2] == '\0')) &&
+     (adr->ip[3] == '\0')) {
     return 1;
   }
   return 0;
@@ -1058,10 +1056,10 @@ int __cdecl Net_IsZeroIP(netadr_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl Net_IsSplitscreenAdr(netadr_t *param_1)
+bool __cdecl Net_IsSplitscreenAdr(netadr_t *net_adr)
 
 {
-  return *(int *)&param_1->localNetID == 1;
+  return *(int *)&net_adr->localNetID == 1;
 }
 
 
@@ -1074,7 +1072,7 @@ bool __cdecl Net_IsSplitscreenAdr(netadr_t *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_GetClientPacket(netadr_t *param_1,msg_t *param_2)
+int __cdecl NET_GetClientPacket(netadr_t *net_from,msg_t *net_message)
 
 {
   int iVar1;
@@ -1084,7 +1082,7 @@ int __cdecl NET_GetClientPacket(netadr_t *param_1,msg_t *param_2)
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
   if (fakelagInitialized) {
-    iVar1 = FakeLag_GetPacket(false,NS_PACKET,param_1,param_2,&local_28);
+    iVar1 = FakeLag_GetPacket(false,NS_PACKET,net_from,net_message,&local_28);
     if (iVar1 != 0) {
       return 1;
     }
@@ -1092,7 +1090,7 @@ int __cdecl NET_GetClientPacket(netadr_t *param_1,msg_t *param_2)
       return 0;
     }
   }
-  iVar1 = Sys_GetPacket(param_1,param_2,&local_28);
+  iVar1 = Sys_GetPacket(net_from,net_message,&local_28);
   return iVar1;
 }
 
@@ -1102,7 +1100,7 @@ int __cdecl NET_GetClientPacket(netadr_t *param_1,msg_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_GetServerPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *param_3)
+int __cdecl NET_GetServerPacket(netadr_t *net_from,msg_t *net_message,NetPingInfo *net_info)
 
 {
   byte bVar1;
@@ -1110,19 +1108,19 @@ int __cdecl NET_GetServerPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *pa
   int aiStackX_20 [2];
   netadr_t nStack_28;
   
-  param_1->type = NA_BAD;
-  param_1->ip[0] = '\0';
-  param_1->ip[1] = '\0';
-  param_1->ip[2] = '\0';
-  param_1->ip[3] = '\0';
-  param_1->port = 0;
-  param_1->flags = 0;
-  param_1->localNetID = NS_CLIENT1;
-  *(undefined3 *)&param_1->field_0xd = 0;
-  param_1->addrHandleIndex = 0;
+  net_from->type = NA_BAD;
+  net_from->ip[0] = '\0';
+  net_from->ip[1] = '\0';
+  net_from->ip[2] = '\0';
+  net_from->ip[3] = '\0';
+  net_from->port = 0;
+  net_from->flags = 0;
+  net_from->localNetID = NS_CLIENT1;
+  *(undefined3 *)&net_from->field_0xd = 0;
+  net_from->addrHandleIndex = 0;
   if ((s_lan_socket == 0) ||
-     (aiStackX_20[0] = Sys_RecvFrom(s_lan_socket,param_1,param_2), aiStackX_20[0] < 1)) {
-    aiStackX_20[0] = NET_RecvFrom(param_2->data,param_2->maxsize,param_1,param_3);
+     (aiStackX_20[0] = Sys_RecvFrom(s_lan_socket,net_from,net_message), aiStackX_20[0] < 1)) {
+    aiStackX_20[0] = NET_RecvFrom(net_message->data,net_message->maxsize,net_from,net_info);
     if (aiStackX_20[0] == -2) {
       return 0;
     }
@@ -1136,33 +1134,33 @@ int __cdecl NET_GetServerPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *pa
     }
   }
   else {
-    param_1->flags = param_1->flags | 1;
-    param_1->type = NA_BROADCAST;
-    param_1->addrHandleIndex = -1;
+    net_from->flags = net_from->flags | 1;
+    net_from->type = NA_BROADCAST;
+    net_from->addrHandleIndex = -1;
   }
-  param_2->readcount = 0;
-  if (aiStackX_20[0] != param_2->maxsize) {
+  net_message->readcount = 0;
+  if (aiStackX_20[0] != net_message->maxsize) {
     if (aiStackX_20[0] == 0) {
-      nStack_28.type = param_1->type;
-      nStack_28.ip[0] = param_1->ip[0];
-      nStack_28.ip[1] = param_1->ip[1];
-      nStack_28.ip[2] = param_1->ip[2];
-      nStack_28.ip[3] = param_1->ip[3];
-      nStack_28.port = param_1->port;
-      nStack_28.flags = param_1->flags;
-      nStack_28.localNetID = param_1->localNetID;
-      nStack_28._13_3_ = *(undefined3 *)&param_1->field_0xd;
-      nStack_28.addrHandleIndex = param_1->addrHandleIndex;
+      nStack_28.type = net_from->type;
+      nStack_28.ip[0] = net_from->ip[0];
+      nStack_28.ip[1] = net_from->ip[1];
+      nStack_28.ip[2] = net_from->ip[2];
+      nStack_28.ip[3] = net_from->ip[3];
+      nStack_28.port = net_from->port;
+      nStack_28.flags = net_from->flags;
+      nStack_28.localNetID = net_from->localNetID;
+      nStack_28._13_3_ = *(undefined3 *)&net_from->field_0xd;
+      nStack_28.addrHandleIndex = net_from->addrHandleIndex;
       NET_AdrToString(&nStack_28);
       Com_Printf(0x19,"Empty or discarded packet from %s\n");
     }
     else {
-      bVar2 = Sys_VerifyCheckSum(param_2->data,aiStackX_20);
+      bVar2 = Sys_VerifyCheckSum(net_message->data,aiStackX_20);
       if (bVar2) {
-        bVar1 = param_2->data[(longlong)aiStackX_20[0] + 2];
-        *(uint *)&param_2->targetLocalNetID = (uint)(bVar1 >> 4);
-        *(uint *)&param_1->localNetID = bVar1 & 0xf;
-        param_2->cursize = aiStackX_20[0];
+        bVar1 = net_message->data[(longlong)aiStackX_20[0] + 2];
+        *(uint *)&net_message->targetLocalNetID = (uint)(bVar1 >> 4);
+        *(uint *)&net_from->localNetID = bVar1 & 0xf;
+        net_message->cursize = aiStackX_20[0];
         return 1;
       }
     }
@@ -1179,14 +1177,14 @@ int __cdecl NET_GetServerPacket(netadr_t *param_1,msg_t *param_2,NetPingInfo *pa
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-NET_GetLoopPacket(netsrc_t param_1,netadr_t *param_2,msg_t *param_3,NetPingInfo *param_4)
+NET_GetLoopPacket(netsrc_t sock,netadr_t *net_from,msg_t *net_message,NetPingInfo *net_info)
 
 {
   bool bVar1;
   int iVar2;
   
   if ((fakelagInitialized) && (bVar1 = Com_IsGameLocalServerRunning(), bVar1)) {
-    iVar2 = FakeLag_GetPacket(true,param_1,param_2,param_3,param_4);
+    iVar2 = FakeLag_GetPacket(true,sock,net_from,net_message,net_info);
     if (iVar2 != 0) {
       return 1;
     }
@@ -1194,7 +1192,7 @@ NET_GetLoopPacket(netsrc_t param_1,netadr_t *param_2,msg_t *param_3,NetPingInfo 
       return 0;
     }
   }
-  iVar2 = Sys_GetLoopbackPacket(param_1,param_2,param_3,param_4);
+  iVar2 = Sys_GetLoopbackPacket(sock,net_from,net_message,net_info);
   return iVar2;
 }
 
@@ -1217,7 +1215,7 @@ int __cdecl NET_GetDeferredPacketCount(void)
 /* WARNING: Removing unreachable block (ram,0x0001413e2409) */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl NET_DeferPacketToClient(netadr_t *param_1,msg_t *param_2)
+void __cdecl NET_DeferPacketToClient(netadr_t *net_from,msg_t *net_message)
 
 {
   undefined3 uVar1;
@@ -1242,21 +1240,21 @@ void __cdecl NET_DeferPacketToClient(netadr_t *param_1,msg_t *param_2)
   if (bVar9) {
     uVar10 = deferredQueue.send & 0xf;
     pDVar11 = deferredQueue.msgs + uVar10;
-    memcpy(deferredQueue.msgs[uVar10].data,param_2->data,(longlong)param_2->cursize);
-    deferredQueue.msgs[uVar10].datalen = param_2->cursize;
-    if (*(uint *)&param_2->targetLocalNetID < 0x2714) {
-      uVar1 = *(undefined3 *)&param_2->field_0x31;
-      deferredQueue.msgs[uVar10].targetLocalNetID = param_2->targetLocalNetID;
+    memcpy(deferredQueue.msgs[uVar10].data,net_message->data,(longlong)net_message->cursize);
+    deferredQueue.msgs[uVar10].datalen = net_message->cursize;
+    if (*(uint *)&net_message->targetLocalNetID < 0x2714) {
+      uVar1 = *(undefined3 *)&net_message->field_0x31;
+      deferredQueue.msgs[uVar10].targetLocalNetID = net_message->targetLocalNetID;
       *(undefined3 *)&deferredQueue.msgs[uVar10].field_0x4fd = uVar1;
-      uVar2 = param_1->ip[0];
-      uVar3 = param_1->ip[1];
-      uVar4 = param_1->ip[2];
-      uVar5 = param_1->ip[3];
-      uVar6 = param_1->port;
-      uVar7 = param_1->flags;
-      nVar8 = param_1->localNetID;
-      uVar1 = *(undefined3 *)&param_1->field_0xd;
-      (pDVar11->addr).type = param_1->type;
+      uVar2 = net_from->ip[0];
+      uVar3 = net_from->ip[1];
+      uVar4 = net_from->ip[2];
+      uVar5 = net_from->ip[3];
+      uVar6 = net_from->port;
+      uVar7 = net_from->flags;
+      nVar8 = net_from->localNetID;
+      uVar1 = *(undefined3 *)&net_from->field_0xd;
+      (pDVar11->addr).type = net_from->type;
       (pDVar11->addr).ip[0] = uVar2;
       (pDVar11->addr).ip[1] = uVar3;
       (pDVar11->addr).ip[2] = uVar4;
@@ -1266,7 +1264,7 @@ void __cdecl NET_DeferPacketToClient(netadr_t *param_1,msg_t *param_2)
       (pDVar11->addr).flags = uVar7;
       (pDVar11->addr).localNetID = nVar8;
       *(undefined3 *)&(pDVar11->addr).field_0xd = uVar1;
-      deferredQueue.msgs[uVar10].addr.addrHandleIndex = param_1->addrHandleIndex;
+      deferredQueue.msgs[uVar10].addr.addrHandleIndex = net_from->addrHandleIndex;
       LOCK();
       deferredQueue.send = deferredQueue.send + 1;
       UNLOCK();
@@ -1292,7 +1290,7 @@ void __cdecl NET_DeferPacketToClient(netadr_t *param_1,msg_t *param_2)
 /* WARNING: Removing unreachable block (ram,0x0001413e2772) */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl NET_GetDeferredClientPacket(netadr_t *param_1,msg_t *param_2)
+bool __cdecl NET_GetDeferredClientPacket(netadr_t *net_from,msg_t *net_message)
 
 {
   DeferredMsg *pDVar1;
@@ -1314,12 +1312,12 @@ bool __cdecl NET_GetDeferredClientPacket(netadr_t *param_1,msg_t *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x4b7,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (netadr_t *)0x0) {
+  if (net_from == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x4b8,
                        ASSERT_TYPE_ASSERT,"(net_from)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (net_message == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x4b9,
                        ASSERT_TYPE_ASSERT,"(net_message)","%s");
@@ -1332,13 +1330,13 @@ bool __cdecl NET_GetDeferredClientPacket(netadr_t *param_1,msg_t *param_2)
   if (deferredQueue.get < deferredQueue.send) {
     uVar11 = deferredQueue.get & 0xf;
     pDVar12 = deferredQueue.msgs + uVar11;
-    memcpy(param_2->data,deferredQueue.msgs[uVar11].data,
+    memcpy(net_message->data,deferredQueue.msgs[uVar11].data,
            (longlong)deferredQueue.msgs[uVar11].datalen);
-    param_2->cursize = deferredQueue.msgs[uVar11].datalen;
+    net_message->cursize = deferredQueue.msgs[uVar11].datalen;
     if (*(uint *)&deferredQueue.msgs[uVar11].targetLocalNetID < 0x2714) {
       uVar2 = *(undefined3 *)&deferredQueue.msgs[uVar11].field_0x4fd;
-      param_2->targetLocalNetID = deferredQueue.msgs[uVar11].targetLocalNetID;
-      *(undefined3 *)&param_2->field_0x31 = uVar2;
+      net_message->targetLocalNetID = deferredQueue.msgs[uVar11].targetLocalNetID;
+      *(undefined3 *)&net_message->field_0x31 = uVar2;
       uVar3 = (pDVar12->addr).ip[0];
       uVar4 = (pDVar12->addr).ip[1];
       uVar5 = (pDVar12->addr).ip[2];
@@ -1348,16 +1346,16 @@ bool __cdecl NET_GetDeferredClientPacket(netadr_t *param_1,msg_t *param_2)
       uVar8 = (pDVar1->addr).flags;
       nVar9 = (pDVar1->addr).localNetID;
       uVar2 = *(undefined3 *)&(pDVar1->addr).field_0xd;
-      param_1->type = (pDVar12->addr).type;
-      param_1->ip[0] = uVar3;
-      param_1->ip[1] = uVar4;
-      param_1->ip[2] = uVar5;
-      param_1->ip[3] = uVar6;
-      param_1->port = uVar7;
-      param_1->flags = uVar8;
-      param_1->localNetID = nVar9;
-      *(undefined3 *)&param_1->field_0xd = uVar2;
-      param_1->addrHandleIndex = deferredQueue.msgs[uVar11].addr.addrHandleIndex;
+      net_from->type = (pDVar12->addr).type;
+      net_from->ip[0] = uVar3;
+      net_from->ip[1] = uVar4;
+      net_from->ip[2] = uVar5;
+      net_from->ip[3] = uVar6;
+      net_from->port = uVar7;
+      net_from->flags = uVar8;
+      net_from->localNetID = nVar9;
+      *(undefined3 *)&net_from->field_0xd = uVar2;
+      net_from->addrHandleIndex = deferredQueue.msgs[uVar11].addr.addrHandleIndex;
       LOCK();
       deferredQueue.get = deferredQueue.get + 1;
       UNLOCK();
@@ -1385,51 +1383,50 @@ bool __cdecl NET_GetDeferredClientPacket(netadr_t *param_1,msg_t *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-NET_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint param_5,
-              NetPingInfo *param_6)
+NET_SendPacket(netsrc_t sock,int length,void *data,netadr_t *to,uint flags,NetPingInfo *info)
 
 {
   longlong lVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
+  char *dest;
   undefined1 auStackY_c8 [32];
   netadr_t local_88;
   char local_68 [16];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_4->type == NA_BAD) {
-    param_2 = -7;
+  if (to->type == NA_BAD) {
+    length = -7;
   }
   else {
-    bVar2 = NET_IsBotAddr(param_4);
+    bVar2 = NET_IsBotAddr(to);
     if ((!bVar2) && (bVar2 = SV_IsDemoPlaying(), !bVar2)) {
-      if ((param_5 & 0x40) == 0) {
-        local_88.type = param_4->type;
-        local_88.ip[0] = param_4->ip[0];
-        local_88.ip[1] = param_4->ip[1];
-        local_88.ip[2] = param_4->ip[2];
-        local_88.ip[3] = param_4->ip[3];
-        local_88.port = param_4->port;
-        local_88.flags = param_4->flags;
-        local_88.localNetID = param_4->localNetID;
-        local_88._13_3_ = *(undefined3 *)&param_4->field_0xd;
-        local_88.addrHandleIndex = param_4->addrHandleIndex;
-        param_2 = FakeLag_SendPacket(param_1,param_2,param_3,&local_88,param_5,param_6);
+      if ((flags & 0x40) == 0) {
+        local_88.type = to->type;
+        local_88.ip[0] = to->ip[0];
+        local_88.ip[1] = to->ip[1];
+        local_88.ip[2] = to->ip[2];
+        local_88.ip[3] = to->ip[3];
+        local_88.port = to->port;
+        local_88.flags = to->flags;
+        local_88.localNetID = to->localNetID;
+        local_88._13_3_ = *(undefined3 *)&to->field_0xd;
+        local_88.addrHandleIndex = to->addrHandleIndex;
+        length = FakeLag_SendPacket(sock,length,data,&local_88,flags,info);
       }
       else {
-        if (((showpackets->current).integer != 0) && (*(int *)param_3 == -1)) {
-          local_88.addrHandleIndex = param_4->addrHandleIndex;
-          local_88.type = param_4->type;
-          local_88.ip[0] = param_4->ip[0];
-          local_88.ip[1] = param_4->ip[1];
-          local_88.ip[2] = param_4->ip[2];
-          local_88.ip[3] = param_4->ip[3];
-          local_88.port = param_4->port;
-          local_88.flags = param_4->flags;
-          local_88.localNetID = param_4->localNetID;
-          local_88._13_3_ = *(undefined3 *)&param_4->field_0xd;
+        if (((showpackets->current).integer != 0) && (*(int *)data == -1)) {
+          local_88.addrHandleIndex = to->addrHandleIndex;
+          local_88.type = to->type;
+          local_88.ip[0] = to->ip[0];
+          local_88.ip[1] = to->ip[1];
+          local_88.ip[2] = to->ip[2];
+          local_88.ip[3] = to->ip[3];
+          local_88.port = to->port;
+          local_88.flags = to->flags;
+          local_88.localNetID = to->localNetID;
+          local_88._13_3_ = *(undefined3 *)&to->field_0xd;
           if (2 < *(uint *)(*(longlong *)
                              ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                            0x2e0)) {
@@ -1441,30 +1438,30 @@ NET_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint
                               );
           }
           lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-          pcVar4 = (char *)((longlong)*(int *)(lVar1 + 0x2e0) * 0x40 + lVar1 + 0x2f0);
+          dest = (char *)((longlong)*(int *)(lVar1 + 0x2e0) * 0x40 + lVar1 + 0x2f0);
           iVar3 = *(int *)(lVar1 + 0x2e0) + 1;
           *(int *)(lVar1 + 0x2e0) =
                iVar3 + (iVar3 / 3 + (iVar3 >> 0x1f) +
                        (int)(((longlong)iVar3 / 3 + ((longlong)iVar3 >> 0x3f) & 0xffffffffU) >> 0x1f
                             )) * -3;
-          Com_sprintf(pcVar4,0x40,"unknown");
+          Com_sprintf(dest,0x40,"unknown");
           if (local_88.type == NA_LOOPBACK) {
-            Com_sprintf(pcVar4,0x40,"loopback");
+            Com_sprintf(dest,0x40,"loopback");
           }
           else if (local_88.type - NA_BROADCAST < 3) {
             NET_InAddrToString((uint *)local_88.ip,local_68);
-            Com_sprintf(pcVar4,0x40,"%s:%u:%d (%i)");
+            Com_sprintf(dest,0x40,"%s:%u:%d (%i)");
           }
           Com_Printf(0x19,"[%s] send packet %4i to %s\n");
         }
-        if (param_6 == (NetPingInfo *)0x0) {
-          param_6 = &s_ignored;
+        if (info == (NetPingInfo *)0x0) {
+          info = &s_ignored;
         }
-        param_2 = Sys_SendPacket(param_1,param_2,param_3,param_4,param_5,param_6);
+        length = Sys_SendPacket(sock,length,data,to,flags,info);
       }
     }
   }
-  return param_2;
+  return length;
 }
 
 
@@ -1472,18 +1469,18 @@ NET_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_OutOfBandPrint(netsrc_t param_1,netadr_t *param_2,char *param_3)
+int __cdecl NET_OutOfBandPrint(netsrc_t sock,netadr_t *adr,char *data)
 
 {
   int iVar1;
-  ulong64 uVar2;
+  ulong64 val;
   
-  uVar2 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (param_3[uVar2] != '\0');
-  iVar1 = truncate_cast<int,unsigned___int64>(uVar2);
-  iVar1 = NET_OutOfBandData(param_1,param_2,(uchar *)param_3,iVar1 + 1,0x20);
+    val = val + 1;
+  } while (data[val] != '\0');
+  iVar1 = truncate_cast<int,unsigned___int64>(val);
+  iVar1 = NET_OutOfBandData(sock,adr,(uchar *)data,iVar1 + 1,0x20);
   return iVar1;
 }
 
@@ -1492,12 +1489,12 @@ int __cdecl NET_OutOfBandPrint(netsrc_t param_1,netadr_t *param_2,char *param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_OutOfBandData(netsrc_t param_1,netadr_t *param_2,uchar *param_3,int param_4)
+int __cdecl NET_OutOfBandData(netsrc_t sock,netadr_t *adr,uchar *format,int len)
 
 {
   int iVar1;
   
-  iVar1 = NET_OutOfBandData(param_1,param_2,param_3,param_4,8);
+  iVar1 = NET_OutOfBandData(sock,adr,format,len,8);
   return iVar1;
 }
 
@@ -1509,32 +1506,31 @@ int __cdecl NET_OutOfBandData(netsrc_t param_1,netadr_t *param_2,uchar *param_3,
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl
-NET_OutOfBandData(netsrc_t param_1,netadr_t *param_2,uchar *param_3,int param_4,uint param_5)
+int __cdecl NET_OutOfBandData(netsrc_t sock,netadr_t *adr,uchar *format,int len,uint flags)
 
 {
   int iVar1;
   undefined7 in_register_00000009;
-  int iVar2;
-  LocalClientNum_t LVar3;
+  int length;
+  LocalClientNum_t localClientNum;
   Mem_LargeLocal local_30;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_30,0x9aa,"min_msg_buf netchanPacketBuf");
   if (((showpackets->current).integer != 0) &&
-     ((1 < (showpackets->current).integer || (param_2->type != NA_LOOPBACK)))) {
+     ((1 < (showpackets->current).integer || (adr->type != NA_LOOPBACK)))) {
     Com_DPrintf(0x19,"OOB Data->%u.%u.%u.%u: %i bytes\n");
   }
-  iVar2 = param_4 + 4;
-  if (iVar2 < 0x9ab) {
+  length = len + 4;
+  if (length < 0x9ab) {
     *(undefined4 *)local_30.m_ptr = 0xffffffff;
-    memcpy((undefined4 *)((longlong)local_30.m_ptr + 4),param_3,(longlong)param_4);
-    LVar3 = (LocalClientNum_t)CONCAT71(in_register_00000009,param_1);
-    iVar1 = NET_SendPacket(param_1,iVar2,local_30.m_ptr,param_2,param_5,(NetPingInfo *)0x0);
-    if (LVar3 == LOCAL_CLIENT_COUNT) {
-      SV_Netchan_AddOOBProfilePacket(iVar2);
+    memcpy((undefined4 *)((longlong)local_30.m_ptr + 4),format,(longlong)len);
+    localClientNum = (LocalClientNum_t)CONCAT71(in_register_00000009,sock);
+    iVar1 = NET_SendPacket(sock,length,local_30.m_ptr,adr,flags,(NetPingInfo *)0x0);
+    if (localClientNum == LOCAL_CLIENT_COUNT) {
+      SV_Netchan_AddOOBProfilePacket(length);
     }
     else {
-      CL_Netchan_AddOOBProfilePacket(LVar3,iVar2);
+      CL_Netchan_AddOOBProfilePacket(localClientNum,length);
     }
   }
   else {
@@ -1552,118 +1548,117 @@ NET_OutOfBandData(netsrc_t param_1,netadr_t *param_2,uchar *param_3,int param_4,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl NET_StringToAdr(char *param_1,netadr_t *param_2)
+int __cdecl NET_StringToAdr(char *s,netadr_t *a)
 
 {
-  short sVar1;
-  ushort uVar2;
-  int iVar3;
+  short l;
+  ushort uVar1;
+  int iVar2;
   char *_Str;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  if (param_1 == (char *)0x0) {
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x567,
                        ASSERT_TYPE_ASSERT,"(s)","%s");
   }
-  if (param_2 == (netadr_t *)0x0) {
+  if (a == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x568,
                        ASSERT_TYPE_ASSERT,"(a)","%s");
   }
-  iVar3 = strcmp(param_1,"localhost");
-  if (iVar3 == 0) {
-    param_2->type = NA_BAD;
-    param_2->ip[0] = '\0';
-    param_2->ip[1] = '\0';
-    param_2->ip[2] = '\0';
-    param_2->ip[3] = '\0';
-    param_2->port = 0;
-    param_2->flags = 0;
-    param_2->localNetID = NS_CLIENT1;
-    *(undefined3 *)&param_2->field_0xd = 0;
-    param_2->addrHandleIndex = 0;
-    NetAdr_SetType(param_2,NA_LOOPBACK);
-    iVar3 = 1;
+  iVar2 = strcmp(s,"localhost");
+  if (iVar2 == 0) {
+    a->type = NA_BAD;
+    a->ip[0] = '\0';
+    a->ip[1] = '\0';
+    a->ip[2] = '\0';
+    a->ip[3] = '\0';
+    a->port = 0;
+    a->flags = 0;
+    a->localNetID = NS_CLIENT1;
+    *(undefined3 *)&a->field_0xd = 0;
+    a->addrHandleIndex = 0;
+    NetAdr_SetType(a,NA_LOOPBACK);
+    iVar2 = 1;
   }
   else {
-    Core_strcpy(local_418,0x400,param_1);
+    Core_strcpy(local_418,0x400,s);
     _Str = strstr(local_418,":");
     if (_Str != (char *)0x0) {
       *_Str = '\0';
       _Str = _Str + 1;
     }
-    iVar3 = Sys_StringToAdr(local_418,param_2);
-    if ((iVar3 == 0) ||
-       ((((param_2->ip[0] == 0xff && (param_2->ip[1] == 0xff)) && (param_2->ip[2] == 0xff)) &&
-        (param_2->ip[3] == 0xff)))) {
-      param_2->type = NA_BAD;
-      iVar3 = 0;
+    iVar2 = Sys_StringToAdr(local_418,a);
+    if ((iVar2 == 0) ||
+       ((((a->ip[0] == 0xff && (a->ip[1] == 0xff)) && (a->ip[2] == 0xff)) && (a->ip[3] == 0xff)))) {
+      a->type = NA_BAD;
+      iVar2 = 0;
     }
     else {
       if (_Str == (char *)0x0) {
-        sVar1 = 0xc03;
+        l = 0xc03;
       }
       else {
-        iVar3 = atoi(_Str);
-        sVar1 = (short)iVar3;
+        iVar2 = atoi(_Str);
+        l = (short)iVar2;
       }
-      uVar2 = BigShort(sVar1);
-      param_2->port = uVar2;
-      iVar3 = 1;
+      uVar1 = BigShort(l);
+      a->port = uVar1;
+      iVar2 = 1;
     }
   }
-  return iVar3;
+  return iVar2;
 }
 
 
 // 1413E4CC0  XNKIDToString  (qcommon/net_chan_mp.cpp:1438)
 
-void __cdecl XNKIDToString(bdSecurityID *param_1,char *param_2,int param_3)
+void __cdecl XNKIDToString(bdSecurityID *xnkid,char *str,int strBufSize)
 
 {
-  if (param_1 == (bdSecurityID *)0x0) {
+  if (xnkid == (bdSecurityID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x5a1,
                        ASSERT_TYPE_ASSERT,"(xnkid)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x5a2,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (param_3 < 0x15) {
+  if (strBufSize < 0x15) {
     Com_PrintWarning(0x10,
                      "XNKIDToString: buffer passed is not big enough. Was %i bytes, require %i.\n");
   }
-  Com_sprintf(param_2,(longlong)param_3,"%08x%08x");
+  Com_sprintf(str,(longlong)strBufSize,"%08x%08x");
   return;
 }
 
 
 // 1413E4BC0  StringToXNKID  (qcommon/net_chan_mp.cpp:1473)
 
-void __cdecl StringToXNKID(char *param_1,bdSecurityID *param_2)
+void __cdecl StringToXNKID(char *str,bdSecurityID *xnkid)
 
 {
-  if (param_2 == (bdSecurityID *)0x0) {
+  if (xnkid == (bdSecurityID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"(xnkid)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_mp.cpp",0x5c7,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (*param_1 == '\0') {
-    *(undefined8 *)param_2->ab = 0;
+  if (*str == '\0') {
+    *(undefined8 *)xnkid->ab = 0;
     return;
   }
-  sscanf(param_1,"%8x%8x");
+  sscanf(str,"%8x%8x");
   return;
 }
 
@@ -1673,10 +1668,10 @@ void __cdecl StringToXNKID(char *param_1,bdSecurityID *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-netsrc_t __cdecl NET_GetLocalNetIDFromLocalClientNum(LocalClientNum_t param_1)
+netsrc_t __cdecl NET_GetLocalNetIDFromLocalClientNum(LocalClientNum_t localClientNum)
 
 {
-  return (netsrc_t)param_1;
+  return (netsrc_t)localClientNum;
 }
 
 
@@ -1686,13 +1681,13 @@ netsrc_t __cdecl NET_GetLocalNetIDFromLocalClientNum(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-netsrc_t __cdecl NET_GetLocalNetIDFromControllerIndex(int param_1)
+netsrc_t __cdecl NET_GetLocalNetIDFromControllerIndex(int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) || (7 < (uint)param_1)) ||
-     (LVar1 = s_clientControllerMap[param_1], LVar1 == LOCAL_CLIENT_INVALID)) {
+  if (((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) || (7 < (uint)controllerIndex)) ||
+     (LVar1 = s_clientControllerMap[controllerIndex], LVar1 == LOCAL_CLIENT_INVALID)) {
     LVar1 = LOCAL_CLIENT_0;
   }
   return (netsrc_t)LVar1;

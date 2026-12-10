@@ -9,7 +9,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowSndContext(uint param_1)
+void * __cdecl SND_FindRowSndContext(uint id)
 
 {
   uint uVar1;
@@ -21,7 +21,7 @@ void * __cdecl SND_FindRowSndContext(uint param_1)
     if ((g_snd.globals)->contextCount != 0) {
       puVar3 = &(g_snd.globals)->contexts->typeId;
       do {
-        if (*puVar3 == param_1) {
+        if (*puVar3 == id) {
           return (g_snd.globals)->contexts + uVar2;
         }
         uVar1 = (int)uVar2 + 1;
@@ -43,7 +43,7 @@ void * __cdecl SND_FindRowSndContext(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_FindContextIndex(uint param_1)
+int __cdecl SND_FindContextIndex(uint type)
 
 {
   bool bVar1;
@@ -54,7 +54,7 @@ int __cdecl SND_FindContextIndex(uint param_1)
   if (!bVar1) {
     return 0;
   }
-  if (param_1 != 0) {
+  if (type != 0) {
     if (g_snd.globals == (SndGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_globals.cpp",0x2d,
@@ -64,7 +64,7 @@ int __cdecl SND_FindContextIndex(uint param_1)
     if ((g_snd.globals)->contextCount != 0) {
       puVar3 = &(g_snd.globals)->contexts->typeId;
       do {
-        if (((g_snd.globals)->contexts != (SndContext *)0x0) && (*puVar3 == param_1)) {
+        if (((g_snd.globals)->contexts != (SndContext *)0x0) && (*puVar3 == type)) {
           return uVar2;
         }
         uVar2 = uVar2 + 1;
@@ -100,7 +100,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_IsValidContext(uint param_1,uint param_2)
+bool __cdecl SND_IsValidContext(uint type,uint value)
 
 {
   uint uVar1;
@@ -111,11 +111,11 @@ bool __cdecl SND_IsValidContext(uint param_1,uint param_2)
   if ((g_snd.globals)->contextCount != 0) {
     piVar3 = &(g_snd.globals)->contexts->startIndex;
     do {
-      if (piVar3[-2] == param_1) {
+      if (piVar3[-2] == type) {
         uVar1 = 0;
         if (piVar3[-1] != 0) {
           do {
-            if ((g_snd.globals)->contextValues[uVar1 + *piVar3].valueId == param_2) {
+            if ((g_snd.globals)->contextValues[uVar1 + *piVar3].valueId == value) {
               return true;
             }
             uVar1 = uVar1 + 1;
@@ -141,7 +141,7 @@ bool __cdecl SND_IsValidContext(uint param_1,uint param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_SV_FindContextIndex(char *param_1,char *param_2)
+int __cdecl SND_SV_FindContextIndex(char *type,char *value)
 
 {
   bool bVar1;
@@ -156,8 +156,8 @@ int __cdecl SND_SV_FindContextIndex(char *param_1,char *param_2)
     return 0;
   }
   Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
-  uVar2 = SND_HashName(param_1);
-  uVar3 = SND_HashName(param_2);
+  uVar2 = SND_HashName(type);
+  uVar3 = SND_HashName(value);
   uVar6 = 0;
   if ((g_snd.globals)->contextCount != 0) {
     piVar4 = &(g_snd.globals)->contexts->startIndex;
@@ -194,22 +194,22 @@ int __cdecl SND_SV_FindContextIndex(char *param_1,char *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_GetContextFromIndex(int param_1,uint *param_2,uint *param_3)
+bool __cdecl SND_GetContextFromIndex(int contextIndex,uint *outType,uint *outValue)
 
 {
   int *piVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (-1 < param_1) {
+  if (-1 < contextIndex) {
     Sys_EnterCriticalSection(CRITSECT_SOUND_BANK);
     uVar3 = 0;
     if ((g_snd.globals)->contextCount != 0) {
       piVar1 = &(g_snd.globals)->contexts->numValues;
       do {
-        if ((piVar1[1] <= param_1) && (param_1 < piVar1[1] + *piVar1)) {
-          *param_2 = (g_snd.globals)->contexts[uVar3].typeId;
-          *param_3 = (g_snd.globals)->contextValues[param_1].valueId;
+        if ((piVar1[1] <= contextIndex) && (contextIndex < piVar1[1] + *piVar1)) {
+          *outType = (g_snd.globals)->contexts[uVar3].typeId;
+          *outValue = (g_snd.globals)->contextValues[contextIndex].valueId;
           Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
           return true;
         }
@@ -237,7 +237,7 @@ bool __cdecl SND_GetContextFromIndex(int param_1,uint *param_2,uint *param_3)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_GetContextNames(SndAlias *param_1,char **param_2,char **param_3)
+bool __cdecl SND_GetContextNames(SndAlias *alias,char **typeName,char **valueName)
 
 {
   int iVar1;
@@ -255,15 +255,15 @@ bool __cdecl SND_GetContextNames(SndAlias *param_1,char **param_2,char **param_3
   if ((g_snd.globals)->contextCount != 0) {
     piVar4 = &(g_snd.globals)->contexts->startIndex;
     do {
-      if (piVar4[-2] == param_1->contextType) {
+      if (piVar4[-2] == alias->contextType) {
         uVar3 = 0;
         iVar1 = *piVar4;
         if (piVar4[-1] != 0) {
           do {
-            if ((g_snd.globals)->contextValues[uVar3 + iVar1].valueId == param_1->contextValue) {
+            if ((g_snd.globals)->contextValues[uVar3 + iVar1].valueId == alias->contextValue) {
               Sys_LeaveCriticalSection(CRITSECT_SOUND_BANK);
-              *param_2 = (g_snd.globals)->contexts[uVar5].type;
-              *param_3 = (g_snd.globals)->contextValues[uVar3 + iVar1].value;
+              *typeName = (g_snd.globals)->contexts[uVar5].type;
+              *valueName = (g_snd.globals)->contextValues[uVar3 + iVar1].value;
               return true;
             }
             uVar3 = uVar3 + 1;
@@ -291,7 +291,7 @@ bool __cdecl SND_GetContextNames(SndAlias *param_1,char **param_2,char **param_3
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndContext * __cdecl SND_GetContext(uint param_1)
+SndContext * __cdecl SND_GetContext(uint type)
 
 {
   bool bVar1;
@@ -302,7 +302,7 @@ SndContext * __cdecl SND_GetContext(uint param_1)
   if (!bVar1) {
     return (g_snd.globals)->contexts;
   }
-  if (param_1 != 0) {
+  if (type != 0) {
     if (g_snd.globals == (SndGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_globals.cpp",0x2d,
@@ -312,7 +312,7 @@ SndContext * __cdecl SND_GetContext(uint param_1)
     if ((g_snd.globals)->contextCount != 0) {
       puVar3 = &(g_snd.globals)->contexts->typeId;
       do {
-        if (((g_snd.globals)->contexts != (SndContext *)0x0) && (*puVar3 == param_1)) {
+        if (((g_snd.globals)->contexts != (SndContext *)0x0) && (*puVar3 == type)) {
           if ((int)uVar2 < 0) {
             return (SndContext *)0x0;
           }
@@ -335,10 +335,10 @@ SndContext * __cdecl SND_GetContext(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndContextValue * __cdecl SND_GetContextValue(int param_1)
+SndContextValue * __cdecl SND_GetContextValue(int index)
 
 {
-  return (g_snd.globals)->contextValues + param_1;
+  return (g_snd.globals)->contextValues + index;
 }
 
 
@@ -351,7 +351,7 @@ SndContextValue * __cdecl SND_GetContextValue(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowMaster(uint param_1)
+void * __cdecl SND_FindRowMaster(uint id)
 
 {
   uint uVar1;
@@ -367,7 +367,7 @@ void * __cdecl SND_FindRowMaster(uint param_1)
   if ((g_snd.globals)->masterCount != 0) {
     puVar3 = &(g_snd.globals)->masters->id;
     do {
-      if (*puVar3 == param_1) {
+      if (*puVar3 == id) {
         return (g_snd.globals)->masters + uVar2;
       }
       uVar1 = (int)uVar2 + 1;
@@ -389,7 +389,7 @@ void * __cdecl SND_FindRowMaster(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndMaster * __cdecl SND_GetMaster(uint param_1)
+SndMaster * __cdecl SND_GetMaster(uint id)
 
 {
   uint *puVar1;
@@ -406,15 +406,15 @@ SndMaster * __cdecl SND_GetMaster(uint param_1)
     if ((g_snd.globals)->masterCount != 0) {
       puVar1 = &(g_snd.globals)->masters->id;
       do {
-        if (*puVar1 == param_1) {
+        if (*puVar1 == id) {
           return (g_snd.globals)->masters + uVar2;
         }
         uVar2 = uVar2 + 1;
         puVar1 = puVar1 + 0x8f;
       } while (uVar2 < (g_snd.globals)->masterCount);
     }
-    bVar3 = g_snd.defaultHash != param_1;
-    param_1 = g_snd.defaultHash;
+    bVar3 = g_snd.defaultHash != id;
+    id = g_snd.defaultHash;
   } while (bVar3);
   return (SndMaster *)0x0;
 }
@@ -429,7 +429,7 @@ SndMaster * __cdecl SND_GetMaster(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void * __cdecl SND_FindRowWhizby(uint param_1)
+void * __cdecl SND_FindRowWhizby(uint id)
 
 {
   uint uVar1;
@@ -445,7 +445,7 @@ void * __cdecl SND_FindRowWhizby(uint param_1)
   if ((g_snd.globals)->whizbyCount != 0) {
     puVar3 = &(g_snd.globals)->whizbys->id;
     do {
-      if (*puVar3 == param_1) {
+      if (*puVar3 == id) {
         return (g_snd.globals)->whizbys + uVar2;
       }
       uVar1 = (int)uVar2 + 1;
@@ -466,7 +466,7 @@ void * __cdecl SND_FindRowWhizby(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-SndWhizby * __cdecl SND_GetWhizby(uint param_1)
+SndWhizby * __cdecl SND_GetWhizby(uint id)
 
 {
   uint uVar1;
@@ -482,7 +482,7 @@ SndWhizby * __cdecl SND_GetWhizby(uint param_1)
   if ((g_snd.globals)->whizbyCount != 0) {
     puVar3 = &(g_snd.globals)->whizbys->id;
     do {
-      if (*puVar3 == param_1) {
+      if (*puVar3 == id) {
         return (g_snd.globals)->whizbys + uVar2;
       }
       uVar1 = (int)uVar2 + 1;
@@ -501,17 +501,17 @@ SndWhizby * __cdecl SND_GetWhizby(uint param_1)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-SndWhizby * __cdecl SND_GetWhizby(WeaponSFXPackage *param_1)
+SndWhizby * __cdecl SND_GetWhizby(WeaponSFXPackage *sfxPackage)
 
 {
   SndWhizby *pSVar1;
-  uint uVar2;
+  uint id;
   
-  if ((param_1 == (WeaponSFXPackage *)0x0) ||
-     (uVar2 = param_1->whizbyType, param_1->whizbyType == 0)) {
-    uVar2 = g_snd.defaultHash;
+  if ((sfxPackage == (WeaponSFXPackage *)0x0) ||
+     (id = sfxPackage->whizbyType, sfxPackage->whizbyType == 0)) {
+    id = g_snd.defaultHash;
   }
-  pSVar1 = SND_GetWhizby(uVar2);
+  pSVar1 = SND_GetWhizby(id);
   return pSVar1;
 }
 

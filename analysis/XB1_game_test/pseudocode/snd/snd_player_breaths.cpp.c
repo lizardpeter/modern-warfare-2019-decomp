@@ -41,38 +41,38 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsReset(cg_t *param_1)
+void __cdecl CG_SND_PlayerBreathsReset(cg_t *cgameGlob)
 
 {
-  if ((param_1->breathSoundId != 0) && (param_1->breathMainState != BREATH_MAIN_DIALOGUE)) {
-    SND_StopSoundAliasById(param_1->breathSoundId);
-    param_1->breathSoundId = 0;
-    param_1->breathMainState = BREATH_MAIN_NORMAL;
+  if ((cgameGlob->breathSoundId != 0) && (cgameGlob->breathMainState != BREATH_MAIN_DIALOGUE)) {
+    SND_StopSoundAliasById(cgameGlob->breathSoundId);
+    cgameGlob->breathSoundId = 0;
+    cgameGlob->breathMainState = BREATH_MAIN_NORMAL;
   }
-  param_1->breathSysDisabled = false;
-  param_1->breathPlayerState = BREATH_PLR_STATE_IDLE;
-  param_1->breathSoundState = BREATH_STATE_IDLE;
-  param_1->breathPainSoundState = BREATH_PAIN_ONGOING;
-  param_1->breathHoldState = BREATH_HOLD_INHALE;
-  param_1->breathSoundOut = false;
-  param_1->breathsLeft = 0;
-  param_1->breathJumped = false;
-  param_1->breathPlayLandSound = false;
-  param_1->breathDoubleJumped = false;
-  param_1->breathPlayedSoundAfterPain = false;
-  param_1->breathLanded = BREATH_LAND_NONE;
-  param_1->breathMantled = false;
-  param_1->breathDamageOccurred = false;
-  param_1->breathShooting = false;
-  param_1->breathMelee = false;
-  param_1->breathOffhand = false;
-  param_1->breathShotStartTime = 0;
-  param_1->breathHeld = false;
-  param_1->breathShouldGasp = false;
-  param_1->breathLastJumpTime = 0;
-  param_1->breathCompletedSoundAfterPain = false;
-  param_1->breathPlayingInitialPainSound = false;
-  param_1->breathPlayedRecoverySound = false;
+  cgameGlob->breathSysDisabled = false;
+  cgameGlob->breathPlayerState = BREATH_PLR_STATE_IDLE;
+  cgameGlob->breathSoundState = BREATH_STATE_IDLE;
+  cgameGlob->breathPainSoundState = BREATH_PAIN_ONGOING;
+  cgameGlob->breathHoldState = BREATH_HOLD_INHALE;
+  cgameGlob->breathSoundOut = false;
+  cgameGlob->breathsLeft = 0;
+  cgameGlob->breathJumped = false;
+  cgameGlob->breathPlayLandSound = false;
+  cgameGlob->breathDoubleJumped = false;
+  cgameGlob->breathPlayedSoundAfterPain = false;
+  cgameGlob->breathLanded = BREATH_LAND_NONE;
+  cgameGlob->breathMantled = false;
+  cgameGlob->breathDamageOccurred = false;
+  cgameGlob->breathShooting = false;
+  cgameGlob->breathMelee = false;
+  cgameGlob->breathOffhand = false;
+  cgameGlob->breathShotStartTime = 0;
+  cgameGlob->breathHeld = false;
+  cgameGlob->breathShouldGasp = false;
+  cgameGlob->breathLastJumpTime = 0;
+  cgameGlob->breathCompletedSoundAfterPain = false;
+  cgameGlob->breathPlayingInitialPainSound = false;
+  cgameGlob->breathPlayedRecoverySound = false;
   return;
 }
 
@@ -574,44 +574,45 @@ void __cdecl CG_SND_InitPlayerBreathSystem(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayBreathSound(cg_t *param_1,PlayerBreathStateDef *param_2)
+void __cdecl CG_SND_PlayBreathSound(cg_t *cgameGlob,PlayerBreathStateDef *breath)
 
 {
   bool bVar1;
   uint uVar2;
-  SndAliasList *pSVar3;
-  int iVar4;
-  char *pcVar5;
+  SndAliasList *aliasList;
+  int iVar3;
+  char *name;
   
-  if ((param_2 != (PlayerBreathStateDef *)0x0) &&
-     ((param_1->breathSoundId == 0 ||
-      (bVar1 = SND_IsPlaybackIdPlaying(param_1->breathSoundId), !bVar1)))) {
-    pSVar3 = (SndAliasList *)0x0;
-    param_1->breathSoundId = 0;
-    if (param_1->breathSoundOut == false) {
-      pcVar5 = param_2->inhaleAlias;
+  if ((breath != (PlayerBreathStateDef *)0x0) &&
+     ((cgameGlob->breathSoundId == 0 ||
+      (bVar1 = SND_IsPlaybackIdPlaying(cgameGlob->breathSoundId), !bVar1)))) {
+    aliasList = (SndAliasList *)0x0;
+    cgameGlob->breathSoundId = 0;
+    if (cgameGlob->breathSoundOut == false) {
+      name = breath->inhaleAlias;
     }
     else {
-      pcVar5 = param_2->exhaleAlias;
+      name = breath->exhaleAlias;
     }
-    if (pcVar5 != (char *)0x0) {
-      pSVar3 = SND_FindAlias(pcVar5);
+    if (name != (char *)0x0) {
+      aliasList = SND_FindAlias(name);
     }
-    param_1->breathSoundOut = param_1->breathSoundOut == false;
-    iVar4 = param_1->breathsLeft + -1;
-    if (param_1->breathsLeft < 1) {
-      iVar4 = 0;
+    cgameGlob->breathSoundOut = cgameGlob->breathSoundOut == false;
+    iVar3 = cgameGlob->breathsLeft + -1;
+    if (cgameGlob->breathsLeft < 1) {
+      iVar3 = 0;
     }
-    param_1->breathsLeft = iVar4;
-    if (pSVar3 != (SndAliasList *)0x0) {
+    cgameGlob->breathsLeft = iVar3;
+    if (aliasList != (SndAliasList *)0x0) {
       uVar2 = SND_PlayScaledSoundAlias
-                        (pSVar3,param_1->localClientNum,(param_1->predictedPlayerState).clientNum,
-                         1.0,1.0,&(param_1->predictedPlayerState).origin,0,SASYS_CGAME);
-      param_1->breathSoundId = uVar2;
+                        (aliasList,cgameGlob->localClientNum,
+                         (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                         &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+      cgameGlob->breathSoundId = uVar2;
       return;
     }
-    param_1->breathsLeft = 0;
-    param_1->breathSoundId = 0;
+    cgameGlob->breathsLeft = 0;
+    cgameGlob->breathSoundId = 0;
   }
   return;
 }
@@ -652,7 +653,8 @@ void __cdecl CG_SND_PlayBreathSound(cg_t *param_1,PlayerBreathStateDef *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-BreathSoundState __cdecl CG_SND_TransitionBreathSoundState(BreathPlayerState param_1,cg_t *param_2)
+BreathSoundState __cdecl
+CG_SND_TransitionBreathSoundState(BreathPlayerState desiredPlrState,cg_t *cgameGlob)
 
 {
   int iVar1;
@@ -669,31 +671,31 @@ BreathSoundState __cdecl CG_SND_TransitionBreathSoundState(BreathPlayerState par
   bool bVar12;
   bool bVar13;
   
-  if (param_1 == BREATH_PLR_STATE_IDLE) {
+  if (desiredPlrState == BREATH_PLR_STATE_IDLE) {
 LAB_142761ed8:
     BVar11 = BREATH_STATE_IDLE;
   }
-  else if (param_1 == BREATH_PLR_STATE_WALK) {
+  else if (desiredPlrState == BREATH_PLR_STATE_WALK) {
     BVar11 = BREATH_STATE_WALK;
   }
-  else if (param_1 == BREATH_PLR_STATE_RUN) {
+  else if (desiredPlrState == BREATH_PLR_STATE_RUN) {
     BVar11 = BREATH_STATE_RUN;
   }
-  else if (param_1 == BREATH_PLR_STATE_SPRINT) {
+  else if (desiredPlrState == BREATH_PLR_STATE_SPRINT) {
     BVar11 = BREATH_STATE_SPRINT;
   }
   else {
-    if (param_1 != BREATH_PLR_STATE_SUPERSPRINT) goto LAB_142761ed8;
+    if (desiredPlrState != BREATH_PLR_STATE_SUPERSPRINT) goto LAB_142761ed8;
     BVar11 = BREATH_STATE_SUPERSPRINT;
   }
-  BVar9 = param_2->breathSoundState;
+  BVar9 = cgameGlob->breathSoundState;
   if (BVar11 == BVar9) {
     return BVar9;
   }
-  if (param_2->breathsLeft != 0) {
+  if (cgameGlob->breathsLeft != 0) {
     return BVar9;
   }
-  param_2->breathPlayerState = param_1;
+  cgameGlob->breathPlayerState = desiredPlrState;
   pdVar8 = DCONST_DVARINT_player_breathCountSupersprint;
   pdVar7 = DCONST_DVARINT_player_breathCountSprintRecovery;
   pdVar6 = DCONST_DVARINT_player_breathCountSprint;
@@ -711,8 +713,8 @@ LAB_142761ed8:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_player_breathCountIdleToWalk);
     iVar1 = (pdVar2->current).integer;
-    param_2->breathSoundOut = false;
-    param_2->breathsLeft = iVar1;
+    cgameGlob->breathSoundOut = false;
+    cgameGlob->breathsLeft = iVar1;
     return BREATH_STATE_WALK;
   case BREATH_STATE_WALK:
     if (BVar11 < BREATH_STATE_RUN_RECOVERY) {
@@ -844,7 +846,7 @@ LAB_14276213e:
   default:
     goto switchD_142761f1e_default;
   }
-  param_2->breathsLeft = (pdVar10->current).integer;
+  cgameGlob->breathsLeft = (pdVar10->current).integer;
 switchD_142761f1e_default:
   return BVar9;
 }
@@ -877,12 +879,12 @@ switchD_142761f1e_default:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetJump(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetJump(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathJumped = true;
   return;
 }
@@ -915,12 +917,12 @@ void __cdecl CG_SND_PlayerBreathsSetJump(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetDoubleJump(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetDoubleJump(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathDoubleJumped = true;
   return;
 }
@@ -953,13 +955,14 @@ void __cdecl CG_SND_PlayerBreathsSetDoubleJump(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetLand(LocalClientNum_t param_1,BreathSoundLandingType param_2)
+void __cdecl
+CG_SND_PlayerBreathsSetLand(LocalClientNum_t localClientNum,BreathSoundLandingType landType)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pcVar1->breathLanded = param_2;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1->breathLanded = landType;
   return;
 }
 
@@ -991,12 +994,12 @@ void __cdecl CG_SND_PlayerBreathsSetLand(LocalClientNum_t param_1,BreathSoundLan
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetMantle(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetMantle(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathMantled = true;
   return;
 }
@@ -1029,12 +1032,12 @@ void __cdecl CG_SND_PlayerBreathsSetMantle(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetDamage(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetDamage(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathDamageOccurred = true;
   return;
 }
@@ -1067,12 +1070,12 @@ void __cdecl CG_SND_PlayerBreathsSetDamage(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetShooting(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetShooting(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathShooting = true;
   return;
 }
@@ -1105,12 +1108,12 @@ void __cdecl CG_SND_PlayerBreathsSetShooting(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetMelee(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetMelee(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathMelee = true;
   return;
 }
@@ -1143,12 +1146,12 @@ void __cdecl CG_SND_PlayerBreathsSetMelee(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetOffhand(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsSetOffhand(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathOffhand = true;
   return;
 }
@@ -1181,12 +1184,12 @@ void __cdecl CG_SND_PlayerBreathsSetOffhand(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsHold(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsHold(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathHeld = true;
   return;
 }
@@ -1219,12 +1222,12 @@ void __cdecl CG_SND_PlayerBreathsHold(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsGasp(LocalClientNum_t param_1)
+void __cdecl CG_SND_PlayerBreathsGasp(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->breathShouldGasp = true;
   return;
 }
@@ -1257,26 +1260,26 @@ void __cdecl CG_SND_PlayerBreathsGasp(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsSetDialogueAlias(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_SND_PlayerBreathsSetDialogueAlias(LocalClientNum_t localClientNum,uint playbackId)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+  if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     bVar1 = SND_IsPlaybackIdPlaying(pcVar2->breathSoundId);
     if (bVar1) {
       SND_StopSoundAliasById(pcVar2->breathSoundId);
     }
-    pcVar2->breathSoundId = param_2;
+    pcVar2->breathSoundId = playbackId;
     pcVar2->breathMainState = BREATH_MAIN_DIALOGUE;
     pcVar2->breathsLeft = 0;
     pcVar2->breathSoundOut = false;
@@ -1313,23 +1316,23 @@ void __cdecl CG_SND_PlayerBreathsSetDialogueAlias(LocalClientNum_t param_1,uint 
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_SND_ShouldAutoHoldBreath(cg_t *param_1)
+bool __cdecl CG_SND_ShouldAutoHoldBreath(cg_t *cgameGlob)
 
 {
   bool bVar1;
   
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(param_1->predictedPlayerState).pm_flags,ACTIVE,0x2a);
+          TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,0x2a);
   if ((((!bVar1) &&
        (bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(param_1->predictedPlayerState).pm_flags,ACTIVE,6), !bVar1)) &&
-      ((param_1->predictedPlayerState).groundEntityNum == 0x7ff)) &&
-     (((param_1->predictedPlayerState).pm_type != 1 &&
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,6), !bVar1))
+      && ((cgameGlob->predictedPlayerState).groundEntityNum == 0x7ff)) &&
+     (((cgameGlob->predictedPlayerState).pm_type != 1 &&
       (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-               ::TestFlagInternal(&(param_1->predictedPlayerState).otherFlags,ACTIVE,0xb), !bVar1)))
-     ) {
+               ::TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,0xb), !bVar1)
+      ))) {
     bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(param_1->predictedPlayerState).pm_flags,
+            TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,
                              GameModeFlagValues::ms_spValue,0x3a);
     if (!bVar1) {
       return true;
@@ -1344,7 +1347,7 @@ bool __cdecl CG_SND_ShouldAutoHoldBreath(cg_t *param_1)
     }
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(param_1->predictedPlayerState).pm_flags,ACTIVE,0x1d);
+          TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,0x1d);
   if (bVar1) {
     return true;
   }
@@ -1380,7 +1383,7 @@ bool __cdecl CG_SND_ShouldAutoHoldBreath(cg_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-MainBreathState __cdecl CG_SND_GetMainDesiredBreathState(cg_t *param_1)
+MainBreathState __cdecl CG_SND_GetMainDesiredBreathState(cg_t *cgameGlob)
 
 {
   GameModeType GVar1;
@@ -1389,80 +1392,80 @@ MainBreathState __cdecl CG_SND_GetMainDesiredBreathState(cg_t *param_1)
   
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == SP) {
-    if (param_1 == (cg_t *)0x0) {
+    if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_player_breaths.cpp",0x1ad,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if ((param_1->predictedPlayerState).stats[0] < 2) {
+    if ((cgameGlob->predictedPlayerState).stats[0] < 2) {
       return BREATH_MAIN_PAIN_DEATHSDOOR;
     }
   }
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_player_breaths.cpp",0x1a1,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_1->breathDamageOccurred != false) {
+  if (cgameGlob->breathDamageOccurred != false) {
     return BREATH_MAIN_PAIN_REGULAR;
   }
-  bVar2 = CG_SND_ShouldAutoHoldBreath(param_1);
-  if ((((bVar2) && (param_1->breathJumped == false)) && (param_1->breathDoubleJumped == false)) &&
-     (param_1->breathMantled == false)) {
+  bVar2 = CG_SND_ShouldAutoHoldBreath(cgameGlob);
+  if ((((bVar2) && (cgameGlob->breathJumped == false)) && (cgameGlob->breathDoubleJumped == false))
+     && (cgameGlob->breathMantled == false)) {
     return BREATH_MAIN_AUTO_HOLD;
   }
-  if (param_1->breathShouldGasp != false) {
-    param_1->breathShouldGasp = false;
+  if (cgameGlob->breathShouldGasp != false) {
+    cgameGlob->breathShouldGasp = false;
     return BREATH_MAIN_GASP;
   }
-  if (param_1->breathHeld != false) {
-    param_1->breathHeld = false;
+  if (cgameGlob->breathHeld != false) {
+    cgameGlob->breathHeld = false;
     return BREATH_MAIN_HOLD;
   }
-  bVar2 = CG_IsAutoSimFiring(param_1);
-  if ((bVar2) || (param_1->breathShooting != false)) {
-    param_1->breathShooting = false;
+  bVar2 = CG_IsAutoSimFiring(cgameGlob);
+  if ((bVar2) || (cgameGlob->breathShooting != false)) {
+    cgameGlob->breathShooting = false;
     return BREATH_MAIN_SHOOTING;
   }
-  if (param_1->breathMelee != false) {
-    param_1->breathMelee = false;
+  if (cgameGlob->breathMelee != false) {
+    cgameGlob->breathMelee = false;
     return BREATH_MAIN_MELEE;
   }
-  if (param_1->breathOffhand != false) {
-    param_1->breathOffhand = false;
+  if (cgameGlob->breathOffhand != false) {
+    cgameGlob->breathOffhand = false;
     return BREATH_MAIN_OFFHAND;
   }
-  if (param_1->breathJumped == false) {
-    if (param_1->breathDoubleJumped != false) {
-      param_1->breathDoubleJumped = false;
+  if (cgameGlob->breathJumped == false) {
+    if (cgameGlob->breathDoubleJumped != false) {
+      cgameGlob->breathDoubleJumped = false;
       return BREATH_MAIN_DOUBLE_JUMP;
     }
-    if (param_1->breathLanded != BREATH_LAND_NONE) {
-      if (param_1->breathPlayLandSound != false) {
-        param_1->breathLastJumpTime = param_1->time;
-        param_1->breathPlayLandSound = false;
+    if (cgameGlob->breathLanded != BREATH_LAND_NONE) {
+      if (cgameGlob->breathPlayLandSound != false) {
+        cgameGlob->breathLastJumpTime = cgameGlob->time;
+        cgameGlob->breathPlayLandSound = false;
         return BREATH_MAIN_LAND;
       }
-      param_1->breathLanded = BREATH_LAND_NONE;
+      cgameGlob->breathLanded = BREATH_LAND_NONE;
       return BREATH_MAIN_NORMAL;
     }
-    if (param_1->breathMantled != false) {
-      param_1->breathMantled = false;
+    if (cgameGlob->breathMantled != false) {
+      cgameGlob->breathMantled = false;
       return BREATH_MAIN_MANTLE;
     }
   }
   else {
-    param_1->breathJumped = false;
-    if (param_1->breathPlayerState - BREATH_PLR_STATE_RUN < 3) {
+    cgameGlob->breathJumped = false;
+    if (cgameGlob->breathPlayerState - BREATH_PLR_STATE_RUN < 3) {
       iVar3 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_cg_playerbreath_jump_cooldown_time,
                          "cg_playerbreath_jump_cooldown_time");
-      if (iVar3 + param_1->breathLastJumpTime < param_1->time) {
-        param_1->breathPlayLandSound = true;
+      if (iVar3 + cgameGlob->breathLastJumpTime < cgameGlob->time) {
+        cgameGlob->breathPlayLandSound = true;
         return BREATH_MAIN_JUMP;
       }
     }
-    param_1->breathPlayLandSound = false;
+    cgameGlob->breathPlayLandSound = false;
   }
   return BREATH_MAIN_NORMAL;
 }
@@ -1496,33 +1499,33 @@ MainBreathState __cdecl CG_SND_GetMainDesiredBreathState(cg_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_SND_PlayInitialPainSound(cg_t *param_1)
+bool __cdecl CG_SND_PlayInitialPainSound(cg_t *cgameGlob)
 
 {
-  int iVar1;
-  uint uVar2;
-  PlayerBreathStateDef *pPVar3;
+  int entnum;
+  uint uVar1;
+  PlayerBreathStateDef *pPVar2;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_player_breaths.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  SND_StopSoundAliasById(param_1->breathSoundId);
-  pPVar3 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[7]);
-  if ((pPVar3 != (PlayerBreathStateDef *)0x0) && (pPVar3->inhaleAlias != (char *)0x0)) {
-    iVar1 = (param_1->predictedPlayerState).clientNum;
-    param_1->breathSoundOut = false;
-    param_1->breathPlayedSoundAfterPain = false;
-    param_1->breathCompletedSoundAfterPain = false;
-    param_1->breathPlayingInitialPainSound = true;
-    uVar2 = SND_PlayScaledSoundAlias
-                      (pPVar3->inhaleAlias,param_1->localClientNum,iVar1,1.0,1.0,
-                       &(param_1->predictedPlayerState).origin,0,SASYS_CGAME);
-    param_1->breathSoundId = uVar2;
+  SND_StopSoundAliasById(cgameGlob->breathSoundId);
+  pPVar2 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[7]);
+  if ((pPVar2 != (PlayerBreathStateDef *)0x0) && (pPVar2->inhaleAlias != (char *)0x0)) {
+    entnum = (cgameGlob->predictedPlayerState).clientNum;
+    cgameGlob->breathSoundOut = false;
+    cgameGlob->breathPlayedSoundAfterPain = false;
+    cgameGlob->breathCompletedSoundAfterPain = false;
+    cgameGlob->breathPlayingInitialPainSound = true;
+    uVar1 = SND_PlayScaledSoundAlias
+                      (pPVar2->inhaleAlias,cgameGlob->localClientNum,entnum,1.0,1.0,
+                       &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+    cgameGlob->breathSoundId = uVar1;
     return true;
   }
-  param_1->breathSoundId = 0;
+  cgameGlob->breathSoundId = 0;
   return false;
 }
 
@@ -1559,443 +1562,444 @@ bool __cdecl CG_SND_PlayInitialPainSound(cg_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_UpdatePlayerBreathSystem(LocalClientNum_t param_1)
+void __cdecl CG_SND_UpdatePlayerBreathSystem(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
   dvar_t *pdVar2;
-  uint uVar3;
+  uint state;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  int iVar6;
-  MainBreathState MVar7;
+  int iVar5;
+  MainBreathState MVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  BreathPlayerState BVar10;
-  BreathSoundState BVar11;
-  cg_t *pcVar12;
-  PlayerBreathStateDef *pPVar13;
-  int iVar14;
-  MainBreathState MVar15;
-  float fVar16;
-  float fVar17;
+  BreathPlayerState desiredPlrState;
+  BreathSoundState BVar9;
+  cg_t *cgameGlob;
+  PlayerBreathStateDef *pPVar10;
+  int iVar11;
+  MainBreathState MVar12;
+  float fVar13;
+  float fVar14;
   
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar12 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
     return;
   }
-  iVar6 = (**(code **)(*(longlong *)pcVar12 + 8))(pcVar12);
-  if (iVar6 != 0) {
+  iVar5 = (**(code **)(*(longlong *)cgameGlob + 8))(cgameGlob);
+  if (iVar5 != 0) {
     return;
   }
-  if (pcVar12->time < 1000) {
+  if (cgameGlob->time < 1000) {
     return;
   }
-  if (pcVar12->breathSysDisabled != false) {
+  if (cgameGlob->breathSysDisabled != false) {
     return;
   }
-  bVar5 = pcVar12->breathDamageOccurred;
-  MVar7 = CG_SND_GetMainDesiredBreathState(pcVar12);
-  pcVar12->breathDamageOccurred = false;
-  bVar4 = SND_IsPlaybackIdPlaying(pcVar12->breathSoundId);
-  if (pcVar12->breathPlayingInitialPainSound == false) {
-    if ((pcVar12->predictedPlayerState).pm_type < 7) {
-      if (pcVar12->breathPlayedSoundAfterPain == false) {
-        if (bVar4) {
-          pcVar12->breathPlayedSoundAfterPain = true;
+  bVar4 = cgameGlob->breathDamageOccurred;
+  MVar6 = CG_SND_GetMainDesiredBreathState(cgameGlob);
+  cgameGlob->breathDamageOccurred = false;
+  bVar3 = SND_IsPlaybackIdPlaying(cgameGlob->breathSoundId);
+  if (cgameGlob->breathPlayingInitialPainSound == false) {
+    if ((cgameGlob->predictedPlayerState).pm_type < 7) {
+      if (cgameGlob->breathPlayedSoundAfterPain == false) {
+        if (bVar3) {
+          cgameGlob->breathPlayedSoundAfterPain = true;
         }
       }
-      else if (!bVar4) {
-        pcVar12->breathCompletedSoundAfterPain = true;
+      else if (!bVar3) {
+        cgameGlob->breathCompletedSoundAfterPain = true;
       }
     }
     else {
-      pcVar12->breathPlayedSoundAfterPain = false;
-      pcVar12->breathCompletedSoundAfterPain = false;
-      pcVar12->breathPlayingInitialPainSound = false;
-      pcVar12->breathPlayedRecoverySound = false;
+      cgameGlob->breathPlayedSoundAfterPain = false;
+      cgameGlob->breathCompletedSoundAfterPain = false;
+      cgameGlob->breathPlayingInitialPainSound = false;
+      cgameGlob->breathPlayedRecoverySound = false;
     }
   }
-  iVar6 = (pcVar12->predictedPlayerState).vehicleState.entity;
-  if (6 < (pcVar12->predictedPlayerState).pm_type) {
+  iVar5 = (cgameGlob->predictedPlayerState).vehicleState.entity;
+  if (6 < (cgameGlob->predictedPlayerState).pm_type) {
 LAB_1427630e2:
-    if (pcVar12->breathSoundId != 0) {
-      SND_StopSoundAliasById((uint)bVar4);
+    if (cgameGlob->breathSoundId != 0) {
+      SND_StopSoundAliasById((uint)bVar3);
     }
     return;
   }
-  uVar8 = BG_GetPerkNetworkPriorityIndex(0x1f);
-  uVar3 = s_painBreathSoundLookup[1];
-  uVar9 = s_painBreathSoundLookup[0];
-  if (-1 < (int)uVar8) {
-    if (0x3f < uVar8) {
+  uVar7 = BG_GetPerkNetworkPriorityIndex(0x1f);
+  state = s_painBreathSoundLookup[1];
+  uVar8 = s_painBreathSoundLookup[0];
+  if (-1 < (int)uVar7) {
+    if (0x3f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((((pcVar12->predictedPlayerState).perks.array[uVar8 >> 5] &
-          0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) && (MVar7 < BREATH_MAIN_STATE_NUM)) &&
-       ((0x10231U >> (MVar7 & (BREATH_MAIN_DOUBLE_JUMP|BREATH_MAIN_OFFHAND_RECOVERY)) & 1) != 0))
+    if (((((cgameGlob->predictedPlayerState).perks.array[uVar7 >> 5] &
+          0x80000000U >> ((byte)uVar7 & 0x1f)) != 0) && (MVar6 < BREATH_MAIN_STATE_NUM)) &&
+       ((0x10231U >> (MVar6 & (BREATH_MAIN_DOUBLE_JUMP|BREATH_MAIN_OFFHAND_RECOVERY)) & 1) != 0))
     goto LAB_1427630e2;
   }
-  if (iVar6 != 0x7ff) goto LAB_1427630e2;
-  MVar15 = pcVar12->breathMainState;
-  if (MVar15 != BREATH_MAIN_DIALOGUE) {
-    BVar10 = BREATH_PLR_STATE_IDLE;
-    iVar6 = 0;
-    if (MVar15 == BREATH_MAIN_PAIN_DEATHSDOOR) {
-      if (MVar7 == BREATH_MAIN_PAIN_DEATHSDOOR) goto LAB_142762710;
-      if (bVar4) {
+  if (iVar5 != 0x7ff) goto LAB_1427630e2;
+  MVar12 = cgameGlob->breathMainState;
+  if (MVar12 != BREATH_MAIN_DIALOGUE) {
+    desiredPlrState = BREATH_PLR_STATE_IDLE;
+    iVar5 = 0;
+    if (MVar12 == BREATH_MAIN_PAIN_DEATHSDOOR) {
+      if (MVar6 == BREATH_MAIN_PAIN_DEATHSDOOR) goto LAB_142762710;
+      if (bVar3) {
         return;
       }
-      pcVar12->breathPainSoundState = BREATH_PAIN_RECOVERY;
-      pPVar13 = CG_GetPlayerBreathState(uVar9);
-      if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-        if (pcVar12->breathPlayedRecoverySound == false) {
-          pcVar12->breathPlayedRecoverySound = true;
-          iVar14 = pPVar13->minBreaths;
-          pcVar12->breathsLeft = iVar14;
+      cgameGlob->breathPainSoundState = BREATH_PAIN_RECOVERY;
+      pPVar10 = CG_GetPlayerBreathState(uVar8);
+      if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+        if (cgameGlob->breathPlayedRecoverySound == false) {
+          cgameGlob->breathPlayedRecoverySound = true;
+          iVar11 = pPVar10->minBreaths;
+          cgameGlob->breathsLeft = iVar11;
         }
         else {
-          iVar14 = pcVar12->breathsLeft;
+          iVar11 = cgameGlob->breathsLeft;
         }
-        if (0 < iVar14) goto LAB_1427630d5;
+        if (0 < iVar11) goto LAB_1427630d5;
       }
-      pcVar12->breathMainState = MVar7;
-      MVar15 = MVar7;
+      cgameGlob->breathMainState = MVar6;
+      MVar12 = MVar6;
     }
     else {
-      if (MVar7 == BREATH_MAIN_PAIN_DEATHSDOOR) {
+      if (MVar6 == BREATH_MAIN_PAIN_DEATHSDOOR) {
 LAB_142762710:
-        if (MVar15 == BREATH_MAIN_PAIN_DEATHSDOOR) {
-          if (((bVar5 == false) || (pcVar12->breathPlayingInitialPainSound != false)) ||
-             ((pcVar12->breathPlayedSoundAfterPain == false ||
-              (pcVar12->breathCompletedSoundAfterPain == false)))) {
-            if (bVar4) {
+        if (MVar12 == BREATH_MAIN_PAIN_DEATHSDOOR) {
+          if (((bVar4 == false) || (cgameGlob->breathPlayingInitialPainSound != false)) ||
+             ((cgameGlob->breathPlayedSoundAfterPain == false ||
+              (cgameGlob->breathCompletedSoundAfterPain == false)))) {
+            if (bVar3) {
               return;
             }
-            pcVar12->breathPlayingInitialPainSound = false;
-            pcVar12->breathPainSoundState = BREATH_PAIN_ONGOING;
-            pPVar13 = CG_GetPlayerBreathState(uVar3);
-            if (pPVar13 == (PlayerBreathStateDef *)0x0) {
+            cgameGlob->breathPlayingInitialPainSound = false;
+            cgameGlob->breathPainSoundState = BREATH_PAIN_ONGOING;
+            pPVar10 = CG_GetPlayerBreathState(state);
+            if (pPVar10 == (PlayerBreathStateDef *)0x0) {
               return;
             }
-            CG_SND_PlayBreathSound(pcVar12,pPVar13);
+            CG_SND_PlayBreathSound(cgameGlob,pPVar10);
             return;
           }
         }
         else {
-          pcVar12->breathPlayedRecoverySound = false;
-          pcVar12->breathMainState = BREATH_MAIN_PAIN_DEATHSDOOR;
+          cgameGlob->breathPlayedRecoverySound = false;
+          cgameGlob->breathMainState = BREATH_MAIN_PAIN_DEATHSDOOR;
         }
-        CG_SND_PlayInitialPainSound(pcVar12);
+        CG_SND_PlayInitialPainSound(cgameGlob);
         return;
       }
-      if (MVar15 == BREATH_MAIN_PAIN_REGULAR) {
+      if (MVar12 == BREATH_MAIN_PAIN_REGULAR) {
 LAB_1427626ee:
-        if (bVar4) {
+        if (bVar3) {
           return;
         }
-        pcVar12->breathCompletedSoundAfterPain = false;
-        pcVar12->breathPlayingInitialPainSound = false;
-        pcVar12->breathPlayedSoundAfterPain = false;
+        cgameGlob->breathCompletedSoundAfterPain = false;
+        cgameGlob->breathPlayingInitialPainSound = false;
+        cgameGlob->breathPlayedSoundAfterPain = false;
       }
       else {
-        if (MVar7 != BREATH_MAIN_PAIN_REGULAR) goto LAB_1427627e2;
-        if ((MVar15 == BREATH_MAIN_PAIN_REGULAR) ||
-           (pcVar12->breathCompletedSoundAfterPain == false)) goto LAB_1427626ee;
-        pcVar12->breathMainState = BREATH_MAIN_PAIN_REGULAR;
-        bVar5 = CG_SND_PlayInitialPainSound(pcVar12);
-        if (bVar5) {
-          return;
-        }
-      }
-      MVar7 = CG_SND_GetMainDesiredBreathState(pcVar12);
-      pcVar12->breathMainState = MVar7;
-      MVar15 = MVar7;
-    }
-LAB_1427627e2:
-    if (MVar15 != BREATH_MAIN_GASP) {
-      if (MVar7 == BREATH_MAIN_GASP) {
-        pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x14]);
-        SND_StopSoundAliasById(pcVar12->breathSoundId);
-        pcVar12->breathsLeft = 0;
-        pcVar12->breathSoundId = 0;
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          uVar9 = SND_PlayScaledSoundAlias
-                            (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                             (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                             &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-          pcVar12->breathSoundId = uVar9;
-          pcVar12->breathsLeft = pPVar13->minBreaths;
-        }
-        pcVar12->breathMainState = BREATH_MAIN_GASP;
-        pcVar12->breathSoundOut = false;
-        pcVar12->breathHoldState = BREATH_HOLD_EXHALE;
-        return;
-      }
-      if (MVar15 == BREATH_MAIN_HOLD) {
-        if (((MVar7 != BREATH_MAIN_HOLD) && (pcVar12->breathHoldState == BREATH_HOLD_HOLDING)) &&
-           (!bVar4)) {
-          pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x13]);
-          SND_StopSoundAliasById(pcVar12->breathSoundId);
-          pcVar12->breathSoundId = 0;
-          if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-            uVar9 = SND_PlayScaledSoundAlias
-                              (pPVar13->exhaleAlias,pcVar12->localClientNum,
-                               (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                               &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-            pcVar12->breathSoundId = uVar9;
-            pcVar12->breathsLeft = pPVar13->minBreaths;
-          }
-          pcVar12->breathMainState = BREATH_MAIN_HOLD;
-          pcVar12->breathHoldState = BREATH_HOLD_EXHALE;
-          pcVar12->breathSoundOut = false;
-        }
-        if (pcVar12->breathHoldState == BREATH_HOLD_INHALE) {
-          if (bVar4) {
-            return;
-          }
-          pcVar12->breathHoldState = BREATH_HOLD_HOLDING;
-          return;
-        }
-        if (pcVar12->breathHoldState != BREATH_HOLD_EXHALE) {
-          return;
-        }
+        if (MVar6 != BREATH_MAIN_PAIN_REGULAR) goto LAB_1427627e2;
+        if ((MVar12 == BREATH_MAIN_PAIN_REGULAR) ||
+           (cgameGlob->breathCompletedSoundAfterPain == false)) goto LAB_1427626ee;
+        cgameGlob->breathMainState = BREATH_MAIN_PAIN_REGULAR;
+        bVar4 = CG_SND_PlayInitialPainSound(cgameGlob);
         if (bVar4) {
           return;
         }
-        pcVar12->breathMainState = MVar7;
-        pcVar12->breathHoldState = BREATH_HOLD_INHALE;
+      }
+      MVar6 = CG_SND_GetMainDesiredBreathState(cgameGlob);
+      cgameGlob->breathMainState = MVar6;
+      MVar12 = MVar6;
+    }
+LAB_1427627e2:
+    if (MVar12 != BREATH_MAIN_GASP) {
+      if (MVar6 == BREATH_MAIN_GASP) {
+        pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x14]);
+        SND_StopSoundAliasById(cgameGlob->breathSoundId);
+        cgameGlob->breathsLeft = 0;
+        cgameGlob->breathSoundId = 0;
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          uVar8 = SND_PlayScaledSoundAlias
+                            (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                             (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                             &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+          cgameGlob->breathSoundId = uVar8;
+          cgameGlob->breathsLeft = pPVar10->minBreaths;
+        }
+        cgameGlob->breathMainState = BREATH_MAIN_GASP;
+        cgameGlob->breathSoundOut = false;
+        cgameGlob->breathHoldState = BREATH_HOLD_EXHALE;
         return;
       }
-      if (MVar7 == BREATH_MAIN_HOLD) {
-        pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x13]);
-        SND_StopSoundAliasById(pcVar12->breathSoundId);
-        pcVar12->breathsLeft = 0;
-        pcVar12->breathSoundId = 0;
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          uVar9 = SND_PlayScaledSoundAlias
-                            (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                             (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                             &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-          pcVar12->breathSoundId = uVar9;
-          pcVar12->breathsLeft = pPVar13->minBreaths;
+      if (MVar12 == BREATH_MAIN_HOLD) {
+        if (((MVar6 != BREATH_MAIN_HOLD) && (cgameGlob->breathHoldState == BREATH_HOLD_HOLDING)) &&
+           (!bVar3)) {
+          pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x13]);
+          SND_StopSoundAliasById(cgameGlob->breathSoundId);
+          cgameGlob->breathSoundId = 0;
+          if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+            uVar8 = SND_PlayScaledSoundAlias
+                              (pPVar10->exhaleAlias,cgameGlob->localClientNum,
+                               (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                               &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+            cgameGlob->breathSoundId = uVar8;
+            cgameGlob->breathsLeft = pPVar10->minBreaths;
+          }
+          cgameGlob->breathMainState = BREATH_MAIN_HOLD;
+          cgameGlob->breathHoldState = BREATH_HOLD_EXHALE;
+          cgameGlob->breathSoundOut = false;
         }
-        pcVar12->breathMainState = BREATH_MAIN_HOLD;
-        pcVar12->breathSoundOut = false;
-        pcVar12->breathHoldState = BREATH_HOLD_INHALE;
-        return;
-      }
-      if (MVar7 == BREATH_MAIN_MANTLE) {
-        uVar9 = s_breathSoundStateHashLookup[0x15];
-        if (MVar15 != BREATH_MAIN_AUTO_HOLD) {
-          uVar9 = s_breathSoundStateHashLookup[0xf];
-        }
-        pPVar13 = CG_GetPlayerBreathState(uVar9);
-        SND_StopSoundAliasById(pcVar12->breathSoundId);
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          uVar9 = SND_PlayScaledSoundAlias
-                            (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                             (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                             &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-          pcVar12->breathSoundId = uVar9;
-        }
-        pcVar12->breathSoundOut = false;
-        return;
-      }
-      if (MVar7 == BREATH_MAIN_AUTO_HOLD) {
-        if (MVar15 == BREATH_MAIN_JUMP) {
+        if (cgameGlob->breathHoldState == BREATH_HOLD_INHALE) {
+          if (bVar3) {
+            return;
+          }
+          cgameGlob->breathHoldState = BREATH_HOLD_HOLDING;
           return;
         }
-        if (MVar15 == BREATH_MAIN_DOUBLE_JUMP) {
-          if (bVar4) {
+        if (cgameGlob->breathHoldState != BREATH_HOLD_EXHALE) {
+          return;
+        }
+        if (bVar3) {
+          return;
+        }
+        cgameGlob->breathMainState = MVar6;
+        cgameGlob->breathHoldState = BREATH_HOLD_INHALE;
+        return;
+      }
+      if (MVar6 == BREATH_MAIN_HOLD) {
+        pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x13]);
+        SND_StopSoundAliasById(cgameGlob->breathSoundId);
+        cgameGlob->breathsLeft = 0;
+        cgameGlob->breathSoundId = 0;
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          uVar8 = SND_PlayScaledSoundAlias
+                            (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                             (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                             &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+          cgameGlob->breathSoundId = uVar8;
+          cgameGlob->breathsLeft = pPVar10->minBreaths;
+        }
+        cgameGlob->breathMainState = BREATH_MAIN_HOLD;
+        cgameGlob->breathSoundOut = false;
+        cgameGlob->breathHoldState = BREATH_HOLD_INHALE;
+        return;
+      }
+      if (MVar6 == BREATH_MAIN_MANTLE) {
+        uVar8 = s_breathSoundStateHashLookup[0x15];
+        if (MVar12 != BREATH_MAIN_AUTO_HOLD) {
+          uVar8 = s_breathSoundStateHashLookup[0xf];
+        }
+        pPVar10 = CG_GetPlayerBreathState(uVar8);
+        SND_StopSoundAliasById(cgameGlob->breathSoundId);
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          uVar8 = SND_PlayScaledSoundAlias
+                            (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                             (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                             &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+          cgameGlob->breathSoundId = uVar8;
+        }
+        cgameGlob->breathSoundOut = false;
+        return;
+      }
+      if (MVar6 == BREATH_MAIN_AUTO_HOLD) {
+        if (MVar12 == BREATH_MAIN_JUMP) {
+          return;
+        }
+        if (MVar12 == BREATH_MAIN_DOUBLE_JUMP) {
+          if (bVar3) {
             return;
           }
         }
-        else if (MVar15 == BREATH_MAIN_AUTO_HOLD) {
+        else if (MVar12 == BREATH_MAIN_AUTO_HOLD) {
           return;
         }
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pcVar12->predictedPlayerState).pm_flags,ACTIVE,0x2a);
-        if (bVar5) {
-          uVar9 = s_breathZeroGSoundLookup[(int)pcVar12->breathSoundState];
+        bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,0x2a);
+        if (bVar4) {
+          uVar8 = s_breathZeroGSoundLookup[(int)cgameGlob->breathSoundState];
         }
         else {
-          uVar9 = s_breathSoundLookup[(int)pcVar12->breathSoundState];
+          uVar8 = s_breathSoundLookup[(int)cgameGlob->breathSoundState];
         }
-        pPVar13 = CG_GetPlayerBreathState(uVar9);
-        pcVar12->breathMainState = BREATH_MAIN_AUTO_HOLD;
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          iVar6 = pPVar13->minBreaths;
+        pPVar10 = CG_GetPlayerBreathState(uVar8);
+        cgameGlob->breathMainState = BREATH_MAIN_AUTO_HOLD;
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          iVar5 = pPVar10->minBreaths;
         }
-        pcVar12->breathsLeft = iVar6;
-        pcVar12->breathSoundOut = false;
+        cgameGlob->breathsLeft = iVar5;
+        cgameGlob->breathSoundOut = false;
         return;
       }
-      if (MVar15 == BREATH_MAIN_AUTO_HOLD) {
-        bVar5 = CG_SND_ShouldAutoHoldBreath(pcVar12);
-        if (bVar5) {
+      if (MVar12 == BREATH_MAIN_AUTO_HOLD) {
+        bVar4 = CG_SND_ShouldAutoHoldBreath(cgameGlob);
+        if (bVar4) {
           return;
         }
-        pcVar12->breathMainState = MVar7;
+        cgameGlob->breathMainState = MVar6;
         return;
       }
-      if (MVar15 == BREATH_MAIN_SHOOTING) {
-        if (MVar7 != BREATH_MAIN_SHOOTING) {
-          pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x10]);
-          if (pPVar13 == (PlayerBreathStateDef *)0x0) {
-            SND_StopSoundAliasById(pcVar12->breathSoundId);
-            pcVar12->breathSoundId = 0;
-            pcVar12->breathMainState = BREATH_MAIN_SHOOTING_RECOVERY;
+      if (MVar12 == BREATH_MAIN_SHOOTING) {
+        if (MVar6 != BREATH_MAIN_SHOOTING) {
+          pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x10]);
+          if (pPVar10 == (PlayerBreathStateDef *)0x0) {
+            SND_StopSoundAliasById(cgameGlob->breathSoundId);
+            cgameGlob->breathSoundId = 0;
+            cgameGlob->breathMainState = BREATH_MAIN_SHOOTING_RECOVERY;
             return;
           }
-          iVar6 = Dvar_GetInt_Internal_DebugName
+          iVar5 = Dvar_GetInt_Internal_DebugName
                             (DCONST_DVARINT_cg_playerbreath_shot_recov_time,
                              "cg_playerbreath_shot_recov_time");
-          if (iVar6 < pcVar12->time - pcVar12->breathShotStartTime) {
-            SND_StopSoundAliasById(pcVar12->breathSoundId);
-            uVar9 = SND_PlayScaledSoundAlias
-                              (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                               (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                               &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-            pcVar12->breathSoundId = uVar9;
-            MVar7 = BREATH_MAIN_SHOOTING_RECOVERY;
+          if (iVar5 < cgameGlob->time - cgameGlob->breathShotStartTime) {
+            SND_StopSoundAliasById(cgameGlob->breathSoundId);
+            uVar8 = SND_PlayScaledSoundAlias
+                              (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                               (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                               &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+            cgameGlob->breathSoundId = uVar8;
+            MVar6 = BREATH_MAIN_SHOOTING_RECOVERY;
           }
-          pcVar12->breathMainState = MVar7;
+          cgameGlob->breathMainState = MVar6;
           return;
         }
 LAB_142762c07:
-        if (MVar7 == BREATH_MAIN_MELEE) {
-          pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x11]);
-          pcVar12->breathMainState = BREATH_MAIN_MELEE_RECOVERY;
-          if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-            SND_StopSoundAliasById(pcVar12->breathSoundId);
-            uVar9 = SND_PlayScaledSoundAlias
-                              (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                               (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                               &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-            pcVar12->breathSoundId = uVar9;
+        if (MVar6 == BREATH_MAIN_MELEE) {
+          pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x11]);
+          cgameGlob->breathMainState = BREATH_MAIN_MELEE_RECOVERY;
+          if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+            SND_StopSoundAliasById(cgameGlob->breathSoundId);
+            uVar8 = SND_PlayScaledSoundAlias
+                              (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                               (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                               &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+            cgameGlob->breathSoundId = uVar8;
             return;
           }
           goto LAB_142762d00;
         }
       }
       else {
-        if (MVar15 == BREATH_MAIN_SHOOTING_RECOVERY) {
-          if (!bVar4) {
-            pcVar12->breathMainState = MVar7;
-            pcVar12->breathSoundOut = true;
+        if (MVar12 == BREATH_MAIN_SHOOTING_RECOVERY) {
+          if (!bVar3) {
+            cgameGlob->breathMainState = MVar6;
+            cgameGlob->breathSoundOut = true;
             return;
           }
           goto LAB_142762c07;
         }
-        if (MVar15 != BREATH_MAIN_MELEE) goto LAB_142762c07;
+        if (MVar12 != BREATH_MAIN_MELEE) goto LAB_142762c07;
       }
-      if (MVar15 == BREATH_MAIN_MELEE_RECOVERY) {
-        if (!bVar4) {
-          pcVar12->breathMainState = MVar7;
+      if (MVar12 == BREATH_MAIN_MELEE_RECOVERY) {
+        if (!bVar3) {
+          cgameGlob->breathMainState = MVar6;
           return;
         }
 LAB_142762c98:
-        if (MVar7 == BREATH_MAIN_OFFHAND) {
-          pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x12]);
-          pcVar12->breathMainState = BREATH_MAIN_OFFHAND_RECOVERY;
-          if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-            SND_StopSoundAliasById(pcVar12->breathSoundId);
-            BVar10 = SND_PlayScaledSoundAlias
-                               (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                                (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                                &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
+        if (MVar6 == BREATH_MAIN_OFFHAND) {
+          pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0x12]);
+          cgameGlob->breathMainState = BREATH_MAIN_OFFHAND_RECOVERY;
+          if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+            SND_StopSoundAliasById(cgameGlob->breathSoundId);
+            desiredPlrState =
+                 SND_PlayScaledSoundAlias
+                           (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                            (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                            &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
           }
 LAB_142762d00:
-          pcVar12->breathSoundId = BVar10;
+          cgameGlob->breathSoundId = desiredPlrState;
           return;
         }
       }
-      else if (MVar15 != BREATH_MAIN_OFFHAND) goto LAB_142762c98;
-      if ((MVar15 == BREATH_MAIN_OFFHAND_RECOVERY) && (!bVar4)) goto LAB_142762ede;
-      if (MVar7 == BREATH_MAIN_SHOOTING) {
-        if (MVar15 == BREATH_MAIN_SHOOTING) {
+      else if (MVar12 != BREATH_MAIN_OFFHAND) goto LAB_142762c98;
+      if ((MVar12 == BREATH_MAIN_OFFHAND_RECOVERY) && (!bVar3)) goto LAB_142762ede;
+      if (MVar6 == BREATH_MAIN_SHOOTING) {
+        if (MVar12 == BREATH_MAIN_SHOOTING) {
           return;
         }
-        pcVar12->breathShotStartTime = pcVar12->time;
-        pcVar12->breathMainState = BREATH_MAIN_SHOOTING;
+        cgameGlob->breathShotStartTime = cgameGlob->time;
+        cgameGlob->breathMainState = BREATH_MAIN_SHOOTING;
         return;
       }
-      if (MVar7 == BREATH_MAIN_JUMP) {
-        pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0xb]);
-        SND_StopSoundAliasById(pcVar12->breathSoundId);
-        pcVar12->breathSoundId = 0;
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          uVar9 = SND_PlayScaledSoundAlias
-                            (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                             (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                             &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-          pcVar12->breathSoundId = uVar9;
+      if (MVar6 == BREATH_MAIN_JUMP) {
+        pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0xb]);
+        SND_StopSoundAliasById(cgameGlob->breathSoundId);
+        cgameGlob->breathSoundId = 0;
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          uVar8 = SND_PlayScaledSoundAlias
+                            (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                             (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                             &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+          cgameGlob->breathSoundId = uVar8;
         }
-        pcVar12->breathSoundOut = false;
-        pcVar12->breathMainState = BREATH_MAIN_JUMP;
+        cgameGlob->breathSoundOut = false;
+        cgameGlob->breathMainState = BREATH_MAIN_JUMP;
         return;
       }
-      if (MVar7 == BREATH_MAIN_DOUBLE_JUMP) {
-        pPVar13 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0xc]);
-        SND_StopSoundAliasById(pcVar12->breathSoundId);
-        pcVar12->breathSoundId = 0;
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          uVar9 = SND_PlayScaledSoundAlias
-                            (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                             (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                             &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-          pcVar12->breathSoundId = uVar9;
+      if (MVar6 == BREATH_MAIN_DOUBLE_JUMP) {
+        pPVar10 = CG_GetPlayerBreathState(s_breathSoundStateHashLookup[0xc]);
+        SND_StopSoundAliasById(cgameGlob->breathSoundId);
+        cgameGlob->breathSoundId = 0;
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          uVar8 = SND_PlayScaledSoundAlias
+                            (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                             (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                             &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+          cgameGlob->breathSoundId = uVar8;
         }
-        pcVar12->breathSoundOut = false;
-        pcVar12->breathMainState = BREATH_MAIN_DOUBLE_JUMP;
+        cgameGlob->breathSoundOut = false;
+        cgameGlob->breathMainState = BREATH_MAIN_DOUBLE_JUMP;
         return;
       }
-      if (MVar7 == BREATH_MAIN_LAND) {
-        uVar9 = s_breathSoundStateHashLookup[0xd];
-        if (pcVar12->breathLanded == BREATH_LAND_LOW) {
-          uVar9 = s_breathSoundStateHashLookup[0xe];
+      if (MVar6 == BREATH_MAIN_LAND) {
+        uVar8 = s_breathSoundStateHashLookup[0xd];
+        if (cgameGlob->breathLanded == BREATH_LAND_LOW) {
+          uVar8 = s_breathSoundStateHashLookup[0xe];
         }
-        pPVar13 = CG_GetPlayerBreathState(uVar9);
-        SND_StopSoundAliasById(pcVar12->breathSoundId);
-        pcVar12->breathSoundId = 0;
-        if (pPVar13 != (PlayerBreathStateDef *)0x0) {
-          uVar9 = SND_PlayScaledSoundAlias
-                            (pPVar13->inhaleAlias,pcVar12->localClientNum,
-                             (pcVar12->predictedPlayerState).clientNum,1.0,1.0,
-                             &(pcVar12->predictedPlayerState).origin,0,SASYS_CGAME);
-          pcVar12->breathSoundId = uVar9;
+        pPVar10 = CG_GetPlayerBreathState(uVar8);
+        SND_StopSoundAliasById(cgameGlob->breathSoundId);
+        cgameGlob->breathSoundId = 0;
+        if (pPVar10 != (PlayerBreathStateDef *)0x0) {
+          uVar8 = SND_PlayScaledSoundAlias
+                            (pPVar10->inhaleAlias,cgameGlob->localClientNum,
+                             (cgameGlob->predictedPlayerState).clientNum,1.0,1.0,
+                             &(cgameGlob->predictedPlayerState).origin,0,SASYS_CGAME);
+          cgameGlob->breathSoundId = uVar8;
         }
-        pcVar12->breathSoundOut = false;
-        pcVar12->breathLanded = BREATH_LAND_NONE;
+        cgameGlob->breathSoundOut = false;
+        cgameGlob->breathLanded = BREATH_LAND_NONE;
         return;
       }
-      if (((MVar15 - BREATH_MAIN_JUMP & 0xfffffffa) != 0) || (MVar15 == BREATH_MAIN_GASP)) {
-        if (MVar15 != BREATH_MAIN_NORMAL) {
+      if (((MVar12 - BREATH_MAIN_JUMP & 0xfffffffa) != 0) || (MVar12 == BREATH_MAIN_GASP)) {
+        if (MVar12 != BREATH_MAIN_NORMAL) {
           return;
         }
-        if ((pcVar12->breathSoundId != 0) && (bVar4)) {
+        if ((cgameGlob->breathSoundId != 0) && (bVar3)) {
           return;
         }
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pcVar12->predictedPlayerState).pm_flags,ACTIVE,0x1e);
-        if (bVar5) {
-          BVar10 = BREATH_PLR_STATE_SPRINT;
+        bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,0x1e);
+        if (bVar4) {
+          desiredPlrState = BREATH_PLR_STATE_SPRINT;
         }
-        else if ((uint)(pcVar12->predictedPlayerState).pm_type < 2) {
-          fVar17 = (pcVar12->predictedPlayerState).velocity.v[0];
-          fVar16 = (pcVar12->predictedPlayerState).velocity.v[1];
-          fVar1 = (pcVar12->predictedPlayerState).velocity.v[2];
-          fVar17 = SQRT(fVar17 * fVar17 + fVar16 * fVar16 + fVar1 * fVar1);
-          bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&(pcVar12->predictedPlayerState).pm_flags,ACTIVE,0xb);
-          if ((!bVar5) || (fVar17 < 10.0)) {
-            bVar5 = BG_IsSuperSprinting(&pcVar12->predictedPlayerState);
+        else if ((uint)(cgameGlob->predictedPlayerState).pm_type < 2) {
+          fVar14 = (cgameGlob->predictedPlayerState).velocity.v[0];
+          fVar13 = (cgameGlob->predictedPlayerState).velocity.v[1];
+          fVar1 = (cgameGlob->predictedPlayerState).velocity.v[2];
+          fVar14 = SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar1 * fVar1);
+          bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,0xb);
+          if ((!bVar4) || (fVar14 < 10.0)) {
+            bVar4 = BG_IsSuperSprinting(&cgameGlob->predictedPlayerState);
             pdVar2 = DCONST_DVARFLT_player_sprintThreshhold;
-            if (bVar5) {
+            if (bVar4) {
               if (DCONST_DVARFLT_player_sprintThreshhold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2003,16 +2007,16 @@ LAB_142762d00:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_sprintThreshhold);
-              if ((pdVar2->current).value <= fVar17) {
-                BVar10 = BREATH_PLR_STATE_SUPERSPRINT;
+              if ((pdVar2->current).value <= fVar14) {
+                desiredPlrState = BREATH_PLR_STATE_SUPERSPRINT;
                 goto LAB_14276308c;
               }
             }
-            bVar5 = PM_IsSprinting(&pcVar12->predictedPlayerState);
-            if ((!bVar5) ||
-               (fVar16 = Dvar_GetFloat_Internal_DebugName
+            bVar4 = PM_IsSprinting(&cgameGlob->predictedPlayerState);
+            if ((!bVar4) ||
+               (fVar13 = Dvar_GetFloat_Internal_DebugName
                                    (DCONST_DVARFLT_player_sprintThreshhold,"player_sprintThreshhold"
-                                   ), fVar17 < fVar16)) {
+                                   ), fVar14 < fVar13)) {
               pdVar2 = DCONST_DVARFLT_player_runThreshhold;
               if (DCONST_DVARFLT_player_runThreshhold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2021,44 +2025,44 @@ LAB_142762d00:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_runThreshhold);
-              if (fVar17 < (pdVar2->current).value) {
-                BVar10 = (BreathPlayerState)(10.0 <= fVar17);
+              if (fVar14 < (pdVar2->current).value) {
+                desiredPlrState = (BreathPlayerState)(10.0 <= fVar14);
               }
               else {
-                BVar10 = BREATH_PLR_STATE_RUN;
+                desiredPlrState = BREATH_PLR_STATE_RUN;
               }
             }
             else {
-              BVar10 = BREATH_PLR_STATE_SPRINT;
+              desiredPlrState = BREATH_PLR_STATE_SPRINT;
             }
           }
           else {
-            BVar10 = BREATH_PLR_STATE_WALK;
+            desiredPlrState = BREATH_PLR_STATE_WALK;
           }
         }
 LAB_14276308c:
-        BVar11 = CG_SND_TransitionBreathSoundState(BVar10,pcVar12);
-        pcVar12->breathSoundState = BVar11;
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pcVar12->predictedPlayerState).pm_flags,ACTIVE,0x2a);
-        if (bVar5) {
-          uVar9 = s_breathZeroGSoundLookup[(int)pcVar12->breathSoundState];
+        BVar9 = CG_SND_TransitionBreathSoundState(desiredPlrState,cgameGlob);
+        cgameGlob->breathSoundState = BVar9;
+        bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).pm_flags,ACTIVE,0x2a);
+        if (bVar4) {
+          uVar8 = s_breathZeroGSoundLookup[(int)cgameGlob->breathSoundState];
         }
         else {
-          uVar9 = s_breathSoundLookup[(int)pcVar12->breathSoundState];
+          uVar8 = s_breathSoundLookup[(int)cgameGlob->breathSoundState];
         }
-        pPVar13 = CG_GetPlayerBreathState(uVar9);
+        pPVar10 = CG_GetPlayerBreathState(uVar8);
 LAB_1427630d5:
-        CG_SND_PlayBreathSound(pcVar12,pPVar13);
+        CG_SND_PlayBreathSound(cgameGlob,pPVar10);
         return;
       }
     }
   }
-  if (bVar4) {
+  if (bVar3) {
     return;
   }
 LAB_142762ede:
-  pcVar12->breathMainState = MVar7;
+  cgameGlob->breathMainState = MVar6;
   return;
 }
 
@@ -2090,14 +2094,14 @@ LAB_142762ede:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SND_PlayerBreathsEnable(LocalClientNum_t param_1,bool param_2)
+void __cdecl CG_SND_PlayerBreathsEnable(LocalClientNum_t localClientNum,bool enabled)
 
 {
-  cg_t *pcVar1;
+  cg_t *cgameGlob;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  CG_SND_PlayerBreathsReset(pcVar1);
-  pcVar1->breathSysDisabled = !param_2;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  CG_SND_PlayerBreathsReset(cgameGlob);
+  cgameGlob->breathSysDisabled = !enabled;
   return;
 }
 
@@ -2133,7 +2137,7 @@ void __cdecl CG_SND_PlayerBreathsEnable(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 
-void __cdecl CG_DrawPlayerBreathState(LocalClientNum_t param_1)
+void __cdecl CG_DrawPlayerBreathState(LocalClientNum_t localClientNum)
 
 {
   GfxFont *pGVar1;
@@ -2141,68 +2145,68 @@ void __cdecl CG_DrawPlayerBreathState(LocalClientNum_t param_1)
   uint uVar3;
   cg_t *pcVar4;
   uint *puVar5;
-  ScreenPlacement *pSVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  char *pcVar10;
+  ScreenPlacement *scrPlace;
+  float fVar6;
+  float x;
+  float xScale;
+  char *pcVar7;
   
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar6 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
         iVar2 = 0x7f;
-        pcVar10 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        pcVar7 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
         iVar2 = 0x82;
-        pcVar10 = "Unsupported activeScreenPlacementMode";
+        pcVar7 = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
-                         ASSERT_TYPE_ASSERT,"",pcVar10);
+                         ASSERT_TYPE_ASSERT,"",pcVar7);
     }
-    pSVar6 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  fVar8 = (pSVar6->virtualViewableMin).v[0];
-  fVar7 = (pSVar6->virtualViewableMin).v[1];
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  x = (scrPlace->virtualViewableMin).v[0];
+  fVar6 = (scrPlace->virtualViewableMin).v[1];
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   pGVar1 = cls.smallDevFont;
   if (pcVar4->breathSysDisabled == false) {
-    pcVar10 = va("Main State: %s");
-    fVar9 = 0.55;
-    iVar2 = CG_DrawDevString(pSVar6,fVar8,fVar7,0.55,0.55,pcVar10,&colorGreen,5,pGVar1);
+    pcVar7 = va("Main State: %s");
+    xScale = 0.55;
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar6,0.55,0.55,pcVar7,&colorGreen,5,pGVar1);
     pGVar1 = cls.smallDevFont;
-    fVar7 = fVar7 + (float)iVar2;
-    pcVar10 = va("Breath Player State: %s");
-    iVar2 = CG_DrawDevString(pSVar6,fVar8,fVar7,fVar9,fVar9,pcVar10,&colorGreen,5,pGVar1);
+    fVar6 = fVar6 + (float)iVar2;
+    pcVar7 = va("Breath Player State: %s");
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar6,xScale,xScale,pcVar7,&colorGreen,5,pGVar1);
     pGVar1 = cls.smallDevFont;
-    fVar7 = fVar7 + (float)iVar2;
-    pcVar10 = va("Breath Sound State: %s");
-    iVar2 = CG_DrawDevString(pSVar6,fVar8,fVar7,fVar9,fVar9,pcVar10,&colorGreen,5,pGVar1);
+    fVar6 = fVar6 + (float)iVar2;
+    pcVar7 = va("Breath Sound State: %s");
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar6,xScale,xScale,pcVar7,&colorGreen,5,pGVar1);
     pGVar1 = cls.smallDevFont;
-    fVar7 = fVar7 + (float)iVar2;
-    pcVar10 = va("Pain State: %s");
-    iVar2 = CG_DrawDevString(pSVar6,fVar8,fVar7,fVar9,fVar9,pcVar10,&colorGreen,5,pGVar1);
+    fVar6 = fVar6 + (float)iVar2;
+    pcVar7 = va("Pain State: %s");
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar6,xScale,xScale,pcVar7,&colorGreen,5,pGVar1);
     pGVar1 = cls.smallDevFont;
-    fVar7 = fVar7 + (float)iVar2;
-    pcVar10 = va("Landing Type: %s");
-    iVar2 = CG_DrawDevString(pSVar6,fVar8,fVar7,fVar9,fVar9,pcVar10,&colorGreen,5,pGVar1);
+    fVar6 = fVar6 + (float)iVar2;
+    pcVar7 = va("Landing Type: %s");
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar6,xScale,xScale,pcVar7,&colorGreen,5,pGVar1);
     pGVar1 = cls.smallDevFont;
-    fVar7 = fVar7 + (float)iVar2;
-    pcVar10 = va("Hold State: %s");
-    iVar2 = CG_DrawDevString(pSVar6,fVar8,fVar7,fVar9,fVar9,pcVar10,&colorGreen,5,pGVar1);
+    fVar6 = fVar6 + (float)iVar2;
+    pcVar7 = va("Hold State: %s");
+    iVar2 = CG_DrawDevString(scrPlace,x,fVar6,xScale,xScale,pcVar7,&colorGreen,5,pGVar1);
     pGVar1 = cls.smallDevFont;
-    fVar7 = fVar7 + (float)iVar2;
+    fVar6 = fVar6 + (float)iVar2;
     if (pcVar4->breathSoundId != 0) {
       uVar3 = 0;
       puVar5 = &g_snd.voices[0].playbackId;
       do {
         if (*puVar5 == pcVar4->breathSoundId) {
-          pcVar10 = va("Playing: %s");
-          CG_DrawDevString(pSVar6,fVar8,fVar7,fVar9,fVar9,pcVar10,&colorGreen,5,pGVar1);
+          pcVar7 = va("Playing: %s");
+          CG_DrawDevString(scrPlace,x,fVar6,xScale,xScale,pcVar7,&colorGreen,5,pGVar1);
           return;
         }
         uVar3 = uVar3 + 1;
@@ -2211,8 +2215,8 @@ void __cdecl CG_DrawPlayerBreathState(LocalClientNum_t param_1)
     }
   }
   else {
-    pcVar10 = va("Breath System disabled by script.");
-    CG_DrawDevString(pSVar6,fVar8,fVar7,0.55,0.55,pcVar10,&colorGreen,5,pGVar1);
+    pcVar7 = va("Breath System disabled by script.");
+    CG_DrawDevString(scrPlace,x,fVar6,0.55,0.55,pcVar7,&colorGreen,5,pGVar1);
   }
   return;
 }

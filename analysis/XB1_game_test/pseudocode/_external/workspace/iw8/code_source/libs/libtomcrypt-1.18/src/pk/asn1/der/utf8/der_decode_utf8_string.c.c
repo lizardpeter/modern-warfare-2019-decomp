@@ -2,7 +2,7 @@
 
 // 1437B3CA0  der_decode_utf8_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utf8/der_decode_utf8_string.c:29)
 
-int __cdecl der_decode_utf8_string(uchar *param_1,ulong param_2,wchar_t *param_3,ulong *param_4)
+int __cdecl der_decode_utf8_string(uchar *in,ulong inlen,wchar_t *out,ulong *outlen)
 
 {
   uint uVar1;
@@ -14,20 +14,20 @@ int __cdecl der_decode_utf8_string(uchar *param_1,ulong param_2,wchar_t *param_3
   uint uVar7;
   ulong uVar8;
   
-  if ((1 < param_2) && ((*param_1 & 0x1f) == 0xc)) {
-    uVar7 = param_1[1] & 0x7f;
-    if ((char)param_1[1] < '\0') {
+  if ((1 < inlen) && ((*in & 0x1f) == 0xc)) {
+    uVar7 = in[1] & 0x7f;
+    if ((char)in[1] < '\0') {
       if (2 < uVar7 - 1) {
         return 7;
       }
-      if (param_2 < uVar7 + 1) {
+      if (inlen < uVar7 + 1) {
         return 7;
       }
       uVar4 = 0;
       uVar5 = 2;
       do {
         uVar6 = (ulonglong)((int)uVar5 + 1);
-        uVar4 = uVar4 << 8 | (uint)param_1[uVar5];
+        uVar4 = uVar4 << 8 | (uint)in[uVar5];
         uVar7 = uVar7 - 1;
         uVar5 = uVar6;
       } while (uVar7 != 0);
@@ -37,18 +37,18 @@ int __cdecl der_decode_utf8_string(uchar *param_1,ulong param_2,wchar_t *param_3
       uVar4 = uVar7;
     }
     uVar7 = (uint)uVar6;
-    if (uVar4 + uVar7 <= param_2) {
+    if (uVar4 + uVar7 <= inlen) {
       uVar5 = 0;
       uVar8 = 0;
       while( true ) {
-        if (param_2 <= uVar7) {
-          *param_4 = uVar8;
+        if (inlen <= uVar7) {
+          *outlen = uVar8;
           return 0;
         }
         uVar4 = 0;
         uVar7 = (int)uVar6 + 1;
-        uVar2 = (ushort)param_1[uVar6];
-        if ((char)param_1[uVar6] < '\0') {
+        uVar2 = (ushort)in[uVar6];
+        if ((char)in[uVar6] < '\0') {
           do {
             if (4 < uVar4) {
               return 7;
@@ -60,7 +60,7 @@ int __cdecl der_decode_utf8_string(uchar *param_1,ulong param_2,wchar_t *param_3
             return 7;
           }
         }
-        if (param_2 < (uVar4 - 1) + uVar7) {
+        if (inlen < (uVar4 - 1) + uVar7) {
           return 7;
         }
         wVar3 = uVar2 >> ((byte)uVar4 & 0x1f);
@@ -69,20 +69,20 @@ int __cdecl der_decode_utf8_string(uchar *param_1,ulong param_2,wchar_t *param_3
           uVar1 = uVar4;
         }
         while (uVar6 = (ulonglong)uVar7, uVar1 != 0) {
-          if ((param_1[uVar6] & 0xc0) != 0x80) {
+          if ((in[uVar6] & 0xc0) != 0x80) {
             return 7;
           }
           uVar7 = uVar7 + 1;
-          wVar3 = wVar3 << 6 | (ushort)(param_1[uVar6] & 0x3f);
+          wVar3 = wVar3 << 6 | (ushort)(in[uVar6] & 0x3f);
           uVar1 = uVar1 - 1;
         }
         uVar4 = (uint)uVar5;
-        if (*param_4 < uVar4) break;
-        param_3[uVar5] = wVar3;
+        if (*outlen < uVar4) break;
+        out[uVar5] = wVar3;
         uVar8 = uVar4 + 1;
         uVar5 = (ulonglong)uVar8;
       }
-      *param_4 = uVar4;
+      *outlen = uVar4;
       return 6;
     }
   }

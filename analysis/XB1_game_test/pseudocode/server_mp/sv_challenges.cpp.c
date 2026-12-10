@@ -15,25 +15,25 @@
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl SV_Challenges_BeginEvent(gclient_s *param_1,scr_string_t param_2)
+bool __cdecl SV_Challenges_BeginEvent(gclient_s *client,scr_string_t eventName)
 
 {
   bool bVar1;
-  uint uVar2;
-  XUID XVar3;
-  PartyData *pPVar4;
-  char *pcVar5;
-  ulong64 uVar6;
+  uint eventNameLength;
+  XUID XVar2;
+  PartyData *pPVar3;
+  char *eventName_00;
+  ulong64 uVar4;
   XUID local_res8;
   undefined1 local_res18 [8];
   
   XUID::XUID(&local_res8);
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_challenges.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"( client != nullptr )","%s");
   }
-  if (param_2 == 0) {
+  if (eventName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_challenges.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"( eventName != ( static_cast< scr_string_t >( 0 ) ) )",
@@ -42,20 +42,20 @@ bool __cdecl SV_Challenges_BeginEvent(gclient_s *param_1,scr_string_t param_2)
   bVar1 = SV_IsDemoPlaying();
   if (bVar1) {
     SV_DemoMP_GetInt64();
-    XVar3 = XUID::FromUniversalId((ulong64)local_res18);
-    XUID::operator=(&local_res8,(XUID *)XVar3.m_id);
+    XVar2 = XUID::FromUniversalId((ulong64)local_res18);
+    XUID::operator=(&local_res8,(XUID *)XVar2.m_id);
   }
   else {
-    pPVar4 = SV_MainMP_GetServerLobby();
-    XVar3 = Party_GetXuid((PartyData *)local_res18,(int)pPVar4);
-    XUID::operator=(&local_res8,(XUID *)XVar3.m_id);
-    uVar6 = XUID::ToUint64(&local_res8);
-    SV_DemoMP_RecordInt64(uVar6);
+    pPVar3 = SV_MainMP_GetServerLobby();
+    XVar2 = Party_GetXuid((PartyData *)local_res18,(int)pPVar3);
+    XUID::operator=(&local_res8,(XUID *)XVar2.m_id);
+    uVar4 = XUID::ToUint64(&local_res8);
+    SV_DemoMP_RecordInt64(uVar4);
   }
-  pcVar5 = SL_ConvertToString(param_2);
-  uVar6 = SL_GetStringLen(param_2);
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar6);
-  bVar1 = Com_Challenges_BeginWriteEvent(local_res8,pcVar5,uVar2);
+  eventName_00 = SL_ConvertToString(eventName);
+  uVar4 = SL_GetStringLen(eventName);
+  eventNameLength = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
+  bVar1 = Com_Challenges_BeginWriteEvent(local_res8,eventName_00,eventNameLength);
   return bVar1;
 }
 
@@ -76,30 +76,30 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14146EF40  SV_Challenges_AddParam  (server_mp/sv_challenges.cpp:50)
 
-bool __cdecl SV_Challenges_AddParam(scr_string_t param_1)
+bool __cdecl SV_Challenges_AddParam(scr_string_t param)
 
 {
   bool bVar1;
-  uint uVar2;
-  char *pcVar3;
-  ulong64 uVar4;
+  uint paramLength;
+  char *param_00;
+  ulong64 val;
   
-  pcVar3 = SL_ConvertToString(param_1);
-  uVar4 = SL_GetStringLen(param_1);
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-  bVar1 = Com_Challenges_WriteParam(pcVar3,uVar2);
+  param_00 = SL_ConvertToString(param);
+  val = SL_GetStringLen(param);
+  paramLength = truncate_cast<unsigned_int,unsigned___int64>(val);
+  bVar1 = Com_Challenges_WriteParam(param_00,paramLength);
   return bVar1;
 }
 
 
 // 14146EF90  SV_Challenges_AddParamString  (server_mp/sv_challenges.cpp:59)
 
-bool __cdecl SV_Challenges_AddParamString(char *param_1,uint param_2)
+bool __cdecl SV_Challenges_AddParamString(char *paramString,uint length)
 
 {
   bool bVar1;
   
-  bVar1 = Com_Challenges_WriteParam(param_1,param_2);
+  bVar1 = Com_Challenges_WriteParam(paramString,length);
   return bVar1;
 }
 
@@ -183,10 +183,10 @@ void __cdecl SV_Challenges_FinishEvent(void)
 void __cdecl SV_Challenges_DiscardEvent(void)
 
 {
-  uint uVar1;
-  ChallengeEventBuffer *pCVar2;
+  uint offset;
+  ChallengeEventBuffer *pCVar1;
   
-  pCVar2 = s_comEventBuffer;
+  pCVar1 = s_comEventBuffer;
   if (s_comEventBuffer == (ChallengeEventBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x109,
@@ -198,14 +198,14 @@ void __cdecl SV_Challenges_DiscardEvent(void)
                        ASSERT_TYPE_ASSERT,"( buffer->writeDataSize ) >= ( buffer->readDataSize )",
                        "%s >= %s\n\t%i, %i");
   }
-  uVar1 = s_comEventBuffer->writeDataSize;
-  if (uVar1 < s_comEventBuffer->writeEventOffset) {
+  offset = s_comEventBuffer->writeDataSize;
+  if (offset < s_comEventBuffer->writeEventOffset) {
     CircularBuffer<131072>::Clear
-              (&s_comEventBuffer->data,s_comEventBuffer->writeEventOffset - uVar1,uVar1);
+              (&s_comEventBuffer->data,s_comEventBuffer->writeEventOffset - offset,offset);
     LOCK();
     UNLOCK();
-    pCVar2->writeEventOffset = pCVar2->writeDataSize;
-    pCVar2->writeParamCount = 0;
+    pCVar1->writeEventOffset = pCVar1->writeDataSize;
+    pCVar1->writeParamCount = 0;
   }
   return;
 }

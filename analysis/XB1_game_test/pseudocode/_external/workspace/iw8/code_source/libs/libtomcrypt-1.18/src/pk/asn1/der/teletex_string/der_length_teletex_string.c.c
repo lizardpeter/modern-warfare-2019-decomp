@@ -2,7 +2,7 @@
 
 // 1437B3990  der_teletex_char_encode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/teletex_string/der_length_teletex_string.c:142)
 
-int __cdecl der_teletex_char_encode(int param_1)
+int __cdecl der_teletex_char_encode(int c)
 
 {
   <anonymous_tag_0011D4BA> *p<Var1;
@@ -11,7 +11,7 @@ int __cdecl der_teletex_char_encode(int param_1)
   iVar2 = 0;
   p<Var1 = teletex_table;
   do {
-    if (p<Var1->code == param_1) {
+    if (p<Var1->code == c) {
       return teletex_table[iVar2].value;
     }
     iVar2 = iVar2 + 1;
@@ -23,7 +23,7 @@ int __cdecl der_teletex_char_encode(int param_1)
 
 // 1437B39E0  der_teletex_value_decode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/teletex_string/der_length_teletex_string.c:153)
 
-int __cdecl der_teletex_value_decode(int param_1)
+int __cdecl der_teletex_value_decode(int v)
 
 {
   int *piVar1;
@@ -32,7 +32,7 @@ int __cdecl der_teletex_value_decode(int param_1)
   iVar2 = 0;
   piVar1 = &teletex_table[0].value;
   do {
-    if (*piVar1 == param_1) {
+    if (*piVar1 == v) {
       return teletex_table[iVar2].code;
     }
     iVar2 = iVar2 + 1;
@@ -44,17 +44,17 @@ int __cdecl der_teletex_value_decode(int param_1)
 
 // 1437B38C0  der_length_teletex_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/teletex_string/der_length_teletex_string.c:171)
 
-int __cdecl der_length_teletex_string(uchar *param_1,ulong param_2,ulong *param_3)
+int __cdecl der_length_teletex_string(uchar *octets,ulong noctets,ulong *outlen)
 
 {
   longlong lVar1;
   uint uVar2;
   
   uVar2 = 0;
-  if (param_2 != 0) {
+  if (noctets != 0) {
     do {
       lVar1 = 0;
-      while (teletex_table[lVar1].code != (uint)*param_1) {
+      while (teletex_table[lVar1].code != (uint)*octets) {
         lVar1 = lVar1 + 1;
         if (0x75 < lVar1) {
           return 0x10;
@@ -64,25 +64,25 @@ int __cdecl der_length_teletex_string(uchar *param_1,ulong param_2,ulong *param_
         return 0x10;
       }
       uVar2 = uVar2 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar2 < param_2);
+      octets = octets + 1;
+    } while (uVar2 < noctets);
   }
-  if (param_2 < 0x80) {
-    *param_3 = param_2 + 2;
+  if (noctets < 0x80) {
+    *outlen = noctets + 2;
     return 0;
   }
-  if (0xff < param_2) {
-    if (param_2 < 0x10000) {
-      *param_3 = param_2 + 4;
+  if (0xff < noctets) {
+    if (noctets < 0x10000) {
+      *outlen = noctets + 4;
       return 0;
     }
-    if (0xffffff < param_2) {
+    if (0xffffff < noctets) {
       return 0x10;
     }
-    *param_3 = param_2 + 5;
+    *outlen = noctets + 5;
     return 0;
   }
-  *param_3 = param_2 + 3;
+  *outlen = noctets + 3;
   return 0;
 }
 

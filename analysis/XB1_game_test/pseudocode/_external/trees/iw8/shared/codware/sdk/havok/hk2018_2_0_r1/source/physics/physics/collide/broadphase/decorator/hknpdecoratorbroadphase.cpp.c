@@ -32,7 +32,8 @@ hknpBroadPhaseConfig * __thiscall hknpDecoratorBroadPhase::getConfig(hknpDecorat
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpDecoratorBroadPhase::setBodyBuffer(hknpDecoratorBroadPhase *this,hknpBody *param_1,int param_2)
+hknpDecoratorBroadPhase::setBodyBuffer
+          (hknpDecoratorBroadPhase *this,hknpBody *bodyBuffer,int capacity)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9c07. Too many branches */
@@ -48,7 +49,7 @@ hknpDecoratorBroadPhase::setBodyBuffer(hknpDecoratorBroadPhase *this,hknpBody *p
 
 void __thiscall
 hknpDecoratorBroadPhase::setBodyAabbCodec
-          (hknpDecoratorBroadPhase *this,hkAabb24_16_24_Codec *param_1)
+          (hknpDecoratorBroadPhase *this,hkAabb24_16_24_Codec *newCodec)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9bf7. Too many branches */
@@ -64,7 +65,8 @@ hknpDecoratorBroadPhase::setBodyAabbCodec
 
 void __thiscall
 hknpDecoratorBroadPhase::addBodies
-          (hknpDecoratorBroadPhase *this,hknpBodyId *param_1,int param_2,AdditionModeHint param_3)
+          (hknpDecoratorBroadPhase *this,hknpBodyId *ids,int numIds,
+          AdditionModeHint additionModeHint)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9a27. Too many branches */
@@ -79,7 +81,7 @@ hknpDecoratorBroadPhase::addBodies
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpDecoratorBroadPhase::removeBodies(hknpDecoratorBroadPhase *this,hknpBodyId *param_1,int param_2)
+hknpDecoratorBroadPhase::removeBodies(hknpDecoratorBroadPhase *this,hknpBodyId *ids,int numIds)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9be7. Too many branches */
@@ -95,7 +97,7 @@ hknpDecoratorBroadPhase::removeBodies(hknpDecoratorBroadPhase *this,hknpBodyId *
 
 void __thiscall
 hknpDecoratorBroadPhase::markBodiesDirty
-          (hknpDecoratorBroadPhase *this,hknpBodyId *param_1,int param_2,int param_3)
+          (hknpDecoratorBroadPhase *this,hknpBodyId *ids,int numIds,int striding)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9b97. Too many branches */
@@ -109,7 +111,7 @@ hknpDecoratorBroadPhase::markBodiesDirty
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpDecoratorBroadPhase::update(hknpDecoratorBroadPhase *this,uchar param_1)
+void __thiscall hknpDecoratorBroadPhase::update(hknpDecoratorBroadPhase *this,uchar mask)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9c77. Too many branches */
@@ -125,8 +127,8 @@ void __thiscall hknpDecoratorBroadPhase::update(hknpDecoratorBroadPhase *this,uc
 
 void __thiscall
 hknpDecoratorBroadPhase::buildTaskGraph
-          (hknpDecoratorBroadPhase *this,hknpWorld *param_1,hknpSimulationContext *param_2,
-          uchar param_3,hkTypedBlockStream<hknpBodyIdPair> *param_4,hknpTaskGraph *param_5)
+          (hknpDecoratorBroadPhase *this,hknpWorld *world,hknpSimulationContext *simulationContext,
+          uchar mask,hkTypedBlockStream<hknpBodyIdPair> *newPairsStream,hknpTaskGraph *taskGraphOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9a37. Too many branches */
@@ -141,8 +143,7 @@ hknpDecoratorBroadPhase::buildTaskGraph
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpDecoratorBroadPhase::updateBodyAabbs
-          (hknpDecoratorBroadPhase *this,hknpBodyId *param_1,int param_2)
+hknpDecoratorBroadPhase::updateBodyAabbs(hknpDecoratorBroadPhase *this,hknpBodyId *ids,int numIds)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9c87. Too many branches */
@@ -156,7 +157,7 @@ hknpDecoratorBroadPhase::updateBodyAabbs
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpDecoratorBroadPhase::getExtents(hknpDecoratorBroadPhase *this,hkAabb *param_1)
+void __thiscall hknpDecoratorBroadPhase::getExtents(hknpDecoratorBroadPhase *this,hkAabb *extents)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9b77. Too many branches */
@@ -172,7 +173,7 @@ void __thiscall hknpDecoratorBroadPhase::getExtents(hknpDecoratorBroadPhase *thi
 
 void __thiscall
 hknpDecoratorBroadPhase::findAllPairs
-          (hknpDecoratorBroadPhase *this,hknpSimulationThreadContext *param_1,Writer *param_2)
+          (hknpDecoratorBroadPhase *this,hknpSimulationThreadContext *context,Writer *pairsWriter)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9ae7. Too many branches */
@@ -188,8 +189,8 @@ hknpDecoratorBroadPhase::findAllPairs
 
 void __thiscall
 hknpDecoratorBroadPhase::findNewPairs
-          (hknpDecoratorBroadPhase *this,hknpSimulationThreadContext *param_1,
-          hkAabb24_16_24 *param_2,Writer *param_3)
+          (hknpDecoratorBroadPhase *this,hknpSimulationThreadContext *context,
+          hkAabb24_16_24 *previousAabbs,Writer *newPairsWriter)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9af7. Too many branches */
@@ -205,8 +206,8 @@ hknpDecoratorBroadPhase::findNewPairs
 
 void __thiscall
 hknpDecoratorBroadPhase::queryAabb
-          (hknpDecoratorBroadPhase *this,AabbQuery *param_1,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_2)
+          (hknpDecoratorBroadPhase *this,AabbQuery *query,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hitsOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9ba7. Too many branches */
@@ -222,8 +223,8 @@ hknpDecoratorBroadPhase::queryAabb
 
 void __thiscall
 hknpDecoratorBroadPhase::queryAabbNmp
-          (hknpDecoratorBroadPhase *this,AabbQuery *param_1,hkAabb *param_2,hkAabb *param_3,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_4)
+          (hknpDecoratorBroadPhase *this,AabbQuery *query,hkAabb *expandedAabb,hkAabb *nmpOut,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hitsOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9bb7. Too many branches */
@@ -239,8 +240,8 @@ hknpDecoratorBroadPhase::queryAabbNmp
 
 void __thiscall
 hknpDecoratorBroadPhase::castRay
-          (hknpDecoratorBroadPhase *this,hknpRayCastQuery *param_1,
-          hknpCollisionQueryCollector *param_2,hknpCollisionQueryContext *param_3)
+          (hknpDecoratorBroadPhase *this,hknpRayCastQuery *query,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryContext *queryContext)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9a47. Too many branches */
@@ -256,9 +257,10 @@ hknpDecoratorBroadPhase::castRay
 
 void __thiscall
 hknpDecoratorBroadPhase::castShape
-          (hknpDecoratorBroadPhase *this,hknpShapeCastQuery *param_1,hkRotationImpl<float> *param_2,
-          hknpCollisionQueryDispatcher *param_3,hknpCollisionQueryCollector *param_4,
-          hknpCollisionQueryCollector *param_5,hknpCollisionQueryContext *param_6)
+          (hknpDecoratorBroadPhase *this,hknpShapeCastQuery *query,
+          hkRotationImpl<float> *queryShapeOrientation,hknpCollisionQueryDispatcher *dispatcher,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector,
+          hknpCollisionQueryContext *queryContext)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9a67. Too many branches */
@@ -274,8 +276,8 @@ hknpDecoratorBroadPhase::castShape
 
 void __thiscall
 hknpDecoratorBroadPhase::queryPoint
-          (hknpDecoratorBroadPhase *this,hknpPointQuery *param_1,
-          hknpCollisionQueryDispatcher *param_2,hknpCollisionQueryCollector *param_3)
+          (hknpDecoratorBroadPhase *this,hknpPointQuery *query,
+          hknpCollisionQueryDispatcher *dispatcher,hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9bc7. Too many branches */
@@ -291,8 +293,9 @@ hknpDecoratorBroadPhase::queryPoint
 
 void __thiscall
 hknpDecoratorBroadPhase::getClosestPoints
-          (hknpDecoratorBroadPhase *this,hknpClosestPointsQuery *param_1,hkTransformf *param_2,
-          hknpCollisionQueryDispatcher *param_3,hknpCollisionQueryCollector *param_4)
+          (hknpDecoratorBroadPhase *this,hknpClosestPointsQuery *query,
+          hkTransformf *queryShapeTransform,hknpCollisionQueryDispatcher *dispatcher,
+          hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9b07. Too many branches */
@@ -308,9 +311,9 @@ hknpDecoratorBroadPhase::getClosestPoints
 
 void __thiscall
 hknpDecoratorBroadPhase::getClosestPointsAdvanced
-          (hknpDecoratorBroadPhase *this,hknpCollisionQueryContext *param_1,
-          hknpClosestPointsQuery *param_2,hkTransformf *param_3,hknpCollisionQueryCollector *param_4
-          )
+          (hknpDecoratorBroadPhase *this,hknpCollisionQueryContext *queryContext,
+          hknpClosestPointsQuery *query,hkTransformf *queryShapeTransform,
+          hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9b27. Too many branches */
@@ -326,9 +329,9 @@ hknpDecoratorBroadPhase::getClosestPointsAdvanced
 
 void __thiscall
 hknpDecoratorBroadPhase::getClosestPointsParticles
-          (hknpDecoratorBroadPhase *this,hknpCollisionQueryContext *param_1,
-          hknpClosestPointsQuery *param_2,hkTransformf *param_3,hknpCollisionQueryCollector *param_4
-          )
+          (hknpDecoratorBroadPhase *this,hknpCollisionQueryContext *queryContext,
+          hknpClosestPointsQuery *query,hkTransformf *queryShapeTransform,
+          hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9b47. Too many branches */
@@ -343,19 +346,19 @@ hknpDecoratorBroadPhase::getClosestPointsParticles
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpDecoratorBroadPhase::setFromCopy(hknpDecoratorBroadPhase *this,hknpBroadPhase *param_1)
+hknpDecoratorBroadPhase::setFromCopy(hknpDecoratorBroadPhase *this,hknpBroadPhase *other)
 
 {
   int iVar1;
   
-  iVar1 = (**(code **)(param_1->_padding_ + 8))(param_1);
+  iVar1 = (**(code **)(other->_padding_ + 8))(other);
   while (iVar1 == 3) {
-    param_1 = (hknpBroadPhase *)param_1[1]._padding_;
-    iVar1 = (**(code **)(param_1->_padding_ + 8))(param_1);
+    other = (hknpBroadPhase *)other[1]._padding_;
+    iVar1 = (**(code **)(other->_padding_ + 8))(other);
   }
                     /* WARNING: Could not recover jumptable at 0x000142fe9c54. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->m_child->_padding_ + 0xb0))(this->m_child,param_1);
+  (**(code **)(this->m_child->_padding_ + 0xb0))(this->m_child,other);
   return;
 }
 
@@ -365,19 +368,19 @@ hknpDecoratorBroadPhase::setFromCopy(hknpDecoratorBroadPhase *this,hknpBroadPhas
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpDecoratorBroadPhase::copyFrom(hknpDecoratorBroadPhase *this,hknpBroadPhase *param_1)
+hknpDecoratorBroadPhase::copyFrom(hknpDecoratorBroadPhase *this,hknpBroadPhase *other)
 
 {
   int iVar1;
   
-  iVar1 = (**(code **)(param_1->_padding_ + 8))(param_1);
+  iVar1 = (**(code **)(other->_padding_ + 8))(other);
   while (iVar1 == 3) {
-    param_1 = (hknpBroadPhase *)param_1[1]._padding_;
-    iVar1 = (**(code **)(param_1->_padding_ + 8))(param_1);
+    other = (hknpBroadPhase *)other[1]._padding_;
+    iVar1 = (**(code **)(other->_padding_ + 8))(other);
   }
                     /* WARNING: Could not recover jumptable at 0x000142fe9ac4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->m_child->_padding_ + 0xb8))(this->m_child,param_1);
+  (**(code **)(this->m_child->_padding_ + 0xb8))(this->m_child,other);
   return;
 }
 

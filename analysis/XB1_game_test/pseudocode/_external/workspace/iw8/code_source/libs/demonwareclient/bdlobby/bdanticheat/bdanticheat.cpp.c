@@ -4,10 +4,11 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdAntiCheat * __thiscall bdAntiCheat::bdAntiCheat(bdAntiCheat *this,bdRemoteTaskManager *param_1)
+bdAntiCheat * __thiscall
+bdAntiCheat::bdAntiCheat(bdAntiCheat *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -28,7 +29,7 @@ void __thiscall bdAntiCheat::~bdAntiCheat(bdAntiCheat *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAntiCheat::answerChallenges(bdAntiCheat *this,bdAntiCheatResponses *param_1)
+bdAntiCheat::answerChallenges(bdAntiCheat *this,bdAntiCheatResponses *responses)
 
 {
   longlong *plVar1;
@@ -42,7 +43,7 @@ bdAntiCheat::answerChallenges(bdAntiCheat *this,bdAntiCheatResponses *param_1)
   int local_34;
   bdReference<bdTaskByteBuffer> local_10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)responses = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'&','\x02',0x400,0xffff);
   bdBufferParams::addSerializable((bdBufferParams *)local_58,in_R8);
   if (local_58[0x10] == false) {
@@ -62,8 +63,8 @@ LAB_1435e3354:
     if (((local_58[0x10] != false) && (local_40.m_ptr != (bdByteBuffer *)0x0)) &&
        ((local_40.m_ptr)->m_data != (uchar *)0x0)) {
       bVar3 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20
-                        );
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)responses,
+                         &local_res20);
       if (bVar3 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
@@ -97,7 +98,7 @@ LAB_1435e340c:
     }
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)responses;
 }
 
 
@@ -136,7 +137,7 @@ bdReference<bdTaskByteBuffer>::~bdReference<bdTaskByteBuffer>(bdReference<bdTask
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAntiCheat::reportConsoleID(bdAntiCheat *this,bdConsoleID *param_1)
+bdAntiCheat::reportConsoleID(bdAntiCheat *this,bdConsoleID *consoleID)
 
 {
   longlong *plVar1;
@@ -145,8 +146,8 @@ bdAntiCheat::reportConsoleID(bdAntiCheat *this,bdConsoleID *param_1)
   bdLobbyErrorCode bVar4;
   longlong in_R8;
   undefined1 auStackY_148 [32];
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *format;
   bdReference<bdTaskByteBuffer> local_108;
   undefined4 local_100;
   bdTaskByteBuffer *local_f8;
@@ -161,12 +162,12 @@ bdAntiCheat::reportConsoleID(bdAntiCheat *this,bdConsoleID *param_1)
   local_e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_148;
   local_100 = 0;
-  local_e0 = param_1;
+  local_e0 = consoleID;
   bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
                ,"bdAntiCheat::reportConsoleID",0x47,
                "Use of bdAntiCheat::reportConsoleID() is DEPRECATED");
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)consoleID = 0;
   local_100 = 1;
   local_108.m_ptr = (bdTaskByteBuffer *)0x0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_d8,'&','\x03',0x400,0xffff);
@@ -216,8 +217,8 @@ bdAntiCheat::reportConsoleID(bdAntiCheat *this,bdConsoleID *param_1)
     bdConsoleID::~bdConsoleID((bdConsoleID *)(local_88 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
     if (bVar3) goto LAB_1435e4221;
-    pcVar6 = "Failed to read console ID";
-    uVar5 = 0x7c;
+    format = "Failed to read console ID";
+    line = 0x7c;
   }
   else {
     bdBufferParams::addBlob((bdBufferParams *)local_d8,(void *)(in_R8 + 0x20),0x14);
@@ -262,7 +263,8 @@ LAB_1435e4221:
     bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_d8);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_108);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)consoleID,&local_108
+                        );
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
@@ -270,12 +272,12 @@ LAB_1435e4221:
       }
       goto LAB_1435e42ba;
     }
-    pcVar6 = "Failed to serialize the task buffer.";
-    uVar5 = 0x77;
+    format = "Failed to serialize the task buffer.";
+    line = 0x77;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
-               ,"bdAntiCheat::reportConsoleID",uVar5,pcVar6);
+               ,"bdAntiCheat::reportConsoleID",line,format);
 LAB_1435e42ba:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_d8);
   if (local_108.m_ptr != (bdTaskByteBuffer *)0x0) {
@@ -288,7 +290,7 @@ LAB_1435e42ba:
       (**(code **)(local_108.m_ptr)->_padding_)(local_108.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)consoleID;
 }
 
 
@@ -300,8 +302,8 @@ LAB_1435e42ba:
 
 bdReference<bdRemoteTask> __thiscall
 bdAntiCheat::reportConsoleDetails
-          (bdAntiCheat *this,uint param_1,uint param_2,ulong64 param_3,bdMACAddr *param_4,
-          ulong64 param_5,ulong64 param_6,bdConsoleID *param_7)
+          (bdAntiCheat *this,uint gameMode,uint gameVersion,ulong64 checksum,bdMACAddr *macAddress,
+          ulong64 internalAddr,ulong64 externalAddr,bdConsoleID *consoleID)
 
 {
   longlong *plVar1;
@@ -311,11 +313,11 @@ bdAntiCheat::reportConsoleDetails
   bool bVar5;
   bdLobbyErrorCode bVar6;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar7;
+  bdRemoteTask *newTask;
   longlong in_stack_00000048;
   undefined1 auStackY_168 [32];
-  uint uVar8;
-  char *pcVar9;
+  uint line;
+  char *format;
   bdReference<bdTaskByteBuffer> local_128;
   undefined4 local_120;
   undefined1 local_118 [16];
@@ -330,16 +332,16 @@ bdAntiCheat::reportConsoleDetails
   undefined1 local_a8 [80];
   ulonglong local_58;
   
-  pbVar7 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,gameMode);
   local_c0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
   local_120 = 0;
-  local_b8 = pbVar7;
+  local_b8 = newTask;
   bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
                ,"bdAntiCheat::reportConsoleDetails",0x8c,
                "Use of bdAntiCheat::reportConsoleDetails() is DEPRECATED");
-  pbVar7->_padding_ = 0;
+  newTask->_padding_ = 0;
   local_120 = 1;
   bVar3 = true;
   local_128.m_ptr = (bdTaskByteBuffer *)0x0;
@@ -362,7 +364,7 @@ bdAntiCheat::reportConsoleDetails
       local_f4 = local_f4 + -1;
     }
     if (local_108 != false) {
-      bVar5 = bdByteBuffer::writeUInt32(local_100.m_ptr,param_2);
+      bVar5 = bdByteBuffer::writeUInt32(local_100.m_ptr,gameVersion);
       local_108 = true;
       if (bVar5) goto LAB_1435e3afb;
     }
@@ -375,7 +377,7 @@ LAB_1435e3afb:
       local_f4 = local_f4 + -1;
     }
     if (local_108 != false) {
-      bVar5 = bdByteBuffer::writeUInt32(local_100.m_ptr,(uint)param_3);
+      bVar5 = bdByteBuffer::writeUInt32(local_100.m_ptr,(uint)checksum);
       local_108 = true;
       if (bVar5) goto LAB_1435e3b41;
     }
@@ -388,7 +390,7 @@ LAB_1435e3b41:
       local_f4 = local_f4 + -1;
     }
     if (local_108 != false) {
-      bVar5 = bdByteBuffer::writeUInt64(local_100.m_ptr,(ulong64)param_4);
+      bVar5 = bdByteBuffer::writeUInt64(local_100.m_ptr,(ulong64)macAddress);
       local_108 = true;
       if (bVar5) goto LAB_1435e3b8b;
     }
@@ -401,7 +403,7 @@ LAB_1435e3b8b:
       local_f4 = local_f4 + -1;
     }
     if (local_108 != false) {
-      bVar5 = bdByteBuffer::writeUInt64(local_100.m_ptr,param_6);
+      bVar5 = bdByteBuffer::writeUInt64(local_100.m_ptr,externalAddr);
       local_108 = true;
       if (bVar5) goto LAB_1435e3bd5;
     }
@@ -414,14 +416,14 @@ LAB_1435e3bd5:
       local_f4 = local_f4 + -1;
     }
     if (local_108 != false) {
-      bVar5 = bdByteBuffer::writeUInt64(local_100.m_ptr,(ulong64)param_7);
+      bVar5 = bdByteBuffer::writeUInt64(local_100.m_ptr,(ulong64)consoleID);
       local_108 = true;
       if (bVar5) goto LAB_1435e3c1f;
     }
     local_108 = false;
   }
 LAB_1435e3c1f:
-  bdBufferParams::addBlob((bdBufferParams *)local_118,(void *)param_5,6);
+  bdBufferParams::addBlob((bdBufferParams *)local_118,(void *)internalAddr,6);
   if (local_108 == false) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -460,14 +462,14 @@ LAB_1435e3c1f:
     }
   }
   if (bVar3 == false) {
-    pcVar9 = "Failed to read console ID";
-    uVar8 = 0xc4;
+    format = "Failed to read console ID";
+    line = 0xc4;
   }
   else {
     bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_118);
     if (bVar3) {
       bVar6 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar7,&local_128);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_128);
       if (bVar6 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
@@ -475,12 +477,12 @@ LAB_1435e3c1f:
       }
       goto LAB_1435e3dc7;
     }
-    pcVar9 = "Failed to serialize the task buffer.";
-    uVar8 = 0xbf;
+    format = "Failed to serialize the task buffer.";
+    line = 0xbf;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
-               ,"bdAntiCheat::reportConsoleDetails",uVar8,pcVar9);
+               ,"bdAntiCheat::reportConsoleDetails",line,format);
 LAB_1435e3dc7:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_118);
   if (local_128.m_ptr != (bdTaskByteBuffer *)0x0) {
@@ -493,7 +495,7 @@ LAB_1435e3dc7:
       (**(code **)(local_128.m_ptr)->_padding_)(local_128.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar7;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -502,7 +504,7 @@ LAB_1435e3dc7:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAntiCheat::reportBNetSessionToken(bdAntiCheat *this,char *param_1)
+bdAntiCheat::reportBNetSessionToken(bdAntiCheat *this,char *sessionToken)
 
 {
   bool bVar1;
@@ -510,14 +512,14 @@ bdAntiCheat::reportBNetSessionToken(bdAntiCheat *this,char *param_1)
   char *in_R8;
   bdTaskParams local_58;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  sessionToken[0] = '\0';
+  sessionToken[1] = '\0';
+  sessionToken[2] = '\0';
+  sessionToken[3] = '\0';
+  sessionToken[4] = '\0';
+  sessionToken[5] = '\0';
+  sessionToken[6] = '\0';
+  sessionToken[7] = '\0';
   if (in_R8 == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdAntiCheat",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
@@ -530,7 +532,8 @@ bdAntiCheat::reportBNetSessionToken(bdAntiCheat *this,char *param_1)
     bVar1 = bdBufferParams::serializedOk((bdBufferParams *)&local_58);
     if (bVar1) {
       bVar2 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)sessionToken,
+                         &local_58);
       if (bVar2 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
@@ -545,7 +548,7 @@ bdAntiCheat::reportBNetSessionToken(bdAntiCheat *this,char *param_1)
     }
     bdTaskParams::~bdTaskParams(&local_58);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)sessionToken;
 }
 
 
@@ -579,9 +582,9 @@ bool __thiscall bdBufferParams::serializedOk(bdBufferParams *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdAntiCheat::reportExtendedAuthInfo
-          (bdAntiCheat *this,uint param_1,uint param_2,ulong64 param_3,bdMACAddr *param_4,
-          ulong64 param_5,ulong64 param_6,bdExtendedAuthInfo *param_7,bdAntiCheatTrialStatus param_8
-          )
+          (bdAntiCheat *this,uint gameMode,uint gameVersion,ulong64 checksum,bdMACAddr *macAddress,
+          ulong64 internalAddr,ulong64 externalAddr,bdExtendedAuthInfo *extendedAuthInfo,
+          bdAntiCheatTrialStatus trialStatus)
 
 {
   undefined4 in_register_00000014;
@@ -596,10 +599,10 @@ bdAntiCheat::reportExtendedAuthInfo
                  ,"bdAntiCheat::reportExtendedAuthInfo",0xf6,
                  "Cannot call reportExtendedAuthInfo() with BD_TRIAL_STATUS_UNKNOWN");
   reportExtendedAuthInfoTask
-            (this,(uchar)param_1,(uint)CONCAT71((int7)((ulonglong)pcVar1 >> 8),8),param_2,
-             CONCAT44(in_stack_ffffffffffffffbc,(int)param_3),param_4,param_5,param_6,param_7,
-             param_8);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,(uchar)gameMode,(uint)CONCAT71((int7)((ulonglong)pcVar1 >> 8),8),gameVersion,
+             CONCAT44(in_stack_ffffffffffffffbc,(int)checksum),macAddress,internalAddr,externalAddr,
+             extendedAuthInfo,trialStatus);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,gameMode);
 }
 
 
@@ -609,8 +612,8 @@ bdAntiCheat::reportExtendedAuthInfo
 
 bdReference<bdRemoteTask> __thiscall
 bdAntiCheat::reportExtendedAuthInfo
-          (bdAntiCheat *this,uint param_1,uint param_2,ulong64 param_3,bdMACAddr *param_4,
-          ulong64 param_5,ulong64 param_6,bdExtendedAuthInfo *param_7)
+          (bdAntiCheat *this,uint gameMode,uint gameVersion,ulong64 checksum,bdMACAddr *macAddress,
+          ulong64 internalAddr,ulong64 externalAddr,bdExtendedAuthInfo *extendedAuthInfo)
 
 {
   undefined4 in_register_00000014;
@@ -618,10 +621,10 @@ bdAntiCheat::reportExtendedAuthInfo
   undefined4 in_stack_ffffffffffffffbc;
   
   reportExtendedAuthInfoTask
-            (this,(uchar)param_1,CONCAT31((int3)(param_2 >> 8),6),param_2,
-             CONCAT44(in_stack_ffffffffffffffbc,(int)param_3),param_4,param_5,param_6,param_7,
-             in_stack_00000048);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,(uchar)gameMode,CONCAT31((int3)(gameVersion >> 8),6),gameVersion,
+             CONCAT44(in_stack_ffffffffffffffbc,(int)checksum),macAddress,internalAddr,externalAddr,
+             extendedAuthInfo,in_stack_00000048);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,gameMode);
 }
 
 
@@ -631,9 +634,9 @@ bdAntiCheat::reportExtendedAuthInfo
 
 bdReference<bdRemoteTask> __thiscall
 bdAntiCheat::reportExtendedAuthInfoTask
-          (bdAntiCheat *this,uchar param_1,uint param_2,uint param_3,ulong64 param_4,
-          bdMACAddr *param_5,ulong64 param_6,ulong64 param_7,bdExtendedAuthInfo *param_8,
-          bdAntiCheatTrialStatus param_9)
+          (bdAntiCheat *this,uchar taskID,uint gameMode,uint gameVersion,ulong64 checksum,
+          bdMACAddr *macAddress,ulong64 internalAddr,ulong64 externalAddr,
+          bdExtendedAuthInfo *extendedAuthInfo,bdAntiCheatTrialStatus trialStatus)
 
 {
   bdExtendedAuthInfo *this_00;
@@ -642,7 +645,7 @@ bdAntiCheat::reportExtendedAuthInfoTask
   bdLobbyErrorCode bVar3;
   char *pcVar4;
   undefined7 in_register_00000011;
-  bdRemoteTask *pbVar5;
+  bdRemoteTask *newTask;
   undefined4 in_stack_00000054;
   int in_stack_00000058;
   undefined1 local_78 [16];
@@ -651,9 +654,9 @@ bdAntiCheat::reportExtendedAuthInfoTask
   bool local_58;
   int local_54;
   
-  pbVar5 = (bdRemoteTask *)CONCAT71(in_register_00000011,param_1);
-  pbVar5->_padding_ = 0;
-  this_00 = (bdExtendedAuthInfo *)CONCAT44(in_stack_00000054,param_9);
+  newTask = (bdRemoteTask *)CONCAT71(in_register_00000011,taskID);
+  newTask->_padding_ = 0;
+  this_00 = (bdExtendedAuthInfo *)CONCAT44(in_stack_00000054,trialStatus);
   if ((this_00 == (bdExtendedAuthInfo *)0x0) ||
      (pcVar4 = bdExtendedAuthInfo::getData(this_00), pcVar4 == (char *)0x0)) {
     bVar2 = false;
@@ -671,16 +674,16 @@ bdAntiCheat::reportExtendedAuthInfoTask
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
                  ,"bdAntiCheat::reportExtendedAuthInfoTask",0x140,
                  "Cannot call reportExtendedAuthInfo() with a NULL extendedAuthInfo");
-    return (bdReference<bdRemoteTask>)pbVar5;
+    return (bdReference<bdRemoteTask>)newTask;
   }
-  bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'&',(uchar)param_2,0x400,0xffff);
+  bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'&',(uchar)gameMode,0x400,0xffff);
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
   if (cVar1 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,gameVersion);
       local_68 = true;
       if (bVar2) goto LAB_1435e46d4;
     }
@@ -693,7 +696,7 @@ LAB_1435e46d4:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,(uint)checksum);
       local_68 = true;
       if (bVar2) goto LAB_1435e4712;
     }
@@ -706,7 +709,7 @@ LAB_1435e4712:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,(ulong64)param_5);
+      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,(ulong64)macAddress);
       local_68 = true;
       if (bVar2) goto LAB_1435e4751;
     }
@@ -719,7 +722,7 @@ LAB_1435e4751:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,param_7);
+      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,externalAddr);
       local_68 = true;
       if (bVar2) goto LAB_1435e4790;
     }
@@ -732,17 +735,17 @@ LAB_1435e4790:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,(ulong64)param_8);
+      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,(ulong64)extendedAuthInfo);
       local_68 = true;
       if (bVar2) goto LAB_1435e47cf;
     }
     local_68 = false;
   }
 LAB_1435e47cf:
-  bdBufferParams::addBlob((bdBufferParams *)local_78,(void *)param_6,6);
+  bdBufferParams::addBlob((bdBufferParams *)local_78,(void *)internalAddr,6);
   pcVar4 = bdExtendedAuthInfo::getData(this_00);
   bdBufferParams::addString((bdBufferParams *)local_78,pcVar4,0x1000);
-  if (((uchar)param_2 == '\b') &&
+  if (((uchar)gameMode == '\b') &&
      (cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1), cVar1 != '\0')) {
     if (local_58 != false) {
       local_54 = local_54 + -1;
@@ -758,7 +761,7 @@ LAB_1435e4843:
   bVar2 = bdBufferParams::serializedOk((bdBufferParams *)local_78);
   if (bVar2) {
     bVar3 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                        (bdTaskParams *)local_78);
     if (bVar3 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
@@ -774,7 +777,7 @@ LAB_1435e4843:
                  "Failed to serialize the task buffer.");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -783,7 +786,7 @@ LAB_1435e4843:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAntiCheat::answerTOTPChallenge(bdAntiCheat *this,uint param_1)
+bdAntiCheat::answerTOTPChallenge(bdAntiCheat *this,uint totpCode)
 
 {
   longlong *plVar1;
@@ -792,20 +795,20 @@ bdAntiCheat::answerTOTPChallenge(bdAntiCheat *this,uint param_1)
   bool bVar4;
   bdLobbyErrorCode bVar5;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar6;
+  bdRemoteTask *newTask;
   undefined8 in_R8;
-  undefined7 uVar7;
+  undefined7 uVar6;
   bdReference<bdTaskByteBuffer> local_res8;
   bdRemoteTask *local_res10;
   bdTaskParams local_68;
   
-  pbVar6 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar6->_padding_ = 0;
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,totpCode);
+  newTask->_padding_ = 0;
   local_res8.m_ptr = (bdTaskByteBuffer *)0x0;
-  uVar7 = (undefined7)((ulonglong)in_R8 >> 8);
-  local_res10 = pbVar6;
+  uVar6 = (undefined7)((ulonglong)in_R8 >> 8);
+  local_res10 = newTask;
   bdTaskParams::bdTaskParams(&local_68,'&','\x05',0x400,0xffff);
-  cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar7,1));
+  cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar6,1));
   if (cVar3 == '\0') {
     if ((char)local_68._padding_ != '\0') goto LAB_1435e35f3;
   }
@@ -857,7 +860,7 @@ LAB_1435e35f3:
     }
   }
   bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar6,&local_res8);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_res8);
   if (bVar5 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdAntiCheat",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheat.cpp"
@@ -874,7 +877,7 @@ LAB_1435e35f3:
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar6;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 

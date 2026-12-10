@@ -60,16 +60,16 @@ void __cdecl Stream_ViewPos_Init(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-vec3_t (*) [8] __cdecl Stream_ViewPos_GetCurrent(uint param_1)
+vec3_t (*) [8] __cdecl Stream_ViewPos_GetCurrent(uint clientIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return streamFrontendGlob->savedViewPos[streamFrontendGlob->currentSavedViewPos] + param_1;
+  return streamFrontendGlob->savedViewPos[streamFrontendGlob->currentSavedViewPos] + clientIndex;
 }
 
 
@@ -96,16 +96,16 @@ vec3_t (*) [8] __cdecl Stream_ViewPos_GetCurrent(uint param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-vec3_t (*) [8] __cdecl Stream_ViewDir_GetCurrent(uint param_1)
+vec3_t (*) [8] __cdecl Stream_ViewDir_GetCurrent(uint clientIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return streamFrontendGlob->savedViewDir[streamFrontendGlob->currentSavedViewPos] + param_1;
+  return streamFrontendGlob->savedViewDir[streamFrontendGlob->currentSavedViewPos] + clientIndex;
 }
 
 
@@ -132,16 +132,17 @@ vec3_t (*) [8] __cdecl Stream_ViewDir_GetCurrent(uint param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-vec3_t (*) [8] __cdecl Stream_ViewVelocity_GetCurrent(uint param_1)
+vec3_t (*) [8] __cdecl Stream_ViewVelocity_GetCurrent(uint clientIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return streamFrontendGlob->savedViewVelocity[streamFrontendGlob->currentSavedViewPos] + param_1;
+  return streamFrontendGlob->savedViewVelocity[streamFrontendGlob->currentSavedViewPos] +
+         clientIndex;
 }
 
 
@@ -168,16 +169,17 @@ vec3_t (*) [8] __cdecl Stream_ViewVelocity_GetCurrent(uint param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float (*) [8] __cdecl Stream_ViewZoomFactor_GetCurrent(uint param_1)
+float (*) [8] __cdecl Stream_ViewZoomFactor_GetCurrent(uint clientIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return streamFrontendGlob->savedViewZoomFactor[streamFrontendGlob->currentSavedViewPos] + param_1;
+  return streamFrontendGlob->savedViewZoomFactor[streamFrontendGlob->currentSavedViewPos] +
+         clientIndex;
 }
 
 
@@ -204,17 +206,17 @@ float (*) [8] __cdecl Stream_ViewZoomFactor_GetCurrent(uint param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float (*) [8] __cdecl Stream_ViewCosFovLimit_GetCurrent(uint param_1)
+float (*) [8] __cdecl Stream_ViewCosFovLimit_GetCurrent(uint clientIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return streamFrontendGlob->savedViewCosFovLimit[streamFrontendGlob->currentSavedViewPos] + param_1
-  ;
+  return streamFrontendGlob->savedViewCosFovLimit[streamFrontendGlob->currentSavedViewPos] +
+         clientIndex;
 }
 
 
@@ -241,16 +243,17 @@ float (*) [8] __cdecl Stream_ViewCosFovLimit_GetCurrent(uint param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-LocalClientNum_t (*) [8] __cdecl Stream_LocalClientNum_GetCurrent(uint param_1)
+LocalClientNum_t (*) [8] __cdecl Stream_LocalClientNum_GetCurrent(uint clientIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x3c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  return streamFrontendGlob->savedLocalClientNum[streamFrontendGlob->currentSavedViewPos] + param_1;
+  return streamFrontendGlob->savedLocalClientNum[streamFrontendGlob->currentSavedViewPos] +
+         clientIndex;
 }
 
 
@@ -316,7 +319,7 @@ void __cdecl Stream_ViewPos_MoveToNextFrame(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Stream_ViewPos_UpdateForClient(uint param_1)
+uint __cdecl Stream_ViewPos_UpdateForClient(uint clientIndex)
 
 {
   GameModeType GVar1;
@@ -328,87 +331,88 @@ uint __cdecl Stream_ViewPos_UpdateForClient(uint param_1)
   float (*pafVar7) [8];
   LocalClientNum_t (*paLVar8) [8];
   vec3_t *pvVar9;
-  StreamManualViewType SVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  float fVar14;
+  StreamManualViewType type;
+  ulonglong uVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  float fVar13;
   undefined1 auStackY_b8 [32];
   tmat33_t<vec3_t> local_58;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar13 = 0;
+  uVar12 = 0;
   GVar1 = streamFrontendGlob->gameMode;
-  pavVar3 = Stream_ViewPos_GetCurrent(param_1);
-  pavVar4 = Stream_ViewDir_GetCurrent(param_1);
-  pavVar5 = Stream_ViewVelocity_GetCurrent(param_1);
-  pafVar6 = Stream_ViewZoomFactor_GetCurrent(param_1);
-  pafVar7 = Stream_ViewCosFovLimit_GetCurrent(param_1);
-  paLVar8 = Stream_LocalClientNum_GetCurrent(param_1);
-  uVar11 = 0;
+  pavVar3 = Stream_ViewPos_GetCurrent(clientIndex);
+  pavVar4 = Stream_ViewDir_GetCurrent(clientIndex);
+  pavVar5 = Stream_ViewVelocity_GetCurrent(clientIndex);
+  pafVar6 = Stream_ViewZoomFactor_GetCurrent(clientIndex);
+  pafVar7 = Stream_ViewCosFovLimit_GetCurrent(clientIndex);
+  paLVar8 = Stream_LocalClientNum_GetCurrent(clientIndex);
+  uVar10 = 0;
   do {
-    SVar10 = (StreamManualViewType)uVar11;
-    bVar2 = CL_StreamViews_IsManualViewSet(SVar10,param_1);
+    type = (StreamManualViewType)uVar10;
+    bVar2 = CL_StreamViews_IsManualViewSet(type,clientIndex);
     if (bVar2) {
-      pvVar9 = CL_StreamViews_GetManualViewOrigin(SVar10,param_1);
-      (*pavVar3)[uVar13].v[0] = pvVar9->v[0];
-      *(float *)((longlong)*pavVar3 + uVar13 * 0xc + 4) = pvVar9->v[1];
-      *(float *)((longlong)*pavVar3 + uVar13 * 0xc + 8) = pvVar9->v[2];
-      pvVar9 = CL_StreamViews_GetManualViewAngles(SVar10,param_1);
+      pvVar9 = CL_StreamViews_GetManualViewOrigin(type,clientIndex);
+      (*pavVar3)[uVar12].v[0] = pvVar9->v[0];
+      *(float *)((longlong)*pavVar3 + uVar12 * 0xc + 4) = pvVar9->v[1];
+      *(float *)((longlong)*pavVar3 + uVar12 * 0xc + 8) = pvVar9->v[2];
+      pvVar9 = CL_StreamViews_GetManualViewAngles(type,clientIndex);
       AnglesToAxis(pvVar9,&local_58);
-      (*pavVar4)[uVar13].v[0] = (float)local_58._0_4_;
-      *(undefined4 *)((longlong)*pavVar4 + uVar13 * 0xc + 8) = local_58._8_4_;
-      *(undefined4 *)((longlong)*pavVar4 + uVar13 * 0xc + 4) = local_58._4_4_;
-      pvVar9 = CL_StreamViews_GetManualViewVelocity(SVar10,param_1);
-      (*pavVar5)[uVar13].v[0] = pvVar9->v[0];
-      *(float *)((longlong)*pavVar5 + uVar13 * 0xc + 4) = pvVar9->v[1];
-      *(float *)((longlong)*pavVar5 + uVar13 * 0xc + 8) = pvVar9->v[2];
-      fVar14 = CL_StreamViews_GetManualViewZoomFactor(SVar10,param_1);
-      (*pafVar6)[uVar13] = fVar14;
-      fVar14 = CL_StreamViews_GetManualViewCosFovLimit(SVar10,param_1);
-      (*pafVar7)[uVar13] = fVar14;
-      (*paLVar8)[uVar13] = param_1;
-      uVar13 = (ulonglong)((int)uVar13 + 1);
+      (*pavVar4)[uVar12].v[0] = (float)local_58._0_4_;
+      *(undefined4 *)((longlong)*pavVar4 + uVar12 * 0xc + 8) = local_58._8_4_;
+      *(undefined4 *)((longlong)*pavVar4 + uVar12 * 0xc + 4) = local_58._4_4_;
+      pvVar9 = CL_StreamViews_GetManualViewVelocity(type,clientIndex);
+      (*pavVar5)[uVar12].v[0] = pvVar9->v[0];
+      *(float *)((longlong)*pavVar5 + uVar12 * 0xc + 4) = pvVar9->v[1];
+      *(float *)((longlong)*pavVar5 + uVar12 * 0xc + 8) = pvVar9->v[2];
+      fVar13 = CL_StreamViews_GetManualViewZoomFactor(type,clientIndex);
+      (*pafVar6)[uVar12] = fVar13;
+      fVar13 = CL_StreamViews_GetManualViewCosFovLimit(type,clientIndex);
+      (*pafVar7)[uVar12] = fVar13;
+      (*paLVar8)[uVar12] = clientIndex;
+      uVar12 = (ulonglong)((int)uVar12 + 1);
     }
-    uVar11 = uVar11 + 1;
-  } while (uVar11 < 5);
+    uVar10 = uVar10 + 1;
+  } while (uVar10 < 5);
   if (GVar1 == SP) {
-    bVar2 = CL_StreamViewsSP_IsAutoViewSet(DEFAULT,param_1);
+    bVar2 = CL_StreamViewsSP_IsAutoViewSet(DEFAULT,clientIndex);
     if (bVar2) {
-      pvVar9 = CL_StreamViewsSP_GetAutoViewOrigin(DEFAULT,param_1);
-      (*pavVar3)[uVar13].v[0] = pvVar9->v[0];
-      *(float *)((longlong)*pavVar3 + uVar13 * 0xc + 4) = pvVar9->v[1];
-      *(float *)((longlong)*pavVar3 + uVar13 * 0xc + 8) = pvVar9->v[2];
-      pvVar9 = CL_StreamViewsSP_GetAutoViewAngles(DEFAULT,param_1);
+      pvVar9 = CL_StreamViewsSP_GetAutoViewOrigin(DEFAULT,clientIndex);
+      (*pavVar3)[uVar12].v[0] = pvVar9->v[0];
+      *(float *)((longlong)*pavVar3 + uVar12 * 0xc + 4) = pvVar9->v[1];
+      *(float *)((longlong)*pavVar3 + uVar12 * 0xc + 8) = pvVar9->v[2];
+      pvVar9 = CL_StreamViewsSP_GetAutoViewAngles(DEFAULT,clientIndex);
       AnglesToAxis(pvVar9,&local_58);
-      (*pavVar4)[uVar13].v[0] = (float)local_58._0_4_;
-      *(undefined4 *)((longlong)*pavVar4 + uVar13 * 0xc + 8) = local_58._8_4_;
-      *(undefined4 *)((longlong)*pavVar4 + uVar13 * 0xc + 4) = local_58._4_4_;
-      fVar14 = CL_StreamViewsSP_GetAutoViewZoomFactor(DEFAULT,param_1);
-      (*pafVar6)[uVar13] = fVar14;
-      *(undefined8 *)(*pavVar5 + uVar13) = 0;
-      *(undefined4 *)((longlong)*pavVar5 + uVar13 * 0xc + 8) = 0;
-      (*pafVar7)[uVar13] = 0.0;
-      (*paLVar8)[uVar13] = LOCAL_CLIENT_0;
-      uVar13 = (ulonglong)((int)uVar13 + 1);
+      (*pavVar4)[uVar12].v[0] = (float)local_58._0_4_;
+      *(undefined4 *)((longlong)*pavVar4 + uVar12 * 0xc + 8) = local_58._8_4_;
+      *(undefined4 *)((longlong)*pavVar4 + uVar12 * 0xc + 4) = local_58._4_4_;
+      fVar13 = CL_StreamViewsSP_GetAutoViewZoomFactor(DEFAULT,clientIndex);
+      (*pafVar6)[uVar12] = fVar13;
+      *(undefined8 *)(*pavVar5 + uVar12) = 0;
+      *(undefined4 *)((longlong)*pavVar5 + uVar12 * 0xc + 8) = 0;
+      (*pafVar7)[uVar12] = 0.0;
+      (*paLVar8)[uVar12] = LOCAL_CLIENT_0;
+      uVar12 = (ulonglong)((int)uVar12 + 1);
     }
   }
-  uVar12 = (uint)uVar13;
-  if (8 < uVar12) {
+  uVar11 = (uint)uVar12;
+  if (8 < uVar11) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x91,
                        ASSERT_TYPE_ASSERT,
                        "(viewPosCount <= ( sizeof( *array_counter( viewPosition ) ) + 0 ))","%s");
   }
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  streamFrontendGlob->savedViewPosCount[streamFrontendGlob->currentSavedViewPos][param_1] = uVar12;
-  return uVar12;
+  streamFrontendGlob->savedViewPosCount[streamFrontendGlob->currentSavedViewPos][clientIndex] =
+       uVar11;
+  return uVar11;
 }
 
 
@@ -459,13 +463,13 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
   bool bVar9;
   uint uVar10;
   vec3_t *pvVar11;
-  StreamManualViewType SVar12;
-  ulonglong uVar13;
-  LocalClientNum_t LVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  ulonglong uVar17;
-  float fVar18;
+  StreamManualViewType type;
+  ulonglong uVar12;
+  LocalClientNum_t localClientNum;
+  uint uVar13;
+  ulonglong uVar14;
+  ulonglong uVar15;
+  float fVar16;
   undefined1 auStackY_f8 [32];
   uint local_b4;
   ulonglong local_90;
@@ -480,10 +484,10 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
   GVar1 = streamFrontendGlob->gameMode;
   do {
     pSVar8 = streamFrontendGlob;
-    uVar13 = 0;
+    uVar12 = 0;
     GVar2 = streamFrontendGlob->gameMode;
-    LVar14 = (LocalClientNum_t)local_90;
-    if (LOCAL_CLIENT_1 < LVar14) {
+    localClientNum = (LocalClientNum_t)local_90;
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x14,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -491,7 +495,7 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     uVar10 = streamFrontendGlob->currentSavedViewPos;
-    if (LOCAL_CLIENT_1 < LVar14) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x1c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -499,7 +503,7 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     uVar3 = streamFrontendGlob->currentSavedViewPos;
-    if (LOCAL_CLIENT_1 < LVar14) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x24,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -507,7 +511,7 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     uVar4 = streamFrontendGlob->currentSavedViewPos;
-    if (LOCAL_CLIENT_1 < LVar14) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x2c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -515,7 +519,7 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     uVar5 = streamFrontendGlob->currentSavedViewPos;
-    if (LOCAL_CLIENT_1 < LVar14) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x34,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -523,7 +527,7 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     uVar6 = streamFrontendGlob->currentSavedViewPos;
-    if (LOCAL_CLIENT_1 < LVar14) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x3c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -531,71 +535,71 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     uVar7 = streamFrontendGlob->currentSavedViewPos;
-    uVar16 = uVar13;
+    uVar14 = uVar12;
     do {
-      SVar12 = (StreamManualViewType)uVar13;
-      bVar9 = CL_StreamViews_IsManualViewSet(SVar12,LVar14);
-      uVar17 = uVar16;
+      type = (StreamManualViewType)uVar12;
+      bVar9 = CL_StreamViews_IsManualViewSet(type,localClientNum);
+      uVar15 = uVar14;
       if (bVar9) {
-        pvVar11 = CL_StreamViews_GetManualViewOrigin(SVar12,LVar14);
-        pSVar8->savedViewPos[uVar10][local_90][uVar16].v[0] = pvVar11->v[0];
-        *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar16 * 0xc + 4) =
+        pvVar11 = CL_StreamViews_GetManualViewOrigin(type,localClientNum);
+        pSVar8->savedViewPos[uVar10][local_90][uVar14].v[0] = pvVar11->v[0];
+        *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar14 * 0xc + 4) =
              pvVar11->v[1];
-        *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar16 * 0xc + 8) =
+        *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar14 * 0xc + 8) =
              pvVar11->v[2];
-        pvVar11 = CL_StreamViews_GetManualViewAngles(SVar12,LVar14);
+        pvVar11 = CL_StreamViews_GetManualViewAngles(type,localClientNum);
         AnglesToAxis(pvVar11,&local_80);
-        pSVar8->savedViewDir[uVar3][local_90][uVar16].v[0] = (float)local_80._0_4_;
-        *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar16 * 0xc + 8) =
+        pSVar8->savedViewDir[uVar3][local_90][uVar14].v[0] = (float)local_80._0_4_;
+        *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar14 * 0xc + 8) =
              local_80._8_4_;
-        *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar16 * 0xc + 4) =
+        *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar14 * 0xc + 4) =
              local_80._4_4_;
-        pvVar11 = CL_StreamViews_GetManualViewVelocity(SVar12,LVar14);
-        pSVar8->savedViewVelocity[uVar4][local_90][uVar16].v[0] = pvVar11->v[0];
-        *(float *)((longlong)pSVar8->savedViewVelocity[uVar4][local_90] + uVar16 * 0xc + 4) =
+        pvVar11 = CL_StreamViews_GetManualViewVelocity(type,localClientNum);
+        pSVar8->savedViewVelocity[uVar4][local_90][uVar14].v[0] = pvVar11->v[0];
+        *(float *)((longlong)pSVar8->savedViewVelocity[uVar4][local_90] + uVar14 * 0xc + 4) =
              pvVar11->v[1];
-        *(float *)((longlong)pSVar8->savedViewVelocity[uVar4][local_90] + uVar16 * 0xc + 8) =
+        *(float *)((longlong)pSVar8->savedViewVelocity[uVar4][local_90] + uVar14 * 0xc + 8) =
              pvVar11->v[2];
-        fVar18 = CL_StreamViews_GetManualViewZoomFactor(SVar12,LVar14);
-        pSVar8->savedViewZoomFactor[uVar5][local_90][uVar16] = fVar18;
-        fVar18 = CL_StreamViews_GetManualViewCosFovLimit(SVar12,LVar14);
-        uVar17 = (ulonglong)((int)uVar16 + 1);
-        pSVar8->savedViewCosFovLimit[uVar6][local_90][uVar16] = fVar18;
-        pSVar8->savedLocalClientNum[uVar7][local_90][uVar16] = LVar14;
+        fVar16 = CL_StreamViews_GetManualViewZoomFactor(type,localClientNum);
+        pSVar8->savedViewZoomFactor[uVar5][local_90][uVar14] = fVar16;
+        fVar16 = CL_StreamViews_GetManualViewCosFovLimit(type,localClientNum);
+        uVar15 = (ulonglong)((int)uVar14 + 1);
+        pSVar8->savedViewCosFovLimit[uVar6][local_90][uVar14] = fVar16;
+        pSVar8->savedLocalClientNum[uVar7][local_90][uVar14] = localClientNum;
       }
-      uVar15 = (uint)uVar17;
-      uVar13 = uVar13 + 1;
-      uVar16 = uVar17;
-    } while (uVar13 < 5);
-    if ((GVar2 == SP) && (bVar9 = CL_StreamViewsSP_IsAutoViewSet(DEFAULT,LVar14), bVar9)) {
-      pvVar11 = CL_StreamViewsSP_GetAutoViewOrigin(DEFAULT,LVar14);
-      pSVar8->savedViewPos[uVar10][local_90][uVar17].v[0] = pvVar11->v[0];
-      *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar17 * 0xc + 4) =
+      uVar13 = (uint)uVar15;
+      uVar12 = uVar12 + 1;
+      uVar14 = uVar15;
+    } while (uVar12 < 5);
+    if ((GVar2 == SP) && (bVar9 = CL_StreamViewsSP_IsAutoViewSet(DEFAULT,localClientNum), bVar9)) {
+      pvVar11 = CL_StreamViewsSP_GetAutoViewOrigin(DEFAULT,localClientNum);
+      pSVar8->savedViewPos[uVar10][local_90][uVar15].v[0] = pvVar11->v[0];
+      *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar15 * 0xc + 4) =
            pvVar11->v[1];
-      *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar17 * 0xc + 8) =
+      *(float *)((longlong)pSVar8->savedViewPos[uVar10][local_90] + uVar15 * 0xc + 8) =
            pvVar11->v[2];
-      pvVar11 = CL_StreamViewsSP_GetAutoViewAngles(DEFAULT,LVar14);
+      pvVar11 = CL_StreamViewsSP_GetAutoViewAngles(DEFAULT,localClientNum);
       AnglesToAxis(pvVar11,&local_58);
-      pSVar8->savedViewDir[uVar3][local_90][uVar17].v[0] = (float)local_58._0_4_;
-      *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar17 * 0xc + 8) =
+      pSVar8->savedViewDir[uVar3][local_90][uVar15].v[0] = (float)local_58._0_4_;
+      *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar15 * 0xc + 8) =
            local_58._8_4_;
-      *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar17 * 0xc + 4) =
+      *(undefined4 *)((longlong)pSVar8->savedViewDir[uVar3][local_90] + uVar15 * 0xc + 4) =
            local_58._4_4_;
-      fVar18 = CL_StreamViewsSP_GetAutoViewZoomFactor(DEFAULT,LVar14);
-      uVar15 = uVar15 + 1;
-      pSVar8->savedViewZoomFactor[uVar5][local_90][uVar17] = fVar18;
-      *(undefined8 *)(pSVar8->savedViewVelocity[uVar4][local_90] + uVar17) = 0;
-      *(undefined4 *)((longlong)pSVar8->savedViewVelocity[uVar4][local_90] + uVar17 * 0xc + 8) = 0;
-      pSVar8->savedViewCosFovLimit[uVar6][local_90][uVar17] = 0.0;
-      pSVar8->savedLocalClientNum[uVar7][local_90][uVar17] = LOCAL_CLIENT_0;
+      fVar16 = CL_StreamViewsSP_GetAutoViewZoomFactor(DEFAULT,localClientNum);
+      uVar13 = uVar13 + 1;
+      pSVar8->savedViewZoomFactor[uVar5][local_90][uVar15] = fVar16;
+      *(undefined8 *)(pSVar8->savedViewVelocity[uVar4][local_90] + uVar15) = 0;
+      *(undefined4 *)((longlong)pSVar8->savedViewVelocity[uVar4][local_90] + uVar15 * 0xc + 8) = 0;
+      pSVar8->savedViewCosFovLimit[uVar6][local_90][uVar15] = 0.0;
+      pSVar8->savedLocalClientNum[uVar7][local_90][uVar15] = LOCAL_CLIENT_0;
     }
-    if (8 < uVar15) {
+    if (8 < uVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x91,
                          ASSERT_TYPE_ASSERT,
                          "(viewPosCount <= ( sizeof( *array_counter( viewPosition ) ) + 0 ))","%s");
     }
-    if (LOCAL_CLIENT_1 < LVar14) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x4c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
@@ -603,12 +607,12 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
       ;
     }
     streamFrontendGlob->savedViewPosCount[streamFrontendGlob->currentSavedViewPos][local_90] =
-         uVar15;
+         uVar13;
     uVar10 = local_b4 + 1;
-    if (uVar15 == 0) {
+    if (uVar13 == 0) {
       uVar10 = local_b4;
     }
-    local_90 = (ulonglong)(LVar14 + LOCAL_CLIENT_1);
+    local_90 = (ulonglong)(localClientNum + LOCAL_CLIENT_1);
     local_b4 = uVar10;
   } while (local_90 < (ulonglong)(GVar1 != SP) + 1);
   return uVar10;
@@ -652,98 +656,99 @@ uint __cdecl Stream_ViewPos_UpdateForAllClients(void)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *param_2)
+void __cdecl Stream_ViewPos_AppendPredicted(uint clientIndex,StreamUpdateMultiView *multiView)
 
 {
   vec3_t *pvVar1;
   vec3_t *pvVar2;
-  vec3_t *pvVar3;
-  LocalClientNum_t LVar4;
-  dvar_t *pdVar5;
+  vec3_t *velocity;
+  LocalClientNum_t LVar3;
+  dvar_t *pdVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
-  float fVar10;
+  float fVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  float fVar14;
+  float fVar13;
+  undefined1 auVar14 [64];
   undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
   float local_e0;
   __m128 local_c8;
   __m128 local_b8;
   __m128 local_a8;
   
-  if (1 < param_1) {
+  if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar7 = 0;
-  uVar6 = (ulonglong)
-          streamFrontendGlob->savedViewPosCount[streamFrontendGlob->currentSavedViewPos][param_1];
-  if (uVar6 != 0) {
-    auVar15 = ZEXT464(0x3f800000);
-    auVar16 = ZEXT464(0x80000000);
+  uVar6 = 0;
+  uVar5 = (ulonglong)
+          streamFrontendGlob->savedViewPosCount[streamFrontendGlob->currentSavedViewPos]
+          [clientIndex];
+  if (uVar5 != 0) {
+    auVar14 = ZEXT464(0x3f800000);
+    auVar15 = ZEXT464(0x80000000);
     do {
-      if (1 < param_1) {
+      if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x14,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                            "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      pvVar1 = streamFrontendGlob->savedViewPos[streamFrontendGlob->currentSavedViewPos][param_1] +
-               uVar7;
-      if (1 < param_1) {
+      pvVar1 = streamFrontendGlob->savedViewPos[streamFrontendGlob->currentSavedViewPos]
+               [clientIndex] + uVar6;
+      if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x1c,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                            "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      pvVar2 = streamFrontendGlob->savedViewDir[streamFrontendGlob->currentSavedViewPos][param_1] +
-               uVar7;
-      if (1 < param_1) {
+      pvVar2 = streamFrontendGlob->savedViewDir[streamFrontendGlob->currentSavedViewPos]
+               [clientIndex] + uVar6;
+      if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x24,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                            "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      pvVar3 = streamFrontendGlob->savedViewVelocity[streamFrontendGlob->currentSavedViewPos]
-               [param_1] + uVar7;
-      if (1 < param_1) {
+      velocity = streamFrontendGlob->savedViewVelocity[streamFrontendGlob->currentSavedViewPos]
+                 [clientIndex] + uVar6;
+      if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x2c,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                            "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      fVar8 = streamFrontendGlob->savedViewZoomFactor[streamFrontendGlob->currentSavedViewPos]
-              [param_1][uVar7];
-      if (1 < param_1) {
+      fVar7 = streamFrontendGlob->savedViewZoomFactor[streamFrontendGlob->currentSavedViewPos]
+              [clientIndex][uVar6];
+      if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x34,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                            "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      fVar10 = streamFrontendGlob->savedViewCosFovLimit[streamFrontendGlob->currentSavedViewPos]
-               [param_1][uVar7];
-      if (1 < param_1) {
+      fVar9 = streamFrontendGlob->savedViewCosFovLimit[streamFrontendGlob->currentSavedViewPos]
+              [clientIndex][uVar6];
+      if (1 < clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0x3c,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                            "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      LVar4 = streamFrontendGlob->savedLocalClientNum[streamFrontendGlob->currentSavedViewPos]
-              [param_1][uVar7];
-      if (0xf < (uint)param_2->viewCount) {
+      LVar3 = streamFrontendGlob->savedLocalClientNum[streamFrontendGlob->currentSavedViewPos]
+              [clientIndex][uVar6];
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xbb,
                            ASSERT_TYPE_ASSERT,
@@ -752,13 +757,13 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.viewPos )\n\t%i not in [0, %i)"
                           );
       }
-      auVar12._4_8_ = local_c8._4_8_;
-      auVar12._0_4_ = pvVar1->v[0];
-      auVar12._12_4_ = 0;
-      auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)pvVar1->v[1]),0x10);
-      local_c8 = (__m128)vinsertps_avx(auVar12,ZEXT416((uint)pvVar1->v[2]),0x20);
-      param_2->viewPos[param_2->viewCount].v = local_c8;
-      if (0xf < (uint)param_2->viewCount) {
+      auVar11._4_8_ = local_c8._4_8_;
+      auVar11._0_4_ = pvVar1->v[0];
+      auVar11._12_4_ = 0;
+      auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)pvVar1->v[1]),0x10);
+      local_c8 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)pvVar1->v[2]),0x20);
+      multiView->viewPos[multiView->viewCount].v = local_c8;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xbe,
                            ASSERT_TYPE_ASSERT,
@@ -767,13 +772,13 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.viewDir )\n\t%i not in [0, %i)"
                           );
       }
-      auVar13._4_8_ = local_b8._4_8_;
-      auVar13._0_4_ = pvVar2->v[0];
-      auVar13._12_4_ = 0;
-      auVar12 = vinsertps_avx(auVar13,ZEXT416((uint)pvVar2->v[1]),0x10);
-      local_b8 = (__m128)vinsertps_avx(auVar12,ZEXT416((uint)pvVar2->v[2]),0x20);
-      param_2->viewDir[param_2->viewCount].v = local_b8;
-      if (0xf < (uint)param_2->viewCount) {
+      auVar12._4_8_ = local_b8._4_8_;
+      auVar12._0_4_ = pvVar2->v[0];
+      auVar12._12_4_ = 0;
+      auVar11 = vinsertps_avx(auVar12,ZEXT416((uint)pvVar2->v[1]),0x10);
+      local_b8 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)pvVar2->v[2]),0x20);
+      multiView->viewDir[multiView->viewCount].v = local_b8;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xc1,
                            ASSERT_TYPE_ASSERT,
@@ -782,8 +787,8 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.viewZoomFactors )\n\t%i not in [0, %i)"
                           );
       }
-      param_2->viewZoomFactors[param_2->viewCount] = fVar8;
-      if (0xf < (uint)param_2->viewCount) {
+      multiView->viewZoomFactors[multiView->viewCount] = fVar7;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xc4,
                            ASSERT_TYPE_ASSERT,
@@ -792,8 +797,8 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.viewCosFovLimit )\n\t%i not in [0, %i)"
                           );
       }
-      param_2->viewCosFovLimit[param_2->viewCount] = fVar10;
-      if (0xf < (uint)param_2->viewCount) {
+      multiView->viewCosFovLimit[multiView->viewCount] = fVar9;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",199,
                            ASSERT_TYPE_ASSERT,
@@ -802,10 +807,10 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.viewDistanceScaleSq )\n\t%i not in [0, %i)"
                           );
       }
-      param_2->viewDistanceScaleSq[param_2->viewCount] = 1.0;
-      fVar8 = CL_StreamViews_ParametricVelocity(pvVar3);
-      pdVar5 = DCONST_DVARFLT_stream_maxVelocityZoomFactor;
-      if (0xf < (uint)param_2->viewCount) {
+      multiView->viewDistanceScaleSq[multiView->viewCount] = 1.0;
+      fVar7 = CL_StreamViews_ParametricVelocity(velocity);
+      pdVar4 = DCONST_DVARFLT_stream_maxVelocityZoomFactor;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xcb,
                            ASSERT_TYPE_ASSERT,
@@ -821,18 +826,18 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_maxVelocityZoomFactor);
-      param_2->velocityZoomFactors[param_2->viewCount] = fVar8 * (pdVar5->current).value;
-      auVar11._8_8_ = 0;
-      auVar11._0_8_ = *(ulonglong *)pvVar3;
-      fVar8 = pvVar3->v[2];
-      local_e0 = (float)*(ulonglong *)pvVar3;
-      auVar12 = vshufps_avx(auVar11,auVar11,0x55);
-      fVar14 = auVar12._0_4_;
-      auVar13 = ZEXT416((uint)SQRT(fVar14 * fVar14 + local_e0 * local_e0 + fVar8 * fVar8));
-      auVar12 = vcmpss_avx(auVar13,auVar16._0_16_,2);
-      auVar12 = vblendvps_avx(auVar13,auVar15._0_16_,auVar12);
-      fVar10 = auVar15._0_4_ / auVar12._0_4_;
-      if (0xf < (uint)param_2->viewCount) {
+      multiView->velocityZoomFactors[multiView->viewCount] = fVar7 * (pdVar4->current).value;
+      auVar10._8_8_ = 0;
+      auVar10._0_8_ = *(ulonglong *)velocity;
+      fVar7 = velocity->v[2];
+      local_e0 = (float)*(ulonglong *)velocity;
+      auVar11 = vshufps_avx(auVar10,auVar10,0x55);
+      fVar13 = auVar11._0_4_;
+      auVar12 = ZEXT416((uint)SQRT(fVar13 * fVar13 + local_e0 * local_e0 + fVar7 * fVar7));
+      auVar11 = vcmpss_avx(auVar12,auVar15._0_16_,2);
+      auVar11 = vblendvps_avx(auVar12,auVar14._0_16_,auVar11);
+      fVar9 = auVar14._0_4_ / auVar11._0_4_;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xd0,
                            ASSERT_TYPE_ASSERT,
@@ -841,13 +846,13 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.viewVelocityDir )\n\t%i not in [0, %i)"
                           );
       }
-      auVar9._4_8_ = local_a8._4_8_;
-      auVar9._0_4_ = local_e0 * fVar10;
-      auVar9._12_4_ = 0;
-      auVar12 = vinsertps_avx(auVar9,ZEXT416((uint)(fVar14 * fVar10)),0x10);
-      local_a8 = (__m128)vinsertps_avx(auVar12,ZEXT416((uint)(fVar8 * fVar10)),0x20);
-      param_2->viewVelocityDir[param_2->viewCount].v = local_a8;
-      if (0xf < (uint)param_2->viewCount) {
+      auVar8._4_8_ = local_a8._4_8_;
+      auVar8._0_4_ = local_e0 * fVar9;
+      auVar8._12_4_ = 0;
+      auVar11 = vinsertps_avx(auVar8,ZEXT416((uint)(fVar13 * fVar9)),0x10);
+      local_a8 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)(fVar7 * fVar9)),0x20);
+      multiView->viewVelocityDir[multiView->viewCount].v = local_a8;
+      if (0xf < (uint)multiView->viewCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_viewpos.cpp",0xd3,
                            ASSERT_TYPE_ASSERT,
@@ -856,10 +861,10 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
                            "multiView.viewCount doesn\'t index ARRAY_COUNT( multiView.localClientIndex )\n\t%i not in [0, %i)"
                           );
       }
-      uVar7 = uVar7 + 1;
-      param_2->localClientIndex[param_2->viewCount] = LVar4;
-      param_2->viewCount = param_2->viewCount + 1;
-    } while (uVar7 < uVar6);
+      uVar6 = uVar6 + 1;
+      multiView->localClientIndex[multiView->viewCount] = LVar3;
+      multiView->viewCount = multiView->viewCount + 1;
+    } while (uVar6 < uVar5);
   }
   return;
 }
@@ -870,7 +875,7 @@ void __cdecl Stream_ViewPos_AppendPredicted(uint param_1,StreamUpdateMultiView *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_ViewPos_RemoveDuplicates(StreamUpdateMultiView *param_1)
+void __cdecl Stream_ViewPos_RemoveDuplicates(StreamUpdateMultiView *multiView)
 
 {
   undefined1 auVar1 [16];
@@ -883,13 +888,13 @@ void __cdecl Stream_ViewPos_RemoveDuplicates(StreamUpdateMultiView *param_1)
   undefined1 auVar8 [16];
   
   uVar5 = 1;
-  if (1 < (uint)param_1->viewCount) {
-    p_Var6 = &param_1->viewPos[1].v;
-    pfVar7 = param_1->velocityZoomFactors + 1;
+  if (1 < (uint)multiView->viewCount) {
+    p_Var6 = &multiView->viewPos[1].v;
+    pfVar7 = multiView->velocityZoomFactors + 1;
     do {
       uVar3 = 0;
       if (uVar5 != 0) {
-        pSVar4 = param_1;
+        pSVar4 = multiView;
         do {
           auVar1 = vsubps_avx((undefined1  [16])pSVar4->viewPos[0].v,
                               (undefined1  [16])*(ulong64 (*) [2])p_Var6);
@@ -901,20 +906,21 @@ void __cdecl Stream_ViewPos_RemoveDuplicates(StreamUpdateMultiView *param_1)
           auVar1 = vhaddps_avx(auVar1,auVar1);
           auVar1 = vhaddps_avx(auVar1,auVar1);
           if (auVar1._0_4_ <= 0.01) {
-            uVar2 = param_1->viewPos[(longlong)param_1->viewCount + -1].v.m128_u64[1];
-            p_Var6->m128_u64[0] = param_1->viewPos[(longlong)param_1->viewCount + -1].v.m128_u64[0];
+            uVar2 = multiView->viewPos[(longlong)multiView->viewCount + -1].v.m128_u64[1];
+            p_Var6->m128_u64[0] =
+                 multiView->viewPos[(longlong)multiView->viewCount + -1].v.m128_u64[0];
             p_Var6->m128_u64[1] = uVar2;
-            uVar2 = param_1->viewPos[(longlong)param_1->viewCount + 0xf].v.m128_u64[1];
+            uVar2 = multiView->viewPos[(longlong)multiView->viewCount + 0xf].v.m128_u64[1];
             p_Var6[0x10].m128_u64[0] =
-                 param_1->viewPos[(longlong)param_1->viewCount + 0xf].v.m128_u64[0];
+                 multiView->viewPos[(longlong)multiView->viewCount + 0xf].v.m128_u64[0];
             *(ulong64 *)((longlong)p_Var6 + 0x108) = uVar2;
-            p_Var6[0x20] = param_1->viewDir[(longlong)param_1->viewCount + 0xf].v;
-            pfVar7[-0x10] = param_1->viewZoomFactors[(longlong)param_1->viewCount + -1];
-            *pfVar7 = param_1->viewZoomFactors[(longlong)param_1->viewCount + 0xf];
-            pfVar7[0x10] = param_1->velocityZoomFactors[(longlong)param_1->viewCount + 0xf];
-            pfVar7[0x20] = param_1->viewCosFovLimit[(longlong)param_1->viewCount + 0xf];
-            pfVar7[0x30] = param_1->viewDistanceScaleSq[(longlong)param_1->viewCount + 0xf];
-            param_1->viewCount = param_1->viewCount + -1;
+            p_Var6[0x20] = multiView->viewDir[(longlong)multiView->viewCount + 0xf].v;
+            pfVar7[-0x10] = multiView->viewZoomFactors[(longlong)multiView->viewCount + -1];
+            *pfVar7 = multiView->viewZoomFactors[(longlong)multiView->viewCount + 0xf];
+            pfVar7[0x10] = multiView->velocityZoomFactors[(longlong)multiView->viewCount + 0xf];
+            pfVar7[0x20] = multiView->viewCosFovLimit[(longlong)multiView->viewCount + 0xf];
+            pfVar7[0x30] = multiView->viewDistanceScaleSq[(longlong)multiView->viewCount + 0xf];
+            multiView->viewCount = multiView->viewCount + -1;
             goto LAB_1417dc07b;
           }
           uVar3 = uVar3 + 1;
@@ -925,7 +931,7 @@ void __cdecl Stream_ViewPos_RemoveDuplicates(StreamUpdateMultiView *param_1)
       pfVar7 = pfVar7 + 1;
       p_Var6 = p_Var6 + 1;
 LAB_1417dc07b:
-    } while (uVar5 < (ulonglong)(longlong)param_1->viewCount);
+    } while (uVar5 < (ulonglong)(longlong)multiView->viewCount);
   }
   return;
 }
@@ -954,20 +960,20 @@ LAB_1417dc07b:
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_ViewPos_GetStaticMultiView(StreamUpdateMultiView *param_1)
+void __cdecl Stream_ViewPos_GetStaticMultiView(StreamUpdateMultiView *multiView)
 
 {
-  uint uVar1;
+  uint clientIndex;
   
-  uVar1 = 0;
-  param_1->viewCount = 0;
+  clientIndex = 0;
+  multiView->viewCount = 0;
   if (0 < streamFrontendGlob->numClientsLastFrame) {
     do {
-      Stream_ViewPos_AppendPredicted(uVar1,param_1);
-      uVar1 = uVar1 + 1;
-    } while ((int)uVar1 < streamFrontendGlob->numClientsLastFrame);
+      Stream_ViewPos_AppendPredicted(clientIndex,multiView);
+      clientIndex = clientIndex + 1;
+    } while ((int)clientIndex < streamFrontendGlob->numClientsLastFrame);
   }
-  Stream_ViewPos_RemoveDuplicates(param_1);
+  Stream_ViewPos_RemoveDuplicates(multiView);
   return;
 }
 
@@ -976,12 +982,12 @@ void __cdecl Stream_ViewPos_GetStaticMultiView(StreamUpdateMultiView *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_ViewPos_GetDynamicMultiView(uint param_1,StreamUpdateMultiView *param_2)
+void __cdecl Stream_ViewPos_GetDynamicMultiView(uint clientIndex,StreamUpdateMultiView *multiView)
 
 {
-  param_2->viewCount = 0;
-  Stream_ViewPos_AppendPredicted(param_1,param_2);
-  Stream_ViewPos_RemoveDuplicates(param_2);
+  multiView->viewCount = 0;
+  Stream_ViewPos_AppendPredicted(clientIndex,multiView);
+  Stream_ViewPos_RemoveDuplicates(multiView);
   return;
 }
 

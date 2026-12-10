@@ -2,68 +2,68 @@
 
 // 140DE5CF0  Alloc  (memory/mem_newdeleteheap.cpp:22)
 
-void * __thiscall Mem_NewDeleteHeap::Alloc(Mem_NewDeleteHeap *this,ulong64 param_1,ulong64 param_2)
+void * __thiscall Mem_NewDeleteHeap::Alloc(Mem_NewDeleteHeap *this,ulong64 size,ulong64 align)
 
 {
-  FastCriticalSection *pFVar1;
-  void *pvVar2;
+  FastCriticalSection *critSect;
+  void *pvVar1;
   
   if (this->m_inited == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_newdeleteheap.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(m_inited)","%s");
   }
-  if ((param_2 & param_2 - 1) != 0) {
+  if ((align & align - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_newdeleteheap.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( align ))","%s");
   }
-  pFVar1 = &this->m_lock;
-  Sys_LockWrite(pFVar1);
-  pvVar2 = ntl::nxheap::allocate((nxheap *)this,param_1,param_2,true);
-  Sys_UnlockWrite(pFVar1);
-  if (pvVar2 == (void *)0x0) {
+  critSect = &this->m_lock;
+  Sys_LockWrite(critSect);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)this,size,align,true);
+  Sys_UnlockWrite(critSect);
+  if (pvVar1 == (void *)0x0) {
     if (this->m_inited == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_newdeleteheap.cpp",0x40,
                          ASSERT_TYPE_ASSERT,"(m_inited)","%s");
     }
-    Sys_LockRead(pFVar1);
+    Sys_LockRead(critSect);
     ntl::nxheap::largest_free_block((nxheap *)this);
-    Sys_UnlockRead(pFVar1);
+    Sys_UnlockRead(critSect);
     Mem_Error_CannotAlloc_Dev
               (NEWDELETE,"Mem_NewDeleteHeap::Alloc",
                "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_newdeleteheap.cpp",0x1e,
                "size=%zu largestFreeBlock=%zu");
   }
-  return pvVar2;
+  return pvVar1;
 }
 
 
 // 140DE6320  Sys_LockRead  (qcommon/threads_interlock.h:61)
 
-void __cdecl Sys_LockRead(FastCriticalSection *param_1)
+void __cdecl Sys_LockRead(FastCriticalSection *critSect)
 
 {
   int iVar1;
   threadId_t tVar2;
   
   tVar2 = Sys_GetCurrentThreadId();
-  if (param_1->writeThreadId == tVar2) {
+  if (critSect->writeThreadId == tVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
                        "This is a non-recursive lock! Don\'t attempt to take a read lock if the calling thread already has the write lock or this will loop infinitely."
                       );
   }
-  if (((ulonglong)param_1 & 3) == 0) {
+  if (((ulonglong)critSect & 3) == 0) {
     LOCK();
-    param_1->readCount = param_1->readCount + 1;
+    critSect->readCount = critSect->readCount + 1;
     UNLOCK();
-    iVar1 = param_1->writeCount;
+    iVar1 = critSect->writeCount;
     while (iVar1 != 0) {
       Sys_Sleep(0);
-      iVar1 = param_1->writeCount;
+      iVar1 = critSect->writeCount;
     }
     return;
   }
@@ -122,22 +122,22 @@ Mem_NewDeleteHeap * __cdecl Mem_GetNewDeleteHeap(void)
 
 // 140DE63E0  Sys_UnlockRead  (qcommon/threads_interlock.h:89)
 
-void __cdecl Sys_UnlockRead(FastCriticalSection *param_1)
+void __cdecl Sys_UnlockRead(FastCriticalSection *critSect)
 
 {
-  if (param_1->readCount < 1) {
+  if (critSect->readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
                        ASSERT_TYPE_ASSERT,"( critSect->readCount ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)critSect & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x2c,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  param_1->readCount = param_1->readCount + -1;
+  critSect->readCount = critSect->readCount + -1;
   UNLOCK();
   return;
 }
@@ -145,40 +145,40 @@ void __cdecl Sys_UnlockRead(FastCriticalSection *param_1)
 
 // 140DE6090  Mem_NewDeleteHeap_Alloc  (memory/mem_newdeleteheap.cpp:97)
 
-void * __cdecl Mem_NewDeleteHeap_Alloc(ulong64 param_1)
+void * __cdecl Mem_NewDeleteHeap_Alloc(ulong64 size)
 
 {
   Mem_NewDeleteHeap *this;
   void *pvVar1;
   
   this = Mem_GetNewDeleteHeap();
-  pvVar1 = Mem_NewDeleteHeap::Alloc(this,param_1,8);
+  pvVar1 = Mem_NewDeleteHeap::Alloc(this,size,8);
   return pvVar1;
 }
 
 
 // 140DE60C0  Mem_NewDeleteHeap_AllocAligned  (memory/mem_newdeleteheap.cpp:104)
 
-void * __cdecl Mem_NewDeleteHeap_AllocAligned(ulong64 param_1,ulong64 param_2)
+void * __cdecl Mem_NewDeleteHeap_AllocAligned(ulong64 size,ulong64 align)
 
 {
   Mem_NewDeleteHeap *this;
   void *pvVar1;
   
   this = Mem_GetNewDeleteHeap();
-  pvVar1 = Mem_NewDeleteHeap::Alloc(this,param_1,param_2);
+  pvVar1 = Mem_NewDeleteHeap::Alloc(this,size,align);
   return pvVar1;
 }
 
 
 // 140DE6100  Mem_NewDeleteHeap_Free  (memory/mem_newdeleteheap.cpp:110)
 
-void __cdecl Mem_NewDeleteHeap_Free(void *param_1)
+void __cdecl Mem_NewDeleteHeap_Free(void *ptr)
 
 {
   Mem_NewDeleteHeap *this;
   
-  if (param_1 != (void *)0x0) {
+  if (ptr != (void *)0x0) {
     this = Mem_GetNewDeleteHeap();
     if (this->m_inited == false) {
                     /* WARNING: Subroutine does not return */
@@ -186,7 +186,7 @@ void __cdecl Mem_NewDeleteHeap_Free(void *param_1)
                          ASSERT_TYPE_ASSERT,"(m_inited)","%s");
     }
     Sys_LockWrite(&this->m_lock);
-    ntl::nxheap::free((nxheap *)this,param_1);
+    ntl::nxheap::free((nxheap *)this,ptr);
     Sys_UnlockWrite(&this->m_lock);
   }
   return;

@@ -31,18 +31,18 @@ _dynamic_initializer_for____s_Lua_LUIPostMatchPackage_PushScoreboardDataToLUIMod
 
 // 1425B0720  LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel  (lui/lui_cod_postmatch.cpp:116)
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -71,35 +71,35 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel(lua_Sta
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   bool bVar2;
+  ushort parentNodeIndex;
   ushort uVar3;
+  ushort nodeIndex;
   ushort uVar4;
-  ushort uVar5;
-  ushort uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
-  ushort uVar10;
-  ushort uVar11;
+  ushort nodeIndex_00;
+  ushort nodeIndex_01;
+  ushort nodeIndex_02;
+  ushort nodeIndex_03;
+  ushort nodeIndex_04;
+  int iVar5;
+  StatsSource statsSource;
+  uint uVar6;
+  int newValue;
+  int newValue_00;
+  int iVar7;
+  int iVar8;
+  XUID xuid;
+  DDLDef *pDVar9;
+  char *pcVar10;
+  char *pcVar11;
+  int index;
+  int newValue_01;
+  int newValue_02;
   int iVar12;
-  StatsSource SVar13;
-  uint uVar14;
-  int iVar15;
-  int iVar16;
-  int iVar17;
-  int iVar18;
-  XUID XVar19;
-  DDLDef *pDVar20;
-  char *pcVar21;
-  char *pcVar22;
-  int iVar23;
-  int iVar24;
-  int iVar25;
-  int iVar26;
   undefined1 auStackY_238 [32];
   int local_1f4;
   XUID local_1e8;
@@ -121,31 +121,31 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel_impl(lu
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_238;
-  iVar12 = lua_gettop(param_1);
-  if ((iVar12 != 1) || (iVar12 = lua_isnumber(param_1,1), iVar12 == 0)) {
+  iVar5 = lua_gettop(luaVM);
+  if ((iVar5 != 1) || (iVar5 = lua_isnumber(luaVM,1), iVar5 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PostMatch.PushScoreboardDataToLUIModel( controllerIndex )");
+    luaL_error(luaVM,"USAGE: PostMatch.PushScoreboardDataToLUIModel( controllerIndex )");
   }
-  iVar12 = lua_gettop(param_1);
-  if (iVar12 != 1) {
+  iVar5 = lua_gettop(luaVM);
+  if (iVar5 != 1) {
     return 0;
   }
-  iVar12 = lua_isnumber(param_1,1);
-  if (iVar12 == 0) {
+  iVar5 = lua_isnumber(luaVM,1);
+  if (iVar5 == 0) {
     return 0;
   }
-  iVar12 = lui_tointeger32(param_1,1);
-  uVar3 = LUI_Model_GetGlobalModel();
+  iVar5 = lui_tointeger32(luaVM,1);
+  parentNodeIndex = LUI_Model_GetGlobalModel();
   XUID::NullXUID();
-  bVar1 = Live_IsUserSignedIn(iVar12);
+  bVar1 = Live_IsUserSignedIn(iVar5);
   if (bVar1) {
-    XVar19 = Live_GetXuid((int)&local_1d8);
-    XUID::operator=(&local_1e8,(XUID *)XVar19.m_id);
+    xuid = Live_GetXuid((int)&local_1d8);
+    XUID::operator=(&local_1e8,(XUID *)xuid.m_id);
   }
-  pDVar20 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
-  DDL_GetRootState(&local_70,pDVar20);
-  SVar13 = LiveStorage_GetActiveStatsSource(iVar12);
-  CL_PlayerData_GetDDLBuffer(&local_a0,iVar12,SVar13,STATSGROUP_COMMON);
+  pDVar9 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
+  DDL_GetRootState(&local_70,pDVar9);
+  statsSource = LiveStorage_GetActiveStatsSource(iVar5);
+  CL_PlayerData_GetDDLBuffer(&local_a0,iVar5,statsSource,STATSGROUP_COMMON);
   local_110[0] = false;
   local_110._4_4_ = 0;
   local_110._8_4_ = -1;
@@ -155,183 +155,188 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushScoreboardDataToLUIModel_impl(lu
   local_170[0] = false;
   local_170._4_4_ = 0;
   local_170._8_4_ = -1;
-  uVar14 = SL_GetRawHash(scr_const.round);
-  DDL_MoveToNameByHash((DDLState *)local_110,(DDLState *)local_170,uVar14,(char *)0x0);
+  uVar6 = SL_GetRawHash(scr_const.round);
+  DDL_MoveToNameByHash((DDLState *)local_110,(DDLState *)local_170,uVar6,(char *)0x0);
   local_1d0._16_16_ = (undefined1  [16])0x0;
   local_1d0[0] = false;
   local_1d0._4_4_ = 0;
   local_1d0._8_4_ = -1;
-  uVar14 = SL_GetRawHash(scr_const.scoreboardType);
-  DDL_MoveToNameByHash((DDLState *)local_170,(DDLState *)local_1d0,uVar14,(char *)0x0);
-  pcVar21 = DDL_GetEnum((DDLState *)local_1d0,&local_a0);
-  local_1e0 = pcVar21;
-  uVar14 = SL_GetRawHash(scr_const.map);
-  DDL_MoveToNameByHash((DDLState *)local_170,(DDLState *)local_1d0,uVar14,(char *)0x0);
-  pcVar22 = DDL_GetString((DDLState *)local_1d0,&local_a0);
-  pcVar22 = UI_GetMapDisplayName(pcVar22);
-  uVar4 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.mapName");
-  LUI_Model_SetString(uVar4,pcVar22);
-  uVar14 = SL_GetRawHash(scr_const.gameMode);
-  DDL_MoveToNameByHash((DDLState *)local_170,(DDLState *)local_1d0,uVar14,(char *)0x0);
-  pcVar22 = DDL_GetEnum((DDLState *)local_1d0,&local_a0);
-  uVar4 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.gameType");
-  LUI_Model_SetString(uVar4,pcVar22);
+  uVar6 = SL_GetRawHash(scr_const.scoreboardType);
+  DDL_MoveToNameByHash((DDLState *)local_170,(DDLState *)local_1d0,uVar6,(char *)0x0);
+  pcVar10 = DDL_GetEnum((DDLState *)local_1d0,&local_a0);
+  local_1e0 = pcVar10;
+  uVar6 = SL_GetRawHash(scr_const.map);
+  DDL_MoveToNameByHash((DDLState *)local_170,(DDLState *)local_1d0,uVar6,(char *)0x0);
+  pcVar11 = DDL_GetString((DDLState *)local_1d0,&local_a0);
+  pcVar11 = UI_GetMapDisplayName(pcVar11);
+  uVar3 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.mapName");
+  LUI_Model_SetString(uVar3,pcVar11);
+  uVar6 = SL_GetRawHash(scr_const.gameMode);
+  DDL_MoveToNameByHash((DDLState *)local_170,(DDLState *)local_1d0,uVar6,(char *)0x0);
+  pcVar11 = DDL_GetEnum((DDLState *)local_1d0,&local_a0);
+  uVar3 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.gameType");
+  LUI_Model_SetString(uVar3,pcVar11);
   DDL_MoveToName((DDLState *)local_170,(DDLState *)local_1d0,"timePlayed");
-  iVar12 = DDL_GetInt((DDLState *)local_1d0,&local_a0);
-  uVar4 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.gameTime");
-  LUI_CoD_FormatDuration(iVar12 * 1000,10,local_50,false);
-  LUI_Model_SetString(uVar4,local_50);
-  uVar5 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.myTeam");
-  uVar6 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.myTeam.position");
-  uVar7 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.myPlayerIndex");
-  uVar8 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.players.numFFAPlayers");
-  uVar9 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.players.numPlayersTeamA");
-  uVar10 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.players.numPlayersTeamB");
-  uVar4 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.friendlyScore");
-  uVar11 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.scoreBoard.enemyScore");
-  LUI_Model_SetInt(uVar6,0);
+  iVar5 = DDL_GetInt((DDLState *)local_1d0,&local_a0);
+  uVar3 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.gameTime");
+  LUI_CoD_FormatDuration(iVar5 * 1000,10,local_50,false);
+  LUI_Model_SetString(uVar3,local_50);
+  nodeIndex = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.scoreBoard.myTeam");
+  uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.scoreBoard.myTeam.position");
+  nodeIndex_00 = LUI_Model_CreateModelFromPath
+                           (parentNodeIndex,"frontEnd.AAR.scoreBoard.myPlayerIndex");
+  nodeIndex_01 = LUI_Model_CreateModelFromPath
+                           (parentNodeIndex,"frontEnd.AAR.scoreBoard.players.numFFAPlayers");
+  nodeIndex_02 = LUI_Model_CreateModelFromPath
+                           (parentNodeIndex,"frontEnd.AAR.scoreBoard.players.numPlayersTeamA");
+  nodeIndex_03 = LUI_Model_CreateModelFromPath
+                           (parentNodeIndex,"frontEnd.AAR.scoreBoard.players.numPlayersTeamB");
+  uVar3 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.scoreBoard.friendlyScore");
+  nodeIndex_04 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.scoreBoard.enemyScore")
+  ;
+  LUI_Model_SetInt(uVar4,0);
   if (cls.matchData.def[0] == '\0') {
     LUI_Interface_DebugPrint("Didn\'t have the match data");
-    LUI_Model_SetInt(uVar5,2);
-    LUI_Model_SetInt(uVar7,0);
-    LUI_Model_SetInt(uVar8,0);
-    LUI_Model_SetInt(uVar9,0);
-    LUI_Model_SetInt(uVar10,0);
-    LUI_Model_SetInt(uVar4,0);
-    iVar16 = 0;
-    uVar4 = uVar11;
+    LUI_Model_SetInt(nodeIndex,2);
+    LUI_Model_SetInt(nodeIndex_00,0);
+    LUI_Model_SetInt(nodeIndex_01,0);
+    LUI_Model_SetInt(nodeIndex_02,0);
+    LUI_Model_SetInt(nodeIndex_03,0);
+    LUI_Model_SetInt(uVar3,0);
+    newValue_00 = 0;
+    uVar3 = nodeIndex_04;
     goto LAB_1425b0fcd;
   }
-  if (pcVar21 == (char *)0x0) {
+  if (pcVar10 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_postmatch.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(scoreboardType)","%s");
   }
-  pDVar20 = Com_DDL_LoadAsset(cls.matchData.def);
-  iVar23 = 0;
+  pDVar9 = Com_DDL_LoadAsset(cls.matchData.def);
+  index = 0;
   Com_DDL_CreateContext
-            (cls.matchData.data,24000,pDVar20,&local_f0,
+            (cls.matchData.data,24000,pDVar9,&local_f0,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-  DDL_GetRootState(&local_c0,pDVar20);
+  DDL_GetRootState(&local_c0,pDVar9);
   local_190._16_16_ = (undefined1  [16])0x0;
   local_190[0] = false;
   local_190._4_4_ = 0;
   local_190._8_4_ = -1;
-  uVar14 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
-  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_190,uVar14,(char *)0x0);
-  iVar12 = DDL_GetInt((DDLState *)local_190,&local_f0);
-  if (200 < iVar12) {
+  uVar6 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
+  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_190,uVar6,(char *)0x0);
+  iVar5 = DDL_GetInt((DDLState *)local_190,&local_f0);
+  if (200 < iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_postmatch.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(playerCount <= 200)","%s");
   }
-  uVar14 = SL_GetRawHash(scr_const.alliesScore);
-  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_190,uVar14,(char *)0x0);
-  iVar15 = DDL_GetInt((DDLState *)local_190,&local_f0);
-  uVar14 = SL_GetRawHash(scr_const.axisScore);
-  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_190,uVar14,(char *)0x0);
-  iVar16 = DDL_GetInt((DDLState *)local_190,&local_f0);
+  uVar6 = SL_GetRawHash(scr_const.alliesScore);
+  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_190,uVar6,(char *)0x0);
+  newValue = DDL_GetInt((DDLState *)local_190,&local_f0);
+  uVar6 = SL_GetRawHash(scr_const.axisScore);
+  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_190,uVar6,(char *)0x0);
+  newValue_00 = DDL_GetInt((DDLState *)local_190,&local_f0);
   local_130._16_16_ = (undefined1  [16])0x0;
   local_130[0] = false;
   local_130._4_4_ = 0;
   local_130._8_4_ = -1;
-  uVar14 = SL_GetRawHash(scr_const.players);
-  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_130,uVar14,(char *)0x0);
-  iVar17 = DDL_StateGetArraySize((DDLState *)local_130);
+  uVar6 = SL_GetRawHash(scr_const.players);
+  DDL_MoveToNameByHash(&local_c0,(DDLState *)local_130,uVar6,(char *)0x0);
+  iVar7 = DDL_StateGetArraySize((DDLState *)local_130);
   local_1f4 = 0;
   bVar1 = false;
-  iVar24 = iVar23;
-  iVar25 = iVar23;
-  iVar26 = iVar23;
-  if (iVar12 < iVar17) {
-    iVar17 = iVar12;
+  newValue_01 = index;
+  newValue_02 = index;
+  iVar12 = index;
+  if (iVar5 < iVar7) {
+    iVar7 = iVar5;
   }
   do {
-    iVar12 = 0;
-    if (iVar17 <= iVar23) break;
+    iVar5 = 0;
+    if (iVar7 <= index) break;
     local_150[0] = false;
     local_150._4_4_ = 0;
     local_150._8_4_ = -1;
     local_150._16_16_ = (undefined1  [16])0x0;
-    DDL_MoveToIndex((DDLState *)local_130,(DDLState *)local_150,iVar23);
+    DDL_MoveToIndex((DDLState *)local_130,(DDLState *)local_150,index);
     local_1b0._16_16_ = (undefined1  [16])0x0;
     local_1b0[0] = false;
     local_1b0._4_4_ = 0;
     local_1b0._8_4_ = -1;
-    uVar14 = SL_GetRawHash(scr_const.team);
-    DDL_MoveToNameByHash((DDLState *)local_150,(DDLState *)local_1b0,uVar14,(char *)0x0);
-    pcVar21 = DDL_GetEnum((DDLState *)local_1b0,&local_f0);
-    iVar18 = I_strcmp(local_1e0,"neutral");
-    if (iVar18 == 0) {
-      iVar24 = iVar24 + 1;
-      iVar12 = 0;
+    uVar6 = SL_GetRawHash(scr_const.team);
+    DDL_MoveToNameByHash((DDLState *)local_150,(DDLState *)local_1b0,uVar6,(char *)0x0);
+    pcVar10 = DDL_GetEnum((DDLState *)local_1b0,&local_f0);
+    iVar8 = I_strcmp(local_1e0,"neutral");
+    if (iVar8 == 0) {
+      newValue_01 = newValue_01 + 1;
+      iVar5 = 0;
     }
     else {
-      iVar18 = I_strcmp(pcVar21,"allies");
-      if (iVar18 == 0) {
-        iVar25 = iVar25 + 1;
-        iVar12 = 2;
+      iVar8 = I_strcmp(pcVar10,"allies");
+      if (iVar8 == 0) {
+        newValue_02 = newValue_02 + 1;
+        iVar5 = 2;
       }
       else {
-        iVar18 = I_strcmp(pcVar21,"axis");
-        if (iVar18 == 0) {
+        iVar8 = I_strcmp(pcVar10,"axis");
+        if (iVar8 == 0) {
           local_1f4 = local_1f4 + 1;
-          iVar12 = 1;
+          iVar5 = 1;
         }
         else {
-          iVar18 = I_strcmp(pcVar21,"none");
-          if (iVar18 == 0) {
-            iVar17 = iVar17 + 1;
+          iVar8 = I_strcmp(pcVar10,"none");
+          if (iVar8 == 0) {
+            iVar7 = iVar7 + 1;
           }
         }
       }
     }
-    uVar14 = SL_GetRawHash(scr_const.xuidHigh);
-    DDL_MoveToNameByHash((DDLState *)local_150,(DDLState *)local_1b0,uVar14,(char *)0x0);
+    uVar6 = SL_GetRawHash(scr_const.xuidHigh);
+    DDL_MoveToNameByHash((DDLState *)local_150,(DDLState *)local_1b0,uVar6,(char *)0x0);
     DDL_GetInt((DDLState *)local_1b0,&local_f0);
-    uVar14 = SL_GetRawHash(scr_const.xuidLow);
-    DDL_MoveToNameByHash((DDLState *)local_150,(DDLState *)local_1b0,uVar14,(char *)0x0);
+    uVar6 = SL_GetRawHash(scr_const.xuidLow);
+    DDL_MoveToNameByHash((DDLState *)local_150,(DDLState *)local_1b0,uVar6,(char *)0x0);
     DDL_GetInt((DDLState *)local_1b0,&local_f0);
     XUID::FromUInt64((ulong64)&local_1d8);
     bVar2 = XUID::operator==(&local_1e8,&local_1d8);
     if (bVar2) {
       bVar1 = true;
-      LUI_Model_SetInt(uVar5,iVar12);
-      LUI_Model_SetInt(uVar7,iVar23);
-      iVar18 = I_strcmp(local_1e0,"multiteam");
-      iVar26 = iVar12;
-      if (iVar18 == 0) {
+      LUI_Model_SetInt(nodeIndex,iVar5);
+      LUI_Model_SetInt(nodeIndex_00,index);
+      iVar8 = I_strcmp(local_1e0,"multiteam");
+      iVar12 = iVar5;
+      if (iVar8 == 0) {
         DDL_MoveToName((DDLState *)local_150,(DDLState *)local_1b0,"timeplayed");
-        iVar12 = DDL_GetInt((DDLState *)local_1b0,&local_f0);
-        uVar6 = LUI_Model_CreateModelFromPath(uVar3,"frontEnd.AAR.gameTime");
-        LUI_CoD_FormatDuration(iVar12 * 1000,10,local_40,false);
-        LUI_Model_SetString(uVar6,local_40);
+        iVar5 = DDL_GetInt((DDLState *)local_1b0,&local_f0);
+        uVar4 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.gameTime");
+        LUI_CoD_FormatDuration(iVar5 * 1000,10,local_40,false);
+        LUI_Model_SetString(uVar4,local_40);
       }
     }
-    iVar23 = iVar23 + 1;
-  } while (iVar23 < 200);
+    index = index + 1;
+  } while (index < 200);
   if (!bVar1) {
     XUID::ToString(&local_1e8);
     LUI_Interface_DebugPrint("Didn\'t find the player %s\n");
   }
-  LUI_Model_SetInt(uVar8,iVar24);
-  LUI_Model_SetInt(uVar9,iVar25);
-  LUI_Model_SetInt(uVar10,local_1f4);
-  if (iVar26 != 0) {
-    if (iVar26 == 1) {
-      LUI_Model_SetInt(uVar11,iVar15);
+  LUI_Model_SetInt(nodeIndex_01,newValue_01);
+  LUI_Model_SetInt(nodeIndex_02,newValue_02);
+  LUI_Model_SetInt(nodeIndex_03,local_1f4);
+  if (iVar12 != 0) {
+    if (iVar12 == 1) {
+      LUI_Model_SetInt(nodeIndex_04,newValue);
       goto LAB_1425b0fcd;
     }
-    if (iVar26 != 2) {
-      LUI_Model_SetInt(uVar11,0);
-      iVar16 = 0;
+    if (iVar12 != 2) {
+      LUI_Model_SetInt(nodeIndex_04,0);
+      newValue_00 = 0;
       goto LAB_1425b0fcd;
     }
   }
-  LUI_Model_SetInt(uVar4,iVar15);
-  uVar4 = uVar11;
+  LUI_Model_SetInt(uVar3,newValue);
+  uVar3 = nodeIndex_04;
 LAB_1425b0fcd:
-  LUI_Model_SetInt(uVar4,iVar16);
+  LUI_Model_SetInt(uVar3,newValue_00);
   return 0;
 }
 
@@ -351,18 +356,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIPostMatchPackage_GetPlayerMatc
 
 // 1425ACEF0  LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData  (lui/lui_cod_postmatch.cpp:342)
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -391,7 +396,7 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData(lua_State *p
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -400,11 +405,11 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_Sta
   ushort uVar4;
   int iVar5;
   uint uVar6;
-  XUID XVar7;
-  DDLDef *pDVar8;
-  char *pcVar9;
-  scr_string_t sVar10;
-  int iVar11;
+  XUID xuid;
+  DDLDef *def;
+  char *pcVar7;
+  scr_string_t sVar8;
+  int iVar9;
   undefined1 auStackY_1c8 [32];
   undefined1 local_198 [16];
   undefined1 local_188 [16];
@@ -434,39 +439,39 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_Sta
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  iVar5 = lua_gettop(param_1);
-  if ((iVar5 != 1) || (iVar5 = lua_isnumber(param_1,1), iVar5 == 0)) {
+  iVar5 = lua_gettop(luaVM);
+  if ((iVar5 != 1) || (iVar5 = lua_isnumber(luaVM,1), iVar5 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PostMatch.GetPlayerMatchStatsData( controllerIndex )");
+    luaL_error(luaVM,"USAGE: PostMatch.GetPlayerMatchStatsData( controllerIndex )");
   }
-  iVar5 = lua_gettop(param_1);
-  if (((iVar5 == 1) && (iVar5 = lua_isnumber(param_1,1), iVar5 != 0)) &&
+  iVar5 = lua_gettop(luaVM);
+  if (((iVar5 == 1) && (iVar5 = lua_isnumber(luaVM,1), iVar5 != 0)) &&
      (cls.matchData.def[0] != '\0')) {
-    iVar5 = lui_tointeger32(param_1,1);
+    iVar5 = lui_tointeger32(luaVM,1);
     XUID::XUID(&local_150);
     bVar1 = Live_IsUserSignedIn(iVar5);
     if (bVar1) {
-      XVar7 = Live_GetXuid((int)&local_158);
-      XUID::operator=(&local_150,(XUID *)XVar7.m_id);
+      xuid = Live_GetXuid((int)&local_158);
+      XUID::operator=(&local_150,(XUID *)xuid.m_id);
     }
-    pDVar8 = Com_DDL_LoadAsset(cls.matchData.def);
+    def = Com_DDL_LoadAsset(cls.matchData.def);
     iVar5 = 0;
     Com_DDL_CreateContext
-              (cls.matchData.data,24000,pDVar8,&local_148,
+              (cls.matchData.data,24000,def,&local_148,
                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
     local_118[0] = false;
-    iVar11 = 0;
+    iVar9 = 0;
     local_118._4_4_ = 0;
     local_108 = (undefined1  [16])0x0;
     local_118._8_4_ = -1;
-    DDL_GetRootState(&local_f8,pDVar8);
+    DDL_GetRootState(&local_f8,def);
     GVar2 = Com_GameMode_GetActiveGameMode();
     bVar1 = GVar2 == CP;
-    sVar10 = scr_const.players;
+    sVar8 = scr_const.players;
     if (bVar1) {
-      sVar10 = scr_const.player;
+      sVar8 = scr_const.player;
     }
-    uVar6 = SL_GetRawHash(sVar10);
+    uVar6 = SL_GetRawHash(sVar8);
     DDL_MoveToNameByHash(&local_f8,(DDLState *)local_118,uVar6,(char *)0x0);
     do {
       local_178[0] = false;
@@ -485,58 +490,58 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_Sta
       DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
       DDL_GetInt((DDLState *)local_198,&local_148);
       XUID::FromUInt64((ulong64)&local_158);
-      pcVar9 = XUID::ToString(&local_158);
-      Core_strcpy(local_4c,0x15,pcVar9);
+      pcVar7 = XUID::ToString(&local_158);
+      Core_strcpy(local_4c,0x15,pcVar7);
       bVar3 = XUID::operator==(&local_150,&local_158);
       if (bVar3) {
         uVar6 = SL_GetRawHash(scr_const.username);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
         local_60 = DDL_GetString((DDLState *)local_198,&local_148);
-        sVar10 = scr_const.score;
+        sVar8 = scr_const.score;
         if (bVar1) {
-          sVar10 = scr_const.currency_earned;
+          sVar8 = scr_const.currency_earned;
         }
-        uVar6 = SL_GetRawHash(sVar10);
+        uVar6 = SL_GetRawHash(sVar8);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
         local_d0 = DDL_GetInt((DDLState *)local_198,&local_148);
         if (bVar1) {
           uVar6 = SL_GetRawHash(scr_const.total_headshots);
           DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
           local_34 = DDL_GetInt((DDLState *)local_198,&local_148);
-          sVar10 = scr_const.zombie_death;
+          sVar8 = scr_const.zombie_death;
         }
         else {
           uVar6 = SL_GetRawHash(scr_const.assists);
           DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
           uVar4 = DDL_GetShort((DDLState *)local_198,&local_148);
           local_a8 = (uint)uVar4;
-          sVar10 = scr_const.kills;
+          sVar8 = scr_const.kills;
         }
-        uVar6 = SL_GetRawHash(sVar10);
+        uVar6 = SL_GetRawHash(sVar8);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
         uVar4 = DDL_GetShort((DDLState *)local_198,&local_148);
-        sVar10 = scr_const.deaths;
+        sVar8 = scr_const.deaths;
         if (bVar1) {
-          sVar10 = scr_const.entering_afterlife_arcade;
+          sVar8 = scr_const.entering_afterlife_arcade;
         }
         local_bc = (uint)uVar4;
-        uVar6 = SL_GetRawHash(sVar10);
+        uVar6 = SL_GetRawHash(sVar8);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
         uVar4 = DDL_GetShort((DDLState *)local_198,&local_148);
-        sVar10 = scr_const.extrascore0;
+        sVar8 = scr_const.extrascore0;
         if (bVar1) {
-          sVar10 = scr_const.dropped_to_last_stand;
+          sVar8 = scr_const.dropped_to_last_stand;
         }
         local_c8 = (uint)uVar4;
-        uVar6 = SL_GetRawHash(sVar10);
+        uVar6 = SL_GetRawHash(sVar8);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
         uVar4 = DDL_GetShort((DDLState *)local_198,&local_148);
-        sVar10 = scr_const.extrascore1;
+        sVar8 = scr_const.extrascore1;
         if (bVar1) {
-          sVar10 = scr_const.revived_another_player;
+          sVar8 = scr_const.revived_another_player;
         }
         local_a4 = (uint)uVar4;
-        uVar6 = SL_GetRawHash(sVar10);
+        uVar6 = SL_GetRawHash(sVar8);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
         uVar4 = DDL_GetShort((DDLState *)local_198,&local_148);
         local_a0 = (uint)uVar4;
@@ -558,18 +563,18 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_Sta
         local_b4 = (uint)uVar4;
         uVar6 = SL_GetRawHash(scr_const.clanTag);
         DDL_MoveToNameByHash((DDLState *)local_178,(DDLState *)local_198,uVar6,(char *)0x0);
-        pcVar9 = DDL_GetString((DDLState *)local_198,&local_148);
-        Core_strcpy(local_58,0xc,pcVar9);
+        pcVar7 = DDL_GetString((DDLState *)local_198,&local_148);
+        Core_strcpy(local_58,0xc,pcVar7);
         DDL_MoveToName((DDLState *)local_178,(DDLState *)local_198,"timeplayed");
         iVar5 = DDL_GetInt((DDLState *)local_198,&local_148);
         if (0 < iVar5) {
-          iVar11 = local_d0 / (iVar5 / 60000);
+          iVar9 = local_d0 / (iVar5 / 60000);
         }
         break;
       }
       iVar5 = iVar5 + 1;
     } while (iVar5 < 200);
-    lua_createtable(param_1,0,0x10);
+    lua_createtable(luaVM,0,0x10);
     LUI_SetTableInt("clientNum",(longlong)local_d8,LUI_luaVM);
     LUI_SetTableInt("rank",(longlong)(int)(local_b8 + local_b4),LUI_luaVM);
     LUI_SetTableInt("baseRank",(longlong)(int)local_b8,LUI_luaVM);
@@ -588,7 +593,7 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetPlayerMatchStatsData_impl(lua_Sta
     LUI_SetTableString("clanTag",local_58,LUI_luaVM);
     LUI_SetTableString("xuid",local_4c,LUI_luaVM);
     LUI_SetTableInt("headShots",(longlong)local_34,LUI_luaVM);
-    LUI_SetTableInt("scorePerMin",(longlong)iVar11,LUI_luaVM);
+    LUI_SetTableInt("scorePerMin",(longlong)iVar9,LUI_luaVM);
     iVar5 = 1;
   }
   else {
@@ -613,18 +618,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIPostMatchPackage_GetScoreboard
 
 // 1425AD8D0  LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData  (lui/lui_cod_postmatch.cpp:491)
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -659,7 +664,7 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData(lua_State *para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State *luaVM)
 
 {
   char cVar1;
@@ -674,22 +679,22 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State 
   int iVar10;
   uint uVar11;
   int iVar12;
-  StatsSource SVar13;
-  uint uVar14;
-  int iVar15;
-  DDLDef *pDVar16;
-  char *pcVar17;
-  XUID XVar18;
+  StatsSource statsSource;
+  uint uVar13;
+  int iVar14;
+  DDLDef *pDVar15;
+  char *pcVar16;
+  XUID XVar17;
+  char *pcVar18;
   char *pcVar19;
-  char *pcVar20;
-  PartyData *pPVar21;
-  scr_string_t sVar22;
-  lua_State *plVar23;
-  int *piVar24;
-  longlong lVar25;
-  longlong lVar26;
-  int iVar27;
-  bool bVar28;
+  PartyData *party;
+  scr_string_t sVar20;
+  lua_State *luaVM_00;
+  int *piVar21;
+  longlong lVar22;
+  longlong lVar23;
+  int index;
+  bool bVar24;
   undefined1 auStackY_13c78 [32];
   LUIScoreCompare LStack_13c37;
   int iStack_13c34;
@@ -726,25 +731,25 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_13c78;
-  plStack_13b98 = param_1;
-  iVar10 = lua_gettop(param_1);
-  if (((iVar10 != 2) || (iVar10 = lua_isnumber(param_1,1), iVar10 == 0)) ||
-     (iVar10 = lua_isnumber(param_1,2), iVar10 == 0)) {
+  plStack_13b98 = luaVM;
+  iVar10 = lua_gettop(luaVM);
+  if (((iVar10 != 2) || (iVar10 = lua_isnumber(luaVM,1), iVar10 == 0)) ||
+     (iVar10 = lua_isnumber(luaVM,2), iVar10 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PostMatch.GetScoreboardRowData( controllerIndex, team )");
+    luaL_error(luaVM,"USAGE: PostMatch.GetScoreboardRowData( controllerIndex, team )");
   }
-  iVar10 = lua_gettop(param_1);
-  if (((iVar10 == 2) && (iVar10 = lua_isnumber(param_1,1), iVar10 != 0)) &&
-     (iVar10 = lua_isnumber(param_1,2), iVar10 != 0)) {
-    iVar10 = lui_tointeger32(param_1,1);
-    uStack_13bf0 = lui_tointeger32(param_1,2);
+  iVar10 = lua_gettop(luaVM);
+  if (((iVar10 == 2) && (iVar10 = lua_isnumber(luaVM,1), iVar10 != 0)) &&
+     (iVar10 = lua_isnumber(luaVM,2), iVar10 != 0)) {
+    iVar10 = lui_tointeger32(luaVM,1);
+    uStack_13bf0 = lui_tointeger32(luaVM,2);
     if (cls.matchData.def[0] != '\0') {
-      pDVar16 = Com_DDL_LoadAsset(cls.matchData.def);
-      iVar27 = 0;
+      pDVar15 = Com_DDL_LoadAsset(cls.matchData.def);
+      index = 0;
       Com_DDL_CreateContext
-                (cls.matchData.data,24000,pDVar16,&DStack_13be0,
+                (cls.matchData.data,24000,pDVar15,&DStack_13be0,
                  (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      DDL_GetRootState(&DStack_13ae8,pDVar16);
+      DDL_GetRootState(&DStack_13ae8,pDVar15);
       auStack_13b70 = (undefined1  [16])0x0;
       auStack_13b88[8] = false;
       iStack_13b7c = 0;
@@ -752,10 +757,10 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State 
       uVar11 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
       DDL_MoveToNameByHash(&DStack_13ae8,(DDLState *)(auStack_13b88 + 8),uVar11,(char *)0x0);
       iVar12 = DDL_GetInt((DDLState *)(auStack_13b88 + 8),&DStack_13be0);
-      pDVar16 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
-      DDL_GetRootState(&DStack_13ac8,pDVar16);
-      SVar13 = LiveStorage_GetActiveStatsSource(iVar10);
-      CL_PlayerData_GetDDLBuffer(&DStack_13aa8,iVar10,SVar13,STATSGROUP_COMMON);
+      pDVar15 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
+      DDL_GetRootState(&DStack_13ac8,pDVar15);
+      statsSource = LiveStorage_GetActiveStatsSource(iVar10);
+      CL_PlayerData_GetDDLBuffer(&DStack_13aa8,iVar10,statsSource,STATSGROUP_COMMON);
       auStack_13b60[0] = false;
       auStack_13b60._4_4_ = 0;
       auStack_13b60._8_4_ = -1;
@@ -770,14 +775,14 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State 
       uVar11 = SL_GetRawHash(scr_const.scoreboardType);
       DDL_MoveToNameByHash
                 ((DDLState *)auStack_13b40,(DDLState *)(auStack_13b88 + 8),uVar11,(char *)0x0);
-      pcVar17 = DDL_GetEnum((DDLState *)(auStack_13b88 + 8),&DStack_13aa8);
+      pcVar16 = DDL_GetEnum((DDLState *)(auStack_13b88 + 8),&DStack_13aa8);
       GVar5 = Com_GameMode_GetActiveGameMode();
-      bVar28 = GVar5 == CP;
+      bVar24 = GVar5 == CP;
       iStack_13c34 = 0;
       auStack_13b20[0] = false;
-      sVar22 = scr_const.players;
-      if (bVar28) {
-        sVar22 = scr_const.player;
+      sVar20 = scr_const.players;
+      if (bVar24) {
+        sVar20 = scr_const.player;
       }
       auStack_13b20[4] = '\0';
       auStack_13b20[5] = '\0';
@@ -785,7 +790,7 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State 
       auStack_13b20[7] = '\0';
       auStack_13b20._8_4_ = -1;
       auStack_13b10 = (undefined1  [16])0x0;
-      uVar11 = SL_GetRawHash(sVar22);
+      uVar11 = SL_GetRawHash(sVar20);
       bVar6 = DDL_MoveToNameByHash(&DStack_13ae8,(DDLState *)auStack_13b20,uVar11,(char *)0x0);
       if (!bVar6) {
         Com_PrintWarning(0x19,
@@ -796,175 +801,175 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_GetScoreboardRowData_impl(lua_State 
       XUID::NullXUID();
       bVar6 = Live_IsUserSignedIn(iVar10);
       if (bVar6) {
-        XVar18 = Live_GetXuid((int)auStack_13b00);
-        XUID::operator=(&XStack_13bb0,(XUID *)XVar18.m_id);
+        XVar17 = Live_GetXuid((int)auStack_13b00);
+        XUID::operator=(&XStack_13bb0,(XUID *)XVar17.m_id);
       }
-      piVar24 = &local_89b8[0].scoreInfo.score;
-      iVar10 = iVar27;
+      piVar21 = &local_89b8[0].scoreInfo.score;
+      iVar10 = index;
       do {
-        uVar14 = 0;
+        uVar13 = 0;
         uVar11 = 0;
-        if (iVar12 <= iVar27) break;
+        if (iVar12 <= index) break;
         auStack_13c10[0] = false;
         auStack_13c10._4_4_ = 0;
         auStack_13c10._8_4_ = -1;
         auStack_13c00 = (undefined1  [16])0x0;
-        DDL_MoveToIndex((DDLState *)auStack_13b20,(DDLState *)auStack_13c10,iVar27);
+        DDL_MoveToIndex((DDLState *)auStack_13b20,(DDLState *)auStack_13c10,index);
         auStack_13c30[0] = false;
         auStack_13c30._4_4_ = 0;
         auStack_13c30._8_4_ = -1;
         LStack_13c37 = (LUIScoreCompare)0x0;
         auStack_13c20 = (undefined1  [16])0x0;
-        if (bVar28) {
+        if (bVar24) {
 LAB_1425adde5:
-          uVar14 = SL_GetRawHash(scr_const.username);
+          uVar13 = SL_GetRawHash(scr_const.username);
           DDL_MoveToNameByHash
-                    ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
-          pcVar19 = DDL_GetString((DDLState *)auStack_13c30,&DStack_13be0);
-          if ((pcVar19 != (char *)0x0) && (iVar15 = I_strcmp(pcVar19,""), iVar15 != 0)) {
-            *(char **)(piVar24 + 0x1c) = pcVar19;
-            sVar22 = scr_const.score;
-            if (bVar28) {
-              sVar22 = scr_const.currency_earned;
+                    ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
+          pcVar18 = DDL_GetString((DDLState *)auStack_13c30,&DStack_13be0);
+          if ((pcVar18 != (char *)0x0) && (iVar14 = I_strcmp(pcVar18,""), iVar14 != 0)) {
+            *(char **)(piVar21 + 0x1c) = pcVar18;
+            sVar20 = scr_const.score;
+            if (bVar24) {
+              sVar20 = scr_const.currency_earned;
             }
-            uVar14 = SL_GetRawHash(sVar22);
+            uVar13 = SL_GetRawHash(sVar20);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             iVar10 = DDL_GetInt((DDLState *)auStack_13c30,&DStack_13be0);
-            *piVar24 = iVar10;
-            if (bVar28) {
-              uVar14 = SL_GetRawHash(scr_const.total_headshots);
+            *piVar21 = iVar10;
+            if (bVar24) {
+              uVar13 = SL_GetRawHash(scr_const.total_headshots);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               iVar10 = DDL_GetInt((DDLState *)auStack_13c30,&DStack_13be0);
-              piVar24[0x27] = iVar10;
-              sVar22 = scr_const.zombie_death;
+              piVar21[0x27] = iVar10;
+              sVar20 = scr_const.zombie_death;
             }
             else {
-              uVar14 = SL_GetRawHash(scr_const.assists);
+              uVar13 = SL_GetRawHash(scr_const.assists);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-              piVar24[10] = (uint)uVar9;
-              uVar14 = SL_GetRawHash(scr_const.isBot);
+              piVar21[10] = (uint)uVar9;
+              uVar13 = SL_GetRawHash(scr_const.isBot);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               bVar6 = DDL_GetBool((DDLState *)auStack_13c30,&DStack_13be0);
-              *(bool *)(piVar24 + 4) = bVar6;
-              sVar22 = scr_const.kills;
+              *(bool *)(piVar21 + 4) = bVar6;
+              sVar20 = scr_const.kills;
             }
-            uVar14 = SL_GetRawHash(sVar22);
+            uVar13 = SL_GetRawHash(sVar20);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-            sVar22 = scr_const.deaths;
-            if (bVar28) {
-              sVar22 = scr_const.entering_afterlife_arcade;
+            sVar20 = scr_const.deaths;
+            if (bVar24) {
+              sVar20 = scr_const.entering_afterlife_arcade;
             }
-            piVar24[5] = (uint)uVar9;
-            uVar14 = SL_GetRawHash(sVar22);
+            piVar21[5] = (uint)uVar9;
+            uVar13 = SL_GetRawHash(sVar20);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-            sVar22 = scr_const.extrascore0;
-            if (bVar28) {
-              sVar22 = scr_const.dropped_to_last_stand;
+            sVar20 = scr_const.extrascore0;
+            if (bVar24) {
+              sVar20 = scr_const.dropped_to_last_stand;
             }
-            piVar24[2] = (uint)uVar9;
-            uVar14 = SL_GetRawHash(sVar22);
+            piVar21[2] = (uint)uVar9;
+            uVar13 = SL_GetRawHash(sVar20);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-            sVar22 = scr_const.extrascore1;
-            if (bVar28) {
-              sVar22 = scr_const.revived_another_player;
+            sVar20 = scr_const.extrascore1;
+            if (bVar24) {
+              sVar20 = scr_const.revived_another_player;
             }
-            piVar24[0xb] = (uint)uVar9;
-            uVar14 = SL_GetRawHash(sVar22);
+            piVar21[0xb] = (uint)uVar9;
+            uVar13 = SL_GetRawHash(sVar20);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-            piVar24[0xc] = (uint)uVar9;
-            if (!bVar28) {
-              uVar14 = SL_GetRawHash(scr_const.extrascore2);
+            piVar21[0xc] = (uint)uVar9;
+            if (!bVar24) {
+              uVar13 = SL_GetRawHash(scr_const.extrascore2);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-              piVar24[0xd] = (uint)uVar9;
-              uVar14 = SL_GetRawHash(scr_const.extrascore3);
+              piVar21[0xd] = (uint)uVar9;
+              uVar13 = SL_GetRawHash(scr_const.extrascore3);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-              piVar24[0xe] = (uint)uVar9;
-              uVar14 = SL_GetRawHash(scr_const.extrascore4);
+              piVar21[0xe] = (uint)uVar9;
+              uVar13 = SL_GetRawHash(scr_const.extrascore4);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-              piVar24[0xf] = (uint)uVar9;
-              uVar14 = SL_GetRawHash(scr_const.extrascore5);
+              piVar21[0xf] = (uint)uVar9;
+              uVar13 = SL_GetRawHash(scr_const.extrascore5);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-              piVar24[0x10] = (uint)uVar9;
-              uVar14 = SL_GetRawHash(scr_const.placement);
+              piVar21[0x10] = (uint)uVar9;
+              uVar13 = SL_GetRawHash(scr_const.placement);
               DDL_MoveToNameByHash
-                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                        ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
               uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-              *(ushort *)(piVar24 + 0x11) = uVar9;
+              *(ushort *)(piVar21 + 0x11) = uVar9;
             }
-            uVar14 = SL_GetRawHash(scr_const.rank);
+            uVar13 = SL_GetRawHash(scr_const.rank);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-            piVar24[6] = (uint)uVar9;
-            uVar14 = SL_GetRawHash(scr_const.prestige);
+            piVar21[6] = (uint)uVar9;
+            uVar13 = SL_GetRawHash(scr_const.prestige);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             uVar9 = DDL_GetShort((DDLState *)auStack_13c30,&DStack_13be0);
-            piVar24[7] = (uint)uVar9;
-            uVar14 = SL_GetRawHash(scr_const.xuidHigh);
+            piVar21[7] = (uint)uVar9;
+            uVar13 = SL_GetRawHash(scr_const.xuidHigh);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             DDL_GetInt((DDLState *)auStack_13c30,&DStack_13be0);
-            uVar14 = SL_GetRawHash(scr_const.xuidLow);
+            uVar13 = SL_GetRawHash(scr_const.xuidLow);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             DDL_GetInt((DDLState *)auStack_13c30,&DStack_13be0);
             XUID::FromUInt64((ulong64)&XStack_13be8);
-            pcVar20 = XUID::ToString(&XStack_13be8);
-            Core_strcpy(local_89b8[iStack_13c34].xuidString,0x15,pcVar20);
-            PlayercardCache_GetPlayercard(XStack_13be8,pcVar19,&PStack_13a78);
+            pcVar19 = XUID::ToString(&XStack_13be8);
+            Core_strcpy(local_89b8[iStack_13c34].xuidString,0x15,pcVar19);
+            PlayercardCache_GetPlayercard(XStack_13be8,pcVar18,&PStack_13a78);
             Com_PlayerUtils_ColorizeClanTag
                       (PStack_13a78.clanAbbrev,PStack_13a78.clanTagType,
                        local_89b8[iStack_13c34].clanTag,0xc,'7');
-            uVar14 = SL_GetRawHash(scr_const.platform);
+            uVar13 = SL_GetRawHash(scr_const.platform);
             DDL_MoveToNameByHash
-                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar14,(char *)0x0);
+                      ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar13,(char *)0x0);
             iVar10 = DDL_GetInt((DDLState *)auStack_13c30,&DStack_13be0);
-            *(char *)(piVar24 + 0x28) = (char)iVar10;
+            *(char *)(piVar21 + 0x28) = (char)iVar10;
             XStack_13b90.m_id = XStack_13be8.m_id;
-            pPVar21 = Party_GetActiveParty();
-            if (pPVar21 == (PartyData *)0x0) {
+            party = Party_GetActiveParty();
+            if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_postmatch.cpp",
                                  0x4b,ASSERT_TYPE_ASSERT,"(activeParty)","%s");
             }
             iVar10 = 0;
             do {
-              Party_GetXuid((PartyData *)auStack_13b88,(int)pPVar21);
+              Party_GetXuid((PartyData *)auStack_13b88,(int)party);
               bVar6 = XUID::operator==((XUID *)auStack_13b88,&XStack_13b90);
               if (bVar6) {
-                bVar6 = CL_IsPlayerMuted(pPVar21,iVar10);
-                *(bool *)((longlong)piVar24 + 0x69) = bVar6;
-                bVar6 = CL_IsPlayerTalking(pPVar21,iVar10);
+                bVar6 = CL_IsPlayerMuted(party,iVar10);
+                *(bool *)((longlong)piVar21 + 0x69) = bVar6;
+                bVar6 = CL_IsPlayerTalking(party,iVar10);
                 goto LAB_1425ae31a;
               }
               iVar10 = iVar10 + 1;
             } while (iVar10 < 200);
-            *(undefined1 *)((longlong)piVar24 + 0x69) = 0;
+            *(undefined1 *)((longlong)piVar21 + 0x69) = 0;
             bVar6 = false;
 LAB_1425ae31a:
-            *(bool *)(piVar24 + 0x1a) = bVar6;
+            *(bool *)(piVar21 + 0x1a) = bVar6;
             if (LStack_13c37 != (LUIScoreCompare)0x0) {
               uVar11 = SL_GetRawHash(scr_const.team);
               DDL_MoveToNameByHash
@@ -972,10 +977,10 @@ LAB_1425ae31a:
               bVar7 = DDL_GetByte((DDLState *)auStack_13c30,&DStack_13be0);
               uVar11 = (uint)bVar7;
             }
-            piVar24[3] = uVar11;
+            piVar21[3] = uVar11;
             iStack_13c34 = iStack_13c34 + 1;
-            ((score_t *)(piVar24 + -2))->client = 0;
-            piVar24 = piVar24 + 0x2c;
+            ((score_t *)(piVar21 + -2))->client = 0;
+            piVar21 = piVar21 + 0x2c;
             iVar10 = iStack_13c34;
           }
         }
@@ -983,83 +988,83 @@ LAB_1425ae31a:
           uVar11 = SL_GetRawHash(scr_const.team);
           DDL_MoveToNameByHash
                     ((DDLState *)auStack_13c10,(DDLState *)auStack_13c30,uVar11,(char *)0x0);
-          pcVar19 = DDL_GetEnum((DDLState *)auStack_13c30,&DStack_13be0);
-          if (pcVar17 == (char *)0x0) {
+          pcVar18 = DDL_GetEnum((DDLState *)auStack_13c30,&DStack_13be0);
+          if (pcVar16 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_postmatch.cpp",
                                0x240,ASSERT_TYPE_ASSERT,"(scoreboardType)","%s");
           }
-          iVar10 = I_strcmp(pcVar17,"neutral");
+          iVar10 = I_strcmp(pcVar16,"neutral");
           if (iVar10 == 0) {
             uVar11 = 0;
           }
           else {
-            iVar10 = I_strcmp(pcVar17,"allies");
-            uVar11 = uVar14;
-            if ((iVar10 == 0) || (iVar10 = I_strcmp(pcVar17,"axis"), iVar10 == 0)) {
-              iVar10 = I_strcmp(pcVar19,"allies");
+            iVar10 = I_strcmp(pcVar16,"allies");
+            uVar11 = uVar13;
+            if ((iVar10 == 0) || (iVar10 = I_strcmp(pcVar16,"axis"), iVar10 == 0)) {
+              iVar10 = I_strcmp(pcVar18,"allies");
               if (iVar10 == 0) {
                 uVar11 = 2;
               }
               else {
-                iVar10 = I_strcmp(pcVar19,"axis");
+                iVar10 = I_strcmp(pcVar18,"axis");
                 if (iVar10 == 0) {
                   uVar11 = 1;
                 }
               }
             }
             else {
-              iVar10 = I_strcmp(pcVar17,"multiteam");
+              iVar10 = I_strcmp(pcVar16,"multiteam");
               if (iVar10 == 0) {
                 LStack_13c37 = (LUIScoreCompare)0x1;
               }
             }
           }
-          iVar10 = I_strcmp(pcVar19,"none");
+          iVar10 = I_strcmp(pcVar18,"none");
           if (iVar10 == 0) {
             iVar12 = iVar12 + 1;
           }
           iVar10 = iStack_13c34;
           if (uVar11 == uStack_13bf0) goto LAB_1425adde5;
         }
-        iVar27 = iVar27 + 1;
-      } while (iVar27 < 200);
-      lVar26 = (longlong)iVar10;
+        index = index + 1;
+      } while (index < 200);
+      lVar23 = (longlong)iVar10;
       std::_Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
-                (local_89b8,local_89b8 + lVar26,(lVar26 * 0xb0) / 0xb0,LStack_13c37);
-      plVar23 = plStack_13b98;
+                (local_89b8,local_89b8 + lVar23,(lVar23 * 0xb0) / 0xb0,LStack_13c37);
+      luaVM_00 = plStack_13b98;
       lua_createtable(plStack_13b98,iVar10,0);
       iStack_13c34 = 0;
       if (0 < iVar10) {
-        piVar24 = &local_89b8[0].headShots;
+        piVar21 = &local_89b8[0].headShots;
         do {
-          LUI_BeginTable((longlong)iStack_13c34,plVar23);
+          LUI_BeginTable((longlong)iStack_13c34,luaVM_00);
           LUI_SetTableInt("clientNum",
-                          (longlong)(((PostMatchInfo_t *)(piVar24 + -0x29))->scoreInfo).client,
+                          (longlong)(((PostMatchInfo_t *)(piVar21 + -0x29))->scoreInfo).client,
                           LUI_luaVM);
-          LUI_SetTableBool("isBot",*(bool *)(piVar24 + -0x23),LUI_luaVM);
-          LUI_SetTableInt("rank",(longlong)(piVar24[-0x20] + piVar24[-0x21]),LUI_luaVM);
-          LUI_SetTableInt("baseRank",(longlong)piVar24[-0x21],LUI_luaVM);
-          LUI_SetTableInt("prestige",(longlong)piVar24[-0x20],LUI_luaVM);
-          LUI_SetTableInt("score",(longlong)piVar24[-0x27],LUI_luaVM);
-          LUI_SetTableInt("kills",(longlong)piVar24[-0x22],LUI_luaVM);
-          LUI_SetTableInt("deaths",(longlong)piVar24[-0x25],LUI_luaVM);
-          LUI_SetTableInt("assists",(longlong)piVar24[-0x1d],LUI_luaVM);
-          LUI_SetTableInt("downs",(longlong)piVar24[-0x1c],LUI_luaVM);
-          LUI_SetTableInt("revives",(longlong)piVar24[-0x1b],LUI_luaVM);
-          LUI_SetTableInt("extraScore0",(longlong)piVar24[-0x1c],LUI_luaVM);
-          LUI_SetTableInt("extraScore1",(longlong)piVar24[-0x1b],LUI_luaVM);
-          LUI_SetTableInt("extraScore2",(longlong)piVar24[-0x1a],LUI_luaVM);
-          LUI_SetTableInt("extraScore3",(longlong)piVar24[-0x19],LUI_luaVM);
-          LUI_SetTableInt("extraScore4",(longlong)piVar24[-0x18],LUI_luaVM);
-          LUI_SetTableInt("extraScore5",(longlong)piVar24[-0x17],LUI_luaVM);
-          LUI_SetTableInt("placement",(longlong)*(short *)(piVar24 + -0x16),LUI_luaVM);
-          LUI_SetTableString("name",*(char **)(piVar24 + -0xb),LUI_luaVM);
-          LUI_SetTableString("clanTag",(char *)(piVar24 + -9),LUI_luaVM);
-          LUI_SetTableString("xuid",(char *)(piVar24 + -6),LUI_luaVM);
-          LUI_SetTableBool("isMuted",*(bool *)((longlong)piVar24 + -0x33),LUI_luaVM);
-          LUI_SetTableBool("isMicOn",((VoiceInfo *)(piVar24 + -0xd))->isMicOn,LUI_luaVM);
-          LUI_SetTableInt("team",(longlong)piVar24[-0x24],LUI_luaVM);
+          LUI_SetTableBool("isBot",*(bool *)(piVar21 + -0x23),LUI_luaVM);
+          LUI_SetTableInt("rank",(longlong)(piVar21[-0x20] + piVar21[-0x21]),LUI_luaVM);
+          LUI_SetTableInt("baseRank",(longlong)piVar21[-0x21],LUI_luaVM);
+          LUI_SetTableInt("prestige",(longlong)piVar21[-0x20],LUI_luaVM);
+          LUI_SetTableInt("score",(longlong)piVar21[-0x27],LUI_luaVM);
+          LUI_SetTableInt("kills",(longlong)piVar21[-0x22],LUI_luaVM);
+          LUI_SetTableInt("deaths",(longlong)piVar21[-0x25],LUI_luaVM);
+          LUI_SetTableInt("assists",(longlong)piVar21[-0x1d],LUI_luaVM);
+          LUI_SetTableInt("downs",(longlong)piVar21[-0x1c],LUI_luaVM);
+          LUI_SetTableInt("revives",(longlong)piVar21[-0x1b],LUI_luaVM);
+          LUI_SetTableInt("extraScore0",(longlong)piVar21[-0x1c],LUI_luaVM);
+          LUI_SetTableInt("extraScore1",(longlong)piVar21[-0x1b],LUI_luaVM);
+          LUI_SetTableInt("extraScore2",(longlong)piVar21[-0x1a],LUI_luaVM);
+          LUI_SetTableInt("extraScore3",(longlong)piVar21[-0x19],LUI_luaVM);
+          LUI_SetTableInt("extraScore4",(longlong)piVar21[-0x18],LUI_luaVM);
+          LUI_SetTableInt("extraScore5",(longlong)piVar21[-0x17],LUI_luaVM);
+          LUI_SetTableInt("placement",(longlong)*(short *)(piVar21 + -0x16),LUI_luaVM);
+          LUI_SetTableString("name",*(char **)(piVar21 + -0xb),LUI_luaVM);
+          LUI_SetTableString("clanTag",(char *)(piVar21 + -9),LUI_luaVM);
+          LUI_SetTableString("xuid",(char *)(piVar21 + -6),LUI_luaVM);
+          LUI_SetTableBool("isMuted",*(bool *)((longlong)piVar21 + -0x33),LUI_luaVM);
+          LUI_SetTableBool("isMicOn",((VoiceInfo *)(piVar21 + -0xd))->isMicOn,LUI_luaVM);
+          LUI_SetTableInt("team",(longlong)piVar21[-0x24],LUI_luaVM);
           pdVar4 = DVARSTR_ui_gametype;
           if (DVARSTR_ui_gametype == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1068,22 +1073,22 @@ LAB_1425ae31a:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARSTR_ui_gametype);
-          pcVar17 = "br";
+          pcVar16 = "br";
           if ((pdVar4->current).integer64 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
-          lVar25 = 0x7fffffff;
+          lVar22 = 0x7fffffff;
           do {
-            pcVar19 = pcVar17 + (pdVar4->current).integer64 + -0x143c7db18;
-            cVar1 = *pcVar17;
-            pcVar17 = pcVar17 + 1;
-            if (lVar25 == 0) break;
-            if (*pcVar19 != cVar1) goto LAB_1425ae734;
-            lVar25 = lVar25 + -1;
-          } while (*pcVar19 != '\0');
-          LUI_SetTableInt("playerCardBackground",(longlong)piVar24[-0x1c],LUI_luaVM);
+            pcVar18 = pcVar16 + (pdVar4->current).integer64 + -0x143c7db18;
+            cVar1 = *pcVar16;
+            pcVar16 = pcVar16 + 1;
+            if (lVar22 == 0) break;
+            if (*pcVar18 != cVar1) goto LAB_1425ae734;
+            lVar22 = lVar22 + -1;
+          } while (*pcVar18 != '\0');
+          LUI_SetTableInt("playerCardBackground",(longlong)piVar21[-0x1c],LUI_luaVM);
 LAB_1425ae734:
           bVar6 = true;
           CVar8 = GetClientPlatform();
@@ -1091,7 +1096,7 @@ LAB_1425ae734:
             bVar6 = false;
           }
           else {
-            CVar2 = *(ClientPlatform *)(piVar24 + 1);
+            CVar2 = *(ClientPlatform *)(piVar21 + 1);
             if (CVar2 != PLATFORM_NONE) {
               if ((byte)(CVar8 - PLATFORM_START) < 2) {
                 bVar6 = CVar2 == PLATFORM_BATTLENET;
@@ -1103,25 +1108,25 @@ LAB_1425ae734:
             }
           }
           LUI_SetTableBool("isCrossplayPlayer",bVar6,LUI_luaVM);
-          pcVar17 = (char *)(piVar24 + -6);
-          pcVar19 = XUID::ToString(&XStack_13bb0);
-          if (pcVar19 == (char *)0x0) {
+          pcVar16 = (char *)(piVar21 + -6);
+          pcVar18 = XUID::ToString(&XStack_13bb0);
+          if (pcVar18 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
-          if (pcVar17 == (char *)0x0) {
+          if (pcVar16 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          pcVar20 = pcVar17;
-          lVar25 = 0x7fffffff;
+          pcVar19 = pcVar16;
+          lVar22 = 0x7fffffff;
           while( true ) {
-            cVar1 = pcVar20[(longlong)pcVar19 - (longlong)pcVar17];
-            cVar3 = *pcVar20;
-            pcVar20 = pcVar20 + 1;
-            if (lVar25 == 0) break;
+            cVar1 = pcVar19[(longlong)pcVar18 - (longlong)pcVar16];
+            cVar3 = *pcVar19;
+            pcVar19 = pcVar19 + 1;
+            if (lVar22 == 0) break;
             if (cVar1 != cVar3) {
               iVar10 = 1;
               if (cVar1 < cVar3) {
@@ -1129,7 +1134,7 @@ LAB_1425ae734:
               }
               goto LAB_1425ae839;
             }
-            lVar25 = lVar25 + -1;
+            lVar22 = lVar22 + -1;
             if (cVar1 == '\0') break;
           }
           iVar10 = 0;
@@ -1141,11 +1146,11 @@ LAB_1425ae839:
             XUID::NullXUID();
             bVar6 = Live_IsUserSignedIn(iVar10);
             if (bVar6) {
-              XVar18 = Live_GetXuid((int)auStack_13af8);
-              XUID::operator=(&XStack_13ba8,(XUID *)XVar18.m_id);
+              XVar17 = Live_GetXuid((int)auStack_13af8);
+              XUID::operator=(&XStack_13ba8,(XUID *)XVar17.m_id);
             }
-            pcVar19 = XUID::ToString(&XStack_13ba8);
-            iVar10 = I_strcmp(pcVar19,pcVar17);
+            pcVar18 = XUID::ToString(&XStack_13ba8);
+            iVar10 = I_strcmp(pcVar18,pcVar16);
             if (iVar10 == 0) {
               iVar10 = 0;
             }
@@ -1154,11 +1159,11 @@ LAB_1425ae839:
               XUID::NullXUID();
               bVar6 = Live_IsUserSignedIn(iVar10);
               if (bVar6) {
-                XVar18 = Live_GetXuid((int)auStack_13af0);
-                XUID::operator=(&XStack_13ba0,(XUID *)XVar18.m_id);
+                XVar17 = Live_GetXuid((int)auStack_13af0);
+                XUID::operator=(&XStack_13ba0,(XUID *)XVar17.m_id);
               }
-              pcVar19 = XUID::ToString(&XStack_13ba0);
-              iVar12 = I_strcmp(pcVar19,pcVar17);
+              pcVar18 = XUID::ToString(&XStack_13ba0);
+              iVar12 = I_strcmp(pcVar18,pcVar16);
               iVar10 = -1;
               if (iVar12 == 0) {
                 iVar10 = 1;
@@ -1166,15 +1171,15 @@ LAB_1425ae839:
             }
             LUI_SetTableInt("localClientNum",(longlong)iVar10,LUI_luaVM);
           }
-          if (bVar28) {
-            LUI_SetTableInt("headShots",(longlong)*piVar24,LUI_luaVM);
+          if (bVar24) {
+            LUI_SetTableInt("headShots",(longlong)*piVar21,LUI_luaVM);
           }
           LUI_EndTable(LUI_luaVM);
           iStack_13c34 = iStack_13c34 + 1;
-          piVar24 = piVar24 + 0x2c;
-          lVar26 = lVar26 + -1;
-          plVar23 = plStack_13b98;
-        } while (lVar26 != 0);
+          piVar21 = piVar21 + 0x2c;
+          lVar23 = lVar23 + -1;
+          luaVM_00 = plStack_13b98;
+        } while (lVar23 != 0);
       }
       return 1;
     }
@@ -1201,18 +1206,18 @@ _dynamic_initializer_for____s_Lua_LUIPostMatchPackage_PushCPScoreboardDataToLUIM
 
 // 1425AEDB0  LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel  (lui/lui_cod_postmatch.cpp:817)
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1239,19 +1244,19 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel(lua_S
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(lua_State *luaVM)
 
 {
+  ushort parentNodeIndex;
   ushort uVar1;
-  ushort uVar2;
-  int iVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  int iVar6;
-  int iVar7;
-  char *pcVar8;
-  DDLDef *pDVar9;
-  char *pcVar10;
+  int iVar2;
+  StatsSource statsSource;
+  uint uVar3;
+  int newValue;
+  int iVar4;
+  char *s0;
+  DDLDef *pDVar5;
+  char *pcVar6;
   undefined1 local_e8 [32];
   undefined1 local_c8 [32];
   undefined1 local_a8 [32];
@@ -1259,21 +1264,21 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(
   undefined1 local_68 [32];
   DDLContext local_48;
   
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 != 1) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PostMatch.PushCPScoreboardDataToLUIModel( controllerIndex )");
+    luaL_error(luaVM,"USAGE: PostMatch.PushCPScoreboardDataToLUIModel( controllerIndex )");
   }
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 == 1) && (iVar3 = lua_isnumber(param_1,1), iVar3 != 0)) {
-    iVar3 = lui_tointeger32(param_1,1);
-    pcVar8 = CL_GetUsernameForLocalClient(iVar3);
-    uVar1 = LUI_Model_GetGlobalModel();
-    pDVar9 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
-    DDL_GetRootState(&local_88,pDVar9);
-    SVar4 = LiveStorage_GetActiveStatsSource(iVar3);
-    CL_PlayerData_GetDDLBuffer(&local_48,iVar3,SVar4,STATSGROUP_COMMON);
-    iVar3 = 0;
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
+    s0 = CL_GetUsernameForLocalClient(iVar2);
+    parentNodeIndex = LUI_Model_GetGlobalModel();
+    pDVar5 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
+    DDL_GetRootState(&local_88,pDVar5);
+    statsSource = LiveStorage_GetActiveStatsSource(iVar2);
+    CL_PlayerData_GetDDLBuffer(&local_48,iVar2,statsSource,STATSGROUP_COMMON);
+    iVar2 = 0;
     local_a8[0] = false;
     local_a8._4_4_ = 0;
     local_a8._8_4_ = -1;
@@ -1283,77 +1288,81 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(
     local_c8[0] = false;
     local_c8._4_4_ = 0;
     local_c8._8_4_ = -1;
-    uVar5 = SL_GetRawHash(scr_const.round);
-    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar5,(char *)0x0);
+    uVar3 = SL_GetRawHash(scr_const.round);
+    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
     local_e8._16_16_ = (undefined1  [16])0x0;
     local_e8[0] = false;
     local_e8._4_4_ = 0;
     local_e8._8_4_ = -1;
-    uVar5 = SL_GetRawHash(scr_const.map);
-    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_e8,uVar5,(char *)0x0);
-    pcVar10 = DDL_GetString((DDLState *)local_e8,&local_48);
-    pcVar10 = UI_GetMapDisplayName(pcVar10);
-    uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.AAR.mapName");
-    LUI_Model_SetString(uVar2,pcVar10);
-    uVar5 = SL_GetRawHash(scr_const.gameMode);
-    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_e8,uVar5,(char *)0x0);
-    pcVar10 = DDL_GetEnum((DDLState *)local_e8,&local_48);
-    uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.AAR.gameType");
-    LUI_Model_SetString(uVar2,pcVar10);
+    uVar3 = SL_GetRawHash(scr_const.map);
+    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_e8,uVar3,(char *)0x0);
+    pcVar6 = DDL_GetString((DDLState *)local_e8,&local_48);
+    pcVar6 = UI_GetMapDisplayName(pcVar6);
+    uVar1 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.mapName");
+    LUI_Model_SetString(uVar1,pcVar6);
+    uVar3 = SL_GetRawHash(scr_const.gameMode);
+    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_e8,uVar3,(char *)0x0);
+    pcVar6 = DDL_GetEnum((DDLState *)local_e8,&local_48);
+    uVar1 = LUI_Model_CreateModelFromPath(parentNodeIndex,"frontEnd.AAR.gameType");
+    LUI_Model_SetString(uVar1,pcVar6);
     if (cls.matchData.def[0] != '\0') {
-      pDVar9 = Com_DDL_LoadAsset(cls.matchData.def);
+      pDVar5 = Com_DDL_LoadAsset(cls.matchData.def);
       Com_DDL_CreateContext
-                (cls.matchData.data,24000,pDVar9,&local_48,
+                (cls.matchData.data,24000,pDVar5,&local_48,
                  (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      DDL_GetRootState(&local_88,pDVar9);
+      DDL_GetRootState(&local_88,pDVar5);
       local_e8[0] = false;
       local_e8._4_4_ = 0;
       local_e8._16_16_ = (undefined1  [16])0x0;
       local_e8._8_4_ = -1;
-      uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.AAR.scoreBoard.players.numCPPlayers");
-      uVar5 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
-      DDL_MoveToNameByHash(&local_88,(DDLState *)local_e8,uVar5,(char *)0x0);
-      iVar6 = DDL_GetInt((DDLState *)local_e8,&local_48);
-      LUI_Model_SetInt(uVar2,iVar6);
-      uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.AAR.scoreBoard.players.timeSurvived");
-      uVar5 = SL_GetRawHash(scr_const.time_survived);
-      DDL_MoveToNameByHash(&local_88,(DDLState *)local_e8,uVar5,(char *)0x0);
-      iVar7 = DDL_GetInt((DDLState *)local_e8,&local_48);
-      LUI_Model_SetInt(uVar2,iVar7);
-      uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.AAR.scoreBoard.players.wavesSurvived");
-      uVar5 = SL_GetRawHash(scr_const.waves_survived);
-      DDL_MoveToNameByHash(&local_88,(DDLState *)local_e8,uVar5,(char *)0x0);
-      iVar7 = DDL_GetInt((DDLState *)local_e8,&local_48);
-      LUI_Model_SetInt(uVar2,iVar7);
+      uVar1 = LUI_Model_CreateModelFromPath
+                        (parentNodeIndex,"frontEnd.AAR.scoreBoard.players.numCPPlayers");
+      uVar3 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
+      DDL_MoveToNameByHash(&local_88,(DDLState *)local_e8,uVar3,(char *)0x0);
+      newValue = DDL_GetInt((DDLState *)local_e8,&local_48);
+      LUI_Model_SetInt(uVar1,newValue);
+      uVar1 = LUI_Model_CreateModelFromPath
+                        (parentNodeIndex,"frontEnd.AAR.scoreBoard.players.timeSurvived");
+      uVar3 = SL_GetRawHash(scr_const.time_survived);
+      DDL_MoveToNameByHash(&local_88,(DDLState *)local_e8,uVar3,(char *)0x0);
+      iVar4 = DDL_GetInt((DDLState *)local_e8,&local_48);
+      LUI_Model_SetInt(uVar1,iVar4);
+      uVar1 = LUI_Model_CreateModelFromPath
+                        (parentNodeIndex,"frontEnd.AAR.scoreBoard.players.wavesSurvived");
+      uVar3 = SL_GetRawHash(scr_const.waves_survived);
+      DDL_MoveToNameByHash(&local_88,(DDLState *)local_e8,uVar3,(char *)0x0);
+      iVar4 = DDL_GetInt((DDLState *)local_e8,&local_48);
+      LUI_Model_SetInt(uVar1,iVar4);
       local_a8._16_16_ = (undefined1  [16])0x0;
       local_a8[0] = false;
       local_a8._4_4_ = 0;
       local_a8._8_4_ = -1;
-      uVar5 = SL_GetRawHash(scr_const.player);
-      DDL_MoveToNameByHash(&local_88,(DDLState *)local_a8,uVar5,(char *)0x0);
+      uVar3 = SL_GetRawHash(scr_const.player);
+      DDL_MoveToNameByHash(&local_88,(DDLState *)local_a8,uVar3,(char *)0x0);
       do {
-        if (iVar6 <= iVar3) {
+        if (newValue <= iVar2) {
           return 0;
         }
         local_c8[0] = false;
         local_c8._4_4_ = 0;
         local_c8._8_4_ = -1;
         local_c8._16_16_ = (undefined1  [16])0x0;
-        DDL_MoveToIndex((DDLState *)local_a8,(DDLState *)local_c8,iVar3);
+        DDL_MoveToIndex((DDLState *)local_a8,(DDLState *)local_c8,iVar2);
         local_68._16_16_ = (undefined1  [16])0x0;
         local_68[0] = false;
         local_68._4_4_ = 0;
         local_68._8_4_ = -1;
-        uVar5 = SL_GetRawHash(scr_const.username);
-        DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_68,uVar5,(char *)0x0);
-        pcVar10 = DDL_GetString((DDLState *)local_68,&local_48);
-        iVar7 = I_strcmp(pcVar8,pcVar10);
-        if (iVar7 == 0) {
-          uVar2 = LUI_Model_CreateModelFromPath(uVar1,"frontEnd.AAR.scoreBoard.myPlayerIndex");
-          LUI_Model_SetInt(uVar2,iVar3);
+        uVar3 = SL_GetRawHash(scr_const.username);
+        DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_68,uVar3,(char *)0x0);
+        pcVar6 = DDL_GetString((DDLState *)local_68,&local_48);
+        iVar4 = I_strcmp(s0,pcVar6);
+        if (iVar4 == 0) {
+          uVar1 = LUI_Model_CreateModelFromPath
+                            (parentNodeIndex,"frontEnd.AAR.scoreBoard.myPlayerIndex");
+          LUI_Model_SetInt(uVar1,iVar2);
         }
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < 200);
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < 200);
     }
     return 0;
   }
@@ -1366,10 +1375,10 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushCPScoreboardDataToLUIModel_impl(
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl FormatDateTime(uint param_1,char *param_2,uint param_3)
+void __cdecl FormatDateTime(uint time,char *outputString,uint outputStringSize)
 
 {
-  char *pcVar1;
+  char *sourceString;
   undefined1 auStack_f8 [32];
   ulonglong local_d8 [2];
   ConversionArguments local_c8;
@@ -1381,11 +1390,11 @@ void __cdecl FormatDateTime(uint param_1,char *param_2,uint param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  local_d8[0] = (ulonglong)param_1;
+  local_d8[0] = (ulonglong)time;
   _localtime64((__time64_t *)local_d8);
-  pcVar1 = UI_SafeTranslateString("LUA_MENU/DATE_TIME_EVENT");
-  if (pcVar1 == (char *)0x0) {
-    *param_2 = '\0';
+  sourceString = UI_SafeTranslateString("LUA_MENU/DATE_TIME_EVENT");
+  if (sourceString == (char *)0x0) {
+    *outputString = '\0';
   }
   else {
     memset(&local_c8,0,0x50);
@@ -1400,7 +1409,7 @@ void __cdecl FormatDateTime(uint param_1,char *param_2,uint param_3)
     local_c8.args[3] = local_48;
     Com_sprintf(local_38,0x10,"%02d");
     local_c8.args[4] = local_38;
-    UI_ReplaceConversions(pcVar1,&local_c8,param_2,(ulonglong)param_3);
+    UI_ReplaceConversions(sourceString,&local_c8,outputString,(ulonglong)outputStringSize);
   }
   return;
 }
@@ -1423,18 +1432,18 @@ _dynamic_initializer_for____s_Lua_LUIPostMatchPackage_PushPerformanceDataToLUIMo
 
 // 1425AF390  LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel  (lui/lui_cod_postmatch.cpp:955)
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1463,7 +1472,7 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel(lua_St
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(lua_State *luaVM)
 
 {
   char cVar1;
@@ -1472,37 +1481,37 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
   bool bVar4;
   byte bVar5;
   ushort uVar6;
+  ushort nodeIndex;
   ushort uVar7;
-  ushort uVar8;
-  int iVar9;
-  uint uVar10;
-  uint uVar11;
-  StatsSource SVar12;
-  int iVar13;
-  int iVar14;
-  uint uVar15;
-  char *pcVar16;
-  char *pcVar17;
-  DDLDef *pDVar18;
-  DDLState *pDVar19;
-  char *pcVar20;
-  float *pfVar21;
-  longlong lVar22;
-  uint uVar23;
-  int iVar24;
-  int *piVar25;
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
-  float fVar28;
-  float fVar29;
-  undefined1 auVar30 [16];
+  int iVar8;
+  uint uVar9;
+  uint nameHash;
+  StatsSource SVar10;
+  int iVar11;
+  int iVar12;
+  uint uVar13;
+  char *pcVar14;
+  char *pcVar15;
+  DDLDef *pDVar16;
+  DDLState *pDVar17;
+  char *pcVar18;
+  float *pfVar19;
+  longlong lVar20;
+  uint uVar21;
+  int iVar22;
+  int *piVar23;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [16];
+  float fVar26;
+  float fVar27;
+  undefined1 auVar28 [16];
+  undefined1 auVar29 [64];
+  float fVar30;
   undefined1 auVar31 [64];
-  float fVar32;
+  undefined1 auVar32 [64];
   undefined1 auVar33 [64];
-  undefined1 auVar34 [64];
+  float fVar34;
   undefined1 auVar35 [64];
-  float fVar36;
-  undefined1 auVar37 [64];
   undefined1 auStackY_7d8 [32];
   undefined1 local_7a8 [32];
   int local_788;
@@ -1561,18 +1570,18 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_7d8;
-  iVar9 = lua_gettop(param_1);
-  if ((iVar9 != 1) || (iVar9 = lua_isnumber(param_1,1), iVar9 == 0)) {
+  iVar8 = lua_gettop(luaVM);
+  if ((iVar8 != 1) || (iVar8 = lua_isnumber(luaVM,1), iVar8 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PostMatch.PushPerformanceDataToLUIModel( <controller> )");
+    luaL_error(luaVM,"USAGE: PostMatch.PushPerformanceDataToLUIModel( <controller> )");
   }
-  iVar9 = lua_gettop(param_1);
-  if ((iVar9 == 1) && (iVar9 = lua_isnumber(param_1,1), iVar9 != 0)) {
-    iVar9 = lui_tointeger32(param_1,1);
-    local_750 = iVar9;
-    pcVar16 = CL_GetUsernameForLocalClient(iVar9);
-    uVar23 = 0;
-    iVar24 = 0;
+  iVar8 = lua_gettop(luaVM);
+  if ((iVar8 == 1) && (iVar8 = lua_isnumber(luaVM,1), iVar8 != 0)) {
+    iVar8 = lui_tointeger32(luaVM,1);
+    local_750 = iVar8;
+    pcVar14 = CL_GetUsernameForLocalClient(iVar8);
+    uVar21 = 0;
+    iVar22 = 0;
     local_5c8._0_8_ = ((ulonglong)local_5c8._0_8_ >> 8 & 0xffffff) << 8;
     auStack_5b8 = (undefined1  [16])0x0;
     local_740[0] = false;
@@ -1631,15 +1640,15 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
     local_5e8._8_4_ = -1;
     local_5e8._16_16_ = (undefined1  [16])0x0;
     local_748[0] = -1;
-    auVar34 = ZEXT1264(ZEXT812(0));
-    auVar35 = ZEXT1264(ZEXT812(0));
-    fVar32 = 0.0;
-    uVar6 = LUI_Model_GetModelForController(iVar9);
-    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.kills");
-    uVar8 = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.deaths");
-    local_74c = CONCAT22(local_74c._2_2_,uVar8);
-    uVar8 = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.kdRatio");
-    local_788 = CONCAT22(local_788._2_2_,uVar8);
+    auVar32 = ZEXT1264(ZEXT812(0));
+    auVar33 = ZEXT1264(ZEXT812(0));
+    fVar30 = 0.0;
+    uVar6 = LUI_Model_GetModelForController(iVar8);
+    nodeIndex = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.kills");
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.deaths");
+    local_74c = CONCAT22(local_74c._2_2_,uVar7);
+    uVar7 = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.kdRatio");
+    local_788 = CONCAT22(local_788._2_2_,uVar7);
     LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.totalWins");
     LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.totalLosses");
     LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.winPercentage");
@@ -1671,22 +1680,22 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
     local_752 = LUI_Model_CreateModelFromPath
                           (uVar6,"frontEnd.AAR.performance.spmHistory.bestTimestamp");
     local_758 = LUI_Model_CreateModelFromPath(uVar6,"frontEnd.AAR.performance.spmHistory.average");
-    uVar15 = uVar23;
+    uVar13 = uVar21;
     if (cls.matchData.def[0] != '\0') {
-      pDVar18 = Com_DDL_LoadAsset(cls.matchData.def);
+      pDVar16 = Com_DDL_LoadAsset(cls.matchData.def);
       Com_DDL_CreateContext
-                (cls.matchData.data,24000,pDVar18,&local_548,
+                (cls.matchData.data,24000,pDVar16,&local_548,
                  (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-      pDVar19 = DDL_GetRootState((DDLState *)local_4e8,pDVar18);
-      local_688[0] = pDVar19->isValid;
-      local_688._1_3_ = *(undefined3 *)&pDVar19->field_0x1;
-      local_688._4_4_ = pDVar19->offset;
-      local_688._8_4_ = pDVar19->arrayIndex;
-      local_688._12_4_ = *(undefined4 *)&pDVar19->field_0xc;
-      auStack_678._0_8_ = pDVar19->member;
-      auStack_678._8_8_ = pDVar19->ddlDef;
-      uVar10 = SL_GetRawHash(scr_const.players);
-      bVar4 = DDL_MoveToNameByHash((DDLState *)local_688,(DDLState *)local_668,uVar10,(char *)0x0);
+      pDVar17 = DDL_GetRootState((DDLState *)local_4e8,pDVar16);
+      local_688[0] = pDVar17->isValid;
+      local_688._1_3_ = *(undefined3 *)&pDVar17->field_0x1;
+      local_688._4_4_ = pDVar17->offset;
+      local_688._8_4_ = pDVar17->arrayIndex;
+      local_688._12_4_ = *(undefined4 *)&pDVar17->field_0xc;
+      auStack_678._0_8_ = pDVar17->member;
+      auStack_678._8_8_ = pDVar17->ddlDef;
+      uVar9 = SL_GetRawHash(scr_const.players);
+      bVar4 = DDL_MoveToNameByHash((DDLState *)local_688,(DDLState *)local_668,uVar9,(char *)0x0);
       if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_postmatch.cpp",0x43a,
@@ -1694,8 +1703,8 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
                            "(DDL_MoveToNameByHash( &rootState, &playersState, SL_GetRawHash( scr_const.players ) ))"
                            ,"%s");
       }
-      uVar10 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
-      bVar4 = DDL_MoveToNameByHash((DDLState *)local_688,(DDLState *)local_7a8,uVar10,(char *)0x0);
+      uVar9 = SL_GetRawHash(scr_const.scoreboardPlayerCount);
+      bVar4 = DDL_MoveToNameByHash((DDLState *)local_688,(DDLState *)local_7a8,uVar9,(char *)0x0);
       if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_postmatch.cpp",0x43c,
@@ -1704,210 +1713,210 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
                            ,"%s");
       }
       if ((local_668[0] != false) && (local_7a8[0] != false)) {
-        iVar9 = DDL_GetInt((DDLState *)local_7a8,&local_548);
-        uVar10 = uVar23;
+        iVar8 = DDL_GetInt((DDLState *)local_7a8,&local_548);
+        uVar9 = uVar21;
         do {
-          if ((int)uVar10 < iVar9) {
-            DDL_MoveToIndex((DDLState *)local_668,(DDLState *)local_6a8,uVar10);
-            uVar11 = SL_GetRawHash(scr_const.username);
-            DDL_MoveToNameByHash((DDLState *)local_6a8,(DDLState *)local_7a8,uVar11,(char *)0x0);
-            pcVar17 = DDL_GetString((DDLState *)local_7a8,&local_548);
-            pcVar20 = pcVar16;
+          if ((int)uVar9 < iVar8) {
+            DDL_MoveToIndex((DDLState *)local_668,(DDLState *)local_6a8,uVar9);
+            nameHash = SL_GetRawHash(scr_const.username);
+            DDL_MoveToNameByHash((DDLState *)local_6a8,(DDLState *)local_7a8,nameHash,(char *)0x0);
+            pcVar15 = DDL_GetString((DDLState *)local_7a8,&local_548);
+            pcVar18 = pcVar14;
             do {
-              cVar1 = *pcVar20;
-              cVar2 = pcVar20[(longlong)pcVar17 - (longlong)pcVar16];
+              cVar1 = *pcVar18;
+              cVar2 = pcVar18[(longlong)pcVar15 - (longlong)pcVar14];
               if (cVar1 != cVar2) break;
-              pcVar20 = pcVar20 + 1;
+              pcVar18 = pcVar18 + 1;
             } while (cVar2 != '\0');
             if (cVar1 == cVar2) {
-              uVar15 = SL_GetRawHash(scr_const.kills);
-              DDL_MoveToNameByHash((DDLState *)local_6a8,(DDLState *)local_7a8,uVar15,(char *)0x0);
+              uVar13 = SL_GetRawHash(scr_const.kills);
+              DDL_MoveToNameByHash((DDLState *)local_6a8,(DDLState *)local_7a8,uVar13,(char *)0x0);
               uVar6 = DDL_GetShort((DDLState *)local_7a8,&local_548);
-              uVar15 = (uint)uVar6;
-              uVar23 = SL_GetRawHash(scr_const.deaths);
-              DDL_MoveToNameByHash((DDLState *)local_6a8,(DDLState *)local_7a8,uVar23,(char *)0x0);
+              uVar13 = (uint)uVar6;
+              uVar21 = SL_GetRawHash(scr_const.deaths);
+              DDL_MoveToNameByHash((DDLState *)local_6a8,(DDLState *)local_7a8,uVar21,(char *)0x0);
               uVar6 = DDL_GetShort((DDLState *)local_7a8,&local_548);
-              uVar23 = (uint)uVar6;
+              uVar21 = (uint)uVar6;
             }
           }
-          uVar10 = uVar10 + 1;
-        } while ((int)uVar10 < 200);
+          uVar9 = uVar9 + 1;
+        } while ((int)uVar9 < 200);
       }
     }
-    LUI_Model_SetInt(uVar7,uVar15);
-    LUI_Model_SetInt((ushort)local_74c,uVar23);
-    auVar33 = ZEXT464(0x3f800000);
-    if ((short)uVar23 == 0) {
-      fVar28 = 1.0;
+    LUI_Model_SetInt(nodeIndex,uVar13);
+    LUI_Model_SetInt((ushort)local_74c,uVar21);
+    auVar31 = ZEXT464(0x3f800000);
+    if ((short)uVar21 == 0) {
+      fVar26 = 1.0;
     }
     else {
-      fVar28 = (float)uVar23;
+      fVar26 = (float)uVar21;
     }
-    LUI_Model_SetReal((ushort)local_788,(float)uVar15 / fVar28);
-    pDVar18 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
-    pDVar19 = DDL_GetRootState((DDLState *)local_4e8,pDVar18);
-    iVar9 = local_750;
-    local_648[0] = pDVar19->isValid;
-    local_648._1_3_ = *(undefined3 *)&pDVar19->field_0x1;
-    local_648._4_4_ = pDVar19->offset;
-    local_648._8_4_ = pDVar19->arrayIndex;
-    local_648._12_4_ = *(undefined4 *)&pDVar19->field_0xc;
-    auStack_638._0_8_ = pDVar19->member;
-    auStack_638._8_8_ = pDVar19->ddlDef;
-    SVar12 = LiveStorage_GetActiveStatsSource(local_750);
-    CL_PlayerData_GetDDLBuffer(&local_518,iVar9,SVar12,STATSGROUP_COMMON);
+    LUI_Model_SetReal((ushort)local_788,(float)uVar13 / fVar26);
+    pDVar16 = Com_DDL_LoadAsset("ddl/mp/commondata.ddl");
+    pDVar17 = DDL_GetRootState((DDLState *)local_4e8,pDVar16);
+    iVar8 = local_750;
+    local_648[0] = pDVar17->isValid;
+    local_648._1_3_ = *(undefined3 *)&pDVar17->field_0x1;
+    local_648._4_4_ = pDVar17->offset;
+    local_648._8_4_ = pDVar17->arrayIndex;
+    local_648._12_4_ = *(undefined4 *)&pDVar17->field_0xc;
+    auStack_638._0_8_ = pDVar17->member;
+    auStack_638._8_8_ = pDVar17->ddlDef;
+    SVar10 = LiveStorage_GetActiveStatsSource(local_750);
+    CL_PlayerData_GetDDLBuffer(&local_518,iVar8,SVar10,STATSGROUP_COMMON);
     DDL_MoveToName((DDLState *)local_648,(DDLState *)local_628,"commonData");
-    uVar23 = SL_GetRawHash(scr_const.round);
-    DDL_MoveToNameByHash((DDLState *)local_628,(DDLState *)local_608,uVar23,(char *)0x0);
-    uVar23 = SL_GetRawHash(scr_const.gameMode);
-    DDL_MoveToNameByHash((DDLState *)local_608,(DDLState *)local_5e8,uVar23,(char *)0x0);
-    pcVar16 = DDL_GetEnum((DDLState *)local_5e8,&local_518);
-    Com_GameInfo_GetGameTypeIndexForInternalName(pcVar16,local_748);
-    pDVar18 = Com_DDL_LoadAsset("ddl/mp/playerdata.ddl");
-    pDVar19 = DDL_GetRootState((DDLState *)local_4e8,pDVar18);
-    local_5c8[0] = pDVar19->isValid;
-    local_5c8._1_3_ = *(undefined3 *)&pDVar19->field_0x1;
-    local_5c8._4_4_ = pDVar19->offset;
-    local_5c8._8_4_ = pDVar19->arrayIndex;
-    local_5c8._12_4_ = *(undefined4 *)&pDVar19->field_0xc;
-    auStack_5b8._0_8_ = pDVar19->member;
-    auStack_5b8._8_8_ = pDVar19->ddlDef;
-    SVar12 = LiveStorage_GetActiveStatsSource(iVar9);
-    CL_PlayerData_GetDDLBuffer(&local_720,iVar9,SVar12,STATSGROUP_FIRST);
+    uVar21 = SL_GetRawHash(scr_const.round);
+    DDL_MoveToNameByHash((DDLState *)local_628,(DDLState *)local_608,uVar21,(char *)0x0);
+    uVar21 = SL_GetRawHash(scr_const.gameMode);
+    DDL_MoveToNameByHash((DDLState *)local_608,(DDLState *)local_5e8,uVar21,(char *)0x0);
+    pcVar14 = DDL_GetEnum((DDLState *)local_5e8,&local_518);
+    Com_GameInfo_GetGameTypeIndexForInternalName(pcVar14,local_748);
+    pDVar16 = Com_DDL_LoadAsset("ddl/mp/playerdata.ddl");
+    pDVar17 = DDL_GetRootState((DDLState *)local_4e8,pDVar16);
+    local_5c8[0] = pDVar17->isValid;
+    local_5c8._1_3_ = *(undefined3 *)&pDVar17->field_0x1;
+    local_5c8._4_4_ = pDVar17->offset;
+    local_5c8._8_4_ = pDVar17->arrayIndex;
+    local_5c8._12_4_ = *(undefined4 *)&pDVar17->field_0xc;
+    auStack_5b8._0_8_ = pDVar17->member;
+    auStack_5b8._8_8_ = pDVar17->ddlDef;
+    SVar10 = LiveStorage_GetActiveStatsSource(iVar8);
+    CL_PlayerData_GetDDLBuffer(&local_720,iVar8,SVar10,STATSGROUP_FIRST);
     DDL_MoveToName((DDLState *)local_5c8,(DDLState *)local_740,"rankedMatchData");
-    uVar23 = SL_GetRawHash(scr_const.kills);
-    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_7a8,uVar23,(char *)0x0);
-    iVar9 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    uVar23 = SL_GetRawHash(scr_const.deaths);
-    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_7a8,uVar23,(char *)0x0);
-    iVar13 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    if (iVar13 < 1) {
-      iVar13 = 1;
+    uVar21 = SL_GetRawHash(scr_const.kills);
+    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_7a8,uVar21,(char *)0x0);
+    iVar8 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    uVar21 = SL_GetRawHash(scr_const.deaths);
+    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_7a8,uVar21,(char *)0x0);
+    iVar11 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    if (iVar11 < 1) {
+      iVar11 = 1;
     }
-    auVar37 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar9 / (float)iVar13));
+    auVar35 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar8 / (float)iVar11));
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_6f0,"bestKD");
-    uVar23 = SL_GetRawHash(scr_const.score);
-    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar23,(char *)0x0);
-    iVar9 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    fVar28 = (float)iVar9 * 0.001;
-    uVar23 = SL_GetRawHash(scr_const.time);
-    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar23,(char *)0x0);
+    uVar21 = SL_GetRawHash(scr_const.score);
+    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar21,(char *)0x0);
+    iVar8 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    fVar26 = (float)iVar8 * 0.001;
+    uVar21 = SL_GetRawHash(scr_const.time);
+    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar21,(char *)0x0);
     local_74c = DDL_GetInt((DDLState *)local_7a8,&local_720);
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_7a8,"bestKills");
     local_750 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    uVar23 = SL_GetRawHash(scr_const.wins);
-    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_7a8,uVar23,(char *)0x0);
-    iVar9 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    uVar21 = SL_GetRawHash(scr_const.wins);
+    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_7a8,uVar21,(char *)0x0);
+    iVar8 = DDL_GetInt((DDLState *)local_7a8,&local_720);
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_7a8,"losses");
-    iVar13 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    local_788 = iVar13;
+    iVar11 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    local_788 = iVar11;
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_7a8,"ties");
-    iVar14 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    iVar13 = iVar14 + iVar13 + iVar9;
-    if (iVar13 - iVar14 < 1) {
-      fVar29 = auVar33._0_4_;
+    iVar12 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    iVar11 = iVar12 + iVar11 + iVar8;
+    if (iVar11 - iVar12 < 1) {
+      fVar27 = auVar31._0_4_;
     }
     else {
-      fVar29 = (float)(iVar13 - iVar14);
+      fVar27 = (float)(iVar11 - iVar12);
     }
-    fVar29 = (float)iVar9 / fVar29;
-    uVar23 = SL_GetRawHash(scr_const.kdHistoryK);
-    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_5a8,uVar23,(char *)0x0);
-    uVar23 = SL_GetRawHash(scr_const.kdHistoryD);
-    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_588,uVar23,(char *)0x0);
-    lVar22 = 5;
-    iVar14 = 5;
-    if (iVar13 < 5) {
-      iVar14 = iVar13;
+    fVar27 = (float)iVar8 / fVar27;
+    uVar21 = SL_GetRawHash(scr_const.kdHistoryK);
+    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_5a8,uVar21,(char *)0x0);
+    uVar21 = SL_GetRawHash(scr_const.kdHistoryD);
+    DDL_MoveToNameByHash((DDLState *)local_740,(DDLState *)local_588,uVar21,(char *)0x0);
+    lVar20 = 5;
+    iVar12 = 5;
+    if (iVar11 < 5) {
+      iVar12 = iVar11;
     }
-    pfVar21 = (float *)local_4e8;
-    if (iVar14 == 0) {
-      iVar14 = 1;
+    pfVar19 = (float *)local_4e8;
+    if (iVar12 == 0) {
+      iVar12 = 1;
     }
     do {
-      DDL_MoveToIndex((DDLState *)local_5a8,(DDLState *)local_7a8,iVar24);
+      DDL_MoveToIndex((DDLState *)local_5a8,(DDLState *)local_7a8,iVar22);
       bVar5 = DDL_GetByte((DDLState *)local_7a8,&local_720);
-      auVar31 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)bVar5));
-      DDL_MoveToIndex((DDLState *)local_588,(DDLState *)local_7a8,iVar24);
+      auVar29 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)bVar5));
+      DDL_MoveToIndex((DDLState *)local_588,(DDLState *)local_7a8,iVar22);
       bVar5 = DDL_GetByte((DDLState *)local_7a8,&local_720);
-      auVar30._0_4_ = (float)bVar5;
-      auVar30._4_8_ = SUB128(ZEXT812(0),4);
-      auVar30._12_4_ = 0;
-      auVar27 = vcmpss_avx(auVar30,auVar34._0_16_,0);
-      auVar27 = vblendvps_avx(auVar30,auVar33._0_16_,auVar27);
-      auVar26._0_4_ = auVar31._0_4_ / auVar27._0_4_;
-      auVar26._4_12_ = auVar31._4_12_;
-      iVar24 = iVar24 + 1;
-      *pfVar21 = auVar26._0_4_;
-      auVar27 = vmaxss_avx(auVar26,auVar35._0_16_);
-      auVar35 = ZEXT1664(auVar27);
-      fVar32 = fVar32 + auVar26._0_4_;
-      pfVar21 = pfVar21 + 1;
-    } while (iVar24 < 5);
-    fVar36 = auVar33._0_4_ / (float)iVar14;
-    auVar33 = ZEXT1664(CONCAT124(auVar33._4_12_,fVar36));
-    fVar3 = local_4d8 - fVar28;
-    fVar32 = fVar32 * fVar36;
-    bVar4 = local_750 <= (int)uVar15;
-    fVar36 = local_4d8;
+      auVar28._0_4_ = (float)bVar5;
+      auVar28._4_8_ = SUB128(ZEXT812(0),4);
+      auVar28._12_4_ = 0;
+      auVar25 = vcmpss_avx(auVar28,auVar32._0_16_,0);
+      auVar25 = vblendvps_avx(auVar28,auVar31._0_16_,auVar25);
+      auVar24._0_4_ = auVar29._0_4_ / auVar25._0_4_;
+      auVar24._4_12_ = auVar29._4_12_;
+      iVar22 = iVar22 + 1;
+      *pfVar19 = auVar24._0_4_;
+      auVar25 = vmaxss_avx(auVar24,auVar33._0_16_);
+      auVar33 = ZEXT1664(auVar25);
+      fVar30 = fVar30 + auVar24._0_4_;
+      pfVar19 = pfVar19 + 1;
+    } while (iVar22 < 5);
+    fVar34 = auVar31._0_4_ / (float)iVar12;
+    auVar31 = ZEXT1664(CONCAT124(auVar31._4_12_,fVar34));
+    fVar3 = local_4d8 - fVar26;
+    fVar30 = fVar30 * fVar34;
+    bVar4 = local_750 <= (int)uVar13;
+    fVar34 = local_4d8;
     LUI_Model_SetReal(local_784,(float)local_4e8._0_4_);
     LUI_Model_SetReal(local_782,(float)local_4e8._4_4_);
     LUI_Model_SetReal(local_780,(float)local_4e8._8_4_);
     LUI_Model_SetReal(local_77e,(float)local_4e8._12_4_);
-    LUI_Model_SetReal(local_77c,fVar36);
-    LUI_Model_SetReal(local_77a,auVar35._0_4_);
-    LUI_Model_SetReal(local_778,fVar32);
-    LUI_Model_SetReal(local_776,fVar29);
-    LUI_Model_SetReal(local_774,fVar28);
-    LUI_Model_SetInt(local_772,iVar9);
+    LUI_Model_SetReal(local_77c,fVar34);
+    LUI_Model_SetReal(local_77a,auVar33._0_4_);
+    LUI_Model_SetReal(local_778,fVar30);
+    LUI_Model_SetReal(local_776,fVar27);
+    LUI_Model_SetReal(local_774,fVar26);
+    LUI_Model_SetInt(local_772,iVar8);
     LUI_Model_SetInt(local_770,local_788);
-    LUI_Model_SetReal(local_76e,auVar37._0_4_);
-    LUI_Model_SetInt(local_76c,iVar13);
+    LUI_Model_SetReal(local_76e,auVar35._0_4_);
+    LUI_Model_SetInt(local_76c,iVar11);
     LUI_Model_SetBool(local_76a,bVar4);
     LUI_Model_SetBool(local_768,-0.05 < fVar3);
     FormatDateTime(local_74c,local_4c8,0x400);
     LUI_Model_SetString(local_766,local_4c8);
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_6f0,"bestSPM");
-    uVar15 = SL_GetRawHash(scr_const.score);
-    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar15,(char *)0x0);
-    iVar9 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-    uVar15 = SL_GetRawHash(scr_const.time);
-    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar15,(char *)0x0);
-    uVar15 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    uVar13 = SL_GetRawHash(scr_const.score);
+    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar13,(char *)0x0);
+    iVar8 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    uVar13 = SL_GetRawHash(scr_const.time);
+    DDL_MoveToNameByHash((DDLState *)local_6f0,(DDLState *)local_7a8,uVar13,(char *)0x0);
+    uVar13 = DDL_GetInt((DDLState *)local_7a8,&local_720);
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_7a8,"globalSPM");
-    iVar24 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    iVar22 = DDL_GetInt((DDLState *)local_7a8,&local_720);
     DDL_MoveToName((DDLState *)local_740,(DDLState *)local_6d0,"gameModeScoreHistory");
     DDL_MoveToIndex((DDLState *)local_6d0,(DDLState *)local_6d0,local_748[0]);
-    uVar23 = SL_GetRawHash(scr_const.index);
-    DDL_MoveToNameByHash((DDLState *)local_6d0,(DDLState *)local_7a8,uVar23,(char *)0x0);
-    iVar13 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+    uVar21 = SL_GetRawHash(scr_const.index);
+    DDL_MoveToNameByHash((DDLState *)local_6d0,(DDLState *)local_7a8,uVar21,(char *)0x0);
+    iVar11 = DDL_GetInt((DDLState *)local_7a8,&local_720);
     DDL_MoveToName((DDLState *)local_6d0,(DDLState *)local_568,"scores");
-    piVar25 = (int *)local_4e8;
-    auVar35 = ZEXT1664(auVar34._0_16_);
+    piVar23 = (int *)local_4e8;
+    auVar33 = ZEXT1664(auVar32._0_16_);
     do {
-      DDL_MoveToIndex((DDLState *)local_568,(DDLState *)local_7a8,iVar13);
-      iVar14 = DDL_GetInt((DDLState *)local_7a8,&local_720);
-      *piVar25 = iVar14;
-      piVar25 = piVar25 + 1;
-      auVar27._0_4_ = (float)iVar14;
-      auVar27._4_8_ = SUB128(ZEXT812(0),4);
-      auVar27._12_4_ = 0;
-      auVar34 = ZEXT464((uint)(auVar34._0_4_ + auVar27._0_4_));
-      auVar27 = vmaxss_avx(auVar27,auVar35._0_16_);
-      auVar35 = ZEXT1664(auVar27);
-      iVar13 = (iVar13 + 1) % 5;
-      lVar22 = lVar22 + -1;
-    } while (lVar22 != 0);
+      DDL_MoveToIndex((DDLState *)local_568,(DDLState *)local_7a8,iVar11);
+      iVar12 = DDL_GetInt((DDLState *)local_7a8,&local_720);
+      *piVar23 = iVar12;
+      piVar23 = piVar23 + 1;
+      auVar25._0_4_ = (float)iVar12;
+      auVar25._4_8_ = SUB128(ZEXT812(0),4);
+      auVar25._12_4_ = 0;
+      auVar32 = ZEXT464((uint)(auVar32._0_4_ + auVar25._0_4_));
+      auVar25 = vmaxss_avx(auVar25,auVar33._0_16_);
+      auVar33 = ZEXT1664(auVar25);
+      iVar11 = (iVar11 + 1) % 5;
+      lVar20 = lVar20 + -1;
+    } while (lVar20 != 0);
     LUI_Model_SetInt(local_764,local_4e8._0_4_);
     LUI_Model_SetInt(local_762,local_4e8._4_4_);
     LUI_Model_SetInt(local_760,local_4e8._8_4_);
     LUI_Model_SetInt(local_75e,local_4e8._12_4_);
     LUI_Model_SetInt(local_75c,(int)local_4d8);
-    LUI_Model_SetReal(local_75a,auVar35._0_4_);
-    LUI_Model_SetReal(local_758,auVar33._0_4_ * auVar34._0_4_);
-    LUI_Model_SetInt(local_756,iVar9);
-    LUI_Model_SetInt(local_754,iVar24);
-    FormatDateTime(uVar15,local_4c8,0x400);
+    LUI_Model_SetReal(local_75a,auVar33._0_4_);
+    LUI_Model_SetReal(local_758,auVar31._0_4_ * auVar32._0_4_);
+    LUI_Model_SetInt(local_756,iVar8);
+    LUI_Model_SetInt(local_754,iVar22);
+    FormatDateTime(uVar13,local_4c8,0x400);
     LUI_Model_SetString(local_752,local_4c8);
   }
   return 0;
@@ -1917,30 +1926,30 @@ int __cdecl LUI_LuaCall_LUIPostMatchPackage_PushPerformanceDataToLUIModel_impl(l
 // 1425ACD80  LUI_CoD_RegisterPostMatchFunctions  (lui/lui_cod_postmatch.cpp:1337)
 // global list 15478e510 HighGlobal LUIMethod<LUIPostMatchPackage> * (8)
 
-void __cdecl LUI_CoD_RegisterPostMatchFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterPostMatchFunctions(lua_State *luaVM)
 
 {
   LUIMethod<LUIPostMatchPackage> *pLVar1;
   int iVar2;
   
-  lua_getfield(param_1,-0x2712,"PostMatch");
-  iVar2 = lua_type(param_1,-1);
+  lua_getfield(luaVM,-0x2712,"PostMatch");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 0) {
-    lua_settop(param_1,-2);
-    lua_createtable(param_1,0,0);
-    lua_setfield(param_1,-0x2712,"PostMatch");
-    lua_getfield(param_1,-0x2712,"PostMatch");
+    lua_settop(luaVM,-2);
+    lua_createtable(luaVM,0,0);
+    lua_setfield(luaVM,-0x2712,"PostMatch");
+    lua_getfield(luaVM,-0x2712,"PostMatch");
   }
-  iVar2 = lua_type(param_1,-1);
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 5) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     for (pLVar1 = LUIMethod<LUIPostMatchPackage>::list;
         pLVar1 != (LUIMethod<LUIPostMatchPackage> *)0x0; pLVar1 = pLVar1->next) {
-      lua_pushstring(param_1,pLVar1->name);
-      lua_pushcclosure(param_1,pLVar1->func,0);
-      lua_settable(param_1,iVar2);
+      lua_pushstring(luaVM,pLVar1->name);
+      lua_pushcclosure(luaVM,pLVar1->func,0);
+      lua_settable(luaVM,iVar2);
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1960,8 +1969,8 @@ void __cdecl LUI_CoD_RegisterPostMatchFunctions(lua_State *param_1)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
-          (PostMatchInfo_t *param_1,long64 param_2,long64 param_3,PostMatchInfo_t *param_4,
-          LUIScoreCompare param_5)
+          (PostMatchInfo_t *_First,long64 _Hole,long64 _Bottom,PostMatchInfo_t *_Val,
+          LUIScoreCompare _Pred)
 
 {
   char *pcVar1;
@@ -1984,11 +1993,11 @@ std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
   longlong lVar18;
   longlong lVar19;
   
-  lVar18 = param_3 + -1 >> 1;
-  lVar19 = param_2;
+  lVar18 = _Bottom + -1 >> 1;
+  lVar19 = _Hole;
   while (lVar19 < lVar18) {
     lVar17 = lVar19 * 2 + 2;
-    pPVar15 = param_1 + lVar17;
+    pPVar15 = _First + lVar17;
     bVar14 = CG_ServerCmdMP_CompareScores
                        ((pPVar15->scoreInfo).client,pPVar15[-1].scoreInfo.client,
                         (pPVar15->scoreInfo).team,pPVar15[-1].scoreInfo.team,
@@ -1997,8 +2006,8 @@ std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
     if (bVar14) {
       lVar17 = lVar19 * 2 + 1;
     }
-    pPVar16 = param_1 + lVar19;
-    pPVar15 = param_1 + lVar17;
+    pPVar16 = _First + lVar19;
+    pPVar15 = _First + lVar17;
     iVar5 = (pPVar15->scoreInfo).status;
     iVar6 = (pPVar15->scoreInfo).score;
     iVar7 = (pPVar15->scoreInfo).ping;
@@ -2063,13 +2072,13 @@ std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
     lVar19 = lVar17;
   }
   lVar17 = lVar19;
-  if ((lVar19 == lVar18) && ((param_3 & 1U) == 0)) {
-    pPVar15 = param_1 + param_3 + -1;
+  if ((lVar19 == lVar18) && ((_Bottom & 1U) == 0)) {
+    pPVar15 = _First + _Bottom + -1;
     iVar5 = (pPVar15->scoreInfo).status;
     iVar6 = (pPVar15->scoreInfo).score;
     iVar7 = (pPVar15->scoreInfo).ping;
-    lVar17 = param_3 + -1;
-    pPVar16 = param_1 + lVar19;
+    lVar17 = _Bottom + -1;
+    pPVar16 = _First + lVar19;
     (pPVar16->scoreInfo).client = (pPVar15->scoreInfo).client;
     (pPVar16->scoreInfo).status = iVar5;
     (pPVar16->scoreInfo).score = iVar6;
@@ -2129,19 +2138,19 @@ std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
     pPVar16->platform = CVar12;
     *(undefined7 *)&pPVar16->field_0xa9 = uVar13;
   }
-  while (param_2 < lVar17) {
+  while (_Hole < lVar17) {
     lVar19 = lVar17 + -1 >> 1;
-    pPVar15 = param_1 + lVar19;
+    pPVar15 = _First + lVar19;
     bVar14 = CG_ServerCmdMP_CompareScores
-                       ((pPVar15->scoreInfo).client,(param_4->scoreInfo).client,
-                        (pPVar15->scoreInfo).team,(param_4->scoreInfo).team,
-                        (pPVar15->scoreInfo).score,(param_4->scoreInfo).score,
-                        (pPVar15->scoreInfo).deaths,(param_4->scoreInfo).deaths);
+                       ((pPVar15->scoreInfo).client,(_Val->scoreInfo).client,
+                        (pPVar15->scoreInfo).team,(_Val->scoreInfo).team,(pPVar15->scoreInfo).score,
+                        (_Val->scoreInfo).score,(pPVar15->scoreInfo).deaths,(_Val->scoreInfo).deaths
+                       );
     if (!bVar14) break;
     iVar5 = (pPVar15->scoreInfo).status;
     iVar6 = (pPVar15->scoreInfo).score;
     iVar7 = (pPVar15->scoreInfo).ping;
-    pPVar16 = param_1 + lVar17;
+    pPVar16 = _First + lVar17;
     (pPVar16->scoreInfo).client = (pPVar15->scoreInfo).client;
     (pPVar16->scoreInfo).status = iVar5;
     (pPVar16->scoreInfo).score = iVar6;
@@ -2202,66 +2211,66 @@ std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
     *(undefined7 *)&pPVar16->field_0xa9 = uVar13;
     lVar17 = lVar19;
   }
-  iVar5 = (param_4->scoreInfo).status;
-  iVar6 = (param_4->scoreInfo).score;
-  iVar7 = (param_4->scoreInfo).ping;
-  pPVar15 = param_1 + lVar17;
-  (pPVar15->scoreInfo).client = (param_4->scoreInfo).client;
+  iVar5 = (_Val->scoreInfo).status;
+  iVar6 = (_Val->scoreInfo).score;
+  iVar7 = (_Val->scoreInfo).ping;
+  pPVar15 = _First + lVar17;
+  (pPVar15->scoreInfo).client = (_Val->scoreInfo).client;
   (pPVar15->scoreInfo).status = iVar5;
   (pPVar15->scoreInfo).score = iVar6;
   (pPVar15->scoreInfo).ping = iVar7;
-  iVar5 = (param_4->scoreInfo).team;
-  bVar14 = (param_4->scoreInfo).isBot;
-  uVar8 = *(undefined3 *)&(param_4->scoreInfo).field_0x19;
-  iVar6 = (param_4->scoreInfo).kills;
-  (pPVar15->scoreInfo).deaths = (param_4->scoreInfo).deaths;
+  iVar5 = (_Val->scoreInfo).team;
+  bVar14 = (_Val->scoreInfo).isBot;
+  uVar8 = *(undefined3 *)&(_Val->scoreInfo).field_0x19;
+  iVar6 = (_Val->scoreInfo).kills;
+  (pPVar15->scoreInfo).deaths = (_Val->scoreInfo).deaths;
   (pPVar15->scoreInfo).team = iVar5;
   (pPVar15->scoreInfo).isBot = bVar14;
   *(undefined3 *)&(pPVar15->scoreInfo).field_0x19 = uVar8;
   (pPVar15->scoreInfo).kills = iVar6;
-  iVar5 = (param_4->scoreInfo).prestige_mp;
-  pcVar1 = (param_4->scoreInfo).rankDisplayLevel;
-  (pPVar15->scoreInfo).rank_mp = (param_4->scoreInfo).rank_mp;
+  iVar5 = (_Val->scoreInfo).prestige_mp;
+  pcVar1 = (_Val->scoreInfo).rankDisplayLevel;
+  (pPVar15->scoreInfo).rank_mp = (_Val->scoreInfo).rank_mp;
   (pPVar15->scoreInfo).prestige_mp = iVar5;
   (pPVar15->scoreInfo).rankDisplayLevel = pcVar1;
-  iVar5 = (param_4->scoreInfo).extrascore0;
-  iVar6 = (param_4->scoreInfo).extrascore1;
-  iVar7 = (param_4->scoreInfo).extrascore2;
-  (pPVar15->scoreInfo).assists = (param_4->scoreInfo).assists;
+  iVar5 = (_Val->scoreInfo).extrascore0;
+  iVar6 = (_Val->scoreInfo).extrascore1;
+  iVar7 = (_Val->scoreInfo).extrascore2;
+  (pPVar15->scoreInfo).assists = (_Val->scoreInfo).assists;
   (pPVar15->scoreInfo).extrascore0 = iVar5;
   (pPVar15->scoreInfo).extrascore1 = iVar6;
   (pPVar15->scoreInfo).extrascore2 = iVar7;
-  iVar5 = (param_4->scoreInfo).extrascore4;
-  iVar6 = (param_4->scoreInfo).extrascore5;
-  sVar9 = (param_4->scoreInfo).placement;
-  uVar10 = *(undefined2 *)&(param_4->scoreInfo).field_0x4e;
-  (pPVar15->scoreInfo).extrascore3 = (param_4->scoreInfo).extrascore3;
+  iVar5 = (_Val->scoreInfo).extrascore4;
+  iVar6 = (_Val->scoreInfo).extrascore5;
+  sVar9 = (_Val->scoreInfo).placement;
+  uVar10 = *(undefined2 *)&(_Val->scoreInfo).field_0x4e;
+  (pPVar15->scoreInfo).extrascore3 = (_Val->scoreInfo).extrascore3;
   (pPVar15->scoreInfo).extrascore4 = iVar5;
   (pPVar15->scoreInfo).extrascore5 = iVar6;
   (pPVar15->scoreInfo).placement = sVar9;
   *(undefined2 *)&(pPVar15->scoreInfo).field_0x4e = uVar10;
-  iVar5 = (param_4->scoreInfo).deathTimerLength;
-  pMVar2 = (param_4->scoreInfo).hPartyIcon;
-  (pPVar15->scoreInfo).adrenaline = (param_4->scoreInfo).adrenaline;
+  iVar5 = (_Val->scoreInfo).deathTimerLength;
+  pMVar2 = (_Val->scoreInfo).hPartyIcon;
+  (pPVar15->scoreInfo).adrenaline = (_Val->scoreInfo).adrenaline;
   (pPVar15->scoreInfo).deathTimerLength = iVar5;
   (pPVar15->scoreInfo).hPartyIcon = pMVar2;
-  pGVar3 = (param_4->scoreInfo).hRankIcon;
-  (pPVar15->scoreInfo).hStatusIcon = (param_4->scoreInfo).hStatusIcon;
+  pGVar3 = (_Val->scoreInfo).hRankIcon;
+  (pPVar15->scoreInfo).hStatusIcon = (_Val->scoreInfo).hStatusIcon;
   (pPVar15->scoreInfo).hRankIcon = pGVar3;
-  uVar11 = *(undefined6 *)&param_4->field_0x72;
-  pcVar1 = param_4->playerName;
-  pPVar15->voiceInfo = param_4->voiceInfo;
+  uVar11 = *(undefined6 *)&_Val->field_0x72;
+  pcVar1 = _Val->playerName;
+  pPVar15->voiceInfo = _Val->voiceInfo;
   *(undefined6 *)&pPVar15->field_0x72 = uVar11;
   pPVar15->playerName = pcVar1;
-  uVar4 = *(undefined8 *)(param_4->clanTag + 8);
-  *(undefined8 *)pPVar15->clanTag = *(undefined8 *)param_4->clanTag;
+  uVar4 = *(undefined8 *)(_Val->clanTag + 8);
+  *(undefined8 *)pPVar15->clanTag = *(undefined8 *)_Val->clanTag;
   *(undefined8 *)(pPVar15->clanTag + 8) = uVar4;
-  uVar4 = *(undefined8 *)(param_4->xuidString + 0xc);
-  *(undefined8 *)(pPVar15->xuidString + 4) = *(undefined8 *)(param_4->xuidString + 4);
+  uVar4 = *(undefined8 *)(_Val->xuidString + 0xc);
+  *(undefined8 *)(pPVar15->xuidString + 4) = *(undefined8 *)(_Val->xuidString + 4);
   *(undefined8 *)(pPVar15->xuidString + 0xc) = uVar4;
-  CVar12 = param_4->platform;
-  uVar13 = *(undefined7 *)&param_4->field_0xa9;
-  *(undefined8 *)(pPVar15->xuidString + 0x14) = *(undefined8 *)(param_4->xuidString + 0x14);
+  CVar12 = _Val->platform;
+  uVar13 = *(undefined7 *)&_Val->field_0xa9;
+  *(undefined8 *)(pPVar15->xuidString + 0x14) = *(undefined8 *)(_Val->xuidString + 0x14);
   pPVar15->platform = CVar12;
   *(undefined7 *)&pPVar15->field_0xa9 = uVar13;
   return;
@@ -2280,7 +2289,7 @@ std::_Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
 
 void __cdecl
 std::_Make_heap_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
-          (PostMatchInfo_t *param_1,PostMatchInfo_t *param_2,LUIScoreCompare param_3)
+          (PostMatchInfo_t *_First,PostMatchInfo_t *_Last,LUIScoreCompare _Pred)
 
 {
   ulonglong uVar1;
@@ -2289,358 +2298,358 @@ std::_Make_heap_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
   Material *pMVar4;
   GfxImage *pGVar5;
   undefined8 uVar6;
+  undefined4 client2;
   undefined4 uVar7;
+  undefined4 score2;
   undefined4 uVar8;
-  undefined4 uVar9;
-  undefined4 uVar10;
-  undefined4 uVar11;
-  undefined4 uVar12;
+  undefined4 deaths2;
+  undefined4 team2;
+  char *pcVar9;
+  Material *pMVar10;
+  Material *pMVar11;
+  GfxImage *pGVar12;
   char *pcVar13;
-  Material *pMVar14;
-  Material *pMVar15;
-  GfxImage *pGVar16;
-  char *pcVar17;
-  undefined8 uVar18;
-  undefined8 uVar19;
-  undefined8 uVar20;
-  undefined8 uVar21;
-  longlong lVar22;
-  int iVar23;
-  int iVar24;
-  int iVar25;
-  undefined3 uVar26;
-  short sVar27;
-  undefined2 uVar28;
-  undefined6 uVar29;
-  ClientPlatform CVar30;
-  undefined7 uVar31;
-  bool bVar32;
-  undefined3 uVar33;
+  undefined8 uVar14;
+  undefined8 uVar15;
+  undefined8 uVar16;
+  undefined8 uVar17;
+  longlong lVar18;
+  int iVar19;
+  int iVar20;
+  int iVar21;
+  undefined3 uVar22;
+  short sVar23;
+  undefined2 uVar24;
+  undefined6 uVar25;
+  ClientPlatform CVar26;
+  undefined7 uVar27;
+  bool bVar28;
+  undefined3 uVar29;
+  int iVar30;
+  int iVar31;
+  int iVar32;
+  int iVar33;
   int iVar34;
   int iVar35;
   int iVar36;
   int iVar37;
   int iVar38;
   int iVar39;
-  int iVar40;
-  int iVar41;
+  short sVar40;
+  undefined2 uVar41;
   int iVar42;
   int iVar43;
-  short sVar44;
-  undefined2 uVar45;
-  int iVar46;
-  int iVar47;
-  VoiceInfo VVar48;
-  undefined6 uVar49;
-  ClientPlatform CVar50;
-  undefined7 uVar51;
-  bool bVar52;
-  PostMatchInfo_t *pPVar53;
-  PostMatchInfo_t *pPVar55;
-  longlong lVar56;
-  longlong lVar57;
-  longlong lVar58;
+  VoiceInfo VVar44;
+  undefined6 uVar45;
+  ClientPlatform CVar46;
+  undefined7 uVar47;
+  bool bVar48;
+  PostMatchInfo_t *pPVar49;
+  PostMatchInfo_t *pPVar51;
+  longlong lVar52;
+  longlong lVar53;
+  longlong lVar54;
   int local_f8;
   int iStack_e4;
-  PostMatchInfo_t *pPVar54;
+  PostMatchInfo_t *pPVar50;
   
-  uVar1 = ((longlong)param_2 - (longlong)param_1) / 0xb0;
-  lVar58 = (longlong)uVar1 >> 1;
-  if (0 < lVar58) {
-    lVar57 = (longlong)(uVar1 - 1) >> 1;
-    pPVar53 = param_1 + lVar58;
+  uVar1 = ((longlong)_Last - (longlong)_First) / 0xb0;
+  lVar54 = (longlong)uVar1 >> 1;
+  if (0 < lVar54) {
+    lVar53 = (longlong)(uVar1 - 1) >> 1;
+    pPVar49 = _First + lVar54;
     do {
-      pPVar54 = pPVar53 + -1;
-      lVar58 = lVar58 + -1;
-      uVar7 = (pPVar54->scoreInfo).client;
-      uVar8 = (pPVar54->scoreInfo).status;
-      uVar9 = pPVar53[-1].scoreInfo.score;
-      uVar10 = pPVar53[-1].scoreInfo.ping;
-      uVar11 = pPVar53[-1].scoreInfo.deaths;
-      uVar12 = pPVar53[-1].scoreInfo.team;
-      bVar32 = pPVar53[-1].scoreInfo.isBot;
-      uVar33 = *(undefined3 *)&pPVar53[-1].scoreInfo.field_0x19;
-      iVar34 = pPVar53[-1].scoreInfo.kills;
-      iVar35 = pPVar53[-1].scoreInfo.rank_mp;
-      iVar36 = pPVar53[-1].scoreInfo.prestige_mp;
-      pcVar13 = pPVar53[-1].scoreInfo.rankDisplayLevel;
-      iVar37 = pPVar53[-1].scoreInfo.assists;
-      iVar38 = pPVar53[-1].scoreInfo.extrascore0;
-      iVar39 = pPVar53[-1].scoreInfo.extrascore1;
-      iVar40 = pPVar53[-1].scoreInfo.extrascore2;
-      iVar41 = pPVar53[-1].scoreInfo.extrascore3;
-      iVar42 = pPVar53[-1].scoreInfo.extrascore4;
-      iVar43 = pPVar53[-1].scoreInfo.extrascore5;
-      sVar44 = pPVar53[-1].scoreInfo.placement;
-      uVar45 = *(undefined2 *)&pPVar53[-1].scoreInfo.field_0x4e;
-      iVar46 = pPVar53[-1].scoreInfo.adrenaline;
-      iVar47 = pPVar53[-1].scoreInfo.deathTimerLength;
-      pMVar14 = pPVar53[-1].scoreInfo.hPartyIcon;
-      pMVar15 = pPVar53[-1].scoreInfo.hStatusIcon;
-      pGVar16 = pPVar53[-1].scoreInfo.hRankIcon;
-      VVar48 = pPVar53[-1].voiceInfo;
-      uVar49 = *(undefined6 *)&pPVar53[-1].field_0x72;
-      pcVar17 = pPVar53[-1].playerName;
-      uVar18 = *(undefined8 *)pPVar53[-1].clanTag;
-      uVar19 = *(undefined8 *)(pPVar53[-1].clanTag + 8);
-      uVar20 = *(undefined8 *)(pPVar53[-1].xuidString + 4);
-      uVar21 = *(undefined8 *)(pPVar53[-1].xuidString + 0xc);
-      uVar2 = *(undefined8 *)(pPVar53[-1].xuidString + 0x14);
-      CVar50 = pPVar53[-1].platform;
-      uVar51 = *(undefined7 *)&pPVar53[-1].field_0xa9;
-      lVar22 = lVar58;
-      while (lVar22 < lVar57) {
-        lVar56 = lVar22 * 2 + 2;
-        pPVar53 = param_1 + lVar56;
-        bVar52 = CG_ServerCmdMP_CompareScores
-                           ((pPVar53->scoreInfo).client,pPVar53[-1].scoreInfo.client,
-                            (pPVar53->scoreInfo).team,pPVar53[-1].scoreInfo.team,
-                            (pPVar53->scoreInfo).score,pPVar53[-1].scoreInfo.score,
-                            (pPVar53->scoreInfo).deaths,pPVar53[-1].scoreInfo.deaths);
-        if (bVar52) {
-          lVar56 = lVar22 * 2 + 1;
+      pPVar50 = pPVar49 + -1;
+      lVar54 = lVar54 + -1;
+      client2 = (pPVar50->scoreInfo).client;
+      uVar7 = (pPVar50->scoreInfo).status;
+      score2 = pPVar49[-1].scoreInfo.score;
+      uVar8 = pPVar49[-1].scoreInfo.ping;
+      deaths2 = pPVar49[-1].scoreInfo.deaths;
+      team2 = pPVar49[-1].scoreInfo.team;
+      bVar28 = pPVar49[-1].scoreInfo.isBot;
+      uVar29 = *(undefined3 *)&pPVar49[-1].scoreInfo.field_0x19;
+      iVar30 = pPVar49[-1].scoreInfo.kills;
+      iVar31 = pPVar49[-1].scoreInfo.rank_mp;
+      iVar32 = pPVar49[-1].scoreInfo.prestige_mp;
+      pcVar9 = pPVar49[-1].scoreInfo.rankDisplayLevel;
+      iVar33 = pPVar49[-1].scoreInfo.assists;
+      iVar34 = pPVar49[-1].scoreInfo.extrascore0;
+      iVar35 = pPVar49[-1].scoreInfo.extrascore1;
+      iVar36 = pPVar49[-1].scoreInfo.extrascore2;
+      iVar37 = pPVar49[-1].scoreInfo.extrascore3;
+      iVar38 = pPVar49[-1].scoreInfo.extrascore4;
+      iVar39 = pPVar49[-1].scoreInfo.extrascore5;
+      sVar40 = pPVar49[-1].scoreInfo.placement;
+      uVar41 = *(undefined2 *)&pPVar49[-1].scoreInfo.field_0x4e;
+      iVar42 = pPVar49[-1].scoreInfo.adrenaline;
+      iVar43 = pPVar49[-1].scoreInfo.deathTimerLength;
+      pMVar10 = pPVar49[-1].scoreInfo.hPartyIcon;
+      pMVar11 = pPVar49[-1].scoreInfo.hStatusIcon;
+      pGVar12 = pPVar49[-1].scoreInfo.hRankIcon;
+      VVar44 = pPVar49[-1].voiceInfo;
+      uVar45 = *(undefined6 *)&pPVar49[-1].field_0x72;
+      pcVar13 = pPVar49[-1].playerName;
+      uVar14 = *(undefined8 *)pPVar49[-1].clanTag;
+      uVar15 = *(undefined8 *)(pPVar49[-1].clanTag + 8);
+      uVar16 = *(undefined8 *)(pPVar49[-1].xuidString + 4);
+      uVar17 = *(undefined8 *)(pPVar49[-1].xuidString + 0xc);
+      uVar2 = *(undefined8 *)(pPVar49[-1].xuidString + 0x14);
+      CVar46 = pPVar49[-1].platform;
+      uVar47 = *(undefined7 *)&pPVar49[-1].field_0xa9;
+      lVar18 = lVar54;
+      while (lVar18 < lVar53) {
+        lVar52 = lVar18 * 2 + 2;
+        pPVar49 = _First + lVar52;
+        bVar48 = CG_ServerCmdMP_CompareScores
+                           ((pPVar49->scoreInfo).client,pPVar49[-1].scoreInfo.client,
+                            (pPVar49->scoreInfo).team,pPVar49[-1].scoreInfo.team,
+                            (pPVar49->scoreInfo).score,pPVar49[-1].scoreInfo.score,
+                            (pPVar49->scoreInfo).deaths,pPVar49[-1].scoreInfo.deaths);
+        if (bVar48) {
+          lVar52 = lVar18 * 2 + 1;
         }
-        pPVar55 = param_1 + lVar22;
-        pPVar53 = param_1 + lVar56;
-        iVar23 = (pPVar53->scoreInfo).status;
-        iVar24 = (pPVar53->scoreInfo).score;
-        iVar25 = (pPVar53->scoreInfo).ping;
-        (pPVar55->scoreInfo).client = (pPVar53->scoreInfo).client;
-        (pPVar55->scoreInfo).status = iVar23;
-        (pPVar55->scoreInfo).score = iVar24;
-        (pPVar55->scoreInfo).ping = iVar25;
-        iVar23 = (pPVar53->scoreInfo).team;
-        bVar52 = (pPVar53->scoreInfo).isBot;
-        uVar26 = *(undefined3 *)&(pPVar53->scoreInfo).field_0x19;
-        iVar24 = (pPVar53->scoreInfo).kills;
-        (pPVar55->scoreInfo).deaths = (pPVar53->scoreInfo).deaths;
-        (pPVar55->scoreInfo).team = iVar23;
-        (pPVar55->scoreInfo).isBot = bVar52;
-        *(undefined3 *)&(pPVar55->scoreInfo).field_0x19 = uVar26;
-        (pPVar55->scoreInfo).kills = iVar24;
-        iVar23 = (pPVar53->scoreInfo).prestige_mp;
-        pcVar3 = (pPVar53->scoreInfo).rankDisplayLevel;
-        (pPVar55->scoreInfo).rank_mp = (pPVar53->scoreInfo).rank_mp;
-        (pPVar55->scoreInfo).prestige_mp = iVar23;
-        (pPVar55->scoreInfo).rankDisplayLevel = pcVar3;
-        iVar23 = (pPVar53->scoreInfo).extrascore0;
-        iVar24 = (pPVar53->scoreInfo).extrascore1;
-        iVar25 = (pPVar53->scoreInfo).extrascore2;
-        (pPVar55->scoreInfo).assists = (pPVar53->scoreInfo).assists;
-        (pPVar55->scoreInfo).extrascore0 = iVar23;
-        (pPVar55->scoreInfo).extrascore1 = iVar24;
-        (pPVar55->scoreInfo).extrascore2 = iVar25;
-        iVar23 = (pPVar53->scoreInfo).extrascore4;
-        iVar24 = (pPVar53->scoreInfo).extrascore5;
-        sVar27 = (pPVar53->scoreInfo).placement;
-        uVar28 = *(undefined2 *)&(pPVar53->scoreInfo).field_0x4e;
-        (pPVar55->scoreInfo).extrascore3 = (pPVar53->scoreInfo).extrascore3;
-        (pPVar55->scoreInfo).extrascore4 = iVar23;
-        (pPVar55->scoreInfo).extrascore5 = iVar24;
-        (pPVar55->scoreInfo).placement = sVar27;
-        *(undefined2 *)&(pPVar55->scoreInfo).field_0x4e = uVar28;
-        iVar23 = (pPVar53->scoreInfo).deathTimerLength;
-        pMVar4 = (pPVar53->scoreInfo).hPartyIcon;
-        (pPVar55->scoreInfo).adrenaline = (pPVar53->scoreInfo).adrenaline;
-        (pPVar55->scoreInfo).deathTimerLength = iVar23;
-        (pPVar55->scoreInfo).hPartyIcon = pMVar4;
-        pGVar5 = (pPVar53->scoreInfo).hRankIcon;
-        (pPVar55->scoreInfo).hStatusIcon = (pPVar53->scoreInfo).hStatusIcon;
-        (pPVar55->scoreInfo).hRankIcon = pGVar5;
-        uVar29 = *(undefined6 *)&pPVar53->field_0x72;
-        pcVar3 = pPVar53->playerName;
-        pPVar55->voiceInfo = pPVar53->voiceInfo;
-        *(undefined6 *)&pPVar55->field_0x72 = uVar29;
-        pPVar55->playerName = pcVar3;
-        uVar6 = *(undefined8 *)(pPVar53->clanTag + 8);
-        *(undefined8 *)pPVar55->clanTag = *(undefined8 *)pPVar53->clanTag;
-        *(undefined8 *)(pPVar55->clanTag + 8) = uVar6;
-        uVar6 = *(undefined8 *)(pPVar53->xuidString + 0xc);
-        *(undefined8 *)(pPVar55->xuidString + 4) = *(undefined8 *)(pPVar53->xuidString + 4);
-        *(undefined8 *)(pPVar55->xuidString + 0xc) = uVar6;
-        CVar30 = pPVar53->platform;
-        uVar31 = *(undefined7 *)&pPVar53->field_0xa9;
-        *(undefined8 *)(pPVar55->xuidString + 0x14) = *(undefined8 *)(pPVar53->xuidString + 0x14);
-        pPVar55->platform = CVar30;
-        *(undefined7 *)&pPVar55->field_0xa9 = uVar31;
-        lVar22 = lVar56;
+        pPVar51 = _First + lVar18;
+        pPVar49 = _First + lVar52;
+        iVar19 = (pPVar49->scoreInfo).status;
+        iVar20 = (pPVar49->scoreInfo).score;
+        iVar21 = (pPVar49->scoreInfo).ping;
+        (pPVar51->scoreInfo).client = (pPVar49->scoreInfo).client;
+        (pPVar51->scoreInfo).status = iVar19;
+        (pPVar51->scoreInfo).score = iVar20;
+        (pPVar51->scoreInfo).ping = iVar21;
+        iVar19 = (pPVar49->scoreInfo).team;
+        bVar48 = (pPVar49->scoreInfo).isBot;
+        uVar22 = *(undefined3 *)&(pPVar49->scoreInfo).field_0x19;
+        iVar20 = (pPVar49->scoreInfo).kills;
+        (pPVar51->scoreInfo).deaths = (pPVar49->scoreInfo).deaths;
+        (pPVar51->scoreInfo).team = iVar19;
+        (pPVar51->scoreInfo).isBot = bVar48;
+        *(undefined3 *)&(pPVar51->scoreInfo).field_0x19 = uVar22;
+        (pPVar51->scoreInfo).kills = iVar20;
+        iVar19 = (pPVar49->scoreInfo).prestige_mp;
+        pcVar3 = (pPVar49->scoreInfo).rankDisplayLevel;
+        (pPVar51->scoreInfo).rank_mp = (pPVar49->scoreInfo).rank_mp;
+        (pPVar51->scoreInfo).prestige_mp = iVar19;
+        (pPVar51->scoreInfo).rankDisplayLevel = pcVar3;
+        iVar19 = (pPVar49->scoreInfo).extrascore0;
+        iVar20 = (pPVar49->scoreInfo).extrascore1;
+        iVar21 = (pPVar49->scoreInfo).extrascore2;
+        (pPVar51->scoreInfo).assists = (pPVar49->scoreInfo).assists;
+        (pPVar51->scoreInfo).extrascore0 = iVar19;
+        (pPVar51->scoreInfo).extrascore1 = iVar20;
+        (pPVar51->scoreInfo).extrascore2 = iVar21;
+        iVar19 = (pPVar49->scoreInfo).extrascore4;
+        iVar20 = (pPVar49->scoreInfo).extrascore5;
+        sVar23 = (pPVar49->scoreInfo).placement;
+        uVar24 = *(undefined2 *)&(pPVar49->scoreInfo).field_0x4e;
+        (pPVar51->scoreInfo).extrascore3 = (pPVar49->scoreInfo).extrascore3;
+        (pPVar51->scoreInfo).extrascore4 = iVar19;
+        (pPVar51->scoreInfo).extrascore5 = iVar20;
+        (pPVar51->scoreInfo).placement = sVar23;
+        *(undefined2 *)&(pPVar51->scoreInfo).field_0x4e = uVar24;
+        iVar19 = (pPVar49->scoreInfo).deathTimerLength;
+        pMVar4 = (pPVar49->scoreInfo).hPartyIcon;
+        (pPVar51->scoreInfo).adrenaline = (pPVar49->scoreInfo).adrenaline;
+        (pPVar51->scoreInfo).deathTimerLength = iVar19;
+        (pPVar51->scoreInfo).hPartyIcon = pMVar4;
+        pGVar5 = (pPVar49->scoreInfo).hRankIcon;
+        (pPVar51->scoreInfo).hStatusIcon = (pPVar49->scoreInfo).hStatusIcon;
+        (pPVar51->scoreInfo).hRankIcon = pGVar5;
+        uVar25 = *(undefined6 *)&pPVar49->field_0x72;
+        pcVar3 = pPVar49->playerName;
+        pPVar51->voiceInfo = pPVar49->voiceInfo;
+        *(undefined6 *)&pPVar51->field_0x72 = uVar25;
+        pPVar51->playerName = pcVar3;
+        uVar6 = *(undefined8 *)(pPVar49->clanTag + 8);
+        *(undefined8 *)pPVar51->clanTag = *(undefined8 *)pPVar49->clanTag;
+        *(undefined8 *)(pPVar51->clanTag + 8) = uVar6;
+        uVar6 = *(undefined8 *)(pPVar49->xuidString + 0xc);
+        *(undefined8 *)(pPVar51->xuidString + 4) = *(undefined8 *)(pPVar49->xuidString + 4);
+        *(undefined8 *)(pPVar51->xuidString + 0xc) = uVar6;
+        CVar26 = pPVar49->platform;
+        uVar27 = *(undefined7 *)&pPVar49->field_0xa9;
+        *(undefined8 *)(pPVar51->xuidString + 0x14) = *(undefined8 *)(pPVar49->xuidString + 0x14);
+        pPVar51->platform = CVar26;
+        *(undefined7 *)&pPVar51->field_0xa9 = uVar27;
+        lVar18 = lVar52;
       }
-      if ((lVar22 == lVar57) && ((uVar1 & 1) == 0)) {
-        pPVar53 = param_1 + (uVar1 - 1);
-        iVar23 = (pPVar53->scoreInfo).status;
-        iVar24 = (pPVar53->scoreInfo).score;
-        iVar25 = (pPVar53->scoreInfo).ping;
-        pPVar55 = param_1 + lVar22;
-        (pPVar55->scoreInfo).client = (pPVar53->scoreInfo).client;
-        (pPVar55->scoreInfo).status = iVar23;
-        (pPVar55->scoreInfo).score = iVar24;
-        (pPVar55->scoreInfo).ping = iVar25;
-        iVar23 = (pPVar53->scoreInfo).team;
-        bVar52 = (pPVar53->scoreInfo).isBot;
-        uVar26 = *(undefined3 *)&(pPVar53->scoreInfo).field_0x19;
-        iVar24 = (pPVar53->scoreInfo).kills;
-        (pPVar55->scoreInfo).deaths = (pPVar53->scoreInfo).deaths;
-        (pPVar55->scoreInfo).team = iVar23;
-        (pPVar55->scoreInfo).isBot = bVar52;
-        *(undefined3 *)&(pPVar55->scoreInfo).field_0x19 = uVar26;
-        (pPVar55->scoreInfo).kills = iVar24;
-        iVar23 = (pPVar53->scoreInfo).prestige_mp;
-        pcVar3 = (pPVar53->scoreInfo).rankDisplayLevel;
-        (pPVar55->scoreInfo).rank_mp = (pPVar53->scoreInfo).rank_mp;
-        (pPVar55->scoreInfo).prestige_mp = iVar23;
-        (pPVar55->scoreInfo).rankDisplayLevel = pcVar3;
-        iVar23 = (pPVar53->scoreInfo).extrascore0;
-        iVar24 = (pPVar53->scoreInfo).extrascore1;
-        iVar25 = (pPVar53->scoreInfo).extrascore2;
-        (pPVar55->scoreInfo).assists = (pPVar53->scoreInfo).assists;
-        (pPVar55->scoreInfo).extrascore0 = iVar23;
-        (pPVar55->scoreInfo).extrascore1 = iVar24;
-        (pPVar55->scoreInfo).extrascore2 = iVar25;
-        iVar23 = (pPVar53->scoreInfo).extrascore4;
-        iVar24 = (pPVar53->scoreInfo).extrascore5;
-        sVar27 = (pPVar53->scoreInfo).placement;
-        uVar28 = *(undefined2 *)&(pPVar53->scoreInfo).field_0x4e;
-        (pPVar55->scoreInfo).extrascore3 = (pPVar53->scoreInfo).extrascore3;
-        (pPVar55->scoreInfo).extrascore4 = iVar23;
-        (pPVar55->scoreInfo).extrascore5 = iVar24;
-        (pPVar55->scoreInfo).placement = sVar27;
-        *(undefined2 *)&(pPVar55->scoreInfo).field_0x4e = uVar28;
-        iVar23 = (pPVar53->scoreInfo).deathTimerLength;
-        pMVar4 = (pPVar53->scoreInfo).hPartyIcon;
-        (pPVar55->scoreInfo).adrenaline = (pPVar53->scoreInfo).adrenaline;
-        (pPVar55->scoreInfo).deathTimerLength = iVar23;
-        (pPVar55->scoreInfo).hPartyIcon = pMVar4;
-        pGVar5 = (pPVar53->scoreInfo).hRankIcon;
-        (pPVar55->scoreInfo).hStatusIcon = (pPVar53->scoreInfo).hStatusIcon;
-        (pPVar55->scoreInfo).hRankIcon = pGVar5;
-        uVar29 = *(undefined6 *)&pPVar53->field_0x72;
-        pcVar3 = pPVar53->playerName;
-        pPVar55->voiceInfo = pPVar53->voiceInfo;
-        *(undefined6 *)&pPVar55->field_0x72 = uVar29;
-        pPVar55->playerName = pcVar3;
-        uVar6 = *(undefined8 *)(pPVar53->clanTag + 8);
-        *(undefined8 *)pPVar55->clanTag = *(undefined8 *)pPVar53->clanTag;
-        *(undefined8 *)(pPVar55->clanTag + 8) = uVar6;
-        uVar6 = *(undefined8 *)(pPVar53->xuidString + 0xc);
-        *(undefined8 *)(pPVar55->xuidString + 4) = *(undefined8 *)(pPVar53->xuidString + 4);
-        *(undefined8 *)(pPVar55->xuidString + 0xc) = uVar6;
-        CVar30 = pPVar53->platform;
-        uVar31 = *(undefined7 *)&pPVar53->field_0xa9;
-        *(undefined8 *)(pPVar55->xuidString + 0x14) = *(undefined8 *)(pPVar53->xuidString + 0x14);
-        pPVar55->platform = CVar30;
-        *(undefined7 *)&pPVar55->field_0xa9 = uVar31;
-        lVar22 = uVar1 - 1;
+      if ((lVar18 == lVar53) && ((uVar1 & 1) == 0)) {
+        pPVar49 = _First + (uVar1 - 1);
+        iVar19 = (pPVar49->scoreInfo).status;
+        iVar20 = (pPVar49->scoreInfo).score;
+        iVar21 = (pPVar49->scoreInfo).ping;
+        pPVar51 = _First + lVar18;
+        (pPVar51->scoreInfo).client = (pPVar49->scoreInfo).client;
+        (pPVar51->scoreInfo).status = iVar19;
+        (pPVar51->scoreInfo).score = iVar20;
+        (pPVar51->scoreInfo).ping = iVar21;
+        iVar19 = (pPVar49->scoreInfo).team;
+        bVar48 = (pPVar49->scoreInfo).isBot;
+        uVar22 = *(undefined3 *)&(pPVar49->scoreInfo).field_0x19;
+        iVar20 = (pPVar49->scoreInfo).kills;
+        (pPVar51->scoreInfo).deaths = (pPVar49->scoreInfo).deaths;
+        (pPVar51->scoreInfo).team = iVar19;
+        (pPVar51->scoreInfo).isBot = bVar48;
+        *(undefined3 *)&(pPVar51->scoreInfo).field_0x19 = uVar22;
+        (pPVar51->scoreInfo).kills = iVar20;
+        iVar19 = (pPVar49->scoreInfo).prestige_mp;
+        pcVar3 = (pPVar49->scoreInfo).rankDisplayLevel;
+        (pPVar51->scoreInfo).rank_mp = (pPVar49->scoreInfo).rank_mp;
+        (pPVar51->scoreInfo).prestige_mp = iVar19;
+        (pPVar51->scoreInfo).rankDisplayLevel = pcVar3;
+        iVar19 = (pPVar49->scoreInfo).extrascore0;
+        iVar20 = (pPVar49->scoreInfo).extrascore1;
+        iVar21 = (pPVar49->scoreInfo).extrascore2;
+        (pPVar51->scoreInfo).assists = (pPVar49->scoreInfo).assists;
+        (pPVar51->scoreInfo).extrascore0 = iVar19;
+        (pPVar51->scoreInfo).extrascore1 = iVar20;
+        (pPVar51->scoreInfo).extrascore2 = iVar21;
+        iVar19 = (pPVar49->scoreInfo).extrascore4;
+        iVar20 = (pPVar49->scoreInfo).extrascore5;
+        sVar23 = (pPVar49->scoreInfo).placement;
+        uVar24 = *(undefined2 *)&(pPVar49->scoreInfo).field_0x4e;
+        (pPVar51->scoreInfo).extrascore3 = (pPVar49->scoreInfo).extrascore3;
+        (pPVar51->scoreInfo).extrascore4 = iVar19;
+        (pPVar51->scoreInfo).extrascore5 = iVar20;
+        (pPVar51->scoreInfo).placement = sVar23;
+        *(undefined2 *)&(pPVar51->scoreInfo).field_0x4e = uVar24;
+        iVar19 = (pPVar49->scoreInfo).deathTimerLength;
+        pMVar4 = (pPVar49->scoreInfo).hPartyIcon;
+        (pPVar51->scoreInfo).adrenaline = (pPVar49->scoreInfo).adrenaline;
+        (pPVar51->scoreInfo).deathTimerLength = iVar19;
+        (pPVar51->scoreInfo).hPartyIcon = pMVar4;
+        pGVar5 = (pPVar49->scoreInfo).hRankIcon;
+        (pPVar51->scoreInfo).hStatusIcon = (pPVar49->scoreInfo).hStatusIcon;
+        (pPVar51->scoreInfo).hRankIcon = pGVar5;
+        uVar25 = *(undefined6 *)&pPVar49->field_0x72;
+        pcVar3 = pPVar49->playerName;
+        pPVar51->voiceInfo = pPVar49->voiceInfo;
+        *(undefined6 *)&pPVar51->field_0x72 = uVar25;
+        pPVar51->playerName = pcVar3;
+        uVar6 = *(undefined8 *)(pPVar49->clanTag + 8);
+        *(undefined8 *)pPVar51->clanTag = *(undefined8 *)pPVar49->clanTag;
+        *(undefined8 *)(pPVar51->clanTag + 8) = uVar6;
+        uVar6 = *(undefined8 *)(pPVar49->xuidString + 0xc);
+        *(undefined8 *)(pPVar51->xuidString + 4) = *(undefined8 *)(pPVar49->xuidString + 4);
+        *(undefined8 *)(pPVar51->xuidString + 0xc) = uVar6;
+        CVar26 = pPVar49->platform;
+        uVar27 = *(undefined7 *)&pPVar49->field_0xa9;
+        *(undefined8 *)(pPVar51->xuidString + 0x14) = *(undefined8 *)(pPVar49->xuidString + 0x14);
+        pPVar51->platform = CVar26;
+        *(undefined7 *)&pPVar51->field_0xa9 = uVar27;
+        lVar18 = uVar1 - 1;
       }
-      while (lVar58 < lVar22) {
-        lVar56 = lVar22 + -1 >> 1;
-        pPVar53 = param_1 + lVar56;
-        bVar52 = CG_ServerCmdMP_CompareScores
-                           ((pPVar53->scoreInfo).client,uVar7,(pPVar53->scoreInfo).team,uVar12,
-                            (pPVar53->scoreInfo).score,uVar9,(pPVar53->scoreInfo).deaths,uVar11);
-        if (!bVar52) break;
-        iVar23 = (pPVar53->scoreInfo).status;
-        iVar24 = (pPVar53->scoreInfo).score;
-        iVar25 = (pPVar53->scoreInfo).ping;
-        pPVar55 = param_1 + lVar22;
-        (pPVar55->scoreInfo).client = (pPVar53->scoreInfo).client;
-        (pPVar55->scoreInfo).status = iVar23;
-        (pPVar55->scoreInfo).score = iVar24;
-        (pPVar55->scoreInfo).ping = iVar25;
-        iVar23 = (pPVar53->scoreInfo).team;
-        bVar52 = (pPVar53->scoreInfo).isBot;
-        uVar26 = *(undefined3 *)&(pPVar53->scoreInfo).field_0x19;
-        iVar24 = (pPVar53->scoreInfo).kills;
-        (pPVar55->scoreInfo).deaths = (pPVar53->scoreInfo).deaths;
-        (pPVar55->scoreInfo).team = iVar23;
-        (pPVar55->scoreInfo).isBot = bVar52;
-        *(undefined3 *)&(pPVar55->scoreInfo).field_0x19 = uVar26;
-        (pPVar55->scoreInfo).kills = iVar24;
-        iVar23 = (pPVar53->scoreInfo).prestige_mp;
-        pcVar3 = (pPVar53->scoreInfo).rankDisplayLevel;
-        (pPVar55->scoreInfo).rank_mp = (pPVar53->scoreInfo).rank_mp;
-        (pPVar55->scoreInfo).prestige_mp = iVar23;
-        (pPVar55->scoreInfo).rankDisplayLevel = pcVar3;
-        iVar23 = (pPVar53->scoreInfo).extrascore0;
-        iVar24 = (pPVar53->scoreInfo).extrascore1;
-        iVar25 = (pPVar53->scoreInfo).extrascore2;
-        (pPVar55->scoreInfo).assists = (pPVar53->scoreInfo).assists;
-        (pPVar55->scoreInfo).extrascore0 = iVar23;
-        (pPVar55->scoreInfo).extrascore1 = iVar24;
-        (pPVar55->scoreInfo).extrascore2 = iVar25;
-        iVar23 = (pPVar53->scoreInfo).extrascore4;
-        iVar24 = (pPVar53->scoreInfo).extrascore5;
-        sVar27 = (pPVar53->scoreInfo).placement;
-        uVar28 = *(undefined2 *)&(pPVar53->scoreInfo).field_0x4e;
-        (pPVar55->scoreInfo).extrascore3 = (pPVar53->scoreInfo).extrascore3;
-        (pPVar55->scoreInfo).extrascore4 = iVar23;
-        (pPVar55->scoreInfo).extrascore5 = iVar24;
-        (pPVar55->scoreInfo).placement = sVar27;
-        *(undefined2 *)&(pPVar55->scoreInfo).field_0x4e = uVar28;
-        iVar23 = (pPVar53->scoreInfo).deathTimerLength;
-        pMVar4 = (pPVar53->scoreInfo).hPartyIcon;
-        (pPVar55->scoreInfo).adrenaline = (pPVar53->scoreInfo).adrenaline;
-        (pPVar55->scoreInfo).deathTimerLength = iVar23;
-        (pPVar55->scoreInfo).hPartyIcon = pMVar4;
-        pGVar5 = (pPVar53->scoreInfo).hRankIcon;
-        (pPVar55->scoreInfo).hStatusIcon = (pPVar53->scoreInfo).hStatusIcon;
-        (pPVar55->scoreInfo).hRankIcon = pGVar5;
-        uVar29 = *(undefined6 *)&pPVar53->field_0x72;
-        pcVar3 = pPVar53->playerName;
-        pPVar55->voiceInfo = pPVar53->voiceInfo;
-        *(undefined6 *)&pPVar55->field_0x72 = uVar29;
-        pPVar55->playerName = pcVar3;
-        uVar6 = *(undefined8 *)(pPVar53->clanTag + 8);
-        *(undefined8 *)pPVar55->clanTag = *(undefined8 *)pPVar53->clanTag;
-        *(undefined8 *)(pPVar55->clanTag + 8) = uVar6;
-        uVar6 = *(undefined8 *)(pPVar53->xuidString + 0xc);
-        *(undefined8 *)(pPVar55->xuidString + 4) = *(undefined8 *)(pPVar53->xuidString + 4);
-        *(undefined8 *)(pPVar55->xuidString + 0xc) = uVar6;
-        CVar30 = pPVar53->platform;
-        uVar31 = *(undefined7 *)&pPVar53->field_0xa9;
-        *(undefined8 *)(pPVar55->xuidString + 0x14) = *(undefined8 *)(pPVar53->xuidString + 0x14);
-        pPVar55->platform = CVar30;
-        *(undefined7 *)&pPVar55->field_0xa9 = uVar31;
-        lVar22 = lVar56;
+      while (lVar54 < lVar18) {
+        lVar52 = lVar18 + -1 >> 1;
+        pPVar49 = _First + lVar52;
+        bVar48 = CG_ServerCmdMP_CompareScores
+                           ((pPVar49->scoreInfo).client,client2,(pPVar49->scoreInfo).team,team2,
+                            (pPVar49->scoreInfo).score,score2,(pPVar49->scoreInfo).deaths,deaths2);
+        if (!bVar48) break;
+        iVar19 = (pPVar49->scoreInfo).status;
+        iVar20 = (pPVar49->scoreInfo).score;
+        iVar21 = (pPVar49->scoreInfo).ping;
+        pPVar51 = _First + lVar18;
+        (pPVar51->scoreInfo).client = (pPVar49->scoreInfo).client;
+        (pPVar51->scoreInfo).status = iVar19;
+        (pPVar51->scoreInfo).score = iVar20;
+        (pPVar51->scoreInfo).ping = iVar21;
+        iVar19 = (pPVar49->scoreInfo).team;
+        bVar48 = (pPVar49->scoreInfo).isBot;
+        uVar22 = *(undefined3 *)&(pPVar49->scoreInfo).field_0x19;
+        iVar20 = (pPVar49->scoreInfo).kills;
+        (pPVar51->scoreInfo).deaths = (pPVar49->scoreInfo).deaths;
+        (pPVar51->scoreInfo).team = iVar19;
+        (pPVar51->scoreInfo).isBot = bVar48;
+        *(undefined3 *)&(pPVar51->scoreInfo).field_0x19 = uVar22;
+        (pPVar51->scoreInfo).kills = iVar20;
+        iVar19 = (pPVar49->scoreInfo).prestige_mp;
+        pcVar3 = (pPVar49->scoreInfo).rankDisplayLevel;
+        (pPVar51->scoreInfo).rank_mp = (pPVar49->scoreInfo).rank_mp;
+        (pPVar51->scoreInfo).prestige_mp = iVar19;
+        (pPVar51->scoreInfo).rankDisplayLevel = pcVar3;
+        iVar19 = (pPVar49->scoreInfo).extrascore0;
+        iVar20 = (pPVar49->scoreInfo).extrascore1;
+        iVar21 = (pPVar49->scoreInfo).extrascore2;
+        (pPVar51->scoreInfo).assists = (pPVar49->scoreInfo).assists;
+        (pPVar51->scoreInfo).extrascore0 = iVar19;
+        (pPVar51->scoreInfo).extrascore1 = iVar20;
+        (pPVar51->scoreInfo).extrascore2 = iVar21;
+        iVar19 = (pPVar49->scoreInfo).extrascore4;
+        iVar20 = (pPVar49->scoreInfo).extrascore5;
+        sVar23 = (pPVar49->scoreInfo).placement;
+        uVar24 = *(undefined2 *)&(pPVar49->scoreInfo).field_0x4e;
+        (pPVar51->scoreInfo).extrascore3 = (pPVar49->scoreInfo).extrascore3;
+        (pPVar51->scoreInfo).extrascore4 = iVar19;
+        (pPVar51->scoreInfo).extrascore5 = iVar20;
+        (pPVar51->scoreInfo).placement = sVar23;
+        *(undefined2 *)&(pPVar51->scoreInfo).field_0x4e = uVar24;
+        iVar19 = (pPVar49->scoreInfo).deathTimerLength;
+        pMVar4 = (pPVar49->scoreInfo).hPartyIcon;
+        (pPVar51->scoreInfo).adrenaline = (pPVar49->scoreInfo).adrenaline;
+        (pPVar51->scoreInfo).deathTimerLength = iVar19;
+        (pPVar51->scoreInfo).hPartyIcon = pMVar4;
+        pGVar5 = (pPVar49->scoreInfo).hRankIcon;
+        (pPVar51->scoreInfo).hStatusIcon = (pPVar49->scoreInfo).hStatusIcon;
+        (pPVar51->scoreInfo).hRankIcon = pGVar5;
+        uVar25 = *(undefined6 *)&pPVar49->field_0x72;
+        pcVar3 = pPVar49->playerName;
+        pPVar51->voiceInfo = pPVar49->voiceInfo;
+        *(undefined6 *)&pPVar51->field_0x72 = uVar25;
+        pPVar51->playerName = pcVar3;
+        uVar6 = *(undefined8 *)(pPVar49->clanTag + 8);
+        *(undefined8 *)pPVar51->clanTag = *(undefined8 *)pPVar49->clanTag;
+        *(undefined8 *)(pPVar51->clanTag + 8) = uVar6;
+        uVar6 = *(undefined8 *)(pPVar49->xuidString + 0xc);
+        *(undefined8 *)(pPVar51->xuidString + 4) = *(undefined8 *)(pPVar49->xuidString + 4);
+        *(undefined8 *)(pPVar51->xuidString + 0xc) = uVar6;
+        CVar26 = pPVar49->platform;
+        uVar27 = *(undefined7 *)&pPVar49->field_0xa9;
+        *(undefined8 *)(pPVar51->xuidString + 0x14) = *(undefined8 *)(pPVar49->xuidString + 0x14);
+        pPVar51->platform = CVar26;
+        *(undefined7 *)&pPVar51->field_0xa9 = uVar27;
+        lVar18 = lVar52;
       }
-      pPVar53 = param_1 + lVar22;
-      (pPVar53->scoreInfo).client = uVar7;
-      (pPVar53->scoreInfo).status = uVar8;
-      (pPVar53->scoreInfo).score = uVar9;
-      (pPVar53->scoreInfo).ping = uVar10;
-      (pPVar53->scoreInfo).deaths = uVar11;
-      (pPVar53->scoreInfo).team = uVar12;
-      (pPVar53->scoreInfo).isBot = bVar32;
-      *(undefined3 *)&(pPVar53->scoreInfo).field_0x19 = uVar33;
-      (pPVar53->scoreInfo).kills = iVar34;
-      (pPVar53->scoreInfo).rank_mp = iVar35;
-      (pPVar53->scoreInfo).prestige_mp = iVar36;
-      (pPVar53->scoreInfo).rankDisplayLevel = pcVar13;
-      (pPVar53->scoreInfo).assists = iVar37;
-      (pPVar53->scoreInfo).extrascore0 = iVar38;
-      (pPVar53->scoreInfo).extrascore1 = iVar39;
-      (pPVar53->scoreInfo).extrascore2 = iVar40;
-      (pPVar53->scoreInfo).extrascore3 = iVar41;
-      (pPVar53->scoreInfo).extrascore4 = iVar42;
-      (pPVar53->scoreInfo).extrascore5 = iVar43;
-      (pPVar53->scoreInfo).placement = sVar44;
-      *(undefined2 *)&(pPVar53->scoreInfo).field_0x4e = uVar45;
-      (pPVar53->scoreInfo).adrenaline = iVar46;
-      (pPVar53->scoreInfo).deathTimerLength = iVar47;
-      (pPVar53->scoreInfo).hPartyIcon = pMVar14;
-      (pPVar53->scoreInfo).hStatusIcon = pMVar15;
-      (pPVar53->scoreInfo).hRankIcon = pGVar16;
-      pPVar53->voiceInfo = VVar48;
-      *(undefined6 *)&pPVar53->field_0x72 = uVar49;
-      pPVar53->playerName = pcVar17;
-      *(undefined8 *)pPVar53->clanTag = uVar18;
-      *(undefined8 *)(pPVar53->clanTag + 8) = uVar19;
-      *(undefined8 *)(pPVar53->xuidString + 4) = uVar20;
-      *(undefined8 *)(pPVar53->xuidString + 0xc) = uVar21;
-      *(undefined8 *)(pPVar53->xuidString + 0x14) = uVar2;
-      pPVar53->platform = CVar50;
-      *(undefined7 *)&pPVar53->field_0xa9 = uVar51;
-      pPVar53 = pPVar54;
-    } while (0 < lVar58);
+      pPVar49 = _First + lVar18;
+      (pPVar49->scoreInfo).client = client2;
+      (pPVar49->scoreInfo).status = uVar7;
+      (pPVar49->scoreInfo).score = score2;
+      (pPVar49->scoreInfo).ping = uVar8;
+      (pPVar49->scoreInfo).deaths = deaths2;
+      (pPVar49->scoreInfo).team = team2;
+      (pPVar49->scoreInfo).isBot = bVar28;
+      *(undefined3 *)&(pPVar49->scoreInfo).field_0x19 = uVar29;
+      (pPVar49->scoreInfo).kills = iVar30;
+      (pPVar49->scoreInfo).rank_mp = iVar31;
+      (pPVar49->scoreInfo).prestige_mp = iVar32;
+      (pPVar49->scoreInfo).rankDisplayLevel = pcVar9;
+      (pPVar49->scoreInfo).assists = iVar33;
+      (pPVar49->scoreInfo).extrascore0 = iVar34;
+      (pPVar49->scoreInfo).extrascore1 = iVar35;
+      (pPVar49->scoreInfo).extrascore2 = iVar36;
+      (pPVar49->scoreInfo).extrascore3 = iVar37;
+      (pPVar49->scoreInfo).extrascore4 = iVar38;
+      (pPVar49->scoreInfo).extrascore5 = iVar39;
+      (pPVar49->scoreInfo).placement = sVar40;
+      *(undefined2 *)&(pPVar49->scoreInfo).field_0x4e = uVar41;
+      (pPVar49->scoreInfo).adrenaline = iVar42;
+      (pPVar49->scoreInfo).deathTimerLength = iVar43;
+      (pPVar49->scoreInfo).hPartyIcon = pMVar10;
+      (pPVar49->scoreInfo).hStatusIcon = pMVar11;
+      (pPVar49->scoreInfo).hRankIcon = pGVar12;
+      pPVar49->voiceInfo = VVar44;
+      *(undefined6 *)&pPVar49->field_0x72 = uVar45;
+      pPVar49->playerName = pcVar13;
+      *(undefined8 *)pPVar49->clanTag = uVar14;
+      *(undefined8 *)(pPVar49->clanTag + 8) = uVar15;
+      *(undefined8 *)(pPVar49->xuidString + 4) = uVar16;
+      *(undefined8 *)(pPVar49->xuidString + 0xc) = uVar17;
+      *(undefined8 *)(pPVar49->xuidString + 0x14) = uVar2;
+      pPVar49->platform = CVar46;
+      *(undefined7 *)&pPVar49->field_0xa9 = uVar47;
+      pPVar49 = pPVar50;
+    } while (0 < lVar54);
   }
   return;
 }
@@ -2657,8 +2666,8 @@ std::_Make_heap_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
 
 void __cdecl
 std::_Med3_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
-          (PostMatchInfo_t *param_1,PostMatchInfo_t *param_2,PostMatchInfo_t *param_3,
-          LUIScoreCompare param_4)
+          (PostMatchInfo_t *_First,PostMatchInfo_t *_Mid,PostMatchInfo_t *_Last,
+          LUIScoreCompare _Pred)
 
 {
   undefined8 uVar1;
@@ -2713,423 +2722,420 @@ std::_Med3_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
   bool bVar50;
   
   bVar50 = CG_ServerCmdMP_CompareScores
-                     ((param_2->scoreInfo).client,(param_1->scoreInfo).client,
-                      (param_2->scoreInfo).team,(param_1->scoreInfo).team,(param_2->scoreInfo).score
-                      ,(param_1->scoreInfo).score,(param_2->scoreInfo).deaths,
-                      (param_1->scoreInfo).deaths);
+                     ((_Mid->scoreInfo).client,(_First->scoreInfo).client,(_Mid->scoreInfo).team,
+                      (_First->scoreInfo).team,(_Mid->scoreInfo).score,(_First->scoreInfo).score,
+                      (_Mid->scoreInfo).deaths,(_First->scoreInfo).deaths);
   if (bVar50) {
-    iVar24 = (param_2->scoreInfo).client;
-    iVar25 = (param_2->scoreInfo).status;
-    iVar26 = (param_2->scoreInfo).score;
-    iVar27 = (param_2->scoreInfo).ping;
-    iVar28 = (param_2->scoreInfo).deaths;
-    iVar29 = (param_2->scoreInfo).team;
-    bVar30 = (param_2->scoreInfo).isBot;
-    uVar31 = *(undefined3 *)&(param_2->scoreInfo).field_0x19;
-    iVar32 = (param_2->scoreInfo).kills;
-    iVar33 = (param_2->scoreInfo).rank_mp;
-    iVar34 = (param_2->scoreInfo).prestige_mp;
-    pcVar6 = (param_2->scoreInfo).rankDisplayLevel;
-    iVar35 = (param_2->scoreInfo).assists;
-    iVar36 = (param_2->scoreInfo).extrascore0;
-    iVar37 = (param_2->scoreInfo).extrascore1;
-    iVar38 = (param_2->scoreInfo).extrascore2;
-    iVar39 = (param_2->scoreInfo).extrascore3;
-    iVar40 = (param_2->scoreInfo).extrascore4;
-    iVar41 = (param_2->scoreInfo).extrascore5;
-    sVar42 = (param_2->scoreInfo).placement;
-    uVar43 = *(undefined2 *)&(param_2->scoreInfo).field_0x4e;
-    iVar44 = (param_2->scoreInfo).adrenaline;
-    iVar45 = (param_2->scoreInfo).deathTimerLength;
-    pMVar7 = (param_2->scoreInfo).hPartyIcon;
-    pMVar8 = (param_2->scoreInfo).hStatusIcon;
-    pGVar9 = (param_2->scoreInfo).hRankIcon;
-    VVar46 = param_2->voiceInfo;
-    uVar47 = *(undefined6 *)&param_2->field_0x72;
-    pcVar10 = param_2->playerName;
-    uVar11 = *(undefined8 *)param_2->clanTag;
-    uVar12 = *(undefined8 *)(param_2->clanTag + 8);
-    uVar13 = *(undefined8 *)(param_2->xuidString + 4);
-    uVar14 = *(undefined8 *)(param_2->xuidString + 0xc);
-    uVar1 = *(undefined8 *)(param_2->xuidString + 0x14);
-    CVar48 = param_2->platform;
-    uVar49 = *(undefined7 *)&param_2->field_0xa9;
-    iVar15 = (param_1->scoreInfo).status;
-    iVar16 = (param_1->scoreInfo).score;
-    iVar17 = (param_1->scoreInfo).ping;
-    (param_2->scoreInfo).client = (param_1->scoreInfo).client;
-    (param_2->scoreInfo).status = iVar15;
-    (param_2->scoreInfo).score = iVar16;
-    (param_2->scoreInfo).ping = iVar17;
-    iVar15 = (param_1->scoreInfo).team;
-    bVar50 = (param_1->scoreInfo).isBot;
-    uVar18 = *(undefined3 *)&(param_1->scoreInfo).field_0x19;
-    iVar16 = (param_1->scoreInfo).kills;
-    (param_2->scoreInfo).deaths = (param_1->scoreInfo).deaths;
-    (param_2->scoreInfo).team = iVar15;
-    (param_2->scoreInfo).isBot = bVar50;
-    *(undefined3 *)&(param_2->scoreInfo).field_0x19 = uVar18;
-    (param_2->scoreInfo).kills = iVar16;
-    iVar15 = (param_1->scoreInfo).prestige_mp;
-    pcVar2 = (param_1->scoreInfo).rankDisplayLevel;
-    (param_2->scoreInfo).rank_mp = (param_1->scoreInfo).rank_mp;
-    (param_2->scoreInfo).prestige_mp = iVar15;
-    (param_2->scoreInfo).rankDisplayLevel = pcVar2;
-    iVar15 = (param_1->scoreInfo).extrascore0;
-    iVar16 = (param_1->scoreInfo).extrascore1;
-    iVar17 = (param_1->scoreInfo).extrascore2;
-    (param_2->scoreInfo).assists = (param_1->scoreInfo).assists;
-    (param_2->scoreInfo).extrascore0 = iVar15;
-    (param_2->scoreInfo).extrascore1 = iVar16;
-    (param_2->scoreInfo).extrascore2 = iVar17;
-    iVar15 = (param_1->scoreInfo).extrascore4;
-    iVar16 = (param_1->scoreInfo).extrascore5;
-    sVar19 = (param_1->scoreInfo).placement;
-    uVar20 = *(undefined2 *)&(param_1->scoreInfo).field_0x4e;
-    (param_2->scoreInfo).extrascore3 = (param_1->scoreInfo).extrascore3;
-    (param_2->scoreInfo).extrascore4 = iVar15;
-    (param_2->scoreInfo).extrascore5 = iVar16;
-    (param_2->scoreInfo).placement = sVar19;
-    *(undefined2 *)&(param_2->scoreInfo).field_0x4e = uVar20;
-    iVar15 = (param_1->scoreInfo).deathTimerLength;
-    pMVar3 = (param_1->scoreInfo).hPartyIcon;
-    (param_2->scoreInfo).adrenaline = (param_1->scoreInfo).adrenaline;
-    (param_2->scoreInfo).deathTimerLength = iVar15;
-    (param_2->scoreInfo).hPartyIcon = pMVar3;
-    pGVar4 = (param_1->scoreInfo).hRankIcon;
-    (param_2->scoreInfo).hStatusIcon = (param_1->scoreInfo).hStatusIcon;
-    (param_2->scoreInfo).hRankIcon = pGVar4;
-    uVar21 = *(undefined6 *)&param_1->field_0x72;
-    pcVar2 = param_1->playerName;
-    param_2->voiceInfo = param_1->voiceInfo;
-    *(undefined6 *)&param_2->field_0x72 = uVar21;
-    param_2->playerName = pcVar2;
-    uVar5 = *(undefined8 *)(param_1->clanTag + 8);
-    *(undefined8 *)param_2->clanTag = *(undefined8 *)param_1->clanTag;
-    *(undefined8 *)(param_2->clanTag + 8) = uVar5;
-    uVar5 = *(undefined8 *)(param_1->xuidString + 0xc);
-    *(undefined8 *)(param_2->xuidString + 4) = *(undefined8 *)(param_1->xuidString + 4);
-    *(undefined8 *)(param_2->xuidString + 0xc) = uVar5;
-    CVar22 = param_1->platform;
-    uVar23 = *(undefined7 *)&param_1->field_0xa9;
-    *(undefined8 *)(param_2->xuidString + 0x14) = *(undefined8 *)(param_1->xuidString + 0x14);
-    param_2->platform = CVar22;
-    *(undefined7 *)&param_2->field_0xa9 = uVar23;
-    (param_1->scoreInfo).client = iVar24;
-    (param_1->scoreInfo).status = iVar25;
-    (param_1->scoreInfo).score = iVar26;
-    (param_1->scoreInfo).ping = iVar27;
-    (param_1->scoreInfo).deaths = iVar28;
-    (param_1->scoreInfo).team = iVar29;
-    (param_1->scoreInfo).isBot = bVar30;
-    *(undefined3 *)&(param_1->scoreInfo).field_0x19 = uVar31;
-    (param_1->scoreInfo).kills = iVar32;
-    (param_1->scoreInfo).rank_mp = iVar33;
-    (param_1->scoreInfo).prestige_mp = iVar34;
-    (param_1->scoreInfo).rankDisplayLevel = pcVar6;
-    (param_1->scoreInfo).assists = iVar35;
-    (param_1->scoreInfo).extrascore0 = iVar36;
-    (param_1->scoreInfo).extrascore1 = iVar37;
-    (param_1->scoreInfo).extrascore2 = iVar38;
-    (param_1->scoreInfo).extrascore3 = iVar39;
-    (param_1->scoreInfo).extrascore4 = iVar40;
-    (param_1->scoreInfo).extrascore5 = iVar41;
-    (param_1->scoreInfo).placement = sVar42;
-    *(undefined2 *)&(param_1->scoreInfo).field_0x4e = uVar43;
-    (param_1->scoreInfo).adrenaline = iVar44;
-    (param_1->scoreInfo).deathTimerLength = iVar45;
-    (param_1->scoreInfo).hPartyIcon = pMVar7;
-    (param_1->scoreInfo).hStatusIcon = pMVar8;
-    (param_1->scoreInfo).hRankIcon = pGVar9;
-    param_1->voiceInfo = VVar46;
-    *(undefined6 *)&param_1->field_0x72 = uVar47;
-    param_1->playerName = pcVar10;
-    *(undefined8 *)param_1->clanTag = uVar11;
-    *(undefined8 *)(param_1->clanTag + 8) = uVar12;
-    *(undefined8 *)(param_1->xuidString + 4) = uVar13;
-    *(undefined8 *)(param_1->xuidString + 0xc) = uVar14;
-    *(undefined8 *)(param_1->xuidString + 0x14) = uVar1;
-    param_1->platform = CVar48;
-    *(undefined7 *)&param_1->field_0xa9 = uVar49;
+    iVar24 = (_Mid->scoreInfo).client;
+    iVar25 = (_Mid->scoreInfo).status;
+    iVar26 = (_Mid->scoreInfo).score;
+    iVar27 = (_Mid->scoreInfo).ping;
+    iVar28 = (_Mid->scoreInfo).deaths;
+    iVar29 = (_Mid->scoreInfo).team;
+    bVar30 = (_Mid->scoreInfo).isBot;
+    uVar31 = *(undefined3 *)&(_Mid->scoreInfo).field_0x19;
+    iVar32 = (_Mid->scoreInfo).kills;
+    iVar33 = (_Mid->scoreInfo).rank_mp;
+    iVar34 = (_Mid->scoreInfo).prestige_mp;
+    pcVar6 = (_Mid->scoreInfo).rankDisplayLevel;
+    iVar35 = (_Mid->scoreInfo).assists;
+    iVar36 = (_Mid->scoreInfo).extrascore0;
+    iVar37 = (_Mid->scoreInfo).extrascore1;
+    iVar38 = (_Mid->scoreInfo).extrascore2;
+    iVar39 = (_Mid->scoreInfo).extrascore3;
+    iVar40 = (_Mid->scoreInfo).extrascore4;
+    iVar41 = (_Mid->scoreInfo).extrascore5;
+    sVar42 = (_Mid->scoreInfo).placement;
+    uVar43 = *(undefined2 *)&(_Mid->scoreInfo).field_0x4e;
+    iVar44 = (_Mid->scoreInfo).adrenaline;
+    iVar45 = (_Mid->scoreInfo).deathTimerLength;
+    pMVar7 = (_Mid->scoreInfo).hPartyIcon;
+    pMVar8 = (_Mid->scoreInfo).hStatusIcon;
+    pGVar9 = (_Mid->scoreInfo).hRankIcon;
+    VVar46 = _Mid->voiceInfo;
+    uVar47 = *(undefined6 *)&_Mid->field_0x72;
+    pcVar10 = _Mid->playerName;
+    uVar11 = *(undefined8 *)_Mid->clanTag;
+    uVar12 = *(undefined8 *)(_Mid->clanTag + 8);
+    uVar13 = *(undefined8 *)(_Mid->xuidString + 4);
+    uVar14 = *(undefined8 *)(_Mid->xuidString + 0xc);
+    uVar1 = *(undefined8 *)(_Mid->xuidString + 0x14);
+    CVar48 = _Mid->platform;
+    uVar49 = *(undefined7 *)&_Mid->field_0xa9;
+    iVar15 = (_First->scoreInfo).status;
+    iVar16 = (_First->scoreInfo).score;
+    iVar17 = (_First->scoreInfo).ping;
+    (_Mid->scoreInfo).client = (_First->scoreInfo).client;
+    (_Mid->scoreInfo).status = iVar15;
+    (_Mid->scoreInfo).score = iVar16;
+    (_Mid->scoreInfo).ping = iVar17;
+    iVar15 = (_First->scoreInfo).team;
+    bVar50 = (_First->scoreInfo).isBot;
+    uVar18 = *(undefined3 *)&(_First->scoreInfo).field_0x19;
+    iVar16 = (_First->scoreInfo).kills;
+    (_Mid->scoreInfo).deaths = (_First->scoreInfo).deaths;
+    (_Mid->scoreInfo).team = iVar15;
+    (_Mid->scoreInfo).isBot = bVar50;
+    *(undefined3 *)&(_Mid->scoreInfo).field_0x19 = uVar18;
+    (_Mid->scoreInfo).kills = iVar16;
+    iVar15 = (_First->scoreInfo).prestige_mp;
+    pcVar2 = (_First->scoreInfo).rankDisplayLevel;
+    (_Mid->scoreInfo).rank_mp = (_First->scoreInfo).rank_mp;
+    (_Mid->scoreInfo).prestige_mp = iVar15;
+    (_Mid->scoreInfo).rankDisplayLevel = pcVar2;
+    iVar15 = (_First->scoreInfo).extrascore0;
+    iVar16 = (_First->scoreInfo).extrascore1;
+    iVar17 = (_First->scoreInfo).extrascore2;
+    (_Mid->scoreInfo).assists = (_First->scoreInfo).assists;
+    (_Mid->scoreInfo).extrascore0 = iVar15;
+    (_Mid->scoreInfo).extrascore1 = iVar16;
+    (_Mid->scoreInfo).extrascore2 = iVar17;
+    iVar15 = (_First->scoreInfo).extrascore4;
+    iVar16 = (_First->scoreInfo).extrascore5;
+    sVar19 = (_First->scoreInfo).placement;
+    uVar20 = *(undefined2 *)&(_First->scoreInfo).field_0x4e;
+    (_Mid->scoreInfo).extrascore3 = (_First->scoreInfo).extrascore3;
+    (_Mid->scoreInfo).extrascore4 = iVar15;
+    (_Mid->scoreInfo).extrascore5 = iVar16;
+    (_Mid->scoreInfo).placement = sVar19;
+    *(undefined2 *)&(_Mid->scoreInfo).field_0x4e = uVar20;
+    iVar15 = (_First->scoreInfo).deathTimerLength;
+    pMVar3 = (_First->scoreInfo).hPartyIcon;
+    (_Mid->scoreInfo).adrenaline = (_First->scoreInfo).adrenaline;
+    (_Mid->scoreInfo).deathTimerLength = iVar15;
+    (_Mid->scoreInfo).hPartyIcon = pMVar3;
+    pGVar4 = (_First->scoreInfo).hRankIcon;
+    (_Mid->scoreInfo).hStatusIcon = (_First->scoreInfo).hStatusIcon;
+    (_Mid->scoreInfo).hRankIcon = pGVar4;
+    uVar21 = *(undefined6 *)&_First->field_0x72;
+    pcVar2 = _First->playerName;
+    _Mid->voiceInfo = _First->voiceInfo;
+    *(undefined6 *)&_Mid->field_0x72 = uVar21;
+    _Mid->playerName = pcVar2;
+    uVar5 = *(undefined8 *)(_First->clanTag + 8);
+    *(undefined8 *)_Mid->clanTag = *(undefined8 *)_First->clanTag;
+    *(undefined8 *)(_Mid->clanTag + 8) = uVar5;
+    uVar5 = *(undefined8 *)(_First->xuidString + 0xc);
+    *(undefined8 *)(_Mid->xuidString + 4) = *(undefined8 *)(_First->xuidString + 4);
+    *(undefined8 *)(_Mid->xuidString + 0xc) = uVar5;
+    CVar22 = _First->platform;
+    uVar23 = *(undefined7 *)&_First->field_0xa9;
+    *(undefined8 *)(_Mid->xuidString + 0x14) = *(undefined8 *)(_First->xuidString + 0x14);
+    _Mid->platform = CVar22;
+    *(undefined7 *)&_Mid->field_0xa9 = uVar23;
+    (_First->scoreInfo).client = iVar24;
+    (_First->scoreInfo).status = iVar25;
+    (_First->scoreInfo).score = iVar26;
+    (_First->scoreInfo).ping = iVar27;
+    (_First->scoreInfo).deaths = iVar28;
+    (_First->scoreInfo).team = iVar29;
+    (_First->scoreInfo).isBot = bVar30;
+    *(undefined3 *)&(_First->scoreInfo).field_0x19 = uVar31;
+    (_First->scoreInfo).kills = iVar32;
+    (_First->scoreInfo).rank_mp = iVar33;
+    (_First->scoreInfo).prestige_mp = iVar34;
+    (_First->scoreInfo).rankDisplayLevel = pcVar6;
+    (_First->scoreInfo).assists = iVar35;
+    (_First->scoreInfo).extrascore0 = iVar36;
+    (_First->scoreInfo).extrascore1 = iVar37;
+    (_First->scoreInfo).extrascore2 = iVar38;
+    (_First->scoreInfo).extrascore3 = iVar39;
+    (_First->scoreInfo).extrascore4 = iVar40;
+    (_First->scoreInfo).extrascore5 = iVar41;
+    (_First->scoreInfo).placement = sVar42;
+    *(undefined2 *)&(_First->scoreInfo).field_0x4e = uVar43;
+    (_First->scoreInfo).adrenaline = iVar44;
+    (_First->scoreInfo).deathTimerLength = iVar45;
+    (_First->scoreInfo).hPartyIcon = pMVar7;
+    (_First->scoreInfo).hStatusIcon = pMVar8;
+    (_First->scoreInfo).hRankIcon = pGVar9;
+    _First->voiceInfo = VVar46;
+    *(undefined6 *)&_First->field_0x72 = uVar47;
+    _First->playerName = pcVar10;
+    *(undefined8 *)_First->clanTag = uVar11;
+    *(undefined8 *)(_First->clanTag + 8) = uVar12;
+    *(undefined8 *)(_First->xuidString + 4) = uVar13;
+    *(undefined8 *)(_First->xuidString + 0xc) = uVar14;
+    *(undefined8 *)(_First->xuidString + 0x14) = uVar1;
+    _First->platform = CVar48;
+    *(undefined7 *)&_First->field_0xa9 = uVar49;
   }
   bVar50 = CG_ServerCmdMP_CompareScores
-                     ((param_3->scoreInfo).client,(param_2->scoreInfo).client,
-                      (param_3->scoreInfo).team,(param_2->scoreInfo).team,(param_3->scoreInfo).score
-                      ,(param_2->scoreInfo).score,(param_3->scoreInfo).deaths,
-                      (param_2->scoreInfo).deaths);
+                     ((_Last->scoreInfo).client,(_Mid->scoreInfo).client,(_Last->scoreInfo).team,
+                      (_Mid->scoreInfo).team,(_Last->scoreInfo).score,(_Mid->scoreInfo).score,
+                      (_Last->scoreInfo).deaths,(_Mid->scoreInfo).deaths);
   if (bVar50) {
-    iVar24 = (param_3->scoreInfo).client;
-    iVar25 = (param_3->scoreInfo).status;
-    iVar26 = (param_3->scoreInfo).score;
-    iVar27 = (param_3->scoreInfo).ping;
-    iVar28 = (param_3->scoreInfo).deaths;
-    iVar29 = (param_3->scoreInfo).team;
-    bVar30 = (param_3->scoreInfo).isBot;
-    uVar31 = *(undefined3 *)&(param_3->scoreInfo).field_0x19;
-    iVar32 = (param_3->scoreInfo).kills;
-    iVar33 = (param_3->scoreInfo).rank_mp;
-    iVar34 = (param_3->scoreInfo).prestige_mp;
-    pcVar6 = (param_3->scoreInfo).rankDisplayLevel;
-    iVar35 = (param_3->scoreInfo).assists;
-    iVar36 = (param_3->scoreInfo).extrascore0;
-    iVar37 = (param_3->scoreInfo).extrascore1;
-    iVar38 = (param_3->scoreInfo).extrascore2;
-    iVar39 = (param_3->scoreInfo).extrascore3;
-    iVar40 = (param_3->scoreInfo).extrascore4;
-    iVar41 = (param_3->scoreInfo).extrascore5;
-    sVar42 = (param_3->scoreInfo).placement;
-    uVar43 = *(undefined2 *)&(param_3->scoreInfo).field_0x4e;
-    iVar44 = (param_3->scoreInfo).adrenaline;
-    iVar45 = (param_3->scoreInfo).deathTimerLength;
-    pMVar7 = (param_3->scoreInfo).hPartyIcon;
-    pMVar8 = (param_3->scoreInfo).hStatusIcon;
-    pGVar9 = (param_3->scoreInfo).hRankIcon;
-    VVar46 = param_3->voiceInfo;
-    uVar47 = *(undefined6 *)&param_3->field_0x72;
-    pcVar10 = param_3->playerName;
-    uVar11 = *(undefined8 *)param_3->clanTag;
-    uVar12 = *(undefined8 *)(param_3->clanTag + 8);
-    uVar13 = *(undefined8 *)(param_3->xuidString + 4);
-    uVar14 = *(undefined8 *)(param_3->xuidString + 0xc);
-    uVar1 = *(undefined8 *)(param_3->xuidString + 0x14);
-    CVar48 = param_3->platform;
-    uVar49 = *(undefined7 *)&param_3->field_0xa9;
-    iVar15 = (param_2->scoreInfo).status;
-    iVar16 = (param_2->scoreInfo).score;
-    iVar17 = (param_2->scoreInfo).ping;
-    (param_3->scoreInfo).client = (param_2->scoreInfo).client;
-    (param_3->scoreInfo).status = iVar15;
-    (param_3->scoreInfo).score = iVar16;
-    (param_3->scoreInfo).ping = iVar17;
-    iVar15 = (param_2->scoreInfo).team;
-    bVar50 = (param_2->scoreInfo).isBot;
-    uVar18 = *(undefined3 *)&(param_2->scoreInfo).field_0x19;
-    iVar16 = (param_2->scoreInfo).kills;
-    (param_3->scoreInfo).deaths = (param_2->scoreInfo).deaths;
-    (param_3->scoreInfo).team = iVar15;
-    (param_3->scoreInfo).isBot = bVar50;
-    *(undefined3 *)&(param_3->scoreInfo).field_0x19 = uVar18;
-    (param_3->scoreInfo).kills = iVar16;
-    iVar15 = (param_2->scoreInfo).prestige_mp;
-    pcVar2 = (param_2->scoreInfo).rankDisplayLevel;
-    (param_3->scoreInfo).rank_mp = (param_2->scoreInfo).rank_mp;
-    (param_3->scoreInfo).prestige_mp = iVar15;
-    (param_3->scoreInfo).rankDisplayLevel = pcVar2;
-    iVar15 = (param_2->scoreInfo).extrascore0;
-    iVar16 = (param_2->scoreInfo).extrascore1;
-    iVar17 = (param_2->scoreInfo).extrascore2;
-    (param_3->scoreInfo).assists = (param_2->scoreInfo).assists;
-    (param_3->scoreInfo).extrascore0 = iVar15;
-    (param_3->scoreInfo).extrascore1 = iVar16;
-    (param_3->scoreInfo).extrascore2 = iVar17;
-    iVar15 = (param_2->scoreInfo).extrascore4;
-    iVar16 = (param_2->scoreInfo).extrascore5;
-    sVar19 = (param_2->scoreInfo).placement;
-    uVar20 = *(undefined2 *)&(param_2->scoreInfo).field_0x4e;
-    (param_3->scoreInfo).extrascore3 = (param_2->scoreInfo).extrascore3;
-    (param_3->scoreInfo).extrascore4 = iVar15;
-    (param_3->scoreInfo).extrascore5 = iVar16;
-    (param_3->scoreInfo).placement = sVar19;
-    *(undefined2 *)&(param_3->scoreInfo).field_0x4e = uVar20;
-    iVar15 = (param_2->scoreInfo).deathTimerLength;
-    pMVar3 = (param_2->scoreInfo).hPartyIcon;
-    (param_3->scoreInfo).adrenaline = (param_2->scoreInfo).adrenaline;
-    (param_3->scoreInfo).deathTimerLength = iVar15;
-    (param_3->scoreInfo).hPartyIcon = pMVar3;
-    pGVar4 = (param_2->scoreInfo).hRankIcon;
-    (param_3->scoreInfo).hStatusIcon = (param_2->scoreInfo).hStatusIcon;
-    (param_3->scoreInfo).hRankIcon = pGVar4;
-    uVar21 = *(undefined6 *)&param_2->field_0x72;
-    pcVar2 = param_2->playerName;
-    param_3->voiceInfo = param_2->voiceInfo;
-    *(undefined6 *)&param_3->field_0x72 = uVar21;
-    param_3->playerName = pcVar2;
-    uVar5 = *(undefined8 *)(param_2->clanTag + 8);
-    *(undefined8 *)param_3->clanTag = *(undefined8 *)param_2->clanTag;
-    *(undefined8 *)(param_3->clanTag + 8) = uVar5;
-    uVar5 = *(undefined8 *)(param_2->xuidString + 0xc);
-    *(undefined8 *)(param_3->xuidString + 4) = *(undefined8 *)(param_2->xuidString + 4);
-    *(undefined8 *)(param_3->xuidString + 0xc) = uVar5;
-    CVar22 = param_2->platform;
-    uVar23 = *(undefined7 *)&param_2->field_0xa9;
-    *(undefined8 *)(param_3->xuidString + 0x14) = *(undefined8 *)(param_2->xuidString + 0x14);
-    param_3->platform = CVar22;
-    *(undefined7 *)&param_3->field_0xa9 = uVar23;
-    (param_2->scoreInfo).client = iVar24;
-    (param_2->scoreInfo).status = iVar25;
-    (param_2->scoreInfo).score = iVar26;
-    (param_2->scoreInfo).ping = iVar27;
-    (param_2->scoreInfo).deaths = iVar28;
-    (param_2->scoreInfo).team = iVar29;
-    (param_2->scoreInfo).isBot = bVar30;
-    *(undefined3 *)&(param_2->scoreInfo).field_0x19 = uVar31;
-    (param_2->scoreInfo).kills = iVar32;
-    (param_2->scoreInfo).rank_mp = iVar33;
-    (param_2->scoreInfo).prestige_mp = iVar34;
-    (param_2->scoreInfo).rankDisplayLevel = pcVar6;
-    (param_2->scoreInfo).assists = iVar35;
-    (param_2->scoreInfo).extrascore0 = iVar36;
-    (param_2->scoreInfo).extrascore1 = iVar37;
-    (param_2->scoreInfo).extrascore2 = iVar38;
-    (param_2->scoreInfo).extrascore3 = iVar39;
-    (param_2->scoreInfo).extrascore4 = iVar40;
-    (param_2->scoreInfo).extrascore5 = iVar41;
-    (param_2->scoreInfo).placement = sVar42;
-    *(undefined2 *)&(param_2->scoreInfo).field_0x4e = uVar43;
-    (param_2->scoreInfo).adrenaline = iVar44;
-    (param_2->scoreInfo).deathTimerLength = iVar45;
-    (param_2->scoreInfo).hPartyIcon = pMVar7;
-    (param_2->scoreInfo).hStatusIcon = pMVar8;
-    (param_2->scoreInfo).hRankIcon = pGVar9;
-    param_2->voiceInfo = VVar46;
-    *(undefined6 *)&param_2->field_0x72 = uVar47;
-    param_2->playerName = pcVar10;
-    *(undefined8 *)param_2->clanTag = uVar11;
-    *(undefined8 *)(param_2->clanTag + 8) = uVar12;
-    *(undefined8 *)(param_2->xuidString + 4) = uVar13;
-    *(undefined8 *)(param_2->xuidString + 0xc) = uVar14;
-    *(undefined8 *)(param_2->xuidString + 0x14) = uVar1;
-    param_2->platform = CVar48;
-    *(undefined7 *)&param_2->field_0xa9 = uVar49;
+    iVar24 = (_Last->scoreInfo).client;
+    iVar25 = (_Last->scoreInfo).status;
+    iVar26 = (_Last->scoreInfo).score;
+    iVar27 = (_Last->scoreInfo).ping;
+    iVar28 = (_Last->scoreInfo).deaths;
+    iVar29 = (_Last->scoreInfo).team;
+    bVar30 = (_Last->scoreInfo).isBot;
+    uVar31 = *(undefined3 *)&(_Last->scoreInfo).field_0x19;
+    iVar32 = (_Last->scoreInfo).kills;
+    iVar33 = (_Last->scoreInfo).rank_mp;
+    iVar34 = (_Last->scoreInfo).prestige_mp;
+    pcVar6 = (_Last->scoreInfo).rankDisplayLevel;
+    iVar35 = (_Last->scoreInfo).assists;
+    iVar36 = (_Last->scoreInfo).extrascore0;
+    iVar37 = (_Last->scoreInfo).extrascore1;
+    iVar38 = (_Last->scoreInfo).extrascore2;
+    iVar39 = (_Last->scoreInfo).extrascore3;
+    iVar40 = (_Last->scoreInfo).extrascore4;
+    iVar41 = (_Last->scoreInfo).extrascore5;
+    sVar42 = (_Last->scoreInfo).placement;
+    uVar43 = *(undefined2 *)&(_Last->scoreInfo).field_0x4e;
+    iVar44 = (_Last->scoreInfo).adrenaline;
+    iVar45 = (_Last->scoreInfo).deathTimerLength;
+    pMVar7 = (_Last->scoreInfo).hPartyIcon;
+    pMVar8 = (_Last->scoreInfo).hStatusIcon;
+    pGVar9 = (_Last->scoreInfo).hRankIcon;
+    VVar46 = _Last->voiceInfo;
+    uVar47 = *(undefined6 *)&_Last->field_0x72;
+    pcVar10 = _Last->playerName;
+    uVar11 = *(undefined8 *)_Last->clanTag;
+    uVar12 = *(undefined8 *)(_Last->clanTag + 8);
+    uVar13 = *(undefined8 *)(_Last->xuidString + 4);
+    uVar14 = *(undefined8 *)(_Last->xuidString + 0xc);
+    uVar1 = *(undefined8 *)(_Last->xuidString + 0x14);
+    CVar48 = _Last->platform;
+    uVar49 = *(undefined7 *)&_Last->field_0xa9;
+    iVar15 = (_Mid->scoreInfo).status;
+    iVar16 = (_Mid->scoreInfo).score;
+    iVar17 = (_Mid->scoreInfo).ping;
+    (_Last->scoreInfo).client = (_Mid->scoreInfo).client;
+    (_Last->scoreInfo).status = iVar15;
+    (_Last->scoreInfo).score = iVar16;
+    (_Last->scoreInfo).ping = iVar17;
+    iVar15 = (_Mid->scoreInfo).team;
+    bVar50 = (_Mid->scoreInfo).isBot;
+    uVar18 = *(undefined3 *)&(_Mid->scoreInfo).field_0x19;
+    iVar16 = (_Mid->scoreInfo).kills;
+    (_Last->scoreInfo).deaths = (_Mid->scoreInfo).deaths;
+    (_Last->scoreInfo).team = iVar15;
+    (_Last->scoreInfo).isBot = bVar50;
+    *(undefined3 *)&(_Last->scoreInfo).field_0x19 = uVar18;
+    (_Last->scoreInfo).kills = iVar16;
+    iVar15 = (_Mid->scoreInfo).prestige_mp;
+    pcVar2 = (_Mid->scoreInfo).rankDisplayLevel;
+    (_Last->scoreInfo).rank_mp = (_Mid->scoreInfo).rank_mp;
+    (_Last->scoreInfo).prestige_mp = iVar15;
+    (_Last->scoreInfo).rankDisplayLevel = pcVar2;
+    iVar15 = (_Mid->scoreInfo).extrascore0;
+    iVar16 = (_Mid->scoreInfo).extrascore1;
+    iVar17 = (_Mid->scoreInfo).extrascore2;
+    (_Last->scoreInfo).assists = (_Mid->scoreInfo).assists;
+    (_Last->scoreInfo).extrascore0 = iVar15;
+    (_Last->scoreInfo).extrascore1 = iVar16;
+    (_Last->scoreInfo).extrascore2 = iVar17;
+    iVar15 = (_Mid->scoreInfo).extrascore4;
+    iVar16 = (_Mid->scoreInfo).extrascore5;
+    sVar19 = (_Mid->scoreInfo).placement;
+    uVar20 = *(undefined2 *)&(_Mid->scoreInfo).field_0x4e;
+    (_Last->scoreInfo).extrascore3 = (_Mid->scoreInfo).extrascore3;
+    (_Last->scoreInfo).extrascore4 = iVar15;
+    (_Last->scoreInfo).extrascore5 = iVar16;
+    (_Last->scoreInfo).placement = sVar19;
+    *(undefined2 *)&(_Last->scoreInfo).field_0x4e = uVar20;
+    iVar15 = (_Mid->scoreInfo).deathTimerLength;
+    pMVar3 = (_Mid->scoreInfo).hPartyIcon;
+    (_Last->scoreInfo).adrenaline = (_Mid->scoreInfo).adrenaline;
+    (_Last->scoreInfo).deathTimerLength = iVar15;
+    (_Last->scoreInfo).hPartyIcon = pMVar3;
+    pGVar4 = (_Mid->scoreInfo).hRankIcon;
+    (_Last->scoreInfo).hStatusIcon = (_Mid->scoreInfo).hStatusIcon;
+    (_Last->scoreInfo).hRankIcon = pGVar4;
+    uVar21 = *(undefined6 *)&_Mid->field_0x72;
+    pcVar2 = _Mid->playerName;
+    _Last->voiceInfo = _Mid->voiceInfo;
+    *(undefined6 *)&_Last->field_0x72 = uVar21;
+    _Last->playerName = pcVar2;
+    uVar5 = *(undefined8 *)(_Mid->clanTag + 8);
+    *(undefined8 *)_Last->clanTag = *(undefined8 *)_Mid->clanTag;
+    *(undefined8 *)(_Last->clanTag + 8) = uVar5;
+    uVar5 = *(undefined8 *)(_Mid->xuidString + 0xc);
+    *(undefined8 *)(_Last->xuidString + 4) = *(undefined8 *)(_Mid->xuidString + 4);
+    *(undefined8 *)(_Last->xuidString + 0xc) = uVar5;
+    CVar22 = _Mid->platform;
+    uVar23 = *(undefined7 *)&_Mid->field_0xa9;
+    *(undefined8 *)(_Last->xuidString + 0x14) = *(undefined8 *)(_Mid->xuidString + 0x14);
+    _Last->platform = CVar22;
+    *(undefined7 *)&_Last->field_0xa9 = uVar23;
+    (_Mid->scoreInfo).client = iVar24;
+    (_Mid->scoreInfo).status = iVar25;
+    (_Mid->scoreInfo).score = iVar26;
+    (_Mid->scoreInfo).ping = iVar27;
+    (_Mid->scoreInfo).deaths = iVar28;
+    (_Mid->scoreInfo).team = iVar29;
+    (_Mid->scoreInfo).isBot = bVar30;
+    *(undefined3 *)&(_Mid->scoreInfo).field_0x19 = uVar31;
+    (_Mid->scoreInfo).kills = iVar32;
+    (_Mid->scoreInfo).rank_mp = iVar33;
+    (_Mid->scoreInfo).prestige_mp = iVar34;
+    (_Mid->scoreInfo).rankDisplayLevel = pcVar6;
+    (_Mid->scoreInfo).assists = iVar35;
+    (_Mid->scoreInfo).extrascore0 = iVar36;
+    (_Mid->scoreInfo).extrascore1 = iVar37;
+    (_Mid->scoreInfo).extrascore2 = iVar38;
+    (_Mid->scoreInfo).extrascore3 = iVar39;
+    (_Mid->scoreInfo).extrascore4 = iVar40;
+    (_Mid->scoreInfo).extrascore5 = iVar41;
+    (_Mid->scoreInfo).placement = sVar42;
+    *(undefined2 *)&(_Mid->scoreInfo).field_0x4e = uVar43;
+    (_Mid->scoreInfo).adrenaline = iVar44;
+    (_Mid->scoreInfo).deathTimerLength = iVar45;
+    (_Mid->scoreInfo).hPartyIcon = pMVar7;
+    (_Mid->scoreInfo).hStatusIcon = pMVar8;
+    (_Mid->scoreInfo).hRankIcon = pGVar9;
+    _Mid->voiceInfo = VVar46;
+    *(undefined6 *)&_Mid->field_0x72 = uVar47;
+    _Mid->playerName = pcVar10;
+    *(undefined8 *)_Mid->clanTag = uVar11;
+    *(undefined8 *)(_Mid->clanTag + 8) = uVar12;
+    *(undefined8 *)(_Mid->xuidString + 4) = uVar13;
+    *(undefined8 *)(_Mid->xuidString + 0xc) = uVar14;
+    *(undefined8 *)(_Mid->xuidString + 0x14) = uVar1;
+    _Mid->platform = CVar48;
+    *(undefined7 *)&_Mid->field_0xa9 = uVar49;
     bVar50 = CG_ServerCmdMP_CompareScores
-                       ((param_2->scoreInfo).client,(param_1->scoreInfo).client,
-                        (param_2->scoreInfo).team,(param_1->scoreInfo).team,
-                        (param_2->scoreInfo).score,(param_1->scoreInfo).score,
-                        (param_2->scoreInfo).deaths,(param_1->scoreInfo).deaths);
+                       ((_Mid->scoreInfo).client,(_First->scoreInfo).client,(_Mid->scoreInfo).team,
+                        (_First->scoreInfo).team,(_Mid->scoreInfo).score,(_First->scoreInfo).score,
+                        (_Mid->scoreInfo).deaths,(_First->scoreInfo).deaths);
     if (bVar50) {
-      iVar24 = (param_2->scoreInfo).client;
-      iVar25 = (param_2->scoreInfo).status;
-      iVar26 = (param_2->scoreInfo).score;
-      iVar27 = (param_2->scoreInfo).ping;
-      iVar28 = (param_2->scoreInfo).deaths;
-      iVar29 = (param_2->scoreInfo).team;
-      bVar30 = (param_2->scoreInfo).isBot;
-      uVar31 = *(undefined3 *)&(param_2->scoreInfo).field_0x19;
-      iVar32 = (param_2->scoreInfo).kills;
-      iVar33 = (param_2->scoreInfo).rank_mp;
-      iVar34 = (param_2->scoreInfo).prestige_mp;
-      pcVar6 = (param_2->scoreInfo).rankDisplayLevel;
-      iVar35 = (param_2->scoreInfo).assists;
-      iVar36 = (param_2->scoreInfo).extrascore0;
-      iVar37 = (param_2->scoreInfo).extrascore1;
-      iVar38 = (param_2->scoreInfo).extrascore2;
-      iVar39 = (param_2->scoreInfo).extrascore3;
-      iVar40 = (param_2->scoreInfo).extrascore4;
-      iVar41 = (param_2->scoreInfo).extrascore5;
-      sVar42 = (param_2->scoreInfo).placement;
-      uVar43 = *(undefined2 *)&(param_2->scoreInfo).field_0x4e;
-      iVar44 = (param_2->scoreInfo).adrenaline;
-      iVar45 = (param_2->scoreInfo).deathTimerLength;
-      pMVar7 = (param_2->scoreInfo).hPartyIcon;
-      pMVar8 = (param_2->scoreInfo).hStatusIcon;
-      pGVar9 = (param_2->scoreInfo).hRankIcon;
-      VVar46 = param_2->voiceInfo;
-      uVar47 = *(undefined6 *)&param_2->field_0x72;
-      pcVar10 = param_2->playerName;
-      uVar11 = *(undefined8 *)param_2->clanTag;
-      uVar12 = *(undefined8 *)(param_2->clanTag + 8);
-      uVar13 = *(undefined8 *)(param_2->xuidString + 4);
-      uVar14 = *(undefined8 *)(param_2->xuidString + 0xc);
-      uVar1 = *(undefined8 *)(param_2->xuidString + 0x14);
-      CVar48 = param_2->platform;
-      uVar49 = *(undefined7 *)&param_2->field_0xa9;
-      iVar15 = (param_1->scoreInfo).status;
-      iVar16 = (param_1->scoreInfo).score;
-      iVar17 = (param_1->scoreInfo).ping;
-      (param_2->scoreInfo).client = (param_1->scoreInfo).client;
-      (param_2->scoreInfo).status = iVar15;
-      (param_2->scoreInfo).score = iVar16;
-      (param_2->scoreInfo).ping = iVar17;
-      iVar15 = (param_1->scoreInfo).team;
-      bVar50 = (param_1->scoreInfo).isBot;
-      uVar18 = *(undefined3 *)&(param_1->scoreInfo).field_0x19;
-      iVar16 = (param_1->scoreInfo).kills;
-      (param_2->scoreInfo).deaths = (param_1->scoreInfo).deaths;
-      (param_2->scoreInfo).team = iVar15;
-      (param_2->scoreInfo).isBot = bVar50;
-      *(undefined3 *)&(param_2->scoreInfo).field_0x19 = uVar18;
-      (param_2->scoreInfo).kills = iVar16;
-      iVar15 = (param_1->scoreInfo).prestige_mp;
-      pcVar2 = (param_1->scoreInfo).rankDisplayLevel;
-      (param_2->scoreInfo).rank_mp = (param_1->scoreInfo).rank_mp;
-      (param_2->scoreInfo).prestige_mp = iVar15;
-      (param_2->scoreInfo).rankDisplayLevel = pcVar2;
-      iVar15 = (param_1->scoreInfo).extrascore0;
-      iVar16 = (param_1->scoreInfo).extrascore1;
-      iVar17 = (param_1->scoreInfo).extrascore2;
-      (param_2->scoreInfo).assists = (param_1->scoreInfo).assists;
-      (param_2->scoreInfo).extrascore0 = iVar15;
-      (param_2->scoreInfo).extrascore1 = iVar16;
-      (param_2->scoreInfo).extrascore2 = iVar17;
-      iVar15 = (param_1->scoreInfo).extrascore4;
-      iVar16 = (param_1->scoreInfo).extrascore5;
-      sVar19 = (param_1->scoreInfo).placement;
-      uVar20 = *(undefined2 *)&(param_1->scoreInfo).field_0x4e;
-      (param_2->scoreInfo).extrascore3 = (param_1->scoreInfo).extrascore3;
-      (param_2->scoreInfo).extrascore4 = iVar15;
-      (param_2->scoreInfo).extrascore5 = iVar16;
-      (param_2->scoreInfo).placement = sVar19;
-      *(undefined2 *)&(param_2->scoreInfo).field_0x4e = uVar20;
-      iVar15 = (param_1->scoreInfo).deathTimerLength;
-      pMVar3 = (param_1->scoreInfo).hPartyIcon;
-      (param_2->scoreInfo).adrenaline = (param_1->scoreInfo).adrenaline;
-      (param_2->scoreInfo).deathTimerLength = iVar15;
-      (param_2->scoreInfo).hPartyIcon = pMVar3;
-      pGVar4 = (param_1->scoreInfo).hRankIcon;
-      (param_2->scoreInfo).hStatusIcon = (param_1->scoreInfo).hStatusIcon;
-      (param_2->scoreInfo).hRankIcon = pGVar4;
-      uVar21 = *(undefined6 *)&param_1->field_0x72;
-      pcVar2 = param_1->playerName;
-      param_2->voiceInfo = param_1->voiceInfo;
-      *(undefined6 *)&param_2->field_0x72 = uVar21;
-      param_2->playerName = pcVar2;
-      uVar5 = *(undefined8 *)(param_1->clanTag + 8);
-      *(undefined8 *)param_2->clanTag = *(undefined8 *)param_1->clanTag;
-      *(undefined8 *)(param_2->clanTag + 8) = uVar5;
-      uVar5 = *(undefined8 *)(param_1->xuidString + 0xc);
-      *(undefined8 *)(param_2->xuidString + 4) = *(undefined8 *)(param_1->xuidString + 4);
-      *(undefined8 *)(param_2->xuidString + 0xc) = uVar5;
-      CVar22 = param_1->platform;
-      uVar23 = *(undefined7 *)&param_1->field_0xa9;
-      *(undefined8 *)(param_2->xuidString + 0x14) = *(undefined8 *)(param_1->xuidString + 0x14);
-      param_2->platform = CVar22;
-      *(undefined7 *)&param_2->field_0xa9 = uVar23;
-      (param_1->scoreInfo).client = iVar24;
-      (param_1->scoreInfo).status = iVar25;
-      (param_1->scoreInfo).score = iVar26;
-      (param_1->scoreInfo).ping = iVar27;
-      (param_1->scoreInfo).deaths = iVar28;
-      (param_1->scoreInfo).team = iVar29;
-      (param_1->scoreInfo).isBot = bVar30;
-      *(undefined3 *)&(param_1->scoreInfo).field_0x19 = uVar31;
-      (param_1->scoreInfo).kills = iVar32;
-      (param_1->scoreInfo).rank_mp = iVar33;
-      (param_1->scoreInfo).prestige_mp = iVar34;
-      (param_1->scoreInfo).rankDisplayLevel = pcVar6;
-      (param_1->scoreInfo).assists = iVar35;
-      (param_1->scoreInfo).extrascore0 = iVar36;
-      (param_1->scoreInfo).extrascore1 = iVar37;
-      (param_1->scoreInfo).extrascore2 = iVar38;
-      (param_1->scoreInfo).extrascore3 = iVar39;
-      (param_1->scoreInfo).extrascore4 = iVar40;
-      (param_1->scoreInfo).extrascore5 = iVar41;
-      (param_1->scoreInfo).placement = sVar42;
-      *(undefined2 *)&(param_1->scoreInfo).field_0x4e = uVar43;
-      (param_1->scoreInfo).adrenaline = iVar44;
-      (param_1->scoreInfo).deathTimerLength = iVar45;
-      (param_1->scoreInfo).hPartyIcon = pMVar7;
-      (param_1->scoreInfo).hStatusIcon = pMVar8;
-      (param_1->scoreInfo).hRankIcon = pGVar9;
-      param_1->voiceInfo = VVar46;
-      *(undefined6 *)&param_1->field_0x72 = uVar47;
-      param_1->playerName = pcVar10;
-      *(undefined8 *)param_1->clanTag = uVar11;
-      *(undefined8 *)(param_1->clanTag + 8) = uVar12;
-      *(undefined8 *)(param_1->xuidString + 4) = uVar13;
-      *(undefined8 *)(param_1->xuidString + 0xc) = uVar14;
-      *(undefined8 *)(param_1->xuidString + 0x14) = uVar1;
-      param_1->platform = CVar48;
-      *(undefined7 *)&param_1->field_0xa9 = uVar49;
+      iVar24 = (_Mid->scoreInfo).client;
+      iVar25 = (_Mid->scoreInfo).status;
+      iVar26 = (_Mid->scoreInfo).score;
+      iVar27 = (_Mid->scoreInfo).ping;
+      iVar28 = (_Mid->scoreInfo).deaths;
+      iVar29 = (_Mid->scoreInfo).team;
+      bVar30 = (_Mid->scoreInfo).isBot;
+      uVar31 = *(undefined3 *)&(_Mid->scoreInfo).field_0x19;
+      iVar32 = (_Mid->scoreInfo).kills;
+      iVar33 = (_Mid->scoreInfo).rank_mp;
+      iVar34 = (_Mid->scoreInfo).prestige_mp;
+      pcVar6 = (_Mid->scoreInfo).rankDisplayLevel;
+      iVar35 = (_Mid->scoreInfo).assists;
+      iVar36 = (_Mid->scoreInfo).extrascore0;
+      iVar37 = (_Mid->scoreInfo).extrascore1;
+      iVar38 = (_Mid->scoreInfo).extrascore2;
+      iVar39 = (_Mid->scoreInfo).extrascore3;
+      iVar40 = (_Mid->scoreInfo).extrascore4;
+      iVar41 = (_Mid->scoreInfo).extrascore5;
+      sVar42 = (_Mid->scoreInfo).placement;
+      uVar43 = *(undefined2 *)&(_Mid->scoreInfo).field_0x4e;
+      iVar44 = (_Mid->scoreInfo).adrenaline;
+      iVar45 = (_Mid->scoreInfo).deathTimerLength;
+      pMVar7 = (_Mid->scoreInfo).hPartyIcon;
+      pMVar8 = (_Mid->scoreInfo).hStatusIcon;
+      pGVar9 = (_Mid->scoreInfo).hRankIcon;
+      VVar46 = _Mid->voiceInfo;
+      uVar47 = *(undefined6 *)&_Mid->field_0x72;
+      pcVar10 = _Mid->playerName;
+      uVar11 = *(undefined8 *)_Mid->clanTag;
+      uVar12 = *(undefined8 *)(_Mid->clanTag + 8);
+      uVar13 = *(undefined8 *)(_Mid->xuidString + 4);
+      uVar14 = *(undefined8 *)(_Mid->xuidString + 0xc);
+      uVar1 = *(undefined8 *)(_Mid->xuidString + 0x14);
+      CVar48 = _Mid->platform;
+      uVar49 = *(undefined7 *)&_Mid->field_0xa9;
+      iVar15 = (_First->scoreInfo).status;
+      iVar16 = (_First->scoreInfo).score;
+      iVar17 = (_First->scoreInfo).ping;
+      (_Mid->scoreInfo).client = (_First->scoreInfo).client;
+      (_Mid->scoreInfo).status = iVar15;
+      (_Mid->scoreInfo).score = iVar16;
+      (_Mid->scoreInfo).ping = iVar17;
+      iVar15 = (_First->scoreInfo).team;
+      bVar50 = (_First->scoreInfo).isBot;
+      uVar18 = *(undefined3 *)&(_First->scoreInfo).field_0x19;
+      iVar16 = (_First->scoreInfo).kills;
+      (_Mid->scoreInfo).deaths = (_First->scoreInfo).deaths;
+      (_Mid->scoreInfo).team = iVar15;
+      (_Mid->scoreInfo).isBot = bVar50;
+      *(undefined3 *)&(_Mid->scoreInfo).field_0x19 = uVar18;
+      (_Mid->scoreInfo).kills = iVar16;
+      iVar15 = (_First->scoreInfo).prestige_mp;
+      pcVar2 = (_First->scoreInfo).rankDisplayLevel;
+      (_Mid->scoreInfo).rank_mp = (_First->scoreInfo).rank_mp;
+      (_Mid->scoreInfo).prestige_mp = iVar15;
+      (_Mid->scoreInfo).rankDisplayLevel = pcVar2;
+      iVar15 = (_First->scoreInfo).extrascore0;
+      iVar16 = (_First->scoreInfo).extrascore1;
+      iVar17 = (_First->scoreInfo).extrascore2;
+      (_Mid->scoreInfo).assists = (_First->scoreInfo).assists;
+      (_Mid->scoreInfo).extrascore0 = iVar15;
+      (_Mid->scoreInfo).extrascore1 = iVar16;
+      (_Mid->scoreInfo).extrascore2 = iVar17;
+      iVar15 = (_First->scoreInfo).extrascore4;
+      iVar16 = (_First->scoreInfo).extrascore5;
+      sVar19 = (_First->scoreInfo).placement;
+      uVar20 = *(undefined2 *)&(_First->scoreInfo).field_0x4e;
+      (_Mid->scoreInfo).extrascore3 = (_First->scoreInfo).extrascore3;
+      (_Mid->scoreInfo).extrascore4 = iVar15;
+      (_Mid->scoreInfo).extrascore5 = iVar16;
+      (_Mid->scoreInfo).placement = sVar19;
+      *(undefined2 *)&(_Mid->scoreInfo).field_0x4e = uVar20;
+      iVar15 = (_First->scoreInfo).deathTimerLength;
+      pMVar3 = (_First->scoreInfo).hPartyIcon;
+      (_Mid->scoreInfo).adrenaline = (_First->scoreInfo).adrenaline;
+      (_Mid->scoreInfo).deathTimerLength = iVar15;
+      (_Mid->scoreInfo).hPartyIcon = pMVar3;
+      pGVar4 = (_First->scoreInfo).hRankIcon;
+      (_Mid->scoreInfo).hStatusIcon = (_First->scoreInfo).hStatusIcon;
+      (_Mid->scoreInfo).hRankIcon = pGVar4;
+      uVar21 = *(undefined6 *)&_First->field_0x72;
+      pcVar2 = _First->playerName;
+      _Mid->voiceInfo = _First->voiceInfo;
+      *(undefined6 *)&_Mid->field_0x72 = uVar21;
+      _Mid->playerName = pcVar2;
+      uVar5 = *(undefined8 *)(_First->clanTag + 8);
+      *(undefined8 *)_Mid->clanTag = *(undefined8 *)_First->clanTag;
+      *(undefined8 *)(_Mid->clanTag + 8) = uVar5;
+      uVar5 = *(undefined8 *)(_First->xuidString + 0xc);
+      *(undefined8 *)(_Mid->xuidString + 4) = *(undefined8 *)(_First->xuidString + 4);
+      *(undefined8 *)(_Mid->xuidString + 0xc) = uVar5;
+      CVar22 = _First->platform;
+      uVar23 = *(undefined7 *)&_First->field_0xa9;
+      *(undefined8 *)(_Mid->xuidString + 0x14) = *(undefined8 *)(_First->xuidString + 0x14);
+      _Mid->platform = CVar22;
+      *(undefined7 *)&_Mid->field_0xa9 = uVar23;
+      (_First->scoreInfo).client = iVar24;
+      (_First->scoreInfo).status = iVar25;
+      (_First->scoreInfo).score = iVar26;
+      (_First->scoreInfo).ping = iVar27;
+      (_First->scoreInfo).deaths = iVar28;
+      (_First->scoreInfo).team = iVar29;
+      (_First->scoreInfo).isBot = bVar30;
+      *(undefined3 *)&(_First->scoreInfo).field_0x19 = uVar31;
+      (_First->scoreInfo).kills = iVar32;
+      (_First->scoreInfo).rank_mp = iVar33;
+      (_First->scoreInfo).prestige_mp = iVar34;
+      (_First->scoreInfo).rankDisplayLevel = pcVar6;
+      (_First->scoreInfo).assists = iVar35;
+      (_First->scoreInfo).extrascore0 = iVar36;
+      (_First->scoreInfo).extrascore1 = iVar37;
+      (_First->scoreInfo).extrascore2 = iVar38;
+      (_First->scoreInfo).extrascore3 = iVar39;
+      (_First->scoreInfo).extrascore4 = iVar40;
+      (_First->scoreInfo).extrascore5 = iVar41;
+      (_First->scoreInfo).placement = sVar42;
+      *(undefined2 *)&(_First->scoreInfo).field_0x4e = uVar43;
+      (_First->scoreInfo).adrenaline = iVar44;
+      (_First->scoreInfo).deathTimerLength = iVar45;
+      (_First->scoreInfo).hPartyIcon = pMVar7;
+      (_First->scoreInfo).hStatusIcon = pMVar8;
+      (_First->scoreInfo).hRankIcon = pGVar9;
+      _First->voiceInfo = VVar46;
+      *(undefined6 *)&_First->field_0x72 = uVar47;
+      _First->playerName = pcVar10;
+      *(undefined8 *)_First->clanTag = uVar11;
+      *(undefined8 *)(_First->clanTag + 8) = uVar12;
+      *(undefined8 *)(_First->xuidString + 4) = uVar13;
+      *(undefined8 *)(_First->xuidString + 0xc) = uVar14;
+      *(undefined8 *)(_First->xuidString + 0x14) = uVar1;
+      _First->platform = CVar48;
+      *(undefined7 *)&_First->field_0xa9 = uVar49;
     }
   }
   return;
@@ -4245,7 +4251,7 @@ LAB_1425ab524:
 
 void __cdecl
 std::_Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
-          (PostMatchInfo_t *param_1,PostMatchInfo_t *param_2,long64 param_3,LUIScoreCompare param_4)
+          (PostMatchInfo_t *_First,PostMatchInfo_t *_Last,long64 _Ideal,LUIScoreCompare _Pred)
 
 {
   size_t _Size;
@@ -4279,15 +4285,15 @@ std::_Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  lVar19 = (longlong)param_2 - (longlong)param_1;
-  local_128 = param_2;
+  lVar19 = (longlong)_Last - (longlong)_First;
+  local_128 = _Last;
   do {
     lVar19 = lVar19 / 0xb0;
     if (lVar19 < 0x21) {
 LAB_1425ac5e2:
-      if (((1 < lVar19) && (param_1 != param_2)) && (pPVar21 = param_1 + 1, pPVar21 != param_2)) {
-        pPVar22 = (PostMatchInfo_t *)(0xa8 - (longlong)param_1);
-        piVar23 = &(param_1->scoreInfo).score;
+      if (((1 < lVar19) && (_First != _Last)) && (pPVar21 = _First + 1, pPVar21 != _Last)) {
+        pPVar22 = (PostMatchInfo_t *)(0xa8 - (longlong)_First);
+        piVar23 = &(_First->scoreInfo).score;
         local_120.first = pPVar22;
         do {
           local_108.scoreInfo.client = (pPVar21->scoreInfo).client;
@@ -4329,48 +4335,48 @@ LAB_1425ac5e2:
           local_108.scoreInfo._8_8_ = uVar4;
           local_108.scoreInfo._16_8_ = uVar5;
           bVar18 = CG_ServerCmdMP_CompareScores
-                             (local_108.scoreInfo.client,(param_1->scoreInfo).client,uVar5._4_4_,
-                              (param_1->scoreInfo).team,(int)uVar4,(param_1->scoreInfo).score,
-                              (int)uVar5,(param_1->scoreInfo).deaths);
+                             (local_108.scoreInfo.client,(_First->scoreInfo).client,uVar5._4_4_,
+                              (_First->scoreInfo).team,(int)uVar4,(_First->scoreInfo).score,
+                              (int)uVar5,(_First->scoreInfo).deaths);
           if (bVar18) {
             _Size = (longlong)piVar23 + (longlong)(pPVar22->clanTag + -0x80);
-            memmove((void *)((longlong)piVar23 + (0x158 - _Size)),param_1,_Size);
-            (param_1->scoreInfo).client = local_108.scoreInfo.client;
-            (param_1->scoreInfo).status = local_108.scoreInfo.status;
-            (param_1->scoreInfo).score = local_108.scoreInfo.score;
-            (param_1->scoreInfo).ping = local_108.scoreInfo.ping;
-            (param_1->scoreInfo).deaths = local_108.scoreInfo.deaths;
-            (param_1->scoreInfo).team = local_108.scoreInfo.team;
-            (param_1->scoreInfo).isBot = local_108.scoreInfo.isBot;
-            *(undefined3 *)&(param_1->scoreInfo).field_0x19 = local_108.scoreInfo._25_3_;
-            (param_1->scoreInfo).kills = local_108.scoreInfo.kills;
-            (param_1->scoreInfo).rank_mp = local_108.scoreInfo.rank_mp;
-            (param_1->scoreInfo).prestige_mp = local_108.scoreInfo.prestige_mp;
-            (param_1->scoreInfo).rankDisplayLevel = local_108.scoreInfo.rankDisplayLevel;
-            (param_1->scoreInfo).assists = local_108.scoreInfo.assists;
-            (param_1->scoreInfo).extrascore0 = local_108.scoreInfo.extrascore0;
-            (param_1->scoreInfo).extrascore1 = local_108.scoreInfo.extrascore1;
-            (param_1->scoreInfo).extrascore2 = local_108.scoreInfo.extrascore2;
-            (param_1->scoreInfo).extrascore3 = local_108.scoreInfo.extrascore3;
-            (param_1->scoreInfo).extrascore4 = local_108.scoreInfo.extrascore4;
-            (param_1->scoreInfo).extrascore5 = local_108.scoreInfo.extrascore5;
-            (param_1->scoreInfo).placement = local_108.scoreInfo.placement;
-            *(undefined2 *)&(param_1->scoreInfo).field_0x4e = local_108.scoreInfo._78_2_;
-            (param_1->scoreInfo).adrenaline = local_108.scoreInfo.adrenaline;
-            (param_1->scoreInfo).deathTimerLength = local_108.scoreInfo.deathTimerLength;
-            (param_1->scoreInfo).hPartyIcon = local_108.scoreInfo.hPartyIcon;
-            (param_1->scoreInfo).hStatusIcon = local_108.scoreInfo.hStatusIcon;
-            (param_1->scoreInfo).hRankIcon = local_108.scoreInfo.hRankIcon;
-            param_1->voiceInfo = local_108.voiceInfo;
-            *(undefined6 *)&param_1->field_0x72 = local_108._114_6_;
-            param_1->playerName = local_108.playerName;
-            *(undefined8 *)param_1->clanTag = local_108.clanTag._0_8_;
-            *(undefined8 *)(param_1->clanTag + 8) = local_108._136_8_;
-            *(undefined8 *)(param_1->xuidString + 4) = local_108.xuidString._4_8_;
-            *(undefined8 *)(param_1->xuidString + 0xc) = local_108.xuidString._12_8_;
-            *(undefined8 *)(param_1->xuidString + 0x14) = local_108._160_8_;
-            param_1->platform = local_108.platform;
-            *(undefined7 *)&param_1->field_0xa9 = local_108._169_7_;
+            memmove((void *)((longlong)piVar23 + (0x158 - _Size)),_First,_Size);
+            (_First->scoreInfo).client = local_108.scoreInfo.client;
+            (_First->scoreInfo).status = local_108.scoreInfo.status;
+            (_First->scoreInfo).score = local_108.scoreInfo.score;
+            (_First->scoreInfo).ping = local_108.scoreInfo.ping;
+            (_First->scoreInfo).deaths = local_108.scoreInfo.deaths;
+            (_First->scoreInfo).team = local_108.scoreInfo.team;
+            (_First->scoreInfo).isBot = local_108.scoreInfo.isBot;
+            *(undefined3 *)&(_First->scoreInfo).field_0x19 = local_108.scoreInfo._25_3_;
+            (_First->scoreInfo).kills = local_108.scoreInfo.kills;
+            (_First->scoreInfo).rank_mp = local_108.scoreInfo.rank_mp;
+            (_First->scoreInfo).prestige_mp = local_108.scoreInfo.prestige_mp;
+            (_First->scoreInfo).rankDisplayLevel = local_108.scoreInfo.rankDisplayLevel;
+            (_First->scoreInfo).assists = local_108.scoreInfo.assists;
+            (_First->scoreInfo).extrascore0 = local_108.scoreInfo.extrascore0;
+            (_First->scoreInfo).extrascore1 = local_108.scoreInfo.extrascore1;
+            (_First->scoreInfo).extrascore2 = local_108.scoreInfo.extrascore2;
+            (_First->scoreInfo).extrascore3 = local_108.scoreInfo.extrascore3;
+            (_First->scoreInfo).extrascore4 = local_108.scoreInfo.extrascore4;
+            (_First->scoreInfo).extrascore5 = local_108.scoreInfo.extrascore5;
+            (_First->scoreInfo).placement = local_108.scoreInfo.placement;
+            *(undefined2 *)&(_First->scoreInfo).field_0x4e = local_108.scoreInfo._78_2_;
+            (_First->scoreInfo).adrenaline = local_108.scoreInfo.adrenaline;
+            (_First->scoreInfo).deathTimerLength = local_108.scoreInfo.deathTimerLength;
+            (_First->scoreInfo).hPartyIcon = local_108.scoreInfo.hPartyIcon;
+            (_First->scoreInfo).hStatusIcon = local_108.scoreInfo.hStatusIcon;
+            (_First->scoreInfo).hRankIcon = local_108.scoreInfo.hRankIcon;
+            _First->voiceInfo = local_108.voiceInfo;
+            *(undefined6 *)&_First->field_0x72 = local_108._114_6_;
+            _First->playerName = local_108.playerName;
+            *(undefined8 *)_First->clanTag = local_108.clanTag._0_8_;
+            *(undefined8 *)(_First->clanTag + 8) = local_108._136_8_;
+            *(undefined8 *)(_First->xuidString + 4) = local_108.xuidString._4_8_;
+            *(undefined8 *)(_First->xuidString + 0xc) = local_108.xuidString._12_8_;
+            *(undefined8 *)(_First->xuidString + 0x14) = local_108._160_8_;
+            _First->platform = local_108.platform;
+            *(undefined7 *)&_First->field_0xa9 = local_108._169_7_;
           }
           else {
             iVar6 = local_108.scoreInfo.team;
@@ -4453,7 +4459,7 @@ LAB_1425ac5e2:
                                     pPVar22[-1].scoreInfo.team,iVar7,pPVar22[-1].scoreInfo.score,
                                     (int)uVar5,pPVar22[-1].scoreInfo.deaths);
                 pPVar20 = pPVar22;
-                param_2 = local_128;
+                _Last = local_128;
                 pPVar17 = pPVar22 + -1;
               } while (bVar18);
             }
@@ -4497,18 +4503,18 @@ LAB_1425ac5e2:
           }
           pPVar21 = pPVar21 + 1;
           piVar23 = piVar23 + 0x2c;
-        } while (pPVar21 != param_2);
+        } while (pPVar21 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar19) {
-        _Make_heap_unchecked<PostMatchInfo_t_*,LUIScoreCompare>(param_1,param_2,param_4);
-        lVar19 = ((longlong)param_2 - (longlong)param_1) / 0xb0;
+        _Make_heap_unchecked<PostMatchInfo_t_*,LUIScoreCompare>(_First,_Last,_Pred);
+        lVar19 = ((longlong)_Last - (longlong)_First) / 0xb0;
         if (lVar19 < 2) {
           return;
         }
-        pPVar21 = param_2 + -1;
+        pPVar21 = _Last + -1;
         if (lVar19 < 2) goto LAB_1425ac864;
         do {
           local_108.scoreInfo.client = (pPVar21->scoreInfo).client;
@@ -4547,93 +4553,93 @@ LAB_1425ac5e2:
           local_108._160_8_ = *(undefined8 *)(pPVar21->xuidString + 0x14);
           local_108.platform = pPVar21->platform;
           local_108._169_7_ = *(undefined7 *)&pPVar21->field_0xa9;
-          iVar6 = (param_1->scoreInfo).status;
-          iVar7 = (param_1->scoreInfo).score;
-          iVar8 = (param_1->scoreInfo).ping;
-          (pPVar21->scoreInfo).client = (param_1->scoreInfo).client;
+          iVar6 = (_First->scoreInfo).status;
+          iVar7 = (_First->scoreInfo).score;
+          iVar8 = (_First->scoreInfo).ping;
+          (pPVar21->scoreInfo).client = (_First->scoreInfo).client;
           (pPVar21->scoreInfo).status = iVar6;
           (pPVar21->scoreInfo).score = iVar7;
           (pPVar21->scoreInfo).ping = iVar8;
-          iVar6 = (param_1->scoreInfo).team;
-          bVar18 = (param_1->scoreInfo).isBot;
-          uVar9 = *(undefined3 *)&(param_1->scoreInfo).field_0x19;
-          iVar7 = (param_1->scoreInfo).kills;
-          (pPVar21->scoreInfo).deaths = (param_1->scoreInfo).deaths;
+          iVar6 = (_First->scoreInfo).team;
+          bVar18 = (_First->scoreInfo).isBot;
+          uVar9 = *(undefined3 *)&(_First->scoreInfo).field_0x19;
+          iVar7 = (_First->scoreInfo).kills;
+          (pPVar21->scoreInfo).deaths = (_First->scoreInfo).deaths;
           (pPVar21->scoreInfo).team = iVar6;
           (pPVar21->scoreInfo).isBot = bVar18;
           *(undefined3 *)&(pPVar21->scoreInfo).field_0x19 = uVar9;
           (pPVar21->scoreInfo).kills = iVar7;
-          iVar6 = (param_1->scoreInfo).prestige_mp;
-          pcVar1 = (param_1->scoreInfo).rankDisplayLevel;
-          (pPVar21->scoreInfo).rank_mp = (param_1->scoreInfo).rank_mp;
+          iVar6 = (_First->scoreInfo).prestige_mp;
+          pcVar1 = (_First->scoreInfo).rankDisplayLevel;
+          (pPVar21->scoreInfo).rank_mp = (_First->scoreInfo).rank_mp;
           (pPVar21->scoreInfo).prestige_mp = iVar6;
           (pPVar21->scoreInfo).rankDisplayLevel = pcVar1;
-          iVar6 = (param_1->scoreInfo).extrascore0;
-          iVar7 = (param_1->scoreInfo).extrascore1;
-          iVar8 = (param_1->scoreInfo).extrascore2;
-          (pPVar21->scoreInfo).assists = (param_1->scoreInfo).assists;
+          iVar6 = (_First->scoreInfo).extrascore0;
+          iVar7 = (_First->scoreInfo).extrascore1;
+          iVar8 = (_First->scoreInfo).extrascore2;
+          (pPVar21->scoreInfo).assists = (_First->scoreInfo).assists;
           (pPVar21->scoreInfo).extrascore0 = iVar6;
           (pPVar21->scoreInfo).extrascore1 = iVar7;
           (pPVar21->scoreInfo).extrascore2 = iVar8;
-          iVar6 = (param_1->scoreInfo).extrascore4;
-          iVar7 = (param_1->scoreInfo).extrascore5;
-          sVar10 = (param_1->scoreInfo).placement;
-          uVar11 = *(undefined2 *)&(param_1->scoreInfo).field_0x4e;
-          (pPVar21->scoreInfo).extrascore3 = (param_1->scoreInfo).extrascore3;
+          iVar6 = (_First->scoreInfo).extrascore4;
+          iVar7 = (_First->scoreInfo).extrascore5;
+          sVar10 = (_First->scoreInfo).placement;
+          uVar11 = *(undefined2 *)&(_First->scoreInfo).field_0x4e;
+          (pPVar21->scoreInfo).extrascore3 = (_First->scoreInfo).extrascore3;
           (pPVar21->scoreInfo).extrascore4 = iVar6;
           (pPVar21->scoreInfo).extrascore5 = iVar7;
           (pPVar21->scoreInfo).placement = sVar10;
           *(undefined2 *)&(pPVar21->scoreInfo).field_0x4e = uVar11;
-          iVar6 = (param_1->scoreInfo).deathTimerLength;
-          pMVar2 = (param_1->scoreInfo).hPartyIcon;
-          (pPVar21->scoreInfo).adrenaline = (param_1->scoreInfo).adrenaline;
+          iVar6 = (_First->scoreInfo).deathTimerLength;
+          pMVar2 = (_First->scoreInfo).hPartyIcon;
+          (pPVar21->scoreInfo).adrenaline = (_First->scoreInfo).adrenaline;
           (pPVar21->scoreInfo).deathTimerLength = iVar6;
           (pPVar21->scoreInfo).hPartyIcon = pMVar2;
-          pGVar3 = (param_1->scoreInfo).hRankIcon;
-          (pPVar21->scoreInfo).hStatusIcon = (param_1->scoreInfo).hStatusIcon;
+          pGVar3 = (_First->scoreInfo).hRankIcon;
+          (pPVar21->scoreInfo).hStatusIcon = (_First->scoreInfo).hStatusIcon;
           (pPVar21->scoreInfo).hRankIcon = pGVar3;
-          uVar12 = *(undefined6 *)&param_1->field_0x72;
-          pcVar1 = param_1->playerName;
-          pPVar21->voiceInfo = param_1->voiceInfo;
+          uVar12 = *(undefined6 *)&_First->field_0x72;
+          pcVar1 = _First->playerName;
+          pPVar21->voiceInfo = _First->voiceInfo;
           *(undefined6 *)&pPVar21->field_0x72 = uVar12;
           pPVar21->playerName = pcVar1;
-          uVar4 = *(undefined8 *)(param_1->clanTag + 8);
-          *(undefined8 *)pPVar21->clanTag = *(undefined8 *)param_1->clanTag;
+          uVar4 = *(undefined8 *)(_First->clanTag + 8);
+          *(undefined8 *)pPVar21->clanTag = *(undefined8 *)_First->clanTag;
           *(undefined8 *)(pPVar21->clanTag + 8) = uVar4;
-          uVar4 = *(undefined8 *)(param_1->xuidString + 0xc);
-          *(undefined8 *)(pPVar21->xuidString + 4) = *(undefined8 *)(param_1->xuidString + 4);
+          uVar4 = *(undefined8 *)(_First->xuidString + 0xc);
+          *(undefined8 *)(pPVar21->xuidString + 4) = *(undefined8 *)(_First->xuidString + 4);
           *(undefined8 *)(pPVar21->xuidString + 0xc) = uVar4;
-          CVar13 = param_1->platform;
-          uVar14 = *(undefined7 *)&param_1->field_0xa9;
-          *(undefined8 *)(pPVar21->xuidString + 0x14) = *(undefined8 *)(param_1->xuidString + 0x14);
+          CVar13 = _First->platform;
+          uVar14 = *(undefined7 *)&_First->field_0xa9;
+          *(undefined8 *)(pPVar21->xuidString + 0x14) = *(undefined8 *)(_First->xuidString + 0x14);
           pPVar21->platform = CVar13;
           *(undefined7 *)&pPVar21->field_0xa9 = uVar14;
           _Pop_heap_hole_by_index<PostMatchInfo_t_*,PostMatchInfo_t,LUIScoreCompare>
-                    (param_1,0,((longlong)pPVar21 - (longlong)param_1) / 0xb0,&local_108,param_4);
+                    (_First,0,((longlong)pPVar21 - (longlong)_First) / 0xb0,&local_108,_Pred);
 LAB_1425ac864:
           pPVar21 = pPVar21 + -1;
-        } while (1 < ((longlong)pPVar21 + (0xb0 - (longlong)param_1)) / 0xb0);
+        } while (1 < ((longlong)pPVar21 + (0xb0 - (longlong)_First)) / 0xb0);
         return;
       }
       goto LAB_1425ac5e2;
     }
     _Partition_by_median_guess_unchecked<PostMatchInfo_t_*,LUIScoreCompare>
-              (&local_120,param_1,param_2,param_4);
+              (&local_120,_First,_Last,_Pred);
     pPVar22 = local_120.second;
     pPVar21 = local_120.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_120.first - (longlong)param_1) / 0xb0 <
-        ((longlong)param_2 - (longlong)local_120.second) / 0xb0) {
-      _Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>(param_1,local_120.first,param_3,param_4);
-      pPVar21 = param_2;
-      param_1 = pPVar22;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_120.first - (longlong)_First) / 0xb0 <
+        ((longlong)_Last - (longlong)local_120.second) / 0xb0) {
+      _Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>(_First,local_120.first,_Ideal,_Pred);
+      pPVar21 = _Last;
+      _First = pPVar22;
     }
     else {
-      _Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>(local_120.second,param_2,param_3,param_4);
+      _Sort_unchecked<PostMatchInfo_t_*,LUIScoreCompare>(local_120.second,_Last,_Ideal,_Pred);
       local_128 = pPVar21;
     }
-    lVar19 = (longlong)pPVar21 - (longlong)param_1;
-    param_2 = pPVar21;
+    lVar19 = (longlong)pPVar21 - (longlong)_First;
+    _Last = pPVar21;
   } while( true );
 }
 

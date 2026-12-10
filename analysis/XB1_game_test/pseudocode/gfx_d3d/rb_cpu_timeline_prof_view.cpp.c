@@ -17,10 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1420AAE70  R_GetWrappedBufferData<GfxCPUTimelineProfilerBar>  (gfx_d3d/r_buffers.h:203)
 
 GfxCPUTimelineProfilerBar * __cdecl
-R_GetWrappedBufferData<GfxCPUTimelineProfilerBar>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxCPUTimelineProfilerBar>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -247,14 +247,14 @@ void __thiscall CPUTimlineProfilerView::InitFont(CPUTimlineProfilerView *this)
 
 // 1420AFBB0  ProfileToColor  (gfx_d3d/rb_cpu_timeline_prof_view.cpp:394)
 
-GfxColor __cdecl CPUTimlineProfilerView::ProfileToColor(uint param_1)
+GfxColor __cdecl CPUTimlineProfilerView::ProfileToColor(uint a)
 
 {
   uint uVar1;
   int iVar2;
   undefined4 local_res8;
   
-  uVar1 = ((param_1 ^ 0x3d0000) >> 0x10 ^ param_1) * 9;
+  uVar1 = ((a ^ 0x3d0000) >> 0x10 ^ a) * 9;
   iVar2 = (uVar1 >> 4 ^ uVar1) * 0x27d4eb2d;
   local_res8._0_3_ = (uint3)((uint)iVar2 >> 0xf) ^ (uint3)iVar2;
   local_res8._3_1_ = 0xff;
@@ -265,18 +265,19 @@ GfxColor __cdecl CPUTimlineProfilerView::ProfileToColor(uint param_1)
 // 1420AB450  ComputeSucknessScore  (gfx_d3d/rb_cpu_timeline_prof_view.cpp:429)
 
 float __cdecl
-CPUTimlineProfilerView::ComputeSucknessScore(ulong64 param_1,ulong64 param_2,ulong64 param_3)
+CPUTimlineProfilerView::ComputeSucknessScore
+          (ulong64 cacheAccesses,ulong64 l2CacheMisses,ulong64 instructionsRetired)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar2 = (float)(longlong)l2CacheMisses;
+  if ((longlong)l2CacheMisses < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
   }
-  fVar1 = (float)(longlong)param_1;
-  if ((longlong)param_1 < 0) {
+  fVar1 = (float)(longlong)cacheAccesses;
+  if ((longlong)cacheAccesses < 0) {
     fVar1 = fVar1 + 1.8446744e+19;
   }
   return (fVar2 / fVar1) * 100.0;
@@ -286,7 +287,7 @@ CPUTimlineProfilerView::ComputeSucknessScore(ulong64 param_1,ulong64 param_2,ulo
 // 1420AB3D0  ComputeSucknessScore  (gfx_d3d/rb_cpu_timeline_prof_view.cpp:438)
 
 float __cdecl
-CPUTimlineProfilerView::ComputeSucknessScore(SampleCPUStats *param_1,CPUStatsSet param_2)
+CPUTimlineProfilerView::ComputeSucknessScore(SampleCPUStats *stats,CPUStatsSet statsSet)
 
 {
   float fVar1;
@@ -295,7 +296,7 @@ CPUTimlineProfilerView::ComputeSucknessScore(SampleCPUStats *param_1,CPUStatsSet
   ulong64 local_res20;
   ulong64 local_18 [3];
   
-  CPUTimelineProfiler::GetStatsFromCounter(param_1,param_2,&local_res20,&local_res18,local_18);
+  CPUTimelineProfiler::GetStatsFromCounter(stats,statsSet,&local_res20,&local_res18,local_18);
   fVar2 = (float)(longlong)local_res18;
   if ((longlong)local_res18 < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
@@ -310,7 +311,7 @@ CPUTimlineProfilerView::ComputeSucknessScore(SampleCPUStats *param_1,CPUStatsSet
 
 // 1420AF360  GetColorForSucknessScore  (gfx_d3d/rb_cpu_timeline_prof_view.cpp:449)
 
-GfxColor __cdecl CPUTimlineProfilerView::GetColorForSucknessScore(float param_1)
+GfxColor __cdecl CPUTimlineProfilerView::GetColorForSucknessScore(float score)
 
 {
   undefined1 auVar1 [16];
@@ -343,7 +344,7 @@ GfxColor __cdecl CPUTimlineProfilerView::GetColorForSucknessScore(float param_1)
   do {
     auVar3 = local_res10;
     pfVar6 = pfVar6 + 1;
-    auVar11._0_4_ = (param_1 - pfVar6[-1]) / (*pfVar6 - pfVar6[-1]);
+    auVar11._0_4_ = (score - pfVar6[-1]) / (*pfVar6 - pfVar6[-1]);
     auVar11._4_12_ = SUB6012((undefined1  [60])0x0,0);
     auVar11 = vmaxss_avx(auVar11,auVar13);
     auVar1 = vminss_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0));
@@ -375,16 +376,16 @@ GfxColor __cdecl CPUTimlineProfilerView::GetColorForSucknessScore(float param_1)
 
 // 1420AF330  GetCPUStatsModePrefix  (gfx_d3d/rb_cpu_timeline_prof_view.cpp:483)
 
-char * __cdecl CPUTimlineProfilerView::GetCPUStatsModePrefix(CPUStatsSet param_1)
+char * __cdecl CPUTimlineProfilerView::GetCPUStatsModePrefix(CPUStatsSet statsSet)
 
 {
   char *pcVar1;
   
-  if (param_1 == CPU_STATS_DCACHE) {
+  if (statsSet == CPU_STATS_DCACHE) {
     return "D";
   }
   pcVar1 = "I";
-  if (param_1 != CPU_STATS_ICACHE) {
+  if (statsSet != CPU_STATS_ICACHE) {
     pcVar1 = "";
   }
   return pcVar1;
@@ -397,18 +398,18 @@ char * __cdecl CPUTimlineProfilerView::GetCPUStatsModePrefix(CPUStatsSet param_1
 
 void __thiscall
 CPUTimlineProfilerView::CopySamplesToDisplay
-          (CPUTimlineProfilerView *this,ulong64 param_1,ulong64 param_2)
+          (CPUTimlineProfilerView *this,ulong64 rangeStart,ulong64 rangeEnd)
 
 {
   int iVar1;
   
   Sys_ProfBeginNamedEvent(0xffff1493,"profiler copy samples");
   iVar1 = CPUTimelineProfiler::GetSamplesForTimeRange
-                    (&g_cpuProfiler,param_1,param_2,&this->m_displayedSamples,80000,
+                    (&g_cpuProfiler,rangeStart,rangeEnd,&this->m_displayedSamples,80000,
                      this->m_threadAllocatorOverflow);
   this->m_numDisplayedSamples = iVar1;
   iVar1 = CPUTimelineProfiler::GetEventsForTimeRange
-                    (&g_cpuProfiler,param_1,param_2,&this->m_displayedEvents,200,(bool *)0x0);
+                    (&g_cpuProfiler,rangeStart,rangeEnd,&this->m_displayedEvents,200,(bool *)0x0);
   this->m_numDisplayedEvents = iVar1;
   Sys_ProfEndNamedEvent();
   return;
@@ -432,10 +433,10 @@ void __thiscall CPUTimlineProfilerView::Toggle(CPUTimlineProfilerView *this)
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 void __thiscall
-CPUTimlineProfilerView::SetBreakpointThreshold(CPUTimlineProfilerView *this,float param_1)
+CPUTimlineProfilerView::SetBreakpointThreshold(CPUTimlineProfilerView *this,float threshold)
 
 {
-  this->m_breakpointThreshold = param_1;
+  this->m_breakpointThreshold = threshold;
   return;
 }
 
@@ -535,7 +536,8 @@ void __thiscall CPUTimlineProfilerView::UpdateMouse(CPUTimlineProfilerView *this
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-ulong64 __thiscall CPUTimlineProfilerView::Update(CPUTimlineProfilerView *this,int param_1)
+ulong64 __thiscall
+CPUTimlineProfilerView::Update(CPUTimlineProfilerView *this,int numFramesToConsume)
 
 {
   BreakpointMode BVar1;
@@ -547,14 +549,14 @@ ulong64 __thiscall CPUTimlineProfilerView::Update(CPUTimlineProfilerView *this,i
   ulong64 uVar7;
   char *pcVar8;
   ulong64 uVar9;
-  bool *pbVar10;
+  bool *breakpointTriggered;
+  int iVar10;
   int iVar11;
   int iVar12;
-  int iVar13;
-  ulong64 uVar14;
-  int iVar15;
-  float fVar16;
-  double dVar17;
+  ulong64 uVar13;
+  int iVar14;
+  float fVar15;
+  double dVar16;
   undefined1 auStackY_198 [32];
   int local_168 [4];
   ulong64 local_158 [16];
@@ -566,9 +568,9 @@ ulong64 __thiscall CPUTimlineProfilerView::Update(CPUTimlineProfilerView *this,i
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   Sys_ProfBeginNamedEvent(0xfff5f5dc,"profiler update");
   bVar4 = DevMouse::WasButtonReleased(&g_devMouse,MOUSEBUTTON_MIDDLE);
-  uVar14 = 0;
-  iVar13 = 1;
-  iVar12 = 2;
+  uVar13 = 0;
+  iVar12 = 1;
+  iVar11 = 2;
   if (bVar4) {
     if (this->m_paused == false) {
       this->m_pauseRequested = true;
@@ -587,10 +589,10 @@ ulong64 __thiscall CPUTimlineProfilerView::Update(CPUTimlineProfilerView *this,i
     else {
       bVar4 = DevMouse::IsButtonDown(&g_devMouse,MOUSEBUTTON_LEFT);
       if (bVar4) {
-        iVar15 = DevMouse::GetMousePosDeltaX(&g_devMouse);
+        iVar14 = DevMouse::GetMousePosDeltaX(&g_devMouse);
         this->m_displayShift =
              this->m_displayShift -
-             ((float)iVar15 * this->m_displayRange) / (float)this->m_barsAreaWidth;
+             ((float)iVar14 * this->m_displayRange) / (float)this->m_barsAreaWidth;
       }
     }
   }
@@ -602,98 +604,98 @@ ulong64 __thiscall CPUTimlineProfilerView::Update(CPUTimlineProfilerView *this,i
     if ((this->m_xPos <= local_168[0]) &&
        (local_168[0] <= this->m_headerWidth + this->m_barsAreaWidth + this->m_xPos)) {
       auVar2 = vcvtdq2ps_avx(ZEXT416(uVar5));
-      fVar16 = I_fclamp((auVar2._0_4_ * 0.05 + 1.0) * this->m_displayRange,0.003,60.0);
+      fVar15 = I_fclamp((auVar2._0_4_ * 0.05 + 1.0) * this->m_displayRange,0.003,60.0);
       auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(local_168[0] - this->m_xPos)));
       auVar3 = vcvtdq2ps_avx(ZEXT416((uint)this->m_barsAreaWidth));
       this->m_displayShift =
-           (auVar2._0_4_ * (this->m_displayRange - fVar16)) / auVar3._0_4_ + this->m_displayShift;
-      this->m_displayRange = fVar16;
+           (auVar2._0_4_ * (this->m_displayRange - fVar15)) / auVar3._0_4_ + this->m_displayShift;
+      this->m_displayRange = fVar15;
     }
   }
   if (this->m_paused == false) {
-    if (param_1 < 1) {
-      uVar14 = this->m_prevDisplayRangeStart;
+    if (numFramesToConsume < 1) {
+      uVar13 = this->m_prevDisplayRangeStart;
     }
     else {
-      iVar15 = param_1 + 2;
-      if (0x10 < iVar15) {
+      iVar14 = numFramesToConsume + 2;
+      if (0x10 < iVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_cpu_timeline_prof_view.cpp"
                            ,0x259,ASSERT_TYPE_ASSERT,"(numFramesToProcess <= MAX_PROCESSED_FRAMES)",
                            "%s");
       }
-      if (0 < iVar15) {
-        pbVar10 = &local_58;
-        uVar9 = uVar14;
-        uVar7 = uVar14;
+      if (0 < iVar14) {
+        breakpointTriggered = &local_58;
+        uVar9 = uVar13;
+        uVar7 = uVar13;
         do {
           CPUTimelineProfiler::GetBufferedFrameRange
                     (&g_cpuProfiler,(int)uVar9,(ulong64 *)((longlong)local_158 + uVar7),
-                     (ulong64 *)((longlong)local_d8 + uVar7),pbVar10);
+                     (ulong64 *)((longlong)local_d8 + uVar7),breakpointTriggered);
           uVar5 = (int)uVar9 + 1;
           uVar9 = (ulong64)uVar5;
           uVar7 = uVar7 + 8;
-          pbVar10 = pbVar10 + 1;
-        } while ((int)uVar5 < iVar15);
+          breakpointTriggered = breakpointTriggered + 1;
+        } while ((int)uVar5 < iVar14);
       }
       BVar1 = this->m_breakpointMode;
-      iVar11 = param_1 + -1;
+      iVar10 = numFramesToConsume + -1;
       if (BVar1 != BREAKPOINT_MODE_DISABLED) {
-        if ((this->m_breakpointHit == false) && (2 < iVar15)) {
+        if ((this->m_breakpointHit == false) && (2 < iVar14)) {
           pcVar8 = local_57;
-          uVar7 = uVar14;
+          uVar7 = uVar13;
           do {
             lVar6 = *(longlong *)((longlong)local_d8 + uVar7 + 8) -
                     *(longlong *)((longlong)local_158 + uVar7 + 8);
-            dVar17 = (double)lVar6;
+            dVar16 = (double)lVar6;
             if (lVar6 < 0) {
-              dVar17 = dVar17 + 1.8446744073709552e+19;
+              dVar16 = dVar16 + 1.8446744073709552e+19;
             }
-            if (((this->m_breakpointThreshold <= (float)(dVar17 * msecPerRawTimerTick)) &&
+            if (((this->m_breakpointThreshold <= (float)(dVar16 * msecPerRawTimerTick)) &&
                 (BVar1 == BREAKPOINT_MODE_TIME_THRESHOLD)) ||
                ((*pcVar8 != '\0' && (BVar1 == BREAKPOINT_MODE_CODE_TRIGGERED)))) {
-              iVar11 = iVar13 + -1;
+              iVar10 = iVar12 + -1;
               this->m_pauseRequested = true;
               this->m_breakpointMode = BREAKPOINT_MODE_DISABLED;
               this->m_breakpointHit = true;
               goto LAB_1420b026a;
             }
-            iVar13 = iVar13 + 1;
             iVar12 = iVar12 + 1;
+            iVar11 = iVar11 + 1;
             uVar7 = uVar7 + 8;
             pcVar8 = pcVar8 + 1;
-          } while (iVar12 < iVar15);
+          } while (iVar11 < iVar14);
         }
         if (BVar1 != BREAKPOINT_MODE_DISABLED) goto LAB_1420b0329;
       }
 LAB_1420b026a:
-      lVar6 = (longlong)iVar11;
-      uVar14 = local_d8[lVar6 + 2];
+      lVar6 = (longlong)iVar10;
+      uVar13 = local_d8[lVar6 + 2];
       uVar7 = local_158[lVar6];
       Sys_ProfBeginNamedEvent(0xffff1493,"profiler copy samples");
-      iVar12 = CPUTimelineProfiler::GetSamplesForTimeRange
-                         (&g_cpuProfiler,uVar7,uVar14,&this->m_displayedSamples,80000,
+      iVar11 = CPUTimelineProfiler::GetSamplesForTimeRange
+                         (&g_cpuProfiler,uVar7,uVar13,&this->m_displayedSamples,80000,
                           this->m_threadAllocatorOverflow);
-      this->m_numDisplayedSamples = iVar12;
-      iVar12 = CPUTimelineProfiler::GetEventsForTimeRange
-                         (&g_cpuProfiler,uVar7,uVar14,&this->m_displayedEvents,200,(bool *)0x0);
-      this->m_numDisplayedEvents = iVar12;
+      this->m_numDisplayedSamples = iVar11;
+      iVar11 = CPUTimelineProfiler::GetEventsForTimeRange
+                         (&g_cpuProfiler,uVar7,uVar13,&this->m_displayedEvents,200,(bool *)0x0);
+      this->m_numDisplayedEvents = iVar11;
       Sys_ProfEndNamedEvent();
-      uVar14 = local_158[lVar6 + 1];
+      uVar13 = local_158[lVar6 + 1];
       if (this->m_pauseRequested != false) {
         this->m_paused = true;
         this->m_pauseRequested = false;
-        this->m_pausedTime = uVar14;
+        this->m_pausedTime = uVar13;
       }
-      this->m_prevDisplayRangeStart = uVar14;
+      this->m_prevDisplayRangeStart = uVar13;
     }
   }
   else {
-    uVar14 = this->m_pausedTime;
+    uVar13 = this->m_pausedTime;
   }
 LAB_1420b0329:
   Sys_ProfEndNamedEvent();
-  return uVar14;
+  return uVar13;
 }
 
 
@@ -727,8 +729,8 @@ LAB_1420b0329:
 
 void __thiscall
 CPUTimlineProfilerView::DrawBackground
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,int param_2,int param_3,
-          int param_4,int param_5)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,int xPos,int yPos,int width,
+          int height)
 
 {
   undefined1 auVar1 [16];
@@ -739,8 +741,8 @@ CPUTimlineProfilerView::DrawBackground
   undefined4 local_28;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar1 = vroundss_avx(auVar5,SUB6416(ZEXT464(0x3f000000),0),1);
@@ -762,8 +764,8 @@ CPUTimlineProfilerView::DrawBackground
     uVar4 = 0;
   }
   local_28 = CONCAT13(uVar4,CONCAT12(uVar3,CONCAT11(uVar3,uVar3)));
-  RB_DrawStretchPic(&local_18,rgp.whiteMaterial,(float)param_2,(float)param_3,(float)param_4,
-                    (float)param_5,0.0,0.0,1.0,1.0,local_28,GFX_PRIM_STATS_DEBUG);
+  RB_DrawStretchPic(&local_18,rgp.whiteMaterial,(float)xPos,(float)yPos,(float)width,(float)height,
+                    0.0,0.0,1.0,1.0,local_28,GFX_PRIM_STATS_DEBUG);
   return;
 }
 
@@ -801,8 +803,9 @@ CPUTimlineProfilerView::DrawBackground
 
 void __thiscall
 CPUTimlineProfilerView::DrawTimeScale
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6,int param_7)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int xPos,int yPos,int width,int height,
+          int headerWidth)
 
 {
   ulonglong uVar1;
@@ -874,7 +877,7 @@ CPUTimlineProfilerView::DrawTimeScale
   }
   lVar5 = 0;
   dVar27 = 9.223372036854776e+18;
-  iVar10 = param_5 - param_7;
+  iVar10 = width - headerWidth;
   dVar18 = (double)fVar15 / msecPerRawTimerTick;
   if ((9.223372036854776e+18 <= dVar18) &&
      (dVar18 = dVar18 - 9.223372036854776e+18, dVar18 < 9.223372036854776e+18)) {
@@ -895,9 +898,10 @@ CPUTimlineProfilerView::DrawTimeScale
     uVar11 = (ulonglong)(((int)auVar14._0_4_ - iVar6) + 1);
     dVar27 = 9.223372036854776e+18;
     do {
-      uVar2 = param_2->m_displayRangeStartUnshifted;
+      uVar2 = timelineParams->m_displayRangeStartUnshifted;
       uVar1 = uVar2 + lVar8;
-      if ((uVar1 <= param_2->m_displayRangeEnd) && (param_2->m_displayRangeStart <= uVar1)) {
+      if ((uVar1 <= timelineParams->m_displayRangeEnd) &&
+         (timelineParams->m_displayRangeStart <= uVar1)) {
         lVar7 = lVar8;
         if (uVar1 <= uVar2) {
           lVar7 = uVar2 - uVar1;
@@ -907,12 +911,13 @@ CPUTimlineProfilerView::DrawTimeScale
           dVar13 = dVar13 + dVar29;
         }
         auVar24 = ZEXT864((ulonglong)(dVar13 * dVar20));
-        local_188 = *param_1;
-        fVar25 = ((float)((int)uVar1 - (int)param_2->m_displayRangeStart) /
-                 param_2->m_displayRangeTicks) * (float)iVar10 + (float)param_3 + (float)param_7;
+        local_188 = *gfxContext;
+        fVar25 = ((float)((int)uVar1 - (int)timelineParams->m_displayRangeStart) /
+                 timelineParams->m_displayRangeTicks) * (float)iVar10 +
+                 (float)xPos + (float)headerWidth;
         auVar26 = ZEXT464((uint)fVar25);
-        fVar22 = (float)param_6;
-        fVar21 = (float)param_4;
+        fVar22 = (float)height;
+        fVar21 = (float)yPos;
         RB_DrawStretchPic(&local_188,rgp.whiteMaterial,fVar25,fVar21,fVar12,fVar22,fVar15,fVar15,
                           fVar12,fVar12,local_198,GFX_PRIM_STATS_DEBUG);
         auVar14._8_8_ = 0;
@@ -924,7 +929,7 @@ CPUTimlineProfilerView::DrawTimeScale
         auVar17._8_8_ = auVar24._8_8_ ^ uVar31;
         vblendvpd_avx(auVar17,auVar24._0_16_,auVar14);
         Com_sprintf(local_178,0x80,"%.4f ms");
-        local_188 = *param_1;
+        local_188 = *gfxContext;
         RB_DrawText(&local_188,local_178,this->m_font,auVar26._0_4_,fVar21 + fVar22,
                     this->m_textColor);
         dVar20 = msecPerRawTimerTick;
@@ -947,18 +952,19 @@ CPUTimlineProfilerView::DrawTimeScale
   lVar9 = 0xc;
   lVar7 = (longlong)dVar18 * -6;
   do {
-    uVar11 = param_2->m_displayRangeStartUnshifted + lVar7;
-    if (((lVar7 != 0) && (uVar11 <= param_2->m_displayRangeEnd)) &&
-       (param_2->m_displayRangeStart <= uVar11)) {
-      local_188.source = param_1->source;
-      local_188.state = param_1->state;
-      fVar21 = ((float)((int)uVar11 - (int)param_2->m_displayRangeStart) /
-               param_2->m_displayRangeTicks) * (float)iVar10 + (float)param_3 + (float)param_7;
-      fVar23 = (float)param_6;
-      fVar22 = (float)param_4;
+    uVar11 = timelineParams->m_displayRangeStartUnshifted + lVar7;
+    if (((lVar7 != 0) && (uVar11 <= timelineParams->m_displayRangeEnd)) &&
+       (timelineParams->m_displayRangeStart <= uVar11)) {
+      local_188.source = gfxContext->source;
+      local_188.state = gfxContext->state;
+      fVar21 = ((float)((int)uVar11 - (int)timelineParams->m_displayRangeStart) /
+               timelineParams->m_displayRangeTicks) * (float)iVar10 +
+               (float)xPos + (float)headerWidth;
+      fVar23 = (float)height;
+      fVar22 = (float)yPos;
       RB_DrawStretchPic(&local_188,rgp.whiteMaterial,fVar21,fVar22,fVar12,fVar23,fVar15,fVar15,
                         fVar12,fVar12,0xffff0000,GFX_PRIM_STATS_DEBUG);
-      local_188 = *param_1;
+      local_188 = *gfxContext;
       RB_DrawText(&local_188,"60Hz",this->m_font,fVar21 + fVar28,fVar22 + fVar23 + fVar25,
                   this->m_textColor);
     }
@@ -969,18 +975,19 @@ CPUTimlineProfilerView::DrawTimeScale
   fVar25 = 32.0;
   lVar5 = ((longlong)dVar20 + lVar8) * -3;
   do {
-    uVar11 = param_2->m_displayRangeStartUnshifted + lVar5;
-    if (((lVar5 != 0) && (uVar11 <= param_2->m_displayRangeEnd)) &&
-       (param_2->m_displayRangeStart <= uVar11)) {
-      local_188.source = param_1->source;
-      local_188.state = param_1->state;
-      fVar21 = ((float)((int)uVar11 - (int)param_2->m_displayRangeStart) /
-               param_2->m_displayRangeTicks) * (float)iVar10 + (float)param_3 + (float)param_7;
-      fVar23 = (float)param_6;
-      fVar22 = (float)param_4;
+    uVar11 = timelineParams->m_displayRangeStartUnshifted + lVar5;
+    if (((lVar5 != 0) && (uVar11 <= timelineParams->m_displayRangeEnd)) &&
+       (timelineParams->m_displayRangeStart <= uVar11)) {
+      local_188.source = gfxContext->source;
+      local_188.state = gfxContext->state;
+      fVar21 = ((float)((int)uVar11 - (int)timelineParams->m_displayRangeStart) /
+               timelineParams->m_displayRangeTicks) * (float)iVar10 +
+               (float)xPos + (float)headerWidth;
+      fVar23 = (float)height;
+      fVar22 = (float)yPos;
       RB_DrawStretchPic(&local_188,rgp.whiteMaterial,fVar21,fVar22,fVar12,fVar23,fVar15,fVar15,
                         fVar12,fVar12,0xff00ff00,GFX_PRIM_STATS_DEBUG);
-      local_188 = *param_1;
+      local_188 = *gfxContext;
       RB_DrawText(&local_188,"30Hz",this->m_font,fVar21 + fVar28,fVar22 + fVar23 + fVar25,
                   this->m_textColor);
     }
@@ -1010,35 +1017,35 @@ CPUTimlineProfilerView::DrawTimeScale
 
 int __thiscall
 CPUTimlineProfilerView::DrawThreadTimelineName
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int threadToDraw,int xPos,int yPos,int headerWidth)
 
 {
-  GfxColor GVar1;
-  GfxFont *pGVar2;
-  int iVar3;
-  char *pcVar4;
-  float fVar5;
-  float fVar6;
+  GfxColor color;
+  GfxFont *font;
+  int iVar1;
+  char *text;
+  float y;
+  float x;
   GfxCmdBufContext local_48 [3];
   
-  GVar1 = this->m_textColor;
-  pGVar2 = this->m_font;
-  iVar3 = (this->m_numLevelsToDisplay * 5 + 0xf) * 2;
-  pcVar4 = GetThreadProfilerName(param_3);
-  local_48[0].source = param_1->source;
-  local_48[0].state = param_1->state;
-  fVar5 = (float)(iVar3 / 2) + (float)param_5;
-  fVar6 = (float)param_4;
-  RB_DrawText(local_48,pcVar4,pGVar2,fVar6,fVar5,GVar1);
-  if (this->m_threadAllocatorOverflow[param_3] != false) {
-    local_48[0].source = param_1->source;
-    local_48[0].state = param_1->state;
+  color = this->m_textColor;
+  font = this->m_font;
+  iVar1 = (this->m_numLevelsToDisplay * 5 + 0xf) * 2;
+  text = GetThreadProfilerName(threadToDraw);
+  local_48[0].source = gfxContext->source;
+  local_48[0].state = gfxContext->state;
+  y = (float)(iVar1 / 2) + (float)yPos;
+  x = (float)xPos;
+  RB_DrawText(local_48,text,font,x,y,color);
+  if (this->m_threadAllocatorOverflow[threadToDraw] != false) {
+    local_48[0].source = gfxContext->source;
+    local_48[0].state = gfxContext->state;
     RB_DrawText(local_48,
                 "Thread sample allocator ran out of space - make sure you\'re popping samples properly and/or bump the limit in cpu_timeline_prof.cpp"
-                ,this->m_font,(float)(param_6 * 2) + fVar6,fVar5,this->m_errorTextColor);
+                ,this->m_font,(float)(headerWidth * 2) + x,y,this->m_errorTextColor);
   }
-  return iVar3;
+  return iVar1;
 }
 
 
@@ -1061,9 +1068,9 @@ CPUTimlineProfilerView::DrawThreadTimelineName
 
 int __thiscall
 CPUTimlineProfilerView::DrawThreadTimeline
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6,int param_7,int param_8,int param_9,
-          int *param_10)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int threadToDraw,int xPos,int yPos,int width,
+          int headerWidth,int mouseX,int mouseY,int *selectedSample)
 
 {
   byte bVar1;
@@ -1117,7 +1124,7 @@ CPUTimlineProfilerView::DrawThreadTimeline
     iVar19 = iVar22;
     do {
       iVar11 = iVar19 / 2;
-      if ((int)(uint)(this->m_displayedSamples).m_base[iVar11 + iVar16].m_thread < param_3) {
+      if ((int)(uint)(this->m_displayedSamples).m_base[iVar11 + iVar16].m_thread < threadToDraw) {
         iVar16 = iVar11 + iVar16 + 1;
         iVar11 = iVar19 + (-1 - iVar11);
       }
@@ -1128,7 +1135,8 @@ CPUTimlineProfilerView::DrawThreadTimeline
       iVar19 = 0;
       do {
         iVar11 = iVar22 / 2;
-        if ((int)(uint)(this->m_displayedSamples).m_base[iVar11 + iVar19].m_thread <= param_3) {
+        if ((int)(uint)(this->m_displayedSamples).m_base[iVar11 + iVar19].m_thread <= threadToDraw)
+        {
           iVar19 = iVar11 + iVar19 + 1;
           iVar11 = iVar22 + (-1 - iVar11);
         }
@@ -1152,29 +1160,29 @@ CPUTimlineProfilerView::DrawThreadTimeline
       bVar1 = (&pSVar4->m_level)[lVar17];
       if (((int)(uint)bVar1 < this->m_numLevelsToDisplay) &&
          (uVar5 = *(ulonglong *)((longlong)&pSVar4->m_start + lVar17),
-         uVar5 <= param_2->m_displayRangeEnd)) {
+         uVar5 <= timelineParams->m_displayRangeEnd)) {
         uVar6 = *(ulonglong *)((longlong)&pSVar4->m_end + lVar17);
-        if (param_2->m_displayRangeStart <= uVar6) {
-          iVar22 = (int)param_2->m_displayRangeStart;
-          auVar25 = vcvtdq2ps_avx(ZEXT416((uint)param_4));
-          auVar7 = vcvtdq2ps_avx(ZEXT416((uint)param_7));
-          fVar28 = auVar32._0_4_ / param_2->m_displayRangeTicks;
+        if (timelineParams->m_displayRangeStart <= uVar6) {
+          iVar22 = (int)timelineParams->m_displayRangeStart;
+          auVar25 = vcvtdq2ps_avx(ZEXT416((uint)xPos));
+          auVar7 = vcvtdq2ps_avx(ZEXT416((uint)headerWidth));
+          fVar28 = auVar32._0_4_ / timelineParams->m_displayRangeTicks;
           auVar29 = ZEXT1664(CONCAT124(auVar32._4_12_,fVar28));
           fVar27 = auVar7._0_4_ + auVar25._0_4_;
           auVar7 = vcvtdq2ps_avx(ZEXT416((uint)((int)uVar5 - iVar22)));
-          auVar8 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
+          auVar8 = vcvtdq2ps_avx(ZEXT416((uint)width));
           fVar23 = auVar8._0_4_ + auVar25._0_4_;
-          auVar25 = vcvtdq2ps_avx(ZEXT416((uint)(param_6 - param_7)));
+          auVar25 = vcvtdq2ps_avx(ZEXT416((uint)(width - headerWidth)));
           auVar30 = ZEXT1664(auVar25);
           fVar28 = I_fclamp(auVar7._0_4_ * fVar28 * auVar25._0_4_ + fVar27,fVar27,fVar23);
           auVar25 = vcvtdq2ps_avx(ZEXT416((uint)((int)uVar6 - iVar22)));
           fVar23 = I_fclamp(auVar25._0_4_ * auVar29._0_4_ * auVar30._0_4_ + fVar27,fVar27,fVar23);
           fVar27 = fVar23 - fVar28;
           if (auVar33._0_4_ < fVar27) {
-            iVar22 = param_5 + ((uint)bVar1 + (uint)bVar1 * 4) * 2;
-            if ((((*param_10 == -1) && (fVar28 <= (float)param_8)) && ((float)param_8 <= fVar23)) &&
-               ((iVar22 <= param_9 && (param_9 <= iVar22 + 10)))) {
-              *param_10 = iVar16;
+            iVar22 = yPos + ((uint)bVar1 + (uint)bVar1 * 4) * 2;
+            if ((((*selectedSample == -1) && (fVar28 <= (float)mouseX)) && ((float)mouseX <= fVar23)
+                ) && ((iVar22 <= mouseY && (mouseY <= iVar22 + 10)))) {
+              *selectedSample = iVar16;
             }
             pSVar4 = (this->m_displayedSamples).m_base;
             uVar12 = (uint)*(short *)((longlong)&pSVar4->m_profile + lVar17);
@@ -1259,13 +1267,13 @@ CPUTimlineProfilerView::DrawThreadTimeline
     } while (lVar13 != 0);
     uVar12 = this->m_rectsToDrawWritePtr;
   }
-  local_d8[0].source = param_1->source;
-  local_d8[0].state = param_1->state;
+  local_d8[0].source = gfxContext->source;
+  local_d8[0].state = gfxContext->state;
   uVar20 = uVar3 % 240000;
   if (uVar3 / 240000 != uVar12 / 240000) {
     FlushProfilerBars(this,local_d8,uVar20,240000);
-    local_d8[0].source = param_1->source;
-    local_d8[0].state = param_1->state;
+    local_d8[0].source = gfxContext->source;
+    local_d8[0].state = gfxContext->state;
     uVar20 = 0;
   }
   FlushProfilerBars(this,local_d8,uVar20,uVar12 % 240000);
@@ -1306,81 +1314,81 @@ CPUTimlineProfilerView::DrawThreadTimeline
 
 void __thiscall
 CPUTimlineProfilerView::FlushProfilerBars
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,uint param_2,uint param_3)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,uint firstBar,uint lastBar)
 
 {
   GfxViewStatsTarget GVar1;
-  GfxCmdBufSourceState *pGVar2;
-  GfxCmdBufState *pGVar3;
-  bool bVar4;
-  float fVar5;
-  float fVar6;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  bool bVar2;
+  float fVar3;
+  float fVar4;
   undefined1 auStackY_e8 [32];
   GfxCmdBufContext local_98;
   GfxDrawPrimArgs local_88;
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pGVar2 = param_1->source;
-  fVar5 = (float)pGVar2->renderTargetWidth;
-  fVar6 = (float)pGVar2->renderTargetHeight;
-  R_Set2D(pGVar2);
-  (pGVar2->input).consts[5].v[0] = fVar5;
-  *(float *)((longlong)(pGVar2->input).consts + 0x54) = fVar6;
-  *(float *)((longlong)(pGVar2->input).consts + 0x58) = 1.0 / fVar5;
-  *(float *)((longlong)(pGVar2->input).consts + 0x5c) = 1.0 / fVar6;
-  pGVar2->constVersions[5] = pGVar2->constVersions[5] + 1;
-  *(undefined8 *)((longlong)(pGVar2->input).consts + 0x968) = 0;
-  *(float *)((longlong)(pGVar2->input).consts + 0x964) = (float)param_3;
-  (pGVar2->input).consts[0x96].v[0] = (float)param_2;
-  pGVar2->constVersions[0x96] = pGVar2->constVersions[0x96] + 1;
-  if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  source = gfxContext->source;
+  fVar3 = (float)source->renderTargetWidth;
+  fVar4 = (float)source->renderTargetHeight;
+  R_Set2D(source);
+  (source->input).consts[5].v[0] = fVar3;
+  *(float *)((longlong)(source->input).consts + 0x54) = fVar4;
+  *(float *)((longlong)(source->input).consts + 0x58) = 1.0 / fVar3;
+  *(float *)((longlong)(source->input).consts + 0x5c) = 1.0 / fVar4;
+  source->constVersions[5] = source->constVersions[5] + 1;
+  *(undefined8 *)((longlong)(source->input).consts + 0x968) = 0;
+  *(float *)((longlong)(source->input).consts + 0x964) = (float)lastBar;
+  (source->input).consts[0x96].v[0] = (float)firstBar;
+  source->constVersions[0x96] = source->constVersions[0x96] + 1;
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar2->input).codeBuffers[0x2d] = &this->m_rectsToDrawBuffer;
-  pGVar3 = param_1->state;
-  bVar4 = R_BeginMaterial(pGVar3,rgp.cpuTimelineProfilerBarMaterial,TECHNIQUE_DEFAULT);
-  if (bVar4) {
-    local_98.source = param_1->source;
-    local_98.state = param_1->state;
-    bVar4 = R_SetupPass(&local_98);
-    if (bVar4) {
-      local_98.source = param_1->source;
-      local_98.state = param_1->state;
+  (source->input).codeBuffers[0x2d] = &this->m_rectsToDrawBuffer;
+  state = gfxContext->state;
+  bVar2 = R_BeginMaterial(state,rgp.cpuTimelineProfilerBarMaterial,TECHNIQUE_DEFAULT);
+  if (bVar2) {
+    local_98.source = gfxContext->source;
+    local_98.state = gfxContext->state;
+    bVar2 = R_SetupPass(&local_98);
+    if (bVar2) {
+      local_98.source = gfxContext->source;
+      local_98.state = gfxContext->state;
       R_SetupPassStableArgsInternal
                 (&local_98,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_cpu_timeline_prof_view.cpp(942)"
                 );
-      local_98.source = param_1->source;
-      local_98.state = param_1->state;
+      local_98.source = gfxContext->source;
+      local_98.state = gfxContext->state;
       R_SetupPassPerObjectArgsInternal
                 (&local_98,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_cpu_timeline_prof_view.cpp(943)"
                 );
-      local_98.source = param_1->source;
-      local_98.state = param_1->state;
+      local_98.source = gfxContext->source;
+      local_98.state = gfxContext->state;
       R_SetupPassPerPrimArgsInternal
                 (&local_98,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_cpu_timeline_prof_view.cpp(944)"
                 );
-      R_SetIndicesWithType(pGVar3,this->m_singleBarIndices,DXGI_FORMAT_R16_UINT);
-      if (pGVar3 == (GfxCmdBufState *)0x0) {
+      R_SetIndicesWithType(state,this->m_singleBarIndices,DXGI_FORMAT_R16_UINT);
+      if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x712,
                            ASSERT_TYPE_ASSERT,"(state)","%s");
       }
-      if (((pGVar3->streams[0].buffer != this->m_singleBarVerts) || (pGVar3->streams[0].offset != 0)
-          ) || (pGVar3->streams[0].stride != 0x10)) {
-        pGVar3->streams[0].buffer = this->m_singleBarVerts;
-        pGVar3->streams[0].offset = 0;
-        pGVar3->streams[0].stride = 0x10;
-        pGVar3->streamVersions[0] = pGVar3->streamVersions[0] + 1;
+      if (((state->streams[0].buffer != this->m_singleBarVerts) || (state->streams[0].offset != 0))
+         || (state->streams[0].stride != 0x10)) {
+        state->streams[0].buffer = this->m_singleBarVerts;
+        state->streams[0].offset = 0;
+        state->streams[0].stride = 0x10;
+        state->streamVersions[0] = state->streamVersions[0] + 1;
       }
-      R_FlushStreamSources(pGVar3,4);
-      GVar1 = param_1->source->viewStatsTarget;
-      local_88.trackFrameIndex = ((param_1->source->input).data)->endSwapFrame;
+      R_FlushStreamSources(state,4);
+      GVar1 = gfxContext->source->viewStatsTarget;
+      local_88.trackFrameIndex = ((gfxContext->source->input).data)->endSwapFrame;
       local_88.vertexCount = 4;
       local_88.primCount = 2;
       local_88.baseIndex = 0;
@@ -1393,7 +1401,7 @@ CPUTimlineProfilerView::FlushProfilerBars
       }
       local_88.primStatsTarget = '\b';
       local_88.triSource = '\0';
-      R_DrawInstancedIndexedPrimitive(pGVar3,&local_88,param_3 - param_2);
+      R_DrawInstancedIndexedPrimitive(state,&local_88,lastBar - firstBar);
     }
   }
   return;
@@ -1430,8 +1438,9 @@ CPUTimlineProfilerView::FlushProfilerBars
 
 int __thiscall
 CPUTimlineProfilerView::DrawEventTimeline
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6,int param_7,int param_8,int *param_9)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int xPos,int yPos,int width,int headerWidth,
+          int mouseX,int mouseY,int *selectedEvent)
 
 {
   ulonglong uVar1;
@@ -1445,30 +1454,31 @@ CPUTimlineProfilerView::DrawEventTimeline
   undefined1 auVar9 [64];
   float fVar10;
   undefined1 auVar11 [64];
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  float w;
+  float s1;
+  float s0;
   GfxCmdBufContext local_98 [7];
   
-  local_98[0].source = param_1->source;
-  local_98[0].state = param_1->state;
-  auVar11 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)param_3));
-  RB_DrawText(local_98,"events",this->m_font,(float)param_3,(float)param_4 + 20.0,
-              (GfxColor)0xffffffff);
+  local_98[0].source = gfxContext->source;
+  local_98[0].state = gfxContext->state;
+  auVar11 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)xPos));
+  RB_DrawText(local_98,"events",this->m_font,(float)xPos,(float)yPos + 20.0,(GfxColor)0xffffffff);
   iVar7 = 0;
-  *param_9 = -1;
+  *selectedEvent = -1;
   if (0 < this->m_numDisplayedEvents) {
     lVar8 = 0;
-    fVar12 = 5.0;
-    fVar13 = 1.0;
-    fVar14 = 0.0;
+    w = 5.0;
+    s1 = 1.0;
+    s0 = 0.0;
     do {
       uVar1 = *(ulonglong *)(((this->m_displayedEvents).m_base)->m_pad + lVar8 + -0xd);
-      if ((uVar1 <= param_2->m_displayRangeEnd) && (param_2->m_displayRangeStart <= uVar1)) {
-        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)((int)uVar1 - (int)param_2->m_displayRangeStart)));
-        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(param_5 - param_6)));
-        auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_5));
-        auVar6 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
+      if ((uVar1 <= timelineParams->m_displayRangeEnd) &&
+         (timelineParams->m_displayRangeStart <= uVar1)) {
+        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)((int)uVar1 - (int)timelineParams->m_displayRangeStart)
+                                      ));
+        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(width - headerWidth)));
+        auVar5 = vcvtdq2ps_avx(ZEXT416((uint)width));
+        auVar6 = vcvtdq2ps_avx(ZEXT416((uint)headerWidth));
         fVar10 = auVar11._0_4_;
         fVar2 = auVar5._0_4_ + fVar10;
         if (fVar2 < fVar10) {
@@ -1477,21 +1487,19 @@ CPUTimlineProfilerView::DrawEventTimeline
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
         }
         auVar3 = vmaxss_avx(auVar11._0_16_,
-                            ZEXT416((uint)((auVar3._0_4_ / param_2->m_displayRangeTicks) *
+                            ZEXT416((uint)((auVar3._0_4_ / timelineParams->m_displayRangeTicks) *
                                            auVar4._0_4_ + auVar6._0_4_ + fVar10)));
         auVar3 = vminss_avx(auVar3,ZEXT416((uint)fVar2));
         auVar9 = ZEXT1664(auVar3);
-        local_98[0].source = param_1->source;
-        local_98[0].state = param_1->state;
-        RB_DrawTiltedRect(local_98,rgp.whiteMaterial,auVar3._0_4_,(float)(param_4 + 10),fVar12,
-                          fVar12,fVar14,fVar14,fVar13,fVar13,
-                          *(uint *)(((this->m_displayedEvents).m_base)->m_pad + lVar8 + -5),
+        local_98[0].source = gfxContext->source;
+        local_98[0].state = gfxContext->state;
+        RB_DrawTiltedRect(local_98,rgp.whiteMaterial,auVar3._0_4_,(float)(yPos + 10),w,w,s0,s0,s1,s1
+                          ,*(uint *)(((this->m_displayedEvents).m_base)->m_pad + lVar8 + -5),
                           GFX_PRIM_STATS_DEBUG);
-        if (*param_9 == -1) {
-          if ((((auVar9._0_4_ - fVar12 <= (float)param_7) &&
-               ((float)param_7 <= auVar9._0_4_ + fVar12)) && (param_4 + 5 <= param_8)) &&
-             (param_8 <= param_4 + 0xf)) {
-            *param_9 = iVar7;
+        if (*selectedEvent == -1) {
+          if ((((auVar9._0_4_ - w <= (float)mouseX) && ((float)mouseX <= auVar9._0_4_ + w)) &&
+              (yPos + 5 <= mouseY)) && (mouseY <= yPos + 0xf)) {
+            *selectedEvent = iVar7;
           }
         }
       }
@@ -1536,9 +1544,9 @@ CPUTimlineProfilerView::DrawEventTimeline
 
 void __thiscall
 CPUTimlineProfilerView::DrawSampleInfo
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6,int param_7,int param_8,int param_9,
-          int param_10)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int timelineXPos,int timelineYPos,int timelineWidth,
+          int timelineHeight,int timelineHeaderWidth,int mouseX,int mouseY,int selectedSample)
 
 {
   int iVar1;
@@ -1550,18 +1558,18 @@ CPUTimlineProfilerView::DrawSampleInfo
   longlong lVar7;
   longlong lVar8;
   int iVar9;
-  float fVar10;
-  double dVar11;
+  float x;
+  double dVar10;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  float fVar16;
-  undefined1 auVar17 [64];
+  float fVar15;
+  undefined1 auVar16 [64];
+  float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
+  float s1;
   undefined1 auStackY_278 [32];
   undefined4 local_218;
   GfxCmdBufContext local_208;
@@ -1572,111 +1580,110 @@ CPUTimlineProfilerView::DrawSampleInfo
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_278;
-  lVar7 = (longlong)param_10;
-  if ((param_10 != -1) && (this->m_paused != false)) {
+  lVar7 = (longlong)selectedSample;
+  if ((selectedSample != -1) && (this->m_paused != false)) {
     pSVar2 = (this->m_displayedSamples).m_base;
-    uVar3 = param_2->m_displayRangeStartUnshifted;
+    uVar3 = timelineParams->m_displayRangeStartUnshifted;
     uVar4 = pSVar2[lVar7].m_start;
     lVar8 = uVar4 - uVar3;
     if (uVar4 <= uVar3) {
       lVar8 = uVar3 - uVar4;
     }
-    dVar11 = (double)lVar8;
+    dVar10 = (double)lVar8;
     if (lVar8 < 0) {
-      dVar11 = dVar11 + 1.8446744073709552e+19;
+      dVar10 = dVar10 + 1.8446744073709552e+19;
     }
     uVar5 = pSVar2[lVar7].m_end;
-    auVar14._0_8_ = -(dVar11 * msecPerRawTimerTick);
-    auVar14._8_8_ = 0x8000000000000000;
+    auVar13._0_8_ = -(dVar10 * msecPerRawTimerTick);
+    auVar13._8_8_ = 0x8000000000000000;
+    auVar11._8_8_ = 0;
+    auVar11._0_8_ = uVar4 ^ 0x8000000000000000;
     auVar12._8_8_ = 0;
-    auVar12._0_8_ = uVar4 ^ 0x8000000000000000;
-    auVar13._8_8_ = 0;
-    auVar13._0_8_ = uVar3 ^ 0x8000000000000000;
-    auVar12 = vpcmpgtq_avx(auVar12,auVar13);
-    auVar15._8_8_ = 0;
-    auVar15._0_8_ = dVar11 * msecPerRawTimerTick;
-    vblendvpd_avx(auVar14,auVar15,auVar12);
-    iVar1 = (int)param_2->m_displayRangeStart;
-    fVar21 = 1.0;
-    fVar19 = 1.0 / param_2->m_displayRangeTicks;
+    auVar12._0_8_ = uVar3 ^ 0x8000000000000000;
+    auVar11 = vpcmpgtq_avx(auVar11,auVar12);
+    auVar14._8_8_ = 0;
+    auVar14._0_8_ = dVar10 * msecPerRawTimerTick;
+    vblendvpd_avx(auVar13,auVar14,auVar11);
+    iVar1 = (int)timelineParams->m_displayRangeStart;
+    s1 = 1.0;
+    fVar18 = 1.0 / timelineParams->m_displayRangeTicks;
     iVar9 = 0x14;
-    if (param_3 <= param_8 + -0x140) {
+    if (timelineXPos <= mouseX + -0x140) {
       iVar9 = -0x140;
     }
     uVar6 = (((int)pSVar2[lVar7].m_profile ^ 0x3d0000U) >> 0x10 ^ (int)pSVar2[lVar7].m_profile) * 9;
     uVar6 = (uVar6 >> 4 ^ uVar6) * 0x27d4eb2d;
-    fVar20 = (float)param_7 + (float)param_3;
-    fVar16 = (float)param_5 + (float)param_3;
+    fVar19 = (float)timelineHeaderWidth + (float)timelineXPos;
+    fVar15 = (float)timelineWidth + (float)timelineXPos;
     local_218 = (float)((uVar6 >> 0xf ^ uVar6) & 0xffffff);
     if (pSVar2[lVar7].m_color != 0) {
       local_218 = (float)pSVar2[lVar7].m_color;
     }
-    fVar18 = (float)(param_5 - param_7);
+    fVar17 = (float)(timelineWidth - timelineHeaderWidth);
     local_218 = (float)CONCAT13(0x28,SUB43(local_218,0));
-    fVar10 = I_fclamp((float)((int)uVar4 - iVar1) * fVar19 * fVar18 + fVar20,fVar20,fVar16);
-    fVar19 = I_fclamp((float)((int)uVar5 - iVar1) * fVar19 * fVar18 + fVar20,fVar20,fVar16);
-    local_208.source = param_1->source;
-    local_208.state = param_1->state;
-    fVar16 = 0.0;
-    RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar10,(float)param_4,fVar19 - fVar10,
-                      (float)param_6,0.0,0.0,fVar21,fVar21,(uint)local_218,GFX_PRIM_STATS_DEBUG);
-    auVar12 = vpcmpeqd_avx(ZEXT416(this->m_cpuStatsSet),ZEXT416(0));
-    local_208.source = param_1->source;
-    local_208.state = param_1->state;
-    auVar12 = vblendvps_avx(SUB6416(ZEXT464(0x43070000),0),SUB6416(ZEXT464(0x42820000),0),auVar12);
-    auVar17 = ZEXT1664(auVar12);
-    fVar19 = (float)param_9;
-    fVar20 = (float)(iVar9 + param_8);
-    local_218 = auVar12._0_4_;
-    RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar20,fVar19,300.0,local_218,fVar16,fVar16,
-                      fVar21,fVar21,(this->m_textColor).packed,GFX_PRIM_STATS_DEBUG);
-    local_208.source = param_1->source;
-    local_208.state = param_1->state;
-    RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar20 + fVar21,fVar19 + fVar21,298.0,
-                      auVar17._0_4_ - 2.0,fVar16,fVar16,fVar21,fVar21,0xc8000000,
-                      GFX_PRIM_STATS_DEBUG);
+    x = I_fclamp((float)((int)uVar4 - iVar1) * fVar18 * fVar17 + fVar19,fVar19,fVar15);
+    fVar18 = I_fclamp((float)((int)uVar5 - iVar1) * fVar18 * fVar17 + fVar19,fVar19,fVar15);
+    local_208.source = gfxContext->source;
+    local_208.state = gfxContext->state;
+    fVar15 = 0.0;
+    RB_DrawStretchPic(&local_208,rgp.whiteMaterial,x,(float)timelineYPos,fVar18 - x,
+                      (float)timelineHeight,0.0,0.0,s1,s1,(uint)local_218,GFX_PRIM_STATS_DEBUG);
+    auVar11 = vpcmpeqd_avx(ZEXT416(this->m_cpuStatsSet),ZEXT416(0));
+    local_208.source = gfxContext->source;
+    local_208.state = gfxContext->state;
+    auVar11 = vblendvps_avx(SUB6416(ZEXT464(0x43070000),0),SUB6416(ZEXT464(0x42820000),0),auVar11);
+    auVar16 = ZEXT1664(auVar11);
+    fVar18 = (float)mouseY;
+    fVar19 = (float)(iVar9 + mouseX);
+    local_218 = auVar11._0_4_;
+    RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar19,fVar18,300.0,local_218,fVar15,fVar15,s1,s1
+                      ,(this->m_textColor).packed,GFX_PRIM_STATS_DEBUG);
+    local_208.source = gfxContext->source;
+    local_208.state = gfxContext->state;
+    RB_DrawStretchPic(&local_208,rgp.whiteMaterial,fVar19 + s1,fVar18 + s1,298.0,auVar16._0_4_ - 2.0
+                      ,fVar15,fVar15,s1,s1,0xc8000000,GFX_PRIM_STATS_DEBUG);
     Com_sprintf(local_1d8,0x80,"Sample: %s");
-    local_208.source = param_1->source;
-    local_208.state = param_1->state;
+    local_208.source = gfxContext->source;
+    local_208.state = gfxContext->state;
+    fVar18 = fVar18 + 5.0;
     fVar19 = fVar19 + 5.0;
-    fVar20 = fVar20 + 5.0;
-    RB_DrawText(&local_208,local_1d8,this->m_font,fVar20,(float)this->m_font->pixelHeight + fVar19,
+    RB_DrawText(&local_208,local_1d8,this->m_font,fVar19,(float)this->m_font->pixelHeight + fVar18,
                 this->m_textColor);
     Com_sprintf(local_1d8,0x80,"Start: %.4f ms");
-    local_208.source = param_1->source;
-    local_208.state = param_1->state;
-    RB_DrawText(&local_208,local_1d8,this->m_font,fVar20,
-                (float)(this->m_font->pixelHeight * 2) + fVar19,this->m_textColor);
+    local_208.source = gfxContext->source;
+    local_208.state = gfxContext->state;
+    RB_DrawText(&local_208,local_1d8,this->m_font,fVar19,
+                (float)(this->m_font->pixelHeight * 2) + fVar18,this->m_textColor);
     Com_sprintf(local_158,0x80,"%.4f");
     Com_sprintf(local_1d8,0x80,"Duration: %s ms");
-    local_208.source = param_1->source;
-    local_208.state = param_1->state;
-    RB_DrawText(&local_208,local_1d8,this->m_font,fVar20,
-                (float)(this->m_font->pixelHeight * 3) + fVar19,this->m_textColor);
+    local_208.source = gfxContext->source;
+    local_208.state = gfxContext->state;
+    RB_DrawText(&local_208,local_1d8,this->m_font,fVar19,
+                (float)(this->m_font->pixelHeight * 3) + fVar18,this->m_textColor);
     if (this->m_cpuStatsSet != CPU_STATS_DISABLED) {
       CPUTimelineProfiler::GetStatsFromCounter
                 ((this->m_displayedSamples).m_cpuStats + lVar7,this->m_cpuStatsSet,local_1e8,
                  (ulong64 *)&local_218,(ulong64 *)&local_208);
       Com_sprintf(local_1d8,0x80,"%s$ Accesses: %d");
-      local_1f8.source = param_1->source;
-      local_1f8.state = param_1->state;
-      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar20,
-                  (float)(this->m_font->pixelHeight << 2) + fVar19,this->m_textColor);
+      local_1f8.source = gfxContext->source;
+      local_1f8.state = gfxContext->state;
+      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar19,
+                  (float)(this->m_font->pixelHeight << 2) + fVar18,this->m_textColor);
       Com_sprintf(local_1d8,0x80,"%s$ L2 misses: %d");
-      local_1f8.source = param_1->source;
-      local_1f8.state = param_1->state;
-      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar20,
-                  (float)(this->m_font->pixelHeight * 5) + fVar19,this->m_textColor);
+      local_1f8.source = gfxContext->source;
+      local_1f8.state = gfxContext->state;
+      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar19,
+                  (float)(this->m_font->pixelHeight * 5) + fVar18,this->m_textColor);
       Com_sprintf(local_1d8,0x80,"Inst retired: %d");
-      local_1f8.source = param_1->source;
-      local_1f8.state = param_1->state;
-      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar20,
-                  (float)(this->m_font->pixelHeight * 6) + fVar19,this->m_textColor);
+      local_1f8.source = gfxContext->source;
+      local_1f8.state = gfxContext->state;
+      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar19,
+                  (float)(this->m_font->pixelHeight * 6) + fVar18,this->m_textColor);
       Com_sprintf(local_1d8,0x80,"Cache suckness factor: %.1f");
-      local_1f8.source = param_1->source;
-      local_1f8.state = param_1->state;
-      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar20,
-                  (float)(this->m_font->pixelHeight * 7) + fVar19,this->m_textColor);
+      local_1f8.source = gfxContext->source;
+      local_1f8.state = gfxContext->state;
+      RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar19,
+                  (float)(this->m_font->pixelHeight * 7) + fVar18,this->m_textColor);
     }
   }
   return;
@@ -1716,9 +1723,9 @@ CPUTimlineProfilerView::DrawSampleInfo
 
 void __thiscall
 CPUTimlineProfilerView::DrawEventInfo
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6,int param_7,int param_8,int param_9,
-          int param_10)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int timelineXPos,int timelineYPos,int timelineWidth,
+          int timelineHeight,int timelineHeaderWidth,int mouseX,int mouseY,int selectedEvent)
 
 {
   ulonglong uVar1;
@@ -1731,19 +1738,19 @@ CPUTimlineProfilerView::DrawEventInfo
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
+  float s0;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  float s1;
+  undefined1 auVar12 [64];
   undefined1 auStackY_198 [32];
   GfxCmdBufContext local_138;
   char local_128 [128];
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_198;
-  lVar3 = (longlong)param_10;
-  if ((param_10 != -1) && (this->m_paused != false)) {
-    uVar1 = param_2->m_displayRangeStartUnshifted;
+  lVar3 = (longlong)selectedEvent;
+  if ((selectedEvent != -1) && (this->m_paused != false)) {
+    uVar1 = timelineParams->m_displayRangeStartUnshifted;
     uVar2 = (this->m_displayedEvents).m_base[lVar3].m_time;
     lVar5 = uVar2 - uVar1;
     if (uVar2 <= uVar1) {
@@ -1753,56 +1760,58 @@ CPUTimlineProfilerView::DrawEventInfo
     if (lVar5 < 0) {
       dVar7 = dVar7 + 1.8446744073709552e+19;
     }
-    auVar14 = ZEXT864((ulonglong)(dVar7 * msecPerRawTimerTick));
-    fVar6 = (float)param_7 + (float)param_3;
-    fVar6 = I_fclamp(((float)((int)uVar2 - (int)param_2->m_displayRangeStart) /
-                     param_2->m_displayRangeTicks) * (float)(param_5 - param_7) + fVar6,fVar6,
-                     (float)param_5 + (float)param_3);
-    fVar13 = 1.0;
-    local_138.source = param_1->source;
-    local_138.state = param_1->state;
-    fVar11 = 0.0;
-    RB_DrawStretchPic(&local_138,rgp.whiteMaterial,fVar6,(float)param_4,1.0,(float)param_6,0.0,0.0,
-                      1.0,1.0,(this->m_displayedEvents).m_base[lVar3].m_color,GFX_PRIM_STATS_DEBUG);
-    local_138.source = param_1->source;
-    local_138.state = param_1->state;
+    auVar12 = ZEXT864((ulonglong)(dVar7 * msecPerRawTimerTick));
+    fVar6 = (float)timelineHeaderWidth + (float)timelineXPos;
+    fVar6 = I_fclamp(((float)((int)uVar2 - (int)timelineParams->m_displayRangeStart) /
+                     timelineParams->m_displayRangeTicks) *
+                     (float)(timelineWidth - timelineHeaderWidth) + fVar6,fVar6,
+                     (float)timelineWidth + (float)timelineXPos);
+    s1 = 1.0;
+    local_138.source = gfxContext->source;
+    local_138.state = gfxContext->state;
+    s0 = 0.0;
+    RB_DrawStretchPic(&local_138,rgp.whiteMaterial,fVar6,(float)timelineYPos,1.0,
+                      (float)timelineHeight,0.0,0.0,1.0,1.0,
+                      (this->m_displayedEvents).m_base[lVar3].m_color,GFX_PRIM_STATS_DEBUG);
+    local_138.source = gfxContext->source;
+    local_138.state = gfxContext->state;
     iVar4 = 0x14;
-    if (param_3 <= param_8 + -0x140) {
+    if (timelineXPos <= mouseX + -0x140) {
       iVar4 = -0x140;
     }
-    fVar6 = (float)param_9;
-    fVar12 = (float)(iVar4 + param_8);
-    RB_DrawStretchPic(&local_138,rgp.whiteMaterial,fVar12,fVar6,300.0,65.0,fVar11,fVar11,fVar13,
-                      fVar13,(this->m_textColor).packed,GFX_PRIM_STATS_DEBUG);
-    local_138.source = param_1->source;
-    local_138.state = param_1->state;
-    RB_DrawStretchPic(&local_138,rgp.whiteMaterial,fVar12 + fVar13,fVar6 + fVar13,298.0,63.0,fVar11,
-                      fVar11,fVar13,fVar13,0xc8000000,GFX_PRIM_STATS_DEBUG);
+    fVar6 = (float)mouseY;
+    fVar11 = (float)(iVar4 + mouseX);
+    RB_DrawStretchPic(&local_138,rgp.whiteMaterial,fVar11,fVar6,300.0,65.0,s0,s0,s1,s1,
+                      (this->m_textColor).packed,GFX_PRIM_STATS_DEBUG);
+    local_138.source = gfxContext->source;
+    local_138.state = gfxContext->state;
+    RB_DrawStretchPic(&local_138,rgp.whiteMaterial,fVar11 + s1,fVar6 + s1,298.0,63.0,s0,s0,s1,s1,
+                      0xc8000000,GFX_PRIM_STATS_DEBUG);
     Com_sprintf(local_128,0x80,"Event: %s");
-    local_138.source = param_1->source;
-    local_138.state = param_1->state;
+    local_138.source = gfxContext->source;
+    local_138.state = gfxContext->state;
     fVar6 = fVar6 + 5.0;
-    fVar12 = fVar12 + 5.0;
-    RB_DrawText(&local_138,local_128,this->m_font,fVar12,(float)this->m_font->pixelHeight + fVar6,
+    fVar11 = fVar11 + 5.0;
+    RB_DrawText(&local_138,local_128,this->m_font,fVar11,(float)this->m_font->pixelHeight + fVar6,
                 this->m_textColor);
-    auVar10._0_8_ = auVar14._0_8_ ^ 0x8000000000000000;
-    auVar10._8_8_ = auVar14._8_8_ ^ 0x8000000000000000;
+    auVar10._0_8_ = auVar12._0_8_ ^ 0x8000000000000000;
+    auVar10._8_8_ = auVar12._8_8_ ^ 0x8000000000000000;
     auVar8._8_8_ = 0;
     auVar8._0_8_ = uVar2 ^ 0x8000000000000000;
     auVar9._8_8_ = 0;
     auVar9._0_8_ = uVar1 ^ 0x8000000000000000;
     auVar8 = vpcmpgtq_avx(auVar8,auVar9);
-    vblendvpd_avx(auVar10,auVar14._0_16_,auVar8);
+    vblendvpd_avx(auVar10,auVar12._0_16_,auVar8);
     Com_sprintf(local_128,0x80,"Time: %.4f ms");
-    local_138.source = param_1->source;
-    local_138.state = param_1->state;
-    RB_DrawText(&local_138,local_128,this->m_font,fVar12,
+    local_138.source = gfxContext->source;
+    local_138.state = gfxContext->state;
+    RB_DrawText(&local_138,local_128,this->m_font,fVar11,
                 (float)(this->m_font->pixelHeight * 2) + fVar6,this->m_textColor);
     GetThreadProfilerName((uint)(this->m_displayedEvents).m_base[lVar3].m_thread);
     Com_sprintf(local_128,0x80,"Thread: %s");
-    local_138.source = param_1->source;
-    local_138.state = param_1->state;
-    RB_DrawText(&local_138,local_128,this->m_font,fVar12,
+    local_138.source = gfxContext->source;
+    local_138.state = gfxContext->state;
+    RB_DrawText(&local_138,local_128,this->m_font,fVar11,
                 (float)(this->m_font->pixelHeight * 3) + fVar6,this->m_textColor);
   }
   return;
@@ -1842,32 +1851,33 @@ CPUTimlineProfilerView::DrawEventInfo
 
 void __thiscall
 CPUTimlineProfilerView::DrawGpuTimerInfo
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,TimelineDisplayParams *param_2,
-          int param_3,int param_4,int param_5,int param_6,int param_7,int param_8,int param_9,
-          int param_10,int param_11)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,
+          TimelineDisplayParams *timelineParams,int timelineXPos,int timelineYPos,int timelineWidth,
+          int timelineHeight,int timelineHeaderWidth,int mouseX,int mouseY,int selectedGpuFrame,
+          int selectedGpuTimer)
 
 {
-  GPUFrame *pGVar1;
-  ulonglong uVar2;
-  GfxCmdBufSourceState *pGVar3;
-  uint uVar4;
+  GPUFrame *gpuFrame;
+  ulonglong uVar1;
+  GfxCmdBufSourceState *pGVar2;
+  uint uVar3;
+  ulong64 uVar4;
   ulong64 uVar5;
-  ulong64 uVar6;
-  GfxColor *pGVar7;
-  int iVar8;
+  GfxColor *pGVar6;
+  int iVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  double dVar13;
+  double dVar12;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
+  float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
+  float s1;
   undefined1 auStackY_258 [32];
   GfxCmdBufContext local_1f8;
   undefined4 local_1e8;
@@ -1877,86 +1887,86 @@ CPUTimlineProfilerView::DrawGpuTimerInfo
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_258;
-  if (((param_10 != -1) && (lVar9 = (longlong)param_11, param_11 != -1)) &&
+  if (((selectedGpuFrame != -1) && (lVar8 = (longlong)selectedGpuTimer, selectedGpuTimer != -1)) &&
      (this->m_paused != false)) {
-    uVar4 = param_10 & 0x80000003;
-    if ((int)uVar4 < 0) {
-      uVar4 = (uVar4 - 1 | 0xfffffffc) + 1;
+    uVar3 = selectedGpuFrame & 0x80000003;
+    if ((int)uVar3 < 0) {
+      uVar3 = (uVar3 - 1 | 0xfffffffc) + 1;
     }
-    pGVar1 = this->m_gpuFrames + (int)uVar4;
-    local_1f8.source = (GfxCmdBufSourceState *)param_1;
-    local_1e4 = param_3;
-    uVar5 = GPUTimeToCPUTime(this,pGVar1,(ulonglong)pGVar1->m_profileSamples[lVar9].m_startUs);
-    uVar6 = GPUTimeToCPUTime(this,pGVar1,(ulonglong)pGVar1->m_profileSamples[lVar9].m_endUs);
-    uVar2 = param_2->m_displayRangeStartUnshifted;
-    lVar10 = uVar2 - uVar5;
-    if (uVar2 < uVar5) {
-      lVar10 = uVar5 - uVar2;
+    gpuFrame = this->m_gpuFrames + (int)uVar3;
+    local_1f8.source = (GfxCmdBufSourceState *)gfxContext;
+    local_1e4 = timelineXPos;
+    uVar4 = GPUTimeToCPUTime(this,gpuFrame,(ulonglong)gpuFrame->m_profileSamples[lVar8].m_startUs);
+    uVar5 = GPUTimeToCPUTime(this,gpuFrame,(ulonglong)gpuFrame->m_profileSamples[lVar8].m_endUs);
+    uVar1 = timelineParams->m_displayRangeStartUnshifted;
+    lVar9 = uVar1 - uVar4;
+    if (uVar1 < uVar4) {
+      lVar9 = uVar4 - uVar1;
     }
-    dVar13 = (double)lVar10;
-    if (lVar10 < 0) {
-      dVar13 = dVar13 + 1.8446744073709552e+19;
+    dVar12 = (double)lVar9;
+    if (lVar9 < 0) {
+      dVar12 = dVar12 + 1.8446744073709552e+19;
     }
-    auVar16._0_8_ = -(dVar13 * msecPerRawTimerTick);
-    auVar16._8_8_ = 0x8000000000000000;
+    auVar15._0_8_ = -(dVar12 * msecPerRawTimerTick);
+    auVar15._8_8_ = 0x8000000000000000;
+    auVar13._8_8_ = 0;
+    auVar13._0_8_ = uVar4 ^ 0x8000000000000000;
     auVar14._8_8_ = 0;
-    auVar14._0_8_ = uVar5 ^ 0x8000000000000000;
-    auVar15._8_8_ = 0;
-    auVar15._0_8_ = uVar2 ^ 0x8000000000000000;
-    auVar14 = vpcmpgtq_avx(auVar14,auVar15);
-    auVar17._8_8_ = 0;
-    auVar17._0_8_ = dVar13 * msecPerRawTimerTick;
-    vblendvpd_avx(auVar16,auVar17,auVar14);
-    pGVar7 = R_GPU_TimerGetColor(pGVar1->m_profileSamples[lVar9].m_timer);
-    iVar8 = (int)param_2->m_displayRangeStart;
-    fVar21 = 1.0;
-    fVar20 = 1.0 / param_2->m_displayRangeTicks;
-    fVar12 = (float)param_7 + (float)local_1e4;
-    fVar18 = (float)param_5 + (float)local_1e4;
-    fVar19 = (float)(param_5 - param_7);
-    local_1e8 = CONCAT13(0x1e,(int3)pGVar7->packed);
-    fVar11 = I_fclamp((float)((int)uVar5 - iVar8) * fVar20 * fVar19 + fVar12,fVar12,fVar18);
-    fVar12 = I_fclamp((float)((int)uVar6 - iVar8) * fVar20 * fVar19 + fVar12,fVar12,fVar18);
-    pGVar3 = local_1f8.source;
+    auVar14._0_8_ = uVar1 ^ 0x8000000000000000;
+    auVar13 = vpcmpgtq_avx(auVar13,auVar14);
+    auVar16._8_8_ = 0;
+    auVar16._0_8_ = dVar12 * msecPerRawTimerTick;
+    vblendvpd_avx(auVar15,auVar16,auVar13);
+    pGVar6 = R_GPU_TimerGetColor(gpuFrame->m_profileSamples[lVar8].m_timer);
+    iVar7 = (int)timelineParams->m_displayRangeStart;
+    s1 = 1.0;
+    fVar19 = 1.0 / timelineParams->m_displayRangeTicks;
+    fVar11 = (float)timelineHeaderWidth + (float)local_1e4;
+    fVar17 = (float)timelineWidth + (float)local_1e4;
+    fVar18 = (float)(timelineWidth - timelineHeaderWidth);
+    local_1e8 = CONCAT13(0x1e,(int3)pGVar6->packed);
+    fVar10 = I_fclamp((float)((int)uVar4 - iVar7) * fVar19 * fVar18 + fVar11,fVar11,fVar17);
+    fVar11 = I_fclamp((float)((int)uVar5 - iVar7) * fVar19 * fVar18 + fVar11,fVar11,fVar17);
+    pGVar2 = local_1f8.source;
     local_1f8.state =
          *(GfxCmdBufState **)((longlong)&((local_1f8.source)->matrices).matrix[0].m + 8);
-    fVar18 = 0.0;
+    fVar17 = 0.0;
     local_1f8.source = *(GfxCmdBufSourceState **)&((local_1f8.source)->matrices).matrix[0].m;
-    RB_DrawStretchPic(&local_1f8,rgp.whiteMaterial,fVar11,(float)param_4,fVar12 - fVar11,
-                      (float)param_6,0.0,0.0,fVar21,fVar21,local_1e8,GFX_PRIM_STATS_DEBUG);
-    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
-    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
-    fVar12 = (float)param_9;
-    iVar8 = 0x14;
-    if (local_1e4 <= param_8 + -0x140) {
-      iVar8 = -0x140;
+    RB_DrawStretchPic(&local_1f8,rgp.whiteMaterial,fVar10,(float)timelineYPos,fVar11 - fVar10,
+                      (float)timelineHeight,0.0,0.0,s1,s1,local_1e8,GFX_PRIM_STATS_DEBUG);
+    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar2->matrices).matrix[0].m;
+    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar2->matrices).matrix[0].m + 8);
+    fVar11 = (float)mouseY;
+    iVar7 = 0x14;
+    if (local_1e4 <= mouseX + -0x140) {
+      iVar7 = -0x140;
     }
-    fVar11 = (float)(iVar8 + param_8);
-    RB_DrawStretchPic(&local_1f8,rgp.whiteMaterial,fVar11,fVar12,300.0,65.0,fVar18,fVar18,fVar21,
-                      fVar21,(this->m_textColor).packed,GFX_PRIM_STATS_DEBUG);
-    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
-    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
-    RB_DrawStretchPic(&local_1f8,rgp.whiteMaterial,fVar11 + fVar21,fVar12 + fVar21,298.0,63.0,fVar18
-                      ,fVar18,fVar21,fVar21,0xc8000000,GFX_PRIM_STATS_DEBUG);
-    R_GPU_TimerGetName(pGVar1->m_profileSamples[lVar9].m_timer);
+    fVar10 = (float)(iVar7 + mouseX);
+    RB_DrawStretchPic(&local_1f8,rgp.whiteMaterial,fVar10,fVar11,300.0,65.0,fVar17,fVar17,s1,s1,
+                      (this->m_textColor).packed,GFX_PRIM_STATS_DEBUG);
+    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar2->matrices).matrix[0].m;
+    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar2->matrices).matrix[0].m + 8);
+    RB_DrawStretchPic(&local_1f8,rgp.whiteMaterial,fVar10 + s1,fVar11 + s1,298.0,63.0,fVar17,fVar17,
+                      s1,s1,0xc8000000,GFX_PRIM_STATS_DEBUG);
+    R_GPU_TimerGetName(gpuFrame->m_profileSamples[lVar8].m_timer);
     Com_sprintf(local_1d8,0x80,"GPU Timer: %s");
-    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
-    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
-    fVar12 = fVar12 + 5.0;
+    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar2->matrices).matrix[0].m;
+    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar2->matrices).matrix[0].m + 8);
     fVar11 = fVar11 + 5.0;
-    RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar11,(float)this->m_font->pixelHeight + fVar12,
+    fVar10 = fVar10 + 5.0;
+    RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar10,(float)this->m_font->pixelHeight + fVar11,
                 this->m_textColor);
     Com_sprintf(local_1d8,0x80,"Start: %.4f ms");
-    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
-    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
-    RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar11,
-                (float)(this->m_font->pixelHeight * 2) + fVar12,this->m_textColor);
+    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar2->matrices).matrix[0].m;
+    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar2->matrices).matrix[0].m + 8);
+    RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar10,
+                (float)(this->m_font->pixelHeight * 2) + fVar11,this->m_textColor);
     Com_sprintf(local_158,0x80,"%.4f");
     Com_sprintf(local_1d8,0x80,"Duration: %s ms");
-    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar3->matrices).matrix[0].m;
-    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar3->matrices).matrix[0].m + 8);
-    RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar11,
-                (float)(this->m_font->pixelHeight * 3) + fVar12,this->m_textColor);
+    local_1f8.source = *(GfxCmdBufSourceState **)&(pGVar2->matrices).matrix[0].m;
+    local_1f8.state = *(GfxCmdBufState **)((longlong)&(pGVar2->matrices).matrix[0].m + 8);
+    RB_DrawText(&local_1f8,local_1d8,this->m_font,fVar10,
+                (float)(this->m_font->pixelHeight * 3) + fVar11,this->m_textColor);
   }
   return;
 }
@@ -1992,65 +2002,65 @@ CPUTimlineProfilerView::DrawGpuTimerInfo
 
 void __thiscall
 CPUTimlineProfilerView::DrawMouseCursor
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,int param_2,int param_3)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,int mouseX,int mouseY)
 
 {
   float fVar1;
+  float y;
   float fVar2;
   float fVar3;
+  float x;
   float fVar4;
+  float s0;
+  float s1;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
   GfxCmdBufContext local_b8 [11];
   
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
   fVar1 = 5.0;
-  fVar3 = 17.0;
-  fVar4 = 2.0;
-  fVar8 = 1.0;
-  fVar7 = 0.0;
-  fVar9 = (float)param_2;
-  fVar6 = (float)param_3;
-  fVar5 = fVar9 - 2.0;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar5,fVar6 - 18.0,5.0,17.0,0.0,0.0,1.0,1.0,
-                    0xff000000,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar5,fVar6 + fVar4,fVar1,fVar3,fVar7,fVar7,fVar8,
-                    fVar8,0xff000000,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  fVar2 = fVar6 - fVar4;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar9 - 18.0,fVar2,fVar3,fVar1,fVar7,fVar7,fVar8,
-                    fVar8,0xff000000,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar9 + fVar4,fVar2,fVar3,fVar1,fVar7,fVar7,fVar8,
-                    fVar8,0xff000000,GFX_PRIM_STATS_DEBUG);
-  fVar4 = 15.0;
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  fVar3 = 3.0;
-  fVar1 = fVar9 - fVar8;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar1,fVar2 - 15.0,3.0,15.0,fVar7,fVar7,fVar8,fVar8,
+  fVar2 = 17.0;
+  fVar3 = 2.0;
+  s1 = 1.0;
+  s0 = 0.0;
+  fVar5 = (float)mouseX;
+  fVar4 = (float)mouseY;
+  x = fVar5 - 2.0;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,x,fVar4 - 18.0,5.0,17.0,0.0,0.0,1.0,1.0,0xff000000,
+                    GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,x,fVar4 + fVar3,fVar1,fVar2,s0,s0,s1,s1,0xff000000,
+                    GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  y = fVar4 - fVar3;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar5 - 18.0,y,fVar2,fVar1,s0,s0,s1,s1,0xff000000,
+                    GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar5 + fVar3,y,fVar2,fVar1,s0,s0,s1,s1,0xff000000,
+                    GFX_PRIM_STATS_DEBUG);
+  fVar3 = 15.0;
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  fVar2 = 3.0;
+  fVar1 = fVar5 - s1;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar1,y - 15.0,3.0,15.0,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar1,fVar4 + fVar2,fVar2,fVar3,s0,s0,s1,s1,
                     0xffffffff,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar1,fVar6 + fVar3,fVar3,fVar4,fVar7,fVar7,fVar8,
-                    fVar8,0xffffffff,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  fVar6 = fVar6 - fVar8;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar5 - fVar4,fVar6,fVar4,fVar3,fVar7,fVar7,fVar8,
-                    fVar8,0xffffffff,GFX_PRIM_STATS_DEBUG);
-  local_b8[0].source = param_1->source;
-  local_b8[0].state = param_1->state;
-  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar9 + fVar3,fVar6,fVar4,fVar3,fVar7,fVar7,fVar8,
-                    fVar8,0xffffffff,GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  fVar4 = fVar4 - s1;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,x - fVar3,fVar4,fVar3,fVar2,s0,s0,s1,s1,0xffffffff,
+                    GFX_PRIM_STATS_DEBUG);
+  local_b8[0].source = gfxContext->source;
+  local_b8[0].state = gfxContext->state;
+  RB_DrawStretchPic(local_b8,rgp.whiteMaterial,fVar5 + fVar2,fVar4,fVar3,fVar2,s0,s0,s1,s1,
+                    0xffffffff,GFX_PRIM_STATS_DEBUG);
   return;
 }
 
@@ -2086,24 +2096,25 @@ CPUTimlineProfilerView::DrawMouseCursor
 
 void __thiscall
 CPUTimlineProfilerView::Draw
-          (CPUTimlineProfilerView *this,GfxCmdBufContext *param_1,ulong64 param_2,float param_3)
+          (CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext,ulong64 displayRangeStart,
+          float rangeMs)
 
 {
-  GfxColor GVar1;
-  undefined1 auVar2 [16];
+  GfxColor color;
+  undefined1 auVar1 [16];
+  undefined1 uVar2;
   undefined1 uVar3;
-  undefined1 uVar4;
-  GfxFont *pGVar5;
-  char *pcVar6;
+  GfxFont *pGVar4;
+  char *text;
+  int iVar5;
+  longlong lVar6;
   int iVar7;
-  longlong lVar8;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  int iVar11;
-  double dVar12;
-  undefined1 auVar13 [16];
-  float fVar14;
-  float fVar15;
+  double dVar10;
+  undefined1 auVar11 [16];
+  float y;
+  float x;
   undefined4 local_b8;
   int local_b4;
   int local_b0;
@@ -2115,131 +2126,130 @@ CPUTimlineProfilerView::Draw
   TimelineDisplayParams local_88 [2];
   
   if (this->m_font == (GfxFont *)0x0) {
-    pGVar5 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x12);
-    this->m_font = pGVar5;
+    pGVar4 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x12);
+    this->m_font = pGVar4;
   }
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
   RB_EndSurfaceIfNeeded(&local_a8);
-  dVar12 = (double)this->m_displayRange * (1.0 / msecPerRawTimerTick);
-  local_88[0].m_displayRangeTicks = (float)dVar12;
+  dVar10 = (double)this->m_displayRange * (1.0 / msecPerRawTimerTick);
+  local_88[0].m_displayRangeTicks = (float)dVar10;
   local_88[0].m_displayShiftTicks =
        (long64)((double)this->m_displayShift * (1.0 / msecPerRawTimerTick));
-  lVar8 = 0;
-  local_88[0].m_displayRangeStart = local_88[0].m_displayShiftTicks + param_2;
-  if ((9.223372036854776e+18 <= dVar12) &&
-     (dVar12 = dVar12 - 9.223372036854776e+18, dVar12 < 9.223372036854776e+18)) {
-    lVar8 = -0x8000000000000000;
+  lVar6 = 0;
+  local_88[0].m_displayRangeStart = local_88[0].m_displayShiftTicks + displayRangeStart;
+  if ((9.223372036854776e+18 <= dVar10) &&
+     (dVar10 = dVar10 - 9.223372036854776e+18, dVar10 < 9.223372036854776e+18)) {
+    lVar6 = -0x8000000000000000;
   }
-  iVar10 = this->m_barsAreaWidth + this->m_headerWidth;
+  iVar8 = this->m_barsAreaWidth + this->m_headerWidth;
   local_88[0].m_displayRangeEnd =
-       (longlong)dVar12 + lVar8 + local_88[0].m_displayShiftTicks + param_2;
+       (longlong)dVar10 + lVar6 + local_88[0].m_displayShiftTicks + displayRangeStart;
   local_ac = 0;
   local_b0 = 0;
-  iVar11 = ((this->m_numLevelsToDisplay + 3) * this->m_numThreadsToDisplay * 5 + 0x14) * 2;
-  local_94 = iVar10;
-  local_90 = iVar11;
-  local_88[0].m_displayRangeStartUnshifted = param_2;
+  iVar9 = ((this->m_numLevelsToDisplay + 3) * this->m_numThreadsToDisplay * 5 + 0x14) * 2;
+  local_94 = iVar8;
+  local_90 = iVar9;
+  local_88[0].m_displayRangeStartUnshifted = displayRangeStart;
   DevMouse::GetMousePos(&g_devMouse,&local_ac,&local_b0);
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
-  auVar13._0_12_ = ZEXT812(0);
-  auVar13._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar13,SUB6416(ZEXT464(0x3f000000),0),1);
-  iVar7 = (int)auVar2._0_4_;
-  auVar2 = vroundss_avx(auVar13,SUB6416(ZEXT464(0x433fc000),0),1);
-  if (0xff < iVar7) {
-    iVar7 = 0xff;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar1 = vroundss_avx(auVar11,SUB6416(ZEXT464(0x3f000000),0),1);
+  iVar5 = (int)auVar1._0_4_;
+  auVar1 = vroundss_avx(auVar11,SUB6416(ZEXT464(0x433fc000),0),1);
+  if (0xff < iVar5) {
+    iVar5 = 0xff;
   }
-  uVar3 = (char)iVar7;
-  if (iVar7 < 0) {
+  uVar2 = (char)iVar5;
+  if (iVar5 < 0) {
+    uVar2 = 0;
+  }
+  iVar5 = (int)auVar1._0_4_;
+  if (0xff < (int)auVar1._0_4_) {
+    iVar5 = 0xff;
+  }
+  uVar3 = (undefined1)iVar5;
+  if (iVar5 < 0) {
     uVar3 = 0;
   }
-  iVar7 = (int)auVar2._0_4_;
-  if (0xff < (int)auVar2._0_4_) {
-    iVar7 = 0xff;
-  }
-  uVar4 = (undefined1)iVar7;
-  if (iVar7 < 0) {
-    uVar4 = 0;
-  }
-  local_b8 = CONCAT13(uVar4,CONCAT12(uVar3,CONCAT11(uVar3,uVar3)));
-  RB_DrawStretchPic(&local_a8,rgp.whiteMaterial,(float)this->m_xPos,(float)this->m_yPos,
-                    (float)iVar10,(float)iVar11,0.0,0.0,1.0,1.0,local_b8,GFX_PRIM_STATS_DEBUG);
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
-  DrawTimeScale(this,&local_a8,local_88,this->m_xPos,this->m_yPos,iVar10,iVar11,this->m_headerWidth)
-  ;
+  local_b8 = CONCAT13(uVar3,CONCAT12(uVar2,CONCAT11(uVar2,uVar2)));
+  RB_DrawStretchPic(&local_a8,rgp.whiteMaterial,(float)this->m_xPos,(float)this->m_yPos,(float)iVar8
+                    ,(float)iVar9,0.0,0.0,1.0,1.0,local_b8,GFX_PRIM_STATS_DEBUG);
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
+  DrawTimeScale(this,&local_a8,local_88,this->m_xPos,this->m_yPos,iVar8,iVar9,this->m_headerWidth);
   Sys_ProfBeginNamedEvent(0xffb22222,"draw profiler bars");
-  iVar11 = 0;
+  iVar9 = 0;
   local_b8 = this->m_yPos;
   if (0 < this->m_numThreadsToDisplay) {
     do {
       local_98 = this->m_headerWidth;
-      iVar10 = this->m_xPos;
-      iVar7 = this->m_firstThreadToDisplay + iVar11;
-      GVar1 = this->m_textColor;
-      pGVar5 = this->m_font;
+      iVar8 = this->m_xPos;
+      iVar5 = this->m_firstThreadToDisplay + iVar9;
+      color = this->m_textColor;
+      pGVar4 = this->m_font;
       local_b4 = (this->m_numLevelsToDisplay * 5 + 0xf) * 2;
-      pcVar6 = GetThreadProfilerName(iVar7);
-      local_a8.source = param_1->source;
-      local_a8.state = param_1->state;
-      fVar14 = (float)(local_b4 / 2) + (float)(int)local_b8;
-      fVar15 = (float)iVar10;
-      RB_DrawText(&local_a8,pcVar6,pGVar5,fVar15,fVar14,GVar1);
-      if (this->m_threadAllocatorOverflow[iVar7] != false) {
-        local_a8.source = param_1->source;
-        local_a8.state = param_1->state;
+      text = GetThreadProfilerName(iVar5);
+      local_a8.source = gfxContext->source;
+      local_a8.state = gfxContext->state;
+      y = (float)(local_b4 / 2) + (float)(int)local_b8;
+      x = (float)iVar8;
+      RB_DrawText(&local_a8,text,pGVar4,x,y,color);
+      if (this->m_threadAllocatorOverflow[iVar5] != false) {
+        local_a8.source = gfxContext->source;
+        local_a8.state = gfxContext->state;
         RB_DrawText(&local_a8,
                     "Thread sample allocator ran out of space - make sure you\'re popping samples properly and/or bump the limit in cpu_timeline_prof.cpp"
-                    ,this->m_font,(float)(local_98 * 2) + fVar15,fVar14,this->m_errorTextColor);
+                    ,this->m_font,(float)(local_98 * 2) + x,y,this->m_errorTextColor);
       }
-      iVar11 = iVar11 + 1;
+      iVar9 = iVar9 + 1;
       local_b8 = local_b8 + local_b4;
-      iVar10 = local_94;
-    } while (iVar11 < this->m_numThreadsToDisplay);
+      iVar8 = local_94;
+    } while (iVar9 < this->m_numThreadsToDisplay);
   }
-  iVar9 = 0;
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
+  iVar7 = 0;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (&local_a8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_cpu_timeline_prof_view.cpp(1345)");
-  iVar11 = this->m_yPos;
+  iVar9 = this->m_yPos;
   local_b4 = -1;
-  iVar7 = -1;
+  iVar5 = -1;
   if (0 < this->m_numThreadsToDisplay) {
     do {
-      local_a8.source = param_1->source;
-      local_a8.state = param_1->state;
-      iVar7 = DrawThreadTimeline(this,&local_a8,local_88,this->m_firstThreadToDisplay + iVar9,
-                                 this->m_xPos,iVar11,iVar10,this->m_headerWidth,local_ac,local_b0,
+      local_a8.source = gfxContext->source;
+      local_a8.state = gfxContext->state;
+      iVar5 = DrawThreadTimeline(this,&local_a8,local_88,this->m_firstThreadToDisplay + iVar7,
+                                 this->m_xPos,iVar9,iVar8,this->m_headerWidth,local_ac,local_b0,
                                  &local_b4);
-      iVar11 = iVar11 + iVar7;
-      iVar9 = iVar9 + 1;
-      iVar7 = local_b4;
-    } while (iVar9 < this->m_numThreadsToDisplay);
+      iVar9 = iVar9 + iVar5;
+      iVar7 = iVar7 + 1;
+      iVar5 = local_b4;
+    } while (iVar7 < this->m_numThreadsToDisplay);
   }
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
   local_b4 = -1;
-  DrawEventTimeline(this,&local_a8,local_88,this->m_xPos,iVar11,iVar10,this->m_headerWidth,local_ac,
+  DrawEventTimeline(this,&local_a8,local_88,this->m_xPos,iVar9,iVar8,this->m_headerWidth,local_ac,
                     local_b0,&local_b4);
-  iVar11 = local_90;
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
-  DrawSampleInfo(this,&local_a8,local_88,this->m_xPos,this->m_yPos,iVar10,local_90,
-                 this->m_headerWidth,local_ac,local_b0,iVar7);
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
-  DrawEventInfo(this,&local_a8,local_88,this->m_xPos,this->m_yPos,iVar10,iVar11,this->m_headerWidth,
+  iVar9 = local_90;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
+  DrawSampleInfo(this,&local_a8,local_88,this->m_xPos,this->m_yPos,iVar8,local_90,
+                 this->m_headerWidth,local_ac,local_b0,iVar5);
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
+  DrawEventInfo(this,&local_a8,local_88,this->m_xPos,this->m_yPos,iVar8,iVar9,this->m_headerWidth,
                 local_ac,local_b0,local_b4);
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
   DrawMouseCursor(this,&local_a8,local_ac,local_b0);
   Sys_ProfEndNamedEvent();
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
   RB_EndSurfaceIfNeeded(&local_a8);
   return;
 }
@@ -2252,8 +2262,9 @@ CPUTimlineProfilerView::Draw
 
 void __thiscall
 CPUTimlineProfilerView::ProcessGPUTimerFrame
-          (CPUTimlineProfilerView *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          ulong64 param_4,CPUTimelineProfGPURange *param_5,uint *param_6,uint *param_7)
+          (CPUTimlineProfilerView *this,ulong64 frameStartTimeGpuUs,ulong64 frameEndTimeGpuUs,
+          ulong64 frameSyncMarkerGpuUs,ulong64 frameSyncMarkerCpuRaw,CPUTimelineProfGPURange *timers
+          ,uint *timerRangesStart,uint *timerRangesEnd)
 
 {
   GPUFrame *pGVar1;
@@ -2267,8 +2278,8 @@ CPUTimlineProfilerView::ProcessGPUTimerFrame
   double dVar9;
   
   if (this->m_paused == false) {
-    dVar8 = (double)(longlong)param_4;
-    if ((longlong)param_4 < 0) {
+    dVar8 = (double)(longlong)frameSyncMarkerCpuRaw;
+    if ((longlong)frameSyncMarkerCpuRaw < 0) {
       dVar8 = dVar8 + 1.8446744073709552e+19;
     }
     dVar8 = dVar8 * usecPerRawTimerTick;
@@ -2278,16 +2289,18 @@ CPUTimlineProfilerView::ProcessGPUTimerFrame
     }
     pGVar1 = this->m_gpuFrames + (int)uVar2;
     lVar4 = 0;
-    pGVar1->m_gpuFrameStartGpuUs = param_1;
-    pGVar1->m_gpuFrameEndGpuUs = param_2;
-    dVar9 = ((double)(longlong)(param_1 - param_3) + dVar8) / usecPerRawTimerTick;
+    pGVar1->m_gpuFrameStartGpuUs = frameStartTimeGpuUs;
+    pGVar1->m_gpuFrameEndGpuUs = frameEndTimeGpuUs;
+    dVar9 = ((double)(longlong)(frameStartTimeGpuUs - frameSyncMarkerGpuUs) + dVar8) /
+            usecPerRawTimerTick;
     if ((9.223372036854776e+18 <= dVar9) &&
        (dVar9 = dVar9 - 9.223372036854776e+18, dVar9 < 9.223372036854776e+18)) {
       lVar4 = -0x8000000000000000;
     }
     lVar5 = 0;
     pGVar1->m_gpuFrameStartCpuRaw = (longlong)dVar9 + lVar4;
-    dVar8 = ((double)(longlong)(param_2 - param_3) + dVar8) / usecPerRawTimerTick;
+    dVar8 = ((double)(longlong)(frameEndTimeGpuUs - frameSyncMarkerGpuUs) + dVar8) /
+            usecPerRawTimerTick;
     if ((9.223372036854776e+18 <= dVar8) &&
        (dVar8 = dVar8 - 9.223372036854776e+18, dVar8 < 9.223372036854776e+18)) {
       lVar5 = -0x8000000000000000;
@@ -2299,19 +2312,19 @@ CPUTimlineProfilerView::ProcessGPUTimerFrame
       iVar3 = pGVar1->m_numProfileSamples;
       if (0x80f < iVar3) break;
       iVar6 = 0;
-      if (0 < (int)param_5->rangeCount) {
+      if (0 < (int)timers->rangeCount) {
         do {
           pGVar1->m_profileSamples[iVar3].m_timer = GVar7;
-          pGVar1->m_profileSamples[iVar3].m_startUs = param_6[param_5->firstRange + iVar6];
-          pGVar1->m_profileSamples[iVar3].m_endUs = param_7[param_5->firstRange + iVar6];
+          pGVar1->m_profileSamples[iVar3].m_startUs = timerRangesStart[timers->firstRange + iVar6];
+          pGVar1->m_profileSamples[iVar3].m_endUs = timerRangesEnd[timers->firstRange + iVar6];
           iVar3 = pGVar1->m_numProfileSamples + 1;
           pGVar1->m_numProfileSamples = iVar3;
           if (0x80f < iVar3) break;
           iVar6 = iVar6 + 1;
-        } while (iVar6 < (int)param_5->rangeCount);
+        } while (iVar6 < (int)timers->rangeCount);
       }
       GVar7 = GVar7 + GPU_TIMER_COMPUTE_CMDS;
-      param_5 = param_5 + 1;
+      timers = timers + 1;
     } while (GVar7 < GPU_TIMER_COUNT);
     this->m_gpuFrameWritePtr = this->m_gpuFrameWritePtr + 1;
   }
@@ -2325,7 +2338,7 @@ CPUTimlineProfilerView::ProcessGPUTimerFrame
 
 ulong64 __thiscall
 CPUTimlineProfilerView::GPUTimeToCPUTime
-          (CPUTimlineProfilerView *this,GPUFrame *param_1,ulong64 param_2)
+          (CPUTimlineProfilerView *this,GPUFrame *gpuFrame,ulong64 gpuTimeUs)
 
 {
   longlong lVar1;
@@ -2333,14 +2346,14 @@ CPUTimlineProfilerView::GPUTimeToCPUTime
   double dVar3;
   double dVar4;
   
-  dVar4 = (double)(longlong)(param_2 - param_1->m_gpuFrameStartGpuUs) /
-          (double)(longlong)(param_1->m_gpuFrameEndGpuUs - param_1->m_gpuFrameStartGpuUs);
-  dVar3 = (double)(longlong)param_1->m_gpuFrameStartCpuRaw;
-  if ((longlong)param_1->m_gpuFrameStartCpuRaw < 0) {
+  dVar4 = (double)(longlong)(gpuTimeUs - gpuFrame->m_gpuFrameStartGpuUs) /
+          (double)(longlong)(gpuFrame->m_gpuFrameEndGpuUs - gpuFrame->m_gpuFrameStartGpuUs);
+  dVar3 = (double)(longlong)gpuFrame->m_gpuFrameStartCpuRaw;
+  if ((longlong)gpuFrame->m_gpuFrameStartCpuRaw < 0) {
     dVar3 = dVar3 + 1.8446744073709552e+19;
   }
-  dVar2 = (double)(longlong)param_1->m_gpuFrameEndCpuRaw;
-  if ((longlong)param_1->m_gpuFrameEndCpuRaw < 0) {
+  dVar2 = (double)(longlong)gpuFrame->m_gpuFrameEndCpuRaw;
+  if ((longlong)gpuFrame->m_gpuFrameEndCpuRaw < 0) {
     dVar2 = dVar2 + 1.8446744073709552e+19;
   }
   dVar3 = dVar3 * (1.0 - dVar4) + dVar2 * dVar4;
@@ -2362,22 +2375,22 @@ CPUTimlineProfilerView::GPUTimeToCPUTime
 void __thiscall CPUTimlineProfilerView::UpdateCPUStatsSet(CPUTimlineProfilerView *this)
 
 {
-  CPUStatsSet CVar1;
+  CPUStatsSet counterSet;
   
   if (this->m_paused == false) {
     if ((cpuTimelineProfiler_Enabled->current).integer == 2) {
-      CVar1 = CPU_STATS_DCACHE;
+      counterSet = CPU_STATS_DCACHE;
     }
     else {
-      CVar1 = CPU_STATS_DISABLED;
+      counterSet = CPU_STATS_DISABLED;
       if ((cpuTimelineProfiler_Enabled->current).integer == 3) {
-        CVar1 = CPU_STATS_ICACHE;
+        counterSet = CPU_STATS_ICACHE;
       }
     }
-    if (CVar1 != this->m_cpuStatsSet) {
+    if (counterSet != this->m_cpuStatsSet) {
       CPUTimelineProfiler::DisableCPUStatsCounters(&g_cpuProfiler);
-      CPUTimelineProfiler::EnableCPUStatsCounters(&g_cpuProfiler,CVar1);
-      this->m_cpuStatsSet = CVar1;
+      CPUTimelineProfiler::EnableCPUStatsCounters(&g_cpuProfiler,counterSet);
+      this->m_cpuStatsSet = counterSet;
     }
   }
   return;
@@ -2432,14 +2445,14 @@ void __thiscall CPUTimlineProfilerView::UpdateRectsBuffer(CPUTimlineProfilerView
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __thiscall
-CPUTimlineProfilerView::UpdateAndDraw(CPUTimlineProfilerView *this,GfxCmdBufContext *param_1)
+CPUTimlineProfilerView::UpdateAndDraw(CPUTimlineProfilerView *this,GfxCmdBufContext *gfxContext)
 
 {
   BreakpointMode BVar1;
   uint uVar2;
   int iVar3;
-  ulong64 uVar4;
-  CPUStatsSet CVar5;
+  ulong64 displayRangeStart;
+  CPUStatsSet counterSet;
   GfxCmdBufContext local_18;
   
   if ((((cpuTimelineProfiler_Enabled != (dvar_t *)0x0) &&
@@ -2457,18 +2470,18 @@ CPUTimlineProfilerView::UpdateAndDraw(CPUTimlineProfilerView *this,GfxCmdBufCont
   }
   if (this->m_paused == false) {
     if ((cpuTimelineProfiler_Enabled->current).integer == 2) {
-      CVar5 = CPU_STATS_DCACHE;
+      counterSet = CPU_STATS_DCACHE;
     }
     else {
-      CVar5 = CPU_STATS_DISABLED;
+      counterSet = CPU_STATS_DISABLED;
       if ((cpuTimelineProfiler_Enabled->current).integer == 3) {
-        CVar5 = CPU_STATS_ICACHE;
+        counterSet = CPU_STATS_ICACHE;
       }
     }
-    if (CVar5 != this->m_cpuStatsSet) {
+    if (counterSet != this->m_cpuStatsSet) {
       CPUTimelineProfiler::DisableCPUStatsCounters(&g_cpuProfiler);
-      CPUTimelineProfiler::EnableCPUStatsCounters(&g_cpuProfiler,CVar5);
-      this->m_cpuStatsSet = CVar5;
+      CPUTimelineProfiler::EnableCPUStatsCounters(&g_cpuProfiler,counterSet);
+      this->m_cpuStatsSet = counterSet;
     }
   }
   iVar3 = CPUTimelineProfiler::GetNumBufferedFrames(&g_cpuProfiler);
@@ -2480,12 +2493,12 @@ CPUTimlineProfilerView::UpdateAndDraw(CPUTimlineProfilerView *this,GfxCmdBufCont
                       );
     }
     else {
-      uVar4 = Update(this,iVar3);
+      displayRangeStart = Update(this,iVar3);
       if (((this->m_breakpointMode == BREAKPOINT_MODE_DISABLED) || (this->m_breakpointHit != false))
-         && (uVar4 != 0xffffffffffffffff)) {
-        local_18.source = param_1->source;
-        local_18.state = param_1->state;
-        Draw(this,&local_18,uVar4,this->m_displayRange);
+         && (displayRangeStart != 0xffffffffffffffff)) {
+        local_18.source = gfxContext->source;
+        local_18.state = gfxContext->state;
+        Draw(this,&local_18,displayRangeStart,this->m_displayRange);
       }
     }
   }
@@ -2695,14 +2708,14 @@ void __cdecl CPUTimelineProfilerView_Shutdown(void)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_DrawCPUTimelineProfile(GfxCmdBufContext *param_1)
+void __cdecl RB_DrawCPUTimelineProfile(GfxCmdBufContext *gfxContext)
 
 {
   GfxCmdBufContext local_18;
   
   Sys_ProfBeginNamedEvent(0xffc0c0c0,"draw profiler");
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   CPUTimlineProfilerView::UpdateAndDraw(&g_cpuTimelineProfilerView,&local_18);
   Sys_ProfEndNamedEvent();
   return;
@@ -2713,8 +2726,9 @@ void __cdecl RB_DrawCPUTimelineProfile(GfxCmdBufContext *param_1)
 
 void __cdecl
 RB_ProcessGPUTimerFrame
-          (ulong64 param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4,
-          CPUTimelineProfGPURange *param_5,uint *param_6,uint *param_7)
+          (ulong64 frameStartTimeGpuUs,ulong64 frameEndTimeGpuUs,ulong64 frameSyncMarkerGpuUs,
+          ulong64 frameSyncMarkerCpuRaw,CPUTimelineProfGPURange *timers,uint *timerRangesStart,
+          uint *timerRangesEnd)
 
 {
   return;
@@ -2744,7 +2758,7 @@ bool __cdecl R_IsCPUTimelineProfilerViewEnabled(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_SetIndicesWithType(GfxCmdBufState *param_1,ID3D12Resource *param_2,DXGI_FORMAT param_3)
+R_SetIndicesWithType(GfxCmdBufState *state,ID3D12Resource *indexBuffer,DXGI_FORMAT indexType)
 
 {
   longlong *plVar1;
@@ -2759,35 +2773,35 @@ R_SetIndicesWithType(GfxCmdBufState *param_1,ID3D12Resource *param_2,DXGI_FORMAT
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar3 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+  bVar3 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  if (((param_1->indexBuffer != param_2) || (param_1->indexType != param_3)) ||
-     (param_1->isIndexBufferBound == false)) {
-    plVar1 = *(longlong **)&param_1->field_0x550;
+  if (((state->indexBuffer != indexBuffer) || (state->indexType != indexType)) ||
+     (state->isIndexBufferBound == false)) {
+    plVar1 = *(longlong **)&state->field_0x550;
     if (plVar1 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x66d,
                          ASSERT_TYPE_ASSERT,"(device)","%s");
     }
-    param_1->indexBuffer = param_2;
-    param_1->indexType = param_3;
-    local_6c = param_3;
-    if (param_2 == (ID3D12Resource *)0x0) {
+    state->indexBuffer = indexBuffer;
+    state->indexType = indexType;
+    local_6c = indexType;
+    if (indexBuffer == (ID3D12Resource *)0x0) {
       local_78 = 0;
       local_70 = 0;
     }
     else {
-      (**(code **)(*(longlong *)param_2 + 0x50))(param_2,local_68);
+      (**(code **)(*(longlong *)indexBuffer + 0x50))(indexBuffer,local_68);
       if (0xfffffffe < local_58) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x67a,
                            ASSERT_TYPE_ASSERT,"(ibDesc.Width < 0xffffffff)","%s");
       }
-      local_78 = (**(code **)(*(longlong *)param_2 + 0x58))(param_2);
+      local_78 = (**(code **)(*(longlong *)indexBuffer + 0x58))(indexBuffer);
       local_70 = (undefined4)local_58;
       if (0xffffffff < local_58) {
                     /* WARNING: Subroutine does not return */
@@ -2804,7 +2818,7 @@ R_SetIndicesWithType(GfxCmdBufState *param_1,ID3D12Resource *param_2,DXGI_FORMAT
     else {
       (**(code **)(*plVar1 + 0x178))(plVar1,&local_78);
     }
-    param_1->isIndexBufferBound = param_2 != (ID3D12Resource *)0x0;
+    state->isIndexBufferBound = indexBuffer != (ID3D12Resource *)0x0;
   }
   return;
 }

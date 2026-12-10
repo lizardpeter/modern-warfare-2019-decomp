@@ -2,21 +2,21 @@
 
 // 143806B40  lj_udata_new  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_udata.c:14)
 
-GCudata * __cdecl lj_udata_new(lua_State *param_1,uint param_2,GCtab *param_3)
+GCudata * __cdecl lj_udata_new(lua_State *L,uint sz,GCtab *env)
 
 {
   byte bVar1;
   ulong64 uVar2;
   GCudata *pGVar3;
   
-  pGVar3 = lj_mem_realloc(param_1,(void *)0x0,0,(ulonglong)param_2 + 0x30);
-  uVar2 = (param_1->glref).ptr64;
+  pGVar3 = lj_mem_realloc(L,(void *)0x0,0,(ulonglong)sz + 0x30);
+  uVar2 = (L->glref).ptr64;
   bVar1 = *(byte *)(uVar2 + 0x40);
-  (pGVar3->env).gcptr64 = (ulong64)param_3;
+  (pGVar3->env).gcptr64 = (ulong64)env;
   pGVar3->marked = bVar1 & 3;
   pGVar3->gct = '\f';
   pGVar3->udtype = '\0';
-  pGVar3->len = param_2;
+  pGVar3->len = sz;
   (pGVar3->metatable).gcptr64 = 0;
   (pGVar3->nextgc).gcptr64 = **(ulong64 **)(uVar2 + 0xd8);
   **(undefined8 **)(uVar2 + 0xd8) = pGVar3;
@@ -26,16 +26,16 @@ GCudata * __cdecl lj_udata_new(lua_State *param_1,uint param_2,GCtab *param_3)
 
 // 143806BC0  lj_udata_free  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_udata.c:31)
 
-void __cdecl lj_udata_free(global_State *param_1,GCudata *param_2)
+void __cdecl lj_udata_free(global_State *g,GCudata *ud)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (ulonglong)param_2->len + 0x30;
-  (param_1->gc).total = (param_1->gc).total - uVar1;
+  uVar1 = (ulonglong)ud->len + 0x30;
+  (g->gc).total = (g->gc).total - uVar1;
                     /* WARNING: Could not recover jumptable at 0x000143806bd6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->allocf)(param_1->allocd,param_2,uVar1,0);
+  (*g->allocf)(g->allocd,ud,uVar1,0);
   return;
 }
 

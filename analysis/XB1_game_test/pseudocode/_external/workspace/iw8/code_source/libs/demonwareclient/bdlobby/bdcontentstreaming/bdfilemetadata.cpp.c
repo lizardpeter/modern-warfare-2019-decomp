@@ -158,18 +158,18 @@ void __thiscall bdFileMetaData::resetArrays(bdFileMetaData *this)
 
 // 143683300  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdfilemetadata.cpp:63)
 
-bool __thiscall bdFileMetaData::deserialize(bdFileMetaData *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdFileMetaData::deserialize(bdFileMetaData *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
-  uint *puVar2;
-  int iVar3;
-  code *pcVar4;
-  undefined8 *puVar5;
-  bool bVar6;
-  char cVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  uint *length;
+  int iVar2;
+  code *pcVar3;
+  undefined8 *puVar4;
+  bool bVar5;
+  char cVar6;
+  uint uVar7;
+  ulonglong uVar8;
   longlong local_res8;
   bdByteBuffer *local_res10;
   
@@ -180,99 +180,97 @@ bool __thiscall bdFileMetaData::deserialize(bdFileMetaData *this,bdReference<bdB
   this->m_fileSize = 0;
   this->m_ownerID = 0;
   this->m_numTags = 0;
-  puVar2 = &this->m_metaDataSize;
-  *puVar2 = 0;
+  length = &this->m_metaDataSize;
+  *length = 0;
   this->m_summaryFileSize = 0;
   this->m_numCopiesMade = 0;
   this->m_originID = 0;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   resetArrays(this);
-  bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileID);
-  if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_createTime)
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileID);
+  if (bVar5) {
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_createTime);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_modifedTime)
     ;
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_modifedTime);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileSize);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_ownerID);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_ownerName,0x40);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileSlot);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_fileName,0x80);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_url,0x400);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_category);
-    if (!bVar6) goto LAB_143683432;
-    bVar6 = true;
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileSize);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_ownerID);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readString
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_ownerName,0x40);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileSlot);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readString
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_fileName,0x80);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_url,0x400);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_category);
+    if (!bVar5) goto LAB_143683432;
+    bVar5 = true;
   }
   else {
 LAB_143683432:
-    bVar6 = false;
+    bVar5 = false;
   }
-  *puVar2 = 0x800;
-  if (bVar6) {
-    bVar6 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_metaData,puVar2);
-    if (!bVar6) goto LAB_143683481;
-    bVar6 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_summaryFileSize);
-    if (!bVar6) goto LAB_143683481;
-    bVar6 = bdByteBuffer::readArrayStart
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,'\n',&this->m_numTags);
-    if (!bVar6) goto LAB_143683481;
-    bVar6 = true;
+  *length = 0x800;
+  if (bVar5) {
+    bVar5 = bdByteBuffer::readBlob
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_metaData,length);
+    if (!bVar5) goto LAB_143683481;
+    bVar5 = bdByteBuffer::readUInt32
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_summaryFileSize);
+    if (!bVar5) goto LAB_143683481;
+    bVar5 = bdByteBuffer::readArrayStart
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,'\n',&this->m_numTags);
+    if (!bVar5) goto LAB_143683481;
+    bVar5 = true;
   }
   else {
 LAB_143683481:
-    bVar6 = false;
+    bVar5 = false;
+  }
+  uVar7 = 0;
+  if (this->m_numTags != 0) {
+    uVar7 = this->m_numTags >> 1;
+    this->m_numTags = uVar7;
   }
   uVar8 = 0;
-  if (this->m_numTags != 0) {
-    uVar8 = this->m_numTags >> 1;
-    this->m_numTags = uVar8;
-  }
-  uVar9 = 0;
-  if (uVar8 != 0) {
+  if (uVar7 != 0) {
     do {
-      if (!bVar6) break;
-      pcVar4 = (code *)**(undefined8 **)(this->m_tags + uVar9);
-      local_res8 = (param_1.m_ptr)->_padding_;
+      if (!bVar5) break;
+      pcVar3 = (code *)**(undefined8 **)(this->m_tags + uVar8);
+      local_res8 = (buffer.m_ptr)->_padding_;
       if (local_res8 != 0) {
         LOCK();
         *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
         UNLOCK();
       }
-      cVar7 = (*pcVar4)(this->m_tags + uVar9,&local_res8);
-      bVar6 = cVar7 != '\0';
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < this->m_numTags);
+      cVar6 = (*pcVar3)(this->m_tags + uVar8,&local_res8);
+      bVar5 = cVar6 != '\0';
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < this->m_numTags);
   }
-  bdByteBuffer::readArrayEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
-  if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numCopiesMade);
-    if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_originID)
-      ;
-      if (bVar6) {
+  bdByteBuffer::readArrayEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
+  if (bVar5) {
+    bVar5 = bdByteBuffer::readUInt32
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numCopiesMade);
+    if (bVar5) {
+      bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_originID);
+      if (bVar5) {
         bdHandleAssert(this->m_url != (char *)0x0,"s != BD_NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                        ,"bdStrlen",0x110,"null ptr in bdStrlen");
-        uVar9 = 0xffffffffffffffff;
+        uVar8 = 0xffffffffffffffff;
         do {
-          uVar9 = uVar9 + 1;
-        } while (this->m_url[uVar9] != '\0');
-        if (uVar9 < 0x3ff) {
-          bVar6 = true;
+          uVar8 = uVar8 + 1;
+        } while (this->m_url[uVar8] != '\0');
+        if (uVar8 < 0x3ff) {
+          bVar5 = true;
           goto LAB_1436835cc;
         }
         bdLogMessage(BD_LOG_ERROR,"err/","bdContentStreaming/bdFileMetaData",
@@ -282,23 +280,23 @@ LAB_143683481:
       }
     }
   }
-  bVar6 = false;
+  bVar5 = false;
 LAB_1436835cc:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
-    iVar3 = *piVar1;
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
+    iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar5 != (undefined8 *)0x0) {
-        (**(code **)*puVar5)(puVar5,1);
+    if (iVar2 == 1) {
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
+      if (puVar4 != (undefined8 *)0x0) {
+        (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar6;
+  return bVar5;
 }
 
 

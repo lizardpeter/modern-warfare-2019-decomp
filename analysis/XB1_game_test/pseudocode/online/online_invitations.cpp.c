@@ -15,21 +15,22 @@ Online_Invitation * __thiscall Online_Invitation::Online_Invitation(Online_Invit
 
 void __thiscall
 Online_Invitation::SetData
-          (Online_Invitation *this,InvitationType param_1,XUID param_2,ulong64 param_3,XUID param_4,
-          ulong64 param_5,void *param_6,int param_7)
+          (Online_Invitation *this,InvitationType invitationType,XUID inviteeXUID,
+          ulong64 inviteePlatformId,XUID inviterXUID,ulong64 inviterPlatformId,void *payload,
+          int payloadSize)
 
 {
   longlong lVar1;
   longlong lVar2;
   XUID local_res18;
   
-  this->m_invitationType = param_1;
-  this->m_inviterPlatformId = param_5;
-  this->m_inviteePlatformId = param_3;
-  local_res18.m_id = param_2.m_id;
-  XUID::operator=(&this->m_inviterXUID,&param_4);
+  this->m_invitationType = invitationType;
+  this->m_inviterPlatformId = inviterPlatformId;
+  this->m_inviteePlatformId = inviteePlatformId;
+  local_res18.m_id = inviteeXUID.m_id;
+  XUID::operator=(&this->m_inviterXUID,&inviterXUID);
   XUID::operator=(&this->m_inviteeXUID,&local_res18);
-  if (param_6 == (void *)0x0) {
+  if (payload == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitations.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
@@ -38,10 +39,10 @@ Online_Invitation::SetData
   do {
     lVar1 = lVar2 + 1;
     lVar2 = lVar2 + 1;
-  } while (*(char *)((longlong)param_6 + lVar1) != '\0');
-  Core_strcpy(this->m_inviterName,0x24,param_6);
-  this->m_timeSentUTC = *(uint *)((ulonglong)((int)lVar2 + 1) + (longlong)param_6);
-  (this->m_inviterXUID).m_id = *(ulong64 *)((ulonglong)((int)lVar2 + 5) + (longlong)param_6);
+  } while (*(char *)((longlong)payload + lVar1) != '\0');
+  Core_strcpy(this->m_inviterName,0x24,payload);
+  this->m_timeSentUTC = *(uint *)((ulonglong)((int)lVar2 + 1) + (longlong)payload);
+  (this->m_inviterXUID).m_id = *(ulong64 *)((ulonglong)((int)lVar2 + 5) + (longlong)payload);
   return;
 }
 
@@ -127,11 +128,11 @@ bool __thiscall Online_Invitation::OnAccept(Online_Invitation *this)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = Live_GetControllerIndexFromXuid((XUID)(this->m_inviteeXUID).m_id);
-  if (iVar2 != -1) {
-    bVar1 = InviteJoinHSM_xb3::JoinFromOnlineInvitation(&g_invitationHSM,iVar2,this);
+  controllerIndex = Live_GetControllerIndexFromXuid((XUID)(this->m_inviteeXUID).m_id);
+  if (controllerIndex != -1) {
+    bVar1 = InviteJoinHSM_xb3::JoinFromOnlineInvitation(&g_invitationHSM,controllerIndex,this);
     return bVar1;
   }
   Com_PrintWarning(0x19,
@@ -143,13 +144,14 @@ bool __thiscall Online_Invitation::OnAccept(Online_Invitation *this)
 
 // 140BF3640  Serialize  (online/online_invitations.cpp:79)
 
-uint __thiscall Online_Invitation::Serialize(Online_Invitation *this,uchar *param_1,uint param_2)
+uint __thiscall
+Online_Invitation::Serialize(Online_Invitation *this,uchar *buffer,uint sizeOfBuffer)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitations.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
@@ -158,11 +160,11 @@ uint __thiscall Online_Invitation::Serialize(Online_Invitation *this,uchar *para
   do {
     lVar2 = lVar2 + 1;
   } while (this->m_inviterName[lVar2] != '\0');
-  Core_strcpy((char *)param_1,(ulonglong)param_2,this->m_inviterName);
+  Core_strcpy((char *)buffer,(ulonglong)sizeOfBuffer,this->m_inviterName);
   iVar1 = (int)lVar2;
-  *(uint *)(param_1 + (iVar1 + 1)) = this->m_timeSentUTC;
-  *(ulong64 *)(param_1 + (iVar1 + 5)) = (this->m_inviterXUID).m_id;
-  if (param_2 < iVar1 + 0xdU) {
+  *(uint *)(buffer + (iVar1 + 1)) = this->m_timeSentUTC;
+  *(ulong64 *)(buffer + (iVar1 + 5)) = (this->m_inviterXUID).m_id;
+  if (sizeOfBuffer < iVar1 + 0xdU) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitations.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(writeSize <= sizeOfBuffer)","%s");
@@ -173,13 +175,14 @@ uint __thiscall Online_Invitation::Serialize(Online_Invitation *this,uchar *para
 
 // 140BF3470  Deserialize  (online/online_invitations.cpp:101)
 
-void __thiscall Online_Invitation::Deserialize(Online_Invitation *this,uchar *param_1,uint param_2)
+void __thiscall
+Online_Invitation::Deserialize(Online_Invitation *this,uchar *buffer,uint sizeOfBuffer)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_invitations.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
@@ -188,10 +191,10 @@ void __thiscall Online_Invitation::Deserialize(Online_Invitation *this,uchar *pa
   do {
     lVar1 = lVar2 + 1;
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar1] != '\0');
-  Core_strcpy(this->m_inviterName,0x24,(char *)param_1);
-  this->m_timeSentUTC = *(uint *)(param_1 + ((int)lVar2 + 1));
-  (this->m_inviterXUID).m_id = *(ulong64 *)(param_1 + ((int)lVar2 + 5));
+  } while (buffer[lVar1] != '\0');
+  Core_strcpy(this->m_inviterName,0x24,(char *)buffer);
+  this->m_timeSentUTC = *(uint *)(buffer + ((int)lVar2 + 1));
+  (this->m_inviterXUID).m_id = *(ulong64 *)(buffer + ((int)lVar2 + 5));
   return;
 }
 

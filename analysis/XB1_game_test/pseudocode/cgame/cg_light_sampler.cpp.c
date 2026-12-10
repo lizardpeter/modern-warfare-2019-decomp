@@ -2,11 +2,11 @@
 
 // 141CFB540  CG_LightSampler_DataChanged  (cgame/cg_light_sampler.cpp:16)
 
-bool __cdecl CG_LightSampler_DataChanged(usercmd_s *param_1,usercmd_s *param_2)
+bool __cdecl CG_LightSampler_DataChanged(usercmd_s *pPrevCmd,usercmd_s *pNextCmd)
 
 {
-  if (((param_1->lightSample).bValid == (param_2->lightSample).bValid) &&
-     ((param_1->lightSample).value == (param_2->lightSample).value)) {
+  if (((pPrevCmd->lightSample).bValid == (pNextCmd->lightSample).bValid) &&
+     ((pPrevCmd->lightSample).value == (pNextCmd->lightSample).value)) {
     return false;
   }
   return true;
@@ -29,13 +29,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141CFB520  CG_LightSampler_Compare  (cgame/cg_light_sampler.cpp:55)
 
-int __cdecl CG_LightSampler_Compare(void *param_1,void *param_2)
+int __cdecl CG_LightSampler_Compare(void *a,void *b)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (*(float *)param_1 <= *(float *)param_2) {
+  if (*(float *)a <= *(float *)b) {
     iVar1 = -1;
   }
   return iVar1;
@@ -74,7 +74,7 @@ int __cdecl CG_LightSampler_Compare(void *param_1,void *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LightSampler_ProcessResults(LocalClientNum_t param_1)
+void __cdecl CG_LightSampler_ProcessResults(LocalClientNum_t clientNum)
 
 {
   dvar_t *pdVar1;
@@ -111,7 +111,7 @@ void __cdecl CG_LightSampler_ProcessResults(LocalClientNum_t param_1)
   undefined1 auVar26 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_12a8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(clientNum);
   iVar2 = R_LightSensor_Query(&local_1268);
   pdVar1 = DVARINT_cg_playerLightSampleFilter;
   if (iVar2 == 0) {
@@ -270,11 +270,11 @@ void __cdecl CG_LightSampler_ProcessResults(LocalClientNum_t param_1)
     auVar22 = ZEXT1664(auVar24);
     uVar9 = BG_Omnvar_GetIndexByName("ai_fulllight");
     pOVar5 = BG_Omnvar_GetDef(uVar9);
-    pOVar6 = CG_Omnvar_GetData(param_1,uVar9);
+    pOVar6 = CG_Omnvar_GetData(clientNum,uVar9);
     fVar11 = Omnvar_GetFloat(pOVar5,pOVar6);
     uVar9 = BG_Omnvar_GetIndexByName("ai_nolight");
     pOVar5 = BG_Omnvar_GetDef(uVar9);
-    pOVar6 = CG_Omnvar_GetData(param_1,uVar9);
+    pOVar6 = CG_Omnvar_GetData(clientNum,uVar9);
     fVar12 = Omnvar_GetFloat(pOVar5,pOVar6);
     fVar11 = I_fclamp((auVar22._0_4_ - fVar12) / (fVar11 - fVar12),auVar26._0_4_,1.0);
     (pcVar3->lightSample).value = (uchar)(int)(fVar11 * 7.0);
@@ -299,25 +299,25 @@ void __cdecl CG_LightSampler_ProcessResults(LocalClientNum_t param_1)
 
 // 141CFBD50  Omnvar_GetFloat  (bgame/bg_omnvar.h:214)
 
-float __cdecl Omnvar_GetFloat(OmnvarDef *param_1,OmnvarData *param_2)
+float __cdecl Omnvar_GetFloat(OmnvarDef *def,OmnvarData *data)
 
 {
-  if (param_1 == (OmnvarDef *)0x0) {
+  if (def == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd7,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_2 == (OmnvarData *)0x0) {
+  if (data == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd8,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_1->type != OMNVAR_TYPE_FLOAT) {
+  if (def->type != OMNVAR_TYPE_FLOAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd9,
                        ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_FLOAT)","%s");
   }
-  return (param_2->current).value;
+  return (data->current).value;
 }
 
 
@@ -360,37 +360,37 @@ float __cdecl Omnvar_GetFloat(OmnvarDef *param_1,OmnvarData *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LightSampler_AddSamples(LocalClientNum_t param_1)
+void __cdecl CG_LightSampler_AddSamples(LocalClientNum_t clientNum)
 
 {
   RefdefView *pRVar1;
-  tmat33_t<vec3_t> *ptVar2;
-  int iVar3;
-  undefined1 auVar4 [16];
+  tmat33_t<vec3_t> *in2;
+  int iVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  cg_t *pcVar9;
-  float *pfVar10;
-  vec3_t *pvVar11;
-  RefdefViewOrg *pRVar12;
+  cg_t *pcVar8;
+  float *pfVar9;
+  vec3_t *pvVar10;
+  RefdefViewOrg *pRVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
-  ulonglong uVar16;
+  vec3_t *center;
+  ulonglong uVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
   float fVar17;
-  undefined1 auVar18 [16];
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
+  undefined1 auVar24 [64];
   float fVar25;
   undefined1 auVar26 [64];
-  float fVar27;
-  undefined1 auVar28 [64];
   undefined1 auStackY_418 [32];
   float local_3d8 [2];
   ulonglong local_3d0;
@@ -453,28 +453,28 @@ void __cdecl CG_LightSampler_AddSamples(LocalClientNum_t param_1)
   
   local_3a8 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_418;
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  pdVar5 = DCONST_DVARBOOL_cg_drawPlayerLightSample;
-  if ((pcVar9->predictedPlayerState).pm_type == 3) {
+  pcVar8 = CG_GetLocalClientGlobals(clientNum);
+  pdVar4 = DCONST_DVARBOOL_cg_drawPlayerLightSample;
+  if ((pcVar8->predictedPlayerState).pm_type == 3) {
     if (DCONST_DVARBOOL_cg_drawPlayerLightSample == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_drawPlayerLightSample);
-    if ((pdVar5->current).enabled == false) {
+    if ((pdVar4->current).enabled == false) {
       return;
     }
   }
-  pdVar5 = DVARFLT_cg_playerLightSampleSize;
+  pdVar4 = DVARFLT_cg_playerLightSampleSize;
   if (DVARFLT_cg_playerLightSampleSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_playerLightSampleSize);
-  pdVar6 = DVARFLT_cg_playerLightSampleShapeSize;
-  fVar21 = (float)(pdVar5->current).integer;
+  pdVar5 = DVARFLT_cg_playerLightSampleShapeSize;
+  fVar19 = (float)(pdVar4->current).integer;
   local_378._0_8_ = 0x41100000;
   local_378._8_8_ = 0x4110000000000000;
   uStack_368 = 0x4000000040000000;
@@ -485,10 +485,10 @@ void __cdecl CG_LightSampler_AddSamples(LocalClientNum_t param_1)
   uStack_340 = 0x40a00000c0000000;
   local_338 = 0x40000000c0000000;
   uStack_330 = 0xc0c00000;
-  local_304 = (pcVar9->predictedPlayerState).viewHeightCurrent;
+  local_304 = (pcVar8->predictedPlayerState).viewHeightCurrent;
   local_328 = local_304 * -0.35;
   local_324 = 0xc0c00000;
-  fVar24 = 0.0;
+  fVar22 = 0.0;
   local_320 = 0;
   local_31c = local_304 * -0.5;
   local_318 = 0xc0c00000;
@@ -513,7 +513,7 @@ void __cdecl CG_LightSampler_AddSamples(LocalClientNum_t param_1)
   local_2b4 = 0xc0c00000;
   local_2ac = 0xc0c00000;
   local_2a8 = 0xc0c00000;
-  local_3d8[0] = fVar21;
+  local_3d8[0] = fVar19;
   local_2f8 = local_328;
   local_2ec = local_31c;
   local_2e0 = local_310;
@@ -528,251 +528,251 @@ void __cdecl CG_LightSampler_AddSamples(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_playerLightSampleShapeSize);
-  pdVar5 = DVARVEC3_cg_playerLightSampleShapeOffset;
-  fVar22 = (pdVar6->current).value;
+  pdVar4 = DVARVEC3_cg_playerLightSampleShapeOffset;
+  fVar20 = (pdVar5->current).value;
   if (DVARVEC3_cg_playerLightSampleShapeOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2de,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC3_cg_playerLightSampleShapeOffset);
-  pdVar6 = DVARINT_cg_playerLightSamplePos;
-  fVar23 = (pdVar5->current).value;
-  fVar17 = *(float *)((longlong)&pdVar5->current + 4);
-  fVar27 = *(float *)((longlong)&pdVar5->current + 8);
-  if ((((s_radius != fVar22) || (s_sampleOffset.v[0] != fVar23)) || (s_sampleOffset.v[1] != fVar17))
-     || (s_sampleOffset.v[2] != fVar27)) {
+  pdVar5 = DVARINT_cg_playerLightSamplePos;
+  fVar21 = (pdVar4->current).value;
+  fVar15 = *(float *)((longlong)&pdVar4->current + 4);
+  fVar25 = *(float *)((longlong)&pdVar4->current + 8);
+  if ((((s_radius != fVar20) || (s_sampleOffset.v[0] != fVar21)) || (s_sampleOffset.v[1] != fVar15))
+     || (s_sampleOffset.v[2] != fVar25)) {
     s_offsetCylinderReady = false;
     s_offsetHemisphereReady = false;
   }
-  pvVar11 = (vec3_t *)local_378;
+  pvVar10 = (vec3_t *)local_378;
   if (DVARINT_cg_playerLightSamplePos == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_playerLightSamplePos);
-  iVar3 = (pdVar6->current).integer;
-  auVar26 = ZEXT464(0x3f800000);
-  uVar16 = 0;
-  if (iVar3 == 0) {
-    pvVar11 = (vec3_t *)local_378;
-    uVar16 = 6;
+  iVar2 = (pdVar5->current).integer;
+  auVar24 = ZEXT464(0x3f800000);
+  uVar14 = 0;
+  if (iVar2 == 0) {
+    pvVar10 = (vec3_t *)local_378;
+    uVar14 = 6;
     local_3d0 = 6;
   }
   else {
-    if (iVar3 == 1) {
+    if (iVar2 == 1) {
       if (s_offsetCylinderReady == false) {
-        pfVar10 = s_offsetCylinder[0].v + 1;
-        fVar25 = 1.0471976;
-        fVar19 = fVar24;
+        pfVar9 = s_offsetCylinder[0].v + 1;
+        fVar23 = 1.0471976;
+        fVar17 = fVar22;
         do {
-          fVar20 = (auVar26._0_4_ - (float)(int)uVar16) * 12.0 + fVar27;
-          lVar14 = 6;
-          fVar24 = fVar19;
+          fVar18 = (auVar24._0_4_ - (float)(int)uVar14) * 12.0 + fVar25;
+          lVar13 = 6;
+          fVar22 = fVar17;
           do {
-            FastSinCos(fVar19,(float *)&local_3d0,local_3d8);
-            pfVar10[-1] = fVar22 * (float)local_3d0 + fVar23;
-            *pfVar10 = fVar22 * local_3d8[0] + fVar17;
-            pfVar10[1] = fVar20;
-            fVar19 = fVar19 + fVar25;
-            pfVar10 = pfVar10 + 3;
-            lVar14 = lVar14 + -1;
-          } while (lVar14 != 0);
-          uVar8 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar8;
-          fVar19 = fVar24;
-        } while ((int)uVar8 < 3);
+            FastSinCos(fVar17,(float *)&local_3d0,local_3d8);
+            pfVar9[-1] = fVar20 * (float)local_3d0 + fVar21;
+            *pfVar9 = fVar20 * local_3d8[0] + fVar15;
+            pfVar9[1] = fVar18;
+            fVar17 = fVar17 + fVar23;
+            pfVar9 = pfVar9 + 3;
+            lVar13 = lVar13 + -1;
+          } while (lVar13 != 0);
+          uVar7 = (int)uVar14 + 1;
+          uVar14 = (ulonglong)uVar7;
+          fVar17 = fVar22;
+        } while ((int)uVar7 < 3);
         s_offsetCylinderReady = true;
       }
-      pvVar11 = s_offsetCylinder;
+      pvVar10 = s_offsetCylinder;
     }
     else {
       local_3d0 = 0;
-      if (iVar3 != 2) goto LAB_141cfac5a;
+      if (iVar2 != 2) goto LAB_141cfac5a;
       if (s_offsetHemisphereReady == false) {
-        fVar21 = 0.027777778;
-        fVar24 = 0.0;
-        auVar28 = ZEXT1664(auVar26._0_16_);
-        pfVar10 = (float *)((longlong)s_offsetHemisphere + 0x10);
-        lVar14 = 2;
+        fVar19 = 0.027777778;
+        fVar22 = 0.0;
+        auVar26 = ZEXT1664(auVar24._0_16_);
+        pfVar9 = (float *)((longlong)s_offsetHemisphere + 0x10);
+        lVar13 = 2;
         do {
-          fVar19 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          fVar25 = auVar28._0_4_;
-          pfVar10[-4] = fVar19 * fVar25 + fVar23;
-          pfVar10[-3] = fVar19 * fVar24 + fVar17;
-          pfVar10[-2] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar19 = fVar25 * -0.6754903 - fVar24 * 0.7373689;
-          fVar25 = fVar25 * -0.7373689 - fVar24 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[-1] = fVar24 * fVar25 + fVar23;
-          *pfVar10 = fVar24 * fVar19 + fVar17;
-          pfVar10[1] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar20 = fVar25 * -0.6754903 - fVar19 * 0.7373689;
-          fVar19 = fVar25 * -0.7373689 - fVar19 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[2] = fVar24 * fVar19 + fVar23;
-          pfVar10[3] = fVar24 * fVar20 + fVar17;
-          pfVar10[4] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar25 = fVar19 * -0.6754903 - fVar20 * 0.7373689;
-          fVar19 = fVar19 * -0.7373689 - fVar20 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[5] = fVar24 * fVar19 + fVar23;
-          pfVar10[6] = fVar24 * fVar25 + fVar17;
-          pfVar10[7] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar20 = fVar19 * -0.6754903 - fVar25 * 0.7373689;
-          fVar19 = fVar19 * -0.7373689 - fVar25 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[8] = fVar24 * fVar19 + fVar23;
-          pfVar10[9] = fVar24 * fVar20 + fVar17;
-          pfVar10[10] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar25 = fVar19 * -0.6754903 - fVar20 * 0.7373689;
-          fVar19 = fVar19 * -0.7373689 - fVar20 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[0xb] = fVar24 * fVar19 + fVar23;
-          pfVar10[0xc] = fVar24 * fVar25 + fVar17;
-          pfVar10[0xd] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar20 = fVar19 * -0.6754903 - fVar25 * 0.7373689;
-          fVar19 = fVar19 * -0.7373689 - fVar25 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[0xe] = fVar19 * fVar24 + fVar23;
-          pfVar10[0xf] = fVar20 * fVar24 + fVar17;
-          pfVar10[0x10] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar25 = fVar19 * -0.6754903 - fVar20 * 0.7373689;
-          fVar19 = fVar19 * -0.7373689 - fVar20 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[0x11] = fVar19 * fVar24 + fVar23;
-          pfVar10[0x12] = fVar25 * fVar24 + fVar17;
-          pfVar10[0x13] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar20 = fVar19 * -0.6754903 - fVar25 * 0.7373689;
-          fVar19 = fVar19 * -0.7373689 - fVar25 * -0.6754903;
-          fVar24 = SQRT(1.0 - fVar21 * fVar21) * fVar22;
-          pfVar10[0x14] = fVar19 * fVar24 + fVar23;
-          pfVar10[0x15] = fVar20 * fVar24 + fVar17;
-          pfVar10[0x16] = fVar21 * fVar22 + fVar27;
-          fVar21 = fVar21 + 0.055555556;
-          fVar24 = fVar19 * -0.6754903 - fVar20 * 0.7373689;
-          auVar28 = ZEXT464((uint)(fVar19 * -0.7373689 - fVar20 * -0.6754903));
-          pfVar10 = pfVar10 + 0x1b;
-          lVar14 = lVar14 + -1;
-        } while (lVar14 != 0);
+          fVar17 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          fVar23 = auVar26._0_4_;
+          pfVar9[-4] = fVar17 * fVar23 + fVar21;
+          pfVar9[-3] = fVar17 * fVar22 + fVar15;
+          pfVar9[-2] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar17 = fVar23 * -0.6754903 - fVar22 * 0.7373689;
+          fVar23 = fVar23 * -0.7373689 - fVar22 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[-1] = fVar22 * fVar23 + fVar21;
+          *pfVar9 = fVar22 * fVar17 + fVar15;
+          pfVar9[1] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar18 = fVar23 * -0.6754903 - fVar17 * 0.7373689;
+          fVar17 = fVar23 * -0.7373689 - fVar17 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[2] = fVar22 * fVar17 + fVar21;
+          pfVar9[3] = fVar22 * fVar18 + fVar15;
+          pfVar9[4] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar23 = fVar17 * -0.6754903 - fVar18 * 0.7373689;
+          fVar17 = fVar17 * -0.7373689 - fVar18 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[5] = fVar22 * fVar17 + fVar21;
+          pfVar9[6] = fVar22 * fVar23 + fVar15;
+          pfVar9[7] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar18 = fVar17 * -0.6754903 - fVar23 * 0.7373689;
+          fVar17 = fVar17 * -0.7373689 - fVar23 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[8] = fVar22 * fVar17 + fVar21;
+          pfVar9[9] = fVar22 * fVar18 + fVar15;
+          pfVar9[10] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar23 = fVar17 * -0.6754903 - fVar18 * 0.7373689;
+          fVar17 = fVar17 * -0.7373689 - fVar18 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[0xb] = fVar22 * fVar17 + fVar21;
+          pfVar9[0xc] = fVar22 * fVar23 + fVar15;
+          pfVar9[0xd] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar18 = fVar17 * -0.6754903 - fVar23 * 0.7373689;
+          fVar17 = fVar17 * -0.7373689 - fVar23 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[0xe] = fVar17 * fVar22 + fVar21;
+          pfVar9[0xf] = fVar18 * fVar22 + fVar15;
+          pfVar9[0x10] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar23 = fVar17 * -0.6754903 - fVar18 * 0.7373689;
+          fVar17 = fVar17 * -0.7373689 - fVar18 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[0x11] = fVar17 * fVar22 + fVar21;
+          pfVar9[0x12] = fVar23 * fVar22 + fVar15;
+          pfVar9[0x13] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar18 = fVar17 * -0.6754903 - fVar23 * 0.7373689;
+          fVar17 = fVar17 * -0.7373689 - fVar23 * -0.6754903;
+          fVar22 = SQRT(1.0 - fVar19 * fVar19) * fVar20;
+          pfVar9[0x14] = fVar17 * fVar22 + fVar21;
+          pfVar9[0x15] = fVar18 * fVar22 + fVar15;
+          pfVar9[0x16] = fVar19 * fVar20 + fVar25;
+          fVar19 = fVar19 + 0.055555556;
+          fVar22 = fVar17 * -0.6754903 - fVar18 * 0.7373689;
+          auVar26 = ZEXT464((uint)(fVar17 * -0.7373689 - fVar18 * -0.6754903));
+          pfVar9 = pfVar9 + 0x1b;
+          lVar13 = lVar13 + -1;
+        } while (lVar13 != 0);
         s_offsetHemisphereReady = true;
-        fVar24 = 0.0;
-        fVar21 = local_3d8[0];
+        fVar22 = 0.0;
+        fVar19 = local_3d8[0];
       }
-      pvVar11 = s_offsetHemisphere;
+      pvVar10 = s_offsetHemisphere;
     }
-    uVar16 = 0;
+    uVar14 = 0;
     local_3d0 = 0;
   }
 LAB_141cfac5a:
-  pdVar5 = DVARINT_cg_playerLightSampleNormal;
-  lVar14 = 0;
-  pRVar1 = &(pcVar9->refdef).view;
+  pdVar4 = DVARINT_cg_playerLightSampleNormal;
+  lVar13 = 0;
+  pRVar1 = &(pcVar8->refdef).view;
   if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar8 = (pcVar9->refdef).view.refdefViewOrg_aab;
-  pRVar12 = &(pcVar9->refdef).view.org;
-  if (pRVar12 == (RefdefViewOrg *)0x0) {
+  uVar7 = (pcVar8->refdef).view.refdefViewOrg_aab;
+  pRVar11 = &(pcVar8->refdef).view.org;
+  if (pRVar11 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar7 = (uint)pRVar12 ^ uVar8;
-  local_3c8 = (float)((uVar7 + 2) * uVar7 ^ (uint)(pRVar12->org).v[0]);
-  iVar3 = (int)pRVar1;
-  uVar7 = iVar3 + 0xcU ^ uVar8;
-  local_3c4 = (float)((uVar7 + 2) * uVar7 ^ (uint)(pcVar9->refdef).view.org.org.v[1]);
-  uVar8 = iVar3 + 0x10U ^ uVar8;
-  local_3c0 = (float)((uint)(pcVar9->refdef).view.org.org.v[2] ^ (uVar8 + 2) * uVar8);
-  ptVar2 = &(pcVar9->refdef).view.axis;
-  fVar22 = *(float *)((longlong)&(pcVar9->refdef).view.axis + 4);
-  fVar23 = *(float *)ptVar2;
-  auVar18 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar22 * fVar22));
-  auVar28 = ZEXT464(0x80000000);
-  auVar4 = vcmpss_avx(auVar18,auVar28._0_16_,2);
-  auVar4 = vblendvps_avx(auVar18,auVar26._0_16_,auVar4);
-  fVar17 = auVar26._0_4_ / auVar4._0_4_;
-  fVar23 = fVar17 * fVar23;
-  fVar17 = fVar17 * fVar22;
-  uVar8 = 0x80000000;
-  fVar22 = -fVar17;
+  uVar6 = (uint)pRVar11 ^ uVar7;
+  local_3c8 = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar11->org).v[0]);
+  iVar2 = (int)pRVar1;
+  uVar6 = iVar2 + 0xcU ^ uVar7;
+  local_3c4 = (float)((uVar6 + 2) * uVar6 ^ (uint)(pcVar8->refdef).view.org.org.v[1]);
+  uVar7 = iVar2 + 0x10U ^ uVar7;
+  local_3c0 = (float)((uint)(pcVar8->refdef).view.org.org.v[2] ^ (uVar7 + 2) * uVar7);
+  in2 = &(pcVar8->refdef).view.axis;
+  fVar20 = *(float *)((longlong)&(pcVar8->refdef).view.axis + 4);
+  fVar21 = *(float *)in2;
+  auVar16 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar20 * fVar20));
+  auVar26 = ZEXT464(0x80000000);
+  auVar3 = vcmpss_avx(auVar16,auVar26._0_16_,2);
+  auVar3 = vblendvps_avx(auVar16,auVar24._0_16_,auVar3);
+  fVar15 = auVar24._0_4_ / auVar3._0_4_;
+  fVar21 = fVar15 * fVar21;
+  fVar15 = fVar15 * fVar20;
+  uVar7 = 0x80000000;
+  fVar20 = -fVar15;
   if (DVARINT_cg_playerLightSampleNormal == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_playerLightSampleNormal);
-  iVar3 = (pdVar5->current).integer;
-  pvVar15 = (vec3_t *)local_1b8;
-  local_3b0 = (longlong)pvVar11 - (longlong)local_1b8;
-  lVar13 = 0;
+  iVar2 = (pdVar4->current).integer;
+  center = (vec3_t *)local_1b8;
+  local_3b0 = (longlong)pvVar10 - (longlong)local_1b8;
+  lVar12 = 0;
   local_3b8 = 0x12;
   do {
-    if ((lVar14 < 0) || ((longlong)uVar16 <= lVar14)) {
-      if ((vec3_t *)(lVar13 + (longlong)pvVar11) == &local_3a0) {
+    if ((lVar13 < 0) || ((longlong)uVar14 <= lVar13)) {
+      if ((vec3_t *)(lVar12 + (longlong)pvVar10) == &local_3a0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                            ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
       }
-      fVar27 = *(float *)(lVar13 + 4 + (longlong)pvVar11);
-      fVar19 = ((vec3_t *)(lVar13 + (longlong)pvVar11))->v[0];
-      fVar25 = *(float *)(lVar13 + 8 + (longlong)pvVar11);
-      local_3a0.v[0] = fVar27 * fVar22 + fVar19 * fVar23 + fVar24 * fVar25;
-      local_3a0.v[1] = fVar27 * fVar23 + fVar17 * fVar19 + fVar24 * fVar25;
-      local_3a0.v[2] = fVar27 * fVar24 + fVar24 * fVar19 + auVar26._0_4_ * fVar25;
+      fVar25 = *(float *)(lVar12 + 4 + (longlong)pvVar10);
+      fVar17 = ((vec3_t *)(lVar12 + (longlong)pvVar10))->v[0];
+      fVar23 = *(float *)(lVar12 + 8 + (longlong)pvVar10);
+      local_3a0.v[0] = fVar25 * fVar20 + fVar17 * fVar21 + fVar22 * fVar23;
+      local_3a0.v[1] = fVar25 * fVar21 + fVar15 * fVar17 + fVar22 * fVar23;
+      local_3a0.v[2] = fVar25 * fVar22 + fVar22 * fVar17 + auVar24._0_4_ * fVar23;
     }
     else {
-      MatrixTransformVector((vec3_t *)(local_3b0 + (longlong)pvVar15),ptVar2,&local_3a0);
+      MatrixTransformVector((vec3_t *)(local_3b0 + (longlong)center),in2,&local_3a0);
     }
-    pdVar5 = DCONST_DVARBOOL_cg_drawPlayerLightSample;
-    *(float *)(local_1b8 + lVar13) = local_3a0.v[0] + local_3c8;
-    *(float *)(local_1b8 + lVar13 + 4) = local_3a0.v[1] + local_3c4;
-    *(float *)((longlong)afStack_1b0 + lVar13) = local_3a0.v[2] + local_3c0;
-    if (iVar3 == 0) {
-      *(undefined8 *)(local_298 + lVar13) = 0;
-      *(undefined4 *)((longlong)afStack_290 + lVar13) = 0;
+    pdVar4 = DCONST_DVARBOOL_cg_drawPlayerLightSample;
+    *(float *)(local_1b8 + lVar12) = local_3a0.v[0] + local_3c8;
+    *(float *)(local_1b8 + lVar12 + 4) = local_3a0.v[1] + local_3c4;
+    *(float *)((longlong)afStack_1b0 + lVar12) = local_3a0.v[2] + local_3c0;
+    if (iVar2 == 0) {
+      *(undefined8 *)(local_298 + lVar12) = 0;
+      *(undefined4 *)((longlong)afStack_290 + lVar12) = 0;
     }
-    else if (iVar3 == 1) {
-      *(undefined8 *)(local_298 + lVar13) = 0;
-      *(undefined4 *)((longlong)afStack_290 + lVar13) = 0x3f800000;
+    else if (iVar2 == 1) {
+      *(undefined8 *)(local_298 + lVar12) = 0;
+      *(undefined4 *)((longlong)afStack_290 + lVar12) = 0x3f800000;
     }
-    else if (iVar3 == 2) {
-      *(undefined8 *)(local_298 + lVar13) = *(undefined8 *)ptVar2;
-      *(undefined4 *)((longlong)afStack_290 + lVar13) =
-           *(undefined4 *)((longlong)&(pcVar9->refdef).view.axis + 8);
+    else if (iVar2 == 2) {
+      *(undefined8 *)(local_298 + lVar12) = *(undefined8 *)in2;
+      *(undefined4 *)((longlong)afStack_290 + lVar12) =
+           *(undefined4 *)((longlong)&(pcVar8->refdef).view.axis + 8);
     }
     else {
-      if (iVar3 == 3) {
-        *(uint *)(local_298 + lVar13) = *(uint *)ptVar2 ^ uVar8;
-        *(uint *)(local_298 + lVar13 + 4) =
-             *(uint *)((longlong)&(pcVar9->refdef).view.axis + 4) ^ uVar8;
-        fVar22 = (float)(*(uint *)((longlong)&(pcVar9->refdef).view.axis + 8) ^ uVar8);
+      if (iVar2 == 3) {
+        *(uint *)(local_298 + lVar12) = *(uint *)in2 ^ uVar7;
+        *(uint *)(local_298 + lVar12 + 4) =
+             *(uint *)((longlong)&(pcVar8->refdef).view.axis + 4) ^ uVar7;
+        fVar20 = (float)(*(uint *)((longlong)&(pcVar8->refdef).view.axis + 8) ^ uVar7);
       }
       else {
-        if (iVar3 != 4) goto LAB_141cfafd8;
-        auVar18 = ZEXT416((uint)SQRT(local_3a0.v[1] * local_3a0.v[1] +
+        if (iVar2 != 4) goto LAB_141cfafd8;
+        auVar16 = ZEXT416((uint)SQRT(local_3a0.v[1] * local_3a0.v[1] +
                                      local_3a0.v[0] * local_3a0.v[0] +
                                      local_3a0.v[2] * local_3a0.v[2]));
-        auVar4 = vcmpss_avx(auVar18,auVar28._0_16_,2);
-        auVar4 = vblendvps_avx(auVar18,auVar26._0_16_,auVar4);
-        fVar22 = auVar26._0_4_ / auVar4._0_4_;
-        *(float *)(local_298 + lVar13) = fVar22 * local_3a0.v[0];
-        *(float *)(local_298 + lVar13 + 4) = fVar22 * local_3a0.v[1];
-        fVar22 = fVar22 * local_3a0.v[2];
+        auVar3 = vcmpss_avx(auVar16,auVar26._0_16_,2);
+        auVar3 = vblendvps_avx(auVar16,auVar24._0_16_,auVar3);
+        fVar20 = auVar24._0_4_ / auVar3._0_4_;
+        *(float *)(local_298 + lVar12) = fVar20 * local_3a0.v[0];
+        *(float *)(local_298 + lVar12 + 4) = fVar20 * local_3a0.v[1];
+        fVar20 = fVar20 * local_3a0.v[2];
       }
-      *(float *)((longlong)afStack_290 + lVar13) = fVar22;
+      *(float *)((longlong)afStack_290 + lVar12) = fVar20;
     }
 LAB_141cfafd8:
     if (DCONST_DVARBOOL_cg_drawPlayerLightSample == (dvar_t *)0x0) {
@@ -781,32 +781,32 @@ LAB_141cfafd8:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_drawPlayerLightSample);
-    if (((pdVar5->current).enabled != false) &&
-       (CG_DebugSphere(pvVar15,fVar21,&colorYellow,1,1), iVar3 != 0)) {
-      local_390[0]._0_4_ = fVar21 * *(float *)(local_298 + lVar13) + *(float *)(local_1b8 + lVar13);
+    if (((pdVar4->current).enabled != false) &&
+       (CG_DebugSphere(center,fVar19,&colorYellow,1,1), iVar2 != 0)) {
+      local_390[0]._0_4_ = fVar19 * *(float *)(local_298 + lVar12) + *(float *)(local_1b8 + lVar12);
       local_390[0]._4_4_ =
-           fVar21 * *(float *)(local_298 + lVar13 + 4) + *(float *)(local_1b8 + lVar13 + 4);
+           fVar19 * *(float *)(local_298 + lVar12 + 4) + *(float *)(local_1b8 + lVar12 + 4);
       local_390[0]._8_4_ =
-           fVar21 * *(float *)((longlong)afStack_290 + lVar13) +
-           *(float *)((longlong)afStack_1b0 + lVar13);
-      CG_DebugLine(pvVar15,local_390,&colorRed,1,1);
+           fVar19 * *(float *)((longlong)afStack_290 + lVar12) +
+           *(float *)((longlong)afStack_1b0 + lVar12);
+      CG_DebugLine(center,local_390,&colorRed,1,1);
     }
-    pvVar15 = pvVar15 + 1;
-    lVar14 = lVar14 + 1;
-    lVar13 = lVar13 + 0xc;
+    center = center + 1;
+    lVar13 = lVar13 + 1;
+    lVar12 = lVar12 + 0xc;
     local_3b8 = local_3b8 + -1;
-    fVar22 = (float)((uint)fVar17 ^ uVar8);
-    uVar16 = local_3d0;
+    fVar20 = (float)((uint)fVar15 ^ uVar7);
+    uVar14 = local_3d0;
     if (local_3b8 == 0) {
-      pvVar11 = (vec3_t *)local_298;
-      if (iVar3 == 0) {
-        pvVar11 = (vec3_t *)0x0;
+      pvVar10 = (vec3_t *)local_298;
+      if (iVar2 == 0) {
+        pvVar10 = (vec3_t *)0x0;
       }
-      R_AllocLightSensors(0,(vec3_t *)local_1b8,0x12,fVar21,pvVar11);
-      pfVar10 = &local_3c8;
-      for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *(undefined1 *)pfVar10 = 0;
-        pfVar10 = (float *)((longlong)pfVar10 + 1);
+      R_AllocLightSensors(0,(vec3_t *)local_1b8,0x12,fVar19,pvVar10);
+      pfVar9 = &local_3c8;
+      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+        *(undefined1 *)pfVar9 = 0;
+        pfVar9 = (float *)((longlong)pfVar9 + 1);
       }
       return;
     }
@@ -818,11 +818,11 @@ LAB_141cfafd8:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LightSampler_Update(LocalClientNum_t param_1)
+void __cdecl CG_LightSampler_Update(LocalClientNum_t clientNum)
 
 {
-  CG_LightSampler_ProcessResults(param_1);
-  CG_LightSampler_AddSamples(param_1);
+  CG_LightSampler_ProcessResults(clientNum);
+  CG_LightSampler_AddSamples(clientNum);
   return;
 }
 

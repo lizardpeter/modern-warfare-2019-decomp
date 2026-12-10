@@ -16,101 +16,101 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1424227A0  LuaShared_LuaCall_GetDvarString  (luashared/luashared_dvar.cpp:35)
 
-int __cdecl LuaShared_LuaCall_GetDvarString(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarString(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
+  char *dvarName;
+  dvar_t *dvar;
   char *local_res10 [3];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarString( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarString( <dvarName> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 != 0) {
-    pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    pdVar4 = Dvar_FindVarByName(pcVar3);
-    if (pdVar4 == (dvar_t *)0x0) {
-      lua_pushnil(param_1);
+    dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    dvar = Dvar_FindVarByName(dvarName);
+    if (dvar == (dvar_t *)0x0) {
+      lua_pushnil(luaVM);
     }
     else {
-      bVar1 = LUI_Workers_QueueDvar_GetString(pdVar4,local_res10);
+      bVar1 = LUI_Workers_QueueDvar_GetString(dvar,local_res10);
       if (!bVar1) {
-        local_res10[0] = Dvar_GetStringSafe(pcVar3);
+        local_res10[0] = Dvar_GetStringSafe(dvarName);
       }
-      lua_pushstring(param_1,local_res10[0]);
+      lua_pushstring(luaVM,local_res10[0]);
     }
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (0 < iVar2) {
       return 1;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Dvar.GetDvarString( <dvarName> )");
+  luaL_error(luaVM,"USAGE: Dvar.GetDvarString( <dvarName> )");
 }
 
 
 // 1424228C0  LuaShared_LuaCall_GetDvarInt  (luashared/luashared_dvar.cpp:72)
 
-int __cdecl LuaShared_LuaCall_GetDvarInt(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarInt(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
-  ulong64 uVar5;
-  long64 lVar6;
-  double dVar7;
+  char *dvarName;
+  dvar_t *dvar;
+  ulong64 uVar3;
+  long64 lVar4;
+  double n;
   int local_res10 [2];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarInt( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarInt( <dvarName> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarInt( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarInt( <dvarName> )");
   }
-  pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pdVar4 = Dvar_FindVarByName(pcVar3);
-  if (pdVar4 == (dvar_t *)0x0) {
-    lua_pushnil(param_1);
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
+    lua_pushnil(luaVM);
   }
   else {
-    bVar1 = LUI_Workers_QueueDvar_GetInt(pdVar4,local_res10);
+    bVar1 = LUI_Workers_QueueDvar_GetInt(dvar,local_res10);
     if (bVar1) {
-      dVar7 = (double)local_res10[0];
+      n = (double)local_res10[0];
     }
-    else if (pdVar4->type == '\a') {
-      uVar5 = Dvar_GetUInt64Safe(pcVar3);
-      dVar7 = (double)(longlong)uVar5;
-      if ((longlong)uVar5 < 0) {
-        dVar7 = dVar7 + 1.8446744073709552e+19;
+    else if (dvar->type == '\a') {
+      uVar3 = Dvar_GetUInt64Safe(dvarName);
+      n = (double)(longlong)uVar3;
+      if ((longlong)uVar3 < 0) {
+        n = n + 1.8446744073709552e+19;
       }
     }
     else {
-      lVar6 = Dvar_GetInt64Safe(pcVar3);
-      dVar7 = (double)lVar6;
+      lVar4 = Dvar_GetInt64Safe(dvarName);
+      n = (double)lVar4;
     }
-    lua_pushnumber(param_1,dVar7);
+    lua_pushnumber(luaVM,n);
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -120,63 +120,63 @@ int __cdecl LuaShared_LuaCall_GetDvarInt(lua_State *param_1)
 
 // 142422A20  LuaShared_LuaCall_GetDvarFloat  (luashared/luashared_dvar.cpp:119)
 
-int __cdecl LuaShared_LuaCall_GetDvarFloat(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarFloat(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
+  char *dvarName;
+  dvar_t *dvar;
   float local_res10 [6];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarFloat( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarFloat( <dvarName> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 != 0) {
-    pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    pdVar4 = Dvar_FindVarByName(pcVar3);
-    if (pdVar4 == (dvar_t *)0x0) {
-      lua_pushnil(param_1);
+    dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    dvar = Dvar_FindVarByName(dvarName);
+    if (dvar == (dvar_t *)0x0) {
+      lua_pushnil(luaVM);
     }
     else {
-      bVar1 = LUI_Workers_QueueDvar_GetFloat(pdVar4,local_res10);
+      bVar1 = LUI_Workers_QueueDvar_GetFloat(dvar,local_res10);
       if (!bVar1) {
-        local_res10[0] = Dvar_GetFloatSafe(pcVar3);
+        local_res10[0] = Dvar_GetFloatSafe(dvarName);
       }
-      lua_pushnumber(param_1,(double)local_res10[0]);
+      lua_pushnumber(luaVM,(double)local_res10[0]);
     }
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (0 < iVar2) {
       return 1;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Dvar.GetDvarFloat( <dvarName> )");
+  luaL_error(luaVM,"USAGE: Dvar.GetDvarFloat( <dvarName> )");
 }
 
 
 // 142422B40  LuaShared_LuaCall_GetDvarVector3  (luashared/luashared_dvar.cpp:157)
 
-int __cdecl LuaShared_LuaCall_GetDvarVector3(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarVector3(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LuaShared_LuaCall_GetDvarVector3_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LuaShared_LuaCall_GetDvarVector3_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -189,121 +189,121 @@ int __cdecl LuaShared_LuaCall_GetDvarVector3(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LuaShared_LuaCall_GetDvarVector3_impl(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarVector3_impl(lua_State *luaVM)
 
 {
   uchar uVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
-  dvar_t *pdVar5;
+  char *dvarName;
+  dvar_t *dvar;
   undefined1 auStack_48 [32];
   char *local_28;
   vec3_t local_20;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 != 1) || (iVar3 = lua_isstring(param_1,1), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 != 1) || (iVar3 = lua_isstring(luaVM,1), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarVector3( ?<dvarName> )\n");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarVector3( ?<dvarName> )\n");
   }
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 != 1) || (iVar3 = lua_isstring(param_1,1), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 != 1) || (iVar3 = lua_isstring(luaVM,1), iVar3 == 0)) {
     return 0;
   }
-  pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pdVar5 = Dvar_FindVarByName(pcVar4);
-  if (pdVar5 == (dvar_t *)0x0) {
-    lua_pushnil(param_1);
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
+    lua_pushnil(luaVM);
     return 1;
   }
   local_20._0_8_ = 0;
   local_20.v[2] = 0.0;
-  uVar1 = pdVar5->type;
+  uVar1 = dvar->type;
   if (uVar1 != '\x03') {
     if (uVar1 == '\t') {
-      bVar2 = LUI_Workers_QueueDvar_GetString(pdVar5,&local_28);
+      bVar2 = LUI_Workers_QueueDvar_GetString(dvar,&local_28);
       if (bVar2) {
         bVar2 = Dvar_ConvertStringToVec3(local_28,&local_20);
       }
       else {
-        bVar2 = Dvar_ConvertStringToVec3((pdVar5->current).string,&local_20);
+        bVar2 = Dvar_ConvertStringToVec3((dvar->current).string,&local_20);
       }
       if (!bVar2) {
-        Dvar_DevGetUnobfuscatedName(pcVar4);
+        Dvar_DevGetUnobfuscatedName(dvarName);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Dvar.GetDvarVector3: Dvar %s \'%s\' isn\'t parsable as a vector\n");
+        luaL_error(luaVM,"Dvar.GetDvarVector3: Dvar %s \'%s\' isn\'t parsable as a vector\n");
       }
       goto LAB_142423e12;
     }
     if (uVar1 != '\v') goto LAB_142423e12;
   }
-  local_20._0_8_ = *(undefined8 *)&pdVar5->current;
-  local_20.v[2] = *(float *)((longlong)&pdVar5->current + 8);
+  local_20._0_8_ = *(undefined8 *)&dvar->current;
+  local_20.v[2] = *(float *)((longlong)&dvar->current + 8);
 LAB_142423e12:
-  lua_createtable(param_1,0,3);
-  LuaShared_SetTableNumber("x",(double)local_20.v[0],param_1);
-  LuaShared_SetTableNumber("y",(double)local_20.v[1],param_1);
-  LuaShared_SetTableNumber("z",(double)local_20.v[2],param_1);
+  lua_createtable(luaVM,0,3);
+  LuaShared_SetTableNumber("x",(double)local_20.v[0],luaVM);
+  LuaShared_SetTableNumber("y",(double)local_20.v[1],luaVM);
+  LuaShared_SetTableNumber("z",(double)local_20.v[2],luaVM);
   return 1;
 }
 
 
 // 142422BA0  LuaShared_LuaCall_GetDvarBool  (luashared/luashared_dvar.cpp:217)
 
-int __cdecl LuaShared_LuaCall_GetDvarBool(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarBool(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
+  char *dvarName;
+  dvar_t *dvar;
   bool local_res10 [8];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarBool( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarBool( <dvarName> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 != 0) {
-    pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    pdVar4 = Dvar_FindVarByName(pcVar3);
-    if (pdVar4 == (dvar_t *)0x0) {
-      lua_pushnil(param_1);
+    dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    dvar = Dvar_FindVarByName(dvarName);
+    if (dvar == (dvar_t *)0x0) {
+      lua_pushnil(luaVM);
     }
     else {
-      bVar1 = LUI_Workers_QueueDvar_GetBool(pdVar4,local_res10);
+      bVar1 = LUI_Workers_QueueDvar_GetBool(dvar,local_res10);
       if (!bVar1) {
-        if (pdVar4->type == '\x05') {
-          iVar2 = Dvar_GetIntSafe(pcVar3);
+        if (dvar->type == '\x05') {
+          iVar2 = Dvar_GetIntSafe(dvarName);
           local_res10[0] = iVar2 != 0;
         }
         else {
-          local_res10[0] = Dvar_GetBoolSafe(pcVar3);
+          local_res10[0] = Dvar_GetBoolSafe(dvarName);
         }
       }
-      lua_pushboolean(param_1,(uint)local_res10[0]);
+      lua_pushboolean(luaVM,(uint)local_res10[0]);
     }
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (0 < iVar2) {
       return 1;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Dvar.GetDvarBool( <dvarName> )");
+  luaL_error(luaVM,"USAGE: Dvar.GetDvarBool( <dvarName> )");
 }
 
 
 // 142423B20  LUA_FindEnumIndex  (luashared/luashared_dvar.cpp:252)
 
-int __cdecl LUA_FindEnumIndex(int param_1,dvar_t *param_2,char *param_3)
+int __cdecl LUA_FindEnumIndex(int enumSize,dvar_t *enumDvar,char *enumString)
 
 {
   char **ppcVar1;
@@ -311,17 +311,17 @@ int __cdecl LUA_FindEnumIndex(int param_1,dvar_t *param_2,char *param_3)
   ulonglong uVar3;
   
   uVar2 = 0;
-  if (0 < param_1) {
-    ppcVar1 = (param_2->domain).enumeration.strings;
+  if (0 < enumSize) {
+    ppcVar1 = (enumDvar->domain).enumeration.strings;
     uVar3 = uVar2;
     do {
-      if (param_3 == *ppcVar1) {
+      if (enumString == *ppcVar1) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
       uVar2 = uVar2 + 1;
       ppcVar1 = ppcVar1 + 1;
-    } while ((longlong)uVar2 < (longlong)param_1);
+    } while ((longlong)uVar2 < (longlong)enumSize);
   }
   return 0;
 }
@@ -329,52 +329,52 @@ int __cdecl LUA_FindEnumIndex(int param_1,dvar_t *param_2,char *param_3)
 
 // 142422CE0  LuaShared_LuaCall_GetDvarEnumNext  (luashared/luashared_dvar.cpp:274)
 
-int __cdecl LuaShared_LuaCall_GetDvarEnumNext(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarEnumNext(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   char *pcVar3;
-  dvar_t *pdVar4;
+  dvar_t *enumDvar;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarEnumNext( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarEnumNext( <dvarName> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarEnumNext( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarEnumNext( <dvarName> )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-      pdVar4 = Dvar_FindVarByName(pcVar3);
-      if ((pdVar4 != (dvar_t *)0x0) && (pdVar4->type == '\b')) {
+      pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+      enumDvar = Dvar_FindVarByName(pcVar3);
+      if ((enumDvar != (dvar_t *)0x0) && (enumDvar->type == '\b')) {
         pcVar3 = Dvar_GetVariantString(pcVar3);
-        iVar1 = (pdVar4->domain).enumeration.stringCount;
+        iVar1 = (enumDvar->domain).enumeration.stringCount;
         if (iVar1 == 0) {
           iVar1 = 0;
         }
         else {
-          iVar2 = LUA_FindEnumIndex(iVar1,pdVar4,pcVar3);
+          iVar2 = LUA_FindEnumIndex(iVar1,enumDvar,pcVar3);
           iVar1 = (iVar2 + 1) % iVar1;
         }
-        lua_pushstring(param_1,(pdVar4->domain).enumeration.strings[iVar1]);
+        lua_pushstring(luaVM,(enumDvar->domain).enumeration.strings[iVar1]);
         goto LAB_142422db5;
       }
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_142422db5:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -384,52 +384,52 @@ LAB_142422db5:
 
 // 142422E40  LuaShared_LuaCall_GetDvarEnumPrev  (luashared/luashared_dvar.cpp:330)
 
-int __cdecl LuaShared_LuaCall_GetDvarEnumPrev(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarEnumPrev(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   char *pcVar3;
-  dvar_t *pdVar4;
+  dvar_t *enumDvar;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarEnumPrev( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarEnumPrev( <dvarName> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarEnumPrev( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarEnumPrev( <dvarName> )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-      pdVar4 = Dvar_FindVarByName(pcVar3);
-      if ((pdVar4 != (dvar_t *)0x0) && (pdVar4->type == '\b')) {
+      pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+      enumDvar = Dvar_FindVarByName(pcVar3);
+      if ((enumDvar != (dvar_t *)0x0) && (enumDvar->type == '\b')) {
         pcVar3 = Dvar_GetVariantString(pcVar3);
-        iVar1 = (pdVar4->domain).enumeration.stringCount;
+        iVar1 = (enumDvar->domain).enumeration.stringCount;
         if (iVar1 == 0) {
           iVar1 = 0;
         }
         else {
-          iVar2 = LUA_FindEnumIndex(iVar1,pdVar4,pcVar3);
+          iVar2 = LUA_FindEnumIndex(iVar1,enumDvar,pcVar3);
           iVar1 = (iVar2 + -1 + iVar1) % iVar1;
         }
-        lua_pushstring(param_1,(pdVar4->domain).enumeration.strings[iVar1]);
+        lua_pushstring(luaVM,(enumDvar->domain).enumeration.strings[iVar1]);
         goto LAB_142422f18;
       }
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_142422f18:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -439,58 +439,57 @@ LAB_142422f18:
 
 // 142422FA0  LuaShared_LuaCall_GetDvarEnumList  (luashared/luashared_dvar.cpp:387)
 
-int __cdecl LuaShared_LuaCall_GetDvarEnumList(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarEnumList(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
+  char *dvarName;
+  dvar_t *pdVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarEnumList( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarEnumList( <dvarName> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarEnumList( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarEnumList( <dvarName> )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 1) && (iVar1 = lua_isstring(param_1,1), iVar1 != 0)) {
-    pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    pdVar3 = Dvar_FindVarByName(pcVar2);
-    if ((pdVar3 != (dvar_t *)0x0) && (pdVar3->type == '\b')) {
-      iVar1 = (pdVar3->domain).enumeration.stringCount;
-      lVar4 = (longlong)iVar1;
-      lua_pushinteger(param_1,1);
-      lua_createtable(param_1,iVar1,0);
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 1) && (iVar1 = lua_isstring(luaVM,1), iVar1 != 0)) {
+    dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    pdVar2 = Dvar_FindVarByName(dvarName);
+    if ((pdVar2 != (dvar_t *)0x0) && (pdVar2->type == '\b')) {
+      iVar1 = (pdVar2->domain).enumeration.stringCount;
+      lVar3 = (longlong)iVar1;
+      lua_pushinteger(luaVM,1);
+      lua_createtable(luaVM,iVar1,0);
       iVar1 = 1;
-      if (0 < lVar4) {
-        lVar5 = 0;
+      if (0 < lVar3) {
+        lVar4 = 0;
         do {
-          lua_pushstring(param_1,*(char **)(lVar5 + (longlong)(pdVar3->domain).enumeration.strings))
-          ;
-          lua_rawseti(param_1,-2,iVar1);
+          lua_pushstring(luaVM,*(char **)(lVar4 + (longlong)(pdVar2->domain).enumeration.strings));
+          lua_rawseti(luaVM,-2,iVar1);
           iVar1 = iVar1 + 1;
-          lVar5 = lVar5 + 8;
-          lVar4 = lVar4 + -1;
-        } while (lVar4 != 0);
+          lVar4 = lVar4 + 8;
+          lVar3 = lVar3 + -1;
+        } while (lVar3 != 0);
       }
       goto LAB_1424230a1;
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_1424230a1:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -498,42 +497,42 @@ LAB_1424230a1:
 
 // 142423140  LuaShared_LuaCall_GetDvarType  (luashared/luashared_dvar.cpp:437)
 
-int __cdecl LuaShared_LuaCall_GetDvarType(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarType(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
+  char *dvarName;
+  dvar_t *pdVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarType( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarType( <dvarName> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.GetDvarType( <dvarName> )");
+    luaL_error(luaVM,"USAGE: Dvar.GetDvarType( <dvarName> )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-      pdVar3 = Dvar_FindVarByName(pcVar2);
-      if (pdVar3 != (dvar_t *)0x0) {
-        lua_pushinteger(param_1,(ulonglong)pdVar3->type);
+      dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+      pdVar2 = Dvar_FindVarByName(dvarName);
+      if (pdVar2 != (dvar_t *)0x0) {
+        lua_pushinteger(luaVM,(ulonglong)pdVar2->type);
         goto LAB_1424231cf;
       }
     }
   }
-  lua_pushnil(param_1);
+  lua_pushnil(luaVM);
 LAB_1424231cf:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -543,32 +542,32 @@ LAB_1424231cf:
 
 // 142423240  LuaShared_LuaCall_DvarExists  (luashared/luashared_dvar.cpp:476)
 
-int __cdecl LuaShared_LuaCall_DvarExists(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DvarExists(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
-  uint uVar4;
+  char *dvarName;
+  dvar_t *pdVar2;
+  uint b;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-      pdVar3 = Dvar_FindVarByName(pcVar2);
-      uVar4 = (uint)(pdVar3 != (dvar_t *)0x0);
+      dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+      pdVar2 = Dvar_FindVarByName(dvarName);
+      b = (uint)(pdVar2 != (dvar_t *)0x0);
       goto LAB_142423284;
     }
   }
-  uVar4 = 0;
+  b = 0;
 LAB_142423284:
-  lua_pushboolean(param_1,uVar4);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -582,7 +581,7 @@ LAB_142423284:
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl LuaShared_LuaCall_CheckDvarAccessAllowed(lua_State *param_1,dvar_t *param_2)
+void __cdecl LuaShared_LuaCall_CheckDvarAccessAllowed(lua_State *luaVM,dvar_t *dvar)
 
 {
   uint uVar1;
@@ -590,7 +589,7 @@ void __cdecl LuaShared_LuaCall_CheckDvarAccessAllowed(lua_State *param_1,dvar_t 
   bool bVar3;
   
   pdVar2 = DCONST_DVARBOOL_lua_enableDvarModifiedFlagCheck;
-  if (param_2 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_dvar.cpp",0x1fa,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
@@ -614,12 +613,12 @@ void __cdecl LuaShared_LuaCall_CheckDvarAccessAllowed(lua_State *param_1,dvar_t 
     }
   }
   if (((pdVar2->current).enabled != false) &&
-     ((param_2->flags &
+     ((dvar->flags &
       ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                 0x41c)) != 0)) {
-    Dvar_DevGetUnobfuscatedName(param_2->name);
+    Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "LUI Not allowed to set dvar \'%s\' at this time. This will cause performance issues and could deadlock. Assign to Code - UI"
               );
   }
@@ -631,53 +630,53 @@ void __cdecl LuaShared_LuaCall_CheckDvarAccessAllowed(lua_State *param_1,dvar_t 
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_SetDvarString(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarString(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
+  char *dvarName;
+  char *value;
+  dvar_t *dvar;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarString( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarString( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarString( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarString( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarString( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarString( <dvarName> <dvarValue> )");
   }
-  pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  pdVar4 = Dvar_FindVarByName(pcVar2);
-  if (pdVar4 == (dvar_t *)0x0) {
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  value = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
     iVar1 = 0;
   }
   else {
-    if ((pdVar4->flags &
+    if ((dvar->flags &
         ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x41c)) == 0) {
-      LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar4);
-      Dvar_SetString_Internal(pdVar4,pcVar3);
+      LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+      Dvar_SetString_Internal(dvar,value);
     }
     else {
-      LUI_Workers_QueueDvar_SetString(pdVar4,pcVar3,false);
+      LUI_Workers_QueueDvar_SetString(dvar,value,false);
     }
     iVar1 = 1;
   }
-  lua_pushboolean(param_1,iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -689,53 +688,53 @@ int __cdecl LuaShared_LuaCall_SetDvarString(lua_State *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_SetDvarInt(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarInt(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
-  float fVar4;
+  char *dvarName;
+  dvar_t *dvar;
+  float fVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarInt( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarInt( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarInt( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarInt( <dvarName> <dvarValue> )");
   }
-  pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  iVar1 = lua_isnumber(param_1,2);
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarInt( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarInt( <dvarName> <dvarValue> )");
   }
-  fVar4 = lua_tonumber32(param_1,2);
-  pdVar3 = Dvar_FindVarByName(pcVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  fVar2 = lua_tonumber32(luaVM,2);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
     iVar1 = 0;
   }
   else {
-    if ((pdVar3->flags &
+    if ((dvar->flags &
         ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x41c)) == 0) {
-      LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar3);
-      Dvar_SetInt_Internal(pdVar3,(int)fVar4);
+      LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+      Dvar_SetInt_Internal(dvar,(int)fVar2);
     }
     else {
-      LUI_Workers_QueueDvar_SetInt(pdVar3,(int)fVar4,false);
+      LUI_Workers_QueueDvar_SetInt(dvar,(int)fVar2,false);
     }
     iVar1 = 1;
   }
-  lua_pushboolean(param_1,iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -747,53 +746,53 @@ int __cdecl LuaShared_LuaCall_SetDvarInt(lua_State *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_SetDvarFloat(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarFloat(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
-  float fVar4;
+  char *dvarName;
+  dvar_t *dvar;
+  float value;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarFloat( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarFloat( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarFloat( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarFloat( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarFloat( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarFloat( <dvarName> <dvarValue> )");
   }
-  pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  fVar4 = lua_tonumber32(param_1,2);
-  pdVar3 = Dvar_FindVarByName(pcVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  value = lua_tonumber32(luaVM,2);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
     iVar1 = 0;
   }
   else {
-    if ((pdVar3->flags &
+    if ((dvar->flags &
         ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x41c)) == 0) {
-      LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar3);
-      Dvar_SetFloat_Internal(pdVar3,fVar4);
+      LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+      Dvar_SetFloat_Internal(dvar,value);
     }
     else {
-      LUI_Workers_QueueDvar_SetFloat(pdVar3,fVar4,false);
+      LUI_Workers_QueueDvar_SetFloat(dvar,value,false);
     }
     iVar1 = 1;
   }
-  lua_pushboolean(param_1,iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -805,52 +804,52 @@ int __cdecl LuaShared_LuaCall_SetDvarFloat(lua_State *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_SetDvarBool(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarBool(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
+  char *dvarName;
+  dvar_t *dvar;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarBool( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarBool( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarBool( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarBool( <dvarName> <dvarValue> )");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarBool( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarBool( <dvarName> <dvarValue> )");
   }
-  pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  iVar1 = lua_toboolean(param_1,2);
-  pdVar3 = Dvar_FindVarByName(pcVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  iVar1 = lua_toboolean(luaVM,2);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
     iVar1 = 0;
   }
   else {
-    if ((pdVar3->flags &
+    if ((dvar->flags &
         ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x41c)) == 0) {
-      LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar3);
-      Dvar_SetBool_Internal(pdVar3,iVar1 != 0);
+      LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+      Dvar_SetBool_Internal(dvar,iVar1 != 0);
     }
     else {
-      LUI_Workers_QueueDvar_SetBool(pdVar3,iVar1 != 0,false);
+      LUI_Workers_QueueDvar_SetBool(dvar,iVar1 != 0,false);
     }
     iVar1 = 1;
   }
-  lua_pushboolean(param_1,iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -860,18 +859,18 @@ int __cdecl LuaShared_LuaCall_SetDvarBool(lua_State *param_1)
 
 // 142423930  LuaShared_LuaCall_SetDvarColor  (luashared/luashared_dvar.cpp:726)
 
-int __cdecl LuaShared_LuaCall_SetDvarColor(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarColor(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LuaShared_LuaCall_SetDvarColor_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LuaShared_LuaCall_SetDvarColor_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -883,81 +882,81 @@ int __cdecl LuaShared_LuaCall_SetDvarColor(lua_State *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_SetDvarColor_impl(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarColor_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  dvar_t *pdVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  char *dvarName;
+  dvar_t *dvar;
+  float r;
+  float g;
+  float b;
+  float a;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Dvar.SetDvarColor( <dvarName> <dvarRedValue> <dvarGreenValue> <dvarBlueValue> <dvarAlphaValue> )"
               );
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Dvar.SetDvarColor( <dvarName> <dvarRedValue> <dvarGreenValue> <dvarBlueValue> <dvarAlphaValue> )"
               );
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Dvar.SetDvarColor( <dvarName> <dvarRedValue> <dvarGreenValue> <dvarBlueValue> <dvarAlphaValue> )"
               );
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Dvar.SetDvarColor( <dvarName> <dvarRedValue> <dvarGreenValue> <dvarBlueValue> <dvarAlphaValue> )"
               );
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Dvar.SetDvarColor( <dvarName> <dvarRedValue> <dvarGreenValue> <dvarBlueValue> <dvarAlphaValue> )"
               );
   }
-  iVar1 = lua_isnumber(param_1,5);
+  iVar1 = lua_isnumber(luaVM,5);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Dvar.SetDvarColor( <dvarName> <dvarRedValue> <dvarGreenValue> <dvarBlueValue> <dvarAlphaValue> )"
               );
   }
-  pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  fVar4 = lua_tonumber32(param_1,2);
-  fVar5 = lua_tonumber32(param_1,3);
-  fVar6 = lua_tonumber32(param_1,4);
-  fVar7 = lua_tonumber32(param_1,5);
-  pdVar3 = Dvar_FindVarByName(pcVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  r = lua_tonumber32(luaVM,2);
+  g = lua_tonumber32(luaVM,3);
+  b = lua_tonumber32(luaVM,4);
+  a = lua_tonumber32(luaVM,5);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
     iVar1 = 0;
   }
   else {
-    if ((pdVar3->flags &
+    if ((dvar->flags &
         ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x41c)) == 0) {
-      LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar3);
-      Dvar_SetColor_Internal(pdVar3,fVar4,fVar5,fVar6,fVar7);
+      LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+      Dvar_SetColor_Internal(dvar,r,g,b,a);
     }
     else {
-      LUI_Workers_QueueDvar_SetColor(pdVar3,fVar4,fVar5,fVar6,fVar7,false);
+      LUI_Workers_QueueDvar_SetColor(dvar,r,g,b,a,false);
     }
     iVar1 = 1;
   }
-  lua_pushboolean(param_1,iVar1);
+  lua_pushboolean(luaVM,iVar1);
   return 1;
 }
 
@@ -966,60 +965,60 @@ int __cdecl LuaShared_LuaCall_SetDvarColor_impl(lua_State *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_ResetDvar(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_ResetDvar(lua_State *luaVM)
 
 {
   uchar uVar1;
   int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
+  char *dvarName;
+  dvar_t *dvar;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.ResetDvar( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.ResetDvar( <dvarName> <dvarValue> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.ResetDvarString( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.ResetDvarString( <dvarName> <dvarValue> )");
   }
-  pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pdVar4 = Dvar_FindVarByName(pcVar3);
-  if (pdVar4 == (dvar_t *)0x0) {
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  dvar = Dvar_FindVarByName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
 LAB_142423a7f:
     iVar2 = 0;
   }
   else {
-    if ((pdVar4->flags &
+    if ((dvar->flags &
         ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x41c)) != 0) goto LAB_142423a89;
-    uVar1 = pdVar4->type;
+    uVar1 = dvar->type;
     if (uVar1 == '\0') {
-      Dvar_SetBool_Internal(pdVar4,(pdVar4->reset).enabled);
+      Dvar_SetBool_Internal(dvar,(dvar->reset).enabled);
       iVar2 = 1;
     }
     else if (uVar1 == '\x01') {
-      Dvar_SetFloat_Internal(pdVar4,(pdVar4->reset).value);
+      Dvar_SetFloat_Internal(dvar,(dvar->reset).value);
       iVar2 = 1;
     }
     else if (uVar1 == '\x05') {
-      Dvar_SetInt_Internal(pdVar4,(pdVar4->reset).integer);
+      Dvar_SetInt_Internal(dvar,(dvar->reset).integer);
       iVar2 = 1;
     }
     else {
       if (uVar1 != '\t') goto LAB_142423a7f;
-      Dvar_SetString_Internal(pdVar4,(pdVar4->reset).string);
+      Dvar_SetString_Internal(dvar,(dvar->reset).string);
       iVar2 = 1;
     }
   }
-  lua_pushboolean(param_1,iVar2);
+  lua_pushboolean(luaVM,iVar2);
 LAB_142423a89:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1029,57 +1028,57 @@ LAB_142423a89:
 
 // 1424225F0  LuaShared_LuaCall_GetDvarDefaultValue  (luashared/luashared_dvar.cpp:839)
 
-int __cdecl LuaShared_LuaCall_GetDvarDefaultValue(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_GetDvarDefaultValue(lua_State *luaVM)
 
 {
   uchar uVar1;
   int iVar2;
-  char *pcVar3;
-  dvar_t *pdVar4;
-  uint uVar5;
+  char *dvarName;
+  dvar_t *pdVar3;
+  uint b;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.ResetDvar( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.ResetDvar( <dvarName> <dvarValue> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.ResetDvarString( <dvarName> <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.ResetDvarString( <dvarName> <dvarValue> )");
   }
-  pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pdVar4 = Dvar_FindVarByName(pcVar3);
-  if (pdVar4 == (dvar_t *)0x0) {
-    lua_pushnil(param_1);
+  dvarName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  pdVar3 = Dvar_FindVarByName(dvarName);
+  if (pdVar3 == (dvar_t *)0x0) {
+    lua_pushnil(luaVM);
     goto LAB_1424226bc;
   }
-  uVar1 = pdVar4->type;
+  uVar1 = pdVar3->type;
   if (uVar1 == '\0') {
-    uVar5 = (uint)(pdVar4->reset).color[0];
+    b = (uint)(pdVar3->reset).color[0];
   }
   else {
     if (uVar1 == '\x01') {
-      lua_pushnumber(param_1,(double)(pdVar4->reset).value);
+      lua_pushnumber(luaVM,(double)(pdVar3->reset).value);
       goto LAB_1424226bc;
     }
     if ((uVar1 == '\x05') || (uVar1 == '\b')) {
-      lua_pushnumber(param_1,(double)(pdVar4->reset).integer);
+      lua_pushnumber(luaVM,(double)(pdVar3->reset).integer);
       goto LAB_1424226bc;
     }
     if (uVar1 == '\t') {
-      lua_pushstring(param_1,(pdVar4->reset).string);
+      lua_pushstring(luaVM,(pdVar3->reset).string);
       goto LAB_1424226bc;
     }
-    uVar5 = 0;
+    b = 0;
   }
-  lua_pushboolean(param_1,uVar5);
+  lua_pushboolean(luaVM,b);
 LAB_1424226bc:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1089,18 +1088,18 @@ LAB_1424226bc:
 
 // 142422740  LuaShared_LuaCall_SetDvarLatch  (luashared/luashared_dvar.cpp:902)
 
-int __cdecl LuaShared_LuaCall_SetDvarLatch(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarLatch(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LuaShared_LuaCall_SetDvarLatch_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LuaShared_LuaCall_SetDvarLatch_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1112,103 +1111,103 @@ int __cdecl LuaShared_LuaCall_SetDvarLatch(lua_State *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-int __cdecl LuaShared_LuaCall_SetDvarLatch_impl(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_SetDvarLatch_impl(lua_State *luaVM)
 
 {
   double dVar1;
   int iVar2;
   char *pcVar3;
-  dvar_t *pdVar4;
-  float fVar5;
+  dvar_t *dvar;
+  float value;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Dvar.SetDvarLatch( <dvarName>, <dvarValue> )");
+    luaL_error(luaVM,"USAGE: Dvar.SetDvarLatch( <dvarName>, <dvarValue> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Wrong type for dvar name, expected string.");
+    luaL_error(luaVM,"Wrong type for dvar name, expected string.");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 == 0) {
-      iVar2 = lua_type(param_1,2);
+      iVar2 = lua_type(luaVM,2);
       if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "Wrong type for dvar value, only strings, numbers and booleans are supported for now."
                   );
       }
     }
   }
-  pcVar3 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-  pdVar4 = Dvar_FindVarByName(pcVar3);
-  if (pdVar4 != (dvar_t *)0x0) {
-    iVar2 = lua_isstring(param_1,2);
-    if ((iVar2 != 0) && ((byte)(pdVar4->type - 8) < 2)) {
-      pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-      if ((pdVar4->flags &
+  pcVar3 = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+  dvar = Dvar_FindVarByName(pcVar3);
+  if (dvar != (dvar_t *)0x0) {
+    iVar2 = lua_isstring(luaVM,2);
+    if ((iVar2 != 0) && ((byte)(dvar->type - 8) < 2)) {
+      pcVar3 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+      if ((dvar->flags &
           ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                     + 0x41c)) == 0) {
-        LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar4);
-        Dvar_SetStringFromSource(pdVar4,pcVar3,DVAR_SOURCE_EXTERNAL);
+        LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+        Dvar_SetStringFromSource(dvar,pcVar3,DVAR_SOURCE_EXTERNAL);
         iVar2 = 1;
       }
       else {
-        LUI_Workers_QueueDvar_SetString(pdVar4,pcVar3,true);
+        LUI_Workers_QueueDvar_SetString(dvar,pcVar3,true);
         iVar2 = 1;
       }
       goto LAB_1424244be;
     }
-    iVar2 = lua_type(param_1,2);
-    if ((iVar2 == 1) && (pdVar4->type == '\0')) {
-      iVar2 = lua_toboolean(param_1,2);
-      if ((pdVar4->flags &
+    iVar2 = lua_type(luaVM,2);
+    if ((iVar2 == 1) && (dvar->type == '\0')) {
+      iVar2 = lua_toboolean(luaVM,2);
+      if ((dvar->flags &
           ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                     + 0x41c)) == 0) {
-        LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar4);
-        Dvar_SetBoolFromSource(pdVar4,iVar2 != 0,DVAR_SOURCE_EXTERNAL);
+        LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+        Dvar_SetBoolFromSource(dvar,iVar2 != 0,DVAR_SOURCE_EXTERNAL);
         iVar2 = 1;
       }
       else {
-        LUI_Workers_QueueDvar_SetBool(pdVar4,iVar2 != 0,true);
+        LUI_Workers_QueueDvar_SetBool(dvar,iVar2 != 0,true);
         iVar2 = 1;
       }
       goto LAB_1424244be;
     }
-    iVar2 = lua_isnumber(param_1,2);
-    if ((iVar2 != 0) && ((pdVar4->type - 1 & 0xfb) == 0)) {
-      dVar1 = lua_tonumber(param_1,2);
-      if (pdVar4->type == '\x01') {
-        fVar5 = (float)dVar1;
-        if ((pdVar4->flags &
+    iVar2 = lua_isnumber(luaVM,2);
+    if ((iVar2 != 0) && ((dvar->type - 1 & 0xfb) == 0)) {
+      dVar1 = lua_tonumber(luaVM,2);
+      if (dvar->type == '\x01') {
+        value = (float)dVar1;
+        if ((dvar->flags &
             ~*(uint *)(*(longlong *)
                         ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c))
             == 0) {
-          LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar4);
-          Dvar_SetFloatFromSource(pdVar4,fVar5,DVAR_SOURCE_EXTERNAL);
+          LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+          Dvar_SetFloatFromSource(dvar,value,DVAR_SOURCE_EXTERNAL);
           iVar2 = 1;
         }
         else {
-          LUI_Workers_QueueDvar_SetFloat(pdVar4,fVar5,true);
+          LUI_Workers_QueueDvar_SetFloat(dvar,value,true);
           iVar2 = 1;
         }
         goto LAB_1424244be;
       }
-      if (pdVar4->type == '\x05') {
-        if ((pdVar4->flags &
+      if (dvar->type == '\x05') {
+        if ((dvar->flags &
             ~*(uint *)(*(longlong *)
                         ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c))
             == 0) {
-          LuaShared_LuaCall_CheckDvarAccessAllowed(param_1,pdVar4);
-          Dvar_SetIntFromSource(pdVar4,(int)dVar1,DVAR_SOURCE_EXTERNAL);
+          LuaShared_LuaCall_CheckDvarAccessAllowed(luaVM,dvar);
+          Dvar_SetIntFromSource(dvar,(int)dVar1,DVAR_SOURCE_EXTERNAL);
           iVar2 = 1;
         }
         else {
-          LUI_Workers_QueueDvar_SetInt(pdVar4,(int)dVar1,true);
+          LUI_Workers_QueueDvar_SetInt(dvar,(int)dVar1,true);
           iVar2 = 1;
         }
         goto LAB_1424244be;
@@ -1217,18 +1216,18 @@ int __cdecl LuaShared_LuaCall_SetDvarLatch_impl(lua_State *param_1)
   }
   iVar2 = 0;
 LAB_1424244be:
-  lua_pushboolean(param_1,iVar2);
+  lua_pushboolean(luaVM,iVar2);
   return 1;
 }
 
 
 // 1424245A0  LuaShared_RegisterDvarFunctions  (luashared/luashared_dvar.cpp:970)
 
-void __cdecl LuaShared_RegisterDvarFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterDvarFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Dvar",s_dvarFunctions);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Dvar",s_dvarFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

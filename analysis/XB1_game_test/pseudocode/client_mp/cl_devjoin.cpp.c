@@ -4,19 +4,19 @@
 // global DVARBOOL_systemlink 14cdca050 HighGlobal dvar_t * (8)
 // global s_status 148cbc2e0 HighGlobal DevJoinStatus (4)
 
-void __cdecl CL_DevJoin_Init(char *param_1)
+void __cdecl CL_DevJoin_Init(char *hostName)
 
 {
   longlong lVar1;
   
-  if (param_1 != (char *)0x0) {
+  if (hostName != (char *)0x0) {
     lVar1 = -1;
     do {
       lVar1 = lVar1 + 1;
-    } while (param_1[lVar1] != '\0');
+    } while (hostName[lVar1] != '\0');
     if ((int)lVar1 != 0) {
       Dvar_SetBool_Internal(DVARBOOL_systemlink,true);
-      Core_strcpy(s_hostName,0x400,param_1);
+      Core_strcpy(s_hostName,0x400,hostName);
       s_status = DEV_JOIN_INITIALIZED;
       return;
     }
@@ -77,7 +77,7 @@ void __cdecl CL_DevJoin_Start(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_DevJoin_Frame(LocalClientNum_t param_1)
+void __cdecl CL_DevJoin_Frame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -91,13 +91,13 @@ void __cdecl CL_DevJoin_Frame(LocalClientNum_t param_1)
   
   local_98 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  if ((s_status == DEV_JOIN_ACTIVE) && (bVar1 = CL_Mgr_IsClientActive(param_1), bVar1)) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  if ((s_status == DEV_JOIN_ACTIVE) && (bVar1 = CL_Mgr_IsClientActive(localClientNum), bVar1)) {
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     DVar3 = dwGetLogOnStatus(iVar2);
     if (DVar3 != DW_LIVE_CONNECTING) {
       iVar2 = Sys_Milliseconds();
       if (s_nextBroadcastTimeMS < iVar2) {
-        CL_MainMP_LocalServers(param_1);
+        CL_MainMP_LocalServers(localClientNum);
         iVar2 = Sys_Milliseconds();
         s_nextBroadcastTimeMS = iVar2 + 5000;
       }
@@ -109,7 +109,7 @@ void __cdecl CL_DevJoin_Frame(LocalClientNum_t param_1)
             s_status = DEV_JOIN_COMPLETE;
             XSESSION_INFO::XSESSION_INFO
                       (&local_88,&cls.localServers[iVar2].xninfo,&cls.localServers[iVar2].xnaddr);
-            Party_StartLANServerJoin(param_1,&local_88);
+            Party_StartLANServerJoin(localClientNum,&local_88);
             bdSecurityKey::~bdSecurityKey(&local_88.m_security.m_key);
             bdSecurityID::~bdSecurityID(&local_88.m_security.m_id);
             return;
@@ -135,7 +135,7 @@ bool __cdecl CL_DevJoin_IsEnabled(void)
 
 // 140441620  I_stricmp  (<external>/workspace/iw8/shared/codware/core/core_string.h:250)
 
-int __cdecl I_stricmp(char *param_1,char *param_2)
+int __cdecl I_stricmp(char *s0,char *s1)
 
 {
   byte bVar1;
@@ -145,19 +145,19 @@ int __cdecl I_stricmp(char *param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    lVar5 = (longlong)param_1 - (longlong)param_2;
+  if (s1 != (char *)0x0) {
+    lVar5 = (longlong)s0 - (longlong)s1;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = s1[lVar5];
       uVar3 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *s1;
+      s1 = s1 + 1;
       if (lVar6 == 0) {
         return 0;
       }

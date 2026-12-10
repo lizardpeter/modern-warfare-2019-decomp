@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall xbox::services::custom_output::add_log(custom_output *this,log_entry *param_1)
+void __thiscall xbox::services::custom_output::add_log(custom_output *this,log_entry *entry)
 
 {
   longlong *plVar1;
@@ -18,10 +18,10 @@ void __thiscall xbox::services::custom_output::add_log(custom_output *this,log_e
   char *pcVar8;
   char *pcVar9;
   shared_ptr<xbox::services::system::xbox_live_services_settings> *psVar10;
-  void *pvVar11;
-  xbox_services_diagnostics_trace_level xVar12;
-  char **ppcVar13;
-  ulong64 uVar14;
+  void *ptr;
+  xbox_services_diagnostics_trace_level level;
+  char **ppcVar11;
+  ulong64 uVar12;
   undefined1 auStack_78 [32];
   undefined4 local_58;
   char *local_50;
@@ -32,22 +32,22 @@ void __thiscall xbox::services::custom_output::add_log(custom_output *this,log_e
   
   local_48 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_78;
-  lVar5 = param_1->m_logLevel;
-  xVar12 = off;
+  lVar5 = entry->m_logLevel;
+  level = off;
   if (lVar5 != off) {
     if (lVar5 == error) {
-      xVar12 = error;
+      level = error;
     }
     else if (lVar5 == warn) {
-      xVar12 = warning;
+      level = warning;
     }
     else if (lVar5 == info) {
-      xVar12 = info;
+      level = info;
     }
     else {
-      xVar12 = off;
+      level = off;
       if (lVar5 == debug) {
-        xVar12 = verbose;
+        level = verbose;
       }
     }
   }
@@ -55,47 +55,47 @@ void __thiscall xbox::services::custom_output::add_log(custom_output *this,log_e
   local_30._24_8_ = 0xf;
   local_30._0_1_ = 0;
   local_58 = 2;
-  if (((param_1->m_message)._Stringbuffer._Mystate & 2) == 0) {
+  if (((entry->m_message)._Stringbuffer._Mystate & 2) == 0) {
     pcVar8 = std::basic_streambuf<char,std::char_traits<char>_>::pptr
                        ((basic_streambuf<char,std::char_traits<char>_> *)
-                        &(param_1->m_message)._Stringbuffer);
+                        &(entry->m_message)._Stringbuffer);
     if (pcVar8 == (char *)0x0) goto LAB_143265a11;
     pcVar8 = std::basic_streambuf<char,std::char_traits<char>_>::pbase
                        ((basic_streambuf<char,std::char_traits<char>_> *)
-                        &(param_1->m_message)._Stringbuffer);
+                        &(entry->m_message)._Stringbuffer);
     local_50 = std::basic_streambuf<char,std::char_traits<char>_>::pptr
                          ((basic_streambuf<char,std::char_traits<char>_> *)
-                          &(param_1->m_message)._Stringbuffer);
-    ppcVar3 = &(param_1->m_message)._Stringbuffer._Seekhigh;
-    ppcVar13 = &local_50;
+                          &(entry->m_message)._Stringbuffer);
+    ppcVar3 = &(entry->m_message)._Stringbuffer._Seekhigh;
+    ppcVar11 = &local_50;
     if (local_50 < *ppcVar3) {
-      ppcVar13 = ppcVar3;
+      ppcVar11 = ppcVar3;
     }
-    uVar14 = (longlong)*ppcVar13 - (longlong)pcVar8;
+    uVar12 = (longlong)*ppcVar11 - (longlong)pcVar8;
   }
   else {
 LAB_143265a11:
-    if (((param_1->m_message)._Stringbuffer._Mystate & 4) != 0) goto LAB_143265a55;
+    if (((entry->m_message)._Stringbuffer._Mystate & 4) != 0) goto LAB_143265a55;
     pcVar8 = std::basic_streambuf<char,std::char_traits<char>_>::gptr
                        ((basic_streambuf<char,std::char_traits<char>_> *)
-                        &(param_1->m_message)._Stringbuffer);
+                        &(entry->m_message)._Stringbuffer);
     if (pcVar8 == (char *)0x0) goto LAB_143265a55;
     pcVar8 = std::basic_streambuf<char,std::char_traits<char>_>::eback
                        ((basic_streambuf<char,std::char_traits<char>_> *)
-                        &(param_1->m_message)._Stringbuffer);
+                        &(entry->m_message)._Stringbuffer);
     pcVar9 = std::basic_streambuf<char,std::char_traits<char>_>::egptr
                        ((basic_streambuf<char,std::char_traits<char>_> *)
-                        &(param_1->m_message)._Stringbuffer);
-    uVar14 = (longlong)pcVar9 - (longlong)pcVar8;
+                        &(entry->m_message)._Stringbuffer);
+    uVar12 = (longlong)pcVar9 - (longlong)pcVar8;
   }
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-            (&local_30,pcVar8,uVar14);
+            (&local_30,pcVar8,uVar12);
 LAB_143265a55:
-  psVar10 = system::xbox_live_services_settings::get_singleton_instance
+  psVar10 = services::system::xbox_live_services_settings::get_singleton_instance
                       ((shared_ptr<xbox::services::system::xbox_live_services_settings> *)local_40,
                        true);
-  system::xbox_live_services_settings::_Raise_logging_event
-            (*(xbox_live_services_settings **)psVar10,xVar12,&param_1->m_category,&local_30);
+  services::system::xbox_live_services_settings::_Raise_logging_event
+            (*(xbox_live_services_settings **)psVar10,level,&entry->m_category,&local_30);
   if ((longlong *)local_40._8_8_ != (longlong *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_40._8_8_ + 8);
@@ -115,18 +115,18 @@ LAB_143265a55:
     }
   }
   if (0xf < (ulonglong)local_30._24_8_) {
-    uVar14 = local_30._24_8_ + 1;
+    uVar12 = local_30._24_8_ + 1;
     pvVar6 = (void *)CONCAT71(local_30._1_7_,local_30._0_1_);
-    pvVar11 = pvVar6;
-    if (0xfff < uVar14) {
-      uVar14 = local_30._24_8_ + 0x28;
-      pvVar11 = *(void **)((longlong)pvVar6 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar11))) {
+    ptr = pvVar6;
+    if (0xfff < uVar12) {
+      uVar12 = local_30._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar6 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar11,uVar14);
+    ::operator_delete(ptr,uVar12);
   }
   return;
 }

@@ -17,14 +17,14 @@ bdJSONSerializer * __thiscall bdJSONSerializer::bdJSONSerializer(bdJSONSerialize
 // 143575E70  bdJSONSerializer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:34)
 
 bdJSONSerializer * __thiscall
-bdJSONSerializer::bdJSONSerializer(bdJSONSerializer *this,char *param_1,uint param_2)
+bdJSONSerializer::bdJSONSerializer(bdJSONSerializer *this,char *buffer,uint bufferSize)
 
 {
-  this->m_buffer = param_1;
+  this->m_buffer = buffer;
   this->m_bufferIndex = 0;
   this->m_stack[0].m_type = BD_JSON_NULL;
   this->m_stackDepth = 0;
-  this->m_bufferSize = param_2;
+  this->m_bufferSize = bufferSize;
   return this;
 }
 
@@ -41,24 +41,24 @@ void __thiscall bdJSONSerializer::~bdJSONSerializer(bdJSONSerializer *this)
 
 // 143576050  setBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:45)
 
-void __thiscall bdJSONSerializer::setBuffer(bdJSONSerializer *this,char *param_1,uint param_2)
+void __thiscall bdJSONSerializer::setBuffer(bdJSONSerializer *this,char *buffer,uint bufferSize)
 
 {
-  this->m_buffer = param_1;
+  this->m_buffer = buffer;
   this->m_bufferIndex = 0;
   this->m_stack[0].m_type = BD_JSON_NULL;
   this->m_stackDepth = 0;
-  this->m_bufferSize = param_2;
+  this->m_bufferSize = bufferSize;
   return;
 }
 
 
 // 143575F00  checkBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:54)
 
-bool __thiscall bdJSONSerializer::checkBuffer(bdJSONSerializer *this,uint param_1)
+bool __thiscall bdJSONSerializer::checkBuffer(bdJSONSerializer *this,uint size)
 
 {
-  if ((this->m_buffer != (char *)0x0) && (this->m_bufferIndex + param_1 <= this->m_bufferSize)) {
+  if ((this->m_buffer != (char *)0x0) && (this->m_bufferIndex + size <= this->m_bufferSize)) {
     return true;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONSerializer",
@@ -157,7 +157,7 @@ bool __thiscall bdJSONSerializer::writeBeginObject(bdJSONSerializer *this)
 // 143576450  writeBeginObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:128)
 // global BD_JSON_CONFIG 1564c4c51 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeBeginObject(bdJSONSerializer *this,char *param_1)
+bool __thiscall bdJSONSerializer::writeBeginObject(bdJSONSerializer *this,char *key)
 
 {
   uint uVar1;
@@ -167,11 +167,11 @@ bool __thiscall bdJSONSerializer::writeBeginObject(bdJSONSerializer *this,char *
   
   bVar2 = checkObject(this);
   if (bVar2) {
-    iVar4 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar4 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     if (1 < iVar4 + 2) {
       bVar2 = checkBuffer(this,iVar4 + 3);
       if (bVar2) {
-        writeObjectKey(this,param_1);
+        writeObjectKey(this,key);
         uVar1 = this->m_stackDepth;
         bVar2 = false;
         if ((uVar1 != 0) && (bVar2 = false, this->m_stack[uVar1 - 1].m_type == BD_JSON_ARRAY)) {
@@ -240,7 +240,7 @@ bool __thiscall bdJSONSerializer::writeEndObject(bdJSONSerializer *this)
 // 143577E20  writeObjectKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:169)
 // global BD_JSON_CONFIG 1564c4c50 HighGlobal bool (1)
 
-void __thiscall bdJSONSerializer::writeObjectKey(bdJSONSerializer *this,char *param_1)
+void __thiscall bdJSONSerializer::writeObjectKey(bdJSONSerializer *this,char *key)
 
 {
   uint uVar1;
@@ -263,7 +263,7 @@ void __thiscall bdJSONSerializer::writeObjectKey(bdJSONSerializer *this,char *pa
   this->m_buffer[this->m_bufferIndex] = '\"';
   this->m_bufferIndex = this->m_bufferIndex + 1;
   iVar2 = bdJSONUtility::escapeString
-                    (param_1,this->m_buffer + this->m_bufferIndex,
+                    (key,this->m_buffer + this->m_bufferIndex,
                      this->m_bufferSize - this->m_bufferIndex,::BD_JSON_CONFIG.m_utf8Replace);
   this->m_bufferIndex = this->m_bufferIndex + iVar2;
   this->m_buffer[this->m_bufferIndex] = '\"';
@@ -282,22 +282,21 @@ void __thiscall bdJSONSerializer::writeObjectKey(bdJSONSerializer *this,char *pa
 // 143577F10  writeObjectKeyValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:188)
 
 bool __thiscall
-bdJSONSerializer::writeObjectKeyValue
-          (bdJSONSerializer *this,char *param_1,char *param_2,bool param_3)
+bdJSONSerializer::writeObjectKeyValue(bdJSONSerializer *this,char *key,char *value,bool asString)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
+  char *format;
   
-  writeObjectKey(this,param_1);
-  pcVar4 = "%s";
+  writeObjectKey(this,key);
+  format = "%s";
   uVar3 = this->m_bufferSize - this->m_bufferIndex;
-  if (param_3) {
-    pcVar4 = "\"%s\"";
+  if (asString) {
+    format = "\"%s\"";
   }
-  iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar3,pcVar4);
+  iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar3,format);
   if ((iVar2 < 0) || ((int)uVar3 <= iVar2)) {
     bVar1 = false;
   }
@@ -389,7 +388,7 @@ bool __thiscall bdJSONSerializer::writeBeginArray(bdJSONSerializer *this)
 // 1435760F0  writeBeginArray  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:263)
 // global BD_JSON_CONFIG 1564c4c51 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeBeginArray(bdJSONSerializer *this,char *param_1)
+bool __thiscall bdJSONSerializer::writeBeginArray(bdJSONSerializer *this,char *key)
 
 {
   uint uVar1;
@@ -399,11 +398,11 @@ bool __thiscall bdJSONSerializer::writeBeginArray(bdJSONSerializer *this,char *p
   
   bVar2 = checkObject(this);
   if (bVar2) {
-    iVar4 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar4 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     if (1 < iVar4 + 2) {
       bVar2 = checkBuffer(this,(::BD_JSON_CONFIG.m_prettyPrint != false) + 1 + iVar4 + 2);
       if (bVar2) {
-        writeObjectKey(this,param_1);
+        writeObjectKey(this,key);
         uVar1 = this->m_stackDepth;
         bVar2 = false;
         if ((uVar1 != 0) && (bVar2 = false, this->m_stack[uVar1 - 1].m_type == BD_JSON_ARRAY)) {
@@ -502,15 +501,15 @@ void __thiscall bdJSONSerializer::writeArraySeparator(bdJSONSerializer *this)
 // global BD_JSON_CONFIG 1564c4c50 HighGlobal bool (1)
 
 bool __thiscall
-bdJSONSerializer::writeValue(bdJSONSerializer *this,char *param_1,bool param_2,bool param_3)
+bdJSONSerializer::writeValue(bdJSONSerializer *this,char *value,bool isArray,bool asString)
 
 {
   uint uVar1;
   uint uVar2;
   int iVar3;
-  char *pcVar4;
+  char *format;
   
-  if ((param_2) && (this->m_stackDepth != 0)) {
+  if ((isArray) && (this->m_stackDepth != 0)) {
     uVar1 = this->m_stackDepth - 1;
     if (this->m_stack[uVar1].m_first == false) {
       this->m_buffer[this->m_bufferIndex] = ',';
@@ -523,12 +522,12 @@ bdJSONSerializer::writeValue(bdJSONSerializer *this,char *param_1,bool param_2,b
     }
     this->m_stack[uVar1].m_first = false;
   }
-  pcVar4 = "%s";
+  format = "%s";
   uVar1 = this->m_bufferSize - this->m_bufferIndex;
-  if (param_3) {
-    pcVar4 = "\"%s\"";
+  if (asString) {
+    format = "\"%s\"";
   }
-  iVar3 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar1,pcVar4);
+  iVar3 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar1,format);
   if ((-1 < iVar3) && (iVar3 < (int)uVar1)) {
     this->m_bufferIndex = this->m_bufferIndex + iVar3;
     return true;
@@ -540,7 +539,7 @@ bdJSONSerializer::writeValue(bdJSONSerializer *this,char *param_1,bool param_2,b
 // 1435767A0  writeBoolean  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:372)
 // global BD_JSON_CONFIG 1564c4c51 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,char *param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,char *key,bool value)
 
 {
   bool bVar1;
@@ -550,15 +549,15 @@ bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,char *para
   
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar4 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar4 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,(::BD_JSON_CONFIG.m_prettyPrint != false) + 5 + (param_2 ^ 1) +
-                                 iVar4 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
+       (bVar1 = checkBuffer(this,(::BD_JSON_CONFIG.m_prettyPrint != false) + 5 + (value ^ 1) + iVar4
+                                 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
       uVar3 = this->m_bufferSize - this->m_bufferIndex;
       iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar3,"%s");
       if ((-1 < iVar2) && (iVar2 < (int)uVar3)) {
@@ -574,7 +573,7 @@ bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,char *para
 // 1435768E0  writeBoolean  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:395)
 // global BD_JSON_CONFIG 1564c4c50 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,bool param_1)
+bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,bool value)
 
 {
   uint uVar1;
@@ -582,7 +581,7 @@ bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,bool param
   bool bVar3;
   bool bVar4;
   int iVar5;
-  char *pcVar6;
+  char *value_00;
   
   uVar1 = this->m_stackDepth;
   bVar2 = false;
@@ -601,13 +600,13 @@ bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,bool param
     if ((bVar4 != false) && (this->m_stack[uVar1 - 1].m_first == false)) {
       iVar5 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
-    bVar3 = checkBuffer(this,(param_1 ^ 1) + 5 + iVar5);
+    bVar3 = checkBuffer(this,(value ^ 1) + 5 + iVar5);
     if (bVar3) {
-      pcVar6 = "false";
-      if (param_1) {
-        pcVar6 = "true";
+      value_00 = "false";
+      if (value) {
+        value_00 = "true";
       }
-      bVar4 = writeValue(this,pcVar6,bVar4,false);
+      bVar4 = writeValue(this,value_00,bVar4,false);
       if (!bVar4) {
         return false;
       }
@@ -625,37 +624,37 @@ bool __thiscall bdJSONSerializer::writeBoolean(bdJSONSerializer *this,bool param
 // 143577FA0  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:421)
 // global BD_JSON_CONFIG 1564c4c51 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *param_1,char *param_2)
+bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *key,char *value)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
-  int iVar5;
+  char *input;
+  int iVar4;
   
   bVar1 = checkObject(this);
   if (!bVar1) {
     return false;
   }
-  pcVar4 = "";
-  if (param_2 != (char *)0x0) {
-    pcVar4 = param_2;
+  input = "";
+  if (value != (char *)0x0) {
+    input = value;
   }
-  iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
-  iVar3 = bdJSONUtility::escapeString(pcVar4,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
-  iVar5 = 0;
+  iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+  iVar3 = bdJSONUtility::escapeString(input,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+  iVar4 = 0;
   if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
-    iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
+    iVar4 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
   }
   if (((1 < iVar2 + 2) && (1 < iVar3 + 2)) &&
-     (bVar1 = checkBuffer(this,(::BD_JSON_CONFIG.m_prettyPrint != false) + 1 + iVar5 + iVar3 + 2 +
+     (bVar1 = checkBuffer(this,(::BD_JSON_CONFIG.m_prettyPrint != false) + 1 + iVar4 + iVar3 + 2 +
                                iVar2 + 2), bVar1)) {
-    writeObjectKey(this,param_1);
+    writeObjectKey(this,key);
     this->m_buffer[this->m_bufferIndex] = '\"';
     this->m_bufferIndex = this->m_bufferIndex + 1;
     iVar2 = bdJSONUtility::escapeString
-                      (pcVar4,this->m_buffer + this->m_bufferIndex,
+                      (input,this->m_buffer + this->m_bufferIndex,
                        this->m_bufferSize - this->m_bufferIndex,::BD_JSON_CONFIG.m_utf8Replace);
     this->m_bufferIndex = this->m_bufferIndex + iVar2;
     this->m_buffer[this->m_bufferIndex] = '\"';
@@ -670,7 +669,7 @@ bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *param
 // 143578130  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:450)
 // global BD_JSON_CONFIG 1564c4c51 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *param_1)
+bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *value)
 
 {
   uint uVar1;
@@ -678,30 +677,30 @@ bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *param
   bool bVar3;
   int iVar4;
   int iVar5;
-  char *pcVar6;
-  bool bVar7;
+  char *input;
+  bool bVar6;
   
   uVar1 = this->m_stackDepth;
-  bVar7 = false;
-  if ((uVar1 == 0) && (bVar7 = false, this->m_stack[0].m_type == BD_JSON_NULL)) {
-    bVar7 = true;
+  bVar6 = false;
+  if ((uVar1 == 0) && (bVar6 = false, this->m_stack[0].m_type == BD_JSON_NULL)) {
+    bVar6 = true;
   }
   bVar2 = false;
   if ((uVar1 != 0) && (bVar2 = false, this->m_stack[uVar1 - 1].m_type == BD_JSON_ARRAY)) {
     bVar2 = true;
   }
-  if ((bVar7) || (bVar2)) {
-    pcVar6 = "";
-    if (param_1 != (char *)0x0) {
-      pcVar6 = param_1;
+  if ((bVar6) || (bVar2)) {
+    input = "";
+    if (value != (char *)0x0) {
+      input = value;
     }
-    iVar4 = bdJSONUtility::escapeString(pcVar6,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar4 = bdJSONUtility::escapeString(input,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar5 = 0;
     if ((bVar2) && (this->m_stack[this->m_stackDepth - 1].m_first == false)) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((iVar4 + 2 < 2) || (bVar3 = checkBuffer(this,iVar5 + 1 + iVar4 + 2), !bVar3)) {
-      bVar7 = false;
+      bVar6 = false;
     }
     else {
       if (bVar2) {
@@ -710,22 +709,22 @@ bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *param
       this->m_buffer[this->m_bufferIndex] = '\"';
       this->m_bufferIndex = this->m_bufferIndex + 1;
       iVar4 = bdJSONUtility::escapeString
-                        (pcVar6,this->m_buffer + this->m_bufferIndex,
+                        (input,this->m_buffer + this->m_bufferIndex,
                          this->m_bufferSize - this->m_bufferIndex,::BD_JSON_CONFIG.m_utf8Replace);
       this->m_bufferIndex = this->m_bufferIndex + iVar4;
       this->m_buffer[this->m_bufferIndex] = '\"';
       this->m_bufferIndex = this->m_bufferIndex + 1;
       this->m_buffer[this->m_bufferIndex] = '\0';
-      if (bVar7) {
+      if (bVar6) {
         this->m_stack[this->m_stackDepth].m_type = BD_JSON_STRING;
       }
-      bVar7 = true;
+      bVar6 = true;
     }
   }
   else {
-    bVar7 = false;
+    bVar6 = false;
   }
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -736,7 +735,7 @@ bool __thiscall bdJSONSerializer::writeString(bdJSONSerializer *this,char *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeByte8(bdJSONSerializer *this,char *param_1,schar param_2,bool param_3)
+bdJSONSerializer::writeByte8(bdJSONSerializer *this,char *key,schar value,bool asString)
 
 {
   bool bVar1;
@@ -744,7 +743,7 @@ bdJSONSerializer::writeByte8(bdJSONSerializer *this,char *param_1,schar param_2,
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -752,21 +751,21 @@ bdJSONSerializer::writeByte8(bdJSONSerializer *this,char *param_1,schar param_2,
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%d");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -783,7 +782,7 @@ bdJSONSerializer::writeByte8(bdJSONSerializer *this,char *param_1,schar param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeByte8(bdJSONSerializer *this,schar param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeByte8(bdJSONSerializer *this,schar value,bool asString)
 
 {
   uint uVar1;
@@ -815,9 +814,9 @@ bool __thiscall bdJSONSerializer::writeByte8(bdJSONSerializer *this,schar param_
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%d");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -839,7 +838,7 @@ bool __thiscall bdJSONSerializer::writeByte8(bdJSONSerializer *this,schar param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeUByte8(bdJSONSerializer *this,char *param_1,uchar param_2,bool param_3)
+bdJSONSerializer::writeUByte8(bdJSONSerializer *this,char *key,uchar value,bool asString)
 
 {
   bool bVar1;
@@ -847,7 +846,7 @@ bdJSONSerializer::writeUByte8(bdJSONSerializer *this,char *param_1,uchar param_2
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -855,21 +854,21 @@ bdJSONSerializer::writeUByte8(bdJSONSerializer *this,char *param_1,uchar param_2
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%u");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -886,7 +885,7 @@ bdJSONSerializer::writeUByte8(bdJSONSerializer *this,char *param_1,uchar param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeUByte8(bdJSONSerializer *this,uchar param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeUByte8(bdJSONSerializer *this,uchar value,bool asString)
 
 {
   uint uVar1;
@@ -918,9 +917,9 @@ bool __thiscall bdJSONSerializer::writeUByte8(bdJSONSerializer *this,uchar param
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%u");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -942,7 +941,7 @@ bool __thiscall bdJSONSerializer::writeUByte8(bdJSONSerializer *this,uchar param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeInt16(bdJSONSerializer *this,char *param_1,short param_2,bool param_3)
+bdJSONSerializer::writeInt16(bdJSONSerializer *this,char *key,short value,bool asString)
 
 {
   bool bVar1;
@@ -950,7 +949,7 @@ bdJSONSerializer::writeInt16(bdJSONSerializer *this,char *param_1,short param_2,
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -958,21 +957,21 @@ bdJSONSerializer::writeInt16(bdJSONSerializer *this,char *param_1,short param_2,
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%hd");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -989,7 +988,7 @@ bdJSONSerializer::writeInt16(bdJSONSerializer *this,char *param_1,short param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeInt16(bdJSONSerializer *this,short param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeInt16(bdJSONSerializer *this,short value,bool asString)
 
 {
   uint uVar1;
@@ -1021,9 +1020,9 @@ bool __thiscall bdJSONSerializer::writeInt16(bdJSONSerializer *this,short param_
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%hd");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1045,7 +1044,7 @@ bool __thiscall bdJSONSerializer::writeInt16(bdJSONSerializer *this,short param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeUInt16(bdJSONSerializer *this,char *param_1,ushort param_2,bool param_3)
+bdJSONSerializer::writeUInt16(bdJSONSerializer *this,char *key,ushort value,bool asString)
 
 {
   bool bVar1;
@@ -1053,7 +1052,7 @@ bdJSONSerializer::writeUInt16(bdJSONSerializer *this,char *param_1,ushort param_
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -1061,21 +1060,21 @@ bdJSONSerializer::writeUInt16(bdJSONSerializer *this,char *param_1,ushort param_
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%hu");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1092,7 +1091,7 @@ bdJSONSerializer::writeUInt16(bdJSONSerializer *this,char *param_1,ushort param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeUInt16(bdJSONSerializer *this,ushort param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeUInt16(bdJSONSerializer *this,ushort value,bool asString)
 
 {
   uint uVar1;
@@ -1124,9 +1123,9 @@ bool __thiscall bdJSONSerializer::writeUInt16(bdJSONSerializer *this,ushort para
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%hu");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1148,7 +1147,7 @@ bool __thiscall bdJSONSerializer::writeUInt16(bdJSONSerializer *this,ushort para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeUInt32(bdJSONSerializer *this,char *param_1,uint param_2,bool param_3)
+bdJSONSerializer::writeUInt32(bdJSONSerializer *this,char *key,uint value,bool asString)
 
 {
   bool bVar1;
@@ -1156,7 +1155,7 @@ bdJSONSerializer::writeUInt32(bdJSONSerializer *this,char *param_1,uint param_2,
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -1164,21 +1163,21 @@ bdJSONSerializer::writeUInt32(bdJSONSerializer *this,char *param_1,uint param_2,
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%u");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1195,7 +1194,7 @@ bdJSONSerializer::writeUInt32(bdJSONSerializer *this,char *param_1,uint param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeUInt32(bdJSONSerializer *this,uint param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeUInt32(bdJSONSerializer *this,uint value,bool asString)
 
 {
   uint uVar1;
@@ -1227,9 +1226,9 @@ bool __thiscall bdJSONSerializer::writeUInt32(bdJSONSerializer *this,uint param_
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%u");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1251,7 +1250,7 @@ bool __thiscall bdJSONSerializer::writeUInt32(bdJSONSerializer *this,uint param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeInt32(bdJSONSerializer *this,char *param_1,int param_2,bool param_3)
+bdJSONSerializer::writeInt32(bdJSONSerializer *this,char *key,int value,bool asString)
 
 {
   bool bVar1;
@@ -1259,7 +1258,7 @@ bdJSONSerializer::writeInt32(bdJSONSerializer *this,char *param_1,int param_2,bo
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -1267,21 +1266,21 @@ bdJSONSerializer::writeInt32(bdJSONSerializer *this,char *param_1,int param_2,bo
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%d");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1298,7 +1297,7 @@ bdJSONSerializer::writeInt32(bdJSONSerializer *this,char *param_1,int param_2,bo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeInt32(bdJSONSerializer *this,int param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeInt32(bdJSONSerializer *this,int value,bool asString)
 
 {
   uint uVar1;
@@ -1330,9 +1329,9 @@ bool __thiscall bdJSONSerializer::writeInt32(bdJSONSerializer *this,int param_1,
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%d");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1354,7 +1353,7 @@ bool __thiscall bdJSONSerializer::writeInt32(bdJSONSerializer *this,int param_1,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeInt64(bdJSONSerializer *this,char *param_1,long64 param_2,bool param_3)
+bdJSONSerializer::writeInt64(bdJSONSerializer *this,char *key,long64 value,bool asString)
 
 {
   bool bVar1;
@@ -1362,7 +1361,7 @@ bdJSONSerializer::writeInt64(bdJSONSerializer *this,char *param_1,long64 param_2
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -1370,21 +1369,21 @@ bdJSONSerializer::writeInt64(bdJSONSerializer *this,char *param_1,long64 param_2
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%lld");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1401,7 +1400,7 @@ bdJSONSerializer::writeInt64(bdJSONSerializer *this,char *param_1,long64 param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeInt64(bdJSONSerializer *this,long64 param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeInt64(bdJSONSerializer *this,long64 value,bool asString)
 
 {
   uint uVar1;
@@ -1433,9 +1432,9 @@ bool __thiscall bdJSONSerializer::writeInt64(bdJSONSerializer *this,long64 param
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%lld");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1457,7 +1456,7 @@ bool __thiscall bdJSONSerializer::writeInt64(bdJSONSerializer *this,long64 param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeUInt64(bdJSONSerializer *this,char *param_1,ulong64 param_2,bool param_3)
+bdJSONSerializer::writeUInt64(bdJSONSerializer *this,char *key,ulong64 value,bool asString)
 
 {
   bool bVar1;
@@ -1465,7 +1464,7 @@ bdJSONSerializer::writeUInt64(bdJSONSerializer *this,char *param_1,ulong64 param
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
@@ -1473,21 +1472,21 @@ bdJSONSerializer::writeUInt64(bdJSONSerializer *this,char *param_1,ulong64 param
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_48,0x18,"%llu");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1504,7 +1503,7 @@ bdJSONSerializer::writeUInt64(bdJSONSerializer *this,char *param_1,ulong64 param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeUInt64(bdJSONSerializer *this,ulong64 param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeUInt64(bdJSONSerializer *this,ulong64 value,bool asString)
 
 {
   uint uVar1;
@@ -1536,9 +1535,9 @@ bool __thiscall bdJSONSerializer::writeUInt64(bdJSONSerializer *this,ulong64 par
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%llu");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1560,7 +1559,7 @@ bool __thiscall bdJSONSerializer::writeUInt64(bdJSONSerializer *this,ulong64 par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeFloat32(bdJSONSerializer *this,char *param_1,float param_2,bool param_3)
+bdJSONSerializer::writeFloat32(bdJSONSerializer *this,char *key,float value,bool asString)
 
 {
   bool bVar1;
@@ -1568,7 +1567,7 @@ bdJSONSerializer::writeFloat32(bdJSONSerializer *this,char *param_1,float param_
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_78 [32];
   char local_58 [24];
   ulonglong local_40;
@@ -1576,21 +1575,21 @@ bdJSONSerializer::writeFloat32(bdJSONSerializer *this,char *param_1,float param_
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_58,0x18,"%g");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1607,7 +1606,7 @@ bdJSONSerializer::writeFloat32(bdJSONSerializer *this,char *param_1,float param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeFloat32(bdJSONSerializer *this,float param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeFloat32(bdJSONSerializer *this,float value,bool asString)
 
 {
   uint uVar1;
@@ -1639,9 +1638,9 @@ bool __thiscall bdJSONSerializer::writeFloat32(bdJSONSerializer *this,float para
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%g");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1663,7 +1662,7 @@ bool __thiscall bdJSONSerializer::writeFloat32(bdJSONSerializer *this,float para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdJSONSerializer::writeFloat64(bdJSONSerializer *this,char *param_1,double param_2,bool param_3)
+bdJSONSerializer::writeFloat64(bdJSONSerializer *this,char *key,double value,bool asString)
 
 {
   bool bVar1;
@@ -1671,7 +1670,7 @@ bdJSONSerializer::writeFloat64(bdJSONSerializer *this,char *param_1,double param
   int iVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
+  char *format;
   undefined1 auStack_78 [32];
   char local_58 [24];
   ulonglong local_40;
@@ -1679,21 +1678,21 @@ bdJSONSerializer::writeFloat64(bdJSONSerializer *this,char *param_1,double param
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     iVar3 = bdSnprintf(local_58,0x18,"%g");
     iVar5 = 0;
     if (this->m_stack[this->m_stackDepth - 1].m_first == false) {
       iVar5 = (::BD_JSON_CONFIG.m_prettyPrint != false) + 1;
     }
     if ((1 < iVar2 + 2) &&
-       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)param_3 * 2 + 1 + iVar2 + 2), bVar1)) {
-      writeObjectKey(this,param_1);
-      pcVar6 = "%s";
+       (bVar1 = checkBuffer(this,iVar5 + iVar3 + (uint)asString * 2 + 1 + iVar2 + 2), bVar1)) {
+      writeObjectKey(this,key);
+      format = "%s";
       uVar4 = this->m_bufferSize - this->m_bufferIndex;
-      if (param_3) {
-        pcVar6 = "\"%s\"";
+      if (asString) {
+        format = "\"%s\"";
       }
-      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,pcVar6);
+      iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar4,format);
       if ((-1 < iVar2) && (iVar2 < (int)uVar4)) {
         this->m_bufferIndex = this->m_bufferIndex + iVar2;
         return true;
@@ -1710,7 +1709,7 @@ bdJSONSerializer::writeFloat64(bdJSONSerializer *this,char *param_1,double param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdJSONSerializer::writeFloat64(bdJSONSerializer *this,double param_1,bool param_2)
+bool __thiscall bdJSONSerializer::writeFloat64(bdJSONSerializer *this,double value,bool asString)
 
 {
   uint uVar1;
@@ -1742,9 +1741,9 @@ bool __thiscall bdJSONSerializer::writeFloat64(bdJSONSerializer *this,double par
       iVar6 = ::BD_JSON_CONFIG.m_prettyPrint + 1;
     }
     iVar5 = bdSnprintf(local_48,0x18,"%g");
-    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)param_2 * 2);
+    bVar3 = checkBuffer(this,iVar5 + iVar6 + 1 + (uint)asString * 2);
     if (bVar3) {
-      bVar4 = writeValue(this,local_48,bVar4,param_2);
+      bVar4 = writeValue(this,local_48,bVar4,asString);
       if (!bVar4) {
         return false;
       }
@@ -1762,7 +1761,7 @@ bool __thiscall bdJSONSerializer::writeFloat64(bdJSONSerializer *this,double par
 // 143577BD0  writeNull  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonserializer.cpp:685)
 // global BD_JSON_CONFIG 1564c4c51 HighGlobal bool (1)
 
-bool __thiscall bdJSONSerializer::writeNull(bdJSONSerializer *this,char *param_1)
+bool __thiscall bdJSONSerializer::writeNull(bdJSONSerializer *this,char *key)
 
 {
   bool bVar1;
@@ -1771,11 +1770,11 @@ bool __thiscall bdJSONSerializer::writeNull(bdJSONSerializer *this,char *param_1
   
   bVar1 = checkObject(this);
   if (bVar1) {
-    iVar2 = bdJSONUtility::escapeString(param_1,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
+    iVar2 = bdJSONUtility::escapeString(key,(char *)0x0,0,::BD_JSON_CONFIG.m_utf8Replace);
     if (1 < iVar2 + 2) {
       bVar1 = checkBuffer(this,iVar2 + 7);
       if (bVar1) {
-        writeObjectKey(this,param_1);
+        writeObjectKey(this,key);
         uVar3 = this->m_bufferSize - this->m_bufferIndex;
         iVar2 = bdSnprintf(this->m_buffer + this->m_bufferIndex,(ulonglong)uVar3,"%s");
         if ((-1 < iVar2) && (iVar2 < (int)uVar3)) {

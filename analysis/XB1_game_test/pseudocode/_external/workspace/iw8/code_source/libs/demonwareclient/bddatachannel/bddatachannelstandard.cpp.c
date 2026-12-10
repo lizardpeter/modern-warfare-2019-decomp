@@ -2,10 +2,10 @@
 
 // 143568170  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneltask.h:27)
 
-void __cdecl bdDataChannelTask::operator_delete(void *param_1)
+void __cdecl bdDataChannelTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -14,32 +14,33 @@ void __cdecl bdDataChannelTask::operator_delete(void *param_1)
 
 bdDataChannelStandard * __thiscall
 bdDataChannelStandard::bdDataChannelStandard
-          (bdDataChannelStandard *this,bdDataChannelManagerBase *param_1,ulong64 param_2,
-          char *param_3,ulong64 param_4,char *param_5,schar *param_6,uint param_7)
+          (bdDataChannelStandard *this,bdDataChannelManagerBase *manager,ulong64 userId,
+          char *userAcctType,ulong64 titleId,char *msgName,schar *msgSchemaGuid,
+          uint msgSchemaGuidSize)
 
 {
   schar *_Dst;
   void *pvVar1;
   ulonglong uVar2;
   
-  bdDataChannelBase::bdDataChannelBase((bdDataChannelBase *)this,param_1);
+  bdDataChannelBase::bdDataChannelBase((bdDataChannelBase *)this,manager);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_userId = param_2;
-  this->m_userAcctType = param_3;
-  this->m_titleId = param_4;
+  this->m_userId = userId;
+  this->m_userAcctType = userAcctType;
+  this->m_titleId = titleId;
   bdUUIDGenerator::bdUUIDGenerator(&this->m_uuidGenerator);
-  bdHandleAssert(param_1 != (bdDataChannelManagerBase *)0x0,"manager != BD_NULL",
+  bdHandleAssert(manager != (bdDataChannelManagerBase *)0x0,"manager != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::bdDataChannelStandard",0x1f,
                  "The manager must not be null.");
-  bdHandleAssert(param_5 != (char *)0x0,"msgName != BD_NULL",
+  bdHandleAssert(msgName != (char *)0x0,"msgName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::bdDataChannelStandard",0x21,
                  "The message name must not be null.");
-  pvVar1 = memchr(param_5,0,0x40);
+  pvVar1 = memchr(msgName,0,0x40);
   uVar2 = 0x40;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_5;
+    uVar2 = (longlong)pvVar1 - (longlong)msgName;
   }
   bdHandleAssert(uVar2 < 0x41,
                  "bdStrnlen(msgName, BD_DATACHANNEL_MAX_CATEGORY_LENGTH) <= BD_DATACHANNEL_MAX_CATEGORY_LENGTH"
@@ -47,12 +48,13 @@ bdDataChannelStandard::bdDataChannelStandard
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::bdDataChannelStandard",0x23,
                  "The length of the message name string is longer than the buffer.");
-  bdStrlcpy(this->m_msgName,param_5,0x40);
-  bdHandleAssert(param_6 != (schar *)0x0,"msgSchemaGuid != BD_NULL",
+  bdStrlcpy(this->m_msgName,msgName,0x40);
+  bdHandleAssert(msgSchemaGuid != (schar *)0x0,"msgSchemaGuid != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::bdDataChannelStandard",0x26,
                  "The message schema GUID must not be null.");
-  bdHandleAssert(param_7 < 0x21,"msgSchemaGuidSize <= BD_DATACHANNEL_MAX_SCHEMA_GUID_LENGTH",
+  bdHandleAssert(msgSchemaGuidSize < 0x21,
+                 "msgSchemaGuidSize <= BD_DATACHANNEL_MAX_SCHEMA_GUID_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::bdDataChannelStandard",0x28,
                  "The number of bytes in the message schema GUID must be less or equals to BD_DATACHANNEL_MAX_SCHEMA_GUID_LENGTH."
@@ -90,8 +92,8 @@ bdDataChannelStandard::bdDataChannelStandard
   this->m_msgSchemaGuid[0x1d] = '\0';
   this->m_msgSchemaGuid[0x1e] = '\0';
   this->m_msgSchemaGuid[0x1f] = '\0';
-  memcpy(_Dst,param_6,(ulonglong)param_7);
-  this->m_msgSchemaGuidSize = param_7;
+  memcpy(_Dst,msgSchemaGuid,(ulonglong)msgSchemaGuidSize);
+  this->m_msgSchemaGuidSize = msgSchemaGuidSize;
   return this;
 }
 
@@ -100,22 +102,22 @@ bdDataChannelStandard::bdDataChannelStandard
 
 void __thiscall
 bdDataChannelStandard::setChannelInfo
-          (bdDataChannelStandard *this,ulong64 param_1,char *param_2,ulong64 param_3)
+          (bdDataChannelStandard *this,ulong64 userId,char *userAcctType,ulong64 titleId)
 
 {
-  this->m_userId = param_1;
-  this->m_userAcctType = param_2;
-  this->m_titleId = param_3;
+  this->m_userId = userId;
+  this->m_userAcctType = userAcctType;
+  this->m_titleId = titleId;
   return;
 }
 
 
 // 143568150  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.h:54)
 
-void __cdecl bdDataChannelBase::bdDataChannelPacket::operator_delete(void *param_1)
+void __cdecl bdDataChannelBase::bdDataChannelPacket::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -137,8 +139,8 @@ void __thiscall bdDataChannelStandard::~bdDataChannelStandard(bdDataChannelStand
 
 bdReference<bdDataChannelTask> __thiscall
 bdDataChannelStandard::write
-          (bdDataChannelStandard *this,uchar *param_1,uint param_2,bool param_3,
-          bdMsgSerializationType param_4,bdMsgCompressionType param_5)
+          (bdDataChannelStandard *this,uchar *data,uint dataSize,bool skipMessageEnvelope,
+          bdMsgSerializationType msgSerializationType,bdMsgCompressionType msgCompressionType)
 
 {
   undefined1 *puVar1;
@@ -150,10 +152,10 @@ bdDataChannelStandard::write
   bdDataChannelPacket *pbVar7;
   bdDataChannelPacket *pbVar8;
   bdReference<bdDataChannelTask> bVar9;
-  uchar *puVar10;
+  uchar *outputData;
   undefined4 in_register_00000084;
   undefined7 in_register_00000089;
-  uint uVar11;
+  uint uVar10;
   bdMsgCompressionType in_stack_00000038;
   uint local_78 [2];
   bdDataChannelPacket *local_70;
@@ -169,7 +171,7 @@ bdDataChannelStandard::write
   bVar4.m_ptr = bdTask::bdFailed.m_ptr;
   local_30 = 0xfffffffffffffffe;
   pbVar8 = (bdDataChannelPacket *)0x0;
-  *(bdTask **)param_1 = bdTask::bdFailed.m_ptr;
+  *(bdTask **)data = bdTask::bdFailed.m_ptr;
   if (bVar4.m_ptr != (bdTask *)0x0) {
     LOCK();
     puVar1 = &(bVar4.m_ptr)->field_0x8;
@@ -177,15 +179,15 @@ bdDataChannelStandard::write
     UNLOCK();
   }
   local_78[1] = 1;
-  uVar11 = (uint)CONCAT71(in_register_00000089,param_3);
-  if ((undefined1)param_4 == SERIALIZATION_FORMAT_UNKNOWN) {
+  uVar10 = (uint)CONCAT71(in_register_00000089,skipMessageEnvelope);
+  if ((undefined1)msgSerializationType == SERIALIZATION_FORMAT_UNKNOWN) {
     uVar6 = bdMessageEnvelope::getMaxBaseByteSize();
     local_78[0] = 0;
-    puVar10 = bdMemory::allocate((ulonglong)(uVar11 + uVar6));
+    outputData = bdMemory::allocate((ulonglong)(uVar10 + uVar6));
     bVar5 = createMessageEnvelope
-                      (this,puVar10,local_78,(uchar *)CONCAT44(in_register_00000084,param_2),uVar11,
-                       uVar11 + uVar6,param_5,in_stack_00000038);
-    uVar11 = local_78[0];
+                      (this,outputData,local_78,(uchar *)CONCAT44(in_register_00000084,dataSize),
+                       uVar10,uVar10 + uVar6,msgCompressionType,in_stack_00000038);
+    uVar10 = local_78[0];
     if (bVar5) {
       bVar5 = bdDataChannelBase::tryReserveMessageQueueSize((bdDataChannelBase *)this,local_78[0]);
       if (bVar5) {
@@ -201,11 +203,11 @@ bdDataChannelStandard::write
             LOCK();
             *(int *)&(pbVar8->m_task).m_ptr = *(int *)&(pbVar8->m_task).m_ptr + 1;
             UNLOCK();
-            uVar11 = local_78[0];
+            uVar10 = local_78[0];
           }
           local_58 = pbVar8;
           pbVar8 = bdDataChannelBase::bdDataChannelPacket::bdDataChannelPacket
-                             (pbVar7,(bdDataChannelTask *)&local_58,puVar10,uVar11);
+                             (pbVar7,(bdDataChannelTask *)&local_58,outputData,uVar10);
         }
         local_50 = pbVar8;
         bdFastArray<bdDataChannelBase::bdDataChannelPacket_*>::pushBack
@@ -213,7 +215,7 @@ bdDataChannelStandard::write
                    &local_50);
         bVar9 = bdDataChannelBase::bdDataChannelPacket::getTask(local_50);
         bdReference<bdDataChannelTask>::operator=
-                  ((bdReference<bdDataChannelTask> *)param_1,
+                  ((bdReference<bdDataChannelTask> *)data,
                    (bdReference<bdDataChannelTask> *)bVar9.m_ptr);
         if (local_48 != (undefined8 *)0x0) {
           LOCK();
@@ -233,12 +235,12 @@ bdDataChannelStandard::write
                    ,"bdDataChannelStandard::write",0x5f,
                    "Failed to create message envelope, not going to store the data.");
     }
-    if (puVar10 != (uchar *)0x0) {
-      bdMemory::deallocate(puVar10);
+    if (outputData != (uchar *)0x0) {
+      bdMemory::deallocate(outputData);
     }
   }
   else {
-    bVar5 = bdDataChannelBase::tryReserveMessageQueueSize((bdDataChannelBase *)this,uVar11);
+    bVar5 = bdDataChannelBase::tryReserveMessageQueueSize((bdDataChannelBase *)this,uVar10);
     if (bVar5) {
       pbVar7 = bdMemory::allocate(0x58);
       local_40 = pbVar7;
@@ -256,7 +258,7 @@ bdDataChannelStandard::write
         local_70 = pbVar8;
         pbVar8 = bdDataChannelBase::bdDataChannelPacket::bdDataChannelPacket
                            (pbVar7,(bdDataChannelTask *)&local_70,
-                            (uchar *)CONCAT44(in_register_00000084,param_2),uVar11);
+                            (uchar *)CONCAT44(in_register_00000084,dataSize),uVar10);
       }
       local_68 = pbVar8;
       bdFastArray<bdDataChannelBase::bdDataChannelPacket_*>::pushBack
@@ -264,7 +266,7 @@ bdDataChannelStandard::write
                 );
       bVar9 = bdDataChannelBase::bdDataChannelPacket::getTask(local_68);
       bdReference<bdDataChannelTask>::operator=
-                ((bdReference<bdDataChannelTask> *)param_1,
+                ((bdReference<bdDataChannelTask> *)data,
                  (bdReference<bdDataChannelTask> *)bVar9.m_ptr);
       if (local_60 != (undefined8 *)0x0) {
         LOCK();
@@ -278,7 +280,7 @@ bdDataChannelStandard::write
       }
     }
   }
-  return (bdReference<bdDataChannelTask>)(bdDataChannelTask *)param_1;
+  return (bdReference<bdDataChannelTask>)(bdDataChannelTask *)data;
 }
 
 
@@ -286,8 +288,8 @@ bdDataChannelStandard::write
 
 bdDataChannelPacket * __thiscall
 bdDataChannelBase::bdDataChannelPacket::bdDataChannelPacket
-          (bdDataChannelPacket *this,bdReference<bdDataChannelTask> param_1,uchar *param_2,
-          uint param_3)
+          (bdDataChannelPacket *this,bdReference<bdDataChannelTask> taskRef,uchar *bufferData,
+          uint bufferSize)
 
 {
   int *piVar1;
@@ -296,7 +298,7 @@ bdDataChannelBase::bdDataChannelPacket::bdDataChannelPacket
   undefined8 *puVar4;
   
   this->_padding_ = (longlong)&_vftable_;
-  pbVar3 = (bdDataChannelTask *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdDataChannelTask *)(taskRef.m_ptr)->_padding_;
   (this->m_task).m_ptr = pbVar3;
   if (pbVar3 != (bdDataChannelTask *)0x0) {
     LOCK();
@@ -305,34 +307,34 @@ bdDataChannelBase::bdDataChannelPacket::bdDataChannelPacket
   }
   *(undefined4 *)&(this->m_data)._padding_ = 0;
   (this->m_data)._padding_ = (longlong)&bdByteBuffer::_vftable_;
-  (this->m_data).m_size = param_3;
+  (this->m_data).m_size = bufferSize;
   (this->m_data).m_data = (uchar *)0x0;
   (this->m_data).m_typeChecked = false;
   (this->m_data).m_typeCheckedCopy = false;
   (this->m_data).m_allocatedData = false;
-  if (param_2 == (uchar *)0x0) {
+  if (bufferData == (uchar *)0x0) {
     bdHandleAssert(false,"bytesToCopy != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
                    ,"bdByteBuffer::init",0x41,"Buffer bytestToCopy should not be null");
   }
   else {
-    bdByteBuffer::init(&this->m_data,param_3);
-    memcpy((this->m_data).m_data,param_2,(ulonglong)param_3);
+    bdByteBuffer::init(&this->m_data,bufferSize);
+    memcpy((this->m_data).m_data,bufferData,(ulonglong)bufferSize);
   }
   this->m_retries = 0;
   this->m_nextRetryTime = 0;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((taskRef.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((taskRef.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(taskRef.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (taskRef.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -343,14 +345,14 @@ bdDataChannelBase::bdDataChannelPacket::bdDataChannelPacket
 
 bdReference<bdDataChannelTask> * __thiscall
 bdReference<bdDataChannelTask>::operator=
-          (bdReference<bdDataChannelTask> *this,bdReference<bdDataChannelTask> *param_1)
+          (bdReference<bdDataChannelTask> *this,bdReference<bdDataChannelTask> *other)
 
 {
   longlong *plVar1;
   bdDataChannelTask *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdDataChannelTask *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -361,7 +363,7 @@ bdReference<bdDataChannelTask>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdDataChannelTask *)0x0) {
       LOCK();
@@ -381,8 +383,9 @@ bdReference<bdDataChannelTask>::operator=
 
 bool __thiscall
 bdDataChannelStandard::createMessageEnvelope
-          (bdDataChannelStandard *this,uchar *param_1,uint *param_2,uchar *param_3,uint param_4,
-          uint param_5,bdMsgSerializationType param_6,bdMsgCompressionType param_7)
+          (bdDataChannelStandard *this,uchar *outputData,uint *outputDataSize,uchar *data,
+          uint dataSize,uint maxOutputDataSize,bdMsgSerializationType msgSerializationType,
+          bdMsgCompressionType msgCompressionType)
 
 {
   longlong *plVar1;
@@ -394,7 +397,7 @@ bdDataChannelStandard::createMessageEnvelope
   long64 lVar7;
   bdByteBuffer *this_00;
   bdDataChannelUserInfo *pbVar8;
-  bdDataChannelUserInfoV2 *pbVar9;
+  bdDataChannelUserInfoV2 *userInfo;
   bdReferencable *this_01;
   undefined1 auStackY_438 [32];
   bdByteBuffer *local_3c0;
@@ -420,12 +423,12 @@ bdDataChannelStandard::createMessageEnvelope
   
   local_3a8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_438;
-  local_3b8 = param_2;
-  local_3b0 = param_1;
-  bdHandleAssert(param_3 != (uchar *)0x0,"data != BD_NULL",
+  local_3b8 = outputDataSize;
+  local_3b0 = outputData;
+  bdHandleAssert(data != (uchar *)0x0,"data != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::createMessageEnvelope",0x72,"Data must not be empty.");
-  bdHandleAssert(param_4 != 0,"dataSize > 0",
+  bdHandleAssert(dataSize != 0,"dataSize > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelstandard.cpp"
                  ,"bdDataChannelStandard::createMessageEnvelope",0x73,
                  "Data to write cannot be empty.");
@@ -450,7 +453,7 @@ bdDataChannelStandard::createMessageEnvelope
   local_68[0xf] = '\0';
   bdUUIDGenerator::generateV1(&this->m_uuidGenerator,local_68,this->m_userId);
   uVar4 = bdMessageEnvelope::getMaxBaseByteSize();
-  uVar4 = param_4 + uVar4;
+  uVar4 = dataSize + uVar4;
   this_00 = bdMemory::allocate(0x38);
   if (this_00 == (bdByteBuffer *)0x0) {
     this_00 = (bdByteBuffer *)0x0;
@@ -482,8 +485,8 @@ bdDataChannelStandard::createMessageEnvelope
 LAB_143568578:
     bdMessageEnvelope::bdMessageEnvelope
               ((bdMessageEnvelope *)local_278,this->m_titleId,this->m_userId,this->m_userAcctType,
-               uVar6,local_68,this->m_msgName,this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,
-               param_3,param_4,param_6,param_7);
+               uVar6,local_68,this->m_msgName,this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,data,
+               dataSize,msgSerializationType,msgCompressionType);
     bVar3 = bdStructBufferSerializer::writeObject
                       (&local_148,1,(bdStructBufferSerializable *)local_278);
     bdStructBufferSerializable::~bdStructBufferSerializable(&local_1a0);
@@ -498,12 +501,12 @@ LAB_143568578:
     pbVar8 = bdDataChannelManagerBase::getUserInfo((bdDataChannelManagerBase *)this->_padding_);
     iVar5 = (**(code **)(*(longlong *)pbVar8 + 0x38))(pbVar8);
     if (iVar5 != 2) goto LAB_143568578;
-    pbVar9 = (bdDataChannelUserInfoV2 *)
-             bdDataChannelManagerBase::getUserInfo((bdDataChannelManagerBase *)this->_padding_);
+    userInfo = (bdDataChannelUserInfoV2 *)
+               bdDataChannelManagerBase::getUserInfo((bdDataChannelManagerBase *)this->_padding_);
     bdMessageEnvelopeV2::bdMessageEnvelopeV2
-              ((bdMessageEnvelopeV2 *)local_398,this->m_titleId,pbVar9,uVar6,local_68,
-               this->m_msgName,this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,param_3,param_4,
-               param_6,param_7);
+              ((bdMessageEnvelopeV2 *)local_398,this->m_titleId,userInfo,uVar6,local_68,
+               this->m_msgName,this->m_msgSchemaGuid,this->m_msgSchemaGuidSize,data,dataSize,
+               msgSerializationType,msgCompressionType);
     bVar3 = bdStructBufferSerializer::writeObject
                       (&local_148,1,(bdStructBufferSerializable *)local_398);
     bdStructBufferSerializable::~bdStructBufferSerializable(&local_2c0);
@@ -525,7 +528,7 @@ LAB_143568578:
   else {
     uVar4 = bdByteBuffer::getDataSize(this_00);
     *local_3b8 = uVar4;
-    if (uVar4 <= param_5) {
+    if (uVar4 <= maxOutputDataSize) {
       memcpy(local_3b0,this_00->m_data,(ulonglong)uVar4);
       bVar3 = true;
       goto LAB_14356871c;
@@ -611,8 +614,7 @@ ulong64 __thiscall bdDataChannelStandard::getTitle(bdDataChannelStandard *this)
 
 void __thiscall
 bdFastArray<bdDataChannelBase::bdDataChannelPacket_*>::pushBack
-          (bdFastArray<bdDataChannelBase::bdDataChannelPacket_*> *this,bdDataChannelPacket **param_1
-          )
+          (bdFastArray<bdDataChannelBase::bdDataChannelPacket_*> *this,bdDataChannelPacket **value)
 
 {
   uint uVar1;
@@ -640,7 +642,7 @@ bdFastArray<bdDataChannelBase::bdDataChannelPacket_*>::pushBack
   else {
     _Dst = this->m_data;
   }
-  _Dst[this->m_size] = *param_1;
+  _Dst[this->m_size] = *value;
   this->m_size = this->m_size + 1;
   return;
 }

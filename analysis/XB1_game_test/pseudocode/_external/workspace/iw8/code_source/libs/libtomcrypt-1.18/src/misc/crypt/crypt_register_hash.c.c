@@ -2,7 +2,7 @@
 
 // 1437A3CA0  register_hash  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_register_hash.c:22)
 
-int __cdecl register_hash(ltc_hash_descriptor *param_1)
+int __cdecl register_hash(ltc_hash_descriptor *hash)
 
 {
   undefined8 uVar1;
@@ -21,7 +21,7 @@ int __cdecl register_hash(ltc_hash_descriptor *param_1)
   iVar12 = 0;
   iVar11 = 0;
   do {
-    iVar8 = memcmp(&hash_descriptor + (longlong)iVar11 * 0x80,param_1,0x80);
+    iVar8 = memcmp(&hash_descriptor + (longlong)iVar11 * 0x80,hash,0x80);
     if (iVar8 == 0) {
       return iVar11;
     }
@@ -30,33 +30,33 @@ int __cdecl register_hash(ltc_hash_descriptor *param_1)
   plVar9 = (longlong *)&hash_descriptor;
   do {
     if (*plVar9 == 0) {
-      uVar1 = *(undefined8 *)&param_1->ID;
-      uVar2 = *(undefined8 *)&param_1->blocksize;
-      uVar3 = *(undefined8 *)(param_1->OID + 1);
+      uVar1 = *(undefined8 *)&hash->ID;
+      uVar2 = *(undefined8 *)&hash->blocksize;
+      uVar3 = *(undefined8 *)(hash->OID + 1);
       lVar10 = (longlong)iVar12 * 0x80;
-      *(char **)(&hash_descriptor + lVar10) = param_1->name;
+      *(char **)(&hash_descriptor + lVar10) = hash->name;
       *(undefined8 *)(&DAT_156674828 + lVar10) = uVar1;
       *(undefined8 *)(lVar10 + 0x156674830) = uVar2;
       *(undefined8 *)(lVar10 + 0x156674838) = uVar3;
-      uVar1 = *(undefined8 *)(param_1->OID + 5);
-      uVar2 = *(undefined8 *)(param_1->OID + 7);
-      uVar3 = *(undefined8 *)(param_1->OID + 9);
-      *(undefined8 *)(&DAT_156674840 + lVar10) = *(undefined8 *)(param_1->OID + 3);
+      uVar1 = *(undefined8 *)(hash->OID + 5);
+      uVar2 = *(undefined8 *)(hash->OID + 7);
+      uVar3 = *(undefined8 *)(hash->OID + 9);
+      *(undefined8 *)(&DAT_156674840 + lVar10) = *(undefined8 *)(hash->OID + 3);
       *(undefined8 *)(lVar10 + 0x156674848) = uVar1;
       *(undefined8 *)(lVar10 + 0x156674850) = uVar2;
       *(undefined8 *)(lVar10 + 0x156674858) = uVar3;
-      uVar1 = *(undefined8 *)(param_1->OID + 0xd);
-      uVar2 = *(undefined8 *)(param_1->OID + 0xf);
-      p_Var4 = param_1->init;
-      *(undefined8 *)(&DAT_156674860 + lVar10) = *(undefined8 *)(param_1->OID + 0xb);
+      uVar1 = *(undefined8 *)(hash->OID + 0xd);
+      uVar2 = *(undefined8 *)(hash->OID + 0xf);
+      p_Var4 = hash->init;
+      *(undefined8 *)(&DAT_156674860 + lVar10) = *(undefined8 *)(hash->OID + 0xb);
       *(undefined8 *)(lVar10 + 0x156674868) = uVar1;
       *(undefined8 *)(lVar10 + 0x156674870) = uVar2;
       *(_func___cdecl_int_Hash_state_ptr **)(&DAT_156674878 + lVar10) = p_Var4;
-      p_Var5 = param_1->done;
-      p_Var6 = param_1->test;
-      p_Var7 = param_1->hmac_block;
+      p_Var5 = hash->done;
+      p_Var6 = hash->test;
+      p_Var7 = hash->hmac_block;
       *(_func___cdecl_int_Hash_state_ptr_uchar_ptr_ulong **)(&DAT_156674880 + lVar10) =
-           param_1->process;
+           hash->process;
       *(_func___cdecl_int_Hash_state_ptr_uchar_ptr **)(lVar10 + 0x156674888) = p_Var5;
       *(_func___cdecl_int **)(lVar10 + 0x156674890) = p_Var6;
       *(_func___cdecl_int_uchar_ptr_ulong_uchar_ptr_ulong_uchar_ptr_ulong_ptr **)

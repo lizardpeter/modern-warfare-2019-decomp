@@ -4,7 +4,7 @@
 
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,`hknpManifoldViewerBase::WorldContext::onPostSolve'::__l2::Entry>_>
-::_findEntry(void *this,ManifoldIdKey *param_1)
+::_findEntry(void *this,ManifoldIdKey *item)
 
 {
   longlong lVar1;
@@ -14,16 +14,16 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,`hknpManifoldViewerBase::Worl
   int iVar5;
   ulonglong uVar6;
   
-  uVar4 = hkHashMapDetail::computeHash<ManifoldIdKey>(param_1);
+  uVar4 = hkHashMapDetail::computeHash<ManifoldIdKey>(item);
   lVar1 = *(longlong *)((longlong)this + 0x10);
   uVar6 = (ulonglong)(uVar4 & *(uint *)((longlong)this + 0x18));
   iVar5 = *(int *)(lVar1 + 4 + uVar6 * 8);
   if (-1 < iVar5) {
-    lVar2._0_4_ = param_1->m_bodyIdA;
-    lVar2._4_4_ = param_1->m_shapeKeyA;
+    lVar2._0_4_ = item->m_bodyIdA;
+    lVar2._4_4_ = item->m_shapeKeyA;
     do {
       if ((*(longlong *)(*(longlong *)this + (longlong)iVar5 * 0x18) == lVar2) &&
-         (lVar3._0_4_ = param_1->m_bodyIdB, lVar3._4_4_ = param_1->m_shapeKeyB,
+         (lVar3._0_4_ = item->m_bodyIdB, lVar3._4_4_ = item->m_shapeKeyB,
          *(longlong *)(*(longlong *)this + 8 + (longlong)iVar5 * 0x18) == lVar3)) {
         return (Entry *)(lVar1 + uVar6 * 8);
       }
@@ -40,7 +40,7 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,`hknpManifoldViewerBase::Worl
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
 ::_findEntry(hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
-             *this,ManifoldIdKey *param_1)
+             *this,ManifoldIdKey *item)
 
 {
   Entry *pEVar1;
@@ -50,16 +50,16 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldId
   int iVar5;
   ulonglong uVar6;
   
-  uVar4 = hkHashMapDetail::computeHash<ManifoldIdKey>(param_1);
+  uVar4 = hkHashMapDetail::computeHash<ManifoldIdKey>(item);
   pEVar1 = (this->m_index).m_entries;
   uVar6 = (ulonglong)(uVar4 & (this->m_index).m_hashMod);
   iVar5 = pEVar1[uVar6].idx;
   if (-1 < iVar5) {
-    lVar2._0_4_ = param_1->m_bodyIdA;
-    lVar2._4_4_ = param_1->m_shapeKeyA;
+    lVar2._0_4_ = item->m_bodyIdA;
+    lVar2._4_4_ = item->m_shapeKeyA;
     do {
       if ((*(longlong *)(*(longlong *)&this->m_items + (longlong)iVar5 * 0x18) == lVar2) &&
-         (lVar3._0_4_ = param_1->m_bodyIdB, lVar3._4_4_ = param_1->m_shapeKeyB,
+         (lVar3._0_4_ = item->m_bodyIdB, lVar3._4_4_ = item->m_shapeKeyB,
          *(longlong *)(*(longlong *)&this->m_items + 8 + (longlong)iVar5 * 0x18) == lVar3)) {
         return pEVar1 + uVar6;
       }
@@ -75,7 +75,7 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldId
 
 bool __thiscall
 hkHashMap<ManifoldIdKey,`hknpManifoldViewerBase::WorldContext::onPostSolve'::__l2::Entry>::insert
-          (void *this,ManifoldIdKey *param_1,Entry *param_2)
+          (void *this,ManifoldIdKey *key,Entry *val)
 
 {
   undefined8 *puVar1;
@@ -85,62 +85,62 @@ hkHashMap<ManifoldIdKey,`hknpManifoldViewerBase::WorldContext::onPostSolve'::__l
   longlong lVar5;
   undefined8 uVar6;
   uint uVar7;
-  hkMemoryAllocator *phVar8;
-  ulonglong uVar9;
-  uint *puVar10;
-  int iVar11;
-  longlong lVar12;
-  uint uVar13;
+  hkMemoryAllocator *mem;
+  ulonglong uVar8;
+  uint *puVar9;
+  int iVar10;
+  longlong lVar11;
+  uint uVar12;
   
-  uVar13 = *(uint *)((longlong)this + 0x18);
-  iVar11 = *(int *)((longlong)this + 8) + 1;
-  if ((int)(uVar13 * 2) < iVar11 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)((longlong)this + 0x10),iVar11);
-    uVar13 = *(uint *)((longlong)this + 0x18);
+  uVar12 = *(uint *)((longlong)this + 0x18);
+  iVar10 = *(int *)((longlong)this + 8) + 1;
+  if ((int)(uVar12 * 2) < iVar10 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)((longlong)this + 0x10),iVar10);
+    uVar12 = *(uint *)((longlong)this + 0x18);
   }
-  uVar7 = hkHashMapDetail::computeHash<ManifoldIdKey>(param_1);
+  uVar7 = hkHashMapDetail::computeHash<ManifoldIdKey>(key);
   lVar2 = *(longlong *)((longlong)this + 0x10);
-  puVar10 = (uint *)(lVar2 + (ulonglong)(uVar13 & uVar7) * 8);
-  iVar11 = *(int *)(lVar2 + 4 + (ulonglong)(uVar13 & uVar7) * 8);
-  if (-1 < iVar11) {
+  puVar9 = (uint *)(lVar2 + (ulonglong)(uVar12 & uVar7) * 8);
+  iVar10 = *(int *)(lVar2 + 4 + (ulonglong)(uVar12 & uVar7) * 8);
+  if (-1 < iVar10) {
     lVar3 = *(longlong *)this;
-    lVar4._0_4_ = param_1->m_bodyIdA;
-    lVar4._4_4_ = param_1->m_shapeKeyA;
+    lVar4._0_4_ = key->m_bodyIdA;
+    lVar4._4_4_ = key->m_shapeKeyA;
     do {
-      lVar12 = (longlong)iVar11;
-      if ((*(longlong *)(lVar3 + lVar12 * 0x18) == lVar4) &&
-         (lVar5._0_4_ = param_1->m_bodyIdB, lVar5._4_4_ = param_1->m_shapeKeyB,
-         *(longlong *)(lVar3 + lVar12 * 0x18 + 8) == lVar5)) {
-        *(Entry *)(lVar3 + 0x10 + lVar12 * 0x18) = *param_2;
+      lVar11 = (longlong)iVar10;
+      if ((*(longlong *)(lVar3 + lVar11 * 0x18) == lVar4) &&
+         (lVar5._0_4_ = key->m_bodyIdB, lVar5._4_4_ = key->m_shapeKeyB,
+         *(longlong *)(lVar3 + lVar11 * 0x18 + 8) == lVar5)) {
+        *(Entry *)(lVar3 + 0x10 + lVar11 * 0x18) = *val;
         return false;
       }
-      uVar9 = ((longlong)puVar10 - lVar2 >> 3) + 1U & (longlong)*(int *)((longlong)this + 0x18);
-      iVar11 = *(int *)(lVar2 + 4 + uVar9 * 8);
-      puVar10 = (uint *)(lVar2 + uVar9 * 8);
-    } while (-1 < iVar11);
+      uVar8 = ((longlong)puVar9 - lVar2 >> 3) + 1U & (longlong)*(int *)((longlong)this + 0x18);
+      iVar10 = *(int *)(lVar2 + 4 + uVar8 * 8);
+      puVar9 = (uint *)(lVar2 + uVar8 * 8);
+    } while (-1 < iVar10);
   }
-  uVar13 = *(uint *)((longlong)this + 8);
-  *puVar10 = uVar7;
-  puVar10[1] = uVar13;
-  phVar8 = hkMemHeapAllocator();
-  uVar13 = *(uint *)((longlong)this + 8);
-  if (uVar13 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar8,this,0x18);
-    uVar13 = *(uint *)((longlong)this + 8);
+  uVar12 = *(uint *)((longlong)this + 8);
+  *puVar9 = uVar7;
+  puVar9[1] = uVar12;
+  mem = hkMemHeapAllocator();
+  uVar12 = *(uint *)((longlong)this + 8);
+  if (uVar12 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x18);
+    uVar12 = *(uint *)((longlong)this + 8);
   }
-  puVar1 = (undefined8 *)(*(longlong *)this + (longlong)(int)uVar13 * 0x18);
-  *(uint *)((longlong)this + 8) = uVar13 + 1;
-  uVar6 = *(undefined8 *)&param_1->m_bodyIdB;
-  *puVar1 = *(undefined8 *)param_1;
+  puVar1 = (undefined8 *)(*(longlong *)this + (longlong)(int)uVar12 * 0x18);
+  *(uint *)((longlong)this + 8) = uVar12 + 1;
+  uVar6 = *(undefined8 *)&key->m_bodyIdB;
+  *puVar1 = *(undefined8 *)key;
   puVar1[1] = uVar6;
-  *(Entry *)(puVar1 + 2) = *param_2;
+  *(Entry *)(puVar1 + 2) = *val;
   return true;
 }
 
 
 // 143063AE0  computeHash<ManifoldIdKey>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/manifold/hknpmanifoldviewerbase.cpp:46)
 
-uint __cdecl hkHashMapDetail::computeHash<ManifoldIdKey>(ManifoldIdKey *param_1)
+uint __cdecl hkHashMapDetail::computeHash<ManifoldIdKey>(ManifoldIdKey *t)
 
 {
   undefined4 uVar1;
@@ -153,12 +153,12 @@ uint __cdecl hkHashMapDetail::computeHash<ManifoldIdKey>(ManifoldIdKey *param_1)
   uint uVar8;
   uint uVar9;
   
-  uVar1 = param_1->m_bodyIdB;
-  uVar3 = param_1->m_shapeKeyB;
+  uVar1 = t->m_bodyIdB;
+  uVar3 = t->m_shapeKeyB;
   uVar6 = uVar1 * -0x61c8864f;
   uVar5 = uVar3 * -0x61c8864f;
-  uVar2 = param_1->m_bodyIdA;
-  uVar4 = param_1->m_shapeKeyA;
+  uVar2 = t->m_bodyIdA;
+  uVar4 = t->m_shapeKeyA;
   uVar9 = uVar2 * -0x61c8864f;
   uVar8 = uVar4 * -0x61c8864f;
   uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | uVar3 * -0x4f000000;
@@ -176,28 +176,28 @@ uint __cdecl hkHashMapDetail::computeHash<ManifoldIdKey>(ManifoldIdKey *param_1)
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
 ::reserve(hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
-          *this,int param_1)
+          *this,int numItem)
 
 {
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_items).field_0xc & 0x3fffffff;
-  if ((int)uVar3 < param_1) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&(this->m_items).field_0xc & 0x3fffffff;
+  if ((int)uVar1 < numItem) {
+    uVar1 = uVar1 * 2;
+    if (0x3ffffffe < uVar1) {
+      uVar1 = 0x3ffffffe;
     }
-    uVar1 = param_1;
-    if (param_1 < (int)uVar3) {
-      uVar1 = uVar3;
+    numElem = numItem;
+    if (numItem < (int)uVar1) {
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(phVar2,this,uVar1,0x18);
+    hkArrayUtil::_reserve(mem,this,numElem,0x18);
   }
-  if ((this->m_index).m_hashMod * 2 < param_1 * 3) {
-    hkHashMapDetail::Index::reserve2(&this->m_index,param_1);
+  if ((this->m_index).m_hashMod * 2 < numItem * 3) {
+    hkHashMapDetail::Index::reserve2(&this->m_index,numItem);
   }
   return;
 }
@@ -211,7 +211,7 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
 ::call(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-       *this,hknpWorld *param_1)
+       *this,hknpWorld *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143065077. Too many branches */
@@ -229,7 +229,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::call(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-       *this,hknpWorld *param_1,hknpStepInput *param_2)
+       *this,hknpWorld *p0,hknpStepInput *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143065087. Too many branches */
@@ -245,10 +245,10 @@ uint __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
 ::matchMethod(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_e5b62aca *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_e5b62aca *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -261,10 +261,10 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::matchMethod(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_b081412d *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_b081412d *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -279,11 +279,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
 ::subscribe(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-            *this,hkSignal1<hknpWorld_*> *param_1)
+            *this,hkSignal1<hknpWorld_*> *signal)
 
 {
   subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-            (param_1,(WorldContext *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(WorldContext *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -296,11 +296,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::subscribe(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-            *this,hkSignal2<hknpWorld_*,hknpStepInput_const_&> *param_1)
+            *this,hkSignal2<hknpWorld_*,hknpStepInput_const_&> *signal)
 
 {
   subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-            (param_1,(WorldContext *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(WorldContext *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -311,11 +311,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
 ::getMethod(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -326,11 +326,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::getMethod(MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -340,7 +340,7 @@ MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewer
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
 ::_remove(hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
-          *this,Entry *param_1)
+          *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -353,7 +353,7 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldId
   longlong lVar8;
   ulonglong uVar9;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar4 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar4 + -1) {
     pEVar3 = _findEntry(this,(ManifoldIdKey *)
@@ -374,17 +374,17 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldId
   }
   pEVar2 = (this->m_index).m_entries;
   uVar9 = (ulonglong)(this->m_index).m_hashMod;
-  uVar6 = ((longlong)param_1 - (longlong)pEVar2 >> 3) + 1U & uVar9;
+  uVar6 = ((longlong)emptySlot - (longlong)pEVar2 >> 3) + 1U & uVar9;
   pEVar3 = pEVar2 + uVar6;
   iVar1 = pEVar2[uVar6].idx;
   while (-1 < iVar1) {
     uVar6 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >>
-         3 & uVar6) <
+    if (((longlong)emptySlot - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff))
+         >> 3 & uVar6) <
         ((longlong)pEVar3 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >> 3
         & uVar6)) {
-      *param_1 = *pEVar3;
-      param_1 = pEVar3;
+      *emptySlot = *pEVar3;
+      emptySlot = pEVar3;
     }
     pEVar2 = (this->m_index).m_entries;
     uVar9 = (ulonglong)(this->m_index).m_hashMod;
@@ -392,7 +392,7 @@ hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldId
     pEVar3 = pEVar2 + uVar6;
     iVar1 = pEVar2[uVar6].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -403,64 +403,64 @@ Iterator __thiscall
 hkHashMap<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>::
 findOrInsertKey<ManifoldIdKey>
           (hkHashMap<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>
-           *this,ManifoldIdKey *param_1,IdPlusRefCount *param_2)
+           *this,ManifoldIdKey *key,IdPlusRefCount *def)
 
 {
   IdPlusRefCount *pIVar1;
   IdPlusRefCount IVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  int iVar5;
-  uint uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint *puVar9;
-  longlong lVar10;
+  hkMemoryAllocator *mem;
+  int n;
+  uint uVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  uint *puVar7;
+  longlong lVar8;
   IdPlusRefCount *in_R9;
   
-  uVar7 = *(uint *)&this->field_0x18;
-  iVar5 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar7 * 2) < iVar5 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar5);
-    uVar7 = *(uint *)&this->field_0x18;
+  uVar5 = *(uint *)&this->field_0x18;
+  n = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar5 * 2) < n * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,n);
+    uVar5 = *(uint *)&this->field_0x18;
   }
-  uVar3 = hkHashMapDetail::computeHash<ManifoldIdKey>((ManifoldIdKey *)param_2);
-  lVar10 = *(longlong *)&this->field_0x10;
-  uVar6 = *(uint *)(lVar10 + 4 + (ulonglong)(uVar3 & uVar7) * 8);
-  puVar9 = (uint *)(lVar10 + (ulonglong)(uVar3 & uVar7) * 8);
-  if (-1 < (int)uVar6) {
+  uVar3 = hkHashMapDetail::computeHash<ManifoldIdKey>((ManifoldIdKey *)def);
+  lVar8 = *(longlong *)&this->field_0x10;
+  uVar4 = *(uint *)(lVar8 + 4 + (ulonglong)(uVar3 & uVar5) * 8);
+  puVar7 = (uint *)(lVar8 + (ulonglong)(uVar3 & uVar5) * 8);
+  if (-1 < (int)uVar4) {
     do {
-      if ((*(IdPlusRefCount *)(*(longlong *)this + (longlong)(int)uVar6 * 0x18) == *param_2) &&
-         (*(IdPlusRefCount *)(*(longlong *)this + 8 + (longlong)(int)uVar6 * 0x18) == param_2[1])) {
-        param_1->m_bodyIdA = uVar6;
-        lVar10 = (longlong)puVar9 - lVar10;
+      if ((*(IdPlusRefCount *)(*(longlong *)this + (longlong)(int)uVar4 * 0x18) == *def) &&
+         (*(IdPlusRefCount *)(*(longlong *)this + 8 + (longlong)(int)uVar4 * 0x18) == def[1])) {
+        key->m_bodyIdA = uVar4;
+        lVar8 = (longlong)puVar7 - lVar8;
         goto LAB_143063c93;
       }
-      uVar8 = ((longlong)puVar9 - lVar10 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      uVar6 = *(uint *)(lVar10 + 4 + uVar8 * 8);
-      puVar9 = (uint *)(lVar10 + uVar8 * 8);
-    } while (-1 < (int)uVar6);
+      uVar6 = ((longlong)puVar7 - lVar8 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      uVar4 = *(uint *)(lVar8 + 4 + uVar6 * 8);
+      puVar7 = (uint *)(lVar8 + uVar6 * 8);
+    } while (-1 < (int)uVar4);
   }
-  uVar7 = *(uint *)&this->field_0x8;
-  *puVar9 = uVar3;
-  puVar9[1] = uVar7;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&this->field_0x8;
-  if (uVar6 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x18);
-    uVar6 = *(uint *)&this->field_0x8;
+  uVar5 = *(uint *)&this->field_0x8;
+  *puVar7 = uVar3;
+  puVar7[1] = uVar5;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&this->field_0x8;
+  if (uVar4 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x18);
+    uVar4 = *(uint *)&this->field_0x8;
   }
-  param_1->m_bodyIdA = uVar7;
-  pIVar1 = (IdPlusRefCount *)(*(longlong *)this + (longlong)(int)uVar6 * 0x18);
-  *(uint *)&this->field_0x8 = uVar6 + 1;
-  IVar2 = param_2[1];
-  *pIVar1 = *param_2;
+  key->m_bodyIdA = uVar5;
+  pIVar1 = (IdPlusRefCount *)(*(longlong *)this + (longlong)(int)uVar4 * 0x18);
+  *(uint *)&this->field_0x8 = uVar4 + 1;
+  IVar2 = def[1];
+  *pIVar1 = *def;
   pIVar1[1] = IVar2;
   pIVar1[2] = *in_R9;
-  lVar10 = (longlong)puVar9 - *(longlong *)&this->field_0x10;
+  lVar8 = (longlong)puVar7 - *(longlong *)&this->field_0x10;
 LAB_143063c93:
-  param_1->m_shapeKeyA = (uint)(lVar10 >> 3);
-  return (Iterator)param_1;
+  key->m_shapeKeyA = (uint)(lVar8 >> 3);
+  return (Iterator)key;
 }
 
 
@@ -473,7 +473,7 @@ LAB_143063c93:
 Slot * __thiscall
 hkSignal1<hknpWorld_*>::
 subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-          (hkSignal1<hknpWorld_*> *this,WorldContext *param_1,pmf_e5b62aca param_2,char *param_3)
+          (hkSignal1<hknpWorld_*> *this,WorldContext *object,pmf_e5b62aca method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -487,14 +487,14 @@ subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerB
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(WorldContext **)&pSVar2->field_0x10 = param_1;
+    *(WorldContext **)&pSVar2->field_0x10 = object;
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal1<hknpWorld*___ptr64>::
          MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_e5b62aca *)(pSVar2 + 1) = param_2;
+    *(pmf_e5b62aca *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -510,8 +510,8 @@ subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerB
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-          (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *this,WorldContext *param_1,
-          pmf_b081412d param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *this,WorldContext *object,
+          pmf_b081412d method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -525,14 +525,14 @@ subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerB
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(WorldContext **)&pSVar2->field_0x10 = param_1;
+    *(WorldContext **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hknpStepInput_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hknpStepInput_const_&>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal2<hknpWorld*___ptr64,hknpStepInput_const&___ptr64>::
          MemberSlot<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld*___ptr64,hknpStepInput_const&___ptr64)___ptr64>
          ::vftable;
-    *(pmf_b081412d *)(pSVar2 + 1) = param_2;
+    *(pmf_b081412d *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -558,8 +558,8 @@ int __thiscall hknpManifoldViewerBase::WorldContext::getEnabledFunctions(WorldCo
 
 void __thiscall
 hknpManifoldViewerBase::WorldContext::manifoldCreatedCallback
-          (WorldContext *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpCdBody *param_3,hknpCdBody *param_4,ManifoldCreatedCallbackInput *param_5)
+          (WorldContext *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,ManifoldCreatedCallbackInput *info)
 
 {
   longlong *plVar1;
@@ -577,9 +577,9 @@ hknpManifoldViewerBase::WorldContext::manifoldCreatedCallback
   hkBlockStream *this_00;
   undefined2 *puVar13;
   
-  if ((0 < (int)param_5->m_manifold->_padding_) &&
-     (((*(uint *)(param_3->_padding_ + 0x44) | *(uint *)(param_4->_padding_ + 0x44)) & 8) != 0)) {
-    iVar5 = param_1->m_index;
+  if ((0 < (int)info->m_manifold->_padding_) &&
+     (((*(uint *)(cdBodyA->_padding_ + 0x44) | *(uint *)(cdBodyB->_padding_ + 0x44)) & 8) != 0)) {
+    iVar5 = tl->m_index;
     lVar8 = (this->m_threadContexts)._padding_;
     this_00 = *(hkBlockStream **)(lVar8 + (longlong)iVar5 * 8);
     if (this_00 == (hkBlockStream *)0x0) {
@@ -596,10 +596,10 @@ hknpManifoldViewerBase::WorldContext::manifoldCreatedCallback
         *(undefined4 *)((longlong)&(this_00->m_blocks)._padding_ + 4) = 0x80000018;
         *(undefined4 *)&this_00[1].m_blocks.field_0x14 = 0;
         this_00[1].m_allocator = (hkBlockStreamAllocator *)0x0;
-        hkBlockStream::init(this_00,param_1->m_blockAllocator,
+        hkBlockStream::init(this_00,tl->m_blockAllocator,
                             "hknpManifoldViewerBase::WorldContext::m_manifoldStream");
         hkBlockStream::Writer::setToStartOfStream
-                  ((Writer *)(this_00 + 1),param_1->m_blockAllocator,this_00);
+                  ((Writer *)(this_00 + 1),tl->m_blockAllocator,this_00);
       }
       *(hkBlockStream **)(lVar8 + (longlong)iVar5 * 8) = this_00;
     }
@@ -611,11 +611,11 @@ hknpManifoldViewerBase::WorldContext::manifoldCreatedCallback
       puVar13 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)(this_00 + 1));
     }
     if (puVar13 != (undefined2 *)0x0) {
-      lVar8 = param_4->_padding_;
-      lVar11 = param_3->_padding_;
-      uVar6 = *(undefined4 *)(param_4->_padding_ + 0x70);
-      uVar7 = *(undefined4 *)(param_3->_padding_ + 0x70);
-      phVar9 = param_5->m_manifold;
+      lVar8 = cdBodyB->_padding_;
+      lVar11 = cdBodyA->_padding_;
+      uVar6 = *(undefined4 *)(cdBodyB->_padding_ + 0x70);
+      uVar7 = *(undefined4 *)(cdBodyA->_padding_ + 0x70);
+      phVar9 = info->m_manifold;
       bVar3 = (phVar9->m_dataFields).m_storage;
       uVar4 = phVar9->m_isNewManifold;
       phVar10 = phVar9->m_collisionCache;
@@ -676,8 +676,8 @@ hknpManifoldViewerBase::WorldContext::manifoldCreatedCallback
 
 void __thiscall
 hknpManifoldViewerBase::WorldContext::beforeProcessing
-          (WorldContext *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifold *param_5)
+          (WorldContext *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifold *manifold)
 
 {
   longlong *plVar1;
@@ -702,9 +702,9 @@ hknpManifoldViewerBase::WorldContext::beforeProcessing
   byte bVar19;
   byte bVar20;
   
-  if ((0 < (int)param_5->_padding_) &&
-     ((((uint)param_3->m_body->m_flags | (uint)param_4->m_body->m_flags) & 8) != 0)) {
-    iVar5 = param_1->m_index;
+  if ((0 < (int)manifold->_padding_) &&
+     ((((uint)cdBodyA->m_body->m_flags | (uint)cdBodyB->m_body->m_flags) & 8) != 0)) {
+    iVar5 = tl->m_index;
     lVar10 = (this->m_threadContexts)._padding_;
     this_00 = *(hkBlockStream **)(lVar10 + (longlong)iVar5 * 8);
     if (this_00 == (hkBlockStream *)0x0) {
@@ -721,10 +721,10 @@ hknpManifoldViewerBase::WorldContext::beforeProcessing
         *(undefined4 *)((longlong)&(this_00->m_blocks)._padding_ + 4) = 0x80000018;
         *(undefined4 *)&this_00[1].m_blocks.field_0x14 = 0;
         this_00[1].m_allocator = (hkBlockStreamAllocator *)0x0;
-        hkBlockStream::init(this_00,param_1->m_blockAllocator,
+        hkBlockStream::init(this_00,tl->m_blockAllocator,
                             "hknpManifoldViewerBase::WorldContext::m_manifoldStream");
         hkBlockStream::Writer::setToStartOfStream
-                  ((Writer *)(this_00 + 1),param_1->m_blockAllocator,this_00);
+                  ((Writer *)(this_00 + 1),tl->m_blockAllocator,this_00);
       }
       *(hkBlockStream **)(lVar10 + (longlong)iVar5 * 8) = this_00;
     }
@@ -735,61 +735,61 @@ hknpManifoldViewerBase::WorldContext::beforeProcessing
     else {
       puVar17 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)(this_00 + 1));
     }
-    bVar3 = (param_5->m_appliedWeldingTypes).m_storage;
+    bVar3 = (manifold->m_appliedWeldingTypes).m_storage;
     bVar18 = (bVar3 & 1) * '\x02' + 1;
     bVar19 = bVar18 | 4;
     if ((bVar3 & 2) == 0) {
       bVar19 = bVar18;
     }
     if (puVar17 != (undefined2 *)0x0) {
-      uVar6 = (param_4->m_shapeKey).m_value;
-      uVar7 = (param_3->m_shapeKey).m_value;
-      lVar10 = param_5->_padding_;
-      lVar12 = param_5->_padding_;
-      lVar13 = param_5->_padding_;
-      lVar14 = param_5->_padding_;
-      bVar18 = (param_5->m_dataFields).m_storage;
-      phVar11 = param_5->m_collisionCache;
+      uVar6 = (cdBodyB->m_shapeKey).m_value;
+      uVar7 = (cdBodyA->m_shapeKey).m_value;
+      lVar10 = manifold->_padding_;
+      lVar12 = manifold->_padding_;
+      lVar13 = manifold->_padding_;
+      lVar14 = manifold->_padding_;
+      bVar18 = (manifold->m_dataFields).m_storage;
+      phVar11 = manifold->m_collisionCache;
       bVar20 = bVar19 | 8;
       if ((bVar3 & 4) == 0) {
         bVar20 = bVar19;
       }
-      uVar4 = param_5->m_isNewManifold;
-      uVar8 = (param_4->m_body->m_id).m_serialAndIndex;
-      uVar9 = (param_3->m_body->m_id).m_serialAndIndex;
+      uVar4 = manifold->m_isNewManifold;
+      uVar8 = (cdBodyB->m_body->m_id).m_serialAndIndex;
+      uVar9 = (cdBodyA->m_body->m_id).m_serialAndIndex;
       *puVar17 = 0xb0;
       *(undefined4 *)(puVar17 + 1) = 0x10400;
       *(uint *)(puVar17 + 4) = uVar9;
       *(uint *)(puVar17 + 6) = uVar8;
       *(char *)(puVar17 + 8) = (uVar4 == '\0') + '\x01';
-      lVar15 = param_5->_padding_;
+      lVar15 = manifold->_padding_;
       *(byte *)((longlong)puVar17 + 0x11) = bVar18 & 8;
       *(hknpManifoldCollisionCache **)(puVar17 + 0x10) = phVar11;
       *(uint *)(puVar17 + 10) = uVar7;
       *(uint *)(puVar17 + 0xc) = uVar6;
       *(int *)(puVar17 + 0x18) = (int)lVar15;
-      *(undefined4 *)(puVar17 + 0x1a) = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
-      lVar15 = param_5->_padding_;
+      *(undefined4 *)(puVar17 + 0x1a) = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
+      lVar15 = manifold->_padding_;
       *(longlong *)(puVar17 + 0x20) = lVar10;
       *(longlong *)(puVar17 + 0x24) = lVar12;
       *(longlong *)(puVar17 + 0x28) = lVar13;
       *(longlong *)(puVar17 + 0x2c) = lVar14;
-      lVar10 = param_5->_padding_;
-      lVar12 = param_5->_padding_;
-      lVar13 = param_5->_padding_;
-      lVar14 = param_5->_padding_;
+      lVar10 = manifold->_padding_;
+      lVar12 = manifold->_padding_;
+      lVar13 = manifold->_padding_;
+      lVar14 = manifold->_padding_;
       *(int *)(puVar17 + 0x30) = (int)lVar15;
-      *(undefined4 *)(puVar17 + 0x32) = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
-      *(int *)(puVar17 + 0x34) = (int)param_5->_padding_;
-      *(undefined4 *)(puVar17 + 0x36) = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
+      *(undefined4 *)(puVar17 + 0x32) = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
+      *(int *)(puVar17 + 0x34) = (int)manifold->_padding_;
+      *(undefined4 *)(puVar17 + 0x36) = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
       *(longlong *)(puVar17 + 0x38) = lVar10;
       *(longlong *)(puVar17 + 0x3c) = lVar12;
       *(longlong *)(puVar17 + 0x40) = lVar13;
       *(longlong *)(puVar17 + 0x44) = lVar14;
-      lVar10 = param_5->_padding_;
-      lVar12 = param_5->_padding_;
-      lVar13 = param_5->_padding_;
-      *(longlong *)(puVar17 + 0x48) = param_5->_padding_;
+      lVar10 = manifold->_padding_;
+      lVar12 = manifold->_padding_;
+      lVar13 = manifold->_padding_;
+      *(longlong *)(puVar17 + 0x48) = manifold->_padding_;
       *(longlong *)(puVar17 + 0x4c) = lVar10;
       *(longlong *)(puVar17 + 0x50) = lVar12;
       *(longlong *)(puVar17 + 0x54) = lVar13;
@@ -812,8 +812,8 @@ hknpManifoldViewerBase::WorldContext::beforeProcessing
 
 void __thiscall
 hknpManifoldViewerBase::WorldContext::afterProcessing
-          (WorldContext *this,hknpSimulationThreadContext *param_1,hknpModifierSharedData *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifold *param_5)
+          (WorldContext *this,hknpSimulationThreadContext *tl,hknpModifierSharedData *sharedData,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifold *manifold)
 
 {
   longlong *plVar1;
@@ -835,9 +835,9 @@ hknpManifoldViewerBase::WorldContext::afterProcessing
   hkBlockStream *this_00;
   undefined2 *puVar17;
   
-  if ((0 < (int)param_5->_padding_) &&
-     ((((uint)param_3->m_body->m_flags | (uint)param_4->m_body->m_flags) & 8) != 0)) {
-    iVar5 = param_1->m_index;
+  if ((0 < (int)manifold->_padding_) &&
+     ((((uint)cdBodyA->m_body->m_flags | (uint)cdBodyB->m_body->m_flags) & 8) != 0)) {
+    iVar5 = tl->m_index;
     lVar10 = (this->m_threadContexts)._padding_;
     this_00 = *(hkBlockStream **)(lVar10 + (longlong)iVar5 * 8);
     if (this_00 == (hkBlockStream *)0x0) {
@@ -854,10 +854,10 @@ hknpManifoldViewerBase::WorldContext::afterProcessing
         *(undefined4 *)((longlong)&(this_00->m_blocks)._padding_ + 4) = 0x80000018;
         *(undefined4 *)&this_00[1].m_blocks.field_0x14 = 0;
         this_00[1].m_allocator = (hkBlockStreamAllocator *)0x0;
-        hkBlockStream::init(this_00,param_1->m_blockAllocator,
+        hkBlockStream::init(this_00,tl->m_blockAllocator,
                             "hknpManifoldViewerBase::WorldContext::m_manifoldStream");
         hkBlockStream::Writer::setToStartOfStream
-                  ((Writer *)(this_00 + 1),param_1->m_blockAllocator,this_00);
+                  ((Writer *)(this_00 + 1),tl->m_blockAllocator,this_00);
       }
       *(hkBlockStream **)(lVar10 + (longlong)iVar5 * 8) = this_00;
     }
@@ -869,50 +869,50 @@ hknpManifoldViewerBase::WorldContext::afterProcessing
       puVar17 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)(this_00 + 1));
     }
     if (puVar17 != (undefined2 *)0x0) {
-      uVar6 = (param_4->m_shapeKey).m_value;
-      uVar7 = (param_3->m_shapeKey).m_value;
-      uVar8 = (param_3->m_body->m_id).m_serialAndIndex;
-      uVar9 = (param_4->m_body->m_id).m_serialAndIndex;
-      lVar10 = param_5->_padding_;
-      lVar12 = param_5->_padding_;
-      lVar13 = param_5->_padding_;
-      lVar14 = param_5->_padding_;
-      bVar3 = (param_5->m_dataFields).m_storage;
-      phVar11 = param_5->m_collisionCache;
-      uVar4 = param_5->m_isNewManifold;
+      uVar6 = (cdBodyB->m_shapeKey).m_value;
+      uVar7 = (cdBodyA->m_shapeKey).m_value;
+      uVar8 = (cdBodyA->m_body->m_id).m_serialAndIndex;
+      uVar9 = (cdBodyB->m_body->m_id).m_serialAndIndex;
+      lVar10 = manifold->_padding_;
+      lVar12 = manifold->_padding_;
+      lVar13 = manifold->_padding_;
+      lVar14 = manifold->_padding_;
+      bVar3 = (manifold->m_dataFields).m_storage;
+      phVar11 = manifold->m_collisionCache;
+      uVar4 = manifold->m_isNewManifold;
       *puVar17 = 0xb0;
       *(undefined4 *)(puVar17 + 1) = 0x10400;
       *(uint *)(puVar17 + 4) = uVar8;
       *(uint *)(puVar17 + 6) = uVar9;
       *(char *)(puVar17 + 8) = (uVar4 == '\0') + '\x01';
-      lVar15 = param_5->_padding_;
+      lVar15 = manifold->_padding_;
       *(byte *)((longlong)puVar17 + 0x11) = bVar3 & 8;
       *(hknpManifoldCollisionCache **)(puVar17 + 0x10) = phVar11;
       *(uint *)(puVar17 + 10) = uVar7;
       *(uint *)(puVar17 + 0xc) = uVar6;
       *(int *)(puVar17 + 0x18) = (int)lVar15;
-      *(undefined4 *)(puVar17 + 0x1a) = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
-      lVar15 = param_5->_padding_;
+      *(undefined4 *)(puVar17 + 0x1a) = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
+      lVar15 = manifold->_padding_;
       *(longlong *)(puVar17 + 0x20) = lVar10;
       *(longlong *)(puVar17 + 0x24) = lVar12;
       *(longlong *)(puVar17 + 0x28) = lVar13;
       *(longlong *)(puVar17 + 0x2c) = lVar14;
-      lVar10 = param_5->_padding_;
-      lVar12 = param_5->_padding_;
-      lVar13 = param_5->_padding_;
-      lVar14 = param_5->_padding_;
+      lVar10 = manifold->_padding_;
+      lVar12 = manifold->_padding_;
+      lVar13 = manifold->_padding_;
+      lVar14 = manifold->_padding_;
       *(int *)(puVar17 + 0x30) = (int)lVar15;
-      *(undefined4 *)(puVar17 + 0x32) = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
-      *(int *)(puVar17 + 0x34) = (int)param_5->_padding_;
-      *(undefined4 *)(puVar17 + 0x36) = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
+      *(undefined4 *)(puVar17 + 0x32) = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
+      *(int *)(puVar17 + 0x34) = (int)manifold->_padding_;
+      *(undefined4 *)(puVar17 + 0x36) = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
       *(longlong *)(puVar17 + 0x38) = lVar10;
       *(longlong *)(puVar17 + 0x3c) = lVar12;
       *(longlong *)(puVar17 + 0x40) = lVar13;
       *(longlong *)(puVar17 + 0x44) = lVar14;
-      lVar10 = param_5->_padding_;
-      lVar12 = param_5->_padding_;
-      lVar13 = param_5->_padding_;
-      *(longlong *)(puVar17 + 0x48) = param_5->_padding_;
+      lVar10 = manifold->_padding_;
+      lVar12 = manifold->_padding_;
+      lVar13 = manifold->_padding_;
+      *(longlong *)(puVar17 + 0x48) = manifold->_padding_;
       *(longlong *)(puVar17 + 0x4c) = lVar10;
       *(longlong *)(puVar17 + 0x50) = lVar12;
       *(longlong *)(puVar17 + 0x54) = lVar13;
@@ -931,8 +931,8 @@ hknpManifoldViewerBase::WorldContext::afterProcessing
 
 uint __thiscall
 hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::getOrCreateIdInternal
-          (hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1> *this,ManifoldIdKey *param_1,
-          uint *param_2,uint param_3)
+          (hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1> *this,ManifoldIdKey *key,
+          uint *wasIdCreatedOut,uint initRefCount)
 
 {
   uint *puVar1;
@@ -950,19 +950,19 @@ hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::getOrCreateIdInternal
   }
   hkHashMap<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>::
   findOrInsertKey<ManifoldIdKey>
-            (&this->m_keyToIdMap,(ManifoldIdKey *)&local_res18,(IdPlusRefCount *)param_1);
+            (&this->m_keyToIdMap,(ManifoldIdKey *)&local_res18,(IdPlusRefCount *)key);
   puVar1 = (uint *)(*(longlong *)&this->m_keyToIdMap + 0x10 + (longlong)(int)local_res18 * 0x18);
   uVar2 = *puVar1;
-  *param_2 = (uint)(uVar2 == uVar4);
+  *wasIdCreatedOut = (uint)(uVar2 == uVar4);
   if (uVar2 == uVar4) {
     iVar3 = *(int *)&(this->m_idPool).field_0x8;
     if (iVar3 == 0) {
       this->m_nextId = this->m_nextId + 1;
-      puVar1[1] = param_3;
+      puVar1[1] = initRefCount;
     }
     else {
       *(int *)&(this->m_idPool).field_0x8 = iVar3 + -1;
-      puVar1[1] = param_3;
+      puVar1[1] = initRefCount;
     }
   }
   else {
@@ -980,9 +980,9 @@ hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::getOrCreateIdInternal
 
 void __thiscall
 hknpManifoldViewerBase::WorldContext::postContactJacobianReused
-          (WorldContext *this,hknpSimulationThreadContext *param_1,hknpSolverInfo *param_2,
-          hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,hknpManifoldCollisionCache *param_5,
-          hknpStreamContactJacobian *param_6)
+          (WorldContext *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpStreamContactJacobian *jac)
 
 {
   longlong *plVar1;
@@ -997,9 +997,9 @@ hknpManifoldViewerBase::WorldContext::postContactJacobianReused
   hkBlockStream *this_00;
   undefined2 *puVar10;
   
-  if ((param_5->m_numContactPoints != '\0') &&
-     ((((uint)param_3->m_body->m_flags | (uint)param_4->m_body->m_flags) & 8) != 0)) {
-    iVar3 = param_1->m_index;
+  if ((cache->m_numContactPoints != '\0') &&
+     ((((uint)cdBodyA->m_body->m_flags | (uint)cdBodyB->m_body->m_flags) & 8) != 0)) {
+    iVar3 = tl->m_index;
     lVar8 = (this->m_threadContexts)._padding_;
     this_00 = *(hkBlockStream **)(lVar8 + (longlong)iVar3 * 8);
     if (this_00 == (hkBlockStream *)0x0) {
@@ -1015,10 +1015,10 @@ hknpManifoldViewerBase::WorldContext::postContactJacobianReused
         *(undefined4 *)((longlong)&(this_00->m_blocks)._padding_ + 4) = 0x80000018;
         *(undefined4 *)&this_00[1].m_blocks.field_0x14 = 0;
         this_00[1].m_allocator = (hkBlockStreamAllocator *)0x0;
-        hkBlockStream::init(this_00,param_1->m_blockAllocator,
+        hkBlockStream::init(this_00,tl->m_blockAllocator,
                             "hknpManifoldViewerBase::WorldContext::m_manifoldStream");
         hkBlockStream::Writer::setToStartOfStream
-                  ((Writer *)(this_00 + 1),param_1->m_blockAllocator,this_00);
+                  ((Writer *)(this_00 + 1),tl->m_blockAllocator,this_00);
       }
       *(hkBlockStream **)(lVar8 + (longlong)iVar3 * 8) = this_00;
     }
@@ -1030,16 +1030,16 @@ hknpManifoldViewerBase::WorldContext::postContactJacobianReused
       puVar10 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)(this_00 + 1));
     }
     if (puVar10 != (undefined2 *)0x0) {
-      uVar4 = (param_4->m_shapeKey).m_value;
-      uVar5 = (param_3->m_shapeKey).m_value;
-      uVar6 = (param_4->m_body->m_id).m_serialAndIndex;
-      uVar7 = (param_3->m_body->m_id).m_serialAndIndex;
+      uVar4 = (cdBodyB->m_shapeKey).m_value;
+      uVar5 = (cdBodyA->m_shapeKey).m_value;
+      uVar6 = (cdBodyB->m_body->m_id).m_serialAndIndex;
+      uVar7 = (cdBodyA->m_body->m_id).m_serialAndIndex;
       *puVar10 = 0xb0;
       *(undefined4 *)(puVar10 + 1) = 0x10400;
       *(uint *)(puVar10 + 4) = uVar7;
       *(uint *)(puVar10 + 6) = uVar6;
       puVar10[8] = 4;
-      *(hknpManifoldCollisionCache **)(puVar10 + 0x10) = param_5;
+      *(hknpManifoldCollisionCache **)(puVar10 + 0x10) = cache;
       *(uint *)(puVar10 + 10) = uVar5;
       *(uint *)(puVar10 + 0xc) = uVar4;
       *(undefined4 *)(puVar10 + 0x18) = 0xffffffff;
@@ -1060,39 +1060,39 @@ hknpManifoldViewerBase::WorldContext::postContactJacobianReused
 
 void __thiscall
 hknpManifoldViewerBase::WorldContext::onPreCollide
-          (WorldContext *this,hknpWorld *param_1,hknpStepInput *param_2)
+          (WorldContext *this,hknpWorld *world,hknpStepInput *stepInput)
 
 {
   uint uVar1;
   int iVar2;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
-  int iVar7;
-  undefined8 *puVar8;
+  longlong lVar4;
+  int iVar5;
+  undefined8 *puVar6;
   
-  uVar1 = param_2->m_numThreads;
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)((longlong)&(this->m_threadContexts)._padding_ + 4) & 0x3fffffff;
-  if ((int)uVar5 < (int)uVar1) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  uVar1 = stepInput->m_numThreads;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)((longlong)&(this->m_threadContexts)._padding_ + 4) & 0x3fffffff;
+  if ((int)uVar3 < (int)uVar1) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar3 = uVar1;
-    if ((int)uVar1 < (int)uVar5) {
-      uVar3 = uVar5;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_threadContexts,uVar3,8);
+    hkArrayUtil::_reserve(mem,&this->m_threadContexts,numElem,8);
   }
   iVar2 = (int)(this->m_threadContexts)._padding_;
-  iVar7 = uVar1 - iVar2;
-  if (0 < iVar7) {
-    puVar8 = (undefined8 *)((this->m_threadContexts)._padding_ + (longlong)iVar2 * 8);
-    for (lVar6 = (longlong)iVar7; lVar6 != 0; lVar6 = lVar6 + -1) {
-      *puVar8 = 0;
-      puVar8 = puVar8 + 1;
+  iVar5 = uVar1 - iVar2;
+  if (0 < iVar5) {
+    puVar6 = (undefined8 *)((this->m_threadContexts)._padding_ + (longlong)iVar2 * 8);
+    for (lVar4 = (longlong)iVar5; lVar4 != 0; lVar4 = lVar4 + -1) {
+      *puVar6 = 0;
+      puVar6 = puVar6 + 1;
     }
   }
   *(uint *)&(this->m_threadContexts)._padding_ = uVar1;
@@ -1109,40 +1109,40 @@ hknpManifoldViewerBase::WorldContext::onPreCollide
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpManifoldViewerBase::WorldContext::onPostSolve(WorldContext *this,hknpWorld *param_1)
+hknpManifoldViewerBase::WorldContext::onPostSolve(WorldContext *this,hknpWorld *world)
 
 {
-  hkcdManifold4 *phVar1;
-  undefined1 *puVar2;
-  undefined1 auVar3 [16];
-  hkBlockStream *phVar4;
-  undefined1 auVar5 [16];
-  ulong64 uVar6;
-  hknpWorld *phVar7;
-  byte bVar8;
-  undefined1 uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  hkMemoryAllocator *phVar12;
-  Entry *pEVar13;
-  undefined4 *puVar14;
-  hkcdManifold4 *phVar15;
-  hknpManifoldCollisionCache *phVar16;
+  hkcdManifold4 *buffer;
+  undefined1 *puVar1;
+  undefined1 auVar2 [16];
+  hkBlockStream *phVar3;
+  undefined1 auVar4 [16];
+  ulong64 uVar5;
+  hknpWorld *world_00;
+  byte bVar6;
+  undefined1 uVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  hkMemoryAllocator *phVar10;
+  Entry *pEVar11;
+  undefined4 *puVar12;
+  hkcdManifold4 *phVar13;
+  hknpManifoldCollisionCache *phVar14;
   hknpManifoldEvent *this_00;
-  hkMemoryRouter *phVar17;
-  void *pvVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  int iVar21;
-  longlong *plVar22;
-  uint uVar23;
-  ulonglong uVar24;
-  longlong lVar25;
-  longlong lVar26;
-  float fVar27;
-  undefined4 uVar28;
-  undefined4 uVar29;
-  undefined4 uVar30;
+  hkMemoryRouter *phVar15;
+  void *pvVar16;
+  uint uVar17;
+  ulonglong uVar18;
+  int iVar19;
+  longlong *plVar20;
+  uint numElem;
+  ulonglong uVar21;
+  longlong lVar22;
+  longlong lVar23;
+  float fVar24;
+  undefined4 uVar25;
+  undefined4 uVar26;
+  undefined4 uVar27;
   undefined1 auStack_d8 [32];
   int local_b8;
   Entry local_b0;
@@ -1158,204 +1158,204 @@ hknpManifoldViewerBase::WorldContext::onPostSolve(WorldContext *this,hknpWorld *
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_d8;
-  uVar20 = 0;
-  uVar10 = 0;
-  uVar11 = (ulonglong)(int)(this->m_threadContexts)._padding_;
-  plVar22 = (longlong *)(this->m_threadContexts)._padding_;
-  uVar24 = uVar11 & 0x1fffffffffffffff;
-  if (plVar22 + uVar11 < plVar22) {
-    uVar24 = uVar20;
+  uVar18 = 0;
+  uVar8 = 0;
+  uVar9 = (ulonglong)(int)(this->m_threadContexts)._padding_;
+  plVar20 = (longlong *)(this->m_threadContexts)._padding_;
+  uVar21 = uVar9 & 0x1fffffffffffffff;
+  if (plVar20 + uVar9 < plVar20) {
+    uVar21 = uVar18;
   }
-  uVar11 = uVar20;
-  local_58 = param_1;
-  if (uVar24 != 0) {
+  uVar9 = uVar18;
+  local_58 = world;
+  if (uVar21 != 0) {
     do {
-      lVar26 = *plVar22;
-      if (lVar26 != 0) {
-        hkBlockStream::Writer::finalize((Writer *)(lVar26 + 0x100));
-        uVar20 = (ulonglong)(uint)((int)uVar20 + *(int *)(lVar26 + 8));
+      lVar23 = *plVar20;
+      if (lVar23 != 0) {
+        hkBlockStream::Writer::finalize((Writer *)(lVar23 + 0x100));
+        uVar18 = (ulonglong)(uint)((int)uVar18 + *(int *)(lVar23 + 8));
       }
-      uVar10 = (uint)uVar20;
-      plVar22 = plVar22 + 1;
-      uVar11 = uVar11 + 1;
-    } while (uVar11 != uVar24);
+      uVar8 = (uint)uVar18;
+      plVar20 = plVar20 + 1;
+      uVar9 = uVar9 + 1;
+    } while (uVar9 != uVar21);
   }
   local_9c = 0x80000000;
   local_a8 = (void *)0x0;
   local_a0 = 0;
   hkHashMapDetail::Index::setSentinel(&local_98);
-  phVar12 = hkMemHeapAllocator();
-  if ((int)(local_9c & 0x3fffffff) < (int)uVar10) {
-    uVar19 = (local_9c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar19) {
-      uVar19 = 0x3ffffffe;
+  phVar10 = hkMemHeapAllocator();
+  if ((int)(local_9c & 0x3fffffff) < (int)uVar8) {
+    uVar17 = (local_9c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar17) {
+      uVar17 = 0x3ffffffe;
     }
-    uVar23 = uVar10;
-    if ((int)uVar10 < (int)uVar19) {
-      uVar23 = uVar19;
+    numElem = uVar8;
+    if ((int)uVar8 < (int)uVar17) {
+      numElem = uVar17;
     }
-    hkArrayUtil::_reserve(phVar12,&local_a8,uVar23,0x18);
+    hkArrayUtil::_reserve(phVar10,&local_a8,numElem,0x18);
   }
-  if (local_98.m_hashMod * 2 < (int)(uVar10 * 3)) {
-    hkHashMapDetail::Index::reserve2(&local_98,uVar10);
+  if (local_98.m_hashMod * 2 < (int)(uVar8 * 3)) {
+    hkHashMapDetail::Index::reserve2(&local_98,uVar8);
   }
   local_b8 = 0;
   if (0 < (int)(this->m_threadContexts)._padding_) {
     local_78 = 0;
     do {
-      lVar25 = local_78;
-      lVar26 = (this->m_threadContexts)._padding_;
-      phVar4 = *(hkBlockStream **)(local_78 + lVar26);
-      iVar21 = local_b8;
-      local_50 = lVar26;
-      if (phVar4 != (hkBlockStream *)0x0) {
-        if ((0 < phVar4->m_numTotalElements) &&
-           (hkBlockStream::Reader::setToStartOfStream(&local_70,phVar4), phVar7 = local_58,
+      lVar22 = local_78;
+      lVar23 = (this->m_threadContexts)._padding_;
+      phVar3 = *(hkBlockStream **)(local_78 + lVar23);
+      iVar19 = local_b8;
+      local_50 = lVar23;
+      if (phVar3 != (hkBlockStream *)0x0) {
+        if ((0 < phVar3->m_numTotalElements) &&
+           (hkBlockStream::Reader::setToStartOfStream(&local_70,phVar3), world_00 = local_58,
            (hknpManifoldEvent *)local_70.m_currentByteLocation != (hknpManifoldEvent *)0x0)) {
-          fVar27 = 0.0;
-          uVar28 = 0;
-          uVar29 = 0;
-          uVar30 = 0;
+          fVar24 = 0.0;
+          uVar25 = 0;
+          uVar26 = 0;
+          uVar27 = 0;
           this_00 = (hknpManifoldEvent *)local_70.m_currentByteLocation;
           do {
             local_88.m_bodyIdA = (uint)this_00->_padding_;
             local_88.m_bodyIdB = *(uint *)((longlong)&this_00->_padding_ + 4);
             local_88.m_shapeKeyA = this_00->m_shapeKeys[0].m_value;
             local_88.m_shapeKeyB = this_00->m_shapeKeys[1].m_value;
-            pEVar13 = hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,`hknpManifoldViewerBase::WorldContext::onPostSolve'::__l2::Entry>_>
+            pEVar11 = hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,`hknpManifoldViewerBase::WorldContext::onPostSolve'::__l2::Entry>_>
                       ::_findEntry(&local_a8,&local_88);
-            if (pEVar13 == (Entry *)0x0) {
-              uVar10 = hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::getOrCreateIdInternal
-                                 ((hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1> *)
-                                  &this->m_manifoldIdRegistry,&local_88,&local_b0.m_isNew,
-                                  (this->m_manifoldIdRegistry).m_step + 1);
-              local_b0.m_id = uVar10;
+            if (pEVar11 == (Entry *)0x0) {
+              uVar8 = hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::getOrCreateIdInternal
+                                ((hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1> *)
+                                 &this->m_manifoldIdRegistry,&local_88,&local_b0.m_isNew,
+                                 (this->m_manifoldIdRegistry).m_step + 1);
+              local_b0.m_id = uVar8;
               hkHashMap<ManifoldIdKey,`hknpManifoldViewerBase::WorldContext::onPostSolve'::__l2::Entry>
               ::insert(&local_a8,&local_88,&local_b0);
             }
             else {
-              local_b0 = *(Entry *)((longlong)local_a8 + (longlong)pEVar13->idx * 0x18 + 0x10);
-              uVar10 = local_b0.m_id;
+              local_b0 = *(Entry *)((longlong)local_a8 + (longlong)pEVar11->idx * 0x18 + 0x10);
+              uVar8 = local_b0.m_id;
             }
-            iVar21 = *(int *)&(this->m_manifoldWriter).field_0x18;
-            if (iVar21 + 0xc0 < 0xee1) {
-              puVar14 = (undefined4 *)
-                        (*(longlong *)&(this->m_manifoldWriter).field_0x10 + 0x20 + (longlong)iVar21
+            iVar19 = *(int *)&(this->m_manifoldWriter).field_0x18;
+            if (iVar19 + 0xc0 < 0xee1) {
+              puVar12 = (undefined4 *)
+                        (*(longlong *)&(this->m_manifoldWriter).field_0x10 + 0x20 + (longlong)iVar19
                         );
             }
             else {
-              puVar14 = hkBlockStream::Writer::allocateAndAccessNewBlock
+              puVar12 = hkBlockStream::Writer::allocateAndAccessNewBlock
                                   ((Writer *)&this->m_manifoldWriter);
             }
-            puVar14[0x2c] = uVar10;
-            *(undefined2 *)((longlong)puVar14 + 0x12) = 0;
-            phVar1 = (hkcdManifold4 *)(puVar14 + 8);
-            *puVar14 = (int)this_00->_padding_;
-            puVar14[1] = *(undefined4 *)((longlong)&this_00->_padding_ + 4);
-            puVar14[2] = this_00->m_shapeKeys[0].m_value;
-            puVar14[3] = this_00->m_shapeKeys[1].m_value;
-            *(undefined1 *)(puVar14 + 4) = 0;
-            puVar14[0x28] = fVar27;
-            puVar14[0x29] = uVar28;
-            puVar14[0x2a] = uVar29;
-            puVar14[0x2b] = uVar30;
-            phVar15 = hknpManifoldEvent::getManifold(this_00,phVar7,(uchar (*) [128])phVar1);
-            if (phVar15 != phVar1) {
-              phVar1->m_numPoints = phVar15->m_numPoints;
-              puVar14[9] = phVar15->m_minimumDistance;
-              uVar6 = (phVar15->m_normal).m_quad.m128_u64[1];
-              *(ulong64 *)(puVar14 + 0xc) = (phVar15->m_normal).m_quad.m128_u64[0];
-              *(ulong64 *)(puVar14 + 0xe) = uVar6;
-              uVar6 = (phVar15->m_weldNormal).m_quad.m128_u64[1];
-              *(ulong64 *)(puVar14 + 0x10) = (phVar15->m_weldNormal).m_quad.m128_u64[0];
-              *(ulong64 *)(puVar14 + 0x12) = uVar6;
-              puVar14[0x14] = phVar15->m_distances[0];
-              puVar14[0x15] = phVar15->m_distances[1];
-              puVar14[0x16] = phVar15->m_distances[2];
-              puVar14[0x17] = phVar15->m_distances[3];
-              uVar6 = phVar15->m_positions[0].m_quad.m128_u64[1];
-              *(ulong64 *)(puVar14 + 0x18) = phVar15->m_positions[0].m_quad.m128_u64[0];
-              *(ulong64 *)(puVar14 + 0x1a) = uVar6;
-              uVar6 = phVar15->m_positions[1].m_quad.m128_u64[1];
-              *(ulong64 *)(puVar14 + 0x1c) = phVar15->m_positions[1].m_quad.m128_u64[0];
-              *(ulong64 *)(puVar14 + 0x1e) = uVar6;
-              *(__m128 *)(puVar14 + 0x20) = phVar15->m_positions[2].m_quad;
-              *(__m128 *)(puVar14 + 0x24) = phVar15->m_positions[3].m_quad;
+            puVar12[0x2c] = uVar8;
+            *(undefined2 *)((longlong)puVar12 + 0x12) = 0;
+            buffer = (hkcdManifold4 *)(puVar12 + 8);
+            *puVar12 = (int)this_00->_padding_;
+            puVar12[1] = *(undefined4 *)((longlong)&this_00->_padding_ + 4);
+            puVar12[2] = this_00->m_shapeKeys[0].m_value;
+            puVar12[3] = this_00->m_shapeKeys[1].m_value;
+            *(undefined1 *)(puVar12 + 4) = 0;
+            puVar12[0x28] = fVar24;
+            puVar12[0x29] = uVar25;
+            puVar12[0x2a] = uVar26;
+            puVar12[0x2b] = uVar27;
+            phVar13 = hknpManifoldEvent::getManifold(this_00,world_00,(uchar (*) [128])buffer);
+            if (phVar13 != buffer) {
+              buffer->m_numPoints = phVar13->m_numPoints;
+              puVar12[9] = phVar13->m_minimumDistance;
+              uVar5 = (phVar13->m_normal).m_quad.m128_u64[1];
+              *(ulong64 *)(puVar12 + 0xc) = (phVar13->m_normal).m_quad.m128_u64[0];
+              *(ulong64 *)(puVar12 + 0xe) = uVar5;
+              uVar5 = (phVar13->m_weldNormal).m_quad.m128_u64[1];
+              *(ulong64 *)(puVar12 + 0x10) = (phVar13->m_weldNormal).m_quad.m128_u64[0];
+              *(ulong64 *)(puVar12 + 0x12) = uVar5;
+              puVar12[0x14] = phVar13->m_distances[0];
+              puVar12[0x15] = phVar13->m_distances[1];
+              puVar12[0x16] = phVar13->m_distances[2];
+              puVar12[0x17] = phVar13->m_distances[3];
+              uVar5 = phVar13->m_positions[0].m_quad.m128_u64[1];
+              *(ulong64 *)(puVar12 + 0x18) = phVar13->m_positions[0].m_quad.m128_u64[0];
+              *(ulong64 *)(puVar12 + 0x1a) = uVar5;
+              uVar5 = phVar13->m_positions[1].m_quad.m128_u64[1];
+              *(ulong64 *)(puVar12 + 0x1c) = phVar13->m_positions[1].m_quad.m128_u64[0];
+              *(ulong64 *)(puVar12 + 0x1e) = uVar5;
+              *(__m128 *)(puVar12 + 0x20) = phVar13->m_positions[2].m_quad;
+              *(__m128 *)(puVar12 + 0x24) = phVar13->m_positions[3].m_quad;
             }
-            bVar8 = (byte)this_00[1]._padding_;
-            if ((bVar8 & 1) != 0) {
-              *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 0x40;
-              bVar8 = (byte)this_00[1]._padding_;
+            bVar6 = (byte)this_00[1]._padding_;
+            if ((bVar6 & 1) != 0) {
+              *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 0x40;
+              bVar6 = (byte)this_00[1]._padding_;
             }
-            if ((bVar8 & 2) != 0) {
-              *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 0x80;
-              bVar8 = (byte)this_00[1]._padding_;
+            if ((bVar6 & 2) != 0) {
+              *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 0x80;
+              bVar6 = (byte)this_00[1]._padding_;
             }
-            if ((bVar8 & 4) != 0) {
-              *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 0x100;
-              bVar8 = (byte)this_00[1]._padding_;
+            if ((bVar6 & 4) != 0) {
+              *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 0x100;
+              bVar6 = (byte)this_00[1]._padding_;
             }
-            if ((bVar8 & 8) != 0) {
-              *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 0x200;
-              bVar8 = (byte)this_00[1]._padding_;
+            if ((bVar6 & 8) != 0) {
+              *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 0x200;
+              bVar6 = (byte)this_00[1]._padding_;
             }
-            if ((bVar8 & 0x10) != 0) {
-              *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 0x400;
+            if ((bVar6 & 0x10) != 0) {
+              *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 0x400;
             }
             if (this_00->m_isFullCast == '\0') {
-              phVar16 = this_00->m_cache;
-              if ((phVar16 == (hknpManifoldCollisionCache *)0x0) ||
-                 (phVar16->m_contactJacobianBlock == (Block *)0x0)) {
-                *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 1;
-                phVar16 = this_00->m_cache;
+              phVar14 = this_00->m_cache;
+              if ((phVar14 == (hknpManifoldCollisionCache *)0x0) ||
+                 (phVar14->m_contactJacobianBlock == (Block *)0x0)) {
+                *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 1;
+                phVar14 = this_00->m_cache;
               }
-              if (phVar16 != (hknpManifoldCollisionCache *)0x0) {
-                if ((phVar16->m_contactJacobianBlock != (Block *)0x0) &&
-                   (phVar16->m_contactJacobianBlock->m_data
-                    [(ulonglong)phVar16->m_contactJacobianOffset - 0x1e] == '\x02')) {
-                  *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 4;
-                  phVar16 = this_00->m_cache;
+              if (phVar14 != (hknpManifoldCollisionCache *)0x0) {
+                if ((phVar14->m_contactJacobianBlock != (Block *)0x0) &&
+                   (phVar14->m_contactJacobianBlock->m_data
+                    [(ulonglong)phVar14->m_contactJacobianOffset - 0x1e] == '\x02')) {
+                  *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 4;
+                  phVar14 = this_00->m_cache;
                 }
-                auVar3 = *(undefined1 (*) [16])
-                          (phVar16->m_padding2 +
+                auVar2 = *(undefined1 (*) [16])
+                          (phVar14->m_padding2 +
                           ((ulonglong)
-                           ((*(byte *)((longlong)&phVar16->_padding_ + 4) + 0xf & 0xfffffff0) +
-                           (uint)*(byte *)((longlong)&phVar16->_padding_ + 3) * 0x10) - 0x3e));
-                auVar5 = vhaddps_avx(auVar3,auVar3);
-                auVar5 = vhaddps_avx(auVar5,auVar5);
-                if (fVar27 < auVar5._0_4_) {
-                  *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 8;
-                  *(undefined1 (*) [16])(puVar14 + 0x28) = auVar3;
+                           ((*(byte *)((longlong)&phVar14->_padding_ + 4) + 0xf & 0xfffffff0) +
+                           (uint)*(byte *)((longlong)&phVar14->_padding_ + 3) * 0x10) - 0x3e));
+                auVar4 = vhaddps_avx(auVar2,auVar2);
+                auVar4 = vhaddps_avx(auVar4,auVar4);
+                if (fVar24 < auVar4._0_4_) {
+                  *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 8;
+                  *(undefined1 (*) [16])(puVar12 + 0x28) = auVar2;
                 }
               }
               if (((this_00->m_status).m_storage & 4) != 0) {
-                *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 2;
+                *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 2;
               }
             }
             else {
-              *(ushort *)((longlong)puVar14 + 0x12) = *(ushort *)((longlong)puVar14 + 0x12) | 0x10;
+              *(ushort *)((longlong)puVar12 + 0x12) = *(ushort *)((longlong)puVar12 + 0x12) | 0x10;
             }
-            *(undefined1 *)(puVar14 + 0x2d) = 0;
-            if ((*(ushort *)((longlong)puVar14 + 0x12) & 0x400) != 0) {
+            *(undefined1 *)(puVar12 + 0x2d) = 0;
+            if ((*(ushort *)((longlong)puVar12 + 0x12) & 0x400) != 0) {
               if (this->m_isObjectHandlerEnabled == false) {
                 if (this->m_wasObjectHandlerEnabled == false) goto LAB_143065a2c;
-                uVar9 = *(undefined1 *)(puVar14 + 0x2d);
+                uVar7 = *(undefined1 *)(puVar12 + 0x2d);
                 if (local_b0.m_isNew == 0) {
-                  uVar9 = 3;
+                  uVar7 = 3;
                 }
               }
               else if ((local_b0.m_isNew != 0) ||
-                      (uVar9 = 2, this->m_wasObjectHandlerEnabled == false)) {
-                uVar9 = 1;
+                      (uVar7 = 2, this->m_wasObjectHandlerEnabled == false)) {
+                uVar7 = 1;
               }
-              *(undefined1 *)(puVar14 + 0x2d) = uVar9;
+              *(undefined1 *)(puVar12 + 0x2d) = uVar7;
             }
 LAB_143065a2c:
-            puVar2 = &(this->m_manifoldWriter).field_0x18;
-            *(int *)puVar2 = *(int *)puVar2 + 0xc0;
+            puVar1 = &(this->m_manifoldWriter).field_0x18;
+            *(int *)puVar1 = *(int *)puVar1 + 0xc0;
             local_70.m_numElementsToReadInThisBlock = local_70.m_numElementsToReadInThisBlock + -1;
-            puVar2 = &(this->m_manifoldWriter).field_0x1c;
-            *(int *)puVar2 = *(int *)puVar2 + 1;
+            puVar1 = &(this->m_manifoldWriter).field_0x1c;
+            *(int *)puVar1 = *(int *)puVar1 + 1;
             if (local_70.m_numElementsToReadInThisBlock < 1) {
               this_00 = hkBlockStream::Reader::advanceToNewBlock(&local_70);
             }
@@ -1365,61 +1365,61 @@ LAB_143065a2c:
                          m_status;
               local_70.m_currentByteLocation = (char *)this_00;
             }
-            lVar25 = local_78;
-            lVar26 = local_50;
+            lVar22 = local_78;
+            lVar23 = local_50;
           } while (this_00 != (hknpManifoldEvent *)0x0);
         }
-        iVar21 = local_b8;
+        iVar19 = local_b8;
         hkBlockStream::clear
-                  (*(hkBlockStream **)(lVar25 + lVar26),&this->m_manifoldBlockStreamAllocator);
-        phVar4 = *(hkBlockStream **)(lVar25 + lVar26);
-        if (phVar4 != (hkBlockStream *)0x0) {
-          if (phVar4->m_allocator != (hkBlockStreamAllocator *)0x0) {
-            hkBlockStream::clear(phVar4,(hkThreadLocalBlockStreamAllocator *)0x0);
+                  (*(hkBlockStream **)(lVar22 + lVar23),&this->m_manifoldBlockStreamAllocator);
+        phVar3 = *(hkBlockStream **)(lVar22 + lVar23);
+        if (phVar3 != (hkBlockStream *)0x0) {
+          if (phVar3->m_allocator != (hkBlockStreamAllocator *)0x0) {
+            hkBlockStream::clear(phVar3,(hkThreadLocalBlockStreamAllocator *)0x0);
           }
-          phVar12 = hkMemHeapAllocator();
-          uVar10 = *(uint *)((longlong)&(phVar4->m_blocks)._padding_ + 4);
-          *(undefined4 *)&(phVar4->m_blocks)._padding_ = 0;
-          if (-1 < (int)uVar10) {
+          phVar10 = hkMemHeapAllocator();
+          uVar8 = *(uint *)((longlong)&(phVar3->m_blocks)._padding_ + 4);
+          *(undefined4 *)&(phVar3->m_blocks)._padding_ = 0;
+          if (-1 < (int)uVar8) {
             hkMemoryAllocator::bufFree2
-                      (phVar12,(void *)(phVar4->m_blocks)._padding_,8,uVar10 & 0x3fffffff);
+                      (phVar10,(void *)(phVar3->m_blocks)._padding_,8,uVar8 & 0x3fffffff);
           }
-          (phVar4->m_blocks)._padding_ = 0;
-          *(undefined4 *)((longlong)&(phVar4->m_blocks)._padding_ + 4) = 0x80000000;
-          phVar17 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-          if (phVar17 == (hkMemoryRouter *)0x0) {
-            phVar17 = hkMemoryRouter::s_fallbackRouter;
+          (phVar3->m_blocks)._padding_ = 0;
+          *(undefined4 *)((longlong)&(phVar3->m_blocks)._padding_ + 4) = 0x80000000;
+          phVar15 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+          if (phVar15 == (hkMemoryRouter *)0x0) {
+            phVar15 = hkMemoryRouter::s_fallbackRouter;
           }
-          (**(code **)((longlong)*phVar17->m_heap + 0x10))(phVar17->m_heap,phVar4,0x130);
+          (**(code **)((longlong)*phVar15->m_heap + 0x10))(phVar15->m_heap,phVar3,0x130);
         }
-        *(undefined8 *)(lVar25 + lVar26) = 0;
+        *(undefined8 *)(lVar22 + lVar23) = 0;
       }
-      local_b8 = iVar21 + 1;
-      local_78 = lVar25 + 8;
+      local_b8 = iVar19 + 1;
+      local_78 = lVar22 + 8;
     } while (local_b8 < (int)(this->m_threadContexts)._padding_);
   }
   *(undefined4 *)&(this->m_threadContexts)._padding_ = 0;
   hkTransientObjectIdRegistry<ManifoldIdKey,unsigned_int>::
   step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
             (&this->m_manifoldIdRegistry,(<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>)this);
-  iVar21 = *(int *)&(this->m_manifoldWriter).field_0x18;
-  if (iVar21 + 0xc0 < 0xee1) {
-    pvVar18 = (void *)(*(longlong *)&(this->m_manifoldWriter).field_0x10 + 0x20 + (longlong)iVar21);
+  iVar19 = *(int *)&(this->m_manifoldWriter).field_0x18;
+  if (iVar19 + 0xc0 < 0xee1) {
+    pvVar16 = (void *)(*(longlong *)&(this->m_manifoldWriter).field_0x10 + 0x20 + (longlong)iVar19);
   }
   else {
-    pvVar18 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&this->m_manifoldWriter);
+    pvVar16 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&this->m_manifoldWriter);
   }
-  *(undefined2 *)((longlong)pvVar18 + 0x12) = 0x800;
-  puVar2 = &(this->m_manifoldWriter).field_0x18;
-  *(int *)puVar2 = *(int *)puVar2 + 0xc0;
-  puVar2 = &(this->m_manifoldWriter).field_0x1c;
-  *(int *)puVar2 = *(int *)puVar2 + 1;
+  *(undefined2 *)((longlong)pvVar16 + 0x12) = 0x800;
+  puVar1 = &(this->m_manifoldWriter).field_0x18;
+  *(int *)puVar1 = *(int *)puVar1 + 0xc0;
+  puVar1 = &(this->m_manifoldWriter).field_0x1c;
+  *(int *)puVar1 = *(int *)puVar1 + 1;
   this->m_wasObjectHandlerEnabled = this->m_isObjectHandlerEnabled;
   hkHashMapDetail::Index::~Index(&local_98);
-  phVar12 = hkMemHeapAllocator();
+  phVar10 = hkMemHeapAllocator();
   local_a0 = 0;
   if (-1 < (int)local_9c) {
-    hkMemoryAllocator::bufFree2(phVar12,local_a8,0x18,local_9c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar10,local_a8,0x18,local_9c & 0x3fffffff);
   }
   return;
 }
@@ -1437,7 +1437,7 @@ void __thiscall
 hkTransientObjectIdRegistry<ManifoldIdKey,unsigned_int>::
 step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
           (hkTransientObjectIdRegistry<ManifoldIdKey,unsigned_int> *this,
-          <lambda_5913a2ea4d8fc33bea3fd78c80575dbc> param_1)
+          <lambda_5913a2ea4d8fc33bea3fd78c80575dbc> freedIdsFunctor)
 
 {
   undefined1 *puVar1;
@@ -1448,15 +1448,15 @@ step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
   hkMemoryRouter *phVar6;
   void *pvVar7;
   hkMemoryAllocator *phVar8;
-  Entry *pEVar9;
-  void *pvVar10;
-  uint uVar11;
-  int iVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  uint uVar15;
-  ManifoldIdKey *pMVar16;
-  ulonglong uVar17;
+  Entry *emptySlot;
+  void *pvVar9;
+  uint uVar10;
+  int iVar11;
+  ulonglong uVar12;
+  longlong lVar13;
+  uint uVar14;
+  ManifoldIdKey *item;
+  ulonglong uVar15;
   undefined1 auStack_88 [32];
   void *local_68;
   uint local_60;
@@ -1469,11 +1469,11 @@ step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
   
   local_38 = __security_cookie ^ (ulonglong)auStack_88;
   this->m_step = this->m_step + 1;
-  uVar15 = (uint)this->_padding_;
+  uVar14 = (uint)this->_padding_;
   local_68 = (void *)0x0;
   local_60 = 0;
-  local_50 = uVar15;
-  if (uVar15 == 0) {
+  local_50 = uVar14;
+  if (uVar14 == 0) {
     local_68 = (void *)0x0;
     iVar5 = 0;
   }
@@ -1482,31 +1482,31 @@ step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
     if (phVar6 == (hkMemoryRouter *)0x0) {
       phVar6 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar11 = uVar15 * 0x14 + 0x7f & 0xffffff80;
-    pvVar10 = (phVar6->m_stack).m_cur;
-    pvVar7 = (void *)((longlong)(int)uVar11 + (longlong)pvVar10);
-    if (((phVar6->m_stack).m_slabSize < (int)uVar11) || ((phVar6->m_stack).m_end < pvVar7)) {
-      local_68 = hkLifoAllocator::allocateFromNewSlab(&phVar6->m_stack,uVar11);
+    uVar10 = uVar14 * 0x14 + 0x7f & 0xffffff80;
+    pvVar9 = (phVar6->m_stack).m_cur;
+    pvVar7 = (void *)((longlong)(int)uVar10 + (longlong)pvVar9);
+    if (((phVar6->m_stack).m_slabSize < (int)uVar10) || ((phVar6->m_stack).m_end < pvVar7)) {
+      local_68 = hkLifoAllocator::allocateFromNewSlab(&phVar6->m_stack,uVar10);
       iVar5 = (int)this->_padding_;
     }
     else {
       (phVar6->m_stack).m_cur = pvVar7;
       iVar5 = (int)this->_padding_;
-      local_68 = pvVar10;
+      local_68 = pvVar9;
     }
   }
-  local_5c = uVar15 | 0x80000000;
-  iVar12 = iVar5 + -1;
+  local_5c = uVar14 | 0x80000000;
+  iVar11 = iVar5 + -1;
   local_58 = local_68;
-  uVar15 = local_60;
+  uVar14 = local_60;
   if (0 < iVar5) {
-    lVar14 = (longlong)iVar12 * 0x18;
+    lVar13 = (longlong)iVar11 * 0x18;
     do {
       lVar4 = this->_padding_;
-      if (*(uint *)(lVar4 + 0x14 + lVar14) < this->m_step) {
-        local_48 = *(undefined8 *)(lVar4 + lVar14);
-        uStack_40 = ((undefined8 *)(lVar4 + lVar14))[1];
-        uVar3 = *(undefined4 *)(lVar4 + 0x10 + lVar14);
+      if (*(uint *)(lVar4 + 0x14 + lVar13) < this->m_step) {
+        local_48 = *(undefined8 *)(lVar4 + lVar13);
+        uStack_40 = ((undefined8 *)(lVar4 + lVar13))[1];
+        uVar3 = *(undefined4 *)(lVar4 + 0x10 + lVar13);
         phVar8 = hkMemHeapAllocator();
         if (local_60 == (local_5c & 0x3fffffff)) {
           hkArrayUtil::_reserveMore(phVar8,&local_68,0x14);
@@ -1518,61 +1518,61 @@ step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
           *(undefined4 *)(puVar2 + 2) = uVar3;
         }
         local_60 = local_60 + 1;
-        uVar15 = local_60;
+        uVar14 = local_60;
       }
-      lVar14 = lVar14 + -0x18;
-      iVar12 = iVar12 + -1;
-    } while (-1 < iVar12);
+      lVar13 = lVar13 + -0x18;
+      iVar11 = iVar11 + -1;
+    } while (-1 < iVar11);
   }
-  uVar13 = 0;
-  if (0 < (int)uVar15) {
-    uVar17 = uVar13;
+  uVar12 = 0;
+  if (0 < (int)uVar14) {
+    uVar15 = uVar12;
     do {
-      pMVar16 = (ManifoldIdKey *)((longlong)local_68 + uVar17);
+      item = (ManifoldIdKey *)((longlong)local_68 + uVar15);
       phVar8 = hkMemHeapAllocator();
-      uVar15 = (uint)this->_padding_;
-      if (uVar15 == (*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff)) {
+      uVar14 = (uint)this->_padding_;
+      if (uVar14 == (*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff)) {
         hkArrayUtil::_reserveMore(phVar8,&this->_padding_,4);
-        uVar15 = (uint)this->_padding_;
+        uVar14 = (uint)this->_padding_;
       }
-      *(uint *)(this->_padding_ + (longlong)(int)uVar15 * 4) = pMVar16[1].m_bodyIdA;
+      *(uint *)(this->_padding_ + (longlong)(int)uVar14 * 4) = item[1].m_bodyIdA;
       *(int *)&this->_padding_ = (int)this->_padding_ + 1;
-      pEVar9 = hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
-               ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
-                             *)&this->_padding_,pMVar16);
-      if (pEVar9 != (Entry *)0x0) {
+      emptySlot = hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
+                  ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
+                                *)&this->_padding_,item);
+      if (emptySlot != (Entry *)0x0) {
         hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
         ::_remove((hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
-                   *)&this->_padding_,pEVar9);
+                   *)&this->_padding_,emptySlot);
       }
-      iVar5 = *(int *)&((param_1.__this)->m_manifoldWriter).field_0x18;
-      uVar15 = pMVar16[1].m_bodyIdA;
+      iVar5 = *(int *)&((freedIdsFunctor.__this)->m_manifoldWriter).field_0x18;
+      uVar14 = item[1].m_bodyIdA;
       if (iVar5 + 0xc0 < 0xee1) {
-        pvVar10 = (void *)(*(longlong *)&((param_1.__this)->m_manifoldWriter).field_0x10 + 0x20 +
-                          (longlong)iVar5);
+        pvVar9 = (void *)(*(longlong *)&((freedIdsFunctor.__this)->m_manifoldWriter).field_0x10 +
+                          0x20 + (longlong)iVar5);
       }
       else {
-        pvVar10 = hkBlockStream::Writer::allocateAndAccessNewBlock
-                            ((Writer *)&(param_1.__this)->m_manifoldWriter);
+        pvVar9 = hkBlockStream::Writer::allocateAndAccessNewBlock
+                           ((Writer *)&(freedIdsFunctor.__this)->m_manifoldWriter);
       }
-      *(uint *)((longlong)pvVar10 + 0xb0) = uVar15;
-      *(undefined2 *)((longlong)pvVar10 + 0x12) = 0x20;
-      if ((param_1.__this)->m_wasObjectHandlerEnabled != false) {
-        *(undefined1 *)((longlong)pvVar10 + 0xb4) = 3;
+      *(uint *)((longlong)pvVar9 + 0xb0) = uVar14;
+      *(undefined2 *)((longlong)pvVar9 + 0x12) = 0x20;
+      if ((freedIdsFunctor.__this)->m_wasObjectHandlerEnabled != false) {
+        *(undefined1 *)((longlong)pvVar9 + 0xb4) = 3;
       }
-      puVar1 = &((param_1.__this)->m_manifoldWriter).field_0x18;
+      puVar1 = &((freedIdsFunctor.__this)->m_manifoldWriter).field_0x18;
       *(int *)puVar1 = *(int *)puVar1 + 0xc0;
-      uVar11 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar11;
-      puVar1 = &((param_1.__this)->m_manifoldWriter).field_0x1c;
+      uVar10 = (int)uVar12 + 1;
+      uVar12 = (ulonglong)uVar10;
+      puVar1 = &((freedIdsFunctor.__this)->m_manifoldWriter).field_0x1c;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      uVar17 = uVar17 + 0x14;
-      uVar15 = local_60;
-    } while ((int)uVar11 < (int)local_60);
+      uVar15 = uVar15 + 0x14;
+      uVar14 = local_60;
+    } while ((int)uVar10 < (int)local_60);
   }
-  uVar11 = local_50;
-  pvVar10 = local_58;
-  local_60 = uVar15;
+  uVar10 = local_50;
+  pvVar9 = local_58;
+  local_60 = uVar14;
   if (local_58 == local_68) {
     local_60 = 0;
   }
@@ -1580,14 +1580,14 @@ step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
   if (phVar6 == (hkMemoryRouter *)0x0) {
     phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar15 = uVar11 * 0x14 + 0x7f & 0xffffff80;
-  if ((((phVar6->m_stack).m_slabSize < (int)uVar15) ||
-      ((void *)((longlong)(int)uVar15 + (longlong)pvVar10) != (phVar6->m_stack).m_cur)) ||
-     ((phVar6->m_stack).m_firstNonLifoEnd == pvVar10)) {
-    hkLifoAllocator::slowBlockFree(&phVar6->m_stack,pvVar10,uVar15);
+  uVar14 = uVar10 * 0x14 + 0x7f & 0xffffff80;
+  if ((((phVar6->m_stack).m_slabSize < (int)uVar14) ||
+      ((void *)((longlong)(int)uVar14 + (longlong)pvVar9) != (phVar6->m_stack).m_cur)) ||
+     ((phVar6->m_stack).m_firstNonLifoEnd == pvVar9)) {
+    hkLifoAllocator::slowBlockFree(&phVar6->m_stack,pvVar9,uVar14);
   }
   else {
-    (phVar6->m_stack).m_cur = pvVar10;
+    (phVar6->m_stack).m_cur = pvVar9;
   }
   phVar8 = hkMemHeapAllocator();
   local_60 = 0;
@@ -1603,13 +1603,13 @@ step<<lambda_5913a2ea4d8fc33bea3fd78c80575dbc>_>
 hknpManifoldViewerBase * __thiscall
 hknpManifoldViewerBase::hknpManifoldViewerBase
           (hknpManifoldViewerBase *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -1625,15 +1625,15 @@ hknpManifoldViewerBase::hknpManifoldViewerBase
 void __thiscall hknpManifoldViewerBase::~hknpManifoldViewerBase(hknpManifoldViewerBase *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   hknpViewer::deinit((hknpViewer *)this);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_worldContexts,phVar1);
+                      *)&this->m_worldContexts,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -1650,7 +1650,7 @@ void __thiscall hknpManifoldViewerBase::~hknpManifoldViewerBase(hknpManifoldView
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpManifoldViewerBase::worldAddedCallback(hknpManifoldViewerBase *this,hknpWorld *param_1)
+hknpManifoldViewerBase::worldAddedCallback(hknpManifoldViewerBase *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -1658,35 +1658,35 @@ hknpManifoldViewerBase::worldAddedCallback(hknpManifoldViewerBase *this,hknpWorl
   longlong *plVar3;
   hkMemoryRouter *phVar4;
   hknpWorld *phVar5;
-  hkMemoryAllocator *phVar6;
-  hknpWorld *phVar7;
-  ulonglong uVar8;
-  hknpWorld *phVar9;
+  hkMemoryAllocator *alloc;
+  hknpWorld *phVar6;
+  ulonglong uVar7;
+  hknpWorld *object;
   hknpWorld *local_res8;
   hknpWorld *local_res10;
   
-  local_res8 = param_1;
+  local_res8 = world;
   pDVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                      ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                        *)&this->m_worldContexts,(ulong64 *)&local_res8);
   if (*(int *)&(this->m_worldContexts).m_map.field_0xc < (int)pDVar2) {
-    phVar9 = (hknpWorld *)0x0;
+    object = (hknpWorld *)0x0;
     iVar1 = *(int *)(this->_padding_ + 0x30);
     if (0 < iVar1) {
       plVar3 = *(longlong **)(this->_padding_ + 0x28);
-      phVar5 = phVar9;
-      phVar7 = phVar9;
+      phVar5 = object;
+      phVar6 = object;
       do {
-        if ((hknpWorld *)*plVar3 == param_1) {
-          uVar8 = (ulonglong)(((uint)phVar7 ^ (uint)local_res8) & 0xf) ^ (ulonglong)local_res8;
+        if ((hknpWorld *)*plVar3 == world) {
+          uVar7 = (ulonglong)(((uint)phVar6 ^ (uint)local_res8) & 0xf) ^ (ulonglong)local_res8;
           goto LAB_143066360;
         }
-        phVar7 = (hknpWorld *)(ulonglong)((uint)phVar7 + 1);
+        phVar6 = (hknpWorld *)(ulonglong)((uint)phVar6 + 1);
         phVar5 = (hknpWorld *)&phVar5->field_0x1;
         plVar3 = plVar3 + 2;
       } while ((longlong)phVar5 < (longlong)iVar1);
     }
-    uVar8 = (ulonglong)local_res8 | 0xf;
+    uVar7 = (ulonglong)local_res8 | 0xf;
 LAB_143066360:
     phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar4 == (hkMemoryRouter *)0x0) {
@@ -1694,9 +1694,9 @@ LAB_143066360:
     }
     phVar5 = (hknpWorld *)(**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x230);
     if (phVar5 != (hknpWorld *)0x0) {
-      *(hknpWorld **)&phVar5->field_0x8 = param_1;
+      *(hknpWorld **)&phVar5->field_0x8 = world;
       *(undefined ***)phVar5 = WorldContext::vftable;
-      *(ulonglong *)&phVar5->field_0x10 = uVar8;
+      *(ulonglong *)&phVar5->field_0x10 = uVar7;
       *(hknpBodyManager **)&phVar5->field_0x18 = &phVar5->m_bodyManager;
       *(undefined4 *)&phVar5->field_0x20 = 0;
       *(undefined4 *)&phVar5->field_0x24 = 0x80000008;
@@ -1710,7 +1710,7 @@ LAB_143066360:
       hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator
                 ((hkThreadLocalBlockStreamAllocator *)
                  &(phVar5->m_motionManager).m_motions.m_threadSafetyCheck,
-                 (param_1->m_blockStreamAllocator).m_ptr);
+                 (world->m_blockStreamAllocator).m_ptr);
       (phVar5->m_motionManager).m_activeMotionsPerCell[2].m_storage.m_storage.m_storage[0] = 1;
       (phVar5->m_motionManager).m_activeMotionsPerCell[3]._padding_ = 0;
       *(undefined4 *)&(phVar5->m_motionManager).m_activeMotionsPerCell[3]._padding_ = 0;
@@ -1736,29 +1736,29 @@ LAB_143066360:
       hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
       ::reserve((hkHashBase<hkHashMapDetail::MapTuple<ManifoldIdKey,hkObjectIdRegistry<ManifoldIdKey,unsigned_int,1>::IdPlusRefCount>_>
                  *)&(phVar5->m_motionManager).m_activeMotionsPerCell[3].m_storage,0x1000);
-      phVar9 = phVar5;
+      object = phVar5;
     }
-    local_res8 = phVar9;
-    local_res10 = param_1;
-    phVar6 = hkMemHeapAllocator();
+    local_res8 = object;
+    local_res10 = world;
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->m_worldContexts,phVar6,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
+               &this->m_worldContexts,alloc,(ulong64 *)&local_res10,(ulong64 *)&local_res8);
     hknpModifierManager::addModifier
-              (param_1->m_modifierManager,(hknpCollisionFlags)0x2,(hknpModifier *)phVar9,
+              (world->m_modifierManager,(hknpCollisionFlags)0x2,(hknpModifier *)object,
                PRIORITY_LOWER);
     hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
     subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*,hknpStepInput_const_&)>
-              ((hkSignal2<hknpWorld_*,hknpStepInput_const_&> *)&(param_1->m_signals).m_preCollide,
-               (WorldContext *)phVar9,(pmf_b081412d)0x14005e52a,(char *)0x0);
+              ((hkSignal2<hknpWorld_*,hknpStepInput_const_&> *)&(world->m_signals).m_preCollide,
+               (WorldContext *)object,(pmf_b081412d)0x14005e52a,(char *)0x0);
     hkSignal1<hknpWorld_*>::
     subscribe<hknpManifoldViewerBase::WorldContext,void_(__cdecl_hknpManifoldViewerBase::WorldContext::*)(hknpWorld_*)>
-              ((hkSignal1<hknpWorld_*> *)&(param_1->m_signals).m_postSolve,(WorldContext *)phVar9,
+              ((hkSignal1<hknpWorld_*> *)&(world->m_signals).m_postSolve,(WorldContext *)object,
                (pmf_e5b62aca)0x140026111,(char *)0x0);
     hknpModifierManager::addManifoldProcessListener
-              (param_1->m_modifierManager,(ManifoldProcessListener *)phVar9);
+              (world->m_modifierManager,(ManifoldProcessListener *)object);
   }
-  hknpViewer::worldAddedCallback((hknpViewer *)this,param_1);
+  hknpViewer::worldAddedCallback((hknpViewer *)this,world);
   return;
 }
 
@@ -1768,33 +1768,33 @@ LAB_143066360:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpManifoldViewerBase::worldRemovedCallback(hknpManifoldViewerBase *this,hknpWorld *param_1)
+hknpManifoldViewerBase::worldRemovedCallback(hknpManifoldViewerBase *this,hknpWorld *world)
 
 {
-  hknpModifier *phVar1;
-  ulong64 *puVar2;
+  hknpModifier *modifier;
+  ulong64 *puVar1;
   ulong64 local_res8;
   hknpWorld *local_res10;
   
   local_res8 = 0;
-  local_res10 = param_1;
-  puVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+  local_res10 = world;
+  puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_worldContexts,(ulong64 *)&local_res10,&local_res8);
-  phVar1 = (hknpModifier *)*puVar2;
-  if (phVar1 != (hknpModifier *)0x0) {
-    hknpModifierManager::removeModifier(param_1->m_modifierManager,phVar1);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_preCollide,phVar1);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postSolve,phVar1);
+  modifier = (hknpModifier *)*puVar1;
+  if (modifier != (hknpModifier *)0x0) {
+    hknpModifierManager::removeModifier(world->m_modifierManager,modifier);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_preCollide,modifier);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postSolve,modifier);
     hknpModifierManager::removeManifoldProcessListener
-              (param_1->m_modifierManager,(ManifoldProcessListener *)phVar1);
-    (**(code **)*phVar1)(phVar1,1);
-    local_res10 = param_1;
+              (world->m_modifierManager,(ManifoldProcessListener *)modifier);
+    (**(code **)*modifier)(modifier,1);
+    local_res10 = world;
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                &this->m_worldContexts,&local_res8);
   }
-  hknpViewer::worldRemovedCallback((hknpViewer *)this,param_1);
+  hknpViewer::worldRemovedCallback((hknpViewer *)this,world);
   return;
 }
 
@@ -1804,7 +1804,7 @@ hknpManifoldViewerBase::worldRemovedCallback(hknpManifoldViewerBase *this,hknpWo
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpManifoldViewerBase::addToObjectHandler(hknpManifoldViewerBase *this,hknpWorld *param_1)
+hknpManifoldViewerBase::addToObjectHandler(hknpManifoldViewerBase *this,hknpWorld *world)
 
 {
   ulong64 *puVar1;
@@ -1812,7 +1812,7 @@ hknpManifoldViewerBase::addToObjectHandler(hknpManifoldViewerBase *this,hknpWorl
   hknpWorld *local_res10 [3];
   
   local_res8 = 0;
-  local_res10[0] = param_1;
+  local_res10[0] = world;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_worldContexts,(ulong64 *)local_res10,&local_res8);
@@ -1828,7 +1828,7 @@ hknpManifoldViewerBase::addToObjectHandler(hknpManifoldViewerBase *this,hknpWorl
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpManifoldViewerBase::removeFromObjectHandler(hknpManifoldViewerBase *this,hknpWorld *param_1)
+hknpManifoldViewerBase::removeFromObjectHandler(hknpManifoldViewerBase *this,hknpWorld *world)
 
 {
   ulong64 *puVar1;
@@ -1836,7 +1836,7 @@ hknpManifoldViewerBase::removeFromObjectHandler(hknpManifoldViewerBase *this,hkn
   hknpWorld *local_res10 [3];
   
   local_res8 = 0;
-  local_res10[0] = param_1;
+  local_res10[0] = world;
   puVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_worldContexts,(ulong64 *)local_res10,&local_res8);
@@ -1849,7 +1849,7 @@ hknpManifoldViewerBase::removeFromObjectHandler(hknpManifoldViewerBase *this,hkn
 
 // 143066140  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/manifold/hknpmanifoldviewerbase.cpp:590)
 
-void __thiscall hknpManifoldViewerBase::step(hknpManifoldViewerBase *this,float param_1)
+void __thiscall hknpManifoldViewerBase::step(hknpManifoldViewerBase *this,float deltaTime)
 
 {
   int iVar1;
@@ -1860,7 +1860,7 @@ void __thiscall hknpManifoldViewerBase::step(hknpManifoldViewerBase *this,float 
   ulonglong uVar6;
   Reader local_38;
   
-  hknpViewer::step((hknpViewer *)this,param_1);
+  hknpViewer::step((hknpViewer *)this,deltaTime);
   iVar1 = *(int *)((longlong)&this->_padding_ + 4);
   uVar5 = 0;
   uVar6 = uVar5;

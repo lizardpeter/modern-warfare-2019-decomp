@@ -14,8 +14,8 @@
 
 void __cdecl
 PM_StartViewAngleTransition
-          (pmove_t *param_1,int param_2,EViewAngleEaseMode param_3,EViewAngleEaseMode param_4,
-          vec2_t *param_5,int param_6)
+          (pmove_t *pm,int duration,EViewAngleEaseMode easeInMode,EViewAngleEaseMode eastOutMode,
+          vec2_t *goalAngles,int flags)
 
 {
   int iVar1;
@@ -23,42 +23,42 @@ PM_StartViewAngleTransition
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
+  ppVar2 = pm->ps;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 < 1) {
+  if (duration < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"(duration > 0)","%s");
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
   SetFlagInternal(&ppVar2->otherFlags,ACTIVE,0x10);
-  (ppVar2->viewAngleState).time = (param_1->cmd).serverTime;
-  (ppVar2->viewAngleState).startTimeMs = (param_1->cmd).serverTime;
-  iVar1 = (param_1->cmd).serverTime;
-  (ppVar2->viewAngleState).easeMode = param_3;
-  (ppVar2->viewAngleState).endTimeMs = iVar1 + param_2;
-  (ppVar2->viewAngleState).flags = param_6;
-  if ((param_6 & 1U) != 0) {
+  (ppVar2->viewAngleState).time = (pm->cmd).serverTime;
+  (ppVar2->viewAngleState).startTimeMs = (pm->cmd).serverTime;
+  iVar1 = (pm->cmd).serverTime;
+  (ppVar2->viewAngleState).easeMode = easeInMode;
+  (ppVar2->viewAngleState).endTimeMs = iVar1 + duration;
+  (ppVar2->viewAngleState).flags = flags;
+  if ((flags & 1U) != 0) {
     (ppVar2->viewAngleState).startAngles.v[0] = (ppVar2->viewangles).v[0];
     auVar3._0_12_ = ZEXT812(0);
     auVar3._12_4_ = 0;
-    auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(param_5->v[0] * 182.04445 + 0.5)),1);
+    auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(goalAngles->v[0] * 182.04445 + 0.5)),1);
     (ppVar2->viewAngleState).goalAngles.v[0] = (float)((int)auVar3._0_4_ & 0xffff) * 0.005493164;
   }
-  if ((param_6 & 2U) != 0) {
+  if ((flags & 2U) != 0) {
     (ppVar2->viewAngleState).startAngles.v[1] = (ppVar2->viewangles).v[1];
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
-    auVar3 = vroundss_avx(auVar4,ZEXT416((uint)(param_5->v[1] * 182.04445 + 0.5)),1);
+    auVar3 = vroundss_avx(auVar4,ZEXT416((uint)(goalAngles->v[1] * 182.04445 + 0.5)),1);
     (ppVar2->viewAngleState).goalAngles.v[1] = (float)((int)auVar3._0_4_ & 0xffff) * 0.005493164;
   }
   return;
@@ -67,17 +67,17 @@ PM_StartViewAngleTransition
 
 // 140388E20  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:20)
 
-float * __thiscall vec2_t::operator[](vec2_t *this,int param_1)
+float * __thiscall vec2_t::operator[](vec2_t *this,int idx)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)(this + (longlong)param_1 * 4);
+  return (float *)(this + (longlong)idx * 4);
 }
 
 
@@ -102,33 +102,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl PM_EndViewAngleTransition(playerState_s *param_1)
+void __cdecl PM_EndViewAngleTransition(playerState_s *ps)
 
 {
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  ClearFlagInternal(&param_1->otherFlags,ACTIVE,0x10);
+  ClearFlagInternal(&ps->otherFlags,ACTIVE,0x10);
   return;
 }
 
 
 // 140389B60  PM_GetViewAngleTransitionDuration  (bgame/bg_view_adjustment.cpp:53)
 
-int __cdecl PM_GetViewAngleTransitionDuration(playerViewAngleState_s *param_1)
+int __cdecl PM_GetViewAngleTransitionDuration(playerViewAngleState_s *p_viewAngleState)
 
 {
-  if (param_1 == (playerViewAngleState_s *)0x0) {
+  if (p_viewAngleState == (playerViewAngleState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(p_viewAngleState)","%s");
   }
-  return param_1->endTimeMs - param_1->startTimeMs;
+  return p_viewAngleState->endTimeMs - p_viewAngleState->startTimeMs;
 }
 
 
 // 140389240  GetViewAngleFromCurrentAngle  (bgame/bg_view_adjustment.cpp:60)
 
 float __cdecl
-GetViewAngleFromCurrentAngle(playerViewAngleState_s *param_1,float param_2,int param_3,int param_4)
+GetViewAngleFromCurrentAngle
+          (playerViewAngleState_s *p_viewAngleState,float currentAngle,int time,int axis)
 
 {
   EViewAngleEaseMode EVar1;
@@ -137,59 +138,60 @@ GetViewAngleFromCurrentAngle(playerViewAngleState_s *param_1,float param_2,int p
   float fVar4;
   float fVar5;
   
-  if (1 < (uint)param_4) {
+  if (1 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(( axis == PITCH ) || ( axis == YAW ))","%s");
   }
-  if (1 < (uint)param_4) {
+  if (1 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar4 = AngleDelta(param_2,*(float *)((longlong)&param_1->goalAngles + (longlong)param_4 * 4));
+  fVar4 = AngleDelta(currentAngle,
+                     *(float *)((longlong)&p_viewAngleState->goalAngles + (longlong)axis * 4));
   fVar4 = -fVar4;
-  EVar1 = param_1->easeMode;
-  fVar5 = (float)param_3;
-  iVar2 = PM_GetViewAngleTransitionDuration(param_1);
+  EVar1 = p_viewAngleState->easeMode;
+  fVar5 = (float)time;
+  iVar2 = PM_GetViewAngleTransitionDuration(p_viewAngleState);
   if (EVar1 != VAEM_LINEAR) {
     if (EVar1 == VAEM_CUBIC) {
       fVar5 = fVar5 / (float)(iVar2 / 2);
       if (fVar5 < 1.0) {
-        return fVar4 * 0.5 * fVar5 * fVar5 * fVar5 + param_2;
+        return fVar4 * 0.5 * fVar5 * fVar5 * fVar5 + currentAngle;
       }
       fVar5 = fVar5 + -2.0;
-      return (fVar5 * fVar5 * fVar5 + 2.0) * fVar4 * 0.5 + param_2;
+      return (fVar5 * fVar5 * fVar5 + 2.0) * fVar4 * 0.5 + currentAngle;
     }
     if (EVar1 == VAEM_QUADRATIC) {
       fVar5 = fVar5 / (float)(iVar2 / 2);
       if (1.0 <= fVar5) {
-        return param_2 - (((fVar5 + -1.0) - 2.0) * (fVar5 + -1.0) - 1.0) * fVar4 * 0.5;
+        return currentAngle - (((fVar5 + -1.0) - 2.0) * (fVar5 + -1.0) - 1.0) * fVar4 * 0.5;
       }
       fVar5 = fVar4 * 0.5 * fVar5 * fVar5;
       goto LAB_140389457;
     }
     if (EVar1 == VAEM_QUADRATIC_ACCELERATE) {
       fVar5 = fVar5 / (float)iVar2;
-      pfVar3 = vec2_t::operator[]((vec2_t *)&(param_1->startAngles)._s_1,param_4);
+      pfVar3 = vec2_t::operator[]((vec2_t *)&(p_viewAngleState->startAngles)._s_1,axis);
       return fVar5 * fVar4 * fVar5 + *pfVar3;
     }
     if (EVar1 == VAEM_SINUSOIDAL) {
       fVar5 = cosf((fVar5 * 3.1415927) / (float)iVar2);
-      return param_2 - (fVar5 - 1.0) * fVar4 * 0.5;
+      return currentAngle - (fVar5 - 1.0) * fVar4 * 0.5;
     }
   }
   fVar5 = (fVar5 * fVar4) / (float)iVar2;
 LAB_140389457:
-  return fVar5 + param_2;
+  return fVar5 + currentAngle;
 }
 
 
 // 140388EA0  GetViewAngleForTime  (bgame/bg_view_adjustment.cpp:118)
 
-float __cdecl GetViewAngleForTime(playerViewAngleState_s *param_1,int param_2,int param_3)
+float __cdecl GetViewAngleForTime(playerViewAngleState_s *p_viewAngleState,int time,int axis)
 
 {
   EViewAngleEaseMode EVar1;
@@ -199,36 +201,36 @@ float __cdecl GetViewAngleForTime(playerViewAngleState_s *param_1,int param_2,in
   float fVar5;
   undefined1 auVar6 [64];
   
-  if (1 < (uint)param_3) {
+  if (1 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(( axis == PITCH ) || ( axis == YAW ))","%s");
   }
-  if (1 < (uint)param_3) {
+  if (1 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  if (1 < (uint)param_3) {
+  if (1 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar4 = AngleDelta(*(float *)((longlong)&param_1->startAngles + (longlong)param_3 * 4),
-                     *(float *)((longlong)&param_1->goalAngles + (longlong)param_3 * 4));
-  EVar1 = param_1->easeMode;
+  fVar4 = AngleDelta(*(float *)((longlong)&p_viewAngleState->startAngles + (longlong)axis * 4),
+                     *(float *)((longlong)&p_viewAngleState->goalAngles + (longlong)axis * 4));
+  EVar1 = p_viewAngleState->easeMode;
   fVar4 = -fVar4;
-  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)param_2));
+  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)time));
   if (EVar1 != VAEM_LINEAR) {
     if (EVar1 == VAEM_CUBIC) {
-      iVar2 = PM_GetViewAngleTransitionDuration(param_1);
+      iVar2 = PM_GetViewAngleTransitionDuration(p_viewAngleState);
       fVar4 = fVar4 * 0.5;
       auVar6 = ZEXT1664(CONCAT124(auVar6._4_12_,auVar6._0_4_ / (float)(iVar2 / 2)));
-      pfVar3 = vec2_t::operator[]((vec2_t *)&(param_1->startAngles)._s_1,param_3);
+      pfVar3 = vec2_t::operator[]((vec2_t *)&(p_viewAngleState->startAngles)._s_1,axis);
       fVar5 = auVar6._0_4_;
       if (fVar5 < 1.0) {
         return fVar4 * fVar5 * fVar5 * fVar5 + *pfVar3;
@@ -237,10 +239,10 @@ float __cdecl GetViewAngleForTime(playerViewAngleState_s *param_1,int param_2,in
       return (fVar5 * fVar5 * fVar5 + 2.0) * fVar4 + *pfVar3;
     }
     if (EVar1 == VAEM_QUADRATIC) {
-      iVar2 = PM_GetViewAngleTransitionDuration(param_1);
+      iVar2 = PM_GetViewAngleTransitionDuration(p_viewAngleState);
       fVar4 = fVar4 * 0.5;
       auVar6 = ZEXT1664(CONCAT124(auVar6._4_12_,auVar6._0_4_ / (float)(iVar2 / 2)));
-      pfVar3 = vec2_t::operator[]((vec2_t *)&(param_1->startAngles)._s_1,param_3);
+      pfVar3 = vec2_t::operator[]((vec2_t *)&(p_viewAngleState->startAngles)._s_1,axis);
       fVar5 = auVar6._0_4_;
       if (fVar5 < 1.0) {
         return fVar4 * fVar5 * fVar5 + *pfVar3;
@@ -248,23 +250,23 @@ float __cdecl GetViewAngleForTime(playerViewAngleState_s *param_1,int param_2,in
       return *pfVar3 - (((fVar5 + -1.0) - 2.0) * (fVar5 + -1.0) - 1.0) * fVar4;
     }
     if (EVar1 == VAEM_QUADRATIC_ACCELERATE) {
-      iVar2 = PM_GetViewAngleTransitionDuration(param_1);
+      iVar2 = PM_GetViewAngleTransitionDuration(p_viewAngleState);
       auVar6 = ZEXT1664(CONCAT124(auVar6._4_12_,auVar6._0_4_ / (float)iVar2));
-      pfVar3 = vec2_t::operator[]((vec2_t *)&(param_1->startAngles)._s_1,param_3);
+      pfVar3 = vec2_t::operator[]((vec2_t *)&(p_viewAngleState->startAngles)._s_1,axis);
       return auVar6._0_4_ * fVar4 * auVar6._0_4_ + *pfVar3;
     }
     if (EVar1 == VAEM_SINUSOIDAL) {
-      pfVar3 = vec2_t::operator[]((vec2_t *)&(param_1->startAngles)._s_1,param_3);
+      pfVar3 = vec2_t::operator[]((vec2_t *)&(p_viewAngleState->startAngles)._s_1,axis);
       fVar5 = auVar6._0_4_ * 3.1415927;
-      iVar2 = PM_GetViewAngleTransitionDuration(param_1);
+      iVar2 = PM_GetViewAngleTransitionDuration(p_viewAngleState);
       fVar5 = cosf(fVar5 / (float)iVar2);
       return *pfVar3 - (fVar5 - 1.0) * fVar4 * 0.5;
     }
   }
-  fVar4 = (float)param_2 * fVar4;
-  iVar2 = PM_GetViewAngleTransitionDuration(param_1);
+  fVar4 = (float)time * fVar4;
+  iVar2 = PM_GetViewAngleTransitionDuration(p_viewAngleState);
   fVar4 = fVar4 / (float)iVar2;
-  pfVar3 = vec2_t::operator[]((vec2_t *)&(param_1->startAngles)._s_1,param_3);
+  pfVar3 = vec2_t::operator[]((vec2_t *)&(p_viewAngleState->startAngles)._s_1,axis);
   return fVar4 + *pfVar3;
 }
 
@@ -278,7 +280,7 @@ float __cdecl GetViewAngleForTime(playerViewAngleState_s *param_1,int param_2,in
 
 void __cdecl
 PM_CalcViewAnglesOverrideActive
-          (playerState_s *param_1,usercmd_s *param_2,playerViewAngleState_s *param_3,int param_4)
+          (playerState_s *ps,usercmd_s *cmd,playerViewAngleState_s *viewAngleState,int time)
 
 {
   undefined1 auVar1 [16];
@@ -295,14 +297,14 @@ PM_CalcViewAnglesOverrideActive
   float fVar12;
   float fVar13;
   
-  uVar3 = param_3->flags;
+  uVar3 = viewAngleState->flags;
   fVar13 = 360.0;
   fVar12 = 0.5;
   if ((uVar3 & 1) != 0) {
-    fVar4 = GetViewAngleFromCurrentAngle(param_3,(param_1->viewangles).v[0],param_4,0);
-    fVar5 = AngleDelta(fVar4,(param_1->viewangles).v[0]);
+    fVar4 = GetViewAngleFromCurrentAngle(viewAngleState,(ps->viewangles).v[0],time,0);
+    fVar5 = AngleDelta(fVar4,(ps->viewangles).v[0]);
     auVar7._4_8_ = SUB128(ZEXT812(0),4);
-    auVar7._0_4_ = (fVar5 + (param_1->delta_angles).v[0]) * 182.04445 + fVar12;
+    auVar7._0_4_ = (fVar5 + (ps->delta_angles).v[0]) * 182.04445 + fVar12;
     auVar7._12_4_ = 0;
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
@@ -310,21 +312,21 @@ PM_CalcViewAnglesOverrideActive
     auVar1 = vcvtdq2ps_avx(ZEXT416((int)auVar1._0_4_ & 0xffff));
     fVar4 = auVar1._0_4_ * 1.5258789e-05;
     auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(fVar4 + fVar12)),1);
-    (param_1->delta_angles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
-    fVar4 = (fVar5 + (param_1->viewangles).v[0]) * 0.0027777778;
+    (ps->delta_angles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
+    fVar4 = (fVar5 + (ps->viewangles).v[0]) * 0.0027777778;
     auVar1._8_8_ = 0;
     auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     auVar6._4_12_ = SUB1612(auVar1 << 0x40,4);
     auVar6._0_4_ = fVar4 + fVar12;
     auVar1 = vroundss_avx(auVar10,auVar6,1);
-    (param_1->viewangles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
-    uVar3 = param_3->flags;
+    (ps->viewangles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
+    uVar3 = viewAngleState->flags;
   }
   if ((uVar3 & 2) != 0) {
-    fVar4 = GetViewAngleFromCurrentAngle(param_3,(param_1->viewangles).v[1],param_4,1);
-    fVar5 = AngleDelta(fVar4,(param_1->viewangles).v[1]);
+    fVar4 = GetViewAngleFromCurrentAngle(viewAngleState,(ps->viewangles).v[1],time,1);
+    fVar5 = AngleDelta(fVar4,(ps->viewangles).v[1]);
     auVar8._4_8_ = SUB128(ZEXT812(0),4);
-    auVar8._0_4_ = (fVar5 + (param_1->delta_angles).v[1]) * 182.04445 + fVar12;
+    auVar8._0_4_ = (fVar5 + (ps->delta_angles).v[1]) * 182.04445 + fVar12;
     auVar8._12_4_ = 0;
     auVar11._0_12_ = ZEXT812(0);
     auVar11._12_4_ = 0;
@@ -332,14 +334,14 @@ PM_CalcViewAnglesOverrideActive
     auVar1 = vcvtdq2ps_avx(ZEXT416((int)auVar1._0_4_ & 0xffff));
     fVar4 = auVar1._0_4_ * 1.5258789e-05;
     auVar1 = vroundss_avx(auVar11,ZEXT416((uint)(fVar4 + fVar12)),1);
-    (param_1->delta_angles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
-    fVar4 = (fVar5 + (param_1->viewangles).v[1]) * 0.0027777778;
+    (ps->delta_angles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
+    fVar4 = (fVar5 + (ps->viewangles).v[1]) * 0.0027777778;
     auVar2._8_8_ = 0;
     auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     auVar9._4_12_ = SUB1612(auVar2 << 0x40,4);
     auVar9._0_4_ = fVar4 + fVar12;
     auVar1 = vroundss_avx(auVar11,auVar9,1);
-    (param_1->viewangles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
+    (ps->viewangles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
   }
   return;
 }
@@ -354,7 +356,7 @@ PM_CalcViewAnglesOverrideActive
 
 void __cdecl
 PM_CalcViewAnglesOverride
-          (playerState_s *param_1,usercmd_s *param_2,playerViewAngleState_s *param_3,int param_4)
+          (playerState_s *ps,usercmd_s *cmd,playerViewAngleState_s *viewAngleState,int time)
 
 {
   undefined1 auVar1 [16];
@@ -371,14 +373,14 @@ PM_CalcViewAnglesOverride
   float fVar12;
   float fVar13;
   
-  uVar3 = param_3->flags;
+  uVar3 = viewAngleState->flags;
   fVar13 = 360.0;
   fVar12 = 0.5;
   if ((uVar3 & 1) != 0) {
-    fVar4 = GetViewAngleForTime(param_3,param_4,0);
-    fVar5 = AngleDelta(fVar4,(param_1->viewangles).v[0]);
+    fVar4 = GetViewAngleForTime(viewAngleState,time,0);
+    fVar5 = AngleDelta(fVar4,(ps->viewangles).v[0]);
     auVar7._4_8_ = SUB128(ZEXT812(0),4);
-    auVar7._0_4_ = (fVar5 + (param_1->delta_angles).v[0]) * 182.04445 + fVar12;
+    auVar7._0_4_ = (fVar5 + (ps->delta_angles).v[0]) * 182.04445 + fVar12;
     auVar7._12_4_ = 0;
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
@@ -386,21 +388,21 @@ PM_CalcViewAnglesOverride
     auVar1 = vcvtdq2ps_avx(ZEXT416((int)auVar1._0_4_ & 0xffff));
     fVar4 = auVar1._0_4_ * 1.5258789e-05;
     auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(fVar4 + fVar12)),1);
-    (param_1->delta_angles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
-    fVar4 = (fVar5 + (param_1->viewangles).v[0]) * 0.0027777778;
+    (ps->delta_angles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
+    fVar4 = (fVar5 + (ps->viewangles).v[0]) * 0.0027777778;
     auVar1._8_8_ = 0;
     auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     auVar6._4_12_ = SUB1612(auVar1 << 0x40,4);
     auVar6._0_4_ = fVar4 + fVar12;
     auVar1 = vroundss_avx(auVar10,auVar6,1);
-    (param_1->viewangles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
-    uVar3 = param_3->flags;
+    (ps->viewangles).v[0] = (fVar4 - auVar1._0_4_) * fVar13;
+    uVar3 = viewAngleState->flags;
   }
   if ((uVar3 & 2) != 0) {
-    fVar4 = GetViewAngleForTime(param_3,param_4,1);
-    fVar5 = AngleDelta(fVar4,(param_1->viewangles).v[1]);
+    fVar4 = GetViewAngleForTime(viewAngleState,time,1);
+    fVar5 = AngleDelta(fVar4,(ps->viewangles).v[1]);
     auVar8._4_8_ = SUB128(ZEXT812(0),4);
-    auVar8._0_4_ = (fVar5 + (param_1->delta_angles).v[1]) * 182.04445 + fVar12;
+    auVar8._0_4_ = (fVar5 + (ps->delta_angles).v[1]) * 182.04445 + fVar12;
     auVar8._12_4_ = 0;
     auVar11._0_12_ = ZEXT812(0);
     auVar11._12_4_ = 0;
@@ -408,14 +410,14 @@ PM_CalcViewAnglesOverride
     auVar1 = vcvtdq2ps_avx(ZEXT416((int)auVar1._0_4_ & 0xffff));
     fVar4 = auVar1._0_4_ * 1.5258789e-05;
     auVar1 = vroundss_avx(auVar11,ZEXT416((uint)(fVar4 + fVar12)),1);
-    (param_1->delta_angles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
-    fVar4 = (fVar5 + (param_1->viewangles).v[1]) * 0.0027777778;
+    (ps->delta_angles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
+    fVar4 = (fVar5 + (ps->viewangles).v[1]) * 0.0027777778;
     auVar2._8_8_ = 0;
     auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
     auVar9._4_12_ = SUB1612(auVar2 << 0x40,4);
     auVar9._0_4_ = fVar4 + fVar12;
     auVar1 = vroundss_avx(auVar11,auVar9,1);
-    (param_1->viewangles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
+    (ps->viewangles).v[1] = (fVar4 - auVar1._0_4_) * fVar13;
   }
   return;
 }
@@ -434,34 +436,34 @@ PM_CalcViewAnglesOverride
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_UpdateViewAnglesOverride(pmove_t *param_1,usercmd_s *param_2)
+void __cdecl PM_UpdateViewAnglesOverride(pmove_t *pm,usercmd_s *cmd)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
+  playerState_s *ps;
+  bool bVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  uint uVar7;
-  int iVar8;
+  bool bVar4;
+  int iVar5;
+  uint uVar6;
+  int time;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   
-  pdVar3 = DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold;
-  if (param_1 == (pmove_t *)0x0) {
+  pdVar2 = DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((ppVar1->viewAngleState).flags & 3) == 0) {
+  if (((ps->viewAngleState).flags & 3) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(viewAngleState->flags & ( (1<<0)|(1<<1) ))","%s");
@@ -472,11 +474,11 @@ void __cdecl PM_UpdateViewAnglesOverride(pmove_t *param_1,usercmd_s *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold);
-  pdVar4 = DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold;
-  uVar7 = (int)param_2->yawmove >> 0x1f;
-  if ((pdVar3->current).integer < (int)(((int)param_2->yawmove ^ uVar7) - uVar7)) {
+  pdVar3 = DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold;
+  uVar6 = (int)cmd->yawmove >> 0x1f;
+  if ((pdVar2->current).integer < (int)(((int)cmd->yawmove ^ uVar6) - uVar6)) {
 LAB_140389faa:
-    bVar2 = true;
+    bVar1 = true;
   }
   else {
     if (DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold == (dvar_t *)0x0) {
@@ -485,75 +487,75 @@ LAB_140389faa:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_ViewAngleOverride_cameraInputThreshold);
-    uVar7 = (int)param_2->pitchmove >> 0x1f;
-    if ((pdVar4->current).integer < (int)(((int)param_2->pitchmove ^ uVar7) - uVar7))
+    uVar6 = (int)cmd->pitchmove >> 0x1f;
+    if ((pdVar3->current).integer < (int)(((int)cmd->pitchmove ^ uVar6) - uVar6))
     goto LAB_140389faa;
-    bVar2 = false;
+    bVar1 = false;
   }
-  if (ppVar1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa2d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x2a);
-  if ((bVar5) && ((ppVar1->groundRefEnt == 0x7ff || (ppVar1->groundRefEnt == 0)))) {
-    bVar5 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
-    if (!bVar5) {
+  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x2a);
+  if ((bVar4) && ((ps->groundRefEnt == 0x7ff || (ps->groundRefEnt == 0)))) {
+    bVar4 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa0f,
                          ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))","%s"
                         );
     }
-    bVar5 = BG_IsPlayerZeroGWalking(ppVar1);
-    if (!bVar5) goto LAB_14038a1d2;
+    bVar4 = BG_IsPlayerZeroGWalking(ps);
+    if (!bVar4) goto LAB_14038a1d2;
   }
-  uVar7 = (ppVar1->viewAngleState).flags;
-  if (((uVar7 & 4) != 0) && (bVar2)) goto LAB_14038a1d2;
-  iVar8 = param_2->serverTime - (ppVar1->viewAngleState).startTimeMs;
-  if ((ppVar1->viewAngleState).endTimeMs - (ppVar1->viewAngleState).startTimeMs < iVar8) {
-    iVar8 = PM_GetViewAngleTransitionDuration(&ppVar1->viewAngleState);
-    uVar7 = (ppVar1->viewAngleState).flags;
+  uVar6 = (ps->viewAngleState).flags;
+  if (((uVar6 & 4) != 0) && (bVar1)) goto LAB_14038a1d2;
+  time = cmd->serverTime - (ps->viewAngleState).startTimeMs;
+  if ((ps->viewAngleState).endTimeMs - (ps->viewAngleState).startTimeMs < time) {
+    time = PM_GetViewAngleTransitionDuration(&ps->viewAngleState);
+    uVar6 = (ps->viewAngleState).flags;
   }
-  if ((uVar7 & 8) == 0) {
-    PM_CalcViewAnglesOverride(ppVar1,param_2,&ppVar1->viewAngleState,iVar8);
+  if ((uVar6 & 8) == 0) {
+    PM_CalcViewAnglesOverride(ps,cmd,&ps->viewAngleState,time);
   }
   else {
-    bVar2 = false;
-    fVar11 = 0.0;
-    if ((uVar7 & 2) != 0) {
-      fVar9 = AngleDelta((ppVar1->viewAngleState).goalAngles.v[1],
-                         (ppVar1->viewAngleState).startAngles.v[1]);
-      fVar10 = AngleDelta((ppVar1->viewAngleState).goalAngles.v[1],(ppVar1->viewangles).v[1]);
-      if (fVar9 <= fVar11) {
-        if (fVar11 < fVar10) {
-          bVar2 = true;
+    bVar1 = false;
+    fVar9 = 0.0;
+    if ((uVar6 & 2) != 0) {
+      fVar7 = AngleDelta((ps->viewAngleState).goalAngles.v[1],(ps->viewAngleState).startAngles.v[1])
+      ;
+      fVar8 = AngleDelta((ps->viewAngleState).goalAngles.v[1],(ps->viewangles).v[1]);
+      if (fVar7 <= fVar9) {
+        if (fVar9 < fVar8) {
+          bVar1 = true;
         }
       }
-      else if (fVar10 < fVar11) {
-        bVar2 = true;
+      else if (fVar8 < fVar9) {
+        bVar1 = true;
       }
     }
-    if (((ppVar1->viewAngleState).flags & 1) != 0) {
-      fVar9 = AngleDelta((ppVar1->viewAngleState).goalAngles.v[0],
-                         (ppVar1->viewAngleState).startAngles.v[0]);
-      fVar10 = AngleDelta((ppVar1->viewAngleState).goalAngles.v[0],(ppVar1->viewangles).v[0]);
-      if (fVar9 <= fVar11) {
-        if (fVar11 < fVar10) goto LAB_14038a1d2;
+    if (((ps->viewAngleState).flags & 1) != 0) {
+      fVar7 = AngleDelta((ps->viewAngleState).goalAngles.v[0],(ps->viewAngleState).startAngles.v[0])
+      ;
+      fVar8 = AngleDelta((ps->viewAngleState).goalAngles.v[0],(ps->viewangles).v[0]);
+      if (fVar7 <= fVar9) {
+        if (fVar9 < fVar8) goto LAB_14038a1d2;
       }
-      else if (fVar10 < fVar11) goto LAB_14038a1d2;
+      else if (fVar8 < fVar9) goto LAB_14038a1d2;
     }
-    if (bVar2) goto LAB_14038a1d2;
-    PM_CalcViewAnglesOverrideActive(ppVar1,param_2,&ppVar1->viewAngleState,iVar8);
+    if (bVar1) goto LAB_14038a1d2;
+    PM_CalcViewAnglesOverrideActive(ps,cmd,&ps->viewAngleState,time);
   }
-  iVar6 = PM_GetViewAngleTransitionDuration(&ppVar1->viewAngleState);
-  if (iVar8 != iVar6) {
+  iVar5 = PM_GetViewAngleTransitionDuration(&ps->viewAngleState);
+  if (time != iVar5) {
     return;
   }
 LAB_14038a1d2:
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  ClearFlagInternal(&ppVar1->otherFlags,ACTIVE,0x10);
+  ClearFlagInternal(&ps->otherFlags,ACTIVE,0x10);
   return;
 }
 
@@ -565,60 +567,60 @@ LAB_14038a1d2:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl PM_AllowCameraInputForAxis(playerState_s *param_1,int param_2,float param_3)
+bool __cdecl PM_AllowCameraInputForAxis(playerState_s *ps,int axis,float delta)
 
 {
   uint uVar1;
   bool bVar2;
   byte bVar3;
   float fVar4;
-  float fVar6;
   float fVar5;
+  float angle1;
   
-  if (1 < (uint)param_2) {
+  if (1 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_view_adjustment.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(( axis == PITCH ) || ( axis == YAW ))","%s");
   }
-  bVar2 = BG_SkydiveAllowCameraInputForAxis(param_1,param_2,param_3);
+  bVar2 = BG_SkydiveAllowCameraInputForAxis(ps,axis,delta);
   if (!bVar2) {
     return false;
   }
   bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0x10);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x10);
   if (!bVar2) {
     return true;
   }
-  uVar1 = (param_1->viewAngleState).flags;
+  uVar1 = (ps->viewAngleState).flags;
   bVar3 = (byte)uVar1;
   if ((uVar1 & 4) != 0) {
     return true;
   }
   if ((uVar1 & 8) == 0) {
-    if (param_2 != 0) {
-      if (param_2 != 1) {
+    if (axis != 0) {
+      if (axis != 1) {
         return true;
       }
       bVar3 = (byte)(uVar1 >> 1);
     }
     return (bool)(~bVar3 & 1);
   }
-  fVar6 = 0.0;
+  fVar5 = 0.0;
   fVar4 = 0.0;
-  if (param_2 == 0) {
+  if (axis == 0) {
     if ((uVar1 & 1) == 0) goto LAB_1403895fe;
-    fVar4 = (param_1->viewAngleState).startAngles.v[0];
-    fVar5 = (param_1->viewAngleState).goalAngles.v[0];
+    fVar4 = (ps->viewAngleState).startAngles.v[0];
+    angle1 = (ps->viewAngleState).goalAngles.v[0];
   }
   else {
-    if ((param_2 != 1) || ((uVar1 & 2) == 0)) goto LAB_1403895fe;
-    fVar4 = (param_1->viewAngleState).startAngles.v[1];
-    fVar5 = (param_1->viewAngleState).goalAngles.v[1];
+    if ((axis != 1) || ((uVar1 & 2) == 0)) goto LAB_1403895fe;
+    fVar4 = (ps->viewAngleState).startAngles.v[1];
+    angle1 = (ps->viewAngleState).goalAngles.v[1];
   }
-  fVar6 = 0.0;
-  fVar4 = AngleDelta(fVar5,fVar4);
+  fVar5 = 0.0;
+  fVar4 = AngleDelta(angle1,fVar4);
 LAB_1403895fe:
-  if (fVar4 * param_3 < fVar6) {
+  if (fVar4 * delta < fVar5) {
     return false;
   }
   return true;

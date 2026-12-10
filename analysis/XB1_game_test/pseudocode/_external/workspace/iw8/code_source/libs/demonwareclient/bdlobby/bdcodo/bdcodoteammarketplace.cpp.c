@@ -6,10 +6,10 @@
 
 bdCODOTeamMarketplace * __thiscall
 bdCODOTeamMarketplace::bdCODOTeamMarketplace
-          (bdCODOTeamMarketplace *this,bdRemoteTaskManager *param_1)
+          (bdCODOTeamMarketplace *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -20,8 +20,8 @@ bdCODOTeamMarketplace::bdCODOTeamMarketplace
 
 bdReference<bdRemoteTask> __thiscall
 bdCODOTeamMarketplace::awardCCP
-          (bdCODOTeamMarketplace *this,bdCODOAwardCCPRequest *param_1,
-          bdCODOAwardCCPResponse *param_2)
+          (bdCODOTeamMarketplace *this,bdCODOAwardCCPRequest *request,
+          bdCODOAwardCCPResponse *response)
 
 {
   longlong *plVar1;
@@ -33,13 +33,13 @@ bdCODOTeamMarketplace::awardCCP
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,0x8d,'\x01',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)response,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","CODOTeamMarketplaceService",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodoteammarketplace.cpp"
                  ,"bdCODOTeamMarketplace::awardCCP",0x21,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -53,7 +53,7 @@ bdCODOTeamMarketplace::awardCCP
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -63,8 +63,8 @@ bdCODOTeamMarketplace::awardCCP
 
 bdReference<bdRemoteTask> __thiscall
 bdCODOTeamMarketplace::awardCCPWithLimitedNumCurrencies
-          (bdCODOTeamMarketplace *this,bdCODOAwardCCPRequest *param_1,
-          bdCODOAwardCCPResponse *param_2)
+          (bdCODOTeamMarketplace *this,bdCODOAwardCCPRequest *request,
+          bdCODOAwardCCPResponse *response)
 
 {
   longlong *plVar1;
@@ -76,14 +76,14 @@ bdCODOTeamMarketplace::awardCCPWithLimitedNumCurrencies
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,0x8d,'\a',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)response,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","CODOTeamMarketplaceService",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodoteammarketplace.cpp"
                  ,"bdCODOTeamMarketplace::awardCCPWithLimitedNumCurrencies",0x32,
                  "Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -97,7 +97,7 @@ bdCODOTeamMarketplace::awardCCPWithLimitedNumCurrencies
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -107,8 +107,8 @@ bdCODOTeamMarketplace::awardCCPWithLimitedNumCurrencies
 
 bdReference<bdRemoteTask> __thiscall
 bdCODOTeamMarketplace::readTeamMembersCCPLeaderboard
-          (bdCODOTeamMarketplace *this,bdCODOReadCCPLeaderboardRequest *param_1,
-          bdCODOReadCCPLeaderboardResponse *param_2)
+          (bdCODOTeamMarketplace *this,bdCODOReadCCPLeaderboardRequest *request,
+          bdCODOReadCCPLeaderboardResponse *response)
 
 {
   longlong *plVar1;
@@ -120,14 +120,14 @@ bdCODOTeamMarketplace::readTeamMembersCCPLeaderboard
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,0x8d,'\x02',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)response,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","CODOTeamMarketplaceService",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodoteammarketplace.cpp"
                  ,"bdCODOTeamMarketplace::readTeamMembersCCPLeaderboard",0x42,
                  "Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -141,7 +141,7 @@ bdCODOTeamMarketplace::readTeamMembersCCPLeaderboard
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 

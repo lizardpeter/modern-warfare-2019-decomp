@@ -34,7 +34,7 @@ bdPublisherVariablesInfo::bdPublisherVariablesInfo(bdPublisherVariablesInfo *thi
 
 bdPublisherVariablesInfo * __thiscall
 bdPublisherVariablesInfo::bdPublisherVariablesInfo
-          (bdPublisherVariablesInfo *this,bdPublisherVariables *param_1)
+          (bdPublisherVariablesInfo *this,bdPublisherVariables *service)
 
 {
   int in_R8D;
@@ -52,7 +52,7 @@ bdPublisherVariablesInfo::bdPublisherVariablesInfo
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_requestingService = param_1;
+  this->m_requestingService = service;
   return this;
 }
 
@@ -82,10 +82,10 @@ void __thiscall bdPublisherVariablesInfo::~bdPublisherVariablesInfo(bdPublisherV
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdPublisherVariablesInfo::init(bdPublisherVariablesInfo *this,bdPublisherVariables *param_1)
+bdPublisherVariablesInfo::init(bdPublisherVariablesInfo *this,bdPublisherVariables *service)
 
 {
-  this->m_requestingService = param_1;
+  this->m_requestingService = service;
   return;
 }
 
@@ -98,7 +98,7 @@ bdPublisherVariablesInfo::init(bdPublisherVariablesInfo *this,bdPublisherVariabl
 
 bool __thiscall
 bdPublisherVariablesInfo::deserialize
-          (bdPublisherVariablesInfo *this,bdReference<bdByteBuffer> param_1)
+          (bdPublisherVariablesInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -106,7 +106,7 @@ bdPublisherVariablesInfo::deserialize
   char *pcVar3;
   undefined8 *puVar4;
   bool bVar5;
-  bdJSONObject *pbVar6;
+  bdJSONObject *jsonObj;
   undefined1 auStackY_a8 [32];
   ushort local_68 [2];
   ushort local_64 [2];
@@ -120,13 +120,13 @@ bdPublisherVariablesInfo::deserialize
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
   local_64[0] = 0;
   local_68[0] = 0;
-  local_48 = param_1.m_ptr;
+  local_48 = buffer.m_ptr;
   bdJSONValue::bdJSONValue(&local_60);
-  bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_64);
+  bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_64);
   if (bVar5) {
-    bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68);
+    bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_68);
     if (!bVar5) goto LAB_1435d86b6;
-    bVar5 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_40,0x20);
+    bVar5 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_40,0x20);
     if (!bVar5) goto LAB_1435d86b6;
     bVar5 = true;
   }
@@ -134,7 +134,7 @@ bdPublisherVariablesInfo::deserialize
 LAB_1435d86b6:
     bVar5 = false;
   }
-  pcVar3 = *(char **)((param_1.m_ptr)->_padding_ + 0x20);
+  pcVar3 = *(char **)((buffer.m_ptr)->_padding_ + 0x20);
   if ((bVar5) && (*pcVar3 == '\x10')) {
     bVar5 = bdJSONValue::parse(&local_60,pcVar3 + 1,(char **)0x0);
     if (bVar5) {
@@ -146,9 +146,9 @@ LAB_1435d86b6:
                     );
       bVar5 = this->m_requestingService != (bdPublisherVariables *)0x0;
       if (this->m_requestingService != (bdPublisherVariables *)0x0) {
-        pbVar6 = bdJSONValue::getObject(&local_60);
+        jsonObj = bdJSONValue::getObject(&local_60);
         bVar5 = bdPublisherVariables::setData
-                          (this->m_requestingService,local_40,pbVar6,local_64[0],local_68[0]);
+                          (this->m_requestingService,local_40,jsonObj,local_64[0],local_68[0]);
       }
       goto LAB_1435d87a3;
     }
@@ -159,18 +159,18 @@ LAB_1435d86b6:
                ,"bdPublisherVariablesInfo::deserialize",0x37,"Data Deserialization failed");
 LAB_1435d87a3:
   bdJSONValue::~bdJSONValue(&local_60);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -194,7 +194,7 @@ uint __thiscall bdPublisherVariablesInfo::sizeOf(bdPublisherVariablesInfo *this)
 
 bool __thiscall
 bdPublisherVariablesInfo::serialize
-          (bdPublisherVariablesInfo *this,bdStructBufferSerializer *param_1)
+          (bdPublisherVariablesInfo *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -212,11 +212,11 @@ bdPublisherVariablesInfo::serialize
 
 bool __thiscall
 bdPublisherVariablesInfo::deserialize
-          (bdPublisherVariablesInfo *this,bdStructBufferDeserializer *param_1)
+          (bdPublisherVariablesInfo *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
-  bdJSONObject *pbVar2;
+  bdJSONObject *jsonObj;
   ushort auStack_10058 [2];
   ushort auStack_10054 [2];
   bdJSONValue bStack_10050;
@@ -228,13 +228,13 @@ bdPublisherVariablesInfo::deserialize
   auStack_10054[0] = 0;
   auStack_10058[0] = 0;
   bdJSONValue::bdJSONValue(&bStack_10050);
-  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,1,auStack_10054);
+  bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,1,auStack_10054);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt16(param_1,2,auStack_10058);
+    bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,2,auStack_10058);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readString(param_1,3,acStack_10038,0x20);
+      bVar1 = bdStructBufferDeserializer::readString(deserializer,3,acStack_10038,0x20);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readString(param_1,4,acStack_10018,0xffff);
+        bVar1 = bdStructBufferDeserializer::readString(deserializer,4,acStack_10018,0xffff);
         if (bVar1) {
           bVar1 = bdJSONValue::parse(&bStack_10050,acStack_10018,(char **)0x0);
           if (bVar1) {
@@ -245,9 +245,9 @@ bdPublisherVariablesInfo::deserialize
                           );
             bVar1 = *(longlong *)&this->field_0x10 != 0;
             if (*(longlong *)&this->field_0x10 != 0) {
-              pbVar2 = bdJSONValue::getObject(&bStack_10050);
+              jsonObj = bdJSONValue::getObject(&bStack_10050);
               bVar1 = bdPublisherVariables::setData
-                                (*(bdPublisherVariables **)&this->field_0x10,acStack_10038,pbVar2,
+                                (*(bdPublisherVariables **)&this->field_0x10,acStack_10038,jsonObj,
                                  auStack_10054[0],auStack_10058[0]);
             }
             goto LAB_1435d858a;

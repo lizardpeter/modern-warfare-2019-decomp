@@ -101,7 +101,7 @@ BufferAllocator * __thiscall Umbra::BufferAllocator::BufferAllocator(BufferAlloc
 
 bool __thiscall
 Umbra::BufferAllocator::expandBuffer
-          (BufferAllocator *this,BlockRasterBuffer *param_1,Vector4i *param_2,bool param_3)
+          (BufferAllocator *this,BlockRasterBuffer *buffer,Vector4i *bounds,bool isTransient)
 
 {
   byte bVar1;
@@ -131,13 +131,13 @@ Umbra::BufferAllocator::expandBuffer
   uint local_40;
   uint local_3c;
   
-  piVar11 = &param_2->k;
+  piVar11 = &bounds->k;
   iVar13 = *piVar11;
-  uVar16 = param_2->i;
-  if (param_1->m_blocks == (uint *)0x0) {
+  uVar16 = bounds->i;
+  if (buffer->m_blocks == (uint *)0x0) {
     if ((int)uVar16 < iVar13) {
-      iVar15 = param_2->l;
-      iVar14 = param_2->j;
+      iVar15 = bounds->l;
+      iVar14 = bounds->j;
       if ((((iVar14 < iVar15) && (-1 < (int)uVar16)) && (-1 < iVar14)) &&
          ((iVar13 < 9 && (iVar15 < 0x11)))) goto LAB_14299be3b;
     }
@@ -145,67 +145,67 @@ Umbra::BufferAllocator::expandBuffer
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x52);
     iVar13 = *piVar11;
-    uVar16 = param_2->i;
-    iVar15 = param_2->l;
-    iVar14 = param_2->j;
+    uVar16 = bounds->i;
+    iVar15 = bounds->l;
+    iVar14 = bounds->j;
 LAB_14299be3b:
     iVar13 = (int)((longlong)(int)((iVar13 - uVar16) * (iVar15 - iVar14)) * 4 + 0x1fU >> 5);
     if (iVar13 == 0) {
       _wassert(L"numAllocBlocks",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
                ,0x54);
-      uVar16 = (uint)(byte)param_2->i;
+      uVar16 = (uint)(byte)bounds->i;
     }
-    (param_1->m_blockRect).minX = (uchar)uVar16;
-    (param_1->m_blockRect).minY = (uchar)param_2->j;
-    (param_1->m_blockRect).maxX = (uchar)*piVar11;
-    (param_1->m_blockRect).maxY = (uchar)param_2->l;
-    pauVar7 = allocate(this,iVar13,param_3);
-    param_1->m_blocks = (uint *)pauVar7;
+    (buffer->m_blockRect).minX = (uchar)uVar16;
+    (buffer->m_blockRect).minY = (uchar)bounds->j;
+    (buffer->m_blockRect).maxX = (uchar)*piVar11;
+    (buffer->m_blockRect).maxY = (uchar)bounds->l;
+    pauVar7 = allocate(this,iVar13,isTransient);
+    buffer->m_blocks = (uint *)pauVar7;
     if (pauVar7 != (undefined1 (*) [16])0x0) {
       auVar20._0_12_ = ZEXT812(0);
       auVar20._12_4_ = 0;
-      for (iVar13 = (int)(((uint)(param_1->m_blockRect).maxY - (uint)(param_1->m_blockRect).minY) *
-                          ((uint)(param_1->m_blockRect).maxX - (uint)(param_1->m_blockRect).minX) +
-                         3) >> 2; iVar13 != 0; iVar13 = iVar13 + -1) {
+      for (iVar13 = (int)(((uint)(buffer->m_blockRect).maxY - (uint)(buffer->m_blockRect).minY) *
+                          ((uint)(buffer->m_blockRect).maxX - (uint)(buffer->m_blockRect).minX) + 3)
+                    >> 2; iVar13 != 0; iVar13 = iVar13 + -1) {
         *pauVar7 = auVar20;
         pauVar7 = pauVar7 + 1;
       }
       return true;
     }
-    param_1->m_blocks = this->m_persistent;
+    buffer->m_blocks = this->m_persistent;
     return false;
   }
   if ((int)uVar16 < iVar13) {
-    if (((param_2->j < param_2->l) && (-1 < (int)uVar16)) &&
-       ((-1 < param_2->j && ((iVar13 < 9 && (param_2->l < 0x11)))))) goto LAB_14299bf52;
+    if (((bounds->j < bounds->l) && (-1 < (int)uVar16)) &&
+       ((-1 < bounds->j && ((iVar13 < 9 && (bounds->l < 0x11)))))) goto LAB_14299bf52;
   }
   _wassert(L"BlockRasterBuffer::checkBlockRect(bounds)",
            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
            ,0x6c);
-  uVar16 = param_2->i;
+  uVar16 = bounds->i;
 LAB_14299bf52:
-  bVar1 = (param_1->m_blockRect).minX;
+  bVar1 = (buffer->m_blockRect).minX;
   PVar17.minY = '\0';
   PVar17.maxX = '\0';
   PVar17.maxY = '\0';
   PVar17.minX = bVar1;
-  local_58[4] = (param_1->m_blockRect).minY;
-  bVar2 = (param_1->m_blockRect).maxX;
-  bVar3 = (param_1->m_blockRect).maxY;
+  local_58[4] = (buffer->m_blockRect).minY;
+  bVar2 = (buffer->m_blockRect).maxX;
+  bVar3 = (buffer->m_blockRect).maxY;
   pVVar8 = (Vector4i *)local_58;
   if ((int)uVar16 < (int)(uint)bVar1) {
-    pVVar8 = param_2;
+    pVVar8 = bounds;
   }
   local_58._0_4_ = CONCAT31(0,bVar1);
   local_58._5_3_ = 0;
-  uVar16 = param_2->j;
+  uVar16 = bounds->j;
   uVar18 = (uint)local_58[4];
   stack0xffffffffffffffb0 = (uint *)(ulonglong)CONCAT14(bVar3,(uint)bVar2);
   PVar4 = (PackedScreenBounds)pVVar8->i;
   piVar9 = (int *)(local_58 + 4);
   if (uVar18 != uVar16 && (int)uVar16 <= (int)(uint)local_58[4]) {
-    piVar9 = &param_2->j;
+    piVar9 = &bounds->j;
   }
   uVar16 = (uint)bVar2;
   local_48 = PVar4;
@@ -217,8 +217,8 @@ LAB_14299bf52:
   uVar19 = (uint)bVar3;
   uVar5 = *piVar10;
   piVar11 = &iStack_4c;
-  if ((int)(uint)bVar3 < param_2->l) {
-    piVar11 = &param_2->l;
+  if ((int)(uint)bVar3 < bounds->l) {
+    piVar11 = &bounds->l;
   }
   local_40 = uVar5;
   uVar6 = *piVar11;
@@ -230,32 +230,32 @@ LAB_14299bf52:
     PVar17 = (PackedScreenBounds)local_58._0_4_;
   }
   if ((((PVar4 != PVar17) || (local_44 != uVar18)) || (uVar5 != uVar16)) || (uVar6 != uVar19)) {
-    local_58[0] = (param_1->m_blockRect).minX;
-    local_58[1] = (param_1->m_blockRect).minY;
-    local_58[2] = (param_1->m_blockRect).maxX;
-    local_58[3] = (param_1->m_blockRect).maxY;
-    local_58._4_4_ = *(int *)&param_1->field_0x4;
-    unique0x100001a5 = param_1->m_blocks;
-    (param_1->m_blockRect).minX = local_48.minX;
-    (param_1->m_blockRect).minY = (uchar)local_44;
-    (param_1->m_blockRect).maxX = (uchar)local_40;
-    (param_1->m_blockRect).maxY = (uchar)local_3c;
-    if (param_1->m_blocks == this->m_persistent) {
+    local_58[0] = (buffer->m_blockRect).minX;
+    local_58[1] = (buffer->m_blockRect).minY;
+    local_58[2] = (buffer->m_blockRect).maxX;
+    local_58[3] = (buffer->m_blockRect).maxY;
+    local_58._4_4_ = *(int *)&buffer->field_0x4;
+    unique0x100001a5 = buffer->m_blocks;
+    (buffer->m_blockRect).minX = local_48.minX;
+    (buffer->m_blockRect).minY = (uchar)local_44;
+    (buffer->m_blockRect).maxX = (uchar)local_40;
+    (buffer->m_blockRect).maxY = (uchar)local_3c;
+    if (buffer->m_blocks == this->m_persistent) {
       return false;
     }
     iVar15 = (int)((longlong)(int)((uVar16 - (int)PVar17) * (uVar19 - uVar18)) * 4 + 0x1fU >> 5);
     iVar13 = (int)((longlong)(int)((uVar5 - (int)PVar4) * (uVar6 - local_44)) * 4 + 0x1fU >> 5);
     if (iVar15 < iVar13) {
-      puVar12 = allocate(this,iVar13,param_3);
-      param_1->m_blocks = puVar12;
+      puVar12 = allocate(this,iVar13,isTransient);
+      buffer->m_blocks = puVar12;
       if (puVar12 == (uint *)0x0) {
-        param_1->m_blocks = this->m_persistent;
+        buffer->m_blocks = this->m_persistent;
         release(this,stack0xffffffffffffffb0,iVar15);
         return false;
       }
     }
-    RasterOps::expandBlit(param_1,(BlockRasterBuffer *)local_58);
-    if (param_1->m_blocks != stack0xffffffffffffffb0) {
+    RasterOps::expandBlit(buffer,(BlockRasterBuffer *)local_58);
+    if (buffer->m_blocks != stack0xffffffffffffffb0) {
       release(this,stack0xffffffffffffffb0,iVar15);
     }
   }
@@ -266,18 +266,18 @@ LAB_14299bf52:
 // 14299E490  releaseBuffer  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:149)
 
 void __thiscall
-Umbra::BufferAllocator::releaseBuffer(BufferAllocator *this,BlockRasterBuffer *param_1)
+Umbra::BufferAllocator::releaseBuffer(BufferAllocator *this,BlockRasterBuffer *buffer)
 
 {
-  uint *puVar1;
+  uint *ptr;
   
-  puVar1 = param_1->m_blocks;
-  if ((puVar1 != (uint *)0x0) && (puVar1 != this->m_persistent)) {
-    release(this,puVar1,
-            (int)((longlong)
-                  (int)(((uint)(param_1->m_blockRect).maxY - (uint)(param_1->m_blockRect).minY) *
-                       ((uint)(param_1->m_blockRect).maxX - (uint)(param_1->m_blockRect).minX)) * 4
-                  + 0x1fU >> 5));
+  ptr = buffer->m_blocks;
+  if ((ptr != (uint *)0x0) && (ptr != this->m_persistent)) {
+    release(this,ptr,(int)((longlong)
+                           (int)(((uint)(buffer->m_blockRect).maxY -
+                                 (uint)(buffer->m_blockRect).minY) *
+                                ((uint)(buffer->m_blockRect).maxX - (uint)(buffer->m_blockRect).minX
+                                )) * 4 + 0x1fU >> 5));
     return;
   }
   return;
@@ -286,7 +286,7 @@ Umbra::BufferAllocator::releaseBuffer(BufferAllocator *this,BlockRasterBuffer *p
 
 // 14299C290  findFreeRun  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:158)
 
-int __thiscall Umbra::BufferAllocator::findFreeRun(BufferAllocator *this,int param_1)
+int __thiscall Umbra::BufferAllocator::findFreeRun(BufferAllocator *this,int numBlocks)
 
 {
   int iVar1;
@@ -307,7 +307,7 @@ int __thiscall Umbra::BufferAllocator::findFreeRun(BufferAllocator *this,int par
     lVar10 = 0;
     iVar8 = 0x20;
     do {
-      if (param_1 <= (int)uVar6) {
+      if (numBlocks <= (int)uVar6) {
         return iVar4;
       }
       uVar5 = this->m_blockAllocatedMask[lVar10];
@@ -331,7 +331,7 @@ int __thiscall Umbra::BufferAllocator::findFreeRun(BufferAllocator *this,int par
             }
           }
           iVar7 = uVar6 + iVar1;
-          if (param_1 <= iVar7) {
+          if (numBlocks <= iVar7) {
             return iVar4;
           }
           uVar3 = uVar5 >> ((byte)iVar1 & 0x1f);
@@ -363,7 +363,8 @@ int __thiscall Umbra::BufferAllocator::findFreeRun(BufferAllocator *this,int par
 
 // 14299B200  allocate  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:207)
 
-void * __thiscall Umbra::BufferAllocator::allocate(BufferAllocator *this,int param_1,bool param_2)
+void * __thiscall
+Umbra::BufferAllocator::allocate(BufferAllocator *this,int numBlocks,bool isTransient)
 
 {
   byte bVar1;
@@ -386,7 +387,7 @@ void * __thiscall Umbra::BufferAllocator::allocate(BufferAllocator *this,int par
   iVar4 = this->m_transientOffset;
   iVar11 = iVar4 - this->m_nonTransientOffset;
   uVar5 = this->m_nonTransientOffset;
-  while (((iVar11 < param_1 && (0 < (int)uVar5)) &&
+  while (((iVar11 < numBlocks && (0 < (int)uVar5)) &&
          (uVar12 = uVar5 - 1,
          (this->m_blockAllocatedMask[(longlong)(int)uVar5 + -1 >> 5] >> (uVar12 & 0x1f) & 1) == 0)))
   {
@@ -395,17 +396,17 @@ void * __thiscall Umbra::BufferAllocator::allocate(BufferAllocator *this,int par
     uVar5 = uVar12;
   }
   uVar15 = 0;
-  if (iVar11 < param_1) {
+  if (iVar11 < numBlocks) {
     if (0 < (longlong)iVar4 >> 5) {
       uVar12 = 0x20;
       uVar9 = uVar15;
       uVar5 = 0;
       do {
         uVar8 = 0;
-        if (param_1 <= (int)uVar9) {
+        if (numBlocks <= (int)uVar9) {
 LAB_14299b38b:
           if (uVar5 != 0xffffffff) {
-            uVar12 = uVar5 + param_1;
+            uVar12 = uVar5 + numBlocks;
             if (this->m_transientOffset <= (int)uVar12) {
               _wassert(L"allocOffset + numBlocks < m_transientOffset",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
@@ -440,7 +441,7 @@ LAB_14299b38b:
                 }
               }
               iVar7 = (int)uVar9 + iVar11;
-              if (param_1 <= iVar7) goto LAB_14299b38b;
+              if (numBlocks <= iVar7) goto LAB_14299b38b;
               uVar13 = uVar6 >> ((byte)iVar11 & 0x1f);
               uVar6 = ~uVar13;
               if (uVar6 == 0) {
@@ -471,23 +472,23 @@ LAB_14299b38b:
     puVar3 = (uchar *)0x0;
   }
   else {
-    if (param_2) {
-      uVar5 = iVar4 - param_1;
+    if (isTransient) {
+      uVar5 = iVar4 - numBlocks;
       this->m_transientOffset = uVar5;
     }
     else {
-      uVar12 = uVar5 + param_1;
+      uVar12 = uVar5 + numBlocks;
       this->m_nonTransientOffset = uVar12;
 LAB_14299b3d0:
       uVar14 = uVar5 & 0x1f;
       _Dst = this->m_blockAllocatedMask + ((longlong)(int)uVar5 >> 5);
       uVar13 = ~((1 << (sbyte)uVar14) - 1U);
       puVar10 = _Dst;
-      iVar4 = param_1;
+      iVar4 = numBlocks;
       uVar6 = uVar13;
       if (uVar13 == 0xffffffff) goto LAB_14299b440;
       if (((uVar12 ^ uVar5) & 0xffffffe0) == 0) goto LAB_14299b440;
-      iVar4 = (uVar14 - 0x20) + param_1;
+      iVar4 = (uVar14 - 0x20) + numBlocks;
       uVar6 = 0xffffffff;
       uVar2 = *_Dst & uVar13;
       while (puVar10 = puVar10 + 1, uVar2 == 0) {
@@ -504,10 +505,10 @@ LAB_14299b440:
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
                ,0xf2);
 LAB_14299b48d:
-      uVar6 = param_1;
+      uVar6 = numBlocks;
       if ((uVar13 != 0xffffffff) && (((uVar12 ^ uVar5) & 0xffffffe0) != 0)) {
         *_Dst = *_Dst | uVar13;
-        uVar6 = (uVar14 - 0x20) + param_1;
+        uVar6 = (uVar14 - 0x20) + numBlocks;
         _Dst = _Dst + 1;
         uVar13 = 0xffffffff;
       }
@@ -522,7 +523,7 @@ LAB_14299b48d:
              _Dst[(uint)((int)uVar6 >> 5)] | (1 << ((byte)uVar12 & 0x1f)) - 1U & uVar13;
       }
     }
-    if (((int)uVar5 < 0) || (0x400 < (int)(uVar5 + param_1))) {
+    if (((int)uVar5 < 0) || (0x400 < (int)(uVar5 + numBlocks))) {
       _wassert(L"allocOffset >= 0 && allocOffset + numBlocks <= NumTotalBlocks",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
                ,0xf6);
@@ -535,7 +536,7 @@ LAB_14299b48d:
 
 // 14299E310  release  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:251)
 
-void __thiscall Umbra::BufferAllocator::release(BufferAllocator *this,void *param_1,int param_2)
+void __thiscall Umbra::BufferAllocator::release(BufferAllocator *this,void *ptr,int numBlocks)
 
 {
   uint uVar1;
@@ -546,13 +547,13 @@ void __thiscall Umbra::BufferAllocator::release(BufferAllocator *this,void *para
   uint uVar6;
   uint uVar7;
   
-  if (param_1 == this->m_persistent) {
+  if (ptr == this->m_persistent) {
     _wassert(L"ptr != m_persistent",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0xfc);
   }
-  uVar3 = ((int)param_1 - (int)this) + -0x90 >> 5;
-  uVar1 = param_2 + uVar3;
+  uVar3 = ((int)ptr - (int)this) + -0x90 >> 5;
+  uVar1 = numBlocks + uVar3;
   if (((int)uVar3 < 0) || (0x400 < (int)uVar1)) {
     _wassert(L"offset >= 0 && offset + numBlocks <= NumTotalBlocks",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
@@ -563,22 +564,22 @@ void __thiscall Umbra::BufferAllocator::release(BufferAllocator *this,void *para
     puVar5 = this->m_blockAllocatedMask + ((longlong)(int)uVar3 >> 5);
     uVar7 = ~uVar6;
     if ((uVar7 != 0xffffffff) && (((uVar1 ^ uVar3) & 0xffffffe0) != 0)) {
-      param_2 = param_2 + -0x20 + (uVar3 & 0x1f);
+      numBlocks = numBlocks + -0x20 + (uVar3 & 0x1f);
       *puVar5 = *puVar5 & uVar6;
       uVar7 = 0xffffffff;
       puVar5 = puVar5 + 1;
     }
-    if (0x1f < param_2) {
-      uVar6 = (uint)param_2 >> 5;
+    if (0x1f < numBlocks) {
+      uVar6 = (uint)numBlocks >> 5;
       puVar4 = puVar5;
       for (uVar2 = (ulonglong)uVar6; uVar2 != 0; uVar2 = uVar2 - 1) {
         *puVar4 = 0;
         puVar4 = puVar4 + 1;
       }
       puVar5 = puVar5 + uVar6;
-      param_2 = param_2 + uVar6 * -0x20;
+      numBlocks = numBlocks + uVar6 * -0x20;
     }
-    if (param_2 != 0) {
+    if (numBlocks != 0) {
       *puVar5 = *puVar5 & ~((1 << ((byte)uVar1 & 0x1f)) - 1U & uVar7);
     }
     if (uVar1 == this->m_nonTransientOffset) {
@@ -591,19 +592,19 @@ void __thiscall Umbra::BufferAllocator::release(BufferAllocator *this,void *para
 
 // 14299BA80  clear  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:357)
 
-void __cdecl Umbra::RasterOps::clear(BlockRasterBuffer *param_1)
+void __cdecl Umbra::RasterOps::clear(BlockRasterBuffer *buf)
 
 {
   undefined1 (*pauVar1) [16];
   int iVar2;
   undefined1 auVar3 [16];
   
-  pauVar1 = (undefined1 (*) [16])param_1->m_blocks;
+  pauVar1 = (undefined1 (*) [16])buf->m_blocks;
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  for (iVar2 = (int)(((uint)(param_1->m_blockRect).maxY - (uint)(param_1->m_blockRect).minY) *
-                     ((uint)(param_1->m_blockRect).maxX - (uint)(param_1->m_blockRect).minX) + 3) >>
-               2; iVar2 != 0; iVar2 = iVar2 + -1) {
+  for (iVar2 = (int)(((uint)(buf->m_blockRect).maxY - (uint)(buf->m_blockRect).minY) *
+                     ((uint)(buf->m_blockRect).maxX - (uint)(buf->m_blockRect).minX) + 3) >> 2;
+      iVar2 != 0; iVar2 = iVar2 + -1) {
     *pauVar1 = auVar3;
     pauVar1 = pauVar1 + 1;
   }
@@ -613,16 +614,16 @@ void __cdecl Umbra::RasterOps::clear(BlockRasterBuffer *param_1)
 
 // 14299C240  fillOnes  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:370)
 
-void __cdecl Umbra::RasterOps::fillOnes(BlockRasterBuffer *param_1)
+void __cdecl Umbra::RasterOps::fillOnes(BlockRasterBuffer *buf)
 
 {
   uint *puVar1;
   int iVar2;
   
-  puVar1 = param_1->m_blocks;
-  for (iVar2 = (int)(((uint)(param_1->m_blockRect).maxY - (uint)(param_1->m_blockRect).minY) *
-                     ((uint)(param_1->m_blockRect).maxX - (uint)(param_1->m_blockRect).minX) + 3) >>
-               2; iVar2 != 0; iVar2 = iVar2 + -1) {
+  puVar1 = buf->m_blocks;
+  for (iVar2 = (int)(((uint)(buf->m_blockRect).maxY - (uint)(buf->m_blockRect).minY) *
+                     ((uint)(buf->m_blockRect).maxX - (uint)(buf->m_blockRect).minX) + 3) >> 2;
+      iVar2 != 0; iVar2 = iVar2 + -1) {
     puVar1[0] = 0xffffffff;
     puVar1[1] = 0xffffffff;
     puVar1[2] = 0xffffffff;
@@ -635,20 +636,20 @@ void __cdecl Umbra::RasterOps::fillOnes(BlockRasterBuffer *param_1)
 
 // 14299C1F0  fill  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:383)
 
-void __cdecl Umbra::RasterOps::fill(BlockRasterBuffer *param_1,int param_2)
+void __cdecl Umbra::RasterOps::fill(BlockRasterBuffer *buf,int c)
 
 {
-  memset(param_1->m_blocks,param_2,
+  memset(buf->m_blocks,c,
          (longlong)
-         (int)(((uint)(param_1->m_blockRect).maxY - (uint)(param_1->m_blockRect).minY) *
-              ((uint)(param_1->m_blockRect).maxX - (uint)(param_1->m_blockRect).minX)) << 2);
+         (int)(((uint)(buf->m_blockRect).maxY - (uint)(buf->m_blockRect).minY) *
+              ((uint)(buf->m_blockRect).maxX - (uint)(buf->m_blockRect).minX)) << 2);
   return;
 }
 
 
 // 14299B620  blit  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:392)
 
-void __cdecl Umbra::RasterOps::blit(BlockRasterBuffer *param_1,BlockRasterBuffer *param_2)
+void __cdecl Umbra::RasterOps::blit(BlockRasterBuffer *dst,BlockRasterBuffer *src)
 
 {
   byte bVar1;
@@ -663,12 +664,12 @@ void __cdecl Umbra::RasterOps::blit(BlockRasterBuffer *param_1,BlockRasterBuffer
   byte bVar10;
   uint uVar11;
   
-  bVar1 = (param_2->m_blockRect).minY;
-  bVar4 = (param_2->m_blockRect).minX;
-  bVar10 = (param_2->m_blockRect).maxX;
-  bVar5 = (param_2->m_blockRect).maxY;
-  if ((((bVar4 < (param_1->m_blockRect).minX) || (bVar1 < (param_1->m_blockRect).minY)) ||
-      ((param_1->m_blockRect).maxX < bVar10)) || ((param_1->m_blockRect).maxY < bVar5)) {
+  bVar1 = (src->m_blockRect).minY;
+  bVar4 = (src->m_blockRect).minX;
+  bVar10 = (src->m_blockRect).maxX;
+  bVar5 = (src->m_blockRect).maxY;
+  if ((((bVar4 < (dst->m_blockRect).minX) || (bVar1 < (dst->m_blockRect).minY)) ||
+      ((dst->m_blockRect).maxX < bVar10)) || ((dst->m_blockRect).maxY < bVar5)) {
     bVar2 = false;
   }
   else {
@@ -678,41 +679,40 @@ void __cdecl Umbra::RasterOps::blit(BlockRasterBuffer *param_1,BlockRasterBuffer
     _wassert(L"rectangleContains(dst.getBlockRect(), src.getBlockRect())",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x189);
-    bVar5 = (param_2->m_blockRect).maxY;
-    bVar1 = (param_2->m_blockRect).minY;
-    bVar10 = (param_2->m_blockRect).maxX;
-    bVar4 = (param_2->m_blockRect).minX;
+    bVar5 = (src->m_blockRect).maxY;
+    bVar1 = (src->m_blockRect).minY;
+    bVar10 = (src->m_blockRect).maxX;
+    bVar4 = (src->m_blockRect).minX;
   }
   if ((int)(((uint)bVar5 - (uint)bVar1) * ((uint)bVar10 - (uint)bVar4)) < 1) {
     _wassert(L"src.getNumRectBlocks() > 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x18a);
-    bVar4 = (param_2->m_blockRect).minX;
-    bVar10 = (param_2->m_blockRect).maxX;
-    bVar5 = (param_2->m_blockRect).maxY;
-    bVar1 = (param_2->m_blockRect).minY;
+    bVar4 = (src->m_blockRect).minX;
+    bVar10 = (src->m_blockRect).maxX;
+    bVar5 = (src->m_blockRect).maxY;
+    bVar1 = (src->m_blockRect).minY;
   }
   uVar9 = (uint)bVar1;
   uVar11 = (uint)bVar4;
-  puVar8 = param_2->m_blocks;
+  puVar8 = src->m_blocks;
   if ((uint)bVar1 < (uint)bVar5) {
     do {
-      if ((uVar11 < (param_1->m_blockRect).minX) || ((param_1->m_blockRect).maxX <= uVar11)) {
+      if ((uVar11 < (dst->m_blockRect).minX) || ((dst->m_blockRect).maxX <= uVar11)) {
         _wassert(L"blockX >= m_blockRect.minX && blockX < m_blockRect.maxX",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xa3);
       }
-      bVar4 = (param_1->m_blockRect).minY;
-      if (((int)uVar9 < (int)(uint)bVar4) || ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar9))
-      {
+      bVar4 = (dst->m_blockRect).minY;
+      if (((int)uVar9 < (int)(uint)bVar4) || ((int)(uint)(dst->m_blockRect).maxY <= (int)uVar9)) {
         _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xa4);
-        bVar4 = (param_1->m_blockRect).minY;
+        bVar4 = (dst->m_blockRect).minY;
       }
-      uVar6 = (uint)(param_1->m_blockRect).minX;
-      puVar3 = param_1->m_blocks +
-               (int)((((param_1->m_blockRect).maxX - uVar6) * (uVar9 - bVar4) - uVar6) + uVar11);
+      uVar6 = (uint)(dst->m_blockRect).minX;
+      puVar3 = dst->m_blocks +
+               (int)((((dst->m_blockRect).maxX - uVar6) * (uVar9 - bVar4) - uVar6) + uVar11);
       iVar7 = bVar10 - uVar11;
       do {
         uVar6 = *puVar8;
@@ -730,7 +730,7 @@ void __cdecl Umbra::RasterOps::blit(BlockRasterBuffer *param_1,BlockRasterBuffer
 
 // 14299B820  blitOr  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:419)
 
-bool __cdecl Umbra::RasterOps::blitOr(BlockRasterBuffer *param_1,BlockRasterBuffer *param_2)
+bool __cdecl Umbra::RasterOps::blitOr(BlockRasterBuffer *dst,BlockRasterBuffer *src)
 
 {
   byte bVar1;
@@ -745,12 +745,12 @@ bool __cdecl Umbra::RasterOps::blitOr(BlockRasterBuffer *param_1,BlockRasterBuff
   byte bVar10;
   int iVar11;
   
-  bVar1 = (param_2->m_blockRect).minY;
-  bVar4 = (param_2->m_blockRect).minX;
-  bVar10 = (param_2->m_blockRect).maxX;
-  bVar5 = (param_2->m_blockRect).maxY;
-  if ((((bVar4 < (param_1->m_blockRect).minX) || (bVar1 < (param_1->m_blockRect).minY)) ||
-      ((param_1->m_blockRect).maxX < bVar10)) || ((param_1->m_blockRect).maxY < bVar5)) {
+  bVar1 = (src->m_blockRect).minY;
+  bVar4 = (src->m_blockRect).minX;
+  bVar10 = (src->m_blockRect).maxX;
+  bVar5 = (src->m_blockRect).maxY;
+  if ((((bVar4 < (dst->m_blockRect).minX) || (bVar1 < (dst->m_blockRect).minY)) ||
+      ((dst->m_blockRect).maxX < bVar10)) || ((dst->m_blockRect).maxY < bVar5)) {
     bVar2 = false;
   }
   else {
@@ -760,43 +760,41 @@ bool __cdecl Umbra::RasterOps::blitOr(BlockRasterBuffer *param_1,BlockRasterBuff
     _wassert(L"rectangleContains(dst.getBlockRect(), src.getBlockRect())",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x1a4);
-    bVar5 = (param_2->m_blockRect).maxY;
-    bVar1 = (param_2->m_blockRect).minY;
-    bVar10 = (param_2->m_blockRect).maxX;
-    bVar4 = (param_2->m_blockRect).minX;
+    bVar5 = (src->m_blockRect).maxY;
+    bVar1 = (src->m_blockRect).minY;
+    bVar10 = (src->m_blockRect).maxX;
+    bVar4 = (src->m_blockRect).minX;
   }
   if ((int)(((uint)bVar5 - (uint)bVar1) * ((uint)bVar10 - (uint)bVar4)) < 1) {
     _wassert(L"src.getNumRectBlocks() > 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x1a5);
-    bVar4 = (param_2->m_blockRect).minX;
-    bVar10 = (param_2->m_blockRect).maxX;
-    bVar5 = (param_2->m_blockRect).maxY;
-    bVar1 = (param_2->m_blockRect).minY;
+    bVar4 = (src->m_blockRect).minX;
+    bVar10 = (src->m_blockRect).maxX;
+    bVar5 = (src->m_blockRect).maxY;
+    bVar1 = (src->m_blockRect).minY;
   }
   uVar8 = (uint)bVar1;
-  puVar7 = param_2->m_blocks;
+  puVar7 = src->m_blocks;
   uVar9 = 0;
   if ((uint)bVar1 < (uint)bVar5) {
     do {
-      if (((uint)bVar4 < (uint)(param_1->m_blockRect).minX) ||
-         ((uint)(param_1->m_blockRect).maxX <= (uint)bVar4)) {
+      if (((uint)bVar4 < (uint)(dst->m_blockRect).minX) ||
+         ((uint)(dst->m_blockRect).maxX <= (uint)bVar4)) {
         _wassert(L"blockX >= m_blockRect.minX && blockX < m_blockRect.maxX",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xa3);
       }
-      bVar1 = (param_1->m_blockRect).minY;
-      if (((int)uVar8 < (int)(uint)bVar1) || ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar8))
-      {
+      bVar1 = (dst->m_blockRect).minY;
+      if (((int)uVar8 < (int)(uint)bVar1) || ((int)(uint)(dst->m_blockRect).maxY <= (int)uVar8)) {
         _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xa4);
-        bVar1 = (param_1->m_blockRect).minY;
+        bVar1 = (dst->m_blockRect).minY;
       }
-      uVar6 = (uint)(param_1->m_blockRect).minX;
-      puVar3 = param_1->m_blocks +
-               (int)((((param_1->m_blockRect).maxX - uVar6) * (uVar8 - bVar1) - uVar6) + (uint)bVar4
-                    );
+      uVar6 = (uint)(dst->m_blockRect).minX;
+      puVar3 = dst->m_blocks +
+               (int)((((dst->m_blockRect).maxX - uVar6) * (uVar8 - bVar1) - uVar6) + (uint)bVar4);
       iVar11 = (uint)bVar10 - (uint)bVar4;
       do {
         uVar6 = *puVar7;
@@ -815,7 +813,7 @@ bool __cdecl Umbra::RasterOps::blitOr(BlockRasterBuffer *param_1,BlockRasterBuff
 
 // 14299BAE0  expandBlit  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:453)
 
-void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *param_1,BlockRasterBuffer *param_2)
+void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *dst,BlockRasterBuffer *src)
 
 {
   byte bVar1;
@@ -834,12 +832,12 @@ void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *param_1,BlockRaster
   uint uVar14;
   uint uVar15;
   
-  bVar5 = (param_2->m_blockRect).minX;
-  bVar12 = (param_2->m_blockRect).minY;
-  bVar1 = (param_2->m_blockRect).maxX;
-  bVar10 = (param_2->m_blockRect).maxY;
-  if ((((bVar5 < (param_1->m_blockRect).minX) || (bVar12 < (param_1->m_blockRect).minY)) ||
-      ((param_1->m_blockRect).maxX < bVar1)) || ((param_1->m_blockRect).maxY < bVar10)) {
+  bVar5 = (src->m_blockRect).minX;
+  bVar12 = (src->m_blockRect).minY;
+  bVar1 = (src->m_blockRect).maxX;
+  bVar10 = (src->m_blockRect).maxY;
+  if ((((bVar5 < (dst->m_blockRect).minX) || (bVar12 < (dst->m_blockRect).minY)) ||
+      ((dst->m_blockRect).maxX < bVar1)) || ((dst->m_blockRect).maxY < bVar10)) {
     bVar3 = false;
   }
   else {
@@ -849,38 +847,38 @@ void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *param_1,BlockRaster
     _wassert(L"rectangleContains(dst.getBlockRect(), src.getBlockRect())",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x1c6);
-    bVar10 = (param_2->m_blockRect).maxY;
-    bVar12 = (param_2->m_blockRect).minY;
-    bVar1 = (param_2->m_blockRect).maxX;
-    bVar5 = (param_2->m_blockRect).minX;
+    bVar10 = (src->m_blockRect).maxY;
+    bVar12 = (src->m_blockRect).minY;
+    bVar1 = (src->m_blockRect).maxX;
+    bVar5 = (src->m_blockRect).minX;
   }
   if ((int)(((uint)bVar10 - (uint)bVar12) * ((uint)bVar1 - (uint)bVar5)) < 1) {
     _wassert(L"src.getNumRectBlocks() > 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x1c7);
-    bVar12 = (param_2->m_blockRect).minY;
-    bVar1 = (param_2->m_blockRect).maxX;
-    bVar10 = (param_2->m_blockRect).maxY;
-    bVar5 = (param_2->m_blockRect).minX;
+    bVar12 = (src->m_blockRect).minY;
+    bVar1 = (src->m_blockRect).maxX;
+    bVar10 = (src->m_blockRect).maxY;
+    bVar5 = (src->m_blockRect).minX;
   }
-  puVar6 = param_1->m_blocks;
-  bVar2 = (param_1->m_blockRect).maxX;
-  uVar15 = (uint)(param_1->m_blockRect).minX;
+  puVar6 = dst->m_blocks;
+  bVar2 = (dst->m_blockRect).maxX;
+  uVar15 = (uint)(dst->m_blockRect).minX;
   uVar11 = bVar2 - uVar15;
   iVar9 = (uint)bVar10 - (uint)bVar12;
-  uVar14 = (uint)(param_1->m_blockRect).minY;
+  uVar14 = (uint)(dst->m_blockRect).minY;
   iVar13 = bVar12 - uVar14;
   uVar8 = (uint)bVar1 - (uint)bVar5;
-  for (puVar7 = puVar6 + (longlong)(int)(((param_1->m_blockRect).maxY - uVar14) * uVar11) + -1;
+  for (puVar7 = puVar6 + (longlong)(int)(((dst->m_blockRect).maxY - uVar14) * uVar11) + -1;
       puVar6 + (int)((iVar13 + iVar9) * uVar11) <= puVar7; puVar7 = puVar7 + -1) {
     *puVar7 = 0;
   }
   if (uVar8 == uVar11) {
-    if ((iVar13 == 0) && (param_1->m_blocks == param_2->m_blocks)) {
+    if ((iVar13 == 0) && (dst->m_blocks == src->m_blocks)) {
       return;
     }
     iVar9 = iVar9 * uVar8;
-    puVar6 = param_2->m_blocks + (longlong)iVar9 + -1;
+    puVar6 = src->m_blocks + (longlong)iVar9 + -1;
     for (; iVar9 != 0; iVar9 = iVar9 + -1) {
       uVar14 = *puVar6;
       puVar6 = puVar6 + -1;
@@ -896,7 +894,7 @@ void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *param_1,BlockRaster
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
                ,0x1e7);
     }
-    puVar6 = param_2->m_blocks + (longlong)(int)(iVar9 * uVar8) + -1;
+    puVar6 = src->m_blocks + (longlong)(int)(iVar9 * uVar8) + -1;
     while (iVar9 != 0) {
       iVar9 = iVar9 + -1;
       if (0 < (int)uVar14) {
@@ -927,7 +925,7 @@ void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *param_1,BlockRaster
       }
     }
   }
-  puVar6 = param_1->m_blocks;
+  puVar6 = dst->m_blocks;
   for (; puVar6 <= puVar7; puVar7 = puVar7 + -1) {
     *puVar7 = 0;
   }
@@ -939,7 +937,7 @@ void __cdecl Umbra::RasterOps::expandBlit(BlockRasterBuffer *param_1,BlockRaster
 
 bool __cdecl
 Umbra::RasterOps::testRectAnyReference
-          (BlockRasterBuffer *param_1,Vector4i *param_2,DepthBuffer *param_3,float param_4)
+          (BlockRasterBuffer *buf,Vector4i *mnmx,DepthBuffer *input,float z)
 
 {
   byte bVar1;
@@ -956,28 +954,28 @@ Umbra::RasterOps::testRectAnyReference
   uint uVar12;
   Vector4i local_5c [2];
   
-  local_5c[0].i = (uint)(param_1->m_blockRect).minX * 8;
-  local_5c[0].j = (uint)(param_1->m_blockRect).minY * 4;
-  local_5c[0].k = (uint)(param_1->m_blockRect).maxX * 8;
-  local_5c[0].l = (uint)(param_1->m_blockRect).maxY * 4;
+  local_5c[0].i = (uint)(buf->m_blockRect).minX * 8;
+  local_5c[0].j = (uint)(buf->m_blockRect).minY * 4;
+  local_5c[0].k = (uint)(buf->m_blockRect).maxX * 8;
+  local_5c[0].l = (uint)(buf->m_blockRect).maxY * 4;
   pVVar6 = local_5c;
-  if (local_5c[0].i < param_2->i) {
-    pVVar6 = param_2;
+  if (local_5c[0].i < mnmx->i) {
+    pVVar6 = mnmx;
   }
   uVar2 = pVVar6->i;
   piVar7 = &local_5c[0].j;
-  if (local_5c[0].j < param_2->j) {
-    piVar7 = &param_2->j;
+  if (local_5c[0].j < mnmx->j) {
+    piVar7 = &mnmx->j;
   }
   uVar12 = *piVar7;
   piVar7 = &local_5c[0].k;
-  if (param_2->k < local_5c[0].k) {
-    piVar7 = &param_2->k;
+  if (mnmx->k < local_5c[0].k) {
+    piVar7 = &mnmx->k;
   }
   iVar3 = *piVar7;
   piVar7 = &local_5c[0].l;
-  if (param_2->l < local_5c[0].l) {
-    piVar7 = &param_2->l;
+  if (mnmx->l < local_5c[0].l) {
+    piVar7 = &mnmx->l;
   }
   iVar4 = *piVar7;
   if ((int)uVar2 < iVar3) {
@@ -985,42 +983,42 @@ Umbra::RasterOps::testRectAnyReference
       iVar11 = (int)uVar12 >> 2;
       uVar9 = uVar2;
       do {
-        if (((int)uVar9 < (int)((uint)(param_1->m_blockRect).minX * 8)) ||
-           ((int)((uint)(param_1->m_blockRect).maxX * 8) <= (int)uVar9)) {
+        if (((int)uVar9 < (int)((uint)(buf->m_blockRect).minX * 8)) ||
+           ((int)((uint)(buf->m_blockRect).maxX * 8) <= (int)uVar9)) {
           _wassert(L"x >= m_blockRect.minX*RectBlockWidth && x < m_blockRect.maxX*RectBlockWidth",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                    ,0x9b);
         }
-        if (((int)uVar12 < (int)((uint)(param_1->m_blockRect).minY * 4)) ||
-           ((int)((uint)(param_1->m_blockRect).maxY * 4) <= (int)uVar12)) {
+        if (((int)uVar12 < (int)((uint)(buf->m_blockRect).minY * 4)) ||
+           ((int)((uint)(buf->m_blockRect).maxY * 4) <= (int)uVar12)) {
           _wassert(L"y >= m_blockRect.minY*RectBlockHeight && y < m_blockRect.maxY*RectBlockHeight",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                    ,0x9c);
         }
         iVar10 = (int)uVar9 >> 2;
-        if ((iVar10 < (int)((uint)(param_1->m_blockRect).minX * 2)) ||
-           ((int)((uint)(param_1->m_blockRect).maxX * 2) <= iVar10)) {
+        if ((iVar10 < (int)((uint)(buf->m_blockRect).minX * 2)) ||
+           ((int)((uint)(buf->m_blockRect).maxX * 2) <= iVar10)) {
           _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                    ,0xac);
         }
-        bVar1 = (param_1->m_blockRect).minY;
-        if ((iVar11 < (int)(uint)bVar1) || ((int)(uint)(param_1->m_blockRect).maxY <= iVar11)) {
+        bVar1 = (buf->m_blockRect).minY;
+        if ((iVar11 < (int)(uint)bVar1) || ((int)(uint)(buf->m_blockRect).maxY <= iVar11)) {
           _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                    ,0xad);
-          bVar1 = (param_1->m_blockRect).minY;
+          bVar1 = (buf->m_blockRect).minY;
         }
-        uVar8 = (uint)(param_1->m_blockRect).minX;
+        uVar8 = (uint)(buf->m_blockRect).minX;
         if ((*(ushort *)
-              ((longlong)param_1->m_blocks +
+              ((longlong)buf->m_blocks +
               (longlong)
-              (int)(iVar10 + ((iVar11 - (uint)bVar1) * ((param_1->m_blockRect).maxX - uVar8) - uVar8
-                             ) * 2) * 2) >> (uVar9 & 3) + (uVar12 & 3) * 4 & 1) != 0) {
-          if (param_3 == (DepthBuffer *)0x0) {
+              (int)(iVar10 + ((iVar11 - (uint)bVar1) * ((buf->m_blockRect).maxX - uVar8) - uVar8) *
+                             2) * 2) >> (uVar9 & 3) + (uVar12 & 3) * 4 & 1) != 0) {
+          if (input == (DepthBuffer *)0x0) {
             return true;
           }
-          pvVar5 = param_3->m_buffer;
+          pvVar5 = input->m_buffer;
           if (0x3f < uVar9) {
             _wassert(L"x >= 0 && x < (1<<6)",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraqueryargs.hpp"
@@ -1031,11 +1029,10 @@ Umbra::RasterOps::testRectAnyReference
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraqueryargs.hpp"
                      ,0x167);
           }
-          if (param_4 <=
-              *(float *)((longlong)pvVar5 +
-                        (longlong)
-                        (int)((uVar9 & 3) + ((uVar12 & 3) + (iVar11 * 0x10 + iVar10) * 4) * 4) * 4))
-          {
+          if (z <= *(float *)((longlong)pvVar5 +
+                             (longlong)
+                             (int)((uVar9 & 3) + ((uVar12 & 3) + (iVar11 * 0x10 + iVar10) * 4) * 4)
+                             * 4)) {
             return true;
           }
         }
@@ -1049,7 +1046,7 @@ Umbra::RasterOps::testRectAnyReference
 
 // 14299E500  testRectAny  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:541)
 
-bool __cdecl Umbra::RasterOps::testRectAny(BlockRasterBuffer *param_1,Vector4i *param_2)
+bool __cdecl Umbra::RasterOps::testRectAny(BlockRasterBuffer *buf,Vector4i *mnmx)
 
 {
   byte bVar1;
@@ -1068,25 +1065,24 @@ bool __cdecl Umbra::RasterOps::testRectAny(BlockRasterBuffer *param_1,Vector4i *
   int iVar14;
   int iVar15;
   
-  uVar8 = param_2->j;
-  uVar5 = param_2->l;
-  uVar6 = param_2->k;
-  uVar12 = param_2->i;
+  uVar8 = mnmx->j;
+  uVar5 = mnmx->l;
+  uVar6 = mnmx->k;
+  uVar12 = mnmx->i;
   if ((int)((uVar6 - uVar12) * (uVar5 - uVar8)) < 1) {
     _wassert(L"rectangleArea(mnmx) > 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x21e);
-    uVar12 = param_2->i;
-    uVar8 = param_2->j;
-    uVar6 = param_2->k;
-    uVar5 = param_2->l;
+    uVar12 = mnmx->i;
+    uVar8 = mnmx->j;
+    uVar6 = mnmx->k;
+    uVar5 = mnmx->l;
   }
-  uVar13 = (uint)(param_1->m_blockRect).minX;
-  bVar1 = (param_1->m_blockRect).maxX;
-  if (((((int)uVar12 < (int)(uVar13 * 8)) ||
-       ((int)uVar8 < (int)((uint)(param_1->m_blockRect).minY * 4))) ||
-      ((int)((uint)bVar1 * 8) < (int)uVar6)) ||
-     ((int)((uint)(param_1->m_blockRect).maxY * 4) < (int)uVar5)) {
+  uVar13 = (uint)(buf->m_blockRect).minX;
+  bVar1 = (buf->m_blockRect).maxX;
+  if (((((int)uVar12 < (int)(uVar13 * 8)) || ((int)uVar8 < (int)((uint)(buf->m_blockRect).minY * 4))
+       ) || ((int)((uint)bVar1 * 8) < (int)uVar6)) ||
+     ((int)((uint)(buf->m_blockRect).maxY * 4) < (int)uVar5)) {
     bVar4 = false;
   }
   else {
@@ -1096,12 +1092,12 @@ bool __cdecl Umbra::RasterOps::testRectAny(BlockRasterBuffer *param_1,Vector4i *
     _wassert(L"rectangleContains(buf.getBounds(), mnmx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x21f);
-    uVar12 = param_2->i;
-    uVar6 = param_2->k;
-    uVar8 = param_2->j;
-    uVar5 = param_2->l;
-    uVar13 = (uint)(param_1->m_blockRect).minX;
-    bVar1 = (param_1->m_blockRect).maxX;
+    uVar12 = mnmx->i;
+    uVar6 = mnmx->k;
+    uVar8 = mnmx->j;
+    uVar5 = mnmx->l;
+    uVar13 = (uint)(buf->m_blockRect).minX;
+    bVar1 = (buf->m_blockRect).maxX;
   }
   iVar14 = (int)uVar12 >> 3;
   uVar12 = s_x0Masks[uVar12 & 7];
@@ -1114,18 +1110,18 @@ bool __cdecl Umbra::RasterOps::testRectAny(BlockRasterBuffer *param_1,Vector4i *
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
              ,0xa3);
   }
-  bVar1 = (param_1->m_blockRect).minY;
-  if ((iVar15 < (int)(uint)bVar1) || ((int)(uint)(param_1->m_blockRect).maxY <= iVar15)) {
+  bVar1 = (buf->m_blockRect).minY;
+  if ((iVar15 < (int)(uint)bVar1) || ((int)(uint)(buf->m_blockRect).maxY <= iVar15)) {
     _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
              ,0xa4);
-    bVar1 = (param_1->m_blockRect).minY;
+    bVar1 = (buf->m_blockRect).minY;
   }
   iVar9 = ((int)(uVar6 + 7) >> 3) - iVar14;
   iVar10 = ((int)(uVar5 + 3) >> 2) - iVar15;
-  uVar5 = (uint)(param_1->m_blockRect).minX;
-  iVar11 = (param_1->m_blockRect).maxX - uVar5;
-  puVar7 = param_1->m_blocks + (int)(((iVar15 - (uint)bVar1) * iVar11 - uVar5) + iVar14);
+  uVar5 = (uint)(buf->m_blockRect).minX;
+  iVar11 = (buf->m_blockRect).maxX - uVar5;
+  puVar7 = buf->m_blocks + (int)(((iVar15 - (uint)bVar1) * iVar11 - uVar5) + iVar14);
   for (uVar5 = 0; (iVar10 = iVar10 + -1, iVar10 != 0 && (uVar5 == 0));
       uVar5 = uVar5 | uVar6 & uVar2 & uVar13) {
     uVar5 = 0;
@@ -1155,8 +1151,7 @@ bool __cdecl Umbra::RasterOps::testRectAny(BlockRasterBuffer *param_1,Vector4i *
 // 14299E7F0  testRectAny  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:614)
 
 bool __cdecl
-Umbra::RasterOps::testRectAny
-          (BlockRasterBuffer *param_1,Vector4i *param_2,DepthBuffer *param_3,float param_4)
+Umbra::RasterOps::testRectAny(BlockRasterBuffer *buf,Vector4i *mnmx,DepthBuffer *input,float z)
 
 {
   byte bVar1;
@@ -1191,29 +1186,29 @@ Umbra::RasterOps::testRectAny
   undefined1 auVar29 [16];
   undefined1 auVar30 [64];
   
-  auVar30 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  if (param_3 == (DepthBuffer *)0x0) {
+  auVar30 = ZEXT1664(CONCAT124(in_register_000012c4,z));
+  if (input == (DepthBuffer *)0x0) {
     _wassert(L"input",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x267);
   }
-  uVar11 = param_2->l;
-  uVar3 = param_2->k;
-  uVar4 = param_2->j;
-  uVar20 = param_2->i;
+  uVar11 = mnmx->l;
+  uVar3 = mnmx->k;
+  uVar4 = mnmx->j;
+  uVar20 = mnmx->i;
   if ((int)((uVar3 - uVar20) * (uVar11 - uVar4)) < 1) {
     _wassert(L"rectangleArea(mnmx) > 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x268);
-    uVar20 = param_2->i;
-    uVar4 = param_2->j;
-    uVar3 = param_2->k;
-    uVar11 = param_2->l;
+    uVar20 = mnmx->i;
+    uVar4 = mnmx->j;
+    uVar3 = mnmx->k;
+    uVar11 = mnmx->l;
   }
-  if (((((int)uVar20 < (int)((uint)(param_1->m_blockRect).minX * 8)) ||
-       ((int)uVar4 < (int)((uint)(param_1->m_blockRect).minY * 4))) ||
-      ((int)((uint)(param_1->m_blockRect).maxX * 8) < (int)uVar3)) ||
-     ((int)((uint)(param_1->m_blockRect).maxY * 4) < (int)uVar11)) {
+  if (((((int)uVar20 < (int)((uint)(buf->m_blockRect).minX * 8)) ||
+       ((int)uVar4 < (int)((uint)(buf->m_blockRect).minY * 4))) ||
+      ((int)((uint)(buf->m_blockRect).maxX * 8) < (int)uVar3)) ||
+     ((int)((uint)(buf->m_blockRect).maxY * 4) < (int)uVar11)) {
     bVar6 = false;
   }
   else {
@@ -1223,10 +1218,10 @@ Umbra::RasterOps::testRectAny
     _wassert(L"rectangleContains(buf.getBounds(), mnmx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x269);
-    uVar20 = param_2->i;
-    uVar3 = param_2->k;
-    uVar4 = param_2->j;
-    uVar11 = param_2->l;
+    uVar20 = mnmx->i;
+    uVar3 = mnmx->k;
+    uVar4 = mnmx->j;
+    uVar11 = mnmx->l;
   }
   auVar28 = auVar30._0_16_;
   iVar21 = (int)(uVar3 + 3) >> 2;
@@ -1244,7 +1239,7 @@ Umbra::RasterOps::testRectAny
     auVar28 = auVar30._0_16_;
   }
   iVar21 = iVar21 - iVar22;
-  uVar13 = (longlong)(iVar24 << 10) + (longlong)param_3->m_buffer;
+  uVar13 = (longlong)(iVar24 << 10) + (longlong)input->m_buffer;
   uVar14 = (longlong)((iVar15 - iVar24) * 0x400) + uVar13;
   auVar28 = vshufps_avx(auVar28,auVar28,0);
   auVar30 = ZEXT1664(auVar28);
@@ -1253,26 +1248,26 @@ Umbra::RasterOps::testRectAny
     iVar25 = iVar24;
     iVar17 = iVar21 + -1;
     do {
-      if ((iVar22 < (int)((uint)(param_1->m_blockRect).minX * 2)) ||
-         ((int)((uint)(param_1->m_blockRect).maxX * 2) <= iVar22)) {
+      if ((iVar22 < (int)((uint)(buf->m_blockRect).minX * 2)) ||
+         ((int)((uint)(buf->m_blockRect).maxX * 2) <= iVar22)) {
         _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xac);
       }
-      bVar1 = (param_1->m_blockRect).minY;
-      if ((iVar25 < (int)(uint)bVar1) || ((int)(uint)(param_1->m_blockRect).maxY <= iVar25)) {
+      bVar1 = (buf->m_blockRect).minY;
+      if ((iVar25 < (int)(uint)bVar1) || ((int)(uint)(buf->m_blockRect).maxY <= iVar25)) {
         _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xad);
-        bVar1 = (param_1->m_blockRect).minY;
+        bVar1 = (buf->m_blockRect).minY;
       }
       uVar18 = 0;
-      uVar12 = (uint)(param_1->m_blockRect).minX;
+      uVar12 = (uint)(buf->m_blockRect).minX;
       puVar27 = (ushort *)
-                ((longlong)param_1->m_blocks +
+                ((longlong)buf->m_blocks +
                 (longlong)
-                (int)(iVar22 + ((iVar25 - (uint)bVar1) * ((param_1->m_blockRect).maxX - uVar12) -
-                               uVar12) * 2) * 2);
+                (int)(iVar22 + ((iVar25 - (uint)bVar1) * ((buf->m_blockRect).maxX - uVar12) - uVar12
+                               ) * 2) * 2);
       uVar12 = uVar4 & 0xffff;
       if (iVar25 != iVar24) {
         uVar12 = 0xffff;
@@ -2757,7 +2752,7 @@ LAB_1429a0760:
 
 void __cdecl
 Umbra::RasterOps::updateDepthBufferReference
-          (BlockRasterBuffer *param_1,DepthBuffer *param_2,float param_3)
+          (BlockRasterBuffer *buf,DepthBuffer *depthBuffer,float z)
 
 {
   byte bVar1;
@@ -2780,28 +2775,28 @@ Umbra::RasterOps::updateDepthBufferReference
   undefined1 auVar17 [16];
   undefined1 auVar18 [64];
   
-  bVar1 = (param_1->m_blockRect).maxY;
+  bVar1 = (buf->m_blockRect).maxY;
   uVar7 = (uint)bVar1;
-  auVar18 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
-  uVar8 = (uint)(param_1->m_blockRect).maxX;
-  bVar2 = (param_1->m_blockRect).minY;
+  auVar18 = ZEXT1664(CONCAT124(in_register_00001284,z));
+  uVar8 = (uint)(buf->m_blockRect).maxX;
+  bVar2 = (buf->m_blockRect).minY;
   uVar16 = (uint)bVar2;
-  bVar3 = (param_1->m_blockRect).minX;
+  bVar3 = (buf->m_blockRect).minX;
   iVar10 = uVar7 - bVar2;
   if ((uVar8 - bVar3) * iVar10 != 0) {
     uVar13 = (uint)bVar3 + (uint)bVar3;
     uVar8 = uVar8 * 2;
     auVar17._4_12_ = in_register_00001284;
-    auVar17._0_4_ = param_3;
-    auVar17 = vmaxss_avx(ZEXT416((uint)param_2->m_maxZ),auVar17);
-    param_2->m_maxZ = auVar17._0_4_;
+    auVar17._0_4_ = z;
+    auVar17 = vmaxss_avx(ZEXT416((uint)depthBuffer->m_maxZ),auVar17);
+    depthBuffer->m_maxZ = auVar17._0_4_;
     if ((uVar8 <= uVar13) || ((uint)bVar1 <= (uint)bVar2)) {
       _wassert(L"blockRect.k > blockRect.i && blockRect.l > blockRect.j",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbradepthbuffer.hpp"
                ,0x230);
     }
     iVar6 = (uVar8 - uVar13) + -1;
-    pvVar15 = (void *)((ulonglong)bVar2 * 0x400 + (longlong)param_2->m_buffer);
+    pvVar15 = (void *)((ulonglong)bVar2 * 0x400 + (longlong)depthBuffer->m_buffer);
     pvVar14 = (void *)((longlong)(iVar10 * 0x400) + (longlong)pvVar15);
     puVar11 = (uint *)((ulonglong)(uVar13 * 0x40) + (longlong)pvVar15);
     iVar10 = iVar6;
@@ -2810,26 +2805,26 @@ Umbra::RasterOps::updateDepthBufferReference
         uVar12 = uVar13;
         if (uVar13 < uVar8) {
           do {
-            if (((int)uVar12 < (int)((uint)(param_1->m_blockRect).minX * 2)) ||
-               ((int)((uint)(param_1->m_blockRect).maxX * 2) <= (int)uVar12)) {
+            if (((int)uVar12 < (int)((uint)(buf->m_blockRect).minX * 2)) ||
+               ((int)((uint)(buf->m_blockRect).maxX * 2) <= (int)uVar12)) {
               _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xac);
             }
-            bVar1 = (param_1->m_blockRect).minY;
+            bVar1 = (buf->m_blockRect).minY;
             if (((int)uVar16 < (int)(uint)bVar1) ||
-               ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar16)) {
+               ((int)(uint)(buf->m_blockRect).maxY <= (int)uVar16)) {
               _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xad);
-              bVar1 = (param_1->m_blockRect).minY;
+              bVar1 = (buf->m_blockRect).minY;
             }
-            uVar9 = (uint)(param_1->m_blockRect).minX;
+            uVar9 = (uint)(buf->m_blockRect).minX;
             uVar4 = *(ushort *)
-                     ((longlong)param_1->m_blocks +
+                     ((longlong)buf->m_blocks +
                      (longlong)
-                     (int)(uVar12 + (((param_1->m_blockRect).maxX - uVar9) * (uVar16 - bVar1) -
-                                    uVar9) * 2) * 2);
+                     (int)(uVar12 + (((buf->m_blockRect).maxX - uVar9) * (uVar16 - bVar1) - uVar9) *
+                                    2) * 2);
             auVar17 = auVar18._0_16_;
             if ((uVar4 & 1) != 0) {
               auVar5 = vmaxss_avx(ZEXT416(*puVar11),auVar17);
@@ -2946,8 +2941,7 @@ void __cdecl Umbra::_dynamic_initializer_for__s_scanPixelOffsets__(void)
 
 bool __cdecl
 Umbra::RasterOps::rasterizePortal
-          (BlockRasterBuffer *param_1,Vector4i *param_2,VQuad *param_3,AxisNormals *param_4,
-          BlockRasterBuffer *param_5)
+          (BlockRasterBuffer *buf,Vector4i *mnmx,VQuad *quad,AxisNormals *n,BlockRasterBuffer *src)
 
 {
   __m128 _Var1;
@@ -3151,11 +3145,11 @@ Umbra::RasterOps::rasterizePortal
   undefined1 auVar162 [64];
   undefined1 auVar173 [64];
   
-  local_res10 = param_2->i;
-  iVar25 = param_2->k;
+  local_res10 = mnmx->i;
+  iVar25 = mnmx->k;
   if (local_res10 < iVar25) {
-    iVar21 = param_2->l;
-    iVar38 = param_2->j;
+    iVar21 = mnmx->l;
+    iVar38 = mnmx->j;
     if (iVar21 <= iVar38) goto LAB_14299c463;
   }
   else {
@@ -3163,15 +3157,15 @@ LAB_14299c463:
     _wassert(L"mnmx.i < mnmx.k && mnmx.j < mnmx.l",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x59a);
-    local_res10 = param_2->i;
-    iVar25 = param_2->k;
-    iVar21 = param_2->l;
-    iVar38 = param_2->j;
+    local_res10 = mnmx->i;
+    iVar25 = mnmx->k;
+    iVar21 = mnmx->l;
+    iVar38 = mnmx->j;
   }
-  if ((((local_res10 < (int)((uint)(param_1->m_blockRect).minX * 8)) ||
-       (iVar38 < (int)((uint)(param_1->m_blockRect).minY * 4))) ||
-      ((int)((uint)(param_1->m_blockRect).maxX * 8) < iVar25)) ||
-     ((int)((uint)(param_1->m_blockRect).maxY * 4) < iVar21)) {
+  if ((((local_res10 < (int)((uint)(buf->m_blockRect).minX * 8)) ||
+       (iVar38 < (int)((uint)(buf->m_blockRect).minY * 4))) ||
+      ((int)((uint)(buf->m_blockRect).maxX * 8) < iVar25)) ||
+     ((int)((uint)(buf->m_blockRect).maxY * 4) < iVar21)) {
     bVar9 = false;
   }
   else {
@@ -3181,15 +3175,15 @@ LAB_14299c463:
     _wassert(L"rectangleContains(buf.getBounds(), mnmx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x59c);
-    local_res10 = param_2->i;
-    iVar25 = param_2->k;
-    iVar21 = param_2->l;
-    iVar38 = param_2->j;
+    local_res10 = mnmx->i;
+    iVar25 = mnmx->k;
+    iVar21 = mnmx->l;
+    iVar38 = mnmx->j;
   }
-  if (((local_res10 < (int)((uint)(param_5->m_blockRect).minX * 8)) ||
-      (iVar38 < (int)((uint)(param_5->m_blockRect).minY * 4))) ||
-     (((int)((uint)(param_5->m_blockRect).maxX * 8) < iVar25 ||
-      ((int)((uint)(param_5->m_blockRect).maxY * 4) < iVar21)))) {
+  if (((local_res10 < (int)((uint)(src->m_blockRect).minX * 8)) ||
+      (iVar38 < (int)((uint)(src->m_blockRect).minY * 4))) ||
+     (((int)((uint)(src->m_blockRect).maxX * 8) < iVar25 ||
+      ((int)((uint)(src->m_blockRect).maxY * 4) < iVar21)))) {
     bVar9 = false;
   }
   else {
@@ -3199,30 +3193,26 @@ LAB_14299c463:
     _wassert(L"rectangleContains(src.getBounds(), mnmx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x59d);
-    local_res10 = param_2->i;
-    iVar25 = param_2->k;
-    iVar21 = param_2->l;
-    iVar38 = param_2->j;
+    local_res10 = mnmx->i;
+    iVar25 = mnmx->k;
+    iVar21 = mnmx->l;
+    iVar38 = mnmx->j;
   }
-  auVar44 = *(undefined1 (*) [16])(param_3->y).m128_f32;
-  auVar45 = *(undefined1 (*) [16])(param_3->z).m128_f32;
-  auVar46 = *(undefined1 (*) [16])(param_3->x).m128_f32;
+  auVar44 = *(undefined1 (*) [16])(quad->y).m128_f32;
+  auVar45 = *(undefined1 (*) [16])(quad->z).m128_f32;
+  auVar46 = *(undefined1 (*) [16])(quad->x).m128_f32;
   auVar62 = vshufps_avx(auVar46,auVar46,0x39);
   auVar63 = vshufps_avx(auVar44,auVar44,0x39);
   auVar64 = vshufps_avx(auVar45,auVar45,0x39);
   auVar43._0_4_ =
-       auVar45._0_4_ * (param_4->z).v[0] + auVar44._0_4_ * (param_4->y).v[0] +
-       auVar46._0_4_ * (param_4->x).v[0];
+       auVar45._0_4_ * (n->z).v[0] + auVar44._0_4_ * (n->y).v[0] + auVar46._0_4_ * (n->x).v[0];
   auVar43._4_4_ =
-       auVar45._4_4_ * (param_4->z).v[1] + auVar44._4_4_ * (param_4->y).v[1] +
-       auVar46._4_4_ * (param_4->x).v[1];
+       auVar45._4_4_ * (n->z).v[1] + auVar44._4_4_ * (n->y).v[1] + auVar46._4_4_ * (n->x).v[1];
   auVar43._8_4_ =
-       auVar45._8_4_ * (param_4->z).v[2] + auVar44._8_4_ * (param_4->y).v[2] +
-       auVar46._8_4_ * (param_4->x).v[2];
+       auVar45._8_4_ * (n->z).v[2] + auVar44._8_4_ * (n->y).v[2] + auVar46._8_4_ * (n->x).v[2];
   auVar43._12_4_ =
-       auVar45._12_4_ * (param_4->z).v[3] + auVar44._12_4_ * (param_4->y).v[3] +
-       auVar46._12_4_ * (param_4->x).v[3];
-  _Var1 = param_3->expand;
+       auVar45._12_4_ * (n->z).v[3] + auVar44._12_4_ * (n->y).v[3] + auVar46._12_4_ * (n->x).v[3];
+  _Var1 = quad->expand;
   auVar75 = vpermilps_avx((undefined1  [16])_Var1,0x55);
   auVar171._0_12_ = ZEXT812(0);
   auVar171._12_4_ = 0;
@@ -3368,25 +3358,24 @@ LAB_14299c463:
     auVar54._8_4_ = auVar44._8_4_ * fVar108 * fVar93 + fVar72 + auVar45._8_4_ * fVar100 * fVar93;
     auVar54._12_4_ = auVar44._12_4_ * fVar109 * fVar94 + fVar73 + auVar45._12_4_ * fVar102 * fVar94;
     auVar115 = ZEXT1664(auVar54);
-    if (((int)uVar37 < (int)((uint)(param_1->m_blockRect).minX * 2)) ||
-       ((int)((uint)(param_1->m_blockRect).maxX * 2) <= (int)uVar37)) {
+    if (((int)uVar37 < (int)((uint)(buf->m_blockRect).minX * 2)) ||
+       ((int)((uint)(buf->m_blockRect).maxX * 2) <= (int)uVar37)) {
       _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xac);
     }
-    bVar2 = (param_1->m_blockRect).minY;
-    if (((int)uVar23 < (int)(uint)bVar2) || ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar23))
-    {
+    bVar2 = (buf->m_blockRect).minY;
+    if (((int)uVar23 < (int)(uint)bVar2) || ((int)(uint)(buf->m_blockRect).maxY <= (int)uVar23)) {
       _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xad);
-      bVar2 = (param_1->m_blockRect).minY;
+      bVar2 = (buf->m_blockRect).minY;
     }
-    bVar3 = (param_1->m_blockRect).maxX;
-    uVar13 = (uint)(param_1->m_blockRect).minX;
-    puVar22 = param_1->m_blocks;
-    if (((int)uVar37 < (int)((uint)(param_5->m_blockRect).minX * 2)) ||
-       ((int)((uint)(param_5->m_blockRect).maxX * 2) <= (int)uVar37)) {
+    bVar3 = (buf->m_blockRect).maxX;
+    uVar13 = (uint)(buf->m_blockRect).minX;
+    puVar22 = buf->m_blocks;
+    if (((int)uVar37 < (int)((uint)(src->m_blockRect).minX * 2)) ||
+       ((int)((uint)(src->m_blockRect).maxX * 2) <= (int)uVar37)) {
       _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xac);
@@ -3394,19 +3383,18 @@ LAB_14299c463:
     auVar44 = auVar115._0_16_;
     auVar46 = auVar162._0_16_;
     auVar45 = auVar146._0_16_;
-    bVar4 = (param_5->m_blockRect).minY;
-    if (((int)uVar23 < (int)(uint)bVar4) || ((int)(uint)(param_5->m_blockRect).maxY <= (int)uVar23))
-    {
+    bVar4 = (src->m_blockRect).minY;
+    if (((int)uVar23 < (int)(uint)bVar4) || ((int)(uint)(src->m_blockRect).maxY <= (int)uVar23)) {
       _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xad);
       auVar44 = auVar115._0_16_;
       auVar46 = auVar162._0_16_;
       auVar45 = auVar146._0_16_;
-      bVar4 = (param_5->m_blockRect).minY;
+      bVar4 = (src->m_blockRect).minY;
     }
-    uVar26 = (uint)(param_5->m_blockRect).minX;
-    iVar34 = (param_5->m_blockRect).maxX - uVar26;
+    uVar26 = (uint)(src->m_blockRect).minX;
+    iVar34 = (src->m_blockRect).maxX - uVar26;
     iVar25 = iVar21 * iVar25;
     auVar43 = vpermilps_avx(auVar45,0);
     auVar62 = vpermilps_avx(auVar46,0);
@@ -3423,7 +3411,7 @@ LAB_14299c463:
     fVar175 = auVar62._4_4_ + fVar58;
     fVar177 = auVar62._8_4_ + fVar59;
     fVar179 = auVar62._12_4_ + fVar60;
-    bVar5 = (param_1->m_blockRect).maxX;
+    bVar5 = (buf->m_blockRect).maxX;
     fVar61 = auVar43._0_4_;
     fVar160 = fVar170 + fVar61;
     fVar71 = auVar43._4_4_;
@@ -3439,9 +3427,9 @@ LAB_14299c463:
     auVar43 = vpermilps_avx(auVar44,0x55);
     auVar45 = vpermilps_avx(auVar45,0x55);
     puVar31 = (ushort *)
-              ((longlong)param_5->m_blocks +
+              ((longlong)src->m_blocks +
               (longlong)(int)(uVar37 + ((uVar23 - bVar4) * iVar34 - uVar26) * 2) * 2);
-    bVar4 = (param_1->m_blockRect).minX;
+    bVar4 = (buf->m_blockRect).minX;
     uVar10 = 0;
     auVar46 = vpermilps_avx(auVar46,0x55);
     fVar128 = auVar46._0_4_ * fVar119;
@@ -3824,7 +3812,7 @@ LAB_14299c463:
           if ((int)uVar14 <= (int)uVar23) {
             uVar16 = uVar23;
           }
-          bVar2 = (param_1->m_blockRect).minX;
+          bVar2 = (buf->m_blockRect).minX;
           iVar25 = uVar26 + 4;
           if (iVar34 <= (int)(uVar26 + 4)) {
             iVar25 = iVar34;
@@ -3838,42 +3826,42 @@ LAB_14299c463:
             iVar38 = (int)uVar15 >> 1;
             iVar24 = iVar24 - uVar16;
             iVar25 = (iVar25 + 1 >> 1) - iVar38;
-            if ((iVar38 < (int)(uint)bVar2) || ((int)(uint)(param_1->m_blockRect).maxX <= iVar38)) {
+            if ((iVar38 < (int)(uint)bVar2) || ((int)(uint)(buf->m_blockRect).maxX <= iVar38)) {
               _wassert(L"blockX >= m_blockRect.minX && blockX < m_blockRect.maxX",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xa3);
             }
-            bVar2 = (param_1->m_blockRect).minY;
+            bVar2 = (buf->m_blockRect).minY;
             if (((int)uVar16 < (int)(uint)bVar2) ||
-               ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar16)) {
+               ((int)(uint)(buf->m_blockRect).maxY <= (int)uVar16)) {
               _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xa4);
-              bVar2 = (param_1->m_blockRect).minY;
+              bVar2 = (buf->m_blockRect).minY;
             }
-            uVar26 = (uint)(param_1->m_blockRect).minX;
-            puVar22 = param_1->m_blocks +
-                      (int)((((param_1->m_blockRect).maxX - uVar26) * (uVar16 - bVar2) - uVar26) +
+            uVar26 = (uint)(buf->m_blockRect).minX;
+            puVar22 = buf->m_blocks +
+                      (int)((((buf->m_blockRect).maxX - uVar26) * (uVar16 - bVar2) - uVar26) +
                            iVar38);
-            if ((iVar38 < (int)(uint)(param_5->m_blockRect).minX) ||
-               ((int)(uint)(param_5->m_blockRect).maxX <= iVar38)) {
+            if ((iVar38 < (int)(uint)(src->m_blockRect).minX) ||
+               ((int)(uint)(src->m_blockRect).maxX <= iVar38)) {
               _wassert(L"blockX >= m_blockRect.minX && blockX < m_blockRect.maxX",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xa3);
             }
-            bVar2 = (param_5->m_blockRect).minY;
+            bVar2 = (src->m_blockRect).minY;
             if (((int)uVar16 < (int)(uint)bVar2) ||
-               ((int)(uint)(param_5->m_blockRect).maxY <= (int)uVar16)) {
+               ((int)(uint)(src->m_blockRect).maxY <= (int)uVar16)) {
               _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xa4);
-              bVar2 = (param_5->m_blockRect).minY;
+              bVar2 = (src->m_blockRect).minY;
             }
-            uVar26 = (uint)(param_5->m_blockRect).minX;
-            iVar20 = (param_5->m_blockRect).maxX - uVar26;
-            puVar30 = param_5->m_blocks + (int)(((uVar16 - bVar2) * iVar20 - uVar26) + iVar38);
-            bVar2 = (param_1->m_blockRect).minX;
-            bVar3 = (param_1->m_blockRect).maxX;
+            uVar26 = (uint)(src->m_blockRect).minX;
+            iVar20 = (src->m_blockRect).maxX - uVar26;
+            puVar30 = src->m_blocks + (int)(((uVar16 - bVar2) * iVar20 - uVar26) + iVar38);
+            bVar2 = (buf->m_blockRect).minX;
+            bVar3 = (buf->m_blockRect).maxX;
             if (iVar24 != 0) {
               do {
                 iVar24 = iVar24 + -1;
@@ -3896,41 +3884,41 @@ LAB_14299c463:
             iVar25 = iVar25 - uVar15;
             auVar130 = ZEXT1664(local_1c8);
             if (((int)uVar15 < (int)((uint)bVar2 * 2)) ||
-               ((int)((uint)(param_1->m_blockRect).maxX * 2) <= (int)uVar15)) {
+               ((int)((uint)(buf->m_blockRect).maxX * 2) <= (int)uVar15)) {
               _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xac);
             }
-            bVar2 = (param_1->m_blockRect).minY;
+            bVar2 = (buf->m_blockRect).minY;
             if (((int)uVar16 < (int)(uint)bVar2) ||
-               ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar16)) {
+               ((int)(uint)(buf->m_blockRect).maxY <= (int)uVar16)) {
               _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xad);
-              bVar2 = (param_1->m_blockRect).minY;
+              bVar2 = (buf->m_blockRect).minY;
             }
-            uVar26 = (uint)(param_1->m_blockRect).minX;
+            uVar26 = (uint)(buf->m_blockRect).minX;
             puVar31 = (ushort *)
-                      ((longlong)param_1->m_blocks +
+                      ((longlong)buf->m_blocks +
                       (longlong)
-                      (int)(uVar15 + ((uVar16 - bVar2) * ((param_1->m_blockRect).maxX - uVar26) -
-                                     uVar26) * 2) * 2);
-            if (((int)uVar15 < (int)((uint)(param_5->m_blockRect).minX * 2)) ||
-               ((int)((uint)(param_5->m_blockRect).maxX * 2) <= (int)uVar15)) {
+                      (int)(uVar15 + ((uVar16 - bVar2) * ((buf->m_blockRect).maxX - uVar26) - uVar26
+                                     ) * 2) * 2);
+            if (((int)uVar15 < (int)((uint)(src->m_blockRect).minX * 2)) ||
+               ((int)((uint)(src->m_blockRect).maxX * 2) <= (int)uVar15)) {
               _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xac);
             }
-            bVar2 = (param_5->m_blockRect).minY;
+            bVar2 = (src->m_blockRect).minY;
             if (((int)uVar16 < (int)(uint)bVar2) ||
-               ((int)(uint)(param_5->m_blockRect).maxY <= (int)uVar16)) {
+               ((int)(uint)(src->m_blockRect).maxY <= (int)uVar16)) {
               _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                        ,0xad);
-              bVar2 = (param_5->m_blockRect).minY;
+              bVar2 = (src->m_blockRect).minY;
             }
-            uVar14 = (uint)(param_5->m_blockRect).minX;
-            iVar28 = (param_5->m_blockRect).maxX - uVar14;
+            uVar14 = (uint)(src->m_blockRect).minX;
+            iVar28 = (src->m_blockRect).maxX - uVar14;
             iVar20 = (iVar24 - uVar16) * iVar25;
             local_25c = 0;
             auVar52._0_4_ = auVar136._0_4_ + fVar61;
@@ -3944,10 +3932,10 @@ LAB_14299c463:
             uVar35 = 0;
             uVar26 = 0;
             puVar33 = (ushort *)
-                      ((longlong)param_5->m_blocks +
+                      ((longlong)src->m_blocks +
                       (longlong)(int)(uVar15 + ((uVar16 - bVar2) * iVar28 - uVar14) * 2) * 2);
-            bVar2 = (param_1->m_blockRect).minX;
-            bVar3 = (param_1->m_blockRect).maxX;
+            bVar2 = (buf->m_blockRect).minX;
+            bVar3 = (buf->m_blockRect).maxX;
             iVar38 = vmovmskps_avx(auVar52);
             iVar24 = vmovmskps_avx(auVar69);
             if (iVar20 != 0) {
@@ -4178,45 +4166,43 @@ LAB_14299c463:
     local_1d8._12_4_ = auVar44._12_4_ * auVar129._12_4_ + fVar73 + auVar45._12_4_ * auVar135._12_4_;
     auVar121 = ZEXT1664(local_1d8);
     auVar115 = ZEXT1664(local_1d8);
-    if (((int)uVar37 < (int)((uint)(param_1->m_blockRect).minX * 2)) ||
-       ((int)((uint)(param_1->m_blockRect).maxX * 2) <= (int)uVar37)) {
+    if (((int)uVar37 < (int)((uint)(buf->m_blockRect).minX * 2)) ||
+       ((int)((uint)(buf->m_blockRect).maxX * 2) <= (int)uVar37)) {
       _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xac);
     }
-    bVar2 = (param_1->m_blockRect).minY;
-    if (((int)uVar23 < (int)(uint)bVar2) || ((int)(uint)(param_1->m_blockRect).maxY <= (int)uVar23))
-    {
+    bVar2 = (buf->m_blockRect).minY;
+    if (((int)uVar23 < (int)(uint)bVar2) || ((int)(uint)(buf->m_blockRect).maxY <= (int)uVar23)) {
       _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xad);
-      bVar2 = (param_1->m_blockRect).minY;
+      bVar2 = (buf->m_blockRect).minY;
     }
-    uVar13 = (uint)(param_1->m_blockRect).minX;
+    uVar13 = (uint)(buf->m_blockRect).minX;
     puVar31 = (ushort *)
-              ((longlong)param_1->m_blocks +
+              ((longlong)buf->m_blocks +
               (longlong)
-              (int)(uVar37 + (((param_1->m_blockRect).maxX - uVar13) * (uVar23 - bVar2) - uVar13) *
-                             2) * 2);
-    if (((int)uVar37 < (int)((uint)(param_5->m_blockRect).minX * 2)) ||
-       ((int)((uint)(param_5->m_blockRect).maxX * 2) <= (int)uVar37)) {
+              (int)(uVar37 + (((buf->m_blockRect).maxX - uVar13) * (uVar23 - bVar2) - uVar13) * 2) *
+              2);
+    if (((int)uVar37 < (int)((uint)(src->m_blockRect).minX * 2)) ||
+       ((int)((uint)(src->m_blockRect).maxX * 2) <= (int)uVar37)) {
       _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xac);
     }
     auVar44 = auVar173._0_16_;
-    bVar2 = (param_5->m_blockRect).minY;
-    if (((int)uVar23 < (int)(uint)bVar2) || ((int)(uint)(param_5->m_blockRect).maxY <= (int)uVar23))
-    {
+    bVar2 = (src->m_blockRect).minY;
+    if (((int)uVar23 < (int)(uint)bVar2) || ((int)(uint)(src->m_blockRect).maxY <= (int)uVar23)) {
       _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                ,0xad);
       auVar44 = auVar173._0_16_;
-      bVar2 = (param_5->m_blockRect).minY;
+      bVar2 = (src->m_blockRect).minY;
     }
-    bVar3 = (param_1->m_blockRect).maxX;
-    uVar13 = (uint)(param_5->m_blockRect).minX;
-    iVar18 = (param_5->m_blockRect).maxX - uVar13;
+    bVar3 = (buf->m_blockRect).maxX;
+    uVar13 = (uint)(src->m_blockRect).minX;
+    iVar18 = (src->m_blockRect).maxX - uVar13;
     iVar25 = iVar21 * iVar25;
     auVar46 = vsubps_avx(auVar130._0_16_,auVar162._0_16_);
     auVar43 = vsubps_avx(auVar136._0_16_,auVar146._0_16_);
@@ -4231,9 +4217,9 @@ LAB_14299c463:
     fVar72 = (float)(~auVar45._8_4_ & auVar46._8_4_) + (float)(~auVar44._8_4_ & auVar43._8_4_);
     fVar73 = (float)(~auVar45._12_4_ & auVar46._12_4_) + (float)(~auVar44._12_4_ & auVar43._12_4_);
     puVar29 = (ushort *)
-              ((longlong)param_5->m_blocks +
+              ((longlong)src->m_blocks +
               (longlong)(int)(uVar37 + ((uVar23 - bVar2) * iVar18 - uVar13) * 2) * 2);
-    bVar2 = (param_1->m_blockRect).minX;
+    bVar2 = (buf->m_blockRect).minX;
     uVar10 = 0;
     auVar47._0_4_ = auVar121._0_4_ + fVar74;
     auVar47._4_4_ = auVar121._4_4_ + fVar92;
@@ -4431,8 +4417,7 @@ LAB_14299d876:
 // 14299DE20  rasterizeQuad  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraportalraster.cpp:1445)
 
 bool __cdecl
-Umbra::RasterOps::rasterizeQuad
-          (BlockRasterBuffer *param_1,Vector4i *param_2,BlockRasterBuffer *param_3)
+Umbra::RasterOps::rasterizeQuad(BlockRasterBuffer *buf,Vector4i *quad,BlockRasterBuffer *src)
 
 {
   byte bVar1;
@@ -4458,25 +4443,25 @@ Umbra::RasterOps::rasterizeQuad
   uint uVar21;
   uint local_res8;
   
-  uVar10 = param_2->k;
-  uVar18 = param_2->i;
+  uVar10 = quad->k;
+  uVar18 = quad->i;
   if ((int)uVar18 < (int)uVar10) {
-    uVar20 = param_2->l;
-    uVar8 = param_2->j;
+    uVar20 = quad->l;
+    uVar8 = quad->j;
     if ((int)uVar8 < (int)uVar20) goto LAB_14299de78;
   }
   _wassert(L"quad.i < quad.k && quad.j < quad.l",
            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
            ,0x5a7);
-  uVar18 = param_2->i;
-  uVar10 = param_2->k;
-  uVar20 = param_2->l;
-  uVar8 = param_2->j;
+  uVar18 = quad->i;
+  uVar10 = quad->k;
+  uVar20 = quad->l;
+  uVar8 = quad->j;
 LAB_14299de78:
-  if (((((int)uVar18 < (int)((uint)(param_1->m_blockRect).minX * 8)) ||
-       ((int)uVar8 < (int)((uint)(param_1->m_blockRect).minY * 4))) ||
-      ((int)((uint)(param_1->m_blockRect).maxX * 8) < (int)uVar10)) ||
-     ((int)((uint)(param_1->m_blockRect).maxY * 4) < (int)uVar20)) {
+  if (((((int)uVar18 < (int)((uint)(buf->m_blockRect).minX * 8)) ||
+       ((int)uVar8 < (int)((uint)(buf->m_blockRect).minY * 4))) ||
+      ((int)((uint)(buf->m_blockRect).maxX * 8) < (int)uVar10)) ||
+     ((int)((uint)(buf->m_blockRect).maxY * 4) < (int)uVar20)) {
     bVar4 = false;
   }
   else {
@@ -4486,15 +4471,15 @@ LAB_14299de78:
     _wassert(L"rectangleContains(buf.getBounds(), quad)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x5a9);
-    uVar18 = param_2->i;
-    uVar10 = param_2->k;
-    uVar20 = param_2->l;
-    uVar8 = param_2->j;
+    uVar18 = quad->i;
+    uVar10 = quad->k;
+    uVar20 = quad->l;
+    uVar8 = quad->j;
   }
-  if ((((int)uVar18 < (int)((uint)(param_3->m_blockRect).minX * 8)) ||
-      ((int)uVar8 < (int)((uint)(param_3->m_blockRect).minY * 4))) ||
-     (((int)((uint)(param_3->m_blockRect).maxX * 8) < (int)uVar10 ||
-      ((int)((uint)(param_3->m_blockRect).maxY * 4) < (int)uVar20)))) {
+  if ((((int)uVar18 < (int)((uint)(src->m_blockRect).minX * 8)) ||
+      ((int)uVar8 < (int)((uint)(src->m_blockRect).minY * 4))) ||
+     (((int)((uint)(src->m_blockRect).maxX * 8) < (int)uVar10 ||
+      ((int)((uint)(src->m_blockRect).maxY * 4) < (int)uVar20)))) {
     bVar4 = false;
   }
   else {
@@ -4504,10 +4489,10 @@ LAB_14299de78:
     _wassert(L"rectangleContains(src.getBounds(), quad)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.cpp"
              ,0x5aa);
-    uVar18 = param_2->i;
-    uVar10 = param_2->k;
-    uVar20 = param_2->l;
-    uVar8 = param_2->j;
+    uVar18 = quad->i;
+    uVar10 = quad->k;
+    uVar20 = quad->l;
+    uVar8 = quad->j;
   }
   if ((((int)uVar18 < (int)uVar10) && ((int)uVar8 < (int)uVar20)) &&
      ((-1 < (int)uVar18 && (((-1 < (int)uVar8 && ((int)uVar10 < 0x41)) && ((int)uVar20 < 0x41))))))
@@ -4525,10 +4510,10 @@ LAB_14299de78:
     _wassert(L"checkBounds(bounds)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
              ,0x89);
-    local_res8 = param_2->i;
-    uVar21 = param_2->j;
-    uVar5 = param_2->l;
-    uVar7 = param_2->k;
+    local_res8 = quad->i;
+    uVar21 = quad->j;
+    uVar5 = quad->l;
+    uVar7 = quad->k;
   }
   iVar15 = (int)uVar21 >> 2;
   iVar19 = (int)local_res8 >> 2;
@@ -4542,39 +4527,39 @@ LAB_14299de78:
     iVar13 = ((int)(uVar7 + 3) >> 2) - iVar19;
     iVar9 = iVar15;
     do {
-      if ((iVar19 < (int)((uint)(param_3->m_blockRect).minX * 2)) ||
-         ((int)((uint)(param_3->m_blockRect).maxX * 2) <= iVar19)) {
+      if ((iVar19 < (int)((uint)(src->m_blockRect).minX * 2)) ||
+         ((int)((uint)(src->m_blockRect).maxX * 2) <= iVar19)) {
         _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xac);
       }
-      bVar1 = (param_3->m_blockRect).minY;
-      if ((iVar9 < (int)(uint)bVar1) || ((int)(uint)(param_3->m_blockRect).maxY <= iVar9)) {
+      bVar1 = (src->m_blockRect).minY;
+      if ((iVar9 < (int)(uint)bVar1) || ((int)(uint)(src->m_blockRect).maxY <= iVar9)) {
         _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xad);
-        bVar1 = (param_3->m_blockRect).minY;
+        bVar1 = (src->m_blockRect).minY;
       }
-      uVar5 = (uint)(param_3->m_blockRect).minX;
+      uVar5 = (uint)(src->m_blockRect).minX;
       puVar12 = (ushort *)
-                ((longlong)param_3->m_blocks +
+                ((longlong)src->m_blocks +
                 (longlong)
-                (int)(iVar19 + ((iVar9 - (uint)bVar1) * ((param_3->m_blockRect).maxX - uVar5) -
-                               uVar5) * 2) * 2);
-      if ((iVar19 < (int)((uint)(param_1->m_blockRect).minX * 2)) ||
-         ((int)((uint)(param_1->m_blockRect).maxX * 2) <= iVar19)) {
+                (int)(iVar19 + ((iVar9 - (uint)bVar1) * ((src->m_blockRect).maxX - uVar5) - uVar5) *
+                               2) * 2);
+      if ((iVar19 < (int)((uint)(buf->m_blockRect).minX * 2)) ||
+         ((int)((uint)(buf->m_blockRect).maxX * 2) <= iVar19)) {
         _wassert(L"blockX >= 2*m_blockRect.minX && blockX < 2*m_blockRect.maxX",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xac);
       }
-      bVar1 = (param_1->m_blockRect).minY;
-      if ((iVar9 < (int)(uint)bVar1) || ((int)(uint)(param_1->m_blockRect).maxY <= iVar9)) {
+      bVar1 = (buf->m_blockRect).minY;
+      if ((iVar9 < (int)(uint)bVar1) || ((int)(uint)(buf->m_blockRect).maxY <= iVar9)) {
         _wassert(L"blockY >= m_blockRect.minY && blockY < m_blockRect.maxY",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraportalraster.hpp"
                  ,0xad);
-        bVar1 = (param_1->m_blockRect).minY;
+        bVar1 = (buf->m_blockRect).minY;
       }
-      uVar7 = (uint)(param_1->m_blockRect).minX;
+      uVar7 = (uint)(buf->m_blockRect).minX;
       uVar5 = uVar8 & 0xffff;
       if (iVar9 != iVar15) {
         uVar5 = 0xffff;
@@ -4586,10 +4571,10 @@ LAB_14299de78:
       if (iVar13 != 0) {
         iVar14 = -iVar13;
         puVar16 = (ushort *)
-                  ((longlong)param_1->m_blocks +
+                  ((longlong)buf->m_blocks +
                   (longlong)
-                  (int)(iVar19 + ((iVar9 - (uint)bVar1) * ((param_1->m_blockRect).maxX - uVar7) -
-                                 uVar7) * 2) * 2);
+                  (int)(iVar19 + ((iVar9 - (uint)bVar1) * ((buf->m_blockRect).maxX - uVar7) - uVar7)
+                                 * 2) * 2);
         iVar17 = iVar13;
         uVar5 = uVar11 & uVar18;
         do {

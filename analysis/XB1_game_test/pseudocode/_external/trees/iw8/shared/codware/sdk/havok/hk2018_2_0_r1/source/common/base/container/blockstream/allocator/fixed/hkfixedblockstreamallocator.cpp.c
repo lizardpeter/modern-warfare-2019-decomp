@@ -4,7 +4,7 @@
 
 hkFixedBlockStreamAllocator * __thiscall
 hkFixedBlockStreamAllocator::hkFixedBlockStreamAllocator
-          (hkFixedBlockStreamAllocator *this,int param_1)
+          (hkFixedBlockStreamAllocator *this,int allocSize)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
@@ -18,8 +18,8 @@ hkFixedBlockStreamAllocator::hkFixedBlockStreamAllocator
   this->m_dontDeallocate = '\0';
   this->m_enableAllocationTimerInfo = '\0';
   this->m_blocks = (Block *)0x0;
-  if (param_1 != 0) {
-    init(this,param_1);
+  if (allocSize != 0) {
+    init(this,allocSize);
   }
   return this;
 }
@@ -29,14 +29,14 @@ hkFixedBlockStreamAllocator::hkFixedBlockStreamAllocator
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkFixedBlockStreamAllocator::init(hkFixedBlockStreamAllocator *this,int param_1)
+void __thiscall hkFixedBlockStreamAllocator::init(hkFixedBlockStreamAllocator *this,int byteSize)
 
 {
   hkMemoryRouter *phVar1;
   Block *pBVar2;
   int iVar3;
   
-  iVar3 = (int)((ulonglong)(longlong)param_1 / 0xf00);
+  iVar3 = (int)((ulonglong)(longlong)byteSize / 0xf00);
   this->m_capacity = iVar3;
   (this->m_dontDeallocate).m_bool = '\0';
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -53,14 +53,14 @@ void __thiscall hkFixedBlockStreamAllocator::init(hkFixedBlockStreamAllocator *t
 // 142B250B0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/allocator/fixed/hkfixedblockstreamallocator.cpp:45)
 
 void __thiscall
-hkFixedBlockStreamAllocator::init(hkFixedBlockStreamAllocator *this,void *param_1,int param_2)
+hkFixedBlockStreamAllocator::init(hkFixedBlockStreamAllocator *this,void *buffer,int byteSize)
 
 {
   Block *pBVar1;
   
-  pBVar1 = (Block *)((longlong)param_1 + 0x7fU & 0xffffffffffffff80);
+  pBVar1 = (Block *)((longlong)buffer + 0x7fU & 0xffffffffffffff80);
   this->m_blocks = pBVar1;
-  this->m_capacity = (int)((ulonglong)(longlong)(((int)param_1 - (int)pBVar1) + param_2) / 0xf00);
+  this->m_capacity = (int)((ulonglong)(longlong)(((int)buffer - (int)pBVar1) + byteSize) / 0xf00);
   rebuildFreelist(this);
   (this->m_dontDeallocate).m_bool = '\x01';
   return;
@@ -82,40 +82,40 @@ void __thiscall hkFixedBlockStreamAllocator::rebuildFreelist(hkFixedBlockStreamA
 
 {
   uint uVar1;
-  uint uVar2;
-  longlong lVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  longlong lVar7;
-  longlong lVar8;
+  uint numElem;
+  longlong lVar2;
+  int iVar3;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
+  longlong lVar6;
   
   uVar1 = this->m_capacity;
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_freeList).field_0xc & 0x3fffffff;
-  if ((int)uVar6 < (int)uVar1) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_freeList).field_0xc & 0x3fffffff;
+  if ((int)uVar4 < (int)uVar1) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar6) {
-      uVar2 = uVar6;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,&this->m_freeList,uVar2,8);
+    hkArrayUtil::_reserve(mem,&this->m_freeList,numElem,8);
   }
   *(uint *)&(this->m_freeList).field_0x8 = uVar1;
-  iVar4 = this->m_capacity + -1;
-  if (-1 < iVar4) {
-    lVar8 = (longlong)iVar4 * 0xf00;
-    lVar7 = 0;
+  iVar3 = this->m_capacity + -1;
+  if (-1 < iVar3) {
+    lVar6 = (longlong)iVar3 * 0xf00;
+    lVar5 = 0;
     do {
-      lVar3 = lVar8 + -0x20;
-      lVar8 = lVar8 + -0xf00;
-      iVar4 = iVar4 + -1;
-      *(uchar **)(lVar7 + *(longlong *)&this->m_freeList) = this->m_blocks->m_data + lVar3;
-      lVar7 = lVar7 + 8;
-    } while (-1 < iVar4);
+      lVar2 = lVar6 + -0x20;
+      lVar6 = lVar6 + -0xf00;
+      iVar3 = iVar3 + -1;
+      *(uchar **)(lVar5 + *(longlong *)&this->m_freeList) = this->m_blocks->m_data + lVar2;
+      lVar5 = lVar5 + 8;
+    } while (-1 < iVar3);
   }
   this->m_minFreeListSize = *(int *)&(this->m_freeList).field_0x8;
   return;
@@ -154,43 +154,43 @@ hkFixedBlockStreamAllocator::freeAllRemainingAllocations(hkFixedBlockStreamAlloc
 
 {
   uint uVar1;
-  uint uVar2;
-  longlong lVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  longlong lVar7;
-  longlong lVar8;
+  uint numElem;
+  longlong lVar2;
+  int iVar3;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
+  longlong lVar6;
   
   if (*(int *)&(this->m_freeList).field_0x8 == this->m_capacity) {
     return;
   }
   uVar1 = this->m_capacity;
-  phVar5 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_freeList).field_0xc & 0x3fffffff;
-  if ((int)uVar6 < (int)uVar1) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_freeList).field_0xc & 0x3fffffff;
+  if ((int)uVar4 < (int)uVar1) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar6) {
-      uVar2 = uVar6;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,&this->m_freeList,uVar2,8);
+    hkArrayUtil::_reserve(mem,&this->m_freeList,numElem,8);
   }
   *(uint *)&(this->m_freeList).field_0x8 = uVar1;
-  iVar4 = this->m_capacity + -1;
-  if (-1 < iVar4) {
-    lVar8 = (longlong)iVar4 * 0xf00;
-    lVar7 = 0;
+  iVar3 = this->m_capacity + -1;
+  if (-1 < iVar3) {
+    lVar6 = (longlong)iVar3 * 0xf00;
+    lVar5 = 0;
     do {
-      lVar3 = lVar8 + -0x20;
-      lVar8 = lVar8 + -0xf00;
-      iVar4 = iVar4 + -1;
-      *(uchar **)(lVar7 + *(longlong *)&this->m_freeList) = this->m_blocks->m_data + lVar3;
-      lVar7 = lVar7 + 8;
-    } while (-1 < iVar4);
+      lVar2 = lVar6 + -0x20;
+      lVar6 = lVar6 + -0xf00;
+      iVar3 = iVar3 + -1;
+      *(uchar **)(lVar5 + *(longlong *)&this->m_freeList) = this->m_blocks->m_data + lVar2;
+      lVar5 = lVar5 + 8;
+    } while (-1 < iVar3);
   }
   this->m_minFreeListSize = *(int *)&(this->m_freeList).field_0x8;
   return;
@@ -204,16 +204,16 @@ hkFixedBlockStreamAllocator::freeAllRemainingAllocations(hkFixedBlockStreamAlloc
 void __thiscall hkFixedBlockStreamAllocator::clear(hkFixedBlockStreamAllocator *this)
 
 {
-  Block *pBVar1;
-  hkMemoryRouter *phVar2;
+  Block *p;
+  hkMemoryRouter *phVar1;
   
   if ((this->m_dontDeallocate).m_bool == '\0') {
-    pBVar1 = this->m_blocks;
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    p = this->m_blocks;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::alignedFree(phVar2->m_heap,pBVar1);
+    hkMemoryRouter::alignedFree(phVar1->m_heap,p);
   }
   (this->m_dontDeallocate).m_bool = '\x01';
   *(undefined4 *)&(this->m_freeList).field_0x8 = 0;
@@ -254,23 +254,23 @@ int __thiscall hkFixedBlockStreamAllocator::getMaxBytesUsed(hkFixedBlockStreamAl
 
 void __thiscall
 hkFixedBlockStreamAllocator::getMemoryStatistics
-          (hkFixedBlockStreamAllocator *this,MemoryStatistics *param_1)
+          (hkFixedBlockStreamAllocator *this,MemoryStatistics *statsOut)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = getCapacity(this);
-  param_1->m_allocated = (longlong)iVar1;
+  statsOut->m_allocated = (longlong)iVar1;
   iVar1 = (**(code **)(*(longlong *)this + 0x28))(this);
-  param_1->m_inUse = (longlong)iVar1;
+  statsOut->m_inUse = (longlong)iVar1;
   iVar1 = (**(code **)(*(longlong *)this + 0x30))(this);
-  param_1->m_peakInUse = (longlong)iVar1;
+  statsOut->m_peakInUse = (longlong)iVar1;
   iVar1 = (**(code **)(*(longlong *)this + 0x28))(this);
-  lVar2 = param_1->m_allocated - (longlong)iVar1;
-  param_1->m_largestBlock = 0xf00;
-  param_1->m_available = lVar2;
-  param_1->m_totalAvailable = lVar2;
+  lVar2 = statsOut->m_allocated - (longlong)iVar1;
+  statsOut->m_largestBlock = 0xf00;
+  statsOut->m_available = lVar2;
+  statsOut->m_totalAvailable = lVar2;
   return;
 }
 
@@ -283,7 +283,7 @@ hkFixedBlockStreamAllocator::getMemoryStatistics
 
 void __thiscall
 hkFixedBlockStreamAllocator::blockAllocBatch
-          (hkFixedBlockStreamAllocator *this,Block **param_1,int param_2)
+          (hkFixedBlockStreamAllocator *this,Block **blocksOut,int nblocks)
 
 {
   undefined1 *puVar1;
@@ -299,7 +299,7 @@ hkFixedBlockStreamAllocator::blockAllocBatch
   local_38 = __security_cookie ^ (ulonglong)auStack_278;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   iVar4 = 0;
-  if (0 < param_2) {
+  if (0 < nblocks) {
     iVar3 = *(int *)&(this->m_freeList).field_0x8;
     do {
       if (iVar3 == 0) {
@@ -315,18 +315,18 @@ hkFixedBlockStreamAllocator::blockAllocBatch
           return;
         }
         hkErrStream::~hkErrStream((hkErrStream *)&local_258);
-        hkString::memSet(param_1,0,(param_2 - iVar4) * 8);
+        hkString::memSet(blocksOut,0,(nblocks - iVar4) * 8);
         break;
       }
       iVar4 = iVar4 + 1;
-      *param_1 = *(Block **)
-                  (*(longlong *)&this->m_freeList + -8 +
-                  (longlong)*(int *)&(this->m_freeList).field_0x8 * 8);
-      param_1 = param_1 + 1;
+      *blocksOut = *(Block **)
+                    (*(longlong *)&this->m_freeList + -8 +
+                    (longlong)*(int *)&(this->m_freeList).field_0x8 * 8);
+      blocksOut = blocksOut + 1;
       puVar1 = &(this->m_freeList).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + -1;
       iVar3 = *(int *)&(this->m_freeList).field_0x8;
-    } while (iVar4 < param_2);
+    } while (iVar4 < nblocks);
   }
   iVar4 = *(int *)&(this->m_freeList).field_0x8;
   if (iVar4 < this->m_minFreeListSize) {
@@ -348,7 +348,7 @@ hkFixedBlockStreamAllocator::blockAllocBatch
 
 void __thiscall
 hkFixedBlockStreamAllocator::blockFreeBatch
-          (hkFixedBlockStreamAllocator *this,Block **param_1,int param_2)
+          (hkFixedBlockStreamAllocator *this,Block **blocks,int nblocks)
 
 {
   undefined1 *puVar1;
@@ -356,19 +356,19 @@ hkFixedBlockStreamAllocator::blockFreeBatch
   hkMonitorStream *this_00;
   ulonglong uVar3;
   
-  if (param_2 != 0) {
-    uVar3 = (ulonglong)(uint)param_2;
+  if (nblocks != 0) {
+    uVar3 = (ulonglong)(uint)nblocks;
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (0 < param_2) {
+    if (0 < nblocks) {
       do {
-        if (*param_1 != (Block *)0x0) {
+        if (*blocks != (Block *)0x0) {
           *(Block **)
            (*(longlong *)&this->m_freeList + (longlong)*(int *)&(this->m_freeList).field_0x8 * 8) =
-               *param_1;
+               *blocks;
           puVar1 = &(this->m_freeList).field_0x8;
           *(int *)puVar1 = *(int *)puVar1 + 1;
         }
-        param_1 = param_1 + 1;
+        blocks = blocks + 1;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
     }
@@ -386,8 +386,7 @@ hkFixedBlockStreamAllocator::blockFreeBatch
 
 // 142B25210  trackerHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/allocator/fixed/hkfixedblockstreamallocator.cpp:201)
 
-void __cdecl
-hkFixedBlockStreamAllocator::trackerHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+void __cdecl hkFixedBlockStreamAllocator::trackerHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;

@@ -62,30 +62,30 @@ void __cdecl Mem_ESRAM_BeginPoolAllocations(void)
 
 // 140B5E1D0  Mem_ESRAM_Alloc  (memory/mem_esram_xb3.cpp:65)
 
-uint __cdecl Mem_ESRAM_Alloc(uint param_1,uint param_2,uint param_3)
+uint __cdecl Mem_ESRAM_Alloc(uint size,uint alignment,uint poolIndex)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (1 < param_3) {
+  if (1 < poolIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(poolIndex < ESRAM_POOL_COUNT)","%s");
   }
-  if ((param_3 != 0) && (g_esramPos[param_3] == 0xffffffff)) {
+  if ((poolIndex != 0) && (g_esramPos[poolIndex] == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(poolIndex == 0 || g_esramPos[poolIndex] != 0xffffffff)",
                        "%s");
   }
   uVar2 = 0x1000;
-  if (0xfff < param_2) {
-    uVar2 = param_2;
+  if (0xfff < alignment) {
+    uVar2 = alignment;
   }
-  uVar1 = (g_esramPos[param_3] - 1) + uVar2 & -uVar2;
-  uVar2 = uVar1 + param_1;
-  g_esramPos[param_3] = uVar2;
+  uVar1 = (g_esramPos[poolIndex] - 1) + uVar2 & -uVar2;
+  uVar2 = uVar1 + size;
+  g_esramPos[poolIndex] = uVar2;
   if (0x2000000 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",0x4b,
@@ -107,46 +107,46 @@ void * __cdecl Mem_ESRAM_GetBase(void)
 
 // 140B5E3B0  Mem_ESRAM_GetTop  (memory/mem_esram_xb3.cpp:88)
 
-uint __cdecl Mem_ESRAM_GetTop(uint param_1)
+uint __cdecl Mem_ESRAM_GetTop(uint poolIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < poolIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(poolIndex < ESRAM_POOL_COUNT)","%s");
   }
-  if ((param_1 != 0) && (g_esramPos[param_1] == 0xffffffff)) {
+  if ((poolIndex != 0) && (g_esramPos[poolIndex] == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(poolIndex == 0 || g_esramPos[poolIndex] != 0xffffffff)",
                        "%s");
   }
-  return g_esramPos[param_1];
+  return g_esramPos[poolIndex];
 }
 
 
 // 140B5E550  Mem_ESRAM_SetTop  (memory/mem_esram_xb3.cpp:97)
 
-void __cdecl Mem_ESRAM_SetTop(uint param_1,uint param_2)
+void __cdecl Mem_ESRAM_SetTop(uint top,uint poolIndex)
 
 {
-  if (0x2000000 < param_1) {
+  if (0x2000000 < top) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(top <= ESRAM_MEMORY_SIZE)","%s");
   }
-  if (1 < param_2) {
+  if (1 < poolIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",99,
                        ASSERT_TYPE_ASSERT,"(poolIndex < ESRAM_POOL_COUNT)","%s");
   }
-  if ((param_2 != 0) && (g_esramPos[param_2] == 0xffffffff)) {
+  if ((poolIndex != 0) && (g_esramPos[poolIndex] == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_esram_xb3.cpp",100,
                        ASSERT_TYPE_ASSERT,"(poolIndex == 0 || g_esramPos[poolIndex] != 0xffffffff)",
                        "%s");
   }
-  g_esramPos[param_2] = param_1;
+  g_esramPos[poolIndex] = top;
   return;
 }
 

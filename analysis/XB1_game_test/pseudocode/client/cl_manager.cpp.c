@@ -5,13 +5,13 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-LocalClientNum_t __cdecl CL_Mgr_GetClientFromController(int param_1)
+LocalClientNum_t __cdecl CL_Mgr_GetClientFromController(int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) || (7 < (uint)param_1)) ||
-     (LVar1 = s_clientControllerMap[param_1], LVar1 == LOCAL_CLIENT_INVALID)) {
+  if (((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) || (7 < (uint)controllerIndex)) ||
+     (LVar1 = s_clientControllerMap[controllerIndex], LVar1 == LOCAL_CLIENT_INVALID)) {
     LVar1 = LOCAL_CLIENT_0;
   }
   return LVar1;
@@ -37,7 +37,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_Mgr_GetControllerFromClient(LocalClientNum_t param_1)
+int __cdecl CL_Mgr_GetControllerFromClient(LocalClientNum_t clientNum)
 
 {
   LocalClientNum_t *pLVar1;
@@ -49,7 +49,7 @@ int __cdecl CL_Mgr_GetControllerFromClient(LocalClientNum_t param_1)
   iVar2 = 0;
   pLVar1 = s_clientControllerMap;
   do {
-    if (*pLVar1 == param_1) {
+    if (*pLVar1 == clientNum) {
       return iVar2;
     }
     iVar2 = iVar2 + 1;
@@ -67,15 +67,16 @@ int __cdecl CL_Mgr_GetControllerFromClient(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Mgr_IsControllerMappedToClient(int param_1,LocalClientNum_t *param_2)
+bool __cdecl
+CL_Mgr_IsControllerMappedToClient(int controllerIndex,LocalClientNum_t *outLocalClientNum)
 
 {
   LocalClientNum_t LVar1;
   
-  if ((s_clientMgrMode != CLIENT_MANAGER_MODE_NO_CLIENTS) && ((uint)param_1 < 8)) {
-    LVar1 = s_clientControllerMap[param_1];
-    if (param_2 != (LocalClientNum_t *)0x0) {
-      *param_2 = LVar1;
+  if ((s_clientMgrMode != CLIENT_MANAGER_MODE_NO_CLIENTS) && ((uint)controllerIndex < 8)) {
+    LVar1 = s_clientControllerMap[controllerIndex];
+    if (outLocalClientNum != (LocalClientNum_t *)0x0) {
+      *outLocalClientNum = LVar1;
     }
     return LVar1 != LOCAL_CLIENT_INVALID;
   }
@@ -88,12 +89,12 @@ bool __cdecl CL_Mgr_IsControllerMappedToClient(int param_1,LocalClientNum_t *par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Mgr_IsControllerActive(int param_1)
+bool __cdecl CL_Mgr_IsControllerActive(int controllerIndex)
 
 {
-  if ((param_1 != -1) &&
+  if ((controllerIndex != -1) &&
      ((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS ||
-      (s_clientControllerMap[param_1] != LOCAL_CLIENT_INVALID)))) {
+      (s_clientControllerMap[controllerIndex] != LOCAL_CLIENT_INVALID)))) {
     return true;
   }
   return false;
@@ -172,56 +173,56 @@ bool __cdecl CL_Mgr_CanSignInMorePlayers(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Mgr_HandleSignIn(int param_1,bool param_2)
+bool __cdecl CL_Mgr_HandleSignIn(int controllerIndex,bool joining)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  netsrc_t nVar3;
-  int iVar4;
-  XUID XVar5;
+  netsrc_t sock;
+  int iVar3;
+  XUID XVar4;
   undefined1 local_res18 [16];
   
-  if (param_2) {
+  if (joining) {
     bVar2 = CL_Mgr_CanSignInMorePlayers();
     if (!bVar2) {
       return false;
     }
   }
   else {
-    iVar4 = Party_IsRunning(&g_partyData);
-    if (iVar4 == 0) {
+    iVar3 = Party_IsRunning(&g_partyData);
+    if (iVar3 == 0) {
       return false;
     }
-    iVar4 = Party_AreWeHost(&g_partyData);
-    if (iVar4 == 0) {
+    iVar3 = Party_AreWeHost(&g_partyData);
+    if (iVar3 == 0) {
       return false;
     }
-    iVar4 = LUI_IsTopSignInMenu();
-    if (iVar4 == 0) {
+    iVar3 = LUI_IsTopSignInMenu();
+    if (iVar3 == 0) {
       return false;
     }
-    iVar4 = LUI_CanSignoutSplitscreenPlayer();
-    if (iVar4 == 0) {
+    iVar3 = LUI_CanSignoutSplitscreenPlayer();
+    if (iVar3 == 0) {
       return false;
     }
   }
-  if (g_partyData.splitscreenData.mainClient.localControllerIndex == param_1) {
+  if (g_partyData.splitscreenData.mainClient.localControllerIndex == controllerIndex) {
     return false;
   }
-  nVar3 = NET_GetLocalNetIDFromControllerIndex(param_1);
-  NET_FlushLoopback(nVar3);
-  if (param_2) {
-    if (((s_clientMgrMode != CLIENT_MANAGER_MODE_NO_CLIENTS) && ((uint)param_1 < 8)) &&
-       (s_clientControllerMap[param_1] != LOCAL_CLIENT_INVALID)) {
+  sock = NET_GetLocalNetIDFromControllerIndex(controllerIndex);
+  NET_FlushLoopback(sock);
+  if (joining) {
+    if (((s_clientMgrMode != CLIENT_MANAGER_MODE_NO_CLIENTS) && ((uint)controllerIndex < 8)) &&
+       (s_clientControllerMap[controllerIndex] != LOCAL_CLIENT_INVALID)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_manager.cpp",0xc4,
                          ASSERT_TYPE_ASSERT,
                          "(!CL_Mgr_IsControllerMappedToClient( controllerIndex, 0 ))","%s");
     }
-    iVar4 = CL_GetLocalClientActiveCount();
+    iVar3 = CL_GetLocalClientActiveCount();
     pdVar1 = DVARBOOL_onlinegame;
-    if (iVar4 < 2) {
+    if (iVar3 < 2) {
       if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -237,7 +238,7 @@ bool __cdecl CL_Mgr_HandleSignIn(int param_1,bool param_2)
                            ,"%s");
       }
       Dvar_SetBool_Internal(DVARBOOL_splitscreen,true);
-      CL_Mgr_ActivateAdditionalClient(LOCAL_CLIENT_1,param_1);
+      CL_Mgr_ActivateAdditionalClient(LOCAL_CLIENT_1,controllerIndex);
       g_partyData.splitscreenData.waitingForStats = 1;
       return true;
     }
@@ -246,29 +247,29 @@ bool __cdecl CL_Mgr_HandleSignIn(int param_1,bool param_2)
     if (s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) {
       return false;
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
       return false;
     }
-    if (s_clientControllerMap[param_1] == LOCAL_CLIENT_INVALID) {
+    if (s_clientControllerMap[controllerIndex] == LOCAL_CLIENT_INVALID) {
       return false;
     }
-    if (g_partyData.splitscreenData.mainClient.localControllerIndex == param_1) {
+    if (g_partyData.splitscreenData.mainClient.localControllerIndex == controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_manager.cpp",0xb0,
                          ASSERT_TYPE_ASSERT,
                          "(party->splitscreenData.mainClient.localControllerIndex != controllerIndex)"
                          ,"%s");
     }
-    XVar5 = Live_GetXuid((int)local_res18);
+    XVar4 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
-    iVar4 = Party_FindMemberByXUID(&g_partyData,(XUID)*XVar5.m_id);
-    if (iVar4 == -1) {
+    iVar3 = Party_FindMemberByXUID(&g_partyData,(XUID)*XVar4.m_id);
+    if (iVar3 == -1) {
       Com_Printf(0xe,"Trying to remove local player from the party when they weren\'t present.");
       return false;
     }
-    PartyHost_RemovePlayer(&g_partyData,iVar4,0,"");
+    PartyHost_RemovePlayer(&g_partyData,iVar3,0,"");
     Party_ClearOtherSplitscreenClient(&g_partyData.splitscreenData);
-    CL_Mgr_DeActivateClient(LOCAL_CLIENT_1,param_1);
+    CL_Mgr_DeActivateClient(LOCAL_CLIENT_1,controllerIndex);
     Dvar_SetBool_Internal(DVARBOOL_splitscreen,false);
   }
   return true;
@@ -279,14 +280,14 @@ bool __cdecl CL_Mgr_HandleSignIn(int param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Mgr_IsClientActive(LocalClientNum_t param_1)
+bool __cdecl CL_Mgr_IsClientActive(LocalClientNum_t clientNum)
 
 {
   LocalClientNum_t *pLVar1;
   
   pLVar1 = s_clientControllerMap;
   do {
-    if (*pLVar1 == param_1) {
+    if (*pLVar1 == clientNum) {
       return true;
     }
     pLVar1 = pLVar1 + 1;
@@ -382,40 +383,40 @@ void __cdecl CL_Mgr_Validate(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl CL_Mgr_DeActivateClient(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Mgr_DeActivateClient(LocalClientNum_t clientNum,int controllerIndex)
 
 {
   LocalClientNum_t *pLVar1;
   int iVar2;
   LocalClientNum_t *pLVar3;
   
-  CL_Keys_ClearStates(param_1);
+  CL_Keys_ClearStates(clientNum);
   pLVar3 = s_clientControllerMap;
   pLVar1 = s_clientControllerMap;
   do {
-    if (*pLVar1 == param_1) {
-      iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    if (*pLVar1 == clientNum) {
+      iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
       IN_GamepadsReset(iVar2);
       break;
     }
     pLVar1 = pLVar1 + 1;
   } while ((longlong)pLVar1 < 0x148cb91a0);
-  CL_SetLocalClientActive(param_1,false);
+  CL_SetLocalClientActive(clientNum,false);
   iVar2 = 0;
   do {
-    if (*pLVar3 == param_1) {
-      OnlineMgr::OnClientDeactivated(&g_onlineMgr,iVar2,param_1);
+    if (*pLVar3 == clientNum) {
+      OnlineMgr::OnClientDeactivated(&g_onlineMgr,iVar2,clientNum);
       Live_NotPlaying(iVar2);
       Live_PresenceFrame(iVar2);
       SD_OutputClosePadPort(iVar2);
-      Live_OnlineServicesFence_ResetState(param_2);
-      Live_SyncOnlineDataFence_ResetStateForAllGameModes(param_2);
+      Live_OnlineServicesFence_ResetState(controllerIndex);
+      Live_SyncOnlineDataFence_ResetStateForAllGameModes(controllerIndex);
       *pLVar3 = LOCAL_CLIENT_INVALID;
     }
     iVar2 = iVar2 + 1;
     pLVar3 = pLVar3 + 1;
   } while (iVar2 < 8);
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (clientNum == LOCAL_CLIENT_0) {
     s_clientMgrMode = CLIENT_MANAGER_MODE_NO_CLIENTS;
   }
   return;
@@ -429,7 +430,7 @@ void __cdecl CL_Mgr_DeActivateClient(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl CL_Mgr_ActivateClient(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Mgr_ActivateClient(LocalClientNum_t clientNum,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -438,15 +439,15 @@ void __cdecl CL_Mgr_ActivateClient(LocalClientNum_t param_1,int param_2)
   bVar2 = Com_GeneratingConstBaselines();
   if (!bVar2) {
     GamerProfile_UpdateProfilePlayTimes();
-    CL_SetLocalClientActive(param_1,true);
-    CL_Keys_ClearStates(param_1);
-    CL_Mgr_DeActivateClient(LOCAL_CLIENT_1,param_2);
+    CL_SetLocalClientActive(clientNum,true);
+    CL_Keys_ClearStates(clientNum);
+    CL_Mgr_DeActivateClient(LOCAL_CLIENT_1,controllerIndex);
     if (s_clientMgrMode != CLIENT_MANAGER_MODE_ONE_CLIENT) {
-      s_clientControllerMap[param_2] = param_1;
+      s_clientControllerMap[controllerIndex] = clientNum;
       s_clientMgrMode = CLIENT_MANAGER_MODE_ONE_CLIENT;
-      OnlineMgr::OnClientActivated(&g_onlineMgr,param_2,param_1);
-      SD_OutputInitPadPort(param_2);
-      GamerProfile_UpdateSystemVarsFromProfile(param_2);
+      OnlineMgr::OnClientActivated(&g_onlineMgr,controllerIndex,clientNum);
+      SD_OutputInitPadPort(controllerIndex);
+      GamerProfile_UpdateSystemVarsFromProfile(controllerIndex);
       pdVar1 = DCONST_DVARBOOL_cl_useKeyBindingsFile;
       if (DCONST_DVARBOOL_cl_useKeyBindingsFile == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -456,9 +457,9 @@ void __cdecl CL_Mgr_ActivateClient(LocalClientNum_t param_1,int param_2)
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_useKeyBindingsFile);
       if ((pdVar1->current).enabled != false) {
-        CL_Keys_LoadBindings(param_1,param_2);
+        CL_Keys_LoadBindings(clientNum,controllerIndex);
       }
-      GamerProfile_ExecControllerBindings(param_2);
+      GamerProfile_ExecControllerBindings(controllerIndex);
     }
   }
   return;
@@ -471,23 +472,23 @@ void __cdecl CL_Mgr_ActivateClient(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl CL_Mgr_ActivateAdditionalClient(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Mgr_ActivateAdditionalClient(LocalClientNum_t clientNum,int controllerIndex)
 
 {
-  bool bVar1;
+  bool enabled;
   
   s_clientMgrMode = CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS;
   GamerProfile_UpdateProfilePlayTimes();
-  CL_SetLocalClientActive(param_1,true);
-  CL_Keys_ClearStates(param_1);
-  IN_GamepadsReset(param_2);
-  s_clientControllerMap[param_2] = param_1;
-  OnlineMgr::OnClientActivated(&g_onlineMgr,param_2,param_1);
-  SD_OutputInitPadPort(param_2);
-  bVar1 = CL_Input_IsGamepadEnabled(param_1);
-  CL_Input_SetGamepadEnabled(param_2,bVar1);
-  CL_Keys_LoadBindings(param_1,param_2);
-  GamerProfile_ExecControllerBindings(param_2);
+  CL_SetLocalClientActive(clientNum,true);
+  CL_Keys_ClearStates(clientNum);
+  IN_GamepadsReset(controllerIndex);
+  s_clientControllerMap[controllerIndex] = clientNum;
+  OnlineMgr::OnClientActivated(&g_onlineMgr,controllerIndex,clientNum);
+  SD_OutputInitPadPort(controllerIndex);
+  enabled = CL_Input_IsGamepadEnabled(clientNum);
+  CL_Input_SetGamepadEnabled(controllerIndex,enabled);
+  CL_Keys_LoadBindings(clientNum,controllerIndex);
+  GamerProfile_ExecControllerBindings(controllerIndex);
   return;
 }
 
@@ -501,25 +502,25 @@ void __cdecl CL_Mgr_InitialiseClients(void)
 
 {
   LocalClientNum_t *pLVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  LocalClientNum_t *pLVar4;
-  int iVar5;
+  int controllerIndex;
+  LocalClientNum_t clientNum;
+  LocalClientNum_t *pLVar2;
+  int localControllerIndex;
   
-  LVar3 = LOCAL_CLIENT_1;
-  pLVar4 = s_clientControllerMap;
-  iVar5 = 0;
+  clientNum = LOCAL_CLIENT_1;
+  pLVar2 = s_clientControllerMap;
+  localControllerIndex = 0;
   do {
     pLVar1 = s_clientControllerMap;
-    while (*pLVar1 != LVar3) {
+    while (*pLVar1 != clientNum) {
       pLVar1 = pLVar1 + 1;
       if (0x148cb919f < (longlong)pLVar1) goto LAB_14043bbbf;
     }
-    iVar2 = 0;
+    controllerIndex = 0;
     if (s_clientMgrMode != CLIENT_MANAGER_MODE_NO_CLIENTS) {
       pLVar1 = s_clientControllerMap;
-      while (*pLVar1 != LVar3) {
-        iVar2 = iVar2 + 1;
+      while (*pLVar1 != clientNum) {
+        controllerIndex = controllerIndex + 1;
         pLVar1 = pLVar1 + 1;
         if (0x148cb919f < (longlong)pLVar1) {
                     /* WARNING: Subroutine does not return */
@@ -529,17 +530,17 @@ void __cdecl CL_Mgr_InitialiseClients(void)
         }
       }
     }
-    CL_Mgr_DeActivateClient(LVar3,iVar2);
+    CL_Mgr_DeActivateClient(clientNum,controllerIndex);
 LAB_14043bbbf:
-    LVar3 = LVar3 - LOCAL_CLIENT_1;
-    if ((int)LVar3 < 0) {
+    clientNum = clientNum - LOCAL_CLIENT_1;
+    if ((int)clientNum < 0) {
       s_clientMgrMode = CLIENT_MANAGER_MODE_NO_CLIENTS;
       do {
-        *pLVar4 = LOCAL_CLIENT_INVALID;
-        SD_OutputClosePadPort(iVar5);
-        iVar5 = iVar5 + 1;
-        pLVar4 = pLVar4 + 1;
-      } while (iVar5 < 8);
+        *pLVar2 = LOCAL_CLIENT_INVALID;
+        SD_OutputClosePadPort(localControllerIndex);
+        localControllerIndex = localControllerIndex + 1;
+        pLVar2 = pLVar2 + 1;
+      } while (localControllerIndex < 8);
       return;
     }
   } while( true );
@@ -551,25 +552,25 @@ LAB_14043bbbf:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Mgr_InitialiseDevClients(GameModeType param_1)
+void __cdecl CL_Mgr_InitialiseDevClients(GameModeType gameMode)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == NONE) {
+  if (gameMode == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_manager.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"",
                        "Trying to initialise devmap clients and no gamemode is set.");
   }
-  if (param_1 == SP) {
+  if (gameMode == SP) {
     iVar3 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
     CL_Mgr_ActivateClient(LOCAL_CLIENT_0,iVar3);
     return;
   }
-  bVar2 = BG_GameInterface_GameModeIsOnline(param_1);
+  bVar2 = BG_GameInterface_GameModeIsOnline(gameMode);
   if (bVar2) {
     iVar3 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
     CL_Mgr_ActivateClient(LOCAL_CLIENT_0,iVar3);
@@ -665,30 +666,30 @@ int __cdecl CL_Mgr_GetNumActiveSplitscreenControllers(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Mgr_ResetClientsBackToSingleClient(int param_1)
+void __cdecl CL_Mgr_ResetClientsBackToSingleClient(int localControllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   LocalClientNum_t *pLVar4;
-  int iVar5;
-  LocalClientNum_t LVar6;
+  int controllerIndex;
+  LocalClientNum_t LVar5;
   undefined1 auStackY_68 [32];
   char local_28 [16];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
   pLVar4 = s_clientControllerMap;
-  iVar5 = 0;
-  if (((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) || (7 < (uint)param_1)) ||
-     (LVar6 = s_clientControllerMap[param_1], LVar6 == LOCAL_CLIENT_INVALID)) {
-    LVar6 = LOCAL_CLIENT_0;
+  controllerIndex = 0;
+  if (((s_clientMgrMode == CLIENT_MANAGER_MODE_NO_CLIENTS) || (7 < (uint)localControllerIndex)) ||
+     (LVar5 = s_clientControllerMap[localControllerIndex], LVar5 == LOCAL_CLIENT_INVALID)) {
+    LVar5 = LOCAL_CLIENT_0;
     do {
-      CL_SetLocalClientActive(LVar6,false);
+      CL_SetLocalClientActive(LVar5,false);
       pdVar1 = DVARBOOL_onlinegame;
-      LVar6 = LVar6 + LOCAL_CLIENT_1;
-    } while ((int)LVar6 < 2);
+      LVar5 = LVar5 + LOCAL_CLIENT_1;
+    } while ((int)LVar5 < 2);
     if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -696,7 +697,7 @@ void __cdecl CL_Mgr_ResetClientsBackToSingleClient(int param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
     if ((pdVar1->current).enabled == false) {
-      Live_SetMainMenuPresence(param_1);
+      Live_SetMainMenuPresence(localControllerIndex);
     }
   }
   else {
@@ -705,13 +706,13 @@ void __cdecl CL_Mgr_ResetClientsBackToSingleClient(int param_1)
       Com_sprintf(local_28,0x10,"ResetToSingle %d");
       LUI_CoD_SetLastDeactivateClientsReason(local_28);
     }
-    CL_Mgr_DeActivateClient(LVar6,param_1);
+    CL_Mgr_DeActivateClient(LVar5,localControllerIndex);
   }
   iVar3 = CL_GetLocalClientActiveCount();
   if (iVar3 == 1) {
     if (s_clientMgrMode != CLIENT_MANAGER_MODE_NO_CLIENTS) {
       while (*pLVar4 != LOCAL_CLIENT_0) {
-        iVar5 = iVar5 + 1;
+        controllerIndex = controllerIndex + 1;
         pLVar4 = pLVar4 + 1;
         if (0x148cb919f < (longlong)pLVar4) {
                     /* WARNING: Subroutine does not return */
@@ -721,7 +722,7 @@ void __cdecl CL_Mgr_ResetClientsBackToSingleClient(int param_1)
         }
       }
     }
-    CL_Mgr_ActivateClient(LOCAL_CLIENT_0,iVar5);
+    CL_Mgr_ActivateClient(LOCAL_CLIENT_0,controllerIndex);
     Dvar_SetBool_Internal(DVARBOOL_splitscreen,false);
   }
   return;
@@ -730,25 +731,25 @@ void __cdecl CL_Mgr_ResetClientsBackToSingleClient(int param_1)
 
 // 14043B640  CL_Mgr_GetNthController_Safe  (client/cl_manager.cpp:513)
 
-int __cdecl CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER param_1)
+int __cdecl CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER controller)
 
 {
   bool bVar1;
-  int iVar2;
-  CLIENT_MANAGER_CONTROLLER CVar3;
+  int portIndex;
+  CLIENT_MANAGER_CONTROLLER CVar2;
   
-  CVar3 = CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE;
-  iVar2 = 0;
+  CVar2 = CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE;
+  portIndex = 0;
   do {
-    bVar1 = GPad_IsActive(iVar2);
+    bVar1 = GPad_IsActive(portIndex);
     if (bVar1) {
-      if (param_1 == CVar3) {
-        return iVar2;
+      if (controller == CVar2) {
+        return portIndex;
       }
-      CVar3 = CVar3 + CLIENT_MANAGER_CONTROLLER_SECOND_ACTIVE;
+      CVar2 = CVar2 + CLIENT_MANAGER_CONTROLLER_SECOND_ACTIVE;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    portIndex = portIndex + 1;
+  } while (portIndex < 8);
   return 0;
 }
 

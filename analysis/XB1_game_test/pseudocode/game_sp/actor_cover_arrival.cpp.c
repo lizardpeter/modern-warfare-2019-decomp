@@ -51,7 +51,8 @@ bool __thiscall AIScriptedInterface::IsInCoverArrival(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::StartArrivalState(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall
+AIScriptedInterface::StartArrivalState(AIScriptedInterface *this,ai_state_t newState)
 
 {
   char cVar1;
@@ -224,16 +225,16 @@ void __thiscall AIScriptedInterface::CoverApproachNotify(AIScriptedInterface *th
   undefined1 auVar4 [16];
   bool bVar5;
   int iVar6;
-  scrContext_t *psVar7;
+  scrContext_t *scrContext;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
+  float fVar12;
   float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
+  undefined1 auVar14 [64];
+  float fVar15;
   undefined1 auStackY_378 [32];
   float local_328;
   float local_324;
@@ -255,15 +256,15 @@ void __thiscall AIScriptedInterface::CoverApproachNotify(AIScriptedInterface *th
             (local_308,0x28,0x10,nav_cornerdata_t::nav_cornerdata_t,
              nav_cornerdata_t::~nav_cornerdata_t);
   bVar5 = AINavigator::ShouldPathOutOfBounds((AINavigator *)this->m_pAI->_padding_);
-  fVar16 = 0.0;
-  auVar15 = ZEXT464(0x3f800000);
+  fVar15 = 0.0;
+  auVar14 = ZEXT464(0x3f800000);
   if (bVar5) {
     plVar3 = (longlong *)this->m_pAI->_padding_;
     (**(code **)(*plVar3 + 0x30))(plVar3,&local_318);
-    lVar9 = this->m_pAI->_padding_;
-    local_328 = local_318 - *(float *)(lVar9 + 0x130);
-    local_324 = local_314 - *(float *)(lVar9 + 0x134);
-    local_320 = fVar16;
+    lVar8 = this->m_pAI->_padding_;
+    local_328 = local_318 - *(float *)(lVar8 + 0x130);
+    local_324 = local_314 - *(float *)(lVar8 + 0x134);
+    local_320 = fVar15;
   }
   else {
     bVar5 = AICommonInterface::Use3DPathing((AICommonInterface *)this);
@@ -281,8 +282,8 @@ void __thiscall AIScriptedInterface::CoverApproachNotify(AIScriptedInterface *th
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_cover_arrival.cpp",
                          0x7f,ASSERT_TYPE_ASSERT,"( nCorners > 0 )","%s");
     }
-    lVar9 = (longlong)(iVar6 + -1);
-    if (acStack_2e8[lVar9 * 0x28] == '\0') {
+    lVar8 = (longlong)(iVar6 + -1);
+    if (acStack_2e8[lVar8 * 0x28] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_cover_arrival.cpp",
                          0x80,ASSERT_TYPE_ASSERT,"(corners[nCorners - 1].m_bIsGoal)",
@@ -290,57 +291,57 @@ void __thiscall AIScriptedInterface::CoverApproachNotify(AIScriptedInterface *th
                         );
     }
     if (iVar6 == 1) {
-      lVar9 = this->m_pAI->_padding_;
-      local_328 = (float)local_308._0_4_ - *(float *)(lVar9 + 0x130);
-      local_324 = (float)local_308._4_4_ - *(float *)(lVar9 + 0x134);
-      local_320 = (float)local_308._8_4_ - *(float *)(lVar9 + 0x138);
+      lVar8 = this->m_pAI->_padding_;
+      local_328 = (float)local_308._0_4_ - *(float *)(lVar8 + 0x130);
+      local_324 = (float)local_308._4_4_ - *(float *)(lVar8 + 0x134);
+      local_320 = (float)local_308._8_4_ - *(float *)(lVar8 + 0x138);
     }
     else {
-      lVar8 = (longlong)(iVar6 + -2);
-      fVar11 = *(float *)(local_308 + lVar8 * 0x28);
-      fVar1 = *(float *)(local_308 + (lVar8 * 10 + -1) * 4 + 8);
-      fVar2 = *(float *)(local_308 + lVar8 * 0x28 + 8);
-      local_328 = *(float *)(local_308 + lVar9 * 0x28) - fVar11;
-      local_324 = *(float *)(local_308 + (lVar9 * 10 + -1) * 4 + 8) - fVar1;
-      local_320 = *(float *)(local_308 + lVar9 * 0x28 + 8) - fVar2;
-      fVar10 = SQRT(local_324 * local_324 + local_328 * local_328 + local_320 * local_320);
-      if (fVar10 == fVar16) goto LAB_140dc2ba9;
-      if (38.0 <= fVar10) {
-        fVar10 = auVar15._0_4_ / fVar10;
-        local_328 = fVar10 * local_328;
-        local_324 = local_324 * fVar10;
-        local_320 = fVar10 * local_320;
+      lVar7 = (longlong)(iVar6 + -2);
+      fVar10 = *(float *)(local_308 + lVar7 * 0x28);
+      fVar1 = *(float *)(local_308 + (lVar7 * 10 + -1) * 4 + 8);
+      fVar2 = *(float *)(local_308 + lVar7 * 0x28 + 8);
+      local_328 = *(float *)(local_308 + lVar8 * 0x28) - fVar10;
+      local_324 = *(float *)(local_308 + (lVar8 * 10 + -1) * 4 + 8) - fVar1;
+      local_320 = *(float *)(local_308 + lVar8 * 0x28 + 8) - fVar2;
+      fVar9 = SQRT(local_324 * local_324 + local_328 * local_328 + local_320 * local_320);
+      if (fVar9 == fVar15) goto LAB_140dc2ba9;
+      if (38.0 <= fVar9) {
+        fVar9 = auVar14._0_4_ / fVar9;
+        local_328 = fVar9 * local_328;
+        local_324 = local_324 * fVar9;
+        local_320 = fVar9 * local_320;
       }
       else {
         if (iVar6 < 3) {
 LAB_140dc2a46:
-          lVar9 = this->m_pAI->_padding_;
-          fVar14 = *(float *)(lVar9 + 0x138);
-          fVar13 = *(float *)(lVar9 + 0x134);
-          fVar10 = *(float *)(lVar9 + 0x130);
+          lVar8 = this->m_pAI->_padding_;
+          fVar13 = *(float *)(lVar8 + 0x138);
+          fVar12 = *(float *)(lVar8 + 0x134);
+          fVar9 = *(float *)(lVar8 + 0x130);
         }
         else {
-          lVar9 = (longlong)(iVar6 + -3);
-          fVar10 = *(float *)(local_308 + lVar9 * 0x28);
-          fVar13 = *(float *)(local_308 + (lVar9 * 10 + -1) * 4 + 8);
-          fVar14 = *(float *)(local_308 + lVar9 * 0x28 + 8);
-          if ((fVar1 - fVar13) * (fVar1 - fVar13) + (fVar11 - fVar10) * (fVar11 - fVar10) +
-              (fVar2 - fVar14) * (fVar2 - fVar14) < 324.0) {
+          lVar8 = (longlong)(iVar6 + -3);
+          fVar9 = *(float *)(local_308 + lVar8 * 0x28);
+          fVar12 = *(float *)(local_308 + (lVar8 * 10 + -1) * 4 + 8);
+          fVar13 = *(float *)(local_308 + lVar8 * 0x28 + 8);
+          if ((fVar1 - fVar12) * (fVar1 - fVar12) + (fVar10 - fVar9) * (fVar10 - fVar9) +
+              (fVar2 - fVar13) * (fVar2 - fVar13) < 324.0) {
             if (iVar6 < 4) goto LAB_140dc2a46;
-            lVar9 = (longlong)(iVar6 + -4);
-            fVar10 = *(float *)(local_308 + lVar9 * 0x28);
-            fVar13 = *(float *)(local_308 + (lVar9 * 10 + -1) * 4 + 8);
-            fVar14 = *(float *)(local_308 + lVar9 * 0x28 + 8);
+            lVar8 = (longlong)(iVar6 + -4);
+            fVar9 = *(float *)(local_308 + lVar8 * 0x28);
+            fVar12 = *(float *)(local_308 + (lVar8 * 10 + -1) * 4 + 8);
+            fVar13 = *(float *)(local_308 + lVar8 * 0x28 + 8);
           }
         }
-        fVar11 = fVar11 - fVar10;
-        fVar1 = fVar1 - fVar13;
-        fVar2 = fVar2 - fVar14;
-        auVar12 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar11 * fVar11 + fVar2 * fVar2));
-        auVar4 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-        auVar4 = vblendvps_avx(auVar12,auVar15._0_16_,auVar4);
-        local_320 = auVar15._0_4_ / auVar4._0_4_;
-        local_328 = local_320 * fVar11;
+        fVar10 = fVar10 - fVar9;
+        fVar1 = fVar1 - fVar12;
+        fVar2 = fVar2 - fVar13;
+        auVar11 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar10 * fVar10 + fVar2 * fVar2));
+        auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+        auVar4 = vblendvps_avx(auVar11,auVar14._0_16_,auVar4);
+        local_320 = auVar14._0_4_ / auVar4._0_4_;
+        local_328 = local_320 * fVar10;
         local_324 = local_320 * fVar1;
         local_320 = local_320 * fVar2;
       }
@@ -348,24 +349,24 @@ LAB_140dc2a46:
   }
   bVar5 = AICommonInterface::Use3DPathing((AICommonInterface *)this);
   if (bVar5) {
-    auVar12 = ZEXT416((uint)SQRT(local_324 * local_324 + local_328 * local_328 +
+    auVar11 = ZEXT416((uint)SQRT(local_324 * local_324 + local_328 * local_328 +
                                  local_320 * local_320));
-    auVar4 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(auVar12,auVar15._0_16_,auVar4);
-    fVar11 = auVar15._0_4_ / auVar4._0_4_;
-    local_320 = local_320 * fVar11;
+    auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar4 = vblendvps_avx(auVar11,auVar14._0_16_,auVar4);
+    fVar10 = auVar14._0_4_ / auVar4._0_4_;
+    local_320 = local_320 * fVar10;
   }
   else {
-    auVar12 = ZEXT416((uint)SQRT(local_324 * local_324 + local_328 * local_328));
-    auVar4 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(auVar12,auVar15._0_16_,auVar4);
-    fVar11 = auVar15._0_4_ / auVar4._0_4_;
-    local_320 = fVar16;
+    auVar11 = ZEXT416((uint)SQRT(local_324 * local_324 + local_328 * local_328));
+    auVar4 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar4 = vblendvps_avx(auVar11,auVar14._0_16_,auVar4);
+    fVar10 = auVar14._0_4_ / auVar4._0_4_;
+    local_320 = fVar15;
   }
-  local_328 = local_328 * fVar11;
-  local_324 = local_324 * fVar11;
-  psVar7 = ScriptContext_Server();
-  Scr_AddVector(psVar7,&local_328);
+  local_328 = local_328 * fVar10;
+  local_324 = local_324 * fVar10;
+  scrContext = ScriptContext_Server();
+  Scr_AddVector(scrContext,&local_328);
   GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.cover_approach,1);
 LAB_140dc2ba9:
   _eh_vector_destructor_iterator_(local_308,0x28,0x10,nav_cornerdata_t::~nav_cornerdata_t);

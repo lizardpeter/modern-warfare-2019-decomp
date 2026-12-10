@@ -43,20 +43,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptMPCmd_FinishDamage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptMPCmd_FinishDamage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   VariableType VVar2;
-  int iVar3;
-  int iVar4;
-  meansOfDeath_t mVar5;
-  scr_string_t sVar6;
-  uint uVar7;
-  gentity_s *pgVar8;
-  gentity_s *pgVar9;
-  gentity_s *pgVar10;
-  char *pcVar11;
+  int damage;
+  int dFlags;
+  meansOfDeath_t mod;
+  scr_string_t sVar3;
+  uint modelIndex;
+  gentity_s *targ;
+  gentity_s *inflictor;
+  gentity_s *attacker;
+  char *error;
   undefined1 auStackY_128 [32];
   bool local_b8 [4];
   int local_b4;
@@ -67,50 +67,50 @@ void __cdecl G_VehicleScriptMPCmd_FinishDamage(scrContext_t *param_1,scr_entref_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  bVar1 = G_VehicleScript_IsVehicleSuspended(param_2);
+  bVar1 = G_VehicleScript_IsVehicleSuspended(entref);
   if (bVar1) {
-    if ((param_2.entclass != ENTITY_CLASS_GENTITY) || (0x7ff < param_2.entnum)) {
-      Scr_ObjectError(COM_ERR_2656,param_1,"Not a valid entity");
+    if ((entref.entclass != ENTITY_CLASS_GENTITY) || (0x7ff < entref.entnum)) {
+      Scr_ObjectError(COM_ERR_2656,scrContext,"Not a valid entity");
       return;
     }
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    targ = g_entities + ((ulonglong)entref & 0xffffffff);
   }
   else {
-    pgVar8 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    targ = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   }
-  pgVar10 = g_entities + 0x7fe;
-  VVar2 = Scr_GetType(param_1,0);
-  pgVar9 = pgVar10;
-  if ((VVar2 != VAR_UNDEFINED) && (VVar2 = Scr_GetPointerType(param_1,0), VVar2 == VAR_ENTITY)) {
-    pgVar9 = GScr_GetEntity(0);
+  attacker = g_entities + 0x7fe;
+  VVar2 = Scr_GetType(scrContext,0);
+  inflictor = attacker;
+  if ((VVar2 != VAR_UNDEFINED) && (VVar2 = Scr_GetPointerType(scrContext,0), VVar2 == VAR_ENTITY)) {
+    inflictor = GScr_GetEntity(0);
   }
-  VVar2 = Scr_GetType(param_1,1);
-  if ((VVar2 != VAR_UNDEFINED) && (VVar2 = Scr_GetPointerType(param_1,1), VVar2 == VAR_ENTITY)) {
-    pgVar10 = GScr_GetEntity(1);
+  VVar2 = Scr_GetType(scrContext,1);
+  if ((VVar2 != VAR_UNDEFINED) && (VVar2 = Scr_GetPointerType(scrContext,1), VVar2 == VAR_ENTITY)) {
+    attacker = GScr_GetEntity(1);
   }
-  iVar3 = Scr_GetInt(param_1,2);
-  if (0 < iVar3) {
-    iVar4 = Scr_GetInt(param_1,3);
-    mVar5 = G_Combat_MeansOfDeathFromScriptParam(param_1,4);
-    GScr_Main_GetWeaponParam(param_1,5,&local_88,local_b8);
-    Scr_GetVector(param_1,6,&local_a8);
-    Scr_GetVector(param_1,7,&local_98);
-    sVar6 = Scr_GetConstString(param_1,8);
-    local_b0 = G_Combat_GetHitLocationIndexFromString(sVar6);
-    local_b4 = Scr_GetInt(param_1,9);
-    uVar7 = Scr_GetInt(param_1,10);
-    sVar6 = Scr_GetConstString(param_1,0xb);
-    if (sVar6 == scr_const._) {
-      sVar6 = 0;
+  damage = Scr_GetInt(scrContext,2);
+  if (0 < damage) {
+    dFlags = Scr_GetInt(scrContext,3);
+    mod = G_Combat_MeansOfDeathFromScriptParam(scrContext,4);
+    GScr_Main_GetWeaponParam(scrContext,5,&local_88,local_b8);
+    Scr_GetVector(scrContext,6,&local_a8);
+    Scr_GetVector(scrContext,7,&local_98);
+    sVar3 = Scr_GetConstString(scrContext,8);
+    local_b0 = G_Combat_GetHitLocationIndexFromString(sVar3);
+    local_b4 = Scr_GetInt(scrContext,9);
+    modelIndex = Scr_GetInt(scrContext,10);
+    sVar3 = Scr_GetConstString(scrContext,0xb);
+    if (sVar3 == scr_const._) {
+      sVar3 = 0;
     }
-    if ((int)uVar7 < 0) {
-      pcVar11 = va("modelIndex [%d] must be greater than or equal to zero");
-      Scr_Error(COM_ERR_1783,param_1,pcVar11);
+    if ((int)modelIndex < 0) {
+      error = va("modelIndex [%d] must be greater than or equal to zero");
+      Scr_Error(COM_ERR_1783,scrContext,error);
     }
     else {
       G_Vehicle_FinishDamage
-                (pgVar8,pgVar9,pgVar10,&local_98,&local_a8,iVar3,iVar4,mVar5,&local_88,local_b8[0],
-                 local_b0,uVar7,sVar6,local_b4);
+                (targ,inflictor,attacker,&local_98,&local_a8,damage,dFlags,mod,&local_88,local_b8[0]
+                 ,local_b0,modelIndex,sVar3,local_b4);
     }
   }
   return;
@@ -139,7 +139,7 @@ void __cdecl G_VehicleScriptMPCmd_FinishDamage(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptMP_SetDroneTurnParams(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptMP_SetDroneTurnParams(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
@@ -149,15 +149,15 @@ void __cdecl G_VehicleScriptMP_SetDroneTurnParams(scrContext_t *param_1,scr_entr
   gentity_s *pgVar5;
   float fVar6;
   
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar2) {
     return;
   }
-  pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar5->vehicle;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (pVVar1 == (Vehicle *)0x0) {
-    Scr_Error(COM_ERR_1784,param_1,"SetDroneTurnParams: entity not a vehicle!");
+    Scr_Error(COM_ERR_1784,scrContext,"SetDroneTurnParams: entity not a vehicle!");
   }
   if (uVar4 == 0) {
     (pVVar1->heliPathPos).dronePathMaxSlowTargetSpeed = 20.0;
@@ -165,33 +165,33 @@ void __cdecl G_VehicleScriptMP_SetDroneTurnParams(scrContext_t *param_1,scr_entr
     (pVVar1->heliPathPos).dronePathMaxDistToSlow = 24.0;
   }
   else {
-    VVar3 = Scr_GetType(param_1,0);
+    VVar3 = Scr_GetType(scrContext,0);
     if (VVar3 == VAR_UNDEFINED) {
       fVar6 = 20.0;
     }
     else {
-      fVar6 = Scr_GetFloat(param_1,0);
+      fVar6 = Scr_GetFloat(scrContext,0);
     }
     (pVVar1->heliPathPos).dronePathMaxSlowTargetSpeed = fVar6;
-    VVar3 = Scr_GetType(param_1,1);
+    VVar3 = Scr_GetType(scrContext,1);
     if (VVar3 == VAR_UNDEFINED) {
       fVar6 = 1.3;
     }
     else {
-      fVar6 = Scr_GetFloat(param_1,1);
+      fVar6 = Scr_GetFloat(scrContext,1);
     }
     (pVVar1->heliPathPos).dronePathSlowThreshold = fVar6;
-    VVar3 = Scr_GetType(param_1,2);
+    VVar3 = Scr_GetType(scrContext,2);
     if (VVar3 == VAR_UNDEFINED) {
       fVar6 = 24.0;
     }
     else {
-      fVar6 = Scr_GetFloat(param_1,2);
+      fVar6 = Scr_GetFloat(scrContext,2);
     }
     (pVVar1->heliPathPos).dronePathMaxDistToSlow = fVar6;
-    VVar3 = Scr_GetType(param_1,3);
+    VVar3 = Scr_GetType(scrContext,3);
     if (VVar3 != VAR_UNDEFINED) {
-      fVar6 = Scr_GetFloat(param_1,3);
+      fVar6 = Scr_GetFloat(scrContext,3);
       (pVVar1->heliPathPos).dronePathMinSpeedToSlow = fVar6;
       return;
     }
@@ -236,66 +236,71 @@ void __cdecl G_VehicleScriptMP_SetDroneTurnParams(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptMPCmd_SetDroneGoalEnt(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptMPCmd_SetDroneGoalEnt(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Vehicle *pVVar1;
-  bool bVar2;
-  uint uVar3;
-  gentity_s *pgVar4;
-  VehicleDef *pVVar5;
-  float fVar6;
-  float fVar7;
+  Vehicle *veh;
+  bool bVar1;
+  uint uVar2;
+  gentity_s *pgVar3;
+  VehicleDef *pVVar4;
+  float autoRecalcDestinationDistance;
+  float autoRecalcDestinationAngle;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar2) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    fVar6 = 0.0;
-    fVar7 = 0.0;
-    pVVar1 = pgVar4->vehicle;
-    bVar2 = Nav_AnyVolumesLoaded();
-    if (!bVar2) {
-      Scr_Error(COM_ERR_1785,param_1,
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar1) {
+    pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    autoRecalcDestinationDistance = 0.0;
+    autoRecalcDestinationAngle = 0.0;
+    veh = pgVar3->vehicle;
+    bVar1 = Nav_AnyVolumesLoaded();
+    if (!bVar1) {
+      Scr_Error(COM_ERR_1785,scrContext,
                 "SetDroneGoalPos: There are no nav volumes loaded.  Drones now require NavVolumes.")
       ;
     }
-    if (pVVar1 == (Vehicle *)0x0) {
+    if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                          0xe2,ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    pVVar5 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-    if (pVVar5->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_1786,param_1,"VehCmd_SetDroneGoalPos: Vehicle must be a helicoptor.");
+    pVVar4 = G_Vehicle_GetServerDef(veh->defIndex);
+    if (pVVar4->type != VEH_HELICOPTER) {
+      Scr_ObjectError(COM_ERR_1786,scrContext,
+                      "VehCmd_SetDroneGoalPos: Vehicle must be a helicoptor.");
     }
-    uVar3 = Scr_GetNumParam(param_1);
-    if ((int)uVar3 < 2) {
-      Scr_Error(COM_ERR_1787,param_1,"Usage: VehCmd_SetDroneGoalPos ( owner, offset ).");
+    uVar2 = Scr_GetNumParam(scrContext);
+    if ((int)uVar2 < 2) {
+      Scr_Error(COM_ERR_1787,scrContext,"Usage: VehCmd_SetDroneGoalPos ( owner, offset ).");
     }
-    pgVar4 = GScr_GetEntity(0);
-    if (pgVar4->client == (gclient_s *)0x0) {
-      Scr_ParamError(COM_ERR_1788,param_1,0,"VehCmd_SetDroneGoalPos: Owner entity is not a player");
+    pgVar3 = GScr_GetEntity(0);
+    if (pgVar3->client == (gclient_s *)0x0) {
+      Scr_ParamError(COM_ERR_1788,scrContext,0,
+                     "VehCmd_SetDroneGoalPos: Owner entity is not a player");
     }
-    Scr_GetVector(param_1,1,&local_58);
-    if (((fVar6 == pVVar1->manualSpeed) || (fVar6 == pVVar1->manualAccel)) ||
-       (fVar6 == pVVar1->manualDecel)) {
-      Scr_Error(COM_ERR_1789,param_1,
+    Scr_GetVector(scrContext,1,&local_58);
+    if (((autoRecalcDestinationDistance == veh->manualSpeed) ||
+        (autoRecalcDestinationDistance == veh->manualAccel)) ||
+       (autoRecalcDestinationDistance == veh->manualDecel)) {
+      Scr_Error(COM_ERR_1789,scrContext,
                 "VehCmd_SetDroneGoalPos: Speed and acceleration must not be zero before setting goal pos"
                );
     }
-    pVVar1->manualMode = VEH_MANUAL_ON;
-    pVVar1->drivingState = VEH_DRIVE_AI;
-    if (2 < (int)uVar3) {
-      fVar6 = Scr_GetFloat(param_1,2);
+    veh->manualMode = VEH_MANUAL_ON;
+    veh->drivingState = VEH_DRIVE_AI;
+    if (2 < (int)uVar2) {
+      autoRecalcDestinationDistance = Scr_GetFloat(scrContext,2);
     }
-    if (3 < (int)uVar3) {
-      fVar7 = Scr_GetFloat(param_1,3);
+    if (3 < (int)uVar2) {
+      autoRecalcDestinationAngle = Scr_GetFloat(scrContext,3);
     }
-    G_VehicleHeliMP_DroneSetGoalEnt(pVVar1,&pVVar1->heliPathPos,pgVar4,&local_58,fVar6,fVar7);
+    G_VehicleHeliMP_DroneSetGoalEnt
+              (veh,&veh->heliPathPos,pgVar3,&local_58,autoRecalcDestinationDistance,
+               autoRecalcDestinationAngle);
   }
   return;
 }
@@ -336,61 +341,61 @@ void __cdecl G_VehicleScriptMPCmd_SetDroneGoalEnt(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptMPCmd_SetDroneGoalPos(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptMPCmd_SetDroneGoalPos(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Vehicle *pVVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  VehicleDef *pVVar6;
+  Vehicle *veh;
+  bool bVar1;
+  uint uVar2;
+  int iVar3;
+  gentity_s *pgVar4;
+  VehicleDef *pVVar5;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar2 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar2) {
-    pgVar5 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar5->vehicle;
-    bVar2 = Nav_AnyVolumesLoaded();
-    if (!bVar2) {
-      Scr_Error(COM_ERR_1790,param_1,
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar1) {
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    veh = pgVar4->vehicle;
+    bVar1 = Nav_AnyVolumesLoaded();
+    if (!bVar1) {
+      Scr_Error(COM_ERR_1790,scrContext,
                 "SetDroneGoalPos: There are no nav volumes loaded.  Drones now require NavVolumes.")
       ;
     }
-    if (pVVar1 == (Vehicle *)0x0) {
+    if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                          0x124,ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-    if (pVVar6->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_1791,param_1,"VehCmd_SetDroneGoalPos: Vehicle must be a helicoptor.");
+    pVVar5 = G_Vehicle_GetServerDef(veh->defIndex);
+    if (pVVar5->type != VEH_HELICOPTER) {
+      Scr_ObjectError(COM_ERR_1791,scrContext,
+                      "VehCmd_SetDroneGoalPos: Vehicle must be a helicoptor.");
     }
-    uVar3 = Scr_GetNumParam(param_1);
-    if ((int)uVar3 < 1) {
-      Scr_Error(COM_ERR_1792,param_1,"Usage: VehCmd_SetDroneGoalPos ( position, bStopAtGoal ).");
+    uVar2 = Scr_GetNumParam(scrContext);
+    if ((int)uVar2 < 1) {
+      Scr_Error(COM_ERR_1792,scrContext,"Usage: VehCmd_SetDroneGoalPos ( position, bStopAtGoal ).");
     }
-    if (((pVVar1->manualSpeed == 0.0) || (pVVar1->manualAccel == 0.0)) ||
-       (pVVar1->manualDecel == 0.0)) {
-      Scr_Error(COM_ERR_1793,param_1,
+    if (((veh->manualSpeed == 0.0) || (veh->manualAccel == 0.0)) || (veh->manualDecel == 0.0)) {
+      Scr_Error(COM_ERR_1793,scrContext,
                 "VehCmd_SetDroneGoalPos: Speed and acceleration must not be zero before setting goal pos"
                );
     }
-    Scr_GetVector(param_1,0,&local_38);
-    bVar2 = true;
-    if (1 < (int)uVar3) {
-      iVar4 = Scr_GetInt(param_1,1);
-      bVar2 = true;
-      if (iVar4 == 0) {
-        bVar2 = false;
+    Scr_GetVector(scrContext,0,&local_38);
+    bVar1 = true;
+    if (1 < (int)uVar2) {
+      iVar3 = Scr_GetInt(scrContext,1);
+      bVar1 = true;
+      if (iVar3 == 0) {
+        bVar1 = false;
       }
     }
-    pVVar1->manualMode = VEH_MANUAL_ON;
-    pVVar1->drivingState = VEH_DRIVE_AI;
-    G_VehicleHeliMP_DroneSetGoalPos(pVVar1,&pVVar1->heliPathPos,&local_38,bVar2);
+    veh->manualMode = VEH_MANUAL_ON;
+    veh->drivingState = VEH_DRIVE_AI;
+    G_VehicleHeliMP_DroneSetGoalPos(veh,&veh->heliPathPos,&local_38,bVar1);
   }
   return;
 }
@@ -431,63 +436,61 @@ void __cdecl G_VehicleScriptMPCmd_SetDroneGoalPos(scrContext_t *param_1,scr_entr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptMPCmd_ApplyImpulseToDrone(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptMPCmd_ApplyImpulseToDrone(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Vehicle *pVVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  uint uVar4;
-  int iVar5;
-  gentity_s *pgVar6;
-  VehicleDef *pVVar7;
+  Vehicle *veh;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  gentity_s *pgVar5;
+  VehicleDef *pVVar6;
   undefined1 extraout_var [60];
-  float fVar8;
-  undefined1 auVar9 [64];
+  float decay;
+  undefined1 auVar7 [64];
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar3 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
-  if (!bVar3) {
-    pgVar6 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    pVVar1 = pgVar6->vehicle;
-    if (pVVar1 == (Vehicle *)0x0) {
+  bVar2 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
+  if (!bVar2) {
+    pgVar5 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    veh = pgVar5->vehicle;
+    if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                          0x15d,ASSERT_TYPE_ASSERT,"(veh)","%s");
     }
-    pVVar7 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-    if (pVVar7->type != VEH_HELICOPTER) {
-      Scr_ObjectError(COM_ERR_1794,param_1,
+    pVVar6 = G_Vehicle_GetServerDef(veh->defIndex);
+    if (pVVar6->type != VEH_HELICOPTER) {
+      Scr_ObjectError(COM_ERR_1794,scrContext,
                       "G_VehicleScriptMPCmd_ApplyImpulseToDrone: Vehicle must be a helicopter.");
     }
-    uVar4 = Scr_GetNumParam(param_1);
-    if ((uVar4 == 0) || (3 < (int)uVar4)) {
-      Scr_Error(COM_ERR_1795,param_1,
+    uVar3 = Scr_GetNumParam(scrContext);
+    if ((uVar3 == 0) || (3 < (int)uVar3)) {
+      Scr_Error(COM_ERR_1795,scrContext,
                 "Usage: G_VehicleScriptMPCmd_ApplyImpulseToDrone ( velocity [, accumulates] [,decel_speed] )."
                );
     }
-    Scr_GetVector(param_1,0,&local_48);
-    iVar5 = Scr_GetInt(param_1,1);
-    auVar9 = ZEXT464(0x3f800000);
-    if (1 < (int)uVar4) {
-      auVar9._0_4_ = Scr_GetFloat(param_1,2);
-      auVar9._4_60_ = extraout_var;
-      auVar2 = vmaxss_avx(auVar9._0_16_,ZEXT416(0x3c23d70a));
-      auVar9 = ZEXT1664(auVar2);
+    Scr_GetVector(scrContext,0,&local_48);
+    iVar4 = Scr_GetInt(scrContext,1);
+    auVar7 = ZEXT464(0x3f800000);
+    if (1 < (int)uVar3) {
+      auVar7._0_4_ = Scr_GetFloat(scrContext,2);
+      auVar7._4_60_ = extraout_var;
+      auVar1 = vmaxss_avx(auVar7._0_16_,ZEXT416(0x3c23d70a));
+      auVar7 = ZEXT1664(auVar1);
     }
-    fVar8 = auVar9._0_4_;
-    if (((pVVar1->manualSpeed == 0.0) || (pVVar1->manualAccel == 0.0)) ||
-       (pVVar1->manualDecel == 0.0)) {
-      Scr_Error(COM_ERR_1796,param_1,
+    decay = auVar7._0_4_;
+    if (((veh->manualSpeed == 0.0) || (veh->manualAccel == 0.0)) || (veh->manualDecel == 0.0)) {
+      Scr_Error(COM_ERR_1796,scrContext,
                 "G_VehicleScriptMPCmd_ApplyImpulseToDrone: Speed and acceleration must not be zero before setting goal pos"
                );
-      fVar8 = auVar9._0_4_;
+      decay = auVar7._0_4_;
     }
-    G_VehicleHeliMP_DroneApplyVelocityImpulse
-              (pVVar1,&pVVar1->heliPathPos,&local_48,iVar5 != 0,fVar8);
+    G_VehicleHeliMP_DroneApplyVelocityImpulse(veh,&veh->heliPathPos,&local_48,iVar4 != 0,decay);
   }
   return;
 }
@@ -527,55 +530,55 @@ void __cdecl G_VehicleScriptMPCmd_ApplyImpulseToDrone(scrContext_t *param_1,scr_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehiclePlayAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_VehiclePlayAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  XAnimTree *pXVar5;
-  scr_anim_t sVar6;
-  uint uVar7;
-  uint uVar8;
-  char *pcVar9;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar4;
+  uint uVar5;
+  uint uVar6;
+  char *expr;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (bVar1) {
     return;
   }
-  pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  pXVar5 = GScr_GetEntAnimTree(pgVar4);
-  if (pXVar5 != (XAnimTree *)0x0) {
-    sVar6 = Scr_GetAnim(param_1,0,pXVar5);
-    uVar8 = (uint)sVar6.field0_0x0._s_0 & 0xffff;
-    if (((ulonglong)sVar6.field0_0x0 & 0xffff) == 0) {
+  ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  tree = GScr_GetEntAnimTree(ent);
+  if (tree != (XAnimTree *)0x0) {
+    sVar4 = Scr_GetAnim(scrContext,0,tree);
+    uVar6 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+    if (((ulonglong)sVar4.field0_0x0 & 0xffff) == 0) {
       iVar3 = 0x19f;
-      pcVar9 = "(animIndex != 0)";
+      expr = "(animIndex != 0)";
     }
     else {
-      if (uVar8 < 0x100) {
-        uVar7 = 1;
-        uVar2 = Scr_GetNumParam(param_1);
+      if (uVar6 < 0x100) {
+        uVar5 = 1;
+        uVar2 = Scr_GetNumParam(scrContext);
         if (1 < uVar2) {
-          iVar3 = Scr_GetInt(param_1,1);
-          uVar7 = (uint)(iVar3 != 0);
+          iVar3 = Scr_GetInt(scrContext,1);
+          uVar5 = (uint)(iVar3 != 0);
         }
         bVar1 = Com_GameMode_SupportsFeature(VEHICLE_ALWAYS_LOADED_ANIMS);
         if (bVar1) {
-          (pgVar4->s).animInfo.field1_0x4.animData = uVar7 | uVar8 * 2;
-          (pgVar4->s).animInfo.animTime = level.time;
+          (ent->s).animInfo.field1_0x4.animData = uVar5 | uVar6 * 2;
+          (ent->s).animInfo.animTime = level.time;
           return;
         }
-        Scr_Error(COM_ERR_1798,param_1,"PlayVehicleAnim - Feature Not Enabled\n");
+        Scr_Error(COM_ERR_1798,scrContext,"PlayVehicleAnim - Feature Not Enabled\n");
         return;
       }
       iVar3 = 0x1a0;
-      pcVar9 = "(animIndex < (1 << (9-1)))";
+      expr = "(animIndex < (1 << (9-1)))";
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
-                       iVar3,ASSERT_TYPE_ASSERT,pcVar9,"%s");
+                       iVar3,ASSERT_TYPE_ASSERT,expr,"%s");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",0x19c,
@@ -605,7 +608,7 @@ void __cdecl G_VehicleScriptCmd_VehiclePlayAnim(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehicleShowOnMiniMap(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_VehicleShowOnMiniMap(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -613,14 +616,14 @@ void __cdecl G_VehicleScriptCmd_VehicleShowOnMiniMap(scrContext_t *param_1,scr_e
   int iVar3;
   gentity_s *pgVar4;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    uVar2 = Scr_GetNumParam(param_1);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (uVar2 != 1) {
-      Scr_Error(COM_ERR_1799,param_1,"VehicleShowOnMiniMap: function requires 1 parameter.");
+      Scr_Error(COM_ERR_1799,scrContext,"VehicleShowOnMiniMap: function requires 1 parameter.");
     }
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     uVar2 = (pgVar4->s).lerp.u.primaryLight.packedColorB_Fov;
     if (iVar3 == 0) {
       (pgVar4->s).lerp.u.primaryLight.packedColorB_Fov = uVar2 | 0x20000;
@@ -656,7 +659,7 @@ void __cdecl G_VehicleScriptCmd_VehicleShowOnMiniMap(scrContext_t *param_1,scr_e
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_VehicleScriptCmd_VehicleShowOnMinimapForClient(scrContext_t *param_1,scr_entref_t param_2)
+G_VehicleScriptCmd_VehicleShowOnMinimapForClient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int *piVar1;
@@ -668,30 +671,30 @@ G_VehicleScriptCmd_VehicleShowOnMinimapForClient(scrContext_t *param_1,scr_entre
   gentity_s *pgVar7;
   gentity_s *pgVar8;
   
-  bVar4 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar4 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   pdVar3 = DVARBOOL_bg_compassEnableVisibleVehiclesMask;
   if (((!bVar4) && (DVARBOOL_bg_compassEnableVisibleVehiclesMask != (dvar_t *)0x0)) &&
      (Dvar_CheckFrontendServerThread(DVARBOOL_bg_compassEnableVisibleVehiclesMask),
      (pdVar3->current).enabled != false)) {
-    pgVar7 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+    pgVar7 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
     if (pgVar7 == (gentity_s *)0x0) {
-      Scr_Error(COM_ERR_6621,param_1,
+      Scr_Error(COM_ERR_6621,scrContext,
                 "VehicleShowOnMinimapForClient: Called on an invalid entity. Entity needs to be a vehicle."
                );
     }
-    uVar5 = Scr_GetNumParam(param_1);
+    uVar5 = Scr_GetNumParam(scrContext);
     if (uVar5 != 2) {
-      Scr_Error(COM_ERR_6625,param_1,
+      Scr_Error(COM_ERR_6625,scrContext,
                 "VehicleShowOnMinimapForClient: Function requires 2 parameters.");
     }
     pgVar8 = GScr_GetEntity(0);
     eVar2 = (pgVar8->s).eType;
     if (((eVar2 - ET_PLAYER & 0xffeb) != 0) || (eVar2 == ET_ACTOR_CORPSE)) {
-      Scr_Error(COM_ERR_6622,param_1,
+      Scr_Error(COM_ERR_6622,scrContext,
                 "VehicleShowOnMinimapForClient: Entity must be a player or a bot.");
     }
     if (pgVar8->client != (gclient_s *)0x0) {
-      iVar6 = Scr_GetInt(param_1,1);
+      iVar6 = Scr_GetInt(scrContext,1);
       uVar5 = (pgVar7->s).lerp.u.primaryLight.packedColorRG & 0x7f;
       piVar1 = (pgVar8->client->ps).weaponHudIconOverrides + (ulonglong)(uVar5 >> 5) + 0xd;
       uVar5 = 0x80000000 >> ((byte)uVar5 & 0x1f);
@@ -728,7 +731,7 @@ G_VehicleScriptCmd_VehicleShowOnMinimapForClient(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptCmd_VehiclePinOnMiniMap(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptCmd_VehiclePinOnMiniMap(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
@@ -736,14 +739,14 @@ void __cdecl G_VehicleScriptCmd_VehiclePinOnMiniMap(scrContext_t *param_1,scr_en
   int iVar3;
   gentity_s *pgVar4;
   
-  bVar1 = G_VehicleScript_CheckVehicleSuspended(param_1,param_2);
+  bVar1 = G_VehicleScript_CheckVehicleSuspended(scrContext,entref);
   if (!bVar1) {
-    pgVar4 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-    uVar2 = Scr_GetNumParam(param_1);
+    pgVar4 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (uVar2 != 1) {
-      Scr_Error(COM_ERR_6175,param_1,"VehiclePinOnMiniMap: function requires 1 parameter.");
+      Scr_Error(COM_ERR_6175,scrContext,"VehiclePinOnMiniMap: function requires 1 parameter.");
     }
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     uVar2 = (pgVar4->s).lerp.u.primaryLight.packedColorB_Fov;
     if (iVar3 != 0) {
       (pgVar4->s).lerp.u.primaryLight.packedColorB_Fov = uVar2 | 0x80000;
@@ -767,67 +770,68 @@ void __cdecl G_VehicleScriptCmd_VehiclePinOnMiniMap(scrContext_t *param_1,scr_en
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_SetSticker(scrContext_t *param_1,bool param_2,uint *param_3)
+void __cdecl
+GScr_Vehicle_SetSticker(scrContext_t *scrContext,bool isVehicleTurret,uint *inoutStickerAndCamo)
 
 {
   VariableType VVar1;
   ushort uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
-  longlong lVar6;
+  uint val;
+  char *pcVar4;
+  longlong lVar5;
   undefined1 auStackY_68 [32];
   VehicleStickerCamoInfo local_38;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_68;
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_INTEGER) {
-    Scr_Error(COM_ERR_6386,param_1,
+    Scr_Error(COM_ERR_6386,scrContext,
               *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 +
-                        (ulonglong)(-(uint)param_2 & 0x50)));
+                        (ulonglong)(-(uint)isVehicleTurret & 0x50)));
   }
-  VVar1 = Scr_GetType(param_1,1);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 != VAR_STRING) {
-    lVar6 = 8;
-    if (param_2) {
-      lVar6 = 0x58;
+    lVar5 = 8;
+    if (isVehicleTurret) {
+      lVar5 = 0x58;
     }
-    Scr_Error(COM_ERR_6387,param_1,
-              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar6));
+    Scr_Error(COM_ERR_6387,scrContext,
+              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar5));
   }
-  uVar3 = Scr_GetInt(param_1,0);
+  uVar3 = Scr_GetInt(scrContext,0);
   if (1 < uVar3) {
-    lVar6 = 0x10;
-    if (param_2) {
-      lVar6 = 0x60;
+    lVar5 = 0x10;
+    if (isVehicleTurret) {
+      lVar5 = 0x60;
     }
-    Scr_Error(COM_ERR_6388,param_1,
-              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar6));
+    Scr_Error(COM_ERR_6388,scrContext,
+              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar5));
   }
-  pcVar5 = Scr_GetString(param_1,1);
-  if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    lVar6 = 0x18;
-    if (param_2) {
-      lVar6 = 0x68;
+  pcVar4 = Scr_GetString(scrContext,1);
+  if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) {
+    lVar5 = 0x18;
+    if (isVehicleTurret) {
+      lVar5 = 0x68;
     }
-    Scr_Error(COM_ERR_6389,param_1,
-              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar6));
+    Scr_Error(COM_ERR_6389,scrContext,
+              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar5));
   }
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  uVar4 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x50))
-                    (GConfigStrings::ms_gConfigStrings,pcVar5);
+  val = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x50))
+                  (GConfigStrings::ms_gConfigStrings,pcVar4);
   local_38.stickerIndices[0] = 0;
   local_38.stickerIndices[1] = 0;
   local_38.camoIndex = '\0';
-  BG_Vehicle_GetStickerCamoMaterialIndices(param_3,&local_38);
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
+  BG_Vehicle_GetStickerCamoMaterialIndices(inoutStickerAndCamo,&local_38);
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(val);
   local_38.stickerIndices[(int)uVar3] = uVar2;
-  BG_Vehicle_SetStickerCamoMaterialIndices(&local_38,param_3);
+  BG_Vehicle_SetStickerCamoMaterialIndices(&local_38,inoutStickerAndCamo);
   return;
 }
 
@@ -843,7 +847,8 @@ void __cdecl GScr_Vehicle_SetSticker(scrContext_t *param_1,bool param_2,uint *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_ClearSticker(scrContext_t *param_1,bool param_2,uint *param_3)
+void __cdecl
+GScr_Vehicle_ClearSticker(scrContext_t *scrContext,bool isVehicleTurret,uint *inoutStickerAndCamo)
 
 {
   VariableType VVar1;
@@ -854,30 +859,30 @@ void __cdecl GScr_Vehicle_ClearSticker(scrContext_t *param_1,bool param_2,uint *
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_58;
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_INTEGER) {
     lVar3 = 0x20;
-    if (param_2) {
+    if (isVehicleTurret) {
       lVar3 = 0x70;
     }
-    Scr_Error(COM_ERR_6390,param_1,
+    Scr_Error(COM_ERR_6390,scrContext,
               *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar3));
   }
-  uVar2 = Scr_GetInt(param_1,0);
+  uVar2 = Scr_GetInt(scrContext,0);
   if (1 < uVar2) {
     lVar3 = 0x28;
-    if (param_2) {
+    if (isVehicleTurret) {
       lVar3 = 0x78;
     }
-    Scr_Error(COM_ERR_6391,param_1,
+    Scr_Error(COM_ERR_6391,scrContext,
               *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar3));
   }
   local_38.stickerIndices[0] = 0;
   local_38.stickerIndices[1] = 0;
   local_38.camoIndex = '\0';
-  BG_Vehicle_GetStickerCamoMaterialIndices(param_3,&local_38);
+  BG_Vehicle_GetStickerCamoMaterialIndices(inoutStickerAndCamo,&local_38);
   local_38.stickerIndices[(int)uVar2] = 0;
-  BG_Vehicle_SetStickerCamoMaterialIndices(&local_38,param_3);
+  BG_Vehicle_SetStickerCamoMaterialIndices(&local_38,inoutStickerAndCamo);
   return;
 }
 
@@ -893,7 +898,7 @@ void __cdecl GScr_Vehicle_ClearSticker(scrContext_t *param_1,bool param_2,uint *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_ClearStickers(scrContext_t *param_1,uint *param_2)
+void __cdecl GScr_Vehicle_ClearStickers(scrContext_t *scrContext,uint *inoutStickerAndCamo)
 
 {
   VehicleStickerCamoInfo *pVVar1;
@@ -909,9 +914,9 @@ void __cdecl GScr_Vehicle_ClearStickers(scrContext_t *param_1,uint *param_2)
     local_18.stickerIndices[0] = 0;
     local_18.stickerIndices[1] = 0;
     local_18.camoIndex = '\0';
-    BG_Vehicle_GetStickerCamoMaterialIndices(param_2,&local_18);
+    BG_Vehicle_GetStickerCamoMaterialIndices(inoutStickerAndCamo,&local_18);
     pVVar1->stickerIndices[0] = 0;
-    BG_Vehicle_SetStickerCamoMaterialIndices(&local_18,param_2);
+    BG_Vehicle_SetStickerCamoMaterialIndices(&local_18,inoutStickerAndCamo);
     pVVar1 = (VehicleStickerCamoInfo *)(pVVar1->stickerIndices + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -932,7 +937,8 @@ void __cdecl GScr_Vehicle_ClearStickers(scrContext_t *param_1,uint *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_GetSticker(scrContext_t *param_1,bool param_2,uint *param_3)
+void __cdecl
+GScr_Vehicle_GetSticker(scrContext_t *scrContext,bool isVehicleTurret,uint *stickerAndCamo)
 
 {
   VariableType VVar1;
@@ -944,30 +950,30 @@ void __cdecl GScr_Vehicle_GetSticker(scrContext_t *param_1,bool param_2,uint *pa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_INTEGER) {
     lVar3 = 0x30;
-    if (param_2) {
+    if (isVehicleTurret) {
       lVar3 = 0x80;
     }
-    Scr_Error(COM_ERR_6392,param_1,
+    Scr_Error(COM_ERR_6392,scrContext,
               *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar3));
   }
-  uVar2 = Scr_GetInt(param_1,0);
+  uVar2 = Scr_GetInt(scrContext,0);
   if (1 < uVar2) {
     lVar3 = 0x38;
-    if (param_2) {
+    if (isVehicleTurret) {
       lVar3 = 0x88;
     }
-    Scr_Error(COM_ERR_6393,param_1,
+    Scr_Error(COM_ERR_6393,scrContext,
               *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar3));
   }
   local_88[0].stickerIndices[0] = 0;
   local_88[0].stickerIndices[1] = 0;
   local_88[0].camoIndex = '\0';
-  BG_Vehicle_GetStickerCamoMaterialIndices(param_3,local_88);
+  BG_Vehicle_GetStickerCamoMaterialIndices(stickerAndCamo,local_88);
   if (local_88[0].stickerIndices[(int)uVar2] == 0) {
-    Scr_AddConstString(param_1,scr_const.none);
+    Scr_AddConstString(scrContext,scr_const.none);
   }
   else {
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -978,7 +984,7 @@ void __cdecl GScr_Vehicle_GetSticker(scrContext_t *param_1,bool param_2,uint *pa
     (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x48))
               (GConfigStrings::ms_gConfigStrings,local_88[0].stickerIndices[(int)uVar2],local_78,
                0x40);
-    Scr_AddString(param_1,local_78);
+    Scr_AddString(scrContext,local_78);
   }
   return;
 }
@@ -995,58 +1001,59 @@ void __cdecl GScr_Vehicle_GetSticker(scrContext_t *param_1,bool param_2,uint *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_SetCamo(scrContext_t *param_1,bool param_2,uint *param_3)
+void __cdecl
+GScr_Vehicle_SetCamo(scrContext_t *scrContext,bool isVehicleTurret,uint *inoutStickerAndCamo)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
+  scr_string_t str;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
-  longlong lVar6;
+  char *str_00;
+  longlong lVar4;
   undefined1 auStackY_198 [32];
   VehicleStickerCamoInfo local_148 [2];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_STRING) {
-    lVar6 = 0x40;
-    if (param_2) {
-      lVar6 = 0x90;
+    lVar4 = 0x40;
+    if (isVehicleTurret) {
+      lVar4 = 0x90;
     }
-    Scr_Error(COM_ERR_6399,param_1,
-              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar6));
+    Scr_Error(COM_ERR_6399,scrContext,
+              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar4));
   }
-  pcVar5 = Scr_GetString(param_1,0);
-  if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    lVar6 = 0x48;
-    if (param_2) {
-      lVar6 = 0x98;
+  str_00 = Scr_GetString(scrContext,0);
+  if ((str_00 == (char *)0x0) || (*str_00 == '\0')) {
+    lVar4 = 0x48;
+    if (isVehicleTurret) {
+      lVar4 = 0x98;
     }
-    Scr_Error(COM_ERR_6400,param_1,
-              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar6));
+    Scr_Error(COM_ERR_6400,scrContext,
+              *(char **)((longlong)&PTR_s_Invalid_argument_specified_to_S_14792d1e0 + lVar4));
   }
-  sVar2 = SL_FindString(pcVar5);
-  uVar3 = BG_Camo_GetVehicleCamoIndexFromScrString(sVar2);
-  uVar4 = BG_Camo_GetVehicleCamoCount();
-  if (uVar4 <= uVar3) {
+  str = SL_FindString(str_00);
+  uVar2 = BG_Camo_GetVehicleCamoIndexFromScrString(str);
+  uVar3 = BG_Camo_GetVehicleCamoCount();
+  if (uVar3 <= uVar2) {
     memset(local_138,0,0x100);
     sprintf(local_138,"Can\'t find a valid camouflage index for string \'%s\'");
-    Scr_Error(COM_ERR_6401,param_1,local_138);
+    Scr_Error(COM_ERR_6401,scrContext,local_138);
   }
   local_148[0].stickerIndices[0] = 0;
   local_148[0].stickerIndices[1] = 0;
   local_148[0].camoIndex = '\0';
-  BG_Vehicle_GetStickerCamoMaterialIndices(param_3,local_148);
-  if (0xfe < uVar3) {
+  BG_Vehicle_GetStickerCamoMaterialIndices(inoutStickerAndCamo,local_148);
+  if (0xfe < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x305,ASSERT_TYPE_ASSERT,"(camoIndex < 0xff)","%s");
   }
-  local_148[0].camoIndex = (uchar)uVar3;
-  BG_Vehicle_SetStickerCamoMaterialIndices(local_148,param_3);
+  local_148[0].camoIndex = (uchar)uVar2;
+  BG_Vehicle_SetStickerCamoMaterialIndices(local_148,inoutStickerAndCamo);
   return;
 }
 
@@ -1075,7 +1082,7 @@ void __cdecl GScr_Vehicle_SetCamo(scrContext_t *param_1,bool param_2,uint *param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_GetCamo(scrContext_t *param_1,uint *param_2)
+void __cdecl GScr_Vehicle_GetCamo(scrContext_t *scrContext,uint *stickerAndCamo)
 
 {
   Camo *pCVar1;
@@ -1087,13 +1094,13 @@ void __cdecl GScr_Vehicle_GetCamo(scrContext_t *param_1,uint *param_2)
   local_18.stickerIndices[0] = 0;
   local_18.stickerIndices[1] = 0;
   local_18.camoIndex = 0;
-  BG_Vehicle_GetStickerCamoMaterialIndices(param_2,&local_18);
+  BG_Vehicle_GetStickerCamoMaterialIndices(stickerAndCamo,&local_18);
   pCVar1 = BG_Camo_GetVehicleCamo((uint)local_18.camoIndex);
   if ((pCVar1 != (Camo *)0x0) && (pCVar1->name != (char *)0x0)) {
-    Scr_AddString(param_1,pCVar1->name);
+    Scr_AddString(scrContext,pCVar1->name);
     return;
   }
-  Scr_AddConstString(param_1,scr_const.none);
+  Scr_AddConstString(scrContext,scr_const.none);
   return;
 }
 
@@ -1120,18 +1127,18 @@ void __cdecl GScr_Vehicle_GetCamo(scrContext_t *param_1,uint *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_SetSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_SetSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x335,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_SetSticker(param_1,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_SetSticker(scrContext,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1158,18 +1165,18 @@ void __cdecl GScr_VehicleScriptCmd_SetSticker(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_ClearSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_ClearSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x34a,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_ClearSticker(param_1,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_ClearSticker(scrContext,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1196,18 +1203,18 @@ void __cdecl GScr_VehicleScriptCmd_ClearSticker(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_ClearStickers(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_ClearStickers(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x35e,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_ClearStickers(param_1,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_ClearStickers(scrContext,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1234,18 +1241,18 @@ void __cdecl GScr_VehicleScriptCmd_ClearStickers(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_GetSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_GetSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x373,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_GetSticker(param_1,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_GetSticker(scrContext,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1272,18 +1279,18 @@ void __cdecl GScr_VehicleScriptCmd_GetSticker(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_SetCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_SetCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x388,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_SetCamo(param_1,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_SetCamo(scrContext,false,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1312,7 +1319,7 @@ void __cdecl GScr_VehicleScriptCmd_SetCamo(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_ClearCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_ClearCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
@@ -1321,7 +1328,7 @@ void __cdecl GScr_VehicleScriptCmd_ClearCamo(scrContext_t *param_1,scr_entref_t 
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
@@ -1359,18 +1366,18 @@ void __cdecl GScr_VehicleScriptCmd_ClearCamo(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_GetCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_GetCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x3b0,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_GetCamo(param_1,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_GetCamo(scrContext,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1397,18 +1404,18 @@ void __cdecl GScr_VehicleScriptCmd_GetCamo(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_SetTurretSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_SetTurretSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
   
-  pgVar1 = GetEntity(param_2);
+  pgVar1 = GetEntity(entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x3c6,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Vehicle_SetSticker(param_1,true,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
+  GScr_Vehicle_SetSticker(scrContext,true,&(pgVar1->s).lerp.u.vehicle.stickerAndCamo);
   return;
 }
 
@@ -1435,25 +1442,25 @@ void __cdecl GScr_VehicleScriptCmd_SetTurretSticker(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_ClearTurretSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_ClearTurretSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
+  turretEnt = GetEntity(entref);
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x3db,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = G_Turret_IsMountedOnVehicle(pgVar2);
+  bVar1 = G_Turret_IsMountedOnVehicle(turretEnt);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x3dc,ASSERT_TYPE_ASSERT,"(G_Turret_IsMountedOnVehicle( ent ))","%s");
   }
-  GScr_Vehicle_ClearSticker(param_1,true,&(pgVar2->s).lerp.u.turret.stickerAndCamo);
+  GScr_Vehicle_ClearSticker(scrContext,true,&(turretEnt->s).lerp.u.turret.stickerAndCamo);
   return;
 }
 
@@ -1480,25 +1487,25 @@ void __cdecl GScr_VehicleScriptCmd_ClearTurretSticker(scrContext_t *param_1,scr_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_ClearTurretStickers(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_ClearTurretStickers(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
+  turretEnt = GetEntity(entref);
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x3f0,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = G_Turret_IsMountedOnVehicle(pgVar2);
+  bVar1 = G_Turret_IsMountedOnVehicle(turretEnt);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x3f1,ASSERT_TYPE_ASSERT,"(G_Turret_IsMountedOnVehicle( ent ))","%s");
   }
-  GScr_Vehicle_ClearStickers(param_1,&(pgVar2->s).lerp.u.turret.stickerAndCamo);
+  GScr_Vehicle_ClearStickers(scrContext,&(turretEnt->s).lerp.u.turret.stickerAndCamo);
   return;
 }
 
@@ -1525,25 +1532,25 @@ void __cdecl GScr_VehicleScriptCmd_ClearTurretStickers(scrContext_t *param_1,scr
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_VehicleScriptCmd_GetTurretSticker(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_VehicleScriptCmd_GetTurretSticker(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
+  turretEnt = GetEntity(entref);
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x406,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = G_Turret_IsMountedOnVehicle(pgVar2);
+  bVar1 = G_Turret_IsMountedOnVehicle(turretEnt);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x407,ASSERT_TYPE_ASSERT,"(G_Turret_IsMountedOnVehicle( ent ))","%s");
   }
-  GScr_Vehicle_GetSticker(param_1,true,&(pgVar2->s).lerp.u.turret.stickerAndCamo);
+  GScr_Vehicle_GetSticker(scrContext,true,&(turretEnt->s).lerp.u.turret.stickerAndCamo);
   return;
 }
 
@@ -1570,25 +1577,25 @@ void __cdecl GScr_VehicleScriptCmd_GetTurretSticker(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_SetTurretCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Vehicle_SetTurretCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
+  turretEnt = GetEntity(entref);
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x41c,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = G_Turret_IsMountedOnVehicle(pgVar2);
+  bVar1 = G_Turret_IsMountedOnVehicle(turretEnt);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x41d,ASSERT_TYPE_ASSERT,"(G_Turret_IsMountedOnVehicle( ent ))","%s");
   }
-  GScr_Vehicle_SetCamo(param_1,true,&(pgVar2->s).lerp.u.turret.stickerAndCamo);
+  GScr_Vehicle_SetCamo(scrContext,true,&(turretEnt->s).lerp.u.turret.stickerAndCamo);
   return;
 }
 
@@ -1617,23 +1624,23 @@ void __cdecl GScr_Vehicle_SetTurretCamo(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_ClearTurretCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Vehicle_ClearTurretCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   undefined1 auStackY_48 [32];
   VehicleStickerCamoInfo local_18;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_48;
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
+  turretEnt = GetEntity(entref);
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x431,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = G_Turret_IsMountedOnVehicle(pgVar2);
+  bVar1 = G_Turret_IsMountedOnVehicle(turretEnt);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
@@ -1642,9 +1649,9 @@ void __cdecl GScr_Vehicle_ClearTurretCamo(scrContext_t *param_1,scr_entref_t par
   local_18.stickerIndices[0] = 0;
   local_18.stickerIndices[1] = 0;
   local_18.camoIndex = '\0';
-  BG_Vehicle_GetStickerCamoMaterialIndices(&(pgVar2->s).lerp.u.turret.stickerAndCamo,&local_18);
+  BG_Vehicle_GetStickerCamoMaterialIndices(&(turretEnt->s).lerp.u.turret.stickerAndCamo,&local_18);
   local_18.camoIndex = '\0';
-  BG_Vehicle_SetStickerCamoMaterialIndices(&local_18,&(pgVar2->s).lerp.u.turret.stickerAndCamo);
+  BG_Vehicle_SetStickerCamoMaterialIndices(&local_18,&(turretEnt->s).lerp.u.turret.stickerAndCamo);
   return;
 }
 
@@ -1671,25 +1678,25 @@ void __cdecl GScr_Vehicle_ClearTurretCamo(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_Vehicle_GetTurretCamo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Vehicle_GetTurretCamo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   
-  pgVar2 = GetEntity(param_2);
-  if (pgVar2 == (gentity_s *)0x0) {
+  turretEnt = GetEntity(entref);
+  if (turretEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x446,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  bVar1 = G_Turret_IsMountedOnVehicle(pgVar2);
+  bVar1 = G_Turret_IsMountedOnVehicle(turretEnt);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_vehicle_script_mp.cpp",
                        0x447,ASSERT_TYPE_ASSERT,"(G_Turret_IsMountedOnVehicle( ent ))","%s");
   }
-  GScr_Vehicle_GetCamo(param_1,&(pgVar2->s).lerp.u.turret.stickerAndCamo);
+  GScr_Vehicle_GetCamo(scrContext,&(turretEnt->s).lerp.u.turret.stickerAndCamo);
   return;
 }
 

@@ -6,8 +6,7 @@
 
 void __cdecl
 SND_CalcBiquadCoefficientsAtRate
-          (SndBiquadCoeffs *param_1,SND_EQTYPE param_2,float param_3,float param_4,float param_5,
-          float param_6)
+          (SndBiquadCoeffs *coeffs,SND_EQTYPE type,float freq,float q,float gain,float rate)
 
 {
   float fVar1;
@@ -28,28 +27,28 @@ SND_CalcBiquadCoefficientsAtRate
   float fVar17;
   undefined1 auVar12 [64];
   
-  if (param_1 == (SndBiquadCoeffs *)0x0) {
+  if (coeffs == (SndBiquadCoeffs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(coeffs)","%s");
   }
   fVar8 = 0.5;
   fVar17 = 0.0;
-  fVar2 = I_fclamp(param_3,0.0,param_6 * 0.5);
-  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(fVar2 / param_6) * 6.2831855));
+  fVar2 = I_fclamp(freq,0.0,rate * 0.5);
+  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(fVar2 / rate) * 6.2831855));
   __libm_sse2_sincosf_();
   fVar13 = 1.0;
   auVar5 = auVar6._0_16_;
   auVar6 = ZEXT1664(auVar5);
   auVar5 = vshufps_avx(auVar5,auVar5,1);
   auVar16 = ZEXT1664(auVar5);
-  fVar2 = I_fclamp(param_4,0.001,1.0);
+  fVar2 = I_fclamp(q,0.001,1.0);
   auVar12 = ZEXT464(0x80000000);
   uVar11 = 0x80000000;
   fVar2 = (fVar8 / fVar2) * auVar6._0_4_;
   fVar15 = auVar16._0_4_;
   fVar7 = fVar13;
-  if (param_2 == SND_EQTYPE_FIRST) {
+  if (type == SND_EQTYPE_FIRST) {
     fVar10 = fVar13 - fVar15;
     fVar14 = fVar10;
 LAB_14276e1b1:
@@ -61,13 +60,13 @@ LAB_14276e1b1:
     uVar11 = 0x80000000;
   }
   else {
-    if (param_2 == SND_EQTYPE_HIGHPASS) {
+    if (type == SND_EQTYPE_HIGHPASS) {
       fVar10 = fVar15 + fVar13;
       fVar14 = -(fVar15 + fVar13);
       goto LAB_14276e1b1;
     }
-    if (param_2 == SND_EQTYPE_LOWSHELF) {
-      fVar4 = powf(10.0,param_5 * 0.025);
+    if (type == SND_EQTYPE_LOWSHELF) {
+      fVar4 = powf(10.0,gain * 0.025);
       fVar15 = fVar4 + fVar13;
       fVar2 = SQRT(fVar4) * fVar2 * 2.0;
       fVar1 = fVar4 - fVar13;
@@ -84,8 +83,8 @@ LAB_14276e1b1:
       fVar7 = fVar13;
       uVar11 = 0x80000000;
     }
-    else if (param_2 == SND_EQTYPE_HIGHSHELF) {
-      fVar3 = powf(10.0,param_5 * 0.025);
+    else if (type == SND_EQTYPE_HIGHSHELF) {
+      fVar3 = powf(10.0,gain * 0.025);
       fVar9 = fVar3 + fVar13;
       fVar7 = SQRT(fVar3) * fVar2 * 2.0;
       fVar1 = fVar3 - fVar13;
@@ -103,7 +102,7 @@ LAB_14276e1b1:
       uVar11 = 0x80000000;
     }
     else {
-      if (param_2 != SND_EQTYPE_BELL) {
+      if (type != SND_EQTYPE_BELL) {
         fVar14 = 0.0;
         fVar10 = 0.0;
         fVar15 = 0.0;
@@ -111,7 +110,7 @@ LAB_14276e1b1:
         fVar8 = fVar13;
         goto LAB_14276e203;
       }
-      fVar7 = powf(10.0,param_5 * 0.025);
+      fVar7 = powf(10.0,gain * 0.025);
       fVar15 = auVar16._0_4_ * -2.0;
       fVar8 = fVar2 / fVar7 + fVar13;
       fVar9 = fVar13 - fVar2 / fVar7;
@@ -130,11 +129,11 @@ LAB_14276e1b1:
   }
 LAB_14276e203:
   fVar7 = fVar7 / fVar8;
-  param_1->a0 = fVar7 * fVar13;
-  param_1->a1 = fVar7 * fVar14;
-  param_1->a2 = fVar7 * fVar10;
-  param_1->a4 = (float)((uint)(fVar7 * fVar9) ^ uVar11);
-  param_1->a3 = (float)((uint)(fVar7 * fVar15) ^ uVar11);
+  coeffs->a0 = fVar7 * fVar13;
+  coeffs->a1 = fVar7 * fVar14;
+  coeffs->a2 = fVar7 * fVar10;
+  coeffs->a4 = (float)((uint)(fVar7 * fVar9) ^ uVar11);
+  coeffs->a3 = (float)((uint)(fVar7 * fVar15) ^ uVar11);
   return;
 }
 
@@ -157,7 +156,7 @@ void __cdecl _dynamic_initializer_for__denormGuardVec__(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_InitEQBankParams(SndEQBankParams *param_1)
+void __cdecl SND_InitEQBankParams(SndEQBankParams *p_params)
 
 {
   SndEqParams *pSVar1;
@@ -165,7 +164,7 @@ void __cdecl SND_InitEQBankParams(SndEQBankParams *param_1)
   longlong lVar3;
   uint local_18;
   
-  pSVar1 = param_1->params[0];
+  pSVar1 = p_params->params[0];
   lVar3 = 2;
   local_18 = local_18 & 0xffffff00;
   do {
@@ -181,7 +180,7 @@ void __cdecl SND_InitEQBankParams(SndEQBankParams *param_1)
     } while (lVar2 != 0);
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  param_1->eqLerp = 0.0;
+  p_params->eqLerp = 0.0;
   return;
 }
 
@@ -190,16 +189,16 @@ void __cdecl SND_InitEQBankParams(SndEQBankParams *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_InitEQBank(SndEQBank *param_1)
+void __cdecl SND_InitEQBank(SndEQBank *p_bank)
 
 {
   longlong lVar1;
   float *pfVar2;
   longlong lVar3;
   
-  param_1->isAnyEqBandEnabled = false;
-  param_1->prevEqLerp = 0.0;
-  pfVar2 = &param_1->eq[0][0].curParams.q;
+  p_bank->isAnyEqBandEnabled = false;
+  p_bank->prevEqLerp = 0.0;
+  pfVar2 = &p_bank->eq[0][0].curParams.q;
   lVar3 = 2;
   do {
     lVar1 = 2;
@@ -227,7 +226,7 @@ void __cdecl SND_InitEQBank(SndEQBank *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_ApplyEQBankParams(SndEQBank *param_1,SndEQBankParams *param_2)
+void __cdecl SND_ApplyEQBankParams(SndEQBank *p_bank,SndEQBankParams *p_bankParams)
 
 {
   SndEqParams *pSVar1;
@@ -242,12 +241,12 @@ void __cdecl SND_ApplyEQBankParams(SndEQBank *param_1,SndEQBankParams *param_2)
   float *pfVar10;
   longlong lVar11;
   float fVar12;
-  float fVar13;
+  float rate;
   
-  pfVar7 = &param_2->params[0][0].q;
+  pfVar7 = &p_bankParams->params[0][0].q;
   fVar12 = 24000.0;
-  pfVar10 = &param_1->eq[0][0].curParams.gain;
-  fVar13 = 48000.0;
+  pfVar10 = &p_bank->eq[0][0].curParams.gain;
+  rate = 48000.0;
   bVar8 = 0;
   lVar11 = 2;
   do {
@@ -284,7 +283,7 @@ void __cdecl SND_ApplyEQBankParams(SndEQBank *param_1,SndEQBankParams *param_2)
           pfVar10[-2] = 0.0;
           SND_CalcBiquadCoefficientsAtRate
                     ((SndBiquadCoeffs *)(pfVar10 + -10),((SndEqParams *)(pfVar7 + -3))->type,
-                     pfVar7[-1],*pfVar7,pfVar7[-2],fVar13);
+                     pfVar7[-1],*pfVar7,pfVar7[-2],rate);
           bVar6 = *(byte *)(pfVar7 + 1);
         }
         bVar8 = bVar8 | bVar6;
@@ -297,7 +296,7 @@ LAB_14276dc9d:
     } while (lVar9 != 0);
     lVar11 = lVar11 + -1;
     if (lVar11 == 0) {
-      param_1->isAnyEqBandEnabled = (bool)bVar8;
+      p_bank->isAnyEqBandEnabled = (bool)bVar8;
       return;
     }
   } while( true );
@@ -306,24 +305,24 @@ LAB_14276dc9d:
 
 // 14276E4B0  SND_InitFilter  (snd/com_snd_biquad_eq.cpp:257)
 
-void __cdecl SND_InitFilter(SndFilter *param_1)
+void __cdecl SND_InitFilter(SndFilter *filter)
 
 {
-  if (param_1 == (SndFilter *)0x0) {
+  if (filter == (SndFilter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(filter)","%s");
   }
-  param_1->state[0].z1 = 0.0;
-  param_1->state[0].z2 = 0.0;
-  param_1->state[1].z1 = 0.0;
-  param_1->state[1].z2 = 0.0;
-  param_1->curFreq = 24000.0;
-  (param_1->coeffs).a0 = 1.0;
-  (param_1->coeffs).a1 = 0.0;
-  (param_1->coeffs).a2 = 0.0;
-  (param_1->coeffs).a3 = 0.0;
-  (param_1->coeffs).a4 = 0.0;
+  filter->state[0].z1 = 0.0;
+  filter->state[0].z2 = 0.0;
+  filter->state[1].z1 = 0.0;
+  filter->state[1].z2 = 0.0;
+  filter->curFreq = 24000.0;
+  (filter->coeffs).a0 = 1.0;
+  (filter->coeffs).a1 = 0.0;
+  (filter->coeffs).a2 = 0.0;
+  (filter->coeffs).a3 = 0.0;
+  (filter->coeffs).a4 = 0.0;
   return;
 }
 
@@ -332,18 +331,17 @@ void __cdecl SND_InitFilter(SndFilter *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_ApplyFilterLPFFrequency(SndFilter *param_1,float param_2)
+void __cdecl SND_ApplyFilterLPFFrequency(SndFilter *filter,float freq)
 
 {
-  if (param_1 == (SndFilter *)0x0) {
+  if (filter == (SndFilter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(filter)","%s");
   }
-  if (param_2 != param_1->curFreq) {
-    param_1->curFreq = param_2;
-    SND_CalcBiquadCoefficientsAtRate
-              (&param_1->coeffs,SND_EQTYPE_FIRST,param_2,0.70710677,1.0,48000.0);
+  if (freq != filter->curFreq) {
+    filter->curFreq = freq;
+    SND_CalcBiquadCoefficientsAtRate(&filter->coeffs,SND_EQTYPE_FIRST,freq,0.70710677,1.0,48000.0);
   }
   return;
 }
@@ -353,18 +351,18 @@ void __cdecl SND_ApplyFilterLPFFrequency(SndFilter *param_1,float param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_ApplyFilterHPFFrequency(SndFilter *param_1,float param_2)
+void __cdecl SND_ApplyFilterHPFFrequency(SndFilter *filter,float freq)
 
 {
-  if (param_1 == (SndFilter *)0x0) {
+  if (filter == (SndFilter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(filter)","%s");
   }
-  if (param_2 != param_1->curFreq) {
-    param_1->curFreq = param_2;
+  if (freq != filter->curFreq) {
+    filter->curFreq = freq;
     SND_CalcBiquadCoefficientsAtRate
-              (&param_1->coeffs,SND_EQTYPE_HIGHPASS,param_2,0.70710677,1.0,48000.0);
+              (&filter->coeffs,SND_EQTYPE_HIGHPASS,freq,0.70710677,1.0,48000.0);
   }
   return;
 }
@@ -372,48 +370,49 @@ void __cdecl SND_ApplyFilterHPFFrequency(SndFilter *param_1,float param_2)
 
 // 14276D9F0  OnePole_Init  (snd/com_snd_biquad_eq.cpp:295)
 
-void __cdecl OnePole_Init(OnePoleFilter_t *param_1,float param_2,float param_3,float param_4)
+void __cdecl OnePole_Init(OnePoleFilter_t *p_state,float fadetime,float freq,float sampleRate)
 
 {
   float fVar1;
   
-  fVar1 = expf(-8.333333e-05 / param_2);
-  (param_1->m_a).A = fVar1;
-  (param_1->m_b).A = fVar1;
-  fVar1 = I_fclamp(param_3,0.0,param_4 * 0.5);
-  fVar1 = expf((fVar1 * -6.2831855) / param_4);
-  (param_1->m_a).currentVal = 1.0 - fVar1;
-  (param_1->m_a).precalcB = (1.0 - (param_1->m_a).A) * (1.0 - fVar1);
-  (param_1->m_b).precalcB = (1.0 - (param_1->m_b).A) * fVar1;
-  (param_1->m_b).currentVal = fVar1;
-  param_1->m_delay = 0.0;
-  param_1->m_delay2 = 0.0;
+  fVar1 = expf(-8.333333e-05 / fadetime);
+  (p_state->m_a).A = fVar1;
+  (p_state->m_b).A = fVar1;
+  fVar1 = I_fclamp(freq,0.0,sampleRate * 0.5);
+  fVar1 = expf((fVar1 * -6.2831855) / sampleRate);
+  (p_state->m_a).currentVal = 1.0 - fVar1;
+  (p_state->m_a).precalcB = (1.0 - (p_state->m_a).A) * (1.0 - fVar1);
+  (p_state->m_b).precalcB = (1.0 - (p_state->m_b).A) * fVar1;
+  (p_state->m_b).currentVal = fVar1;
+  p_state->m_delay = 0.0;
+  p_state->m_delay2 = 0.0;
   return;
 }
 
 
 // 14276DAC0  OnePole_SetFrequency  (snd/com_snd_biquad_eq.cpp:303)
 
-void __cdecl OnePole_SetFrequency(OnePoleFilter_t *param_1,float param_2,float param_3,bool param_4)
+void __cdecl
+OnePole_SetFrequency(OnePoleFilter_t *p_state,float freq,float sampleRate,bool setImmediate)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = I_fclamp(param_2,0.0,param_3 * 0.5);
-  fVar2 = expf((fVar1 * -6.2831855) / param_3);
+  fVar1 = I_fclamp(freq,0.0,sampleRate * 0.5);
+  fVar2 = expf((fVar1 * -6.2831855) / sampleRate);
   fVar1 = 1.0 - fVar2;
-  if (param_4) {
-    (param_1->m_a).currentVal = fVar1;
-    (param_1->m_a).precalcB = (1.0 - (param_1->m_a).A) * fVar1;
-    (param_1->m_b).precalcB = (1.0 - (param_1->m_b).A) * fVar2;
-    (param_1->m_b).currentVal = fVar2;
-    param_1->m_delay = 0.0;
-    param_1->m_delay2 = 0.0;
+  if (setImmediate) {
+    (p_state->m_a).currentVal = fVar1;
+    (p_state->m_a).precalcB = (1.0 - (p_state->m_a).A) * fVar1;
+    (p_state->m_b).precalcB = (1.0 - (p_state->m_b).A) * fVar2;
+    (p_state->m_b).currentVal = fVar2;
+    p_state->m_delay = 0.0;
+    p_state->m_delay2 = 0.0;
     return;
   }
-  (param_1->m_a).precalcB = (1.0 - (param_1->m_a).A) * fVar1;
-  (param_1->m_b).precalcB = (1.0 - (param_1->m_b).A) * fVar2;
+  (p_state->m_a).precalcB = (1.0 - (p_state->m_a).A) * fVar1;
+  (p_state->m_b).precalcB = (1.0 - (p_state->m_b).A) * fVar2;
   return;
 }
 

@@ -42,7 +42,7 @@ ulong64 * __cdecl __local_stdio_scanf_options(void)
 // global s_transientsCollisionMP_MapOverrideTileBudget 148cbd810 HighGlobal ulong64 (8)
 
 void __cdecl
-CL_TransientsCollisionMP_RegisterCollisionTileCount(char *param_1,TransientInfo *param_2)
+CL_TransientsCollisionMP_RegisterCollisionTileCount(char *name,TransientInfo *transientInfo)
 
 {
   bool bVar1;
@@ -61,28 +61,28 @@ CL_TransientsCollisionMP_RegisterCollisionTileCount(char *param_1,TransientInfo 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x8e,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x8f,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x90,ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  if (param_2->transientCollisionTileCount == 0) {
+  if (transientInfo->transientCollisionTileCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x91,ASSERT_TYPE_ASSERT,"(transientInfo->transientCollisionTileCount > 0)",
                        "%s");
   }
-  s_transientsCollisionMP_NumTiles = param_2->transientCollisionTileCount;
+  s_transientsCollisionMP_NumTiles = transientInfo->transientCollisionTileCount;
   uVar8 = 0;
   s_transientsCollisionMP_CollisionReductionMap =
-       (bool)(param_2->transientInfoFlags & COLLISION_DEDUPE);
+       (bool)(transientInfo->transientInfoFlags & COLLISION_DEDUPE);
   s_transientsCollisionMP_TransientMode = CL_TRANSIENTS_COLLISION_MP_TRANSIENTMODE_NONE;
-  s_transientsCollisionMP_MapName = param_1;
+  s_transientsCollisionMP_MapName = name;
   if (0x400 < s_transientsCollisionMP_NumTiles) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
@@ -187,7 +187,7 @@ CL_TransientsCollisionMP_RegisterCollisionTileCount(char *param_1,TransientInfo 
       uVar2 = uVar2 + 1;
     } while (uVar2 < 0x400);
     s_transientsCollisionMP_NumStreamPositions = 0;
-    s_transientsCollisionMP_IsBRMap = (bool)(param_2->transientInfoFlags >> 2 & 1);
+    s_transientsCollisionMP_IsBRMap = (bool)(transientInfo->transientInfoFlags >> 2 & 1);
     s_transientsCollisionMP_LocalServerFileIndex = 0;
     s_transientsCollisionMP_LocalServerCost = 0;
     if ((s_transientsCollisionMP_IsBRMap == false) || (bVar1 = Com_FrontEnd_IsInFrontEnd(), !bVar1))
@@ -200,7 +200,7 @@ CL_TransientsCollisionMP_RegisterCollisionTileCount(char *param_1,TransientInfo 
     pCVar9 = PER_MAP_TILE_BUDGETS;
     s_transientsCollisionMP_MapOverrideTileBudget = 0;
     do {
-      iVar3 = I_strnicmp(param_1,pCVar9->mapName,0x7fffffff);
+      iVar3 = I_strnicmp(name,pCVar9->mapName,0x7fffffff);
       if (iVar3 == 0) {
         s_transientsCollisionMP_MapOverrideTileBudget = PER_MAP_TILE_BUDGETS[uVar8].budget;
         return;
@@ -233,7 +233,7 @@ CL_TransientsCollisionMP_RegisterCollisionTileCount(char *param_1,TransientInfo 
 // global s_transientsCollisionMP_LocalServerFileIndex 148cbd80c HighGlobal ushort (2)
 // global s_transientsCollisionMP_LocalServerCost 148cbd818 HighGlobal ushort (2)
 
-void __cdecl CL_TransientsCollisionMP_UnregisterCollisionTileCount(TransientInfo *param_1)
+void __cdecl CL_TransientsCollisionMP_UnregisterCollisionTileCount(TransientInfo *transientInfo)
 
 {
   bool bVar1;
@@ -251,12 +251,12 @@ void __cdecl CL_TransientsCollisionMP_UnregisterCollisionTileCount(TransientInfo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0xd0,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0xd1,ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  if (param_1->transientCollisionTileCount == 0) {
+  if (transientInfo->transientCollisionTileCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,"(transientInfo->transientCollisionTileCount > 0)",
@@ -361,39 +361,40 @@ void __cdecl CL_TransientsCollisionMP_UnregisterCollisionTileCount(TransientInfo
 
 void __cdecl
 CL_TransientsCollisionMP_RegisterFileIndex
-          (TransientInfo *param_1,ushort param_2,ushort param_3,char *param_4)
+          (TransientInfo *transientInfo,ushort transientFileIndex,ushort mpSystemFileIndex,
+          char *name)
 
 {
-  char *pcVar1;
+  char *_Buffer;
+  byte bVar1;
   byte bVar2;
-  byte bVar3;
-  bool bVar4;
-  int iVar5;
-  uint uVar6;
-  longlong lVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  byte *pbVar10;
-  ulonglong uVar11;
+  bool bVar3;
+  int iVar4;
+  uint uVar5;
+  longlong lVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  byte *pbVar9;
+  ulonglong uVar10;
   uint local_res18;
   
-  bVar4 = Sys_IsDatabaseThread();
-  if (!bVar4) {
+  bVar3 = Sys_IsDatabaseThread();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x107,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x108,ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  if (param_3 == 0) {
+  if (mpSystemFileIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x109,ASSERT_TYPE_ASSERT,"(mpSystemFileIndex > 0)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x10a,ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -408,23 +409,23 @@ CL_TransientsCollisionMP_RegisterFileIndex
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,"(s_transientsCollisionMP_MapName)","%s");
   }
-  lVar7 = -1;
-  uVar9 = 0xffffffffffffffff;
+  lVar6 = -1;
+  uVar8 = 0xffffffffffffffff;
   do {
-    uVar11 = uVar9;
-    uVar9 = uVar11 + 1;
-  } while (s_transientsCollisionMP_MapName[uVar9] != '\0');
+    uVar10 = uVar8;
+    uVar8 = uVar10 + 1;
+  } while (s_transientsCollisionMP_MapName[uVar8] != '\0');
   do {
-    lVar7 = lVar7 + 1;
-  } while (param_4[lVar7] != '\0');
-  if ((uint)lVar7 <= (int)uVar11 + 5U) {
+    lVar6 = lVar6 + 1;
+  } while (name[lVar6] != '\0');
+  if ((uint)lVar6 <= (int)uVar10 + 5U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x110,ASSERT_TYPE_ASSERT,
                        "( ( I_strlen( name ) > (mapNameLen + CHARS_AFTER_MAPNAME) ) )",
                        "( name ) = %s");
   }
-  if (param_4 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -434,24 +435,24 @@ CL_TransientsCollisionMP_RegisterFileIndex
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar10 = (byte *)s_transientsCollisionMP_MapName;
-  uVar11 = uVar9 & 0xffffffff;
+  pbVar9 = (byte *)s_transientsCollisionMP_MapName;
+  uVar10 = uVar8 & 0xffffffff;
   do {
-    bVar2 = pbVar10[(longlong)param_4 - (longlong)s_transientsCollisionMP_MapName];
-    uVar8 = (uint)bVar2;
-    bVar3 = *pbVar10;
-    pbVar10 = pbVar10 + 1;
-    if (uVar11 == 0) break;
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar8 = bVar2 + 0x20;
+    bVar1 = pbVar9[(longlong)name - (longlong)s_transientsCollisionMP_MapName];
+    uVar7 = (uint)bVar1;
+    bVar2 = *pbVar9;
+    pbVar9 = pbVar9 + 1;
+    if (uVar10 == 0) break;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar7 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar7 = (uint)bVar1;
+      }
+      uVar5 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar8 = (uint)bVar2;
+        uVar5 = (uint)bVar2;
       }
-      uVar6 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar6 = (uint)bVar3;
-      }
-      if (uVar8 != uVar6) {
+      if (uVar7 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                            ,0x111,ASSERT_TYPE_ASSERT,
@@ -459,45 +460,45 @@ CL_TransientsCollisionMP_RegisterFileIndex
                            ,"( name ) = %s");
       }
     }
-    uVar11 = uVar11 - 1;
-  } while (uVar8 != 0);
-  pcVar1 = param_4 + (uVar9 & 0xffffffff) + 4;
-  pbVar10 = &s_ls_tr;
-  if (pcVar1 == (char *)0x0) {
+    uVar10 = uVar10 - 1;
+  } while (uVar7 != 0);
+  _Buffer = name + (uVar8 & 0xffffffff) + 4;
+  pbVar9 = &s_ls_tr;
+  if (_Buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar7 = 0x7fffffff;
+  lVar6 = 0x7fffffff;
   do {
-    bVar2 = (pcVar1 + -0x143d0a3a8)[(longlong)pbVar10];
-    uVar8 = (uint)bVar2;
-    bVar3 = *pbVar10;
-    pbVar10 = pbVar10 + 1;
-    if (lVar7 == 0) break;
-    if ((uint)bVar2 != (uint)bVar3) {
-      uVar8 = bVar2 + 0x20;
+    bVar1 = (_Buffer + -0x143d0a3a8)[(longlong)pbVar9];
+    uVar7 = (uint)bVar1;
+    bVar2 = *pbVar9;
+    pbVar9 = pbVar9 + 1;
+    if (lVar6 == 0) break;
+    if ((uint)bVar1 != (uint)bVar2) {
+      uVar7 = bVar1 + 0x20;
+      if (0x19 < bVar1 - 0x41) {
+        uVar7 = (uint)bVar1;
+      }
+      uVar5 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar8 = (uint)bVar2;
+        uVar5 = (uint)bVar2;
       }
-      uVar6 = bVar3 + 0x20;
-      if (0x19 < bVar3 - 0x41) {
-        uVar6 = (uint)bVar3;
-      }
-      if (uVar8 != uVar6) {
-        iVar5 = sscanf_s(pcVar1,"%05u_tr");
-        if (iVar5 != 1) {
+      if (uVar7 != uVar5) {
+        iVar4 = sscanf_s(_Buffer,"%05u_tr");
+        if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                              ,0x121,ASSERT_TYPE_ASSERT,"",
                              "Transient collision file \'%s\' doesn\'t match our \'%s\' format");
         }
         if (local_res18 < s_transientsCollisionMP_NumTiles) {
-          s_transientsCollisionMP_TransientFileIndexMapping[local_res18] = param_2;
-          s_transientsCollisionMP_FileIndexMapping[local_res18] = param_3;
-          if ((uint)param_2 < (param_1->transientCosts).transientCostCount) {
+          s_transientsCollisionMP_TransientFileIndexMapping[local_res18] = transientFileIndex;
+          s_transientsCollisionMP_FileIndexMapping[local_res18] = mpSystemFileIndex;
+          if ((uint)transientFileIndex < (transientInfo->transientCosts).transientCostCount) {
             s_transientsCollisionMP_TileCosts[local_res18] =
-                 (uint)(param_1->transientCosts).residentPageSizes[param_2];
+                 (uint)(transientInfo->transientCosts).residentPageSizes[transientFileIndex];
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -517,14 +518,15 @@ CL_TransientsCollisionMP_RegisterFileIndex
                           );
       }
     }
-    lVar7 = lVar7 + -1;
-  } while (uVar8 != 0);
-  if ((uint)param_2 < (param_1->transientCosts).transientCostCount) {
-    s_transientsCollisionMP_LocalServerCost = (param_1->transientCosts).residentPageSizes[param_2];
-    s_transientsCollisionMP_LocalServerFileIndex = param_3;
+    lVar6 = lVar6 + -1;
+  } while (uVar7 != 0);
+  if ((uint)transientFileIndex < (transientInfo->transientCosts).transientCostCount) {
+    s_transientsCollisionMP_LocalServerCost =
+         (transientInfo->transientCosts).residentPageSizes[transientFileIndex];
+    s_transientsCollisionMP_LocalServerFileIndex = mpSystemFileIndex;
     return;
   }
-  s_transientsCollisionMP_LocalServerFileIndex = param_3;
+  s_transientsCollisionMP_LocalServerFileIndex = mpSystemFileIndex;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                      ,0x11a,ASSERT_TYPE_ASSERT,
@@ -544,24 +546,24 @@ CL_TransientsCollisionMP_RegisterFileIndex
 ulong64 __cdecl CL_TransientsCollisionMP_GetMapDesiredBudget(void)
 
 {
-  dvar_t *pdVar1;
-  ulong64 uVar2;
+  dvar_t *dvar;
+  ulong64 uVar1;
   
-  uVar2 = s_transientsCollisionMP_MapOverrideTileBudget;
+  uVar1 = s_transientsCollisionMP_MapOverrideTileBudget;
   if (s_transientsCollisionMP_MapOverrideTileBudget == 0) {
-    pdVar1 = DVARINT_cl_transientCollision_MemoryBudgetGame;
+    dvar = DVARINT_cl_transientCollision_MemoryBudgetGame;
     if (s_transientsCollisionMP_CollisionReductionMap) {
-      pdVar1 = DCONST_DVARINT_cl_transientCollision_MemoryBudgetReductionMap;
+      dvar = DCONST_DVARINT_cl_transientCollision_MemoryBudgetReductionMap;
     }
-    if (pdVar1 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar1);
-    uVar2 = (ulong64)(pdVar1->current).integer;
+    Dvar_CheckFrontendServerThread(dvar);
+    uVar1 = (ulong64)(dvar->current).integer;
   }
-  return uVar2;
+  return uVar1;
 }
 
 
@@ -639,28 +641,28 @@ ulong64 __cdecl CL_TransientsCollisionMP_GetBudgetBytes(void)
 ulong64 __cdecl CL_TransientsCollisionMP_GetXB3DevBudgetBytes(void)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
-  ulong64 uVar3;
-  ulonglong uVar4;
+  dvar_t *dvar;
+  bool bVar1;
+  ulong64 uVar2;
+  ulonglong uVar3;
   
-  bVar2 = Com_GameMode_SupportsFeature(TRANSIENT_MP_COLLISION);
-  if (!bVar2) {
+  bVar1 = Com_GameMode_SupportsFeature(TRANSIENT_MP_COLLISION);
+  if (!bVar1) {
     return 0;
   }
-  uVar3 = CL_TransientsCollisionMP_GetMapDesiredBudget();
-  bVar2 = Com_FrontEnd_IsInFrontEnd();
-  pdVar1 = DVARINT_cl_transientCollision_MemoryBudgetGameLowMem;
-  if (bVar2) {
-    pdVar1 = DVARINT_cl_transientCollision_MemoryBudgetFrontendLowMem;
+  uVar2 = CL_TransientsCollisionMP_GetMapDesiredBudget();
+  bVar1 = Com_FrontEnd_IsInFrontEnd();
+  dvar = DVARINT_cl_transientCollision_MemoryBudgetGameLowMem;
+  if (bVar1) {
+    dvar = DVARINT_cl_transientCollision_MemoryBudgetFrontendLowMem;
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    uVar4 = (longlong)(pdVar1->current).integer;
-    if (uVar3 < (ulonglong)(longlong)(pdVar1->current).integer) {
-      uVar4 = uVar3;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    uVar3 = (longlong)(dvar->current).integer;
+    if (uVar2 < (ulonglong)(longlong)(dvar->current).integer) {
+      uVar3 = uVar2;
     }
-    return uVar4;
+    return uVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -706,11 +708,10 @@ ulong64 __cdecl CL_TransientsCollisionMP_GetXB3ShipBudgetBytes(void)
 // 14044B9D0  CL_TransientsCollisionMP_SetTransientMode  (client_mp/cl_transients_collision_mp.cpp:436)
 // global s_transientsCollisionMP_TransientMode 148cbd7e8 HighGlobal CL_TransientsCollisionMP_TransientMode (4)
 
-void __cdecl
-CL_TransientsCollisionMP_SetTransientMode(CL_TransientsCollisionMP_TransientMode param_1)
+void __cdecl CL_TransientsCollisionMP_SetTransientMode(CL_TransientsCollisionMP_TransientMode mode)
 
 {
-  s_transientsCollisionMP_TransientMode = param_1;
+  s_transientsCollisionMP_TransientMode = mode;
   return;
 }
 
@@ -741,10 +742,10 @@ void __cdecl CL_TransientsCollisionMP_ResetGridStreaming(void)
 // 14044B9C0  CL_TransientsCollisionMP_SetPriorityMode  (client_mp/cl_transients_collision_mp.cpp:458)
 // global s_transientsCollisionMP_PriorityMode 14506956c HighGlobal CL_TransientsCollisionMP_PriorityMode (4)
 
-void __cdecl CL_TransientsCollisionMP_SetPriorityMode(CL_TransientsCollisionMP_PriorityMode param_1)
+void __cdecl CL_TransientsCollisionMP_SetPriorityMode(CL_TransientsCollisionMP_PriorityMode mode)
 
 {
-  s_transientsCollisionMP_PriorityMode = param_1;
+  s_transientsCollisionMP_PriorityMode = mode;
   return;
 }
 
@@ -764,7 +765,8 @@ CL_TransientsCollisionMP_PriorityMode __cdecl CL_TransientsCollisionMP_GetPriori
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsCollisionMP_SetGridStreamingClientStreamViews(LocalClientNum_t param_1)
+void __cdecl
+CL_TransientsCollisionMP_SetGridStreamingClientStreamViews(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -774,11 +776,11 @@ void __cdecl CL_TransientsCollisionMP_SetGridStreamingClientStreamViews(LocalCli
   
   uVar4 = 0;
   do {
-    bVar1 = CL_StreamViews_IsManualViewSet((StreamManualViewType)uVar4,param_1);
+    bVar1 = CL_StreamViews_IsManualViewSet((StreamManualViewType)uVar4,localClientNum);
     if ((bVar1) &&
        (uVar2 = (ulonglong)s_transientsCollisionMP_NumStreamPositions,
        s_transientsCollisionMP_NumStreamPositions < 10)) {
-      pvVar3 = CL_StreamViews_GetManualViewOrigin((StreamManualViewType)uVar4,param_1);
+      pvVar3 = CL_StreamViews_GetManualViewOrigin((StreamManualViewType)uVar4,localClientNum);
       s_transientsCollisionMP_StreamPositions[uVar2].origin.v[0] = pvVar3->v[0];
       s_transientsCollisionMP_StreamPositions[uVar2].origin.v[1] = pvVar3->v[1];
       s_transientsCollisionMP_NumStreamPositions = s_transientsCollisionMP_NumStreamPositions + 1;
@@ -793,7 +795,7 @@ void __cdecl CL_TransientsCollisionMP_SetGridStreamingClientStreamViews(LocalCli
 // 1404463E0  CL_TransientsCollisionMP_AddGridStreamingFrontendPos  (client_mp/cl_transients_collision_mp.cpp:490)
 // global s_transientsCollisionMP_NumStreamPositions 148cbd764 HighGlobal uint (4)
 
-void __cdecl CL_TransientsCollisionMP_AddGridStreamingFrontendPos(vec3_t *param_1)
+void __cdecl CL_TransientsCollisionMP_AddGridStreamingFrontendPos(vec3_t *viewOrg)
 
 {
   ulonglong uVar1;
@@ -808,9 +810,9 @@ void __cdecl CL_TransientsCollisionMP_AddGridStreamingFrontendPos(vec3_t *param_
                       );
   }
   uVar1 = (ulonglong)s_transientsCollisionMP_NumStreamPositions;
-  s_transientsCollisionMP_StreamPositions[uVar1].origin.v[0] = param_1->v[0];
-  s_transientsCollisionMP_StreamPositions[uVar1].origin.v[1] = param_1->v[1];
-  s_transientsCollisionMP_StreamPositions[uVar1].origin.v[2] = param_1->v[2];
+  s_transientsCollisionMP_StreamPositions[uVar1].origin.v[0] = viewOrg->v[0];
+  s_transientsCollisionMP_StreamPositions[uVar1].origin.v[1] = viewOrg->v[1];
+  s_transientsCollisionMP_StreamPositions[uVar1].origin.v[2] = viewOrg->v[2];
   s_transientsCollisionMP_NumStreamPositions = s_transientsCollisionMP_NumStreamPositions + 1;
   return;
 }
@@ -916,15 +918,15 @@ void __cdecl CLTransientsCollisionMP_CalculateTileDistances(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CL_TransientsCollisionMP_HasGridSetupForPosition(LocalClientNum_t param_1,vec3_t *param_2)
+CL_TransientsCollisionMP_HasGridSetupForPosition(LocalClientNum_t localClientNum,vec3_t *pos)
 
 {
   uint uVar1;
   uint uVar2;
   
   if (s_transientsCollisionMP_TransientMode == CL_TRANSIENTS_COLLISION_MP_TRANSIENTMODE_CLOSEST) {
-    uVar1 = (int)(param_2->v[1] * 0.00012207031 + 16.0) * 0x20 +
-            (int)(param_2->v[0] * 0.00012207031 + 16.0);
+    uVar1 = (int)(pos->v[1] * 0.00012207031 + 16.0) * 0x20 + (int)(pos->v[0] * 0.00012207031 + 16.0)
+    ;
     if ((uVar1 < s_transientsCollisionMP_NumTiles) && ((short)uVar1 != -1)) {
       uVar2 = uVar1 & 0xffff;
       if (0x3ff < uVar2) {
@@ -960,13 +962,12 @@ CL_TransientsCollisionMP_HasGridSetupForPosition(LocalClientNum_t param_1,vec3_t
 // 140446390  CL_TransientCollisionMP_GetTileForPos  (client_mp/cl_transients_collision_mp.cpp:581)
 // global s_transientsCollisionMP_NumTiles 148cbd7ec HighGlobal uint (4)
 
-ushort __cdecl CL_TransientCollisionMP_GetTileForPos(vec3_t *param_1)
+ushort __cdecl CL_TransientCollisionMP_GetTileForPos(vec3_t *pos)
 
 {
   uint uVar1;
   
-  uVar1 = (int)(param_1->v[1] * 0.00012207031 + 16.0) * 0x20 +
-          (int)(param_1->v[0] * 0.00012207031 + 16.0);
+  uVar1 = (int)(pos->v[1] * 0.00012207031 + 16.0) * 0x20 + (int)(pos->v[0] * 0.00012207031 + 16.0);
   if (s_transientsCollisionMP_NumTiles <= uVar1) {
     uVar1 = 0xffff;
   }
@@ -976,14 +977,14 @@ ushort __cdecl CL_TransientCollisionMP_GetTileForPos(vec3_t *param_1)
 
 // 140449220  CL_TransientsCollisionMP_DistanceSort  (client_mp/cl_transients_collision_mp.cpp:596)
 
-int __cdecl CL_TransientsCollisionMP_DistanceSort(void *param_1,void *param_2)
+int __cdecl CL_TransientsCollisionMP_DistanceSort(void *a,void *b)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar1 = *(ushort *)param_1;
-  uVar2 = *(ushort *)param_2;
+  uVar1 = *(ushort *)a;
+  uVar2 = *(ushort *)b;
   if (s_transientsCollisionMP_TileStreamingDistancesSq[uVar1] <
       s_transientsCollisionMP_TileStreamingDistancesSq[uVar2]) {
     return -1;
@@ -1003,13 +1004,13 @@ int __cdecl CL_TransientsCollisionMP_DistanceSort(void *param_1,void *param_2)
 
 // 140449470  CL_TransientsCollisionMP_GetTileCost  (client_mp/cl_transients_collision_mp.cpp:631)
 
-uint __cdecl CL_TransientsCollisionMP_GetTileCost(uint param_1,bool param_2)
+uint __cdecl CL_TransientsCollisionMP_GetTileCost(uint tileIdx,bool isPreloading)
 
 {
   uint uVar1;
   ulong64 uVar2;
   
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x278,ASSERT_TYPE_ASSERT,
@@ -1018,8 +1019,8 @@ uint __cdecl CL_TransientsCollisionMP_GetTileCost(uint param_1,bool param_2)
                        "tileIdx doesn\'t index ARRAY_COUNT( s_transientsCollisionMP_TileCosts )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = s_transientsCollisionMP_TileCosts[param_1];
-  if (param_2) {
+  uVar1 = s_transientsCollisionMP_TileCosts[tileIdx];
+  if (isPreloading) {
     uVar2 = DB_GetPerTransientAdditionalTempCostForPreload();
     if (0xffffffff < uVar2 >> 0x10) {
                     /* WARNING: Subroutine does not return */
@@ -1104,29 +1105,29 @@ uint __cdecl CL_TransientsCollisionMP_CountBudgetedTiles(void)
 
 // 14044BD70  CL_TransientsCollisionMP_ShutdownIndividualTileTransient  (client_mp/cl_transients_collision_mp.cpp:765)
 
-void __cdecl CL_TransientsCollisionMP_ShutdownIndividualTileTransient(uint param_1)
+void __cdecl CL_TransientsCollisionMP_ShutdownIndividualTileTransient(uint tileIdx)
 
 {
   uint uVar1;
   
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar1 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  if ((s_transientsCollisionMP_SetupRequestedTiles.array[param_1 >> 5] & uVar1) != 0) {
-    if (0x3ff < param_1) {
+  uVar1 = 0x80000000 >> ((byte)tileIdx & 0x1f);
+  if ((s_transientsCollisionMP_SetupRequestedTiles.array[tileIdx >> 5] & uVar1) != 0) {
+    if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    s_transientsCollisionMP_SetupRequestedTiles.array[param_1 >> 5] =
-         s_transientsCollisionMP_SetupRequestedTiles.array[param_1 >> 5] & ~uVar1;
-    StaticModels_RequestShutdownTile(param_1);
-    WorldCollision_RequestShutdownTile(param_1);
+    s_transientsCollisionMP_SetupRequestedTiles.array[tileIdx >> 5] =
+         s_transientsCollisionMP_SetupRequestedTiles.array[tileIdx >> 5] & ~uVar1;
+    StaticModels_RequestShutdownTile(tileIdx);
+    WorldCollision_RequestShutdownTile(tileIdx);
   }
   return;
 }
@@ -1138,33 +1139,33 @@ void __cdecl CL_TransientsCollisionMP_ShutdownIndividualTileTransient(uint param
 void __cdecl CL_TransientsCollisionMP_ShutdownIndividualTileTransients(void)
 
 {
+  uint collisionTileIdx;
   uint uVar1;
-  uint uVar2;
   
-  uVar1 = 0;
+  collisionTileIdx = 0;
   if (s_transientsCollisionMP_NumTiles != 0) {
     do {
-      if (0x3ff < uVar1) {
+      if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar2 = 0x80000000 >> ((byte)uVar1 & 0x1f);
-      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1 >> 5] & uVar2) != 0) {
-        if (0x3ff < uVar1) {
+      uVar1 = 0x80000000 >> ((byte)collisionTileIdx & 0x1f);
+      if ((s_transientsCollisionMP_SetupRequestedTiles.array[collisionTileIdx >> 5] & uVar1) != 0) {
+        if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        s_transientsCollisionMP_SetupRequestedTiles.array[uVar1 >> 5] =
-             s_transientsCollisionMP_SetupRequestedTiles.array[uVar1 >> 5] & ~uVar2;
-        StaticModels_RequestShutdownTile(uVar1);
-        WorldCollision_RequestShutdownTile(uVar1);
+        s_transientsCollisionMP_SetupRequestedTiles.array[collisionTileIdx >> 5] =
+             s_transientsCollisionMP_SetupRequestedTiles.array[collisionTileIdx >> 5] & ~uVar1;
+        StaticModels_RequestShutdownTile(collisionTileIdx);
+        WorldCollision_RequestShutdownTile(collisionTileIdx);
       }
-      uVar1 = uVar1 + 1;
-    } while (uVar1 < s_transientsCollisionMP_NumTiles);
+      collisionTileIdx = collisionTileIdx + 1;
+    } while (collisionTileIdx < s_transientsCollisionMP_NumTiles);
   }
   return;
 }
@@ -1177,17 +1178,17 @@ void __cdecl CL_TransientsCollisionMP_ShutdownIndividualTileTransients(void)
 void __cdecl CL_TransientsCollisionMP_ShutdownAllTilesTransient(void)
 
 {
-  uint uVar1;
+  uint collisionTileIdx;
   
   if (s_transientsCollisionMP_SetupRequestedAllTiles) {
-    uVar1 = 0;
+    collisionTileIdx = 0;
     s_transientsCollisionMP_SetupRequestedAllTiles = false;
     if (s_transientsCollisionMP_NumTiles != 0) {
       do {
-        StaticModels_RequestShutdownTile(uVar1);
-        WorldCollision_RequestShutdownTile(uVar1);
-        uVar1 = uVar1 + 1;
-      } while (uVar1 < s_transientsCollisionMP_NumTiles);
+        StaticModels_RequestShutdownTile(collisionTileIdx);
+        WorldCollision_RequestShutdownTile(collisionTileIdx);
+        collisionTileIdx = collisionTileIdx + 1;
+      } while (collisionTileIdx < s_transientsCollisionMP_NumTiles);
     }
   }
   return;
@@ -1196,51 +1197,51 @@ void __cdecl CL_TransientsCollisionMP_ShutdownAllTilesTransient(void)
 
 // 14044C0E0  CL_TransientsCollisionMP_UnloadIndividualTileTransient  (client_mp/cl_transients_collision_mp.cpp:806)
 
-void __cdecl CL_TransientsCollisionMP_UnloadIndividualTileTransient(uint param_1)
+void __cdecl CL_TransientsCollisionMP_UnloadIndividualTileTransient(uint tileIdx)
 
 {
-  ushort uVar1;
+  ushort fileIndex;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar2 = param_1 >> 5;
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar2] & uVar3) == 0) {
-    if (0x3ff < param_1) {
+  uVar1 = tileIdx >> 5;
+  uVar2 = 0x80000000 >> ((byte)tileIdx & 0x1f);
+  if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) == 0) {
+    if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if ((s_transientsCollisionMP_SetupTiles.array[uVar2] & uVar3) == 0) {
-      if (0x3ff < param_1) {
+    if ((s_transientsCollisionMP_SetupTiles.array[uVar1] & uVar2) == 0) {
+      if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] & uVar3) != 0) {
-        if (0x3ff < param_1) {
+      if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] & uVar2) != 0) {
+        if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        uVar1 = s_transientsCollisionMP_FileIndexMapping[param_1];
-        s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] =
-             s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] & ~uVar3;
-        if (uVar1 == 0) {
+        fileIndex = s_transientsCollisionMP_FileIndexMapping[tileIdx];
+        s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] =
+             s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] & ~uVar2;
+        if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                              ,0x338,ASSERT_TYPE_ASSERT,"(fileIndex != 0)","%s");
         }
-        CL_TransientsMP_UnloadByFileIndex(uVar1);
+        CL_TransientsMP_UnloadByFileIndex(fileIndex);
       }
     }
   }
@@ -1336,38 +1337,38 @@ void __cdecl CL_TransientsCollisionMP_UnloadAllTilesTransient(void)
 
 // 140449BB0  CL_TransientsCollisionMP_LoadIndividualTileTransient  (client_mp/cl_transients_collision_mp.cpp:867)
 
-void __cdecl CL_TransientsCollisionMP_LoadIndividualTileTransient(uint param_1,uint param_2)
+void __cdecl CL_TransientsCollisionMP_LoadIndividualTileTransient(uint tileIdx,uint priority)
 
 {
-  ushort uVar1;
-  uint uVar2;
+  ushort fileIndex;
+  uint uVar1;
   
-  uVar1 = s_transientsCollisionMP_FileIndexMapping[param_1];
-  if (uVar1 == 0) {
+  fileIndex = s_transientsCollisionMP_FileIndexMapping[tileIdx];
+  if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x365,ASSERT_TYPE_ASSERT,"(fileIndex != 0)","%s");
   }
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar2 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  if ((s_transientsCollisionMP_LoadRequestedTiles.array[param_1 >> 5] & uVar2) == 0) {
-    if (0x3ff < param_1) {
+  uVar1 = 0x80000000 >> ((byte)tileIdx & 0x1f);
+  if ((s_transientsCollisionMP_LoadRequestedTiles.array[tileIdx >> 5] & uVar1) == 0) {
+    if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    s_transientsCollisionMP_LoadRequestedTiles.array[param_1 >> 5] =
-         s_transientsCollisionMP_LoadRequestedTiles.array[param_1 >> 5] | uVar2;
-    CL_TransientsMP_LoadByFileIndex(uVar1,param_2);
+    s_transientsCollisionMP_LoadRequestedTiles.array[tileIdx >> 5] =
+         s_transientsCollisionMP_LoadRequestedTiles.array[tileIdx >> 5] | uVar1;
+    CL_TransientsMP_LoadByFileIndex(fileIndex,priority);
   }
   else {
-    CL_TransientsMP_SetLoadPriorityByFileIndex(uVar1,param_2);
+    CL_TransientsMP_SetLoadPriorityByFileIndex(fileIndex,priority);
   }
   return;
 }
@@ -1386,28 +1387,28 @@ void __cdecl CL_TransientsCollisionMP_LoadIndividualTileTransient(uint param_1,u
 // global s_transientsCollisionMP_SetupAllTiles 148cbd763 HighGlobal bool (1)
 // global s_transientsCollisionMP_SetupRequestedAllTiles 148cbd762 HighGlobal bool (1)
 
-void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
+void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool force)
 
 {
   ushort uVar1;
+  ushort fileIndex;
   ushort uVar2;
-  ushort uVar3;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  uint uVar5;
+  ulong64 uVar6;
+  char *description;
+  uint uVar7;
+  int iVar8;
   uint uVar9;
-  int iVar10;
-  uint uVar11;
+  ulonglong uVar10;
+  bitarray<1024> *pbVar11;
   ulonglong uVar12;
-  bitarray<1024> *pbVar13;
-  ulonglong uVar14;
   uint local_res10;
   ushort *local_res18;
   longlong local_res20;
   
-  if ((!s_transientsCollisionMP_LobbyToGameStart) || (param_1)) {
+  if ((!s_transientsCollisionMP_LobbyToGameStart) || (force)) {
     if (s_transientsCollisionMP_TransientMode == CL_TRANSIENTS_COLLISION_MP_TRANSIENTMODE_NONE) {
       CL_TransientsCollisionMP_ShutdownIndividualTileTransients();
       CL_TransientsCollisionMP_ShutdownAllTilesTransient();
@@ -1421,40 +1422,40 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
       CL_TransientsCollisionMP_UnloadAllTilesTransient();
       if (s_transientsCollisionMP_LoadedAllTiles == false) {
         CLTransientsCollisionMP_CalculateTileDistances();
-        bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_MP_COLLISION);
+        bVar3 = Com_GameMode_SupportsFeature(TRANSIENT_MP_COLLISION);
         local_res18 = s_transientsCollisionMP_SortedTileIndices;
-        if ((!bVar4) ||
-           (bVar5 = Dvar_GetBool_Internal_DebugName
+        if ((!bVar3) ||
+           (bVar4 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_cl_transientCollision_EnableStreamingUpdates,
-                               "cl_transientCollision_EnableStreamingUpdates"), bVar5)) {
+                               "cl_transientCollision_EnableStreamingUpdates"), bVar4)) {
           qsort(s_transientsCollisionMP_SortedTileIndices,
                 (ulonglong)s_transientsCollisionMP_NumTiles,2,CL_TransientsCollisionMP_DistanceSort)
           ;
         }
-        uVar6 = 0x15;
-        if (bVar4) {
-          uVar11 = Dvar_GetInt_Internal_DebugName
-                             (DCONST_DVARINT_cl_transientCollision_MaxTilesOverride,
-                              "cl_transientCollision_MaxTilesOverride");
-          uVar6 = 0x15;
-          if (uVar11 != 0xffffffff) {
-            uVar6 = uVar11;
+        uVar5 = 0x15;
+        if (bVar3) {
+          uVar9 = Dvar_GetInt_Internal_DebugName
+                            (DCONST_DVARINT_cl_transientCollision_MaxTilesOverride,
+                             "cl_transientCollision_MaxTilesOverride");
+          uVar5 = 0x15;
+          if (uVar9 != 0xffffffff) {
+            uVar5 = uVar9;
           }
         }
-        uVar7 = CL_TransientsCollisionMP_GetBudgetBytes();
-        if (uVar7 >> 0x10 == 0) {
-          uVar11 = 0;
+        uVar6 = CL_TransientsCollisionMP_GetBudgetBytes();
+        if (uVar6 >> 0x10 == 0) {
+          uVar9 = 0;
         }
         else {
-          bVar4 = CL_TransientsMP_IsLoadModeInFrontend();
-          uVar12 = 0;
-          uVar11 = 0;
-          uVar14 = uVar12;
+          bVar3 = CL_TransientsMP_IsLoadModeInFrontend();
+          uVar10 = 0;
+          uVar9 = 0;
+          uVar12 = uVar10;
           if (s_transientsCollisionMP_NumTiles != 0) {
             do {
-              uVar11 = (uint)uVar14;
+              uVar9 = (uint)uVar12;
               if (s_transientsCollisionMP_NumTiles <=
-                  s_transientsCollisionMP_SortedTileIndices[uVar14]) {
+                  s_transientsCollisionMP_SortedTileIndices[uVar12]) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                                    ,0x29b,ASSERT_TYPE_ASSERT,
@@ -1463,44 +1464,44 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
                                    "tileIdx doesn\'t index s_transientsCollisionMP_NumTiles\n\t%i not in [0, %i)"
                                   );
               }
-              uVar9 = CL_TransientsCollisionMP_GetTileCost
-                                ((uint)s_transientsCollisionMP_SortedTileIndices[uVar14],bVar4);
-              uVar12 = uVar12 + uVar9;
-              if (uVar7 >> 0x10 < uVar12) {
-                if (uVar11 != 0) break;
+              uVar7 = CL_TransientsCollisionMP_GetTileCost
+                                ((uint)s_transientsCollisionMP_SortedTileIndices[uVar12],bVar3);
+              uVar10 = uVar10 + uVar7;
+              if (uVar6 >> 0x10 < uVar10) {
+                if (uVar9 != 0) break;
                 Com_PrintError(0x10,
                                "TransientsCollisionMP: not enough memory to load tile_%u. %u > %zu!\n"
                               );
               }
-              uVar11 = uVar11 + 1;
-              uVar14 = (ulonglong)uVar11;
-            } while (uVar11 < s_transientsCollisionMP_NumTiles);
+              uVar9 = uVar9 + 1;
+              uVar12 = (ulonglong)uVar9;
+            } while (uVar9 < s_transientsCollisionMP_NumTiles);
           }
         }
-        if (uVar6 < uVar11) {
-          uVar11 = uVar6;
+        if (uVar5 < uVar9) {
+          uVar9 = uVar5;
         }
-        if (uVar11 != 0) {
-          uVar7 = CL_TransientsCollisionMP_GetBudgetBytes();
-          iVar10 = (int)((uVar7 & 0xffffffff) * 0x24924925 >> 0x20);
-          uVar9 = (((uint)((int)uVar7 - iVar10) >> 1) + iVar10 >> 0x17) - 1;
-          if (uVar6 < uVar9) {
-            uVar9 = uVar6;
+        if (uVar9 != 0) {
+          uVar6 = CL_TransientsCollisionMP_GetBudgetBytes();
+          iVar8 = (int)((uVar6 & 0xffffffff) * 0x24924925 >> 0x20);
+          uVar7 = (((uint)((int)uVar6 - iVar8) >> 1) + iVar8 >> 0x17) - 1;
+          if (uVar5 < uVar7) {
+            uVar7 = uVar5;
           }
-          if ((int)uVar9 < 1) {
-            uVar9 = 1;
+          if ((int)uVar7 < 1) {
+            uVar7 = 1;
           }
-          if (uVar11 < uVar9) {
-            pcVar8 = va("Collision Tiles too big - limited to %i, target %i");
-            StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_COLLISION_TRANSIENT_COUNT,3000,pcVar8,
-                            uVar11);
+          if (uVar9 < uVar7) {
+            description = va("Collision Tiles too big - limited to %i, target %i");
+            StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_COLLISION_TRANSIENT_COUNT,3000,
+                            description,uVar9);
           }
         }
-        bVar4 = false;
-        uVar6 = uVar11;
-        if (uVar11 < s_transientsCollisionMP_NumTiles) {
+        bVar3 = false;
+        uVar5 = uVar9;
+        if (uVar9 < s_transientsCollisionMP_NumTiles) {
           do {
-            uVar1 = s_transientsCollisionMP_SortedTileIndices[uVar6];
+            uVar1 = s_transientsCollisionMP_SortedTileIndices[uVar5];
             if (s_transientsCollisionMP_NumTiles <= uVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
@@ -1519,16 +1520,16 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            uVar6 = uVar6 + 1;
-            bVar4 = (bool)(bVar4 | (s_transientsCollisionMP_LoadedTiles.array[uVar1 >> 5] &
+            uVar5 = uVar5 + 1;
+            bVar3 = (bool)(bVar3 | (s_transientsCollisionMP_LoadedTiles.array[uVar1 >> 5] &
                                    0x80000000U >> ((byte)uVar1 & 0x1f)) != 0);
-          } while (uVar6 < s_transientsCollisionMP_NumTiles);
-          if (bVar4) {
+          } while (uVar5 < s_transientsCollisionMP_NumTiles);
+          if (bVar3) {
             return;
           }
         }
         local_res10 = 0;
-        if (uVar11 != 0) {
+        if (uVar9 != 0) {
           local_res20 = 0;
           do {
             uVar1 = *local_res18;
@@ -1560,12 +1561,12 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
                                  "tileOrder not in [0, CL_TRANSIENTS_COLLISION_MP_BUDGET_MAX_TILES]\n\t%i not in [%i, %i]"
                                 );
             }
-            uVar6 = *(uint *)(local_res20 +
+            uVar5 = *(uint *)(local_res20 +
                              *(longlong *)
                               ((longlong)(int)s_transientsCollisionMP_PriorityMode * 8 + 0x145069598
                               ));
-            uVar2 = s_transientsCollisionMP_FileIndexMapping[uVar1];
-            if (uVar2 == 0) {
+            fileIndex = s_transientsCollisionMP_FileIndexMapping[uVar1];
+            if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                                  ,0x365,ASSERT_TYPE_ASSERT,"(fileIndex != 0)","%s");
@@ -1576,21 +1577,21 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            uVar3 = uVar1 >> 5;
-            uVar9 = 0x80000000 >> ((byte)uVar1 & 0x1f);
-            if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar3] & uVar9) == 0) {
+            uVar2 = uVar1 >> 5;
+            uVar7 = 0x80000000 >> ((byte)uVar1 & 0x1f);
+            if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] & uVar7) == 0) {
               if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              s_transientsCollisionMP_LoadRequestedTiles.array[uVar3] =
-                   s_transientsCollisionMP_LoadRequestedTiles.array[uVar3] | uVar9;
-              CL_TransientsMP_LoadByFileIndex(uVar2,uVar6);
+              s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] =
+                   s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] | uVar7;
+              CL_TransientsMP_LoadByFileIndex(fileIndex,uVar5);
             }
             else {
-              CL_TransientsMP_SetLoadPriorityByFileIndex(uVar2,uVar6);
+              CL_TransientsMP_SetLoadPriorityByFileIndex(fileIndex,uVar5);
             }
             if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1598,21 +1599,21 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((s_transientsCollisionMP_LoadedTiles.array[uVar3] & uVar9) != 0) {
+            if ((s_transientsCollisionMP_LoadedTiles.array[uVar2] & uVar7) != 0) {
               if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar3] & uVar9) != 0) {
+              if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] & uVar7) != 0) {
                 if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if ((s_transientsCollisionMP_SetupTiles.array[uVar3] & uVar9) == 0) {
+                if ((s_transientsCollisionMP_SetupTiles.array[uVar2] & uVar7) == 0) {
                   if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
@@ -1620,15 +1621,15 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar3] & uVar9) == 0) {
+                  if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar2] & uVar7) == 0) {
                     if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h"
                                          ,0x107,ASSERT_TYPE_ASSERT,
                                          "( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u");
                     }
-                    s_transientsCollisionMP_SetupRequestedTiles.array[uVar3] =
-                         s_transientsCollisionMP_SetupRequestedTiles.array[uVar3] | uVar9;
+                    s_transientsCollisionMP_SetupRequestedTiles.array[uVar2] =
+                         s_transientsCollisionMP_SetupRequestedTiles.array[uVar2] | uVar7;
                     WorldCollision_RequestSetupTile((uint)uVar1);
                     StaticModels_RequestSetupTile((uint)uVar1);
                   }
@@ -1638,7 +1639,7 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
             local_res10 = local_res10 + 1;
             local_res18 = local_res18 + 1;
             local_res20 = local_res20 + 4;
-          } while (local_res10 < uVar11);
+          } while (local_res10 < uVar9);
         }
       }
     }
@@ -1647,16 +1648,16 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
       CL_TransientsCollisionMP_ShutdownIndividualTileTransients();
       CL_TransientsCollisionMP_UpdateTransientFlags(true);
       CL_TransientsCollisionMP_UnloadIndividualTileTransients();
-      uVar11 = 0;
-      pbVar13 = &s_transientsCollisionMP_LoadedTiles;
-      uVar6 = 0;
+      uVar9 = 0;
+      pbVar11 = &s_transientsCollisionMP_LoadedTiles;
+      uVar5 = 0;
       do {
-        if (pbVar13->array[0] != 0) {
+        if (pbVar11->array[0] != 0) {
           return;
         }
-        uVar6 = uVar6 + 1;
-        pbVar13 = (bitarray<1024> *)((longlong)pbVar13 + 4);
-      } while (uVar6 < 0x20);
+        uVar5 = uVar5 + 1;
+        pbVar11 = (bitarray<1024> *)((longlong)pbVar11 + 4);
+      } while (uVar5 < 0x20);
       if ((s_transientsCollisionMP_LoadRequestedAllTiles == false) &&
          (s_transientsCollisionMP_LocalServerFileIndex != 0)) {
         s_transientsCollisionMP_LoadRequestedAllTiles = true;
@@ -1669,10 +1670,10 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
           (s_transientsCollisionMP_SetupRequestedAllTiles = true,
           s_transientsCollisionMP_NumTiles != 0)))) {
         do {
-          WorldCollision_RequestSetupTile(uVar11);
-          StaticModels_RequestSetupTile(uVar11);
-          uVar11 = uVar11 + 1;
-        } while (uVar11 < s_transientsCollisionMP_NumTiles);
+          WorldCollision_RequestSetupTile(uVar9);
+          StaticModels_RequestSetupTile(uVar9);
+          uVar9 = uVar9 + 1;
+        } while (uVar9 < s_transientsCollisionMP_NumTiles);
         return;
       }
     }
@@ -1683,93 +1684,93 @@ void __cdecl CL_TransientsCollisionMP_ProcessFastfiles(bool param_1)
 
 // 14044CBA0  CL_TransientsCollisionMP_UpdateTransientTileFlags  (client_mp/cl_transients_collision_mp.cpp:1084)
 
-void __cdecl CL_TransientsCollisionMP_UpdateTransientTileFlags(uint param_1,bool param_2)
+void __cdecl CL_TransientsCollisionMP_UpdateTransientTileFlags(uint tileIdx,bool force)
 
 {
-  ushort uVar1;
-  uint uVar2;
+  ushort fileIndex;
+  uint uVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  uint uVar5;
+  uint uVar4;
   
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar2 = param_1 >> 5;
-  uVar5 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  if (0x3ff < param_1) {
+  uVar1 = tileIdx >> 5;
+  uVar4 = 0x80000000 >> ((byte)tileIdx & 0x1f);
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if ((((s_transientsCollisionMP_LoadRequestedTiles.array[uVar2] & uVar5) != 0) !=
-       ((s_transientsCollisionMP_LoadedTiles.array[uVar2] & uVar5) != 0)) || (param_2)) {
-    uVar1 = s_transientsCollisionMP_FileIndexMapping[param_1];
-    if (param_2) {
-      if (uVar1 == 0) goto LAB_14044ccdb;
+  if ((((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] & uVar4) != 0) !=
+       ((s_transientsCollisionMP_LoadedTiles.array[uVar1] & uVar4) != 0)) || (force)) {
+    fileIndex = s_transientsCollisionMP_FileIndexMapping[tileIdx];
+    if (force) {
+      if (fileIndex == 0) goto LAB_14044ccdb;
     }
-    else if (uVar1 == 0) {
+    else if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                          ,0x442,ASSERT_TYPE_ASSERT,"(force || fileIndex != 0)","%s");
     }
-    bVar4 = CL_TransientsMP_IsLoadedByFileIndex(uVar1);
-    if (bVar4) {
-      if (0x3ff < param_1) {
+    bVar3 = CL_TransientsMP_IsLoadedByFileIndex(fileIndex);
+    if (bVar3) {
+      if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      s_transientsCollisionMP_LoadedTiles.array[uVar2] =
-           s_transientsCollisionMP_LoadedTiles.array[uVar2] | uVar5;
+      s_transientsCollisionMP_LoadedTiles.array[uVar1] =
+           s_transientsCollisionMP_LoadedTiles.array[uVar1] | uVar4;
     }
     else {
-      if (0x3ff < param_1) {
+      if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      s_transientsCollisionMP_LoadedTiles.array[uVar2] =
-           s_transientsCollisionMP_LoadedTiles.array[uVar2] & ~uVar5;
+      s_transientsCollisionMP_LoadedTiles.array[uVar1] =
+           s_transientsCollisionMP_LoadedTiles.array[uVar1] & ~uVar4;
     }
   }
 LAB_14044ccdb:
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (param_1 < 0x400) {
-    if ((((s_transientsCollisionMP_SetupRequestedTiles.array[uVar2] & uVar5) != 0) !=
-         ((s_transientsCollisionMP_SetupTiles.array[uVar2] & uVar5) != 0)) || (param_2)) {
-      bVar4 = WorldCollision_IsTileSetup(param_1);
-      bVar3 = StaticModels_IsTileSetup(param_1);
-      if (bVar4 && bVar3) {
-        if (0x3ff < param_1) {
+  if (tileIdx < 0x400) {
+    if ((((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar4) != 0) !=
+         ((s_transientsCollisionMP_SetupTiles.array[uVar1] & uVar4) != 0)) || (force)) {
+      bVar3 = WorldCollision_IsTileSetup(tileIdx);
+      bVar2 = StaticModels_IsTileSetup(tileIdx);
+      if (bVar3 && bVar2) {
+        if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        s_transientsCollisionMP_SetupTiles.array[uVar2] =
-             s_transientsCollisionMP_SetupTiles.array[uVar2] | uVar5;
+        s_transientsCollisionMP_SetupTiles.array[uVar1] =
+             s_transientsCollisionMP_SetupTiles.array[uVar1] | uVar4;
       }
       else {
-        if (0x3ff < param_1) {
+        if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        s_transientsCollisionMP_SetupTiles.array[uVar2] =
-             s_transientsCollisionMP_SetupTiles.array[uVar2] & ~uVar5;
+        s_transientsCollisionMP_SetupTiles.array[uVar1] =
+             s_transientsCollisionMP_SetupTiles.array[uVar1] & ~uVar4;
       }
     }
     return;
@@ -1789,22 +1790,22 @@ LAB_14044ccdb:
 // global s_transientsCollisionMP_SetupAllTiles 148cbd763 HighGlobal bool (1)
 // global s_transientsCollisionMP_NumTiles 148cbd7ec HighGlobal uint (4)
 
-void __cdecl CL_TransientsCollisionMP_UpdateTransientFlags(bool param_1)
+void __cdecl CL_TransientsCollisionMP_UpdateTransientFlags(bool force)
 
 {
   bool bVar1;
   bool bVar2;
-  uint uVar3;
-  uint uVar4;
-  bool bVar5;
+  uint collisionTileIdx;
+  uint tileIdx;
+  bool bVar3;
   
   if (s_transientsCollisionMP_LoadRequestedAllTiles == s_transientsCollisionMP_LoadedAllTiles) {
-    if (!param_1) goto LAB_14044ca67;
+    if (!force) goto LAB_14044ca67;
 LAB_14044ca50:
     if (s_transientsCollisionMP_LocalServerFileIndex == 0) goto LAB_14044ca67;
   }
   else {
-    if (param_1) goto LAB_14044ca50;
+    if (force) goto LAB_14044ca50;
     if (s_transientsCollisionMP_LocalServerFileIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
@@ -1814,26 +1815,26 @@ LAB_14044ca50:
   s_transientsCollisionMP_LoadedAllTiles =
        CL_TransientsMP_IsLoadedByFileIndex(s_transientsCollisionMP_LocalServerFileIndex);
 LAB_14044ca67:
-  uVar4 = 0;
+  tileIdx = 0;
   if ((s_transientsCollisionMP_SetupRequestedAllTiles != s_transientsCollisionMP_SetupAllTiles) ||
-     (bVar5 = s_transientsCollisionMP_SetupAllTiles, param_1)) {
-    bVar5 = s_transientsCollisionMP_NumTiles != 0;
-    uVar3 = 0;
+     (bVar3 = s_transientsCollisionMP_SetupAllTiles, force)) {
+    bVar3 = s_transientsCollisionMP_NumTiles != 0;
+    collisionTileIdx = 0;
     if (s_transientsCollisionMP_NumTiles != 0) {
       do {
-        bVar1 = WorldCollision_IsTileSetup(uVar3);
-        bVar2 = StaticModels_IsTileSetup(uVar3);
-        uVar3 = uVar3 + 1;
-        bVar5 = (bool)(bVar5 & (bVar2 && bVar1));
-      } while (uVar3 < s_transientsCollisionMP_NumTiles);
+        bVar1 = WorldCollision_IsTileSetup(collisionTileIdx);
+        bVar2 = StaticModels_IsTileSetup(collisionTileIdx);
+        collisionTileIdx = collisionTileIdx + 1;
+        bVar3 = (bool)(bVar3 & (bVar2 && bVar1));
+      } while (collisionTileIdx < s_transientsCollisionMP_NumTiles);
     }
   }
-  s_transientsCollisionMP_SetupAllTiles = bVar5;
+  s_transientsCollisionMP_SetupAllTiles = bVar3;
   if (s_transientsCollisionMP_NumTiles != 0) {
     do {
-      CL_TransientsCollisionMP_UpdateTransientTileFlags(uVar4,param_1);
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < s_transientsCollisionMP_NumTiles);
+      CL_TransientsCollisionMP_UpdateTransientTileFlags(tileIdx,force);
+      tileIdx = tileIdx + 1;
+    } while (tileIdx < s_transientsCollisionMP_NumTiles);
   }
   return;
 }
@@ -2309,15 +2310,15 @@ void __cdecl CL_TransientsCollisionMP_Shutdown(void)
 // global s_transientsCollisionMP_MapName 148cbd800 HighGlobal char * (8)
 // global s_transientsCollisionMP_LoadRequestedAllTiles 148cbd760 HighGlobal bool (1)
 
-void __cdecl CL_TransientsCollisionMP_GetZoneName(uint param_1,char *param_2)
+void __cdecl CL_TransientsCollisionMP_GetZoneName(uint index,char *outName)
 
 {
-  if (s_transientsCollisionMP_NumTiles <= param_1) {
+  if (s_transientsCollisionMP_NumTiles <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x4e6,ASSERT_TYPE_ASSERT,"(index < s_transientsCollisionMP_NumTiles)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x4e7,ASSERT_TYPE_ASSERT,"(outName)","%s");
@@ -2328,10 +2329,10 @@ void __cdecl CL_TransientsCollisionMP_GetZoneName(uint param_1,char *param_2)
                        ,0x4e9,ASSERT_TYPE_ASSERT,"(s_transientsCollisionMP_MapName)","%s");
   }
   if (s_transientsCollisionMP_LoadRequestedAllTiles) {
-    Com_sprintf(param_2,0x40,"%s_cg_ls_tr");
+    Com_sprintf(outName,0x40,"%s_cg_ls_tr");
     return;
   }
-  Com_sprintf(param_2,0x40,"%s_cg_%05u_tr");
+  Com_sprintf(outName,0x40,"%s_cg_%05u_tr");
   return;
 }
 
@@ -2393,7 +2394,7 @@ void __cdecl CL_TransientsCollisionMP_OnFirstSnapshot(void)
 
 void __cdecl
 CL_TransientsCollisionMP_Debug_DrawString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5)
+          (ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor)
 
 {
   dvar_t *pdVar1;
@@ -2401,8 +2402,8 @@ CL_TransientsCollisionMP_Debug_DrawString
   float fVar3;
   float fVar4;
   
-  if ((0.0 < param_3) && (param_3 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2,param_3,param_4,param_5,0,1,6.0,0);
+  if ((0.0 < y) && (y < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x,y,string,setColor,0,1,6.0,0);
   }
   pdVar2 = DVARBOOL_cl_transientCollision_debugDump;
   if (DVARBOOL_cl_transientCollision_debugDump != (dvar_t *)0x0) {
@@ -2417,12 +2418,12 @@ CL_TransientsCollisionMP_Debug_DrawString
       }
       Dvar_CheckFrontendServerThread(DVARINT_cl_transientCollision_debugDisplayOffsetX);
       fVar3 = (float)(pdVar1->current).integer + 8.0;
-      if (fVar3 < param_2) {
+      if (fVar3 < x) {
         fVar4 = -6.0;
         do {
           Com_Printf(0xe," ");
-          param_2 = param_2 + fVar4;
-        } while (fVar3 < param_2);
+          x = x + fVar4;
+        } while (fVar3 < x);
       }
       Com_Printf(0xe,"%s");
       Com_Printf(0xe,"\n");
@@ -2468,7 +2469,7 @@ CL_TransientsCollisionMP_Debug_DrawString
 
 void __cdecl
 CL_TransientsCollisionMP_Debug_DrawTitle
-          (ScreenPlacement *param_1,float *param_2,float *param_3,LocalClientNum_t param_4)
+          (ScreenPlacement *scrPlace,float *x,float *y,LocalClientNum_t localClientNum)
 
 {
   float *pfVar1;
@@ -2491,20 +2492,20 @@ CL_TransientsCollisionMP_Debug_DrawTitle
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
   CL_TransientsCollisionMP_GetBudgetBytes();
   pcVar6 = va("MP Collision Transients for %s - %i files - loading mode %s up to %iMB");
-  CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-  *param_3 = *param_3 + 6.0;
+  CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+  *y = *y + 6.0;
   if (s_transientsCollisionMP_NumTiles == 0) {
     return;
   }
-  if (LOCAL_CLIENT_1 < param_4) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((int)param_4 < cg_t::ms_allocatedCount) &&
-     (pcVar7 = CG_GetLocalClientGlobals(param_4), pcVar7 != (cg_t *)0x0)) {
+  if (((int)localClientNum < cg_t::ms_allocatedCount) &&
+     (pcVar7 = CG_GetLocalClientGlobals(localClientNum), pcVar7 != (cg_t *)0x0)) {
     pRVar2 = &(pcVar7->refdef).view;
     if (pRVar2 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2539,8 +2540,8 @@ CL_TransientsCollisionMP_Debug_DrawTitle
   }
   pcVar6 = va("No Tile");
 LAB_14044874a:
-  CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar6,&colorWhite);
-  *param_3 = *param_3 + 6.0;
+  CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar6,&colorWhite);
+  *y = *y + 6.0;
   return;
 }
 
@@ -2551,33 +2552,33 @@ LAB_14044874a:
 // global s_transientsCollisionMP_LoadRequestedAllTiles 148cbd760 HighGlobal bool (1)
 // global s_transientsCollisionMP_LoadedAllTiles 148cbd761 HighGlobal bool (1)
 
-void __cdecl CL_TransientsCollisionMP_Debug_GetTileColor(int param_1,vec4_t *param_2)
+void __cdecl CL_TransientsCollisionMP_Debug_GetTileColor(int tileIdx,vec4_t *color)
 
 {
   uint uVar1;
   uint uVar2;
   
-  param_2->v[0] = 1.0;
-  param_2->v[1] = 0.7;
-  param_2->v[2] = 0.0;
+  color->v[0] = 1.0;
+  color->v[1] = 0.7;
+  color->v[2] = 0.0;
   if ((s_transientsCollisionMP_SetupRequestedAllTiles != false) &&
      (s_transientsCollisionMP_SetupAllTiles != false)) {
 LAB_140448940:
-    param_2->v[0] = 0.0;
-    param_2->v[1] = 0.0;
-    param_2->v[2] = 1.0;
+    color->v[0] = 0.0;
+    color->v[1] = 0.0;
+    color->v[2] = 1.0;
     return;
   }
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar1 = (uint)param_1 >> 5;
-  uVar2 = 0x80000000 >> ((byte)param_1 & 0x1f);
+  uVar1 = (uint)tileIdx >> 5;
+  uVar2 = 0x80000000 >> ((byte)tileIdx & 0x1f);
   if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) != 0) {
-    if (0x3ff < (uint)param_1) {
+    if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2587,14 +2588,14 @@ LAB_140448940:
   }
   if ((s_transientsCollisionMP_SetupRequestedAllTiles == false) ||
      (s_transientsCollisionMP_SetupAllTiles != false)) {
-    if (0x3ff < (uint)param_1) {
+    if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
     if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) != 0) {
-      if (0x3ff < (uint)param_1) {
+      if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2605,19 +2606,19 @@ LAB_140448940:
     if ((s_transientsCollisionMP_SetupRequestedAllTiles == false) &&
        (s_transientsCollisionMP_SetupAllTiles != false)) {
 LAB_140448aa7:
-      param_2->v[0] = 0.0;
-      param_2->v[1] = 0.25;
-      param_2->v[2] = 0.0;
+      color->v[0] = 0.0;
+      color->v[1] = 0.25;
+      color->v[2] = 0.0;
       return;
     }
-    if (0x3ff < (uint)param_1) {
+    if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
     if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) == 0) {
-      if (0x3ff < (uint)param_1) {
+      if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2629,28 +2630,28 @@ LAB_140448aa7:
          (s_transientsCollisionMP_SetupAllTiles != false)) ||
         (s_transientsCollisionMP_LoadRequestedAllTiles == false)) ||
        (s_transientsCollisionMP_LoadedAllTiles == false)) {
-      if (0x3ff < (uint)param_1) {
+      if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) == 0) {
-        if (0x3ff < (uint)param_1) {
+        if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
         if ((s_transientsCollisionMP_SetupTiles.array[uVar1] & uVar2) == 0) {
-          if (0x3ff < (uint)param_1) {
+          if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
           if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] & uVar2) != 0) {
-            if (0x3ff < (uint)param_1) {
+            if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2665,33 +2666,33 @@ LAB_140448aa7:
          ((s_transientsCollisionMP_LoadRequestedAllTiles != false &&
           (s_transientsCollisionMP_LoadedAllTiles == false)))) {
 LAB_140448d75:
-        param_2->v[0] = 1.0;
-        param_2->v[1] = 1.0;
-        param_2->v[2] = 0.0;
+        color->v[0] = 1.0;
+        color->v[1] = 1.0;
+        color->v[2] = 0.0;
         return;
       }
-      if (0x3ff < (uint)param_1) {
+      if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) == 0) {
-        if (0x3ff < (uint)param_1) {
+        if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
         if ((s_transientsCollisionMP_SetupTiles.array[uVar1] & uVar2) == 0) {
-          if (0x3ff < (uint)param_1) {
+          if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
           if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] & uVar2) != 0) {
-            if (0x3ff < (uint)param_1) {
+            if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2706,33 +2707,33 @@ LAB_140448d75:
          ((s_transientsCollisionMP_LoadRequestedAllTiles == false &&
           (s_transientsCollisionMP_LoadedAllTiles != false)))) {
 LAB_140448edc:
-        param_2->v[0] = 0.25;
-        param_2->v[1] = 0.25;
-        param_2->v[2] = 0.0;
+        color->v[0] = 0.25;
+        color->v[1] = 0.25;
+        color->v[2] = 0.0;
         return;
       }
-      if (0x3ff < (uint)param_1) {
+      if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar1] & uVar2) == 0) {
-        if (0x3ff < (uint)param_1) {
+        if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
         if ((s_transientsCollisionMP_SetupTiles.array[uVar1] & uVar2) == 0) {
-          if (0x3ff < (uint)param_1) {
+          if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
           if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1] & uVar2) == 0) {
-            if (0x3ff < (uint)param_1) {
+            if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2745,19 +2746,19 @@ LAB_140448edc:
       if ((s_transientsCollisionMP_LoadedAllTiles == false) &&
          (s_transientsCollisionMP_LoadRequestedAllTiles == false)) {
 LAB_140448fa3:
-        param_2->v[0] = 1.0;
-        param_2->v[1] = 0.0;
-        param_2->v[2] = 0.0;
+        color->v[0] = 1.0;
+        color->v[1] = 0.0;
+        color->v[2] = 0.0;
         return;
       }
-      if (0x3ff < (uint)param_1) {
+      if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       if ((s_transientsCollisionMP_LoadedTiles.array[uVar1] & uVar2) == 0) {
-        if (0x3ff < (uint)param_1) {
+        if (0x3ff < (uint)tileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2772,9 +2773,9 @@ LAB_140448fa3:
     }
   }
 LAB_140448c0e:
-  param_2->v[0] = 0.0;
-  param_2->v[1] = 0.75;
-  param_2->v[2] = 0.0;
+  color->v[0] = 0.0;
+  color->v[1] = 0.75;
+  color->v[2] = 0.0;
   return;
 }
 
@@ -2813,15 +2814,16 @@ LAB_140448c0e:
 
 void __cdecl
 CL_TransientsCollisionMP_Debug_DrawMinimap
-          (ScreenPlacement *param_1,float *param_2,float *param_3,LocalClientNum_t param_4)
+          (ScreenPlacement *scrPlace,float *x,float *y,LocalClientNum_t localClientNum)
 
 {
-  bool bVar1;
-  char *pcVar2;
-  cg_t *pcVar3;
-  uint uVar4;
+  bool isPreloading;
+  char *pcVar1;
+  cg_t *pcVar2;
+  uint uVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
@@ -2831,95 +2833,94 @@ CL_TransientsCollisionMP_Debug_DrawMinimap
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_178 [32];
   vec4_t local_f8;
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_178;
   if (s_transientsCollisionMP_NumTiles != 0) {
-    pcVar2 = va("Red:Unloaded, Yellow:Streaming, Green:Loaded, Blue:Setup.");
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    fVar9 = 6.0;
-    *param_3 = *param_3 + 6.0;
-    pcVar2 = va("Colored Numbers show memory in %i byte pages");
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    *param_3 = fVar9 + *param_3;
-    pcVar2 = va("White Numbers show transient collision file number");
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar2,&colorWhite);
-    fVar14 = *param_3;
-    fVar16 = 384.0;
-    *param_3 = fVar9 + fVar14;
-    UI_FillRect(param_1,*param_2,fVar9 + fVar14,384.0,384.0,1,1,&colorBlack);
-    if (LOCAL_CLIENT_1 < param_4) {
+    pcVar1 = va("Red:Unloaded, Yellow:Streaming, Green:Loaded, Blue:Setup.");
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    fVar8 = 6.0;
+    *y = *y + 6.0;
+    pcVar1 = va("Colored Numbers show memory in %i byte pages");
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    *y = fVar8 + *y;
+    pcVar1 = va("White Numbers show transient collision file number");
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar1,&colorWhite);
+    fVar13 = *y;
+    fVar15 = 384.0;
+    *y = fVar8 + fVar13;
+    UI_FillRect(scrPlace,*x,fVar8 + fVar13,384.0,384.0,1,1,&colorBlack);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    fVar14 = 0.0014648438;
-    fVar12 = 1.0;
-    if ((((int)param_4 < cg_t::ms_allocatedCount) &&
-        (pcVar3 = CG_GetLocalClientGlobals(param_4), pcVar3 != (cg_t *)0x0)) &&
-       (pcVar3->compassMapMaterial != (Material *)0x0)) {
+    fVar13 = 0.0014648438;
+    fVar11 = 1.0;
+    if ((((int)localClientNum < cg_t::ms_allocatedCount) &&
+        (pcVar2 = CG_GetLocalClientGlobals(localClientNum), pcVar2 != (cg_t *)0x0)) &&
+       (pcVar2->compassMapMaterial != (Material *)0x0)) {
       CL_DrawRotatedStretchPicWithoutSplitScreenScaling
-                (param_1,fVar14 * (pcVar3->compassMapUpperLeft).v[0] + 192.0 + *param_2,
-                 (192.0 - fVar14 * (pcVar3->compassMapUpperLeft).v[1]) + *param_3,
-                 fVar14 * (pcVar3->compassMapWorldSize).v[0],
-                 fVar14 * (pcVar3->compassMapWorldSize).v[1],1,1,0.0,0.0,fVar12,fVar12,0.0,false,
-                 &colorWhite,pcVar3->compassMapMaterial);
+                (scrPlace,fVar13 * (pcVar2->compassMapUpperLeft).v[0] + 192.0 + *x,
+                 (192.0 - fVar13 * (pcVar2->compassMapUpperLeft).v[1]) + *y,
+                 fVar13 * (pcVar2->compassMapWorldSize).v[0],
+                 fVar13 * (pcVar2->compassMapWorldSize).v[1],1,1,0.0,0.0,fVar11,fVar11,0.0,false,
+                 &colorWhite,pcVar2->compassMapMaterial);
     }
-    uVar5 = 0;
-    fVar13 = 12.0;
+    uVar4 = 0;
+    fVar12 = 12.0;
     if (s_transientsCollisionMP_NumTiles != 0) {
-      fVar11 = 0.5;
-      fVar8 = 11.0;
-      fVar15 = 0.3;
-      uVar6 = uVar5;
+      fVar10 = 0.5;
+      fVar7 = 11.0;
+      fVar14 = 0.3;
+      uVar5 = uVar4;
       do {
-        fVar10 = *param_3;
-        uVar4 = (uint)uVar6;
-        fVar7 = (float)(uVar4 & 0x1f) * fVar13 + *param_2;
-        local_f8.v[3] = fVar15;
-        CL_TransientsCollisionMP_Debug_GetTileColor(uVar4,&local_f8);
-        UI_FillRect(param_1,fVar7 + fVar11,
-                    (float)(0x1f - (int)(uVar6 >> 5)) * fVar13 + fVar10 + fVar11,fVar8,fVar8,1,1,
+        fVar9 = *y;
+        uVar3 = (uint)uVar5;
+        fVar6 = (float)(uVar3 & 0x1f) * fVar12 + *x;
+        local_f8.v[3] = fVar14;
+        CL_TransientsCollisionMP_Debug_GetTileColor(uVar3,&local_f8);
+        UI_FillRect(scrPlace,fVar6 + fVar10,
+                    (float)(0x1f - (int)(uVar5 >> 5)) * fVar12 + fVar9 + fVar10,fVar7,fVar7,1,1,
                     &local_f8);
-        uVar6 = (ulonglong)(uVar4 + 1);
-      } while (uVar4 + 1 < s_transientsCollisionMP_NumTiles);
+        uVar5 = (ulonglong)(uVar3 + 1);
+      } while (uVar3 + 1 < s_transientsCollisionMP_NumTiles);
     }
-    uVar6 = uVar5;
+    uVar5 = uVar4;
     if (s_transientsCollisionMP_NumTiles != 0) {
       do {
-        uVar4 = (uint)uVar6;
-        fVar11 = (float)(0x1f - (int)(uVar6 >> 5)) * fVar13 + *param_3;
-        fVar8 = (float)(uVar4 & 0x1f) * fVar13 + *param_2;
-        local_f8.v[3] = fVar12;
-        CL_TransientsCollisionMP_Debug_GetTileColor(uVar4,&local_f8);
-        bVar1 = CL_TransientsMP_IsLoadModeInFrontend();
-        CL_TransientsCollisionMP_GetTileCost(uVar4,bVar1);
-        pcVar2 = va("%i");
-        CL_TransientsCollisionMP_Debug_DrawString(param_1,fVar8,fVar11,pcVar2,&local_f8);
-        pcVar2 = va("%i");
-        CL_TransientsCollisionMP_Debug_DrawString(param_1,fVar8,fVar11 + fVar9,pcVar2,&colorWhite);
-        uVar6 = (ulonglong)(uVar4 + 1);
-      } while (uVar4 + 1 < s_transientsCollisionMP_NumTiles);
+        uVar3 = (uint)uVar5;
+        fVar10 = (float)(0x1f - (int)(uVar5 >> 5)) * fVar12 + *y;
+        fVar7 = (float)(uVar3 & 0x1f) * fVar12 + *x;
+        local_f8.v[3] = fVar11;
+        CL_TransientsCollisionMP_Debug_GetTileColor(uVar3,&local_f8);
+        isPreloading = CL_TransientsMP_IsLoadModeInFrontend();
+        CL_TransientsCollisionMP_GetTileCost(uVar3,isPreloading);
+        pcVar1 = va("%i");
+        CL_TransientsCollisionMP_Debug_DrawString(scrPlace,fVar7,fVar10,pcVar1,&local_f8);
+        pcVar1 = va("%i");
+        CL_TransientsCollisionMP_Debug_DrawString(scrPlace,fVar7,fVar10 + fVar8,pcVar1,&colorWhite);
+        uVar5 = (ulonglong)(uVar3 + 1);
+      } while (uVar3 + 1 < s_transientsCollisionMP_NumTiles);
     }
     if (s_transientsCollisionMP_NumStreamPositions != 0) {
-      fVar13 = -0.0014648438;
-      fVar9 = 190.0;
-      fVar12 = 4.0;
+      fVar12 = -0.0014648438;
+      fVar8 = 190.0;
+      fVar11 = 4.0;
       do {
-        UI_FillRect(param_1,fVar14 * s_transientsCollisionMP_StreamPositions[uVar5].origin.v[0] +
-                            *param_2 + fVar9,
-                    fVar13 * s_transientsCollisionMP_StreamPositions[uVar5].origin.v[1] + *param_3 +
-                    fVar9,fVar12,fVar12,1,1,&colorBlue);
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < s_transientsCollisionMP_NumStreamPositions);
+        UI_FillRect(scrPlace,fVar13 * s_transientsCollisionMP_StreamPositions[uVar4].origin.v[0] +
+                             *x + fVar8,
+                    fVar12 * s_transientsCollisionMP_StreamPositions[uVar4].origin.v[1] + *y + fVar8
+                    ,fVar11,fVar11,1,1,&colorBlue);
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+      } while (uVar3 < s_transientsCollisionMP_NumStreamPositions);
     }
-    *param_3 = fVar16 + *param_3;
+    *y = fVar15 + *y;
   }
   return;
 }
@@ -2936,20 +2937,19 @@ CL_TransientsCollisionMP_Debug_DrawMinimap
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CL_TransientsCollisionMP_Debug_DrawMemorySummary
-          (ScreenPlacement *param_1,float *param_2,float *param_3)
+CL_TransientsCollisionMP_Debug_DrawMemorySummary(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   ushort uVar1;
-  bool bVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  bool isPreloading;
+  char *pcVar2;
+  ulonglong uVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  float fVar8;
+  ulonglong uVar6;
+  float fVar7;
   undefined1 auStackY_308 [32];
-  vec4_t *pvVar9;
+  vec4_t *pvVar8;
   uint local_2c0;
   char local_298 [64];
   char local_258 [64];
@@ -2963,264 +2963,264 @@ CL_TransientsCollisionMP_Debug_DrawMemorySummary
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_308;
-  uVar4 = 0;
+  uVar3 = 0;
   local_2c0 = 0;
-  bVar2 = CL_TransientsMP_IsLoadModeInFrontend();
+  isPreloading = CL_TransientsMP_IsLoadModeInFrontend();
   if (s_transientsCollisionMP_NumTiles != 0) {
     do {
-      uVar5 = (uint)uVar4;
-      CL_TransientsCollisionMP_GetTileCost(uVar5,bVar2);
-      if (0x3ff < uVar5) {
+      uVar4 = (uint)uVar3;
+      CL_TransientsCollisionMP_GetTileCost(uVar4,isPreloading);
+      if (0x3ff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((((s_transientsCollisionMP_LoadedTiles.array[uVar4 >> 5] &
-            0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) &&
-          (s_transientsCollisionMP_LoadedAllTiles == false)) && (0x3ff < uVar5)) {
+      if ((((s_transientsCollisionMP_LoadedTiles.array[uVar3 >> 5] &
+            0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) &&
+          (s_transientsCollisionMP_LoadedAllTiles == false)) && (0x3ff < uVar4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar4 = (ulonglong)(uVar5 + 1);
-    } while (uVar5 + 1 < s_transientsCollisionMP_NumTiles);
+      uVar3 = (ulonglong)(uVar4 + 1);
+    } while (uVar4 + 1 < s_transientsCollisionMP_NumTiles);
   }
-  uVar4 = 0;
-  pcVar3 = va("%i Loaded Pages, %i Requested Pages, %i Unloaded Pages.");
-  CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  fVar8 = 6.0;
-  *param_3 = *param_3 + 6.0;
-  pcVar3 = va("%i Loaded Bytes, %i Requested Bytes, %i Unloaded Bytes.");
-  CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorWhite);
-  *param_3 = fVar8 + *param_3;
+  uVar3 = 0;
+  pcVar2 = va("%i Loaded Pages, %i Requested Pages, %i Unloaded Pages.");
+  CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+  fVar7 = 6.0;
+  *y = *y + 6.0;
+  pcVar2 = va("%i Loaded Bytes, %i Requested Bytes, %i Unloaded Bytes.");
+  CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorWhite);
+  *y = fVar7 + *y;
   if ((s_transientsCollisionMP_SetupRequestedAllTiles != false) &&
      (s_transientsCollisionMP_SetupAllTiles != false)) {
     Com_sprintf(local_1d8,0x40,"%s_cg_ls_tr");
-    pcVar3 = va("%s is Loaded/Setup and costs %i pages, %i bytes");
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorBlue);
-    *param_3 = fVar8 + *param_3;
+    pcVar2 = va("%s is Loaded/Setup and costs %i pages, %i bytes");
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorBlue);
+    *y = fVar7 + *y;
   }
   if (s_transientsCollisionMP_NumTiles != 0) {
     do {
-      uVar5 = (uint)uVar4;
-      CL_TransientsCollisionMP_GetTileCost(uVar5,bVar2);
+      uVar4 = (uint)uVar3;
+      CL_TransientsCollisionMP_GetTileCost(uVar4,isPreloading);
       Com_sprintf(local_198,0x40,"%s_cg_%05u_tr");
-      if (0x3ff < uVar5) {
+      if (0x3ff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar6 = 0x80000000 >> ((byte)uVar4 & 0x1f);
-      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar4 >> 5] & uVar6) != 0) {
-        if (0x3ff < uVar5) {
+      uVar5 = 0x80000000 >> ((byte)uVar3 & 0x1f);
+      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar3 >> 5] & uVar5) != 0) {
+        if (0x3ff < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((s_transientsCollisionMP_SetupTiles.array[uVar4 >> 5] & uVar6) != 0) {
-          pcVar3 = va("%s is Loaded/Setup and costs %i pages, %i bytes");
-          CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorBlue);
-          *param_3 = fVar8 + *param_3;
+        if ((s_transientsCollisionMP_SetupTiles.array[uVar3 >> 5] & uVar5) != 0) {
+          pcVar2 = va("%s is Loaded/Setup and costs %i pages, %i bytes");
+          CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorBlue);
+          *y = fVar7 + *y;
         }
       }
-      uVar4 = (ulonglong)(uVar5 + 1);
-    } while (uVar5 + 1 < s_transientsCollisionMP_NumTiles);
+      uVar3 = (ulonglong)(uVar4 + 1);
+    } while (uVar4 + 1 < s_transientsCollisionMP_NumTiles);
   }
-  uVar5 = s_transientsCollisionMP_NumTiles;
+  uVar4 = s_transientsCollisionMP_NumTiles;
   if (s_transientsCollisionMP_SetupRequestedAllTiles == false) {
     if (s_transientsCollisionMP_SetupAllTiles != false) {
       Com_sprintf(local_118,0x40,"%s_cg_ls_tr");
-      pcVar3 = va("%s is Loaded/Shutting down and costs %i pages, %i bytes");
-      pvVar9 = &colorDkGreen;
+      pcVar2 = va("%s is Loaded/Shutting down and costs %i pages, %i bytes");
+      pvVar8 = &colorDkGreen;
       goto LAB_140447035;
     }
   }
   else if (s_transientsCollisionMP_SetupAllTiles == false) {
     Com_sprintf(local_158,0x40,"%s_cg_ls_tr");
-    pcVar3 = va("%s is Loaded/Setting up and costs %i pages, %i bytes");
-    pvVar9 = &colorGreen;
+    pcVar2 = va("%s is Loaded/Setting up and costs %i pages, %i bytes");
+    pvVar8 = &colorGreen;
 LAB_140447035:
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,pvVar9);
-    uVar5 = s_transientsCollisionMP_NumTiles;
-    *param_3 = fVar8 + *param_3;
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,pvVar8);
+    uVar4 = s_transientsCollisionMP_NumTiles;
+    *y = fVar7 + *y;
   }
+  uVar3 = 0;
+  uVar5 = 0;
+  if (uVar4 != 0) {
+    do {
+      uVar4 = (uint)uVar3;
+      CL_TransientsCollisionMP_GetTileCost(uVar4,isPreloading);
+      Com_sprintf(local_258,0x40,"%s_cg_%05u_tr");
+      if (0x3ff < uVar4) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                           ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                           "pos < impl()->getBitCount()\n\t%i, %i");
+      }
+      uVar6 = uVar3 >> 5;
+      uVar5 = 0x80000000 >> ((byte)uVar3 & 0x1f);
+      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar6] & uVar5) == 0) {
+LAB_140447171:
+        if (0x3ff < uVar4) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                             "pos < impl()->getBitCount()\n\t%i, %i");
+        }
+        if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar6] & uVar5) == 0) {
+          if (0x3ff < uVar4) {
+                    /* WARNING: Subroutine does not return */
+            CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                               ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                               "pos < impl()->getBitCount()\n\t%i, %i");
+          }
+          if ((s_transientsCollisionMP_SetupTiles.array[uVar6] & uVar5) != 0) {
+            pcVar2 = va("%s is Loaded/Shutting down and costs %i pages, %i bytes");
+            pvVar8 = &colorDkGreen;
+            goto LAB_14044723b;
+          }
+        }
+      }
+      else {
+        if (0x3ff < uVar4) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                             "pos < impl()->getBitCount()\n\t%i, %i");
+        }
+        if ((s_transientsCollisionMP_SetupTiles.array[uVar6] & uVar5) != 0) goto LAB_140447171;
+        pcVar2 = va("%s is Loaded/Setting up and costs %i pages, %i bytes");
+        pvVar8 = &colorGreen;
+LAB_14044723b:
+        CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,pvVar8);
+        *y = fVar7 + *y;
+      }
+      uVar3 = (ulonglong)(uVar4 + 1);
+      uVar5 = s_transientsCollisionMP_NumTiles;
+    } while (uVar4 + 1 < s_transientsCollisionMP_NumTiles);
+  }
+  uVar3 = 0;
+  if ((s_transientsCollisionMP_SetupRequestedAllTiles == false) &&
+     (s_transientsCollisionMP_SetupAllTiles == false)) {
+    if (s_transientsCollisionMP_LoadRequestedAllTiles == false) {
+      if (s_transientsCollisionMP_LoadedAllTiles == false) goto LAB_140447368;
+      Com_sprintf(local_98,0x40,"%s_cg_ls_tr");
+      pcVar2 = va("%s is Unloading and costs %i pages, %i bytes");
+      pvVar8 = &colorDkYellow;
+    }
+    else {
+      if (s_transientsCollisionMP_LoadedAllTiles != false) goto LAB_140447368;
+      Com_sprintf(local_d8,0x40,"%s_cg_ls_tr");
+      pcVar2 = va("%s is Loading and costs %i pages, %i bytes");
+      pvVar8 = &colorYellow;
+    }
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,pvVar8);
+    uVar5 = s_transientsCollisionMP_NumTiles;
+    *y = fVar7 + *y;
+  }
+LAB_140447368:
   uVar4 = 0;
-  uVar6 = 0;
   if (uVar5 != 0) {
     do {
-      uVar5 = (uint)uVar4;
-      CL_TransientsCollisionMP_GetTileCost(uVar5,bVar2);
-      Com_sprintf(local_258,0x40,"%s_cg_%05u_tr");
+      uVar5 = (uint)uVar3;
+      CL_TransientsCollisionMP_GetTileCost(uVar5,isPreloading);
+      Com_sprintf(local_218,0x40,"%s_cg_%05u_tr");
       if (0x3ff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar7 = uVar4 >> 5;
-      uVar6 = 0x80000000 >> ((byte)uVar4 & 0x1f);
-      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar7] & uVar6) == 0) {
-LAB_140447171:
+      uVar6 = uVar3 >> 5;
+      uVar4 = 0x80000000 >> ((byte)uVar3 & 0x1f);
+      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar6] & uVar4) == 0) {
         if (0x3ff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar7] & uVar6) == 0) {
+        if ((s_transientsCollisionMP_SetupTiles.array[uVar6] & uVar4) != 0) goto LAB_140447526;
+        if (0x3ff < uVar5) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                             "pos < impl()->getBitCount()\n\t%i, %i");
+        }
+        if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar6] & uVar4) == 0)
+        goto LAB_140447526;
+        if (0x3ff < uVar5) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                             "pos < impl()->getBitCount()\n\t%i, %i");
+        }
+        if ((s_transientsCollisionMP_LoadedTiles.array[uVar6] & uVar4) != 0) goto LAB_140447526;
+        pcVar2 = va("%s is Loading and costs %i pages, %i bytes");
+        pvVar8 = &colorYellow;
+LAB_140447698:
+        CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,pvVar8);
+        *y = fVar7 + *y;
+      }
+      else {
+LAB_140447526:
+        if (0x3ff < uVar5) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
+                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
+                             "pos < impl()->getBitCount()\n\t%i, %i");
+        }
+        if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar6] & uVar4) == 0) {
           if (0x3ff < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_transientsCollisionMP_SetupTiles.array[uVar7] & uVar6) != 0) {
-            pcVar3 = va("%s is Loaded/Shutting down and costs %i pages, %i bytes");
-            pvVar9 = &colorDkGreen;
-            goto LAB_14044723b;
-          }
-        }
-      }
-      else {
-        if (0x3ff < uVar5) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                             "pos < impl()->getBitCount()\n\t%i, %i");
-        }
-        if ((s_transientsCollisionMP_SetupTiles.array[uVar7] & uVar6) != 0) goto LAB_140447171;
-        pcVar3 = va("%s is Loaded/Setting up and costs %i pages, %i bytes");
-        pvVar9 = &colorGreen;
-LAB_14044723b:
-        CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,pvVar9);
-        *param_3 = fVar8 + *param_3;
-      }
-      uVar4 = (ulonglong)(uVar5 + 1);
-      uVar6 = s_transientsCollisionMP_NumTiles;
-    } while (uVar5 + 1 < s_transientsCollisionMP_NumTiles);
-  }
-  uVar4 = 0;
-  if ((s_transientsCollisionMP_SetupRequestedAllTiles == false) &&
-     (s_transientsCollisionMP_SetupAllTiles == false)) {
-    if (s_transientsCollisionMP_LoadRequestedAllTiles == false) {
-      if (s_transientsCollisionMP_LoadedAllTiles == false) goto LAB_140447368;
-      Com_sprintf(local_98,0x40,"%s_cg_ls_tr");
-      pcVar3 = va("%s is Unloading and costs %i pages, %i bytes");
-      pvVar9 = &colorDkYellow;
-    }
-    else {
-      if (s_transientsCollisionMP_LoadedAllTiles != false) goto LAB_140447368;
-      Com_sprintf(local_d8,0x40,"%s_cg_ls_tr");
-      pcVar3 = va("%s is Loading and costs %i pages, %i bytes");
-      pvVar9 = &colorYellow;
-    }
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,pvVar9);
-    uVar6 = s_transientsCollisionMP_NumTiles;
-    *param_3 = fVar8 + *param_3;
-  }
-LAB_140447368:
-  uVar5 = 0;
-  if (uVar6 != 0) {
-    do {
-      uVar6 = (uint)uVar4;
-      CL_TransientsCollisionMP_GetTileCost(uVar6,bVar2);
-      Com_sprintf(local_218,0x40,"%s_cg_%05u_tr");
-      if (0x3ff < uVar6) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                           ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                           "pos < impl()->getBitCount()\n\t%i, %i");
-      }
-      uVar7 = uVar4 >> 5;
-      uVar5 = 0x80000000 >> ((byte)uVar4 & 0x1f);
-      if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar7] & uVar5) == 0) {
-        if (0x3ff < uVar6) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                             "pos < impl()->getBitCount()\n\t%i, %i");
-        }
-        if ((s_transientsCollisionMP_SetupTiles.array[uVar7] & uVar5) != 0) goto LAB_140447526;
-        if (0x3ff < uVar6) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                             "pos < impl()->getBitCount()\n\t%i, %i");
-        }
-        if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar7] & uVar5) == 0)
-        goto LAB_140447526;
-        if (0x3ff < uVar6) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                             "pos < impl()->getBitCount()\n\t%i, %i");
-        }
-        if ((s_transientsCollisionMP_LoadedTiles.array[uVar7] & uVar5) != 0) goto LAB_140447526;
-        pcVar3 = va("%s is Loading and costs %i pages, %i bytes");
-        pvVar9 = &colorYellow;
-LAB_140447698:
-        CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,pvVar9);
-        *param_3 = fVar8 + *param_3;
-      }
-      else {
-LAB_140447526:
-        if (0x3ff < uVar6) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                             ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                             "pos < impl()->getBitCount()\n\t%i, %i");
-        }
-        if ((s_transientsCollisionMP_SetupRequestedTiles.array[uVar7] & uVar5) == 0) {
-          if (0x3ff < uVar6) {
-                    /* WARNING: Subroutine does not return */
-            CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
-                               ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
-                               "pos < impl()->getBitCount()\n\t%i, %i");
-          }
-          if ((s_transientsCollisionMP_SetupTiles.array[uVar7] & uVar5) == 0) {
-            if (0x3ff < uVar6) {
+          if ((s_transientsCollisionMP_SetupTiles.array[uVar6] & uVar4) == 0) {
+            if (0x3ff < uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar7] & uVar5) == 0) {
-              if (0x3ff < uVar6) {
+            if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar6] & uVar4) == 0) {
+              if (0x3ff < uVar5) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              if ((s_transientsCollisionMP_LoadedTiles.array[uVar7] & uVar5) != 0) {
-                pcVar3 = va("%s is Unloading and costs %i pages, %i bytes");
-                pvVar9 = &colorDkYellow;
+              if ((s_transientsCollisionMP_LoadedTiles.array[uVar6] & uVar4) != 0) {
+                pcVar2 = va("%s is Unloading and costs %i pages, %i bytes");
+                pvVar8 = &colorDkYellow;
                 goto LAB_140447698;
               }
             }
           }
         }
       }
-      uVar4 = (ulonglong)(uVar6 + 1);
-      uVar5 = s_transientsCollisionMP_NumTiles;
-    } while (uVar6 + 1 < s_transientsCollisionMP_NumTiles);
+      uVar3 = (ulonglong)(uVar5 + 1);
+      uVar4 = s_transientsCollisionMP_NumTiles;
+    } while (uVar5 + 1 < s_transientsCollisionMP_NumTiles);
   }
-  uVar4 = 0;
+  uVar3 = 0;
   if ((s_transientsCollisionMP_LoadedAllTiles == false) &&
      (s_transientsCollisionMP_LoadRequestedAllTiles == false)) {
     Com_sprintf(local_298,0x40,"%s_cg_ls_tr");
-    pcVar3 = va("%s is Unloaded and costs %i pages, %i bytes");
-    CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorRed);
-    uVar5 = s_transientsCollisionMP_NumTiles;
-    *param_3 = fVar8 + *param_3;
+    pcVar2 = va("%s is Unloaded and costs %i pages, %i bytes");
+    CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorRed);
+    uVar4 = s_transientsCollisionMP_NumTiles;
+    *y = fVar7 + *y;
   }
-  if (uVar5 != 0) {
+  if (uVar4 != 0) {
     do {
-      uVar1 = s_transientsCollisionMP_SortedTileIndices[uVar4];
-      if (uVar5 <= uVar1) {
+      uVar1 = s_transientsCollisionMP_SortedTileIndices[uVar3];
+      if (uVar4 <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                            ,0x6b2,ASSERT_TYPE_ASSERT,
@@ -3228,7 +3228,7 @@ LAB_140447526:
                            "tileIdx doesn\'t index s_transientsCollisionMP_NumTiles\n\t%i not in [0, %i)"
                           );
       }
-      CL_TransientsCollisionMP_GetTileCost((uint)uVar1,bVar2);
+      CL_TransientsCollisionMP_GetTileCost((uint)uVar1,isPreloading);
       Com_sprintf(local_298,0x40,"%s_cg_%05u_tr");
       if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3236,23 +3236,23 @@ LAB_140447526:
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar5 = 0x80000000 >> ((byte)uVar1 & 0x1f);
-      if ((s_transientsCollisionMP_LoadedTiles.array[uVar1 >> 5] & uVar5) == 0) {
+      uVar4 = 0x80000000 >> ((byte)uVar1 & 0x1f);
+      if ((s_transientsCollisionMP_LoadedTiles.array[uVar1 >> 5] & uVar4) == 0) {
         if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1 >> 5] & uVar5) == 0) {
-          pcVar3 = va("%s is Unloaded and costs %i pages, %i bytes");
-          CL_TransientsCollisionMP_Debug_DrawString(param_1,*param_2,*param_3,pcVar3,&colorRed);
-          *param_3 = fVar8 + *param_3;
+        if ((s_transientsCollisionMP_LoadRequestedTiles.array[uVar1 >> 5] & uVar4) == 0) {
+          pcVar2 = va("%s is Unloaded and costs %i pages, %i bytes");
+          CL_TransientsCollisionMP_Debug_DrawString(scrPlace,*x,*y,pcVar2,&colorRed);
+          *y = fVar7 + *y;
         }
       }
       local_2c0 = local_2c0 + 1;
-      uVar4 = (ulonglong)local_2c0;
-      uVar5 = s_transientsCollisionMP_NumTiles;
+      uVar3 = (ulonglong)local_2c0;
+      uVar4 = s_transientsCollisionMP_NumTiles;
     } while (local_2c0 < s_transientsCollisionMP_NumTiles);
   }
   return;
@@ -3269,45 +3269,45 @@ LAB_140447526:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t param_1)
+void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  int iVar3;
-  ScreenPlacement *pSVar4;
-  float fVar5;
-  float fVar6;
+  int line;
+  ScreenPlacement *scrPlace;
+  float fVar3;
+  float x;
   float local_res8 [2];
   float local_res10 [2];
-  char *pcVar7;
+  char *fmt;
   
   pdVar1 = DVARINT_cl_transientCollision_debugDisplayOffsetX;
-  if (LOCAL_CLIENT_COUNT < param_1) {
+  if (LOCAL_CLIENT_COUNT < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                        ,0x6de,ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= 2)","%s");
   }
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar4 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar3 = 0x7f;
-        pcVar7 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar3 = 0x82;
-        pcVar7 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                         ASSERT_TYPE_ASSERT,"",pcVar7);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar4 = scrPlaceViewDisplay + (int)param_1;
-    if (pSVar4 == (ScreenPlacement *)0x0) {
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
+    if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_collision_mp.cpp"
                          ,0x6e2,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
@@ -3320,9 +3320,9 @@ void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_cl_transientCollision_debugDisplayOffsetX);
   pdVar2 = DVARINT_cl_transientCollision_debugDisplayOffsetY;
-  fVar5 = 8.0;
-  fVar6 = (float)(pdVar1->current).integer + 8.0;
-  local_res8[0] = fVar6;
+  fVar3 = 8.0;
+  x = (float)(pdVar1->current).integer + 8.0;
+  local_res8[0] = x;
   if (DVARINT_cl_transientCollision_debugDisplayOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3330,8 +3330,8 @@ void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_cl_transientCollision_debugDisplayOffsetY);
   pdVar1 = DVARBOOL_cl_transientCollision_EnableStreamingUpdates;
-  fVar5 = (float)(pdVar2->current).integer + fVar5;
-  local_res10[0] = fVar5;
+  fVar3 = (float)(pdVar2->current).integer + fVar3;
+  local_res10[0] = fVar3;
   if (DVARBOOL_cl_transientCollision_EnableStreamingUpdates == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3340,9 +3340,8 @@ void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t param_1)
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientCollision_EnableStreamingUpdates);
   if ((pdVar1->current).enabled == false) {
     CL_TransientsCollisionMP_Debug_DrawString
-              (pSVar4,fVar6,fVar5,"MP Collision Transients position streaming disabled",&colorWhite)
-    ;
-    local_res10[0] = fVar5 + 6.0;
+              (scrPlace,x,fVar3,"MP Collision Transients position streaming disabled",&colorWhite);
+    local_res10[0] = fVar3 + 6.0;
   }
   pdVar1 = DVARBOOL_cl_transientCollision_Overlay;
   if (DVARBOOL_cl_transientCollision_Overlay == (dvar_t *)0x0) {
@@ -3352,10 +3351,10 @@ void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientCollision_Overlay);
   if ((pdVar1->current).enabled != false) {
-    CL_TransientsCollisionMP_Debug_DrawTitle(pSVar4,local_res8,local_res10,param_1);
+    CL_TransientsCollisionMP_Debug_DrawTitle(scrPlace,local_res8,local_res10,localClientNum);
     local_res8[0] = local_res8[0] + 6.0;
-    CL_TransientsCollisionMP_Debug_DrawMinimap(pSVar4,local_res8,local_res10,param_1);
-    CL_TransientsCollisionMP_Debug_DrawMemorySummary(pSVar4,local_res8,local_res10);
+    CL_TransientsCollisionMP_Debug_DrawMinimap(scrPlace,local_res8,local_res10,localClientNum);
+    CL_TransientsCollisionMP_Debug_DrawMemorySummary(scrPlace,local_res8,local_res10);
   }
   pdVar1 = DVARBOOL_cl_transientCollision_debugDump;
   if (DVARBOOL_cl_transientCollision_debugDump == (dvar_t *)0x0) {
@@ -3373,7 +3372,7 @@ void __cdecl CL_TransientsCollisionMP_Debug_Draw(LocalClientNum_t param_1)
 
 // 14044D040  sscanf_s  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:2300)
 
-int __cdecl sscanf_s(char *param_1,char *param_2)
+int __cdecl sscanf_s(char *_Buffer,char *_Format)
 
 {
   int iVar1;
@@ -3381,7 +3380,7 @@ int __cdecl sscanf_s(char *param_1,char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_scanf_options();
-  iVar1 = __stdio_common_vsscanf(*puVar2 | 1,param_1,0xffffffffffffffff,param_2,0,local_res18);
+  iVar1 = __stdio_common_vsscanf(*puVar2 | 1,_Buffer,0xffffffffffffffff,_Format,0,local_res18);
   return iVar1;
 }
 

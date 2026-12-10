@@ -31,7 +31,7 @@ void __cdecl _dynamic_initializer_for__s_trackerTask__(void)
 
 /* WARNING: Enum "trackerColType_e": Some values do not have unique names */
 
-trackerColType_e __cdecl LiveTracker_GetColType(trackerColumn_e param_1)
+trackerColType_e __cdecl LiveTracker_GetColType(trackerColumn_e col)
 
 {
   trackerColType_e tVar1;
@@ -59,43 +59,43 @@ trackerColType_e __cdecl LiveTracker_GetColType(trackerColumn_e param_1)
 
 /* WARNING: Enum "trackerColType_e": Some values do not have unique names */
 
-int __cdecl LiveTracker_SetItem(int param_1,trackerColumn_e param_2,ulong64 param_3,int param_4)
+int __cdecl LiveTracker_SetItem(int queuePos,trackerColumn_e col,ulong64 ent,int val)
 
 {
   int *piVar1;
   int iVar2;
   trackerColType_e tVar3;
   
-  if (TRACKER_LEADERBOARD_OFFENSIVE_CLANTAG < param_2) {
+  if (TRACKER_LEADERBOARD_OFFENSIVE_CLANTAG < col) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_tracker.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( col ) < (unsigned)( TRACKER_END_COLUMNS )",
                        "col doesn\'t index TRACKER_END_COLUMNS\n\t%i not in [0, %i)");
   }
-  if ((uint)param_1 < 0x60) {
-    if (((param_2 < TRACKER_END_COLUMNS) && ((uint)param_1 < 0x60)) &&
-       (tVar3 = LiveTracker_GetColType(param_2), tVar3 != TRACKER_COLTYPE_INVALID)) {
+  if ((uint)queuePos < 0x60) {
+    if (((col < TRACKER_END_COLUMNS) && ((uint)queuePos < 0x60)) &&
+       (tVar3 = LiveTracker_GetColType(col), tVar3 != TRACKER_COLTYPE_INVALID)) {
       if (-1 < (int)tVar3) {
         if ((int)tVar3 < 2) {
-          s_trackerQueue.items[param_1].val = param_4;
-          s_trackerQueue.items[param_1].type = TRACKER_COLTYPE_REPLACE;
+          s_trackerQueue.items[queuePos].val = val;
+          s_trackerQueue.items[queuePos].type = TRACKER_COLTYPE_REPLACE;
         }
         else if (tVar3 == TRACKER_COLTYPE_ADD) {
-          piVar1 = &s_trackerQueue.items[param_1].val;
-          *piVar1 = *piVar1 + param_4;
-          s_trackerQueue.items[param_1].type = TRACKER_COLTYPE_ADD;
+          piVar1 = &s_trackerQueue.items[queuePos].val;
+          *piVar1 = *piVar1 + val;
+          s_trackerQueue.items[queuePos].type = TRACKER_COLTYPE_ADD;
         }
         else if (tVar3 == TRACKER_COLTYPE_END) {
-          iVar2 = s_trackerQueue.items[param_1].val;
-          s_trackerQueue.items[param_1].type = TRACKER_COLTYPE_END;
-          if (param_4 < iVar2) {
-            param_4 = s_trackerQueue.items[param_1].val;
+          iVar2 = s_trackerQueue.items[queuePos].val;
+          s_trackerQueue.items[queuePos].type = TRACKER_COLTYPE_END;
+          if (val < iVar2) {
+            val = s_trackerQueue.items[queuePos].val;
           }
-          s_trackerQueue.items[param_1].val = param_4;
+          s_trackerQueue.items[queuePos].val = val;
         }
       }
-      s_trackerQueue.items[param_1].col = (short)param_2;
-      s_trackerQueue.items[param_1].ent = param_3;
+      s_trackerQueue.items[queuePos].col = (short)col;
+      s_trackerQueue.items[queuePos].ent = ent;
       if (s_trackerQueue.dirty == false) {
         s_trackerQueue.lastUploadTime = Sys_Milliseconds();
       }
@@ -115,7 +115,7 @@ int __cdecl LiveTracker_SetItem(int param_1,trackerColumn_e param_2,ulong64 para
 
 // 1419D0770  LiveTracker_GetColumnByName  (online/live_tracker.cpp:169)
 
-trackerColumn_e __cdecl LiveTracker_GetColumnByName(char *param_1)
+trackerColumn_e __cdecl LiveTracker_GetColumnByName(char *name)
 
 {
   trackerColumn_e tVar1;
@@ -128,7 +128,7 @@ trackerColumn_e __cdecl LiveTracker_GetColumnByName(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_tracker.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  _Str = StringTable_Lookup(local_res10[0],1,param_1,0);
+  _Str = StringTable_Lookup(local_res10[0],1,name,0);
   if ((_Str != (char *)0x0) && (*_Str != '\0')) {
     tVar1 = atoi(_Str);
     if (99 < tVar1) {
@@ -149,64 +149,64 @@ trackerColumn_e __cdecl LiveTracker_GetColumnByName(char *param_1)
 
 /* WARNING: Enum "trackerColType_e": Some values do not have unique names */
 
-int __cdecl LiveTracker_WriteByID(trackerColumn_e param_1,ulong64 param_2,int param_3)
+int __cdecl LiveTracker_WriteByID(trackerColumn_e col,ulong64 ent,int val)
 
 {
   ulong64 uVar1;
   trackerColType_e tVar2;
-  uint uVar3;
-  trackerQueue_s *ptVar4;
-  int iVar5;
-  int iVar6;
+  uint val_00;
+  trackerQueue_s *ptVar3;
+  int queuePos;
+  int iVar4;
   
-  if (param_2 == 0) {
+  if (ent == 0) {
     Com_PrintError(0x19,"Tracker: entity id is invalid.\n");
     return 0;
   }
-  ptVar4 = &s_trackerQueue;
-  iVar5 = -1;
-  iVar6 = 0;
+  ptVar3 = &s_trackerQueue;
+  queuePos = -1;
+  iVar4 = 0;
   do {
-    uVar1 = ptVar4->items[0].ent;
-    if ((uVar1 == param_2) && ((int)ptVar4->items[0].col == param_1)) {
-      iVar6 = LiveTracker_SetItem(iVar6,param_1,param_2,param_3);
-      if (iVar6 != 0) goto LAB_1419d1633;
+    uVar1 = ptVar3->items[0].ent;
+    if ((uVar1 == ent) && ((int)ptVar3->items[0].col == col)) {
+      iVar4 = LiveTracker_SetItem(iVar4,col,ent,val);
+      if (iVar4 != 0) goto LAB_1419d1633;
       break;
     }
-    if ((iVar5 == -1) && (uVar1 == 0)) {
-      iVar5 = iVar6;
+    if ((queuePos == -1) && (uVar1 == 0)) {
+      queuePos = iVar4;
     }
-    iVar6 = iVar6 + 1;
-    ptVar4 = (trackerQueue_s *)(ptVar4->items + 1);
-  } while (iVar6 < 0x60);
-  if (iVar5 == -1) {
+    iVar4 = iVar4 + 1;
+    ptVar3 = (trackerQueue_s *)(ptVar3->items + 1);
+  } while (iVar4 < 0x60);
+  if (queuePos == -1) {
     Com_PrintError(0x19,"Tracker: Queue full. Could not add entry col %d, val %d for entity %zu.\n")
     ;
-    iVar6 = 0;
+    iVar4 = 0;
   }
   else {
-    iVar6 = LiveTracker_SetItem(iVar5,param_1,param_2,param_3);
-    if (iVar6 != 0) {
+    iVar4 = LiveTracker_SetItem(queuePos,col,ent,val);
+    if (iVar4 != 0) {
 LAB_1419d1633:
-      if (((int)param_1 < 0x11) &&
-         (tVar2 = LiveTracker_GetColType(param_1 + TRACKER_LEADERBOARD_MAX_WRITES),
+      if (((int)col < 0x11) &&
+         (tVar2 = LiveTracker_GetColType(col + TRACKER_LEADERBOARD_MAX_WRITES),
          tVar2 == TRACKER_COLTYPE_AUTOTIMESTAMP)) {
-        uVar3 = LiveStorage_GetUTC();
-        iVar6 = LiveTracker_WriteByID(param_1 + TRACKER_LEADERBOARD_MAX_WRITES,param_2,uVar3);
+        val_00 = LiveStorage_GetUTC();
+        iVar4 = LiveTracker_WriteByID(col + TRACKER_LEADERBOARD_MAX_WRITES,ent,val_00);
       }
     }
   }
-  return iVar6;
+  return iVar4;
 }
 
 
 // 1419D16E0  LiveTracker_WriteByName  (online/live_tracker.cpp:254)
 
-int __cdecl LiveTracker_WriteByName(char *param_1,ulong64 param_2,int param_3)
+int __cdecl LiveTracker_WriteByName(char *colName,ulong64 ent,int val)
 
 {
-  trackerColumn_e tVar1;
-  int iVar2;
+  trackerColumn_e col;
+  int iVar1;
   char *_Str;
   StringTable *local_res20;
   
@@ -216,7 +216,7 @@ int __cdecl LiveTracker_WriteByName(char *param_1,ulong64 param_2,int param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_tracker.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  _Str = StringTable_Lookup(local_res20,1,param_1,0);
+  _Str = StringTable_Lookup(local_res20,1,colName,0);
   if (_Str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_tracker.cpp",0x10e,
@@ -227,20 +227,20 @@ int __cdecl LiveTracker_WriteByName(char *param_1,ulong64 param_2,int param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_tracker.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(*strColNum)","%s");
   }
-  tVar1 = atoi(_Str);
-  if (99 < tVar1) {
+  col = atoi(_Str);
+  if (99 < col) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_tracker.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(unsigned)( col ) < (unsigned)( ( 6099 - 6000 + 1 ) )",
                        "col doesn\'t index TRACKER_MAX_COLS\n\t%i not in [0, %i)");
   }
-  if (tVar1 < 100) {
-    iVar2 = LiveTracker_WriteByID(tVar1,param_2,param_3);
+  if (col < 100) {
+    iVar1 = LiveTracker_WriteByID(col,ent,val);
   }
   else {
-    iVar2 = 0;
+    iVar1 = 0;
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -248,76 +248,76 @@ int __cdecl LiveTracker_WriteByName(char *param_1,ulong64 param_2,int param_3)
 
 /* WARNING: Enum "trackerColType_e": Some values do not have unique names */
 
-int __cdecl LiveTracker_WriteForAllLocalUsers(trackerColumn_e param_1,int param_2)
+int __cdecl LiveTracker_WriteForAllLocalUsers(trackerColumn_e col,int val)
 
 {
   ulong64 uVar1;
   bool bVar2;
   trackerColType_e tVar3;
-  uint uVar4;
+  uint val_00;
   XUID this;
-  ulong64 uVar5;
-  trackerQueue_s *ptVar6;
+  ulong64 ent;
+  trackerQueue_s *ptVar4;
+  int queuePos;
+  int iVar5;
+  int iVar6;
+  int controllerIndex;
   int iVar7;
-  int iVar8;
-  int iVar9;
-  int iVar10;
-  int iVar11;
   undefined1 local_res18 [8];
   
-  iVar11 = 0;
-  iVar10 = iVar11;
-  iVar9 = iVar11;
+  iVar7 = 0;
+  controllerIndex = iVar7;
+  iVar6 = iVar7;
   do {
-    bVar2 = Live_IsUserSignedInToDemonware(iVar10);
+    bVar2 = Live_IsUserSignedInToDemonware(controllerIndex);
     if (bVar2) {
       this = Live_GetXuid((int)local_res18);
-      uVar5 = XUID::GetUniversalId(this.m_id);
-      if (uVar5 == 0) {
+      ent = XUID::GetUniversalId(this.m_id);
+      if (ent == 0) {
         Com_PrintError(0x19,"Tracker: entity id is invalid.\n");
       }
       else {
-        iVar7 = -1;
-        ptVar6 = &s_trackerQueue;
-        iVar8 = iVar11;
+        queuePos = -1;
+        ptVar4 = &s_trackerQueue;
+        iVar5 = iVar7;
         do {
-          uVar1 = ptVar6->items[0].ent;
-          if ((uVar1 == uVar5) && ((int)ptVar6->items[0].col == param_1)) {
-            iVar8 = LiveTracker_SetItem(iVar8,param_1,uVar5,param_2);
-            if (iVar8 != 0) goto LAB_1419d1995;
+          uVar1 = ptVar4->items[0].ent;
+          if ((uVar1 == ent) && ((int)ptVar4->items[0].col == col)) {
+            iVar5 = LiveTracker_SetItem(iVar5,col,ent,val);
+            if (iVar5 != 0) goto LAB_1419d1995;
             break;
           }
-          if ((iVar7 == -1) && (uVar1 == 0)) {
-            iVar7 = iVar8;
+          if ((queuePos == -1) && (uVar1 == 0)) {
+            queuePos = iVar5;
           }
-          iVar8 = iVar8 + 1;
-          ptVar6 = (trackerQueue_s *)(ptVar6->items + 1);
-        } while (iVar8 < 0x60);
-        if (iVar7 == -1) {
+          iVar5 = iVar5 + 1;
+          ptVar4 = (trackerQueue_s *)(ptVar4->items + 1);
+        } while (iVar5 < 0x60);
+        if (queuePos == -1) {
           Com_PrintError(0x19,
                          "Tracker: Queue full. Could not add entry col %d, val %d for entity %zu.\n"
                         );
         }
         else {
-          iVar8 = LiveTracker_SetItem(iVar7,param_1,uVar5,param_2);
-          if (iVar8 != 0) {
+          iVar5 = LiveTracker_SetItem(queuePos,col,ent,val);
+          if (iVar5 != 0) {
 LAB_1419d1995:
-            if (((int)param_1 < 0x11) &&
-               (tVar3 = LiveTracker_GetColType(param_1 + TRACKER_LEADERBOARD_MAX_WRITES),
+            if (((int)col < 0x11) &&
+               (tVar3 = LiveTracker_GetColType(col + TRACKER_LEADERBOARD_MAX_WRITES),
                tVar3 == TRACKER_COLTYPE_AUTOTIMESTAMP)) {
-              uVar4 = LiveStorage_GetUTC();
-              iVar8 = LiveTracker_WriteByID(param_1 + TRACKER_LEADERBOARD_MAX_WRITES,uVar5,uVar4);
+              val_00 = LiveStorage_GetUTC();
+              iVar5 = LiveTracker_WriteByID(col + TRACKER_LEADERBOARD_MAX_WRITES,ent,val_00);
             }
-            if (iVar8 != 0) goto LAB_1419d19e0;
+            if (iVar5 != 0) goto LAB_1419d19e0;
           }
         }
       }
-      iVar9 = 1;
+      iVar6 = 1;
     }
 LAB_1419d19e0:
-    iVar10 = iVar10 + 1;
-    if (7 < iVar10) {
-      return (int)(iVar9 == 0);
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
+      return (int)(iVar6 == 0);
     }
   } while( true );
 }
@@ -327,27 +327,27 @@ LAB_1419d19e0:
 
 int __cdecl
 LiveTracker_WriteForUserAndHost
-          (int param_1,trackerColumn_e param_2,trackerColumn_e param_3,int param_4)
+          (int controllerIndex,trackerColumn_e userCol,trackerColumn_e hostCol,int val)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  XUID XVar4;
-  ulong64 uVar5;
+  XUID xuid;
+  ulong64 uVar4;
   XUID local_38;
   XUID local_30;
   undefined1 local_28 [16];
   
   XUID::XUID(&local_38);
   XUID::XUID(&local_30);
-  bVar2 = Live_IsSignedIn(param_1);
+  bVar2 = Live_IsSignedIn(controllerIndex);
   bVar1 = false;
   if (bVar2) {
-    XVar4 = Live_GetXuid((int)local_28);
-    XUID::operator=(&local_38,(XUID *)XVar4.m_id);
-    uVar5 = XUID::GetUniversalId(&local_38);
-    iVar3 = LiveTracker_WriteByID(param_2,uVar5,param_4);
+    xuid = Live_GetXuid((int)local_28);
+    XUID::operator=(&local_38,(XUID *)xuid.m_id);
+    uVar4 = XUID::GetUniversalId(&local_38);
+    iVar3 = LiveTracker_WriteByID(userCol,uVar4,val);
     bVar1 = false;
     if (iVar3 == 0) {
       bVar1 = true;
@@ -355,8 +355,8 @@ LiveTracker_WriteForUserAndHost
   }
   iVar3 = Lobby_GetHostXuid(&local_30);
   if (iVar3 != 0) {
-    uVar5 = XUID::GetUniversalId(&local_30);
-    iVar3 = LiveTracker_WriteByID(param_3,uVar5,param_4);
+    uVar4 = XUID::GetUniversalId(&local_30);
+    iVar3 = LiveTracker_WriteByID(hostCol,uVar4,val);
     if (iVar3 == 0) {
       bVar1 = true;
     }
@@ -372,7 +372,7 @@ LiveTracker_WriteForUserAndHost
 
 /* WARNING: Enum "trackerColType_e": Some values do not have unique names */
 
-void __cdecl LiveTracker_Process(int param_1)
+void __cdecl LiveTracker_Process(int localControllerIndex)
 
 {
   short sVar1;
@@ -384,7 +384,7 @@ void __cdecl LiveTracker_Process(int param_1)
   int iVar7;
   int *piVar8;
   
-  DVar6 = dwGetLogOnStatus(param_1);
+  DVar6 = dwGetLogOnStatus(localControllerIndex);
   if ((DVar6 == DW_LIVE_CONNECTED) && (s_trackerQueue.dirty != false)) {
     iVar7 = Sys_Milliseconds();
     if (s_trackerQueue.lastUploadTime + 20000 <= iVar7) {
@@ -451,7 +451,7 @@ LAB_1419d111c:
           piVar8 = piVar8 + 6;
         } while ((longlong)piVar8 < 0x150a542b0);
         if (0 < iVar7) {
-          LB_UploadTrackersToLeaderboard(param_1,s_trackerTask.statsInfo,iVar7);
+          LB_UploadTrackersToLeaderboard(localControllerIndex,s_trackerTask.statsInfo,iVar7);
         }
         if (!bVar5) {
           Com_Printf(0x19,"Tracker: Queue uploaded successfully.\n");
@@ -469,19 +469,19 @@ LAB_1419d111c:
 // global enable_recordRecentActivity 150a508d8 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a508d8 40 1
 
-void __cdecl LiveTracker_RecordRecentlyActive(int param_1)
+void __cdecl LiveTracker_RecordRecentlyActive(int localControllerIndex)
 
 {
-  uint uVar1;
+  uint val;
   XUID this;
-  ulong64 uVar2;
+  ulong64 ent;
   undefined1 local_res10 [24];
   
   if ((enable_recordRecentActivity->current).integer != 0) {
-    uVar1 = LiveStorage_GetUTC();
+    val = LiveStorage_GetUTC();
     this = Live_GetXuid((int)local_res10);
-    uVar2 = XUID::GetUniversalId(this.m_id);
-    LiveTracker_WriteByID(TRACKER_LEADERBOARD_RECENT_ACTIVITY,uVar2,uVar1);
+    ent = XUID::GetUniversalId(this.m_id);
+    LiveTracker_WriteByID(TRACKER_LEADERBOARD_RECENT_ACTIVITY,ent,val);
   }
   return;
 }
@@ -494,9 +494,9 @@ void __cdecl LiveTracker_UpdateCmd(void)
 {
   int iVar1;
   XUID this;
-  ulong64 uVar2;
-  char *pcVar3;
-  int iVar4;
+  ulong64 ent;
+  char *pcVar2;
+  int argIndex;
   undefined1 local_res8 [8];
   
   iVar1 = Cmd_Argc();
@@ -508,17 +508,17 @@ void __cdecl LiveTracker_UpdateCmd(void)
         iVar1 = Cmd_ArgInt(2);
         Cmd_LocalControllerIndex();
         this = Live_GetXuid((int)local_res8);
-        uVar2 = XUID::GetUniversalId(this.m_id);
-        iVar4 = 1;
+        ent = XUID::GetUniversalId(this.m_id);
+        argIndex = 1;
       }
       else {
         iVar1 = Cmd_ArgInt(3);
-        pcVar3 = Cmd_Argv(1);
-        uVar2 = I_atoui64(pcVar3);
-        iVar4 = 2;
+        pcVar2 = Cmd_Argv(1);
+        ent = I_atoui64(pcVar2);
+        argIndex = 2;
       }
-      pcVar3 = Cmd_Argv(iVar4);
-      iVar1 = LiveTracker_WriteByName(pcVar3,uVar2,iVar1);
+      pcVar2 = Cmd_Argv(argIndex);
+      iVar1 = LiveTracker_WriteByName(pcVar2,ent,iVar1);
       if (iVar1 == 0) {
         Com_PrintError(0x19,"Tracker: Write failed.\n");
       }
@@ -540,21 +540,21 @@ void __cdecl LiveTracker_AddStressTestCmd(void)
 {
   trackerColType_e tVar1;
   XUID this;
-  ulong64 uVar2;
-  trackerColumn_e tVar3;
+  ulong64 ent;
+  trackerColumn_e col;
   undefined1 local_res8 [32];
   
-  tVar3 = TRACKER_LEADERBOARD_CACHE_READ_FAILURE;
+  col = TRACKER_LEADERBOARD_CACHE_READ_FAILURE;
   do {
-    tVar1 = LiveTracker_GetColType(tVar3);
+    tVar1 = LiveTracker_GetColType(col);
     if (tVar1 != TRACKER_COLTYPE_AUTOTIMESTAMP) {
       Cmd_LocalControllerIndex();
       this = Live_GetXuid((int)local_res8);
-      uVar2 = XUID::GetUniversalId(this.m_id);
-      LiveTracker_WriteByID(tVar3,uVar2,1);
+      ent = XUID::GetUniversalId(this.m_id);
+      LiveTracker_WriteByID(col,ent,1);
     }
-    tVar3 = tVar3 + TRACKER_LEADERBOARD_MAX_WRITES;
-  } while ((int)tVar3 < 0x12);
+    col = col + TRACKER_LEADERBOARD_MAX_WRITES;
+  } while ((int)col < 0x12);
   s_trackerQueue.lastUploadTime = 0;
   return;
 }

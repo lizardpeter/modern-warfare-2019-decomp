@@ -7,64 +7,64 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_PlayerExtrap_SavePlayerState(playerState_s *param_1,SavedPlayerState *param_2)
+void __cdecl BG_PlayerExtrap_SavePlayerState(playerState_s *ps,SavedPlayerState *outSavedState)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerextrapolation.cpp",9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (SavedPlayerState *)0x0) {
+  if (outSavedState == (SavedPlayerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerextrapolation.cpp",10,
                        ASSERT_TYPE_ASSERT,"(outSavedState)","%s");
   }
-  memset(param_2,0,0xe0);
-  param_2->commandTime = param_1->commandTime;
-  (param_2->origin).v[0] = (param_1->origin).v[0];
-  (param_2->origin).v[1] = (param_1->origin).v[1];
-  (param_2->origin).v[2] = (param_1->origin).v[2];
-  (param_2->angles).v[0] = (param_1->viewangles).v[0];
-  (param_2->angles).v[1] = (param_1->viewangles).v[1];
-  (param_2->angles).v[2] = (param_1->viewangles).v[2];
-  param_2->movementDir = param_1->movementDir;
-  param_2->movementDirPrecise = param_1->movementDirPrecise;
-  param_2->velocityClipDir = param_1->velocityClipDir;
-  param_2->moveSpeedForAnimBlend = param_1->moveSpeedForAnimBlend;
-  *(undefined8 *)param_2->packedBobCycle = *(undefined8 *)param_1->packedBobCycle;
-  param_2->weaponIdleTime = (param_1->weapCommon).weaponIdleTime;
-  param_2->weaponIdleTime2 = (param_1->weapCommon).weaponIdleTime2;
-  (param_2->mountEyePos).v[0] = (param_1->mountState).eyePoint.v[0];
-  (param_2->mountEyePos).v[1] = (param_1->mountState).eyePoint.v[1];
-  (param_2->mountEyePos).v[2] = (param_1->mountState).eyePoint.v[2];
-  (param_2->mountEyePosMover).v[0] = (param_1->mountState).eyePointMover.v[0];
-  (param_2->mountEyePosMover).v[1] = (param_1->mountState).eyePointMover.v[1];
-  (param_2->mountEyePosMover).v[2] = (param_1->mountState).eyePointMover.v[2];
-  param_2->mountFraction = (param_1->mountState).mountFraction;
-  param_2->mountFlags = (param_1->mountState).flags;
-  param_2->doorAngle[0] = param_1->doorState[0].angle;
-  param_2->doorAngle[1] = param_1->doorState[1].angle;
-  (param_2->skydiveState).pitch = (param_1->skydivePlayerState).pitch;
-  (param_2->skydiveState).roll = (param_1->skydivePlayerState).roll;
-  param_2->fWeaponPosFrac = (param_1->weapCommon).fWeaponPosFrac;
-  param_2->fWeaponPosFracIn = (param_1->weapCommon).fWeaponPosFracIn;
-  param_2->fWeaponPosFracMomentum = (param_1->weapCommon).fWeaponPosFracMomentum;
-  param_2->fWeaponPosFracChangeTime = (param_1->weapCommon).fWeaponPosFracChangeTime;
-  param_2->fWeaponPosFracChangeFracVel = (param_1->weapCommon).fWeaponPosFracChangeFracVel;
-  param_2->viewHeightCurrent = param_1->viewHeightCurrent;
-  param_2->viewHeightLerpTime = param_1->viewHeightLerpTime;
-  param_2->viewHeightLerpTarget = param_1->viewHeightLerpTarget;
-  (param_2->vehicleOrigin).v[0] = (param_1->vehicleState).origin.v[0];
-  (param_2->vehicleOrigin).v[1] = (param_1->vehicleState).origin.v[1];
-  (param_2->vehicleOrigin).v[2] = (param_1->vehicleState).origin.v[2];
-  (param_2->vehicleAngles).v[0] = (param_1->vehicleState).angles.v[0];
-  (param_2->vehicleAngles).v[1] = (param_1->vehicleState).angles.v[1];
-  (param_2->vehicleAngles).v[2] = (param_1->vehicleState).angles.v[2];
-  (param_2->vehicleGunAngles).v[0] = (param_1->vehicleState).gunAngles.v[0];
-  (param_2->vehicleGunAngles).v[1] = (param_1->vehicleState).gunAngles.v[1];
-  (param_2->vehicleTilt).v[0] = (param_1->vehicleState).tilt.v[0];
-  (param_2->vehicleTilt).v[1] = (param_1->vehicleState).tilt.v[1];
+  memset(outSavedState,0,0xe0);
+  outSavedState->commandTime = ps->commandTime;
+  (outSavedState->origin).v[0] = (ps->origin).v[0];
+  (outSavedState->origin).v[1] = (ps->origin).v[1];
+  (outSavedState->origin).v[2] = (ps->origin).v[2];
+  (outSavedState->angles).v[0] = (ps->viewangles).v[0];
+  (outSavedState->angles).v[1] = (ps->viewangles).v[1];
+  (outSavedState->angles).v[2] = (ps->viewangles).v[2];
+  outSavedState->movementDir = ps->movementDir;
+  outSavedState->movementDirPrecise = ps->movementDirPrecise;
+  outSavedState->velocityClipDir = ps->velocityClipDir;
+  outSavedState->moveSpeedForAnimBlend = ps->moveSpeedForAnimBlend;
+  *(undefined8 *)outSavedState->packedBobCycle = *(undefined8 *)ps->packedBobCycle;
+  outSavedState->weaponIdleTime = (ps->weapCommon).weaponIdleTime;
+  outSavedState->weaponIdleTime2 = (ps->weapCommon).weaponIdleTime2;
+  (outSavedState->mountEyePos).v[0] = (ps->mountState).eyePoint.v[0];
+  (outSavedState->mountEyePos).v[1] = (ps->mountState).eyePoint.v[1];
+  (outSavedState->mountEyePos).v[2] = (ps->mountState).eyePoint.v[2];
+  (outSavedState->mountEyePosMover).v[0] = (ps->mountState).eyePointMover.v[0];
+  (outSavedState->mountEyePosMover).v[1] = (ps->mountState).eyePointMover.v[1];
+  (outSavedState->mountEyePosMover).v[2] = (ps->mountState).eyePointMover.v[2];
+  outSavedState->mountFraction = (ps->mountState).mountFraction;
+  outSavedState->mountFlags = (ps->mountState).flags;
+  outSavedState->doorAngle[0] = ps->doorState[0].angle;
+  outSavedState->doorAngle[1] = ps->doorState[1].angle;
+  (outSavedState->skydiveState).pitch = (ps->skydivePlayerState).pitch;
+  (outSavedState->skydiveState).roll = (ps->skydivePlayerState).roll;
+  outSavedState->fWeaponPosFrac = (ps->weapCommon).fWeaponPosFrac;
+  outSavedState->fWeaponPosFracIn = (ps->weapCommon).fWeaponPosFracIn;
+  outSavedState->fWeaponPosFracMomentum = (ps->weapCommon).fWeaponPosFracMomentum;
+  outSavedState->fWeaponPosFracChangeTime = (ps->weapCommon).fWeaponPosFracChangeTime;
+  outSavedState->fWeaponPosFracChangeFracVel = (ps->weapCommon).fWeaponPosFracChangeFracVel;
+  outSavedState->viewHeightCurrent = ps->viewHeightCurrent;
+  outSavedState->viewHeightLerpTime = ps->viewHeightLerpTime;
+  outSavedState->viewHeightLerpTarget = ps->viewHeightLerpTarget;
+  (outSavedState->vehicleOrigin).v[0] = (ps->vehicleState).origin.v[0];
+  (outSavedState->vehicleOrigin).v[1] = (ps->vehicleState).origin.v[1];
+  (outSavedState->vehicleOrigin).v[2] = (ps->vehicleState).origin.v[2];
+  (outSavedState->vehicleAngles).v[0] = (ps->vehicleState).angles.v[0];
+  (outSavedState->vehicleAngles).v[1] = (ps->vehicleState).angles.v[1];
+  (outSavedState->vehicleAngles).v[2] = (ps->vehicleState).angles.v[2];
+  (outSavedState->vehicleGunAngles).v[0] = (ps->vehicleState).gunAngles.v[0];
+  (outSavedState->vehicleGunAngles).v[1] = (ps->vehicleState).gunAngles.v[1];
+  (outSavedState->vehicleTilt).v[0] = (ps->vehicleState).tilt.v[0];
+  (outSavedState->vehicleTilt).v[1] = (ps->vehicleState).tilt.v[1];
   return;
 }
 
@@ -90,68 +90,68 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_PlayerExtrap_RestorePlayerState(playerState_s *param_1,SavedPlayerState *param_2)
+void __cdecl BG_PlayerExtrap_RestorePlayerState(playerState_s *ps,SavedPlayerState *savedState)
 
 {
   int iVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerextrapolation.cpp",
                        0x36,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (SavedPlayerState *)0x0) {
+  if (savedState == (SavedPlayerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerextrapolation.cpp",
                        0x37,ASSERT_TYPE_ASSERT,"(savedState)","%s");
   }
-  iVar1 = param_2->commandTime;
+  iVar1 = savedState->commandTime;
   if (iVar1 != 0) {
-    param_1->commandTime = iVar1;
-    param_1->commandTimeInterpolated = iVar1;
-    (param_1->origin).v[0] = (param_2->origin).v[0];
-    (param_1->origin).v[1] = (param_2->origin).v[1];
-    (param_1->origin).v[2] = (param_2->origin).v[2];
-    (param_1->viewangles).v[0] = (param_2->angles).v[0];
-    (param_1->viewangles).v[1] = (param_2->angles).v[1];
-    (param_1->viewangles).v[2] = (param_2->angles).v[2];
-    param_1->movementDir = param_2->movementDir;
-    param_1->movementDirPrecise = param_2->movementDirPrecise;
-    param_1->velocityClipDir = param_2->velocityClipDir;
-    param_1->moveSpeedForAnimBlend = param_2->moveSpeedForAnimBlend;
-    *(undefined8 *)param_1->packedBobCycle = *(undefined8 *)param_2->packedBobCycle;
-    (param_1->weapCommon).weaponIdleTime = param_2->weaponIdleTime;
-    (param_1->weapCommon).weaponIdleTime2 = param_2->weaponIdleTime2;
-    (param_1->mountState).eyePoint.v[0] = (param_2->mountEyePos).v[0];
-    (param_1->mountState).eyePoint.v[1] = (param_2->mountEyePos).v[1];
-    (param_1->mountState).eyePoint.v[2] = (param_2->mountEyePos).v[2];
-    (param_1->mountState).eyePointMover.v[0] = (param_2->mountEyePosMover).v[0];
-    (param_1->mountState).eyePointMover.v[1] = (param_2->mountEyePosMover).v[1];
-    (param_1->mountState).eyePointMover.v[2] = (param_2->mountEyePosMover).v[2];
-    (param_1->mountState).mountFraction = param_2->mountFraction;
-    (param_1->mountState).flags = param_2->mountFlags;
-    param_1->doorState[0].angle = param_2->doorAngle[0];
-    param_1->doorState[1].angle = param_2->doorAngle[1];
-    (param_1->skydivePlayerState).pitch = (param_2->skydiveState).pitch;
-    (param_1->skydivePlayerState).roll = (param_2->skydiveState).roll;
-    (param_1->weapCommon).fWeaponPosFrac = param_2->fWeaponPosFrac;
-    (param_1->weapCommon).fWeaponPosFracIn = param_2->fWeaponPosFracIn;
-    (param_1->weapCommon).fWeaponPosFracMomentum = param_2->fWeaponPosFracMomentum;
-    (param_1->weapCommon).fWeaponPosFracChangeTime = param_2->fWeaponPosFracChangeTime;
-    (param_1->weapCommon).fWeaponPosFracChangeFracVel = param_2->fWeaponPosFracChangeFracVel;
-    param_1->viewHeightCurrent = param_2->viewHeightCurrent;
-    param_1->viewHeightLerpTime = param_2->viewHeightLerpTime;
-    param_1->viewHeightLerpTarget = param_2->viewHeightLerpTarget;
-    (param_1->vehicleState).origin.v[0] = (param_2->vehicleOrigin).v[0];
-    (param_1->vehicleState).origin.v[1] = (param_2->vehicleOrigin).v[1];
-    (param_1->vehicleState).origin.v[2] = (param_2->vehicleOrigin).v[2];
-    (param_1->vehicleState).angles.v[0] = (param_2->vehicleAngles).v[0];
-    (param_1->vehicleState).angles.v[1] = (param_2->vehicleAngles).v[1];
-    (param_1->vehicleState).angles.v[2] = (param_2->vehicleAngles).v[2];
-    (param_1->vehicleState).gunAngles.v[0] = (param_2->vehicleGunAngles).v[0];
-    (param_1->vehicleState).gunAngles.v[1] = (param_2->vehicleGunAngles).v[1];
-    (param_1->vehicleState).tilt.v[0] = (param_2->vehicleTilt).v[0];
-    (param_1->vehicleState).tilt.v[1] = (param_2->vehicleTilt).v[1];
+    ps->commandTime = iVar1;
+    ps->commandTimeInterpolated = iVar1;
+    (ps->origin).v[0] = (savedState->origin).v[0];
+    (ps->origin).v[1] = (savedState->origin).v[1];
+    (ps->origin).v[2] = (savedState->origin).v[2];
+    (ps->viewangles).v[0] = (savedState->angles).v[0];
+    (ps->viewangles).v[1] = (savedState->angles).v[1];
+    (ps->viewangles).v[2] = (savedState->angles).v[2];
+    ps->movementDir = savedState->movementDir;
+    ps->movementDirPrecise = savedState->movementDirPrecise;
+    ps->velocityClipDir = savedState->velocityClipDir;
+    ps->moveSpeedForAnimBlend = savedState->moveSpeedForAnimBlend;
+    *(undefined8 *)ps->packedBobCycle = *(undefined8 *)savedState->packedBobCycle;
+    (ps->weapCommon).weaponIdleTime = savedState->weaponIdleTime;
+    (ps->weapCommon).weaponIdleTime2 = savedState->weaponIdleTime2;
+    (ps->mountState).eyePoint.v[0] = (savedState->mountEyePos).v[0];
+    (ps->mountState).eyePoint.v[1] = (savedState->mountEyePos).v[1];
+    (ps->mountState).eyePoint.v[2] = (savedState->mountEyePos).v[2];
+    (ps->mountState).eyePointMover.v[0] = (savedState->mountEyePosMover).v[0];
+    (ps->mountState).eyePointMover.v[1] = (savedState->mountEyePosMover).v[1];
+    (ps->mountState).eyePointMover.v[2] = (savedState->mountEyePosMover).v[2];
+    (ps->mountState).mountFraction = savedState->mountFraction;
+    (ps->mountState).flags = savedState->mountFlags;
+    ps->doorState[0].angle = savedState->doorAngle[0];
+    ps->doorState[1].angle = savedState->doorAngle[1];
+    (ps->skydivePlayerState).pitch = (savedState->skydiveState).pitch;
+    (ps->skydivePlayerState).roll = (savedState->skydiveState).roll;
+    (ps->weapCommon).fWeaponPosFrac = savedState->fWeaponPosFrac;
+    (ps->weapCommon).fWeaponPosFracIn = savedState->fWeaponPosFracIn;
+    (ps->weapCommon).fWeaponPosFracMomentum = savedState->fWeaponPosFracMomentum;
+    (ps->weapCommon).fWeaponPosFracChangeTime = savedState->fWeaponPosFracChangeTime;
+    (ps->weapCommon).fWeaponPosFracChangeFracVel = savedState->fWeaponPosFracChangeFracVel;
+    ps->viewHeightCurrent = savedState->viewHeightCurrent;
+    ps->viewHeightLerpTime = savedState->viewHeightLerpTime;
+    ps->viewHeightLerpTarget = savedState->viewHeightLerpTarget;
+    (ps->vehicleState).origin.v[0] = (savedState->vehicleOrigin).v[0];
+    (ps->vehicleState).origin.v[1] = (savedState->vehicleOrigin).v[1];
+    (ps->vehicleState).origin.v[2] = (savedState->vehicleOrigin).v[2];
+    (ps->vehicleState).angles.v[0] = (savedState->vehicleAngles).v[0];
+    (ps->vehicleState).angles.v[1] = (savedState->vehicleAngles).v[1];
+    (ps->vehicleState).angles.v[2] = (savedState->vehicleAngles).v[2];
+    (ps->vehicleState).gunAngles.v[0] = (savedState->vehicleGunAngles).v[0];
+    (ps->vehicleState).gunAngles.v[1] = (savedState->vehicleGunAngles).v[1];
+    (ps->vehicleState).tilt.v[0] = (savedState->vehicleTilt).v[0];
+    (ps->vehicleState).tilt.v[1] = (savedState->vehicleTilt).v[1];
   }
   return;
 }
@@ -164,79 +164,82 @@ void __cdecl BG_PlayerExtrap_RestorePlayerState(playerState_s *param_1,SavedPlay
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_PlayerExtrap_SetPlayerState(playerState_s *param_1,playerState_s *param_2)
+void __cdecl
+BG_PlayerExtrap_SetPlayerState(playerState_s *ps,playerState_s *extrapolatedPlayerState)
 
 {
   int iVar1;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (extrapolatedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerextrapolation.cpp",100
                        ,ASSERT_TYPE_ASSERT,"(extrapolatedPlayerState)","%s");
   }
-  iVar1 = param_2->commandTime;
-  param_1->commandTime = iVar1;
-  param_1->commandTimeInterpolated = iVar1;
-  (param_1->origin).v[0] = (param_2->origin).v[0];
-  (param_1->origin).v[1] = (param_2->origin).v[1];
-  (param_1->origin).v[2] = (param_2->origin).v[2];
-  (param_1->viewangles).v[0] = (param_2->viewangles).v[0];
-  (param_1->viewangles).v[1] = (param_2->viewangles).v[1];
-  (param_1->viewangles).v[2] = (param_2->viewangles).v[2];
-  param_1->movementDir = param_2->movementDir;
-  param_1->movementDirPrecise = param_2->movementDirPrecise;
-  param_1->velocityClipDir = param_2->velocityClipDir;
-  param_1->moveSpeedForAnimBlend = param_2->moveSpeedForAnimBlend;
-  *(undefined8 *)param_1->packedBobCycle = *(undefined8 *)param_2->packedBobCycle;
-  (param_1->weapCommon).weaponIdleTime = (param_2->weapCommon).weaponIdleTime;
-  (param_1->weapCommon).weaponIdleTime2 = (param_2->weapCommon).weaponIdleTime2;
-  (param_1->mountState).eyePoint.v[0] = (param_2->mountState).eyePoint.v[0];
-  (param_1->mountState).eyePoint.v[1] = (param_2->mountState).eyePoint.v[1];
-  (param_1->mountState).eyePoint.v[2] = (param_2->mountState).eyePoint.v[2];
-  (param_1->mountState).eyePointMover.v[0] = (param_2->mountState).eyePointMover.v[0];
-  (param_1->mountState).eyePointMover.v[1] = (param_2->mountState).eyePointMover.v[1];
-  (param_1->mountState).eyePointMover.v[2] = (param_2->mountState).eyePointMover.v[2];
-  (param_1->mountState).mountFraction = (param_2->mountState).mountFraction;
-  (param_1->mountState).flags = (param_2->mountState).flags;
-  param_1->doorState[0].angle = param_2->doorState[0].angle;
-  param_1->doorState[1].angle = param_2->doorState[1].angle;
-  (param_1->skydivePlayerState).pitch = (param_2->skydivePlayerState).pitch;
-  (param_1->skydivePlayerState).roll = (param_2->skydivePlayerState).roll;
-  (param_1->weapCommon).fWeaponPosFrac = (param_2->weapCommon).fWeaponPosFrac;
-  (param_1->weapCommon).fWeaponPosFracIn = (param_2->weapCommon).fWeaponPosFracIn;
-  (param_1->weapCommon).fWeaponPosFracMomentum = (param_2->weapCommon).fWeaponPosFracMomentum;
-  (param_1->weapCommon).fWeaponPosFracChangeTime = (param_2->weapCommon).fWeaponPosFracChangeTime;
-  (param_1->weapCommon).fWeaponPosFracChangeFracVel =
-       (param_2->weapCommon).fWeaponPosFracChangeFracVel;
-  param_1->viewHeightCurrent = param_2->viewHeightCurrent;
-  param_1->viewHeightLerpTime = param_2->viewHeightLerpTime;
-  param_1->viewHeightLerpTarget = param_2->viewHeightLerpTarget;
-  (param_1->vehicleState).origin.v[0] = (param_2->vehicleState).origin.v[0];
-  (param_1->vehicleState).origin.v[1] = (param_2->vehicleState).origin.v[1];
-  (param_1->vehicleState).origin.v[2] = (param_2->vehicleState).origin.v[2];
-  (param_1->vehicleState).angles.v[0] = (param_2->vehicleState).angles.v[0];
-  (param_1->vehicleState).angles.v[1] = (param_2->vehicleState).angles.v[1];
-  (param_1->vehicleState).angles.v[2] = (param_2->vehicleState).angles.v[2];
-  (param_1->vehicleState).gunAngles.v[0] = (param_2->vehicleState).gunAngles.v[0];
-  (param_1->vehicleState).gunAngles.v[1] = (param_2->vehicleState).gunAngles.v[1];
-  (param_1->vehicleState).tilt.v[0] = (param_2->vehicleState).tilt.v[0];
-  (param_1->vehicleState).tilt.v[1] = (param_2->vehicleState).tilt.v[1];
+  iVar1 = extrapolatedPlayerState->commandTime;
+  ps->commandTime = iVar1;
+  ps->commandTimeInterpolated = iVar1;
+  (ps->origin).v[0] = (extrapolatedPlayerState->origin).v[0];
+  (ps->origin).v[1] = (extrapolatedPlayerState->origin).v[1];
+  (ps->origin).v[2] = (extrapolatedPlayerState->origin).v[2];
+  (ps->viewangles).v[0] = (extrapolatedPlayerState->viewangles).v[0];
+  (ps->viewangles).v[1] = (extrapolatedPlayerState->viewangles).v[1];
+  (ps->viewangles).v[2] = (extrapolatedPlayerState->viewangles).v[2];
+  ps->movementDir = extrapolatedPlayerState->movementDir;
+  ps->movementDirPrecise = extrapolatedPlayerState->movementDirPrecise;
+  ps->velocityClipDir = extrapolatedPlayerState->velocityClipDir;
+  ps->moveSpeedForAnimBlend = extrapolatedPlayerState->moveSpeedForAnimBlend;
+  *(undefined8 *)ps->packedBobCycle = *(undefined8 *)extrapolatedPlayerState->packedBobCycle;
+  (ps->weapCommon).weaponIdleTime = (extrapolatedPlayerState->weapCommon).weaponIdleTime;
+  (ps->weapCommon).weaponIdleTime2 = (extrapolatedPlayerState->weapCommon).weaponIdleTime2;
+  (ps->mountState).eyePoint.v[0] = (extrapolatedPlayerState->mountState).eyePoint.v[0];
+  (ps->mountState).eyePoint.v[1] = (extrapolatedPlayerState->mountState).eyePoint.v[1];
+  (ps->mountState).eyePoint.v[2] = (extrapolatedPlayerState->mountState).eyePoint.v[2];
+  (ps->mountState).eyePointMover.v[0] = (extrapolatedPlayerState->mountState).eyePointMover.v[0];
+  (ps->mountState).eyePointMover.v[1] = (extrapolatedPlayerState->mountState).eyePointMover.v[1];
+  (ps->mountState).eyePointMover.v[2] = (extrapolatedPlayerState->mountState).eyePointMover.v[2];
+  (ps->mountState).mountFraction = (extrapolatedPlayerState->mountState).mountFraction;
+  (ps->mountState).flags = (extrapolatedPlayerState->mountState).flags;
+  ps->doorState[0].angle = extrapolatedPlayerState->doorState[0].angle;
+  ps->doorState[1].angle = extrapolatedPlayerState->doorState[1].angle;
+  (ps->skydivePlayerState).pitch = (extrapolatedPlayerState->skydivePlayerState).pitch;
+  (ps->skydivePlayerState).roll = (extrapolatedPlayerState->skydivePlayerState).roll;
+  (ps->weapCommon).fWeaponPosFrac = (extrapolatedPlayerState->weapCommon).fWeaponPosFrac;
+  (ps->weapCommon).fWeaponPosFracIn = (extrapolatedPlayerState->weapCommon).fWeaponPosFracIn;
+  (ps->weapCommon).fWeaponPosFracMomentum =
+       (extrapolatedPlayerState->weapCommon).fWeaponPosFracMomentum;
+  (ps->weapCommon).fWeaponPosFracChangeTime =
+       (extrapolatedPlayerState->weapCommon).fWeaponPosFracChangeTime;
+  (ps->weapCommon).fWeaponPosFracChangeFracVel =
+       (extrapolatedPlayerState->weapCommon).fWeaponPosFracChangeFracVel;
+  ps->viewHeightCurrent = extrapolatedPlayerState->viewHeightCurrent;
+  ps->viewHeightLerpTime = extrapolatedPlayerState->viewHeightLerpTime;
+  ps->viewHeightLerpTarget = extrapolatedPlayerState->viewHeightLerpTarget;
+  (ps->vehicleState).origin.v[0] = (extrapolatedPlayerState->vehicleState).origin.v[0];
+  (ps->vehicleState).origin.v[1] = (extrapolatedPlayerState->vehicleState).origin.v[1];
+  (ps->vehicleState).origin.v[2] = (extrapolatedPlayerState->vehicleState).origin.v[2];
+  (ps->vehicleState).angles.v[0] = (extrapolatedPlayerState->vehicleState).angles.v[0];
+  (ps->vehicleState).angles.v[1] = (extrapolatedPlayerState->vehicleState).angles.v[1];
+  (ps->vehicleState).angles.v[2] = (extrapolatedPlayerState->vehicleState).angles.v[2];
+  (ps->vehicleState).gunAngles.v[0] = (extrapolatedPlayerState->vehicleState).gunAngles.v[0];
+  (ps->vehicleState).gunAngles.v[1] = (extrapolatedPlayerState->vehicleState).gunAngles.v[1];
+  (ps->vehicleState).tilt.v[0] = (extrapolatedPlayerState->vehicleState).tilt.v[0];
+  (ps->vehicleState).tilt.v[1] = (extrapolatedPlayerState->vehicleState).tilt.v[1];
   return;
 }
 
 
 // 1402E5860  BG_PlayerExtrap_ClearSavedPlayerState  (bgame/bg_playerextrapolation.cpp:141)
 
-void __cdecl BG_PlayerExtrap_ClearSavedPlayerState(SavedPlayerState *param_1)
+void __cdecl BG_PlayerExtrap_ClearSavedPlayerState(SavedPlayerState *savedState)
 
 {
-  if (param_1 == (SavedPlayerState *)0x0) {
+  if (savedState == (SavedPlayerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_playerextrapolation.cpp",
                        0x8e,ASSERT_TYPE_ASSERT,"(savedState)","%s");
   }
-  DebugWipe(param_1,0xe0);
-  param_1->commandTime = 0;
+  DebugWipe(savedState,0xe0);
+  savedState->commandTime = 0;
   return;
 }
 

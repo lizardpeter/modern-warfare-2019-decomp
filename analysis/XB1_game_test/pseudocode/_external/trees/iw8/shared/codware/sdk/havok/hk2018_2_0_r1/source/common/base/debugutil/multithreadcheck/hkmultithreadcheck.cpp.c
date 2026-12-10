@@ -19,7 +19,7 @@ void __cdecl `dynamic_initializer_for_'hkMultiThreadCheck::s_stackTracer__(void)
 // global s_stackTreeMemory 1564ae1b0 HighGlobal ulong64 (8)
 // global s_stackTreeMemory 1564ae1b8 HighGlobal undefined4 (4)
 
-void __cdecl hkMultiThreadCheck::staticInit(hkMemoryAllocator *param_1)
+void __cdecl hkMultiThreadCheck::staticInit(hkMemoryAllocator *memoryAllocator)
 
 {
   hkMemoryRouter *phVar1;
@@ -41,7 +41,7 @@ void __cdecl hkMultiThreadCheck::staticInit(hkMemoryAllocator *param_1)
   s_stackTreeMemory[1]._0_4_ = 0;
   s_stackTreeMemory[1]._4_4_ = 0x80000000;
   s_stackTreeMemory[3] = 0xffffffffffffffff;
-  s_stackTreeMemory[2] = (ulong64)param_1;
+  s_stackTreeMemory[2] = (ulong64)memoryAllocator;
   return;
 }
 
@@ -81,7 +81,7 @@ void __cdecl hkMultiThreadCheck::staticQuit(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl _printStackTrace(char *param_1,void *param_2)
+void __cdecl _printStackTrace(char *text,void *context)
 
 {
   int iVar1;
@@ -90,14 +90,14 @@ void __cdecl _printStackTrace(char *param_1,void *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  hkStringBuf::hkStringBuf(&local_a8,param_1);
+  hkStringBuf::hkStringBuf(&local_a8,text);
   iVar1 = hkStringBuf::indexOf(&local_a8,"Cannot find symbol",0,0x7fffffff);
   if (iVar1 == -1) {
     iVar1 = hkStringBuf::lastIndexOf(&local_a8,"\\",0,0x7fffffff);
     if (iVar1 != -1) {
       hkStringBuf::chompStart(&local_a8,iVar1 + 1);
     }
-    hkStringBuf::operator+=(param_2,(char *)local_a8.m_string._padding_);
+    hkStringBuf::operator+=(context,(char *)local_a8.m_string._padding_);
   }
   local_a8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_a8.m_string._padding_._4_4_) {
@@ -113,25 +113,25 @@ void __cdecl _printStackTrace(char *param_1,void *param_2)
 // 142BAFA00  markForReadImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/debugutil/multithreadcheck/hkmultithreadcheck.cpp:68)
 // global s_criticalSection 1564ae190 HighGlobal hkCriticalSection * (8)
 
-void __thiscall hkMultiThreadCheck::markForReadImpl(hkMultiThreadCheck *this,ReadMode param_1)
+void __thiscall hkMultiThreadCheck::markForReadImpl(hkMultiThreadCheck *this,ReadMode mode)
 
 {
-  hkCriticalSection *lpCriticalSection;
+  hkCriticalSection *this_00;
   uint uVar1;
   
-  lpCriticalSection = s_criticalSection;
+  this_00 = s_criticalSection;
   if ((-1 < (short)this->m_markCount) && (s_criticalSection != (hkCriticalSection *)0x0)) {
     EnterCriticalSection((LPCRITICAL_SECTION)s_criticalSection);
     if (((this->m_threadId + 0x3f & 0xffffffcf) == 0) && (this->m_threadId != 0xffffffd1)) {
       uVar1 = 0xffffffc1;
-      if (param_1 == RECURSIVE) {
+      if (mode == RECURSIVE) {
         uVar1 = 0xffffffe1;
       }
       this->m_threadId = uVar1;
     }
     this->m_markBitStack = this->m_markBitStack << 1;
     this->m_markCount = this->m_markCount + 1;
-    LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+    LeaveCriticalSection((LPCRITICAL_SECTION)this_00);
   }
   return;
 }
@@ -143,10 +143,10 @@ void __thiscall hkMultiThreadCheck::markForReadImpl(hkMultiThreadCheck *this,Rea
 void __thiscall hkMultiThreadCheck::markForWriteImpl(hkMultiThreadCheck *this)
 
 {
-  hkCriticalSection *lpCriticalSection;
+  hkCriticalSection *this_00;
   ulong64 uVar1;
   
-  lpCriticalSection = s_criticalSection;
+  this_00 = s_criticalSection;
   if ((-1 < (short)this->m_markCount) && (s_criticalSection != (hkCriticalSection *)0x0)) {
     EnterCriticalSection((LPCRITICAL_SECTION)s_criticalSection);
     uVar1 = hkThread::getMyThreadId();
@@ -155,7 +155,7 @@ void __thiscall hkMultiThreadCheck::markForWriteImpl(hkMultiThreadCheck *this)
     if (this->m_threadId == 0xfffffff1) {
       this->m_threadId = (uint)uVar1;
     }
-    LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+    LeaveCriticalSection((LPCRITICAL_SECTION)this_00);
   }
   return;
 }
@@ -168,15 +168,15 @@ bool __thiscall hkMultiThreadCheck::isMarkedForWriteImpl(hkMultiThreadCheck *thi
 
 {
   uint uVar1;
-  hkCriticalSection *lpCriticalSection;
+  hkCriticalSection *this_00;
   ulong64 uVar2;
   
-  lpCriticalSection = s_criticalSection;
+  this_00 = s_criticalSection;
   if ((-1 < (short)this->m_markCount) && (s_criticalSection != (hkCriticalSection *)0x0)) {
     EnterCriticalSection((LPCRITICAL_SECTION)s_criticalSection);
     uVar2 = hkThread::getMyThreadId();
     uVar1 = this->m_threadId;
-    LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+    LeaveCriticalSection((LPCRITICAL_SECTION)this_00);
     return uVar1 == (uint)uVar2;
   }
   return true;
@@ -189,9 +189,9 @@ bool __thiscall hkMultiThreadCheck::isMarkedForWriteImpl(hkMultiThreadCheck *thi
 void __thiscall hkMultiThreadCheck::unmarkForReadImpl(hkMultiThreadCheck *this)
 
 {
-  hkCriticalSection *lpCriticalSection;
+  hkCriticalSection *this_00;
   
-  lpCriticalSection = s_criticalSection;
+  this_00 = s_criticalSection;
   if ((-1 < (short)this->m_markCount) && (s_criticalSection != (hkCriticalSection *)0x0)) {
     EnterCriticalSection((LPCRITICAL_SECTION)s_criticalSection);
     this->m_markBitStack = this->m_markBitStack >> 1;
@@ -199,7 +199,7 @@ void __thiscall hkMultiThreadCheck::unmarkForReadImpl(hkMultiThreadCheck *this)
     if (this->m_markCount == 0) {
       this->m_threadId = 0xfffffff1;
     }
-    LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+    LeaveCriticalSection((LPCRITICAL_SECTION)this_00);
   }
   return;
 }
@@ -211,9 +211,9 @@ void __thiscall hkMultiThreadCheck::unmarkForReadImpl(hkMultiThreadCheck *this)
 void __thiscall hkMultiThreadCheck::unmarkForWriteImpl(hkMultiThreadCheck *this)
 
 {
-  hkCriticalSection *lpCriticalSection;
+  hkCriticalSection *this_00;
   
-  lpCriticalSection = s_criticalSection;
+  this_00 = s_criticalSection;
   if ((-1 < (short)this->m_markCount) && (s_criticalSection != (hkCriticalSection *)0x0)) {
     EnterCriticalSection((LPCRITICAL_SECTION)s_criticalSection);
     this->m_markBitStack = this->m_markBitStack >> 1;
@@ -221,7 +221,7 @@ void __thiscall hkMultiThreadCheck::unmarkForWriteImpl(hkMultiThreadCheck *this)
     if (this->m_markCount == 0) {
       this->m_threadId = 0xfffffff1;
     }
-    LeaveCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
+    LeaveCriticalSection((LPCRITICAL_SECTION)this_00);
   }
   return;
 }
@@ -229,7 +229,7 @@ void __thiscall hkMultiThreadCheck::unmarkForWriteImpl(hkMultiThreadCheck *this)
 
 // 142BAF910  accessCheck  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/debugutil/multithreadcheck/hkmultithreadcheck.cpp:261)
 
-void __thiscall hkMultiThreadCheck::accessCheck(hkMultiThreadCheck *this,AccessType param_1)
+void __thiscall hkMultiThreadCheck::accessCheck(hkMultiThreadCheck *this,AccessType type)
 
 {
   return;
@@ -240,8 +240,8 @@ void __thiscall hkMultiThreadCheck::accessCheck(hkMultiThreadCheck *this,AccessT
 
 void __cdecl
 hkMultiThreadCheck::accessCheckWithParent
-          (hkMultiThreadCheck *param_1,AccessType param_2,hkMultiThreadCheck *param_3,
-          AccessType param_4)
+          (hkMultiThreadCheck *parentLock,AccessType parentType,hkMultiThreadCheck *lock,
+          AccessType type)
 
 {
   return;

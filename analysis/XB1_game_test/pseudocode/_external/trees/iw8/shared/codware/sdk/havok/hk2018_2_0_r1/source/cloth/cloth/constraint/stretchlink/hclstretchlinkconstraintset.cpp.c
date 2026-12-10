@@ -21,8 +21,8 @@ hclStretchLinkConstraintSet::hclStretchLinkConstraintSet(hclStretchLinkConstrain
 
 void __cdecl
 solveStretchLinkBatch
-          (int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-          hkSimdFloat32 *param_5)
+          (int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -45,18 +45,18 @@ solveStretchLinkBatch
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   
-  lVar11 = (longlong)param_1;
-  if (0 < param_1) {
+  lVar11 = (longlong)batchSize;
+  if (0 < batchSize) {
     auVar19._0_12_ = ZEXT812(0);
     auVar19._12_4_ = 0;
     auVar18._0_12_ = ZEXT812(0);
     auVar18._12_4_ = 0;
-    puVar10 = (undefined4 *)((longlong)param_4 + 4);
+    puVar10 = (undefined4 *)((longlong)linkData + 4);
     do {
                     /* WARNING: Load size is inaccurate */
-      hVar4.m_quad = *(__m128 *)param_2[*(ushort *)((longlong)puVar10 + -2)].m_quad.m128_f32;
+      hVar4.m_quad = *(__m128 *)positions[*(ushort *)((longlong)puVar10 + -2)].m_quad.m128_f32;
       auVar6 = vsubps_avx((undefined1  [16])hVar4.m_quad,
-                          (undefined1  [16])param_2[*(ushort *)(puVar10 + -1)].m_quad);
+                          (undefined1  [16])positions[*(ushort *)(puVar10 + -1)].m_quad);
       auVar5 = vdpps_avx(auVar6,auVar6,0x7f);
       auVar12 = vcmpps_avx(auVar5,auVar18,2);
       auVar13 = vrsqrtps_avx(auVar5);
@@ -76,13 +76,13 @@ solveStretchLinkBatch
       auVar13._12_4_ = fVar17 * auVar5._12_4_;
       auVar12 = vsubps_avx(auVar12,auVar13);
       auVar12 = vminps_avx(auVar12,auVar19);
-      fVar7 = (param_5->m_real).m128_f32[1];
-      fVar8 = (param_5->m_real).m128_f32[2];
-      fVar9 = (param_5->m_real).m128_f32[3];
-      phVar1 = param_2 + *(ushort *)((longlong)puVar10 + -2);
+      fVar7 = (constraintStiffness->m_real).m128_f32[1];
+      fVar8 = (constraintStiffness->m_real).m128_f32[2];
+      fVar9 = (constraintStiffness->m_real).m128_f32[3];
+      phVar1 = positions + *(ushort *)((longlong)puVar10 + -2);
       (phVar1->m_quad).m128_f32[0] =
-           auVar12._0_4_ * fVar2 * (param_5->m_real).m128_f32[0] * fVar14 * auVar6._0_4_ +
-           hVar4.m_quad._0_4_;
+           auVar12._0_4_ * fVar2 * (constraintStiffness->m_real).m128_f32[0] * fVar14 * auVar6._0_4_
+           + hVar4.m_quad._0_4_;
       (phVar1->m_quad).m128_f32[1] =
            auVar12._4_4_ * fVar2 * fVar7 * fVar15 * auVar6._4_4_ + hVar4.m_quad._4_4_;
       (phVar1->m_quad).m128_f32[2] =
@@ -102,29 +102,29 @@ solveStretchLinkBatch
 
 void __thiscall
 hclStretchLinkConstraintSet::apply
-          (hclStretchLinkConstraintSet *this,hclSimClothInstance *param_1,float param_2,bool param_3
-          )
+          (hclStretchLinkConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  ParticleData *pPVar1;
-  hkVector4f *phVar2;
+  ParticleData *datas;
+  hkVector4f *positions;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar1 [64];
   __m128 local_28 [2];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    pPVar1 = *(ParticleData **)&param_1->m_simClothData->m_particleDatas;
-    phVar2 = *(hkVector4f **)&param_1->m_particlePositions;
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    datas = *(ParticleData **)&simClothInstance->m_simClothData->m_particleDatas;
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtStretch Link Constraints");
     }
     hclClothIWProfileStart("Stretch Link Constraints");
-    local_28[0] = (__m128)vshufps_avx(auVar3._0_16_,auVar3._0_16_,0);
+    local_28[0] = (__m128)vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
     solveStretchLinkBatch
-              (*(int *)&(this->m_links).field_0x8,phVar2,pPVar1,*(void **)&this->m_links,
+              (*(int *)&(this->m_links).field_0x8,positions,datas,*(void **)&this->m_links,
                (hkSimdFloat32 *)local_28);
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {

@@ -32,33 +32,33 @@ void __thiscall
 hknpCollisionQueryDispatcher::
 DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
 ::_registerImpl(DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
-                *this,Enum param_1,Enum param_2,
+                *this,Enum queryType,Enum targetType,
                _func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
-               *param_3,char *param_4,uint param_5,int param_6)
+               *func,char *debugName,uint shapeMask,int levelA)
 
 {
   Enum *pEVar1;
   uint uVar2;
-  Enum EVar3;
-  longlong lVar4;
+  Enum queryType_00;
+  longlong lVar3;
   
-  EVar3 = CONVEX;
-  lVar4 = 0;
+  queryType_00 = CONVEX;
+  lVar3 = 0;
   do {
     pEVar1 = this->m_baseTypeMap;
-    if (*(Enum *)(lVar4 + (longlong)pEVar1) == param_1) {
-      _registerImpl(this,EVar3,param_2,param_3,param_4,param_5,param_6 + 1);
+    if (*(Enum *)(lVar3 + (longlong)pEVar1) == queryType) {
+      _registerImpl(this,queryType_00,targetType,func,debugName,shapeMask,levelA + 1);
       pEVar1 = this->m_baseTypeMap;
     }
-    if (*(Enum *)(lVar4 + (longlong)pEVar1) == param_2) {
-      _registerImpl(this,param_1,EVar3,param_3,param_4,param_5,param_6 + 1);
+    if (*(Enum *)(lVar3 + (longlong)pEVar1) == targetType) {
+      _registerImpl(this,queryType,queryType_00,func,debugName,shapeMask,levelA + 1);
     }
-    EVar3 = EVar3 + CONVEX_POLYTOPE;
-    lVar4 = lVar4 + 4;
-  } while ((int)EVar3 < 0x1e);
-  uVar2 = 1 << ((byte)param_2 & 0x1f) | 1 << (param_1 & INVALID);
-  if ((uVar2 & param_5) == uVar2) {
-    this->m_dispatchTable[(int)param_1][(int)param_2] = param_3;
+    queryType_00 = queryType_00 + CONVEX_POLYTOPE;
+    lVar3 = lVar3 + 4;
+  } while ((int)queryType_00 < 0x1e);
+  uVar2 = 1 << ((byte)targetType & 0x1f) | 1 << (queryType & INVALID);
+  if ((uVar2 & shapeMask) == uVar2) {
+    this->m_dispatchTable[(int)queryType][(int)targetType] = func;
   }
   return;
 }
@@ -72,7 +72,7 @@ DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_con
 
 void __thiscall
 hknpFlippedShapeCastQueryCollector::addHit
-          (hknpFlippedShapeCastQueryCollector *this,hknpCollisionResult *param_1)
+          (hknpFlippedShapeCastQueryCollector *this,hknpCollisionResult *flippedHit)
 
 {
   float fVar1;
@@ -105,48 +105,50 @@ hknpFlippedShapeCastQueryCollector::addHit
   undefined6 uVar8;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_68 = *(undefined8 *)&param_1->m_fraction;
-  uVar4 = *(undefined2 *)&(param_1->m_queryBodyInfo).m_filterData.field_0x2;
-  uVar6 = (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+  local_68 = *(undefined8 *)&flippedHit->m_fraction;
+  uVar4 = *(undefined2 *)&(flippedHit->m_queryBodyInfo).m_filterData.field_0x2;
+  uVar6 = (flippedHit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
   uVar5 = CONCAT42(uVar6,uVar4);
-  uVar7 = *(undefined2 *)&(param_1->m_hitBodyInfo).m_filterData.field_0x2;
-  uVar9 = (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+  uVar7 = *(undefined2 *)&(flippedHit->m_hitBodyInfo).m_filterData.field_0x2;
+  uVar9 = (flippedHit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
   uVar8 = CONCAT42(uVar9,uVar7);
-  fVar1 = param_1->m_fraction;
-  uStack_20._0_4_ = param_1->m_queryType;
-  uStack_20._4_4_ = param_1->m_rayCastResult;
+  fVar1 = flippedHit->m_fraction;
+  uStack_20._0_4_ = flippedHit->m_queryType;
+  uStack_20._4_4_ = flippedHit->m_rayCastResult;
   local_88._0_4_ =
        fVar1 * (this->m_castDirectionWS).m_quad.m128_f32[0] +
-       (param_1->m_position).m_quad.m128_f32[0];
+       (flippedHit->m_position).m_quad.m128_f32[0];
   local_88._4_4_ =
        fVar1 * (this->m_castDirectionWS).m_quad.m128_f32[1] +
-       (param_1->m_position).m_quad.m128_f32[1];
+       (flippedHit->m_position).m_quad.m128_f32[1];
   local_88._8_4_ =
        fVar1 * (this->m_castDirectionWS).m_quad.m128_f32[2] +
-       (param_1->m_position).m_quad.m128_f32[2];
+       (flippedHit->m_position).m_quad.m128_f32[2];
   local_88._12_4_ =
        fVar1 * (this->m_castDirectionWS).m_quad.m128_f32[3] +
-       (param_1->m_position).m_quad.m128_f32[3];
+       (flippedHit->m_position).m_quad.m128_f32[3];
   auVar3 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  uStack_60._0_4_ = (param_1->m_hitBodyInfo).m_bodyId;
-  uStack_60._4_4_ = (param_1->m_hitBodyInfo).m_shapeKey;
-  _hStack_50 = CONCAT62(uVar5,(param_1->m_hitBodyInfo).m_filterData.m_materialId);
-  _hStack_50 = CONCAT44((param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_50);
-  local_48 = (param_1->m_hitBodyInfo).m_filterData.m_userData;
+  uStack_60._0_4_ = (flippedHit->m_hitBodyInfo).m_bodyId;
+  uStack_60._4_4_ = (flippedHit->m_hitBodyInfo).m_shapeKey;
+  _hStack_50 = CONCAT62(uVar5,(flippedHit->m_hitBodyInfo).m_filterData.m_materialId);
+  _hStack_50 = CONCAT44((flippedHit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_50);
+  local_48 = (flippedHit->m_hitBodyInfo).m_filterData.m_userData;
   auVar3 = vpshufd_avx(auVar3,0x40);
-  auStack_78._0_4_ = auVar3._0_4_ ^ (param_1->m_normal).m_quad.m128_u32[0];
-  auStack_78._4_4_ = auVar3._4_4_ ^ (param_1->m_normal).m_quad.m128_u32[1];
-  auStack_78._8_4_ = auVar3._8_4_ ^ (param_1->m_normal).m_quad.m128_u32[2];
-  auStack_78._12_4_ = auVar3._12_4_ ^ (param_1->m_normal).m_quad.m128_u32[3];
-  uStack_40._0_4_ = (param_1->m_queryBodyInfo).m_bodyId;
-  uStack_40._4_4_ = (param_1->m_queryBodyInfo).m_shapeKey;
-  _hStack_30 = CONCAT62(uVar8,(param_1->m_queryBodyInfo).m_filterData.m_materialId);
-  _hStack_30 = CONCAT44((param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_30);
-  local_28 = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-  _EStack_38 = CONCAT44((int)((ulonglong)*(undefined8 *)&(param_1->m_hitBodyInfo).m_levelOfDetail >>
-                             0x20),(param_1->m_hitBodyInfo).m_levelOfDetail);
-  _uStack_58 = CONCAT44((int)((ulonglong)*(undefined8 *)&(param_1->m_queryBodyInfo).m_levelOfDetail
-                             >> 0x20),0xffffffff);
+  auStack_78._0_4_ = auVar3._0_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[0];
+  auStack_78._4_4_ = auVar3._4_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[1];
+  auStack_78._8_4_ = auVar3._8_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[2];
+  auStack_78._12_4_ = auVar3._12_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[3];
+  uStack_40._0_4_ = (flippedHit->m_queryBodyInfo).m_bodyId;
+  uStack_40._4_4_ = (flippedHit->m_queryBodyInfo).m_shapeKey;
+  _hStack_30 = CONCAT62(uVar8,(flippedHit->m_queryBodyInfo).m_filterData.m_materialId);
+  _hStack_30 = CONCAT44((flippedHit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_30)
+  ;
+  local_28 = (flippedHit->m_queryBodyInfo).m_filterData.m_userData;
+  _EStack_38 = CONCAT44((int)((ulonglong)*(undefined8 *)&(flippedHit->m_hitBodyInfo).m_levelOfDetail
+                             >> 0x20),(flippedHit->m_hitBodyInfo).m_levelOfDetail);
+  _uStack_58 = CONCAT44((int)((ulonglong)
+                              *(undefined8 *)&(flippedHit->m_queryBodyInfo).m_levelOfDetail >> 0x20)
+                        ,0xffffffff);
   (**(code **)(*(longlong *)this->m_childCollector + 0x20))(this->m_childCollector,local_88);
   phVar2 = this->m_childCollector;
   auVar3 = vminps_avx(*(undefined1 (*) [16])&this->field_0x10,
@@ -173,19 +175,20 @@ hknpFlippedShapeCastQueryCollector::addHit
 
 void __cdecl
 hknpShapeCastFuncs::flip<&hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>_>
-          (hknpCollisionQueryContext *param_1,hknpShapeCastQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9,hknpCollisionQueryCollector *param_10)
+          (hknpCollisionQueryContext *queryContext,hknpShapeCastQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector)
 
 {
-  hkVector4f *phVar1;
-  __m128 _Var2;
-  hknpTriangleShape *phVar3;
+  hkVector4f *b;
+  __m128 _Var1;
+  hknpTriangleShape *phVar2;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
   undefined1 auStackY_228 [32];
   hknpQueryFilterData local_1d8;
   undefined8 local_1c8;
@@ -217,83 +220,85 @@ hknpShapeCastFuncs::flip<&hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokSh
   
   local_1c8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_228;
-  phVar1 = &(param_2->m_ray).m_direction;
-  _Var2 = phVar1->m_quad;
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&param_7->m_rotation,(undefined1  [16])_Var2,0x71);
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(param_7->m_rotation).field_0x10,(undefined1  [16])_Var2
-                     ,0x72);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_7->m_rotation).field_0x20,(undefined1  [16])_Var2
-                     ,0x74);
-  auVar6 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  auVar6 = vpshufd_avx(auVar6,0);
-  auVar7 = auVar5 | auVar4 | auVar7;
-  local_178.m128_u32[0] = auVar7._0_4_ ^ auVar6._0_4_;
-  local_178.m128_u32[1] = auVar7._4_4_ ^ auVar6._4_4_;
-  local_178.m128_u32[2] = auVar7._8_4_ ^ auVar6._8_4_;
-  local_178.m128_u32[3] = auVar7._12_4_ ^ auVar6._12_4_;
-  local_1b8._0_8_ = param_2->_padding_;
-  local_1b8._8_8_ = param_2->_padding_;
-  local_198 = param_2->_padding_;
-  local_188.m128_u64[0] = (param_2->m_ray).m_origin.m_quad.m128_u64[0];
-  local_188.m128_u64[1] = (param_2->m_ray).m_origin.m_quad.m128_u64[1];
-  local_168.m128_u64[0] = (param_2->m_ray).m_invDirection.m_quad.m128_u64[0];
-  local_168.m128_u64[1] = (param_2->m_ray).m_invDirection.m_quad.m128_u64[1];
-  local_158 = param_2->m_accuracy;
-  local_154 = param_2->m_extraRadius;
-  local_150 = param_2->m_startTolerance;
-  local_14c = param_2->m_maxCastIterations;
-  local_140 = param_2->m_angularAccuracy;
-  local_138.m128_u64[0] = (param_2->m_deltaAngleLocal).m_quad.m128_u64[0];
-  local_138.m128_u64[1] = (param_2->m_deltaAngleLocal).m_quad.m128_u64[1];
-  _Stack_128.m128_u64[0] = (param_2->m_rotationCenterLocal).m_quad.m128_u64[0];
-  _Stack_128.m128_u64[1] = (param_2->m_rotationCenterLocal).m_quad.m128_u64[1];
+  b = &(query->m_ray).m_direction;
+  _Var1 = b->m_quad;
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,(undefined1  [16])_Var1,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10,
+                     (undefined1  [16])_Var1,0x72);
+  auVar6 = vdpps_avx(*(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20,
+                     (undefined1  [16])_Var1,0x74);
+  auVar5 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+  auVar5 = vpshufd_avx(auVar5,0);
+  auVar6 = auVar4 | auVar3 | auVar6;
+  local_178.m128_u32[0] = auVar6._0_4_ ^ auVar5._0_4_;
+  local_178.m128_u32[1] = auVar6._4_4_ ^ auVar5._4_4_;
+  local_178.m128_u32[2] = auVar6._8_4_ ^ auVar5._8_4_;
+  local_178.m128_u32[3] = auVar6._12_4_ ^ auVar5._12_4_;
+  local_1b8._0_8_ = query->_padding_;
+  local_1b8._8_8_ = query->_padding_;
+  local_198 = query->_padding_;
+  local_188.m128_u64[0] = (query->m_ray).m_origin.m_quad.m128_u64[0];
+  local_188.m128_u64[1] = (query->m_ray).m_origin.m_quad.m128_u64[1];
+  local_168.m128_u64[0] = (query->m_ray).m_invDirection.m_quad.m128_u64[0];
+  local_168.m128_u64[1] = (query->m_ray).m_invDirection.m_quad.m128_u64[1];
+  local_158 = query->m_accuracy;
+  local_154 = query->m_extraRadius;
+  local_150 = query->m_startTolerance;
+  local_14c = query->m_maxCastIterations;
+  local_140 = query->m_angularAccuracy;
+  local_138.m128_u64[0] = (query->m_deltaAngleLocal).m_quad.m128_u64[0];
+  local_138.m128_u64[1] = (query->m_deltaAngleLocal).m_quad.m128_u64[1];
+  _Stack_128.m128_u64[0] = (query->m_rotationCenterLocal).m_quad.m128_u64[0];
+  _Stack_128.m128_u64[1] = (query->m_rotationCenterLocal).m_quad.m128_u64[1];
   stack0xfffffffffffffe58 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xfffffffffffffe58 = CONCAT44(param_5->m_collisionFilterInfo,stack0xfffffffffffffe58);
-  uStack_1a0 = param_5->m_userData;
-  local_148 = param_6->m_body;
-  local_1d8._0_8_ = param_2->_padding_;
-  local_1d8.m_userData = param_2->_padding_;
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
-  local_190 = param_4;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xfffffffffffffe58 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xfffffffffffffe58);
+  uStack_1a0 = targetShapeFilterData->m_userData;
+  local_148 = targetShapeInfo->m_body;
+  local_1d8._0_8_ = query->_padding_;
+  local_1d8.m_userData = query->_padding_;
+  phVar2 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar2;
+  local_190 = targetShape;
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_88,(hkMatrix3Impl<float> *)param_6->m_shapeToWorld,phVar1);
+            ((hkVector4f *)&local_88,(hkMatrix3Impl<float> *)targetShapeInfo->m_shapeToWorld,b);
   local_d8._0_8_ = hknpFlippedShapeCastQueryCollector::vftable;
   local_a8 = local_88.m128_u64[0];
   uStack_a0 = local_88.m128_u64[1];
-  local_98 = param_9;
-  local_d8.m_hints.m_storage = (param_9->m_hints).m_storage;
+  local_98 = collector;
+  local_d8.m_hints.m_storage = (collector->m_hints).m_storage;
   local_d8.m_earlyOutThreshold.m_real =
        (__m128)vminps_avx((undefined1  [16])g_vectorfConstants[0x25],
-                          (undefined1  [16])(param_9->m_earlyOutThreshold).m_real);
-  local_d8.m_earlyOut.m_bool = (param_9->m_earlyOut).m_bool != '\0';
-  local_d8.m_numHits = param_9->m_numHits;
-  hkTransformf::setInverse(&local_78,param_7);
-  if (param_10 == (hknpCollisionQueryCollector *)0x0) {
+                          (undefined1  [16])(collector->m_earlyOutThreshold).m_real);
+  local_d8.m_earlyOut.m_bool = (collector->m_earlyOut).m_bool != '\0';
+  local_d8.m_numHits = collector->m_numHits;
+  hkTransformf::setInverse(&local_78,queryToTarget);
+  if (startCollector == (hknpCollisionQueryCollector *)0x0) {
     StaticModels_HavokShape::castShapeImpl
-              (param_1,(hknpShapeCastQuery *)local_1b8,param_6,param_2->m_shape,&local_1d8,param_3,
-               !param_8,&local_d8,(hknpCollisionQueryCollector *)0x0);
+              (queryContext,(hknpShapeCastQuery *)local_1b8,targetShapeInfo,query->m_shape,
+               &local_1d8,queryShapeInfo,!queryAndTargetSwapped,&local_d8,
+               (hknpCollisionQueryCollector *)0x0);
   }
   else {
     local_118._0_8_ = hknpFlippedGetClosestPointsQueryCollector::vftable;
-    local_e8 = param_10;
-    local_118.m_hints.m_storage = (param_10->m_hints).m_storage;
+    local_e8 = startCollector;
+    local_118.m_hints.m_storage = (startCollector->m_hints).m_storage;
     local_118.m_earlyOutThreshold.m_real =
          (__m128)vminps_avx((undefined1  [16])g_vectorfConstants[0x25],
-                            (undefined1  [16])(param_10->m_earlyOutThreshold).m_real);
-    local_118.m_earlyOut.m_bool = (param_10->m_earlyOut).m_bool != '\0';
-    local_118.m_numHits = param_10->m_numHits;
+                            (undefined1  [16])(startCollector->m_earlyOutThreshold).m_real);
+    local_118.m_earlyOut.m_bool = (startCollector->m_earlyOut).m_bool != '\0';
+    local_118.m_numHits = startCollector->m_numHits;
     StaticModels_HavokShape::castShapeImpl
-              (param_1,(hknpShapeCastQuery *)local_1b8,param_6,param_2->m_shape,&local_1d8,param_3,
-               !param_8,&local_d8,&local_118);
+              (queryContext,(hknpShapeCastQuery *)local_1b8,targetShapeInfo,query->m_shape,
+               &local_1d8,queryShapeInfo,!queryAndTargetSwapped,&local_d8,&local_118);
     local_118._0_8_ = hknpCollisionQueryCollector::vftable;
     hkBaseObject::~hkBaseObject((hkBaseObject *)&local_118);
   }
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+  phVar2 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar2;
   local_d8._0_8_ = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)&local_d8);
   return;
@@ -308,10 +313,11 @@ hknpShapeCastFuncs::flip<&hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokSh
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -334,20 +340,20 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -363,30 +369,32 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   StaticModels_HavokShape::getClosestPointsImpl
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (StaticModels_HavokShape *)param_2->m_shape,(hknpQueryFilterData *)&param_2->_padding_,
-             param_3,(hkTransformf *)local_c8,!param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (StaticModels_HavokShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
+             (hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -401,10 +409,11 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -427,20 +436,20 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -456,30 +465,31 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,param_2->m_shape,
-             (hknpQueryFilterData *)&param_2->_padding_,param_3,(hkTransformf *)local_c8,!param_8,
-             (hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,query->m_shape,
+             (hknpQueryFilterData *)&query->_padding_,queryShapeInfo,(hkTransformf *)local_c8,
+             !queryAndTargetSwapped,(hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -494,10 +504,11 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -520,20 +531,20 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -549,30 +560,31 @@ HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatche
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,param_2->m_shape,
-             (hknpQueryFilterData *)&param_2->_padding_,param_3,(hkTransformf *)local_c8,!param_8,
-             (hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,query->m_shape,
+             (hknpQueryFilterData *)&query->_padding_,queryShapeInfo,(hkTransformf *)local_c8,
+             !queryAndTargetSwapped,(hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -587,16 +599,16 @@ void __thiscall
 hknpCollisionQueryDispatcher::
 DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
 ::setFunction(DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
-              *this,Enum param_1,Enum param_2,
+              *this,Enum queryType,Enum targetType,
              _func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
-             *param_3,char *param_4,uint param_5)
+             *func,char *debugName,uint shapeMask)
 
 {
   uint uVar1;
   
-  uVar1 = 1 << ((byte)param_2 & 0x1f) | 1 << (param_1 & INVALID);
-  if ((uVar1 & param_5) == uVar1) {
-    _registerImpl(this,param_1,param_2,param_3,param_4,param_5,0);
+  uVar1 = 1 << ((byte)targetType & 0x1f) | 1 << (queryType & INVALID);
+  if ((uVar1 & shapeMask) == uVar1) {
+    _registerImpl(this,queryType,targetType,func,debugName,shapeMask,0);
   }
   return;
 }
@@ -608,15 +620,16 @@ DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_con
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   StaticModels_HavokShape::getClosestPointsImpl
-            (param_1,param_2,param_3,(StaticModels_HavokShape *)param_4,param_5,param_6,param_7,
-             param_8,param_9);
+            (queryContext,query,queryShapeInfo,(StaticModels_HavokShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -627,14 +640,16 @@ HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile
 
 void __cdecl
 hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>
-          (hknpCollisionQueryContext *param_1,hknpShapeCastQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9,hknpCollisionQueryCollector *param_10)
+          (hknpCollisionQueryContext *queryContext,hknpShapeCastQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector)
 
 {
   StaticModels_HavokShape::castShapeImpl
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_8,param_9,param_10);
+            (queryContext,query,queryShapeInfo,targetShape,targetShapeFilterData,targetShapeInfo,
+             queryAndTargetSwapped,collector,startCollector);
   return;
 }
 
@@ -648,26 +663,28 @@ hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
-  uint uVar1;
-  hknpShape *phVar2;
-  longlong lVar3;
-  hkTransformf *phVar4;
-  longlong *plVar5;
-  hknpBody *phVar6;
-  code *pcVar7;
-  bool bVar8;
+  uint tileIdx;
+  hknpShape *phVar1;
+  longlong lVar2;
+  hkTransformf *phVar3;
+  longlong *plVar4;
+  hknpBody *phVar5;
+  code *pcVar6;
+  bool bVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
@@ -678,22 +695,21 @@ HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape
   float fVar22;
   float fVar23;
   float fVar24;
-  float fVar25;
+  undefined1 auVar25 [16];
   undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
-  ushort uVar28;
-  void *pvVar29;
-  ScaleMode SVar30;
-  uint uVar31;
-  longlong lVar32;
-  ulonglong uVar33;
-  float fVar34;
+  ushort uVar27;
+  void *pvVar28;
+  ScaleMode mode;
+  uint uVar29;
+  longlong lVar30;
+  ulonglong uVar31;
+  float fVar32;
   undefined1 extraout_var [60];
-  __m128 _Var35;
-  undefined1 auVar36 [64];
+  __m128 _Var33;
+  undefined1 auVar34 [64];
+  float fVar35;
+  float fVar36;
   float fVar37;
-  float fVar38;
-  float fVar39;
   undefined1 auStackY_308 [32];
   undefined2 local_260;
   undefined4 uStack_25c;
@@ -723,45 +739,47 @@ HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_308;
-  phVar2 = param_2->m_shape;
-  uVar31 = 0;
-  uVar1 = (uint)phVar2[1]._padding_;
-  if (0 < (int)phVar2[1].m_convexRadius) {
-    fVar37 = 0.03125;
-    fVar38 = 1.0;
-    fVar39 = 0.0;
+  phVar1 = query->m_shape;
+  uVar29 = 0;
+  tileIdx = (uint)phVar1[1]._padding_;
+  if (0 < (int)phVar1[1].m_convexRadius) {
+    fVar35 = 0.03125;
+    fVar36 = 1.0;
+    fVar37 = 0.0;
     do {
-      local_208.m_body = param_3->m_body;
-      local_208.m_scalingInternals.m_scale.m_quad = (param_3->m_scalingInternals).m_scale.m_quad;
+      local_208.m_body = queryShapeInfo->m_body;
+      local_208.m_scalingInternals.m_scale.m_quad =
+           (queryShapeInfo->m_scalingInternals).m_scale.m_quad;
       local_208.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-           (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+           (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
       local_208.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-           (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-      lVar3 = *(longlong *)&phVar2[1].m_flags;
-      local_208.m_rootShape = param_3->m_rootShape;
-      local_208.m_parentShape = param_3->m_parentShape;
-      local_208.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-      local_208.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-      local_208.m_shapeToWorld = param_3->m_shapeToWorld;
-      local_208.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-      local_208.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-      local_208.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
+           (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+      lVar2 = *(longlong *)&phVar1[1].m_flags;
+      local_208.m_rootShape = queryShapeInfo->m_rootShape;
+      local_208.m_parentShape = queryShapeInfo->m_parentShape;
+      local_208.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+      local_208.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+      local_208.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+      local_208.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+      local_208.m_scalingInternals.m_convexRadius =
+           (queryShapeInfo->m_scalingInternals).m_convexRadius;
+      local_208.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
       local_208.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-      uVar33 = (ulonglong)(uVar31 & 0xffff);
-      auVar36._0_4_ =
+      uVar31 = (ulonglong)(uVar29 & 0xffff);
+      auVar34._0_4_ =
            StaticModels_GetCollisionTileModelInstanceScale
-                     (uVar1,*(ushort *)(lVar3 + uVar33 * 4) & 0x3fff,
-                      (uint)*(ushort *)(lVar3 + 2 + uVar33 * 4));
-      auVar36._4_60_ = extraout_var;
-      auVar9 = vshufps_avx(auVar36._0_16_,auVar36._0_16_,0);
-      auVar36 = ZEXT1664(auVar9);
-      fVar34 = StaticModels_GetCollisionTileModelInstanceScale
-                         (uVar1,*(ushort *)(lVar3 + uVar33 * 4) & 0x3fff,
-                          (uint)*(ushort *)(lVar3 + 2 + uVar33 * 4));
-      bVar8 = fVar34 != fVar38;
+                     (tileIdx,*(ushort *)(lVar2 + uVar31 * 4) & 0x3fff,
+                      (uint)*(ushort *)(lVar2 + 2 + uVar31 * 4));
+      auVar34._4_60_ = extraout_var;
+      auVar8 = vshufps_avx(auVar34._0_16_,auVar34._0_16_,0);
+      auVar34 = ZEXT1664(auVar8);
+      fVar32 = StaticModels_GetCollisionTileModelInstanceScale
+                         (tileIdx,*(ushort *)(lVar2 + uVar31 * 4) & 0x3fff,
+                          (uint)*(ushort *)(lVar2 + 2 + uVar31 * 4));
+      bVar7 = fVar32 != fVar36;
       StaticModels_GetCollisionTileModelInstanceTransform
-                (uVar1,*(ushort *)(lVar3 + uVar33 * 4) & 0x3fff,
-                 (uint)*(ushort *)(lVar3 + 2 + uVar33 * 4),&local_1a8,&local_158);
+                (tileIdx,*(ushort *)(lVar2 + uVar31 * 4) & 0x3fff,
+                 (uint)*(ushort *)(lVar2 + 2 + uVar31 * 4),&local_1a8,&local_158);
       local_198.m_rotation._0_8_ = g_vectorfConstants[0x20].m128_u64[0];
       local_198.m_rotation._8_8_ = g_vectorfConstants[0x20].m128_u64[1];
       local_198.m_rotation._16_8_ = g_vectorfConstants[0x21].m128_u64[0];
@@ -777,154 +795,154 @@ HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape
       local_148.m128_u64[0] = local_158._0_8_;
       local_148.m128_u64[1] = local_158._8_8_;
       hkRotationImpl<float>::set(&local_198.m_rotation,(hkQuaternionf *)&local_148);
-      _Var35 = auVar36._0_16_;
-      local_198.m_translation.m_quad.m128_f32[0] = fVar37 * local_1a8.v[0];
-      local_198.m_translation.m_quad.m128_f32[1] = fVar37 * local_1a8.v[1];
-      local_198.m_translation.m_quad.m128_f32[2] = fVar37 * local_1a8.v[2];
-      if ((param_3->m_scalingInternals).m_isScaled == false) {
-        local_198.m_translation.m_quad.m128_f32[3] = fVar39;
-        if (bVar8) goto LAB_141b7c33f;
+      _Var33 = auVar34._0_16_;
+      local_198.m_translation.m_quad.m128_f32[0] = fVar35 * local_1a8.v[0];
+      local_198.m_translation.m_quad.m128_f32[1] = fVar35 * local_1a8.v[1];
+      local_198.m_translation.m_quad.m128_f32[2] = fVar35 * local_1a8.v[2];
+      if ((queryShapeInfo->m_scalingInternals).m_isScaled == false) {
+        local_198.m_translation.m_quad.m128_f32[3] = fVar37;
+        if (bVar7) goto LAB_141b7c33f;
       }
       else {
-        fVar34 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-        fVar15 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-        fVar16 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-        fVar17 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[3];
-        _Var35._0_4_ = auVar36._0_4_ * fVar34;
-        _Var35._4_4_ = auVar36._4_4_ * fVar15;
-        _Var35._8_4_ = auVar36._8_4_ * fVar16;
-        _Var35._12_4_ = auVar36._12_4_ * fVar17;
+        fVar32 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+        fVar14 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+        fVar15 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+        fVar16 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+        _Var33._0_4_ = auVar34._0_4_ * fVar32;
+        _Var33._4_4_ = auVar34._4_4_ * fVar14;
+        _Var33._8_4_ = auVar34._8_4_ * fVar15;
+        _Var33._12_4_ = auVar34._12_4_ * fVar16;
         local_198.m_translation.m_quad.m128_f32[0] =
-             fVar34 * local_198.m_translation.m_quad.m128_f32[0];
+             fVar32 * local_198.m_translation.m_quad.m128_f32[0];
         local_198.m_translation.m_quad.m128_f32[1] =
-             fVar15 * local_198.m_translation.m_quad.m128_f32[1];
+             fVar14 * local_198.m_translation.m_quad.m128_f32[1];
         local_198.m_translation.m_quad.m128_f32[2] =
-             fVar16 * local_198.m_translation.m_quad.m128_f32[2];
-        local_198.m_translation.m_quad.m128_f32[3] = fVar17 * fVar39;
+             fVar15 * local_198.m_translation.m_quad.m128_f32[2];
+        local_198.m_translation.m_quad.m128_f32[3] = fVar16 * fVar37;
 LAB_141b7c33f:
         local_208.m_scalingInternals.m_isScaled = true;
         local_208.m_scalingInternals.m_offset.m_quad.m128_u64[0] = 0;
         local_208.m_scalingInternals.m_offset.m_quad.m128_u64[1] = 0;
-        local_208.m_scalingInternals.m_scale.m_quad = _Var35;
-        fVar34 = StaticModels_GetCollisionTileModelInstanceScale
-                           (uVar1,*(ushort *)(lVar3 + uVar33 * 4) & 0x3fff,
-                            (uint)*(ushort *)(lVar3 + 2 + uVar33 * 4));
-        if (fVar34 == fVar38) {
-          SVar30 = (param_3->m_scalingInternals).m_mode;
+        local_208.m_scalingInternals.m_scale.m_quad = _Var33;
+        fVar32 = StaticModels_GetCollisionTileModelInstanceScale
+                           (tileIdx,*(ushort *)(lVar2 + uVar31 * 4) & 0x3fff,
+                            (uint)*(ushort *)(lVar2 + 2 + uVar31 * 4));
+        if (fVar32 == fVar36) {
+          mode = (queryShapeInfo->m_scalingInternals).m_mode;
         }
         else {
-          SVar30 = SCALE_SURFACE;
+          mode = SCALE_SURFACE;
         }
-        uVar28 = *(ushort *)(lVar3 + uVar33 * 4);
-        local_208.m_scalingInternals.m_mode = SVar30;
-        pvVar29 = StaticModels_GetCollisionTileModelShape
-                            ((bool)((byte)(uVar28 >> 0xe) & 1),uVar1,uVar28 & 0x3fff);
-        local_208.m_scalingInternals.m_convexRadius = *(float *)((longlong)pvVar29 + 0x20);
-        if ((*(byte *)((longlong)pvVar29 + 0x18) & 1) != 0) {
+        uVar27 = *(ushort *)(lVar2 + uVar31 * 4);
+        local_208.m_scalingInternals.m_mode = mode;
+        pvVar28 = StaticModels_GetCollisionTileModelShape
+                            ((bool)((byte)(uVar27 >> 0xe) & 1),tileIdx,uVar27 & 0x3fff);
+        local_208.m_scalingInternals.m_convexRadius = *(float *)((longlong)pvVar28 + 0x20);
+        if ((*(byte *)((longlong)pvVar28 + 0x18) & 1) != 0) {
           hknpShapeUtil::calcScalingParameters
-                    ((uint)*(byte *)((longlong)pvVar29 + 0x1a),
+                    ((uint)*(byte *)((longlong)pvVar28 + 0x1a),
                      (hkcdVertex *)
-                     ((ulonglong)*(ushort *)((longlong)pvVar29 + 0x3c) + (longlong)pvVar29 + 0x3a),
-                     (uint)*(ushort *)((longlong)pvVar29 + 0x3a),SVar30,
+                     ((ulonglong)*(ushort *)((longlong)pvVar28 + 0x3c) + (longlong)pvVar28 + 0x3a),
+                     (uint)*(ushort *)((longlong)pvVar28 + 0x3a),mode,
                      &local_208.m_scalingInternals.m_scale,
                      &local_208.m_scalingInternals.m_convexRadius,
                      &local_208.m_scalingInternals.m_offset);
         }
       }
-      hkTransformf::setMul(&local_f8,param_7,&local_198);
-      phVar4 = param_3->m_shapeToWorld;
-      auVar11._4_4_ = local_198.m_translation.m_quad.m128_i32[1];
-      auVar11._0_4_ = local_198.m_translation.m_quad.m128_i32[0];
-      auVar11._8_4_ = local_198.m_translation.m_quad.m128_i32[2];
-      auVar11._12_4_ = local_198.m_translation.m_quad.m128_i32[3];
-      auVar14._8_8_ = local_198.m_rotation._40_8_;
-      auVar14._0_8_ = local_198.m_rotation._32_8_;
-      auVar9 = vshufps_avx(auVar11,auVar11,0x55);
-      fVar18 = *(float *)&phVar4->m_rotation;
-      fVar19 = *(float *)&(phVar4->m_rotation).field_0x4;
-      fVar20 = *(float *)&(phVar4->m_rotation).field_0x8;
-      fVar21 = *(float *)&(phVar4->m_rotation).field_0xc;
-      fVar22 = *(float *)&(phVar4->m_rotation).field_0x10;
-      fVar23 = *(float *)&(phVar4->m_rotation).field_0x14;
-      fVar24 = *(float *)&(phVar4->m_rotation).field_0x18;
-      fVar25 = *(float *)&(phVar4->m_rotation).field_0x1c;
-      fVar34 = *(float *)&(phVar4->m_rotation).field_0x20;
-      fVar15 = *(float *)&(phVar4->m_rotation).field_0x24;
-      fVar16 = *(float *)&(phVar4->m_rotation).field_0x28;
-      fVar17 = *(float *)&(phVar4->m_rotation).field_0x2c;
-      auVar10 = vshufps_avx(auVar11,auVar11,0);
-      auVar11 = vshufps_avx(auVar11,auVar11,0xaa);
-      auVar12 = vshufps_avx(auVar14,auVar14,0x55);
-      auVar13 = vshufps_avx(auVar14,auVar14,0);
-      auVar14 = vshufps_avx(auVar14,auVar14,0xaa);
-      auVar27._8_8_ = local_198.m_rotation._24_8_;
-      auVar27._0_8_ = local_198.m_rotation._16_8_;
-      local_118 = auVar12._0_4_ * fVar22 + auVar13._0_4_ * fVar18 + auVar14._0_4_ * fVar34;
-      fStack_114 = auVar12._4_4_ * fVar23 + auVar13._4_4_ * fVar19 + auVar14._4_4_ * fVar15;
-      fStack_110 = auVar12._8_4_ * fVar24 + auVar13._8_4_ * fVar20 + auVar14._8_4_ * fVar16;
-      fStack_10c = auVar12._12_4_ * fVar25 + auVar13._12_4_ * fVar21 + auVar14._12_4_ * fVar17;
-      auVar12 = vshufps_avx(auVar27,auVar27,0x55);
-      auVar13 = vshufps_avx(auVar27,auVar27,0);
-      auVar14 = vshufps_avx(auVar27,auVar27,0xaa);
-      auVar26._8_8_ = local_198.m_rotation._8_8_;
-      auVar26._0_8_ = local_198.m_rotation._0_8_;
-      local_128 = auVar12._0_4_ * fVar22 + auVar13._0_4_ * fVar18 + auVar14._0_4_ * fVar34;
-      fStack_124 = auVar12._4_4_ * fVar23 + auVar13._4_4_ * fVar19 + auVar14._4_4_ * fVar15;
-      fStack_120 = auVar12._8_4_ * fVar24 + auVar13._8_4_ * fVar20 + auVar14._8_4_ * fVar16;
-      fStack_11c = auVar12._12_4_ * fVar25 + auVar13._12_4_ * fVar21 + auVar14._12_4_ * fVar17;
-      auVar12 = vshufps_avx(auVar26,auVar26,0x55);
-      auVar13 = vshufps_avx(auVar26,auVar26,0);
-      auVar14 = vshufps_avx(auVar26,auVar26,0xaa);
-      local_138 = auVar12._0_4_ * fVar22 + auVar13._0_4_ * fVar18 + auVar14._0_4_ * fVar34;
-      fStack_134 = auVar12._4_4_ * fVar23 + auVar13._4_4_ * fVar19 + auVar14._4_4_ * fVar15;
-      fStack_130 = auVar12._8_4_ * fVar24 + auVar13._8_4_ * fVar20 + auVar14._8_4_ * fVar16;
-      fStack_12c = auVar12._12_4_ * fVar25 + auVar13._12_4_ * fVar21 + auVar14._12_4_ * fVar17;
-      local_108 = auVar9._0_4_ * fVar22 + auVar10._0_4_ * fVar18 + auVar11._0_4_ * fVar34 +
-                  (phVar4->m_translation).m_quad.m128_f32[0];
-      fStack_104 = auVar9._4_4_ * fVar23 + auVar10._4_4_ * fVar19 + auVar11._4_4_ * fVar15 +
-                   (phVar4->m_translation).m_quad.m128_f32[1];
-      fStack_100 = auVar9._8_4_ * fVar24 + auVar10._8_4_ * fVar20 + auVar11._8_4_ * fVar16 +
-                   (phVar4->m_translation).m_quad.m128_f32[2];
-      fStack_fc = auVar9._12_4_ * fVar25 + auVar10._12_4_ * fVar21 + auVar11._12_4_ * fVar17 +
-                  (phVar4->m_translation).m_quad.m128_f32[3];
-      uVar28 = *(ushort *)(lVar3 + uVar33 * 4);
+      hkTransformf::setMul(&local_f8,queryToTarget,&local_198);
+      phVar3 = queryShapeInfo->m_shapeToWorld;
+      auVar10._4_4_ = local_198.m_translation.m_quad.m128_i32[1];
+      auVar10._0_4_ = local_198.m_translation.m_quad.m128_i32[0];
+      auVar10._8_4_ = local_198.m_translation.m_quad.m128_i32[2];
+      auVar10._12_4_ = local_198.m_translation.m_quad.m128_i32[3];
+      auVar13._8_8_ = local_198.m_rotation._40_8_;
+      auVar13._0_8_ = local_198.m_rotation._32_8_;
+      auVar8 = vshufps_avx(auVar10,auVar10,0x55);
+      fVar17 = *(float *)&phVar3->m_rotation;
+      fVar18 = *(float *)&(phVar3->m_rotation).field_0x4;
+      fVar19 = *(float *)&(phVar3->m_rotation).field_0x8;
+      fVar20 = *(float *)&(phVar3->m_rotation).field_0xc;
+      fVar21 = *(float *)&(phVar3->m_rotation).field_0x10;
+      fVar22 = *(float *)&(phVar3->m_rotation).field_0x14;
+      fVar23 = *(float *)&(phVar3->m_rotation).field_0x18;
+      fVar24 = *(float *)&(phVar3->m_rotation).field_0x1c;
+      fVar32 = *(float *)&(phVar3->m_rotation).field_0x20;
+      fVar14 = *(float *)&(phVar3->m_rotation).field_0x24;
+      fVar15 = *(float *)&(phVar3->m_rotation).field_0x28;
+      fVar16 = *(float *)&(phVar3->m_rotation).field_0x2c;
+      auVar9 = vshufps_avx(auVar10,auVar10,0);
+      auVar10 = vshufps_avx(auVar10,auVar10,0xaa);
+      auVar11 = vshufps_avx(auVar13,auVar13,0x55);
+      auVar12 = vshufps_avx(auVar13,auVar13,0);
+      auVar13 = vshufps_avx(auVar13,auVar13,0xaa);
+      auVar26._8_8_ = local_198.m_rotation._24_8_;
+      auVar26._0_8_ = local_198.m_rotation._16_8_;
+      local_118 = auVar11._0_4_ * fVar21 + auVar12._0_4_ * fVar17 + auVar13._0_4_ * fVar32;
+      fStack_114 = auVar11._4_4_ * fVar22 + auVar12._4_4_ * fVar18 + auVar13._4_4_ * fVar14;
+      fStack_110 = auVar11._8_4_ * fVar23 + auVar12._8_4_ * fVar19 + auVar13._8_4_ * fVar15;
+      fStack_10c = auVar11._12_4_ * fVar24 + auVar12._12_4_ * fVar20 + auVar13._12_4_ * fVar16;
+      auVar11 = vshufps_avx(auVar26,auVar26,0x55);
+      auVar12 = vshufps_avx(auVar26,auVar26,0);
+      auVar13 = vshufps_avx(auVar26,auVar26,0xaa);
+      auVar25._8_8_ = local_198.m_rotation._8_8_;
+      auVar25._0_8_ = local_198.m_rotation._0_8_;
+      local_128 = auVar11._0_4_ * fVar21 + auVar12._0_4_ * fVar17 + auVar13._0_4_ * fVar32;
+      fStack_124 = auVar11._4_4_ * fVar22 + auVar12._4_4_ * fVar18 + auVar13._4_4_ * fVar14;
+      fStack_120 = auVar11._8_4_ * fVar23 + auVar12._8_4_ * fVar19 + auVar13._8_4_ * fVar15;
+      fStack_11c = auVar11._12_4_ * fVar24 + auVar12._12_4_ * fVar20 + auVar13._12_4_ * fVar16;
+      auVar11 = vshufps_avx(auVar25,auVar25,0x55);
+      auVar12 = vshufps_avx(auVar25,auVar25,0);
+      auVar13 = vshufps_avx(auVar25,auVar25,0xaa);
+      local_138 = auVar11._0_4_ * fVar21 + auVar12._0_4_ * fVar17 + auVar13._0_4_ * fVar32;
+      fStack_134 = auVar11._4_4_ * fVar22 + auVar12._4_4_ * fVar18 + auVar13._4_4_ * fVar14;
+      fStack_130 = auVar11._8_4_ * fVar23 + auVar12._8_4_ * fVar19 + auVar13._8_4_ * fVar15;
+      fStack_12c = auVar11._12_4_ * fVar24 + auVar12._12_4_ * fVar20 + auVar13._12_4_ * fVar16;
+      local_108 = auVar8._0_4_ * fVar21 + auVar9._0_4_ * fVar17 + auVar10._0_4_ * fVar32 +
+                  (phVar3->m_translation).m_quad.m128_f32[0];
+      fStack_104 = auVar8._4_4_ * fVar22 + auVar9._4_4_ * fVar18 + auVar10._4_4_ * fVar14 +
+                   (phVar3->m_translation).m_quad.m128_f32[1];
+      fStack_100 = auVar8._8_4_ * fVar23 + auVar9._8_4_ * fVar19 + auVar10._8_4_ * fVar15 +
+                   (phVar3->m_translation).m_quad.m128_f32[2];
+      fStack_fc = auVar8._12_4_ * fVar24 + auVar9._12_4_ * fVar20 + auVar10._12_4_ * fVar16 +
+                  (phVar3->m_translation).m_quad.m128_f32[3];
+      uVar27 = *(ushort *)(lVar2 + uVar31 * 4);
       local_248.m_shape =
            StaticModels_GetCollisionTileModelShape
-                     ((bool)((byte)(uVar28 >> 0xe) & 1),uVar1,uVar28 & 0x3fff);
-      lVar32 = (longlong)local_208.m_shapeKeyPath.m_size;
+                     ((bool)((byte)(uVar27 >> 0xe) & 1),tileIdx,uVar27 & 0x3fff);
+      lVar30 = (longlong)local_208.m_shapeKeyPath.m_size;
       local_208.m_shapeKeyPath.m_size =
-           (uint)phVar2->m_numShapeKeyBits + local_208.m_shapeKeyPath.m_size;
-      uVar31 = uVar31 + 1;
+           (uint)phVar1->m_numShapeKeyBits + local_208.m_shapeKeyPath.m_size;
+      uVar29 = uVar29 + 1;
       local_208.m_shapeKeyPath.m_key.m_value =
-           (uVar31 << (0x20U - (char)local_208.m_shapeKeyPath.m_size & 0x1f)) - 1 |
-           hknpShapeKeyPath_usedBitsMaskTable[lVar32] & local_208.m_shapeKeyPath.m_key.m_value;
+           (uVar29 << (0x20U - (char)local_208.m_shapeKeyPath.m_size & 0x1f)) - 1 |
+           hknpShapeKeyPath_usedBitsMaskTable[lVar30] & local_208.m_shapeKeyPath.m_key.m_value;
       local_208.m_shapeToWorld = (hkTransformf *)&local_138;
-      local_248._padding_ = param_2->_padding_;
-      local_248._padding_ = param_2->_padding_;
-      lVar32 = param_2->_padding_;
-      local_248._padding_ = param_2->_padding_;
-      local_248._padding_ = param_2->_padding_;
-      local_248.m_maxDistance = param_2->m_maxDistance;
-      local_248._52_4_ = *(undefined4 *)&param_2->field_0x34;
-      local_248.m_body = param_2->m_body;
-      plVar5 = (longlong *)param_2->_padding_;
-      local_248._padding_ = lVar32;
-      if (plVar5 != (longlong *)0x0) {
-        phVar6 = param_3->m_body;
-        pcVar7 = *(code **)(*plVar5 + 0x20);
-        uVar28 = *(ushort *)(lVar3 + uVar33 * 4);
-        uVar28 = StaticModels_GetCollisionTileModelShapeTag
-                           ((bool)((byte)(uVar28 >> 0xe) & 1),uVar1,uVar28 & 0x3fff);
-        (*pcVar7)(plVar5,uVar28,4,phVar6);
-        uStack_25c = (undefined4)((ulonglong)lVar32 >> 0x20);
+      local_248._padding_ = query->_padding_;
+      local_248._padding_ = query->_padding_;
+      lVar30 = query->_padding_;
+      local_248._padding_ = query->_padding_;
+      local_248._padding_ = query->_padding_;
+      local_248.m_maxDistance = query->m_maxDistance;
+      local_248._52_4_ = *(undefined4 *)&query->field_0x34;
+      local_248.m_body = query->m_body;
+      plVar4 = (longlong *)query->_padding_;
+      local_248._padding_ = lVar30;
+      if (plVar4 != (longlong *)0x0) {
+        phVar5 = queryShapeInfo->m_body;
+        pcVar6 = *(code **)(*plVar4 + 0x20);
+        uVar27 = *(ushort *)(lVar2 + uVar31 * 4);
+        uVar27 = StaticModels_GetCollisionTileModelShapeTag
+                           ((bool)((byte)(uVar27 >> 0xe) & 1),tileIdx,uVar27 & 0x3fff);
+        (*pcVar6)(plVar4,uVar27,4,phVar5);
+        uStack_25c = (undefined4)((ulonglong)lVar30 >> 0x20);
         local_248._padding_ = CONCAT44(uStack_25c,(undefined4)local_248._padding_);
-        local_260 = (undefined2)lVar32;
+        local_260 = (undefined2)lVar30;
         local_248._padding_ = CONCAT62(local_248._padding_._2_6_,local_260);
       }
       hknpCollisionQueryDispatcher::getClosestPoints
-                (param_1->m_dispatcher,param_1,&local_248,&local_208,param_4,param_5,param_6,
-                 &local_f8,param_8,param_9);
-    } while ((int)uVar31 < (int)phVar2[1].m_convexRadius);
+                (queryContext->m_dispatcher,queryContext,&local_248,&local_208,targetShape,
+                 targetShapeFilterData,targetShapeInfo,&local_f8,queryAndTargetSwapped,collector);
+    } while ((int)uVar29 < (int)phVar1[1].m_convexRadius);
   }
   return;
 }
@@ -940,10 +958,11 @@ LAB_141b7c33f:
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   uint uVar1;
@@ -969,14 +988,14 @@ HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape
   ulonglong uVar8;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  lVar2 = param_2->m_shape[1]._padding_;
+  lVar2 = query->m_shape[1]._padding_;
   if (*(char *)(lVar2 + 0x1580) != '\0') {
     uVar8 = 0;
     local_120 = (hknpSphereShape *)0x0;
     local_118 = local_108;
     local_110 = 0x80;
     local_128 = hknpInplaceShapeBuffer<128>::vftable;
-    if ((int)param_2->_padding_ == 3) {
+    if ((int)query->_padding_ == 3) {
       local_120 = hknpSphereShape::hknpSphereShape
                             (local_108,(hkVector4f *)(g_vectorfConstants + 5),0.0);
       *(undefined2 *)&local_120->field_0x10 = 0;
@@ -1005,34 +1024,35 @@ HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape
                     ((hkRotationImpl<float> *)local_168,
                      (hkQuaternionf *)((longlong)(int)uVar7 * 0x10 + *(longlong *)(lVar2 + 0x140)));
         }
-        local_1c8.m_body = param_3->m_body;
-        local_1c8.m_rootShape = param_3->m_rootShape;
+        local_1c8.m_body = queryShapeInfo->m_body;
+        local_1c8.m_rootShape = queryShapeInfo->m_rootShape;
         local_1c8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-        local_1c8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-        local_1c8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
+        local_1c8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+        local_1c8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
         local_1c8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-             (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+             (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
         local_1c8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-             (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+             (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
         local_1c8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-             (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+             (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
         local_1c8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-             (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-        local_1c8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-        local_1c8.m_parentShape = param_2->m_shape;
+             (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+        local_1c8.m_scalingInternals.m_convexRadius =
+             (queryShapeInfo->m_scalingInternals).m_convexRadius;
+        local_1c8.m_parentShape = query->m_shape;
         local_1c8.m_shapeToWorld = (hkTransformf *)local_168;
         local_1c8.m_shapeKeyPath.m_size = 0x20;
         local_1c8.m_shapeKeyPath.m_key.m_value = uVar7;
-        hkTransformf::setMul(&local_88,param_7,(hkTransformf *)local_168);
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208.m_maxDistance = param_2->m_maxDistance;
-        local_208._52_4_ = *(undefined4 *)&param_2->field_0x34;
-        local_208.m_body = param_2->m_body;
-        if ((int)param_2->_padding_ == 3) {
+        hkTransformf::setMul(&local_88,queryToTarget,(hkTransformf *)local_168);
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208.m_maxDistance = query->m_maxDistance;
+        local_208._52_4_ = *(undefined4 *)&query->field_0x34;
+        local_208.m_body = query->m_body;
+        if ((int)query->_padding_ == 3) {
           if (*(int *)(lVar2 + 0x30) == 0) {
             iVar4 = *(int *)(lVar2 + 0x20);
           }
@@ -1059,8 +1079,8 @@ HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape
           local_208.m_shape = *(hknpShape **)(*(longlong *)(lVar6 + (longlong)iVar4 * 8) + 0xf0);
         }
         hknpCollisionQueryDispatcher::getClosestPoints
-                  (param_1->m_dispatcher,param_1,&local_208,&local_1c8,param_4,param_5,param_6,
-                   &local_88,param_8,param_9);
+                  (queryContext->m_dispatcher,queryContext,&local_208,&local_1c8,targetShape,
+                   targetShapeFilterData,targetShapeInfo,&local_88,queryAndTargetSwapped,collector);
         uVar7 = (uint)uVar8 + 1;
         uVar8 = (ulonglong)uVar7;
         uVar9 = uVar9 + 4;
@@ -1084,25 +1104,25 @@ hknpScaledConvexVertexShape::~hknpScaledConvexVertexShape(hknpScaledConvexVertex
 
 {
   int iVar1;
-  void *pvVar2;
+  void *p;
   hkMemoryRouter *this_00;
-  uint uVar3;
+  uint numBytesIn;
   
   if (this->m_isScaled != false) {
     iVar1 = *(int *)&this->field_0x10;
-    pvVar2 = *(void **)&this->field_0x8;
+    p = *(void **)&this->field_0x8;
     this_00 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (this_00 == (hkMemoryRouter *)0x0) {
       this_00 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar3 = iVar1 * 0x10 + 0x7fU & 0xffffff80;
-    if ((((int)uVar3 <= (this_00->m_stack).m_slabSize) &&
-        ((void *)((longlong)(int)uVar3 + (longlong)pvVar2) == (this_00->m_stack).m_cur)) &&
-       ((this_00->m_stack).m_firstNonLifoEnd != pvVar2)) {
-      (this_00->m_stack).m_cur = pvVar2;
+    numBytesIn = iVar1 * 0x10 + 0x7fU & 0xffffff80;
+    if ((((int)numBytesIn <= (this_00->m_stack).m_slabSize) &&
+        ((void *)((longlong)(int)numBytesIn + (longlong)p) == (this_00->m_stack).m_cur)) &&
+       ((this_00->m_stack).m_firstNonLifoEnd != p)) {
+      (this_00->m_stack).m_cur = p;
       return;
     }
-    hkLifoAllocator::slowBlockFree(&this_00->m_stack,pvVar2,uVar3);
+    hkLifoAllocator::slowBlockFree(&this_00->m_stack,p,numBytesIn);
   }
   return;
 }
@@ -1116,10 +1136,11 @@ hknpScaledConvexVertexShape::~hknpScaledConvexVertexShape(hknpScaledConvexVertex
 
 void __cdecl
 unwrapMaskedShape<1>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpShape *phVar1;
@@ -1140,71 +1161,73 @@ unwrapMaskedShape<1>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_a8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_shape = param_2->m_shape;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_a8.m_body = param_3->m_body;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  local_a8.m_parentShape = param_3->m_parentShape;
-  phVar1 = (hknpShape *)param_4[1]._padding_;
-  phVar2 = param_1->m_dispatcher;
-  local_a8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_108.m_body = param_6->m_body;
-  local_108.m_rootShape = param_6->m_rootShape;
-  local_108.m_parentShape = param_6->m_parentShape;
-  local_108.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
-  local_108.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
+  local_a8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_148._padding_ = query->_padding_;
+  local_148.m_shape = query->m_shape;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_a8.m_body = queryShapeInfo->m_body;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
+  phVar1 = (hknpShape *)targetShape[1]._padding_;
+  phVar2 = queryContext->m_dispatcher;
+  local_a8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
+  local_108.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_108.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  local_108.m_shapeKeyMask = (hknpShapeKeyMask *)param_4[1]._padding_;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
+  local_108.m_shapeKeyMask = (hknpShapeKeyMask *)targetShape[1]._padding_;
   local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
-    local_158 = (param_3->m_shapeKeyPath).m_key.m_value;
+    local_158 = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
     local_178 = local_148._padding_;
     local_170 = local_a8.m_body;
     local_168 = local_a8.m_rootShape;
     local_160 = local_a8.m_parentShape;
     local_150 = local_148.m_shape;
     cVar3 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar3 == '\0') {
       return;
     }
   }
   (*(phVar2->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
     [(phVar1->m_type).m_storage])
-            (param_1,&local_148,&local_a8,phVar1,param_5,&local_108,param_7,param_8,param_9);
+            (queryContext,&local_148,&local_a8,phVar1,targetShapeFilterData,&local_108,queryToTarget
+             ,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1217,10 +1240,11 @@ unwrapMaskedShape<1>
 
 void __cdecl
 unwrapMaskedShape<2>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpShape *phVar1;
@@ -1241,71 +1265,73 @@ unwrapMaskedShape<2>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_a8.m_parentShape = param_3->m_parentShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_a8.m_body = param_3->m_body;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  phVar1 = (hknpShape *)param_4[1]._padding_;
-  phVar2 = param_1->m_dispatcher;
-  local_a8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-  local_a8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_108.m_body = param_6->m_body;
-  local_108.m_rootShape = param_6->m_rootShape;
-  local_108.m_parentShape = param_6->m_parentShape;
-  local_108.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
-  local_108.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_148._padding_ = query->_padding_;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_a8.m_body = queryShapeInfo->m_body;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  phVar1 = (hknpShape *)targetShape[1]._padding_;
+  phVar2 = queryContext->m_dispatcher;
+  local_a8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_a8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
+  local_108.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_108.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)param_2->m_shape[1]._padding_;
-  local_148.m_shape = (hknpShape *)param_2->m_shape[1]._padding_;
-  local_108.m_shapeKeyMask = (hknpShapeKeyMask *)param_4[1]._padding_;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
+  local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)query->m_shape[1]._padding_;
+  local_148.m_shape = (hknpShape *)query->m_shape[1]._padding_;
+  local_108.m_shapeKeyMask = (hknpShapeKeyMask *)targetShape[1]._padding_;
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
-    local_160 = param_3->m_parentShape;
-    local_158 = (param_3->m_shapeKeyPath).m_key.m_value;
+    local_160 = queryShapeInfo->m_parentShape;
+    local_158 = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
     local_178 = local_148._padding_;
     local_170 = local_a8.m_body;
     local_168 = local_a8.m_rootShape;
     local_150 = local_148.m_shape;
     cVar3 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar3 == '\0') {
       return;
     }
   }
   (*(phVar2->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
     [(phVar1->m_type).m_storage])
-            (param_1,&local_148,&local_a8,phVar1,param_5,&local_108,param_7,param_8,param_9);
+            (queryContext,&local_148,&local_a8,phVar1,targetShapeFilterData,&local_108,queryToTarget
+             ,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1318,10 +1344,11 @@ unwrapMaskedShape<2>
 
 void __cdecl
 unwrapMaskedShape<0>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCollisionQueryDispatcher *phVar1;
@@ -1341,70 +1368,72 @@ unwrapMaskedShape<0>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_a8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
+  local_a8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_a8.m_body = param_3->m_body;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  local_a8.m_parentShape = param_3->m_parentShape;
-  phVar1 = param_1->m_dispatcher;
-  local_a8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_108.m_body = param_6->m_body;
-  local_108.m_rootShape = param_6->m_rootShape;
-  local_108.m_parentShape = param_6->m_parentShape;
-  local_108.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
-  local_108.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_148._padding_ = query->_padding_;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_a8.m_body = queryShapeInfo->m_body;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
+  phVar1 = queryContext->m_dispatcher;
+  local_a8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
+  local_108.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_108.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
   local_108.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-  local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)param_2->m_shape[1]._padding_;
-  local_148.m_shape = (hknpShape *)param_2->m_shape[1]._padding_;
+  local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)query->m_shape[1]._padding_;
+  local_148.m_shape = (hknpShape *)query->m_shape[1]._padding_;
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
-    local_158 = (param_3->m_shapeKeyPath).m_key.m_value;
+    local_158 = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
     local_178 = local_148._padding_;
     local_170 = local_a8.m_body;
     local_168 = local_a8.m_rootShape;
     local_160 = local_a8.m_parentShape;
     local_150 = local_148.m_shape;
     cVar2 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar2 == '\0') {
       return;
     }
   }
   (*(phVar1->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
-    [(param_4->m_type).m_storage])
-            (param_1,&local_148,&local_a8,param_4,param_5,&local_108,param_7,param_8,param_9);
+    [(targetShape->m_type).m_storage])
+            (queryContext,&local_148,&local_a8,targetShape,targetShapeFilterData,&local_108,
+             queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1416,10 +1445,11 @@ unwrapMaskedShape<0>
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-unwrapLodShape<1>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-                 hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-                 hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-                 hknpCollisionQueryCollector *param_9)
+unwrapLodShape<1>(hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+                 hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+                 hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+                 hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+                 hknpCollisionQueryCollector *collector)
 
 {
   int iVar1;
@@ -1442,59 +1472,60 @@ unwrapLodShape<1>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_258;
-  local_a8.m_body = param_3->m_body;
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_shape = param_2->m_shape;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  iVar1 = (param_6->m_shapeKeyPath).m_size;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  local_a8.m_parentShape = param_3->m_parentShape;
-  local_a8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-  local_a8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
+  local_a8.m_body = queryShapeInfo->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148.m_shape = query->m_shape;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  iVar1 = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
+  local_a8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_a8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
   local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   local_108.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-  local_108.m_body = param_6->m_body;
-  local_108.m_rootShape = param_6->m_rootShape;
-  local_108.m_parentShape = param_6->m_parentShape;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  iVar2 = (int)param_2->_padding_;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  iVar2 = (int)query->_padding_;
   local_108.m_shapeKeyPath.m_size = iVar1 + 3;
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
   local_108.m_shapeKeyPath.m_key.m_value =
        (iVar2 + 1 << (0x20U - (char)local_108.m_shapeKeyPath.m_size & 0x1f)) - 1U |
-       hknpShapeKeyPath_usedBitsMaskTable[iVar1] & (param_6->m_shapeKeyPath).m_key.m_value;
-  phVar3 = param_1->m_dispatcher;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  phVar4 = (hknpShape *)
-           (&param_4[1]._padding_)[*(byte *)((longlong)&param_4[2]._padding_ + (longlong)iVar2) & 7]
+       hknpShapeKeyPath_usedBitsMaskTable[iVar1] & (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+  phVar3 = queryContext->m_dispatcher;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
   ;
+  phVar4 = (hknpShape *)
+           (&targetShape[1]._padding_)
+           [*(byte *)((longlong)&targetShape[2]._padding_ + (longlong)iVar2) & 7];
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_188[0] = (undefined2)local_148._padding_;
     local_184 = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
@@ -1505,14 +1536,15 @@ unwrapLodShape<1>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
     local_160 = local_a8.m_shapeKeyPath.m_key.m_value;
     local_158 = local_148.m_shape;
     cVar5 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_188);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_188);
     if (cVar5 == '\0') {
       return;
     }
   }
   (*(phVar3->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
     [(phVar4->m_type).m_storage])
-            (param_1,&local_148,&local_a8,phVar4,param_5,&local_108,param_7,param_8,param_9);
+            (queryContext,&local_148,&local_a8,phVar4,targetShapeFilterData,&local_108,queryToTarget
+             ,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1524,10 +1556,11 @@ unwrapLodShape<1>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-unwrapLodShape<2>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-                 hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-                 hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-                 hknpCollisionQueryCollector *param_9)
+unwrapLodShape<2>(hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+                 hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+                 hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+                 hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+                 hknpCollisionQueryCollector *collector)
 
 {
   int iVar1;
@@ -1552,65 +1585,65 @@ unwrapLodShape<2>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_278;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  iVar1 = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_body = param_3->m_body;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  local_a8.m_parentShape = param_3->m_parentShape;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_108.m_body = param_6->m_body;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_148._padding_ = query->_padding_;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  iVar1 = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_body = queryShapeInfo->m_body;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
   local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   local_a8.m_shapeKeyPath.m_size = iVar1 + 3;
-  local_108.m_rootShape = param_6->m_rootShape;
-  local_108.m_parentShape = param_6->m_parentShape;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  iVar2 = (param_6->m_shapeKeyPath).m_size;
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  iVar2 = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
   local_108.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  iVar3 = (int)param_2->_padding_;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
+  iVar3 = (int)query->_padding_;
   local_108.m_shapeKeyPath.m_size = iVar2 + 3;
   local_a8.m_shapeKeyPath.m_key.m_value =
        ((int)local_148._padding_ + 1 << (0x20U - (char)local_a8.m_shapeKeyPath.m_size & 0x1f)) - 1U
-       | hknpShapeKeyPath_usedBitsMaskTable[iVar1] & (param_3->m_shapeKeyPath).m_key.m_value;
+       | hknpShapeKeyPath_usedBitsMaskTable[iVar1] & (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
   local_148.m_shape =
        (hknpShape *)
-       (&param_2->m_shape[1]._padding_)
-       [*(byte *)((longlong)&param_2->m_shape[2]._padding_ + (longlong)(int)local_148._padding_) & 7
-       ];
+       (&query->m_shape[1]._padding_)
+       [*(byte *)((longlong)&query->m_shape[2]._padding_ + (longlong)(int)local_148._padding_) & 7];
   local_108.m_shapeKeyPath.m_key.m_value =
        (iVar3 + 1 << (0x20U - (char)local_108.m_shapeKeyPath.m_size & 0x1f)) - 1U |
-       hknpShapeKeyPath_usedBitsMaskTable[iVar2] & (param_6->m_shapeKeyPath).m_key.m_value;
+       hknpShapeKeyPath_usedBitsMaskTable[iVar2] & (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
   phVar4 = (hknpShape *)
-           (&param_4[1]._padding_)[*(byte *)((longlong)&param_4[2]._padding_ + (longlong)iVar3) & 7]
-  ;
-  phVar5 = param_1->m_dispatcher;
+           (&targetShape[1]._padding_)
+           [*(byte *)((longlong)&targetShape[2]._padding_ + (longlong)iVar3) & 7];
+  phVar5 = queryContext->m_dispatcher;
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
@@ -1621,14 +1654,15 @@ unwrapLodShape<2>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
     local_158 = local_a8.m_shapeKeyPath.m_key.m_value;
     local_150 = local_148.m_shape;
     cVar6 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar6 == '\0') {
       return;
     }
   }
   (*(phVar5->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
     [(phVar4->m_type).m_storage])
-            (param_1,&local_148,&local_a8,phVar4,param_5,&local_108,param_7,param_8,param_9);
+            (queryContext,&local_148,&local_a8,phVar4,targetShapeFilterData,&local_108,queryToTarget
+             ,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1640,10 +1674,11 @@ unwrapLodShape<2>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-unwrapLodShape<0>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-                 hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-                 hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-                 hknpCollisionQueryCollector *param_9)
+unwrapLodShape<0>(hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+                 hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+                 hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+                 hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+                 hknpCollisionQueryCollector *collector)
 
 {
   int iVar1;
@@ -1664,77 +1699,78 @@ unwrapLodShape<0>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_a8.m_body = param_3->m_body;
-  iVar1 = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  local_a8.m_parentShape = param_3->m_parentShape;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_108.m_body = param_6->m_body;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_a8.m_body = queryShapeInfo->m_body;
+  iVar1 = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
   local_a8.m_shapeKeyPath.m_size = iVar1 + 3;
-  local_108.m_rootShape = param_6->m_rootShape;
-  local_108.m_parentShape = param_6->m_parentShape;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
   local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  phVar2 = param_1->m_dispatcher;
-  local_108.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
-  local_108.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  phVar2 = queryContext->m_dispatcher;
+  local_108.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_108.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
   local_108.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
   local_a8.m_shapeKeyPath.m_key.m_value =
        ((int)local_148._padding_ + 1 << (0x20U - (char)local_a8.m_shapeKeyPath.m_size & 0x1f)) - 1U
-       | hknpShapeKeyPath_usedBitsMaskTable[iVar1] & (param_3->m_shapeKeyPath).m_key.m_value;
+       | hknpShapeKeyPath_usedBitsMaskTable[iVar1] & (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
   local_148.m_shape =
        (hknpShape *)
-       (&param_2->m_shape[1]._padding_)
-       [*(byte *)((longlong)&param_2->m_shape[2]._padding_ + (longlong)(int)local_148._padding_) & 7
-       ];
+       (&query->m_shape[1]._padding_)
+       [*(byte *)((longlong)&query->m_shape[2]._padding_ + (longlong)(int)local_148._padding_) & 7];
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
-    local_170 = param_3->m_body;
-    local_168 = param_3->m_rootShape;
-    local_160 = param_3->m_parentShape;
+    local_170 = queryShapeInfo->m_body;
+    local_168 = queryShapeInfo->m_rootShape;
+    local_160 = queryShapeInfo->m_parentShape;
     local_178 = local_148._padding_;
     local_158 = local_a8.m_shapeKeyPath.m_key.m_value;
     local_150 = local_148.m_shape;
     cVar3 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar3 == '\0') {
       return;
     }
   }
   (*(phVar2->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
-    [(param_4->m_type).m_storage])
-            (param_1,&local_148,&local_a8,param_4,param_5,&local_108,param_7,param_8,param_9);
+    [(targetShape->m_type).m_storage])
+            (queryContext,&local_148,&local_a8,targetShape,targetShapeFilterData,&local_108,
+             queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1748,10 +1784,11 @@ unwrapLodShape<0>(hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *par
 
 void __cdecl
 unwrapScaledConvex<1>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpShape *phVar1;
@@ -1774,89 +1811,92 @@ unwrapScaledConvex<1>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_a8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148.m_shape = param_2->m_shape;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_a8.m_body = param_3->m_body;
-  local_a8.m_rootShape = param_3->m_rootShape;
-  local_a8.m_parentShape = param_3->m_parentShape;
-  local_a8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_a8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_a8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_108.m_body = param_6->m_body;
-  local_108.m_rootShape = param_6->m_rootShape;
+  local_a8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148.m_shape = query->m_shape;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_a8.m_body = queryShapeInfo->m_body;
+  local_a8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_a8.m_parentShape = queryShapeInfo->m_parentShape;
+  local_a8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_a8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_108.m_body = targetShapeInfo->m_body;
+  local_108.m_rootShape = targetShapeInfo->m_rootShape;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_108.m_parentShape = param_6->m_parentShape;
-  local_a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  local_108.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_108.m_parentShape = targetShapeInfo->m_parentShape;
+  local_a8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  local_108.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  auVar3 = vsubps_avx((undefined1  [16])*(__m128 *)&param_4[1]._padding_,
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  auVar3 = vsubps_avx((undefined1  [16])*(__m128 *)&targetShape[1]._padding_,
                       (undefined1  [16])g_vectorfConstants[6]);
-  local_108.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
-  local_108.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  local_108.m_shapeToWorld = param_6->m_shapeToWorld;
+  local_108.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_108.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
+  local_108.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
   auVar5._0_8_ = auVar3._0_8_ & 0x7fffffff7fffffff;
   auVar5._8_4_ = auVar3._8_4_ & 0x7fffffff;
   auVar5._12_4_ = auVar3._12_4_ & 0x7fffffff;
   auVar5 = vcmpps_avx(auVar5,(undefined1  [16])g_vectorfConstants[0x26],2);
   auVar3 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-  local_108.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
+  local_108.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
   auVar3 = vblendps_avx((undefined1  [16])0x0,auVar3,7);
   auVar5 = vpand_avx(auVar5,auVar3);
-  local_108.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
+  local_108.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
   local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   local_108.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-  local_108.m_scalingInternals.m_scale.m_quad = (param_6->m_scalingInternals).m_scale.m_quad;
+  local_108.m_scalingInternals.m_scale.m_quad = (targetShapeInfo->m_scalingInternals).m_scale.m_quad
+  ;
   if ((auVar3 & ~auVar5) != (undefined1  [16])0x0) {
-    local_108.m_scalingInternals.m_offset.m_quad._0_2_ = param_4[1].m_flags;
-    local_108.m_scalingInternals.m_offset.m_quad._2_1_ = param_4[1].m_type;
-    local_108.m_scalingInternals.m_offset.m_quad._3_1_ = param_4[1].m_numShapeKeyBits;
-    local_108.m_scalingInternals.m_offset.m_quad._4_1_ = param_4[1].m_dispatchType;
-    local_108.m_scalingInternals.m_offset.m_quad._5_3_ = *(undefined3 *)&param_4[1].field_0x1d;
+    local_108.m_scalingInternals.m_offset.m_quad._0_2_ = targetShape[1].m_flags;
+    local_108.m_scalingInternals.m_offset.m_quad._2_1_ = targetShape[1].m_type;
+    local_108.m_scalingInternals.m_offset.m_quad._3_1_ = targetShape[1].m_numShapeKeyBits;
+    local_108.m_scalingInternals.m_offset.m_quad._4_1_ = targetShape[1].m_dispatchType;
+    local_108.m_scalingInternals.m_offset.m_quad._5_3_ = *(undefined3 *)&targetShape[1].field_0x1d;
     local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-         *(undefined8 *)&param_4[1].m_convexRadius;
-    local_108.m_scalingInternals.m_convexRadius = param_4->m_convexRadius;
+         *(undefined8 *)&targetShape[1].m_convexRadius;
+    local_108.m_scalingInternals.m_convexRadius = targetShape->m_convexRadius;
     local_108.m_scalingInternals.m_isScaled = true;
-    local_108.m_scalingInternals.m_scale.m_quad = *(__m128 *)&param_4[1]._padding_;
+    local_108.m_scalingInternals.m_scale.m_quad = *(__m128 *)&targetShape[1]._padding_;
   }
-  phVar1 = (hknpShape *)param_4[1]._padding_;
-  phVar2 = param_1->m_dispatcher;
+  phVar1 = (hknpShape *)targetShape[1]._padding_;
+  phVar2 = queryContext->m_dispatcher;
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
-    local_158 = (param_3->m_shapeKeyPath).m_key.m_value;
+    local_158 = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
     local_178 = local_148._padding_;
     local_170 = local_a8.m_body;
     local_168 = local_a8.m_rootShape;
     local_160 = local_a8.m_parentShape;
     local_150 = local_148.m_shape;
     cVar4 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar4 == '\0') {
       return;
     }
   }
   (*(phVar2->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
     [(phVar1->m_type).m_storage])
-            (param_1,&local_148,&local_a8,phVar1,param_5,&local_108,param_7,param_8,param_9);
+            (queryContext,&local_148,&local_a8,phVar1,targetShapeFilterData,&local_108,queryToTarget
+             ,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -1870,10 +1910,11 @@ unwrapScaledConvex<1>
 
 void __cdecl
 unwrapScaledConvex<2>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpShape *phVar1;
@@ -1897,45 +1938,46 @@ unwrapScaledConvex<2>
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_268;
-  local_c8.m_parentShape = param_3->m_parentShape;
-  local_168._padding_ = param_2->_padding_;
-  phVar1 = param_2->m_shape;
-  local_168.m_maxDistance = param_2->m_maxDistance;
-  local_168._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_168.m_body = param_2->m_body;
-  local_168._padding_ = param_2->_padding_;
-  local_168._padding_ = param_2->_padding_;
-  local_168._padding_ = param_2->_padding_;
-  local_168._padding_ = param_2->_padding_;
-  local_c8.m_body = param_3->m_body;
-  local_c8.m_rootShape = param_3->m_rootShape;
-  local_c8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-  local_c8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_c8.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_c8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_c8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_128.m_body = param_6->m_body;
-  local_128.m_rootShape = param_6->m_rootShape;
+  local_c8.m_parentShape = queryShapeInfo->m_parentShape;
+  local_168._padding_ = query->_padding_;
+  phVar1 = query->m_shape;
+  local_168.m_maxDistance = query->m_maxDistance;
+  local_168._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_168.m_body = query->m_body;
+  local_168._padding_ = query->_padding_;
+  local_168._padding_ = query->_padding_;
+  local_168._padding_ = query->_padding_;
+  local_168._padding_ = query->_padding_;
+  local_c8.m_body = queryShapeInfo->m_body;
+  local_c8.m_rootShape = queryShapeInfo->m_rootShape;
+  local_c8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_c8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_c8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_c8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_c8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_128.m_body = targetShapeInfo->m_body;
+  local_128.m_rootShape = targetShapeInfo->m_rootShape;
   local_c8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_c8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_c8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_c8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_128.m_parentShape = param_6->m_parentShape;
-  local_c8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  local_128.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_128.m_parentShape = targetShapeInfo->m_parentShape;
+  local_c8.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  local_128.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
   local_128.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_128.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_128.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
-  local_128.m_shapeToWorld = param_6->m_shapeToWorld;
-  local_128.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  local_128.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
-  local_128.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_128.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_128.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
+  local_128.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius
+  ;
+  local_128.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
+  local_128.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
   local_c8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   local_128.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   auVar3._0_8_ = phVar1[1]._padding_;
@@ -1962,46 +2004,48 @@ unwrapScaledConvex<2>
     local_c8.m_scalingInternals.m_convexRadius = phVar1->m_convexRadius;
   }
   local_168.m_shape = (hknpShape *)phVar1[1]._padding_;
-  auVar6 = vsubps_avx((undefined1  [16])*(__m128 *)&param_4[1]._padding_,
+  auVar6 = vsubps_avx((undefined1  [16])*(__m128 *)&targetShape[1]._padding_,
                       (undefined1  [16])g_vectorfConstants[6]);
   auVar5._0_8_ = auVar6._0_8_ & 0x7fffffff7fffffff;
   auVar5._8_4_ = auVar6._8_4_ & 0x7fffffff;
   auVar5._12_4_ = auVar6._12_4_ & 0x7fffffff;
   auVar6 = vcmpps_avx(auVar5,(undefined1  [16])g_vectorfConstants[0x26],2);
   auVar6 = vpand_avx(auVar6,auVar3);
-  local_128.m_scalingInternals.m_scale.m_quad = (param_6->m_scalingInternals).m_scale.m_quad;
+  local_128.m_scalingInternals.m_scale.m_quad = (targetShapeInfo->m_scalingInternals).m_scale.m_quad
+  ;
   if ((auVar3 & ~auVar6) != (undefined1  [16])0x0) {
-    local_128.m_scalingInternals.m_offset.m_quad._0_2_ = param_4[1].m_flags;
-    local_128.m_scalingInternals.m_offset.m_quad._2_1_ = param_4[1].m_type;
-    local_128.m_scalingInternals.m_offset.m_quad._3_1_ = param_4[1].m_numShapeKeyBits;
-    local_128.m_scalingInternals.m_offset.m_quad._4_1_ = param_4[1].m_dispatchType;
-    local_128.m_scalingInternals.m_offset.m_quad._5_3_ = *(undefined3 *)&param_4[1].field_0x1d;
+    local_128.m_scalingInternals.m_offset.m_quad._0_2_ = targetShape[1].m_flags;
+    local_128.m_scalingInternals.m_offset.m_quad._2_1_ = targetShape[1].m_type;
+    local_128.m_scalingInternals.m_offset.m_quad._3_1_ = targetShape[1].m_numShapeKeyBits;
+    local_128.m_scalingInternals.m_offset.m_quad._4_1_ = targetShape[1].m_dispatchType;
+    local_128.m_scalingInternals.m_offset.m_quad._5_3_ = *(undefined3 *)&targetShape[1].field_0x1d;
     local_128.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-         *(undefined8 *)&param_4[1].m_convexRadius;
-    local_128.m_scalingInternals.m_convexRadius = param_4->m_convexRadius;
+         *(undefined8 *)&targetShape[1].m_convexRadius;
+    local_128.m_scalingInternals.m_convexRadius = targetShape->m_convexRadius;
     local_128.m_scalingInternals.m_isScaled = true;
-    local_128.m_scalingInternals.m_scale.m_quad = *(__m128 *)&param_4[1]._padding_;
+    local_128.m_scalingInternals.m_scale.m_quad = *(__m128 *)&targetShape[1]._padding_;
   }
-  phVar1 = (hknpShape *)param_4[1]._padding_;
-  phVar2 = param_1->m_dispatcher;
+  phVar1 = (hknpShape *)targetShape[1]._padding_;
+  phVar2 = queryContext->m_dispatcher;
   if ((longlong *)local_168._padding_ != (longlong *)0x0) {
     local_1a0[0] = (undefined2)local_168._padding_;
     local_19c = (undefined4)((ulonglong)local_168._padding_ >> 0x20);
-    local_180 = param_3->m_parentShape;
-    local_178 = (param_3->m_shapeKeyPath).m_key.m_value;
+    local_180 = queryShapeInfo->m_parentShape;
+    local_178 = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
     local_198 = local_168._padding_;
     local_190 = local_c8.m_body;
     local_188 = local_c8.m_rootShape;
     local_170 = local_168.m_shape;
     cVar4 = (**(code **)(*(longlong *)local_168._padding_ + 0x20))
-                      (local_168._padding_,4,!param_8,local_1a0);
+                      (local_168._padding_,4,!queryAndTargetSwapped,local_1a0);
     if (cVar4 == '\0') {
       return;
     }
   }
   (*(phVar2->m_closestPointsDispatchTable).m_dispatchTable[((local_168.m_shape)->m_type).m_storage]
     [(phVar1->m_type).m_storage])
-            (param_1,&local_168,&local_c8,phVar1,param_5,&local_128,param_7,param_8,param_9);
+            (queryContext,&local_168,&local_c8,phVar1,targetShapeFilterData,&local_128,queryToTarget
+             ,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -2015,10 +2059,11 @@ unwrapScaledConvex<2>
 
 void __cdecl
 unwrapScaledConvex<0>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCollisionQueryDispatcher *phVar1;
@@ -2041,49 +2086,49 @@ unwrapScaledConvex<0>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_148._padding_ = param_2->_padding_;
-  phVar3 = param_2->m_shape;
-  local_148.m_maxDistance = param_2->m_maxDistance;
-  local_148._52_4_ = *(undefined4 *)&param_2->field_0x34;
-  local_148.m_body = param_2->m_body;
-  local_108.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_148._padding_ = param_2->_padding_;
-  local_108.m_body = param_3->m_body;
-  local_108.m_rootShape = param_3->m_rootShape;
-  local_108.m_parentShape = param_3->m_parentShape;
-  local_108.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-  local_108.m_shapeToWorld = param_3->m_shapeToWorld;
-  local_108.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-  local_108.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
-  local_a8.m_body = param_6->m_body;
-  local_a8.m_rootShape = param_6->m_rootShape;
-  local_a8.m_parentShape = param_6->m_parentShape;
+  local_148._padding_ = query->_padding_;
+  phVar3 = query->m_shape;
+  local_148.m_maxDistance = query->m_maxDistance;
+  local_148._52_4_ = *(undefined4 *)&query->field_0x34;
+  local_148.m_body = query->m_body;
+  local_108.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_148._padding_ = query->_padding_;
+  local_108.m_body = queryShapeInfo->m_body;
+  local_108.m_rootShape = queryShapeInfo->m_rootShape;
+  local_108.m_parentShape = queryShapeInfo->m_parentShape;
+  local_108.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+  local_108.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+  local_108.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+  local_108.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
+  local_a8.m_body = targetShapeInfo->m_body;
+  local_a8.m_rootShape = targetShapeInfo->m_rootShape;
+  local_a8.m_parentShape = targetShapeInfo->m_parentShape;
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_108.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_a8.m_shapeKeyPath.m_key.m_value = (param_6->m_shapeKeyPath).m_key.m_value;
-  local_108.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-  local_a8.m_shapeKeyPath.m_size = (param_6->m_shapeKeyPath).m_size;
-  local_a8.m_shapeToWorld = param_6->m_shapeToWorld;
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_a8.m_shapeKeyPath.m_key.m_value = (targetShapeInfo->m_shapeKeyPath).m_key.m_value;
+  local_108.m_scalingInternals.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
+  local_a8.m_shapeKeyPath.m_size = (targetShapeInfo->m_shapeKeyPath).m_size;
+  local_a8.m_shapeToWorld = targetShapeInfo->m_shapeToWorld;
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+       (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
   local_a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-       (param_6->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-  local_a8.m_scalingInternals.m_isScaled = (param_6->m_scalingInternals).m_isScaled;
-  local_a8.m_scalingInternals.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
-  local_a8.m_scalingInternals.m_mode = (param_6->m_scalingInternals).m_mode;
+       (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+  local_a8.m_scalingInternals.m_isScaled = (targetShapeInfo->m_scalingInternals).m_isScaled;
+  local_a8.m_scalingInternals.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius;
+  local_a8.m_scalingInternals.m_mode = (targetShapeInfo->m_scalingInternals).m_mode;
   local_108.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   local_a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
   auVar2._0_8_ = phVar3[1]._padding_;
@@ -2110,25 +2155,26 @@ unwrapScaledConvex<0>
     local_108.m_scalingInternals.m_convexRadius = phVar3->m_convexRadius;
   }
   local_148.m_shape = (hknpShape *)phVar3[1]._padding_;
-  phVar1 = param_1->m_dispatcher;
+  phVar1 = queryContext->m_dispatcher;
   if ((longlong *)local_148._padding_ != (longlong *)0x0) {
     local_180[0] = (undefined2)local_148._padding_;
     local_17c = (undefined4)((ulonglong)local_148._padding_ >> 0x20);
-    local_158 = (param_3->m_shapeKeyPath).m_key.m_value;
+    local_158 = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
     local_178 = local_148._padding_;
     local_170 = local_108.m_body;
     local_168 = local_108.m_rootShape;
     local_160 = local_108.m_parentShape;
     local_150 = local_148.m_shape;
     cVar4 = (**(code **)(*(longlong *)local_148._padding_ + 0x20))
-                      (local_148._padding_,4,!param_8,local_180);
+                      (local_148._padding_,4,!queryAndTargetSwapped,local_180);
     if (cVar4 == '\0') {
       return;
     }
   }
   (*(phVar1->m_closestPointsDispatchTable).m_dispatchTable[((local_148.m_shape)->m_type).m_storage]
-    [(param_4->m_type).m_storage])
-            (param_1,&local_148,&local_108,param_4,param_5,&local_a8,param_7,param_8,param_9);
+    [(targetShape->m_type).m_storage])
+            (queryContext,&local_148,&local_108,targetShape,targetShapeFilterData,&local_a8,
+             queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -2142,10 +2188,11 @@ unwrapScaledConvex<0>
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2168,20 +2215,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape>
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2197,29 +2244,30 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape>
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
-  compoundVsShape(param_1,(hknpClosestPointsQuery *)local_108,param_6,param_2->m_shape,
-                  (hknpQueryFilterData *)&param_2->_padding_,param_3,(hkTransformf *)local_c8,
-                  !param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
+  compoundVsShape(queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,query->m_shape,
+                  (hknpQueryFilterData *)&query->_padding_,queryShapeInfo,(hkTransformf *)local_c8,
+                  !queryAndTargetSwapped,(hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2235,10 +2283,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape>
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2261,20 +2310,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2290,30 +2339,32 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   hknpCompoundShape::getClosestPointsImpl
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (hknpCompoundShape *)param_2->m_shape,(hknpQueryFilterData *)&param_2->_padding_,
-             param_3,(hkTransformf *)local_c8,!param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (hknpCompoundShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
+             (hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2329,10 +2380,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompressedMesh>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2355,20 +2407,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompress
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2384,30 +2436,32 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompress
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   hknpCompressedMeshShapeUtil::getClosestPointsToConvex
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (hknpCompressedMeshShape *)param_2->m_shape,(hknpQueryFilterData *)&param_2->_padding_,
-             param_3,(hkTransformf *)local_c8,!param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (hknpCompressedMeshShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
+             (hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2423,10 +2477,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompress
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMesh>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2449,20 +2504,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMe
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2478,30 +2533,32 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMe
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   hknpExternMeshShapeUtil::getClosestPointsToConvex
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (hknpExternMeshShape *)param_2->m_shape,(hknpQueryFilterData *)&param_2->_padding_,
-             param_3,(hkTransformf *)local_c8,!param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (hknpExternMeshShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
+             (hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2517,10 +2574,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMe
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightField>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2543,20 +2601,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightFi
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2572,30 +2630,32 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightFi
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   hknpHeightFieldShape::getClosestPointsImpl
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (hknpHeightFieldShape *)param_2->m_shape,(hknpQueryFilterData *)&param_2->_padding_,
-             param_3,(hkTransformf *)local_c8,!param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (hknpHeightFieldShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
+             (hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2611,10 +2671,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightFi
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticleSystem>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2637,20 +2698,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticle
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2666,31 +2727,32 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticle
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   hknpParticlesColliderShape::getClosestPointsFromConvex
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (hknpParticlesColliderShape *)param_2->m_shape,
-             (hknpQueryFilterData *)&param_2->_padding_,param_3,(hkTransformf *)local_c8,!param_8,
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (hknpParticlesColliderShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
              (hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2706,10 +2768,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticle
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2732,20 +2795,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShap
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2761,29 +2824,30 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShap
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
-  externMeshVsShape(param_1,(hknpClosestPointsQuery *)local_108,param_6,param_2->m_shape,
-                    (hknpQueryFilterData *)&param_2->_padding_,param_3,(hkTransformf *)local_c8,
-                    !param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
+  externMeshVsShape(queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,query->m_shape,
+                    (hknpQueryFilterData *)&query->_padding_,queryShapeInfo,(hkTransformf *)local_c8
+                    ,!queryAndTargetSwapped,(hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2799,10 +2863,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShap
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCompressedMesh>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2825,20 +2890,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCom
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2854,30 +2919,32 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCom
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   hknpCompressedMeshShapeUtil::getClosestPointsToHeightfield
-            (param_1,(hknpClosestPointsQuery *)local_108,param_6,
-             (hknpCompressedMeshShape *)param_2->m_shape,(hknpQueryFilterData *)&param_2->_padding_,
-             param_3,(hkTransformf *)local_c8,!param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            (queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,
+             (hknpCompressedMeshShape *)query->m_shape,(hknpQueryFilterData *)&query->_padding_,
+             queryShapeInfo,(hkTransformf *)local_c8,!queryAndTargetSwapped,
+             (hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2893,10 +2960,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCom
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
 flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape>
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -2919,20 +2987,20 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  auVar1 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_7->m_rotation).field_0x20;
-  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_7->m_rotation,auVar1);
+  auVar1 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(queryToTarget->m_rotation).field_0x20;
+  auVar4 = vunpcklps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&queryToTarget->m_rotation,auVar1);
   local_a8 = vblendps_avx(auVar1,auVar2,0xc);
   local_c8 = vmovlhps_avx(auVar4,auVar2);
   auVar1 = vmovhlps_avx(local_c8,auVar4);
   local_b8 = vshufps_avx(auVar1,auVar2,0xd4);
   auVar1 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar1 = vpshufd_avx(auVar1,0);
-  auVar4._0_4_ = auVar1._0_4_ ^ (param_7->m_translation).m_quad.m128_u32[0];
-  auVar4._4_4_ = auVar1._4_4_ ^ (param_7->m_translation).m_quad.m128_u32[1];
-  auVar4._8_4_ = auVar1._8_4_ ^ (param_7->m_translation).m_quad.m128_u32[2];
-  auVar4._12_4_ = auVar1._12_4_ ^ (param_7->m_translation).m_quad.m128_u32[3];
+  auVar4._0_4_ = auVar1._0_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[0];
+  auVar4._4_4_ = auVar1._4_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[1];
+  auVar4._8_4_ = auVar1._8_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[2];
+  auVar4._12_4_ = auVar1._12_4_ ^ (queryToTarget->m_translation).m_quad.m128_u32[3];
   auVar1 = vshufps_avx(auVar4,auVar4,0);
   auVar2 = vshufps_avx(auVar4,auVar4,0x55);
   auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
@@ -2948,29 +3016,30 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
   local_98.m128_f32[3] =
        auVar2._12_4_ * local_b8._12_4_ + auVar1._12_4_ * local_c8._12_4_ +
        auVar4._12_4_ * local_a8._12_4_;
-  local_108._0_8_ = param_2->_padding_;
-  local_108._8_8_ = param_2->_padding_;
-  local_e8 = param_2->_padding_;
-  uStack_d8._0_4_ = param_2->m_maxDistance;
-  uStack_d8._4_4_ = *(undefined4 *)&param_2->field_0x34;
+  local_108._0_8_ = query->_padding_;
+  local_108._8_8_ = query->_padding_;
+  local_e8 = query->_padding_;
+  uStack_d8._0_4_ = query->m_maxDistance;
+  uStack_d8._4_4_ = *(undefined4 *)&query->field_0x34;
   stack0xffffffffffffff08 =
-       CONCAT62(SUB86((ulonglong)param_2->_padding_ >> 0x10,0),param_5->m_materialId);
-  stack0xffffffffffffff08 = CONCAT44(param_5->m_collisionFilterInfo,stack0xffffffffffffff08);
-  uStack_f0 = param_5->m_userData;
+       CONCAT62(SUB86((ulonglong)query->_padding_ >> 0x10,0),targetShapeFilterData->m_materialId);
+  stack0xffffffffffffff08 =
+       CONCAT44(targetShapeFilterData->m_collisionFilterInfo,stack0xffffffffffffff08);
+  uStack_f0 = targetShapeFilterData->m_userData;
   phStack_d0 = (hknpBody *)0x0;
-  phStack_e0 = param_4;
+  phStack_e0 = targetShape;
   HavokPhysicsFlippedGetClosestPointsQueryCollector::
   HavokPhysicsFlippedGetClosestPointsQueryCollector
-            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,param_9);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
-  particlesVsShape(param_1,(hknpClosestPointsQuery *)local_108,param_6,param_2->m_shape,
-                   (hknpQueryFilterData *)&param_2->_padding_,param_3,(hkTransformf *)local_c8,
-                   !param_8,(hknpCollisionQueryCollector *)local_88);
-  phVar3 = param_1->m_queryTriangle;
-  param_1->m_queryTriangle = param_1->m_targetTriangle;
-  param_1->m_targetTriangle = phVar3;
+            ((HavokPhysicsFlippedGetClosestPointsQueryCollector *)local_88,collector);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
+  particlesVsShape(queryContext,(hknpClosestPointsQuery *)local_108,targetShapeInfo,query->m_shape,
+                   (hknpQueryFilterData *)&query->_padding_,queryShapeInfo,(hkTransformf *)local_c8,
+                   !queryAndTargetSwapped,(hknpCollisionQueryCollector *)local_88);
+  phVar3 = queryContext->m_queryTriangle;
+  queryContext->m_queryTriangle = queryContext->m_targetTriangle;
+  queryContext->m_targetTriangle = phVar3;
   local_88[0] = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_88);
   return;
@@ -2987,10 +3056,11 @@ flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   float *pfVar1;
@@ -3021,13 +3091,13 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_98.m_shape = (hknpConvexShape *)param_2->m_shape;
+  local_98.m_shape = (hknpConvexShape *)query->m_shape;
   if ((((hkFlags<hknpShape::FlagsEnum,unsigned_short> *)&(local_98.m_shape)->_padding_)->m_storage &
       1) == 0) {
     local_98.m_shape = (hknpConvexShape *)0x0;
   }
-  if (((param_4->m_flags).m_storage & 1) == 0) {
-    param_4 = (hknpShape *)0x0;
+  if (((targetShape->m_flags).m_storage & 1) == 0) {
+    targetShape = (hknpShape *)0x0;
   }
   local_98.m_type =
        (Enum)hknpConvexDispatch::s_shapeTypeToCvxDispatch
@@ -3042,7 +3112,7 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
   uVar2 = ((local_98.m_shape)->m_vertices).m_size;
   uVar16 = (ulonglong)uVar2;
   local_98.m_vertices = phVar15;
-  if ((param_3->m_scalingInternals).m_isScaled != false) {
+  if ((queryShapeInfo->m_scalingInternals).m_isScaled != false) {
     phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar14 == (hkMemoryRouter *)0x0) {
       phVar14 = hkMemoryRouter::s_fallbackRouter;
@@ -3056,14 +3126,14 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
     else {
       (phVar14->m_stack).m_cur = &(local_98.m_vertices)->field_0x0 + uVar18;
     }
-    fVar5 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[0];
-    fVar6 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[1];
-    fVar7 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[2];
-    fVar8 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[3];
-    fVar9 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-    fVar10 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-    fVar11 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-    fVar12 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+    fVar5 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[0];
+    fVar6 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[1];
+    fVar7 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[2];
+    fVar8 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[3];
+    fVar9 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+    fVar10 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+    fVar11 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+    fVar12 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
     if (uVar2 != 0) {
       lVar17 = (longlong)phVar15 - (longlong)local_98.m_vertices;
       phVar15 = local_98.m_vertices;
@@ -3080,25 +3150,25 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
         uVar16 = uVar16 - 1;
       } while (uVar16 != 0);
     }
-    local_98.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
+    local_98.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
     local_68 = '\x01';
   }
   local_d8.m_type =
        (Enum)hknpConvexDispatch::s_shapeTypeToCvxDispatch
              [((hkEnum<hknpShapeType::Enum,unsigned_char> *)
               ((hkFlags<hknpShape::FlagsEnum,unsigned_short> *)
-               &((hknpConvexShape *)param_4)->_padding_ + 1))->m_storage].m_disptach.m_storage;
-  local_d8.m_convexRadius = *(float *)&((hknpConvexShape *)param_4)->_padding_;
+               &((hknpConvexShape *)targetShape)->_padding_ + 1))->m_storage].m_disptach.m_storage;
+  local_d8.m_convexRadius = *(float *)&((hknpConvexShape *)targetShape)->_padding_;
   local_a8 = '\0';
   phVar15 = (hkcdVertex *)
-            ((longlong)&(((hknpConvexShape *)param_4)->m_vertices).m_size +
-            (ulonglong)(((hknpConvexShape *)param_4)->m_vertices).m_offset);
-  uVar3 = (((hknpConvexShape *)param_4)->m_vertices).m_size;
+            ((longlong)&(((hknpConvexShape *)targetShape)->m_vertices).m_size +
+            (ulonglong)(((hknpConvexShape *)targetShape)->m_vertices).m_offset);
+  uVar3 = (((hknpConvexShape *)targetShape)->m_vertices).m_size;
   uVar16 = (ulonglong)uVar3;
   local_d8.m_vertices = phVar15;
-  local_d8.m_shape = (hknpConvexShape *)param_4;
+  local_d8.m_shape = (hknpConvexShape *)targetShape;
   local_98.m_numVertices = (uint)uVar2;
-  if ((param_6->m_scalingInternals).m_isScaled != false) {
+  if ((targetShapeInfo->m_scalingInternals).m_isScaled != false) {
     phVar14 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar14 == (hkMemoryRouter *)0x0) {
       phVar14 = hkMemoryRouter::s_fallbackRouter;
@@ -3112,14 +3182,14 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
     else {
       (phVar14->m_stack).m_cur = &(local_d8.m_vertices)->field_0x0 + uVar18;
     }
-    fVar5 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[0];
-    fVar6 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[1];
-    fVar7 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[2];
-    fVar8 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[3];
-    fVar9 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-    fVar10 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-    fVar11 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-    fVar12 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+    fVar5 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[0];
+    fVar6 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[1];
+    fVar7 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[2];
+    fVar8 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[3];
+    fVar9 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+    fVar10 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+    fVar11 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+    fVar12 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
     if (uVar3 != 0) {
       lVar17 = (longlong)phVar15 - (longlong)local_d8.m_vertices;
       phVar15 = local_d8.m_vertices;
@@ -3136,18 +3206,20 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
         uVar16 = uVar16 - 1;
       } while (uVar16 != 0);
     }
-    local_d8.m_convexRadius = (param_6->m_scalingInternals).m_convexRadius;
+    local_d8.m_convexRadius = (targetShapeInfo->m_scalingInternals).m_convexRadius;
     local_a8 = '\x01';
   }
   local_d8.m_numVertices = (uint)uVar3;
-  if (((param_9->m_hints).m_storage & 2) == 0) {
+  if (((collector->m_hints).m_storage & 2) == 0) {
     hknpCollisionQueryDispatcher::
     _getClosestPointsCvxCvxPreScaledImpl<hknpCollisionQueryCollector,hknpClosestPointsQuery,hknpCollisionResult>
-              (param_1->m_dispatcher,param_2,&local_98,(hknpQueryFilterData *)&param_2->_padding_,
-               param_3,&local_d8,param_5,param_6,param_7,param_9);
+              (queryContext->m_dispatcher,query,&local_98,(hknpQueryFilterData *)&query->_padding_,
+               queryShapeInfo,&local_d8,targetShapeFilterData,targetShapeInfo,queryToTarget,
+               collector);
   }
   else {
-    (**(code **)(*(longlong *)param_9 + 0x28))(param_9,param_1->m_dispatcher,param_2,&local_98);
+    (**(code **)(*(longlong *)collector + 0x28))
+              (collector,queryContext->m_dispatcher,query,&local_98);
   }
   iVar13 = local_d8.m_numVertices;
   phVar15 = local_d8.m_vertices;
@@ -3193,15 +3265,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompressedMesh
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCompressedMeshShapeUtil::getClosestPointsToConvex
-            (param_1,param_2,param_3,(hknpCompressedMeshShape *)param_4,param_5,param_6,param_7,
-             param_8,param_9);
+            (queryContext,query,queryShapeInfo,(hknpCompressedMeshShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3212,15 +3285,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompressedMesh
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMesh
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpExternMeshShapeUtil::getClosestPointsToConvex
-            (param_1,param_2,param_3,(hknpExternMeshShape *)param_4,param_5,param_6,param_7,param_8,
-             param_9);
+            (queryContext,query,queryShapeInfo,(hknpExternMeshShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3231,15 +3305,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMesh
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightField
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpHeightFieldShape::getClosestPointsImpl
-            (param_1,param_2,param_3,(hknpHeightFieldShape *)param_4,param_5,param_6,param_7,param_8
-             ,param_9);
+            (queryContext,query,queryShapeInfo,(hknpHeightFieldShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3250,15 +3325,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightField
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCompoundShape::getClosestPointsImpl
-            (param_1,param_2,param_3,(hknpCompoundShape *)param_4,param_5,param_6,param_7,param_8,
-             param_9);
+            (queryContext,query,queryShapeInfo,(hknpCompoundShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3269,15 +3345,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticleSystem
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpParticlesColliderShape::getClosestPointsFromConvex
-            (param_1,param_2,param_3,(hknpParticlesColliderShape *)param_4,param_5,param_6,param_7,
-             param_8,param_9);
+            (queryContext,query,queryShapeInfo,(hknpParticlesColliderShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3288,15 +3365,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticleSystem
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compressedMeshVsCompressedMesh
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCompressedMeshShapeUtil::getClosestPointsToCompressedMesh
-            (param_1,param_2,param_3,(hknpCompressedMeshShape *)param_4,param_5,param_6,param_7,
-             param_8,param_9);
+            (queryContext,query,queryShapeInfo,(hknpCompressedMeshShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3307,15 +3385,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compressedMeshVsCompre
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCompressedMesh
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCompressedMeshShapeUtil::getClosestPointsToHeightfield
-            (param_1,param_2,param_3,(hknpCompressedMeshShape *)param_4,param_5,param_6,param_7,
-             param_8,param_9);
+            (queryContext,query,queryShapeInfo,(hknpCompressedMeshShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3326,15 +3405,16 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCompresse
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsHeightfield
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpHeightFieldShape::getClosestPointsToHeightfieldImpl
-            (param_1,param_2,param_3,(hknpHeightFieldShape *)param_4,param_5,param_6,param_7,param_8
-             ,param_9);
+            (queryContext,query,queryShapeInfo,(hknpHeightFieldShape *)targetShape,
+             targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -3348,10 +3428,11 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsHeightfie
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   uint *puVar1;
@@ -3404,7 +3485,7 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_228;
-  phVar5 = param_2->m_shape;
+  phVar5 = query->m_shape;
   plVar6 = *(longlong **)&phVar5[1].m_flags;
   iVar13 = (**(code **)(*plVar6 + 0x58))(plVar6);
   iVar14 = (**(code **)(*plVar6 + 0x18))(plVar6);
@@ -3426,34 +3507,35 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape
         }
       }
       pauVar17 = &local_b8;
-      phVar7 = param_1->m_targetTriangle;
+      phVar7 = queryContext->m_targetTriangle;
       uVar15 = 0;
       local_1d6 = 0;
       *(float *)&phVar7->field_0x20 = phVar5->m_convexRadius;
-      local_138.m_body = param_3->m_body;
+      local_138.m_body = queryShapeInfo->m_body;
       local_138.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-           (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+           (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
       local_138.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-           (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+           (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
       local_138.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-           (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+           (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
       local_138.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-           (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-      local_138.m_rootShape = param_3->m_rootShape;
-      local_138.m_parentShape = param_3->m_parentShape;
-      local_138.m_shapeToWorld = param_3->m_shapeToWorld;
-      local_138.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-      local_138.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-      local_138.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
+           (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+      local_138.m_rootShape = queryShapeInfo->m_rootShape;
+      local_138.m_parentShape = queryShapeInfo->m_parentShape;
+      local_138.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
+      local_138.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+      local_138.m_scalingInternals.m_convexRadius =
+           (queryShapeInfo->m_scalingInternals).m_convexRadius;
+      local_138.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
       local_138.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
       do {
         auVar11 = hkMath::hkSse_floatThree;
-        iVar4 = (param_3->m_shapeKeyPath).m_size;
+        iVar4 = (queryShapeInfo->m_shapeKeyPath).m_size;
         local_138.m_shapeKeyPath.m_size = 0x20;
         local_138.m_shapeKeyPath.m_key.m_value =
              ((iVar18 * 2 | uVar15) + 1 << (0x20 - (phVar5->m_numShapeKeyBits + (char)iVar4) & 0x1f)
              ) - 1 | hknpShapeKeyPath_usedBitsMaskTable[iVar4] &
-                     (param_3->m_shapeKeyPath).m_key.m_value;
+                     (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
         uVar2 = *(ushort *)&phVar7->field_0x3c;
         uVar3 = *(ushort *)&phVar7->field_0x42;
         auVar33 = auVar34._0_16_;
@@ -3589,31 +3671,32 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape
         puVar1[2] = auVar23._8_4_ ^ auVar35._8_4_;
         puVar1[3] = auVar23._12_4_ ^ auVar35._12_4_;
         *(undefined1 (*) [32])(&phVar7[1].field_0x8 + uVar3) = auVar26;
-        local_178._padding_ = param_2->_padding_;
-        local_178.m_maxDistance = param_2->m_maxDistance;
-        local_178._52_4_ = *(undefined4 *)&param_2->field_0x34;
-        local_178.m_body = param_2->m_body;
-        plVar16 = (longlong *)param_2->_padding_;
-        local_178._padding_ = param_2->_padding_;
-        local_178._padding_ = param_2->_padding_;
-        local_178._padding_ = param_2->_padding_;
-        local_178._padding_ = param_2->_padding_;
+        local_178._padding_ = query->_padding_;
+        local_178.m_maxDistance = query->m_maxDistance;
+        local_178._52_4_ = *(undefined4 *)&query->field_0x34;
+        local_178.m_body = query->m_body;
+        plVar16 = (longlong *)query->_padding_;
+        local_178._padding_ = query->_padding_;
+        local_178._padding_ = query->_padding_;
+        local_178._padding_ = query->_padding_;
+        local_178._padding_ = query->_padding_;
         local_178.m_shape = (hknpShape *)phVar7;
         if (plVar16 != (longlong *)0x0) {
           if (uVar15 == 0) {
             local_1d6 = (**(code **)(*plVar6 + 0x68))(plVar6,iVar18);
-            plVar16 = (longlong *)param_2->_padding_;
+            plVar16 = (longlong *)query->_padding_;
           }
           lVar12 = local_178._padding_;
-          (**(code **)(*plVar16 + 0x20))(local_178._padding_,local_1d6,4,param_3->m_body);
+          (**(code **)(*plVar16 + 0x20))(local_178._padding_,local_1d6,4,queryShapeInfo->m_body);
           uStack_184 = (undefined4)((ulonglong)lVar12 >> 0x20);
           local_178._padding_ = CONCAT44(uStack_184,(undefined4)local_178._padding_);
           local_188 = (undefined2)lVar12;
           local_178._padding_ = CONCAT62(local_178._padding_._2_6_,local_188);
         }
         hknpCollisionQueryDispatcher::getClosestPoints
-                  (param_1->m_dispatcher,param_1,&local_178,&local_138,param_4,param_5,param_6,
-                   param_7,param_8,param_9);
+                  (queryContext->m_dispatcher,queryContext,&local_178,&local_138,targetShape,
+                   targetShapeFilterData,targetShapeInfo,queryToTarget,queryAndTargetSwapped,
+                   collector);
         pauVar17 = pauVar17 + 1;
         uVar15 = uVar15 + 1;
         lVar19 = lVar19 + -1;
@@ -3633,10 +3716,11 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   int iVar1;
@@ -3695,7 +3779,7 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_288;
-  phVar3 = param_2->m_shape;
+  phVar3 = query->m_shape;
   iVar1._0_2_ = phVar3[1].m_flags;
   iVar1._2_1_ = phVar3[1].m_type;
   iVar1._3_1_ = phVar3[1].m_numShapeKeyBits;
@@ -3717,23 +3801,24 @@ joined_r0x000141b7e306:
       return;
     }
     local_1a8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-         (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+         (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
     local_1a8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-         (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-    local_1a8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-    uVar12 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-    uVar13 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-    uVar14 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-    uVar15 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[3];
-    local_1a8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
+         (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+    local_1a8.m_scalingInternals.m_convexRadius =
+         (queryShapeInfo->m_scalingInternals).m_convexRadius;
+    uVar12 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+    uVar13 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+    uVar14 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+    uVar15 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+    local_1a8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
     local_1a8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-    local_1a8.m_body = param_3->m_body;
+    local_1a8.m_body = queryShapeInfo->m_body;
     puVar31 = (undefined8 *)(uVar32 * 0x70 + phVar3[1]._padding_);
-    local_1a8.m_rootShape = param_3->m_rootShape;
-    local_1a8.m_parentShape = param_3->m_parentShape;
-    local_1a8.m_shapeKeyPath.m_key.m_value = (param_3->m_shapeKeyPath).m_key.m_value;
-    local_1a8.m_shapeKeyPath.m_size = (param_3->m_shapeKeyPath).m_size;
-    local_1a8.m_shapeToWorld = param_3->m_shapeToWorld;
+    local_1a8.m_rootShape = queryShapeInfo->m_rootShape;
+    local_1a8.m_parentShape = queryShapeInfo->m_parentShape;
+    local_1a8.m_shapeKeyPath.m_key.m_value = (queryShapeInfo->m_shapeKeyPath).m_key.m_value;
+    local_1a8.m_shapeKeyPath.m_size = (queryShapeInfo->m_shapeKeyPath).m_size;
+    local_1a8.m_shapeToWorld = queryShapeInfo->m_shapeToWorld;
     local_148.m_rotation._0_8_ = *puVar31;
     local_148.m_rotation._8_8_ = puVar31[1];
     local_1a8.m_scalingInternals.m_scale.m_quad.m128_f32[0] = (float)*(undefined4 *)(puVar31 + 8);
@@ -3748,7 +3833,7 @@ joined_r0x000141b7e306:
     local_148.m_translation.m_quad.m128_f32[1] = *(float *)((longlong)puVar31 + 0x34);
     local_148.m_translation.m_quad.m128_f32[2] = (float)*(undefined4 *)(puVar31 + 7);
     local_148.m_translation.m_quad.m128_f32[3] = *(float *)((longlong)puVar31 + 0x3c);
-    if ((param_3->m_scalingInternals).m_isScaled == false) {
+    if ((queryShapeInfo->m_scalingInternals).m_isScaled == false) {
       local_1a8.m_scalingInternals.m_isScaled = false;
       if ((*(uint *)((longlong)puVar31 + 0xc) & 8) != 0) goto LAB_141b7e44a;
     }
@@ -3801,8 +3886,8 @@ LAB_141b7e44a:
     local_1a8.m_scalingInternals.m_scale.m_quad.m128_f32[2] = (float)uVar14;
     local_1a8.m_scalingInternals.m_scale.m_quad.m128_f32[1] = (float)uVar13;
     local_1a8.m_scalingInternals.m_scale.m_quad.m128_f32[0] = (float)uVar12;
-    hkTransformf::setMul(&local_c8,param_7,&local_148);
-    phVar4 = param_3->m_shapeToWorld;
+    hkTransformf::setMul(&local_c8,queryToTarget,&local_148);
+    phVar4 = queryShapeInfo->m_shapeToWorld;
     auVar8._4_4_ = local_148.m_translation.m_quad.m128_i32[1];
     auVar8._0_4_ = local_148.m_translation.m_quad.m128_i32[0];
     auVar8._8_4_ = local_148.m_translation.m_quad.m128_i32[2];
@@ -3865,26 +3950,26 @@ LAB_141b7e44a:
                 (phVar4->m_translation).m_quad.m128_f32[3];
     local_1e8.m_shape = (hknpShape *)puVar31[10];
     local_1a8.m_shapeToWorld = (hkTransformf *)local_108;
-    local_1e8._padding_ = param_2->_padding_;
-    local_1e8.m_maxDistance = param_2->m_maxDistance;
-    local_1e8._52_4_ = *(undefined4 *)&param_2->field_0x34;
-    local_1e8.m_body = param_2->m_body;
-    plVar5 = (longlong *)param_2->_padding_;
-    local_1e8._padding_ = param_2->_padding_;
-    local_1e8._padding_ = param_2->_padding_;
-    lVar30 = param_2->_padding_;
-    local_1e8._padding_ = param_2->_padding_;
+    local_1e8._padding_ = query->_padding_;
+    local_1e8.m_maxDistance = query->m_maxDistance;
+    local_1e8._52_4_ = *(undefined4 *)&query->field_0x34;
+    local_1e8.m_body = query->m_body;
+    plVar5 = (longlong *)query->_padding_;
+    local_1e8._padding_ = query->_padding_;
+    local_1e8._padding_ = query->_padding_;
+    lVar30 = query->_padding_;
+    local_1e8._padding_ = query->_padding_;
     local_1e8._padding_ = lVar30;
     if (plVar5 != (longlong *)0x0) {
-      (**(code **)(*plVar5 + 0x20))(plVar5,*(undefined2 *)(puVar31 + 0xb),4,param_3->m_body);
+      (**(code **)(*plVar5 + 0x20))(plVar5,*(undefined2 *)(puVar31 + 0xb),4,queryShapeInfo->m_body);
       uStack_1f4 = (undefined4)((ulonglong)lVar30 >> 0x20);
       local_1e8._padding_ = CONCAT44(uStack_1f4,(undefined4)local_1e8._padding_);
       local_1f8 = (undefined2)lVar30;
       local_1e8._padding_ = CONCAT62(local_1e8._padding_._2_6_,local_1f8);
     }
     hknpCollisionQueryDispatcher::getClosestPoints
-              (param_1->m_dispatcher,param_1,&local_1e8,&local_1a8,param_4,param_5,param_6,&local_c8
-               ,param_8,param_9);
+              (queryContext->m_dispatcher,queryContext,&local_1e8,&local_1a8,targetShape,
+               targetShapeFilterData,targetShapeInfo,&local_c8,queryAndTargetSwapped,collector);
     iVar2._0_2_ = phVar3[1].m_flags;
     iVar2._2_1_ = phVar3[1].m_type;
     iVar2._3_1_ = phVar3[1].m_numShapeKeyBits;
@@ -3913,10 +3998,11 @@ LAB_141b7e44a:
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
   uint uVar1;
@@ -3942,14 +4028,14 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
   ulonglong uVar8;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  lVar2 = param_2->m_shape[1]._padding_;
+  lVar2 = query->m_shape[1]._padding_;
   if (*(char *)(lVar2 + 0x1580) != '\0') {
     uVar8 = 0;
     local_120 = (hknpSphereShape *)0x0;
     local_118 = local_108;
     local_110 = 0x80;
     local_128 = hknpInplaceShapeBuffer<128>::vftable;
-    if ((int)param_2->_padding_ == 3) {
+    if ((int)query->_padding_ == 3) {
       local_120 = hknpSphereShape::hknpSphereShape
                             (local_108,(hkVector4f *)(g_vectorfConstants + 5),0.0);
       *(undefined2 *)&local_120->field_0x10 = 0;
@@ -3978,34 +4064,35 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
                     ((hkRotationImpl<float> *)local_168,
                      (hkQuaternionf *)((longlong)(int)uVar7 * 0x10 + *(longlong *)(lVar2 + 0x140)));
         }
-        local_1c8.m_body = param_3->m_body;
-        local_1c8.m_rootShape = param_3->m_rootShape;
+        local_1c8.m_body = queryShapeInfo->m_body;
+        local_1c8.m_rootShape = queryShapeInfo->m_rootShape;
         local_1c8.m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-        local_1c8.m_scalingInternals.m_isScaled = (param_3->m_scalingInternals).m_isScaled;
-        local_1c8.m_scalingInternals.m_mode = (param_3->m_scalingInternals).m_mode;
+        local_1c8.m_scalingInternals.m_isScaled = (queryShapeInfo->m_scalingInternals).m_isScaled;
+        local_1c8.m_scalingInternals.m_mode = (queryShapeInfo->m_scalingInternals).m_mode;
         local_1c8.m_scalingInternals.m_scale.m_quad.m128_u64[0] =
-             (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[0];
+             (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[0];
         local_1c8.m_scalingInternals.m_scale.m_quad.m128_u64[1] =
-             (param_3->m_scalingInternals).m_scale.m_quad.m128_u64[1];
+             (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_u64[1];
         local_1c8.m_scalingInternals.m_offset.m_quad.m128_u64[0] =
-             (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[0];
+             (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[0];
         local_1c8.m_scalingInternals.m_offset.m_quad.m128_u64[1] =
-             (param_3->m_scalingInternals).m_offset.m_quad.m128_u64[1];
-        local_1c8.m_scalingInternals.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
-        local_1c8.m_parentShape = param_2->m_shape;
+             (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_u64[1];
+        local_1c8.m_scalingInternals.m_convexRadius =
+             (queryShapeInfo->m_scalingInternals).m_convexRadius;
+        local_1c8.m_parentShape = query->m_shape;
         local_1c8.m_shapeToWorld = (hkTransformf *)local_168;
         local_1c8.m_shapeKeyPath.m_size = 0x20;
         local_1c8.m_shapeKeyPath.m_key.m_value = uVar7;
-        hkTransformf::setMul(&local_88,param_7,(hkTransformf *)local_168);
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208._padding_ = param_2->_padding_;
-        local_208.m_maxDistance = param_2->m_maxDistance;
-        local_208._52_4_ = *(undefined4 *)&param_2->field_0x34;
-        local_208.m_body = param_2->m_body;
-        if ((int)param_2->_padding_ == 3) {
+        hkTransformf::setMul(&local_88,queryToTarget,(hkTransformf *)local_168);
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208._padding_ = query->_padding_;
+        local_208.m_maxDistance = query->m_maxDistance;
+        local_208._52_4_ = *(undefined4 *)&query->field_0x34;
+        local_208.m_body = query->m_body;
+        if ((int)query->_padding_ == 3) {
           if (*(int *)(lVar2 + 0x30) == 0) {
             iVar4 = *(int *)(lVar2 + 0x20);
           }
@@ -4032,8 +4119,8 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
           local_208.m_shape = *(hknpShape **)(*(longlong *)(lVar6 + (longlong)iVar4 * 8) + 0xf0);
         }
         hknpCollisionQueryDispatcher::getClosestPoints
-                  (param_1->m_dispatcher,param_1,&local_208,&local_1c8,param_4,param_5,param_6,
-                   &local_88,param_8,param_9);
+                  (queryContext->m_dispatcher,queryContext,&local_208,&local_1c8,targetShape,
+                   targetShapeFilterData,targetShapeInfo,&local_88,queryAndTargetSwapped,collector);
         uVar7 = (uint)uVar8 + 1;
         uVar8 = (ulonglong)uVar7;
         uVar9 = uVar9 + 4;
@@ -4054,18 +4141,21 @@ HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape
 
 void __cdecl
 HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsCompound
-          (hknpCollisionQueryContext *param_1,hknpClosestPointsQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9)
+          (hknpCollisionQueryContext *queryContext,hknpClosestPointsQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *queryToTarget,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector)
 
 {
-  if (param_4->m_numShapeKeyBits < param_2->m_shape->m_numShapeKeyBits) {
+  if (targetShape->m_numShapeKeyBits < query->m_shape->m_numShapeKeyBits) {
     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape>
-              (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
+              (queryContext,query,queryShapeInfo,targetShape,targetShapeFilterData,targetShapeInfo,
+               queryToTarget,queryAndTargetSwapped,collector);
     return;
   }
-  compoundVsShape(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
+  compoundVsShape(queryContext,query,queryShapeInfo,targetShape,targetShapeFilterData,
+                  targetShapeInfo,queryToTarget,queryAndTargetSwapped,collector);
   return;
 }
 
@@ -4083,12 +4173,12 @@ HavokPhysics_CollisionQueryDispatcher::HavokPhysics_CollisionQueryDispatcher
   longlong lVar1;
   uint uVar2;
   ulonglong uVar3;
-  Enum EVar4;
+  Enum queryType;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  Enum EVar7;
+  Enum EVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   
   hknpCollisionQueryDispatcher::hknpCollisionQueryDispatcher
             ((hknpCollisionQueryDispatcher *)this,INITIALIZE_TABLES);
@@ -4099,243 +4189,243 @@ HavokPhysics_CollisionQueryDispatcher::HavokPhysics_CollisionQueryDispatcher
        (_func___cdecl_void_hknpCollisionQueryContext_ptr_hknpShapeCastQuery_ptr_hknpShapeQueryInfo_ptr_hknpShape_ptr_hknpQueryFilterData_ptr_hknpShapeQueryInfo_ptr_hkTransformf_ptr_bool_hknpCollisionQueryCollector_ptr_hknpCollisionQueryCollector_ptr
         *)this->_padding_;
   uVar3 = 0;
-  uVar5 = uVar3;
-  uVar8 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   do {
     do {
       hknpCollisionQueryDispatcher::setShapeCastFunction
-                ((hknpCollisionQueryDispatcher *)this,(Enum)uVar8,(Enum)uVar5,castShapeConvex,
+                ((hknpCollisionQueryDispatcher *)this,(Enum)uVar7,(Enum)uVar4,castShapeConvex,
                  "IW castShapeConvex",0xffffffff);
-      uVar2 = (Enum)uVar5 + CONVEX_POLYTOPE;
-      uVar5 = (ulonglong)uVar2;
+      uVar2 = (Enum)uVar4 + CONVEX_POLYTOPE;
+      uVar4 = (ulonglong)uVar2;
     } while ((int)uVar2 < 8);
-    uVar2 = (Enum)uVar8 + CONVEX_POLYTOPE;
-    uVar8 = (ulonglong)uVar2;
-    uVar5 = uVar3;
+    uVar2 = (Enum)uVar7 + CONVEX_POLYTOPE;
+    uVar7 = (ulonglong)uVar2;
+    uVar4 = uVar3;
   } while ((int)uVar2 < 8);
   this->_padding_ = (longlong)hknpConvexShapeUtil::getClosestPointsGsk;
-  uVar8 = uVar3;
+  uVar7 = uVar3;
   do {
     lVar1 = this->_padding_;
-    EVar7 = (Enum)uVar8;
-    if (*(int *)(lVar1 + uVar5) == 0) {
+    EVar6 = (Enum)uVar7;
+    if (*(int *)(lVar1 + uVar4) == 0) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,EVar7,USER_0,
+                       *)&this->_padding_,EVar6,USER_0,
                       HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile,
                       "HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile",0xffffffff,1)
       ;
       lVar1 = this->_padding_;
     }
-    if (*(int *)(uVar5 + lVar1) == 0x16) {
+    if (*(int *)(uVar4 + lVar1) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,CONVEX,EVar7,
+                       *)&this->_padding_,CONVEX,EVar6,
                       HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile,
                       "HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile",0xffffffff,1)
       ;
     }
-    uVar8 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-    uVar5 = uVar5 + 4;
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar7 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+    uVar4 = uVar4 + 4;
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ = (longlong)HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile;
-  uVar5 = uVar3;
-  uVar8 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   do {
     lVar1 = this->_padding_;
-    EVar7 = (Enum)uVar8;
-    if (*(int *)(lVar1 + uVar5) == 0x16) {
+    EVar6 = (Enum)uVar7;
+    if (*(int *)(lVar1 + uVar4) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,EVar7,CONVEX,
+                       *)&this->_padding_,EVar6,CONVEX,
                       HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile>
                       ,
                       "HavokPhysics_CollisionQueryDispatcher_flip<HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile>"
                       ,0xffffffff,1);
       lVar1 = this->_padding_;
     }
-    if (*(int *)(uVar5 + lVar1) == 0) {
+    if (*(int *)(uVar4 + lVar1) == 0) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,USER_0,EVar7,
+                       *)&this->_padding_,USER_0,EVar6,
                       HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile>
                       ,
                       "HavokPhysics_CollisionQueryDispatcher_flip<HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile>"
                       ,0xffffffff,1);
     }
-    uVar8 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-    uVar5 = uVar5 + 4;
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar7 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+    uVar4 = uVar4 + 4;
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ =
        (longlong)
        HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ConvexVsStaticModelsTile>
   ;
-  uVar5 = uVar3;
-  uVar8 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   do {
     lVar1 = this->_padding_;
-    EVar7 = (Enum)uVar8;
-    if (*(int *)(lVar1 + uVar5) == 0x16) {
+    EVar6 = (Enum)uVar7;
+    if (*(int *)(lVar1 + uVar4) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,EVar7,COMPOSITE,
+                       *)&this->_padding_,EVar6,COMPOSITE,
                       HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape,
                       "HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape",0xffffffff,1);
       lVar1 = this->_padding_;
     }
-    if (*(int *)(uVar5 + lVar1) == 8) {
+    if (*(int *)(uVar4 + lVar1) == 8) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,USER_0,EVar7,
+                       *)&this->_padding_,USER_0,EVar6,
                       HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape,
                       "HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape",0xffffffff,1);
     }
-    uVar8 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-    uVar5 = uVar5 + 4;
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar7 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+    uVar4 = uVar4 + 4;
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ = (longlong)HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape;
-  uVar5 = uVar3;
-  uVar8 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   do {
     lVar1 = this->_padding_;
-    EVar7 = (Enum)uVar8;
-    if (*(int *)(lVar1 + uVar5) == 8) {
+    EVar6 = (Enum)uVar7;
+    if (*(int *)(lVar1 + uVar4) == 8) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,EVar7,USER_0,
+                       *)&this->_padding_,EVar6,USER_0,
                       HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape>
                       ,
                       "HavokPhysics_CollisionQueryDispatcher_flip<HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape>"
                       ,0xffffffff,1);
       lVar1 = this->_padding_;
     }
-    if (*(int *)(uVar5 + lVar1) == 0x16) {
+    if (*(int *)(uVar4 + lVar1) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,COMPOSITE,EVar7,
+                       *)&this->_padding_,COMPOSITE,EVar6,
                       HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape>
                       ,
                       "HavokPhysics_CollisionQueryDispatcher_flip<HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape>"
                       ,0xffffffff,1);
     }
-    uVar8 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-    uVar5 = uVar5 + 4;
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar7 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+    uVar4 = uVar4 + 4;
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ =
        (longlong)
        HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_StaticModelsTileVsShape>
   ;
-  uVar5 = uVar3;
-  uVar8 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   do {
     lVar1 = this->_padding_;
-    EVar7 = (Enum)uVar8;
-    if (*(int *)(lVar1 + uVar5) == 0x10) {
+    EVar6 = (Enum)uVar7;
+    if (*(int *)(lVar1 + uVar4) == 0x10) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,EVar7,USER_0,
+                       *)&this->_padding_,EVar6,USER_0,
                       HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape,
                       "HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape",0xffffffff,1);
       lVar1 = this->_padding_;
     }
-    if (*(int *)(uVar5 + lVar1) == 0x16) {
+    if (*(int *)(uVar4 + lVar1) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,PARTICLE_SYSTEM,EVar7,
+                       *)&this->_padding_,PARTICLE_SYSTEM,EVar6,
                       HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape,
                       "HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape",0xffffffff,1);
     }
-    uVar8 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-    uVar5 = uVar5 + 4;
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar7 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+    uVar4 = uVar4 + 4;
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ = (longlong)HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape;
-  uVar5 = uVar3;
-  uVar8 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   do {
     lVar1 = this->_padding_;
-    EVar7 = (Enum)uVar8;
-    if (*(int *)(lVar1 + uVar5) == 0x16) {
+    EVar6 = (Enum)uVar7;
+    if (*(int *)(lVar1 + uVar4) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,EVar7,PARTICLE_SYSTEM,
+                       *)&this->_padding_,EVar6,PARTICLE_SYSTEM,
                       HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape>
                       ,
                       "HavokPhysics_CollisionQueryDispatcher_flip<HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape>"
                       ,0xffffffff,1);
       lVar1 = this->_padding_;
     }
-    if (*(int *)(uVar5 + lVar1) == 0x10) {
+    if (*(int *)(uVar4 + lVar1) == 0x10) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)&this->_padding_,USER_0,EVar7,
+                       *)&this->_padding_,USER_0,EVar6,
                       HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape>
                       ,
                       "HavokPhysics_CollisionQueryDispatcher_flip<HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape>"
                       ,0xffffffff,1);
     }
-    uVar8 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-    uVar5 = uVar5 + 4;
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar7 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+    uVar4 = uVar4 + 4;
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ =
        (longlong)
        HavokPhysics_CollisionQueryDispatcher_flip<&HavokPhysics_CollisionQueryDispatcher_ParticlesVsShape>
   ;
-  uVar5 = uVar3;
+  uVar4 = uVar3;
+  uVar7 = uVar3;
   uVar8 = uVar3;
-  uVar9 = uVar3;
-  uVar6 = uVar3;
+  uVar5 = uVar3;
   do {
     do {
       lVar1 = *this_00;
-      EVar4 = (Enum)uVar6;
-      EVar7 = (Enum)uVar5;
-      if (*(Enum *)(lVar1 + uVar8) == EVar4) {
+      queryType = (Enum)uVar5;
+      EVar6 = (Enum)uVar4;
+      if (*(Enum *)(lVar1 + uVar7) == queryType) {
         hknpCollisionQueryDispatcher::
         DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
         ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
-                         *)this_00,EVar7,USER_0,
+                         *)this_00,EVar6,USER_0,
                         hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>,
                         "castShapeFunc<StaticModels_HavokShape>",0xffffffff,1);
         lVar1 = *this_00;
       }
-      if (*(int *)(uVar8 + lVar1) == 0x16) {
+      if (*(int *)(uVar7 + lVar1) == 0x16) {
         hknpCollisionQueryDispatcher::
         DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
         ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
-                         *)this_00,EVar4,EVar7,
+                         *)this_00,queryType,EVar6,
                         hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>,
                         "castShapeFunc<StaticModels_HavokShape>",0xffffffff,1);
       }
-      uVar5 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-      uVar8 = uVar8 + 4;
-    } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
-    *(code **)((longlong)this_00 + uVar9 + 0xb8) =
+      uVar4 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+      uVar7 = uVar7 + 4;
+    } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
+    *(code **)((longlong)this_00 + uVar8 + 0xb8) =
          hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>;
-    uVar6 = (ulonglong)(EVar4 + CONVEX_POLYTOPE);
-    uVar9 = uVar9 + 0xf0;
-    uVar5 = uVar3;
-    uVar8 = uVar3;
-  } while ((int)(EVar4 + CONVEX_POLYTOPE) < 0x1e);
+    uVar5 = (ulonglong)(queryType + CONVEX_POLYTOPE);
+    uVar8 = uVar8 + 0xf0;
+    uVar4 = uVar3;
+    uVar7 = uVar3;
+  } while ((int)(queryType + CONVEX_POLYTOPE) < 0x1e);
   do {
     lVar1 = *this_00;
-    EVar7 = (Enum)uVar5;
+    EVar6 = (Enum)uVar4;
     if (*(int *)(lVar1 + uVar3) == 0x16) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
-                       *)this_00,EVar7,CONVEX,
+                       *)this_00,EVar6,CONVEX,
                       hknpShapeCastFuncs::
                       flip<&hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>_>,
                       "flip<castShapeFunc<StaticModels_HavokShape> >",0xffffffff,1);
@@ -4345,14 +4435,14 @@ HavokPhysics_CollisionQueryDispatcher::HavokPhysics_CollisionQueryDispatcher
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpShapeCastQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*,hknpCollisionQueryCollector_*)>
-                       *)this_00,USER_0,EVar7,
+                       *)this_00,USER_0,EVar6,
                       hknpShapeCastFuncs::
                       flip<&hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>_>,
                       "flip<castShapeFunc<StaticModels_HavokShape> >",0xffffffff,1);
     }
     uVar3 = uVar3 + 4;
-    uVar5 = (ulonglong)(EVar7 + CONVEX_POLYTOPE);
-  } while ((int)(EVar7 + CONVEX_POLYTOPE) < 0x1e);
+    uVar4 = (ulonglong)(EVar6 + CONVEX_POLYTOPE);
+  } while ((int)(EVar6 + CONVEX_POLYTOPE) < 0x1e);
   this->_padding_ =
        (longlong)
        hknpShapeCastFuncs::flip<&hknpShapeCastFuncs::castShapeFunc<StaticModels_HavokShape>_>;
@@ -4366,270 +4456,272 @@ HavokPhysics_CollisionQueryDispatcher::HavokPhysics_CollisionQueryDispatcher
 
 void __thiscall
 HavokPhysics_CollisionQueryDispatcher::initIWGetClosestPointsTable
-          (HavokPhysics_CollisionQueryDispatcher *this,uint param_1)
+          (HavokPhysics_CollisionQueryDispatcher *this,uint shapeMask)
 
 {
   longlong *this_00;
   uint uVar1;
-  Enum EVar2;
+  Enum targetType;
   
-  EVar2 = CONVEX;
+  targetType = CONVEX;
   this_00 = &this->_padding_;
-  if ((param_1 & 1) != 0) {
+  if ((shapeMask & 1) != 0) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,CONVEX,CONVEX,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsConvex,
-                    "convexVsConvex",param_1,0);
+                    "convexVsConvex",shapeMask,0);
   }
-  if ((param_1 & 0x201) == 0x201) {
+  if ((shapeMask & 0x201) == 0x201) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,CONVEX,COMPRESSED_MESH,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompressedMesh
-                    ,"convexVsCompressedMesh",param_1,0);
+                    ,"convexVsCompressedMesh",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPRESSED_MESH,CONVEX,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompressedMesh>
-                    ,"flip<convexVsCompressedMesh>",param_1,0);
+                    ,"flip<convexVsCompressedMesh>",shapeMask,0);
   }
-  if ((param_1 & 0x401) == 0x401) {
+  if ((shapeMask & 0x401) == 0x401) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,CONVEX,EXTERN_MESH,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMesh,
-                    "convexVsExternMesh",param_1,0);
+                    "convexVsExternMesh",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,EXTERN_MESH,CONVEX,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsExternMesh>
-                    ,"flip<convexVsExternMesh>",param_1,0);
+                    ,"flip<convexVsExternMesh>",shapeMask,0);
   }
-  if ((param_1 & 0x1001) == 0x1001) {
+  if ((shapeMask & 0x1001) == 0x1001) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,CONVEX,COMPOUND,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound,
-                    "convexVsCompound",param_1,0);
+                    "convexVsCompound",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOUND,CONVEX,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsCompound>
-                    ,"flip<convexVsCompound>",param_1,0);
+                    ,"flip<convexVsCompound>",shapeMask,0);
   }
-  if ((param_1 & 0x4001) == 0x4001) {
+  if ((shapeMask & 0x4001) == 0x4001) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,CONVEX,HEIGHT_FIELD,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightField,
-                    "convexVsHeightField",param_1,0);
+                    "convexVsHeightField",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,HEIGHT_FIELD,CONVEX,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsHeightField>
-                    ,"flip<convexVsHeightField>",param_1,0);
+                    ,"flip<convexVsHeightField>",shapeMask,0);
   }
-  if ((param_1 & 0x10001) == 0x10001) {
+  if ((shapeMask & 0x10001) == 0x10001) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,CONVEX,PARTICLE_SYSTEM,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticleSystem
-                    ,"convexVsParticleSystem",param_1,0);
+                    ,"convexVsParticleSystem",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,PARTICLE_SYSTEM,CONVEX,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::convexVsParticleSystem>
-                    ,"flip<convexVsParticleSystem>",param_1,0);
+                    ,"flip<convexVsParticleSystem>",shapeMask,0);
   }
-  if ((param_1 & 0x500) == 0x500) {
+  if ((shapeMask & 0x500) == 0x500) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,EXTERN_MESH,COMPOSITE,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape,
-                    "externMeshVsShape",param_1,0);
+                    "externMeshVsShape",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOSITE,EXTERN_MESH,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape>
-                    ,"flip<externMeshVsShape>",param_1,0);
+                    ,"flip<externMeshVsShape>",shapeMask,0);
   }
-  if ((param_1 & 0x8400) == 0x8400) {
+  if ((shapeMask & 0x8400) == 0x8400) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,EXTERN_MESH,DISTANCE_FIELD,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape,
-                    "externMeshVsShape",param_1,0);
+                    "externMeshVsShape",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,DISTANCE_FIELD,EXTERN_MESH,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::externMeshVsShape>
-                    ,"flip<externMeshVsShape>",param_1,0);
+                    ,"flip<externMeshVsShape>",shapeMask,0);
   }
-  if ((param_1 >> 9 & 1) != 0) {
+  if ((shapeMask >> 9 & 1) != 0) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPRESSED_MESH,COMPRESSED_MESH,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
-                    compressedMeshVsCompressedMesh,"compressedMeshVsCompressedMesh",param_1,0);
+                    compressedMeshVsCompressedMesh,"compressedMeshVsCompressedMesh",shapeMask,0);
   }
-  if ((param_1 >> 0xe & 1) != 0) {
+  if ((shapeMask >> 0xe & 1) != 0) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,HEIGHT_FIELD,HEIGHT_FIELD,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
-                    heightFieldVsHeightfield,"heightFieldVsHeightfield",param_1,0);
+                    heightFieldVsHeightfield,"heightFieldVsHeightfield",shapeMask,0);
   }
-  if ((param_1 & 0x4200) == 0x4200) {
+  if ((shapeMask & 0x4200) == 0x4200) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,HEIGHT_FIELD,COMPRESSED_MESH,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
-                    heightFieldVsCompressedMesh,"heightFieldVsCompressedMesh",param_1,0);
+                    heightFieldVsCompressedMesh,"heightFieldVsCompressedMesh",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPRESSED_MESH,HEIGHT_FIELD,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::heightFieldVsCompressedMesh>
-                    ,"flip<heightFieldVsCompressedMesh>",param_1,0);
+                    ,"flip<heightFieldVsCompressedMesh>",shapeMask,0);
   }
-  if ((param_1 & 0x1100) == 0x1100) {
+  if ((shapeMask & 0x1100) == 0x1100) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOUND,COMPOSITE,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape,
-                    "compoundVsShape",param_1,0);
+                    "compoundVsShape",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOSITE,COMPOUND,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsShape>
-                    ,"flip<compoundVsShape>",param_1,0);
+                    ,"flip<compoundVsShape>",shapeMask,0);
   }
-  if ((param_1 >> 0xc & 1) != 0) {
+  if ((shapeMask >> 0xc & 1) != 0) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOUND,COMPOUND,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::compoundVsCompound,
-                    "compoundVsCompound",param_1,0);
+                    "compoundVsCompound",shapeMask,0);
   }
-  if ((param_1 & 0x10100) == 0x10100) {
+  if ((shapeMask & 0x10100) == 0x10100) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,PARTICLE_SYSTEM,COMPOSITE,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape,
-                    "particlesVsShape",param_1,0);
+                    "particlesVsShape",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOSITE,PARTICLE_SYSTEM,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape>
-                    ,"flip<particlesVsShape>",param_1,0);
+                    ,"flip<particlesVsShape>",shapeMask,0);
   }
-  if ((param_1 & 0x11000) == 0x11000) {
+  if ((shapeMask & 0x11000) == 0x11000) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,PARTICLE_SYSTEM,COMPOUND,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape,
-                    "particlesVsShape",param_1,0);
+                    "particlesVsShape",shapeMask,0);
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,COMPOUND,PARTICLE_SYSTEM,
                     HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::
                     flip<&HavokPhysicsCollisionQueryDispatchers_ClosestPointsFuncs::particlesVsShape>
-                    ,"flip<particlesVsShape>",param_1,0);
+                    ,"flip<particlesVsShape>",shapeMask,0);
   }
   do {
-    uVar1 = 1 << (EVar2 & INVALID) | 0x20000;
-    if (((uVar1 & param_1) == uVar1) &&
+    uVar1 = 1 << (targetType & INVALID) | 0x20000;
+    if (((uVar1 & shapeMask) == uVar1) &&
        (hknpCollisionQueryDispatcher::
         DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
         ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                         *)this_00,SCALED_CONVEX,EVar2,unwrapScaledConvex<0>,"ScaledQuery",param_1,0
-                       ), (uVar1 & param_1) == uVar1)) {
+                         *)this_00,SCALED_CONVEX,targetType,unwrapScaledConvex<0>,"ScaledQuery",
+                        shapeMask,0), (uVar1 & shapeMask) == uVar1)) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)this_00,EVar2,SCALED_CONVEX,unwrapScaledConvex<1>,"ScaledTarget",param_1,0)
-      ;
+                       *)this_00,targetType,SCALED_CONVEX,unwrapScaledConvex<1>,"ScaledTarget",
+                      shapeMask,0);
     }
-    uVar1 = 1 << (EVar2 & INVALID) | 0x40000;
-    if (((uVar1 & param_1) == uVar1) &&
+    uVar1 = 1 << (targetType & INVALID) | 0x40000;
+    if (((uVar1 & shapeMask) == uVar1) &&
        (hknpCollisionQueryDispatcher::
         DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
         ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                         *)this_00,MASKED,EVar2,unwrapMaskedShape<0>,"UnwrapMaskedQuery",param_1,0),
-       (uVar1 & param_1) == uVar1)) {
+                         *)this_00,MASKED,targetType,unwrapMaskedShape<0>,"UnwrapMaskedQuery",
+                        shapeMask,0), (uVar1 & shapeMask) == uVar1)) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)this_00,EVar2,MASKED,unwrapMaskedShape<1>,"UnwrapMaskedTarget",param_1,0);
+                       *)this_00,targetType,MASKED,unwrapMaskedShape<1>,"UnwrapMaskedTarget",
+                      shapeMask,0);
     }
-    uVar1 = 1 << (EVar2 & INVALID) | 0x100000;
-    if (((uVar1 & param_1) == uVar1) &&
+    uVar1 = 1 << (targetType & INVALID) | 0x100000;
+    if (((uVar1 & shapeMask) == uVar1) &&
        (hknpCollisionQueryDispatcher::
         DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
         ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                         *)this_00,LOD,EVar2,unwrapLodShape<0>,"LodQuery",param_1,0),
-       (uVar1 & param_1) == uVar1)) {
+                         *)this_00,LOD,targetType,unwrapLodShape<0>,"LodQuery",shapeMask,0),
+       (uVar1 & shapeMask) == uVar1)) {
       hknpCollisionQueryDispatcher::
       DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
       ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                       *)this_00,EVar2,LOD,unwrapLodShape<1>,"LodTarget",param_1,0);
+                       *)this_00,targetType,LOD,unwrapLodShape<1>,"LodTarget",shapeMask,0);
     }
-    EVar2 = EVar2 + CONVEX_POLYTOPE;
-  } while ((int)EVar2 < 0x1e);
-  if ((param_1 & 0x40000) == 0x40000) {
+    targetType = targetType + CONVEX_POLYTOPE;
+  } while ((int)targetType < 0x1e);
+  if ((shapeMask & 0x40000) == 0x40000) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                     *)this_00,MASKED,MASKED,unwrapMaskedShape<2>,"UnwrapQueryAndTarget",param_1,0);
+                     *)this_00,MASKED,MASKED,unwrapMaskedShape<2>,"UnwrapQueryAndTarget",shapeMask,0
+                   );
   }
-  if ((param_1 & 0x100000) == 0x100000) {
+  if ((shapeMask & 0x100000) == 0x100000) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
-                     *)this_00,LOD,LOD,unwrapLodShape<2>,"LodQueryAndTarget",param_1,0);
+                     *)this_00,LOD,LOD,unwrapLodShape<2>,"LodQueryAndTarget",shapeMask,0);
   }
-  if ((param_1 & 0x20000) == 0x20000) {
+  if ((shapeMask & 0x20000) == 0x20000) {
     hknpCollisionQueryDispatcher::
     DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
     ::_registerImpl((DispatchTable<void_(__cdecl*)(hknpCollisionQueryContext_*,hknpClosestPointsQuery_const_&,hknpShapeQueryInfo_const_&,hknpShape_const_*,hknpQueryFilterData_const_&,hknpShapeQueryInfo_const_&,hkTransformf_const_&,bool,hknpCollisionQueryCollector_*)>
                      *)this_00,SCALED_CONVEX,SCALED_CONVEX,unwrapScaledConvex<2>,
-                    "ScaleQueryAndTarget",param_1,0);
+                    "ScaleQueryAndTarget",shapeMask,0);
   }
   return;
 }
@@ -4648,11 +4740,12 @@ HavokPhysics_CollisionQueryDispatcher::initIWGetClosestPointsTable
 
 bool __cdecl
 castShapeConvexFirstPass
-          (bool param_1,hknpConvexShape *param_2,hknpCollisionQueryContext *param_3,
-          hknpShapeCastQuery *param_4,hknpShapeQueryInfo *param_5,
-          hknpScaledConvexVertexShape *param_6,hknpQueryFilterData *param_7,
-          hknpShapeQueryInfo *param_8,hkTransformf *param_9,bool param_10,
-          hknpCollisionQueryCollector *param_11,hknpCollisionQueryCollector *param_12)
+          (bool permitOutwardTrace,hknpConvexShape *queryShape,
+          hknpCollisionQueryContext *queryContext,hknpShapeCastQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpScaledConvexVertexShape *targetVerts,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *targetTquery,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector)
 
 {
   float *pfVar1;
@@ -4728,21 +4821,22 @@ castShapeConvexFirstPass
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_268;
   puVar15 = (uint *)0x0;
-  if ((param_4->_padding_ != 0) && (*(char *)(param_4->_padding_ + 0x18) == '\x06')) {
-    puVar15 = (uint *)param_4->_padding_;
+  if ((query->_padding_ != 0) && (*(char *)(query->_padding_ + 0x18) == '\x06')) {
+    puVar15 = (uint *)query->_padding_;
   }
   local_198.m_type =
        (Enum)hknpConvexDispatch::s_shapeTypeToCvxDispatch
-             [*(byte *)((longlong)&param_2->_padding_ + 2)].m_disptach.m_storage;
-  local_198.m_convexRadius = *(float *)&param_2->_padding_;
+             [*(byte *)((longlong)&queryShape->_padding_ + 2)].m_disptach.m_storage;
+  local_198.m_convexRadius = *(float *)&queryShape->_padding_;
   local_168 = '\0';
   phVar10 = (hkcdVertex *)
-            ((longlong)&(param_2->m_vertices).m_size + (ulonglong)(param_2->m_vertices).m_offset);
-  uVar3 = (param_2->m_vertices).m_size;
+            ((longlong)&(queryShape->m_vertices).m_size +
+            (ulonglong)(queryShape->m_vertices).m_offset);
+  uVar3 = (queryShape->m_vertices).m_size;
   uVar11 = (ulonglong)uVar3;
   local_198.m_vertices = phVar10;
-  local_198.m_shape = param_2;
-  if ((param_5->m_scalingInternals).m_isScaled != false) {
+  local_198.m_shape = queryShape;
+  if ((queryShapeInfo->m_scalingInternals).m_isScaled != false) {
     phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar9 == (hkMemoryRouter *)0x0) {
       phVar9 = hkMemoryRouter::s_fallbackRouter;
@@ -4756,14 +4850,14 @@ castShapeConvexFirstPass
     else {
       (phVar9->m_stack).m_cur = &(local_198.m_vertices)->field_0x0 + uVar14;
     }
-    fVar35 = (param_5->m_scalingInternals).m_offset.m_quad.m128_f32[0];
-    fVar23 = (param_5->m_scalingInternals).m_offset.m_quad.m128_f32[1];
-    fVar26 = (param_5->m_scalingInternals).m_offset.m_quad.m128_f32[2];
-    fVar27 = (param_5->m_scalingInternals).m_offset.m_quad.m128_f32[3];
-    fVar28 = (param_5->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-    fVar22 = (param_5->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-    fVar6 = (param_5->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-    fVar7 = (param_5->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+    fVar35 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[0];
+    fVar23 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[1];
+    fVar26 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[2];
+    fVar27 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[3];
+    fVar28 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+    fVar22 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+    fVar6 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+    fVar7 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
     if (uVar3 != 0) {
       lVar12 = (longlong)phVar10 - (longlong)local_198.m_vertices;
       phVar10 = local_198.m_vertices;
@@ -4780,13 +4874,13 @@ castShapeConvexFirstPass
         uVar11 = uVar11 - 1;
       } while (uVar11 != 0);
     }
-    local_198.m_convexRadius = (param_5->m_scalingInternals).m_convexRadius;
+    local_198.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
     local_168 = '\x01';
   }
   uVar14 = *puVar15;
   auVar32 = ZEXT464(uVar14);
-  if (param_12 == (hknpCollisionQueryCollector *)0x0) {
-    fVar35 = param_3->m_initialCastFractionHint;
+  if (startCollector == (hknpCollisionQueryCollector *)0x0) {
+    fVar35 = queryContext->m_initialCastFractionHint;
     auVar30._4_4_ = fVar35;
     auVar30._0_4_ = fVar35;
     auVar30._8_4_ = fVar35;
@@ -4796,26 +4890,26 @@ castShapeConvexFirstPass
     auVar30._0_12_ = ZEXT812(0);
     auVar30._12_4_ = 0;
   }
-  hVar2.m_storage = (param_11->m_hints).m_storage;
+  hVar2.m_storage = (collector->m_hints).m_storage;
   local_138 = g_vectorfConstants[0x24];
-  fVar35 = param_4->m_accuracy;
-  fVar23 = param_4->m_startTolerance;
+  fVar35 = query->m_accuracy;
+  fVar23 = query->m_startTolerance;
   auVar36 = ZEXT1664(CONCAT412(fVar23,CONCAT48(fVar23,CONCAT44(fVar23,fVar23))));
-  local_128._0_8_ = *(undefined8 *)&param_9->m_rotation;
-  local_128._8_8_ = *(undefined8 *)&(param_9->m_rotation).field_0x8;
-  local_128._16_8_ = *(undefined8 *)&(param_9->m_rotation).field_0x10;
-  local_128._24_8_ = *(undefined8 *)&(param_9->m_rotation).field_0x18;
-  local_128._32_8_ = *(undefined8 *)&(param_9->m_rotation).field_0x20;
-  local_128._40_8_ = *(undefined8 *)&(param_9->m_rotation).field_0x28;
-  fStack_f4 = auVar30._4_4_ * (param_4->m_ray).m_direction.m_quad.m128_f32[1] +
-              (param_9->m_translation).m_quad.m128_f32[1];
+  local_128._0_8_ = *(undefined8 *)&targetTquery->m_rotation;
+  local_128._8_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x8;
+  local_128._16_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x10;
+  local_128._24_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x18;
+  local_128._32_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x20;
+  local_128._40_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x28;
+  fStack_f4 = auVar30._4_4_ * (query->m_ray).m_direction.m_quad.m128_f32[1] +
+              (targetTquery->m_translation).m_quad.m128_f32[1];
   local_128._48_4_ =
-       auVar30._0_4_ * (param_4->m_ray).m_direction.m_quad.m128_f32[0] +
-       (param_9->m_translation).m_quad.m128_f32[0];
-  fStack_ec = auVar30._12_4_ * (param_4->m_ray).m_direction.m_quad.m128_f32[3] +
-              (param_9->m_translation).m_quad.m128_f32[3];
-  fStack_f0 = auVar30._8_4_ * (param_4->m_ray).m_direction.m_quad.m128_f32[2] +
-              (param_9->m_translation).m_quad.m128_f32[2];
+       auVar30._0_4_ * (query->m_ray).m_direction.m_quad.m128_f32[0] +
+       (targetTquery->m_translation).m_quad.m128_f32[0];
+  fStack_ec = auVar30._12_4_ * (query->m_ray).m_direction.m_quad.m128_f32[3] +
+              (targetTquery->m_translation).m_quad.m128_f32[3];
+  fStack_f0 = auVar30._8_4_ * (query->m_ray).m_direction.m_quad.m128_f32[2] +
+              (targetTquery->m_translation).m_quad.m128_f32[2];
   iVar13 = 0;
   uVar37 = 0x80000000;
   uVar38 = 0;
@@ -4824,20 +4918,20 @@ castShapeConvexFirstPass
   local_198.m_numVertices = (uint)uVar3;
   do {
     auVar31 = ZEXT1664(auVar30);
-    bVar8 = (*param_3->m_dispatcher->m_preScaledCvxClosestPointTable[(int)local_198.m_type]
-              [*(int *)param_6])
-                      (&local_198,(hknpConvexVertexShape *)param_6,(hkTransformf *)local_128,hVar2,
-                       (hkcdCollisionResult *)&local_158);
+    bVar8 = (*queryContext->m_dispatcher->m_preScaledCvxClosestPointTable[(int)local_198.m_type]
+              [*(int *)targetVerts])
+                      (&local_198,(hknpConvexVertexShape *)targetVerts,(hkTransformf *)local_128,
+                       hVar2,(hkcdCollisionResult *)&local_158);
     auVar18 = auVar31._0_16_;
     if (!bVar8) break;
-    fVar23 = param_4->m_extraRadius;
+    fVar23 = query->m_extraRadius;
     auVar24._4_4_ = fVar23;
     auVar24._0_4_ = fVar23;
     auVar24._8_4_ = fVar23;
     auVar24._12_4_ = fVar23;
     auVar25 = vsubps_avx((undefined1  [16])local_138,auVar24);
     auVar29 = ZEXT1664(auVar25);
-    auVar30 = *(undefined1 (*) [16])(param_4->m_ray).m_direction.m_quad.m128_f32;
+    auVar30 = *(undefined1 (*) [16])(query->m_ray).m_direction.m_quad.m128_f32;
     auVar16 = vdpps_avx(auVar30,auVar30,0x7f);
     auVar33._0_12_ = ZEXT812(0);
     auVar33._12_4_ = 0;
@@ -4868,17 +4962,17 @@ castShapeConvexFirstPass
          (float)(~auVar24._12_4_ & (uint)(auVar16._12_4_ * fVar22 * (float)0x3f000000));
     auVar30 = vdpps_avx(auVar20,local_148,0x7f);
     fVar26 = auVar25._0_4_;
-    if (((param_1) ||
+    if (((permitOutwardTrace) ||
         (auVar16._0_4_ = (uint)auVar32._0_4_ ^ uVar37, auVar16._4_4_ = auVar32._4_4_ ^ uVar38,
         auVar16._8_4_ = auVar32._8_4_ ^ uVar39, auVar16._12_4_ = auVar32._12_4_ ^ uVar40,
         auVar24 = vshufps_avx(auVar16,auVar16,0), auVar24._0_4_ <= fVar26)) &&
        (-1e-06 <= auVar30._0_4_)) break;
-    if ((iVar13 == 0) && (param_12 != (hknpCollisionQueryCollector *)0x0)) {
+    if ((iVar13 == 0) && (startCollector != (hknpCollisionQueryCollector *)0x0)) {
       auVar30 = vshufps_avx(auVar32._0_16_,auVar32._0_16_,0);
       auVar30 = vsubps_avx(auVar36._0_16_,auVar30);
       if (fVar26 <= auVar30._0_4_) {
         local_1a0 = 4;
-        phVar4 = param_8->m_shapeToWorld;
+        phVar4 = targetShapeInfo->m_shapeToWorld;
         auVar18 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0);
         auVar30 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
         auVar24 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
@@ -4918,27 +5012,28 @@ castShapeConvexFirstPass
              auVar18._12_4_ * *(float *)&(phVar4->m_rotation).field_0xc +
              auVar24._12_4_ * *(float *)&(phVar4->m_rotation).field_0x2c;
         local_1e8 = fVar26 + auVar32._0_4_;
-        if (param_5->m_body == (hknpBody *)0x0) {
+        if (queryShapeInfo->m_body == (hknpBody *)0x0) {
           local_1e0 = 0xffffff;
         }
         else {
-          local_1e0 = (param_5->m_body->m_id).m_serialAndIndex;
+          local_1e0 = (queryShapeInfo->m_body->m_id).m_serialAndIndex;
         }
-        _local_1dc = CONCAT44(0xffffffff,(param_5->m_shapeKeyPath).m_key.m_value);
-        local_1d0 = (undefined2)param_4->_padding_;
-        local_1cc = *(undefined4 *)((longlong)&param_4->_padding_ + 4);
-        local_1c8 = param_4->_padding_;
-        if (param_8->m_body == (hknpBody *)0x0) {
+        _local_1dc = CONCAT44(0xffffffff,(queryShapeInfo->m_shapeKeyPath).m_key.m_value);
+        local_1d0 = (undefined2)query->_padding_;
+        local_1cc = *(undefined4 *)((longlong)&query->_padding_ + 4);
+        local_1c8 = query->_padding_;
+        if (targetShapeInfo->m_body == (hknpBody *)0x0) {
           local_1c0 = 0xffffff;
         }
         else {
-          local_1c0 = (param_8->m_body->m_id).m_serialAndIndex;
+          local_1c0 = (targetShapeInfo->m_body->m_id).m_serialAndIndex;
         }
-        local_1b0 = param_7->m_materialId;
-        local_1ac = param_7->m_collisionFilterInfo;
-        local_1a8 = param_7->m_userData;
-        _local_1bc = CONCAT44((int)param_4->_padding_,(param_8->m_shapeKeyPath).m_key.m_value);
-        (**(code **)(*(longlong *)param_12 + 0x20))(param_12,&local_208);
+        local_1b0 = targetShapeFilterData->m_materialId;
+        local_1ac = targetShapeFilterData->m_collisionFilterInfo;
+        local_1a8 = targetShapeFilterData->m_userData;
+        _local_1bc = CONCAT44((int)query->_padding_,(targetShapeInfo->m_shapeKeyPath).m_key.m_value)
+        ;
+        (**(code **)(*(longlong *)startCollector + 0x20))(startCollector,&local_208);
         fVar23 = auVar34._0_4_;
         auVar18 = auVar31._0_16_;
         auVar25 = auVar29._0_16_;
@@ -4948,7 +5043,7 @@ castShapeConvexFirstPass
       bVar8 = true;
       goto LAB_141b7df1f;
     }
-    auVar24 = *(undefined1 (*) [16])(param_4->m_ray).m_direction.m_quad.m128_f32;
+    auVar24 = *(undefined1 (*) [16])(query->m_ray).m_direction.m_quad.m128_f32;
     auVar30 = vdpps_avx(auVar24,local_148,0x7f);
     if (fVar23 <= auVar30._0_4_) break;
     auVar16 = vrcpps_avx(auVar30);
@@ -4971,12 +5066,13 @@ castShapeConvexFirstPass
     auVar25._4_4_ = auVar18._4_4_ * fVar26;
     auVar25._8_4_ = auVar18._8_4_ * fVar27;
     auVar25._12_4_ = auVar18._12_4_ * fVar28;
-    auVar18 = vsubps_avx((undefined1  [16])(param_11->m_earlyOutThreshold).m_real,auVar25);
+    auVar18 = vsubps_avx((undefined1  [16])(collector->m_earlyOutThreshold).m_real,auVar25);
     if (auVar18._0_4_ < auVar30._0_4_) break;
-    fStack_f4 = auVar24._4_4_ * auVar30._4_4_ + (param_9->m_translation).m_quad.m128_f32[1];
-    local_128._48_4_ = auVar24._0_4_ * auVar30._0_4_ + (param_9->m_translation).m_quad.m128_f32[0];
-    fStack_ec = auVar24._12_4_ * auVar30._12_4_ + (param_9->m_translation).m_quad.m128_f32[3];
-    fStack_f0 = auVar24._8_4_ * auVar30._8_4_ + (param_9->m_translation).m_quad.m128_f32[2];
+    fStack_f4 = auVar24._4_4_ * auVar30._4_4_ + (targetTquery->m_translation).m_quad.m128_f32[1];
+    local_128._48_4_ =
+         auVar24._0_4_ * auVar30._0_4_ + (targetTquery->m_translation).m_quad.m128_f32[0];
+    fStack_ec = auVar24._12_4_ * auVar30._12_4_ + (targetTquery->m_translation).m_quad.m128_f32[3];
+    fStack_f0 = auVar24._8_4_ * auVar30._8_4_ + (targetTquery->m_translation).m_quad.m128_f32[2];
     iVar13 = iVar13 + 1;
   } while (iVar13 < 0x100);
   bVar8 = false;
@@ -5015,10 +5111,11 @@ LAB_141b7df1f:
 
 void __cdecl
 HavokPhysics_CollisionQueryDispatcher::castShapeConvex
-          (hknpCollisionQueryContext *param_1,hknpShapeCastQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpShape *param_4,hknpQueryFilterData *param_5,
-          hknpShapeQueryInfo *param_6,hkTransformf *param_7,bool param_8,
-          hknpCollisionQueryCollector *param_9,hknpCollisionQueryCollector *param_10)
+          (hknpCollisionQueryContext *queryContext,hknpShapeCastQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShape *targetShape,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *targetTquery,bool queryAndTargetSwapped,
+          hknpCollisionQueryCollector *collector,hknpCollisionQueryCollector *startCollector)
 
 {
   ushort *puVar1;
@@ -5029,41 +5126,41 @@ HavokPhysics_CollisionQueryDispatcher::castShapeConvex
   hkcdVertex hVar6;
   float fVar7;
   float fVar8;
-  undefined8 uVar9;
+  undefined8 p;
+  bool bVar9;
   bool bVar10;
-  bool bVar11;
-  int iVar12;
-  hkMemoryRouter *phVar13;
-  longlong lVar14;
-  uint *puVar15;
-  longlong lVar16;
-  hkcdVertex *phVar17;
+  int iVar11;
+  hkMemoryRouter *phVar12;
+  longlong lVar13;
+  uint *puVar14;
+  longlong lVar15;
+  hkcdVertex *phVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  hknpConvexShape *phVar20;
+  hknpConvexShape *phVar19;
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  float fVar23;
+  float fVar22;
+  float fVar29;
   float fVar30;
-  float fVar31;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
+  float fVar31;
   undefined1 auVar26 [16];
-  float fVar32;
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
-  undefined1 auVar33 [16];
-  undefined1 auVar34 [64];
-  undefined1 auVar35 [16];
-  undefined1 auVar37 [64];
-  float fVar38;
-  undefined1 auVar39 [16];
+  undefined1 auVar32 [16];
+  undefined1 auVar33 [64];
+  undefined1 auVar34 [16];
+  undefined1 auVar36 [64];
+  float fVar37;
+  undefined1 auVar38 [16];
+  uint uVar40;
   uint uVar41;
   uint uVar42;
-  uint uVar43;
-  float fVar44;
-  undefined1 auVar45 [64];
+  float fVar43;
+  undefined1 auVar44 [64];
   undefined1 auStackY_2e8 [32];
   hknpConvexShape *local_270;
   float local_248;
@@ -5100,450 +5197,454 @@ HavokPhysics_CollisionQueryDispatcher::castShapeConvex
   float fStack_f0;
   float fStack_ec;
   ulonglong local_e8;
-  undefined1 auVar36 [64];
-  undefined1 auVar40 [64];
+  undefined1 auVar35 [64];
+  undefined1 auVar39 [64];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  puVar15 = (uint *)0x0;
-  if ((((param_2->_padding_ == 0) || (*(char *)(param_2->_padding_ + 0x18) != '\x06')) ||
-      (puVar15 = (uint *)param_2->_padding_, puVar15 == (uint *)0x0)) ||
-     ((*(longlong *)(puVar15 + 6) == 0 ||
-      (bVar10 = Physics_GetBrushBasisFromUserData(param_5->m_userData), bVar10)))) {
+  puVar14 = (uint *)0x0;
+  if ((((query->_padding_ == 0) || (*(char *)(query->_padding_ + 0x18) != '\x06')) ||
+      (puVar14 = (uint *)query->_padding_, puVar14 == (uint *)0x0)) ||
+     ((*(longlong *)(puVar14 + 6) == 0 ||
+      (bVar9 = Physics_GetBrushBasisFromUserData(targetShapeFilterData->m_userData), bVar9)))) {
+    bVar9 = false;
     bVar10 = false;
-    bVar11 = false;
-    if ((puVar15 == (uint *)0x0) || (*(longlong *)(puVar15 + 8) == 0)) goto LAB_141b7cce8;
-    local_270 = (hknpConvexShape *)param_2->m_shape;
+    if ((puVar14 == (uint *)0x0) || (*(longlong *)(puVar14 + 8) == 0)) goto LAB_141b7cce8;
+    local_270 = (hknpConvexShape *)query->m_shape;
   }
   else {
-    bVar11 = true;
+    bVar10 = true;
 LAB_141b7cce8:
-    bVar10 = bVar11;
+    bVar9 = bVar10;
     local_270 = (hknpConvexShape *)0x0;
   }
-  if ((puVar15 == (uint *)0x0) ||
-     (phVar20 = *(hknpConvexShape **)(puVar15 + 8), phVar20 == (hknpConvexShape *)0x0)) {
-    phVar20 = (hknpConvexShape *)param_2->m_shape;
+  if ((puVar14 == (uint *)0x0) ||
+     (phVar19 = *(hknpConvexShape **)(puVar14 + 8), phVar19 == (hknpConvexShape *)0x0)) {
+    phVar19 = (hknpConvexShape *)query->m_shape;
   }
-  if (bVar10) {
-    phVar20 = *(hknpConvexShape **)(puVar15 + 6);
+  if (bVar9) {
+    phVar19 = *(hknpConvexShape **)(puVar14 + 6);
   }
   local_1d8.m_type =
        (Enum)hknpConvexDispatch::s_shapeTypeToCvxDispatch
              [((hkEnum<hknpShapeType::Enum,unsigned_char> *)
-              ((hkFlags<hknpShape::FlagsEnum,unsigned_short> *)&phVar20->_padding_ + 1))->m_storage]
+              ((hkFlags<hknpShape::FlagsEnum,unsigned_short> *)&phVar19->_padding_ + 1))->m_storage]
              .m_disptach.m_storage;
-  local_1d8.m_convexRadius = *(float *)&phVar20->_padding_;
+  local_1d8.m_convexRadius = *(float *)&phVar19->_padding_;
   local_1a8 = '\0';
-  phVar17 = (hkcdVertex *)
-            ((longlong)&(phVar20->m_vertices).m_size + (ulonglong)(phVar20->m_vertices).m_offset);
-  uVar19 = (uint)(phVar20->m_vertices).m_size;
-  local_1d8.m_vertices = phVar17;
-  local_1d8.m_shape = phVar20;
-  if ((param_3->m_scalingInternals).m_isScaled != false) {
-    phVar13 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar13 == (hkMemoryRouter *)0x0) {
-      phVar13 = hkMemoryRouter::s_fallbackRouter;
+  phVar16 = (hkcdVertex *)
+            ((longlong)&(phVar19->m_vertices).m_size + (ulonglong)(phVar19->m_vertices).m_offset);
+  uVar18 = (uint)(phVar19->m_vertices).m_size;
+  local_1d8.m_vertices = phVar16;
+  local_1d8.m_shape = phVar19;
+  if ((queryShapeInfo->m_scalingInternals).m_isScaled != false) {
+    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar12 == (hkMemoryRouter *)0x0) {
+      phVar12 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar18 = uVar19 * 0x10 + 0x7f & 0xffffff80;
-    local_1d8.m_vertices = (phVar13->m_stack).m_cur;
-    if (((phVar13->m_stack).m_slabSize < (int)uVar18) ||
-       ((phVar13->m_stack).m_end < &(local_1d8.m_vertices)->field_0x0 + uVar18)) {
-      local_1d8.m_vertices = hkLifoAllocator::allocateFromNewSlab(&phVar13->m_stack,uVar18);
+    uVar17 = uVar18 * 0x10 + 0x7f & 0xffffff80;
+    local_1d8.m_vertices = (phVar12->m_stack).m_cur;
+    if (((phVar12->m_stack).m_slabSize < (int)uVar17) ||
+       ((phVar12->m_stack).m_end < &(local_1d8.m_vertices)->field_0x0 + uVar17)) {
+      local_1d8.m_vertices = hkLifoAllocator::allocateFromNewSlab(&phVar12->m_stack,uVar17);
     }
     else {
-      (phVar13->m_stack).m_cur = &(local_1d8.m_vertices)->field_0x0 + uVar18;
+      (phVar12->m_stack).m_cur = &(local_1d8.m_vertices)->field_0x0 + uVar17;
     }
-    fVar44 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[0];
-    fVar38 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[1];
-    fVar23 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[2];
-    fVar30 = (param_3->m_scalingInternals).m_offset.m_quad.m128_f32[3];
-    fVar31 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-    fVar32 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-    fVar7 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-    fVar8 = (param_3->m_scalingInternals).m_scale.m_quad.m128_f32[3];
-    lVar14 = (longlong)(int)uVar19;
-    if (lVar14 != 0) {
-      lVar16 = (longlong)phVar17 - (longlong)local_1d8.m_vertices;
-      phVar17 = local_1d8.m_vertices;
+    fVar43 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[0];
+    fVar37 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[1];
+    fVar22 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[2];
+    fVar29 = (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[3];
+    fVar30 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+    fVar31 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+    fVar7 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+    fVar8 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+    lVar13 = (longlong)(int)uVar18;
+    if (lVar13 != 0) {
+      lVar15 = (longlong)phVar16 - (longlong)local_1d8.m_vertices;
+      phVar16 = local_1d8.m_vertices;
       do {
-        pfVar2 = (float *)(lVar16 + (longlong)phVar17);
-        auVar24._0_4_ = fVar31 * *pfVar2 + fVar44;
-        auVar24._4_4_ = fVar32 * pfVar2[1] + fVar38;
-        auVar24._8_4_ = fVar7 * pfVar2[2] + fVar23;
-        auVar24._12_4_ = fVar8 * pfVar2[3] + fVar30;
+        pfVar2 = (float *)(lVar15 + (longlong)phVar16);
+        auVar23._0_4_ = fVar30 * *pfVar2 + fVar43;
+        auVar23._4_4_ = fVar31 * pfVar2[1] + fVar37;
+        auVar23._8_4_ = fVar7 * pfVar2[2] + fVar22;
+        auVar23._12_4_ = fVar8 * pfVar2[3] + fVar29;
         hVar6 = (hkcdVertex)
-                vblendps_avx(auVar24,*(undefined1 (*) [16])(lVar16 + (longlong)phVar17),8);
-        *phVar17 = hVar6;
-        phVar17 = phVar17 + 1;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
+                vblendps_avx(auVar23,*(undefined1 (*) [16])(lVar15 + (longlong)phVar16),8);
+        *phVar16 = hVar6;
+        phVar16 = phVar16 + 1;
+        lVar13 = lVar13 + -1;
+      } while (lVar13 != 0);
     }
-    local_1d8.m_convexRadius = (param_3->m_scalingInternals).m_convexRadius;
+    local_1d8.m_convexRadius = (queryShapeInfo->m_scalingInternals).m_convexRadius;
     local_1a8 = '\x01';
   }
   local_198._0_4_ =
-       ZEXT14(hknpConvexDispatch::s_shapeTypeToCvxDispatch[(param_4->m_type).m_storage].m_disptach.
-              m_storage);
-  local_184 = param_4->m_convexRadius;
+       ZEXT14(hknpConvexDispatch::s_shapeTypeToCvxDispatch[(targetShape->m_type).m_storage].
+              m_disptach.m_storage);
+  local_184 = targetShape->m_convexRadius;
   local_168 = false;
-  puVar1 = (ushort *)((longlong)&param_4[1]._padding_ + 2);
-  phVar17 = (hkcdVertex *)
-            ((ulonglong)*(ushort *)((longlong)&param_4[1]._padding_ + 4) + (longlong)puVar1);
+  puVar1 = (ushort *)((longlong)&targetShape[1]._padding_ + 2);
+  phVar16 = (hkcdVertex *)
+            ((ulonglong)*(ushort *)((longlong)&targetShape[1]._padding_ + 4) + (longlong)puVar1);
   uVar4 = *puVar1;
-  local_198._8_8_ = phVar17;
-  local_1d8.m_numVertices = uVar19;
-  local_180 = (hknpConvexShape *)param_4;
-  if ((param_6->m_scalingInternals).m_isScaled != false) {
-    phVar13 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar13 == (hkMemoryRouter *)0x0) {
-      phVar13 = hkMemoryRouter::s_fallbackRouter;
+  local_198._8_8_ = phVar16;
+  local_1d8.m_numVertices = uVar18;
+  local_180 = (hknpConvexShape *)targetShape;
+  if ((targetShapeInfo->m_scalingInternals).m_isScaled != false) {
+    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar12 == (hkMemoryRouter *)0x0) {
+      phVar12 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar19 = (uint)uVar4 * 0x10 + 0x7f & 0xffffff80;
-    local_198._8_8_ = (phVar13->m_stack).m_cur;
-    if (((phVar13->m_stack).m_slabSize < (int)uVar19) ||
-       ((phVar13->m_stack).m_end < &((hkcdVertex *)local_198._8_8_)->field_0x0 + uVar19)) {
-      local_198._8_8_ = hkLifoAllocator::allocateFromNewSlab(&phVar13->m_stack,uVar19);
+    uVar18 = (uint)uVar4 * 0x10 + 0x7f & 0xffffff80;
+    local_198._8_8_ = (phVar12->m_stack).m_cur;
+    if (((phVar12->m_stack).m_slabSize < (int)uVar18) ||
+       ((phVar12->m_stack).m_end < &((hkcdVertex *)local_198._8_8_)->field_0x0 + uVar18)) {
+      local_198._8_8_ = hkLifoAllocator::allocateFromNewSlab(&phVar12->m_stack,uVar18);
     }
     else {
-      (phVar13->m_stack).m_cur = &((hkcdVertex *)local_198._8_8_)->field_0x0 + uVar19;
+      (phVar12->m_stack).m_cur = &((hkcdVertex *)local_198._8_8_)->field_0x0 + uVar18;
     }
-    fVar44 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[0];
-    fVar38 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[1];
-    fVar23 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[2];
-    fVar30 = (param_6->m_scalingInternals).m_offset.m_quad.m128_f32[3];
-    fVar31 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-    fVar32 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-    fVar7 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-    fVar8 = (param_6->m_scalingInternals).m_scale.m_quad.m128_f32[3];
-    lVar14 = (longlong)(int)(uint)uVar4;
-    if (lVar14 != 0) {
-      lVar16 = (longlong)phVar17 - local_198._8_8_;
-      phVar17 = (hkcdVertex *)local_198._8_8_;
+    fVar43 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[0];
+    fVar37 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[1];
+    fVar22 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[2];
+    fVar29 = (targetShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[3];
+    fVar30 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+    fVar31 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+    fVar7 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+    fVar8 = (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+    lVar13 = (longlong)(int)(uint)uVar4;
+    if (lVar13 != 0) {
+      lVar15 = (longlong)phVar16 - local_198._8_8_;
+      phVar16 = (hkcdVertex *)local_198._8_8_;
       do {
-        pfVar2 = (float *)(lVar16 + (longlong)phVar17);
-        auVar25._0_4_ = fVar31 * *pfVar2 + fVar44;
-        auVar25._4_4_ = fVar32 * pfVar2[1] + fVar38;
-        auVar25._8_4_ = fVar7 * pfVar2[2] + fVar23;
-        auVar25._12_4_ = fVar8 * pfVar2[3] + fVar30;
+        pfVar2 = (float *)(lVar15 + (longlong)phVar16);
+        auVar24._0_4_ = fVar30 * *pfVar2 + fVar43;
+        auVar24._4_4_ = fVar31 * pfVar2[1] + fVar37;
+        auVar24._8_4_ = fVar7 * pfVar2[2] + fVar22;
+        auVar24._12_4_ = fVar8 * pfVar2[3] + fVar29;
         hVar6 = (hkcdVertex)
-                vblendps_avx(auVar25,*(undefined1 (*) [16])(lVar16 + (longlong)phVar17),8);
-        *phVar17 = hVar6;
-        phVar17 = phVar17 + 1;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
+                vblendps_avx(auVar24,*(undefined1 (*) [16])(lVar15 + (longlong)phVar16),8);
+        *phVar16 = hVar6;
+        phVar16 = phVar16 + 1;
+        lVar13 = lVar13 + -1;
+      } while (lVar13 != 0);
     }
-    local_184 = (param_6->m_scalingInternals).m_convexRadius;
+    local_184 = (targetShapeInfo->m_scalingInternals).m_convexRadius;
     local_168 = true;
   }
   local_188 = (uint)uVar4;
-  if (param_6->m_body == (hknpBody *)0x0) {
-    iVar12 = 0;
+  if (targetShapeInfo->m_body == (hknpBody *)0x0) {
+    iVar11 = 0;
   }
   else {
-    iVar12 = HavokPhysics_GetRef(param_6->m_body);
+    iVar11 = HavokPhysics_GetRef(targetShapeInfo->m_body);
   }
-  bVar10 = Physics_GetRefDetailFlag(iVar12);
-  auVar26._0_12_ = ZEXT812(0);
-  auVar26._12_4_ = 0;
-  if (puVar15 == (uint *)0x0) {
-    auVar37 = ZEXT1264(ZEXT812(0));
+  bVar9 = Physics_GetRefDetailFlag(iVar11);
+  auVar25._0_12_ = ZEXT812(0);
+  auVar25._12_4_ = 0;
+  if (puVar14 == (uint *)0x0) {
+    auVar36 = ZEXT1264(ZEXT812(0));
   }
   else {
-    auVar37 = ZEXT464(*puVar15);
-    if (((char)puVar15[0xb] != '\0') && (!bVar10)) {
-      bVar10 = true;
+    auVar36 = ZEXT464(*puVar14);
+    if (((char)puVar14[0xb] != '\0') && (!bVar9)) {
+      bVar9 = true;
       goto LAB_141b7cfa7;
     }
   }
-  bVar10 = false;
+  bVar9 = false;
 LAB_141b7cfa7:
-  auVar24 = vcmpss_avx(auVar26,ZEXT416((uint)*(float *)&phVar20->_padding_),1);
-  auVar24 = vblendvps_avx(auVar26,auVar37._0_16_,auVar24);
-  local_1d8.m_convexRadius = auVar24._0_4_ + local_1d8.m_convexRadius;
-  if (param_10 == (hknpCollisionQueryCollector *)0x0) {
-    fVar44 = param_1->m_initialCastFractionHint;
-    auVar35._4_4_ = fVar44;
-    auVar35._0_4_ = fVar44;
-    auVar35._8_4_ = fVar44;
-    auVar35._12_4_ = fVar44;
+  auVar23 = vcmpss_avx(auVar25,ZEXT416((uint)*(float *)&phVar19->_padding_),1);
+  auVar23 = vblendvps_avx(auVar25,auVar36._0_16_,auVar23);
+  local_1d8.m_convexRadius = auVar23._0_4_ + local_1d8.m_convexRadius;
+  if (startCollector == (hknpCollisionQueryCollector *)0x0) {
+    fVar43 = queryContext->m_initialCastFractionHint;
+    auVar34._4_4_ = fVar43;
+    auVar34._0_4_ = fVar43;
+    auVar34._8_4_ = fVar43;
+    auVar34._12_4_ = fVar43;
   }
   else {
-    auVar35._0_12_ = ZEXT812(0);
-    auVar35._12_4_ = 0;
+    auVar34._0_12_ = ZEXT812(0);
+    auVar34._12_4_ = 0;
   }
-  auVar36 = ZEXT1664(auVar35);
-  hVar3.m_storage = (param_9->m_hints).m_storage;
+  auVar35 = ZEXT1664(auVar34);
+  hVar3.m_storage = (collector->m_hints).m_storage;
   local_138 = g_vectorfConstants[0x24];
-  fVar44 = param_2->m_accuracy;
-  fVar38 = param_2->m_startTolerance;
-  auVar45 = ZEXT1664(CONCAT412(fVar38,CONCAT48(fVar38,CONCAT44(fVar38,fVar38))));
-  local_128._0_8_ = *(undefined8 *)&param_7->m_rotation;
-  local_128._8_8_ = *(undefined8 *)&(param_7->m_rotation).field_0x8;
-  local_128._16_8_ = *(undefined8 *)&(param_7->m_rotation).field_0x10;
-  local_128._24_8_ = *(undefined8 *)&(param_7->m_rotation).field_0x18;
-  local_128._32_8_ = *(undefined8 *)&(param_7->m_rotation).field_0x20;
-  local_128._40_8_ = *(undefined8 *)&(param_7->m_rotation).field_0x28;
-  fStack_f4 = auVar35._4_4_ * (param_2->m_ray).m_direction.m_quad.m128_f32[1] +
-              (param_7->m_translation).m_quad.m128_f32[1];
+  fVar43 = query->m_accuracy;
+  fVar37 = query->m_startTolerance;
+  auVar44 = ZEXT1664(CONCAT412(fVar37,CONCAT48(fVar37,CONCAT44(fVar37,fVar37))));
+  local_128._0_8_ = *(undefined8 *)&targetTquery->m_rotation;
+  local_128._8_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x8;
+  local_128._16_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x10;
+  local_128._24_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x18;
+  local_128._32_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x20;
+  local_128._40_8_ = *(undefined8 *)&(targetTquery->m_rotation).field_0x28;
+  fStack_f4 = auVar34._4_4_ * (query->m_ray).m_direction.m_quad.m128_f32[1] +
+              (targetTquery->m_translation).m_quad.m128_f32[1];
   local_128._48_4_ =
-       auVar35._0_4_ * (param_2->m_ray).m_direction.m_quad.m128_f32[0] +
-       (param_7->m_translation).m_quad.m128_f32[0];
-  fStack_ec = auVar35._12_4_ * (param_2->m_ray).m_direction.m_quad.m128_f32[3] +
-              (param_7->m_translation).m_quad.m128_f32[3];
-  fStack_f0 = auVar35._8_4_ * (param_2->m_ray).m_direction.m_quad.m128_f32[2] +
-              (param_7->m_translation).m_quad.m128_f32[2];
+       auVar34._0_4_ * (query->m_ray).m_direction.m_quad.m128_f32[0] +
+       (targetTquery->m_translation).m_quad.m128_f32[0];
+  fStack_ec = auVar34._12_4_ * (query->m_ray).m_direction.m_quad.m128_f32[3] +
+              (targetTquery->m_translation).m_quad.m128_f32[3];
+  fStack_f0 = auVar34._8_4_ * (query->m_ray).m_direction.m_quad.m128_f32[2] +
+              (targetTquery->m_translation).m_quad.m128_f32[2];
   if ((local_270 == (hknpConvexShape *)0x0) ||
-     (bVar11 = castShapeConvexFirstPass
-                         (bVar10,local_270,param_1,param_2,param_3,
-                          (hknpScaledConvexVertexShape *)local_198,param_5,param_6,param_7,param_8,
-                          param_9,param_10), bVar11)) {
-    iVar12 = 0;
-    uVar19 = 0xffffff;
-    uVar18 = 0x80000000;
+     (bVar10 = castShapeConvexFirstPass
+                         (bVar9,local_270,queryContext,query,queryShapeInfo,
+                          (hknpScaledConvexVertexShape *)local_198,targetShapeFilterData,
+                          targetShapeInfo,targetTquery,queryAndTargetSwapped,collector,
+                          startCollector), bVar10)) {
+    iVar11 = 0;
+    uVar18 = 0xffffff;
+    uVar17 = 0x80000000;
+    uVar40 = 0;
     uVar41 = 0;
     uVar42 = 0;
-    uVar43 = 0;
     do {
-      bVar11 = (*param_1->m_dispatcher->m_preScaledCvxClosestPointTable[(int)local_1d8.m_type]
+      bVar10 = (*queryContext->m_dispatcher->m_preScaledCvxClosestPointTable[(int)local_1d8.m_type]
                  [(int)local_198._0_4_])
                          (&local_1d8,(hknpConvexVertexShape *)local_198,(hkTransformf *)local_128,
                           hVar3,(hkcdCollisionResult *)&local_158);
-      auVar24 = auVar36._0_16_;
-      if (!bVar11) break;
-      fVar38 = param_2->m_extraRadius;
-      auVar33._4_4_ = fVar38;
-      auVar33._0_4_ = fVar38;
-      auVar33._8_4_ = fVar38;
-      auVar33._12_4_ = fVar38;
-      auVar33 = vsubps_avx((undefined1  [16])local_138,auVar33);
-      auVar34 = ZEXT1664(auVar33);
-      auVar25 = *(undefined1 (*) [16])(param_2->m_ray).m_direction.m_quad.m128_f32;
-      auVar35 = vdpps_avx(auVar25,auVar25,0x7f);
-      auVar39._0_12_ = ZEXT812(0);
-      auVar39._12_4_ = 0;
-      auVar40 = ZEXT1664(auVar39);
-      fVar38 = 0.0;
-      auVar26 = vcmpps_avx(auVar35,auVar39,2);
-      auVar27 = vrsqrtps_avx(auVar35);
-      fVar23 = auVar27._0_4_;
-      fVar30 = auVar27._4_4_;
-      fVar31 = auVar27._8_4_;
-      fVar32 = auVar27._12_4_;
-      auVar27._0_4_ = fVar23 * fVar23 * auVar35._0_4_;
-      auVar27._4_4_ = fVar30 * fVar30 * auVar35._4_4_;
-      auVar27._8_4_ = fVar31 * fVar31 * auVar35._8_4_;
-      auVar27._12_4_ = fVar32 * fVar32 * auVar35._12_4_;
-      auVar35 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar27);
-      auVar28._0_4_ =
-           auVar25._0_4_ *
-           (float)(~auVar26._0_4_ & (uint)(auVar35._0_4_ * fVar23 * (float)0x3f000000));
-      auVar28._4_4_ =
-           auVar25._4_4_ *
-           (float)(~auVar26._4_4_ & (uint)(auVar35._4_4_ * fVar30 * (float)0x3f000000));
-      auVar28._8_4_ =
-           auVar25._8_4_ *
-           (float)(~auVar26._8_4_ & (uint)(auVar35._8_4_ * fVar31 * (float)0x3f000000));
-      auVar28._12_4_ =
-           auVar25._12_4_ *
-           (float)(~auVar26._12_4_ & (uint)(auVar35._12_4_ * fVar32 * (float)0x3f000000));
-      auVar25 = vdpps_avx(auVar28,local_148,0x7f);
-      fVar23 = auVar33._0_4_;
-      if (((bVar10 != false) ||
-          (auVar21._0_4_ = (uint)auVar37._0_4_ ^ uVar18, auVar21._4_4_ = auVar37._4_4_ ^ uVar41,
-          auVar21._8_4_ = auVar37._8_4_ ^ uVar42, auVar21._12_4_ = auVar37._12_4_ ^ uVar43,
-          auVar26 = vshufps_avx(auVar21,auVar21,0), auVar26._0_4_ <= fVar23)) &&
-         (-1e-06 <= auVar25._0_4_)) break;
-      if (((local_270 == (hknpConvexShape *)0x0) && (iVar12 == 0)) &&
-         (param_10 != (hknpCollisionQueryCollector *)0x0)) {
-        auVar25 = vshufps_avx(auVar37._0_16_,auVar37._0_16_,0);
-        auVar25 = vsubps_avx(auVar45._0_16_,auVar25);
-        if (fVar23 <= auVar25._0_4_) {
+      auVar23 = auVar35._0_16_;
+      if (!bVar10) break;
+      fVar37 = query->m_extraRadius;
+      auVar32._4_4_ = fVar37;
+      auVar32._0_4_ = fVar37;
+      auVar32._8_4_ = fVar37;
+      auVar32._12_4_ = fVar37;
+      auVar32 = vsubps_avx((undefined1  [16])local_138,auVar32);
+      auVar33 = ZEXT1664(auVar32);
+      auVar24 = *(undefined1 (*) [16])(query->m_ray).m_direction.m_quad.m128_f32;
+      auVar34 = vdpps_avx(auVar24,auVar24,0x7f);
+      auVar38._0_12_ = ZEXT812(0);
+      auVar38._12_4_ = 0;
+      auVar39 = ZEXT1664(auVar38);
+      fVar37 = 0.0;
+      auVar25 = vcmpps_avx(auVar34,auVar38,2);
+      auVar26 = vrsqrtps_avx(auVar34);
+      fVar22 = auVar26._0_4_;
+      fVar29 = auVar26._4_4_;
+      fVar30 = auVar26._8_4_;
+      fVar31 = auVar26._12_4_;
+      auVar26._0_4_ = fVar22 * fVar22 * auVar34._0_4_;
+      auVar26._4_4_ = fVar29 * fVar29 * auVar34._4_4_;
+      auVar26._8_4_ = fVar30 * fVar30 * auVar34._8_4_;
+      auVar26._12_4_ = fVar31 * fVar31 * auVar34._12_4_;
+      auVar34 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar26);
+      auVar27._0_4_ =
+           auVar24._0_4_ *
+           (float)(~auVar25._0_4_ & (uint)(auVar34._0_4_ * fVar22 * (float)0x3f000000));
+      auVar27._4_4_ =
+           auVar24._4_4_ *
+           (float)(~auVar25._4_4_ & (uint)(auVar34._4_4_ * fVar29 * (float)0x3f000000));
+      auVar27._8_4_ =
+           auVar24._8_4_ *
+           (float)(~auVar25._8_4_ & (uint)(auVar34._8_4_ * fVar30 * (float)0x3f000000));
+      auVar27._12_4_ =
+           auVar24._12_4_ *
+           (float)(~auVar25._12_4_ & (uint)(auVar34._12_4_ * fVar31 * (float)0x3f000000));
+      auVar24 = vdpps_avx(auVar27,local_148,0x7f);
+      fVar22 = auVar32._0_4_;
+      if (((bVar9 != false) ||
+          (auVar20._0_4_ = (uint)auVar36._0_4_ ^ uVar17, auVar20._4_4_ = auVar36._4_4_ ^ uVar40,
+          auVar20._8_4_ = auVar36._8_4_ ^ uVar41, auVar20._12_4_ = auVar36._12_4_ ^ uVar42,
+          auVar25 = vshufps_avx(auVar20,auVar20,0), auVar25._0_4_ <= fVar22)) &&
+         (-1e-06 <= auVar24._0_4_)) break;
+      if (((local_270 == (hknpConvexShape *)0x0) && (iVar11 == 0)) &&
+         (startCollector != (hknpCollisionQueryCollector *)0x0)) {
+        auVar24 = vshufps_avx(auVar36._0_16_,auVar36._0_16_,0);
+        auVar24 = vsubps_avx(auVar44._0_16_,auVar24);
+        if (fVar22 <= auVar24._0_4_) {
           local_1e0 = 4;
-          phVar5 = param_6->m_shapeToWorld;
-          auVar24 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0);
-          auVar25 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
-          auVar26 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
-          fStack_244 = auVar26._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
-                       auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
-                       auVar24._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4 +
+          phVar5 = targetShapeInfo->m_shapeToWorld;
+          auVar23 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0);
+          auVar24 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
+          auVar25 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
+          fStack_244 = auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
+                       auVar24._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
+                       auVar23._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4 +
                        (phVar5->m_translation).m_quad.m128_f32[1];
-          local_248 = auVar26._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
-                      auVar25._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
-                      auVar24._0_4_ * *(float *)&phVar5->m_rotation +
+          local_248 = auVar25._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
+                      auVar24._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
+                      auVar23._0_4_ * *(float *)&phVar5->m_rotation +
                       (phVar5->m_translation).m_quad.m128_f32[0];
-          fStack_240 = auVar26._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
-                       auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
-                       auVar24._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8 +
+          fStack_240 = auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
+                       auVar24._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
+                       auVar23._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8 +
                        (phVar5->m_translation).m_quad.m128_f32[2];
-          fStack_23c = auVar26._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
-                       auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
-                       auVar24._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc +
+          fStack_23c = auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
+                       auVar24._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
+                       auVar23._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc +
                        (phVar5->m_translation).m_quad.m128_f32[3];
-          auVar24 = vshufps_avx(local_148,local_148,0);
-          auVar25 = vshufps_avx(local_148,local_148,0x55);
-          auVar26 = vshufps_avx(local_148,local_148,0xaa);
+          auVar23 = vshufps_avx(local_148,local_148,0);
+          auVar24 = vshufps_avx(local_148,local_148,0x55);
+          auVar25 = vshufps_avx(local_148,local_148,0xaa);
           local_238._0_4_ =
-               auVar26._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
-               auVar25._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
-               auVar24._0_4_ * *(float *)&phVar5->m_rotation;
+               auVar25._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
+               auVar24._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
+               auVar23._0_4_ * *(float *)&phVar5->m_rotation;
           local_238._4_4_ =
-               auVar26._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
-               auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
-               auVar24._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4;
+               auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
+               auVar24._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
+               auVar23._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4;
           local_238._8_4_ =
-               auVar26._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
-               auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
-               auVar24._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8;
+               auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
+               auVar24._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
+               auVar23._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8;
           local_238._12_4_ =
-               auVar26._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
-               auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
-               auVar24._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc;
-          local_228 = fVar23 + auVar37._0_4_;
-          if (param_3->m_body == (hknpBody *)0x0) {
+               auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
+               auVar24._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
+               auVar23._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc;
+          local_228 = fVar22 + auVar36._0_4_;
+          if (queryShapeInfo->m_body == (hknpBody *)0x0) {
             local_220 = 0xffffff;
           }
           else {
-            local_220 = (param_3->m_body->m_id).m_serialAndIndex;
+            local_220 = (queryShapeInfo->m_body->m_id).m_serialAndIndex;
           }
-          _local_21c = CONCAT44(0xffffffff,(param_3->m_shapeKeyPath).m_key.m_value);
-          local_210 = (undefined2)param_2->_padding_;
-          local_20c = *(undefined4 *)((longlong)&param_2->_padding_ + 4);
-          local_208 = param_2->_padding_;
-          if (param_6->m_body == (hknpBody *)0x0) {
+          _local_21c = CONCAT44(0xffffffff,(queryShapeInfo->m_shapeKeyPath).m_key.m_value);
+          local_210 = (undefined2)query->_padding_;
+          local_20c = *(undefined4 *)((longlong)&query->_padding_ + 4);
+          local_208 = query->_padding_;
+          if (targetShapeInfo->m_body == (hknpBody *)0x0) {
             local_200 = 0xffffff;
           }
           else {
-            local_200 = (param_6->m_body->m_id).m_serialAndIndex;
+            local_200 = (targetShapeInfo->m_body->m_id).m_serialAndIndex;
           }
-          local_1f0 = param_5->m_materialId;
-          local_1ec = param_5->m_collisionFilterInfo;
-          local_1e8 = param_5->m_userData;
-          _local_1fc = CONCAT44((int)param_2->_padding_,(param_6->m_shapeKeyPath).m_key.m_value);
-          (**(code **)(*(longlong *)param_10 + 0x20))(param_10,&local_248);
-          fVar38 = auVar40._0_4_;
-          auVar24 = auVar36._0_16_;
-          auVar33 = auVar34._0_16_;
+          local_1f0 = targetShapeFilterData->m_materialId;
+          local_1ec = targetShapeFilterData->m_collisionFilterInfo;
+          local_1e8 = targetShapeFilterData->m_userData;
+          _local_1fc = CONCAT44((int)query->_padding_,
+                                (targetShapeInfo->m_shapeKeyPath).m_key.m_value);
+          (**(code **)(*(longlong *)startCollector + 0x20))(startCollector,&local_248);
+          fVar37 = auVar39._0_4_;
+          auVar23 = auVar35._0_16_;
+          auVar32 = auVar33._0_16_;
         }
       }
-      if (auVar33._0_4_ <= fVar44) {
+      if (auVar32._0_4_ <= fVar43) {
         local_1e0 = 2;
-        phVar5 = param_6->m_shapeToWorld;
-        auVar25 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0);
-        auVar26 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
-        auVar35 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
-        fStack_244 = auVar35._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
-                     auVar26._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
-                     auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4 +
+        phVar5 = targetShapeInfo->m_shapeToWorld;
+        auVar24 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0);
+        auVar25 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
+        auVar34 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
+        fStack_244 = auVar34._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
+                     auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
+                     auVar24._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4 +
                      (phVar5->m_translation).m_quad.m128_f32[1];
-        local_248 = auVar35._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
-                    auVar26._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
-                    auVar25._0_4_ * *(float *)&phVar5->m_rotation +
+        local_248 = auVar34._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
+                    auVar25._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
+                    auVar24._0_4_ * *(float *)&phVar5->m_rotation +
                     (phVar5->m_translation).m_quad.m128_f32[0];
-        fStack_240 = auVar35._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
-                     auVar26._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
-                     auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8 +
+        fStack_240 = auVar34._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
+                     auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
+                     auVar24._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8 +
                      (phVar5->m_translation).m_quad.m128_f32[2];
-        fStack_23c = auVar35._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
-                     auVar26._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
-                     auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc +
+        fStack_23c = auVar34._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
+                     auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
+                     auVar24._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc +
                      (phVar5->m_translation).m_quad.m128_f32[3];
-        auVar25 = vshufps_avx(local_148,local_148,0);
-        auVar26 = vshufps_avx(local_148,local_148,0x55);
-        auVar35 = vshufps_avx(local_148,local_148,0xaa);
+        auVar24 = vshufps_avx(local_148,local_148,0);
+        auVar25 = vshufps_avx(local_148,local_148,0x55);
+        auVar34 = vshufps_avx(local_148,local_148,0xaa);
         local_238._0_4_ =
-             auVar35._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
-             auVar26._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
-             auVar25._0_4_ * *(float *)&phVar5->m_rotation;
+             auVar34._0_4_ * *(float *)&(phVar5->m_rotation).field_0x20 +
+             auVar25._0_4_ * *(float *)&(phVar5->m_rotation).field_0x10 +
+             auVar24._0_4_ * *(float *)&phVar5->m_rotation;
         local_238._4_4_ =
-             auVar35._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
-             auVar26._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
-             auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4;
+             auVar34._4_4_ * *(float *)&(phVar5->m_rotation).field_0x24 +
+             auVar25._4_4_ * *(float *)&(phVar5->m_rotation).field_0x14 +
+             auVar24._4_4_ * *(float *)&(phVar5->m_rotation).field_0x4;
         local_238._8_4_ =
-             auVar35._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
-             auVar26._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
-             auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8;
+             auVar34._8_4_ * *(float *)&(phVar5->m_rotation).field_0x28 +
+             auVar25._8_4_ * *(float *)&(phVar5->m_rotation).field_0x18 +
+             auVar24._8_4_ * *(float *)&(phVar5->m_rotation).field_0x8;
         local_238._12_4_ =
-             auVar35._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
-             auVar26._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
-             auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc;
-        local_228 = auVar24._0_4_;
-        if (param_3->m_body == (hknpBody *)0x0) {
+             auVar34._12_4_ * *(float *)&(phVar5->m_rotation).field_0x2c +
+             auVar25._12_4_ * *(float *)&(phVar5->m_rotation).field_0x1c +
+             auVar24._12_4_ * *(float *)&(phVar5->m_rotation).field_0xc;
+        local_228 = auVar23._0_4_;
+        if (queryShapeInfo->m_body == (hknpBody *)0x0) {
           local_220 = 0xffffff;
         }
         else {
-          local_220 = (param_3->m_body->m_id).m_serialAndIndex;
+          local_220 = (queryShapeInfo->m_body->m_id).m_serialAndIndex;
         }
-        local_210 = (undefined2)param_2->_padding_;
-        local_20c = *(undefined4 *)((longlong)&param_2->_padding_ + 4);
-        local_208 = param_2->_padding_;
-        _local_21c = CONCAT44(0xffffffff,(param_3->m_shapeKeyPath).m_key.m_value);
-        if (param_6->m_body != (hknpBody *)0x0) {
-          uVar19 = (param_6->m_body->m_id).m_serialAndIndex;
+        local_210 = (undefined2)query->_padding_;
+        local_20c = *(undefined4 *)((longlong)&query->_padding_ + 4);
+        local_208 = query->_padding_;
+        _local_21c = CONCAT44(0xffffffff,(queryShapeInfo->m_shapeKeyPath).m_key.m_value);
+        if (targetShapeInfo->m_body != (hknpBody *)0x0) {
+          uVar18 = (targetShapeInfo->m_body->m_id).m_serialAndIndex;
         }
-        local_1f0 = param_5->m_materialId;
-        local_1ec = param_5->m_collisionFilterInfo;
-        local_1e8 = param_5->m_userData;
-        _local_1fc = CONCAT44((int)param_2->_padding_,(param_6->m_shapeKeyPath).m_key.m_value);
-        local_200 = uVar19;
-        (**(code **)(*(longlong *)param_9 + 0x20))(param_9,&local_248);
+        local_1f0 = targetShapeFilterData->m_materialId;
+        local_1ec = targetShapeFilterData->m_collisionFilterInfo;
+        local_1e8 = targetShapeFilterData->m_userData;
+        _local_1fc = CONCAT44((int)query->_padding_,(targetShapeInfo->m_shapeKeyPath).m_key.m_value)
+        ;
+        local_200 = uVar18;
+        (**(code **)(*(longlong *)collector + 0x20))(collector,&local_248);
         break;
       }
-      auVar25 = *(undefined1 (*) [16])(param_2->m_ray).m_direction.m_quad.m128_f32;
-      auVar26 = vdpps_avx(auVar25,local_148,0x7f);
-      if (fVar38 <= auVar26._0_4_) break;
-      auVar35 = vrcpps_avx(auVar26);
-      auVar29._0_4_ = auVar35._0_4_ * auVar26._0_4_;
-      auVar29._4_4_ = auVar35._4_4_ * auVar26._4_4_;
-      auVar29._8_4_ = auVar35._8_4_ * auVar26._8_4_;
-      auVar29._12_4_ = auVar35._12_4_ * auVar26._12_4_;
-      auVar26 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar29);
-      auVar22._0_4_ = auVar26._0_4_ * auVar35._0_4_ * auVar33._0_4_;
-      auVar22._4_4_ = auVar26._4_4_ * auVar35._4_4_ * auVar33._4_4_;
-      auVar22._8_4_ = auVar26._8_4_ * auVar35._8_4_ * auVar33._8_4_;
-      auVar22._12_4_ = auVar26._12_4_ * auVar35._12_4_ * auVar33._12_4_;
-      auVar24 = vsubps_avx(auVar24,auVar22);
-      auVar36 = ZEXT1664(auVar24);
-      if ((param_9->m_earlyOutThreshold).m_real.m128_f32[0] < auVar24._0_4_) break;
-      fStack_f4 = auVar24._4_4_ * auVar25._4_4_ + (param_7->m_translation).m_quad.m128_f32[1];
-      local_128._48_4_ = auVar24._0_4_ * auVar25._0_4_ + (param_7->m_translation).m_quad.m128_f32[0]
+      auVar24 = *(undefined1 (*) [16])(query->m_ray).m_direction.m_quad.m128_f32;
+      auVar25 = vdpps_avx(auVar24,local_148,0x7f);
+      if (fVar37 <= auVar25._0_4_) break;
+      auVar34 = vrcpps_avx(auVar25);
+      auVar28._0_4_ = auVar34._0_4_ * auVar25._0_4_;
+      auVar28._4_4_ = auVar34._4_4_ * auVar25._4_4_;
+      auVar28._8_4_ = auVar34._8_4_ * auVar25._8_4_;
+      auVar28._12_4_ = auVar34._12_4_ * auVar25._12_4_;
+      auVar25 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar28);
+      auVar21._0_4_ = auVar25._0_4_ * auVar34._0_4_ * auVar32._0_4_;
+      auVar21._4_4_ = auVar25._4_4_ * auVar34._4_4_ * auVar32._4_4_;
+      auVar21._8_4_ = auVar25._8_4_ * auVar34._8_4_ * auVar32._8_4_;
+      auVar21._12_4_ = auVar25._12_4_ * auVar34._12_4_ * auVar32._12_4_;
+      auVar23 = vsubps_avx(auVar23,auVar21);
+      auVar35 = ZEXT1664(auVar23);
+      if ((collector->m_earlyOutThreshold).m_real.m128_f32[0] < auVar23._0_4_) break;
+      fStack_f4 = auVar23._4_4_ * auVar24._4_4_ + (targetTquery->m_translation).m_quad.m128_f32[1];
+      local_128._48_4_ =
+           auVar23._0_4_ * auVar24._0_4_ + (targetTquery->m_translation).m_quad.m128_f32[0];
+      fStack_ec = auVar23._12_4_ * auVar24._12_4_ + (targetTquery->m_translation).m_quad.m128_f32[3]
       ;
-      fStack_ec = auVar24._12_4_ * auVar25._12_4_ + (param_7->m_translation).m_quad.m128_f32[3];
-      fStack_f0 = auVar24._8_4_ * auVar25._8_4_ + (param_7->m_translation).m_quad.m128_f32[2];
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < 0x100);
+      fStack_f0 = auVar23._8_4_ * auVar24._8_4_ + (targetTquery->m_translation).m_quad.m128_f32[2];
+      iVar11 = iVar11 + 1;
+    } while (iVar11 < 0x100);
   }
-  uVar19 = local_188;
-  uVar9 = local_198._8_8_;
+  uVar18 = local_188;
+  p = local_198._8_8_;
   if (local_168 != false) {
-    phVar13 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar13 == (hkMemoryRouter *)0x0) {
-      phVar13 = hkMemoryRouter::s_fallbackRouter;
+    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar12 == (hkMemoryRouter *)0x0) {
+      phVar12 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar19 = uVar19 * 0x10 + 0x7f & 0xffffff80;
-    if ((((phVar13->m_stack).m_slabSize < (int)uVar19) ||
-        ((undefined1 *)uVar9 + (int)uVar19 != (phVar13->m_stack).m_cur)) ||
-       ((phVar13->m_stack).m_firstNonLifoEnd == (hkcdVertex *)uVar9)) {
-      hkLifoAllocator::slowBlockFree(&phVar13->m_stack,(void *)uVar9,uVar19);
+    uVar18 = uVar18 * 0x10 + 0x7f & 0xffffff80;
+    if ((((phVar12->m_stack).m_slabSize < (int)uVar18) ||
+        ((undefined1 *)p + (int)uVar18 != (phVar12->m_stack).m_cur)) ||
+       ((phVar12->m_stack).m_firstNonLifoEnd == (hkcdVertex *)p)) {
+      hkLifoAllocator::slowBlockFree(&phVar12->m_stack,(void *)p,uVar18);
     }
     else {
-      (phVar13->m_stack).m_cur = (void *)uVar9;
+      (phVar12->m_stack).m_cur = (void *)p;
     }
   }
-  iVar12 = local_1d8.m_numVertices;
-  phVar17 = local_1d8.m_vertices;
+  iVar11 = local_1d8.m_numVertices;
+  phVar16 = local_1d8.m_vertices;
   if (local_1a8 != '\0') {
-    phVar13 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar13 == (hkMemoryRouter *)0x0) {
-      phVar13 = hkMemoryRouter::s_fallbackRouter;
+    phVar12 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar12 == (hkMemoryRouter *)0x0) {
+      phVar12 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar19 = iVar12 * 0x10 + 0x7fU & 0xffffff80;
-    if ((((phVar13->m_stack).m_slabSize < (int)uVar19) ||
-        (&phVar17->field_0x0 + (int)uVar19 != (phVar13->m_stack).m_cur)) ||
-       ((phVar13->m_stack).m_firstNonLifoEnd == phVar17)) {
-      hkLifoAllocator::slowBlockFree(&phVar13->m_stack,phVar17,uVar19);
+    uVar18 = iVar11 * 0x10 + 0x7fU & 0xffffff80;
+    if ((((phVar12->m_stack).m_slabSize < (int)uVar18) ||
+        (&phVar16->field_0x0 + (int)uVar18 != (phVar12->m_stack).m_cur)) ||
+       ((phVar12->m_stack).m_firstNonLifoEnd == phVar16)) {
+      hkLifoAllocator::slowBlockFree(&phVar12->m_stack,phVar16,uVar18);
     }
     else {
-      (phVar13->m_stack).m_cur = phVar17;
+      (phVar12->m_stack).m_cur = phVar16;
     }
   }
   return;

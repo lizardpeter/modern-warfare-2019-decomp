@@ -235,7 +235,7 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_invite> * __thiscall
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_invite>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_invite>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_invite> *this,
-          multiplayer_invite *param_1)
+          multiplayer_invite *payload)
 
 {
   void *pvVar1;
@@ -244,50 +244,50 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_invite>
   undefined8 uVar4;
   undefined8 uVar5;
   error_category *peVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   ulonglong local_20;
   
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_1->m_handleId).field_0x8;
-  uVar4 = *(undefined8 *)&(param_1->m_handleId).field_0x10;
-  uVar5 = *(undefined8 *)&(param_1->m_handleId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_handleId = *(undefined8 *)&param_1->m_handleId;
+  uVar3 = *(undefined8 *)&(payload->m_handleId).field_0x8;
+  uVar4 = *(undefined8 *)&(payload->m_handleId).field_0x10;
+  uVar5 = *(undefined8 *)&(payload->m_handleId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_handleId = *(undefined8 *)&payload->m_handleId;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x18 = uVar5;
-  *(undefined8 *)&(param_1->m_handleId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_handleId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_handleId = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_handleId = 0;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar6 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar6;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  uVar8 = *(ulonglong *)&(param_1->m_handleId).field_0x18;
-  if (7 < uVar8) {
-    lVar2 = uVar8 * 2;
-    uVar8 = lVar2 + 2;
-    pvVar1 = *(void **)&param_1->m_handleId;
-    pvVar7 = pvVar1;
-    if (0xfff < uVar8) {
-      uVar8 = lVar2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+  uVar7 = *(ulonglong *)&(payload->m_handleId).field_0x18;
+  if (7 < uVar7) {
+    lVar2 = uVar7 * 2;
+    uVar7 = lVar2 + 2;
+    pvVar1 = *(void **)&payload->m_handleId;
+    ptr = pvVar1;
+    if (0xfff < uVar7) {
+      uVar7 = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
-  *(undefined8 *)&(param_1->m_handleId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_handleId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_handleId = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_handleId = 0;
   return this;
 }
 
@@ -298,8 +298,8 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_invite> * __thiscall
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_invite>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_invite>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_invite> *this,
-          multiplayer_invite *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          multiplayer_invite *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   void *pvVar1;
@@ -312,41 +312,41 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_invite>
   undefined4 uVar8;
   void *pvVar9;
   ulonglong uVar10;
-  ulong64 uVar11;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_handleId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_handleId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_handleId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_handleId = *(undefined8 *)&param_1->m_handleId;
+  uVar4 = *(undefined8 *)&(payload->m_handleId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_handleId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_handleId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_handleId = *(undefined8 *)&payload->m_handleId;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_handleId.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_handleId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_handleId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_handleId = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_handleId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_handleId = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar10 = *(ulonglong *)&(param_1->m_handleId).field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar10 = *(ulonglong *)&(payload->m_handleId).field_0x18;
   if (7 < uVar10) {
-    pvVar1 = *(void **)&param_1->m_handleId;
+    pvVar1 = *(void **)&payload->m_handleId;
     lVar2 = uVar10 * 2;
     uVar10 = lVar2 + 2;
     pvVar9 = pvVar1;
@@ -357,28 +357,28 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_invite>
     }
     ::operator_delete(pvVar9,uVar10);
   }
-  *(undefined8 *)&(param_1->m_handleId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_handleId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_handleId = 0;
-  uVar10 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&(payload->m_handleId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_handleId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_handleId = 0;
+  uVar10 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar10) {
-    pvVar1 = *(void **)param_3;
-    uVar11 = uVar10 + 1;
+    pvVar1 = *(void **)errorMessage;
+    size = uVar10 + 1;
     pvVar9 = pvVar1;
-    if (0xfff < uVar11) {
+    if (0xfff < size) {
       pvVar9 = *(void **)((longlong)pvVar1 + -8);
-      uVar11 = uVar10 + 0x28;
+      size = uVar10 + 0x28;
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar9))) {
 LAB_14321eb9c:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar9,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

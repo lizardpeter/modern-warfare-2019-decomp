@@ -2,7 +2,7 @@
 
 // 1437BE440  bn_reverse  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_reverse.c:21)
 
-void __cdecl bn_reverse(uchar *param_1,int param_2)
+void __cdecl bn_reverse(uchar *s,int len)
 
 {
   uchar *puVar1;
@@ -10,17 +10,17 @@ void __cdecl bn_reverse(uchar *param_1,int param_2)
   uchar *puVar3;
   longlong lVar4;
   
-  if (0 < (longlong)param_2 + -1) {
-    lVar4 = -(longlong)param_1;
-    puVar3 = param_1 + (longlong)param_2 + -1;
+  if (0 < (longlong)len + -1) {
+    lVar4 = -(longlong)s;
+    puVar3 = s + (longlong)len + -1;
     do {
       puVar1 = puVar3 + -1;
-      uVar2 = *param_1;
-      *param_1 = *puVar3;
-      param_1 = param_1 + 1;
+      uVar2 = *s;
+      *s = *puVar3;
+      s = s + 1;
       *puVar3 = uVar2;
       puVar3 = puVar1;
-    } while (lVar4 + (longlong)param_1 < lVar4 + (longlong)puVar1);
+    } while (lVar4 + (longlong)s < lVar4 + (longlong)puVar1);
   }
   return;
 }

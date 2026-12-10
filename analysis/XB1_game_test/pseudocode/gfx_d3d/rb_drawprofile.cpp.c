@@ -21,8 +21,8 @@
 
 void __cdecl
 RB_DrawProfileGraphData
-          (GfxCmdBufContext *param_1,int param_2,float param_3,float param_4,uint param_5,
-          uint param_6,float param_7,uint *param_8,uint param_9,uint param_10)
+          (GfxCmdBufContext *gfxContext,int column,float y,float width,uint min,uint max,float avg,
+          uint *data,uint numDataEntries,uint dataStartIdx)
 
 {
   ulonglong uVar1;
@@ -58,29 +58,29 @@ RB_DrawProfileGraphData
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
   auVar16 = ZEXT464((uint)(drawProfGlob.largeFontHeight - 2.0));
-  fVar5 = (float)param_2 * drawProfGlob.largeFontWidth;
-  if (param_9 < 2) {
+  fVar5 = (float)column * drawProfGlob.largeFontWidth;
+  if (numDataEntries < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,"(numDataEntries >= 2)","%s");
   }
   uVar7 = 0;
-  if (param_9 != 1) {
+  if (numDataEntries != 1) {
     auVar18 = ZEXT464(0x3f800000);
-    fVar12 = (float)param_6;
-    fVar11 = 1.0 / (float)param_9;
+    fVar12 = (float)max;
+    fVar11 = 1.0 / (float)numDataEntries;
     fVar21 = 255.0;
     fVar13 = 1.0 / fVar12;
     auVar20 = ZEXT1264(ZEXT812(0));
     auVar15 = ZEXT1264(ZEXT812(0));
     do {
-      uVar1 = (ulonglong)(param_10 + uVar7) % (ulonglong)param_9;
+      uVar1 = (ulonglong)(dataStartIdx + uVar7) % (ulonglong)numDataEntries;
       fVar14 = auVar15._0_4_;
       auVar10 = auVar15._0_16_;
-      auVar2 = vmaxss_avx(ZEXT416((uint)(((float)param_8[uVar1] - param_7) * fVar13)),auVar10);
+      auVar2 = vmaxss_avx(ZEXT416((uint)(((float)data[uVar1] - avg) * fVar13)),auVar10);
       auVar4 = vminss_avx(auVar2,auVar18._0_16_);
-      auVar2 = vmaxss_avx(ZEXT416((uint)(((float)param_8[(ulonglong)((int)uVar1 + 1) %
-                                                         (ulonglong)param_9] - param_7) * fVar13)),
+      auVar2 = vmaxss_avx(ZEXT416((uint)(((float)data[(ulonglong)((int)uVar1 + 1) %
+                                                      (ulonglong)numDataEntries] - avg) * fVar13)),
                           auVar10);
       auVar2 = vminss_avx(auVar2,auVar18._0_16_);
       fVar17 = auVar18._0_4_;
@@ -92,9 +92,9 @@ RB_DrawProfileGraphData
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
         }
-        auVar3 = vmaxss_avx(ZEXT416((uint)((fVar17 - (float)((ulonglong)(param_8[uVar1] - param_5) /
-                                                            (ulonglong)(param_6 - param_5))) *
-                                          fVar13)),auVar10);
+        auVar3 = vmaxss_avx(ZEXT416((uint)((fVar17 - (float)((ulonglong)(data[uVar1] - min) /
+                                                            (ulonglong)(max - min))) * fVar13)),
+                            auVar10);
         auVar3 = vminss_avx(auVar3,auVar16._0_16_);
       }
       if (fVar14 < fVar12) {
@@ -104,14 +104,14 @@ RB_DrawProfileGraphData
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
         }
         auVar10 = vmaxss_avx(ZEXT416((uint)((fVar17 - (float)((ulonglong)
-                                                              (param_8[(ulonglong)((int)uVar1 + 1) %
-                                                                       (ulonglong)param_9] - param_5
-                                                              ) / (ulonglong)(param_6 - param_5))) *
-                                           fVar13)),auVar10);
+                                                              (data[(ulonglong)((int)uVar1 + 1) %
+                                                                    (ulonglong)numDataEntries] - min
+                                                              ) / (ulonglong)(max - min))) * fVar13)
+                                    ),auVar10);
         auVar10 = vminss_avx(auVar10,auVar16._0_16_);
       }
-      local_f8.v[1] = auVar3._0_4_ + param_3;
-      local_f8.v[0] = (float)uVar7 * fVar11 * param_4 + fVar5;
+      local_f8.v[1] = auVar3._0_4_ + y;
+      local_f8.v[0] = (float)uVar7 * fVar11 * width + fVar5;
       auVar3._8_8_ = 0;
       auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
       auVar9._4_12_ = SUB1612(auVar3 << 0x40,4);
@@ -144,8 +144,8 @@ RB_DrawProfileGraphData
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      local_e8 = ((float)uVar7 + fVar17) * fVar11 * param_4 + fVar5;
-      local_e4 = auVar10._0_4_ + param_3;
+      local_e8 = ((float)uVar7 + fVar17) * fVar11 * width + fVar5;
+      local_e4 = auVar10._0_4_ + y;
       local_ec = (uVar8 & 0xff | 0xffff0000) << 8 | uVar6 & 0xff;
       auVar4._8_8_ = 0;
       auVar4._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
@@ -178,13 +178,13 @@ RB_DrawProfileGraphData
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      local_108.source = param_1->source;
-      local_108.state = param_1->state;
+      local_108.source = gfxContext->source;
+      local_108.state = gfxContext->state;
       local_dc = (uVar8 & 0xff | 0xffff0000) << 8 | uVar6 & 0xff;
       RB_DrawLines2D(&local_108,2,2,(GfxPointVertex *)&local_f8._s_1);
       uVar7 = uVar7 + 1;
       fVar13 = auVar18._0_4_ / fVar12;
-    } while (uVar7 < param_9 - 1);
+    } while (uVar7 < numDataEntries - 1);
   }
   return;
 }
@@ -222,8 +222,8 @@ RB_DrawProfileGraphData
 
 void __cdecl
 RB_DrawProfileHistoryGraph
-          (GfxCmdBufContext *param_1,ProfileReadable *param_2,int param_3,int param_4,float param_5,
-          float param_6)
+          (GfxCmdBufContext *gfxContext,ProfileReadable *read,int parity,int probeIndex,float x,
+          float y)
 
 {
   ProfileReadable *pPVar1;
@@ -236,35 +236,35 @@ RB_DrawProfileHistoryGraph
   longlong lVar8;
   int iVar9;
   int iVar10;
-  float fVar11;
+  float w;
+  float s0;
+  undefined1 auVar11 [64];
   float fVar12;
-  undefined1 auVar13 [64];
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
   GfxCmdBufContext local_98 [9];
   
-  if (param_2 != (ProfileReadable *)0x0) {
-    if (drawProfGlob.log[param_4].parity != param_3) {
-      iVar10 = drawProfGlob.log[param_4].historyCount;
-      drawProfGlob.log[param_4].historyCount = iVar10 + 1;
-      PVar5.value[0] = (param_2->total).value[0];
+  if (read != (ProfileReadable *)0x0) {
+    if (drawProfGlob.log[probeIndex].parity != parity) {
+      iVar10 = drawProfGlob.log[probeIndex].historyCount;
+      drawProfGlob.log[probeIndex].historyCount = iVar10 + 1;
+      PVar5.value[0] = (read->total).value[0];
       auVar2._8_8_ = 0;
       auVar2._0_8_ = (longlong)iVar10;
       lVar8 = SUB168(ZEXT816(0x47ae147ae147ae15) * auVar2,8);
       iVar10 = iVar10 + (int)(((ulonglong)(iVar10 - lVar8) >> 1) + lVar8 >> 6) * -100;
-      pPVar1 = drawProfGlob.log[param_4].history + iVar10;
-      pPVar1->hits = param_2->hits;
+      pPVar1 = drawProfGlob.log[probeIndex].history + iVar10;
+      pPVar1->hits = read->hits;
       pPVar1->total = (ProfileAtom)PVar5.value[0];
-      drawProfGlob.log[param_4].history[iVar10].self.value[0] = (param_2->self).value[0];
-      drawProfGlob.log[param_4].parity = param_3;
+      drawProfGlob.log[probeIndex].history[iVar10].self.value[0] = (read->self).value[0];
+      drawProfGlob.log[probeIndex].parity = parity;
     }
-    local_98[0].source = param_1->source;
-    local_98[0].state = param_1->state;
-    fVar11 = 1.0;
-    auVar13 = ZEXT464(0x42800000);
-    fVar12 = 0.0;
-    RB_DrawStretchPic(local_98,rgp.whiteMaterial,param_5,param_6 - drawProfGlob.fontHeight,100.0,
+    local_98[0].source = gfxContext->source;
+    local_98[0].state = gfxContext->state;
+    w = 1.0;
+    auVar11 = ZEXT464(0x42800000);
+    s0 = 0.0;
+    RB_DrawStretchPic(local_98,rgp.whiteMaterial,x,y - drawProfGlob.fontHeight,100.0,
                       drawProfGlob.fontHeight + 64.0,0.0,0.0,1.0,1.0,0x55000000,GFX_PRIM_STATS_DEBUG
                      );
     iVar10 = (prof_probeMaxMsec->current).integer;
@@ -272,47 +272,46 @@ RB_DrawProfileHistoryGraph
       iVar10 = 1;
     }
     pvVar6 = Sys_GetValue(0);
-    iVar7 = drawProfGlob.log[param_4].historyCount;
-    fVar16 = (auVar13._0_4_ * *(float *)((longlong)pvVar6 + 0x8b4c)) / (float)iVar10;
+    iVar7 = drawProfGlob.log[probeIndex].historyCount;
+    fVar14 = (auVar11._0_4_ * *(float *)((longlong)pvVar6 + 0x8b4c)) / (float)iVar10;
     iVar10 = 0;
     if (-1 < iVar7 + -100) {
       iVar10 = iVar7 + -100;
     }
     if (iVar10 < iVar7) {
-      fVar15 = param_5 + 99.0;
-      fVar14 = param_6 + auVar13._0_4_;
+      fVar13 = x + 99.0;
+      fVar12 = y + auVar11._0_4_;
       iVar9 = iVar10;
       do {
-        fVar3 = (float)drawProfGlob.log[param_4].history[iVar9 % 100].total.value[0] * fVar16;
-        fVar4 = fVar11;
-        if (fVar11 <= fVar3) {
-          auVar2 = vminss_avx(ZEXT416((uint)fVar3),auVar13._0_16_);
+        fVar3 = (float)drawProfGlob.log[probeIndex].history[iVar9 % 100].total.value[0] * fVar14;
+        fVar4 = w;
+        if (w <= fVar3) {
+          auVar2 = vminss_avx(ZEXT416((uint)fVar3),auVar11._0_16_);
           fVar4 = auVar2._0_4_;
         }
-        local_98[0].source = param_1->source;
-        local_98[0].state = param_1->state;
-        RB_DrawStretchPic(local_98,rgp.whiteMaterial,fVar15 - (float)(iVar7 - iVar9),fVar14 - fVar4,
-                          fVar11,fVar4,fVar12,fVar12,fVar11,fVar11,0xff00ffff,GFX_PRIM_STATS_DEBUG);
-        iVar7 = drawProfGlob.log[param_4].historyCount;
+        local_98[0].source = gfxContext->source;
+        local_98[0].state = gfxContext->state;
+        RB_DrawStretchPic(local_98,rgp.whiteMaterial,fVar13 - (float)(iVar7 - iVar9),fVar12 - fVar4,
+                          w,fVar4,s0,s0,w,w,0xff00ffff,GFX_PRIM_STATS_DEBUG);
+        iVar7 = drawProfGlob.log[probeIndex].historyCount;
         iVar9 = iVar9 + 1;
       } while (iVar9 < iVar7);
     }
     if (iVar10 < iVar7) {
-      fVar15 = param_5 + 99.0;
-      fVar14 = param_6 + auVar13._0_4_;
+      fVar13 = x + 99.0;
+      fVar12 = y + auVar11._0_4_;
       do {
-        fVar3 = (float)drawProfGlob.log[param_4].history[iVar10 % 100].self.value[0] * fVar16;
-        fVar4 = fVar11;
-        if (fVar11 <= fVar3) {
-          auVar2 = vminss_avx(ZEXT416((uint)fVar3),auVar13._0_16_);
+        fVar3 = (float)drawProfGlob.log[probeIndex].history[iVar10 % 100].self.value[0] * fVar14;
+        fVar4 = w;
+        if (w <= fVar3) {
+          auVar2 = vminss_avx(ZEXT416((uint)fVar3),auVar11._0_16_);
           fVar4 = auVar2._0_4_;
         }
-        local_98[0].source = param_1->source;
-        local_98[0].state = param_1->state;
-        RB_DrawStretchPic(local_98,rgp.whiteMaterial,fVar15 - (float)(iVar7 - iVar10),fVar14 - fVar4
-                          ,fVar11,fVar4,fVar12,fVar12,fVar11,fVar11,0xff0000ff,GFX_PRIM_STATS_DEBUG)
-        ;
-        iVar7 = drawProfGlob.log[param_4].historyCount;
+        local_98[0].source = gfxContext->source;
+        local_98[0].state = gfxContext->state;
+        RB_DrawStretchPic(local_98,rgp.whiteMaterial,fVar13 - (float)(iVar7 - iVar10),fVar12 - fVar4
+                          ,w,fVar4,s0,s0,w,w,0xff0000ff,GFX_PRIM_STATS_DEBUG);
+        iVar7 = drawProfGlob.log[probeIndex].historyCount;
         iVar10 = iVar10 + 1;
       } while (iVar10 < iVar7);
     }
@@ -363,27 +362,27 @@ RB_DrawProfileHistoryGraph
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_DrawProfileHistory(GfxCmdBufContext *param_1,ProfileSettings *param_2)
+void __cdecl RB_DrawProfileHistory(GfxCmdBufContext *gfxContext,ProfileSettings *profSettings)
 
 {
-  int iVar1;
-  int iVar2;
-  int *piVar3;
-  ulonglong uVar4;
-  int iVar5;
-  longlong lVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
-  float fVar10;
-  undefined4 uVar11;
-  undefined4 uVar12;
-  undefined4 uVar13;
-  undefined4 uVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  int profEnum;
+  int parity;
+  int *piVar1;
+  ulonglong count;
+  int probeIndex;
+  longlong lVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
+  float fVar6;
+  undefined4 uVar7;
+  undefined4 uVar8;
+  undefined4 uVar9;
+  undefined4 uVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
   undefined1 auStackY_188 [32];
   GfxCmdBufContext local_158;
   int local_148 [4];
@@ -403,210 +402,210 @@ void __cdecl RB_DrawProfileHistory(GfxCmdBufContext *param_1,ProfileSettings *pa
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_158.source = param_1->source;
-  local_158.state = param_1->state;
+  local_158.source = gfxContext->source;
+  local_158.state = gfxContext->state;
   RB_EndSurfaceIfNeeded(&local_158);
-  iVar5 = 0;
+  probeIndex = 0;
   local_148[0] = *(int *)(_prof_probe + 0x28);
   if (local_148[0] == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_148[0] = 0;
     }
     else {
-      local_148[0] = param_2->defaultProbeIndex[0];
+      local_148[0] = profSettings->defaultProbeIndex[0];
     }
   }
   local_148[1] = *(int *)(DAT_1526fbbf8 + 0x28);
   if (local_148[1] == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_148[1] = 0;
     }
     else {
-      local_148[1] = param_2->defaultProbeIndex[1];
+      local_148[1] = profSettings->defaultProbeIndex[1];
     }
   }
   local_148[2] = *(int *)(DAT_1526fbc00 + 0x28);
   if (local_148[2] == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_148[2] = 0;
     }
     else {
-      local_148[2] = param_2->defaultProbeIndex[2];
+      local_148[2] = profSettings->defaultProbeIndex[2];
     }
   }
   local_148[3] = *(int *)(DAT_1526fbc08 + 0x28);
   if (local_148[3] == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_148[3] = 0;
     }
     else {
-      local_148[3] = param_2->defaultProbeIndex[3];
+      local_148[3] = profSettings->defaultProbeIndex[3];
     }
   }
   local_138 = *(int *)(DAT_1526fbc10 + 0x28);
   if (local_138 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_138 = 0;
     }
     else {
-      local_138 = param_2->defaultProbeIndex[4];
+      local_138 = profSettings->defaultProbeIndex[4];
     }
   }
   local_134 = *(int *)(DAT_1526fbc18 + 0x28);
   if (local_134 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_134 = 0;
     }
     else {
-      local_134 = param_2->defaultProbeIndex[5];
+      local_134 = profSettings->defaultProbeIndex[5];
     }
   }
   local_130 = *(int *)(DAT_1526fbc20 + 0x28);
   if (local_130 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_130 = 0;
     }
     else {
-      local_130 = param_2->defaultProbeIndex[6];
+      local_130 = profSettings->defaultProbeIndex[6];
     }
   }
   local_12c = *(int *)(DAT_1526fbc28 + 0x28);
   if (local_12c == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_12c = 0;
     }
     else {
-      local_12c = param_2->defaultProbeIndex[7];
+      local_12c = profSettings->defaultProbeIndex[7];
     }
   }
   local_128 = *(int *)(DAT_1526fbc30 + 0x28);
   if (local_128 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_128 = 0;
     }
     else {
-      local_128 = param_2->defaultProbeIndex[8];
+      local_128 = profSettings->defaultProbeIndex[8];
     }
   }
   local_124 = *(int *)(DAT_1526fbc38 + 0x28);
   if (local_124 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_124 = 0;
     }
     else {
-      local_124 = param_2->defaultProbeIndex[9];
+      local_124 = profSettings->defaultProbeIndex[9];
     }
   }
   local_120 = *(int *)(DAT_1526fbc40 + 0x28);
   if (local_120 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_120 = 0;
     }
     else {
-      local_120 = param_2->defaultProbeIndex[10];
+      local_120 = profSettings->defaultProbeIndex[10];
     }
   }
   local_11c = *(int *)(DAT_1526fbc48 + 0x28);
   if (local_11c == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_11c = 0;
     }
     else {
-      local_11c = param_2->defaultProbeIndex[0xb];
+      local_11c = profSettings->defaultProbeIndex[0xb];
     }
   }
   local_118 = *(int *)(DAT_1526fbc50 + 0x28);
   if (local_118 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_118 = 0;
     }
     else {
-      local_118 = param_2->defaultProbeIndex[0xc];
+      local_118 = profSettings->defaultProbeIndex[0xc];
     }
   }
   local_114 = *(int *)(DAT_1526fbc58 + 0x28);
   if (local_114 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_114 = 0;
     }
     else {
-      local_114 = param_2->defaultProbeIndex[0xd];
+      local_114 = profSettings->defaultProbeIndex[0xd];
     }
   }
   local_110 = *(int *)(DAT_1526fbc60 + 0x28);
   if (local_110 == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_110 = 0;
     }
     else {
-      local_110 = param_2->defaultProbeIndex[0xe];
+      local_110 = profSettings->defaultProbeIndex[0xe];
     }
   }
   local_10c = *(int *)(DAT_1526fbc68 + 0x28);
   if (local_10c == 0) {
-    if (param_2 == (ProfileSettings *)0x0) {
+    if (profSettings == (ProfileSettings *)0x0) {
       local_10c = 0;
     }
     else {
-      local_10c = param_2->defaultProbeIndex[0xf];
+      local_10c = profSettings->defaultProbeIndex[0xf];
     }
   }
-  fVar16 = 14.5;
-  fVar15 = 104.0;
-  piVar3 = local_148;
-  fVar10 = (float)(vidConfig.displayHeight - 0x62);
-  fVar7 = drawProfGlob.fontWidth * 14.5;
+  fVar12 = 14.5;
+  fVar11 = 104.0;
+  piVar1 = local_148;
+  fVar6 = (float)(vidConfig.displayHeight - 0x62);
+  fVar3 = drawProfGlob.fontWidth * 14.5;
   do {
-    iVar1 = *piVar3;
-    if (iVar1 != 0) {
-      iVar2 = Profile_GetEnumParity(iVar1);
-      local_158.source = param_1->source;
-      local_158.state = param_1->state;
+    profEnum = *piVar1;
+    if (profEnum != 0) {
+      parity = Profile_GetEnumParity(profEnum);
+      local_158.source = gfxContext->source;
+      local_158.state = gfxContext->state;
       RB_DrawProfileHistoryGraph
-                (&local_158,&drawProfGlob.global[iVar1].read,iVar2,iVar5,fVar7,fVar10);
-      fVar7 = fVar7 + fVar15;
+                (&local_158,&drawProfGlob.global[profEnum].read,parity,probeIndex,fVar3,fVar6);
+      fVar3 = fVar3 + fVar11;
     }
-    iVar5 = iVar5 + 1;
-    piVar3 = piVar3 + 1;
-  } while (iVar5 < 0x10);
-  piVar3 = local_148;
-  fVar17 = 100.0;
-  fVar18 = 0.5;
-  auVar9 = ZEXT464((uint)(drawProfGlob.fontWidth * fVar16));
-  fVar10 = (float)(vidConfig.displayHeight - 0x62);
-  lVar6 = 0x10;
-  fVar7 = drawProfGlob.fontWidth;
+    probeIndex = probeIndex + 1;
+    piVar1 = piVar1 + 1;
+  } while (probeIndex < 0x10);
+  piVar1 = local_148;
+  fVar13 = 100.0;
+  fVar14 = 0.5;
+  auVar5 = ZEXT464((uint)(drawProfGlob.fontWidth * fVar12));
+  fVar6 = (float)(vidConfig.displayHeight - 0x62);
+  lVar2 = 0x10;
+  fVar3 = drawProfGlob.fontWidth;
   do {
-    if (*piVar3 != 0) {
-      uVar11 = *(undefined4 *)&param_1->source;
-      uVar12 = *(undefined4 *)((longlong)&param_1->source + 4);
-      uVar13 = *(undefined4 *)&param_1->state;
-      uVar14 = *(undefined4 *)((longlong)&param_1->state + 4);
-      auVar8._4_8_ = SUB128(ZEXT812(0),4);
-      auVar8._0_4_ = fVar17 / fVar7 + fVar18;
-      auVar8._12_4_ = 0;
-      auVar8 = vroundss_avx(ZEXT416(0) << 0x20,auVar8,1);
-      uVar4 = (ulonglong)((int)auVar8._0_4_ + 1);
-      if (100 < uVar4) {
+    if (*piVar1 != 0) {
+      uVar7 = *(undefined4 *)&gfxContext->source;
+      uVar8 = *(undefined4 *)((longlong)&gfxContext->source + 4);
+      uVar9 = *(undefined4 *)&gfxContext->state;
+      uVar10 = *(undefined4 *)((longlong)&gfxContext->state + 4);
+      auVar4._4_8_ = SUB128(ZEXT812(0),4);
+      auVar4._0_4_ = fVar13 / fVar3 + fVar14;
+      auVar4._12_4_ = 0;
+      auVar4 = vroundss_avx(ZEXT416(0) << 0x20,auVar4,1);
+      count = (ulonglong)((int)auVar4._0_4_ + 1);
+      if (100 < count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x138
                            ,ASSERT_TYPE_ASSERT,
                            "(charLimit <= ( sizeof( *array_counter( label ) ) + 0 ))","%s");
       }
-      Core_strncpy_truncate(local_108,100,*(char **)(&prof_enumNames + (longlong)*piVar3 * 8),uVar4)
+      Core_strncpy_truncate(local_108,100,*(char **)(&prof_enumNames + (longlong)*piVar1 * 8),count)
       ;
-      local_158.source = (GfxCmdBufSourceState *)CONCAT44(uVar12,uVar11);
-      local_158.state = (GfxCmdBufState *)CONCAT44(uVar14,uVar13);
-      RB_DrawText(&local_158,local_108,drawProfGlob.font,auVar9._0_4_,fVar10,
+      local_158.source = (GfxCmdBufSourceState *)CONCAT44(uVar8,uVar7);
+      local_158.state = (GfxCmdBufState *)CONCAT44(uVar10,uVar9);
+      RB_DrawText(&local_158,local_108,drawProfGlob.font,auVar5._0_4_,fVar6,
                   drawProfGlob.textColorList[0]);
-      auVar9 = ZEXT464((uint)(auVar9._0_4_ + fVar15));
-      fVar7 = drawProfGlob.fontWidth;
+      auVar5 = ZEXT464((uint)(auVar5._0_4_ + fVar11));
+      fVar3 = drawProfGlob.fontWidth;
     }
-    piVar3 = piVar3 + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  local_158.source = param_1->source;
-  local_158.state = param_1->state;
+    piVar1 = piVar1 + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
+  local_158.source = gfxContext->source;
+  local_158.state = gfxContext->state;
   RB_EndSurfaceIfNeeded(&local_158);
   return;
 }
@@ -614,36 +613,36 @@ void __cdecl RB_DrawProfileHistory(GfxCmdBufContext *param_1,ProfileSettings *pa
 
 // 1423E7AA0  Core_strncpy_truncate<41>  (<external>/workspace/iw8/shared/codware/core/core_string.h:366)
 
-bool __cdecl Core_strncpy_truncate<41>(char (*param_1) [41],char *param_2,ulong64 param_3)
+bool __cdecl Core_strncpy_truncate<41>(char (*dest) [41],char *src,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strncpy_truncate(*param_1,0x29,param_2,param_3);
+  bVar1 = Core_strncpy_truncate(*dest,0x29,src,count);
   return bVar1;
 }
 
 
 // 1423E7AC0  Core_strncpy_truncate<47>  (<external>/workspace/iw8/shared/codware/core/core_string.h:366)
 
-bool __cdecl Core_strncpy_truncate<47>(char (*param_1) [47],char *param_2,ulong64 param_3)
+bool __cdecl Core_strncpy_truncate<47>(char (*dest) [47],char *src,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strncpy_truncate(*param_1,0x2f,param_2,param_3);
+  bVar1 = Core_strncpy_truncate(*dest,0x2f,src,count);
   return bVar1;
 }
 
 
 // 1423E7AE0  Core_strncpy_truncate<100>  (<external>/workspace/iw8/shared/codware/core/core_string.h:366)
 
-bool __cdecl Core_strncpy_truncate<100>(char (*param_1) [100],char *param_2,ulong64 param_3)
+bool __cdecl Core_strncpy_truncate<100>(char (*dest) [100],char *src,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strncpy_truncate(*param_1,100,param_2,param_3);
+  bVar1 = Core_strncpy_truncate(*dest,100,src,count);
   return bVar1;
 }
 
@@ -677,7 +676,8 @@ bool __cdecl Core_strncpy_truncate<100>(char (*param_1) [100],char *param_2,ulon
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_DrawAllProfileBackgrounds(GfxCmdBufContext *param_1,ProfileSettings *param_2,int param_3)
+RB_DrawAllProfileBackgrounds
+          (GfxCmdBufContext *gfxContext,ProfileSettings *profSettings,int rowCount)
 
 {
   uint uVar1;
@@ -685,49 +685,49 @@ RB_DrawAllProfileBackgrounds(GfxCmdBufContext *param_1,ProfileSettings *param_2,
   longlong lVar3;
   float fVar4;
   float fVar5;
+  float s1;
+  float s0;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   GfxCmdBufContext local_78 [7];
   
-  if ((param_2 != (ProfileSettings *)0x0) && (param_2->infoCount != param_3)) {
+  if ((profSettings != (ProfileSettings *)0x0) && (profSettings->infoCount != rowCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x178,
                        ASSERT_TYPE_ASSERT,
                        "(profSettings == 0 || profSettings->infoCount == rowCount)","%s");
   }
-  fVar6 = 1.0;
+  s1 = 1.0;
   fVar5 = drawProfGlob.fontHeight * 5.0;
-  local_78[0].source = param_1->source;
-  local_78[0].state = param_1->state;
-  fVar8 = 2.0;
-  fVar9 = 114.0;
-  fVar10 = 14.5;
-  fVar7 = 0.0;
+  local_78[0].source = gfxContext->source;
+  local_78[0].state = gfxContext->state;
+  fVar6 = 2.0;
+  fVar7 = 114.0;
+  fVar8 = 14.5;
+  s0 = 0.0;
   RB_DrawStretchPic(local_78,rgp.whiteMaterial,drawProfGlob.fontWidth * 14.5,fVar5 + 1.0,
                     drawProfGlob.fontWidth * 114.0,drawProfGlob.fontHeight - 2.0,0.0,0.0,1.0,1.0,
                     0xa5000000,GFX_PRIM_STATS_DEBUG);
   uVar2 = 0;
-  if (0 < param_3) {
+  if (0 < rowCount) {
     lVar3 = 0;
     fVar4 = drawProfGlob.fontHeight;
     do {
       fVar5 = fVar5 + fVar4;
-      if ((param_2 == (ProfileSettings *)0x0) ||
-         (*(int *)((longlong)&param_2->profDrawInfo->probeIndex + lVar3) != 0)) {
-        local_78[0].source = param_1->source;
-        local_78[0].state = param_1->state;
+      if ((profSettings == (ProfileSettings *)0x0) ||
+         (*(int *)((longlong)&profSettings->profDrawInfo->probeIndex + lVar3) != 0)) {
+        local_78[0].source = gfxContext->source;
+        local_78[0].state = gfxContext->state;
         uVar1 = -(uint)((uVar2 & 1) != 0) & 0x28;
-        RB_DrawStretchPic(local_78,rgp.whiteMaterial,fVar10 * drawProfGlob.fontWidth,fVar5 + fVar6,
-                          fVar9 * drawProfGlob.fontWidth,fVar4 - fVar8,fVar7,fVar7,fVar6,fVar6,
+        RB_DrawStretchPic(local_78,rgp.whiteMaterial,fVar8 * drawProfGlob.fontWidth,fVar5 + s1,
+                          fVar7 * drawProfGlob.fontWidth,fVar4 - fVar6,s0,s0,s1,s1,
                           ((uVar1 | 0xffffa500) << 8 | uVar1) << 8 | uVar1,GFX_PRIM_STATS_DEBUG);
         fVar4 = drawProfGlob.fontHeight;
       }
       uVar2 = uVar2 + 1;
       lVar3 = lVar3 + 0xc;
-    } while ((int)uVar2 < param_3);
+    } while ((int)uVar2 < rowCount);
   }
   return;
 }
@@ -752,63 +752,63 @@ RB_DrawAllProfileBackgrounds(GfxCmdBufContext *param_1,ProfileSettings *param_2,
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-float __cdecl RB_DrawProfileLabels(GfxCmdBufContext *param_1)
+float __cdecl RB_DrawProfileLabels(GfxCmdBufContext *gfxContext)
 
 {
   float fVar1;
   GfxCmdBufContext local_28 [2];
   
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   fVar1 = drawProfGlob.fontHeight * 5.0;
   RB_DrawText(local_28,"Probe Name",drawProfGlob.font,drawProfGlob.fontWidth * 15.0,
               drawProfGlob.fontHeight + fVar1,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"  Self",drawProfGlob.font,drawProfGlob.fontWidth * 55.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28," Total",drawProfGlob.font,drawProfGlob.fontWidth * 61.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28," AvSlf",drawProfGlob.font,drawProfGlob.fontWidth * 67.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28," MaxSlf",drawProfGlob.font,drawProfGlob.fontWidth * 73.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"  Tally",drawProfGlob.font,drawProfGlob.fontWidth * 80.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28," AvTot",drawProfGlob.font,drawProfGlob.fontWidth * 87.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"   Min",drawProfGlob.font,drawProfGlob.fontWidth * 93.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"    Max",drawProfGlob.font,drawProfGlob.fontWidth * 99.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"  Hit",drawProfGlob.font,drawProfGlob.fontWidth * 106.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"  AvH",drawProfGlob.font,drawProfGlob.fontWidth * 111.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"   ApH",drawProfGlob.font,drawProfGlob.fontWidth * 116.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-  local_28[0].source = param_1->source;
-  local_28[0].state = param_1->state;
+  local_28[0].source = gfxContext->source;
+  local_28[0].state = gfxContext->state;
   RB_DrawText(local_28,"  MaxH",drawProfGlob.font,drawProfGlob.fontWidth * 122.0,
               fVar1 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
   return fVar1 + drawProfGlob.fontHeight;
@@ -836,134 +836,135 @@ float __cdecl RB_DrawProfileLabels(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-float __cdecl RB_DrawProfileRow(GfxCmdBufContext *param_1,int param_2,int param_3,float param_4)
+float __cdecl RB_DrawProfileRow(GfxCmdBufContext *gfxContext,int probeIndex,int indentation,float y)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   void *pvVar3;
   char *pcVar4;
-  GfxColor GVar5;
-  ProfileReadableGlobal *pPVar6;
-  longlong lVar7;
-  double dVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
-  undefined1 auVar11 [64];
+  GfxColor color;
+  ProfileReadableGlobal *pPVar5;
+  longlong lVar6;
+  double dVar7;
+  undefined1 auVar8 [64];
+  float fVar9;
+  undefined1 auVar10 [64];
   undefined1 auStackY_118 [32];
   GfxCmdBufContext local_e8;
   char local_d0 [48];
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 != 0) {
-    lVar7 = (longlong)param_2;
-    pPVar6 = drawProfGlob.global + lVar7;
-    if (pPVar6->sequence == 0) {
+  if (probeIndex != 0) {
+    lVar6 = (longlong)probeIndex;
+    pPVar5 = drawProfGlob.global + lVar6;
+    if (pPVar5->sequence == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x1c1,
                          ASSERT_TYPE_ASSERT,"(global->sequence)","%s");
     }
     pvVar3 = Sys_GetValue(0);
-    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)pPVar6->sequence));
-    dVar8 = ((double)*(float *)((longlong)pvVar3 + 0x8b4c) * drawProfGlob.global[lVar7].selfClks) /
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)pPVar5->sequence));
+    dVar7 = ((double)*(float *)((longlong)pvVar3 + 0x8b4c) * drawProfGlob.global[lVar6].selfClks) /
             auVar1._0_8_;
-    auVar9 = ZEXT864(CONCAT44((int)((ulonglong)dVar8 >> 0x20),(float)dVar8));
+    auVar8 = ZEXT864(CONCAT44((int)((ulonglong)dVar7 >> 0x20),(float)dVar7));
     Sys_GetValue(0);
-    vcvtdq2pd_avx(ZEXT416((uint)pPVar6->sequence));
-    auVar1 = vcvtdq2ps_avx(ZEXT416((uint)pPVar6->sequence));
-    fVar10 = (float)drawProfGlob.global[lVar7].hits / auVar1._0_4_;
-    auVar11 = ZEXT1264(ZEXT812(0));
+    vcvtdq2pd_avx(ZEXT416((uint)pPVar5->sequence));
+    auVar1 = vcvtdq2ps_avx(ZEXT416((uint)pPVar5->sequence));
+    fVar9 = (float)drawProfGlob.global[lVar6].hits / auVar1._0_4_;
+    auVar10 = ZEXT1264(ZEXT812(0));
     Core_strncpy_truncate
-              (local_d0,0x29,*(char **)(&prof_enumNames + lVar7 * 8),0x28 - (longlong)param_3);
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+              (local_d0,0x29,*(char **)(&prof_enumNames + lVar6 * 8),0x28 - (longlong)indentation);
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     uVar2 = 0xc0;
-    if (param_3 == 0) {
+    if (indentation == 0) {
       uVar2 = 0xff;
     }
-    GVar5.packed = ((uVar2 | 0xffffff00) << 8 | uVar2) << 8 | uVar2;
-    RB_DrawText(&local_e8,local_d0,drawProfGlob.font,(float)(param_3 + 0xf) * drawProfGlob.fontWidth
-                ,param_4 + drawProfGlob.fontHeight,GVar5);
+    color.packed = ((uVar2 | 0xffffff00) << 8 | uVar2) << 8 | uVar2;
+    RB_DrawText(&local_e8,local_d0,drawProfGlob.font,
+                (float)(indentation + 0xf) * drawProfGlob.fontWidth,y + drawProfGlob.fontHeight,
+                color);
     Sys_GetValue(0);
     pcVar4 = va("%6.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 55.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     Sys_GetValue(0);
     pcVar4 = va("%6.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 61.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
-    auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x41f00000),0),auVar9._0_16_,1);
-    auVar1 = vblendvps_avx(auVar9._0_16_,auVar11._0_16_,auVar1);
-    auVar9 = ZEXT1664(auVar1);
+                y + drawProfGlob.fontHeight,color);
+    auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x41f00000),0),auVar8._0_16_,1);
+    auVar1 = vblendvps_avx(auVar8._0_16_,auVar10._0_16_,auVar1);
+    auVar8 = ZEXT1664(auVar1);
     pcVar4 = va("%6.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 67.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     Sys_GetValue(0);
     pcVar4 = va("%7.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 73.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
-    g_tally = g_tally + auVar9._0_4_;
+                y + drawProfGlob.fontHeight,color);
+    g_tally = g_tally + auVar8._0_4_;
     pcVar4 = va("%6.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 80.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     pcVar4 = va("%6.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 87.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     Sys_GetValue(0);
     pcVar4 = va("%6.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 93.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     Sys_GetValue(0);
     pcVar4 = va("%7.2f");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 99.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     pcVar4 = va("%5u");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 106.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
-    if ((fVar10 == auVar11._0_4_) || (pcVar4 = "%5.1f", 10.0 <= fVar10)) {
+                y + drawProfGlob.fontHeight,color);
+    if ((fVar9 == auVar10._0_4_) || (pcVar4 = "%5.1f", 10.0 <= fVar9)) {
       pcVar4 = "%5.0f";
     }
     pcVar4 = va(pcVar4);
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 111.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
-    if (fVar10 == auVar11._0_4_) {
+                y + drawProfGlob.fontHeight,color);
+    if (fVar9 == auVar10._0_4_) {
       pcVar4 = "      ";
     }
     else {
       pcVar4 = va("%6.2f");
     }
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 116.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
     pcVar4 = va("%5u");
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_DrawText(&local_e8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 122.0,
-                param_4 + drawProfGlob.fontHeight,GVar5);
+                y + drawProfGlob.fontHeight,color);
   }
-  return param_4 + drawProfGlob.fontHeight;
+  return y + drawProfGlob.fontHeight;
 }
 
 
@@ -1003,8 +1004,8 @@ float __cdecl RB_DrawProfileRow(GfxCmdBufContext *param_1,int param_2,int param_
 
 float __cdecl
 RB_DrawProfile2Value
-          (GfxCmdBufContext *param_1,int param_2,int param_3,float param_4,int param_5,float param_6
-          ,char *param_7,int param_8,int param_9)
+          (GfxCmdBufContext *gfxContext,int indentation,int colorIndex,float y,int time_delta,
+          float value,char *name,int dmaMax,int stackMin)
 
 {
   GfxColor GVar1;
@@ -1020,22 +1021,23 @@ RB_DrawProfile2Value
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_128;
-  Core_strncpy_truncate(local_b8,0x2f,param_7,0x2e - (longlong)param_2);
-  local_c8.source = param_1->source;
-  local_c8.state = param_1->state;
+  Core_strncpy_truncate(local_b8,0x2f,name,0x2e - (longlong)indentation);
+  local_c8.source = gfxContext->source;
+  local_c8.state = gfxContext->state;
   fVar7 = 0.0;
-  RB_DrawStretchPic(&local_c8,rgp.whiteMaterial,drawProfGlob.fontWidth * 9.5,param_4,
+  RB_DrawStretchPic(&local_c8,rgp.whiteMaterial,drawProfGlob.fontWidth * 9.5,y,
                     drawProfGlob.fontWidth * 42.0,drawProfGlob.fontHeight,0.0,0.0,1.0,1.0,0xaf000000
                     ,GFX_PRIM_STATS_DEBUG);
-  local_c8.source = param_1->source;
-  local_c8.state = param_1->state;
+  local_c8.source = gfxContext->source;
+  local_c8.state = gfxContext->state;
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = (longlong)param_3;
+  auVar2._0_8_ = (longlong)colorIndex;
   lVar5 = SUB168(ZEXT816(0x2492492492492493) * auVar2,8);
-  iVar3 = param_3 + (int)(((ulonglong)(param_3 - lVar5) >> 1) + lVar5 >> 3) * -0xe;
-  RB_DrawText(&local_c8,local_b8,drawProfGlob.font,(float)(param_2 + 10) * drawProfGlob.fontWidth,
-              param_4 + drawProfGlob.fontHeight,drawProfGlob.textColorList[iVar3]);
-  if ((param_6 != fVar7) || (*param_7 != '_')) {
+  iVar3 = colorIndex + (int)(((ulonglong)(colorIndex - lVar5) >> 1) + lVar5 >> 3) * -0xe;
+  RB_DrawText(&local_c8,local_b8,drawProfGlob.font,
+              (float)(indentation + 10) * drawProfGlob.fontWidth,y + drawProfGlob.fontHeight,
+              drawProfGlob.textColorList[iVar3]);
+  if ((value != fVar7) || (*name != '_')) {
     GVar1 = drawProfGlob.textColorList[iVar3];
     if ((profile2_mode->current).integer == 1) {
       pcVar4 = "%5.2f";
@@ -1047,28 +1049,28 @@ RB_DrawProfile2Value
       pcVar4 = "%5.2f%%";
     }
     pcVar4 = va(pcVar4);
-    local_c8.source = param_1->source;
-    local_c8.state = param_1->state;
+    local_c8.source = gfxContext->source;
+    local_c8.state = gfxContext->state;
     RB_DrawText(&local_c8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 45.0,
-                param_4 + drawProfGlob.fontHeight,GVar1);
-    if (param_8 != 0) {
+                y + drawProfGlob.fontHeight,GVar1);
+    if (dmaMax != 0) {
       GVar1 = drawProfGlob.textColorList[iVar3];
       pcVar4 = va("% 5d");
-      local_c8.source = param_1->source;
-      local_c8.state = param_1->state;
+      local_c8.source = gfxContext->source;
+      local_c8.state = gfxContext->state;
       RB_DrawText(&local_c8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 90.0,
-                  param_4 + drawProfGlob.fontHeight,GVar1);
+                  y + drawProfGlob.fontHeight,GVar1);
     }
-    if (param_9 != 0) {
+    if (stackMin != 0) {
       GVar1 = drawProfGlob.textColorList[iVar3];
       pcVar4 = va("% 5d");
-      local_c8.source = param_1->source;
-      local_c8.state = param_1->state;
+      local_c8.source = gfxContext->source;
+      local_c8.state = gfxContext->state;
       RB_DrawText(&local_c8,pcVar4,drawProfGlob.font,drawProfGlob.fontWidth * 96.0,
-                  param_4 + drawProfGlob.fontHeight,GVar1);
+                  y + drawProfGlob.fontHeight,GVar1);
     }
   }
-  return param_4 + drawProfGlob.fontHeight;
+  return y + drawProfGlob.fontHeight;
 }
 
 
@@ -1104,60 +1106,60 @@ RB_DrawProfile2Value
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-RB_DrawProfile2Row(GfxCmdBufContext *param_1,ProfileDrawInfo *param_2,float param_3,int param_4,
-                  float *param_5,int param_6)
+RB_DrawProfile2Row(GfxCmdBufContext *gfxContext,ProfileDrawInfo *drawInfo,float y,int time_delta,
+                  float *timeBudgetMS,int history_index)
 
 {
   float fVar1;
   longlong lVar2;
-  char *pcVar3;
-  int iVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
+  char *name;
+  int colorIndex;
+  undefined1 auVar3 [16];
+  float value;
   GfxCmdBufContext local_38 [3];
   
-  lVar2 = (longlong)param_2->probeIndex;
-  if (param_2->probeIndex == 0) {
-    local_38[0].source = param_1->source;
-    local_38[0].state = param_1->state;
-    RB_DrawStretchPic(local_38,rgp.whiteMaterial,drawProfGlob.fontWidth * 9.5,param_3,
+  lVar2 = (longlong)drawInfo->probeIndex;
+  if (drawInfo->probeIndex == 0) {
+    local_38[0].source = gfxContext->source;
+    local_38[0].state = gfxContext->state;
+    RB_DrawStretchPic(local_38,rgp.whiteMaterial,drawProfGlob.fontWidth * 9.5,y,
                       drawProfGlob.fontWidth * 42.0,drawProfGlob.fontHeight,0.0,0.0,1.0,1.0,
                       0xaf000000,GFX_PRIM_STATS_DEBUG);
-    param_3 = param_3 + drawProfGlob.fontHeight;
+    y = y + drawProfGlob.fontHeight;
   }
   else {
-    fVar6 = (float)g_prof2_history[param_6][lVar2];
-    if ((fVar6 != 0.0) || (**(char **)(&prof2_enumNames + lVar2 * 8) == '_')) {
-      if (param_5 == (float *)0x0) {
-        local_38[0].source = param_1->source;
-        local_38[0].state = param_1->state;
-        param_3 = RB_DrawProfile2Value
-                            (local_38,param_2->indentation,param_2->colorIndex,param_3,param_4,fVar6
-                             ,*(char **)(&prof2_enumNames + lVar2 * 8),0,0);
+    value = (float)g_prof2_history[history_index][lVar2];
+    if ((value != 0.0) || (**(char **)(&prof2_enumNames + lVar2 * 8) == '_')) {
+      if (timeBudgetMS == (float *)0x0) {
+        local_38[0].source = gfxContext->source;
+        local_38[0].state = gfxContext->state;
+        y = RB_DrawProfile2Value
+                      (local_38,drawInfo->indentation,drawInfo->colorIndex,y,time_delta,value,
+                       *(char **)(&prof2_enumNames + lVar2 * 8),0,0);
       }
       else {
-        auVar5._8_8_ = 0;
-        auVar5._0_8_ = msecPerRawTimerTick;
-        auVar5 = vcvtpd2ps_avx(auVar5);
-        fVar1 = (auVar5._0_4_ / (float)(profile2_frames->current).integer) * fVar6;
-        iVar4 = param_2->colorIndex;
-        if (fVar1 <= *param_5) {
-          if (*param_5 * 0.8 < fVar1) {
-            iVar4 = 0xc;
+        auVar3._8_8_ = 0;
+        auVar3._0_8_ = msecPerRawTimerTick;
+        auVar3 = vcvtpd2ps_avx(auVar3);
+        fVar1 = (auVar3._0_4_ / (float)(profile2_frames->current).integer) * value;
+        colorIndex = drawInfo->colorIndex;
+        if (fVar1 <= *timeBudgetMS) {
+          if (*timeBudgetMS * 0.8 < fVar1) {
+            colorIndex = 0xc;
           }
         }
         else {
-          iVar4 = 4;
+          colorIndex = 4;
         }
-        pcVar3 = va("%s (%.2f ms)");
-        local_38[0].source = param_1->source;
-        local_38[0].state = param_1->state;
-        param_3 = RB_DrawProfile2Value
-                            (local_38,param_2->indentation,iVar4,param_3,param_4,fVar6,pcVar3,0,0);
+        name = va("%s (%.2f ms)");
+        local_38[0].source = gfxContext->source;
+        local_38[0].state = gfxContext->state;
+        y = RB_DrawProfile2Value
+                      (local_38,drawInfo->indentation,colorIndex,y,time_delta,value,name,0,0);
       }
     }
   }
-  return param_3;
+  return y;
 }
 
 
@@ -1183,69 +1185,70 @@ RB_DrawProfile2Row(GfxCmdBufContext *param_1,ProfileDrawInfo *param_2,float para
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 float __cdecl
-RB_DrawProfile2Total_FX(GfxCmdBufContext *param_1,int param_2,float param_3,int param_4,int param_5)
+RB_DrawProfile2Total_FX
+          (GfxCmdBufContext *gfxContext,int indentation,float y,int time_delta,int history_index)
 
 {
   int iVar1;
   longlong lVar2;
   char *pcVar3;
+  int colorIndex;
   int iVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
+  float y_00;
+  float fVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  float fVar11;
-  float fVar12;
+  float fVar9;
+  float fVar10;
   GfxCmdBufContext local_68 [4];
   
-  lVar2 = (longlong)param_5;
-  fVar12 = (float)g_prof2_history[lVar2][0x47] + (float)g_prof2_history[lVar2][0x4d] +
+  lVar2 = (longlong)history_index;
+  fVar10 = (float)g_prof2_history[lVar2][0x47] + (float)g_prof2_history[lVar2][0x4d] +
            (float)g_prof2_history[lVar2][0x4e] + (float)g_prof2_history[lVar2][0x53] +
            (float)g_prof2_history[lVar2][0x54] + (float)g_prof2_history[lVar2][0x59];
-  if (fVar12 != 0.0) {
+  if (fVar10 != 0.0) {
     pcVar3 = va("FX UPDATE CPU TOTAL (%.2f ms)");
-    auVar8._8_8_ = 0;
-    auVar8._0_8_ = msecPerRawTimerTick;
-    auVar8 = vcvtpd2ps_avx(auVar8);
-    fVar11 = (auVar8._0_4_ / (float)(profile2_frames->current).integer) * fVar12;
-    iVar4 = 4;
+    auVar6._8_8_ = 0;
+    auVar6._0_8_ = msecPerRawTimerTick;
+    auVar6 = vcvtpd2ps_avx(auVar6);
+    fVar9 = (auVar6._0_4_ / (float)(profile2_frames->current).integer) * fVar10;
+    colorIndex = 4;
     iVar1 = 0xc;
-    iVar5 = iVar4;
-    if ((fVar11 <= 6.875) && (iVar5 = 0, 5.5 < fVar11)) {
-      iVar5 = iVar1;
-    }
-    local_68[0].source = param_1->source;
-    local_68[0].state = param_1->state;
-    fVar6 = RB_DrawProfile2Value(local_68,param_2,iVar5,param_3,param_4,fVar12,pcVar3,0,0);
-    fVar11 = (float)g_prof2_history[lVar2][0x55] + (float)g_prof2_history[lVar2][0x57];
-    pcVar3 = va("FX DRAW CPU TOTAL (%.2f ms)");
-    auVar9._8_8_ = 0;
-    auVar9._0_8_ = msecPerRawTimerTick;
-    auVar8 = vcvtpd2ps_avx(auVar9);
-    fVar7 = (auVar8._0_4_ / (float)(profile2_frames->current).integer) * fVar11;
-    iVar5 = iVar4;
-    if ((fVar7 <= 3.125) && (iVar5 = 0, 2.5 < fVar7)) {
-      iVar5 = iVar1;
-    }
-    local_68[0].source = param_1->source;
-    local_68[0].state = param_1->state;
-    fVar7 = RB_DrawProfile2Value(local_68,param_2,iVar5,fVar6,param_4,fVar11,pcVar3,0,0);
-    fVar11 = fVar11 + fVar12;
-    pcVar3 = va("FX CPU TOTAL (%.2f ms)");
-    auVar10._8_8_ = 0;
-    auVar10._0_8_ = msecPerRawTimerTick;
-    auVar8 = vcvtpd2ps_avx(auVar10);
-    fVar12 = (auVar8._0_4_ / (float)(profile2_frames->current).integer) * fVar11;
-    if ((fVar12 <= 10.0) && (iVar4 = 0, 8.0 < fVar12)) {
+    iVar4 = colorIndex;
+    if ((fVar9 <= 6.875) && (iVar4 = 0, 5.5 < fVar9)) {
       iVar4 = iVar1;
     }
-    local_68[0].source = param_1->source;
-    local_68[0].state = param_1->state;
-    param_3 = RB_DrawProfile2Value(local_68,param_2,iVar4,fVar7,param_4,fVar11,pcVar3,0,0);
+    local_68[0].source = gfxContext->source;
+    local_68[0].state = gfxContext->state;
+    y_00 = RB_DrawProfile2Value(local_68,indentation,iVar4,y,time_delta,fVar10,pcVar3,0,0);
+    fVar9 = (float)g_prof2_history[lVar2][0x55] + (float)g_prof2_history[lVar2][0x57];
+    pcVar3 = va("FX DRAW CPU TOTAL (%.2f ms)");
+    auVar7._8_8_ = 0;
+    auVar7._0_8_ = msecPerRawTimerTick;
+    auVar6 = vcvtpd2ps_avx(auVar7);
+    fVar5 = (auVar6._0_4_ / (float)(profile2_frames->current).integer) * fVar9;
+    iVar4 = colorIndex;
+    if ((fVar5 <= 3.125) && (iVar4 = 0, 2.5 < fVar5)) {
+      iVar4 = iVar1;
+    }
+    local_68[0].source = gfxContext->source;
+    local_68[0].state = gfxContext->state;
+    fVar5 = RB_DrawProfile2Value(local_68,indentation,iVar4,y_00,time_delta,fVar9,pcVar3,0,0);
+    fVar9 = fVar9 + fVar10;
+    pcVar3 = va("FX CPU TOTAL (%.2f ms)");
+    auVar8._8_8_ = 0;
+    auVar8._0_8_ = msecPerRawTimerTick;
+    auVar6 = vcvtpd2ps_avx(auVar8);
+    fVar10 = (auVar6._0_4_ / (float)(profile2_frames->current).integer) * fVar9;
+    if ((fVar10 <= 10.0) && (colorIndex = 0, 8.0 < fVar10)) {
+      colorIndex = iVar1;
+    }
+    local_68[0].source = gfxContext->source;
+    local_68[0].state = gfxContext->state;
+    y = RB_DrawProfile2Value(local_68,indentation,colorIndex,fVar5,time_delta,fVar9,pcVar3,0,0);
   }
-  return param_3;
+  return y;
 }
 
 
@@ -1266,78 +1269,78 @@ RB_DrawProfile2Total_FX(GfxCmdBufContext *param_1,int param_2,float param_3,int 
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 float __cdecl
-RB_DrawProfile2_FX(GfxCmdBufContext *param_1,ProfileSettings *param_2,float param_3,int param_4,
-                  int param_5)
+RB_DrawProfile2_FX(GfxCmdBufContext *gfxContext,ProfileSettings *profSettings,float y,int time_delta
+                  ,int history_index)
 
 {
   int iVar1;
-  ProfileDrawInfo *pPVar2;
-  longlong lVar3;
-  int iVar4;
+  ProfileDrawInfo *drawInfo;
+  longlong lVar2;
+  int iVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   float afStackX_8 [2];
-  float *pfVar9;
+  float *timeBudgetMS;
   GfxCmdBufContext local_88 [6];
   
-  if (param_2 == (ProfileSettings *)0x0) {
+  if (profSettings == (ProfileSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"(profSettings)","%s");
   }
-  iVar1 = param_2->infoCount;
-  iVar4 = 0;
+  iVar1 = profSettings->infoCount;
+  iVar3 = 0;
   if (0 < iVar1) {
-    lVar3 = 0;
-    fVar5 = 1.25;
-    fVar6 = 0.625;
-    fVar7 = 3.75;
-    fVar8 = 2.5;
+    lVar2 = 0;
+    fVar4 = 1.25;
+    fVar5 = 0.625;
+    fVar6 = 3.75;
+    fVar7 = 2.5;
     do {
-      pPVar2 = (ProfileDrawInfo *)((longlong)&param_2->profDrawInfo->probeIndex + lVar3);
-      switch(pPVar2->probeIndex) {
+      drawInfo = (ProfileDrawInfo *)((longlong)&profSettings->profDrawInfo->probeIndex + lVar2);
+      switch(drawInfo->probeIndex) {
       case 0x47:
-        pfVar9 = afStackX_8;
-        afStackX_8[0] = fVar7;
+        timeBudgetMS = afStackX_8;
+        afStackX_8[0] = fVar6;
         break;
       default:
-        pfVar9 = (float *)0x0;
+        timeBudgetMS = (float *)0x0;
         break;
       case 0x4e:
       case 0x59:
-        pfVar9 = afStackX_8;
-        afStackX_8[0] = fVar5;
+        timeBudgetMS = afStackX_8;
+        afStackX_8[0] = fVar4;
         break;
       case 0x54:
       case 0x55:
-        pfVar9 = afStackX_8;
-        afStackX_8[0] = fVar6;
+        timeBudgetMS = afStackX_8;
+        afStackX_8[0] = fVar5;
         break;
       case 0x57:
-        pfVar9 = afStackX_8;
-        afStackX_8[0] = fVar8;
+        timeBudgetMS = afStackX_8;
+        afStackX_8[0] = fVar7;
       }
-      local_88[0].source = param_1->source;
-      local_88[0].state = param_1->state;
-      param_3 = RB_DrawProfile2Row(local_88,pPVar2,param_3,param_4,pfVar9,param_5);
-      iVar1 = param_2->infoCount;
-      iVar4 = iVar4 + 1;
-      lVar3 = lVar3 + 0xc;
-    } while (iVar4 < iVar1);
+      local_88[0].source = gfxContext->source;
+      local_88[0].state = gfxContext->state;
+      y = RB_DrawProfile2Row(local_88,drawInfo,y,time_delta,timeBudgetMS,history_index);
+      iVar1 = profSettings->infoCount;
+      iVar3 = iVar3 + 1;
+      lVar2 = lVar2 + 0xc;
+    } while (iVar3 < iVar1);
   }
-  if (param_2->profDrawInfo[(longlong)iVar1 + -1].probeIndex != 0) {
+  if (profSettings->profDrawInfo[(longlong)iVar1 + -1].probeIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x2bf,
                        ASSERT_TYPE_ASSERT,"(profDrawInfo->probeIndex == PROF2_BLANK)","%s");
   }
-  local_88[0].source = param_1->source;
-  local_88[0].state = param_1->state;
-  fVar5 = RB_DrawProfile2Total_FX
-                    (local_88,param_2->profDrawInfo[(longlong)iVar1 + -1].indentation,param_3,
-                     param_4,param_5);
-  return fVar5;
+  local_88[0].source = gfxContext->source;
+  local_88[0].state = gfxContext->state;
+  fVar4 = RB_DrawProfile2Total_FX
+                    (local_88,profSettings->profDrawInfo[(longlong)iVar1 + -1].indentation,y,
+                     time_delta,history_index);
+  return fVar4;
 }
 
 
@@ -1377,63 +1380,64 @@ RB_DrawProfile2_FX(GfxCmdBufContext *param_1,ProfileSettings *param_2,float para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_DrawProfile2Overlay(GfxCmdBufContext *param_1)
+void __cdecl RB_DrawProfile2Overlay(GfxCmdBufContext *gfxContext)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   uint uVar3;
   ulonglong uVar4;
+  int time_delta;
+  int time_delta_00;
   int iVar5;
-  int iVar6;
-  int iVar7;
-  uint uVar8;
-  uint uVar9;
-  float fVar10;
+  uint history_index;
+  uint uVar6;
+  float fVar7;
   GfxCmdBufContext local_48 [2];
   
-  uVar8 = (backEndData->prof_index + 4U) % 5;
-  iVar6 = g_prof2_history_update_times[(int)uVar8] -
-          g_prof2_history_update_times[(int)((uVar8 + 4) % 5)];
-  if ((iVar6 != 0) && (g_prof2_history_update_times[(int)((uVar8 + 4) % 5)] != 0)) {
-    uVar9 = (g_prof2_history_update_server_index[(int)uVar8] + 4U) % 5;
-    iVar7 = g_prof2_history_server_update_times[(int)uVar9] -
-            g_prof2_history_server_update_times[(int)((uVar9 + 4) % 5)];
-    if ((iVar7 != 0) && (g_prof2_history_server_update_times[(int)((uVar9 + 4) % 5)] != 0)) {
-      local_48[0].source = param_1->source;
-      local_48[0].state = param_1->state;
+  history_index = (backEndData->prof_index + 4U) % 5;
+  time_delta_00 =
+       g_prof2_history_update_times[(int)history_index] -
+       g_prof2_history_update_times[(int)((history_index + 4) % 5)];
+  if ((time_delta_00 != 0) && (g_prof2_history_update_times[(int)((history_index + 4) % 5)] != 0)) {
+    uVar6 = (g_prof2_history_update_server_index[(int)history_index] + 4U) % 5;
+    iVar5 = g_prof2_history_server_update_times[(int)uVar6] -
+            g_prof2_history_server_update_times[(int)((uVar6 + 4) % 5)];
+    if ((iVar5 != 0) && (g_prof2_history_server_update_times[(int)((uVar6 + 4) % 5)] != 0)) {
+      local_48[0].source = gfxContext->source;
+      local_48[0].state = gfxContext->state;
       RB_EndSurfaceIfNeeded(local_48);
-      local_48[0].source = param_1->source;
-      local_48[0].state = param_1->state;
-      fVar10 = drawProfGlob.fontHeight * 5.0;
+      local_48[0].source = gfxContext->source;
+      local_48[0].state = gfxContext->state;
+      fVar7 = drawProfGlob.fontHeight * 5.0;
       lVar1 = (longlong)(profile2->current).integer * 0x58;
-      RB_DrawStretchPic(local_48,rgp.whiteMaterial,drawProfGlob.fontWidth * 9.5,fVar10,
+      RB_DrawStretchPic(local_48,rgp.whiteMaterial,drawProfGlob.fontWidth * 9.5,fVar7,
                         drawProfGlob.fontWidth * 42.0,drawProfGlob.fontHeight,0.0,0.0,1.0,1.0,
                         0xaf000000,GFX_PRIM_STATS_DEBUG);
-      local_48[0].source = param_1->source;
-      local_48[0].state = param_1->state;
+      local_48[0].source = gfxContext->source;
+      local_48[0].state = gfxContext->state;
       RB_DrawText(local_48,"Probe Name",drawProfGlob.font,drawProfGlob.fontWidth * 10.0,
-                  fVar10 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-      local_48[0].source = param_1->source;
-      local_48[0].state = param_1->state;
+                  fVar7 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
+      local_48[0].source = gfxContext->source;
+      local_48[0].state = gfxContext->state;
       RB_DrawText(local_48," Total",drawProfGlob.font,drawProfGlob.fontWidth * 45.0,
-                  fVar10 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
-      fVar10 = drawProfGlob.fontHeight + fVar10;
+                  fVar7 + drawProfGlob.fontHeight,drawProfGlob.labelColor);
+      fVar7 = drawProfGlob.fontHeight + fVar7;
       if (((profile2->current).integer != 2) &&
          (uVar2 = 0, uVar4 = uVar2, 0 < *(int *)(&DAT_144183838 + lVar1))) {
         do {
-          local_48[0].source = param_1->source;
-          local_48[0].state = param_1->state;
-          iVar5 = iVar6;
-          uVar3 = uVar8;
+          local_48[0].source = gfxContext->source;
+          local_48[0].state = gfxContext->state;
+          time_delta = time_delta_00;
+          uVar3 = history_index;
           if (100 < ((ProfileDrawInfo *)(*(longlong *)(&DAT_144183830 + lVar1) + uVar4))->probeIndex
              ) {
-            iVar5 = iVar7;
-            uVar3 = uVar9;
+            time_delta = iVar5;
+            uVar3 = uVar6;
           }
-          fVar10 = RB_DrawProfile2Row(local_48,(ProfileDrawInfo *)
-                                               (*(longlong *)(&DAT_144183830 + lVar1) + uVar4),
-                                      fVar10,iVar5,(float *)0x0,uVar3);
+          fVar7 = RB_DrawProfile2Row(local_48,(ProfileDrawInfo *)
+                                              (*(longlong *)(&DAT_144183830 + lVar1) + uVar4),fVar7,
+                                     time_delta,(float *)0x0,uVar3);
           uVar3 = (int)uVar2 + 1;
           uVar2 = (ulonglong)uVar3;
           uVar4 = uVar4 + 0xc;
@@ -1445,12 +1449,13 @@ void __cdecl RB_DrawProfile2Overlay(GfxCmdBufContext *param_1)
                            ,ASSERT_TYPE_ASSERT,"(profSettings->infoCount > 0)","%s");
       }
       if ((profile2->current).integer == 2) {
-        local_48[0].source = param_1->source;
-        local_48[0].state = param_1->state;
-        RB_DrawProfile2_FX(local_48,(ProfileSettings *)(&UNK_144183828 + lVar1),fVar10,iVar6,uVar8);
+        local_48[0].source = gfxContext->source;
+        local_48[0].state = gfxContext->state;
+        RB_DrawProfile2_FX(local_48,(ProfileSettings *)(&UNK_144183828 + lVar1),fVar7,time_delta_00,
+                           history_index);
       }
-      local_48[0].source = param_1->source;
-      local_48[0].state = param_1->state;
+      local_48[0].source = gfxContext->source;
+      local_48[0].state = gfxContext->state;
       RB_EndSurfaceIfNeeded(local_48);
     }
   }
@@ -1460,15 +1465,15 @@ void __cdecl RB_DrawProfile2Overlay(GfxCmdBufContext *param_1)
 
 // 1423E7CC0  CompareSelfTimes  (gfx_d3d/rb_drawprofile.cpp:818)
 
-int __cdecl CompareSelfTimes(void *param_1,void *param_2)
+int __cdecl CompareSelfTimes(void *e0,void *e1)
 
 {
   int iVar1;
   
-  iVar1 = drawProfGlob.global[*(int *)param_2].read.self.value[0] -
-          drawProfGlob.global[*(int *)param_1].read.self.value[0];
+  iVar1 = drawProfGlob.global[*(int *)e1].read.self.value[0] -
+          drawProfGlob.global[*(int *)e0].read.self.value[0];
   if (iVar1 == 0) {
-    iVar1 = *(int *)param_2 - *(int *)param_1;
+    iVar1 = *(int *)e1 - *(int *)e0;
   }
   return iVar1;
 }
@@ -1476,15 +1481,15 @@ int __cdecl CompareSelfTimes(void *param_1,void *param_2)
 
 // 1423E7D00  CompareTotalTimes  (gfx_d3d/rb_drawprofile.cpp:830)
 
-int __cdecl CompareTotalTimes(void *param_1,void *param_2)
+int __cdecl CompareTotalTimes(void *e0,void *e1)
 
 {
   int iVar1;
   
-  iVar1 = drawProfGlob.global[*(int *)param_2].read.total.value[0] -
-          drawProfGlob.global[*(int *)param_1].read.total.value[0];
+  iVar1 = drawProfGlob.global[*(int *)e1].read.total.value[0] -
+          drawProfGlob.global[*(int *)e0].read.total.value[0];
   if (iVar1 == 0) {
-    iVar1 = *(int *)param_2 - *(int *)param_1;
+    iVar1 = *(int *)e1 - *(int *)e0;
   }
   return iVar1;
 }
@@ -1492,15 +1497,15 @@ int __cdecl CompareTotalTimes(void *param_1,void *param_2)
 
 // 1423E7B80  CompareAvgTotalTimes  (gfx_d3d/rb_drawprofile.cpp:842)
 
-int __cdecl CompareAvgTotalTimes(void *param_1,void *param_2)
+int __cdecl CompareAvgTotalTimes(void *e0,void *e1)
 
 {
   int iVar1;
   int iVar2;
   double dVar3;
   
-  iVar1 = *(int *)param_1;
-  iVar2 = *(int *)param_2;
+  iVar1 = *(int *)e0;
+  iVar2 = *(int *)e1;
   dVar3 = (double)drawProfGlob.global[iVar1].sequence * drawProfGlob.global[iVar2].totalClks -
           (double)drawProfGlob.global[iVar2].sequence * drawProfGlob.global[iVar1].totalClks;
   if (dVar3 < 0.0) {
@@ -1515,34 +1520,34 @@ int __cdecl CompareAvgTotalTimes(void *param_1,void *param_2)
 
 // 1423E7C60  CompareMaxTimes  (gfx_d3d/rb_drawprofile.cpp:856)
 
-int __cdecl CompareMaxTimes(void *param_1,void *param_2)
+int __cdecl CompareMaxTimes(void *e0,void *e1)
 
 {
   double dVar1;
   
-  dVar1 = (double)(int)(drawProfGlob.global[*(int *)param_2].max.value[0] -
-                       drawProfGlob.global[*(int *)param_1].max.value[0]);
+  dVar1 = (double)(int)(drawProfGlob.global[*(int *)e1].max.value[0] -
+                       drawProfGlob.global[*(int *)e0].max.value[0]);
   if (dVar1 < 0.0) {
     return -1;
   }
   if (0.0 < dVar1) {
     return 1;
   }
-  return *(int *)param_2 - *(int *)param_1;
+  return *(int *)e1 - *(int *)e0;
 }
 
 
 // 1423E7B00  CompareAvgSelfTimes  (gfx_d3d/rb_drawprofile.cpp:870)
 
-int __cdecl CompareAvgSelfTimes(void *param_1,void *param_2)
+int __cdecl CompareAvgSelfTimes(void *e0,void *e1)
 
 {
   int iVar1;
   int iVar2;
   double dVar3;
   
-  iVar1 = *(int *)param_1;
-  iVar2 = *(int *)param_2;
+  iVar1 = *(int *)e0;
+  iVar2 = *(int *)e1;
   dVar3 = (double)drawProfGlob.global[iVar1].sequence * drawProfGlob.global[iVar2].selfClks -
           (double)drawProfGlob.global[iVar2].sequence * drawProfGlob.global[iVar1].selfClks;
   if (dVar3 < 0.0) {
@@ -1557,20 +1562,20 @@ int __cdecl CompareAvgSelfTimes(void *param_1,void *param_2)
 
 // 1423E7C00  CompareMaxSelfTimes  (gfx_d3d/rb_drawprofile.cpp:884)
 
-int __cdecl CompareMaxSelfTimes(void *param_1,void *param_2)
+int __cdecl CompareMaxSelfTimes(void *e0,void *e1)
 
 {
   double dVar1;
   
-  dVar1 = (double)(int)(drawProfGlob.global[*(int *)param_2].maxSelf.value[0] -
-                       drawProfGlob.global[*(int *)param_1].maxSelf.value[0]);
+  dVar1 = (double)(int)(drawProfGlob.global[*(int *)e1].maxSelf.value[0] -
+                       drawProfGlob.global[*(int *)e0].maxSelf.value[0]);
   if (dVar1 < 0.0) {
     return -1;
   }
   if (0.0 < dVar1) {
     return 1;
   }
-  return *(int *)param_2 - *(int *)param_1;
+  return *(int *)e1 - *(int *)e0;
 }
 
 
@@ -1623,7 +1628,7 @@ int __cdecl CompareMaxSelfTimes(void *param_1,void *param_2)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_void_ptr *param_2)
+RB_DrawSlowProfileOverlay(GfxCmdBufContext *gfxContext,_func___cdecl_int_void_ptr_void_ptr *compare)
 
 {
   undefined1 auVar1 [16];
@@ -1634,18 +1639,18 @@ RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_v
   uint uVar6;
   int *piVar7;
   longlong lVar8;
-  ulonglong uVar9;
-  float fVar10;
+  ulonglong count;
+  float fVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  GfxCmdBufSourceState *pGVar19;
-  GfxCmdBufState *pGVar20;
+  GfxCmdBufSourceState *pGVar18;
+  GfxCmdBufState *pGVar19;
   undefined1 auStackY_198 [32];
   GfxCmdBufContext local_168;
   int local_158 [4];
@@ -1666,7 +1671,7 @@ RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_v
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_198;
   iVar3 = Sys_Milliseconds();
-  auVar13 = ___xmm_00000003000000020000000100000000;
+  auVar12 = ___xmm_00000003000000020000000100000000;
   if (((prof_sortTime->current).value * 1000.0 <= (float)(iVar3 - drawProfGlob.lastSortTime)) ||
      (iVar3 - drawProfGlob.lastSortTime < 0)) {
     piVar7 = drawProfGlob.sortedProbeIndices + 8;
@@ -1675,30 +1680,30 @@ RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_v
     drawProfGlob.lastSortTime = iVar3;
     do {
       auVar1 = vpshufd_avx(ZEXT416(uVar5),0);
-      iVar3 = auVar13._0_4_;
-      iVar11 = auVar13._4_4_;
-      iVar4 = auVar13._8_4_;
-      iVar12 = auVar13._12_4_;
+      iVar3 = auVar12._0_4_;
+      iVar10 = auVar12._4_4_;
+      iVar4 = auVar12._8_4_;
+      iVar11 = auVar12._12_4_;
       piVar7[-8] = auVar1._0_4_ + iVar3;
-      piVar7[-7] = auVar1._4_4_ + iVar11;
+      piVar7[-7] = auVar1._4_4_ + iVar10;
       piVar7[-6] = auVar1._8_4_ + iVar4;
-      piVar7[-5] = auVar1._12_4_ + iVar12;
+      piVar7[-5] = auVar1._12_4_ + iVar11;
       auVar1 = vpshufd_avx(ZEXT416(uVar6 - 4),0);
       piVar7[-4] = auVar1._0_4_ + iVar3;
-      piVar7[-3] = auVar1._4_4_ + iVar11;
+      piVar7[-3] = auVar1._4_4_ + iVar10;
       piVar7[-2] = auVar1._8_4_ + iVar4;
-      piVar7[-1] = auVar1._12_4_ + iVar12;
+      piVar7[-1] = auVar1._12_4_ + iVar11;
       auVar1 = vpshufd_avx(ZEXT416(uVar6),0);
       *piVar7 = auVar1._0_4_ + iVar3;
-      piVar7[1] = auVar1._4_4_ + iVar11;
+      piVar7[1] = auVar1._4_4_ + iVar10;
       piVar7[2] = auVar1._8_4_ + iVar4;
-      piVar7[3] = auVar1._12_4_ + iVar12;
+      piVar7[3] = auVar1._12_4_ + iVar11;
       uVar5 = uVar5 + 0x10;
       auVar2 = vpshufd_avx(ZEXT416(uVar6 + 4),0);
       auVar1._0_4_ = auVar2._0_4_ + iVar3;
-      auVar1._4_4_ = auVar2._4_4_ + iVar11;
+      auVar1._4_4_ = auVar2._4_4_ + iVar10;
       auVar1._8_4_ = auVar2._8_4_ + iVar4;
-      auVar1._12_4_ = auVar2._12_4_ + iVar12;
+      auVar1._12_4_ = auVar2._12_4_ + iVar11;
       uVar6 = uVar6 + 0x10;
       *(undefined1 (*) [16])(piVar7 + 4) = auVar1;
       piVar7 = piVar7 + 0x10;
@@ -1711,23 +1716,23 @@ RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_v
         uVar5 = uVar5 + 1;
       } while ((int)uVar5 < 0x33a);
     }
-    qsort(drawProfGlob.sortedProbeIndices,0x33a,4,(_PtFuncCompare *)param_2);
+    qsort(drawProfGlob.sortedProbeIndices,0x33a,4,(_PtFuncCompare *)compare);
   }
-  local_168.source = param_1->source;
-  local_168.state = param_1->state;
+  local_168.source = gfxContext->source;
+  local_168.state = gfxContext->state;
   RB_DrawAllProfileBackgrounds
             (&local_168,(ProfileSettings *)0x0,(profile_rowcount->current).integer);
-  pGVar19 = param_1->source;
-  pGVar20 = param_1->state;
-  local_168.source = pGVar19;
-  local_168.state = pGVar20;
+  pGVar18 = gfxContext->source;
+  pGVar19 = gfxContext->state;
+  local_168.source = pGVar18;
+  local_168.state = pGVar19;
   RB_EndSurfaceIfNeeded(&local_168);
   piVar7 = local_158;
-  fVar17 = 14.5;
-  fVar15 = 104.0;
+  fVar16 = 14.5;
+  fVar14 = 104.0;
   iVar3 = 0;
   local_158[0] = *(int *)(_prof_probe + 0x28);
-  fVar10 = drawProfGlob.fontWidth * 14.5;
+  fVar9 = drawProfGlob.fontWidth * 14.5;
   local_158[1] = *(undefined4 *)(DAT_1526fbbf8 + 0x28);
   local_158[2] = *(undefined4 *)(DAT_1526fbc00 + 0x28);
   local_158[3] = *(undefined4 *)(DAT_1526fbc08 + 0x28);
@@ -1743,66 +1748,66 @@ RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_v
   local_124 = *(undefined4 *)(DAT_1526fbc58 + 0x28);
   local_120 = *(undefined4 *)(DAT_1526fbc60 + 0x28);
   local_11c = *(undefined4 *)(DAT_1526fbc68 + 0x28);
-  fVar16 = (float)(vidConfig.displayHeight - 0x62);
+  fVar15 = (float)(vidConfig.displayHeight - 0x62);
   do {
-    iVar11 = *piVar7;
-    if (iVar11 != 0) {
-      iVar4 = Profile_GetEnumParity(iVar11);
-      local_168.source = pGVar19;
-      local_168.state = pGVar20;
+    iVar10 = *piVar7;
+    if (iVar10 != 0) {
+      iVar4 = Profile_GetEnumParity(iVar10);
+      local_168.source = pGVar18;
+      local_168.state = pGVar19;
       RB_DrawProfileHistoryGraph
-                (&local_168,&drawProfGlob.global[iVar11].read,iVar4,iVar3,fVar10,fVar16);
-      fVar10 = fVar10 + fVar15;
+                (&local_168,&drawProfGlob.global[iVar10].read,iVar4,iVar3,fVar9,fVar15);
+      fVar9 = fVar9 + fVar14;
     }
     iVar3 = iVar3 + 1;
     piVar7 = piVar7 + 1;
   } while (iVar3 < 0x10);
   piVar7 = local_158;
-  fVar18 = 0.5;
-  fVar16 = (float)(vidConfig.displayHeight - 0x62);
-  auVar14 = ZEXT464((uint)(drawProfGlob.fontWidth * fVar17));
-  fVar17 = 100.0;
+  fVar17 = 0.5;
+  fVar15 = (float)(vidConfig.displayHeight - 0x62);
+  auVar13 = ZEXT464((uint)(drawProfGlob.fontWidth * fVar16));
+  fVar16 = 100.0;
   lVar8 = 0x10;
-  fVar10 = drawProfGlob.fontWidth;
+  fVar9 = drawProfGlob.fontWidth;
   do {
     if (*piVar7 != 0) {
-      auVar13._4_8_ = SUB128(ZEXT812(0),4);
-      auVar13._0_4_ = fVar17 / fVar10 + fVar18;
-      auVar13._12_4_ = 0;
-      auVar13 = vroundss_avx(ZEXT416(0) << 0x20,auVar13,1);
-      uVar9 = (ulonglong)((int)auVar13._0_4_ + 1);
-      if (100 < uVar9) {
+      auVar12._4_8_ = SUB128(ZEXT812(0),4);
+      auVar12._0_4_ = fVar16 / fVar9 + fVar17;
+      auVar12._12_4_ = 0;
+      auVar12 = vroundss_avx(ZEXT416(0) << 0x20,auVar12,1);
+      count = (ulonglong)((int)auVar12._0_4_ + 1);
+      if (100 < count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x138
                            ,ASSERT_TYPE_ASSERT,
                            "(charLimit <= ( sizeof( *array_counter( label ) ) + 0 ))","%s");
       }
-      Core_strncpy_truncate(local_118,100,*(char **)(&prof_enumNames + (longlong)*piVar7 * 8),uVar9)
+      Core_strncpy_truncate(local_118,100,*(char **)(&prof_enumNames + (longlong)*piVar7 * 8),count)
       ;
-      local_168.source = pGVar19;
-      local_168.state = pGVar20;
-      RB_DrawText(&local_168,local_118,drawProfGlob.font,auVar14._0_4_,fVar16,
+      local_168.source = pGVar18;
+      local_168.state = pGVar19;
+      RB_DrawText(&local_168,local_118,drawProfGlob.font,auVar13._0_4_,fVar15,
                   drawProfGlob.textColorList[0]);
-      auVar14 = ZEXT464((uint)(auVar14._0_4_ + fVar15));
-      fVar10 = drawProfGlob.fontWidth;
+      auVar13 = ZEXT464((uint)(auVar13._0_4_ + fVar14));
+      fVar9 = drawProfGlob.fontWidth;
     }
     piVar7 = piVar7 + 1;
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
-  local_168.source = pGVar19;
-  local_168.state = pGVar20;
+  local_168.source = pGVar18;
+  local_168.state = pGVar19;
   RB_EndSurfaceIfNeeded(&local_168);
-  local_168.source = pGVar19;
-  local_168.state = pGVar20;
-  fVar10 = RB_DrawProfileLabels(&local_168);
+  local_168.source = pGVar18;
+  local_168.state = pGVar19;
+  fVar9 = RB_DrawProfileLabels(&local_168);
   piVar7 = drawProfGlob.sortedProbeIndices;
   g_tally = 0.0;
   iVar3 = 0;
   if (0 < (profile_rowcount->current).integer) {
     do {
-      local_168.source = pGVar19;
-      local_168.state = pGVar20;
-      fVar10 = RB_DrawProfileRow(&local_168,*piVar7,0,fVar10);
+      local_168.source = pGVar18;
+      local_168.state = pGVar19;
+      fVar9 = RB_DrawProfileRow(&local_168,*piVar7,0,fVar9);
       piVar7 = piVar7 + 1;
       iVar3 = iVar3 + 1;
     } while (iVar3 < (profile_rowcount->current).integer);
@@ -1813,14 +1818,14 @@ RB_DrawSlowProfileOverlay(GfxCmdBufContext *param_1,_func___cdecl_int_void_ptr_v
 
 // 1423E7D40  RB_AddProfileThread  (gfx_d3d/rb_drawprofile.cpp:924)
 
-void __cdecl RB_AddProfileThread(int param_1)
+void __cdecl RB_AddProfileThread(int threadContext)
 
 {
   ProfileStack *pPVar1;
   ProfileAtom *pPVar2;
   ProfileAtom *pPVar3;
   
-  pPVar1 = Profile_GetStackForContext(param_1);
+  pPVar1 = Profile_GetStackForContext(threadContext);
   pPVar2 = &drawProfGlob.global[0].read.self;
   pPVar3 = &pPVar1->prof_array[0].read.total;
   do {
@@ -1915,32 +1920,32 @@ bool __cdecl RB_IsUsingAnyProfile(void)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_DrawProfile(GfxCmdBufContext *param_1)
+void __cdecl RB_DrawProfile(GfxCmdBufContext *gfxContext)
 
 {
-  dvar_t *pdVar1;
-  int iVar2;
-  int iVar3;
-  longlong lVar4;
-  ProfileStack *pPVar5;
-  uint *puVar6;
-  longlong *plVar7;
-  ProfileReadable *pPVar8;
-  uint uVar9;
-  ProfileAtom *pPVar11;
-  ProfileAtom *pPVar12;
-  int *piVar13;
-  ulonglong uVar14;
-  longlong lVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  undefined1 auVar18 [64];
-  float fVar19;
-  float fVar20;
-  GfxCmdBufSourceState *pGVar21;
-  GfxCmdBufState *pGVar22;
-  float fVar23;
-  float fVar24;
+  dvar_t *dvar;
+  int iVar1;
+  int parity;
+  longlong lVar2;
+  ProfileStack *pPVar3;
+  uint *puVar4;
+  longlong *plVar5;
+  ProfileReadable *pPVar6;
+  uint uVar7;
+  ProfileAtom *pPVar9;
+  ProfileAtom *pPVar10;
+  int *piVar11;
+  ulonglong uVar12;
+  longlong lVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [64];
+  float fVar17;
+  float fVar18;
+  GfxCmdBufSourceState *pGVar19;
+  GfxCmdBufState *pGVar20;
+  float fVar21;
+  float fVar22;
   undefined1 auStackY_288 [32];
   GfxCmdBufContext local_248;
   GfxCmdBufContext GStack_238;
@@ -1973,111 +1978,111 @@ void __cdecl RB_DrawProfile(GfxCmdBufContext *param_1)
   undefined4 uStack_10c;
   char acStack_108 [112];
   ulonglong local_98;
-  ulonglong uVar10;
+  ulonglong uVar8;
   
-  pdVar1 = profile;
+  dvar = profile;
   local_98 = __security_cookie ^ (ulonglong)auStackY_288;
   if ((profile->current).integer != 0) {
-    uVar14 = 0;
+    uVar12 = 0;
     if ((profile->current).integer == 1) {
-      plVar7 = (longlong *)&prof_probe;
-      uVar10 = uVar14;
+      plVar5 = (longlong *)&prof_probe;
+      uVar8 = uVar12;
       do {
-        if (*(int *)(*plVar7 + 0x28) != 0) goto LAB_1423e9338;
-        uVar9 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar9;
-        plVar7 = plVar7 + 1;
-      } while (uVar9 < 0x10);
+        if (*(int *)(*plVar5 + 0x28) != 0) goto LAB_1423e9338;
+        uVar7 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar7;
+        plVar5 = plVar5 + 1;
+      } while (uVar7 < 0x10);
     }
     else {
 LAB_1423e9338:
       if ((profile_thread->modified == false) && (profile->modified == false)) {
-        pPVar8 = &drawProfGlob.global[0].read;
-        lVar4 = 0x33a;
+        pPVar6 = &drawProfGlob.global[0].read;
+        lVar2 = 0x33a;
         do {
-          pPVar8->hits = 0;
-          pPVar8->total = (uint  [1])0x0;
-          (pPVar8->self).value[0] = 0;
-          pPVar8 = (ProfileReadable *)((longlong)(pPVar8 + 4) + 8);
-          lVar4 = lVar4 + -1;
-        } while (lVar4 != 0);
+          pPVar6->hits = 0;
+          pPVar6->total = (uint  [1])0x0;
+          (pPVar6->self).value[0] = 0;
+          pPVar6 = (ProfileReadable *)((longlong)(pPVar6 + 4) + 8);
+          lVar2 = lVar2 + -1;
+        } while (lVar2 != 0);
       }
       else {
         memset(drawProfGlob.global,0,0xb4b0);
-        pPVar11 = &drawProfGlob.global[0].min;
-        lVar4 = 0x33a;
+        pPVar9 = &drawProfGlob.global[0].min;
+        lVar2 = 0x33a;
         do {
-          pPVar11->value[0] = 0xffffffff;
-          pPVar11 = pPVar11 + 0xe;
-          lVar4 = lVar4 + -1;
-        } while (lVar4 != 0);
-        Dvar_ClearModified(pdVar1);
+          pPVar9->value[0] = 0xffffffff;
+          pPVar9 = pPVar9 + 0xe;
+          lVar2 = lVar2 + -1;
+        } while (lVar2 != 0);
+        Dvar_ClearModified(dvar);
         Dvar_ClearModified(profile_thread);
       }
-      iVar2 = Profile_GetDisplayThread();
-      if (iVar2 < gfxCfg.threadContextCount) {
-        RB_AddProfileThread(iVar2);
+      iVar1 = Profile_GetDisplayThread();
+      if (iVar1 < gfxCfg.threadContextCount) {
+        RB_AddProfileThread(iVar1);
       }
       else {
-        uVar10 = uVar14;
+        uVar8 = uVar12;
         if (0 < gfxCfg.threadContextCount) {
           do {
-            pPVar5 = Profile_GetStackForContext((int)uVar10);
-            pPVar12 = &drawProfGlob.global[0].read.self;
-            pPVar11 = &pPVar5->prof_array[0].read.total;
+            pPVar3 = Profile_GetStackForContext((int)uVar8);
+            pPVar10 = &drawProfGlob.global[0].read.self;
+            pPVar9 = &pPVar3->prof_array[0].read.total;
             do {
-              pPVar12[-0xb] =
+              pPVar10[-0xb] =
                    (ProfileAtom)
-                   (*(int *)(pPVar12 + -0xb) + ((ProfileReadable *)(pPVar11 + -1))->hits);
-              pPVar12->value[0] = pPVar12->value[0] + pPVar11[1].value[0];
-              pPVar12[-1].value[0] = pPVar12[-1].value[0] + pPVar11->value[0];
-              *(double *)(pPVar12 + -8) = (double)pPVar11[1].value[0] + *(double *)(pPVar12 + -8);
-              *(double *)(pPVar12 + -10) = (double)pPVar11->value[0] + *(double *)(pPVar12 + -10);
-              ((ProfileReadable *)(pPVar12 + -2))->hits =
-                   ((ProfileReadable *)(pPVar12 + -2))->hits +
-                   ((ProfileReadable *)(pPVar11 + -1))->hits;
-              pPVar12 = pPVar12 + 0xe;
-              pPVar11 = pPVar11 + 10;
-            } while ((longlong)pPVar12 < 0x1544a76e8);
-            uVar9 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar9;
-          } while ((int)uVar9 < gfxCfg.threadContextCount);
+                   (*(int *)(pPVar10 + -0xb) + ((ProfileReadable *)(pPVar9 + -1))->hits);
+              pPVar10->value[0] = pPVar10->value[0] + pPVar9[1].value[0];
+              pPVar10[-1].value[0] = pPVar10[-1].value[0] + pPVar9->value[0];
+              *(double *)(pPVar10 + -8) = (double)pPVar9[1].value[0] + *(double *)(pPVar10 + -8);
+              *(double *)(pPVar10 + -10) = (double)pPVar9->value[0] + *(double *)(pPVar10 + -10);
+              ((ProfileReadable *)(pPVar10 + -2))->hits =
+                   ((ProfileReadable *)(pPVar10 + -2))->hits +
+                   ((ProfileReadable *)(pPVar9 + -1))->hits;
+              pPVar10 = pPVar10 + 0xe;
+              pPVar9 = pPVar9 + 10;
+            } while ((longlong)pPVar10 < 0x1544a76e8);
+            uVar7 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar7;
+          } while ((int)uVar7 < gfxCfg.threadContextCount);
         }
       }
-      puVar6 = &drawProfGlob.global[0].maxHits;
+      puVar4 = &drawProfGlob.global[0].maxHits;
       do {
-        ((ProfileReadableGlobal *)(puVar6 + -7))->sequence =
-             ((ProfileReadableGlobal *)(puVar6 + -7))->sequence + 1;
-        uVar9 = ((ProfileAtom *)(puVar6 + 4))->value[0];
-        if (((ProfileAtom *)(puVar6 + 2))->value[0] < uVar9) {
-          ((ProfileAtom *)(puVar6 + 2))->value[0] = uVar9;
+        ((ProfileReadableGlobal *)(puVar4 + -7))->sequence =
+             ((ProfileReadableGlobal *)(puVar4 + -7))->sequence + 1;
+        uVar7 = ((ProfileAtom *)(puVar4 + 4))->value[0];
+        if (((ProfileAtom *)(puVar4 + 2))->value[0] < uVar7) {
+          ((ProfileAtom *)(puVar4 + 2))->value[0] = uVar7;
         }
-        if (uVar9 < ((ProfileAtom *)(puVar6 + 1))->value[0]) {
-          ((ProfileAtom *)(puVar6 + 1))->value[0] = uVar9;
+        if (uVar7 < ((ProfileAtom *)(puVar4 + 1))->value[0]) {
+          ((ProfileAtom *)(puVar4 + 1))->value[0] = uVar7;
         }
-        if (*puVar6 < ((ProfileReadable *)(puVar6 + 3))->hits) {
-          *puVar6 = ((ProfileReadable *)(puVar6 + 3))->hits;
+        if (*puVar4 < ((ProfileReadable *)(puVar4 + 3))->hits) {
+          *puVar4 = ((ProfileReadable *)(puVar4 + 3))->hits;
         }
-        if (((ProfileAtom *)(puVar6 + -1))->value[0] < ((ProfileAtom *)(puVar6 + 5))->value[0]) {
-          ((ProfileAtom *)(puVar6 + -1))->value[0] = ((ProfileAtom *)(puVar6 + 5))->value[0];
+        if (((ProfileAtom *)(puVar4 + -1))->value[0] < ((ProfileAtom *)(puVar4 + 5))->value[0]) {
+          ((ProfileAtom *)(puVar4 + -1))->value[0] = ((ProfileAtom *)(puVar4 + 5))->value[0];
         }
-        puVar6 = puVar6 + 0xe;
-      } while ((longlong)puVar6 < 0x1544a76d4);
-      local_248.source = param_1->source;
-      local_248.state = param_1->state;
+        puVar4 = puVar4 + 0xe;
+      } while ((longlong)puVar4 < 0x1544a76d4);
+      local_248.source = gfxContext->source;
+      local_248.state = gfxContext->state;
       RB_EndSurfaceIfNeeded(&local_248);
       switch((profile->current).integer) {
       case 1:
-        pGVar21 = param_1->source;
-        pGVar22 = param_1->state;
-        GStack_1d8.source = pGVar21;
-        GStack_1d8.state = pGVar22;
+        pGVar19 = gfxContext->source;
+        pGVar20 = gfxContext->state;
+        GStack_1d8.source = pGVar19;
+        GStack_1d8.state = pGVar20;
         RB_EndSurfaceIfNeeded(&GStack_1d8);
-        piVar13 = aiStack_148;
-        fVar23 = 14.5;
-        fVar19 = 104.0;
+        piVar11 = aiStack_148;
+        fVar21 = 14.5;
+        fVar17 = 104.0;
         aiStack_148[0] = *(int *)(_prof_probe + 0x28);
-        fVar16 = drawProfGlob.fontWidth * 14.5;
+        fVar14 = drawProfGlob.fontWidth * 14.5;
         aiStack_148[1] = *(undefined4 *)(DAT_1526fbbf8 + 0x28);
         aiStack_148[2] = *(undefined4 *)(DAT_1526fbc00 + 0x28);
         aiStack_148[3] = *(undefined4 *)(DAT_1526fbc08 + 0x28);
@@ -2093,86 +2098,86 @@ LAB_1423e9338:
         uStack_114 = *(undefined4 *)(DAT_1526fbc58 + 0x28);
         uStack_110 = *(undefined4 *)(DAT_1526fbc60 + 0x28);
         uStack_10c = *(undefined4 *)(DAT_1526fbc68 + 0x28);
-        fVar20 = (float)(vidConfig.displayHeight - 0x62);
+        fVar18 = (float)(vidConfig.displayHeight - 0x62);
         do {
-          iVar2 = *piVar13;
-          if (iVar2 != 0) {
-            iVar3 = Profile_GetEnumParity(iVar2);
-            GStack_1c8.source = pGVar21;
-            GStack_1c8.state = pGVar22;
+          iVar1 = *piVar11;
+          if (iVar1 != 0) {
+            parity = Profile_GetEnumParity(iVar1);
+            GStack_1c8.source = pGVar19;
+            GStack_1c8.state = pGVar20;
             RB_DrawProfileHistoryGraph
-                      (&GStack_1c8,&drawProfGlob.global[iVar2].read,iVar3,(int)uVar14,fVar16,fVar20)
-            ;
-            fVar16 = fVar16 + fVar19;
+                      (&GStack_1c8,&drawProfGlob.global[iVar1].read,parity,(int)uVar12,fVar14,fVar18
+                      );
+            fVar14 = fVar14 + fVar17;
           }
-          uVar9 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar9;
-          piVar13 = piVar13 + 1;
-        } while ((int)uVar9 < 0x10);
-        piVar13 = aiStack_148;
-        fVar24 = 0.5;
-        auVar18 = ZEXT464((uint)(drawProfGlob.fontWidth * fVar23));
-        fVar23 = 100.0;
-        fVar20 = (float)(vidConfig.displayHeight - 0x62);
-        lVar4 = 0x10;
-        fVar16 = drawProfGlob.fontWidth;
+          uVar7 = (int)uVar12 + 1;
+          uVar12 = (ulonglong)uVar7;
+          piVar11 = piVar11 + 1;
+        } while ((int)uVar7 < 0x10);
+        piVar11 = aiStack_148;
+        fVar22 = 0.5;
+        auVar16 = ZEXT464((uint)(drawProfGlob.fontWidth * fVar21));
+        fVar21 = 100.0;
+        fVar18 = (float)(vidConfig.displayHeight - 0x62);
+        lVar2 = 0x10;
+        fVar14 = drawProfGlob.fontWidth;
         do {
-          if (*piVar13 != 0) {
-            auVar17._4_8_ = SUB128(ZEXT812(0),4);
-            auVar17._0_4_ = fVar23 / fVar16 + fVar24;
-            auVar17._12_4_ = 0;
-            auVar17 = vroundss_avx(ZEXT416(0) << 0x20,auVar17,1);
-            uVar14 = (ulonglong)((int)auVar17._0_4_ + 1);
-            if (100 < uVar14) {
+          if (*piVar11 != 0) {
+            auVar15._4_8_ = SUB128(ZEXT812(0),4);
+            auVar15._0_4_ = fVar21 / fVar14 + fVar22;
+            auVar15._12_4_ = 0;
+            auVar15 = vroundss_avx(ZEXT416(0) << 0x20,auVar15,1);
+            uVar12 = (ulonglong)((int)auVar15._0_4_ + 1);
+            if (100 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp"
                                  ,0x138,ASSERT_TYPE_ASSERT,
                                  "(charLimit <= ( sizeof( *array_counter( label ) ) + 0 ))","%s");
             }
             Core_strncpy_truncate
-                      (acStack_108,100,*(char **)(&prof_enumNames + (longlong)*piVar13 * 8),uVar14);
-            GStack_1b8.source = pGVar21;
-            GStack_1b8.state = pGVar22;
-            RB_DrawText(&GStack_1b8,acStack_108,drawProfGlob.font,auVar18._0_4_,fVar20,
+                      (acStack_108,100,*(char **)(&prof_enumNames + (longlong)*piVar11 * 8),uVar12);
+            GStack_1b8.source = pGVar19;
+            GStack_1b8.state = pGVar20;
+            RB_DrawText(&GStack_1b8,acStack_108,drawProfGlob.font,auVar16._0_4_,fVar18,
                         drawProfGlob.textColorList[0]);
-            auVar18 = ZEXT464((uint)(auVar18._0_4_ + fVar19));
-            fVar16 = drawProfGlob.fontWidth;
+            auVar16 = ZEXT464((uint)(auVar16._0_4_ + fVar17));
+            fVar14 = drawProfGlob.fontWidth;
           }
-          piVar13 = piVar13 + 1;
-          lVar4 = lVar4 + -1;
-        } while (lVar4 != 0);
-        GStack_1a8.source = pGVar21;
-        GStack_1a8.state = pGVar22;
+          piVar11 = piVar11 + 1;
+          lVar2 = lVar2 + -1;
+        } while (lVar2 != 0);
+        GStack_1a8.source = pGVar19;
+        GStack_1a8.state = pGVar20;
         RB_EndSurfaceIfNeeded(&GStack_1a8);
         break;
       case 2:
-        GStack_238.source = param_1->source;
-        GStack_238.state = param_1->state;
+        GStack_238.source = gfxContext->source;
+        GStack_238.state = gfxContext->state;
         RB_DrawSlowProfileOverlay(&GStack_238,CompareSelfTimes);
         break;
       case 3:
-        GStack_228.source = param_1->source;
-        GStack_228.state = param_1->state;
+        GStack_228.source = gfxContext->source;
+        GStack_228.state = gfxContext->state;
         RB_DrawSlowProfileOverlay(&GStack_228,CompareTotalTimes);
         break;
       case 4:
-        GStack_218.source = param_1->source;
-        GStack_218.state = param_1->state;
+        GStack_218.source = gfxContext->source;
+        GStack_218.state = gfxContext->state;
         RB_DrawSlowProfileOverlay(&GStack_218,CompareAvgSelfTimes);
         break;
       case 5:
-        GStack_208.source = param_1->source;
-        GStack_208.state = param_1->state;
+        GStack_208.source = gfxContext->source;
+        GStack_208.state = gfxContext->state;
         RB_DrawSlowProfileOverlay(&GStack_208,CompareAvgTotalTimes);
         break;
       case 6:
-        GStack_1f8.source = param_1->source;
-        GStack_1f8.state = param_1->state;
+        GStack_1f8.source = gfxContext->source;
+        GStack_1f8.state = gfxContext->state;
         RB_DrawSlowProfileOverlay(&GStack_1f8,CompareMaxTimes);
         break;
       case 7:
-        GStack_1e8.source = param_1->source;
-        GStack_1e8.state = param_1->state;
+        GStack_1e8.source = gfxContext->source;
+        GStack_1e8.state = gfxContext->state;
         RB_DrawSlowProfileOverlay(&GStack_1e8,CompareMaxSelfTimes);
         break;
       default:
@@ -2182,38 +2187,37 @@ LAB_1423e9338:
                              0x43b,ASSERT_TYPE_ASSERT,
                              "(profile->current.integer != PROFPAGE_DISABLED)","%s");
         }
-        local_198.source = param_1->source;
-        local_198.state = param_1->state;
-        lVar4 = (longlong)(profile->current).integer + -8;
-        lVar15 = lVar4 * 0x58;
+        local_198.source = gfxContext->source;
+        local_198.state = gfxContext->state;
+        lVar2 = (longlong)(profile->current).integer + -8;
+        lVar13 = lVar2 * 0x58;
         RB_DrawAllProfileBackgrounds
-                  (&local_198,(ProfileSettings *)(&s_profileArrays + lVar15),
-                   *(int *)(&DAT_1441829b0 + lVar15));
-        local_188.source = param_1->source;
-        local_188.state = param_1->state;
-        RB_DrawProfileHistory(&local_188,(ProfileSettings *)(&s_profileArrays + lVar15));
-        local_178.source = param_1->source;
-        local_178.state = param_1->state;
-        fVar16 = RB_DrawProfileLabels(&local_178);
+                  (&local_198,(ProfileSettings *)(&s_profileArrays + lVar13),
+                   *(int *)(&DAT_1441829b0 + lVar13));
+        local_188.source = gfxContext->source;
+        local_188.state = gfxContext->state;
+        RB_DrawProfileHistory(&local_188,(ProfileSettings *)(&s_profileArrays + lVar13));
+        local_178.source = gfxContext->source;
+        local_178.state = gfxContext->state;
+        fVar14 = RB_DrawProfileLabels(&local_178);
         g_tally = 0.0;
-        uVar10 = uVar14;
-        if (0 < *(int *)(&DAT_1441829b0 + lVar15)) {
+        uVar8 = uVar12;
+        if (0 < *(int *)(&DAT_1441829b0 + lVar13)) {
           do {
-            local_168.source = param_1->source;
-            local_168.state = param_1->state;
-            fVar16 = RB_DrawProfileRow(&local_168,
-                                       *(int *)((&PTR_s_profileMain_1441829a8)[lVar4 * 0xb] + uVar10
-                                               ),
-                                       *(int *)((&PTR_s_profileMain_1441829a8)[lVar4 * 0xb] +
-                                               uVar10 + 4),fVar16);
-            uVar9 = (int)uVar14 + 1;
-            uVar14 = (ulonglong)uVar9;
-            uVar10 = uVar10 + 0xc;
-          } while ((int)uVar9 < *(int *)(&DAT_1441829b0 + lVar15));
+            local_168.source = gfxContext->source;
+            local_168.state = gfxContext->state;
+            fVar14 = RB_DrawProfileRow(&local_168,
+                                       *(int *)((&PTR_s_profileMain_1441829a8)[lVar2 * 0xb] + uVar8)
+                                       ,*(int *)((&PTR_s_profileMain_1441829a8)[lVar2 * 0xb] +
+                                                uVar8 + 4),fVar14);
+            uVar7 = (int)uVar12 + 1;
+            uVar12 = (ulonglong)uVar7;
+            uVar8 = uVar8 + 0xc;
+          } while ((int)uVar7 < *(int *)(&DAT_1441829b0 + lVar13));
         }
       }
-      local_158.source = param_1->source;
-      local_158.state = param_1->state;
+      local_158.source = gfxContext->source;
+      local_158.state = gfxContext->state;
       RB_EndSurfaceIfNeeded(&local_158);
     }
   }
@@ -2239,14 +2243,14 @@ LAB_1423e9338:
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_DrawProfile2(GfxCmdBufContext *param_1)
+void __cdecl RB_DrawProfile2(GfxCmdBufContext *gfxContext)
 
 {
   GfxCmdBufContext local_18;
   
   if ((profile2->current).integer != 0) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_DrawProfile2Overlay(&local_18);
   }
   return;
@@ -2289,7 +2293,7 @@ void __cdecl RB_DrawProfile2(GfxCmdBufContext *param_1)
 
 void __cdecl
 RB_DrawProfileScriptLine
-          (GfxCmdBufContext *param_1,scrContext_t *param_2,int param_3,float param_4,int param_5)
+          (GfxCmdBufContext *gfxContext,scrContext_t *scrContext,int profileIndex,float y,int tab)
 
 {
   GfxColor GVar1;
@@ -2303,56 +2307,56 @@ RB_DrawProfileScriptLine
   GfxCmdBufContext local_68;
   GfxCmdBufContext local_58 [4];
   
-  pPVar2 = ScriptContext_GetProfileConst(param_2);
-  if (pPVar2->profileScriptNames[param_3][0] == '\0') {
+  pPVar2 = ScriptContext_GetProfileConst(scrContext);
+  if (pPVar2->profileScriptNames[profileIndex][0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(name[0])","%s");
   }
-  local_b8.source = param_1->source;
-  local_b8.state = param_1->state;
-  RB_DrawStretchPic(&local_b8,rgp.whiteMaterial,drawProfGlob.fontWidth * 14.5,param_4 + 1.0,
+  local_b8.source = gfxContext->source;
+  local_b8.state = gfxContext->state;
+  RB_DrawStretchPic(&local_b8,rgp.whiteMaterial,drawProfGlob.fontWidth * 14.5,y + 1.0,
                     drawProfGlob.fontWidth * 114.0,drawProfGlob.fontHeight - 2.0,0.0,0.0,1.0,1.0,
                     0xa5000000,GFX_PRIM_STATS_DEBUG);
   GVar1 = drawProfGlob.textColorList[0];
   pcVar3 = va("%02d");
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
   RB_DrawText(&local_a8,pcVar3,drawProfGlob.font,drawProfGlob.fontWidth * 15.0,
-              param_4 + drawProfGlob.fontHeight,GVar1);
-  local_98.source = param_1->source;
-  local_98.state = param_1->state;
-  RB_DrawText(&local_98,pPVar2->profileScriptNames[param_3],drawProfGlob.font,
-              (float)(param_5 + 0x13) * drawProfGlob.fontWidth,param_4 + drawProfGlob.fontHeight,
+              y + drawProfGlob.fontHeight,GVar1);
+  local_98.source = gfxContext->source;
+  local_98.state = gfxContext->state;
+  RB_DrawText(&local_98,pPVar2->profileScriptNames[profileIndex],drawProfGlob.font,
+              (float)(tab + 0x13) * drawProfGlob.fontWidth,y + drawProfGlob.fontHeight,
               drawProfGlob.textColorList[0]);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%6.2f");
-  local_88.source = param_1->source;
-  local_88.state = param_1->state;
+  local_88.source = gfxContext->source;
+  local_88.state = gfxContext->state;
   RB_DrawText(&local_88,pcVar3,drawProfGlob.font,drawProfGlob.fontWidth * 55.0,
-              param_4 + drawProfGlob.fontHeight,GVar1);
+              y + drawProfGlob.fontHeight,GVar1);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%6.2f");
-  local_78.source = param_1->source;
-  local_78.state = param_1->state;
+  local_78.source = gfxContext->source;
+  local_78.state = gfxContext->state;
   RB_DrawText(&local_78,pcVar3,drawProfGlob.font,drawProfGlob.fontWidth * 65.0,
-              param_4 + drawProfGlob.fontHeight,GVar1);
+              y + drawProfGlob.fontHeight,GVar1);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%6.2f");
-  local_68.source = param_1->source;
-  local_68.state = param_1->state;
+  local_68.source = gfxContext->source;
+  local_68.state = gfxContext->state;
   RB_DrawText(&local_68,pcVar3,drawProfGlob.font,drawProfGlob.fontWidth * 75.0,
-              param_4 + drawProfGlob.fontHeight,GVar1);
+              y + drawProfGlob.fontHeight,GVar1);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%8.0f");
-  local_58[0].source = param_1->source;
-  local_58[0].state = param_1->state;
+  local_58[0].source = gfxContext->source;
+  local_58[0].state = gfxContext->state;
   RB_DrawText(local_58,pcVar3,drawProfGlob.font,drawProfGlob.fontWidth * 85.0,
-              param_4 + drawProfGlob.fontHeight,GVar1);
+              y + drawProfGlob.fontHeight,GVar1);
   return;
 }
 
@@ -2393,14 +2397,14 @@ RB_DrawProfileScriptLine
 
 void __cdecl
 RB_DrawProfileScriptLineWithGraph
-          (GfxCmdBufContext *param_1,scrContext_t *param_2,int param_3,int param_4,float param_5,
-          int param_6)
+          (GfxCmdBufContext *gfxContext,scrContext_t *scrContext,int profileIndex,int column,float y
+          ,int tab)
 
 {
   GfxColor GVar1;
   ProfileScript *pPVar2;
   char *pcVar3;
-  float fVar4;
+  float avg;
   GfxCmdBufContext local_c8;
   GfxCmdBufContext local_b8;
   GfxCmdBufContext local_a8;
@@ -2410,71 +2414,71 @@ RB_DrawProfileScriptLineWithGraph
   GfxCmdBufContext local_68;
   GfxCmdBufContext local_58 [4];
   
-  pPVar2 = ScriptContext_GetProfileConst(param_2);
-  if (pPVar2->profileScriptNames[param_3][0] == '\0') {
+  pPVar2 = ScriptContext_GetProfileConst(scrContext);
+  if (pPVar2->profileScriptNames[profileIndex][0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x476,
                        ASSERT_TYPE_ASSERT,"(name[0])","%s");
   }
-  if (pPVar2->cumulative[param_3] <= 0.0) {
-    fVar4 = 0.0;
+  if (pPVar2->cumulative[profileIndex] <= 0.0) {
+    avg = 0.0;
   }
   else {
-    fVar4 = pPVar2->cumulative[param_3] / (float)pPVar2->totalCount[param_3];
+    avg = pPVar2->cumulative[profileIndex] / (float)pPVar2->totalCount[profileIndex];
   }
-  local_c8.source = param_1->source;
-  local_c8.state = param_1->state;
-  RB_DrawStretchPic(&local_c8,rgp.whiteMaterial,drawProfGlob.largeFontWidth * 14.5,param_5 + 1.0,
+  local_c8.source = gfxContext->source;
+  local_c8.state = gfxContext->state;
+  RB_DrawStretchPic(&local_c8,rgp.whiteMaterial,drawProfGlob.largeFontWidth * 14.5,y + 1.0,
                     drawProfGlob.largeFontWidth * 114.0,drawProfGlob.largeFontHeight - 2.0,0.0,0.0,
                     1.0,1.0,0xa5000000,GFX_PRIM_STATS_DEBUG);
   GVar1 = drawProfGlob.textColorList[0];
   pcVar3 = va("%02d");
-  local_b8.source = param_1->source;
-  local_b8.state = param_1->state;
-  RB_DrawText(&local_b8,pcVar3,drawProfGlob.largeFont,(float)param_4 * drawProfGlob.largeFontWidth,
-              param_5 + drawProfGlob.largeFontHeight,GVar1);
-  local_a8.source = param_1->source;
-  local_a8.state = param_1->state;
-  RB_DrawText(&local_a8,pPVar2->profileScriptNames[param_3],drawProfGlob.largeFont,
-              (float)(param_4 + 4 + param_6) * drawProfGlob.largeFontWidth,
-              param_5 + drawProfGlob.largeFontHeight,drawProfGlob.textColorList[0]);
+  local_b8.source = gfxContext->source;
+  local_b8.state = gfxContext->state;
+  RB_DrawText(&local_b8,pcVar3,drawProfGlob.largeFont,(float)column * drawProfGlob.largeFontWidth,
+              y + drawProfGlob.largeFontHeight,GVar1);
+  local_a8.source = gfxContext->source;
+  local_a8.state = gfxContext->state;
+  RB_DrawText(&local_a8,pPVar2->profileScriptNames[profileIndex],drawProfGlob.largeFont,
+              (float)(column + 4 + tab) * drawProfGlob.largeFontWidth,
+              y + drawProfGlob.largeFontHeight,drawProfGlob.textColorList[0]);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%6.2f");
-  local_98.source = param_1->source;
-  local_98.state = param_1->state;
+  local_98.source = gfxContext->source;
+  local_98.state = gfxContext->state;
   RB_DrawText(&local_98,pcVar3,drawProfGlob.largeFont,
-              (float)(param_4 + 0x28) * drawProfGlob.largeFontWidth,
-              param_5 + drawProfGlob.largeFontHeight,GVar1);
+              (float)(column + 0x28) * drawProfGlob.largeFontWidth,y + drawProfGlob.largeFontHeight,
+              GVar1);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%6.2f");
-  local_88.source = param_1->source;
-  local_88.state = param_1->state;
+  local_88.source = gfxContext->source;
+  local_88.state = gfxContext->state;
   RB_DrawText(&local_88,pcVar3,drawProfGlob.largeFont,
-              (float)(param_4 + 0x32) * drawProfGlob.largeFontWidth,
-              param_5 + drawProfGlob.largeFontHeight,GVar1);
+              (float)(column + 0x32) * drawProfGlob.largeFontWidth,y + drawProfGlob.largeFontHeight,
+              GVar1);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%6.2f");
-  local_78.source = param_1->source;
-  local_78.state = param_1->state;
+  local_78.source = gfxContext->source;
+  local_78.state = gfxContext->state;
   RB_DrawText(&local_78,pcVar3,drawProfGlob.largeFont,
-              (float)(param_4 + 0x3c) * drawProfGlob.largeFontWidth,
-              param_5 + drawProfGlob.largeFontHeight,GVar1);
+              (float)(column + 0x3c) * drawProfGlob.largeFontWidth,y + drawProfGlob.largeFontHeight,
+              GVar1);
   GVar1 = drawProfGlob.textColorList[0];
   Sys_GetValue(0);
   pcVar3 = va("%8.0f");
-  local_68.source = param_1->source;
-  local_68.state = param_1->state;
+  local_68.source = gfxContext->source;
+  local_68.state = gfxContext->state;
   RB_DrawText(&local_68,pcVar3,drawProfGlob.largeFont,
-              (float)(param_4 + 0x46) * drawProfGlob.largeFontWidth,
-              param_5 + drawProfGlob.largeFontHeight,GVar1);
-  local_58[0].source = param_1->source;
-  local_58[0].state = param_1->state;
+              (float)(column + 0x46) * drawProfGlob.largeFontWidth,y + drawProfGlob.largeFontHeight,
+              GVar1);
+  local_58[0].source = gfxContext->source;
+  local_58[0].state = gfxContext->state;
   RB_DrawProfileGraphData
-            (local_58,param_4 + 0x50,param_5,400.0,0,pPVar2->maxTime[param_3],fVar4,
-             pPVar2->history[param_3],0x40,pPVar2->historyIndex);
+            (local_58,column + 0x50,y,400.0,0,pPVar2->maxTime[profileIndex],avg,
+             pPVar2->history[profileIndex],0x40,pPVar2->historyIndex);
   return;
 }
 
@@ -2488,7 +2492,8 @@ RB_DrawProfileScriptLineWithGraph
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl RB_GetNextProfileChild(scrContext_t *param_1,int param_2,int param_3,int param_4)
+int __cdecl
+RB_GetNextProfileChild(scrContext_t *scrContext,int parentIndex,int prevChildIndex,int depth)
 
 {
   ProfileScript *pPVar1;
@@ -2497,18 +2502,18 @@ int __cdecl RB_GetNextProfileChild(scrContext_t *param_1,int param_2,int param_3
   uint uVar4;
   ulonglong uVar5;
   
-  pPVar1 = ScriptContext_GetProfileConst(param_1);
-  uVar4 = (uint)param_3 >> 0x1f;
+  pPVar1 = ScriptContext_GetProfileConst(scrContext);
+  uVar4 = (uint)prevChildIndex >> 0x1f;
   uVar2 = 0;
   pacVar3 = pPVar1->profileScriptNames;
   uVar5 = uVar2;
   do {
-    if ((((*pacVar3)[0] != '\0') && (uVar2 != (longlong)param_2)) &&
-       (pPVar1->parentIndex[uVar2] == param_2)) {
+    if ((((*pacVar3)[0] != '\0') && (uVar2 != (longlong)parentIndex)) &&
+       (pPVar1->parentIndex[uVar2] == parentIndex)) {
       if ((char)uVar4 != '\0') {
         return (int)uVar5;
       }
-      if (uVar2 == (longlong)param_3) {
+      if (uVar2 == (longlong)prevChildIndex) {
         uVar4 = 1;
       }
     }
@@ -2545,53 +2550,54 @@ int __cdecl RB_GetNextProfileChild(scrContext_t *param_1,int param_2,int param_3
 
 void __cdecl
 RB_DrawProfileScriptLineAndChildren
-          (GfxCmdBufContext *param_1,scrContext_t *param_2,int param_3,float *param_4,int param_5)
+          (GfxCmdBufContext *gfxContext,scrContext_t *scrContext,int profileIndex,float *y,int depth
+          )
 
 {
   ProfileScript *pPVar1;
   longlong lVar2;
   char (*pacVar3) [20];
+  uint profileIndex_00;
   uint uVar4;
-  uint uVar5;
-  longlong lVar6;
+  longlong lVar5;
   GfxCmdBufContext local_38;
   
-  if (param_4 == (float *)0x0) {
+  if (y == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drawprofile.cpp",0x4a5,
                        ASSERT_TYPE_ASSERT,"(y)","%s");
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
-  RB_DrawProfileScriptLine(&local_38,param_2,param_3,*param_4,param_5 * 2);
-  uVar4 = 0xffffffff;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
+  RB_DrawProfileScriptLine(&local_38,scrContext,profileIndex,*y,depth * 2);
+  profileIndex_00 = 0xffffffff;
 LAB_1423ed93c:
-  pPVar1 = ScriptContext_GetProfileConst(param_2);
-  lVar6 = (longlong)(int)uVar4;
-  uVar5 = uVar4 >> 0x1f;
-  uVar4 = 0;
+  pPVar1 = ScriptContext_GetProfileConst(scrContext);
+  lVar5 = (longlong)(int)profileIndex_00;
+  uVar4 = profileIndex_00 >> 0x1f;
+  profileIndex_00 = 0;
   lVar2 = 0;
   pacVar3 = pPVar1->profileScriptNames;
   do {
-    if ((((*pacVar3)[0] != '\0') && (lVar2 != param_3)) && (pPVar1->parentIndex[lVar2] == param_3))
-    {
-      if ((char)uVar5 != '\0') break;
-      uVar5 = (uint)(lVar2 == lVar6);
+    if ((((*pacVar3)[0] != '\0') && (lVar2 != profileIndex)) &&
+       (pPVar1->parentIndex[lVar2] == profileIndex)) {
+      if ((char)uVar4 != '\0') break;
+      uVar4 = (uint)(lVar2 == lVar5);
     }
-    uVar4 = uVar4 + 1;
+    profileIndex_00 = profileIndex_00 + 1;
     lVar2 = lVar2 + 1;
     pacVar3 = pacVar3 + 1;
     if (0x7f < lVar2) {
       return;
     }
   } while( true );
-  if ((int)uVar4 < 0) {
+  if ((int)profileIndex_00 < 0) {
     return;
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
-  *param_4 = drawProfGlob.fontHeight + *param_4;
-  RB_DrawProfileScriptLineAndChildren(&local_38,param_2,uVar4,param_4,param_5 + 1);
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
+  *y = drawProfGlob.fontHeight + *y;
+  RB_DrawProfileScriptLineAndChildren(&local_38,scrContext,profileIndex_00,y,depth + 1);
   goto LAB_1423ed93c;
 }
 
@@ -2670,7 +2676,7 @@ scrContext_t * __cdecl RB_DrawProfileScript_GetScriptContext(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl RB_DrawProfileScript(GfxCmdBufContext *param_1)
+void __cdecl RB_DrawProfileScript(GfxCmdBufContext *gfxContext)
 
 {
   bool bVar1;
@@ -2681,11 +2687,12 @@ void __cdecl RB_DrawProfileScript(GfxCmdBufContext *param_1)
   ProfileScript *pPVar6;
   ulonglong uVar7;
   char *pcVar8;
-  GfxCmdBufContext *pGVar9;
-  int iVar10;
-  char (*pacVar11) [20];
-  int *piVar12;
-  longlong lVar13;
+  GfxCmdBufContext *gfxContext_00;
+  int iVar9;
+  char (*pacVar10) [20];
+  int *piVar11;
+  longlong lVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
@@ -2697,7 +2704,6 @@ void __cdecl RB_DrawProfileScript(GfxCmdBufContext *param_1)
   float fVar22;
   float fVar23;
   float fVar24;
-  float fVar25;
   float local_res8 [2];
   scrContext_t *local_res10;
   ProfileScript *local_res18;
@@ -2749,55 +2755,55 @@ void __cdecl RB_DrawProfileScript(GfxCmdBufContext *param_1)
       if ((profile_script_graph->current).enabled != false) {
         psVar4 = RB_DrawProfileScript_GetScriptContext();
         pPVar6 = ScriptContext_GetProfileConst(psVar4);
-        local_208.source = param_1->source;
-        local_208.state = param_1->state;
+        local_208.source = gfxContext->source;
+        local_208.state = gfxContext->state;
         local_res8[0] = 40.0;
         RB_DrawStretchPic(&local_208,rgp.whiteMaterial,drawProfGlob.largeFontWidth * 14.5,41.0,
                           drawProfGlob.largeFontWidth * 114.0,drawProfGlob.largeFontHeight - 2.0,0.0
                           ,0.0,1.0,1.0,0xa5000000,GFX_PRIM_STATS_DEBUG);
-        local_1f8.source = param_1->source;
-        local_1f8.state = param_1->state;
+        local_1f8.source = gfxContext->source;
+        local_1f8.state = gfxContext->state;
         RB_DrawText(&local_1f8,"Probe Name",drawProfGlob.largeFont,drawProfGlob.largeFontWidth * 8.0
                     ,drawProfGlob.largeFontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_1e8.source = param_1->source;
-        local_1e8.state = param_1->state;
+        local_1e8.source = gfxContext->source;
+        local_1e8.state = gfxContext->state;
         RB_DrawText(&local_1e8," Current",drawProfGlob.largeFont,drawProfGlob.largeFontWidth * 44.0,
                     drawProfGlob.largeFontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_1d8.source = param_1->source;
-        local_1d8.state = param_1->state;
+        local_1d8.source = gfxContext->source;
+        local_1d8.state = gfxContext->state;
         RB_DrawText(&local_1d8," Avg",drawProfGlob.largeFont,drawProfGlob.largeFontWidth * 54.0,
                     drawProfGlob.largeFontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_1c8.source = param_1->source;
-        local_1c8.state = param_1->state;
+        local_1c8.source = gfxContext->source;
+        local_1c8.state = gfxContext->state;
         RB_DrawText(&local_1c8," Max",drawProfGlob.largeFont,drawProfGlob.largeFontWidth * 64.0,
                     drawProfGlob.largeFontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_1b8.source = param_1->source;
-        local_1b8.state = param_1->state;
+        local_1b8.source = gfxContext->source;
+        local_1b8.state = gfxContext->state;
         RB_DrawText(&local_1b8,"  Total",drawProfGlob.largeFont,drawProfGlob.largeFontWidth * 74.0,
                     drawProfGlob.largeFontHeight + local_res8[0],drawProfGlob.labelColor);
-        fVar15 = local_res8[0] + drawProfGlob.largeFontHeight;
+        fVar14 = local_res8[0] + drawProfGlob.largeFontHeight;
         uVar7 = (ulonglong)(profile_script_graph_row->current).integer;
         iVar3 = (profile_script_graph_row->current).integer + 0x19;
-        iVar10 = 0x80;
+        iVar9 = 0x80;
         if (iVar3 < 0x80) {
-          iVar10 = iVar3;
+          iVar9 = iVar3;
         }
-        local_res8[0] = fVar15;
-        if ((longlong)uVar7 < (longlong)iVar10) {
-          lVar13 = (longlong)iVar10 - uVar7;
-          pacVar11 = pPVar6->profileScriptNames + uVar7;
+        local_res8[0] = fVar14;
+        if ((longlong)uVar7 < (longlong)iVar9) {
+          lVar12 = (longlong)iVar9 - uVar7;
+          pacVar10 = pPVar6->profileScriptNames + uVar7;
           do {
-            if ((*pacVar11)[0] != '\0') {
-              local_1a8.source = param_1->source;
-              local_1a8.state = param_1->state;
-              RB_DrawProfileScriptLineWithGraph(&local_1a8,psVar4,(int)uVar7,4,fVar15,0);
-              fVar15 = local_res8[0] + drawProfGlob.largeFontHeight;
-              local_res8[0] = fVar15;
+            if ((*pacVar10)[0] != '\0') {
+              local_1a8.source = gfxContext->source;
+              local_1a8.state = gfxContext->state;
+              RB_DrawProfileScriptLineWithGraph(&local_1a8,psVar4,(int)uVar7,4,fVar14,0);
+              fVar14 = local_res8[0] + drawProfGlob.largeFontHeight;
+              local_res8[0] = fVar14;
             }
             uVar7 = (ulonglong)((int)uVar7 + 1);
-            pacVar11 = pacVar11 + 1;
-            lVar13 = lVar13 + -1;
-          } while (lVar13 != 0);
+            pacVar10 = pacVar10 + 1;
+            lVar12 = lVar12 + -1;
+          } while (lVar12 != 0);
         }
       }
     }
@@ -2806,158 +2812,158 @@ void __cdecl RB_DrawProfileScript(GfxCmdBufContext *param_1)
       pSVar5 = Scr_GetSourceBufferLookup(psVar4);
       if (pSVar5 != (SourceBufferInfo *)0x0) {
         pPVar6 = ScriptContext_GetProfileConst(psVar4);
-        fVar16 = 1.0;
-        local_368.source = param_1->source;
-        local_368.state = param_1->state;
-        fVar19 = 2.0;
-        fVar20 = 114.0;
-        fVar21 = 14.5;
+        fVar15 = 1.0;
+        local_368.source = gfxContext->source;
+        local_368.state = gfxContext->state;
+        fVar18 = 2.0;
+        fVar19 = 114.0;
+        fVar20 = 14.5;
         local_res8[0] = 30.0;
-        fVar17 = 0.0;
+        fVar16 = 0.0;
         RB_DrawStretchPic(&local_368,rgp.whiteMaterial,drawProfGlob.fontWidth * 14.5,31.0,
                           drawProfGlob.fontWidth * 114.0,drawProfGlob.fontHeight - 2.0,0.0,0.0,1.0,
                           1.0,0xa5000000,GFX_PRIM_STATS_DEBUG);
-        local_358.source = param_1->source;
-        local_358.state = param_1->state;
-        fVar18 = 15.0;
+        local_358.source = gfxContext->source;
+        local_358.state = gfxContext->state;
+        fVar17 = 15.0;
         RB_DrawText(&local_358," File",drawProfGlob.font,drawProfGlob.fontWidth * 15.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_348.source = param_1->source;
-        local_348.state = param_1->state;
-        fVar23 = 47.0;
+        local_348.source = gfxContext->source;
+        local_348.state = gfxContext->state;
+        fVar22 = 47.0;
         RB_DrawText(&local_348,"Current",drawProfGlob.font,drawProfGlob.fontWidth * 47.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_338.source = param_1->source;
-        local_338.state = param_1->state;
-        fVar24 = 59.0;
+        local_338.source = gfxContext->source;
+        local_338.state = gfxContext->state;
+        fVar23 = 59.0;
         RB_DrawText(&local_338,"Avg",drawProfGlob.font,drawProfGlob.fontWidth * 59.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_328.source = param_1->source;
-        local_328.state = param_1->state;
-        fVar22 = 71.0;
+        local_328.source = gfxContext->source;
+        local_328.state = gfxContext->state;
+        fVar21 = 71.0;
         RB_DrawText(&local_328,"Max",drawProfGlob.font,drawProfGlob.fontWidth * 71.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_318.source = param_1->source;
-        local_318.state = param_1->state;
-        fVar25 = 83.0;
+        local_318.source = gfxContext->source;
+        local_318.state = gfxContext->state;
+        fVar24 = 83.0;
         RB_DrawText(&local_318,"BuiltIn",drawProfGlob.font,drawProfGlob.fontWidth * 83.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_308.source = param_1->source;
-        local_308.state = param_1->state;
+        local_308.source = gfxContext->source;
+        local_308.state = gfxContext->state;
         RB_DrawText(&local_308,"NonBuiltIn",drawProfGlob.font,drawProfGlob.fontWidth * 95.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        local_2f8.source = param_1->source;
-        local_2f8.state = param_1->state;
+        local_2f8.source = gfxContext->source;
+        local_2f8.state = gfxContext->state;
         RB_DrawText(&local_2f8,"Total",drawProfGlob.font,drawProfGlob.fontWidth * 107.0,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-        fVar15 = local_res8[0] + drawProfGlob.fontHeight;
-        piVar12 = pPVar6->scriptSrcBufferIndex;
-        lVar13 = 0x20;
-        fVar14 = drawProfGlob.fontHeight;
-        local_res8[0] = fVar15;
+        fVar14 = local_res8[0] + drawProfGlob.fontHeight;
+        piVar11 = pPVar6->scriptSrcBufferIndex;
+        lVar12 = 0x20;
+        fVar13 = drawProfGlob.fontHeight;
+        local_res8[0] = fVar14;
         do {
-          iVar10 = *piVar12;
-          if (fVar17 != pSVar5[iVar10].totalTime) {
-            local_2e8.source = param_1->source;
-            local_2e8.state = param_1->state;
-            RB_DrawStretchPic(&local_2e8,rgp.whiteMaterial,fVar21 * drawProfGlob.fontWidth,
-                              fVar15 + fVar16,fVar20 * drawProfGlob.fontWidth,fVar14 - fVar19,fVar17
-                              ,fVar17,fVar16,fVar16,0xa5000000,GFX_PRIM_STATS_DEBUG);
+          iVar9 = *piVar11;
+          if (fVar16 != pSVar5[iVar9].totalTime) {
+            local_2e8.source = gfxContext->source;
+            local_2e8.state = gfxContext->state;
+            RB_DrawStretchPic(&local_2e8,rgp.whiteMaterial,fVar20 * drawProfGlob.fontWidth,
+                              fVar14 + fVar15,fVar19 * drawProfGlob.fontWidth,fVar13 - fVar18,fVar16
+                              ,fVar16,fVar15,fVar15,0xa5000000,GFX_PRIM_STATS_DEBUG);
             GVar2 = drawProfGlob.textColorList[0];
-            pcVar8 = pSVar5[iVar10].buf;
+            pcVar8 = pSVar5[iVar9].buf;
             uVar7 = 0xffffffffffffffff;
             do {
               uVar7 = uVar7 + 1;
             } while (pcVar8[uVar7] != '\0');
             if (uVar7 < 0x22) {
-              local_2c8.source = param_1->source;
-              local_2c8.state = param_1->state;
-              pGVar9 = &local_2c8;
+              local_2c8.source = gfxContext->source;
+              local_2c8.state = gfxContext->state;
+              gfxContext_00 = &local_2c8;
             }
             else {
               pcVar8 = va("...%s");
-              local_2d8.source = param_1->source;
-              local_2d8.state = param_1->state;
-              pGVar9 = &local_2d8;
+              local_2d8.source = gfxContext->source;
+              local_2d8.state = gfxContext->state;
+              gfxContext_00 = &local_2d8;
             }
-            RB_DrawText(pGVar9,pcVar8,drawProfGlob.font,fVar18 * drawProfGlob.fontWidth,
+            RB_DrawText(gfxContext_00,pcVar8,drawProfGlob.font,fVar17 * drawProfGlob.fontWidth,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
             GVar2 = drawProfGlob.textColorList[0];
             Sys_GetValue(0);
             pcVar8 = va("%6.2f");
-            local_2b8.source = param_1->source;
-            local_2b8.state = param_1->state;
-            RB_DrawText(&local_2b8,pcVar8,drawProfGlob.font,fVar23 * drawProfGlob.fontWidth,
+            local_2b8.source = gfxContext->source;
+            local_2b8.state = gfxContext->state;
+            RB_DrawText(&local_2b8,pcVar8,drawProfGlob.font,fVar22 * drawProfGlob.fontWidth,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
             GVar2 = drawProfGlob.textColorList[0];
             Sys_GetValue(0);
             pcVar8 = va("%6.2f");
-            local_2a8.source = param_1->source;
-            local_2a8.state = param_1->state;
-            RB_DrawText(&local_2a8,pcVar8,drawProfGlob.font,fVar24 * drawProfGlob.fontWidth,
+            local_2a8.source = gfxContext->source;
+            local_2a8.state = gfxContext->state;
+            RB_DrawText(&local_2a8,pcVar8,drawProfGlob.font,fVar23 * drawProfGlob.fontWidth,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
             GVar2 = drawProfGlob.textColorList[0];
             Sys_GetValue(0);
             pcVar8 = va("%6.2f");
-            local_298.source = param_1->source;
-            local_298.state = param_1->state;
-            RB_DrawText(&local_298,pcVar8,drawProfGlob.font,fVar22 * drawProfGlob.fontWidth,
+            local_298.source = gfxContext->source;
+            local_298.state = gfxContext->state;
+            RB_DrawText(&local_298,pcVar8,drawProfGlob.font,fVar21 * drawProfGlob.fontWidth,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
             GVar2 = drawProfGlob.textColorList[0];
             pcVar8 = va("%8.0f");
-            local_288.source = param_1->source;
-            local_288.state = param_1->state;
-            RB_DrawText(&local_288,pcVar8,drawProfGlob.font,fVar25 * drawProfGlob.fontWidth,
+            local_288.source = gfxContext->source;
+            local_288.state = gfxContext->state;
+            RB_DrawText(&local_288,pcVar8,drawProfGlob.font,fVar24 * drawProfGlob.fontWidth,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
             GVar2 = drawProfGlob.textColorList[0];
             pcVar8 = va("%8.0f");
-            local_278.source = param_1->source;
-            local_278.state = param_1->state;
+            local_278.source = gfxContext->source;
+            local_278.state = gfxContext->state;
             RB_DrawText(&local_278,pcVar8,drawProfGlob.font,drawProfGlob.fontWidth * 95.0,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
             GVar2 = drawProfGlob.textColorList[0];
             pcVar8 = va("%8.0f");
-            local_268.source = param_1->source;
-            local_268.state = param_1->state;
+            local_268.source = gfxContext->source;
+            local_268.state = gfxContext->state;
             RB_DrawText(&local_268,pcVar8,drawProfGlob.font,drawProfGlob.fontWidth * 107.0,
                         drawProfGlob.fontHeight + local_res8[0],GVar2);
-            fVar15 = local_res8[0] + drawProfGlob.fontHeight;
-            fVar14 = drawProfGlob.fontHeight;
-            local_res8[0] = fVar15;
+            fVar14 = local_res8[0] + drawProfGlob.fontHeight;
+            fVar13 = drawProfGlob.fontHeight;
+            local_res8[0] = fVar14;
           }
-          piVar12 = piVar12 + 1;
-          lVar13 = lVar13 + -1;
-        } while (lVar13 != 0);
-        local_258.source = param_1->source;
-        local_258.state = param_1->state;
-        local_res8[0] = fVar15 + fVar14;
-        RB_DrawStretchPic(&local_258,rgp.whiteMaterial,fVar21 * drawProfGlob.fontWidth,
-                          local_res8[0] + fVar16,fVar20 * drawProfGlob.fontWidth,fVar14 - fVar19,
-                          fVar17,fVar17,fVar16,fVar16,0xa5000000,GFX_PRIM_STATS_DEBUG);
-        local_248.source = param_1->source;
-        local_248.state = param_1->state;
-        RB_DrawText(&local_248,"Total",drawProfGlob.font,fVar18 * drawProfGlob.fontWidth,
+          piVar11 = piVar11 + 1;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
+        local_258.source = gfxContext->source;
+        local_258.state = gfxContext->state;
+        local_res8[0] = fVar14 + fVar13;
+        RB_DrawStretchPic(&local_258,rgp.whiteMaterial,fVar20 * drawProfGlob.fontWidth,
+                          local_res8[0] + fVar15,fVar19 * drawProfGlob.fontWidth,fVar13 - fVar18,
+                          fVar16,fVar16,fVar15,fVar15,0xa5000000,GFX_PRIM_STATS_DEBUG);
+        local_248.source = gfxContext->source;
+        local_248.state = gfxContext->state;
+        RB_DrawText(&local_248,"Total",drawProfGlob.font,fVar17 * drawProfGlob.fontWidth,
                     drawProfGlob.fontHeight + local_res8[0],drawProfGlob.textColorList[0]);
         GVar2 = drawProfGlob.textColorList[0];
         Sys_GetValue(0);
         pcVar8 = va("%6.2f");
-        local_238.source = param_1->source;
-        local_238.state = param_1->state;
-        RB_DrawText(&local_238,pcVar8,drawProfGlob.font,fVar23 * drawProfGlob.fontWidth,
+        local_238.source = gfxContext->source;
+        local_238.state = gfxContext->state;
+        RB_DrawText(&local_238,pcVar8,drawProfGlob.font,fVar22 * drawProfGlob.fontWidth,
                     drawProfGlob.fontHeight + local_res8[0],GVar2);
         GVar2 = drawProfGlob.textColorList[0];
         Sys_GetValue(0);
         pcVar8 = va("%6.2f");
-        local_228.source = param_1->source;
-        local_228.state = param_1->state;
-        RB_DrawText(&local_228,pcVar8,drawProfGlob.font,fVar24 * drawProfGlob.fontWidth,
+        local_228.source = gfxContext->source;
+        local_228.state = gfxContext->state;
+        RB_DrawText(&local_228,pcVar8,drawProfGlob.font,fVar23 * drawProfGlob.fontWidth,
                     drawProfGlob.fontHeight + local_res8[0],GVar2);
         GVar2 = drawProfGlob.textColorList[0];
         Sys_GetValue(0);
         pcVar8 = va("%6.2f");
-        local_218.source = param_1->source;
-        local_218.state = param_1->state;
-        RB_DrawText(&local_218,pcVar8,drawProfGlob.font,fVar22 * drawProfGlob.fontWidth,
+        local_218.source = gfxContext->source;
+        local_218.state = gfxContext->state;
+        RB_DrawText(&local_218,pcVar8,drawProfGlob.font,fVar21 * drawProfGlob.fontWidth,
                     drawProfGlob.fontHeight + local_res8[0],GVar2);
       }
     }
@@ -2972,87 +2978,87 @@ void __cdecl RB_DrawProfileScript(GfxCmdBufContext *param_1)
     local_res10 = ScriptContext_GetFromInstance(SCRIPTINSTANCE_SERVER);
     bVar1 = (profile_script_hierarchical->current).enabled;
     local_res18 = ScriptContext_GetProfileConst(local_res10);
-    fVar14 = 1.0;
-    local_198.source = param_1->source;
-    local_198.state = param_1->state;
-    fVar17 = 2.0;
-    fVar18 = 114.0;
-    fVar19 = 14.5;
+    fVar13 = 1.0;
+    local_198.source = gfxContext->source;
+    local_198.state = gfxContext->state;
+    fVar16 = 2.0;
+    fVar17 = 114.0;
+    fVar18 = 14.5;
     local_res8[0] = 30.0;
-    fVar16 = 0.0;
+    fVar15 = 0.0;
     RB_DrawStretchPic(&local_198,rgp.whiteMaterial,drawProfGlob.fontWidth * 14.5,31.0,
                       drawProfGlob.fontWidth * 114.0,drawProfGlob.fontHeight - 2.0,0.0,0.0,1.0,1.0,
                       0xa5000000,GFX_PRIM_STATS_DEBUG);
-    local_188.source = param_1->source;
-    local_188.state = param_1->state;
-    fVar20 = 19.0;
+    local_188.source = gfxContext->source;
+    local_188.state = gfxContext->state;
+    fVar19 = 19.0;
     RB_DrawText(&local_188,"Probe Name",drawProfGlob.font,drawProfGlob.fontWidth * 19.0,
                 drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-    local_178.source = param_1->source;
-    local_178.state = param_1->state;
-    fVar21 = 55.0;
+    local_178.source = gfxContext->source;
+    local_178.state = gfxContext->state;
+    fVar20 = 55.0;
     RB_DrawText(&local_178," Current",drawProfGlob.font,drawProfGlob.fontWidth * 55.0,
                 drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-    local_168.source = param_1->source;
-    local_168.state = param_1->state;
+    local_168.source = gfxContext->source;
+    local_168.state = gfxContext->state;
     RB_DrawText(&local_168," Avg",drawProfGlob.font,drawProfGlob.fontWidth * 65.0,
                 drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-    local_158.source = param_1->source;
-    local_158.state = param_1->state;
+    local_158.source = gfxContext->source;
+    local_158.state = gfxContext->state;
     RB_DrawText(&local_158," Max",drawProfGlob.font,drawProfGlob.fontWidth * 75.0,
                 drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
-    local_148.source = param_1->source;
-    local_148.state = param_1->state;
+    local_148.source = gfxContext->source;
+    local_148.state = gfxContext->state;
     RB_DrawText(&local_148,"  Total",drawProfGlob.font,drawProfGlob.fontWidth * 85.0,
                 drawProfGlob.fontHeight + local_res8[0],drawProfGlob.labelColor);
     local_res8[0] = local_res8[0] + drawProfGlob.fontHeight;
-    iVar10 = 0;
-    pacVar11 = local_res18->profileScriptNames;
-    lVar13 = 0;
+    iVar9 = 0;
+    pacVar10 = local_res18->profileScriptNames;
+    lVar12 = 0;
     pPVar6 = local_res18;
-    fVar15 = local_res8[0];
+    fVar14 = local_res8[0];
     do {
-      if (((bVar1 == false) || (pPVar6->parentIndex[lVar13] == -1)) && ((*pacVar11)[0] != '\0')) {
+      if (((bVar1 == false) || (pPVar6->parentIndex[lVar12] == -1)) && ((*pacVar10)[0] != '\0')) {
         if (bVar1 == false) {
-          local_128.source = param_1->source;
-          local_128.state = param_1->state;
-          RB_DrawProfileScriptLine(&local_128,local_res10,iVar10,fVar15,0);
+          local_128.source = gfxContext->source;
+          local_128.state = gfxContext->state;
+          RB_DrawProfileScriptLine(&local_128,local_res10,iVar9,fVar14,0);
         }
         else {
-          local_138.source = param_1->source;
-          local_138.state = param_1->state;
-          RB_DrawProfileScriptLineAndChildren(&local_138,local_res10,iVar10,local_res8,0);
+          local_138.source = gfxContext->source;
+          local_138.state = gfxContext->state;
+          RB_DrawProfileScriptLineAndChildren(&local_138,local_res10,iVar9,local_res8,0);
         }
         local_res8[0] = local_res8[0] + drawProfGlob.fontHeight;
         pPVar6 = local_res18;
-        fVar15 = local_res8[0];
+        fVar14 = local_res8[0];
       }
-      iVar10 = iVar10 + 1;
-      lVar13 = lVar13 + 1;
-      pacVar11 = pacVar11 + 1;
-    } while (iVar10 < 0x80);
-    local_118.source = param_1->source;
-    local_118.state = param_1->state;
-    RB_DrawStretchPic(&local_118,rgp.whiteMaterial,fVar19 * drawProfGlob.fontWidth,fVar15 + fVar14,
-                      fVar18 * drawProfGlob.fontWidth,drawProfGlob.fontHeight - fVar17,fVar16,fVar16
-                      ,fVar14,fVar14,0xa5000000,GFX_PRIM_STATS_DEBUG);
+      iVar9 = iVar9 + 1;
+      lVar12 = lVar12 + 1;
+      pacVar10 = pacVar10 + 1;
+    } while (iVar9 < 0x80);
+    local_118.source = gfxContext->source;
+    local_118.state = gfxContext->state;
+    RB_DrawStretchPic(&local_118,rgp.whiteMaterial,fVar18 * drawProfGlob.fontWidth,fVar14 + fVar13,
+                      fVar17 * drawProfGlob.fontWidth,drawProfGlob.fontHeight - fVar16,fVar15,fVar15
+                      ,fVar13,fVar13,0xa5000000,GFX_PRIM_STATS_DEBUG);
     if (bVar1 != false) {
-      local_108.source = param_1->source;
-      local_108.state = param_1->state;
-      RB_DrawText(&local_108,"TOTAL",drawProfGlob.font,fVar20 * drawProfGlob.fontWidth,
+      local_108.source = gfxContext->source;
+      local_108.state = gfxContext->state;
+      RB_DrawText(&local_108,"TOTAL",drawProfGlob.font,fVar19 * drawProfGlob.fontWidth,
                   drawProfGlob.fontHeight + local_res8[0],drawProfGlob.textColorList[0]);
       GVar2 = drawProfGlob.textColorList[0];
       Sys_GetValue(0);
       pcVar8 = va("%6.2f");
-      local_f8.source = param_1->source;
-      local_f8.state = param_1->state;
-      RB_DrawText(&local_f8,pcVar8,drawProfGlob.font,fVar21 * drawProfGlob.fontWidth,
+      local_f8.source = gfxContext->source;
+      local_f8.state = gfxContext->state;
+      RB_DrawText(&local_f8,pcVar8,drawProfGlob.font,fVar20 * drawProfGlob.fontWidth,
                   drawProfGlob.fontHeight + local_res8[0],GVar2);
       local_res8[0] = local_res8[0] + drawProfGlob.fontHeight;
     }
   }
-  local_e8[0].source = param_1->source;
-  local_e8[0].state = param_1->state;
+  local_e8[0].source = gfxContext->source;
+  local_e8[0].state = gfxContext->state;
   RB_EndSurfaceIfNeeded(local_e8);
   return;
 }

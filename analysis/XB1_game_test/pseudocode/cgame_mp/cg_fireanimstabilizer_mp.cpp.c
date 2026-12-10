@@ -26,148 +26,148 @@
 
 void __cdecl
 CG_FireAnimStabilizer_OnNewSnapshot
-          (LocalClientNum_t param_1,CgSnapshotMP *param_2,CgSnapshotMP *param_3,
-          FireAnimStabilizerState *param_4,bool param_5)
+          (LocalClientNum_t localClientNum,CgSnapshotMP *prevSnap,CgSnapshotMP *nextSnap,
+          FireAnimStabilizerState *fireAnimStabilizerState,bool ignorePrevState)
 
 {
-  BgWeaponMap *pBVar1;
+  BgWeaponMap *weaponMap;
+  undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  undefined8 uVar4;
+  ushort uVar4;
   ushort uVar5;
   ushort uVar6;
-  ushort uVar7;
+  uchar uVar7;
   uchar uVar8;
   uchar uVar9;
-  uchar uVar10;
-  dvar_t *pdVar11;
-  bool bVar12;
-  int iVar13;
-  weapFireType_t wVar14;
-  PlayerHandIndex PVar15;
-  int iVar16;
-  CgGlobalsMP *pCVar17;
-  longlong lVar18;
-  playerState_s *ppVar19;
-  Weapon *pWVar20;
-  int iVar21;
-  int *piVar22;
-  int iVar23;
-  int *piVar24;
-  FireAnimStabilizerHandState *pFVar25;
+  dvar_t *pdVar10;
+  bool isAlternate;
+  int iVar11;
+  weapFireType_t wVar12;
+  PlayerHandIndex PVar13;
+  int iVar14;
+  CgGlobalsMP *pCVar15;
+  longlong lVar16;
+  playerState_s *ps;
+  Weapon *r_weapon;
+  int iVar17;
+  int *piVar18;
+  int iVar19;
+  int *piVar20;
+  FireAnimStabilizerHandState *pFVar21;
   int local_res18 [2];
   int local_res20 [2];
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0xe,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (param_2 == (CgSnapshotMP *)0x0) {
+  if (prevSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0xf,ASSERT_TYPE_ASSERT,"(prevSnap)","%s");
   }
-  if (param_3 == (CgSnapshotMP *)0x0) {
+  if (nextSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x10,ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
   }
-  if (param_4 == (FireAnimStabilizerState *)0x0) {
+  if (fireAnimStabilizerState == (FireAnimStabilizerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x11,ASSERT_TYPE_ASSERT,"(fireAnimStabilizerState)","%s");
   }
-  pCVar17 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  if (pCVar17 == (CgGlobalsMP *)0x0) {
+  pCVar15 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if (pCVar15 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x14,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  lVar18 = (**(code **)(param_2->_padding_ + 8))(param_2,param_1);
-  if (lVar18 == 0) {
+  lVar16 = (**(code **)(prevSnap->_padding_ + 8))(prevSnap,localClientNum);
+  if (lVar16 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x17,ASSERT_TYPE_ASSERT,"(prevPs)","%s");
   }
-  ppVar19 = (playerState_s *)(**(code **)(param_3->_padding_ + 8))(param_3,param_1);
-  if (ppVar19 == (playerState_s *)0x0) {
+  ps = (playerState_s *)(**(code **)(nextSnap->_padding_ + 8))(nextSnap,localClientNum);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x1a,ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] != (CgWeaponMap *)0x0) {
-    pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-    pWVar20 = BG_GetCurrentWeaponForPlayer(pBVar1,ppVar19);
-    bVar12 = BG_UsingAlternate(ppVar19);
-    iVar13 = BG_PlayerDualWieldingWeapon(pBVar1,ppVar19,pWVar20);
-    wVar14 = BG_GetWeaponFireType(pWVar20,bVar12);
-    param_4->lastPrevSnapTime = *(int *)((longlong)&param_2->_padding_ + 4);
-    param_4->lastNextSnapTime = *(int *)((longlong)&param_3->_padding_ + 4);
-    param_4->lastClientNum = ppVar19->clientNum;
-    uVar5 = pWVar20->stickerIndices[0];
-    uVar6 = pWVar20->stickerIndices[1];
-    uVar7 = pWVar20->stickerIndices[2];
-    uVar2 = *(undefined8 *)(pWVar20->stickerIndices + 3);
-    uVar3 = *(undefined8 *)(pWVar20->weaponAttachments + 2);
-    uVar4 = *(undefined8 *)(pWVar20->weaponAttachments + 10);
-    (param_4->lastWeapon).weaponIdx = pWVar20->weaponIdx;
-    (param_4->lastWeapon).stickerIndices[0] = uVar5;
-    (param_4->lastWeapon).stickerIndices[1] = uVar6;
-    (param_4->lastWeapon).stickerIndices[2] = uVar7;
-    *(undefined8 *)((param_4->lastWeapon).stickerIndices + 3) = uVar2;
-    *(undefined8 *)((param_4->lastWeapon).weaponAttachments + 2) = uVar3;
-    *(undefined8 *)((param_4->lastWeapon).weaponAttachments + 10) = uVar4;
-    uVar2 = *(undefined8 *)(pWVar20->attachmentVariationIndices + 0xd);
-    *(undefined8 *)((param_4->lastWeapon).attachmentVariationIndices + 5) =
-         *(undefined8 *)(pWVar20->attachmentVariationIndices + 5);
-    *(undefined8 *)((param_4->lastWeapon).attachmentVariationIndices + 0xd) = uVar2;
-    *(undefined8 *)((param_4->lastWeapon).attachmentVariationIndices + 0x15) =
-         *(undefined8 *)(pWVar20->attachmentVariationIndices + 0x15);
-    uVar8 = pWVar20->weaponLootId;
-    uVar9 = pWVar20->scopeVariation;
-    uVar10 = pWVar20->visualAttachmentHighAddr;
-    (param_4->lastWeapon).weaponCamo = pWVar20->weaponCamo;
-    (param_4->lastWeapon).weaponLootId = uVar8;
-    (param_4->lastWeapon).scopeVariation = uVar9;
-    (param_4->lastWeapon).visualAttachmentHighAddr = uVar10;
-    param_4->lastWasAlternate = bVar12;
-    if ((wVar14 & ~WEAPON_FIRETYPE_BURST) == WEAPON_FIRETYPE_FULLAUTO) {
-      piVar22 = &param_4->handStates[0].lastFireAnimExtraTimeSpent;
-      pFVar25 = param_4->handStates;
-      piVar24 = (int *)(lVar18 + 0x54c);
-      iVar23 = 0;
-      lVar18 = (longlong)ppVar19 - lVar18;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] != (CgWeaponMap *)0x0) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+    r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+    isAlternate = BG_UsingAlternate(ps);
+    iVar11 = BG_PlayerDualWieldingWeapon(weaponMap,ps,r_weapon);
+    wVar12 = BG_GetWeaponFireType(r_weapon,isAlternate);
+    fireAnimStabilizerState->lastPrevSnapTime = *(int *)((longlong)&prevSnap->_padding_ + 4);
+    fireAnimStabilizerState->lastNextSnapTime = *(int *)((longlong)&nextSnap->_padding_ + 4);
+    fireAnimStabilizerState->lastClientNum = ps->clientNum;
+    uVar4 = r_weapon->stickerIndices[0];
+    uVar5 = r_weapon->stickerIndices[1];
+    uVar6 = r_weapon->stickerIndices[2];
+    uVar1 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+    uVar2 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+    uVar3 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+    (fireAnimStabilizerState->lastWeapon).weaponIdx = r_weapon->weaponIdx;
+    (fireAnimStabilizerState->lastWeapon).stickerIndices[0] = uVar4;
+    (fireAnimStabilizerState->lastWeapon).stickerIndices[1] = uVar5;
+    (fireAnimStabilizerState->lastWeapon).stickerIndices[2] = uVar6;
+    *(undefined8 *)((fireAnimStabilizerState->lastWeapon).stickerIndices + 3) = uVar1;
+    *(undefined8 *)((fireAnimStabilizerState->lastWeapon).weaponAttachments + 2) = uVar2;
+    *(undefined8 *)((fireAnimStabilizerState->lastWeapon).weaponAttachments + 10) = uVar3;
+    uVar1 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+    *(undefined8 *)((fireAnimStabilizerState->lastWeapon).attachmentVariationIndices + 5) =
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+    *(undefined8 *)((fireAnimStabilizerState->lastWeapon).attachmentVariationIndices + 0xd) = uVar1;
+    *(undefined8 *)((fireAnimStabilizerState->lastWeapon).attachmentVariationIndices + 0x15) =
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+    uVar7 = r_weapon->weaponLootId;
+    uVar8 = r_weapon->scopeVariation;
+    uVar9 = r_weapon->visualAttachmentHighAddr;
+    (fireAnimStabilizerState->lastWeapon).weaponCamo = r_weapon->weaponCamo;
+    (fireAnimStabilizerState->lastWeapon).weaponLootId = uVar7;
+    (fireAnimStabilizerState->lastWeapon).scopeVariation = uVar8;
+    (fireAnimStabilizerState->lastWeapon).visualAttachmentHighAddr = uVar9;
+    fireAnimStabilizerState->lastWasAlternate = isAlternate;
+    if ((wVar12 & ~WEAPON_FIRETYPE_BURST) == WEAPON_FIRETYPE_FULLAUTO) {
+      piVar18 = &fireAnimStabilizerState->handStates[0].lastFireAnimExtraTimeSpent;
+      pFVar21 = fireAnimStabilizerState->handStates;
+      piVar20 = (int *)(lVar16 + 0x54c);
+      iVar19 = 0;
+      lVar16 = (longlong)ps - lVar16;
       do {
-        PVar15 = BG_PlayerLastWeaponHand(pBVar1,ppVar19);
-        if (((int)PVar15 < iVar23) || (*(int *)(lVar18 + (longlong)piVar24) != 0x10)) {
-          pFVar25->lastFireAnimTime = 0;
-          pFVar25->lastFireAnimExtraTimeSpent = 0;
-          pFVar25->lastWeaponAnim = 0;
-          pFVar25->numFireAnimsPlayed = 0;
-          pFVar25->wasFiring = false;
-          pFVar25->manageFireAnims = false;
-          *(undefined2 *)&pFVar25->field_0x12 = 0;
+        PVar13 = BG_PlayerLastWeaponHand(weaponMap,ps);
+        if (((int)PVar13 < iVar19) || (*(int *)(lVar16 + (longlong)piVar20) != 0x10)) {
+          pFVar21->lastFireAnimTime = 0;
+          pFVar21->lastFireAnimExtraTimeSpent = 0;
+          pFVar21->lastWeaponAnim = 0;
+          pFVar21->numFireAnimsPlayed = 0;
+          pFVar21->wasFiring = false;
+          pFVar21->manageFireAnims = false;
+          *(undefined2 *)&pFVar21->field_0x12 = 0;
         }
         else {
-          *(bool *)((longlong)piVar22 + 0xd) = true;
-          if ((*piVar24 != 0x10) || (param_5)) {
-            ((FireAnimStabilizerHandState *)(piVar22 + -1))->lastFireAnimTime =
-                 *(int *)((longlong)&pCVar17->_padding_ + 4);
-            piVar22[1] = *(int *)(lVar18 + -0x20 + (longlong)piVar24);
-            piVar22[2] = 1;
-            BG_GetFireTime(pBVar1,ppVar19,pWVar20,bVar12,iVar13 == 1,
-                           *(int *)(lVar18 + 0x10 + (longlong)piVar24),local_res18,local_res20);
-            iVar21 = (local_res18[0] - *(int *)(lVar18 + -0x10 + (longlong)piVar24)) +
+          *(bool *)((longlong)piVar18 + 0xd) = true;
+          if ((*piVar20 != 0x10) || (ignorePrevState)) {
+            ((FireAnimStabilizerHandState *)(piVar18 + -1))->lastFireAnimTime =
+                 *(int *)((longlong)&pCVar15->_padding_ + 4);
+            piVar18[1] = *(int *)(lVar16 + -0x20 + (longlong)piVar20);
+            piVar18[2] = 1;
+            BG_GetFireTime(weaponMap,ps,r_weapon,isAlternate,iVar11 == 1,
+                           *(int *)(lVar16 + 0x10 + (longlong)piVar20),local_res18,local_res20);
+            iVar17 = (local_res18[0] - *(int *)(lVar16 + -0x10 + (longlong)piVar20)) +
                      local_res20[0];
-            iVar16 = 0;
-            if (0 < iVar21) {
-              iVar16 = iVar21;
+            iVar14 = 0;
+            if (0 < iVar17) {
+              iVar14 = iVar17;
             }
-            *piVar22 = iVar16;
-            pdVar11 = DCONST_DVARBOOL_cg_debugFireAnimStabilizer;
+            *piVar18 = iVar14;
+            pdVar10 = DCONST_DVARBOOL_cg_debugFireAnimStabilizer;
             if (DCONST_DVARBOOL_cg_debugFireAnimStabilizer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -175,31 +175,31 @@ CG_FireAnimStabilizer_OnNewSnapshot
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_debugFireAnimStabilizer);
-            if ((pdVar11->current).enabled != false) {
+            if ((pdVar10->current).enabled != false) {
               Com_Printf(0x11,
                          "Started firing weapon Time: %d Shot count: %d Anim: %d Time wasted: %d\n")
               ;
             }
           }
         }
-        iVar23 = iVar23 + 1;
-        pFVar25 = pFVar25 + 1;
-        piVar24 = piVar24 + 0x14;
-        piVar22 = piVar22 + 5;
-      } while (iVar23 < 2);
+        iVar19 = iVar19 + 1;
+        pFVar21 = pFVar21 + 1;
+        piVar20 = piVar20 + 0x14;
+        piVar18 = piVar18 + 5;
+      } while (iVar19 < 2);
     }
     else {
-      param_4->handStates[0].lastFireAnimTime = 0;
-      param_4->handStates[0].lastFireAnimExtraTimeSpent = 0;
-      param_4->handStates[0].lastWeaponAnim = 0;
-      param_4->handStates[0].numFireAnimsPlayed = 0;
-      *(undefined8 *)&param_4->handStates[0].wasFiring = 0;
-      param_4->handStates[1].lastFireAnimExtraTimeSpent = 0;
-      param_4->handStates[1].lastWeaponAnim = 0;
-      param_4->handStates[1].numFireAnimsPlayed = 0;
-      param_4->handStates[1].wasFiring = false;
-      param_4->handStates[1].manageFireAnims = false;
-      *(undefined2 *)&param_4->handStates[1].field_0x12 = 0;
+      fireAnimStabilizerState->handStates[0].lastFireAnimTime = 0;
+      fireAnimStabilizerState->handStates[0].lastFireAnimExtraTimeSpent = 0;
+      fireAnimStabilizerState->handStates[0].lastWeaponAnim = 0;
+      fireAnimStabilizerState->handStates[0].numFireAnimsPlayed = 0;
+      *(undefined8 *)&fireAnimStabilizerState->handStates[0].wasFiring = 0;
+      fireAnimStabilizerState->handStates[1].lastFireAnimExtraTimeSpent = 0;
+      fireAnimStabilizerState->handStates[1].lastWeaponAnim = 0;
+      fireAnimStabilizerState->handStates[1].numFireAnimsPlayed = 0;
+      fireAnimStabilizerState->handStates[1].wasFiring = false;
+      fireAnimStabilizerState->handStates[1].manageFireAnims = false;
+      *(undefined2 *)&fireAnimStabilizerState->handStates[1].field_0x12 = 0;
     }
     return;
   }
@@ -247,60 +247,60 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 CG_FireAnimStabilizer_GetFireAnimRemainingTime
-          (LocalClientNum_t param_1,playerState_s *param_2,FireAnimStabilizerState *param_3,
-          PlayerHandIndex param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,
+          FireAnimStabilizerState *fireAnimStabilizerState,PlayerHandIndex hand)
 
 {
-  BgWeaponMap *pBVar1;
-  bool bVar2;
+  BgWeaponMap *weaponMap;
+  bool isAlternate;
+  int iVar1;
+  weapFireType_t wVar2;
   int iVar3;
-  weapFireType_t wVar4;
-  int iVar5;
-  CgGlobalsMP *pCVar6;
-  Weapon *pWVar7;
+  CgGlobalsMP *pCVar4;
+  Weapon *r_weapon;
   int local_res10 [2];
   int local_res20 [2];
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x60,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (FireAnimStabilizerState *)0x0) {
+  if (fireAnimStabilizerState == (FireAnimStabilizerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x61,ASSERT_TYPE_ASSERT,"(fireAnimStabilizerState)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x62,ASSERT_TYPE_ASSERT,
                        "(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  if (pCVar6 != (CgGlobalsMP *)0x0) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if (pCVar4 != (CgGlobalsMP *)0x0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
-    pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-    pWVar7 = BG_GetCurrentWeaponForPlayer(pBVar1,param_2);
-    bVar2 = BG_UsingAlternate(param_2);
-    iVar3 = BG_PlayerDualWieldingWeapon(pBVar1,param_2,pWVar7);
-    wVar4 = BG_GetWeaponFireType(pWVar7,bVar2);
-    if ((wVar4 == WEAPON_FIRETYPE_BURST) &&
-       (iVar5 = BG_GetWeaponBurstCount(pWVar7,bVar2),
-       iVar5 <= param_3->handStates[(int)param_4].numFireAnimsPlayed)) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+    r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+    isAlternate = BG_UsingAlternate(ps);
+    iVar1 = BG_PlayerDualWieldingWeapon(weaponMap,ps,r_weapon);
+    wVar2 = BG_GetWeaponFireType(r_weapon,isAlternate);
+    if ((wVar2 == WEAPON_FIRETYPE_BURST) &&
+       (iVar3 = BG_GetWeaponBurstCount(r_weapon,isAlternate),
+       iVar3 <= fireAnimStabilizerState->handStates[(int)hand].numFireAnimsPlayed)) {
       return 1;
     }
-    BG_GetFireTime(pBVar1,param_2,pWVar7,bVar2,iVar3 == 1,
-                   param_2->weapState[(int)param_4].weaponShotCount,local_res20,local_res10);
-    return ((param_3->handStates[(int)param_4].lastFireAnimTime -
-            *(int *)((longlong)&pCVar6->_padding_ + 4)) -
-           param_3->handStates[(int)param_4].lastFireAnimExtraTimeSpent) + local_res20[0] +
-           local_res10[0];
+    BG_GetFireTime(weaponMap,ps,r_weapon,isAlternate,iVar1 == 1,
+                   ps->weapState[(int)hand].weaponShotCount,local_res20,local_res10);
+    return ((fireAnimStabilizerState->handStates[(int)hand].lastFireAnimTime -
+            *(int *)((longlong)&pCVar4->_padding_ + 4)) -
+           fireAnimStabilizerState->handStates[(int)hand].lastFireAnimExtraTimeSpent) +
+           local_res20[0] + local_res10[0];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp",
@@ -334,111 +334,113 @@ CG_FireAnimStabilizer_GetFireAnimRemainingTime
 
 void __cdecl
 CG_FireAnimStabilizer_InterpolatePlayerState
-          (LocalClientNum_t param_1,CgSnapshotMP *param_2,CgSnapshotMP *param_3,
-          playerState_s *param_4)
+          (LocalClientNum_t localClientNum,CgSnapshotMP *prevSnap,CgSnapshotMP *nextSnap,
+          playerState_s *out)
 
 {
-  FireAnimStabilizerState *pFVar1;
-  int iVar2;
-  BgWeaponMap *pBVar3;
+  FireAnimStabilizerState *fireAnimStabilizerState;
+  int iVar1;
+  BgWeaponMap *weaponMap;
+  bool bVar2;
+  dvar_t *pdVar3;
   bool bVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  PlayerHandIndex PVar8;
-  CgGlobalsMP *pCVar9;
-  playerState_s *ppVar10;
+  int iVar5;
+  PlayerHandIndex PVar6;
+  CgGlobalsMP *pCVar7;
+  playerState_s *ps;
   Weapon *_Buf2;
-  uint uVar11;
-  int *piVar12;
-  PlayerHandIndex PVar13;
-  longlong lVar14;
+  uint uVar8;
+  int *piVar9;
+  PlayerHandIndex hand;
+  longlong lVar10;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x88,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( (cl_maxLocalClients) )",
                        "localClientNum doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  if (param_2 == (CgSnapshotMP *)0x0) {
+  if (prevSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x89,ASSERT_TYPE_ASSERT,"(prevSnap)","%s");
   }
-  if (param_3 == (CgSnapshotMP *)0x0) {
+  if (nextSnap == (CgSnapshotMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x8a,ASSERT_TYPE_ASSERT,"(nextSnap)","%s");
   }
-  if (param_4 == (playerState_s *)0x0) {
+  if (out == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"(out)","%s");
   }
-  pCVar9 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  if (pCVar9 == (CgGlobalsMP *)0x0) {
+  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if (pCVar7 == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x8e,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pFVar1 = &pCVar9->m_fireAnimStabilizerState;
-  ppVar10 = (playerState_s *)(**(code **)(param_3->_padding_ + 8))(param_3,param_1);
-  if (ppVar10 == (playerState_s *)0x0) {
+  fireAnimStabilizerState = &pCVar7->m_fireAnimStabilizerState;
+  ps = (playerState_s *)(**(code **)(nextSnap->_padding_ + 8))(nextSnap,localClientNum);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_fireanimstabilizer_mp.cpp"
                        ,0x93,ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar3 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  _Buf2 = BG_GetCurrentWeaponForPlayer(pBVar3,ppVar10);
-  bVar6 = BG_UsingAlternate(ppVar10);
-  iVar7 = memcmp(&(pCVar9->m_fireAnimStabilizerState).lastWeapon,_Buf2,0x3c);
-  if ((iVar7 == 0) && (bVar6 == (pCVar9->m_fireAnimStabilizerState).lastWasAlternate)) {
-    bVar6 = false;
-  }
-  else {
-    bVar6 = true;
-  }
-  if ((*(int *)((longlong)&param_2->_padding_ + 4) == pFVar1->lastPrevSnapTime) &&
-     (*(int *)((longlong)&param_3->_padding_ + 4) ==
-      (pCVar9->m_fireAnimStabilizerState).lastNextSnapTime)) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  _Buf2 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+  bVar4 = BG_UsingAlternate(ps);
+  iVar5 = memcmp(&(pCVar7->m_fireAnimStabilizerState).lastWeapon,_Buf2,0x3c);
+  if ((iVar5 == 0) && (bVar4 == (pCVar7->m_fireAnimStabilizerState).lastWasAlternate)) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
-  if ((bVar6) || (ppVar10->clientNum != (pCVar9->m_fireAnimStabilizerState).lastClientNum)) {
-    bVar6 = true;
+  if ((*(int *)((longlong)&prevSnap->_padding_ + 4) == fireAnimStabilizerState->lastPrevSnapTime) &&
+     (*(int *)((longlong)&nextSnap->_padding_ + 4) ==
+      (pCVar7->m_fireAnimStabilizerState).lastNextSnapTime)) {
+    bVar2 = false;
   }
   else {
-    if (!bVar4) goto LAB_141ea9427;
-    bVar6 = false;
+    bVar2 = true;
   }
-  CG_FireAnimStabilizer_OnNewSnapshot(param_1,param_2,param_3,pFVar1,bVar6);
+  if ((bVar4) || (ps->clientNum != (pCVar7->m_fireAnimStabilizerState).lastClientNum)) {
+    bVar4 = true;
+  }
+  else {
+    if (!bVar2) goto LAB_141ea9427;
+    bVar4 = false;
+  }
+  CG_FireAnimStabilizer_OnNewSnapshot
+            (localClientNum,prevSnap,nextSnap,fireAnimStabilizerState,bVar4);
 LAB_141ea9427:
-  PVar13 = WEAPON_HAND_DEFAULT;
-  PVar8 = BG_PlayerLastWeaponHand(pBVar3,ppVar10);
-  if (-1 < (int)PVar8) {
-    piVar12 = &(pCVar9->m_fireAnimStabilizerState).handStates[0].numFireAnimsPlayed;
-    lVar14 = 0;
+  hand = WEAPON_HAND_DEFAULT;
+  PVar6 = BG_PlayerLastWeaponHand(weaponMap,ps);
+  if (-1 < (int)PVar6) {
+    piVar9 = &(pCVar7->m_fireAnimStabilizerState).handStates[0].numFireAnimsPlayed;
+    lVar10 = 0;
     do {
-      if (*(bool *)((longlong)piVar12 + 5) != false) {
-        iVar7 = CG_FireAnimStabilizer_GetFireAnimRemainingTime(param_1,ppVar10,pFVar1,PVar13);
-        if (iVar7 < 1) {
-          uVar11 = (*(uint *)((longlong)&ppVar10->weapState[0].weapAnim + lVar14) ^ ~piVar12[-1]) &
-                   0x80 ^ *(uint *)((longlong)&ppVar10->weapState[0].weapAnim + lVar14);
-          piVar12[-1] = uVar11;
-          iVar2 = *(int *)((longlong)&pCVar9->_padding_ + 4);
-          *piVar12 = *piVar12 + 1;
-          ((FireAnimStabilizerHandState *)(piVar12 + -3))->lastFireAnimTime = iVar2;
-          piVar12[-2] = -iVar7;
-          *(uint *)((longlong)&param_4->weapState[0].weapAnim + lVar14) = uVar11;
-          pdVar5 = DCONST_DVARBOOL_cg_debugFireAnimStabilizer;
+      if (*(bool *)((longlong)piVar9 + 5) != false) {
+        iVar5 = CG_FireAnimStabilizer_GetFireAnimRemainingTime
+                          (localClientNum,ps,fireAnimStabilizerState,hand);
+        if (iVar5 < 1) {
+          uVar8 = (*(uint *)((longlong)&ps->weapState[0].weapAnim + lVar10) ^ ~piVar9[-1]) & 0x80 ^
+                  *(uint *)((longlong)&ps->weapState[0].weapAnim + lVar10);
+          piVar9[-1] = uVar8;
+          iVar1 = *(int *)((longlong)&pCVar7->_padding_ + 4);
+          *piVar9 = *piVar9 + 1;
+          ((FireAnimStabilizerHandState *)(piVar9 + -3))->lastFireAnimTime = iVar1;
+          piVar9[-2] = -iVar5;
+          *(uint *)((longlong)&out->weapState[0].weapAnim + lVar10) = uVar8;
+          pdVar3 = DCONST_DVARBOOL_cg_debugFireAnimStabilizer;
           if (DCONST_DVARBOOL_cg_debugFireAnimStabilizer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -446,21 +448,21 @@ LAB_141ea9427:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_debugFireAnimStabilizer);
-          if ((pdVar5->current).enabled != false) {
+          if ((pdVar3->current).enabled != false) {
             Com_Printf(0x11,
                        "Restarted firing weapon Time: %d Shot count: %d Anim: %d Time wasted: %d\n")
             ;
           }
         }
         else {
-          *(int *)((longlong)&param_4->weapState[0].weapAnim + lVar14) = piVar12[-1];
+          *(int *)((longlong)&out->weapState[0].weapAnim + lVar10) = piVar9[-1];
         }
       }
-      PVar13 = PVar13 + WEAPON_HAND_LEFT;
-      lVar14 = lVar14 + 0x50;
-      piVar12 = piVar12 + 5;
-      PVar8 = BG_PlayerLastWeaponHand(pBVar3,ppVar10);
-    } while ((int)PVar13 <= (int)PVar8);
+      hand = hand + WEAPON_HAND_LEFT;
+      lVar10 = lVar10 + 0x50;
+      piVar9 = piVar9 + 5;
+      PVar6 = BG_PlayerLastWeaponHand(weaponMap,ps);
+    } while ((int)hand <= (int)PVar6);
   }
   return;
 }

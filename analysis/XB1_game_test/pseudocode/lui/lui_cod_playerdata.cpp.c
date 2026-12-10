@@ -30,71 +30,72 @@ void __cdecl _dynamic_initializer_for__s_bindings__(void)
 // 1425A9A40  LUI_CoD_PlayerData_PushToDataModel  (lui/lui_cod_playerdata.cpp:66)
 
 bool __cdecl
-LUI_CoD_PlayerData_PushToDataModel(ushort param_1,DDLContext *param_2,DDLState *param_3,int param_4)
+LUI_CoD_PlayerData_PushToDataModel
+          (ushort model,DDLContext *context,DDLState *state,int controllerIndex)
 
 {
-  float fVar1;
-  DDLValue DVar2;
-  char *pcVar3;
+  float newValue;
+  DDLValue newValue_00;
+  char *pcVar1;
   
-  if (param_1 == 0) {
+  if (model == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(model != 0)","%s");
   }
-  if (param_2 == (DDLContext *)0x0) {
+  if (context == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_3 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_3->member == (DDLMember *)0x0) {
+  if (state->member == (DDLMember *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(state->member)","%s");
   }
-  if (param_3->member->type == -1) {
+  if (state->member->type == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(state->member->type != DDL_INVALID_TYPE)","%s");
   }
-  DVar2 = DDL_GetValue(param_3,param_2);
-  fVar1 = (float)DVar2.intValue;
-  switch(param_3->member->type) {
+  newValue_00 = DDL_GetValue(state,context);
+  newValue = (float)newValue_00.intValue;
+  switch(state->member->type) {
   case 0:
   case 1:
   case 3:
     goto LAB_1425a9ba9;
   case 2:
-    if (0x7fffffff < (uint)fVar1) {
-      DVar2.stringPtr = va("%u");
+    if (0x7fffffff < (uint)newValue) {
+      newValue_00.stringPtr = va("%u");
       goto switchD_1425a9ba5_caseD_8;
     }
 LAB_1425a9ba9:
-    LUI_Model_SetInt(param_1,(int)fVar1);
+    LUI_Model_SetInt(model,(int)newValue);
     break;
   case 4:
-    pcVar3 = va("%llu");
-    LUI_Model_SetString(param_1,pcVar3);
+    pcVar1 = va("%llu");
+    LUI_Model_SetString(model,pcVar1);
     break;
   default:
     Com_Printf(0xd,"Warning: Unexpected DDL member type");
     break;
   case 6:
   case 7:
-    LUI_Model_SetReal(param_1,fVar1);
+    LUI_Model_SetReal(model,newValue);
     break;
   case 8:
 switchD_1425a9ba5_caseD_8:
-    LUI_Model_SetString(param_1,DVar2.stringPtr);
+    LUI_Model_SetString(model,newValue_00.stringPtr);
     break;
   case 10:
-    pcVar3 = DDL::DDL_Lookup_GetEnumString(param_3,(int)fVar1);
-    LUI_Model_SetString(param_1,pcVar3);
+    pcVar1 = DDL::DDL_Lookup_GetEnumString(state,(int)newValue);
+    LUI_Model_SetString(model,pcVar1);
   }
   return true;
 }
@@ -104,7 +105,7 @@ switchD_1425a9ba5_caseD_8:
 
 void __cdecl
 LUI_CoD_PlayerData_CleanupBindingMap
-          (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *param_1)
+          (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *currentBindingMap)
 
 {
   undefined1 auVar1 [16];
@@ -120,10 +121,10 @@ LUI_CoD_PlayerData_CleanupBindingMap
   fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar11;
   fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar12;
   
-  pfVar12 = param_1;
-  if (param_1 !=
+  pfVar12 = currentBindingMap;
+  if (currentBindingMap !=
       (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-      (&param_1->field_0x0 + *(longlong *)&param_1->field_0x8c00 * 0x70)) {
+      (&currentBindingMap->field_0x0 + *(longlong *)&currentBindingMap->field_0x8c00 * 0x70)) {
     do {
       uVar7 = LUI_Model_GetModelForController(*(int *)&pfVar12->field_0x68);
       uVar7 = LUI_Model_CreateModelFromPath(uVar7,"pdata");
@@ -134,20 +135,21 @@ LUI_CoD_PlayerData_CleanupBindingMap
       }
       else {
         LUI_Model_FreeModel(uVar7);
-        if (*(longlong *)&param_1->field_0x8c00 == 0) {
+        if (*(longlong *)&currentBindingMap->field_0x8c00 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x155,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
         }
-        if ((pfVar12 < param_1) ||
+        if ((pfVar12 < currentBindingMap) ||
            ((fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-            (&param_1->field_0x0 + *(longlong *)&param_1->field_0x8c00 * 0x70) < pfVar12)) {
+            (&currentBindingMap->field_0x0 + *(longlong *)&currentBindingMap->field_0x8c00 * 0x70) <
+            pfVar12)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )",
                              "%s");
         }
-        uVar9 = (longlong)pfVar12 - (longlong)param_1;
+        uVar9 = (longlong)pfVar12 - (longlong)currentBindingMap;
         auVar1._8_8_ = 0;
         auVar1._0_8_ = uVar9;
         lVar8 = SUB168(ZEXT816(0x2492492492492493) * auVar1,8);
@@ -160,20 +162,22 @@ LUI_CoD_PlayerData_CleanupBindingMap
         }
         if (pfVar12 ==
             (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-            (&param_1->field_0x0 + *(longlong *)&param_1->field_0x8c00 * 0x70)) {
+            (&currentBindingMap->field_0x0 + *(longlong *)&currentBindingMap->field_0x8c00 * 0x70))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x157,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
         }
-        pfVar12 = param_1;
-        if (*(longlong *)&param_1->field_0x8c00 != 0) {
+        pfVar12 = currentBindingMap;
+        if (*(longlong *)&currentBindingMap->field_0x8c00 != 0) {
           pfVar12 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-                    (&param_1->field_0x0 + ((longlong)uVar9 / 0x70) * 0x70);
+                    (&currentBindingMap->field_0x0 + ((longlong)uVar9 / 0x70) * 0x70);
         }
         pfVar10 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
                   &pfVar12->field_0x70;
         pfVar11 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-                  (&param_1->field_0x0 + *(longlong *)&param_1->field_0x8c00 * 0x70);
+                  (&currentBindingMap->field_0x0 +
+                  *(longlong *)&currentBindingMap->field_0x8c00 * 0x70);
         if (pfVar10 == pfVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
@@ -220,11 +224,13 @@ LUI_CoD_PlayerData_CleanupBindingMap
           pfVar5 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
                    &pfVar5->field_0x70;
         }
-        *(longlong *)&param_1->field_0x8c00 = *(longlong *)&param_1->field_0x8c00 + -1;
+        *(longlong *)&currentBindingMap->field_0x8c00 =
+             *(longlong *)&currentBindingMap->field_0x8c00 + -1;
       }
     } while (pfVar12 !=
              (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-             (&param_1->field_0x0 + *(longlong *)&param_1->field_0x8c00 * 0x70));
+             (&currentBindingMap->field_0x0 + *(longlong *)&currentBindingMap->field_0x8c00 * 0x70))
+    ;
   }
   return;
 }
@@ -236,28 +242,29 @@ LUI_CoD_PlayerData_CleanupBindingMap
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-LUI_CoD_PlayerData_RegisterCallback(DDLContext *param_1,DDLState *param_2,char *param_3,int param_4)
+LUI_CoD_PlayerData_RegisterCallback
+          (DDLContext *context,DDLState *state,char *targetModelName,int controllerIndex)
 
 {
-  fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar1;
-  undefined1 *puVar2;
-  undefined1 auVar3 [16];
+  fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *currentBindingMap;
+  undefined1 *puVar1;
+  undefined1 auVar2 [16];
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar7;
-  longlong lVar8;
-  int *piVar9;
-  bool bVar10;
-  ushort uVar11;
-  int iVar12;
-  DDLContextBindings *pDVar13;
-  ulonglong uVar14;
-  DDLContextBindings *pDVar15;
+  fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar6;
+  longlong lVar7;
+  int *piVar8;
+  bool bVar9;
+  ushort uVar10;
+  int iVar11;
+  DDLContextBindings *pDVar12;
+  ulonglong uVar13;
+  DDLContextBindings *pDVar14;
+  longlong lVar15;
   longlong lVar16;
-  longlong lVar17;
-  DDLContextBindings *pDVar18;
-  int *piVar19;
+  DDLContextBindings *pDVar17;
+  int *piVar18;
   undefined1 auStackY_e8 [32];
   int local_b8;
   undefined4 uStack_b4;
@@ -275,148 +282,151 @@ LUI_CoD_PlayerData_RegisterCallback(DDLContext *param_1,DDLState *param_2,char *
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  bVar10 = DDL_StateIsLeaf(param_2);
-  if (!bVar10) {
+  bVar9 = DDL_StateIsLeaf(state);
+  if (!bVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(DDL_StateIsLeaf( state ))","%s");
   }
-  uVar11 = LUI_Model_GetModelForController(param_4);
-  uVar11 = LUI_Model_CreateModelFromPath(uVar11,"pdata");
-  LUI_Model_CreateModelFromPath(uVar11,param_3);
-  pDVar13 = (DDLContextBindings *)0x0;
+  uVar10 = LUI_Model_GetModelForController(controllerIndex);
+  uVar10 = LUI_Model_CreateModelFromPath(uVar10,"pdata");
+  LUI_Model_CreateModelFromPath(uVar10,targetModelName);
+  pDVar12 = (DDLContextBindings *)0x0;
   DStack_b0._0_4_ = DStack_b0._0_4_ & 0xffffff00;
   DStack_b0.offset = 0;
   DStack_b0.arrayIndex = -1;
   DStack_b0.member = (DDLMember *)0x0;
   DStack_b0.ddlDef = (DDLDef *)0x0;
-  local_b8 = param_1->def->headerBitSize + param_2->offset;
-  DDL_StateCopy(param_2,&DStack_b0);
-  iStack_50 = param_4;
-  Core_strcpy((char *)&uStack_90,0x40,param_3);
-  pDVar15 = s_bindings;
-  pDVar18 = pDVar13;
+  local_b8 = context->def->headerBitSize + state->offset;
+  DDL_StateCopy(state,&DStack_b0);
+  iStack_50 = controllerIndex;
+  Core_strcpy((char *)&uStack_90,0x40,targetModelName);
+  pDVar14 = s_bindings;
+  pDVar17 = pDVar12;
   do {
-    iVar12 = (int)pDVar13;
-    if (pDVar15->dataLocation == param_1->buff) {
-      pDVar18 = s_bindings + iVar12;
+    iVar11 = (int)pDVar12;
+    if (pDVar14->dataLocation == context->buff) {
+      pDVar17 = s_bindings + iVar11;
       break;
     }
-    if ((pDVar18 == (DDLContextBindings *)0x0) && (pDVar15->dataLocation == (uchar *)0x0)) {
-      pDVar18 = s_bindings + iVar12;
+    if ((pDVar17 == (DDLContextBindings *)0x0) && (pDVar14->dataLocation == (uchar *)0x0)) {
+      pDVar17 = s_bindings + iVar11;
     }
-    pDVar13 = (DDLContextBindings *)(ulonglong)(iVar12 + 1U);
-    pDVar15 = pDVar15 + 1;
-  } while (iVar12 + 1U < 0x38);
-  pDVar18->dataLocation = param_1->buff;
-  pfVar1 = &pDVar18->bindings;
-  if (0x13f < *(ulonglong *)&(pDVar18->bindings).field_0x8c00) {
-    LUI_CoD_PlayerData_CleanupBindingMap(pfVar1);
+    pDVar12 = (DDLContextBindings *)(ulonglong)(iVar11 + 1U);
+    pDVar14 = pDVar14 + 1;
+  } while (iVar11 + 1U < 0x38);
+  pDVar17->dataLocation = context->buff;
+  currentBindingMap = &pDVar17->bindings;
+  if (0x13f < *(ulonglong *)&(pDVar17->bindings).field_0x8c00) {
+    LUI_CoD_PlayerData_CleanupBindingMap(currentBindingMap);
   }
-  lVar17 = *(longlong *)&(pDVar18->bindings).field_0x8c00;
-  pfVar7 = pfVar1;
-  lVar16 = lVar17;
-  while (lVar8 = lVar16, 0 < lVar8) {
-    lVar16 = lVar8 >> 1;
-    if (*(int *)((longlong)&pfVar7->field_0x0 + lVar16 * 0x1c * 4) < local_b8) {
-      pfVar7 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-               (&pfVar7->field_0x70 + lVar16 * 0x70);
-      lVar16 = lVar8 + (-1 - lVar16);
+  lVar16 = *(longlong *)&(pDVar17->bindings).field_0x8c00;
+  pfVar6 = currentBindingMap;
+  lVar15 = lVar16;
+  while (lVar7 = lVar15, 0 < lVar7) {
+    lVar15 = lVar7 >> 1;
+    if (*(int *)((longlong)&pfVar6->field_0x0 + lVar15 * 0x1c * 4) < local_b8) {
+      pfVar6 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
+               (&pfVar6->field_0x70 + lVar15 * 0x70);
+      lVar15 = lVar7 + (-1 - lVar15);
     }
   }
-  if ((pfVar7 == (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-                 (&pfVar1->field_0x0 + lVar17 * 0x70)) || (local_b8 < *(int *)pfVar7)) {
-    if (lVar17 == 0x140) {
+  if ((pfVar6 == (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
+                 (&currentBindingMap->field_0x0 + lVar16 * 0x70)) || (local_b8 < *(int *)pfVar6)) {
+    if (lVar16 == 0x140) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
                          ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s");
     }
-    if ((pfVar7 < pfVar1) ||
-       (&pfVar1->field_0x0 + *(longlong *)&(pDVar18->bindings).field_0x8c00 * 0x70 < pfVar7)) {
+    if ((pfVar6 < currentBindingMap) ||
+       (&currentBindingMap->field_0x0 + *(longlong *)&(pDVar17->bindings).field_0x8c00 * 0x70 <
+        pfVar6)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee,
                          ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
     }
-    uVar14 = (longlong)pfVar7 - (longlong)pfVar1;
-    auVar3._8_8_ = 0;
-    auVar3._0_8_ = uVar14;
-    lVar17 = SUB168(ZEXT816(0x2492492492492493) * auVar3,8);
-    if (uVar14 != ((uVar14 - lVar17 >> 1) + lVar17 >> 6) * 0x70) {
+    uVar13 = (longlong)pfVar6 - (longlong)currentBindingMap;
+    auVar2._8_8_ = 0;
+    auVar2._0_8_ = uVar13;
+    lVar16 = SUB168(ZEXT816(0x2492492492492493) * auVar2,8);
+    if (uVar13 != ((uVar13 - lVar16 >> 1) + lVar16 >> 6) * 0x70) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ef,
                          ASSERT_TYPE_ASSERT,
                          "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                          ,"%s");
     }
-    if ((pfVar7 <= &local_b8) &&
-       (&local_b8 < &pfVar1->field_0x0 + *(longlong *)&(pDVar18->bindings).field_0x8c00 * 0x70)) {
+    if ((pfVar6 <= &local_b8) &&
+       (&local_b8 <
+        &currentBindingMap->field_0x0 + *(longlong *)&(pDVar17->bindings).field_0x8c00 * 0x70)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x120,
                          ASSERT_TYPE_ASSERT,
                          "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )","%s");
     }
-    piVar19 = (int *)(&pfVar1->field_0x0 + *(longlong *)&(pDVar18->bindings).field_0x8c00 * 0x70);
-    if (pfVar7 != (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)piVar19) {
-      piVar9 = piVar19 + 0x1c;
-      if (pfVar7 == (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)piVar9) {
+    piVar18 = (int *)(&currentBindingMap->field_0x0 +
+                     *(longlong *)&(pDVar17->bindings).field_0x8c00 * 0x70);
+    if (pfVar6 != (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)piVar18) {
+      piVar8 = piVar18 + 0x1c;
+      if (pfVar6 == (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)piVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1dc
                            ,ASSERT_TYPE_ASSERT,"( first != result )","%s");
       }
-      if (piVar19 == piVar9) {
+      if (piVar18 == piVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1dd
                            ,ASSERT_TYPE_ASSERT,"( last != result )","%s");
       }
-      if (piVar19 < pfVar7) {
+      if (piVar18 < pfVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1df
                            ,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
       }
-      for (; pfVar7 < piVar19; piVar19 = piVar19 + -0x1c) {
-        uVar4 = *(undefined8 *)(piVar19 + -0x1a);
-        uVar5 = *(undefined8 *)(piVar19 + -0x18);
-        uVar6 = *(undefined8 *)(piVar19 + -0x16);
-        *(undefined8 *)(piVar9 + -0x1c) = *(undefined8 *)(piVar19 + -0x1c);
-        *(undefined8 *)(piVar9 + -0x1a) = uVar4;
-        *(undefined8 *)(piVar9 + -0x18) = uVar5;
-        *(undefined8 *)(piVar9 + -0x16) = uVar6;
-        uVar4 = *(undefined8 *)(piVar19 + -0x12);
-        uVar5 = *(undefined8 *)(piVar19 + -0x10);
-        uVar6 = *(undefined8 *)(piVar19 + -0xe);
-        *(undefined8 *)(piVar9 + -0x14) = *(undefined8 *)(piVar19 + -0x14);
-        *(undefined8 *)(piVar9 + -0x12) = uVar4;
-        *(undefined8 *)(piVar9 + -0x10) = uVar5;
-        *(undefined8 *)(piVar9 + -0xe) = uVar6;
-        uVar4 = *(undefined8 *)(piVar19 + -10);
-        uVar5 = *(undefined8 *)(piVar19 + -8);
-        uVar6 = *(undefined8 *)(piVar19 + -6);
-        *(undefined8 *)(piVar9 + -0xc) = *(undefined8 *)(piVar19 + -0xc);
-        *(undefined8 *)(piVar9 + -10) = uVar4;
-        *(undefined8 *)(piVar9 + -8) = uVar5;
-        *(undefined8 *)(piVar9 + -6) = uVar6;
-        uVar4 = *(undefined8 *)(piVar19 + -2);
-        *(undefined8 *)(piVar9 + -4) = *(undefined8 *)(piVar19 + -4);
-        *(undefined8 *)(piVar9 + -2) = uVar4;
-        piVar9 = piVar9 + -0x1c;
+      for (; pfVar6 < piVar18; piVar18 = piVar18 + -0x1c) {
+        uVar3 = *(undefined8 *)(piVar18 + -0x1a);
+        uVar4 = *(undefined8 *)(piVar18 + -0x18);
+        uVar5 = *(undefined8 *)(piVar18 + -0x16);
+        *(undefined8 *)(piVar8 + -0x1c) = *(undefined8 *)(piVar18 + -0x1c);
+        *(undefined8 *)(piVar8 + -0x1a) = uVar3;
+        *(undefined8 *)(piVar8 + -0x18) = uVar4;
+        *(undefined8 *)(piVar8 + -0x16) = uVar5;
+        uVar3 = *(undefined8 *)(piVar18 + -0x12);
+        uVar4 = *(undefined8 *)(piVar18 + -0x10);
+        uVar5 = *(undefined8 *)(piVar18 + -0xe);
+        *(undefined8 *)(piVar8 + -0x14) = *(undefined8 *)(piVar18 + -0x14);
+        *(undefined8 *)(piVar8 + -0x12) = uVar3;
+        *(undefined8 *)(piVar8 + -0x10) = uVar4;
+        *(undefined8 *)(piVar8 + -0xe) = uVar5;
+        uVar3 = *(undefined8 *)(piVar18 + -10);
+        uVar4 = *(undefined8 *)(piVar18 + -8);
+        uVar5 = *(undefined8 *)(piVar18 + -6);
+        *(undefined8 *)(piVar8 + -0xc) = *(undefined8 *)(piVar18 + -0xc);
+        *(undefined8 *)(piVar8 + -10) = uVar3;
+        *(undefined8 *)(piVar8 + -8) = uVar4;
+        *(undefined8 *)(piVar8 + -6) = uVar5;
+        uVar3 = *(undefined8 *)(piVar18 + -2);
+        *(undefined8 *)(piVar8 + -4) = *(undefined8 *)(piVar18 + -4);
+        *(undefined8 *)(piVar8 + -2) = uVar3;
+        piVar8 = piVar8 + -0x1c;
       }
     }
-    puVar2 = &(pDVar18->bindings).field_0x8c00;
-    *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
-    *(ulonglong *)pfVar7 = CONCAT44(uStack_b4,local_b8);
-    *(ulonglong *)&pfVar7->field_0x8 = CONCAT44(DStack_b0.offset,DStack_b0._0_4_);
-    *(ulonglong *)&pfVar7->field_0x10 = CONCAT44(DStack_b0._12_4_,DStack_b0.arrayIndex);
-    *(DDLMember **)&pfVar7->field_0x18 = DStack_b0.member;
-    *(DDLDef **)&pfVar7->field_0x20 = DStack_b0.ddlDef;
-    *(undefined8 *)&pfVar7->field_0x28 = uStack_90;
-    *(undefined8 *)&pfVar7->field_0x30 = uStack_88;
-    *(undefined8 *)&pfVar7->field_0x38 = uStack_80;
-    *(undefined8 *)&pfVar7->field_0x40 = local_78;
-    *(undefined8 *)&pfVar7->field_0x48 = uStack_70;
-    *(undefined8 *)&pfVar7->field_0x50 = uStack_68;
-    *(undefined8 *)&pfVar7->field_0x58 = uStack_60;
-    *(undefined8 *)&pfVar7->field_0x60 = local_58;
-    *(ulonglong *)&pfVar7->field_0x68 = CONCAT44(uStack_4c,iStack_50);
+    puVar1 = &(pDVar17->bindings).field_0x8c00;
+    *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
+    *(ulonglong *)pfVar6 = CONCAT44(uStack_b4,local_b8);
+    *(ulonglong *)&pfVar6->field_0x8 = CONCAT44(DStack_b0.offset,DStack_b0._0_4_);
+    *(ulonglong *)&pfVar6->field_0x10 = CONCAT44(DStack_b0._12_4_,DStack_b0.arrayIndex);
+    *(DDLMember **)&pfVar6->field_0x18 = DStack_b0.member;
+    *(DDLDef **)&pfVar6->field_0x20 = DStack_b0.ddlDef;
+    *(undefined8 *)&pfVar6->field_0x28 = uStack_90;
+    *(undefined8 *)&pfVar6->field_0x30 = uStack_88;
+    *(undefined8 *)&pfVar6->field_0x38 = uStack_80;
+    *(undefined8 *)&pfVar6->field_0x40 = local_78;
+    *(undefined8 *)&pfVar6->field_0x48 = uStack_70;
+    *(undefined8 *)&pfVar6->field_0x50 = uStack_68;
+    *(undefined8 *)&pfVar6->field_0x58 = uStack_60;
+    *(undefined8 *)&pfVar6->field_0x60 = local_58;
+    *(ulonglong *)&pfVar6->field_0x68 = CONCAT44(uStack_4c,iStack_50);
   }
   return;
 }
@@ -425,7 +435,7 @@ LUI_CoD_PlayerData_RegisterCallback(DDLContext *param_1,DDLState *param_2,char *
 // 1425AA220  LUI_CoD_PlayerData_TriggerCallbackOnContextWrite  (lui/lui_cod_playerdata.cpp:218)
 
 void __cdecl
-LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *param_1,int param_2,int param_3)
+LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *context,int bitStart,int bitSize)
 
 {
   fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar1;
@@ -438,20 +448,20 @@ LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *param_1,int param_2
   int *piVar8;
   fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar9;
   
-  if (param_1->buff == (void *)0x0) {
+  if (context->buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(context->buff != 0)","%s");
   }
-  if (param_1->def != (DDLDef *)0x0) {
-    if (param_2 < 0) {
+  if (context->def != (DDLDef *)0x0) {
+    if (bitStart < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0xde,
                          ASSERT_TYPE_ASSERT,"(bitStart >= 0)","%s");
     }
     uVar5 = 0;
     pDVar3 = s_bindings;
-    while (pDVar3->dataLocation != param_1->buff) {
+    while (pDVar3->dataLocation != context->buff) {
       uVar5 = uVar5 + 1;
       pDVar3 = pDVar3 + 1;
       if (0x37 < uVar5) {
@@ -464,7 +474,7 @@ LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *param_1,int param_2
     if (0 < lVar4) {
       do {
         lVar6 = lVar4 >> 1;
-        if (*(int *)((longlong)&pfVar9->field_0x0 + lVar6 * 0x1c * 4) < param_2) {
+        if (*(int *)((longlong)&pfVar9->field_0x0 + lVar6 * 0x1c * 4) < bitStart) {
           pfVar9 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
                    (&pfVar9->field_0x70 + lVar6 * 0x70);
           lVar6 = lVar4 + (-1 - lVar6);
@@ -477,7 +487,7 @@ LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *param_1,int param_2
                   (&pfVar1->field_0x0 + lVar4 * 0x70)) {
       pfVar7 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
                &pfVar9->field_0x70;
-      if (param_2 <=
+      if (bitStart <=
           *(int *)(*(longlong *)&pfVar9->field_0x18 + 0xc) /
           *(int *)(*(longlong *)&pfVar9->field_0x18 + 0x28) + *(int *)pfVar9) {
         pfVar7 = pfVar9;
@@ -486,13 +496,13 @@ LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *param_1,int param_2
                     (&pfVar1->field_0x0 + lVar4 * 0x70)) {
         piVar8 = (int *)&pfVar7->field_0x68;
         do {
-          if (param_2 + param_3 <= *(int *)pfVar7) {
+          if (bitStart + bitSize <= *(int *)pfVar7) {
             return;
           }
           uVar2 = LUI_Model_GetModelForController(*piVar8);
           uVar2 = LUI_Model_CreateModelFromPath(uVar2,"pdata");
           uVar2 = LUI_Model_GetModelFromPath(uVar2,(char *)(piVar8 + -0x10));
-          LUI_CoD_PlayerData_PushToDataModel(uVar2,param_1,(DDLState *)(piVar8 + -0x18),*piVar8);
+          LUI_CoD_PlayerData_PushToDataModel(uVar2,context,(DDLState *)(piVar8 + -0x18),*piVar8);
           pfVar7 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
                    &pfVar7->field_0x70;
           piVar8 = piVar8 + 0x1c;
@@ -514,58 +524,59 @@ LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(DDLContext *param_1,int param_2
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-LUI_CoD_PlayerData_TriggerCallbackOnPlayerDataWrite(int param_1,uint param_2,uint param_3)
+LUI_CoD_PlayerData_TriggerCallbackOnPlayerDataWrite
+          (int controllerIndex,uint startByteIndex,uint dataBlockSize)
 
 {
-  StatsGroup SVar1;
-  StatsGroup SVar2;
-  uint uVar3;
-  uint uVar4;
-  StatsSource SVar5;
-  int iVar6;
-  int iVar7;
+  StatsGroup statsGroup;
+  StatsGroup statsGroup_00;
+  uint uVar1;
+  uint uVar2;
+  StatsSource SVar3;
+  int iVar4;
+  int bitStart;
   DDLContext local_48;
   
-  SVar1 = Com_PlayerData_FindStatsGroupByByteOffset(param_2);
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset((param_2 - 1) + param_3);
-  uVar3 = Com_PlayerData_GetStatsGroupOffset(SVar1);
-  if (SVar1 == SVar2) {
-    iVar6 = param_3 * 8;
-    iVar7 = (param_2 - uVar3) * 8 + -0x20;
-    SVar2 = SVar1;
+  statsGroup = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
+  statsGroup_00 = Com_PlayerData_FindStatsGroupByByteOffset((startByteIndex - 1) + dataBlockSize);
+  uVar1 = Com_PlayerData_GetStatsGroupOffset(statsGroup);
+  if (statsGroup == statsGroup_00) {
+    iVar4 = dataBlockSize * 8;
+    bitStart = (startByteIndex - uVar1) * 8 + -0x20;
+    statsGroup_00 = statsGroup;
   }
   else {
-    uVar4 = Com_PlayerData_GetStatsGroupSize(SVar1);
-    iVar6 = (uVar3 - param_2) + uVar4;
-    SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-    CL_PlayerData_GetDDLBuffer(&local_48,param_1,SVar5,SVar1);
+    uVar2 = Com_PlayerData_GetStatsGroupSize(statsGroup);
+    iVar4 = (uVar1 - startByteIndex) + uVar2;
+    SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    CL_PlayerData_GetDDLBuffer(&local_48,controllerIndex,SVar3,statsGroup);
     LUI_CoD_PlayerData_TriggerCallbackOnContextWrite
-              (&local_48,(param_2 - uVar3) * 8 + -0x20,iVar6 * 8);
-    Com_PlayerData_GetStatsGroupOffset(SVar2);
-    iVar7 = 0;
-    iVar6 = (param_3 - iVar6) * 8 + -0x20;
+              (&local_48,(startByteIndex - uVar1) * 8 + -0x20,iVar4 * 8);
+    Com_PlayerData_GetStatsGroupOffset(statsGroup_00);
+    bitStart = 0;
+    iVar4 = (dataBlockSize - iVar4) * 8 + -0x20;
   }
-  SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-  CL_PlayerData_GetDDLBuffer(&local_48,param_1,SVar5,SVar2);
-  LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(&local_48,iVar7,iVar6);
+  SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  CL_PlayerData_GetDDLBuffer(&local_48,controllerIndex,SVar3,statsGroup_00);
+  LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(&local_48,bitStart,iVar4);
   return;
 }
 
 
 // 1425A89E0  LUI_CoD_LuaCall_PlayerData_GetModelForField  (lui/lui_cod_playerdata.cpp:330)
 
-int __cdecl LUI_CoD_LuaCall_PlayerData_GetModelForField(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayerData_GetModelForField(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_PlayerData_GetModelForField_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_PlayerData_GetModelForField_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -580,7 +591,7 @@ int __cdecl LUI_CoD_LuaCall_PlayerData_GetModelForField(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_PlayerData_GetModelForField_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayerData_GetModelForField_impl(lua_State *luaVM)
 
 {
   fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar1;
@@ -588,95 +599,95 @@ int __cdecl LUI_CoD_LuaCall_PlayerData_GetModelForField_impl(lua_State *param_1)
   bool bVar3;
   ushort uVar4;
   int iVar5;
-  int iVar6;
-  StatsGroup SVar7;
-  LocalClientNum_t LVar8;
-  StatsGroup SVar9;
-  StatsSource SVar10;
-  DDLState *pDVar11;
-  DDLContext *pDVar12;
-  DDLContextBindings *pDVar13;
-  uint uVar14;
-  longlong lVar15;
-  longlong lVar16;
-  fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar17;
+  int controllerIndex;
+  StatsGroup statsGroup;
+  LocalClientNum_t localClientNum;
+  StatsGroup SVar6;
+  StatsSource statsSource;
+  DDLState *state;
+  DDLContext *context;
+  DDLContextBindings *pDVar7;
+  uint uVar8;
+  longlong lVar9;
+  longlong lVar10;
+  fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *pfVar11;
   undefined1 auStackY_e8 [32];
   DDLContext local_a8;
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  iVar5 = lua_gettop(param_1);
-  if ((((iVar5 != 4) || (iVar5 = lua_isnumber(param_1,1), iVar5 == 0)) ||
-      (iVar5 = lua_isnumber(param_1,2), iVar5 == 0)) ||
-     ((iVar5 = lua_isuserdata(param_1,3), iVar5 == 0 ||
-      (iVar5 = lua_isnumber(param_1,4), iVar5 == 0)))) {
+  iVar5 = lua_gettop(luaVM);
+  if ((((iVar5 != 4) || (iVar5 = lua_isnumber(luaVM,1), iVar5 == 0)) ||
+      (iVar5 = lua_isnumber(luaVM,2), iVar5 == 0)) ||
+     ((iVar5 = lua_isuserdata(luaVM,3), iVar5 == 0 || (iVar5 = lua_isnumber(luaVM,4), iVar5 == 0))))
+  {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: PlayerData.GetModelForField( statsGroup, gameMode, ddlState, controller )");
   }
-  iVar5 = lua_gettop(param_1);
-  if (((iVar5 != 4) || (iVar5 = lua_isnumber(param_1,1), iVar5 == 0)) ||
-     ((iVar5 = lua_isnumber(param_1,2), iVar5 == 0 ||
-      ((iVar5 = lua_isuserdata(param_1,3), iVar5 == 0 ||
-       (iVar5 = lua_isnumber(param_1,4), iVar5 == 0)))))) {
+  iVar5 = lua_gettop(luaVM);
+  if (((iVar5 != 4) || (iVar5 = lua_isnumber(luaVM,1), iVar5 == 0)) ||
+     ((iVar5 = lua_isnumber(luaVM,2), iVar5 == 0 ||
+      ((iVar5 = lua_isuserdata(luaVM,3), iVar5 == 0 || (iVar5 = lua_isnumber(luaVM,4), iVar5 == 0)))
+      ))) {
     return 0;
   }
-  iVar5 = lui_tointeger32(param_1,2);
-  pDVar11 = lua_touserdata(param_1,3);
-  iVar6 = lui_tointeger32(param_1,4);
-  uVar4 = LUI_Model_GetModelForController(iVar6);
+  iVar5 = lui_tointeger32(luaVM,2);
+  state = lua_touserdata(luaVM,3);
+  controllerIndex = lui_tointeger32(luaVM,4);
+  uVar4 = LUI_Model_GetModelForController(controllerIndex);
   uVar4 = LUI_Model_CreateModelFromPath(uVar4,"pdata");
   if ((char)iVar5 == '\x01') {
-    bVar3 = DDL_StateIsLeaf(pDVar11);
+    bVar3 = DDL_StateIsLeaf(state);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x7f,
                          ASSERT_TYPE_ASSERT,"(DDL_StateIsLeaf( state ))","%s");
     }
     Com_sprintf(local_78,0x40,"sp_%d");
-    pDVar12 = GamerProfile_GetDDLContext(iVar6,SP_PROGRESSION);
+    context = GamerProfile_GetDDLContext(controllerIndex,SP_PROGRESSION);
     goto LAB_1425a9381;
   }
-  bVar3 = Live_UserIsGuest(iVar6);
-  if ((bVar3) && (bVar3 = LiveStorage_DoWeHaveStats(iVar6), !bVar3)) {
-    LiveStorage_CopySponsorStats(iVar6);
+  bVar3 = Live_UserIsGuest(controllerIndex);
+  if ((bVar3) && (bVar3 = LiveStorage_DoWeHaveStats(controllerIndex), !bVar3)) {
+    LiveStorage_CopySponsorStats(controllerIndex);
   }
-  SVar7 = lui_tointeger32(param_1,1);
-  LVar8 = CL_Mgr_GetClientFromController(iVar6);
-  if (LOCAL_CLIENT_1 < LVar8) {
+  statsGroup = lui_tointeger32(luaVM,1);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar8].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < LVar8) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (((int)clientUIActives[(int)LVar8].connectionState < 3) ||
-       (SVar9 = Com_PlayerData_GetLoadoutStatsGroupForGameMode(), SVar7 != SVar9))
+    if (((int)clientUIActives[(int)localClientNum].connectionState < 3) ||
+       (SVar6 = Com_PlayerData_GetLoadoutStatsGroupForGameMode(), statsGroup != SVar6))
     goto LAB_1425a9295;
-    pDVar12 = CG_EditablePlayerData_GetDDLContext(LVar8,SVar7);
+    context = CG_EditablePlayerData_GetDDLContext(localClientNum,statsGroup);
   }
   else {
 LAB_1425a9295:
-    SVar10 = LiveStorage_GetActiveStatsSource(iVar6);
-    bVar3 = CL_PlayerData_GetDDLBuffer(&local_a8,iVar6,SVar10,SVar7);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar3 = CL_PlayerData_GetDDLBuffer(&local_a8,controllerIndex,statsSource,statsGroup);
     if (!bVar3) {
       Com_PrintError(0xd,
                      "Attempted to access player data, before player data is available.  Returning nil to the UI.\n"
                     );
       return 0;
     }
-    pDVar12 = &local_a8;
+    context = &local_a8;
   }
-  bVar3 = DDL_StateIsLeaf(pDVar11);
+  bVar3 = DDL_StateIsLeaf(state);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x7f,
@@ -685,81 +696,81 @@ LAB_1425a9295:
   Com_sprintf(local_78,0x40,"%d_%d");
 LAB_1425a9381:
   uVar4 = LUI_Model_CreateModelFromPath(uVar4,local_78);
-  if (pDVar12->buff == (void *)0x0) {
+  if (context->buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(context->buff != 0)","%s");
   }
-  bVar3 = DDL_StateIsLeaf(pDVar11);
+  bVar3 = DDL_StateIsLeaf(state);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_playerdata.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(DDL_StateIsLeaf( state ))","%s");
   }
-  if ((pDVar12->buff == (void *)0x0) || (bVar3 = DDL_StateIsLeaf(pDVar11), !bVar3)) {
+  if ((context->buff == (void *)0x0) || (bVar3 = DDL_StateIsLeaf(state), !bVar3)) {
 LAB_1425a94c7:
-    LUI_CoD_PlayerData_RegisterCallback(pDVar12,pDVar11,local_78,iVar6);
+    LUI_CoD_PlayerData_RegisterCallback(context,state,local_78,controllerIndex);
 LAB_1425a94da:
-    LUI_CoD_PlayerData_PushToDataModel(uVar4,pDVar12,pDVar11,iVar6);
-    lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar4);
+    LUI_CoD_PlayerData_PushToDataModel(uVar4,context,state,controllerIndex);
+    lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar4);
     return 1;
   }
-  pDVar13 = s_bindings;
-  uVar14 = 0;
+  pDVar7 = s_bindings;
+  uVar8 = 0;
 LAB_1425a9425:
-  if (pDVar13->dataLocation != pDVar12->buff) goto code_r0x0001425a942a;
-  pfVar1 = &pDVar13->bindings;
-  lVar2 = *(longlong *)&(pDVar13->bindings).field_0x8c00;
-  iVar5 = pDVar12->def->headerBitSize + pDVar11->offset;
-  lVar16 = (lVar2 * 0x70) / 0x70;
-  lVar15 = lVar2;
-  pfVar17 = pfVar1;
-  if (0 < lVar16) {
+  if (pDVar7->dataLocation != context->buff) goto code_r0x0001425a942a;
+  pfVar1 = &pDVar7->bindings;
+  lVar2 = *(longlong *)&(pDVar7->bindings).field_0x8c00;
+  iVar5 = context->def->headerBitSize + state->offset;
+  lVar10 = (lVar2 * 0x70) / 0x70;
+  lVar9 = lVar2;
+  pfVar11 = pfVar1;
+  if (0 < lVar10) {
     do {
-      lVar15 = lVar16 >> 1;
-      if (*(int *)((longlong)&pfVar17->field_0x0 + lVar15 * 0x1c * 4) < iVar5) {
-        pfVar17 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-                  (&pfVar17->field_0x70 + lVar15 * 0x70);
-        lVar15 = lVar16 + (-1 - lVar15);
+      lVar9 = lVar10 >> 1;
+      if (*(int *)((longlong)&pfVar11->field_0x0 + lVar9 * 0x1c * 4) < iVar5) {
+        pfVar11 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
+                  (&pfVar11->field_0x70 + lVar9 * 0x70);
+        lVar9 = lVar10 + (-1 - lVar9);
       }
-      lVar16 = lVar15;
-    } while (0 < lVar15);
-    lVar15 = *(longlong *)&(pDVar13->bindings).field_0x8c00;
+      lVar10 = lVar9;
+    } while (0 < lVar9);
+    lVar9 = *(longlong *)&(pDVar7->bindings).field_0x8c00;
   }
-  if (pfVar17 !=
+  if (pfVar11 !=
       (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-      (&pfVar1->field_0x0 + lVar15 * 0x70)) {
-    if (iVar5 < *(int *)pfVar17) {
-      pfVar17 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
+      (&pfVar1->field_0x0 + lVar9 * 0x70)) {
+    if (iVar5 < *(int *)pfVar11) {
+      pfVar11 = (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
                 (&pfVar1->field_0x0 + lVar2 * 0x70);
     }
-    if (pfVar17 !=
+    if (pfVar11 !=
         (fixed_vector_map<int,DDLToModelBinding,320,ntl::less<int,int>_> *)
-        (&pfVar1->field_0x0 + lVar15 * 0x70)) goto LAB_1425a94da;
+        (&pfVar1->field_0x0 + lVar9 * 0x70)) goto LAB_1425a94da;
   }
   goto LAB_1425a94c7;
 code_r0x0001425a942a:
-  uVar14 = uVar14 + 1;
-  pDVar13 = pDVar13 + 1;
-  if (0x37 < uVar14) goto LAB_1425a94c7;
+  uVar8 = uVar8 + 1;
+  pDVar7 = pDVar7 + 1;
+  if (0x37 < uVar8) goto LAB_1425a94c7;
   goto LAB_1425a9425;
 }
 
 
 // 1425A8A40  LUI_CoD_LuaCall_PlayerData_Cleanup  (lui/lui_cod_playerdata.cpp:412)
 
-int __cdecl LUI_CoD_LuaCall_PlayerData_Cleanup(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayerData_Cleanup(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_PlayerData_Cleanup_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_PlayerData_Cleanup_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -769,7 +780,7 @@ int __cdecl LUI_CoD_LuaCall_PlayerData_Cleanup(lua_State *param_1)
 
 // 1425A8B90  LUI_CoD_LuaCall_PlayerData_Cleanup_impl  (lui/lui_cod_playerdata.cpp:413)
 
-int __cdecl LUI_CoD_LuaCall_PlayerData_Cleanup_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayerData_Cleanup_impl(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -908,7 +919,7 @@ int __cdecl LUI_CoD_LuaCall_PlayerData_Cleanup_impl(lua_State *param_1)
 
 // 1425AA5C0  LUI_CoD_RegisterPlayerDataFunctions  (lui/lui_cod_playerdata.cpp:435)
 
-void __cdecl LUI_CoD_RegisterPlayerDataFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterPlayerDataFunctions(lua_State *luaVM)
 
 {
   ulonglong uVar1;
@@ -936,9 +947,9 @@ void __cdecl LUI_CoD_RegisterPlayerDataFunctions(lua_State *param_1)
     pDVar4->dataLocation = (uchar *)0x0;
     pDVar4 = pDVar4 + 1;
   } while (uVar2 < 0x38);
-  LuaShared_RegisterPlayerDataFunctions(param_1);
-  luaL_register(param_1,"PlayerData",s_playerDataFunctions);
-  lua_settop(param_1,-2);
+  LuaShared_RegisterPlayerDataFunctions(luaVM);
+  luaL_register(luaVM,"PlayerData",s_playerDataFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

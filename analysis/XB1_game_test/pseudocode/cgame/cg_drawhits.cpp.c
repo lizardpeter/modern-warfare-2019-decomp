@@ -31,7 +31,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<XModel_const_*>(XModel **param_1)
+void __cdecl UNUSED_VAR<XModel_const_*>(XModel **__formal)
 
 {
   return;
@@ -93,8 +93,8 @@ void __cdecl _dynamic_initializer_for__s_CG_DrawHits_Contexts__(void)
 
 void __cdecl
 CG_DrawHits_Activate
-          (LocalClientNum_t param_1,CG_DrawHits_Type param_2,CG_DrawHits_Filter param_3,
-          CG_DrawHits_Options param_4)
+          (LocalClientNum_t localClientIndex,CG_DrawHits_Type type,CG_DrawHits_Filter filter,
+          CG_DrawHits_Options options)
 
 {
   CG_DrawHits_Filter CVar1;
@@ -112,20 +112,20 @@ CG_DrawHits_Activate
   undefined4 local_af0;
   undefined1 local_aec [2772];
   
-  if (DrawStreamerMetrics < param_2) {
+  if (DrawStreamerMetrics < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                        "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
   }
-  if ((s_CG_DrawHits_Contexts[(int)param_2].active != false) &&
-     (s_CG_DrawHits_Contexts[(int)param_2].localClientNum == param_1)) {
+  if ((s_CG_DrawHits_Contexts[(int)type].active != false) &&
+     (s_CG_DrawHits_Contexts[(int)type].localClientNum == localClientIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(!CG_DrawHits_IsActive( localClientIndex, type ))","%s");
   }
-  if (RangeFinder < param_3) {
+  if (RangeFinder < filter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x57,
                        ASSERT_TYPE_ASSERT,
@@ -134,11 +134,11 @@ CG_DrawHits_Activate
   }
   fVar3 = 0.0;
   fVar2 = 0.0;
-  if (param_4 == LockLastRayStart) {
-    uVar4 = *(undefined8 *)&s_CG_DrawHits_Contexts[(int)param_2].rayStart;
-    fVar3 = s_CG_DrawHits_Contexts[(int)param_2].rayStart.v[2];
-    uVar5 = *(undefined8 *)&s_CG_DrawHits_Contexts[(int)param_2].rayEnd;
-    fVar2 = s_CG_DrawHits_Contexts[(int)param_2].rayEnd.v[2];
+  if (options == LockLastRayStart) {
+    uVar4 = *(undefined8 *)&s_CG_DrawHits_Contexts[(int)type].rayStart;
+    fVar3 = s_CG_DrawHits_Contexts[(int)type].rayStart.v[2];
+    uVar5 = *(undefined8 *)&s_CG_DrawHits_Contexts[(int)type].rayEnd;
+    fVar2 = s_CG_DrawHits_Contexts[(int)type].rayEnd.v[2];
   }
   else {
     uVar4 = 0;
@@ -153,23 +153,23 @@ CG_DrawHits_Activate
   local_b14 = 0;
   local_b10 = 0xffffffff;
   memset(local_aec,0,0xab4);
-  memcpy(s_CG_DrawHits_Contexts + (int)param_2,local_b18,0xae0);
-  if (param_4 == LockLastRayStart) {
-    *(undefined8 *)&s_CG_DrawHits_Contexts[(int)param_2].rayStart = uVar4;
-    *(undefined8 *)&s_CG_DrawHits_Contexts[(int)param_2].rayEnd = uVar5;
-    s_CG_DrawHits_Contexts[(int)param_2].rayStart.v[2] = fVar3;
-    s_CG_DrawHits_Contexts[(int)param_2].rayEnd.v[2] = fVar2;
+  memcpy(s_CG_DrawHits_Contexts + (int)type,local_b18,0xae0);
+  if (options == LockLastRayStart) {
+    *(undefined8 *)&s_CG_DrawHits_Contexts[(int)type].rayStart = uVar4;
+    *(undefined8 *)&s_CG_DrawHits_Contexts[(int)type].rayEnd = uVar5;
+    s_CG_DrawHits_Contexts[(int)type].rayStart.v[2] = fVar3;
+    s_CG_DrawHits_Contexts[(int)type].rayEnd.v[2] = fVar2;
   }
-  if (param_3 != Off) {
-    s_CG_DrawHits_Contexts[(int)param_2].active = true;
-    s_CG_DrawHits_Contexts[(int)param_2].options = param_4;
-    s_CG_DrawHits_Contexts[(int)param_2].localClientNum = param_1;
+  if (filter != Off) {
+    s_CG_DrawHits_Contexts[(int)type].active = true;
+    s_CG_DrawHits_Contexts[(int)type].options = options;
+    s_CG_DrawHits_Contexts[(int)type].localClientNum = localClientIndex;
     CVar1 = All;
-    if ((int)param_3 < 7) {
-      CVar1 = param_3;
+    if ((int)filter < 7) {
+      CVar1 = filter;
     }
-    s_CG_DrawHits_Contexts[(int)param_2].maxLen = 1.0;
-    s_CG_DrawHits_Contexts[(int)param_2].contentMask = s_CG_DrawHits_filterContentMasks[(int)CVar1];
+    s_CG_DrawHits_Contexts[(int)type].maxLen = 1.0;
+    s_CG_DrawHits_Contexts[(int)type].contentMask = s_CG_DrawHits_filterContentMasks[(int)CVar1];
   }
   return;
 }
@@ -193,18 +193,18 @@ CG_DrawHits_Activate
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_DrawHits_IsActive(LocalClientNum_t param_1,CG_DrawHits_Type param_2)
+bool __cdecl CG_DrawHits_IsActive(LocalClientNum_t localClientIndex,CG_DrawHits_Type type)
 
 {
-  if (DrawStreamerMetrics < param_2) {
+  if (DrawStreamerMetrics < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                        "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
   }
-  if ((s_CG_DrawHits_Contexts[(int)param_2].active != false) &&
-     (s_CG_DrawHits_Contexts[(int)param_2].localClientNum == param_1)) {
+  if ((s_CG_DrawHits_Contexts[(int)type].active != false) &&
+     (s_CG_DrawHits_Contexts[(int)type].localClientNum == localClientIndex)) {
     return true;
   }
   return false;
@@ -229,7 +229,7 @@ bool __cdecl CG_DrawHits_IsActive(LocalClientNum_t param_1,CG_DrawHits_Type para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_DrawHits_IsActiveForAnyType(LocalClientNum_t param_1)
+bool __cdecl CG_DrawHits_IsActiveForAnyType(LocalClientNum_t localClientIndex)
 
 {
   uint uVar1;
@@ -245,7 +245,7 @@ bool __cdecl CG_DrawHits_IsActiveForAnyType(LocalClientNum_t param_1)
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((pCVar2->active != false) && (pCVar2->localClientNum == param_1)) break;
+    if ((pCVar2->active != false) && (pCVar2->localClientNum == localClientIndex)) break;
     uVar1 = uVar1 + 1;
     pCVar2 = pCVar2 + 1;
     if (2 < (int)uVar1) {
@@ -258,13 +258,13 @@ bool __cdecl CG_DrawHits_IsActiveForAnyType(LocalClientNum_t param_1)
 
 // 1403E1A90  CG_DrawHits_CompareHits  (cgame/cg_drawhits.cpp:189)
 
-int __cdecl CG_DrawHits_CompareHits(void *param_1,void *param_2)
+int __cdecl CG_DrawHits_CompareHits(void *e0,void *e1)
 
 {
-  if (*(float *)param_1 < *(float *)param_2) {
+  if (*(float *)e0 < *(float *)e1) {
     return -1;
   }
-  return (int)(*(float *)param_2 < *(float *)param_1);
+  return (int)(*(float *)e1 < *(float *)e0);
 }
 
 
@@ -334,21 +334,21 @@ CG_DrawHits_MakeWorldHit
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModelLodInfo * __cdecl XModelGetLodInfo(XModel *param_1,uint param_2)
+XModelLodInfo * __cdecl XModelGetLodInfo(XModel *model,uint lod)
 
 {
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xd0,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_1->numLods <= param_2) {
+  if (model->numLods <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xd1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                        "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
   }
-  return param_1->lodInfo + param_2;
+  return model->lodInfo + lod;
 }
 
 
@@ -464,7 +464,7 @@ CG_DrawHits_MakeModelHit
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_DrawHits_AddHit(CG_DrawHits_Context *param_1,CG_DrawHits_Hit *param_2)
+void __cdecl CG_DrawHits_AddHit(CG_DrawHits_Context *context,CG_DrawHits_Hit *hit)
 
 {
   CG_DrawHits_ModelType CVar1;
@@ -483,25 +483,25 @@ void __cdecl CG_DrawHits_AddHit(CG_DrawHits_Context *param_1,CG_DrawHits_Hit *pa
   uint uVar14;
   float fVar15;
   
-  if ((param_2->coord < 0.0) || (1.0 < param_2->coord)) {
+  if ((hit->coord < 0.0) || (1.0 < hit->coord)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"( ( hit.coord >= 0.0f && hit.coord <= 1.0f ) )",
                        "( hit.coord ) = %g");
   }
-  uVar14 = param_1->hitCount;
+  uVar14 = context->hitCount;
   uVar12 = 0;
   if (uVar14 != 0) {
     do {
-      CVar1 = param_1->hits[uVar12].modelType;
-      if (CVar1 == param_2->modelType) {
+      CVar1 = context->hits[uVar12].modelType;
+      if (CVar1 == hit->modelType) {
         if (CVar1 == World) {
-          if (param_1->hits[uVar12].modelInfo.model.model == (param_2->modelInfo).model.model)
+          if (context->hits[uVar12].modelInfo.model.model == (hit->modelInfo).model.model)
           goto LAB_1403e1108;
         }
         else if ((CVar1 == StaticModel) || (CVar1 == DynamicModel)) {
-          if (param_1->hits[uVar12].modelInfo.model.field4_0x14.entNum ==
-              (param_2->modelInfo).model.field4_0x14.entNum) goto LAB_1403e1108;
+          if (context->hits[uVar12].modelInfo.model.field4_0x14.entNum ==
+              (hit->modelInfo).model.field4_0x14.entNum) goto LAB_1403e1108;
         }
         else {
           if (CVar1 != SuperTerrain) {
@@ -509,25 +509,25 @@ void __cdecl CG_DrawHits_AddHit(CG_DrawHits_Context *param_1,CG_DrawHits_Hit *pa
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0xb3,
                                ASSERT_TYPE_ASSERT,"","unreachable code");
           }
-          if (param_1->hits[uVar12].modelInfo.superTerrain.surfaceIndex ==
-              (param_2->modelInfo).superTerrain.surfaceIndex) {
+          if (context->hits[uVar12].modelInfo.superTerrain.surfaceIndex ==
+              (hit->modelInfo).superTerrain.surfaceIndex) {
 LAB_1403e1108:
-            if (((param_1->hits[uVar12].material == param_2->material) &&
-                (param_1->hits[uVar12].surfaceFlags == param_2->surfaceFlags)) &&
-               (param_1->hits[uVar12].contentFlags == param_2->contentFlags)) {
-              auVar2 = vminss_avx(ZEXT416((uint)param_1->hits[uVar12].coord),
-                                  ZEXT416((uint)param_2->coord));
+            if (((context->hits[uVar12].material == hit->material) &&
+                (context->hits[uVar12].surfaceFlags == hit->surfaceFlags)) &&
+               (context->hits[uVar12].contentFlags == hit->contentFlags)) {
+              auVar2 = vminss_avx(ZEXT416((uint)context->hits[uVar12].coord),
+                                  ZEXT416((uint)hit->coord));
               fVar15 = auVar2._0_4_;
-              param_1->hits[uVar12].coord = fVar15;
-              param_1->hits[uVar12].hitPosition.v[0] =
-                   ((param_1->rayEnd).v[0] - (param_1->rayStart).v[0]) * fVar15 +
-                   (param_1->rayStart).v[0];
-              param_1->hits[uVar12].hitPosition.v[1] =
-                   ((param_1->rayEnd).v[1] - (param_1->rayStart).v[1]) * fVar15 +
-                   (param_1->rayStart).v[1];
-              param_1->hits[uVar12].hitPosition.v[2] =
-                   ((param_1->rayEnd).v[2] - (param_1->rayStart).v[2]) * fVar15 +
-                   (param_1->rayStart).v[2];
+              context->hits[uVar12].coord = fVar15;
+              context->hits[uVar12].hitPosition.v[0] =
+                   ((context->rayEnd).v[0] - (context->rayStart).v[0]) * fVar15 +
+                   (context->rayStart).v[0];
+              context->hits[uVar12].hitPosition.v[1] =
+                   ((context->rayEnd).v[1] - (context->rayStart).v[1]) * fVar15 +
+                   (context->rayStart).v[1];
+              context->hits[uVar12].hitPosition.v[2] =
+                   ((context->rayEnd).v[2] - (context->rayStart).v[2]) * fVar15 +
+                   (context->rayStart).v[2];
               return;
             }
           }
@@ -538,37 +538,37 @@ LAB_1403e1108:
   }
   lVar13 = 3;
   if (uVar14 == 6) {
-    uVar14 = (uint)(param_1->hits[0].coord < param_1->hits[1].coord);
+    uVar14 = (uint)(context->hits[0].coord < context->hits[1].coord);
     uVar9 = 2;
-    if (param_1->hits[2].coord <= param_1->hits[uVar14].coord) {
+    if (context->hits[2].coord <= context->hits[uVar14].coord) {
       uVar9 = (ulonglong)uVar14;
     }
     uVar14 = 3;
-    if (param_1->hits[3].coord <= param_1->hits[uVar9].coord) {
+    if (context->hits[3].coord <= context->hits[uVar9].coord) {
       uVar14 = (uint)uVar9;
     }
     uVar12 = 4;
-    if (param_1->hits[4].coord <= param_1->hits[uVar14].coord) {
+    if (context->hits[4].coord <= context->hits[uVar14].coord) {
       uVar12 = uVar14;
     }
     uVar14 = 5;
-    if (param_1->hits[5].coord <= param_1->hits[uVar12].coord) {
+    if (context->hits[5].coord <= context->hits[uVar12].coord) {
       uVar14 = uVar12;
     }
-    if (param_1->hits[uVar14].coord <= param_2->coord) {
+    if (context->hits[uVar14].coord <= hit->coord) {
       return;
     }
   }
   else {
-    param_1->hitCount = param_1->hitCount + 1;
+    context->hitCount = context->hitCount + 1;
   }
-  pCVar8 = param_1->hits + uVar14;
+  pCVar8 = context->hits + uVar14;
   do {
-    pCVar11 = param_2;
+    pCVar11 = hit;
     pCVar10 = pCVar8;
     pCVar8 = (CG_DrawHits_Hit *)((pCVar10->modelInfo).superTerrain.layerMaterials + 7);
     uVar3 = *(undefined8 *)((longlong)&pCVar11->hitPosition + 4);
-    param_2 = (CG_DrawHits_Hit *)((pCVar11->modelInfo).superTerrain.layerMaterials + 7);
+    hit = (CG_DrawHits_Hit *)((pCVar11->modelInfo).superTerrain.layerMaterials + 7);
     *(undefined8 *)pCVar10 = *(undefined8 *)pCVar11;
     *(undefined8 *)((longlong)&pCVar10->hitPosition + 4) = uVar3;
     uVar14 = pCVar11->contentFlags;
@@ -604,7 +604,7 @@ LAB_1403e1108:
     lVar13 = lVar13 + -1;
   } while (lVar13 != 0);
   pMVar4 = (pCVar11->modelInfo).superTerrain.layerMaterials[8];
-  *(Material **)pCVar8 = *(Material **)param_2;
+  *(Material **)pCVar8 = *(Material **)hit;
   (pCVar10->modelInfo).superTerrain.layerMaterials[8] = pMVar4;
   pMVar4 = (pCVar11->modelInfo).superTerrain.layerMaterials[10];
   (pCVar10->modelInfo).superTerrain.layerMaterials[9] =
@@ -641,37 +641,37 @@ LAB_1403e1108:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Material ** __cdecl XModelGetSkins(XModel *param_1,uint param_2)
+Material ** __cdecl XModelGetSkins(XModel *model,uint lod)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x101,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
-  if (param_1->numsurfs <= pXVar1->surfIndex) {
+  pXVar1 = XModelGetLodInfo(model,lod);
+  if (model->numsurfs <= pXVar1->surfIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( lodInfo->surfIndex ) < (unsigned)( model->numsurfs )",
                        "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)");
   }
-  return param_1->materialHandles + pXVar1->surfIndex;
+  return model->materialHandles + pXVar1->surfIndex;
 }
 
 
 // 1403E2850  CG_DrawHits_IsClearSolidSurface  (cgame/cg_drawhits.cpp:287)
 
-bool __cdecl CG_DrawHits_IsClearSolidSurface(uint param_1)
+bool __cdecl CG_DrawHits_IsClearSolidSurface(uint surfaceFlags)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  uVar1 = param_1 >> 0x13 & 0x3f;
+  uVar1 = surfaceFlags >> 0x13 & 0x3f;
   if (100 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x121,
@@ -714,23 +714,23 @@ bool __cdecl CG_DrawHits_IsClearSolidSurface(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XModelGetSurfaces(XModel *param_1,XSurface **param_2,uint param_3)
+int __cdecl XModelGetSurfaces(XModel *model,XSurface **surfaces,uint lod)
 
 {
   XModelLodInfo *pXVar1;
   XSurface *pXVar2;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x128,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_2 == (XSurface **)0x0) {
+  if (surfaces == (XSurface **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x129,
                        ASSERT_TYPE_ASSERT,"(surfaces)","%s");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_3);
+  pXVar1 = XModelGetLodInfo(model,lod);
   if (pXVar1 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",300,
@@ -740,14 +740,14 @@ int __cdecl XModelGetSurfaces(XModel *param_1,XSurface **param_2,uint param_3)
     pXVar2 = (XSurface *)0x0;
   }
   else {
-    if (param_1->numsurfs <= pXVar1->surfIndex) {
+    if (model->numsurfs <= pXVar1->surfIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x12f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( lodInfo->surfIndex ) < (unsigned)( model->numsurfs )",
                          "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)");
     }
-    if ((uint)param_1->numsurfs < (uint)pXVar1->surfIndex + (uint)pXVar1->numsurfs) {
+    if ((uint)model->numsurfs < (uint)pXVar1->surfIndex + (uint)pXVar1->numsurfs) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x130,
                          ASSERT_TYPE_ASSERT,
@@ -767,14 +767,14 @@ int __cdecl XModelGetSurfaces(XModel *param_1,XSurface **param_2,uint param_3)
     }
     pXVar2 = pXVar1->surfs;
   }
-  *param_2 = pXVar2;
+  *surfaces = pXVar2;
   return (int)pXVar1->numsurfs;
 }
 
 
 // 1403E19C0  CG_DrawHits_AllowAllSurfacesCallback  (cgame/cg_drawhits.cpp:329)
 
-int __cdecl CG_DrawHits_AllowAllSurfacesCallback(int param_1,void *param_2)
+int __cdecl CG_DrawHits_AllowAllSurfacesCallback(int surfIndex,void *context)
 
 {
   return 1;
@@ -816,8 +816,8 @@ int __cdecl CG_DrawHits_AllowAllSurfacesCallback(int param_1,void *param_2)
 
 bool __cdecl
 CG_DrawHits_AddNearbyWorldHits
-          (CG_DrawHits_Context *param_1,vec3_t *param_2,float4 *param_3,float4 *param_4,
-          float4 *param_5,float param_6,uint param_7,uint param_8)
+          (CG_DrawHits_Context *context,vec3_t *center,float4 *rayStart,float4 *rayDelta,
+          float4 *rayCoord,float hitCoord,uint surfaceFlags,uint contentFlags)
 
 {
   ushort uVar1;
@@ -888,16 +888,16 @@ CG_DrawHits_AddNearbyWorldHits
   
   uStack_40 = 0x1403e1412;
   local_88 = __security_cookie ^ (ulonglong)auStackY_4d58;
-  local_4908.sphere.origin.v[0] = param_2->v[0];
-  local_4908.sphere.origin.v[1] = param_2->v[1];
+  local_4908.sphere.origin.v[0] = center->v[0];
+  local_4908.sphere.origin.v[1] = center->v[1];
   uVar22 = 0;
-  local_4cf8 = &param_5->v;
-  local_4908.sphere.origin.v[2] = param_2->v[2];
+  local_4cf8 = &rayCoord->v;
+  local_4908.sphere.origin.v[2] = center->v[2];
   local_4908.sphere.radius = 1.0;
   local_4908.sphere.radiusSq = 1.0;
   local_4908.nodeCount = 0;
   local_4908.planeCount = 0;
-  local_4d00 = param_4;
+  local_4d00 = rayDelta;
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x160,
@@ -922,7 +922,7 @@ CG_DrawHits_AddNearbyWorldHits
     uStack_70 = unaff_XMM9_Qb;
     bVar17 = false;
     do {
-      auVar24 = ZEXT1664((undefined1  [16])param_5->v);
+      auVar24 = ZEXT1664((undefined1  [16])rayCoord->v);
       pGVar2 = local_888[uVar22];
       if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -953,11 +953,11 @@ CG_DrawHits_AddNearbyWorldHits
                              "surface->tris.baseIndex + 3 * surface->tris.triCount not in [0, drawVerts->indexCount]\n\t%u not in [0, %u]"
                             );
         }
-        local_4ce8 = param_5->v;
-        local_4cd8.m128_u64[0] = (param_4->v).m128_u64[0];
-        local_4cd8.m128_u64[1] = (param_4->v).m128_u64[1];
-        local_4cc8.m128_u64[0] = (param_3->v).m128_u64[0];
-        local_4cc8.m128_u64[1] = (param_3->v).m128_u64[1];
+        local_4ce8 = rayCoord->v;
+        local_4cd8.m128_u64[0] = (rayDelta->v).m128_u64[0];
+        local_4cd8.m128_u64[1] = (rayDelta->v).m128_u64[1];
+        local_4cc8.m128_u64[0] = (rayStart->v).m128_u64[0];
+        local_4cc8.m128_u64[1] = (rayStart->v).m128_u64[1];
         XSurface_IntersectRayWithTriangles
                   ((float4 *)&local_4918,(vec3_t *)(pGVar3->posData + (pGVar2->tris).posOffset),
                    pGVar3->indices + (pGVar2->tris).baseIndex,
@@ -971,17 +971,17 @@ CG_DrawHits_AddNearbyWorldHits
       if (bVar23) {
         uStack_4c94 = 0;
         memset(auStack_4c88,0,0x198);
-        uStack_4ca8 = param_7;
+        uStack_4ca8 = surfaceFlags;
         lVar21 = 3;
-        fStack_4cb4 = ((param_1->rayEnd).v[0] - (param_1->rayStart).v[0]) * param_6 +
-                      (param_1->rayStart).v[0];
-        uStack_4ca4 = param_8;
-        fStack_4cb0 = ((param_1->rayEnd).v[1] - (param_1->rayStart).v[1]) * param_6 +
-                      (param_1->rayStart).v[1];
+        fStack_4cb4 = ((context->rayEnd).v[0] - (context->rayStart).v[0]) * hitCoord +
+                      (context->rayStart).v[0];
+        uStack_4ca4 = contentFlags;
+        fStack_4cb0 = ((context->rayEnd).v[1] - (context->rayStart).v[1]) * hitCoord +
+                      (context->rayStart).v[1];
         pMStack_4ca0 = pGVar2->material;
-        fStack_4cac = ((param_1->rayEnd).v[2] - (param_1->rayStart).v[2]) * param_6 +
-                      (param_1->rayStart).v[2];
-        local_4cb8 = param_6;
+        fStack_4cac = ((context->rayEnd).v[2] - (context->rayStart).v[2]) * hitCoord +
+                      (context->rayStart).v[2];
+        local_4cb8 = hitCoord;
         local_4c98 = 0;
         pGStack_4c90 = pGVar2;
         pfVar15 = &local_4cb8;
@@ -1036,13 +1036,13 @@ CG_DrawHits_AddNearbyWorldHits
         *(undefined1 (*) [32])((longlong)&pCVar20->modelInfo + 0x78) =
              *(undefined1 (*) [32])(pfVar19 + 0x28);
         (pCVar20->modelInfo).superTerrain.layerMaterials[0xf] = pMVar4;
-        CG_DrawHits_AddHit(param_1,&local_4ae8);
+        CG_DrawHits_AddHit(context,&local_4ae8);
         bVar17 = true;
       }
       uVar18 = (int)uVar22 + 1;
       uVar22 = (ulonglong)uVar18;
-      param_4 = local_4d00;
-      param_5 = (float4 *)local_4cf8;
+      rayDelta = local_4d00;
+      rayCoord = (float4 *)local_4cf8;
     } while (uVar18 != local_4d18[0]);
   }
   return bVar17;
@@ -1076,7 +1076,7 @@ CG_DrawHits_AddNearbyWorldHits
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawHits_SetupContextTraceRay(CG_DrawHits_Context *param_1)
+void __cdecl CG_DrawHits_SetupContextTraceRay(CG_DrawHits_Context *context)
 
 {
   RefdefView *pRVar1;
@@ -1104,13 +1104,13 @@ void __cdecl CG_DrawHits_SetupContextTraceRay(CG_DrawHits_Context *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1->active == false) {
+  if (context->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(context.active)","%s");
   }
-  if (param_1->options != LockLastRayStart) {
-    pcVar10 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  if (context->options != LockLastRayStart) {
+    pcVar10 = CG_GetLocalClientGlobals(context->localClientNum);
     pRVar1 = &(pcVar10->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1134,12 +1134,12 @@ void __cdecl CG_DrawHits_SetupContextTraceRay(CG_DrawHits_Context *param_1)
     fVar2 = *(float *)&(pcVar10->refdef).view.axis;
     fVar3 = *(float *)((longlong)&(pcVar10->refdef).view.axis + 4);
     fVar4 = *(float *)((longlong)&(pcVar10->refdef).view.axis + 8);
-    (param_1->rayStart).v[0] = fVar11;
-    (param_1->rayStart).v[1] = fVar12;
-    (param_1->rayStart).v[2] = fVar9;
-    (param_1->rayEnd).v[0] = fVar2 * 32768.0 + fVar11;
-    (param_1->rayEnd).v[1] = fVar3 * 32768.0 + fVar12;
-    (param_1->rayEnd).v[2] = fVar4 * 32768.0 + fVar9;
+    (context->rayStart).v[0] = fVar11;
+    (context->rayStart).v[1] = fVar12;
+    (context->rayStart).v[2] = fVar9;
+    (context->rayEnd).v[0] = fVar2 * 32768.0 + fVar11;
+    (context->rayEnd).v[1] = fVar3 * 32768.0 + fVar12;
+    (context->rayEnd).v[2] = fVar4 * 32768.0 + fVar9;
     puVar15 = local_58;
     for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
       *puVar15 = 0;
@@ -1173,7 +1173,7 @@ void __cdecl CG_DrawHits_SetupContextTraceRay(CG_DrawHits_Context *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_DrawHits_PreWorkInternal(CG_DrawHits_Type param_1,CG_DrawHits_Context *param_2)
+void __cdecl CG_DrawHits_PreWorkInternal(CG_DrawHits_Type type,CG_DrawHits_Context *context)
 
 {
   <unnamed_type_model> *p<Var1;
@@ -1198,33 +1198,33 @@ void __cdecl CG_DrawHits_PreWorkInternal(CG_DrawHits_Type param_1,CG_DrawHits_Co
   <unnamed_type_model>_u_20 <Var20;
   uint uVar21;
   undefined4 uVar22;
+  int surfaceFlags;
   int iVar23;
-  int iVar24;
-  CG_DrawHits_Hit *pCVar25;
+  CG_DrawHits_Hit *pCVar24;
+  bool bVar25;
   bool bVar26;
-  bool bVar27;
-  uint uVar28;
-  <unnamed_type_model> *p<Var29;
+  uint uVar27;
+  <unnamed_type_model> *p<Var28;
+  CG_DrawHits_Hit *pCVar29;
   CG_DrawHits_Hit *pCVar30;
-  CG_DrawHits_Hit *pCVar31;
-  <unnamed_type_model> *p<Var32;
-  longlong lVar33;
-  CG_DrawHits_Hit *pCVar34;
-  uint uVar35;
-  undefined1 auVar36 [16];
+  <unnamed_type_model> *p<Var31;
+  longlong lVar32;
+  CG_DrawHits_Hit *pCVar33;
+  uint uVar34;
+  undefined1 auVar35 [16];
+  float fVar36;
   float fVar37;
-  float fVar38;
-  undefined1 auVar39 [64];
+  undefined1 auVar38 [64];
+  float fVar39;
   float fVar40;
-  float fVar41;
-  undefined1 auVar42 [16];
-  undefined1 auVar43 [64];
+  undefined1 auVar41 [16];
+  undefined1 auVar42 [64];
+  ulong64 uVar43;
   ulong64 uVar44;
-  ulong64 uVar45;
+  float fVar45;
   float fVar46;
   float fVar47;
   float fVar48;
-  float fVar49;
   undefined1 auStackY_778 [32];
   __m128 local_708;
   __m128 local_6f8;
@@ -1242,62 +1242,62 @@ void __cdecl CG_DrawHits_PreWorkInternal(CG_DrawHits_Type param_1,CG_DrawHits_Co
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_778;
-  bVar26 = Sys_IsMainThread();
-  if (!bVar26) {
+  bVar25 = Sys_IsMainThread();
+  if (!bVar25) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_2->active == false) {
+  if (context->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x1bf,
                        ASSERT_TYPE_ASSERT,"(context.active)","%s");
   }
-  CG_DrawHits_SetupContextTraceRay(param_2);
-  uVar3 = param_2->contentMask;
+  CG_DrawHits_SetupContextTraceRay(context);
+  uVar3 = context->contentMask;
   if ((uVar3 & 0xfdffbfff) != 0) {
     Physics_WaitForAllCommandsToFinish();
-    fVar38 = (param_2->rayEnd).v[0] - (param_2->rayStart).v[0];
-    fVar5 = (param_2->rayEnd).v[1] - (param_2->rayStart).v[1];
-    fVar6 = (param_2->rayEnd).v[2] - (param_2->rayStart).v[2];
-    auVar39 = ZEXT464(0x3f800000);
+    fVar37 = (context->rayEnd).v[0] - (context->rayStart).v[0];
+    fVar5 = (context->rayEnd).v[1] - (context->rayStart).v[1];
+    fVar6 = (context->rayEnd).v[2] - (context->rayStart).v[2];
+    auVar38 = ZEXT464(0x3f800000);
+    uVar43 = 0x3f8000003f800000;
     uVar44 = 0x3f8000003f800000;
-    uVar45 = 0x3f8000003f800000;
+    fVar45 = -0.5;
     fVar46 = -0.5;
     fVar47 = -0.5;
     fVar48 = -0.5;
-    fVar49 = -0.5;
-    fVar40 = 0.00030517578;
-    fVar41 = 0.9996948;
-    auVar36 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar38 * fVar38 + fVar6 * fVar6));
-    auVar42 = vcmpss_avx(auVar36,ZEXT416(0x80000000),2);
-    auVar42 = vblendvps_avx(auVar36,auVar39._0_16_,auVar42);
-    fVar37 = 1.0 / auVar42._0_4_;
-    auVar42._4_8_ = local_338._4_8_;
-    auVar42._0_4_ = fVar38 * fVar37 * 4.0;
-    auVar42._12_4_ = 0;
-    auVar42 = vinsertps_avx(auVar42,ZEXT416((uint)(fVar5 * fVar37 * 4.0)),0x10);
-    _local_338 = vinsertps_avx(auVar42,ZEXT416((uint)(fVar6 * fVar37 * 4.0)),0x20);
-    auVar43 = ZEXT1664(_local_338);
-    fVar38 = 0.0;
+    fVar39 = 0.00030517578;
+    fVar40 = 0.9996948;
+    auVar35 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar37 * fVar37 + fVar6 * fVar6));
+    auVar41 = vcmpss_avx(auVar35,ZEXT416(0x80000000),2);
+    auVar41 = vblendvps_avx(auVar35,auVar38._0_16_,auVar41);
+    fVar36 = 1.0 / auVar41._0_4_;
+    auVar41._4_8_ = local_338._4_8_;
+    auVar41._0_4_ = fVar37 * fVar36 * 4.0;
+    auVar41._12_4_ = 0;
+    auVar41 = vinsertps_avx(auVar41,ZEXT416((uint)(fVar5 * fVar36 * 4.0)),0x10);
+    _local_338 = vinsertps_avx(auVar41,ZEXT416((uint)(fVar6 * fVar36 * 4.0)),0x20);
+    auVar42 = ZEXT1664(_local_338);
+    fVar37 = 0.0;
     do {
-      local_328._0_8_ = *(undefined8 *)&param_2->rayEnd;
-      local_328.v[2] = (param_2->rayEnd).v[2];
-      fVar5 = ((param_2->rayEnd).v[0] - (param_2->rayStart).v[0]) * fVar38 +
-              (param_2->rayStart).v[0];
-      fVar6 = ((param_2->rayEnd).v[1] - (param_2->rayStart).v[1]) * fVar38 +
-              (param_2->rayStart).v[1];
-      fVar37 = ((param_2->rayEnd).v[2] - (param_2->rayStart).v[2]) * fVar38 +
-               (param_2->rayStart).v[2];
-      fStack_330 = fVar37;
+      local_328._0_8_ = *(undefined8 *)&context->rayEnd;
+      local_328.v[2] = (context->rayEnd).v[2];
+      fVar5 = ((context->rayEnd).v[0] - (context->rayStart).v[0]) * fVar37 +
+              (context->rayStart).v[0];
+      fVar6 = ((context->rayEnd).v[1] - (context->rayStart).v[1]) * fVar37 +
+              (context->rayStart).v[1];
+      fVar36 = ((context->rayEnd).v[2] - (context->rayStart).v[2]) * fVar37 +
+               (context->rayStart).v[2];
+      fStack_330 = fVar36;
       local_338._4_4_ = fVar6;
       local_338._0_4_ = fVar5;
       if (((((((uint)fVar5 & 0x7f800000) == 0x7f800000) ||
             (((uint)fVar6 & 0x7f800000) == 0x7f800000)) ||
-           (((uint)fVar37 & 0x7f800000) == 0x7f800000)) ||
-          ((((uint)(param_2->rayEnd).v[0] & 0x7f800000) == 0x7f800000 ||
-           (((uint)(param_2->rayEnd).v[1] & 0x7f800000) == 0x7f800000)))) ||
-         (((uint)(param_2->rayEnd).v[2] & 0x7f800000) == 0x7f800000)) {
+           (((uint)fVar36 & 0x7f800000) == 0x7f800000)) ||
+          ((((uint)(context->rayEnd).v[0] & 0x7f800000) == 0x7f800000 ||
+           (((uint)(context->rayEnd).v[1] & 0x7f800000) == 0x7f800000)))) ||
+         (((uint)(context->rayEnd).v[2] & 0x7f800000) == 0x7f800000)) {
         Com_PrintWarning(0,
                          "CG_DrawHits_PreWork NAN detected. Aborting trace. rayStart ( %f, %f, %f ), rayEnd ( %f, %f, %f ), rayStartCoord %f"
                         );
@@ -1305,217 +1305,218 @@ void __cdecl CG_DrawHits_PreWorkInternal(CG_DrawHits_Type param_1,CG_DrawHits_Co
       }
       DebugWipe(&local_2f8,0x58);
       PhysicsQuery_LegacyTrace
-                ((s_CG_DrawHits_typeUsesDetailedPhysicsWorld[(int)param_1] != 0) + 3 +
-                 param_2->localClientNum * 3,&local_2f8,(vec3_t *)local_338,&local_328,
+                ((s_CG_DrawHits_typeUsesDetailedPhysicsWorld[(int)type] != 0) + 3 +
+                 context->localClientNum * 3,&local_2f8,(vec3_t *)local_338,&local_328,
                  &bounds_origin,uVar3 & 0xfdffbfff,0,uVar3 & 0xfdffbfff,1,(uchar *)0x0,All);
-      iVar24 = local_2f8.contents;
-      iVar23 = local_2f8.surfaceFlags;
+      iVar23 = local_2f8.contents;
+      surfaceFlags = local_2f8.surfaceFlags;
       if (local_2f8.allsolid != false) {
         return;
       }
-      fVar38 = local_2f8.fraction / (auVar39._0_4_ - fVar38) + fVar38;
-      if (auVar39._0_4_ <= fVar38) {
+      fVar37 = local_2f8.fraction / (auVar38._0_4_ - fVar37) + fVar37;
+      if (auVar38._0_4_ <= fVar37) {
         return;
       }
       if (-1 < (char)local_2f8.surfaceFlags) {
         local_318.v[0] =
-             ((param_2->rayEnd).v[0] - (param_2->rayStart).v[0]) * fVar38 + (param_2->rayStart).v[0]
+             ((context->rayEnd).v[0] - (context->rayStart).v[0]) * fVar37 + (context->rayStart).v[0]
         ;
         local_318.v[1] =
-             ((param_2->rayEnd).v[1] - (param_2->rayStart).v[1]) * fVar38 + (param_2->rayStart).v[1]
+             ((context->rayEnd).v[1] - (context->rayStart).v[1]) * fVar37 + (context->rayStart).v[1]
         ;
         local_318.v[2] =
-             ((param_2->rayEnd).v[2] - (param_2->rayStart).v[2]) * fVar38 + (param_2->rayStart).v[2]
+             ((context->rayEnd).v[2] - (context->rayStart).v[2]) * fVar37 + (context->rayStart).v[2]
         ;
-        auVar36._4_8_ = local_308._4_8_;
-        auVar36._0_4_ = local_318.v[0];
-        auVar36._12_4_ = 0;
-        auVar42 = vinsertps_avx(auVar36,ZEXT416((uint)local_318.v[1]),0x10);
-        local_308 = vinsertps_avx(auVar42,ZEXT416((uint)local_318.v[2]),0x20);
-        local_6e8._0_4_ = auVar43._0_4_ * fVar46 + local_308._0_4_;
-        local_6e8._4_4_ = auVar43._4_4_ * fVar47 + local_308._4_4_;
-        local_6e8._8_4_ = auVar43._8_4_ * fVar48 + local_308._8_4_;
-        local_6e8._12_4_ = auVar43._12_4_ * fVar49 + local_308._12_4_;
-        local_6f8 = auVar43._0_16_;
-        local_708.m128_u64[0] = uVar44;
-        local_708.m128_u64[1] = uVar45;
-        bVar26 = CG_DrawHits_AddNearbyWorldHits
-                           (param_2,&local_318,(float4 *)&local_6e8,(float4 *)&local_6f8,
-                            (float4 *)&local_708,fVar38,local_2f8.surfaceFlags,local_2f8.contents);
-        if ((((!bVar26) && (local_2f8.hitType == TRACE_HITTYPE_ENTITY)) &&
+        auVar35._4_8_ = local_308._4_8_;
+        auVar35._0_4_ = local_318.v[0];
+        auVar35._12_4_ = 0;
+        auVar41 = vinsertps_avx(auVar35,ZEXT416((uint)local_318.v[1]),0x10);
+        local_308 = vinsertps_avx(auVar41,ZEXT416((uint)local_318.v[2]),0x20);
+        local_6e8._0_4_ = auVar42._0_4_ * fVar45 + local_308._0_4_;
+        local_6e8._4_4_ = auVar42._4_4_ * fVar46 + local_308._4_4_;
+        local_6e8._8_4_ = auVar42._8_4_ * fVar47 + local_308._8_4_;
+        local_6e8._12_4_ = auVar42._12_4_ * fVar48 + local_308._12_4_;
+        local_6f8 = auVar42._0_16_;
+        local_708.m128_u64[0] = uVar43;
+        local_708.m128_u64[1] = uVar44;
+        bVar25 = CG_DrawHits_AddNearbyWorldHits
+                           (context,&local_318,(float4 *)&local_6e8,(float4 *)&local_6f8,
+                            (float4 *)&local_708,fVar37,local_2f8.surfaceFlags,local_2f8.contents);
+        if ((((!bVar25) && (local_2f8.hitType == TRACE_HITTYPE_ENTITY)) &&
             ((local_2f8.hitSubType == TRACE_HITSUBTYPE_NONE &&
              (((local_2f8.hitId == 0x7fe && (local_2f8.modelIndex == 0)) &&
               (local_2f8.surfaceIndex == '\0')))))) &&
            (((local_2f8.contents & 1U) != 0 &&
-            (bVar27 = CG_DrawHits_IsClearSolidSurface(local_2f8.surfaceFlags), !bVar27)))) {
-          uVar28 = R_ST_GetSurfaceCount();
-          uVar35 = 0;
-          if (uVar28 != 0) {
+            (bVar26 = CG_DrawHits_IsClearSolidSurface(local_2f8.surfaceFlags), !bVar26)))) {
+          uVar27 = R_ST_GetSurfaceCount();
+          uVar34 = 0;
+          if (uVar27 != 0) {
             do {
-              bVar27 = R_ST_DrawHitIntersectsSurface
-                                 (uVar35,&local_318,(CG_DrawHits_StModelInfo *)local_298);
-              if (bVar27) {
+              bVar26 = R_ST_DrawHitIntersectsSurface
+                                 (uVar34,&local_318,(CG_DrawHits_StModelInfo *)local_298);
+              if (bVar26) {
                 local_508.hitPosition.v[0] =
-                     ((param_2->rayEnd).v[0] - (param_2->rayStart).v[0]) * fVar38 +
-                     (param_2->rayStart).v[0];
+                     ((context->rayEnd).v[0] - (context->rayStart).v[0]) * fVar37 +
+                     (context->rayStart).v[0];
                 local_508.modelType = SuperTerrain;
                 local_508._36_4_ = 0;
                 local_508.material = (Material *)0x0;
                 if (local_298._24_4_ != 0) {
                   local_508.material = (Material *)local_298._32_8_;
                 }
-                lVar33 = 3;
+                lVar32 = 3;
                 local_508.hitPosition.v[1] =
-                     ((param_2->rayEnd).v[1] - (param_2->rayStart).v[1]) * fVar38 +
-                     (param_2->rayStart).v[1];
+                     ((context->rayEnd).v[1] - (context->rayStart).v[1]) * fVar37 +
+                     (context->rayStart).v[1];
                 local_508.hitPosition.v[2] =
-                     ((param_2->rayEnd).v[2] - (param_2->rayStart).v[2]) * fVar38 +
-                     (param_2->rayStart).v[2];
-                local_508.surfaceFlags = iVar23;
-                local_508.contentFlags = iVar24;
-                p<Var29 = (<unnamed_type_model> *)&local_508.modelInfo;
-                p<Var32 = (<unnamed_type_model> *)local_298;
+                     ((context->rayEnd).v[2] - (context->rayStart).v[2]) * fVar37 +
+                     (context->rayStart).v[2];
+                local_508.surfaceFlags = surfaceFlags;
+                local_508.contentFlags = iVar23;
+                p<Var28 = (<unnamed_type_model> *)&local_508.modelInfo;
+                p<Var31 = (<unnamed_type_model> *)local_298;
                 do {
-                  p<Var1 = p<Var29 + 4;
-                  uVar15 = p<Var32->lod;
-                  uVar16 = p<Var32->surfIndex;
-                  fVar5 = p<Var32->scale;
-                  <Var17 = p<Var32->field4_0x14;
-                  uVar18 = p<Var32->smodelCollectionIndex;
-                  uVar19 = *(undefined4 *)&p<Var32->field_0x1c;
-                  fVar6 = p<Var32[3].scale;
-                  <Var20 = p<Var32[3].field4_0x14;
-                  uVar21 = p<Var32[3].smodelCollectionIndex;
-                  uVar22 = *(undefined4 *)&p<Var32[3].field_0x1c;
-                  p<Var2 = p<Var32 + 4;
-                  p<Var29->model = p<Var32->model;
-                  p<Var29->lod = uVar15;
-                  p<Var29->surfIndex = uVar16;
-                  p<Var29->scale = fVar5;
-                  p<Var29->field4_0x14 = <Var17;
-                  p<Var29->smodelCollectionIndex = uVar18;
-                  *(undefined4 *)&p<Var29->field_0x1c = uVar19;
-                  uVar15 = p<Var32[1].lod;
-                  uVar16 = p<Var32[1].surfIndex;
-                  fVar5 = p<Var32[1].scale;
-                  <Var17 = p<Var32[1].field4_0x14;
-                  uVar18 = p<Var32[1].smodelCollectionIndex;
-                  uVar19 = *(undefined4 *)&p<Var32[1].field_0x1c;
-                  p<Var29[1].model = p<Var32[1].model;
-                  p<Var29[1].lod = uVar15;
-                  p<Var29[1].surfIndex = uVar16;
-                  p<Var29[1].scale = fVar5;
-                  p<Var29[1].field4_0x14 = <Var17;
-                  p<Var29[1].smodelCollectionIndex = uVar18;
-                  *(undefined4 *)&p<Var29[1].field_0x1c = uVar19;
-                  uVar15 = p<Var32[2].lod;
-                  uVar16 = p<Var32[2].surfIndex;
-                  fVar5 = p<Var32[2].scale;
-                  <Var17 = p<Var32[2].field4_0x14;
-                  uVar18 = p<Var32[2].smodelCollectionIndex;
-                  uVar19 = *(undefined4 *)&p<Var32[2].field_0x1c;
-                  p<Var29[2].model = p<Var32[2].model;
-                  p<Var29[2].lod = uVar15;
-                  p<Var29[2].surfIndex = uVar16;
-                  p<Var29[2].scale = fVar5;
-                  p<Var29[2].field4_0x14 = <Var17;
-                  p<Var29[2].smodelCollectionIndex = uVar18;
-                  *(undefined4 *)&p<Var29[2].field_0x1c = uVar19;
-                  uVar15 = p<Var32[3].lod;
-                  uVar16 = p<Var32[3].surfIndex;
-                  p<Var29[3].model = p<Var32[3].model;
-                  p<Var29[3].lod = uVar15;
-                  p<Var29[3].surfIndex = uVar16;
-                  p<Var29[3].scale = fVar6;
-                  p<Var29[3].field4_0x14 = <Var20;
-                  p<Var29[3].smodelCollectionIndex = uVar21;
-                  *(undefined4 *)&p<Var29[3].field_0x1c = uVar22;
-                  lVar33 = lVar33 + -1;
-                  p<Var29 = p<Var1;
-                  p<Var32 = p<Var2;
-                } while (lVar33 != 0);
+                  p<Var1 = p<Var28 + 4;
+                  uVar15 = p<Var31->lod;
+                  uVar16 = p<Var31->surfIndex;
+                  fVar5 = p<Var31->scale;
+                  <Var17 = p<Var31->field4_0x14;
+                  uVar18 = p<Var31->smodelCollectionIndex;
+                  uVar19 = *(undefined4 *)&p<Var31->field_0x1c;
+                  fVar6 = p<Var31[3].scale;
+                  <Var20 = p<Var31[3].field4_0x14;
+                  uVar21 = p<Var31[3].smodelCollectionIndex;
+                  uVar22 = *(undefined4 *)&p<Var31[3].field_0x1c;
+                  p<Var2 = p<Var31 + 4;
+                  p<Var28->model = p<Var31->model;
+                  p<Var28->lod = uVar15;
+                  p<Var28->surfIndex = uVar16;
+                  p<Var28->scale = fVar5;
+                  p<Var28->field4_0x14 = <Var17;
+                  p<Var28->smodelCollectionIndex = uVar18;
+                  *(undefined4 *)&p<Var28->field_0x1c = uVar19;
+                  uVar15 = p<Var31[1].lod;
+                  uVar16 = p<Var31[1].surfIndex;
+                  fVar5 = p<Var31[1].scale;
+                  <Var17 = p<Var31[1].field4_0x14;
+                  uVar18 = p<Var31[1].smodelCollectionIndex;
+                  uVar19 = *(undefined4 *)&p<Var31[1].field_0x1c;
+                  p<Var28[1].model = p<Var31[1].model;
+                  p<Var28[1].lod = uVar15;
+                  p<Var28[1].surfIndex = uVar16;
+                  p<Var28[1].scale = fVar5;
+                  p<Var28[1].field4_0x14 = <Var17;
+                  p<Var28[1].smodelCollectionIndex = uVar18;
+                  *(undefined4 *)&p<Var28[1].field_0x1c = uVar19;
+                  uVar15 = p<Var31[2].lod;
+                  uVar16 = p<Var31[2].surfIndex;
+                  fVar5 = p<Var31[2].scale;
+                  <Var17 = p<Var31[2].field4_0x14;
+                  uVar18 = p<Var31[2].smodelCollectionIndex;
+                  uVar19 = *(undefined4 *)&p<Var31[2].field_0x1c;
+                  p<Var28[2].model = p<Var31[2].model;
+                  p<Var28[2].lod = uVar15;
+                  p<Var28[2].surfIndex = uVar16;
+                  p<Var28[2].scale = fVar5;
+                  p<Var28[2].field4_0x14 = <Var17;
+                  p<Var28[2].smodelCollectionIndex = uVar18;
+                  *(undefined4 *)&p<Var28[2].field_0x1c = uVar19;
+                  uVar15 = p<Var31[3].lod;
+                  uVar16 = p<Var31[3].surfIndex;
+                  p<Var28[3].model = p<Var31[3].model;
+                  p<Var28[3].lod = uVar15;
+                  p<Var28[3].surfIndex = uVar16;
+                  p<Var28[3].scale = fVar6;
+                  p<Var28[3].field4_0x14 = <Var20;
+                  p<Var28[3].smodelCollectionIndex = uVar21;
+                  *(undefined4 *)&p<Var28[3].field_0x1c = uVar22;
+                  lVar32 = lVar32 + -1;
+                  p<Var28 = p<Var1;
+                  p<Var31 = p<Var2;
+                } while (lVar32 != 0);
                 *p<Var1 = *p<Var2;
-                local_508.coord = fVar38;
-                CG_DrawHits_AddHit(param_2,&local_508);
-                bVar26 = true;
+                local_508.coord = fVar37;
+                CG_DrawHits_AddHit(context,&local_508);
+                bVar25 = true;
               }
-              uVar35 = uVar35 + 1;
-            } while (uVar35 < uVar28);
+              uVar34 = uVar34 + 1;
+            } while (uVar34 < uVar27);
           }
         }
-        if (bVar26 == false) {
-          pCVar30 = CG_DrawHits_MakeWorldHit
-                              ((CG_DrawHits_Hit *)local_298,param_2,fVar38,iVar23,iVar24,
+        if (bVar25 == false) {
+          pCVar29 = CG_DrawHits_MakeWorldHit
+                              ((CG_DrawHits_Hit *)local_298,context,fVar37,surfaceFlags,iVar23,
                                (GfxSurface *)0x0);
-          lVar33 = 3;
-          pCVar25 = &local_6d8;
+          lVar32 = 3;
+          pCVar24 = &local_6d8;
           do {
-            pCVar34 = pCVar25;
-            pCVar31 = pCVar30;
-            pCVar25 = (CG_DrawHits_Hit *)((pCVar34->modelInfo).superTerrain.layerMaterials + 7);
-            uVar9 = *(undefined8 *)((longlong)&pCVar31->hitPosition + 4);
-            uVar28 = pCVar31->surfaceFlags;
-            uVar35 = pCVar31->contentFlags;
-            pMVar8 = pCVar31->material;
-            pMVar4 = (pCVar31->modelInfo).superTerrain.layerMaterials[5];
-            pMVar7 = (pCVar31->modelInfo).superTerrain.layerMaterials[6];
-            pCVar30 = (CG_DrawHits_Hit *)((pCVar31->modelInfo).superTerrain.layerMaterials + 7);
-            *(undefined8 *)pCVar34 = *(undefined8 *)pCVar31;
-            *(undefined8 *)((longlong)&pCVar34->hitPosition + 4) = uVar9;
-            pCVar34->surfaceFlags = uVar28;
-            pCVar34->contentFlags = uVar35;
-            pCVar34->material = pMVar8;
-            uVar19 = *(undefined4 *)&pCVar31->field_0x24;
-            pGVar10 = (pCVar31->modelInfo).world.surface;
-            pGVar11 = (pCVar31->modelInfo).superTerrain.combinedAlbedoMap;
-            pGVar12 = (pCVar31->modelInfo).superTerrain.combinedNogMap;
-            pCVar34->modelType = pCVar31->modelType;
-            *(undefined4 *)&pCVar34->field_0x24 = uVar19;
-            (pCVar34->modelInfo).world.surface = pGVar10;
-            (pCVar34->modelInfo).superTerrain.combinedAlbedoMap = pGVar11;
-            (pCVar34->modelInfo).superTerrain.combinedNogMap = pGVar12;
-            pMVar8 = (pCVar31->modelInfo).superTerrain.layerMaterials[0];
-            pMVar13 = (pCVar31->modelInfo).superTerrain.layerMaterials[1];
-            pMVar14 = (pCVar31->modelInfo).superTerrain.layerMaterials[2];
-            *(undefined8 *)((longlong)&pCVar34->modelInfo + 0x18) =
-                 *(undefined8 *)((longlong)&pCVar31->modelInfo + 0x18);
-            (pCVar34->modelInfo).superTerrain.layerMaterials[0] = pMVar8;
-            (pCVar34->modelInfo).superTerrain.layerMaterials[1] = pMVar13;
-            (pCVar34->modelInfo).superTerrain.layerMaterials[2] = pMVar14;
-            pMVar8 = (pCVar31->modelInfo).superTerrain.layerMaterials[4];
-            (pCVar34->modelInfo).superTerrain.layerMaterials[3] =
-                 (pCVar31->modelInfo).superTerrain.layerMaterials[3];
-            (pCVar34->modelInfo).superTerrain.layerMaterials[4] = pMVar8;
-            (pCVar34->modelInfo).superTerrain.layerMaterials[5] = pMVar4;
-            (pCVar34->modelInfo).superTerrain.layerMaterials[6] = pMVar7;
-            lVar33 = lVar33 + -1;
-          } while (lVar33 != 0);
-          pMVar4 = (pCVar31->modelInfo).superTerrain.layerMaterials[8];
-          pMVar7 = (pCVar31->modelInfo).superTerrain.layerMaterials[9];
-          pMVar8 = (pCVar31->modelInfo).superTerrain.layerMaterials[10];
-          *(Material **)pCVar25 = *(Material **)pCVar30;
-          (pCVar34->modelInfo).superTerrain.layerMaterials[8] = pMVar4;
-          (pCVar34->modelInfo).superTerrain.layerMaterials[9] = pMVar7;
-          (pCVar34->modelInfo).superTerrain.layerMaterials[10] = pMVar8;
-          pMVar7 = (pCVar31->modelInfo).superTerrain.layerMaterials[0xc];
-          pMVar8 = (pCVar31->modelInfo).superTerrain.layerMaterials[0xd];
-          pMVar13 = (pCVar31->modelInfo).superTerrain.layerMaterials[0xe];
-          pMVar4 = (pCVar31->modelInfo).superTerrain.layerMaterials[0xf];
-          (pCVar34->modelInfo).superTerrain.layerMaterials[0xb] =
-               (pCVar31->modelInfo).superTerrain.layerMaterials[0xb];
-          (pCVar34->modelInfo).superTerrain.layerMaterials[0xc] = pMVar7;
-          (pCVar34->modelInfo).superTerrain.layerMaterials[0xd] = pMVar8;
-          (pCVar34->modelInfo).superTerrain.layerMaterials[0xe] = pMVar13;
-          (pCVar34->modelInfo).superTerrain.layerMaterials[0xf] = pMVar4;
-          CG_DrawHits_AddHit(param_2,&local_6d8);
+            pCVar33 = pCVar24;
+            pCVar30 = pCVar29;
+            pCVar24 = (CG_DrawHits_Hit *)((pCVar33->modelInfo).superTerrain.layerMaterials + 7);
+            uVar9 = *(undefined8 *)((longlong)&pCVar30->hitPosition + 4);
+            uVar27 = pCVar30->surfaceFlags;
+            uVar34 = pCVar30->contentFlags;
+            pMVar8 = pCVar30->material;
+            pMVar4 = (pCVar30->modelInfo).superTerrain.layerMaterials[5];
+            pMVar7 = (pCVar30->modelInfo).superTerrain.layerMaterials[6];
+            pCVar29 = (CG_DrawHits_Hit *)((pCVar30->modelInfo).superTerrain.layerMaterials + 7);
+            *(undefined8 *)pCVar33 = *(undefined8 *)pCVar30;
+            *(undefined8 *)((longlong)&pCVar33->hitPosition + 4) = uVar9;
+            pCVar33->surfaceFlags = uVar27;
+            pCVar33->contentFlags = uVar34;
+            pCVar33->material = pMVar8;
+            uVar19 = *(undefined4 *)&pCVar30->field_0x24;
+            pGVar10 = (pCVar30->modelInfo).world.surface;
+            pGVar11 = (pCVar30->modelInfo).superTerrain.combinedAlbedoMap;
+            pGVar12 = (pCVar30->modelInfo).superTerrain.combinedNogMap;
+            pCVar33->modelType = pCVar30->modelType;
+            *(undefined4 *)&pCVar33->field_0x24 = uVar19;
+            (pCVar33->modelInfo).world.surface = pGVar10;
+            (pCVar33->modelInfo).superTerrain.combinedAlbedoMap = pGVar11;
+            (pCVar33->modelInfo).superTerrain.combinedNogMap = pGVar12;
+            pMVar8 = (pCVar30->modelInfo).superTerrain.layerMaterials[0];
+            pMVar13 = (pCVar30->modelInfo).superTerrain.layerMaterials[1];
+            pMVar14 = (pCVar30->modelInfo).superTerrain.layerMaterials[2];
+            *(undefined8 *)((longlong)&pCVar33->modelInfo + 0x18) =
+                 *(undefined8 *)((longlong)&pCVar30->modelInfo + 0x18);
+            (pCVar33->modelInfo).superTerrain.layerMaterials[0] = pMVar8;
+            (pCVar33->modelInfo).superTerrain.layerMaterials[1] = pMVar13;
+            (pCVar33->modelInfo).superTerrain.layerMaterials[2] = pMVar14;
+            pMVar8 = (pCVar30->modelInfo).superTerrain.layerMaterials[4];
+            (pCVar33->modelInfo).superTerrain.layerMaterials[3] =
+                 (pCVar30->modelInfo).superTerrain.layerMaterials[3];
+            (pCVar33->modelInfo).superTerrain.layerMaterials[4] = pMVar8;
+            (pCVar33->modelInfo).superTerrain.layerMaterials[5] = pMVar4;
+            (pCVar33->modelInfo).superTerrain.layerMaterials[6] = pMVar7;
+            lVar32 = lVar32 + -1;
+          } while (lVar32 != 0);
+          pMVar4 = (pCVar30->modelInfo).superTerrain.layerMaterials[8];
+          pMVar7 = (pCVar30->modelInfo).superTerrain.layerMaterials[9];
+          pMVar8 = (pCVar30->modelInfo).superTerrain.layerMaterials[10];
+          *(Material **)pCVar24 = *(Material **)pCVar29;
+          (pCVar33->modelInfo).superTerrain.layerMaterials[8] = pMVar4;
+          (pCVar33->modelInfo).superTerrain.layerMaterials[9] = pMVar7;
+          (pCVar33->modelInfo).superTerrain.layerMaterials[10] = pMVar8;
+          pMVar7 = (pCVar30->modelInfo).superTerrain.layerMaterials[0xc];
+          pMVar8 = (pCVar30->modelInfo).superTerrain.layerMaterials[0xd];
+          pMVar13 = (pCVar30->modelInfo).superTerrain.layerMaterials[0xe];
+          pMVar4 = (pCVar30->modelInfo).superTerrain.layerMaterials[0xf];
+          (pCVar33->modelInfo).superTerrain.layerMaterials[0xb] =
+               (pCVar30->modelInfo).superTerrain.layerMaterials[0xb];
+          (pCVar33->modelInfo).superTerrain.layerMaterials[0xc] = pMVar7;
+          (pCVar33->modelInfo).superTerrain.layerMaterials[0xd] = pMVar8;
+          (pCVar33->modelInfo).superTerrain.layerMaterials[0xe] = pMVar13;
+          (pCVar33->modelInfo).superTerrain.layerMaterials[0xf] = pMVar4;
+          CG_DrawHits_AddHit(context,&local_6d8);
         }
-        if (((iVar24 & 1U) != 0) && (bVar26 = CG_DrawHits_IsClearSolidSurface(iVar23), !bVar26)) {
-          param_2->maxLen = fVar38;
+        if (((iVar23 & 1U) != 0) &&
+           (bVar25 = CG_DrawHits_IsClearSolidSurface(surfaceFlags), !bVar25)) {
+          context->maxLen = fVar37;
           return;
         }
       }
-      fVar38 = fVar38 + fVar40;
-    } while (fVar38 <= fVar41);
+      fVar37 = fVar37 + fVar39;
+    } while (fVar37 <= fVar40);
   }
   return;
 }
@@ -1529,25 +1530,25 @@ void __cdecl CG_DrawHits_PreWorkInternal(CG_DrawHits_Type param_1,CG_DrawHits_Co
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-Material * __cdecl Material_FromHandle(Material *param_1)
+Material * __cdecl Material_FromHandle(Material *handle)
 
 {
-  if (param_1 == (Material *)0x0) {
+  if (handle == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c7,
                        ASSERT_TYPE_ASSERT,"(handle)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (handle->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c8,
                        ASSERT_TYPE_ASSERT,"(handle->name)","%s");
   }
-  if (*param_1->name == '\0') {
+  if (*handle->name == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1c9,
                        ASSERT_TYPE_ASSERT,"(handle->name[0])","%s");
   }
-  return param_1;
+  return handle;
 }
 
 
@@ -1569,31 +1570,31 @@ Material * __cdecl Material_FromHandle(Material *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_DrawHits_PreWork(LocalClientNum_t param_1)
+void __cdecl CG_DrawHits_PreWork(LocalClientNum_t localClientIndex)
 
 {
-  CG_DrawHits_Type CVar1;
-  CG_DrawHits_Context *pCVar2;
-  CG_DrawHits_Context *pCVar3;
+  CG_DrawHits_Type type;
+  CG_DrawHits_Context *context;
+  CG_DrawHits_Context *pCVar1;
   
-  CVar1 = DrawMaterial;
-  pCVar3 = s_CG_DrawHits_Contexts;
-  pCVar2 = s_CG_DrawHits_Contexts;
+  type = DrawMaterial;
+  pCVar1 = s_CG_DrawHits_Contexts;
+  context = s_CG_DrawHits_Contexts;
   do {
-    if (DrawStreamerMetrics < CVar1) {
+    if (DrawStreamerMetrics < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x7e,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((pCVar3->active != false) && (pCVar3->localClientNum == param_1)) {
-      CG_DrawHits_PreWorkInternal(CVar1,pCVar2);
+    if ((pCVar1->active != false) && (pCVar1->localClientNum == localClientIndex)) {
+      CG_DrawHits_PreWorkInternal(type,context);
     }
-    CVar1 = CVar1 + DrawRange;
-    pCVar2 = pCVar2 + 1;
-    pCVar3 = pCVar3 + 1;
-  } while ((int)CVar1 < 3);
+    type = type + DrawRange;
+    context = context + 1;
+    pCVar1 = pCVar1 + 1;
+  } while ((int)type < 3);
   return;
 }
 
@@ -1627,7 +1628,7 @@ void __cdecl CG_DrawHits_PreWork(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawHits_PostWork(LocalClientNum_t param_1)
+void __cdecl CG_DrawHits_PostWork(LocalClientNum_t localClientIndex)
 
 {
   uint uVar1;
@@ -1659,7 +1660,7 @@ void __cdecl CG_DrawHits_PostWork(LocalClientNum_t param_1)
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
     if ((*(char *)((longlong)(_Base + -1) + 0x198) != '\0') &&
-       (*(LocalClientNum_t *)((longlong)(_Base + -1) + 0x1a0) == param_1)) {
+       (*(LocalClientNum_t *)((longlong)(_Base + -1) + 0x1a0) == localClientIndex)) {
       bVar6 = Sys_IsMainThread();
       if (!bVar6) {
                     /* WARNING: Subroutine does not return */
@@ -1707,10 +1708,10 @@ void __cdecl CG_DrawHits_PostWork(LocalClientNum_t param_1)
 
 // 1403E1CB0  CG_DrawHits_GetHitColor  (cgame/cg_drawhits.cpp:624)
 
-vec4_t * __cdecl CG_DrawHits_GetHitColor(uint param_1)
+vec4_t * __cdecl CG_DrawHits_GetHitColor(uint hitIndex)
 
 {
-  if (5 < param_1) {
+  if (5 < hitIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x271,
                        ASSERT_TYPE_ASSERT,
@@ -1719,7 +1720,7 @@ vec4_t * __cdecl CG_DrawHits_GetHitColor(uint param_1)
                        "hitIndex doesn\'t index ARRAY_COUNT( s_CG_DrawHits_hitColors )\n\t%i not in [0, %i)"
                       );
   }
-  return s_CG_DrawHits_hitColors + param_1;
+  return s_CG_DrawHits_hitColors + hitIndex;
 }
 
 
@@ -1727,8 +1728,8 @@ vec4_t * __cdecl CG_DrawHits_GetHitColor(uint param_1)
 
 void __cdecl
 CG_DrawHits_DrawText
-          (ScreenPlacement *param_1,char *param_2,GfxFont *param_3,float param_4,float param_5,
-          int param_6,int param_7,float param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,char *text,GfxFont *font,float x,float y,int horzAlign,
+          int vertAlign,float scale,vec4_t *color)
 
 {
   char cVar1;
@@ -1738,8 +1739,8 @@ CG_DrawHits_DrawText
   Mem_LargeLocal local_50 [3];
   
   Mem_LargeLocal::Mem_LargeLocal(local_50,0x1000,"TextBuffer strippedText");
-  cVar1 = *param_2;
-  pcVar2 = param_2;
+  cVar1 = *text;
+  pcVar2 = text;
   pcVar3 = local_50[0].m_ptr;
   while (cVar1 != '\0') {
     pcVar4 = pcVar2 + 1;
@@ -1754,9 +1755,9 @@ CG_DrawHits_DrawText
     cVar1 = *pcVar4;
   }
   *pcVar3 = '\0';
-  UI_DrawText(param_1,local_50[0].m_ptr,0x7fffffff,param_3,param_4 + 1.0,param_5 + 1.0,param_6,
-              param_7,param_8,&s_CG_DrawHits_text_shadowColor,0);
-  UI_DrawText(param_1,param_2,0x7fffffff,param_3,param_4,param_5,param_6,param_7,param_8,param_9,0);
+  UI_DrawText(scrPlace,local_50[0].m_ptr,0x7fffffff,font,x + 1.0,y + 1.0,horzAlign,vertAlign,scale,
+              &s_CG_DrawHits_text_shadowColor,0);
+  UI_DrawText(scrPlace,text,0x7fffffff,font,x,y,horzAlign,vertAlign,scale,color,0);
   Mem_LargeLocal::~Mem_LargeLocal(local_50);
   return;
 }
@@ -1780,7 +1781,7 @@ CG_DrawHits_DrawText
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_DrawHits_SubmitText(LocalClientNum_t param_1)
+void __cdecl CG_DrawHits_SubmitText(LocalClientNum_t localClientIndex)
 
 {
   bool bVar1;
@@ -1803,7 +1804,8 @@ void __cdecl CG_DrawHits_SubmitText(LocalClientNum_t param_1)
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((((CG_DrawHits_Context *)(puVar2 + -0xb))->active != false) && (puVar2[-9] == param_1)) {
+    if ((((CG_DrawHits_Context *)(puVar2 + -0xb))->active != false) &&
+       (puVar2[-9] == localClientIndex)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x287,
                          ASSERT_TYPE_ASSERT,
@@ -1811,10 +1813,10 @@ void __cdecl CG_DrawHits_SubmitText(LocalClientNum_t param_1)
                          ,"%s");
     }
     if (uVar3 == 0) {
-      CG_DrawMaterial_DrawHitTable(param_1,(CG_DrawHits_Hit *)(puVar2 + 1),*puVar2);
+      CG_DrawMaterial_DrawHitTable(localClientIndex,(CG_DrawHits_Hit *)(puVar2 + 1),*puVar2);
     }
     else if (uVar3 == 1) {
-      CG_DrawRange_DrawHitTable(param_1,(CG_DrawHits_Hit *)(puVar2 + 1),*puVar2);
+      CG_DrawRange_DrawHitTable(localClientIndex,(CG_DrawHits_Hit *)(puVar2 + 1),*puVar2);
     }
     else {
       if (uVar3 != 2) {
@@ -1822,7 +1824,7 @@ void __cdecl CG_DrawHits_SubmitText(LocalClientNum_t param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x29a,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      Stream_Debug_DrawMetricsHitTable(param_1,(CG_DrawHits_Hit *)(puVar2 + 1),*puVar2);
+      Stream_Debug_DrawMetricsHitTable(localClientIndex,(CG_DrawHits_Hit *)(puVar2 + 1),*puVar2);
     }
     uVar3 = uVar3 + 1;
     puVar2 = puVar2 + 0x2b8;
@@ -1833,7 +1835,7 @@ void __cdecl CG_DrawHits_SubmitText(LocalClientNum_t param_1)
 
 // 1403E4A10  CG_DrawHits_UnpackPlacement  (cgame/cg_drawhits.cpp:675)
 
-void __cdecl CG_DrawHits_UnpackPlacement(tmat43_t<vec3_t> *param_1,GfxPlacement *param_2)
+void __cdecl CG_DrawHits_UnpackPlacement(tmat43_t<vec3_t> *outMat,GfxPlacement *placement)
 
 {
   float fVar1;
@@ -1845,35 +1847,35 @@ void __cdecl CG_DrawHits_UnpackPlacement(tmat43_t<vec3_t> *param_1,GfxPlacement 
   float fVar7;
   float fVar8;
   
-  if (0.002 <= ABS(((param_2->quat).v[0] * (param_2->quat).v[0] +
-                    (param_2->quat).v[1] * (param_2->quat).v[1] +
-                    (param_2->quat).v[2] * (param_2->quat).v[2] +
-                   (param_2->quat).v[3] * (param_2->quat).v[3]) - 1.0)) {
+  if (0.002 <= ABS(((placement->quat).v[0] * (placement->quat).v[0] +
+                    (placement->quat).v[1] * (placement->quat).v[1] +
+                    (placement->quat).v[2] * (placement->quat).v[2] +
+                   (placement->quat).v[3] * (placement->quat).v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x302,
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  fVar1 = (param_2->quat).v[1];
-  fVar2 = (param_2->quat).v[2];
-  fVar3 = (param_2->quat).v[3];
-  fVar4 = (param_2->quat).v[0] * 2.0;
-  fVar5 = fVar4 * (param_2->quat).v[0];
+  fVar1 = (placement->quat).v[1];
+  fVar2 = (placement->quat).v[2];
+  fVar3 = (placement->quat).v[3];
+  fVar4 = (placement->quat).v[0] * 2.0;
+  fVar5 = fVar4 * (placement->quat).v[0];
   fVar6 = fVar1 * 2.0;
   fVar7 = fVar3 * fVar2 * 2.0;
   fVar8 = fVar2 * fVar2 * 2.0;
-  *(float *)param_1 = 1.0 - (fVar8 + fVar1 * fVar6);
-  (param_1->_s_1).row0.v[1] = fVar7 + fVar1 * fVar4;
-  (param_1->_s_1).row0.v[2] = fVar2 * fVar4 - fVar3 * fVar6;
-  param_1->m[1].v[0] = fVar1 * fVar4 - fVar7;
-  (param_1->_s_1).row1.v[1] = 1.0 - (fVar8 + fVar5);
-  (param_1->_s_1).row1.v[2] = fVar2 * fVar6 + fVar3 * fVar4;
-  param_1->m[2].v[0] = fVar3 * fVar6 + fVar2 * fVar4;
-  (param_1->_s_1).row2.v[1] = fVar2 * fVar6 - fVar3 * fVar4;
-  (param_1->_s_1).row2.v[2] = 1.0 - (fVar1 * fVar6 + fVar5);
-  param_1->m[3].v[0] = (param_2->origin).v[0];
-  (param_1->_s_1).row3.v[1] = (param_2->origin).v[1];
-  (param_1->_s_1).row3.v[2] = (param_2->origin).v[2];
+  *(float *)outMat = 1.0 - (fVar8 + fVar1 * fVar6);
+  (outMat->_s_1).row0.v[1] = fVar7 + fVar1 * fVar4;
+  (outMat->_s_1).row0.v[2] = fVar2 * fVar4 - fVar3 * fVar6;
+  outMat->m[1].v[0] = fVar1 * fVar4 - fVar7;
+  (outMat->_s_1).row1.v[1] = 1.0 - (fVar8 + fVar5);
+  (outMat->_s_1).row1.v[2] = fVar2 * fVar6 + fVar3 * fVar4;
+  outMat->m[2].v[0] = fVar3 * fVar6 + fVar2 * fVar4;
+  (outMat->_s_1).row2.v[1] = fVar2 * fVar6 - fVar3 * fVar4;
+  (outMat->_s_1).row2.v[2] = 1.0 - (fVar1 * fVar6 + fVar5);
+  outMat->m[3].v[0] = (placement->origin).v[0];
+  (outMat->_s_1).row3.v[1] = (placement->origin).v[1];
+  (outMat->_s_1).row3.v[2] = (placement->origin).v[2];
   return;
 }
 
@@ -1901,39 +1903,39 @@ void __cdecl CG_DrawHits_UnpackPlacement(tmat43_t<vec3_t> *param_1,GfxPlacement 
 
 bool __cdecl
 CG_DrawHits_HitRenderSurfaces
-          (CG_DrawHits_Context *param_1,TraceExtents *param_2,CG_DrawHits_ModelType param_3,
-          ModelInfo *param_4)
+          (CG_DrawHits_Context *context,TraceExtents *localRay,CG_DrawHits_ModelType modelType,
+          ModelInfo *modelInfo)
 
 {
   float fVar1;
-  XModel *pXVar2;
+  XModel *model;
+  Material *pMVar2;
   Material *pMVar3;
   Material *pMVar4;
-  Material *pMVar5;
-  undefined8 uVar6;
-  GfxSurface *pGVar7;
+  undefined8 uVar5;
+  GfxSurface *pGVar6;
+  GfxImage *pGVar7;
   GfxImage *pGVar8;
-  GfxImage *pGVar9;
+  Material *pMVar9;
   Material *pMVar10;
-  Material *pMVar11;
-  uint uVar12;
-  undefined4 uVar13;
-  CG_DrawHits_Context *pCVar14;
-  CG_DrawHits_Hit *pCVar15;
-  uint uVar16;
-  uint uVar17;
-  Material **ppMVar18;
+  uint uVar11;
+  undefined4 uVar12;
+  CG_DrawHits_Context *context_00;
+  CG_DrawHits_Hit *pCVar13;
+  uint uVar14;
+  uint uVar15;
+  Material **ppMVar16;
+  CG_DrawHits_Hit *pCVar17;
+  CG_DrawHits_Hit *pCVar18;
   CG_DrawHits_Hit *pCVar19;
-  CG_DrawHits_Hit *pCVar20;
-  CG_DrawHits_Hit *pCVar21;
-  longlong lVar22;
-  ulonglong uVar23;
-  bool bVar24;
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
+  longlong lVar20;
+  ulonglong uVar21;
+  bool bVar22;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
   undefined1 auStackY_4d8 [32];
   XSurface *local_490;
   ModelInfo *local_488;
@@ -1946,150 +1948,150 @@ CG_DrawHits_HitRenderSurfaces
   undefined1 local_a8 [16];
   __m128 local_98;
   ulonglong local_88;
-  bool bVar25;
+  bool bVar23;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  pXVar2 = (param_4->model).model;
-  uVar17 = (param_4->model).lod;
-  fVar1 = param_1->maxLen;
-  auVar29 = ZEXT1664(CONCAT412(fVar1,CONCAT48(fVar1,CONCAT44(fVar1,fVar1))));
-  auVar27._4_8_ = local_a8._4_8_;
-  auVar27._0_4_ = (param_2->start).v[0];
-  auVar27._12_4_ = 0;
-  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)(param_2->start).v[1]),0x10);
-  auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)(param_2->start).v[2]),0x20);
-  auVar28 = ZEXT1664(auVar27);
-  auVar26._4_8_ = auVar27._4_8_;
-  auVar26._0_4_ = (param_2->end).v[0];
-  auVar26._12_4_ = 0;
-  auVar26 = vinsertps_avx(auVar26,ZEXT416((uint)(param_2->end).v[1]),0x10);
-  local_a8 = vinsertps_avx(auVar26,ZEXT416((uint)(param_2->end).v[2]),0x20);
-  auVar27 = vsubps_avx(local_a8,auVar27);
-  auVar30 = ZEXT1664(auVar27);
-  local_488 = param_4;
-  local_480 = param_1;
-  if (pXVar2 == (XModel *)0x0) {
+  model = (modelInfo->model).model;
+  uVar15 = (modelInfo->model).lod;
+  fVar1 = context->maxLen;
+  auVar27 = ZEXT1664(CONCAT412(fVar1,CONCAT48(fVar1,CONCAT44(fVar1,fVar1))));
+  auVar25._4_8_ = local_a8._4_8_;
+  auVar25._0_4_ = (localRay->start).v[0];
+  auVar25._12_4_ = 0;
+  auVar25 = vinsertps_avx(auVar25,ZEXT416((uint)(localRay->start).v[1]),0x10);
+  auVar25 = vinsertps_avx(auVar25,ZEXT416((uint)(localRay->start).v[2]),0x20);
+  auVar26 = ZEXT1664(auVar25);
+  auVar24._4_8_ = auVar25._4_8_;
+  auVar24._0_4_ = (localRay->end).v[0];
+  auVar24._12_4_ = 0;
+  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(localRay->end).v[1]),0x10);
+  local_a8 = vinsertps_avx(auVar24,ZEXT416((uint)(localRay->end).v[2]),0x20);
+  auVar25 = vsubps_avx(local_a8,auVar25);
+  auVar28 = ZEXT1664(auVar25);
+  local_488 = modelInfo;
+  local_480 = context;
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x2d3,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar16 = XModelGetSurfaces(pXVar2,&local_490,uVar17);
-  ppMVar18 = XModelGetSkins(pXVar2,uVar17);
-  bVar25 = false;
-  bVar24 = false;
-  local_a8._0_8_ = ppMVar18;
-  uVar23 = 0;
-  if (uVar16 != 0) {
+  uVar14 = XModelGetSurfaces(model,&local_490,uVar15);
+  ppMVar16 = XModelGetSkins(model,uVar15);
+  bVar23 = false;
+  bVar22 = false;
+  local_a8._0_8_ = ppMVar16;
+  uVar21 = 0;
+  if (uVar14 != 0) {
     do {
-      pMVar3 = ppMVar18[uVar23];
-      if (pMVar3 == (Material *)0x0) {
+      pMVar2 = ppMVar16[uVar21];
+      if (pMVar2 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x1c7,ASSERT_TYPE_ASSERT,"(handle)","%s");
       }
-      if (pMVar3->name == (char *)0x0) {
+      if (pMVar2->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x1c8,ASSERT_TYPE_ASSERT,"(handle->name)","%s");
       }
-      if (*pMVar3->name == '\0') {
+      if (*pMVar2->name == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x1c9,ASSERT_TYPE_ASSERT,"(handle->name[0])","%s");
       }
-      if (pMVar3->techniqueSet == (MaterialTechniqueSet *)0x0) {
+      if (pMVar2->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x2cf,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
       }
-      local_478 = auVar29._0_16_;
-      local_468 = auVar30._0_16_;
-      local_458 = auVar28._0_16_;
+      local_478 = auVar27._0_16_;
+      local_468 = auVar28._0_16_;
+      local_458 = auVar26._0_16_;
       XSurface_IntersectRayWithMeshInternal
-                ((float4 *)&local_98,local_490 + uVar23,(float4 *)&local_458,(float4 *)&local_468,
-                 (float4 *)&local_478,(bool)((byte)pMVar3->techniqueSet->flags & 1));
-      pCVar14 = local_480;
-      auVar27 = vcmpps_avx((undefined1  [16])local_98,auVar29._0_16_,1);
-      uVar17 = vmovmskps_avx(auVar27);
-      bVar24 = bVar25;
-      if ((uVar17 & 0xf) != 0) {
-        uVar17 = pXVar2->materialHandles[uVar23]->surfaceFlags;
-        (local_488->model).surfIndex = (uint)uVar23;
-        pCVar19 = CG_DrawHits_MakeModelHit
-                            (&local_278,local_480,local_98.m128_f32[0],uVar17,pXVar2->contents,
-                             param_3,local_488,pMVar3);
-        lVar22 = 3;
-        pCVar15 = &local_448;
+                ((float4 *)&local_98,local_490 + uVar21,(float4 *)&local_458,(float4 *)&local_468,
+                 (float4 *)&local_478,(bool)((byte)pMVar2->techniqueSet->flags & 1));
+      context_00 = local_480;
+      auVar25 = vcmpps_avx((undefined1  [16])local_98,auVar27._0_16_,1);
+      uVar15 = vmovmskps_avx(auVar25);
+      bVar22 = bVar23;
+      if ((uVar15 & 0xf) != 0) {
+        uVar15 = model->materialHandles[uVar21]->surfaceFlags;
+        (local_488->model).surfIndex = (uint)uVar21;
+        pCVar17 = CG_DrawHits_MakeModelHit
+                            (&local_278,local_480,local_98.m128_f32[0],uVar15,model->contents,
+                             modelType,local_488,pMVar2);
+        lVar20 = 3;
+        pCVar13 = &local_448;
         do {
-          pCVar21 = pCVar15;
-          pCVar20 = pCVar19;
-          pCVar15 = (CG_DrawHits_Hit *)((pCVar21->modelInfo).superTerrain.layerMaterials + 7);
-          uVar6 = *(undefined8 *)((longlong)&pCVar20->hitPosition + 4);
-          uVar17 = pCVar20->surfaceFlags;
-          uVar12 = pCVar20->contentFlags;
-          pMVar5 = pCVar20->material;
-          pMVar3 = (pCVar20->modelInfo).superTerrain.layerMaterials[5];
-          pMVar4 = (pCVar20->modelInfo).superTerrain.layerMaterials[6];
-          pCVar19 = (CG_DrawHits_Hit *)((pCVar20->modelInfo).superTerrain.layerMaterials + 7);
-          *(undefined8 *)pCVar21 = *(undefined8 *)pCVar20;
-          *(undefined8 *)((longlong)&pCVar21->hitPosition + 4) = uVar6;
-          pCVar21->surfaceFlags = uVar17;
-          pCVar21->contentFlags = uVar12;
-          pCVar21->material = pMVar5;
-          uVar13 = *(undefined4 *)&pCVar20->field_0x24;
-          pGVar7 = (pCVar20->modelInfo).world.surface;
-          pGVar8 = (pCVar20->modelInfo).superTerrain.combinedAlbedoMap;
-          pGVar9 = (pCVar20->modelInfo).superTerrain.combinedNogMap;
-          pCVar21->modelType = pCVar20->modelType;
-          *(undefined4 *)&pCVar21->field_0x24 = uVar13;
-          (pCVar21->modelInfo).world.surface = pGVar7;
-          (pCVar21->modelInfo).superTerrain.combinedAlbedoMap = pGVar8;
-          (pCVar21->modelInfo).superTerrain.combinedNogMap = pGVar9;
-          pMVar5 = (pCVar20->modelInfo).superTerrain.layerMaterials[0];
-          pMVar10 = (pCVar20->modelInfo).superTerrain.layerMaterials[1];
-          pMVar11 = (pCVar20->modelInfo).superTerrain.layerMaterials[2];
-          *(undefined8 *)((longlong)&pCVar21->modelInfo + 0x18) =
-               *(undefined8 *)((longlong)&pCVar20->modelInfo + 0x18);
-          (pCVar21->modelInfo).superTerrain.layerMaterials[0] = pMVar5;
-          (pCVar21->modelInfo).superTerrain.layerMaterials[1] = pMVar10;
-          (pCVar21->modelInfo).superTerrain.layerMaterials[2] = pMVar11;
-          pMVar5 = (pCVar20->modelInfo).superTerrain.layerMaterials[4];
-          (pCVar21->modelInfo).superTerrain.layerMaterials[3] =
-               (pCVar20->modelInfo).superTerrain.layerMaterials[3];
-          (pCVar21->modelInfo).superTerrain.layerMaterials[4] = pMVar5;
-          (pCVar21->modelInfo).superTerrain.layerMaterials[5] = pMVar3;
-          (pCVar21->modelInfo).superTerrain.layerMaterials[6] = pMVar4;
-          lVar22 = lVar22 + -1;
-        } while (lVar22 != 0);
-        pMVar3 = (pCVar20->modelInfo).superTerrain.layerMaterials[8];
-        pMVar4 = (pCVar20->modelInfo).superTerrain.layerMaterials[9];
-        pMVar5 = (pCVar20->modelInfo).superTerrain.layerMaterials[10];
-        *(Material **)pCVar15 = *(Material **)pCVar19;
-        (pCVar21->modelInfo).superTerrain.layerMaterials[8] = pMVar3;
-        (pCVar21->modelInfo).superTerrain.layerMaterials[9] = pMVar4;
-        (pCVar21->modelInfo).superTerrain.layerMaterials[10] = pMVar5;
-        pMVar4 = (pCVar20->modelInfo).superTerrain.layerMaterials[0xc];
-        pMVar5 = (pCVar20->modelInfo).superTerrain.layerMaterials[0xd];
-        pMVar10 = (pCVar20->modelInfo).superTerrain.layerMaterials[0xe];
-        pMVar3 = (pCVar20->modelInfo).superTerrain.layerMaterials[0xf];
-        (pCVar21->modelInfo).superTerrain.layerMaterials[0xb] =
-             (pCVar20->modelInfo).superTerrain.layerMaterials[0xb];
-        (pCVar21->modelInfo).superTerrain.layerMaterials[0xc] = pMVar4;
-        (pCVar21->modelInfo).superTerrain.layerMaterials[0xd] = pMVar5;
-        (pCVar21->modelInfo).superTerrain.layerMaterials[0xe] = pMVar10;
-        (pCVar21->modelInfo).superTerrain.layerMaterials[0xf] = pMVar3;
+          pCVar19 = pCVar13;
+          pCVar18 = pCVar17;
+          pCVar13 = (CG_DrawHits_Hit *)((pCVar19->modelInfo).superTerrain.layerMaterials + 7);
+          uVar5 = *(undefined8 *)((longlong)&pCVar18->hitPosition + 4);
+          uVar15 = pCVar18->surfaceFlags;
+          uVar11 = pCVar18->contentFlags;
+          pMVar4 = pCVar18->material;
+          pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[5];
+          pMVar3 = (pCVar18->modelInfo).superTerrain.layerMaterials[6];
+          pCVar17 = (CG_DrawHits_Hit *)((pCVar18->modelInfo).superTerrain.layerMaterials + 7);
+          *(undefined8 *)pCVar19 = *(undefined8 *)pCVar18;
+          *(undefined8 *)((longlong)&pCVar19->hitPosition + 4) = uVar5;
+          pCVar19->surfaceFlags = uVar15;
+          pCVar19->contentFlags = uVar11;
+          pCVar19->material = pMVar4;
+          uVar12 = *(undefined4 *)&pCVar18->field_0x24;
+          pGVar6 = (pCVar18->modelInfo).world.surface;
+          pGVar7 = (pCVar18->modelInfo).superTerrain.combinedAlbedoMap;
+          pGVar8 = (pCVar18->modelInfo).superTerrain.combinedNogMap;
+          pCVar19->modelType = pCVar18->modelType;
+          *(undefined4 *)&pCVar19->field_0x24 = uVar12;
+          (pCVar19->modelInfo).world.surface = pGVar6;
+          (pCVar19->modelInfo).superTerrain.combinedAlbedoMap = pGVar7;
+          (pCVar19->modelInfo).superTerrain.combinedNogMap = pGVar8;
+          pMVar4 = (pCVar18->modelInfo).superTerrain.layerMaterials[0];
+          pMVar9 = (pCVar18->modelInfo).superTerrain.layerMaterials[1];
+          pMVar10 = (pCVar18->modelInfo).superTerrain.layerMaterials[2];
+          *(undefined8 *)((longlong)&pCVar19->modelInfo + 0x18) =
+               *(undefined8 *)((longlong)&pCVar18->modelInfo + 0x18);
+          (pCVar19->modelInfo).superTerrain.layerMaterials[0] = pMVar4;
+          (pCVar19->modelInfo).superTerrain.layerMaterials[1] = pMVar9;
+          (pCVar19->modelInfo).superTerrain.layerMaterials[2] = pMVar10;
+          pMVar4 = (pCVar18->modelInfo).superTerrain.layerMaterials[4];
+          (pCVar19->modelInfo).superTerrain.layerMaterials[3] =
+               (pCVar18->modelInfo).superTerrain.layerMaterials[3];
+          (pCVar19->modelInfo).superTerrain.layerMaterials[4] = pMVar4;
+          (pCVar19->modelInfo).superTerrain.layerMaterials[5] = pMVar2;
+          (pCVar19->modelInfo).superTerrain.layerMaterials[6] = pMVar3;
+          lVar20 = lVar20 + -1;
+        } while (lVar20 != 0);
+        pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[8];
+        pMVar3 = (pCVar18->modelInfo).superTerrain.layerMaterials[9];
+        pMVar4 = (pCVar18->modelInfo).superTerrain.layerMaterials[10];
+        *(Material **)pCVar13 = *(Material **)pCVar17;
+        (pCVar19->modelInfo).superTerrain.layerMaterials[8] = pMVar2;
+        (pCVar19->modelInfo).superTerrain.layerMaterials[9] = pMVar3;
+        (pCVar19->modelInfo).superTerrain.layerMaterials[10] = pMVar4;
+        pMVar3 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xc];
+        pMVar4 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xd];
+        pMVar9 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xe];
+        pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xf];
+        (pCVar19->modelInfo).superTerrain.layerMaterials[0xb] =
+             (pCVar18->modelInfo).superTerrain.layerMaterials[0xb];
+        (pCVar19->modelInfo).superTerrain.layerMaterials[0xc] = pMVar3;
+        (pCVar19->modelInfo).superTerrain.layerMaterials[0xd] = pMVar4;
+        (pCVar19->modelInfo).superTerrain.layerMaterials[0xe] = pMVar9;
+        (pCVar19->modelInfo).superTerrain.layerMaterials[0xf] = pMVar2;
         Sys_EnterCriticalSection(CRITSECT_DRAW_HITS);
-        CG_DrawHits_AddHit(pCVar14,&local_448);
+        CG_DrawHits_AddHit(context_00,&local_448);
         Sys_LeaveCriticalSection(CRITSECT_DRAW_HITS);
-        bVar24 = true;
+        bVar22 = true;
       }
-      uVar17 = (uint)uVar23 + 1;
-      uVar23 = (ulonglong)uVar17;
-      ppMVar18 = (Material **)local_a8._0_8_;
-      bVar25 = bVar24;
-    } while (uVar17 != uVar16);
+      uVar15 = (uint)uVar21 + 1;
+      uVar21 = (ulonglong)uVar15;
+      ppMVar16 = (Material **)local_a8._0_8_;
+      bVar23 = bVar22;
+    } while (uVar15 != uVar14);
   }
-  return bVar24;
+  return bVar22;
 }
 
 
@@ -2117,35 +2119,35 @@ CG_DrawHits_HitRenderSurfaces
 
 void __cdecl
 CG_DrawHits_HitModel
-          (CG_DrawHits_Context *param_1,TraceExtents *param_2,CG_DrawHits_ModelType param_3,
-          ModelInfo *param_4)
+          (CG_DrawHits_Context *context,TraceExtents *localRay,CG_DrawHits_ModelType modelType,
+          ModelInfo *modelInfo)
 
 {
-  XModel *pXVar1;
+  XModel *model;
+  Material *pMVar1;
   Material *pMVar2;
   Material *pMVar3;
-  Material *pMVar4;
+  GfxImage *pGVar4;
   GfxImage *pGVar5;
-  GfxImage *pGVar6;
-  GfxSurface *pGVar7;
+  GfxSurface *pGVar6;
+  Material *pMVar7;
   Material *pMVar8;
-  Material *pMVar9;
-  GfxSurface *pGVar10;
-  ModelInfo *pMVar11;
-  bool bVar12;
-  int iVar13;
-  uint uVar14;
-  XModelLodInfo *pXVar15;
-  Material **ppMVar16;
-  Material *pMVar17;
+  GfxSurface *pGVar9;
+  ModelInfo *pMVar10;
+  bool bVar11;
+  int iVar12;
+  uint uVar13;
+  XModelLodInfo *pXVar14;
+  Material **ppMVar15;
+  Material *pMVar16;
+  CG_DrawHits_Hit *pCVar17;
   CG_DrawHits_Hit *pCVar18;
-  CG_DrawHits_Hit *pCVar19;
+  ModelInfo *pMVar19;
   ModelInfo *pMVar20;
-  ModelInfo *pMVar21;
-  uint uVar22;
-  longlong lVar23;
-  ModelInfo *pMVar24;
-  longlong lVar25;
+  uint uVar21;
+  longlong lVar22;
+  ModelInfo *pMVar23;
+  longlong lVar24;
   undefined1 auStackY_4a8 [32];
   XSurface *local_460;
   ModelInfo local_458;
@@ -2154,218 +2156,218 @@ CG_DrawHits_HitModel
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  if (param_1->active == false) {
+  if (context->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x2fe,
                        ASSERT_TYPE_ASSERT,"(context.active)","%s");
   }
-  pXVar1 = (param_4->model).model;
-  uVar22 = (param_4->model).lod;
-  if (pXVar1 == (XModel *)0x0) {
+  model = (modelInfo->model).model;
+  uVar21 = (modelInfo->model).lod;
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x302,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  iVar13 = CM_TraceBox(param_2,&pXVar1->bounds,1.0);
-  if (iVar13 != 0) {
+  iVar12 = CM_TraceBox(localRay,&model->bounds,1.0);
+  if (iVar12 != 0) {
     return;
   }
-  if (pXVar1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar15 = XModelGetLodInfo(pXVar1,uVar22);
-  if (pXVar15->surfs == (XSurface *)0x0) {
+  pXVar14 = XModelGetLodInfo(model,uVar21);
+  if (pXVar14->surfs == (XSurface *)0x0) {
     return;
   }
-  bVar12 = Stream_MeshIsSafeToUse(pXVar15->modelSurfsStaging);
-  if (!bVar12) {
+  bVar11 = Stream_MeshIsSafeToUse(pXVar14->modelSurfsStaging);
+  if (!bVar11) {
     return;
   }
-  uVar14 = XModelGetSurfaces(pXVar1,&local_460,uVar22);
-  ppMVar16 = XModelGetSkins(pXVar1,uVar22);
-  uVar22 = param_1->contentMask;
-  if ((uVar22 & 0x813) == 0) {
+  uVar13 = XModelGetSurfaces(model,&local_460,uVar21);
+  ppMVar15 = XModelGetSkins(model,uVar21);
+  uVar21 = context->contentMask;
+  if ((uVar21 & 0x813) == 0) {
 LAB_1403e2088:
-    lVar23 = 3;
-    pMVar11 = &local_458;
+    lVar22 = 3;
+    pMVar10 = &local_458;
     do {
-      pMVar21 = param_4;
-      pMVar20 = pMVar11;
-      pGVar5 = (pMVar21->superTerrain).combinedAlbedoMap;
-      pGVar6 = (pMVar21->superTerrain).combinedNogMap;
-      pGVar7 = *(GfxSurface **)&(pMVar21->model).smodelCollectionIndex;
-      pMVar17 = (pMVar21->superTerrain).layerMaterials[10];
-      pMVar2 = (pMVar21->superTerrain).layerMaterials[0xb];
-      (pMVar20->world).surface = (pMVar21->world).surface;
-      (&pMVar20->world)[1].surface = (GfxSurface *)pGVar5;
-      (&pMVar20->world)[2].surface = (GfxSurface *)pGVar6;
-      (&pMVar20->world)[3].surface = pGVar7;
-      pMVar3 = (pMVar21->superTerrain).layerMaterials[1];
-      pMVar4 = (pMVar21->superTerrain).layerMaterials[2];
-      pMVar8 = (pMVar21->superTerrain).layerMaterials[3];
-      (&pMVar20->world)[4].surface = (GfxSurface *)(pMVar21->superTerrain).layerMaterials[0];
-      (&pMVar20->world)[5].surface = (GfxSurface *)pMVar3;
-      (&pMVar20->world)[6].surface = (GfxSurface *)pMVar4;
-      (&pMVar20->world)[7].surface = (GfxSurface *)pMVar8;
-      pMVar3 = (pMVar21->superTerrain).layerMaterials[5];
-      pMVar4 = (pMVar21->superTerrain).layerMaterials[6];
-      pMVar8 = (pMVar21->superTerrain).layerMaterials[7];
-      (&pMVar20->world)[8].surface = (GfxSurface *)(pMVar21->superTerrain).layerMaterials[4];
-      (&pMVar20->world)[9].surface = (GfxSurface *)pMVar3;
-      (&pMVar20->world)[10].surface = (GfxSurface *)pMVar4;
-      (&pMVar20->world)[0xb].surface = (GfxSurface *)pMVar8;
-      pMVar3 = (pMVar21->superTerrain).layerMaterials[9];
-      (&pMVar20->world)[0xc].surface = (GfxSurface *)(pMVar21->superTerrain).layerMaterials[8];
-      (&pMVar20->world)[0xd].surface = (GfxSurface *)pMVar3;
-      (&pMVar20->world)[0xe].surface = (GfxSurface *)pMVar17;
-      (&pMVar20->world)[0xf].surface = (GfxSurface *)pMVar2;
-      lVar23 = lVar23 + -1;
-      pMVar11 = (ModelInfo *)(&pMVar20->world + 0x10);
-      param_4 = (ModelInfo *)((pMVar21->superTerrain).layerMaterials + 0xc);
-    } while (lVar23 != 0);
-    pMVar17 = (pMVar21->superTerrain).layerMaterials[0xd];
-    pMVar2 = (pMVar21->superTerrain).layerMaterials[0xe];
-    pMVar3 = (pMVar21->superTerrain).layerMaterials[0xf];
-    (((ModelInfo *)(&pMVar20->world + 0x10))->world).surface =
-         (((ModelInfo *)((pMVar21->superTerrain).layerMaterials + 0xc))->world).surface;
-    (&pMVar20->world)[0x11].surface = (GfxSurface *)pMVar17;
-    (&pMVar20->world)[0x12].surface = (GfxSurface *)pMVar2;
-    (&pMVar20->world)[0x13].surface = (GfxSurface *)pMVar3;
-    CG_DrawHits_HitRenderSurfaces(param_1,param_2,param_3,&local_458);
+      pMVar20 = modelInfo;
+      pMVar19 = pMVar10;
+      pGVar4 = (pMVar20->superTerrain).combinedAlbedoMap;
+      pGVar5 = (pMVar20->superTerrain).combinedNogMap;
+      pGVar6 = *(GfxSurface **)&(pMVar20->model).smodelCollectionIndex;
+      pMVar16 = (pMVar20->superTerrain).layerMaterials[10];
+      pMVar1 = (pMVar20->superTerrain).layerMaterials[0xb];
+      (pMVar19->world).surface = (pMVar20->world).surface;
+      (&pMVar19->world)[1].surface = (GfxSurface *)pGVar4;
+      (&pMVar19->world)[2].surface = (GfxSurface *)pGVar5;
+      (&pMVar19->world)[3].surface = pGVar6;
+      pMVar2 = (pMVar20->superTerrain).layerMaterials[1];
+      pMVar3 = (pMVar20->superTerrain).layerMaterials[2];
+      pMVar7 = (pMVar20->superTerrain).layerMaterials[3];
+      (&pMVar19->world)[4].surface = (GfxSurface *)(pMVar20->superTerrain).layerMaterials[0];
+      (&pMVar19->world)[5].surface = (GfxSurface *)pMVar2;
+      (&pMVar19->world)[6].surface = (GfxSurface *)pMVar3;
+      (&pMVar19->world)[7].surface = (GfxSurface *)pMVar7;
+      pMVar2 = (pMVar20->superTerrain).layerMaterials[5];
+      pMVar3 = (pMVar20->superTerrain).layerMaterials[6];
+      pMVar7 = (pMVar20->superTerrain).layerMaterials[7];
+      (&pMVar19->world)[8].surface = (GfxSurface *)(pMVar20->superTerrain).layerMaterials[4];
+      (&pMVar19->world)[9].surface = (GfxSurface *)pMVar2;
+      (&pMVar19->world)[10].surface = (GfxSurface *)pMVar3;
+      (&pMVar19->world)[0xb].surface = (GfxSurface *)pMVar7;
+      pMVar2 = (pMVar20->superTerrain).layerMaterials[9];
+      (&pMVar19->world)[0xc].surface = (GfxSurface *)(pMVar20->superTerrain).layerMaterials[8];
+      (&pMVar19->world)[0xd].surface = (GfxSurface *)pMVar2;
+      (&pMVar19->world)[0xe].surface = (GfxSurface *)pMVar16;
+      (&pMVar19->world)[0xf].surface = (GfxSurface *)pMVar1;
+      lVar22 = lVar22 + -1;
+      pMVar10 = (ModelInfo *)(&pMVar19->world + 0x10);
+      modelInfo = (ModelInfo *)((pMVar20->superTerrain).layerMaterials + 0xc);
+    } while (lVar22 != 0);
+    pMVar16 = (pMVar20->superTerrain).layerMaterials[0xd];
+    pMVar1 = (pMVar20->superTerrain).layerMaterials[0xe];
+    pMVar2 = (pMVar20->superTerrain).layerMaterials[0xf];
+    (((ModelInfo *)(&pMVar19->world + 0x10))->world).surface =
+         (((ModelInfo *)((pMVar20->superTerrain).layerMaterials + 0xc))->world).surface;
+    (&pMVar19->world)[0x11].surface = (GfxSurface *)pMVar16;
+    (&pMVar19->world)[0x12].surface = (GfxSurface *)pMVar1;
+    (&pMVar19->world)[0x13].surface = (GfxSurface *)pMVar2;
+    CG_DrawHits_HitRenderSurfaces(context,localRay,modelType,&local_458);
     return;
   }
   DebugWipe(&local_b8,0x58);
-  if ((param_1->maxLen < 0.0) || (1.0 < param_1->maxLen)) {
+  if ((context->maxLen < 0.0) || (1.0 < context->maxLen)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"( ( context.maxLen >= 0.0f && context.maxLen <= 1.0f ) )"
                        ,"( context.maxLen ) = %g");
   }
-  local_b8.fraction = param_1->maxLen;
+  local_b8.fraction = context->maxLen;
   local_b8.surfaceIndex = -1;
-  iVar13 = XModelTraceLineInternal
-                     (pXVar1,&local_b8,&param_2->start,&param_2->end,uVar22 & 0x813,true);
-  if (iVar13 < 0) goto LAB_1403e2088;
-  uVar22 = (uint)local_b8.surfaceIndex;
-  pMVar17 = (Material *)0x0;
-  lVar23 = 3;
-  if (uVar22 < uVar14) {
-    pMVar17 = Material_FromHandle(ppMVar16[uVar22]);
-    (param_4->model).surfIndex = uVar22;
-    if (pMVar17 != (Material *)0x0) goto LAB_1403e1fcb;
+  iVar12 = XModelTraceLineInternal
+                     (model,&local_b8,&localRay->start,&localRay->end,uVar21 & 0x813,true);
+  if (iVar12 < 0) goto LAB_1403e2088;
+  uVar21 = (uint)local_b8.surfaceIndex;
+  pMVar16 = (Material *)0x0;
+  lVar22 = 3;
+  if (uVar21 < uVar13) {
+    pMVar16 = Material_FromHandle(ppMVar15[uVar21]);
+    (modelInfo->model).surfIndex = uVar21;
+    if (pMVar16 != (Material *)0x0) goto LAB_1403e1fcb;
   }
-  pMVar11 = param_4;
-  pMVar20 = &local_458;
-  lVar25 = lVar23;
+  pMVar10 = modelInfo;
+  pMVar19 = &local_458;
+  lVar24 = lVar22;
   do {
-    pMVar24 = pMVar20;
-    pMVar21 = pMVar11;
-    pGVar5 = (pMVar21->superTerrain).combinedAlbedoMap;
-    pGVar6 = (pMVar21->superTerrain).combinedNogMap;
-    pGVar7 = *(GfxSurface **)&(pMVar21->model).smodelCollectionIndex;
-    pMVar2 = (pMVar21->superTerrain).layerMaterials[10];
-    pMVar3 = (pMVar21->superTerrain).layerMaterials[0xb];
-    (pMVar24->world).surface = (pMVar21->world).surface;
-    (&pMVar24->world)[1].surface = (GfxSurface *)pGVar5;
-    (&pMVar24->world)[2].surface = (GfxSurface *)pGVar6;
-    (&pMVar24->world)[3].surface = pGVar7;
-    pMVar4 = (pMVar21->superTerrain).layerMaterials[1];
-    pMVar8 = (pMVar21->superTerrain).layerMaterials[2];
-    pMVar9 = (pMVar21->superTerrain).layerMaterials[3];
-    (&pMVar24->world)[4].surface = (GfxSurface *)(pMVar21->superTerrain).layerMaterials[0];
-    (&pMVar24->world)[5].surface = (GfxSurface *)pMVar4;
-    (&pMVar24->world)[6].surface = (GfxSurface *)pMVar8;
-    (&pMVar24->world)[7].surface = (GfxSurface *)pMVar9;
-    pMVar4 = (pMVar21->superTerrain).layerMaterials[5];
-    pMVar8 = (pMVar21->superTerrain).layerMaterials[6];
-    pMVar9 = (pMVar21->superTerrain).layerMaterials[7];
-    (&pMVar24->world)[8].surface = (GfxSurface *)(pMVar21->superTerrain).layerMaterials[4];
-    (&pMVar24->world)[9].surface = (GfxSurface *)pMVar4;
-    (&pMVar24->world)[10].surface = (GfxSurface *)pMVar8;
-    (&pMVar24->world)[0xb].surface = (GfxSurface *)pMVar9;
-    pMVar4 = (pMVar21->superTerrain).layerMaterials[9];
-    (&pMVar24->world)[0xc].surface = (GfxSurface *)(pMVar21->superTerrain).layerMaterials[8];
-    (&pMVar24->world)[0xd].surface = (GfxSurface *)pMVar4;
-    (&pMVar24->world)[0xe].surface = (GfxSurface *)pMVar2;
-    (&pMVar24->world)[0xf].surface = (GfxSurface *)pMVar3;
-    lVar25 = lVar25 + -1;
-    pMVar11 = (ModelInfo *)((pMVar21->superTerrain).layerMaterials + 0xc);
-    pMVar20 = (ModelInfo *)(&pMVar24->world + 0x10);
-  } while (lVar25 != 0);
-  pMVar2 = (pMVar21->superTerrain).layerMaterials[0xd];
-  pMVar3 = (pMVar21->superTerrain).layerMaterials[0xe];
-  pMVar4 = (pMVar21->superTerrain).layerMaterials[0xf];
-  (((ModelInfo *)(&pMVar24->world + 0x10))->world).surface =
-       (((ModelInfo *)((pMVar21->superTerrain).layerMaterials + 0xc))->world).surface;
-  (&pMVar24->world)[0x11].surface = (GfxSurface *)pMVar2;
-  (&pMVar24->world)[0x12].surface = (GfxSurface *)pMVar3;
-  (&pMVar24->world)[0x13].surface = (GfxSurface *)pMVar4;
-  bVar12 = CG_DrawHits_HitRenderSurfaces(param_1,param_2,param_3,&local_458);
-  if (bVar12) {
+    pMVar23 = pMVar19;
+    pMVar20 = pMVar10;
+    pGVar4 = (pMVar20->superTerrain).combinedAlbedoMap;
+    pGVar5 = (pMVar20->superTerrain).combinedNogMap;
+    pGVar6 = *(GfxSurface **)&(pMVar20->model).smodelCollectionIndex;
+    pMVar1 = (pMVar20->superTerrain).layerMaterials[10];
+    pMVar2 = (pMVar20->superTerrain).layerMaterials[0xb];
+    (pMVar23->world).surface = (pMVar20->world).surface;
+    (&pMVar23->world)[1].surface = (GfxSurface *)pGVar4;
+    (&pMVar23->world)[2].surface = (GfxSurface *)pGVar5;
+    (&pMVar23->world)[3].surface = pGVar6;
+    pMVar3 = (pMVar20->superTerrain).layerMaterials[1];
+    pMVar7 = (pMVar20->superTerrain).layerMaterials[2];
+    pMVar8 = (pMVar20->superTerrain).layerMaterials[3];
+    (&pMVar23->world)[4].surface = (GfxSurface *)(pMVar20->superTerrain).layerMaterials[0];
+    (&pMVar23->world)[5].surface = (GfxSurface *)pMVar3;
+    (&pMVar23->world)[6].surface = (GfxSurface *)pMVar7;
+    (&pMVar23->world)[7].surface = (GfxSurface *)pMVar8;
+    pMVar3 = (pMVar20->superTerrain).layerMaterials[5];
+    pMVar7 = (pMVar20->superTerrain).layerMaterials[6];
+    pMVar8 = (pMVar20->superTerrain).layerMaterials[7];
+    (&pMVar23->world)[8].surface = (GfxSurface *)(pMVar20->superTerrain).layerMaterials[4];
+    (&pMVar23->world)[9].surface = (GfxSurface *)pMVar3;
+    (&pMVar23->world)[10].surface = (GfxSurface *)pMVar7;
+    (&pMVar23->world)[0xb].surface = (GfxSurface *)pMVar8;
+    pMVar3 = (pMVar20->superTerrain).layerMaterials[9];
+    (&pMVar23->world)[0xc].surface = (GfxSurface *)(pMVar20->superTerrain).layerMaterials[8];
+    (&pMVar23->world)[0xd].surface = (GfxSurface *)pMVar3;
+    (&pMVar23->world)[0xe].surface = (GfxSurface *)pMVar1;
+    (&pMVar23->world)[0xf].surface = (GfxSurface *)pMVar2;
+    lVar24 = lVar24 + -1;
+    pMVar10 = (ModelInfo *)((pMVar20->superTerrain).layerMaterials + 0xc);
+    pMVar19 = (ModelInfo *)(&pMVar23->world + 0x10);
+  } while (lVar24 != 0);
+  pMVar1 = (pMVar20->superTerrain).layerMaterials[0xd];
+  pMVar2 = (pMVar20->superTerrain).layerMaterials[0xe];
+  pMVar3 = (pMVar20->superTerrain).layerMaterials[0xf];
+  (((ModelInfo *)(&pMVar23->world + 0x10))->world).surface =
+       (((ModelInfo *)((pMVar20->superTerrain).layerMaterials + 0xc))->world).surface;
+  (&pMVar23->world)[0x11].surface = (GfxSurface *)pMVar1;
+  (&pMVar23->world)[0x12].surface = (GfxSurface *)pMVar2;
+  (&pMVar23->world)[0x13].surface = (GfxSurface *)pMVar3;
+  bVar11 = CG_DrawHits_HitRenderSurfaces(context,localRay,modelType,&local_458);
+  if (bVar11) {
     return;
   }
 LAB_1403e1fcb:
-  pCVar18 = CG_DrawHits_MakeModelHit
-                      (&local_288,param_1,local_b8.fraction,local_b8.surfaceFlags,local_b8.contents,
-                       param_3,param_4,pMVar17);
-  pMVar11 = &local_458;
+  pCVar17 = CG_DrawHits_MakeModelHit
+                      (&local_288,context,local_b8.fraction,local_b8.surfaceFlags,local_b8.contents,
+                       modelType,modelInfo,pMVar16);
+  pMVar10 = &local_458;
   do {
-    pMVar20 = pMVar11;
-    pCVar19 = pCVar18;
-    pGVar7 = *(GfxSurface **)((longlong)&pCVar19->hitPosition + 4);
-    pGVar10 = *(GfxSurface **)&pCVar19->surfaceFlags;
-    pMVar3 = pCVar19->material;
-    pMVar17 = (pCVar19->modelInfo).superTerrain.layerMaterials[5];
-    pMVar2 = (pCVar19->modelInfo).superTerrain.layerMaterials[6];
-    pCVar18 = (CG_DrawHits_Hit *)((pCVar19->modelInfo).superTerrain.layerMaterials + 7);
-    (pMVar20->world).surface = *(GfxSurface **)pCVar19;
-    (&pMVar20->world)[1].surface = pGVar7;
-    (&pMVar20->world)[2].surface = pGVar10;
-    (&pMVar20->world)[3].surface = (GfxSurface *)pMVar3;
-    pGVar7 = (pCVar19->modelInfo).world.surface;
-    pGVar5 = (pCVar19->modelInfo).superTerrain.combinedAlbedoMap;
-    pGVar6 = (pCVar19->modelInfo).superTerrain.combinedNogMap;
-    (&pMVar20->world)[4].surface = *(GfxSurface **)&pCVar19->modelType;
-    (&pMVar20->world)[5].surface = pGVar7;
-    (&pMVar20->world)[6].surface = (GfxSurface *)pGVar5;
-    (&pMVar20->world)[7].surface = (GfxSurface *)pGVar6;
-    pMVar3 = (pCVar19->modelInfo).superTerrain.layerMaterials[0];
-    pMVar4 = (pCVar19->modelInfo).superTerrain.layerMaterials[1];
-    pMVar8 = (pCVar19->modelInfo).superTerrain.layerMaterials[2];
-    (&pMVar20->world)[8].surface = *(GfxSurface **)((longlong)&pCVar19->modelInfo + 0x18);
-    (&pMVar20->world)[9].surface = (GfxSurface *)pMVar3;
-    (&pMVar20->world)[10].surface = (GfxSurface *)pMVar4;
-    (&pMVar20->world)[0xb].surface = (GfxSurface *)pMVar8;
-    pMVar3 = (pCVar19->modelInfo).superTerrain.layerMaterials[4];
-    (&pMVar20->world)[0xc].surface =
-         (GfxSurface *)(pCVar19->modelInfo).superTerrain.layerMaterials[3];
-    (&pMVar20->world)[0xd].surface = (GfxSurface *)pMVar3;
-    (&pMVar20->world)[0xe].surface = (GfxSurface *)pMVar17;
-    (&pMVar20->world)[0xf].surface = (GfxSurface *)pMVar2;
-    lVar23 = lVar23 + -1;
-    pMVar11 = (ModelInfo *)(&pMVar20->world + 0x10);
-  } while (lVar23 != 0);
-  pMVar17 = (pCVar19->modelInfo).superTerrain.layerMaterials[8];
-  pMVar2 = (pCVar19->modelInfo).superTerrain.layerMaterials[9];
-  pMVar3 = (pCVar19->modelInfo).superTerrain.layerMaterials[10];
-  (((ModelInfo *)(&pMVar20->world + 0x10))->world).surface = (GfxSurface *)*(Material **)pCVar18;
-  (&pMVar20->world)[0x11].surface = (GfxSurface *)pMVar17;
-  (&pMVar20->world)[0x12].surface = (GfxSurface *)pMVar2;
-  (&pMVar20->world)[0x13].surface = (GfxSurface *)pMVar3;
-  pMVar2 = (pCVar19->modelInfo).superTerrain.layerMaterials[0xc];
-  pMVar3 = (pCVar19->modelInfo).superTerrain.layerMaterials[0xd];
-  pMVar4 = (pCVar19->modelInfo).superTerrain.layerMaterials[0xe];
-  pMVar17 = (pCVar19->modelInfo).superTerrain.layerMaterials[0xf];
-  (&pMVar20->world)[0x14].surface =
-       (GfxSurface *)(pCVar19->modelInfo).superTerrain.layerMaterials[0xb];
-  (&pMVar20->world)[0x15].surface = (GfxSurface *)pMVar2;
-  (&pMVar20->world)[0x16].surface = (GfxSurface *)pMVar3;
-  (&pMVar20->world)[0x17].surface = (GfxSurface *)pMVar4;
-  (&pMVar20->world)[0x18].surface = (GfxSurface *)pMVar17;
+    pMVar19 = pMVar10;
+    pCVar18 = pCVar17;
+    pGVar6 = *(GfxSurface **)((longlong)&pCVar18->hitPosition + 4);
+    pGVar9 = *(GfxSurface **)&pCVar18->surfaceFlags;
+    pMVar2 = pCVar18->material;
+    pMVar16 = (pCVar18->modelInfo).superTerrain.layerMaterials[5];
+    pMVar1 = (pCVar18->modelInfo).superTerrain.layerMaterials[6];
+    pCVar17 = (CG_DrawHits_Hit *)((pCVar18->modelInfo).superTerrain.layerMaterials + 7);
+    (pMVar19->world).surface = *(GfxSurface **)pCVar18;
+    (&pMVar19->world)[1].surface = pGVar6;
+    (&pMVar19->world)[2].surface = pGVar9;
+    (&pMVar19->world)[3].surface = (GfxSurface *)pMVar2;
+    pGVar6 = (pCVar18->modelInfo).world.surface;
+    pGVar4 = (pCVar18->modelInfo).superTerrain.combinedAlbedoMap;
+    pGVar5 = (pCVar18->modelInfo).superTerrain.combinedNogMap;
+    (&pMVar19->world)[4].surface = *(GfxSurface **)&pCVar18->modelType;
+    (&pMVar19->world)[5].surface = pGVar6;
+    (&pMVar19->world)[6].surface = (GfxSurface *)pGVar4;
+    (&pMVar19->world)[7].surface = (GfxSurface *)pGVar5;
+    pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[0];
+    pMVar3 = (pCVar18->modelInfo).superTerrain.layerMaterials[1];
+    pMVar7 = (pCVar18->modelInfo).superTerrain.layerMaterials[2];
+    (&pMVar19->world)[8].surface = *(GfxSurface **)((longlong)&pCVar18->modelInfo + 0x18);
+    (&pMVar19->world)[9].surface = (GfxSurface *)pMVar2;
+    (&pMVar19->world)[10].surface = (GfxSurface *)pMVar3;
+    (&pMVar19->world)[0xb].surface = (GfxSurface *)pMVar7;
+    pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[4];
+    (&pMVar19->world)[0xc].surface =
+         (GfxSurface *)(pCVar18->modelInfo).superTerrain.layerMaterials[3];
+    (&pMVar19->world)[0xd].surface = (GfxSurface *)pMVar2;
+    (&pMVar19->world)[0xe].surface = (GfxSurface *)pMVar16;
+    (&pMVar19->world)[0xf].surface = (GfxSurface *)pMVar1;
+    lVar22 = lVar22 + -1;
+    pMVar10 = (ModelInfo *)(&pMVar19->world + 0x10);
+  } while (lVar22 != 0);
+  pMVar16 = (pCVar18->modelInfo).superTerrain.layerMaterials[8];
+  pMVar1 = (pCVar18->modelInfo).superTerrain.layerMaterials[9];
+  pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[10];
+  (((ModelInfo *)(&pMVar19->world + 0x10))->world).surface = (GfxSurface *)*(Material **)pCVar17;
+  (&pMVar19->world)[0x11].surface = (GfxSurface *)pMVar16;
+  (&pMVar19->world)[0x12].surface = (GfxSurface *)pMVar1;
+  (&pMVar19->world)[0x13].surface = (GfxSurface *)pMVar2;
+  pMVar1 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xc];
+  pMVar2 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xd];
+  pMVar3 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xe];
+  pMVar16 = (pCVar18->modelInfo).superTerrain.layerMaterials[0xf];
+  (&pMVar19->world)[0x14].surface =
+       (GfxSurface *)(pCVar18->modelInfo).superTerrain.layerMaterials[0xb];
+  (&pMVar19->world)[0x15].surface = (GfxSurface *)pMVar1;
+  (&pMVar19->world)[0x16].surface = (GfxSurface *)pMVar2;
+  (&pMVar19->world)[0x17].surface = (GfxSurface *)pMVar3;
+  (&pMVar19->world)[0x18].surface = (GfxSurface *)pMVar16;
   Sys_EnterCriticalSection(CRITSECT_DRAW_HITS);
-  CG_DrawHits_AddHit(param_1,(CG_DrawHits_Hit *)&local_458.world);
+  CG_DrawHits_AddHit(context,(CG_DrawHits_Hit *)&local_458.world);
   Sys_LeaveCriticalSection(CRITSECT_DRAW_HITS);
   return;
 }
@@ -2389,7 +2391,7 @@ LAB_1403e1fcb:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_DrawHits_AnyActive(LocalClientNum_t param_1)
+bool __cdecl CG_DrawHits_AnyActive(LocalClientNum_t localClientIndex)
 
 {
   uint uVar1;
@@ -2405,7 +2407,7 @@ bool __cdecl CG_DrawHits_AnyActive(LocalClientNum_t param_1)
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((pCVar2->active != false) && (pCVar2->localClientNum == param_1)) break;
+    if ((pCVar2->active != false) && (pCVar2->localClientNum == localClientIndex)) break;
     uVar1 = uVar1 + 1;
     pCVar2 = pCVar2 + 1;
     if (2 < (int)uVar1) {
@@ -2438,8 +2440,8 @@ bool __cdecl CG_DrawHits_AnyActive(LocalClientNum_t param_1)
 
 void __cdecl
 CG_DrawHits_OnDrawSModel
-          (LocalClientNum_t param_1,uint param_2,uint param_3,GfxPlacement *param_4,float param_5,
-          XModel *param_6,uint param_7)
+          (LocalClientNum_t localClientIndex,uint smodelInstanceIndex,uint smodelCollectionIndex,
+          GfxPlacement *placement,float scale,XModel *model,uint lod)
 
 {
   XModel *pXVar1;
@@ -2454,10 +2456,10 @@ CG_DrawHits_OnDrawSModel
   XModel **ppXVar10;
   longlong lVar11;
   uint uVar12;
-  vec3_t *pvVar13;
-  CG_DrawHits_Context *pCVar14;
+  vec3_t *in1;
+  CG_DrawHits_Context *pCVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_498 [32];
   XModel *local_448;
   uint uStack_440;
@@ -2470,10 +2472,10 @@ CG_DrawHits_OnDrawSModel
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_498;
-  pCVar14 = s_CG_DrawHits_Contexts;
-  fVar16 = 1.0;
+  pCVar13 = s_CG_DrawHits_Contexts;
+  fVar15 = 1.0;
   uVar12 = 0;
-  pvVar13 = &s_CG_DrawHits_Contexts[0].rayStart;
+  in1 = &s_CG_DrawHits_Contexts[0].rayStart;
   do {
     if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -2482,30 +2484,30 @@ CG_DrawHits_OnDrawSModel
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((pCVar14->active == false) || (pCVar14->localClientNum != param_1)) {
+    if ((pCVar13->active == false) || (pCVar13->localClientNum != localClientIndex)) {
       bVar6 = false;
     }
     else {
       bVar6 = true;
     }
     if (bVar6) {
-      fVar15 = fVar16 / param_5;
-      CG_DrawHits_UnpackPlacement(&local_a8,param_4);
-      MatrixTransposeTransformVector43(pvVar13,&local_a8,&local_108.start);
-      local_108.start.v[0] = fVar15 * local_108.start.v[0];
-      local_108.start.v[1] = fVar15 * local_108.start.v[1];
-      local_108.start.v[2] = fVar15 * local_108.start.v[2];
-      MatrixTransposeTransformVector43(pvVar13 + 1,&local_a8,&local_108.end);
-      local_108.end.v[0] = fVar15 * local_108.end.v[0];
-      local_108.end.v[1] = fVar15 * local_108.end.v[1];
-      local_108.end.v[2] = fVar15 * local_108.end.v[2];
+      fVar14 = fVar15 / scale;
+      CG_DrawHits_UnpackPlacement(&local_a8,placement);
+      MatrixTransposeTransformVector43(in1,&local_a8,&local_108.start);
+      local_108.start.v[0] = fVar14 * local_108.start.v[0];
+      local_108.start.v[1] = fVar14 * local_108.start.v[1];
+      local_108.start.v[2] = fVar14 * local_108.start.v[2];
+      MatrixTransposeTransformVector43(in1 + 1,&local_a8,&local_108.end);
+      local_108.end.v[0] = fVar14 * local_108.end.v[0];
+      local_108.end.v[1] = fVar14 * local_108.end.v[1];
+      local_108.end.v[2] = fVar14 * local_108.end.v[2];
       CM_CalcTraceExtents(&local_108);
-      local_448 = param_6;
+      local_448 = model;
       lVar11 = 3;
-      uStack_440 = param_7;
-      fStack_438 = fVar16;
-      uStack_434 = param_2;
-      uStack_430 = param_3;
+      uStack_440 = lod;
+      fStack_438 = fVar15;
+      uStack_434 = smodelInstanceIndex;
+      uStack_430 = smodelCollectionIndex;
       pMVar7 = &local_2a8;
       ppXVar8 = &local_448;
       do {
@@ -2551,12 +2553,11 @@ CG_DrawHits_OnDrawSModel
       (&pMVar9->world)[0x12].surface = (GfxSurface *)pXVar2;
       (&pMVar9->world)[0x13].surface = (GfxSurface *)pXVar3;
       CG_DrawHits_HitModel
-                ((CG_DrawHits_Context *)((longlong)pvVar13 + -0x10),&local_108,StaticModel,
-                 &local_2a8);
+                ((CG_DrawHits_Context *)((longlong)in1 + -0x10),&local_108,StaticModel,&local_2a8);
     }
     uVar12 = uVar12 + 1;
-    pvVar13 = pvVar13 + 0xe8;
-    pCVar14 = pCVar14 + 1;
+    in1 = in1 + 0xe8;
+    pCVar13 = pCVar13 + 1;
   } while ((int)uVar12 < 3);
   return;
 }
@@ -2584,7 +2585,8 @@ CG_DrawHits_OnDrawSModel
 
 void __cdecl
 CG_DrawHits_OnDrawModel
-          (LocalClientNum_t param_1,uint param_2,GfxPlacement *param_3,XModel *param_4,uint param_5)
+          (LocalClientNum_t localClientIndex,uint entNum,GfxPlacement *placement,XModel *model,
+          uint lod)
 
 {
   XModel *pXVar1;
@@ -2599,11 +2601,11 @@ CG_DrawHits_OnDrawModel
   XModel **ppXVar10;
   longlong lVar11;
   uint uVar12;
-  vec3_t *pvVar13;
-  CG_DrawHits_Context *pCVar14;
-  float fVar15;
-  uint uVar16;
-  float fVar17;
+  vec3_t *in1;
+  CG_DrawHits_Context *pCVar13;
+  float fVar14;
+  uint uVar15;
+  float fVar16;
   undefined1 auStackY_4e8 [32];
   XModel *local_468;
   uint uStack_460;
@@ -2615,12 +2617,12 @@ CG_DrawHits_OnDrawModel
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  pCVar14 = s_CG_DrawHits_Contexts;
-  uVar16 = 0x7fffffff;
-  fVar15 = 1.0;
-  fVar17 = 0.002;
+  pCVar13 = s_CG_DrawHits_Contexts;
+  uVar15 = 0x7fffffff;
+  fVar14 = 1.0;
+  fVar16 = 0.002;
   uVar12 = 0;
-  pvVar13 = &s_CG_DrawHits_Contexts[0].rayStart;
+  in1 = &s_CG_DrawHits_Contexts[0].rayStart;
   do {
     if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -2629,33 +2631,33 @@ CG_DrawHits_OnDrawModel
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((pCVar14->active == false) || (pCVar14->localClientNum != param_1)) {
+    if ((pCVar13->active == false) || (pCVar13->localClientNum != localClientIndex)) {
       bVar6 = false;
     }
     else {
       bVar6 = true;
     }
     if (bVar6) {
-      if (fVar17 <= (float)((uint)(((param_3->quat).v[0] * (param_3->quat).v[0] +
-                                    (param_3->quat).v[1] * (param_3->quat).v[1] +
-                                    (param_3->quat).v[2] * (param_3->quat).v[2] +
-                                   (param_3->quat).v[3] * (param_3->quat).v[3]) - fVar15) & uVar16))
-      {
+      if (fVar16 <= (float)((uint)(((placement->quat).v[0] * (placement->quat).v[0] +
+                                    (placement->quat).v[1] * (placement->quat).v[1] +
+                                    (placement->quat).v[2] * (placement->quat).v[2] +
+                                   (placement->quat).v[3] * (placement->quat).v[3]) - fVar14) &
+                           uVar15)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",0x36e,
                            ASSERT_TYPE_ASSERT,"(Vec4IsNormalized( placement->quat ))",
                            "%s\n\tBad placement quat (%f %f %f %f ) for material drawing on model \'%s\' LOD%d at (%f %f %f)."
                           );
       }
-      CG_DrawHits_UnpackPlacement(&local_128,param_3);
-      MatrixTransposeTransformVector43(pvVar13,&local_128,&local_f8.start);
-      MatrixTransposeTransformVector43(pvVar13 + 1,&local_128,&local_f8.end);
+      CG_DrawHits_UnpackPlacement(&local_128,placement);
+      MatrixTransposeTransformVector43(in1,&local_128,&local_f8.start);
+      MatrixTransposeTransformVector43(in1 + 1,&local_128,&local_f8.end);
       CM_CalcTraceExtents(&local_f8);
-      local_468 = param_4;
-      uStack_460 = param_5;
+      local_468 = model;
+      uStack_460 = lod;
       lVar11 = 3;
-      uStack_454 = param_2;
-      fStack_458 = fVar15;
+      uStack_454 = entNum;
+      fStack_458 = fVar14;
       pMVar7 = &local_2c8;
       ppXVar8 = &local_468;
       do {
@@ -2701,12 +2703,11 @@ CG_DrawHits_OnDrawModel
       (&pMVar9->world)[0x12].surface = (GfxSurface *)pXVar2;
       (&pMVar9->world)[0x13].surface = (GfxSurface *)pXVar3;
       CG_DrawHits_HitModel
-                ((CG_DrawHits_Context *)((longlong)pvVar13 + -0x10),&local_f8,DynamicModel,
-                 &local_2c8);
+                ((CG_DrawHits_Context *)((longlong)in1 + -0x10),&local_f8,DynamicModel,&local_2c8);
     }
     uVar12 = uVar12 + 1;
-    pvVar13 = pvVar13 + 0xe8;
-    pCVar14 = pCVar14 + 1;
+    in1 = in1 + 0xe8;
+    pCVar13 = pCVar13 + 1;
   } while ((int)uVar12 < 3);
   return;
 }
@@ -2734,8 +2735,8 @@ CG_DrawHits_OnDrawModel
 
 void __cdecl
 CG_DrawHits_OnDrawModelScaled
-          (LocalClientNum_t param_1,uint param_2,GfxScaledPlacement *param_3,XModel *param_4,
-          uint param_5)
+          (LocalClientNum_t localClientIndex,uint entNum,GfxScaledPlacement *placement,XModel *model
+          ,uint lod)
 
 {
   float fVar1;
@@ -2754,11 +2755,11 @@ CG_DrawHits_OnDrawModelScaled
   longlong lVar14;
   uint uVar15;
   CG_DrawHits_Context *pCVar16;
-  vec3_t *pvVar17;
+  vec3_t *in1;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  uint uVar20;
-  float fVar21;
+  uint uVar19;
+  float fVar20;
   undefined1 auStackY_4f8 [32];
   XModel *local_468;
   uint uStack_460;
@@ -2771,11 +2772,11 @@ CG_DrawHits_OnDrawModelScaled
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_4f8;
   pCVar16 = s_CG_DrawHits_Contexts;
-  uVar20 = 0x7fffffff;
-  fVar19 = 1.0;
-  fVar21 = 0.002;
+  uVar19 = 0x7fffffff;
+  fVar18 = 1.0;
+  fVar20 = 0.002;
   uVar15 = 0;
-  pvVar17 = &s_CG_DrawHits_Contexts[0].rayStart;
+  in1 = &s_CG_DrawHits_Contexts[0].rayStart;
   do {
     if (2 < uVar15) {
                     /* WARNING: Subroutine does not return */
@@ -2784,41 +2785,41 @@ CG_DrawHits_OnDrawModelScaled
                          "(unsigned)( type ) < (unsigned)( CG_DrawHits_Type::COUNT )",
                          "type doesn\'t index CG_DrawHits_Type::COUNT\n\t%i not in [0, %i)");
     }
-    if ((pCVar16->active == false) || (pCVar16->localClientNum != param_1)) {
+    if ((pCVar16->active == false) || (pCVar16->localClientNum != localClientIndex)) {
       bVar9 = false;
     }
     else {
       bVar9 = true;
     }
     if (bVar9) {
-      fVar18 = (param_3->base).quat.v[1];
-      fVar1 = (param_3->base).quat.v[0];
-      fVar2 = (param_3->base).quat.v[2];
-      fVar3 = (param_3->base).quat.v[3];
-      if (fVar21 <= (float)((uint)((fVar1 * fVar1 + fVar18 * fVar18 + fVar2 * fVar2 + fVar3 * fVar3)
-                                  - fVar19) & uVar20)) {
+      fVar17 = (placement->base).quat.v[1];
+      fVar1 = (placement->base).quat.v[0];
+      fVar2 = (placement->base).quat.v[2];
+      fVar3 = (placement->base).quat.v[3];
+      if (fVar20 <= (float)((uint)((fVar1 * fVar1 + fVar17 * fVar17 + fVar2 * fVar2 + fVar3 * fVar3)
+                                  - fVar18) & uVar19)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawhits.cpp",900,
                            ASSERT_TYPE_ASSERT,"(Vec4IsNormalized( placement->base.quat ))",
                            "%s\n\tBad placement quat (%f %f %f %f ) for material drawing on scaled model \'%s\' LOD%d at (%f %f %f)."
                           );
       }
-      fVar18 = fVar19 / param_3->scale;
-      CG_DrawHits_UnpackPlacement(&local_c8,&param_3->base);
-      MatrixTransposeTransformVector43(pvVar17,&local_c8,&local_128.start);
-      local_128.start.v[0] = fVar18 * local_128.start.v[0];
-      local_128.start.v[1] = fVar18 * local_128.start.v[1];
-      local_128.start.v[2] = fVar18 * local_128.start.v[2];
-      MatrixTransposeTransformVector43(pvVar17 + 1,&local_c8,&local_128.end);
-      local_128.end.v[0] = fVar18 * local_128.end.v[0];
-      local_128.end.v[1] = fVar18 * local_128.end.v[1];
-      local_128.end.v[2] = fVar18 * local_128.end.v[2];
+      fVar17 = fVar18 / placement->scale;
+      CG_DrawHits_UnpackPlacement(&local_c8,&placement->base);
+      MatrixTransposeTransformVector43(in1,&local_c8,&local_128.start);
+      local_128.start.v[0] = fVar17 * local_128.start.v[0];
+      local_128.start.v[1] = fVar17 * local_128.start.v[1];
+      local_128.start.v[2] = fVar17 * local_128.start.v[2];
+      MatrixTransposeTransformVector43(in1 + 1,&local_c8,&local_128.end);
+      local_128.end.v[0] = fVar17 * local_128.end.v[0];
+      local_128.end.v[1] = fVar17 * local_128.end.v[1];
+      local_128.end.v[2] = fVar17 * local_128.end.v[2];
       CM_CalcTraceExtents(&local_128);
-      uStack_454 = param_2;
+      uStack_454 = entNum;
       lVar14 = 3;
-      fStack_458 = param_3->scale;
-      local_468 = param_4;
-      uStack_460 = param_5;
+      fStack_458 = placement->scale;
+      local_468 = model;
+      uStack_460 = lod;
       pMVar10 = &local_2c8;
       ppXVar11 = &local_468;
       do {
@@ -2864,11 +2865,10 @@ CG_DrawHits_OnDrawModelScaled
       (&pMVar12->world)[0x12].surface = (GfxSurface *)pXVar5;
       (&pMVar12->world)[0x13].surface = (GfxSurface *)pXVar6;
       CG_DrawHits_HitModel
-                ((CG_DrawHits_Context *)((longlong)pvVar17 + -0x10),&local_128,DynamicModel,
-                 &local_2c8);
+                ((CG_DrawHits_Context *)((longlong)in1 + -0x10),&local_128,DynamicModel,&local_2c8);
     }
     uVar15 = uVar15 + 1;
-    pvVar17 = pvVar17 + 0xe8;
+    in1 = in1 + 0xe8;
     pCVar16 = pCVar16 + 1;
   } while ((int)uVar15 < 3);
   return;

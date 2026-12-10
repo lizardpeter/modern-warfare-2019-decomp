@@ -36,7 +36,8 @@ bdScheduledMatchInfo::bdScheduledMatchInfo(bdScheduledMatchInfo *this)
 // 1435ACD40  bdScheduledMatchInfo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchscheduler/bdscheduledmatchinfo.cpp:33)
 
 bdScheduledMatchInfo * __thiscall
-bdScheduledMatchInfo::bdScheduledMatchInfo(bdScheduledMatchInfo *this,uchar *param_1,uint param_2)
+bdScheduledMatchInfo::bdScheduledMatchInfo
+          (bdScheduledMatchInfo *this,uchar *m_matchMetadata,uint m_matchMetadataLength)
 
 {
   int in_R9D;
@@ -53,8 +54,8 @@ bdScheduledMatchInfo::bdScheduledMatchInfo(bdScheduledMatchInfo *this,uchar *par
   this->m_matchID = 0;
   this->m_createTime = 0;
   this->m_startTime = 0;
-  this->m_matchMetadata = param_1;
-  this->m_matchMetadataLength = param_2;
+  this->m_matchMetadata = m_matchMetadata;
+  this->m_matchMetadataLength = m_matchMetadataLength;
   this->m_affinityID = 0;
   (this->m_userAccountIDs).m_data = (bdUserAccountID *)0x0;
   (this->m_userAccountIDs).m_capacity = 0;
@@ -93,7 +94,7 @@ void __thiscall bdScheduledMatchInfo::~bdScheduledMatchInfo(bdScheduledMatchInfo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdScheduledMatchInfo::deserialize(bdScheduledMatchInfo *this,bdReference<bdByteBuffer> param_1)
+bdScheduledMatchInfo::deserialize(bdScheduledMatchInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   uint *puVar1;
@@ -127,14 +128,14 @@ bdScheduledMatchInfo::deserialize(bdScheduledMatchInfo *this,bdReference<bdByteB
   
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_b0 = param_1.m_ptr;
-  bVar11 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_matchID);
+  local_b0 = buffer.m_ptr;
+  bVar11 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_matchID);
   if (((bVar11) &&
       (bVar11 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_createTime), bVar11))
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_createTime), bVar11))
      && (bVar11 = bdByteBuffer::readUInt32
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_startTime), bVar11)
-     ) {
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_startTime), bVar11))
+  {
     bVar11 = true;
   }
   else {
@@ -144,7 +145,7 @@ bdScheduledMatchInfo::deserialize(bdScheduledMatchInfo *this,bdReference<bdByteB
   uVar13 = *puVar1;
   if ((bVar11) &&
      (bVar11 = bdByteBuffer::readBlob
-                         ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_matchMetadata,puVar1),
+                         ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_matchMetadata,puVar1),
      bVar11)) {
     bVar11 = true;
   }
@@ -161,10 +162,9 @@ bdScheduledMatchInfo::deserialize(bdScheduledMatchInfo *this,bdReference<bdByteB
   }
   if ((bVar11) &&
      (bVar11 = bdByteBuffer::readUInt64
-                         ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_affinityID), bVar11))
-  {
+                         ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_affinityID), bVar11)) {
     local_d4 = BD_SCHEDULED_MATCH_SCHEDULED;
-    bVar11 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_d4);
+    bVar11 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_d4);
     if (bVar11) {
       bVar11 = true;
       goto LAB_1435ad19e;
@@ -177,14 +177,14 @@ bdScheduledMatchInfo::deserialize(bdScheduledMatchInfo *this,bdReference<bdByteB
 LAB_1435ad19e:
   this->m_status = local_d4;
   local_d8 = 0;
-  bdByteBuffer::readArrayStart((bdByteBuffer *)(param_1.m_ptr)->_padding_,'\n',&local_d8);
+  bdByteBuffer::readArrayStart((bdByteBuffer *)(buffer.m_ptr)->_padding_,'\n',&local_d8);
   if (local_d8 != 0) {
     uVar13 = 0;
     do {
       bVar17 = bVar11 == false;
       bVar11 = false;
       if (bVar17) break;
-      bVar11 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_c8);
+      bVar11 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&local_c8);
       uVar16 = (this->m_userIDs).m_capacity;
       if ((this->m_userIDs).m_size == uVar16) {
         uVar15 = uVar16;
@@ -210,9 +210,9 @@ LAB_1435ad19e:
       uVar13 = uVar13 + 1;
     } while (uVar13 < local_d8);
   }
-  bdByteBuffer::readArrayEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
+  bdByteBuffer::readArrayEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
   local_d0[0] = 0;
-  bdByteBuffer::readArrayStart((bdByteBuffer *)(param_1.m_ptr)->_padding_,'\x10',local_d0);
+  bdByteBuffer::readArrayStart((bdByteBuffer *)(buffer.m_ptr)->_padding_,'\x10',local_d0);
   bdHandleAssert(local_d8 == local_d0[0],"numUserIDs == numAccountTypes",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchscheduler\\bdscheduledmatchinfo.cpp"
                  ,"bdScheduledMatchInfo::deserialize",0x4a,"Mismatched userIDs and accountTypes");
@@ -221,7 +221,7 @@ LAB_1435ad19e:
       bVar17 = bVar11 == false;
       bVar11 = false;
       if (bVar17) break;
-      bVar11 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_58,9);
+      bVar11 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_58,9);
       bdHandleAssert((uint)uVar14 < (this->m_userIDs).m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<unsigned __int64>::operator []",0x50,
@@ -274,19 +274,19 @@ LAB_1435ad19e:
       uVar14 = (ulonglong)uVar13;
     } while (uVar13 < local_d8);
   }
-  bdByteBuffer::readArrayEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bdByteBuffer::readArrayEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar4 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar11;

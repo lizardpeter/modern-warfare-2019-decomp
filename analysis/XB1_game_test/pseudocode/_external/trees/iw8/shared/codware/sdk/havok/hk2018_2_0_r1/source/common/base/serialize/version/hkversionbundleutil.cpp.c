@@ -2,52 +2,52 @@
 
 // 142C11BC0  isAlpha  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/version/hkversionbundleutil.cpp:18)
 
-bool __cdecl `anonymous_namespace'::isAlpha(char param_1)
+bool __cdecl `anonymous_namespace'::isAlpha(char c)
 
 {
-  return (byte)(param_1 - 0x30U) < 10;
+  return (byte)(c - 0x30U) < 10;
 }
 
 
 // 142C10D60  checkAndStripPointerName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/version/hkversionbundleutil.cpp:23)
 
-bool __cdecl `anonymous_namespace'::checkAndStripPointerName(hkStringBuf *param_1)
+bool __cdecl `anonymous_namespace'::checkAndStripPointerName(hkStringBuf *nameInOut)
 
 {
   bool bVar1;
-  int iVar2;
+  int n;
   
-  bVar1 = hkStringBuf::startsWith(param_1,"hkRefPtr");
+  bVar1 = hkStringBuf::startsWith(nameInOut,"hkRefPtr");
   if (bVar1) {
-    iVar2 = 8;
+    n = 8;
   }
   else {
-    bVar1 = hkStringBuf::startsWith(param_1,"hkPtr");
+    bVar1 = hkStringBuf::startsWith(nameInOut,"hkPtr");
     if (bVar1) {
-      iVar2 = 5;
+      n = 5;
     }
     else {
-      bVar1 = hkStringBuf::startsWith(param_1,"hkViewPtr");
+      bVar1 = hkStringBuf::startsWith(nameInOut,"hkViewPtr");
       if (!bVar1) {
-        bVar1 = hkStringBuf::startsWith(param_1,"hkStrongRefPtr");
+        bVar1 = hkStringBuf::startsWith(nameInOut,"hkStrongRefPtr");
         if (bVar1) {
-          iVar2 = 0xe;
+          n = 0xe;
           goto LAB_142c10ddf;
         }
-        bVar1 = hkStringBuf::startsWith(param_1,"hkWeakPtr");
+        bVar1 = hkStringBuf::startsWith(nameInOut,"hkWeakPtr");
         if (!bVar1) {
           return false;
         }
       }
-      iVar2 = 9;
+      n = 9;
     }
   }
 LAB_142c10ddf:
-  hkStringBuf::chompStart(param_1,iVar2);
-  hkStringBuf::trimStartToFirst(param_1,'\x10');
-  hkStringBuf::trimEndFromLast(param_1,'\x10');
-  hkStringBuf::trimStart(param_1);
-  hkStringBuf::trimEnd(param_1);
+  hkStringBuf::chompStart(nameInOut,n);
+  hkStringBuf::trimStartToFirst(nameInOut,'\x10');
+  hkStringBuf::trimEndFromLast(nameInOut,'\x10');
+  hkStringBuf::trimStart(nameInOut);
+  hkStringBuf::trimEnd(nameInOut);
   return true;
 }
 
@@ -76,7 +76,7 @@ void __thiscall hkVersionBundleUtil::Field::~Field(Field *this)
 
 Field * __cdecl
 hkVersionBundleUtil::Field::createFromTypeDescription
-          (TypeFromNameCb *param_1,char *param_2,char *param_3)
+          (TypeFromNameCb *cb,char *name,char *typeNameStr)
 
 {
   bool bVar1;
@@ -89,9 +89,9 @@ hkVersionBundleUtil::Field::createFromTypeDescription
   ulonglong uVar8;
   Field *this;
   Field *pFVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  char *pcVar12;
+  uint n;
+  ulonglong uVar10;
+  char *pcVar11;
   undefined1 auStack_328 [32];
   undefined1 local_308 [8];
   hkOstream local_300;
@@ -116,10 +116,10 @@ hkVersionBundleUtil::Field::createFromTypeDescription
     (pFVar4->m_typeName).m_stringAndFlag = (char *)0x0;
     this = pFVar4;
   }
-  hkStringPtr::operator=(&this->m_name,param_2);
-  hkStringPtr::operator=(&this->m_typeName,param_3);
+  hkStringPtr::operator=(&this->m_name,name);
+  hkStringPtr::operator=(&this->m_typeName,typeNameStr);
   this->m_isSerializable = true;
-  hkStringBuf::hkStringBuf(&local_2d8,param_3);
+  hkStringBuf::hkStringBuf(&local_2d8,typeNameStr);
   hkStringBuf::trimStart(&local_2d8);
   hkStringBuf::trimEnd(&local_2d8);
   bVar1 = hkStringBuf::endsWith(&local_2d8,"]");
@@ -128,33 +128,33 @@ hkVersionBundleUtil::Field::createFromTypeDescription
     hkStringBuf::chompEnd(&local_2d8,1);
     hkStringBuf::trimEnd(&local_2d8);
     uVar8 = (ulonglong)(int)local_2d8.m_string._padding_;
-    pcVar12 = (char *)local_2d8.m_string._padding_;
+    pcVar11 = (char *)local_2d8.m_string._padding_;
     bVar1 = `anonymous_namespace'::isAlpha(*(char *)(local_2d8.m_string._padding_ + (uVar8 - 2)));
     if (bVar1) {
-      uVar11 = (ulonglong)((int)uVar8 - 1);
+      uVar10 = (ulonglong)((int)uVar8 - 1);
       pFVar4 = pFVar9;
       do {
-        iVar2 = (int)uVar11;
-        uVar10 = (uint)pFVar4;
-        if (iVar2 <= (int)uVar10) break;
+        iVar2 = (int)uVar10;
+        n = (uint)pFVar4;
+        if (iVar2 <= (int)n) break;
         uVar7 = (int)uVar8 - 1;
         uVar8 = (ulonglong)uVar7;
-        uVar10 = uVar10 + 1;
-        pFVar4 = (Field *)(ulonglong)uVar10;
-        bVar1 = `anonymous_namespace'::isAlpha(pcVar12[(longlong)(int)uVar7 + -2]);
-        iVar2 = (int)uVar11;
+        n = n + 1;
+        pFVar4 = (Field *)(ulonglong)n;
+        bVar1 = `anonymous_namespace'::isAlpha(pcVar11[(longlong)(int)uVar7 + -2]);
+        iVar2 = (int)uVar10;
       } while (bVar1);
-      if (uVar10 != 0) {
-        iVar2 = hkString::atoi(pcVar12 + ((longlong)iVar2 - (longlong)(int)uVar10),0);
-        hkStringBuf::chompEnd(&local_2d8,uVar10);
+      if (n != 0) {
+        iVar2 = hkString::atoi(pcVar11 + ((longlong)iVar2 - (longlong)(int)n),0);
+        hkStringBuf::chompEnd(&local_2d8,n);
         hkStringBuf::trimEnd(&local_2d8);
         bVar1 = hkStringBuf::endsWith(&local_2d8,"[");
         if (!bVar1) {
           hkErrStream::hkErrStream((hkErrStream *)&local_300,local_248,0x200);
           phVar5 = hkOstream::operator<<(&local_300,"Invalid array count in field ");
-          phVar5 = hkOstream::operator<<(phVar5,param_2);
+          phVar5 = hkOstream::operator<<(phVar5,name);
           phVar5 = hkOstream::operator<<(phVar5," ( ");
-          phVar5 = hkOstream::operator<<(phVar5,param_3);
+          phVar5 = hkOstream::operator<<(phVar5,typeNameStr);
           hkOstream::operator<<(phVar5,")");
           hkErrorFwd::messageWarning
                     (0x5b3ff9fe,local_248,"Serialize\\Version\\hkVersionBundleUtil.cpp",0x74);
@@ -163,8 +163,7 @@ hkVersionBundleUtil::Field::createFromTypeDescription
         }
         hkStringBuf::chompEnd(&local_2d8,1);
         this->m_typeKind = TYPE_CARRAY;
-        pFVar4 = createFromTypeDescription(param_1,(char *)0x0,(char *)local_2d8.m_string._padding_)
-        ;
+        pFVar4 = createFromTypeDescription(cb,(char *)0x0,(char *)local_2d8.m_string._padding_);
         if (pFVar4 != (Field *)0x0) {
 LAB_142c11999:
           this->m_type = pFVar4;
@@ -182,9 +181,9 @@ LAB_142c116d8:
     }
     hkErrStream::hkErrStream((hkErrStream *)&local_300,local_248,0x200);
     phVar5 = hkOstream::operator<<(&local_300,"Invalid array count in field ");
-    phVar5 = hkOstream::operator<<(phVar5,param_2);
+    phVar5 = hkOstream::operator<<(phVar5,name);
     phVar5 = hkOstream::operator<<(phVar5," ( ");
-    phVar5 = hkOstream::operator<<(phVar5,param_3);
+    phVar5 = hkOstream::operator<<(phVar5,typeNameStr);
     hkOstream::operator<<(phVar5,")");
     hkErrorFwd::messageWarning
               (0x5b3ff9fd,local_248,"Serialize\\Version\\hkVersionBundleUtil.cpp",0x6a);
@@ -203,7 +202,7 @@ LAB_142c116d8:
     else {
       this->m_typeKind = TYPE_POINTER;
 LAB_142c11881:
-      pFVar4 = createFromTypeDescription(param_1,(char *)0x0,(char *)local_2d8.m_string._padding_);
+      pFVar4 = createFromTypeDescription(cb,(char *)0x0,(char *)local_2d8.m_string._padding_);
       if (pFVar4 == (Field *)0x0) goto LAB_142c116d8;
       this->m_type = pFVar4;
     }
@@ -229,16 +228,14 @@ LAB_142c11881:
         bVar1 = `anonymous_namespace'::checkAndStripPointerName(&local_2d8);
         if (bVar1) {
           this->m_typeKind = TYPE_POINTER;
-          pFVar4 = createFromTypeDescription
-                             (param_1,(char *)0x0,(char *)local_2d8.m_string._padding_);
+          pFVar4 = createFromTypeDescription(cb,(char *)0x0,(char *)local_2d8.m_string._padding_);
           if (pFVar4 == (Field *)0x0) goto LAB_142c116d8;
           goto LAB_142c11999;
         }
-        pvVar6 = (void *)(**(code **)((longlong)*param_1 + 8))(param_1,local_2d8.m_string._padding_)
-        ;
+        pvVar6 = (void *)(**(code **)((longlong)*cb + 8))(cb,local_2d8.m_string._padding_);
         if (pvVar6 == (void *)0x0) {
           this->m_typeKind = TYPE_STRUCT;
-          pvVar6 = (void *)(**(code **)*param_1)(param_1,local_2d8.m_string._padding_);
+          pvVar6 = (void *)(**(code **)*cb)(cb,local_2d8.m_string._padding_);
           this->m_type = pvVar6;
         }
         else {
@@ -268,7 +265,7 @@ LAB_142c119ed:
 
 // 142C11BD0  isSpecialFloatArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/version/hkversionbundleutil.cpp:228)
 
-bool __cdecl hkVersionBundleUtil::isSpecialFloatArray(Type *param_1)
+bool __cdecl hkVersionBundleUtil::isSpecialFloatArray(Type *staticTypeIn)
 
 {
   ulong64 *puVar1;
@@ -279,7 +276,7 @@ bool __cdecl hkVersionBundleUtil::isSpecialFloatArray(Type *param_1)
   int iVar6;
   Type *pTVar7;
   
-  puVar1 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+  puVar1 = hkReflect::Type::addressGlobal(staticTypeIn,FORMAT);
   pTVar7 = (Type *)0x0;
   bVar4 = 0;
   bVar5 = bVar4;
@@ -288,28 +285,28 @@ bool __cdecl hkVersionBundleUtil::isSpecialFloatArray(Type *param_1)
   }
   pTVar2 = pTVar7;
   if ((bVar5 & 0xf) == 8) {
-    pTVar2 = param_1;
+    pTVar2 = staticTypeIn;
   }
   if (pTVar2 != (Type *)0x0) {
-    puVar1 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+    puVar1 = hkReflect::Type::addressGlobal(staticTypeIn,FORMAT);
     bVar5 = bVar4;
     if (puVar1 != (ulong64 *)0x0) {
       bVar5 = (byte)*puVar1;
     }
     pTVar2 = pTVar7;
     if ((bVar5 & 0xf) == 8) {
-      pTVar2 = param_1;
+      pTVar2 = staticTypeIn;
     }
     puVar1 = hkReflect::Type::addressDecorator(pTVar2,SUBTYPE);
     if ((puVar1 != (ulong64 *)0x0) && (*puVar1 != 0)) {
-      puVar1 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+      puVar1 = hkReflect::Type::addressGlobal(staticTypeIn,FORMAT);
       bVar5 = bVar4;
       if (puVar1 != (ulong64 *)0x0) {
         bVar5 = (byte)*puVar1;
       }
       pTVar2 = pTVar7;
       if ((bVar5 & 0xf) == 8) {
-        pTVar2 = param_1;
+        pTVar2 = staticTypeIn;
       }
       puVar1 = hkReflect::Type::addressDecorator(pTVar2,SUBTYPE);
       pTVar2 = pTVar7;
@@ -326,13 +323,13 @@ bool __cdecl hkVersionBundleUtil::isSpecialFloatArray(Type *param_1)
         pTVar3 = pTVar2;
       }
       if (pTVar3 != (Type *)0x0) {
-        puVar1 = hkReflect::Type::addressGlobal(param_1,FORMAT);
+        puVar1 = hkReflect::Type::addressGlobal(staticTypeIn,FORMAT);
         if (puVar1 != (ulong64 *)0x0) {
           bVar4 = (byte)*puVar1;
         }
         pTVar2 = pTVar7;
         if ((bVar4 & 0xf) == 8) {
-          pTVar2 = param_1;
+          pTVar2 = staticTypeIn;
         }
         puVar1 = hkReflect::Type::addressDecorator(pTVar2,FORMAT);
         if (puVar1 != (ulong64 *)0x0) {
@@ -358,31 +355,31 @@ bool __cdecl hkVersionBundleUtil::isSpecialFloatArray(Type *param_1)
 
 Field * __cdecl
 hkVersionBundleUtil::Field::createFromStaticType
-          (TypeFromTypeCb *param_1,char *param_2,Type *param_3,bool param_4)
+          (TypeFromTypeCb *cb,char *name,Type *staticType,bool typeIsSerializable)
 
 {
   Type *this;
   code *pcVar1;
-  UninitializedStorage<char,128> *pUVar2;
-  bool bVar3;
-  DeclFlags DVar4;
-  hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar5;
-  int iVar6;
-  TypeKind TVar7;
+  UninitializedStorage<char,128> *p;
+  bool bVar2;
+  DeclFlags DVar3;
+  hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar4;
+  int iVar5;
+  TypeKind TVar6;
   undefined4 extraout_var;
-  hkMemoryRouter *phVar8;
-  Field *pFVar9;
-  TypeName *pTVar10;
-  char *pcVar11;
-  ulong64 *puVar12;
+  hkMemoryRouter *phVar7;
+  Field *pFVar8;
+  TypeName *pTVar9;
+  char *pcVar10;
+  ulong64 *puVar11;
   undefined4 extraout_var_00;
-  Field *pFVar13;
-  void *pvVar14;
-  Field *pFVar15;
+  Field *pFVar12;
+  void *pvVar13;
+  Field *pFVar14;
   undefined4 extraout_var_01;
-  uint uVar16;
-  TypeKind TVar17;
-  uint uVar18;
+  uint uVar15;
+  TypeKind TVar16;
+  uint uVar17;
   undefined1 auStackY_1e8 [32];
   Decl local_1a8 [4];
   TypeName local_188;
@@ -392,232 +389,231 @@ hkVersionBundleUtil::Field::createFromStaticType
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  hkReflect::Decl::Decl(local_1a8,(QualifiedType<hkReflect::Type>)param_3);
-  pFVar15 = (Field *)0x0;
-  uVar18 = 0;
+  hkReflect::Decl::Decl(local_1a8,(QualifiedType<hkReflect::Type>)staticType);
+  pFVar14 = (Field *)0x0;
+  uVar17 = 0;
   if ((Type *)0x1 < (ulonglong)local_1a8[0].m_type.m_type) {
-    DVar4 = hkReflect::Decl::getFlags(local_1a8);
-    if ((~*(byte *)CONCAT44(extraout_var,DVar4) & 1) == 0) {
-      phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar8 == (hkMemoryRouter *)0x0) {
-        phVar8 = hkMemoryRouter::s_fallbackRouter;
+    DVar3 = hkReflect::Decl::getFlags(local_1a8);
+    if ((~*(byte *)CONCAT44(extraout_var,DVar3) & 1) == 0) {
+      phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar7 == (hkMemoryRouter *)0x0) {
+        phVar7 = hkMemoryRouter::s_fallbackRouter;
       }
-      pFVar9 = (Field *)(**(code **)((longlong)*phVar8->m_heap + 8))(phVar8->m_heap,0x28);
-      if (pFVar9 != (Field *)0x0) {
-        pFVar9->m_type = (void *)0x0;
-        pFVar9->m_tuples = 0;
-        pFVar9->m_typeKind = TYPE_BASIC;
-        *(undefined8 *)&pFVar9->m_isSerializable = 0;
-        (pFVar9->m_name).m_stringAndFlag = (char *)0x0;
-        (pFVar9->m_typeName).m_stringAndFlag = (char *)0x0;
-        pFVar15 = pFVar9;
+      pFVar8 = (Field *)(**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x28);
+      if (pFVar8 != (Field *)0x0) {
+        pFVar8->m_type = (void *)0x0;
+        pFVar8->m_tuples = 0;
+        pFVar8->m_typeKind = TYPE_BASIC;
+        *(undefined8 *)&pFVar8->m_isSerializable = 0;
+        (pFVar8->m_name).m_stringAndFlag = (char *)0x0;
+        (pFVar8->m_typeName).m_stringAndFlag = (char *)0x0;
+        pFVar14 = pFVar8;
       }
-      hkStringPtr::operator=(&pFVar15->m_name,param_2);
+      hkStringPtr::operator=(&pFVar14->m_name,name);
       local_168.m_string._padding_ = (longlong)&local_168.m_string.m_storage;
       local_168.m_string._padding_._4_4_ = 0x80000080;
       local_168.m_string._padding_._0_4_ = 1;
       local_168.m_string.m_storage.m_storage.m_storage[0] = '\0';
-      pTVar10 = hkReflect::Type::getFullName(param_3,&local_188);
-      pcVar11 = hkReflect::TypeName::toString(pTVar10,&local_168);
-      hkStringPtr::operator=(&pFVar15->m_typeName,pcVar11);
-      pFVar15->m_tuples = 0;
-      pFVar15->m_typeKind = TYPE_BASIC;
-      pFVar15->m_type = &hkReflect::Detail::Opaque::typeData;
-      pFVar15->m_isSerializable = false;
+      pTVar9 = hkReflect::Type::getFullName(staticType,&local_188);
+      pcVar10 = hkReflect::TypeName::toString(pTVar9,&local_168);
+      hkStringPtr::operator=(&pFVar14->m_typeName,pcVar10);
+      pFVar14->m_tuples = 0;
+      pFVar14->m_typeKind = TYPE_BASIC;
+      pFVar14->m_type = &hkReflect::Detail::Opaque::typeData;
+      pFVar14->m_isSerializable = false;
       local_168.m_string._padding_._0_4_ = 0;
-      pUVar2 = (UninitializedStorage<char,128> *)local_168.m_string._padding_;
-      uVar18 = local_168.m_string._padding_._4_4_;
+      p = (UninitializedStorage<char,128> *)local_168.m_string._padding_;
+      uVar17 = local_168.m_string._padding_._4_4_;
       goto joined_r0x000142c11384;
     }
-    puVar12 = hkReflect::Type::addressGlobal(param_3,FORMAT);
-    uVar16 = uVar18;
-    if (puVar12 != (ulong64 *)0x0) {
-      uVar16 = (uint)*puVar12;
+    puVar11 = hkReflect::Type::addressGlobal(staticType,FORMAT);
+    uVar15 = uVar17;
+    if (puVar11 != (ulong64 *)0x0) {
+      uVar15 = (uint)*puVar11;
     }
-    pFVar9 = pFVar15;
-    if ((uVar16 & 0xf) == 0) {
-      pFVar9 = (Field *)param_3;
+    pFVar8 = pFVar14;
+    if ((uVar15 & 0xf) == 0) {
+      pFVar8 = (Field *)staticType;
     }
-    if ((pFVar9 == (Field *)0x0) &&
-       (hVar5 = hkReflect::Type::getTypeFlags(param_3),
-       (~*(byte *)CONCAT44(extraout_var_00,hVar5.m_storage) & 1) == 0)) {
+    if ((pFVar8 == (Field *)0x0) &&
+       (hVar4 = hkReflect::Type::getTypeFlags(staticType),
+       (~*(byte *)CONCAT44(extraout_var_00,hVar4.m_storage) & 1) == 0)) {
       return (Field *)0x0;
     }
   }
-  phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar8 == (hkMemoryRouter *)0x0) {
-    phVar8 = hkMemoryRouter::s_fallbackRouter;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  pFVar13 = (Field *)(**(code **)((longlong)*phVar8->m_heap + 8))(phVar8->m_heap,0x28);
-  pFVar9 = pFVar15;
-  if (pFVar13 != (Field *)0x0) {
-    pFVar13->m_type = (void *)0x0;
-    pFVar13->m_tuples = 0;
-    pFVar13->m_typeKind = TYPE_BASIC;
-    *(undefined8 *)&pFVar13->m_isSerializable = 0;
-    (pFVar13->m_name).m_stringAndFlag = (char *)0x0;
-    (pFVar13->m_typeName).m_stringAndFlag = (char *)0x0;
-    pFVar9 = pFVar13;
+  pFVar12 = (Field *)(**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x28);
+  pFVar8 = pFVar14;
+  if (pFVar12 != (Field *)0x0) {
+    pFVar12->m_type = (void *)0x0;
+    pFVar12->m_tuples = 0;
+    pFVar12->m_typeKind = TYPE_BASIC;
+    *(undefined8 *)&pFVar12->m_isSerializable = 0;
+    (pFVar12->m_name).m_stringAndFlag = (char *)0x0;
+    (pFVar12->m_typeName).m_stringAndFlag = (char *)0x0;
+    pFVar8 = pFVar12;
   }
-  hkStringPtr::operator=(&pFVar9->m_name,param_2);
+  hkStringPtr::operator=(&pFVar8->m_name,name);
   local_d8.m_string._padding_ = (longlong)&local_d8.m_string.m_storage;
   local_d8.m_string._padding_._4_4_ = 0x80000080;
   local_d8.m_string._padding_._0_4_ = 1;
   local_d8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  pTVar10 = hkReflect::Type::getFullName(param_3,&local_178);
-  pcVar11 = hkReflect::TypeName::toString(pTVar10,&local_d8);
-  hkStringPtr::operator=(&pFVar9->m_typeName,pcVar11);
-  pFVar9->m_tuples = 0;
-  pFVar9->m_isSerializable = param_4;
-  puVar12 = hkReflect::Type::addressGlobal(param_3,FORMAT);
-  if (puVar12 != (ulong64 *)0x0) {
-    uVar18 = (uint)*puVar12;
+  pTVar9 = hkReflect::Type::getFullName(staticType,&local_178);
+  pcVar10 = hkReflect::TypeName::toString(pTVar9,&local_d8);
+  hkStringPtr::operator=(&pFVar8->m_typeName,pcVar10);
+  pFVar8->m_tuples = 0;
+  pFVar8->m_isSerializable = typeIsSerializable;
+  puVar11 = hkReflect::Type::addressGlobal(staticType,FORMAT);
+  if (puVar11 != (ulong64 *)0x0) {
+    uVar17 = (uint)*puVar11;
   }
-  pFVar13 = pFVar15;
-  if ((uVar18 & 0xf) - 2 < 4) {
-    pFVar13 = (Field *)param_3;
+  pFVar12 = pFVar14;
+  if ((uVar17 & 0xf) - 2 < 4) {
+    pFVar12 = (Field *)staticType;
   }
-  TVar7 = TYPE_BASIC;
-  if (pFVar13 == (Field *)0x0) {
-    puVar12 = hkReflect::Type::addressGlobal(param_3,FORMAT);
-    TVar17 = TVar7;
-    if (puVar12 != (ulong64 *)0x0) {
-      TVar17 = (TypeKind)*puVar12;
+  TVar6 = TYPE_BASIC;
+  if (pFVar12 == (Field *)0x0) {
+    puVar11 = hkReflect::Type::addressGlobal(staticType,FORMAT);
+    TVar16 = TVar6;
+    if (puVar11 != (ulong64 *)0x0) {
+      TVar16 = (TypeKind)*puVar11;
     }
-    pFVar13 = pFVar15;
-    if ((TVar17 & 0xf) == TYPE_BASIC) {
-      pFVar13 = (Field *)param_3;
+    pFVar12 = pFVar14;
+    if ((TVar16 & 0xf) == TYPE_BASIC) {
+      pFVar12 = (Field *)staticType;
     }
-    if ((pFVar13 != (Field *)0x0) || (bVar3 = isSpecialFloatArray(param_3), bVar3))
+    if ((pFVar12 != (Field *)0x0) || (bVar2 = isSpecialFloatArray(staticType), bVar2))
     goto joined_r0x000142c1134d;
-    puVar12 = hkReflect::Type::addressGlobal(param_3,FORMAT);
-    TVar17 = TVar7;
-    if (puVar12 != (ulong64 *)0x0) {
-      TVar17 = (TypeKind)*puVar12;
+    puVar11 = hkReflect::Type::addressGlobal(staticType,FORMAT);
+    TVar16 = TVar6;
+    if (puVar11 != (ulong64 *)0x0) {
+      TVar16 = (TypeKind)*puVar11;
     }
-    pFVar13 = pFVar15;
-    if (((byte)TVar17 & 0xf) == 6) {
-      pFVar13 = (Field *)param_3;
+    pFVar12 = pFVar14;
+    if (((byte)TVar16 & 0xf) == 6) {
+      pFVar12 = (Field *)staticType;
     }
-    if (pFVar13 != (Field *)0x0) {
-      TVar7 = TYPE_TYPE_POINTER;
-      puVar12 = hkReflect::Type::addressDecorator((Type *)pFVar13,SUBTYPE);
-      if ((((puVar12 == (ulong64 *)0x0) || (this = (Type *)*puVar12, this == (Type *)0x0)) ||
-          (pvVar14 = hkReflect::Type::getTypeWorld(this), pvVar14 != (void *)0x0)) ||
-         (bVar3 = hkReflect::Type::extendsOrEquals(this,(Type *)&hkReflect::Type::typeData), !bVar3)
+    if (pFVar12 != (Field *)0x0) {
+      TVar6 = TYPE_TYPE_POINTER;
+      puVar11 = hkReflect::Type::addressDecorator((Type *)pFVar12,SUBTYPE);
+      if ((((puVar11 == (ulong64 *)0x0) || (this = (Type *)*puVar11, this == (Type *)0x0)) ||
+          (pvVar13 = hkReflect::Type::getTypeWorld(this), pvVar13 != (void *)0x0)) ||
+         (bVar2 = hkReflect::Type::extendsOrEquals(this,(Type *)&hkReflect::Type::typeData), !bVar2)
          ) {
-        puVar12 = hkReflect::Type::addressDecorator((Type *)pFVar13,SUBTYPE);
-        if ((puVar12 == (ulong64 *)0x0) || (*puVar12 == 0)) {
-          pFVar9->m_typeKind = TYPE_POINTER;
-          pFVar9->m_type = (void *)0x0;
+        puVar11 = hkReflect::Type::addressDecorator((Type *)pFVar12,SUBTYPE);
+        if ((puVar11 == (ulong64 *)0x0) || (*puVar11 == 0)) {
+          pFVar8->m_typeKind = TYPE_POINTER;
+          pFVar8->m_type = (void *)0x0;
         }
         else {
-          puVar12 = hkReflect::Type::addressDecorator((Type *)pFVar13,SUBTYPE);
-          if (puVar12 == (ulong64 *)0x0) {
-            pFVar15 = createFromStaticType(param_1,(char *)0x0,(Type *)0x0,true);
-            pFVar9->m_typeKind = TYPE_POINTER;
-            pFVar9->m_type = pFVar15;
+          puVar11 = hkReflect::Type::addressDecorator((Type *)pFVar12,SUBTYPE);
+          if (puVar11 == (ulong64 *)0x0) {
+            pFVar14 = createFromStaticType(cb,(char *)0x0,(Type *)0x0,true);
+            pFVar8->m_typeKind = TYPE_POINTER;
+            pFVar8->m_type = pFVar14;
           }
           else {
-            pFVar15 = createFromStaticType(param_1,(char *)0x0,(Type *)*puVar12,true);
-            pFVar9->m_typeKind = TYPE_POINTER;
-            pFVar9->m_type = pFVar15;
+            pFVar14 = createFromStaticType(cb,(char *)0x0,(Type *)*puVar11,true);
+            pFVar8->m_typeKind = TYPE_POINTER;
+            pFVar8->m_type = pFVar14;
           }
         }
         goto LAB_142c1137a;
       }
       goto LAB_142c11372;
     }
-    puVar12 = hkReflect::Type::addressGlobal(param_3,FORMAT);
-    TVar17 = TVar7;
-    if (puVar12 != (ulong64 *)0x0) {
-      TVar17 = (TypeKind)*puVar12;
+    puVar11 = hkReflect::Type::addressGlobal(staticType,FORMAT);
+    TVar16 = TVar6;
+    if (puVar11 != (ulong64 *)0x0) {
+      TVar16 = (TypeKind)*puVar11;
     }
-    pFVar13 = pFVar15;
-    if (((byte)TVar17 & 0xf) == 8) {
-      pFVar13 = (Field *)param_3;
+    pFVar12 = pFVar14;
+    if (((byte)TVar16 & 0xf) == 8) {
+      pFVar12 = (Field *)staticType;
     }
-    if (pFVar13 == (Field *)0x0) {
-      puVar12 = hkReflect::Type::addressGlobal(param_3,FORMAT);
-      if (puVar12 != (ulong64 *)0x0) {
-        TVar7 = (TypeKind)*puVar12;
+    if (pFVar12 == (Field *)0x0) {
+      puVar11 = hkReflect::Type::addressGlobal(staticType,FORMAT);
+      if (puVar11 != (ulong64 *)0x0) {
+        TVar6 = (TypeKind)*puVar11;
       }
-      if (((byte)TVar7 & 0xf) == 7) {
-        pFVar15 = (Field *)param_3;
+      if (((byte)TVar6 & 0xf) == 7) {
+        pFVar14 = (Field *)staticType;
       }
-      if (pFVar15 == (Field *)0x0) {
-        bVar3 = hkAssert::Detail::assertFailed
+      if (pFVar14 == (Field *)0x0) {
+        bVar2 = hkAssert::Detail::assertFailed
                           (0x6ae11bd3,"Serialize\\Version\\hkVersionBundleUtil.cpp",0x147,
                            "hkVersionBundleUtil::Field::createFromStaticType","","Not implemented",
                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        if (bVar3) {
+        if (bVar2) {
           pcVar1 = (code *)swi(3);
-          pFVar15 = (Field *)(*pcVar1)();
-          return pFVar15;
+          pFVar14 = (Field *)(*pcVar1)();
+          return pFVar14;
         }
       }
       else {
-        pvVar14 = (void *)(**(code **)*param_1)(param_1);
-        pFVar9->m_type = pvVar14;
-        pFVar9->m_typeKind = TYPE_STRUCT;
+        pvVar13 = (void *)(**(code **)*cb)(cb);
+        pFVar8->m_type = pvVar13;
+        pFVar8->m_typeKind = TYPE_STRUCT;
       }
     }
     else {
-      iVar6 = hkReflect::ArrayType::getFixedCount((ArrayType *)pFVar13);
-      puVar12 = hkReflect::Type::addressDecorator((Type *)pFVar13,SUBTYPE);
-      if (iVar6 == 0) {
-        if ((puVar12 == (ulong64 *)0x0) || (*puVar12 == 0)) {
-          pFVar9->m_typeKind = TYPE_HKARRAY;
-          pFVar9->m_type = (void *)0x0;
+      iVar5 = hkReflect::ArrayType::getFixedCount((ArrayType *)pFVar12);
+      puVar11 = hkReflect::Type::addressDecorator((Type *)pFVar12,SUBTYPE);
+      if (iVar5 == 0) {
+        if ((puVar11 == (ulong64 *)0x0) || (*puVar11 == 0)) {
+          pFVar8->m_typeKind = TYPE_HKARRAY;
+          pFVar8->m_type = (void *)0x0;
         }
         else {
-          puVar12 = hkReflect::Type::addressDecorator((Type *)pFVar13,SUBTYPE);
-          if (puVar12 == (ulong64 *)0x0) {
-            pFVar15 = createFromStaticType(param_1,(char *)0x0,(Type *)0x0,true);
-            pFVar9->m_typeKind = TYPE_HKARRAY;
-            pFVar9->m_type = pFVar15;
+          puVar11 = hkReflect::Type::addressDecorator((Type *)pFVar12,SUBTYPE);
+          if (puVar11 == (ulong64 *)0x0) {
+            pFVar14 = createFromStaticType(cb,(char *)0x0,(Type *)0x0,true);
+            pFVar8->m_typeKind = TYPE_HKARRAY;
+            pFVar8->m_type = pFVar14;
           }
           else {
-            pFVar15 = createFromStaticType(param_1,(char *)0x0,(Type *)*puVar12,true);
-            pFVar9->m_typeKind = TYPE_HKARRAY;
-            pFVar9->m_type = pFVar15;
+            pFVar14 = createFromStaticType(cb,(char *)0x0,(Type *)*puVar11,true);
+            pFVar8->m_typeKind = TYPE_HKARRAY;
+            pFVar8->m_type = pFVar14;
           }
         }
       }
       else {
-        if (puVar12 != (ulong64 *)0x0) {
-          pFVar15 = (Field *)*puVar12;
+        if (puVar11 != (ulong64 *)0x0) {
+          pFVar14 = (Field *)*puVar11;
         }
-        pFVar15 = createFromStaticType(param_1,(char *)0x0,(Type *)pFVar15,true);
-        pFVar9->m_tuples = iVar6;
-        pFVar9->m_typeKind = TYPE_CARRAY;
-        pFVar9->m_type = pFVar15;
+        pFVar14 = createFromStaticType(cb,(char *)0x0,(Type *)pFVar14,true);
+        pFVar8->m_tuples = iVar5;
+        pFVar8->m_typeKind = TYPE_CARRAY;
+        pFVar8->m_type = pFVar14;
       }
     }
   }
   else {
 joined_r0x000142c1134d:
-    while ((pFVar15 = (Field *)param_3, pFVar15 != (Field *)0x0 &&
-           (hVar5 = hkReflect::Type::getTypeFlags((Type *)pFVar15),
-           (*(uint *)CONCAT44(extraout_var_01,hVar5.m_storage) >> 3 & 1) != 0))) {
-      param_3 = (Type *)(pFVar15->m_typeName).m_stringAndFlag;
+    while ((pFVar14 = (Field *)staticType, pFVar14 != (Field *)0x0 &&
+           (hVar4 = hkReflect::Type::getTypeFlags((Type *)pFVar14),
+           (*(uint *)CONCAT44(extraout_var_01,hVar4.m_storage) >> 3 & 1) != 0))) {
+      staticType = (Type *)(pFVar14->m_typeName).m_stringAndFlag;
     }
 LAB_142c11372:
-    pFVar9->m_typeKind = TVar7;
-    pFVar9->m_type = pFVar15;
+    pFVar8->m_typeKind = TVar6;
+    pFVar8->m_type = pFVar14;
   }
 LAB_142c1137a:
   local_d8.m_string._padding_._0_4_ = 0;
-  pFVar15 = pFVar9;
-  pUVar2 = (UninitializedStorage<char,128> *)local_d8.m_string._padding_;
-  uVar18 = local_d8.m_string._padding_._4_4_;
+  pFVar14 = pFVar8;
+  p = (UninitializedStorage<char,128> *)local_d8.m_string._padding_;
+  uVar17 = local_d8.m_string._padding_._4_4_;
 joined_r0x000142c11384:
-  if (-1 < (int)uVar18) {
+  if (-1 < (int)uVar17) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pUVar2,1,uVar18 & 0x3fffffff)
-    ;
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,p,1,uVar17 & 0x3fffffff);
   }
-  return pFVar15;
+  return pFVar14;
 }
 
 

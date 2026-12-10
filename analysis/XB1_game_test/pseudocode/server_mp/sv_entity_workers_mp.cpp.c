@@ -27,7 +27,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_notifyWorkers 14d624fa8 HighGlobal EntityNotifyWorker * (8)
 // global s_notifyWorkersOutput 14d624fa0 HighGlobal EntityNotifyList * (8)
 
-void __cdecl SV_EntityWorkersMP_AllocateMemory(HunkUser *param_1)
+void __cdecl SV_EntityWorkersMP_AllocateMemory(HunkUser *hunkUser)
 
 {
   if (s_notifyWorkers != (EntityNotifyWorker *)0x0) {
@@ -36,7 +36,7 @@ void __cdecl SV_EntityWorkersMP_AllocateMemory(HunkUser *param_1)
                        0x32,ASSERT_TYPE_ASSERT,"( s_notifyWorkers == nullptr )","%s");
   }
   s_notifyWorkers =
-       Mem_HunkUser_AllocInternal(param_1,0x1080,0x80,"SV_EntityWorkersMP_AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,0x1080,0x80,"SV_EntityWorkersMP_AllocateMemory");
   memset(s_notifyWorkers,0,0x1080);
   if (s_notifyWorkersOutput != (EntityNotifyList *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -44,7 +44,7 @@ void __cdecl SV_EntityWorkersMP_AllocateMemory(HunkUser *param_1)
                        0x36,ASSERT_TYPE_ASSERT,"( s_notifyWorkersOutput == nullptr )","%s");
   }
   s_notifyWorkersOutput =
-       Mem_HunkUser_AllocInternal(param_1,0x21000,0x80,"SV_EntityWorkersMP_AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,0x21000,0x80,"SV_EntityWorkersMP_AllocateMemory");
   memset(s_notifyWorkersOutput,0,0x21000);
   return;
 }
@@ -83,14 +83,14 @@ void __cdecl SV_EntityWorkersMP_ClearEntityNotifyUpdate(void)
 // ptradd PTRADD 14d624fa0 -1 264
 // ptradd PTRADD 14d624fa8 -1 264
 
-void __cdecl SV_EntityWorkersMP_AddEntityNotifyUpdate(uint param_1,scr_string_t param_2)
+void __cdecl SV_EntityWorkersMP_AddEntityNotifyUpdate(uint entityIndex,scr_string_t notifyString)
 
 {
   ushort uVar1;
   EntityNotifyWorker *pEVar2;
   EntityNotifyList *pEVar3;
   
-  if (0x7ff < param_1) {
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entity_workers_mp.cpp",
                        0x4f,ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -100,8 +100,8 @@ void __cdecl SV_EntityWorkersMP_AddEntityNotifyUpdate(uint param_1,scr_string_t 
     pEVar3 = s_notifyWorkersOutput + s_notifyCount;
     pEVar2 = s_notifyWorkers + (s_notifyCount & 0xf);
     memset(&pEVar3->notifyEntity,0,0x104);
-    pEVar3->notifyString = param_2;
-    uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1);
+    pEVar3->notifyString = notifyString;
+    uVar1 = truncate_cast<unsigned_short,unsigned_int>(entityIndex);
     pEVar3->notifyEntity = uVar1;
     if (0x1f < pEVar2->notifyCount) {
                     /* WARNING: Subroutine does not return */
@@ -179,16 +179,16 @@ void __cdecl SV_EntityWorkersMP_StartEntityNotifyUpdate(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-uint __cdecl SV_EntityWorkersMP_FinishEntityNotifyUpdate(EntityNotifyList **param_1)
+uint __cdecl SV_EntityWorkersMP_FinishEntityNotifyUpdate(EntityNotifyList **outNotifyLists)
 
 {
-  if (param_1 == (EntityNotifyList **)0x0) {
+  if (outNotifyLists == (EntityNotifyList **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entity_workers_mp.cpp",
                        0x86,ASSERT_TYPE_ASSERT,"( outNotifyLists != nullptr )","%s");
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_SV_ENTITY_NOTIFIES);
-  *param_1 = s_notifyWorkersOutput;
+  *outNotifyLists = s_notifyWorkersOutput;
   return s_notifyCount;
 }
 
@@ -201,7 +201,7 @@ uint __cdecl SV_EntityWorkersMP_FinishEntityNotifyUpdate(EntityNotifyList **para
 // global s_notifyWorkers 14d624fa8 HighGlobal EntityNotifyWorker * (8)
 // ptradd PTRADD 14d624fa8 -1 264
 
-void __cdecl SV_EntityWorkersMP_EntityNotifyCmd(void *param_1)
+void __cdecl SV_EntityWorkersMP_EntityNotifyCmd(void *cmdInfo)
 
 {
   longlong lVar1;
@@ -240,9 +240,9 @@ void __cdecl SV_EntityWorkersMP_EntityNotifyCmd(void *param_1)
   }
   *(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) =
        GStatic::ms_gameStatics;
-  if (*(ushort *)param_1 < 0x10) {
+  if (*(ushort *)cmdInfo < 0x10) {
     uVar5 = 0;
-    pEVar7 = s_notifyWorkers + *(ushort *)param_1;
+    pEVar7 = s_notifyWorkers + *(ushort *)cmdInfo;
     if (pEVar7->notifyCount != 0) {
       plVar4 = (longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x408);
       do {
@@ -292,7 +292,7 @@ void __cdecl SV_EntityWorkersMP_EntityNotifyCmd(void *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-bool __cdecl SV_EntityWorkersMP_AddEntityNotify(uint param_1,uint param_2)
+bool __cdecl SV_EntityWorkersMP_AddEntityNotify(uint entityIndex,uint notifyIndex)
 
 {
   short *psVar1;
@@ -302,13 +302,13 @@ bool __cdecl SV_EntityWorkersMP_AddEntityNotify(uint param_1,uint param_2)
   ulonglong uVar5;
   uint uVar6;
   
-  if (0x7ff < param_1) {
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entity_workers_mp.cpp",
                        0xaa,ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                        "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < notifyIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entity_workers_mp.cpp",
                        0xab,ASSERT_TYPE_ASSERT,"(unsigned)( notifyIndex ) < (unsigned)( ( 2048 ) )",
@@ -319,7 +319,7 @@ bool __cdecl SV_EntityWorkersMP_AddEntityNotify(uint param_1,uint param_2)
   if (lVar4 == 0) {
     return false;
   }
-  if (param_1 != *(ushort *)(lVar4 + 4)) {
+  if (entityIndex != *(ushort *)(lVar4 + 4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entity_workers_mp.cpp",
                        0xaf,ASSERT_TYPE_ASSERT,"( entityIndex ) == ( s_notifyList->notifyEntity )",
@@ -328,9 +328,9 @@ bool __cdecl SV_EntityWorkersMP_AddEntityNotify(uint param_1,uint param_2)
   uVar5 = (ulonglong)_tls_index;
   puVar2 = (uint *)(*(longlong *)
                      (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x408) + 8 +
-                   (ulonglong)(param_2 >> 5) * 4);
+                   (ulonglong)(notifyIndex >> 5) * 4);
   uVar3 = *puVar2;
-  uVar6 = 0x80000000 >> ((byte)param_2 & 0x1f);
+  uVar6 = 0x80000000 >> ((byte)notifyIndex & 0x1f);
   if ((uVar6 & uVar3) == 0) {
     *puVar2 = uVar3 | uVar6;
     psVar1 = (short *)(*(longlong *)

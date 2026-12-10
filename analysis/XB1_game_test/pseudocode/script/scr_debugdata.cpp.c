@@ -3,7 +3,7 @@
 // 14145B5E0  ScriptDebugData_AddDebugData  (script/scr_debugdata.cpp:28)
 // global s_ScriptDebugDataCount 14d3fa610 HighGlobal uint (4)
 
-void __cdecl ScriptDebugData_AddDebugData(ScriptDebugData *param_1)
+void __cdecl ScriptDebugData_AddDebugData(ScriptDebugData *debugData)
 
 {
   ushort uVar1;
@@ -14,7 +14,7 @@ void __cdecl ScriptDebugData_AddDebugData(ScriptDebugData *param_1)
       if (uVar1 < 0x20) {
         if (s_ScriptDebugData[uVar1] == (ScriptDebugData *)0x0) {
           s_ScriptDebugDataCount = s_ScriptDebugDataCount + 1;
-          s_ScriptDebugData[uVar1] = param_1;
+          s_ScriptDebugData[uVar1] = debugData;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -35,7 +35,7 @@ void __cdecl ScriptDebugData_AddDebugData(ScriptDebugData *param_1)
 // global s_ScriptDebugDataCount register:00000010 HighGlobal uint (4)
 // global s_scriptDebugData_ProfileStringCount register:00000000 HighGlobal int (4)
 
-void __cdecl ScriptDebugData_ReleaseDebugData(ScriptDebugData *param_1)
+void __cdecl ScriptDebugData_ReleaseDebugData(ScriptDebugData *debugData)
 
 {
   ScriptDebugData **ppSVar1;
@@ -44,7 +44,7 @@ void __cdecl ScriptDebugData_ReleaseDebugData(ScriptDebugData *param_1)
   ppSVar1 = s_ScriptDebugData;
   lVar2 = 0x20;
   do {
-    if (*ppSVar1 == param_1) {
+    if (*ppSVar1 == debugData) {
       *ppSVar1 = (ScriptDebugData *)0x0;
       s_ScriptDebugDataCount = s_ScriptDebugDataCount - 1;
     }
@@ -61,19 +61,19 @@ void __cdecl ScriptDebugData_ReleaseDebugData(ScriptDebugData *param_1)
 // 14145B6F0  ScriptDebugData_AddProfileString_Runtime  (script/scr_debugdata.cpp:71)
 // global s_scriptDebugData_ProfileStringCount 14d3fa614 HighGlobal int (4)
 
-int __cdecl ScriptDebugData_AddProfileString_Runtime(char *param_1)
+int __cdecl ScriptDebugData_AddProfileString_Runtime(char *profileString)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = s_scriptDebugData_ProfileStringCount;
-  if (param_1 == (char *)0x0) {
+  if (profileString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugdata.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(profileString)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*profileString == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugdata.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(profileString[0] != 0)","%s");
@@ -81,7 +81,7 @@ int __cdecl ScriptDebugData_AddProfileString_Runtime(char *param_1)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
+  } while (profileString[lVar2] != '\0');
   if (0x1f < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugdata.cpp",0x4a,
@@ -94,7 +94,7 @@ int __cdecl ScriptDebugData_AddProfileString_Runtime(char *param_1)
     return -1;
   }
   s_scriptDebugData_ProfileStringCount = s_scriptDebugData_ProfileStringCount + 1;
-  Core_strcpy(s_scriptDebugData_ProfileStrings[lVar2],0x20,param_1);
+  Core_strcpy(s_scriptDebugData_ProfileStrings[lVar2],0x20,profileString);
   return iVar1;
 }
 
@@ -112,25 +112,25 @@ void __cdecl ScriptDebugData_ClearProfileStrings_Runtime(void)
 
 // 14145B860  ScriptDebugData_GetBankIndex  (script/scr_debugdata.cpp:106)
 
-bool __cdecl ScriptDebugData_GetBankIndex(ushort param_1,ushort *param_2)
+bool __cdecl ScriptDebugData_GetBankIndex(ushort crcName,ushort *bankIndex)
 
 {
   ushort uVar1;
   
-  if (param_2 == (ushort *)0x0) {
+  if (bankIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugdata.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(bankIndex)","%s");
   }
   uVar1 = 0;
   while ((s_ScriptDebugData[uVar1] == (ScriptDebugData *)0x0 ||
-         (param_1 != (ushort)s_ScriptDebugData[uVar1]->nameCRC))) {
+         (crcName != (ushort)s_ScriptDebugData[uVar1]->nameCRC))) {
     uVar1 = uVar1 + 1;
     if (0x1f < uVar1) {
       return false;
     }
   }
-  *param_2 = uVar1;
+  *bankIndex = uVar1;
   return true;
 }
 
@@ -138,14 +138,14 @@ bool __cdecl ScriptDebugData_GetBankIndex(ushort param_1,ushort *param_2)
 // 14145B920  ScriptDebugData_GetProfileString  (script/scr_debugdata.cpp:136)
 // global s_scriptDebugData_ProfileStringCount 14d3fa614 HighGlobal int (4)
 
-char * __cdecl ScriptDebugData_GetProfileString(int param_1,int param_2)
+char * __cdecl ScriptDebugData_GetProfileString(int bankIndex,int index)
 
 {
-  if (param_2 < 0) {
+  if (index < 0) {
     return "Invalid Tag";
   }
-  if (param_2 < s_scriptDebugData_ProfileStringCount) {
-    return s_scriptDebugData_ProfileStrings[param_2];
+  if (index < s_scriptDebugData_ProfileStringCount) {
+    return s_scriptDebugData_ProfileStrings[index];
   }
   return "Tag out of range";
 }

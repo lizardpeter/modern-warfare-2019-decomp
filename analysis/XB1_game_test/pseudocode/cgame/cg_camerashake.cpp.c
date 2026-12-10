@@ -43,26 +43,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_UpdateCameraShake(LocalClientNum_t param_1,cg_t *param_2,CameraShake *param_3)
+int __cdecl CG_UpdateCameraShake(LocalClientNum_t localClientNum,cg_t *cgameGlob,CameraShake *shake)
 
 {
   RefdefView *pRVar1;
-  cpose_t *pcVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  int iVar5;
+  cpose_t *pose;
+  undefined1 auVar2 [16];
+  float fVar3;
+  int iVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var8;
-  longlong lVar9;
-  RefdefViewOrg *pRVar10;
-  float *pfVar11;
-  vec3_t *pvVar12;
-  int iVar13;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
+  longlong lVar8;
+  RefdefViewOrg *pRVar9;
+  float *pfVar10;
+  vec3_t *pvVar11;
+  int iVar12;
+  float val;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
   vec3_t local_b0;
   float local_a0;
   float local_9c;
@@ -70,124 +70,123 @@ int __cdecl CG_UpdateCameraShake(LocalClientNum_t param_1,cg_t *param_2,CameraSh
   undefined8 local_90;
   
   local_90 = 0xfffffffffffffffe;
-  iVar13 = 1;
-  if (((uint)param_3->length & 0x7f800000) == 0x7f800000) {
+  iVar12 = 1;
+  if (((uint)shake->length & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x49,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( shake->length ) )","%s");
   }
-  if (((uint)param_3->radius & 0x7f800000) == 0x7f800000) {
+  if (((uint)shake->radius & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x4a,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( shake->radius ) )","%s");
   }
-  if (param_3->useShakeControls == false) {
-    if (((uint)param_3->scaleGlobal & 0x7f800000) == 0x7f800000) {
+  if (shake->useShakeControls == false) {
+    if (((uint)shake->scaleGlobal & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x4e,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( shake->scaleGlobal ) )","%s");
     }
-    if (param_3->useShakeControls != false) goto LAB_141bd69a7;
+    if (shake->useShakeControls != false) goto LAB_141bd69a7;
 LAB_141bd6b84:
-    local_b0.v[0] = (param_3->src).v[0];
-    local_b0.v[2] = (param_3->src).v[2];
-    local_b0.v[1] = (param_3->src).v[1];
+    local_b0.v[0] = (shake->src).v[0];
+    local_b0.v[2] = (shake->src).v[2];
+    local_b0.v[1] = (shake->src).v[1];
 LAB_141bd6ba2:
-    iVar5 = param_2->time - param_3->time;
-    if (-1 < iVar5) {
-      fVar17 = (float)iVar5;
-      if (fVar17 < param_3->length) {
-        fVar16 = 0.0;
-        if (param_3->length <= 0.0) {
+    iVar4 = cgameGlob->time - shake->time;
+    if (-1 < iVar4) {
+      fVar15 = (float)iVar4;
+      if (fVar15 < shake->length) {
+        fVar14 = 0.0;
+        if (shake->length <= 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x71,
                              ASSERT_TYPE_ASSERT,"( ( shake->length > 0.0f ) )",
                              "( shake->length ) = %g");
         }
-        if ((param_3->useShakeControls == false) && (param_3->scaleGlobal <= 0.0)) {
+        if ((shake->useShakeControls == false) && (shake->scaleGlobal <= 0.0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x74,
                              ASSERT_TYPE_ASSERT,"( ( shake->scaleGlobal > 0.0f ) )",
                              "( shake->scaleGlobal ) = %g");
         }
-        if (0.0 < param_3->radius) {
-          pRVar1 = &(param_2->refdef).view;
+        if (0.0 < shake->radius) {
+          pRVar1 = &(cgameGlob->refdef).view;
           if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                                ASSERT_TYPE_ASSERT,"(refdefView)","%s");
           }
-          uVar7 = (param_2->refdef).view.refdefViewOrg_aab;
-          pRVar10 = &(param_2->refdef).view.org;
-          if (pRVar10 == (RefdefViewOrg *)0x0) {
+          uVar6 = (cgameGlob->refdef).view.refdefViewOrg_aab;
+          pRVar9 = &(cgameGlob->refdef).view.org;
+          if (pRVar9 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                                ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
           }
-          uVar6 = (uint)pRVar10 ^ uVar7;
-          local_a0 = (float)((uVar6 + 2) * uVar6 ^ (uint)(pRVar10->org).v[0]);
-          iVar5 = (int)pRVar1;
-          uVar6 = iVar5 + 0xcU ^ uVar7;
-          local_9c = (float)((uVar6 + 2) * uVar6 ^ (uint)(param_2->refdef).view.org.org.v[1]);
-          uVar7 = iVar5 + 0x10U ^ uVar7;
-          local_98 = (float)((uint)(param_2->refdef).view.org.org.v[2] ^ (uVar7 + 2) * uVar7);
-          fVar14 = 1.0 - SQRT((local_9c - local_b0.v[1]) * (local_9c - local_b0.v[1]) +
-                              (local_a0 - local_b0.v[0]) * (local_a0 - local_b0.v[0]) +
-                              (local_98 - local_b0.v[2]) * (local_98 - local_b0.v[2])) /
-                         param_3->radius;
-          pfVar11 = &local_a0;
-          for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-            *(undefined1 *)pfVar11 = 0;
-            pfVar11 = (float *)((longlong)pfVar11 + 1);
+          uVar5 = (uint)pRVar9 ^ uVar6;
+          local_a0 = (float)((uVar5 + 2) * uVar5 ^ (uint)(pRVar9->org).v[0]);
+          iVar4 = (int)pRVar1;
+          uVar5 = iVar4 + 0xcU ^ uVar6;
+          local_9c = (float)((uVar5 + 2) * uVar5 ^ (uint)(cgameGlob->refdef).view.org.org.v[1]);
+          uVar6 = iVar4 + 0x10U ^ uVar6;
+          local_98 = (float)((uint)(cgameGlob->refdef).view.org.org.v[2] ^ (uVar6 + 2) * uVar6);
+          val = 1.0 - SQRT((local_9c - local_b0.v[1]) * (local_9c - local_b0.v[1]) +
+                           (local_a0 - local_b0.v[0]) * (local_a0 - local_b0.v[0]) +
+                           (local_98 - local_b0.v[2]) * (local_98 - local_b0.v[2])) / shake->radius;
+          pfVar10 = &local_a0;
+          for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+            *(undefined1 *)pfVar10 = 0;
+            pfVar10 = (float *)((longlong)pfVar10 + 1);
           }
         }
         else {
-          fVar14 = 1.0;
+          val = 1.0;
         }
-        fVar15 = 1.0;
-        if (param_3->useShakeControls == false) {
-          fVar17 = fVar17 / param_3->length;
-          if ((fVar17 < 0.0) || (1.0 <= fVar17)) {
+        fVar13 = 1.0;
+        if (shake->useShakeControls == false) {
+          fVar15 = fVar15 / shake->length;
+          if ((fVar15 < 0.0) || (1.0 <= fVar15)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",
                                0x86,ASSERT_TYPE_ASSERT,
                                "( ( timePercent >= 0.0f && timePercent < 1.0f ) )",
                                "( timePercent ) = %g");
           }
-          fVar15 = (1.0 - fVar17) * param_3->scaleGlobal;
+          fVar13 = (1.0 - fVar15) * shake->scaleGlobal;
 LAB_141bd6e7a:
-          if (fVar15 <= fVar16) goto LAB_141bd6ea6;
+          if (fVar13 <= fVar14) goto LAB_141bd6ea6;
         }
         else {
-          fVar16 = 0.0;
-          fVar14 = I_fclamp(fVar14,0.0,1.0);
-          fVar4 = param_3->length - param_3->fadeDown;
-          if (fVar17 < param_3->fadeUp) {
-            if (param_3->fadeUp == fVar16) {
+          fVar14 = 0.0;
+          val = I_fclamp(val,0.0,1.0);
+          fVar3 = shake->length - shake->fadeDown;
+          if (fVar15 < shake->fadeUp) {
+            if (shake->fadeUp == fVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",
                                  0x91,ASSERT_TYPE_ASSERT,"(shake->fadeUp != 0)","%s");
             }
-            fVar15 = fVar17 / param_3->fadeUp;
+            fVar13 = fVar15 / shake->fadeUp;
             goto LAB_141bd6e7a;
           }
-          if (fVar4 < fVar17) {
-            if (param_3->fadeDown == fVar16) {
+          if (fVar3 < fVar15) {
+            if (shake->fadeDown == fVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",
                                  0x96,ASSERT_TYPE_ASSERT,"(shake->fadeDown != 0)","%s");
             }
-            fVar15 = fVar15 - (fVar17 - fVar4) / param_3->fadeDown;
+            fVar13 = fVar13 - (fVar15 - fVar3) / shake->fadeDown;
             goto LAB_141bd6e7a;
           }
         }
-        if (fVar14 < fVar16) {
-          param_3->size = fVar14 / fVar15;
-          param_3->rumbleScale = fVar15;
+        if (val < fVar14) {
+          shake->size = val / fVar13;
+          shake->rumbleScale = fVar13;
         }
         else {
-          param_3->size = fVar14 * fVar15;
-          param_3->rumbleScale = fVar15;
+          shake->size = val * fVar13;
+          shake->rumbleScale = fVar13;
         }
         goto LAB_141bd6ea9;
       }
@@ -195,8 +194,8 @@ LAB_141bd6e7a:
   }
   else {
 LAB_141bd69a7:
-    uVar7 = param_3->entNum;
-    if (uVar7 == 0x7ff) goto LAB_141bd6b84;
+    uVar6 = shake->entNum;
+    if (uVar6 == 0x7ff) goto LAB_141bd6b84;
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -204,56 +203,56 @@ LAB_141bd69a7:
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < uVar7) {
+    if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar2 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar7].pose;
-    if (pcVar2 != (cpose_t *)0x0) {
-      if ((pcVar2->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+    pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar6].pose;
+    if (pose != (cpose_t *)0x0) {
+      if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var8 = ObfuscateGetFunctionPointer_origin((pcVar2->origin).Get_origin,pcVar2);
-      (*p_Var8)((vec4_t *)&(pcVar2->origin).origin,&local_b0);
-      if (pcVar2->isPosePrecise != '\0') {
-        auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_b0.v[0]));
-        local_b0.v[0] = (float)(auVar3._0_8_ * 0.000244140625);
-        auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_b0.v[1]));
-        local_b0.v[1] = (float)(auVar3._0_8_ * 0.000244140625);
-        auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_b0.v[2]));
-        local_b0.v[2] = (float)(auVar3._0_8_ * 0.000244140625);
+      p_Var7 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+      (*p_Var7)((vec4_t *)&(pose->origin).origin,&local_b0);
+      if (pose->isPosePrecise != '\0') {
+        auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_b0.v[0]));
+        local_b0.v[0] = (float)(auVar2._0_8_ * 0.000244140625);
+        auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_b0.v[1]));
+        local_b0.v[1] = (float)(auVar2._0_8_ * 0.000244140625);
+        auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_b0.v[2]));
+        local_b0.v[2] = (float)(auVar2._0_8_ * 0.000244140625);
       }
       goto LAB_141bd6ba2;
     }
   }
 LAB_141bd6ea6:
-  iVar13 = 0;
+  iVar12 = 0;
 LAB_141bd6ea9:
-  pvVar12 = &local_b0;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar12 = 0;
-    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+  pvVar11 = &local_b0;
+  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+    *(undefined1 *)pvVar11 = 0;
+    pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
   }
-  return iVar13;
+  return iVar12;
 }
 
 
@@ -284,7 +283,7 @@ LAB_141bd6ea9:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AddToShakeSlot(LocalClientNum_t param_1,CameraShake *param_2)
+void __cdecl CG_AddToShakeSlot(LocalClientNum_t localClientNum,CameraShake *buildShake)
 
 {
   CameraShakeSet *pCVar1;
@@ -306,8 +305,8 @@ void __cdecl CG_AddToShakeSlot(LocalClientNum_t param_1,CameraShake *param_2)
   int iVar17;
   int iVar18;
   
-  pcVar14 = CG_GetLocalClientGlobals(param_1);
-  pCVar1 = s_cameraShakeSet + (int)param_1;
+  pcVar14 = CG_GetLocalClientGlobals(localClientNum);
+  pCVar1 = s_cameraShakeSet + (int)localClientNum;
   pCVar15 = pCVar1;
   iVar18 = 0;
   while ((iVar17 = iVar18, iVar18 = pCVar15->shakes[0].time, iVar18 <= pcVar14->time &&
@@ -320,12 +319,12 @@ void __cdecl CG_AddToShakeSlot(LocalClientNum_t param_1,CameraShake *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0xc4,
                            ASSERT_TYPE_ASSERT,"(i == 4)","%s");
       }
-      auVar6 = vminss_avx(ZEXT416((uint)param_2->size),
-                          ZEXT416((uint)s_cameraShakeSet[(int)param_1].shakes[0].size));
-      fVar4 = s_cameraShakeSet[(int)param_1].shakes[1].size;
-      fVar5 = s_cameraShakeSet[(int)param_1].shakes[2].size;
+      auVar6 = vminss_avx(ZEXT416((uint)buildShake->size),
+                          ZEXT416((uint)s_cameraShakeSet[(int)localClientNum].shakes[0].size));
+      fVar4 = s_cameraShakeSet[(int)localClientNum].shakes[1].size;
+      fVar5 = s_cameraShakeSet[(int)localClientNum].shakes[2].size;
       iVar18 = 0;
-      if (param_2->size <= s_cameraShakeSet[(int)param_1].shakes[0].size) {
+      if (buildShake->size <= s_cameraShakeSet[(int)localClientNum].shakes[0].size) {
         iVar18 = 4;
       }
       if (fVar4 < auVar6._0_4_) {
@@ -336,7 +335,7 @@ void __cdecl CG_AddToShakeSlot(LocalClientNum_t param_1,CameraShake *param_2)
       if (fVar5 < auVar6._0_4_) {
         iVar18 = 2;
       }
-      if (auVar7._0_4_ <= s_cameraShakeSet[(int)param_1].shakes[3].size) {
+      if (auVar7._0_4_ <= s_cameraShakeSet[(int)localClientNum].shakes[3].size) {
         if (iVar18 == 4) {
           return;
         }
@@ -346,34 +345,34 @@ void __cdecl CG_AddToShakeSlot(LocalClientNum_t param_1,CameraShake *param_2)
         lVar16 = 3;
       }
 LAB_141bd5930:
-      fVar4 = param_2->length;
-      uVar8 = *(undefined8 *)&param_2->radius;
-      uVar9 = *(undefined8 *)((longlong)&param_2->src + 4);
-      fVar5 = param_2->size;
-      fVar11 = param_2->rumbleScale;
+      fVar4 = buildShake->length;
+      uVar8 = *(undefined8 *)&buildShake->radius;
+      uVar9 = *(undefined8 *)((longlong)&buildShake->src + 4);
+      fVar5 = buildShake->size;
+      fVar11 = buildShake->rumbleScale;
       pCVar2 = pCVar1->shakes + lVar16;
-      pCVar2->time = param_2->time;
+      pCVar2->time = buildShake->time;
       pCVar2->length = fVar4;
       *(undefined8 *)&pCVar2->radius = uVar8;
       *(undefined8 *)((longlong)&pCVar2->src + 4) = uVar9;
       pCVar2->size = fVar5;
       pCVar2->rumbleScale = fVar11;
-      bVar12 = param_2->isEarthquake;
-      uVar13 = *(undefined2 *)&param_2->field_0x22;
-      fVar4 = param_2->scaleGlobal;
-      uVar8 = *(undefined8 *)&param_2->scalePitch;
-      uVar9 = *(undefined8 *)&param_2->frequencyYaw;
-      uVar10 = *(undefined8 *)&param_2->entNum;
+      bVar12 = buildShake->isEarthquake;
+      uVar13 = *(undefined2 *)&buildShake->field_0x22;
+      fVar4 = buildShake->scaleGlobal;
+      uVar8 = *(undefined8 *)&buildShake->scalePitch;
+      uVar9 = *(undefined8 *)&buildShake->frequencyYaw;
+      uVar10 = *(undefined8 *)&buildShake->entNum;
       pCVar2 = pCVar1->shakes + lVar16;
       pbVar3 = &pCVar2->useShakeControls;
-      pCVar2->useShakeControls = param_2->useShakeControls;
+      pCVar2->useShakeControls = buildShake->useShakeControls;
       pCVar2->isEarthquake = bVar12;
       *(undefined2 *)&pCVar2->field_0x22 = uVar13;
       pCVar2->scaleGlobal = fVar4;
       *(undefined8 *)(pbVar3 + 8) = uVar8;
       *(undefined8 *)(pbVar3 + 0x10) = uVar9;
       *(undefined8 *)(pbVar3 + 0x18) = uVar10;
-      pCVar1->shakes[lVar16].fadeDown = param_2->fadeDown;
+      pCVar1->shakes[lVar16].fadeDown = buildShake->fadeDown;
       return;
     }
   }
@@ -411,47 +410,48 @@ LAB_141bd5930:
 
 void __cdecl
 CG_SetupCameraShake_Common
-          (LocalClientNum_t param_1,CameraShake *param_2,int param_3,vec3_t *param_4,float param_5)
+          (LocalClientNum_t localClientNum,CameraShake *buildShake,int duration,vec3_t *src,
+          float radius)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  if (param_2 == (CameraShake *)0x0) {
+  if (buildShake == (CameraShake *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(buildShake)","%s");
   }
-  if (param_3 < 1) {
+  if (duration < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(duration > 0)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  param_2->time = 0;
-  *(undefined8 *)&param_2->radius = 0;
-  *(undefined8 *)((longlong)&param_2->src + 4) = 0;
-  param_2->useShakeControls = false;
-  param_2->isEarthquake = false;
-  *(undefined2 *)&param_2->field_0x22 = 0;
-  param_2->scaleGlobal = 0.0;
-  param_2->scalePitch = 0;
-  param_2->scaleYaw = 0;
-  param_2->scaleRoll = 0;
-  param_2->frequencyPitch = 0;
-  param_2->frequencyYaw = 0;
-  param_2->frequencyRoll = 0;
-  param_2->exponent = 0;
-  *(undefined2 *)&param_2->field_0x36 = 0;
-  param_2->entNum = 0;
-  param_2->fadeUp = 0.0;
-  param_2->fadeDown = 0.0;
-  param_2->length = (float)param_3;
-  param_2->size = 0.0;
-  param_2->rumbleScale = 0.0;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  buildShake->time = 0;
+  *(undefined8 *)&buildShake->radius = 0;
+  *(undefined8 *)((longlong)&buildShake->src + 4) = 0;
+  buildShake->useShakeControls = false;
+  buildShake->isEarthquake = false;
+  *(undefined2 *)&buildShake->field_0x22 = 0;
+  buildShake->scaleGlobal = 0.0;
+  buildShake->scalePitch = 0;
+  buildShake->scaleYaw = 0;
+  buildShake->scaleRoll = 0;
+  buildShake->frequencyPitch = 0;
+  buildShake->frequencyYaw = 0;
+  buildShake->frequencyRoll = 0;
+  buildShake->exponent = 0;
+  *(undefined2 *)&buildShake->field_0x36 = 0;
+  buildShake->entNum = 0;
+  buildShake->fadeUp = 0.0;
+  buildShake->fadeDown = 0.0;
+  buildShake->length = (float)duration;
+  buildShake->size = 0.0;
+  buildShake->rumbleScale = 0.0;
   iVar1 = pcVar2->time;
-  param_2->radius = param_5;
-  param_2->time = iVar1;
+  buildShake->radius = radius;
+  buildShake->time = iVar1;
   return;
 }
 
@@ -486,35 +486,35 @@ CG_SetupCameraShake_Common
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_StartShakeCamera(LocalClientNum_t param_1,float param_2,int param_3,vec3_t *param_4,float param_5
-                   )
+CG_StartShakeCamera(LocalClientNum_t localClientNum,float scale,int duration,vec3_t *src,
+                   float radius)
 
 {
-  cg_t *pcVar1;
+  cg_t *cgameGlob;
   undefined1 auStackY_e8 [32];
   CameraShake local_98;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 <= 0.0) {
+  if (scale <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"( scale ) > ( 0.0f )","%s > %s\n\t%i, %i");
   }
-  if (param_3 < 1) {
+  if (duration < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"( duration ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  CG_SetupCameraShake_Common(param_1,&local_98,param_3,param_4,param_5);
-  local_98.src.v[0] = param_4->v[0];
-  local_98.src.v[1] = param_4->v[1];
-  local_98.src.v[2] = param_4->v[2];
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  CG_SetupCameraShake_Common(localClientNum,&local_98,duration,src,radius);
+  local_98.src.v[0] = src->v[0];
+  local_98.src.v[1] = src->v[1];
+  local_98.src.v[2] = src->v[2];
   local_98.useShakeControls = false;
-  local_98.scaleGlobal = param_2;
-  CG_UpdateCameraShake(param_1,pcVar1,&local_98);
-  CG_AddToShakeSlot(param_1,&local_98);
+  local_98.scaleGlobal = scale;
+  CG_UpdateCameraShake(localClientNum,cgameGlob,&local_98);
+  CG_AddToShakeSlot(localClientNum,&local_98);
   return;
 }
 
@@ -550,47 +550,47 @@ CG_StartShakeCamera(LocalClientNum_t param_1,float param_2,int param_3,vec3_t *p
 
 void __cdecl
 CG_StartShakeCameraWithControls
-          (LocalClientNum_t param_1,int param_2,int param_3,vec3_t *param_4,float param_5,
-          short param_6,short param_7,short param_8,short param_9,short param_10,short param_11,
-          float param_12,float param_13,bool param_14)
+          (LocalClientNum_t localClientNum,int duration,int entNum,vec3_t *src,float radius,
+          short pitch,short yaw,short roll,short freqPitch,short freqYaw,short freqRoll,float fadeUp
+          ,float fadeDown,bool isEarthquake)
 
 {
-  cg_t *pcVar1;
+  cg_t *cgameGlob;
   undefined1 auStackY_c8 [32];
   CameraShake local_78;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 < 1) {
+  if (duration < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"( duration ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  CG_SetupCameraShake_Common(param_1,&local_78,param_2,param_4,param_5);
-  local_78.frequencyPitch = param_9;
-  local_78.frequencyYaw = param_10;
-  local_78.scalePitch = param_6;
-  local_78.frequencyRoll = param_11;
-  local_78.scaleYaw = param_7;
-  local_78.isEarthquake = param_14;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  CG_SetupCameraShake_Common(localClientNum,&local_78,duration,src,radius);
+  local_78.frequencyPitch = freqPitch;
+  local_78.frequencyYaw = freqYaw;
+  local_78.scalePitch = pitch;
+  local_78.frequencyRoll = freqRoll;
+  local_78.scaleYaw = yaw;
+  local_78.isEarthquake = isEarthquake;
   local_78.useShakeControls = true;
-  local_78.scaleRoll = param_8;
-  local_78.fadeUp = param_12;
-  local_78.fadeDown = param_13;
-  if (param_3 == 0x7ff) {
-    local_78.src.v[0] = param_4->v[0];
-    local_78.src.v[1] = param_4->v[1];
-    local_78.src.v[2] = param_4->v[2];
+  local_78.scaleRoll = roll;
+  local_78.fadeUp = fadeUp;
+  local_78.fadeDown = fadeDown;
+  if (entNum == 0x7ff) {
+    local_78.src.v[0] = src->v[0];
+    local_78.src.v[1] = src->v[1];
+    local_78.src.v[2] = src->v[2];
   }
   else {
     local_78.src.v[2] = 0.0;
     local_78.src.v[0] = 0.0;
     local_78.src.v[1] = 0.0;
   }
-  local_78.entNum = param_3;
-  CG_UpdateCameraShake(param_1,pcVar1,&local_78);
-  CG_AddToShakeSlot(param_1,&local_78);
+  local_78.entNum = entNum;
+  CG_UpdateCameraShake(localClientNum,cgameGlob,&local_78);
+  CG_AddToShakeSlot(localClientNum,&local_78);
   return;
 }
 
@@ -625,54 +625,54 @@ CG_StartShakeCameraWithControls
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_StartShakeCameraAll(float param_1,int param_2,vec3_t *param_3,float param_4)
+void __cdecl CG_StartShakeCameraAll(float p,int duration,vec3_t *src,float radius)
 
 {
-  cg_t *pcVar1;
-  connstate_t *pcVar2;
-  LocalClientNum_t LVar3;
-  float fVar4;
+  cg_t *cgameGlob;
+  connstate_t *pcVar1;
+  LocalClientNum_t localClientNum;
+  float fVar2;
   undefined1 auStackY_118 [32];
   CameraShake local_c8;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  LVar3 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
-    pcVar2 = &clientUIActives[0].connectionState;
-    fVar4 = 0.0;
+    pcVar1 = &clientUIActives[0].connectionState;
+    fVar2 = 0.0;
     do {
-      if (LOCAL_CLIENT_1 < LVar3) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (*pcVar2 == CA_ACTIVE) {
-        if (param_1 <= fVar4) {
+      if (*pcVar1 == CA_ACTIVE) {
+        if (p <= fVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x11a
                              ,ASSERT_TYPE_ASSERT,"( scale ) > ( 0.0f )","%s > %s\n\t%i, %i");
         }
-        if (param_2 < 1) {
+        if (duration < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camerashake.cpp",0x11b
                              ,ASSERT_TYPE_ASSERT,"( duration ) > ( 0 )","%s > %s\n\t%i, %i");
         }
-        pcVar1 = CG_GetLocalClientGlobals(LVar3);
-        CG_SetupCameraShake_Common(LVar3,&local_c8,param_2,param_3,param_4);
-        local_c8.src.v[0] = param_3->v[0];
-        local_c8.src.v[1] = param_3->v[1];
-        local_c8.src.v[2] = param_3->v[2];
+        cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+        CG_SetupCameraShake_Common(localClientNum,&local_c8,duration,src,radius);
+        local_c8.src.v[0] = src->v[0];
+        local_c8.src.v[1] = src->v[1];
+        local_c8.src.v[2] = src->v[2];
         local_c8.useShakeControls = false;
-        local_c8.scaleGlobal = param_1;
-        CG_UpdateCameraShake(LVar3,pcVar1,&local_c8);
-        CG_AddToShakeSlot(LVar3,&local_c8);
+        local_c8.scaleGlobal = p;
+        CG_UpdateCameraShake(localClientNum,cgameGlob,&local_c8);
+        CG_AddToShakeSlot(localClientNum,&local_c8);
       }
-      LVar3 = LVar3 + LOCAL_CLIENT_1;
-      pcVar2 = pcVar2 + 0x6e;
-    } while ((int)LVar3 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      pcVar1 = pcVar1 + 0x6e;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }
@@ -706,7 +706,7 @@ void __cdecl CG_StartShakeCameraAll(float param_1,int param_2,vec3_t *param_3,fl
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ShakeCamera(LocalClientNum_t param_1)
+void __cdecl CG_ShakeCamera(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -717,94 +717,94 @@ void __cdecl CG_ShakeCamera(LocalClientNum_t param_1)
   float fVar6;
   dvar_t *pdVar7;
   int iVar8;
-  cg_t *pcVar9;
-  float *pfVar10;
-  longlong lVar11;
+  cg_t *cgameGlob;
+  float *pfVar9;
+  longlong lVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
+  float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
   float local_res8;
   float local_res10;
   float local_res18;
   
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  fVar20 = 0.01;
-  fVar21 = 18.0;
-  fVar22 = 16.0;
-  fVar16 = 10.0;
-  fVar13 = 8.0;
-  fVar15 = 15.0;
-  fVar12 = (float)pcVar9->time * 0.0016666667;
-  pfVar10 = &s_cameraShakeSet[(int)param_1].shakes[0].rumbleScale;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  fVar19 = 0.01;
+  fVar20 = 18.0;
+  fVar21 = 16.0;
+  fVar15 = 10.0;
+  fVar12 = 8.0;
+  fVar14 = 15.0;
+  fVar11 = (float)cgameGlob->time * 0.0016666667;
+  pfVar9 = &s_cameraShakeSet[(int)localClientNum].shakes[0].rumbleScale;
+  auVar16 = ZEXT464(0);
+  lVar10 = 4;
   auVar17 = ZEXT464(0);
-  lVar11 = 4;
   auVar18 = ZEXT464(0);
-  auVar19 = ZEXT464(0);
   local_res18 = 0.0;
   local_res10 = 0.0;
   local_res8 = 0.0;
   do {
-    iVar8 = CG_UpdateCameraShake(param_1,pcVar9,(CameraShake *)(pfVar10 + -7));
+    iVar8 = CG_UpdateCameraShake(localClientNum,cgameGlob,(CameraShake *)(pfVar9 + -7));
     pdVar7 = DCONST_DVARBOOL_cg_disableScreenShake;
     if (iVar8 != 0) {
-      auVar4 = vminss_avx(ZEXT416((uint)pfVar10[-1]),ZEXT416(0x3f800000));
-      fVar14 = auVar4._0_4_;
-      if (*(bool *)(pfVar10 + 1) == false) {
-        fVar5 = *pfVar10;
+      auVar4 = vminss_avx(ZEXT416((uint)pfVar9[-1]),ZEXT416(0x3f800000));
+      fVar13 = auVar4._0_4_;
+      if (*(bool *)(pfVar9 + 1) == false) {
+        fVar5 = *pfVar9;
 LAB_141bd5e33:
-        fVar5 = fVar5 * fVar14;
-        fVar1 = fVar5 * fVar16;
-        fVar6 = fVar5 * fVar22;
-        fVar5 = fVar5 * fVar21;
-        fVar16 = 12.0;
+        fVar5 = fVar5 * fVar13;
+        fVar1 = fVar5 * fVar15;
+        fVar6 = fVar5 * fVar21;
+        fVar5 = fVar5 * fVar20;
+        fVar15 = 12.0;
       }
       else {
-        fVar1 = *pfVar10;
-        fVar5 = (float)(int)*(short *)(pfVar10 + 3) * fVar20;
-        if (*(bool *)((longlong)pfVar10 + 5) != false) {
+        fVar1 = *pfVar9;
+        fVar5 = (float)(int)*(short *)(pfVar9 + 3) * fVar19;
+        if (*(bool *)((longlong)pfVar9 + 5) != false) {
           fVar5 = fVar1 * fVar5 * fVar5;
           goto LAB_141bd5e33;
         }
-        fVar5 = fVar5 * fVar14 * fVar1;
-        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)(pfVar10 + 4)));
-        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)((longlong)pfVar10 + 0xe)));
-        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)((longlong)pfVar10 + 0x12)));
-        fVar6 = auVar4._0_4_ * fVar20 * fVar14 * fVar1;
-        fVar13 = auVar3._0_4_ * fVar20;
-        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)((longlong)pfVar10 + 0x16)));
-        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)(pfVar10 + 5)));
-        fVar16 = auVar4._0_4_ * fVar20;
-        fVar1 = auVar2._0_4_ * fVar20 * fVar14 * fVar1;
-        fVar15 = auVar3._0_4_ * fVar20;
+        fVar5 = fVar5 * fVar13 * fVar1;
+        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)(pfVar9 + 4)));
+        auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)((longlong)pfVar9 + 0xe)));
+        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)((longlong)pfVar9 + 0x12)));
+        fVar6 = auVar4._0_4_ * fVar19 * fVar13 * fVar1;
+        fVar12 = auVar3._0_4_ * fVar19;
+        auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)((longlong)pfVar9 + 0x16)));
+        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)*(short *)(pfVar9 + 5)));
+        fVar15 = auVar4._0_4_ * fVar19;
+        fVar1 = auVar2._0_4_ * fVar19 * fVar13 * fVar1;
+        fVar14 = auVar3._0_4_ * fVar19;
       }
       auVar4 = vmaxss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar6));
-      auVar2 = vmaxss_avx(auVar18._0_16_,auVar19._0_16_);
+      auVar2 = vmaxss_avx(auVar17._0_16_,auVar18._0_16_);
       auVar4 = vmaxss_avx(auVar4,ZEXT416((uint)fVar1));
-      auVar2 = vmaxss_avx(auVar2,auVar17._0_16_);
+      auVar2 = vmaxss_avx(auVar2,auVar16._0_16_);
       if (auVar2._0_4_ < auVar4._0_4_) {
-        auVar19 = ZEXT1664(ZEXT416((uint)fVar5));
-        auVar18 = ZEXT1664(ZEXT416((uint)fVar6));
-        auVar17 = ZEXT1664(ZEXT416((uint)fVar1));
-        local_res8 = fVar13;
-        local_res10 = fVar15;
-        local_res18 = fVar16;
+        auVar18 = ZEXT1664(ZEXT416((uint)fVar5));
+        auVar17 = ZEXT1664(ZEXT416((uint)fVar6));
+        auVar16 = ZEXT1664(ZEXT416((uint)fVar1));
+        local_res8 = fVar12;
+        local_res10 = fVar14;
+        local_res18 = fVar15;
       }
-      fVar15 = 15.0;
-      fVar13 = 8.0;
-      fVar16 = 10.0;
+      fVar14 = 15.0;
+      fVar12 = 8.0;
+      fVar15 = 10.0;
     }
-    pfVar10 = pfVar10 + 0x11;
-    lVar11 = lVar11 + -1;
-    if (lVar11 == 0) {
-      if (((0.0 < auVar19._0_4_) || (0.0 < auVar18._0_4_)) || (0.0 < auVar17._0_4_)) {
+    pfVar9 = pfVar9 + 0x11;
+    lVar10 = lVar10 + -1;
+    if (lVar10 == 0) {
+      if (((0.0 < auVar18._0_4_) || (0.0 < auVar17._0_4_)) || (0.0 < auVar16._0_4_)) {
         if (DCONST_DVARBOOL_cg_disableScreenShake == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -813,21 +813,24 @@ LAB_141bd5e33:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_disableScreenShake);
         if ((pdVar7->current).enabled == false) {
-          fVar15 = 3.1415927;
-          fVar13 = sinf(local_res8 * 3.1415927 * fVar12 + s_cameraShakeSet[(int)param_1].phase);
-          (pcVar9->refdefViewAngles).v[0] = fVar13 * auVar19._0_4_ + (pcVar9->refdefViewAngles).v[0]
+          fVar14 = 3.1415927;
+          fVar12 = sinf(local_res8 * 3.1415927 * fVar11 +
+                        s_cameraShakeSet[(int)localClientNum].phase);
+          (cgameGlob->refdefViewAngles).v[0] =
+               fVar12 * auVar18._0_4_ + (cgameGlob->refdefViewAngles).v[0];
+          fVar12 = sinf(fVar14 * local_res10 * fVar11 + s_cameraShakeSet[(int)localClientNum].phase)
           ;
-          fVar13 = sinf(fVar15 * local_res10 * fVar12 + s_cameraShakeSet[(int)param_1].phase);
-          (pcVar9->refdefViewAngles).v[1] = fVar13 * auVar18._0_4_ + (pcVar9->refdefViewAngles).v[1]
+          (cgameGlob->refdefViewAngles).v[1] =
+               fVar12 * auVar17._0_4_ + (cgameGlob->refdefViewAngles).v[1];
+          fVar11 = sinf(fVar14 * local_res18 * fVar11 + s_cameraShakeSet[(int)localClientNum].phase)
           ;
-          fVar12 = sinf(fVar15 * local_res18 * fVar12 + s_cameraShakeSet[(int)param_1].phase);
-          (pcVar9->refdefViewAngles).v[2] = fVar12 * auVar17._0_4_ + (pcVar9->refdefViewAngles).v[2]
-          ;
+          (cgameGlob->refdefViewAngles).v[2] =
+               fVar11 * auVar16._0_4_ + (cgameGlob->refdefViewAngles).v[2];
         }
       }
       else {
-        fVar12 = I_crandom();
-        s_cameraShakeSet[(int)param_1].phase = fVar12 * 3.1415927;
+        fVar11 = I_crandom();
+        s_cameraShakeSet[(int)localClientNum].phase = fVar11 * 3.1415927;
       }
       return;
     }
@@ -839,22 +842,22 @@ LAB_141bd5e33:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ArchiveCameraShake(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl CG_ArchiveCameraShake(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+  if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                        ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000141bd5a8f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_2->archiveProc)(param_2,0x114,s_cameraShakeSet + (int)param_1);
+  (*memFile->archiveProc)(memFile,0x114,s_cameraShakeSet + (int)localClientNum);
   return;
 }
 
@@ -863,10 +866,10 @@ void __cdecl CG_ArchiveCameraShake(LocalClientNum_t param_1,MemoryFile *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClearCameraShakes(LocalClientNum_t param_1)
+void __cdecl CG_ClearCameraShakes(LocalClientNum_t localClientNum)
 
 {
-  memset(s_cameraShakeSet + (int)param_1,0,0x110);
+  memset(s_cameraShakeSet + (int)localClientNum,0,0x110);
   return;
 }
 

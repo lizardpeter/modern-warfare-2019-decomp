@@ -31,17 +31,17 @@ void __cdecl _dynamic_initializer_for__s_hashInfos__(void)
 
 // 1419D22E0  MemoryHash_GenerateCRC32Checksum  (online/memory_hash.cpp:139)
 
-uint __cdecl MemoryHash_GenerateCRC32Checksum(uchar *param_1,int param_2,uint param_3)
+uint __cdecl MemoryHash_GenerateCRC32Checksum(uchar *data,int length,uint key)
 
 {
   byte bVar1;
   
-  for (; param_2 != 0; param_2 = param_2 + -1) {
-    bVar1 = *param_1;
-    param_1 = param_1 + 1;
-    param_3 = crc32_table[(ulonglong)param_3 & 0xff ^ (ulonglong)bVar1] ^ param_3 >> 8;
+  for (; length != 0; length = length + -1) {
+    bVar1 = *data;
+    data = data + 1;
+    key = crc32_table[(ulonglong)key & 0xff ^ (ulonglong)bVar1] ^ key >> 8;
   }
-  return param_3;
+  return key;
 }
 
 
@@ -68,8 +68,7 @@ MemoryHashInfo * __cdecl MemoryHashInfo::RequestHash(void)
 
 // 1419D2420  OpenAsCRC32  (online/memory_hash.cpp:232)
 
-int __thiscall
-MemoryHashInfo::OpenAsCRC32(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulong64 param_3)
+int __thiscall MemoryHashInfo::OpenAsCRC32(MemoryHashInfo *this,ulong64 st,uint ln,ulong64 key)
 
 {
   undefined8 uVar1;
@@ -80,22 +79,21 @@ MemoryHashInfo::OpenAsCRC32(MemoryHashInfo *this,ulong64 param_1,uint param_2,ul
                        ASSERT_TYPE_ASSERT,"(GetType() == CT_TYPE_INVALID)","%s");
   }
   uVar1 = rdtsc();
-  this->start = param_1;
+  this->start = st;
   this->startProcessingTime = (uint)uVar1;
-  this->length = param_2;
+  this->length = ln;
   this->cumulativeProcessingTime = 0;
   this->type = CT_TYPE_CRC32;
   this->position = 0;
   this->blockSize = 0x2000;
-  this->state = param_3;
+  this->state = key;
   return 1;
 }
 
 
 // 1419D24F0  OpenAsCRC32Split  (online/memory_hash.cpp:261)
 
-int __thiscall
-MemoryHashInfo::OpenAsCRC32Split(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulong64 param_3)
+int __thiscall MemoryHashInfo::OpenAsCRC32Split(MemoryHashInfo *this,ulong64 st,uint ln,ulong64 key)
 
 {
   undefined8 uVar1;
@@ -106,22 +104,21 @@ MemoryHashInfo::OpenAsCRC32Split(MemoryHashInfo *this,ulong64 param_1,uint param
                        ASSERT_TYPE_ASSERT,"(GetType() == CT_TYPE_INVALID)","%s");
   }
   uVar1 = rdtsc();
-  this->start = param_1;
+  this->start = st;
   this->startProcessingTime = (uint)uVar1;
   this->cumulativeProcessingTime = 0;
   this->position = 0;
-  this->length = param_2;
+  this->length = ln;
   this->type = CT_TYPE_CRC32_SPLIT;
   this->blockSize = 0x2000;
-  this->state = param_3;
+  this->state = key;
   return 1;
 }
 
 
 // 1419D25C0  OpenAsMD4  (online/memory_hash.cpp:286)
 
-int __thiscall
-MemoryHashInfo::OpenAsMD4(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulong64 param_3)
+int __thiscall MemoryHashInfo::OpenAsMD4(MemoryHashInfo *this,ulong64 st,uint ln,ulong64 key)
 
 {
   undefined8 uVar1;
@@ -132,14 +129,14 @@ MemoryHashInfo::OpenAsMD4(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulon
                        ASSERT_TYPE_ASSERT,"(GetType() == CT_TYPE_INVALID)","%s");
   }
   uVar1 = rdtsc();
-  this->start = param_1;
+  this->start = st;
   this->startProcessingTime = (uint)uVar1;
   this->cumulativeProcessingTime = 0;
   this->position = 0;
-  this->length = param_2;
+  this->length = ln;
   this->type = CT_TYPE_MD4;
   this->blockSize = 0x800;
-  this->state = param_3;
+  this->state = key;
   return 1;
 }
 
@@ -148,7 +145,7 @@ MemoryHashInfo::OpenAsMD4(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulon
 // global libTomCryptSHA1Index 147f910fc HighGlobal int (4)
 
 int __thiscall
-MemoryHashInfo::OpenAsSHATomCrypt(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulong64 param_3)
+MemoryHashInfo::OpenAsSHATomCrypt(MemoryHashInfo *this,ulong64 st,uint ln,ulong64 key)
 
 {
   undefined8 uVar1;
@@ -156,7 +153,7 @@ MemoryHashInfo::OpenAsSHATomCrypt(MemoryHashInfo *this,ulong64 param_1,uint para
   longlong lVar3;
   ulong64 local_res20;
   
-  local_res20 = param_3;
+  local_res20 = key;
   if (libTomCryptSHA1Index < 0) {
     libTomCryptSHA1Index = register_hash(&sha1_desc);
     if (libTomCryptSHA1Index < 0) {
@@ -171,14 +168,14 @@ MemoryHashInfo::OpenAsSHATomCrypt(MemoryHashInfo *this,ulong64 param_1,uint para
                        ASSERT_TYPE_ASSERT,"(GetType() == CT_TYPE_INVALID)","%s");
   }
   uVar1 = rdtsc();
-  this->start = param_1;
+  this->start = st;
   this->cumulativeProcessingTime = 0;
   this->startProcessingTime = (uint)uVar1;
   this->state = local_res20;
   lVar3 = (longlong)libTomCryptSHA1Index;
   this->type = CT_TYPE_SHA_TOMCRYPT;
   this->position = 0;
-  this->length = param_2;
+  this->length = ln;
   this->blockSize = 0x1000;
   iVar2 = (**(code **)(&DAT_156674878 + lVar3 * 0x80))(&this->field9_0x30);
   if (iVar2 == 0) {
@@ -196,8 +193,7 @@ MemoryHashInfo::OpenAsSHATomCrypt(MemoryHashInfo *this,ulong64 param_1,uint para
 
 // 1419D2340  OpenAs8WayProbe  (online/memory_hash.cpp:358)
 
-int __thiscall
-MemoryHashInfo::OpenAs8WayProbe(MemoryHashInfo *this,ulong64 param_1,uint param_2,ulong64 param_3)
+int __thiscall MemoryHashInfo::OpenAs8WayProbe(MemoryHashInfo *this,ulong64 st,uint ln,ulong64 key)
 
 {
   undefined8 uVar1;
@@ -208,14 +204,14 @@ MemoryHashInfo::OpenAs8WayProbe(MemoryHashInfo *this,ulong64 param_1,uint param_
                        ASSERT_TYPE_ASSERT,"(GetType() == CT_TYPE_INVALID)","%s");
   }
   uVar1 = rdtsc();
-  this->start = param_1;
+  this->start = st;
   this->startProcessingTime = (uint)uVar1;
   this->cumulativeProcessingTime = 0;
   this->position = 0;
-  this->state = param_3;
-  (this->field9_0x30).eightWayState.initialKey = param_3;
+  this->state = key;
+  (this->field9_0x30).eightWayState.initialKey = key;
   (this->field9_0x30).eightWayState.cumulativeState = 0;
-  this->length = param_2 >> 3;
+  this->length = ln >> 3;
   this->type = CT_TYPE_8WAY;
   this->blockSize = 0x2000;
   this->index = 0;
@@ -248,9 +244,9 @@ int __thiscall MemoryHashInfo::Continue(MemoryHashInfo *this)
   int iVar8;
   uint uVar9;
   uint uVar10;
-  byte *pbVar11;
+  byte *data;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
   
   if (this->type == CT_TYPE_INVALID) {
                     /* WARNING: Subroutine does not return */
@@ -272,21 +268,21 @@ int __thiscall MemoryHashInfo::Continue(MemoryHashInfo *this)
   }
   uVar3 = this->position;
   cVar4 = this->type;
-  pbVar11 = (byte *)((ulonglong)uVar3 + this->start);
+  data = (byte *)((ulonglong)uVar3 + this->start);
   if (cVar4 == CT_TYPE_CRC32) {
-    uVar9 = MemoryHash_GenerateCRC32Checksum(pbVar11,uVar10,(uint)this->state);
+    uVar9 = MemoryHash_GenerateCRC32Checksum(data,uVar10,(uint)this->state);
     this->state = (ulonglong)uVar9;
   }
   else if (cVar4 == CT_TYPE_MD4) {
-    uVar13 = (ulonglong)uVar10;
+    uVar12 = (ulonglong)uVar10;
     uVar9 = ~(uint)this->state;
     if (uVar10 != 0) {
       do {
-        bVar2 = *pbVar11;
-        pbVar11 = pbVar11 + 1;
+        bVar2 = *data;
+        data = data + 1;
         uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)bVar2] ^ uVar9 >> 8;
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
     this->state = (ulonglong)~uVar9;
   }
@@ -298,7 +294,7 @@ int __thiscall MemoryHashInfo::Continue(MemoryHashInfo *this)
                            ASSERT_TYPE_ASSERT,"(libTomCryptSHA1Index >= 0)","%s");
       }
       iVar8 = (**(code **)(&DAT_156674880 + (longlong)libTomCryptSHA1Index * 0x80))
-                        (&this->field9_0x30,pbVar11);
+                        (&this->field9_0x30,data);
       if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\memory_hash.cpp",0x1db,
@@ -308,7 +304,7 @@ int __thiscall MemoryHashInfo::Continue(MemoryHashInfo *this)
       goto LAB_1419d2170;
     }
     if (cVar4 == CT_TYPE_8WAY) {
-      uVar9 = MemoryHash_GenerateCRC32Checksum(pbVar11,uVar10,(uint)this->state);
+      uVar9 = MemoryHash_GenerateCRC32Checksum(data,uVar10,(uint)this->state);
       this->state = (ulonglong)uVar9;
       this->position = uVar3 + uVar10;
       if (this->length < uVar3 + uVar10) {
@@ -339,23 +335,21 @@ int __thiscall MemoryHashInfo::Continue(MemoryHashInfo *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\memory_hash.cpp",0x1fb,
                          ASSERT_TYPE_ASSERT,"","Bad hash type: %d\n");
     }
-    uVar13 = this->state;
-    uVar12 = uVar13 >> 0x20;
+    uVar12 = this->state;
+    uVar11 = uVar12 >> 0x20;
     uVar9 = uVar10;
     while (uVar9 != 0) {
       uVar9 = uVar9 - 1;
-      if (((ulonglong)pbVar11 & 1) == 0) {
-        uVar13 = (ulonglong)
-                 ((uint)(uVar13 >> 8) & 0xffffff ^ crc32_table[uVar13 & 0xff ^ (ulonglong)*pbVar11])
-        ;
+      if (((ulonglong)data & 1) == 0) {
+        uVar12 = (ulonglong)
+                 ((uint)(uVar12 >> 8) & 0xffffff ^ crc32_table[uVar12 & 0xff ^ (ulonglong)*data]);
       }
       else {
-        uVar12 = (ulonglong)((uint)(uVar12 >> 8) ^ crc32_table[uVar12 & 0xff ^ (ulonglong)*pbVar11])
-        ;
+        uVar11 = (ulonglong)((uint)(uVar11 >> 8) ^ crc32_table[uVar11 & 0xff ^ (ulonglong)*data]);
       }
-      pbVar11 = pbVar11 + 1;
+      data = data + 1;
     }
-    this->state = uVar12 << 0x20 | uVar13 & 0xffffffff;
+    this->state = uVar11 << 0x20 | uVar12 & 0xffffffff;
   }
   this->position = uVar3 + uVar10;
 LAB_1419d2170:
@@ -387,7 +381,7 @@ int __thiscall MemoryHashInfo::Cancel(MemoryHashInfo *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall MemoryHashInfo::Complete(MemoryHashInfo *this,ulong64 *param_1)
+void __thiscall MemoryHashInfo::Complete(MemoryHashInfo *this,ulong64 *resultptr)
 
 {
   challengeTest_t cVar1;
@@ -436,7 +430,7 @@ LAB_1419d1c31:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\memory_hash.cpp",0x246,
                            ASSERT_TYPE_ASSERT,"(CRYPT_OK == intresult)","%s");
       }
-      *param_1 = local_40[0];
+      *resultptr = local_40[0];
       goto LAB_1419d1c38;
     }
     if (cVar1 != CT_TYPE_8WAY) {
@@ -445,7 +439,7 @@ LAB_1419d1c31:
     }
     uVar5 = (this->field9_0x30).eightWayState.cumulativeState;
   }
-  *param_1 = uVar5;
+  *resultptr = uVar5;
 LAB_1419d1c38:
   uVar3 = rdtsc();
   this->type = CT_TYPE_INVALID;

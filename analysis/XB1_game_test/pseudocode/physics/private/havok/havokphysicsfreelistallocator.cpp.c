@@ -4,11 +4,12 @@
 
 HavokPhysicsFreeListAllocator * __thiscall
 HavokPhysicsFreeListAllocator::HavokPhysicsFreeListAllocator
-          (HavokPhysicsFreeListAllocator *this,hkMemoryAllocator *param_1,ExtendedInterface *param_2
-          ,Cinfo *param_3)
+          (HavokPhysicsFreeListAllocator *this,hkMemoryAllocator *allocator,
+          ExtendedInterface *allocatorExtended,Cinfo *info)
 
 {
-  hkFreeListAllocator::hkFreeListAllocator((hkFreeListAllocator *)this,param_1,param_2,param_3);
+  hkFreeListAllocator::hkFreeListAllocator
+            ((hkFreeListAllocator *)this,allocator,allocatorExtended,info);
   *(undefined ***)this = &_vftable__for__hkMemoryAllocator__;
   *(undefined ***)&this->field_0x8 = &_vftable__for__hkMemoryAllocator__ExtendedInterface__;
   return this;

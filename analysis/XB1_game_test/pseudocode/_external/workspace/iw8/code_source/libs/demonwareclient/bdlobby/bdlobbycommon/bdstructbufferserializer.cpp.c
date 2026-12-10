@@ -4,8 +4,8 @@
 
 bdStructBufferSerializer * __thiscall
 bdStructBufferSerializer::bdStructBufferSerializer
-          (bdStructBufferSerializer *this,bdReference<bdByteBuffer> param_1,uint param_2,
-          uint param_3)
+          (bdStructBufferSerializer *this,bdReference<bdByteBuffer> buffer,uint available,
+          uint nestedDepth)
 
 {
   int *piVar1;
@@ -18,9 +18,9 @@ bdStructBufferSerializer::bdStructBufferSerializer
   
   local_28 = 0xfffffffffffffffe;
   bdStructSerializationOutputStream::bdStructSerializationOutputStream(&this->m_stream);
-  this->m_nestedDepth = param_3;
+  this->m_nestedDepth = nestedDepth;
   this->m_nestedObjectCount = 0;
-  local_38 = (undefined8 *)(param_1.m_ptr)->_padding_;
+  local_38 = (undefined8 *)(buffer.m_ptr)->_padding_;
   if (local_38 != (undefined8 *)0x0) {
     LOCK();
     *(int *)(local_38 + 1) = *(int *)(local_38 + 1) + 1;
@@ -31,7 +31,7 @@ bdStructBufferSerializer::bdStructBufferSerializer
   }
   local_20 = &local_38;
   local_30 = local_38;
-  bdStructSerializationOutputStream::prepare(&this->m_stream,(bdByteBuffer *)&local_30,param_2);
+  bdStructSerializationOutputStream::prepare(&this->m_stream,(bdByteBuffer *)&local_30,available);
   if (local_38 != (undefined8 *)0x0) {
     LOCK();
     piVar1 = (int *)(local_38 + 1);
@@ -42,18 +42,18 @@ bdStructBufferSerializer::bdStructBufferSerializer
       (**(code **)*local_38)(local_38,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -102,7 +102,7 @@ uint __thiscall bdStructBufferSerializer::getWrittenSize(bdStructBufferSerialize
 
 bool __thiscall
 bdStructBufferSerializer::prepare
-          (bdStructBufferSerializer *this,bdReference<bdByteBuffer> param_1,uint param_2)
+          (bdStructBufferSerializer *this,bdReference<bdByteBuffer> buffer,uint available)
 
 {
   int *piVar1;
@@ -112,27 +112,27 @@ bdStructBufferSerializer::prepare
   longlong local_res8;
   bdByteBuffer *local_res10;
   
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = bdStructSerializationOutputStream::prepare
-                    (&this->m_stream,(bdByteBuffer *)&local_res8,param_2);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    (&this->m_stream,(bdByteBuffer *)&local_res8,available);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -142,14 +142,14 @@ bdStructBufferSerializer::prepare
 // 1436A8C20  writeBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:37)
 
 bool __thiscall
-bdStructBufferSerializer::writeBool(bdStructBufferSerializer *this,uint param_1,bool param_2)
+bdStructBufferSerializer::writeBool(bdStructBufferSerializer *this,uint tag,bool value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)value);
     if (bVar1) {
       return true;
     }
@@ -161,14 +161,14 @@ bdStructBufferSerializer::writeBool(bdStructBufferSerializer *this,uint param_1,
 // 1436A8C80  writeByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:43)
 
 bool __thiscall
-bdStructBufferSerializer::writeByte8(bdStructBufferSerializer *this,uint param_1,schar param_2)
+bdStructBufferSerializer::writeByte8(bdStructBufferSerializer *this,uint tag,schar value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(longlong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(longlong)value);
     if (bVar1) {
       return true;
     }
@@ -180,14 +180,14 @@ bdStructBufferSerializer::writeByte8(bdStructBufferSerializer *this,uint param_1
 // 1436A96C0  writeUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:49)
 
 bool __thiscall
-bdStructBufferSerializer::writeUByte8(bdStructBufferSerializer *this,uint param_1,uchar param_2)
+bdStructBufferSerializer::writeUByte8(bdStructBufferSerializer *this,uint tag,uchar value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)value);
     if (bVar1) {
       return true;
     }
@@ -199,14 +199,14 @@ bdStructBufferSerializer::writeUByte8(bdStructBufferSerializer *this,uint param_
 // 1436A8DC0  writeInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:55)
 
 bool __thiscall
-bdStructBufferSerializer::writeInt16(bdStructBufferSerializer *this,uint param_1,short param_2)
+bdStructBufferSerializer::writeInt16(bdStructBufferSerializer *this,uint tag,short value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(longlong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(longlong)value);
     if (bVar1) {
       return true;
     }
@@ -218,14 +218,14 @@ bdStructBufferSerializer::writeInt16(bdStructBufferSerializer *this,uint param_1
 // 1436A9720  writeUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:61)
 
 bool __thiscall
-bdStructBufferSerializer::writeUInt16(bdStructBufferSerializer *this,uint param_1,ushort param_2)
+bdStructBufferSerializer::writeUInt16(bdStructBufferSerializer *this,uint tag,ushort value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)value);
     if (bVar1) {
       return true;
     }
@@ -237,14 +237,14 @@ bdStructBufferSerializer::writeUInt16(bdStructBufferSerializer *this,uint param_
 // 1436A8E20  writeInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:67)
 
 bool __thiscall
-bdStructBufferSerializer::writeInt32(bdStructBufferSerializer *this,uint param_1,int param_2)
+bdStructBufferSerializer::writeInt32(bdStructBufferSerializer *this,uint tag,int value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(longlong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(longlong)value);
     if (bVar1) {
       return true;
     }
@@ -256,14 +256,14 @@ bdStructBufferSerializer::writeInt32(bdStructBufferSerializer *this,uint param_1
 // 1436A9780  writeUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:73)
 
 bool __thiscall
-bdStructBufferSerializer::writeUInt32(bdStructBufferSerializer *this,uint param_1,uint param_2)
+bdStructBufferSerializer::writeUInt32(bdStructBufferSerializer *this,uint tag,uint value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,(ulonglong)value);
     if (bVar1) {
       return true;
     }
@@ -275,14 +275,14 @@ bdStructBufferSerializer::writeUInt32(bdStructBufferSerializer *this,uint param_
 // 1436A8E80  writeInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:79)
 
 bool __thiscall
-bdStructBufferSerializer::writeInt64(bdStructBufferSerializer *this,uint param_1,long64 param_2)
+bdStructBufferSerializer::writeInt64(bdStructBufferSerializer *this,uint tag,long64 value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,value);
     if (bVar1) {
       return true;
     }
@@ -294,14 +294,14 @@ bdStructBufferSerializer::writeInt64(bdStructBufferSerializer *this,uint param_1
 // 1436A97E0  writeUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:86)
 
 bool __thiscall
-bdStructBufferSerializer::writeUInt64(bdStructBufferSerializer *this,uint param_1,ulong64 param_2)
+bdStructBufferSerializer::writeUInt64(bdStructBufferSerializer *this,uint tag,ulong64 value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_VARINT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_VARINT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::encodeVarInt(&this->m_stream,value);
     if (bVar1) {
       return true;
     }
@@ -313,14 +313,14 @@ bdStructBufferSerializer::writeUInt64(bdStructBufferSerializer *this,uint param_
 // 1436A8CE0  writeFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:93)
 
 bool __thiscall
-bdStructBufferSerializer::writeFloat32(bdStructBufferSerializer *this,uint param_1,float param_2)
+bdStructBufferSerializer::writeFloat32(bdStructBufferSerializer *this,uint tag,float value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_32BIT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_32BIT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encode32bits(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::encode32bits(&this->m_stream,value);
     if (bVar1) {
       return true;
     }
@@ -332,14 +332,14 @@ bdStructBufferSerializer::writeFloat32(bdStructBufferSerializer *this,uint param
 // 1436A8D50  writeFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:100)
 
 bool __thiscall
-bdStructBufferSerializer::writeFloat64(bdStructBufferSerializer *this,uint param_1,double param_2)
+bdStructBufferSerializer::writeFloat64(bdStructBufferSerializer *this,uint tag,double value)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_64BIT);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_64BIT);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encode64bits(&this->m_stream,param_2);
+    bVar1 = bdProtobufHelper::encode64bits(&this->m_stream,value);
     if (bVar1) {
       return true;
     }
@@ -351,19 +351,18 @@ bdStructBufferSerializer::writeFloat64(bdStructBufferSerializer *this,uint param
 // 1436A9620  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:107)
 
 bool __thiscall
-bdStructBufferSerializer::writeString
-          (bdStructBufferSerializer *this,uint param_1,char *param_2,uint param_3)
+bdStructBufferSerializer::writeString(bdStructBufferSerializer *this,uint tag,char *value,uint size)
 
 {
   bool bVar1;
   void *pvVar2;
   
-  pvVar2 = memchr(param_2,0,(ulonglong)param_3);
+  pvVar2 = memchr(value,0,(ulonglong)size);
   if (pvVar2 != (void *)0x0) {
-    param_3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_STRING);
-  if ((bVar1) && (bVar1 = bdProtobufHelper::encodeString(&this->m_stream,param_2,param_3), bVar1)) {
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_STRING);
+  if ((bVar1) && (bVar1 = bdProtobufHelper::encodeString(&this->m_stream,value,size), bVar1)) {
     return true;
   }
   return false;
@@ -373,18 +372,18 @@ bdStructBufferSerializer::writeString
 // 1436A9590  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:115)
 
 bool __thiscall
-bdStructBufferSerializer::writeString(bdStructBufferSerializer *this,uint param_1,bdString *param_2)
+bdStructBufferSerializer::writeString(bdStructBufferSerializer *this,uint tag,bdString *string)
 
 {
   bool bVar1;
   ulong64 uVar2;
-  char *pcVar3;
+  char *value;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_STRING);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_STRING);
   if (bVar1) {
-    uVar2 = bdString::getLength(param_2);
-    pcVar3 = bdString::getBuffer(param_2);
-    bVar1 = bdProtobufHelper::encodeString(&this->m_stream,pcVar3,(uint)uVar2);
+    uVar2 = bdString::getLength(string);
+    value = bdString::getBuffer(string);
+    bVar1 = bdProtobufHelper::encodeString(&this->m_stream,value,(uint)uVar2);
     if (bVar1) {
       return true;
     }
@@ -396,15 +395,14 @@ bdStructBufferSerializer::writeString(bdStructBufferSerializer *this,uint param_
 // 1436A8BA0  writeBlob  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:122)
 
 bool __thiscall
-bdStructBufferSerializer::writeBlob
-          (bdStructBufferSerializer *this,uint param_1,void *param_2,uint param_3)
+bdStructBufferSerializer::writeBlob(bdStructBufferSerializer *this,uint tag,void *value,uint size)
 
 {
   bool bVar1;
   
-  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_STRING);
+  bVar1 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_STRING);
   if (bVar1) {
-    bVar1 = bdProtobufHelper::encodeString(&this->m_stream,param_2,param_3);
+    bVar1 = bdProtobufHelper::encodeString(&this->m_stream,value,size);
     if (bVar1) {
       return true;
     }
@@ -417,7 +415,7 @@ bdStructBufferSerializer::writeBlob
 
 bool __thiscall
 bdStructBufferSerializer::writeObject
-          (bdStructBufferSerializer *this,uint param_1,bdStructBufferSerializable *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructBufferSerializable *object)
 
 {
   int *piVar1;
@@ -428,14 +426,14 @@ bdStructBufferSerializer::writeObject
   uint uVar6;
   uint uVar7;
   bool bVar8;
-  uchar *puVar9;
+  uchar *position;
   undefined8 *local_res8;
   
   bVar8 = false;
   local_res8 = (undefined8 *)((ulonglong)local_res8 & 0xffffffff00000000);
-  bVar4 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_STRING);
+  bVar4 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_STRING);
   puVar3 = (undefined8 *)(this->m_stream)._padding_;
-  puVar9 = (uchar *)0x0;
+  position = (uchar *)0x0;
   if (puVar3 == (undefined8 *)0x0) goto LAB_1436a9031;
   LOCK();
   *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
@@ -454,7 +452,7 @@ bdStructBufferSerializer::writeObject
     *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
     UNLOCK();
   }
-  puVar9 = (uchar *)puVar3[5];
+  position = (uchar *)puVar3[5];
   if (puVar3 != (undefined8 *)0x0) {
     LOCK();
     piVar1 = (int *)(puVar3 + 1);
@@ -498,7 +496,7 @@ LAB_1436a8fba:
       *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
       UNLOCK();
     }
-    puVar3[5] = puVar9 + 4;
+    puVar3[5] = position + 4;
     if (puVar3 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(puVar3 + 1);
@@ -512,8 +510,8 @@ LAB_1436a8fba:
   }
 LAB_1436a9031:
   uVar6 = bdStructSerializationOutputStream::getWrittenSize(&this->m_stream);
-  if ((bVar4 == false) || (cVar5 = (*(code *)**(undefined8 **)param_2)(param_2,this), cVar5 == '\0')
-     ) {
+  if ((bVar4 == false) || (cVar5 = (*(code *)**(undefined8 **)object)(object,this), cVar5 == '\0'))
+  {
     bVar4 = false;
   }
   else {
@@ -522,7 +520,7 @@ LAB_1436a9031:
   uVar7 = bdStructSerializationOutputStream::getWrittenSize(&this->m_stream);
   if ((bVar4) &&
      (bVar4 = bdProtobufHelper::encodeVarIntAtPosition
-                        (&this->m_stream,(ulonglong)uVar7 - (ulonglong)uVar6,puVar9,4), bVar4)) {
+                        (&this->m_stream,(ulonglong)uVar7 - (ulonglong)uVar6,position,4), bVar4)) {
     return true;
   }
   return false;
@@ -531,8 +529,7 @@ LAB_1436a9031:
 
 // 1436A9120  writeObjectBegin  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructbufferserializer.cpp:161)
 
-bool __thiscall
-bdStructBufferSerializer::writeObjectBegin(bdStructBufferSerializer *this,uint param_1)
+bool __thiscall bdStructBufferSerializer::writeObjectBegin(bdStructBufferSerializer *this,uint tag)
 
 {
   int *piVar1;
@@ -545,7 +542,7 @@ bdStructBufferSerializer::writeObjectBegin(bdStructBufferSerializer *this,uint p
   undefined8 *local_res18;
   
   bVar4 = false;
-  bVar5 = bdProtobufHelper::encodeTag(&this->m_stream,param_1,WIRETYPE_STRING);
+  bVar5 = bdProtobufHelper::encodeTag(&this->m_stream,tag,WIRETYPE_STRING);
   if (0xf < this->m_nestedObjectCount) {
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferserializer.cpp"

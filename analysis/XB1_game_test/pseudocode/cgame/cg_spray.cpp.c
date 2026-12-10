@@ -34,7 +34,7 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_SprayEvent(LocalClientNum_t param_1,centity_t *param_2,uint param_3)
+void __cdecl CG_SprayEvent(LocalClientNum_t localClientNum,centity_t *cent,uint eventParm)
 
 {
   dvar_t *pdVar1;
@@ -42,12 +42,12 @@ void __cdecl CG_SprayEvent(LocalClientNum_t param_1,centity_t *param_2,uint para
   ushort uVar3;
   uint uVar4;
   int iVar5;
-  uint uVar6;
-  uchar *puVar7;
-  cg_t *pcVar8;
-  char *pcVar9;
-  Material *pMVar10;
-  float fVar11;
+  uint markEntnum;
+  uchar *priorityMap;
+  cg_t *pcVar6;
+  char *pcVar7;
+  Material *material;
+  float fVar8;
   undefined1 auStackY_5d8 [32];
   StringTable *local_578;
   vec3_t local_570;
@@ -72,13 +72,14 @@ void __cdecl CG_SprayEvent(LocalClientNum_t param_1,centity_t *param_2,uint para
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_sprayEnabled);
   if (((pdVar1->current).enabled != false) &&
      (cgMedia.fxSprayDecal.m_particleSystemDef != (ParticleSystemDef *)0x0)) {
-    if ((param_2->nextState).eType != ET_PLAYER) {
+    if ((cent->nextState).eType != ET_PLAYER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_spray.cpp",0x22,
                          ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_PLAYER)","%s");
     }
-    CG_CalcEyePoint(param_1,(int)(param_2->nextState).number,&local_570);
-    CG_GetViewDirection(param_1,(int)(param_2->nextState).number,&local_560,&local_4f8,&local_508);
+    CG_CalcEyePoint(localClientNum,(int)(cent->nextState).number,&local_570);
+    CG_GetViewDirection(localClientNum,(int)(cent->nextState).number,&local_560,&local_4f8,
+                        &local_508);
     pdVar1 = DCONST_DVARFLT_bg_sprayDistance;
     if (DCONST_DVARFLT_bg_sprayDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -86,36 +87,36 @@ void __cdecl CG_SprayEvent(LocalClientNum_t param_1,centity_t *param_2,uint para
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_sprayDistance);
-    fVar11 = (pdVar1->current).value;
-    local_550.v[0] = fVar11 * local_560.v[0] + local_570.v[0];
-    local_550.v[1] = fVar11 * local_560.v[1] + local_570.v[1];
-    local_550.v[2] = fVar11 * local_560.v[2] + local_570.v[2];
-    puVar7 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+    fVar8 = (pdVar1->current).value;
+    local_550.v[0] = fVar8 * local_560.v[0] + local_570.v[0];
+    local_550.v[1] = fVar8 * local_560.v[1] + local_570.v[1];
+    local_550.v[2] = fVar8 * local_560.v[2] + local_570.v[2];
+    priorityMap = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,&local_4e8,&local_570,&local_550,
-               &bounds_origin,(int)(param_2->nextState).number,0,0x2806931,1,puVar7,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,&local_4e8,&local_570,&local_550
+               ,&bounds_origin,(int)(cent->nextState).number,0,0x2806931,1,priorityMap,All);
     if (local_4e8.fraction != 1.0) {
       uVar3 = Trace_GetEntityHitId(&local_4e8);
-      uVar6 = (uint)uVar3;
+      markEntnum = (uint)uVar3;
       uVar4 = Trace_GetScriptableHitId(&local_4e8);
       uVar3 = 0;
       if ((uVar4 != 0xffffffff) &&
-         (iVar5 = ScriptableCl_GetLinkTypeEquals(param_1,uVar4,SCRIPTABLE_LINK_DYNENT), uVar3 = 0,
-         iVar5 != 0)) {
-        uVar6 = ScriptableCl_GetLinkObject(param_1,uVar4);
+         (iVar5 = ScriptableCl_GetLinkTypeEquals(localClientNum,uVar4,SCRIPTABLE_LINK_DYNENT),
+         uVar3 = 0, iVar5 != 0)) {
+        markEntnum = ScriptableCl_GetLinkObject(localClientNum,uVar4);
         uVar3 = 2;
       }
-      fVar11 = fVar11 * local_4e8.fraction;
-      local_540.v[1] = fVar11 * local_560.v[1] + local_570.v[1];
-      local_540.v[2] = fVar11 * local_560.v[2] + local_570.v[2];
-      local_540.v[0] = fVar11 * local_560.v[0] + local_570.v[0];
-      pcVar8 = CG_GetLocalClientGlobals(param_1);
-      local_530._0_4_ = *(uint *)((longlong)&(pcVar8->refdef).view.axis + 0x18) ^ 0x80000000;
-      local_530._4_4_ = *(uint *)((longlong)&(pcVar8->refdef).view.axis + 0x1c) ^ 0x80000000;
-      local_530._8_4_ = *(uint *)((longlong)&(pcVar8->refdef).view.axis + 0x20) ^ 0x80000000;
-      local_530._12_4_ = *(uint *)((longlong)&(pcVar8->refdef).view.axis + 0xc) ^ 0x80000000;
-      local_530._16_4_ = *(uint *)((longlong)&(pcVar8->refdef).view.axis + 0x10) ^ 0x80000000;
-      local_530._20_4_ = *(uint *)((longlong)&(pcVar8->refdef).view.axis + 0x14) ^ 0x80000000;
+      fVar8 = fVar8 * local_4e8.fraction;
+      local_540.v[1] = fVar8 * local_560.v[1] + local_570.v[1];
+      local_540.v[2] = fVar8 * local_560.v[2] + local_570.v[2];
+      local_540.v[0] = fVar8 * local_560.v[0] + local_570.v[0];
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+      local_530._0_4_ = *(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x18) ^ 0x80000000;
+      local_530._4_4_ = *(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x1c) ^ 0x80000000;
+      local_530._8_4_ = *(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x20) ^ 0x80000000;
+      local_530._12_4_ = *(uint *)((longlong)&(pcVar6->refdef).view.axis + 0xc) ^ 0x80000000;
+      local_530._16_4_ = *(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x10) ^ 0x80000000;
+      local_530._20_4_ = *(uint *)((longlong)&(pcVar6->refdef).view.axis + 0x14) ^ 0x80000000;
       GenerateAxisFromUpVector(&local_4e8.normal,&local_530,&local_488);
       StringTable_GetAsset("mp/spraytable.csv",&local_578);
       if ((local_578 != (StringTable *)0x0) &&
@@ -127,24 +128,24 @@ void __cdecl CG_SprayEvent(LocalClientNum_t param_1,centity_t *param_2,uint para
                            "tableSprayCount doesn\'t index (0x1 << SPRAY_OR_BOAST_INDEX_BITS)\n\t%i not in [0, %i)"
                           );
       }
-      pcVar9 = va("%d");
-      pcVar9 = StringTable_Lookup(local_578,0,pcVar9,1);
-      if (*pcVar9 == '\0') {
+      pcVar7 = va("%d");
+      pcVar7 = StringTable_Lookup(local_578,0,pcVar7,1);
+      if (*pcVar7 == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_spray.cpp",0x61,
                            ASSERT_TYPE_ASSERT,"(rawSprayMaterialName[0])",
                            "%s\n\tInvalid spray material name in \'%s\' row \'%d\' column \'%d\'.");
       }
       Com_sprintf<1024>(&local_458,"i/%s");
-      pMVar10 = Material_Register(local_458,IMAGE_TRACK_FX);
-      bVar2 = Material_IsDefault(pMVar10);
+      material = Material_Register(local_458,IMAGE_TRACK_FX);
+      bVar2 = Material_IsDefault(material);
       if (bVar2) {
-        pMVar10 = MARK_MATERIAL_OVERRIDE_NONE;
+        material = MARK_MATERIAL_OVERRIDE_NONE;
       }
-      pcVar8 = CG_GetLocalClientGlobals(param_1);
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
       FX_PlayOrientedEffectWithMarkEntity
-                (param_1,&cgMedia.fxSprayDecal,pcVar8->time,&local_540,&local_488,uVar3,uVar6,false,
-                 0xfe,pMVar10);
+                (localClientNum,&cgMedia.fxSprayDecal,pcVar6->time,&local_540,&local_488,uVar3,
+                 markEntnum,false,0xfe,material);
     }
   }
   return;

@@ -2,22 +2,22 @@
 
 // 1437B9500  mp_zero  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_zero.c:20)
 
-void __cdecl mp_zero(mp_int *param_1)
+void __cdecl mp_zero(mp_int *a)
 
 {
   int iVar1;
   uint *puVar2;
   
-  puVar2 = param_1->dp;
+  puVar2 = a->dp;
   iVar1 = 0;
-  param_1->sign = 0;
-  param_1->used = 0;
-  if (0 < param_1->alloc) {
+  a->sign = 0;
+  a->used = 0;
+  if (0 < a->alloc) {
     do {
       *puVar2 = 0;
       puVar2 = puVar2 + 1;
       iVar1 = iVar1 + 1;
-    } while (iVar1 < param_1->alloc);
+    } while (iVar1 < a->alloc);
   }
   return;
 }

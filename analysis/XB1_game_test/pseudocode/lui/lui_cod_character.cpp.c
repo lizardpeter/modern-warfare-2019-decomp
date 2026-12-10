@@ -16,11 +16,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1424780A0  LUI_CoD_RegisterClientCharacterFunctions  (lui/lui_cod_character.cpp:64)
 
-void __cdecl LUI_CoD_RegisterClientCharacterFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterClientCharacterFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"ClientCharacter",Character_MP_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"ClientCharacter",Character_MP_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -31,17 +31,17 @@ void __cdecl LUI_CoD_RegisterClientCharacterFunctions(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterModels(lua_State *luaVM)
 
 {
   uint uVar1;
   int iVar2;
   int iVar3;
   char *pcVar4;
-  uint uVar5;
-  char **ppcVar6;
+  uint modelCount;
+  char **ppcVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStack_98 [32];
   LocalClientNum_t local_78;
   int local_74 [3];
@@ -49,53 +49,53 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterModels(lua_State *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (iVar2 < 0xb) {
-      iVar2 = lua_isnumber(param_1,1);
+      iVar2 = lua_isnumber(luaVM,1);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"SetCharacterModels expects an integer character id");
+        luaL_error(luaVM,"SetCharacterModels expects an integer character id");
       }
-      fVar7 = lui_tonumber32(param_1,1);
-      if (0x13 < (uint)(longlong)fVar7) {
+      fVar6 = lui_tonumber32(luaVM,1);
+      if (0x13 < (uint)(longlong)fVar6) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Character id must be in range [0,%d]");
+        luaL_error(luaVM,"Character id must be in range [0,%d]");
       }
       DebugWipe(local_68,0x40);
-      uVar5 = 0;
-      ppcVar6 = local_68;
+      modelCount = 0;
+      ppcVar5 = local_68;
       iVar2 = 2;
       do {
-        iVar3 = lua_isstring(param_1,iVar2);
+        iVar3 = lua_isstring(luaVM,iVar2);
         if (iVar3 == 0) break;
-        pcVar4 = lua_tolstring(param_1,iVar2,(ulong64 *)0x0);
-        *ppcVar6 = pcVar4;
+        pcVar4 = lua_tolstring(luaVM,iVar2,(ulong64 *)0x0);
+        *ppcVar5 = pcVar4;
         if (*pcVar4 == '\0') {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,"Model name should not be empty");
+          luaL_error(luaVM,"Model name should not be empty");
         }
-        uVar5 = uVar5 + 1;
-        ppcVar6 = ppcVar6 + 1;
+        modelCount = modelCount + 1;
+        ppcVar5 = ppcVar5 + 1;
         uVar1 = iVar2 - 1;
         iVar2 = iVar2 + 1;
       } while (uVar1 < 8);
-      iVar2 = lua_isnumber(param_1,10);
+      iVar2 = lua_isnumber(luaVM,10);
       if (iVar2 == 0) {
         LUI_CoD_AttemptInferLocalClientAndController(&local_78,local_74);
       }
       else {
-        fVar8 = lui_tonumber32(param_1,10);
-        local_74[0] = (int)fVar8;
+        fVar7 = lui_tonumber32(luaVM,10);
+        local_74[0] = (int)fVar7;
         local_78 = CL_Mgr_GetClientFromController(local_74[0]);
       }
-      CL_UICharacter_SetCharacterModels(local_78,(uint)(longlong)fVar7,local_68,uVar5);
-      iVar2 = lua_gettop(param_1);
+      CL_UICharacter_SetCharacterModels(local_78,(uint)(longlong)fVar6,local_68,modelCount);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -103,24 +103,24 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterModels(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"SetCharacterModels expects a character id, and up to %i optional models");
+  luaL_error(luaVM,"SetCharacterModels expects a character id, and up to %i optional models");
 }
 
 
 // 142476050  LUI_CoD_LuaCall_SetCharacterWeapons  (lui/lui_cod_character.cpp:151)
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterWeapons(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterWeapons(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_SetCharacterWeapons_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_SetCharacterWeapons_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -132,61 +132,62 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterWeapons(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterWeapons_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterWeapons_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
-  char *pcVar4;
-  float fVar5;
-  float fVar6;
+  char *heldWeapon;
+  char *stowWeapon;
+  char *accessoryWeapon;
+  float fVar2;
+  float fVar3;
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 < 2) || (iVar1 = lua_gettop(param_1), 4 < iVar1)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 < 2) || (iVar1 = lua_gettop(luaVM), 4 < iVar1)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetCharacterModels expects a character id and an animation name, with an optional animation blend time"
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterModels expects an integer character id");
+    luaL_error(luaVM,"SetCharacterModels expects an integer character id");
   }
-  fVar5 = lui_tonumber32(param_1,1);
-  if ((uint)(longlong)fVar5 < 0x14) {
-    iVar1 = lua_gettop(param_1);
-    pcVar4 = (char *)0x0;
-    pcVar2 = pcVar4;
-    if ((1 < iVar1) && (iVar1 = lua_type(param_1,2), iVar1 != 0)) {
-      pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  fVar2 = lui_tonumber32(luaVM,1);
+  if ((uint)(longlong)fVar2 < 0x14) {
+    iVar1 = lua_gettop(luaVM);
+    accessoryWeapon = (char *)0x0;
+    heldWeapon = accessoryWeapon;
+    if ((1 < iVar1) && (iVar1 = lua_type(luaVM,2), iVar1 != 0)) {
+      heldWeapon = lua_tolstring(luaVM,2,(ulong64 *)0x0);
     }
-    iVar1 = lua_gettop(param_1);
-    pcVar3 = pcVar4;
-    if ((2 < iVar1) && (iVar1 = lua_type(param_1,3), iVar1 != 0)) {
-      pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+    iVar1 = lua_gettop(luaVM);
+    stowWeapon = accessoryWeapon;
+    if ((2 < iVar1) && (iVar1 = lua_type(luaVM,3), iVar1 != 0)) {
+      stowWeapon = lua_tolstring(luaVM,3,(ulong64 *)0x0);
     }
-    iVar1 = lua_gettop(param_1);
-    if ((3 < iVar1) && (iVar1 = lua_type(param_1,4), iVar1 != 0)) {
-      pcVar4 = lua_tolstring(param_1,4,(ulong64 *)0x0);
+    iVar1 = lua_gettop(luaVM);
+    if ((3 < iVar1) && (iVar1 = lua_type(luaVM,4), iVar1 != 0)) {
+      accessoryWeapon = lua_tolstring(luaVM,4,(ulong64 *)0x0);
     }
-    iVar1 = lua_isnumber(param_1,4);
+    iVar1 = lua_isnumber(luaVM,4);
     if (iVar1 == 0) {
       LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
     }
     else {
-      fVar6 = lui_tonumber32(param_1,4);
-      local_res18[0] = (int)fVar6;
+      fVar3 = lui_tonumber32(luaVM,4);
+      local_res18[0] = (int)fVar3;
       local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
     }
-    CL_UICharacter_SetCharacterWeapons(local_res10[0],(uint)(longlong)fVar5,pcVar2,pcVar3,pcVar4);
+    CL_UICharacter_SetCharacterWeapons
+              (local_res10[0],(uint)(longlong)fVar2,heldWeapon,stowWeapon,accessoryWeapon);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"Character id must be in range [0,%d]");
+  luaL_error(luaVM,"Character id must be in range [0,%d]");
 }
 
 
@@ -194,7 +195,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterWeapons_impl(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterWeaponVisible(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterWeaponVisible(lua_State *luaVM)
 
 {
   int iVar1;
@@ -204,35 +205,35 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterWeaponVisible(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (1 < iVar1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 < 4) {
-      iVar1 = lua_isnumber(param_1,1);
+      iVar1 = lua_isnumber(luaVM,1);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"SetCharacterWeaponVisible expects an integer character id");
+        luaL_error(luaVM,"SetCharacterWeaponVisible expects an integer character id");
       }
-      fVar3 = lui_tonumber32(param_1,1);
+      fVar3 = lui_tonumber32(luaVM,1);
       if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Character id must be in range [0,%d]");
+        luaL_error(luaVM,"Character id must be in range [0,%d]");
       }
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "SetCharacterWeaponVisible expects a boolean value for whether the character\'s held weapon should be visible"
                   );
       }
-      iVar1 = lua_toboolean(param_1,2);
+      iVar1 = lua_toboolean(luaVM,2);
       local_res10[0] = LOCAL_CLIENT_INVALID;
-      iVar2 = lua_isnumber(param_1,3);
+      iVar2 = lua_isnumber(luaVM,3);
       if (iVar2 == 0) {
         LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
       }
       else {
-        fVar4 = lui_tonumber32(param_1,3);
+        fVar4 = lui_tonumber32(luaVM,3);
         local_res10[0] = CL_Mgr_GetClientFromController((int)fVar4);
       }
       if (local_res10[0] == LOCAL_CLIENT_INVALID) {
@@ -241,11 +242,11 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterWeaponVisible(lua_State *param_1)
                            ASSERT_TYPE_ASSERT,"(localClientNum != LOCAL_CLIENT_INVALID)","%s");
       }
       CL_UICharacter_SetCharacterWeaponVisible(local_res10[0],(uint)(longlong)fVar3,iVar1 != 0);
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -253,7 +254,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterWeaponVisible(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "SetCharacterWeaponVisible expects a character id and boolean value, with an optional controller index."
             );
 }
@@ -263,7 +264,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterWeaponVisible(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterAkimbo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterAkimbo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -273,45 +274,45 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterAkimbo(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"SetCharacterAkimbo expects a character id and boolean value for akimbo.");
+      luaL_error(luaVM,"SetCharacterAkimbo expects a character id and boolean value for akimbo.");
     }
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterAkimbo expects an integer character id");
+    luaL_error(luaVM,"SetCharacterAkimbo expects an integer character id");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterAkimbo expects a boolean value for akimbo");
+    luaL_error(luaVM,"SetCharacterAkimbo expects a boolean value for akimbo");
   }
-  fVar3 = lui_tonumber32(param_1,1);
+  fVar3 = lui_tonumber32(luaVM,1);
   if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
-  iVar2 = lua_isnumber(param_1,3);
+  iVar1 = lua_toboolean(luaVM,2);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   }
   else {
-    fVar4 = lui_tonumber32(param_1,3);
+    fVar4 = lui_tonumber32(luaVM,3);
     local_res18[0] = (int)fVar4;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
   }
   CL_UICharacter_SetCharacterAkimbo(local_res10[0],(uint)(longlong)fVar3,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -325,7 +326,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterAkimbo(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterOffset(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterOffset(lua_State *luaVM)
 
 {
   int iVar1;
@@ -338,57 +339,57 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterOffset(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"SetCharacterOffset expects a character id and offset 3-vector.");
+      luaL_error(luaVM,"SetCharacterOffset expects a character id and offset 3-vector.");
     }
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterOffset expects an integer character id");
+    luaL_error(luaVM,"SetCharacterOffset expects an integer character id");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterOffset expects a decimal x coordinate");
+    luaL_error(luaVM,"SetCharacterOffset expects a decimal x coordinate");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterOffset expects a decimal y coordinate");
+    luaL_error(luaVM,"SetCharacterOffset expects a decimal y coordinate");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterOffset expects a decimal z coordinate");
+    luaL_error(luaVM,"SetCharacterOffset expects a decimal z coordinate");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x13 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  local_20.v[0] = lui_tonumber32(param_1,2);
-  local_20.v[1] = lui_tonumber32(param_1,3);
-  local_20.v[2] = lui_tonumber32(param_1,4);
-  iVar1 = lua_isnumber(param_1,5);
+  local_20.v[0] = lui_tonumber32(luaVM,2);
+  local_20.v[1] = lui_tonumber32(luaVM,3);
+  local_20.v[2] = lui_tonumber32(luaVM,4);
+  iVar1 = lua_isnumber(luaVM,5);
   if (iVar1 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(&local_28,&local_24);
   }
   else {
-    fVar3 = lui_tonumber32(param_1,5);
+    fVar3 = lui_tonumber32(luaVM,5);
     local_24 = (int)fVar3;
     local_28 = CL_Mgr_GetClientFromController(local_24);
   }
   CL_UICharacter_SetCharacterOffset(local_28,(uint)(longlong)fVar2,&local_20);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -402,7 +403,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterOffset(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterRotation(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterRotation(lua_State *luaVM)
 
 {
   int iVar1;
@@ -415,58 +416,58 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterRotation(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
-                 "SetCharacterRotation expects a character id and pitch, yaw, roll 3-vector.");
+      luaL_error(luaVM,"SetCharacterRotation expects a character id and pitch, yaw, roll 3-vector.")
+      ;
     }
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterRotation expects an integer character id");
+    luaL_error(luaVM,"SetCharacterRotation expects an integer character id");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterRotation expects a decimal pitch value");
+    luaL_error(luaVM,"SetCharacterRotation expects a decimal pitch value");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterRotation expects a decimal yaw value");
+    luaL_error(luaVM,"SetCharacterRotation expects a decimal yaw value");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterRotation expects a decimal roll value");
+    luaL_error(luaVM,"SetCharacterRotation expects a decimal roll value");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x13 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  local_20.v[0] = lui_tonumber32(param_1,2);
-  local_20.v[1] = lui_tonumber32(param_1,3);
-  local_20.v[2] = lui_tonumber32(param_1,4);
-  iVar1 = lua_isnumber(param_1,5);
+  local_20.v[0] = lui_tonumber32(luaVM,2);
+  local_20.v[1] = lui_tonumber32(luaVM,3);
+  local_20.v[2] = lui_tonumber32(luaVM,4);
+  iVar1 = lua_isnumber(luaVM,5);
   if (iVar1 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(&local_28,&local_24);
   }
   else {
-    fVar3 = lui_tonumber32(param_1,5);
+    fVar3 = lui_tonumber32(luaVM,5);
     local_24 = (int)fVar3;
     local_28 = CL_Mgr_GetClientFromController(local_24);
   }
   CL_UICharacter_SetCharacterRotation(local_28,(uint)(longlong)fVar2,&local_20);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -478,7 +479,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterRotation(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCharacterVisible(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCharacterVisible(lua_State *luaVM)
 
 {
   int iVar1;
@@ -488,47 +489,47 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterVisible(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "SetCharacterVisible expects a character id and boolean value for setting visibility."
                 );
     }
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterVisible expects an integer character id");
+    luaL_error(luaVM,"SetCharacterVisible expects an integer character id");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetCharacterVisible expects a boolean value for visibility");
+    luaL_error(luaVM,"SetCharacterVisible expects a boolean value for visibility");
   }
-  fVar3 = lui_tonumber32(param_1,1);
+  fVar3 = lui_tonumber32(luaVM,1);
   if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
-  iVar2 = lua_isnumber(param_1,3);
+  iVar1 = lua_toboolean(luaVM,2);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   }
   else {
-    fVar4 = lui_tonumber32(param_1,3);
+    fVar4 = lui_tonumber32(luaVM,3);
     local_res18[0] = (int)fVar4;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
   }
   CL_UICharacter_SetCharacterVisible(local_res10[0],(uint)(longlong)fVar3,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -540,7 +541,7 @@ int __cdecl LUI_CoD_LuaCall_SetCharacterVisible(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCharacterLoaded(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCharacterLoaded(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -550,28 +551,28 @@ int __cdecl LUI_CoD_LuaCall_GetCharacterLoaded(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) goto LAB_142476a81;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetCharacterLoaded expects an integer character id");
+    luaL_error(luaVM,"GetCharacterLoaded expects an integer character id");
   }
 LAB_142476a81:
-  fVar3 = lui_tonumber32(param_1,1);
+  fVar3 = lui_tonumber32(luaVM,1);
   if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   }
   else {
-    fVar4 = lui_tonumber32(param_1,2);
+    fVar4 = lui_tonumber32(luaVM,2);
     local_res18[0] = (int)fVar4;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
   }
@@ -582,12 +583,12 @@ LAB_142476a81:
   else {
     bVar1 = false;
   }
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -599,7 +600,7 @@ LAB_142476a81:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCharacterStreamed(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCharacterStreamed(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -609,28 +610,28 @@ int __cdecl LUI_CoD_LuaCall_GetCharacterStreamed(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) goto LAB_142476be1;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"GetCharacterStreamed expects an integer character id");
+    luaL_error(luaVM,"GetCharacterStreamed expects an integer character id");
   }
 LAB_142476be1:
-  fVar3 = lui_tonumber32(param_1,1);
+  fVar3 = lui_tonumber32(luaVM,1);
   if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   }
   else {
-    fVar4 = lui_tonumber32(param_1,2);
+    fVar4 = lui_tonumber32(luaVM,2);
     local_res18[0] = (int)fVar4;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
   }
@@ -641,12 +642,12 @@ LAB_142476be1:
   else {
     bVar1 = false;
   }
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -658,7 +659,7 @@ LAB_142476be1:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCharacterEntityNum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCharacterEntityNum(lua_State *luaVM)
 
 {
   short sVar1;
@@ -667,23 +668,23 @@ int __cdecl LUI_CoD_LuaCall_GetCharacterEntityNum(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      fVar3 = lui_tonumber32(param_1,1);
+      fVar3 = lui_tonumber32(luaVM,1);
       if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Character id must be in range [0,%d]");
+        luaL_error(luaVM,"Character id must be in range [0,%d]");
       }
       LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
       sVar1 = CL_UICharacter_GetEntityNum(local_res10[0],(uint)(longlong)fVar3);
-      lua_pushnumber(param_1,(double)(int)sVar1);
-      iVar2 = lua_gettop(param_1);
+      lua_pushnumber(luaVM,(double)(int)sVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -691,24 +692,24 @@ int __cdecl LUI_CoD_LuaCall_GetCharacterEntityNum(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetCharacterEntityNum expects an integer character id");
+  luaL_error(luaVM,"GetCharacterEntityNum expects an integer character id");
 }
 
 
 // 142476E00  LUI_CoD_LuaCall_PlayCharacterAnim  (lui/lui_cod_character.cpp:544)
 
-int __cdecl LUI_CoD_LuaCall_PlayCharacterAnim(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayCharacterAnim(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_PlayCharacterAnim_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_PlayCharacterAnim_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -720,130 +721,130 @@ int __cdecl LUI_CoD_LuaCall_PlayCharacterAnim(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_PlayCharacterAnim_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayCharacterAnim_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  longlong lVar3;
+  char *animName;
+  longlong lVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 extraout_var [12];
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 2) {
 LAB_14247751b:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "PlayCharacterAnim expects a character id and an animation name, with an optional animation blend time and optional start time"
               );
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (5 < iVar1) goto LAB_14247751b;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterAnim expects an integer character id");
+    luaL_error(luaVM,"PlayCharacterAnim expects an integer character id");
   }
-  fVar4 = lui_tonumber32(param_1,1);
-  if (0x13 < (uint)(longlong)fVar4) {
+  fVar3 = lui_tonumber32(luaVM,1);
+  if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterAnim requires a valid string for the animation name.");
+    luaL_error(luaVM,"PlayCharacterAnim requires a valid string for the animation name.");
   }
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  if (*pcVar2 == '\0') {
+  animName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  if (*animName == '\0') {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterAnim requires a non-empty string name for the animation.");
+    luaL_error(luaVM,"PlayCharacterAnim requires a non-empty string name for the animation.");
   }
-  lVar3 = -1;
+  lVar2 = -1;
   do {
-    lVar3 = lVar3 + 1;
-  } while (pcVar2[lVar3] != '\0');
-  if (0x3f < (uint)lVar3) {
+    lVar2 = lVar2 + 1;
+  } while (animName[lVar2] != '\0');
+  if (0x3f < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterAnim requires an anim name of less than %d characters.");
+    luaL_error(luaVM,"PlayCharacterAnim requires an anim name of less than %d characters.");
   }
-  iVar1 = lua_gettop(param_1);
-  fVar6 = 0.0;
+  iVar1 = lua_gettop(luaVM);
+  fVar5 = 0.0;
   if (iVar1 < 3) {
 LAB_14247763b:
-    auVar7._0_12_ = ZEXT812(0);
-    auVar7._12_4_ = 0;
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
   }
   else {
-    iVar1 = lua_type(param_1,3);
+    iVar1 = lua_type(luaVM,3);
     if (iVar1 == 0) goto LAB_14247763b;
-    iVar1 = lua_isnumber(param_1,3);
+    iVar1 = lua_isnumber(luaVM,3);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"PlayCharacterAnim blend time name must be a valid number.");
+      luaL_error(luaVM,"PlayCharacterAnim blend time name must be a valid number.");
     }
-    fVar5 = lui_tonumber32(param_1,3);
-    auVar7._4_12_ = extraout_var;
-    auVar7._0_4_ = fVar5;
+    fVar4 = lui_tonumber32(luaVM,3);
+    auVar6._4_12_ = extraout_var;
+    auVar6._0_4_ = fVar4;
   }
-  auVar8 = ZEXT1664(auVar7);
-  iVar1 = lua_gettop(param_1);
+  auVar7 = ZEXT1664(auVar6);
+  iVar1 = lua_gettop(luaVM);
   if (3 < iVar1) {
-    iVar1 = lua_type(param_1,4);
+    iVar1 = lua_type(luaVM,4);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,4);
+      iVar1 = lua_isnumber(luaVM,4);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"PlayCharacterAnim start time name must be a valid number.");
+        luaL_error(luaVM,"PlayCharacterAnim start time name must be a valid number.");
       }
-      fVar5 = lui_tonumber32(param_1,4);
-      if ((fVar5 < fVar6) || (1.0 < fVar5)) {
+      fVar4 = lui_tonumber32(luaVM,4);
+      if ((fVar4 < fVar5) || (1.0 < fVar4)) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "PlayCharacterAnim start time name must be a valid number between 0 and 1. Start time specified: %f"
                   );
       }
       goto LAB_1424776bd;
     }
   }
-  fVar5 = 0.0;
+  fVar4 = 0.0;
 LAB_1424776bd:
-  iVar1 = lua_isnumber(param_1,5);
+  iVar1 = lua_isnumber(luaVM,5);
   if (iVar1 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
-    fVar6 = auVar8._0_4_;
+    fVar5 = auVar7._0_4_;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,5);
-    local_res18[0] = (int)fVar6;
+    fVar5 = lui_tonumber32(luaVM,5);
+    local_res18[0] = (int)fVar5;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
-    fVar6 = auVar8._0_4_;
+    fVar5 = auVar7._0_4_;
   }
-  CL_UICharacter_PlayCharacterAnim(local_res10[0],(uint)(longlong)fVar4,pcVar2,fVar6,fVar5);
+  CL_UICharacter_PlayCharacterAnim(local_res10[0],(uint)(longlong)fVar3,animName,fVar5,fVar4);
   return 0;
 }
 
 
 // 142476E60  LUI_CoD_LuaCall_QueueCharacterAnim  (lui/lui_cod_character.cpp:613)
 
-int __cdecl LUI_CoD_LuaCall_QueueCharacterAnim(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_QueueCharacterAnim(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_QueueCharacterAnim_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_QueueCharacterAnim_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -855,134 +856,134 @@ int __cdecl LUI_CoD_LuaCall_QueueCharacterAnim(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_QueueCharacterAnim_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_QueueCharacterAnim_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
-  longlong lVar4;
-  longlong lVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  char *animName;
+  char *noteName;
+  longlong lVar2;
+  longlong lVar3;
+  float fVar4;
+  float blendTime;
+  float startTime;
+  float fVar5;
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 2) {
 LAB_142477b18:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "QueueCharacterAnim expects a character id and an animation name, with an optional notetrack name, animation blend time and start time"
               );
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (6 < iVar1) goto LAB_142477b18;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"QueueCharacterAnim expects an integer character id");
+    luaL_error(luaVM,"QueueCharacterAnim expects an integer character id");
   }
-  fVar6 = lui_tonumber32(param_1,1);
-  if (0x13 < (uint)(longlong)fVar6) {
+  fVar4 = lui_tonumber32(luaVM,1);
+  if (0x13 < (uint)(longlong)fVar4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"QueueCharacterAnim requires a valid string for the animation name.");
+    luaL_error(luaVM,"QueueCharacterAnim requires a valid string for the animation name.");
   }
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  if (*pcVar2 == '\0') {
+  animName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  if (*animName == '\0') {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"QueueCharacterAnim requires a non-empty string name for the animation.");
+    luaL_error(luaVM,"QueueCharacterAnim requires a non-empty string name for the animation.");
   }
-  lVar5 = -1;
-  lVar4 = -1;
+  lVar3 = -1;
+  lVar2 = -1;
   do {
-    lVar4 = lVar4 + 1;
-  } while (pcVar2[lVar4] != '\0');
-  if (0x3f < (uint)lVar4) {
+    lVar2 = lVar2 + 1;
+  } while (animName[lVar2] != '\0');
+  if (0x3f < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"QueueCharacterAnim requires an anim name of less than %d characters.");
+    luaL_error(luaVM,"QueueCharacterAnim requires an anim name of less than %d characters.");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 3) {
 LAB_142477c70:
-    pcVar3 = (char *)0x0;
+    noteName = (char *)0x0;
   }
   else {
-    iVar1 = lua_type(param_1,3);
+    iVar1 = lua_type(luaVM,3);
     if (iVar1 == 0) goto LAB_142477c70;
-    iVar1 = lua_isstring(param_1,3);
+    iVar1 = lua_isstring(luaVM,3);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"QueueCharacterAnim notetrack name must be a valid string.");
+      luaL_error(luaVM,"QueueCharacterAnim notetrack name must be a valid string.");
     }
-    pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-    if (*pcVar3 == '\0') {
+    noteName = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+    if (*noteName == '\0') {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
-                 "QueueCharacterAnim requires a non-empty string name for the notetrack name.");
+      luaL_error(luaVM,"QueueCharacterAnim requires a non-empty string name for the notetrack name."
+                );
     }
     do {
-      lVar5 = lVar5 + 1;
-    } while (pcVar3[lVar5] != '\0');
-    if (0x3f < (uint)lVar5) {
+      lVar3 = lVar3 + 1;
+    } while (noteName[lVar3] != '\0');
+    if (0x3f < (uint)lVar3) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"QueueCharacterAnim requires a notetrack name of less than %d characters.")
-      ;
+      luaL_error(luaVM,"QueueCharacterAnim requires a notetrack name of less than %d characters.");
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 4) {
 LAB_142477cc3:
-    fVar7 = 0.2;
+    blendTime = 0.2;
   }
   else {
-    iVar1 = lua_type(param_1,4);
+    iVar1 = lua_type(luaVM,4);
     if (iVar1 == 0) goto LAB_142477cc3;
-    iVar1 = lua_isnumber(param_1,4);
+    iVar1 = lua_isnumber(luaVM,4);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"QueueCharacterAnim blend time name must be a valid number.");
+      luaL_error(luaVM,"QueueCharacterAnim blend time name must be a valid number.");
     }
-    fVar7 = lui_tonumber32(param_1,4);
+    blendTime = lui_tonumber32(luaVM,4);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (4 < iVar1) {
-    iVar1 = lua_type(param_1,5);
+    iVar1 = lua_type(luaVM,5);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,5);
+      iVar1 = lua_isnumber(luaVM,5);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"QueueCharacterAnim start time name must be a valid number.");
+        luaL_error(luaVM,"QueueCharacterAnim start time name must be a valid number.");
       }
-      fVar8 = lui_tonumber32(param_1,5);
-      if ((fVar8 < 0.0) || (1.0 < fVar8)) {
+      startTime = lui_tonumber32(luaVM,5);
+      if ((startTime < 0.0) || (1.0 < startTime)) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "QueueCharacterAnim start time name must be a valid number between 0 and 1. Start time specified: %f"
                   );
       }
       goto LAB_142477d4c;
     }
   }
-  fVar8 = 0.0;
+  startTime = 0.0;
 LAB_142477d4c:
-  iVar1 = lua_isnumber(param_1,6);
+  iVar1 = lua_isnumber(luaVM,6);
   if (iVar1 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   }
   else {
-    fVar9 = lui_tonumber32(param_1,6);
-    local_res18[0] = (int)fVar9;
+    fVar5 = lui_tonumber32(luaVM,6);
+    local_res18[0] = (int)fVar5;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
   }
-  CL_UICharacter_QueueCharacterAnim(local_res10[0],(uint)(longlong)fVar6,pcVar2,pcVar3,fVar7,fVar8);
+  CL_UICharacter_QueueCharacterAnim
+            (local_res10[0],(uint)(longlong)fVar4,animName,noteName,blendTime,startTime);
   return 0;
 }
 
@@ -991,45 +992,45 @@ LAB_142477d4c:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_ClearCharacterAnimQueue(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ClearCharacterAnimQueue(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  float fVar3;
+  uint clientIndex;
+  float fVar2;
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          uVar2 = lui_tointeger32(param_1,1);
-          if (0x13 < (int)uVar2) {
+          clientIndex = lui_tointeger32(luaVM,1);
+          if (0x13 < (int)clientIndex) {
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,"Character id must be in range [0,%d]");
+            luaL_error(luaVM,"Character id must be in range [0,%d]");
           }
-          iVar1 = lua_isnumber(param_1,2);
+          iVar1 = lua_isnumber(luaVM,2);
           if (iVar1 == 0) {
             LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
           }
           else {
-            fVar3 = lui_tonumber32(param_1,2);
-            local_res18[0] = (int)fVar3;
+            fVar2 = lui_tonumber32(luaVM,2);
+            local_res18[0] = (int)fVar2;
             local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
           }
-          CL_UICharacter_ClearCharacterAnimQueue(local_res10[0],uVar2);
+          CL_UICharacter_ClearCharacterAnimQueue(local_res10[0],clientIndex);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -1037,24 +1038,24 @@ int __cdecl LUI_CoD_LuaCall_ClearCharacterAnimQueue(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: ClientCharacter.ClearCharacterAnimQueue( <index> )");
+  luaL_error(luaVM,"USAGE: ClientCharacter.ClearCharacterAnimQueue( <index> )");
 }
 
 
 // 142477010  LUI_CoD_LuaCall_PlayCharacterFacialAnim  (lui/lui_cod_character.cpp:737)
 
-int __cdecl LUI_CoD_LuaCall_PlayCharacterFacialAnim(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayCharacterFacialAnim(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_PlayCharacterFacialAnim_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_PlayCharacterFacialAnim_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1066,113 +1067,112 @@ int __cdecl LUI_CoD_LuaCall_PlayCharacterFacialAnim(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_PlayCharacterFacialAnim_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayCharacterFacialAnim_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  longlong lVar3;
+  char *animName;
+  longlong lVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 extraout_var [12];
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 2) {
 LAB_14247781b:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "PlayCharacterFacialAnim expects a character id and an animation name, with an optional animation blend time and optional start time"
               );
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (5 < iVar1) goto LAB_14247781b;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterFacialAnim expects an integer character id");
+    luaL_error(luaVM,"PlayCharacterFacialAnim expects an integer character id");
   }
-  fVar4 = lui_tonumber32(param_1,1);
-  if (0x13 < (uint)(longlong)fVar4) {
+  fVar3 = lui_tonumber32(luaVM,1);
+  if (0x13 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterFacialAnim requires a valid string for the animation name.");
+    luaL_error(luaVM,"PlayCharacterFacialAnim requires a valid string for the animation name.");
   }
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  if (*pcVar2 == '\0') {
+  animName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  if (*animName == '\0') {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterFacialAnim requires a non-empty string name for the animation."
-              );
+    luaL_error(luaVM,"PlayCharacterFacialAnim requires a non-empty string name for the animation.");
   }
-  lVar3 = -1;
+  lVar2 = -1;
   do {
-    lVar3 = lVar3 + 1;
-  } while (pcVar2[lVar3] != '\0');
-  if (0x3f < (uint)lVar3) {
+    lVar2 = lVar2 + 1;
+  } while (animName[lVar2] != '\0');
+  if (0x3f < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayCharacterFacialAnim requires an anim name of less than %d characters.");
+    luaL_error(luaVM,"PlayCharacterFacialAnim requires an anim name of less than %d characters.");
   }
-  iVar1 = lua_gettop(param_1);
-  fVar6 = 0.0;
+  iVar1 = lua_gettop(luaVM);
+  fVar5 = 0.0;
   if (iVar1 < 3) {
 LAB_14247793b:
-    auVar7._0_12_ = ZEXT812(0);
-    auVar7._12_4_ = 0;
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
   }
   else {
-    iVar1 = lua_type(param_1,3);
+    iVar1 = lua_type(luaVM,3);
     if (iVar1 == 0) goto LAB_14247793b;
-    iVar1 = lua_isnumber(param_1,3);
+    iVar1 = lua_isnumber(luaVM,3);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"PlayCharacterFacialAnim blend time name must be a valid number.");
+      luaL_error(luaVM,"PlayCharacterFacialAnim blend time name must be a valid number.");
     }
-    fVar5 = lui_tonumber32(param_1,3);
-    auVar7._4_12_ = extraout_var;
-    auVar7._0_4_ = fVar5;
+    fVar4 = lui_tonumber32(luaVM,3);
+    auVar6._4_12_ = extraout_var;
+    auVar6._0_4_ = fVar4;
   }
-  auVar8 = ZEXT1664(auVar7);
-  iVar1 = lua_gettop(param_1);
+  auVar7 = ZEXT1664(auVar6);
+  iVar1 = lua_gettop(luaVM);
   if (3 < iVar1) {
-    iVar1 = lua_type(param_1,4);
+    iVar1 = lua_type(luaVM,4);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,4);
+      iVar1 = lua_isnumber(luaVM,4);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"PlayCharacterFacialAnim start time name must be a valid number.");
+        luaL_error(luaVM,"PlayCharacterFacialAnim start time name must be a valid number.");
       }
-      fVar5 = lui_tonumber32(param_1,4);
-      if ((fVar5 < fVar6) || (1.0 < fVar5)) {
+      fVar4 = lui_tonumber32(luaVM,4);
+      if ((fVar4 < fVar5) || (1.0 < fVar4)) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "PlayCharacterFacialAnim start time name must be a valid number between 0 and 1. Start time specified: %f"
                   );
       }
       goto LAB_1424779bd;
     }
   }
-  fVar5 = 0.0;
+  fVar4 = 0.0;
 LAB_1424779bd:
-  iVar1 = lua_isnumber(param_1,5);
+  iVar1 = lua_isnumber(luaVM,5);
   if (iVar1 == 0) {
     LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
-    fVar6 = auVar8._0_4_;
+    fVar5 = auVar7._0_4_;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,5);
-    local_res18[0] = (int)fVar6;
+    fVar5 = lui_tonumber32(luaVM,5);
+    local_res18[0] = (int)fVar5;
     local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
-    fVar6 = auVar8._0_4_;
+    fVar5 = auVar7._0_4_;
   }
-  CL_UICharacter_PlayCharacterFacialAnim(local_res10[0],(uint)(longlong)fVar4,pcVar2,fVar6,fVar5);
+  CL_UICharacter_PlayCharacterFacialAnim(local_res10[0],(uint)(longlong)fVar3,animName,fVar5,fVar4);
   return 0;
 }
 
@@ -1181,77 +1181,77 @@ LAB_1424779bd:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCurrentAnimName(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCurrentAnimName(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  int iVar4;
-  float fVar5;
+  uint clientIndex;
+  char *str;
+  int iVar2;
+  float fVar3;
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
   if (iVar1 != 1) {
 LAB_142477099:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ClientCharacter.GetCurrentAnimName( <index> )");
+    luaL_error(luaVM,"USAGE: ClientCharacter.GetCurrentAnimName( <index> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_142477099;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      uVar2 = lui_tointeger32(param_1,1);
-      if (0x13 < (int)uVar2) {
+      clientIndex = lui_tointeger32(luaVM,1);
+      if (0x13 < (int)clientIndex) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Character id must be in range [0,%d]");
+        luaL_error(luaVM,"Character id must be in range [0,%d]");
       }
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 == 0) {
         LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
       }
       else {
-        fVar5 = lui_tonumber32(param_1,2);
-        local_res18[0] = (int)fVar5;
+        fVar3 = lui_tonumber32(luaVM,2);
+        local_res18[0] = (int)fVar3;
         local_res10[0] = CL_Mgr_GetClientFromController(local_res18[0]);
       }
-      pcVar3 = CL_UICharacter_GetCurrentAnimName(local_res10[0],uVar2);
-      lua_pushstring(param_1,pcVar3);
+      str = CL_UICharacter_GetCurrentAnimName(local_res10[0],clientIndex);
+      lua_pushstring(luaVM,str);
       goto LAB_142477156;
     }
   }
-  iVar4 = 0;
+  iVar2 = 0;
 LAB_142477156:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar2;
 }
 
 
 // 1424771E0  LUI_CoD_LuaCall_IsUsingModel  (lui/lui_cod_character.cpp:845)
 
-int __cdecl LUI_CoD_LuaCall_IsUsingModel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsUsingModel(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_IsUsingModel_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_IsUsingModel_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1263,69 +1263,69 @@ int __cdecl LUI_CoD_LuaCall_IsUsingModel(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsUsingModel_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsUsingModel_impl(lua_State *luaVM)
 
 {
   char *pcVar1;
   char cVar2;
   int iVar3;
-  uint uVar4;
+  uint clientIndex;
+  char *pcVar4;
   char *pcVar5;
   char *pcVar6;
-  char *pcVar7;
-  longlong lVar8;
-  uint uVar9;
+  longlong lVar7;
+  uint modelIndex;
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar3 = lua_gettop(param_1);
-  if (((iVar3 != 2) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) ||
-     (iVar3 = lua_isstring(param_1,2), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if (((iVar3 != 2) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) ||
+     (iVar3 = lua_isstring(luaVM,2), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ClientCharacter.IsUsingModel( <index>, <model> )");
+    luaL_error(luaVM,"USAGE: ClientCharacter.IsUsingModel( <index>, <model> )");
   }
-  iVar3 = lua_gettop(param_1);
-  if (((iVar3 != 2) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) ||
-     (iVar3 = lua_isstring(param_1,2), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if (((iVar3 != 2) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) ||
+     (iVar3 = lua_isstring(luaVM,2), iVar3 == 0)) {
     return 0;
   }
-  uVar4 = lui_tointeger32(param_1,1);
-  if (0x13 < (int)uVar4) {
+  clientIndex = lui_tointeger32(luaVM,1);
+  if (0x13 < (int)clientIndex) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Character id must be in range [0,%d]");
+    luaL_error(luaVM,"Character id must be in range [0,%d]");
   }
-  pcVar5 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  pcVar4 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   iVar3 = 0;
-  uVar9 = 0;
+  modelIndex = 0;
   do {
-    pcVar6 = CL_UICharacter_GetCharacterModel(local_res10[0],uVar4,uVar9);
-    if (pcVar6 == (char *)0x0) {
+    pcVar5 = CL_UICharacter_GetCharacterModel(local_res10[0],clientIndex,modelIndex);
+    if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pcVar5 == (char *)0x0) {
+    if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar7 = pcVar5;
-    lVar8 = 0x7fffffff;
+    pcVar6 = pcVar4;
+    lVar7 = 0x7fffffff;
 LAB_1424773e0:
-    pcVar1 = pcVar7 + ((longlong)pcVar6 - (longlong)pcVar5);
-    cVar2 = *pcVar7;
-    pcVar7 = pcVar7 + 1;
-    if (lVar8 == 0) goto LAB_1424773fe;
+    pcVar1 = pcVar6 + ((longlong)pcVar5 - (longlong)pcVar4);
+    cVar2 = *pcVar6;
+    pcVar6 = pcVar6 + 1;
+    if (lVar7 == 0) goto LAB_1424773fe;
     if (*pcVar1 == cVar2) break;
-    uVar9 = uVar9 + 1;
-    if (7 < (int)uVar9) {
+    modelIndex = modelIndex + 1;
+    if (7 < (int)modelIndex) {
 LAB_142477404:
-      lua_pushboolean(param_1,iVar3);
+      lua_pushboolean(luaVM,iVar3);
       return 1;
     }
   } while( true );
-  lVar8 = lVar8 + -1;
+  lVar7 = lVar7 + -1;
   if (*pcVar1 == '\0') {
 LAB_1424773fe:
     iVar3 = 1;

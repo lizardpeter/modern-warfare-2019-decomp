@@ -2,52 +2,52 @@
 
 // 143527160  silk_VAD_Init  (<external>/trees/iw8/code_source/external/opus/1.3/silk/vad.c:49)
 
-int __cdecl silk_VAD_Init(silk_VAD_state *param_1)
+int __cdecl silk_VAD_Init(silk_VAD_state *psSilk_VAD)
 
 {
   int iVar1;
   
-  memset(param_1,0,0x70);
-  param_1->NoiseLevelBias[0] = 0x32;
-  param_1->NoiseLevelBias[1] = 0x19;
-  param_1->NoiseLevelBias[2] = 0x10;
-  param_1->NoiseLevelBias[3] = 0xc;
-  iVar1 = param_1->NoiseLevelBias[0] * 100;
-  param_1->NL[0] = iVar1;
-  param_1->inv_NL[0] = (int)(0x7fffffff / (longlong)iVar1);
-  iVar1 = param_1->NoiseLevelBias[1] * 100;
-  param_1->NL[1] = iVar1;
-  param_1->inv_NL[1] = (int)(0x7fffffff / (longlong)iVar1);
-  iVar1 = param_1->NoiseLevelBias[2] * 100;
-  param_1->NL[2] = iVar1;
-  param_1->inv_NL[2] = (int)(0x7fffffff / (longlong)iVar1);
-  iVar1 = param_1->NoiseLevelBias[3] * 100;
-  param_1->NL[3] = iVar1;
-  param_1->inv_NL[3] = (int)(0x7fffffff / (longlong)iVar1);
-  param_1->counter = 0xf;
-  param_1->NrgRatioSmth_Q8[0] = 0x6400;
-  param_1->NrgRatioSmth_Q8[1] = 0x6400;
-  param_1->NrgRatioSmth_Q8[2] = 0x6400;
-  param_1->NrgRatioSmth_Q8[3] = 0x6400;
+  memset(psSilk_VAD,0,0x70);
+  psSilk_VAD->NoiseLevelBias[0] = 0x32;
+  psSilk_VAD->NoiseLevelBias[1] = 0x19;
+  psSilk_VAD->NoiseLevelBias[2] = 0x10;
+  psSilk_VAD->NoiseLevelBias[3] = 0xc;
+  iVar1 = psSilk_VAD->NoiseLevelBias[0] * 100;
+  psSilk_VAD->NL[0] = iVar1;
+  psSilk_VAD->inv_NL[0] = (int)(0x7fffffff / (longlong)iVar1);
+  iVar1 = psSilk_VAD->NoiseLevelBias[1] * 100;
+  psSilk_VAD->NL[1] = iVar1;
+  psSilk_VAD->inv_NL[1] = (int)(0x7fffffff / (longlong)iVar1);
+  iVar1 = psSilk_VAD->NoiseLevelBias[2] * 100;
+  psSilk_VAD->NL[2] = iVar1;
+  psSilk_VAD->inv_NL[2] = (int)(0x7fffffff / (longlong)iVar1);
+  iVar1 = psSilk_VAD->NoiseLevelBias[3] * 100;
+  psSilk_VAD->NL[3] = iVar1;
+  psSilk_VAD->inv_NL[3] = (int)(0x7fffffff / (longlong)iVar1);
+  psSilk_VAD->counter = 0xf;
+  psSilk_VAD->NrgRatioSmth_Q8[0] = 0x6400;
+  psSilk_VAD->NrgRatioSmth_Q8[1] = 0x6400;
+  psSilk_VAD->NrgRatioSmth_Q8[2] = 0x6400;
+  psSilk_VAD->NrgRatioSmth_Q8[3] = 0x6400;
   return 0;
 }
 
 
 // 143526740  silk_SQRT_APPROX  (<external>/trees/iw8/code_source/external/opus/1.3/silk/inlines.h:72)
 
-int __cdecl silk_SQRT_APPROX(int param_1)
+int __cdecl silk_SQRT_APPROX(int x)
 
 {
   byte bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 < 1) {
+  if (x < 1) {
     return 0;
   }
   iVar2 = 0x1f;
-  if (param_1 != 0) {
-    for (; (uint)param_1 >> iVar2 == 0; iVar2 = iVar2 + -1) {
+  if (x != 0) {
+    for (; (uint)x >> iVar2 == 0; iVar2 = iVar2 + -1) {
     }
   }
   uVar3 = 0x1f - iVar2;
@@ -55,11 +55,11 @@ int __cdecl silk_SQRT_APPROX(int param_1)
   if (iVar2 != 0) {
     if (iVar2 < 0) {
       bVar1 = -(byte)iVar2 & 0x1f;
-      param_1 = param_1 << bVar1 | (uint)param_1 >> 0x20 - bVar1;
+      x = x << bVar1 | (uint)x >> 0x20 - bVar1;
     }
     else {
       bVar1 = (byte)iVar2 & 0x1f;
-      param_1 = (uint)param_1 >> bVar1 | param_1 << 0x20 - bVar1;
+      x = (uint)x >> bVar1 | x << 0x20 - bVar1;
     }
   }
   iVar2 = 0x8000;
@@ -67,7 +67,7 @@ int __cdecl silk_SQRT_APPROX(int param_1)
     iVar2 = 0xb486;
   }
   iVar2 = iVar2 >> ((byte)((int)uVar3 >> 1) & 0x1f);
-  return (int)((ulonglong)(param_1 & 0x7f) * (longlong)iVar2 * 0xd5 >> 0x10) + iVar2;
+  return (int)((ulonglong)(x & 0x7f) * (longlong)iVar2 * 0xd5 >> 0x10) + iVar2;
 }
 
 
@@ -77,32 +77,32 @@ int __cdecl silk_SQRT_APPROX(int param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl silk_VAD_GetSA_Q8_c(silk_encoder_state *param_1,short *param_2)
+int __cdecl silk_VAD_GetSA_Q8_c(silk_encoder_state *psEncC,short *pIn)
 
 {
-  short *psVar1;
-  byte bVar2;
-  longlong lVar3;
-  silk_VAD_state *psVar4;
-  silk_VAD_state *psVar5;
-  silk_encoder_state *psVar6;
-  int iVar7;
-  ulonglong uVar8;
-  int *piVar9;
-  short *psVar10;
-  longlong lVar11;
-  longlong lVar12;
-  int iVar13;
-  int iVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
-  short sVar17;
-  int iVar18;
-  int iVar19;
+  short *outL;
+  byte bVar1;
+  longlong lVar2;
+  silk_VAD_state *psVar3;
+  silk_VAD_state *psSilk_VAD;
+  silk_encoder_state *psVar4;
+  int iVar5;
+  ulonglong uVar6;
+  int *piVar7;
+  short *psVar8;
+  longlong lVar9;
+  longlong lVar10;
+  int iVar11;
+  int iVar12;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  short sVar15;
+  int iVar16;
+  int iVar17;
+  uint uVar18;
   uint uVar20;
-  uint uVar22;
-  int iVar24;
-  longlong lVar25;
+  int iVar22;
+  longlong lVar23;
   undefined8 auStack_f0 [5];
   int aiStack_c8 [3];
   short sStack_ba;
@@ -118,254 +118,251 @@ int __cdecl silk_VAD_GetSA_Q8_c(silk_encoder_state *param_1,short *param_2)
   int local_68 [4];
   int local_58 [4];
   ulonglong local_48;
+  ulonglong uVar19;
   ulonglong uVar21;
-  ulonglong uVar23;
   
   local_48 = __security_cookie ^ (ulonglong)local_b8;
-  local_90 = param_1;
-  local_a8 = param_2;
-  local_b0 = &param_1->sVAD;
-  uVar16 = 0;
+  local_90 = psEncC;
+  local_a8 = pIn;
+  local_b0 = &psEncC->sVAD;
+  uVar14 = 0;
   local_68[0] = 0;
-  iVar7 = param_1->frame_length;
-  iVar13 = iVar7 >> 2;
-  iVar14 = iVar7 >> 3;
-  iVar24 = iVar14 + iVar13;
-  iVar19 = iVar24 + iVar14;
-  local_68[1] = iVar24;
-  iVar18 = iVar19 + iVar13;
-  local_68[2] = iVar19;
-  local_68[3] = iVar18;
-  uVar15 = (longlong)(iVar18 + (iVar7 >> 1)) * 2;
-  uVar8 = uVar15 + 0xf;
-  if (uVar8 <= uVar15) {
-    uVar8 = 0xffffffffffffff0;
+  iVar5 = psEncC->frame_length;
+  iVar11 = iVar5 >> 2;
+  iVar12 = iVar5 >> 3;
+  iVar22 = iVar12 + iVar11;
+  iVar17 = iVar22 + iVar12;
+  local_68[1] = iVar22;
+  iVar16 = iVar17 + iVar11;
+  local_68[2] = iVar17;
+  local_68[3] = iVar16;
+  uVar13 = (longlong)(iVar16 + (iVar5 >> 1)) * 2;
+  uVar6 = uVar13 + 0xf;
+  if (uVar6 <= uVar13) {
+    uVar6 = 0xffffffffffffff0;
   }
   auStack_f0[0] = 0x143526b7a;
-  lVar3 = -(uVar8 & 0xfffffffffffffff0);
-  psVar1 = (short *)((longlong)local_b8 + lVar3);
-  *(int *)((longlong)aiStack_c8 + lVar3) = iVar7;
-  psVar4 = local_b0;
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526b9d;
+  lVar2 = -(uVar6 & 0xfffffffffffffff0);
+  outL = (short *)((longlong)local_b8 + lVar2);
+  *(int *)((longlong)aiStack_c8 + lVar2) = iVar5;
+  psVar3 = local_b0;
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526b9d;
   silk_ana_filt_bank_1
-            (param_2,psVar4->AnaState,psVar1,psVar1 + iVar18,*(int *)((longlong)aiStack_c8 + lVar3))
-  ;
-  psVar4 = local_b0;
-  *(int *)((longlong)aiStack_c8 + lVar3) = iVar7 >> 1;
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526bbc;
+            (pIn,psVar3->AnaState,outL,outL + iVar16,*(int *)((longlong)aiStack_c8 + lVar2));
+  psVar3 = local_b0;
+  *(int *)((longlong)aiStack_c8 + lVar2) = iVar5 >> 1;
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526bbc;
   silk_ana_filt_bank_1
-            (psVar1,psVar4->AnaState1,psVar1,psVar1 + iVar19,*(int *)((longlong)aiStack_c8 + lVar3))
-  ;
-  *(int *)((longlong)aiStack_c8 + lVar3) = iVar13;
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526bd6;
+            (outL,psVar3->AnaState1,outL,outL + iVar17,*(int *)((longlong)aiStack_c8 + lVar2));
+  *(int *)((longlong)aiStack_c8 + lVar2) = iVar11;
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526bd6;
   silk_ana_filt_bank_1
-            (psVar1,psVar4->AnaState2,psVar1,psVar1 + iVar24,*(int *)((longlong)aiStack_c8 + lVar3))
-  ;
-  lVar11 = (longlong)iVar14 + -1;
-  psVar1[lVar11] = psVar1[lVar11] >> 1;
-  sVar17 = psVar1[lVar11];
-  for (; 0 < lVar11; lVar11 = lVar11 + -1) {
-    psVar10 = (short *)((longlong)&sStack_ba + lVar11 * 2 + lVar3);
-    *psVar10 = *psVar10 >> 1;
-    psVar1[lVar11] = psVar1[lVar11] - *(short *)((longlong)&sStack_ba + lVar11 * 2 + lVar3);
+            (outL,psVar3->AnaState2,outL,outL + iVar22,*(int *)((longlong)aiStack_c8 + lVar2));
+  lVar9 = (longlong)iVar12 + -1;
+  outL[lVar9] = outL[lVar9] >> 1;
+  sVar15 = outL[lVar9];
+  for (; 0 < lVar9; lVar9 = lVar9 + -1) {
+    psVar8 = (short *)((longlong)&sStack_ba + lVar9 * 2 + lVar2);
+    *psVar8 = *psVar8 >> 1;
+    outL[lVar9] = outL[lVar9] - *(short *)((longlong)&sStack_ba + lVar9 * 2 + lVar2);
   }
-  *psVar1 = *psVar1 - psVar4->HPstate;
-  psVar5 = local_b0;
-  psVar4->HPstate = sVar17;
+  *outL = *outL - psVar3->HPstate;
+  psSilk_VAD = local_b0;
+  psVar3->HPstate = sVar15;
   local_a8 = (short *)0x4;
   local_b8[0] = 4;
-  local_80 = (longlong)psVar4 + (0x18 - (longlong)local_68);
+  local_80 = (longlong)psVar3 + (0x18 - (longlong)local_68);
   local_98 = 0;
-  lVar11 = local_80;
+  lVar9 = local_80;
   do {
-    iVar24 = 3;
+    iVar22 = 3;
     if (local_b8[0] < 3) {
-      iVar24 = local_b8[0];
+      iVar22 = local_b8[0];
     }
     local_a0 = (int *)((longlong)local_68 + local_98);
-    iVar19 = *(int *)(lVar11 + (longlong)local_a0);
-    iVar24 = (local_90->frame_length >> ((byte)iVar24 & 0x1f)) >> 2;
-    *(int *)((longlong)local_78 + local_98) = iVar19;
-    lVar25 = (longlong)iVar24;
-    local_88 = (int *)(lVar11 + (longlong)local_a0);
-    piVar9 = local_a0;
-    uVar8 = uVar16;
-    uVar15 = uVar16;
+    iVar17 = *(int *)(lVar9 + (longlong)local_a0);
+    iVar22 = (local_90->frame_length >> ((byte)iVar22 & 0x1f)) >> 2;
+    *(int *)((longlong)local_78 + local_98) = iVar17;
+    lVar23 = (longlong)iVar22;
+    local_88 = (int *)(lVar9 + (longlong)local_a0);
+    piVar7 = local_a0;
+    uVar6 = uVar14;
+    uVar13 = uVar14;
     do {
-      iVar18 = 0;
-      iVar7 = (int)uVar15;
-      uVar15 = uVar16;
-      uVar22 = 0;
+      iVar16 = 0;
+      iVar5 = (int)uVar13;
+      uVar13 = uVar14;
       uVar20 = 0;
-      if (1 < lVar25) {
-        lVar12 = (lVar25 - 2U >> 1) + 1;
-        uVar15 = lVar12 * 2;
-        psVar10 = psVar1 + (longlong)*piVar9 + (longlong)iVar7;
-        uVar21 = uVar16;
-        uVar23 = uVar16;
+      uVar18 = 0;
+      if (1 < lVar23) {
+        lVar10 = (lVar23 - 2U >> 1) + 1;
+        uVar13 = lVar10 * 2;
+        psVar8 = outL + (longlong)*piVar7 + (longlong)iVar5;
+        uVar19 = uVar14;
+        uVar21 = uVar14;
         do {
-          uVar20 = (int)uVar21 + ((int)*psVar10 >> 3) * ((int)*psVar10 >> 3);
+          uVar18 = (int)uVar19 + ((int)*psVar8 >> 3) * ((int)*psVar8 >> 3);
+          uVar19 = (ulonglong)uVar18;
+          uVar20 = (int)uVar21 + ((int)psVar8[1] >> 3) * ((int)psVar8[1] >> 3);
           uVar21 = (ulonglong)uVar20;
-          uVar22 = (int)uVar23 + ((int)psVar10[1] >> 3) * ((int)psVar10[1] >> 3);
-          uVar23 = (ulonglong)uVar22;
-          lVar12 = lVar12 + -1;
-          piVar9 = local_a0;
-          psVar10 = psVar10 + 2;
-        } while (lVar12 != 0);
+          lVar10 = lVar10 + -1;
+          piVar7 = local_a0;
+          psVar8 = psVar8 + 2;
+        } while (lVar10 != 0);
       }
-      if ((longlong)uVar15 < lVar25) {
-        iVar18 = ((int)psVar1[(longlong)*piVar9 + uVar15 + (longlong)iVar7] >> 3) *
-                 ((int)psVar1[(longlong)*piVar9 + uVar15 + (longlong)iVar7] >> 3);
+      if ((longlong)uVar13 < lVar23) {
+        iVar16 = ((int)outL[(longlong)*piVar7 + uVar13 + (longlong)iVar5] >> 3) *
+                 ((int)outL[(longlong)*piVar7 + uVar13 + (longlong)iVar5] >> 3);
       }
-      iVar18 = iVar18 + uVar22 + uVar20;
-      iVar13 = iVar18;
-      if (2 < (int)uVar8) {
-        iVar13 = iVar18 >> 1;
+      iVar16 = iVar16 + uVar20 + uVar18;
+      iVar11 = iVar16;
+      if (2 < (int)uVar6) {
+        iVar11 = iVar16 >> 1;
       }
-      iVar19 = iVar19 + iVar13;
-      if (iVar19 < 0) {
-        iVar19 = 0x7fffffff;
+      iVar17 = iVar17 + iVar11;
+      if (iVar17 < 0) {
+        iVar17 = 0x7fffffff;
       }
-      uVar15 = (ulonglong)(uint)(iVar7 + iVar24);
-      uVar22 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar22;
-      *(int *)((longlong)local_78 + local_98) = iVar19;
-      piVar9 = local_a0;
-    } while ((int)uVar22 < 4);
+      uVar13 = (ulonglong)(uint)(iVar5 + iVar22);
+      uVar20 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar20;
+      *(int *)((longlong)local_78 + local_98) = iVar17;
+      piVar7 = local_a0;
+    } while ((int)uVar20 < 4);
     local_b8[0] = local_b8[0] + -1;
     local_98 = local_98 + 4;
-    *(int *)(lVar11 + (longlong)local_a0) = iVar18;
-    lVar11 = local_80;
+    *(int *)(lVar9 + (longlong)local_a0) = iVar16;
+    lVar9 = local_80;
   } while (0 < local_b8[0]);
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526d75;
-  silk_VAD_GetNoiseLevels((int *)local_78,psVar5);
-  psVar4 = local_b0;
-  lVar11 = 4;
-  uVar8 = uVar16;
-  uVar15 = uVar16;
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526d75;
+  silk_VAD_GetNoiseLevels((int *)local_78,psSilk_VAD);
+  psVar3 = local_b0;
+  lVar9 = 4;
+  uVar6 = uVar14;
+  uVar13 = uVar14;
   do {
-    uVar22 = *(uint *)((longlong)local_78 + uVar16);
-    iVar24 = *(int *)((longlong)psVar4->NL + uVar16);
-    uVar20 = uVar22 - iVar24;
-    if ((int)uVar20 < 1) {
-      *(undefined4 *)((longlong)local_58 + uVar16) = 0x100;
+    uVar20 = *(uint *)((longlong)local_78 + uVar14);
+    iVar22 = *(int *)((longlong)psVar3->NL + uVar14);
+    uVar18 = uVar20 - iVar22;
+    if ((int)uVar18 < 1) {
+      *(undefined4 *)((longlong)local_58 + uVar14) = 0x100;
     }
     else {
-      if ((uVar22 & 0xff800000) == 0) {
-        uVar22 = uVar22 << 8;
+      if ((uVar20 & 0xff800000) == 0) {
+        uVar20 = uVar20 << 8;
       }
       else {
-        iVar24 = iVar24 >> 8;
+        iVar22 = iVar22 >> 8;
       }
-      iVar24 = (int)uVar22 / (iVar24 + 1);
-      *(int *)((longlong)local_58 + uVar16) = iVar24;
-      *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526dd1;
-      iVar24 = silk_lin2log(iVar24);
-      sVar17 = (short)iVar24 + -0x400;
-      uVar8 = (ulonglong)(uint)((int)uVar8 + (int)sVar17 * (int)sVar17);
-      if ((int)uVar20 < 0x100000) {
-        iVar24 = 0x1f;
-        if (uVar20 != 0) {
-          for (; uVar20 >> iVar24 == 0; iVar24 = iVar24 + -1) {
+      iVar22 = (int)uVar20 / (iVar22 + 1);
+      *(int *)((longlong)local_58 + uVar14) = iVar22;
+      *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526dd1;
+      iVar22 = silk_lin2log(iVar22);
+      sVar15 = (short)iVar22 + -0x400;
+      uVar6 = (ulonglong)(uint)((int)uVar6 + (int)sVar15 * (int)sVar15);
+      if ((int)uVar18 < 0x100000) {
+        iVar22 = 0x1f;
+        if (uVar18 != 0) {
+          for (; uVar18 >> iVar22 == 0; iVar22 = iVar22 + -1) {
           }
         }
-        uVar22 = 0x1f - iVar24;
-        iVar24 = 0x18 - uVar22;
-        if (iVar24 != 0) {
-          if (iVar24 < 0) {
-            bVar2 = -(byte)iVar24 & 0x1f;
-            uVar20 = uVar20 << bVar2 | uVar20 >> 0x20 - bVar2;
+        uVar20 = 0x1f - iVar22;
+        iVar22 = 0x18 - uVar20;
+        if (iVar22 != 0) {
+          if (iVar22 < 0) {
+            bVar1 = -(byte)iVar22 & 0x1f;
+            uVar18 = uVar18 << bVar1 | uVar18 >> 0x20 - bVar1;
           }
           else {
-            bVar2 = (byte)iVar24 & 0x1f;
-            uVar20 = uVar20 >> bVar2 | uVar20 << 0x20 - bVar2;
+            bVar1 = (byte)iVar22 & 0x1f;
+            uVar18 = uVar18 >> bVar1 | uVar18 << 0x20 - bVar1;
           }
         }
-        iVar24 = 0x8000;
-        if ((uVar22 & 1) == 0) {
-          iVar24 = 0xb486;
+        iVar22 = 0x8000;
+        if ((uVar20 & 1) == 0) {
+          iVar22 = 0xb486;
         }
-        iVar24 = iVar24 >> ((byte)((int)uVar22 >> 1) & 0x1f);
-        sVar17 = (short)((ulonglong)
-                         ((longlong)sVar17 *
+        iVar22 = iVar22 >> ((byte)((int)uVar20 >> 1) & 0x1f);
+        sVar15 = (short)((ulonglong)
+                         ((longlong)sVar15 *
                          (longlong)
-                         (((int)((ulonglong)(uVar20 & 0x7f) * (longlong)iVar24 * 0xd5 >> 0x10) +
-                          iVar24) * 0x40)) >> 0x10);
+                         (((int)((ulonglong)(uVar18 & 0x7f) * (longlong)iVar22 * 0xd5 >> 0x10) +
+                          iVar22) * 0x40)) >> 0x10);
       }
-      uVar15 = (ulonglong)
-               (uint)((int)uVar15 +
+      uVar13 = (ulonglong)
+               (uint)((int)uVar13 +
                      (int)((ulonglong)
-                           ((longlong)*(int *)((longlong)tiltWeights + uVar16) * (longlong)sVar17)
+                           ((longlong)*(int *)((longlong)tiltWeights + uVar14) * (longlong)sVar15)
                           >> 0x10));
     }
-    uVar16 = uVar16 + 4;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526e8c;
-  iVar24 = silk_SQRT_APPROX((int)(((int)uVar8 >> 0x1f & 3U) + (int)uVar8) >> 2);
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526eac;
-  iVar7 = silk_sigm_Q15((int)((ulonglong)((longlong)(short)((short)iVar24 * 3) * 45000) >> 0x10) +
+    uVar14 = uVar14 + 4;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526e8c;
+  iVar22 = silk_SQRT_APPROX((int)(((int)uVar6 >> 0x1f & 3U) + (int)uVar6) >> 2);
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526eac;
+  iVar5 = silk_sigm_Q15((int)((ulonglong)((longlong)(short)((short)iVar22 * 3) * 45000) >> 0x10) +
                         -0x80);
-  uVar8 = (ulonglong)iVar7;
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526eb7;
-  iVar18 = silk_sigm_Q15((int)uVar15);
-  psVar6 = local_90;
-  psVar4 = local_b0;
-  iVar24 = local_90->fs_kHz;
-  iVar19 = local_90->frame_length;
-  local_90->input_tilt_Q15 = iVar18 * 2 + -0x8000;
-  iVar13 = ((int)(local_78[2] - local_b0->NL[2]) >> 4) * 3 +
+  uVar6 = (ulonglong)iVar5;
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526eb7;
+  iVar16 = silk_sigm_Q15((int)uVar13);
+  psVar4 = local_90;
+  psVar3 = local_b0;
+  iVar22 = local_90->fs_kHz;
+  iVar17 = local_90->frame_length;
+  local_90->input_tilt_Q15 = iVar16 * 2 + -0x8000;
+  iVar11 = ((int)(local_78[2] - local_b0->NL[2]) >> 4) * 3 +
            (((int)(local_78[1] - local_b0->NL[1]) >> 4) +
            ((int)(local_78[3] - local_b0->NL[3]) >> 4) * 2) * 2 +
            ((int)(local_78[0] - local_b0->NL[0]) >> 4);
-  iVar18 = iVar13 >> 1;
-  if (iVar19 != iVar24 * 0x14) {
-    iVar18 = iVar13;
+  iVar16 = iVar11 >> 1;
+  if (iVar17 != iVar22 * 0x14) {
+    iVar16 = iVar11;
   }
-  if (iVar18 < 1) {
-    uVar8 = (ulonglong)(uint)(iVar7 >> 1);
+  if (iVar16 < 1) {
+    uVar6 = (ulonglong)(uint)(iVar5 >> 1);
   }
-  else if (iVar18 < 0x4000) {
-    *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526f39;
-    iVar18 = silk_SQRT_APPROX(iVar18 << 0x10);
-    iVar24 = psVar6->fs_kHz;
-    iVar19 = psVar6->frame_length;
-    uVar8 = (longlong)(short)iVar7 * (longlong)(iVar18 + 0x8000) >> 0x10;
+  else if (iVar16 < 0x4000) {
+    *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526f39;
+    iVar16 = silk_SQRT_APPROX(iVar16 << 0x10);
+    iVar22 = psVar4->fs_kHz;
+    iVar17 = psVar4->frame_length;
+    uVar6 = (longlong)(short)iVar5 * (longlong)(iVar16 + 0x8000) >> 0x10;
   }
-  iVar7 = (int)uVar8 >> 7;
-  iVar18 = 0xff;
-  if (iVar7 < 0xff) {
-    iVar18 = iVar7;
+  iVar5 = (int)uVar6 >> 7;
+  iVar16 = 0xff;
+  if (iVar5 < 0xff) {
+    iVar16 = iVar5;
   }
-  psVar6->speech_activity_Q8 = iVar18;
-  lVar11 = (longlong)(short)((longlong)(short)uVar8 * (uVar8 & 0xffffffff) >> 0x10) << 0xc;
-  sVar17 = (short)((ulonglong)lVar11 >> 0x10);
-  if (iVar19 == iVar24 * 10) {
-    sVar17 = (short)((int)((ulonglong)lVar11 >> 0x10) >> 1);
+  psVar4->speech_activity_Q8 = iVar16;
+  lVar9 = (longlong)(short)((longlong)(short)uVar6 * (uVar6 & 0xffffffff) >> 0x10) << 0xc;
+  sVar15 = (short)((ulonglong)lVar9 >> 0x10);
+  if (iVar17 == iVar22 * 10) {
+    sVar15 = (short)((int)((ulonglong)lVar9 >> 0x10) >> 1);
   }
-  piVar9 = psVar4->NrgRatioSmth_Q8;
+  piVar7 = psVar3->NrgRatioSmth_Q8;
   do {
-    iVar24 = (int)((ulonglong)
+    iVar22 = (int)((ulonglong)
                    ((longlong)
-                    (*(int *)((longlong)local_78 + (-8 - (longlong)psVar4) + (longlong)piVar9) -
-                    *piVar9) * (longlong)sVar17) >> 0x10) + *piVar9;
-    *piVar9 = iVar24;
-    *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526fc4;
-    iVar24 = silk_lin2log(iVar24);
-    *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526fd3;
-    iVar24 = silk_sigm_Q15(iVar24 * 3 + -0x1400 >> 4);
+                    (*(int *)((longlong)local_78 + (-8 - (longlong)psVar3) + (longlong)piVar7) -
+                    *piVar7) * (longlong)sVar15) >> 0x10) + *piVar7;
+    *piVar7 = iVar22;
+    *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526fc4;
+    iVar22 = silk_lin2log(iVar22);
+    *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526fd3;
+    iVar22 = silk_sigm_Q15(iVar22 * 3 + -0x1400 >> 4);
     local_a8 = (short *)((longlong)local_a8 + -1);
-    *(int *)((longlong)psVar6 + (0x1240 - (longlong)psVar4) + (longlong)piVar9) = iVar24;
-    piVar9 = piVar9 + 1;
+    *(int *)((longlong)psVar4 + (0x1240 - (longlong)psVar3) + (longlong)piVar7) = iVar22;
+    piVar7 = piVar7 + 1;
   } while (local_a8 != (short *)0x0);
-  *(undefined8 *)((longlong)auStack_f0 + lVar3) = 0x143526ff4;
+  *(undefined8 *)((longlong)auStack_f0 + lVar2) = 0x143526ff4;
   return 0;
 }
 
 
 // 1435267C0  silk_VAD_GetNoiseLevels  (<external>/trees/iw8/code_source/external/opus/1.3/silk/vad.c:307)
 
-void __cdecl silk_VAD_GetNoiseLevels(int *param_1,silk_VAD_state *param_2)
+void __cdecl silk_VAD_GetNoiseLevels(int *pX,silk_VAD_state *psSilk_VAD)
 
 {
   short sVar1;
@@ -377,16 +374,16 @@ void __cdecl silk_VAD_GetNoiseLevels(int *param_1,silk_VAD_state *param_2)
   short sVar7;
   ulonglong uVar8;
   
-  iVar3 = param_2->counter;
+  iVar3 = psSilk_VAD->counter;
   if (iVar3 < 1000) {
     uVar8 = 0x7fff / (longlong)((iVar3 >> 4) + 1) & 0xffffffff;
-    param_2->counter = iVar3 + 1;
+    psSilk_VAD->counter = iVar3 + 1;
   }
   else {
     uVar8 = 0;
   }
-  iVar5 = param_2->NoiseLevelBias[0] + *param_1;
-  iVar3 = param_2->NL[0];
+  iVar5 = psSilk_VAD->NoiseLevelBias[0] + *pX;
+  iVar3 = psSilk_VAD->NL[0];
   if (iVar5 < 0) {
     iVar5 = 0x7fffffff;
   }
@@ -409,17 +406,17 @@ void __cdecl silk_VAD_GetNoiseLevels(int *param_1,silk_VAD_state *param_2)
   if (iVar5 < iVar3) {
     sVar1 = (short)iVar3;
   }
-  iVar3 = (int)((ulonglong)((longlong)sVar1 * (longlong)(iVar4 - param_2->inv_NL[0])) >> 0x10) +
-          param_2->inv_NL[0];
-  param_2->inv_NL[0] = iVar3;
+  iVar3 = (int)((ulonglong)((longlong)sVar1 * (longlong)(iVar4 - psSilk_VAD->inv_NL[0])) >> 0x10) +
+          psSilk_VAD->inv_NL[0];
+  psSilk_VAD->inv_NL[0] = iVar3;
   iVar4 = (int)(0x7fffffff / (longlong)iVar3);
   iVar3 = 0xffffff;
   if (iVar4 < 0xffffff) {
     iVar3 = iVar4;
   }
-  param_2->NL[0] = iVar3;
-  iVar4 = param_2->NoiseLevelBias[1] + param_1[1];
-  iVar3 = param_2->NL[1];
+  psSilk_VAD->NL[0] = iVar3;
+  iVar4 = psSilk_VAD->NoiseLevelBias[1] + pX[1];
+  iVar3 = psSilk_VAD->NL[1];
   if (iVar4 < 0) {
     iVar4 = 0x7fffffff;
   }
@@ -439,17 +436,17 @@ void __cdecl silk_VAD_GetNoiseLevels(int *param_1,silk_VAD_state *param_2)
   if (iVar5 < iVar3) {
     sVar1 = (short)iVar3;
   }
-  iVar3 = (int)((ulonglong)((longlong)sVar1 * (longlong)(iVar2 - param_2->inv_NL[1])) >> 0x10) +
-          param_2->inv_NL[1];
-  param_2->inv_NL[1] = iVar3;
+  iVar3 = (int)((ulonglong)((longlong)sVar1 * (longlong)(iVar2 - psSilk_VAD->inv_NL[1])) >> 0x10) +
+          psSilk_VAD->inv_NL[1];
+  psSilk_VAD->inv_NL[1] = iVar3;
   iVar4 = (int)(0x7fffffff / (longlong)iVar3);
   iVar3 = 0xffffff;
   if (iVar4 < 0xffffff) {
     iVar3 = iVar4;
   }
-  param_2->NL[1] = iVar3;
-  iVar4 = param_2->NoiseLevelBias[2] + param_1[2];
-  iVar3 = param_2->NL[2];
+  psSilk_VAD->NL[1] = iVar3;
+  iVar4 = psSilk_VAD->NoiseLevelBias[2] + pX[2];
+  iVar3 = psSilk_VAD->NL[2];
   if (iVar4 < 0) {
     iVar4 = 0x7fffffff;
   }
@@ -468,17 +465,17 @@ void __cdecl silk_VAD_GetNoiseLevels(int *param_1,silk_VAD_state *param_2)
   if (iVar5 < iVar3) {
     sVar7 = (short)iVar3;
   }
-  iVar3 = (int)((ulonglong)((longlong)sVar7 * (longlong)(iVar2 - param_2->inv_NL[2])) >> 0x10) +
-          param_2->inv_NL[2];
-  param_2->inv_NL[2] = iVar3;
+  iVar3 = (int)((ulonglong)((longlong)sVar7 * (longlong)(iVar2 - psSilk_VAD->inv_NL[2])) >> 0x10) +
+          psSilk_VAD->inv_NL[2];
+  psSilk_VAD->inv_NL[2] = iVar3;
   iVar4 = (int)(0x7fffffff / (longlong)iVar3);
   iVar3 = 0xffffff;
   if (iVar4 < 0xffffff) {
     iVar3 = iVar4;
   }
-  param_2->NL[2] = iVar3;
-  iVar4 = param_1[3] + param_2->NoiseLevelBias[3];
-  iVar3 = param_2->NL[3];
+  psSilk_VAD->NL[2] = iVar3;
+  iVar4 = pX[3] + psSilk_VAD->NoiseLevelBias[3];
+  iVar3 = psSilk_VAD->NL[3];
   if (iVar4 < 0) {
     iVar4 = 0x7fffffff;
   }
@@ -496,15 +493,15 @@ void __cdecl silk_VAD_GetNoiseLevels(int *param_1,silk_VAD_state *param_2)
   if (iVar5 < iVar6) {
     uVar8 = (ulonglong)(ushort)iVar6;
   }
-  iVar3 = (int)((ulonglong)((longlong)(iVar2 - param_2->inv_NL[3]) * (longlong)(short)uVar8) >> 0x10
-               ) + param_2->inv_NL[3];
-  param_2->inv_NL[3] = iVar3;
+  iVar3 = (int)((ulonglong)((longlong)(iVar2 - psSilk_VAD->inv_NL[3]) * (longlong)(short)uVar8) >>
+               0x10) + psSilk_VAD->inv_NL[3];
+  psSilk_VAD->inv_NL[3] = iVar3;
   iVar5 = (int)(0x7fffffff / (longlong)iVar3);
   iVar3 = 0xffffff;
   if (iVar5 < 0xffffff) {
     iVar3 = iVar5;
   }
-  param_2->NL[3] = iVar3;
+  psSilk_VAD->NL[3] = iVar3;
   return;
 }
 

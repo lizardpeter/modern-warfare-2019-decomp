@@ -4,22 +4,23 @@
 
 bdRelayInitAck * __thiscall
 bdRelayInitAck::bdRelayInitAck
-          (bdRelayInitAck *this,bdRelayJoinData *param_1,uchar *param_2,uchar *param_3)
+          (bdRelayInitAck *this,bdRelayJoinData *relayJoinData,uchar *clientRandom,
+          uchar *serverRandom)
 
 {
   undefined8 uVar1;
   
   bdRelayBasePacket::bdRelayBasePacket((bdRelayBasePacket *)this,BD_RELAY_PACKET_INIT_ACK,0x10);
-  this->m_joinData = param_1;
+  this->m_joinData = relayJoinData;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_2 != (uchar *)0x0) {
-    uVar1 = *(undefined8 *)(param_2 + 8);
-    *(undefined8 *)this->m_clientRandom = *(undefined8 *)param_2;
+  if (clientRandom != (uchar *)0x0) {
+    uVar1 = *(undefined8 *)(clientRandom + 8);
+    *(undefined8 *)this->m_clientRandom = *(undefined8 *)clientRandom;
     *(undefined8 *)(this->m_clientRandom + 8) = uVar1;
   }
-  if (param_3 != (uchar *)0x0) {
-    uVar1 = *(undefined8 *)(param_3 + 8);
-    *(undefined8 *)this->m_serverRandom = *(undefined8 *)param_3;
+  if (serverRandom != (uchar *)0x0) {
+    uVar1 = *(undefined8 *)(serverRandom + 8);
+    *(undefined8 *)this->m_serverRandom = *(undefined8 *)serverRandom;
     *(undefined8 *)(this->m_serverRandom + 8) = uVar1;
   }
   return this;
@@ -30,29 +31,28 @@ bdRelayInitAck::bdRelayInitAck
 
 bool __thiscall
 bdRelayInitAck::serialize
-          (bdRelayInitAck *this,void *param_1,uint param_2,uint param_3,uint *param_4,uchar *param_5
-          )
+          (bdRelayInitAck *this,void *data,uint dataSize,uint offset,uint *newOffset,uchar *hmacKey)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdRelayBasePacket::serializeHeader
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+                    ((bdRelayBasePacket *)this,data,dataSize,offset,local_res20);
   if (bVar1) {
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_clientRandom,0x10);
+                      (data,dataSize,local_res20[0],local_res20,this->m_clientRandom,0x10);
     if (bVar1) {
       bVar1 = bdBytePacker::appendBuffer
-                        (param_1,param_2,local_res20[0],local_res20,this->m_serverRandom,0x10);
+                        (data,dataSize,local_res20[0],local_res20,this->m_serverRandom,0x10);
       if (bVar1) {
         bVar1 = bdRelayJoinData::serializeEncrypted
-                          (this->m_joinData,param_1,param_2,local_res20[0],local_res20);
+                          (this->m_joinData,data,dataSize,local_res20[0],local_res20);
         if (bVar1) {
           bVar1 = bdRelayBasePacket::sign
-                            ((bdRelayBasePacket *)this,param_1,param_2,local_res20[0] - param_3,
-                             param_3,local_res20,param_5);
+                            ((bdRelayBasePacket *)this,data,dataSize,local_res20[0] - offset,offset,
+                             local_res20,hmacKey);
           if (bVar1) {
             bVar1 = true;
             goto LAB_1437726fb;
@@ -64,9 +64,9 @@ bdRelayInitAck::serialize
   bVar1 = false;
 LAB_1437726fb:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -75,24 +75,24 @@ LAB_1437726fb:
 
 bool __thiscall
 bdRelayInitAck::deserialize
-          (bdRelayInitAck *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayInitAck *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
-  bVar1 = bdRelayBasePacket::deserialize
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+  local_res20[0] = offset;
+  bVar1 = bdRelayBasePacket::deserialize((bdRelayBasePacket *)this,data,dataSize,offset,local_res20)
+  ;
   if (bVar1) {
     bVar1 = bdBytePacker::removeBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_clientRandom,0x10);
+                      (data,dataSize,local_res20[0],local_res20,this->m_clientRandom,0x10);
     if (bVar1) {
       bVar1 = bdBytePacker::removeBuffer
-                        (param_1,param_2,local_res20[0],local_res20,this->m_serverRandom,0x10);
+                        (data,dataSize,local_res20[0],local_res20,this->m_serverRandom,0x10);
       if (bVar1) {
         bVar1 = bdRelayJoinData::deserializeEncrypted
-                          (this->m_joinData,param_1,param_2,local_res20[0],local_res20);
+                          (this->m_joinData,data,dataSize,local_res20[0],local_res20);
         if (bVar1) {
           bVar1 = true;
           goto LAB_143772591;
@@ -103,9 +103,9 @@ bdRelayInitAck::deserialize
   bVar1 = false;
 LAB_143772591:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -114,13 +114,14 @@ LAB_143772591:
 
 bool __thiscall
 bdRelayInitAck::verifyHmac
-          (bdRelayInitAck *this,void *param_1,uint param_2,uint param_3,uchar *param_4)
+          (bdRelayInitAck *this,void *data,uint dataSize,uint payloadSize,uchar *hmacKey)
 
 {
   bool bVar1;
   
   *(undefined1 *)&this->_padding_ = 1;
-  bVar1 = bdRelayBasePacket::verifyHmac((bdRelayBasePacket *)this,param_1,param_2,param_3,param_4);
+  bVar1 = bdRelayBasePacket::verifyHmac((bdRelayBasePacket *)this,data,dataSize,payloadSize,hmacKey)
+  ;
   return bVar1;
 }
 

@@ -28,7 +28,7 @@ bdAchievementArchetypeParameter::bdAchievementArchetypeParameter
 
 bdAchievementArchetypeParameter * __thiscall
 bdAchievementArchetypeParameter::bdAchievementArchetypeParameter
-          (bdAchievementArchetypeParameter *this,ulong64 param_1,ulong64 param_2)
+          (bdAchievementArchetypeParameter *this,ulong64 key,ulong64 value)
 
 {
   int in_R9D;
@@ -42,8 +42,8 @@ bdAchievementArchetypeParameter::bdAchievementArchetypeParameter
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_key = param_1;
-  this->m_value = param_2;
+  this->m_key = key;
+  this->m_value = value;
   return this;
 }
 
@@ -70,10 +70,10 @@ ulong64 __thiscall bdAchievementArchetypeParameter::getValue(bdAchievementArchet
 
 bool __thiscall
 bdAchievementArchetypeParameter::operator==
-          (bdAchievementArchetypeParameter *this,bdAchievementArchetypeParameter *param_1)
+          (bdAchievementArchetypeParameter *this,bdAchievementArchetypeParameter *rhs)
 
 {
-  if ((this->m_key == param_1->m_key) && (this->m_value == param_1->m_value)) {
+  if ((this->m_key == rhs->m_key) && (this->m_value == rhs->m_value)) {
     return true;
   }
   return false;
@@ -84,10 +84,10 @@ bdAchievementArchetypeParameter::operator==
 
 bool __thiscall
 bdAchievementArchetypeParameter::operator!=
-          (bdAchievementArchetypeParameter *this,bdAchievementArchetypeParameter *param_1)
+          (bdAchievementArchetypeParameter *this,bdAchievementArchetypeParameter *rhs)
 
 {
-  if ((this->m_key == param_1->m_key) && (this->m_value == param_1->m_value)) {
+  if ((this->m_key == rhs->m_key) && (this->m_value == rhs->m_value)) {
     return false;
   }
   return true;
@@ -98,7 +98,7 @@ bdAchievementArchetypeParameter::operator!=
 
 bool __thiscall
 bdAchievementArchetypeParameter::serialize
-          (bdAchievementArchetypeParameter *this,bdStructBufferSerializer *param_1)
+          (bdAchievementArchetypeParameter *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -112,14 +112,14 @@ bdAchievementArchetypeParameter::serialize
 
 bool __thiscall
 bdAchievementArchetypeParameter::deserialize
-          (bdAchievementArchetypeParameter *this,bdStructBufferDeserializer *param_1)
+          (bdAchievementArchetypeParameter *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,1,&this->m_key);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,1,&this->m_key);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,&this->m_value);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,&this->m_value);
     if (bVar1) {
       return true;
     }

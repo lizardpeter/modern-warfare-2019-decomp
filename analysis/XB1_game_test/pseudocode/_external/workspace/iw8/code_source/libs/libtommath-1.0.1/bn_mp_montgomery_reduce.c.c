@@ -2,7 +2,7 @@
 
 // 1437B8BC0  mp_montgomery_reduce  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_montgomery_reduce.c:21)
 
-int __cdecl mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param_3)
+int __cdecl mp_montgomery_reduce(mp_int *x,mp_int *n,uint rho)
 
 {
   int iVar1;
@@ -15,32 +15,32 @@ int __cdecl mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param_3)
   int iVar8;
   longlong lVar9;
   
-  iVar3 = param_2->used * 2 + 1;
-  if ((iVar3 < 0x200) && (param_2->used < 0x100)) {
-    iVar2 = fast_mp_montgomery_reduce(param_1,param_2,param_3);
+  iVar3 = n->used * 2 + 1;
+  if ((iVar3 < 0x200) && (n->used < 0x100)) {
+    iVar2 = fast_mp_montgomery_reduce(x,n,rho);
   }
-  else if ((iVar3 <= param_1->alloc) || (iVar2 = mp_grow(param_1,iVar3), iVar2 == 0)) {
-    param_1->used = iVar3;
+  else if ((iVar3 <= x->alloc) || (iVar2 = mp_grow(x,iVar3), iVar2 == 0)) {
+    x->used = iVar3;
     iVar2 = 0;
-    iVar3 = param_2->used;
+    iVar3 = n->used;
     if (0 < iVar3) {
       lVar9 = 0;
       do {
         uVar6 = 0;
-        puVar7 = param_2->dp;
+        puVar7 = n->dp;
         iVar8 = 0;
-        iVar1 = *(int *)(lVar9 + (longlong)param_1->dp);
-        puVar4 = param_1->dp + iVar2;
+        iVar1 = *(int *)(lVar9 + (longlong)x->dp);
+        puVar4 = x->dp + iVar2;
         if (0 < iVar3) {
           do {
             iVar8 = iVar8 + 1;
             uVar5 = *puVar7;
             puVar7 = puVar7 + 1;
-            uVar6 = (ulonglong)uVar5 * (ulonglong)(iVar1 * param_3 & 0xfffffff) + (ulonglong)*puVar4
-                    + (uVar6 & 0xffffffff);
+            uVar6 = (ulonglong)uVar5 * (ulonglong)(iVar1 * rho & 0xfffffff) + (ulonglong)*puVar4 +
+                    (uVar6 & 0xffffffff);
             *puVar4 = (uint)uVar6 & 0xfffffff;
             puVar4 = puVar4 + 1;
-            iVar3 = param_2->used;
+            iVar3 = n->used;
             uVar6 = uVar6 >> 0x1c;
           } while (iVar8 < iVar3);
         }
@@ -51,20 +51,20 @@ int __cdecl mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param_3)
             uVar6 = (ulonglong)(uVar5 >> 0x1c);
             puVar4 = puVar4 + 1;
           } while (uVar5 >> 0x1c != 0);
-          iVar3 = param_2->used;
+          iVar3 = n->used;
         }
         iVar2 = iVar2 + 1;
         lVar9 = lVar9 + 4;
       } while (iVar2 < iVar3);
     }
-    mp_clamp(param_1);
-    mp_rshd(param_1,param_2->used);
-    iVar3 = mp_cmp_mag(param_1,param_2);
+    mp_clamp(x);
+    mp_rshd(x,n->used);
+    iVar3 = mp_cmp_mag(x,n);
     if (iVar3 == -1) {
       iVar2 = 0;
     }
     else {
-      iVar2 = s_mp_sub(param_1,param_2,param_1);
+      iVar2 = s_mp_sub(x,n,x);
     }
   }
   return iVar2;

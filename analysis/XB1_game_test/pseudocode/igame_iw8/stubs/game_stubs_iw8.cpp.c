@@ -7,7 +7,7 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_GameInterface_InitPlayerStateGameData(playerState_s *param_1)
+void __cdecl BG_GameInterface_InitPlayerStateGameData(playerState_s *ps)
 
 {
   return;
@@ -21,7 +21,7 @@ void __cdecl BG_GameInterface_InitPlayerStateGameData(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_IsBlindFiring(playerState_s *param_1)
+bool __cdecl BG_GameInterface_IsBlindFiring(playerState_s *ps)
 
 {
   return false;
@@ -49,7 +49,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_CanBlindfire(playerState_s *param_1)
+bool __cdecl BG_GameInterface_CanBlindfire(playerState_s *ps)
 
 {
   return false;
@@ -63,7 +63,7 @@ bool __cdecl BG_GameInterface_CanBlindfire(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_LadderDisallowed(playerState_s *param_1)
+bool __cdecl BG_GameInterface_LadderDisallowed(playerState_s *ps)
 
 {
   return false;
@@ -77,7 +77,7 @@ bool __cdecl BG_GameInterface_LadderDisallowed(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_GameInterface_AddFiringAimSpreadScale(playerState_s *param_1)
+void __cdecl BG_GameInterface_AddFiringAimSpreadScale(playerState_s *ps)
 
 {
   return;
@@ -93,7 +93,8 @@ void __cdecl BG_GameInterface_AddFiringAimSpreadScale(playerState_s *param_1)
 
 void __cdecl
 BG_GameInterface_ModifyAimSpreadScales
-          (playerState_s *param_1,float *param_2,float *param_3,float *param_4)
+          (playerState_s *ps,float *staticSpreadScale,float *moveSpreadScale,
+          float *spreadOverrideScale)
 
 {
   return;
@@ -112,7 +113,7 @@ BG_GameInterface_ModifyAimSpreadScales
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_GameInterface_WeaponFireDisabled(pmove_t *param_1)
+bool __cdecl PM_GameInterface_WeaponFireDisabled(pmove_t *pm)
 
 {
   return false;
@@ -131,7 +132,7 @@ bool __cdecl PM_GameInterface_WeaponFireDisabled(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_GameInterface_ContextMount_Finalize(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_GameInterface_ContextMount_Finalize(pmove_t *pm,pml_t *pml)
 
 {
   return;
@@ -150,7 +151,7 @@ void __cdecl PM_GameInterface_ContextMount_Finalize(pmove_t *param_1,pml_t *para
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_GameInterface_AddWeaponDelay(pmove_t *param_1,PlayerHandIndex param_2)
+void __cdecl PM_GameInterface_AddWeaponDelay(pmove_t *pm,PlayerHandIndex hand)
 
 {
   return;
@@ -169,7 +170,7 @@ void __cdecl PM_GameInterface_AddWeaponDelay(pmove_t *param_1,PlayerHandIndex pa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_GameInterface_UpdateViewClamp(pmove_t *param_1)
+void __cdecl PM_GameInterface_UpdateViewClamp(pmove_t *pm)
 
 {
   return;
@@ -189,7 +190,8 @@ void __cdecl PM_GameInterface_UpdateViewClamp(pmove_t *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-PM_GameInterface_Slide_IsTimeToEndSlide(pmove_t *param_1,int param_2,int *param_3,bool *param_4)
+PM_GameInterface_Slide_IsTimeToEndSlide
+          (pmove_t *pm,int slideTime,int *outTimeRemaining,bool *outShouldEnd)
 
 {
   return false;
@@ -208,7 +210,7 @@ PM_GameInterface_Slide_IsTimeToEndSlide(pmove_t *param_1,int param_2,int *param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_GameInterface_Slide_UpdateMovement(pmove_t *param_1)
+bool __cdecl PM_GameInterface_Slide_UpdateMovement(pmove_t *pm)
 
 {
   return false;
@@ -217,7 +219,7 @@ bool __cdecl PM_GameInterface_Slide_UpdateMovement(pmove_t *param_1)
 
 // 140B2BC00  PM_GameInterface_GetLongSlideSlopeFrictionScale  (igame_iw8/stubs/game_stubs_iw8.cpp:59)
 
-float __cdecl PM_GameInterface_GetLongSlideSlopeFrictionScale(int param_1)
+float __cdecl PM_GameInterface_GetLongSlideSlopeFrictionScale(int surfaceIndex)
 
 {
   return 0.0;
@@ -236,7 +238,7 @@ float __cdecl PM_GameInterface_GetLongSlideSlopeFrictionScale(int param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_GameInterface_Slide_FrictionScale(pmove_t *param_1,pml_t *param_2,float *param_3)
+bool __cdecl PM_GameInterface_Slide_FrictionScale(pmove_t *pm,pml_t *pml,float *outScale)
 
 {
   return false;
@@ -256,8 +258,7 @@ bool __cdecl PM_GameInterface_Slide_FrictionScale(pmove_t *param_1,pml_t *param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-PM_GameInterface_Accelerate
-          (pmove_t *param_1,pml_t *param_2,vec3_t *param_3,float param_4,float param_5)
+PM_GameInterface_Accelerate(pmove_t *pm,pml_t *pml,vec3_t *wishdir,float wishspeed,float accel)
 
 {
   return false;
@@ -276,7 +277,7 @@ PM_GameInterface_Accelerate
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_GameInterface_SendEmptyOffhandEvent(pmove_t *param_1,OffhandSlot param_2)
+bool __cdecl PM_GameInterface_SendEmptyOffhandEvent(pmove_t *pm,OffhandSlot slot)
 
 {
   return false;
@@ -295,7 +296,7 @@ bool __cdecl PM_GameInterface_SendEmptyOffhandEvent(pmove_t *param_1,OffhandSlot
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_GameInterface_Weapon_ButtonJustPressed(pmove_t *param_1,OffhandSlot *param_2)
+bool __cdecl PM_GameInterface_Weapon_ButtonJustPressed(pmove_t *pm,OffhandSlot *outOffHandSlot)
 
 {
   return false;
@@ -311,7 +312,7 @@ bool __cdecl PM_GameInterface_Weapon_ButtonJustPressed(pmove_t *param_1,OffhandS
 
 bool __cdecl
 BG_GameInterface_GetOffhandClass
-          (playerState_s *param_1,OffhandSlot param_2,BgWeaponMap *param_3,OffhandClass *param_4)
+          (playerState_s *ps,OffhandSlot slot,BgWeaponMap *weaponMap,OffhandClass *outOffhandClass)
 
 {
   return false;
@@ -327,7 +328,7 @@ BG_GameInterface_GetOffhandClass
 
 void __cdecl
 BG_GameInterface_ModifySpreadForWeapon
-          (playerState_s *param_1,Weapon *param_2,float *param_3,float *param_4)
+          (playerState_s *ps,Weapon *r_weapon,float *minSpread,float *maxSpread)
 
 {
   return;
@@ -342,7 +343,7 @@ BG_GameInterface_ModifySpreadForWeapon
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_GameInterface_ModifyRateOfFireForWeapon(playerState_s *param_1,Weapon *param_2,float *param_3)
+BG_GameInterface_ModifyRateOfFireForWeapon(playerState_s *ps,Weapon *r_weapon,float *rateofFire)
 
 {
   return;
@@ -356,7 +357,7 @@ BG_GameInterface_ModifyRateOfFireForWeapon(playerState_s *param_1,Weapon *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_CalculateWeaponMovement_BaseStance(playerState_s *param_1)
+bool __cdecl BG_GameInterface_CalculateWeaponMovement_BaseStance(playerState_s *ps)
 
 {
   return true;
@@ -366,7 +367,8 @@ bool __cdecl BG_GameInterface_CalculateWeaponMovement_BaseStance(playerState_s *
 // 140B2B620  BG_GameInterface_PlayerWeaponGetCycleSlot  (igame_iw8/stubs/game_stubs_iw8.cpp:68)
 
 bool __cdecl
-BG_GameInterface_PlayerWeaponGetCycleSlot(WeaponSlot param_1,int param_2,WeaponSlot *param_3)
+BG_GameInterface_PlayerWeaponGetCycleSlot
+          (WeaponSlot currentSlot,int cycleSlot,WeaponSlot *outNeededSlot)
 
 {
   return false;
@@ -375,7 +377,8 @@ BG_GameInterface_PlayerWeaponGetCycleSlot(WeaponSlot param_1,int param_2,WeaponS
 
 // 140B2B640  BG_GameInterface_TurretUpdateHeat  (igame_iw8/stubs/game_stubs_iw8.cpp:69)
 
-void __cdecl BG_GameInterface_TurretUpdateHeat(LerpEntityStateTurret *param_1,float param_2)
+void __cdecl
+BG_GameInterface_TurretUpdateHeat(LerpEntityStateTurret *turretLerp,float turretHeatLevel)
 
 {
   return;
@@ -385,7 +388,7 @@ void __cdecl BG_GameInterface_TurretUpdateHeat(LerpEntityStateTurret *param_1,fl
 // 140B2B6C0  BG_GameInterface_VehicleUpdateHealthRatio  (igame_iw8/stubs/game_stubs_iw8.cpp:70)
 
 void __cdecl
-BG_GameInterface_VehicleUpdateHealthRatio(LerpEntityStateVehicle *param_1,float param_2)
+BG_GameInterface_VehicleUpdateHealthRatio(LerpEntityStateVehicle *vehicleLerp,float healthRatio)
 
 {
   return;
@@ -394,7 +397,7 @@ BG_GameInterface_VehicleUpdateHealthRatio(LerpEntityStateVehicle *param_1,float 
 
 // 140B2B690  BG_GameInterface_VehicleGetHealthRatio  (igame_iw8/stubs/game_stubs_iw8.cpp:71)
 
-float __cdecl BG_GameInterface_VehicleGetHealthRatio(LerpEntityStateVehicle *param_1)
+float __cdecl BG_GameInterface_VehicleGetHealthRatio(LerpEntityStateVehicle *vehicleLerp)
 
 {
   return 0.0;
@@ -408,7 +411,7 @@ float __cdecl BG_GameInterface_VehicleGetHealthRatio(LerpEntityStateVehicle *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_ShouldAllowJog(playerState_s *param_1)
+bool __cdecl BG_GameInterface_ShouldAllowJog(playerState_s *ps)
 
 {
   return true;
@@ -427,7 +430,7 @@ bool __cdecl BG_GameInterface_ShouldAllowJog(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_UpdateMovementDir(pmove_t *param_1,pml_t *param_2,int param_3)
+bool __cdecl BG_GameInterface_UpdateMovementDir(pmove_t *pm,pml_t *pml,int clampOnly)
 
 {
   return false;
@@ -458,8 +461,8 @@ bool __cdecl BG_GameInterface_UpdateMovementDir(pmove_t *param_1,pml_t *param_2,
 
 bool __cdecl
 BG_GameInterface_HandleAimSet
-          (characterInfo_t *param_1,lerpFrame_t *param_2,DObj *param_3,XAnimTree *param_4,
-          PlayerAnimScript *param_5,float param_6)
+          (characterInfo_t *ci,lerpFrame_t *lf,DObj *obj,XAnimTree *pAnimTree,
+          PlayerAnimScript *scriptData,float fGoalTime)
 
 {
   return false;
@@ -483,7 +486,7 @@ BG_GameInterface_HandleAimSet
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_UpdateAimAnimBlends(characterInfo_t *param_1,entityState_t *param_2)
+bool __cdecl BG_GameInterface_UpdateAimAnimBlends(characterInfo_t *ci,entityState_t *es)
 
 {
   return false;
@@ -492,7 +495,7 @@ bool __cdecl BG_GameInterface_UpdateAimAnimBlends(characterInfo_t *param_1,entit
 
 // 140B2B600  BG_GameInterface_ParseAnimFlags  (igame_iw8/stubs/game_stubs_iw8.cpp:77)
 
-bool __cdecl BG_GameInterface_ParseAnimFlags(char *param_1,PlayerAnimEntry *param_2)
+bool __cdecl BG_GameInterface_ParseAnimFlags(char *token,PlayerAnimEntry *commandAnim)
 
 {
   return false;
@@ -508,7 +511,7 @@ bool __cdecl BG_GameInterface_ParseAnimFlags(char *param_1,PlayerAnimEntry *para
 
 void __cdecl
 BG_GameInterface_InteractionAnims_AdjustAnimMoveSpeedVelocity
-          (BgHandler *param_1,playerState_s *param_2,vec3_t *param_3)
+          (BgHandler *handler,playerState_s *ps,vec3_t *outVelocity)
 
 {
   return;
@@ -534,8 +537,8 @@ BG_GameInterface_InteractionAnims_AdjustAnimMoveSpeedVelocity
 
 bool __cdecl
 BG_GameInterface_InteractionAnims_GetSyncedAnimTime
-          (PlayerAnimEntry *param_1,characterInfo_t *param_2,lerpFrame_t *param_3,
-          entityState_t *param_4,float *param_5)
+          (PlayerAnimEntry *anim,characterInfo_t *ci,lerpFrame_t *lf,entityState_t *es,
+          float *outAnimTime)
 
 {
   return false;
@@ -561,7 +564,7 @@ BG_GameInterface_InteractionAnims_GetSyncedAnimTime
 
 void __cdecl
 BG_GameInterface_InteractionAnims_GetSyncedEntNumForIdleTwitches
-          (characterInfo_t *param_1,entityState_t *param_2,short *param_3)
+          (characterInfo_t *ci,entityState_t *es,short *outEntNum)
 
 {
   return;
@@ -577,7 +580,7 @@ BG_GameInterface_InteractionAnims_GetSyncedEntNumForIdleTwitches
 
 bool __cdecl
 BG_GameInterface_InteractionAnims_AllowedToPlayAnimScript
-          (PlayerAnimEntry *param_1,playerState_s *param_2)
+          (PlayerAnimEntry *animEntry,playerState_s *ps)
 
 {
   return true;
@@ -593,7 +596,7 @@ BG_GameInterface_InteractionAnims_AllowedToPlayAnimScript
 
 bool __cdecl
 BG_GameInterface_InteractionAnims_AllowedToPlayAnimScriptEvent
-          (int param_1,PlayerAnimEntry *param_2,playerState_s *param_3)
+          (int playerAnimScriptEventType,PlayerAnimEntry *animEntry,playerState_s *ps)
 
 {
   return true;
@@ -609,8 +612,8 @@ BG_GameInterface_InteractionAnims_AllowedToPlayAnimScriptEvent
 
 void __cdecl
 BG_GameInterface_InteractionAnims_AnimScriptAnimation
-          (PlayerAnimEntry *param_1,BgHandler *param_2,playerState_s *param_3,aistateEnum_t param_4,
-          int param_5,int param_6,int param_7)
+          (PlayerAnimEntry *animEntry,BgHandler *handler,playerState_s *ps,aistateEnum_t state,
+          int codeMoveType,int force,int turn)
 
 {
   return;
@@ -626,8 +629,8 @@ BG_GameInterface_InteractionAnims_AnimScriptAnimation
 
 void __cdecl
 BG_GameInterface_InteractionAnims_AnimScriptEvent
-          (PlayerAnimEntry *param_1,BgHandler *param_2,playerState_s *param_3,int param_4,
-          int param_5,int param_6,uint *param_7)
+          (PlayerAnimEntry *animEntry,BgHandler *handler,playerState_s *ps,int event,int isContinue,
+          int force,uint *holdrand)
 
 {
   return;
@@ -648,8 +651,8 @@ BG_GameInterface_InteractionAnims_AnimScriptEvent
 
 void __cdecl
 PM_GameInterface_ContextMount_TryMountEdge
-          (pmove_t *param_1,pml_t *param_2,MountSurfaceProperties *param_3,bool param_4,
-          ContextMountState *param_5)
+          (pmove_t *pm,pml_t *pml,MountSurfaceProperties *mountProperties,bool foundEdge,
+          ContextMountState *inOutMountState)
 
 {
   return;
@@ -673,8 +676,7 @@ PM_GameInterface_ContextMount_TryMountEdge
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl
-BG_GameInterface_UpdateCustomNodeParameters(characterInfo_t *param_1,entityState_t *param_2)
+void __cdecl BG_GameInterface_UpdateCustomNodeParameters(characterInfo_t *ci,entityState_t *es)
 
 {
   return;
@@ -687,10 +689,11 @@ BG_GameInterface_UpdateCustomNodeParameters(characterInfo_t *param_1,entityState
 
 BgVehiclePhysics * __cdecl
 BG_GameInterface_VehiclePhysics_Allocate
-          (BgVehiclePhysics *param_1,uchar *param_2,uint param_3,uint param_4,uint param_5)
+          (BgVehiclePhysics *prevInstance,uchar *buffer,uint maxBufferSize,uint vehType,uint profile
+          )
 
 {
-  return param_1;
+  return prevInstance;
 }
 
 
@@ -700,11 +703,11 @@ BG_GameInterface_VehiclePhysics_Allocate
 
 BgVehiclePhysicsComponent * __cdecl
 BG_GameInterface_VehiclePhysics_AllocateComponent
-          (BgVehiclePhysicsComponent *param_1,uchar *param_2,uint param_3,BgVehiclePhysics *param_4,
-          uint param_5)
+          (BgVehiclePhysicsComponent *prevInstance,uchar *buffer,uint maxBufferSize,
+          BgVehiclePhysics *vehObj,uint componentType)
 
 {
-  return param_1;
+  return prevInstance;
 }
 
 
@@ -715,7 +718,7 @@ BG_GameInterface_VehiclePhysics_AllocateComponent
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_HasCustomBulletTargetLogic(playerState_s *param_1)
+bool __cdecl BG_GameInterface_HasCustomBulletTargetLogic(playerState_s *ps)
 
 {
   return false;
@@ -727,7 +730,7 @@ bool __cdecl BG_GameInterface_HasCustomBulletTargetLogic(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 BgVehiclePhysics * __cdecl
-BG_GameInterface_CreateAircraft(uchar *param_1,uint param_2,uint param_3,uint param_4)
+BG_GameInterface_CreateAircraft(uchar *buffer,uint maxBufferSize,uint vehType,uint profile)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -741,7 +744,7 @@ BG_GameInterface_CreateAircraft(uchar *param_1,uint param_2,uint param_3,uint pa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 BgVehiclePhysics * __cdecl
-BG_GameInterface_CreateSeacraft(uchar *param_1,uint param_2,uint param_3,uint param_4)
+BG_GameInterface_CreateSeacraft(uchar *buffer,uint maxBufferSize,uint vehType,uint profile)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -752,7 +755,7 @@ BG_GameInterface_CreateSeacraft(uchar *param_1,uint param_2,uint param_3,uint pa
 
 // 140B2B4D0  BG_GameInterface_GetAnimConditionString  (igame_iw8/stubs/game_stubs_iw8.cpp:125)
 
-char * __cdecl BG_GameInterface_GetAnimConditionString(int param_1,int param_2)
+char * __cdecl BG_GameInterface_GetAnimConditionString(int condition,int value)
 
 {
   return (char *)0x0;
@@ -774,7 +777,7 @@ char * __cdecl BG_GameInterface_GetAnimConditionString(int param_1,int param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_GameInterface_AnimUpdatePlayerStateConditions(characterInfo_t *param_1)
+void __cdecl BG_GameInterface_AnimUpdatePlayerStateConditions(characterInfo_t *ci)
 
 {
   return;
@@ -796,7 +799,7 @@ void __cdecl BG_GameInterface_AnimUpdatePlayerStateConditions(characterInfo_t *p
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_GameInterface_AnimPlayerConditions(characterInfo_t *param_1)
+void __cdecl BG_GameInterface_AnimPlayerConditions(characterInfo_t *ci)
 
 {
   return;
@@ -815,7 +818,7 @@ void __cdecl BG_GameInterface_AnimPlayerConditions(characterInfo_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_UpdatePlayerMoveCollide(pmove_t *param_1,pml_t *param_2)
+bool __cdecl BG_GameInterface_UpdatePlayerMoveCollide(pmove_t *pm,pml_t *pml)
 
 {
   return false;
@@ -839,7 +842,7 @@ bool __cdecl BG_GameInterface_UpdatePlayerMoveCollide(pmove_t *param_1,pml_t *pa
 
 void __cdecl
 BG_GameInterface_PlayerAngles
-          (characterInfo_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (characterInfo_t *ci,vec3_t *headAngles,vec3_t *torsoAngles,vec3_t *legsAngles)
 
 {
   return;
@@ -853,7 +856,7 @@ BG_GameInterface_PlayerAngles
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_IsTakedownPending(playerState_s *param_1)
+bool __cdecl BG_GameInterface_IsTakedownPending(playerState_s *ps)
 
 {
   return false;
@@ -873,7 +876,7 @@ bool __cdecl BG_GameInterface_IsTakedownPending(playerState_s *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-PM_GameInterface_CheckForMeleeAction(pmove_t *param_1,pml_t *param_2,int param_3,uint *param_4)
+PM_GameInterface_CheckForMeleeAction(pmove_t *pm,pml_t *pml,int delayedAction,uint *holdrand)
 
 {
   return;
@@ -892,7 +895,7 @@ PM_GameInterface_CheckForMeleeAction(pmove_t *param_1,pml_t *param_2,int param_3
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_GameInterface_MeleeActionUpdate(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_GameInterface_MeleeActionUpdate(pmove_t *pm,pml_t *pml)
 
 {
   return;
@@ -901,7 +904,7 @@ void __cdecl PM_GameInterface_MeleeActionUpdate(pmove_t *param_1,pml_t *param_2)
 
 // 140B2B510  BG_GameInterface_HasFastReloadPerkVariant  (igame_iw8/stubs/game_stubs_iw8.cpp:144)
 
-bool __cdecl BG_GameInterface_HasFastReloadPerkVariant(bitarray<64> *param_1)
+bool __cdecl BG_GameInterface_HasFastReloadPerkVariant(bitarray<64> *perks)
 
 {
   return false;
@@ -916,7 +919,7 @@ bool __cdecl BG_GameInterface_HasFastReloadPerkVariant(bitarray<64> *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 float __cdecl
-BG_GameInterface_ApplyFastReloadPerkVariantScaling(playerState_s *param_1,float param_2)
+BG_GameInterface_ApplyFastReloadPerkVariantScaling(playerState_s *ps,float reloadTimeScale)
 
 {
   return 0.0;
@@ -927,7 +930,7 @@ BG_GameInterface_ApplyFastReloadPerkVariantScaling(playerState_s *param_1,float 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_ServerMP_RegisterGraphics(LocalClientNum_t param_1)
+void __cdecl CG_GameInterface_ServerMP_RegisterGraphics(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -938,7 +941,7 @@ void __cdecl CG_GameInterface_ServerMP_RegisterGraphics(LocalClientNum_t param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_ViewSP_DrawActiveFrame(LocalClientNum_t param_1)
+void __cdecl CG_GameInterface_ViewSP_DrawActiveFrame(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -949,7 +952,7 @@ void __cdecl CG_GameInterface_ViewSP_DrawActiveFrame(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_ViewMP_DrawActiveFrame(LocalClientNum_t param_1)
+void __cdecl CG_GameInterface_ViewMP_DrawActiveFrame(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -958,7 +961,7 @@ void __cdecl CG_GameInterface_ViewMP_DrawActiveFrame(LocalClientNum_t param_1)
 
 // 140B2B8F0  CG_GameInterface_SetGamerProfileDefaults  (igame_iw8/stubs/game_stubs_iw8.cpp:155)
 
-void __cdecl CG_GameInterface_SetGamerProfileDefaults(GamerSettingState *param_1)
+void __cdecl CG_GameInterface_SetGamerProfileDefaults(GamerSettingState *state)
 
 {
   return;
@@ -972,7 +975,7 @@ void __cdecl CG_GameInterface_SetGamerProfileDefaults(GamerSettingState *param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CG_GameInterface_HasEntityTypeEvolved(centity_t *param_1)
+int __cdecl CG_GameInterface_HasEntityTypeEvolved(centity_t *cent)
 
 {
   return 0;
@@ -985,7 +988,7 @@ int __cdecl CG_GameInterface_HasEntityTypeEvolved(centity_t *param_1)
 
 void __cdecl
 CG_GameInterface_View_OffsetFirstPersonView
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3)
+          (LocalClientNum_t localClientNum,vec3_t *inOutViewAngles,vec3_t *inOutViewOrigin)
 
 {
   return;
@@ -1000,7 +1003,7 @@ CG_GameInterface_View_OffsetFirstPersonView
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_PlayersMP_PreProcess(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_GameInterface_PlayersMP_PreProcess(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   return;
@@ -1017,7 +1020,7 @@ void __cdecl CG_GameInterface_PlayersMP_PreProcess(LocalClientNum_t param_1,cent
 
 void __cdecl
 CG_GameInterface_PlayAdditiveADSCoverAnims
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3,Weapon *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand,Weapon *weapon)
 
 {
   return;
@@ -1038,7 +1041,8 @@ CG_GameInterface_PlayAdditiveADSCoverAnims
 
 void __cdecl
 CG_GameInterface_SetSimulateBulletFirePelletData
-          (LocalClientNum_t param_1,SimulateBulletFirePelletData *param_2,playerState_s *param_3)
+          (LocalClientNum_t localClientNum,SimulateBulletFirePelletData *pelletData,
+          playerState_s *ps)
 
 {
   return;
@@ -1049,7 +1053,7 @@ CG_GameInterface_SetSimulateBulletFirePelletData
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_AllowedToDrawCrosshair(LocalClientNum_t param_1)
+bool __cdecl CG_GameInterface_AllowedToDrawCrosshair(LocalClientNum_t localClientNum)
 
 {
   return true;
@@ -1062,10 +1066,10 @@ bool __cdecl CG_GameInterface_AllowedToDrawCrosshair(LocalClientNum_t param_1)
 
 int __cdecl
 CG_GameInterface_GetImpactSoundHitLocation
-          (LocalClientNum_t param_1,int param_2,uint param_3,int param_4)
+          (LocalClientNum_t localClientNum,int targetEntityNum,uint impactFlags,int sndImpactLoc)
 
 {
-  return param_4;
+  return sndImpactLoc;
 }
 
 
@@ -1079,10 +1083,10 @@ CG_GameInterface_GetImpactSoundHitLocation
 
 int __cdecl
 CG_GameInterface_EntityMP_ShouldDelayEntityPacketPostPS
-          (LocalClientNum_t param_1,centity_t *param_2,int param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,int spaceshipDelayType)
 
 {
-  return param_3;
+  return spaceshipDelayType;
 }
 
 
@@ -1097,8 +1101,8 @@ CG_GameInterface_EntityMP_ShouldDelayEntityPacketPostPS
 
 bool __cdecl
 CG_GameInterface_CalcBulletEndPos
-          (SimulateBulletFirePelletData *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (SimulateBulletFirePelletData *pelletData,vec3_t *start,float range,vec3_t *outDir,
+          vec3_t *outEnd)
 
 {
   return false;
@@ -1112,7 +1116,7 @@ CG_GameInterface_CalcBulletEndPos
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_LUIDataBindingWeaponFrameUpdateBypass(playerState_s *param_1)
+bool __cdecl CG_GameInterface_LUIDataBindingWeaponFrameUpdateBypass(playerState_s *ps)
 
 {
   return false;
@@ -1123,7 +1127,7 @@ bool __cdecl CG_GameInterface_LUIDataBindingWeaponFrameUpdateBypass(playerState_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_GameInterface_DataBinding_Equipment_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_GameInterface_DataBinding_Equipment_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -1158,7 +1162,7 @@ void __cdecl LUI_GameInterface_DataBinding_Equipment_FrameUpdate(LocalClientNum_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_GameInterface_AircraftCameraUpdate(cg_t *param_1,centity_t *param_2,VehicleDef *param_3)
+CG_GameInterface_AircraftCameraUpdate(cg_t *cgameGlob,centity_t *cent,VehicleDef *vehDef)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1186,10 +1190,10 @@ CG_GameInterface_AircraftCameraUpdate(cg_t *param_1,centity_t *param_2,VehicleDe
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 VehicleType __cdecl
-CG_GameInterface_GetVehicleCameraUpdateType(LocalClientNum_t param_1,VehicleDef *param_2)
+CG_GameInterface_GetVehicleCameraUpdateType(LocalClientNum_t localClientNum,VehicleDef *vehDef)
 
 {
-  return param_2->type;
+  return vehDef->type;
 }
 
 
@@ -1207,7 +1211,7 @@ CG_GameInterface_GetVehicleCameraUpdateType(LocalClientNum_t param_1,VehicleDef 
 
 void __cdecl
 CG_GameInterface_SimulateBulletFirePellet_AddIgnoreEnts
-          (SimulateBulletFirePelletData *param_1,playerState_s *param_2,BulletFireParams *param_3)
+          (SimulateBulletFirePelletData *pelletFireData,playerState_s *ps,BulletFireParams *outBP)
 
 {
   return;
@@ -1220,7 +1224,7 @@ CG_GameInterface_SimulateBulletFirePellet_AddIgnoreEnts
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_GameInterface_UpdateWeaponViewmodelHand(LocalClientNum_t param_1,PlayerHandIndex param_2)
+CG_GameInterface_UpdateWeaponViewmodelHand(LocalClientNum_t localClientNum,PlayerHandIndex hand)
 
 {
   return;
@@ -1236,7 +1240,7 @@ CG_GameInterface_UpdateWeaponViewmodelHand(LocalClientNum_t param_1,PlayerHandIn
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CG_GameInterface_PlayerNameplates_SkipRender(LocalClientNum_t param_1,centity_t *param_2)
+CG_GameInterface_PlayerNameplates_SkipRender(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   return false;
@@ -1258,7 +1262,7 @@ CG_GameInterface_PlayerNameplates_SkipRender(LocalClientNum_t param_1,centity_t 
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_PlayerNameplates_CheckPlayerLast(characterInfo_t *param_1)
+bool __cdecl CG_GameInterface_PlayerNameplates_CheckPlayerLast(characterInfo_t *ci)
 
 {
   return false;
@@ -1283,8 +1287,7 @@ bool __cdecl CG_GameInterface_PlayerNameplates_CheckPlayerLast(characterInfo_t *
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 short __cdecl
-CG_GameInterface_PlayerNameplates_RenderOtherPlayerInstead
-          (characterInfo_t *param_1,centity_t *param_2)
+CG_GameInterface_PlayerNameplates_RenderOtherPlayerInstead(characterInfo_t *ci,centity_t *cent)
 
 {
   return 0x7ff;
@@ -1295,7 +1298,7 @@ CG_GameInterface_PlayerNameplates_RenderOtherPlayerInstead
 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_MinimapHidePinnedObjectiveTest(ObjectiveFlags param_1)
+bool __cdecl CG_GameInterface_MinimapHidePinnedObjectiveTest(ObjectiveFlags objFlags)
 
 {
   return false;
@@ -1306,7 +1309,8 @@ bool __cdecl CG_GameInterface_MinimapHidePinnedObjectiveTest(ObjectiveFlags para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_GameInterface_Input_DoSlideToProne(LocalClientNum_t param_1,ClActiveClient *param_2)
+bool __cdecl
+CL_GameInterface_Input_DoSlideToProne(LocalClientNum_t localClientNum,ClActiveClient *cl)
 
 {
   return true;
@@ -1319,9 +1323,9 @@ bool __cdecl CL_GameInterface_Input_DoSlideToProne(LocalClientNum_t param_1,ClAc
 
 void __cdecl
 CG_GameInterface_DrawMaterial_DrawHitTable
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,GfxFont *param_3,vec4_t *param_4,
-          char *param_5,char *param_6,int param_7,float param_8,float param_9,float param_10,
-          float *param_11)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,GfxFont *font,vec4_t *color,
+          char *dest,char *textEnd,int surfaceFlags,float textScale,float lineHeight,float x,
+          float *outY)
 
 {
   return;
@@ -1333,7 +1337,7 @@ CG_GameInterface_DrawMaterial_DrawHitTable
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_GameInterface_Input_UpdateCmdOffHandButtons(LocalClientNum_t param_1,usercmd_s *param_2)
+CL_GameInterface_Input_UpdateCmdOffHandButtons(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   return;
@@ -1349,7 +1353,8 @@ CL_GameInterface_Input_UpdateCmdOffHandButtons(LocalClientNum_t param_1,usercmd_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_GameInterface_SnapshotSP_ResetEntity(LocalClientNum_t param_1,centity_t *param_2,bool param_3)
+CG_GameInterface_SnapshotSP_ResetEntity
+          (LocalClientNum_t localClientNum,centity_t *cent,bool inPrevSnap)
 
 {
   return;
@@ -1366,7 +1371,8 @@ CG_GameInterface_SnapshotSP_ResetEntity(LocalClientNum_t param_1,centity_t *para
 
 void __cdecl
 CG_GameInterface_SnapshotMP_ResetEntity
-          (LocalClientNum_t param_1,centity_t *param_2,int param_3,int param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,int newEntity,int killcamEndingTransition
+          )
 
 {
   return;
@@ -1377,7 +1383,7 @@ CG_GameInterface_SnapshotMP_ResetEntity
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_MainMP_RegisterSounds(LocalClientNum_t param_1,char *param_2)
+void __cdecl CG_GameInterface_MainMP_RegisterSounds(LocalClientNum_t localClientNum,char *mapname)
 
 {
   return;
@@ -1386,7 +1392,7 @@ void __cdecl CG_GameInterface_MainMP_RegisterSounds(LocalClientNum_t param_1,cha
 
 // 140B2B830  CG_GameInterface_MainSP_RegisterSounds  (igame_iw8/stubs/game_stubs_iw8.cpp:233)
 
-void __cdecl CG_GameInterface_MainSP_RegisterSounds(char *param_1)
+void __cdecl CG_GameInterface_MainSP_RegisterSounds(char *mapname)
 
 {
   return;
@@ -1402,7 +1408,8 @@ void __cdecl CG_GameInterface_MainSP_RegisterSounds(char *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 float __cdecl
-CG_GameInterface_GetFootstepVolumeScale(LocalClientNum_t param_1,centity_t *param_2,int param_3)
+CG_GameInterface_GetFootstepVolumeScale
+          (LocalClientNum_t localClientNum,centity_t *cent,int isPlayerView)
 
 {
   return -1.0;
@@ -1416,7 +1423,7 @@ CG_GameInterface_GetFootstepVolumeScale(LocalClientNum_t param_1,centity_t *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_EntitySP_Missile(centity_t *param_1,bool param_2)
+void __cdecl CG_GameInterface_EntitySP_Missile(centity_t *cent,bool isVisible)
 
 {
   return;
@@ -1429,7 +1436,7 @@ void __cdecl CG_GameInterface_EntitySP_Missile(centity_t *param_1,bool param_2)
 
 void __cdecl
 CG_GameInterface_HandlePlayerSlideFX
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,uint param_4)
+          (LocalClientNum_t localClientNum,vec3_t *playerAngles,vec3_t *position,uint surfType)
 
 {
   return;
@@ -1446,8 +1453,8 @@ CG_GameInterface_HandlePlayerSlideFX
 
 bool __cdecl
 CG_GameInterface_HandleEntityEventCommon
-          (LocalClientNum_t param_1,centity_t *param_2,int param_3,int param_4,uint param_5,
-          Weapon *param_6,bool param_7,bool param_8)
+          (LocalClientNum_t localClientNum,centity_t *cent,int clientNum,int event,uint eventParm,
+          Weapon *iweapon,bool isAlternate,bool isPlayerView)
 
 {
   return false;
@@ -1458,7 +1465,7 @@ CG_GameInterface_HandleEntityEventCommon
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_RunDeathCamOverride(LocalClientNum_t param_1,bool param_2)
+bool __cdecl CG_GameInterface_RunDeathCamOverride(LocalClientNum_t localClientNum,bool isDeathCam)
 
 {
   return false;
@@ -1469,7 +1476,7 @@ bool __cdecl CG_GameInterface_RunDeathCamOverride(LocalClientNum_t param_1,bool 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_ViewMP_UsingWorldSpaceTurret(LocalClientNum_t param_1)
+bool __cdecl CG_GameInterface_ViewMP_UsingWorldSpaceTurret(LocalClientNum_t localClientNum)
 
 {
   return false;
@@ -1483,7 +1490,7 @@ bool __cdecl CG_GameInterface_ViewMP_UsingWorldSpaceTurret(LocalClientNum_t para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_ThirdPersonCrosshairForceDraw(playerState_s *param_1)
+bool __cdecl CG_GameInterface_ThirdPersonCrosshairForceDraw(playerState_s *ps)
 
 {
   return false;
@@ -1494,7 +1501,7 @@ bool __cdecl CG_GameInterface_ThirdPersonCrosshairForceDraw(playerState_s *param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_ViewMP_FinalizeNonRemoteView(LocalClientNum_t param_1)
+void __cdecl CG_GameInterface_ViewMP_FinalizeNonRemoteView(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -1524,8 +1531,8 @@ void __cdecl CG_GameInterface_ViewMP_FinalizeNonRemoteView(LocalClientNum_t para
 
 bool __cdecl
 CG_GameInterface_PlayADSSettleAnim
-          (LocalClientNum_t param_1,playerState_s *param_2,float param_3,DObj *param_4,
-          PlayerHandIndex param_5,float param_6)
+          (LocalClientNum_t localClientNum,playerState_s *ps,float weaponPosFrac,DObj *obj,
+          PlayerHandIndex hand,float settleAnimWeight)
 
 {
   return false;
@@ -1555,8 +1562,8 @@ CG_GameInterface_PlayADSSettleAnim
 
 bool __cdecl
 CG_GameInterface_PlayADSAnim
-          (LocalClientNum_t param_1,playerState_s *param_2,bool param_3,float param_4,DObj *param_5,
-          int param_6,PlayerHandIndex param_7)
+          (LocalClientNum_t localClientNum,playerState_s *ps,bool isADSWeapon,float weaponPosFrac,
+          DObj *obj,int weaponAnim,PlayerHandIndex hand)
 
 {
   return false;
@@ -1585,7 +1592,7 @@ CG_GameInterface_PlayADSAnim
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-CG_GameInterface_ClearADSAnims(LocalClientNum_t param_1,playerState_s *param_2,DObj *param_3)
+CG_GameInterface_ClearADSAnims(LocalClientNum_t localClientNum,playerState_s *ps,DObj *obj)
 
 {
   return;
@@ -1610,8 +1617,8 @@ CG_GameInterface_ClearADSAnims(LocalClientNum_t param_1,playerState_s *param_2,D
 
 void __cdecl
 CG_GameInterface_SnapshotMP_ClientStateToCharacterInfo
-          (LocalClientNum_t param_1,int param_2,clientInfo_t *param_3,clientState_t *param_4,
-          characterInfo_t *param_5,int param_6)
+          (LocalClientNum_t localClientNum,int entityNum,clientInfo_t *clientInfo,
+          clientState_t *characterState,characterInfo_t *characterInfo,int checkCustomization)
 
 {
   return;
@@ -1633,7 +1640,7 @@ CG_GameInterface_SnapshotMP_ClientStateToCharacterInfo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_PlayersSP_PrePlayer(characterInfo_t *param_1)
+void __cdecl CG_GameInterface_PlayersSP_PrePlayer(characterInfo_t *ci)
 
 {
   return;
@@ -1658,8 +1665,8 @@ void __cdecl CG_GameInterface_PlayersSP_PrePlayer(characterInfo_t *param_1)
 
 void __cdecl
 CG_GameInterface_SnapshotMP_AgentStateToCharacterInfo
-          (LocalClientNum_t param_1,int param_2,agentState_s *param_3,characterInfo_t *param_4,
-          int param_5)
+          (LocalClientNum_t localClientNum,int entityNum,agentState_s *characterState,
+          characterInfo_t *characterInfo,int checkCustomization)
 
 {
   return;
@@ -1672,7 +1679,7 @@ CG_GameInterface_SnapshotMP_AgentStateToCharacterInfo
 
 bool __cdecl
 CG_GameInterface_Input_CycleWeapon_Direction
-          (LocalClientNum_t param_1,kbutton_t *param_2,bool param_3)
+          (LocalClientNum_t localClientNum,kbutton_t *button,bool forward)
 
 {
   return false;
@@ -1683,7 +1690,8 @@ CG_GameInterface_Input_CycleWeapon_Direction
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_GameInterface_ShouldSkipTrackerUpdateForEntity(LocalClientNum_t param_1,int param_2)
+bool __cdecl
+CG_GameInterface_ShouldSkipTrackerUpdateForEntity(LocalClientNum_t localClientNum,int entNum)
 
 {
   return false;
@@ -1707,7 +1715,7 @@ bool __cdecl CG_GameInterface_ShouldSkipTrackerUpdateForEntity(LocalClientNum_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_InitCgGlobalsMPData(CgGlobalsMP *param_1)
+void __cdecl CG_GameInterface_InitCgGlobalsMPData(CgGlobalsMP *cgGlobalsMP)
 
 {
   return;
@@ -1731,7 +1739,7 @@ void __cdecl CG_GameInterface_InitCgGlobalsMPData(CgGlobalsMP *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_GameInterface_DrawMP_MarkVisibleVehicles(CgGlobalsMP *param_1)
+void __cdecl CG_GameInterface_DrawMP_MarkVisibleVehicles(CgGlobalsMP *cgameGlob)
 
 {
   return;
@@ -1740,7 +1748,7 @@ void __cdecl CG_GameInterface_DrawMP_MarkVisibleVehicles(CgGlobalsMP *param_1)
 
 // 140B2BB00  G_GameInterface_OnClientThink  (igame_iw8/stubs/game_stubs_iw8.cpp:284)
 
-void __cdecl G_GameInterface_OnClientThink(int param_1)
+void __cdecl G_GameInterface_OnClientThink(int clientNum)
 
 {
   return;
@@ -1756,8 +1764,7 @@ void __cdecl G_GameInterface_OnClientThink(int param_1)
 
 bool __cdecl
 G_GameInterface_CalcBulletEndPos
-          (playerState_s *param_1,int param_2,vec3_t *param_3,float param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (playerState_s *ps,int gameTime,vec3_t *start,float range,vec3_t *outDir,vec3_t *outEnd)
 
 {
   return false;
@@ -1781,7 +1788,7 @@ G_GameInterface_CalcBulletEndPos
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_GameInterface_MarkClientEntitiesForForcedUpdate(gentity_s *param_1)
+void __cdecl G_GameInterface_MarkClientEntitiesForForcedUpdate(gentity_s *clientEnt)
 
 {
   return;
@@ -1808,12 +1815,13 @@ void __cdecl G_GameInterface_MarkClientEntitiesForForcedUpdate(gentity_s *param_
 
 int __cdecl
 G_GameInterface_CombatSP_Damage
-          (int param_1,gentity_s *param_2,gentity_s *param_3,gentity_s *param_4,vec3_t *param_5,
-          vec3_t *param_6,int param_7,int param_8,int param_9,Weapon *param_10,bool param_11,
-          hitLocation_t param_12,uint param_13,scr_string_t param_14,int param_15,vec3_t *param_16)
+          (int take,gentity_s *targ,gentity_s *inflictor,gentity_s *attacker,vec3_t *dir,
+          vec3_t *point,int damage,int dflags,int mod,Weapon *r_weapon,bool isAlternate,
+          hitLocation_t hitLoc,uint modelIndex,scr_string_t partName,int timeOffset,
+          vec3_t *surfaceNormal)
 
 {
-  return param_1;
+  return take;
 }
 
 
@@ -1836,7 +1844,7 @@ G_GameInterface_CombatSP_Damage
 
 bool __cdecl
 G_GameInterface_ActiveSP_HandleClientEvent
-          (gentity_s *param_1,playerState_s *param_2,int param_3,uint param_4,int param_5)
+          (gentity_s *ent,playerState_s *ps,int event,uint eventParm,int serverTime)
 
 {
   return false;
@@ -1862,7 +1870,7 @@ G_GameInterface_ActiveSP_HandleClientEvent
 
 bool __cdecl
 G_GameInterface_Agent_HandleEvent
-          (gentity_s *param_1,playerState_s *param_2,int param_3,uint param_4,int param_5)
+          (gentity_s *ent,playerState_s *ps,int event,uint eventParm,int serverTime)
 
 {
   return false;
@@ -1895,7 +1903,7 @@ void __cdecl GPlayerEventsMP::GameInterface_RegisterPlayerEvents(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_GameInterface_Turret_AimTurret(playerState_s *param_1,gentity_s *param_2)
+bool __cdecl G_GameInterface_Turret_AimTurret(playerState_s *ps,gentity_s *turretEnt)
 
 {
   return false;
@@ -1906,7 +1914,7 @@ bool __cdecl G_GameInterface_Turret_AimTurret(playerState_s *param_1,gentity_s *
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_GameInterface_LogCharacterLastSpawn(SpawnPointInfo *param_1,short param_2)
+void __cdecl G_GameInterface_LogCharacterLastSpawn(SpawnPointInfo *point,short entNum)
 
 {
   return;
@@ -1915,10 +1923,10 @@ void __cdecl G_GameInterface_LogCharacterLastSpawn(SpawnPointInfo *param_1,short
 
 // 140B2BAA0  G_GameInterface_CalcSpawnPointScore  (igame_iw8/stubs/game_stubs_iw8.cpp:317)
 
-float __cdecl G_GameInterface_CalcSpawnPointScore(float param_1,float param_2,int param_3)
+float __cdecl G_GameInterface_CalcSpawnPointScore(float factorScore,float weight,int factorIndex)
 
 {
-  return param_1 * param_2;
+  return factorScore * weight;
 }
 
 
@@ -1928,7 +1936,7 @@ float __cdecl G_GameInterface_CalcSpawnPointScore(float param_1,float param_2,in
 
 void __cdecl
 G_GameInterface_AI_AddAdditionalIgnoreEntsForSightTrace
-          (short param_1,HavokPhysics_IgnoreBodies *param_2)
+          (short existingIgnoreEntNum,HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
   return;
@@ -1954,7 +1962,8 @@ G_GameInterface_AI_AddAdditionalIgnoreEntsForSightTrace
 
 void __cdecl
 G_GameInterface_SPImpactEffectFlagsClient
-          (gentity_s *param_1,BulletFireParams *param_2,Weapon *param_3,bool param_4,int *param_5)
+          (gentity_s *player,BulletFireParams *bp,Weapon *weapon,bool isAlternate,
+          int *impactEffectFlags)
 
 {
   return;
@@ -1978,7 +1987,7 @@ G_GameInterface_SPImpactEffectFlagsClient
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_GameInterface_PlayerCorpseMP_RunCorpse(gentity_s *param_1)
+void __cdecl G_GameInterface_PlayerCorpseMP_RunCorpse(gentity_s *ent)
 
 {
   return;
@@ -2002,7 +2011,7 @@ void __cdecl G_GameInterface_PlayerCorpseMP_RunCorpse(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_GameInterface_ActiveMP_SpectatorClientEndFrame(gentity_s *param_1)
+void __cdecl G_GameInterface_ActiveMP_SpectatorClientEndFrame(gentity_s *ent)
 
 {
   return;
@@ -2014,8 +2023,7 @@ void __cdecl G_GameInterface_ActiveMP_SpectatorClientEndFrame(gentity_s *param_1
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-CG_GameInterface_SetObjectiveLuaData
-          (ClConfigStrings *param_1,ObjectiveView *param_2,lua_State *param_3)
+CG_GameInterface_SetObjectiveLuaData(ClConfigStrings *cs,ObjectiveView *objective,lua_State *luaVM)
 
 {
   return;
@@ -2031,7 +2039,7 @@ CG_GameInterface_SetObjectiveLuaData
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-G_GameInterface_ObjectivesUpdate(playerState_s *param_1,ObjectiveView *param_2,objective_t *param_3)
+G_GameInterface_ObjectivesUpdate(playerState_s *ps,ObjectiveView *psObj,objective_t *lvlObj)
 
 {
   return;
@@ -2043,7 +2051,7 @@ G_GameInterface_ObjectivesUpdate(playerState_s *param_1,ObjectiveView *param_2,o
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl G_GameInterface_ClearObjective(GConfigStrings *param_1,objective_t *param_2)
+void __cdecl G_GameInterface_ClearObjective(GConfigStrings *cs,objective_t *objective)
 
 {
   return;
@@ -2064,8 +2072,7 @@ void __cdecl G_GameInterface_ClearObjective(GConfigStrings *param_1,objective_t 
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __cdecl
-G_GameInterface_SetActionSlot
-          (scrContext_t *param_1,uint param_2,char *param_3,playerState_s *param_4)
+G_GameInterface_SetActionSlot(scrContext_t *scrContext,uint slot,char *slotStr,playerState_s *ps)
 
 {
   return false;
@@ -2095,7 +2102,7 @@ G_GameInterface_SetActionSlot
 
 void __cdecl
 G_GameInterface_ActiveMP_PlayerStateToCharacterInfo
-          (playerState_s *param_1,entityState_t *param_2,characterInfo_t *param_3)
+          (playerState_s *ps,entityState_t *es,characterInfo_t *ci)
 
 {
   return;
@@ -2119,7 +2126,7 @@ G_GameInterface_ActiveMP_PlayerStateToCharacterInfo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_GameInterface_ActiveMP_UpdateClientInfo(gentity_s *param_1)
+int __cdecl G_GameInterface_ActiveMP_UpdateClientInfo(gentity_s *ent)
 
 {
   return 0;
@@ -2141,7 +2148,7 @@ int __cdecl G_GameInterface_ActiveMP_UpdateClientInfo(gentity_s *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl G_GameInterface_WriteCharacterInfo(MemoryFile *param_1,characterInfo_t *param_2)
+void __cdecl G_GameInterface_WriteCharacterInfo(MemoryFile *memFile,characterInfo_t *ci)
 
 {
   return;
@@ -2163,7 +2170,7 @@ void __cdecl G_GameInterface_WriteCharacterInfo(MemoryFile *param_1,characterInf
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl G_GameInterface_ReadCharacterInfo(MemoryFile *param_1,characterInfo_t *param_2)
+void __cdecl G_GameInterface_ReadCharacterInfo(MemoryFile *memFile,characterInfo_t *ci)
 
 {
   return;
@@ -2190,7 +2197,7 @@ void __cdecl G_GameInterface_ReadCharacterInfo(MemoryFile *param_1,characterInfo
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-G_GameInterface_ActiveSP_PlayerStateToCharacterInfo(playerState_s *param_1,characterInfo_t *param_2)
+G_GameInterface_ActiveSP_PlayerStateToCharacterInfo(playerState_s *ps,characterInfo_t *ci)
 
 {
   return;
@@ -2212,7 +2219,7 @@ G_GameInterface_ActiveSP_PlayerStateToCharacterInfo(playerState_s *param_1,chara
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl G_GameInterface_WriteCharacterInfoSP(MemoryFile *param_1,characterInfo_t *param_2)
+void __cdecl G_GameInterface_WriteCharacterInfoSP(MemoryFile *memFile,characterInfo_t *ci)
 
 {
   return;
@@ -2234,7 +2241,7 @@ void __cdecl G_GameInterface_WriteCharacterInfoSP(MemoryFile *param_1,characterI
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl G_GameInterface_ReadCharacterInfoSP(MemoryFile *param_1,characterInfo_t *param_2)
+void __cdecl G_GameInterface_ReadCharacterInfoSP(MemoryFile *memFile,characterInfo_t *ci)
 
 {
   return;
@@ -2258,7 +2265,7 @@ void __cdecl G_GameInterface_ReadCharacterInfoSP(MemoryFile *param_1,characterIn
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_GameInterface_AgentUpdateInfo(gentity_s *param_1)
+int __cdecl G_GameInterface_AgentUpdateInfo(gentity_s *entity)
 
 {
   return 0;

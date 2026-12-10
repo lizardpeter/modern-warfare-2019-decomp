@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XCam * __cdecl XCam_Register(char *param_1)
+XCam * __cdecl XCam_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xcam_load_obj.cpp",0x2c2,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XCAM,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XCAM,name,1);
   return (XCam *)XVar1.physicsLibrary;
 }
 

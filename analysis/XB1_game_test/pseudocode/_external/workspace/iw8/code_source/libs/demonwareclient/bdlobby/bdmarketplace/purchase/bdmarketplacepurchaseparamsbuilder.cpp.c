@@ -2,13 +2,13 @@
 
 // 1436DDA90  bindResults  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskparams.inl:28)
 
-void __thiscall bdTaskParams::bindResults(bdTaskParams *this,bdTaskResult *param_1,uint param_2)
+void __thiscall bdTaskParams::bindResults(bdTaskParams *this,bdTaskResult *results,uint maxResults)
 
 {
   if ((this->m_taskResults == (bdTaskResult *)0x0) &&
      (this->m_taskResultRefs == (bdTaskResult **)0x0)) {
-    this->m_taskResults = param_1;
-    this->m_maxResults = param_2;
+    this->m_taskResults = results;
+    this->m_maxResults = maxResults;
     return;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -27,9 +27,10 @@ void __thiscall bdTaskParams::bindResults(bdTaskParams *this,bdTaskResult *param
 
 bool __cdecl
 bdMarketplacePurchaseParamsBuilder::build
-          (bdTaskParams *param_1,char *param_2,bdUserAccountID *param_3,uint *param_4,uint *param_5,
-          uchar param_6,bool param_7,bdUserAccountID *param_8,bdMarketplaceCouponInventory *param_9,
-          uint param_10,uchar **param_11,uint *param_12,uchar param_13,uint *param_14)
+          (bdTaskParams *params,char *context,bdUserAccountID *playerId,uint *skuIds,
+          uint *purchasedQuantities,uchar numSkuIds,bool ignoreEntitlements,
+          bdUserAccountID *couponToWhom,bdMarketplaceCouponInventory *results,uint maxNumResults,
+          uchar **couponMetadata,uint *metadataSize,uchar customSourceType,uint *discountIds)
 
 {
   int *piVar1;
@@ -53,317 +54,320 @@ bdMarketplacePurchaseParamsBuilder::build
   
   local_110 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_120 = param_5;
-  local_118 = param_14;
-  local_108 = param_3;
-  bdHandleAssert(param_4 != (uint *)0x0,"(skuIds != BD_NULL)",
+  local_120 = purchasedQuantities;
+  local_118 = discountIds;
+  local_108 = playerId;
+  bdHandleAssert(skuIds != (uint *)0x0,"(skuIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x20,
                  "Cannot purchase Skus with a NULL skuIds");
-  bdHandleAssert(param_5 != (uint *)0x0,"(purchasedQuantities != BD_NULL)",
+  bdHandleAssert(purchasedQuantities != (uint *)0x0,"(purchasedQuantities != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x21,
                  "Cannot purchase Skus with a NULL purchasedQuantities");
-  bdHandleAssert(param_6 != '\0',"(numSkuIds > 0)",
+  bdHandleAssert(numSkuIds != '\0',"(numSkuIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x22,
                  "Cannot purchase Skus with zero numSkuIds");
   pbVar6 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_c0 + 0x18));
-  bVar3 = bdUserAccountID::operator==(param_3,pbVar6);
+  bVar3 = bdUserAccountID::operator==(playerId,pbVar6);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&local_70);
   bdReferencable::~bdReferencable(&local_70);
-  if ((param_11 != (uchar **)0x0) && (uVar9 = 0, param_6 != '\0')) {
+  if ((couponMetadata != (uchar **)0x0) && (uVar9 = 0, numSkuIds != '\0')) {
     do {
-      if (0x40 < param_12[uVar9]) {
+      if (0x40 < metadataSize[uVar9]) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplace/purchase/bdMarketplacePurchaseParamsBuilder"
                      ,
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                      ,"bdMarketplacePurchaseParamsBuilder::build",0x2d,
                      "Metadata \'%s\' exceeded maximum size");
-        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
+        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
         goto LAB_1436de1cc;
       }
       bVar7 = (char)uVar9 + 1;
       uVar9 = (ulonglong)bVar7;
-    } while (bVar7 < param_6);
+    } while (bVar7 < numSkuIds);
   }
-  if (((param_4 == (uint *)0x0) || (local_120 == (uint *)0x0)) || (param_6 == '\0')) {
+  if (((skuIds == (uint *)0x0) || (local_120 == (uint *)0x0)) || (numSkuIds == '\0')) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplace/purchase/bdMarketplacePurchaseParamsBuilder",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x36,
                  "Failed to build purchase parameters due to no SKU data being provided.");
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
 LAB_1436de1cc:
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
     bVar3 = false;
   }
   else {
-    bdTaskParams::addContext(param_1,param_2);
+    bdTaskParams::addContext(params,context);
     if (!bVar3) {
-      bdTaskParams::addContextUser(param_1,param_3);
+      bdTaskParams::addContextUser(params,playerId);
     }
-    uVar9 = (ulonglong)param_6;
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    uVar9 = (ulonglong)numSkuIds;
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
          !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     uVar8 = 0;
-    if (param_6 != '\0') {
+    if (numSkuIds != '\0') {
       do {
-        cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+        cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
         if (cVar4 != '\0') {
-          if ((char)param_1->_padding_ != '\0') {
-            piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+          if ((char)params->_padding_ != '\0') {
+            piVar1 = (int *)((longlong)&params->_padding_ + 4);
             *piVar1 = *piVar1 + -1;
           }
-          if (((char)param_1->_padding_ == '\0') ||
-             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,param_4[uVar8]),
+          if (((char)params->_padding_ == '\0') ||
+             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,skuIds[uVar8]),
              !bVar3)) {
             uVar5 = 0;
           }
           else {
             uVar5 = 1;
           }
-          *(undefined1 *)&param_1->_padding_ = uVar5;
+          *(undefined1 *)&params->_padding_ = uVar5;
         }
         bVar7 = (char)uVar8 + 1;
         uVar8 = (ulonglong)bVar7;
-      } while (bVar7 < param_6);
+      } while (bVar7 < numSkuIds);
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
          !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     puVar2 = local_120;
     uVar8 = 0;
-    if (param_6 != '\0') {
+    if (numSkuIds != '\0') {
       do {
-        cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+        cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
         if (cVar4 != '\0') {
-          if ((char)param_1->_padding_ != '\0') {
-            piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+          if ((char)params->_padding_ != '\0') {
+            piVar1 = (int *)((longlong)&params->_padding_ + 4);
             *piVar1 = *piVar1 + -1;
           }
-          if (((char)param_1->_padding_ == '\0') ||
-             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,puVar2[uVar8]),
+          if (((char)params->_padding_ == '\0') ||
+             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,puVar2[uVar8]),
              !bVar3)) {
             uVar5 = 0;
           }
           else {
             uVar5 = 1;
           }
-          *(undefined1 *)&param_1->_padding_ = uVar5;
+          *(undefined1 *)&params->_padding_ = uVar5;
         }
         bVar7 = (char)uVar8 + 1;
         uVar8 = (ulonglong)bVar7;
-      } while (bVar7 < param_6);
+      } while (bVar7 < numSkuIds);
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,1,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,param_7), !bVar3)) {
-        uVar5 = 0;
-      }
-      else {
-        uVar5 = 1;
-      }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
-    }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
-    if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
-        *piVar1 = *piVar1 + -1;
-      }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,ignoreEntitlements),
          !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
+    }
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
+    if (cVar4 != '\0') {
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
+        *piVar1 = *piVar1 + -1;
+      }
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
+         !bVar3)) {
+        uVar5 = 0;
+      }
+      else {
+        uVar5 = 1;
+      }
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     local_120 = (uint *)0x0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_f8,(ulong64 *)&local_120);
     uVar8 = 0;
-    if (param_6 != '\0') {
+    if (numSkuIds != '\0') {
       do {
-        if (param_8 == (bdUserAccountID *)0x0) {
+        if (couponToWhom == (bdUserAccountID *)0x0) {
           pbVar6 = (bdUserAccountID *)local_f8;
         }
         else {
-          pbVar6 = param_8 + uVar8;
+          pbVar6 = couponToWhom + uVar8;
         }
-        bdTaskParams::addContextUser(param_1,pbVar6);
+        bdTaskParams::addContextUser(params,pbVar6);
         bVar7 = (char)uVar8 + 1;
         uVar8 = (ulonglong)bVar7;
-      } while (bVar7 < param_6);
+      } while (bVar7 < numSkuIds);
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,param_10), !bVar3)) {
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,maxNumResults), !bVar3
+         )) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
-    if (param_11 == (uchar **)0x0) {
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
+    if (couponMetadata == (uchar **)0x0) {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,0), !bVar3)) {
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,0), !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
     }
     else {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
            !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
-      if (param_6 != '\0') {
+      if (numSkuIds != '\0') {
         do {
-          bdBufferParams::addBlob((bdBufferParams *)param_1,*param_11,*param_12);
-          param_12 = param_12 + 1;
-          param_11 = param_11 + 1;
+          bdBufferParams::addBlob((bdBufferParams *)params,*couponMetadata,*metadataSize);
+          metadataSize = metadataSize + 1;
+          couponMetadata = couponMetadata + 1;
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,1,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)param_1->_padding_,param_13), !bVar3)) {
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)params->_padding_,customSourceType),
+         !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     puVar2 = local_118;
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (puVar2 == (uint *)0x0) {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,0), !bVar3)) {
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,0), !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
     }
     else {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
            !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
       uVar9 = 0;
-      if (param_6 != '\0') {
+      if (numSkuIds != '\0') {
         do {
-          cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+          cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
           if (cVar4 != '\0') {
-            if ((char)param_1->_padding_ != '\0') {
-              piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+            if ((char)params->_padding_ != '\0') {
+              piVar1 = (int *)((longlong)&params->_padding_ + 4);
               *piVar1 = *piVar1 + -1;
             }
-            if (((char)param_1->_padding_ == '\0') ||
-               (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,puVar2[uVar9]),
+            if (((char)params->_padding_ == '\0') ||
+               (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,puVar2[uVar9]),
                !bVar3)) {
               uVar5 = 0;
             }
             else {
               uVar5 = 1;
             }
-            *(undefined1 *)&param_1->_padding_ = uVar5;
+            *(undefined1 *)&params->_padding_ = uVar5;
           }
           bVar7 = (char)uVar9 + 1;
           uVar9 = (ulonglong)bVar7;
-        } while (bVar7 < param_6);
+        } while (bVar7 < numSkuIds);
       }
     }
-    bdTaskParams::bindResults(param_1,(bdTaskResult *)param_9,param_10);
+    bdTaskParams::bindResults(params,(bdTaskResult *)results,maxNumResults);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_c0);
     bdReferencable::~bdReferencable((bdReferencable *)local_c0);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
     bVar3 = true;
   }
   return bVar3;
@@ -377,9 +381,10 @@ LAB_1436de1cc:
 
 bool __cdecl
 bdMarketplacePurchaseParamsBuilder::build
-          (bdTaskParams *param_1,char *param_2,bdUserAccountID *param_3,uint *param_4,uint *param_5,
-          uchar param_6,bool param_7,bdUserAccountID *param_8,bdMarketplaceCouponInventory *param_9,
-          uint param_10,uchar **param_11,uint *param_12,uint param_13,uint *param_14)
+          (bdTaskParams *params,char *context,bdUserAccountID *playerId,uint *skuIds,
+          uint *purchasedQuantities,uchar numSkuIds,bool ignoreEntitlements,
+          bdUserAccountID *couponToWhom,bdMarketplaceCouponInventory *results,uint maxNumResults,
+          uchar **couponMetadata,uint *metadataSize,uint customSourceType,uint *discountIds)
 
 {
   int *piVar1;
@@ -403,317 +408,320 @@ bdMarketplacePurchaseParamsBuilder::build
   
   local_110 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_120 = param_5;
-  local_118 = param_14;
-  local_108 = param_3;
-  bdHandleAssert(param_4 != (uint *)0x0,"(skuIds != BD_NULL)",
+  local_120 = purchasedQuantities;
+  local_118 = discountIds;
+  local_108 = playerId;
+  bdHandleAssert(skuIds != (uint *)0x0,"(skuIds != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x9a,
                  "Cannot purchase Skus with a NULL skuIds");
-  bdHandleAssert(param_5 != (uint *)0x0,"(purchasedQuantities != BD_NULL)",
+  bdHandleAssert(purchasedQuantities != (uint *)0x0,"(purchasedQuantities != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x9b,
                  "Cannot purchase Skus with a NULL purchasedQuantities");
-  bdHandleAssert(param_6 != '\0',"(numSkuIds > 0)",
+  bdHandleAssert(numSkuIds != '\0',"(numSkuIds > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0x9c,
                  "Cannot purchase Skus with zero numSkuIds");
   pbVar6 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_c0 + 0x18));
-  bVar3 = bdUserAccountID::operator==(param_3,pbVar6);
+  bVar3 = bdUserAccountID::operator==(playerId,pbVar6);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&local_70);
   bdReferencable::~bdReferencable(&local_70);
-  if ((param_11 != (uchar **)0x0) && (uVar9 = 0, param_6 != '\0')) {
+  if ((couponMetadata != (uchar **)0x0) && (uVar9 = 0, numSkuIds != '\0')) {
     do {
-      if (0x40 < param_12[uVar9]) {
+      if (0x40 < metadataSize[uVar9]) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplace/purchase/bdMarketplacePurchaseParamsBuilder"
                      ,
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                      ,"bdMarketplacePurchaseParamsBuilder::build",0xa7,
                      "Metadata \'%s\' exceeded maximum size");
-        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
+        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
         goto LAB_1436dea6a;
       }
       bVar7 = (char)uVar9 + 1;
       uVar9 = (ulonglong)bVar7;
-    } while (bVar7 < param_6);
+    } while (bVar7 < numSkuIds);
   }
-  if (((param_4 == (uint *)0x0) || (local_120 == (uint *)0x0)) || (param_6 == '\0')) {
+  if (((skuIds == (uint *)0x0) || (local_120 == (uint *)0x0)) || (numSkuIds == '\0')) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdMarketplace/purchase/bdMarketplacePurchaseParamsBuilder",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\purchase\\bdmarketplacepurchaseparamsbuilder.cpp"
                  ,"bdMarketplacePurchaseParamsBuilder::build",0xb0,
                  "Failed to build purchase parameters due to no SKU data being provided.");
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
 LAB_1436dea6a:
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
     bVar3 = false;
   }
   else {
-    bdTaskParams::addContext(param_1,param_2);
+    bdTaskParams::addContext(params,context);
     if (!bVar3) {
-      bdTaskParams::addContextUser(param_1,param_3);
+      bdTaskParams::addContextUser(params,playerId);
     }
-    uVar9 = (ulonglong)param_6;
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    uVar9 = (ulonglong)numSkuIds;
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
          !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     uVar8 = 0;
-    if (param_6 != '\0') {
+    if (numSkuIds != '\0') {
       do {
-        cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+        cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
         if (cVar4 != '\0') {
-          if ((char)param_1->_padding_ != '\0') {
-            piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+          if ((char)params->_padding_ != '\0') {
+            piVar1 = (int *)((longlong)&params->_padding_ + 4);
             *piVar1 = *piVar1 + -1;
           }
-          if (((char)param_1->_padding_ == '\0') ||
-             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,param_4[uVar8]),
+          if (((char)params->_padding_ == '\0') ||
+             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,skuIds[uVar8]),
              !bVar3)) {
             uVar5 = 0;
           }
           else {
             uVar5 = 1;
           }
-          *(undefined1 *)&param_1->_padding_ = uVar5;
+          *(undefined1 *)&params->_padding_ = uVar5;
         }
         bVar7 = (char)uVar8 + 1;
         uVar8 = (ulonglong)bVar7;
-      } while (bVar7 < param_6);
+      } while (bVar7 < numSkuIds);
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
          !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     puVar2 = local_120;
     uVar8 = 0;
-    if (param_6 != '\0') {
+    if (numSkuIds != '\0') {
       do {
-        cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+        cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
         if (cVar4 != '\0') {
-          if ((char)param_1->_padding_ != '\0') {
-            piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+          if ((char)params->_padding_ != '\0') {
+            piVar1 = (int *)((longlong)&params->_padding_ + 4);
             *piVar1 = *piVar1 + -1;
           }
-          if (((char)param_1->_padding_ == '\0') ||
-             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,puVar2[uVar8]),
+          if (((char)params->_padding_ == '\0') ||
+             (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,puVar2[uVar8]),
              !bVar3)) {
             uVar5 = 0;
           }
           else {
             uVar5 = 1;
           }
-          *(undefined1 *)&param_1->_padding_ = uVar5;
+          *(undefined1 *)&params->_padding_ = uVar5;
         }
         bVar7 = (char)uVar8 + 1;
         uVar8 = (ulonglong)bVar7;
-      } while (bVar7 < param_6);
+      } while (bVar7 < numSkuIds);
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,1,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,param_7), !bVar3)) {
-        uVar5 = 0;
-      }
-      else {
-        uVar5 = 1;
-      }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
-    }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
-    if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
-        *piVar1 = *piVar1 + -1;
-      }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,ignoreEntitlements),
          !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
+    }
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
+    if (cVar4 != '\0') {
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
+        *piVar1 = *piVar1 + -1;
+      }
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
+         !bVar3)) {
+        uVar5 = 0;
+      }
+      else {
+        uVar5 = 1;
+      }
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     local_120 = (uint *)0x0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_f8,(ulong64 *)&local_120);
     uVar8 = 0;
-    if (param_6 != '\0') {
+    if (numSkuIds != '\0') {
       do {
-        if (param_8 == (bdUserAccountID *)0x0) {
+        if (couponToWhom == (bdUserAccountID *)0x0) {
           pbVar6 = (bdUserAccountID *)local_f8;
         }
         else {
-          pbVar6 = param_8 + uVar8;
+          pbVar6 = couponToWhom + uVar8;
         }
-        bdTaskParams::addContextUser(param_1,pbVar6);
+        bdTaskParams::addContextUser(params,pbVar6);
         bVar7 = (char)uVar8 + 1;
         uVar8 = (ulonglong)bVar7;
-      } while (bVar7 < param_6);
+      } while (bVar7 < numSkuIds);
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,param_10), !bVar3)) {
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,maxNumResults), !bVar3
+         )) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
-    if (param_11 == (uchar **)0x0) {
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
+    if (couponMetadata == (uchar **)0x0) {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,0), !bVar3)) {
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,0), !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
     }
     else {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
            !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
-      if (param_6 != '\0') {
+      if (numSkuIds != '\0') {
         do {
-          bdBufferParams::addBlob((bdBufferParams *)param_1,*param_11,*param_12);
-          param_12 = param_12 + 1;
-          param_11 = param_11 + 1;
+          bdBufferParams::addBlob((bdBufferParams *)params,*couponMetadata,*metadataSize);
+          metadataSize = metadataSize + 1;
+          couponMetadata = couponMetadata + 1;
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
     }
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (cVar4 != '\0') {
-      if ((char)param_1->_padding_ != '\0') {
-        piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+      if ((char)params->_padding_ != '\0') {
+        piVar1 = (int *)((longlong)&params->_padding_ + 4);
         *piVar1 = *piVar1 + -1;
       }
-      if (((char)param_1->_padding_ == '\0') ||
-         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,param_13), !bVar3)) {
+      if (((char)params->_padding_ == '\0') ||
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,customSourceType),
+         !bVar3)) {
         uVar5 = 0;
       }
       else {
         uVar5 = 1;
       }
-      *(undefined1 *)&param_1->_padding_ = uVar5;
+      *(undefined1 *)&params->_padding_ = uVar5;
     }
     puVar2 = local_118;
-    cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+    cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
     if (puVar2 == (uint *)0x0) {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,0), !bVar3)) {
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,0), !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
     }
     else {
       if (cVar4 != '\0') {
-        if ((char)param_1->_padding_ != '\0') {
-          piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+        if ((char)params->_padding_ != '\0') {
+          piVar1 = (int *)((longlong)&params->_padding_ + 4);
           *piVar1 = *piVar1 + -1;
         }
-        if (((char)param_1->_padding_ == '\0') ||
-           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,(uint)param_6),
+        if (((char)params->_padding_ == '\0') ||
+           (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,(uint)numSkuIds),
            !bVar3)) {
           uVar5 = 0;
         }
         else {
           uVar5 = 1;
         }
-        *(undefined1 *)&param_1->_padding_ = uVar5;
+        *(undefined1 *)&params->_padding_ = uVar5;
       }
       uVar9 = 0;
-      if (param_6 != '\0') {
+      if (numSkuIds != '\0') {
         do {
-          cVar4 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+          cVar4 = (**(code **)(params->_padding_ + 8))(params,4,1);
           if (cVar4 != '\0') {
-            if ((char)param_1->_padding_ != '\0') {
-              piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+            if ((char)params->_padding_ != '\0') {
+              piVar1 = (int *)((longlong)&params->_padding_ + 4);
               *piVar1 = *piVar1 + -1;
             }
-            if (((char)param_1->_padding_ == '\0') ||
-               (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,puVar2[uVar9]),
+            if (((char)params->_padding_ == '\0') ||
+               (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,puVar2[uVar9]),
                !bVar3)) {
               uVar5 = 0;
             }
             else {
               uVar5 = 1;
             }
-            *(undefined1 *)&param_1->_padding_ = uVar5;
+            *(undefined1 *)&params->_padding_ = uVar5;
           }
           bVar7 = (char)uVar9 + 1;
           uVar9 = (ulonglong)bVar7;
-        } while (bVar7 < param_6);
+        } while (bVar7 < numSkuIds);
       }
     }
-    bdTaskParams::bindResults(param_1,(bdTaskResult *)param_9,param_10);
+    bdTaskParams::bindResults(params,(bdTaskResult *)results,maxNumResults);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_c0);
     bdReferencable::~bdReferencable((bdReferencable *)local_c0);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
     bVar3 = true;
   }
   return bVar3;

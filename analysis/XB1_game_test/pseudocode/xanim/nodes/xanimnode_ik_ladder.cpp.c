@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -159,24 +159,24 @@ void __cdecl XAnimNode_IKLadder_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimNode_IKLadder_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimNode_IKLadder_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined4 *)((longlong)param_1 + 0x50) = 0;
-  *(undefined2 *)((longlong)param_1 + 0x84) = 0xfefe;
-  *(undefined2 *)((longlong)param_1 + 0x9c) = 0xfefe;
-  *(undefined4 *)((longlong)param_1 + 0x88) = 0xbf800000;
-  *(undefined4 *)((longlong)param_1 + 0x8c) = 0xbf800000;
-  *(undefined4 *)((longlong)param_1 + 0x94) = *(undefined4 *)((longlong)param_1 + 0x50);
-  *(undefined4 *)((longlong)param_1 + 0x98) = *(undefined4 *)((longlong)param_1 + 0x50);
-  *(undefined1 *)((longlong)param_1 + 0x5c) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x50) = 0;
+  *(undefined2 *)((longlong)nodeData + 0x84) = 0xfefe;
+  *(undefined2 *)((longlong)nodeData + 0x9c) = 0xfefe;
+  *(undefined4 *)((longlong)nodeData + 0x88) = 0xbf800000;
+  *(undefined4 *)((longlong)nodeData + 0x8c) = 0xbf800000;
+  *(undefined4 *)((longlong)nodeData + 0x94) = *(undefined4 *)((longlong)nodeData + 0x50);
+  *(undefined4 *)((longlong)nodeData + 0x98) = *(undefined4 *)((longlong)nodeData + 0x50);
+  *(undefined1 *)((longlong)nodeData + 0x5c) = 0;
   return;
 }
 
 
 // 1418EECF0  XAnimNode_IKLadder_Destroy  (xanim/nodes/xanimnode_ik_ladder.cpp:72)
 
-void __cdecl XAnimNode_IKLadder_Destroy(void *param_1)
+void __cdecl XAnimNode_IKLadder_Destroy(void *nodeData)
 
 {
   return;
@@ -209,8 +209,8 @@ void __cdecl XAnimNode_IKLadder_Destroy(void *param_1)
 
 void __cdecl
 XAnimNode_IKLadder_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   int iVar1;
@@ -220,53 +220,53 @@ XAnimNode_IKLadder_Update
   undefined4 uVar5;
   
   prVar3 = g_activeRefDef;
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                        ,0x4f,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 != (DObj *)0x0) {
-    if (param_3 != (XAnimInfo *)0x0) {
+  if (obj != (DObj *)0x0) {
+    if (animInfo != (XAnimInfo *)0x0) {
       if (g_activeRefDef != (refdef_t *)0x0) {
-        *(float *)((longlong)param_1 + 0x38) = (g_activeRefDef->viewOffset).v[0];
-        *(float *)((longlong)param_1 + 0x3c) = (prVar3->viewOffset).v[1];
-        *(float *)((longlong)param_1 + 0x40) = (prVar3->viewOffset).v[2];
-        AxisToAngles(&(g_activeRefDef->view).axis,(vec3_t *)((longlong)param_1 + 0x44));
+        *(float *)((longlong)nodeData + 0x38) = (g_activeRefDef->viewOffset).v[0];
+        *(float *)((longlong)nodeData + 0x3c) = (prVar3->viewOffset).v[1];
+        *(float *)((longlong)nodeData + 0x40) = (prVar3->viewOffset).v[2];
+        AxisToAngles(&(g_activeRefDef->view).axis,(vec3_t *)((longlong)nodeData + 0x44));
         fVar4 = atanf((g_activeRefDef->view).field0_0x0.fov.tanHalfFovX);
-        *(float *)((longlong)param_1 + 0x90) = fVar4 * 114.59155;
-        *(int *)((longlong)param_1 + 0xa8) =
-             *(int *)((longlong)param_1 + 0xa8) + g_activeRefDef->frameTime;
+        *(float *)((longlong)nodeData + 0x90) = fVar4 * 114.59155;
+        *(int *)((longlong)nodeData + 0xa8) =
+             *(int *)((longlong)nodeData + 0xa8) + g_activeRefDef->frameTime;
       }
-      iVar1 = *(int *)((longlong)param_1 + 0x98);
-      iVar2 = *(int *)((longlong)param_1 + 0x50);
+      iVar1 = *(int *)((longlong)nodeData + 0x98);
+      iVar2 = *(int *)((longlong)nodeData + 0x50);
       uVar5 = 0x3f800000;
       if (iVar1 != iVar2) {
-        fVar4 = *(float *)((longlong)param_1 + 0x54);
+        fVar4 = *(float *)((longlong)nodeData + 0x54);
         if ((fVar4 <= 0.0) || (iVar1 == 0)) {
           if ((iVar2 != 1) && (iVar2 != 4)) {
             uVar5 = 0;
           }
-          *(undefined4 *)((longlong)param_1 + 0xa0) = uVar5;
+          *(undefined4 *)((longlong)nodeData + 0xa0) = uVar5;
           fVar4 = 0.0;
         }
         else if ((iVar2 == 1) || (iVar2 == 4)) {
-          fVar4 = (1.0 - *(float *)((longlong)param_1 + 0xa0)) / fVar4;
+          fVar4 = (1.0 - *(float *)((longlong)nodeData + 0xa0)) / fVar4;
         }
         else {
-          fVar4 = -(*(float *)((longlong)param_1 + 0xa0) / fVar4);
+          fVar4 = -(*(float *)((longlong)nodeData + 0xa0) / fVar4);
         }
-        *(float *)((longlong)param_1 + 0xa4) = fVar4;
-        *(int *)((longlong)param_1 + 0x94) = iVar1;
-        *(int *)((longlong)param_1 + 0x98) = iVar2;
-        *(undefined4 *)((longlong)param_1 + 0x60) = *(undefined4 *)((longlong)param_1 + 0xa8);
+        *(float *)((longlong)nodeData + 0xa4) = fVar4;
+        *(int *)((longlong)nodeData + 0x94) = iVar1;
+        *(int *)((longlong)nodeData + 0x98) = iVar2;
+        *(undefined4 *)((longlong)nodeData + 0x60) = *(undefined4 *)((longlong)nodeData + 0xa8);
         if (iVar2 == 4) {
-          *(undefined8 *)((longlong)param_1 + 0x88) = 0;
+          *(undefined8 *)((longlong)nodeData + 0x88) = 0;
         }
       }
-      fVar4 = param_5 * *(float *)((longlong)param_1 + 0xa4) + *(float *)((longlong)param_1 + 0xa0);
-      *(float *)((longlong)param_1 + 0xa0) = fVar4;
+      fVar4 = dtime * *(float *)((longlong)nodeData + 0xa4) + *(float *)((longlong)nodeData + 0xa0);
+      *(float *)((longlong)nodeData + 0xa0) = fVar4;
       fVar4 = I_fclamp(fVar4,0.0,1.0);
-      *(float *)((longlong)param_1 + 0xa0) = fVar4;
+      *(float *)((longlong)nodeData + 0xa0) = fVar4;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -330,7 +330,8 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimNode_IKLadder>(void)
 
 void __cdecl
 XAnimNode_IKLadder_GetClampedHandPosition
-          (DObj *param_1,XAnimNode_IKLadder *param_2,float param_3,vec3_t *param_4,vec3_t *param_5)
+          (DObj *obj,XAnimNode_IKLadder *node,float rungIKWeight,vec3_t *bonePos,
+          vec3_t *outBoneTargetPos)
 
 {
   float fVar1;
@@ -341,21 +342,21 @@ XAnimNode_IKLadder_GetClampedHandPosition
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimNode_IKLadder *)0x0) {
+  if (node == (XAnimNode_IKLadder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  AnglesToAxis(&param_2->m_ladderAngles,&local_98);
-  fVar1 = (param_4->v[0] - (param_2->m_ladderBottom).v[0]) * (float)local_98._12_4_ +
-          (param_4->v[1] - (param_2->m_ladderBottom).v[1]) * (float)local_98._16_4_ +
-          (param_4->v[2] - (param_2->m_ladderBottom).v[2]) * (float)local_98._20_4_;
-  if (param_2->m_ladderHand == 1) {
+  AnglesToAxis(&node->m_ladderAngles,&local_98);
+  fVar1 = (bonePos->v[0] - (node->m_ladderBottom).v[0]) * (float)local_98._12_4_ +
+          (bonePos->v[1] - (node->m_ladderBottom).v[1]) * (float)local_98._16_4_ +
+          (bonePos->v[2] - (node->m_ladderBottom).v[2]) * (float)local_98._20_4_;
+  if (node->m_ladderHand == 1) {
     fVar2 = fVar1 - -7.6248;
     fVar3 = -0.5;
   }
@@ -363,23 +364,23 @@ XAnimNode_IKLadder_GetClampedHandPosition
     fVar2 = fVar1 - 7.6248;
     fVar3 = 0.5;
   }
-  fVar2 = fVar2 - (((param_2->m_ladderAnchor).v[1] - (param_2->m_ladderBottom).v[1]) *
+  fVar2 = fVar2 - (((node->m_ladderAnchor).v[1] - (node->m_ladderBottom).v[1]) *
                    (float)local_98._16_4_ +
-                   ((param_2->m_ladderAnchor).v[0] - (param_2->m_ladderBottom).v[0]) *
+                   ((node->m_ladderAnchor).v[0] - (node->m_ladderBottom).v[0]) *
                    (float)local_98._12_4_ +
-                  ((param_2->m_ladderAnchor).v[2] - (param_2->m_ladderBottom).v[2]) *
+                  ((node->m_ladderAnchor).v[2] - (node->m_ladderBottom).v[2]) *
                   (float)local_98._20_4_);
-  fVar3 = param_2->m_ladderWidth * fVar3;
-  if (param_2->m_hasWeapon == false) {
-    fVar3 = (1.0 - param_3) * fVar2 + fVar3;
+  fVar3 = node->m_ladderWidth * fVar3;
+  if (node->m_hasWeapon == false) {
+    fVar3 = (1.0 - rungIKWeight) * fVar2 + fVar3;
   }
   else {
-    fVar3 = (fVar2 + fVar3) * param_2->m_hideRatio + (1.0 - param_2->m_hideRatio) * fVar1;
+    fVar3 = (fVar2 + fVar3) * node->m_hideRatio + (1.0 - node->m_hideRatio) * fVar1;
   }
   fVar3 = fVar3 - fVar1;
-  param_5->v[0] = (float)local_98._12_4_ * fVar3 + param_4->v[0];
-  param_5->v[1] = (float)local_98._16_4_ * fVar3 + param_4->v[1];
-  param_5->v[2] = (float)local_98._20_4_ * fVar3 + param_4->v[2];
+  outBoneTargetPos->v[0] = (float)local_98._12_4_ * fVar3 + bonePos->v[0];
+  outBoneTargetPos->v[1] = (float)local_98._16_4_ * fVar3 + bonePos->v[1];
+  outBoneTargetPos->v[2] = (float)local_98._20_4_ * fVar3 + bonePos->v[2];
   return;
 }
 
@@ -394,7 +395,8 @@ XAnimNode_IKLadder_GetClampedHandPosition
 
 void __cdecl
 XAnimNode_IKLadder_GetBestRungTarget
-          (vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,int param_4,XAnimNode_IKLadder *param_5)
+          (vec3_t *bonePos,vec4_t *boneQuat,vec3_t *outBoneTargetPos,int ikType,
+          XAnimNode_IKLadder *node)
 
 {
   undefined1 auVar1 [16];
@@ -419,17 +421,17 @@ XAnimNode_IKLadder_GetBestRungTarget
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_5 == (XAnimNode_IKLadder *)0x0) {
+  if (node == (XAnimNode_IKLadder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                        ,0xc4,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if ((param_5->m_hasWeapon == false) || (param_4 != 1)) {
-    AnglesToAxis(&param_5->m_ladderAngles,&local_100);
+  if ((node->m_hasWeapon == false) || (ikType != 1)) {
+    AnglesToAxis(&node->m_ladderAngles,&local_100);
     pdVar2 = DCONST_DVARFLT_xanim_ladder_wrist_query_offset;
-    fVar3 = (param_5->m_ladderTop).v[0] - (param_5->m_ladderBottom).v[0];
-    fVar11 = (param_5->m_ladderTop).v[2] - (param_5->m_ladderBottom).v[2];
-    fVar8 = (param_5->m_ladderTop).v[1] - (param_5->m_ladderBottom).v[1];
+    fVar3 = (node->m_ladderTop).v[0] - (node->m_ladderBottom).v[0];
+    fVar11 = (node->m_ladderTop).v[2] - (node->m_ladderBottom).v[2];
+    fVar8 = (node->m_ladderTop).v[1] - (node->m_ladderBottom).v[1];
     if (DCONST_DVARFLT_xanim_ladder_wrist_query_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -440,14 +442,14 @@ XAnimNode_IKLadder_GetBestRungTarget
     fVar10 = 0.0;
     local_d8.v[1] = 0.0;
     local_d8.v[2] = 0.0;
-    QuatTransform(param_2,&local_d8,&local_110);
-    local_110.v[0] = local_110.v[0] + param_1->v[0];
-    fVar12 = local_110.v[0] - (param_5->m_ladderBottom).v[0];
-    local_110.v[1] = local_110.v[1] + param_1->v[1];
-    fVar13 = local_110.v[1] - (param_5->m_ladderBottom).v[1];
-    local_110.v[2] = local_110.v[2] + param_1->v[2];
-    fVar14 = local_110.v[2] - (param_5->m_ladderBottom).v[2];
-    fVar7 = param_5->m_ladderRungDist;
+    QuatTransform(boneQuat,&local_d8,&local_110);
+    local_110.v[0] = local_110.v[0] + bonePos->v[0];
+    fVar12 = local_110.v[0] - (node->m_ladderBottom).v[0];
+    local_110.v[1] = local_110.v[1] + bonePos->v[1];
+    fVar13 = local_110.v[1] - (node->m_ladderBottom).v[1];
+    local_110.v[2] = local_110.v[2] + bonePos->v[2];
+    fVar14 = local_110.v[2] - (node->m_ladderBottom).v[2];
+    fVar7 = node->m_ladderRungDist;
     auVar1 = vminss_avx(ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar3 * fVar3 + fVar11 * fVar11)),
                         ZEXT416((uint)(fVar13 * (float)local_100._28_4_ +
                                        fVar12 * (float)local_100._24_4_ +
@@ -469,10 +471,9 @@ XAnimNode_IKLadder_GetBestRungTarget
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_ladder_ik_dist_ratio);
     if (auVar9._0_4_ < (1.0 - (pdVar2->current).value) * fVar7) {
-      if (fVar10 <= param_5->m_prevRungTarget[param_4]) {
+      if (fVar10 <= node->m_prevRungTarget[ikType]) {
         auVar1 = vcmpss_avx(ZEXT416((uint)((pdVar2->current).value * fVar7)),auVar9._0_16_,1);
-        auVar1 = vblendvps_avx(auVar6._0_16_,ZEXT416((uint)param_5->m_prevRungTarget[param_4]),
-                               auVar1);
+        auVar1 = vblendvps_avx(auVar6._0_16_,ZEXT416((uint)node->m_prevRungTarget[ikType]),auVar1);
         fVar3 = auVar1._0_4_;
       }
       else {
@@ -484,18 +485,19 @@ XAnimNode_IKLadder_GetBestRungTarget
     else {
       fVar3 = auVar6._0_4_ + 1.0;
     }
-    param_5->m_prevRungTarget[param_4] = fVar3;
+    node->m_prevRungTarget[ikType] = fVar3;
     fVar3 = fVar3 * fVar7;
-    fVar8 = fVar3 * (float)local_100._24_4_ + (param_5->m_ladderBottom).v[0];
-    param_3->v[0] = fVar8;
-    fVar7 = fVar3 * (float)local_100._28_4_ + (param_5->m_ladderBottom).v[1];
+    fVar8 = fVar3 * (float)local_100._24_4_ + (node->m_ladderBottom).v[0];
+    outBoneTargetPos->v[0] = fVar8;
+    fVar7 = fVar3 * (float)local_100._28_4_ + (node->m_ladderBottom).v[1];
     fVar12 = fVar12 * (float)local_100._12_4_ + fVar13 * (float)local_100._16_4_ +
              fVar14 * (float)local_100._20_4_;
-    param_3->v[1] = fVar7;
-    fVar11 = (param_5->m_ladderBottom).v[2];
-    param_3->v[0] = fVar12 * (float)local_100._12_4_ + fVar8;
-    param_3->v[1] = fVar12 * (float)local_100._16_4_ + fVar7;
-    param_3->v[2] = fVar3 * (float)local_100._32_4_ + fVar11 + fVar12 * (float)local_100._20_4_;
+    outBoneTargetPos->v[1] = fVar7;
+    fVar11 = (node->m_ladderBottom).v[2];
+    outBoneTargetPos->v[0] = fVar12 * (float)local_100._12_4_ + fVar8;
+    outBoneTargetPos->v[1] = fVar12 * (float)local_100._16_4_ + fVar7;
+    outBoneTargetPos->v[2] =
+         fVar3 * (float)local_100._32_4_ + fVar11 + fVar12 * (float)local_100._20_4_;
     pdVar2 = DCONST_DVARVEC3_xanim_ladder_rung_wrist_ik_offset;
     if (DCONST_DVARVEC3_xanim_ladder_rung_wrist_ik_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -506,20 +508,20 @@ XAnimNode_IKLadder_GetBestRungTarget
     fVar3 = *(float *)((longlong)&pdVar2->current + 8);
     fVar11 = (pdVar2->current).value;
     fVar8 = *(float *)((longlong)&pdVar2->current + 4);
-    param_3->v[0] =
-         fVar11 * (float)local_100._0_4_ + param_3->v[0] + fVar8 * (float)local_100._12_4_ +
-         fVar3 * (float)local_100._24_4_;
-    param_3->v[1] =
-         fVar11 * (float)local_100._4_4_ + param_3->v[1] + fVar8 * (float)local_100._16_4_ +
-         fVar3 * (float)local_100._28_4_;
-    param_3->v[2] =
+    outBoneTargetPos->v[0] =
+         fVar11 * (float)local_100._0_4_ + outBoneTargetPos->v[0] + fVar8 * (float)local_100._12_4_
+         + fVar3 * (float)local_100._24_4_;
+    outBoneTargetPos->v[1] =
+         fVar11 * (float)local_100._4_4_ + outBoneTargetPos->v[1] + fVar8 * (float)local_100._16_4_
+         + fVar3 * (float)local_100._28_4_;
+    outBoneTargetPos->v[2] =
          fVar3 * (float)local_100._32_4_ +
-         fVar11 * (float)local_100._8_4_ + param_3->v[2] + fVar8 * (float)local_100._20_4_;
+         fVar11 * (float)local_100._8_4_ + outBoneTargetPos->v[2] + fVar8 * (float)local_100._20_4_;
   }
   else {
-    param_3->v[0] = param_1->v[0];
-    param_3->v[1] = param_1->v[1];
-    param_3->v[2] = param_1->v[2];
+    outBoneTargetPos->v[0] = bonePos->v[0];
+    outBoneTargetPos->v[1] = bonePos->v[1];
+    outBoneTargetPos->v[2] = bonePos->v[2];
   }
   return;
 }
@@ -543,11 +545,11 @@ XAnimNode_IKLadder_GetBestRungTarget
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl XAnimNode_IKLadder_GetRungIKWeight(DObj *param_1,int param_2)
+float __cdecl XAnimNode_IKLadder_GetRungIKWeight(DObj *obj,int ikType)
 
 {
-  ushort uVar1;
-  XAnimInfo *pXVar2;
+  ushort infoIndex;
+  XAnimInfo *info;
   float local_res8 [4];
   float local_res18 [4];
   
@@ -555,10 +557,10 @@ float __cdecl XAnimNode_IKLadder_GetRungIKWeight(DObj *param_1,int param_2)
   local_res8[1] = 0.0;
   local_res18[0] = 0.0;
   local_res18[1] = 0.0;
-  if ((param_1->tree != (XAnimTree *)0x0) && (uVar1 = param_1->tree->children, uVar1 != 0)) {
-    pXVar2 = GetAnimInfo(uVar1);
-    BG_CalcFingerPoseWeights(pXVar2,local_res8,local_res18);
-    return local_res8[param_2];
+  if ((obj->tree != (XAnimTree *)0x0) && (infoIndex = obj->tree->children, infoIndex != 0)) {
+    info = GetAnimInfo(infoIndex);
+    BG_CalcFingerPoseWeights(info,local_res8,local_res18);
+    return local_res8[ikType];
   }
   return 0.0;
 }
@@ -570,8 +572,8 @@ float __cdecl XAnimNode_IKLadder_GetRungIKWeight(DObj *param_1,int param_2)
 
 void __cdecl
 XAnimNode_IKLadder_BlendRungTarget
-          (XAnimNode_IKLadder *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,vec3_t *param_5
-          )
+          (XAnimNode_IKLadder *node,vec3_t *handPos,vec3_t *rungTargetPos,float rungIKWeight,
+          vec3_t *outBoneTargetPos)
 
 {
   undefined1 auVar1 [16];
@@ -579,35 +581,35 @@ XAnimNode_IKLadder_BlendRungTarget
   int iVar3;
   float fVar4;
   
-  if (param_1 == (XAnimNode_IKLadder *)0x0) {
+  if (node == (XAnimNode_IKLadder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                        ,0x134,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if ((param_1->m_prevLadderState == SLIDE) && (param_1->m_currLadderState == CLIMB)) {
-    iVar3 = param_1->m_frameTime - param_1->m_prevStateTime;
+  if ((node->m_prevLadderState == SLIDE) && (node->m_currLadderState == CLIMB)) {
+    iVar3 = node->m_frameTime - node->m_prevStateTime;
     if (LADDER_SLIDE_TO_CLIMB_IK_END < iVar3) goto LAB_1418f0b20;
     if (iVar3 < LADDER_SLIDE_TO_CLIMB_IK_BEGIN) {
-      param_5->v[0] = param_2->v[0];
-      param_5->v[1] = param_2->v[1];
-      fVar4 = param_2->v[2];
+      outBoneTargetPos->v[0] = handPos->v[0];
+      outBoneTargetPos->v[1] = handPos->v[1];
+      fVar4 = handPos->v[2];
       goto LAB_1418f0b60;
     }
     auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(LADDER_SLIDE_TO_CLIMB_IK_END -
                                          LADDER_SLIDE_TO_CLIMB_IK_BEGIN)));
     auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(iVar3 - LADDER_SLIDE_TO_CLIMB_IK_BEGIN)));
-    param_4 = auVar2._0_4_ / auVar1._0_4_;
-    fVar4 = (param_3->v[0] - param_2->v[0]) * param_4;
+    rungIKWeight = auVar2._0_4_ / auVar1._0_4_;
+    fVar4 = (rungTargetPos->v[0] - handPos->v[0]) * rungIKWeight;
   }
   else {
 LAB_1418f0b20:
-    fVar4 = (param_3->v[0] - param_2->v[0]) * param_4;
+    fVar4 = (rungTargetPos->v[0] - handPos->v[0]) * rungIKWeight;
   }
-  param_5->v[0] = fVar4 + param_2->v[0];
-  param_5->v[1] = (param_3->v[1] - param_2->v[1]) * param_4 + param_2->v[1];
-  fVar4 = (param_3->v[2] - param_2->v[2]) * param_4 + param_2->v[2];
+  outBoneTargetPos->v[0] = fVar4 + handPos->v[0];
+  outBoneTargetPos->v[1] = (rungTargetPos->v[1] - handPos->v[1]) * rungIKWeight + handPos->v[1];
+  fVar4 = (rungTargetPos->v[2] - handPos->v[2]) * rungIKWeight + handPos->v[2];
 LAB_1418f0b60:
-  param_5->v[2] = fVar4;
+  outBoneTargetPos->v[2] = fVar4;
   return;
 }
 
@@ -648,70 +650,70 @@ LAB_1418f0b60:
 
 void __cdecl
 XAnimNode_IKLadder_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
-  DObjPartBits *this;
-  uchar *puVar1;
-  ushort uVar2;
-  XAnimIKDObjData *pXVar3;
+  DObjPartBits *partBits;
+  uchar *inOutIndex;
+  ushort infoIndex;
+  XAnimIKDObjData *pXVar1;
+  float fVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  undefined8 uVar8;
-  bool bVar9;
-  byte bVar10;
-  int iVar11;
-  ulonglong uVar12;
-  DObjPartBits *pDVar13;
-  XAnimInfo *pXVar14;
-  uint uVar15;
-  uint uVar16;
-  longlong lVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  undefined1 auVar22 [16];
+  undefined8 node;
+  bool bVar6;
+  byte bVar7;
+  int iVar8;
+  ulonglong uVar9;
+  DObjPartBits *pDVar10;
+  XAnimInfo *info;
+  uint uVar11;
+  uint uVar12;
+  longlong lVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
+  float fVar22;
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  float fVar26;
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
+  float fVar28;
   undefined1 auVar29 [16];
   undefined1 auVar30 [16];
   undefined1 auVar31 [16];
-  float fVar32;
+  undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
   undefined1 auVar36 [16];
-  undefined1 auVar37 [16];
+  undefined1 auVar37 [64];
   undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
-  undefined1 auVar40 [16];
-  undefined1 auVar41 [64];
-  undefined1 auVar42 [16];
-  undefined1 auVar43 [64];
-  undefined1 auVar44 [64];
-  undefined1 auVar45 [16];
+  undefined1 auVar39 [64];
+  undefined1 auVar40 [64];
+  undefined1 auVar41 [16];
+  float fVar42;
+  uint uVar43;
+  float fVar44;
+  uint uVar45;
   float fVar46;
   uint uVar47;
   float fVar48;
-  uint uVar49;
+  undefined1 auVar49 [16];
   float fVar50;
-  uint uVar51;
+  float fVar51;
   float fVar52;
-  undefined1 auVar53 [16];
-  float fVar54;
-  float fVar55;
-  float fVar56;
   undefined1 auStackY_298 [32];
-  __m128 *p_Var57;
-  __m128 *p_Var58;
+  __m128 *p_Var53;
+  __m128 *p_Var54;
   float local_254;
   float local_248 [2];
   XAnimInfo *local_240;
@@ -739,51 +741,51 @@ XAnimNode_IKLadder_Calc
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_298;
-  if ((param_2->ikCalcInfo->dObjData != (XAnimIKDObjData *)0x0) &&
-     (param_2->ikCalcInfo->ikData != (XAnimIKData *)0x0)) {
-    local_240 = param_4;
-    local_208._0_8_ = param_1;
-    if (1 < *(int *)((longlong)param_1 + 0x58)) {
+  if ((animCalcInfo->ikCalcInfo->dObjData != (XAnimIKDObjData *)0x0) &&
+     (animCalcInfo->ikCalcInfo->ikData != (XAnimIKData *)0x0)) {
+    local_240 = animInfo;
+    local_208._0_8_ = nodeData;
+    if (1 < *(int *)((longlong)nodeData + 0x58)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                          ,0x15a,ASSERT_TYPE_ASSERT,"(node->m_ladderHand < XANIM_IK_NUM_HAND_TYPES)",
                          "%s");
     }
-    iVar11 = *(int *)((longlong)param_1 + 0x58);
-    this = (DObjPartBits *)((longlong)param_1 + 100);
-    uVar12 = CONCAT71(0,iVar11 != 1);
-    local_1f8 = (undefined1  [8])uVar12;
-    uVar15 = 0;
-    pXVar3 = param_2->ikCalcInfo->dObjData;
-    pDVar13 = this;
+    iVar8 = *(int *)((longlong)nodeData + 0x58);
+    partBits = (DObjPartBits *)((longlong)nodeData + 100);
+    uVar9 = CONCAT71(0,iVar8 != 1);
+    local_1f8 = (undefined1  [8])uVar9;
+    uVar11 = 0;
+    pXVar1 = animCalcInfo->ikCalcInfo->dObjData;
+    pDVar10 = partBits;
     do {
-      if (*(int *)pDVar13 != 0) goto LAB_1418ef11f;
-      uVar15 = uVar15 + 1;
-      pDVar13 = (DObjPartBits *)&pDVar13->field_0x4;
-    } while (uVar15 < 8);
+      if (*(int *)pDVar10 != 0) goto LAB_1418ef11f;
+      uVar11 = uVar11 + 1;
+      pDVar10 = (DObjPartBits *)&pDVar10->field_0x4;
+    } while (uVar11 < 8);
     bitarray_base<bitarray<256>_>::setBit
-              ((bitarray_base<bitarray<256>_> *)this,pXVar3->boneInfo[uVar12].targetBoneIndex);
+              ((bitarray_base<bitarray<256>_> *)partBits,pXVar1->boneInfo[uVar9].targetBoneIndex);
     bitarray_base<bitarray<256>_>::setBit
-              ((bitarray_base<bitarray<256>_> *)this,pXVar3->boneInfo[uVar12].thirdBoneIndex);
-    DObjCompleteHierarchyBits(param_3,this);
+              ((bitarray_base<bitarray<256>_> *)partBits,pXVar1->boneInfo[uVar9].thirdBoneIndex);
+    DObjCompleteHierarchyBits(obj,partBits);
 LAB_1418ef11f:
-    if (((*(char *)((longlong)param_1 + 0x5c) != '\0') && (iVar11 != 1)) &&
-       (*(uchar *)((longlong)param_1 + 0x9d) == 0xfe)) {
+    if (((*(char *)((longlong)nodeData + 0x5c) != '\0') && (iVar8 != 1)) &&
+       (*(uchar *)((longlong)nodeData + 0x9d) == 0xfe)) {
       DObjGetBoneIndexInternal
-                (param_3,scr_const.tag_weapon,(uchar *)((longlong)param_1 + 0x9d),(int *)local_248);
+                (obj,scr_const.tag_weapon,(uchar *)((longlong)nodeData + 0x9d),(int *)local_248);
     }
-    bVar10 = (byte)pXVar3->boneInfo[uVar12].targetBoneIndex;
-    uVar15 = (uint)bVar10;
-    bVar9 = bitarray_base<bitarray<256>_>::testBit
-                      ((bitarray_base<bitarray<256>_> *)&param_2->ignorePartBits,uVar15);
-    if ((bVar9) || (bVar9 = false, 0xfd < bVar10)) {
-      bVar9 = true;
+    bVar7 = (byte)pXVar1->boneInfo[uVar9].targetBoneIndex;
+    uVar11 = (uint)bVar7;
+    bVar6 = bitarray_base<bitarray<256>_>::testBit
+                      ((bitarray_base<bitarray<256>_> *)&animCalcInfo->ignorePartBits,uVar11);
+    if ((bVar6) || (bVar6 = false, 0xfd < bVar7)) {
+      bVar6 = true;
     }
-    if ((*(char *)((longlong)param_1 + 0x5c) != '\0') && (*(int *)((longlong)param_1 + 0x58) == 0))
-    {
-      uVar15 = (uint)bVar10;
-      if (*(byte *)((longlong)param_1 + 0x9d) != 0xfe) {
-        uVar15 = (uint)*(byte *)((longlong)param_1 + 0x9d);
+    if ((*(char *)((longlong)nodeData + 0x5c) != '\0') && (*(int *)((longlong)nodeData + 0x58) == 0)
+       ) {
+      uVar11 = (uint)bVar7;
+      if (*(byte *)((longlong)nodeData + 0x9d) != 0xfe) {
+        uVar11 = (uint)*(byte *)((longlong)nodeData + 0x9d);
       }
     }
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
@@ -791,414 +793,412 @@ LAB_1418ef11f:
               ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
                &local_118[0]._s_1,
                (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               param_2->partBits);
-    pDVar13 = param_2->partBits;
-    lVar17 = (longlong)this - (longlong)pDVar13;
-    uVar16 = 0;
+               animCalcInfo->partBits);
+    pDVar10 = animCalcInfo->partBits;
+    lVar13 = (longlong)partBits - (longlong)pDVar10;
+    uVar12 = 0;
     do {
-      auVar22 = vlddqu_avx(*(undefined1 (*) [16])(lVar17 + (longlong)pDVar13));
-      if (1 < uVar16) {
+      auVar18 = vlddqu_avx(*(undefined1 (*) [16])(lVar13 + (longlong)pDVar10));
+      if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      auVar33 = vlddqu_avx(*(undefined1 (*) [16])pDVar13);
-      auVar22 = vpor_avx(auVar33,auVar22);
-      if (1 < uVar16) {
+      auVar29 = vlddqu_avx(*(undefined1 (*) [16])pDVar10);
+      auVar18 = vpor_avx(auVar29,auVar18);
+      if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])pDVar13 = auVar22;
-      pDVar13 = (DObjPartBits *)&pDVar13->field_0x10;
-      uVar16 = uVar16 + 1;
-    } while (uVar16 < 2);
-    fVar21 = param_5;
-    XAnimCalcDefaultBlendNode(param_2,param_3,local_240,param_5,param_6,param_7,DEFAULT);
+      *(undefined1 (*) [16])pDVar10 = auVar18;
+      pDVar10 = (DObjPartBits *)&pDVar10->field_0x10;
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < 2);
+    fVar17 = weightScale;
+    XAnimCalcDefaultBlendNode(animCalcInfo,obj,local_240,weightScale,bNormQuat,destBuffer,DEFAULT);
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               param_2->partBits,
+               animCalcInfo->partBits,
                (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
                &local_118[0]._s_1);
-    uVar8 = local_208._0_8_;
+    node = local_208._0_8_;
     local_188._0_12_ = ZEXT812(0);
     local_188.m128_f32[3] = 0.0;
     local_254 = 0.0;
-    fVar26 = 0.0;
-    fVar20 = 0.0;
-    fVar56 = 0.0;
-    fVar54 = 0.0;
-    fVar55 = 0.0;
-    fVar32 = 0.0;
+    fVar22 = 0.0;
+    fVar16 = 0.0;
+    fVar52 = 0.0;
+    fVar50 = 0.0;
+    fVar51 = 0.0;
+    fVar28 = 0.0;
     local_158 = local_188;
-    if (!bVar9) {
+    if (!bVar6) {
       local_218.v[0] = 0.0;
       local_218.v[1] = 0.0;
       local_218.v[2] = 0.0;
       XAnimGetLocalBoneTransform
-                (param_2,param_3,param_7,uVar15,(float4 *)&local_188,(float4 *)&local_158);
+                (animCalcInfo,obj,destBuffer,uVar11,(float4 *)&local_188,(float4 *)&local_158);
       local_248[0] = 0.0;
       local_248[1] = 0.0;
       local_208._0_8_ = 0;
-      fVar56 = local_158.m128_f32[0] + ((vec3_t *)(uVar8 + 0x38))->v[0];
-      auVar22 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
-      fVar55 = auVar22._0_4_ + *(float *)(uVar8 + 0x40);
-      auVar22 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
-      fVar54 = auVar22._0_4_ + *(float *)(uVar8 + 0x3c);
+      fVar52 = local_158.m128_f32[0] + ((vec3_t *)(node + 0x38))->v[0];
+      auVar18 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xaa);
+      fVar51 = auVar18._0_4_ + *(float *)(node + 0x40);
+      auVar18 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0x55);
+      fVar50 = auVar18._0_4_ + *(float *)(node + 0x3c);
       local_1e8.m128_u64[0] = local_188.m128_u64[0];
       local_1e8.m128_u64[1] = local_188.m128_u64[1];
-      fVar32 = fVar55;
-      if ((param_3->tree == (XAnimTree *)0x0) || (uVar2 = param_3->tree->children, uVar2 == 0)) {
-        iVar11 = local_1f8._0_4_;
-        fVar18 = 0.0;
+      fVar28 = fVar51;
+      if ((obj->tree == (XAnimTree *)0x0) || (infoIndex = obj->tree->children, infoIndex == 0)) {
+        iVar8 = local_1f8._0_4_;
+        fVar14 = 0.0;
       }
       else {
-        pXVar14 = GetAnimInfo(uVar2);
-        BG_CalcFingerPoseWeights(pXVar14,local_248,(float *)local_208);
-        iVar11 = local_1f8._0_4_;
-        fVar18 = local_248[(ulonglong)local_1f8 & 0xffffffff];
+        info = GetAnimInfo(infoIndex);
+        BG_CalcFingerPoseWeights(info,local_248,(float *)local_208);
+        iVar8 = local_1f8._0_4_;
+        fVar14 = local_248[(ulonglong)local_1f8 & 0xffffffff];
       }
-      AnglesToAxis((vec3_t *)(uVar8 + 0x24),&local_1b0);
-      fVar32 = (fVar56 - ((vec3_t *)(uVar8 + 0xc))->v[0]) * (float)local_1b0._12_4_ +
-               (fVar54 - *(float *)(uVar8 + 0x10)) * (float)local_1b0._16_4_ +
-               (fVar32 - *(float *)(uVar8 + 0x14)) * (float)local_1b0._20_4_;
-      if (*(int *)(uVar8 + 0x58) == 1) {
-        fVar19 = fVar32 - -7.6248;
-        fVar26 = -0.5;
-      }
-      else {
-        fVar19 = fVar32 - 7.6248;
-        fVar26 = 0.5;
-      }
-      fVar26 = fVar26 * *(float *)(uVar8 + 0x30);
-      fVar19 = fVar19 - ((*(float *)(uVar8 + 4) - *(float *)(uVar8 + 0x10)) *
-                         (float)local_1b0._16_4_ +
-                         (*(float *)uVar8 - ((vec3_t *)(uVar8 + 0xc))->v[0]) *
-                         (float)local_1b0._12_4_ +
-                        (*(float *)(uVar8 + 8) - *(float *)(uVar8 + 0x14)) * (float)local_1b0._20_4_
-                        );
-      if (*(bool *)(uVar8 + 0x5c) == false) {
-        fVar26 = (1.0 - fVar18) * fVar19 + fVar26;
+      AnglesToAxis((vec3_t *)(node + 0x24),&local_1b0);
+      fVar28 = (fVar52 - ((vec3_t *)(node + 0xc))->v[0]) * (float)local_1b0._12_4_ +
+               (fVar50 - *(float *)(node + 0x10)) * (float)local_1b0._16_4_ +
+               (fVar28 - *(float *)(node + 0x14)) * (float)local_1b0._20_4_;
+      if (*(int *)(node + 0x58) == 1) {
+        fVar15 = fVar28 - -7.6248;
+        fVar22 = -0.5;
       }
       else {
-        fVar26 = (fVar26 + fVar19) * *(float *)(uVar8 + 0xa0) +
-                 (1.0 - *(float *)(uVar8 + 0xa0)) * fVar32;
+        fVar15 = fVar28 - 7.6248;
+        fVar22 = 0.5;
       }
-      fVar26 = fVar26 - fVar32;
-      fVar56 = (float)local_1b0._12_4_ * fVar26 + fVar56;
-      fVar54 = (float)local_1b0._16_4_ * fVar26 + fVar54;
-      fVar55 = (float)local_1b0._20_4_ * fVar26 + fVar55;
-      local_208._4_4_ = fVar54;
-      local_208._0_4_ = fVar56;
-      local_208._8_4_ = fVar55;
+      fVar22 = fVar22 * *(float *)(node + 0x30);
+      fVar15 = fVar15 - ((*(float *)(node + 4) - *(float *)(node + 0x10)) * (float)local_1b0._16_4_
+                         + (*(float *)node - ((vec3_t *)(node + 0xc))->v[0]) *
+                           (float)local_1b0._12_4_ +
+                        (*(float *)(node + 8) - *(float *)(node + 0x14)) * (float)local_1b0._20_4_);
+      if (*(bool *)(node + 0x5c) == false) {
+        fVar22 = (1.0 - fVar14) * fVar15 + fVar22;
+      }
+      else {
+        fVar22 = (fVar22 + fVar15) * *(float *)(node + 0xa0) +
+                 (1.0 - *(float *)(node + 0xa0)) * fVar28;
+      }
+      fVar22 = fVar22 - fVar28;
+      fVar52 = (float)local_1b0._12_4_ * fVar22 + fVar52;
+      fVar50 = (float)local_1b0._16_4_ * fVar22 + fVar50;
+      fVar51 = (float)local_1b0._20_4_ * fVar22 + fVar51;
+      local_208._4_4_ = fVar50;
+      local_208._0_4_ = fVar52;
+      local_208._8_4_ = fVar51;
       XAnimNode_IKLadder_GetBestRungTarget
-                ((vec3_t *)local_208,(vec4_t *)&local_1e8,&local_218,iVar11,
-                 (XAnimNode_IKLadder *)uVar8);
-      if (((*(LadderAnimNodeState *)(uVar8 + 0x94) == SLIDE) &&
-          (*(LadderAnimNodeState *)(uVar8 + 0x98) == CLIMB)) &&
-         (iVar11 = *(int *)(uVar8 + 0xa8) - *(int *)(uVar8 + 0x60),
-         iVar11 <= LADDER_SLIDE_TO_CLIMB_IK_END)) {
-        fVar26 = fVar55;
-        local_254 = fVar54;
-        fVar32 = fVar56;
-        if (LADDER_SLIDE_TO_CLIMB_IK_BEGIN <= iVar11) {
-          auVar22 = vcvtdq2ps_avx(ZEXT416((uint)(LADDER_SLIDE_TO_CLIMB_IK_END -
+                ((vec3_t *)local_208,(vec4_t *)&local_1e8,&local_218,iVar8,
+                 (XAnimNode_IKLadder *)node);
+      if (((*(LadderAnimNodeState *)(node + 0x94) == SLIDE) &&
+          (*(LadderAnimNodeState *)(node + 0x98) == CLIMB)) &&
+         (iVar8 = *(int *)(node + 0xa8) - *(int *)(node + 0x60),
+         iVar8 <= LADDER_SLIDE_TO_CLIMB_IK_END)) {
+        fVar22 = fVar51;
+        local_254 = fVar50;
+        fVar28 = fVar52;
+        if (LADDER_SLIDE_TO_CLIMB_IK_BEGIN <= iVar8) {
+          auVar18 = vcvtdq2ps_avx(ZEXT416((uint)(LADDER_SLIDE_TO_CLIMB_IK_END -
                                                 LADDER_SLIDE_TO_CLIMB_IK_BEGIN)));
-          auVar33 = vcvtdq2ps_avx(ZEXT416((uint)(iVar11 - LADDER_SLIDE_TO_CLIMB_IK_BEGIN)));
-          fVar32 = auVar33._0_4_ / auVar22._0_4_;
-          fVar26 = (local_218.v[2] - fVar55) * fVar32 + fVar55;
-          local_254 = (local_218.v[1] - fVar54) * fVar32 + fVar54;
-          fVar32 = (local_218.v[0] - fVar56) * fVar32 + fVar56;
+          auVar29 = vcvtdq2ps_avx(ZEXT416((uint)(iVar8 - LADDER_SLIDE_TO_CLIMB_IK_BEGIN)));
+          fVar28 = auVar29._0_4_ / auVar18._0_4_;
+          fVar22 = (local_218.v[2] - fVar51) * fVar28 + fVar51;
+          local_254 = (local_218.v[1] - fVar50) * fVar28 + fVar50;
+          fVar28 = (local_218.v[0] - fVar52) * fVar28 + fVar52;
         }
       }
       else {
-        fVar26 = (local_218.v[2] - fVar55) * fVar18 + fVar55;
-        local_254 = (local_218.v[1] - fVar54) * fVar18 + fVar54;
-        fVar32 = (local_218.v[0] - fVar56) * fVar18 + fVar56;
+        fVar22 = (local_218.v[2] - fVar51) * fVar14 + fVar51;
+        local_254 = (local_218.v[1] - fVar50) * fVar14 + fVar50;
+        fVar28 = (local_218.v[0] - fVar52) * fVar14 + fVar52;
       }
-      *(float *)(uVar8 + 0xd0) = 0.0;
-      ((vec3_t *)(uVar8 + 0xac))->v[0] = fVar56;
-      *(float *)(uVar8 + 0xb0) = fVar54;
-      *(float *)(uVar8 + 0xb4) = fVar55;
-      ((vec3_t *)(uVar8 + 0xc4))->v[0] = local_218.v[0];
-      *(float *)(uVar8 + 200) = local_218.v[1];
-      *(float *)(uVar8 + 0xcc) = local_218.v[2];
-      ((vec3_t *)(uVar8 + 0xb8))->v[0] = fVar32;
-      *(float *)(uVar8 + 0xbc) = local_254;
-      *(float *)(uVar8 + 0xc0) = fVar26;
+      *(float *)(node + 0xd0) = 0.0;
+      ((vec3_t *)(node + 0xac))->v[0] = fVar52;
+      *(float *)(node + 0xb0) = fVar50;
+      *(float *)(node + 0xb4) = fVar51;
+      ((vec3_t *)(node + 0xc4))->v[0] = local_218.v[0];
+      *(float *)(node + 200) = local_218.v[1];
+      *(float *)(node + 0xcc) = local_218.v[2];
+      ((vec3_t *)(node + 0xb8))->v[0] = fVar28;
+      *(float *)(node + 0xbc) = local_254;
+      *(float *)(node + 0xc0) = fVar22;
     }
-    bVar10 = *(uchar *)(uVar8 + 0x9c);
-    if (bVar10 == 0xfe) {
-      DObjGetBoneIndexInternal
-                (param_3,scr_const.j_spineupper,(uchar *)(uVar8 + 0x9c),(int *)local_248);
-      bVar10 = *(uchar *)(uVar8 + 0x9c);
+    bVar7 = *(uchar *)(node + 0x9c);
+    if (bVar7 == 0xfe) {
+      DObjGetBoneIndexInternal(obj,scr_const.j_spineupper,(uchar *)(node + 0x9c),(int *)local_248);
+      bVar7 = *(uchar *)(node + 0x9c);
     }
-    uVar16 = 0x80000000;
+    uVar12 = 0x80000000;
+    uVar43 = 0x80000000;
+    uVar45 = 0x80000000;
     uVar47 = 0x80000000;
-    uVar49 = 0x80000000;
-    uVar51 = 0x80000000;
-    if (bVar10 != 0xff) {
-      p_Var58 = &local_138;
-      p_Var57 = &local_1e8;
+    if (bVar7 != 0xff) {
+      p_Var54 = &local_138;
+      p_Var53 = &local_1e8;
       XAnimGetLocalBoneTransform
-                (param_2,param_3,param_7,(uint)bVar10,(float4 *)p_Var57,(float4 *)p_Var58);
+                (animCalcInfo,obj,destBuffer,(uint)bVar7,(float4 *)p_Var53,(float4 *)p_Var54);
       local_148._0_8_ = local_1e8.m128_u64[0];
       local_148._8_8_ = local_1e8.m128_u64[1];
       QuatToAxis(&local_148,&local_1b0);
-      auVar33._4_8_ = local_1f8._4_8_;
-      auVar33._0_4_ = local_1b0._12_4_;
-      auVar33._12_4_ = 0;
-      auVar22 = vinsertps_avx(auVar33,ZEXT416((uint)local_1b0._16_4_),0x10);
-      _local_1f8 = vinsertps_avx(auVar22,ZEXT416((uint)local_1b0._20_4_),0x20);
-      auVar42._8_4_ = local_1b0._8_4_;
-      auVar42._4_4_ = local_1b0._4_4_;
-      auVar42._0_4_ = local_1b0._24_4_;
-      auVar42._12_4_ = 0;
-      auVar22 = vinsertps_avx(auVar42,ZEXT416((uint)local_1b0._28_4_),0x10);
-      local_228 = vinsertps_avx(auVar22,ZEXT416((uint)local_1b0._32_4_),0x20);
-      auVar43 = ZEXT1664(local_228);
+      auVar29._4_8_ = local_1f8._4_8_;
+      auVar29._0_4_ = local_1b0._12_4_;
+      auVar29._12_4_ = 0;
+      auVar18 = vinsertps_avx(auVar29,ZEXT416((uint)local_1b0._16_4_),0x10);
+      _local_1f8 = vinsertps_avx(auVar18,ZEXT416((uint)local_1b0._20_4_),0x20);
+      auVar38._8_4_ = local_1b0._8_4_;
+      auVar38._4_4_ = local_1b0._4_4_;
+      auVar38._0_4_ = local_1b0._24_4_;
+      auVar38._12_4_ = 0;
+      auVar18 = vinsertps_avx(auVar38,ZEXT416((uint)local_1b0._28_4_),0x10);
+      local_228 = vinsertps_avx(auVar18,ZEXT416((uint)local_1b0._32_4_),0x20);
+      auVar39 = ZEXT1664(local_228);
       QuatToAngles(&local_148,(vec3_t *)local_208);
-      auVar34._4_8_ = local_228._4_8_;
-      auVar34._0_4_ = ((vec3_t *)(uVar8 + 0x38))->v[0];
-      auVar34._12_4_ = 0;
-      auVar22 = vinsertps_avx(auVar34,ZEXT416(*(uint *)(uVar8 + 0x3c)),0x10);
-      local_228 = vinsertps_avx(auVar22,ZEXT416(*(uint *)(uVar8 + 0x40)),0x20);
+      auVar30._4_8_ = local_228._4_8_;
+      auVar30._0_4_ = ((vec3_t *)(node + 0x38))->v[0];
+      auVar30._12_4_ = 0;
+      auVar18 = vinsertps_avx(auVar30,ZEXT416(*(uint *)(node + 0x3c)),0x10);
+      local_228 = vinsertps_avx(auVar18,ZEXT416(*(uint *)(node + 0x40)),0x20);
       local_238 = local_228._0_4_ + local_138.m128_f32[0];
       fStack_234 = local_228._4_4_ + local_138.m128_f32[1];
       fStack_230 = local_228._8_4_ + local_138.m128_f32[2];
       fStack_22c = local_228._12_4_ + local_138.m128_f32[3];
-      fVar18 = AngleNormalize360(*(float *)(uVar8 + 0x28) + 180.0);
-      fVar18 = AngleDelta(*(float *)(uVar8 + 0x48),fVar18);
-      local_248[0] = *(float *)(uVar8 + 0xa0);
-      fVar19 = I_fclamp(fVar18,RIGHT_DIFF_BEGIN,RIGHT_DIFF_END);
-      auVar22 = ZEXT416((uint)(((fVar19 - RIGHT_DIFF_BEGIN) / (RIGHT_DIFF_END - RIGHT_DIFF_BEGIN)) *
+      fVar14 = AngleNormalize360(*(float *)(node + 0x28) + 180.0);
+      fVar14 = AngleDelta(*(float *)(node + 0x48),fVar14);
+      local_248[0] = *(float *)(node + 0xa0);
+      fVar15 = I_fclamp(fVar14,RIGHT_DIFF_BEGIN,RIGHT_DIFF_END);
+      auVar18 = ZEXT416((uint)(((fVar15 - RIGHT_DIFF_BEGIN) / (RIGHT_DIFF_END - RIGHT_DIFF_BEGIN)) *
                               RIGHT_PUSH_DIST));
-      auVar22 = vshufps_avx(auVar22,auVar22,0);
-      auVar41 = ZEXT1664(auVar22);
-      fVar19 = I_fclamp(fVar18,LEFT_DIFF_END,LEFT_DIFF_BEGIN);
-      auVar22._0_4_ =
-           (uint)(((fVar19 - LEFT_DIFF_BEGIN) / (LEFT_DIFF_END - LEFT_DIFF_BEGIN)) * LEFT_PUSH_DIST)
-           ^ uVar16;
-      auVar22._4_4_ = uVar47;
-      auVar22._8_4_ = uVar49;
-      auVar22._12_4_ = uVar51;
-      auVar22 = vshufps_avx(auVar22,auVar22,0);
-      auVar44 = ZEXT1664(CONCAT412(fStack_22c,CONCAT48(fStack_230,CONCAT44(fStack_234,local_238))));
-      auVar41 = ZEXT1664(CONCAT412(auVar22._12_4_ * auVar43._12_4_ +
-                                   auVar43._12_4_ * auVar41._12_4_ + fStack_22c,
-                                   CONCAT48(auVar22._8_4_ * auVar43._8_4_ +
-                                            auVar43._8_4_ * auVar41._8_4_ + fStack_230,
-                                            CONCAT44(auVar22._4_4_ * auVar43._4_4_ +
-                                                     auVar43._4_4_ * auVar41._4_4_ + fStack_234,
-                                                     auVar22._0_4_ * auVar43._0_4_ +
-                                                     auVar43._0_4_ * auVar41._0_4_ + local_238))));
-      if (FORWARD_DIFF_BEGIN < ABS(fVar18)) {
-        if (fVar18 <= fVar20) {
-          fVar20 = I_fclamp(fVar18,(float)((uint)FORWARD_DIFF_END ^ uVar16),
-                            (float)((uint)FORWARD_DIFF_BEGIN ^ uVar16));
-          auVar22 = auVar41._0_16_;
-          fVar20 = fVar20 + FORWARD_DIFF_BEGIN;
+      auVar18 = vshufps_avx(auVar18,auVar18,0);
+      auVar37 = ZEXT1664(auVar18);
+      fVar15 = I_fclamp(fVar14,LEFT_DIFF_END,LEFT_DIFF_BEGIN);
+      auVar18._0_4_ =
+           (uint)(((fVar15 - LEFT_DIFF_BEGIN) / (LEFT_DIFF_END - LEFT_DIFF_BEGIN)) * LEFT_PUSH_DIST)
+           ^ uVar12;
+      auVar18._4_4_ = uVar43;
+      auVar18._8_4_ = uVar45;
+      auVar18._12_4_ = uVar47;
+      auVar18 = vshufps_avx(auVar18,auVar18,0);
+      auVar40 = ZEXT1664(CONCAT412(fStack_22c,CONCAT48(fStack_230,CONCAT44(fStack_234,local_238))));
+      auVar37 = ZEXT1664(CONCAT412(auVar18._12_4_ * auVar39._12_4_ +
+                                   auVar39._12_4_ * auVar37._12_4_ + fStack_22c,
+                                   CONCAT48(auVar18._8_4_ * auVar39._8_4_ +
+                                            auVar39._8_4_ * auVar37._8_4_ + fStack_230,
+                                            CONCAT44(auVar18._4_4_ * auVar39._4_4_ +
+                                                     auVar39._4_4_ * auVar37._4_4_ + fStack_234,
+                                                     auVar18._0_4_ * auVar39._0_4_ +
+                                                     auVar39._0_4_ * auVar37._0_4_ + local_238))));
+      if (FORWARD_DIFF_BEGIN < ABS(fVar14)) {
+        if (fVar14 <= fVar16) {
+          fVar16 = I_fclamp(fVar14,(float)((uint)FORWARD_DIFF_END ^ uVar12),
+                            (float)((uint)FORWARD_DIFF_BEGIN ^ uVar12));
+          auVar18 = auVar37._0_16_;
+          fVar16 = fVar16 + FORWARD_DIFF_BEGIN;
         }
         else {
-          fVar20 = I_fclamp(fVar18,FORWARD_DIFF_BEGIN,FORWARD_DIFF_END);
-          auVar22 = auVar41._0_16_;
-          fVar20 = fVar20 - FORWARD_DIFF_BEGIN;
+          fVar16 = I_fclamp(fVar14,FORWARD_DIFF_BEGIN,FORWARD_DIFF_END);
+          auVar18 = auVar37._0_16_;
+          fVar16 = fVar16 - FORWARD_DIFF_BEGIN;
         }
-        auVar27._0_4_ =
-             (uint)(ABS(fVar20 / (FORWARD_DIFF_END - FORWARD_DIFF_BEGIN)) * FORWARD_PUSH_DIST) ^
-             uVar16;
-        auVar27._4_4_ = uVar47;
-        auVar27._8_4_ = uVar49;
-        auVar27._12_4_ = uVar51;
-        auVar33 = vshufps_avx(auVar27,auVar27,0);
-        auVar41 = ZEXT1664(CONCAT412(auVar33._12_4_ * fStack_1ec + auVar22._12_4_,
-                                     CONCAT48(auVar33._8_4_ * fStack_1f0 + auVar22._8_4_,
-                                              CONCAT44(auVar33._4_4_ * (float)local_1f8._4_4_ +
-                                                       auVar22._4_4_,
-                                                       auVar33._0_4_ * (float)local_1f8._0_4_ +
-                                                       auVar22._0_4_))));
+        auVar23._0_4_ =
+             (uint)(ABS(fVar16 / (FORWARD_DIFF_END - FORWARD_DIFF_BEGIN)) * FORWARD_PUSH_DIST) ^
+             uVar12;
+        auVar23._4_4_ = uVar43;
+        auVar23._8_4_ = uVar45;
+        auVar23._12_4_ = uVar47;
+        auVar29 = vshufps_avx(auVar23,auVar23,0);
+        auVar37 = ZEXT1664(CONCAT412(auVar29._12_4_ * fStack_1ec + auVar18._12_4_,
+                                     CONCAT48(auVar29._8_4_ * fStack_1f0 + auVar18._8_4_,
+                                              CONCAT44(auVar29._4_4_ * (float)local_1f8._4_4_ +
+                                                       auVar18._4_4_,
+                                                       auVar29._0_4_ * (float)local_1f8._0_4_ +
+                                                       auVar18._0_4_))));
       }
-      local_218.v[0] = ((vec3_t *)(uVar8 + 0x24))->v[0];
-      local_218.v[2] = *(float *)(uVar8 + 0x2c);
-      local_218.v[1] = *(float *)(uVar8 + 0x28) + 180.0;
+      local_218.v[0] = ((vec3_t *)(node + 0x24))->v[0];
+      local_218.v[2] = *(float *)(node + 0x2c);
+      local_218.v[1] = *(float *)(node + 0x28) + 180.0;
       local_218.v[1] = AngleNormalize360(local_218.v[1]);
       AnglesToQuat(&local_218,local_118);
-      auVar22 = vsubps_avx(auVar41._0_16_,auVar44._0_16_);
-      auVar28._0_4_ = auVar22._0_4_ * local_248[0] + auVar44._0_4_;
-      auVar28._4_4_ = auVar22._4_4_ * local_248[0] + auVar44._4_4_;
-      auVar28._8_4_ = auVar22._8_4_ * local_248[0] + auVar44._8_4_;
-      auVar28._12_4_ = auVar22._12_4_ * local_248[0] + auVar44._12_4_;
-      vsubps_avx(auVar28,local_228);
+      auVar18 = vsubps_avx(auVar37._0_16_,auVar40._0_16_);
+      auVar24._0_4_ = auVar18._0_4_ * local_248[0] + auVar40._0_4_;
+      auVar24._4_4_ = auVar18._4_4_ * local_248[0] + auVar40._4_4_;
+      auVar24._8_4_ = auVar18._8_4_ * local_248[0] + auVar40._8_4_;
+      auVar24._12_4_ = auVar18._12_4_ * local_248[0] + auVar40._12_4_;
+      vsubps_avx(auVar24,local_228);
       XAnimSetLocalBoneTransform
-                (param_2,param_3,param_7,(uint)*(uchar *)(uVar8 + 0x9c),(float4 *)p_Var57,
-                 (float4 *)p_Var58,fVar21);
+                (animCalcInfo,obj,destBuffer,(uint)*(uchar *)(node + 0x9c),(float4 *)p_Var53,
+                 (float4 *)p_Var54,fVar17);
     }
-    puVar1 = (uchar *)(uVar8 + 0x85);
-    if ((*(uchar *)(uVar8 + 0x84) == 0xfe) || (*puVar1 == 0xfe)) {
-      DObjGetBoneIndexInternal
-                (param_3,scr_const.j_clavicle_le,(uchar *)(uVar8 + 0x84),(int *)local_248);
-      DObjGetBoneIndexInternal(param_3,scr_const.j_clavicle_ri,puVar1,(int *)local_248);
+    inOutIndex = (uchar *)(node + 0x85);
+    if ((*(uchar *)(node + 0x84) == 0xfe) || (*inOutIndex == 0xfe)) {
+      DObjGetBoneIndexInternal(obj,scr_const.j_clavicle_le,(uchar *)(node + 0x84),(int *)local_248);
+      DObjGetBoneIndexInternal(obj,scr_const.j_clavicle_ri,inOutIndex,(int *)local_248);
     }
-    p_Var58 = &local_178;
-    p_Var57 = &local_168;
-    if (*(int *)(uVar8 + 0x58) == 1) {
+    p_Var54 = &local_178;
+    p_Var53 = &local_168;
+    if (*(int *)(node + 0x58) == 1) {
       XAnimGetLocalBoneTransform
-                (param_2,param_3,param_7,(uint)*puVar1,(float4 *)p_Var57,(float4 *)p_Var58);
-      bVar10 = *puVar1;
+                (animCalcInfo,obj,destBuffer,(uint)*inOutIndex,(float4 *)p_Var53,(float4 *)p_Var54);
+      bVar7 = *inOutIndex;
     }
     else {
       XAnimGetLocalBoneTransform
-                (param_2,param_3,param_7,(uint)*(uchar *)(uVar8 + 0x84),(float4 *)p_Var57,
-                 (float4 *)p_Var58);
-      bVar10 = *(uchar *)(uVar8 + 0x84);
+                (animCalcInfo,obj,destBuffer,(uint)*(uchar *)(node + 0x84),(float4 *)p_Var53,
+                 (float4 *)p_Var54);
+      bVar7 = *(uchar *)(node + 0x84);
     }
-    auVar53._4_8_ = local_228._4_8_;
-    auVar53._0_4_ = ((vec3_t *)(uVar8 + 0x38))->v[0];
-    auVar53._12_4_ = 0;
-    auVar22 = vinsertps_avx(auVar53,ZEXT416(*(uint *)(uVar8 + 0x3c)),0x10);
-    local_228 = vinsertps_avx(auVar22,ZEXT416(*(uint *)(uVar8 + 0x40)),0x20);
-    auVar41 = ZEXT1664(local_228);
+    auVar49._4_8_ = local_228._4_8_;
+    auVar49._0_4_ = ((vec3_t *)(node + 0x38))->v[0];
+    auVar49._12_4_ = 0;
+    auVar18 = vinsertps_avx(auVar49,ZEXT416(*(uint *)(node + 0x3c)),0x10);
+    local_228 = vinsertps_avx(auVar18,ZEXT416(*(uint *)(node + 0x40)),0x20);
+    auVar37 = ZEXT1664(local_228);
     local_178.m128_f32[0] = local_228._0_4_ + local_178.m128_f32[0];
     local_178.m128_f32[1] = local_228._4_4_ + local_178.m128_f32[1];
     local_178.m128_f32[2] = local_228._8_4_ + local_178.m128_f32[2];
     local_178.m128_f32[3] = local_228._12_4_ + local_178.m128_f32[3];
-    AnglesToAxis((vec3_t *)(uVar8 + 0x44),&local_1d8);
-    local_1d8._0_4_ = uVar16 ^ local_1d8._0_4_;
-    local_1d8._4_4_ = uVar47 ^ local_1d8._4_4_;
-    local_1d8._8_4_ = uVar49 ^ local_1d8._8_4_;
-    local_1d8._12_4_ = uVar51 ^ local_1d8._12_4_;
-    local_1d8._16_4_ = local_1d8._16_4_ ^ uVar16;
-    local_1d8._20_4_ = local_1d8._20_4_ ^ uVar16;
+    AnglesToAxis((vec3_t *)(node + 0x44),&local_1d8);
+    local_1d8._0_4_ = uVar12 ^ local_1d8._0_4_;
+    local_1d8._4_4_ = uVar43 ^ local_1d8._4_4_;
+    local_1d8._8_4_ = uVar45 ^ local_1d8._8_4_;
+    local_1d8._12_4_ = uVar47 ^ local_1d8._12_4_;
+    local_1d8._16_4_ = local_1d8._16_4_ ^ uVar12;
+    local_1d8._20_4_ = local_1d8._20_4_ ^ uVar12;
     AxisToQuat(&local_1d8,&local_128);
-    auVar33 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xc9);
-    auVar34 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xff);
-    auVar42 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xd2);
-    auVar39._0_12_ = ZEXT812(0);
-    auVar39._12_4_ = 0;
-    auVar22 = vinsertps_avx(auVar39,ZEXT416((uint)offset),0);
-    auVar27 = vshufps_avx(auVar22,auVar22,0xd2);
-    fVar21 = auVar33._0_4_;
-    auVar35._0_4_ = auVar27._0_4_ * fVar21;
-    fVar18 = auVar33._4_4_;
-    auVar35._4_4_ = auVar27._4_4_ * fVar18;
-    fVar4 = auVar33._8_4_;
-    auVar35._8_4_ = auVar27._8_4_ * fVar4;
-    fVar6 = auVar33._12_4_;
-    auVar35._12_4_ = auVar27._12_4_ * fVar6;
-    auVar33 = vshufps_avx(auVar22,auVar22,0xc9);
-    fVar20 = auVar42._0_4_;
-    auVar29._0_4_ = auVar33._0_4_ * fVar20;
-    fVar19 = auVar42._4_4_;
-    auVar29._4_4_ = auVar33._4_4_ * fVar19;
-    fVar5 = auVar42._8_4_;
-    auVar29._8_4_ = auVar33._8_4_ * fVar5;
-    fVar7 = auVar42._12_4_;
-    auVar29._12_4_ = auVar33._12_4_ * fVar7;
-    auVar33 = vsubps_avx(auVar35,auVar29);
-    auVar38._0_4_ = auVar33._0_4_ + auVar33._0_4_;
-    auVar38._4_4_ = auVar33._4_4_ + auVar33._4_4_;
-    auVar38._8_4_ = auVar33._8_4_ + auVar33._8_4_;
-    auVar38._12_4_ = auVar33._12_4_ + auVar33._12_4_;
-    fVar46 = auVar34._0_4_;
-    fVar48 = auVar34._4_4_;
-    fVar50 = auVar34._8_4_;
-    fVar52 = auVar34._12_4_;
-    auVar33 = vshufps_avx(auVar38,auVar38,0xc9);
-    auVar30._0_4_ = auVar33._0_4_ * fVar20;
-    auVar30._4_4_ = auVar33._4_4_ * fVar19;
-    auVar30._8_4_ = auVar33._8_4_ * fVar5;
-    auVar30._12_4_ = auVar33._12_4_ * fVar7;
-    auVar33 = vshufps_avx(auVar38,auVar38,0xd2);
-    auVar36._0_4_ = auVar33._0_4_ * fVar21;
-    auVar36._4_4_ = auVar33._4_4_ * fVar18;
-    auVar36._8_4_ = auVar33._8_4_ * fVar4;
-    auVar36._12_4_ = auVar33._12_4_ * fVar6;
-    auVar33 = vsubps_avx(auVar36,auVar30);
-    auVar45._0_4_ = auVar33._0_4_ + fVar46 * auVar38._0_4_ + auVar22._0_4_ + local_178.m128_f32[0];
-    auVar45._4_4_ = auVar33._4_4_ + fVar48 * auVar38._4_4_ + auVar22._4_4_ + local_178.m128_f32[1];
-    auVar45._8_4_ = auVar33._8_4_ + fVar50 * auVar38._8_4_ + auVar22._8_4_ + local_178.m128_f32[2];
-    auVar45._12_4_ =
-         auVar33._12_4_ + fVar52 * auVar38._12_4_ + auVar22._12_4_ + local_178.m128_f32[3];
-    auVar22 = vshufps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0xd2);
-    auVar37._0_4_ = auVar22._0_4_ * fVar21;
-    auVar37._4_4_ = auVar22._4_4_ * fVar18;
-    auVar37._8_4_ = auVar22._8_4_ * fVar4;
-    auVar37._12_4_ = auVar22._12_4_ * fVar6;
-    auVar23._0_4_ = local_128.v[0] * local_168.m128_f32[0];
-    auVar23._4_4_ = local_128.v[1] * local_168.m128_f32[1];
-    auVar23._8_4_ = local_128.v[2] * local_168.m128_f32[2];
-    auVar23._12_4_ = local_128.v[3] * local_168.m128_f32[3];
-    auVar22 = vshufps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0xc9);
-    auVar31._0_4_ = auVar22._0_4_ * fVar20;
-    auVar31._4_4_ = auVar22._4_4_ * fVar19;
-    auVar31._8_4_ = auVar22._8_4_ * fVar5;
-    auVar31._12_4_ = auVar22._12_4_ * fVar7;
-    auVar34 = vsubps_avx(auVar31,auVar37);
-    auVar22 = vinsertps_avx(auVar23,auVar23,8);
-    auVar22 = vhaddps_avx(auVar22,auVar22);
-    auVar33 = vshufps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0xff);
-    auVar24._0_4_ = fVar46 * auVar33._0_4_;
-    auVar24._4_4_ = fVar48 * auVar33._4_4_;
-    auVar24._8_4_ = fVar50 * auVar33._8_4_;
-    auVar24._12_4_ = fVar52 * auVar33._12_4_;
-    auVar22 = vhaddps_avx(auVar22,auVar22);
-    auVar22 = vsubps_avx(auVar24,auVar22);
-    auVar25._0_4_ = auVar34._0_4_ + fVar46 * local_168.m128_f32[0] + local_128.v[0] * auVar33._0_4_;
-    auVar25._4_4_ = auVar34._4_4_ + fVar48 * local_168.m128_f32[1] + local_128.v[1] * auVar33._4_4_;
-    auVar25._8_4_ = auVar34._8_4_ + fVar50 * local_168.m128_f32[2] + local_128.v[2] * auVar33._8_4_;
-    auVar25._12_4_ =
-         auVar34._12_4_ + fVar52 * local_168.m128_f32[3] + local_128.v[3] * auVar33._12_4_;
-    local_168 = (__m128)vblendps_avx(auVar22,auVar25,7);
-    auVar33 = vsubps_avx(auVar45,auVar41._0_16_);
-    auVar22 = vcmpps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,4);
-    iVar11 = vmovmskps_avx(auVar22);
-    if (iVar11 != 0) {
+    auVar29 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xc9);
+    auVar30 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xff);
+    auVar38 = vshufps_avx((undefined1  [16])local_128,(undefined1  [16])local_128,0xd2);
+    auVar35._0_12_ = ZEXT812(0);
+    auVar35._12_4_ = 0;
+    auVar18 = vinsertps_avx(auVar35,ZEXT416((uint)offset),0);
+    auVar23 = vshufps_avx(auVar18,auVar18,0xd2);
+    fVar17 = auVar29._0_4_;
+    auVar31._0_4_ = auVar23._0_4_ * fVar17;
+    fVar14 = auVar29._4_4_;
+    auVar31._4_4_ = auVar23._4_4_ * fVar14;
+    fVar2 = auVar29._8_4_;
+    auVar31._8_4_ = auVar23._8_4_ * fVar2;
+    fVar4 = auVar29._12_4_;
+    auVar31._12_4_ = auVar23._12_4_ * fVar4;
+    auVar29 = vshufps_avx(auVar18,auVar18,0xc9);
+    fVar16 = auVar38._0_4_;
+    auVar25._0_4_ = auVar29._0_4_ * fVar16;
+    fVar15 = auVar38._4_4_;
+    auVar25._4_4_ = auVar29._4_4_ * fVar15;
+    fVar3 = auVar38._8_4_;
+    auVar25._8_4_ = auVar29._8_4_ * fVar3;
+    fVar5 = auVar38._12_4_;
+    auVar25._12_4_ = auVar29._12_4_ * fVar5;
+    auVar29 = vsubps_avx(auVar31,auVar25);
+    auVar34._0_4_ = auVar29._0_4_ + auVar29._0_4_;
+    auVar34._4_4_ = auVar29._4_4_ + auVar29._4_4_;
+    auVar34._8_4_ = auVar29._8_4_ + auVar29._8_4_;
+    auVar34._12_4_ = auVar29._12_4_ + auVar29._12_4_;
+    fVar42 = auVar30._0_4_;
+    fVar44 = auVar30._4_4_;
+    fVar46 = auVar30._8_4_;
+    fVar48 = auVar30._12_4_;
+    auVar29 = vshufps_avx(auVar34,auVar34,0xc9);
+    auVar26._0_4_ = auVar29._0_4_ * fVar16;
+    auVar26._4_4_ = auVar29._4_4_ * fVar15;
+    auVar26._8_4_ = auVar29._8_4_ * fVar3;
+    auVar26._12_4_ = auVar29._12_4_ * fVar5;
+    auVar29 = vshufps_avx(auVar34,auVar34,0xd2);
+    auVar32._0_4_ = auVar29._0_4_ * fVar17;
+    auVar32._4_4_ = auVar29._4_4_ * fVar14;
+    auVar32._8_4_ = auVar29._8_4_ * fVar2;
+    auVar32._12_4_ = auVar29._12_4_ * fVar4;
+    auVar29 = vsubps_avx(auVar32,auVar26);
+    auVar41._0_4_ = auVar29._0_4_ + fVar42 * auVar34._0_4_ + auVar18._0_4_ + local_178.m128_f32[0];
+    auVar41._4_4_ = auVar29._4_4_ + fVar44 * auVar34._4_4_ + auVar18._4_4_ + local_178.m128_f32[1];
+    auVar41._8_4_ = auVar29._8_4_ + fVar46 * auVar34._8_4_ + auVar18._8_4_ + local_178.m128_f32[2];
+    auVar41._12_4_ =
+         auVar29._12_4_ + fVar48 * auVar34._12_4_ + auVar18._12_4_ + local_178.m128_f32[3];
+    auVar18 = vshufps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0xd2);
+    auVar33._0_4_ = auVar18._0_4_ * fVar17;
+    auVar33._4_4_ = auVar18._4_4_ * fVar14;
+    auVar33._8_4_ = auVar18._8_4_ * fVar2;
+    auVar33._12_4_ = auVar18._12_4_ * fVar4;
+    auVar19._0_4_ = local_128.v[0] * local_168.m128_f32[0];
+    auVar19._4_4_ = local_128.v[1] * local_168.m128_f32[1];
+    auVar19._8_4_ = local_128.v[2] * local_168.m128_f32[2];
+    auVar19._12_4_ = local_128.v[3] * local_168.m128_f32[3];
+    auVar18 = vshufps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0xc9);
+    auVar27._0_4_ = auVar18._0_4_ * fVar16;
+    auVar27._4_4_ = auVar18._4_4_ * fVar15;
+    auVar27._8_4_ = auVar18._8_4_ * fVar3;
+    auVar27._12_4_ = auVar18._12_4_ * fVar5;
+    auVar30 = vsubps_avx(auVar27,auVar33);
+    auVar18 = vinsertps_avx(auVar19,auVar19,8);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar29 = vshufps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0xff);
+    auVar20._0_4_ = fVar42 * auVar29._0_4_;
+    auVar20._4_4_ = fVar44 * auVar29._4_4_;
+    auVar20._8_4_ = fVar46 * auVar29._8_4_;
+    auVar20._12_4_ = fVar48 * auVar29._12_4_;
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vsubps_avx(auVar20,auVar18);
+    auVar21._0_4_ = auVar30._0_4_ + fVar42 * local_168.m128_f32[0] + local_128.v[0] * auVar29._0_4_;
+    auVar21._4_4_ = auVar30._4_4_ + fVar44 * local_168.m128_f32[1] + local_128.v[1] * auVar29._4_4_;
+    auVar21._8_4_ = auVar30._8_4_ + fVar46 * local_168.m128_f32[2] + local_128.v[2] * auVar29._8_4_;
+    auVar21._12_4_ =
+         auVar30._12_4_ + fVar48 * local_168.m128_f32[3] + local_128.v[3] * auVar29._12_4_;
+    local_168 = (__m128)vblendps_avx(auVar18,auVar21,7);
+    auVar29 = vsubps_avx(auVar41,auVar37._0_16_);
+    auVar18 = vcmpps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,4);
+    iVar8 = vmovmskps_avx(auVar18);
+    if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                          ,0x259,ASSERT_TYPE_ASSERT,"(!Float4IsNaN( clavicleQuat ))","%s");
     }
-    auVar22 = vcmpps_avx(auVar33,auVar33,4);
-    iVar11 = vmovmskps_avx(auVar22);
-    if (iVar11 != 0) {
+    auVar18 = vcmpps_avx(auVar29,auVar29,4);
+    iVar8 = vmovmskps_avx(auVar18);
+    if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                          ,0x25a,ASSERT_TYPE_ASSERT,"(!Float4IsNaN( adjustedClaviclePos ))","%s");
     }
     XAnimSetLocalBoneTransform
-              (param_2,param_3,param_7,(uint)bVar10,(float4 *)p_Var57,(float4 *)p_Var58,param_5);
-    fVar21 = XAnimGetWeight(param_3->tree,0,XANIM_SUBTREE_DEFAULT,(uint)local_240->animIndex);
-    auVar22 = local_228;
-    if (!bVar9) {
-      if (fVar21 < 1.0) {
-        fVar20 = 1.0 - fVar21;
-        fVar32 = fVar56 * fVar20 + fVar32 * fVar21;
-        local_254 = fVar21 * local_254 + fVar54 * fVar20;
-        fVar26 = fVar55 * fVar20 + fVar21 * fVar26;
+              (animCalcInfo,obj,destBuffer,(uint)bVar7,(float4 *)p_Var53,(float4 *)p_Var54,
+               weightScale);
+    fVar17 = XAnimGetWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,(uint)local_240->animIndex);
+    auVar18 = local_228;
+    if (!bVar6) {
+      if (fVar17 < 1.0) {
+        fVar16 = 1.0 - fVar17;
+        fVar28 = fVar52 * fVar16 + fVar28 * fVar17;
+        local_254 = fVar17 * local_254 + fVar50 * fVar16;
+        fVar22 = fVar51 * fVar16 + fVar17 * fVar22;
       }
       local_228._12_4_ = 0;
-      auVar40._4_8_ = auVar22._4_8_;
-      auVar40._0_4_ = fVar32 - ((vec3_t *)(uVar8 + 0x38))->v[0];
-      auVar40._12_4_ = 0;
-      auVar22 = vinsertps_avx(auVar40,ZEXT416((uint)(local_254 - *(float *)(uVar8 + 0x3c))),0x10);
-      auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)(fVar26 - *(float *)(uVar8 + 0x40))),0x20);
-      auVar41 = ZEXT1664(auVar22);
+      auVar36._4_8_ = auVar18._4_8_;
+      auVar36._0_4_ = fVar28 - ((vec3_t *)(node + 0x38))->v[0];
+      auVar36._12_4_ = 0;
+      auVar18 = vinsertps_avx(auVar36,ZEXT416((uint)(local_254 - *(float *)(node + 0x3c))),0x10);
+      auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)(fVar22 - *(float *)(node + 0x40))),0x20);
+      auVar37 = ZEXT1664(auVar18);
       XAnimSetLocalBoneTransform
-                (param_2,param_3,param_7,uVar15,(float4 *)p_Var57,(float4 *)p_Var58,param_5);
-      auVar22 = vcmpps_avx((undefined1  [16])local_188,(undefined1  [16])local_188,4);
-      iVar11 = vmovmskps_avx(auVar22);
-      if (iVar11 != 0) {
+                (animCalcInfo,obj,destBuffer,uVar11,(float4 *)p_Var53,(float4 *)p_Var54,weightScale)
+      ;
+      auVar18 = vcmpps_avx((undefined1  [16])local_188,(undefined1  [16])local_188,4);
+      iVar8 = vmovmskps_avx(auVar18);
+      if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                            ,0x27e,ASSERT_TYPE_ASSERT,"(!Float4IsNaN( localTargetQuat ))","%s");
       }
-      auVar22 = vcmpps_avx(auVar41._0_16_,auVar41._0_16_,4);
-      iVar11 = vmovmskps_avx(auVar22);
-      if (iVar11 != 0) {
+      auVar18 = vcmpps_avx(auVar37._0_16_,auVar37._0_16_,4);
+      iVar8 = vmovmskps_avx(auVar18);
+      if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                            ,0x27f,ASSERT_TYPE_ASSERT,"(!Float4IsNaN( ladderHandPos ))","%s");
@@ -1211,79 +1211,79 @@ LAB_1418ef11f:
 
 // 1418F00E0  XAnimNode_IKLadder_Read  (xanim/nodes/xanimnode_ik_ladder.cpp:645)
 
-void __cdecl XAnimNode_IKLadder_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimNode_IKLadder_Read(void *nodeData,MemoryFile *memFile)
 
 {
   float fVar1;
   undefined4 local_res8 [2];
   
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)param_1 = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 8) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xc) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x10) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x14) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x18) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x1c) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x20) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x24) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x28) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x2c) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x30) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x34) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x38) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x3c) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x40) = fVar1;
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x50) = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x54) = fVar1;
-  MemFile_ReadData(param_2,4,local_res8);
-  *(undefined4 *)((longlong)param_1 + 0x58) = local_res8[0];
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x5c) = (undefined1)local_res8[0];
-  *(undefined2 *)((longlong)param_1 + 0x84) = 0xfefe;
-  *(undefined1 *)((longlong)param_1 + 0x9c) = 0xfe;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)nodeData = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 4) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 8) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xc) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x10) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x14) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x18) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x1c) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x20) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x24) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x28) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x2c) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x30) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x34) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x38) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x3c) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x40) = fVar1;
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x50) = local_res8[0];
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x54) = fVar1;
+  MemFile_ReadData(memFile,4,local_res8);
+  *(undefined4 *)((longlong)nodeData + 0x58) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x5c) = (undefined1)local_res8[0];
+  *(undefined2 *)((longlong)nodeData + 0x84) = 0xfefe;
+  *(undefined1 *)((longlong)nodeData + 0x9c) = 0xfe;
   return;
 }
 
 
 // 1418F02A0  XAnimNode_IKLadder_Write  (xanim/nodes/xanimnode_ik_ladder.cpp:666)
 
-void __cdecl XAnimNode_IKLadder_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimNode_IKLadder_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined4 local_res8 [2];
   
-  MemFile_ArchiveData(param_2,0xc,param_1);
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0xc));
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0x18));
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0x24));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x30));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x34));
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0x38));
-  local_res8[0] = *(undefined4 *)((longlong)param_1 + 0x50);
-  MemFile_ArchiveData(param_2,4,local_res8);
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x54));
-  MemFile_ArchiveData(param_2,4,(void *)((longlong)param_1 + 0x58));
-  MemFile_ArchiveData(param_2,1,(void *)((longlong)param_1 + 0x5c));
+  MemFile_ArchiveData(memFile,0xc,nodeData);
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0xc));
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0x18));
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0x24));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x30));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x34));
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0x38));
+  local_res8[0] = *(undefined4 *)((longlong)nodeData + 0x50);
+  MemFile_ArchiveData(memFile,4,local_res8);
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x54));
+  MemFile_ArchiveData(memFile,4,(void *)((longlong)nodeData + 0x58));
+  MemFile_ArchiveData(memFile,1,(void *)((longlong)nodeData + 0x5c));
   return;
 }
 
@@ -1293,7 +1293,7 @@ void __cdecl XAnimNode_IKLadder_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimNode_IKLadder_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimNode_IKLadder_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   return true;
@@ -1308,49 +1308,49 @@ bool __cdecl XAnimNode_IKLadder_PostParse(XAnim_s *param_1,uint param_2)
 
 void __cdecl
 XAnimNode_IKLadder_PrintDebug
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
   int iVar1;
-  ulong64 uVar2;
-  ulonglong uVar3;
-  char *pcVar4;
+  ulong64 destSize;
+  ulonglong uVar2;
+  char *fmt;
   
-  uVar2 = (ulong64)param_4;
-  if (param_1 == (void *)0x0) {
+  destSize = (ulong64)size;
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ik_ladder.cpp"
                        ,0x2b5,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (0 < param_5) {
-    uVar3 = (ulonglong)(uint)param_5;
+  if (0 < depth) {
+    uVar2 = (ulonglong)(uint)depth;
     do {
-      Com_sprintfPos_truncate(param_3,uVar2,param_6,"  ");
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
-  iVar1 = *(int *)((longlong)param_1 + 0x50);
+  iVar1 = *(int *)((longlong)nodeData + 0x50);
   if (iVar1 == 1) {
-    pcVar4 = "   ^5[^7mode: climb";
+    fmt = "   ^5[^7mode: climb";
   }
   else if (iVar1 == 2) {
-    pcVar4 = "   ^5[^7mode: aim";
+    fmt = "   ^5[^7mode: aim";
   }
   else if (iVar1 - 3U < 2) {
-    pcVar4 = "   ^5[^7mode: vault";
+    fmt = "   ^5[^7mode: vault";
   }
   else {
     if (iVar1 != 0) goto LAB_1418f049c;
-    pcVar4 = "   ^5[^7mode: invalid";
+    fmt = "   ^5[^7mode: invalid";
   }
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,pcVar4);
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,fmt);
 LAB_1418f049c:
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,", ^1angles: %0.2f  %0.2f  %0.2f");
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,", ^hand: x= %0.2f  %0.2f  %0.2f");
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,", ^3target: x= %0.2f  %0.2f  %0.2f");
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,", ^4result: x= %0.2f  %0.2f  %0.2f");
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,", ^5IK: %0.2f");
-  Com_sprintfPos_truncate(param_3,uVar2,param_6,", ^6hide: %0.2f^5]\n");
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,", ^1angles: %0.2f  %0.2f  %0.2f");
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,", ^hand: x= %0.2f  %0.2f  %0.2f");
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,", ^3target: x= %0.2f  %0.2f  %0.2f");
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,", ^4result: x= %0.2f  %0.2f  %0.2f");
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,", ^5IK: %0.2f");
+  Com_sprintfPos_truncate(buffer,destSize,inoutPos,", ^6hide: %0.2f^5]\n");
   return;
 }
 

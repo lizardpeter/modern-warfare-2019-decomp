@@ -22,7 +22,7 @@
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_VRS_LazyAllocRts(GfxViewInfo *param_1)
+void __cdecl R_VRS_LazyAllocRts(GfxViewInfo *viewInfo)
 
 {
   R_RT_Handle *pRVar1;
@@ -33,8 +33,8 @@ void __cdecl R_VRS_LazyAllocRts(GfxViewInfo *param_1)
   R_RT_Handle local_48;
   R_RT_Handle local_28;
   
-  if (((param_1->variableRateShading).enabled != false) &&
-     ((param_1->variableRateShading).vrsMaskEnabled != false)) {
+  if (((viewInfo->variableRateShading).enabled != false) &&
+     ((viewInfo->variableRateShading).vrsMaskEnabled != false)) {
     if (s_VariableRateShadingGlob.vrsTexture._0_2_ == 0) {
       if (s_VariableRateShadingGlob.vrsTexture._8_4_ != 0) {
                     /* WARNING: Subroutine does not return */
@@ -184,7 +184,8 @@ void __cdecl R_VRS_Initialize(void)
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_VRS_UpdateConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3)
+R_VRS_UpdateConstants
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt)
 
 {
   R_RT_Surface *pRVar1;
@@ -200,24 +201,24 @@ R_VRS_UpdateConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_Colo
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_nvidia_variable_rate_shading.cpp"
                        ,0x6b,ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  local_58 = (param_2->variableRateShading).vrsMaskPixelThreshold;
-  local_54 = (param_2->variableRateShading).vrsMaskNeighborhoodThreshold;
-  local_50 = (float)(param_2->variableRateShading).vrsMaskMotionBlurEnabled;
-  local_4c = (float)(param_2->variableRateShading).vrsMaskMotionBlurIntensity;
-  local_44 = (float)(param_2->variableRateShading).vrsMaskDofIntensity;
-  local_48 = (float)(param_2->variableRateShading).vrsMaskDofEnabled;
+  local_58 = (viewInfo->variableRateShading).vrsMaskPixelThreshold;
+  local_54 = (viewInfo->variableRateShading).vrsMaskNeighborhoodThreshold;
+  local_50 = (float)(viewInfo->variableRateShading).vrsMaskMotionBlurEnabled;
+  local_4c = (float)(viewInfo->variableRateShading).vrsMaskMotionBlurIntensity;
+  local_44 = (float)(viewInfo->variableRateShading).vrsMaskDofIntensity;
+  local_48 = (float)(viewInfo->variableRateShading).vrsMaskDofEnabled;
   local_40 = 0;
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   fVar2 = 1.0;
   local_40 = CONCAT44(local_40._4_4_,1.0 / (float)(pRVar1->m_image).m_base.width);
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   local_40 = CONCAT44(fVar2 / (float)(pRVar1->m_image).m_base.height,(undefined4)local_40);
-  R_UploadAndSetComputeConstants(param_1,0,&local_58,0x20,(void *)0x0);
+  R_UploadAndSetComputeConstants(computeState,0,&local_58,0x20,(void *)0x0);
   return;
 }
 
@@ -269,8 +270,9 @@ R_VRS_UpdateConstants(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_Colo
 
 void __cdecl
 R_VRS_GenerateVRSMask
-          (ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5)
+          (ComputeCmdBufState *computeCmdBufState,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *vrsTexture,R_RT_ColorHandle *halfVelocityMBlurRt,
+          R_RT_ColorHandle *dofTile0Handle)
 
 {
   ushort uVar1;
@@ -280,7 +282,7 @@ R_VRS_GenerateVRSMask
   GfxTexture *pGVar5;
   GfxTextureId GVar6;
   ulonglong uVar7;
-  float fVar8;
+  float value;
   undefined1 auStackY_a8 [32];
   GfxTexture *local_68;
   undefined8 local_60;
@@ -288,14 +290,14 @@ R_VRS_GenerateVRSMask
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)param_2);
-  if ((!bVar3) && (bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)param_3), !bVar3)) {
+  bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)srcColorRt);
+  if ((!bVar3) && (bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)vrsTexture), !bVar3)) {
     return;
   }
-  R_SetComputeShader(param_1,rgp.nvidiaVariableRateShadingVRSMaskGeneratorComputeShader);
+  R_SetComputeShader(computeCmdBufState,rgp.nvidiaVariableRateShadingVRSMaskGeneratorComputeShader);
   local_60 = 0;
   local_58 = 0;
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)vrsTexture);
   pGVar5 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   pGVar2 = g_dx.immediateContext;
   bVar3 = R_IsLockedIfGfxImmediateContext(g_dx.immediateContext);
@@ -309,47 +311,48 @@ R_VRS_GenerateVRSMask
                       uVar7,
                ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr + uVar7,
                *(undefined8 *)&pGVar5->shaderRWView);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
     local_68 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-    R_SetComputeTextures(param_1,0,1,&local_68);
-    bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)param_4);
+    R_SetComputeTextures(computeCmdBufState,0,1,&local_68);
+    bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)halfVelocityMBlurRt);
     if (bVar3) {
-      pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+      pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)halfVelocityMBlurRt);
       GVar6 = (pRVar4->m_image).m_base.textureId;
     }
     else {
       GVar6 = (rgp.blackImage)->textureId;
     }
     local_68 = R_Texture_GetResident(GVar6);
-    R_SetComputeTextures(param_1,1,1,&local_68);
-    bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)param_5);
+    R_SetComputeTextures(computeCmdBufState,1,1,&local_68);
+    bVar3 = R_RT_Handle::IsValid((R_RT_Handle *)dofTile0Handle);
     if (bVar3) {
-      pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+      pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)dofTile0Handle);
       GVar6 = (pRVar4->m_image).m_base.textureId;
     }
     else {
       GVar6 = (rgp.blackImage)->textureId;
     }
     local_68 = R_Texture_GetResident(GVar6);
-    R_SetComputeTextures(param_1,2,1,&local_68);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+    R_SetComputeTextures(computeCmdBufState,2,1,&local_68);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)vrsTexture);
     local_68 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,0,1,&local_68);
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+    R_SetComputeRWTextures(computeCmdBufState,0,1,&local_68);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
     uVar1 = (pRVar4->m_image).m_base.width;
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-    R_Dispatch(param_1,(uVar1 + 7 >> 3) + 1,((pRVar4->m_image).m_base.height + 7 >> 3) + 1,1);
+    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
+    R_Dispatch(computeCmdBufState,(uVar1 + 7 >> 3) + 1,
+               ((pRVar4->m_image).m_base.height + 7 >> 3) + 1,1);
     bVar3 = R_CheckDvarModified(r_vrsMaskPreview);
     if (bVar3) {
       if ((r_vrsMaskPreview->current).enabled == false) {
         Dvar_SetInt_Internal(r_debugTextureOverlay,0);
-        fVar8 = 1.0;
+        value = 1.0;
       }
       else {
         Dvar_SetInt_Internal(r_debugTextureOverlay,0xf);
-        fVar8 = 0.5;
+        value = 0.5;
       }
-      Dvar_SetFloat_Internal(r_debugTextureOverlayBlend,fVar8);
+      Dvar_SetFloat_Internal(r_debugTextureOverlayBlend,value);
     }
     return;
   }
@@ -382,13 +385,13 @@ R_VRS_GenerateVRSMask
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 void __cdecl
-RB_VRS_GenerateVRSMask(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *param_3)
+RB_VRS_GenerateVRSMask(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Group *activeGroup)
 
 {
-  GfxCmdBufState *pGVar1;
-  ComputeCmdBufState *pCVar2;
-  R_RT_Surface *pRVar3;
-  float fVar4;
+  GfxCmdBufState *state;
+  ComputeCmdBufState *state_00;
+  R_RT_Surface *pRVar1;
+  float fVar2;
   undefined1 auStackY_2c8 [32];
   R_RT_Handle local_298;
   R_RT_Handle local_278;
@@ -419,13 +422,13 @@ RB_VRS_GenerateVRSMask(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  if (((param_2->variableRateShading).enabled == false) ||
-     ((param_2->variableRateShading).vrsMaskEnabled == false)) {
+  if (((viewInfo->variableRateShading).enabled == false) ||
+     ((viewInfo->variableRateShading).vrsMaskEnabled == false)) {
     R_VRS_FreeRts();
   }
   else {
-    pGVar1 = param_1->state;
-    pCVar2 = R_GetGfxComputeCmdBufState(pGVar1);
+    state = gfxContext->state;
+    state_00 = R_GetGfxComputeCmdBufState(state);
     auStack_180 = (undefined1  [16])0x0;
     auStack_160 = (undefined1  [16])0x0;
     local_218 = 0;
@@ -451,8 +454,8 @@ RB_VRS_GenerateVRSMask(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group
     local_128.m_colorRts[3]._0_8_ = RStack_1b0._0_8_;
     local_128.m_colorRts[3]._8_8_ = RStack_1b0._8_8_;
     local_128.m_colorRts[3]._16_8_ = RStack_1b0._16_8_;
-    local_148 = (undefined1  [8])param_1->source;
-    uStack_140 = param_1->state;
+    local_148 = (undefined1  [8])gfxContext->source;
+    uStack_140 = gfxContext->state;
     local_128.m_colorRts[3]._24_8_ = RStack_1b0._24_8_;
     local_128.m_depthRt._16_8_ = 0;
     local_128.m_vrsRt._0_8_ = (ulonglong)uStack_16e << 0x10;
@@ -465,57 +468,57 @@ RB_VRS_GenerateVRSMask(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_nvidia_variable_rate_shading.cpp(178)"
               );
     Sys_ProfBeginNamedEvent(0xffff7f50,"Variable Rate Shading");
-    R_ProfBeginNamedEvent((CmdBufState *)pGVar1,"Variable Rate Shading");
-    if (param_3->m_colorRtCount != '\x01') {
+    R_ProfBeginNamedEvent((CmdBufState *)state,"Variable Rate Shading");
+    if (activeGroup->m_colorRtCount != '\x01') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x22f,
                          ASSERT_TYPE_ASSERT,"(this->m_colorRtCount == 1)","%s");
     }
-    local_278 = *(R_RT_Handle *)param_3->m_colorRts;
-    local_238._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt;
-    local_238._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x8;
-    local_238._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x10;
-    local_238._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x18;
-    local_258._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_dofTile0Handle;
-    local_258._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_dofTile0Handle.field_0x8;
-    local_258._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_dofTile0Handle.field_0x10;
-    local_258._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_dofTile0Handle.field_0x18;
-    local_298 = *(R_RT_Handle *)param_3->m_colorRts;
-    local_148 = *(undefined1 (*) [8])&param_2->variableRateShading;
+    local_278 = *(R_RT_Handle *)activeGroup->m_colorRts;
+    local_238._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt;
+    local_238._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x8;
+    local_238._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x10;
+    local_238._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x18;
+    local_258._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_dofTile0Handle;
+    local_258._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_dofTile0Handle.field_0x8;
+    local_258._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_dofTile0Handle.field_0x10;
+    local_258._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_dofTile0Handle.field_0x18;
+    local_298 = *(R_RT_Handle *)activeGroup->m_colorRts;
+    local_148 = *(undefined1 (*) [8])&viewInfo->variableRateShading;
     uStack_140 = (GfxCmdBufState *)
-                 CONCAT44((float)(param_2->variableRateShading).vrsMaskMotionBlurIntensity,
-                          (float)(param_2->variableRateShading).vrsMaskMotionBlurEnabled);
-    local_134 = (float)(param_2->variableRateShading).vrsMaskDofIntensity;
-    local_138 = (float)(param_2->variableRateShading).vrsMaskDofEnabled;
+                 CONCAT44((float)(viewInfo->variableRateShading).vrsMaskMotionBlurIntensity,
+                          (float)(viewInfo->variableRateShading).vrsMaskMotionBlurEnabled);
+    local_134 = (float)(viewInfo->variableRateShading).vrsMaskDofIntensity;
+    local_138 = (float)(viewInfo->variableRateShading).vrsMaskDofEnabled;
     local_130 = 0;
-    pRVar3 = R_RT_Handle::GetSurface(&local_298);
-    fVar4 = 1.0;
-    local_130 = CONCAT44(local_130._4_4_,1.0 / (float)(pRVar3->m_image).m_base.width);
-    pRVar3 = R_RT_Handle::GetSurface(&local_298);
-    local_130 = CONCAT44(fVar4 / (float)(pRVar3->m_image).m_base.height,(undefined4)local_130);
-    R_UploadAndSetComputeConstants(pCVar2,0,local_148,0x20,(void *)0x0);
-    R_ProfBeginNamedEvent((CmdBufState *)pCVar2,"VRS Mask Generator");
+    pRVar1 = R_RT_Handle::GetSurface(&local_298);
+    fVar2 = 1.0;
+    local_130 = CONCAT44(local_130._4_4_,1.0 / (float)(pRVar1->m_image).m_base.width);
+    pRVar1 = R_RT_Handle::GetSurface(&local_298);
+    local_130 = CONCAT44(fVar2 / (float)(pRVar1->m_image).m_base.height,(undefined4)local_130);
+    R_UploadAndSetComputeConstants(state_00,0,local_148,0x20,(void *)0x0);
+    R_ProfBeginNamedEvent((CmdBufState *)state_00,"VRS Mask Generator");
     R_GPU_BeginTimer(GPU_TIMER_VRSMASK_GENERATOR);
     local_298 = (R_RT_Handle)s_VariableRateShadingGlob.vrsTexture;
     R_HW_AddResourceTransition
-              ((CmdBufState *)pCVar2,&local_298,0xffffffff,
+              ((CmdBufState *)state_00,&local_298,0xffffffff,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)pCVar2);
+    R_FlushResourceTransitions((CmdBufState *)state_00);
     local_298 = (R_RT_Handle)s_VariableRateShadingGlob.vrsTexture;
     R_VRS_GenerateVRSMask
-              (pCVar2,(R_RT_ColorHandle *)&local_278,(R_RT_ColorHandle *)&local_298,&local_238,
+              (state_00,(R_RT_ColorHandle *)&local_278,(R_RT_ColorHandle *)&local_298,&local_238,
                &local_258);
     local_278 = (R_RT_Handle)s_VariableRateShadingGlob.vrsTexture;
     R_HW_AddResourceTransition
-              ((CmdBufState *)pCVar2,&local_278,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state_00,&local_278,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)pCVar2);
+    R_FlushResourceTransitions((CmdBufState *)state_00);
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)pCVar2);
-    R_ProfEndNamedEvent((CmdBufState *)pGVar1);
+    R_ProfEndNamedEvent((CmdBufState *)state_00);
+    R_ProfEndNamedEvent((CmdBufState *)state);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -524,7 +527,7 @@ RB_VRS_GenerateVRSMask(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group
 
 // 140AADF90  NOWARN_UNUSED_VARIABLE<GfxDevice_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<GfxDevice_const_*>(GfxDevice **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<GfxDevice_const_*>(GfxDevice **__formal)
 
 {
   return;
@@ -549,8 +552,8 @@ void __cdecl NOWARN_UNUSED_VARIABLE<GfxDevice_const_*>(GfxDevice **param_1)
 
 void __cdecl
 R_VRS_ApplyVariableRateShading
-          (GfxViewInfo *param_1,GfxCmdBufContext *param_2,R_RT_ColorHandle *param_3,
-          GfxDrawListType param_4)
+          (GfxViewInfo *viewInfo,GfxCmdBufContext *context,R_RT_ColorHandle *vrsTexture,
+          GfxDrawListType drawListType)
 
 {
   return;
@@ -575,7 +578,7 @@ R_VRS_ApplyVariableRateShading
 
 void __cdecl
 R_VRS_ApplyVariableRateShadingForPostProcessing
-          (GfxViewInfo *param_1,GfxCmdBufContext *param_2,R_RT_ColorHandle *param_3)
+          (GfxViewInfo *viewInfo,GfxCmdBufContext *context,R_RT_ColorHandle *vrsTexture)
 
 {
   return;
@@ -600,7 +603,7 @@ R_VRS_ApplyVariableRateShadingForPostProcessing
 
 void __cdecl
 R_VRS_DisabledVariableRateShading
-          (GfxViewInfo *param_1,GfxCmdBufContext *param_2,R_RT_ColorHandle *param_3)
+          (GfxViewInfo *viewInfo,GfxCmdBufContext *context,R_RT_ColorHandle *vrsTexture)
 
 {
   return;

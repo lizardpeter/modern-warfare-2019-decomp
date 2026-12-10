@@ -41,7 +41,7 @@ void __thiscall bdUnoAccountInfo::~bdUnoAccountInfo(bdUnoAccountInfo *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer *param_1)
+bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer *json)
 
 {
   char cVar1;
@@ -60,8 +60,8 @@ bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer 
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
   bVar4 = false;
-  if (param_1->m_type == BD_JSON_OBJECT) {
-    bVar3 = bdJSONDeserializer::getString(param_1,"accountType",local_38,0xb);
+  if (json->m_type == BD_JSON_OBJECT) {
+    bVar3 = bdJSONDeserializer::getString(json,"accountType",local_38,0xb);
     bVar4 = false;
     uVar7 = 0;
     uVar8 = 0;
@@ -81,52 +81,110 @@ bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer 
       }
       uVar8 = uVar8 + 1;
     } while (!bVar4);
-    if (((bVar3) && (bVar4 = bdJSONDeserializer::getUInt64(param_1,"unoID",&this->m_userID), bVar4))
-       && (bVar4 = bdJSONDeserializer::getString(param_1,"userName",this->m_username,0x97), bVar4))
-    {
+    if (((bVar3) && (bVar4 = bdJSONDeserializer::getUInt64(json,"unoID",&this->m_userID), bVar4)) &&
+       (bVar4 = bdJSONDeserializer::getString(json,"userName",this->m_username,0x97), bVar4)) {
       bVar4 = true;
     }
     else {
       bVar4 = false;
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"address1");
+    bVar3 = bdJSONDeserializer::hasKey(json,"address1");
     if (bVar3) {
       if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"address1",this->m_address1,0x191), !bVar4))
-      {
+         (bVar4 = bdJSONDeserializer::getString(json,"address1",this->m_address1,0x191), !bVar4)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"address2");
+    bVar3 = bdJSONDeserializer::hasKey(json,"address2");
     if (bVar3) {
       if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"address2",this->m_address2,0x191), !bVar4))
-      {
+         (bVar4 = bdJSONDeserializer::getString(json,"address2",this->m_address2,0x191), !bVar4)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"parentEmailVerified");
+    bVar3 = bdJSONDeserializer::hasKey(json,"parentEmailVerified");
     if (bVar3) {
       if ((bVar4 == false) ||
          (bVar4 = bdJSONDeserializer::getBoolean
-                            (param_1,"parentEmailVerified",&this->m_parentEmailVerified), !bVar4)) {
+                            (json,"parentEmailVerified",&this->m_parentEmailVerified), !bVar4)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"dateOfBirthValidated");
+    bVar3 = bdJSONDeserializer::hasKey(json,"dateOfBirthValidated");
     if (bVar3) {
       if ((bVar4 == false) ||
          (bVar4 = bdJSONDeserializer::getBoolean
-                            (param_1,"dateOfBirthValidated",&this->m_dateOfBirthValidated), !bVar4))
+                            (json,"dateOfBirthValidated",&this->m_dateOfBirthValidated), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"phone");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"phone",this->m_phone,0x33), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"parentEmail");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"parentEmail",this->m_parentEmail,0x100),
+         !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"isChild");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getBoolean(json,"isChild",&this->m_isChild), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"city");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"city",this->m_city,0x191), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"zip");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"zip",this->m_zipCode,0xc9), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"firstName");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"firstName",this->m_firstName,0x191), !bVar4))
       {
         bVar4 = false;
       }
@@ -134,145 +192,30 @@ bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer 
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"phone");
+    bVar3 = bdJSONDeserializer::hasKey(json,"lastName");
     if (bVar3) {
       if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"phone",this->m_phone,0x33), !bVar4)) {
+         (bVar4 = bdJSONDeserializer::getString(json,"lastName",this->m_lastName,0x191), !bVar4)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"parentEmail");
+    bVar3 = bdJSONDeserializer::hasKey(json,"mobile");
     if (bVar3) {
       if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"parentEmail",this->m_parentEmail,0x100),
-         !bVar4)) {
+         (bVar4 = bdJSONDeserializer::getString(json,"mobile",this->m_mobile,0x33), !bVar4)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"isChild");
+    bVar3 = bdJSONDeserializer::hasKey(json,"dateOfBirth");
     if (bVar3) {
       if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getBoolean(param_1,"isChild",&this->m_isChild), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"city");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"city",this->m_city,0x191), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"zip");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"zip",this->m_zipCode,0xc9), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"firstName");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"firstName",this->m_firstName,0x191), !bVar4
-         )) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"lastName");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"lastName",this->m_lastName,0x191), !bVar4))
-      {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"mobile");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"mobile",this->m_mobile,0x33), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"dateOfBirth");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"dateOfBirth",this->m_dateOfBirth,0xd),
-         !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"state");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"state",this->m_state,0x191), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"country");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"country",this->m_country,3), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"email");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"email",this->m_email,0x100), !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"emailVerified");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getBoolean(param_1,"emailVerified",&this->m_emailVerified),
-         !bVar4)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-    }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"created");
-    if (bVar3) {
-      if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"created",this->m_createdTime,0x15), !bVar4)
+         (bVar4 = bdJSONDeserializer::getString(json,"dateOfBirth",this->m_dateOfBirth,0xd), !bVar4)
          ) {
         bVar4 = false;
       }
@@ -280,20 +223,70 @@ bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer 
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"updated");
+    bVar3 = bdJSONDeserializer::hasKey(json,"state");
     if (bVar3) {
       if ((bVar4 == false) ||
-         (bVar4 = bdJSONDeserializer::getString(param_1,"updated",this->m_updatedTime,0x15), !bVar4)
-         ) {
+         (bVar4 = bdJSONDeserializer::getString(json,"state",this->m_state,0x191), !bVar4)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"gender");
+    bVar3 = bdJSONDeserializer::hasKey(json,"country");
     if (bVar3) {
-      bdJSONDeserializer::getString(param_1,"gender",local_40,7);
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"country",this->m_country,3), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"email");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"email",this->m_email,0x100), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"emailVerified");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getBoolean(json,"emailVerified",&this->m_emailVerified),
+         !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"created");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"created",this->m_createdTime,0x15), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"updated");
+    if (bVar3) {
+      if ((bVar4 == false) ||
+         (bVar4 = bdJSONDeserializer::getString(json,"updated",this->m_updatedTime,0x15), !bVar4)) {
+        bVar4 = false;
+      }
+      else {
+        bVar4 = true;
+      }
+    }
+    bVar3 = bdJSONDeserializer::hasKey(json,"gender");
+    if (bVar3) {
+      bdJSONDeserializer::getString(json,"gender",local_40,7);
       bVar3 = false;
       do {
         if (3 < uVar7) break;
@@ -312,11 +305,11 @@ bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer 
         uVar7 = uVar7 + 1;
       } while (!bVar3);
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"tokens");
+    bVar3 = bdJSONDeserializer::hasKey(json,"tokens");
     if (bVar3) {
       bdJSONDeserializer::bdJSONDeserializer(&local_60);
       if (((bVar4 == false) ||
-          (bVar4 = bdJSONDeserializer::getObject(param_1,"tokens",&local_60), !bVar4)) ||
+          (bVar4 = bdJSONDeserializer::getObject(json,"tokens",&local_60), !bVar4)) ||
          (cVar5 = (**(code **)((this->m_tokens)._padding_ + 8))(&this->m_tokens,&local_60),
          cVar5 == '\0')) {
         bVar4 = false;
@@ -326,10 +319,10 @@ bdUnoAccountInfo::deserializeFromJSON(bdUnoAccountInfo *this,bdJSONDeserializer 
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_60);
     }
-    bVar3 = bdJSONDeserializer::hasKey(param_1,"over18");
+    bVar3 = bdJSONDeserializer::hasKey(json,"over18");
     if (bVar3) {
       if ((bVar4 != false) &&
-         (bVar4 = bdJSONDeserializer::getBoolean(param_1,"over18",&this->m_over18), bVar4)) {
+         (bVar4 = bdJSONDeserializer::getBoolean(json,"over18",&this->m_over18), bVar4)) {
         return true;
       }
       goto LAB_1435b1d69;
@@ -351,7 +344,7 @@ LAB_1435b1d69:
 
 bool __thiscall
 bdUnoAccountInfo::serializeSecuredFieldsToJSON
-          (bdUnoAccountInfo *this,bdJSONSerializer *param_1,bool param_2)
+          (bdUnoAccountInfo *this,bdJSONSerializer *json,bool updatePassword)
 
 {
   char *pcVar1;
@@ -361,7 +354,7 @@ bdUnoAccountInfo::serializeSecuredFieldsToJSON
   longlong lVar5;
   
   bVar2 = true;
-  if (param_1 == (bdJSONSerializer *)0x0) {
+  if (json == (bdJSONSerializer *)0x0) {
     return true;
   }
   pcVar1 = this->m_username;
@@ -374,9 +367,9 @@ bdUnoAccountInfo::serializeSecuredFieldsToJSON
     lVar3 = lVar3 + 1;
   } while (pcVar1[lVar3] != '\0');
   if (lVar3 != 0) {
-    bVar2 = bdJSONSerializer::writeString(param_1,"userName",pcVar1);
+    bVar2 = bdJSONSerializer::writeString(json,"userName",pcVar1);
   }
-  if (!param_2) goto LAB_1435b20c9;
+  if (!updatePassword) goto LAB_1435b20c9;
   uVar4 = bdStrlen(this->m_password);
   if (uVar4 == 0) {
     bdLogMessage(BD_LOG_INFO,"info/","bdSingleIdentity/bdUnoAccountInfo",
@@ -384,7 +377,7 @@ bdUnoAccountInfo::serializeSecuredFieldsToJSON
                  ,"bdUnoAccountInfo::serializeSecuredFieldsToJSON",0xd8,
                  "Creating passwordless Uno account.");
     if (bVar2 != false) {
-      bVar2 = bdJSONSerializer::writeNull(param_1,"password");
+      bVar2 = bdJSONSerializer::writeNull(json,"password");
 LAB_1435b20bd:
       if (bVar2 != false) {
         bVar2 = true;
@@ -393,7 +386,7 @@ LAB_1435b20bd:
     }
   }
   else if (bVar2 != false) {
-    bVar2 = bdJSONSerializer::writeString(param_1,"password",this->m_password);
+    bVar2 = bdJSONSerializer::writeString(json,"password",this->m_password);
     goto LAB_1435b20bd;
   }
   bVar2 = false;
@@ -406,8 +399,7 @@ LAB_1435b20c9:
     lVar5 = lVar5 + 1;
   } while (pcVar1[lVar5] != '\0');
   if (lVar5 != 0) {
-    if ((bVar2 == false) || (bVar2 = bdJSONSerializer::writeString(param_1,"email",pcVar1), !bVar2))
-    {
+    if ((bVar2 == false) || (bVar2 = bdJSONSerializer::writeString(json,"email",pcVar1), !bVar2)) {
       bVar2 = false;
     }
     else {
@@ -422,7 +414,7 @@ LAB_1435b20c9:
 
 bool __thiscall
 bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
-          (bdUnoAccountInfo *this,bdJSONSerializer *param_1,bool param_2)
+          (bdUnoAccountInfo *this,bdJSONSerializer *json,bool creatingAccount)
 
 {
   char *pcVar1;
@@ -433,7 +425,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
   longlong lVar6;
   
   bVar3 = true;
-  if (param_1 == (bdJSONSerializer *)0x0) {
+  if (json == (bdJSONSerializer *)0x0) {
     return true;
   }
   pcVar1 = this->m_firstName;
@@ -446,7 +438,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar1[lVar4] != '\0');
   if (lVar4 != 0) {
-    bVar3 = bdJSONSerializer::writeString(param_1,"firstName",pcVar1);
+    bVar3 = bdJSONSerializer::writeString(json,"firstName",pcVar1);
   }
   pcVar1 = this->m_lastName;
   bdHandleAssert(pcVar1 != (char *)0x0,"s != BD_NULL",
@@ -457,8 +449,8 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar1[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString(param_1,"lastName",pcVar1), !bVar3)) {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"lastName",pcVar1), !bVar3))
+    {
       bVar3 = false;
     }
     else {
@@ -475,7 +467,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
   } while (pcVar1[lVar4] != '\0');
   if (lVar4 != 0) {
     if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString(param_1,"dateOfBirth",pcVar1), !bVar3)) {
+       (bVar3 = bdJSONSerializer::writeString(json,"dateOfBirth",pcVar1), !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -492,7 +484,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
     if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString(param_1,"parentEmail",pcVar2), !bVar3)) {
+       (bVar3 = bdJSONSerializer::writeString(json,"parentEmail",pcVar2), !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -509,8 +501,8 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
     if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString
-                          (param_1,"gender",bdUnoGenderStrings[(int)this->m_gender]), !bVar3)) {
+       (bVar3 = bdJSONSerializer::writeString(json,"gender",bdUnoGenderStrings[(int)this->m_gender])
+       , !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -526,8 +518,8 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString(param_1,"address1",pcVar2), !bVar3)) {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"address1",pcVar2), !bVar3))
+    {
       bVar3 = false;
     }
     else {
@@ -543,8 +535,8 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString(param_1,"address2",pcVar2), !bVar3)) {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"address2",pcVar2), !bVar3))
+    {
       bVar3 = false;
     }
     else {
@@ -560,8 +552,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(param_1,"city",pcVar2), !bVar3))
-    {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"city",pcVar2), !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -577,8 +568,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(param_1,"state",pcVar2), !bVar3))
-    {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"state",pcVar2), !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -594,7 +584,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(param_1,"zip",pcVar2), !bVar3)) {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"zip",pcVar2), !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -610,8 +600,8 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) ||
-       (bVar3 = bdJSONSerializer::writeString(param_1,"country",pcVar2), !bVar3)) {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"country",pcVar2), !bVar3))
+    {
       bVar3 = false;
     }
     else {
@@ -627,8 +617,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar4 = lVar4 + 1;
   } while (pcVar2[lVar4] != '\0');
   if (lVar4 != 0) {
-    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(param_1,"mobile",pcVar2), !bVar3)
-       ) {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"mobile",pcVar2), !bVar3)) {
       bVar3 = false;
     }
     else {
@@ -643,18 +632,17 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     lVar6 = lVar6 + 1;
   } while (pcVar2[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(param_1,"phone",pcVar2), !bVar3))
-    {
+    if ((bVar3 == false) || (bVar3 = bdJSONSerializer::writeString(json,"phone",pcVar2), !bVar3)) {
       bVar3 = false;
     }
     else {
       bVar3 = true;
     }
   }
-  if (param_2) {
+  if (creatingAccount) {
     if ((bVar3 == false) ||
        (bVar3 = bdJSONSerializer::writeString
-                          (param_1,"accountType",bdUnoAccountTypeStrings[(int)this->m_accountType]),
+                          (json,"accountType",bdUnoAccountTypeStrings[(int)this->m_accountType]),
        !bVar3)) {
       bVar3 = false;
     }
@@ -663,7 +651,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     }
     if (this->m_isChild != false) {
       if ((bVar3 == false) ||
-         (bVar3 = bdJSONSerializer::writeBoolean(param_1,"isChild",this->m_isChild), !bVar3)) {
+         (bVar3 = bdJSONSerializer::writeBoolean(json,"isChild",this->m_isChild), !bVar3)) {
         bVar3 = false;
       }
       else {
@@ -673,7 +661,7 @@ bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
     uVar5 = bdStrlen(pcVar1);
     if ((uVar5 == 0) && (this->m_over18 != false)) {
       if ((bVar3 != false) &&
-         (bVar3 = bdJSONSerializer::writeBoolean(param_1,"over18",this->m_over18), bVar3)) {
+         (bVar3 = bdJSONSerializer::writeBoolean(json,"over18",this->m_over18), bVar3)) {
         return true;
       }
       return false;

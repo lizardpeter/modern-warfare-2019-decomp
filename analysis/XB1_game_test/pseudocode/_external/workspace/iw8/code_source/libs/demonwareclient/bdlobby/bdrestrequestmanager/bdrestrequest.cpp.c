@@ -19,10 +19,10 @@ void __thiscall bdRESTRequest::~bdRESTRequest(bdRESTRequest *this)
 
 bdRESTRequestBuilder * __thiscall
 bdRESTRequestBuilder::bdRESTRequestBuilder
-          (bdRESTRequestBuilder *this,bdRESTConfig *param_1,bdLobbyService *param_2)
+          (bdRESTRequestBuilder *this,bdRESTConfig *config,bdLobbyService *lobbyService)
 
 {
-  bdStructBufferSerializer *pbVar1;
+  bdStructBufferSerializer *__that;
   undefined1 auStack_138 [32];
   undefined8 local_118;
   undefined8 local_110;
@@ -32,7 +32,7 @@ bdRESTRequestBuilder::bdRESTRequestBuilder
   
   local_110 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  this->m_lobbyService = param_2;
+  this->m_lobbyService = lobbyService;
   this->m_method = BD_INVALID;
   local_108 = this;
   bdRESTURI::bdRESTURI(&this->m_uri);
@@ -55,9 +55,9 @@ bdRESTRequestBuilder::bdRESTRequestBuilder
   this->m_resourceName[0] = '\0';
   this->m_operationName[0] = '\0';
   local_118 = 0;
-  pbVar1 = bdStructBufferSerializer::bdStructBufferSerializer
+  __that = bdStructBufferSerializer::bdStructBufferSerializer
                      (&local_f8,(bdByteBuffer *)&local_118,this->m_bodyBufferSize,0);
-  bdStructBufferSerializer::operator=(&this->m_protobuf,pbVar1);
+  bdStructBufferSerializer::operator=(&this->m_protobuf,__that);
   bdStructBufferSerializer::~bdStructBufferSerializer(&local_f8);
   return this;
 }
@@ -131,21 +131,21 @@ bdRESTHeaders * __thiscall bdRESTRequestBuilder::headers(bdRESTRequestBuilder *t
 void * __thiscall bdRESTRequestBuilder::body(bdRESTRequestBuilder *this)
 
 {
+  unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter> p;
   unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter> uVar1;
-  unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter> uVar2;
   
-  uVar2 = this->m_body;
-  if (uVar2 == (unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>)0x0) {
-    uVar2 = (unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>)
+  uVar1 = this->m_body;
+  if (uVar1 == (unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>)0x0) {
+    uVar1 = (unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>)
             bdMemory::allocate((ulonglong)this->m_bodyBufferSize);
-    uVar1 = this->m_body;
-    this->m_body = uVar2;
-    if (uVar1 != (unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>)0x0) {
-      bdMemory::deallocate((void *)uVar1);
-      uVar2 = this->m_body;
+    p = this->m_body;
+    this->m_body = uVar1;
+    if (p != (unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>)0x0) {
+      bdMemory::deallocate((void *)p);
+      uVar1 = this->m_body;
     }
   }
-  return (void *)uVar2;
+  return (void *)uVar1;
 }
 
 
@@ -217,13 +217,13 @@ uint __thiscall bdRESTRequestBuilder::spanID(bdRESTRequestBuilder *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTRequestBuilder::setMethod(bdRESTRequestBuilder *this,bdMethod param_1)
+bool __thiscall bdRESTRequestBuilder::setMethod(bdRESTRequestBuilder *this,bdMethod method)
 
 {
   bool bVar1;
   
-  this->m_method = param_1;
-  bVar1 = bdRESTInternal::methodIsValid(param_1);
+  this->m_method = method;
+  bVar1 = bdRESTInternal::methodIsValid(method);
   return bVar1;
 }
 
@@ -233,16 +233,16 @@ bool __thiscall bdRESTRequestBuilder::setMethod(bdRESTRequestBuilder *this,bdMet
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTRequestBuilder::setServiceName(bdRESTRequestBuilder *this,char *param_1)
+bool __thiscall bdRESTRequestBuilder::setServiceName(bdRESTRequestBuilder *this,char *serviceName)
 
 {
   void *pvVar1;
   ulong64 uVar2;
   
-  if (param_1 != (char *)0x0) {
-    pvVar1 = memchr(param_1,0,0x40);
-    if ((pvVar1 != (void *)0x0) && ((ulonglong)((longlong)pvVar1 - (longlong)param_1) < 0x40)) {
-      uVar2 = bdStrlcpy(this->m_serviceName,param_1,0x40);
+  if (serviceName != (char *)0x0) {
+    pvVar1 = memchr(serviceName,0,0x40);
+    if ((pvVar1 != (void *)0x0) && ((ulonglong)((longlong)pvVar1 - (longlong)serviceName) < 0x40)) {
+      uVar2 = bdStrlcpy(this->m_serviceName,serviceName,0x40);
       if (uVar2 < 0x40) {
         return true;
       }
@@ -258,28 +258,29 @@ bool __thiscall bdRESTRequestBuilder::setServiceName(bdRESTRequestBuilder *this,
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdRESTRequestBuilder::getBodyJSONSerializer(bdRESTRequestBuilder *this,bdJSONSerializer **param_1)
+bdRESTRequestBuilder::getBodyJSONSerializer
+          (bdRESTRequestBuilder *this,bdJSONSerializer **serializer)
 
 {
-  uint uVar1;
-  bool bVar2;
-  bdMimeType bVar3;
-  char *pcVar4;
+  uint bufferSize;
+  bool bVar1;
+  bdMimeType bVar2;
+  char *buffer;
   
-  bVar3 = bdRESTHeaders::getContentType(&this->m_headers);
-  if ((bVar3 == BD_MIME_INVALID) ||
-     (bVar3 = bdRESTHeaders::getContentType(&this->m_headers), bVar3 == BD_MIME_JSON)) {
-    bVar2 = true;
+  bVar2 = bdRESTHeaders::getContentType(&this->m_headers);
+  if ((bVar2 == BD_MIME_INVALID) ||
+     (bVar2 = bdRESTHeaders::getContentType(&this->m_headers), bVar2 == BD_MIME_JSON)) {
+    bVar1 = true;
   }
   else {
-    bVar2 = false;
+    bVar1 = false;
   }
-  bdHandleAssert(bVar2,"ok",
+  bdHandleAssert(bVar1,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::getBodyJSONSerializer",0x7d,
                  "can\'t change the content type. did you set raw data or request different types of serializers from the same builder?"
                 );
-  if (bVar2 == false) {
+  if (bVar1 == false) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::getBodyJSONSerializer",0x81,
@@ -287,14 +288,14 @@ bdRESTRequestBuilder::getBodyJSONSerializer(bdRESTRequestBuilder *this,bdJSONSer
   }
   else {
     if (this->m_jsonBufferSet == false) {
-      uVar1 = this->m_bodyBufferSize;
-      pcVar4 = body(this);
-      bdJSONSerializer::setBuffer(&this->m_json,pcVar4,uVar1);
+      bufferSize = this->m_bodyBufferSize;
+      buffer = body(this);
+      bdJSONSerializer::setBuffer(&this->m_json,buffer,bufferSize);
       this->m_jsonBufferSet = true;
     }
-    bVar2 = bdRESTHeaders::setFieldContentType(&this->m_headers,BD_MIME_JSON);
-    if (bVar2) {
-      *param_1 = &this->m_json;
+    bVar1 = bdRESTHeaders::setFieldContentType(&this->m_headers,BD_MIME_JSON);
+    if (bVar1) {
+      *serializer = &this->m_json;
       return true;
     }
   }
@@ -311,7 +312,7 @@ bdRESTRequestBuilder::getBodyJSONSerializer(bdRESTRequestBuilder *this,bdJSONSer
 
 bool __thiscall
 bdRESTRequestBuilder::getBodyStructBufferSerializer
-          (bdRESTRequestBuilder *this,bdStructBufferSerializer **param_1)
+          (bdRESTRequestBuilder *this,bdStructBufferSerializer **serializer)
 
 {
   longlong *plVar1;
@@ -324,7 +325,7 @@ bdRESTRequestBuilder::getBodyStructBufferSerializer
   bdMimeType bVar6;
   bdByteBuffer *pbVar7;
   void *_Src;
-  bdStructBufferSerializer *pbVar8;
+  bdStructBufferSerializer *__that;
   undefined1 auStackY_168 [32];
   bdByteBuffer *local_128;
   undefined8 local_120;
@@ -415,16 +416,16 @@ bdRESTRequestBuilder::getBodyStructBufferSerializer
         *(int *)&local_128->_padding_ = (int)local_128->_padding_ + 1;
         UNLOCK();
       }
-      pbVar8 = bdStructBufferSerializer::bdStructBufferSerializer
+      __that = bdStructBufferSerializer::bdStructBufferSerializer
                          (&local_118,(bdByteBuffer *)&local_128,
                           (*(int *)&local_128->m_data - *(int *)&local_128->m_writePtr) +
                           local_128->m_size,0);
-      bdStructBufferSerializer::operator=(&this->m_protobuf,pbVar8);
+      bdStructBufferSerializer::operator=(&this->m_protobuf,__that);
       bdStructBufferSerializer::~bdStructBufferSerializer(&local_118);
     }
     bVar5 = bdRESTHeaders::setFieldContentType(this_00,BD_MIME_PROTOBUF);
     if (bVar5) {
-      *param_1 = &this->m_protobuf;
+      *serializer = &this->m_protobuf;
       return true;
     }
   }
@@ -437,8 +438,7 @@ bdRESTRequestBuilder::getBodyStructBufferSerializer
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall
-bdRESTRequestBuilder::setBodyRaw(bdRESTRequestBuilder *this,void *param_1,uint param_2)
+bool __thiscall bdRESTRequestBuilder::setBodyRaw(bdRESTRequestBuilder *this,void *data,uint length)
 
 {
   bdMimeType bVar1;
@@ -464,13 +464,13 @@ bdRESTRequestBuilder::setBodyRaw(bdRESTRequestBuilder *this,void *param_1,uint p
                  ,"bdRESTRequestBuilder::setBodyRaw",0xb8,
                  "body is already set up for a different content type");
   }
-  if (this->m_bodyBufferSize < param_2) {
+  if (this->m_bodyBufferSize < length) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::setBodyRaw",0xbd,"data is too long to fit in body");
     bVar2 = false;
   }
-  if ((param_1 == (void *)0x0) && (param_2 != 0)) {
+  if ((data == (void *)0x0) && (length != 0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::setBodyRaw",0xc3,"NULL data but a length > 0 was specified"
@@ -478,10 +478,10 @@ bdRESTRequestBuilder::setBodyRaw(bdRESTRequestBuilder *this,void *param_1,uint p
   }
   else if ((bVar2 != false) &&
           (bVar2 = bdRESTHeaders::setFieldContentType(&this->m_headers,BD_MIME_RAW), bVar2)) {
-    this->m_rawContentLength = param_2;
-    if (param_1 != (void *)0x0) {
+    this->m_rawContentLength = length;
+    if (data != (void *)0x0) {
       _Dst = body(this);
-      memcpy(_Dst,param_1,(ulonglong)param_2);
+      memcpy(_Dst,data,(ulonglong)length);
     }
     return true;
   }
@@ -494,10 +494,10 @@ bdRESTRequestBuilder::setBodyRaw(bdRESTRequestBuilder *this,void *param_1,uint p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
-bool __thiscall bdRESTRequestBuilder::setTimeout(bdRESTRequestBuilder *this,uint param_1)
+bool __thiscall bdRESTRequestBuilder::setTimeout(bdRESTRequestBuilder *this,uint milliseconds)
 
 {
-  this->m_requestTimeoutMs = param_1;
+  this->m_requestTimeoutMs = milliseconds;
   return true;
 }
 
@@ -508,23 +508,24 @@ bool __thiscall bdRESTRequestBuilder::setTimeout(bdRESTRequestBuilder *this,uint
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdRESTRequestBuilder::setResourceName(bdRESTRequestBuilder *this,char *param_1,char *param_2)
+bdRESTRequestBuilder::setResourceName
+          (bdRESTRequestBuilder *this,char *resourceName,char *operationName)
 
 {
   void *pvVar1;
   ulonglong uVar2;
   char *pcVar3;
-  char *_Buf;
+  char *src;
   
-  bdHandleAssert(param_1 != (char *)0x0,"resourceName != BD_NULL",
+  bdHandleAssert(resourceName != (char *)0x0,"resourceName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::setResourceName",0xdf,"resource name can\'t be NULL");
-  bdHandleAssert(param_2 != (char *)0x0,"operationName != BD_NULL",
+  bdHandleAssert(operationName != (char *)0x0,"operationName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::setResourceName",0xe0,"operation name can\'t be NULL");
   pcVar3 = "";
-  if (param_1 != (char *)0x0) {
-    pcVar3 = param_1;
+  if (resourceName != (char *)0x0) {
+    pcVar3 = resourceName;
   }
   pvVar1 = memchr(pcVar3,0,0x40);
   uVar2 = 0x40;
@@ -537,8 +538,8 @@ bdRESTRequestBuilder::setResourceName(bdRESTRequestBuilder *this,char *param_1,c
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::setResourceName",0xe1,"resource name is too long");
   pcVar3 = "";
-  if (param_2 != (char *)0x0) {
-    pcVar3 = param_2;
+  if (operationName != (char *)0x0) {
+    pcVar3 = operationName;
   }
   pvVar1 = memchr(pcVar3,0,0x40);
   uVar2 = 0x40;
@@ -551,19 +552,19 @@ bdRESTRequestBuilder::setResourceName(bdRESTRequestBuilder *this,char *param_1,c
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestrequest.cpp"
                  ,"bdRESTRequestBuilder::setResourceName",0xe2,"operation name is too long");
   pcVar3 = "undefined";
-  if (param_1 != (char *)0x0) {
-    pcVar3 = param_1;
+  if (resourceName != (char *)0x0) {
+    pcVar3 = resourceName;
   }
-  _Buf = "undefined";
-  if (param_2 != (char *)0x0) {
-    _Buf = param_2;
+  src = "undefined";
+  if (operationName != (char *)0x0) {
+    src = operationName;
   }
   pvVar1 = memchr(pcVar3,0,0x40);
   if ((((pvVar1 != (void *)0x0) && ((ulonglong)((longlong)pvVar1 - (longlong)pcVar3) < 0x40)) &&
-      (pvVar1 = memchr(_Buf,0,0x40), pvVar1 != (void *)0x0)) &&
-     ((ulonglong)((longlong)pvVar1 - (longlong)_Buf) < 0x40)) {
+      (pvVar1 = memchr(src,0,0x40), pvVar1 != (void *)0x0)) &&
+     ((ulonglong)((longlong)pvVar1 - (longlong)src) < 0x40)) {
     bdStrlcpy(this->m_resourceName,pcVar3,0x40);
-    bdStrlcpy(this->m_operationName,_Buf,0x40);
+    bdStrlcpy(this->m_operationName,src,0x40);
     return true;
   }
   return false;
@@ -715,8 +716,7 @@ std::unique_ptr<unsigned_char,bdRESTRequestBuilder::bdUByte8Deleter>::
 // 1435A7010  operator=  (line unknown)
 
 bdStructBufferSerializer * __thiscall
-bdStructBufferSerializer::operator=
-          (bdStructBufferSerializer *this,bdStructBufferSerializer *param_1)
+bdStructBufferSerializer::operator=(bdStructBufferSerializer *this,bdStructBufferSerializer *__that)
 
 {
   int *piVar1;
@@ -724,7 +724,7 @@ bdStructBufferSerializer::operator=
   longlong lVar3;
   undefined8 *puVar4;
   
-  if (param_1 != this) {
+  if (__that != this) {
     lVar3 = (this->m_stream)._padding_;
     if (lVar3 != 0) {
       LOCK();
@@ -737,7 +737,7 @@ bdStructBufferSerializer::operator=
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    lVar3 = (param_1->m_stream)._padding_;
+    lVar3 = (__that->m_stream)._padding_;
     (this->m_stream)._padding_ = lVar3;
     if (lVar3 != 0) {
       LOCK();
@@ -745,42 +745,42 @@ bdStructBufferSerializer::operator=
       UNLOCK();
     }
   }
-  *(int *)&(this->m_stream)._padding_ = (int)(param_1->m_stream)._padding_;
-  (this->m_stream).m_bufferWritten = (param_1->m_stream).m_bufferWritten;
-  this->m_nestedDepth = param_1->m_nestedDepth;
-  this->m_nestedObjectCount = param_1->m_nestedObjectCount;
-  this->m_writeObjectBeginSizeBefore[0] = param_1->m_writeObjectBeginSizeBefore[0];
-  this->m_writeObjectBeginSizeBefore[1] = param_1->m_writeObjectBeginSizeBefore[1];
-  this->m_writeObjectBeginSizeBefore[2] = param_1->m_writeObjectBeginSizeBefore[2];
-  this->m_writeObjectBeginSizeBefore[3] = param_1->m_writeObjectBeginSizeBefore[3];
-  this->m_writeObjectBeginSizeBefore[4] = param_1->m_writeObjectBeginSizeBefore[4];
-  this->m_writeObjectBeginSizeBefore[5] = param_1->m_writeObjectBeginSizeBefore[5];
-  this->m_writeObjectBeginSizeBefore[6] = param_1->m_writeObjectBeginSizeBefore[6];
-  this->m_writeObjectBeginSizeBefore[7] = param_1->m_writeObjectBeginSizeBefore[7];
-  this->m_writeObjectBeginSizeBefore[8] = param_1->m_writeObjectBeginSizeBefore[8];
-  this->m_writeObjectBeginSizeBefore[9] = param_1->m_writeObjectBeginSizeBefore[9];
-  this->m_writeObjectBeginSizeBefore[10] = param_1->m_writeObjectBeginSizeBefore[10];
-  this->m_writeObjectBeginSizeBefore[0xb] = param_1->m_writeObjectBeginSizeBefore[0xb];
-  this->m_writeObjectBeginSizeBefore[0xc] = param_1->m_writeObjectBeginSizeBefore[0xc];
-  this->m_writeObjectBeginSizeBefore[0xd] = param_1->m_writeObjectBeginSizeBefore[0xd];
-  this->m_writeObjectBeginSizeBefore[0xe] = param_1->m_writeObjectBeginSizeBefore[0xe];
-  this->m_writeObjectBeginSizeBefore[0xf] = param_1->m_writeObjectBeginSizeBefore[0xf];
-  this->m_writeObjectBeginSizePosition[0] = param_1->m_writeObjectBeginSizePosition[0];
-  this->m_writeObjectBeginSizePosition[1] = param_1->m_writeObjectBeginSizePosition[1];
-  this->m_writeObjectBeginSizePosition[2] = param_1->m_writeObjectBeginSizePosition[2];
-  this->m_writeObjectBeginSizePosition[3] = param_1->m_writeObjectBeginSizePosition[3];
-  this->m_writeObjectBeginSizePosition[4] = param_1->m_writeObjectBeginSizePosition[4];
-  this->m_writeObjectBeginSizePosition[5] = param_1->m_writeObjectBeginSizePosition[5];
-  this->m_writeObjectBeginSizePosition[6] = param_1->m_writeObjectBeginSizePosition[6];
-  this->m_writeObjectBeginSizePosition[7] = param_1->m_writeObjectBeginSizePosition[7];
-  this->m_writeObjectBeginSizePosition[8] = param_1->m_writeObjectBeginSizePosition[8];
-  this->m_writeObjectBeginSizePosition[9] = param_1->m_writeObjectBeginSizePosition[9];
-  this->m_writeObjectBeginSizePosition[10] = param_1->m_writeObjectBeginSizePosition[10];
-  this->m_writeObjectBeginSizePosition[0xb] = param_1->m_writeObjectBeginSizePosition[0xb];
-  this->m_writeObjectBeginSizePosition[0xc] = param_1->m_writeObjectBeginSizePosition[0xc];
-  this->m_writeObjectBeginSizePosition[0xd] = param_1->m_writeObjectBeginSizePosition[0xd];
-  this->m_writeObjectBeginSizePosition[0xe] = param_1->m_writeObjectBeginSizePosition[0xe];
-  this->m_writeObjectBeginSizePosition[0xf] = param_1->m_writeObjectBeginSizePosition[0xf];
+  *(int *)&(this->m_stream)._padding_ = (int)(__that->m_stream)._padding_;
+  (this->m_stream).m_bufferWritten = (__that->m_stream).m_bufferWritten;
+  this->m_nestedDepth = __that->m_nestedDepth;
+  this->m_nestedObjectCount = __that->m_nestedObjectCount;
+  this->m_writeObjectBeginSizeBefore[0] = __that->m_writeObjectBeginSizeBefore[0];
+  this->m_writeObjectBeginSizeBefore[1] = __that->m_writeObjectBeginSizeBefore[1];
+  this->m_writeObjectBeginSizeBefore[2] = __that->m_writeObjectBeginSizeBefore[2];
+  this->m_writeObjectBeginSizeBefore[3] = __that->m_writeObjectBeginSizeBefore[3];
+  this->m_writeObjectBeginSizeBefore[4] = __that->m_writeObjectBeginSizeBefore[4];
+  this->m_writeObjectBeginSizeBefore[5] = __that->m_writeObjectBeginSizeBefore[5];
+  this->m_writeObjectBeginSizeBefore[6] = __that->m_writeObjectBeginSizeBefore[6];
+  this->m_writeObjectBeginSizeBefore[7] = __that->m_writeObjectBeginSizeBefore[7];
+  this->m_writeObjectBeginSizeBefore[8] = __that->m_writeObjectBeginSizeBefore[8];
+  this->m_writeObjectBeginSizeBefore[9] = __that->m_writeObjectBeginSizeBefore[9];
+  this->m_writeObjectBeginSizeBefore[10] = __that->m_writeObjectBeginSizeBefore[10];
+  this->m_writeObjectBeginSizeBefore[0xb] = __that->m_writeObjectBeginSizeBefore[0xb];
+  this->m_writeObjectBeginSizeBefore[0xc] = __that->m_writeObjectBeginSizeBefore[0xc];
+  this->m_writeObjectBeginSizeBefore[0xd] = __that->m_writeObjectBeginSizeBefore[0xd];
+  this->m_writeObjectBeginSizeBefore[0xe] = __that->m_writeObjectBeginSizeBefore[0xe];
+  this->m_writeObjectBeginSizeBefore[0xf] = __that->m_writeObjectBeginSizeBefore[0xf];
+  this->m_writeObjectBeginSizePosition[0] = __that->m_writeObjectBeginSizePosition[0];
+  this->m_writeObjectBeginSizePosition[1] = __that->m_writeObjectBeginSizePosition[1];
+  this->m_writeObjectBeginSizePosition[2] = __that->m_writeObjectBeginSizePosition[2];
+  this->m_writeObjectBeginSizePosition[3] = __that->m_writeObjectBeginSizePosition[3];
+  this->m_writeObjectBeginSizePosition[4] = __that->m_writeObjectBeginSizePosition[4];
+  this->m_writeObjectBeginSizePosition[5] = __that->m_writeObjectBeginSizePosition[5];
+  this->m_writeObjectBeginSizePosition[6] = __that->m_writeObjectBeginSizePosition[6];
+  this->m_writeObjectBeginSizePosition[7] = __that->m_writeObjectBeginSizePosition[7];
+  this->m_writeObjectBeginSizePosition[8] = __that->m_writeObjectBeginSizePosition[8];
+  this->m_writeObjectBeginSizePosition[9] = __that->m_writeObjectBeginSizePosition[9];
+  this->m_writeObjectBeginSizePosition[10] = __that->m_writeObjectBeginSizePosition[10];
+  this->m_writeObjectBeginSizePosition[0xb] = __that->m_writeObjectBeginSizePosition[0xb];
+  this->m_writeObjectBeginSizePosition[0xc] = __that->m_writeObjectBeginSizePosition[0xc];
+  this->m_writeObjectBeginSizePosition[0xd] = __that->m_writeObjectBeginSizePosition[0xd];
+  this->m_writeObjectBeginSizePosition[0xe] = __that->m_writeObjectBeginSizePosition[0xe];
+  this->m_writeObjectBeginSizePosition[0xf] = __that->m_writeObjectBeginSizePosition[0xf];
   return this;
 }
 

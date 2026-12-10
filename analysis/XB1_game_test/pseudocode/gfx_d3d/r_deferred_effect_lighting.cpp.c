@@ -550,7 +550,7 @@ void __cdecl R_DestroyEffectLighting(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-GfxImage * __cdecl R_EffectLighting_GetImage(GfxMeshLightingType param_1)
+GfxImage * __cdecl R_EffectLighting_GetImage(GfxMeshLightingType lightingType)
 
 {
   bool bVar1;
@@ -559,7 +559,7 @@ GfxImage * __cdecl R_EffectLighting_GetImage(GfxMeshLightingType param_1)
   if ((fx_gpu_lighting->current).enabled != false) {
     bVar1 = R_UseBakedLighting();
     if (bVar1) {
-      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_lightmap + (int)param_1));
+      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_lightmap + (int)lightingType));
       return &(pRVar2->m_image).m_base;
     }
   }
@@ -643,9 +643,10 @@ GfxImage * __cdecl R_EffectLighting_GetFogLightmapImage(void)
 
 void __cdecl
 R_EffectLighting_Process
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,bool param_3,
-          EffectLightingProcessType param_4,GfxImage **param_5,GfxImage **param_6,GfxImage **param_7
-          ,EffectLightingMultiLightGridTempBuffers *param_8)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,bool useReflectionProbeOverride,
+          EffectLightingProcessType processType,GfxImage **imagesRead,GfxImage **imagesWrite,
+          GfxImage **lightGenImages,
+          EffectLightingMultiLightGridTempBuffers *multiLightGridTempBuffers)
 
 {
   bool bVar1;
@@ -659,19 +660,19 @@ R_EffectLighting_Process
   GfxImage *pGVar9;
   uint *puVar10;
   ulonglong uVar11;
-  int iVar12;
+  int startIndex;
+  uint uVar12;
+  ComputeShader *computeShader;
   uint uVar13;
-  ComputeShader *pCVar14;
-  uint uVar15;
-  uint uVar16;
-  int iVar17;
-  ulonglong uVar18;
+  uint uVar14;
+  int iVar15;
+  ulonglong uVar16;
+  uint uVar17;
+  longlong lVar18;
   uint uVar19;
-  longlong lVar20;
-  uint uVar21;
-  GfxBackEndData *pGVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  GfxBackEndData *pGVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
   undefined1 auStackY_238 [32];
   GfxShaderBufferRWView *local_200;
   byte local_1f8;
@@ -724,31 +725,31 @@ R_EffectLighting_Process
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_238;
-  pGVar22 = (param_2->input).data;
-  local_1a8 = param_5;
-  local_128 = param_7;
-  local_1a0 = param_8;
-  local_1f8 = param_3;
-  local_1f0 = pGVar22;
-  local_1e0 = param_4;
-  local_1c8 = param_2;
-  if ((param_4 == EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE) &&
-     (pGVar22->mesh[0].lightGridBuffers == (GfxMultiLightGridFXLightingBuffers *)0x0)) {
+  pGVar20 = (viewInfo->input).data;
+  local_1a8 = imagesRead;
+  local_128 = lightGenImages;
+  local_1a0 = multiLightGridTempBuffers;
+  local_1f8 = useReflectionProbeOverride;
+  local_1f0 = pGVar20;
+  local_1e0 = processType;
+  local_1c8 = viewInfo;
+  if ((processType == EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE) &&
+     (pGVar20->mesh[0].lightGridBuffers == (GfxMultiLightGridFXLightingBuffers *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_deferred_effect_lighting.cpp"
                        ,0xd4,ASSERT_TYPE_ASSERT,
                        "(!iterateOverLightGrids || ( mesh->lightGridBuffers != nullptr ))","%s");
   }
-  local_150 = R_GetActiveLightGridsList((param_2->input).data);
-  local_1f7 = RB_GpuLightGrid_DataAvailable(param_2);
-  if (param_4 == EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE) {
-    iVar5 = R_GetNumActiveLightGrids((param_2->input).data);
+  local_150 = R_GetActiveLightGridsList((viewInfo->input).data);
+  local_1f7 = RB_GpuLightGrid_DataAvailable(viewInfo);
+  if (processType == EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE) {
+    iVar5 = R_GetNumActiveLightGrids((viewInfo->input).data);
   }
   else {
     iVar5 = 1;
   }
-  if ((param_4 == EFFECT_LIGHTING_LIGHTMAP_BLUR_X) || (param_4 == EFFECT_LIGHTING_LIGHTMAP_BLUR_Y))
-  {
+  if ((processType == EFFECT_LIGHTING_LIGHTMAP_BLUR_X) ||
+     (processType == EFFECT_LIGHTING_LIGHTMAP_BLUR_Y)) {
     local_1d8 = 3;
   }
   else {
@@ -757,16 +758,16 @@ R_EffectLighting_Process
   local_100 = (longlong)iVar5;
   local_1d4 = 0;
   if (0 < local_100) {
-    local_1a8 = (GfxImage **)((longlong)local_1a8 - (longlong)param_8);
-    local_f8 = &param_2->input;
+    local_1a8 = (GfxImage **)((longlong)local_1a8 - (longlong)multiLightGridTempBuffers);
+    local_f8 = &viewInfo->input;
     local_1b0 = 1 << (sbyte)local_1d8 | 1U >> 0x20 - (sbyte)local_1d8;
-    local_140 = (longlong)param_6 - (longlong)param_8;
+    local_140 = (longlong)imagesWrite - (longlong)multiLightGridTempBuffers;
     local_158 = (ulonglong)local_1d8;
-    local_168 = param_8->m_lightingAlpha;
-    uVar18 = (ulonglong)local_1d8;
-    auVar24 = ZEXT464(0x3f000000);
-    local_160 = pGVar22->mesh[0].lightingCount[0] + local_158;
-    local_130 = -0x20 - (longlong)param_8;
+    local_168 = multiLightGridTempBuffers->m_lightingAlpha;
+    uVar16 = (ulonglong)local_1d8;
+    auVar22 = ZEXT464(0x3f000000);
+    local_160 = pGVar20->mesh[0].lightingCount[0] + local_158;
+    local_130 = -0x20 - (longlong)multiLightGridTempBuffers;
     local_188 = 0;
     puVar10 = local_180;
     do {
@@ -776,7 +777,7 @@ R_EffectLighting_Process
       if (local_1f7 != '\0') {
         local_170 = local_150[local_188];
       }
-      RB_GpuLightGrid_SetResouces(param_1,local_f8,local_170);
+      RB_GpuLightGrid_SetResouces(computeState,local_f8,local_170);
       local_1e8 = local_168;
       local_1dc = 0;
       local_1d0 = 0;
@@ -785,60 +786,62 @@ R_EffectLighting_Process
       local_198 = 0x2a;
       local_180 = local_160;
       local_1c0 = local_158;
-      lVar20 = local_198;
-      uVar21 = local_1b0;
+      lVar18 = local_198;
+      uVar19 = local_1b0;
       iVar5 = local_1dc;
       local_178 = local_160;
       do {
         do {
           local_1ac = *local_180;
-          uVar13 = local_1ac;
-          if (param_4 == EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE) {
-            uVar13 = *(uint *)((longlong)
-                               (pGVar22->mesh[0].lightGridBuffers)->lightGridsActiveBuffer[0] +
-                              (lVar8 + (lVar20 + local_1c0) * 0x14) * 4);
+          uVar12 = local_1ac;
+          if (processType == EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE) {
+            uVar12 = *(uint *)((longlong)
+                               (pGVar20->mesh[0].lightGridBuffers)->lightGridsActiveBuffer[0] +
+                              (lVar8 + (lVar18 + local_1c0) * 0x14) * 4);
           }
-          iVar17 = (int)uVar18;
-          if (uVar13 == 0) goto LAB_14222dc83;
-          fVar23 = (float)uVar21;
+          iVar15 = (int)uVar16;
+          if (uVar12 == 0) goto LAB_14222dc83;
+          fVar21 = (float)uVar19;
           uVar11 = 3;
-          if (iVar17 < 3) {
-            uVar11 = uVar18;
+          if (iVar15 < 3) {
+            uVar11 = uVar16;
           }
           bVar1 = (fx_lighting_lowres_ambient->current).enabled;
-          uVar15 = 1 << ((byte)uVar11 & 0x1f);
+          uVar13 = 1 << ((byte)uVar11 & 0x1f);
           local_200 = (GfxShaderBufferRWView *)
-                      (((local_1c8->input).data)->mesh[0].lightingView[iVar5] + iVar17);
-          R_SetComputeViews(param_1,0x1c,1,(GfxShaderBufferView **)&local_200);
+                      (((local_1c8->input).data)->mesh[0].lightingView[iVar5] + iVar15);
+          R_SetComputeViews(computeState,0x1c,1,(GfxShaderBufferView **)&local_200);
           pGVar9 = *(GfxImage **)((longlong)local_1e8 + (longlong)local_1a8 + -0x20);
           if (pGVar9 == (GfxImage *)0x0) {
             pGVar9 = rgp.blackImage;
           }
           local_148 = R_Texture_GetResident(pGVar9->textureId);
-          R_SetComputeTextures(param_1,0x1d,1,&local_148);
+          R_SetComputeTextures(computeState,0x1d,1,&local_148);
           pGVar9 = *(GfxImage **)((longlong)local_1e8 + local_140 + -0x20);
           if (pGVar9 == (GfxImage *)0x0) {
             pGVar9 = rgp.blackImage;
           }
           local_138 = R_Texture_GetResident(pGVar9->textureId);
-          R_SetComputeRWTextures(param_1,0,1,&local_138);
-          uVar16 = uVar15;
+          R_SetComputeRWTextures(computeState,0,1,&local_138);
+          uVar14 = uVar13;
           switch(local_1e0) {
           case EFFECT_LIGHTING_SAMPLE_LIGHTGRID:
-            R_SetComputeShader(param_1,rgp.deferredEffectLightgridComputeShader[0]
-                                       [(ulonglong)(-(uint)(bVar1 != false) & 2) + local_1d0]
-                                       [uVar11][local_1f8]);
+            R_SetComputeShader(computeState,
+                               rgp.deferredEffectLightgridComputeShader[0]
+                               [(ulonglong)(-(uint)(bVar1 != false) & 2) + local_1d0][uVar11]
+                               [local_1f8]);
             pGVar6 = R_GetFallbackProbe();
             local_200 = (GfxShaderBufferRWView *)&pGVar6->_padding_;
-            R_SetComputeViews(param_1,0x1e,1,(GfxShaderBufferView **)&local_200);
+            R_SetComputeViews(computeState,0x1e,1,(GfxShaderBufferView **)&local_200);
             goto LAB_14222d894;
           case EFFECT_LIGHTING_LIGHTMAP_BLUR_X:
             lVar8 = 0;
-            if (iVar17 == 5) {
+            if (iVar15 == 5) {
               lVar8 = 8;
             }
-            pCVar14 = *(ComputeShader **)
-                       ((longlong)rgp.deferredEffectScatterXComputeShader[0] + lVar8 + local_1b8);
+            computeShader =
+                 *(ComputeShader **)
+                  ((longlong)rgp.deferredEffectScatterXComputeShader[0] + lVar8 + local_1b8);
             goto LAB_14222db66;
           case EFFECT_LIGHTING_LIGHTMAP_GENERATE:
           case EFFECT_LIGHTING_LIGHTMAP_GENERATE_OUT_OF_FRUSTUM:
@@ -846,34 +849,36 @@ R_EffectLighting_Process
             if (local_1e0 == EFFECT_LIGHTING_LIGHTMAP_GENERATE_OUT_OF_FRUSTUM) {
               lVar8 = 4;
             }
-            R_SetComputeShader(param_1,rgp.deferredEffectLightingComputeShader[0][0]
-                                       [(longlong)local_1e8 + local_130 + uVar11 + lVar8]);
+            R_SetComputeShader(computeState,
+                               rgp.deferredEffectLightingComputeShader[0][0]
+                               [(longlong)local_1e8 + local_130 + uVar11 + lVar8]);
             pGVar6 = R_GetFallbackProbe();
             local_200 = (GfxShaderBufferRWView *)&pGVar6->_padding_;
-            R_SetComputeViews(param_1,0x1e,1,(GfxShaderBufferView **)&local_200);
+            R_SetComputeViews(computeState,0x1e,1,(GfxShaderBufferView **)&local_200);
             ppGVar4 = local_128;
             if (local_1dc == 0) {
               pGStack_120 = R_Texture_GetResident((*local_128)->textureId);
-              R_SetComputeTextures(param_1,0,1,&pGStack_120);
+              R_SetComputeTextures(computeState,0,1,&pGStack_120);
               pGStack_118 = R_Texture_GetResident(ppGVar4[1]->textureId);
-              R_SetComputeTextures(param_1,1,1,&pGStack_118);
+              R_SetComputeTextures(computeState,1,1,&pGStack_118);
               pGVar9 = RB_FogSpline_GetImage(&local_1c8->fog,local_1c8->clientIndex);
               pGStack_110 = R_Texture_GetResident(pGVar9->textureId);
-              R_SetComputeTextures(param_1,2,1,&pGStack_110);
+              R_SetComputeTextures(computeState,2,1,&pGStack_110);
               pGStack_108 = R_Texture_GetResident(ppGVar4[2]->textureId);
-              R_SetComputeRWTextures(param_1,1,1,&pGStack_108);
+              R_SetComputeRWTextures(computeState,1,1,&pGStack_108);
             }
             break;
           case EFFECT_LIGHTING_LIGHTMAP_BLUR_Y:
-            uVar15 = 0;
-            if (iVar17 == 5) {
-              uVar15 = 8;
+            uVar13 = 0;
+            if (iVar15 == 5) {
+              uVar13 = 8;
             }
-            pCVar14 = *(ComputeShader **)
-                       ((longlong)rgp.deferredEffectScatterYComputeShader[0] +
-                       (ulonglong)uVar15 + local_1b8);
+            computeShader =
+                 *(ComputeShader **)
+                  ((longlong)rgp.deferredEffectScatterYComputeShader[0] +
+                  (ulonglong)uVar13 + local_1b8);
 LAB_14222db66:
-            R_SetComputeShader(param_1,pCVar14);
+            R_SetComputeShader(computeState,computeShader);
             break;
           case EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE:
             if (local_1a0 == (EffectLightingMultiLightGridTempBuffers *)0x0) {
@@ -887,18 +892,18 @@ LAB_14222db66:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_deferred_effect_lighting.cpp"
                                  ,0x101,ASSERT_TYPE_ASSERT,"(mesh->lightGridBuffers)","%s");
             }
-            R_SetComputeShader(param_1,rgp.deferredEffectComputeMultiLightgridSamplingOffsets);
+            R_SetComputeShader(computeState,rgp.deferredEffectComputeMultiLightgridSamplingOffsets);
             local_200 = (GfxShaderBufferRWView *)
                         &(local_1f0->mesh[0].lightGridBuffers)->lightGridsActiveBuffer[iVar5]
-                         [iVar17]._padding_;
-            R_SetComputeViews(param_1,0x17,1,(GfxShaderBufferView **)&local_200);
+                         [iVar15]._padding_;
+            R_SetComputeViews(computeState,0x17,1,(GfxShaderBufferView **)&local_200);
             local_200 = (GfxShaderBufferRWView *)
                         &(local_1f0->mesh[0].lightGridBuffers)->
-                         lightGridLightingElemsPrefixSumBuffer[iVar5][iVar17]._padding_;
-            R_SetComputeViews(param_1,0x19,1,(GfxShaderBufferView **)&local_200);
+                         lightGridLightingElemsPrefixSumBuffer[iVar5][iVar15]._padding_;
+            R_SetComputeViews(computeState,0x19,1,(GfxShaderBufferView **)&local_200);
             local_200 = &((EffectLightingMultiLightGridTempBuffers *)(local_1e8 + -4))->
                          m_lightGridElements[0]->rwView;
-            R_SetComputeRWViewsWithCounters(param_1,4,1,&local_200,(uint *)0x0);
+            R_SetComputeRWViewsWithCounters(computeState,4,1,&local_200,(uint *)0x0);
             break;
           case EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE:
             if (local_1a0 == (EffectLightingMultiLightGridTempBuffers *)0x0) {
@@ -912,17 +917,17 @@ LAB_14222db66:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_deferred_effect_lighting.cpp"
                                  ,0x10d,ASSERT_TYPE_ASSERT,"(mesh->lightGridBuffers)","%s");
             }
-            R_SetComputeShader(param_1,rgp.deferredEffectSampleMultiLightgridComputeShader[0]
-                                       [(ulonglong)(-(uint)(bVar1 != false) & 2) + local_1d0]
-                                       [uVar11]);
+            R_SetComputeShader(computeState,
+                               rgp.deferredEffectSampleMultiLightgridComputeShader[0]
+                               [(ulonglong)(-(uint)(bVar1 != false) & 2) + local_1d0][uVar11]);
             local_200 = &local_1e8[-2]->rwView;
-            R_SetComputeRWViewsWithCounters(param_1,2,1,&local_200,(uint *)0x0);
+            R_SetComputeRWViewsWithCounters(computeState,2,1,&local_200,(uint *)0x0);
             local_200 = &(*local_1e8)->rwView;
-            R_SetComputeRWViewsWithCounters(param_1,3,1,&local_200,(uint *)0x0);
+            R_SetComputeRWViewsWithCounters(computeState,3,1,&local_200,(uint *)0x0);
             pGVar6 = R_GetFallbackProbe();
             local_200 = (GfxShaderBufferRWView *)&pGVar6->_padding_;
-            R_SetComputeViews(param_1,0x1e,1,(GfxShaderBufferView **)&local_200);
-            iVar12 = 0x15;
+            R_SetComputeViews(computeState,0x1e,1,(GfxShaderBufferView **)&local_200);
+            startIndex = 0x15;
             pGVar7 = ((EffectLightingMultiLightGridTempBuffers *)(local_1e8 + -4))->
                      m_lightGridElements[0];
             goto LAB_14222d814;
@@ -938,37 +943,38 @@ LAB_14222db66:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_deferred_effect_lighting.cpp"
                                  ,0x122,ASSERT_TYPE_ASSERT,"(mesh->lightGridBuffers)","%s");
             }
-            R_SetComputeShader(param_1,rgp.deferredEffectCombineSampledLightingComputeShader[0]
-                                       [(ulonglong)(-(uint)(bVar1 != false) & 2) + local_1d0]
-                                       [uVar11][local_1f8]);
+            R_SetComputeShader(computeState,
+                               rgp.deferredEffectCombineSampledLightingComputeShader[0]
+                               [(ulonglong)(-(uint)(bVar1 != false) & 2) + local_1d0][uVar11]
+                               [local_1f8]);
             local_200 = (GfxShaderBufferRWView *)
                         &((EffectLightingMultiLightGridTempBuffers *)(local_1e8 + -4))->
                          m_lightGridElements[0]->_padding_;
-            R_SetComputeViews(param_1,0x15,1,(GfxShaderBufferView **)&local_200);
+            R_SetComputeViews(computeState,0x15,1,(GfxShaderBufferView **)&local_200);
             local_200 = (GfxShaderBufferRWView *)&local_1e8[-2]->_padding_;
-            R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)&local_200);
-            iVar12 = 0x14;
+            R_SetComputeViews(computeState,0x13,1,(GfxShaderBufferView **)&local_200);
+            startIndex = 0x14;
             pGVar7 = *local_1e8;
 LAB_14222d814:
             local_200 = (GfxShaderBufferRWView *)&pGVar7->_padding_;
-            R_SetComputeViews(param_1,iVar12,1,(GfxShaderBufferView **)&local_200);
+            R_SetComputeViews(computeState,startIndex,1,(GfxShaderBufferView **)&local_200);
             local_200 = (GfxShaderBufferRWView *)
                         &(local_1f0->mesh[0].lightGridBuffers)->lightGridsDataOffsetBuffer[iVar5]
-                         [iVar17]._padding_;
-            R_SetComputeViews(param_1,0x16,1,(GfxShaderBufferView **)&local_200);
+                         [iVar15]._padding_;
+            R_SetComputeViews(computeState,0x16,1,(GfxShaderBufferView **)&local_200);
             local_200 = (GfxShaderBufferRWView *)
                         &(local_1f0->mesh[0].lightGridBuffers)->lightGridsActiveBuffer[iVar5]
-                         [iVar17]._padding_;
-            R_SetComputeViews(param_1,0x17,1,(GfxShaderBufferView **)&local_200);
+                         [iVar15]._padding_;
+            R_SetComputeViews(computeState,0x17,1,(GfxShaderBufferView **)&local_200);
 LAB_14222d894:
             if (bVar1 != false) {
-              uVar16 = 1;
-              if (1 < uVar15 >> 1) {
-                uVar16 = uVar15 >> 1;
+              uVar14 = 1;
+              if (1 < uVar13 >> 1) {
+                uVar14 = uVar13 >> 1;
               }
             }
           }
-          uVar15 = local_1ac;
+          uVar13 = local_1ac;
           local_d8 = local_1d4;
           local_e8 = local_1ac;
           pGVar2 = local_1f0->mesh[0].lightGridBuffers;
@@ -979,10 +985,10 @@ LAB_14222d894:
             local_cc = *(undefined4 *)
                         ((longlong)&pGVar2->lightGridsActiveBuffer[0][0]._padding_ + local_190);
           }
-          local_e0 = auVar24._0_4_ / fVar23;
-          local_e4 = fVar23;
-          local_d4 = uVar13;
-          local_d0 = iVar17;
+          local_e0 = auVar22._0_4_ / fVar21;
+          local_e4 = fVar21;
+          local_d4 = uVar12;
+          local_d0 = iVar15;
           MatrixTranspose44((tmat44_t<vec4_t> *)((longlong)&local_1c8->field0_0x0 + 0x80),&local_b8)
           ;
           if (local_170 == (GfxGpuLightGrid *)0x0) {
@@ -990,48 +996,48 @@ LAB_14222d894:
             local_c0 = 0;
           }
           else {
-            uVar19 = (local_1c8->input).voxelTreeZoneIndex;
-            pGVar3 = local_170->zones + uVar19;
+            uVar17 = (local_1c8->input).voxelTreeZoneIndex;
+            pGVar3 = local_170->zones + uVar17;
             local_c8._0_4_ = pGVar3->firstTetrahedron;
             local_c8._4_4_ = pGVar3->firstVoxelTetrahedronIndex;
-            local_c0 = local_170->zones[uVar19].voxelTetrahedronInternalNodeShift;
+            local_c0 = local_170->zones[uVar17].voxelTetrahedronInternalNodeShift;
           }
-          R_UploadAndSetComputeConstants(param_1,1,&local_e8,0x70,(void *)0x0);
+          R_UploadAndSetComputeConstants(computeState,1,&local_e8,0x70,(void *)0x0);
           if (local_1e0 == EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE) {
-            uVar19 = 1;
-            uVar13 = uVar15 + 0x3f >> 6;
+            uVar17 = 1;
+            uVar12 = uVar13 + 0x3f >> 6;
           }
           else {
-            uVar19 = uVar21 >> ((byte)uVar11 & 0x1f);
-            uVar18 = 0x40 / (ulonglong)(uVar16 * uVar16);
-            uVar13 = (uint)(((int)uVar18 + -1 + uVar13) / uVar18);
+            uVar17 = uVar19 >> ((byte)uVar11 & 0x1f);
+            uVar16 = 0x40 / (ulonglong)(uVar14 * uVar14);
+            uVar12 = (uint)(((int)uVar16 + -1 + uVar12) / uVar16);
           }
-          R_Dispatch(param_1,uVar13,uVar19,uVar19);
-          lVar20 = local_198;
+          R_Dispatch(computeState,uVar12,uVar17,uVar17);
+          lVar18 = local_198;
           lVar8 = local_188;
           iVar5 = local_1dc;
-          param_4 = local_1e0;
+          processType = local_1e0;
 LAB_14222dc83:
           uVar11 = local_1c0 + 1;
           puVar10 = local_180 + 1;
-          uVar18 = (ulonglong)(iVar17 + 1U);
+          uVar16 = (ulonglong)(iVar15 + 1U);
           local_180 = puVar10;
           local_1c0 = uVar11;
-          pGVar22 = local_1f0;
-          uVar21 = uVar21 << 1 | (uint)((int)uVar21 < 0);
-        } while ((int)(iVar17 + 1U) < 6);
+          pGVar20 = local_1f0;
+          uVar19 = uVar19 << 1 | (uint)((int)uVar19 < 0);
+        } while ((int)(iVar15 + 1U) < 6);
         iVar5 = iVar5 + 1;
         local_1d0 = local_1d0 + 1;
         local_180 = local_178 + 6;
         local_1e8 = local_1e8 + 1;
-        lVar20 = lVar20 + 6;
+        lVar18 = lVar18 + 6;
         local_1b8 = local_1b8 + 0x10;
         local_190 = local_190 + 4;
-        uVar18 = (ulonglong)local_1d8;
+        uVar16 = (ulonglong)local_1d8;
         local_1c0 = local_158;
-        uVar21 = local_1b0;
+        uVar19 = local_1b0;
         local_1dc = iVar5;
-        local_198 = lVar20;
+        local_198 = lVar18;
         local_178 = local_180;
       } while (iVar5 < 2);
       local_1d4 = local_1d4 + 1;
@@ -1075,7 +1081,7 @@ LAB_14222dc83:
 
 bool __cdecl
 R_DeferredLighting_SetupSharedInputCustom
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxImage *param_3)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxImage *spotShadowArrayImage)
 
 {
   GfxImage *pGVar1;
@@ -1083,34 +1089,35 @@ R_DeferredLighting_SetupSharedInputCustom
   GfxWrappedBuffer *pGVar3;
   GfxTexture *local_res20;
   
-  bVar2 = RB_GpuLightGrid_DataAvailable(param_2);
+  bVar2 = RB_GpuLightGrid_DataAvailable(viewInfo);
   if (!bVar2) {
     return false;
   }
   pGVar1 = g_worldDraw->iesLookupTexture;
-  local_res20 = R_Texture_GetResident(param_3->textureId);
-  R_SetComputeTextures(param_1,0x23,1,&local_res20);
+  local_res20 = R_Texture_GetResident(spotShadowArrayImage->textureId);
+  R_SetComputeTextures(computeState,0x23,1,&local_res20);
   local_res20 = R_Texture_GetResident(pGVar1->textureId);
-  R_SetComputeTextures(param_1,0x1a,1,&local_res20);
+  R_SetComputeTextures(computeState,0x1a,1,&local_res20);
   local_res20 = R_Texture_GetResident((rgp.hgPhaseFunction)->textureId);
-  R_SetComputeTextures(param_1,0x1b,1,&local_res20);
-  pGVar3 = R_ReflectionProbe_GetInstanceBuffer(param_1->data->reflectionProbeFrameIndex);
+  R_SetComputeTextures(computeState,0x1b,1,&local_res20);
+  pGVar3 = R_ReflectionProbe_GetInstanceBuffer(computeState->data->reflectionProbeFrameIndex);
   local_res20 = (GfxTexture *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,10,1,(GfxShaderBufferView **)&local_res20);
-  pGVar3 = R_ReflectionProbe_GetObbBuffer(param_1->data->reflectionProbeFrameIndex);
+  R_SetComputeViews(computeState,10,1,(GfxShaderBufferView **)&local_res20);
+  pGVar3 = R_ReflectionProbe_GetObbBuffer(computeState->data->reflectionProbeFrameIndex);
   local_res20 = (GfxTexture *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,0xb,1,(GfxShaderBufferView **)&local_res20);
-  pGVar3 = R_ReflectionProbe_GetLightgridOverrideBuffer(param_1->data->reflectionProbeFrameIndex);
+  R_SetComputeViews(computeState,0xb,1,(GfxShaderBufferView **)&local_res20);
+  pGVar3 = R_ReflectionProbe_GetLightgridOverrideBuffer
+                     (computeState->data->reflectionProbeFrameIndex);
   local_res20 = (GfxTexture *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,0xc,1,(GfxShaderBufferView **)&local_res20);
+  R_SetComputeViews(computeState,0xc,1,(GfxShaderBufferView **)&local_res20);
   pGVar3 = R_ReflectionProbe_GetSHBuffer();
   local_res20 = (GfxTexture *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,0x1f,1,(GfxShaderBufferView **)&local_res20);
+  R_SetComputeViews(computeState,0x1f,1,(GfxShaderBufferView **)&local_res20);
   pGVar3 = R_CompressedSunShadow_GetBuffer();
   local_res20 = (GfxTexture *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,0x22,1,(GfxShaderBufferView **)&local_res20);
-  local_res20 = (GfxTexture *)((param_2->input).data)->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_res20);
+  R_SetComputeViews(computeState,0x22,1,(GfxShaderBufferView **)&local_res20);
+  local_res20 = (GfxTexture *)((viewInfo->input).data)->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_res20);
   return true;
 }
 
@@ -1156,18 +1163,20 @@ R_DeferredLighting_SetupSharedInputCustom
 
 void __cdecl
 R_DeferredLighting_SetupOverlappingInputCustom
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,EffectLightingProcessType param_3,
-          GfxImage *param_4,GfxImage *param_5,GfxImage *param_6,GfxWrappedBuffer *param_7)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,
+          EffectLightingProcessType processType,GfxImage *sunShadowImage,
+          GfxImage *translucentSunShadowImage,GfxImage *translucentSunShadowMaskImage,
+          GfxWrappedBuffer *lightsClusterBuffer)
 
 {
   uint uVar1;
   bool bVar2;
   GfxWrappedBuffer *pGVar3;
   GfxImage *pGVar4;
-  int iVar5;
+  int startIndex;
   GfxTexture *local_res10;
   
-  uVar1 = (param_2->input).voxelTreeZoneIndex;
+  uVar1 = (viewInfo->input).voxelTreeZoneIndex;
   if ((s_world.precomputedSkyIllumination.boxMax.v[0] <=
        s_world.precomputedSkyIllumination.boxMin.v[0]) ||
      ((r_enablePrecomputedSkyIllumination->current).enabled == false)) {
@@ -1176,96 +1185,97 @@ R_DeferredLighting_SetupOverlappingInputCustom
   else {
     bVar2 = true;
   }
-  if (param_3 == EFFECT_LIGHTING_SAMPLE_LIGHTGRID) {
+  if (processType == EFFECT_LIGHTING_SAMPLE_LIGHTGRID) {
 LAB_14222bb63:
     if (bVar2) {
       local_res10 = R_Texture_GetResident((s_world.precomputedSkyIllumination.heightMap)->textureId)
       ;
-      R_SetComputeTextures(param_1,0xd,1,&local_res10);
+      R_SetComputeTextures(computeState,0xd,1,&local_res10);
       local_res10 = R_Texture_GetResident
                               ((s_world.precomputedSkyIllumination.detailMask)->textureId);
-      R_SetComputeTextures(param_1,0xe,1,&local_res10);
+      R_SetComputeTextures(computeState,0xe,1,&local_res10);
       local_res10 = R_Texture_GetResident
                               ((s_world.precomputedSkyIllumination.SVDCoefficient)->textureId);
-      R_SetComputeTextures(param_1,0xf,1,&local_res10);
+      R_SetComputeTextures(computeState,0xf,1,&local_res10);
       pGVar4 = s_world.precomputedSkyIllumination.SVDBasis;
     }
     else {
       local_res10 = R_Texture_GetResident((rgp.blackImage)->textureId);
-      R_SetComputeTextures(param_1,0xd,1,&local_res10);
+      R_SetComputeTextures(computeState,0xd,1,&local_res10);
       local_res10 = R_Texture_GetResident((rgp.whiteImage)->textureId);
-      R_SetComputeTextures(param_1,0xe,1,&local_res10);
+      R_SetComputeTextures(computeState,0xe,1,&local_res10);
       local_res10 = R_Texture_GetResident((rgp.blackImage3D)->textureId);
-      R_SetComputeTextures(param_1,0xf,1,&local_res10);
+      R_SetComputeTextures(computeState,0xf,1,&local_res10);
       pGVar4 = rgp.blackImage;
     }
     local_res10 = R_Texture_GetResident(pGVar4->textureId);
-    iVar5 = 0x10;
+    startIndex = 0x10;
   }
   else {
-    if (param_3 != EFFECT_LIGHTING_LIGHTMAP_GENERATE) {
-      if (param_3 == EFFECT_LIGHTING_LIGHTMAP_GENERATE_OUT_OF_FRUSTUM) {
-        local_res10 = (GfxTexture *)&((param_2->input).data)->globalLightConstantBuffer->_padding_;
-        R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)&local_res10);
-        local_res10 = (GfxTexture *)&((param_2->input).data)->globalShadowConstantBuffer->_padding_;
-        R_SetComputeViews(param_1,0x14,1,(GfxShaderBufferView **)&local_res10);
+    if (processType != EFFECT_LIGHTING_LIGHTMAP_GENERATE) {
+      if (processType == EFFECT_LIGHTING_LIGHTMAP_GENERATE_OUT_OF_FRUSTUM) {
+        local_res10 = (GfxTexture *)&((viewInfo->input).data)->globalLightConstantBuffer->_padding_;
+        R_SetComputeViews(computeState,0x13,1,(GfxShaderBufferView **)&local_res10);
+        local_res10 = (GfxTexture *)&((viewInfo->input).data)->globalShadowConstantBuffer->_padding_
+        ;
+        R_SetComputeViews(computeState,0x14,1,(GfxShaderBufferView **)&local_res10);
         local_res10 = (GfxTexture *)
                       &deviceGlobals.voxelTopDownViewNodeStructuredBuffer[uVar1]._padding_;
-        R_SetComputeViews(param_1,0x15,1,(GfxShaderBufferView **)&local_res10);
+        R_SetComputeViews(computeState,0x15,1,(GfxShaderBufferView **)&local_res10);
         local_res10 = (GfxTexture *)
                       &deviceGlobals.voxelInternalNodeStructuredBuffer[uVar1]._padding_;
-        R_SetComputeViews(param_1,0x16,1,(GfxShaderBufferView **)&local_res10);
+        R_SetComputeViews(computeState,0x16,1,(GfxShaderBufferView **)&local_res10);
         local_res10 = (GfxTexture *)&deviceGlobals.voxelLeafNodeDataBuffer[uVar1]._padding_;
-        R_SetComputeViews(param_1,0x17,1,(GfxShaderBufferView **)&local_res10);
+        R_SetComputeViews(computeState,0x17,1,(GfxShaderBufferView **)&local_res10);
         local_res10 = (GfxTexture *)&deviceGlobals.voxelLightListDataBuffer[uVar1]._padding_;
-        R_SetComputeViews(param_1,0x18,1,(GfxShaderBufferView **)&local_res10);
+        R_SetComputeViews(computeState,0x18,1,(GfxShaderBufferView **)&local_res10);
         local_res10 = (GfxTexture *)
                       &deviceGlobals.voxelInternalNodeDynamicLightList[uVar1]
-                       [((param_2->input).data)->dynamicLightListBufferIndex]._padding_;
-        R_SetComputeViews(param_1,0x19,1,(GfxShaderBufferView **)&local_res10);
+                       [((viewInfo->input).data)->dynamicLightListBufferIndex]._padding_;
+        R_SetComputeViews(computeState,0x19,1,(GfxShaderBufferView **)&local_res10);
         local_res10 = (GfxTexture *)deviceGlobals.voxelTreeHeaderConstantBuffer[uVar1]._padding_;
-        R_SetComputeConstantBuffers(param_1,2,1,(ID3D12Resource **)&local_res10);
-        local_res10 = R_Texture_GetResident(param_4->textureId);
-        R_SetComputeTextures(param_1,0xe,1,&local_res10);
+        R_SetComputeConstantBuffers(computeState,2,1,(ID3D12Resource **)&local_res10);
+        local_res10 = R_Texture_GetResident(sunShadowImage->textureId);
+        R_SetComputeTextures(computeState,0xe,1,&local_res10);
         local_res10 = R_Texture_GetResident((rgp.cloudNoiseImage)->textureId);
-        R_SetComputeTextures(param_1,0x11,1,&local_res10);
-        local_res10 = R_Texture_GetResident(param_5->textureId);
-        R_SetComputeTextures(param_1,0x12,1,&local_res10);
-        local_res10 = R_Texture_GetResident(param_6->textureId);
-        R_SetComputeTextures(param_1,0x20,1,&local_res10);
+        R_SetComputeTextures(computeState,0x11,1,&local_res10);
+        local_res10 = R_Texture_GetResident(translucentSunShadowImage->textureId);
+        R_SetComputeTextures(computeState,0x12,1,&local_res10);
+        local_res10 = R_Texture_GetResident(translucentSunShadowMaskImage->textureId);
+        R_SetComputeTextures(computeState,0x20,1,&local_res10);
         goto LAB_14222bf83;
       }
-      if (2 < param_3 - EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE) goto LAB_14222bf83;
+      if (2 < processType - EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE) goto LAB_14222bf83;
       goto LAB_14222bb63;
     }
-    pGVar3 = R_GetFrustumLightsReadLightBuffer(param_2);
+    pGVar3 = R_GetFrustumLightsReadLightBuffer(viewInfo);
     local_res10 = (GfxTexture *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)&local_res10);
-    local_res10 = (GfxTexture *)&((param_2->input).data)->globalShadowConstantBuffer->_padding_;
-    R_SetComputeViews(param_1,0x14,1,(GfxShaderBufferView **)&local_res10);
+    R_SetComputeViews(computeState,0x13,1,(GfxShaderBufferView **)&local_res10);
+    local_res10 = (GfxTexture *)&((viewInfo->input).data)->globalShadowConstantBuffer->_padding_;
+    R_SetComputeViews(computeState,0x14,1,(GfxShaderBufferView **)&local_res10);
     pGVar3 = &gfxBuf.dummyBuffer;
-    if (param_7 != (GfxWrappedBuffer *)0x0) {
-      pGVar3 = param_7;
+    if (lightsClusterBuffer != (GfxWrappedBuffer *)0x0) {
+      pGVar3 = lightsClusterBuffer;
     }
     local_res10 = (GfxTexture *)&pGVar3->_padding_;
-    R_SetComputeViews(param_1,0x15,1,(GfxShaderBufferView **)&local_res10);
-    local_res10 = R_Texture_GetResident(param_4->textureId);
-    R_SetComputeTextures(param_1,0xe,1,&local_res10);
+    R_SetComputeViews(computeState,0x15,1,(GfxShaderBufferView **)&local_res10);
+    local_res10 = R_Texture_GetResident(sunShadowImage->textureId);
+    R_SetComputeTextures(computeState,0xe,1,&local_res10);
     local_res10 = R_Texture_GetResident((rgp.cloudNoiseImage)->textureId);
-    R_SetComputeTextures(param_1,0x11,1,&local_res10);
-    local_res10 = R_Texture_GetResident(param_5->textureId);
-    R_SetComputeTextures(param_1,0x12,1,&local_res10);
-    local_res10 = R_Texture_GetResident(param_6->textureId);
-    iVar5 = 0x20;
+    R_SetComputeTextures(computeState,0x11,1,&local_res10);
+    local_res10 = R_Texture_GetResident(translucentSunShadowImage->textureId);
+    R_SetComputeTextures(computeState,0x12,1,&local_res10);
+    local_res10 = R_Texture_GetResident(translucentSunShadowMaskImage->textureId);
+    startIndex = 0x20;
   }
-  R_SetComputeTextures(param_1,iVar5,1,&local_res10);
+  R_SetComputeTextures(computeState,startIndex,1,&local_res10);
 LAB_14222bf83:
   pGVar4 = Particle_GetMagmaHeightfield();
   if (pGVar4 == (GfxImage *)0x0) {
     pGVar4 = rgp.blackImage;
   }
   local_res10 = R_Texture_GetResident(pGVar4->textureId);
-  R_SetComputeTextures(param_1,0x21,1,&local_res10);
+  R_SetComputeTextures(computeState,0x21,1,&local_res10);
   return;
 }
 
@@ -1289,7 +1299,8 @@ LAB_14222bf83:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_EffectLighting_SetConstantBuffer(ComputeCmdBufState *param_1,GfxViewInfo *param_2)
+bool __cdecl
+R_EffectLighting_SetConstantBuffer(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo)
 
 {
   dvar_t *pdVar1;
@@ -1300,7 +1311,7 @@ bool __cdecl R_EffectLighting_SetConstantBuffer(ComputeCmdBufState *param_1,GfxV
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  bVar2 = R_ReflectionProbe_UseLightgridOverride(param_1->data->reflectionProbeFrameIndex);
+  bVar2 = R_ReflectionProbe_UseLightgridOverride(computeState->data->reflectionProbeFrameIndex);
   pdVar1 = fx_lighting_shScale;
   if (fx_lighting_shScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1310,7 +1321,7 @@ bool __cdecl R_EffectLighting_SetConstantBuffer(ComputeCmdBufState *param_1,GfxV
   Dvar_CheckFrontendServerThread(fx_lighting_shScale);
   local_28 = (pdVar1->current).integer64;
   uStack_20 = *(undefined8 *)((longlong)&pdVar1->current + 8);
-  R_UploadAndSetComputeConstants(param_1,0,&local_28,0x10,(void *)0x0);
+  R_UploadAndSetComputeConstants(computeState,0,&local_28,0x10,(void *)0x0);
   return bVar2;
 }
 
@@ -1346,25 +1357,26 @@ bool __cdecl R_EffectLighting_SetConstantBuffer(ComputeCmdBufState *param_1,GfxV
 
 void __cdecl
 R_DeferredLighting_SetupOverlappingInput
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,EffectLightingProcessType param_3)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,
+          EffectLightingProcessType processType)
 
 {
   uint *puVar1;
-  GfxImage *pGVar2;
-  longlong lVar3;
-  GfxWrappedBuffer *pGVar4;
-  R_RT_Surface *pRVar5;
-  GfxImage *pGVar6;
-  GfxImage *pGVar7;
+  GfxImage *translucentSunShadowMaskImage;
+  longlong lVar2;
+  GfxWrappedBuffer *lightsClusterBuffer;
+  R_RT_Surface *pRVar3;
+  GfxImage *sunShadowImage;
+  GfxImage *translucentSunShadowImage;
   R_RT_Handle local_38;
   
-  pGVar6 = rgp.blackShadowImage;
-  if ((param_2->viewportFeatures).m_useSunShadows != 0) {
-    lVar3 = 0x3280;
-    if (1 < (((param_2->input).data)->sunShadow).opaqueCascadeCount) {
-      lVar3 = 0x32a0;
+  sunShadowImage = rgp.blackShadowImage;
+  if ((viewInfo->viewportFeatures).m_useSunShadows != 0) {
+    lVar2 = 0x3280;
+    if (1 < (((viewInfo->input).data)->sunShadow).opaqueCascadeCount) {
+      lVar2 = 0x32a0;
     }
-    puVar1 = (uint *)((longlong)&param_2->field0_0x0 + lVar3);
+    puVar1 = (uint *)((longlong)&viewInfo->field0_0x0 + lVar2);
     local_38._0_4_ = *puVar1;
     local_38._4_4_ = puVar1[1];
     local_38.m_tracking.m_allocCounter = puVar1[2];
@@ -1382,26 +1394,26 @@ R_DeferredLighting_SetupOverlappingInput
     }
     else {
       R_RT_Handle::GetSurface(&local_38);
-      pRVar5 = R_RT_Handle::GetSurface(&local_38);
-      pGVar6 = &(pRVar5->m_image).m_base;
+      pRVar3 = R_RT_Handle::GetSurface(&local_38);
+      sunShadowImage = &(pRVar3->m_image).m_base;
     }
   }
-  pGVar7 = rgp.zeroImage;
-  if (((param_2->viewportFeatures).m_useSunShadows != 0) && (rg.useTransSunShadow != false)) {
-    local_38._0_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt;
-    local_38._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x4;
+  translucentSunShadowImage = rgp.zeroImage;
+  if (((viewInfo->viewportFeatures).m_useSunShadows != 0) && (rg.useTransSunShadow != false)) {
+    local_38._0_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt;
+    local_38._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x4;
     local_38.m_tracking.m_allocCounter =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x8;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x8;
     local_38.m_tracking._4_4_ =
-         *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0xc;
+         *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0xc;
     local_38.m_tracking.m_name._0_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x10;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x10;
     local_38.m_tracking.m_name._4_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x14;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x14;
     local_38.m_tracking.m_location._0_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x18;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x18;
     local_38.m_tracking.m_location._4_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x1c;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x1c;
     if ((local_38._0_4_ & 0xffff) == 0) {
       if (local_38.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1411,14 +1423,15 @@ R_DeferredLighting_SetupOverlappingInput
     }
     else {
       R_RT_Handle::GetSurface(&local_38);
-      pRVar5 = R_RT_Handle::GetSurface(&local_38);
-      pGVar7 = &(pRVar5->m_image).m_base;
+      pRVar3 = R_RT_Handle::GetSurface(&local_38);
+      translucentSunShadowImage = &(pRVar3->m_image).m_base;
     }
   }
-  pGVar2 = rgp.blackImage;
-  pGVar4 = R_GetFrustumLightsClusterBuffer();
+  translucentSunShadowMaskImage = rgp.blackImage;
+  lightsClusterBuffer = R_GetFrustumLightsClusterBuffer();
   R_DeferredLighting_SetupOverlappingInputCustom
-            (param_1,param_2,param_3,pGVar6,pGVar7,pGVar2,pGVar4);
+            (computeState,viewInfo,processType,sunShadowImage,translucentSunShadowImage,
+             translucentSunShadowMaskImage,lightsClusterBuffer);
   return;
 }
 
@@ -1461,7 +1474,7 @@ R_DeferredLighting_SetupOverlappingInput
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_EffectLighting(ComputeCmdBufState *param_1,GfxViewInfo *param_2)
+void __cdecl RB_EffectLighting(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo)
 
 {
   GfxBackEndData *pGVar1;
@@ -1505,7 +1518,7 @@ void __cdecl RB_EffectLighting(ComputeCmdBufState *param_1,GfxViewInfo *param_2)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
   Sys_ProfBeginNamedEvent(0xffff7f50,"Fx Lighting");
-  pGVar1 = (param_2->input).data;
+  pGVar1 = (viewInfo->input).data;
   bVar4 = false;
   lVar14 = 0;
   pauVar6 = pGVar1->mesh[0].lightingCount;
@@ -1528,35 +1541,35 @@ void __cdecl RB_EffectLighting(ComputeCmdBufState *param_1,GfxViewInfo *param_2)
   if (bVar4) {
 LAB_14222a3e8:
     pGVar7 = R_GetSpotShadowArrayImageDraw3D();
-    bVar4 = RB_GpuLightGrid_DataAvailable(param_2);
+    bVar4 = RB_GpuLightGrid_DataAvailable(viewInfo);
     if (bVar4) {
       pGVar2 = g_worldDraw->iesLookupTexture;
       local_a0 = R_Texture_GetResident(pGVar7->textureId);
-      R_SetComputeTextures(param_1,0x23,1,&local_a0);
+      R_SetComputeTextures(computeState,0x23,1,&local_a0);
       local_88 = R_Texture_GetResident(pGVar2->textureId);
-      R_SetComputeTextures(param_1,0x1a,1,&local_88);
+      R_SetComputeTextures(computeState,0x1a,1,&local_88);
       local_98 = R_Texture_GetResident((rgp.hgPhaseFunction)->textureId);
-      R_SetComputeTextures(param_1,0x1b,1,&local_98);
-      pGVar8 = R_ReflectionProbe_GetInstanceBuffer(param_1->data->reflectionProbeFrameIndex);
+      R_SetComputeTextures(computeState,0x1b,1,&local_98);
+      pGVar8 = R_ReflectionProbe_GetInstanceBuffer(computeState->data->reflectionProbeFrameIndex);
       local_f8 = (GfxImage *)&pGVar8->_padding_;
-      R_SetComputeViews(param_1,10,1,(GfxShaderBufferView **)&local_f8);
-      pGVar8 = R_ReflectionProbe_GetObbBuffer(param_1->data->reflectionProbeFrameIndex);
+      R_SetComputeViews(computeState,10,1,(GfxShaderBufferView **)&local_f8);
+      pGVar8 = R_ReflectionProbe_GetObbBuffer(computeState->data->reflectionProbeFrameIndex);
       local_108._0_8_ = &pGVar8->_padding_;
-      R_SetComputeViews(param_1,0xb,1,(GfxShaderBufferView **)local_108);
+      R_SetComputeViews(computeState,0xb,1,(GfxShaderBufferView **)local_108);
       pGVar8 = R_ReflectionProbe_GetLightgridOverrideBuffer
-                         (param_1->data->reflectionProbeFrameIndex);
+                         (computeState->data->reflectionProbeFrameIndex);
       local_118 = (GfxImage *)&pGVar8->_padding_;
-      R_SetComputeViews(param_1,0xc,1,(GfxShaderBufferView **)&local_118);
+      R_SetComputeViews(computeState,0xc,1,(GfxShaderBufferView **)&local_118);
       pGVar8 = R_ReflectionProbe_GetSHBuffer();
       local_a8 = (GfxImage *)&pGVar8->_padding_;
-      R_SetComputeViews(param_1,0x1f,1,(GfxShaderBufferView **)&local_a8);
+      R_SetComputeViews(computeState,0x1f,1,(GfxShaderBufferView **)&local_a8);
       pGVar8 = R_CompressedSunShadow_GetBuffer();
       local_e8 = (GfxImage *)&pGVar8->_padding_;
-      R_SetComputeViews(param_1,0x22,1,(GfxShaderBufferView **)&local_e8);
-      local_e0 = (GfxImage *)((param_2->input).data)->globalSceneConstantBuffer->_padding_;
-      R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_e0);
+      R_SetComputeViews(computeState,0x22,1,(GfxShaderBufferView **)&local_e8);
+      local_e0 = (GfxImage *)((viewInfo->input).data)->globalSceneConstantBuffer->_padding_;
+      R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_e0);
       R_GPU_BeginTimer(GPU_TIMER_EFFECT_LIGHTING);
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,"effect lighting");
+      R_ProfBeginNamedEvent((CmdBufState *)computeState,"effect lighting");
       local_108 = (undefined1  [16])0x0;
       pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)s_lightmap);
       local_f8 = &(pRVar9->m_image).m_base;
@@ -1566,14 +1579,14 @@ LAB_14222a3e8:
       local_118 = &(pRVar9->m_image).m_base;
       pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)(s_lightmap_tmp + 1));
       local_110 = &pRVar9->m_image;
-      R_VOL_GetAccumImages(param_2,&local_e0,&local_e8,&local_a8);
+      R_VOL_GetAccumImages(viewInfo,&local_e0,&local_e8,&local_a8);
       local_60[0] = local_e0;
       local_60[1] = local_e8;
       pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_fogLightmap);
       local_50 = &pRVar9->m_image;
       local_68 = 0;
       local_78 = (undefined1  [16])0x0;
-      bVar4 = R_ReflectionProbe_UseLightgridOverride(param_1->data->reflectionProbeFrameIndex);
+      bVar4 = R_ReflectionProbe_UseLightgridOverride(computeState->data->reflectionProbeFrameIndex);
       pdVar3 = fx_lighting_shScale;
       if (fx_lighting_shScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1585,8 +1598,8 @@ LAB_14222a3e8:
       uStack_90 = *(undefined8 *)((longlong)&pdVar3->current + 8);
       local_88 = local_98;
       uStack_80 = uStack_90;
-      R_UploadAndSetComputeConstants(param_1,0,&local_88,0x10,(void *)0x0);
-      bVar5 = RB_GpuLightGrid_DataAvailable(param_2);
+      R_UploadAndSetComputeConstants(computeState,0,&local_88,0x10,(void *)0x0);
+      bVar5 = RB_GpuLightGrid_DataAvailable(viewInfo);
       lVar13 = 3;
       if (bVar5) {
         bVar5 = R_LGV_UseMultiLightGridSampling();
@@ -1640,22 +1653,24 @@ LAB_14222a3e8:
           }
           local_d8.m_lightingAlpha[1] = (GfxWrappedRWBuffer *)&pRVar11->field19_0x438;
           R_DeferredLighting_SetupOverlappingInput
-                    (param_1,param_2,EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE);
+                    (computeState,viewInfo,EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)&(pRVar9->field19_0x438).m_color,
-                     0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+                    ((CmdBufState *)computeState,
+                     (GfxWrappedBuffer *)&(pRVar9->field19_0x438).m_color,0xffffffff,
+                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           lVar15 = 0;
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)&(pRVar10->field19_0x438).m_color,
-                     0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+                    ((CmdBufState *)computeState,
+                     (GfxWrappedBuffer *)&(pRVar10->field19_0x438).m_color,0xffffffff,
+                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           lVar14 = lVar15;
           do {
             pGVar12 = R_Texture_GetResident
                                 (*(GfxTextureId *)(*(longlong *)(local_108 + lVar14 * 8) + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             lVar14 = lVar14 + 1;
@@ -1666,23 +1681,23 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             }
             plVar16 = plVar16 + 1;
             lVar14 = lVar14 + -1;
           } while (lVar14 != 0);
-          R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+          R_HW_FlushResourceTransitions((CmdBufState *)computeState);
           R_EffectLighting_Process
-                    (param_1,param_2,bVar4,EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE,
+                    (computeState,viewInfo,bVar4,EFFECT_LIGHTING_MULTILIGHTGRID_PREPARE,
                      (GfxImage **)local_108,(GfxImage **)local_108,(GfxImage **)local_78,&local_d8);
           lVar14 = lVar15;
           do {
             pGVar12 = R_Texture_GetResident
                                 (*(GfxTextureId *)(*(longlong *)(local_108 + lVar14 * 8) + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1694,7 +1709,7 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1703,31 +1718,31 @@ LAB_14222a3e8:
             lVar14 = lVar14 + -1;
           } while (lVar14 != 0);
           R_DeferredLighting_SetupOverlappingInput
-                    (param_1,param_2,EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE);
+                    (computeState,viewInfo,EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightGridElements[0],
-                     0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightGridElements[0]
+                     ,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightGridElements[1],
-                     0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightGridElements[1]
+                     ,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingData[0],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingData[0],
                      0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingData[1],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingData[1],
                      0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[0],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[0],
                      0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[1],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[1],
                      0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           lVar14 = lVar15;
@@ -1735,7 +1750,7 @@ LAB_14222a3e8:
             pGVar12 = R_Texture_GetResident
                                 (*(GfxTextureId *)(*(longlong *)(local_108 + lVar14 * 8) + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             lVar14 = lVar14 + 1;
@@ -1746,23 +1761,23 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             }
             plVar16 = plVar16 + 1;
             lVar14 = lVar14 + -1;
           } while (lVar14 != 0);
-          R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+          R_HW_FlushResourceTransitions((CmdBufState *)computeState);
           R_EffectLighting_Process
-                    (param_1,param_2,bVar4,EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE,
+                    (computeState,viewInfo,bVar4,EFFECT_LIGHTING_MULTILIGHTGRID_SAMPLE,
                      (GfxImage **)local_108,(GfxImage **)local_108,(GfxImage **)local_78,&local_d8);
           lVar14 = lVar15;
           do {
             pGVar12 = R_Texture_GetResident
                                 (*(GfxTextureId *)(*(longlong *)(local_108 + lVar14 * 8) + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1774,7 +1789,7 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1783,31 +1798,31 @@ LAB_14222a3e8:
             lVar14 = lVar14 + -1;
           } while (lVar14 != 0);
           R_DeferredLighting_SetupOverlappingInput
-                    (param_1,param_2,EFFECT_LIGHTING_MULTILIGHTGRID_COMBINE);
+                    (computeState,viewInfo,EFFECT_LIGHTING_MULTILIGHTGRID_COMBINE);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingData[0],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingData[0],
                      0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingData[1],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingData[1],
                      0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[0],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[0],
                      0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[1],
+                    ((CmdBufState *)computeState,(GfxWrappedBuffer *)local_d8.m_lightingAlpha[1],
                      0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
           do {
             pGVar12 = R_Texture_GetResident((&local_118)[lVar15]->textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             lVar15 = lVar15 + 1;
@@ -1818,22 +1833,22 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             }
             plVar16 = plVar16 + 1;
             lVar14 = lVar14 + -1;
           } while (lVar14 != 0);
-          R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+          R_HW_FlushResourceTransitions((CmdBufState *)computeState);
           R_EffectLighting_Process
-                    (param_1,param_2,bVar4,EFFECT_LIGHTING_MULTILIGHTGRID_COMBINE,
+                    (computeState,viewInfo,bVar4,EFFECT_LIGHTING_MULTILIGHTGRID_COMBINE,
                      (GfxImage **)local_108,&local_118,(GfxImage **)local_78,&local_d8);
           lVar14 = 0;
           do {
             pGVar12 = R_Texture_GetResident((&local_118)[lVar14]->textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1845,7 +1860,7 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1855,12 +1870,12 @@ LAB_14222a3e8:
           } while (lVar14 != 0);
         }
         else {
-          R_DeferredLighting_SetupOverlappingInput(param_1,param_2,EFFECT_LIGHTING_SAMPLE_LIGHTGRID)
-          ;
+          R_DeferredLighting_SetupOverlappingInput
+                    (computeState,viewInfo,EFFECT_LIGHTING_SAMPLE_LIGHTGRID);
           do {
             pGVar12 = R_Texture_GetResident((&local_118)[lVar14]->textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             lVar14 = lVar14 + 1;
@@ -1871,23 +1886,23 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
             }
             plVar16 = plVar16 + 1;
             lVar14 = lVar14 + -1;
           } while (lVar14 != 0);
-          R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+          R_HW_FlushResourceTransitions((CmdBufState *)computeState);
           R_EffectLighting_Process
-                    (param_1,param_2,bVar4,EFFECT_LIGHTING_SAMPLE_LIGHTGRID,(GfxImage **)local_108,
-                     &local_118,(GfxImage **)local_78,(EffectLightingMultiLightGridTempBuffers *)0x0
-                    );
+                    (computeState,viewInfo,bVar4,EFFECT_LIGHTING_SAMPLE_LIGHTGRID,
+                     (GfxImage **)local_108,&local_118,(GfxImage **)local_78,
+                     (EffectLightingMultiLightGridTempBuffers *)0x0);
           lVar14 = 0;
           do {
             pGVar12 = R_Texture_GetResident((&local_118)[lVar14]->textureId);
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1899,7 +1914,7 @@ LAB_14222a3e8:
             if (*plVar16 != 0) {
               pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
               R_HW_AddResourceTransition
-                        ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                        ((CmdBufState *)computeState,pGVar12,0xffffffff,
                          D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                          D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                          D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1910,8 +1925,9 @@ LAB_14222a3e8:
         }
       }
       lVar15 = 0;
-      R_DeferredLighting_SetupOverlappingInput(param_1,param_2,EFFECT_LIGHTING_LIGHTMAP_GENERATE);
-      bVar4 = RB_GpuLightGrid_DataAvailable(param_2);
+      R_DeferredLighting_SetupOverlappingInput
+                (computeState,viewInfo,EFFECT_LIGHTING_LIGHTMAP_GENERATE);
+      bVar4 = RB_GpuLightGrid_DataAvailable(viewInfo);
       lVar14 = lVar15;
       ppGVar18 = &local_118;
       if (!bVar4) {
@@ -1920,7 +1936,7 @@ LAB_14222a3e8:
       do {
         pGVar12 = R_Texture_GetResident((&local_f8)[lVar14]->textureId);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                  ((CmdBufState *)computeState,pGVar12,0xffffffff,
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                    D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
         lVar14 = lVar14 + 1;
@@ -1931,22 +1947,23 @@ LAB_14222a3e8:
         if (*ppGVar17 != (GfxImage *)0x0) {
           pGVar12 = R_Texture_GetResident((*ppGVar17)->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                    ((CmdBufState *)computeState,pGVar12,0xffffffff,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
         }
         ppGVar17 = ppGVar17 + 1;
         lVar14 = lVar14 + -1;
       } while (lVar14 != 0);
-      R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+      R_HW_FlushResourceTransitions((CmdBufState *)computeState);
       R_EffectLighting_Process
-                (param_1,param_2,false,EFFECT_LIGHTING_LIGHTMAP_GENERATE,ppGVar18,&local_f8,local_60
-                 ,(EffectLightingMultiLightGridTempBuffers *)0x0);
+                (computeState,viewInfo,false,EFFECT_LIGHTING_LIGHTMAP_GENERATE,ppGVar18,&local_f8,
+                 local_60,(EffectLightingMultiLightGridTempBuffers *)0x0);
       lVar14 = lVar15;
       do {
         pGVar12 = R_Texture_GetResident((&local_f8)[lVar14]->textureId);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar12,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                  ((CmdBufState *)computeState,pGVar12,0xffffffff,
+                   D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
         lVar14 = lVar14 + 1;
       } while (lVar14 < 2);
@@ -1956,20 +1973,22 @@ LAB_14222a3e8:
         if (*ppGVar18 != (GfxImage *)0x0) {
           pGVar12 = R_Texture_GetResident((*ppGVar18)->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar12,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
-                     ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
-                     D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                    ((CmdBufState *)computeState,pGVar12,0xffffffff,
+                     D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
+                    );
         }
         ppGVar18 = ppGVar18 + 1;
         lVar14 = lVar14 + -1;
       } while (lVar14 != 0);
       if ((fx_gpu_scatter->current).enabled != false) {
-        R_DeferredLighting_SetupOverlappingInput(param_1,param_2,EFFECT_LIGHTING_LIGHTMAP_BLUR_X);
+        R_DeferredLighting_SetupOverlappingInput
+                  (computeState,viewInfo,EFFECT_LIGHTING_LIGHTMAP_BLUR_X);
         lVar14 = lVar15;
         do {
           pGVar12 = R_Texture_GetResident((&local_118)[lVar14]->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                    ((CmdBufState *)computeState,pGVar12,0xffffffff,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           lVar14 = lVar14 + 1;
@@ -1980,24 +1999,25 @@ LAB_14222a3e8:
           if (*plVar16 != 0) {
             pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           }
           plVar16 = plVar16 + 1;
           lVar14 = lVar14 + -1;
         } while (lVar14 != 0);
-        R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+        R_HW_FlushResourceTransitions((CmdBufState *)computeState);
         R_EffectLighting_Process
-                  (param_1,param_2,false,EFFECT_LIGHTING_LIGHTMAP_BLUR_X,&local_f8,&local_118,
+                  (computeState,viewInfo,false,EFFECT_LIGHTING_LIGHTMAP_BLUR_X,&local_f8,&local_118,
                    (GfxImage **)local_78,(EffectLightingMultiLightGridTempBuffers *)0x0);
         lVar14 = lVar15;
         do {
           pGVar12 = R_Texture_GetResident((&local_118)[lVar14]->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar12,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
-                     ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
-                     D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                    ((CmdBufState *)computeState,pGVar12,0xffffffff,
+                     D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
+                    );
           lVar14 = lVar14 + 1;
         } while (lVar14 < 2);
         plVar16 = (longlong *)local_78;
@@ -2006,7 +2026,7 @@ LAB_14222a3e8:
           if (*plVar16 != 0) {
             pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -2014,12 +2034,13 @@ LAB_14222a3e8:
           plVar16 = plVar16 + 1;
           lVar14 = lVar14 + -1;
         } while (lVar14 != 0);
-        R_DeferredLighting_SetupOverlappingInput(param_1,param_2,EFFECT_LIGHTING_LIGHTMAP_BLUR_Y);
+        R_DeferredLighting_SetupOverlappingInput
+                  (computeState,viewInfo,EFFECT_LIGHTING_LIGHTMAP_BLUR_Y);
         lVar14 = lVar15;
         do {
           pGVar12 = R_Texture_GetResident((&local_f8)[lVar14]->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                    ((CmdBufState *)computeState,pGVar12,0xffffffff,
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                      D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           lVar14 = lVar14 + 1;
@@ -2030,23 +2051,24 @@ LAB_14222a3e8:
           if (*plVar16 != 0) {
             pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
           }
           plVar16 = plVar16 + 1;
           lVar14 = lVar14 + -1;
         } while (lVar14 != 0);
-        R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+        R_HW_FlushResourceTransitions((CmdBufState *)computeState);
         R_EffectLighting_Process
-                  (param_1,param_2,false,EFFECT_LIGHTING_LIGHTMAP_BLUR_Y,&local_118,&local_f8,
+                  (computeState,viewInfo,false,EFFECT_LIGHTING_LIGHTMAP_BLUR_Y,&local_118,&local_f8,
                    (GfxImage **)local_78,(EffectLightingMultiLightGridTempBuffers *)0x0);
         do {
           pGVar12 = R_Texture_GetResident((&local_f8)[lVar15]->textureId);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar12,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
-                     ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
-                     D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                    ((CmdBufState *)computeState,pGVar12,0xffffffff,
+                     D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
+                    );
           lVar15 = lVar15 + 1;
         } while (lVar15 < 2);
         plVar16 = (longlong *)local_78;
@@ -2054,7 +2076,7 @@ LAB_14222a3e8:
           if (*plVar16 != 0) {
             pGVar12 = R_Texture_GetResident(*(GfxTextureId *)(*plVar16 + 0x10));
             R_HW_AddResourceTransition
-                      ((CmdBufState *)param_1,pGVar12,0xffffffff,
+                      ((CmdBufState *)computeState,pGVar12,0xffffffff,
                        D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                        D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                        D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -2063,8 +2085,8 @@ LAB_14222a3e8:
           lVar13 = lVar13 + -1;
         } while (lVar13 != 0);
       }
-      R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_HW_FlushResourceTransitions((CmdBufState *)computeState);
+      R_ProfEndNamedEvent((CmdBufState *)computeState);
       R_GPU_EndTimer();
     }
   }

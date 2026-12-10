@@ -195,7 +195,7 @@ ulong64 __cdecl SV_OnlineTournament_GetMMLobbyID(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-team_t __cdecl SV_OnlineTournament_GetTeamForPlayer(XUID param_1)
+team_t __cdecl SV_OnlineTournament_GetTeamForPlayer(XUID xuid)
 
 {
   bool bVar1;
@@ -203,7 +203,7 @@ team_t __cdecl SV_OnlineTournament_GetTeamForPlayer(XUID param_1)
   team_t local_res10 [24];
   
   bVar1 = OnlineMatchmakerOmniscient::GetTeamFor
-                    (&OnlineMatchmakerOmniscient::ms_instance,param_1,local_res10);
+                    (&OnlineMatchmakerOmniscient::ms_instance,xuid,local_res10);
   tVar2 = TEAM_BAD;
   if (bVar1) {
     tVar2 = local_res10[0];
@@ -219,7 +219,7 @@ team_t __cdecl SV_OnlineTournament_GetTeamForPlayer(XUID param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_OnlineTournament_RoundTimeUpdated(int param_1,MatchTimeMode param_2)
+void __cdecl SV_OnlineTournament_RoundTimeUpdated(int roundTime,MatchTimeMode timeMode)
 
 {
   undefined1 auStack_148 [32];
@@ -230,11 +230,11 @@ void __cdecl SV_OnlineTournament_RoundTimeUpdated(int param_1,MatchTimeMode para
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   OnlineMatchmakerOmniscient::GetCurrentLobbyId(&OnlineMatchmakerOmniscient::ms_instance);
-  if (param_2 == PREMATCH) {
+  if (timeMode == PREMATCH) {
     s_currentRoundNumber = s_currentRoundNumber + '\x01';
   }
   local_120 = (int)s_currentRoundNumber;
-  local_128 = (uint)param_2;
+  local_128 = (uint)timeMode;
   sprintf(local_118,"tournament_timeupdate %llx %d %d %d\n");
   Com_Printf(0x19,"exec: %s");
   Cbuf_AddText(LOCAL_CLIENT_0,local_118);
@@ -248,7 +248,7 @@ void __cdecl SV_OnlineTournament_RoundTimeUpdated(int param_1,MatchTimeMode para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_OnlineTournament_TeamScoreUpdated(TournamentTeam param_1,ushort param_2)
+void __cdecl SV_OnlineTournament_TeamScoreUpdated(TournamentTeam team,ushort score)
 
 {
   undefined1 auStackY_158 [32];
@@ -257,7 +257,7 @@ void __cdecl SV_OnlineTournament_TeamScoreUpdated(TournamentTeam param_1,ushort 
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
   OnlineMatchmakerOmniscient::GetCurrentLobbyId(&OnlineMatchmakerOmniscient::ms_instance);
-  if (TEAM_1 < param_1) {
+  if (TEAM_1 < team) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\sv_online_tournament.cpp",0x84
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( teamByte ) < (unsigned)( 2 )",
@@ -277,7 +277,9 @@ void __cdecl SV_OnlineTournament_TeamScoreUpdated(TournamentTeam param_1,ushort 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_OnlineTournament_KillUpdate(char *param_1,char *param_2,ushort param_3,bool param_4)
+void __cdecl
+SV_OnlineTournament_KillUpdate
+          (char *victimXuidString,char *killerXuidString,ushort weapon,bool headShot)
 
 {
   bool bVar1;
@@ -312,14 +314,14 @@ void __cdecl SV_OnlineTournament_KillUpdate(char *param_1,char *param_2,ushort p
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl SV_OnlineTournament_MatchComplete(TournamentTeam param_1)
+void __cdecl SV_OnlineTournament_MatchComplete(TournamentTeam winner)
 
 {
   team_t tVar1;
   undefined3 extraout_var;
   undefined3 extraout_var_00;
   
-  if (param_1 == TEAM_0) {
+  if (winner == TEAM_0) {
     tVar1 = OnlineMatchmakerOmniscient::GetTournamentAxisTeam
                       (&OnlineMatchmakerOmniscient::ms_instance);
     _s_matchWinner = CONCAT31(extraout_var,tVar1);

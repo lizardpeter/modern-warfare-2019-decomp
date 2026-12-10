@@ -2,7 +2,7 @@
 
 // 14351D290  tansig_approx  (<external>/trees/iw8/code_source/external/opus/1.3/src/mlp.c:40)
 
-float __cdecl tansig_approx(float param_1)
+float __cdecl tansig_approx(float x)
 
 {
   float fVar1;
@@ -13,18 +13,18 @@ float __cdecl tansig_approx(float param_1)
   undefined1 auVar5 [16];
   
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
-  if (8.0 <= param_1) {
+  auVar3._0_4_ = x;
+  if (8.0 <= x) {
     return 1.0;
   }
-  if (param_1 <= -8.0) {
+  if (x <= -8.0) {
     return -1.0;
   }
-  auVar4._0_8_ = (double)(ABS(param_1) * 25.0 + 0.5);
+  auVar4._0_8_ = (double)(ABS(x) * 25.0 + 0.5);
   auVar4._8_8_ = 0;
   auVar5 = vroundsd_avx(ZEXT816(0),auVar4,1);
   auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar5._0_8_));
-  fVar2 = ABS(param_1) - auVar4._0_4_ * 0.04;
+  fVar2 = ABS(x) - auVar4._0_4_ * 0.04;
   fVar1 = tansig_table[(int)auVar5._0_8_];
   fVar1 = (1.0 - fVar1 * fVar1) * fVar2 * (1.0 - fVar1 * fVar2) + fVar1;
   auVar5._0_4_ = -fVar1;
@@ -39,7 +39,7 @@ float __cdecl tansig_approx(float param_1)
 
 // 14351C0A0  compute_dense  (<external>/trees/iw8/code_source/external/opus/1.3/src/mlp.c:73)
 
-void __cdecl compute_dense(DenseLayer *param_1,float *param_2,float *param_3)
+void __cdecl compute_dense(DenseLayer *layer,float *output,float *input)
 
 {
   int iVar1;
@@ -65,24 +65,24 @@ void __cdecl compute_dense(DenseLayer *param_1,float *param_2,float *param_3)
   float fVar21;
   undefined1 auVar22 [16];
   
-  iVar1 = param_1->nb_neurons;
+  iVar1 = layer->nb_neurons;
   lVar14 = (longlong)iVar1;
   uVar11 = 0;
-  lVar15 = (longlong)param_1->nb_inputs;
+  lVar15 = (longlong)layer->nb_inputs;
   uVar16 = uVar11;
   if (0 < iVar1) {
     do {
       lVar9 = 0;
       iVar13 = 0;
-      fVar19 = (float)(int)param_1->bias[uVar11];
+      fVar19 = (float)(int)layer->bias[uVar11];
       iVar4 = (int)uVar16;
       if (3 < lVar15) {
-        pcVar2 = param_1->input_weights;
+        pcVar2 = layer->input_weights;
         lVar17 = (lVar15 - 4U >> 2) + 1;
         iVar12 = iVar4 + iVar1 * 2;
         iVar13 = (int)lVar17 * 4;
         lVar9 = lVar17 * 4;
-        pfVar10 = param_3 + 2;
+        pfVar10 = input + 2;
         do {
           iVar5 = iVar1 * -2 + iVar12;
           iVar6 = iVar12 - iVar1;
@@ -101,23 +101,23 @@ void __cdecl compute_dense(DenseLayer *param_1,float *param_2,float *param_3)
         do {
           lVar17 = (longlong)iVar13;
           iVar13 = iVar13 + iVar1;
-          pfVar10 = param_3 + lVar9;
+          pfVar10 = input + lVar9;
           lVar9 = lVar9 + 1;
-          fVar19 = fVar19 + (float)(int)param_1->input_weights[lVar17] * *pfVar10;
+          fVar19 = fVar19 + (float)(int)layer->input_weights[lVar17] * *pfVar10;
         } while (lVar9 < lVar15);
       }
-      param_2[uVar11] = fVar19 * 0.0078125;
+      output[uVar11] = fVar19 * 0.0078125;
       uVar11 = uVar11 + 1;
       uVar16 = (ulonglong)(iVar4 + 1);
     } while ((longlong)uVar11 < lVar14);
   }
   lVar15 = 0;
   if (0 < lVar14) {
-    if (param_1->sigmoid == 0) {
+    if (layer->sigmoid == 0) {
       auVar22._0_12_ = ZEXT812(0);
       auVar22._12_4_ = 0;
       do {
-        fVar19 = param_2[lVar15];
+        fVar19 = output[lVar15];
         if (fVar19 < 8.0) {
           if (-8.0 < fVar19) {
             auVar20._0_8_ = (double)(ABS(fVar19) * 25.0 + 0.5);
@@ -138,7 +138,7 @@ void __cdecl compute_dense(DenseLayer *param_1,float *param_2,float *param_3)
         else {
           fVar19 = 1.0;
         }
-        param_2[lVar15] = fVar19;
+        output[lVar15] = fVar19;
         lVar15 = lVar15 + 1;
       } while (lVar15 < lVar14);
     }
@@ -146,8 +146,8 @@ void __cdecl compute_dense(DenseLayer *param_1,float *param_2,float *param_3)
       fVar19 = 0.5;
       fVar21 = 1.0;
       do {
-        fVar18 = tansig_approx(fVar19 * param_2[lVar15]);
-        param_2[lVar15] = (fVar18 + fVar21) * fVar19;
+        fVar18 = tansig_approx(fVar19 * output[lVar15]);
+        output[lVar15] = (fVar18 + fVar21) * fVar19;
         lVar15 = lVar15 + 1;
       } while (lVar15 < lVar14);
     }
@@ -161,7 +161,7 @@ void __cdecl compute_dense(DenseLayer *param_1,float *param_2,float *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
+void __cdecl compute_gru(GRULayer *gru,float *state,float *input)
 
 {
   char *pcVar1;
@@ -243,8 +243,8 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
   undefined8 uStack_50;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_2d8;
-  lVar15 = (longlong)param_1->nb_inputs;
-  uVar27 = param_1->nb_neurons;
+  lVar15 = (longlong)gru->nb_inputs;
+  uVar27 = gru->nb_neurons;
   uVar16 = (ulonglong)(int)uVar27;
   iVar26 = 0;
   local_290 = uVar27 * 3;
@@ -253,18 +253,18 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
   fVar31 = 0.00390625;
   fVar29 = 0.5;
   uVar19 = uVar16;
-  local_2b8 = param_2;
-  local_2a8 = param_1;
+  local_2b8 = state;
+  local_2a8 = gru;
   local_2a0 = uVar27;
   local_268 = uVar16;
   if (0 < (int)uVar27) {
-    pcVar24 = param_1->bias;
+    pcVar24 = gru->bias;
     local_2b0 = (char *)0x0;
-    pGVar25 = param_1;
-    pfVar14 = param_2;
+    pGVar25 = gru;
+    pfVar14 = state;
     do {
-      param_1 = local_2a8;
-      param_2 = local_2b8;
+      gru = local_2a8;
+      state = local_2b8;
       iVar18 = 0;
       lVar13 = 0;
       fVar28 = (float)(int)local_2b0[(longlong)pcVar24];
@@ -275,7 +275,7 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
         iVar23 = iVar26 + iVar20 * 2;
         iVar18 = (int)lVar17 * 4;
         lVar13 = lVar17 * 4;
-        pfVar22 = param_3 + 2;
+        pfVar22 = input + 2;
         do {
           iVar6 = iVar20 * -2 + iVar23;
           iVar7 = iVar23 - iVar20;
@@ -296,7 +296,7 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
         do {
           lVar17 = (longlong)iVar18;
           iVar18 = iVar18 + iVar20;
-          pfVar22 = param_3 + lVar13;
+          pfVar22 = input + lVar13;
           lVar13 = lVar13 + 1;
           fVar28 = fVar28 + (float)(int)pGVar25->input_weights[lVar17] * *pfVar22;
         } while (lVar13 < lVar15);
@@ -335,22 +335,22 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
       }
       fVar28 = tansig_approx(fVar28 * fVar31);
       iVar26 = iVar26 + 1;
-      pcVar24 = param_1->bias;
+      pcVar24 = gru->bias;
       local_1d8[(longlong)local_2b0] = (fVar28 + fVar33) * fVar29;
       local_2b0 = local_2b0 + 1;
-      pGVar25 = param_1;
-      pfVar14 = param_2;
+      pGVar25 = gru;
+      pfVar14 = state;
     } while ((longlong)local_2b0 < (longlong)uVar16);
-    uVar19 = (ulonglong)(uint)param_1->nb_neurons;
+    uVar19 = (ulonglong)(uint)gru->nb_neurons;
   }
   iVar26 = 0;
   if (0 < (longlong)uVar16) {
-    local_298 = (float *)(param_1->bias + uVar16);
+    local_298 = (float *)(gru->bias + uVar16);
     local_2b0 = (char *)0x0;
-    pGVar25 = param_1;
+    pGVar25 = gru;
     do {
-      param_1 = local_2a8;
-      param_2 = local_2b8;
+      gru = local_2a8;
+      state = local_2b8;
       iVar18 = 0;
       lVar13 = 0;
       fVar28 = (float)(int)*(char *)((longlong)local_298 + (longlong)local_2b0);
@@ -361,7 +361,7 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
         lVar17 = (lVar15 - 4U >> 2) + 1;
         iVar18 = (int)lVar17 * 4;
         lVar13 = lVar17 * 4;
-        pfVar14 = param_3 + 2;
+        pfVar14 = input + 2;
         do {
           iVar6 = iVar23 + iVar20 * -2;
           iVar7 = iVar23 - iVar20;
@@ -381,7 +381,7 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
         do {
           lVar17 = (longlong)iVar18;
           iVar18 = iVar18 + iVar20;
-          pfVar14 = param_3 + lVar13;
+          pfVar14 = input + lVar13;
           lVar13 = lVar13 + 1;
           fVar28 = fVar28 + (float)(int)pGVar25->input_weights[lVar17] * *pfVar14;
         } while (lVar13 < lVar15);
@@ -425,19 +425,19 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
       iVar26 = iVar26 + 1;
       afStack_260[(longlong)(local_2b0 + 2)] = (fVar28 + fVar33) * fVar29;
       local_2b0 = local_2b0 + 1;
-      pGVar25 = param_1;
+      pGVar25 = gru;
     } while ((longlong)local_2b0 < (longlong)uVar16);
   }
-  uVar27 = param_1->nb_neurons;
+  uVar27 = gru->nb_neurons;
   local_2b8 = (float *)((ulonglong)local_2b8 & 0xffffffff00000000);
   pfVar14 = local_2b8;
   if (0 < (int)uVar27) {
     local_58 = unaff_XMM8_Qa;
     uStack_50 = unaff_XMM8_Qb;
-    local_278 = (longlong)local_1d8 - (longlong)param_2;
+    local_278 = (longlong)local_1d8 - (longlong)state;
     local_68 = unaff_XMM9_Qa;
     uStack_60 = unaff_XMM9_Qb;
-    local_2b0 = param_1->bias + uVar16 * 2;
+    local_2b0 = gru->bias + uVar16 * 2;
     local_2b8._0_4_ = 0;
     local_78 = unaff_XMM10_Qa;
     uStack_70 = unaff_XMM10_Qb;
@@ -447,28 +447,28 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
     uStack_90 = unaff_XMM12_Qb;
     local_a8 = unaff_XMM13_Qa;
     uStack_a0 = unaff_XMM13_Qb;
-    local_270 = (longlong)local_158 - (longlong)param_2;
+    local_270 = (longlong)local_158 - (longlong)state;
     local_b8 = unaff_XMM14_Qa;
     uStack_b0 = unaff_XMM14_Qb;
     auVar32._0_12_ = ZEXT812(0);
     auVar32._12_4_ = 0;
     iVar26 = (int)local_2b8;
     local_2b8 = pfVar14;
-    local_298 = param_2;
+    local_298 = state;
     do {
       iVar18 = 0;
       lVar13 = 0;
       fVar31 = (float)(int)*local_2b0;
       iVar20 = (int)uVar21;
       if (3 < lVar15) {
-        pcVar24 = param_1->input_weights;
+        pcVar24 = gru->input_weights;
         iVar6 = iVar20 + uVar27;
         iVar23 = uVar27 * 2;
         lVar17 = (lVar15 - 4U >> 2) + 1;
         iVar7 = iVar6 * 2 + iVar26;
         iVar18 = (int)lVar17 * 4;
         lVar13 = lVar17 * 4;
-        pfVar14 = param_3 + 2;
+        pfVar14 = input + 2;
         do {
           iVar8 = iVar23 + iVar6 * -2 + iVar7;
           iVar9 = iVar7 - iVar20;
@@ -480,7 +480,7 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
                    + (float)(int)pcVar24[iVar10] * pfVar14[1];
           lVar17 = lVar17 + -1;
           pfVar14 = pfVar14 + 4;
-          param_1 = local_2a8;
+          gru = local_2a8;
           uVar27 = local_2a0;
         } while (lVar17 != 0);
       }
@@ -489,9 +489,9 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
         do {
           lVar17 = (longlong)iVar18;
           iVar18 = iVar18 + iVar20;
-          pfVar14 = param_3 + lVar13;
+          pfVar14 = input + lVar13;
           lVar13 = lVar13 + 1;
-          fVar31 = fVar31 + (float)(int)param_1->input_weights[lVar17] * *pfVar14;
+          fVar31 = fVar31 + (float)(int)gru->input_weights[lVar17] * *pfVar14;
         } while (lVar13 < lVar15);
       }
       iVar18 = 0;
@@ -500,13 +500,13 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
         local_288 = (longlong)(iVar20 * 4);
         lVar15 = (longlong)(int)(iVar26 + (iVar20 + uVar27) * 2);
         iVar23 = uVar27 * 2 + iVar26;
-        pcVar24 = param_1->recurrent_weights + lVar15;
+        pcVar24 = gru->recurrent_weights + lVar15;
         local_2b8 = (float *)(iVar23 - lVar15);
-        uVar11 = (param_1->nb_neurons - 4U >> 2) + 1;
+        uVar11 = (gru->nb_neurons - 4U >> 2) + 1;
         uVar19 = (ulonglong)uVar11;
         iVar18 = uVar11 * 4;
         lVar13 = (ulonglong)uVar11 * 4;
-        pfVar14 = param_2 + 2;
+        pfVar14 = state + 2;
         do {
           auVar30 = vcvtdq2ps_avx(ZEXT416((uint)(int)pcVar24[(longlong)local_2b8]));
           cVar2 = *pcVar24;
@@ -516,31 +516,30 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
           auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)cVar2));
           auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)*pcVar1));
           fVar31 = auVar30._0_4_ * pfVar14[-2] *
-                   *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)param_2) +
-                   fVar31 + auVar3._0_4_ * pfVar14[-1] *
-                            *(float *)((longlong)pfVar14 +
-                                      (longlong)afStack_260 + -(longlong)param_2 + 4) +
+                   *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)state) + fVar31
+                   + auVar3._0_4_ * pfVar14[-1] *
+                     *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)state + 4) +
                    auVar4._0_4_ * *pfVar14 *
-                   *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)param_2 + 8) +
+                   *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)state + 8) +
                    auVar5._0_4_ * pfVar14[1] *
-                   *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)param_2 + 0xc);
+                   *(float *)((longlong)pfVar14 + (longlong)afStack_260 + -(longlong)state + 0xc);
           uVar19 = uVar19 - 1;
           pfVar14 = pfVar14 + 4;
         } while (uVar19 != 0);
         uVar21 = (ulonglong)local_290;
-        lVar15 = (longlong)param_1->nb_inputs;
-        uVar27 = param_1->nb_neurons;
+        lVar15 = (longlong)gru->nb_inputs;
+        uVar27 = gru->nb_neurons;
         local_280 = lVar13;
       }
       if (iVar18 < (int)uVar27) {
-        pcVar24 = param_1->recurrent_weights + (int)(iVar18 * (int)uVar21 + iVar26 + uVar27 * 2);
+        pcVar24 = gru->recurrent_weights + (int)(iVar18 * (int)uVar21 + iVar26 + uVar27 * 2);
         uVar19 = (ulonglong)(uVar27 - iVar18);
         pfVar14 = afStack_260 + lVar13 + 2;
         do {
           cVar2 = *pcVar24;
           pcVar24 = pcVar24 + (int)uVar21;
           fVar31 = fVar31 + (float)(int)cVar2 *
-                            *(float *)((longlong)param_2 + (-4 - (longlong)(afStack_260 + 2)) +
+                            *(float *)((longlong)state + (-4 - (longlong)(afStack_260 + 2)) +
                                       (longlong)(pfVar14 + 1)) * *pfVar14;
           uVar19 = uVar19 - 1;
           pfVar14 = pfVar14 + 1;
@@ -571,7 +570,7 @@ void __cdecl compute_gru(GRULayer *param_1,float *param_2,float *param_3)
     } while (iVar26 < (int)uVar27);
   }
   if (0 < (longlong)uVar16) {
-    memcpy(param_2,local_158,uVar16 << 2);
+    memcpy(state,local_158,uVar16 << 2);
   }
   return;
 }

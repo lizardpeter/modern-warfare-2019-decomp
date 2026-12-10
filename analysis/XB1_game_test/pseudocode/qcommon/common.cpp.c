@@ -20,10 +20,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_timescale_set_aab 147ed3718 HighGlobal uint (4)
 // global com_codeTimeScale register:00000000 HighGlobal ComCodeTimeScale (4)
 
-void __cdecl Com_SetCodeTimeScale(float param_1)
+void __cdecl Com_SetCodeTimeScale(float timescale)
 
 {
-  if (param_1 <= 0.0) {
+  if (timescale <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_inline.h",0x2f,
                        ASSERT_TYPE_ASSERT,"(timescale > 0)","%s");
@@ -40,7 +40,7 @@ void __cdecl Com_SetCodeTimeScale(float param_1)
   s_timescale_aab = s_timescale_aab - s_timescale_set_aab;
   s_timescaleRWLock.writeThreadId = 0;
   com_codeTimeScale.timeFloat =
-       ((s_timescale_aab ^ 0x4cdca4a0) + 2) * (s_timescale_aab ^ 0x4cdca4a0) ^ param_1;
+       ((s_timescale_aab ^ 0x4cdca4a0) + 2) * (s_timescale_aab ^ 0x4cdca4a0) ^ timescale;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_timescaleRWLock);
   Sys_CheckReleaseLock(&s_timescaleRWLock);
   return;
@@ -71,27 +71,27 @@ float __cdecl Com_GetCodeTimeScale(void)
 /* WARNING: Removing unreachable block (ram,0x0001413cfc49) */
 /* WARNING: Removing unreachable block (ram,0x0001413cfbfd) */
 
-void __cdecl Profile2_UpdateEntry(int param_1)
+void __cdecl Profile2_UpdateEntry(int index)
 
 {
   undefined8 uVar1;
   int iVar2;
   uint uVar3;
   
-  uVar3 = g_prof2_begin_count[param_1];
+  uVar3 = g_prof2_begin_count[index];
   if (0x7fffffff < uVar3) {
-    Profile2_ClearEntry(param_1);
+    Profile2_ClearEntry(index);
     uVar3 = 0;
   }
   uVar1 = rdtsc();
   LOCK();
-  iVar2 = g_prof2_begin[param_1];
-  g_prof2_begin[param_1] = (int)uVar1;
+  iVar2 = g_prof2_begin[index];
+  g_prof2_begin[index] = (int)uVar1;
   UNLOCK();
   iVar2 = ((int)uVar1 - iVar2) * uVar3;
   if (0 < iVar2) {
     LOCK();
-    g_prof2_total[param_1] = g_prof2_total[param_1] + iVar2;
+    g_prof2_total[index] = g_prof2_total[index] + iVar2;
     UNLOCK();
   }
   return;
@@ -129,44 +129,44 @@ int __thiscall ClStatic::GetServerFrameDuration(ClStatic *this)
 
 // 1413C0300  Core_strcpy<16384>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<16384>(char (*param_1) [16384],char *param_2)
+void __cdecl Core_strcpy<16384>(char (*dest) [16384],char *src)
 
 {
-  Core_strcpy(*param_1,0x4000,param_2);
+  Core_strcpy(*dest,0x4000,src);
   return;
 }
 
 
 // 1413C0310  Core_strcpy<32768>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<32768>(char (*param_1) [32768],char *param_2)
+void __cdecl Core_strcpy<32768>(char (*dest) [32768],char *src)
 
 {
-  Core_strcpy(*param_1,0x8000,param_2);
+  Core_strcpy(*dest,0x8000,src);
   return;
 }
 
 
 // 1413C0320  Core_strcpy_truncate<16384>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<16384>(char (*param_1) [16384],char *param_2)
+bool __cdecl Core_strcpy_truncate<16384>(char (*dest) [16384],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x4000,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x4000,src);
   return bVar1;
 }
 
 
 // 1413C0330  Core_strcpy_truncate<2024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<2024>(char (*param_1) [2024],char *param_2)
+bool __cdecl Core_strcpy_truncate<2024>(char (*dest) [2024],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x7e8,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x7e8,src);
   return bVar1;
 }
 
@@ -212,7 +212,7 @@ void __cdecl Com_EnableMissionUnlockCheat(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_LogPrintMessage(int param_1,char *param_2)
+void __cdecl Com_LogPrintMessage(int channel,char *msg)
 
 {
   dvar_t *pdVar1;
@@ -230,7 +230,7 @@ void __cdecl Com_LogPrintMessage(int param_1,char *param_2)
   ulonglong local_18;
   
   pdVar1 = DCONST_DVARINT_logfile;
-  if (param_1 == 7) {
+  if (channel == 7) {
     return;
   }
   local_18 = __security_cookie ^ (ulonglong)auStack_1a8;
@@ -275,14 +275,14 @@ void __cdecl Com_LogPrintMessage(int param_1,char *param_2)
     uVar3 = Com_sprintf<64>(&local_158,"[%10i] ");
     FS_WriteLog(local_158,(ulonglong)uVar3,s_logFileHandle);
   }
-  pcVar4 = strchr(param_2,10);
+  pcVar4 = strchr(msg,10);
   uVar6 = 0xffffffffffffffff;
   *(bool *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x2d5) =
        pcVar4 != (char *)0x0;
   do {
     uVar6 = uVar6 + 1;
-  } while (param_2[uVar6] != '\0');
-  FS_WriteLog(param_2,uVar6 & 0xffffffff,s_logFileHandle);
+  } while (msg[uVar6] != '\0');
+  FS_WriteLog(msg,uVar6 & 0xffffffff,s_logFileHandle);
   Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_logfile,"logfile");
 LAB_1413c78db:
   Sys_LeaveCriticalSection(CRITSECT_CONSOLE);
@@ -298,7 +298,7 @@ LAB_1413c78db:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x0001413c6ee9) */
 
-void __cdecl Com_LogException(_EXCEPTION_POINTERS *param_1)
+void __cdecl Com_LogException(_EXCEPTION_POINTERS *context)
 
 {
   _CONTEXT *p_Var1;
@@ -306,10 +306,10 @@ void __cdecl Com_LogException(_EXCEPTION_POINTERS *param_1)
   int iVar3;
   uint uVar4;
   ulong64 *puVar5;
-  ulong64 uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  bool bVar9;
+  ulong64 len;
+  uint uVar6;
+  ulonglong uVar7;
+  bool bVar8;
   undefined1 auStack_228 [32];
   void *local_208;
   ulong64 local_200;
@@ -341,16 +341,16 @@ void __cdecl Com_LogException(_EXCEPTION_POINTERS *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStack_228;
   LOCK();
-  bVar9 = s_handlingException == 0;
-  if (bVar9) {
+  bVar8 = s_handlingException == 0;
+  if (bVar8) {
     s_handlingException = 1;
   }
   UNLOCK();
-  if (!bVar9) {
+  if (!bVar8) {
     return;
   }
   FS_FlushLogFile(s_logFileHandle,1000);
-  p_Var1 = param_1->ContextRecord;
+  p_Var1 = context->ContextRecord;
   local_1d8 = p_Var1->Rbp;
   local_180 = p_Var1->Rip;
   local_188 = p_Var1->R15;
@@ -368,8 +368,8 @@ void __cdecl Com_LogException(_EXCEPTION_POINTERS *param_1)
   local_1f0 = p_Var1->Rdx;
   local_1f8 = p_Var1->Rcx;
   local_200 = p_Var1->Rax;
-  local_208 = param_1->ExceptionRecord->ExceptionAddress;
-  uVar4 = param_1->ExceptionRecord->ExceptionCode;
+  local_208 = context->ExceptionRecord->ExceptionAddress;
+  uVar4 = context->ExceptionRecord->ExceptionCode;
   if (uVar4 < 0xc0000006) {
     if ((((uVar4 == 0xc0000005) || (uVar4 == 0x80000001)) || (uVar4 == 0x80000002)) ||
        ((uVar4 == 0x80000003 || (uVar4 == 0x80000004)))) goto LAB_1413c7190;
@@ -428,27 +428,27 @@ LAB_1413c7190:
                     (buf,0x2000,
                      "%s at 0x%016p\nRAX 0x%016p\tRCX 0x%016p\tRDX 0x%016p\nRBX 0x%016p\tRSP 0x%016p\tRBP 0x%016p\nRSI 0x%016p\tRDI 0x%016p\tR8  0x%016p\nR9  0x%016p\tR10 0x%016p\tR11 0x%016p\nR12 0x%016p\tR13 0x%016p\tR14 0x%016p\nR15 0x%016p\tIP  0x%016p\n"
                     );
-  uVar6 = (ulong64)iVar3;
+  len = (ulong64)iVar3;
   Sys_Print(buf);
   if (s_logFileHandle.handle.handle != -1) {
-    FS_Write(buf,uVar6,s_logFileHandle);
+    FS_Write(buf,len,s_logFileHandle);
   }
-  pvVar2 = param_1->ExceptionRecord->ExceptionAddress;
+  pvVar2 = context->ExceptionRecord->ExceptionAddress;
   uVar4 = Callstack_StackTrace(local_138,0x20,1);
-  uVar8 = 0;
+  uVar7 = 0;
   if ((pvVar2 != (void *)0x0) && (uVar4 != 0)) {
     puVar5 = local_138;
     do {
       if ((void *)*puVar5 == pvVar2) break;
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
       puVar5 = puVar5 + 1;
-    } while (uVar7 < uVar4);
+    } while (uVar6 < uVar4);
   }
-  Callstack_ResolveToString(local_138 + uVar8,uVar4 - (int)uVar8,buf,uVar6);
+  Callstack_ResolveToString(local_138 + uVar7,uVar4 - (int)uVar7,buf,len);
   Sys_Print(buf);
   if ((s_logFileHandle.handle.handle != -1) &&
-     (FS_Write(buf,uVar6,s_logFileHandle), s_logFileHandle.handle.handle != -1)) {
+     (FS_Write(buf,len,s_logFileHandle), s_logFileHandle.handle.handle != -1)) {
     FS_FCloseLogFile(s_logFileHandle);
     s_logFileHandle.handle.handle = (sysFileHandle_t)-1;
   }
@@ -460,7 +460,7 @@ LAB_1413c7190:
 // 1413C7B30  Com_OpenUserFileCon  (qcommon/common.cpp:1842)
 // global s_userFileHandle 147ed38a0 HighGlobal fileHandle_t (8)
 
-void __cdecl Com_OpenUserFileCon(char *param_1)
+void __cdecl Com_OpenUserFileCon(char *filename)
 
 {
   if (s_userFileHandle.handle.handle != -1) {
@@ -468,7 +468,7 @@ void __cdecl Com_OpenUserFileCon(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x733,
                        ASSERT_TYPE_ASSERT,"(!s_userFileHandle)","%s");
   }
-  s_userFileHandle = FS_FOpenTextFileWrite(param_1);
+  s_userFileHandle = FS_FOpenTextFileWrite(filename);
   if (s_userFileHandle.handle.handle == -1) {
     Com_PrintError(0,"Com_OpenUserFileCon: Couldn\'t open user file \"%s\" for writing.\n");
     return;
@@ -509,73 +509,73 @@ void __cdecl Com_CloseUserFileCon(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 
-void __cdecl Com_PrintMessageInternal(int param_1,char *param_2,int param_3)
+void __cdecl Com_PrintMessageInternal(int channelAndFlags,char *msg,int error)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  scrContext_t *psVar4;
-  ulong64 uVar5;
-  uint uVar6;
-  uint uVar7;
-  char *pcVar9;
+  scrContext_t *scrContext;
+  ulong64 len;
+  uint flags;
+  uint channel;
+  char *txt;
   _DebugMessage local_68;
   _PrintMessage local_40;
-  uint uVar8;
+  uint channel_00;
   
-  uVar6 = (param_3 & 3U) << 6 | param_1 & 0xffff0000U;
-  if ((((uint)param_1 >> 0x10 & 1) != 0) && (s_userFileHandle.handle.handle != -1)) {
-    uVar5 = 0xffffffffffffffff;
+  flags = (error & 3U) << 6 | channelAndFlags & 0xffff0000U;
+  if ((((uint)channelAndFlags >> 0x10 & 1) != 0) && (s_userFileHandle.handle.handle != -1)) {
+    len = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (param_2[uVar5] != '\0');
-    FS_Write(param_2,uVar5,s_userFileHandle);
+      len = len + 1;
+    } while (msg[len] != '\0');
+    FS_Write(msg,len,s_userFileHandle);
     return;
   }
-  BB_PrintConsoleLine(param_2);
-  uVar7 = param_1 & 0xffff;
-  uVar8 = param_1 & 0xffff;
-  if ((param_1 & 0xffffU) != 6) {
-    psVar4 = ScriptContext_Server();
-    iVar3 = Sys_IsRemoteDebugServer(psVar4);
+  BB_PrintConsoleLine(msg);
+  channel = channelAndFlags & 0xffff;
+  channel_00 = channelAndFlags & 0xffff;
+  if ((channelAndFlags & 0xffffU) != 6) {
+    scrContext = ScriptContext_Server();
+    iVar3 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar3 != 0) {
-      if ((param_1 & 0xffffU) - 2 < 3) {
+      if ((channelAndFlags & 0xffffU) - 2 < 3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x78a,
                            ASSERT_TYPE_ASSERT,"(!Con_IsNotifyChannel( channel ))","%s");
       }
-      iVar3 = Sys_DebugSocketReady(psVar4);
+      iVar3 = Sys_DebugSocketReady(scrContext);
       if (iVar3 != 0) {
         _DebugMessage::_DebugMessage(&local_68);
         _PrintMessage::_PrintMessage(&local_40);
         local_68.field2_0x20.scrreadfile = (_ScrReadFile *)&local_40;
         local_68.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_PRINT_MESSAGE;
-        local_40.msg = param_2;
-        Sys_WriteDebugSocketMessage(psVar4,&local_68);
+        local_40.msg = msg;
+        Sys_WriteDebugSocketMessage(scrContext,&local_68);
       }
     }
-    Com_DevhostWriteToLog(param_1 & 0xffffU,param_2);
-    if ((param_1 & 0xffffU) - 2 < 3) {
+    Com_DevhostWriteToLog(channelAndFlags & 0xffffU,msg);
+    if ((channelAndFlags & 0xffffU) - 2 < 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x798,
                          ASSERT_TYPE_ASSERT,"(!Con_IsNotifyChannel( channel ))","%s");
     }
-    bVar1 = UI_IsUTF8String(param_2);
-    pcVar9 = "(print message is not utf-8)";
+    bVar1 = UI_IsUTF8String(msg);
+    txt = "(print message is not utf-8)";
     if (bVar1) {
-      pcVar9 = param_2;
+      txt = msg;
     }
-    CL_ConsolePrint(LOCAL_CLIENT_0,uVar8,pcVar9,0,0,uVar6);
-    bVar1 = Con_IsChannelVisible(CON_DEST_CONSOLE,uVar8,uVar6);
+    CL_ConsolePrint(LOCAL_CLIENT_0,channel_00,txt,0,0,flags);
+    bVar1 = Con_IsChannelVisible(CON_DEST_CONSOLE,channel_00,flags);
     if ((bVar1) &&
        ((com_unattendedMode == (dvar_t *)0x0 || ((com_unattendedMode->current).enabled == false))))
     {
-      NET_RemoteDbgHostWriteToLog(uVar7,param_2);
+      NET_RemoteDbgHostWriteToLog(channel,msg);
     }
   }
-  if ((*param_2 == '^') && (param_2[1] != '\0')) {
-    param_2 = param_2 + 2;
+  if ((*msg == '^') && (msg[1] != '\0')) {
+    msg = msg + 2;
   }
   if ((com_filter_output == (dvar_t *)0x0) || ((com_filter_output->current).enabled == false)) {
     bVar1 = false;
@@ -583,15 +583,15 @@ void __cdecl Com_PrintMessageInternal(int param_1,char *param_2,int param_3)
   else {
     bVar1 = true;
   }
-  if (uVar7 != 6) {
-    bVar2 = Con_IsChannelVisible(CON_DEST_CONSOLE,uVar7,uVar6);
+  if (channel != 6) {
+    bVar2 = Con_IsChannelVisible(CON_DEST_CONSOLE,channel,flags);
     if ((!bVar1) || (bVar2)) {
-      Sys_Print(param_2);
+      Sys_Print(msg);
     }
   }
-  bVar2 = Con_IsChannelVisible(CON_DEST_FILE,uVar7,uVar6);
+  bVar2 = Con_IsChannelVisible(CON_DEST_FILE,channel,flags);
   if ((!bVar1) || (bVar2)) {
-    Com_LogPrintMessage(uVar8,param_2);
+    Com_LogPrintMessage(channel_00,msg);
   }
   return;
 }
@@ -613,73 +613,73 @@ void __cdecl Com_PrintMessageInternal(int param_1,char *param_2,int param_3)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 
-void __cdecl Com_PrintMessage(int param_1,char *param_2,int param_3)
+void __cdecl Com_PrintMessage(int channel,char *msg,int error)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  scrContext_t *psVar4;
-  ulong64 uVar5;
-  uint uVar6;
-  uint uVar7;
-  char *pcVar9;
+  scrContext_t *scrContext;
+  ulong64 len;
+  uint flags;
+  uint channel_00;
+  char *txt;
   _DebugMessage _Stack_68;
   _PrintMessage _Stack_40;
-  uint uVar8;
+  uint channel_01;
   
-  uVar6 = (param_3 & 3U) << 6 | param_1 & 0xffff0000U;
-  if ((((uint)param_1 >> 0x10 & 1) != 0) && (s_userFileHandle.handle.handle != -1)) {
-    uVar5 = 0xffffffffffffffff;
+  flags = (error & 3U) << 6 | channel & 0xffff0000U;
+  if ((((uint)channel >> 0x10 & 1) != 0) && (s_userFileHandle.handle.handle != -1)) {
+    len = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (param_2[uVar5] != '\0');
-    FS_Write(param_2,uVar5,s_userFileHandle);
+      len = len + 1;
+    } while (msg[len] != '\0');
+    FS_Write(msg,len,s_userFileHandle);
     return;
   }
-  BB_PrintConsoleLine(param_2);
-  uVar7 = param_1 & 0xffff;
-  uVar8 = param_1 & 0xffff;
-  if ((param_1 & 0xffffU) != 6) {
-    psVar4 = ScriptContext_Server();
-    iVar3 = Sys_IsRemoteDebugServer(psVar4);
+  BB_PrintConsoleLine(msg);
+  channel_00 = channel & 0xffff;
+  channel_01 = channel & 0xffff;
+  if ((channel & 0xffffU) != 6) {
+    scrContext = ScriptContext_Server();
+    iVar3 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar3 != 0) {
-      if ((param_1 & 0xffffU) - 2 < 3) {
+      if ((channel & 0xffffU) - 2 < 3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x78a,
                            ASSERT_TYPE_ASSERT,"(!Con_IsNotifyChannel( channel ))","%s");
       }
-      iVar3 = Sys_DebugSocketReady(psVar4);
+      iVar3 = Sys_DebugSocketReady(scrContext);
       if (iVar3 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_68);
         _PrintMessage::_PrintMessage(&_Stack_40);
         _Stack_68.field2_0x20.scrreadfile = (_ScrReadFile *)&_Stack_40;
         _Stack_68.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_PRINT_MESSAGE;
-        _Stack_40.msg = param_2;
-        Sys_WriteDebugSocketMessage(psVar4,&_Stack_68);
+        _Stack_40.msg = msg;
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_68);
       }
     }
-    Com_DevhostWriteToLog(param_1 & 0xffffU,param_2);
-    if ((param_1 & 0xffffU) - 2 < 3) {
+    Com_DevhostWriteToLog(channel & 0xffffU,msg);
+    if ((channel & 0xffffU) - 2 < 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x798,
                          ASSERT_TYPE_ASSERT,"(!Con_IsNotifyChannel( channel ))","%s");
     }
-    bVar1 = UI_IsUTF8String(param_2);
-    pcVar9 = "(print message is not utf-8)";
+    bVar1 = UI_IsUTF8String(msg);
+    txt = "(print message is not utf-8)";
     if (bVar1) {
-      pcVar9 = param_2;
+      txt = msg;
     }
-    CL_ConsolePrint(LOCAL_CLIENT_0,uVar8,pcVar9,0,0,uVar6);
-    bVar1 = Con_IsChannelVisible(CON_DEST_CONSOLE,uVar8,uVar6);
+    CL_ConsolePrint(LOCAL_CLIENT_0,channel_01,txt,0,0,flags);
+    bVar1 = Con_IsChannelVisible(CON_DEST_CONSOLE,channel_01,flags);
     if ((bVar1) &&
        ((com_unattendedMode == (dvar_t *)0x0 || ((com_unattendedMode->current).enabled == false))))
     {
-      NET_RemoteDbgHostWriteToLog(uVar7,param_2);
+      NET_RemoteDbgHostWriteToLog(channel_00,msg);
     }
   }
-  if ((*param_2 == '^') && (param_2[1] != '\0')) {
-    param_2 = param_2 + 2;
+  if ((*msg == '^') && (msg[1] != '\0')) {
+    msg = msg + 2;
   }
   if ((com_filter_output == (dvar_t *)0x0) || ((com_filter_output->current).enabled == false)) {
     bVar1 = false;
@@ -687,15 +687,15 @@ void __cdecl Com_PrintMessage(int param_1,char *param_2,int param_3)
   else {
     bVar1 = true;
   }
-  if (uVar7 != 6) {
-    bVar2 = Con_IsChannelVisible(CON_DEST_CONSOLE,uVar7,uVar6);
+  if (channel_00 != 6) {
+    bVar2 = Con_IsChannelVisible(CON_DEST_CONSOLE,channel_00,flags);
     if ((!bVar1) || (bVar2)) {
-      Sys_Print(param_2);
+      Sys_Print(msg);
     }
   }
-  bVar2 = Con_IsChannelVisible(CON_DEST_FILE,uVar7,uVar6);
+  bVar2 = Con_IsChannelVisible(CON_DEST_FILE,channel_00,flags);
   if ((!bVar1) || (bVar2)) {
-    Com_LogPrintMessage(uVar8,param_2);
+    Com_LogPrintMessage(channel_01,msg);
   }
   return;
 }
@@ -729,25 +729,25 @@ char * __cdecl Com_GetThreadPrintBuffer(void)
 
 // 1413C84D0  Com_Printf  (qcommon/common.cpp:2046)
 
-void __cdecl Com_Printf(int param_1,char *param_2)
+void __cdecl Com_Printf(int channel,char *fmt)
 
 {
-  char *pcVar1;
+  char *dest;
   char local_res18 [16];
   
-  pcVar1 = Com_GetThreadPrintBuffer();
-  Com_vsprintf_truncate(pcVar1,0x4000,0x4000,param_2,local_res18);
-  Com_PrintMessageInternal(param_1,pcVar1,0);
+  dest = Com_GetThreadPrintBuffer();
+  Com_vsprintf_truncate(dest,0x4000,0x4000,fmt,local_res18);
+  Com_PrintMessageInternal(channel,dest,0);
   return;
 }
 
 
 // 1413C8360  Com_PrintNoFormat  (qcommon/common.cpp:2066)
 
-void __cdecl Com_PrintNoFormat(int param_1,char *param_2)
+void __cdecl Com_PrintNoFormat(int channel,char *msg)
 
 {
-  Com_PrintMessageInternal(param_1,param_2,0);
+  Com_PrintMessageInternal(channel,msg,0);
   return;
 }
 
@@ -757,7 +757,7 @@ void __cdecl Com_PrintNoFormat(int param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_PrintHexDump(int param_1,void *param_2,uint param_3)
+void __cdecl Com_PrintHexDump(int channel,void *data,uint dataSize)
 
 {
   byte bVar1;
@@ -775,21 +775,21 @@ void __cdecl Com_PrintHexDump(int param_1,void *param_2,uint param_3)
   pcVar2 = local_426;
   local_448[0x10] = 0;
   builtin_strncpy(local_448,"0123456789ABCDEF",0x10);
-  local_428 = local_448[*(byte *)param_2 >> 4];
-  local_427 = local_448[*(byte *)param_2 & 0xf];
+  local_428 = local_448[*(byte *)data >> 4];
+  local_427 = local_448[*(byte *)data & 0xf];
   uVar4 = 1;
-  if (param_3 != 1) {
+  if (dataSize != 1) {
     do {
       if ((uVar4 & 0x1f) == 0) {
         pcVar2[0] = '\n';
         pcVar2[1] = '\0';
-        Com_Printf(param_1,"%s");
+        Com_Printf(channel,"%s");
         pcVar2 = &local_428;
         if ((char)uVar4 == '\0') {
-          Com_Printf(param_1,"\n");
+          Com_Printf(channel,"\n");
         }
         if ((uVar4 & 0x3ff) == 0) {
-          Com_Printf(param_1,"\n");
+          Com_Printf(channel,"\n");
         }
       }
       else {
@@ -803,31 +803,31 @@ void __cdecl Com_PrintHexDump(int param_1,void *param_2,uint param_3)
         }
       }
       uVar3 = (int)uVar4 + 1;
-      bVar1 = *(byte *)(uVar4 + (longlong)param_2);
+      bVar1 = *(byte *)(uVar4 + (longlong)data);
       *pcVar2 = local_448[bVar1 >> 4];
       pcVar2[1] = local_448[bVar1 & 0xf];
       pcVar2 = pcVar2 + 2;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 != param_3);
+    } while (uVar3 != dataSize);
   }
   pcVar2[0] = '\n';
   pcVar2[1] = '\0';
-  Com_Printf(param_1,"%s");
+  Com_Printf(channel,"%s");
   return;
 }
 
 
 // 1413C8540  Com_Printf_NoFilter  (qcommon/common.cpp:2219)
 
-void __cdecl Com_Printf_NoFilter(char *param_1)
+void __cdecl Com_Printf_NoFilter(char *fmt)
 
 {
-  char *pcVar1;
+  char *dest;
   char local_res10 [24];
   
-  pcVar1 = Com_GetThreadPrintBuffer();
-  Com_vsprintf_truncate(pcVar1,0x4000,0x4000,param_1,local_res10);
-  Com_PrintMessageInternal(0,pcVar1,0);
+  dest = Com_GetThreadPrintBuffer();
+  Com_vsprintf_truncate(dest,0x4000,0x4000,fmt,local_res10);
+  Com_PrintMessageInternal(0,dest,0);
   return;
 }
 
@@ -835,21 +835,21 @@ void __cdecl Com_Printf_NoFilter(char *param_1)
 // 1413C0F20  Com_DPrintf  (qcommon/common.cpp:2244)
 // global DCONST_DVARINT_developer 14cdc9ec8 HighGlobal dvar_t * (8)
 
-void __cdecl Com_DPrintf(int param_1,char *param_2)
+void __cdecl Com_DPrintf(int channel,char *fmt)
 
 {
   dvar_t *pdVar1;
-  char *pcVar2;
+  char *dest;
   char local_res18 [16];
   
-  pcVar2 = Com_GetThreadPrintBuffer();
+  dest = Com_GetThreadPrintBuffer();
   pdVar1 = DCONST_DVARINT_developer;
   if ((DCONST_DVARINT_developer != (dvar_t *)0x0) &&
      (Dvar_CheckFrontendServerThread(DCONST_DVARINT_developer), (pdVar1->current).integer == 0)) {
     return;
   }
-  Com_vsprintf_truncate(pcVar2,0x4000,0x4000,param_2,local_res18);
-  Com_PrintMessageInternal(param_1,pcVar2,0);
+  Com_vsprintf_truncate(dest,0x4000,0x4000,fmt,local_res18);
+  Com_PrintMessageInternal(channel,dest,0);
   return;
 }
 
@@ -872,47 +872,47 @@ void __cdecl Com_DPrintf(int param_1,char *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Com_PrintError(int param_1,char *param_2)
+void __cdecl Com_PrintError(int channel,char *fmt)
 
 {
   uint uVar1;
+  char *dest;
   char *pcVar2;
-  char *pcVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  char *pcVar7;
-  bool bVar8;
+  longlong lVar3;
+  ulonglong uVar4;
+  char *src;
+  bool bVar6;
   char local_res18 [16];
-  ulonglong uVar6;
+  ulonglong uVar5;
   
-  pcVar2 = Com_GetThreadPrintBuffer();
-  pcVar3 = I_stristr(param_2,"error");
-  pcVar7 = "^1Error: ";
-  if (pcVar3 != (char *)0x0) {
-    pcVar7 = "^1";
+  dest = Com_GetThreadPrintBuffer();
+  pcVar2 = I_stristr(fmt,"error");
+  src = "^1Error: ";
+  if (pcVar2 != (char *)0x0) {
+    src = "^1";
   }
-  Core_strcpy(pcVar2,0x4000,pcVar7);
-  lVar4 = -1;
+  Core_strcpy(dest,0x4000,src);
+  lVar3 = -1;
   do {
-    lVar4 = lVar4 + 1;
-  } while (pcVar2[lVar4] != '\0');
-  pcVar3 = pcVar2 + lVar4;
-  uVar1 = Com_vsprintf_truncate(pcVar3,0x4000U - lVar4,0x4000U - lVar4,param_2,local_res18);
-  uVar5 = (ulonglong)uVar1;
-  bVar8 = false;
-  uVar6 = 0xffffffffffffffff;
+    lVar3 = lVar3 + 1;
+  } while (dest[lVar3] != '\0');
+  pcVar2 = dest + lVar3;
+  uVar1 = Com_vsprintf_truncate(pcVar2,0x4000U - lVar3,0x4000U - lVar3,fmt,local_res18);
+  uVar4 = (ulonglong)uVar1;
+  bVar6 = false;
+  uVar5 = 0xffffffffffffffff;
   if ((int)uVar1 < 0) {
     do {
-      uVar5 = uVar6 + 1;
-      uVar6 = uVar5;
-    } while (pcVar3[uVar5] != '\0');
-    uVar1 = (uint)uVar5;
-    bVar8 = (int)uVar1 < 0;
+      uVar4 = uVar5 + 1;
+      uVar5 = uVar4;
+    } while (pcVar2[uVar4] != '\0');
+    uVar1 = (uint)uVar4;
+    bVar6 = (int)uVar1 < 0;
   }
-  if (uVar1 != 0 && !bVar8) {
-    Com_MapLoadErrors_AddMapLoadError(pcVar3,(int)uVar5);
+  if (uVar1 != 0 && !bVar6) {
+    Com_MapLoadErrors_AddMapLoadError(pcVar2,(int)uVar4);
   }
-  Com_PrintMessageInternal(param_1,pcVar2,3);
+  Com_PrintMessageInternal(channel,dest,3);
   if ((cls.uiStarted != 0) && (com_fixedConsolePosition == 0)) {
     CL_ConsoleFixPosition();
   }
@@ -922,21 +922,21 @@ void __cdecl Com_PrintError(int param_1,char *param_2)
 
 // 1413C8420  Com_PrintWarning  (qcommon/common.cpp:2335)
 
-void __cdecl Com_PrintWarning(int param_1,char *param_2)
+void __cdecl Com_PrintWarning(int channel,char *fmt)
 
 {
-  char *pcVar1;
-  longlong lVar2;
+  char *dest;
+  longlong lVar1;
   char local_res18 [16];
   
-  pcVar1 = Com_GetThreadPrintBuffer();
-  Core_strcpy(pcVar1,0x4000,"^3");
-  lVar2 = -1;
+  dest = Com_GetThreadPrintBuffer();
+  Core_strcpy(dest,0x4000,"^3");
+  lVar1 = -1;
   do {
-    lVar2 = lVar2 + 1;
-  } while (pcVar1[lVar2] != '\0');
-  Com_vsprintf_truncate(pcVar1 + lVar2,0x4000U - lVar2,0x4000U - lVar2,param_2,local_res18);
-  Com_PrintMessageInternal(param_1,pcVar1,2);
+    lVar1 = lVar1 + 1;
+  } while (dest[lVar1] != '\0');
+  Com_vsprintf_truncate(dest + lVar1,0x4000U - lVar1,0x4000U - lVar1,fmt,local_res18);
+  Com_PrintMessageInternal(channel,dest,2);
   return;
 }
 
@@ -945,12 +945,12 @@ void __cdecl Com_PrintWarning(int param_1,char *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ShutdownInternal(char *param_1)
+void __cdecl Com_ShutdownInternal(char *finalmsg)
 
 {
   bool bVar1;
   SvGameModeApplication *pSVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t clientNum;
   
   bVar1 = Com_FrontEndScene_IsActive();
   if (bVar1) {
@@ -960,14 +960,14 @@ void __cdecl Com_ShutdownInternal(char *param_1)
                        "%s\n\tShutting down while the front end scene is still active. IT should be cleaned up independently"
                       );
   }
-  LVar3 = LOCAL_CLIENT_0;
+  clientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_Mgr_IsClientActive(LVar3);
+    bVar1 = CL_Mgr_IsClientActive(clientNum);
     if (bVar1) {
-      CL_Main_Disconnect(LVar3);
+      CL_Main_Disconnect(clientNum);
     }
-    LVar3 = LVar3 + LOCAL_CLIENT_1;
-  } while ((int)LVar3 < 2);
+    clientNum = clientNum + LOCAL_CLIENT_1;
+  } while ((int)clientNum < 2);
   bVar1 = SvGameModeApplication::HasActiveServerApplication();
   if (bVar1) {
     pSVar2 = SvGameModeApplication::GetActiveServerApplication();
@@ -976,7 +976,7 @@ void __cdecl Com_ShutdownInternal(char *param_1)
   }
   CL_Main_ShutdownAll(0,1);
   FakeLag_Shutdown();
-  SV_ServerShutdownCommon(param_1);
+  SV_ServerShutdownCommon(finalmsg);
   Com_Restart_Internal(false);
   CL_Main_ShutdownClientMemory();
   return;
@@ -1016,11 +1016,11 @@ void __cdecl Com_ShutdownFrontEnd(void)
 
 // 1413CDB50  Com_Shutdown  (qcommon/common.cpp:2537)
 
-void __cdecl Com_Shutdown(char *param_1)
+void __cdecl Com_Shutdown(char *finalmsg)
 
 {
   Com_SyncThreads();
-  Com_ShutdownInternal(param_1);
+  Com_ShutdownInternal(finalmsg);
   CL_Main_InitRenderer();
   return;
 }
@@ -1037,18 +1037,18 @@ void __cdecl Com_MP_Suspend(void)
 {
   bool bVar1;
   SvGameModeApplication *pSVar2;
-  PartyData *pPVar3;
-  LocalClientNum_t LVar4;
+  PartyData *party;
+  LocalClientNum_t localClientNum;
   
   bVar1 = Live_StayInGameOnSuspend();
   if (!bVar1) {
     Com_SyncThreads();
     Com_FrontEndScene_ShutdownAndDisable();
-    LVar4 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     do {
-      CL_Main_Disconnect(LVar4);
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
-    } while ((int)LVar4 < 2);
+      CL_Main_Disconnect(localClientNum);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
     bVar1 = SvGameModeApplication::HasActiveServerApplication();
     if (bVar1) {
       pSVar2 = SvGameModeApplication::GetActiveServerApplication();
@@ -1059,8 +1059,8 @@ void __cdecl Com_MP_Suspend(void)
     CL_Main_ShutdownClientMemory();
     bVar1 = Com_FrontEnd_IsInFrontEnd();
     if (bVar1) {
-      pPVar3 = Lobby_GetPartyData();
-      Party_StopParty(pPVar3);
+      party = Lobby_GetPartyData();
+      Party_StopParty(party);
       Party_StopParty(&g_partyData);
       return;
     }
@@ -1187,7 +1187,7 @@ float __cdecl Com_GetTimeScale(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_SetLocalizedErrorMessage(char *param_1,char *param_2)
+void __cdecl Com_SetLocalizedErrorMessage(char *localizedMessage,char *localizedTitle)
 
 {
   undefined1 auStack_828 [32];
@@ -1197,14 +1197,14 @@ void __cdecl Com_SetLocalizedErrorMessage(char *param_1,char *param_2)
   local_18 = __security_cookie ^ (ulonglong)auStack_828;
   Sys_EnterCriticalSection(CRITSECT_COM_SET_ERROR_MSG);
   if (*(ui_errorMessage->current).string == '\0') {
-    Core_strcpy_truncate(local_808,0x7e8,param_1);
+    Core_strcpy_truncate(local_808,0x7e8,localizedMessage);
     Dvar_SetString_Internal(ui_errorMessage,local_808);
   }
-  Core_strcpy_truncate(com_errorMessage,0x4000,param_1);
-  Core_strcpy_truncate(local_808,0x7e8,param_2);
+  Core_strcpy_truncate(com_errorMessage,0x4000,localizedMessage);
+  Core_strcpy_truncate(local_808,0x7e8,localizedTitle);
   Dvar_SetString_Internal(ui_errorTitle,local_808);
-  CrashReport_AddKVP("LastErrorTitle",param_2);
-  CrashReport_AddKVP("LastErrorMessage",param_1);
+  CrashReport_AddKVP("LastErrorTitle",localizedTitle);
+  CrashReport_AddKVP("LastErrorMessage",localizedMessage);
   Sys_LeaveCriticalSection(CRITSECT_COM_SET_ERROR_MSG);
   return;
 }
@@ -1233,90 +1233,90 @@ void __cdecl Com_ClearErrorMessage(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_SetErrorMessage(char *param_1)
+void __cdecl Com_SetErrorMessage(char *errorMessage)
 
 {
   byte bVar1;
   byte bVar2;
   uint uVar3;
-  char *pcVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte *pbVar7;
-  char *pcVar8;
-  longlong lVar9;
-  longlong lVar10;
+  char *localizedTitle;
+  char *localizedMessage;
+  uint uVar4;
+  byte *pbVar5;
+  char *pcVar6;
+  longlong lVar7;
+  longlong lVar8;
   
   Sys_EnterCriticalSection(CRITSECT_COM_SET_ERROR_MSG);
   if (errorcode == ERR_SERVERDISCONNECT) {
 LAB_1413cd2fe:
-    pcVar8 = "MENU/NOTICE";
+    pcVar6 = "MENU/NOTICE";
   }
   else {
     if (*noticeErrors[0] != '\0') {
-      lVar10 = 0;
-      pcVar8 = noticeErrors[0];
+      lVar8 = 0;
+      pcVar6 = noticeErrors[0];
 LAB_1413cd240:
-      if (pcVar8 == (char *)0x0) {
+      if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_1 == (char *)0x0) {
+      if (errorMessage == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar7 = (byte *)param_1;
-      lVar9 = 0x7fffffff;
+      pbVar5 = (byte *)errorMessage;
+      lVar7 = 0x7fffffff;
       do {
-        bVar1 = pbVar7[(longlong)pcVar8 - (longlong)param_1];
+        bVar1 = pbVar5[(longlong)pcVar6 - (longlong)errorMessage];
         uVar3 = (uint)bVar1;
-        bVar2 = *pbVar7;
-        pbVar7 = pbVar7 + 1;
-        if (lVar9 == 0) goto LAB_1413cd2fe;
+        bVar2 = *pbVar5;
+        pbVar5 = pbVar5 + 1;
+        if (lVar7 == 0) goto LAB_1413cd2fe;
         if ((uint)bVar1 != (uint)bVar2) {
           uVar3 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
             uVar3 = (uint)bVar1;
           }
-          uVar6 = bVar2 + 0x20;
+          uVar4 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar6 = (uint)bVar2;
+            uVar4 = (uint)bVar2;
           }
-          if (uVar3 != uVar6) goto LAB_1413cd3b4;
+          if (uVar3 != uVar4) goto LAB_1413cd3b4;
         }
-        lVar9 = lVar9 + -1;
+        lVar7 = lVar7 + -1;
         if (uVar3 == 0) goto LAB_1413cd2fe;
       } while( true );
     }
 LAB_1413cd3c5:
-    pcVar8 = "MENU/ERROR";
+    pcVar6 = "MENU/ERROR";
   }
-  pcVar4 = SEH_LocalizeTextMessage(pcVar8,"error message",LOCMSG_NOERR);
-  if (pcVar4 == (char *)0x0) {
-    pcVar4 = pcVar8;
+  localizedTitle = SEH_LocalizeTextMessage(pcVar6,"error message",LOCMSG_NOERR);
+  if (localizedTitle == (char *)0x0) {
+    localizedTitle = pcVar6;
   }
-  if (param_1 == (char *)0x0) {
+  if (errorMessage == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xad8,
                        ASSERT_TYPE_ASSERT,"(errorMessage)","%s");
   }
-  pcVar8 = param_1 + 1;
-  if (*param_1 != '@') {
-    pcVar8 = param_1;
+  pcVar6 = errorMessage + 1;
+  if (*errorMessage != '@') {
+    pcVar6 = errorMessage;
   }
-  pcVar5 = SEH_LocalizeTextMessage(pcVar8,"error message",LOCMSG_NOERR);
-  if (pcVar5 == (char *)0x0) {
-    pcVar5 = pcVar8;
+  localizedMessage = SEH_LocalizeTextMessage(pcVar6,"error message",LOCMSG_NOERR);
+  if (localizedMessage == (char *)0x0) {
+    localizedMessage = pcVar6;
   }
-  Com_SetLocalizedErrorMessage(pcVar5,pcVar4);
+  Com_SetLocalizedErrorMessage(localizedMessage,localizedTitle);
   Sys_LeaveCriticalSection(CRITSECT_COM_SET_ERROR_MSG);
   return;
 LAB_1413cd3b4:
-  pcVar8 = noticeErrors[lVar10 + 1];
-  lVar10 = lVar10 + 1;
-  if (*pcVar8 == '\0') goto LAB_1413cd3c5;
+  pcVar6 = noticeErrors[lVar8 + 1];
+  lVar8 = lVar8 + 1;
+  if (*pcVar6 == '\0') goto LAB_1413cd3c5;
   goto LAB_1413cd240;
 }
 
@@ -1400,13 +1400,13 @@ void __cdecl Com_ErrorCleanup(void)
   SvGameModeApplication *pSVar5;
   scrContext_t *psVar6;
   TaskManager *this;
-  char *pcVar7;
-  ClGameModeApplication *pCVar8;
+  char *src;
+  ClGameModeApplication *pCVar7;
   PrivatePartySessionHSM *this_00;
   GameLobbySessionHSM *this_01;
   OnlineChatManager *this_02;
   Online_BandwidthTest *this_03;
-  longlong lVar9;
+  longlong lVar8;
   undefined1 auStackY_4048 [32];
   char local_4018 [16384];
   ulonglong local_18;
@@ -1442,7 +1442,7 @@ void __cdecl Com_ErrorCleanup(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xb38,
                        ASSERT_TYPE_ASSERT,"(com_errorMessage[0])","%s");
   }
-  lVar9 = 0;
+  lVar8 = 0;
   g_serverThreadOwnership = 0;
   Mem_Ownership_Reset();
   Mem_LargeLocal_Clear();
@@ -1501,15 +1501,15 @@ void __cdecl Com_ErrorCleanup(void)
   MemFile_Cleanup();
   g_serverThreadOwnership = 0;
   do {
-    cVar1 = com_errorMessage[lVar9];
-    local_4018[lVar9] = cVar1;
-    lVar9 = lVar9 + 1;
+    cVar1 = com_errorMessage[lVar8];
+    local_4018[lVar8] = cVar1;
+    lVar8 = lVar8 + 1;
   } while (cVar1 != '\0');
   if (errorcode == ERR_DISCONNECT) {
     if ((com_errorMessage[0] != '\0') &&
-       (pcVar7 = SEH_LocalizeTextMessage(com_errorMessage,"error message",LOCMSG_NOERR),
-       pcVar7 != (char *)0x0)) {
-      Core_strcpy_truncate(com_errorMessage,0x4000,pcVar7);
+       (src = SEH_LocalizeTextMessage(com_errorMessage,"error message",LOCMSG_NOERR),
+       src != (char *)0x0)) {
+      Core_strcpy_truncate(com_errorMessage,0x4000,src);
     }
   }
   else {
@@ -1626,9 +1626,9 @@ LAB_1413c1774:
   }
   bVar3 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar3) {
-    pCVar8 = ClGameModeApplication::GetActiveClientApplication();
-    (**(code **)((longlong)*pCVar8 + 0x98))(pCVar8);
-    (**(code **)((longlong)*pCVar8 + 0x90))(pCVar8);
+    pCVar7 = ClGameModeApplication::GetActiveClientApplication();
+    (**(code **)((longlong)*pCVar7 + 0x98))(pCVar7);
+    (**(code **)((longlong)*pCVar7 + 0x90))(pCVar7);
   }
   Com_GameMode_ErrorCleanup();
   this_00 = PrivatePartySessionHSM::GetInstance();
@@ -1696,7 +1696,7 @@ void __cdecl Com_ErrorAbort(void)
 
 // 1413C1B00  Com_ErrorPrintLastErrorMsg  (qcommon/common.cpp:3324)
 
-void __cdecl Com_ErrorPrintLastErrorMsg(char *param_1)
+void __cdecl Com_ErrorPrintLastErrorMsg(char *msg)
 
 {
   Com_Printf(0x10,"%s.  LastComError: %s \n");
@@ -1740,17 +1740,17 @@ void __cdecl Com_ErrorPrintLastErrorMsg(char *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Com_Error_Internal(errorParm_t param_1,char *param_2,char *param_3)
+void __cdecl Com_Error_Internal(errorParm_t code,char *fmt,char *vargs)
 
 {
   code *pcVar1;
   bool bVar2;
-  DLogErrorCode DVar3;
-  int iVar4;
-  scrContext_t *psVar5;
+  DLogErrorCode code_00;
+  int iVar3;
+  scrContext_t *psVar4;
   _JBTYPE *_Buf;
   
-  Com_vsprintf_truncate(com_errorMessage_internal,0x4000,0x4000,param_2,param_3);
+  Com_vsprintf_truncate(com_errorMessage_internal,0x4000,0x4000,fmt,vargs);
   if (com_errorMessage_internal[0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xd1d,
@@ -1763,7 +1763,7 @@ void __cdecl Com_Error_Internal(errorParm_t param_1,char *param_2,char *param_3)
   Com_Printf(0x20010,"Com_Error(%d): %s\n");
   CrashReport_AddKVP("LastComError",com_errorMessage_internal);
   if (((com_unattendedMode != (dvar_t *)0x0) && ((com_unattendedMode->current).enabled != false)) &&
-     (((com_unattendedAllowDropErrors->current).enabled == false || (param_1 != ERR_DISCONNECT)))) {
+     (((com_unattendedAllowDropErrors->current).enabled == false || (code != ERR_DISCONNECT)))) {
     Com_SetErrorMessage(com_errorMessage_internal);
     Sys_Error((ObfuscateErrorText)0x143c190d4);
   }
@@ -1794,9 +1794,9 @@ void __cdecl Com_Error_Internal(errorParm_t param_1,char *param_2,char *param_3)
     Sys_Error((ObfuscateErrorText)0x143c190d4);
   }
   Com_EnterError();
-  if (param_1 < ERR_SERVERDISCONNECT) {
-    iVar4 = IsDebuggerConnected();
-    if (iVar4 == 0) {
+  if (code < ERR_SERVERDISCONNECT) {
+    iVar3 = IsDebuggerConnected();
+    if (iVar3 == 0) {
       Callstack_StackTraceToString(1,g_stackTrace,0x8000);
       Sys_Print("STACKBEGIN -------------------------------------------------------------------\n");
       Sys_Print(g_stackTrace);
@@ -1812,8 +1812,8 @@ void __cdecl Com_Error_Internal(errorParm_t param_1,char *param_2,char *param_3)
       Sys_XB3OutputDebugStringFlush();
     }
     else {
-      iVar4 = strcmp(com_errorMessage_internal,"MENU/RESETCUSTOMCLASSES");
-      if (iVar4 != 0) {
+      iVar3 = strcmp(com_errorMessage_internal,"MENU/RESETCUSTOMCLASSES");
+      if (iVar3 != 0) {
         pcVar1 = (code *)swi(3);
         (*pcVar1)();
         return;
@@ -1838,20 +1838,20 @@ void __cdecl Com_Error_Internal(errorParm_t param_1,char *param_2,char *param_3)
   if (1 < com_errorEnteredCount) {
     Sys_Error((ObfuscateErrorText)0x14400a698);
   }
-  if (param_1 == ERR_SCRIPT) {
+  if (code == ERR_SCRIPT) {
     StatMon_Warning(STATMON_CLASS_WARNING,STATMON_TYPE_SCRIPTERROR,3000,"Script Error",0);
   }
   bVar2 = DB_ShouldComErrorSysError();
   if (bVar2) {
     Sys_Error((ObfuscateErrorText)0x143c190d4);
   }
-  for (psVar5 = ScriptContext_GetFirst(); psVar5 != (scrContext_t *)0x0;
-      psVar5 = ScriptContext_GetNext(psVar5)) {
-    Scr_VM_PrintCallstack(psVar5);
+  for (psVar4 = ScriptContext_GetFirst(); psVar4 != (scrContext_t *)0x0;
+      psVar4 = ScriptContext_GetNext(psVar4)) {
+    Scr_VM_PrintCallstack(psVar4);
   }
-  if (param_1 == ERR_SCRIPT) {
+  if (code == ERR_SCRIPT) {
 LAB_1413c1f9c:
-    if ((com_fixedConsolePosition == 0) && (CL_ConsoleFixPosition(), param_1 == ERR_SCRIPT)) {
+    if ((com_fixedConsolePosition == 0) && (CL_ConsoleFixPosition(), code == ERR_SCRIPT)) {
       SV_Demo_AutoSave(SCRIPTERROR,com_errorMessage_internal,0,true);
     }
     if (cls.uiStarted != 0) {
@@ -1859,10 +1859,10 @@ LAB_1413c1f9c:
       Com_LeaveError();
       return;
     }
-    for (psVar5 = ScriptContext_GetFirst(); psVar5 != (scrContext_t *)0x0;
-        psVar5 = ScriptContext_GetNext(psVar5)) {
-      iVar4 = Sys_IsRemoteDebugServer(psVar5);
-      if (iVar4 != 0) {
+    for (psVar4 = ScriptContext_GetFirst(); psVar4 != (scrContext_t *)0x0;
+        psVar4 = ScriptContext_GetNext(psVar4)) {
+      iVar3 = Sys_IsRemoteDebugServer(psVar4);
+      if (iVar3 != 0) {
         Sys_LeaveCriticalSection(CRITSECT_COM_ERROR);
         bVar2 = Sys_IsMainThread();
         if (bVar2) {
@@ -1881,19 +1881,19 @@ LAB_1413c1f9c:
     }
   }
   else {
-    if (param_1 != ERR_SCRIPT_DROP) {
-      DVar3 = DLog_ErrorCode(param_1);
-      DLog_RecordErrorEvent(DVar3,com_errorMessage_internal,(char *)0x0);
+    if (code != ERR_SCRIPT_DROP) {
+      code_00 = DLog_ErrorCode(code);
+      DLog_RecordErrorEvent(code_00,com_errorMessage_internal,(char *)0x0);
     }
-    if (param_1 == ERR_LOCALIZATION) goto LAB_1413c1f9c;
-    if (param_1 != ERR_SCRIPT_DROP) {
+    if (code == ERR_LOCALIZATION) goto LAB_1413c1f9c;
+    if (code != ERR_SCRIPT_DROP) {
       com_fixedConsolePosition = 0;
       goto LAB_1413c20b5;
     }
     CL_ConsoleFixPosition();
     SV_Demo_AutoSave(SCRIPTERROR,com_errorMessage_internal,0,true);
   }
-  param_1 = ERR_DROP;
+  code = ERR_DROP;
 LAB_1413c20b5:
   com_errorEnteredCount = com_errorEnteredCount + 1;
   if (com_errorEnteredCount == 0) {
@@ -1901,7 +1901,7 @@ LAB_1413c20b5:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xdcf,
                        ASSERT_TYPE_ASSERT,"(com_errorEnteredCount)","%s");
   }
-  errorcode = param_1;
+  errorcode = code;
   Com_LeaveError();
   Com_CleanupBeforeLongJump();
   _Buf = Sys_GetValue(2);
@@ -1912,12 +1912,12 @@ LAB_1413c20b5:
 
 // 1413C22F0  Com_Error_impl  (qcommon/common.cpp:3564)
 
-void __cdecl Com_Error_impl(errorParm_t param_1,ObfuscateErrorText param_2)
+void __cdecl Com_Error_impl(errorParm_t code,ObfuscateErrorText fmt)
 
 {
   char local_res18 [16];
   
-  Com_Error_Internal(param_1,param_2.fmt,local_res18);
+  Com_Error_Internal(code,fmt.fmt,local_res18);
   return;
 }
 
@@ -1960,7 +1960,7 @@ void __cdecl Com_GameMode_DevStartGameMode_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *gameModeStr;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 2) {
@@ -1968,8 +1968,8 @@ void __cdecl Com_GameMode_DevStartGameMode_f(void)
                    "startgamemode failed, missing game mode argument \'SP\' \'MP\' or \'CP\'.\n");
     return;
   }
-  pcVar2 = Cmd_Argv(1);
-  Com_GameMode_DevSetDesiredGameModeStr(pcVar2);
+  gameModeStr = Cmd_Argv(1);
+  Com_GameMode_DevSetDesiredGameModeStr(gameModeStr);
   return;
 }
 
@@ -2031,10 +2031,10 @@ void __cdecl Com_Quit_f(void)
   bool bVar1;
   int iVar2;
   scrContext_t *psVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   TaskManager *this;
-  SvGameModeApplication *pSVar5;
-  LocalClientNum_t LVar6;
+  SvGameModeApplication *pSVar4;
+  LocalClientNum_t clientNum;
   undefined1 auStackY_98 [32];
   _DebugMessage local_68;
   _ScrQuit local_40;
@@ -2080,23 +2080,23 @@ void __cdecl Com_Quit_f(void)
   }
   Com_FrontEndScene_ShutdownAndDisable();
   if ((g_serverThreadOwnership == 0) && (GScr_Shutdown(), com_errorEnteredCount == 0)) {
-    pPVar4 = Lobby_GetPartyData();
-    Voice_ClearRemoteTalkers(pPVar4);
+    party = Lobby_GetPartyData();
+    Voice_ClearRemoteTalkers(party);
     Voice_ClearRemoteTalkers(&g_partyData);
     RESTRequest_CancelAll_MainThreadTasks();
     DB_CancelLoadFastfilesByZoneFlags(0x3f00000);
     this = TaskManager::GetInstance();
     TaskManager::CancelAll(this,false);
-    LVar6 = LOCAL_CLIENT_0;
+    clientNum = LOCAL_CLIENT_0;
     do {
-      bVar1 = CL_Mgr_IsClientActive(LVar6);
+      bVar1 = CL_Mgr_IsClientActive(clientNum);
       if (bVar1) {
-        iVar2 = CL_Mgr_GetControllerFromClient(LVar6);
+        iVar2 = CL_Mgr_GetControllerFromClient(clientNum);
         Live_DisconnectFromWebServices(iVar2);
-        CL_Main_ShutdownClient(LVar6);
+        CL_Main_ShutdownClient(clientNum);
       }
-      LVar6 = LVar6 + LOCAL_CLIENT_1;
-    } while ((int)LVar6 < 2);
+      clientNum = clientNum + LOCAL_CLIENT_1;
+    } while ((int)clientNum < 2);
     CL_Main_ShutdownOnceForAllClients();
     FakeLag_Shutdown();
     SV_ServerShutdownCommon("EXE/SERVERKILLED");
@@ -2129,8 +2129,8 @@ void __cdecl Com_Quit_f(void)
     Mem_HunkDebug_Reset();
     bVar1 = SvGameModeApplication::HasActiveServerApplication();
     if (bVar1) {
-      pSVar5 = SvGameModeApplication::GetActiveServerApplication();
-      (**(code **)(pSVar5->_padding_ + 0x68))(pSVar5);
+      pSVar4 = SvGameModeApplication::GetActiveServerApplication();
+      (**(code **)(pSVar4->_padding_ + 0x68))(pSVar4);
     }
     PlayercardCache_ShutdownAssetCache();
     DB_ShutdownXAssets();
@@ -2184,16 +2184,16 @@ void __cdecl Com_Quit_f(void)
 
 // 1413C0BA0  Com_ClearGamePadCheat  (qcommon/common.cpp:3913)
 
-void __cdecl Com_ClearGamePadCheat(GamePadCheat *param_1)
+void __cdecl Com_ClearGamePadCheat(GamePadCheat *cheat)
 
 {
-  if (param_1 == (GamePadCheat *)0x0) {
+  if (cheat == (GamePadCheat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xf4a,
                        ASSERT_TYPE_ASSERT,"(cheat)","%s");
   }
-  param_1->buttonTimer = 0;
-  param_1->codeIndex = 0;
+  cheat->buttonTimer = 0;
+  cheat->codeIndex = 0;
   return;
 }
 
@@ -2216,123 +2216,124 @@ void __cdecl Com_ClearGamePadCheat(GamePadCheat *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Com_UpdateAllGamePadCheats(LocalClientNum_t param_1)
+void __cdecl Com_UpdateAllGamePadCheats(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  GamePadCheat *pGVar2;
+  GamePadCheat *cheat;
   char *_Src;
-  GameModeType GVar3;
-  bool bVar4;
-  CLIENT_MANAGER_MODE CVar5;
-  int iVar6;
-  ulong64 uVar7;
-  int *piVar8;
-  int iVar9;
-  GamePadButton *pGVar10;
-  longlong lVar11;
-  longlong lVar12;
-  float fVar13;
-  float fVar14;
+  GameModeType GVar2;
+  bool bVar3;
+  CLIENT_MANAGER_MODE CVar4;
+  int iVar5;
+  ulong64 val;
+  int *piVar6;
+  int iVar7;
+  GamePadButton *pGVar8;
+  longlong lVar9;
+  longlong lVar10;
+  float fVar11;
+  float fVar12;
   
-  CVar5 = CL_Mgr_GetMode();
-  if (CVar5 == CLIENT_MANAGER_MODE_ONE_CLIENT) {
-    piVar8 = &com_gamePadCheats[0].buttonTimer;
-    lVar12 = 3;
-    fVar14 = 0.0;
+  CVar4 = CL_Mgr_GetMode();
+  if (CVar4 == CLIENT_MANAGER_MODE_ONE_CLIENT) {
+    piVar6 = &com_gamePadCheats[0].buttonTimer;
+    lVar10 = 3;
+    fVar12 = 0.0;
     do {
-      pGVar2 = (GamePadCheat *)(piVar8 + -0x14);
-      if (((GamePadCheat *)(piVar8 + -0x14))->codeButtons[0] != GPAD_NONE) {
-        if (pGVar2 == (GamePadCheat *)0x0) {
+      cheat = (GamePadCheat *)(piVar6 + -0x14);
+      if (((GamePadCheat *)(piVar6 + -0x14))->codeButtons[0] != GPAD_NONE) {
+        if (cheat == (GamePadCheat *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xf56,
                              ASSERT_TYPE_ASSERT,"(cheat)","%s");
         }
-        if (((*(_func___cdecl_void **)(piVar8 + -8) != (_func___cdecl_void *)0x0) ||
-            (*(char **)(piVar8 + -6) != (char *)0x0)) &&
-           ((*(GameModeType *)(piVar8 + 2) == NONE ||
-            (GVar3 = Com_GameMode_GetActiveGameMode(), *(GameModeType *)(piVar8 + 2) == GVar3)))) {
-          if (((*(char **)(piVar8 + -4) == (char *)0x0) || (**(char **)(piVar8 + -4) == '\0')) ||
-             ((bVar4 = LUI_CoD_InFrontend(), bVar4 &&
-              (iVar6 = LUI_IsMenuOpenAndVisible(param_1,*(char **)(piVar8 + -4)), iVar6 != 0)))) {
-            CVar5 = CL_Mgr_GetMode();
-            if (CVar5 != CLIENT_MANAGER_MODE_ONE_CLIENT) {
+        if (((*(_func___cdecl_void **)(piVar6 + -8) != (_func___cdecl_void *)0x0) ||
+            (*(char **)(piVar6 + -6) != (char *)0x0)) &&
+           ((*(GameModeType *)(piVar6 + 2) == NONE ||
+            (GVar2 = Com_GameMode_GetActiveGameMode(), *(GameModeType *)(piVar6 + 2) == GVar2)))) {
+          if (((*(char **)(piVar6 + -4) == (char *)0x0) || (**(char **)(piVar6 + -4) == '\0')) ||
+             ((bVar3 = LUI_CoD_InFrontend(), bVar3 &&
+              (iVar5 = LUI_IsMenuOpenAndVisible(localClientNum,*(char **)(piVar6 + -4)), iVar5 != 0)
+              ))) {
+            CVar4 = CL_Mgr_GetMode();
+            if (CVar4 != CLIENT_MANAGER_MODE_ONE_CLIENT) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xf69,
                                  ASSERT_TYPE_ASSERT,
                                  "(CL_Mgr_GetMode() == CLIENT_MANAGER_MODE_ONE_CLIENT)","%s");
             }
-            iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-            pGVar10 = (GamePadButton *)(piVar8 + -10);
-            iVar9 = 0;
+            iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+            pGVar8 = (GamePadButton *)(piVar6 + -10);
+            iVar7 = 0;
             do {
-              if ((*pGVar10 != GPAD_NONE) &&
-                 (fVar13 = GPad_GetButton(iVar6,*pGVar10), fVar13 == fVar14)) goto LAB_1413cefe0;
-              iVar9 = iVar9 + 1;
-              pGVar10 = pGVar10 + 1;
-            } while (iVar9 < 2);
-            bVar4 = GPad_IsButtonPressed(iVar6,pGVar2->codeButtons[piVar8[1]]);
-            if (bVar4) {
-              iVar6 = piVar8[1];
-              *piVar8 = 0;
-              iVar9 = iVar6 + 1;
-              piVar8[1] = iVar9;
-              if ((9 < iVar9) || (piVar8[(longlong)iVar6 + -0x13] == 0)) {
-                piVar8[1] = 0;
-                if (*(_func___cdecl_void **)(piVar8 + -8) != (_func___cdecl_void *)0x0) {
-                  (**(_func___cdecl_void **)(piVar8 + -8))();
+              if ((*pGVar8 != GPAD_NONE) &&
+                 (fVar11 = GPad_GetButton(iVar5,*pGVar8), fVar11 == fVar12)) goto LAB_1413cefe0;
+              iVar7 = iVar7 + 1;
+              pGVar8 = pGVar8 + 1;
+            } while (iVar7 < 2);
+            bVar3 = GPad_IsButtonPressed(iVar5,cheat->codeButtons[piVar6[1]]);
+            if (bVar3) {
+              iVar5 = piVar6[1];
+              *piVar6 = 0;
+              iVar7 = iVar5 + 1;
+              piVar6[1] = iVar7;
+              if ((9 < iVar7) || (piVar6[(longlong)iVar5 + -0x13] == 0)) {
+                piVar6[1] = 0;
+                if (*(_func___cdecl_void **)(piVar6 + -8) != (_func___cdecl_void *)0x0) {
+                  (**(_func___cdecl_void **)(piVar6 + -8))();
                 }
-                _Src = *(char **)(piVar8 + -6);
+                _Src = *(char **)(piVar6 + -6);
                 if (_Src != (char *)0x0) {
                   Sys_EnterCriticalSection(CRITSECT_CBUF);
-                  uVar7 = 0xffffffffffffffff;
+                  val = 0xffffffffffffffff;
                   do {
-                    uVar7 = uVar7 + 1;
-                  } while (_Src[uVar7] != '\0');
-                  iVar9 = truncate_cast<int,unsigned___int64>(uVar7);
-                  iVar6 = iVar9 + 1;
-                  if (s_cmd_textArray[(int)param_1].maxsize <
-                      s_cmd_textArray[(int)param_1].cmdsize + iVar6) {
+                    val = val + 1;
+                  } while (_Src[val] != '\0');
+                  iVar7 = truncate_cast<int,unsigned___int64>(val);
+                  iVar5 = iVar7 + 1;
+                  if (s_cmd_textArray[(int)localClientNum].maxsize <
+                      s_cmd_textArray[(int)localClientNum].cmdsize + iVar5) {
                     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
                   }
                   else {
-                    iVar1 = s_cmd_textArray[(int)param_1].cmdsize + -1;
-                    lVar11 = (longlong)iVar1;
+                    iVar1 = s_cmd_textArray[(int)localClientNum].cmdsize + -1;
+                    lVar9 = (longlong)iVar1;
                     if (-1 < iVar1) {
                       do {
-                        s_cmd_textArray[(int)param_1].data[lVar11 + iVar6] =
-                             s_cmd_textArray[(int)param_1].data[lVar11];
-                        lVar11 = lVar11 + -1;
-                      } while (-1 < lVar11);
+                        s_cmd_textArray[(int)localClientNum].data[lVar9 + iVar5] =
+                             s_cmd_textArray[(int)localClientNum].data[lVar9];
+                        lVar9 = lVar9 + -1;
+                      } while (-1 < lVar9);
                     }
-                    memcpy(s_cmd_textArray[(int)param_1].data,_Src,(longlong)iVar9);
-                    s_cmd_textArray[(int)param_1].data[(longlong)iVar6 + -1] = '\n';
-                    s_cmd_textArray[(int)param_1].cmdsize =
-                         s_cmd_textArray[(int)param_1].cmdsize + iVar6;
+                    memcpy(s_cmd_textArray[(int)localClientNum].data,_Src,(longlong)iVar7);
+                    s_cmd_textArray[(int)localClientNum].data[(longlong)iVar5 + -1] = '\n';
+                    s_cmd_textArray[(int)localClientNum].cmdsize =
+                         s_cmd_textArray[(int)localClientNum].cmdsize + iVar5;
                   }
                   Sys_LeaveCriticalSection(CRITSECT_CBUF);
                 }
-                if (*(char **)(piVar8 + -2) != (char *)0x0) {
-                  SND_PlayLocalSoundAliasAsync(param_1,*(char **)(piVar8 + -2),SASYS_UI);
+                if (*(char **)(piVar6 + -2) != (char *)0x0) {
+                  SND_PlayLocalSoundAliasAsync(localClientNum,*(char **)(piVar6 + -2),SASYS_UI);
                 }
                 goto LAB_1413cf074;
               }
             }
-            *piVar8 = *piVar8 + cls.frametime;
-            if (400 < *piVar8) {
-              *(undefined8 *)piVar8 = 0;
+            *piVar6 = *piVar6 + cls.frametime;
+            if (400 < *piVar6) {
+              *(undefined8 *)piVar6 = 0;
             }
           }
           else {
 LAB_1413cefe0:
-            Com_ClearGamePadCheat(pGVar2);
+            Com_ClearGamePadCheat(cheat);
           }
         }
       }
 LAB_1413cf074:
-      piVar8 = piVar8 + 0x18;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
+      piVar6 = piVar6 + 0x18;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
   return;
 }
@@ -2340,7 +2341,7 @@ LAB_1413cf074:
 
 // 1413C7BE0  Com_ParseCommandLine  (qcommon/common.cpp:4092)
 
-int __cdecl Com_ParseCommandLine(char *param_1,char **param_2)
+int __cdecl Com_ParseCommandLine(char *commandLine,char **outLines)
 
 {
   byte *pbVar1;
@@ -2350,24 +2351,24 @@ int __cdecl Com_ParseCommandLine(char *param_1,char **param_2)
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (commandLine == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0xffd,
                        ASSERT_TYPE_ASSERT,"(commandLine)","%s");
   }
   uVar5 = 0;
-  pbVar3 = (byte *)param_1;
+  pbVar3 = (byte *)commandLine;
   uVar6 = uVar5;
   do {
-    bVar2 = *param_1;
+    bVar2 = *commandLine;
     if ((bVar2 < 0x2c) && ((0x80000000401U >> ((ulonglong)bVar2 & 0x3f) & 1) != 0)) {
-      while ((pbVar3 != (byte *)param_1 &&
+      while ((pbVar3 != (byte *)commandLine &&
              ((*pbVar3 < 0x21 && ((0x100002200U >> ((longlong)(char)*pbVar3 & 0x3fU) & 1) != 0)))))
       {
         pbVar3 = pbVar3 + 1;
       }
-      pbVar4 = (byte *)param_1;
-      if (pbVar3 < param_1) {
+      pbVar4 = (byte *)commandLine;
+      if (pbVar3 < commandLine) {
         do {
           pbVar1 = pbVar4 + -1;
           if ((0x20 < pbVar4[-1]) ||
@@ -2381,16 +2382,16 @@ int __cdecl Com_ParseCommandLine(char *param_1,char **param_2)
         }
         else {
           uVar6 = (ulonglong)((int)uVar6 + 1);
-          param_2[uVar5] = (char *)pbVar3;
+          outLines[uVar5] = (char *)pbVar3;
           uVar5 = uVar5 + 1;
         }
       }
       if (bVar2 == 0) {
         return (int)uVar6;
       }
-      pbVar3 = (byte *)(param_1 + 1);
+      pbVar3 = (byte *)(commandLine + 1);
     }
-    param_1 = param_1 + 1;
+    commandLine = commandLine + 1;
   } while( true );
 }
 
@@ -2746,7 +2747,7 @@ LAB_1413c6bc2:
 // 1413CE5E0  Com_StartupVariable  (qcommon/common.cpp:4367)
 // global com_numConsoleLines 14ce52530 HighGlobal int (4)
 
-void __cdecl Com_StartupVariable(char *param_1)
+void __cdecl Com_StartupVariable(char *match)
 
 {
   char cVar1;
@@ -2762,13 +2763,13 @@ void __cdecl Com_StartupVariable(char *param_1)
   longlong lVar11;
   char **ppcVar12;
   
-  if (param_1 != (char *)0x0) {
+  if (match != (char *)0x0) {
     Dvar_BeginPermanentRegistration();
   }
   iVar10 = 0;
   if (com_numConsoleLines < 1) {
 LAB_1413ce74b:
-    if (param_1 == (char *)0x0) {
+    if (match == (char *)0x0) {
       return;
     }
     Dvar_EndPermanentRegistration();
@@ -2777,7 +2778,7 @@ LAB_1413ce74b:
   ppcVar12 = com_consoleLines;
 LAB_1413ce63c:
   Cmd_TokenizeString(*ppcVar12);
-  if (param_1 == (char *)0x0) {
+  if (match == (char *)0x0) {
 LAB_1413ce67b:
     pbVar9 = &s_set;
     pcVar6 = Cmd_Argv(0);
@@ -2821,7 +2822,7 @@ LAB_1413ce70f:
   }
   else {
     pcVar6 = Cmd_Argv(1);
-    lVar11 = (longlong)param_1 - (longlong)pcVar6;
+    lVar11 = (longlong)match - (longlong)pcVar6;
     do {
       cVar1 = *pcVar6;
       cVar2 = pcVar6[lVar11];
@@ -2885,7 +2886,7 @@ LAB_1413ce716:
 
 // 1413CE000  Com_SortStartupCommands  (qcommon/common.cpp:4421)
 
-int __cdecl Com_SortStartupCommands(void *param_1,void *param_2)
+int __cdecl Com_SortStartupCommands(void *a,void *b)
 
 {
   bool bVar1;
@@ -2894,7 +2895,7 @@ int __cdecl Com_SortStartupCommands(void *param_1,void *param_2)
   char *pcVar4;
   ulonglong uVar5;
   
-  Cmd_TokenizeString(*(char **)param_1);
+  Cmd_TokenizeString(*(char **)a);
   pcVar4 = Cmd_Argv(0);
   uVar5 = 0xffffffffffffffff;
   do {
@@ -2910,7 +2911,7 @@ LAB_1413ce050:
     bVar1 = true;
   }
   Cmd_EndTokenizedString();
-  Cmd_TokenizeString(*(char **)param_2);
+  Cmd_TokenizeString(*(char **)b);
   pcVar4 = Cmd_Argv(0);
   uVar5 = 0xffffffffffffffff;
   do {
@@ -2950,33 +2951,33 @@ void __cdecl Com_AddStartupCommands(void)
 
 {
   int iVar1;
-  int iVar2;
-  void *pvVar3;
-  char **ppcVar4;
+  int controllerIndex;
+  void *pvVar2;
+  char **ppcVar3;
   undefined1 auStackY_458 [32];
   char local_428 [1040];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_458;
-  pvVar3 = Sys_GetValue(2);
-  iVar1 = _setjmp(pvVar3,auStackY_458);
+  pvVar2 = Sys_GetValue(2);
+  iVar1 = _setjmp(pvVar2,auStackY_458);
   if (iVar1 == 0) {
     iVar1 = 0;
     if (0 < com_numConsoleLines) {
-      ppcVar4 = com_consoleLines;
+      ppcVar3 = com_consoleLines;
       do {
-        if (*ppcVar4 == (char *)0x0) {
+        if (*ppcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x117a,
                              ASSERT_TYPE_ASSERT,"(com_consoleLines[i])","%s");
         }
-        if (**ppcVar4 != '\0') {
+        if (**ppcVar3 != '\0') {
           Com_sprintf(local_428,0x401,"%s\n");
-          iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-          Cbuf_ExecuteBufferInternal(LOCAL_CLIENT_0,iVar2,local_428,true,false);
+          controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+          Cbuf_ExecuteBufferInternal(LOCAL_CLIENT_0,controllerIndex,local_428,true,false);
         }
         iVar1 = iVar1 + 1;
-        ppcVar4 = ppcVar4 + 1;
+        ppcVar3 = ppcVar3 + 1;
       } while (iVar1 < com_numConsoleLines);
     }
   }
@@ -2994,7 +2995,7 @@ void __cdecl Com_AddStartupCommands(void)
 
 // 1413C07F0  Com_AllocEvent  (qcommon/common.cpp:4526)
 
-void * __cdecl Com_AllocEvent(int param_1)
+void * __cdecl Com_AllocEvent(int size)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -3005,7 +3006,7 @@ void * __cdecl Com_AllocEvent(int param_1)
 
 // 1413C4570  Com_FreeEvent  (qcommon/common.cpp:4537)
 
-void __cdecl Com_FreeEvent(void *param_1)
+void __cdecl Com_FreeEvent(void *ptr)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -3027,7 +3028,7 @@ void __cdecl Com_ShutdownEvents(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-LocalClientNum_t __cdecl Com_GetLocalClientNumForEventOnPort(int param_1)
+LocalClientNum_t __cdecl Com_GetLocalClientNumForEventOnPort(int portIndex)
 
 {
   CLIENT_MANAGER_MODE CVar1;
@@ -3037,7 +3038,7 @@ LocalClientNum_t __cdecl Com_GetLocalClientNumForEventOnPort(int param_1)
   if (CVar1 == CLIENT_MANAGER_MODE_NO_CLIENTS) {
     return LOCAL_CLIENT_0;
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(portIndex);
   return LVar2;
 }
 
@@ -3079,97 +3080,96 @@ void __cdecl Com_EventLoop_ProcessPacketEvent(void)
 void __cdecl Com_EventLoop(void)
 
 {
-  uint uVar1;
-  sysEventType_t sVar2;
-  wchar32 wVar3;
-  int iVar4;
-  void **ppvVar5;
-  char *pcVar6;
-  bool bVar7;
-  int iVar8;
-  CLIENT_MANAGER_MODE CVar9;
-  LocalClientNum_t LVar10;
-  sysEvent_t *psVar11;
-  scrContext_t *psVar12;
-  SvGameModeApplication *pSVar13;
+  uint time;
+  sysEventType_t sVar1;
+  wchar32 key;
+  int iVar2;
+  void **ppvVar3;
+  char *str;
+  bool bVar4;
+  int iVar5;
+  CLIENT_MANAGER_MODE CVar6;
+  LocalClientNum_t LVar7;
+  sysEvent_t *psVar8;
+  scrContext_t *scrContext;
+  SvGameModeApplication *pSVar9;
   sysEvent_t local_38;
   
   Sys_ProfBeginNamedEvent(0xff44ccff,"Com_EventLoop");
   while( true ) {
     while( true ) {
       while( true ) {
-        psVar11 = Sys_GetEvent(&local_38);
-        iVar8 = psVar11->evPortIndex;
-        uVar1 = psVar11->evTime;
-        sVar2 = psVar11->evType;
-        wVar3 = psVar11->evValue;
-        iVar4 = psVar11->evValue2;
-        ppvVar5 = &psVar11->evPtr;
-        pcVar6 = *ppvVar5;
-        if (sVar2 == SE_NONE) {
-          if (*ppvVar5 != (void *)0x0) {
+        psVar8 = Sys_GetEvent(&local_38);
+        iVar5 = psVar8->evPortIndex;
+        time = psVar8->evTime;
+        sVar1 = psVar8->evType;
+        key = psVar8->evValue;
+        iVar2 = psVar8->evValue2;
+        ppvVar3 = &psVar8->evPtr;
+        str = *ppvVar3;
+        if (sVar1 == SE_NONE) {
+          if (*ppvVar3 != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x123b,
                                ASSERT_TYPE_ASSERT,"( !ev.evPtr )","%s");
           }
           CL_PacketEvents_Receive();
-          bVar7 = SvGameModeApplication::HasActiveServerApplication();
-          if (bVar7) {
-            pSVar13 = SvGameModeApplication::GetActiveServerApplication();
-            (**(code **)(pSVar13->_padding_ + 0x50))(pSVar13);
+          bVar4 = SvGameModeApplication::HasActiveServerApplication();
+          if (bVar4) {
+            pSVar9 = SvGameModeApplication::GetActiveServerApplication();
+            (**(code **)(pSVar9->_padding_ + 0x50))(pSVar9);
           }
           Sys_ProfEndNamedEvent();
           return;
         }
-        if (sVar2 != SE_KEY) break;
-        if (*ppvVar5 != (void *)0x0) {
+        if (sVar1 != SE_KEY) break;
+        if (*ppvVar3 != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x1243,
                              ASSERT_TYPE_ASSERT,"(!ev.evPtr)","%s");
         }
-        CVar9 = CL_Mgr_GetMode();
-        LVar10 = LOCAL_CLIENT_0;
-        if (CVar9 != CLIENT_MANAGER_MODE_NO_CLIENTS) {
-          LVar10 = CL_Mgr_GetClientFromController(iVar8);
+        CVar6 = CL_Mgr_GetMode();
+        LVar7 = LOCAL_CLIENT_0;
+        if (CVar6 != CLIENT_MANAGER_MODE_NO_CLIENTS) {
+          LVar7 = CL_Mgr_GetClientFromController(iVar5);
         }
-        CL_Keys_Event(LVar10,wVar3,(char)iVar4 != '\0',uVar1,iVar4 >> 0x10 & 0xff,iVar8);
+        CL_Keys_Event(LVar7,key,(char)iVar2 != '\0',time,iVar2 >> 0x10 & 0xff,iVar5);
       }
-      if (sVar2 != SE_CHAR) break;
-      if (*ppvVar5 != (void *)0x0) {
+      if (sVar1 != SE_CHAR) break;
+      if (*ppvVar3 != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x1252,
                            ASSERT_TYPE_ASSERT,"( !ev.evPtr )","%s");
       }
-      CVar9 = CL_Mgr_GetMode();
-      if (CVar9 == CLIENT_MANAGER_MODE_NO_CLIENTS) {
-        CL_Keys_CharEvent(LOCAL_CLIENT_0,wVar3);
+      CVar6 = CL_Mgr_GetMode();
+      if (CVar6 == CLIENT_MANAGER_MODE_NO_CLIENTS) {
+        CL_Keys_CharEvent(LOCAL_CLIENT_0,key);
       }
       else {
-        LVar10 = CL_Mgr_GetClientFromController(iVar8);
-        CL_Keys_CharEvent(LVar10,wVar3);
+        LVar7 = CL_Mgr_GetClientFromController(iVar5);
+        CL_Keys_CharEvent(LVar7,key);
       }
     }
-    if (sVar2 == SE_CONSOLE) break;
-    if (*ppvVar5 != (void *)0x0) {
+    if (sVar1 == SE_CONSOLE) break;
+    if (*ppvVar3 != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x127e,
                          ASSERT_TYPE_ASSERT,"( !ev.evPtr )","%s");
     }
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x14400aab0);
   }
-  if (pcVar6 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x1269,
                        ASSERT_TYPE_ASSERT,"(ev.evPtr)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CBUF);
-  iVar8 = strlen_noncrt(pcVar6);
-  if (s_cmd_textArray[0].cmdsize + iVar8 < s_cmd_textArray[0].maxsize) {
-    memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,pcVar6,(longlong)(iVar8 + 1))
-    ;
-    s_cmd_textArray[0].cmdsize = s_cmd_textArray[0].cmdsize + iVar8;
-    psVar12 = ScriptContext_Server();
-    Scr_MonitorCommand(psVar12,pcVar6);
+  iVar5 = strlen_noncrt(str);
+  if (s_cmd_textArray[0].cmdsize + iVar5 < s_cmd_textArray[0].maxsize) {
+    memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,str,(longlong)(iVar5 + 1));
+    s_cmd_textArray[0].cmdsize = s_cmd_textArray[0].cmdsize + iVar5;
+    scrContext = ScriptContext_Server();
+    Scr_MonitorCommand(scrContext,str);
   }
   else {
     Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -3253,7 +3253,7 @@ void __cdecl Com_CodeTimescale_f(void)
 {
   bool bVar1;
   int iVar2;
-  float fVar3;
+  float timescale;
   
   bVar1 = Com_GameMode_SupportsFeature(TIMESCALE_TWEAKING);
   if (bVar1) {
@@ -3267,13 +3267,13 @@ void __cdecl Com_CodeTimescale_f(void)
     Com_Printf(0,"(DEV-only) timescale <rate>\n");
     return;
   }
-  fVar3 = Cmd_ArgFloat(1);
-  if (fVar3 <= 0.0) {
+  timescale = Cmd_ArgFloat(1);
+  if (timescale <= 0.0) {
     Com_Printf(0,"(DEV-only) timescale rate must be greater than 0 (%f)\n");
     return;
   }
   Com_Printf(0,"(DEV-only) timescale set to %f\n");
-  Com_SetCodeTimeScale(fVar3);
+  Com_SetCodeTimeScale(timescale);
   return;
 }
 
@@ -3316,63 +3316,63 @@ void __cdecl Com_RunHardwareSurvey(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_SetScriptSettings(scrContext_t *param_1)
+void __cdecl Com_SetScriptSettings(scrContext_t *scrContext)
 
 {
-  bool bVar1;
-  byte bVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  int iVar6;
+  bool allow_debugger;
+  byte bVar1;
+  int abort_on_error;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  int developer;
   
-  pdVar4 = DCONST_DVARINT_developer;
+  pdVar2 = DCONST_DVARINT_developer;
   if (DCONST_DVARINT_developer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_developer);
-  pdVar5 = DCONST_DVARBOOL_allow_debugger;
-  iVar3 = (pdVar4->current).integer;
+  pdVar3 = DCONST_DVARBOOL_allow_debugger;
+  abort_on_error = (pdVar2->current).integer;
   if (DCONST_DVARBOOL_allow_debugger == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_allow_debugger);
-  pdVar4 = DCONST_DVARBOOL_developer_script;
-  bVar1 = (pdVar5->current).enabled;
+  pdVar2 = DCONST_DVARBOOL_developer_script;
+  allow_debugger = (pdVar3->current).enabled;
   if (DCONST_DVARBOOL_developer_script == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_developer_script);
-  pdVar5 = DCONST_DVARINT_developer;
-  bVar2 = (pdVar4->current).color[0];
+  pdVar3 = DCONST_DVARINT_developer;
+  bVar1 = (pdVar2->current).color[0];
   if (DCONST_DVARINT_developer == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_developer);
-  pdVar4 = DCONST_DVARINT_logfile;
-  if ((pdVar5->current).integer == 0) {
+  pdVar2 = DCONST_DVARINT_logfile;
+  if ((pdVar3->current).integer == 0) {
     if (DCONST_DVARINT_logfile == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_logfile);
-    if ((pdVar4->current).integer == 0) {
-      iVar6 = 0;
+    if ((pdVar2->current).integer == 0) {
+      developer = 0;
       goto LAB_1413cd808;
     }
   }
-  iVar6 = 1;
+  developer = 1;
 LAB_1413cd808:
-  Scr_Settings(param_1,iVar6,(uint)bVar2,iVar3,bVar1);
+  Scr_Settings(scrContext,developer,(uint)bVar1,abort_on_error,allow_debugger);
   return;
 }
 
@@ -3396,11 +3396,11 @@ bool __cdecl Com_IsAnyLocalServerRunning(void)
 
 /* WARNING: Removing unreachable block (ram,0x0001413cd464) */
 
-void __cdecl Com_SetLocalServerRestarting(bool param_1)
+void __cdecl Com_SetLocalServerRestarting(bool restarting)
 
 {
   LOCK();
-  s_serverRestarting = (uint)param_1;
+  s_serverRestarting = (uint)restarting;
   UNLOCK();
   return;
 }
@@ -3421,11 +3421,11 @@ bool __cdecl Com_IsLocalServerRestarting(void)
 
 /* WARNING: Removing unreachable block (ram,0x0001413cd4d3) */
 
-void __cdecl Com_SetLocalServerStarting(ComServerStartingMode param_1)
+void __cdecl Com_SetLocalServerStarting(ComServerStartingMode startingMode)
 
 {
   LOCK();
-  s_serverStarting = param_1;
+  s_serverStarting = startingMode;
   UNLOCK();
   return;
 }
@@ -3483,7 +3483,7 @@ bool __cdecl Com_IsGameLocalServerRunningOrLoading(void)
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   
   bVar1 = Com_FrontEndScene_IsActive();
   if (bVar1) {
@@ -3492,12 +3492,12 @@ bool __cdecl Com_IsGameLocalServerRunningOrLoading(void)
   if ((com_sv_running == (dvar_t *)0x0) || ((com_sv_running->current).enabled == false)) {
     bVar1 = Live_IsInSystemlinkLobby();
     if (bVar1) {
-      pPVar3 = &g_partyData;
+      party = &g_partyData;
     }
     else {
-      pPVar3 = Lobby_GetPartyData();
+      party = Lobby_GetPartyData();
     }
-    iVar2 = Party_IsLoadingServer(pPVar3);
+    iVar2 = Party_IsLoadingServer(party);
     if ((iVar2 == 0) && (s_serverStarting == 0)) {
       return false;
     }
@@ -3511,11 +3511,11 @@ bool __cdecl Com_IsGameLocalServerRunningOrLoading(void)
 
 /* WARNING: Removing unreachable block (ram,0x0001413cd184) */
 
-void __cdecl Com_SetConnectedPacketsAllowed(bool param_1)
+void __cdecl Com_SetConnectedPacketsAllowed(bool allowed)
 
 {
   LOCK();
-  s_allowConnectedPackets = (uint)param_1;
+  s_allowConnectedPackets = (uint)allowed;
   UNLOCK();
   return;
 }
@@ -3886,12 +3886,12 @@ int __cdecl Com_GetMaxFPS(void)
 void __cdecl Com_RegisterCommonDvars(void)
 
 {
-  bool bVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
+  bool value;
+  float fVar1;
+  float x;
+  float min;
+  float min_00;
+  float max;
   
   Dvar_BeginPermanentRegistration();
   DVARBOOL_cg_autoSkipSplashScreen =
@@ -4284,14 +4284,14 @@ void __cdecl Com_RegisterCommonDvars(void)
        Dvar_RegisterBool("RLSPOOTTT",false,0,
                          "If true, we check if a game mode is owned and installed before entering the menu. Be sure to Install the Game via Steam for this to work."
                         );
-  fVar5 = 1.0;
+  min_00 = 1.0;
   DVARFLT_com_fovUserScale =
        Dvar_RegisterFloat("NKPPQTKTST",1.0,0.015384615,1.6923077,0,
                           "The user FOV scale, calculated to match the target widescreen (16:9) horizontal Field of View specified in advanced video options"
                          );
-  fVar6 = 0.0;
+  max = 0.0;
   DVARFLT_com_fovUserScaleFactor =
-       Dvar_RegisterFloat("MQPRNMTMS",fVar5,0.0,fVar5,0x40,
+       Dvar_RegisterFloat("MQPRNMTMS",min_00,0.0,min_00,0x40,
                           "How much of the user FOV scale is actually applied, from 0% to 100%. Used to lerp to/from the default consoles FoV."
                          );
   DVARBOOL_com_useAdsFovUserScale =
@@ -4322,15 +4322,15 @@ void __cdecl Com_RegisterCommonDvars(void)
                         "The timestep of each user command when constant user command time is enabled."
                        );
   DVARFLT_com_userCmdMaxBufferScale =
-       Dvar_RegisterFloat("TOKPMRPPQ",0.1,0.0,fVar5,0,
+       Dvar_RegisterFloat("TOKPMRPPQ",0.1,0.0,min_00,0,
                           "The maximum time scale to apply to client input generation for command throttling."
                          );
   DVARBOOL_com_userCmdEnableSmoothTime =
        Dvar_RegisterBool("SLLKPTMOQ",false,0,
                          "Enabled smoothing of the client\'s accumulation of input time.");
-  fVar2 = 3.4028235e+38;
+  fVar1 = 3.4028235e+38;
   DCONST_DVARFLT_com_userCmdMaxExtrapTranslation =
-       Dvar_RegisterFloat("com_userCmdMaxExtrapTranslation",10.0,fVar5,3.4028235e+38,0x40004,
+       Dvar_RegisterFloat("com_userCmdMaxExtrapTranslation",10.0,min_00,3.4028235e+38,0x40004,
                           "The maximum amount of translation that can be applied on the server for a client\'s movement (used to calculate bullet origin)."
                          );
   DCONST_DVARBOOL_com_userCmdLogExtrapError =
@@ -4367,10 +4367,10 @@ void __cdecl Com_RegisterCommonDvars(void)
                           );
   DVARBOOL_com_smoothFrames = Dvar_RegisterBool("LTPKOTONNP",true,0,"Enable frame times smoothing");
   DVARFLT_com_viewAnimCameraTranslationScale =
-       Dvar_RegisterFloat("NSNOTMNMPP",fVar5,0.0,fVar2,0x40,
+       Dvar_RegisterFloat("NSNOTMNMPP",min_00,0.0,fVar1,0x40,
                           "Scale the amount of animation view camera translation.");
   DVARFLT_com_viewAnimCameraRotationScale =
-       Dvar_RegisterFloat("LQTRKQSNMO",fVar5,0.0,fVar2,0x40,
+       Dvar_RegisterFloat("LQTRKQSNMO",min_00,0.0,fVar1,0x40,
                           "Scale the amount of animation view camera rotation.");
   DCONST_DVARBOOL_skipItemDetailModelPhysics =
        Dvar_RegisterBool("skipItemDetailModelPhysics",true,0x40004,
@@ -4439,19 +4439,19 @@ void __cdecl Com_RegisterCommonDvars(void)
        Dvar_RegisterInt("LLSMPLKOO",0x708,0,10000,0,"Duration of an invalid command hint");
   DVARINT_cg_invalidCmdHintBlinkInterval =
        Dvar_RegisterInt("MNQQNQQPRL",600,1,10000,0,"Blink rate of an invalid command hint");
-  fVar4 = 0.001;
+  min = 0.001;
   DVARFLT_cg_mapLocationSelectionCursorSpeed =
-       Dvar_RegisterFloat("OKPNTNOLTK",0.6,0.001,fVar5,0,
+       Dvar_RegisterFloat("OKPNTNOLTK",0.6,0.001,min_00,0,
                           "Speed of the cursor when selecting a location on the map");
   DVARFLT_cg_mapLocationSelectionCursorSpeedMouse =
-       Dvar_RegisterFloat("LOKRKNNPMR",1.15,fVar4,2.0,0,
+       Dvar_RegisterFloat("LOKRKNNPMR",1.15,min,2.0,0,
                           "Speed of the cursor when selecting a location on the map when using a MOUSE to control the cursor"
                          );
   DVARVEC2_cg_waterSheeting_distortionScaleFactor =
-       Dvar_RegisterVec2("NSPRORPMTN",0.021961,fVar5,0.0,fVar5,0,
+       Dvar_RegisterVec2("NSPRORPMTN",0.021961,min_00,0.0,min_00,0,
                          "Distortion uv scales (Default to 1)");
   DVARFLT_cg_waterSheeting_magnitude =
-       Dvar_RegisterFloat("NLTSSQPSTP",0.0655388,0.0,fVar5,0,"Distortion magnitude");
+       Dvar_RegisterFloat("NLTSSQPSTP",0.0655388,0.0,min_00,0,"Distortion magnitude");
   DVARFLT_cg_waterSheeting_radius =
        Dvar_RegisterFloat("LQNOTRPRQR",4.44051,0.0,32.0,0,
                           "Tweak dev var Glow radius in pixels at 640x480");
@@ -4478,12 +4478,12 @@ void __cdecl Com_RegisterCommonDvars(void)
        Dvar_RegisterBool("LMSLLSMONN",false,0,"Display the mini console on screen");
   DVARBOOL_cg_dumpViewmodelAnims =
        Dvar_RegisterBool("NNPRRTSNLM",false,0,"Output the animation info for the viewmodel");
-  fVar2 = 640.0;
+  fVar1 = 640.0;
   DVARVEC2_cg_debugInfoCornerOffsetSP =
        Dvar_RegisterVec2("MKNSOTRSMO",20.0,-20.0,-200.0,640.0,0,
                          "[SP] Offset from top-right corner, for cg_drawFPS, etc");
   DVARVEC2_cg_debugInfoCornerOffsetMP =
-       Dvar_RegisterVec2("NNTTQRKSNS",20.0,10.0,-200.0,fVar2,0,
+       Dvar_RegisterVec2("NNTTQRKSNS",20.0,10.0,-200.0,fVar1,0,
                          "[MP] Offset from top-right corner, for cg_drawFPS, etc");
   DVARBOOL_cg_drawFPSLabels = Dvar_RegisterBool("MROMLNPO",true,0,"Draw FPS Info Labels");
   DVARBOOL_cg_drawTransients = Dvar_RegisterBool("TNSRKQRLN",true,0,"Draw transient fastfile state")
@@ -4590,19 +4590,18 @@ void __cdecl Com_RegisterCommonDvars(void)
        Dvar_RegisterBool("LRSMRQQNPQ",false,0,"Draws team debug info in the top right debug text");
   DVARBOOL_drawLagometer = Dvar_RegisterBool("MKTQMONRRL",false,0,"Enable the \'lagometer\'");
   DVARVEC2_cg_lagometerPos =
-       Dvar_RegisterVec2("MRSKONOSS",0.0,-90.0,-1080.0,fVar6,0,
+       Dvar_RegisterVec2("MRSKONOSS",0.0,-90.0,-1080.0,max,0,
                          "Lagometer screen position: (X, Y) relative to bottom right");
-  fVar2 = 48.0;
-  fVar3 = 128.0;
+  fVar1 = 48.0;
+  x = 128.0;
   DVARVEC2_cg_lagometerSize =
        Dvar_RegisterVec2("NLKLRNLSMP",48.0,80.0,48.0,128.0,0,"Lagometer size: (Width, Height)");
   DVARBOOL_cg_drawDeathMonitor = Dvar_RegisterBool("LLRRTRLQTS",false,0,"Enable the Death Monitor");
   DVARVEC2_cg_deathMonitorPos =
-       Dvar_RegisterVec2("PQKPLNLTS",-135.0,-188.0,-1080.0,fVar6,0,
+       Dvar_RegisterVec2("PQKPLNLTS",-135.0,-188.0,-1080.0,max,0,
                          "Death Monitor screen position: (X, Y) relative to bottom right");
   DVARVEC2_cg_deathMonitorSize =
-       Dvar_RegisterVec2("NOLPMLONLL",fVar3,fVar2,fVar2,fVar3,0,
-                         "Death Monitor size: (Width, Height)");
+       Dvar_RegisterVec2("NOLPMLONLL",x,fVar1,fVar1,x,0,"Death Monitor size: (Width, Height)");
   DVARBOOL_cg_drawClientTasks =
        Dvar_RegisterBool("MSPMMQLOPR",true,0,"Draw client task debug information");
   DCONST_DVARBOOL_cg_drawLiveStatus =
@@ -4621,7 +4620,7 @@ void __cdecl Com_RegisterCommonDvars(void)
   DVARBOOL_debugViewKickLog =
        Dvar_RegisterBool("NMKTOTKPLT",false,0,"Toggles the visibility for the view kick log.");
   DVARFLT_cl_debugTextSize =
-       Dvar_RegisterFloat("MKPKQLRQQO",16.0,fVar5,200.0,0,
+       Dvar_RegisterFloat("MKPKQLRQQO",16.0,min_00,200.0,0,
                           "Size of the texts drawn by CL_AddDebugString");
   DVARSTR_con_default_console_filter =
        Dvar_RegisterString("MTLPRORONQ","*",0,"Default channel filter for the console destination.")
@@ -4656,11 +4655,11 @@ void __cdecl Com_RegisterCommonDvars(void)
        Dvar_RegisterBool("NLNKLORSKT",true,0,
                          "Draw stats monitor, high-priority subset. (defaults to on in demo builds)"
                         );
-  fVar2 = 1000.0;
+  fVar1 = 1000.0;
   com_timescale =
-       Dvar_RegisterFloat("LNOTRKNRPS",fVar5,fVar4,1000.0,0x2044,"[SP] Scale time of each frame");
+       Dvar_RegisterFloat("LNOTRKNRPS",min_00,min,1000.0,0x2044,"[SP] Scale time of each frame");
   dev_timescale =
-       Dvar_RegisterFloat("MSNTNLNQNM",fVar5,fVar4,fVar2,4,"[SP] Scale time of each frame");
+       Dvar_RegisterFloat("MSNTNLNQNM",min_00,min,fVar1,4,"[SP] Scale time of each frame");
   com_fixedtime = Dvar_RegisterInt("LTNTMTOKNS",0,0,1000,4,"Use a fixed time rate for each frame");
   com_maxFrameTime =
        Dvar_RegisterInt("NRLMOOSKLL",100,0x32,5000,0,
@@ -4682,7 +4681,7 @@ void __cdecl Com_RegisterCommonDvars(void)
        Dvar_RegisterBool("LTTPKKMLTL",false,0x40,
                          "Set by script. True if cinematic ends with a white screen.");
   com_cinematicHDRIntensityScale =
-       Dvar_RegisterFloat("LMRRRMSPOT",fVar5,0.0,10000.0,0x40,
+       Dvar_RegisterFloat("LMRRRMSPOT",min_00,0.0,10000.0,0x40,
                           "Scales HDR cinematic video output in linear BT2020 space.");
   com_cinematicGPUDecoding = Dvar_RegisterBool("MMLSRTLNMN",true,0,"Decode videos via GPU compute.")
   ;
@@ -4734,15 +4733,15 @@ void __cdecl Com_RegisterCommonDvars(void)
   band_lotsplayers =
        Dvar_RegisterInt("MSNRMNLRQR",0x2ee0000,0,0x7fffffff,0,">24 player bandwidth req\'d");
   cpu_speed_8players =
-       Dvar_RegisterFloat("MQNQRQTPMS",5.7,0.0,fVar2,0,"8 player sys_configureGHz req\'d");
+       Dvar_RegisterFloat("MQNQRQTPMS",5.7,0.0,fVar1,0,"8 player sys_configureGHz req\'d");
   cpu_speed_12players =
-       Dvar_RegisterFloat("OKMQNKSOSN",6.0,0.0,fVar2,0,"12 player sys_configureGHz req\'d");
+       Dvar_RegisterFloat("OKMQNKSOSN",6.0,0.0,fVar1,0,"12 player sys_configureGHz req\'d");
   cpu_speed_18players =
-       Dvar_RegisterFloat("MPPKKRNSOL",9.0,0.0,fVar2,0,"18 player sys_configureGHz req\'d");
+       Dvar_RegisterFloat("MPPKKRNSOL",9.0,0.0,fVar1,0,"18 player sys_configureGHz req\'d");
   cpu_speed_24players =
-       Dvar_RegisterFloat("MMSTQSKTLK",12.0,0.0,fVar2,0,"24 player sys_configureGHz req\'d");
+       Dvar_RegisterFloat("MMSTQSKTLK",12.0,0.0,fVar1,0,"24 player sys_configureGHz req\'d");
   cpu_speed_lotsplayers =
-       Dvar_RegisterFloat("NKKMTRNNMO",15.0,0.0,fVar2,0,">24 player sys_configureGHz req\'d");
+       Dvar_RegisterFloat("NKKMTRNNMO",15.0,0.0,fVar1,0,">24 player sys_configureGHz req\'d");
   Migration_InitDvars();
   accessToSubscriberContent =
        Dvar_RegisterBool("MRLNKSOOKL",true,0,"Whether to display the subscriber maps.");
@@ -4768,16 +4767,16 @@ void __cdecl Com_RegisterCommonDvars(void)
   com_disableGodMode = Dvar_RegisterBool("LSRTOMTOTQ",false,0x1800,"Disable godmode cheats");
   cl_forceFoVEnabled =
        Dvar_RegisterBool("LLPRRPKTRO",false,4,"Force a modified FoV calculation for capture");
-  fVar2 = -1.0;
+  fVar1 = -1.0;
   cl_forceFoVx = Dvar_RegisterFloat("NRPLKPTKSR",65.0,-1.0,170.0,4,
                                     "Force the X FoV - auto calculate it from aspect ratio and Y FoV if less than 1"
                                    );
-  cl_forceFoVy = Dvar_RegisterFloat("LQRSONTQPO",fVar2,fVar2,170.0,4,
+  cl_forceFoVy = Dvar_RegisterFloat("LQRSONTQPO",fVar1,fVar1,170.0,4,
                                     "Force the Y FoV - auto calculate it from aspect ratio and X FoV if less than 1"
                                    );
-  bVar1 = Sys_FileExists("dev_move_files.cfg");
+  value = Sys_FileExists("dev_move_files.cfg");
   dev_move_files =
-       Dvar_RegisterBool("MQMQKSKLNS",bVar1,0,
+       Dvar_RegisterBool("MQMQKSKLNS",value,0,
                          "Dev_Move_Files: Debug option to enable/disable moving *.ff to *.ffm and *.pak to *.pakm before opening"
                         );
   cl_waterMarkEnabled = Dvar_RegisterBool("LRKNROSQPM",false,0,"Do not Distribute.");
@@ -4801,7 +4800,7 @@ void __cdecl Com_RegisterCommonDvars(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_ExpandResponseFiles(char *param_1,char *param_2,char *param_3)
+bool __cdecl Com_ExpandResponseFiles(char *dst,char *dstEnd,char *commandLine)
 
 {
   char *pcVar1;
@@ -4822,24 +4821,24 @@ bool __cdecl Com_ExpandResponseFiles(char *param_1,char *param_2,char *param_3)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_3 == (char *)0x0) {
+  if (commandLine == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x192a,
                        ASSERT_TYPE_ASSERT,"(commandLine)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (dst == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x192b,
                        ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  if (param_2 <= param_1) {
+  if (dstEnd <= dst) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x192c,
                        ASSERT_TYPE_ASSERT,"(dst < dstEnd)","%s");
   }
-  bVar2 = *param_3;
-  pbVar9 = (byte *)param_3;
-  pbVar10 = (byte *)param_3;
+  bVar2 = *commandLine;
+  pbVar9 = (byte *)commandLine;
+  pbVar10 = (byte *)commandLine;
   while (bVar2 != 0) {
     uVar4 = (uint)(char)bVar2;
     pbVar8 = pbVar9;
@@ -4859,19 +4858,19 @@ bool __cdecl Com_ExpandResponseFiles(char *param_1,char *param_2,char *param_3)
     return false;
   }
   do {
-    sVar11 = (longlong)pbVar9 - (longlong)param_3;
-    if ((ulonglong)((longlong)param_2 - (longlong)param_1) < sVar11 + 1) {
+    sVar11 = (longlong)pbVar9 - (longlong)commandLine;
+    if ((ulonglong)((longlong)dstEnd - (longlong)dst) < sVar11 + 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x13,
                          ASSERT_TYPE_ASSERT,"( textLen+1 ) <= ( outTextSize )",
                          "textLen+1 not in [0, outTextSize]\n\t%u not in [0, %u]");
     }
-    memcpy(param_1,param_3,sVar11);
-    param_1 = param_1 + sVar11;
-    *param_1 = '\0';
+    memcpy(dst,commandLine,sVar11);
+    dst = dst + sVar11;
+    *dst = '\0';
     if (*pbVar9 == 0) {
-      if (param_1 < param_2) {
-        *param_1 = '\0';
+      if (dst < dstEnd) {
+        *dst = '\0';
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -4880,23 +4879,23 @@ bool __cdecl Com_ExpandResponseFiles(char *param_1,char *param_2,char *param_3)
     }
     pbVar10 = pbVar9 + 1;
     bVar2 = pbVar9[1];
-    param_3 = (char *)pbVar10;
+    commandLine = (char *)pbVar10;
     while (((bVar2 != 0 && (bVar2 != 0x2b)) && (bVar2 != 10))) {
-      pbVar9 = (byte *)(param_3 + 1);
-      param_3 = param_3 + 1;
+      pbVar9 = (byte *)(commandLine + 1);
+      commandLine = commandLine + 1;
       bVar2 = *pbVar9;
     }
-    if (param_3 < pbVar10) {
+    if (commandLine < pbVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",299,
                          ASSERT_TYPE_ASSERT,"(begin <= end)","%s");
     }
-    while (((pbVar10 != (byte *)param_3 && (*pbVar10 < 0x21)) &&
+    while (((pbVar10 != (byte *)commandLine && (*pbVar10 < 0x21)) &&
            ((0x100002600U >> ((longlong)(char)*pbVar10 & 0x3fU) & 1) != 0))) {
       pbVar10 = pbVar10 + 1;
     }
-    pbVar9 = (byte *)param_3;
-    if (param_3 < pbVar10) {
+    pbVar9 = (byte *)commandLine;
+    if (commandLine < pbVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x13a,
                          ASSERT_TYPE_ASSERT,"(begin <= end)","%s");
@@ -4919,23 +4918,23 @@ bool __cdecl Com_ExpandResponseFiles(char *param_1,char *param_2,char *param_3)
     if (local_168[0].handle.handle == -1) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144010da0);
     }
-    uVar5 = FS_Read(param_1,(longlong)param_2 - (longlong)param_1,local_168[0]);
-    if (uVar5 == (longlong)param_2 - (longlong)param_1) {
+    uVar5 = FS_Read(dst,(longlong)dstEnd - (longlong)dst,local_168[0]);
+    if (uVar5 == (longlong)dstEnd - (longlong)dst) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144010dd8);
     }
     FS_FCloseFile(local_168[0]);
-    pcVar6 = param_1 + uVar5;
-    if (param_1 + uVar5 < param_1) {
+    pcVar6 = dst + uVar5;
+    if (dst + uVar5 < dst) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x13a,
                          ASSERT_TYPE_ASSERT,"(begin <= end)","%s");
     }
-    while (pcVar3 = pcVar6, param_1 != pcVar3) {
+    while (pcVar3 = pcVar6, dst != pcVar3) {
       if ((0x20 < (byte)pcVar3[-1]) ||
          (pcVar6 = pcVar3 + -1, (0x100002600U >> ((longlong)pcVar3[-1] & 0x3fU) & 1) == 0)) break;
     }
     *pcVar3 = '\0';
-    pcVar6 = param_1;
+    pcVar6 = dst;
     while (pcVar6 != pcVar3) {
       pcVar1 = pcVar6 + 1;
       if (pcVar1 == pcVar3) {
@@ -4952,15 +4951,15 @@ bool __cdecl Com_ExpandResponseFiles(char *param_1,char *param_2,char *param_3)
         }
       }
       else {
-        *param_1 = *pcVar6;
-        param_1 = param_1 + 1;
+        *dst = *pcVar6;
+        dst = dst + 1;
         pcVar6 = pcVar1;
       }
     }
 LAB_1413c2c29:
-    bVar2 = *param_3;
-    pbVar9 = (byte *)param_3;
-    pbVar10 = (byte *)param_3;
+    bVar2 = *commandLine;
+    pbVar9 = (byte *)commandLine;
+    pbVar10 = (byte *)commandLine;
     while (bVar2 != 0) {
       uVar4 = (uint)(char)bVar2;
       pbVar8 = pbVar9;
@@ -4982,11 +4981,10 @@ LAB_1413c2c29:
 
 // 1413CFA00  DDLAssert  (qcommon/common.cpp:6497)
 
-void __cdecl
-DDLAssert(bool param_1,char *param_2,char *param_3,char *param_4,int param_5,char *param_6)
+void __cdecl DDLAssert(bool expr,char *exprString,char *file,char *function,int line,char *msg)
 
 {
-  if (!param_1) {
+  if (!expr) {
     Com_PrintError(0x1c,"DDL Assert Failed: %s, in %s:%s%d: %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x1965,
@@ -4998,7 +4996,7 @@ DDLAssert(bool param_1,char *param_2,char *param_3,char *param_4,int param_5,cha
 
 // 1413CFAC0  DDLPrint  (qcommon/common.cpp:6508)
 
-void __cdecl DDLPrint(char *param_1)
+void __cdecl DDLPrint(char *msg)
 
 {
   Com_Printf(0x1c,"%s");
@@ -5008,7 +5006,7 @@ void __cdecl DDLPrint(char *param_1)
 
 // 1413CFAE0  DDLWarn  (qcommon/common.cpp:6514)
 
-void __cdecl DDLWarn(char *param_1)
+void __cdecl DDLWarn(char *msg)
 
 {
   Com_PrintWarning(0x1c,"%s");
@@ -5018,7 +5016,7 @@ void __cdecl DDLWarn(char *param_1)
 
 // 1413CFA90  DDLErr  (qcommon/common.cpp:6520)
 
-void __cdecl DDLErr(char *param_1)
+void __cdecl DDLErr(char *msg)
 
 {
   Com_PrintError(0x1c,"%s");
@@ -5028,12 +5026,12 @@ void __cdecl DDLErr(char *param_1)
 
 // 1413CFAB0  DDLGetAsset  (qcommon/common.cpp:6527)
 
-DDLFile * __cdecl DDLGetAsset(char *param_1)
+DDLFile * __cdecl DDLGetAsset(char *fileName)
 
 {
   DDLFile *pDVar1;
   
-  pDVar1 = Com_DDL_FindAsset(param_1,false);
+  pDVar1 = Com_DDL_FindAsset(fileName,false);
   return pDVar1;
 }
 
@@ -5042,12 +5040,12 @@ DDLFile * __cdecl DDLGetAsset(char *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl DDLDoesAssetExist(char *param_1)
+bool __cdecl DDLDoesAssetExist(char *fileName)
 
 {
   int iVar1;
   
-  iVar1 = DB_XAssetExists(ASSET_TYPE_DDL,param_1);
+  iVar1 = DB_XAssetExists(ASSET_TYPE_DDL,fileName);
   return iVar1 != 0;
 }
 
@@ -5123,7 +5121,7 @@ char * __cdecl Com_FWTWatermark(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Com_Init_Try_Block_Function(char *param_1)
+void __cdecl Com_Init_Try_Block_Function(char *commandLine)
 
 {
   byte *pbVar1;
@@ -5153,10 +5151,10 @@ void __cdecl Com_Init_Try_Block_Function(char *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  bVar3 = Com_ExpandResponseFiles(s_Com_expandedCommandLine,(char *)s_ddlScratchBuf,param_1);
+  bVar3 = Com_ExpandResponseFiles(s_Com_expandedCommandLine,(char *)s_ddlScratchBuf,commandLine);
   pbVar15 = (byte *)s_Com_expandedCommandLine;
   if (!bVar3) {
-    pbVar15 = (byte *)param_1;
+    pbVar15 = (byte *)commandLine;
   }
   NET_RemoteDbgHostInitLogBuffer();
   Com_Printf(0x10,"%s %s build %s %s\n");
@@ -5572,19 +5570,19 @@ void __cdecl Com_Init_Try_Block_Function(char *param_1)
 
 // 1413C5200  Com_InitCommandLine  (qcommon/common.cpp:7998)
 
-void __cdecl Com_InitCommandLine(char *param_1)
+void __cdecl Com_InitCommandLine(char *commandLine)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (commandLine == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",7999,
                        ASSERT_TYPE_ASSERT,"(commandLine)","%s");
   }
-  bVar1 = Com_ExpandResponseFiles(g_cmdlineCopy,(char *)&com_recommendedSet,param_1);
+  bVar1 = Com_ExpandResponseFiles(g_cmdlineCopy,(char *)&com_recommendedSet,commandLine);
   if (!bVar1) {
-    Core_strcpy(g_cmdlineCopy,0x8000,param_1);
+    Core_strcpy(g_cmdlineCopy,0x8000,commandLine);
     return;
   }
   return;
@@ -5695,13 +5693,13 @@ void __cdecl Com_Init_SetupOnlineDvars(void)
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  GameModeType GVar3;
-  bool bVar4;
+  GameModeType gameMode;
+  bool bVar3;
   
-  GVar3 = Com_GameMode_GetActiveGameMode();
-  bVar4 = BG_GameInterface_GameModeIsOnline(GVar3);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar3 = BG_GameInterface_GameModeIsOnline(gameMode);
   pdVar2 = DVARBOOL_onlinegame;
-  if (!bVar4) {
+  if (!bVar3) {
     Dvar_SetBool_Internal(DVARBOOL_onlinegame,false);
     Dvar_SetBool_Internal(DVARBOOL_systemlink,false);
     Dvar_SetBool_Internal(DVARBOOL_splitscreen,false);
@@ -5795,16 +5793,16 @@ void __cdecl Com_Init_SetupOnlineDvars(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_Init(char *param_1)
+void __cdecl Com_Init(char *commandLine)
 
 {
-  GameModeType GVar1;
-  uint uVar2;
-  int iVar3;
-  NTSTATUS NVar4;
-  void *pvVar5;
-  longlong lVar6;
-  uint *puVar7;
+  GameModeType gameMode;
+  uint uVar1;
+  int iVar2;
+  NTSTATUS NVar3;
+  void *pvVar4;
+  longlong lVar5;
+  uint *puVar6;
   undefined1 auStack_c8 [32];
   uint local_a8;
   uint uStack_a4;
@@ -5840,7 +5838,7 @@ void __cdecl Com_Init(char *param_1)
   
   local_80 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_88 = param_1;
+  local_88 = commandLine;
   if (!randomNumGenInit) {
     local_98 = BCryptOpenAlgorithmProvider(&s_provider,L"RNG",(LPCWSTR)0x0,0);
     if (local_98 == 0) {
@@ -5849,29 +5847,29 @@ void __cdecl Com_Init(char *param_1)
     randomNumGenInit = true;
   }
   local_94 = BCryptGenRandom(s_provider,(PUCHAR)&local_a8,8,0);
-  if ((local_94 == 0) || ((uVar2 = local_a8, local_a8 == 0 && (uStack_a4 == 0)))) {
+  if ((local_94 == 0) || ((uVar1 = local_a8, local_a8 == 0 && (uStack_a4 == 0)))) {
     bdRandom::bdRandom(&local_a0);
     bdRandom::nextUBytes(&local_a0,(uchar *)&local_a8,8);
     bdRandom::~bdRandom(&local_a0);
-    uVar2 = local_a8;
+    uVar1 = local_a8;
   }
   s_timescale_set_aab = uStack_a4;
   local_90 = 2;
   local_78 = &local_a8;
-  puVar7 = &local_a8;
-  for (lVar6 = 8; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *(undefined1 *)puVar7 = 0;
-    puVar7 = (uint *)((longlong)puVar7 + 1);
+  puVar6 = &local_a8;
+  for (lVar5 = 8; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)puVar6 = 0;
+    puVar6 = (uint *)((longlong)puVar6 + 1);
   }
   local_70 = &s_timescaleRWLock;
-  s_timescale_aab = uVar2;
+  s_timescale_aab = uVar1;
   InitializeSRWLock((PSRWLOCK)&s_timescaleRWLock);
   s_timescaleRWLock.initialized = 0xabcd1234;
   s_timescaleRWLock.acquireLock = 0;
   s_timescaleRWLock.writeThreadId = 0;
-  pvVar5 = Sys_GetValue(2);
-  iVar3 = _setjmp(pvVar5,auStack_c8);
-  if (iVar3 == 0) {
+  pvVar4 = Sys_GetValue(2);
+  iVar2 = _setjmp(pvVar4,auStack_c8);
+  if (iVar2 == 0) {
     Com_Init_Try_Block_Function(local_88);
   }
   else {
@@ -5880,18 +5878,18 @@ void __cdecl Com_Init(char *param_1)
   Com_Init_GameMode_FromCommandLine();
   Com_GameMode_UpdateGameMode();
   if (randomNumGenInit == false) {
-    NVar4 = BCryptOpenAlgorithmProvider(&s_provider,L"RNG",(LPCWSTR)0x0,0);
-    if (NVar4 == 0) {
+    NVar3 = BCryptOpenAlgorithmProvider(&s_provider,L"RNG",(LPCWSTR)0x0,0);
+    if (NVar3 == 0) {
       OutputDebugStringA("InitRandomNumGen BCryptOpenAlgorithmProvider failed\n");
     }
     randomNumGenInit = true;
   }
-  NVar4 = BCryptGenRandom(s_provider,(PUCHAR)&local_68,0x4c,0);
-  if ((NVar4 == 0) || ((uVar2 = local_68, local_68 == 0 && (local_64 == 0)))) {
+  NVar3 = BCryptGenRandom(s_provider,(PUCHAR)&local_68,0x4c,0);
+  if ((NVar3 == 0) || ((uVar1 = local_68, local_68 == 0 && (local_64 == 0)))) {
     bdRandom::bdRandom(&local_9c);
     bdRandom::nextUBytes(&local_9c,(uchar *)&local_68,0x4c);
     bdRandom::~bdRandom(&local_9c);
-    uVar2 = local_68;
+    uVar1 = local_68;
   }
   s_aab_get_pointer_origin = local_64;
   s_aab_set_pointer_prevorigin = local_60;
@@ -5911,18 +5909,18 @@ void __cdecl Com_Init(char *param_1)
   s_weaponsoundorg_aab_X = local_28;
   s_weaponsoundorg_aab_Y = local_24;
   s_weaponsoundorg_aab_Z = local_20;
-  puVar7 = &local_68;
-  for (lVar6 = 0x4c; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *(undefined1 *)puVar7 = 0;
-    puVar7 = (uint *)((longlong)puVar7 + 1);
+  puVar6 = &local_68;
+  for (lVar5 = 0x4c; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)puVar6 = 0;
+    puVar6 = (uint *)((longlong)puVar6 + 1);
   }
-  s_aab_set_pointer_origin = uVar2;
+  s_aab_set_pointer_origin = uVar1;
   InitObfuscationFunctions();
   Com_Init_SetupOnlineDvars();
   CL_Mgr_InitialiseClients();
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  if (GVar1 != NONE) {
-    CL_Mgr_InitialiseDevClients(GVar1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  if (gameMode != NONE) {
+    CL_Mgr_InitialiseDevClients(gameMode);
   }
   Com_AddStartupCommands();
   Sys_CheckResumeFromTerminated();
@@ -5934,19 +5932,19 @@ void __cdecl Com_Init(char *param_1)
 
 // 1413CF830  Com_WriteDefaultsToFile  (qcommon/common.cpp:8252)
 
-void __cdecl Com_WriteDefaultsToFile(char *param_1)
+void __cdecl Com_WriteDefaultsToFile(char *filename)
 
 {
-  fileHandle_t fVar1;
+  fileHandle_t h;
   
-  fVar1 = FS_FOpenFileWrite(param_1);
-  if (fVar1.handle.handle == -1) {
+  h = FS_FOpenFileWrite(filename);
+  if (h.handle.handle == -1) {
     Com_Printf(0x10,"Couldn\'t write %s.\n");
     return;
   }
-  FS_Printf(fVar1,"// generated by Infinity Ward, do not modify\n");
-  Dvar_WriteDefaults(fVar1);
-  FS_FCloseFile(fVar1);
+  FS_Printf(h,"// generated by Infinity Ward, do not modify\n");
+  Dvar_WriteDefaults(h);
+  FS_FCloseFile(h);
   return;
 }
 
@@ -5961,9 +5959,9 @@ void __cdecl Com_WriteConfig_f(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
-  fileHandle_t fVar4;
+  LocalClientNum_t localClientNum;
+  char *src;
+  fileHandle_t h;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
@@ -5974,22 +5972,22 @@ void __cdecl Com_WriteConfig_f(void)
     Com_Printf(0,"Usage: writeconfig <filename>\n");
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  Core_strcpy_truncate(local_58,0x40,pcVar3);
+  src = Cmd_Argv(1);
+  Core_strcpy_truncate(local_58,0x40,src);
   Com_DefaultExtension(local_58,0x40,".cfg");
   Com_Printf(0,"Writing %s.\n");
-  LVar2 = Cmd_LocalClientNum();
-  fVar4 = FS_FOpenFileWrite(local_58);
-  if (fVar4.handle.handle == -1) {
+  localClientNum = Cmd_LocalClientNum();
+  h = FS_FOpenFileWrite(local_58);
+  if (h.handle.handle == -1) {
     Com_Printf(0x10,"Couldn\'t write %s.\n");
   }
   else {
-    FS_Printf(fVar4,"// generated by Infinity Ward, do not modify\n");
-    CL_Keys_WriteCheatBindings(LVar2,fVar4);
-    Dvar_WriteVariables(fVar4);
-    Con_WriteFilterConfigString(fVar4);
-    FS_Flush(fVar4);
-    FS_FCloseFile(fVar4);
+    FS_Printf(h,"// generated by Infinity Ward, do not modify\n");
+    CL_Keys_WriteCheatBindings(localClientNum,h);
+    Dvar_WriteVariables(h);
+    Con_WriteFilterConfigString(h);
+    FS_Flush(h);
+    FS_FCloseFile(h);
   }
   return;
 }
@@ -6004,8 +6002,8 @@ void __cdecl Com_WriteDefaults_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
-  fileHandle_t fVar3;
+  char *src;
+  fileHandle_t h;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
@@ -6016,18 +6014,18 @@ void __cdecl Com_WriteDefaults_f(void)
     Com_Printf(0,"Usage: writedefaults <filename>\n");
     return;
   }
-  pcVar2 = Cmd_Argv(1);
-  Core_strcpy_truncate(local_58,0x40,pcVar2);
+  src = Cmd_Argv(1);
+  Core_strcpy_truncate(local_58,0x40,src);
   Com_DefaultExtension(local_58,0x40,".cfg");
   Com_Printf(0,"Writing %s.\n");
-  fVar3 = FS_FOpenFileWrite(local_58);
-  if (fVar3.handle.handle == -1) {
+  h = FS_FOpenFileWrite(local_58);
+  if (h.handle.handle == -1) {
     Com_Printf(0x10,"Couldn\'t write %s.\n");
   }
   else {
-    FS_Printf(fVar3,"// generated by Infinity Ward, do not modify\n");
-    Dvar_WriteDefaults(fVar3);
-    FS_FCloseFile(fVar3);
+    FS_Printf(h,"// generated by Infinity Ward, do not modify\n");
+    Dvar_WriteDefaults(h);
+    FS_FCloseFile(h);
   }
   return;
 }
@@ -6075,35 +6073,35 @@ float __cdecl Com_GetTimescaleForSnd(void)
 // global g_slowmoCommon register:00000000 HighGlobal int (4)
 // global com_frameTime 14cdc9ddc HighGlobal int (4)
 
-void __cdecl Com_SetSlowMotion(float param_1,float param_2,int param_3)
+void __cdecl Com_SetSlowMotion(float startTimescale,float endTimescale,int deltaMsec)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_2 == param_1) {
-    Com_SetCodeTimeScale(param_2);
-    g_slowmoCommon.viewTimescale = param_2;
+  if (endTimescale == startTimescale) {
+    Com_SetCodeTimeScale(endTimescale);
+    g_slowmoCommon.viewTimescale = endTimescale;
     g_slowmoCommon.enable = false;
     g_slowmoCommon.viewEnable = false;
     return;
   }
   fVar1 = Com_GetCodeTimeScale();
-  fVar2 = 1.0 / (param_2 - param_1);
-  fVar3 = (float)param_3;
+  fVar2 = 1.0 / (endTimescale - startTimescale);
+  fVar3 = (float)deltaMsec;
   g_slowmoCommon.viewStartMsec =
-       (int)((param_1 - g_slowmoCommon.viewTimescale) * fVar3 * fVar2) + com_frameTime;
+       (int)((startTimescale - g_slowmoCommon.viewTimescale) * fVar3 * fVar2) + com_frameTime;
   g_slowmoCommon.type = 0;
-  g_slowmoCommon.startMsec = (int)((param_1 - fVar1) * fVar3 * fVar2) + com_frameTime;
-  g_slowmoCommon.endMsec = (int)((param_2 - fVar1) * fVar3 * fVar2) + com_frameTime;
+  g_slowmoCommon.startMsec = (int)((startTimescale - fVar1) * fVar3 * fVar2) + com_frameTime;
+  g_slowmoCommon.endMsec = (int)((endTimescale - fVar1) * fVar3 * fVar2) + com_frameTime;
   g_slowmoCommon.viewEndMsec =
-       (int)((param_2 - g_slowmoCommon.viewTimescale) * fVar3 * fVar2) + com_frameTime;
+       (int)((endTimescale - g_slowmoCommon.viewTimescale) * fVar3 * fVar2) + com_frameTime;
   g_slowmoCommon.enable = true;
-  g_slowmoCommon.startTimescale = param_1;
-  g_slowmoCommon.endTimescale = param_2;
-  g_slowmoCommon.viewStartTimescale = param_1;
-  g_slowmoCommon.viewEndTimescale = param_2;
+  g_slowmoCommon.startTimescale = startTimescale;
+  g_slowmoCommon.endTimescale = endTimescale;
+  g_slowmoCommon.viewStartTimescale = startTimescale;
+  g_slowmoCommon.viewEndTimescale = endTimescale;
   g_slowmoCommon.viewType = 0;
   g_slowmoCommon.viewEnable = true;
   if (g_slowmoCommon.endMsec - g_slowmoCommon.startMsec < 0) {
@@ -6191,7 +6189,7 @@ LAB_1413c4d35:
 // ptradd PTRSUB 14cdc19f8 40 1
 // ptradd PTRSUB 14cdc9eb8 40 1
 
-int __cdecl Com_TimeScaleMsec(int param_1)
+int __cdecl Com_TimeScaleMsec(int msec)
 
 {
   bool bVar1;
@@ -6221,9 +6219,8 @@ int __cdecl Com_TimeScaleMsec(int param_1)
     }
     if ((((g_slowmoCommon.endMsec == g_slowmoCommon.startMsec) ||
          ((fVar3 = fVar3 + ((g_slowmoCommon.endTimescale - g_slowmoCommon.startTimescale) *
-                           (float)param_1) /
-                           (float)(g_slowmoCommon.endMsec - g_slowmoCommon.startMsec),
-          g_slowmoCommon.startTimescale < g_slowmoCommon.endTimescale &&
+                           (float)msec) / (float)(g_slowmoCommon.endMsec - g_slowmoCommon.startMsec)
+          , g_slowmoCommon.startTimescale < g_slowmoCommon.endTimescale &&
           (g_slowmoCommon.endTimescale <= fVar3)))) ||
         ((g_slowmoCommon.endTimescale < g_slowmoCommon.startTimescale &&
          (fVar3 <= g_slowmoCommon.endTimescale)))) ||
@@ -6268,24 +6265,24 @@ LAB_1413cec5d:
   iVar2 = (com_fixedtime->current).integer;
   if (iVar2 == 0) {
     if (com_timescaleValue != 1.0) {
-      fVar3 = (float)param_1 * com_timescaleValue + g_acculMsec;
-      param_1 = (int)fVar3;
-      g_acculMsec = fVar3 - (float)param_1;
+      fVar3 = (float)msec * com_timescaleValue + g_acculMsec;
+      msec = (int)fVar3;
+      g_acculMsec = fVar3 - (float)msec;
       goto LAB_1413ceca9;
     }
     com_timescaleValue = 1.0;
   }
   else {
-    com_timescaleValue = (float)iVar2 / (float)param_1;
-    param_1 = iVar2;
+    com_timescaleValue = (float)iVar2 / (float)msec;
+    msec = iVar2;
   }
   g_acculMsec = 0.0;
 LAB_1413ceca9:
-  if (param_1 < 1) {
-    param_1 = 1;
+  if (msec < 1) {
+    msec = 1;
   }
   if ((com_testmonkey == (dvar_t *)0x0) || (iVar2 = 0x10, (com_testmonkey->current).integer == 0)) {
-    iVar2 = param_1;
+    iVar2 = msec;
   }
   return iVar2;
 }
@@ -6296,7 +6293,7 @@ LAB_1413ceca9:
 // global g_slowmoCommon 14cdc9e08 HighGlobal int (4)
 // global g_slowmoCommon unique:001a2f00 HighGlobal float (4)
 
-float __cdecl Com_ViewScaleMsec(float param_1)
+float __cdecl Com_ViewScaleMsec(float sec)
 
 {
   undefined1 auVar1 [16];
@@ -6310,8 +6307,7 @@ float __cdecl Com_ViewScaleMsec(float param_1)
     if ((((g_slowmoCommon.viewEndMsec == g_slowmoCommon.viewStartMsec) ||
          ((g_slowmoCommon.viewTimescale =
                 ((g_slowmoCommon.viewEndTimescale - g_slowmoCommon.viewStartTimescale) *
-                param_1 * 1000.0) /
-                (float)(g_slowmoCommon.viewEndMsec - g_slowmoCommon.viewStartMsec) +
+                sec * 1000.0) / (float)(g_slowmoCommon.viewEndMsec - g_slowmoCommon.viewStartMsec) +
                 g_slowmoCommon.viewTimescale,
           g_slowmoCommon.viewStartTimescale < g_slowmoCommon.viewEndTimescale &&
           (g_slowmoCommon.viewEndTimescale <= g_slowmoCommon.viewTimescale)))) ||
@@ -6322,7 +6318,7 @@ float __cdecl Com_ViewScaleMsec(float param_1)
       g_slowmoCommon.viewEnable = false;
     }
   }
-  auVar1 = vmaxss_avx(ZEXT416((uint)(g_slowmoCommon.viewTimescale * param_1 * 1000.0 * 0.001)),
+  auVar1 = vmaxss_avx(ZEXT416((uint)(g_slowmoCommon.viewTimescale * sec * 1000.0 * 0.001)),
                       ZEXT416(0x3a83126f));
   return auVar1._0_4_;
 }
@@ -6384,14 +6380,14 @@ bool __cdecl Com_UseConstantUserCommandTime(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl Com_AdjustMaxFPS(int *param_1)
+void __cdecl Com_AdjustMaxFPS(int *maxFPS)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == (int *)0x0) {
+  if (maxFPS == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x228f,
                        ASSERT_TYPE_ASSERT,"(maxFPS)","%s");
@@ -6419,8 +6415,8 @@ void __cdecl Com_AdjustMaxFPS(int *param_1)
           if (iVar3 < 1) {
             iVar3 = 1;
           }
-          if ((*param_1 == 0) || (iVar3 < *param_1)) {
-            *param_1 = iVar3;
+          if ((*maxFPS == 0) || (iVar3 < *maxFPS)) {
+            *maxFPS = iVar3;
           }
         }
       }
@@ -6495,7 +6491,7 @@ void __cdecl Com_DoMaxFPSWait(void)
 // global com_lastFrameTime register:00000080 HighGlobal int (4)
 // global com_lastFrameTime_base unique:001a2f00 HighGlobal float (4)
 
-void __cdecl Com_SmoothFrameTime(int param_1,int param_2,int *param_3,float *param_4)
+void __cdecl Com_SmoothFrameTime(int lastFrameIndex,int minMsec,int *msec,float *sec)
 
 {
   float fVar1;
@@ -6504,8 +6500,8 @@ void __cdecl Com_SmoothFrameTime(int param_1,int param_2,int *param_3,float *par
   int iVar4;
   int iVar5;
   
-  iVar4 = SV_ClientFrameRateFix(*param_3);
-  *param_3 = iVar4;
+  iVar4 = SV_ClientFrameRateFix(*msec);
+  *msec = iVar4;
   pdVar3 = DVARBOOL_com_smoothFrames;
   if (DVARBOOL_com_smoothFrames == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6514,18 +6510,18 @@ void __cdecl Com_SmoothFrameTime(int param_1,int param_2,int *param_3,float *par
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_smoothFrames);
   if ((pdVar3->current).enabled != false) {
-    iVar4 = *param_3;
+    iVar4 = *msec;
     if (iVar4 < 0x29) {
       com_lastFrameTime[0] = com_lastFrameTime[0] + iVar4;
       com_lastFrameTime[1] = com_lastFrameTime[1] + iVar4;
       com_lastFrameTime[2] = com_lastFrameTime[2] + iVar4;
-      iVar4 = param_2;
-      if (param_2 < com_lastFrameTime[param_1]) {
-        iVar4 = com_lastFrameTime[param_1];
+      iVar4 = minMsec;
+      if (minMsec < com_lastFrameTime[lastFrameIndex]) {
+        iVar4 = com_lastFrameTime[lastFrameIndex];
       }
-      iVar5 = iVar4 + param_1;
+      iVar5 = iVar4 + lastFrameIndex;
       iVar4 = (com_lastFrameTime[1] + com_lastFrameTime[2] + com_lastFrameTime[0] + iVar4 * -2) * 2;
-      com_lastFrameTime[param_1] =
+      com_lastFrameTime[lastFrameIndex] =
            iVar4 / 6 + (iVar4 >> 0x1f) +
            (int)(((longlong)iVar4 / 6 + ((longlong)iVar4 >> 0x3f) & 0xffffffffU) >> 0x1f);
       iVar4 = iVar5 / 3 + (iVar5 >> 0x1f) +
@@ -6533,17 +6529,17 @@ void __cdecl Com_SmoothFrameTime(int param_1,int param_2,int *param_3,float *par
       if (iVar4 == 0) {
         iVar4 = 1;
       }
-      *param_3 = iVar4;
-      fVar1 = *param_4;
+      *msec = iVar4;
+      fVar1 = *sec;
       com_lastFrameTime_base[0] = fVar1 + com_lastFrameTime_base[0];
       com_lastFrameTime_base[1] = fVar1 + com_lastFrameTime_base[1];
       com_lastFrameTime_base[2] = fVar1 + com_lastFrameTime_base[2];
-      auVar2 = vmaxss_avx(ZEXT416((uint)((float)param_2 * 0.001)),
-                          ZEXT416((uint)com_lastFrameTime_base[param_1]));
-      com_lastFrameTime_base[param_1] =
+      auVar2 = vmaxss_avx(ZEXT416((uint)((float)minMsec * 0.001)),
+                          ZEXT416((uint)com_lastFrameTime_base[lastFrameIndex]));
+      com_lastFrameTime_base[lastFrameIndex] =
            (com_lastFrameTime_base[0] + com_lastFrameTime_base[1] + com_lastFrameTime_base[2]) *
            0.33333334 - auVar2._0_4_ * 0.6666667;
-      *param_4 = auVar2._0_4_ * 0.33333334;
+      *sec = auVar2._0_4_ * 0.33333334;
     }
     else {
       com_lastFrameTime_base[0] = com_lastFrameTime_base[0] + 0.040000003;
@@ -6552,8 +6548,8 @@ void __cdecl Com_SmoothFrameTime(int param_1,int param_2,int *param_3,float *par
       com_lastFrameTime[2] = com_lastFrameTime[2] + 0x28;
       com_lastFrameTime_base[1] = com_lastFrameTime_base[1] + 0.040000003;
       com_lastFrameTime_base[2] = com_lastFrameTime_base[2] + 0.040000003;
-      com_lastFrameTime_base[param_1] = 0.0;
-      com_lastFrameTime[param_1] = 0;
+      com_lastFrameTime_base[lastFrameIndex] = 0.0;
+      com_lastFrameTime[lastFrameIndex] = 0;
     }
   }
   return;
@@ -6675,14 +6671,14 @@ void __cdecl Com_Frame_Try_Block_Function(void)
   char *pcVar14;
   HANDLE hProcess;
   char *pcVar15;
-  char *pcVar16;
-  LocalClientNum_t LVar17;
-  LocalClientNum_t LVar18;
-  ulong64 uVar19;
-  int iVar20;
-  float fVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
+  char *pszInputBuffer;
+  LocalClientNum_t LVar16;
+  LocalClientNum_t localClientNum;
+  ulong64 usec;
+  int lastFrameIndex;
+  float fVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auStackY_4c8 [32];
   int local_478;
   DWORD local_474;
@@ -6723,16 +6719,16 @@ void __cdecl Com_Frame_Try_Block_Function(void)
   iVar6 = 1;
   Profile_ResetThread(1);
   Profile_BeginCSV(0);
-  LVar18 = LOCAL_CLIENT_0;
-  LVar17 = LVar18;
+  localClientNum = LOCAL_CLIENT_0;
+  LVar16 = localClientNum;
   if (com_fullyInitialized != 0) {
     do {
-      bVar3 = CL_Mgr_IsClientActive(LVar17);
+      bVar3 = CL_Mgr_IsClientActive(LVar16);
       if (bVar3) {
-        CL_Keys_UpdateBindingsFile(LVar17);
+        CL_Keys_UpdateBindingsFile(LVar16);
       }
-      LVar17 = LVar17 + LOCAL_CLIENT_1;
-    } while ((int)LVar17 < 2);
+      LVar16 = LVar16 + LOCAL_CLIENT_1;
+    } while ((int)LVar16 < 2);
   }
   for (psVar8 = ScriptContext_GetFirst(); psVar8 != (scrContext_t *)0x0;
       psVar8 = ScriptContext_GetNext(psVar8)) {
@@ -6750,7 +6746,7 @@ void __cdecl Com_Frame_Try_Block_Function(void)
   local_46c = iVar4;
   bVar3 = CL_AllLocalClientsDisconnected();
   pdVar2 = DVARBOOL_com_userCmdEnableConstantTime;
-  fVar23 = 0.0;
+  fVar19 = 0.0;
   if (!bVar3) {
     if (DVARBOOL_com_userCmdEnableConstantTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6759,7 +6755,7 @@ void __cdecl Com_Frame_Try_Block_Function(void)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_com_userCmdEnableConstantTime);
     if ((pdVar2->current).enabled == false) {
-      if (com_timescaleValue == fVar23) {
+      if (com_timescaleValue == fVar19) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x229f,
                            ASSERT_TYPE_ASSERT,"(com_timescaleValue)","%s");
@@ -6817,10 +6813,11 @@ void __cdecl Com_Frame_Try_Block_Function(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x23bb,
                          ASSERT_TYPE_ASSERT,"(minMsec > 0)","%s");
     }
-    iVar20 = com_lastFrameIndex +
-             (com_lastFrameIndex / 3 + (com_lastFrameIndex >> 0x1f) +
-             (int)(((longlong)com_lastFrameIndex / 3 + ((longlong)com_lastFrameIndex >> 0x3f) &
-                   0xffffffffU) >> 0x1f)) * -3;
+    lastFrameIndex =
+         com_lastFrameIndex +
+         (com_lastFrameIndex / 3 + (com_lastFrameIndex >> 0x1f) +
+         (int)(((longlong)com_lastFrameIndex / 3 + ((longlong)com_lastFrameIndex >> 0x3f) &
+               0xffffffffU) >> 0x1f)) * -3;
     com_lastFrameIndex = com_lastFrameIndex + 1;
     Profile_Begin(0x1ec);
     Com_EventLoop();
@@ -6844,12 +6841,12 @@ void __cdecl Com_Frame_Try_Block_Function(void)
     if (com_frameTimeMicroSeconds == 0) {
       com_frameTimeMicroSeconds = uVar10;
     }
-    uVar19 = uVar10 - com_frameTimeMicroSeconds;
-    fVar21 = (float)(longlong)uVar19;
-    if ((longlong)uVar19 < 0) {
-      fVar21 = fVar21 + 1.8446744e+19;
+    usec = uVar10 - com_frameTimeMicroSeconds;
+    fVar17 = (float)(longlong)usec;
+    if ((longlong)usec < 0) {
+      fVar17 = fVar17 + 1.8446744e+19;
     }
-    fVar21 = fVar21 * 1e-06;
+    fVar17 = fVar17 * 1e-06;
     com_frameTimeMicroSeconds = uVar10;
     Profile_EndInternal((double *)0x0);
     com_frameTime = iVar5;
@@ -6863,7 +6860,7 @@ void __cdecl Com_Frame_Try_Block_Function(void)
       local_478 = iVar4;
     }
     local_470 = (float)local_478 * 0.001;
-    Com_SmoothFrameTime(iVar20,iVar6,&local_478,&local_470);
+    Com_SmoothFrameTime(lastFrameIndex,iVar6,&local_478,&local_470);
     Sys_ProfEndNamedEvent();
     pdVar2 = DVARBOOL_com_userCmdEnableSmoothTime;
     if (DVARBOOL_com_userCmdEnableSmoothTime == (dvar_t *)0x0) {
@@ -6874,9 +6871,9 @@ void __cdecl Com_Frame_Try_Block_Function(void)
     Dvar_CheckFrontendServerThread(DVARBOOL_com_userCmdEnableSmoothTime);
     iVar6 = local_478;
     if ((pdVar2->current).enabled != false) {
-      uVar19 = (longlong)local_478 * 1000;
+      usec = (longlong)local_478 * 1000;
     }
-    CL_Input_UpdateCmdTime(uVar19);
+    CL_Input_UpdateCmdTime(usec);
     bVar3 = Com_FrontEnd_IsInFrontEnd();
     if (bVar3) {
       Com_GameMode_UpdateGameMode();
@@ -6893,8 +6890,8 @@ void __cdecl Com_Frame_Try_Block_Function(void)
     Cbuf_Execute(LOCAL_CLIENT_0,iVar4);
     GamerProfile_UpdateSystemDvars();
     if (0 < iVar6) {
-      auVar22 = ZEXT464((uint)local_470);
-      if (local_470 <= fVar23) {
+      auVar18 = ZEXT464((uint)local_470);
+      if (local_470 <= fVar19) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x2459,
                            ASSERT_TYPE_ASSERT,"(sec_base > 0)","%s");
@@ -6915,26 +6912,26 @@ void __cdecl Com_Frame_Try_Block_Function(void)
         (**(code **)((longlong)*pCVar12 + 0x18))(pCVar12,iVar6);
       }
       AnalyticsStreamer_Frame();
-      LVar17 = LVar18;
+      LVar16 = localClientNum;
       do {
-        bVar3 = Live_IsUserSignedInToLive(LVar17);
+        bVar3 = Live_IsUserSignedInToLive(LVar16);
         if (bVar3) {
-          bVar3 = Live_IsUserSignedInToLive(LVar17);
+          bVar3 = Live_IsUserSignedInToLive(LVar16);
           if (bVar3) {
             pOVar13 = Online_Commerce::GetInstance();
-            EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar13,LVar17);
+            EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar13,LVar16);
             if (EVar7 == ENTITLEMENT_STATE_IDLE) {
               pOVar13 = Online_Commerce::GetInstance();
-              Online_Commerce::GetPaidEntitlement(pOVar13,LVar17);
+              Online_Commerce::GetPaidEntitlement(pOVar13,LVar16);
             }
           }
         }
         else {
           pOVar13 = Online_Commerce::GetInstance();
-          Online_Commerce::SetPaidEntitlementTaskState(pOVar13,LVar17,ENTITLEMENT_STATE_IDLE);
+          Online_Commerce::SetPaidEntitlementTaskState(pOVar13,LVar16,ENTITLEMENT_STATE_IDLE);
         }
-        LVar17 = LVar17 + LOCAL_CLIENT_1;
-      } while ((int)LVar17 < 8);
+        LVar16 = LVar16 + LOCAL_CLIENT_1;
+      } while ((int)LVar16 < 8);
       DLog_UpdateSessions();
       DLog_Frame();
       pdVar2 = DVARBOOL_dlog_curl_verbose;
@@ -6944,21 +6941,21 @@ void __cdecl Com_Frame_Try_Block_Function(void)
         DLog_SocketFrame();
         DLog_Send(false);
         Compass_PrintFrame();
-        CL_Main_RunOncePerClientFrame(iVar6,auVar22._0_4_,fVar21);
+        CL_Main_RunOncePerClientFrame(iVar6,auVar18._0_4_,fVar17);
         Sys_ProfBeginNamedEvent(0xff44ccff,"pre frame");
         if (g_launchData.startupText[0] != '\0') {
           g_launchData.startupText[0xff] = '\0';
           pcVar14 = SEH_LocalizeTextMessage
                               (g_launchData.startupText + 1,"error message",LOCMSG_NOERR);
-          pcVar16 = "MENU/ERROR";
+          pszInputBuffer = "MENU/ERROR";
           pcVar15 = g_launchData.startupText + 1;
           if (pcVar14 != (char *)0x0) {
             pcVar15 = pcVar14;
           }
           if (g_launchData.startupText[0] == 'n') {
-            pcVar16 = "MENU/NOTICE";
+            pszInputBuffer = "MENU/NOTICE";
           }
-          pcVar14 = SEH_LocalizeTextMessage(pcVar16,"error message",LOCMSG_NOERR);
+          pcVar14 = SEH_LocalizeTextMessage(pszInputBuffer,"error message",LOCMSG_NOERR);
           Com_SetLocalizedErrorMessage(pcVar15,pcVar14);
           memset(g_launchData.startupText,0,2000);
           XB3SetLaunchData(&g_launchData,0x998);
@@ -6966,23 +6963,23 @@ void __cdecl Com_Frame_Try_Block_Function(void)
         OnlineError_ReportSystemStartupError();
         Com_EventLoop();
         NetStats_Frame();
-        LVar17 = LVar18;
+        LVar16 = localClientNum;
         do {
-          bVar3 = CL_Mgr_IsClientActive(LVar17);
+          bVar3 = CL_Mgr_IsClientActive(LVar16);
           if (bVar3) {
-            iVar6 = CL_Mgr_GetControllerFromClient(LVar17);
-            Cbuf_Execute(LVar17,iVar6);
+            iVar6 = CL_Mgr_GetControllerFromClient(LVar16);
+            Cbuf_Execute(LVar16,iVar6);
           }
-          LVar17 = LVar17 + LOCAL_CLIENT_1;
-        } while ((int)LVar17 < 2);
+          LVar16 = LVar16 + LOCAL_CLIENT_1;
+        } while ((int)LVar16 < 2);
         Sys_WorkerCmds_UpdateClientFrame();
         Com_UpdateAllGamePadCheats(LOCAL_CLIENT_0);
         Sys_ProfEndNamedEvent();
         Profile_Begin(5);
         do {
-          CL_Main_ClientFrame(LVar18);
-          LVar18 = LVar18 + LOCAL_CLIENT_1;
-        } while ((int)LVar18 < 2);
+          CL_Main_ClientFrame(localClientNum);
+          localClientNum = localClientNum + LOCAL_CLIENT_1;
+        } while ((int)localClientNum < 2);
         Profile_EndInternal((double *)0x0);
         if ((*(uint *)(*(longlong *)
                         ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c) &
@@ -7005,8 +7002,8 @@ void __cdecl Com_Frame_Try_Block_Function(void)
             MemBudget_BudgetFile_UpdateForHUD();
             MemBudget_Poll_Update();
             Com_BootCheck_Update();
-            UI_BrowserUpdate(LVar18);
-            DevGui_Update(LOCAL_CLIENT_0,auVar22._0_4_);
+            UI_BrowserUpdate(localClientNum);
+            DevGui_Update(LOCAL_CLIENT_0,auVar18._0_4_);
             BB_Update();
             NET_RemoteDbgHostFrame();
             if ((com_statmon->current).enabled != false) {
@@ -7140,14 +7137,14 @@ void __cdecl Com_CheckSyncFrame(void)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   Sys_ProfBeginNamedEvent(0xff44ccff,"Com_CheckSyncFrame");
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    for (psVar2 = ScriptContext_GetFirst(); psVar2 != (scrContext_t *)0x0;
-        psVar2 = ScriptContext_GetNext(psVar2)) {
-      Scr_UpdateRemoteDebugger(psVar2);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_UpdateRemoteDebugger(scrContext);
     }
     DB_Update();
     Sys_ProfEndNamedEvent();
@@ -7234,28 +7231,28 @@ void __cdecl Com_LeaveError(void)
 // 1413CCF80  Com_SendSysErrorToDLog  (qcommon/common.cpp:9782)
 // global com_errorMessage_dlog 14cdd2510 HighGlobal char (1)
 
-void __cdecl Com_SendSysErrorToDLog(char *param_1)
+void __cdecl Com_SendSysErrorToDLog(char *text)
 
 {
   bool bVar1;
-  char *pcVar2;
-  longlong lVar3;
+  char *message;
+  longlong lVar2;
   
-  pcVar2 = com_errorMessage_dlog;
+  message = com_errorMessage_dlog;
   if (com_errorMessage_dlog[0] == '\0') {
-    pcVar2 = param_1;
+    message = text;
   }
-  DLog_RecordErrorEvent(DLOG_ERROR_CODE_SYS_ERROR,pcVar2,g_stackTrace);
+  DLog_RecordErrorEvent(DLOG_ERROR_CODE_SYS_ERROR,message,g_stackTrace);
   com_errorMessage_dlog[0] = '\0';
   DLog_Send(true);
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    lVar3 = 10;
+    lVar2 = 10;
     do {
       DLog_Frame();
       Sys_Sleep(100);
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     return;
   }
   Sys_Sleep(1000);
@@ -7320,9 +7317,9 @@ void __cdecl Com_Frame(void)
   bool bVar1;
   int iVar2;
   void *pvVar3;
-  scrContext_t *psVar4;
-  ulong64 uVar5;
-  int *piVar6;
+  scrContext_t *scrContext;
+  ulong64 uVar4;
+  int *piVar5;
   undefined1 auStackY_58 [32];
   
   bVar1 = Sys_IsMainThread();
@@ -7357,15 +7354,15 @@ void __cdecl Com_Frame(void)
     }
     iVar2 = 0;
     if (0 < *(int *)((longlong)pvVar3 + 0x8b48)) {
-      piVar6 = (int *)((longlong)pvVar3 + 0x8948);
+      piVar5 = (int *)((longlong)pvVar3 + 0x8948);
       do {
-        if (*piVar6 == 1) {
+        if (*piVar5 == 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xc3,
                              ASSERT_TYPE_ASSERT,"(prof_stack->prof_guardstack[i].id != id)","%s");
         }
         iVar2 = iVar2 + 1;
-        piVar6 = piVar6 + 4;
+        piVar5 = piVar5 + 4;
       } while (iVar2 < *(int *)((longlong)pvVar3 + 0x8b48));
     }
     if (*(ulonglong *)((longlong)pvVar3 + 0x828) < (longlong)pvVar3 + 0x28U) {
@@ -7387,9 +7384,9 @@ void __cdecl Com_Frame(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x25d0,
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    for (psVar4 = ScriptContext_GetFirst(); psVar4 != (scrContext_t *)0x0;
-        psVar4 = ScriptContext_GetNext(psVar4)) {
-      Scr_UpdateRemoteDebugger(psVar4);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_UpdateRemoteDebugger(scrContext);
     }
     DB_Update();
     Sys_ProfEndNamedEvent();
@@ -7406,9 +7403,9 @@ void __cdecl Com_Frame(void)
     }
   }
   CPUTimelineProfiler::MarkFrame(&g_cpuProfiler);
-  uVar5 = Sys_Microseconds();
-  CG_Draw_SetFullFrontendFrametimeUSec(uVar5 - previousFrameTimeUs);
-  previousFrameTimeUs = uVar5;
+  uVar4 = Sys_Microseconds();
+  CG_Draw_SetFullFrontendFrametimeUSec(uVar4 - previousFrameTimeUs);
+  previousFrameTimeUs = uVar4;
   if (com_errorEnteredCount != 0) {
     Com_EnterError();
     if (com_errorEnteredCount == 0) {
@@ -7492,7 +7489,7 @@ void __cdecl Com_Close(void)
 {
   bool bVar1;
   SvGameModeApplication *pSVar2;
-  scrContext_t *psVar3;
+  scrContext_t *scrContext;
   undefined1 auStackY_58 [32];
   StreamerMemLoan local_28;
   ulonglong local_10;
@@ -7534,12 +7531,12 @@ void __cdecl Com_Close(void)
     DynEnt_Shutdown();
     Cloth_Shutdown();
     Physics_Shutdown();
-    for (psVar3 = ScriptContext_GetFirst(); psVar3 != (scrContext_t *)0x0;
-        psVar3 = ScriptContext_GetNext(psVar3)) {
-      Scr_Shutdown(psVar3);
-      Scr_ShutdownAllocNodeUser(psVar3);
-      Scr_ShutdownProgramHunkUser(psVar3);
-      NET_ShutdownDebug(psVar3);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_Shutdown(scrContext);
+      Scr_ShutdownAllocNodeUser(scrContext);
+      Scr_ShutdownProgramHunkUser(scrContext);
+      NET_ShutdownDebug(scrContext);
     }
     Mem_HunkDebug_Shutdown();
     return;
@@ -7552,13 +7549,13 @@ void __cdecl Com_Close(void)
 
 // 1413C0350  CL_Keys_ClearField  (qcommon/common.cpp:10235)
 
-void __cdecl CL_Keys_ClearField(field_t *param_1)
+void __cdecl CL_Keys_ClearField(field_t *edit)
 
 {
-  memset(param_1->buffer,0,0x100);
-  param_1->drawWidth = 0x100;
-  param_1->cursor = 0;
-  param_1->scroll = 0;
+  memset(edit->buffer,0,0x100);
+  edit->drawWidth = 0x100;
+  edit->cursor = 0;
+  edit->scroll = 0;
   return;
 }
 
@@ -7581,7 +7578,7 @@ void __cdecl CL_Keys_ClearField(field_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_Restart_Internal(bool param_1)
+void __cdecl Com_Restart_Internal(bool isFrontEnd)
 
 {
   int iVar1;
@@ -7603,7 +7600,7 @@ void __cdecl Com_Restart_Internal(bool param_1)
                        ,"( g_serverThreadOwnership ) = %i");
   }
   g_serverThreadOwnership = iVar1;
-  if (!param_1) {
+  if (!isFrontEnd) {
     CL_Main_ShutdownHunkUsers();
   }
   bVar2 = SvGameModeApplication::HasActiveServerApplication();
@@ -7624,7 +7621,7 @@ void __cdecl Com_Restart_Internal(bool param_1)
       psVar4 = ScriptContext_GetNext(psVar4)) {
     Scr_CheckProgramHunkUsersClear(psVar4);
   }
-  if (!param_1) {
+  if (!isFrontEnd) {
     DB_ReleaseAllExternalReferences(true);
   }
   for (psVar4 = ScriptContext_GetFirst(); psVar4 != (scrContext_t *)0x0;
@@ -7632,7 +7629,7 @@ void __cdecl Com_Restart_Internal(bool param_1)
     Com_SetScriptSettings(psVar4);
   }
   com_fixedConsolePosition = 0;
-  if (!param_1) {
+  if (!isFrontEnd) {
     InitObfuscationFunctions();
   }
   FakeLag_Init();
@@ -7708,12 +7705,12 @@ void __cdecl Com_RestartForFrontend(void)
 
 // 1413CFB80  MT_AllocAnimTree  (qcommon/common.cpp:10400)
 
-void * __cdecl MT_AllocAnimTree(ulong64 param_1)
+void * __cdecl MT_AllocAnimTree(ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = MT_Alloc(param_1,5);
+  pvVar1 = MT_Alloc(size,5);
   return pvVar1;
 }
 
@@ -7723,12 +7720,12 @@ void * __cdecl MT_AllocAnimTree(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnimTree * __cdecl Com_XAnimCreateSmallTree(XAnim_s *param_1,XAnimOwner param_2)
+XAnimTree * __cdecl Com_XAnimCreateSmallTree(XAnim_s *anims,XAnimOwner owner)
 
 {
   XAnimTree *pXVar1;
   
-  pXVar1 = XAnimCreateTree(param_1,MT_AllocAnimTree,param_2);
+  pXVar1 = XAnimCreateTree(anims,MT_AllocAnimTree,owner);
   return pXVar1;
 }
 
@@ -7738,10 +7735,10 @@ XAnimTree * __cdecl Com_XAnimCreateSmallTree(XAnim_s *param_1,XAnimOwner param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Com_XAnimFreeSmallTree(XAnimTree *param_1)
+void __cdecl Com_XAnimFreeSmallTree(XAnimTree *animtree)
 
 {
-  XAnimFreeTree(param_1,MT_Free);
+  XAnimFreeTree(animtree,MT_Free);
   return;
 }
 
@@ -7749,10 +7746,10 @@ void __cdecl Com_XAnimFreeSmallTree(XAnimTree *param_1)
 // 1413CDA90  Com_SetWeaponInfoMemory  (qcommon/common.cpp:10420)
 // global s_weaponInfoSource 14cdca508 HighGlobal int (4)
 
-void __cdecl Com_SetWeaponInfoMemory(int param_1)
+void __cdecl Com_SetWeaponInfoMemory(int source)
 
 {
-  if (1 < param_1 - 1U) {
+  if (1 < source - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x28b5,
                        ASSERT_TYPE_ASSERT,"((source == 1) || (source == 2))","%s");
@@ -7762,7 +7759,7 @@ void __cdecl Com_SetWeaponInfoMemory(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x28b6,
                        ASSERT_TYPE_ASSERT,"(s_weaponInfoSource == 0)","%s");
   }
-  s_weaponInfoSource = param_1;
+  s_weaponInfoSource = source;
   return;
 }
 
@@ -7770,15 +7767,15 @@ void __cdecl Com_SetWeaponInfoMemory(int param_1)
 // 1413C45C0  Com_FreeWeaponInfoMemory  (qcommon/common.cpp:10429)
 // global s_weaponInfoSource 14cdca508 HighGlobal int (4)
 
-void __cdecl Com_FreeWeaponInfoMemory(int param_1)
+void __cdecl Com_FreeWeaponInfoMemory(int source)
 
 {
-  if (1 < param_1 - 1U) {
+  if (1 < source - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\common.cpp",0x28be,
                        ASSERT_TYPE_ASSERT,"((source == 1) || (source == 2))","%s");
   }
-  if (param_1 == s_weaponInfoSource) {
+  if (source == s_weaponInfoSource) {
     s_weaponInfoSource = 0;
     BG_ShutdownWeaponDefFiles();
     return;
@@ -7789,7 +7786,7 @@ void __cdecl Com_FreeWeaponInfoMemory(int param_1)
 
 // 1413C0540  Com_AddToString  (qcommon/common.cpp:10443)
 
-int __cdecl Com_AddToString(char *param_1,char *param_2,int param_3,int param_4,int param_5)
+int __cdecl Com_AddToString(char *add,char *msg,int len,int maxlen,int mayAddQuotes)
 
 {
   bool bVar1;
@@ -7798,39 +7795,39 @@ int __cdecl Com_AddToString(char *param_1,char *param_2,int param_3,int param_4,
   
   bVar2 = false;
   bVar1 = false;
-  if (param_5 != 0) {
-    if (*param_1 == '\0') {
+  if (mayAddQuotes != 0) {
+    if (*add == '\0') {
 LAB_1413c0580:
       bVar1 = true;
-      if (param_3 < param_4) {
-        lVar3 = (longlong)param_3;
-        param_3 = param_3 + 1;
-        param_2[lVar3] = '\"';
+      if (len < maxlen) {
+        lVar3 = (longlong)len;
+        len = len + 1;
+        msg[lVar3] = '\"';
       }
     }
     else {
       bVar1 = bVar2;
-      if (0 < param_4 - param_3) {
+      if (0 < maxlen - len) {
         lVar3 = 0;
         do {
-          if (param_1[lVar3] == '\0') break;
-          if (param_1[lVar3] < '!') goto LAB_1413c0580;
+          if (add[lVar3] == '\0') break;
+          if (add[lVar3] < '!') goto LAB_1413c0580;
           lVar3 = lVar3 + 1;
-        } while (lVar3 < param_4 - param_3);
+        } while (lVar3 < maxlen - len);
       }
     }
   }
-  lVar3 = (longlong)param_3;
-  for (; (lVar3 < param_4 && (*param_1 != '\0')); param_1 = param_1 + 1) {
-    param_2[lVar3] = *param_1;
-    param_3 = param_3 + 1;
+  lVar3 = (longlong)len;
+  for (; (lVar3 < maxlen && (*add != '\0')); add = add + 1) {
+    msg[lVar3] = *add;
+    len = len + 1;
     lVar3 = lVar3 + 1;
   }
-  if ((bVar1) && (param_3 < param_4)) {
-    param_2[param_3] = '\"';
-    return param_3 + 1;
+  if ((bVar1) && (len < maxlen)) {
+    msg[len] = '\"';
+    return len + 1;
   }
-  return param_3;
+  return len;
 }
 
 
@@ -7855,25 +7852,25 @@ char __cdecl Com_GetDecimalDelimiter(void)
 // global loc_language 14f7bc588 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14f7bc588 40 1
 
-void __cdecl Com_LocalizedFloatToString(float param_1,char *param_2,uint param_3,uint param_4)
+void __cdecl Com_LocalizedFloatToString(float f,char *buffer,uint maxlen,uint numDecimalPlaces)
 
 {
   uint uVar1;
   char *pcVar2;
   
-  Com_sprintf(param_2,(ulonglong)(param_3 - 1),"%.*f");
-  param_2[param_3 - 1] = '\0';
+  Com_sprintf(buffer,(ulonglong)(maxlen - 1),"%.*f");
+  buffer[maxlen - 1] = '\0';
   if ((((loc_language->current).unsignedInt < 0x15) &&
       ((0x1403fcU >> ((loc_language->current).unsignedInt & 0x1f) & 1) != 0)) &&
-     (uVar1 = 0, pcVar2 = param_2, param_3 != 0)) {
+     (uVar1 = 0, pcVar2 = buffer, maxlen != 0)) {
     while (*pcVar2 != '.') {
       uVar1 = uVar1 + 1;
       pcVar2 = pcVar2 + 1;
-      if (param_3 <= uVar1) {
+      if (maxlen <= uVar1) {
         return;
       }
     }
-    param_2[uVar1] = ',';
+    buffer[uVar1] = ',';
   }
   return;
 }
@@ -7964,10 +7961,10 @@ bool __cdecl Com_GeneratingConstBaselines(void)
 
 // 1413C4890  Com_GetCompileBSPFilename  (qcommon/common.cpp:10641)
 
-char * __cdecl Com_GetCompileBSPFilename(char *param_1)
+char * __cdecl Com_GetCompileBSPFilename(char *inFilename)
 
 {
-  Com_GetBspFilename(filename,0x40,param_1);
+  Com_GetBspFilename(filename,0x40,inFilename);
   return filename;
 }
 
@@ -7976,10 +7973,10 @@ char * __cdecl Com_GetCompileBSPFilename(char *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl NetAdr_SetType(netadr_t *param_1,netadrtype_t param_2)
+void __cdecl NetAdr_SetType(netadr_t *addr,netadrtype_t type)
 
 {
-  param_1->type = param_2;
+  addr->type = type;
   return;
 }
 
@@ -7989,7 +7986,7 @@ void __cdecl NetAdr_SetType(netadr_t *param_1,netadrtype_t param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Sys_Printf(char *param_1)
+void __cdecl Sys_Printf(char *msg)
 
 {
   char local_res10 [24];
@@ -7998,7 +7995,7 @@ void __cdecl Sys_Printf(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  Com_vsprintf_truncate(local_118,0x100,0x100,param_1,local_res10);
+  Com_vsprintf_truncate(local_118,0x100,0x100,msg,local_res10);
   Sys_Print(local_118);
   return;
 }
@@ -8006,18 +8003,19 @@ void __cdecl Sys_Printf(char *param_1)
 
 // 1413C0840  Com_AllocateXAnimNodeMemory  (qcommon/common.cpp:10710)
 
-void __cdecl Com_AllocateXAnimNodeMemory(HunkUser *param_1,int param_2,int param_3,int param_4)
+void __cdecl
+Com_AllocateXAnimNodeMemory(HunkUser *hunkUser,int maxLocalClients,int maxClients,int maxAgents)
 
 {
   int iVar1;
   
-  iVar1 = param_3 + -0x22 + param_4;
+  iVar1 = maxClients + -0x22 + maxAgents;
   if (iVar1 < 0) {
     iVar1 = 0;
   }
-  iVar1 = XAnimGetNodeMemoryAllocationSize((iVar1 * 0x3a + 0xb2c) * (param_2 + 1));
-  XAnimAllocateAndInitMemory(param_1,iVar1);
-  Mem_HunkUser_GetFreeReserveAmount(param_1);
+  iVar1 = XAnimGetNodeMemoryAllocationSize((iVar1 * 0x3a + 0xb2c) * (maxLocalClients + 1));
+  XAnimAllocateAndInitMemory(hunkUser,iVar1);
+  Mem_HunkUser_GetFreeReserveAmount(hunkUser);
   Com_Printf(10,"GameAllocate: Free hunk memory (Post-XAnim): %zu kb\n");
   return;
 }
@@ -8041,16 +8039,16 @@ void __cdecl Com_FreeXAnimNodeMemory(void)
 
 // 1413C4E20  Com_GetXAnimNodeMemorySize  (qcommon/common.cpp:10726)
 
-int __cdecl Com_GetXAnimNodeMemorySize(int param_1,int param_2,int param_3)
+int __cdecl Com_GetXAnimNodeMemorySize(int maxLocalClients,int maxClients,int maxAgents)
 
 {
   int iVar1;
   
-  iVar1 = param_2 + -0x22 + param_3;
+  iVar1 = maxClients + -0x22 + maxAgents;
   if (iVar1 < 0) {
     iVar1 = 0;
   }
-  iVar1 = XAnimGetNodeMemoryAllocationSize((iVar1 * 0x3a + 0xb2c) * (param_1 + 1));
+  iVar1 = XAnimGetNodeMemoryAllocationSize((iVar1 * 0x3a + 0xb2c) * (maxLocalClients + 1));
   return iVar1;
 }
 
@@ -8064,7 +8062,7 @@ int __cdecl Com_GetXAnimNodeMemorySize(int param_1,int param_2,int param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Com_WarnUnimplemented(char *param_1,int param_2,char *param_3,char *param_4)
+int __cdecl Com_WarnUnimplemented(char *file,int line,char *func,char *comment)
 
 {
   uint uVar1;
@@ -8113,9 +8111,9 @@ int __cdecl Com_WarnUnimplemented(char *param_1,int param_2,char *param_3,char *
     _Init_thread_footer(&DAT_14ce9c358);
   }
   memset(&local_f8,0,0xac);
-  Core_strcpy((char *)&uStack_f4,0x60,param_1);
-  Core_strcpy((char *)((longlong)&local_98 + 4),0x40,param_3);
-  iStack_54 = param_2;
+  Core_strcpy((char *)&uStack_f4,0x60,file);
+  Core_strcpy((char *)((longlong)&local_98 + 4),0x40,func);
+  iStack_54 = line;
   uVar2 = 0xffffffff;
   pbVar3 = (byte *)((longlong)&local_f8 + 2);
   lVar4 = 0x2b;
@@ -8168,7 +8166,7 @@ int __cdecl Com_WarnUnimplemented(char *param_1,int param_2,char *param_3,char *
     *(undefined8 *)(allUnimplemented[uVar2].func + 0x24) = uStack_70;
     *(undefined8 *)(allUnimplemented[uVar2].func + 0x2c) = uStack_68;
     *(undefined8 *)(allUnimplemented[uVar2].func + 0x34) = uStack_60;
-    *(ulonglong *)(allUnimplemented[uVar2].func + 0x3c) = CONCAT44(param_2,local_58);
+    *(ulonglong *)(allUnimplemented[uVar2].func + 0x3c) = CONCAT44(line,local_58);
     allUnimplemented[uVar2].count = local_50;
     numUnimplemented = numUnimplemented + 1;
     Com_PrintWarning(1,"%s(%d): UNIMPLEMENTED(%3d): %s %s\n");

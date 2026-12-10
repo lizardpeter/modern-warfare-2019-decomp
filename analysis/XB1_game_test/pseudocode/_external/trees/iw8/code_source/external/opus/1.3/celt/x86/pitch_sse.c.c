@@ -2,7 +2,7 @@
 
 // 1434FE520  xcorr_kernel_sse  (<external>/trees/iw8/code_source/external/opus/1.3/celt/x86/pitch_sse.c:44)
 
-void __cdecl xcorr_kernel_sse(float *param_1,float *param_2,float *param_3,int param_4)
+void __cdecl xcorr_kernel_sse(float *x,float *y,float *sum,int len)
 
 {
   float *pfVar1;
@@ -33,10 +33,10 @@ void __cdecl xcorr_kernel_sse(float *param_1,float *param_2,float *param_3,int p
   float fVar26;
   
   iVar12 = 0;
-  fVar15 = *param_3;
-  fVar16 = param_3[1];
-  fVar17 = param_3[2];
-  fVar18 = param_3[3];
+  fVar15 = *sum;
+  fVar16 = sum[1];
+  fVar17 = sum[2];
+  fVar18 = sum[3];
   fVar19 = 0.0;
   fVar21 = 0.0;
   fVar23 = 0.0;
@@ -45,16 +45,15 @@ void __cdecl xcorr_kernel_sse(float *param_1,float *param_2,float *param_3,int p
   fVar22 = 0.0;
   fVar24 = 0.0;
   fVar26 = 0.0;
-  if (0 < param_4 + -3) {
-    uVar10 = (param_4 - 4U >> 2) + 1;
+  if (0 < len + -3) {
+    uVar10 = (len - 4U >> 2) + 1;
     uVar13 = (ulonglong)uVar10;
     iVar12 = uVar10 * 4;
-    pauVar14 = (undefined1 (*) [16])param_1;
+    pauVar14 = (undefined1 (*) [16])x;
     do {
       auVar2 = *pauVar14;
-      auVar3 = *(undefined1 (*) [16])(((longlong)param_2 - (longlong)param_1) + (longlong)pauVar14);
-      auVar4 = *(undefined1 (*) [16])
-                (((longlong)param_2 - (longlong)param_1) + 0xc + (longlong)pauVar14);
+      auVar3 = *(undefined1 (*) [16])(((longlong)y - (longlong)x) + (longlong)pauVar14);
+      auVar4 = *(undefined1 (*) [16])(((longlong)y - (longlong)x) + 0xc + (longlong)pauVar14);
       pauVar14 = pauVar14 + 1;
       auVar5 = vshufps_avx(auVar2,auVar2,0);
       auVar6 = vshufps_avx(auVar2,auVar2,0xaa);
@@ -77,25 +76,25 @@ void __cdecl xcorr_kernel_sse(float *param_1,float *param_2,float *param_3,int p
       fVar26 = fVar25;
     } while (uVar13 != 0);
   }
-  if (iVar12 < param_4) {
+  if (iVar12 < len) {
     iVar11 = iVar12 + 1;
-    fVar19 = param_1[iVar12];
-    pfVar1 = param_2 + iVar12;
+    fVar19 = x[iVar12];
+    pfVar1 = y + iVar12;
     fVar15 = fVar19 * *pfVar1 + fVar15;
     fVar16 = fVar19 * pfVar1[1] + fVar16;
     fVar17 = fVar19 * pfVar1[2] + fVar17;
     fVar18 = fVar19 * pfVar1[3] + fVar18;
-    if (iVar11 < param_4) {
+    if (iVar11 < len) {
       iVar12 = iVar12 + 2;
-      fVar19 = param_1[iVar11];
-      pfVar1 = param_2 + iVar11;
+      fVar19 = x[iVar11];
+      pfVar1 = y + iVar11;
       fVar20 = fVar19 * *pfVar1 + fVar20;
       fVar22 = fVar19 * pfVar1[1] + fVar22;
       fVar24 = fVar19 * pfVar1[2] + fVar24;
       fVar26 = fVar19 * pfVar1[3] + fVar26;
-      if (iVar12 < param_4) {
-        fVar19 = param_1[iVar12];
-        pfVar1 = param_2 + iVar12;
+      if (iVar12 < len) {
+        fVar19 = x[iVar12];
+        pfVar1 = y + iVar12;
         fVar15 = fVar19 * *pfVar1 + fVar15;
         fVar16 = fVar19 * pfVar1[1] + fVar16;
         fVar17 = fVar19 * pfVar1[2] + fVar17;
@@ -103,19 +102,17 @@ void __cdecl xcorr_kernel_sse(float *param_1,float *param_2,float *param_3,int p
       }
     }
   }
-  *param_3 = fVar20 + fVar15;
-  param_3[1] = fVar22 + fVar16;
-  param_3[2] = fVar24 + fVar17;
-  param_3[3] = fVar26 + fVar18;
+  *sum = fVar20 + fVar15;
+  sum[1] = fVar22 + fVar16;
+  sum[2] = fVar24 + fVar17;
+  sum[3] = fVar26 + fVar18;
   return;
 }
 
 
 // 1434FE2C0  dual_inner_prod_sse  (<external>/trees/iw8/code_source/external/opus/1.3/celt/x86/pitch_sse.c:81)
 
-void __cdecl
-dual_inner_prod_sse(float *param_1,float *param_2,float *param_3,int param_4,float *param_5,
-                   float *param_6)
+void __cdecl dual_inner_prod_sse(float *x,float *y01,float *y02,int N,float *xy1,float *xy2)
 
 {
   float *pfVar1;
@@ -144,14 +141,14 @@ dual_inner_prod_sse(float *param_1,float *param_2,float *param_3,int param_4,flo
   auVar15._12_4_ = 0.0;
   auVar19._0_12_ = ZEXT812(0);
   auVar19._12_4_ = 0.0;
-  if (0 < param_4 + -3) {
-    uVar7 = (param_4 - 4U >> 2) + 1;
+  if (0 < N + -3) {
+    uVar7 = (N - 4U >> 2) + 1;
     uVar9 = (ulonglong)uVar7;
     iVar12 = uVar7 * 4;
-    pfVar8 = param_2;
+    pfVar8 = y01;
     auVar17 = auVar19;
     do {
-      pfVar1 = (float *)(((longlong)param_1 - (longlong)param_2) + (longlong)pfVar8);
+      pfVar1 = (float *)(((longlong)x - (longlong)y01) + (longlong)pfVar8);
       fVar3 = *pfVar8;
       pfVar2 = pfVar8 + 1;
       pfVar4 = pfVar8 + 2;
@@ -162,7 +159,7 @@ dual_inner_prod_sse(float *param_1,float *param_2,float *param_3,int param_4,flo
       auVar15._8_4_ = pfVar1[2] * *pfVar4 + auVar18._8_4_;
       auVar15._12_4_ = pfVar1[3] * *pfVar5 + auVar18._12_4_;
       auVar18 = ZEXT1664(auVar15);
-      pfVar2 = (float *)((longlong)param_3 + (-0x10 - (longlong)param_2) + (longlong)pfVar8);
+      pfVar2 = (float *)((longlong)y02 + (-0x10 - (longlong)y01) + (longlong)pfVar8);
       auVar19._0_4_ = *pfVar1 * *pfVar2 + auVar17._0_4_;
       auVar19._4_4_ = pfVar1[1] * pfVar2[1] + auVar17._4_4_;
       auVar19._8_4_ = pfVar1[2] * pfVar2[2] + auVar17._8_4_;
@@ -177,7 +174,7 @@ dual_inner_prod_sse(float *param_1,float *param_2,float *param_3,int param_4,flo
   auVar16._8_4_ = auVar17._8_4_ + auVar15._8_4_;
   auVar16._12_4_ = auVar17._12_4_ + auVar15._12_4_;
   auVar15 = vshufps_avx(auVar16,auVar16,0x55);
-  *param_5 = auVar16._0_4_ + auVar15._0_4_;
+  *xy1 = auVar16._0_4_ + auVar15._0_4_;
   auVar15 = vmovhlps_avx(auVar19,auVar19);
   auVar17._0_4_ = auVar15._0_4_ + auVar19._0_4_;
   auVar17._4_4_ = auVar15._4_4_ + auVar19._4_4_;
@@ -185,40 +182,36 @@ dual_inner_prod_sse(float *param_1,float *param_2,float *param_3,int param_4,flo
   auVar17._12_4_ = auVar15._12_4_ + auVar19._12_4_;
   auVar15 = vshufps_avx(auVar17,auVar17,0x55);
   lVar14 = (longlong)iVar12;
-  lVar10 = (longlong)param_4;
-  *param_6 = auVar17._0_4_ + auVar15._0_4_;
+  lVar10 = (longlong)N;
+  *xy2 = auVar17._0_4_ + auVar15._0_4_;
   if (lVar14 < lVar10) {
     if (3 < lVar10 - lVar14) {
       lVar6 = lVar14 + 1;
-      lVar11 = (longlong)param_3 - (longlong)param_1;
+      lVar11 = (longlong)y02 - (longlong)x;
       lVar13 = ((lVar10 - lVar14) - 4U >> 2) + 1;
       lVar14 = lVar14 + lVar13 * 4;
-      pfVar8 = param_1 + lVar6;
+      pfVar8 = x + lVar6;
       do {
-        *param_5 = *(float *)((longlong)pfVar8 + (longlong)param_2 + (-4 - (longlong)param_1)) *
-                   pfVar8[-1] + *param_5;
-        *param_6 = *(float *)((longlong)pfVar8 + lVar11 + -4) * pfVar8[-1] + *param_6;
-        *param_5 = *(float *)((longlong)param_2 + (-0x10 - (longlong)param_1) +
-                             (longlong)(pfVar8 + 4)) * *pfVar8 + *param_5;
-        *param_6 = *(float *)((longlong)pfVar8 + lVar11) * *pfVar8 + *param_6;
-        *param_5 = *(float *)((longlong)pfVar8 + (longlong)param_2 + (4 - (longlong)param_1)) *
-                   pfVar8[1] + *param_5;
-        *param_6 = *(float *)((longlong)pfVar8 + lVar11 + 4) * pfVar8[1] + *param_6;
-        *param_5 = *(float *)((longlong)pfVar8 + (longlong)param_2 + (8 - (longlong)param_1)) *
-                   pfVar8[2] + *param_5;
-        *param_6 = *(float *)((longlong)pfVar8 + lVar11 + 8) * pfVar8[2] + *param_6;
+        *xy1 = *(float *)((longlong)pfVar8 + (longlong)y01 + (-4 - (longlong)x)) * pfVar8[-1] + *xy1
+        ;
+        *xy2 = *(float *)((longlong)pfVar8 + lVar11 + -4) * pfVar8[-1] + *xy2;
+        *xy1 = *(float *)((longlong)y01 + (-0x10 - (longlong)x) + (longlong)(pfVar8 + 4)) * *pfVar8
+               + *xy1;
+        *xy2 = *(float *)((longlong)pfVar8 + lVar11) * *pfVar8 + *xy2;
+        *xy1 = *(float *)((longlong)pfVar8 + (longlong)y01 + (4 - (longlong)x)) * pfVar8[1] + *xy1;
+        *xy2 = *(float *)((longlong)pfVar8 + lVar11 + 4) * pfVar8[1] + *xy2;
+        *xy1 = *(float *)((longlong)pfVar8 + (longlong)y01 + (8 - (longlong)x)) * pfVar8[2] + *xy1;
+        *xy2 = *(float *)((longlong)pfVar8 + lVar11 + 8) * pfVar8[2] + *xy2;
         lVar13 = lVar13 + -1;
         pfVar8 = pfVar8 + 4;
       } while (lVar13 != 0);
     }
     if (lVar14 < lVar10) {
       lVar10 = lVar10 - lVar14;
-      pfVar8 = param_1 + lVar14;
+      pfVar8 = x + lVar14;
       do {
-        *param_5 = *(float *)(((longlong)param_2 - (longlong)param_1) + (longlong)pfVar8) * *pfVar8
-                   + *param_5;
-        *param_6 = *(float *)((longlong)pfVar8 + ((longlong)param_3 - (longlong)param_1)) * *pfVar8
-                   + *param_6;
+        *xy1 = *(float *)(((longlong)y01 - (longlong)x) + (longlong)pfVar8) * *pfVar8 + *xy1;
+        *xy2 = *(float *)((longlong)pfVar8 + ((longlong)y02 - (longlong)x)) * *pfVar8 + *xy2;
         lVar10 = lVar10 + -1;
         pfVar8 = pfVar8 + 1;
       } while (lVar10 != 0);
@@ -230,7 +223,7 @@ dual_inner_prod_sse(float *param_1,float *param_2,float *param_3,int param_4,flo
 
 // 1434FE020  celt_inner_prod_sse  (<external>/trees/iw8/code_source/external/opus/1.3/celt/x86/pitch_sse.c:110)
 
-float __cdecl celt_inner_prod_sse(float *param_1,float *param_2,int param_3)
+float __cdecl celt_inner_prod_sse(float *x,float *y,int N)
 
 {
   float *pfVar1;
@@ -253,18 +246,18 @@ float __cdecl celt_inner_prod_sse(float *param_1,float *param_2,int param_3)
   undefined1 auVar18 [64];
   float fVar19;
   
-  lVar13 = (longlong)param_3;
+  lVar13 = (longlong)N;
   iVar11 = 0;
   auVar16._0_12_ = ZEXT812(0);
   auVar18 = ZEXT1264(auVar16._0_12_);
   auVar16._12_4_ = 0.0;
-  if (0 < param_3 + -3) {
-    uVar8 = (param_3 - 4U >> 2) + 1;
+  if (0 < N + -3) {
+    uVar8 = (N - 4U >> 2) + 1;
     uVar10 = (ulonglong)uVar8;
     iVar11 = uVar8 * 4;
-    pfVar9 = param_2;
+    pfVar9 = y;
     do {
-      pfVar1 = (float *)(((longlong)param_1 - (longlong)param_2) + (longlong)pfVar9);
+      pfVar1 = (float *)(((longlong)x - (longlong)y) + (longlong)pfVar9);
       fVar19 = *pfVar9;
       pfVar4 = pfVar9 + 1;
       pfVar5 = pfVar9 + 2;
@@ -289,10 +282,10 @@ float __cdecl celt_inner_prod_sse(float *param_1,float *param_2,int param_3)
   if (lVar14 < lVar13) {
     if (3 < lVar13 - lVar14) {
       lVar7 = lVar14 + 1;
-      lVar15 = (longlong)param_1 - (longlong)param_2;
+      lVar15 = (longlong)x - (longlong)y;
       lVar12 = ((lVar13 - lVar14) - 4U >> 2) + 1;
       lVar14 = lVar14 + lVar12 * 4;
-      pfVar9 = param_2 + lVar7;
+      pfVar9 = y + lVar7;
       do {
         pfVar1 = pfVar9 + 4;
         fVar19 = *(float *)(lVar15 + -4 + (longlong)pfVar9) * pfVar9[-1] + fVar19 +
@@ -304,10 +297,10 @@ float __cdecl celt_inner_prod_sse(float *param_1,float *param_2,int param_3)
       } while (lVar12 != 0);
     }
     if (lVar14 < lVar13) {
-      pfVar9 = param_2 + lVar14;
+      pfVar9 = y + lVar14;
       lVar13 = lVar13 - lVar14;
       do {
-        pfVar1 = (float *)((longlong)pfVar9 + ((longlong)param_1 - (longlong)param_2));
+        pfVar1 = (float *)((longlong)pfVar9 + ((longlong)x - (longlong)y));
         fVar2 = *pfVar9;
         pfVar9 = pfVar9 + 1;
         fVar19 = fVar19 + *pfVar1 * fVar2;
@@ -322,10 +315,7 @@ float __cdecl celt_inner_prod_sse(float *param_1,float *param_2,int param_3)
 
 // 1434FE1B0  comb_filter_const_sse  (<external>/trees/iw8/code_source/external/opus/1.3/celt/x86/pitch_sse.c:135)
 
-void __cdecl
-comb_filter_const_sse
-          (float *param_1,float *param_2,int param_3,int param_4,float param_5,float param_6,
-          float param_7)
+void __cdecl comb_filter_const_sse(float *y,float *x,int T,int N,float g10,float g11,float g12)
 
 {
   float *pfVar1;
@@ -340,32 +330,28 @@ comb_filter_const_sse
   ulonglong uVar10;
   undefined1 auVar11 [16];
   
-  if (0 < param_4 + -3) {
-    uVar10 = (ulonglong)((param_4 - 4U >> 2) + 1);
-    pfVar9 = param_1;
-    auVar11 = *(undefined1 (*) [16])(param_2 + (-2 - param_3));
+  if (0 < N + -3) {
+    uVar10 = (ulonglong)((N - 4U >> 2) + 1);
+    pfVar9 = y;
+    auVar11 = *(undefined1 (*) [16])(x + (-2 - T));
     do {
       auVar2 = *(undefined1 (*) [16])
-                ((((longlong)(-2 - param_3) * 4 + 0x10) - (longlong)param_1) + (longlong)param_2 +
-                (longlong)pfVar9);
+                ((((longlong)(-2 - T) * 4 + 0x10) - (longlong)y) + (longlong)x + (longlong)pfVar9);
       auVar3 = vshufps_avx(auVar11,auVar2,0x4e);
       auVar4 = vshufps_avx(auVar11,auVar3,0x99);
       auVar5 = vshufps_avx(auVar3,auVar2,0x99);
-      pfVar1 = (float *)((longlong)param_2 + (-0x10 - (longlong)param_1) + (longlong)(pfVar9 + 4));
+      pfVar1 = (float *)((longlong)x + (-0x10 - (longlong)y) + (longlong)(pfVar9 + 4));
       fVar6 = pfVar1[1];
       fVar7 = pfVar1[2];
       fVar8 = pfVar1[3];
-      *pfVar9 = auVar3._0_4_ * param_5 + *pfVar1 +
-                (auVar5._0_4_ + auVar4._0_4_) * param_6 + (auVar2._0_4_ + auVar11._0_4_) * param_7;
-      pfVar9[1] = auVar3._4_4_ * param_5 + fVar6 +
-                  (auVar5._4_4_ + auVar4._4_4_) * param_6 + (auVar2._4_4_ + auVar11._4_4_) * param_7
-      ;
-      pfVar9[2] = auVar3._8_4_ * param_5 + fVar7 +
-                  (auVar5._8_4_ + auVar4._8_4_) * param_6 + (auVar2._8_4_ + auVar11._8_4_) * param_7
-      ;
-      pfVar9[3] = auVar3._12_4_ * param_5 + fVar8 +
-                  (auVar5._12_4_ + auVar4._12_4_) * param_6 +
-                  (auVar2._12_4_ + auVar11._12_4_) * param_7;
+      *pfVar9 = auVar3._0_4_ * g10 + *pfVar1 +
+                (auVar5._0_4_ + auVar4._0_4_) * g11 + (auVar2._0_4_ + auVar11._0_4_) * g12;
+      pfVar9[1] = auVar3._4_4_ * g10 + fVar6 +
+                  (auVar5._4_4_ + auVar4._4_4_) * g11 + (auVar2._4_4_ + auVar11._4_4_) * g12;
+      pfVar9[2] = auVar3._8_4_ * g10 + fVar7 +
+                  (auVar5._8_4_ + auVar4._8_4_) * g11 + (auVar2._8_4_ + auVar11._8_4_) * g12;
+      pfVar9[3] = auVar3._12_4_ * g10 + fVar8 +
+                  (auVar5._12_4_ + auVar4._12_4_) * g11 + (auVar2._12_4_ + auVar11._12_4_) * g12;
       uVar10 = uVar10 - 1;
       pfVar9 = pfVar9 + 4;
       auVar11 = auVar2;

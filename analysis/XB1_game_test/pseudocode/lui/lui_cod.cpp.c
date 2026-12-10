@@ -20,14 +20,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 LUITextWithCursorRenderData * __cdecl
 LUI_QuadCache_AddDrawListCommandVarSize<LUITextWithCursorRenderData>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUITextWithCursorRenderData_ptr *param_2,
-          ulong64 param_3)
+          (LocalClientNum_t localClientNum,
+          _func___cdecl_void_LUITextWithCursorRenderData_ptr *function,ulong64 dataSize)
 
 {
   LUITextWithCursorRenderData *pLVar1;
   
   pLVar1 = LUI_QuadCache_AddDrawListCommandVarSizeInternal
-                     (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,8);
+                     (localClientNum,(_func___cdecl_void_void_ptr *)function,dataSize,8);
   return pLVar1;
 }
 
@@ -35,7 +35,7 @@ LUI_QuadCache_AddDrawListCommandVarSize<LUITextWithCursorRenderData>
 // 14244FAC0  LUI_CoD_IsFontPreCached  (lui/lui_cod.cpp:283)
 // global s_numPreCachedFonts 15452d8e0 HighGlobal int (4)
 
-bool __cdecl LUI_CoD_IsFontPreCached(GfxFont *param_1,int param_2)
+bool __cdecl LUI_CoD_IsFontPreCached(GfxFont *font,int size)
 
 {
   bool bVar1;
@@ -48,13 +48,13 @@ bool __cdecl LUI_CoD_IsFontPreCached(GfxFont *param_1,int param_2)
   if (0 < s_numPreCachedFonts) {
     pPVar3 = s_preCachedFonts;
     do {
-      if ((param_2 == pPVar3->size) || ((iVar2 <= pPVar3->size && (iVar2 <= param_2)))) {
+      if ((size == pPVar3->size) || ((iVar2 <= pPVar3->size && (iVar2 <= size)))) {
         bVar1 = true;
       }
       else {
         bVar1 = false;
       }
-      if ((pPVar3->font == param_1) && (bVar1)) {
+      if ((pPVar3->font == font) && (bVar1)) {
         return true;
       }
       iVar4 = iVar4 + 1;
@@ -79,7 +79,7 @@ void __cdecl LUI_CoD_ClearPreCachedFonts(void)
 // 142450850  LUI_CoD_MarkFontAsPreCached  (lui/lui_cod.cpp:306)
 // global s_numPreCachedFonts 15452d8e0 HighGlobal int (4)
 
-void __cdecl LUI_CoD_MarkFontAsPreCached(GfxFont *param_1,int param_2,lua_State *param_3)
+void __cdecl LUI_CoD_MarkFontAsPreCached(GfxFont *font,int size,lua_State *luaVM)
 
 {
   longlong lVar1;
@@ -87,12 +87,12 @@ void __cdecl LUI_CoD_MarkFontAsPreCached(GfxFont *param_1,int param_2,lua_State 
   lVar1 = (longlong)s_numPreCachedFonts;
   if (s_numPreCachedFonts < 0x1e) {
     s_numPreCachedFonts = s_numPreCachedFonts + 1;
-    s_preCachedFonts[lVar1].font = param_1;
-    s_preCachedFonts[lVar1].size = param_2;
+    s_preCachedFonts[lVar1].font = font;
+    s_preCachedFonts[lVar1].size = size;
     return;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_3,
+  luaL_error(luaVM,
              "Error while precaching glyphs. s_numPreCachedFonts is full at MAX_PRECACHED_FONTS = %d.\n"
             );
 }
@@ -100,10 +100,10 @@ void __cdecl LUI_CoD_MarkFontAsPreCached(GfxFont *param_1,int param_2,lua_State 
 
 // 142446550  Core_strcpy<4096>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<4096>(char (*param_1) [4096],char *param_2)
+void __cdecl Core_strcpy<4096>(char (*dest) [4096],char *src)
 
 {
-  Core_strcpy(*param_1,0x1000,param_2);
+  Core_strcpy(*dest,0x1000,src);
   return;
 }
 
@@ -161,7 +161,7 @@ void __cdecl _dynamic_initializer_for__s_rootData__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_IsElementLUIRoot(LUIElement *param_1,lua_State *param_2)
+bool __cdecl LUI_CoD_IsElementLUIRoot(LUIElement *element,lua_State *luaVM)
 
 {
   LUIElement *pLVar1;
@@ -169,13 +169,13 @@ bool __cdecl LUI_CoD_IsElementLUIRoot(LUIElement *param_1,lua_State *param_2)
   bool *pbVar3;
   
   if (s_luaInFrontend) {
-    pLVar1 = LUI_GetRootElement(s_fullscreenRootData.name,param_2);
-    return pLVar1 == param_1;
+    pLVar1 = LUI_GetRootElement(s_fullscreenRootData.name,luaVM);
+    return pLVar1 == element;
   }
   iVar2 = 0;
   pbVar3 = &s_rootData[0].inUse;
   while ((*pbVar3 == false ||
-         (pLVar1 = LUI_GetRootElement(s_rootData[iVar2].name,param_2), pLVar1 != param_1))) {
+         (pLVar1 = LUI_GetRootElement(s_rootData[iVar2].name,luaVM), pLVar1 != element))) {
     iVar2 = iVar2 + 1;
     pbVar3 = pbVar3 + 0x1d0;
     if (7 < iVar2) {
@@ -190,10 +190,10 @@ bool __cdecl LUI_CoD_IsElementLUIRoot(LUIElement *param_1,lua_State *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_GetWaitingForKeyBind(LocalClientNum_t param_1)
+bool __cdecl LUI_CoD_GetWaitingForKeyBind(LocalClientNum_t localClientNum)
 
 {
-  return s_luaWaitingForKeyBind[(int)param_1];
+  return s_luaWaitingForKeyBind[(int)localClientNum];
 }
 
 
@@ -206,13 +206,14 @@ bool __cdecl LUI_CoD_GetWaitingForKeyBind(LocalClientNum_t param_1)
 
 void __cdecl
 LUI_CoD_SetWaitingForKeyBind
-          (LocalClientNum_t param_1,InputContext param_2,Bind param_3,CL_KeyBindSlot param_4)
+          (LocalClientNum_t localClientNum,InputContext inputContext,Bind action,CL_KeyBindSlot slot
+          )
 
 {
-  s_luaWaitingForKeyBind[(int)param_1] = true;
-  s_luaKeyBindInputContext[(int)param_1] = param_2;
-  s_luaBind[(int)param_1] = param_3;
-  s_luaKeyBindSlot[(int)param_1] = param_4;
+  s_luaWaitingForKeyBind[(int)localClientNum] = true;
+  s_luaKeyBindInputContext[(int)localClientNum] = inputContext;
+  s_luaBind[(int)localClientNum] = action;
+  s_luaKeyBindSlot[(int)localClientNum] = slot;
   return;
 }
 
@@ -222,10 +223,10 @@ LUI_CoD_SetWaitingForKeyBind
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Bind": Some values do not have unique names */
 
-Bind __cdecl LUI_CoD_GetBind(LocalClientNum_t param_1)
+Bind __cdecl LUI_CoD_GetBind(LocalClientNum_t localClientNum)
 
 {
-  return s_luaBind[(int)param_1];
+  return s_luaBind[(int)localClientNum];
 }
 
 
@@ -309,19 +310,19 @@ void __cdecl LUI_CoD_Update_Publisher_Variables(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t clientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  clientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_Mgr_IsClientActive(LVar2);
+    bVar1 = CL_Mgr_IsClientActive(clientNum);
     if (bVar1) {
-      bVar1 = LUI_BeginEvent(LVar2,"update_publisher_variables",LUI_luaVM);
+      bVar1 = LUI_BeginEvent(clientNum,"update_publisher_variables",LUI_luaVM);
       if (bVar1) {
         LUI_EndEvent(LUI_luaVM);
       }
     }
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-  } while ((int)LVar2 < 2);
+    clientNum = clientNum + LOCAL_CLIENT_1;
+  } while ((int)clientNum < 2);
   return;
 }
 
@@ -331,14 +332,14 @@ void __cdecl LUI_CoD_Update_Publisher_Variables(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Pause(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_Pause(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = LUI_BeginEvent(param_1,"pause",LUI_luaVM);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = LUI_BeginEvent(localClientNum,"pause",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableInt("controllerIndex",(longlong)iVar2,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -352,12 +353,12 @@ void __cdecl LUI_CoD_Pause(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Unpause(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_Unpause(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"unpause",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"unpause",LUI_luaVM);
   if (bVar1) {
     LUI_EndEvent(LUI_luaVM);
     return;
@@ -371,12 +372,12 @@ void __cdecl LUI_CoD_Unpause(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_PausedByCodcaster(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_PausedByCodcaster(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"game_paused",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"game_paused",LUI_luaVM);
   if (bVar1) {
     LUI_EndEvent(LUI_luaVM);
     return;
@@ -390,12 +391,12 @@ void __cdecl LUI_CoD_PausedByCodcaster(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UnpausedByCodcaster(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_UnpausedByCodcaster(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"game_unpaused",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"game_unpaused",LUI_luaVM);
   if (bVar1) {
     LUI_EndEvent(LUI_luaVM);
     return;
@@ -409,12 +410,12 @@ void __cdecl LUI_CoD_UnpausedByCodcaster(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_PostRestart(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_PostRestart(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"post_restart",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"post_restart",LUI_luaVM);
   if (bVar1) {
     LUI_EndEvent(LUI_luaVM);
     return;
@@ -428,12 +429,12 @@ void __cdecl LUI_CoD_PostRestart(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_SaveComplete(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_SaveComplete(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"save_complete",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"save_complete",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -448,12 +449,12 @@ void __cdecl LUI_CoD_SaveComplete(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_SaveError(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_SaveError(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"save_error",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"save_error",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -468,12 +469,12 @@ void __cdecl LUI_CoD_SaveError(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_SPModeSaveDataError(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_SPModeSaveDataError(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"campaign_mode_savedata_error",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"campaign_mode_savedata_error",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -524,7 +525,7 @@ void __cdecl LUI_CoD_OpenInitialMenu(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_COD_AnyActiveMenus(LocalClientNum_t param_1)
+int __cdecl LUI_COD_AnyActiveMenus(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -535,7 +536,7 @@ int __cdecl LUI_COD_AnyActiveMenus(LocalClientNum_t param_1)
     LUI_EnterCriticalSection("LUI_COD_AnyActiveMenus");
     if (LUI_luaVM != (lua_State *)0x0) {
       iVar2 = 0;
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar3 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
@@ -577,7 +578,7 @@ int __cdecl LUI_COD_AnyActiveMenus(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_IsMenuOpenAndVisible(LocalClientNum_t param_1,char *param_2)
+int __cdecl LUI_IsMenuOpenAndVisible(LocalClientNum_t localClientNum,char *menuName)
 
 {
   bool bVar1;
@@ -591,14 +592,14 @@ int __cdecl LUI_IsMenuOpenAndVisible(LocalClientNum_t param_1,char *param_2)
       LUI_EnterCriticalSection("LUI_IsMenuOpenAndVisible");
       if (LUI_luaVM != (lua_State *)0x0) {
         iVar3 = 0;
-        iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+        iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
         pLVar4 = LUI_CoD_GetRootDataForController(iVar2);
         lua_getfield(LUI_luaVM,-0x2712,"LUI");
         lua_getfield(LUI_luaVM,-1,"roots");
         lua_getfield(LUI_luaVM,-1,pLVar4->name);
         lua_getfield(LUI_luaVM,-0x2712,"IsMenuOpenAndVisible");
         lua_pushvalue(LUI_luaVM,-2);
-        lua_pushstring(LUI_luaVM,param_2);
+        lua_pushstring(LUI_luaVM,menuName);
         iVar2 = LuaShared_PCall(LUI_luaVM,2,1);
         if (iVar2 == 0) {
           iVar2 = lua_type(LUI_luaVM,-1);
@@ -635,7 +636,7 @@ int __cdecl LUI_IsMenuOpenAndVisible(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_IsMenuInStack(LocalClientNum_t param_1,char *param_2)
+int __cdecl LUI_IsMenuInStack(LocalClientNum_t localClientNum,char *menuName)
 
 {
   int iVar1;
@@ -646,14 +647,14 @@ int __cdecl LUI_IsMenuInStack(LocalClientNum_t param_1,char *param_2)
     LUI_EnterCriticalSection("LUI_IsMenuInStack");
     if (LUI_luaVM != (lua_State *)0x0) {
       iVar2 = 0;
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar3 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
       lua_getfield(LUI_luaVM,-1,pLVar3->name);
       lua_getfield(LUI_luaVM,-0x2712,"IsMenuInStack");
       lua_pushvalue(LUI_luaVM,-2);
-      lua_pushstring(LUI_luaVM,param_2);
+      lua_pushstring(LUI_luaVM,menuName);
       iVar1 = LuaShared_PCall(LUI_luaVM,2,1);
       if (iVar1 == 0) {
         iVar1 = lua_type(LUI_luaVM,-1);
@@ -688,24 +689,24 @@ int __cdecl LUI_IsMenuInStack(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_GetVisibleMenu(LocalClientNum_t param_1,char (*param_2) [1024])
+int __cdecl LUI_GetVisibleMenu(LocalClientNum_t localClientNum,char (*outBuffer) [1024])
 
 {
   int iVar1;
   LUIRootData *pLVar2;
-  char *pcVar3;
+  char *src;
   ulong64 local_res10 [3];
   
-  if (param_2 == (char (*) [1024])0x0) {
+  if (outBuffer == (char (*) [1024])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x353,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  (*param_2)[0] = '\0';
+  (*outBuffer)[0] = '\0';
   if (LUI_luaVM != (lua_State *)0x0) {
     LUI_EnterCriticalSection("LUI_GetVisibleMenu");
     if (LUI_luaVM != (lua_State *)0x0) {
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar2 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
@@ -720,9 +721,9 @@ int __cdecl LUI_GetVisibleMenu(LocalClientNum_t param_1,char (*param_2) [1024])
           luaL_error(LUI_luaVM,
                      "Expecting a string on top of the stack after calling \'GetVisibleMenu\'\n");
         }
-        pcVar3 = lua_tolstring(LUI_luaVM,-1,local_res10);
-        if (pcVar3 != (char *)0x0) {
-          Core_strcpy(*param_2,0x400,pcVar3);
+        src = lua_tolstring(LUI_luaVM,-1,local_res10);
+        if (src != (char *)0x0) {
+          Core_strcpy(*outBuffer,0x400,src);
         }
         lua_settop(LUI_luaVM,-2);
       }
@@ -731,7 +732,7 @@ int __cdecl LUI_GetVisibleMenu(LocalClientNum_t param_1,char (*param_2) [1024])
       }
       lua_settop(LUI_luaVM,-4);
       LUI_LeaveCriticalSection();
-      return (int)((*param_2)[0] != '\0');
+      return (int)((*outBuffer)[0] != '\0');
     }
     LUI_LeaveCriticalSection();
   }
@@ -750,32 +751,34 @@ int __cdecl LUI_GetVisibleMenu(LocalClientNum_t param_1,char (*param_2) [1024])
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 int __cdecl
-LUI_GetPathToElement(LocalClientNum_t param_1,char *param_2,char *param_3,int *param_4,int param_5)
+LUI_GetPathToElement
+          (LocalClientNum_t localClientNum,char *tabElementID,char *buttonElementID,int *pathKeys,
+          int pathKeysLength)
 
 {
   int iVar1;
   int iVar2;
   LUIRootData *pLVar3;
   ulong64 uVar4;
-  char *pcVar5;
-  longlong lVar6;
-  int iVar7;
+  char *str;
+  longlong lVar5;
+  int iVar6;
   
   iVar1 = -1;
   if (LUI_luaVM != (lua_State *)0x0) {
     LUI_EnterCriticalSection("LUI_GetPathToElement");
     iVar1 = -1;
     if (LUI_luaVM != (lua_State *)0x0) {
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar3 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
       lua_getfield(LUI_luaVM,-1,pLVar3->name);
       lua_getfield(LUI_luaVM,-0x2712,"GetPathToElement");
       lua_pushvalue(LUI_luaVM,-2);
-      lua_pushstring(LUI_luaVM,param_2);
-      lua_pushstring(LUI_luaVM,param_3);
-      iVar7 = 1;
+      lua_pushstring(LUI_luaVM,tabElementID);
+      lua_pushstring(LUI_luaVM,buttonElementID);
+      iVar6 = 1;
       iVar1 = LuaShared_PCall(LUI_luaVM,3,1);
       if (iVar1 == 0) {
         iVar2 = lua_type(LUI_luaVM,-1);
@@ -787,22 +790,22 @@ LUI_GetPathToElement(LocalClientNum_t param_1,char *param_2,char *param_3,int *p
           iVar2 = lua_type(LUI_luaVM,-1);
           if (iVar2 == 5) {
             uVar4 = lua_objlen(LUI_luaVM,-1);
-            iVar1 = param_5;
-            if ((int)uVar4 < param_5) {
+            iVar1 = pathKeysLength;
+            if ((int)uVar4 < pathKeysLength) {
               iVar1 = (int)uVar4;
             }
             if (0 < iVar1) {
-              lVar6 = 0;
+              lVar5 = 0;
               do {
-                lua_pushinteger(LUI_luaVM,(longlong)iVar7);
+                lua_pushinteger(LUI_luaVM,(longlong)iVar6);
                 lua_gettable(LUI_luaVM,-2);
-                pcVar5 = lua_tolstring(LUI_luaVM,-1,(ulong64 *)0x0);
-                iVar2 = Com_Keys_StringToKeynum(pcVar5);
+                str = lua_tolstring(LUI_luaVM,-1,(ulong64 *)0x0);
+                iVar2 = Com_Keys_StringToKeynum(str);
                 lua_settop(LUI_luaVM,-2);
-                param_4[lVar6] = iVar2;
-                iVar7 = iVar7 + 1;
-                lVar6 = lVar6 + 1;
-              } while (lVar6 < iVar1);
+                pathKeys[lVar5] = iVar2;
+                iVar6 = iVar6 + 1;
+                lVar5 = lVar5 + 1;
+              } while (lVar5 < iVar1);
             }
           }
         }
@@ -830,7 +833,7 @@ LUI_GetPathToElement(LocalClientNum_t param_1,char *param_2,char *param_3,int *p
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_COD_GetSwatchIntColor(LocalClientNum_t param_1,char *param_2)
+int __cdecl LUI_COD_GetSwatchIntColor(LocalClientNum_t localClientNum,char *swatchPath)
 
 {
   int iVar1;
@@ -842,14 +845,14 @@ int __cdecl LUI_COD_GetSwatchIntColor(LocalClientNum_t param_1,char *param_2)
     LUI_EnterCriticalSection("LUI_COD_GetSwatchIntColor");
     if (LUI_luaVM != (lua_State *)0x0) {
       iVar3 = 0;
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar2 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
       lua_getfield(LUI_luaVM,-1,pLVar2->name);
       lua_getfield(LUI_luaVM,-0x2712,"GetSwatchIntColor");
       lua_pushvalue(LUI_luaVM,-2);
-      lua_pushstring(LUI_luaVM,param_2);
+      lua_pushstring(LUI_luaVM,swatchPath);
       iVar1 = LuaShared_PCall(LUI_luaVM,2,1);
       if (iVar1 == 0) {
         iVar1 = lua_isnumber(LUI_luaVM,-1);
@@ -885,7 +888,8 @@ int __cdecl LUI_COD_GetSwatchIntColor(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_COD_GetSwatchRGBColor(LocalClientNum_t param_1,char *param_2,vec3_t *param_3)
+void __cdecl
+LUI_COD_GetSwatchRGBColor(LocalClientNum_t localClientNum,char *swatchPath,vec3_t *rgbColor)
 
 {
   int iVar1;
@@ -897,14 +901,14 @@ void __cdecl LUI_COD_GetSwatchRGBColor(LocalClientNum_t param_1,char *param_2,ve
     LUI_EnterCriticalSection("LUI_COD_GetSwatchIntColor");
     if (LUI_luaVM != (lua_State *)0x0) {
       uVar3 = 0;
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar2 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
       lua_getfield(LUI_luaVM,-1,pLVar2->name);
       lua_getfield(LUI_luaVM,-0x2712,"GetSwatchIntColor");
       lua_pushvalue(LUI_luaVM,-2);
-      lua_pushstring(LUI_luaVM,param_2);
+      lua_pushstring(LUI_luaVM,swatchPath);
       iVar1 = LuaShared_PCall(LUI_luaVM,2,1);
       if (iVar1 == 0) {
         iVar1 = lua_isnumber(LUI_luaVM,-1);
@@ -928,9 +932,9 @@ void __cdecl LUI_COD_GetSwatchRGBColor(LocalClientNum_t param_1,char *param_2,ve
   }
   uVar3 = 0;
 LAB_142446d50:
-  param_3->v[0] = (float)((int)uVar3 >> 0x10 & 0xff) * 0.003921569;
-  param_3->v[1] = (float)((int)uVar3 >> 8 & 0xff) * 0.003921569;
-  param_3->v[2] = (float)(uVar3 & 0xff) * 0.003921569;
+  rgbColor->v[0] = (float)((int)uVar3 >> 0x10 & 0xff) * 0.003921569;
+  rgbColor->v[1] = (float)((int)uVar3 >> 8 & 0xff) * 0.003921569;
+  rgbColor->v[2] = (float)(uVar3 & 0xff) * 0.003921569;
   return;
 }
 
@@ -945,7 +949,7 @@ LAB_142446d50:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_IsTopLocalSignInMenu(LocalClientNum_t param_1)
+int __cdecl LUI_IsTopLocalSignInMenu(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -956,7 +960,7 @@ int __cdecl LUI_IsTopLocalSignInMenu(LocalClientNum_t param_1)
     LUI_EnterCriticalSection("LUI_IsTopLocalSignInMenu");
     if (LUI_luaVM != (lua_State *)0x0) {
       iVar2 = 0;
-      iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
       pLVar3 = LUI_CoD_GetRootDataForController(iVar1);
       lua_getfield(LUI_luaVM,-0x2712,"LUI");
       lua_getfield(LUI_luaVM,-1,"roots");
@@ -1091,20 +1095,20 @@ int __cdecl LUI_CanSignoutSplitscreenPlayer(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Restart(bool param_1)
+void __cdecl LUI_CoD_Restart(bool errorRecovery)
 
 {
-  bool bVar1;
-  LocalClientNum_t LVar2;
+  bool frontend;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_Keys_RemoveCatcher(LVar2,-0x41);
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-  } while ((int)LVar2 < 2);
+    CL_Keys_RemoveCatcher(localClientNum,-0x41);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   LUI_CoD_Shutdown();
-  bVar1 = Com_FrontEnd_IsInFrontEnd();
-  LUI_CoD_Init(bVar1,param_1);
+  frontend = Com_FrontEnd_IsInFrontEnd();
+  LUI_CoD_Init(frontend,errorRecovery);
   return;
 }
 
@@ -1295,25 +1299,25 @@ void __cdecl LUI_CoD_RefCountReport_f(void)
 void __cdecl LUI_CoD_CollectGarbage_f(void)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
+  lua_State *L;
+  bool bVar1;
   
-  plVar1 = LUI_luaVM;
+  L = LUI_luaVM;
   if (LUI_luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xb24,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
   LUI_EnterCriticalSection("LUI_CoD_CollectGarbage");
-  bVar2 = Sys_InCriticalSection(CRITSECT_LUI);
-  if (!bVar2) {
+  bVar1 = Sys_InCriticalSection(CRITSECT_LUI);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xb29,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_LUI ))","%s");
   }
-  lua_gc(plVar1,2,0);
-  lua_gc(plVar1,2,0);
-  lua_gc(plVar1,2,0);
+  lua_gc(L,2,0);
+  lua_gc(L,2,0);
+  lua_gc(L,2,0);
   LUI_LeaveCriticalSection();
   LUI_PostGC();
   s_lowMemoryWarning = false;
@@ -1330,9 +1334,9 @@ void __cdecl LUI_CoD_AttachDebugger(void)
 {
   longlong lVar1;
   int iVar2;
-  char *pcVar3;
+  char *formatString;
+  ulong64 uVar3;
   ulong64 uVar4;
-  ulong64 uVar5;
   
   LUI_EnterCriticalSection("LUI_CoD_AttachDebugger");
   if (s_lui_lastDebuggerHostAddress[0] == '\0') goto LAB_142447515;
@@ -1340,20 +1344,20 @@ void __cdecl LUI_CoD_AttachDebugger(void)
   lua_getfield(LUI_luaVM,-0x2712,"mobdebug");
   lua_getfield(LUI_luaVM,-1,"start");
   lua_remove(LUI_luaVM,-2);
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while (s_lui_lastDebuggerHostAddress[lVar1] != '\0');
-  lua_pushlstring(LUI_luaVM,s_lui_lastDebuggerHostAddress,uVar4);
-  uVar5 = 0xffffffffffffffff;
+  lua_pushlstring(LUI_luaVM,s_lui_lastDebuggerHostAddress,uVar3);
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while (s_lui_lastDebuggerPort[lVar1] != '\0');
-  lua_pushlstring(LUI_luaVM,s_lui_lastDebuggerPort,uVar4);
+  lua_pushlstring(LUI_luaVM,s_lui_lastDebuggerPort,uVar3);
   iVar2 = LuaShared_PCall(LUI_luaVM,2,1);
   if (iVar2 != 0) {
     LUI_ReportError("Problem with trying to invoke dev.mobdebug.start() from code.",LUI_luaVM);
@@ -1363,14 +1367,14 @@ void __cdecl LUI_CoD_AttachDebugger(void)
   iVar2 = lua_type(LUI_luaVM,-1);
   if (iVar2 == 1) {
     iVar2 = lua_toboolean(LUI_luaVM,-1);
-    pcVar3 = "Debugger attached.\n";
+    formatString = "Debugger attached.\n";
     if (iVar2 != 1) goto LAB_1424474f8;
   }
   else {
 LAB_1424474f8:
-    pcVar3 = "Error attaching debugger.\n";
+    formatString = "Error attaching debugger.\n";
   }
-  LUI_Interface_DebugPrint(pcVar3);
+  LUI_Interface_DebugPrint(formatString);
   lua_settop(LUI_luaVM,-2);
 LAB_142447515:
   LUI_LeaveCriticalSection();
@@ -1384,8 +1388,8 @@ void __cdecl LUI_CoD_AttachDebugger_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *src;
+  char *src_00;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
@@ -1393,10 +1397,10 @@ void __cdecl LUI_CoD_AttachDebugger_f(void)
     return;
   }
   LUI_EnterCriticalSection("LUI_CoD_AttachDebugger_f");
-  pcVar2 = Cmd_Argv(1);
-  pcVar3 = Cmd_Argv(2);
-  Core_strcpy(s_lui_lastDebuggerHostAddress,0x40,pcVar2);
-  Core_strcpy(s_lui_lastDebuggerPort,0x10,pcVar3);
+  src = Cmd_Argv(1);
+  src_00 = Cmd_Argv(2);
+  Core_strcpy(s_lui_lastDebuggerHostAddress,0x40,src);
+  Core_strcpy(s_lui_lastDebuggerPort,0x10,src_00);
   LUI_CoD_AttachDebugger();
   LUI_LeaveCriticalSection();
   return;
@@ -1559,15 +1563,15 @@ void __cdecl LUI_CoD_DumpAllocatedElements_f(void)
 void __cdecl LUI_CoD_RunTests_f(void)
 
 {
-  lua_State *plVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  lua_State *luaVM;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
   
   LUI_LoadLuaFile("menus.LUITest",LUI_luaVM);
-  plVar1 = LUI_luaVM;
-  LVar2 = Cmd_LocalClientNum();
-  iVar3 = CL_Mgr_GetControllerFromClient(LVar2);
-  LUI_AddMenu(iVar3,"LUITest",plVar1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_AddMenu(controllerIndex,"LUITest",luaVM);
   return;
 }
 
@@ -1587,15 +1591,15 @@ void __cdecl LUI_CoD_CloseAll_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t clientNum;
+  int iVar2;
   
-  LVar2 = Cmd_LocalClientNum();
+  clientNum = Cmd_LocalClientNum();
   if ((s_luaInFrontend == false) &&
-     (iVar3 = CL_Mgr_GetControllerFromClient(LVar2), s_rootData[iVar3].inUse == false)) {
+     (iVar2 = CL_Mgr_GetControllerFromClient(clientNum), s_rootData[iVar2].inUse == false)) {
     return;
   }
-  bVar1 = LUI_BeginEvent(LVar2,"closeallmenus",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(clientNum,"closeallmenus",LUI_luaVM);
   if (!bVar1) {
     return;
   }
@@ -1613,22 +1617,22 @@ void __cdecl LUI_CoD_CloseAll_f(void)
 void __cdecl LUI_CoD_OpenMenu_f(void)
 
 {
-  lua_State *plVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
+  lua_State *luaVM;
+  int iVar1;
+  LocalClientNum_t clientNum;
+  char *menuName;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 != 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 != 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Incorrect number of arguments for \"%s\".\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  plVar1 = LUI_luaVM;
-  LVar3 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-  LUI_RestoreMenu(iVar2,pcVar4,0,0,plVar1);
+  menuName = Cmd_Argv(1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_RestoreMenu(iVar1,menuName,0,0,luaVM);
   return;
 }
 
@@ -1641,22 +1645,22 @@ void __cdecl LUI_CoD_OpenMenu_f(void)
 void __cdecl LUI_CoD_OpenPopup_f(void)
 
 {
-  lua_State *plVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
+  lua_State *luaVM;
+  int iVar1;
+  LocalClientNum_t clientNum;
+  char *menuName;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 != 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 != 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Incorrect number of arguments for \"%s\".\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  plVar1 = LUI_luaVM;
-  LVar3 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-  LUI_RestorePopup(iVar2,pcVar4,0,plVar1);
+  menuName = Cmd_Argv(1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_RestorePopup(iVar1,menuName,0,luaVM);
   return;
 }
 
@@ -1669,22 +1673,22 @@ void __cdecl LUI_CoD_OpenPopup_f(void)
 void __cdecl LUI_CoD_OpenModalPopup_f(void)
 
 {
-  lua_State *plVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
+  lua_State *luaVM;
+  int iVar1;
+  LocalClientNum_t clientNum;
+  char *menuName;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 != 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 != 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Incorrect number of arguments for \"%s\".\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  plVar1 = LUI_luaVM;
-  LVar3 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-  LUI_OpenModalPopup(iVar2,pcVar4,plVar1);
+  menuName = Cmd_Argv(1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_OpenModalPopup(iVar1,menuName,luaVM);
   return;
 }
 
@@ -1697,14 +1701,14 @@ void __cdecl LUI_CoD_OpenModalPopup_f(void)
 void __cdecl LUI_CoD_LeaveMenu_f(void)
 
 {
-  lua_State *plVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  lua_State *luaVM;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
   
-  plVar1 = LUI_luaVM;
-  LVar2 = Cmd_LocalClientNum();
-  iVar3 = CL_Mgr_GetControllerFromClient(LVar2);
-  LUI_LeaveMenu(iVar3,plVar1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_LeaveMenu(controllerIndex,luaVM);
   return;
 }
 
@@ -1717,22 +1721,22 @@ void __cdecl LUI_CoD_LeaveMenu_f(void)
 void __cdecl LUI_CoD_LeaveMenuByName_f(void)
 
 {
-  lua_State *plVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
+  lua_State *luaVM;
+  int iVar1;
+  LocalClientNum_t clientNum;
+  char *menuName;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 1) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 1) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  plVar1 = LUI_luaVM;
-  LVar3 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-  LUI_LeaveMenuByName(iVar2,pcVar4,0,plVar1);
+  menuName = Cmd_Argv(1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_LeaveMenuByName(iVar1,menuName,0,luaVM);
   return;
 }
 
@@ -1745,22 +1749,22 @@ void __cdecl LUI_CoD_LeaveMenuByName_f(void)
 void __cdecl LUI_CoD_RestoreMenu_f(void)
 
 {
-  lua_State *plVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
+  lua_State *luaVM;
+  int iVar1;
+  LocalClientNum_t clientNum;
+  char *menuName;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 1) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 1) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  plVar1 = LUI_luaVM;
-  LVar3 = Cmd_LocalClientNum();
-  iVar2 = CL_Mgr_GetControllerFromClient(LVar3);
-  LUI_RestoreMenu(iVar2,pcVar4,0,0,plVar1);
+  menuName = Cmd_Argv(1);
+  luaVM = LUI_luaVM;
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+  LUI_RestoreMenu(iVar1,menuName,0,0,luaVM);
   return;
 }
 
@@ -1779,19 +1783,19 @@ void __cdecl LUI_CoD_RestoreMenu_f(void)
 void __cdecl LUI_CoD_Reload_f(void)
 
 {
-  bool bVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
+  bool frontend;
+  int iVar1;
+  LocalClientNum_t localClientNum;
   
-  bVar1 = Com_FrontEnd_IsInFrontEnd();
-  LVar3 = LOCAL_CLIENT_0;
+  frontend = Com_FrontEnd_IsInFrontEnd();
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_Keys_RemoveCatcher(LVar3,-0x41);
-    LVar3 = LVar3 + LOCAL_CLIENT_1;
-  } while ((int)LVar3 < 2);
+    CL_Keys_RemoveCatcher(localClientNum,-0x41);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   LUI_CoD_SaveMenuStack();
   LUI_CoD_Shutdown();
-  LUI_CoD_Init(bVar1,false);
+  LUI_CoD_Init(frontend,false);
   if (s_luaDebugMemory.luiMenuStackCharLen != 0) {
     LUI_EnterCriticalSection("LUI_CoD_RestoreMenuStack");
     lua_getfield(LUI_luaVM,-0x2712,"LUI");
@@ -1801,14 +1805,14 @@ void __cdecl LUI_CoD_Reload_f(void)
     lua_pushvalue(LUI_luaVM,-2);
     lua_pushlstring(LUI_luaVM,s_luaDebugMemory.luiMenuStackReloadScratch,
                     (ulonglong)s_luaDebugMemory.luiMenuStackCharLen);
-    iVar2 = LuaShared_PCall(LUI_luaVM,2,0);
-    if (iVar2 != 0) {
+    iVar1 = LuaShared_PCall(LUI_luaVM,2,0);
+    if (iVar1 != 0) {
       LUI_ReportError("Error while restoring menu stack",LUI_luaVM);
     }
     s_luaDebugMemory.luiMenuStackCharLen = 0;
     lua_settop(LUI_luaVM,-4);
-    iVar2 = lua_gettop(LUI_luaVM);
-    if (iVar2 != 0) {
+    iVar1 = lua_gettop(LUI_luaVM);
+    if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x528,
                          ASSERT_TYPE_ASSERT,"(lua_gettop( LUI_luaVM ) == 0)","%s");
@@ -1896,17 +1900,17 @@ LAB_1424580c0:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_CloseAll(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_CloseAll(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   
   if ((!s_luaInFrontend) &&
-     (iVar2 = CL_Mgr_GetControllerFromClient(param_1), s_rootData[iVar2].inUse == false)) {
+     (iVar2 = CL_Mgr_GetControllerFromClient(localClientNum), s_rootData[iVar2].inUse == false)) {
     return;
   }
-  bVar1 = LUI_BeginEvent(param_1,"closeallmenus",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"closeallmenus",LUI_luaVM);
   if (!bVar1) {
     return;
   }
@@ -1952,21 +1956,21 @@ void __cdecl LUI_CoD_MarkMyChangesLoad(void)
 void __cdecl LUI_CoD_HandleMyChangesLoad(void)
 
 {
-  bool bVar1;
-  LocalClientNum_t LVar2;
+  bool frontend;
+  LocalClientNum_t localClientNum;
   
   if ((s_loadingMychanges) && (s_unloadedLuaAsset)) {
     Com_PrintWarning(0xd,
                      "LUI: Basic restart of LUI since mychanges forced an unload of the script vm, run \'luiReload\' to restore fully"
                     );
-    LVar2 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     do {
-      CL_Keys_RemoveCatcher(LVar2,-0x41);
-      LVar2 = LVar2 + LOCAL_CLIENT_1;
-    } while ((int)LVar2 < 2);
+      CL_Keys_RemoveCatcher(localClientNum,-0x41);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
     LUI_CoD_Shutdown();
-    bVar1 = Com_FrontEnd_IsInFrontEnd();
-    LUI_CoD_Init(bVar1,false);
+    frontend = Com_FrontEnd_IsInFrontEnd();
+    LUI_CoD_Init(frontend,false);
   }
   s_loadingMychanges = false;
   s_unloadedLuaAsset = false;
@@ -1984,13 +1988,13 @@ void __cdecl LUI_CoD_HandleMyChangesLoad(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_ClearWorldBlur(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_ClearWorldBlur(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
   s_fullscreenRootData.worldBlurRadius = 0.0;
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
   s_rootData[iVar1].worldBlurRadius = 0.0;
   return;
 }
@@ -2006,13 +2010,13 @@ void __cdecl LUI_CoD_ClearWorldBlur(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-float __cdecl LUI_CoD_GetWorldBlurForLocalClient(LocalClientNum_t param_1)
+float __cdecl LUI_CoD_GetWorldBlurForLocalClient(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   auVar1 = vcmpss_avx(ZEXT416((uint)s_rootData[iVar2].worldBlurRadius),
                       ZEXT416((uint)s_fullscreenRootData.worldBlurRadius),1);
   auVar1 = vblendvps_avx(ZEXT416((uint)s_rootData[iVar2].worldBlurRadius),
@@ -2043,18 +2047,18 @@ GfxImage * __cdecl LUI_CoD_GetSpinnerMaterial(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-tmat44_t<vec4_t> * __cdecl LUI_CoD_GetParallaxOffsetForLocalClient(LocalClientNum_t param_1)
+tmat44_t<vec4_t> * __cdecl LUI_CoD_GetParallaxOffsetForLocalClient(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  LUIRootData *pLVar2;
+  int controllerIndex;
+  LUIRootData *pLVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-  pLVar2 = LUI_CoD_GetRootDataForController(iVar1);
-  if (pLVar2->parallaxSource == NONE) {
-    LUI_Matrix_LoadIdentity(&pLVar2->parallaxMatrix);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  pLVar1 = LUI_CoD_GetRootDataForController(controllerIndex);
+  if (pLVar1->parallaxSource == NONE) {
+    LUI_Matrix_LoadIdentity(&pLVar1->parallaxMatrix);
   }
-  return &pLVar2->parallaxMatrix;
+  return &pLVar1->parallaxMatrix;
 }
 
 
@@ -2107,25 +2111,25 @@ void __cdecl LUI_CoD_RegisterRemoteCommands(void)
 // global s_LUIAllocationsThisFrame 15452b54c HighGlobal int (4)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-void * __cdecl LuiAlloc(void *param_1,void *param_2,ulong64 param_3,ulong64 param_4)
+void * __cdecl LuiAlloc(void *ud,void *ptr,ulong64 osize,ulong64 nsize)
 
 {
   void *pvVar1;
   
-  s_tlsf_lua.currentLuaMemoryUsed = s_tlsf_lua.currentLuaMemoryUsed + (param_4 - param_3);
-  if (param_4 == 0) {
-    if (param_2 != (void *)0x0) {
-      tlsf_free(s_tlsf_lua.tlsf,param_2);
+  s_tlsf_lua.currentLuaMemoryUsed = s_tlsf_lua.currentLuaMemoryUsed + (nsize - osize);
+  if (nsize == 0) {
+    if (ptr != (void *)0x0) {
+      tlsf_free(s_tlsf_lua.tlsf,ptr);
       return (void *)0x0;
     }
-    if (param_3 == 0) {
+    if (osize == 0) {
       return (void *)0x0;
     }
   }
-  else if ((param_2 == (void *)0x0) || (param_3 == 0)) {
-    if (param_4 != 0) {
+  else if ((ptr == (void *)0x0) || (osize == 0)) {
+    if (nsize != 0) {
       s_LUIAllocationsThisFrame = s_LUIAllocationsThisFrame + 1;
-      pvVar1 = tlsf_malloc(s_tlsf_lua.tlsf,param_4);
+      pvVar1 = tlsf_malloc(s_tlsf_lua.tlsf,nsize);
       if (pvVar1 != (void *)0x0) {
         return pvVar1;
       }
@@ -2137,13 +2141,13 @@ void * __cdecl LuiAlloc(void *param_1,void *param_2,ulong64 param_3,ulong64 para
       LUI_EmergencyFullGC(LUI_luaVM,
                           "LuiAlloc - Emergency GC - Memory Bytes Available: %u - Memory Bytes Requested: %zu \n"
                          );
-      pvVar1 = tlsf_malloc(s_tlsf_lua.tlsf,param_4);
+      pvVar1 = tlsf_malloc(s_tlsf_lua.tlsf,nsize);
       return pvVar1;
     }
   }
-  else if (param_4 != 0) {
+  else if (nsize != 0) {
     s_LUIAllocationsThisFrame = s_LUIAllocationsThisFrame + 1;
-    pvVar1 = tlsf_realloc(s_tlsf_lua.tlsf,param_2,param_4);
+    pvVar1 = tlsf_realloc(s_tlsf_lua.tlsf,ptr,nsize);
     return pvVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -2240,8 +2244,8 @@ void __cdecl LUI_CoD_ShutdownAndFreeExtraFrontendMemory(void)
 
 void __cdecl
 LUI_CoD_AdjustRootAspectRatio
-          (float param_1,float param_2,float param_3,float param_4,float *param_5,float *param_6,
-          tmat44_t<vec4_t> *param_7)
+          (float left,float top,float right,float bottom,float *topResult,float *bottomResult,
+          tmat44_t<vec4_t> *projectionMatrixResult)
 
 {
   uint uVar1;
@@ -2253,14 +2257,14 @@ LUI_CoD_AdjustRootAspectRatio
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar4 = (param_3 - param_1) / (param_4 - param_2);
+  fVar4 = (right - left) / (bottom - top);
   if (fVar4 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x822,
                        ASSERT_TYPE_ASSERT,"(aspectRatio > 0.0f)","%s");
   }
-  *param_5 = param_2;
-  *param_6 = param_4;
+  *topResult = top;
+  *bottomResult = bottom;
   FinitePerspectiveMatrix(fVar4 * 0.26602155,0.26602155,2.0,100.0,&local_c8);
   uVar3 = 0;
   do {
@@ -2289,7 +2293,7 @@ LUI_CoD_AdjustRootAspectRatio
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
       uVar1 = uVar1 + 1;
-      *(undefined4 *)((longlong)param_7 + lVar2 * 4 + (longlong)(int)uVar3 * 0x10) =
+      *(undefined4 *)((longlong)projectionMatrixResult + lVar2 * 4 + (longlong)(int)uVar3 * 0x10) =
            *(undefined4 *)((longlong)&local_c8 + (longlong)(int)uVar3 * 4 + lVar2 * 0x10);
     } while (uVar1 < 4);
     uVar3 = uVar3 + 1;
@@ -2321,44 +2325,44 @@ LUI_CoD_AdjustRootAspectRatio
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-LUI_CoD_CreateRoot(LUIRootData *param_1,float param_2,float param_3,float param_4,float param_5,
-                  int param_6)
+LUI_CoD_CreateRoot(LUIRootData *rootData,float left,float top,float right,float bottom,
+                  int controllerIndex)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t clientNum;
+  int iVar1;
   undefined1 in_register_00001244 [60];
-  float fVar3;
-  undefined1 auVar4 [64];
+  float left_00;
+  undefined1 auVar2 [64];
   float local_res18 [4];
   
-  auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
-  auVar4 = ZEXT1664(auVar4._0_16_);
-  local_res18[0] = param_3;
-  if (param_1 == (LUIRootData *)0xffffffffffffff40) {
+  auVar2._4_60_ = in_register_00001244;
+  auVar2._0_4_ = left;
+  auVar2 = ZEXT1664(auVar2._0_16_);
+  local_res18[0] = top;
+  if (rootData == (LUIRootData *)0xffffffffffffff40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x833,
                        ASSERT_TYPE_ASSERT,"(rootData->name)","%s");
   }
-  param_1->forceFullscreen = false;
-  param_1->inUse = true;
+  rootData->forceFullscreen = false;
+  rootData->inUse = true;
   LUI_CoD_AdjustRootAspectRatio
-            (param_2,param_3,param_4,param_5,local_res18,&param_5,&param_1->projectionMatrix);
-  LVar1 = LOCAL_CLIENT_INVALID;
-  if (-1 < param_6) {
-    LVar1 = CL_Mgr_GetClientFromController(param_6);
+            (left,top,right,bottom,local_res18,&bottom,&rootData->projectionMatrix);
+  clientNum = LOCAL_CLIENT_INVALID;
+  if (-1 < controllerIndex) {
+    clientNum = CL_Mgr_GetClientFromController(controllerIndex);
   }
-  fVar3 = auVar4._0_4_;
+  left_00 = auVar2._0_4_;
   if (s_luaInFrontend == false) {
-    iVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-    fVar3 = auVar4._0_4_;
-    if (s_rootData[iVar2].inUse != false) goto LAB_142448331;
+    iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+    left_00 = auVar2._0_4_;
+    if (s_rootData[iVar1].inUse != false) goto LAB_142448331;
   }
-  LVar1 = LOCAL_CLIENT_INVALID;
+  clientNum = LOCAL_CLIENT_INVALID;
 LAB_142448331:
-  s_currentLocalClientRoot = LVar1;
-  LUI_CreateRoot(param_6,param_1,fVar3,local_res18[0],param_4,param_5,
+  s_currentLocalClientRoot = clientNum;
+  LUI_CreateRoot(controllerIndex,rootData,left_00,local_res18[0],right,bottom,
                  cls.vidConfig.aspectRatioDisplayPixel,LUI_luaVM);
   return;
 }
@@ -2374,21 +2378,20 @@ LAB_142448331:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl
-LUI_CoD_ResizeRoot(LUIRootData *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl LUI_CoD_ResizeRoot(LUIRootData *rootData,float left,float top,float right,float bottom)
 
 {
   float local_res18 [4];
   
-  local_res18[0] = param_3;
-  if (param_1->name == (char *)0x0) {
+  local_res18[0] = top;
+  if (rootData->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x846,
                        ASSERT_TYPE_ASSERT,"(rootData->name)","%s");
   }
   LUI_CoD_AdjustRootAspectRatio
-            (param_2,param_3,param_4,param_5,local_res18,&param_5,&param_1->projectionMatrix);
-  LUI_Resize(param_1->name,param_2,local_res18[0],param_4,param_5,1.0,LUI_luaVM);
+            (left,top,right,bottom,local_res18,&bottom,&rootData->projectionMatrix);
+  LUI_Resize(rootData->name,left,local_res18[0],right,bottom,1.0,LUI_luaVM);
   return;
 }
 
@@ -2410,7 +2413,7 @@ LUI_CoD_ResizeRoot(LUIRootData *param_1,float param_2,float param_3,float param_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_MakeClientRootFullscreen(int param_1)
+void __cdecl LUI_CoD_MakeClientRootFullscreen(int controllerIndex)
 
 {
   ulonglong uVar1;
@@ -2418,8 +2421,8 @@ void __cdecl LUI_CoD_MakeClientRootFullscreen(int param_1)
   
   uVar1 = (ulonglong)cls.vidConfig.displayHeight;
   uVar2 = (ulonglong)cls.vidConfig.displayWidth;
-  s_rootData[param_1].forceFullscreen = true;
-  LUI_CoD_ResizeRoot(s_rootData + param_1,0.0,0.0,(float)uVar2,(float)uVar1);
+  s_rootData[controllerIndex].forceFullscreen = true;
+  LUI_CoD_ResizeRoot(s_rootData + controllerIndex,0.0,0.0,(float)uVar2,(float)uVar1);
   return;
 }
 
@@ -2441,26 +2444,26 @@ void __cdecl LUI_CoD_MakeClientRootFullscreen(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_MakeClientRootSplitscreen(int param_1)
+void __cdecl LUI_CoD_MakeClientRootSplitscreen(int controllerIndex)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  ClientViewParams *pCVar3;
-  float fVar4;
-  float fVar5;
+  LocalClientNum_t localClientNum;
+  ClientViewParams *pCVar2;
+  float right;
+  float bottom;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  pCVar3 = CG_GetLocalClientViewParams(LVar2);
-  fVar4 = (float)cls.vidConfig.displayWidth * pCVar3->width;
-  fVar5 = (float)cls.vidConfig.displayHeight * pCVar3->height;
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  pCVar2 = CG_GetLocalClientViewParams(localClientNum);
+  right = (float)cls.vidConfig.displayWidth * pCVar2->width;
+  bottom = (float)cls.vidConfig.displayHeight * pCVar2->height;
   bVar1 = LUI_CoD_UsingSplitscreenUpscaling();
   if (bVar1) {
-    fVar4 = fVar4 * 1.6666666;
-    fVar5 = fVar5 * 1.6666666;
+    right = right * 1.6666666;
+    bottom = bottom * 1.6666666;
   }
-  s_rootData[param_1].forceFullscreen = false;
-  LUI_CoD_ResizeRoot(s_rootData + param_1,0.0,0.0,fVar4,fVar5);
+  s_rootData[controllerIndex].forceFullscreen = false;
+  LUI_CoD_ResizeRoot(s_rootData + controllerIndex,0.0,0.0,right,bottom);
   return;
 }
 
@@ -2472,44 +2475,44 @@ lua_State * __cdecl LUI_CoD_CreateVM(void)
 
 {
   int iVar1;
-  lua_State *plVar2;
+  lua_State *L;
   
   LUI_Interface_DebugPrint("%s\n");
-  plVar2 = lua_newstate(LuiAlloc,(void *)0x0);
-  if (plVar2 == (lua_State *)0x0) {
+  L = lua_newstate(LuiAlloc,(void *)0x0);
+  if (L == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x86d,
                        ASSERT_TYPE_ASSERT,"(newState)","%s");
   }
   truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
   LUI_Interface_DebugPrint("  lua_newstate() [Lua Memory used: %d KB]\n");
-  luaL_openlibs(plVar2);
+  luaL_openlibs(L);
   truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
   LUI_Interface_DebugPrint("  luaL_openlibs() [Lua Memory used: %d KB]\n");
-  LuaCoD_SetLuaLoader(plVar2);
+  LuaCoD_SetLuaLoader(L);
   truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
   LUI_Interface_DebugPrint("  LuaCoD_SetLuaLoader() [Lua Memory used: %d KB]\n");
-  LUI_CoD_RegisterModules(plVar2);
+  LUI_CoD_RegisterModules(L);
   truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
   LUI_Interface_DebugPrint("  LUI_CoD_RegisterModules() [Lua Memory used: %d KB]\n");
-  lua_getfield(plVar2,-0x2712,"package");
-  lua_getfield(plVar2,-1,"preload");
-  lua_pushcclosure(plVar2,luaopen_socket_core,0);
-  lua_setfield(plVar2,-2,"socket.core");
-  lua_settop(plVar2,-3);
-  iVar1 = lua_gettop(plVar2);
+  lua_getfield(L,-0x2712,"package");
+  lua_getfield(L,-1,"preload");
+  lua_pushcclosure(L,luaopen_socket_core,0);
+  lua_setfield(L,-2,"socket.core");
+  lua_settop(L,-3);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x882,
                        ASSERT_TYPE_ASSERT,"(lua_gettop( newState ) == 0)","%s");
   }
-  return plVar2;
+  return L;
 }
 
 
 // 1424487E0  LUI_CoD_DestroyVM  (lui/lui_cod.cpp:2185)
 
-void __cdecl LUI_CoD_DestroyVM(lua_State *param_1)
+void __cdecl LUI_CoD_DestroyVM(lua_State *luaVm)
 
 {
   return;
@@ -2520,7 +2523,7 @@ void __cdecl LUI_CoD_DestroyVM(lua_State *param_1)
 // global live_qos_maxprobeconnections 156440d50 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 156440d50 40 1
 
-void __cdecl LUI_CoD_EnableBackgroundDownload(bool param_1)
+void __cdecl LUI_CoD_EnableBackgroundDownload(bool enabled)
 
 {
   if (live_qos_maxprobeconnections == (dvar_t *)0x0) {
@@ -2528,7 +2531,7 @@ void __cdecl LUI_CoD_EnableBackgroundDownload(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x8ae,
                        ASSERT_TYPE_ASSERT,"(live_qos_maxprobeconnections)","%s");
   }
-  if (param_1) {
+  if (enabled) {
     Windows::Xbox::Networking::QualityOfService::ConfigureQualityOfService
               ((live_qos_maxprobeconnections->current).unsignedInt,false,false);
   }
@@ -2635,21 +2638,21 @@ undefined8 `LUI_CoD_EnableBackgroundDownload'::__l1::catch_0(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Init(bool param_1,bool param_2)
+void __cdecl LUI_CoD_Init(bool frontend,bool errorRecovery)
 
 {
   dvar_t *pdVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  GameModeType GVar4;
+  lua_State *luaVM;
+  bool bVar2;
+  GameModeType GVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  Material *pMVar7;
-  XAssetHeader XVar8;
-  char *pcVar9;
-  char *pcVar10;
-  longlong lVar11;
-  longlong lVar12;
+  Material *pMVar6;
+  XAssetHeader XVar7;
+  char *pcVar8;
+  char *arg0;
+  longlong lVar9;
+  longlong lVar10;
   undefined1 auStackY_168 [32];
   char local_c8 [128];
   ulonglong local_48;
@@ -2693,31 +2696,31 @@ void __cdecl LUI_CoD_Init(bool param_1,bool param_2)
   if ((pdVar1->current).enabled == false) {
     return;
   }
-  if ((param_1) && (bVar3 = Sys_IsPLMHotLoadActive(), bVar3)) {
+  if ((frontend) && (bVar2 = Sys_IsPLMHotLoadActive(), bVar2)) {
     return;
   }
-  lVar11 = 0;
-  lVar12 = 0x48;
+  lVar9 = 0;
+  lVar10 = 0x48;
   do {
-    pMVar7 = Material_Register(*(char **)((longlong)s_luiMaterialNames + lVar11),IMAGE_TRACK_UI);
-    *(Material **)((longlong)s_luiMaterials + lVar11) = pMVar7;
-    lVar11 = lVar11 + 8;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    pMVar6 = Material_Register(*(char **)((longlong)s_luiMaterialNames + lVar9),IMAGE_TRACK_UI);
+    *(Material **)((longlong)s_luiMaterials + lVar9) = pMVar6;
+    lVar9 = lVar9 + 8;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
   s_luiCinematicMaterial = Material_Register("cinematic",IMAGE_TRACK_UI);
   s_luiCinematicMP4Material = Material_Register("cinematic_mp4",IMAGE_TRACK_UI);
   s_luiCalibrationPassthruMaterial = Material_Register("ui_calibration_passthru",IMAGE_TRACK_UI);
   s_luiCalibrationDisplayMappingMaterial =
        Material_Register("ui_calibration_display_mapped",IMAGE_TRACK_UI);
-  XVar8 = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,"ui/LUIStartup.lua",0);
-  if (XVar8.physicsLibrary == (PhysicsLibrary *)0x0) {
+  XVar7 = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,"ui/LUIStartup.lua",0);
+  if (XVar7.physicsLibrary == (PhysicsLibrary *)0x0) {
     Sys_Error((ObfuscateErrorText)0x144465028);
     return;
   }
-  LUI_CoD_EnableBackgroundDownload(param_1);
-  if (!param_2) {
+  LUI_CoD_EnableBackgroundDownload(frontend);
+  if (!errorRecovery) {
     LUI_Model_UnsubscribeAndFreeInGameModel();
-    if (!param_1) {
+    if (!frontend) {
       LUI_Model_UnsubscribeAndFreeFrontendModel();
     }
     LUI_Model_ResetSubscriptions();
@@ -2727,32 +2730,32 @@ void __cdecl LUI_CoD_Init(bool param_1,bool param_2)
   s_luaInInitProcess = true;
   s_canRunGCTask = true;
   s_prevQuickInventoryDownInput = -1;
-  s_luaInFrontend = param_1;
+  s_luaInFrontend = frontend;
   LUI_DefaultMaterial = Image_Register("$white",IMAGE_TRACK_UI);
   s_spinnerMaterial = Image_Register("spinner_streamer",IMAGE_TRACK_UI);
   LUI_DefaultFont = R_RegisterFont("fonts/fira_mono_regular.ttf",0xe);
-  bVar3 = true;
+  bVar2 = true;
   if (s_luaInFrontend != false) {
-    iVar5 = Sys_Milliseconds();
+    iVar4 = Sys_Milliseconds();
     do {
       if (s_luaExtraFrontendMemory != (void *)0x0) goto LAB_14244e1b1;
       Sys_CheckQuitRequest();
       Sys_Sleep(3);
-      iVar6 = Sys_Milliseconds();
-    } while (iVar6 - iVar5 < 0x4e21);
-    bVar3 = false;
+      iVar5 = Sys_Milliseconds();
+    } while (iVar5 - iVar4 < 0x4e21);
+    bVar2 = false;
 LAB_14244e1b1:
     Sys_Milliseconds();
     Com_Printf(0xd,"LUI: Waited for %d ms for frontend memory to be allocated\n");
-    if (!bVar3) {
+    if (!bVar2) {
       LUI_LeaveCriticalSection();
       Sys_Error((ObfuscateErrorText)0x144465078);
       return;
     }
   }
   LUI_Interface_DebugPrint("%s\n");
-  bVar3 = LUI_CoD_IsEnabled();
-  if (bVar3) {
+  bVar2 = LUI_CoD_IsEnabled();
+  if (bVar2) {
     if (s_luaMemory == (void *)0x0) {
       LUI_Interface_DebugPrint("LUI memory: Allocating main LUI memory: %u\n");
       s_luaMainAllocationSize = 0x4000000;
@@ -2774,8 +2777,8 @@ LAB_14244e1b1:
     s_luaTlsfDebugMemoryPool = tlsf_add_pool(s_tlsf_lua.tlsf,s_luaDebugMemory.debuggerMem,0xa00000);
   }
   LUI_Init(LUI_CoD_CreateVM,LUI_CoD_DestroyVM);
-  XVar8 = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,"ui/LUIStartup.lua",0);
-  if (((XVar8.physicsLibrary != (PhysicsLibrary *)0x0) && ((XVar8.luaFile)->strippingType == '\0'))
+  XVar7 = DB_FindXAssetHeader(ASSET_TYPE_LUA_FILE,"ui/LUIStartup.lua",0);
+  if (((XVar7.physicsLibrary != (PhysicsLibrary *)0x0) && ((XVar7.luaFile)->strippingType == '\0'))
      && (s_luaExtraDbgSymbolMemory == (void *)0x0)) {
     s_luaExtraDbgSymbolMemoryInUse = true;
     s_luaExtraDbgSymbolMemory = Mem_Virtual_Alloc(0x580000,"LUI_DevMemory",TRACK_DEBUG);
@@ -2784,8 +2787,8 @@ LAB_14244e1b1:
   }
   if (s_luaInFrontend == false) {
     if (s_luaExtraSinglePlayerMemory == (void *)0x0) {
-      GVar4 = Com_GameMode_GetActiveGameMode();
-      if (GVar4 == SP) {
+      GVar3 = Com_GameMode_GetActiveGameMode();
+      if (GVar3 == SP) {
         LUI_Interface_DebugPrint("LUI memory: Allocating extra SP memory: %u\n");
         s_luaExtraSinglePlayerMemoryInUse = false;
         s_luaExtraSinglePlayerMemory = s_luaExtraSinglePlayerMemoryBuf;
@@ -2793,9 +2796,9 @@ LAB_14244e1b1:
       if (s_luaInFrontend != false) goto LAB_14244e418;
     }
     if (s_luaExtraMultiPlayerMemory == (void *)0x0) {
-      GVar4 = Com_GameMode_GetActiveGameMode();
-      bVar3 = BG_GameInterface_GameModeIsMP(GVar4);
-      if (bVar3) {
+      GVar3 = Com_GameMode_GetActiveGameMode();
+      bVar2 = BG_GameInterface_GameModeIsMP(GVar3);
+      if (bVar2) {
         LUI_Interface_DebugPrint("LUI memory: Allocating extra MP memory: %u\n");
         s_luaExtraMultiPlayerMemoryInUse = false;
         s_luaExtraMultiPlayerMemory = s_luaExtraMultiPlayerMemoryBuf;
@@ -2853,8 +2856,8 @@ LAB_14244e418:
   else {
 LAB_14244e61e:
     if ((s_luaExtraSplitscreenMemoryInUse == false) && (LUI_luaVM != (lua_State *)0x0)) {
-      bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_splitscreen,"splitscreen");
-      if (bVar3) {
+      bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_splitscreen,"splitscreen");
+      if (bVar2) {
         LUI_Interface_DebugPrint("LUI memory: Mapping extra splitscreen memory\n");
         s_luaExtraSplitscreenMemoryPool =
              tlsf_add_pool(s_tlsf_lua.tlsf,s_luaExtraSplitscreenMemory,0x400);
@@ -2864,9 +2867,9 @@ LAB_14244e61e:
     }
   }
   if (s_luaESportsShipMemory == (void *)0x0) {
-    GVar4 = Com_GameMode_GetActiveGameMode();
+    GVar3 = Com_GameMode_GetActiveGameMode();
     pdVar1 = DVARBOOL_splitscreen;
-    if (GVar4 == MP) {
+    if (GVar3 == MP) {
       if (DVARBOOL_splitscreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2875,8 +2878,8 @@ LAB_14244e61e:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_splitscreen);
       if (((pdVar1->current).enabled == false) &&
-         (bVar3 = Dvar_GetBool_Internal_DebugName
-                            (DVARBOOL_lui_esports_shipMemory,"lui_esports_shipMemory"), bVar3)) {
+         (bVar2 = Dvar_GetBool_Internal_DebugName
+                            (DVARBOOL_lui_esports_shipMemory,"lui_esports_shipMemory"), bVar2)) {
         LUI_Interface_DebugPrint("LUI memory: Allocating extra esports memory: %u\n");
         s_luaESportsShipMemoryInUse = false;
         s_luaESportsShipMemory = s_luaExtraESportsMemoryBuf;
@@ -2890,33 +2893,33 @@ LAB_14244e61e:
     s_luaESportsShipMemoryInUse = true;
   }
 LAB_14244e77f:
-  bVar3 = LUI_LoadLuaFile("ui.dev.LUIStartupDebug",LUI_luaVM);
-  if ((bVar3) && (pcVar9 = Dvar_GetStringSafe("LRROMKLOO"), *pcVar9 != '\0')) {
-    pcVar9 = va("luiAttachDebugger %s 8172");
-    bVar3 = Sys_IsMainThread();
-    if (!bVar3) {
+  bVar2 = LUI_LoadLuaFile("ui.dev.LUIStartupDebug",LUI_luaVM);
+  if ((bVar2) && (pcVar8 = Dvar_GetStringSafe("LRROMKLOO"), *pcVar8 != '\0')) {
+    pcVar8 = va("luiAttachDebugger %s 8172");
+    bVar2 = Sys_IsMainThread();
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x228,
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    Cmd_TokenizeString(pcVar9);
-    iVar5 = Cmd_Argc();
-    if (iVar5 != 0) {
+    Cmd_TokenizeString(pcVar8);
+    iVar4 = Cmd_Argc();
+    if (iVar4 != 0) {
       cmd_args.localClientNum[cmd_args.nesting] = LOCAL_CLIENT_0;
       cmd_args.controllerIndex[cmd_args.nesting] = 0;
-      pcVar10 = Cmd_Argv(0);
-      bVar3 = Cmd_ExecuteCommandFunctions(pcVar10,pcVar9,&s_cmd_functions);
-      if ((!bVar3) && (iVar5 = Dvar_Command(false), iVar5 == 0)) {
-        CL_Main_ForwardCommandToServer(LOCAL_CLIENT_0,pcVar9);
+      arg0 = Cmd_Argv(0);
+      bVar2 = Cmd_ExecuteCommandFunctions(arg0,pcVar8,&s_cmd_functions);
+      if ((!bVar2) && (iVar4 = Dvar_Command(false), iVar4 == 0)) {
+        CL_Main_ForwardCommandToServer(LOCAL_CLIENT_0,pcVar8);
       }
     }
     Cmd_EndTokenizedString();
   }
-  bVar3 = LUI_LoadLUIInitFile();
-  if (bVar3) {
+  bVar2 = LUI_LoadLUIInitFile();
+  if (bVar2) {
     truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
     LUI_Interface_DebugPrint("  LUI_LoadLUIInitFile() [Lua Memory used: %d KB]\n");
-    if (param_1) {
+    if (frontend) {
       Core_strcpy(s_fullscreenRootData.name,0x20,"UIRootFull");
       LUI_CoD_CreateRoot(&s_fullscreenRootData,0.0,0.0,(float)vidConfig.displayWidth,
                          (float)vidConfig.displayHeight,-1);
@@ -2926,8 +2929,8 @@ LAB_14244e77f:
     }
     Com_GameMode_GetActiveGameMode();
     CL_AllLocalClientsInactive();
-    bVar3 = Live_IsInSystemlinkLobby();
-    if (!bVar3) {
+    bVar2 = Live_IsInSystemlinkLobby();
+    if (!bVar2) {
       Lobby_IsInLobby();
     }
     CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
@@ -2954,22 +2957,22 @@ LAB_14244e77f:
     CrashReport_AddKVP("LUI_Init",local_c8);
     CrashReport_AddMemRegion("LUI_luaVM",LUI_luaVM,0x60);
     CrashReport_AddMemRegion("LUI_luaVM_stack",(void *)(LUI_luaVM->stack).ptr64,0x400);
-    plVar2 = LUI_luaVM;
+    luaVM = LUI_luaVM;
     lua_getfield(LUI_luaVM,-0x2712,"Main");
-    iVar5 = LuaShared_PCall(plVar2,0,0);
-    if (iVar5 != 0) {
-      lua_tolstring(plVar2,-1,(ulong64 *)0x0);
-      LUI_ReportError("Error while running LUI Main():\n",plVar2);
+    iVar4 = LuaShared_PCall(luaVM,0,0);
+    if (iVar4 != 0) {
+      lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+      LUI_ReportError("Error while running LUI Main():\n",luaVM);
       Sys_Error((ObfuscateErrorText)0x144464f38);
     }
     s_luaInInitProcess = false;
     truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
     LUI_Interface_DebugPrint("  [Lua Memory used: %d KB]\n");
-    if (!param_2) {
+    if (!errorRecovery) {
       LUI_CoD_AttachDebugger();
     }
-    iVar5 = lua_gettop(LUI_luaVM);
-    if (iVar5 != 0) {
+    iVar4 = lua_gettop(LUI_luaVM);
+    if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x9af,
                          ASSERT_TYPE_ASSERT,"(lua_gettop( LUI_luaVM ) == 0)","%s");
@@ -3045,42 +3048,42 @@ void __cdecl LUI_CoD_ResizeRoots(void)
 {
   bool bVar1;
   ClientViewParams *pCVar2;
-  int iVar3;
-  bool *pbVar4;
-  LUIRootData *pLVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
-  float fVar8;
-  float fVar9;
+  int controllerIndex;
+  bool *pbVar3;
+  LUIRootData *rootData;
+  float right;
+  undefined1 auVar4 [64];
+  float bottom;
+  float fVar5;
   LocalClientNum_t local_res8 [2];
   
   LUI_EnterCriticalSection("LUI_CoD_ResizeRoots");
   lua_gc(LUI_luaVM,2,0);
-  fVar9 = 1.6666666;
-  pbVar4 = &s_rootData[0].inUse;
-  iVar3 = 0;
-  pLVar5 = s_rootData;
+  fVar5 = 1.6666666;
+  pbVar3 = &s_rootData[0].inUse;
+  controllerIndex = 0;
+  rootData = s_rootData;
   do {
-    Com_sprintf(pLVar5->name,0x20,"UIRoot%d");
-    if (*pbVar4 != false) {
-      bVar1 = CL_Mgr_IsControllerMappedToClient(iVar3,local_res8);
+    Com_sprintf(rootData->name,0x20,"UIRoot%d");
+    if (*pbVar3 != false) {
+      bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
       if (bVar1) {
         pCVar2 = CG_GetLocalClientViewParams(local_res8[0]);
-        auVar7 = ZEXT464((uint)((float)cls.vidConfig.displayWidth * pCVar2->width));
-        fVar8 = (float)cls.vidConfig.displayHeight * pCVar2->height;
+        auVar4 = ZEXT464((uint)((float)cls.vidConfig.displayWidth * pCVar2->width));
+        bottom = (float)cls.vidConfig.displayHeight * pCVar2->height;
         bVar1 = LUI_CoD_UsingSplitscreenUpscaling();
-        fVar6 = auVar7._0_4_;
+        right = auVar4._0_4_;
         if (bVar1) {
-          fVar6 = fVar6 * fVar9;
-          fVar8 = fVar8 * fVar9;
+          right = right * fVar5;
+          bottom = bottom * fVar5;
         }
-        LUI_CoD_ResizeRoot(pLVar5,0.0,0.0,fVar6,fVar8);
+        LUI_CoD_ResizeRoot(rootData,0.0,0.0,right,bottom);
       }
     }
-    iVar3 = iVar3 + 1;
-    pLVar5 = pLVar5 + 1;
-    pbVar4 = pbVar4 + 0x1d0;
-  } while (iVar3 < 8);
+    controllerIndex = controllerIndex + 1;
+    rootData = rootData + 1;
+    pbVar3 = pbVar3 + 0x1d0;
+  } while (controllerIndex < 8);
   if (s_fullscreenRootData.inUse != false) {
     LUI_CoD_ResizeRoot(&s_fullscreenRootData,0.0,0.0,(float)cls.vidConfig.displayWidth,
                        (float)cls.vidConfig.displayHeight);
@@ -3114,75 +3117,75 @@ void __cdecl LUI_CoD_ResizeRoots(void)
 void __cdecl LUI_CoD_CreateClientRoots(void)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  int iVar3;
-  ClientViewParams *pCVar4;
-  LocalClientNum_t LVar5;
-  LocalClientNum_t LVar6;
-  int iVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
-  float fVar11;
+  lua_State *L;
+  bool bVar1;
+  int controllerIndex;
+  ClientViewParams *pCVar2;
+  LocalClientNum_t LVar3;
+  LocalClientNum_t LVar4;
+  int iVar5;
+  float right;
+  undefined1 auVar6 [64];
+  float bottom;
+  float fVar7;
   
   LUI_EnterCriticalSection("LUI_CoD_CreateClientRoots");
   if (LUI_luaVM != (lua_State *)0x0) {
-    LVar6 = LOCAL_CLIENT_0;
-    LVar5 = LOCAL_CLIENT_0;
-    iVar7 = 0;
-    fVar11 = 1.6666666;
+    LVar4 = LOCAL_CLIENT_0;
+    LVar3 = LOCAL_CLIENT_0;
+    iVar5 = 0;
+    fVar7 = 1.6666666;
     do {
-      bVar2 = CL_Mgr_IsClientActive(LVar5);
-      if (bVar2) {
-        iVar3 = CL_Mgr_GetControllerFromClient(LVar5);
-        if (iVar3 != -1) {
-          Com_sprintf(s_rootData[iVar3].name,0x20,"UIRoot%d");
-          if (s_rootData[iVar3].inUse == false) {
-            s_rootData[iVar3].inUse = true;
-            pCVar4 = CG_GetLocalClientViewParams(LVar5);
-            auVar9 = ZEXT464((uint)((float)cls.vidConfig.displayWidth * pCVar4->width));
-            fVar10 = (float)cls.vidConfig.displayHeight * pCVar4->height;
-            bVar2 = LUI_CoD_UsingSplitscreenUpscaling();
-            fVar8 = auVar9._0_4_;
-            if (bVar2) {
-              fVar8 = fVar8 * fVar11;
-              fVar10 = fVar10 * fVar11;
+      bVar1 = CL_Mgr_IsClientActive(LVar3);
+      if (bVar1) {
+        controllerIndex = CL_Mgr_GetControllerFromClient(LVar3);
+        if (controllerIndex != -1) {
+          Com_sprintf(s_rootData[controllerIndex].name,0x20,"UIRoot%d");
+          if (s_rootData[controllerIndex].inUse == false) {
+            s_rootData[controllerIndex].inUse = true;
+            pCVar2 = CG_GetLocalClientViewParams(LVar3);
+            auVar6 = ZEXT464((uint)((float)cls.vidConfig.displayWidth * pCVar2->width));
+            bottom = (float)cls.vidConfig.displayHeight * pCVar2->height;
+            bVar1 = LUI_CoD_UsingSplitscreenUpscaling();
+            right = auVar6._0_4_;
+            if (bVar1) {
+              right = right * fVar7;
+              bottom = bottom * fVar7;
             }
-            LUI_CoD_CreateRoot(s_rootData + iVar3,0.0,0.0,fVar8,fVar10,iVar3);
+            LUI_CoD_CreateRoot(s_rootData + controllerIndex,0.0,0.0,right,bottom,controllerIndex);
           }
-          iVar7 = iVar7 + 1;
+          iVar5 = iVar5 + 1;
         }
       }
-      plVar1 = LUI_luaVM;
-      LVar5 = LVar5 + LOCAL_CLIENT_1;
-    } while ((int)LVar5 < 2);
-    if (iVar7 < 1) {
+      L = LUI_luaVM;
+      LVar3 = LVar3 + LOCAL_CLIENT_1;
+    } while ((int)LVar3 < 2);
+    if (iVar5 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xa3f,
                          ASSERT_TYPE_ASSERT,"(numRootsInUse > 0)","%s");
     }
     FontCache_CancelPreCacheGlyphs();
-    LVar5 = s_currentLocalClientRoot;
+    LVar3 = s_currentLocalClientRoot;
     if ((s_luaInFrontend != false) ||
-       (iVar7 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0), s_rootData[iVar7].inUse == false)) {
-      LVar6 = LOCAL_CLIENT_INVALID;
+       (iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0), s_rootData[iVar5].inUse == false)) {
+      LVar4 = LOCAL_CLIENT_INVALID;
     }
-    s_currentLocalClientRoot = LVar6;
-    lua_getfield(plVar1,-0x2712,"PreCacheGlyphs");
-    iVar7 = lua_type(plVar1,-1);
-    if (iVar7 != 6) {
+    s_currentLocalClientRoot = LVar4;
+    lua_getfield(L,-0x2712,"PreCacheGlyphs");
+    iVar5 = lua_type(L,-1);
+    if (iVar5 != 6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x9d3,
                          ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (-1)) == 6))","%s");
     }
-    iVar7 = LuaShared_PCall(LUI_luaVM,0,0);
-    if (iVar7 != 0) {
-      LUI_ReportError("Error precaching glyphs\n",plVar1);
+    iVar5 = LuaShared_PCall(LUI_luaVM,0,0);
+    if (iVar5 != 0) {
+      LUI_ReportError("Error precaching glyphs\n",L);
     }
     if ((s_luaInFrontend != false) ||
-       (iVar7 = CL_Mgr_GetControllerFromClient(LVar5), s_currentLocalClientRoot = LVar5,
-       s_rootData[iVar7].inUse == false)) {
+       (iVar5 = CL_Mgr_GetControllerFromClient(LVar3), s_currentLocalClientRoot = LVar3,
+       s_rootData[iVar5].inUse == false)) {
       s_currentLocalClientRoot = LOCAL_CLIENT_INVALID;
     }
   }
@@ -3217,24 +3220,24 @@ void __cdecl LUI_CoD_Shutdown(void)
 
 {
   LocalClientNum_t LVar1;
-  lua_State *plVar2;
-  int *piVar3;
-  int iVar4;
+  lua_State *luaVM;
+  int *piVar2;
+  int controllerIndex;
   
   LUI_Interface_DebugPrint("%s\n");
   LUI_EnterCriticalSection("LUI_CoD_Shutdown");
   LUI_CoD_DetachDebugger();
-  iVar4 = 0;
+  controllerIndex = 0;
   if (LUI_luaVM != (lua_State *)0x0) {
-    piVar3 = &s_perController[0].textEditRef;
-    plVar2 = LUI_luaVM;
+    piVar2 = &s_perController[0].textEditRef;
+    luaVM = LUI_luaVM;
     do {
-      if (*piVar3 != -2) {
-        LUI_UnrefVerify<int___cdecl(lua_State_*,int)>(plVar2,-10000,*piVar3,lua_isuserdata);
-        LUI_Ref_Monitor_RemoveRef(LUI_luaVM,-10000,*piVar3);
-        *piVar3 = -2;
+      if (*piVar2 != -2) {
+        LUI_UnrefVerify<int___cdecl(lua_State_*,int)>(luaVM,-10000,*piVar2,lua_isuserdata);
+        LUI_Ref_Monitor_RemoveRef(LUI_luaVM,-10000,*piVar2);
+        *piVar2 = -2;
         g_editingField = 0;
-        LVar1 = CL_Mgr_GetClientFromController(iVar4);
+        LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
         if (LOCAL_CLIENT_1 < LVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
@@ -3244,11 +3247,11 @@ void __cdecl LUI_CoD_Shutdown(void)
                             );
         }
         clientUIActives[(int)LVar1].keyCatchers = clientUIActives[(int)LVar1].keyCatchers ^ 0x200;
-        plVar2 = LUI_luaVM;
+        luaVM = LUI_luaVM;
       }
-      iVar4 = iVar4 + 1;
-      piVar3 = piVar3 + 8;
-    } while (iVar4 < 8);
+      controllerIndex = controllerIndex + 1;
+      piVar2 = piVar2 + 8;
+    } while (controllerIndex < 8);
   }
   s_luiFrontendCinematicState.name[0] = '\0';
   s_luiFrontendCinematicState.playbackFlags = 0;
@@ -3281,13 +3284,13 @@ void __cdecl LUI_CoD_Shutdown(void)
 void __cdecl LUI_CoD_ErrorCleanup(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_Keys_RemoveCatcher(LVar1,-0x41);
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-  } while ((int)LVar1 < 2);
+    CL_Keys_RemoveCatcher(localClientNum,-0x41);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   s_inLUIFrame = false;
   LUI_CoD_Shutdown();
   LUI_ErrorCleanup(0);
@@ -3436,17 +3439,17 @@ LAB_142451582:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl LUI_CoD_CollectGarbage(lua_State *param_1,bool param_2)
+void __cdecl LUI_CoD_CollectGarbage(lua_State *luaVM,bool needEnterLUISection)
 
 {
   bool bVar1;
   
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xb24,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_2) {
+  if (needEnterLUISection) {
     LUI_EnterCriticalSection("LUI_CoD_CollectGarbage");
   }
   bVar1 = Sys_InCriticalSection(CRITSECT_LUI);
@@ -3455,10 +3458,10 @@ void __cdecl LUI_CoD_CollectGarbage(lua_State *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xb29,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_LUI ))","%s");
   }
-  lua_gc(param_1,2,0);
-  lua_gc(param_1,2,0);
-  lua_gc(param_1,2,0);
-  if (param_2) {
+  lua_gc(luaVM,2,0);
+  lua_gc(luaVM,2,0);
+  lua_gc(luaVM,2,0);
+  if (needEnterLUISection) {
     LUI_LeaveCriticalSection();
   }
   LUI_PostGC();
@@ -3472,12 +3475,12 @@ void __cdecl LUI_CoD_CollectGarbage(lua_State *param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Error_Recover(int param_1)
+void __cdecl LUI_CoD_Error_Recover(int lockLevel)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t localClientNum_00;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -3485,20 +3488,20 @@ void __cdecl LUI_CoD_Error_Recover(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xb3e,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  LVar2 = LOCAL_CLIENT_0;
-  LVar3 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
+  localClientNum_00 = LOCAL_CLIENT_0;
   do {
-    CL_Keys_RemoveCatcher(LVar3,-0x41);
-    LVar3 = LVar3 + LOCAL_CLIENT_1;
-  } while ((int)LVar3 < 2);
+    CL_Keys_RemoveCatcher(localClientNum_00,-0x41);
+    localClientNum_00 = localClientNum_00 + LOCAL_CLIENT_1;
+  } while ((int)localClientNum_00 < 2);
   s_inLUIFrame = false;
   LUI_CoD_Shutdown();
-  LUI_ErrorCleanup(param_1);
+  LUI_ErrorCleanup(lockLevel);
   Cmd_TokenizeString_ErrorCleanup();
   do {
-    CL_Keys_RemoveCatcher(LVar2,-0x41);
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-  } while ((int)LVar2 < 2);
+    CL_Keys_RemoveCatcher(localClientNum,-0x41);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   LUI_CoD_Shutdown();
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   LUI_CoD_Init(bVar1,true);
@@ -3510,16 +3513,16 @@ void __cdecl LUI_CoD_Error_Recover(int param_1)
 // global s_inLUIRenderFrame 15452d5f3 HighGlobal bool (1)
 // global s_inLUIFrame 15452d5f2 HighGlobal bool (1)
 
-void __cdecl LUI_CoD_Error(int param_1)
+void __cdecl LUI_CoD_Error(int errCode)
 
 {
   bool bVar1;
   _JBTYPE *_Buf;
   
-  if (param_1 != 0) {
+  if (errCode != 0) {
     bVar1 = LUI_Workers_IsRunningCmd();
     if (bVar1) {
-      LUI_Workers_SetPendingComError(param_1);
+      LUI_Workers_SetPendingComError(errCode);
       _Buf = (_JBTYPE *)LUI_Workers_GetLongJmp();
                     /* WARNING: Subroutine does not return */
       longjmp(_Buf,1);
@@ -3545,14 +3548,14 @@ void __cdecl LUI_CoD_Error(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_ProcessEvents(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_ProcessEvents(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
   Profile_Begin(0x243);
   s_lui_profBeginCount = s_lui_profBeginCount + 1;
-  bVar1 = LUI_BeginCachedEvent(param_1,LUIECACHE_RUN_FRAME,LUI_luaVM);
+  bVar1 = LUI_BeginCachedEvent(localClientNum,LUIECACHE_RUN_FRAME,LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -3576,90 +3579,90 @@ void __cdecl LUI_CoD_ProcessEvents(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateActiveState(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_UpdateActiveState(LocalClientNum_t localClientNum)
 
 {
-  lua_State *plVar1;
-  dvar_t *pdVar2;
-  int iVar3;
-  LUIRootData *pLVar4;
-  LUIElement *pLVar5;
-  int iVar6;
-  float fVar7;
+  lua_State *luaVM;
+  dvar_t *pdVar1;
+  int iVar2;
+  LUIRootData *pLVar3;
+  LUIElement *pLVar4;
+  int iVar5;
+  float fVar6;
   
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_CoD_UpdateActiveState");
   LUI_Interface_CheckLowMemory(LUI_luaVM);
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_CoD_UpdateDeltaTime");
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  pLVar4 = LUI_CoD_GetRootDataForController(iVar3);
-  pdVar2 = DCONST_DVARFLT_lui_timescale;
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+  pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
+  pdVar1 = DCONST_DVARFLT_lui_timescale;
   if (DCONST_DVARFLT_lui_timescale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_timescale);
-  fVar7 = (pdVar2->current).value;
-  iVar3 = Sys_Milliseconds();
-  if (pLVar4->lastUpdateTime < 1) {
-    iVar6 = pLVar4->deltaTime;
+  fVar6 = (pdVar1->current).value;
+  iVar2 = Sys_Milliseconds();
+  if (pLVar3->lastUpdateTime < 1) {
+    iVar5 = pLVar3->deltaTime;
   }
   else {
-    iVar6 = iVar3 - pLVar4->lastUpdateTime;
-    pLVar4->deltaTime = iVar6;
+    iVar5 = iVar2 - pLVar3->lastUpdateTime;
+    pLVar3->deltaTime = iVar5;
   }
-  iVar6 = (int)((float)iVar6 * fVar7);
-  if (iVar6 < 0) {
-    iVar6 = 0;
+  iVar5 = (int)((float)iVar5 * fVar6);
+  if (iVar5 < 0) {
+    iVar5 = 0;
   }
-  pLVar4->deltaTime = iVar6;
-  pLVar4->lastUpdateTime = iVar3;
-  iVar3 = Game_GetServerTime(param_1);
-  if (pLVar4->lastUpdateGameTime < 1) {
-    iVar6 = pLVar4->deltaGameTime;
+  pLVar3->deltaTime = iVar5;
+  pLVar3->lastUpdateTime = iVar2;
+  iVar2 = Game_GetServerTime(localClientNum);
+  if (pLVar3->lastUpdateGameTime < 1) {
+    iVar5 = pLVar3->deltaGameTime;
   }
   else {
-    iVar6 = iVar3 - pLVar4->lastUpdateGameTime;
-    pLVar4->deltaGameTime = iVar6;
+    iVar5 = iVar2 - pLVar3->lastUpdateGameTime;
+    pLVar3->deltaGameTime = iVar5;
   }
-  iVar6 = (int)((float)iVar6 * fVar7);
-  if (iVar6 < 0) {
-    iVar6 = 0;
+  iVar5 = (int)((float)iVar5 * fVar6);
+  if (iVar5 < 0) {
+    iVar5 = 0;
   }
-  pLVar4->deltaGameTime = iVar6;
-  pLVar4->lastUpdateGameTime = iVar3;
+  pLVar3->deltaGameTime = iVar5;
+  pLVar3->lastUpdateGameTime = iVar2;
   Sys_ProfEndNamedEvent();
   if (LUI_luaVM != (lua_State *)0x0) {
     Sys_ProfBeginNamedEvent(0xff808080,"LUI_CoD_UpdateParallax");
     Sys_ProfBeginNamedEvent(0xff008008,"Calculate Parallax Offset");
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    pLVar5 = LUI_GetRootForController(iVar3);
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    pLVar4 = LUI_CoD_GetRootDataForController(iVar3);
-    if (pLVar4->parallaxSource == NONE) {
-      LUI_Matrix_LoadIdentity(&pLVar4->parallaxMatrix);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+    pLVar4 = LUI_GetRootForController(iVar2);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+    pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
+    if (pLVar3->parallaxSource == NONE) {
+      LUI_Matrix_LoadIdentity(&pLVar3->parallaxMatrix);
     }
-    LUI_SetCurrentParallaxMatrix(&pLVar4->parallaxMatrix);
+    LUI_SetCurrentParallaxMatrix(&pLVar3->parallaxMatrix);
     Sys_ProfEndNamedEvent();
     if (s_luaInFrontend == false) {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0x9e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-         (clientUIActives[(int)param_1].cgameInitialized != false)) {
-        if (LOCAL_CLIENT_1 < param_1) {
+      if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+         (clientUIActives[(int)localClientNum].cgameInitialized != false)) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                              ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if ((int)param_1 < cg_t::ms_allocatedCount) {
-          LUI_CoD_UpdateParallaxHUDHelmet(param_1,pLVar5);
+        if ((int)localClientNum < cg_t::ms_allocatedCount) {
+          LUI_CoD_UpdateParallaxHUDHelmet(localClientNum,pLVar4);
           Sys_ProfEndNamedEvent();
         }
         else {
@@ -3671,18 +3674,18 @@ void __cdecl LUI_CoD_UpdateActiveState(LocalClientNum_t param_1)
       }
     }
     else {
-      LUI_CoD_UpdateParallaxMenu(param_1,pLVar5);
+      LUI_CoD_UpdateParallaxMenu(localClientNum,pLVar4);
       Sys_ProfEndNamedEvent();
     }
   }
-  plVar1 = LUI_luaVM;
+  luaVM = LUI_luaVM;
   if (LUI_luaVM != (lua_State *)0x0) {
     Sys_ProfBeginNamedEvent(0xff808080,"LUI_CoD_Animate");
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    pLVar5 = LUI_GetRootForController(iVar3);
-    pLVar4 = LUI_CoD_GetRootDataForController(iVar3);
-    LUIElement_Animate(pLVar5,pLVar4->deltaTime,pLVar4->deltaGameTime,false,plVar1);
-    LUI_Tween_RunCallbacks(plVar1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+    pLVar4 = LUI_GetRootForController(iVar2);
+    pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
+    LUIElement_Animate(pLVar4,pLVar3->deltaTime,pLVar3->deltaGameTime,false,luaVM);
+    LUI_Tween_RunCallbacks(luaVM);
     Sys_ProfEndNamedEvent();
   }
   Sys_ProfEndNamedEvent();
@@ -3708,7 +3711,7 @@ void __cdecl LUI_CoD_UpdateActiveState(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
+void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t localClientNum,bool checkUseWorkers)
 
 {
   dvar_t *pdVar1;
@@ -3756,7 +3759,7 @@ void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
                        "%s\n\ts_tlsf_lua canaryBytes have been corrupted");
   }
   s_inLUIFrame = true;
-  LUI_QuadCache_ClearDrawList(param_1);
+  LUI_QuadCache_ClearDrawList(localClientNum);
   iVar4 = g_lui_lock_level;
   iVar8 = 0;
   s_luiWorkersPending = false;
@@ -3837,8 +3840,8 @@ void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
         }
         LUI_CoD_Error_Recover(0);
       }
-      if ((param_2) && (bVar2 = LUI_Workers_Active(), bVar2)) {
-        LUI_Workers_PreUpdate(param_1);
+      if ((checkUseWorkers) && (bVar2 = LUI_Workers_Active(), bVar2)) {
+        LUI_Workers_PreUpdate(localClientNum);
         s_luiWorkersPending = true;
       }
       else {
@@ -3851,17 +3854,17 @@ void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_splitscreen);
         if ((pdVar1->current).enabled != false) {
-          LUI_CoD_SetCurrentLocalClient(param_1);
+          LUI_CoD_SetCurrentLocalClient(localClientNum);
         }
-        LUI_CoD_UpdateActiveState(param_1);
-        LUIBinding::FrameUpdate(param_1);
-        if (param_1 == LOCAL_CLIENT_0) {
+        LUI_CoD_UpdateActiveState(localClientNum);
+        LUIBinding::FrameUpdate(localClientNum);
+        if (localClientNum == LOCAL_CLIENT_0) {
           LUI_Model_NotifyPendingSubscriptions();
         }
-        LUITraceRunner::Frame(param_1);
+        LUITraceRunner::Frame(localClientNum);
         Profile_Begin(0x243);
         s_lui_profBeginCount = s_lui_profBeginCount + 1;
-        bVar2 = LUI_BeginCachedEvent(param_1,LUIECACHE_RUN_FRAME,LUI_luaVM);
+        bVar2 = LUI_BeginCachedEvent(localClientNum,LUIECACHE_RUN_FRAME,LUI_luaVM);
         if (bVar2) {
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
@@ -3869,10 +3872,10 @@ void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
         Profile_EndInternal((double *)0x0);
         s_lui_profBeginCount = s_lui_profBeginCount + -1;
         Sys_ProfBeginNamedEvent(0xff008008,"LUI_CoD_Layout");
-        LUI_CoD_Layout(param_1);
+        LUI_CoD_Layout(localClientNum);
         Sys_ProfEndNamedEvent();
         Sys_ProfBeginNamedEvent(0xff008008,"LUI_CoD_BuildDrawList");
-        LUI_CoD_BuildDrawList(param_1);
+        LUI_CoD_BuildDrawList(localClientNum);
         Sys_ProfEndNamedEvent();
       }
       DB_EndDrawFrame();
@@ -3882,9 +3885,9 @@ void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
     else {
       if (s_luaInFrontend != false) {
         LUI_Interface_CheckLowMemory(LUI_luaVM);
-        LUI_CoD_Layout(param_1);
+        LUI_CoD_Layout(localClientNum);
       }
-      LUI_CoD_BuildDrawList(param_1);
+      LUI_CoD_BuildDrawList(localClientNum);
     }
     uVar7 = Sys_Microseconds();
     fVar10 = (float)(longlong)(uVar7 - uVar6);
@@ -3942,7 +3945,7 @@ void __cdecl LUI_CoD_UpdateFrame_Internal(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateFrame(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_UpdateFrame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3963,11 +3966,11 @@ void __cdecl LUI_CoD_UpdateFrame(LocalClientNum_t param_1)
   if (bVar1) {
     Sys_ProfBeginNamedEvent(0xff008008,"LUI_CoD_UpdateFrame");
     LUI_EnterCriticalSection("LUI_CoD_UpdateFrame");
-    LUI_CoD_UpdateFrame_Internal(param_1,true);
+    LUI_CoD_UpdateFrame_Internal(localClientNum,true);
     LUI_LeaveCriticalSection();
     Sys_ProfEndNamedEvent();
     if (s_luiWorkersPending != false) {
-      local_res10[0] = param_1;
+      local_res10[0] = localClientNum;
       Sys_AddWorkerCmd(WRKCMD_LUI_UPDATE,local_res10);
     }
   }
@@ -3986,7 +3989,7 @@ void __cdecl LUI_CoD_UpdateFrame(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl LUI_CoD_RenderFrame_Internal(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_RenderFrame_Internal(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -4020,13 +4023,13 @@ void __cdecl LUI_CoD_RenderFrame_Internal(LocalClientNum_t param_1)
     Profile_Begin(0x23f);
     DB_BeginDrawFrame();
     Sys_ProfBeginNamedEvent(0xff008008,"LUI_CoD_Render");
-    LUI_CoD_Render(param_1);
+    LUI_CoD_Render(localClientNum);
     Sys_ProfEndNamedEvent();
     DB_EndDrawFrame();
     Profile_EndInternal((double *)0x0);
   }
   else {
-    LUI_CoD_Render(param_1);
+    LUI_CoD_Render(localClientNum);
   }
   uVar4 = Sys_Microseconds();
   fVar5 = (float)(longlong)(uVar4 - uVar3);
@@ -4097,13 +4100,13 @@ void __cdecl LUI_CoD_RenderFrame_Internal(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl LUI_CoD_RenderFrame(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_RenderFrame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   R_RT_ColorHandle *pRVar2;
   R_RT_Surface *pRVar3;
-  GfxViewInfo *pGVar4;
+  GfxViewInfo *viewInfo;
   undefined1 auStackY_128 [32];
   R_RT_Handle local_f8;
   R_RT_ColorHandle local_d8;
@@ -4127,7 +4130,7 @@ void __cdecl LUI_CoD_RenderFrame(LocalClientNum_t param_1)
     }
     Sys_ProfBeginNamedEvent(0xff008008,"LUI_CoD_RenderFrame");
     LUI_EnterCriticalSection("LUI_CoD_RenderFrame");
-    LUI_CoD_RenderFrame_Internal(param_1);
+    LUI_CoD_RenderFrame_Internal(localClientNum);
     LUI_LeaveCriticalSection();
     Sys_ProfEndNamedEvent();
     bVar1 = LUI_Workers_Render_Enabled();
@@ -4137,59 +4140,60 @@ void __cdecl LUI_CoD_RenderFrame(LocalClientNum_t param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xd1d,
                            ASSERT_TYPE_ASSERT,"(frontEndDataOut->viewInfoCount)","%s");
       }
-      pGVar4 = frontEndDataOut->viewInfo + frontEndDataOut->viewInfoIndex;
-      if (pGVar4->displayCmds[1] != (void *)0x0) {
+      viewInfo = frontEndDataOut->viewInfo + frontEndDataOut->viewInfoIndex;
+      if (viewInfo->displayCmds[1] != (void *)0x0) {
         (frontEndDataOut->async2D).renderPending = true;
-        (frontEndDataOut->async2D).renderReceivePPFXPending = pGVar4->displayCmds[3] != (void *)0x0;
-        R_TG_SetupPhase(pGVar4,frontEndDataOut->smpFrame,4);
-        if ((pGVar4->viewportFeatures).m_useTaskGraphRender == 0) {
+        (frontEndDataOut->async2D).renderReceivePPFXPending =
+             viewInfo->displayCmds[3] != (void *)0x0;
+        R_TG_SetupPhase(viewInfo,frontEndDataOut->smpFrame,4);
+        if ((viewInfo->viewportFeatures).m_useTaskGraphRender == 0) {
           memset(&local_b8.sceneColor,0,0x60);
           pRVar2 = R_RT_GetGlobalColor(&local_d8,R_RENDERTARGET_DISPLAY_BUFFER_FRONTEND);
-          local_b8.sceneColor._0_8_ = *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneColorRt;
+          local_b8.sceneColor._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
           local_b8.sceneColor._8_8_ =
-               *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneColorRt.field_0x8;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
           local_b8.sceneColor._16_8_ =
-               *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneColorRt.field_0x10;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
           local_b8.sceneColor._24_8_ =
-               *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneColorRt.field_0x18;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
           local_b8.displayColor._0_8_ = *(undefined8 *)pRVar2;
           local_b8.displayColor._8_8_ = *(undefined8 *)&pRVar2->field_0x8;
           local_b8.displayColor._16_8_ = *(undefined8 *)&pRVar2->field_0x10;
           local_b8.displayColor._24_8_ = *(undefined8 *)&pRVar2->field_0x18;
-          local_b8.sceneDepth._0_8_ = *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneDepthRt;
+          local_b8.sceneDepth._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt;
           local_b8.sceneDepth._8_8_ =
-               *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
           local_b8.sceneDepth._16_8_ =
-               *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
           local_b8.sceneDepth._24_8_ =
-               *(undefined8 *)&(pGVar4->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-          local_b8.universalClut = R_UniversalClut_GetImage(pGVar4->clientIndex,MAINVIEW);
-          local_f8._0_4_ = *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt;
-          local_f8._4_4_ = *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0x4;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+          local_b8.universalClut = R_UniversalClut_GetImage(viewInfo->clientIndex,MAINVIEW);
+          local_f8._0_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt;
+          local_f8._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0x4;
           local_f8.m_tracking.m_allocCounter =
-               *(uint *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0x8;
+               *(uint *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0x8;
           local_f8.m_tracking._4_4_ =
-               *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0xc;
+               *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0xc;
           local_f8.m_tracking.m_name._0_4_ =
-               *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0x10;
+               *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0x10;
           local_f8.m_tracking.m_name._4_4_ =
-               *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0x14;
+               *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0x14;
           local_f8.m_tracking.m_location._0_4_ =
-               *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0x18;
+               *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0x18;
           local_f8.m_tracking.m_location._4_4_ =
-               *(undefined4 *)&(pGVar4->sceneRtInput).m_resolvedSceneRt.field_0x1c;
+               *(undefined4 *)&(viewInfo->sceneRtInput).m_resolvedSceneRt.field_0x1c;
           local_b8.packedStencil.m_surfaceID =
-               *(ushort *)&(pGVar4->sceneRtInput).m_packedStencilRt.field_0x0;
+               *(ushort *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x0;
           local_b8.packedStencil._2_6_ =
-               *(undefined6 *)&(pGVar4->sceneRtInput).m_packedStencilRt.field_0x2;
+               *(undefined6 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x2;
           local_b8.packedStencil.m_tracking.m_allocCounter =
-               *(uint *)&(pGVar4->sceneRtInput).m_packedStencilRt.field_0x8;
+               *(uint *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x8;
           local_b8.packedStencil.m_tracking._4_4_ =
-               *(undefined4 *)&(pGVar4->sceneRtInput).m_packedStencilRt.field_0xc;
+               *(undefined4 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0xc;
           local_b8.packedStencil.m_tracking.m_name =
-               *(char **)&(pGVar4->sceneRtInput).m_packedStencilRt.field_0x10;
+               *(char **)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x10;
           local_b8.packedStencil.m_tracking.m_location =
-               *(char **)&(pGVar4->sceneRtInput).m_packedStencilRt.field_0x18;
+               *(char **)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x18;
           if ((local_f8._0_4_ & 0xffff) == 0) {
             local_b8.resolvedScene = rgp.blackImage;
             if (local_f8.m_tracking.m_allocCounter != 0) {
@@ -4203,11 +4207,11 @@ void __cdecl LUI_CoD_RenderFrame(LocalClientNum_t param_1)
             pRVar3 = R_RT_Handle::GetSurface(&local_f8);
             local_b8.resolvedScene = &(pRVar3->m_image).m_base;
           }
-          local_b8.exposureBuffer = R_Tonemap_GetConstantBuffer(pGVar4);
+          local_b8.exposureBuffer = R_Tonemap_GetConstantBuffer(viewInfo);
           if ((frontEndDataOut->async2D).renderReceivePPFXPending != false) {
-            LUI_Workers_AddRenderWorker(pGVar4,&local_b8,true);
+            LUI_Workers_AddRenderWorker(viewInfo,&local_b8,true);
           }
-          LUI_Workers_AddRenderWorker(pGVar4,&local_b8,false);
+          LUI_Workers_AddRenderWorker(viewInfo,&local_b8,false);
         }
       }
     }
@@ -4220,11 +4224,11 @@ void __cdecl LUI_CoD_RenderFrame(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_RunNoClientFrame(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_RunNoClientFrame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint ms;
   
   bVar1 = Sys_IsUpdateScreenThread();
   if (!bVar1) {
@@ -4245,11 +4249,11 @@ void __cdecl LUI_CoD_RunNoClientFrame(LocalClientNum_t param_1)
     bVar1 = LUI_TryEnterCriticalSection("LUI_CoD_RunNoClientFrame");
     if (!bVar1) goto LAB_1424574a9;
   }
-  uVar2 = Sys_Milliseconds();
-  Material_SetTextureAtlasTime(uVar2);
+  ms = Sys_Milliseconds();
+  Material_SetTextureAtlasTime(ms);
   R_ClearClientCmdList2D();
-  LUI_CoD_UpdateFrame_Internal(param_1,false);
-  LUI_CoD_RenderFrame_Internal(param_1);
+  LUI_CoD_UpdateFrame_Internal(localClientNum,false);
+  LUI_CoD_RenderFrame_Internal(localClientNum);
   LUI_LeaveCriticalSection();
 LAB_1424574a9:
   Sys_ProfEndNamedEvent();
@@ -4296,7 +4300,7 @@ void __cdecl LUI_CoD_CheckWaitForWorkers(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateStickInput(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_UpdateStickInput(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -4304,39 +4308,39 @@ void __cdecl LUI_CoD_UpdateStickInput(LocalClientNum_t param_1)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  LocalClientNum_t LVar6;
-  GamerSettingState *pGVar7;
-  longlong lVar8;
+  LocalClientNum_t localClient;
+  GamerSettingState *pGVar6;
+  longlong value;
   float _Y;
   float _X;
-  float fVar9;
+  float fVar7;
   float _Y_00;
   float _X_00;
-  float fVar10;
+  float fVar8;
+  float fVar9;
+  uint uVar10;
   float fVar11;
-  uint uVar12;
-  float fVar13;
-  float fVar14;
+  float fVar12;
   
-  iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((longlong)(int)param_1 * 0x1b8 == -0x150b21550) {
+  if ((longlong)(int)localClientNum * 0x1b8 == -0x150b21550) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x16d7,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
   if ((s_perController[iVar5].inputLocked != false) ||
-     ((clientUIActives[(int)param_1].keyCatchers & 0x40) != 0)) {
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
+     ((clientUIActives[(int)localClientNum].keyCatchers & 0x40) != 0)) {
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
     pdVar2 = DCONST_DVARFLT_lui_stick_direction_threshold;
     bVar1 = false;
-    lVar8 = (longlong)iVar5;
+    value = (longlong)iVar5;
     bVar4 = false;
     if (DCONST_DVARFLT_lui_stick_direction_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4345,69 +4349,69 @@ void __cdecl LUI_CoD_UpdateStickInput(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_stick_direction_threshold);
     pdVar3 = DCONST_DVARFLT_lui_stick_magnitude_threshold;
-    fVar10 = (pdVar2->current).value;
+    fVar8 = (pdVar2->current).value;
     if (DCONST_DVARFLT_lui_stick_magnitude_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_stick_magnitude_threshold);
-    fVar14 = (pdVar3->current).value;
-    _Y = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LSTICK_Y);
-    _X = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_LSTICK_X);
-    fVar13 = SQRT(_X * _X + _Y * _Y);
-    fVar9 = atan2f(_Y,_X);
-    fVar9 = fVar9 * 57.295776;
-    uVar12 = 0x7fffffff;
-    if ((fVar9 != s_perController[lVar8].leftStickDirection) ||
-       (fVar13 != s_perController[lVar8].leftStickMagnitude)) {
-      if ((fVar10 < ABS(fVar9 - s_perController[lVar8].leftStickDirection)) ||
-         (bVar4 = false, fVar14 < ABS(fVar13 - s_perController[lVar8].leftStickMagnitude))) {
+    fVar12 = (pdVar3->current).value;
+    _Y = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LSTICK_Y);
+    _X = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_LSTICK_X);
+    fVar11 = SQRT(_X * _X + _Y * _Y);
+    fVar7 = atan2f(_Y,_X);
+    fVar7 = fVar7 * 57.295776;
+    uVar10 = 0x7fffffff;
+    if ((fVar7 != s_perController[value].leftStickDirection) ||
+       (fVar11 != s_perController[value].leftStickMagnitude)) {
+      if ((fVar8 < ABS(fVar7 - s_perController[value].leftStickDirection)) ||
+         (bVar4 = false, fVar12 < ABS(fVar11 - s_perController[value].leftStickMagnitude))) {
         bVar4 = true;
       }
-      s_perController[lVar8].leftStickDirection = fVar9;
-      s_perController[lVar8].leftStickMagnitude = fVar13;
+      s_perController[value].leftStickDirection = fVar7;
+      s_perController[value].leftStickMagnitude = fVar11;
       bVar1 = true;
     }
-    _Y_00 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RSTICK_Y);
-    _X_00 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RSTICK_X);
-    fVar11 = SQRT(_X_00 * _X_00 + _Y_00 * _Y_00);
-    fVar9 = atan2f(_Y_00,_X_00);
-    fVar9 = fVar9 * 57.295776;
-    if ((fVar9 != s_perController[lVar8].rightStickDirection) ||
-       (fVar11 != s_perController[lVar8].rightStickMagnitude)) {
-      if ((fVar10 < (float)((uint)(fVar9 - s_perController[lVar8].rightStickDirection) & uVar12)) ||
-         (fVar14 < (float)((uint)(fVar11 - s_perController[lVar8].rightStickMagnitude) & uVar12))) {
+    _Y_00 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RSTICK_Y);
+    _X_00 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RSTICK_X);
+    fVar9 = SQRT(_X_00 * _X_00 + _Y_00 * _Y_00);
+    fVar7 = atan2f(_Y_00,_X_00);
+    fVar7 = fVar7 * 57.295776;
+    if ((fVar7 != s_perController[value].rightStickDirection) ||
+       (fVar9 != s_perController[value].rightStickMagnitude)) {
+      if ((fVar8 < (float)((uint)(fVar7 - s_perController[value].rightStickDirection) & uVar10)) ||
+         (fVar12 < (float)((uint)(fVar9 - s_perController[value].rightStickMagnitude) & uVar10))) {
         bVar4 = true;
       }
-      s_perController[lVar8].rightStickDirection = fVar9;
-      s_perController[lVar8].rightStickMagnitude = fVar11;
+      s_perController[value].rightStickDirection = fVar7;
+      s_perController[value].rightStickMagnitude = fVar9;
       bVar1 = true;
     }
     if ((gpad_use_deadzone_option_value->current).enabled == false) {
-      fVar10 = (gpad_stick_deadzone_min->current).value;
+      fVar8 = (gpad_stick_deadzone_min->current).value;
     }
     else {
-      pGVar7 = GamerProfile_GetProfileSettings(iVar5);
-      fVar10 = (pGVar7->config).gpadMinDeadzone;
+      pGVar6 = GamerProfile_GetProfileSettings(iVar5);
+      fVar8 = (pGVar6->config).gpadMinDeadzone;
     }
-    if (((bVar4) && (bVar1)) && ((fVar10 < fVar13 || (fVar10 < fVar11)))) {
+    if (((bVar4) && (bVar1)) && ((fVar8 < fVar11 || (fVar8 < fVar9)))) {
       LUI_CoD_UpdateInputType(iVar5,GAMEPAD);
     }
-    LVar6 = LOCAL_CLIENT_0;
+    localClient = LOCAL_CLIENT_0;
     bVar4 = CL_Mgr_IsControllerMappedToClient(iVar5,(LocalClientNum_t *)0x0);
     if (bVar4) {
-      LVar6 = CL_Mgr_GetClientFromController(iVar5);
+      localClient = CL_Mgr_GetClientFromController(iVar5);
     }
-    if ((bVar1) && (bVar4 = LUI_BeginEvent(LVar6,"gamepad_sticks",LUI_luaVM), bVar4)) {
-      LUI_SetTableInt("controller",lVar8,LUI_luaVM);
-      LUI_SetTableNumber("leftStickDirection",(double)s_perController[lVar8].leftStickDirection,
+    if ((bVar1) && (bVar4 = LUI_BeginEvent(localClient,"gamepad_sticks",LUI_luaVM), bVar4)) {
+      LUI_SetTableInt("controller",value,LUI_luaVM);
+      LUI_SetTableNumber("leftStickDirection",(double)s_perController[value].leftStickDirection,
                          LUI_luaVM);
-      LUI_SetTableNumber("leftStickMagnitude",(double)s_perController[lVar8].leftStickMagnitude,
+      LUI_SetTableNumber("leftStickMagnitude",(double)s_perController[value].leftStickMagnitude,
                          LUI_luaVM);
-      LUI_SetTableNumber("rightStickDirection",(double)s_perController[lVar8].rightStickDirection,
+      LUI_SetTableNumber("rightStickDirection",(double)s_perController[value].rightStickDirection,
                          LUI_luaVM);
-      LUI_SetTableNumber("rightStickMagnitude",(double)s_perController[lVar8].rightStickMagnitude,
+      LUI_SetTableNumber("rightStickMagnitude",(double)s_perController[value].rightStickMagnitude,
                          LUI_luaVM);
       LUI_SetTableNumber("leftStickPitch",(double)_Y,LUI_luaVM);
       LUI_SetTableNumber("leftStickYaw",(double)_X,LUI_luaVM);
@@ -4443,7 +4447,7 @@ void __cdecl LUI_CoD_UpdateStickInput(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t param_1,LUIElement *param_2)
+void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t localClientNum,LUIElement *root)
 
 {
   undefined1 auVar1 [16];
@@ -4463,7 +4467,7 @@ void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t param_1,LUIElement *par
   auVar1 = vminss_avx(ZEXT416((uint)((float)s_fullscreenRootData.deltaTime * 0.001)),
                       ZEXT416(0x3d4ccccd));
   auVar12 = ZEXT1664(auVar1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -4476,7 +4480,7 @@ void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t param_1,LUIElement *par
     s_fullscreenRootData.menuParallaxState.currentOffset = (vec2_t)0x0;
   }
   s_fullscreenRootData.menuParallaxState.targetOffset = (vec2_t)0x0;
-  UVar3 = clientUIActives[(int)param_1].lastInputType;
+  UVar3 = clientUIActives[(int)localClientNum].lastInputType;
   fVar7 = 0.0;
   fVar8 = 0.0;
   fVar10 = 0.5;
@@ -4487,7 +4491,7 @@ void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t param_1,LUIElement *par
               (s_fullscreenRootData.lastFocusedElement)->left) * 0.5;
       fVar8 = ((s_fullscreenRootData.lastFocusedElement)->bottom +
               (s_fullscreenRootData.lastFocusedElement)->top) * 0.5;
-      pSVar5 = ScrPlace_GetActivePlacement(param_1);
+      pSVar5 = ScrPlace_GetActivePlacement(localClientNum);
       pdVar2 = DCONST_DVARFLT_lui_parallax_menu_focus_amplitude;
       fVar11 = fVar10 * (pSVar5->realViewportSize).v[0];
       fVar9 = fVar10 * (pSVar5->realViewportSize).v[1];
@@ -4506,14 +4510,14 @@ void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t param_1,LUIElement *par
               s_fullscreenRootData.menuParallaxState.targetOffset.v[1];
       s_fullscreenRootData.menuParallaxState.targetOffset.v[1] = fVar8;
       s_fullscreenRootData.menuParallaxState.targetOffset.v[0] = fVar7;
-      UVar3 = clientUIActives[(int)param_1].lastInputType;
+      UVar3 = clientUIActives[(int)localClientNum].lastInputType;
       bVar6 = UVar3 == GAMEPAD;
       if (!bVar6) goto LAB_14245a078;
     }
-    fVar7 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RSTICK_X);
+    fVar7 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RSTICK_X);
     fVar11 = 1.0;
     fVar7 = (fVar7 + 1.0) * fVar10;
-    fVar8 = CL_GamepadPhysicalAxisValue(param_1,GPAD_PHYSAXIS_RSTICK_Y);
+    fVar8 = CL_GamepadPhysicalAxisValue(localClientNum,GPAD_PHYSAXIS_RSTICK_Y);
     pdVar2 = DCONST_DVARFLT_lui_parallax_menu_stick_amplitude;
     fVar10 = (fVar8 + fVar11) * fVar10;
     if (DCONST_DVARFLT_lui_parallax_menu_stick_amplitude == (dvar_t *)0x0) {
@@ -4533,10 +4537,10 @@ void __cdecl LUI_CoD_UpdateParallaxMenu(LocalClientNum_t param_1,LUIElement *par
 LAB_14245a078:
     fVar9 = auVar12._0_4_;
     if ((bVar6 || (int)UVar3 < 0) || (2 < (int)UVar3)) goto LAB_14245a205;
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     fVar7 = s_perController[iVar4].lastMouseX;
     fVar8 = s_perController[iVar4].lastMouseY;
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
+    pSVar5 = ScrPlace_GetActivePlacement(localClientNum);
     pdVar2 = DCONST_DVARFLT_lui_parallax_menu_mouse_amplitude;
     fVar11 = fVar10 * (pSVar5->realViewportSize).v[0];
     fVar10 = fVar10 * (pSVar5->realViewportSize).v[1];
@@ -4617,7 +4621,7 @@ LAB_14245a205:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateParallaxHUDHelmet(LocalClientNum_t param_1,LUIElement *param_2)
+void __cdecl LUI_CoD_UpdateParallaxHUDHelmet(LocalClientNum_t localClientNum,LUIElement *root)
 
 {
   RefdefView *pRVar1;
@@ -4628,19 +4632,19 @@ void __cdecl LUI_CoD_UpdateParallaxHUDHelmet(LocalClientNum_t param_1,LUIElement
   int iVar6;
   uint uVar7;
   uint uVar8;
-  cg_t *pcVar9;
-  BgWeaponMap *pBVar10;
-  CgHandler *pCVar11;
-  ScreenPlacement *pSVar12;
-  RefdefViewOrg *pRVar13;
+  cg_t *cgameGlob;
+  BgWeaponMap *pBVar9;
+  CgHandler *handler;
+  ScreenPlacement *pSVar10;
+  RefdefViewOrg *pRVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  float fVar22;
+  float fVar20;
   undefined1 auStackY_258 [32];
   tmat43_t<vec3_t> local_208;
   vec3_t local_1d8;
@@ -4660,15 +4664,15 @@ void __cdecl LUI_CoD_UpdateParallaxHUDHelmet(LocalClientNum_t param_1,LUIElement
   tmat33_t<vec3_t> local_f0;
   tmat33_t<vec3_t> local_c8;
   ulonglong local_98;
-  undefined1 auVar21 [64];
+  undefined1 auVar19 [64];
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_258;
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_CoD_UpdateParallaxHUDHelmet");
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar9->renderingThirdPerson == 0) {
-    pBVar10 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    bVar5 = BG_IsThirdPersonMode(pBVar10,&pcVar9->predictedPlayerState);
+  iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob->renderingThirdPerson == 0) {
+    pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    bVar5 = BG_IsThirdPersonMode(pBVar9,&cgameGlob->predictedPlayerState);
     if (bVar5) goto LAB_1424593cf;
     bVar5 = false;
   }
@@ -4721,27 +4725,27 @@ LAB_1424593cf:
   local_1cc = (pdVar3->current).integer;
   local_1c8 = *(undefined4 *)((longlong)&pdVar3->current + 4);
   local_1c4 = local_1c8;
-  AxisCopy(&(pcVar9->refdef).view.axis,(tmat33_t<vec3_t> *)&local_208);
-  pRVar1 = &(pcVar9->refdef).view;
+  AxisCopy(&(cgameGlob->refdef).view.axis,(tmat33_t<vec3_t> *)&local_208);
+  pRVar1 = &(cgameGlob->refdef).view;
   if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar8 = (pcVar9->refdef).view.refdefViewOrg_aab;
-  pRVar13 = &(pcVar9->refdef).view.org;
-  if (pRVar13 == (RefdefViewOrg *)0x0) {
+  uVar8 = (cgameGlob->refdef).view.refdefViewOrg_aab;
+  pRVar11 = &(cgameGlob->refdef).view.org;
+  if (pRVar11 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar7 = (uint)pRVar13 ^ uVar8;
-  local_208._36_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pRVar13->org).v[0];
+  uVar7 = (uint)pRVar11 ^ uVar8;
+  local_208._36_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pRVar11->org).v[0];
   iVar2 = (int)pRVar1;
   uVar7 = iVar2 + 0xcU ^ uVar8;
-  local_208._40_4_ = (uVar7 + 2) * uVar7 ^ (uint)(pcVar9->refdef).view.org.org.v[1];
+  local_208._40_4_ = (uVar7 + 2) * uVar7 ^ (uint)(cgameGlob->refdef).view.org.org.v[1];
   uVar8 = iVar2 + 0x10U ^ uVar8;
-  local_208._44_4_ = (uint)(pcVar9->refdef).view.org.org.v[2] ^ (uVar8 + 2) * uVar8;
+  local_208._44_4_ = (uint)(cgameGlob->refdef).view.org.org.v[2] ^ (uVar8 + 2) * uVar8;
   if (((((((local_208._0_4_ & 0x7f800000) == 0x7f800000) ||
          ((local_208._4_4_ & 0x7f800000) == 0x7f800000)) ||
         ((local_208._8_4_ & 0x7f800000) == 0x7f800000)) ||
@@ -4761,7 +4765,7 @@ LAB_1424593cf:
                        ,"%s");
   }
   if (s_rootData[iVar6].parallaxSource == HELMET) {
-    if ((pcVar9->playerTeleported == false) && (!bVar5)) {
+    if ((cgameGlob->playerTeleported == false) && (!bVar5)) {
       bVar5 = false;
       goto LAB_14245989b;
     }
@@ -4773,68 +4777,68 @@ LAB_1424593cf:
   }
   bVar5 = true;
 LAB_14245989b:
-  pCVar11 = CgHandler::getHandler(param_1);
+  handler = CgHandler::getHandler(localClientNum);
   WorldUpReferenceFrame::WorldUpReferenceFrame
-            (&local_168,&pcVar9->predictedPlayerState,(BgHandler *)pCVar11);
+            (&local_168,&cgameGlob->predictedPlayerState,(BgHandler *)handler);
   if (bVar5) {
     WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
               (&local_168,(tmat33_t<vec3_t> *)&local_208,&local_f0);
     AxisToAngles(&local_f0,&s_rootData[iVar6].helmetParallaxState.oldLinkedTagAnglesLocal);
     s_rootData[iVar6].helmetParallaxState.oldViewanglesLocal.v[0] =
-         (pcVar9->predictedPlayerState).viewangles.v[0];
+         (cgameGlob->predictedPlayerState).viewangles.v[0];
     s_rootData[iVar6].helmetParallaxState.oldViewanglesLocal.v[1] =
-         (pcVar9->predictedPlayerState).viewangles.v[1];
+         (cgameGlob->predictedPlayerState).viewangles.v[1];
     s_rootData[iVar6].helmetParallaxState.oldViewanglesLocal.v[2] =
-         (pcVar9->predictedPlayerState).viewangles.v[2];
+         (cgameGlob->predictedPlayerState).viewangles.v[2];
     s_rootData[iVar6].helmetParallaxState.oldPos.v[0] = (float)local_208._36_4_;
     s_rootData[iVar6].helmetParallaxState.oldPos.v[1] = (float)local_208._40_4_;
     s_rootData[iVar6].helmetParallaxState.oldPos.v[2] = (float)local_208._44_4_;
   }
   AxisToAngles((tmat33_t<vec3_t> *)&local_208,&local_1b0);
   CG_View_CalculateViewJostle
-            (pcVar9,(JostleConfig *)&local_1d8._s_1,&local_208,&local_1b0,&local_1a0,
+            (cgameGlob,(JostleConfig *)&local_1d8._s_1,&local_208,&local_1b0,&local_1a0,
              &s_rootData[iVar6].helmetParallaxState);
   s_rootData[iVar6].parallaxSource = HELMET;
-  fVar14 = atanf((pcVar9->refdef).view.field0_0x0.fov.tanHalfFovY);
-  fVar14 = fVar14 * 57.295776 * 2.0;
-  if (1e-06 <= ABS(fVar14)) {
+  fVar12 = atanf((cgameGlob->refdef).view.field0_0x0.fov.tanHalfFovY);
+  fVar12 = fVar12 * 57.295776 * 2.0;
+  if (1e-06 <= ABS(fVar12)) {
     AnglesToAxis(&local_1a0,&local_140);
     local_190._32_4_ = local_208._32_4_;
     WorldUpReferenceFrame::RemoveReferenceFrameFromAxis(&local_168,&local_140);
     WorldUpReferenceFrame::RemoveReferenceFrameFromAxis(&local_168,&local_190);
     MatrixInverse(&local_190,&local_c8);
     MatrixMultiply(&local_140,&local_c8,&local_118);
-    fVar15 = vectopitch(local_118.m);
-    auVar19._4_8_ = SUB128(ZEXT812(0),4);
-    auVar19._0_4_ = fVar15 * 0.0027777778 + 0.5;
-    auVar19._12_4_ = 0;
-    auVar20._0_12_ = ZEXT812(0);
-    auVar20._12_4_ = 0;
-    auVar21 = ZEXT1664(auVar20);
-    auVar18 = vroundss_avx(auVar20,auVar19,1);
-    fVar15 = (fVar15 * 0.0027777778 - auVar18._0_4_) * 360.0;
-    fVar16 = vectoyaw((vec2_t *)&local_118);
-    pdVar3 = DCONST_DVARMPFLT_lui_parallax_scale;
-    auVar18._4_8_ = SUB128(ZEXT812(0),4);
-    auVar18._0_4_ = fVar16 * 0.0027777778 + 0.5;
+    fVar13 = vectopitch(local_118.m);
+    auVar17._4_8_ = SUB128(ZEXT812(0),4);
+    auVar17._0_4_ = fVar13 * 0.0027777778 + 0.5;
+    auVar17._12_4_ = 0;
+    auVar18._0_12_ = ZEXT812(0);
     auVar18._12_4_ = 0;
-    auVar18 = vroundss_avx(auVar21._0_16_,auVar18,1);
-    fVar16 = fVar16 * 0.0027777778 - auVar18._0_4_;
+    auVar19 = ZEXT1664(auVar18);
+    auVar16 = vroundss_avx(auVar18,auVar17,1);
+    fVar13 = (fVar13 * 0.0027777778 - auVar16._0_4_) * 360.0;
+    fVar14 = vectoyaw((vec2_t *)&local_118);
+    pdVar3 = DCONST_DVARMPFLT_lui_parallax_scale;
+    auVar16._4_8_ = SUB128(ZEXT812(0),4);
+    auVar16._0_4_ = fVar14 * 0.0027777778 + 0.5;
+    auVar16._12_4_ = 0;
+    auVar16 = vroundss_avx(auVar19._0_16_,auVar16,1);
+    fVar14 = fVar14 * 0.0027777778 - auVar16._0_4_;
     if (DCONST_DVARMPFLT_lui_parallax_scale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_lui_parallax_scale);
-    fVar22 = (pdVar3->current).value;
-    fVar15 = fVar15 * fVar22;
-    pSVar12 = ScrPlace_GetActivePlacement(param_1);
-    fVar14 = (pSVar12->realViewportSize).v[1] / fVar14;
-    pBVar10 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    fVar17 = BG_WeaponADSFractionAffectedByReload(pBVar10,&pcVar9->predictedPlayerState);
+    fVar20 = (pdVar3->current).value;
+    fVar13 = fVar13 * fVar20;
+    pSVar10 = ScrPlace_GetActivePlacement(localClientNum);
+    fVar12 = (pSVar10->realViewportSize).v[1] / fVar12;
+    pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    fVar15 = BG_WeaponADSFractionAffectedByReload(pBVar9,&cgameGlob->predictedPlayerState);
     LUI_Matrix_BuildTranslationMatrix
-              (fVar16 * -360.0 * fVar22 * fVar14 * (1.0 - fVar17) * s_rootData[iVar6].unitScale,
-               s_rootData[iVar6].unitScale * fVar15 * fVar14 * (1.0 - fVar17),0.0,
+              (fVar14 * -360.0 * fVar20 * fVar12 * (1.0 - fVar15) * s_rootData[iVar6].unitScale,
+               s_rootData[iVar6].unitScale * fVar13 * fVar12 * (1.0 - fVar15),0.0,
                &s_rootData[iVar6].parallaxMatrix);
   }
   else {
@@ -4856,7 +4860,7 @@ LAB_14245989b:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1,char *param_2)
+void __cdecl LUI_CoD_Layout(LocalClientNum_t localClientNum,char *rootName)
 
 {
   char *pcVar1;
@@ -4871,14 +4875,14 @@ void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1,char *param_2)
   LUI_EnterCriticalSection("LUI_CoD_Layout");
   if (LUI_luaVM != (lua_State *)0x0) {
     pcVar4 = s_fullscreenRootData.name;
-    if (param_2 == (char *)0x0) {
+    if (rootName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar6 = 0x7fffffff;
 LAB_1424503ee:
-    pcVar1 = param_2 + -0x15452b620 + (longlong)pcVar4;
+    pcVar1 = rootName + -0x15452b620 + (longlong)pcVar4;
     cVar2 = *pcVar4;
     pcVar4 = pcVar4 + 1;
     if (lVar6 != 0) {
@@ -4886,7 +4890,7 @@ LAB_1424503ee:
       iVar3 = 0;
       do {
         pcVar4 = s_rootData[iVar3].name;
-        if (param_2 == (char *)0x0) {
+        if (rootName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4896,7 +4900,7 @@ LAB_1424503ee:
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar7 = (longlong)param_2 - (longlong)pcVar4;
+        lVar7 = (longlong)rootName - (longlong)pcVar4;
         lVar6 = 0x7fffffff;
 LAB_142450540:
         pcVar1 = pcVar4 + lVar7;
@@ -4931,10 +4935,10 @@ LAB_142450418:
   piVar5 = &s_fullscreenRootData.deltaTime;
 LAB_14245041f:
   s_fullscreenRootData.worldBlurRadius = 0.0;
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
   s_rootData[iVar3].worldBlurRadius = 0.0;
   Profile_Begin(0x244);
-  LUI_Layout(param_1,param_2,*piVar5,LUI_luaVM);
+  LUI_Layout(localClientNum,rootName,*piVar5,LUI_luaVM);
   Profile_EndInternal((double *)0x0);
   goto LAB_14245048d;
 }
@@ -4952,7 +4956,7 @@ LAB_14245041f:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_Layout(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -4961,13 +4965,13 @@ void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1)
   LocalClientNum_t LVar4;
   
   if (LUI_luaVM != (lua_State *)0x0) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     LUI_Model_SetUseImmediateNotifications(true);
-    LUI_CoD_UpdateStickInput(param_1);
+    LUI_CoD_UpdateStickInput(localClientNum);
     pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
     if (s_luaInFrontend == false) {
-      iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-      LVar4 = param_1;
+      iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+      LVar4 = localClientNum;
       if (s_rootData[iVar2].inUse == false) {
         LVar4 = LOCAL_CLIENT_INVALID;
       }
@@ -4975,7 +4979,7 @@ void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1)
     else {
       LVar4 = LOCAL_CLIENT_0;
       do {
-        if ((LVar4 != param_1) && (bVar1 = CL_IsLocalClientActive(LVar4), bVar1)) {
+        if ((LVar4 != localClientNum) && (bVar1 = CL_IsLocalClientActive(LVar4), bVar1)) {
           LUI_CoD_UpdateStickInput(LVar4);
         }
         LVar4 = LVar4 + LOCAL_CLIENT_1;
@@ -4986,7 +4990,7 @@ void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1)
       }
     }
     s_currentLocalClientRoot = LVar4;
-    LUI_CoD_Layout(param_1,pLVar3->name);
+    LUI_CoD_Layout(localClientNum,pLVar3->name);
     LUI_Model_SetUseImmediateNotifications(false);
   }
   return;
@@ -5004,24 +5008,24 @@ void __cdecl LUI_CoD_Layout(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_BuildDrawList(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_BuildDrawList(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  LUIRootData *pLVar2;
+  LUIRootData *rootData;
   
   if (LUI_luaVM != (lua_State *)0x0) {
-    iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
     if (s_luaInFrontend == false) {
-      pLVar2 = s_rootData + iVar1;
+      rootData = s_rootData + iVar1;
     }
     else {
-      pLVar2 = &s_fullscreenRootData;
+      rootData = &s_fullscreenRootData;
     }
-    if (pLVar2->inUse != false) {
+    if (rootData->inUse != false) {
       Profile_Begin(0x245);
       LUI_EnterCriticalSection("LUI_CoD_BuildDrawList");
-      LUI_BuildDrawList(param_1,pLVar2,LUI_luaVM);
+      LUI_BuildDrawList(localClientNum,rootData,LUI_luaVM);
       LUI_LeaveCriticalSection();
       Profile_EndInternal((double *)0x0);
     }
@@ -5055,20 +5059,20 @@ void __cdecl LUI_CoD_BuildDrawList(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Render_Internal(LocalClientNum_t param_1,LUIRootData *param_2)
+void __cdecl LUI_CoD_Render_Internal(LocalClientNum_t localClientNum,LUIRootData *rootData)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  ScreenPlacement *pSVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [64];
-  float fVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  ScreenPlacement *scrPlace;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
+  float fVar6;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_148 [32];
   vec3_t local_e8;
   uchar local_dc [4];
@@ -5096,20 +5100,20 @@ void __cdecl LUI_CoD_Render_Internal(LocalClientNum_t param_1,LUIRootData *param
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  LUI_Render(param_1,param_2,LUI_luaVM);
+  LUI_Render(localClientNum,rootData,LUI_luaVM);
   if ((ui_safearea->current).enabled != false) {
-    fVar10 = (float)cls.vidConfig.displayHeight;
-    auVar8._0_12_ = ZEXT812(0);
-    auVar8._12_4_ = 0;
-    auVar8 = vroundss_avx(auVar8,ZEXT416((uint)((float)cls.vidConfig.displayWidth * 0.050000012 +
+    fVar9 = (float)cls.vidConfig.displayHeight;
+    auVar7._0_12_ = ZEXT812(0);
+    auVar7._12_4_ = 0;
+    auVar7 = vroundss_avx(auVar7,ZEXT416((uint)((float)cls.vidConfig.displayWidth * 0.050000012 +
                                                0.5)),1);
-    auVar9 = ZEXT1664(auVar8);
-    auVar5._0_12_ = ZEXT812(0);
-    auVar5._12_4_ = 0;
-    auVar5 = vroundss_avx(auVar5,ZEXT416((uint)(fVar10 * 0.050000012 + 0.5)),1);
-    auVar6 = ZEXT1664(auVar5);
-    fVar7 = fVar10 - auVar5._0_4_;
-    fVar11 = (float)cls.vidConfig.displayWidth - auVar8._0_4_;
+    auVar8 = ZEXT1664(auVar7);
+    auVar4._0_12_ = ZEXT812(0);
+    auVar4._12_4_ = 0;
+    auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(fVar9 * 0.050000012 + 0.5)),1);
+    auVar5 = ZEXT1664(auVar4);
+    fVar6 = fVar9 - auVar4._0_4_;
+    fVar10 = (float)cls.vidConfig.displayWidth - auVar7._0_4_;
     iVar3 = CL_GetLocalClientActiveCount();
     if (2 < iVar3) {
                     /* WARNING: Subroutine does not return */
@@ -5118,44 +5122,44 @@ void __cdecl LUI_CoD_Render_Internal(LocalClientNum_t param_1,LUIRootData *param
     }
     if (iVar3 == 2) {
       bVar2 = Com_FrontEnd_IsInFrontEnd();
-      if ((!bVar2) && (param_1 == LOCAL_CLIENT_1)) {
-        auVar6 = ZEXT464((uint)(auVar6._0_4_ - fVar10 * 0.5));
-        fVar7 = fVar7 - fVar10 * 0.5;
+      if ((!bVar2) && (localClientNum == LOCAL_CLIENT_1)) {
+        auVar5 = ZEXT464((uint)(auVar5._0_4_ - fVar9 * 0.5));
+        fVar6 = fVar6 - fVar9 * 0.5;
       }
     }
-    local_e8.v[0] = (float)auVar9._0_4_;
-    local_e8.v[1] = (float)auVar6._0_4_;
+    local_e8.v[0] = (float)auVar8._0_4_;
+    local_e8.v[1] = (float)auVar5._0_4_;
     Byte4PackVertexColor(&colorRed,local_dc);
-    local_d4 = auVar6._0_4_;
-    local_d8 = fVar11;
+    local_d4 = auVar5._0_4_;
+    local_d8 = fVar10;
     Byte4PackVertexColor(&colorRed,local_cc);
-    local_c4 = auVar6._0_4_;
-    local_c8 = fVar11;
+    local_c4 = auVar5._0_4_;
+    local_c8 = fVar10;
     Byte4PackVertexColor(&colorRed,local_bc);
-    local_b8 = fVar11;
-    local_b4 = fVar7;
+    local_b8 = fVar10;
+    local_b4 = fVar6;
     Byte4PackVertexColor(&colorRed,local_ac);
-    local_a8 = fVar11;
-    local_a4 = fVar7;
+    local_a8 = fVar10;
+    local_a4 = fVar6;
     Byte4PackVertexColor(&colorRed,local_9c);
-    local_98 = auVar9._0_4_;
-    local_94 = fVar7;
+    local_98 = auVar8._0_4_;
+    local_94 = fVar6;
     Byte4PackVertexColor(&colorRed,local_8c);
-    local_88 = auVar9._0_4_;
-    local_84 = fVar7;
+    local_88 = auVar8._0_4_;
+    local_84 = fVar6;
     Byte4PackVertexColor(&colorRed,local_7c);
-    local_78 = auVar9._0_4_;
-    local_74 = auVar6._0_4_;
+    local_78 = auVar8._0_4_;
+    local_74 = auVar5._0_4_;
     Byte4PackVertexColor(&colorRed,local_6c);
     R_AddCmdDrawLines2D(4,'\x02',(GfxPointVertex *)&local_e8._s_1);
   }
-  LUI_CoD_DrawMemoryReport(param_1);
-  LUI_CoD_DrawMemoryGraph(param_1);
-  LUI_CoD_DrawStackMenuNames(param_1);
-  LUI_CoD_DrawLuiDynIconStreamerInfo(param_1);
-  LUI_CoD_DrawLuiStreamedImageList(param_1);
-  LUI_CoD_DrawAttachmentsReference(param_1);
-  LUI_CoD_DrawFrontendWeaponModelName(param_1);
+  LUI_CoD_DrawMemoryReport(localClientNum);
+  LUI_CoD_DrawMemoryGraph(localClientNum);
+  LUI_CoD_DrawStackMenuNames(localClientNum);
+  LUI_CoD_DrawLuiDynIconStreamerInfo(localClientNum);
+  LUI_CoD_DrawLuiStreamedImageList(localClientNum);
+  LUI_CoD_DrawAttachmentsReference(localClientNum);
+  LUI_CoD_DrawFrontendWeaponModelName(localClientNum);
   pdVar1 = DVARBOOL_lui_drawFocusChain;
   if (DVARBOOL_lui_drawFocusChain == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5164,8 +5168,8 @@ void __cdecl LUI_CoD_Render_Internal(LocalClientNum_t param_1,LUIRootData *param
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_lui_drawFocusChain);
   if (((pdVar1->current).enabled != false) && (s_focusChainInfo.chainStr[0] != '\0')) {
-    pSVar4 = ScrPlace_GetActivePlacement(param_1);
-    UI_DrawText(pSVar4,s_focusChainInfo.chainStr,0x1000,cls.smallDevFont,20.0,200.0,1,1,0.2,
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_DrawText(scrPlace,s_focusChainInfo.chainStr,0x1000,cls.smallDevFont,20.0,200.0,1,1,0.2,
                 &colorWhite,8);
   }
   return;
@@ -5181,60 +5185,61 @@ void __cdecl LUI_CoD_Render_Internal(LocalClientNum_t param_1,LUIRootData *param
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_InvalidateAllDirectiveTextElements_Internal(LUIElement *param_1,lua_State *param_2)
+void __cdecl LUI_InvalidateAllDirectiveTextElements_Internal(LUIElement *element,lua_State *luaVM)
 
 {
   char cVar1;
-  LUISharedTextRefIndex LVar2;
-  LUIElement *pLVar3;
-  bool bVar4;
-  int iVar5;
-  char *pcVar6;
+  LUISharedTextRefIndex index;
+  LUIElement *element_00;
+  bool bVar2;
+  int iVar3;
+  char *pcVar4;
   
-  bVar4 = LUIElement_IsTextLike(param_1);
-  if ((bVar4) && (LVar2 = (param_1->field36_0x110).textData.textRef, LVar2 != INVALID_INDEX)) {
-    LUI_SharedTextRef_PushRefOnStack(param_2,LVar2);
-    iVar5 = lua_isstring(param_2,-1);
-    if (iVar5 == 0) {
+  bVar2 = LUIElement_IsTextLike(element);
+  if ((bVar2) && (index = (element->field36_0x110).textData.textRef, index != INVALID_INDEX)) {
+    LUI_SharedTextRef_PushRefOnStack(luaVM,index);
+    iVar3 = lua_isstring(luaVM,-1);
+    if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xf4a,
                          ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
     }
-    pcVar6 = lua_tolstring(param_2,-1,(ulong64 *)0x0);
-    lua_settop(param_2,-2);
-    if (pcVar6 != (char *)0x0) {
-      bVar4 = false;
-      cVar1 = *pcVar6;
+    pcVar4 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    lua_settop(luaVM,-2);
+    if (pcVar4 != (char *)0x0) {
+      bVar2 = false;
+      cVar1 = *pcVar4;
       while (cVar1 != '\0') {
-        pcVar6 = pcVar6 + 1;
-        if ((cVar1 == '[') && (*pcVar6 == '{')) {
-          bVar4 = true;
+        pcVar4 = pcVar4 + 1;
+        if ((cVar1 == '[') && (*pcVar4 == '{')) {
+          bVar2 = true;
         }
-        else if ((bVar4) && ((cVar1 == '}' && (*pcVar6 == ']')))) {
-          LUI_QuadCache_Element_Invalidate(param_1);
-          LUI_PutElementOnTopOfStack(param_1,param_2);
-          lua_getfield(param_2,-1,"onDirectiveInvalidated");
-          iVar5 = lua_type(param_2,-1);
-          if (iVar5 == 0) {
-            iVar5 = -3;
+        else if ((bVar2) && ((cVar1 == '}' && (*pcVar4 == ']')))) {
+          LUI_QuadCache_Element_Invalidate(element);
+          LUI_PutElementOnTopOfStack(element,luaVM);
+          lua_getfield(luaVM,-1,"onDirectiveInvalidated");
+          iVar3 = lua_type(luaVM,-1);
+          if (iVar3 == 0) {
+            iVar3 = -3;
           }
           else {
-            LUI_PutElementOnTopOfStack(param_1,param_2);
-            iVar5 = LuaShared_PCall(param_2,1,0);
-            if (iVar5 != 0) {
-              LUI_ReportError("Failed to call onDirectiveInvalidated on element.",param_2);
+            LUI_PutElementOnTopOfStack(element,luaVM);
+            iVar3 = LuaShared_PCall(luaVM,1,0);
+            if (iVar3 != 0) {
+              LUI_ReportError("Failed to call onDirectiveInvalidated on element.",luaVM);
             }
-            iVar5 = -2;
+            iVar3 = -2;
           }
-          lua_settop(param_2,iVar5);
+          lua_settop(luaVM,iVar3);
           break;
         }
-        cVar1 = *pcVar6;
+        cVar1 = *pcVar4;
       }
     }
   }
-  for (pLVar3 = param_1->firstChild; pLVar3 != (LUIElement *)0x0; pLVar3 = pLVar3->nextSibling) {
-    LUI_InvalidateAllDirectiveTextElements_Internal(pLVar3,param_2);
+  for (element_00 = element->firstChild; element_00 != (LUIElement *)0x0;
+      element_00 = element_00->nextSibling) {
+    LUI_InvalidateAllDirectiveTextElements_Internal(element_00,luaVM);
   }
   return;
 }
@@ -5251,17 +5256,17 @@ void __cdecl LUI_InvalidateAllDirectiveTextElements_Internal(LUIElement *param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_InvalidateAllDirectiveTextElements(int param_1)
+void __cdecl LUI_InvalidateAllDirectiveTextElements(int controllerIndex)
 
 {
   LUIRootData *pLVar1;
   LUIRootData *pLVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   
   if (LUI_luaVM == (lua_State *)0x0) {
     return;
   }
-  if (param_1 == -1) {
+  if (controllerIndex == -1) {
     if (!s_luaInFrontend) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xf8c,
@@ -5269,8 +5274,8 @@ void __cdecl LUI_InvalidateAllDirectiveTextElements(int param_1)
     }
   }
   else if (!s_luaInFrontend) {
-    pLVar1 = s_rootData + param_1;
-    pLVar2 = s_rootData + param_1;
+    pLVar1 = s_rootData + controllerIndex;
+    pLVar2 = s_rootData + controllerIndex;
     goto LAB_14245dfc4;
   }
   pLVar1 = &s_fullscreenRootData;
@@ -5280,8 +5285,8 @@ LAB_14245dfc4:
     return;
   }
   LUI_EnterCriticalSection("LUI_InvalidateAllDirectiveTextElements");
-  pLVar3 = LUI_GetRootElement(pLVar1->name,LUI_luaVM);
-  LUI_InvalidateAllDirectiveTextElements_Internal(pLVar3,LUI_luaVM);
+  element = LUI_GetRootElement(pLVar1->name,LUI_luaVM);
+  LUI_InvalidateAllDirectiveTextElements_Internal(element,LUI_luaVM);
   LUI_LeaveCriticalSection();
   return;
 }
@@ -5299,31 +5304,31 @@ LAB_14245dfc4:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_Render(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_Render(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
-  LUIRootData *pLVar3;
+  LUIRootData *rootData;
   
   bVar1 = Sys_InCriticalSection(CRITSECT_LUI);
   if (bVar1) {
     if (LUI_luaVM != (lua_State *)0x0) {
-      iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
       if (s_luaInFrontend == false) {
-        pLVar3 = s_rootData + iVar2;
+        rootData = s_rootData + iVar2;
       }
       else {
-        pLVar3 = &s_fullscreenRootData;
+        rootData = &s_fullscreenRootData;
       }
-      if (pLVar3->inUse != false) {
-        CL_Keys_UpdateBindingsUI(param_1);
+      if (rootData->inUse != false) {
+        CL_Keys_UpdateBindingsUI(localClientNum);
         Profile_Begin(0x245);
-        LUI_CoD_Render_Internal(param_1,pLVar3);
+        LUI_CoD_Render_Internal(localClientNum,rootData);
         Profile_EndInternal((double *)0x0);
-        bVar1 = CL_Keys_IsCatcherActive(param_1,0x40);
-        if ((bVar1) || (bVar1 = CL_Keys_IsCatcherActive(param_1,0x200), bVar1)) {
-          UI_KeyboardUpdate(param_1);
+        bVar1 = CL_Keys_IsCatcherActive(localClientNum,0x40);
+        if ((bVar1) || (bVar1 = CL_Keys_IsCatcherActive(localClientNum,0x200), bVar1)) {
+          UI_KeyboardUpdate(localClientNum);
         }
       }
     }
@@ -5354,12 +5359,12 @@ int __cdecl LUI_CoD_GetCurrentStencilValue(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-char * __cdecl LUI_CoD_GetRootNameForController(int param_1)
+char * __cdecl LUI_CoD_GetRootNameForController(int controllerIndex)
 
 {
   LUIRootData *pLVar1;
   
-  pLVar1 = LUI_CoD_GetRootDataForController(param_1);
+  pLVar1 = LUI_CoD_GetRootDataForController(controllerIndex);
   return pLVar1->name;
 }
 
@@ -5374,10 +5379,10 @@ char * __cdecl LUI_CoD_GetRootNameForController(int param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUIRootData * __cdecl LUI_CoD_GetRootDataForController(int param_1)
+LUIRootData * __cdecl LUI_CoD_GetRootDataForController(int controllerIndex)
 
 {
-  if (param_1 == -1) {
+  if (controllerIndex == -1) {
     if (!s_luaInFrontend) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xfce,
@@ -5385,12 +5390,12 @@ LUIRootData * __cdecl LUI_CoD_GetRootDataForController(int param_1)
     }
   }
   else if (!s_luaInFrontend) {
-    if (s_rootData[param_1].inUse == false) {
+    if (s_rootData[controllerIndex].inUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xfd5,
                          ASSERT_TYPE_ASSERT,"(s_rootData[controllerIndex].inUse)","%s");
     }
-    return s_rootData + param_1;
+    return s_rootData + controllerIndex;
   }
   return &s_fullscreenRootData;
 }
@@ -5407,14 +5412,14 @@ LUIRootData * __cdecl LUI_CoD_GetRootDataForController(int param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_SetCurrentLocalClient(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_SetCurrentLocalClient(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
   if ((!s_luaInFrontend) &&
-     (iVar1 = CL_Mgr_GetControllerFromClient(param_1), s_rootData[iVar1].inUse != false)) {
-    s_currentLocalClientRoot = param_1;
+     (iVar1 = CL_Mgr_GetControllerFromClient(localClientNum), s_rootData[iVar1].inUse != false)) {
+    s_currentLocalClientRoot = localClientNum;
     return;
   }
   s_currentLocalClientRoot = LOCAL_CLIENT_INVALID;
@@ -5463,23 +5468,23 @@ LocalClientNum_t __cdecl LUI_CoD_GetCurrentValidLocalClient(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUIElement * __cdecl LUI_CoD_GetCurrentRoot(lua_State *param_1)
+LUIElement * __cdecl LUI_CoD_GetCurrentRoot(lua_State *luaVM)
 
 {
-  int iVar1;
-  LUIRootData *pLVar2;
-  LUIElement *pLVar3;
+  int controllerIndex;
+  LUIRootData *pLVar1;
+  LUIElement *pLVar2;
   
-  iVar1 = -1;
+  controllerIndex = -1;
   if (!s_luaInFrontend) {
     if (s_currentLocalClientRoot == LOCAL_CLIENT_INVALID) {
       return (LUIElement *)0x0;
     }
-    iVar1 = CL_Mgr_GetControllerFromClient(s_currentLocalClientRoot);
+    controllerIndex = CL_Mgr_GetControllerFromClient(s_currentLocalClientRoot);
   }
-  pLVar2 = LUI_CoD_GetRootDataForController(iVar1);
-  pLVar3 = LUI_GetRootElement(pLVar2->name,param_1);
-  return pLVar3;
+  pLVar1 = LUI_CoD_GetRootDataForController(controllerIndex);
+  pLVar2 = LUI_GetRootElement(pLVar1->name,luaVM);
+  return pLVar2;
 }
 
 
@@ -5510,45 +5515,46 @@ bool __cdecl LUI_CoD_CanInferLocalClientAndController(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_AttemptInferLocalClientAndController(LocalClientNum_t *param_1,int *param_2)
+bool __cdecl
+LUI_CoD_AttemptInferLocalClientAndController(LocalClientNum_t *localClientNum,int *controllerIndex)
 
 {
-  LocalClientNum_t LVar1;
-  bool bVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum_00;
+  bool bVar1;
+  int iVar2;
   
-  LVar1 = s_currentLocalClientRoot;
-  *param_1 = s_currentLocalClientRoot;
-  if (LVar1 != LOCAL_CLIENT_INVALID) {
-    bVar2 = CL_IsLocalClientActive(LVar1);
-    if (bVar2) {
-      iVar3 = CL_Mgr_GetControllerFromClient(*param_1);
-      *param_2 = iVar3;
+  localClientNum_00 = s_currentLocalClientRoot;
+  *localClientNum = s_currentLocalClientRoot;
+  if (localClientNum_00 != LOCAL_CLIENT_INVALID) {
+    bVar1 = CL_IsLocalClientActive(localClientNum_00);
+    if (bVar1) {
+      iVar2 = CL_Mgr_GetControllerFromClient(*localClientNum);
+      *controllerIndex = iVar2;
       return true;
     }
   }
-  bVar2 = CL_AllLocalClientsInactive();
-  if (!bVar2) {
-    *param_1 = LOCAL_CLIENT_0;
-    iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    *param_2 = iVar3;
+  bVar1 = CL_AllLocalClientsInactive();
+  if (!bVar1) {
+    *localClientNum = LOCAL_CLIENT_0;
+    iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    *controllerIndex = iVar2;
     return false;
   }
   Com_Printf(0xd,
              "LUI Warning: Attempted infer the localClientNum and controller but was unable to do so, defaulting to index 0, this is bad\n"
             );
-  *param_1 = LOCAL_CLIENT_0;
-  *param_2 = 0;
+  *localClientNum = LOCAL_CLIENT_0;
+  *controllerIndex = 0;
   return false;
 }
 
 
 // 1424508D0  LUI_CoD_MarkStringAsLocalized  (lui/lui_cod.cpp:4147)
 
-char * __cdecl LUI_CoD_MarkStringAsLocalized(char *param_1)
+char * __cdecl LUI_CoD_MarkStringAsLocalized(char *string)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1035,
                        ASSERT_TYPE_ASSERT,"(string != 0)","%s");
@@ -5569,87 +5575,87 @@ char * __cdecl LUI_CoD_MarkStringAsLocalized(char *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_MouseMove(LocalClientNum_t param_1,int param_2,int param_3,bool param_4)
+bool __cdecl LUI_CoD_MouseMove(LocalClientNum_t localClientNum,int x,int y,bool force)
 
 {
-  float fVar1;
-  float fVar2;
-  int iVar3;
-  bool bVar4;
-  bool bVar5;
-  int iVar6;
-  LUIRootData *pLVar7;
-  LUIRootData *pLVar8;
-  float fVar9;
+  float x_00;
+  float y_00;
+  int iVar1;
+  bool bVar2;
+  bool bVar3;
+  int controllerIndex;
+  LUIRootData *pLVar4;
+  LUIRootData *pLVar5;
+  float fVar6;
   float local_res8 [2];
   float local_res20 [2];
   
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-  pLVar7 = LUI_CoD_GetRootDataForController(iVar6);
-  if (LOCAL_CLIENT_1 < param_1) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  pLVar4 = LUI_CoD_GetRootDataForController(controllerIndex);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_perController[iVar6].lastMouseX == (float)param_2) &&
-     ((float)param_3 == s_perController[iVar6].lastMouseY)) {
-    bVar5 = true;
+  if ((s_perController[controllerIndex].lastMouseX == (float)x) &&
+     ((float)y == s_perController[controllerIndex].lastMouseY)) {
+    bVar3 = true;
   }
   else {
-    bVar5 = false;
+    bVar3 = false;
   }
-  bVar4 = false;
-  if (clientUIActives[(int)param_1].lastInputType == KEYBOARD_MOUSE) {
-    bVar4 = param_4;
+  bVar2 = false;
+  if (clientUIActives[(int)localClientNum].lastInputType == KEYBOARD_MOUSE) {
+    bVar2 = force;
   }
-  if ((bVar4 != false) || (!bVar5)) {
-    fVar9 = -1000.0;
-    if ((s_perController[iVar6].lastMouseX == -1000.0) ||
-       (s_perController[iVar6].lastMouseY == -1000.0)) {
-      bVar5 = false;
+  if ((bVar2 != false) || (!bVar3)) {
+    fVar6 = -1000.0;
+    if ((s_perController[controllerIndex].lastMouseX == -1000.0) ||
+       (s_perController[controllerIndex].lastMouseY == -1000.0)) {
+      bVar3 = false;
     }
     else {
-      bVar5 = true;
+      bVar3 = true;
     }
-    iVar3 = s_perController[iVar6].textEditRef;
-    s_perController[iVar6].lastMouseX = (float)param_2;
-    s_perController[iVar6].lastMouseY = (float)param_3;
-    if (iVar3 != -2) {
+    iVar1 = s_perController[controllerIndex].textEditRef;
+    s_perController[controllerIndex].lastMouseX = (float)x;
+    s_perController[controllerIndex].lastMouseY = (float)y;
+    if (iVar1 != -2) {
       LUI_EnterCriticalSection("LUI_CoD_MouseMove");
       if (LUI_luaVM != (lua_State *)0x0) {
         LUI_TextEdit_HandleMouseMove
-                  (param_1,s_perController[iVar6].textEditRef,param_2,param_3,pLVar7->name,LUI_luaVM
-                  );
+                  (localClientNum,s_perController[controllerIndex].textEditRef,x,y,pLVar4->name,
+                   LUI_luaVM);
       }
       LUI_LeaveCriticalSection();
     }
-    if (bVar5) {
-      LUI_CoD_UpdateInputType(iVar6,KEYBOARD_MOUSE);
+    if (bVar3) {
+      LUI_CoD_UpdateInputType(controllerIndex,KEYBOARD_MOUSE);
       LUI_EnterCriticalSection("LUI_CoD_MouseMove");
-      pLVar8 = LUI_CoD_GetRootDataForController(iVar6);
-      fVar1 = s_perController[iVar6].lastMouseX;
-      if ((((fVar1 < 0.0) || (fVar2 = s_perController[iVar6].lastMouseY, fVar2 < 0.0)) ||
-          ((float)vidConfig.displayWidth < fVar1)) || ((float)vidConfig.displayHeight < fVar2)) {
-        bVar5 = false;
-        local_res8[0] = fVar9;
-        local_res20[0] = fVar9;
+      pLVar5 = LUI_CoD_GetRootDataForController(controllerIndex);
+      x_00 = s_perController[controllerIndex].lastMouseX;
+      if ((((x_00 < 0.0) || (y_00 = s_perController[controllerIndex].lastMouseY, y_00 < 0.0)) ||
+          ((float)vidConfig.displayWidth < x_00)) || ((float)vidConfig.displayHeight < y_00)) {
+        bVar3 = false;
+        local_res8[0] = fVar6;
+        local_res20[0] = fVar6;
       }
       else {
-        LUI_GetMousePosition(pLVar8->name,fVar1,fVar2,local_res20,local_res8,LUI_luaVM);
-        bVar5 = true;
+        LUI_GetMousePosition(pLVar5->name,x_00,y_00,local_res20,local_res8,LUI_luaVM);
+        bVar3 = true;
       }
       LUI_LeaveCriticalSection();
-      bVar4 = LUI_BeginEvent(param_1,"mousemove",LUI_luaVM);
-      if (bVar4) {
-        LUI_SetTableString("rootName",pLVar7->name,LUI_luaVM);
+      bVar2 = LUI_BeginEvent(localClientNum,"mousemove",LUI_luaVM);
+      if (bVar2) {
+        LUI_SetTableString("rootName",pLVar4->name,LUI_luaVM);
         LUI_SetTableNumber("x",(double)local_res20[0],LUI_luaVM);
         LUI_SetTableNumber("y",(double)local_res8[0],LUI_luaVM);
-        LUI_SetTableNumber("controller",(double)iVar6,LUI_luaVM);
-        LUI_SetTableBool("insideWindow",bVar5,LUI_luaVM);
-        bVar5 = LUI_EndEvent(LUI_luaVM);
-        return bVar5;
+        LUI_SetTableNumber("controller",(double)controllerIndex,LUI_luaVM);
+        LUI_SetTableBool("insideWindow",bVar3,LUI_luaVM);
+        bVar3 = LUI_EndEvent(LUI_luaVM);
+        return bVar3;
       }
     }
   }
@@ -5692,17 +5698,17 @@ void __cdecl LUI_CoD_AdjustLastMousePosToViewport(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_MouseCaptureLost(int param_1)
+void __cdecl LUI_CoD_MouseCaptureLost(int controllerIndex)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"mouse_capture_lost",plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"mouse_capture_lost",luaVM);
+  if (bVar1) {
     LUI_EndEvent(LUI_luaVM);
     return;
   }
@@ -5714,12 +5720,12 @@ void __cdecl LUI_CoD_MouseCaptureLost(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UnsetMouse(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_UnsetMouse(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
   s_perController[iVar1].lastMouseX = -1000.0;
   s_perController[iVar1].lastMouseY = -1000.0;
   return;
@@ -5728,11 +5734,11 @@ void __cdecl LUI_CoD_UnsetMouse(LocalClientNum_t param_1)
 
 // 14244D690  LUI_CoD_GetRootSpaceMousePosition  (lui/lui_cod.cpp:4256)
 
-void __cdecl LUI_CoD_GetRootSpaceMousePosition(int param_1,float *param_2,float *param_3)
+void __cdecl LUI_CoD_GetRootSpaceMousePosition(int controllerIndex,float *outX,float *outY)
 
 {
-  *param_2 = s_perController[param_1].lastMouseX;
-  *param_3 = s_perController[param_1].lastMouseY;
+  *outX = s_perController[controllerIndex].lastMouseX;
+  *outY = s_perController[controllerIndex].lastMouseY;
   return;
 }
 
@@ -5748,22 +5754,22 @@ void __cdecl LUI_CoD_GetRootSpaceMousePosition(int param_1,float *param_2,float 
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_GetMousePosition(int param_1,float *param_2,float *param_3)
+bool __cdecl LUI_CoD_GetMousePosition(int controllerIndex,float *outX,float *outY)
 
 {
-  float fVar1;
-  float fVar2;
-  LUIRootData *pLVar3;
+  float x;
+  float y;
+  LUIRootData *pLVar1;
   
-  pLVar3 = LUI_CoD_GetRootDataForController(param_1);
-  fVar1 = s_perController[param_1].lastMouseX;
-  if ((((0.0 <= fVar1) && (fVar2 = s_perController[param_1].lastMouseY, 0.0 <= fVar2)) &&
-      (fVar1 <= (float)vidConfig.displayWidth)) && (fVar2 <= (float)vidConfig.displayHeight)) {
-    LUI_GetMousePosition(pLVar3->name,fVar1,fVar2,param_2,param_3,LUI_luaVM);
+  pLVar1 = LUI_CoD_GetRootDataForController(controllerIndex);
+  x = s_perController[controllerIndex].lastMouseX;
+  if ((((0.0 <= x) && (y = s_perController[controllerIndex].lastMouseY, 0.0 <= y)) &&
+      (x <= (float)vidConfig.displayWidth)) && (y <= (float)vidConfig.displayHeight)) {
+    LUI_GetMousePosition(pLVar1->name,x,y,outX,outY,LUI_luaVM);
     return true;
   }
-  *param_2 = -1000.0;
-  *param_3 = -1000.0;
+  *outX = -1000.0;
+  *outY = -1000.0;
   return false;
 }
 
@@ -5782,86 +5788,87 @@ bool __cdecl LUI_CoD_GetMousePosition(int param_1,float *param_2,float *param_3)
 
 bool __cdecl
 LUI_CoD_QueueMouseInput
-          (int param_1,int param_2,int param_3,float *param_4,float *param_5,char **param_6)
+          (int controllerIndex,int key,int down,float *outScreenX,float *outScreenY,
+          char **outRootName)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  LUIRootData *pLVar3;
-  bool bVar4;
-  char *pcVar5;
-  longlong lVar6;
-  char *pcVar7;
+  LocalClientNum_t clientNum;
+  int iVar1;
+  LUIRootData *pLVar2;
+  bool bVar3;
+  char *pcVar4;
+  longlong n;
+  char *str;
   
-  lVar6 = (longlong)param_1;
+  n = (longlong)controllerIndex;
   LUI_EnterCriticalSection("LUI_CoD_QueueMouseInput");
   if (LUI_luaVM == (lua_State *)0x0) {
 LAB_142451ccf:
     LUI_LeaveCriticalSection();
     return false;
   }
-  if (param_2 == 0xbb) {
-    pcVar5 = "left";
+  if (key == 0xbb) {
+    pcVar4 = "left";
   }
-  else if (param_2 == 0xbc) {
-    pcVar5 = "right";
+  else if (key == 0xbc) {
+    pcVar4 = "right";
   }
   else {
-    if (param_2 != 0xbd) goto LAB_142451ccf;
-    pcVar5 = "middle";
+    if (key != 0xbd) goto LAB_142451ccf;
+    pcVar4 = "middle";
   }
-  pcVar7 = "mouseup";
-  if (param_3 != 0) {
-    pcVar7 = "mousedown";
+  str = "mouseup";
+  if (down != 0) {
+    str = "mousedown";
   }
-  bVar4 = false;
-  pLVar3 = LUI_CoD_GetRootDataForController(param_1);
-  *param_6 = pLVar3->name;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  bVar3 = false;
+  pLVar2 = LUI_CoD_GetRootDataForController(controllerIndex);
+  *outRootName = pLVar2->name;
+  clientNum = CL_Mgr_GetClientFromController(controllerIndex);
   if (s_luaInFrontend == false) {
-    iVar2 = CL_Mgr_GetControllerFromClient(LVar1);
-    if (s_rootData[iVar2].inUse == false) goto LAB_142451ae2;
+    iVar1 = CL_Mgr_GetControllerFromClient(clientNum);
+    if (s_rootData[iVar1].inUse == false) goto LAB_142451ae2;
   }
   else {
 LAB_142451ae2:
-    LVar1 = LOCAL_CLIENT_INVALID;
+    clientNum = LOCAL_CLIENT_INVALID;
   }
-  s_currentLocalClientRoot = LVar1;
+  s_currentLocalClientRoot = clientNum;
   LUI_GetMousePosition
-            (*param_6,s_perController[lVar6].lastMouseX,s_perController[lVar6].lastMouseY,param_4,
-             param_5,LUI_luaVM);
-  LUI_CoD_UpdateInputType(param_1,KEYBOARD_MOUSE);
+            (*outRootName,s_perController[n].lastMouseX,s_perController[n].lastMouseY,outScreenX,
+             outScreenY,LUI_luaVM);
+  LUI_CoD_UpdateInputType(controllerIndex,KEYBOARD_MOUSE);
   lua_getfield(LUI_luaVM,-0x2712,"LUI");
   lua_getfield(LUI_luaVM,-1,"roots");
-  lua_getfield(LUI_luaVM,-1,*param_6);
+  lua_getfield(LUI_luaVM,-1,*outRootName);
   lua_getfield(LUI_luaVM,-1,"QueueMouseInput");
   lua_pushvalue(LUI_luaVM,-2);
-  lua_pushinteger(LUI_luaVM,lVar6);
-  lua_pushstring(LUI_luaVM,*param_6);
-  lua_pushstring(LUI_luaVM,pcVar7);
-  lua_pushstring(LUI_luaVM,pcVar5);
-  lua_pushboolean(LUI_luaVM,param_3);
-  lua_pushnumber(LUI_luaVM,(double)*param_4);
-  lua_pushnumber(LUI_luaVM,(double)*param_5);
-  iVar2 = LuaShared_PCall(LUI_luaVM,8,1);
-  if (iVar2 == 0) {
-    iVar2 = lua_type(LUI_luaVM,-1);
-    if (iVar2 == 1) {
-      iVar2 = lua_toboolean(LUI_luaVM,-1);
-      bVar4 = 0 < iVar2;
+  lua_pushinteger(LUI_luaVM,n);
+  lua_pushstring(LUI_luaVM,*outRootName);
+  lua_pushstring(LUI_luaVM,str);
+  lua_pushstring(LUI_luaVM,pcVar4);
+  lua_pushboolean(LUI_luaVM,down);
+  lua_pushnumber(LUI_luaVM,(double)*outScreenX);
+  lua_pushnumber(LUI_luaVM,(double)*outScreenY);
+  iVar1 = LuaShared_PCall(LUI_luaVM,8,1);
+  if (iVar1 == 0) {
+    iVar1 = lua_type(LUI_luaVM,-1);
+    if (iVar1 == 1) {
+      iVar1 = lua_toboolean(LUI_luaVM,-1);
+      bVar3 = 0 < iVar1;
       lua_settop(LUI_luaVM,-2);
       goto LAB_142451ca5;
     }
-    pcVar5 = "Unexpected return value from LUI_METHOD_QUEUE_MOUSE_INPUT\n";
+    pcVar4 = "Unexpected return value from LUI_METHOD_QUEUE_MOUSE_INPUT\n";
   }
   else {
-    pcVar5 = "Error queuing mouse input\n";
+    pcVar4 = "Error queuing mouse input\n";
   }
-  LUI_ReportError(pcVar5,LUI_luaVM);
+  LUI_ReportError(pcVar4,LUI_luaVM);
 LAB_142451ca5:
   lua_settop(LUI_luaVM,-4);
   LUI_LeaveCriticalSection();
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -5870,15 +5877,15 @@ LAB_142451ca5:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_CharEvent(LocalClientNum_t param_1,wchar32 param_2)
+void __cdecl LUI_CoD_CharEvent(LocalClientNum_t localClientNum,wchar32 key)
 
 {
   int iVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
   if (s_perController[iVar1].textEditRef != -2) {
     LUI_EnterCriticalSection("LUI_CoD_CharEvent");
-    LUI_TextEdit_HandleChar(param_1,s_perController[iVar1].textEditRef,param_2,LUI_luaVM);
+    LUI_TextEdit_HandleChar(localClientNum,s_perController[iVar1].textEditRef,key,LUI_luaVM);
     LUI_LeaveCriticalSection();
   }
   return;
@@ -5891,18 +5898,18 @@ void __cdecl LUI_CoD_CharEvent(LocalClientNum_t param_1,wchar32 param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-LUI_CoD_GetActiveTextEditCursorPosition(LocalClientNum_t param_1,int *param_2,int *param_3)
+LUI_CoD_GetActiveTextEditCursorPosition(LocalClientNum_t localClientNum,int *outX,int *outY)
 
 {
   int iVar1;
   bool bVar2;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar2 = s_perController[iVar1].textEditRef != -2;
   if (bVar2) {
     LUI_EnterCriticalSection("LUI_CoD_GetActiveTextEditCursorPosition");
     LUI_TextEdit_GetCursorPosition
-              (param_1,s_perController[iVar1].textEditRef,param_2,param_3,LUI_luaVM);
+              (localClientNum,s_perController[iVar1].textEditRef,outX,outY,LUI_luaVM);
     LUI_LeaveCriticalSection();
   }
   return bVar2;
@@ -5911,301 +5918,301 @@ LUI_CoD_GetActiveTextEditCursorPosition(LocalClientNum_t param_1,int *param_2,in
 
 // 14244B3E0  LUI_CoD_GetBindingSemantics  (lui/lui_cod.cpp:4420)
 
-void __cdecl LUI_CoD_GetBindingSemantics(int param_1,bool param_2,char **param_3)
+void __cdecl LUI_CoD_GetBindingSemantics(int key,bool returnInGameBindings,char **outName)
 
 {
-  *param_3 = (char *)0x0;
-  switch(param_1) {
+  *outName = (char *)0x0;
+  switch(key) {
   case 0xd:
-    if (param_2) {
-      *param_3 = "speed_throw";
+    if (returnInGameBindings) {
+      *outName = "speed_throw";
       return;
     }
     break;
   case 0x21:
-    if (param_2) {
-      *param_3 = "gostand";
+    if (returnInGameBindings) {
+      *outName = "gostand";
       return;
     }
     break;
   case 0x2f:
-    if (param_2) {
-      *param_3 = "forward";
+    if (returnInGameBindings) {
+      *outName = "forward";
       return;
     }
     break;
   case 0x31:
-    if (param_2) {
-      *param_3 = "back";
+    if (returnInGameBindings) {
+      *outName = "back";
       return;
     }
     break;
   case 0x33:
-    if (param_2) {
-      *param_3 = "move_left";
+    if (returnInGameBindings) {
+      *outName = "move_left";
       return;
     }
     break;
   case 0x35:
-    if (param_2) {
-      *param_3 = "move_right";
+    if (returnInGameBindings) {
+      *outName = "move_right";
       return;
     }
     break;
   case 0x45:
-    if (param_2) {
-      *param_3 = "activate";
+    if (returnInGameBindings) {
+      *outName = "activate";
       return;
     }
     break;
   case 0x5f:
-    if (param_2) {
-      *param_3 = "special";
+    if (returnInGameBindings) {
+      *outName = "special";
       return;
     }
     break;
   case 0x77:
-    *param_3 = "open_match_chat";
+    *outName = "open_match_chat";
     return;
   case 0x78:
-    *param_3 = "open_team_chat";
+    *outName = "open_team_chat";
     return;
   case 0x79:
-    *param_3 = "open_chat";
+    *outName = "open_chat";
     return;
   case 0x99:
-    *param_3 = "up";
+    *outName = "up";
     return;
   case 0x9a:
-    *param_3 = "down";
+    *outName = "down";
     return;
   case 0x9b:
-    *param_3 = "left";
+    *outName = "left";
     return;
   case 0x9c:
-    *param_3 = "right";
+    *outName = "right";
     return;
   case 0x9d:
-    *param_3 = "primary";
+    *outName = "primary";
     return;
   case 0x9e:
-    *param_3 = "secondary";
+    *outName = "secondary";
     return;
   case 0x9f:
-    *param_3 = "alt1";
+    *outName = "alt1";
     return;
   case 0xa0:
-    *param_3 = "alt2";
+    *outName = "alt2";
     return;
   case 0xa1:
-    *param_3 = "left_trigger";
+    *outName = "left_trigger";
     return;
   case 0xa2:
-    *param_3 = "right_trigger";
+    *outName = "right_trigger";
     return;
   case 0xa3:
-    *param_3 = "left_stick";
+    *outName = "left_stick";
     return;
   case 0xa4:
-    *param_3 = "select";
+    *outName = "select";
     return;
   case 0xa5:
-    *param_3 = "start";
+    *outName = "start";
     return;
   case 0xa6:
-    *param_3 = "right_stick";
+    *outName = "right_stick";
     return;
   case 0xa7:
-    *param_3 = "unbind";
+    *outName = "unbind";
     return;
   case 0xa8:
-    *param_3 = "shoulderl";
+    *outName = "shoulderl";
     return;
   case 0xa9:
-    *param_3 = "shoulderr";
+    *outName = "shoulderr";
     return;
   case 0xaa:
-    *param_3 = "dismiss_pause_menu";
+    *outName = "dismiss_pause_menu";
     return;
   case 0xac:
-    *param_3 = "accept_notification";
+    *outName = "accept_notification";
     return;
   case 0xad:
-    *param_3 = "decline_notification";
+    *outName = "decline_notification";
     return;
   case 0xae:
-    *param_3 = "quick_options";
+    *outName = "quick_options";
     return;
   case 0xaf:
-    *param_3 = "quick_social";
+    *outName = "quick_social";
     return;
   case 0xb0:
-    *param_3 = "mute_sound";
+    *outName = "mute_sound";
     return;
   case 0xb1:
-    *param_3 = "mute_voicechat";
+    *outName = "mute_voicechat";
     return;
   case 0xb2:
-    *param_3 = "open_party_chat";
+    *outName = "open_party_chat";
     return;
   case 0xb3:
-    *param_3 = "codcaster_spectate_player1";
+    *outName = "codcaster_spectate_player1";
     return;
   case 0xb4:
-    *param_3 = "codcaster_spectate_player2";
+    *outName = "codcaster_spectate_player2";
     return;
   case 0xb5:
-    *param_3 = "codcaster_spectate_player3";
+    *outName = "codcaster_spectate_player3";
     return;
   case 0xb6:
-    *param_3 = "codcaster_spectate_player4";
+    *outName = "codcaster_spectate_player4";
     return;
   case 0xb7:
-    *param_3 = "codcaster_spectate_player5";
+    *outName = "codcaster_spectate_player5";
     return;
   case 0xb8:
-    *param_3 = "codcaster_spectate_player6";
+    *outName = "codcaster_spectate_player6";
     return;
   case 0xb9:
-    *param_3 = "codcaster_spectate_player7";
+    *outName = "codcaster_spectate_player7";
     return;
   case 0xba:
-    *param_3 = "codcaster_spectate_player8";
+    *outName = "codcaster_spectate_player8";
     return;
   case 0xbb:
-    *param_3 = "codcaster_spectate_player9";
+    *outName = "codcaster_spectate_player9";
     return;
   case 0xbc:
-    *param_3 = "codcaster_spectate_player10";
+    *outName = "codcaster_spectate_player10";
     return;
   case 0xbd:
-    *param_3 = "codcaster_camera_preset1";
+    *outName = "codcaster_camera_preset1";
     return;
   case 0xbe:
-    *param_3 = "codcaster_camera_preset2";
+    *outName = "codcaster_camera_preset2";
     return;
   case 0xbf:
-    *param_3 = "codcaster_camera_preset3";
+    *outName = "codcaster_camera_preset3";
     return;
   case 0xc0:
-    *param_3 = "codcaster_camera_preset4";
+    *outName = "codcaster_camera_preset4";
     return;
   case 0xc1:
-    *param_3 = "codcaster_camera_preset5";
+    *outName = "codcaster_camera_preset5";
     return;
   case 0xc2:
-    *param_3 = "codcaster_camera_preset6";
+    *outName = "codcaster_camera_preset6";
     return;
   case 0xc3:
-    *param_3 = "codcaster_camera_preset7";
+    *outName = "codcaster_camera_preset7";
     return;
   case 0xc4:
-    *param_3 = "codcaster_camera_preset8";
+    *outName = "codcaster_camera_preset8";
     return;
   case 0xc5:
-    *param_3 = "codcaster_camera_preset9";
+    *outName = "codcaster_camera_preset9";
     return;
   case 0xc6:
-    *param_3 = "codcaster_camera_preset10";
+    *outName = "codcaster_camera_preset10";
     return;
   case 199:
-    *param_3 = "codcaster_spectate_next_player";
+    *outName = "codcaster_spectate_next_player";
     return;
   case 200:
-    *param_3 = "codcaster_spectate_previous_player";
+    *outName = "codcaster_spectate_previous_player";
     return;
   case 0xc9:
-    *param_3 = "codcaster_player_list_next";
+    *outName = "codcaster_player_list_next";
     return;
   case 0xca:
-    *param_3 = "codcaster_player_list_previous";
+    *outName = "codcaster_player_list_previous";
     return;
   case 0xcb:
-    *param_3 = "codcaster_spectate_selected_player";
+    *outName = "codcaster_spectate_selected_player";
     return;
   case 0xcc:
-    *param_3 = "codcaster_third_person";
+    *outName = "codcaster_third_person";
     return;
   case 0xcd:
-    *param_3 = "codcaster_xray";
+    *outName = "codcaster_xray";
     return;
   case 0xce:
-    *param_3 = "codcaster_player_numbers";
+    *outName = "codcaster_player_numbers";
     return;
   case 0xcf:
-    *param_3 = "codcaster_player_hud";
+    *outName = "codcaster_player_hud";
     return;
   case 0xd0:
-    *param_3 = "codcaster_team_list";
+    *outName = "codcaster_team_list";
     return;
   case 0xd1:
-    *param_3 = "codcaster_player_list";
+    *outName = "codcaster_player_list";
     return;
   case 0xd2:
-    *param_3 = "codcaster_players_leaderboard";
+    *outName = "codcaster_players_leaderboard";
     return;
   case 0xd3:
-    *param_3 = "codcaster_player_card";
+    *outName = "codcaster_player_card";
     return;
   case 0xd4:
-    *param_3 = "codcaster_listen_in";
+    *outName = "codcaster_listen_in";
     return;
   case 0xd5:
-    *param_3 = "codcaster_settings_menu";
+    *outName = "codcaster_settings_menu";
     return;
   case 0xd6:
-    *param_3 = "codcaster_nightvision";
+    *outName = "codcaster_nightvision";
     return;
   case 0xd7:
-    *param_3 = "codcaster_killfeed";
+    *outName = "codcaster_killfeed";
     return;
   case 0xd8:
-    *param_3 = "codcaster_player_notifications";
+    *outName = "codcaster_player_notifications";
     return;
   case 0xd9:
-    *param_3 = "codcaster_announcement";
+    *outName = "codcaster_announcement";
     return;
   case 0xda:
-    *param_3 = "codcaster_fullscreen_leaderboard";
+    *outName = "codcaster_fullscreen_leaderboard";
     return;
   case 0xdb:
-    *param_3 = "codcaster_player_stats";
+    *outName = "codcaster_player_stats";
     return;
   case 0xdc:
-    *param_3 = "codcaster_fullscreen_map";
+    *outName = "codcaster_fullscreen_map";
     return;
   case 0xdd:
-    *param_3 = "codcaster_minimap";
+    *outName = "codcaster_minimap";
     return;
   case 0xde:
-    *param_3 = "codcaster_hide_layer";
+    *outName = "codcaster_hide_layer";
     return;
   case 0xdf:
-    *param_3 = "codcaster_enable_mlg_freecamera";
+    *outName = "codcaster_enable_mlg_freecamera";
     return;
   case 0xe8:
-    *param_3 = "codcaster_aerial_camera";
+    *outName = "codcaster_aerial_camera";
     return;
   case 0xe9:
-    *param_3 = "codcaster_aerial_toggle_lock";
+    *outName = "codcaster_aerial_toggle_lock";
     return;
   case 0xea:
-    *param_3 = "codcaster_combo_key";
+    *outName = "codcaster_combo_key";
     return;
   case 0xeb:
-    *param_3 = "codcaster_focus";
+    *outName = "codcaster_focus";
     return;
   case 0xee:
-    *param_3 = "codcaster_killstreak_view";
+    *outName = "codcaster_killstreak_view";
     return;
   case 0xef:
-    *param_3 = "codcaster_aerial_focus_on_nearest";
+    *outName = "codcaster_aerial_focus_on_nearest";
     return;
   case 0xf7:
-    *param_3 = "codcaster_field_upgrade_view";
+    *outName = "codcaster_field_upgrade_view";
     return;
   case 0xf8:
-    *param_3 = "codcaster_aerial_focus_barycenter";
+    *outName = "codcaster_aerial_focus_barycenter";
   }
   return;
 }
@@ -6215,466 +6222,466 @@ void __cdecl LUI_CoD_GetBindingSemantics(int param_1,bool param_2,char **param_3
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_GetKeySemantics(int param_1,char **param_2,char **param_3)
+void __cdecl LUI_CoD_GetKeySemantics(int key,char **outName,char **outQualifier)
 
 {
   bool bVar1;
   char *pcVar2;
   
-  *param_2 = (char *)0x0;
-  *param_3 = (char *)0x0;
-  bVar1 = KeyCodes_IsGamepadKey((keyNum_t)param_1);
+  *outName = (char *)0x0;
+  *outQualifier = (char *)0x0;
+  bVar1 = KeyCodes_IsGamepadKey((keyNum_t)key);
   pcVar2 = "keyboard";
   if (bVar1) {
     pcVar2 = "gamepad";
   }
-  *param_3 = pcVar2;
-  switch(param_1) {
+  *outQualifier = pcVar2;
+  switch(key) {
   case 1:
-    *param_2 = "primary";
+    *outName = "primary";
     return;
   case 2:
-    *param_2 = "secondary";
+    *outName = "secondary";
     return;
   case 3:
-    *param_2 = "alt1";
+    *outName = "alt1";
     return;
   case 4:
-    *param_2 = "alt2";
+    *outName = "alt2";
     return;
   case 5:
-    *param_2 = "shoulderl";
+    *outName = "shoulderl";
     return;
   case 6:
-    *param_2 = "shoulderr";
+    *outName = "shoulderr";
     return;
   default:
     return;
   case 9:
-    *param_2 = "tab";
+    *outName = "tab";
     return;
   case 0xd:
-    *param_2 = "enter";
+    *outName = "enter";
     return;
   case 0xe:
-    *param_2 = "start";
+    *outName = "start";
     return;
   case 0xf:
-    *param_2 = "select";
+    *outName = "select";
     return;
   case 0x10:
-    *param_2 = "left_stick";
+    *outName = "left_stick";
     return;
   case 0x11:
-    *param_2 = "right_stick";
+    *outName = "right_stick";
     return;
   case 0x12:
-    *param_2 = "left_trigger";
+    *outName = "left_trigger";
     return;
   case 0x13:
-    *param_2 = "right_trigger";
+    *outName = "right_trigger";
     return;
   case 0x14:
-    *param_3 = "dpad";
+    *outQualifier = "dpad";
   case 0x1c:
   case 0xc1:
-    if (param_1 == 0xc1) {
-      *param_3 = "mousewheel";
+    if (key == 0xc1) {
+      *outQualifier = "mousewheel";
     }
-    *param_2 = "up";
+    *outName = "up";
     return;
   case 0x15:
-    *param_3 = "dpad";
+    *outQualifier = "dpad";
   case 0x1d:
   case 0xc0:
-    if (param_1 == 0xc0) {
-      *param_3 = "mousewheel";
+    if (key == 0xc0) {
+      *outQualifier = "mousewheel";
     }
-    *param_2 = "down";
+    *outName = "down";
     return;
   case 0x16:
-    *param_3 = "dpad";
+    *outQualifier = "dpad";
   case 0x1e:
   case 0xc2:
-    if (param_1 == 0xc2) {
-      *param_3 = "mousewheel";
+    if (key == 0xc2) {
+      *outQualifier = "mousewheel";
     }
-    *param_2 = "left";
+    *outName = "left";
     return;
   case 0x17:
-    *param_3 = "dpad";
+    *outQualifier = "dpad";
   case 0x1f:
   case 0xc3:
-    if (param_1 == 0xc3) {
-      *param_3 = "mousewheel";
+    if (key == 0xc3) {
+      *outQualifier = "mousewheel";
     }
-    *param_2 = "right";
+    *outName = "right";
     return;
   case 0x1b:
-    *param_2 = "escape";
+    *outName = "escape";
     return;
   case 0x20:
-    *param_2 = "space";
+    *outName = "space";
     return;
   case 0x27:
-    *param_2 = "apostrophe";
+    *outName = "apostrophe";
     return;
   case 0x2c:
-    *param_2 = "comma";
+    *outName = "comma";
     return;
   case 0x2d:
-    *param_2 = "minus";
+    *outName = "minus";
     return;
   case 0x2e:
-    *param_2 = "dot";
+    *outName = "dot";
     return;
   case 0x2f:
-    *param_2 = "slash";
+    *outName = "slash";
     return;
   case 0x30:
-    *param_2 = "0";
+    *outName = "0";
     return;
   case 0x31:
-    *param_2 = "1";
+    *outName = "1";
     return;
   case 0x32:
-    *param_2 = "2";
+    *outName = "2";
     return;
   case 0x33:
-    *param_2 = "3";
+    *outName = "3";
     return;
   case 0x34:
-    *param_2 = "4";
+    *outName = "4";
     return;
   case 0x35:
-    *param_2 = "5";
+    *outName = "5";
     return;
   case 0x36:
-    *param_2 = "6";
+    *outName = "6";
     return;
   case 0x37:
-    *param_2 = "7";
+    *outName = "7";
     return;
   case 0x38:
-    *param_2 = "8";
+    *outName = "8";
     return;
   case 0x39:
-    *param_2 = "9";
+    *outName = "9";
     return;
   case 0x3b:
-    *param_2 = "semicolon";
+    *outName = "semicolon";
     return;
   case 0x3c:
-    *param_2 = "iso_b00";
+    *outName = "iso_b00";
     return;
   case 0x3d:
-    *param_2 = "equal";
+    *outName = "equal";
     return;
   case 0x41:
   case 0x61:
-    *param_2 = "a";
+    *outName = "a";
     return;
   case 0x42:
   case 0x62:
-    *param_2 = "b";
+    *outName = "b";
     return;
   case 0x43:
   case 99:
-    *param_2 = "c";
+    *outName = "c";
     return;
   case 0x44:
   case 100:
-    *param_2 = "d";
+    *outName = "d";
     return;
   case 0x45:
   case 0x65:
-    *param_2 = "e";
+    *outName = "e";
     return;
   case 0x46:
   case 0x66:
-    *param_2 = "f";
+    *outName = "f";
     return;
   case 0x47:
   case 0x67:
-    *param_2 = "g";
+    *outName = "g";
     return;
   case 0x48:
   case 0x68:
-    *param_2 = "h";
+    *outName = "h";
     return;
   case 0x49:
   case 0x69:
-    *param_2 = "i";
+    *outName = "i";
     return;
   case 0x4a:
   case 0x6a:
-    *param_2 = "j";
+    *outName = "j";
     return;
   case 0x4b:
   case 0x6b:
-    *param_2 = "k";
+    *outName = "k";
     return;
   case 0x4c:
   case 0x6c:
-    *param_2 = "l";
+    *outName = "l";
     return;
   case 0x4d:
   case 0x6d:
-    *param_2 = "m";
+    *outName = "m";
     return;
   case 0x4e:
   case 0x6e:
-    *param_2 = "n";
+    *outName = "n";
     return;
   case 0x4f:
   case 0x6f:
-    *param_2 = "o";
+    *outName = "o";
     return;
   case 0x50:
   case 0x70:
-    *param_2 = "p";
+    *outName = "p";
     return;
   case 0x51:
   case 0x71:
-    *param_2 = "q";
+    *outName = "q";
     return;
   case 0x52:
   case 0x72:
-    *param_2 = "r";
+    *outName = "r";
     return;
   case 0x53:
   case 0x73:
-    *param_2 = "s";
+    *outName = "s";
     return;
   case 0x54:
   case 0x74:
-    *param_2 = "t";
+    *outName = "t";
     return;
   case 0x55:
   case 0x75:
-    *param_2 = "u";
+    *outName = "u";
     return;
   case 0x56:
   case 0x76:
-    *param_2 = "v";
+    *outName = "v";
     return;
   case 0x57:
   case 0x77:
-    *param_2 = "w";
+    *outName = "w";
     return;
   case 0x58:
   case 0x78:
-    *param_2 = "x";
+    *outName = "x";
     return;
   case 0x59:
   case 0x79:
-    *param_2 = "y";
+    *outName = "y";
     return;
   case 0x5a:
   case 0x7a:
-    *param_2 = "z";
+    *outName = "z";
     return;
   case 0x5b:
-    *param_2 = "left_bracket";
+    *outName = "left_bracket";
     return;
   case 0x5c:
-    *param_2 = "backslash";
+    *outName = "backslash";
     return;
   case 0x5d:
-    *param_2 = "right_bracket";
+    *outName = "right_bracket";
     return;
   case 0x60:
-    *param_2 = "grave";
+    *outName = "grave";
     return;
   case 0x7f:
-    *param_2 = "backspace";
+    *outName = "backspace";
     return;
   case 0x80:
-    *param_2 = "caps_lock";
+    *outName = "caps_lock";
     return;
   case 0x81:
-    *param_2 = "print_screen";
+    *outName = "print_screen";
     return;
   case 0x82:
-    *param_2 = "scroll_lock";
+    *outName = "scroll_lock";
     return;
   case 0x83:
-    *param_2 = "pause";
+    *outName = "pause";
     return;
   case 0x84:
-    *param_2 = "uparrow";
+    *outName = "uparrow";
     return;
   case 0x85:
-    *param_2 = "down_arrow";
+    *outName = "down_arrow";
     return;
   case 0x86:
-    *param_2 = "left_arrow";
+    *outName = "left_arrow";
     return;
   case 0x87:
-    *param_2 = "right_arrow";
+    *outName = "right_arrow";
     return;
   case 0x88:
-    *param_2 = "left_alt";
+    *outName = "left_alt";
     return;
   case 0x89:
-    *param_2 = "right_alt";
+    *outName = "right_alt";
     return;
   case 0x8a:
-    *param_2 = "left_ctrl";
+    *outName = "left_ctrl";
     return;
   case 0x8b:
-    *param_2 = "right_ctrl";
+    *outName = "right_ctrl";
     return;
   case 0x8c:
   case 0x8d:
-    *param_2 = "shift";
+    *outName = "shift";
     return;
   case 0x8e:
-    *param_2 = "left_windows";
+    *outName = "left_windows";
     return;
   case 0x8f:
-    *param_2 = "right_windows";
+    *outName = "right_windows";
     return;
   case 0x90:
-    *param_2 = "menu";
+    *outName = "menu";
     return;
   case 0x91:
-    *param_2 = "hiragana";
+    *outName = "hiragana";
     return;
   case 0x92:
-    *param_2 = "henkan";
+    *outName = "henkan";
     return;
   case 0x93:
-    *param_2 = "muhenkan";
+    *outName = "muhenkan";
     return;
   case 0x94:
-    *param_2 = "ins";
+    *outName = "ins";
     return;
   case 0x95:
-    *param_2 = "del";
+    *outName = "del";
     return;
   case 0x96:
-    *param_2 = "page_down";
+    *outName = "page_down";
     return;
   case 0x97:
-    *param_2 = "page_up";
+    *outName = "page_up";
     return;
   case 0x98:
-    *param_2 = "home";
+    *outName = "home";
     return;
   case 0x99:
-    *param_2 = "end";
+    *outName = "end";
     return;
   case 0x9a:
-    *param_2 = "f1";
+    *outName = "f1";
     return;
   case 0x9b:
-    *param_2 = "f2";
+    *outName = "f2";
     return;
   case 0x9c:
-    *param_2 = "f3";
+    *outName = "f3";
     return;
   case 0x9d:
-    *param_2 = "f4";
+    *outName = "f4";
     return;
   case 0x9e:
-    *param_2 = "f5";
+    *outName = "f5";
     return;
   case 0x9f:
-    *param_2 = "f6";
+    *outName = "f6";
     return;
   case 0xa0:
-    *param_2 = "f7";
+    *outName = "f7";
     return;
   case 0xa1:
-    *param_2 = "f8";
+    *outName = "f8";
     return;
   case 0xa2:
-    *param_2 = "f9";
+    *outName = "f9";
     return;
   case 0xa3:
-    *param_2 = "f10";
+    *outName = "f10";
     return;
   case 0xa4:
-    *param_2 = "f11";
+    *outName = "f11";
     return;
   case 0xa5:
-    *param_2 = "f12";
+    *outName = "f12";
     return;
   case 0xa6:
-    *param_2 = "f13";
+    *outName = "f13";
     return;
   case 0xa7:
-    *param_2 = "f14";
+    *outName = "f14";
     return;
   case 0xa8:
-    *param_2 = "f15";
+    *outName = "f15";
     return;
   case 0xa9:
-    *param_2 = "numpad_7";
+    *outName = "numpad_7";
     return;
   case 0xaa:
-    *param_2 = "numpad_8";
+    *outName = "numpad_8";
     return;
   case 0xab:
-    *param_2 = "numpad_9";
+    *outName = "numpad_9";
     return;
   case 0xac:
-    *param_2 = "numpad_4";
+    *outName = "numpad_4";
     return;
   case 0xad:
-    *param_2 = "numpad_5";
+    *outName = "numpad_5";
     return;
   case 0xae:
-    *param_2 = "numpad_6";
+    *outName = "numpad_6";
     return;
   case 0xaf:
-    *param_2 = "numpad_1";
+    *outName = "numpad_1";
     return;
   case 0xb0:
-    *param_2 = "numpad_2";
+    *outName = "numpad_2";
     return;
   case 0xb1:
-    *param_2 = "numpad_3";
+    *outName = "numpad_3";
     return;
   case 0xb2:
-    *param_2 = "kp_enter";
+    *outName = "kp_enter";
     return;
   case 0xb3:
-    *param_2 = "numpad_0";
+    *outName = "numpad_0";
     return;
   case 0xb4:
-    *param_2 = "kp_del";
+    *outName = "kp_del";
     return;
   case 0xb5:
-    *param_2 = "kp_slash";
+    *outName = "kp_slash";
     return;
   case 0xb6:
-    *param_2 = "kp_minus";
+    *outName = "kp_minus";
     return;
   case 0xb7:
-    *param_2 = "kp_plus";
+    *outName = "kp_plus";
     return;
   case 0xb8:
-    *param_2 = "kp_numlock";
+    *outName = "kp_numlock";
     return;
   case 0xb9:
-    *param_2 = "kp_star";
+    *outName = "kp_star";
     return;
   case 0xba:
-    *param_2 = "kp_equals";
+    *outName = "kp_equals";
     return;
   case 0xda:
-    *param_2 = "rs_up";
+    *outName = "rs_up";
     return;
   case 0xdb:
-    *param_2 = "rs_down";
+    *outName = "rs_down";
     return;
   case 0xdc:
-    *param_2 = "rs_left";
+    *outName = "rs_left";
     return;
   case 0xdd:
-    *param_2 = "rs_right";
+    *outName = "rs_right";
     return;
   }
 }
@@ -6694,95 +6701,96 @@ void __cdecl LUI_CoD_GetKeySemantics(int param_1,char **param_2,char **param_3)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 bool __cdecl
-LUI_CoD_QueueInputEvent(int param_1,char *param_2,bool param_3,char *param_4,bool param_5)
+LUI_CoD_QueueInputEvent
+          (int controllerIndex,char *buttonName,bool down,char *qualifier,bool resetInputs)
 
 {
-  float fVar1;
-  float fVar2;
-  bool bVar3;
-  bool bVar4;
-  int iVar5;
-  int iVar6;
-  LUIRootData *pLVar7;
-  char *pcVar8;
-  LocalClientNum_t LVar9;
-  longlong lVar10;
-  bool bVar11;
+  float x;
+  float y;
+  bool bVar1;
+  bool bVar2;
+  int iVar3;
+  int iVar4;
+  LUIRootData *pLVar5;
+  char *pcVar6;
+  LocalClientNum_t LVar7;
+  longlong n;
+  bool bVar8;
   LocalClientNum_t local_38;
   float local_34;
   float local_30 [2];
   
-  lVar10 = (longlong)param_1;
+  n = (longlong)controllerIndex;
   LUI_EnterCriticalSection("LUI_CoD_QueueInputEvent");
   if (LUI_luaVM == (lua_State *)0x0) {
     LUI_LeaveCriticalSection();
     return false;
   }
-  bVar3 = true;
-  bVar11 = false;
-  iVar5 = GPad_GetControllerMissing();
-  bVar4 = CL_Mgr_IsControllerMappedToClient(param_1,&local_38);
-  if ((!bVar4) &&
-     ((bVar3 = false, iVar5 == -1 ||
-      (bVar4 = CL_Mgr_IsControllerMappedToClient(iVar5,&local_38), !bVar4)))) {
+  bVar1 = true;
+  bVar8 = false;
+  iVar3 = GPad_GetControllerMissing();
+  bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,&local_38);
+  if ((!bVar2) &&
+     ((bVar1 = false, iVar3 == -1 ||
+      (bVar2 = CL_Mgr_IsControllerMappedToClient(iVar3,&local_38), !bVar2)))) {
     local_38 = LOCAL_CLIENT_0;
   }
-  LVar9 = local_38;
+  LVar7 = local_38;
   if ((s_luaInFrontend != false) ||
-     (iVar6 = CL_Mgr_GetControllerFromClient(local_38), s_rootData[iVar6].inUse == false)) {
-    LVar9 = LOCAL_CLIENT_INVALID;
+     (iVar4 = CL_Mgr_GetControllerFromClient(local_38), s_rootData[iVar4].inUse == false)) {
+    LVar7 = LOCAL_CLIENT_INVALID;
   }
   local_34 = -1000.0;
   local_30[0] = -1000.0;
-  s_currentLocalClientRoot = LVar9;
-  if ((iVar5 == -1) || (bVar3)) {
-    pLVar7 = LUI_CoD_GetRootDataForController(param_1);
-    pcVar8 = pLVar7->name;
-    pLVar7 = LUI_CoD_GetRootDataForController(param_1);
-    fVar1 = s_perController[lVar10].lastMouseX;
-    if ((0.0 <= fVar1) &&
-       (((fVar2 = s_perController[lVar10].lastMouseY, 0.0 <= fVar2 &&
-         (fVar1 <= (float)vidConfig.displayWidth)) && (fVar2 <= (float)vidConfig.displayHeight)))) {
-      LUI_GetMousePosition(pLVar7->name,fVar1,fVar2,&local_34,local_30,LUI_luaVM);
+  s_currentLocalClientRoot = LVar7;
+  if ((iVar3 == -1) || (bVar1)) {
+    pLVar5 = LUI_CoD_GetRootDataForController(controllerIndex);
+    pcVar6 = pLVar5->name;
+    pLVar5 = LUI_CoD_GetRootDataForController(controllerIndex);
+    x = s_perController[n].lastMouseX;
+    if ((0.0 <= x) &&
+       (((y = s_perController[n].lastMouseY, 0.0 <= y && (x <= (float)vidConfig.displayWidth)) &&
+        (y <= (float)vidConfig.displayHeight)))) {
+      LUI_GetMousePosition(pLVar5->name,x,y,&local_34,local_30,LUI_luaVM);
     }
   }
   else {
-    pLVar7 = LUI_CoD_GetRootDataForController(iVar5);
-    pcVar8 = pLVar7->name;
-    LUI_CoD_GetMousePosition(iVar5,&local_34,local_30);
+    pLVar5 = LUI_CoD_GetRootDataForController(iVar3);
+    pcVar6 = pLVar5->name;
+    LUI_CoD_GetMousePosition(iVar3,&local_34,local_30);
   }
   lua_getfield(LUI_luaVM,-0x2712,"LUI");
   lua_getfield(LUI_luaVM,-1,"roots");
-  lua_getfield(LUI_luaVM,-1,pcVar8);
+  lua_getfield(LUI_luaVM,-1,pcVar6);
   lua_getfield(LUI_luaVM,-1,"QueueInput");
   lua_pushvalue(LUI_luaVM,-2);
-  lua_pushinteger(LUI_luaVM,lVar10);
-  lua_pushstring(LUI_luaVM,pcVar8);
-  lua_pushboolean(LUI_luaVM,(uint)param_3);
-  lua_pushstring(LUI_luaVM,param_2);
-  lua_pushstring(LUI_luaVM,param_4);
+  lua_pushinteger(LUI_luaVM,n);
+  lua_pushstring(LUI_luaVM,pcVar6);
+  lua_pushboolean(LUI_luaVM,(uint)down);
+  lua_pushstring(LUI_luaVM,buttonName);
+  lua_pushstring(LUI_luaVM,qualifier);
   lua_pushnumber(LUI_luaVM,(double)local_34);
   lua_pushnumber(LUI_luaVM,(double)local_30[0]);
-  lua_pushboolean(LUI_luaVM,(uint)param_5);
-  iVar5 = LuaShared_PCall(LUI_luaVM,9,1);
-  if (iVar5 == 0) {
-    iVar5 = lua_type(LUI_luaVM,-1);
-    if (iVar5 == 1) {
-      iVar5 = lua_toboolean(LUI_luaVM,-1);
-      bVar11 = 0 < iVar5;
+  lua_pushboolean(LUI_luaVM,(uint)resetInputs);
+  iVar3 = LuaShared_PCall(LUI_luaVM,9,1);
+  if (iVar3 == 0) {
+    iVar3 = lua_type(LUI_luaVM,-1);
+    if (iVar3 == 1) {
+      iVar3 = lua_toboolean(LUI_luaVM,-1);
+      bVar8 = 0 < iVar3;
       lua_settop(LUI_luaVM,-2);
       goto LAB_1424518ff;
     }
-    pcVar8 = "Unexpected return value from LUI_METHOD_QUEUE_INPUT\n";
+    pcVar6 = "Unexpected return value from LUI_METHOD_QUEUE_INPUT\n";
   }
   else {
-    pcVar8 = "Error queuing input\n";
+    pcVar6 = "Error queuing input\n";
   }
-  LUI_ReportError(pcVar8,LUI_luaVM);
+  LUI_ReportError(pcVar6,LUI_luaVM);
 LAB_1424518ff:
   lua_settop(LUI_luaVM,-4);
   LUI_LeaveCriticalSection();
-  return bVar11;
+  return bVar8;
 }
 
 
@@ -6807,8 +6815,8 @@ LAB_1424518ff:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 bool __cdecl
-LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,int param_5,
-                int param_6,bool param_7)
+LUI_CoD_KeyEvent(LocalClientNum_t localClientNum,int controllerIndex,int key,int binding,int down,
+                int keyCatchers,bool resetInputs)
 
 {
   bool bVar1;
@@ -6819,7 +6827,7 @@ LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,in
   LUIRootData *pLVar6;
   clientUIActive_t *pcVar7;
   int iVar8;
-  char *pcVar9;
+  char *qualifier;
   float local_48;
   float local_44;
   char *local_40;
@@ -6830,17 +6838,17 @@ LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,in
      (bVar1 = LUI_CoD_IsEnabled(), !bVar1)) {
     return false;
   }
-  bVar1 = 2 < param_3 - 0xbbU;
-  if (s_luaWaitingForKeyBind[(int)param_1] != false) {
+  bVar1 = 2 < key - 0xbbU;
+  if (s_luaWaitingForKeyBind[(int)localClientNum] != false) {
     if (bVar1) {
-      if (param_5 == 0) {
+      if (down == 0) {
         return true;
       }
     }
-    else if (param_5 != 0) {
+    else if (down != 0) {
       return true;
     }
-    LUI_CoD_HandleKeyBind(param_1,param_3);
+    LUI_CoD_HandleKeyBind(localClientNum,key);
     return true;
   }
   bVar2 = false;
@@ -6850,12 +6858,12 @@ LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,in
   local_48 = 0.0;
   if (!bVar1) {
     local_38[0] = (char *)0x0;
-    bVar1 = CL_Keys_IsCatcherActive(param_1,0x100);
-    LUI_CoD_GetBindingSemantics(param_4,!bVar1,local_38);
+    bVar1 = CL_Keys_IsCatcherActive(localClientNum,0x100);
+    LUI_CoD_GetBindingSemantics(binding,!bVar1,local_38);
     if (local_38[0] == (char *)0x0) {
-      bVar2 = LUI_CoD_QueueMouseInput(param_2,param_3,param_5,&local_44,&local_48,&local_40);
-      if (param_5 != 0) {
-        if (param_3 == 0xbb) {
+      bVar2 = LUI_CoD_QueueMouseInput(controllerIndex,key,down,&local_44,&local_48,&local_40);
+      if (down != 0) {
+        if (key == 0xbb) {
           if (s_lastClickMs == -1) {
             s_lastClickMs = Sys_Milliseconds();
           }
@@ -6876,15 +6884,15 @@ LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,in
       }
     }
     else {
-      bVar2 = LUI_CoD_QueueInputEvent(param_2,local_38[0],param_5 != 0,"mouse",false);
-      pLVar6 = LUI_CoD_GetRootDataForController(param_2);
+      bVar2 = LUI_CoD_QueueInputEvent(controllerIndex,local_38[0],down != 0,"mouse",false);
+      pLVar6 = LUI_CoD_GetRootDataForController(controllerIndex);
       local_40 = pLVar6->name;
     }
   }
-  if ((s_perController[param_2].textEditRef != -2) &&
-     (bVar1 = LUI_TextEdit_HandlesKey(param_3), bVar1)) {
+  if ((s_perController[controllerIndex].textEditRef != -2) &&
+     (bVar1 = LUI_TextEdit_HandlesKey(key), bVar1)) {
     bVar1 = true;
-    if (param_5 == 0) {
+    if (down == 0) {
       bVar3 = Dvar_GetBool_Internal_DebugName
                         (DVARBOOL_lui_allowInputUpThroughChat,"lui_allowInputUpThroughChat");
       if (!bVar3) {
@@ -6893,15 +6901,15 @@ LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,in
       LUI_EnterCriticalSection("LUI_CoD_KeyEvent");
       if (LUI_luaVM != (lua_State *)0x0) {
         bVar1 = LUI_TextEdit_HandledGamepadUpEvent
-                          (s_perController[param_2].textEditRef,param_3,LUI_luaVM);
+                          (s_perController[controllerIndex].textEditRef,key,LUI_luaVM);
       }
     }
     else {
       LUI_EnterCriticalSection("LUI_CoD_KeyEvent");
       if (LUI_luaVM != (lua_State *)0x0) {
         bVar1 = LUI_TextEdit_HandleKey
-                          (param_1,s_perController[param_2].textEditRef,param_3,local_44,local_48,
-                           local_40,LUI_luaVM,bVar3);
+                          (localClientNum,s_perController[controllerIndex].textEditRef,key,local_44,
+                           local_48,local_40,LUI_luaVM,bVar3);
       }
     }
     LUI_LeaveCriticalSection();
@@ -6909,39 +6917,39 @@ LUI_CoD_KeyEvent(LocalClientNum_t param_1,int param_2,int param_3,int param_4,in
       return true;
     }
   }
-  if (1 < param_3 - 0xbbU) {
+  if (1 < key - 0xbbU) {
     local_40 = (char *)0x0;
     local_38[0] = (char *)0x0;
-    if (param_3 - 0xc0U < 4) {
-      bVar1 = CL_Keys_IsCatcherActive(param_1,0x100);
+    if (key - 0xc0U < 4) {
+      bVar1 = CL_Keys_IsCatcherActive(localClientNum,0x100);
       bVar1 = !bVar1;
     }
     else {
       bVar1 = true;
     }
-    LUI_CoD_GetBindingSemantics(param_4,bVar1,&local_40);
+    LUI_CoD_GetBindingSemantics(binding,bVar1,&local_40);
     bVar1 = MLG_IsCoDCasterEnabled();
-    if ((bVar1) && (bVar1 = MLG_IsLocalPlayerMLGSpectator(param_1), bVar1)) {
+    if ((bVar1) && (bVar1 = MLG_IsLocalPlayerMLGSpectator(localClientNum), bVar1)) {
       bVar1 = true;
     }
     else {
       bVar1 = false;
     }
-    pcVar7 = CL_GetLocalClientUIGlobals(param_1);
+    pcVar7 = CL_GetLocalClientUIGlobals(localClientNum);
     if ((local_40 == (char *)0x0) || ((pcVar7->lastInputType == GAMEPAD && (!bVar1)))) {
-      LUI_CoD_GetKeySemantics(param_3,&local_40,local_38);
-      LUI_CoD_InterpretKey(param_1,param_2,param_3,param_5,param_7);
-      pcVar9 = local_38[0];
+      LUI_CoD_GetKeySemantics(key,&local_40,local_38);
+      LUI_CoD_InterpretKey(localClientNum,controllerIndex,key,down,resetInputs);
+      qualifier = local_38[0];
       if (local_40 == (char *)0x0) goto LAB_142450056;
     }
     else {
-      param_7 = false;
-      pcVar9 = "keyboard";
+      resetInputs = false;
+      qualifier = "keyboard";
     }
-    bVar2 = LUI_CoD_QueueInputEvent(param_2,local_40,param_5 != 0,pcVar9,param_7);
+    bVar2 = LUI_CoD_QueueInputEvent(controllerIndex,local_40,down != 0,qualifier,resetInputs);
   }
 LAB_142450056:
-  if ((bVar2 == false) && (bVar1 = CL_Keys_IsCatcherActive(param_1,0x40), !bVar1)) {
+  if ((bVar2 == false) && (bVar1 = CL_Keys_IsCatcherActive(localClientNum,0x40), !bVar1)) {
     return bVar1;
   }
   return true;
@@ -6982,7 +6990,8 @@ LAB_142450056:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-LUI_CoD_InterpretKey(LocalClientNum_t param_1,int param_2,int param_3,int param_4,bool param_5)
+LUI_CoD_InterpretKey
+          (LocalClientNum_t localClientNum,int controllerIndex,int key,int down,bool resetInputs)
 
 {
   GameTypeQuick_t GVar1;
@@ -6999,22 +7008,22 @@ LUI_CoD_InterpretKey(LocalClientNum_t param_1,int param_2,int param_3,int param_
   if (s_luaInFrontend) {
     return;
   }
-  iVar5 = CL_Keys_GetActiveBinding(param_1,param_3);
+  iVar5 = CL_Keys_GetActiveBinding(localClientNum,key);
   iVar6 = s_prevQuickInventoryDownInput;
   switch(iVar5) {
   case 0x11:
   case 0x83:
-    pcVar7 = CL_GetLocalClientUIGlobals(param_1);
+    pcVar7 = CL_GetLocalClientUIGlobals(localClientNum);
     iVar6 = s_prevQuickInventoryDownInput;
     if ((pcVar7->keyCatchers & 0x800U) == 0) {
-      bVar4 = CL_Input_IsGamepadEnabled(param_1);
-      if ((bVar4) && (param_4 != 0)) {
-        CG_CalloutMarkerPing_QueueMarkAction(param_1,true,false);
+      bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
+      if ((bVar4) && (down != 0)) {
+        CG_CalloutMarkerPing_QueueMarkAction(localClientNum,true,false);
       }
-      bVar4 = LUI_BeginEvent(param_1,"gesture_wheel",LUI_luaVM);
+      bVar4 = LUI_BeginEvent(localClientNum,"gesture_wheel",LUI_luaVM);
       iVar6 = s_prevQuickInventoryDownInput;
       if (bVar4) {
-        LUI_SetTableBool("down",param_4 != 0,LUI_luaVM);
+        LUI_SetTableBool("down",down != 0,LUI_luaVM);
         LUI_SetTableString("button","gesture",LUI_luaVM);
         goto LAB_14244f680;
       }
@@ -7244,30 +7253,30 @@ LUI_CoD_InterpretKey(LocalClientNum_t param_1,int param_2,int param_3,int param_
   case 0xf8:
     break;
   case 0x13:
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pCVar9 = CgHandler::getHandler(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar9 = CgHandler::getHandler(localClientNum);
     if (((pcVar8 == (cg_t *)0x0) || (pCVar9 == (CgHandler *)0x0)) ||
        (bVar4 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar9), iVar6 = s_prevQuickInventoryDownInput,
        bVar4)) goto switchD_14244f1b4_caseD_81;
     break;
   case 0x81:
 switchD_14244f1b4_caseD_81:
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pCVar9 = CgHandler::getHandler(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar9 = CgHandler::getHandler(localClientNum);
     iVar6 = s_prevQuickInventoryDownInput;
     if ((pcVar8 != (cg_t *)0x0) && (pCVar9 != (CgHandler *)0x0)) {
-      bVar4 = CL_Input_IsGamepadEnabled(param_1);
+      bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
       bVar2 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar9);
       iVar6 = s_prevQuickInventoryDownInput;
       if ((!bVar2) || ((bVar4 && (iVar5 != 0x13)))) {
-        if (!param_5) {
-          bVar2 = GamerProfile_ToggleScoreboardEnabled(param_2);
+        if (!resetInputs) {
+          bVar2 = GamerProfile_ToggleScoreboardEnabled(controllerIndex);
           if ((bVar2) || (bVar4)) {
             iVar6 = s_prevQuickInventoryDownInput;
-            if ((param_4 != 0) &&
-               (bVar4 = LUI_BeginEvent(param_1,"togglescores",LUI_luaVM),
+            if ((down != 0) &&
+               (bVar4 = LUI_BeginEvent(localClientNum,"togglescores",LUI_luaVM),
                iVar6 = s_prevQuickInventoryDownInput, bVar4)) {
-              bVar4 = CL_Input_IsGamepadEnabled(param_1);
+              bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
               if (!bVar4) {
                 bVar4 = false;
                 pcVar10 = "openMapKBM";
@@ -7277,7 +7286,7 @@ switchD_14244f1b4_caseD_81:
             }
           }
           else {
-            bVar4 = LUI_BeginEvent(param_1,"togglescores",LUI_luaVM);
+            bVar4 = LUI_BeginEvent(localClientNum,"togglescores",LUI_luaVM);
             iVar6 = s_prevQuickInventoryDownInput;
             if (bVar4) {
               bVar4 = false;
@@ -7286,35 +7295,35 @@ switchD_14244f1b4_caseD_81:
           }
         }
       }
-      else if (s_prevQuickInventoryDownInput != param_4) {
-        bVar2 = GamerProfile_ToggleQuickInventoryEnabled(param_2);
+      else if (s_prevQuickInventoryDownInput != down) {
+        bVar2 = GamerProfile_ToggleQuickInventoryEnabled(controllerIndex);
         if ((!bVar2) || (bVar4)) {
-          bVar4 = LUI_BeginEvent(param_1,"br_togglequickinventory",LUI_luaVM);
-          iVar6 = param_4;
+          bVar4 = LUI_BeginEvent(localClientNum,"br_togglequickinventory",LUI_luaVM);
+          iVar6 = down;
           if (bVar4) {
-            bVar4 = param_4 != 0;
+            bVar4 = down != 0;
             goto LAB_14244f28a;
           }
         }
         else {
-          iVar6 = param_4;
-          if ((param_4 != 0) &&
-             (bVar4 = LUI_BeginEvent(param_1,"br_togglequickinventory",LUI_luaVM), iVar6 = param_4,
-             bVar4)) {
+          iVar6 = down;
+          if ((down != 0) &&
+             (bVar4 = LUI_BeginEvent(localClientNum,"br_togglequickinventory",LUI_luaVM),
+             iVar6 = down, bVar4)) {
             bVar4 = true;
 LAB_14244f28a:
             LUI_SetTableBool("down",bVar4,LUI_luaVM);
             LUI_EndEvent(LUI_luaVM);
-            iVar6 = param_4;
+            iVar6 = down;
           }
         }
       }
     }
     break;
   case 0x82:
-    if ((!param_5) &&
-       (bVar4 = CL_Input_IsGamepadEnabled(param_1), iVar6 = s_prevQuickInventoryDownInput, !bVar4))
-    {
+    if ((!resetInputs) &&
+       (bVar4 = CL_Input_IsGamepadEnabled(localClientNum), iVar6 = s_prevQuickInventoryDownInput,
+       !bVar4)) {
       GVar1 = ClStatic::GetActiveGameTypeQuick(&cls);
       pcVar10 = cls.m_activeGameTypeName;
       if (cls.m_activeGameTypeName[0] == '\0') {
@@ -7331,9 +7340,9 @@ LAB_14244f28a:
       if ((GVar1 != BR) &&
          ((GVar3 = Com_GameMode_GetActiveGameMode(), iVar6 = s_prevQuickInventoryDownInput,
           GVar3 != CP || ((bVar4 && (!bVar2)))))) break;
-      bVar4 = GamerProfile_GetToggleScoreboardMapEnabled(param_2);
+      bVar4 = GamerProfile_GetToggleScoreboardMapEnabled(controllerIndex);
       if (!bVar4) {
-        bVar4 = LUI_BeginEvent(param_1,"togglescores",LUI_luaVM);
+        bVar4 = LUI_BeginEvent(localClientNum,"togglescores",LUI_luaVM);
         iVar6 = s_prevQuickInventoryDownInput;
         if (!bVar4) break;
         bVar4 = true;
@@ -7343,8 +7352,8 @@ LAB_14244f2ee:
         goto LAB_14244f668;
       }
       iVar6 = s_prevQuickInventoryDownInput;
-      if ((param_4 == 0) ||
-         (bVar4 = LUI_BeginEvent(param_1,"togglescores",LUI_luaVM),
+      if ((down == 0) ||
+         (bVar4 = LUI_BeginEvent(localClientNum,"togglescores",LUI_luaVM),
          iVar6 = s_prevQuickInventoryDownInput, !bVar4)) break;
       bVar4 = true;
       pcVar10 = "openMapKBM";
@@ -7356,35 +7365,35 @@ LAB_14244f680:
     }
     break;
   case 0x84:
-    bVar4 = LUI_BeginEvent(param_1,"killstreak_wheel",LUI_luaVM);
+    bVar4 = LUI_BeginEvent(localClientNum,"killstreak_wheel",LUI_luaVM);
     iVar6 = s_prevQuickInventoryDownInput;
     if (bVar4) {
-      LUI_SetTableBool("down",param_4 != 0,LUI_luaVM);
+      LUI_SetTableBool("down",down != 0,LUI_luaVM);
       LUI_SetTableString("button","killstreak",LUI_luaVM);
       goto LAB_14244f680;
     }
     break;
   case 0x87:
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pCVar9 = CgHandler::getHandler(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar9 = CgHandler::getHandler(localClientNum);
     iVar6 = s_prevQuickInventoryDownInput;
     if (((pcVar8 != (cg_t *)0x0) && (pCVar9 != (CgHandler *)0x0)) &&
        (bVar4 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar9), iVar6 = s_prevQuickInventoryDownInput,
        bVar4)) {
       pcVar10 = "inventory_previous";
 LAB_14244f656:
-      bVar4 = LUI_BeginEvent(param_1,pcVar10,LUI_luaVM);
+      bVar4 = LUI_BeginEvent(localClientNum,pcVar10,LUI_luaVM);
       iVar6 = s_prevQuickInventoryDownInput;
       if (!bVar4) break;
 LAB_14244f668:
-      bVar4 = param_4 != 0;
+      bVar4 = down != 0;
       pcVar10 = "down";
       goto LAB_14244f674;
     }
     break;
   case 0x88:
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pCVar9 = CgHandler::getHandler(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar9 = CgHandler::getHandler(localClientNum);
     iVar6 = s_prevQuickInventoryDownInput;
     if (((pcVar8 != (cg_t *)0x0) && (pCVar9 != (CgHandler *)0x0)) &&
        (bVar4 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar9), iVar6 = s_prevQuickInventoryDownInput,
@@ -7394,8 +7403,8 @@ LAB_14244f668:
     }
     break;
   case 0x89:
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pCVar9 = CgHandler::getHandler(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar9 = CgHandler::getHandler(localClientNum);
     iVar6 = s_prevQuickInventoryDownInput;
     if (((pcVar8 != (cg_t *)0x0) && (pCVar9 != (CgHandler *)0x0)) &&
        (bVar4 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar9), iVar6 = s_prevQuickInventoryDownInput,
@@ -7405,8 +7414,8 @@ LAB_14244f668:
     }
     break;
   case 0x8a:
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pCVar9 = CgHandler::getHandler(param_1);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar9 = CgHandler::getHandler(localClientNum);
     iVar6 = s_prevQuickInventoryDownInput;
     if (((pcVar8 != (cg_t *)0x0) && (pCVar9 != (CgHandler *)0x0)) &&
        (bVar4 = BG_IsGameTypeQuick_BR((BgHandler *)pCVar9), iVar6 = s_prevQuickInventoryDownInput,
@@ -7416,10 +7425,10 @@ LAB_14244f668:
     }
     break;
   case 0xf9:
-    bVar4 = LUI_BeginEvent(param_1,"equip_toggle_gesture_wheel",LUI_luaVM);
+    bVar4 = LUI_BeginEvent(localClientNum,"equip_toggle_gesture_wheel",LUI_luaVM);
     iVar6 = s_prevQuickInventoryDownInput;
     if (bVar4) {
-      LUI_SetTableBool("down",param_4 != 0,LUI_luaVM);
+      LUI_SetTableBool("down",down != 0,LUI_luaVM);
       LUI_SetTableString("button","gesture",LUI_luaVM);
       goto LAB_14244f680;
     }
@@ -7445,65 +7454,65 @@ switchD_14244f1b4_default:
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl LUI_CoD_HandleKeyBind(LocalClientNum_t param_1,int param_2)
+void __cdecl LUI_CoD_HandleKeyBind(LocalClientNum_t localClientNum,int key)
 
 {
-  InputContext IVar1;
-  Bind BVar2;
-  CL_KeyBindSlot CVar3;
-  lua_State *plVar4;
-  bool bVar5;
-  keyNum_t kVar6;
-  int iVar7;
-  int iVar8;
-  LocalClientNum_t LVar9;
-  char *pcVar10;
-  CL_KeyBind *pCVar11;
-  longlong lVar12;
-  longlong lVar13;
-  int iVar14;
-  ulonglong uVar15;
+  InputContext inputContext;
+  Bind action;
+  CL_KeyBindSlot slot;
+  lua_State *plVar1;
+  bool bVar2;
+  keyNum_t kVar3;
+  int iVar4;
+  int iVar5;
+  LocalClientNum_t localClient;
+  char *pcVar6;
+  CL_KeyBind *pCVar7;
+  longlong lVar8;
+  longlong value;
+  int iVar9;
+  ulonglong uVar10;
   undefined1 auStackY_1a8 [32];
   CL_KeyBind local_170 [20];
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  uVar15 = (ulonglong)(int)param_1;
-  if (s_luaWaitingForKeyBind[uVar15] == false) {
+  uVar10 = (ulonglong)(int)localClientNum;
+  if (s_luaWaitingForKeyBind[uVar10] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1676,
                        ASSERT_TYPE_ASSERT,"(s_luaWaitingForKeyBind[localClientNum])","%s");
   }
-  kVar6 = (keyNum_t)param_2;
-  bVar5 = KeyCodes_IsGamepadKey(kVar6);
-  if (!bVar5) {
-    iVar7 = CL_Mgr_GetControllerFromClient(param_1);
-    lVar13 = (longlong)iVar7;
-    if (param_2 == 0x1b) {
-      bVar5 = LUI_BeginEvent(param_1,"key_bound",LUI_luaVM);
-      if (bVar5) {
-        LUI_SetTableInt("controller",lVar13,LUI_luaVM);
+  kVar3 = (keyNum_t)key;
+  bVar2 = KeyCodes_IsGamepadKey(kVar3);
+  if (!bVar2) {
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    value = (longlong)iVar4;
+    if (key == 0x1b) {
+      bVar2 = LUI_BeginEvent(localClientNum,"key_bound",LUI_luaVM);
+      if (bVar2) {
+        LUI_SetTableInt("controller",value,LUI_luaVM);
         LUI_SetTableBool("immediate",true,LUI_luaVM);
         LUI_SetTableBool("cancelBinding",true,LUI_luaVM);
         LUI_EndEvent(LUI_luaVM);
       }
-      if (1 < uVar15) {
+      if (1 < uVar10) {
 LAB_14244dc25:
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      s_luaWaitingForKeyBind[uVar15] = false;
+      s_luaWaitingForKeyBind[uVar10] = false;
     }
     else {
-      IVar1 = s_luaKeyBindInputContext[uVar15];
-      if (((IVar1 - MENU & 0xfd) == 0) &&
-         (((byte)(kVar6 + ~K_KP_EQUALS) < 3 || ((byte)(kVar6 + ~K_LAST_MOUSEBUTTON) < 2)))) {
-        bVar5 = LUI_BeginEvent(param_1,"key_bound",LUI_luaVM);
-        if (bVar5) {
-          pcVar10 = Com_Keys_KeynumToLocalizedKeyName(iVar7,param_2);
-          UI_FormatLocalizedKeyName(local_148,0x100,pcVar10,false);
-          LUI_SetTableInt("controller",lVar13,LUI_luaVM);
+      inputContext = s_luaKeyBindInputContext[uVar10];
+      if (((inputContext - MENU & 0xfd) == 0) &&
+         (((byte)(kVar3 + ~K_KP_EQUALS) < 3 || ((byte)(kVar3 + ~K_LAST_MOUSEBUTTON) < 2)))) {
+        bVar2 = LUI_BeginEvent(localClientNum,"key_bound",LUI_luaVM);
+        if (bVar2) {
+          pcVar6 = Com_Keys_KeynumToLocalizedKeyName(iVar4,key);
+          UI_FormatLocalizedKeyName(local_148,0x100,pcVar6,false);
+          LUI_SetTableInt("controller",value,LUI_luaVM);
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_SetTableBool("cancelBinding",false,LUI_luaVM);
           LUI_SetTableBool("invalidBinding",true,LUI_luaVM);
@@ -7511,63 +7520,64 @@ LAB_14244dc25:
           LUI_EndEvent(LUI_luaVM);
         }
       }
-      else if ((kVar6 != K_GRAVE) ||
-              (bVar5 = Dvar_GetBool_Internal_DebugName
-                                 (DVARBOOL_con_bindableGrave,"con_bindableGrave"), bVar5)) {
-        pCVar11 = local_170;
-        lVar12 = 0xf;
+      else if ((kVar3 != K_GRAVE) ||
+              (bVar2 = Dvar_GetBool_Internal_DebugName
+                                 (DVARBOOL_con_bindableGrave,"con_bindableGrave"), bVar2)) {
+        pCVar7 = local_170;
+        lVar8 = 0xf;
         do {
-          CL_KeyBind::CL_KeyBind(pCVar11);
-          pCVar11 = pCVar11 + 1;
-          lVar12 = lVar12 + -1;
-        } while (lVar12 != 0);
-        BVar2 = s_luaBind[uVar15];
-        if (BVar2 == BIND_VOID) {
+          CL_KeyBind::CL_KeyBind(pCVar7);
+          pCVar7 = pCVar7 + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
+        action = s_luaBind[uVar10];
+        if (action == BIND_VOID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x16a8,
                              ASSERT_TYPE_ASSERT,"(bind != BIND_VOID)","%s");
         }
-        CVar3 = s_luaKeyBindSlot[uVar15];
-        if (CVar3 == COUNT) {
+        slot = s_luaKeyBindSlot[uVar10];
+        if (slot == COUNT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x16aa,
                              ASSERT_TYPE_ASSERT,"(slot != CL_KeyBindSlot::INVALID)","%s");
         }
-        iVar8 = CL_Keys_BindKey(param_1,IVar1,BVar2,CVar3,kVar6,(CL_KeyBind (*) [15])local_170);
-        bVar5 = CVar3 == PRIMARY;
-        kVar6 = CL_Keys_GetBoundKey(param_1,IVar1,BVar2,bVar5,false);
-        iVar14 = 0;
-        if (kVar6 == K_INHERIT) {
-          kVar6 = CL_Keys_GetBoundKey(param_1,IVar1,BVar2,bVar5,true);
-          CL_Keys_BindKey(param_1,IVar1,BVar2,bVar5,kVar6,(CL_KeyBind (*) [15])0x0);
+        iVar5 = CL_Keys_BindKey(localClientNum,inputContext,action,slot,kVar3,
+                                (CL_KeyBind (*) [15])local_170);
+        bVar2 = slot == PRIMARY;
+        kVar3 = CL_Keys_GetBoundKey(localClientNum,inputContext,action,bVar2,false);
+        iVar9 = 0;
+        if (kVar3 == K_INHERIT) {
+          kVar3 = CL_Keys_GetBoundKey(localClientNum,inputContext,action,bVar2,true);
+          CL_Keys_BindKey(localClientNum,inputContext,action,bVar2,kVar3,(CL_KeyBind (*) [15])0x0);
         }
-        plVar4 = LUI_luaVM;
-        if (1 < uVar15) goto LAB_14244dc25;
-        s_luaWaitingForKeyBind[uVar15] = false;
-        LVar9 = CL_Mgr_GetClientFromController(iVar7);
-        bVar5 = LUI_BeginEvent(LVar9,"key_bound",plVar4);
-        if (bVar5) {
-          LUI_SetTableInt("controller",lVar13,LUI_luaVM);
+        plVar1 = LUI_luaVM;
+        if (1 < uVar10) goto LAB_14244dc25;
+        s_luaWaitingForKeyBind[uVar10] = false;
+        localClient = CL_Mgr_GetClientFromController(iVar4);
+        bVar2 = LUI_BeginEvent(localClient,"key_bound",plVar1);
+        if (bVar2) {
+          LUI_SetTableInt("controller",value,LUI_luaVM);
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_SetTableBool("cancelBinding",false,LUI_luaVM);
           LUI_BeginTable("unboundCommands",LUI_luaVM);
-          pCVar11 = local_170;
-          iVar7 = iVar14;
+          pCVar7 = local_170;
+          iVar4 = iVar9;
           do {
-            plVar4 = LUI_luaVM;
-            if (pCVar11->action != BIND_VOID) {
-              iVar14 = iVar14 + 1;
-              CL_InputContext_ToName((InputContext)iVar7);
-              Com_Keys_GetCommandForBinding((uint)pCVar11->action);
-              pcVar10 = va("%s%s");
-              LUI_SetTableString((longlong)iVar14,pcVar10,plVar4);
+            plVar1 = LUI_luaVM;
+            if (pCVar7->action != BIND_VOID) {
+              iVar9 = iVar9 + 1;
+              CL_InputContext_ToName((InputContext)iVar4);
+              Com_Keys_GetCommandForBinding((uint)pCVar7->action);
+              pcVar6 = va("%s%s");
+              LUI_SetTableString((longlong)iVar9,pcVar6,plVar1);
             }
-            iVar7 = iVar7 + 1;
-            pCVar11 = pCVar11 + 1;
-          } while (iVar7 < 0xf);
+            iVar4 = iVar4 + 1;
+            pCVar7 = pCVar7 + 1;
+          } while (iVar4 < 0xf);
           LUI_EndTable(LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
-          if (iVar8 != iVar14) {
+          if (iVar5 != iVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x16cb,
                                ASSERT_TYPE_ASSERT,"(unboundCount == table_index)","%s");
@@ -7584,26 +7594,26 @@ LAB_14244dc25:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_IsInputLocked(LocalClientNum_t param_1)
+bool __cdecl LUI_CoD_IsInputLocked(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((longlong)(int)param_1 * 0x1b8 == -0x150b21550) {
+  if ((longlong)(int)localClientNum * 0x1b8 == -0x150b21550) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x16d7,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
   if ((s_perController[iVar1].inputLocked == false) &&
-     ((clientUIActives[(int)param_1].keyCatchers & 0x40) == 0)) {
+     ((clientUIActives[(int)localClientNum].keyCatchers & 0x40) == 0)) {
     return false;
   }
   return true;
@@ -7614,12 +7624,12 @@ bool __cdecl LUI_CoD_IsInputLocked(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_CoD_IsLUIKeyCatcherActive(LocalClientNum_t param_1)
+bool __cdecl LUI_CoD_IsLUIKeyCatcherActive(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Keys_IsCatcherActive(param_1,0x40);
+  bVar1 = CL_Keys_IsCatcherActive(localClientNum,0x40);
   return bVar1;
 }
 
@@ -7628,14 +7638,14 @@ bool __cdecl LUI_CoD_IsLUIKeyCatcherActive(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_SetKeyCatcher(LocalClientNum_t param_1,bool param_2)
+void __cdecl LUI_CoD_SetKeyCatcher(LocalClientNum_t localClientNum,bool enable)
 
 {
-  if (param_2) {
-    CL_Keys_AddCatcher(param_1,0x40);
+  if (enable) {
+    CL_Keys_AddCatcher(localClientNum,0x40);
     return;
   }
-  CL_Keys_RemoveCatcher(param_1,-0x41);
+  CL_Keys_RemoveCatcher(localClientNum,-0x41);
   return;
 }
 
@@ -7646,7 +7656,7 @@ void __cdecl LUI_CoD_SetKeyCatcher(LocalClientNum_t param_1,bool param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Interface_DebugPrint(char *param_1)
+void __cdecl LUI_Interface_DebugPrint(char *formatString)
 
 {
   char local_res10 [24];
@@ -7657,7 +7667,7 @@ void __cdecl LUI_Interface_DebugPrint(char *param_1)
   
   uStack_8 = 0x14245b14e;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1048;
-  Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_1,local_res10);
+  Com_vsprintf_truncate(local_1018,0x1000,0x1000,formatString,local_res10);
   Com_Printf(0xd,"%s");
   return;
 }
@@ -7669,7 +7679,7 @@ void __cdecl LUI_Interface_DebugPrint(char *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Interface_ErrorPrint(char *param_1)
+void __cdecl LUI_Interface_ErrorPrint(char *formatString)
 
 {
   char local_res10 [24];
@@ -7680,7 +7690,7 @@ void __cdecl LUI_Interface_ErrorPrint(char *param_1)
   
   uStack_8 = 0x14245cd5e;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1048;
-  Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_1,local_res10);
+  Com_vsprintf_truncate(local_1018,0x1000,0x1000,formatString,local_res10);
   Com_PrintError(0xd,"%s");
   return;
 }
@@ -7711,26 +7721,26 @@ void __cdecl LUI_Interface_Panic(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl LUI_Interface_RegisterMaterial(char *param_1,GfxImage **param_2)
+bool __cdecl LUI_Interface_RegisterMaterial(char *materialName,GfxImage **output_material)
 
 {
   GfxImage *pGVar1;
   
-  pGVar1 = Image_Register(param_1,IMAGE_TRACK_UI);
-  *param_2 = pGVar1;
+  pGVar1 = Image_Register(materialName,IMAGE_TRACK_UI);
+  *output_material = pGVar1;
   return true;
 }
 
 
 // 14245DCC0  LUI_Interface_RegisterFont  (lui/lui_cod.cpp:5919)
 
-bool __cdecl LUI_Interface_RegisterFont(char *param_1,GfxFont **param_2)
+bool __cdecl LUI_Interface_RegisterFont(char *fontName,GfxFont **output_font)
 
 {
   GfxFont *pGVar1;
   
-  pGVar1 = R_RegisterFont(param_1,0x10);
-  *param_2 = pGVar1;
+  pGVar1 = R_RegisterFont(fontName,0x10);
+  *output_font = pGVar1;
   return true;
 }
 
@@ -7744,20 +7754,20 @@ bool __cdecl LUI_Interface_RegisterFont(char *param_1,GfxFont **param_2)
 
 void __cdecl
 LUI_Interface_GetTextDimensions
-          (LocalClientNum_t param_1,char *param_2,GfxFont *param_3,float param_4,char param_5,
-          char param_6,float *param_7,float *param_8,float *param_9,float *param_10,float param_11)
+          (LocalClientNum_t localClientNum,char *text,GfxFont *font,float fontHeight,char tracking,
+          char leading,float *left,float *top,float *right,float *bottom,float wrapWidth)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   longlong lVar3;
   float *pfVar4;
-  uint uVar5;
-  int iVar6;
+  uint textHeight;
+  int iVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
-  float fVar10;
+  undefined1 auVar8 [64];
+  float fVar9;
   undefined1 auStackY_e48 [32];
   int local_df8 [2];
   float *local_df0;
@@ -7767,19 +7777,19 @@ LUI_Interface_GetTextDimensions
   
   pdVar1 = DVARBOOL_lui_rendertime_binding_directive;
   local_88 = __security_cookie ^ (ulonglong)auStackY_e48;
-  local_df0 = param_8;
-  if (param_2 == (char *)0x0) {
-    *param_7 = 0.0;
-    *param_8 = param_4;
-    *param_9 = 0.0;
+  local_df0 = top;
+  if (text == (char *)0x0) {
+    *left = 0.0;
+    *top = fontHeight;
+    *right = 0.0;
   }
   else {
-    if (param_3 == (GfxFont *)0x0) {
+    if (font == (GfxFont *)0x0) {
       Com_PrintError(0xd,"LUI: Missing font for text element Text = %s\n");
       return;
     }
-    auVar9 = ZEXT1264(ZEXT812(0));
-    if ((float)param_3->pixelHeight == 0.0) {
+    auVar8 = ZEXT1264(ZEXT812(0));
+    if ((float)font->pixelHeight == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x172a,
                          ASSERT_TYPE_ASSERT,"(font->pixelHeight != 0.0f)","%s");
@@ -7791,36 +7801,36 @@ LUI_Interface_GetTextDimensions
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_lui_rendertime_binding_directive);
     if ((pdVar1->current).enabled != false) {
-      UI_ReplaceDirective(param_1,param_2,local_488,0x400,false);
-      param_2 = local_488;
+      UI_ReplaceDirective(localClientNum,text,local_488,0x400,false);
+      text = local_488;
     }
-    auVar7._4_8_ = SUB128(ZEXT812(0),4);
-    auVar7._0_4_ = param_4 + 0.5;
+    auVar6._4_8_ = SUB128(ZEXT812(0),4);
+    auVar6._0_4_ = fontHeight + 0.5;
+    auVar6._12_4_ = 0;
+    auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
-    auVar8._0_12_ = ZEXT812(0);
-    auVar8._12_4_ = 0;
-    auVar7 = vroundss_avx(auVar8,auVar7,1);
-    uVar5 = (uint)auVar7._0_4_;
-    auVar7 = vroundss_avx(auVar8,ZEXT416((uint)(param_4 * 100.0 + 0.5)),1);
-    auVar7 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar7._0_4_));
-    auVar8 = vcvtdq2ps_avx(ZEXT416(uVar5));
-    fVar10 = (auVar7._0_4_ * 0.01) / auVar8._0_4_;
+    auVar6 = vroundss_avx(auVar7,auVar6,1);
+    textHeight = (uint)auVar6._0_4_;
+    auVar6 = vroundss_avx(auVar7,ZEXT416((uint)(fontHeight * 100.0 + 0.5)),1);
+    auVar6 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar6._0_4_));
+    auVar7 = vcvtdq2ps_avx(ZEXT416(textHeight));
+    fVar9 = (auVar6._0_4_ * 0.01) / auVar7._0_4_;
     iVar2 = Language_IsRightToLeft();
-    iVar6 = 0;
+    iVar5 = 0;
     local_df8[0] = 0;
-    if (param_11 <= -1.0) {
+    if (wrapWidth <= -1.0) {
       lVar3 = -1;
       do {
         lVar3 = lVar3 + 1;
-      } while (param_2[lVar3] != '\0');
-      local_de8[0].textRight = param_2 + (int)lVar3;
+      } while (text[lVar3] != '\0');
+      local_de8[0].textRight = text + (int)lVar3;
       local_df8[0] = 1;
-      local_de8[0].textLeft = param_2;
-      iVar2 = R_TextWidth(param_2,(int)lVar3,param_3,uVar5,param_5,0);
-      local_de8[0].pixelWidth = (float)iVar2 * fVar10;
+      local_de8[0].textLeft = text;
+      iVar2 = R_TextWidth(text,(int)lVar3,font,textHeight,tracking,0);
+      local_de8[0].pixelWidth = (float)iVar2 * fVar9;
     }
     else {
-      R_Font_WordWrap(param_2,param_11,param_3,uVar5,fVar10,param_5,100,iVar2 == 0,local_de8,
+      R_Font_WordWrap(text,wrapWidth,font,textHeight,fVar9,tracking,100,iVar2 == 0,local_de8,
                       local_df8);
     }
     if (0 < local_df8[0]) {
@@ -7833,30 +7843,30 @@ LUI_Interface_GetTextDimensions
                              ASSERT_TYPE_ASSERT,
                              "(textLine->textLeft != 0 && textLine->textRight != 0)","%s");
         }
-        fVar10 = *pfVar4;
+        fVar9 = *pfVar4;
         pfVar4 = pfVar4 + 6;
-        iVar6 = iVar6 + 1;
-        auVar7 = vmaxss_avx(ZEXT416((uint)fVar10),auVar9._0_16_);
-        auVar9 = ZEXT1664(auVar7);
-        param_8 = local_df0;
-      } while (iVar6 < local_df8[0]);
+        iVar5 = iVar5 + 1;
+        auVar6 = vmaxss_avx(ZEXT416((uint)fVar9),auVar8._0_16_);
+        auVar8 = ZEXT1664(auVar6);
+        top = local_df0;
+      } while (iVar5 < local_df8[0]);
     }
-    *param_7 = 0.0;
+    *left = 0.0;
     if (local_df8[0] < 2) {
-      *param_8 = param_4;
+      *top = fontHeight;
       if (local_df8[0] == 1) {
-        *param_9 = local_de8[0].pixelWidth;
+        *right = local_de8[0].pixelWidth;
       }
       else {
-        *param_9 = 0.0;
+        *right = 0.0;
       }
     }
     else {
-      *param_9 = auVar9._0_4_;
-      *param_8 = (float)((local_df8[0] + -1) * (int)param_6) + (float)local_df8[0] * param_4;
+      *right = auVar8._0_4_;
+      *top = (float)((local_df8[0] + -1) * (int)leading) + (float)local_df8[0] * fontHeight;
     }
   }
-  *param_10 = 0.0;
+  *bottom = 0.0;
   return;
 }
 
@@ -7865,14 +7875,14 @@ LUI_Interface_GetTextDimensions
 // global s_tlsf_lua 148489e18 HighGlobal ulong64 (8)
 // global s_luaInFrontend 148489e2c HighGlobal bool (1)
 
-void __cdecl LUI_Interface_CheckLowMemory(lua_State *param_1)
+void __cdecl LUI_Interface_CheckLowMemory(lua_State *luaVM)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   
-  if (param_1 != (lua_State *)0x0) {
+  if (luaVM != (lua_State *)0x0) {
     Sys_ProfBeginNamedEvent(0xff808080,"LUI_Interface_CheckLowMemory");
     uVar1 = truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
     uVar2 = LUI_CoD_GetMemoryTotal();
@@ -7884,7 +7894,7 @@ void __cdecl LUI_Interface_CheckLowMemory(lua_State *param_1)
     }
     if (bVar3) {
       Com_PrintWarning(0xd,"LUI Warning: Low on memory, running GC now\n");
-      lua_gc(param_1,2,0);
+      lua_gc(luaVM,2,0);
     }
     Sys_ProfEndNamedEvent();
   }
@@ -7905,20 +7915,20 @@ int __cdecl LUI_Interface_GetMaxElements(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Interface_RestartLUI(bool param_1)
+void __cdecl LUI_Interface_RestartLUI(bool errorRecovery)
 
 {
-  bool bVar1;
-  LocalClientNum_t LVar2;
+  bool frontend;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_Keys_RemoveCatcher(LVar2,-0x41);
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-  } while ((int)LVar2 < 2);
+    CL_Keys_RemoveCatcher(localClientNum,-0x41);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   LUI_CoD_Shutdown();
-  bVar1 = Com_FrontEnd_IsInFrontEnd();
-  LUI_CoD_Init(bVar1,param_1);
+  frontend = Com_FrontEnd_IsInFrontEnd();
+  LUI_CoD_Init(frontend,errorRecovery);
   return;
 }
 
@@ -7932,20 +7942,21 @@ void __cdecl LUI_Interface_RestartLUI(bool param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUIElement * __cdecl LUI_Interface_GetTextEditActive(LocalClientNum_t param_1,lua_State *param_2)
+LUIElement * __cdecl
+LUI_Interface_GetTextEditActive(LocalClientNum_t localClientNum,lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
   pLVar2 = (LUIElement *)0x0;
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-  lua_rawgeti(param_2,-10000,s_perController[iVar1].textEditRef);
-  iVar1 = lua_isuserdata(param_2,-1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
+  lua_rawgeti(luaVM,-10000,s_perController[iVar1].textEditRef);
+  iVar1 = lua_isuserdata(luaVM,-1);
   if (iVar1 != 0) {
-    pLVar2 = LUI_ToElement(param_2,-1);
+    pLVar2 = LUI_ToElement(luaVM,-1);
   }
-  lua_settop(param_2,-2);
+  lua_settop(luaVM,-2);
   return pLVar2;
 }
 
@@ -7962,35 +7973,37 @@ LUIElement * __cdecl LUI_Interface_GetTextEditActive(LocalClientNum_t param_1,lu
 
 void __cdecl
 LUI_Interface_SetTextEditActive
-          (LocalClientNum_t param_1,LUIElement *param_2,bool param_3,lua_State *param_4)
+          (LocalClientNum_t localClientNum,LUIElement *element,bool active,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  if (((param_3) && (param_2 != (LUIElement *)0x0)) &&
-     (bVar1 = LUI_ElementHasWeakTableEntry(param_2,param_4), bVar1)) {
-    LUI_PutElementOnTopOfStack(param_2,param_4);
-    iVar3 = LUI_Ref_Monitor_AddRef(param_4,-10000);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+  if (((active) && (element != (LUIElement *)0x0)) &&
+     (bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM), bVar1)) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    iVar3 = LUI_Ref_Monitor_AddRef(luaVM,-10000);
     s_perController[iVar2].textEditRef = iVar3;
-    lua_settop(param_4,-2);
-    clientUIActives[(int)param_1].keyCatchers = clientUIActives[(int)param_1].keyCatchers | 0x200;
+    lua_settop(luaVM,-2);
+    clientUIActives[(int)localClientNum].keyCatchers =
+         clientUIActives[(int)localClientNum].keyCatchers | 0x200;
     g_editingField = 1;
     return;
   }
   LUI_UnrefVerify<int___cdecl(lua_State_*,int)>
-            (param_4,-10000,s_perController[iVar2].textEditRef,lua_isuserdata);
-  LUI_Ref_Monitor_RemoveRef(param_4,-10000,s_perController[iVar2].textEditRef);
-  clientUIActives[(int)param_1].keyCatchers = clientUIActives[(int)param_1].keyCatchers ^ 0x200;
+            (luaVM,-10000,s_perController[iVar2].textEditRef,lua_isuserdata);
+  LUI_Ref_Monitor_RemoveRef(luaVM,-10000,s_perController[iVar2].textEditRef);
+  clientUIActives[(int)localClientNum].keyCatchers =
+       clientUIActives[(int)localClientNum].keyCatchers ^ 0x200;
   s_perController[iVar2].textEditRef = -2;
   g_editingField = 0;
   return;
@@ -8006,7 +8019,8 @@ LUI_Interface_SetTextEditActive
 
 int __cdecl
 LUI_Interface_GetNumTextLines
-          (LocalClientNum_t param_1,char *param_2,GfxFont *param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,char *text,GfxFont *font,float fontHeight,float wrapWidth
+          )
 
 {
   char cVar1;
@@ -8014,25 +8028,25 @@ LUI_Interface_GetNumTextLines
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  uint uVar6;
+  uint uiCodepoint;
+  char *pcVar6;
   char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  uint uVar10;
-  int iVar11;
-  int iVar12;
-  float fVar13;
-  float fVar14;
+  uint textHeight;
+  int iVar9;
+  int maxChars;
+  float fVar10;
+  float fVar11;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
-  undefined1 auVar15 [64];
+  undefined1 auVar12 [64];
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  undefined1 auVar16 [64];
-  float fVar17;
+  undefined1 auVar13 [64];
+  float fVar14;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
-  float fVar18;
+  float fVar15;
   undefined8 unaff_XMM10_Qa;
   undefined8 unaff_XMM10_Qb;
   undefined1 auStackY_508 [32];
@@ -8052,7 +8066,7 @@ LUI_Interface_GetNumTextLines
   
   pdVar3 = DVARBOOL_lui_rendertime_binding_directive;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_508;
-  local_4b0 = param_3;
+  local_4b0 = font;
   if (DVARBOOL_lui_rendertime_binding_directive == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -8060,157 +8074,154 @@ LUI_Interface_GetNumTextLines
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_lui_rendertime_binding_directive);
   if ((pdVar3->current).enabled != false) {
-    UI_ReplaceDirective(param_1,param_2,local_4a8,0x400,false);
-    param_2 = local_4a8;
+    UI_ReplaceDirective(localClientNum,text,local_4a8,0x400,false);
+    text = local_4a8;
   }
-  if (param_2 == (char *)0x0) {
-    iVar11 = 0;
+  if (text == (char *)0x0) {
+    iVar9 = 0;
   }
   else {
     local_78 = unaff_XMM8_Qa;
     uStack_70 = unaff_XMM8_Qb;
-    auVar16 = ZEXT464((uint)param_5);
+    auVar13 = ZEXT464((uint)wrapWidth);
     local_88 = unaff_XMM9_Qa;
     uStack_80 = unaff_XMM9_Qb;
-    if (0.0 <= param_5) {
-      iVar11 = 0;
-      iVar12 = 0;
-      uVar10 = (uint)param_4;
+    if (0.0 <= wrapWidth) {
+      iVar9 = 0;
+      maxChars = 0;
+      textHeight = (uint)fontHeight;
       local_68 = unaff_XMM7_Qa;
       uStack_60 = unaff_XMM7_Qb;
       local_98 = unaff_XMM10_Qa;
       uStack_90 = unaff_XMM10_Qb;
-      fVar18 = param_4 / (float)(int)uVar10;
-      auVar15 = ZEXT464((uint)param_5);
-      pcVar9 = param_2;
-      uVar6 = uVar10;
-      fVar13 = 0.0;
-      local_4c0 = param_2;
-      local_4b8 = param_2;
+      fVar15 = fontHeight / (float)(int)textHeight;
+      auVar12 = ZEXT464((uint)wrapWidth);
+      pcVar8 = text;
+      uiCodepoint = textHeight;
+      fVar10 = 0.0;
+      local_4c0 = text;
+      local_4b8 = text;
 LAB_14245d018:
-      pcVar8 = pcVar9;
-      cVar1 = *pcVar8;
-      pcVar9 = pcVar8;
+      pcVar7 = pcVar8;
+      cVar1 = *pcVar7;
+      pcVar8 = pcVar7;
       while (cVar1 != '\0') {
         if (cVar1 < '\x1e') {
 LAB_14245d098:
-          uVar6 = SEH_ReadCharFromString(&local_4b8);
+          uiCodepoint = SEH_ReadCharFromString(&local_4b8);
           bVar2 = false;
-          bVar4 = R_IsBreakableSpace(uVar6);
-          param_2 = local_4c0;
-          pcVar9 = local_4b8;
+          bVar4 = R_IsBreakableSpace(uiCodepoint);
+          text = local_4c0;
+          pcVar8 = local_4b8;
           if (bVar4) goto LAB_14245d067;
-          iVar12 = iVar12 + 1;
+          maxChars = maxChars + 1;
           goto LAB_14245d018;
         }
         if ('\x1f' < cVar1) {
           if (cVar1 == '^') {
-            local_4b8 = pcVar9 + 1;
-            pcVar7 = pcVar9 + 2;
-            if ((pcVar7 != (char *)0x0) && ((byte)(pcVar9[2] - 0x27U) < 0x18)) goto LAB_14245d058;
+            local_4b8 = pcVar8 + 1;
+            pcVar6 = pcVar8 + 2;
+            if ((pcVar6 != (char *)0x0) && ((byte)(pcVar8[2] - 0x27U) < 0x18)) goto LAB_14245d058;
           }
           goto LAB_14245d098;
         }
-        pcVar7 = pcVar9 + 1;
+        pcVar6 = pcVar8 + 1;
 LAB_14245d058:
-        pcVar9 = pcVar7;
-        local_4b8 = pcVar7;
-        cVar1 = *pcVar7;
+        pcVar8 = pcVar6;
+        local_4b8 = pcVar6;
+        cVar1 = *pcVar6;
       }
       bVar2 = true;
 LAB_14245d067:
-      fVar14 = auVar15._0_4_;
+      fVar11 = auVar12._0_4_;
       bVar4 = false;
-      fVar17 = fVar13;
-      if (0 < iVar12) {
-        iVar5 = R_TextWidth(param_2,iVar12,local_4b0,uVar10);
-        fVar14 = auVar15._0_4_;
-        fVar13 = (float)iVar5 * fVar18;
-        param_2 = local_4c0;
-        pcVar9 = local_4b8;
+      fVar14 = fVar10;
+      if (0 < maxChars) {
+        iVar5 = R_TextWidth(text,maxChars,local_4b0,textHeight);
+        fVar11 = auVar12._0_4_;
+        fVar10 = (float)iVar5 * fVar15;
+        text = local_4c0;
+        pcVar8 = local_4b8;
       }
-      if ((fVar14 < auVar16._0_4_) && (fVar14 < fVar13)) {
+      if ((fVar11 < auVar13._0_4_) && (fVar11 < fVar10)) {
         bVar4 = true;
-        auVar15 = ZEXT1664(auVar16._0_16_);
-        cVar1 = *param_2;
-        while (fVar14 = auVar16._0_4_, cVar1 != '\0') {
+        auVar12 = ZEXT1664(auVar13._0_16_);
+        cVar1 = *text;
+        while (fVar11 = auVar13._0_4_, cVar1 != '\0') {
           if (cVar1 < '\x1e') {
 LAB_14245d12f:
             SEH_ReadCharFromString(&local_4c0);
-            fVar14 = auVar15._0_4_;
-            param_2 = local_4c0;
-            pcVar9 = local_4b8;
+            fVar11 = auVar12._0_4_;
+            text = local_4c0;
+            pcVar8 = local_4b8;
             break;
           }
           if ('\x1f' < cVar1) {
             if (cVar1 == '^') {
-              local_4c0 = param_2 + 1;
-              pcVar7 = param_2 + 2;
-              if ((pcVar7 != (char *)0x0) && ((byte)(param_2[2] - 0x27U) < 0x18))
-              goto LAB_14245d121;
+              local_4c0 = text + 1;
+              pcVar6 = text + 2;
+              if ((pcVar6 != (char *)0x0) && ((byte)(text[2] - 0x27U) < 0x18)) goto LAB_14245d121;
             }
             goto LAB_14245d12f;
           }
-          pcVar7 = param_2 + 1;
+          pcVar6 = text + 1;
 LAB_14245d121:
-          param_2 = pcVar7;
-          local_4c0 = pcVar7;
-          cVar1 = *pcVar7;
+          text = pcVar6;
+          local_4c0 = pcVar6;
+          cVar1 = *pcVar6;
         }
-        iVar12 = iVar12 + -1;
-        iVar11 = iVar11 + 1;
+        maxChars = maxChars + -1;
+        iVar9 = iVar9 + 1;
       }
-      auVar15 = ZEXT464((uint)(fVar14 - fVar13));
-      if ((!bVar2) && (uVar6 != 10)) {
-        iVar12 = 1;
-        param_2 = pcVar8;
-        fVar13 = fVar17;
-        local_4c0 = pcVar8;
+      auVar12 = ZEXT464((uint)(fVar11 - fVar10));
+      if ((!bVar2) && (uiCodepoint != 10)) {
+        maxChars = 1;
+        text = pcVar7;
+        fVar10 = fVar14;
+        local_4c0 = pcVar7;
         goto LAB_14245d018;
       }
-      pcVar7 = pcVar8;
+      pcVar6 = pcVar7;
       if (!bVar4) {
-        iVar11 = iVar11 + 1;
-        cVar1 = *pcVar8;
-        param_2 = pcVar8;
-        while (pcVar8 = pcVar9, iVar12 = 0, local_4c0 = param_2, pcVar7 = local_4b8, cVar1 != '\0')
-        {
-          cVar1 = *param_2;
+        iVar9 = iVar9 + 1;
+        cVar1 = *pcVar7;
+        text = pcVar7;
+        while (pcVar7 = pcVar8, maxChars = 0, local_4c0 = text, pcVar6 = local_4b8, cVar1 != '\0') {
+          cVar1 = *text;
           if (cVar1 < '\x1e') {
 LAB_14245d1d8:
             SEH_ReadCharFromString(&local_4c0);
-            param_2 = local_4c0;
-            pcVar8 = local_4b8;
-            iVar12 = 0;
+            text = local_4c0;
             pcVar7 = local_4b8;
+            maxChars = 0;
+            pcVar6 = local_4b8;
             break;
           }
           if ('\x1f' < cVar1) {
             if (cVar1 == '^') {
-              local_4c0 = param_2 + 1;
-              pcVar8 = param_2 + 2;
-              if ((pcVar8 != (char *)0x0) && ((byte)(param_2[2] - 0x27U) < 0x18))
-              goto LAB_14245d1cc;
+              local_4c0 = text + 1;
+              pcVar7 = text + 2;
+              if ((pcVar7 != (char *)0x0) && ((byte)(text[2] - 0x27U) < 0x18)) goto LAB_14245d1cc;
             }
             goto LAB_14245d1d8;
           }
-          pcVar8 = param_2 + 1;
+          pcVar7 = text + 1;
 LAB_14245d1cc:
-          param_2 = pcVar8;
-          cVar1 = *pcVar8;
+          text = pcVar7;
+          cVar1 = *pcVar7;
         }
       }
-      local_4b8 = pcVar7;
-      auVar15 = ZEXT1664(auVar16._0_16_);
-      pcVar9 = pcVar8;
-      fVar13 = fVar17;
-      if ((!bVar2) || (iVar12 != 0)) goto LAB_14245d018;
+      local_4b8 = pcVar6;
+      auVar12 = ZEXT1664(auVar13._0_16_);
+      pcVar8 = pcVar7;
+      fVar10 = fVar14;
+      if ((!bVar2) || (maxChars != 0)) goto LAB_14245d018;
     }
     else {
-      iVar11 = 1;
+      iVar9 = 1;
     }
   }
-  return iVar11;
+  return iVar9;
 }
 
 
@@ -8224,8 +8235,9 @@ LAB_14245d1cc:
 
 int __cdecl
 LUI_Interface_GetTextPages
-          (LocalClientNum_t param_1,char *param_2,GfxFont *param_3,float param_4,char param_5,
-          float param_6,float param_7,int param_8,TextPage *param_9,int param_10)
+          (LocalClientNum_t localClientNum,char *text,GfxFont *font,float elementHeight,
+          char tracking,float wrapWidth,float pageHeight,int maxPages,TextPage *pages,
+          int maxCharsPerPage)
 
 {
   uint uVar1;
@@ -8247,24 +8259,24 @@ LUI_Interface_GetTextPages
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_18c8;
-  local_1868 = param_9;
-  if (0 < param_8) {
-    memset(param_9,0,(ulonglong)(uint)param_8 << 0xb);
+  local_1868 = pages;
+  if (0 < maxPages) {
+    memset(pages,0,(ulonglong)(uint)maxPages << 0xb);
   }
-  if ((float)param_3->pixelHeight != 0.0) {
-    auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_4 + 0.5)),1);
-    auVar3 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(param_7 / param_4)),1);
+  if ((float)font->pixelHeight != 0.0) {
+    auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(elementHeight + 0.5)),1);
+    auVar3 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(pageHeight / elementHeight)),1);
     local_1870 = (int)auVar3._0_4_;
     iVar9 = 0;
     iVar10 = 0;
     iVar4 = Language_IsRightToLeft();
-    R_Font_WordWrap(param_2,param_6,param_3,(int)auVar2._0_4_,param_4 / (float)(int)auVar2._0_4_,
-                    param_5,0x100,iVar4 == 0,local_1858,&local_1874);
+    R_Font_WordWrap(text,wrapWidth,font,(int)auVar2._0_4_,elementHeight / (float)(int)auVar2._0_4_,
+                    tracking,0x100,iVar4 == 0,local_1858,&local_1874);
     iVar4 = 0;
     if (0 < local_1874) {
       pTVar5 = local_1858;
       local_1878 = 0;
-      pTVar8 = param_9;
+      pTVar8 = pages;
       do {
         if ((pTVar5->textLeft == (char *)0x0) || (pTVar5->textRight == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
@@ -8278,27 +8290,28 @@ LUI_Interface_GetTextPages
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1854,
                              ASSERT_TYPE_ASSERT,"(numCharsInLine > 0)","%s");
         }
-        uVar1 = iVar6 + 2 + (((int)param_9 - local_1878) - (int)pTVar8);
+        uVar1 = iVar6 + 2 + (((int)pages - local_1878) - (int)pTVar8);
         if ((0x7ff < uVar1) ||
-           (((param_10 != -1 && (param_10 <= (int)uVar1)) || (local_1870 <= iVar10)))) {
+           (((maxCharsPerPage != -1 && (maxCharsPerPage <= (int)uVar1)) || (local_1870 <= iVar10))))
+        {
           local_1878 = local_1878 + 0x800;
-          param_9->text[0] = '\0';
+          pages->text[0] = '\0';
           iVar9 = iVar9 + 1;
-          if (param_8 <= iVar9) {
+          if (maxPages <= iVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1863,
                                ASSERT_TYPE_ASSERT,"(numPages < maxPages)","%s");
           }
           iVar10 = 0;
-          param_9 = local_1868 + iVar9;
+          pages = local_1868 + iVar9;
         }
-        memcpy(param_9,pTVar5->textLeft,(longlong)(iVar6 + 1));
-        pcVar7 = (char *)((longlong)param_9->text + (longlong)iVar6);
+        memcpy(pages,pTVar5->textLeft,(longlong)(iVar6 + 1));
+        pcVar7 = (char *)((longlong)pages->text + (longlong)iVar6);
         if (*pcVar7 != '\n') {
           pcVar7 = pcVar7 + 1;
           *pcVar7 = '\n';
         }
-        param_9 = (TextPage *)(pcVar7 + 1);
+        pages = (TextPage *)(pcVar7 + 1);
         iVar10 = iVar10 + 1;
         iVar4 = iVar4 + 1;
         pTVar5 = pTVar5 + 1;
@@ -8318,23 +8331,22 @@ LUI_Interface_GetTextPages
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-float __cdecl LUI_Interface_GetMaterialAspectRatio(GfxImage *param_1)
+float __cdecl LUI_Interface_GetMaterialAspectRatio(GfxImage *material)
 
 {
-  if (param_1 == (GfxImage *)0x0) {
+  if (material == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x187d,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  return (float)param_1->width / (float)param_1->height;
+  return (float)material->width / (float)material->height;
 }
 
 
 // 14244AF20  LUI_CoD_GenerateQuadVerts  (lui/lui_cod.cpp:6275)
 
 void __cdecl
-LUI_CoD_GenerateQuadVerts
-          (float param_1,float param_2,float param_3,float param_4,vec4_t (*param_5) [4])
+LUI_CoD_GenerateQuadVerts(float left,float top,float right,float bottom,vec4_t (*quadVerts) [4])
 
 {
   tmat44_t<vec4_t> *ptVar1;
@@ -8357,16 +8369,16 @@ LUI_CoD_GenerateQuadVerts
   undefined1 auVar14 [64];
   
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = right;
   auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_2;
+  auVar11._0_4_ = top;
   auVar5._4_60_ = in_register_00001204;
-  auVar5._0_4_ = param_1;
+  auVar5._0_4_ = left;
   auVar14 = ZEXT1664(auVar5._0_16_);
-  auVar5 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
+  auVar5 = ZEXT1664(CONCAT124(in_register_000012c4,bottom));
   auVar8 = ZEXT1664(auVar8._0_16_);
   auVar11 = ZEXT1664(auVar11._0_16_);
-  if (param_5 == (vec4_t (*) [4])0x0) {
+  if (quadVerts == (vec4_t (*) [4])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1884,
                        ASSERT_TYPE_ASSERT,"(quadVerts)","%s");
@@ -8394,26 +8406,26 @@ LUI_CoD_GenerateQuadVerts
     auVar7 = vroundss_avx(auVar4,ZEXT416((uint)(fVar3 + 0.5)),1);
     fVar3 = auVar7._0_4_;
   }
-  (*param_5)[0].v[0] = fVar12;
-  (*param_5)[0].v[1] = fVar9;
-  (*param_5)[0].v[3] = 1.0;
-  (*param_5)[0].v[2] = 0.0;
-  (*param_5)[1].v[0] = fVar6;
-  *(float *)((longlong)*param_5 + 0x14) = fVar9;
-  *(undefined4 *)((longlong)*param_5 + 0x18) = 0;
+  (*quadVerts)[0].v[0] = fVar12;
+  (*quadVerts)[0].v[1] = fVar9;
+  (*quadVerts)[0].v[3] = 1.0;
+  (*quadVerts)[0].v[2] = 0.0;
+  (*quadVerts)[1].v[0] = fVar6;
+  *(float *)((longlong)*quadVerts + 0x14) = fVar9;
+  *(undefined4 *)((longlong)*quadVerts + 0x18) = 0;
   lVar2 = 4;
-  *(undefined4 *)((longlong)*param_5 + 0x1c) = 0x3f800000;
-  (*param_5)[2].v[0] = fVar6;
-  *(float *)((longlong)*param_5 + 0x24) = fVar3;
-  *(undefined4 *)((longlong)*param_5 + 0x28) = 0;
-  *(undefined4 *)((longlong)*param_5 + 0x2c) = 0x3f800000;
-  (*param_5)[3].v[0] = fVar12;
-  *(float *)((longlong)*param_5 + 0x34) = fVar3;
-  *(undefined4 *)((longlong)*param_5 + 0x38) = 0;
-  *(undefined4 *)((longlong)*param_5 + 0x3c) = 0x3f800000;
+  *(undefined4 *)((longlong)*quadVerts + 0x1c) = 0x3f800000;
+  (*quadVerts)[2].v[0] = fVar6;
+  *(float *)((longlong)*quadVerts + 0x24) = fVar3;
+  *(undefined4 *)((longlong)*quadVerts + 0x28) = 0;
+  *(undefined4 *)((longlong)*quadVerts + 0x2c) = 0x3f800000;
+  (*quadVerts)[3].v[0] = fVar12;
+  *(float *)((longlong)*quadVerts + 0x34) = fVar3;
+  *(undefined4 *)((longlong)*quadVerts + 0x38) = 0;
+  *(undefined4 *)((longlong)*quadVerts + 0x3c) = 0x3f800000;
   do {
-    LUI_ApplyTransformsToPoint(*param_5);
-    param_5 = (vec4_t (*) [4])((longlong)param_5 + 0x10);
+    LUI_ApplyTransformsToPoint(*quadVerts);
+    quadVerts = (vec4_t (*) [4])((longlong)quadVerts + 0x10);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
   return;
@@ -8431,16 +8443,16 @@ LUI_CoD_GenerateQuadVerts
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_UpdateInputType(int param_1,UIInputType param_2)
+void __cdecl LUI_CoD_UpdateInputType(int controllerIndex,UIInputType inputType)
 
 {
   UIInputType UVar1;
   LUIRootData *pLVar2;
   LUIRootData *pLVar3;
   LocalClientNum_t LVar4;
-  LUIElement *pLVar5;
+  LUIElement *element;
   
-  LVar4 = CL_Mgr_GetClientFromController(param_1);
+  LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
   if (LOCAL_CLIENT_1 < LVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
@@ -8449,17 +8461,17 @@ void __cdecl LUI_CoD_UpdateInputType(int param_1,UIInputType param_2)
                       );
   }
   UVar1 = clientUIActives[(int)LVar4].lastInputType;
-  if (UVar1 == param_2) {
+  if (UVar1 == inputType) {
     return;
   }
-  clientUIActives[(int)LVar4].lastInputType = param_2;
-  if (((1 < UVar1 - KEYBOARD_MOUSE) || (param_2 != GAMEPAD)) && (UVar1 != GAMEPAD)) {
+  clientUIActives[(int)LVar4].lastInputType = inputType;
+  if (((1 < UVar1 - KEYBOARD_MOUSE) || (inputType != GAMEPAD)) && (UVar1 != GAMEPAD)) {
     return;
   }
   if (LUI_luaVM == (lua_State *)0x0) {
     return;
   }
-  if (param_1 == -1) {
+  if (controllerIndex == -1) {
     if (s_luaInFrontend == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0xf8c,
@@ -8467,8 +8479,8 @@ void __cdecl LUI_CoD_UpdateInputType(int param_1,UIInputType param_2)
     }
   }
   else if (s_luaInFrontend == false) {
-    pLVar2 = s_rootData + param_1;
-    pLVar3 = s_rootData + param_1;
+    pLVar2 = s_rootData + controllerIndex;
+    pLVar3 = s_rootData + controllerIndex;
     goto LAB_14245927a;
   }
   pLVar2 = &s_fullscreenRootData;
@@ -8476,8 +8488,8 @@ void __cdecl LUI_CoD_UpdateInputType(int param_1,UIInputType param_2)
 LAB_14245927a:
   if (pLVar3->inUse != false) {
     LUI_EnterCriticalSection("LUI_InvalidateAllDirectiveTextElements");
-    pLVar5 = LUI_GetRootElement(pLVar2->name,LUI_luaVM);
-    LUI_InvalidateAllDirectiveTextElements_Internal(pLVar5,LUI_luaVM);
+    element = LUI_GetRootElement(pLVar2->name,LUI_luaVM);
+    LUI_InvalidateAllDirectiveTextElements_Internal(element,LUI_luaVM);
     LUI_LeaveCriticalSection();
   }
   return;
@@ -8486,7 +8498,7 @@ LAB_14245927a:
 
 // 142457F30  LUI_CoD_SnapQuadVerts  (lui/lui_cod.cpp:6313)
 
-void __cdecl LUI_CoD_SnapQuadVerts(vec4_t (*param_1) [4])
+void __cdecl LUI_CoD_SnapQuadVerts(vec4_t (*quadVerts) [4])
 
 {
   undefined1 auVar1 [16];
@@ -8494,30 +8506,31 @@ void __cdecl LUI_CoD_SnapQuadVerts(vec4_t (*param_1) [4])
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  if (param_1 == (vec4_t (*) [4])0x0) {
+  if (quadVerts == (vec4_t (*) [4])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x18aa,
                        ASSERT_TYPE_ASSERT,"(quadVerts)","%s");
   }
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(((*param_1)[1].v[0] - (*param_1)[0].v[0]) + 0.5)),1);
-  auVar2 = vroundss_avx(auVar4,ZEXT416((uint)((*(float *)((longlong)*param_1 + 0x34) -
-                                              (*param_1)[0].v[1]) + 0.5)),1);
-  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)((*param_1)[0].v[0] + 0.5)),1);
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(((*quadVerts)[1].v[0] - (*quadVerts)[0].v[0]) + 0.5)),
+                        1);
+  auVar2 = vroundss_avx(auVar4,ZEXT416((uint)((*(float *)((longlong)*quadVerts + 0x34) -
+                                              (*quadVerts)[0].v[1]) + 0.5)),1);
+  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)((*quadVerts)[0].v[0] + 0.5)),1);
   auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar3._0_4_));
-  (*param_1)[0].v[0] = auVar3._0_4_;
-  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)((*param_1)[0].v[1] + 0.5)),1);
+  (*quadVerts)[0].v[0] = auVar3._0_4_;
+  auVar3 = vroundss_avx(auVar4,ZEXT416((uint)((*quadVerts)[0].v[1] + 0.5)),1);
   auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar3._0_4_));
-  (*param_1)[0].v[1] = auVar3._0_4_;
+  (*quadVerts)[0].v[1] = auVar3._0_4_;
   auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar1._0_4_));
-  (*param_1)[1].v[0] = auVar3._0_4_ + (*param_1)[0].v[0];
-  *(float *)((longlong)*param_1 + 0x14) = (*param_1)[0].v[1];
-  (*param_1)[2].v[0] = auVar3._0_4_ + (*param_1)[0].v[0];
+  (*quadVerts)[1].v[0] = auVar3._0_4_ + (*quadVerts)[0].v[0];
+  *(float *)((longlong)*quadVerts + 0x14) = (*quadVerts)[0].v[1];
+  (*quadVerts)[2].v[0] = auVar3._0_4_ + (*quadVerts)[0].v[0];
   auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar2._0_4_));
-  *(float *)((longlong)*param_1 + 0x24) = auVar3._0_4_ + (*param_1)[0].v[1];
-  (*param_1)[3].v[0] = (*param_1)[0].v[0];
-  *(float *)((longlong)*param_1 + 0x34) = auVar3._0_4_ + (*param_1)[0].v[1];
+  *(float *)((longlong)*quadVerts + 0x24) = auVar3._0_4_ + (*quadVerts)[0].v[1];
+  (*quadVerts)[3].v[0] = (*quadVerts)[0].v[0];
+  *(float *)((longlong)*quadVerts + 0x34) = auVar3._0_4_ + (*quadVerts)[0].v[1];
   return;
 }
 
@@ -8527,16 +8540,16 @@ void __cdecl LUI_CoD_SnapQuadVerts(vec4_t (*param_1) [4])
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_SendOverIndulgenceNotification(LocalClientNum_t param_1,int param_2)
+void __cdecl LUI_CoD_SendOverIndulgenceNotification(LocalClientNum_t localClientNum,int nbHour)
 
 {
   bool bVar1;
   
-  bVar1 = LUI_BeginEvent(param_1,"send_toast_notification",LUI_luaVM);
+  bVar1 = LUI_BeginEvent(localClientNum,"send_toast_notification",LUI_luaVM);
   if (bVar1) {
     LUI_BeginTable("options",0,1,LUI_luaVM);
     LUI_SetTableString("genEventName","genOverIndulgenceNotice",LUI_luaVM);
-    LUI_SetTableInt("hours",(longlong)param_2,LUI_luaVM);
+    LUI_SetTableInt("hours",(longlong)nbHour,LUI_luaVM);
     LUI_SetTableBool("wordWrap",true,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -8550,8 +8563,8 @@ void __cdecl LUI_CoD_SendOverIndulgenceNotification(LocalClientNum_t param_1,int
 
 void __cdecl
 LUI_CoD_GenerateRotatedQuadVerts
-          (float param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7,vec4_t (*param_8) [4])
+          (float left,float top,float right,float bottom,float angle,float centerX,float centerY,
+          vec4_t (*quadVerts) [4])
 
 {
   float fVar1;
@@ -8565,43 +8578,43 @@ LUI_CoD_GenerateRotatedQuadVerts
   float fVar9;
   float fVar10;
   
-  if (param_8 == (vec4_t (*) [4])0x0) {
+  if (quadVerts == (vec4_t (*) [4])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x18d6,
                        ASSERT_TYPE_ASSERT,"(quadVerts)","%s");
   }
-  auVar8 = ZEXT464((uint)param_5);
+  auVar8 = ZEXT464((uint)angle);
   __libm_sse2_sincosf_();
   auVar6 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,1);
-  (*param_8)[0].v[3] = 1.0;
-  (*param_8)[0].v[2] = 0.0;
+  (*quadVerts)[0].v[3] = 1.0;
+  (*quadVerts)[0].v[2] = 0.0;
   fVar9 = auVar8._0_4_;
-  fVar1 = fVar9 * (param_2 - param_7);
+  fVar1 = fVar9 * (top - centerY);
   fVar10 = auVar6._0_4_;
-  fVar2 = fVar10 * (param_2 - param_7);
-  fVar3 = fVar10 * (param_1 - param_6);
-  (*param_8)[0].v[0] = (fVar3 - fVar1) + param_6;
-  fVar4 = fVar9 * (param_1 - param_6);
-  fVar5 = fVar10 * (param_3 - param_6);
-  (*param_8)[0].v[1] = fVar2 + fVar4 + param_7;
-  *(undefined4 *)((longlong)*param_8 + 0x18) = 0;
+  fVar2 = fVar10 * (top - centerY);
+  fVar3 = fVar10 * (left - centerX);
+  (*quadVerts)[0].v[0] = (fVar3 - fVar1) + centerX;
+  fVar4 = fVar9 * (left - centerX);
+  fVar5 = fVar10 * (right - centerX);
+  (*quadVerts)[0].v[1] = fVar2 + fVar4 + centerY;
+  *(undefined4 *)((longlong)*quadVerts + 0x18) = 0;
   lVar7 = 4;
-  *(undefined4 *)((longlong)*param_8 + 0x1c) = 0x3f800000;
-  (*param_8)[1].v[0] = (fVar5 - fVar1) + param_6;
-  fVar1 = fVar9 * (param_3 - param_6);
-  *(float *)((longlong)*param_8 + 0x14) = fVar1 + fVar2 + param_7;
-  *(undefined4 *)((longlong)*param_8 + 0x28) = 0;
-  *(undefined4 *)((longlong)*param_8 + 0x2c) = 0x3f800000;
-  fVar9 = fVar9 * (param_4 - param_7);
-  (*param_8)[2].v[0] = (fVar5 - fVar9) + param_6;
-  fVar10 = fVar10 * (param_4 - param_7);
-  *(float *)((longlong)*param_8 + 0x24) = fVar10 + fVar1 + param_7;
-  *(float *)((longlong)*param_8 + 0x34) = fVar10 + fVar4 + param_7;
-  (*param_8)[3].v[0] = (fVar3 - fVar9) + param_6;
-  *(undefined4 *)((longlong)*param_8 + 0x38) = 0;
-  *(undefined4 *)((longlong)*param_8 + 0x3c) = 0x3f800000;
+  *(undefined4 *)((longlong)*quadVerts + 0x1c) = 0x3f800000;
+  (*quadVerts)[1].v[0] = (fVar5 - fVar1) + centerX;
+  fVar1 = fVar9 * (right - centerX);
+  *(float *)((longlong)*quadVerts + 0x14) = fVar1 + fVar2 + centerY;
+  *(undefined4 *)((longlong)*quadVerts + 0x28) = 0;
+  *(undefined4 *)((longlong)*quadVerts + 0x2c) = 0x3f800000;
+  fVar9 = fVar9 * (bottom - centerY);
+  (*quadVerts)[2].v[0] = (fVar5 - fVar9) + centerX;
+  fVar10 = fVar10 * (bottom - centerY);
+  *(float *)((longlong)*quadVerts + 0x24) = fVar10 + fVar1 + centerY;
+  *(float *)((longlong)*quadVerts + 0x34) = fVar10 + fVar4 + centerY;
+  (*quadVerts)[3].v[0] = (fVar3 - fVar9) + centerX;
+  *(undefined4 *)((longlong)*quadVerts + 0x38) = 0;
+  *(undefined4 *)((longlong)*quadVerts + 0x3c) = 0x3f800000;
   do {
-    LUI_ApplyTransformsToPoint(*param_8);
+    LUI_ApplyTransformsToPoint(*quadVerts);
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
   return;
@@ -8610,10 +8623,10 @@ LUI_CoD_GenerateRotatedQuadVerts
 
 // 14245B460  LUI_Interface_DrawBoundingBoxImmediate  (lui/lui_cod.cpp:6385)
 
-void __cdecl LUI_Interface_DrawBoundingBoxImmediate(GfxPointVertex *param_1)
+void __cdecl LUI_Interface_DrawBoundingBoxImmediate(GfxPointVertex *boxVerts)
 
 {
-  R_AddCmdDrawLines2D(4,'\x02',param_1);
+  R_AddCmdDrawLines2D(4,'\x02',boxVerts);
   return;
 }
 
@@ -8630,7 +8643,7 @@ void __cdecl LUI_Interface_DrawBoundingBoxImmediate(GfxPointVertex *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Interface_DrawBoundingBox(LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3)
+LUI_Interface_DrawBoundingBox(LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM)
 
 {
   undefined1 auStackY_118 [32];
@@ -8673,10 +8686,10 @@ LUI_Interface_DrawBoundingBox(LocalClientNum_t param_1,LUIElement *param_2,lua_S
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_e0.v[1] = param_2->top;
-  local_e0.v[0] = param_2->left;
-  local_d0.v[0] = param_2->right;
-  local_c0.v[1] = param_2->bottom;
+  local_e0.v[1] = element->top;
+  local_e0.v[0] = element->left;
+  local_d0.v[0] = element->right;
+  local_c0.v[1] = element->bottom;
   local_e0.v[2] = 0.0;
   local_e0.v[3] = 1.0;
   local_d0.v[2] = 0.0;
@@ -8726,7 +8739,7 @@ LUI_Interface_DrawBoundingBox(LocalClientNum_t param_1,LUIElement *param_2,lua_S
   local_2c = 0xffffffff;
   local_1c = 0xffffffff;
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,LUI_Interface_DrawBoundingBoxImmediate,&local_98,0x80,4);
+            (localClientNum,LUI_Interface_DrawBoundingBoxImmediate,&local_98,0x80,4);
   return;
 }
 
@@ -8743,7 +8756,7 @@ LUI_Interface_DrawBoundingBox(LocalClientNum_t param_1,LUIElement *param_2,lua_S
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawMemoryReport(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawMemoryReport(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -8752,21 +8765,21 @@ void __cdecl LUI_CoD_DrawMemoryReport(LocalClientNum_t param_1)
   int iVar4;
   uint uVar5;
   uint uVar6;
-  ScreenPlacement *pSVar7;
-  float *pfVar8;
-  vec4_t *pvVar9;
-  vec4_t *pvVar10;
+  ScreenPlacement *scrPlace;
+  float *pfVar7;
+  vec4_t *setColor;
+  vec4_t *pvVar8;
+  float fVar9;
   float fVar11;
+  float fVar12;
+  undefined1 auVar10 [16];
   float fVar13;
   float fVar14;
-  undefined1 auVar12 [16];
-  float fVar15;
   float fVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
-  undefined1 auVar17 [16];
-  float fVar21;
+  undefined1 auVar15 [16];
+  float y;
   undefined1 auStackY_1b8 [32];
   char local_168 [256];
   ulonglong local_68;
@@ -8774,151 +8787,151 @@ void __cdecl LUI_CoD_DrawMemoryReport(LocalClientNum_t param_1)
   local_68 = __security_cookie ^ (ulonglong)auStackY_1b8;
   if ((lui_drawmemreport->current).enabled != false) {
     iVar2 = Sys_Milliseconds();
-    pSVar7 = ScrPlace_GetActivePlacement(param_1);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
     iVar3 = LUI_GetAllocatedElements();
-    fVar13 = 0.5;
-    fVar11 = 0.75;
-    pvVar9 = &colorOrange;
+    fVar11 = 0.5;
+    fVar9 = 0.75;
+    setColor = &colorOrange;
     if (0.5 <= (float)iVar3 * 0.00022222222) {
-      pvVar10 = &colorRed;
+      pvVar8 = &colorRed;
       if ((float)iVar3 * 0.00022222222 < 0.75) {
-        pvVar10 = &colorOrange;
+        pvVar8 = &colorOrange;
       }
     }
     else {
-      pvVar10 = &colorGreen;
+      pvVar8 = &colorGreen;
     }
     Com_sprintf(local_168,0x100,"LUI Elements: %d / %d");
-    fVar21 = 12.0;
-    CG_DrawStringExt(pSVar7,0.0,0.0,local_168,pvVar10,0,1,12.0,0);
+    y = 12.0;
+    CG_DrawStringExt(scrPlace,0.0,0.0,local_168,pvVar8,0,1,12.0,0);
     iVar3 = LUI_Tween_GetNumTweensInUse();
     iVar4 = LUI_Tween_GetNumTweensTotal();
-    if (fVar13 <= (float)iVar3 / (float)iVar4) {
-      pvVar10 = &colorRed;
-      if ((float)iVar3 / (float)iVar4 < fVar11) {
-        pvVar10 = &colorOrange;
+    if (fVar11 <= (float)iVar3 / (float)iVar4) {
+      pvVar8 = &colorRed;
+      if ((float)iVar3 / (float)iVar4 < fVar9) {
+        pvVar8 = &colorOrange;
       }
     }
     else {
-      pvVar10 = &colorGreen;
+      pvVar8 = &colorGreen;
     }
     Com_sprintf(local_168,0x100,"Tweens: %d / %d");
-    CG_DrawStringExt(pSVar7,0.0,fVar21,local_168,pvVar10,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,y,local_168,pvVar8,0,1,y,0);
     iVar3 = LUI_Model_GetNumModelsInUse();
     iVar4 = LUI_Model_GetNumModelsTotal();
-    if (fVar13 <= (float)iVar3 / (float)iVar4) {
-      pvVar10 = &colorRed;
-      if ((float)iVar3 / (float)iVar4 < fVar11) {
-        pvVar10 = &colorOrange;
+    if (fVar11 <= (float)iVar3 / (float)iVar4) {
+      pvVar8 = &colorRed;
+      if ((float)iVar3 / (float)iVar4 < fVar9) {
+        pvVar8 = &colorOrange;
       }
     }
     else {
-      pvVar10 = &colorGreen;
+      pvVar8 = &colorGreen;
     }
     Com_sprintf(local_168,0x100,"Models: %d / %d");
-    CG_DrawStringExt(pSVar7,0.0,24.0,local_168,pvVar10,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,24.0,local_168,pvVar8,0,1,y,0);
     iVar3 = LUI_Model_GetNumSubscriptionsInUse();
     iVar4 = LUI_Model_GetNumSubscriptionsTotal();
-    if (fVar13 <= (float)iVar3 / (float)iVar4) {
-      pvVar10 = &colorRed;
-      if ((float)iVar3 / (float)iVar4 < fVar11) {
-        pvVar10 = &colorOrange;
+    if (fVar11 <= (float)iVar3 / (float)iVar4) {
+      pvVar8 = &colorRed;
+      if ((float)iVar3 / (float)iVar4 < fVar9) {
+        pvVar8 = &colorOrange;
       }
     }
     else {
-      pvVar10 = &colorGreen;
+      pvVar8 = &colorGreen;
     }
     Com_sprintf(local_168,0x100,"Subscriptions: %d / %d");
-    CG_DrawStringExt(pSVar7,0.0,36.0,local_168,pvVar10,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,36.0,local_168,pvVar8,0,1,y,0);
     iVar3 = LUI_SubscriptionsHolder_GetNumHoldersInUse();
     iVar4 = LUI_SubscriptionsHolder_GetNumHoldersTotal();
-    if (fVar13 <= (float)iVar3 / (float)iVar4) {
-      pvVar10 = &colorRed;
-      if ((float)iVar3 / (float)iVar4 < fVar11) {
-        pvVar10 = &colorOrange;
+    if (fVar11 <= (float)iVar3 / (float)iVar4) {
+      pvVar8 = &colorRed;
+      if ((float)iVar3 / (float)iVar4 < fVar9) {
+        pvVar8 = &colorOrange;
       }
     }
     else {
-      pvVar10 = &colorGreen;
+      pvVar8 = &colorGreen;
     }
     Com_sprintf(local_168,0x100,"Subscriptions Holders: %d / %d");
-    CG_DrawStringExt(pSVar7,0.0,48.0,local_168,pvVar10,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,48.0,local_168,pvVar8,0,1,y,0);
     uVar5 = truncate_cast<unsigned_int,unsigned___int64>(s_tlsf_lua.currentLuaMemoryUsed);
     uVar6 = LUI_CoD_GetMemoryTotal();
-    fVar15 = (float)(uVar5 >> 10) / (float)(uVar6 >> 10);
-    if (fVar13 <= fVar15) {
-      pvVar10 = &colorRed;
-      if (fVar15 < fVar11) {
-        pvVar10 = &colorOrange;
+    fVar13 = (float)(uVar5 >> 10) / (float)(uVar6 >> 10);
+    if (fVar11 <= fVar13) {
+      pvVar8 = &colorRed;
+      if (fVar13 < fVar9) {
+        pvVar8 = &colorOrange;
       }
     }
     else {
-      pvVar10 = &colorGreen;
+      pvVar8 = &colorGreen;
     }
     Com_sprintf(local_168,0x100,"Lua memory: %d / %d KB");
-    CG_DrawStringExt(pSVar7,0.0,60.0,local_168,pvVar10,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,60.0,local_168,pvVar8,0,1,y,0);
     Com_sprintf(local_168,0x100,"Allocations this frame: %d");
-    CG_DrawStringExt(pSVar7,0.0,72.0,local_168,&colorWhiteFaded,0,1,fVar21,0);
-    pfVar8 = s_luiLastUpdateFrameDuration + 4;
+    CG_DrawStringExt(scrPlace,0.0,72.0,local_168,&colorWhiteFaded,0,1,y,0);
+    pfVar7 = s_luiLastUpdateFrameDuration + 4;
+    fVar9 = 0.0;
     fVar11 = 0.0;
     fVar13 = 0.0;
-    fVar15 = 0.0;
+    fVar12 = 0.0;
     fVar14 = 0.0;
     fVar16 = 0.0;
+    fVar17 = 0.0;
     fVar18 = 0.0;
-    fVar19 = 0.0;
-    fVar20 = 0.0;
     do {
-      fVar11 = fVar11 + pfVar8[-4];
-      fVar13 = fVar13 + pfVar8[-3];
-      fVar15 = fVar15 + pfVar8[-2];
-      fVar14 = fVar14 + pfVar8[-1];
-      fVar16 = fVar16 + *pfVar8;
-      fVar18 = fVar18 + pfVar8[1];
-      fVar19 = fVar19 + pfVar8[2];
-      fVar20 = fVar20 + pfVar8[3];
-      pfVar8 = pfVar8 + 8;
-    } while ((longlong)pfVar8 < 0x15453d300);
-    auVar12._0_4_ = fVar11 + fVar16;
-    auVar12._4_4_ = fVar13 + fVar18;
-    auVar12._8_4_ = fVar15 + fVar19;
-    auVar12._12_4_ = fVar14 + fVar20;
-    auVar1 = vmovhlps_avx(auVar12,auVar12);
-    auVar17._0_4_ = auVar1._0_4_ + auVar12._0_4_;
-    auVar17._4_4_ = auVar1._4_4_ + auVar12._4_4_;
-    auVar17._8_4_ = auVar1._8_4_ + auVar12._8_4_;
-    auVar17._12_4_ = auVar1._12_4_ + auVar12._12_4_;
-    auVar1 = vshufps_avx(auVar17,auVar17,0xf5);
-    fVar11 = (auVar17._0_4_ + auVar1._0_4_) * 0.03125;
+      fVar9 = fVar9 + pfVar7[-4];
+      fVar11 = fVar11 + pfVar7[-3];
+      fVar13 = fVar13 + pfVar7[-2];
+      fVar12 = fVar12 + pfVar7[-1];
+      fVar14 = fVar14 + *pfVar7;
+      fVar16 = fVar16 + pfVar7[1];
+      fVar17 = fVar17 + pfVar7[2];
+      fVar18 = fVar18 + pfVar7[3];
+      pfVar7 = pfVar7 + 8;
+    } while ((longlong)pfVar7 < 0x15453d300);
+    auVar10._0_4_ = fVar9 + fVar14;
+    auVar10._4_4_ = fVar11 + fVar16;
+    auVar10._8_4_ = fVar13 + fVar17;
+    auVar10._12_4_ = fVar12 + fVar18;
+    auVar1 = vmovhlps_avx(auVar10,auVar10);
+    auVar15._0_4_ = auVar1._0_4_ + auVar10._0_4_;
+    auVar15._4_4_ = auVar1._4_4_ + auVar10._4_4_;
+    auVar15._8_4_ = auVar1._8_4_ + auVar10._8_4_;
+    auVar15._12_4_ = auVar1._12_4_ + auVar10._12_4_;
+    auVar1 = vshufps_avx(auVar15,auVar15,0xf5);
+    fVar9 = (auVar15._0_4_ + auVar1._0_4_) * 0.03125;
     Com_sprintf(local_168,0x100,"UI Frame duration average: %.2fms");
-    fVar13 = 10.0;
-    if (fVar11 <= 7.0) {
-      pvVar10 = &colorGreen;
+    fVar11 = 10.0;
+    if (fVar9 <= 7.0) {
+      pvVar8 = &colorGreen;
     }
     else {
-      pvVar10 = &colorOrange;
-      if (10.0 < fVar11) {
-        pvVar10 = &colorRed;
+      pvVar8 = &colorOrange;
+      if (10.0 < fVar9) {
+        pvVar8 = &colorRed;
       }
     }
-    CG_DrawStringExt(pSVar7,0.0,84.0,local_168,pvVar10,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,84.0,local_168,pvVar8,0,1,y,0);
     iVar3 = s_luiLastUpdateFrameDuration_nextIndex + -1;
     if (iVar3 < 0) {
       iVar3 = 0x1f;
     }
-    fVar11 = s_luiLastUpdateFrameDuration[iVar3];
+    fVar9 = s_luiLastUpdateFrameDuration[iVar3];
     Com_sprintf(local_168,0x100,"Last UI Frame duration: %.2fms");
-    if (fVar11 <= 7.0) {
-      pvVar9 = &colorGreen;
+    if (fVar9 <= 7.0) {
+      setColor = &colorGreen;
     }
-    else if (fVar13 < fVar11) {
-      pvVar9 = &colorRed;
+    else if (fVar11 < fVar9) {
+      setColor = &colorRed;
     }
-    CG_DrawStringExt(pSVar7,0.0,96.0,local_168,pvVar9,0,1,fVar21,0);
+    CG_DrawStringExt(scrPlace,0.0,96.0,local_168,setColor,0,1,y,0);
     s_LUIAllocationsThisFrame = 0;
     if (iVar2 - s_luaLastEmergencyGC < 0x5dc) {
       Com_sprintf(local_168,0x100,"Emergency garbage collection occurred");
-      CG_DrawStringExt(pSVar7,0.0,108.0,local_168,&colorRed,0,1,fVar21,0);
+      CG_DrawStringExt(scrPlace,0.0,108.0,local_168,&colorRed,0,1,y,0);
     }
   }
   return;
@@ -8938,7 +8951,7 @@ void __cdecl LUI_CoD_DrawMemoryReport(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawMemoryGraph(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawMemoryGraph(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -9012,17 +9025,17 @@ void __cdecl LUI_CoD_DrawMemoryGraph(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawStackMenuNames(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawStackMenuNames(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   LUIRootData *pLVar3;
   char *pcVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  ScreenPlacement *scrPlace;
+  float y;
+  float charHeight;
+  float x;
   undefined1 auStackY_5c8 [32];
   ulong64 local_578 [2];
   char local_568 [256];
@@ -9046,7 +9059,7 @@ LAB_14244a8e1:
     LUI_LeaveCriticalSection();
   }
   else {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
     lua_getfield(LUI_luaVM,-0x2712,"LUI");
     lua_getfield(LUI_luaVM,-1,"roots");
@@ -9070,14 +9083,14 @@ LAB_14244a8e1:
     }
     lua_settop(LUI_luaVM,-5);
     LUI_LeaveCriticalSection();
-    fVar6 = 0.0;
+    y = 0.0;
     pcVar4 = strtok(local_468,";");
     if (pcVar4 != (char *)0x0) {
-      fVar7 = 12.0;
-      fVar8 = 160.0;
+      charHeight = 12.0;
+      x = 160.0;
       do {
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar5 = &scrPlaceFull;
+          scrPlace = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
@@ -9093,11 +9106,11 @@ LAB_14244a8e1:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
                                iVar2,ASSERT_TYPE_ASSERT,"",pcVar4);
           }
-          pSVar5 = scrPlaceViewDisplay + (int)param_1;
+          scrPlace = scrPlaceViewDisplay + (int)localClientNum;
         }
         Com_sprintf(local_568,0x100,"%d ) ---------- %s");
-        CG_DrawStringExt(pSVar5,fVar8,fVar6,local_568,&colorGreen,0,1,fVar7,0);
-        fVar6 = fVar6 + fVar7;
+        CG_DrawStringExt(scrPlace,x,y,local_568,&colorGreen,0,1,charHeight,0);
+        y = y + charHeight;
         pcVar4 = strtok((char *)0x0,";");
       } while (pcVar4 != (char *)0x0);
     }
@@ -9121,17 +9134,17 @@ LAB_14244a8e1:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawLuiDynIconStreamerInfo(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawLuiDynIconStreamerInfo(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   LUIRootData *pLVar3;
   char *pcVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  ScreenPlacement *scrPlace;
+  float y;
+  float charHeight;
+  float x;
   undefined1 auStackY_11c8 [32];
   ulong64 local_1178 [2];
   char local_1168 [256];
@@ -9155,7 +9168,7 @@ LAB_142449637:
     LUI_LeaveCriticalSection();
   }
   else {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
     lua_getfield(LUI_luaVM,-0x2712,"LUI");
     lua_getfield(LUI_luaVM,-1,"roots");
@@ -9179,14 +9192,14 @@ LAB_142449637:
     }
     lua_settop(LUI_luaVM,-5);
     LUI_LeaveCriticalSection();
-    fVar6 = 0.0;
+    y = 0.0;
     pcVar4 = strtok(local_1068,";");
     if (pcVar4 != (char *)0x0) {
-      fVar7 = 12.0;
-      fVar8 = 160.0;
+      charHeight = 12.0;
+      x = 160.0;
       do {
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar5 = &scrPlaceFull;
+          scrPlace = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
@@ -9202,11 +9215,11 @@ LAB_142449637:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
                                iVar2,ASSERT_TYPE_ASSERT,"",pcVar4);
           }
-          pSVar5 = scrPlaceViewDisplay + (int)param_1;
+          scrPlace = scrPlaceViewDisplay + (int)localClientNum;
         }
         Com_sprintf(local_1168,0x100,"%d ) ---------- %s");
-        CG_DrawStringExt(pSVar5,fVar8,fVar6,local_1168,&colorGreen,0,1,fVar7,0);
-        fVar6 = fVar6 + fVar7;
+        CG_DrawStringExt(scrPlace,x,y,local_1168,&colorGreen,0,1,charHeight,0);
+        y = y + charHeight;
         pcVar4 = strtok((char *)0x0,";");
       } while (pcVar4 != (char *)0x0);
     }
@@ -9227,7 +9240,7 @@ LAB_142449637:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawLuiStreamedImageList(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawLuiStreamedImageList(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -9259,7 +9272,7 @@ void __cdecl LUI_CoD_DrawLuiStreamedImageList(LocalClientNum_t param_1)
     LUI_LeaveCriticalSection();
   }
   else {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
     pLVar4 = LUI_CoD_GetRootDataForController(iVar3);
     lua_getfield(LUI_luaVM,-0x2712,"LUI");
     lua_getfield(LUI_luaVM,-1,"roots");
@@ -9302,14 +9315,14 @@ void __cdecl LUI_CoD_DrawLuiStreamedImageList(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawAttachmentsReference(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawAttachmentsReference(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   LUIRootData *pLVar3;
-  char *pcVar4;
-  ScreenPlacement *pSVar5;
+  char *src;
+  ScreenPlacement *scrPlace;
   undefined1 auStackY_478 [32];
   ulong64 local_428 [2];
   char local_418 [1024];
@@ -9332,7 +9345,7 @@ LAB_142448eff:
     LUI_LeaveCriticalSection();
   }
   else {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
     lua_getfield(LUI_luaVM,-0x2712,"LUI");
     lua_getfield(LUI_luaVM,-1,"roots");
@@ -9346,9 +9359,9 @@ LAB_142448eff:
         lua_settop(LUI_luaVM,-5);
         goto LAB_142448eff;
       }
-      pcVar4 = lua_tolstring(LUI_luaVM,-1,local_428);
-      if (pcVar4 != (char *)0x0) {
-        Core_strcpy(local_418,0x400,pcVar4);
+      src = lua_tolstring(LUI_luaVM,-1,local_428);
+      if (src != (char *)0x0) {
+        Core_strcpy(local_418,0x400,src);
       }
     }
     else {
@@ -9356,9 +9369,9 @@ LAB_142448eff:
     }
     lua_settop(LUI_luaVM,-5);
     LUI_LeaveCriticalSection();
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
     Com_sprintf(local_418,0x400,"%s");
-    CG_DrawStringExt(pSVar5,50.0,0.0,local_418,&colorGreen,0,1,12.0,0);
+    CG_DrawStringExt(scrPlace,50.0,0.0,local_418,&colorGreen,0,1,12.0,0);
   }
   return;
 }
@@ -9377,14 +9390,14 @@ LAB_142448eff:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_CoD_DrawFrontendWeaponModelName(LocalClientNum_t param_1)
+void __cdecl LUI_CoD_DrawFrontendWeaponModelName(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   LUIRootData *pLVar3;
-  char *pcVar4;
-  ScreenPlacement *pSVar5;
+  char *src;
+  ScreenPlacement *scrPlace;
   undefined1 auStackY_478 [32];
   ulong64 local_428 [2];
   char local_418 [1024];
@@ -9407,7 +9420,7 @@ LAB_1424491de:
     LUI_LeaveCriticalSection();
   }
   else {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     pLVar3 = LUI_CoD_GetRootDataForController(iVar2);
     lua_getfield(LUI_luaVM,-0x2712,"LUI");
     lua_getfield(LUI_luaVM,-1,"roots");
@@ -9421,9 +9434,9 @@ LAB_1424491de:
         lua_settop(LUI_luaVM,-5);
         goto LAB_1424491de;
       }
-      pcVar4 = lua_tolstring(LUI_luaVM,-1,local_428);
-      if (pcVar4 != (char *)0x0) {
-        Core_strcpy(local_418,0x400,pcVar4);
+      src = lua_tolstring(LUI_luaVM,-1,local_428);
+      if (src != (char *)0x0) {
+        Core_strcpy(local_418,0x400,src);
       }
     }
     else {
@@ -9431,9 +9444,9 @@ LAB_1424491de:
     }
     lua_settop(LUI_luaVM,-5);
     LUI_LeaveCriticalSection();
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
     Com_sprintf(local_418,0x400,"%s");
-    CG_DrawStringExt(pSVar5,50.0,0.0,local_418,&colorGreen,0,1,8.0,0);
+    CG_DrawStringExt(scrPlace,50.0,0.0,local_418,&colorGreen,0,1,8.0,0);
   }
   return;
 }
@@ -9451,24 +9464,24 @@ void __cdecl _dynamic_initializer_for__s_focusChainInfo__(void)
 
 // 142457AE0  LUI_CoD_SetFocusChainInfo  (lui/lui_cod.cpp:7016)
 
-void __cdecl LUI_CoD_SetFocusChainInfo(char *param_1)
+void __cdecl LUI_CoD_SetFocusChainInfo(char *chainInfo)
 
 {
-  Core_strcpy(s_focusChainInfo.chainStr,0x1000,param_1);
+  Core_strcpy(s_focusChainInfo.chainStr,0x1000,chainInfo);
   return;
 }
 
 
 // 142451DA0  LUI_CoD_ReadCharFromString  (lui/lui_cod.cpp:7034)
 
-bool __cdecl LUI_CoD_ReadCharFromString(char **param_1,uint *param_2)
+bool __cdecl LUI_CoD_ReadCharFromString(char **textPtr,uint *letter)
 
 {
   char cVar1;
   uint uVar2;
   char *pcVar3;
   
-  pcVar3 = *param_1;
+  pcVar3 = *textPtr;
   cVar1 = *pcVar3;
   do {
     if (cVar1 == '\0') {
@@ -9481,17 +9494,17 @@ bool __cdecl LUI_CoD_ReadCharFromString(char **param_1,uint *param_2)
     else {
       if (cVar1 != '^') {
 LAB_142451de8:
-        uVar2 = SEH_ReadCharFromString(param_1);
-        if (param_2 != (uint *)0x0) {
-          *param_2 = uVar2;
+        uVar2 = SEH_ReadCharFromString(textPtr);
+        if (letter != (uint *)0x0) {
+          *letter = uVar2;
         }
         return true;
       }
-      *param_1 = pcVar3 + 1;
+      *textPtr = pcVar3 + 1;
       pcVar3 = pcVar3 + 2;
       if ((pcVar3 == (char *)0x0) || (0x17 < (byte)(*pcVar3 - 0x27U))) goto LAB_142451de8;
     }
-    *param_1 = pcVar3;
+    *textPtr = pcVar3;
     cVar1 = *pcVar3;
   } while( true );
 }
@@ -9514,14 +9527,14 @@ LAB_142451de8:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LUI_Interface_DrawTextWithCursorImmediate(LUITextWithCursorRenderData *param_1)
+void __cdecl LUI_Interface_DrawTextWithCursorImmediate(LUITextWithCursorRenderData *data)
 
 {
   R_AddCmdDrawTextWithCursor
-            (param_1->text,0x7fffffff,param_1->font,(Material *)0x0,param_1->fontSize,param_1->x,
-             param_1->y,1.0 / cls.vidConfig.aspectRatioDisplayPixel,1.0,'\0',
-             param_1->transformedRotation,&param_1->color,(FontGlowStyle *)0x0,false,
-             param_1->cursorPos,param_1->cursor,0,0,(Material *)0x0);
+            (data->text,0x7fffffff,data->font,(Material *)0x0,data->fontSize,data->x,data->y,
+             1.0 / cls.vidConfig.aspectRatioDisplayPixel,1.0,'\0',data->transformedRotation,
+             &data->color,(FontGlowStyle *)0x0,false,data->cursorPos,data->cursor,0,0,
+             (Material *)0x0);
   return;
 }
 
@@ -9540,8 +9553,8 @@ void __cdecl LUI_Interface_DrawTextWithCursorImmediate(LUITextWithCursorRenderDa
 
 void __cdecl
 LUI_Interface_DrawTextSelection
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,float param_4,float param_5,
-          float param_6,vec4_t *param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,float x,float y,float width,
+          float height,vec4_t *color,lua_State *luaVM)
 
 {
   undefined1 auStackY_b8 [32];
@@ -9550,12 +9563,11 @@ LUI_Interface_DrawTextSelection
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  local_68._0_8_ = *(undefined8 *)param_7;
-  local_68._8_8_ = *(undefined8 *)(param_7->v + 2);
-  LUI_CoD_GenerateQuadVerts
-            (param_3,param_4 + 3.0,param_3 + param_5,(param_4 - param_6) + 3.0,&local_58);
+  local_68._0_8_ = *(undefined8 *)color;
+  local_68._8_8_ = *(undefined8 *)(color->v + 2);
+  LUI_CoD_GenerateQuadVerts(x,y + 3.0,x + width,(y - height) + 3.0,&local_58);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_58,0.0,0.0,1.0,1.0,&local_68,LUI_DefaultMaterial);
+            (localClientNum,element,luaVM,&local_58,0.0,0.0,1.0,1.0,&local_68,LUI_DefaultMaterial);
   return;
 }
 
@@ -9581,9 +9593,9 @@ LUI_Interface_DrawTextSelection
 
 void __cdecl
 LUI_Interface_DrawTextWithCursor
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,char *param_9,GfxFont *param_10,float param_11,
-          float param_12,int param_13,char param_14,lua_State *param_15)
+          (LocalClientNum_t localClientNum,LUIElement *element,float x,float y,float red,float green
+          ,float blue,float alpha,char *text,GfxFont *font,float fontHeight,float wrapWidth,
+          int cursorPos,char cursor,lua_State *luaVM)
 
 {
   bool bVar1;
@@ -9603,23 +9615,22 @@ LUI_Interface_DrawTextWithCursor
   size_t sVar4;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar1 = LUI_ElementHasWeakTableEntry(param_2,param_15);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (bVar1) {
     _Size = 0xffffffffffffffff;
     do {
       sVar4 = _Size;
       _Size = sVar4 + 1;
-    } while (param_9[_Size] != '\0');
+    } while (text[_Size] != '\0');
     puVar3 = LUI_QuadCache_AddDrawListCommandVarSizeInternal
-                       (param_1,LUI_Interface_DrawTextWithCursorImmediate,sVar4 + 0x2f,8);
+                       (localClientNum,LUI_Interface_DrawTextWithCursorImmediate,sVar4 + 0x2f,8);
     if (puVar3 != (undefined8 *)0x0) {
-      memcpy((void *)((longlong)puVar3 + 0x2d),param_9,_Size);
+      memcpy((void *)((longlong)puVar3 + 0x2d),text,_Size);
       *(undefined1 *)((longlong)puVar3 + sVar4 + 0x2e) = 0;
-      *puVar3 = param_10;
-      *(int *)(puVar3 + 5) = param_13;
-      *(char *)((longlong)puVar3 + 0x2c) = param_14;
-      LUI_CoD_GenerateQuadVerts(param_3,param_4 - param_11,param_3,param_4,(vec4_t (*) [4])local_88)
-      ;
+      *puVar3 = font;
+      *(int *)(puVar3 + 5) = cursorPos;
+      *(char *)((longlong)puVar3 + 0x2c) = cursor;
+      LUI_CoD_GenerateQuadVerts(x,y - fontHeight,x,y,(vec4_t (*) [4])local_88);
       local_98.v[1] = local_54 - (float)local_88[0]._4_4_;
       local_90 = local_50 - (float)local_88[0]._8_4_;
       local_98.v[0] = (local_58 - (float)local_88[0]._0_4_) * cls.vidConfig.aspectRatioDisplayPixel;
@@ -9629,22 +9640,22 @@ LUI_Interface_DrawTextWithCursor
                                                        local_98.v[1] * local_98.v[1] +
                                                        local_90 * local_90) + 0.5)),1);
       *(int *)(puVar3 + 1) = (int)auVar6._0_4_;
-      LUI_PutElementOnTopOfStack(param_2,param_15);
-      lua_getfield(param_15,-1,"m_textStyle");
-      iVar2 = lua_type(param_15,-1);
+      LUI_PutElementOnTopOfStack(element,luaVM);
+      lua_getfield(luaVM,-1,"m_textStyle");
+      iVar2 = lua_type(luaVM,-1);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_15,-1);
+        iVar2 = lua_isnumber(luaVM,-1);
         if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_15,"m_textStyle is not an enumerated type!");
+          luaL_error(luaVM,"m_textStyle is not an enumerated type!");
         }
-        lui_tointeger32(param_15,-1);
+        lui_tointeger32(luaVM,-1);
       }
-      lua_settop(param_15,-3);
-      *(float *)(puVar3 + 3) = param_5;
-      *(float *)((longlong)puVar3 + 0x1c) = param_6;
-      *(float *)(puVar3 + 4) = param_7;
-      *(float *)((longlong)puVar3 + 0x24) = param_8;
+      lua_settop(luaVM,-3);
+      *(float *)(puVar3 + 3) = red;
+      *(float *)((longlong)puVar3 + 0x1c) = green;
+      *(float *)(puVar3 + 4) = blue;
+      *(float *)((longlong)puVar3 + 0x24) = alpha;
       fVar5 = vectoyaw(&local_98);
       *(float *)((longlong)puVar3 + 0x14) = fVar5 - 90.0;
       LUI_CoD_SnapQuadVerts((vec4_t (*) [4])local_88);
@@ -9677,8 +9688,9 @@ LUI_Interface_DrawTextWithCursor
 
 bool __cdecl
 LUI_CoD_DetermineFontSizeAndScale
-          (LUIElement *param_1,float param_2,float param_3,float param_4,int *param_5,float *param_6
-          ,int *param_7,float *param_8,float *param_9,float *param_10)
+          (LUIElement *element,float x,float y,float elementHeight,int *outFontRenderSize,
+          float *outFontRenderScale,int *outFontLayoutSize,float *outFontLayoutScale,
+          float *outRotation,float *outElementHeightOnScreen)
 
 {
   undefined1 auVar1 [16];
@@ -9702,15 +9714,14 @@ LUI_CoD_DetermineFontSizeAndScale
   undefined1 auVar9 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  bVar2 = LUIElement_IsTextLike(param_1);
+  bVar2 = LUIElement_IsTextLike(element);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1bee,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
   bVar2 = LUI_Is3DTransformEnabled();
-  LUI_CoD_GenerateQuadVerts
-            (param_2,param_3 - param_4,param_2 + 1.0,param_3,(vec4_t (*) [4])local_c8);
+  LUI_CoD_GenerateQuadVerts(x,y - elementHeight,x + 1.0,y,(vec4_t (*) [4])local_c8);
   local_d8.v[1] = local_94 - (float)local_c8[0]._4_4_;
   local_d0 = local_90 - (float)local_c8[0]._8_4_;
   local_d8.v[0] = (local_98 - (float)local_c8[0]._0_4_) * cls.vidConfig.aspectRatioDisplayPixel;
@@ -9723,34 +9734,34 @@ LUI_CoD_DetermineFontSizeAndScale
   auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(SQRT(local_d8.v[0] * local_d8.v[0] +
                                                    local_d8.v[1] * local_d8.v[1] +
                                                    local_d0 * local_d0) * 100.0 + 0.5)),1);
-  *param_10 = (float)(int)auVar8._0_4_ * 0.01;
-  if ((bVar2) || ((param_1->usageFlags & FORCE_SDF_FONT) != NONE)) {
+  *outElementHeightOnScreen = (float)(int)auVar8._0_4_ * 0.01;
+  if ((bVar2) || ((element->usageFlags & FORCE_SDF_FONT) != NONE)) {
     iVar3 = FontCache_GetMinHeightForDistanceField();
     auVar8 = auVar9._0_16_;
   }
   else {
     fVar4 = LUI_Render_GetCurrentUnitScale();
     auVar8 = auVar9._0_16_;
-    fVar7 = (param_1->field36_0x110).imageData.uMax;
+    fVar7 = (element->field36_0x110).imageData.uMax;
     if (fVar7 == 0.0) {
-      fVar7 = *param_10 / fVar4;
-      (param_1->field36_0x110).imageData.uMax = fVar7;
+      fVar7 = *outElementHeightOnScreen / fVar4;
+      (element->field36_0x110).imageData.uMax = fVar7;
     }
     auVar1 = vroundss_avx(auVar8,ZEXT416((uint)(fVar7 * fVar4 + fVar5)),1);
     iVar3 = (int)auVar1._0_4_;
   }
-  *param_5 = iVar3;
-  *param_6 = *param_10 / (float)iVar3;
+  *outFontRenderSize = iVar3;
+  *outFontRenderScale = *outElementHeightOnScreen / (float)iVar3;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar6._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar6._0_4_ = param_4 + fVar5;
+  auVar6._0_4_ = elementHeight + fVar5;
   auVar1 = vroundss_avx(auVar8,auVar6,1);
-  *param_7 = (int)auVar1._0_4_;
-  auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(param_4 * fVar10 + fVar5)),1);
-  *param_8 = ((float)(int)auVar8._0_4_ * fVar11) / (float)(int)auVar1._0_4_;
+  *outFontLayoutSize = (int)auVar1._0_4_;
+  auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(elementHeight * fVar10 + fVar5)),1);
+  *outFontLayoutScale = ((float)(int)auVar8._0_4_ * fVar11) / (float)(int)auVar1._0_4_;
   fVar5 = vectoyaw(&local_d8);
-  *param_9 = fVar5 - 90.0;
+  *outRotation = fVar5 - 90.0;
   return true;
 }
 
@@ -9759,37 +9770,38 @@ LUI_CoD_DetermineFontSizeAndScale
 
 float __cdecl
 LUI_CoD_DrawText_ComputeLineXPosition
-          (float param_1,float param_2,float param_3,LUIHorizontalAlignment param_4,
-          AutoScrollStyle *param_5)
+          (float x,float textWidth,float boxWidth,LUIHorizontalAlignment alignment,
+          AutoScrollStyle *autoScrollStyle)
 
 {
   bool bVar1;
   bool bVar2;
   float fVar3;
   
-  if ((param_5 == (AutoScrollStyle *)0x0) || ((param_5->options).direction != HORIZONTAL)) {
+  if ((autoScrollStyle == (AutoScrollStyle *)0x0) ||
+     ((autoScrollStyle->options).direction != HORIZONTAL)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if ((param_3 <= 0.0) || (param_2 <= param_3)) {
+  if ((boxWidth <= 0.0) || (textWidth <= boxWidth)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   if ((bVar1) && (bVar2)) {
-    fVar3 = LUI_AutoScroll_ComputeLineXPosition(param_1,param_2,param_3,param_4,param_5);
+    fVar3 = LUI_AutoScroll_ComputeLineXPosition(x,textWidth,boxWidth,alignment,autoScrollStyle);
     return fVar3;
   }
-  if (param_4 == CENTER) {
-    return (param_3 - param_2) * 0.5 + param_1;
+  if (alignment == CENTER) {
+    return (boxWidth - textWidth) * 0.5 + x;
   }
-  if (param_4 != RIGHT) {
-    return param_1;
+  if (alignment != RIGHT) {
+    return x;
   }
-  return (param_1 + param_3) - param_2;
+  return (x + boxWidth) - textWidth;
 }
 
 
@@ -9797,8 +9809,8 @@ LUI_CoD_DrawText_ComputeLineXPosition
 
 float __cdecl
 LUI_CoD_DrawText_ComputeYOffset
-          (float param_1,char param_2,int param_3,AutoScrollStyle *param_4,
-          LUIVerticalAlignment param_5)
+          (float lineHeight,char leading,int numLines,AutoScrollStyle *autoScrollStyle,
+          LUIVerticalAlignment verticalAlignment)
 
 {
   float fVar1;
@@ -9807,16 +9819,18 @@ LUI_CoD_DrawText_ComputeYOffset
   
   fVar3 = 0.0;
   fVar2 = 0.0;
-  if ((param_4 != (AutoScrollStyle *)0x0) && ((param_4->options).direction == VERTICAL)) {
+  if ((autoScrollStyle != (AutoScrollStyle *)0x0) &&
+     ((autoScrollStyle->options).direction == VERTICAL)) {
     fVar3 = 0.0;
-    fVar2 = LUI_AutoScroll_ComputeLineYOffset(param_1,param_3,param_4,param_5);
+    fVar2 = LUI_AutoScroll_ComputeLineYOffset(lineHeight,numLines,autoScrollStyle,verticalAlignment)
+    ;
   }
-  if (1 < param_3) {
-    fVar1 = (float)(param_3 + -1) * param_1;
-    if (param_5 == CENTER) {
+  if (1 < numLines) {
+    fVar1 = (float)(numLines + -1) * lineHeight;
+    if (verticalAlignment == CENTER) {
       return fVar1 * -0.5 + fVar2;
     }
-    if (param_5 == BOTTOM) {
+    if (verticalAlignment == BOTTOM) {
       return -fVar1 + fVar2;
     }
   }
@@ -9845,11 +9859,10 @@ LUI_CoD_DrawText_ComputeYOffset
 
 void __cdecl
 LUI_Interface_DrawText
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,float param_8,float param_9,char *param_10,
-          GfxFont *param_11,float param_12,float param_13,char param_14,char param_15,char param_16,
-          FontDecodeStyle *param_17,FontGlowStyle *param_18,AutoScrollStyle *param_19,
-          lua_State *param_20)
+          (LocalClientNum_t localClientNum,LUIElement *root,LUIElement *element,float x,float y,
+          float red,float green,float blue,float alpha,char *text,GfxFont *font,float elementHeight,
+          float boxWidth,char tracking,char leading,char alignment,FontDecodeStyle *fontDecodeStyle,
+          FontGlowStyle *fontGlowStyle,AutoScrollStyle *autoScrollStyle,lua_State *luaVM)
 
 {
   byte *pbVar1;
@@ -9865,34 +9878,34 @@ LUI_Interface_DrawText
   bool bVar11;
   byte bVar12;
   int iVar13;
-  LocalClientNum_t LVar14;
-  uint uVar15;
-  PreCachedFont *pPVar16;
-  ulong64 uVar17;
-  ulonglong uVar18;
-  byte *pbVar19;
-  vec4_t *pvVar20;
-  char *pcVar21;
-  LUIHorizontalAlignment LVar22;
+  LocalClientNum_t localClientNum_00;
+  uint uVar14;
+  PreCachedFont *pPVar15;
+  ulong64 val;
+  ulonglong uVar16;
+  byte *utf8Stream;
+  vec4_t *color;
+  char *pcVar17;
+  LUIHorizontalAlignment alignment_00;
+  longlong lVar18;
+  ulonglong uVar19;
+  longlong lVar20;
+  TextLine *pTVar21;
+  int iVar22;
+  AutoScrollStyle *autoScrollStyle_00;
   longlong lVar23;
-  ulonglong uVar24;
-  longlong lVar25;
-  TextLine *pTVar26;
-  int iVar27;
-  AutoScrollStyle *pAVar28;
-  longlong lVar29;
-  bool bVar30;
-  bool bVar31;
-  float fVar32;
-  float fVar33;
+  bool bVar24;
+  bool bVar25;
+  float fVar26;
+  float fVar27;
+  float fVar28;
+  float fVar29;
+  float fVar30;
+  undefined1 auVar31 [64];
+  float rotation;
+  undefined1 auVar32 [16];
   float fVar34;
-  float fVar35;
-  float fVar36;
-  undefined1 auVar37 [64];
-  float fVar38;
-  undefined1 auVar39 [16];
-  float fVar41;
-  float fVar42;
+  float lineHeight;
   undefined1 auStackY_3638 [32];
   char local_35c8;
   bool local_35c7;
@@ -9946,79 +9959,79 @@ LUI_Interface_DrawText
   char local_20e8 [4096];
   char local_10e8 [4096];
   ulonglong local_e8;
-  undefined1 auVar40 [64];
+  undefined1 auVar33 [64];
   
-  plVar8 = param_20;
-  pAVar28 = param_19;
+  plVar8 = luaVM;
+  autoScrollStyle_00 = autoScrollStyle;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_3638;
-  local_3598 = param_11;
-  local_3550 = param_17;
-  local_3558 = param_18;
-  local_35b8 = param_10;
-  local_3580 = param_19;
-  local_3560 = param_20;
-  local_3588 = param_1;
-  local_3570 = param_3;
+  local_3598 = font;
+  local_3550 = fontDecodeStyle;
+  local_3558 = fontGlowStyle;
+  local_35b8 = text;
+  local_3580 = autoScrollStyle;
+  local_3560 = luaVM;
+  local_3588 = localClientNum;
+  local_3570 = element;
   memset(local_20e8,0,0x1000);
-  if (param_10 == (char *)0x0) {
+  if (text == (char *)0x0) {
     Com_PrintError(0xd,"LUI: NULL text on text element\n");
     return;
   }
-  R_TextValidatePrintable(param_10);
+  R_TextValidatePrintable(text);
   if (local_3598 == (GfxFont *)0x0) {
     Com_PrintError(0xd,"LUI: Missing text element font! Text is %s\n");
     return;
   }
-  if (param_12 < 1e-06) {
+  if (elementHeight < 1e-06) {
     return;
   }
-  fVar36 = param_12;
-  bVar10 = LUI_ElementHasWeakTableEntry(param_3,plVar8);
+  fVar30 = elementHeight;
+  bVar10 = LUI_ElementHasWeakTableEntry(element,plVar8);
   if (!bVar10) {
     return;
   }
-  if (param_3->quadCached != false) {
+  if (element->quadCached != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1cac,
                        ASSERT_TYPE_ASSERT,"(!element->quadCached)","%s");
   }
-  local_3540.v[0] = param_6;
-  local_3540.v[1] = param_7;
-  local_3540.v[2] = param_8;
-  local_3540.v[3] = param_9;
+  local_3540.v[0] = red;
+  local_3540.v[1] = green;
+  local_3540.v[2] = blue;
+  local_3540.v[3] = alpha;
   bVar10 = LUI_Is3DTransformEnabled();
   local_35c3 = !bVar10;
-  if ((pAVar28 == (AutoScrollStyle *)0x0) || (AVar2 = (pAVar28->options).direction, AVar2 == NONE))
-  {
+  if ((autoScrollStyle_00 == (AutoScrollStyle *)0x0) ||
+     (AVar2 = (autoScrollStyle_00->options).direction, AVar2 == NONE)) {
     bVar10 = false;
 LAB_14245b659:
-    bVar30 = false;
+    bVar24 = false;
     local_35c6 = 0;
     if (bVar10) goto LAB_14245b664;
 LAB_14245b670:
-    bVar31 = false;
+    bVar25 = false;
   }
   else {
     bVar10 = true;
-    bVar30 = true;
+    bVar24 = true;
     if (AVar2 != HORIZONTAL) goto LAB_14245b659;
     local_35c6 = 1;
 LAB_14245b664:
-    if ((pAVar28->options).direction != VERTICAL) goto LAB_14245b670;
-    bVar31 = true;
+    if ((autoScrollStyle_00->options).direction != VERTICAL) goto LAB_14245b670;
+    bVar25 = true;
   }
-  if ((bVar30) && ((pAVar28->options).useEllipses != false)) {
-    bVar30 = true;
+  if ((bVar24) && ((autoScrollStyle_00->options).useEllipses != false)) {
+    bVar24 = true;
   }
   else {
-    bVar30 = false;
+    bVar24 = false;
   }
-  local_35c5 = LUI_GetHorizontalAlignment(param_16);
-  local_35c4 = LUI_GetVerticalAlignment(param_16);
-  fVar42 = (float)(int)param_15 + fVar36;
+  local_35c5 = LUI_GetHorizontalAlignment(alignment);
+  local_35c4 = LUI_GetVerticalAlignment(alignment);
+  lineHeight = (float)(int)leading + fVar30;
   bVar11 = LUI_CoD_DetermineFontSizeAndScale
-                     (param_3,param_4,param_5,fVar36,(int *)&local_359c,&local_3584,&local_35a4,
-                      &local_35a0,local_3568,&local_3574);
+                     (element,x,y,fVar30,(int *)&local_359c,&local_3584,&local_35a4,&local_35a0,
+                      local_3568,&local_3574);
   if (!bVar11) {
     return;
   }
@@ -10027,50 +10040,50 @@ LAB_14245b664:
   pGVar9 = local_3598;
   if (bVar11) {
     iVar13 = FontCache_GetMinHeightForDistanceField();
-    iVar27 = 0;
+    iVar22 = 0;
     if (0 < s_numPreCachedFonts) {
-      pPVar16 = s_preCachedFonts;
-      uVar24 = (longlong)(int)local_359c;
+      pPVar15 = s_preCachedFonts;
+      uVar19 = (longlong)(int)local_359c;
       do {
-        if (((int)uVar24 == pPVar16->size) ||
-           ((iVar13 <= pPVar16->size && ((longlong)iVar13 <= (longlong)(int)local_359c)))) {
+        if (((int)uVar19 == pPVar15->size) ||
+           ((iVar13 <= pPVar15->size && ((longlong)iVar13 <= (longlong)(int)local_359c)))) {
           bVar11 = true;
         }
         else {
           bVar11 = false;
         }
-        if ((pPVar16->font == pGVar9) && (param_3 = local_3570, bVar11)) goto LAB_14245b7d3;
-        uVar24 = (ulonglong)local_359c;
-        iVar27 = iVar27 + 1;
-        pPVar16 = pPVar16 + 1;
-      } while (iVar27 < s_numPreCachedFonts);
+        if ((pPVar15->font == pGVar9) && (element = local_3570, bVar11)) goto LAB_14245b7d3;
+        uVar19 = (ulonglong)local_359c;
+        iVar22 = iVar22 + 1;
+        pPVar15 = pPVar15 + 1;
+      } while (iVar22 < s_numPreCachedFonts);
     }
     local_35b8 = va("^1FONT_NOT_CACHED(^7%s^1)^7");
-    param_3 = local_3570;
+    element = local_3570;
   }
 LAB_14245b7d3:
   bVar11 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_loc_warnings,"loc_warnings");
   if (bVar11) {
     if (*local_35b8 == '\x1f') {
       bVar11 = false;
-      pcVar21 = local_35b8;
+      pcVar17 = local_35b8;
       bVar6 = true;
       do {
         bVar5 = bVar6;
-        if ((bVar11) || (pcVar21[1] != '\0')) {
-          if (*pcVar21 == '\x1e') {
+        if ((bVar11) || (pcVar17[1] != '\0')) {
+          if (*pcVar17 == '\x1e') {
             bVar11 = true;
           }
         }
         else {
           bVar5 = false;
-          if (*pcVar21 != '\x1e') {
+          if (*pcVar17 != '\x1e') {
             bVar5 = bVar6;
           }
         }
-        pcVar21 = pcVar21 + 1;
+        pcVar17 = pcVar17 + 1;
         bVar6 = bVar5;
-      } while (*pcVar21 != '\0');
+      } while (*pcVar17 != '\0');
       if (!bVar5) goto LAB_14245b857;
     }
     UI_Text_InsertLocalizationWarnings(local_35b8,local_20e8,0x1000);
@@ -10080,23 +10093,23 @@ LAB_14245b857:
   bVar11 = Dvar_GetBool_Internal_DebugName
                      (DCONST_DVARBOOL_lui_print_text_draws,"lui_print_text_draws");
   if (bVar11) {
-    LUIElement_GetID(param_3,plVar8);
+    LUIElement_GetID(element,plVar8);
     Com_Printf(0xd,"DrawText: %s %d %s (from %s)\n");
   }
   bVar11 = Dvar_GetBool_Internal_DebugName
                      (DVARBOOL_lui_rendertime_binding_directive,"lui_rendertime_binding_directive");
-  LVar14 = local_3588;
+  localClientNum_00 = local_3588;
   if (bVar11) {
-    bVar11 = LUI_LUIElement_IsControllerExclusive(param_3,plVar8);
-    if ((bVar11) && (iVar13 = LUI_LUIElement_GetExclusiveController(param_3,plVar8), -1 < iVar13)) {
-      LVar14 = CL_Mgr_GetClientFromController(iVar13);
+    bVar11 = LUI_LUIElement_IsControllerExclusive(element,plVar8);
+    if ((bVar11) && (iVar13 = LUI_LUIElement_GetExclusiveController(element,plVar8), -1 < iVar13)) {
+      localClientNum_00 = CL_Mgr_GetClientFromController(iVar13);
     }
-    UI_ReplaceDirective(LVar14,local_35b8,local_10e8,0x1000,
-                        (bool)((byte)((param_3->currentAnimationState).flags >> 6) & 1));
+    UI_ReplaceDirective(localClientNum_00,local_35b8,local_10e8,0x1000,
+                        (bool)((byte)((element->currentAnimationState).flags >> 6) & 1));
     local_35b8 = local_10e8;
   }
   local_358c = 0;
-  LUI_PutElementOnTopOfStack(param_3,plVar8);
+  LUI_PutElementOnTopOfStack(element,plVar8);
   lua_getfield(plVar8,-1,"m_textStyle");
   iVar13 = lua_type(plVar8,-1);
   if (iVar13 != 0) {
@@ -10109,151 +10122,151 @@ LAB_14245b857:
   }
   lua_settop(plVar8,-3);
   bVar12 = local_35c6;
-  fVar41 = 0.5;
-  auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(param_13 * 100.0 + 0.5)),1);
-  fVar36 = (float)(int)auVar4._0_4_ * 0.01;
+  fVar34 = 0.5;
+  auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(boxWidth * 100.0 + 0.5)),1);
+  fVar30 = (float)(int)auVar4._0_4_ * 0.01;
   auVar4 = vpcmpeqd_avx(ZEXT116(local_35c6),ZEXT416(0));
-  auVar39._0_12_ = ZEXT812(0);
-  auVar39._12_4_ = 0;
-  auVar40 = ZEXT1664(auVar39);
-  auVar4 = vblendvps_avx(auVar39,ZEXT416((uint)fVar36),auVar4);
+  auVar32._0_12_ = ZEXT812(0);
+  auVar32._12_4_ = 0;
+  auVar33 = ZEXT1664(auVar32);
+  auVar4 = vblendvps_avx(auVar32,ZEXT416((uint)fVar30),auVar4);
   local_35ac = auVar4._0_4_;
   iVar13 = Language_IsRightToLeft();
   local_35c8 = iVar13 != 0;
-  if ((param_3->usageFlags & WORD_WRAP) == NONE) {
-    uVar17 = 0xffffffffffffffff;
+  if ((element->usageFlags & WORD_WRAP) == NONE) {
+    val = 0xffffffffffffffff;
     local_35c0[0] = 1;
     do {
-      uVar17 = uVar17 + 1;
-    } while (local_35b8[uVar17] != '\0');
-    iVar13 = truncate_cast<int,unsigned___int64>(uVar17);
+      val = val + 1;
+    } while (local_35b8[val] != '\0');
+    iVar13 = truncate_cast<int,unsigned___int64>(val);
     local_3448[0].textLeft = local_35b8;
     local_3448[0].textRight = local_35b8 + iVar13;
     if ((local_35c5 == LEFT) && (bVar12 == 0)) {
       local_3448[0].pixelWidth = local_35ac;
     }
     else {
-      iVar13 = R_TextWidth(local_35b8,iVar13,local_3598,local_35a4,param_14,0);
+      iVar13 = R_TextWidth(local_35b8,iVar13,local_3598,local_35a4,tracking,0);
       local_3448[0].pixelWidth = (float)iVar13 * local_35a0;
     }
   }
   else {
-    R_Font_WordWrap(local_35b8,local_35ac,local_3598,local_35a4,local_35a0,param_14,100,
+    R_Font_WordWrap(local_35b8,local_35ac,local_3598,local_35a4,local_35a0,tracking,100,
                     !(bool)local_35c8,local_3448,(int *)local_35c0);
   }
-  lVar23 = 0;
-  if ((local_35c0[0] == 1) && (bVar30)) {
-    if (((lui_fakeExtendedText->current).enabled != false) && (local_3448[0].pixelWidth <= fVar36))
+  lVar18 = 0;
+  if ((local_35c0[0] == 1) && (bVar24)) {
+    if (((lui_fakeExtendedText->current).enabled != false) && (local_3448[0].pixelWidth <= fVar30))
     {
-      lVar25 = -1;
+      lVar20 = -1;
       do {
-        lVar25 = lVar25 + 1;
-      } while (local_35b8[lVar25] != '\0');
+        lVar20 = lVar20 + 1;
+      } while (local_35b8[lVar20] != '\0');
       memset(local_28e8,0,0x400);
-      pcVar21 = local_28e8;
-      auVar37 = ZEXT1664(auVar40._0_16_);
-      uVar15 = rand();
-      fVar35 = auVar37._0_4_;
-      if (auVar40._0_4_ <= (float)((uVar15 & 1) + 1) * fVar36) {
+      pcVar17 = local_28e8;
+      auVar31 = ZEXT1664(auVar33._0_16_);
+      uVar14 = rand();
+      fVar29 = auVar31._0_4_;
+      if (auVar33._0_4_ <= (float)((uVar14 & 1) + 1) * fVar30) {
         do {
-          memcpy(pcVar21,local_35b8,(longlong)(int)lVar25);
-          pcVar21 = pcVar21 + (int)lVar25;
-          lVar29 = -1;
+          memcpy(pcVar17,local_35b8,(longlong)(int)lVar20);
+          pcVar17 = pcVar17 + (int)lVar20;
+          lVar23 = -1;
           do {
-            lVar23 = lVar29 + 1;
-            lVar7 = lVar29 + 1;
-            lVar29 = lVar23;
+            lVar18 = lVar23 + 1;
+            lVar7 = lVar23 + 1;
+            lVar23 = lVar18;
           } while (local_28e8[lVar7] != '\0');
-          iVar13 = R_TextWidth(local_28e8,(int)lVar23,local_3598,local_35a4,param_14,0);
-          auVar37 = ZEXT464((uint)((float)iVar13 * local_35a0));
-          uVar15 = rand();
-          pAVar28 = local_3580;
-          fVar35 = auVar37._0_4_;
-        } while (auVar37._0_4_ <= (float)((uVar15 & 1) + 1) * fVar36);
+          iVar13 = R_TextWidth(local_28e8,(int)lVar18,local_3598,local_35a4,tracking,0);
+          auVar31 = ZEXT464((uint)((float)iVar13 * local_35a0));
+          uVar14 = rand();
+          autoScrollStyle_00 = local_3580;
+          fVar29 = auVar31._0_4_;
+        } while (auVar31._0_4_ <= (float)((uVar14 & 1) + 1) * fVar30);
       }
-      local_3448[0].pixelWidth = fVar35;
+      local_3448[0].pixelWidth = fVar29;
       local_35b8 = local_28e8;
       local_3448[0].textLeft = local_28e8;
-      local_3448[0].textRight = local_28e8 + (int)lVar23;
-      param_3 = local_3570;
+      local_3448[0].textRight = local_28e8 + (int)lVar18;
+      element = local_3570;
     }
-    if ((fVar36 <= auVar40._0_4_) || (local_3448[0].pixelWidth <= fVar36)) {
-      bVar30 = false;
+    if ((fVar30 <= auVar33._0_4_) || (local_3448[0].pixelWidth <= fVar30)) {
+      bVar24 = false;
     }
     else {
-      bVar30 = true;
+      bVar24 = true;
     }
-    if (((param_3->currentAnimationState).flags & 0x24) == 0) {
-      pLVar3 = param_3->parent;
+    if (((element->currentAnimationState).flags & 0x24) == 0) {
+      pLVar3 = element->parent;
       bVar12 = 0;
       while ((pLVar3 != (LUIElement *)0x0 &&
-             (uVar15 = (pLVar3->currentAnimationState).flags >> 2, bVar12 = (byte)uVar15 & 1,
-             (uVar15 & 1) == 0))) {
+             (uVar14 = (pLVar3->currentAnimationState).flags >> 2, bVar12 = (byte)uVar14 & 1,
+             (uVar14 & 1) == 0))) {
         pLVar3 = pLVar3->parent;
       }
     }
     else {
       bVar12 = 1;
     }
-    if ((bVar30) && (bVar12 == 0)) {
+    if ((bVar24) && (bVar12 == 0)) {
       local_3548 = s__;
       local_3574 = 4.2039e-45;
-      iVar13 = R_TextWidth(s__,3,local_3598,local_35a4,param_14,0);
-      pcVar21 = local_35b8;
+      iVar13 = R_TextWidth(s__,3,local_3598,local_35a4,tracking,0);
+      pcVar17 = local_35b8;
       local_35a0 = (float)iVar13 * local_35a0;
-      uVar24 = 0xffffffffffffffff;
+      uVar19 = 0xffffffffffffffff;
       do {
-        uVar18 = uVar24;
-        uVar24 = uVar18 + 1;
-      } while (local_35b8[uVar24] != '\0');
-      local_3580 = (AutoScrollStyle *)CONCAT44(local_3580._4_4_,(int)uVar24);
+        uVar16 = uVar19;
+        uVar19 = uVar16 + 1;
+      } while (local_35b8[uVar19] != '\0');
+      local_3580 = (AutoScrollStyle *)CONCAT44(local_3580._4_4_,(int)uVar19);
       memset(local_24e8,0,0x400);
-      fVar35 = (fVar36 - local_35a0) / local_3448[0].pixelWidth;
-      local_35c7 = fVar41 < fVar35;
+      fVar29 = (fVar30 - local_35a0) / local_3448[0].pixelWidth;
+      local_35c7 = fVar34 < fVar29;
       if (local_35c8 == '\0') {
-        uVar18 = uVar18 & 0xffffffff;
+        uVar16 = uVar16 & 0xffffffff;
         if (!local_35c7) {
-          uVar18 = 0;
+          uVar16 = 0;
         }
       }
       else {
-        local_35c7 = fVar35 <= fVar41;
-        uVar18 = uVar24 & 0xffffffff;
-        if (fVar35 <= fVar41) {
-          uVar18 = 1;
+        local_35c7 = fVar29 <= fVar34;
+        uVar16 = uVar19 & 0xffffffff;
+        if (fVar29 <= fVar34) {
+          uVar16 = 1;
         }
       }
-      auVar37 = ZEXT1664(auVar40._0_16_);
-      local_35ac = auVar40._0_4_;
-      local_35b0 = (uint)uVar18;
+      auVar31 = ZEXT1664(auVar33._0_16_);
+      local_35ac = auVar33._0_4_;
+      local_35b0 = (uint)uVar16;
       while( true ) {
         while( true ) {
-          iVar13 = (int)uVar18;
+          iVar13 = (int)uVar16;
           if (local_35c8 != '\0') {
-            iVar13 = (int)uVar24 - (int)uVar18;
+            iVar13 = (int)uVar19 - (int)uVar16;
           }
-          fVar35 = auVar37._0_4_;
+          fVar29 = auVar31._0_4_;
           if (local_35c7 == false) {
-            if ((int)uVar24 <= iVar13) goto LAB_14245be7b;
-            pbVar19 = (byte *)(pcVar21 + iVar13);
+            if ((int)uVar19 <= iVar13) goto LAB_14245be7b;
+            utf8Stream = (byte *)(pcVar17 + iVar13);
           }
           else {
             if (iVar13 < 0) goto LAB_14245be7b;
-            pbVar19 = (byte *)(pcVar21 + iVar13);
-            bVar12 = *pbVar19;
+            utf8Stream = (byte *)(pcVar17 + iVar13);
+            bVar12 = *utf8Stream;
             while ((bVar12 & 0xc0) == 0x80) {
-              pbVar1 = pbVar19 + -1;
-              pbVar19 = pbVar19 + -1;
+              pbVar1 = utf8Stream + -1;
+              utf8Stream = utf8Stream + -1;
               bVar12 = *pbVar1;
             }
           }
-          GetGlyphFromUTF8(pbVar19,(int *)&local_3584);
-          fVar32 = local_3584;
-          fVar35 = local_3584;
+          GetGlyphFromUTF8(utf8Stream,(int *)&local_3584);
+          fVar26 = local_3584;
+          fVar29 = local_3584;
           if ((bool)local_35c8 != local_35c7) {
-            fVar35 = (float)-(int)local_3584;
+            fVar29 = (float)-(int)local_3584;
           }
-          local_35b0 = local_35b0 + (int)fVar35;
+          local_35b0 = local_35b0 + (int)fVar29;
           local_34f8._0_8_ = &local_35c7;
           local_34f8._8_8_ = &local_35c8;
           local_34e8 = &local_35b0;
@@ -10265,50 +10278,52 @@ LAB_14245b857:
           local_34b8 = &local_35ac;
           local_34b0 = &local_3598;
           local_34a8 = &local_35a4;
-          local_34a0 = &param_14;
+          local_34a0 = &tracking;
           local_3498 = &local_35a0;
           <lambda_6f942657deb3409e840def6ce85b7def>::operator()(&local_34f8);
-          auVar37 = ZEXT464((uint)local_35ac);
-          pcVar21 = local_35b8;
+          auVar31 = ZEXT464((uint)local_35ac);
+          pcVar17 = local_35b8;
           if ((bool)local_35c8 == local_35c7) break;
-          fVar35 = local_35ac;
-          if (local_35ac <= fVar36) goto LAB_14245be7b;
-          uVar24 = (ulonglong)local_3580 & 0xffffffff;
-          uVar18 = (ulonglong)local_35b0;
+          fVar29 = local_35ac;
+          if (local_35ac <= fVar30) goto LAB_14245be7b;
+          uVar19 = (ulonglong)local_3580 & 0xffffffff;
+          uVar16 = (ulonglong)local_35b0;
         }
-        if (fVar36 < local_35ac) break;
-        uVar24 = (ulonglong)local_3580 & 0xffffffff;
-        uVar18 = (ulonglong)local_35b0;
+        if (fVar30 < local_35ac) break;
+        uVar19 = (ulonglong)local_3580 & 0xffffffff;
+        uVar16 = (ulonglong)local_35b0;
       }
-      local_35b0 = local_35b0 - (int)fVar32;
+      local_35b0 = local_35b0 - (int)fVar26;
       <lambda_6f942657deb3409e840def6ce85b7def>::operator()(&local_34f8);
-      fVar35 = local_35ac;
+      fVar29 = local_35ac;
 LAB_14245be7b:
-      local_3448[0].pixelWidth = fVar35;
+      local_3448[0].pixelWidth = fVar29;
       local_35b8 = local_24e8;
-      lVar23 = -1;
+      lVar18 = -1;
       do {
-        lVar29 = lVar23 + 1;
-        lVar25 = lVar23 + 1;
-        lVar23 = lVar29;
-      } while (local_24e8[lVar25] != '\0');
+        lVar23 = lVar18 + 1;
+        lVar20 = lVar18 + 1;
+        lVar18 = lVar23;
+      } while (local_24e8[lVar20] != '\0');
       local_3448[0].textLeft = local_24e8;
-      local_3448[0].textRight = local_24e8 + (int)lVar29;
+      local_3448[0].textRight = local_24e8 + (int)lVar23;
     }
   }
   iVar13 = 0;
-  bVar30 = pAVar28 == (AutoScrollStyle *)0x0;
-  if ((bVar31) && ((int)local_35c0[0] <= (int)(uint)(pAVar28->options).maxVisibleLines)) {
-    bVar30 = true;
+  bVar24 = autoScrollStyle_00 == (AutoScrollStyle *)0x0;
+  if ((bVar25) && ((int)local_35c0[0] <= (int)(uint)(autoScrollStyle_00->options).maxVisibleLines))
+  {
+    bVar24 = true;
   }
-  fVar35 = 1.0;
+  fVar29 = 1.0;
   local_3578 = 1.0;
-  local_3590 = auVar40._0_4_;
-  if ((bVar10) && (!bVar30)) {
+  local_3590 = auVar33._0_4_;
+  if ((bVar10) && (!bVar24)) {
     LUI_AutoScroll_GetLoopTransitionStep
-              (pAVar28,local_35c0[0],local_3448[0].pixelWidth,&local_3590,&local_3578);
+              (autoScrollStyle_00,local_35c0[0],local_3448[0].pixelWidth,&local_3590,&local_3578);
   }
-  fVar32 = LUI_CoD_DrawText_ComputeYOffset(fVar42,param_15,local_35c0[0],pAVar28,local_35c4);
+  fVar26 = LUI_CoD_DrawText_ComputeYOffset
+                     (lineHeight,leading,local_35c0[0],autoScrollStyle_00,local_35c4);
   plVar8 = local_3560;
   pLVar3 = local_3570;
   local_35a8[0] = '\0';
@@ -10323,112 +10338,114 @@ LAB_14245be7b:
   local_3530.v[2] = local_3540.v[2];
   if (local_35c0[0] < 0x65) {
     if (0 < (int)local_35c0[0]) {
-      pTVar26 = local_3448;
-      fVar38 = local_3568[0];
+      pTVar21 = local_3448;
+      rotation = local_3568[0];
       do {
-        if ((pTVar26->textLeft == (char *)0x0) || (pTVar26->textRight == (char *)0x0)) {
+        if ((pTVar21->textLeft == (char *)0x0) || (pTVar21->textRight == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1de2,
                              ASSERT_TYPE_ASSERT,
                              "(textLine->textLeft != 0 && textLine->textRight != 0)","%s");
         }
-        if (pTVar26->textRight < pTVar26->textLeft) {
+        if (pTVar21->textRight < pTVar21->textLeft) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1de3,
                              ASSERT_TYPE_ASSERT,"(textLine->textLeft <= textLine->textRight)","%s");
         }
-        fVar34 = pTVar26->pixelWidth;
-        if ((pAVar28 == (AutoScrollStyle *)0x0) || ((pAVar28->options).direction != HORIZONTAL)) {
+        fVar28 = pTVar21->pixelWidth;
+        if ((autoScrollStyle_00 == (AutoScrollStyle *)0x0) ||
+           ((autoScrollStyle_00->options).direction != HORIZONTAL)) {
           bVar10 = false;
         }
         else {
           bVar10 = true;
         }
-        if ((fVar36 <= auVar40._0_4_) || (fVar34 <= fVar36)) {
-          bVar31 = true;
+        if ((fVar30 <= auVar33._0_4_) || (fVar28 <= fVar30)) {
+          bVar25 = true;
         }
         else {
-          bVar31 = false;
+          bVar25 = false;
         }
-        LVar22 = local_35c5;
-        if ((bVar10) && (!bVar31)) {
-          LVar22 = LEFT;
+        alignment_00 = local_35c5;
+        if ((bVar10) && (!bVar25)) {
+          alignment_00 = LEFT;
         }
-        iVar27 = Language_IsRightToLeft();
-        if (((iVar27 != 0) && (bVar10 = LUI_UsesRightToLeftAlignmentFlip(pLVar3), bVar10)) &&
-           (LVar22 == LEFT)) {
-          LVar22 = RIGHT;
+        iVar22 = Language_IsRightToLeft();
+        if (((iVar22 != 0) && (bVar10 = LUI_UsesRightToLeftAlignmentFlip(pLVar3), bVar10)) &&
+           (alignment_00 == LEFT)) {
+          alignment_00 = RIGHT;
         }
-        R_PrepareTextLine(pTVar26->textLeft,
-                          (long64)(pTVar26->textRight + (1 - (longlong)pTVar26->textLeft)),
+        R_PrepareTextLine(pTVar21->textLeft,
+                          (long64)(pTVar21->textRight + (1 - (longlong)pTVar21->textLeft)),
                           local_2ae8,0x200,true,local_35a8);
         R_TextValidatePrintable(local_2ae8);
-        fVar33 = LUI_CoD_DrawText_ComputeLineXPosition(param_4,fVar34,fVar36,LVar22,pAVar28);
+        fVar27 = LUI_CoD_DrawText_ComputeLineXPosition
+                           (x,fVar28,fVar30,alignment_00,autoScrollStyle_00);
         LUI_CoD_GenerateQuadVerts
-                  (fVar33,(param_5 + fVar32) - param_12,fVar33 + fVar35,param_5 + fVar32,&local_3488
-                  );
-        if ((local_35c3 != '\0') && (fVar38 == auVar40._0_4_)) {
+                  (fVar27,(y + fVar26) - elementHeight,fVar27 + fVar29,y + fVar26,&local_3488);
+        if ((local_35c3 != '\0') && (rotation == auVar33._0_4_)) {
           LUI_CoD_SnapQuadVerts(&local_3488);
         }
-        if ((local_35c6 == 0) || ((auVar40._0_4_ < fVar36 && (fVar36 < fVar34)))) {
+        if ((local_35c6 == 0) || ((auVar33._0_4_ < fVar30 && (fVar30 < fVar28)))) {
           bVar12 = 0;
         }
         else {
           bVar12 = 1;
         }
-        bVar30 = (bool)(bVar30 | bVar12);
-        pvVar20 = &local_3540;
-        if (!bVar30) {
-          pvVar20 = &local_3530;
+        bVar24 = (bool)(bVar24 | bVar12);
+        color = &local_3540;
+        if (!bVar24) {
+          color = &local_3530;
         }
-        LUI_Render_DrawText(local_3588,plVar8,pLVar3,&local_3488,pvVar20,local_3598,local_2ae8,
-                            local_358c,param_14,fVar38,local_359c,local_3550,local_3558);
-        if ((auVar40._0_4_ < local_3590) && (!bVar30)) {
-          uVar24 = *(ulonglong *)&(pAVar28->options).maxVisibleLines;
-          local_3510.options.startupDelay = (pAVar28->options).startupDelay;
-          local_3510.options.endDelay = (pAVar28->options).endDelay;
+        LUI_Render_DrawText(local_3588,plVar8,pLVar3,&local_3488,color,local_3598,local_2ae8,
+                            local_358c,tracking,rotation,local_359c,local_3550,local_3558);
+        if ((auVar33._0_4_ < local_3590) && (!bVar24)) {
+          uVar19 = *(ulonglong *)&(autoScrollStyle_00->options).maxVisibleLines;
+          local_3510.options.startupDelay = (autoScrollStyle_00->options).startupDelay;
+          local_3510.options.endDelay = (autoScrollStyle_00->options).endDelay;
           local_3510.options.loopTransitionCrossDuration =
-               (pAVar28->options).loopTransitionCrossDuration;
-          local_3510.options.loopTransitionInDuration = (pAVar28->options).loopTransitionInDuration;
+               (autoScrollStyle_00->options).loopTransitionCrossDuration;
+          local_3510.options.loopTransitionInDuration =
+               (autoScrollStyle_00->options).loopTransitionInDuration;
           local_3510.options.loopTransitionOutDuration =
-               (pAVar28->options).loopTransitionOutDuration;
-          local_3510.options.animationDuration = (pAVar28->options).animationDuration;
-          local_3510.options.animationSpeed = (pAVar28->options).animationSpeed;
-          local_3510.options.lineHoldTime = (pAVar28->options).lineHoldTime;
+               (autoScrollStyle_00->options).loopTransitionOutDuration;
+          local_3510.options.animationDuration = (autoScrollStyle_00->options).animationDuration;
+          local_3510.options.animationSpeed = (autoScrollStyle_00->options).animationSpeed;
+          local_3510.options.lineHoldTime = (autoScrollStyle_00->options).lineHoldTime;
           bVar10 = false;
-          local_3510.options.direction = (AutoScrollDirection)(uVar24 >> 0x10);
-          bVar31 = local_3510.options.direction == HORIZONTAL;
-          local_3510._16_8_ = uVar24 & 0xffffffff;
-          if ((auVar40._0_4_ < fVar36) && (fVar36 < fVar34)) {
+          local_3510.options.direction = (AutoScrollDirection)(uVar19 >> 0x10);
+          bVar25 = local_3510.options.direction == HORIZONTAL;
+          local_3510._16_8_ = uVar19 & 0xffffffff;
+          if ((auVar33._0_4_ < fVar30) && (fVar30 < fVar28)) {
             bVar10 = true;
           }
-          if ((bVar31) && (bVar10)) {
-            fVar33 = LUI_AutoScroll_ComputeLineXPosition(param_4,fVar34,fVar36,LVar22,&local_3510);
+          if ((bVar25) && (bVar10)) {
+            fVar27 = LUI_AutoScroll_ComputeLineXPosition(x,fVar28,fVar30,alignment_00,&local_3510);
           }
-          else if (LVar22 == CENTER) {
-            fVar33 = (fVar36 - fVar34) * fVar41 + param_4;
+          else if (alignment_00 == CENTER) {
+            fVar27 = (fVar30 - fVar28) * fVar34 + x;
           }
           else {
-            fVar33 = param_4;
-            if (LVar22 == RIGHT) {
-              fVar33 = (param_4 + fVar36) - fVar34;
+            fVar27 = x;
+            if (alignment_00 == RIGHT) {
+              fVar27 = (x + fVar30) - fVar28;
             }
           }
-          fVar34 = LUI_CoD_DrawText_ComputeYOffset
-                             (fVar42,param_15,local_35c0[0],&local_3510,local_35c4);
+          fVar28 = LUI_CoD_DrawText_ComputeYOffset
+                             (lineHeight,leading,local_35c0[0],&local_3510,local_35c4);
           LUI_CoD_GenerateQuadVerts
-                    (fVar33,(fVar34 + param_5) - param_12,fVar33 + fVar35,fVar34 + param_5,
+                    (fVar27,(fVar28 + y) - elementHeight,fVar27 + fVar29,fVar28 + y,
                      (vec4_t (*) [4])&local_34f8);
           if (local_35c3 != '\0') {
             LUI_CoD_SnapQuadVerts((vec4_t (*) [4])&local_34f8);
           }
           LUI_Render_DrawText(local_3588,plVar8,pLVar3,(vec4_t (*) [4])&local_34f8,&local_3520,
-                              local_3598,local_2ae8,local_358c,param_14,fVar38,local_359c,local_3550
-                              ,local_3558);
+                              local_3598,local_2ae8,local_358c,tracking,rotation,local_359c,
+                              local_3550,local_3558);
         }
         iVar13 = iVar13 + 1;
-        pTVar26 = pTVar26 + 1;
-        param_5 = param_5 + fVar42;
+        pTVar21 = pTVar21 + 1;
+        y = y + lineHeight;
       } while (iVar13 < (int)local_35c0[0]);
     }
     return;
@@ -10448,29 +10465,29 @@ void __thiscall <lambda_6f942657deb3409e840def6ce85b7def>::operator()(void *this
 {
   void *_Dst;
   void *_Src;
+  int maxChars;
   int iVar1;
-  int iVar2;
   size_t _Size;
   
   if (**(char **)this == '\0') {
-    iVar2 = **(int **)((longlong)this + 0x10);
+    iVar1 = **(int **)((longlong)this + 0x10);
   }
   else {
-    iVar2 = -1;
+    iVar1 = -1;
     if (**(char **)((longlong)this + 8) == '\0') {
-      iVar2 = 1;
+      iVar1 = 1;
     }
-    iVar2 = iVar2 + **(int **)((longlong)this + 0x10);
+    iVar1 = iVar1 + **(int **)((longlong)this + 0x10);
   }
-  iVar1 = **(int **)((longlong)this + 0x18) + iVar2;
-  if (0x400 < iVar1 + 1U) {
+  maxChars = **(int **)((longlong)this + 0x18) + iVar1;
+  if (0x400 < maxChars + 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1d9e,
                        ASSERT_TYPE_ASSERT,
                        "( ( textWithEllipsisLength + 1 ) ) <= ( ( sizeof( *array_counter( textWithEllipses ) ) + 0 ) )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  _Size = (size_t)iVar2;
+  _Size = (size_t)iVar1;
   if (**(char **)((longlong)this + 8) == '\0') {
     memcpy(*(void **)((longlong)this + 0x20),(void *)**(undefined8 **)((longlong)this + 0x30),_Size)
     ;
@@ -10487,11 +10504,11 @@ void __thiscall <lambda_6f942657deb3409e840def6ce85b7def>::operator()(void *this
                    *(longlong *)((longlong)this + 0x20));
   }
   memcpy(_Dst,_Src,_Size);
-  *(undefined1 *)((longlong)iVar1 + *(longlong *)((longlong)this + 0x20)) = 0;
-  iVar2 = R_TextWidth(*(char **)((longlong)this + 0x20),iVar1,
+  *(undefined1 *)((longlong)maxChars + *(longlong *)((longlong)this + 0x20)) = 0;
+  iVar1 = R_TextWidth(*(char **)((longlong)this + 0x20),maxChars,
                       (GfxFont *)**(undefined8 **)((longlong)this + 0x48),
                       **(int **)((longlong)this + 0x50),**(char **)((longlong)this + 0x58),0);
-  **(float **)((longlong)this + 0x40) = (float)iVar2 * **(float **)((longlong)this + 0x60);
+  **(float **)((longlong)this + 0x40) = (float)iVar1 * **(float **)((longlong)this + 0x60);
   return;
 }
 
@@ -10520,7 +10537,7 @@ bool __cdecl LUI_CoD_IsEnabled(void)
 // global s_luiFrontendCinematicState 154537aa4 HighGlobal uint (4)
 // global s_luiFrontendCinematicState 154537aa0 HighGlobal int (4)
 
-void __cdecl LUI_CoD_GetFrontendCinematicState(CinematicState *param_1)
+void __cdecl LUI_CoD_GetFrontendCinematicState(CinematicState *cinematicState)
 
 {
   undefined8 uVar1;
@@ -10531,25 +10548,25 @@ void __cdecl LUI_CoD_GetFrontendCinematicState(CinematicState *param_1)
   uVar3 = s_luiFrontendCinematicState.name._24_8_;
   uVar2 = s_luiFrontendCinematicState.name._16_8_;
   uVar1 = s_luiFrontendCinematicState.name._8_8_;
-  if (param_1 == (CinematicState *)0x0) {
+  if (cinematicState == (CinematicState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1e1f,
                        ASSERT_TYPE_ASSERT,"(cinematicState)","%s");
   }
-  *(undefined8 *)param_1->name = s_luiFrontendCinematicState.name._0_8_;
-  *(undefined8 *)(param_1->name + 8) = uVar1;
-  *(undefined8 *)(param_1->name + 0x10) = uVar2;
-  *(undefined8 *)(param_1->name + 0x18) = uVar3;
+  *(undefined8 *)cinematicState->name = s_luiFrontendCinematicState.name._0_8_;
+  *(undefined8 *)(cinematicState->name + 8) = uVar1;
+  *(undefined8 *)(cinematicState->name + 0x10) = uVar2;
+  *(undefined8 *)(cinematicState->name + 0x18) = uVar3;
   uVar3 = s_luiFrontendCinematicState.name._56_8_;
   uVar2 = s_luiFrontendCinematicState.name._48_8_;
   uVar1 = s_luiFrontendCinematicState.name._40_8_;
-  *(undefined8 *)(param_1->name + 0x20) = s_luiFrontendCinematicState.name._32_8_;
-  *(undefined8 *)(param_1->name + 0x28) = uVar1;
-  *(undefined8 *)(param_1->name + 0x30) = uVar2;
-  *(undefined8 *)(param_1->name + 0x38) = uVar3;
+  *(undefined8 *)(cinematicState->name + 0x20) = s_luiFrontendCinematicState.name._32_8_;
+  *(undefined8 *)(cinematicState->name + 0x28) = uVar1;
+  *(undefined8 *)(cinematicState->name + 0x30) = uVar2;
+  *(undefined8 *)(cinematicState->name + 0x38) = uVar3;
   uVar4 = s_luiFrontendCinematicState.startOffsetMSec;
-  param_1->playbackFlags = s_luiFrontendCinematicState.playbackFlags;
-  param_1->startOffsetMSec = uVar4;
+  cinematicState->playbackFlags = s_luiFrontendCinematicState.playbackFlags;
+  cinematicState->startOffsetMSec = uVar4;
   return;
 }
 
@@ -10558,17 +10575,18 @@ void __cdecl LUI_CoD_GetFrontendCinematicState(CinematicState *param_1)
 // global s_luiFrontendCinematicState 154537aa0 HighGlobal int (4)
 // global s_luiFrontendCinematicState 154537aa4 HighGlobal uint (4)
 
-void __cdecl LUI_CoD_SetFrontendCinematicState(char *param_1,int param_2,uint param_3)
+void __cdecl
+LUI_CoD_SetFrontendCinematicState(char *cinematicName,int playbackFlags,uint startOffsetMSec)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (cinematicName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod.cpp",0x1e26,
                        ASSERT_TYPE_ASSERT,"(cinematicName)","%s");
   }
-  Core_strcpy(s_luiFrontendCinematicState.name,0x40,param_1);
-  s_luiFrontendCinematicState.playbackFlags = param_2;
-  s_luiFrontendCinematicState.startOffsetMSec = param_3;
+  Core_strcpy(s_luiFrontendCinematicState.name,0x40,cinematicName);
+  s_luiFrontendCinematicState.playbackFlags = playbackFlags;
+  s_luiFrontendCinematicState.startOffsetMSec = startOffsetMSec;
   return;
 }
 
@@ -10619,7 +10637,7 @@ void __cdecl LUI_CoD_PrintCallstack(void)
 
 {
   int iVar1;
-  int iVar2;
+  int level;
   undefined1 auStack_d8 [32];
   int local_b8;
   char *local_b0;
@@ -10630,7 +10648,7 @@ void __cdecl LUI_CoD_PrintCallstack(void)
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
   lua_getstack(LUI_luaVM,0,&local_98);
   Com_Printf(0xd,"LUA_CALLSTACK:\n");
-  iVar2 = 0;
+  level = 0;
   iVar1 = lua_getstack(LUI_luaVM,0,&local_98);
   while (iVar1 != 0) {
     lua_getinfo(LUI_luaVM,"nSl",&local_98);
@@ -10641,8 +10659,8 @@ void __cdecl LUI_CoD_PrintCallstack(void)
     local_a8 = local_98.what;
     local_b8 = local_98.currentline;
     Com_Printf(0xd,"[%d] %s:%d -- %s [%s]\n");
-    iVar2 = iVar2 + 1;
-    iVar1 = lua_getstack(LUI_luaVM,iVar2,&local_98);
+    level = level + 1;
+    iVar1 = lua_getstack(LUI_luaVM,level,&local_98);
   }
   return;
 }
@@ -10981,14 +10999,14 @@ void __cdecl LUI_CoD_RegisterDvars(void)
 {
   float fVar1;
   float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float max;
+  float max_00;
+  float max_01;
+  float max_02;
+  float min;
   
   Dvar_BeginPermanentRegistration();
-  fVar7 = 1.0;
+  min = 1.0;
   DCONST_DVARFLT_lui_timescale =
        Dvar_RegisterFloat("lui_timescale",1.0,0.001,10.0,0x40004,
                           "Scale time of each frame of LUI animation");
@@ -11026,11 +11044,11 @@ void __cdecl LUI_CoD_RegisterDvars(void)
        Dvar_RegisterBool("MKNMNRSQRO",true,0,"Turns on the scope stencil for in-world LUI Elements")
   ;
   DCONST_DVARFLT_lui_ringradar_inner_distance =
-       Dvar_RegisterFloat("lui_ringradar_inner_distance",800.0,fVar7,100000.0,0x40004,
+       Dvar_RegisterFloat("lui_ringradar_inner_distance",800.0,min,100000.0,0x40004,
                           "Max distance from the player where an enemy will show on the inner ring of the ring radar"
                          );
   DCONST_DVARFLT_lui_ringradar_mid_distance =
-       Dvar_RegisterFloat("lui_ringradar_mid_distance",1600.0,fVar7,100000.0,0x40004,
+       Dvar_RegisterFloat("lui_ringradar_mid_distance",1600.0,min,100000.0,0x40004,
                           "Max distance from the player where an enemy will show on the middle ring of the ring radar"
                          );
   DCONST_DVARBOOL_lui_reportMemoryUsage =
@@ -11045,17 +11063,17 @@ void __cdecl LUI_CoD_RegisterDvars(void)
   DCONST_DVARINT_lui_streaming_spinner_frame_height =
        Dvar_RegisterInt("lui_streaming_spinner_frame_height",0x40,1,0x7fffffff,0x40004,
                         "Height of a frame in the spinner material");
-  fVar6 = 3.4028235e+38;
+  max_02 = 3.4028235e+38;
   DCONST_DVARFLT_lui_streaming_spinner_width =
        Dvar_RegisterFloat("lui_streaming_spinner_width",64.0,0.0,3.4028235e+38,0x40004,
                           "Width of the spinner displayed while 2D images are streaming, in LUI virtual pixels"
                          );
   DCONST_DVARFLT_lui_streaming_spinner_height =
-       Dvar_RegisterFloat("lui_streaming_spinner_height",64.0,0.0,fVar6,0x40004,
+       Dvar_RegisterFloat("lui_streaming_spinner_height",64.0,0.0,max_02,0x40004,
                           "Height of the spinner displayed while 2D images are streaming, in LUI virtual pixels"
                          );
   DCONST_DVARFLT_lui_streaming_spinner_frame_rate =
-       Dvar_RegisterFloat("lui_streaming_spinner_frame_rate",30.0,fVar7,fVar6,0x40004,
+       Dvar_RegisterFloat("lui_streaming_spinner_frame_rate",30.0,min,max_02,0x40004,
                           "Framerate of the spinner animation displayed while 2D images are streaming, in frames per second"
                          );
   DCONST_DVARINT_lui_streaming_spinner_frame_count =
@@ -11071,7 +11089,7 @@ void __cdecl LUI_CoD_RegisterDvars(void)
                         "Height of the spinner displayed while drawing a blank screen during remote screen updates"
                        );
   DCONST_DVARFLT_lui_loading_spinner_frame_rate =
-       Dvar_RegisterFloat("lui_loading_spinner_frame_rate",30.0,fVar7,fVar6,0x40004,
+       Dvar_RegisterFloat("lui_loading_spinner_frame_rate",30.0,min,max_02,0x40004,
                           "Framerate of the spinner animation displayed while drawing a blank screen during remote screen updates"
                          );
   DCONST_DVARINT_lui_loading_spinner_frame_count =
@@ -11148,19 +11166,19 @@ void __cdecl LUI_CoD_RegisterDvars(void)
   DVARBOOL_lui_enable_pc_achievement =
        Dvar_RegisterBool("SPOPPKOTP",true,0,"Enables the achievements menu for the pc version.");
   DVARFLT_lui_marquee_stencil_padding_left =
-       Dvar_RegisterFloat("LPRRLSSTLP",0.15,0.0,fVar7,0,
+       Dvar_RegisterFloat("LPRRLSSTLP",0.15,0.0,min,0,
                           "Padding value of the marquee stencil as a percent. Increase to fix clipping of characters"
                          );
   DVARFLT_lui_marquee_stencil_padding_right =
-       Dvar_RegisterFloat("OKPMLLOPSK",0.15,0.0,fVar7,0,
+       Dvar_RegisterFloat("OKPMLLOPSK",0.15,0.0,min,0,
                           "Padding value of the marquee stencil as a percent. Increase to fix clipping of characters"
                          );
   DVARFLT_lui_marquee_stencil_padding_top =
-       Dvar_RegisterFloat("NKKONQKNL",0.0,0.0,fVar7,0,
+       Dvar_RegisterFloat("NKKONQKNL",0.0,0.0,min,0,
                           "Padding value of the marquee stencil as a percent. Increase to fix clipping of characters"
                          );
   DVARFLT_lui_marquee_stencil_padding_bottom =
-       Dvar_RegisterFloat("NLOPLSNPQN",0.0,0.0,fVar7,0,
+       Dvar_RegisterFloat("NLOPLSNPQN",0.0,0.0,min,0,
                           "Padding value of the marquee stencil as a percent. Increase to fix clipping of characters"
                          );
   DCONST_DVARBOOL_lui_camera_mover_force_sway =
@@ -11392,19 +11410,19 @@ void __cdecl LUI_CoD_RegisterDvars(void)
                          "Killswitch for enabling the Ultra setting regarding the DXR option");
   DVARBOOL_enable_splitscreen_scoreboard_indicators =
        Dvar_RegisterBool("OSNMNPLRR",true,0,"enable scoreboard indicators in splitscreen");
-  fVar5 = 1000.0;
+  max_01 = 1000.0;
   fVar1 = -1000.0;
-  fVar4 = 20.0;
+  max_00 = 20.0;
   DCONST_DVARFLT_lui_parallax_menu_stick_amplitude =
        Dvar_RegisterFloat("lui_parallax_menu_stick_amplitude",20.0,-1000.0,1000.0,0x40004,
                           "Half-amplitude of UI parallax movement driven by right stick (in 720p pixels)"
                          );
   DCONST_DVARFLT_lui_parallax_menu_focus_amplitude =
-       Dvar_RegisterFloat("lui_parallax_menu_focus_amplitude",-50.0,fVar1,fVar5,0x40004,
+       Dvar_RegisterFloat("lui_parallax_menu_focus_amplitude",-50.0,fVar1,max_01,0x40004,
                           "Half-amplitude of UI parallax movement driven by the position of the item in focus (in 720p pixels)"
                          );
   DCONST_DVARFLT_lui_parallax_menu_mouse_amplitude =
-       Dvar_RegisterFloat("lui_parallax_menu_mouse_amplitude",-50.0,fVar1,fVar5,0x40004,
+       Dvar_RegisterFloat("lui_parallax_menu_mouse_amplitude",-50.0,fVar1,max_01,0x40004,
                           "Half-amplitude of UI parallax movement driven by the position of mouse (in 720p pixels)"
                          );
   DVARINT_lui_crm_messageSendBatchIntervalSecs =
@@ -11465,34 +11483,34 @@ void __cdecl LUI_CoD_RegisterDvars(void)
        Dvar_RegisterBool("LPKPKPTMKR",false,0,"Other debug model values only apply if true.");
   fVar2 = -20.0;
   DVARFLT_debug_weapon_model_xoffset =
-       Dvar_RegisterFloat("SQNKKRMN",0.0,-20.0,fVar4,0,"X Offset for the weapon model.");
+       Dvar_RegisterFloat("SQNKKRMN",0.0,-20.0,max_00,0,"X Offset for the weapon model.");
   DVARFLT_debug_weapon_model_yoffset =
        Dvar_RegisterFloat("LOKLRRNSSM",0.0,-35.0,35.0,0,"Y Offset for the weapon model.");
   DVARFLT_debug_weapon_model_zoffset =
-       Dvar_RegisterFloat("RLOROROPR",0.0,-5.0,fVar4,0,"Z Offset for the weapon model.");
+       Dvar_RegisterFloat("RLOROROPR",0.0,-5.0,max_00,0,"Z Offset for the weapon model.");
   DVARFLT_debug_attachment_model_xoffset =
-       Dvar_RegisterFloat("OKOMQMTSOK",0.0,fVar2,fVar4,0,
+       Dvar_RegisterFloat("OKOMQMTSOK",0.0,fVar2,max_00,0,
                           "X Offset for the weapon model based on attachment.");
   DVARFLT_debug_attachment_model_yoffset =
        Dvar_RegisterFloat("NKQRRKPMPR",0.0,-35.0,35.0,0,
                           "Y Offset for the weapon model based on attachment.");
   DVARFLT_debug_attachment_model_zoffset =
-       Dvar_RegisterFloat("MTKOSMRROQ",0.0,-5.0,fVar4,0,
+       Dvar_RegisterFloat("MTKOSMRROQ",0.0,-5.0,max_00,0,
                           "Z Offset for the weapon model based on attachment.");
-  fVar3 = 360.0;
+  max = 360.0;
   fVar1 = -360.0;
   DVARFLT_debug_weapon_model_pitch =
        Dvar_RegisterFloat("LMORQMKNQS",0.0,-360.0,360.0,0,"Pitch for the weapon model.");
   DVARFLT_debug_weapon_model_yaw =
-       Dvar_RegisterFloat("LQPRNSLLNN",0.0,fVar1,fVar3,0,"Yaw for the weapon model.");
+       Dvar_RegisterFloat("LQPRNSLLNN",0.0,fVar1,max,0,"Yaw for the weapon model.");
   DVARFLT_debug_weapon_model_roll =
-       Dvar_RegisterFloat("MPSMRTRLNL",0.0,fVar1,fVar3,0,"Roll for the weapon model.");
+       Dvar_RegisterFloat("MPSMRTRLNL",0.0,fVar1,max,0,"Roll for the weapon model.");
   DVARFLT_debug_weapon_model_preview_xoffset =
-       Dvar_RegisterFloat("LOQKPMTMRS",0.0,fVar2,fVar4,0,"X Offset for the weapon model preview.");
+       Dvar_RegisterFloat("LOQKPMTMRS",0.0,fVar2,max_00,0,"X Offset for the weapon model preview.");
   DVARFLT_debug_weapon_model_preview_yoffset =
-       Dvar_RegisterFloat("LNRTLSMOSR",0.0,fVar2,fVar4,0,"Y Offset for the weapon model preview.");
+       Dvar_RegisterFloat("LNRTLSMOSR",0.0,fVar2,max_00,0,"Y Offset for the weapon model preview.");
   DVARFLT_debug_weapon_model_preview_zoffset =
-       Dvar_RegisterFloat("MRPNKMRKPM",0.0,fVar2,fVar4,0,"Z Offset for the weapon model preview.");
+       Dvar_RegisterFloat("MRPNKMRKPM",0.0,fVar2,max_00,0,"Z Offset for the weapon model preview.");
   fVar2 = 500.0;
   fVar1 = -500.0;
   DVARFLT_debug_weapon_model_line_xoffset =
@@ -11648,11 +11666,11 @@ void __cdecl LUI_CoD_RegisterDvars(void)
   DVARBOOL_lui_worldMap_enabled =
        Dvar_RegisterBool("LNLNSSNKQ",false,0,"Enables/disables the world map in mpmainmenu.");
   DCONST_DVARFLT_lui_scoreboardYou_offset =
-       Dvar_RegisterFloat("lui_scoreboardYou_offset",12.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("lui_scoreboardYou_offset",12.0,0.0,max_01,0x40004,
                           "The horizontal offset of the YOU indicator from the left side of the scoreboard row."
                          );
   DCONST_DVARFLT_lui_scoreboardYou_width =
-       Dvar_RegisterFloat("lui_scoreboardYou_width",30.0,0.0,fVar5,0x40004,
+       Dvar_RegisterFloat("lui_scoreboardYou_width",30.0,0.0,max_01,0x40004,
                           "The width of the YOU indicator in the scoreboard row.");
   DVARBOOL_lui_devgui_invisible =
        Dvar_RegisterBool("MSTMNTRNOS",false,0,"Make devgui visible  or invisible");
@@ -11692,10 +11710,10 @@ void __cdecl LUI_CoD_RegisterDvars(void)
                          "If set to true the interactive object button with snap to screen center with an offset"
                         );
   DVARFLT_lui_force_interactive_prompt_screen_snap_offset_x =
-       Dvar_RegisterFloat("LMPPLNSRK",0.0,0.0,fVar6,0,
+       Dvar_RegisterFloat("LMPPLNSRK",0.0,0.0,max_02,0,
                           "x screen offset for interactive prompts that are snapping");
   DVARFLT_lui_force_interactive_prompt_screen_snap_offset_y =
-       Dvar_RegisterFloat("MLTSLNNNKN",100.0,0.0,fVar6,0,
+       Dvar_RegisterFloat("MLTSLNNNKN",100.0,0.0,max_02,0,
                           "x screen offset for interactive prompts that are snapping");
   DVARINT_lui_refreshRate_Telemetry_FPS =
        Dvar_RegisterInt("LSRMTRQKR",250000,0,0x7fffffff,0,"Refresh rate of the FPS Telemetry widget"
@@ -11713,11 +11731,11 @@ void __cdecl LUI_CoD_RegisterDvars(void)
        Dvar_RegisterInt("OLQPPMRQKP",100000,0,0x7fffffff,0,
                         "Refresh rate of the CPU time Telemetry widget");
   DCONST_DVARFLT_lui_stick_direction_threshold =
-       Dvar_RegisterFloat("lui_stick_direction_threshold",5.0,0.0,fVar3,0x40004,
+       Dvar_RegisterFloat("lui_stick_direction_threshold",5.0,0.0,max,0x40004,
                           "Stick direction threshold required in order to change the inputType to gamepad"
                          );
   DCONST_DVARFLT_lui_stick_magnitude_threshold =
-       Dvar_RegisterFloat("lui_stick_magnitude_threshold",0.1,0.0,fVar7,0x40004,
+       Dvar_RegisterFloat("lui_stick_magnitude_threshold",0.1,0.0,min,0x40004,
                           "Stick magnitude threshold required in order to change the inputType to gamepad"
                          );
   DVARBOOL_lui_enableLootItemSelection =
@@ -11949,9 +11967,9 @@ void __cdecl LUI_CoD_RegisterGameDvars(void)
   uint uVar2;
   uint uVar3;
   uint uVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float max;
+  float max_00;
+  float min;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == NONE) {
@@ -11989,8 +12007,8 @@ void __cdecl LUI_CoD_RegisterGameDvars(void)
   }
   Com_GameMode_GetActiveGameMode();
   Com_GameMode_GetActiveGameMode();
-  fVar5 = 360.0;
-  fVar7 = 0.0;
+  max = 360.0;
+  min = 0.0;
   DCONST_DVARMPVEC2_lui_parallax_max_offset_from_view =
        Dvar_RegisterVec2("MNSKKLOMMN",4.5,4.5,0.0,360.0,uVar4,
                          "Maximum angle that UI can be offset from player view.  Degrees in Pitch and Yaw."
@@ -12001,7 +12019,7 @@ void __cdecl LUI_CoD_RegisterGameDvars(void)
     uVar4 = uVar2;
   }
   Com_GameMode_GetActiveGameMode();
-  fVar6 = 3.4028235e+38;
+  max_00 = 3.4028235e+38;
   DCONST_DVARMPFLT_lui_parallax_max_linear_velocity_influence =
        Dvar_RegisterFloat("NSONSKLLQQ",40.0,0.0,3.4028235e+38,uVar4,
                           "Maximum player view linear velocity that will be converted to angular UI motion.  Inches per second."
@@ -12015,7 +12033,7 @@ void __cdecl LUI_CoD_RegisterGameDvars(void)
   Com_GameMode_GetActiveGameMode();
   Com_GameMode_GetActiveGameMode();
   DCONST_DVARMPVEC3_lui_parallax_linear_velocity_to_angle_rate =
-       Dvar_RegisterVec3("MMMTQPLQMO",0.3,0.3,0.5,fVar7,fVar5,uVar4,
+       Dvar_RegisterVec3("MMMTQPLQMO",0.3,0.3,0.5,min,max,uVar4,
                          "Rate that angular motion is applied to the UI given a linear velocity.  (Degrees rotation) per (Inches per second in player X, Y, and Z)."
                         );
   GVar1 = Com_GameMode_GetActiveGameMode();
@@ -12024,7 +12042,7 @@ void __cdecl LUI_CoD_RegisterGameDvars(void)
   }
   Com_GameMode_GetActiveGameMode();
   DCONST_DVARMPFLT_lui_parallax_scale =
-       Dvar_RegisterFloat("NOPPPNSKMM",0.25,0.0,fVar6,uVar3,
+       Dvar_RegisterFloat("NOPPPNSKMM",0.25,0.0,max_00,uVar3,
                           "Scale applied to the final angular offset calculated for UI elements.");
   DVARBOOL_lui_drawHUDMap =
        Dvar_RegisterBool("MKORQLNLQN",false,0,"Show name and outlines of hud widgets");
@@ -12075,19 +12093,19 @@ void __cdecl LUI_CoD_RegisterGameDvars(void)
   DVARBOOL_lui_objective_fade_enabled =
        Dvar_RegisterBool("NTMLPPMOPK",true,0,"Killswitch for the objective distance fading system");
   DVARFLT_lui_objective_fadeStart =
-       Dvar_RegisterFloat("LLSLRMTOKS",0.0,0.0,fVar6,0,
+       Dvar_RegisterFloat("LLSLRMTOKS",0.0,0.0,max_00,0,
                           "Distance at which objectives will begin to fade their opacity from 1 to 0. If the widget is closer than this distance, it will be drawn at full opacity."
                          );
   DVARFLT_lui_objective_fadeEnd =
-       Dvar_RegisterFloat("MKMMKPPTL",0.0,0.0,fVar6,0,
+       Dvar_RegisterFloat("MKMMKPPTL",0.0,0.0,max_00,0,
                           "Distance at which objectives will end fading their opacity from 1 to 0. If the widget is further than this distance, it will be hidden."
                          );
   DVARFLT_lui_objective_stopSnapDistance =
-       Dvar_RegisterFloat("MLOKPTMLQP",fVar6,0.0,fVar6,0,
+       Dvar_RegisterFloat("MLOKPTMLQP",max_00,0.0,max_00,0,
                           "Distance at which objectives will stop snapping (clamping) to the side of the screen."
                          );
   DVARFLT_lui_contextual_ping_objective_world_pos_epsilon =
-       Dvar_RegisterFloat("OLQKMRLKRN",2.5,0.0,fVar6,0,
+       Dvar_RegisterFloat("OLQKMRLKRN",2.5,0.0,max_00,0,
                           "This value represents HALF the precision epsilon when using world position objectives with the contextual ping system. We allow differences in precision between +/- this value."
                          );
   DVARINT_lui_zeus_upsell_reminder_frequency =
@@ -12162,21 +12180,22 @@ void __cdecl LUI_CoD_UnregisterGameDvars(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl LUI_CoD_OnInviteJoinEvent(int param_1,InviteJoinHSMResult param_2,char *param_3)
+void __cdecl
+LUI_CoD_OnInviteJoinEvent(int controllerIndex,InviteJoinHSMResult result,char *errorCode)
 
 {
   PartyType PVar1;
   bool bVar2;
   PartyData *pPVar3;
   
-  if (param_2 == INVITE_JOIN_COMPLETED_SUCCESSFULLY) {
+  if (result == INVITE_JOIN_COMPLETED_SUCCESSFULLY) {
     bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM);
     if (bVar2) {
       pPVar3 = Party_GetActiveParty();
       PVar1 = pPVar3->partyId;
       LUI_BeginTable("options",0,3,LUI_luaVM);
       LUI_SetTableString("genEventName","genJoinPartyAttempt",LUI_luaVM);
-      LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
+      LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
       LUI_SetTableBool("success",true,LUI_luaVM);
       LUI_SetTableInt("partyId",(longlong)(int)PVar1,LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
@@ -12186,14 +12205,14 @@ void __cdecl LUI_CoD_OnInviteJoinEvent(int param_1,InviteJoinHSMResult param_2,c
     if (!bVar2) goto LAB_142450f32;
   }
   else {
-    if ((param_2 == INVITE_JOIN_FAILED_CANCELLED_BY_EXTERNAL_SYSTEM) ||
+    if ((result == INVITE_JOIN_FAILED_CANCELLED_BY_EXTERNAL_SYSTEM) ||
        (bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"send_toast_notification",LUI_luaVM), !bVar2))
     goto LAB_142450f32;
     LUI_BeginTable("options",0,3,LUI_luaVM);
     LUI_SetTableString("genEventName","genJoinPartyAttempt",LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
     LUI_SetTableBool("success",false,LUI_luaVM);
-    LUI_SetTableString("inviteJoinErrorCode",param_3,LUI_luaVM);
+    LUI_SetTableString("inviteJoinErrorCode",errorCode,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
   }
   LUI_EndEvent(LUI_luaVM);
@@ -12211,7 +12230,7 @@ LAB_142450f32:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_CrossplaySettingsChanged(int param_1,int param_2,bool param_3)
+void __cdecl LUI_CoD_CrossplaySettingsChanged(int controllerIndex,int partyId,bool crossplaySetting)
 
 {
   bool bVar1;
@@ -12220,9 +12239,9 @@ void __cdecl LUI_CoD_CrossplaySettingsChanged(int param_1,int param_2,bool param
   if (bVar1) {
     LUI_BeginTable("options",0,3,LUI_luaVM);
     LUI_SetTableString("genEventName","genCrossplaySettingChanged",LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableBool("crossplaySetting",param_3,LUI_luaVM);
-    LUI_SetTableInt("partyId",(longlong)param_2,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableBool("crossplaySetting",crossplaySetting,LUI_luaVM);
+    LUI_SetTableInt("partyId",(longlong)partyId,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
@@ -12235,7 +12254,7 @@ void __cdecl LUI_CoD_CrossplaySettingsChanged(int param_1,int param_2,bool param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_CrossplaySettingsDisabledOtherPlatformInPartyWarning(int param_1)
+void __cdecl LUI_CoD_CrossplaySettingsDisabledOtherPlatformInPartyWarning(int controllerIndex)
 
 {
   bool bVar1;
@@ -12245,7 +12264,7 @@ void __cdecl LUI_CoD_CrossplaySettingsDisabledOtherPlatformInPartyWarning(int pa
     LUI_BeginTable("options",0,3,LUI_luaVM);
     LUI_SetTableString("genEventName","genCrossplaySettingDisabledOtherPlatformUserInPartyWarning",
                        LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
     return;
@@ -12258,7 +12277,7 @@ void __cdecl LUI_CoD_CrossplaySettingsDisabledOtherPlatformInPartyWarning(int pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_CoD_TitleUpdateAvailable(LocalClientNum_t *param_1)
+void __cdecl LUI_CoD_TitleUpdateAvailable(LocalClientNum_t *localClientNum)
 
 {
   return;
@@ -12296,14 +12315,14 @@ bool __cdecl LUI_CoD_LUIRootDLogEnabled(void)
 // 142457BE0  LUI_CoD_SetLastDeactivateClientsReason  (lui/lui_cod.cpp:7906)
 // global s_lastDeactivateClientTimestamp register:00000000 HighGlobal int (4)
 
-void __cdecl LUI_CoD_SetLastDeactivateClientsReason(char *param_1)
+void __cdecl LUI_CoD_SetLastDeactivateClientsReason(char *reason)
 
 {
   bool bVar1;
   
   bVar1 = LUI_CoD_LUIRootDLogEnabled();
   if (bVar1) {
-    Core_strcpy(s_lastDeactivateClientReason,0x40,param_1);
+    Core_strcpy(s_lastDeactivateClientReason,0x40,reason);
     bVar1 = LiveStorage_IsTimeSynced();
     if (bVar1) {
       s_lastDeactivateClientTimestamp = LiveStorage_GetUTC();
@@ -12336,17 +12355,17 @@ LUIRootData * __thiscall LUIRootData::LUIRootData(LUIRootData *this)
 
 void __thiscall
 Windows::Xbox::Networking::IQualityOfServiceStatics::ConfigureQualityOfService
-          (IQualityOfServiceStatics *this,uint param_1,bool param_2,bool param_3)
+          (IQualityOfServiceStatics *this,uint __param0,bool __param1,bool __param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x48))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x48))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -12354,16 +12373,16 @@ Windows::Xbox::Networking::IQualityOfServiceStatics::ConfigureQualityOfService
 
 void __cdecl
 Windows::Xbox::Networking::QualityOfService::ConfigureQualityOfService
-          (uint param_1,bool param_2,bool param_3)
+          (uint __param0,bool __param1,bool __param2)
 
 {
-  long lVar1;
-  int iVar2;
+  long __hrArg;
+  int __hrArg_00;
   longlong *local_res20;
-  undefined8 uVar3;
+  undefined8 uVar1;
   Guid local_20;
   
-  uVar3 = 0xfffffffffffffffe;
+  uVar1 = 0xfffffffffffffffe;
   local_20.__a = 0xe58ad357;
   local_20.__b = 0xb957;
   local_20.__c = 0x4cce;
@@ -12376,21 +12395,21 @@ Windows::Xbox::Networking::QualityOfService::ConfigureQualityOfService
   local_20.__j = '5';
   local_20.__k = '.';
   local_res20 = (longlong *)0x0;
-  lVar1 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Networking.QualityOfService",&local_20,&local_res20);
-  if (lVar1 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Networking.QualityOfService",&local_20,&local_res20);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
-  iVar2 = (**(code **)(*local_res20 + 0x48))(local_res20,param_1,param_2,param_3,uVar3);
-  if (-1 < iVar2) {
+  __hrArg_00 = (**(code **)(*local_res20 + 0x48))(local_res20,__param0,__param1,__param2,uVar1);
+  if (-1 < __hrArg_00) {
     if (local_res20 != (longlong *)0x0) {
       (**(code **)(*local_res20 + 0x10))();
     }
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 

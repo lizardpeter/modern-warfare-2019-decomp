@@ -44,7 +44,7 @@ void __thiscall bdDataCenterPreferences::~bdDataCenterPreferences(bdDataCenterPr
 // 1435C96C0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bddatacenterpreferences.cpp:24)
 
 bool __thiscall
-bdDataCenterPreferences::serialize(bdDataCenterPreferences *this,bdByteBuffer *param_1)
+bdDataCenterPreferences::serialize(bdDataCenterPreferences *this,bdByteBuffer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -57,8 +57,7 @@ bdDataCenterPreferences::serialize(bdDataCenterPreferences *this,bdByteBuffer *p
 // 1435C95C0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bddatacenterpreferences.cpp:30)
 
 bool __thiscall
-bdDataCenterPreferences::deserialize
-          (bdDataCenterPreferences *this,bdReference<bdByteBuffer> param_1)
+bdDataCenterPreferences::deserialize(bdDataCenterPreferences *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -72,13 +71,13 @@ bdDataCenterPreferences::deserialize
   uVar6 = 0xfffffffffffffffe;
   bVar4 = true;
   bdByteBuffer::readArrayStart
-            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,'\x10',&this->m_numDataCenterPreferences);
+            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,'\x10',&this->m_numDataCenterPreferences);
   uVar5 = 0;
   if (this->m_numDataCenterPreferences != 0) {
     do {
       if (bVar4) {
         bVar4 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,
                            this->m_dataCenterPreferences[uVar5],0x40);
         if (!bVar4) goto LAB_1435c9629;
         bVar4 = true;
@@ -90,19 +89,19 @@ LAB_1435c9629:
       uVar5 = uVar5 + 1;
     } while (uVar5 < this->m_numDataCenterPreferences);
   }
-  bdByteBuffer::readArrayEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bdByteBuffer::readArrayEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar6);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

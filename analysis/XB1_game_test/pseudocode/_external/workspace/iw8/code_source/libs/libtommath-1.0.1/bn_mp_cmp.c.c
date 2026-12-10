@@ -2,27 +2,27 @@
 
 // 1437B7660  mp_cmp  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_cmp.c:21)
 
-int __cdecl mp_cmp(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_cmp(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   int iVar2;
-  mp_int *pmVar3;
+  mp_int *a_00;
   
-  iVar2 = param_1->sign;
-  if (iVar2 != param_2->sign) {
+  iVar2 = a->sign;
+  if (iVar2 != b->sign) {
     iVar1 = 1;
     if (iVar2 == 1) {
       iVar1 = -1;
     }
     return iVar1;
   }
-  pmVar3 = param_1;
+  a_00 = a;
   if (iVar2 == 1) {
-    pmVar3 = param_2;
-    param_2 = param_1;
+    a_00 = b;
+    b = a;
   }
-  iVar2 = mp_cmp_mag(pmVar3,param_2);
+  iVar2 = mp_cmp_mag(a_00,b);
   return iVar2;
 }
 

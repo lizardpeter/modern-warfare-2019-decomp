@@ -5,11 +5,11 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBCreateImage(GfxImage *param_1)
+void __cdecl Stream_DBCreateImage(GfxImage *image)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint imageIndex;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -17,15 +17,15 @@ void __cdecl Stream_DBCreateImage(GfxImage *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x22,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x23,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
-  Stream_ImageRecord_RegisterTracking(uVar2,param_1);
-  if ((param_1->flags >> 6 & 1) == 0) {
-    Stream_ImageRecord_SetImageDistanceNotStreamed(uVar2);
+  imageIndex = DB_GetGfxImageIndex(image);
+  Stream_ImageRecord_RegisterTracking(imageIndex,image);
+  if ((image->flags >> 6 & 1) == 0) {
+    Stream_ImageRecord_SetImageDistanceNotStreamed(imageIndex);
     return;
   }
   bVar1 = DB_IsDoingStreamOnlyWork();
@@ -80,7 +80,7 @@ void __cdecl Stream_DBCreateImage(GfxImage *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
+void __cdecl Stream_DBPreReleaseImage(GfxImage *image)
 
 {
   uint *puVar1;
@@ -88,13 +88,13 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
   dvar_t *pdVar3;
   bool bVar4;
   bool bVar5;
-  uint uVar6;
-  longlong lVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  long *plVar11;
-  uint uVar12;
+  uint imageIndex;
+  longlong lVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  long *plVar10;
+  uint uVar11;
   ScopedCriticalSection local_40;
   
   bVar4 = Sys_IsMainThread();
@@ -104,15 +104,15 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
                        0x3a,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())","%s"
                       );
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x3b,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  uVar6 = DB_GetGfxImageIndex(param_1);
-  uVar9 = (ulonglong)uVar6;
-  if ((param_1->flags >> 6 & 1) == 0) {
-    Stream_ImageRecord_ValidateOnRelease(uVar6);
+  imageIndex = DB_GetGfxImageIndex(image);
+  uVar8 = (ulonglong)imageIndex;
+  if ((image->flags >> 6 & 1) == 0) {
+    Stream_ImageRecord_ValidateOnRelease(imageIndex);
   }
   else {
     bVar4 = Stream_IsEnabled();
@@ -121,22 +121,22 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x47,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    XPak_CheckAdjacencyInfo(param_1);
-    XPak_ClearAdjacencyInfo(param_1);
+    XPak_CheckAdjacencyInfo(image);
+    XPak_ClearAdjacencyInfo(image);
     Sys_ProfBeginNamedEvent(0xff00ffff,"StreamAlloc_Lock");
     ScopedCriticalSection::ScopedCriticalSection
               (&local_40,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
     Sys_ProfEndNamedEvent();
-    Stream_BackendQueue_DBPreReleaseImage(param_1);
+    Stream_BackendQueue_DBPreReleaseImage(image);
     pdVar3 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
-    uVar12 = uVar6 * 4;
+    uVar11 = imageIndex * 4;
     if (DCONST_DVARBOOL_stream_concurrentImagePartLoading == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     if ((((g_checkServerThread != false) && (bVar4 = Sys_IsAnyServerThreadWork(), bVar4)) &&
-        (uVar8 = pdVar3->flags, (uVar8 & 0x81488) != 0)) && ((uVar8 >> 0x12 & 1) == 0)) {
+        (uVar7 = pdVar3->flags, (uVar7 & 0x81488) != 0)) && ((uVar7 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -146,9 +146,9 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
                         );
     }
     bVar4 = (pdVar3->current).enabled;
-    streamFrontendGlob->imageUsedFrame[uVar9] = 0;
+    streamFrontendGlob->imageUsedFrame[uVar8] = 0;
     pSVar2 = streamFrontendGlob;
-    if (0x13fff < uVar6) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x156,
                          ASSERT_TYPE_ASSERT,
@@ -159,29 +159,29 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
     *(undefined4 *)
      ((longlong)
       &((StreamSortDistanceTracked<81920> *)(&streamFrontendGlob->materialDistance + 1))->_padding_
-     + uVar9 * 4) = 0xffffffff;
-    Com_BitClearAssert((pSVar2->imageDistance).mValueSet,uVar6,0x2800);
+     + uVar8 * 4) = 0xffffffff;
+    Com_BitClearAssert((pSVar2->imageDistance).mValueSet,imageIndex,0x2800);
     pSVar2 = streamFrontendGlob;
-    if (0x13fff < uVar6) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_hint.h",0x17,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( mDistances ) ) + 0 ) )"
                          ,"index doesn\'t index mDistances\n\t%i not in [0, %i)");
     }
-    (streamFrontendGlob->imageDistanceHint).mDistances[uVar9].mValue = 0xff;
-    if (0x13fff < uVar6) {
+    (streamFrontendGlob->imageDistanceHint).mDistances[uVar8].mValue = 0xff;
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar1 = (pSVar2->imageDistanceHint).mValueSet.array + (uVar6 >> 5);
-    *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar6 & 0x1f));
-    Stream_ImageRecord_ClearTracking(uVar6);
-    Stream_ImageRecord_ValidateOnRelease(uVar6);
-    if (param_1->streamedPartCount != '\0') {
-      uVar8 = uVar12;
+    puVar1 = (pSVar2->imageDistanceHint).mValueSet.array + (imageIndex >> 5);
+    *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)imageIndex & 0x1f));
+    Stream_ImageRecord_ClearTracking(imageIndex);
+    Stream_ImageRecord_ValidateOnRelease(imageIndex);
+    if (image->streamedPartCount != '\0') {
+      uVar7 = uVar11;
       do {
         pSVar2 = streamFrontendGlob;
         bVar5 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
@@ -191,7 +191,7 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
                              ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))",
                              "%s");
         }
-        if ((pSVar2->imageBits).mBitCount <= uVar8) {
+        if ((pSVar2->imageBits).mBitCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x164,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -203,11 +203,11 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar10 = ~(1 << ((byte)uVar8 & 0x1f));
-        puVar1 = puVar1 + ((longlong)(int)uVar8 >> 5);
-        *puVar1 = *puVar1 & uVar10;
-        StreamableBitArray_InterlockedClearArray((streamFrontendGlob->imageBits).mLoaded,uVar8);
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar8) {
+        uVar9 = ~(1 << ((byte)uVar7 & 0x1f));
+        puVar1 = puVar1 + ((longlong)(int)uVar7 >> 5);
+        *puVar1 = *puVar1 & uVar9;
+        StreamableBitArray_InterlockedClearArray((streamFrontendGlob->imageBits).mLoaded,uVar7);
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x23f,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -219,19 +219,19 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        puVar1 = puVar1 + ((longlong)(int)uVar8 >> 5);
-        *puVar1 = *puVar1 & uVar10;
-        if ((bVar4 != false) && (uVar10 = uVar6 * -4 + uVar8, uVar10 != 0)) {
-          Stream_Alloc_FreeImagePart(param_1,uVar10,0);
+        puVar1 = puVar1 + ((longlong)(int)uVar7 >> 5);
+        *puVar1 = *puVar1 & uVar9;
+        if ((bVar4 != false) && (uVar9 = imageIndex * -4 + uVar7, uVar9 != 0)) {
+          Stream_Alloc_FreeImagePart(image,uVar9,0);
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar6 * -4 + uVar8 < (uint)param_1->streamedPartCount);
+        uVar7 = uVar7 + 1;
+      } while (imageIndex * -4 + uVar7 < (uint)image->streamedPartCount);
     }
-    Stream_Alloc_FreeImage(param_1,0);
-    Stream_AddressSpace_FreeImageHandle(param_1);
-    if (param_1->streamedPartCount != '\0') {
+    Stream_Alloc_FreeImage(image,0);
+    Stream_AddressSpace_FreeImageHandle(image);
+    if (image->streamedPartCount != '\0') {
       do {
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar12) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -243,16 +243,16 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar8 = 1 << ((byte)uVar12 & 0x1f);
-        lVar7 = (longlong)(int)uVar12 >> 5;
-        if ((puVar1[lVar7] & uVar8) != 0) {
+        uVar7 = 1 << ((byte)uVar11 & 0x1f);
+        lVar6 = (longlong)(int)uVar11 >> 5;
+        if ((puVar1[lVar6] & uVar7) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                              ,0x73,ASSERT_TYPE_ASSERT,
                              "(!streamFrontendGlob->imageBits.CheckLoading( part + imagePartIndex ))"
                              ,"%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar12) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -264,14 +264,14 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((puVar1[lVar7] & uVar8) != 0) {
+        if ((puVar1[lVar6] & uVar7) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                              ,0x74,ASSERT_TYPE_ASSERT,
                              "(!streamFrontendGlob->imageBits.CheckAlloc( part + imagePartIndex ))",
                              "%s");
         }
-        if (0x27ff < (uint)((int)uVar12 >> 5)) {
+        if (0x27ff < (uint)((int)uVar11 >> 5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x27,
                              ASSERT_TYPE_ASSERT,
@@ -280,19 +280,19 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
                              "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                             );
         }
-        plVar11 = streamFrontendGlob->imageTouchBits[0] + lVar7;
-        if (((ulonglong)plVar11 & 3) != 0) {
+        plVar10 = streamFrontendGlob->imageTouchBits[0] + lVar6;
+        if (((ulonglong)plVar10 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                              ,0x33,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                              "( target ) = %p");
         }
-        uVar8 = ~uVar8;
+        uVar7 = ~uVar7;
         LOCK();
-        *plVar11 = *plVar11 & uVar8;
+        *plVar10 = *plVar10 & uVar7;
         UNLOCK();
-        if (0x27ff < (uint)((int)uVar12 >> 5)) {
+        if (0x27ff < (uint)((int)uVar11 >> 5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x27,
                              ASSERT_TYPE_ASSERT,
@@ -301,8 +301,8 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
                              "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                             );
         }
-        plVar11 = streamFrontendGlob->imageTouchBits[1] + lVar7;
-        if (((ulonglong)plVar11 & 3) != 0) {
+        plVar10 = streamFrontendGlob->imageTouchBits[1] + lVar6;
+        if (((ulonglong)plVar10 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                              ,0x33,ASSERT_TYPE_ASSERT,
@@ -310,9 +310,9 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
                              "( target ) = %p");
         }
         LOCK();
-        *plVar11 = *plVar11 & uVar8;
+        *plVar10 = *plVar10 & uVar7;
         UNLOCK();
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar12) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1a5,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -324,11 +324,11 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        puVar1 = puVar1 + lVar7;
-        *puVar1 = *puVar1 & uVar8;
-        streamFrontendGlob->imageXPakPosition[uVar12] = 0;
-        uVar12 = uVar12 + 1;
-      } while (uVar12 + uVar6 * -4 < (uint)param_1->streamedPartCount);
+        puVar1 = puVar1 + lVar6;
+        *puVar1 = *puVar1 & uVar7;
+        streamFrontendGlob->imageXPakPosition[uVar11] = 0;
+        uVar11 = uVar11 + 1;
+      } while (uVar11 + imageIndex * -4 < (uint)image->streamedPartCount);
     }
     ScopedCriticalSection::~ScopedCriticalSection(&local_40);
   }
@@ -363,7 +363,7 @@ void __cdecl Stream_DBPreReleaseImage(GfxImage *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreSwapImage(GfxImage *param_1,GfxImage *param_2)
+void __cdecl Stream_DBPreSwapImage(GfxImage *fromImage,GfxImage *toImage)
 
 {
   uint *puVar1;
@@ -389,30 +389,30 @@ void __cdecl Stream_DBPreSwapImage(GfxImage *param_1,GfxImage *param_2)
                          "%s");
     }
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (fromImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x81,ASSERT_TYPE_ASSERT,"(fromImage)","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (toImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x82,ASSERT_TYPE_ASSERT,"(toImage)","%s");
   }
-  XPak_CheckAdjacencyInfo(param_1);
-  XPak_CheckAdjacencyInfo(param_2);
-  uVar4 = DB_GetGfxImageIndex(param_1);
-  uVar5 = DB_GetGfxImageIndex(param_2);
+  XPak_CheckAdjacencyInfo(fromImage);
+  XPak_CheckAdjacencyInfo(toImage);
+  uVar4 = DB_GetGfxImageIndex(fromImage);
+  uVar5 = DB_GetGfxImageIndex(toImage);
   Stream_ImageRecord_SwapTracking(uVar4,uVar5);
-  if ((param_1->flags >> 6 & 1) != 0) {
-    Stream_Defrag_DBPatchImage(param_1,uVar5);
-    XPak_PatchAdjacencyInfo(param_1,uVar5);
+  if ((fromImage->flags >> 6 & 1) != 0) {
+    Stream_Defrag_DBPatchImage(fromImage,uVar5);
+    XPak_PatchAdjacencyInfo(fromImage,uVar5);
   }
-  if ((param_2->flags >> 6 & 1) != 0) {
-    Stream_Defrag_DBPatchImage(param_2,uVar4);
-    XPak_PatchAdjacencyInfo(param_2,uVar4);
+  if ((toImage->flags >> 6 & 1) != 0) {
+    Stream_Defrag_DBPatchImage(toImage,uVar4);
+    XPak_PatchAdjacencyInfo(toImage,uVar4);
   }
-  if (((param_1->flags >> 6 & 1) != 0) || ((param_2->flags >> 6 & 1) != 0)) {
+  if (((fromImage->flags >> 6 & 1) != 0) || ((toImage->flags >> 6 & 1) != 0)) {
     bVar3 = Stream_IsEnabled();
     if (bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -507,7 +507,7 @@ void __cdecl Stream_DBPreSwapImage(GfxImage *param_1,GfxImage *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Stream_DBPreMoveImage(GfxImage *param_1,GfxImage *param_2,bool param_3)
+bool __cdecl Stream_DBPreMoveImage(GfxImage *fromImage,GfxImage *toImage,bool toImageOwnsResources)
 
 {
   uchar uVar1;
@@ -526,12 +526,12 @@ bool __cdecl Stream_DBPreMoveImage(GfxImage *param_1,GfxImage *param_2,bool para
   GfxImageStreamLevelCountAndSize GVar14;
   StreamFrontendGlob *pSVar15;
   bool bVar16;
+  uint fromImageIndex;
   uint uVar17;
-  uint uVar18;
-  byte *pbVar19;
-  uint uVar20;
-  int iVar21;
-  longlong lVar22;
+  byte *pbVar18;
+  uint uVar19;
+  int iVar20;
+  longlong lVar21;
   uint local_res10 [2];
   char local_res18;
   uint local_res20 [2];
@@ -539,7 +539,7 @@ bool __cdecl Stream_DBPreMoveImage(GfxImage *param_1,GfxImage *param_2,bool para
   uint *local_68;
   ScopedCriticalSection local_60 [2];
   
-  local_res18 = param_3;
+  local_res18 = toImageOwnsResources;
   bVar16 = Sys_IsMainThread();
   if ((!bVar16) && (bVar16 = Sys_IsDatabaseThread(), !bVar16)) {
                     /* WARNING: Subroutine does not return */
@@ -547,167 +547,167 @@ bool __cdecl Stream_DBPreMoveImage(GfxImage *param_1,GfxImage *param_2,bool para
                        0xba,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())","%s"
                       );
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (fromImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0xbb,ASSERT_TYPE_ASSERT,"(fromImage)","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (toImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0xbc,ASSERT_TYPE_ASSERT,"(toImage)","%s");
   }
-  XPak_CheckAdjacencyInfo(param_1);
-  XPak_CheckAdjacencyInfo(param_2);
-  uVar17 = DB_GetGfxImageIndex(param_1);
-  uVar18 = DB_GetGfxImageIndex(param_2);
-  Stream_ImageRecord_MoveTracking(uVar17,uVar18);
-  if (((g_usedDebugZone == 0) && ((param_2->flags >> 6 & 1) != 0)) &&
-     ((param_1->flags >> 6 & 1) != 0)) {
+  XPak_CheckAdjacencyInfo(fromImage);
+  XPak_CheckAdjacencyInfo(toImage);
+  fromImageIndex = DB_GetGfxImageIndex(fromImage);
+  uVar17 = DB_GetGfxImageIndex(toImage);
+  Stream_ImageRecord_MoveTracking(fromImageIndex,uVar17);
+  if (((g_usedDebugZone == 0) && ((toImage->flags >> 6 & 1) != 0)) &&
+     ((fromImage->flags >> 6 & 1) != 0)) {
     bVar16 = Stream_IsEnabled();
     if (bVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0xcd,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    if (!param_3) {
+    if (!toImageOwnsResources) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0xce,ASSERT_TYPE_ASSERT,"(toImageOwnsResources)","%s");
     }
-    uVar1 = param_2->streamedPartCount;
-    param_3 = (bool)local_res18;
-    if (uVar1 == param_1->streamedPartCount) {
-      iVar21 = 0;
+    uVar1 = toImage->streamedPartCount;
+    toImageOwnsResources = (bool)local_res18;
+    if (uVar1 == fromImage->streamedPartCount) {
+      iVar20 = 0;
       if (uVar1 != '\0') {
-        pbVar19 = &param_1->streams[0].xpakEntry.xpakIndex;
-        lVar22 = (longlong)param_2 - (longlong)param_1;
+        pbVar18 = &fromImage->streams[0].xpakEntry.xpakIndex;
+        lVar21 = (longlong)toImage - (longlong)fromImage;
         do {
-          if (((XPakEntryInfo *)(pbVar19 + -0x18))->key != *(ulong64 *)(pbVar19 + lVar22 + -0x18))
+          if (((XPakEntryInfo *)(pbVar18 + -0x18))->key != *(ulong64 *)(pbVar18 + lVar21 + -0x18))
           goto LAB_14174853c;
-          if (pbVar19[lVar22] != *pbVar19) {
+          if (pbVar18[lVar21] != *pbVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0xe3,ASSERT_TYPE_ASSERT,
                                "(fromXPakEntry.xpakIndex == toXPakEntry.xpakIndex)","%s");
           }
-          if (*(longlong *)(pbVar19 + -0x10) != *(longlong *)(pbVar19 + lVar22 + -0x10)) {
+          if (*(longlong *)(pbVar18 + -0x10) != *(longlong *)(pbVar18 + lVar21 + -0x10)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0xe4,ASSERT_TYPE_ASSERT,
                                "(fromXPakEntry.offset == toXPakEntry.offset)","%s");
           }
-          if (*(ulong64 *)(pbVar19 + -8) != *(ulong64 *)(pbVar19 + lVar22 + -8)) {
+          if (*(ulong64 *)(pbVar18 + -8) != *(ulong64 *)(pbVar18 + lVar21 + -8)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0xe5,ASSERT_TYPE_ASSERT,"(fromXPakEntry.size == toXPakEntry.size)",
                                "%s");
           }
-          if (streamFrontendGlob->imageXPakPosition[iVar21 + uVar17 * 4] !=
-              streamFrontendGlob->imageXPakPosition[iVar21 + uVar18 * 4]) {
+          if (streamFrontendGlob->imageXPakPosition[iVar20 + fromImageIndex * 4] !=
+              streamFrontendGlob->imageXPakPosition[iVar20 + uVar17 * 4]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0xea,ASSERT_TYPE_ASSERT,
                                "(streamFrontendGlob->imageXPakPosition[fromPartIndex] == streamFrontendGlob->imageXPakPosition[toPartIndex])"
                                ,"%s");
           }
-          iVar21 = iVar21 + 1;
-          pbVar19 = pbVar19 + 0x28;
-        } while (iVar21 < (int)(uint)param_2->streamedPartCount);
+          iVar20 = iVar20 + 1;
+          pbVar18 = pbVar18 + 0x28;
+        } while (iVar20 < (int)(uint)toImage->streamedPartCount);
       }
-      if (uVar1 == param_1->streamedPartCount) {
-        if (param_2->flags != param_1->flags) {
+      if (uVar1 == fromImage->streamedPartCount) {
+        if (toImage->flags != fromImage->flags) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                              ,0xf1,ASSERT_TYPE_ASSERT,"( toImage->flags ) == ( fromImage->flags )",
                              "%s == %s\n\t%u, %u");
         }
-        if (param_2->fallback == (GfxImageFallback *)0x0) {
-          if (param_1->fallback != (GfxImageFallback *)0x0) {
+        if (toImage->fallback == (GfxImageFallback *)0x0) {
+          if (fromImage->fallback != (GfxImageFallback *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0x10b,ASSERT_TYPE_ASSERT,"(nullptr == fromImage->fallback)","%s");
           }
         }
         else {
-          if (param_1->fallback == (GfxImageFallback *)0x0) {
+          if (fromImage->fallback == (GfxImageFallback *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0x100,ASSERT_TYPE_ASSERT,"(fromImage->fallback)","%s");
           }
-          pGVar3 = param_2->fallback;
-          pGVar4 = param_1->fallback;
+          pGVar3 = toImage->fallback;
+          pGVar4 = fromImage->fallback;
           if ((pGVar3->pixels == pGVar4->pixels) &&
-             (lVar22._0_4_ = pGVar3->size, lVar22._4_2_ = pGVar3->width,
-             lVar22._6_2_ = pGVar3->height, lVar5._0_4_ = pGVar4->size, lVar5._4_2_ = pGVar4->width,
-             lVar5._6_2_ = pGVar4->height, lVar22 == lVar5)) {
+             (lVar21._0_4_ = pGVar3->size, lVar21._4_2_ = pGVar3->width,
+             lVar21._6_2_ = pGVar3->height, lVar5._0_4_ = pGVar4->size, lVar5._4_2_ = pGVar4->width,
+             lVar5._6_2_ = pGVar4->height, lVar21 == lVar5)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                                ,0x101,ASSERT_TYPE_ASSERT,
                                "(memcmp( toImage->fallback, fromImage->fallback, sizeof( GfxImageFallback ) ))"
                                ,"%s");
           }
-          R_Texture_ResetFallback(param_2,param_1->fallback);
+          R_Texture_ResetFallback(toImage,fromImage->fallback);
         }
-        Stream_DBPreReleaseImage(param_1);
-        lVar7 = param_2->streams[0].xpakEntry.offset;
-        param_1->streams[0].xpakEntry.key = param_2->streams[0].xpakEntry.key;
-        param_1->streams[0].xpakEntry.offset = lVar7;
-        bVar10 = param_2->streams[0].xpakEntry.xpakIndex;
-        uVar11 = *(undefined7 *)&param_2->streams[0].xpakEntry.field_0x19;
-        param_1->streams[0].xpakEntry.size = param_2->streams[0].xpakEntry.size;
-        param_1->streams[0].xpakEntry.xpakIndex = bVar10;
-        *(undefined7 *)&param_1->streams[0].xpakEntry.field_0x19 = uVar11;
-        uVar12 = param_2->streams[0].width;
-        uVar13 = param_2->streams[0].height;
-        uVar8 = param_2->streams[1].xpakEntry.key;
-        param_1->streams[0].levelCountAndSize = param_2->streams[0].levelCountAndSize;
-        param_1->streams[0].width = uVar12;
-        param_1->streams[0].height = uVar13;
-        param_1->streams[1].xpakEntry.key = uVar8;
-        uVar8 = param_2->streams[1].xpakEntry.size;
-        param_1->streams[1].xpakEntry.offset = param_2->streams[1].xpakEntry.offset;
-        param_1->streams[1].xpakEntry.size = uVar8;
-        uVar11 = *(undefined7 *)&param_2->streams[1].xpakEntry.field_0x19;
-        GVar14 = param_2->streams[1].levelCountAndSize;
-        uVar12 = param_2->streams[1].width;
-        uVar13 = param_2->streams[1].height;
-        param_1->streams[1].xpakEntry.xpakIndex = param_2->streams[1].xpakEntry.xpakIndex;
-        *(undefined7 *)&param_1->streams[1].xpakEntry.field_0x19 = uVar11;
-        param_1->streams[1].levelCountAndSize = GVar14;
-        param_1->streams[1].width = uVar12;
-        param_1->streams[1].height = uVar13;
-        lVar7 = param_2->streams[2].xpakEntry.offset;
-        param_1->streams[2].xpakEntry.key = param_2->streams[2].xpakEntry.key;
-        param_1->streams[2].xpakEntry.offset = lVar7;
-        bVar10 = param_2->streams[2].xpakEntry.xpakIndex;
-        uVar11 = *(undefined7 *)&param_2->streams[2].xpakEntry.field_0x19;
-        param_1->streams[2].xpakEntry.size = param_2->streams[2].xpakEntry.size;
-        param_1->streams[2].xpakEntry.xpakIndex = bVar10;
-        *(undefined7 *)&param_1->streams[2].xpakEntry.field_0x19 = uVar11;
-        uVar12 = param_2->streams[2].width;
-        uVar13 = param_2->streams[2].height;
-        uVar8 = param_2->streams[3].xpakEntry.key;
-        param_1->streams[2].levelCountAndSize = param_2->streams[2].levelCountAndSize;
-        param_1->streams[2].width = uVar12;
-        param_1->streams[2].height = uVar13;
-        param_1->streams[3].xpakEntry.key = uVar8;
-        uVar8 = param_2->streams[3].xpakEntry.size;
-        param_1->streams[3].xpakEntry.offset = param_2->streams[3].xpakEntry.offset;
-        param_1->streams[3].xpakEntry.size = uVar8;
-        uVar11 = *(undefined7 *)&param_2->streams[3].xpakEntry.field_0x19;
-        GVar14 = param_2->streams[3].levelCountAndSize;
-        uVar12 = param_2->streams[3].width;
-        uVar13 = param_2->streams[3].height;
-        param_1->streams[3].xpakEntry.xpakIndex = param_2->streams[3].xpakEntry.xpakIndex;
-        *(undefined7 *)&param_1->streams[3].xpakEntry.field_0x19 = uVar11;
-        param_1->streams[3].levelCountAndSize = GVar14;
-        param_1->streams[3].width = uVar12;
-        param_1->streams[3].height = uVar13;
-        if ((param_1->pixels).residentData == (uchar *)0x0) {
-          GVar6 = param_1->pixels;
-          param_1->pixels = param_2->pixels;
-          param_2->pixels = GVar6;
+        Stream_DBPreReleaseImage(fromImage);
+        lVar7 = toImage->streams[0].xpakEntry.offset;
+        fromImage->streams[0].xpakEntry.key = toImage->streams[0].xpakEntry.key;
+        fromImage->streams[0].xpakEntry.offset = lVar7;
+        bVar10 = toImage->streams[0].xpakEntry.xpakIndex;
+        uVar11 = *(undefined7 *)&toImage->streams[0].xpakEntry.field_0x19;
+        fromImage->streams[0].xpakEntry.size = toImage->streams[0].xpakEntry.size;
+        fromImage->streams[0].xpakEntry.xpakIndex = bVar10;
+        *(undefined7 *)&fromImage->streams[0].xpakEntry.field_0x19 = uVar11;
+        uVar12 = toImage->streams[0].width;
+        uVar13 = toImage->streams[0].height;
+        uVar8 = toImage->streams[1].xpakEntry.key;
+        fromImage->streams[0].levelCountAndSize = toImage->streams[0].levelCountAndSize;
+        fromImage->streams[0].width = uVar12;
+        fromImage->streams[0].height = uVar13;
+        fromImage->streams[1].xpakEntry.key = uVar8;
+        uVar8 = toImage->streams[1].xpakEntry.size;
+        fromImage->streams[1].xpakEntry.offset = toImage->streams[1].xpakEntry.offset;
+        fromImage->streams[1].xpakEntry.size = uVar8;
+        uVar11 = *(undefined7 *)&toImage->streams[1].xpakEntry.field_0x19;
+        GVar14 = toImage->streams[1].levelCountAndSize;
+        uVar12 = toImage->streams[1].width;
+        uVar13 = toImage->streams[1].height;
+        fromImage->streams[1].xpakEntry.xpakIndex = toImage->streams[1].xpakEntry.xpakIndex;
+        *(undefined7 *)&fromImage->streams[1].xpakEntry.field_0x19 = uVar11;
+        fromImage->streams[1].levelCountAndSize = GVar14;
+        fromImage->streams[1].width = uVar12;
+        fromImage->streams[1].height = uVar13;
+        lVar7 = toImage->streams[2].xpakEntry.offset;
+        fromImage->streams[2].xpakEntry.key = toImage->streams[2].xpakEntry.key;
+        fromImage->streams[2].xpakEntry.offset = lVar7;
+        bVar10 = toImage->streams[2].xpakEntry.xpakIndex;
+        uVar11 = *(undefined7 *)&toImage->streams[2].xpakEntry.field_0x19;
+        fromImage->streams[2].xpakEntry.size = toImage->streams[2].xpakEntry.size;
+        fromImage->streams[2].xpakEntry.xpakIndex = bVar10;
+        *(undefined7 *)&fromImage->streams[2].xpakEntry.field_0x19 = uVar11;
+        uVar12 = toImage->streams[2].width;
+        uVar13 = toImage->streams[2].height;
+        uVar8 = toImage->streams[3].xpakEntry.key;
+        fromImage->streams[2].levelCountAndSize = toImage->streams[2].levelCountAndSize;
+        fromImage->streams[2].width = uVar12;
+        fromImage->streams[2].height = uVar13;
+        fromImage->streams[3].xpakEntry.key = uVar8;
+        uVar8 = toImage->streams[3].xpakEntry.size;
+        fromImage->streams[3].xpakEntry.offset = toImage->streams[3].xpakEntry.offset;
+        fromImage->streams[3].xpakEntry.size = uVar8;
+        uVar11 = *(undefined7 *)&toImage->streams[3].xpakEntry.field_0x19;
+        GVar14 = toImage->streams[3].levelCountAndSize;
+        uVar12 = toImage->streams[3].width;
+        uVar13 = toImage->streams[3].height;
+        fromImage->streams[3].xpakEntry.xpakIndex = toImage->streams[3].xpakEntry.xpakIndex;
+        *(undefined7 *)&fromImage->streams[3].xpakEntry.field_0x19 = uVar11;
+        fromImage->streams[3].levelCountAndSize = GVar14;
+        fromImage->streams[3].width = uVar12;
+        fromImage->streams[3].height = uVar13;
+        if ((fromImage->pixels).residentData == (uchar *)0x0) {
+          GVar6 = fromImage->pixels;
+          fromImage->pixels = toImage->pixels;
+          toImage->pixels = GVar6;
           return false;
         }
                     /* WARNING: Subroutine does not return */
@@ -718,21 +718,21 @@ bool __cdecl Stream_DBPreMoveImage(GfxImage *param_1,GfxImage *param_2,bool para
     }
   }
 LAB_14174853c:
-  if ((param_2->flags >> 6 & 1) != 0) {
+  if ((toImage->flags >> 6 & 1) != 0) {
     bVar16 = Stream_IsEnabled();
     if (bVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x124,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    if (param_3 == false) {
+    if (toImageOwnsResources == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x125,ASSERT_TYPE_ASSERT,"(toImageOwnsResources)","%s");
     }
-    Stream_DBPreReleaseImage(param_2);
+    Stream_DBPreReleaseImage(toImage);
   }
-  if ((param_1->flags >> 6 & 1) != 0) {
+  if ((fromImage->flags >> 6 & 1) != 0) {
     bVar16 = Stream_IsEnabled();
     if (bVar16) {
                     /* WARNING: Subroutine does not return */
@@ -743,19 +743,19 @@ LAB_14174853c:
     ScopedCriticalSection::ScopedCriticalSection
               (local_60,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
     Sys_ProfEndNamedEvent();
-    Stream_Defrag_DBPatchImage(param_1,uVar18);
-    uVar20 = uVar18 * 4;
-    XPak_PatchAdjacencyInfo(param_1,uVar18);
+    Stream_Defrag_DBPatchImage(fromImage,uVar17);
+    uVar19 = uVar17 * 4;
+    XPak_PatchAdjacencyInfo(fromImage,uVar17);
     puVar9 = streamFrontendGlob->imageUsedFrame;
-    uVar2 = streamFrontendGlob->imageUsedFrame[uVar17];
-    streamFrontendGlob->imageUsedFrame[uVar17] = puVar9[uVar18];
-    puVar9[uVar18] = uVar2;
-    uVar18 = uVar17 * 4;
-    lVar22 = 4;
+    uVar2 = streamFrontendGlob->imageUsedFrame[fromImageIndex];
+    streamFrontendGlob->imageUsedFrame[fromImageIndex] = puVar9[uVar17];
+    puVar9[uVar17] = uVar2;
+    uVar17 = fromImageIndex * 4;
+    lVar21 = 4;
     do {
       pSVar15 = streamFrontendGlob;
-      local_res10[0] = uVar18;
-      local_res20[0] = uVar20;
+      local_res10[0] = uVar17;
+      local_res20[0] = uVar19;
       bVar16 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
       if (!bVar16) {
                     /* WARNING: Subroutine does not return */
@@ -788,16 +788,16 @@ LAB_14174853c:
                 (&local_70,(pSVar15->imageBits).mStaticForced);
       <lambda_0cfe52a449506a58f3f65a204b9daded>::operator()(&local_70,(pSVar15->imageBits).mValid);
       pSVar15 = streamFrontendGlob;
-      uVar2 = streamFrontendGlob->imageXPakPosition[uVar18];
-      streamFrontendGlob->imageXPakPosition[uVar18] = streamFrontendGlob->imageXPakPosition[uVar20];
-      pSVar15->imageXPakPosition[uVar20] = uVar2;
-      uVar20 = uVar20 + 1;
-      uVar18 = uVar18 + 1;
-      lVar22 = lVar22 + -1;
-    } while (lVar22 != 0);
+      uVar2 = streamFrontendGlob->imageXPakPosition[uVar17];
+      streamFrontendGlob->imageXPakPosition[uVar17] = streamFrontendGlob->imageXPakPosition[uVar19];
+      pSVar15->imageXPakPosition[uVar19] = uVar2;
+      uVar19 = uVar19 + 1;
+      uVar17 = uVar17 + 1;
+      lVar21 = lVar21 + -1;
+    } while (lVar21 != 0);
     ScopedCriticalSection::~ScopedCriticalSection(local_60);
   }
-  Stream_ImageRecord_ValidateOnRelease(uVar17);
+  Stream_ImageRecord_ValidateOnRelease(fromImageIndex);
   return true;
 }
 
@@ -807,27 +807,27 @@ LAB_14174853c:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBPostCopyImage(GfxImage *param_1,GfxImage *param_2)
+void __cdecl Stream_DBPostCopyImage(GfxImage *fromImage,GfxImage *toImage)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (fromImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x14c,ASSERT_TYPE_ASSERT,"(fromImage)","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (toImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x14d,ASSERT_TYPE_ASSERT,"(toImage)","%s");
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
+  uVar2 = DB_GetGfxImageIndex(fromImage);
   Stream_ImageRecord_CopyCheck(uVar2);
-  uVar2 = DB_GetGfxImageIndex(param_2);
-  Stream_ImageRecord_RegisterTracking(uVar2,param_1);
-  if ((param_1->flags >> 6 & 1) == 0) {
+  uVar2 = DB_GetGfxImageIndex(toImage);
+  Stream_ImageRecord_RegisterTracking(uVar2,fromImage);
+  if ((fromImage->flags >> 6 & 1) == 0) {
     Stream_ImageRecord_SetImageDistanceNotStreamed(uVar2);
   }
   else {
@@ -847,7 +847,7 @@ void __cdecl Stream_DBPostCopyImage(GfxImage *param_1,GfxImage *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x15a,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    (param_1->pixels).residentData = (uchar *)0x0;
+    (fromImage->pixels).residentData = (uchar *)0x0;
     XPak_MarkEntryInfoAsStale();
   }
   Stream_ImageRecord_CopyCheck(uVar2);
@@ -859,7 +859,7 @@ void __cdecl Stream_DBPostCopyImage(GfxImage *param_1,GfxImage *param_2)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall StreamableBits::ClearInUse(StreamableBits *this,int param_1)
+void __thiscall StreamableBits::ClearInUse(StreamableBits *this,int index)
 
 {
   uint *puVar1;
@@ -871,7 +871,7 @@ void __thiscall StreamableBits::ClearInUse(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x163,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s");
   }
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x164,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -882,15 +882,15 @@ void __thiscall StreamableBits::ClearInUse(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->mUse + ((longlong)param_1 >> 5);
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+  puVar1 = this->mUse + ((longlong)index >> 5);
+  *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
   return;
 }
 
 
 // 141747240  Stream_DBCreateMesh  (stream/stream_db_assethandlers.cpp:365)
 
-void __cdecl Stream_DBCreateMesh(XModelSurfs *param_1)
+void __cdecl Stream_DBCreateMesh(XModelSurfs *mesh)
 
 {
   bool bVar1;
@@ -901,17 +901,17 @@ void __cdecl Stream_DBCreateMesh(XModelSurfs *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x16e,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x16f,ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x170,ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  bVar1 = XModelSurfs_IsStreamed(param_1);
+  bVar1 = XModelSurfs_IsStreamed(mesh);
   if (bVar1) {
     bVar1 = DB_IsDoingStreamOnlyWork();
     if (bVar1) {
@@ -921,7 +921,7 @@ void __cdecl Stream_DBCreateMesh(XModelSurfs *param_1)
                          "transients shouldn\'t contain streamed meshes as that\'s not supported by the streamer!"
                         );
     }
-    if ((param_1->shared->data).residentData != (uchar *)0x0) {
+    if ((mesh->shared->data).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x175,ASSERT_TYPE_ASSERT,
@@ -962,11 +962,11 @@ void __cdecl Stream_DBCreateMesh(XModelSurfs *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreReleaseMesh(XModelSurfs *param_1)
+void __cdecl Stream_DBPreReleaseMesh(XModelSurfs *mesh)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   ScopedCriticalSection local_20;
   
   bVar1 = Sys_IsMainThread();
@@ -979,17 +979,17 @@ void __cdecl Stream_DBPreReleaseMesh(XModelSurfs *param_1)
                          "%s");
     }
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x17e,ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x17f,ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  bVar1 = XModelSurfs_IsStreamed(param_1);
+  bVar1 = XModelSurfs_IsStreamed(mesh);
   if (bVar1) {
     bVar1 = Stream_IsEnabled();
     if (bVar1) {
@@ -1001,17 +1001,17 @@ void __cdecl Stream_DBPreReleaseMesh(XModelSurfs *param_1)
     ScopedCriticalSection::ScopedCriticalSection
               (&local_20,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
     Sys_ProfEndNamedEvent();
-    uVar2 = DB_GetXModelSurfsIndex(param_1);
-    StreamableBits::ClearInUse(&streamFrontendGlob->meshBits,uVar2);
-    StreamableBits::ClearStaticForced(&streamFrontendGlob->meshBits,uVar2);
-    Stream_Alloc_FreeMesh(param_1);
-    Stream_AddressSpace_FreeMeshHandle(param_1);
-    StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshBits).mLoaded,uVar2);
-    StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshRequest).mFreeable,uVar2);
-    StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshRequest).mDanger,uVar2);
-    XPak_ClearAdjacencyInfo(param_1);
-    StreamableBits::ClearValid(&streamFrontendGlob->meshBits,uVar2);
-    streamFrontendGlob->meshXPakPosition[uVar2] = 0;
+    index = DB_GetXModelSurfsIndex(mesh);
+    StreamableBits::ClearInUse(&streamFrontendGlob->meshBits,index);
+    StreamableBits::ClearStaticForced(&streamFrontendGlob->meshBits,index);
+    Stream_Alloc_FreeMesh(mesh);
+    Stream_AddressSpace_FreeMeshHandle(mesh);
+    StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshBits).mLoaded,index);
+    StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshRequest).mFreeable,index);
+    StreamableBitArray_InterlockedClearArray((streamFrontendGlob->meshRequest).mDanger,index);
+    XPak_ClearAdjacencyInfo(mesh);
+    StreamableBits::ClearValid(&streamFrontendGlob->meshBits,index);
+    streamFrontendGlob->meshXPakPosition[index] = 0;
     ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   }
   return;
@@ -1020,12 +1020,12 @@ void __cdecl Stream_DBPreReleaseMesh(XModelSurfs *param_1)
 
 // 141746CF0  ClearValid  (stream/stream_bits.h:420)
 
-void __thiscall StreamableBits::ClearValid(StreamableBits *this,int param_1)
+void __thiscall StreamableBits::ClearValid(StreamableBits *this,int index)
 
 {
   uint *puVar1;
   
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x1a5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1036,8 +1036,8 @@ void __thiscall StreamableBits::ClearValid(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->mValid + ((longlong)param_1 >> 5);
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+  puVar1 = this->mValid + ((longlong)index >> 5);
+  *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
   return;
 }
 
@@ -1068,14 +1068,14 @@ void __thiscall StreamableBits::ClearValid(StreamableBits *this,int param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreSwapMesh(XModelSurfs *param_1,XModelSurfs *param_2)
+void __cdecl Stream_DBPreSwapMesh(XModelSurfs *fromMesh,XModelSurfs *toMesh)
 
 {
   uint uVar1;
   uint *puVar2;
   bool bVar3;
-  uint uVar4;
-  uint uVar5;
+  uint newAssetIndex;
+  uint newAssetIndex_00;
   ScopedCriticalSection local_20;
   
   bVar3 = Sys_IsMainThread();
@@ -1085,24 +1085,24 @@ void __cdecl Stream_DBPreSwapMesh(XModelSurfs *param_1,XModelSurfs *param_2)
                        0x1a6,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (fromMesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x1a7,ASSERT_TYPE_ASSERT,"(fromMesh)","%s");
   }
-  if (param_2 != (XModelSurfs *)0x0) {
-    uVar4 = DB_GetXModelSurfsIndex(param_1);
-    uVar5 = DB_GetXModelSurfsIndex(param_2);
-    bVar3 = XModelSurfs_IsStreamed(param_1);
+  if (toMesh != (XModelSurfs *)0x0) {
+    newAssetIndex = DB_GetXModelSurfsIndex(fromMesh);
+    newAssetIndex_00 = DB_GetXModelSurfsIndex(toMesh);
+    bVar3 = XModelSurfs_IsStreamed(fromMesh);
     if (bVar3) {
-      Stream_Defrag_DBPatchMesh(param_1,uVar5);
+      Stream_Defrag_DBPatchMesh(fromMesh,newAssetIndex_00);
     }
-    bVar3 = XModelSurfs_IsStreamed(param_2);
+    bVar3 = XModelSurfs_IsStreamed(toMesh);
     if (bVar3) {
-      Stream_Defrag_DBPatchMesh(param_2,uVar4);
+      Stream_Defrag_DBPatchMesh(toMesh,newAssetIndex);
     }
-    bVar3 = XModelSurfs_IsStreamed(param_1);
-    if ((!bVar3) && (bVar3 = XModelSurfs_IsStreamed(param_2), !bVar3)) {
+    bVar3 = XModelSurfs_IsStreamed(fromMesh);
+    if ((!bVar3) && (bVar3 = XModelSurfs_IsStreamed(toMesh), !bVar3)) {
       return;
     }
     bVar3 = Stream_IsEnabled();
@@ -1111,14 +1111,14 @@ void __cdecl Stream_DBPreSwapMesh(XModelSurfs *param_1,XModelSurfs *param_2)
       ScopedCriticalSection::ScopedCriticalSection
                 (&local_20,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
       Sys_ProfEndNamedEvent();
-      StreamableBits::BitSwap(&streamFrontendGlob->meshBits,uVar4,uVar5);
-      RequestBits::BitSwap(&streamFrontendGlob->meshRequest,uVar4,uVar5);
-      XPak_PatchAdjacencyInfo(param_1,uVar5);
-      XPak_PatchAdjacencyInfo(param_2,uVar4);
+      StreamableBits::BitSwap(&streamFrontendGlob->meshBits,newAssetIndex,newAssetIndex_00);
+      RequestBits::BitSwap(&streamFrontendGlob->meshRequest,newAssetIndex,newAssetIndex_00);
+      XPak_PatchAdjacencyInfo(fromMesh,newAssetIndex_00);
+      XPak_PatchAdjacencyInfo(toMesh,newAssetIndex);
       puVar2 = streamFrontendGlob->meshXPakPosition;
-      uVar1 = streamFrontendGlob->meshXPakPosition[uVar4];
-      streamFrontendGlob->meshXPakPosition[uVar4] = puVar2[uVar5];
-      puVar2[uVar5] = uVar1;
+      uVar1 = streamFrontendGlob->meshXPakPosition[newAssetIndex];
+      streamFrontendGlob->meshXPakPosition[newAssetIndex] = puVar2[newAssetIndex_00];
+      puVar2[newAssetIndex_00] = uVar1;
       ScopedCriticalSection::~ScopedCriticalSection(&local_20);
       return;
     }
@@ -1161,7 +1161,8 @@ void __cdecl Stream_DBPreSwapMesh(XModelSurfs *param_1,XModelSurfs *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool param_3)
+void __cdecl
+Stream_DBPreMoveMesh(XModelSurfs *fromMesh,XModelSurfs *toMesh,bool toMeshOwnsResources)
 
 {
   char cVar1;
@@ -1198,9 +1199,9 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
   uint uVar32;
   uint uVar33;
   int iVar34;
-  uint uVar35;
-  char *pcVar36;
-  longlong lVar37;
+  uint newAssetIndex;
+  char *pcVar35;
+  longlong lVar36;
   ScopedCriticalSection local_30;
   
   bVar31 = Sys_IsMainThread();
@@ -1210,50 +1211,50 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
                        0x1ca,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (fromMesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x1cb,ASSERT_TYPE_ASSERT,"(fromMesh)","%s");
   }
-  if (param_2 == (XModelSurfs *)0x0) {
+  if (toMesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x1cc,ASSERT_TYPE_ASSERT,"(toMesh)","%s");
   }
-  if (((g_usedDebugZone == 0) && (bVar31 = XModelSurfs_IsStreamed(param_2), bVar31)) &&
-     (bVar31 = XModelSurfs_IsStreamed(param_1), bVar31)) {
+  if (((g_usedDebugZone == 0) && (bVar31 = XModelSurfs_IsStreamed(toMesh), bVar31)) &&
+     (bVar31 = XModelSurfs_IsStreamed(fromMesh), bVar31)) {
     bVar31 = Stream_IsEnabled();
     if (bVar31) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x1d5,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    if (!param_3) {
+    if (!toMeshOwnsResources) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x1d6,ASSERT_TYPE_ASSERT,"(toMeshOwnsResources)","%s");
     }
-    if ((param_1->xpakEntry).key == (param_2->xpakEntry).key) {
-      if ((param_2->xpakEntry).xpakIndex != (param_1->xpakEntry).xpakIndex) {
+    if ((fromMesh->xpakEntry).key == (toMesh->xpakEntry).key) {
+      if ((toMesh->xpakEntry).xpakIndex != (fromMesh->xpakEntry).xpakIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                            ,0x1de,ASSERT_TYPE_ASSERT,
                            "(fromXPakEntry.xpakIndex == toXPakEntry.xpakIndex)","%s");
       }
-      if ((param_1->xpakEntry).offset != (param_2->xpakEntry).offset) {
+      if ((fromMesh->xpakEntry).offset != (toMesh->xpakEntry).offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                            ,0x1df,ASSERT_TYPE_ASSERT,"(fromXPakEntry.offset == toXPakEntry.offset)",
                            "%s");
       }
-      if ((param_1->xpakEntry).size != (param_2->xpakEntry).size) {
+      if ((fromMesh->xpakEntry).size != (toMesh->xpakEntry).size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                            ,0x1e0,ASSERT_TYPE_ASSERT,"(fromXPakEntry.size == toXPakEntry.size)","%s"
                           );
       }
-      uVar32 = DB_GetXModelSurfsIndex(param_1);
-      uVar33 = DB_GetXModelSurfsIndex(param_2);
+      uVar32 = DB_GetXModelSurfsIndex(fromMesh);
+      uVar33 = DB_GetXModelSurfsIndex(toMesh);
       if (streamFrontendGlob->meshXPakPosition[uVar32] !=
           streamFrontendGlob->meshXPakPosition[uVar33]) {
                     /* WARNING: Subroutine does not return */
@@ -1262,13 +1263,13 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
                            "(streamFrontendGlob->meshXPakPosition[fromIndex] == streamFrontendGlob->meshXPakPosition[toIndex])"
                            ,"%s");
       }
-      pcVar36 = param_2->name;
-      lVar37 = (longlong)param_1->name - (longlong)pcVar36;
+      pcVar35 = toMesh->name;
+      lVar36 = (longlong)fromMesh->name - (longlong)pcVar35;
       do {
-        cVar1 = *pcVar36;
-        cVar2 = pcVar36[lVar37];
+        cVar1 = *pcVar35;
+        cVar2 = pcVar35[lVar36];
         if (cVar1 != cVar2) break;
-        pcVar36 = pcVar36 + 1;
+        pcVar35 = pcVar35 + 1;
       } while (cVar2 != '\0');
       if (cVar1 != cVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1277,16 +1278,16 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
                            "( ( 0 == strcmp( toMesh->name, fromMesh->name ) ) )",
                            "( toMesh->name ) = %s");
       }
-      param_2->name = param_1->name;
-      if (param_2->numsurfs != param_1->numsurfs) {
+      toMesh->name = fromMesh->name;
+      if (toMesh->numsurfs != fromMesh->numsurfs) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                            ,0x1ec,ASSERT_TYPE_ASSERT,
                            "( toMesh->numsurfs ) == ( fromMesh->numsurfs )","%s == %s\n\t%u, %u");
       }
-      param_2->surfs = param_1->surfs;
-      param_2->ugbState = param_1->ugbState;
-      iVar34 = memcmp(&param_2->partBits,&param_1->partBits,0x20);
+      toMesh->surfs = fromMesh->surfs;
+      toMesh->ugbState = fromMesh->ugbState;
+      iVar34 = memcmp(&toMesh->partBits,&fromMesh->partBits,0x20);
       if (iVar34 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
@@ -1294,77 +1295,77 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
                            "( ( 0 == memcmp( &toMesh->partBits, &fromMesh->partBits, sizeof( toMesh->partBits ) ) ) )"
                            ,"( toMesh->name ) = %s");
       }
-      if (param_2->shared->dataSize == param_1->shared->dataSize) {
-        if (param_2->shared->flags == param_1->shared->flags) {
-          pXVar3 = param_2->shared;
-          param_2->shared = param_1->shared;
-          param_1->shared = pXVar3;
-          XVar4 = param_2->shared->data;
-          param_2->shared->data = pXVar3->data;
+      if (toMesh->shared->dataSize == fromMesh->shared->dataSize) {
+        if (toMesh->shared->flags == fromMesh->shared->flags) {
+          pXVar3 = toMesh->shared;
+          toMesh->shared = fromMesh->shared;
+          fromMesh->shared = pXVar3;
+          XVar4 = toMesh->shared->data;
+          toMesh->shared->data = pXVar3->data;
           pXVar3->data = XVar4;
-          Stream_DBPreReleaseMesh(param_1);
-          pcVar36 = param_1->name;
-          pXVar5 = param_1->surfs;
-          uVar6 = (param_1->xpakEntry).key;
-          lVar7 = (param_1->xpakEntry).offset;
-          uVar8 = (param_1->xpakEntry).size;
-          bVar26 = (param_1->xpakEntry).xpakIndex;
-          uVar27 = *(undefined7 *)&(param_1->xpakEntry).field_0x19;
-          pXVar3 = param_1->shared;
-          uVar28 = param_1->numsurfs;
-          XVar29 = param_1->ugbState;
-          cVar2 = param_1->_padding_;
-          uVar30 = *(undefined4 *)&(param_1->partBits).field_0x0;
-          uVar9 = *(undefined8 *)&(param_1->partBits).field_0x4;
-          uVar10 = *(undefined8 *)&(param_1->partBits).field_0xc;
-          uVar11 = *(undefined8 *)&(param_1->partBits).field_0x14;
-          uVar12 = *(undefined8 *)&(param_1->partBits).field_0x1c;
-          pXVar13 = param_2->surfs;
-          uVar14 = (param_2->xpakEntry).key;
-          lVar15 = (param_2->xpakEntry).offset;
-          param_1->name = param_2->name;
-          param_1->surfs = pXVar13;
-          (param_1->xpakEntry).key = uVar14;
-          (param_1->xpakEntry).offset = lVar15;
-          bVar21 = (param_2->xpakEntry).xpakIndex;
-          uVar22 = *(undefined7 *)&(param_2->xpakEntry).field_0x19;
-          pXVar16 = param_2->shared;
-          uVar23 = param_2->numsurfs;
-          XVar24 = param_2->ugbState;
-          cVar1 = param_2->_padding_;
-          uVar25 = *(undefined4 *)&(param_2->partBits).field_0x0;
-          (param_1->xpakEntry).size = (param_2->xpakEntry).size;
-          (param_1->xpakEntry).xpakIndex = bVar21;
-          *(undefined7 *)&(param_1->xpakEntry).field_0x19 = uVar22;
-          param_1->shared = pXVar16;
-          param_1->numsurfs = uVar23;
-          param_1->ugbState = XVar24;
-          param_1->_padding_ = cVar1;
-          *(undefined4 *)&(param_1->partBits).field_0x0 = uVar25;
-          uVar17 = *(undefined8 *)&(param_2->partBits).field_0xc;
-          uVar18 = *(undefined8 *)&(param_2->partBits).field_0x14;
-          uVar19 = *(undefined8 *)&(param_2->partBits).field_0x1c;
-          *(undefined8 *)&(param_1->partBits).field_0x4 =
-               *(undefined8 *)&(param_2->partBits).field_0x4;
-          *(undefined8 *)&(param_1->partBits).field_0xc = uVar17;
-          *(undefined8 *)&(param_1->partBits).field_0x14 = uVar18;
-          *(undefined8 *)&(param_1->partBits).field_0x1c = uVar19;
-          param_2->name = pcVar36;
-          param_2->surfs = pXVar5;
-          (param_2->xpakEntry).key = uVar6;
-          (param_2->xpakEntry).offset = lVar7;
-          (param_2->xpakEntry).size = uVar8;
-          (param_2->xpakEntry).xpakIndex = bVar26;
-          *(undefined7 *)&(param_2->xpakEntry).field_0x19 = uVar27;
-          param_2->shared = pXVar3;
-          param_2->numsurfs = uVar28;
-          param_2->ugbState = XVar29;
-          param_2->_padding_ = cVar2;
-          *(undefined4 *)&(param_2->partBits).field_0x0 = uVar30;
-          *(undefined8 *)&(param_2->partBits).field_0x4 = uVar9;
-          *(undefined8 *)&(param_2->partBits).field_0xc = uVar10;
-          *(undefined8 *)&(param_2->partBits).field_0x14 = uVar11;
-          *(undefined8 *)&(param_2->partBits).field_0x1c = uVar12;
+          Stream_DBPreReleaseMesh(fromMesh);
+          pcVar35 = fromMesh->name;
+          pXVar5 = fromMesh->surfs;
+          uVar6 = (fromMesh->xpakEntry).key;
+          lVar7 = (fromMesh->xpakEntry).offset;
+          uVar8 = (fromMesh->xpakEntry).size;
+          bVar26 = (fromMesh->xpakEntry).xpakIndex;
+          uVar27 = *(undefined7 *)&(fromMesh->xpakEntry).field_0x19;
+          pXVar3 = fromMesh->shared;
+          uVar28 = fromMesh->numsurfs;
+          XVar29 = fromMesh->ugbState;
+          cVar2 = fromMesh->_padding_;
+          uVar30 = *(undefined4 *)&(fromMesh->partBits).field_0x0;
+          uVar9 = *(undefined8 *)&(fromMesh->partBits).field_0x4;
+          uVar10 = *(undefined8 *)&(fromMesh->partBits).field_0xc;
+          uVar11 = *(undefined8 *)&(fromMesh->partBits).field_0x14;
+          uVar12 = *(undefined8 *)&(fromMesh->partBits).field_0x1c;
+          pXVar13 = toMesh->surfs;
+          uVar14 = (toMesh->xpakEntry).key;
+          lVar15 = (toMesh->xpakEntry).offset;
+          fromMesh->name = toMesh->name;
+          fromMesh->surfs = pXVar13;
+          (fromMesh->xpakEntry).key = uVar14;
+          (fromMesh->xpakEntry).offset = lVar15;
+          bVar21 = (toMesh->xpakEntry).xpakIndex;
+          uVar22 = *(undefined7 *)&(toMesh->xpakEntry).field_0x19;
+          pXVar16 = toMesh->shared;
+          uVar23 = toMesh->numsurfs;
+          XVar24 = toMesh->ugbState;
+          cVar1 = toMesh->_padding_;
+          uVar25 = *(undefined4 *)&(toMesh->partBits).field_0x0;
+          (fromMesh->xpakEntry).size = (toMesh->xpakEntry).size;
+          (fromMesh->xpakEntry).xpakIndex = bVar21;
+          *(undefined7 *)&(fromMesh->xpakEntry).field_0x19 = uVar22;
+          fromMesh->shared = pXVar16;
+          fromMesh->numsurfs = uVar23;
+          fromMesh->ugbState = XVar24;
+          fromMesh->_padding_ = cVar1;
+          *(undefined4 *)&(fromMesh->partBits).field_0x0 = uVar25;
+          uVar17 = *(undefined8 *)&(toMesh->partBits).field_0xc;
+          uVar18 = *(undefined8 *)&(toMesh->partBits).field_0x14;
+          uVar19 = *(undefined8 *)&(toMesh->partBits).field_0x1c;
+          *(undefined8 *)&(fromMesh->partBits).field_0x4 =
+               *(undefined8 *)&(toMesh->partBits).field_0x4;
+          *(undefined8 *)&(fromMesh->partBits).field_0xc = uVar17;
+          *(undefined8 *)&(fromMesh->partBits).field_0x14 = uVar18;
+          *(undefined8 *)&(fromMesh->partBits).field_0x1c = uVar19;
+          toMesh->name = pcVar35;
+          toMesh->surfs = pXVar5;
+          (toMesh->xpakEntry).key = uVar6;
+          (toMesh->xpakEntry).offset = lVar7;
+          (toMesh->xpakEntry).size = uVar8;
+          (toMesh->xpakEntry).xpakIndex = bVar26;
+          *(undefined7 *)&(toMesh->xpakEntry).field_0x19 = uVar27;
+          toMesh->shared = pXVar3;
+          toMesh->numsurfs = uVar28;
+          toMesh->ugbState = XVar29;
+          toMesh->_padding_ = cVar2;
+          *(undefined4 *)&(toMesh->partBits).field_0x0 = uVar30;
+          *(undefined8 *)&(toMesh->partBits).field_0x4 = uVar9;
+          *(undefined8 *)&(toMesh->partBits).field_0xc = uVar10;
+          *(undefined8 *)&(toMesh->partBits).field_0x14 = uVar11;
+          *(undefined8 *)&(toMesh->partBits).field_0x1c = uVar12;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1380,7 +1381,7 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
                          "%s == %s\n\t%u, %u");
     }
   }
-  bVar31 = XModelSurfs_IsStreamed(param_2);
+  bVar31 = XModelSurfs_IsStreamed(toMesh);
   if (bVar31) {
     bVar31 = Stream_IsEnabled();
     if (bVar31) {
@@ -1388,14 +1389,14 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x209,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    if (!param_3) {
+    if (!toMeshOwnsResources) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x20a,ASSERT_TYPE_ASSERT,"(toMeshOwnsResources)","%s");
     }
-    Stream_DBPreReleaseMesh(param_2);
+    Stream_DBPreReleaseMesh(toMesh);
   }
-  bVar31 = XModelSurfs_IsStreamed(param_1);
+  bVar31 = XModelSurfs_IsStreamed(fromMesh);
   if (bVar31) {
     bVar31 = Stream_IsEnabled();
     if (bVar31) {
@@ -1403,20 +1404,20 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x210,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    uVar33 = DB_GetXModelSurfsIndex(param_1);
-    uVar35 = DB_GetXModelSurfsIndex(param_2);
-    Stream_Defrag_DBPatchMesh(param_1,uVar35);
+    uVar33 = DB_GetXModelSurfsIndex(fromMesh);
+    newAssetIndex = DB_GetXModelSurfsIndex(toMesh);
+    Stream_Defrag_DBPatchMesh(fromMesh,newAssetIndex);
     Sys_ProfBeginNamedEvent(0xff00ffff,"StreamAlloc_Lock");
     ScopedCriticalSection::ScopedCriticalSection
               (&local_30,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
     Sys_ProfEndNamedEvent();
-    StreamableBits::BitSwap(&streamFrontendGlob->meshBits,uVar33,uVar35);
-    RequestBits::BitSwap(&streamFrontendGlob->meshRequest,uVar33,uVar35);
-    XPak_PatchAdjacencyInfo(param_1,uVar35);
+    StreamableBits::BitSwap(&streamFrontendGlob->meshBits,uVar33,newAssetIndex);
+    RequestBits::BitSwap(&streamFrontendGlob->meshRequest,uVar33,newAssetIndex);
+    XPak_PatchAdjacencyInfo(fromMesh,newAssetIndex);
     puVar20 = streamFrontendGlob->meshXPakPosition;
     uVar32 = streamFrontendGlob->meshXPakPosition[uVar33];
-    streamFrontendGlob->meshXPakPosition[uVar33] = puVar20[uVar35];
-    puVar20[uVar35] = uVar32;
+    streamFrontendGlob->meshXPakPosition[uVar33] = puVar20[newAssetIndex];
+    puVar20[newAssetIndex] = uVar32;
     ScopedCriticalSection::~ScopedCriticalSection(&local_30);
   }
   return;
@@ -1425,22 +1426,22 @@ void __cdecl Stream_DBPreMoveMesh(XModelSurfs *param_1,XModelSurfs *param_2,bool
 
 // 141747B40  Stream_DBPostCopyMesh  (stream/stream_db_assethandlers.cpp:549)
 
-void __cdecl Stream_DBPostCopyMesh(XModelSurfs *param_1,XModelSurfs *param_2)
+void __cdecl Stream_DBPostCopyMesh(XModelSurfs *fromMesh,XModelSurfs *toMesh)
 
 {
   bool bVar1;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (fromMesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x226,ASSERT_TYPE_ASSERT,"(fromMesh)","%s");
   }
-  if (param_2 == (XModelSurfs *)0x0) {
+  if (toMesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x227,ASSERT_TYPE_ASSERT,"(toMesh)","%s");
   }
-  bVar1 = XModelSurfs_IsStreamed(param_1);
+  bVar1 = XModelSurfs_IsStreamed(fromMesh);
   if (bVar1) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
@@ -1458,7 +1459,7 @@ void __cdecl Stream_DBPostCopyMesh(XModelSurfs *param_1,XModelSurfs *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x22c,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    (param_1->shared->data).residentData = (uchar *)0x0;
+    (fromMesh->shared->data).residentData = (uchar *)0x0;
     XPak_MarkEntryInfoAsStale();
   }
   return;
@@ -1467,7 +1468,7 @@ void __cdecl Stream_DBPostCopyMesh(XModelSurfs *param_1,XModelSurfs *param_2)
 
 // 1417473E0  Stream_DBCreateStreamKey  (stream/stream_db_assethandlers.cpp:565)
 
-void __cdecl Stream_DBCreateStreamKey(StreamKey *param_1)
+void __cdecl Stream_DBCreateStreamKey(StreamKey *key)
 
 {
   bool bVar1;
@@ -1478,12 +1479,12 @@ void __cdecl Stream_DBCreateStreamKey(StreamKey *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x236,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (key == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x237,ASSERT_TYPE_ASSERT,"(key)","%s");
   }
-  if ((param_1->dataSize != 0) && ((param_1->flags & 2) == 0)) {
+  if ((key->dataSize != 0) && ((key->flags & 2) == 0)) {
     bVar1 = DB_IsDoingStreamOnlyWork();
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1492,7 +1493,7 @@ void __cdecl Stream_DBCreateStreamKey(StreamKey *param_1)
                          "transients shouldn\'t contain streamed streamkey assets as that\'s not supported by the streamer!"
                         );
     }
-    if ((param_1->data).residentData != (uchar *)0x0) {
+    if ((key->data).residentData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x23c,ASSERT_TYPE_ASSERT,"(key->data.dataHandle.data == 0)","%s");
@@ -1505,12 +1506,12 @@ void __cdecl Stream_DBCreateStreamKey(StreamKey *param_1)
 
 // 141746C00  ClearStaticForced  (stream/stream_bits.h:574)
 
-void __thiscall StreamableBits::ClearStaticForced(StreamableBits *this,int param_1)
+void __thiscall StreamableBits::ClearStaticForced(StreamableBits *this,int index)
 
 {
   uint *puVar1;
   
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x23f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1521,8 +1522,8 @@ void __thiscall StreamableBits::ClearStaticForced(StreamableBits *this,int param
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->mStaticForced + ((longlong)param_1 >> 5);
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+  puVar1 = this->mStaticForced + ((longlong)index >> 5);
+  *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
   return;
 }
 
@@ -1558,13 +1559,13 @@ void __thiscall StreamableBits::ClearStaticForced(StreamableBits *this,int param
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreReleaseStreamKey(StreamKey *param_1)
+void __cdecl Stream_DBPreReleaseStreamKey(StreamKey *key)
 
 {
   uint *puVar1;
   bool bVar2;
+  uint index;
   uint uVar3;
-  uint uVar4;
   ScopedCriticalSection local_20;
   
   bVar2 = Sys_IsMainThread();
@@ -1577,13 +1578,13 @@ void __cdecl Stream_DBPreReleaseStreamKey(StreamKey *param_1)
                          "%s");
     }
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (key == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x245,ASSERT_TYPE_ASSERT,"(key)","%s");
   }
-  if (param_1->dataSize != 0) {
-    if ((param_1->flags & 2) == 0) {
+  if (key->dataSize != 0) {
+    if ((key->flags & 2) == 0) {
       bVar2 = Stream_IsEnabled();
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1594,8 +1595,8 @@ void __cdecl Stream_DBPreReleaseStreamKey(StreamKey *param_1)
       ScopedCriticalSection::ScopedCriticalSection
                 (&local_20,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
       Sys_ProfEndNamedEvent();
-      uVar3 = DB_GetStreamKeyIndex(param_1);
-      if ((streamFrontendGlob->genericBits).mBitCount <= uVar3) {
+      index = DB_GetStreamKeyIndex(key);
+      if ((streamFrontendGlob->genericBits).mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1607,34 +1608,34 @@ void __cdecl Stream_DBPreReleaseStreamKey(StreamKey *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      uVar4 = 1 << ((byte)uVar3 & 0x1f) & puVar1[(longlong)(int)uVar3 >> 5];
-      StreamableBits::ClearInUse(&streamFrontendGlob->genericBits,uVar3);
-      StreamableBits::ClearStaticForced(&streamFrontendGlob->genericBits,uVar3);
-      if (uVar4 != 0) {
-        StreamKey_UserUnloadedFrontend(param_1);
+      uVar3 = 1 << ((byte)index & 0x1f) & puVar1[(longlong)(int)index >> 5];
+      StreamableBits::ClearInUse(&streamFrontendGlob->genericBits,index);
+      StreamableBits::ClearStaticForced(&streamFrontendGlob->genericBits,index);
+      if (uVar3 != 0) {
+        StreamKey_UserUnloadedFrontend(key);
       }
-      Stream_Alloc_FreeGeneric(param_1);
-      if (uVar4 != 0) {
-        StreamKey_UserUnloadedBackend(param_1);
+      Stream_Alloc_FreeGeneric(key);
+      if (uVar3 != 0) {
+        StreamKey_UserUnloadedBackend(key);
       }
-      StreamKey_UserDBPreRelease(param_1);
-      if (param_1->behaviorIndex != SKBI_NONE) {
+      StreamKey_UserDBPreRelease(key);
+      if (key->behaviorIndex != SKBI_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                            ,0x272,ASSERT_TYPE_ASSERT,"(key->behaviorIndex == SKBI_NONE)","%s");
       }
-      Stream_AddressSpace_FreeGenericHandle(param_1);
-      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericBits).mLoaded,uVar3);
-      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mFreeable,uVar3)
+      Stream_AddressSpace_FreeGenericHandle(key);
+      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericBits).mLoaded,index);
+      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mFreeable,index)
       ;
-      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mDanger,uVar3);
-      XPak_ClearAdjacencyInfo(param_1);
-      StreamableBits::ClearValid(&streamFrontendGlob->genericBits,uVar3);
-      streamFrontendGlob->genericXPakPosition[uVar3] = 0;
+      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mDanger,index);
+      XPak_ClearAdjacencyInfo(key);
+      StreamableBits::ClearValid(&streamFrontendGlob->genericBits,index);
+      streamFrontendGlob->genericXPakPosition[index] = 0;
       ScopedCriticalSection::~ScopedCriticalSection(&local_20);
     }
     else {
-      StreamKey_UserDBPreRelease(param_1);
+      StreamKey_UserDBPreRelease(key);
     }
   }
   return;
@@ -1645,7 +1646,7 @@ void __cdecl Stream_DBPreReleaseStreamKey(StreamKey *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall StreamableBits::BitSwap(StreamableBits *this,int param_1,int param_2)
+void __thiscall StreamableBits::BitSwap(StreamableBits *this,int lhs,int rhs)
 
 {
   bool bVar1;
@@ -1654,8 +1655,8 @@ void __thiscall StreamableBits::BitSwap(StreamableBits *this,int param_1,int par
   uint *local_18;
   uint *local_10;
   
-  local_res10[0] = param_1;
-  local_res18[0] = param_2;
+  local_res10[0] = lhs;
+  local_res18[0] = rhs;
   bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1689,58 +1690,58 @@ void __thiscall StreamableBits::BitSwap(StreamableBits *this,int param_1,int par
 
 // 1417463E0  operator()  (stream/stream_bits.h:608)
 
-void __thiscall <lambda_0cfe52a449506a58f3f65a204b9daded>::operator()(void *this,uint *param_1)
+void __thiscall <lambda_0cfe52a449506a58f3f65a204b9daded>::operator()(void *this,uint *bits)
 
 {
   byte bVar1;
   longlong lVar2;
   uint uVar3;
   
-  if (param_1 == (uint *)0x0) {
+  if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  uVar3 = 1 << ((byte)**(int **)this & 0x1f) & param_1[(longlong)**(int **)this >> 5];
-  if (param_1 == (uint *)0x0) {
+  uVar3 = 1 << ((byte)**(int **)this & 0x1f) & bits[(longlong)**(int **)this >> 5];
+  if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
   if ((uVar3 != 0) !=
-      ((param_1[(longlong)(int)**(uint **)((longlong)this + 8) >> 5] >>
+      ((bits[(longlong)(int)**(uint **)((longlong)this + 8) >> 5] >>
         (**(uint **)((longlong)this + 8) & 0x1f) & 1) != 0)) {
     lVar2 = (longlong)**(int **)((longlong)this + 8) >> 5;
     bVar1 = (byte)**(int **)((longlong)this + 8);
     if (uVar3 == 0) {
-      if (param_1 == (uint *)0x0) {
+      if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      param_1[lVar2] = param_1[lVar2] & ~(1 << (bVar1 & 0x1f));
-      if (param_1 == (uint *)0x0) {
+      bits[lVar2] = bits[lVar2] & ~(1 << (bVar1 & 0x1f));
+      if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      param_1[(longlong)**(int **)this >> 5] =
-           param_1[(longlong)**(int **)this >> 5] | 1 << ((byte)**(int **)this & 0x1f);
+      bits[(longlong)**(int **)this >> 5] =
+           bits[(longlong)**(int **)this >> 5] | 1 << ((byte)**(int **)this & 0x1f);
     }
     else {
-      if (param_1 == (uint *)0x0) {
+      if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      param_1[lVar2] = param_1[lVar2] | 1 << (bVar1 & 0x1f);
-      if (param_1 == (uint *)0x0) {
+      bits[lVar2] = bits[lVar2] | 1 << (bVar1 & 0x1f);
+      if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      param_1[(longlong)**(int **)this >> 5] =
-           param_1[(longlong)**(int **)this >> 5] & ~(1 << ((byte)**(int **)this & 0x1f));
+      bits[(longlong)**(int **)this >> 5] =
+           bits[(longlong)**(int **)this >> 5] & ~(1 << ((byte)**(int **)this & 0x1f));
     }
   }
   return;
@@ -1773,15 +1774,15 @@ void __thiscall <lambda_0cfe52a449506a58f3f65a204b9daded>::operator()(void *this
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreSwapStreamKey(StreamKey *param_1,StreamKey *param_2)
+void __cdecl Stream_DBPreSwapStreamKey(StreamKey *fromKey,StreamKey *toKey)
 
 {
   uint uVar1;
   StreamKey_u_48 SVar2;
   uint *puVar3;
   bool bVar4;
-  uint uVar5;
-  uint uVar6;
+  uint newAssetIndex;
+  uint newAssetIndex_00;
   ScopedCriticalSection local_20;
   
   bVar4 = Sys_IsMainThread();
@@ -1794,26 +1795,26 @@ void __cdecl Stream_DBPreSwapStreamKey(StreamKey *param_1,StreamKey *param_2)
                          "%s");
     }
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (fromKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x285,ASSERT_TYPE_ASSERT,"(fromKey)","%s");
   }
-  if (param_2 == (StreamKey *)0x0) {
+  if (toKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x286,ASSERT_TYPE_ASSERT,"(toKey)","%s");
   }
-  uVar5 = DB_GetStreamKeyIndex(param_1);
-  uVar6 = DB_GetStreamKeyIndex(param_2);
-  if ((param_1->dataSize != 0) && ((param_1->flags & 2) == 0)) {
-    Stream_Defrag_DBPatchStreamKey(param_1,uVar6);
+  newAssetIndex = DB_GetStreamKeyIndex(fromKey);
+  newAssetIndex_00 = DB_GetStreamKeyIndex(toKey);
+  if ((fromKey->dataSize != 0) && ((fromKey->flags & 2) == 0)) {
+    Stream_Defrag_DBPatchStreamKey(fromKey,newAssetIndex_00);
   }
-  if ((param_2->dataSize != 0) && ((param_2->flags & 2) == 0)) {
-    Stream_Defrag_DBPatchStreamKey(param_2,uVar5);
+  if ((toKey->dataSize != 0) && ((toKey->flags & 2) == 0)) {
+    Stream_Defrag_DBPatchStreamKey(toKey,newAssetIndex);
   }
-  if (((param_1->dataSize != 0) && ((param_1->flags & 2) == 0)) ||
-     ((param_2->dataSize != 0 && ((param_2->flags & 2) == 0)))) {
+  if (((fromKey->dataSize != 0) && ((fromKey->flags & 2) == 0)) ||
+     ((toKey->dataSize != 0 && ((toKey->flags & 2) == 0)))) {
     bVar4 = Stream_IsEnabled();
     if (bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1824,20 +1825,20 @@ void __cdecl Stream_DBPreSwapStreamKey(StreamKey *param_1,StreamKey *param_2)
     ScopedCriticalSection::ScopedCriticalSection
               (&local_20,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
     Sys_ProfEndNamedEvent();
-    StreamableBits::BitSwap(&streamFrontendGlob->genericBits,uVar5,uVar6);
-    RequestBits::BitSwap(&streamFrontendGlob->genericRequest,uVar5,uVar6);
-    XPak_PatchAdjacencyInfo(param_1,uVar6);
-    XPak_PatchAdjacencyInfo(param_2,uVar5);
+    StreamableBits::BitSwap(&streamFrontendGlob->genericBits,newAssetIndex,newAssetIndex_00);
+    RequestBits::BitSwap(&streamFrontendGlob->genericRequest,newAssetIndex,newAssetIndex_00);
+    XPak_PatchAdjacencyInfo(fromKey,newAssetIndex_00);
+    XPak_PatchAdjacencyInfo(toKey,newAssetIndex);
     puVar3 = streamFrontendGlob->genericXPakPosition;
-    uVar1 = streamFrontendGlob->genericXPakPosition[uVar5];
-    streamFrontendGlob->genericXPakPosition[uVar5] = puVar3[uVar6];
-    puVar3[uVar6] = uVar1;
+    uVar1 = streamFrontendGlob->genericXPakPosition[newAssetIndex];
+    streamFrontendGlob->genericXPakPosition[newAssetIndex] = puVar3[newAssetIndex_00];
+    puVar3[newAssetIndex_00] = uVar1;
     ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   }
-  if (param_2->behaviorIndex == SKBI_SOUND) {
-    SVar2 = param_1->field3_0x30;
-    param_1->field3_0x30 = param_2->field3_0x30;
-    param_2->field3_0x30 = SVar2;
+  if (toKey->behaviorIndex == SKBI_SOUND) {
+    SVar2 = fromKey->field3_0x30;
+    fromKey->field3_0x30 = toKey->field3_0x30;
+    toKey->field3_0x30 = SVar2;
   }
   return;
 }
@@ -1869,14 +1870,15 @@ void __cdecl Stream_DBPreSwapStreamKey(StreamKey *param_1,StreamKey *param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreMoveStreamKey(StreamKey *param_1,StreamKey *param_2,bool param_3)
+void __cdecl
+Stream_DBPreMoveStreamKey(StreamKey *fromKey,StreamKey *toKey,bool toStreamKeyOwnsResources)
 
 {
   uint uVar1;
   uint *puVar2;
   bool bVar3;
-  uint uVar4;
-  uint uVar5;
+  uint lhs;
+  uint newAssetIndex;
   ScopedCriticalSection local_20;
   
   bVar3 = Sys_IsMainThread();
@@ -1889,51 +1891,51 @@ void __cdecl Stream_DBPreMoveStreamKey(StreamKey *param_1,StreamKey *param_2,boo
                          "%s");
     }
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (fromKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x2b5,ASSERT_TYPE_ASSERT,"(fromKey)","%s");
   }
-  if (param_2 == (StreamKey *)0x0) {
+  if (toKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x2b6,ASSERT_TYPE_ASSERT,"(toKey)","%s");
   }
-  if ((param_2->dataSize != 0) && ((param_2->flags & 2) == 0)) {
+  if ((toKey->dataSize != 0) && ((toKey->flags & 2) == 0)) {
     bVar3 = Stream_IsEnabled();
     if (bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x2ba,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    if (!param_3) {
+    if (!toStreamKeyOwnsResources) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,699,ASSERT_TYPE_ASSERT,"(toStreamKeyOwnsResources)","%s");
     }
-    Stream_DBPreReleaseStreamKey(param_2);
+    Stream_DBPreReleaseStreamKey(toKey);
   }
-  if ((param_1->dataSize != 0) && ((param_1->flags & 2) == 0)) {
+  if ((fromKey->dataSize != 0) && ((fromKey->flags & 2) == 0)) {
     bVar3 = Stream_IsEnabled();
     if (bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x2c1,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    uVar4 = DB_GetStreamKeyIndex(param_1);
-    uVar5 = DB_GetStreamKeyIndex(param_2);
-    Stream_Defrag_DBPatchStreamKey(param_1,uVar5);
+    lhs = DB_GetStreamKeyIndex(fromKey);
+    newAssetIndex = DB_GetStreamKeyIndex(toKey);
+    Stream_Defrag_DBPatchStreamKey(fromKey,newAssetIndex);
     Sys_ProfBeginNamedEvent(0xff00ffff,"StreamAlloc_Lock");
     ScopedCriticalSection::ScopedCriticalSection
               (&local_20,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
     Sys_ProfEndNamedEvent();
-    StreamableBits::BitSwap(&streamFrontendGlob->genericBits,uVar4,uVar5);
-    RequestBits::BitSwap(&streamFrontendGlob->genericRequest,uVar4,uVar5);
-    XPak_PatchAdjacencyInfo(param_1,uVar5);
+    StreamableBits::BitSwap(&streamFrontendGlob->genericBits,lhs,newAssetIndex);
+    RequestBits::BitSwap(&streamFrontendGlob->genericRequest,lhs,newAssetIndex);
+    XPak_PatchAdjacencyInfo(fromKey,newAssetIndex);
     puVar2 = streamFrontendGlob->genericXPakPosition;
-    uVar1 = streamFrontendGlob->genericXPakPosition[uVar4];
-    streamFrontendGlob->genericXPakPosition[uVar4] = puVar2[uVar5];
-    puVar2[uVar5] = uVar1;
+    uVar1 = streamFrontendGlob->genericXPakPosition[lhs];
+    streamFrontendGlob->genericXPakPosition[lhs] = puVar2[newAssetIndex];
+    puVar2[newAssetIndex] = uVar1;
     ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   }
   return;
@@ -1942,7 +1944,7 @@ void __cdecl Stream_DBPreMoveStreamKey(StreamKey *param_1,StreamKey *param_2,boo
 
 // 141746800  BitSwap  (stream/stream_bits.h:717)
 
-void __thiscall RequestBits::BitSwap(RequestBits *this,int param_1,int param_2)
+void __thiscall RequestBits::BitSwap(RequestBits *this,int lhs,int rhs)
 
 {
   int local_res10 [2];
@@ -1950,15 +1952,15 @@ void __thiscall RequestBits::BitSwap(RequestBits *this,int param_1,int param_2)
   int *local_18;
   int *local_10;
   
-  local_res10[0] = param_1;
-  local_res18[0] = param_2;
-  if (this->bitCount <= (uint)param_1) {
+  local_res10[0] = lhs;
+  local_res18[0] = rhs;
+  if (this->bitCount <= (uint)lhs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2ce,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lhs ) < (unsigned)( bitCount )",
                        "lhs doesn\'t index bitCount\n\t%i not in [0, %i)");
   }
-  if (this->bitCount <= (uint)param_2) {
+  if (this->bitCount <= (uint)rhs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2cf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( rhs ) < (unsigned)( bitCount )",
@@ -1974,32 +1976,32 @@ void __thiscall RequestBits::BitSwap(RequestBits *this,int param_1,int param_2)
 
 // 141746690  operator()  (stream/stream_bits.h:722)
 
-void __thiscall <lambda_0eed579dfbbd7790b051d5771be1db95>::operator()(void *this,uint *param_1)
+void __thiscall <lambda_0eed579dfbbd7790b051d5771be1db95>::operator()(void *this,uint *bits)
 
 {
   uint uVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  uVar1 = 1 << ((byte)**(int **)this & 0x1f) & param_1[(longlong)**(int **)this >> 5];
-  if (param_1 == (uint *)0x0) {
+  uVar1 = 1 << ((byte)**(int **)this & 0x1f) & bits[(longlong)**(int **)this >> 5];
+  if (bits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
   if ((uVar1 != 0) !=
-      ((param_1[(longlong)(int)**(uint **)((longlong)this + 8) >> 5] >>
+      ((bits[(longlong)(int)**(uint **)((longlong)this + 8) >> 5] >>
         (**(uint **)((longlong)this + 8) & 0x1f) & 1) != 0)) {
     if (uVar1 == 0) {
-      StreamableBitArray_InterlockedClearArray(param_1,**(int **)((longlong)this + 8));
-      StreamableBitArray_InterlockedSetArray(param_1,**(int **)this);
+      StreamableBitArray_InterlockedClearArray(bits,**(int **)((longlong)this + 8));
+      StreamableBitArray_InterlockedSetArray(bits,**(int **)this);
     }
     else {
-      StreamableBitArray_InterlockedSetArray(param_1,**(int **)((longlong)this + 8));
-      StreamableBitArray_InterlockedClearArray(param_1,**(int **)this);
+      StreamableBitArray_InterlockedSetArray(bits,**(int **)((longlong)this + 8));
+      StreamableBitArray_InterlockedClearArray(bits,**(int **)this);
     }
   }
   return;
@@ -2008,22 +2010,22 @@ void __thiscall <lambda_0eed579dfbbd7790b051d5771be1db95>::operator()(void *this
 
 // 141747CD0  Stream_DBPostCopyStreamKey  (stream/stream_db_assethandlers.cpp:726)
 
-void __cdecl Stream_DBPostCopyStreamKey(StreamKey *param_1,StreamKey *param_2)
+void __cdecl Stream_DBPostCopyStreamKey(StreamKey *fromKey,StreamKey *toKey)
 
 {
   bool bVar1;
   
-  if (param_1 == (StreamKey *)0x0) {
+  if (fromKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x2d7,ASSERT_TYPE_ASSERT,"(fromKey)","%s");
   }
-  if (param_2 == (StreamKey *)0x0) {
+  if (toKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x2d8,ASSERT_TYPE_ASSERT,"(toKey)","%s");
   }
-  if ((param_1->dataSize != 0) && ((param_1->flags & 2) == 0)) {
+  if ((fromKey->dataSize != 0) && ((fromKey->flags & 2) == 0)) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
       bVar1 = Sys_IsDatabaseThread();
@@ -2040,7 +2042,7 @@ void __cdecl Stream_DBPostCopyStreamKey(StreamKey *param_1,StreamKey *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x2dd,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
-    (param_1->data).residentData = (uchar *)0x0;
+    (fromKey->data).residentData = (uchar *)0x0;
     XPak_MarkEntryInfoAsStale();
   }
   return;
@@ -2064,13 +2066,13 @@ void __cdecl Stream_DBPostCopyStreamKey(StreamKey *param_1,StreamKey *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_DBAllocModel(XModel *param_1)
+void __cdecl Stream_DBAllocModel(XModel *model)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint modelIndex;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x2ef,ASSERT_TYPE_ASSERT,"(model)","%s");
@@ -2090,8 +2092,8 @@ void __cdecl Stream_DBAllocModel(XModel *param_1)
       }
     }
   }
-  uVar2 = DB_GetXModelIndex(param_1);
-  Stream_CombineTables_ModelAdded(uVar2);
+  modelIndex = DB_GetXModelIndex(model);
+  Stream_CombineTables_ModelAdded(modelIndex);
   return;
 }
 
@@ -2113,11 +2115,11 @@ void __cdecl Stream_DBAllocModel(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_DBFreeModel(XModel *param_1)
+void __cdecl Stream_DBFreeModel(XModel *model)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint modelIndex;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2129,13 +2131,13 @@ void __cdecl Stream_DBFreeModel(XModel *param_1)
                          "%s");
     }
   }
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x2f9,ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar2 = DB_GetXModelIndex(param_1);
-  Stream_CombineTables_ModelRemoved(uVar2);
+  modelIndex = DB_GetXModelIndex(model);
+  Stream_CombineTables_ModelRemoved(modelIndex);
   return;
 }
 
@@ -2148,13 +2150,13 @@ void __cdecl Stream_DBFreeModel(XModel *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBAllocMaterial(Material *param_1)
+void __cdecl Stream_DBAllocMaterial(Material *material)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint materialIndex;
   
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x301,ASSERT_TYPE_ASSERT,"(material)","%s");
@@ -2174,8 +2176,8 @@ void __cdecl Stream_DBAllocMaterial(Material *param_1)
       }
     }
   }
-  uVar2 = DB_GetMaterialIndex(param_1);
-  Stream_CombineTables_MaterialAdded(uVar2);
+  materialIndex = DB_GetMaterialIndex(material);
+  Stream_CombineTables_MaterialAdded(materialIndex);
   return;
 }
 
@@ -2188,11 +2190,11 @@ void __cdecl Stream_DBAllocMaterial(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBFreeMaterial(Material *param_1)
+void __cdecl Stream_DBFreeMaterial(Material *material)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint materialIndex;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2204,13 +2206,13 @@ void __cdecl Stream_DBFreeMaterial(Material *param_1)
                          "%s");
     }
   }
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x30b,ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  uVar2 = DB_GetMaterialIndex(param_1);
-  Stream_CombineTables_MaterialRemoved(uVar2);
+  materialIndex = DB_GetMaterialIndex(material);
+  Stream_CombineTables_MaterialRemoved(materialIndex);
   return;
 }
 
@@ -2232,11 +2234,11 @@ void __cdecl Stream_DBFreeMaterial(Material *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_DBCreateXModel(XModel *param_1)
+void __cdecl Stream_DBCreateXModel(XModel *model)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint modelIndex;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -2244,15 +2246,15 @@ void __cdecl Stream_DBCreateXModel(XModel *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x313,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x314,ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  bVar1 = XModelHasMaterialsWithStreamedImages(param_1);
+  bVar1 = XModelHasMaterialsWithStreamedImages(model);
   if (bVar1) {
-    uVar2 = DB_GetXModelIndex(param_1);
-    Stream_CombineTables_MarkModelMaterialTableAsStale(uVar2);
+    modelIndex = DB_GetXModelIndex(model);
+    Stream_CombineTables_MarkModelMaterialTableAsStale(modelIndex);
   }
   return;
 }
@@ -2281,12 +2283,12 @@ void __cdecl Stream_DBCreateXModel(XModel *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreReleaseXModel(XModel *param_1)
+void __cdecl Stream_DBPreReleaseXModel(XModel *model)
 
 {
   StreamSortDistanceTracked<24576> *pSVar1;
   bool bVar2;
-  uint uVar3;
+  uint modelIndex;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -2298,16 +2300,16 @@ void __cdecl Stream_DBPreReleaseXModel(XModel *param_1)
                          "%s");
     }
   }
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        800,ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  bVar2 = XModelHasMaterialsWithStreamedImages(param_1);
+  bVar2 = XModelHasMaterialsWithStreamedImages(model);
   if (bVar2) {
-    uVar3 = DB_GetXModelIndex(param_1);
-    Stream_CombineTables_MarkModelMaterialTableAsStale(uVar3);
-    if (0x5fff < uVar3) {
+    modelIndex = DB_GetXModelIndex(model);
+    Stream_CombineTables_MarkModelMaterialTableAsStale(modelIndex);
+    if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x156,
                          ASSERT_TYPE_ASSERT,
@@ -2316,9 +2318,10 @@ void __cdecl Stream_DBPreReleaseXModel(XModel *param_1)
                         );
     }
     pSVar1 = &streamFrontendGlob->modelDistance;
-    *(undefined4 *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + (ulonglong)uVar3 * 4)
-         = 0xffffffff;
-    Com_BitClearAssert(pSVar1->mValueSet,uVar3,0xc00);
+    *(undefined4 *)
+     ((longlong)&(streamFrontendGlob->modelDistance)._padding_ + (ulonglong)modelIndex * 4) =
+         0xffffffff;
+    Com_BitClearAssert(pSVar1->mValueSet,modelIndex,0xc00);
   }
   return;
 }
@@ -2341,7 +2344,7 @@ void __cdecl Stream_DBPreReleaseXModel(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_DBPreSwapXModel(XModel *param_1,XModel *param_2)
+void __cdecl Stream_DBPreSwapXModel(XModel *fromModel,XModel *toModel)
 
 {
   bool bVar1;
@@ -2354,19 +2357,19 @@ void __cdecl Stream_DBPreSwapXModel(XModel *param_1,XModel *param_2)
                        0x32f,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (XModel *)0x0) {
+  if (fromModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x330,ASSERT_TYPE_ASSERT,"(fromModel)","%s");
   }
-  if (param_2 != (XModel *)0x0) {
-    bVar1 = XModelHasMaterialsWithStreamedImages(param_1);
-    if ((!bVar1) && (bVar1 = XModelHasMaterialsWithStreamedImages(param_2), !bVar1)) {
+  if (toModel != (XModel *)0x0) {
+    bVar1 = XModelHasMaterialsWithStreamedImages(fromModel);
+    if ((!bVar1) && (bVar1 = XModelHasMaterialsWithStreamedImages(toModel), !bVar1)) {
       return;
     }
-    uVar2 = DB_GetXModelIndex(param_1);
+    uVar2 = DB_GetXModelIndex(fromModel);
     Stream_CombineTables_MarkModelMaterialTableAsStale(uVar2);
-    uVar2 = DB_GetXModelIndex(param_2);
+    uVar2 = DB_GetXModelIndex(toModel);
     Stream_CombineTables_MarkModelMaterialTableAsStale(uVar2);
     return;
   }
@@ -2393,7 +2396,7 @@ void __cdecl Stream_DBPreSwapXModel(XModel *param_1,XModel *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_DBPreMoveXModel(XModel *param_1,XModel *param_2)
+void __cdecl Stream_DBPreMoveXModel(XModel *fromModel,XModel *toModel)
 
 {
   bool bVar1;
@@ -2406,19 +2409,19 @@ void __cdecl Stream_DBPreMoveXModel(XModel *param_1,XModel *param_2)
                        0x33e,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (XModel *)0x0) {
+  if (fromModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x33f,ASSERT_TYPE_ASSERT,"(fromModel)","%s");
   }
-  if (param_2 != (XModel *)0x0) {
-    bVar1 = XModelHasMaterialsWithStreamedImages(param_1);
-    if ((!bVar1) && (bVar1 = XModelHasMaterialsWithStreamedImages(param_2), !bVar1)) {
+  if (toModel != (XModel *)0x0) {
+    bVar1 = XModelHasMaterialsWithStreamedImages(fromModel);
+    if ((!bVar1) && (bVar1 = XModelHasMaterialsWithStreamedImages(toModel), !bVar1)) {
       return;
     }
-    uVar2 = DB_GetXModelIndex(param_1);
+    uVar2 = DB_GetXModelIndex(fromModel);
     Stream_CombineTables_MarkModelMaterialTableAsStale(uVar2);
-    uVar2 = DB_GetXModelIndex(param_2);
+    uVar2 = DB_GetXModelIndex(toModel);
     Stream_CombineTables_MarkModelMaterialTableAsStale(uVar2);
     return;
   }
@@ -2445,18 +2448,18 @@ void __cdecl Stream_DBPreMoveXModel(XModel *param_1,XModel *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_DBPostCopyXModel(XModel *param_1,XModel *param_2)
+void __cdecl Stream_DBPostCopyXModel(XModel *fromModel,XModel *toModel)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint modelIndex;
   
-  if (param_1 == (XModel *)0x0) {
+  if (fromModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x34c,ASSERT_TYPE_ASSERT,"(fromModel)","%s");
   }
-  if (param_2 != (XModel *)0x0) {
+  if (toModel != (XModel *)0x0) {
     bVar1 = Sys_IsMainThread();
     if (((!bVar1) && (bVar1 = Sys_IsDatabaseThread(), !bVar1)) &&
        (bVar1 = Sys_IsServerThread(), !bVar1)) {
@@ -2467,12 +2470,12 @@ void __cdecl Stream_DBPostCopyXModel(XModel *param_1,XModel *param_2)
                          "( ( Sys_IsMainThread() || Sys_IsDatabaseThread() || Sys_IsServerThread() ) )"
                          ,"( Sys_GetCurrentThreadContextName() ) = %s");
     }
-    bVar1 = XModelHasMaterialsWithStreamedImages(param_1);
-    if ((!bVar1) && (bVar1 = XModelHasMaterialsWithStreamedImages(param_2), !bVar1)) {
+    bVar1 = XModelHasMaterialsWithStreamedImages(fromModel);
+    if ((!bVar1) && (bVar1 = XModelHasMaterialsWithStreamedImages(toModel), !bVar1)) {
       return;
     }
-    uVar2 = DB_GetXModelIndex(param_2);
-    Stream_CombineTables_MarkModelMaterialTableAsStale(uVar2);
+    modelIndex = DB_GetXModelIndex(toModel);
+    Stream_CombineTables_MarkModelMaterialTableAsStale(modelIndex);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2489,11 +2492,11 @@ void __cdecl Stream_DBPostCopyXModel(XModel *param_1,XModel *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBCreateMaterial(Material *param_1)
+void __cdecl Stream_DBCreateMaterial(Material *material)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint materialIndex;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -2501,12 +2504,12 @@ void __cdecl Stream_DBCreateMaterial(Material *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x359,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x35a,ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) == 0) {
+  if ((*(byte *)&material->field7_0x1a >> 4 & 1) == 0) {
     return;
   }
   bVar1 = DB_IsDoingStreamOnlyWork();
@@ -2517,8 +2520,8 @@ void __cdecl Stream_DBCreateMaterial(Material *param_1)
                        "transients shouldn\'t contain streamed materials as that\'s not supported by the streamer!"
                       );
   }
-  uVar2 = DB_GetMaterialIndex(param_1);
-  Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
+  materialIndex = DB_GetMaterialIndex(material);
+  Stream_CombineTables_MarkMaterialImageTableAsStale(materialIndex);
   return;
 }
 
@@ -2546,12 +2549,12 @@ void __cdecl Stream_DBCreateMaterial(Material *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreReleaseMaterial(Material *param_1)
+void __cdecl Stream_DBPreReleaseMaterial(Material *material)
 
 {
   StreamSortDistanceTracked<46080> *pSVar1;
   bool bVar2;
-  uint uVar3;
+  uint materialIndex;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -2563,16 +2566,16 @@ void __cdecl Stream_DBPreReleaseMaterial(Material *param_1)
                          "%s");
     }
   }
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x367,ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) != 0) {
-    Stream_ClearMaterialTouchedUntilLoaded(param_1);
-    uVar3 = DB_GetMaterialIndex(param_1);
-    Stream_CombineTables_MarkMaterialImageTableAsStale(uVar3);
-    if (0xb3ff < uVar3) {
+  if ((*(byte *)&material->field7_0x1a >> 4 & 1) != 0) {
+    Stream_ClearMaterialTouchedUntilLoaded(material);
+    materialIndex = DB_GetMaterialIndex(material);
+    Stream_CombineTables_MarkMaterialImageTableAsStale(materialIndex);
+    if (0xb3ff < materialIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x156,
                          ASSERT_TYPE_ASSERT,
@@ -2584,8 +2587,8 @@ void __cdecl Stream_DBPreReleaseMaterial(Material *param_1)
     *(undefined4 *)
      ((longlong)
       &((StreamSortDistanceTracked<46080> *)(&streamFrontendGlob->modelDistance + 1))->_padding_ +
-     (ulonglong)uVar3 * 4) = 0xffffffff;
-    Com_BitClearAssert(pSVar1->mValueSet,uVar3,0x1680);
+     (ulonglong)materialIndex * 4) = 0xffffffff;
+    Com_BitClearAssert(pSVar1->mValueSet,materialIndex,0x1680);
   }
   return;
 }
@@ -2599,7 +2602,7 @@ void __cdecl Stream_DBPreReleaseMaterial(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBPreSwapMaterial(Material *param_1,Material *param_2)
+void __cdecl Stream_DBPreSwapMaterial(Material *fromMaterial,Material *toMaterial)
 
 {
   bool bVar1;
@@ -2612,30 +2615,30 @@ void __cdecl Stream_DBPreSwapMaterial(Material *param_1,Material *param_2)
                        0x377,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (Material *)0x0) {
+  if (fromMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x378,ASSERT_TYPE_ASSERT,"(fromMaterial)","%s");
   }
-  if (param_2 != (Material *)0x0) {
-    if (param_1 == (Material *)0x0) {
+  if (toMaterial != (Material *)0x0) {
+    if (fromMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x3aa,
                          ASSERT_TYPE_ASSERT,"(material)","%s");
     }
-    if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) == 0) {
-      if (param_2 == (Material *)0x0) {
+    if ((*(byte *)&fromMaterial->field7_0x1a >> 4 & 1) == 0) {
+      if (toMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x3aa,ASSERT_TYPE_ASSERT,"(material)","%s");
       }
-      if ((*(byte *)&param_2->field7_0x1a >> 4 & 1) == 0) {
+      if ((*(byte *)&toMaterial->field7_0x1a >> 4 & 1) == 0) {
         return;
       }
     }
-    uVar2 = DB_GetMaterialIndex(param_1);
+    uVar2 = DB_GetMaterialIndex(fromMaterial);
     Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
-    uVar2 = DB_GetMaterialIndex(param_2);
+    uVar2 = DB_GetMaterialIndex(toMaterial);
     Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
     return;
   }
@@ -2653,7 +2656,7 @@ void __cdecl Stream_DBPreSwapMaterial(Material *param_1,Material *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBPreMoveMaterial(Material *param_1,Material *param_2)
+void __cdecl Stream_DBPreMoveMaterial(Material *fromMaterial,Material *toMaterial)
 
 {
   bool bVar1;
@@ -2666,30 +2669,30 @@ void __cdecl Stream_DBPreMoveMaterial(Material *param_1,Material *param_2)
                        0x386,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (Material *)0x0) {
+  if (fromMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x387,ASSERT_TYPE_ASSERT,"(fromMaterial)","%s");
   }
-  if (param_2 != (Material *)0x0) {
-    if (param_1 == (Material *)0x0) {
+  if (toMaterial != (Material *)0x0) {
+    if (fromMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x3aa,
                          ASSERT_TYPE_ASSERT,"(material)","%s");
     }
-    if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) == 0) {
-      if (param_2 == (Material *)0x0) {
+    if ((*(byte *)&fromMaterial->field7_0x1a >> 4 & 1) == 0) {
+      if (toMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x3aa,ASSERT_TYPE_ASSERT,"(material)","%s");
       }
-      if ((*(byte *)&param_2->field7_0x1a >> 4 & 1) == 0) {
+      if ((*(byte *)&toMaterial->field7_0x1a >> 4 & 1) == 0) {
         return;
       }
     }
-    uVar2 = DB_GetMaterialIndex(param_1);
+    uVar2 = DB_GetMaterialIndex(fromMaterial);
     Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
-    uVar2 = DB_GetMaterialIndex(param_2);
+    uVar2 = DB_GetMaterialIndex(toMaterial);
     Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
     return;
   }
@@ -2707,11 +2710,11 @@ void __cdecl Stream_DBPreMoveMaterial(Material *param_1,Material *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_DBPostCopyMaterial(Material *param_1,Material *param_2)
+void __cdecl Stream_DBPostCopyMaterial(Material *fromMaterial,Material *toMaterial)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint materialIndex;
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) && (bVar1 = Sys_IsDatabaseThread(), !bVar1)) {
@@ -2720,29 +2723,29 @@ void __cdecl Stream_DBPostCopyMaterial(Material *param_1,Material *param_2)
                        0x394,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsDatabaseThread())",
                        "%s");
   }
-  if (param_1 == (Material *)0x0) {
+  if (fromMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x395,ASSERT_TYPE_ASSERT,"(fromMaterial)","%s");
   }
-  if (param_2 != (Material *)0x0) {
-    if (param_1 == (Material *)0x0) {
+  if (toMaterial != (Material *)0x0) {
+    if (fromMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x3aa,
                          ASSERT_TYPE_ASSERT,"(material)","%s");
     }
-    if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) == 0) {
-      if (param_2 == (Material *)0x0) {
+    if ((*(byte *)&fromMaterial->field7_0x1a >> 4 & 1) == 0) {
+      if (toMaterial == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                            0x3aa,ASSERT_TYPE_ASSERT,"(material)","%s");
       }
-      if ((*(byte *)&param_2->field7_0x1a >> 4 & 1) == 0) {
+      if ((*(byte *)&toMaterial->field7_0x1a >> 4 & 1) == 0) {
         return;
       }
     }
-    uVar2 = DB_GetMaterialIndex(param_2);
-    Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
+    materialIndex = DB_GetMaterialIndex(toMaterial);
+    Stream_CombineTables_MarkMaterialImageTableAsStale(materialIndex);
     return;
   }
                     /* WARNING: Subroutine does not return */

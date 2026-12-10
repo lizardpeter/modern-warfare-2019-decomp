@@ -2,21 +2,21 @@
 
 // 1422B3790  R_Font_UsePost  (gfx_d3d/r_font.cpp:118)
 
-bool __cdecl R_Font_UsePost(int param_1)
+bool __cdecl R_Font_UsePost(int stylePacked)
 
 {
-  return (bool)((byte)((uint)param_1 >> 4) & 1);
+  return (bool)((byte)((uint)stylePacked >> 4) & 1);
 }
 
 
 // 1422B3680  R_Font_GetLegacyFontStyle  (gfx_d3d/r_font.cpp:124)
 
-FontGlowStyle * __cdecl R_Font_GetLegacyFontStyle(int param_1)
+FontGlowStyle * __cdecl R_Font_GetLegacyFontStyle(int stylePacked)
 
 {
   uint uVar1;
   
-  uVar1 = param_1 & 0xf;
+  uVar1 = stylePacked & 0xf;
   if (uVar1 == 1) {
     return &s_SPNameplateDropShadow;
   }
@@ -40,7 +40,7 @@ FontGlowStyle * __cdecl R_Font_GetLegacyFontStyle(int param_1)
 
 void __cdecl
 R_GetCharacterGlyphWithFlags
-          (GfxFont *param_1,int param_2,uint param_3,CachedGlyph *param_4,FontCacheFXFlags param_5)
+          (GfxFont *font,int fontHeight,uint letter,CachedGlyph *outGlyph,FontCacheFXFlags flags)
 
 {
   int iVar1;
@@ -49,19 +49,19 @@ R_GetCharacterGlyphWithFlags
   TTFDef **ppTVar4;
   ulonglong uVar5;
   
-  if (param_1 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  iVar1 = param_1->ttfCount;
+  iVar1 = font->ttfCount;
   uVar3 = 0;
   if (0 < iVar1) {
-    ppTVar4 = param_1->ttfDefs;
+    ppTVar4 = font->ttfDefs;
     uVar5 = uVar3;
     do {
       bVar2 = FontCache_GetCachedGlyph
-                        (*ppTVar4,param_2,param_3,param_5,(int)uVar5 == iVar1 + -1,param_4);
+                        (*ppTVar4,fontHeight,letter,flags,(int)uVar5 == iVar1 + -1,outGlyph);
       if (bVar2) {
         return;
       }
@@ -76,7 +76,7 @@ R_GetCharacterGlyphWithFlags
 
 // 1422B45B0  R_GetCharacterGlyph  (gfx_d3d/r_font.cpp:202)
 
-void __cdecl R_GetCharacterGlyph(GfxFont *param_1,int param_2,uint param_3,CachedGlyph *param_4)
+void __cdecl R_GetCharacterGlyph(GfxFont *font,int fontHeight,uint letter,CachedGlyph *outGlyph)
 
 {
   int iVar1;
@@ -85,20 +85,20 @@ void __cdecl R_GetCharacterGlyph(GfxFont *param_1,int param_2,uint param_3,Cache
   TTFDef **ppTVar4;
   ulonglong uVar5;
   
-  if (param_1 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  iVar1 = param_1->ttfCount;
+  iVar1 = font->ttfCount;
   uVar3 = 0;
   if (0 < iVar1) {
-    ppTVar4 = param_1->ttfDefs;
+    ppTVar4 = font->ttfDefs;
     uVar5 = uVar3;
     do {
       bVar2 = FontCache_GetCachedGlyph
-                        (*ppTVar4,param_2,param_3,FONT_CACHE_FX_NONE,(int)uVar5 == iVar1 + -1,
-                         param_4);
+                        (*ppTVar4,fontHeight,letter,FONT_CACHE_FX_NONE,(int)uVar5 == iVar1 + -1,
+                         outGlyph);
       if (bVar2) {
         return;
       }
@@ -113,28 +113,29 @@ void __cdecl R_GetCharacterGlyph(GfxFont *param_1,int param_2,uint param_3,Cache
 
 // 1422B46B0  R_GetCharacterGlyph  (gfx_d3d/r_font.cpp:209)
 
-void __cdecl R_GetCharacterGlyph(GfxFont *param_1,uint param_2,CachedGlyph *param_3)
+void __cdecl R_GetCharacterGlyph(GfxFont *font,uint letter,CachedGlyph *outGlyph)
 
 {
-  R_GetCharacterGlyph(param_1,param_1->pixelHeight,param_2,param_3);
+  R_GetCharacterGlyph(font,font->pixelHeight,letter,outGlyph);
   return;
 }
 
 
 // 1422B4930  R_IsSpace  (gfx_d3d/r_font.cpp:224)
 
-bool __cdecl R_IsSpace(uint param_1)
+bool __cdecl R_IsSpace(uint uiCodepoint)
 
 {
-  if (param_1 < 0x202a) {
-    if ((((param_1 < 0x2028) && (param_1 != 0xa0)) &&
-        ((4 < param_1 - 9 && (((param_1 != 0x20 && (param_1 != 0x85)) && (param_1 != 0x180e)))))) &&
-       (0xb < param_1 - 0x2000)) {
+  if (uiCodepoint < 0x202a) {
+    if ((((uiCodepoint < 0x2028) && (uiCodepoint != 0xa0)) &&
+        ((4 < uiCodepoint - 9 &&
+         (((uiCodepoint != 0x20 && (uiCodepoint != 0x85)) && (uiCodepoint != 0x180e)))))) &&
+       (0xb < uiCodepoint - 0x2000)) {
       return false;
     }
   }
-  else if ((((param_1 != 0x202f) && (param_1 != 0x205f)) && (param_1 != 0x3000)) &&
-          ((param_1 != 0xfeff && (param_1 != 0xffa0)))) {
+  else if ((((uiCodepoint != 0x202f) && (uiCodepoint != 0x205f)) && (uiCodepoint != 0x3000)) &&
+          ((uiCodepoint != 0xfeff && (uiCodepoint != 0xffa0)))) {
     return false;
   }
   return true;
@@ -143,21 +144,21 @@ bool __cdecl R_IsSpace(uint param_1)
 
 // 1422B4900  R_IsBreakableSpace  (gfx_d3d/r_font.cpp:263)
 
-bool __cdecl R_IsBreakableSpace(uint param_1)
+bool __cdecl R_IsBreakableSpace(uint uiCodepoint)
 
 {
-  if (((param_1 == 0xa0) || (param_1 == 0x202f)) || (param_1 == 0xfeff)) {
+  if (((uiCodepoint == 0xa0) || (uiCodepoint == 0x202f)) || (uiCodepoint == 0xfeff)) {
     return false;
   }
-  if (param_1 < 0x202a) {
-    if (((((param_1 < 0x2028) && (param_1 != 0xa0)) && (4 < param_1 - 9)) &&
-        ((param_1 != 0x20 && (param_1 != 0x85)))) &&
-       ((param_1 != 0x180e && (0xb < param_1 - 0x2000)))) {
+  if (uiCodepoint < 0x202a) {
+    if (((((uiCodepoint < 0x2028) && (uiCodepoint != 0xa0)) && (4 < uiCodepoint - 9)) &&
+        ((uiCodepoint != 0x20 && (uiCodepoint != 0x85)))) &&
+       ((uiCodepoint != 0x180e && (0xb < uiCodepoint - 0x2000)))) {
       return false;
     }
   }
-  else if (((param_1 != 0x202f) && (param_1 != 0x205f)) &&
-          ((param_1 != 0x3000 && ((param_1 != 0xfeff && (param_1 != 0xffa0)))))) {
+  else if (((uiCodepoint != 0x202f) && (uiCodepoint != 0x205f)) &&
+          ((uiCodepoint != 0x3000 && ((uiCodepoint != 0xfeff && (uiCodepoint != 0xffa0)))))) {
     return false;
   }
   return true;
@@ -166,31 +167,31 @@ bool __cdecl R_IsBreakableSpace(uint param_1)
 
 // 1422B47E0  R_IsArabicCharacter  (gfx_d3d/r_font.cpp:410)
 
-bool __cdecl R_IsArabicCharacter(int param_1)
+bool __cdecl R_IsArabicCharacter(int codePoint)
 
 {
-  int iVar1;
+  int line;
   
-  if (param_1 - 0x600U < 0x100) {
+  if (codePoint - 0x600U < 0x100) {
     return true;
   }
-  if (param_1 - 0x750U < 0x30) {
-    iVar1 = 0x1a1;
+  if (codePoint - 0x750U < 0x30) {
+    line = 0x1a1;
   }
-  else if (param_1 - 0x8a0U < 0x60) {
-    iVar1 = 0x1a6;
+  else if (codePoint - 0x8a0U < 0x60) {
+    line = 0x1a6;
   }
   else {
-    if (0x2af < param_1 - 0xfb50U) {
-      if (param_1 - 0xfe70U < 0x90) {
+    if (0x2af < codePoint - 0xfb50U) {
+      if (codePoint - 0xfe70U < 0x90) {
         return true;
       }
       return false;
     }
-    iVar1 = 0x1ab;
+    line = 0x1ab;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",iVar1,
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",line,
                      ASSERT_TYPE_ASSERT,"(0)","%s");
 }
 
@@ -200,7 +201,7 @@ bool __cdecl R_IsArabicCharacter(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InvertArabicUTF8Stream(char *param_1)
+void __cdecl InvertArabicUTF8Stream(char *utf8Stream)
 
 {
   bool bVar1;
@@ -219,8 +220,8 @@ void __cdecl InvertArabicUTF8Stream(char *param_1)
   bVar1 = false;
   _Dst = &local_39;
   local_39 = 0;
-  bVar4 = *param_1;
-  _Src = (byte *)param_1;
+  bVar4 = *utf8Stream;
+  _Src = (byte *)utf8Stream;
   if (bVar4 != 0) {
     do {
       if ((char)bVar4 < '\0') {
@@ -289,7 +290,7 @@ void __cdecl InvertArabicUTF8Stream(char *param_1)
       do {
         sVar6 = sVar6 + 1;
       } while (_Dst[sVar6] != '\0');
-      memcpy(param_1,_Dst,sVar6);
+      memcpy(utf8Stream,_Dst,sVar6);
     }
   }
   return;
@@ -301,20 +302,20 @@ void __cdecl InvertArabicUTF8Stream(char *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-float __cdecl R_Font_MeasureGlyph(uint param_1,GfxFont *param_2,int param_3,float param_4)
+float __cdecl R_Font_MeasureGlyph(uint unicodeCodePoint,GfxFont *font,int fontSize,float scale)
 
 {
   bool bVar1;
   FontIconRenderInfo local_78;
   CachedGlyph local_58;
   
-  bVar1 = FontIcons_GetIcon(param_1,param_3,param_4,0,&local_78);
+  bVar1 = FontIcons_GetIcon(unicodeCodePoint,fontSize,scale,0,&local_78);
   if (bVar1) {
-    local_78.advance = param_4 * local_78.advance;
+    local_78.advance = scale * local_78.advance;
   }
   else {
-    R_GetCharacterGlyph(param_2,param_3,param_1,&local_58);
-    local_78.advance = (float)(int)local_58.dx * param_4;
+    R_GetCharacterGlyph(font,fontSize,unicodeCodePoint,&local_58);
+    local_78.advance = (float)(int)local_58.dx * scale;
   }
   return local_78.advance;
 }
@@ -327,8 +328,8 @@ float __cdecl R_Font_MeasureGlyph(uint param_1,GfxFont *param_2,int param_3,floa
 
 void __cdecl
 R_Font_WordWrap_Internal
-          (char *param_1,char *param_2,float param_3,GfxFont *param_4,int param_5,float param_6,
-          char param_7,int param_8,bool param_9,TextLine *param_10,int *param_11)
+          (char *textStart,char *textEnd,float boxWidth,GfxFont *font,int fontSize,float scale,
+          char tracking,int maxLines,bool leftToRight,TextLine *outLines,int *outLineCount)
 
 {
   byte *pbVar1;
@@ -342,21 +343,21 @@ R_Font_WordWrap_Internal
   bool bVar9;
   bool bVar10;
   int iVar11;
-  uint uVar12;
-  longlong lVar13;
+  uint unicodeCodePoint;
+  longlong lVar12;
+  byte *pbVar13;
   byte *pbVar14;
-  byte *pbVar15;
-  uint uVar16;
-  byte *pbVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [16];
-  undefined1 auVar23 [64];
-  float fVar24;
+  uint uVar15;
+  byte *pbVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
+  float fVar20;
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [64];
+  float fVar23;
+  undefined1 auVar24 [64];
   undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
   TextLine *local_118;
   int local_110;
   byte *local_108;
@@ -364,199 +365,201 @@ R_Font_WordWrap_Internal
   FontIconRenderInfo local_f0;
   CachedGlyph local_d0 [2];
   
-  local_118 = param_10;
-  if (param_1 == (char *)0x0) {
+  local_118 = outLines;
+  if (textStart == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(textStart)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (textEnd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(textEnd)","%s");
   }
-  if (param_10 == (TextLine *)0x0) {
+  if (outLines == (TextLine *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(outLines)","%s");
   }
-  lVar13 = (longlong)param_8;
-  if (param_8 < 1) {
+  lVar12 = (longlong)maxLines;
+  if (maxLines < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(maxLines > 0)","%s");
   }
-  memset(param_10,0,lVar13 * 0x18);
-  if (param_11 != (int *)0x0) {
-    *param_11 = 0;
+  memset(outLines,0,lVar12 * 0x18);
+  if (outLineCount != (int *)0x0) {
+    *outLineCount = 0;
   }
-  if (param_2 < param_1) {
-    if (*param_1 == '\n') {
-      local_118->textLeft = param_1;
-      local_118->textRight = param_1;
-      if (param_11 != (int *)0x0) {
-        *param_11 = 1;
+  if (textEnd < textStart) {
+    if (*textStart == '\n') {
+      local_118->textLeft = textStart;
+      local_118->textRight = textStart;
+      if (outLineCount != (int *)0x0) {
+        *outLineCount = 1;
       }
     }
   }
   else {
-    local_100 = (byte *)param_2;
-    if (param_9 != false) {
-      local_100 = (byte *)param_1;
+    local_100 = (byte *)textEnd;
+    if (leftToRight != false) {
+      local_100 = (byte *)textStart;
     }
-    pbVar17 = (byte *)0x0;
+    pbVar16 = (byte *)0x0;
     local_108 = (byte *)0x0;
     local_110 = 0;
-    auVar26 = ZEXT1264(ZEXT812(0));
     auVar25 = ZEXT1264(ZEXT812(0));
-    auVar23 = ZEXT1264(ZEXT812(0));
+    auVar24 = ZEXT1264(ZEXT812(0));
+    auVar22 = ZEXT1264(ZEXT812(0));
     pTVar8 = local_118;
-    pbVar15 = local_100;
+    pbVar14 = local_100;
     pbVar7 = local_108;
-    cVar5 = param_9;
-    pTVar6 = param_10;
-    while (((param_10 = pTVar8, param_1 <= pbVar15 && (pbVar15 <= param_2)) &&
-           (local_118 < param_10 + lVar13))) {
+    cVar5 = leftToRight;
+    pTVar6 = outLines;
+    while (((outLines = pTVar8, textStart <= pbVar14 && (pbVar14 <= textEnd)) &&
+           (local_118 < outLines + lVar12))) {
       bVar4 = false;
-      param_9 = (bool)cVar5;
-      param_10 = pTVar6;
+      leftToRight = (bool)cVar5;
+      outLines = pTVar6;
       if (cVar5 == '\0') {
-        bVar2 = *pbVar15;
-        pbVar14 = pbVar15;
+        bVar2 = *pbVar14;
+        pbVar13 = pbVar14;
         while ((bVar2 & 0xc0) == 0x80) {
-          pbVar1 = pbVar14 + -1;
-          pbVar14 = pbVar14 + -1;
+          pbVar1 = pbVar13 + -1;
+          pbVar13 = pbVar13 + -1;
           bVar2 = *pbVar1;
         }
-        uVar12 = GetGlyphFromUTF8(pbVar14,&param_8);
+        unicodeCodePoint = GetGlyphFromUTF8(pbVar13,&maxLines);
       }
       else {
-        if (pbVar15 == (byte *)0x0) {
+        if (pbVar14 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x86,
                              ASSERT_TYPE_ASSERT,"(utf8Stream)","%s");
         }
-        bVar2 = *pbVar15;
-        param_8 = 0;
-        uVar16 = 0x20;
+        bVar2 = *pbVar14;
+        maxLines = 0;
+        uVar15 = 0x20;
         if ((char)bVar2 < '\0') {
           if ((bVar2 & 0xe0) == 0xc0) {
-            uVar12 = (bVar2 & 0x1f) << 6 | pbVar15[1] & 0x7f;
-            if (uVar12 < 0x80) {
+            unicodeCodePoint = (bVar2 & 0x1f) << 6 | pbVar14[1] & 0x7f;
+            if (unicodeCodePoint < 0x80) {
 LAB_1422b3d45:
-              uVar12 = 0xffffffff;
+              unicodeCodePoint = 0xffffffff;
             }
             else {
-              param_8 = 2;
-              if (0xffff < uVar12) {
-                uVar12 = uVar16;
+              maxLines = 2;
+              if (0xffff < unicodeCodePoint) {
+                unicodeCodePoint = uVar15;
               }
             }
           }
           else if ((bVar2 & 0xf0) == 0xe0) {
-            uVar12 = ((bVar2 & 0xf) << 6 | pbVar15[1] & 0x7f) << 6 | pbVar15[2] & 0x7f;
-            if ((uVar12 - 0x800 < 0xd000) || (0xdfff < uVar12)) {
-              param_8 = 3;
-              if (0xffff < uVar12) {
-                uVar12 = uVar16;
+            unicodeCodePoint = ((bVar2 & 0xf) << 6 | pbVar14[1] & 0x7f) << 6 | pbVar14[2] & 0x7f;
+            if ((unicodeCodePoint - 0x800 < 0xd000) || (0xdfff < unicodeCodePoint)) {
+              maxLines = 3;
+              if (0xffff < unicodeCodePoint) {
+                unicodeCodePoint = uVar15;
               }
             }
             else {
-              uVar12 = 0xffffffff;
+              unicodeCodePoint = 0xffffffff;
             }
           }
           else {
-            uVar12 = 0xffffffff;
+            unicodeCodePoint = 0xffffffff;
             if ((bVar2 & 0xf8) == 0xf0) {
-              uVar12 = (((bVar2 & 7) << 6 | pbVar15[1] & 0x7f) << 6 | pbVar15[2] & 0x7f) << 6 |
-                       pbVar15[3] & 0x7f;
-              if (0xffffe < uVar12 - 0x10000) goto LAB_1422b3d45;
-              param_8 = 4;
-              if (0xffff < uVar12) {
-                uVar12 = uVar16;
+              unicodeCodePoint =
+                   (((bVar2 & 7) << 6 | pbVar14[1] & 0x7f) << 6 | pbVar14[2] & 0x7f) << 6 |
+                   pbVar14[3] & 0x7f;
+              if (0xffffe < unicodeCodePoint - 0x10000) goto LAB_1422b3d45;
+              maxLines = 4;
+              if (0xffff < unicodeCodePoint) {
+                unicodeCodePoint = uVar15;
               }
             }
           }
         }
         else {
-          param_8 = 1;
-          uVar12 = (uint)bVar2;
+          maxLines = 1;
+          unicodeCodePoint = (uint)bVar2;
           if (0xffff < bVar2) {
-            uVar12 = uVar16;
+            unicodeCodePoint = uVar15;
           }
         }
       }
-      if ((int)uVar12 < 0) {
+      if ((int)unicodeCodePoint < 0) {
         bVar4 = true;
-        pbVar14 = pbVar15;
+        pbVar13 = pbVar14;
       }
       else if (cVar5 == '\0') {
-        pbVar14 = pbVar15 + -(longlong)param_8;
+        pbVar13 = pbVar14 + -(longlong)maxLines;
       }
       else {
-        pbVar14 = pbVar15 + param_8;
+        pbVar13 = pbVar14 + maxLines;
       }
       bVar9 = false;
       local_108 = pbVar7;
       bVar3 = bVar4;
-      if ((pbVar14 < param_1) || (param_2 < pbVar14)) {
+      if ((pbVar13 < textStart) || (textEnd < pbVar13)) {
 LAB_1422b3ee3:
-        if (-1 < (int)uVar12) goto LAB_1422b3eeb;
+        if (-1 < (int)unicodeCodePoint) goto LAB_1422b3eeb;
 LAB_1422b4157:
-        fVar18 = auVar25._0_4_;
-        fVar24 = auVar23._0_4_;
-        fVar21 = fVar24;
+        fVar17 = auVar24._0_4_;
+        fVar23 = auVar22._0_4_;
+        fVar20 = fVar23;
         if (bVar3) goto LAB_1422b40f8;
-        if ((param_2 < pbVar14) || (pbVar14 < param_1)) {
-          pbVar17 = (byte *)0x0;
+        if ((textEnd < pbVar13) || (pbVar13 < textStart)) {
+          pbVar16 = (byte *)0x0;
           bVar4 = true;
           bVar3 = true;
           local_108 = (byte *)0x0;
-          pbVar15 = pbVar14;
+          pbVar14 = pbVar13;
           goto LAB_1422b419a;
         }
       }
       else {
-        if (param_9 == false) {
-          if (((*pbVar14 != 0x5e) || (uVar12 == 0x5e)) || (0x17 < uVar12 - 0x27))
-          goto LAB_1422b3ee1;
+        if (leftToRight == false) {
+          if (((*pbVar13 != 0x5e) || (unicodeCodePoint == 0x5e)) || (0x17 < unicodeCodePoint - 0x27)
+             ) goto LAB_1422b3ee1;
           bVar9 = true;
-          pbVar14 = pbVar14 + -1;
+          pbVar13 = pbVar13 + -1;
           goto LAB_1422b3ee3;
         }
-        if (((uVar12 != 0x5e) || (pbVar14 == (byte *)0x0)) ||
-           ((*pbVar14 == 0x5e || (0x17 < (byte)(*pbVar14 - 0x27))))) {
+        if (((unicodeCodePoint != 0x5e) || (pbVar13 == (byte *)0x0)) ||
+           ((*pbVar13 == 0x5e || (0x17 < (byte)(*pbVar13 - 0x27))))) {
 LAB_1422b3ee1:
           bVar9 = false;
           goto LAB_1422b3ee3;
         }
         bVar9 = true;
-        pbVar14 = pbVar14 + 1;
+        pbVar13 = pbVar13 + 1;
 LAB_1422b3eeb:
-        if ((uVar12 - 0x1e < 2) || (bVar9)) goto LAB_1422b4157;
+        if ((unicodeCodePoint - 0x1e < 2) || (bVar9)) goto LAB_1422b4157;
         local_110 = local_110 + 1;
-        bVar9 = FontIcons_GetIcon(uVar12,param_5,param_6,0,&local_f0);
-        fVar18 = local_f0.advance;
+        bVar9 = FontIcons_GetIcon(unicodeCodePoint,fontSize,scale,0,&local_f0);
+        fVar17 = local_f0.advance;
         if (!bVar9) {
-          R_GetCharacterGlyph(param_4,param_5,uVar12,local_d0);
-          fVar18 = (float)(int)local_d0[0].dx;
+          R_GetCharacterGlyph(font,fontSize,unicodeCodePoint,local_d0);
+          fVar17 = (float)(int)local_d0[0].dx;
         }
-        fVar18 = fVar18 * param_6 + auVar23._0_4_;
+        fVar17 = fVar17 * scale + auVar22._0_4_;
         if (1 < local_110) {
-          fVar18 = fVar18 + (float)(int)param_7 * param_6;
+          fVar17 = fVar17 + (float)(int)tracking * scale;
         }
-        auVar20 = ZEXT464((uint)fVar18);
-        if (((uVar12 == 0xa0) || (uVar12 == 0x202f)) || (uVar12 == 0xfeff)) {
+        auVar19 = ZEXT464((uint)fVar17);
+        if (((unicodeCodePoint == 0xa0) || (unicodeCodePoint == 0x202f)) ||
+           (unicodeCodePoint == 0xfeff)) {
           bVar9 = false;
         }
         else {
-          bVar9 = R_IsSpace(uVar12);
+          bVar9 = R_IsSpace(unicodeCodePoint);
         }
-        auVar22 = auVar23._0_16_;
-        auVar19 = auVar20._0_16_;
-        if ((uVar12 == 10) || (param_3 < auVar20._0_4_)) {
+        auVar21 = auVar22._0_16_;
+        auVar18 = auVar19._0_16_;
+        if ((unicodeCodePoint == 10) || (boxWidth < auVar19._0_4_)) {
           bVar3 = true;
-          if (pbVar17 != (byte *)0x0) goto LAB_1422b3fbf;
+          if (pbVar16 != (byte *)0x0) goto LAB_1422b3fbf;
           bVar10 = true;
         }
         else {
@@ -564,87 +567,89 @@ LAB_1422b3eeb:
 LAB_1422b3fbf:
           bVar10 = false;
         }
-        if (auVar23._0_4_ == auVar26._0_4_) {
+        if (auVar22._0_4_ == auVar25._0_4_) {
 LAB_1422b40c1:
           bVar10 = false;
         }
         else {
           if (!bVar10) {
             iVar11 = Language_UsesSpace();
-            auVar22 = auVar23._0_16_;
-            auVar19 = auVar20._0_16_;
+            auVar21 = auVar22._0_16_;
+            auVar18 = auVar19._0_16_;
             if (iVar11 == 0) {
-              if (((uVar12 != 0xa0) && (uVar12 != 0x202f)) && (uVar12 != 0xfeff)) {
-                bVar10 = R_IsSpace(uVar12);
-                auVar22 = auVar23._0_16_;
-                auVar19 = auVar20._0_16_;
+              if (((unicodeCodePoint != 0xa0) && (unicodeCodePoint != 0x202f)) &&
+                 (unicodeCodePoint != 0xfeff)) {
+                bVar10 = R_IsSpace(unicodeCodePoint);
+                auVar21 = auVar22._0_16_;
+                auVar18 = auVar19._0_16_;
                 if (bVar10) goto LAB_1422b40c1;
               }
-              if ((((0x1e < uVar12 - 0xff01) || ((0x46002801U >> (uVar12 - 0xff01 & 0x1f) & 1) == 0)
-                   ) && (1 < uVar12 - 0x3001)) &&
-                 (((uVar12 - 0x3400 < 0x19c0 || (uVar12 - 0x4e00 < 0x5200)) ||
-                  ((((uVar12 - 0x3040 < 0x60 ||
-                     ((uVar12 - 0x30a0 < 0x60 || (uVar12 - 0x2e80 < 0x160)))) ||
-                    (uVar12 - 0x2ff0 < 0x50)) ||
-                   ((((uVar12 - 0x31c0 < 0x30 || (uVar12 - 0x3200 < 0x200)) ||
-                     (uVar12 - 0xf900 < 0x200)) || (uVar12 - 0xfe30 < 0x20))))))))
-              goto LAB_1422b40a8;
+              if ((((0x1e < unicodeCodePoint - 0xff01) ||
+                   ((0x46002801U >> (unicodeCodePoint - 0xff01 & 0x1f) & 1) == 0)) &&
+                  (1 < unicodeCodePoint - 0x3001)) &&
+                 (((unicodeCodePoint - 0x3400 < 0x19c0 || (unicodeCodePoint - 0x4e00 < 0x5200)) ||
+                  ((((unicodeCodePoint - 0x3040 < 0x60 ||
+                     ((unicodeCodePoint - 0x30a0 < 0x60 || (unicodeCodePoint - 0x2e80 < 0x160)))) ||
+                    (unicodeCodePoint - 0x2ff0 < 0x50)) ||
+                   ((((unicodeCodePoint - 0x31c0 < 0x30 || (unicodeCodePoint - 0x3200 < 0x200)) ||
+                     (unicodeCodePoint - 0xf900 < 0x200)) || (unicodeCodePoint - 0xfe30 < 0x20))))))
+                 )) goto LAB_1422b40a8;
             }
             goto LAB_1422b40c1;
           }
 LAB_1422b40a8:
           bVar10 = true;
         }
-        local_108 = pbVar14;
-        if (((bVar9 != false) || (uVar12 == 10)) || (local_108 = pbVar15, bVar10)) {
-          auVar25 = ZEXT1664(auVar22);
-          pbVar17 = pbVar15;
+        local_108 = pbVar13;
+        if (((bVar9 != false) || (unicodeCodePoint == 10)) || (local_108 = pbVar14, bVar10)) {
+          auVar24 = ZEXT1664(auVar21);
+          pbVar16 = pbVar14;
           pbVar7 = local_108;
         }
         local_108 = pbVar7;
-        fVar18 = auVar25._0_4_;
-        if (((pbVar17 == (byte *)0x0) || (param_3 <= auVar26._0_4_)) || (!bVar3)) {
-          auVar23 = ZEXT1664(auVar19);
+        fVar17 = auVar24._0_4_;
+        if (((pbVar16 == (byte *)0x0) || (boxWidth <= auVar25._0_4_)) || (!bVar3)) {
+          auVar22 = ZEXT1664(auVar18);
           bVar3 = false;
           goto LAB_1422b4157;
         }
         bVar3 = true;
-        fVar21 = auVar22._0_4_;
+        fVar20 = auVar21._0_4_;
 LAB_1422b40f8:
-        pbVar15 = pbVar17;
-        fVar24 = fVar18;
-        if ((pbVar17 == (byte *)0x0) && (pbVar15 = pbVar14, fVar24 = fVar21, !bVar4)) {
+        pbVar14 = pbVar16;
+        fVar23 = fVar17;
+        if ((pbVar16 == (byte *)0x0) && (pbVar14 = pbVar13, fVar23 = fVar20, !bVar4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x29e,
                              ASSERT_TYPE_ASSERT,"(endText)","%s");
         }
 LAB_1422b419a:
-        pbVar14 = local_108;
-        local_118->pixelWidth = fVar24;
-        if (pbVar15 == local_100) {
-          if (pbVar17 != (byte *)0x0) {
-            local_118->textLeft = (char *)pbVar17;
-            local_118->textRight = (char *)pbVar17;
+        pbVar13 = local_108;
+        local_118->pixelWidth = fVar23;
+        if (pbVar14 == local_100) {
+          if (pbVar16 != (byte *)0x0) {
+            local_118->textLeft = (char *)pbVar16;
+            local_118->textRight = (char *)pbVar16;
             goto LAB_1422b41e1;
           }
         }
         else {
-          if (param_9 == false) {
-            local_118->textLeft = (char *)(pbVar15 + 1);
+          if (leftToRight == false) {
+            local_118->textLeft = (char *)(pbVar14 + 1);
             local_118->textRight = (char *)local_100;
           }
           else {
             local_118->textLeft = (char *)local_100;
-            local_118->textRight = (char *)(pbVar15 + -1);
+            local_118->textRight = (char *)(pbVar14 + -1);
           }
 LAB_1422b41e1:
           local_118 = local_118 + 1;
         }
-        pbVar17 = (byte *)0x0;
+        pbVar16 = (byte *)0x0;
         local_100 = local_108;
         local_108 = (byte *)0x0;
-        auVar23 = ZEXT1664(auVar26._0_16_);
-        auVar25 = ZEXT1664(auVar26._0_16_);
+        auVar22 = ZEXT1664(auVar25._0_16_);
+        auVar24 = ZEXT1664(auVar25._0_16_);
       }
       if (bVar4) {
         if (!bVar3) {
@@ -654,19 +659,19 @@ LAB_1422b41e1:
         }
         break;
       }
-      pTVar8 = param_10;
-      pbVar15 = pbVar14;
+      pTVar8 = outLines;
+      pbVar14 = pbVar13;
       pbVar7 = local_108;
-      cVar5 = param_9;
-      pTVar6 = param_10;
-      if (pbVar14 == (byte *)0x0) {
+      cVar5 = leftToRight;
+      pTVar6 = outLines;
+      if (pbVar13 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x2d2,
                            ASSERT_TYPE_ASSERT,"(endText)","%s");
       }
     }
-    if (param_11 != (int *)0x0) {
-      *param_11 = (int)(((longlong)local_118 - (longlong)param_10) / 0x18);
+    if (outLineCount != (int *)0x0) {
+      *outLineCount = (int)(((longlong)local_118 - (longlong)outLines) / 0x18);
     }
   }
   return;
@@ -676,61 +681,61 @@ LAB_1422b41e1:
 // 1422B37A0  R_Font_WordWrap  (gfx_d3d/r_font.cpp:741)
 
 void __cdecl
-R_Font_WordWrap(char *param_1,float param_2,GfxFont *param_3,int param_4,float param_5,char param_6,
-               int param_7,bool param_8,TextLine *param_9,int *param_10)
+R_Font_WordWrap(char *text,float boxWidth,GfxFont *font,int fontSize,float scale,char tracking,
+               int maxLines,bool leftToRight,TextLine *outLines,int *outLineCount)
 
 {
   int iVar1;
   int iVar2;
-  bool bVar3;
-  char *pcVar4;
-  ulonglong uVar5;
-  ulonglong uVar7;
-  int iVar8;
-  TextLine *pTVar9;
+  bool leftToRight_00;
+  char *pcVar3;
+  ulonglong uVar4;
   ulonglong uVar6;
+  int iVar7;
+  TextLine *outLines_00;
+  ulonglong uVar5;
   
-  iVar2 = param_7;
-  memset(param_9,0,(longlong)param_7 * 0x18);
-  pTVar9 = param_9;
-  iVar8 = 0;
-  pcVar4 = strchr(param_1,10);
-  bVar3 = param_8;
-  while (pcVar4 != (char *)0x0) {
-    if (iVar2 <= iVar8) goto LAB_1422b391f;
+  iVar2 = maxLines;
+  memset(outLines,0,(longlong)maxLines * 0x18);
+  outLines_00 = outLines;
+  iVar7 = 0;
+  pcVar3 = strchr(text,10);
+  leftToRight_00 = leftToRight;
+  while (pcVar3 != (char *)0x0) {
+    if (iVar2 <= iVar7) goto LAB_1422b391f;
     R_Font_WordWrap_Internal
-              (param_1,pcVar4 + -1,param_2,param_3,param_4,param_5,param_6,iVar2 - iVar8,bVar3,
-               pTVar9,&param_7);
-    param_1 = pcVar4 + 1;
-    iVar8 = iVar8 + param_7;
-    pTVar9 = pTVar9 + param_7;
-    pcVar4 = strchr(param_1,10);
+              (text,pcVar3 + -1,boxWidth,font,fontSize,scale,tracking,iVar2 - iVar7,leftToRight_00,
+               outLines_00,&maxLines);
+    text = pcVar3 + 1;
+    iVar7 = iVar7 + maxLines;
+    outLines_00 = outLines_00 + maxLines;
+    pcVar3 = strchr(text,10);
   }
-  if (iVar8 < iVar2) {
-    uVar7 = 0xffffffffffffffff;
-    uVar5 = 0xffffffffffffffff;
+  if (iVar7 < iVar2) {
+    uVar6 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar5;
-      uVar5 = uVar6 + 1;
-    } while (param_1[uVar5] != '\0');
-    if ((int)uVar5 != 0) {
-      uVar7 = uVar6 & 0xffffffff;
+      uVar5 = uVar4;
+      uVar4 = uVar5 + 1;
+    } while (text[uVar4] != '\0');
+    if ((int)uVar4 != 0) {
+      uVar6 = uVar5 & 0xffffffff;
     }
     R_Font_WordWrap_Internal
-              (param_1,param_1 + uVar7,param_2,param_3,param_4,param_5,param_6,iVar2 - iVar8,bVar3,
-               pTVar9,&param_7);
-    iVar8 = iVar8 + param_7;
-    pTVar9 = pTVar9 + param_7;
+              (text,text + uVar6,boxWidth,font,fontSize,scale,tracking,iVar2 - iVar7,leftToRight_00,
+               outLines_00,&maxLines);
+    iVar7 = iVar7 + maxLines;
+    outLines_00 = outLines_00 + maxLines;
   }
 LAB_1422b391f:
-  iVar1 = (int)(((longlong)pTVar9 - (longlong)param_9) / 0x18);
-  *param_10 = iVar1;
-  if (iVar1 != iVar8) {
+  iVar1 = (int)(((longlong)outLines_00 - (longlong)outLines) / 0x18);
+  *outLineCount = iVar1;
+  if (iVar1 != iVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x30c,
                        ASSERT_TYPE_ASSERT,"(*outLineCount == linesUsed)","%s");
   }
-  if (*param_10 <= iVar2) {
+  if (*outLineCount <= iVar2) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -741,164 +746,164 @@ LAB_1422b391f:
 
 // 1422B2DA0  MakeUTF8NameSafeForAllLanguages  (gfx_d3d/r_font.cpp:793)
 
-bool __cdecl MakeUTF8NameSafeForAllLanguages(char *param_1,int param_2,bool param_3)
+bool __cdecl MakeUTF8NameSafeForAllLanguages(char *name,int nameLength,bool canGetFont)
 
 {
-  GfxFont *pGVar1;
-  byte bVar2;
-  int iVar3;
-  bool bVar4;
-  uint uVar5;
+  GfxFont *font;
+  byte bVar1;
+  int iVar2;
+  bool bVar3;
+  uint letter;
   CachedGlyph local_48;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",799,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (0x400 < param_2) {
+  if (0x400 < nameLength) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",800,
                        ASSERT_TYPE_ASSERT,"(nameLength <= 1024)","%s");
   }
-  bVar4 = false;
-  if (param_3) {
-    pGVar1 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x10);
-    if (pGVar1 == (GfxFont *)0x0) {
+  bVar3 = false;
+  if (canGetFont) {
+    font = R_RegisterFont("fonts/fira_mono_regular.ttf",0x10);
+    if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x327,
                          ASSERT_TYPE_ASSERT,"(font)","%s\n\tFont %s is not loaded");
     }
   }
   else {
-    pGVar1 = (GfxFont *)0x0;
+    font = (GfxFont *)0x0;
   }
-  bVar2 = *param_1;
-  if (bVar2 == 0) {
-    bVar4 = false;
+  bVar1 = *name;
+  if (bVar1 == 0) {
+    bVar3 = false;
   }
   else {
     do {
-      if ((char)bVar2 < '\0') {
-        if ((bVar2 & 0xe0) == 0xc0) {
-          uVar5 = (bVar2 & 0x1f) << 6 | (byte)param_1[1] & 0x7f;
-          if (uVar5 < 0x80) {
-            return bVar4;
+      if ((char)bVar1 < '\0') {
+        if ((bVar1 & 0xe0) == 0xc0) {
+          letter = (bVar1 & 0x1f) << 6 | (byte)name[1] & 0x7f;
+          if (letter < 0x80) {
+            return bVar3;
           }
-          iVar3 = 2;
+          iVar2 = 2;
         }
-        else if ((bVar2 & 0xf0) == 0xe0) {
-          uVar5 = ((bVar2 & 0xf) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
-          if ((0xcfff < uVar5 - 0x800) && (uVar5 < 0xe000)) {
-            return bVar4;
+        else if ((bVar1 & 0xf0) == 0xe0) {
+          letter = ((bVar1 & 0xf) << 6 | (byte)name[1] & 0x7f) << 6 | (byte)name[2] & 0x7f;
+          if ((0xcfff < letter - 0x800) && (letter < 0xe000)) {
+            return bVar3;
           }
-          iVar3 = 3;
+          iVar2 = 3;
         }
         else {
-          if ((bVar2 & 0xf8) != 0xf0) {
-            return bVar4;
+          if ((bVar1 & 0xf8) != 0xf0) {
+            return bVar3;
           }
-          uVar5 = (((bVar2 & 7) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f) << 6
-                  | (byte)param_1[3] & 0x7f;
-          if (0xffffe < uVar5 - 0x10000) {
-            return bVar4;
+          letter = (((bVar1 & 7) << 6 | (byte)name[1] & 0x7f) << 6 | (byte)name[2] & 0x7f) << 6 |
+                   (byte)name[3] & 0x7f;
+          if (0xffffe < letter - 0x10000) {
+            return bVar3;
           }
-          iVar3 = 4;
+          iVar2 = 4;
         }
       }
       else {
-        uVar5 = (uint)bVar2;
-        iVar3 = 1;
+        letter = (uint)bVar1;
+        iVar2 = 1;
       }
-      if (0xffff < uVar5) {
-        uVar5 = 0x20;
+      if (0xffff < letter) {
+        letter = 0x20;
       }
-      if ((bVar4 == false) && (uVar5 != 0x5f)) {
-        if (uVar5 < 0x202a) {
-          if (((uVar5 < 0x2028) && ((uVar5 != 0xa0 && (4 < uVar5 - 9)))) &&
-             ((uVar5 != 0x20 && (((uVar5 != 0x85 && (uVar5 != 0x180e)) && (0xb < uVar5 - 0x2000)))))
-             ) {
+      if ((bVar3 == false) && (letter != 0x5f)) {
+        if (letter < 0x202a) {
+          if (((letter < 0x2028) && ((letter != 0xa0 && (4 < letter - 9)))) &&
+             ((letter != 0x20 &&
+              (((letter != 0x85 && (letter != 0x180e)) && (0xb < letter - 0x2000)))))) {
 LAB_1422b3035:
-            if ((uVar5 != 0x2e) &&
-               ((pGVar1 == (GfxFont *)0x0 ||
-                (R_GetCharacterGlyph(pGVar1,pGVar1->pixelHeight,uVar5,&local_48),
+            if ((letter != 0x2e) &&
+               ((font == (GfxFont *)0x0 ||
+                (R_GetCharacterGlyph(font,font->pixelHeight,letter,&local_48),
                 local_48.letter != 0x2e)))) {
-              bVar4 = true;
+              bVar3 = true;
             }
           }
         }
-        else if ((((uVar5 != 0x202f) && (uVar5 != 0x205f)) && (uVar5 != 0x3000)) &&
-                ((uVar5 != 0xfeff && (uVar5 != 0xffa0)))) goto LAB_1422b3035;
+        else if ((((letter != 0x202f) && (letter != 0x205f)) && (letter != 0x3000)) &&
+                ((letter != 0xfeff && (letter != 0xffa0)))) goto LAB_1422b3035;
       }
-      param_1 = param_1 + iVar3;
-      bVar2 = *param_1;
-    } while (bVar2 != 0);
+      name = name + iVar2;
+      bVar1 = *name;
+    } while (bVar1 != 0);
   }
-  return bVar4;
+  return bVar3;
 }
 
 
 // 1422B3160  MakeWideCharNameSafeForAllLanguages  (gfx_d3d/r_font.cpp:847)
 
-bool __cdecl MakeWideCharNameSafeForAllLanguages(char *param_1,wchar_t *param_2,int param_3)
+bool __cdecl MakeWideCharNameSafeForAllLanguages(char *safeName,wchar_t *name,int nameLength)
 
 {
   wchar_t wVar1;
   int iVar2;
-  GfxFont *pGVar3;
-  wchar_t *pwVar4;
-  bool bVar5;
+  GfxFont *font;
+  wchar_t *pwVar3;
+  bool bVar4;
   CachedGlyph local_68;
   
-  if (param_2 == (wchar_t *)0x0) {
+  if (name == (wchar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x355,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (safeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x356,
                        ASSERT_TYPE_ASSERT,"(safeName)","%s");
   }
-  pGVar3 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x10);
-  if (pGVar3 == (GfxFont *)0x0) {
+  font = R_RegisterFont("fonts/fira_mono_regular.ttf",0x10);
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(font)","%s\n\tFont %s is not loaded");
   }
-  wVar1 = *param_2;
-  pwVar4 = param_2;
+  wVar1 = *name;
+  pwVar3 = name;
   while( true ) {
-    bVar5 = false;
-    if ((wVar1 == L'\0') || (bVar5 = false, param_1 + (longlong)param_3 + -1 <= param_1))
+    bVar4 = false;
+    if ((wVar1 == L'\0') || (bVar4 = false, safeName + (longlong)nameLength + -1 <= safeName))
     goto LAB_1422b32be;
-    wVar1 = *pwVar4;
+    wVar1 = *pwVar3;
     if ((((ushort)wVar1 != 0x5f) &&
         ((iVar2 = isspace((uint)(ushort)wVar1), iVar2 == 0 && ((ushort)wVar1 != 0x2e)))) &&
-       ((pGVar3 == (GfxFont *)0x0 ||
-        (R_GetCharacterGlyph(pGVar3,pGVar3->pixelHeight,(uint)(ushort)wVar1,&local_68),
+       ((font == (GfxFont *)0x0 ||
+        (R_GetCharacterGlyph(font,font->pixelHeight,(uint)(ushort)wVar1,&local_68),
         local_68.letter != 0x2e)))) break;
-    pwVar4 = pwVar4 + 1;
-    wVar1 = *pwVar4;
+    pwVar3 = pwVar3 + 1;
+    wVar1 = *pwVar3;
   }
-  bVar5 = true;
+  bVar4 = true;
 LAB_1422b32be:
-  *param_1 = '\0';
-  WideCharToMultiByte(0xfde9,0,param_2,-1,param_1,param_3,(LPCSTR)0x0,(LPBOOL)0x0);
-  param_1[(longlong)param_3 + -1] = '\0';
-  return bVar5;
+  *safeName = '\0';
+  WideCharToMultiByte(0xfde9,0,name,-1,safeName,nameLength,(LPCSTR)0x0,(LPBOOL)0x0);
+  safeName[(longlong)nameLength + -1] = '\0';
+  return bVar4;
 }
 
 
 // 1422B3620  R_FontGetRandomLetter  (gfx_d3d/r_font.cpp:902)
 
-uint __cdecl R_FontGetRandomLetter(int param_1)
+uint __cdecl R_FontGetRandomLetter(int seed)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = param_1 * 0x41c64e6d + 0x3039;
+  iVar1 = seed * 0x41c64e6d + 0x3039;
   uVar2 = (int)((iVar1 >> 0x1f & 0xffffU) + iVar1) >> 0x10 & 0x7fff;
   return (int)"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890"
               [uVar2 + ((uVar2 - uVar2 / 0x1f >> 1) + uVar2 / 0x1f >> 5) * -0x3e];
@@ -934,12 +939,12 @@ uint __cdecl R_FontGetRandomLetter(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-TTFDef * __cdecl R_RegisterTTF(char *param_1)
+TTFDef * __cdecl R_RegisterTTF(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_TTF,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_TTF,name,1);
   return (TTFDef *)XVar1.physicsLibrary;
 }
 
@@ -976,7 +981,7 @@ TTFDef * __cdecl R_RegisterTTF(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-GfxFont * __cdecl R_RegisterFont(char *param_1,int param_2)
+GfxFont * __cdecl R_RegisterFont(char *name,int pixelHeight)
 
 {
   byte bVar1;
@@ -1006,8 +1011,8 @@ GfxFont * __cdecl R_RegisterFont(char *param_1,int param_2)
   pbVar11 = local_448;
   while( true ) {
     while( true ) {
-      bVar1 = *param_1;
-      param_1 = param_1 + 1;
+      bVar1 = *name;
+      name = name + 1;
       if ((bVar1 == 0) || (bVar1 == 0x3b)) break;
       if (pbVar11 < abStack_345 + (longlong)(int)uVar14 * 0x104) {
         *pbVar11 = bVar1;
@@ -1030,7 +1035,7 @@ GfxFont * __cdecl R_RegisterFont(char *param_1,int param_2)
   if (0 < s_fontInstanceCount) {
     piVar13 = &s_fontInstances[0].ttfCount;
     do {
-      if ((piVar13[-1] == param_2) && (*piVar13 == uVar14)) {
+      if ((piVar13[-1] == pixelHeight) && (*piVar13 == uVar14)) {
         uVar9 = 0;
         if ((int)uVar14 < 1) {
           return (GfxFont *)(piVar13 + -3);
@@ -1094,7 +1099,7 @@ LAB_1422b5096:
     lVar5 = (longlong)s_fontInstanceCount;
     s_fontInstanceCount = s_fontInstanceCount + 1;
     pGVar4 = s_fontInstances + lVar5;
-    s_fontInstances[lVar5].pixelHeight = param_2;
+    s_fontInstances[lVar5].pixelHeight = pixelHeight;
     s_fontInstances[lVar5].ttfCount = uVar14;
     if (0 < (int)uVar14) {
       pXVar10 = (XAssetHeader *)s_fontInstances[lVar5].ttfDefs;
@@ -1138,31 +1143,31 @@ void __cdecl R_ResetFontInstances(void)
 
 // 1422B49F0  R_NormalizedTextScale  (gfx_d3d/r_font.cpp:1096)
 
-float __cdecl R_NormalizedTextScale(GfxFont *param_1,float param_2)
+float __cdecl R_NormalizedTextScale(GfxFont *font,float scale)
 
 {
-  if (param_1 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  if (param_1->pixelHeight < 1) {
+  if (font->pixelHeight < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x44a,
                        ASSERT_TYPE_ASSERT,"(font->pixelHeight > 0)","%s");
   }
-  return (param_2 * 48.0) / (float)param_1->pixelHeight;
+  return (scale * 48.0) / (float)font->pixelHeight;
 }
 
 
 // 1422B49C0  R_LetterWidth  (gfx_d3d/r_font.cpp:1104)
 
-int __cdecl R_LetterWidth(uint param_1,GfxFont *param_2)
+int __cdecl R_LetterWidth(uint letter,GfxFont *font)
 
 {
   CachedGlyph local_48;
   
-  R_GetCharacterGlyph(param_2,param_2->pixelHeight,param_1,&local_48);
+  R_GetCharacterGlyph(font,font->pixelHeight,letter,&local_48);
   return (int)local_48.dx;
 }
 
@@ -1173,277 +1178,280 @@ int __cdecl R_LetterWidth(uint param_1,GfxFont *param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 int __cdecl
-R_TextWidth(char *param_1,int param_2,GfxFont *param_3,int param_4,char param_5,int param_6)
+R_TextWidth(char *text,int maxChars,GfxFont *font,int textHeight,char tracking,int allowGpadAnySize)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint unicodeCodePoint;
+  int iVar2;
   int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  undefined1 auVar8 [64];
+  undefined1 auVar7 [64];
   char *local_res8;
   FontIconRenderInfo local_98;
   CachedGlyph local_78;
   
-  local_res8 = param_1;
-  if (param_1 == (char *)0x0) {
+  local_res8 = text;
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x459,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_3 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x45a,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  if (param_4 < 0) {
+  if (textHeight < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"(textHeight >= 0)","%s");
   }
-  iVar4 = 0;
-  iVar6 = 0;
-  iVar7 = 0x7fffffff;
-  if (0 < param_2) {
-    iVar7 = param_2;
-  }
+  iVar3 = 0;
   iVar5 = 0;
-  if (*param_1 == '\0') {
-    iVar6 = 0;
+  iVar6 = 0x7fffffff;
+  if (0 < maxChars) {
+    iVar6 = maxChars;
+  }
+  iVar4 = 0;
+  if (*text == '\0') {
+    iVar5 = 0;
   }
   else {
-    auVar8 = ZEXT464(0x3f800000);
+    auVar7 = ZEXT464(0x3f800000);
     do {
-      if (iVar7 <= iVar5) {
-        return iVar6;
+      if (iVar6 <= iVar4) {
+        return iVar5;
       }
-      uVar2 = SEH_ReadCharFromString(&local_res8);
-      iVar3 = iVar6;
-      if ((uVar2 == 0xd) || (uVar2 == 10)) {
-        iVar4 = 0;
+      unicodeCodePoint = SEH_ReadCharFromString(&local_res8);
+      iVar2 = iVar5;
+      if ((unicodeCodePoint == 0xd) || (unicodeCodePoint == 10)) {
+        iVar3 = 0;
       }
-      else if (uVar2 == 0x5e) {
+      else if (unicodeCodePoint == 0x5e) {
         if ((local_res8 == (char *)0x0) || (0x17 < (byte)(*local_res8 - 0x27U))) {
 LAB_1422b5d1f:
-          bVar1 = FontIcons_GetIcon(uVar2,param_4,auVar8._0_4_,param_6,&local_98);
+          bVar1 = FontIcons_GetIcon(unicodeCodePoint,textHeight,auVar7._0_4_,allowGpadAnySize,
+                                    &local_98);
           if (bVar1) {
-            iVar3 = (int)local_98.advance;
+            iVar2 = (int)local_98.advance;
           }
           else {
-            R_GetCharacterGlyph(param_3,param_4,uVar2,&local_78);
-            iVar3 = (int)local_78.dx;
+            R_GetCharacterGlyph(font,textHeight,unicodeCodePoint,&local_78);
+            iVar2 = (int)local_78.dx;
           }
-          iVar4 = iVar4 + iVar3;
-          if (0 < iVar5) {
-            iVar4 = param_5 + iVar4;
+          iVar3 = iVar3 + iVar2;
+          if (0 < iVar4) {
+            iVar3 = tracking + iVar3;
           }
-          iVar5 = iVar5 + 1;
-          iVar3 = iVar4;
-          if (iVar4 <= iVar6) {
-            iVar3 = iVar6;
+          iVar4 = iVar4 + 1;
+          iVar2 = iVar3;
+          if (iVar3 <= iVar5) {
+            iVar2 = iVar5;
           }
         }
         else {
           local_res8 = local_res8 + 1;
         }
       }
-      else if (1 < uVar2 - 0x1e) goto LAB_1422b5d1f;
-      iVar6 = iVar3;
+      else if (1 < unicodeCodePoint - 0x1e) goto LAB_1422b5d1f;
+      iVar5 = iVar2;
     } while (*local_res8 != '\0');
   }
-  return iVar6;
+  return iVar5;
 }
 
 
 // 1422B5B80  R_TextWidth  (gfx_d3d/r_font.cpp:1176)
 
-int __cdecl R_TextWidth(char *param_1,int param_2,GfxFont *param_3,int param_4)
+int __cdecl R_TextWidth(char *text,int maxChars,GfxFont *font,int textHeight)
 
 {
   int iVar1;
   
-  iVar1 = R_TextWidth(param_1,param_2,param_3,param_4,'\0',0);
+  iVar1 = R_TextWidth(text,maxChars,font,textHeight,'\0',0);
   return iVar1;
 }
 
 
 // 1422B5B50  R_TextWidth  (gfx_d3d/r_font.cpp:1182)
 
-int __cdecl R_TextWidth(char *param_1,int param_2,GfxFont *param_3)
+int __cdecl R_TextWidth(char *text,int maxChars,GfxFont *font)
 
 {
   int iVar1;
   
-  iVar1 = R_TextWidth(param_1,param_2,param_3,param_3->pixelHeight,'\0',0);
+  iVar1 = R_TextWidth(text,maxChars,font,font->pixelHeight,'\0',0);
   return iVar1;
 }
 
 
 // 1422B5370  R_TextHeight  (gfx_d3d/r_font.cpp:1188)
 
-int __cdecl R_TextHeight(GfxFont *param_1)
+int __cdecl R_TextHeight(GfxFont *font)
 
 {
-  if (param_1 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x4a5,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  return param_1->pixelHeight;
+  return font->pixelHeight;
 }
 
 
 // 1422B56E0  R_TextLineWrapPosition  (gfx_d3d/r_font.cpp:1201)
 
 char * __cdecl
-R_TextLineWrapPosition(char *param_1,int param_2,int param_3,GfxFont *param_4,float param_5)
+R_TextLineWrapPosition(char *text,int bufferSize,int pixelsAvailable,GfxFont *font,float scale)
 
 {
   char cVar1;
-  uint uVar2;
+  uint letter;
+  char *pcVar2;
   char *pcVar3;
   char *pcVar4;
-  char *pcVar5;
+  int iVar5;
   int iVar6;
-  int iVar7;
   char *local_res8;
   CachedGlyph local_78;
   
-  if (param_1 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x4b8,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  iVar7 = 0;
-  iVar6 = 0x7fffffff;
-  if (0 < param_2) {
-    iVar6 = param_2;
+  iVar6 = 0;
+  iVar5 = 0x7fffffff;
+  if (0 < bufferSize) {
+    iVar5 = bufferSize;
   }
-  pcVar5 = (char *)0x0;
-  cVar1 = *param_1;
-  pcVar3 = param_1;
   pcVar4 = (char *)0x0;
+  cVar1 = *text;
+  pcVar2 = text;
+  pcVar3 = (char *)0x0;
   while (cVar1 != '\0') {
-    local_res8 = pcVar3;
-    uVar2 = SEH_ReadCharFromString(&local_res8);
-    pcVar4 = pcVar3;
-    if (uVar2 == 0xd) {
-      iVar7 = 0;
+    local_res8 = pcVar2;
+    letter = SEH_ReadCharFromString(&local_res8);
+    pcVar3 = pcVar2;
+    if (letter == 0xd) {
+      iVar6 = 0;
     }
     else {
-      if (uVar2 == 10) {
+      if (letter == 10) {
         return local_res8;
       }
-      if (((uVar2 == 0x5e) && (local_res8 != (char *)0x0)) && ((byte)(*local_res8 - 0x27U) < 0x18))
+      if (((letter == 0x5e) && (local_res8 != (char *)0x0)) && ((byte)(*local_res8 - 0x27U) < 0x18))
       {
         local_res8 = local_res8 + 1;
       }
       else {
-        if (param_4 != (GfxFont *)0x0) {
-          R_GetCharacterGlyph(param_4,param_4->pixelHeight,uVar2,&local_78);
-          iVar7 = iVar7 + local_78.dx;
+        if (font != (GfxFont *)0x0) {
+          R_GetCharacterGlyph(font,font->pixelHeight,letter,&local_78);
+          iVar6 = iVar6 + local_78.dx;
         }
-        if (((pcVar3 != param_1) && (uVar2 < 0x100)) && (uVar2 - 9 < 0x18)) {
-          pcVar5 = pcVar3;
+        if (((pcVar2 != text) && (letter < 0x100)) && (letter - 9 < 0x18)) {
+          pcVar4 = pcVar2;
         }
       }
-      if ((pcVar5 != (char *)0x0) && ((float)param_3 < (float)iVar7 * param_5)) {
-        return pcVar5;
+      if ((pcVar4 != (char *)0x0) && ((float)pixelsAvailable < (float)iVar6 * scale)) {
+        return pcVar4;
       }
-      if ((longlong)iVar6 < (longlong)local_res8 - (longlong)param_1) goto LAB_1422b5883;
+      if ((longlong)iVar5 < (longlong)local_res8 - (longlong)text) goto LAB_1422b5883;
     }
-    pcVar3 = local_res8;
+    pcVar2 = local_res8;
     cVar1 = *local_res8;
   }
-  if ((longlong)pcVar3 - (longlong)param_1 == (longlong)iVar6) {
+  if ((longlong)pcVar2 - (longlong)text == (longlong)iVar5) {
 LAB_1422b5883:
-    pcVar3 = pcVar4;
-    if (pcVar5 != (char *)0x0) {
-      pcVar3 = pcVar5;
+    pcVar2 = pcVar3;
+    if (pcVar4 != (char *)0x0) {
+      pcVar2 = pcVar4;
     }
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
 // 1422B53E0  R_TextLineBreakPosition  (gfx_d3d/r_font.cpp:1258)
 
 char * __cdecl
-R_TextLineBreakPosition(char *param_1,int param_2,GfxFont *param_3,float param_4,int *param_5)
+R_TextLineBreakPosition(char *text,int pixelsAvailable,GfxFont *font,float scale,int *charCount)
 
 {
   char cVar1;
   int iVar2;
-  int iVar3;
-  int *piVar4;
-  bool bVar5;
-  uint uVar6;
-  TTFDef **ppTVar7;
-  int iVar8;
-  longlong lVar9;
+  int height;
+  int *piVar3;
+  bool bVar4;
+  uint charCode;
+  TTFDef **ppTVar5;
+  int iVar6;
+  longlong lVar7;
   char *local_res8;
   int local_res10;
   GfxFont *local_res18;
   CachedGlyph local_80;
   
-  piVar4 = param_5;
-  local_res10 = param_2;
-  local_res18 = param_3;
-  if (param_1 == (char *)0x0) {
+  piVar3 = charCount;
+  local_res10 = pixelsAvailable;
+  local_res18 = font;
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x4f0,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_3 == (GfxFont *)0x0) {
+  if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x4f1,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (charCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x4f2,
                        ASSERT_TYPE_ASSERT,"(charCount)","%s");
   }
-  *param_5 = 0;
-  cVar1 = *param_1;
-  param_5._0_4_ = 0;
+  *charCount = 0;
+  cVar1 = *text;
+  charCount._0_4_ = 0;
   do {
-    local_res8 = param_1;
-    if (((cVar1 == '\0') || (uVar6 = SEH_ReadCharFromString(&local_res8), uVar6 == 10)) ||
-       (uVar6 == 0xd)) {
+    local_res8 = text;
+    if (((cVar1 == '\0') || (charCode = SEH_ReadCharFromString(&local_res8), charCode == 10)) ||
+       (charCode == 0xd)) {
       return local_res8;
     }
-    if (((uVar6 == 0x5e) && (local_res8 != (char *)0x0)) && ((byte)(*local_res8 - 0x27U) < 0x18)) {
+    if (((charCode == 0x5e) && (local_res8 != (char *)0x0)) && ((byte)(*local_res8 - 0x27U) < 0x18))
+    {
       local_res8 = local_res8 + 1;
     }
     else {
-      iVar2 = param_3->ttfCount;
-      iVar8 = 0;
-      iVar3 = param_3->pixelHeight;
-      lVar9 = 0;
+      iVar2 = font->ttfCount;
+      iVar6 = 0;
+      height = font->pixelHeight;
+      lVar7 = 0;
       if (0 < iVar2) {
-        ppTVar7 = local_res18->ttfDefs;
+        ppTVar5 = local_res18->ttfDefs;
         do {
-          bVar5 = FontCache_GetCachedGlyph
-                            (*ppTVar7,iVar3,uVar6,FONT_CACHE_FX_NONE,iVar8 == iVar2 + -1,&local_80);
-          if (bVar5) break;
-          iVar8 = iVar8 + 1;
-          lVar9 = lVar9 + 1;
-          ppTVar7 = ppTVar7 + 1;
-        } while (lVar9 < iVar2);
+          bVar4 = FontCache_GetCachedGlyph
+                            (*ppTVar5,height,charCode,FONT_CACHE_FX_NONE,iVar6 == iVar2 + -1,
+                             &local_80);
+          if (bVar4) break;
+          iVar6 = iVar6 + 1;
+          lVar7 = lVar7 + 1;
+          ppTVar5 = ppTVar5 + 1;
+        } while (lVar7 < iVar2);
       }
-      param_5._0_4_ = (int)param_5 + local_80.dx;
-      if ((float)local_res10 < (float)(int)param_5 * param_4) {
-        return param_1;
+      charCount._0_4_ = (int)charCount + local_80.dx;
+      if ((float)local_res10 < (float)(int)charCount * scale) {
+        return text;
       }
-      *piVar4 = *piVar4 + 1;
-      param_3 = local_res18;
+      *piVar3 = *piVar3 + 1;
+      font = local_res18;
     }
     cVar1 = *local_res8;
-    param_1 = local_res8;
+    text = local_res8;
   } while( true );
 }
 
@@ -1453,20 +1461,21 @@ R_TextLineBreakPosition(char *param_1,int param_2,GfxFont *param_3,float param_4
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl R_ConsoleTextWidth(char *param_1,int param_2,int param_3,int param_4,GfxFont *param_5)
+int __cdecl
+R_ConsoleTextWidth(char *textPool,int poolSize,int firstChar,int charCount,GfxFont *font)
 
 {
   char cVar1;
   int iVar2;
-  int iVar3;
-  bool bVar4;
-  uint uVar5;
-  longlong lVar6;
-  TTFDef **ppTVar7;
-  int iVar8;
-  uint uVar9;
-  uint uVar10;
-  int iVar11;
+  int height;
+  bool bVar3;
+  uint charCode;
+  longlong lVar4;
+  TTFDef **ppTVar5;
+  int iVar6;
+  uint uVar7;
+  uint uVar8;
+  int iVar9;
   undefined1 auStackY_d8 [32];
   int local_a8;
   int local_a4;
@@ -1485,78 +1494,78 @@ int __cdecl R_ConsoleTextWidth(char *param_1,int param_2,int param_3,int param_4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_90 = param_5;
-  uVar9 = param_2 - 1;
-  local_98 = uVar9;
-  local_88 = param_1;
-  if ((param_2 & uVar9) != 0) {
+  local_90 = font;
+  uVar7 = poolSize - 1;
+  local_98 = uVar7;
+  local_88 = textPool;
+  if ((poolSize & uVar7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x51e,
                        ASSERT_TYPE_ASSERT,"(IsPowerOf2( poolSize ))","%s");
   }
-  iVar11 = 0;
-  uVar10 = param_3 + param_4 & uVar9;
+  iVar9 = 0;
+  uVar8 = firstChar + charCount & uVar7;
   local_a8 = 0;
   local_3c = 0;
-  if (param_3 != uVar10) {
-    local_80 = (longlong)param_2 - 1;
-    local_9c = uVar10;
+  if (firstChar != uVar8) {
+    local_80 = (longlong)poolSize - 1;
+    local_9c = uVar8;
     do {
-      lVar6 = (longlong)param_3;
-      local_40 = param_1[lVar6];
-      local_3f = param_1[lVar6 + 1U & local_80];
-      local_3e = param_1[lVar6 + 2U & local_80];
-      local_3d = param_1[lVar6 + 3U & local_80];
-      uVar5 = SEH_DecodeLetter(&local_40,&local_a4);
-      param_3 = param_3 + local_a4 & uVar9;
-      local_a0 = uVar5;
-      if ((((uVar5 == 0x5e) && (param_1 + param_3 != (char *)0x0)) &&
-          (cVar1 = param_1[param_3], cVar1 != '^')) && ((byte)(cVar1 - 0x27U) < 0x18)) {
-        param_3 = param_3 + 1U & uVar9;
+      lVar4 = (longlong)firstChar;
+      local_40 = textPool[lVar4];
+      local_3f = textPool[lVar4 + 1U & local_80];
+      local_3e = textPool[lVar4 + 2U & local_80];
+      local_3d = textPool[lVar4 + 3U & local_80];
+      charCode = SEH_DecodeLetter(&local_40,&local_a4);
+      firstChar = firstChar + local_a4 & uVar7;
+      local_a0 = charCode;
+      if ((((charCode == 0x5e) && (textPool + firstChar != (char *)0x0)) &&
+          (cVar1 = textPool[firstChar], cVar1 != '^')) && ((byte)(cVar1 - 0x27U) < 0x18)) {
+        firstChar = firstChar + 1U & uVar7;
       }
       else {
-        iVar2 = param_5->ttfCount;
-        iVar8 = 0;
-        iVar3 = param_5->pixelHeight;
-        lVar6 = 0;
+        iVar2 = font->ttfCount;
+        iVar6 = 0;
+        height = font->pixelHeight;
+        lVar4 = 0;
         if (0 < iVar2) {
-          ppTVar7 = param_5->ttfDefs;
+          ppTVar5 = font->ttfDefs;
           do {
-            bVar4 = FontCache_GetCachedGlyph
-                              (*ppTVar7,iVar3,uVar5,FONT_CACHE_FX_NONE,iVar8 == iVar2 + -1,&local_78
-                              );
-            param_5 = local_90;
-            uVar10 = local_9c;
-            iVar11 = local_a8;
-            if (bVar4) break;
-            iVar8 = iVar8 + 1;
-            lVar6 = lVar6 + 1;
-            ppTVar7 = ppTVar7 + 1;
-          } while (lVar6 < iVar2);
+            bVar3 = FontCache_GetCachedGlyph
+                              (*ppTVar5,height,charCode,FONT_CACHE_FX_NONE,iVar6 == iVar2 + -1,
+                               &local_78);
+            font = local_90;
+            uVar8 = local_9c;
+            iVar9 = local_a8;
+            if (bVar3) break;
+            iVar6 = iVar6 + 1;
+            lVar4 = lVar4 + 1;
+            ppTVar5 = ppTVar5 + 1;
+          } while (lVar4 < iVar2);
         }
-        iVar11 = iVar11 + local_78.dx;
-        param_1 = local_88;
-        uVar9 = local_98;
-        local_a8 = iVar11;
+        iVar9 = iVar9 + local_78.dx;
+        textPool = local_88;
+        uVar7 = local_98;
+        local_a8 = iVar9;
       }
-    } while (param_3 != uVar10);
+    } while (firstChar != uVar8);
   }
-  return iVar11;
+  return iVar9;
 }
 
 
 // 1422B5E50  R_TryProcessKBMLetterColor  (gfx_d3d/r_font.cpp:1357)
 
-bool __cdecl R_TryProcessKBMLetterColor(uint param_1,uint param_2,uint *param_3)
+bool __cdecl R_TryProcessKBMLetterColor(uint color,uint letter,uint *outColor)
 
 {
   bool bVar1;
   undefined4 local_res20;
   
-  bVar1 = FontIcons_IsButtonCodePoint(param_2);
+  bVar1 = FontIcons_IsButtonCodePoint(letter);
   if (bVar1) {
-    local_res20 = CONCAT13((char)(param_1 >> 0x18),0xffffff);
-    *param_3 = local_res20;
+    local_res20 = CONCAT13((char)(color >> 0x18),0xffffff);
+    *outColor = local_res20;
     return true;
   }
   return false;
@@ -1568,18 +1577,18 @@ bool __cdecl R_TryProcessKBMLetterColor(uint param_1,uint param_2,uint *param_3)
 // global ICON_LEFT_STICK_CENTERED 151c3f844 HighGlobal uint (4)
 // global ICON_RIGHT_STICK_CENTERED 151c3f848 HighGlobal uint (4)
 
-uint __cdecl R_ProcessGPadLetterColor(uint param_1,uint param_2)
+uint __cdecl R_ProcessGPadLetterColor(uint color,uint letter)
 
 {
   bool bVar1;
   undefined4 local_res18;
   
-  bVar1 = Com_Keys_IsValidGamePadChar(param_2);
-  if ((((!bVar1) && (param_2 != ICON_LEFT_STICK_FORWARD)) && (param_2 != ICON_LEFT_STICK_CENTERED))
-     && (param_2 != ICON_RIGHT_STICK_CENTERED)) {
-    return param_1;
+  bVar1 = Com_Keys_IsValidGamePadChar(letter);
+  if ((((!bVar1) && (letter != ICON_LEFT_STICK_FORWARD)) && (letter != ICON_LEFT_STICK_CENTERED)) &&
+     (letter != ICON_RIGHT_STICK_CENTERED)) {
+    return color;
   }
-  local_res18 = CONCAT13((char)(param_1 >> 0x18),0xffffff);
+  local_res18 = CONCAT13((char)(color >> 0x18),0xffffff);
   return local_res18;
 }
 
@@ -1589,17 +1598,17 @@ uint __cdecl R_ProcessGPadLetterColor(uint param_1,uint param_2)
 // global ICON_LEFT_STICK_CENTERED 151c3f844 HighGlobal uint (4)
 // global ICON_RIGHT_STICK_CENTERED 151c3f848 HighGlobal uint (4)
 
-void __cdecl R_ProcessGPadLetterColorVec4(vec4_t *param_1,uint param_2)
+void __cdecl R_ProcessGPadLetterColorVec4(vec4_t *color,uint letter)
 
 {
   bool bVar1;
   
-  bVar1 = Com_Keys_IsValidGamePadChar(param_2);
-  if ((((bVar1) || (param_2 == ICON_LEFT_STICK_FORWARD)) || (param_2 == ICON_LEFT_STICK_CENTERED))
-     || (param_2 == ICON_RIGHT_STICK_CENTERED)) {
-    param_1->v[0] = 1.0;
-    param_1->v[1] = 1.0;
-    param_1->v[2] = 1.0;
+  bVar1 = Com_Keys_IsValidGamePadChar(letter);
+  if ((((bVar1) || (letter == ICON_LEFT_STICK_FORWARD)) || (letter == ICON_LEFT_STICK_CENTERED)) ||
+     (letter == ICON_RIGHT_STICK_CENTERED)) {
+    color->v[0] = 1.0;
+    color->v[1] = 1.0;
+    color->v[2] = 1.0;
   }
   return;
 }
@@ -1607,33 +1616,33 @@ void __cdecl R_ProcessGPadLetterColorVec4(vec4_t *param_1,uint param_2)
 
 // 1422B5900  R_TextValidatePrintable  (gfx_d3d/r_font.cpp:1407)
 
-void __cdecl R_TextValidatePrintable(char *param_1)
+void __cdecl R_TextValidatePrintable(char *text)
 
 {
   byte bVar1;
   uint uVar2;
   int iVar3;
   
-  bVar1 = *param_1;
+  bVar1 = *text;
   while( true ) {
     if (bVar1 == 0) {
       return;
     }
     if ((char)bVar1 < '\0') {
       if ((bVar1 & 0xe0) == 0xc0) {
-        uVar2 = (bVar1 & 0x1f) << 6 | (byte)param_1[1] & 0x7f;
+        uVar2 = (bVar1 & 0x1f) << 6 | (byte)text[1] & 0x7f;
         if (uVar2 < 0x80) break;
         iVar3 = 2;
       }
       else if ((bVar1 & 0xf0) == 0xe0) {
-        uVar2 = ((bVar1 & 0xf) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f;
+        uVar2 = ((bVar1 & 0xf) << 6 | (byte)text[1] & 0x7f) << 6 | (byte)text[2] & 0x7f;
         if ((0xcfff < uVar2 - 0x800) && (uVar2 < 0xe000)) break;
         iVar3 = 3;
       }
       else {
         if (((bVar1 & 0xf8) != 0xf0) ||
-           (uVar2 = (((bVar1 & 7) << 6 | (byte)param_1[1] & 0x7f) << 6 | (byte)param_1[2] & 0x7f) <<
-                    6 | (byte)param_1[3] & 0x7f, 0xffffe < uVar2 - 0x10000)) break;
+           (uVar2 = (((bVar1 & 7) << 6 | (byte)text[1] & 0x7f) << 6 | (byte)text[2] & 0x7f) << 6 |
+                    (byte)text[3] & 0x7f, 0xffffe < uVar2 - 0x10000)) break;
         iVar3 = 4;
       }
     }
@@ -1653,8 +1662,8 @@ void __cdecl R_TextValidatePrintable(char *param_1)
                          "%s\n\tAttempting to print invalid character (Unicode %d), most likely from uninitialized memory or non-string data."
                         );
     }
-    param_1 = param_1 + iVar3;
-    bVar1 = *param_1;
+    text = text + iVar3;
+    bVar1 = *text;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font.cpp",0x585,
@@ -1666,67 +1675,68 @@ void __cdecl R_TextValidatePrintable(char *param_1)
 // 1422B4AE0  R_PrepareTextLine  (gfx_d3d/r_font.cpp:1422)
 
 void __cdecl
-R_PrepareTextLine(char *param_1,long64 param_2,char *param_3,int param_4,bool param_5,char *param_6)
+R_PrepareTextLine(char *input,long64 inputLen,char *output,int outputLen,bool stripNewline,
+                 char *colorEscape)
 
 {
   longlong lVar1;
   char cVar2;
   char *pcVar3;
   int iVar4;
-  char *pcVar5;
-  uint uVar6;
-  int iVar7;
-  ulonglong uVar8;
+  char *psText;
+  uint uVar5;
+  int iVar6;
+  ulonglong uVar7;
   
-  pcVar3 = param_6;
-  iVar7 = 0;
-  uVar6 = 0;
-  if ((param_6 != (char *)0x0) && (uVar6 = 0, *param_6 != '\0')) {
-    *param_3 = *param_6;
-    uVar6 = 2;
-    param_3[1] = param_6[1];
+  pcVar3 = colorEscape;
+  iVar6 = 0;
+  uVar5 = 0;
+  if ((colorEscape != (char *)0x0) && (uVar5 = 0, *colorEscape != '\0')) {
+    *output = *colorEscape;
+    uVar5 = 2;
+    output[1] = colorEscape[1];
   }
-  if (0 < param_2) {
-    uVar8 = (ulonglong)uVar6;
+  if (0 < inputLen) {
+    uVar7 = (ulonglong)uVar5;
     do {
-      if (((((pcVar3 != (char *)0x0) && (param_1[iVar7] == '^')) &&
-           (lVar1 = (longlong)iVar7 + 1, lVar1 < param_2)) &&
-          ((param_1 + (iVar7 + 1) != (char *)0x0 && (cVar2 = param_1[lVar1], cVar2 != '^')))) &&
+      if (((((pcVar3 != (char *)0x0) && (input[iVar6] == '^')) &&
+           (lVar1 = (longlong)iVar6 + 1, lVar1 < inputLen)) &&
+          ((input + (iVar6 + 1) != (char *)0x0 && (cVar2 = input[lVar1], cVar2 != '^')))) &&
          ((byte)(cVar2 - 0x27U) < 0x18)) {
         if (cVar2 == '7') {
           *pcVar3 = '\0';
         }
         else {
           *pcVar3 = '^';
-          pcVar3[1] = param_1[lVar1];
+          pcVar3[1] = input[lVar1];
         }
       }
-      pcVar5 = param_1 + iVar7;
-      if (((byte)(*pcVar5 - 0x1eU) < 2) || ((param_5 && (*pcVar5 == '\n')))) {
-        iVar7 = iVar7 + 1;
+      psText = input + iVar6;
+      if (((byte)(*psText - 0x1eU) < 2) || ((stripNewline && (*psText == '\n')))) {
+        iVar6 = iVar6 + 1;
       }
       else {
-        SEH_DecodeLetter(pcVar5,(int *)&param_6);
+        SEH_DecodeLetter(psText,(int *)&colorEscape);
         iVar4 = 0;
-        if (0 < (int)param_6) {
+        if (0 < (int)colorEscape) {
           do {
-            if ((longlong)param_4 <= (longlong)uVar8) break;
-            uVar6 = uVar6 + 1;
-            param_3[uVar8] = *pcVar5;
+            if ((longlong)outputLen <= (longlong)uVar7) break;
+            uVar5 = uVar5 + 1;
+            output[uVar7] = *psText;
             iVar4 = iVar4 + 1;
-            uVar8 = uVar8 + 1;
-            pcVar5 = pcVar5 + 1;
-          } while (iVar4 < (int)param_6);
+            uVar7 = uVar7 + 1;
+            psText = psText + 1;
+          } while (iVar4 < (int)colorEscape);
         }
-        iVar7 = iVar7 + (int)param_6;
+        iVar6 = iVar6 + (int)colorEscape;
       }
-    } while (iVar7 < param_2);
+    } while (iVar6 < inputLen);
   }
-  if (param_4 <= (int)uVar6) {
-    param_3[(longlong)param_4 + -1] = '\0';
+  if (outputLen <= (int)uVar5) {
+    output[(longlong)outputLen + -1] = '\0';
     return;
   }
-  param_3[(int)uVar6] = '\0';
+  output[(int)uVar5] = '\0';
   return;
 }
 

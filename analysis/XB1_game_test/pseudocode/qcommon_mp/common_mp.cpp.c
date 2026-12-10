@@ -50,14 +50,14 @@ bool __cdecl Com_MP_GetShouldClientPause(void)
 // ptradd PTRSUB 14d2ae238 40 1
 // ptradd PTRSUB 14d2ae230 40 1
 
-void __cdecl Com_MP_SetShouldLocalServerPause(bool param_1)
+void __cdecl Com_MP_SetShouldLocalServerPause(bool value)
 
 {
   s_pauseServer = false;
   if ((((endgame_called != (dvar_t *)0x0) && ((endgame_called->current).integer == 0)) &&
       (allow_local_host_pause != (dvar_t *)0x0)) &&
      (s_pauseServer = false, (allow_local_host_pause->current).integer != 0)) {
-    s_pauseServer = param_1;
+    s_pauseServer = value;
   }
   return;
 }
@@ -65,7 +65,7 @@ void __cdecl Com_MP_SetShouldLocalServerPause(bool param_1)
 
 // 141424DE0  Com_MP_SetLocalServerPause  (qcommon_mp/common_mp.cpp:55)
 
-void __cdecl Com_MP_SetLocalServerPause(bool param_1)
+void __cdecl Com_MP_SetLocalServerPause(bool value)
 
 {
   return;

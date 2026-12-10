@@ -2,12 +2,12 @@
 
 // 14180BDE0  YEncIsCritical  (universal/com_encode.cpp:14)
 
-bool __cdecl YEncIsCritical(uchar param_1)
+bool __cdecl YEncIsCritical(uchar c)
 
 {
-  if (((0x3d < param_1) || ((0x2800002400002401U >> ((ulonglong)param_1 & 0x3f) & 1) == 0)) &&
-     ((0x36 < (byte)(param_1 + 0xa4) ||
-      ((0x40000800000001U >> ((ulonglong)(byte)(param_1 + 0xa4) & 0x3f) & 1) == 0)))) {
+  if (((0x3d < c) || ((0x2800002400002401U >> ((ulonglong)c & 0x3f) & 1) == 0)) &&
+     ((0x36 < (byte)(c + 0xa4) ||
+      ((0x40000800000001U >> ((ulonglong)(byte)(c + 0xa4) & 0x3f) & 1) == 0)))) {
     return false;
   }
   return true;
@@ -16,64 +16,64 @@ bool __cdecl YEncIsCritical(uchar param_1)
 
 // 14180BC10  Com_EncodeYEnc  (universal/com_encode.cpp:20)
 
-int __cdecl Com_EncodeYEnc(uchar *param_1,int param_2,char *param_3,int param_4)
+int __cdecl Com_EncodeYEnc(uchar *indata,int inlen,char *outdata,int outlen)
 
 {
   uchar uVar1;
   bool bVar2;
-  byte bVar3;
-  byte *pbVar4;
-  int iVar5;
-  char *pcVar6;
-  longlong lVar7;
+  byte c;
+  byte *pbVar3;
+  int iVar4;
+  char *fmt;
+  longlong lVar5;
   
-  iVar5 = 0;
-  pcVar6 = "%s";
-  if (0 < param_2) {
-    lVar7 = 0;
-    pbVar4 = (byte *)param_3;
+  iVar4 = 0;
+  fmt = "%s";
+  if (0 < inlen) {
+    lVar5 = 0;
+    pbVar3 = (byte *)outdata;
     do {
-      uVar1 = param_1[lVar7];
-      bVar3 = uVar1 + 0x2a;
-      if (((bVar3 < 0x3e) && ((0x2800002400002401U >> ((ulonglong)bVar3 & 0x3f) & 1) != 0)) ||
+      uVar1 = indata[lVar5];
+      c = uVar1 + 0x2a;
+      if (((c < 0x3e) && ((0x2800002400002401U >> ((ulonglong)c & 0x3f) & 1) != 0)) ||
          (((byte)(uVar1 - 0x32) < 0x37 &&
           ((0x40000800000001U >> ((ulonglong)(byte)(uVar1 - 0x32) & 0x3f) & 1) != 0)))) {
-        bVar3 = uVar1 + 0x6a;
-        iVar5 = iVar5 + 1;
-        if (iVar5 == param_4) goto LAB_14180bd73;
-        *pbVar4 = 0x3d;
-        pbVar4 = pbVar4 + 1;
+        c = uVar1 + 0x6a;
+        iVar4 = iVar4 + 1;
+        if (iVar4 == outlen) goto LAB_14180bd73;
+        *pbVar3 = 0x3d;
+        pbVar3 = pbVar3 + 1;
       }
-      iVar5 = iVar5 + 1;
-      if (iVar5 == param_4) {
+      iVar4 = iVar4 + 1;
+      if (iVar4 == outlen) {
 LAB_14180bd73:
-        *param_3 = '\0';
+        *outdata = '\0';
         return 0;
       }
-      bVar2 = YEncIsCritical(bVar3);
+      bVar2 = YEncIsCritical(c);
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_encode.cpp",0x31,
-                           ASSERT_TYPE_ASSERT,"(!YEncIsCritical( c ))",pcVar6);
+                           ASSERT_TYPE_ASSERT,"(!YEncIsCritical( c ))",fmt);
       }
-      *pbVar4 = bVar3;
-      lVar7 = lVar7 + 1;
-      pbVar4 = pbVar4 + 1;
-    } while (lVar7 < param_2);
+      *pbVar3 = c;
+      lVar5 = lVar5 + 1;
+      pbVar3 = pbVar3 + 1;
+    } while (lVar5 < inlen);
   }
-  if (iVar5 < param_4) {
-    param_3[iVar5] = '\0';
-    return iVar5;
+  if (iVar4 < outlen) {
+    outdata[iVar4] = '\0';
+    return iVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_encode.cpp",0x36,
-                     ASSERT_TYPE_ASSERT,"(len < outlen)",pcVar6);
+                     ASSERT_TYPE_ASSERT,"(len < outlen)",fmt);
 }
 
 
 // 14180BB70  Com_DecodeYEnc  (universal/com_encode.cpp:61)
 
-int __cdecl Com_DecodeYEnc(char *param_1,uchar *param_2,int param_3)
+int __cdecl Com_DecodeYEnc(char *indata,uchar *outdata,int outlen)
 
 {
   char cVar1;
@@ -83,7 +83,7 @@ int __cdecl Com_DecodeYEnc(char *param_1,uchar *param_2,int param_3)
   int iVar5;
   ulonglong uVar6;
   
-  cVar1 = *param_1;
+  cVar1 = *indata;
   bVar3 = false;
   uVar4 = 0;
   iVar5 = 0;
@@ -91,7 +91,7 @@ int __cdecl Com_DecodeYEnc(char *param_1,uchar *param_2,int param_3)
     uVar6 = uVar4;
     do {
       if ((bVar3) || (cVar1 != '=')) {
-        if (uVar4 == (longlong)param_3) {
+        if (uVar4 == (longlong)outlen) {
           return 0;
         }
         cVar2 = cVar1 + -0x40;
@@ -99,7 +99,7 @@ int __cdecl Com_DecodeYEnc(char *param_1,uchar *param_2,int param_3)
           cVar2 = cVar1;
         }
         uVar6 = (ulonglong)((int)uVar6 + 1);
-        param_2[uVar4] = cVar2 + 0xd6;
+        outdata[uVar4] = cVar2 + 0xd6;
         uVar4 = uVar4 + 1;
         bVar3 = false;
       }
@@ -107,8 +107,8 @@ int __cdecl Com_DecodeYEnc(char *param_1,uchar *param_2,int param_3)
         bVar3 = true;
       }
       iVar5 = (int)uVar6;
-      cVar1 = param_1[1];
-      param_1 = param_1 + 1;
+      cVar1 = indata[1];
+      indata = indata + 1;
     } while (cVar1 != '\0');
   }
   return iVar5;

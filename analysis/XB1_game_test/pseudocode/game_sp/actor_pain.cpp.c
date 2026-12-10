@@ -77,7 +77,7 @@ bool __thiscall AIScriptedInterface::ShouldIgnorePain(AIScriptedInterface *this)
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
   if (((this->m_pAI->combat).damageShield != false) &&
-     (level.time - (this->m_pAI->painDeath).iPainTime < 5000)) {
+     (::level.time - (this->m_pAI->painDeath).iPainTime < 5000)) {
     return true;
   }
   return false;
@@ -167,7 +167,7 @@ bool __thiscall AIScriptedInterface::IsFlashBanged(AIScriptedInterface *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Pain_Start(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::Pain_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   undefined4 in_register_00000014;
@@ -177,8 +177,8 @@ bool __thiscall AIScriptedInterface::Pain_Start(AIScriptedInterface *this,ai_sta
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_pain.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  (this->m_pAI->painDeath).iPainTime = level.time;
-  (**(code **)(this->_padding_ + 0xb0))(this,CONCAT44(in_register_00000014,param_1));
+  (this->m_pAI->painDeath).iPainTime = ::level.time;
+  (**(code **)(this->_padding_ + 0xb0))(this,CONCAT44(in_register_00000014,ePrevState));
   GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.pain,0);
   return true;
 }
@@ -206,7 +206,7 @@ bool __thiscall AIScriptedInterface::Pain_Start(AIScriptedInterface *this,ai_sta
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Pain_Finish(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::Pain_Finish(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   return;
@@ -263,7 +263,7 @@ actor_think_result_t __thiscall AIScriptedInterface::Pain_Think(AIScriptedInterf
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
   (**(code **)(this->_padding_ + 0x260))(this,"pain");
-  if ((this->m_pAI->painDeath).iPainTime < level.time) {
+  if ((this->m_pAI->painDeath).iPainTime < ::level.time) {
     iVar1 = IsAnimScriptAlive(this);
     if (iVar1 == 0) {
       this->m_pAI->bForceNextPathFindImmediate = true;
@@ -272,7 +272,7 @@ actor_think_result_t __thiscall AIScriptedInterface::Pain_Think(AIScriptedInterf
     }
   }
   iVar1 = EntHandle::isDefined((EntHandle *)(this->m_pAI->_padding_ + 0x40));
-  if ((iVar1 != 0) && (499 < level.time - (this->m_pAI->painDeath).iPainTime)) {
+  if ((iVar1 != 0) && (499 < ::level.time - (this->m_pAI->painDeath).iPainTime)) {
     Actor_BroadcastTeamEvent((sentient_s *)this->m_pAI->_padding_,AI_EV_PAIN);
     EntHandle::setEnt((EntHandle *)(this->m_pAI->_padding_ + 0x40),(gentity_s *)0x0);
   }
@@ -306,7 +306,8 @@ actor_think_result_t __thiscall AIScriptedInterface::Pain_Think(AIScriptedInterf
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Flashbanged_Start(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall
+AIScriptedInterface::Flashbanged_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   (**(code **)(this->_padding_ + 0xb0))();

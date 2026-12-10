@@ -181,7 +181,7 @@ void __thiscall OnlineTimeSeriesLog::CollectMetrics_Client(OnlineTimeSeriesLog *
         LVar6 = DWLobbyService::getStatus(this_01);
         if (LVar6 == CONNECTED) {
           LiveRegionInfo_GetCountryCodeString();
-          pcVar8 = va("lobby.%s.count");
+          pcVar8 = ::va("lobby.%s.count");
           WriteEventCounter(this,pcVar8,1);
           puVar9 = (undefined *)0x0;
           LiveRegionInfo_GetCountryCodeString();
@@ -200,7 +200,7 @@ void __thiscall OnlineTimeSeriesLog::CollectMetrics_Client(OnlineTimeSeriesLog *
           else {
             pcVar8 = "gamemode.no.%s.count";
           }
-          pcVar8 = va(pcVar8);
+          pcVar8 = ::va(pcVar8);
           WriteEventCounter(this,pcVar8,1);
           if (puVar9 != (undefined *)0x0) {
             bVar2 = Dvar_GetBool_Internal_DebugName
@@ -208,7 +208,7 @@ void __thiscall OnlineTimeSeriesLog::CollectMetrics_Client(OnlineTimeSeriesLog *
             if (bVar2) {
               LiveRegionInfo_GetCountryCodeString();
               Com_FrontEndScene_IsActive();
-              pcVar8 = va("game.private.%s.%s.%s.count");
+              pcVar8 = ::va("game.private.%s.%s.%s.count");
               WriteEventCounter(this,pcVar8,1);
               return;
             }
@@ -221,7 +221,7 @@ void __thiscall OnlineTimeSeriesLog::CollectMetrics_Client(OnlineTimeSeriesLog *
             else {
               pcVar8 = "game.online.%s.%s.%s.count";
             }
-            pcVar8 = va(pcVar8);
+            pcVar8 = ::va(pcVar8);
             WriteEventCounter(this,pcVar8,1);
           }
         }
@@ -255,16 +255,16 @@ void __thiscall OnlineTimeSeriesLog::Frame(OnlineTimeSeriesLog *this)
   uint uVar3;
   dvar_t *pdVar4;
   char cVar5;
-  bdStatus bVar6;
+  bdStatus status;
   DWServicesAccess *this_00;
-  DWGameMetrics *pDVar7;
+  DWGameMetrics *pDVar6;
+  ulonglong uVar7;
+  uint uVar9;
   ulonglong uVar8;
-  uint uVar10;
-  ulonglong uVar9;
   
   this_00 = DWServicesAccess::GetInstance();
-  pDVar7 = DWServicesAccess::GetGameMetrics(this_00);
-  cVar5 = (**(code **)pDVar7->_padding_)(pDVar7);
+  pDVar6 = DWServicesAccess::GetGameMetrics(this_00);
+  cVar5 = (**(code **)pDVar6->_padding_)(pDVar6);
   pdVar4 = DVARBOOL_online_matchmaking_using_metrics;
   if (cVar5 != '\0') {
     if (DVARBOOL_online_matchmaking_using_metrics == (dvar_t *)0x0) {
@@ -276,19 +276,19 @@ void __thiscall OnlineTimeSeriesLog::Frame(OnlineTimeSeriesLog *this)
     if (((pdVar4->current).enabled != false) &&
        (CollectMetrics_Client(this), this->m_httpInterface != (bdHTTP *)0x0)) {
       CheckForWriteBuffer(this);
-      uVar9 = 0xffffffffffffffff;
+      uVar8 = 0xffffffffffffffff;
       do {
-        uVar8 = uVar9 + 1;
-        lVar2 = uVar9 + 1;
-        uVar9 = uVar8;
+        uVar7 = uVar8 + 1;
+        lVar2 = uVar8 + 1;
+        uVar8 = uVar7;
       } while (this->m_outgoingBuffer1[lVar2] != '\0');
-      if (((int)uVar8 != 0) && (0.8 < (float)(uVar8 & 0xffffffff) * 1.5258789e-05)) {
+      if (((int)uVar7 != 0) && (0.8 < (float)(uVar7 & 0xffffffff) * 1.5258789e-05)) {
         Sys_EnterCriticalSection(CRITSECT_INFLUXDB);
         uVar1 = this->m_readyToSendOffset;
-        uVar10 = uVar1;
-        while ((uVar3 = uVar1, uVar10 < uVar1 + 2 &&
-               (uVar3 = uVar10, this->m_readyToSend[uVar10 & 1] != false))) {
-          uVar10 = uVar10 + 1;
+        uVar9 = uVar1;
+        while ((uVar3 = uVar1, uVar9 < uVar1 + 2 &&
+               (uVar3 = uVar9, this->m_readyToSend[uVar9 & 1] != false))) {
+          uVar9 = uVar9 + 1;
         }
         if (this->m_readyToSend[uVar3 & 1] == false) {
           Core_strcpy(this->m_inflightBuffer[uVar3 & 1],0x10000,this->m_outgoingBuffer1);
@@ -308,12 +308,12 @@ void __thiscall OnlineTimeSeriesLog::Frame(OnlineTimeSeriesLog *this)
                              ,0x3de,ASSERT_TYPE_ASSERT,"(m_httpInterface)","%s");
         }
         if (((this->m_isInFlight != false) && (this->m_httpInterface != (bdHTTP *)0x0)) &&
-           (bVar6 = (**(code **)(this->m_httpInterface->_padding_ + 0x58))(),
-           (bVar6 - BD_EMPTY & 0xfffffffd) != 0)) {
-          if (bVar6 != BD_DONE) {
+           (status = (**(code **)(this->m_httpInterface->_padding_ + 0x58))(),
+           (status - BD_EMPTY & 0xfffffffd) != 0)) {
+          if (status != BD_DONE) {
             (**(code **)(this->m_httpInterface->_padding_ + 0x70))();
             (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-            bdAuthHTTPUtility::getStatusCodeString(bVar6);
+            bdAuthHTTPUtility::getStatusCodeString(status);
             Com_Printf(0x19,
                        "OnlineTimeSeriesLog::PumpInflightBuffer : Failed to write HTTP buffer [%s] HTTP Code [%d] DW Error [%d]\n"
                       );
@@ -329,7 +329,7 @@ void __thiscall OnlineTimeSeriesLog::Frame(OnlineTimeSeriesLog *this)
 
 // 140BFA1E0  ControllerFrame  (online/online_logging_timeseries.cpp:289)
 
-void __thiscall OnlineTimeSeriesLog::ControllerFrame(OnlineTimeSeriesLog *this,int param_1)
+void __thiscall OnlineTimeSeriesLog::ControllerFrame(OnlineTimeSeriesLog *this,int controllerIndex)
 
 {
   return;
@@ -339,7 +339,8 @@ void __thiscall OnlineTimeSeriesLog::ControllerFrame(OnlineTimeSeriesLog *this,i
 // 140BFA7B0  OnSignedIn  (online/online_logging_timeseries.cpp:295)
 
 void __thiscall
-OnlineTimeSeriesLog::OnSignedIn(OnlineTimeSeriesLog *this,int param_1,GenericSignInState param_2)
+OnlineTimeSeriesLog::OnSignedIn
+          (OnlineTimeSeriesLog *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -349,7 +350,8 @@ OnlineTimeSeriesLog::OnSignedIn(OnlineTimeSeriesLog *this,int param_1,GenericSig
 // 140BFA7C0  OnSignedOut  (online/online_logging_timeseries.cpp:301)
 
 void __thiscall
-OnlineTimeSeriesLog::OnSignedOut(OnlineTimeSeriesLog *this,int param_1,GenericSignOutState param_2)
+OnlineTimeSeriesLog::OnSignedOut
+          (OnlineTimeSeriesLog *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -359,7 +361,7 @@ OnlineTimeSeriesLog::OnSignedOut(OnlineTimeSeriesLog *this,int param_1,GenericSi
 // 140BFA790  OnDisconnect  (online/online_logging_timeseries.cpp:307)
 
 void __thiscall
-OnlineTimeSeriesLog::OnDisconnect(OnlineTimeSeriesLog *this,ONLINE_DISCONNECT param_1)
+OnlineTimeSeriesLog::OnDisconnect(OnlineTimeSeriesLog *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -369,7 +371,7 @@ OnlineTimeSeriesLog::OnDisconnect(OnlineTimeSeriesLog *this,ONLINE_DISCONNECT pa
 // 140BFA900  RegisterLuaFunctions  (online/online_logging_timeseries.cpp:314)
 
 void __thiscall
-OnlineTimeSeriesLog::RegisterLuaFunctions(OnlineTimeSeriesLog *this,lua_State *param_1)
+OnlineTimeSeriesLog::RegisterLuaFunctions(OnlineTimeSeriesLog *this,lua_State *luaVM)
 
 {
   return;
@@ -378,7 +380,8 @@ OnlineTimeSeriesLog::RegisterLuaFunctions(OnlineTimeSeriesLog *this,lua_State *p
 
 // 140BFA7E0  OutputCurrentState  (online/online_logging_timeseries.cpp:321)
 
-void __thiscall OnlineTimeSeriesLog::OutputCurrentState(OnlineTimeSeriesLog *this,int param_1)
+void __thiscall
+OnlineTimeSeriesLog::OutputCurrentState(OnlineTimeSeriesLog *this,int controllerIndex)
 
 {
   return;
@@ -387,10 +390,10 @@ void __thiscall OnlineTimeSeriesLog::OutputCurrentState(OnlineTimeSeriesLog *thi
 
 // 140BF8DC0  Core_strcpy<65536>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<65536>(char (*param_1) [65536],char *param_2)
+void __cdecl Core_strcpy<65536>(char (*dest) [65536],char *src)
 
 {
-  Core_strcpy(*param_1,0x10000,param_2);
+  Core_strcpy(*dest,0x10000,src);
   return;
 }
 
@@ -398,10 +401,10 @@ void __cdecl Core_strcpy<65536>(char (*param_1) [65536],char *param_2)
 // 140BFACB0  WriteEventFloat  (online/online_logging_timeseries.cpp:328)
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventFloat(OnlineTimeSeriesLog *this,char *param_1,float param_2)
+OnlineTimeSeriesLog::WriteEventFloat(OnlineTimeSeriesLog *this,char *eventName,float value)
 
 {
-  WriteEventCounter(this,param_1,(uint)(longlong)param_2);
+  WriteEventCounter(this,eventName,(uint)(longlong)value);
   return;
 }
 
@@ -414,7 +417,7 @@ OnlineTimeSeriesLog::WriteEventFloat(OnlineTimeSeriesLog *this,char *param_1,flo
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventInt(OnlineTimeSeriesLog *this,char *param_1,int param_2)
+OnlineTimeSeriesLog::WriteEventInt(OnlineTimeSeriesLog *this,char *eventName,int value)
 
 {
   dvar_t *pdVar1;
@@ -423,14 +426,14 @@ OnlineTimeSeriesLog::WriteEventInt(OnlineTimeSeriesLog *this,char *param_1,int p
   int iVar4;
   DWServicesAccess *pDVar5;
   DWGameMetrics *pDVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 timestamp;
+  char *fmt;
   undefined1 auStackY_128 [32];
   char acStack_e8 [208];
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x15b,ASSERT_TYPE_ASSERT,"(eventName)","%s");
@@ -453,23 +456,23 @@ OnlineTimeSeriesLog::WriteEventInt(OnlineTimeSeriesLog *this,char *param_1,int p
       DWServicesAccess::GetTitleID(pDVar5);
       iVar4 = Com_sprintf_truncate(acStack_e8,200,"iw8.%d.%s.%s.%s");
       if (iVar4 < 0) {
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to inadequate preamble buffer size.\n"
         ;
       }
       else {
-        uVar7 = Online_GetEpochTimeFromAuth_s();
+        timestamp = Online_GetEpochTimeFromAuth_s();
         pDVar5 = DWServicesAccess::GetInstance();
         pDVar6 = DWServicesAccess::GetGameMetrics(pDVar5);
-        bVar3 = DWGameMetrics::counter(pDVar6,uVar7,acStack_e8,(double)(uint)param_2);
+        bVar3 = DWGameMetrics::counter(pDVar6,timestamp,acStack_e8,(double)(uint)value);
         if (bVar3) {
           return;
         }
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to failure in game metrics.\n"
         ;
       }
-      Com_Printf(0x19,pcVar8);
+      Com_Printf(0x19,fmt);
     }
   }
   return;
@@ -484,7 +487,7 @@ OnlineTimeSeriesLog::WriteEventInt(OnlineTimeSeriesLog *this,char *param_1,int p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventUInt(OnlineTimeSeriesLog *this,char *param_1,uint param_2)
+OnlineTimeSeriesLog::WriteEventUInt(OnlineTimeSeriesLog *this,char *eventName,uint value)
 
 {
   dvar_t *pdVar1;
@@ -493,14 +496,14 @@ OnlineTimeSeriesLog::WriteEventUInt(OnlineTimeSeriesLog *this,char *param_1,uint
   int iVar4;
   DWServicesAccess *pDVar5;
   DWGameMetrics *pDVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 timestamp;
+  char *fmt;
   undefined1 auStackY_128 [32];
   char acStack_e8 [208];
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x15b,ASSERT_TYPE_ASSERT,"(eventName)","%s");
@@ -523,23 +526,23 @@ OnlineTimeSeriesLog::WriteEventUInt(OnlineTimeSeriesLog *this,char *param_1,uint
       DWServicesAccess::GetTitleID(pDVar5);
       iVar4 = Com_sprintf_truncate(acStack_e8,200,"iw8.%d.%s.%s.%s");
       if (iVar4 < 0) {
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to inadequate preamble buffer size.\n"
         ;
       }
       else {
-        uVar7 = Online_GetEpochTimeFromAuth_s();
+        timestamp = Online_GetEpochTimeFromAuth_s();
         pDVar5 = DWServicesAccess::GetInstance();
         pDVar6 = DWServicesAccess::GetGameMetrics(pDVar5);
-        bVar3 = DWGameMetrics::counter(pDVar6,uVar7,acStack_e8,(double)param_2);
+        bVar3 = DWGameMetrics::counter(pDVar6,timestamp,acStack_e8,(double)value);
         if (bVar3) {
           return;
         }
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to failure in game metrics.\n"
         ;
       }
-      Com_Printf(0x19,pcVar8);
+      Com_Printf(0x19,fmt);
     }
   }
   return;
@@ -554,7 +557,7 @@ OnlineTimeSeriesLog::WriteEventUInt(OnlineTimeSeriesLog *this,char *param_1,uint
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventCounter(OnlineTimeSeriesLog *this,char *param_1,uint param_2)
+OnlineTimeSeriesLog::WriteEventCounter(OnlineTimeSeriesLog *this,char *eventName,uint value)
 
 {
   dvar_t *pdVar1;
@@ -563,14 +566,14 @@ OnlineTimeSeriesLog::WriteEventCounter(OnlineTimeSeriesLog *this,char *param_1,u
   int iVar4;
   DWServicesAccess *pDVar5;
   DWGameMetrics *pDVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 timestamp;
+  char *fmt;
   undefined1 auStackY_128 [32];
   char local_e8 [208];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x15b,ASSERT_TYPE_ASSERT,"(eventName)","%s");
@@ -593,23 +596,23 @@ OnlineTimeSeriesLog::WriteEventCounter(OnlineTimeSeriesLog *this,char *param_1,u
       DWServicesAccess::GetTitleID(pDVar5);
       iVar4 = Com_sprintf_truncate(local_e8,200,"iw8.%d.%s.%s.%s");
       if (iVar4 < 0) {
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to inadequate preamble buffer size.\n"
         ;
       }
       else {
-        uVar7 = Online_GetEpochTimeFromAuth_s();
+        timestamp = Online_GetEpochTimeFromAuth_s();
         pDVar5 = DWServicesAccess::GetInstance();
         pDVar6 = DWServicesAccess::GetGameMetrics(pDVar5);
-        bVar3 = DWGameMetrics::counter(pDVar6,uVar7,local_e8,(double)param_2);
+        bVar3 = DWGameMetrics::counter(pDVar6,timestamp,local_e8,(double)value);
         if (bVar3) {
           return;
         }
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to failure in game metrics.\n"
         ;
       }
-      Com_Printf(0x19,pcVar8);
+      Com_Printf(0x19,fmt);
     }
   }
   return;
@@ -624,7 +627,7 @@ OnlineTimeSeriesLog::WriteEventCounter(OnlineTimeSeriesLog *this,char *param_1,u
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventGauge(OnlineTimeSeriesLog *this,char *param_1,uint param_2)
+OnlineTimeSeriesLog::WriteEventGauge(OnlineTimeSeriesLog *this,char *eventName,uint value)
 
 {
   dvar_t *pdVar1;
@@ -633,14 +636,14 @@ OnlineTimeSeriesLog::WriteEventGauge(OnlineTimeSeriesLog *this,char *param_1,uin
   int iVar4;
   DWServicesAccess *pDVar5;
   DWGameMetrics *pDVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 timestamp;
+  char *fmt;
   undefined1 auStackY_128 [32];
   char local_e8 [208];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x187,ASSERT_TYPE_ASSERT,"(eventName)","%s");
@@ -663,23 +666,23 @@ OnlineTimeSeriesLog::WriteEventGauge(OnlineTimeSeriesLog *this,char *param_1,uin
       DWServicesAccess::GetTitleID(pDVar5);
       iVar4 = Com_sprintf_truncate(local_e8,200,"iw8.%d.%s.%s.%s");
       if (iVar4 < 0) {
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to inadequate preamble buffer size.\n"
         ;
       }
       else {
-        uVar7 = Online_GetEpochTimeFromAuth_s();
+        timestamp = Online_GetEpochTimeFromAuth_s();
         pDVar5 = DWServicesAccess::GetInstance();
         pDVar6 = DWServicesAccess::GetGameMetrics(pDVar5);
-        bVar3 = DWGameMetrics::gauge(pDVar6,uVar7,local_e8,(double)param_2);
+        bVar3 = DWGameMetrics::gauge(pDVar6,timestamp,local_e8,(double)value);
         if (bVar3) {
           return;
         }
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to failure in game metrics.\n"
         ;
       }
-      Com_Printf(0x19,pcVar8);
+      Com_Printf(0x19,fmt);
     }
   }
   return;
@@ -694,7 +697,7 @@ OnlineTimeSeriesLog::WriteEventGauge(OnlineTimeSeriesLog *this,char *param_1,uin
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventTiming(OnlineTimeSeriesLog *this,char *param_1,float param_2)
+OnlineTimeSeriesLog::WriteEventTiming(OnlineTimeSeriesLog *this,char *eventName,float timingValue)
 
 {
   dvar_t *pdVar1;
@@ -703,14 +706,14 @@ OnlineTimeSeriesLog::WriteEventTiming(OnlineTimeSeriesLog *this,char *param_1,fl
   int iVar4;
   DWServicesAccess *pDVar5;
   DWGameMetrics *pDVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 timestamp;
+  char *fmt;
   undefined1 auStackY_138 [32];
   char local_f8 [208];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x1b3,ASSERT_TYPE_ASSERT,"(eventName)","%s");
@@ -733,23 +736,23 @@ OnlineTimeSeriesLog::WriteEventTiming(OnlineTimeSeriesLog *this,char *param_1,fl
       DWServicesAccess::GetTitleID(pDVar5);
       iVar4 = Com_sprintf_truncate(local_f8,200,"iw8.%d.%s.%s.%s");
       if (iVar4 < 0) {
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to inadequate preamble buffer size.\n"
         ;
       }
       else {
-        uVar7 = Online_GetEpochTimeFromAuth_s();
+        timestamp = Online_GetEpochTimeFromAuth_s();
         pDVar5 = DWServicesAccess::GetInstance();
         pDVar6 = DWServicesAccess::GetGameMetrics(pDVar5);
-        bVar3 = DWGameMetrics::timing(pDVar6,uVar7,local_f8,(double)param_2);
+        bVar3 = DWGameMetrics::timing(pDVar6,timestamp,local_f8,(double)timingValue);
         if (bVar3) {
           return;
         }
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to failure in game metrics.\n"
         ;
       }
-      Com_Printf(0x19,pcVar8);
+      Com_Printf(0x19,fmt);
     }
   }
   return;
@@ -764,7 +767,7 @@ OnlineTimeSeriesLog::WriteEventTiming(OnlineTimeSeriesLog *this,char *param_1,fl
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineTimeSeriesLog::WriteEventSet(OnlineTimeSeriesLog *this,char *param_1,float param_2)
+OnlineTimeSeriesLog::WriteEventSet(OnlineTimeSeriesLog *this,char *eventName,float value)
 
 {
   dvar_t *pdVar1;
@@ -773,14 +776,14 @@ OnlineTimeSeriesLog::WriteEventSet(OnlineTimeSeriesLog *this,char *param_1,float
   int iVar4;
   DWServicesAccess *pDVar5;
   DWGameMetrics *pDVar6;
-  ulong64 uVar7;
-  char *pcVar8;
+  ulong64 timestamp;
+  char *fmt;
   undefined1 auStackY_138 [32];
   char local_f8 [208];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x1df,ASSERT_TYPE_ASSERT,"(eventName)","%s");
@@ -803,23 +806,23 @@ OnlineTimeSeriesLog::WriteEventSet(OnlineTimeSeriesLog *this,char *param_1,float
       DWServicesAccess::GetTitleID(pDVar5);
       iVar4 = Com_sprintf_truncate(local_f8,200,"iw8.%d.%s.%s.%s");
       if (iVar4 < 0) {
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to inadequate preamble buffer size.\n"
         ;
       }
       else {
-        uVar7 = Online_GetEpochTimeFromAuth_s();
+        timestamp = Online_GetEpochTimeFromAuth_s();
         pDVar5 = DWServicesAccess::GetInstance();
         pDVar6 = DWServicesAccess::GetGameMetrics(pDVar5);
-        bVar3 = DWGameMetrics::set(pDVar6,uVar7,local_f8,(double)param_2);
+        bVar3 = DWGameMetrics::set(pDVar6,timestamp,local_f8,(double)value);
         if (bVar3) {
           return;
         }
-        pcVar8 = 
+        fmt = 
         "OnlineTimeSeriesLog::WriteEventUInt - failed to write %s due to failure in game metrics.\n"
         ;
       }
-      Com_Printf(0x19,pcVar8);
+      Com_Printf(0x19,fmt);
     }
   }
   return;
@@ -830,7 +833,8 @@ OnlineTimeSeriesLog::WriteEventSet(OnlineTimeSeriesLog *this,char *param_1,float
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-ulong64 __thiscall OnlineTimeSeriesLog::BeginMeasurement(OnlineTimeSeriesLog *this,char *param_1)
+ulong64 __thiscall
+OnlineTimeSeriesLog::BeginMeasurement(OnlineTimeSeriesLog *this,char *measurementName)
 
 {
   bool bVar1;
@@ -850,7 +854,7 @@ ulong64 __thiscall OnlineTimeSeriesLog::BeginMeasurement(OnlineTimeSeriesLog *th
         Sys_LeaveCriticalSection(CRITSECT_INFLUXDB);
         DLog_CreateContext(&this->m_measurements[(int)uVar2].m_context,0,
                            this->m_measurements[(int)uVar2].m_contextBuffer,0x2000);
-        bVar1 = DLog_BeginEvent(&this->m_measurements[(int)uVar2].m_context,param_1);
+        bVar1 = DLog_BeginEvent(&this->m_measurements[(int)uVar2].m_context,measurementName);
         if (bVar1) {
           pcVar3 = OnlineBootId::GetBootIdString();
           AddMetaTag(this,(ulong64)ptVar5,"boot_guid",pcVar3);
@@ -882,27 +886,27 @@ ulong64 __thiscall OnlineTimeSeriesLog::BeginMeasurement(OnlineTimeSeriesLog *th
 
 void __thiscall
 OnlineTimeSeriesLog::AddMetaTag
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,char *param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *tagName,char *valueName)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x237,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x238,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) != '\0') {
+  if (*(char *)(measurementHandle + 0x2170) != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x239,ASSERT_TYPE_ASSERT,"(!measurement->m_break)","%s");
   }
-  bVar1 = DLog_String((DLogContext *)(param_1 + 8),param_2,param_3,false);
+  bVar1 = DLog_String((DLogContext *)(measurementHandle + 8),tagName,valueName,false);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write MetaTag %s value %s to DLog context\n");
   }
@@ -914,29 +918,29 @@ OnlineTimeSeriesLog::AddMetaTag
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,int param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,int value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x24e,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x24f,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_Int32((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_Int32((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -948,29 +952,29 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,uint param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,uint value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x268,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x269,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_UInt32((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_UInt32((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -982,29 +986,29 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,ushort param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,ushort value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x282,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x283,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_UInt16((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_UInt16((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -1016,29 +1020,29 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,uchar param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,uchar value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x29c,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x29d,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_UInt8((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_UInt8((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -1050,29 +1054,29 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,ulong64 param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,ulong64 value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x2b6,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x2b7,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_UInt64((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_UInt64((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -1084,34 +1088,34 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,float param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,float value)
 
 {
   bool bVar1;
   undefined1 in_register_000012c4 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,param_3));
-  if (param_1 == 0) {
+  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,value));
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x2d0,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x2d1,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
-    param_3 = auVar2._0_4_;
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
+    value = auVar2._0_4_;
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
-      param_3 = auVar2._0_4_;
+      value = auVar2._0_4_;
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_Float32((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_Float32((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -1123,29 +1127,29 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,char *param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,char *value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x2ea,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x2eb,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_String((DLogContext *)(param_1 + 8),param_2,param_3,false);
+  bVar1 = DLog_String((DLogContext *)(measurementHandle + 8),fieldName,value,false);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -1157,29 +1161,29 @@ OnlineTimeSeriesLog::AddFieldValue
 
 void __thiscall
 OnlineTimeSeriesLog::AddFieldValue
-          (OnlineTimeSeriesLog *this,ulong64 param_1,char *param_2,bool param_3)
+          (OnlineTimeSeriesLog *this,ulong64 measurementHandle,char *fieldName,bool value)
 
 {
   bool bVar1;
   
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x304,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,0x305,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  if (*(char *)(param_1 + 0x2170) == '\0') {
-    bVar1 = DLog_Break((DLogContext *)(param_1 + 8));
+  if (*(char *)(measurementHandle + 0x2170) == '\0') {
+    bVar1 = DLog_Break((DLogContext *)(measurementHandle + 8));
     if (!bVar1) {
       Com_PrintWarning(0x19,"Failed to write Influx break before Field %s to DLog context\n");
     }
-    *(undefined1 *)(param_1 + 0x2170) = 1;
+    *(undefined1 *)(measurementHandle + 0x2170) = 1;
   }
-  bVar1 = DLog_Bool((DLogContext *)(param_1 + 8),param_2,param_3);
+  bVar1 = DLog_Bool((DLogContext *)(measurementHandle + 8),fieldName,value);
   if (!bVar1) {
     Com_PrintWarning(0x19,"Failed to write Field %s to DLog context\n");
   }
@@ -1189,23 +1193,24 @@ OnlineTimeSeriesLog::AddFieldValue
 
 // 140BFA1F0  EndMeasurement  (online/online_logging_timeseries.cpp:796)
 
-void __thiscall OnlineTimeSeriesLog::EndMeasurement(OnlineTimeSeriesLog *this,ulong64 param_1)
+void __thiscall
+OnlineTimeSeriesLog::EndMeasurement(OnlineTimeSeriesLog *this,ulong64 measurementHandle)
 
 {
-  if (param_1 == 0) {
+  if (measurementHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,799,ASSERT_TYPE_ASSERT,"(measurement)","%s");
   }
-  if (*(char *)param_1 == '\0') {
+  if (*(char *)measurementHandle == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_logging_timeseries.cpp"
                        ,800,ASSERT_TYPE_ASSERT,"(measurement->m_inUse)","%s");
   }
-  DLog_EndEvent((DLogContext *)(param_1 + 8));
-  DLog_RecordContext((DLogContext *)(param_1 + 8));
-  *(undefined1 *)(param_1 + 0x2170) = 0;
-  *(undefined1 *)param_1 = 0;
+  DLog_EndEvent((DLogContext *)(measurementHandle + 8));
+  DLog_RecordContext((DLogContext *)(measurementHandle + 8));
+  *(undefined1 *)(measurementHandle + 0x2170) = 0;
+  *(undefined1 *)measurementHandle = 0;
   return;
 }
 
@@ -1216,7 +1221,7 @@ void __thiscall OnlineTimeSeriesLog::EndMeasurement(OnlineTimeSeriesLog *this,ul
 
 bool __thiscall
 OnlineTimeSeriesLog::AssemblePreamble
-          (OnlineTimeSeriesLog *this,char *param_1,char *param_2,uint param_3)
+          (OnlineTimeSeriesLog *this,char *eventName,char *resultBuffer,uint lenResultBuffer)
 
 {
   int iVar1;
@@ -1226,7 +1231,7 @@ OnlineTimeSeriesLog::AssemblePreamble
   DWServicesAccess::GetEnvironmentString(pDVar2);
   pDVar2 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar2);
-  iVar1 = Com_sprintf_truncate(param_2,(ulonglong)param_3,"iw8.%d.%s.%s.%s");
+  iVar1 = Com_sprintf_truncate(resultBuffer,(ulonglong)lenResultBuffer,"iw8.%d.%s.%s.%s");
   return -1 < iVar1;
 }
 
@@ -1234,7 +1239,8 @@ OnlineTimeSeriesLog::AssemblePreamble
 // 140BFA2D0  FlushInfluxDBMeasurement  (online/online_logging_timeseries.cpp:829)
 
 bool __thiscall
-OnlineTimeSeriesLog::FlushInfluxDBMeasurement(OnlineTimeSeriesLog *this,tInfluxMeasurement *param_1)
+OnlineTimeSeriesLog::FlushInfluxDBMeasurement
+          (OnlineTimeSeriesLog *this,tInfluxMeasurement *measurement)
 
 {
   return false;
@@ -1245,7 +1251,7 @@ OnlineTimeSeriesLog::FlushInfluxDBMeasurement(OnlineTimeSeriesLog *this,tInfluxM
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall OnlineTimeSeriesLog::WriteBuffer(OnlineTimeSeriesLog *this,char *param_1)
+bool __thiscall OnlineTimeSeriesLog::WriteBuffer(OnlineTimeSeriesLog *this,char *bufferToSend)
 
 {
   uint uVar1;
@@ -1265,10 +1271,10 @@ bool __thiscall OnlineTimeSeriesLog::WriteBuffer(OnlineTimeSeriesLog *this,char 
     Com_Printf(0x19,"WriteBuffer - Something has gone wrong! [%u,%u] is in flight = %u\n");
   }
   else {
-    Core_strcpy(this->m_inflightBuffer[uVar2 & 1],0x10000,param_1);
+    Core_strcpy(this->m_inflightBuffer[uVar2 & 1],0x10000,bufferToSend);
     this->m_readyToSend[uVar2 & 1] = true;
     this->m_readyToSendOffset = this->m_readyToSendOffset + 1;
-    memset(param_1,0,0x10000);
+    memset(bufferToSend,0,0x10000);
   }
   Sys_LeaveCriticalSection(CRITSECT_INFLUXDB);
   return !bVar4;
@@ -1313,24 +1319,24 @@ LAB_140bf9ce0:
       uVar4 = (ulonglong)_tls_index;
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x6ec) <
            DAT_14a2683fc) && (_Init_thread_header(&DAT_14a2683fc), DAT_14a2683fc == -1)) {
-        bdSocket::bdSocket(&socket);
+        bdSocket::bdSocket(&::socket);
         atexit(`OnlineTimeSeriesLog::WriteInflightBufferToUDP'::__l2::
                _dynamic_atexit_destructor_for__socket__);
         _Init_thread_footer(&DAT_14a2683fc);
       }
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x6ec) <
            DAT_14a2684c8) && (_Init_thread_header(&DAT_14a2684c8), DAT_14a2684c8 == -1)) {
-        bdAddr::bdAddr(&addr,destAddress);
+        bdAddr::bdAddr(&::addr,destAddress);
         _Init_thread_footer(&DAT_14a2684c8);
       }
       if ((bSocketCreated == false) &&
-         (bSocketCreated = bdSocket::create(&socket,false,true,true), !bSocketCreated))
+         (bSocketCreated = bdSocket::create(&::socket,false,true,true), !bSocketCreated))
       goto LAB_140bf9e32;
       lVar5 = -1;
       do {
         lVar5 = lVar5 + 1;
       } while (this->m_inflightBuffer[uVar7][lVar5] != '\0');
-      iVar3 = bdSocket::sendTo(&socket,&addr,this->m_inflightBuffer + uVar7,(uint)lVar5);
+      iVar3 = bdSocket::sendTo(&::socket,&::addr,this->m_inflightBuffer + uVar7,(uint)lVar5);
       if (iVar3 < 0) {
         Com_PrintError(0x19,"WriteInflightBufferToUDP - failed with error %i\n");
 LAB_140bf9e32:
@@ -1354,7 +1360,7 @@ code_r0x000140bf9cef:
 // 140BFB340  WriteInflightBufferToHTTPS  (online/online_logging_timeseries.cpp:948)
 
 bool __thiscall
-OnlineTimeSeriesLog::WriteInflightBufferToHTTPS(OnlineTimeSeriesLog *this,char *param_1)
+OnlineTimeSeriesLog::WriteInflightBufferToHTTPS(OnlineTimeSeriesLog *this,char *bufferToSend)
 
 {
   bdHTTP *pbVar1;
@@ -1386,8 +1392,8 @@ OnlineTimeSeriesLog::WriteInflightBufferToHTTPS(OnlineTimeSeriesLog *this,char *
     lVar5 = -1;
     do {
       lVar5 = lVar5 + 1;
-    } while (param_1[lVar5] != '\0');
-    bdHTTP::setUploadData(this->m_httpInterface,param_1,(uint)lVar5);
+    } while (bufferToSend[lVar5] != '\0');
+    bdHTTP::setUploadData(this->m_httpInterface,bufferToSend,(uint)lVar5);
     bdHTTP::setDownloadBuffer(this->m_httpInterface,this->m_responseBuffer,0x400);
     iVar4 = (**(code **)(this->m_httpInterface->_padding_ + 0x50))();
     if (iVar4 == 3) {
@@ -1411,16 +1417,16 @@ OnlineTimeSeriesLog::WriteInflightBufferToHTTPS(OnlineTimeSeriesLog *this,char *
 void __thiscall OnlineTimeSeriesLog::PumpInflightBuffer(OnlineTimeSeriesLog *this)
 
 {
-  bdStatus bVar1;
+  bdStatus status;
   
   if (this->m_httpInterface != (bdHTTP *)0x0) {
     if (((this->m_isInFlight != false) && (this->m_httpInterface != (bdHTTP *)0x0)) &&
-       (bVar1 = (**(code **)(this->m_httpInterface->_padding_ + 0x58))(),
-       (bVar1 - BD_EMPTY & 0xfffffffd) != 0)) {
-      if (bVar1 != BD_DONE) {
+       (status = (**(code **)(this->m_httpInterface->_padding_ + 0x58))(),
+       (status - BD_EMPTY & 0xfffffffd) != 0)) {
+      if (status != BD_DONE) {
         (**(code **)(this->m_httpInterface->_padding_ + 0x70))();
         (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-        bdAuthHTTPUtility::getStatusCodeString(bVar1);
+        bdAuthHTTPUtility::getStatusCodeString(status);
         Com_Printf(0x19,
                    "OnlineTimeSeriesLog::PumpInflightBuffer : Failed to write HTTP buffer [%s] HTTP Code [%d] DW Error [%d]\n"
                   );
@@ -1444,7 +1450,7 @@ void __thiscall OnlineTimeSeriesLog::PumpInflightBuffer(OnlineTimeSeriesLog *thi
 // global bSocketCreated 14a268400 HighGlobal bool (1)
 
 bool __thiscall
-OnlineTimeSeriesLog::WriteInflightBufferToUDP(OnlineTimeSeriesLog *this,char *param_1)
+OnlineTimeSeriesLog::WriteInflightBufferToUDP(OnlineTimeSeriesLog *this,char *bufferToSend)
 
 {
   int iVar1;
@@ -1454,23 +1460,23 @@ OnlineTimeSeriesLog::WriteInflightBufferToUDP(OnlineTimeSeriesLog *this,char *pa
   uVar2 = (ulonglong)_tls_index;
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x6ec) <
        DAT_14a2683fc) && (_Init_thread_header(&DAT_14a2683fc), DAT_14a2683fc == -1)) {
-    bdSocket::bdSocket(&socket);
+    bdSocket::bdSocket(&::socket);
     atexit(`OnlineTimeSeriesLog::WriteInflightBufferToUDP'::__l2::
            _dynamic_atexit_destructor_for__socket__);
     _Init_thread_footer(&DAT_14a2683fc);
   }
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x6ec) <
        DAT_14a2684c8) && (_Init_thread_header(&DAT_14a2684c8), DAT_14a2684c8 == -1)) {
-    bdAddr::bdAddr(&addr,destAddress);
+    bdAddr::bdAddr(&::addr,destAddress);
     _Init_thread_footer(&DAT_14a2684c8);
   }
   if ((bSocketCreated != false) ||
-     (bSocketCreated = bdSocket::create(&socket,false,true,true), bSocketCreated)) {
+     (bSocketCreated = bdSocket::create(&::socket,false,true,true), bSocketCreated)) {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
-    iVar1 = bdSocket::sendTo(&socket,&addr,param_1,(uint)lVar3);
+    } while (bufferToSend[lVar3] != '\0');
+    iVar1 = bdSocket::sendTo(&::socket,&::addr,bufferToSend,(uint)lVar3);
     if (-1 < iVar1) {
       this->m_isInFlight = false;
       return true;
@@ -1539,7 +1545,7 @@ void __cdecl
           (void)
 
 {
-  bdSocket::~bdSocket(&socket);
+  bdSocket::~bdSocket(&::socket);
   return;
 }
 

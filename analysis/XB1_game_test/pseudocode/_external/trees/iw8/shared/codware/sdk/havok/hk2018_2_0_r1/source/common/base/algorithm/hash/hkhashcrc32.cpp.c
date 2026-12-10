@@ -2,16 +2,16 @@
 
 // 142C18BC0  appendCrc32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashcrc32.cpp:80)
 
-uint __cdecl hkHash::appendCrc32(uint param_1,void *param_2,long64 param_3)
+uint __cdecl hkHash::appendCrc32(uint crc,void *data,long64 dataSize)
 
 {
   byte bVar1;
   uint uVar2;
   
-  uVar2 = ~param_1;
-  for (; param_3 != 0; param_3 = param_3 + -1) {
-    bVar1 = *(byte *)param_2;
-    param_2 = (void *)((longlong)param_2 + 1);
+  uVar2 = ~crc;
+  for (; dataSize != 0; dataSize = dataSize + -1) {
+    bVar1 = *(byte *)data;
+    data = (void *)((longlong)data + 1);
     uVar2 = _crc32LookupTable[(byte)(bVar1 ^ (byte)uVar2)] ^ uVar2 >> 8;
   }
   return ~uVar2;
@@ -20,18 +20,18 @@ uint __cdecl hkHash::appendCrc32(uint param_1,void *param_2,long64 param_3)
 
 // 142C18B60  appendCrc32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashcrc32.cpp:95)
 
-uint __cdecl hkHash::appendCrc32(uint param_1,char *param_2)
+uint __cdecl hkHash::appendCrc32(uint crc,char *zeroTerminatedString)
 
 {
   byte bVar1;
   uint uVar2;
   
-  uVar2 = ~param_1;
-  bVar1 = *param_2;
+  uVar2 = ~crc;
+  bVar1 = *zeroTerminatedString;
   while (bVar1 != 0) {
-    param_2 = param_2 + 1;
+    zeroTerminatedString = zeroTerminatedString + 1;
     uVar2 = _crc32LookupTable[(byte)(bVar1 ^ (byte)uVar2)] ^ uVar2 >> 8;
-    bVar1 = *param_2;
+    bVar1 = *zeroTerminatedString;
   }
   return ~uVar2;
 }
@@ -39,30 +39,30 @@ uint __cdecl hkHash::appendCrc32(uint param_1,char *param_2)
 
 // 142C18C70  computeCrc32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashcrc32.cpp:112)
 
-uint __cdecl hkHash::computeCrc32(void *param_1,long64 param_2)
+uint __cdecl hkHash::computeCrc32(void *data,long64 dataSize)
 
 {
   uint uVar1;
   
-  uVar1 = appendCrc32(0,param_1,param_2);
+  uVar1 = appendCrc32(0,data,dataSize);
   return uVar1;
 }
 
 
 // 142C18C20  computeCrc32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashcrc32.cpp:118)
 
-uint __cdecl hkHash::computeCrc32(char *param_1)
+uint __cdecl hkHash::computeCrc32(char *zeroTerminatedString)
 
 {
   byte bVar1;
   uint uVar2;
   
   uVar2 = 0xffffffff;
-  bVar1 = *param_1;
+  bVar1 = *zeroTerminatedString;
   while (bVar1 != 0) {
-    param_1 = param_1 + 1;
+    zeroTerminatedString = zeroTerminatedString + 1;
     uVar2 = _crc32LookupTable[((ulonglong)bVar1 ^ (ulonglong)uVar2) & 0xff] ^ uVar2 >> 8;
-    bVar1 = *param_1;
+    bVar1 = *zeroTerminatedString;
   }
   return ~uVar2;
 }

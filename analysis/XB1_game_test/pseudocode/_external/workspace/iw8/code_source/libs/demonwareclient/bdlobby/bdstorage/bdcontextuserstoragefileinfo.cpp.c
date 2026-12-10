@@ -49,7 +49,7 @@ bdContextUserStorageFileInfo::~bdContextUserStorageFileInfo(bdContextUserStorage
 
 bool __thiscall
 bdContextUserStorageFileInfo::deserialize
-          (bdContextUserStorageFileInfo *this,bdReference<bdByteBuffer> param_1)
+          (bdContextUserStorageFileInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -59,16 +59,15 @@ bdContextUserStorageFileInfo::deserialize
   bool local_res18 [8];
   longlong local_res20;
   
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileSize);
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileSize);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_createTime)
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_createTime);
+    if (!bVar4) goto LAB_14369d7db;
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_modifedTime)
     ;
     if (!bVar4) goto LAB_14369d7db;
-    bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_modifedTime);
-    if (!bVar4) goto LAB_14369d7db;
     local_res18[0] = false;
-    bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+    bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res18);
     if (!bVar4) goto LAB_14369d7e0;
     bVar4 = true;
   }
@@ -80,7 +79,7 @@ LAB_14369d7e0:
   }
   this->m_visibility = (uint)(local_res18[0] != false);
   if (bVar4) {
-    local_res20 = (param_1.m_ptr)->_padding_;
+    local_res20 = (buffer.m_ptr)->_padding_;
     if (local_res20 != 0) {
       LOCK();
       *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
@@ -89,7 +88,7 @@ LAB_14369d7e0:
     bVar4 = ContextSerialization::readUserID((bdByteBuffer *)&local_res20,&this->m_ownerID);
     if (bVar4) {
       bVar4 = bdByteBuffer::readString
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_fileName,0x80);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_fileName,0x80);
       if (bVar4) {
         bVar4 = true;
         goto LAB_14369d839;
@@ -98,18 +97,18 @@ LAB_14369d7e0:
   }
   bVar4 = false;
 LAB_14369d839:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

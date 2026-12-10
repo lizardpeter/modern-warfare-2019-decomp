@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14035E470  Com_sprintf<128>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<128>(char (*param_1) [128],char *param_2)
+int __cdecl Com_sprintf<128>(char (*dest) [128],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x80,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x80,fmt,local_res18);
   return iVar1;
 }
 
@@ -34,8 +34,8 @@ int __cdecl Com_sprintf<128>(char (*param_1) [128],char *param_2)
 
 bool __thiscall
 BgVehicleComponentGoStraightTo::Setup
-          (BgVehicleComponentGoStraightTo *this,BGVehicles *param_1,
-          VehiclePhysicsComponentId param_2)
+          (BgVehicleComponentGoStraightTo *this,BGVehicles *vehicleSystem,
+          VehiclePhysicsComponentId id)
 
 {
   float fVar1;
@@ -43,7 +43,7 @@ BgVehicleComponentGoStraightTo::Setup
   vec3_t *pvVar3;
   BgVehiclePhysics *this_00;
   
-  BgVehiclePhysicsComponent::Setup((BgVehiclePhysicsComponent *)this,param_1,param_2);
+  BgVehiclePhysicsComponent::Setup((BgVehiclePhysicsComponent *)this,vehicleSystem,id);
   this->m_endOnGoal = true;
   this->m_notifyOnGoal = true;
   pvVar3 = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
@@ -108,7 +108,7 @@ void __thiscall BgVehicleComponentGoStraightTo::Reset(BgVehicleComponentGoStraig
 
 void __thiscall
 BgVehicleComponentGoStraightTo::AdjustInputs
-          (BgVehicleComponentGoStraightTo *this,bool param_1,bool param_2)
+          (BgVehicleComponentGoStraightTo *this,bool fw,bool steer)
 
 {
   undefined1 auVar1 [16];
@@ -137,10 +137,10 @@ BgVehicleComponentGoStraightTo::AdjustInputs
            fVar4 * *(float *)&pBVar3->m_transform,0.0,1.0);
   fVar4 = (float)cbrtf();
   pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  if (param_1) {
+  if (fw) {
     (pBVar3->m_controls).externalValues[0] = fVar4 * this->m_inputMults[0];
   }
-  if (param_2) {
+  if (steer) {
     auVar7 = ZEXT464((uint)this->m_inputMults[2]);
     fVar4 = powf(ABS(auVar8._0_4_),0.2);
     auVar6._0_8_ = auVar7._0_8_ ^ 0x8000000080000000;
@@ -161,14 +161,14 @@ BgVehicleComponentGoStraightTo::AdjustInputs
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehicleComponentGoStraightTo::Step(BgVehicleComponentGoStraightTo *this,float param_1)
+BgVehicleComponentGoStraightTo::Step(BgVehicleComponentGoStraightTo *this,float deltaTime)
 
 {
   bool bVar1;
   BgVehiclePhysics *pBVar2;
   BgVehiclePhysics *pBVar3;
   
-  BgVehiclePhysicsComponent::Step((BgVehiclePhysicsComponent *)this,param_1);
+  BgVehiclePhysicsComponent::Step((BgVehiclePhysicsComponent *)this,deltaTime);
   pBVar2 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
   if (0.0 <= *(float *)&this->_padding_) {
     (pBVar2->m_controls).externalValues[0] = 0.0;
@@ -189,7 +189,7 @@ BgVehicleComponentGoStraightTo::Step(BgVehicleComponentGoStraightTo *this,float 
     }
     else {
       pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-      if ((threshold <
+      if ((::threshold <
            *(float *)((longlong)&pBVar3->m_transform + 4) * (pBVar3->m_linearVelocityWs).v[1] +
            *(float *)&pBVar3->m_transform * (pBVar3->m_linearVelocityWs).v[0] +
            *(float *)((longlong)&pBVar3->m_transform + 8) * (pBVar3->m_linearVelocityWs).v[2]) &&
@@ -226,7 +226,7 @@ LAB_1403643c8:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __thiscall
-BgVehicleComponentGoStraightTo::IsOnGoalPos(BgVehicleComponentGoStraightTo *this,float param_1)
+BgVehicleComponentGoStraightTo::IsOnGoalPos(BgVehicleComponentGoStraightTo *this,float scale)
 
 {
   undefined1 auVar1 [16];
@@ -254,7 +254,7 @@ BgVehicleComponentGoStraightTo::IsOnGoalPos(BgVehicleComponentGoStraightTo *this
   pvVar7 = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
   fVar11 = (this->m_goalPos).v[0] - pvVar7->v[0];
   fVar12 = (this->m_goalPos).v[1] - pvVar7->v[1];
-  bVar6 = fVar12 * fVar12 + fVar11 * fVar11 <= param_1 * this->m_goalPosTolSq;
+  bVar6 = fVar12 * fVar12 + fVar11 * fVar11 <= scale * this->m_goalPosTolSq;
   if ((!bVar5) && (!bVar6)) {
     pBVar8 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
     fVar11 = *(float *)&pBVar8->m_transform;
@@ -277,16 +277,16 @@ BgVehicleComponentGoStraightTo::IsOnGoalPos(BgVehicleComponentGoStraightTo *this
 // 14035FC70  GoStraightTo  (bgame/bg_vehicle_physics_comp.cpp:191)
 
 void __thiscall
-BgVehicleComponentGoStraightTo::GoStraightTo(BgVehicleComponentGoStraightTo *this,vec3_t *param_1)
+BgVehicleComponentGoStraightTo::GoStraightTo(BgVehicleComponentGoStraightTo *this,vec3_t *pos)
 
 {
-  if (((((uint)param_1->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_1->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_1->v[2] & 0x7f800000) != 0x7f800000)) {
-    *(undefined8 *)&this->m_goalPos = *(undefined8 *)param_1;
-    (this->m_goalPos).v[2] = param_1->v[2];
-    *(undefined8 *)&this->m_lookAheadPos = *(undefined8 *)param_1;
-    (this->m_lookAheadPos).v[2] = param_1->v[2];
+  if (((((uint)pos->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)pos->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)pos->v[2] & 0x7f800000) != 0x7f800000)) {
+    *(undefined8 *)&this->m_goalPos = *(undefined8 *)pos;
+    (this->m_goalPos).v[2] = pos->v[2];
+    *(undefined8 *)&this->m_lookAheadPos = *(undefined8 *)pos;
+    (this->m_lookAheadPos).v[2] = pos->v[2];
     this->m_goingStraightTo = true;
     return;
   }
@@ -301,10 +301,10 @@ BgVehicleComponentGoStraightTo::GoStraightTo(BgVehicleComponentGoStraightTo *thi
 // 140363490  SetEndOnGoal  (bgame/bg_vehicle_physics_comp.cpp:200)
 
 void __thiscall
-BgVehicleComponentGoStraightTo::SetEndOnGoal(BgVehicleComponentGoStraightTo *this,bool param_1)
+BgVehicleComponentGoStraightTo::SetEndOnGoal(BgVehicleComponentGoStraightTo *this,bool enabled)
 
 {
-  this->m_endOnGoal = param_1;
+  this->m_endOnGoal = enabled;
   return;
 }
 
@@ -312,10 +312,10 @@ BgVehicleComponentGoStraightTo::SetEndOnGoal(BgVehicleComponentGoStraightTo *thi
 // 140363550  SetNotifyOnGoal  (bgame/bg_vehicle_physics_comp.cpp:206)
 
 void __thiscall
-BgVehicleComponentGoStraightTo::SetNotifyOnGoal(BgVehicleComponentGoStraightTo *this,bool param_1)
+BgVehicleComponentGoStraightTo::SetNotifyOnGoal(BgVehicleComponentGoStraightTo *this,bool enabled)
 
 {
-  this->m_notifyOnGoal = param_1;
+  this->m_notifyOnGoal = enabled;
   return;
 }
 
@@ -326,7 +326,7 @@ BgVehicleComponentGoStraightTo::SetNotifyOnGoal(BgVehicleComponentGoStraightTo *
 
 float __thiscall
 BgVehicleComponentGoStraightTo::ComputeCosAngles
-          (BgVehicleComponentGoStraightTo *this,vec3_t *param_1,float *param_2,float *param_3)
+          (BgVehicleComponentGoStraightTo *this,vec3_t *targetPos,float *fwDot,float *riDot)
 
 {
   float fVar1;
@@ -339,8 +339,8 @@ BgVehicleComponentGoStraightTo::ComputeCosAngles
   float fVar8;
   
   pBVar6 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  fVar4 = param_1->v[1] - *(float *)((longlong)&pBVar6->m_transform + 0x28);
-  fVar5 = param_1->v[0] - *(float *)((longlong)&pBVar6->m_transform + 0x24);
+  fVar4 = targetPos->v[1] - *(float *)((longlong)&pBVar6->m_transform + 0x28);
+  fVar5 = targetPos->v[0] - *(float *)((longlong)&pBVar6->m_transform + 0x24);
   fVar1 = *(float *)((longlong)&pBVar6->m_transform + 0xc);
   fVar2 = *(float *)((longlong)&pBVar6->m_transform + 0x10);
   fVar7 = SQRT(fVar4 * fVar4 + fVar5 * fVar5);
@@ -349,9 +349,9 @@ BgVehicleComponentGoStraightTo::ComputeCosAngles
   fVar8 = 1.0 / auVar3._0_4_;
   fVar5 = fVar5 * fVar8;
   fVar4 = fVar4 * fVar8;
-  *param_2 = fVar4 * *(float *)((longlong)&pBVar6->m_transform + 4) +
-             fVar5 * *(float *)&pBVar6->m_transform;
-  *param_3 = fVar4 * fVar2 + fVar5 * fVar1;
+  *fwDot = fVar4 * *(float *)((longlong)&pBVar6->m_transform + 4) +
+           fVar5 * *(float *)&pBVar6->m_transform;
+  *riDot = fVar4 * fVar2 + fVar5 * fVar1;
   return fVar7;
 }
 
@@ -363,21 +363,21 @@ BgVehicleComponentGoStraightTo::ComputeCosAngles
 
 void __thiscall
 BgVehicleComponentGoStraightTo::DebugDraw
-          (BgVehicleComponentGoStraightTo *this,ScreenPlacement *param_1,float *param_2,
-          float *param_3,float param_4,float param_5)
+          (BgVehicleComponentGoStraightTo *this,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *start;
   undefined1 auStackY_78 [32];
   undefined1 local_48 [24];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
   BgVehiclePhysicsComponent::DebugDraw
-            ((BgVehiclePhysicsComponent *)this,param_1,param_2,param_3,param_4,param_5);
+            ((BgVehiclePhysicsComponent *)this,scrPlace,x,y,tabWidth,charHeight);
   CL_AddDebugString(&this->m_goalPos,&colorGreen,0.5,"Goal",0,0);
-  pvVar1 = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
-  CG_DebugLine(pvVar1,&this->m_lookAheadPos,&colorGreen,0,0);
+  start = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
+  CG_DebugLine(start,&this->m_lookAheadPos,&colorGreen,0,0);
   CG_DebugCircle(&this->m_goalPos,SQRT(this->m_goalPosTolSq),identityMatrix33.m + 2,&colorCyan,1,0);
   local_48._16_4_ = 4.0;
   local_48._20_4_ = 4.0;
@@ -395,7 +395,8 @@ BgVehicleComponentGoStraightTo::DebugDraw
 
 bool __thiscall
 BgVehicleComponentPathFinder::Setup
-          (BgVehicleComponentPathFinder *this,BGVehicles *param_1,VehiclePhysicsComponentId param_2)
+          (BgVehicleComponentPathFinder *this,BGVehicles *vehicleSystem,VehiclePhysicsComponentId id
+          )
 
 {
   float fVar1;
@@ -404,7 +405,7 @@ BgVehicleComponentPathFinder::Setup
   vec3_t *pvVar4;
   BgVehiclePhysics *pBVar5;
   
-  BgVehiclePhysicsComponent::Setup((BgVehiclePhysicsComponent *)this,param_1,param_2);
+  BgVehiclePhysicsComponent::Setup((BgVehiclePhysicsComponent *)this,vehicleSystem,id);
   *(undefined1 *)((longlong)&this->_padding_ + 2) = 1;
   *(undefined1 *)&this->_padding_ = 1;
   pvVar4 = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
@@ -470,46 +471,46 @@ BgVehicleComponentPathFinder::Setup
 
 void __thiscall
 BgVehicleComponentPathFinder::Notification
-          (BgVehicleComponentPathFinder *this,short param_1,scr_string_t param_2)
+          (BgVehicleComponentPathFinder *this,short nodeIdx,scr_string_t str)
 
 {
   uint *puVar1;
-  int iVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  BgVehiclePhysics *pBVar5;
-  scrContext_t *psVar6;
-  uint uVar7;
-  float fVar8;
+  int entnum;
+  bool bVar2;
+  LocalClientNum_t localClientNum;
+  BgVehiclePhysics *pBVar3;
+  scrContext_t *scrContext;
+  uint bitNum;
+  float value;
   
-  if (param_1 == 0xe) {
-    uVar7 = 0xe;
+  if (nodeIdx == 0xe) {
+    bitNum = 0xe;
   }
   else {
-    uVar7 = (uint)param_1;
-    bVar3 = Com_BitCheckAssert(this->m_notifiedNodeBits,uVar7,4);
-    if (bVar3) {
+    bitNum = (uint)nodeIdx;
+    bVar2 = Com_BitCheckAssert(this->m_notifiedNodeBits,bitNum,4);
+    if (bVar2) {
       return;
     }
   }
   if (this->m_originalPathNumNodes < 2) {
-    fVar8 = 1.0;
+    value = 1.0;
   }
   else {
-    fVar8 = (float)this->m_overallCurNode / (float)(int)(this->m_originalPathNumNodes - 1);
+    value = (float)this->m_overallCurNode / (float)(int)(this->m_originalPathNumNodes - 1);
   }
-  pBVar5 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  iVar2 = pBVar5->m_entityNumber;
+  pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  entnum = pBVar3->m_entityNumber;
   BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  psVar6 = ScriptContext_Server();
-  Scr_AddInt(psVar6,(uint)this->m_overallCurNode);
-  Scr_AddFloat(psVar6,fVar8);
-  LVar4 = (**(code **)(*(longlong *)this->_padding_ + 0x50))();
-  Scr_NotifyNum(psVar6,iVar2,ENTITY_CLASS_GENTITY,param_2,2,LVar4);
+  scrContext = ScriptContext_Server();
+  Scr_AddInt(scrContext,(uint)this->m_overallCurNode);
+  Scr_AddFloat(scrContext,value);
+  localClientNum = (**(code **)(*(longlong *)this->_padding_ + 0x50))();
+  Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_GENTITY,str,2,localClientNum);
   if (this->m_notifiedNodeBits != (uint *)0x0) {
-    if (uVar7 < 0x20) {
-      puVar1 = this->m_notifiedNodeBits + ((longlong)(int)uVar7 >> 5);
-      *puVar1 = *puVar1 | 1 << ((byte)uVar7 & 0x1f);
+    if (bitNum < 0x20) {
+      puVar1 = this->m_notifiedNodeBits + ((longlong)(int)bitNum >> 5);
+      *puVar1 = *puVar1 | 1 << ((byte)bitNum & 0x1f);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -525,11 +526,11 @@ BgVehicleComponentPathFinder::Notification
 
 // 1403634A0  SetFrictionBase  (bgame/bg_vehicle_physics_ground.inl:299)
 
-void __thiscall BgVehiclePhysicsGround::SetFrictionBase(BgVehiclePhysicsGround *this,float param_1)
+void __thiscall BgVehiclePhysicsGround::SetFrictionBase(BgVehiclePhysicsGround *this,float fb)
 
 {
-  if ((0.0 <= param_1) && (param_1 < 100.0)) {
-    (this->m_friction).car.baseFriction = param_1;
+  if ((0.0 <= fb) && (fb < 100.0)) {
+    (this->m_friction).car.baseFriction = fb;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -544,49 +545,50 @@ void __thiscall BgVehiclePhysicsGround::SetFrictionBase(BgVehiclePhysicsGround *
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall BgVehicleComponentPathFinder::Step(BgVehicleComponentPathFinder *this,float param_1)
+void __thiscall
+BgVehicleComponentPathFinder::Step(BgVehicleComponentPathFinder *this,float deltaTime)
 
 {
-  short sVar1;
-  longlong lVar2;
-  bool bVar3;
+  short nodeIdx;
+  longlong lVar1;
+  bool bVar2;
+  BgVehiclePhysics *pBVar3;
   BgVehiclePhysics *pBVar4;
-  BgVehiclePhysics *pBVar5;
-  float fVar6;
+  float fVar5;
   
-  BgVehiclePhysicsComponent::Step((BgVehiclePhysicsComponent *)this,param_1);
-  pBVar4 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  fVar6 = 0.0;
+  BgVehiclePhysicsComponent::Step((BgVehiclePhysicsComponent *)this,deltaTime);
+  pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  fVar5 = 0.0;
   if (0.0 <= *(float *)&this->_padding_) {
-    (pBVar4->m_controls).externalValues[0] = 0.0;
-    (pBVar4->m_controls).externalValues[2] = 0.0;
+    (pBVar3->m_controls).externalValues[0] = 0.0;
+    (pBVar3->m_controls).externalValues[2] = 0.0;
     goto LAB_140364578;
   }
   if ((*(char *)((longlong)&this->_padding_ + 1) == '\0') || ((this->_padding_ & 0x100000000) != 0))
   goto LAB_140364578;
-  fVar6 = 0.0;
-  bVar3 = BgVehicleComponentGoStraightTo::IsOnGoalPos((BgVehicleComponentGoStraightTo *)this,3.5);
-  if (bVar3) {
-    bVar3 = BgVehicleComponentGoStraightTo::IsOnGoalPos((BgVehicleComponentGoStraightTo *)this,1.0);
+  fVar5 = 0.0;
+  bVar2 = BgVehicleComponentGoStraightTo::IsOnGoalPos((BgVehicleComponentGoStraightTo *)this,3.5);
+  if (bVar2) {
+    bVar2 = BgVehicleComponentGoStraightTo::IsOnGoalPos((BgVehicleComponentGoStraightTo *)this,1.0);
     if (*(char *)((longlong)&this->_padding_ + 3) == '\0') {
-      if (!bVar3) goto LAB_14036455c;
+      if (!bVar2) goto LAB_14036455c;
     }
     else {
-      pBVar5 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-      if ((threshold <
-           *(float *)((longlong)&pBVar5->m_transform + 4) * (pBVar5->m_linearVelocityWs).v[1] +
-           (pBVar5->m_linearVelocityWs).v[0] * *(float *)&pBVar5->m_transform +
-           *(float *)((longlong)&pBVar5->m_transform + 8) * (pBVar5->m_linearVelocityWs).v[2]) &&
-         (!bVar3)) {
-        (pBVar4->m_controls).externalValues[0] = 0.0;
-        bVar3 = false;
-        (pBVar4->m_controls).externalValues[1] = *(float *)((longlong)&this->_padding_ + 4);
+      pBVar4 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+      if ((::threshold <
+           *(float *)((longlong)&pBVar4->m_transform + 4) * (pBVar4->m_linearVelocityWs).v[1] +
+           (pBVar4->m_linearVelocityWs).v[0] * *(float *)&pBVar4->m_transform +
+           *(float *)((longlong)&pBVar4->m_transform + 8) * (pBVar4->m_linearVelocityWs).v[2]) &&
+         (!bVar2)) {
+        (pBVar3->m_controls).externalValues[0] = 0.0;
+        bVar2 = false;
+        (pBVar3->m_controls).externalValues[1] = *(float *)((longlong)&this->_padding_ + 4);
         goto LAB_14036456b;
       }
     }
-    lVar2 = this->_padding_;
+    lVar1 = this->_padding_;
     *(undefined1 *)((longlong)&this->_padding_ + 1) = 0;
-    if ((char)lVar2 != '\0') {
+    if ((char)lVar1 != '\0') {
       BgVehiclePhysicsComponent::ScrNotify
                 ((BgVehiclePhysicsComponent *)this,scr_const.reached_end_node);
     }
@@ -596,31 +598,31 @@ void __thiscall BgVehicleComponentPathFinder::Step(BgVehicleComponentPathFinder 
   }
   else {
 LAB_14036455c:
-    (pBVar4->m_controls).externalValues[1] = 0.0;
-    bVar3 = true;
+    (pBVar3->m_controls).externalValues[1] = 0.0;
+    bVar2 = true;
 LAB_14036456b:
-    BgVehicleComponentGoStraightTo::AdjustInputs((BgVehicleComponentGoStraightTo *)this,bVar3,true);
+    BgVehicleComponentGoStraightTo::AdjustInputs((BgVehicleComponentGoStraightTo *)this,bVar2,true);
   }
 LAB_140364578:
-  if (*(float *)&this->_padding_ < fVar6) {
+  if (*(float *)&this->_padding_ < fVar5) {
     if (this->m_numNodes == 0) {
       Notification(this,this->m_curNode,scr_const.reached_end_node);
       *(undefined1 *)&this->_padding_ = 1;
       return;
     }
     if (*(char *)((longlong)&this->_padding_ + 1) == '\0') {
-      sVar1 = this->m_curNode;
-      if ((int)(uint)this->m_numNodes <= (int)sVar1) {
+      nodeIdx = this->m_curNode;
+      if ((int)(uint)this->m_numNodes <= (int)nodeIdx) {
         if (this->m_partial == false) {
-          Notification(this,sVar1,scr_const.reached_end_node);
+          Notification(this,nodeIdx,scr_const.reached_end_node);
           *(undefined1 *)&this->_padding_ = 1;
           return;
         }
-        Notification(this,sVar1,scr_const.trigger);
+        Notification(this,nodeIdx,scr_const.trigger);
         FindPath(this,&this->m_finalGoalPos,(uint)this->m_layer);
         return;
       }
-      Notification(this,sVar1,scr_const.trigger);
+      Notification(this,nodeIdx,scr_const.trigger);
       this->m_curNode = this->m_curNode + 1;
       this->m_overallCurNode = this->m_overallCurNode + 1;
       if ((int)this->m_curNode < (int)(uint)this->m_numNodes) {
@@ -636,28 +638,27 @@ LAB_140364578:
 // 14035F360  FindPath  (bgame/bg_vehicle_physics_comp.cpp:391)
 
 void __thiscall
-BgVehicleComponentPathFinder::FindPath
-          (BgVehicleComponentPathFinder *this,vec3_t *param_1,uint param_2)
+BgVehicleComponentPathFinder::FindPath(BgVehicleComponentPathFinder *this,vec3_t *pos,uint layer)
 
 {
   uchar uVar1;
   int iVar2;
   SegmentType SVar3;
   nav_space_s *pnVar4;
-  vec3_t *pvVar5;
-  vec3_t *pvVar6;
-  SurfaceSegment *pSVar7;
-  Vector3 *pVVar8;
-  bool bVar9;
-  ulonglong uVar10;
-  int iVar11;
-  int iVar12;
-  short sVar13;
-  ushort uVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  vec3_t *goalPos;
+  vec3_t *startPos;
+  SurfaceSegment *pSVar5;
+  Vector3 *pVVar6;
+  bool bVar7;
+  ulonglong uVar8;
+  int iVar9;
+  int i;
+  short nodeIdx;
+  ushort uVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
   float local_98;
   int local_90;
   scr_string_t sStack_8c;
@@ -671,106 +672,106 @@ BgVehicleComponentPathFinder::FindPath
                        0x188,ASSERT_TYPE_ASSERT,"(Nav_GetDefaultSpace())",
                        "%s\n\tBgVehicleComponentPathFinder::FindPath() Navigation mesh not found");
   }
-  if (0xff < param_2) {
+  if (0xff < layer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                        0x189,ASSERT_TYPE_ASSERT,"(layer <= 255)",
                        "%s\n\tBgVehicleComponentPathFinder::FindPath() Invalid layer");
   }
-  uVar1 = truncate_cast<unsigned_char,unsigned_int>(param_2);
+  uVar1 = truncate_cast<unsigned_char,unsigned_int>(layer);
   this->m_layer = uVar1;
-  pvVar5 = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
-  pvVar6 = (vec3_t *)Nav_GetDefaultSpace();
-  Nav_FindPath((nav_space_s *)&stack0xffffffffffffff68,pvVar6,pvVar5,(uint)param_1);
-  iVar12 = 0;
-  uVar14 = 0;
+  goalPos = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
+  startPos = (vec3_t *)Nav_GetDefaultSpace();
+  Nav_FindPath((nav_space_s *)&stack0xffffffffffffff68,startPos,goalPos,(uint)pos);
+  i = 0;
+  uVar10 = 0;
   if (this->m_originalPathNumNodes == 0xffff) {
-    fVar15 = *(float *)((longlong)&this->_padding_ + 4);
+    fVar11 = *(float *)((longlong)&this->_padding_ + 4);
     iVar2 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)&stack0xffffffffffffff68);
-    iVar11 = 0;
-    fVar16 = local_98;
+    iVar9 = 0;
+    fVar12 = local_98;
     if (0 < iVar2) {
       do {
         SVar3 = bfx::PolylinePathRCPtr::GetSegmentType
-                          ((PolylinePathRCPtr *)&stack0xffffffffffffff68,iVar11);
+                          ((PolylinePathRCPtr *)&stack0xffffffffffffff68,iVar9);
         if (SVar3 == SURFACE_SEGMENT) {
-          pSVar7 = bfx::PolylinePathRCPtr::GetSurfaceSegment
-                             ((PolylinePathRCPtr *)&stack0xffffffffffffff68,iVar11);
-          pVVar8 = bfx::SurfaceSegment::GetEndPos(pSVar7);
-          fVar17 = pVVar8->m_y;
-          fVar18 = pVVar8->m_x;
-          if (iVar11 == 0) {
-            pVVar8 = bfx::SurfaceSegment::GetStartPos(pSVar7);
-            fVar16 = pVVar8->m_y;
-            local_98 = pVVar8->m_x;
-            uVar14 = uVar14 + 1;
+          pSVar5 = bfx::PolylinePathRCPtr::GetSurfaceSegment
+                             ((PolylinePathRCPtr *)&stack0xffffffffffffff68,iVar9);
+          pVVar6 = bfx::SurfaceSegment::GetEndPos(pSVar5);
+          fVar13 = pVVar6->m_y;
+          fVar14 = pVVar6->m_x;
+          if (iVar9 == 0) {
+            pVVar6 = bfx::SurfaceSegment::GetStartPos(pSVar5);
+            fVar12 = pVVar6->m_y;
+            local_98 = pVVar6->m_x;
+            uVar10 = uVar10 + 1;
           }
-          if (fVar15 <= (fVar17 - fVar16) * (fVar17 - fVar16) +
-                        (fVar18 - local_98) * (fVar18 - local_98)) {
-            uVar14 = uVar14 + 1;
-            local_98 = fVar18;
-            fVar16 = fVar17;
+          if (fVar11 <= (fVar13 - fVar12) * (fVar13 - fVar12) +
+                        (fVar14 - local_98) * (fVar14 - local_98)) {
+            uVar10 = uVar10 + 1;
+            local_98 = fVar14;
+            fVar12 = fVar13;
           }
         }
-        iVar11 = iVar11 + 1;
-      } while (iVar11 < iVar2);
+        iVar9 = iVar9 + 1;
+      } while (iVar9 < iVar2);
     }
-    this->m_originalPathNumNodes = uVar14;
+    this->m_originalPathNumNodes = uVar10;
     this->m_overallCurNode = 0;
   }
-  (this->m_finalGoalPos).v[0] = param_1->v[0];
-  (this->m_finalGoalPos).v[1] = param_1->v[1];
-  (this->m_finalGoalPos).v[2] = param_1->v[2];
+  (this->m_finalGoalPos).v[0] = pos->v[0];
+  (this->m_finalGoalPos).v[1] = pos->v[1];
+  (this->m_finalGoalPos).v[2] = pos->v[2];
   iVar2 = bfx::PolylinePathRCPtr::GetNumSegments((PolylinePathRCPtr *)&stack0xffffffffffffff68);
   this->m_numNodes = 0;
   this->m_notifiedNodeBits[0] = 0;
-  iVar11 = 0;
+  iVar9 = 0;
   if (0 < iVar2) {
     do {
-      iVar12 = iVar11;
+      i = iVar9;
       if (0xd < this->m_numNodes) break;
       SVar3 = bfx::PolylinePathRCPtr::GetSegmentType
-                        ((PolylinePathRCPtr *)&stack0xffffffffffffff68,iVar12);
+                        ((PolylinePathRCPtr *)&stack0xffffffffffffff68,i);
       if (SVar3 == SURFACE_SEGMENT) {
-        pSVar7 = bfx::PolylinePathRCPtr::GetSurfaceSegment
-                           ((PolylinePathRCPtr *)&stack0xffffffffffffff68,iVar12);
-        pVVar8 = bfx::SurfaceSegment::GetEndPos(pSVar7);
-        fVar15 = pVVar8->m_y;
-        fVar16 = pVVar8->m_x;
-        if (iVar12 == 0) {
-          pVVar8 = bfx::SurfaceSegment::GetStartPos(pSVar7);
-          fVar17 = pVVar8->m_y;
-          fVar18 = pVVar8->m_x;
-          uVar14 = this->m_numNodes;
-          this->m_numNodes = uVar14 + 1;
-          this->m_pathNodes[uVar14].v[0] = fVar18;
-          this->m_pathNodes[uVar14].v[1] = fVar17;
+        pSVar5 = bfx::PolylinePathRCPtr::GetSurfaceSegment
+                           ((PolylinePathRCPtr *)&stack0xffffffffffffff68,i);
+        pVVar6 = bfx::SurfaceSegment::GetEndPos(pSVar5);
+        fVar11 = pVVar6->m_y;
+        fVar12 = pVVar6->m_x;
+        if (i == 0) {
+          pVVar6 = bfx::SurfaceSegment::GetStartPos(pSVar5);
+          fVar13 = pVVar6->m_y;
+          fVar14 = pVVar6->m_x;
+          uVar10 = this->m_numNodes;
+          this->m_numNodes = uVar10 + 1;
+          this->m_pathNodes[uVar10].v[0] = fVar14;
+          this->m_pathNodes[uVar10].v[1] = fVar13;
         }
-        uVar10 = (ulonglong)this->m_numNodes;
-        fVar17 = fVar16 - this->m_pathNodes[uVar10 - 1].v[0];
-        fVar18 = fVar15 - *(float *)((longlong)this->m_pathNodes + uVar10 * 8 + -4);
-        if (*(float *)((longlong)&this->_padding_ + 4) <= fVar18 * fVar18 + fVar17 * fVar17) {
+        uVar8 = (ulonglong)this->m_numNodes;
+        fVar13 = fVar12 - this->m_pathNodes[uVar8 - 1].v[0];
+        fVar14 = fVar11 - *(float *)((longlong)this->m_pathNodes + uVar8 * 8 + -4);
+        if (*(float *)((longlong)&this->_padding_ + 4) <= fVar14 * fVar14 + fVar13 * fVar13) {
           this->m_numNodes = this->m_numNodes + 1;
-          this->m_pathNodes[uVar10].v[0] = fVar16;
-          this->m_pathNodes[uVar10].v[1] = fVar15;
+          this->m_pathNodes[uVar8].v[0] = fVar12;
+          this->m_pathNodes[uVar8].v[1] = fVar11;
         }
       }
-      iVar12 = iVar12 + 1;
-      iVar11 = iVar12;
-    } while (iVar12 < iVar2);
+      i = i + 1;
+      iVar9 = i;
+    } while (i < iVar2);
   }
-  uVar14 = this->m_numNodes;
-  if ((uVar14 == 0xe) && (iVar12 < iVar2)) {
-    bVar9 = true;
+  uVar10 = this->m_numNodes;
+  if ((uVar10 == 0xe) && (i < iVar2)) {
+    bVar7 = true;
   }
   else {
-    bVar9 = false;
+    bVar7 = false;
   }
-  this->m_partial = bVar9;
-  sVar13 = (uVar14 != 0) - 1;
-  this->m_curNode = sVar13;
-  if (uVar14 != 0) {
-    GoStraightToNode(this,sVar13);
+  this->m_partial = bVar7;
+  nodeIdx = (uVar10 != 0) - 1;
+  this->m_curNode = nodeIdx;
+  if (uVar10 != 0) {
+    GoStraightToNode(this,nodeIdx);
   }
   bfx::PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)&stack0xffffffffffffff68);
   return;
@@ -779,15 +780,15 @@ BgVehicleComponentPathFinder::FindPath
 
 // 14035E4B0  truncate_cast<unsigned_char,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,unsigned_int>(uint param_1)
+uchar __cdecl truncate_cast<unsigned_char,unsigned_int>(uint val)
 
 {
-  if (0xff < param_1) {
+  if (0xff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (uchar)param_1;
+  return (uchar)val;
 }
 
 
@@ -852,7 +853,7 @@ LAB_14035ffd2:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-BgVehicleComponentPathFinder::GoStraightToNode(BgVehicleComponentPathFinder *this,short param_1)
+BgVehicleComponentPathFinder::GoStraightToNode(BgVehicleComponentPathFinder *this,short nodeIdx)
 
 {
   float fVar1;
@@ -860,10 +861,10 @@ BgVehicleComponentPathFinder::GoStraightToNode(BgVehicleComponentPathFinder *thi
   longlong lVar3;
   
   fVar1 = (this->m_finalGoalPos).v[2];
-  uVar2 = *(uint *)((longlong)this->m_pathNodes + (longlong)param_1 * 8 + 4);
-  if ((((*(uint *)(this->m_pathNodes + param_1) & 0x7f800000) != 0x7f800000) &&
+  uVar2 = *(uint *)((longlong)this->m_pathNodes + (longlong)nodeIdx * 8 + 4);
+  if ((((*(uint *)(this->m_pathNodes + nodeIdx) & 0x7f800000) != 0x7f800000) &&
       ((uVar2 & 0x7f800000) != 0x7f800000)) && (((uint)fVar1 & 0x7f800000) != 0x7f800000)) {
-    lVar3 = CONCAT44(uVar2,*(uint *)(this->m_pathNodes + param_1));
+    lVar3 = CONCAT44(uVar2,*(uint *)(this->m_pathNodes + nodeIdx));
     this->_padding_ = lVar3;
     *(longlong *)((longlong)&this->_padding_ + 4) = lVar3;
     *(float *)&this->_padding_ = fVar1;
@@ -886,8 +887,8 @@ BgVehicleComponentPathFinder::GoStraightToNode(BgVehicleComponentPathFinder *thi
 
 void __thiscall
 BgVehicleComponentPathFinder::DebugDraw
-          (BgVehicleComponentPathFinder *this,ScreenPlacement *param_1,float *param_2,float *param_3
-          ,float param_4,float param_5)
+          (BgVehicleComponentPathFinder *this,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
   vec3_t *pvVar1;
@@ -905,7 +906,7 @@ BgVehicleComponentPathFinder::DebugDraw
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
   BgVehiclePhysicsComponent::DebugDraw
-            ((BgVehiclePhysicsComponent *)this,param_1,param_2,param_3,param_4,param_5);
+            ((BgVehiclePhysicsComponent *)this,scrPlace,x,y,tabWidth,charHeight);
   CL_AddDebugString((vec3_t *)&this->_padding_,&colorGreen,0.5,"Goal",0,0);
   pvVar1 = BgVehiclePhysicsComponent::GetOwnerPosition((BgVehiclePhysicsComponent *)this);
   CG_DebugLine(pvVar1,(vec3_t *)((longlong)&this->_padding_ + 4),&colorGreen,0,0);
@@ -957,19 +958,19 @@ BgVehicleComponentPathFinder::DebugDraw
 
 bool __thiscall
 BgVehicleComponentPathFollower::Setup
-          (BgVehicleComponentPathFollower *this,BGVehicles *param_1,
-          VehiclePhysicsComponentId param_2)
+          (BgVehicleComponentPathFollower *this,BGVehicles *vehicleSystem,
+          VehiclePhysicsComponentId id)
 
 {
   char cVar1;
   short sVar2;
-  uint uVar3;
+  uint bodyId;
+  BgVehiclePhysics *pBVar3;
   BgVehiclePhysics *pBVar4;
-  BgVehiclePhysics *pBVar5;
   
-  BgVehiclePhysicsComponent::Setup((BgVehiclePhysicsComponent *)this,param_1,param_2);
-  pBVar4 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  cVar1 = (**(code **)(pBVar4->_padding_ + 0x48))(pBVar4,3);
+  BgVehiclePhysicsComponent::Setup((BgVehiclePhysicsComponent *)this,vehicleSystem,id);
+  pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  cVar1 = (**(code **)(pBVar3->_padding_ + 0x48))(pBVar3,3);
   if (cVar1 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
@@ -977,14 +978,14 @@ BgVehicleComponentPathFollower::Setup
                        "( GetOwner()->SupportsFeature( VPFEAT_GROUND_VEHICLE ) )",
                        "BgVehicleComponentPathFollower intended to work with Ground Vehicles");
   }
-  pBVar4 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  if (pBVar4 == (BgVehiclePhysics *)0x0) {
+  pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  if (pBVar3 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                        0x1ee,ASSERT_TYPE_ASSERT,"(vehGroundObj)","%s");
   }
-  pBVar5 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  if (pBVar5->m_worldId != PHYSICS_WORLD_ID_FIRST) {
+  pBVar4 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  if (pBVar4->m_worldId != PHYSICS_WORLD_ID_FIRST) {
     Com_PrintWarning(0x14,
                      "BgVehicleComponentPathFollower intended to work on Server only. Unknown behavior on Client side component"
                     );
@@ -1002,11 +1003,11 @@ BgVehicleComponentPathFollower::Setup
   this->m_manualSpeedTarget = -1.0;
   this->m_manualAccel = -1.0;
   this->m_manualDecel = -1.0;
-  BgVehiclePhysics::SetDynamic(pBVar4,3.4028235e+38);
-  BgVehiclePhysics::SetActivatedAlways(pBVar4);
-  uVar3 = BgVehiclePhysics::GetPhysicsBodyId(pBVar4);
-  PhysicsVehicle_SetSoftContacts(pBVar4->m_worldId,uVar3,false);
-  *(undefined1 *)((longlong)&pBVar4[3].m_pmoveTargetPosition + 4) = 1;
+  BgVehiclePhysics::SetDynamic(pBVar3,3.4028235e+38);
+  BgVehiclePhysics::SetActivatedAlways(pBVar3);
+  bodyId = BgVehiclePhysics::GetPhysicsBodyId(pBVar3);
+  PhysicsVehicle_SetSoftContacts(pBVar3->m_worldId,bodyId,false);
+  *(undefined1 *)((longlong)&pBVar3[3].m_pmoveTargetPosition + 4) = 1;
   return true;
 }
 
@@ -1063,15 +1064,15 @@ void __thiscall BgVehicleComponentPathFollower::ResetPath(BgVehicleComponentPath
 
 void __thiscall
 BgVehicleComponentPathFollower::DebugDraw
-          (BgVehicleComponentPathFollower *this,ScreenPlacement *param_1,float *param_2,
-          float *param_3,float param_4,float param_5)
+          (BgVehicleComponentPathFollower *this,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
   float fVar1;
   uint uVar2;
-  BSplineCatmullRom *pBVar3;
-  char *pcVar4;
-  float fVar5;
+  BSplineCatmullRom *splineData;
+  char *fmt;
+  float radius;
   undefined1 auStackY_178 [32];
   vec3_t local_128;
   vec3_t local_118;
@@ -1082,19 +1083,19 @@ BgVehicleComponentPathFollower::DebugDraw
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  fVar5 = 5.0;
+  radius = 5.0;
   CG_DebugSphere(&this->m_pathPosInterpolated,5.0,&colorGreen,0,0);
   if (this->m_pathType == PATH_RADIANT) {
-    CG_DebugSphere(&(this->m_path).m_vpp.origin,fVar5,&colorCyan,0,0);
+    CG_DebugSphere(&(this->m_path).m_vpp.origin,radius,&colorCyan,0,0);
     fVar1 = (this->m_path).m_vpp.speed;
     if (0.0 <= this->m_manualSpeedTarget) {
       fVar1 = this->m_manualSpeed;
     }
     (**(code **)(*(longlong *)this->_padding_ + 0x68))
               ((longlong *)this->_padding_,fVar1,&this->m_path,this->m_manualTime);
-    CG_DebugSphere(&local_128,fVar5,&colorYellow,0,0);
+    CG_DebugSphere(&local_128,radius,&colorYellow,0,0);
     AngleVectors(&local_118,&local_108,&local_e8,&local_f8);
-    CG_DebugCone(&local_128,&local_108,fVar5,10.0,&colorYellow,0,0);
+    CG_DebugCone(&local_128,&local_108,radius,10.0,&colorYellow,0,0);
   }
   else if (this->m_pathType == PATH_CATMULLROM) {
     uVar2 = BG_BSpline_Data_IsValid((this->m_path).m_catmullRom.splineIndex);
@@ -1105,26 +1106,26 @@ BgVehicleComponentPathFollower::DebugDraw
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar3 = (BSplineCatmullRom *)
-             BG_BSpline_Data_Get((this->m_path).m_catmullRom.splineIndex,(SplineType *)0x0);
-    BG_Spline_CatmullRom_DebugDraw(pBVar3,0x80);
+    splineData = (BSplineCatmullRom *)
+                 BG_BSpline_Data_Get((this->m_path).m_catmullRom.splineIndex,(SplineType *)0x0);
+    BG_Spline_CatmullRom_DebugDraw(splineData,0x80);
     BG_BSpline_CatmullRom_Evaluate
-              (pBVar3,(this->m_path).m_vpp.speedOverride,&local_128,(vec3_t *)0x0,(uint *)0x0,
+              (splineData,(this->m_path).m_vpp.speedOverride,&local_128,(vec3_t *)0x0,(uint *)0x0,
                (float *)0x0);
-    CG_DebugSphere(&local_128,fVar5,&colorCyan,0,0);
+    CG_DebugSphere(&local_128,radius,&colorCyan,0,0);
     BG_BSpline_CatmullRom_Evaluate
-              (pBVar3,this->m_lookAheadTime + (this->m_path).m_vpp.speedOverride,&local_128,
+              (splineData,this->m_lookAheadTime + (this->m_path).m_vpp.speedOverride,&local_128,
                (vec3_t *)0x0,(uint *)0x0,(float *)0x0);
-    CG_DebugSphere(&local_128,fVar5,&colorYellow,0,0);
+    CG_DebugSphere(&local_128,radius,&colorYellow,0,0);
   }
-  if (param_1 != (ScreenPlacement *)0x0) {
-    pcVar4 = "CatmullRom";
+  if (scrPlace != (ScreenPlacement *)0x0) {
+    fmt = "CatmullRom";
     if (this->m_pathType == PATH_RADIANT) {
-      pcVar4 = "Radiant";
+      fmt = "Radiant";
     }
-    Com_sprintf<128>(&local_d8,pcVar4);
-    Physics_DrawDebugString(param_1,*param_2,*param_3,local_d8,&colorWhiteFaded,0,1,8.0,0);
-    *param_3 = param_5 + *param_3;
+    Com_sprintf<128>(&local_d8,fmt);
+    Physics_DrawDebugString(scrPlace,*x,*y,local_d8,&colorWhiteFaded,0,1,8.0,0);
+    *y = charHeight + *y;
   }
   return;
 }
@@ -1133,10 +1134,10 @@ BgVehicleComponentPathFollower::DebugDraw
 // 1403636B0  SetStopOnEnd  (bgame/bg_vehicle_physics_comp.cpp:614)
 
 void __thiscall
-BgVehicleComponentPathFollower::SetStopOnEnd(BgVehicleComponentPathFollower *this,bool param_1)
+BgVehicleComponentPathFollower::SetStopOnEnd(BgVehicleComponentPathFollower *this,bool stopOnEnd)
 
 {
-  this->m_stopOnEnd = param_1;
+  this->m_stopOnEnd = stopOnEnd;
   return;
 }
 
@@ -1144,7 +1145,7 @@ BgVehicleComponentPathFollower::SetStopOnEnd(BgVehicleComponentPathFollower *thi
 // 140363D00  StartPath  (bgame/bg_vehicle_physics_comp.cpp:620)
 
 void __thiscall
-BgVehicleComponentPathFollower::StartPath(BgVehicleComponentPathFollower *this,short param_1)
+BgVehicleComponentPathFollower::StartPath(BgVehicleComponentPathFollower *this,short nodeIndex)
 
 {
   ushort uVar1;
@@ -1159,8 +1160,8 @@ BgVehicleComponentPathFollower::StartPath(BgVehicleComponentPathFollower *this,s
     (this->m_path).m_catmullRom.splineIndex = uVar2;
   }
   this->m_pathType = PATH_RADIANT;
-  this->m_startNode = param_1;
-  uVar1 = (**(code **)(*(longlong *)this->_padding_ + 0x90))((longlong *)this->_padding_,param_1);
+  this->m_startNode = nodeIndex;
+  uVar1 = (**(code **)(*(longlong *)this->_padding_ + 0x90))((longlong *)this->_padding_,nodeIndex);
   this->m_numNodes = uVar1;
   if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1187,24 +1188,24 @@ BgVehicleComponentPathFollower::StartPath(BgVehicleComponentPathFollower *this,s
 
 void __thiscall
 BgVehicleComponentPathFollower::StartPathNodes
-          (BgVehicleComponentPathFollower *this,vec4_t *param_1,uint param_2,float param_3,
-          float param_4,bool param_5,bool param_6,bool param_7)
+          (BgVehicleComponentPathFollower *this,vec4_t *pointTimes,uint pointCount,float tau,
+          float alpha,bool centripetal,bool looped,bool warp)
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
+  BSplineCatmullRom *outSpline;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  auVar3._4_60_ = in_register_000012c4;
-  auVar3._0_4_ = param_3;
-  auVar3 = ZEXT1664(auVar3._0_16_);
-  if (param_1 == (vec4_t *)0x0) {
+  auVar2._4_60_ = in_register_000012c4;
+  auVar2._0_4_ = tau;
+  auVar2 = ZEXT1664(auVar2._0_16_);
+  if (pointTimes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                        0x287,ASSERT_TYPE_ASSERT,"(pointTimes)","%s");
   }
-  if (0x20 < param_2) {
+  if (0x20 < pointCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                        0x288,ASSERT_TYPE_ASSERT,"(pointCount <= 32)","%s");
@@ -1228,9 +1229,10 @@ BgVehicleComponentPathFollower::StartPathNodes
                        "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                        "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
   }
-  pBVar2 = (BSplineCatmullRom *)
-           BG_BSpline_Data_Get((this->m_path).m_catmullRom.splineIndex,(SplineType *)0x0);
-  BG_BSpline_CatmullRom_Build(param_1,param_2,auVar3._0_4_,param_4,0,(uint)param_5,param_6,pBVar2);
+  outSpline = (BSplineCatmullRom *)
+              BG_BSpline_Data_Get((this->m_path).m_catmullRom.splineIndex,(SplineType *)0x0);
+  BG_BSpline_CatmullRom_Build
+            (pointTimes,pointCount,auVar2._0_4_,alpha,0,(uint)centripetal,looped,outSpline);
   if (0.0 <= *(float *)&this->_padding_) {
     BgVehiclePhysicsComponent::Resume((BgVehiclePhysicsComponent *)this);
   }
@@ -1244,17 +1246,17 @@ BgVehicleComponentPathFollower::StartPathNodes
 
 void __thiscall
 BgVehicleComponentPathFollower::WarpTo
-          (BgVehicleComponentPathFollower *this,vec3_t *param_1,vec3_t *param_2)
+          (BgVehicleComponentPathFollower *this,vec3_t *pos,vec3_t *angles)
 
 {
   BgVehiclePhysics *this_00;
   
   this_00 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  BgVehiclePhysics::SetKeyframeTransform(this_00,param_1,param_2);
+  BgVehiclePhysics::SetKeyframeTransform(this_00,pos,angles);
   this->m_yawVel = 0.0;
   this->m_destYawVel = 0.0;
-  *(undefined8 *)&this->m_pathPosInterpolated = *(undefined8 *)param_1;
-  (this->m_pathPosInterpolated).v[2] = param_1->v[2];
+  *(undefined8 *)&this->m_pathPosInterpolated = *(undefined8 *)pos;
+  (this->m_pathPosInterpolated).v[2] = pos->v[2];
   *(undefined8 *)&this->m_previousLinearVelocityWs = 0;
   *(undefined8 *)((longlong)&this->m_previousLinearVelocityWs + 8) = 0;
   *(undefined8 *)((longlong)&this->m_previousLinearAccelerationWs + 4) = 0;
@@ -1289,11 +1291,11 @@ BgVehicleComponentPathFollower::GetCatmullRomData(BgVehicleComponentPathFollower
 
 void __thiscall
 BgVehicleComponentPathFollower::SetSpeedImmediate
-          (BgVehicleComponentPathFollower *this,float param_1)
+          (BgVehicleComponentPathFollower *this,float speedInPerSec)
 
 {
-  this->m_manualSpeed = param_1;
-  this->m_manualSpeedTarget = param_1;
+  this->m_manualSpeed = speedInPerSec;
+  this->m_manualSpeedTarget = speedInPerSec;
   this->m_manualAccel = -1.0;
   this->m_manualDecel = -1.0;
   return;
@@ -1305,12 +1307,12 @@ BgVehicleComponentPathFollower::SetSpeedImmediate
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehicleComponentPathFollower::SetSpeed(BgVehicleComponentPathFollower *this,float param_1)
+BgVehicleComponentPathFollower::SetSpeed(BgVehicleComponentPathFollower *this,float speedInPerSec)
 
 {
   BgVehiclePhysics *pBVar1;
   
-  this->m_manualSpeedTarget = param_1;
+  this->m_manualSpeedTarget = speedInPerSec;
   pBVar1 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
   this->m_manualSpeed =
        *(float *)((longlong)&pBVar1->m_transform + 4) * (pBVar1->m_linearVelocityWs).v[1] +
@@ -1339,10 +1341,11 @@ float __thiscall BgVehicleComponentPathFollower::GetSpeed(BgVehicleComponentPath
 // 140363470  SetAcceleration  (bgame/bg_vehicle_physics_comp.cpp:711)
 
 void __thiscall
-BgVehicleComponentPathFollower::SetAcceleration(BgVehicleComponentPathFollower *this,float param_1)
+BgVehicleComponentPathFollower::SetAcceleration
+          (BgVehicleComponentPathFollower *this,float accelMPHPerSec)
 
 {
-  this->m_manualAccel = param_1;
+  this->m_manualAccel = accelMPHPerSec;
   return;
 }
 
@@ -1350,10 +1353,11 @@ BgVehicleComponentPathFollower::SetAcceleration(BgVehicleComponentPathFollower *
 // 140363480  SetDeceleration  (bgame/bg_vehicle_physics_comp.cpp:717)
 
 void __thiscall
-BgVehicleComponentPathFollower::SetDeceleration(BgVehicleComponentPathFollower *this,float param_1)
+BgVehicleComponentPathFollower::SetDeceleration
+          (BgVehicleComponentPathFollower *this,float decelMPHPerSec)
 
 {
-  this->m_manualDecel = param_1;
+  this->m_manualDecel = decelMPHPerSec;
   return;
 }
 
@@ -1362,18 +1366,18 @@ BgVehicleComponentPathFollower::SetDeceleration(BgVehicleComponentPathFollower *
 
 void __thiscall
 BgVehicleComponentPathFollower::GetPathCurrentPos
-          (BgVehicleComponentPathFollower *this,vec3_t *param_1)
+          (BgVehicleComponentPathFollower *this,vec3_t *outPathOrg)
 
 {
   if (this->m_pathType == PATH_RADIANT) {
-    param_1->v[0] = *(float *)((longlong)&this->m_path + 0x14);
-    param_1->v[1] = *(float *)((longlong)&this->m_path + 0x18);
-    param_1->v[2] = *(float *)((longlong)&this->m_path + 0x1c);
+    outPathOrg->v[0] = *(float *)((longlong)&this->m_path + 0x14);
+    outPathOrg->v[1] = *(float *)((longlong)&this->m_path + 0x18);
+    outPathOrg->v[2] = *(float *)((longlong)&this->m_path + 0x1c);
   }
   else if (this->m_pathType == PATH_CATMULLROM) {
-    param_1->v[0] = (this->m_pathPosInterpolated).v[0];
-    param_1->v[1] = (this->m_pathPosInterpolated).v[1];
-    param_1->v[2] = (this->m_pathPosInterpolated).v[2];
+    outPathOrg->v[0] = (this->m_pathPosInterpolated).v[0];
+    outPathOrg->v[1] = (this->m_pathPosInterpolated).v[1];
+    outPathOrg->v[2] = (this->m_pathPosInterpolated).v[2];
     return;
   }
   return;
@@ -1432,19 +1436,20 @@ BgVehicleComponentPathFollower::GetCurrentNodeTime(BgVehicleComponentPathFollowe
 
 void __thiscall
 BgVehicleComponentPathFollower::GetPathLookAhead
-          (BgVehicleComponentPathFollower *this,float param_1,vec3_t *param_2,vec3_t *param_3)
+          (BgVehicleComponentPathFollower *this,float lookAheadTime,vec3_t *outPos,vec3_t *outAngles
+          )
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
-  float fVar3;
+  BSplineCatmullRom *spline;
+  float t;
   undefined1 auStackY_78 [32];
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
   if (this->m_pathType == PATH_CATMULLROM) {
-    fVar3 = param_1 + (this->m_path).m_vpp.speedOverride;
+    t = lookAheadTime + (this->m_path).m_vpp.speedOverride;
     uVar1 = BG_BSpline_Data_IsValid((this->m_path).m_catmullRom.splineIndex);
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1453,12 +1458,12 @@ BgVehicleComponentPathFollower::GetPathLookAhead
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar2 = (BSplineCatmullRom *)
+    spline = (BSplineCatmullRom *)
              BG_BSpline_Data_Get((this->m_path).m_catmullRom.splineIndex,(SplineType *)0x0);
-    BG_BSpline_CatmullRom_Evaluate(pBVar2,fVar3,param_2,&local_40,(uint *)0x0,(float *)0x0);
-    if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+    BG_BSpline_CatmullRom_Evaluate(spline,t,outPos,&local_40,(uint *)0x0,(float *)0x0);
+    if (((((uint)outPos->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)outPos->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)outPos->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                          0x322,ASSERT_TYPE_SANITY,
@@ -1474,7 +1479,7 @@ BgVehicleComponentPathFollower::GetPathLookAhead
                          "( !IS_NAN( ( tangent )[0] ) && !IS_NAN( ( tangent )[1] ) && !IS_NAN( ( tangent )[2] ) )"
                          ,"%s");
     }
-    vectoangles(&local_40,param_3);
+    vectoangles(&local_40,outAngles);
   }
   return;
 }
@@ -1487,8 +1492,8 @@ bool __thiscall BgVehicleComponentPathFollower::PathIsEnd(BgVehicleComponentPath
 {
   undefined1 uVar1;
   uint uVar2;
-  BSplineCatmullRom *pBVar3;
-  float fVar4;
+  BSplineCatmullRom *spline;
+  float fVar3;
   
   if (this->m_pathType == PATH_RADIANT) {
                     /* WARNING: Could not recover jumptable at 0x000140360689. Too many branches */
@@ -1508,10 +1513,10 @@ bool __thiscall BgVehicleComponentPathFollower::PathIsEnd(BgVehicleComponentPath
                        "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                        "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
   }
-  pBVar3 = (BSplineCatmullRom *)
+  spline = (BSplineCatmullRom *)
            BG_BSpline_Data_Get((this->m_path).m_catmullRom.splineIndex,(SplineType *)0x0);
-  fVar4 = BG_BSpline_CatmullRom_EvalDuration(pBVar3);
-  return fVar4 <= (this->m_path).m_vpp.speedOverride;
+  fVar3 = BG_BSpline_CatmullRom_EvalDuration(spline);
+  return fVar3 <= (this->m_path).m_vpp.speedOverride;
 }
 
 
@@ -1530,13 +1535,13 @@ bool __thiscall BgVehicleComponentPathFollower::PathIsEnd(BgVehicleComponentPath
 
 void __thiscall
 BgVehicleComponentPathFollower::TriggerNodeNotification
-          (BgVehicleComponentPathFollower *this,uint param_1)
+          (BgVehicleComponentPathFollower *this,uint nodeIndex)
 
 {
-  int iVar1;
-  LocalClientNum_t LVar2;
-  scrContext_t *psVar3;
-  BgVehiclePhysics *pBVar4;
+  int entnum;
+  LocalClientNum_t localClientNum;
+  scrContext_t *scrContext;
+  BgVehiclePhysics *pBVar1;
   
   if (this->m_pathType != PATH_CATMULLROM) {
                     /* WARNING: Subroutine does not return */
@@ -1546,12 +1551,12 @@ BgVehicleComponentPathFollower::TriggerNodeNotification
                       );
   }
   BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  psVar3 = ScriptContext_Server();
-  Scr_AddInt(psVar3,param_1);
-  pBVar4 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-  iVar1 = pBVar4->m_entityNumber;
-  LVar2 = (**(code **)(*(longlong *)this->_padding_ + 0x50))();
-  Scr_NotifyNum(psVar3,iVar1,ENTITY_CLASS_GENTITY,scr_const.trigger,1,LVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddInt(scrContext,nodeIndex);
+  pBVar1 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  entnum = pBVar1->m_entityNumber;
+  localClientNum = (**(code **)(*(longlong *)this->_padding_ + 0x50))();
+  Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_GENTITY,scr_const.trigger,1,localClientNum);
   return;
 }
 
@@ -1632,7 +1637,7 @@ BgVehicleComponentPathFollower::UpdateSteeringAngle(BgVehicleComponentPathFollow
 
 void __thiscall
 BgVehicleComponentPathFollower::UpdateManualSpeed
-          (BgVehicleComponentPathFollower *this,float param_1)
+          (BgVehicleComponentPathFollower *this,float deltaTime)
 
 {
   float fVar1;
@@ -1640,20 +1645,20 @@ BgVehicleComponentPathFollower::UpdateManualSpeed
   float fVar3;
   
   fVar3 = this->m_manualSpeedTarget;
-  if ((0.0 <= fVar3) && (0.0 < param_1)) {
+  if ((0.0 <= fVar3) && (0.0 < deltaTime)) {
     fVar1 = this->m_manualSpeed;
     if (fVar3 - fVar1 <= 0.01) {
       if (-0.01 <= fVar3 - fVar1) {
         return;
       }
       if (0.01 < this->m_manualDecel) {
-        auVar2 = vmaxss_avx(ZEXT416((uint)(fVar1 - this->m_manualDecel * param_1)),
+        auVar2 = vmaxss_avx(ZEXT416((uint)(fVar1 - this->m_manualDecel * deltaTime)),
                             ZEXT416((uint)fVar3));
         fVar3 = auVar2._0_4_;
       }
     }
     else if (0.01 < this->m_manualAccel) {
-      auVar2 = vminss_avx(ZEXT416((uint)(this->m_manualAccel * param_1 + fVar1)),
+      auVar2 = vminss_avx(ZEXT416((uint)(this->m_manualAccel * deltaTime + fVar1)),
                           ZEXT416((uint)fVar3));
       this->m_manualSpeed = auVar2._0_4_;
       return;
@@ -1673,8 +1678,8 @@ BgVehicleComponentPathFollower::UpdateManualSpeed
 
 void __thiscall
 BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
-          (BgVehicleComponentPathFollower *this,BgVehiclePhysics *param_1,vec3_t *param_2,
-          float param_3,float param_4,vec3_t *param_5)
+          (BgVehicleComponentPathFollower *this,BgVehiclePhysics *vehObj,vec3_t *accelerationWS,
+          float deltaTime,float multiplier,vec3_t *outAngularVelocity)
 
 {
   undefined8 *puVar1;
@@ -1710,22 +1715,22 @@ BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1a8;
   fVar9 = 0.0;
-  if (0.0 < param_3) {
-    local_148.v[2] = param_5->v[2];
-    local_148._0_8_ = *(undefined8 *)param_5;
-    if (param_1 == (BgVehiclePhysics *)0x0) {
+  if (0.0 < deltaTime) {
+    local_148.v[2] = outAngularVelocity->v[2];
+    local_148._0_8_ = *(undefined8 *)outAngularVelocity;
+    if (vehObj == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                          0x388,ASSERT_TYPE_ASSERT,"(vehGroundObj)","%s");
     }
-    bVar3 = BgVehiclePhysicsGround::IsBraking((BgVehiclePhysicsGround *)param_1);
-    if ((bVar3) && (cVar4 = (**(code **)(param_1->_padding_ + 0x40))(param_1), cVar4 == '\0')) {
+    bVar3 = BgVehiclePhysicsGround::IsBraking((BgVehiclePhysicsGround *)vehObj);
+    if ((bVar3) && (cVar4 = (**(code **)(vehObj->_padding_ + 0x40))(vehObj), cVar4 == '\0')) {
       fVar10 = 2.0;
     }
     else {
       fVar10 = 1.0;
     }
-    uVar5 = param_1[4].m_controls.playerEnabledBits[0];
+    uVar5 = vehObj[4].m_controls.playerEnabledBits[0];
     uVar7 = 0;
     if (uVar5 != 0) {
       fVar8 = 6.0;
@@ -1736,28 +1741,28 @@ BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
       }
       do {
         lVar6 = (ulonglong)uVar7 * 0x98;
-        puVar1 = (undefined8 *)((longlong)&param_1[1].m_linkedPlayers + lVar6 + -0x40);
+        puVar1 = (undefined8 *)((longlong)&vehObj[1].m_linkedPlayers + lVar6 + -0x40);
         local_108 = *puVar1;
         uStack_100 = puVar1[1];
         uStack_f8 = puVar1[2];
         uStack_f0 = puVar1[3];
-        puVar1 = (undefined8 *)((longlong)&param_1[1].m_linkedPlayers + lVar6 + -0x20);
+        puVar1 = (undefined8 *)((longlong)&vehObj[1].m_linkedPlayers + lVar6 + -0x20);
         local_e8 = *puVar1;
         uStack_e0 = puVar1[1];
         uStack_d8 = puVar1[2];
         uStack_d0 = puVar1[3];
-        puVar1 = (undefined8 *)((longlong)&param_1[1].m_linkedPlayers + lVar6);
+        puVar1 = (undefined8 *)((longlong)&vehObj[1].m_linkedPlayers + lVar6);
         local_c8 = *puVar1;
         uStack_c0 = puVar1[1];
         uStack_b8 = puVar1[2];
         uStack_b0 = puVar1[3];
-        local_98 = *(undefined8 *)((longlong)&param_1[1].m_linkedPlayers + lVar6 + 0x30);
-        if (((int)local_98 != 0xffffff) && (fVar9 < param_3)) {
-          fVar2 = ((fixedTorqueFactor * (float)uStack_b8 * fVar10) / param_3) * param_4;
-          local_168.v[0] = fVar2 * param_2->v[0];
-          local_168.v[1] = fVar2 * param_2->v[1];
-          local_168.v[2] = fVar2 * param_2->v[2];
-          bVar3 = BgVehiclePhysicsGround::IsBraking((BgVehiclePhysicsGround *)param_1);
+        local_98 = *(undefined8 *)((longlong)&vehObj[1].m_linkedPlayers + lVar6 + 0x30);
+        if (((int)local_98 != 0xffffff) && (fVar9 < deltaTime)) {
+          fVar2 = ((fixedTorqueFactor * (float)uStack_b8 * fVar10) / deltaTime) * multiplier;
+          local_168.v[0] = fVar2 * accelerationWS->v[0];
+          local_168.v[1] = fVar2 * accelerationWS->v[1];
+          local_168.v[2] = fVar2 * accelerationWS->v[2];
+          bVar3 = BgVehiclePhysicsGround::IsBraking((BgVehiclePhysicsGround *)vehObj);
           if (bVar3) {
             local_178.v[0] = fVar8 * uStack_f0._4_4_ + local_108._4_4_;
             local_178.v[1] = fVar8 * (float)local_e8 + (float)uStack_100;
@@ -1768,18 +1773,18 @@ BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
             local_178.v[2] = uStack_100._4_4_;
             local_178.v[1] = (float)uStack_100;
           }
-          uVar5 = BgVehiclePhysics::GetPhysicsBodyId(param_1);
+          uVar5 = BgVehiclePhysics::GetPhysicsBodyId(vehObj);
           Physics_AccumulateRigidBodyAngularImpulse
-                    (param_1->m_worldId,uVar5,&local_168,&local_178,param_5);
+                    (vehObj->m_worldId,uVar5,&local_168,&local_178,outAngularVelocity);
         }
         uVar7 = uVar7 + 1;
-      } while (uVar7 < param_1[4].m_controls.playerEnabledBits[0]);
+      } while (uVar7 < vehObj[4].m_controls.playerEnabledBits[0]);
     }
-    BgVehiclePhysics::ComputeVelocityLocalSpace(param_1,&local_148,local_138);
-    BgVehiclePhysics::ComputeVelocityLocalSpace(param_1,param_5,&local_158);
+    BgVehiclePhysics::ComputeVelocityLocalSpace(vehObj,&local_148,local_138);
+    BgVehiclePhysics::ComputeVelocityLocalSpace(vehObj,outAngularVelocity,&local_158);
     local_158.v[0] = (float)local_138[0]._0_4_;
     local_158.v[2] = (float)local_138[0]._8_4_;
-    BgVehiclePhysics::ComputeVelocityWorldSpace(param_1,&local_158,param_5);
+    BgVehiclePhysics::ComputeVelocityWorldSpace(vehObj,&local_158,outAngularVelocity);
   }
   return;
 }
@@ -1792,8 +1797,8 @@ BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
 
 bool __thiscall
 BgVehicleComponentPathFollowerCP::Setup
-          (BgVehicleComponentPathFollowerCP *this,BGVehicles *param_1,
-          VehiclePhysicsComponentId param_2)
+          (BgVehicleComponentPathFollowerCP *this,BGVehicles *vehicleSystem,
+          VehiclePhysicsComponentId id)
 
 {
   dvar_t *pdVar1;
@@ -1801,7 +1806,7 @@ BgVehicleComponentPathFollowerCP::Setup
   BgVehiclePhysicsGround *this_00;
   
   bVar2 = BgVehicleComponentPathFollower::Setup
-                    ((BgVehicleComponentPathFollower *)this,param_1,param_2);
+                    ((BgVehicleComponentPathFollower *)this,vehicleSystem,id);
   if (!bVar2) {
     return false;
   }
@@ -1863,15 +1868,16 @@ void __thiscall BgVehicleComponentPathFollowerCP::Reset(BgVehicleComponentPathFo
 
 // 140363560  SetPause  (bgame/bg_vehicle_physics.inl:971)
 
-void __thiscall BgVehiclePhysicsComponent::SetPause(BgVehiclePhysicsComponent *this,float param_1)
+void __thiscall
+BgVehiclePhysicsComponent::SetPause(BgVehiclePhysicsComponent *this,float pauseTimeInSecs)
 
 {
-  if (param_1 <= 0.0) {
+  if (pauseTimeInSecs <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0x3cc,
                        ASSERT_TYPE_ASSERT,"(pauseTimeInSecs > 0.0f)","%s");
   }
-  this->m_pauseTime = param_1;
+  this->m_pauseTime = pauseTimeInSecs;
   return;
 }
 
@@ -1880,24 +1886,24 @@ void __thiscall BgVehiclePhysicsComponent::SetPause(BgVehiclePhysicsComponent *t
 
 void __thiscall
 BgVehicleComponentPathFollowerCP::StartPathNodes
-          (BgVehicleComponentPathFollowerCP *this,vec4_t *param_1,uint param_2,float param_3,
-          float param_4,bool param_5,bool param_6,bool param_7)
+          (BgVehicleComponentPathFollowerCP *this,vec4_t *pointTimes,uint pointCount,float tau,
+          float alpha,bool centripetal,bool looped,bool warp)
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
+  BSplineCatmullRom *outSpline;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  auVar3._4_60_ = in_register_000012c4;
-  auVar3._0_4_ = param_3;
-  auVar3 = ZEXT1664(auVar3._0_16_);
-  if (param_1 == (vec4_t *)0x0) {
+  auVar2._4_60_ = in_register_000012c4;
+  auVar2._0_4_ = tau;
+  auVar2 = ZEXT1664(auVar2._0_16_);
+  if (pointTimes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                        0x287,ASSERT_TYPE_ASSERT,"(pointTimes)","%s");
   }
-  if (0x20 < param_2) {
+  if (0x20 < pointCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                        0x288,ASSERT_TYPE_ASSERT,"(pointCount <= 32)","%s");
@@ -1921,12 +1927,14 @@ BgVehicleComponentPathFollowerCP::StartPathNodes
                        "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                        "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
   }
-  pBVar2 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
-  BG_BSpline_CatmullRom_Build(param_1,param_2,auVar3._0_4_,param_4,0,(uint)param_5,param_6,pBVar2);
+  outSpline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0)
+  ;
+  BG_BSpline_CatmullRom_Build
+            (pointTimes,pointCount,auVar2._0_4_,alpha,0,(uint)centripetal,looped,outSpline);
   if (0.0 <= *(float *)&this->field_0x18) {
     BgVehiclePhysicsComponent::Resume((BgVehiclePhysicsComponent *)this);
   }
-  RestartPath(this,param_7);
+  RestartPath(this,warp);
   return;
 }
 
@@ -1941,7 +1949,7 @@ BgVehicleComponentPathFollowerCP::PathDistanceToGoal(BgVehicleComponentPathFollo
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
+  BSplineCatmullRom *spline;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   vec3_t local_28;
@@ -1959,11 +1967,11 @@ BgVehicleComponentPathFollowerCP::PathDistanceToGoal(BgVehicleComponentPathFollo
                        "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                        "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
   }
-  pBVar2 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+  spline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
   BG_BSpline_CatmullRom_Evaluate
-            (pBVar2,*(float *)&this->field_0x34,&local_28,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
+            (spline,*(float *)&this->field_0x34,&local_28,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
   BG_BSpline_CatmullRom_Evaluate
-            (pBVar2,*(float *)&this->field_0x38,&local_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
+            (spline,*(float *)&this->field_0x38,&local_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
   return (local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
          (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]) +
          (local_38.v[2] - local_28.v[2]) * (local_38.v[2] - local_28.v[2]);
@@ -1978,69 +1986,69 @@ BgVehicleComponentPathFollowerCP::PathDistanceToGoal(BgVehicleComponentPathFollo
 
 void __thiscall
 BgVehicleComponentPathFollowerCP::PathStep
-          (BgVehicleComponentPathFollowerCP *this,float param_1,float param_2,float param_3)
+          (BgVehicleComponentPathFollowerCP *this,float deltaTime,float timeScale0,float timeScale1)
 
 {
-  undefined1 *puVar1;
-  uint uVar2;
-  longlong *plVar3;
-  code *pcVar4;
-  uint uVar5;
-  BSplineCatmullRom *pBVar6;
-  BgVehiclePhysics *pBVar7;
-  float fVar8;
+  undefined1 *optOutNodeAt;
+  uint uVar1;
+  longlong *plVar2;
+  code *pcVar3;
+  uint uVar4;
+  BSplineCatmullRom *spline;
+  BgVehiclePhysics *pBVar5;
+  float fVar6;
   undefined1 in_register_00001244 [60];
-  float fVar9;
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
+  float t;
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
-  auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_1;
+  auVar8._4_60_ = in_register_00001244;
+  auVar8._0_4_ = deltaTime;
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  auVar11 = ZEXT1664(auVar11._0_16_);
+  auVar8 = ZEXT1664(auVar8._0_16_);
   if (*(int *)&this->field_0x104 == 1) {
-    uVar2 = *(uint *)&this->field_0x30;
+    uVar1 = *(uint *)&this->field_0x30;
     if (0.0 <= *(float *)&this->field_0x150) {
-      uVar2 = *(uint *)&this->field_0x14c;
+      uVar1 = *(uint *)&this->field_0x14c;
     }
-    auVar10 = ZEXT464(uVar2);
-    plVar3 = *(longlong **)&this->field_0x10;
-    pcVar4 = *(code **)(*plVar3 + 0x88);
-    pBVar7 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-    (*pcVar4)(plVar3,pBVar7->m_entityNumber,auVar11._0_8_,auVar10._0_8_);
+    auVar7 = ZEXT464(uVar1);
+    plVar2 = *(longlong **)&this->field_0x10;
+    pcVar3 = *(code **)(*plVar2 + 0x88);
+    pBVar5 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+    (*pcVar3)(plVar2,pBVar5->m_entityNumber,auVar8._0_8_,auVar7._0_8_);
   }
   else if (*(int *)&this->field_0x104 == 2) {
     if ((*(float *)&this->field_0x150 < 0.0) || (0.001 < ABS(*(float *)&this->field_0x14c))) {
-      fVar8 = GetResumeFactor(this);
-      fVar8 = fVar8 * auVar11._0_4_;
-      fVar9 = fVar8 * param_2 + *(float *)&this->field_0x34;
-      *(float *)&this->field_0x38 = fVar8 * param_3 + *(float *)&this->field_0x38;
-      *(float *)&this->field_0x34 = fVar9;
+      fVar6 = GetResumeFactor(this);
+      fVar6 = fVar6 * auVar8._0_4_;
+      t = fVar6 * timeScale0 + *(float *)&this->field_0x34;
+      *(float *)&this->field_0x38 = fVar6 * timeScale1 + *(float *)&this->field_0x38;
+      *(float *)&this->field_0x34 = t;
     }
     else {
-      fVar9 = *(float *)&this->field_0x34;
+      t = *(float *)&this->field_0x34;
     }
-    puVar1 = &this->field_0x2c;
-    uVar2 = *(uint *)puVar1;
-    uVar5 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
-    if (uVar5 == 0) {
+    optOutNodeAt = &this->field_0x2c;
+    uVar1 = *(uint *)optOutNodeAt;
+    uVar4 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
+    if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                          0x2aa,ASSERT_TYPE_ASSERT,
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar6 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+    spline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
     BG_BSpline_CatmullRom_Evaluate
-              (pBVar6,fVar9,(vec3_t *)&this->field_0x108,&local_58,(uint *)puVar1,
+              (spline,t,(vec3_t *)&this->field_0x108,&local_58,(uint *)optOutNodeAt,
                (float *)&this->field_0x30);
     vectoangles(&local_58,(vec3_t *)&this->field_0x114);
-    if (*(uint *)puVar1 != uVar2) {
+    if (*(uint *)optOutNodeAt != uVar1) {
       BgVehicleComponentPathFollower::TriggerNodeNotification
-                ((BgVehicleComponentPathFollower *)this,*(uint *)puVar1);
+                ((BgVehicleComponentPathFollower *)this,*(uint *)optOutNodeAt);
     }
   }
   return;
@@ -2054,11 +2062,11 @@ BgVehicleComponentPathFollowerCP::PathStep
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehicleComponentPathFollowerCP::RestartPath(BgVehicleComponentPathFollowerCP *this,bool param_1)
+BgVehicleComponentPathFollowerCP::RestartPath(BgVehicleComponentPathFollowerCP *this,bool warp)
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
+  BSplineCatmullRom *spline;
   BgVehiclePhysics *this_00;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
@@ -2083,15 +2091,15 @@ BgVehicleComponentPathFollowerCP::RestartPath(BgVehicleComponentPathFollowerCP *
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar2 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
-    BG_BSpline_CatmullRom_Evaluate(pBVar2,0.0,&local_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
+    spline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+    BG_BSpline_CatmullRom_Evaluate(spline,0.0,&local_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
     *(float *)&this->field_0x108 = local_38.v[0];
     *(float *)&this->field_0x110 = local_38.v[2];
     *(float *)&this->field_0x10c = local_38.v[1];
     *(undefined8 *)&this->field_0x120 = 0;
     *(undefined8 *)&this->field_0x128 = 0;
     *(undefined8 *)&this->field_0x130 = 0;
-    if (param_1) {
+    if (warp) {
       this_00 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
       BgVehiclePhysics::SetKeyframeTransform(this_00,&local_38,&local_28);
       *(ulonglong *)&this->field_0x108 = CONCAT44(local_38.v[1],local_38.v[0]);
@@ -2115,7 +2123,7 @@ BgVehicleComponentPathFollowerCP::RestartPath(BgVehicleComponentPathFollowerCP *
 
 void __thiscall
 BgVehicleComponentPathFollowerCP::StopOnEnd
-          (BgVehicleComponentPathFollowerCP *this,float param_1,float param_2)
+          (BgVehicleComponentPathFollowerCP *this,float deltaTime,float pauseDuration)
 
 {
   dvar_t *pdVar1;
@@ -2149,18 +2157,18 @@ BgVehicleComponentPathFollowerCP::StopOnEnd
   local_88._0_8_ = CONCAT44(local_78.v[1],local_78.v[0]);
   local_88.v[2] = local_78.v[2];
   BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
-            ((BgVehicleComponentPathFollower *)this,this_00,&local_88,param_1,
+            ((BgVehicleComponentPathFollower *)this,this_00,&local_88,deltaTime,
              (pdVar1->current).value,&local_68);
   local_78.v[0] = fVar2;
   local_78.v[1] = fVar2;
   local_78.v[2] = fVar2;
   BgVehiclePhysics::SetLinearVelocity(this_00,&local_78,false);
   BgVehiclePhysics::SetAngularVelocity(this_00,&local_68,false);
-  if ((param_2 < fVar2) || (3.4028235e+38 <= param_2)) {
+  if ((pauseDuration < fVar2) || (3.4028235e+38 <= pauseDuration)) {
     this->field_0x20 = 1;
   }
   else {
-    BgVehiclePhysicsComponent::SetPause((BgVehiclePhysicsComponent *)this,param_2);
+    BgVehiclePhysicsComponent::SetPause((BgVehiclePhysicsComponent *)this,pauseDuration);
   }
   if (*(int *)&this->field_0x104 == 2) {
     *(undefined4 *)&this->field_0x38 = *(undefined4 *)&this->field_0x34;
@@ -2186,19 +2194,19 @@ void __thiscall
 BgVehicleComponentPathFollowerCP::ScrNotifyPathBlocked(BgVehicleComponentPathFollowerCP *this)
 
 {
-  int iVar1;
-  LocalClientNum_t LVar2;
-  BgVehiclePhysics *pBVar3;
-  scrContext_t *psVar4;
+  int entnum;
+  LocalClientNum_t localClientNum;
+  BgVehiclePhysics *pBVar1;
+  scrContext_t *scrContext;
   
   if (*(int *)&this->field_0x104 == 2) {
-    pBVar3 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-    iVar1 = pBVar3->m_entityNumber;
+    pBVar1 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+    entnum = pBVar1->m_entityNumber;
     BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-    psVar4 = ScriptContext_Server();
-    Scr_AddInt(psVar4,*(int *)&this->field_0x2c);
-    LVar2 = (**(code **)(**(longlong **)&this->field_0x10 + 0x50))();
-    Scr_NotifyNum(psVar4,iVar1,ENTITY_CLASS_GENTITY,scr_const.path_blocked,1,LVar2);
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,*(int *)&this->field_0x2c);
+    localClientNum = (**(code **)(**(longlong **)&this->field_0x10 + 0x50))();
+    Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_GENTITY,scr_const.path_blocked,1,localClientNum);
   }
   return;
 }
@@ -2258,44 +2266,44 @@ BgVehicleComponentPathFollowerCP::GetResumeFactor(BgVehicleComponentPathFollower
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *this,float param_1)
+BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *this,float deltaTime)
 
 {
-  undefined1 *puVar1;
-  undefined1 *puVar2;
-  int iVar3;
-  longlong *plVar4;
-  code *pcVar5;
-  undefined1 auVar6 [16];
-  dvar_t *pdVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  uint uVar10;
-  LocalClientNum_t LVar11;
-  BgVehiclePhysics *pBVar12;
-  BSplineCatmullRom *pBVar13;
-  BgVehiclePhysics *pBVar14;
-  scrContext_t *psVar15;
+  undefined1 *optOutNodeAt;
+  undefined1 *outPos;
+  int entnum;
+  longlong *plVar1;
+  code *pcVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  uint uVar7;
+  LocalClientNum_t localClientNum;
+  BgVehiclePhysics *pBVar8;
+  BSplineCatmullRom *pBVar9;
+  BgVehiclePhysics *pBVar10;
+  scrContext_t *scrContext;
+  float fVar11;
+  float fVar12;
+  undefined4 uVar13;
+  float fVar14;
+  float fVar15;
   float fVar16;
-  float fVar17;
-  undefined4 uVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   undefined1 in_register_00001244 [60];
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
+  float fVar19;
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
-  uint uVar30;
-  float fVar31;
+  undefined1 auVar24 [64];
+  uint uVar25;
+  float fVar26;
   undefined1 auStackY_1c8 [32];
   float local_178;
   uint local_174;
@@ -2309,17 +2317,17 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
   vec3_t local_f8;
   ulonglong local_e8;
   
-  auVar27._4_60_ = in_register_00001244;
-  auVar27._0_4_ = param_1;
+  auVar22._4_60_ = in_register_00001244;
+  auVar22._0_4_ = deltaTime;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  auVar26 = ZEXT1264(ZEXT812(0));
+  auVar21 = ZEXT1264(ZEXT812(0));
   local_178 = 20.0;
-  auVar27 = ZEXT1664(auVar27._0_16_);
-  if (0.0 < param_1) {
-    pBVar12 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+  auVar22 = ZEXT1664(auVar22._0_16_);
+  if (0.0 < deltaTime) {
+    pBVar8 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
     BgVehicleComponentPathFollower::UpdateSteeringAngle((BgVehicleComponentPathFollower *)this);
-    pdVar8 = DCONST_DVARMPFLT_bg_pathFollowerMaxVertSpeed;
-    if (*(float *)&this->field_0x18 < auVar26._0_4_) {
+    pdVar5 = DCONST_DVARMPFLT_bg_pathFollowerMaxVertSpeed;
+    if (*(float *)&this->field_0x18 < auVar21._0_4_) {
       if (DCONST_DVARMPFLT_bg_pathFollowerMaxVertSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2327,18 +2335,18 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_pathFollowerMaxVertSpeed);
-      pdVar7 = DCONST_DVARMPFLT_bg_pathFollowerTimeAfterColl;
-      puVar2 = &this->field_0x108;
-      auVar28 = ZEXT464(0x3f800000);
-      fVar19 = *(float *)puVar2 - *(float *)((longlong)&pBVar12->m_transform + 0x24);
-      fVar20 = *(float *)&this->field_0x10c - *(float *)((longlong)&pBVar12->m_transform + 0x28);
-      local_174 = (pdVar8->current).unsignedInt;
-      uVar30 = 0x7fffffff;
-      auVar29 = ZEXT464((uint)(fVar20 * fVar20 + fVar19 * fVar19));
-      auVar23 = ZEXT1664(auVar28._0_16_);
-      auVar25 = ZEXT1664(auVar28._0_16_);
+      pdVar4 = DCONST_DVARMPFLT_bg_pathFollowerTimeAfterColl;
+      outPos = &this->field_0x108;
+      auVar23 = ZEXT464(0x3f800000);
+      fVar14 = *(float *)outPos - *(float *)((longlong)&pBVar8->m_transform + 0x24);
+      fVar15 = *(float *)&this->field_0x10c - *(float *)((longlong)&pBVar8->m_transform + 0x28);
+      local_174 = (pdVar5->current).unsignedInt;
+      uVar25 = 0x7fffffff;
+      auVar24 = ZEXT464((uint)(fVar15 * fVar15 + fVar14 * fVar14));
+      auVar18 = ZEXT1664(auVar23._0_16_);
+      auVar20 = ZEXT1664(auVar23._0_16_);
       if (*(int *)&this->field_0x104 == 2) {
-        fVar19 = pBVar12->m_timeSinceLastCollisionBody;
+        fVar14 = pBVar8->m_timeSinceLastCollisionBody;
         if (DCONST_DVARMPFLT_bg_pathFollowerTimeAfterColl == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2346,29 +2354,29 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_pathFollowerTimeAfterColl);
-        fVar20 = (pdVar7->current).value;
-        bVar9 = Physics_IsRigidBodyValid(pBVar12->m_worldId,pBVar12->m_lastColliderBodyId);
-        if (bVar9) {
-          if (auVar29._0_4_ <= 2.0) {
-            fVar21 = (pBVar12->m_lastCollisionPosLs).v[1] *
-                     *(float *)((longlong)&pBVar12->m_transform + 4) +
-                     (pBVar12->m_lastCollisionPosLs).v[0] * *(float *)&pBVar12->m_transform;
-            if ((fVar21 < auVar26._0_4_) || (0.7 <= fVar21)) {
-              auVar23 = ZEXT464(0x3dcccccd);
-              auVar25 = ZEXT464(0x3e99999a);
+        fVar15 = (pdVar4->current).value;
+        bVar6 = Physics_IsRigidBodyValid(pBVar8->m_worldId,pBVar8->m_lastColliderBodyId);
+        if (bVar6) {
+          if (auVar24._0_4_ <= 2.0) {
+            fVar16 = (pBVar8->m_lastCollisionPosLs).v[1] *
+                     *(float *)((longlong)&pBVar8->m_transform + 4) +
+                     (pBVar8->m_lastCollisionPosLs).v[0] * *(float *)&pBVar8->m_transform;
+            if ((fVar16 < auVar21._0_4_) || (0.7 <= fVar16)) {
+              auVar18 = ZEXT464(0x3dcccccd);
+              auVar20 = ZEXT464(0x3e99999a);
             }
             else {
-              auVar23 = ZEXT464(0x3e4ccccd);
-              auVar25 = ZEXT464(0x3f19999a);
+              auVar18 = ZEXT464(0x3e4ccccd);
+              auVar20 = ZEXT464(0x3f19999a);
             }
-            if (fVar20 <= fVar19) {
-              fVar19 = fVar19 - fVar20;
-              auVar23._0_4_ = I_fclamp(fVar19 + auVar23._0_4_,0.0,auVar28._0_4_);
-              auVar23._4_60_ = extraout_var;
-              auVar23 = ZEXT1664(auVar23._0_16_);
-              auVar25._0_4_ = I_fclamp(fVar19 + auVar25._0_4_,0.0,auVar28._0_4_);
-              auVar25._4_60_ = extraout_var_00;
-              auVar25 = ZEXT1664(auVar25._0_16_);
+            if (fVar15 <= fVar14) {
+              fVar14 = fVar14 - fVar15;
+              auVar18._0_4_ = I_fclamp(fVar14 + auVar18._0_4_,0.0,auVar23._0_4_);
+              auVar18._4_60_ = extraout_var;
+              auVar18 = ZEXT1664(auVar18._0_16_);
+              auVar20._0_4_ = I_fclamp(fVar14 + auVar20._0_4_,0.0,auVar23._0_4_);
+              auVar20._4_60_ = extraout_var_00;
+              auVar20 = ZEXT1664(auVar20._0_16_);
               local_178 = 0.0;
             }
             else {
@@ -2376,17 +2384,17 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
             }
           }
           else {
-            auVar25 = ZEXT464(0x3e4ccccd);
-            auVar23 = ZEXT1264(ZEXT812(0));
+            auVar20 = ZEXT464(0x3e4ccccd);
+            auVar18 = ZEXT1264(ZEXT812(0));
           }
         }
-        if ((float)((uint)(auVar25._0_4_ - auVar23._0_4_) & uVar30) < 0.001) {
+        if ((float)((uint)(auVar20._0_4_ - auVar18._0_4_) & uVar25) < 0.001) {
           *(undefined4 *)&this->field_0x38 = *(undefined4 *)&this->field_0x34;
         }
       }
       if (*(int *)&this->field_0x104 == 2) {
-        uVar10 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
-        if (uVar10 == 0) {
+        uVar7 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
+        if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp"
                              ,0x2aa,ASSERT_TYPE_ASSERT,
@@ -2394,15 +2402,15 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                              "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index"
                             );
         }
-        pBVar13 = (BSplineCatmullRom *)
-                  BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+        pBVar9 = (BSplineCatmullRom *)
+                 BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
         BG_BSpline_CatmullRom_Evaluate
-                  (pBVar13,*(float *)&this->field_0x34,&local_158,(vec3_t *)0x0,(uint *)0x0,
+                  (pBVar9,*(float *)&this->field_0x34,&local_158,(vec3_t *)0x0,(uint *)0x0,
                    (float *)0x0);
         BG_BSpline_CatmullRom_Evaluate
-                  (pBVar13,*(float *)&this->field_0x38,&local_118,(vec3_t *)0x0,(uint *)0x0,
+                  (pBVar9,*(float *)&this->field_0x38,&local_118,(vec3_t *)0x0,(uint *)0x0,
                    (float *)0x0);
-        auVar22 = ZEXT464((uint)((local_118.v[1] - local_158.v[1]) *
+        auVar17 = ZEXT464((uint)((local_118.v[1] - local_158.v[1]) *
                                  (local_118.v[1] - local_158.v[1]) +
                                  (local_118.v[0] - local_158.v[0]) *
                                  (local_118.v[0] - local_158.v[0]) +
@@ -2410,9 +2418,9 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                                 (local_118.v[2] - local_158.v[2])));
       }
       else {
-        auVar22 = ZEXT1264(ZEXT812(0));
+        auVar17 = ZEXT1264(ZEXT812(0));
       }
-      pdVar8 = DCONST_DVARMPFLT_bg_pathFollowerDistToGoalToBlock;
+      pdVar5 = DCONST_DVARMPFLT_bg_pathFollowerDistToGoalToBlock;
       if (DCONST_DVARMPFLT_bg_pathFollowerDistToGoalToBlock == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2420,10 +2428,10 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_pathFollowerDistToGoalToBlock);
-      pdVar7 = DCONST_DVARMPFLT_bg_pathFollowerAirTimeToBlock;
-      auVar6 = vmaxss_avx(auVar22._0_16_,auVar29._0_16_);
-      if (auVar6._0_4_ < (pdVar8->current).value * (pdVar8->current).value) {
-        fVar19 = pBVar12[4].m_history.m_lastPosition.v[0];
+      pdVar4 = DCONST_DVARMPFLT_bg_pathFollowerAirTimeToBlock;
+      auVar3 = vmaxss_avx(auVar17._0_16_,auVar24._0_16_);
+      if (auVar3._0_4_ < (pdVar5->current).value * (pdVar5->current).value) {
+        fVar14 = pBVar8[4].m_history.m_lastPosition.v[0];
         if (DCONST_DVARMPFLT_bg_pathFollowerAirTimeToBlock == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2431,52 +2439,52 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_pathFollowerAirTimeToBlock);
-        if (fVar19 <= (pdVar7->current).value) {
+        if (fVar14 <= (pdVar4->current).value) {
           if (*(int *)&this->field_0x104 == 1) {
-            fVar19 = *(float *)&this->field_0x3c;
-            fVar20 = *(float *)&this->field_0x40;
-            fVar21 = *(float *)&this->field_0x44;
+            fVar14 = *(float *)&this->field_0x3c;
+            fVar15 = *(float *)&this->field_0x40;
+            fVar16 = *(float *)&this->field_0x44;
           }
           else {
-            fVar19 = local_178;
-            fVar20 = local_178;
-            fVar21 = local_178;
+            fVar14 = local_178;
+            fVar15 = local_178;
+            fVar16 = local_178;
             if (*(int *)&this->field_0x104 == 2) {
-              fVar19 = *(float *)puVar2;
-              fVar20 = *(float *)&this->field_0x10c;
-              fVar21 = *(float *)&this->field_0x110;
+              fVar14 = *(float *)outPos;
+              fVar15 = *(float *)&this->field_0x10c;
+              fVar16 = *(float *)&this->field_0x110;
             }
           }
-          AxisToAngles((tmat33_t<vec3_t> *)&pBVar12->m_transform,&local_f8);
+          AxisToAngles((tmat33_t<vec3_t> *)&pBVar8->m_transform,&local_f8);
           BgVehicleComponentPathFollower::UpdateManualSpeed
-                    ((BgVehicleComponentPathFollower *)this,auVar27._0_4_);
+                    ((BgVehicleComponentPathFollower *)this,auVar22._0_4_);
           if (*(int *)&this->field_0x104 == 1) {
-            uVar30 = *(uint *)&this->field_0x30;
-            if (auVar26._0_4_ <= *(float *)&this->field_0x150) {
-              uVar30 = *(uint *)&this->field_0x14c;
+            uVar25 = *(uint *)&this->field_0x30;
+            if (auVar21._0_4_ <= *(float *)&this->field_0x150) {
+              uVar25 = *(uint *)&this->field_0x14c;
             }
-            auVar23 = ZEXT464(uVar30);
-            plVar4 = *(longlong **)&this->field_0x10;
-            pcVar5 = *(code **)(*plVar4 + 0x88);
-            pBVar14 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-            (*pcVar5)(plVar4,pBVar14->m_entityNumber,auVar27._0_8_,auVar23._0_8_);
+            auVar18 = ZEXT464(uVar25);
+            plVar1 = *(longlong **)&this->field_0x10;
+            pcVar2 = *(code **)(*plVar1 + 0x88);
+            pBVar10 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+            (*pcVar2)(plVar1,pBVar10->m_entityNumber,auVar22._0_8_,auVar18._0_8_);
           }
           else if (*(int *)&this->field_0x104 == 2) {
-            if ((*(float *)&this->field_0x150 < auVar26._0_4_) ||
-               (0.001 < (float)(*(uint *)&this->field_0x14c & uVar30))) {
-              fVar16 = GetResumeFactor(this);
-              fVar16 = fVar16 * auVar27._0_4_;
-              fVar31 = fVar16 * auVar23._0_4_ + *(float *)&this->field_0x34;
-              *(float *)&this->field_0x38 = fVar16 * auVar25._0_4_ + *(float *)&this->field_0x38;
-              *(float *)&this->field_0x34 = fVar31;
+            if ((*(float *)&this->field_0x150 < auVar21._0_4_) ||
+               (0.001 < (float)(*(uint *)&this->field_0x14c & uVar25))) {
+              fVar11 = GetResumeFactor(this);
+              fVar11 = fVar11 * auVar22._0_4_;
+              fVar26 = fVar11 * auVar18._0_4_ + *(float *)&this->field_0x34;
+              *(float *)&this->field_0x38 = fVar11 * auVar20._0_4_ + *(float *)&this->field_0x38;
+              *(float *)&this->field_0x34 = fVar26;
             }
             else {
-              fVar31 = *(float *)&this->field_0x34;
+              fVar26 = *(float *)&this->field_0x34;
             }
-            puVar1 = &this->field_0x2c;
-            uVar30 = *(uint *)puVar1;
-            uVar10 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
-            if (uVar10 == 0) {
+            optOutNodeAt = &this->field_0x2c;
+            uVar25 = *(uint *)optOutNodeAt;
+            uVar7 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
+            if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp"
                                  ,0x2aa,ASSERT_TYPE_ASSERT,
@@ -2484,122 +2492,122 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                                  "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index"
                                 );
             }
-            pBVar13 = (BSplineCatmullRom *)
-                      BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+            pBVar9 = (BSplineCatmullRom *)
+                     BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
             BG_BSpline_CatmullRom_Evaluate
-                      (pBVar13,fVar31,(vec3_t *)puVar2,&local_158,(uint *)puVar1,
+                      (pBVar9,fVar26,(vec3_t *)outPos,&local_158,(uint *)optOutNodeAt,
                        (float *)&this->field_0x30);
             vectoangles(&local_158,(vec3_t *)&this->field_0x114);
-            if (*(uint *)puVar1 != uVar30) {
+            if (*(uint *)optOutNodeAt != uVar25) {
               BgVehicleComponentPathFollower::TriggerNodeNotification
-                        ((BgVehicleComponentPathFollower *)this,*(uint *)puVar1);
+                        ((BgVehicleComponentPathFollower *)this,*(uint *)optOutNodeAt);
             }
           }
-          bVar9 = BgVehicleComponentPathFollower::PathIsEnd((BgVehicleComponentPathFollower *)this);
-          if (bVar9) {
+          bVar6 = BgVehicleComponentPathFollower::PathIsEnd((BgVehicleComponentPathFollower *)this);
+          if (bVar6) {
             BgVehiclePhysicsComponent::ScrNotify
                       ((BgVehiclePhysicsComponent *)this,scr_const.reached_end_node);
             if (this->field_0x15d != '\0') {
-              StopOnEnd(this,auVar27._0_4_,3.4028235e+38);
+              StopOnEnd(this,auVar22._0_4_,3.4028235e+38);
               return;
             }
             RestartPath(this,true);
           }
-          fVar31 = auVar28._0_4_ / auVar27._0_4_;
-          auVar23 = ZEXT1664(CONCAT124(auVar28._4_12_,fVar31));
+          fVar26 = auVar23._0_4_ / auVar22._0_4_;
+          auVar18 = ZEXT1664(CONCAT124(auVar23._4_12_,fVar26));
           local_170[0]._0_4_ =
-               (*(float *)puVar2 - *(float *)((longlong)&pBVar12->m_transform + 0x24)) * fVar31;
+               (*(float *)outPos - *(float *)((longlong)&pBVar8->m_transform + 0x24)) * fVar26;
           local_170[0]._4_4_ =
-               (*(float *)&this->field_0x10c - *(float *)((longlong)&pBVar12->m_transform + 0x28)) *
-               fVar31;
+               (*(float *)&this->field_0x10c - *(float *)((longlong)&pBVar8->m_transform + 0x28)) *
+               fVar26;
           local_170[0]._8_4_ =
-               (*(float *)&this->field_0x110 - *(float *)((longlong)&pBVar12->m_transform + 0x2c)) *
-               fVar31;
+               (*(float *)&this->field_0x110 - *(float *)((longlong)&pBVar8->m_transform + 0x2c)) *
+               fVar26;
           ProjectPointOnPlane(local_170,identityMatrix33.m + 2,local_170);
-          BgVehiclePhysics::ComputeVelocityLocalSpace
-                    (pBVar12,&pBVar12->m_linearVelocityWs,&local_128);
-          BgVehiclePhysics::ComputeVelocityLocalSpace(pBVar12,local_170,&local_138);
-          fVar16 = local_138.v[0] - local_128.v[0];
-          fVar24 = local_138.v[1] - local_128.v[1];
-          fVar31 = GetResumeFactor(this);
-          fVar17 = BgVehiclePhysics::GetTopSpeedForward(pBVar12);
-          fVar31 = fVar31 * fVar17;
-          if (auVar26._0_4_ <= fVar31) {
-            fVar17 = fVar16 * fVar16 + fVar24 * fVar24;
-            if (fVar31 * fVar31 < fVar17) {
-              fVar31 = fVar31 / SQRT(fVar17);
-              fVar16 = fVar16 * fVar31;
-              fVar24 = fVar31 * fVar24;
+          BgVehiclePhysics::ComputeVelocityLocalSpace(pBVar8,&pBVar8->m_linearVelocityWs,&local_128)
+          ;
+          BgVehiclePhysics::ComputeVelocityLocalSpace(pBVar8,local_170,&local_138);
+          fVar11 = local_138.v[0] - local_128.v[0];
+          fVar19 = local_138.v[1] - local_128.v[1];
+          fVar26 = GetResumeFactor(this);
+          fVar12 = BgVehiclePhysics::GetTopSpeedForward(pBVar8);
+          fVar26 = fVar26 * fVar12;
+          if (auVar21._0_4_ <= fVar26) {
+            fVar12 = fVar11 * fVar11 + fVar19 * fVar19;
+            if (fVar26 * fVar26 < fVar12) {
+              fVar26 = fVar26 / SQRT(fVar12);
+              fVar11 = fVar11 * fVar26;
+              fVar19 = fVar26 * fVar19;
             }
-            local_138.v[0] = fVar16 + local_128.v[0];
-            local_138.v[1] = fVar24 + local_128.v[1];
-            auVar6 = vminss_avx(ZEXT416((uint)local_128.v[2]),ZEXT416(local_174));
-            local_138.v[2] = (float)auVar6._0_4_;
-            BgVehiclePhysics::ComputeVelocityWorldSpace(pBVar12,&local_138,local_170);
-            fVar19 = fVar19 - *(float *)puVar2;
-            fVar20 = fVar20 - *(float *)&this->field_0x10c;
-            fVar21 = fVar21 - *(float *)&this->field_0x110;
-            fVar31 = Dvar_GetFloat_Internal_DebugName
+            local_138.v[0] = fVar11 + local_128.v[0];
+            local_138.v[1] = fVar19 + local_128.v[1];
+            auVar3 = vminss_avx(ZEXT416((uint)local_128.v[2]),ZEXT416(local_174));
+            local_138.v[2] = (float)auVar3._0_4_;
+            BgVehiclePhysics::ComputeVelocityWorldSpace(pBVar8,&local_138,local_170);
+            fVar14 = fVar14 - *(float *)outPos;
+            fVar15 = fVar15 - *(float *)&this->field_0x10c;
+            fVar16 = fVar16 - *(float *)&this->field_0x110;
+            fVar26 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARMPFLT_bg_pathFollowerMinLookaheadDist,
                                 "bg_pathFollowerMinLookaheadDist");
-            uVar18 = local_f8.v[1];
-            if (fVar31 * fVar31 <= fVar20 * fVar20 + fVar19 * fVar19 + fVar21 * fVar21) {
-              uVar18 = *(float *)&this->field_0x118;
+            uVar13 = local_f8.v[1];
+            if (fVar26 * fVar26 <= fVar15 * fVar15 + fVar14 * fVar14 + fVar16 * fVar16) {
+              uVar13 = *(float *)&this->field_0x118;
             }
-            fVar19 = ((float)uVar18 - local_f8.v[1]) * 0.0027777778;
-            auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar19 + 0.5)),1);
-            *(float *)&this->field_0x140 = (fVar19 - auVar6._0_4_) * 6.2831855 * auVar23._0_4_;
+            fVar14 = ((float)uVar13 - local_f8.v[1]) * 0.0027777778;
+            auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar14 + 0.5)),1);
+            *(float *)&this->field_0x140 = (fVar14 - auVar3._0_4_) * 6.2831855 * auVar18._0_4_;
             BgVehiclePhysics::ComputeVelocityLocalSpace
-                      (pBVar12,&pBVar12->m_angularVelocityWs,&local_148);
-            auVar6 = vmaxss_avx(ZEXT416((uint)(auVar28._0_4_ - auVar27._0_4_ * rollDamp)),
-                                auVar26._0_16_);
-            local_148.v[0] = auVar6._0_4_ * local_148.v[0];
-            auVar6 = vmaxss_avx(ZEXT416((uint)(auVar28._0_4_ - auVar27._0_4_ * local_178)),
-                                auVar26._0_16_);
-            local_148.v[1] = auVar6._0_4_ * local_148.v[1];
-            fVar19 = GetResumeFactor(this);
-            local_148.v[0] = fVar19 * local_148.v[0];
-            local_148.v[1] = fVar19 * local_148.v[1];
+                      (pBVar8,&pBVar8->m_angularVelocityWs,&local_148);
+            auVar3 = vmaxss_avx(ZEXT416((uint)(auVar23._0_4_ - auVar22._0_4_ * rollDamp)),
+                                auVar21._0_16_);
+            local_148.v[0] = auVar3._0_4_ * local_148.v[0];
+            auVar3 = vmaxss_avx(ZEXT416((uint)(auVar23._0_4_ - auVar22._0_4_ * local_178)),
+                                auVar21._0_16_);
+            local_148.v[1] = auVar3._0_4_ * local_148.v[1];
+            fVar14 = GetResumeFactor(this);
+            local_148.v[0] = fVar14 * local_148.v[0];
+            local_148.v[1] = fVar14 * local_148.v[1];
             local_148.v[2] = (float)*(undefined4 *)&this->field_0x13c;
-            BgVehiclePhysics::ComputeVelocityWorldSpace(pBVar12,&local_148,&local_108);
-            fVar19 = local_138.v[1] * local_138.v[1] + local_138.v[0] * local_138.v[0] +
+            BgVehiclePhysics::ComputeVelocityWorldSpace(pBVar8,&local_148,&local_108);
+            fVar14 = local_138.v[1] * local_138.v[1] + local_138.v[0] * local_138.v[0] +
                      local_138.v[2] * local_138.v[2];
-            fVar20 = BgVehiclePhysics::GetTopSpeedForward(pBVar12);
-            this->field_0x15c = fVar20 * fVar20 <= fVar19;
-            auVar23 = ZEXT464((uint)((float)local_170[0]._0_4_ - *(float *)&this->field_0x120));
+            fVar15 = BgVehiclePhysics::GetTopSpeedForward(pBVar8);
+            this->field_0x15c = fVar15 * fVar15 <= fVar14;
+            auVar18 = ZEXT464((uint)((float)local_170[0]._0_4_ - *(float *)&this->field_0x120));
             local_118.v[2] = (float)local_170[0]._8_4_ - *(float *)&this->field_0x128;
-            auVar26 = ZEXT464((uint)((float)local_170[0]._4_4_ - *(float *)&this->field_0x124));
-            fVar19 = Dvar_GetFloat_Internal_DebugName
+            auVar21 = ZEXT464((uint)((float)local_170[0]._4_4_ - *(float *)&this->field_0x124));
+            fVar14 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_bg_pathFollowerAccelAngularVelMult,
                                 "bg_pathFollowerAccelAngularVelMult");
-            uVar18 = local_118.v[2];
-            auVar6 = vunpcklps_avx(auVar23._0_16_,auVar26._0_16_);
-            auVar26 = ZEXT1664(auVar6);
+            uVar13 = local_118.v[2];
+            auVar3 = vunpcklps_avx(auVar18._0_16_,auVar21._0_16_);
+            auVar21 = ZEXT1664(auVar3);
             local_158.v[2] = local_118.v[2];
-            local_158._0_8_ = auVar6._0_8_;
+            local_158._0_8_ = auVar3._0_8_;
             BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
-                      ((BgVehicleComponentPathFollower *)this,pBVar12,&local_158,auVar27._0_4_,
-                       fVar19,&local_108);
-            fVar19 = Dvar_GetFloat_Internal_DebugName
+                      ((BgVehicleComponentPathFollower *)this,pBVar8,&local_158,auVar22._0_4_,fVar14
+                       ,&local_108);
+            fVar14 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_bg_pathFollowerVelAngularVelMult,
                                 "bg_pathFollowerVelAngularVelMult");
             local_158._0_8_ = CONCAT44(local_170[0].v[1],local_170[0].v[0]);
             local_158.v[2] = (float)local_170[0]._8_4_;
             BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
-                      ((BgVehicleComponentPathFollower *)this,pBVar12,&local_158,auVar27._0_4_,
-                       fVar19,&local_108);
-            BgVehiclePhysics::SetLinearVelocity(pBVar12,local_170,false);
-            BgVehiclePhysics::SetAngularVelocity(pBVar12,&local_108,false);
+                      ((BgVehicleComponentPathFollower *)this,pBVar8,&local_158,auVar22._0_4_,fVar14
+                       ,&local_108);
+            BgVehiclePhysics::SetLinearVelocity(pBVar8,local_170,false);
+            BgVehiclePhysics::SetAngularVelocity(pBVar8,&local_108,false);
             *(ulonglong *)&this->field_0x120 = CONCAT44(local_170[0].v[1],local_170[0].v[0]);
-            *(longlong *)&this->field_0x12c = auVar26._0_8_;
+            *(longlong *)&this->field_0x12c = auVar21._0_8_;
             *(undefined4 *)&this->field_0x128 = local_170[0].v[2];
-            *(undefined4 *)&this->field_0x134 = uVar18;
-            fVar19 = I_fclamp(*(float *)((longlong)&pBVar12->m_transform + 0x1c) * 0.0 +
-                              *(float *)((longlong)&pBVar12->m_transform + 0x18) * 0.0 +
-                              *(float *)((longlong)&pBVar12->m_transform + 0x20) * 1.0,0.0,
-                              auVar28._0_4_);
-            pdVar8 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed;
-            fVar19 = (auVar28._0_4_ - fVar19 * fVar19) * 1.5;
+            *(undefined4 *)&this->field_0x134 = uVar13;
+            fVar14 = I_fclamp(*(float *)((longlong)&pBVar8->m_transform + 0x1c) * 0.0 +
+                              *(float *)((longlong)&pBVar8->m_transform + 0x18) * 0.0 +
+                              *(float *)((longlong)&pBVar8->m_transform + 0x20) * 1.0,0.0,
+                              auVar23._0_4_);
+            pdVar5 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed;
+            fVar14 = (auVar23._0_4_ - fVar14 * fVar14) * 1.5;
             if (DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2607,8 +2615,8 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed);
-            pdVar7 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
-            fVar20 = (pdVar8->current).value;
+            pdVar4 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
+            fVar15 = (pdVar5->current).value;
             if (DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2616,8 +2624,8 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed);
-            pdVar8 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccel;
-            if ((pdVar7->current).value < fVar20) {
+            pdVar5 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccel;
+            if ((pdVar4->current).value < fVar15) {
               if (DCONST_DVARFLT_bg_pathFollowerMaxYawAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2625,43 +2633,43 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMaxYawAccel);
-              pdVar7 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
-              fVar20 = (pdVar8->current).value;
+              pdVar4 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
+              fVar15 = (pdVar5->current).value;
               if (DCONST_DVARFLT_bg_pathFollowerMinYawAccel != (dvar_t *)0x0) {
                 Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccel);
-                if ((pdVar7->current).value < fVar20) {
-                  fVar20 = SQRT((float)local_170[0]._4_4_ * (float)local_170[0]._4_4_ +
+                if ((pdVar4->current).value < fVar15) {
+                  fVar15 = SQRT((float)local_170[0]._4_4_ * (float)local_170[0]._4_4_ +
                                 (float)local_170[0]._0_4_ * (float)local_170[0]._0_4_ +
                                 (float)local_170[0]._8_4_ * (float)local_170[0]._8_4_);
-                  fVar21 = Dvar_GetFloat_Internal_DebugName
+                  fVar16 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed,
                                       "bg_pathFollowerMinYawAccelSpeed");
-                  fVar20 = fVar20 - fVar21;
-                  fVar21 = Dvar_GetFloat_Internal_DebugName
+                  fVar15 = fVar15 - fVar16;
+                  fVar16 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed,
                                       "bg_pathFollowerMaxYawAccelSpeed");
-                  fVar31 = Dvar_GetFloat_Internal_DebugName
+                  fVar26 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed,
                                       "bg_pathFollowerMinYawAccelSpeed");
-                  if (0.001 < ABS(fVar21 - fVar31)) {
-                    auVar26._0_4_ = I_fclamp(fVar20 / (fVar21 - fVar31),0.0,auVar28._0_4_);
-                    auVar26._4_60_ = extraout_var_01;
-                    auVar28 = ZEXT1664(auVar26._0_16_);
+                  if (0.001 < ABS(fVar16 - fVar26)) {
+                    auVar21._0_4_ = I_fclamp(fVar15 / (fVar16 - fVar26),0.0,auVar23._0_4_);
+                    auVar21._4_60_ = extraout_var_01;
+                    auVar23 = ZEXT1664(auVar21._0_16_);
                   }
-                  fVar20 = Dvar_GetFloat_Internal_DebugName
+                  fVar15 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_bg_pathFollowerMaxYawAccel,
                                       "bg_pathFollowerMaxYawAccel");
-                  fVar21 = Dvar_GetFloat_Internal_DebugName
+                  fVar16 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_bg_pathFollowerMinYawAccel,
                                       "bg_pathFollowerMinYawAccel");
-                  fVar20 = (fVar20 - fVar21) * auVar28._0_4_;
-                  fVar21 = Dvar_GetFloat_Internal_DebugName
+                  fVar15 = (fVar15 - fVar16) * auVar23._0_4_;
+                  fVar16 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_bg_pathFollowerMinYawAccel,
                                       "bg_pathFollowerMinYawAccel");
-                  *(float *)&this->field_0x148 = fVar21 + fVar20;
+                  *(float *)&this->field_0x148 = fVar16 + fVar15;
                   *(float *)&this->field_0x13c =
-                       (*(float *)&this->field_0x140 - *(float *)&this->field_0x13c) * auVar27._0_4_
-                       * (fVar19 + fVar21 + fVar20);
+                       (*(float *)&this->field_0x140 - *(float *)&this->field_0x13c) * auVar22._0_4_
+                       * (fVar14 + fVar16 + fVar15);
                   return;
                 }
                     /* WARNING: Subroutine does not return */
@@ -2688,15 +2696,16 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
         }
       }
       if (*(int *)&this->field_0x104 == 2) {
-        pBVar12 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-        iVar3 = pBVar12->m_entityNumber;
+        pBVar8 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+        entnum = pBVar8->m_entityNumber;
         BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-        psVar15 = ScriptContext_Server();
-        Scr_AddInt(psVar15,*(int *)&this->field_0x2c);
-        LVar11 = (**(code **)(**(longlong **)&this->field_0x10 + 0x50))();
-        Scr_NotifyNum(psVar15,iVar3,ENTITY_CLASS_GENTITY,scr_const.path_blocked,1,LVar11);
+        scrContext = ScriptContext_Server();
+        Scr_AddInt(scrContext,*(int *)&this->field_0x2c);
+        localClientNum = (**(code **)(**(longlong **)&this->field_0x10 + 0x50))();
+        Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_GENTITY,scr_const.path_blocked,1,localClientNum
+                     );
       }
-      pdVar8 = DCONST_DVARMPFLT_bg_pathFollowerPauseAfterBlocked;
+      pdVar5 = DCONST_DVARMPFLT_bg_pathFollowerPauseAfterBlocked;
       if (DCONST_DVARMPFLT_bg_pathFollowerPauseAfterBlocked == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2704,7 +2713,7 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_pathFollowerPauseAfterBlocked);
-      StopOnEnd(this,auVar27._0_4_,(pdVar8->current).value);
+      StopOnEnd(this,auVar22._0_4_,(pdVar5->current).value);
     }
   }
   return;
@@ -2718,8 +2727,8 @@ BgVehicleComponentPathFollowerCP::PostStep(BgVehicleComponentPathFollowerCP *thi
 
 bool __thiscall
 BgVehicleComponentPathFollowerSP::Setup
-          (BgVehicleComponentPathFollowerSP *this,BGVehicles *param_1,
-          VehiclePhysicsComponentId param_2)
+          (BgVehicleComponentPathFollowerSP *this,BGVehicles *vehicleSystem,
+          VehiclePhysicsComponentId id)
 
 {
   dvar_t *pdVar1;
@@ -2727,7 +2736,7 @@ BgVehicleComponentPathFollowerSP::Setup
   BgVehiclePhysicsGround *this_00;
   
   bVar2 = BgVehicleComponentPathFollower::Setup
-                    ((BgVehicleComponentPathFollower *)this,param_1,param_2);
+                    ((BgVehicleComponentPathFollower *)this,vehicleSystem,id);
   if (!bVar2) {
     return false;
   }
@@ -2776,12 +2785,12 @@ void __thiscall BgVehicleComponentPathFollowerSP::Reset(BgVehicleComponentPathFo
 
 void __thiscall
 BgVehicleComponentPathFollowerSP::StartPathNodes
-          (BgVehicleComponentPathFollowerSP *this,vec4_t *param_1,uint param_2,float param_3,
-          float param_4,bool param_5,bool param_6,bool param_7)
+          (BgVehicleComponentPathFollowerSP *this,vec4_t *pointTimes,uint pointCount,float tau,
+          float alpha,bool centripetal,bool looped,bool warp)
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
+  BSplineCatmullRom *spline;
   BgVehiclePhysics *this_00;
   undefined1 auStackY_68 [32];
   vec3_t vStack_38;
@@ -2806,8 +2815,8 @@ BgVehicleComponentPathFollowerSP::StartPathNodes
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar2 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
-    BG_BSpline_CatmullRom_Evaluate(pBVar2,0.0,&vStack_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
+    spline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+    BG_BSpline_CatmullRom_Evaluate(spline,0.0,&vStack_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
     *(float *)&this->field_0x108 = vStack_38.v[0];
     *(float *)&this->field_0x110 = vStack_38.v[2];
     *(float *)&this->field_0x10c = vStack_38.v[1];
@@ -2846,34 +2855,34 @@ BgVehicleComponentPathFollowerSP::StartPathNodes
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *this,float param_1)
+BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *this,float deltaTime)
 
 {
-  undefined1 *puVar1;
-  uint uVar2;
-  longlong *plVar3;
-  code *pcVar4;
-  undefined1 auVar5 [16];
+  undefined1 *optOutNodeAt;
+  uint uVar1;
+  longlong *plVar2;
+  code *pcVar3;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  uint uVar9;
+  bool bVar7;
+  uint uVar8;
   BgVehiclePhysics *this_00;
-  BSplineCatmullRom *pBVar10;
-  BgVehiclePhysics *pBVar11;
+  BSplineCatmullRom *spline;
+  BgVehiclePhysics *pBVar9;
+  float fVar10;
+  undefined4 uVar11;
   float fVar12;
-  undefined4 uVar13;
-  float fVar14;
   undefined1 extraout_var [60];
   undefined1 in_register_00001244 [60];
-  float fVar15;
-  undefined8 uVar16;
+  float fVar13;
+  undefined8 uVar14;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [64];
+  float fVar18;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
   undefined1 auStackY_1a8 [32];
   float local_168;
   vec3_t local_160 [2];
@@ -2890,60 +2899,60 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
   vec3_t local_c8;
   ulonglong local_b8;
   
-  auVar19._4_60_ = in_register_00001244;
-  auVar19._0_4_ = param_1;
+  auVar17._4_60_ = in_register_00001244;
+  auVar17._0_4_ = deltaTime;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  auVar18 = ZEXT1264(ZEXT812(0));
-  auVar19 = ZEXT1664(auVar19._0_16_);
-  if ((0.0 < param_1) &&
+  auVar16 = ZEXT1264(ZEXT812(0));
+  auVar17 = ZEXT1664(auVar17._0_16_);
+  if ((0.0 < deltaTime) &&
      (this_00 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this),
-     *(float *)&this->field_0x18 < auVar18._0_4_)) {
-    bVar8 = Physics_IsRigidBodyValid(this_00->m_worldId,this_00->m_lastColliderBodyId);
-    if ((!bVar8) ||
-       ((bVar8 = Physics_IsRigidBodyDynamic(this_00->m_worldId,this_00->m_lastColliderBodyId),
-        !bVar8 || (timeToLeavePhysicsReact <= this_00->m_timeSinceLastCollisionBody)))) {
+     *(float *)&this->field_0x18 < auVar16._0_4_)) {
+    bVar7 = Physics_IsRigidBodyValid(this_00->m_worldId,this_00->m_lastColliderBodyId);
+    if ((!bVar7) ||
+       ((bVar7 = Physics_IsRigidBodyDynamic(this_00->m_worldId,this_00->m_lastColliderBodyId),
+        !bVar7 || (timeToLeavePhysicsReact <= this_00->m_timeSinceLastCollisionBody)))) {
       if (*(int *)&this->field_0x104 == 1) {
         local_168 = *(float *)&this->field_0x3c;
-        fVar14 = *(float *)&this->field_0x40;
-        fVar12 = *(float *)&this->field_0x44;
+        fVar12 = *(float *)&this->field_0x40;
+        fVar10 = *(float *)&this->field_0x44;
       }
       else {
-        fVar14 = local_168;
         fVar12 = local_168;
+        fVar10 = local_168;
         if (*(int *)&this->field_0x104 == 2) {
           local_168 = *(float *)&this->field_0x108;
-          fVar14 = *(float *)&this->field_0x10c;
-          fVar12 = *(float *)&this->field_0x110;
+          fVar12 = *(float *)&this->field_0x10c;
+          fVar10 = *(float *)&this->field_0x110;
         }
       }
       AxisToAngles((tmat33_t<vec3_t> *)&this_00->m_transform,&local_c8);
       BgVehicleComponentPathFollower::UpdateManualSpeed
-                ((BgVehicleComponentPathFollower *)this,auVar19._0_4_);
-      auVar22 = ZEXT464(0x3f800000);
+                ((BgVehicleComponentPathFollower *)this,auVar17._0_4_);
+      auVar20 = ZEXT464(0x3f800000);
       if (*(int *)&this->field_0x104 == 1) {
-        uVar2 = *(uint *)&this->field_0x30;
-        if (auVar18._0_4_ <= *(float *)&this->field_0x150) {
-          uVar2 = *(uint *)&this->field_0x14c;
+        uVar1 = *(uint *)&this->field_0x30;
+        if (auVar16._0_4_ <= *(float *)&this->field_0x150) {
+          uVar1 = *(uint *)&this->field_0x14c;
         }
-        auVar17 = ZEXT464(uVar2);
-        plVar3 = *(longlong **)&this->field_0x10;
-        pcVar4 = *(code **)(*plVar3 + 0x88);
-        pBVar11 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-        (*pcVar4)(plVar3,pBVar11->m_entityNumber,auVar19._0_8_,auVar17._0_8_);
+        auVar15 = ZEXT464(uVar1);
+        plVar2 = *(longlong **)&this->field_0x10;
+        pcVar3 = *(code **)(*plVar2 + 0x88);
+        pBVar9 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+        (*pcVar3)(plVar2,pBVar9->m_entityNumber,auVar17._0_8_,auVar15._0_8_);
       }
       else if (*(int *)&this->field_0x104 == 2) {
-        auVar21 = auVar22._0_16_;
-        if (auVar18._0_4_ <= *(float *)&this->field_0x150) {
-          auVar5 = vcmpss_avx(ZEXT416(*(uint *)&this->field_0x14c & 0x7fffffff),ZEXT416(0x3a83126f),
+        auVar19 = auVar20._0_16_;
+        if (auVar16._0_4_ <= *(float *)&this->field_0x150) {
+          auVar4 = vcmpss_avx(ZEXT416(*(uint *)&this->field_0x14c & 0x7fffffff),ZEXT416(0x3a83126f),
                               1);
-          auVar21 = vblendvps_avx(auVar21,auVar18._0_16_,auVar5);
+          auVar19 = vblendvps_avx(auVar19,auVar16._0_16_,auVar4);
         }
-        puVar1 = &this->field_0x2c;
-        uVar2 = *(uint *)puVar1;
-        fVar15 = auVar19._0_4_ * auVar21._0_4_ + *(float *)&this->field_0x34;
-        *(float *)&this->field_0x34 = fVar15;
-        uVar9 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
-        if (uVar9 == 0) {
+        optOutNodeAt = &this->field_0x2c;
+        uVar1 = *(uint *)optOutNodeAt;
+        fVar13 = auVar17._0_4_ * auVar19._0_4_ + *(float *)&this->field_0x34;
+        *(float *)&this->field_0x34 = fVar13;
+        uVar8 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
+        if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp"
                              ,0x2aa,ASSERT_TYPE_ASSERT,
@@ -2951,44 +2960,44 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                              "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index"
                             );
         }
-        pBVar10 = (BSplineCatmullRom *)
-                  BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+        spline = (BSplineCatmullRom *)
+                 BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
         BG_BSpline_CatmullRom_Evaluate
-                  (pBVar10,fVar15,(vec3_t *)&this->field_0x108,(vec3_t *)&local_148,(uint *)puVar1,
-                   (float *)&this->field_0x30);
+                  (spline,fVar13,(vec3_t *)&this->field_0x108,(vec3_t *)&local_148,
+                   (uint *)optOutNodeAt,(float *)&this->field_0x30);
         vectoangles((vec3_t *)&local_148,(vec3_t *)&this->field_0x114);
-        if (*(uint *)puVar1 != uVar2) {
+        if (*(uint *)optOutNodeAt != uVar1) {
           BgVehicleComponentPathFollower::TriggerNodeNotification
-                    ((BgVehicleComponentPathFollower *)this,*(uint *)puVar1);
+                    ((BgVehicleComponentPathFollower *)this,*(uint *)optOutNodeAt);
         }
       }
-      fVar15 = *(float *)&this->field_0x108 - local_168;
-      fVar12 = *(float *)&this->field_0x110 - fVar12;
-      fVar14 = *(float *)&this->field_0x10c - fVar14;
-      bVar8 = BgVehicleComponentPathFollower::PathIsEnd((BgVehicleComponentPathFollower *)this);
-      if (bVar8) {
+      fVar13 = *(float *)&this->field_0x108 - local_168;
+      fVar10 = *(float *)&this->field_0x110 - fVar10;
+      fVar12 = *(float *)&this->field_0x10c - fVar12;
+      bVar7 = BgVehicleComponentPathFollower::PathIsEnd((BgVehicleComponentPathFollower *)this);
+      if (bVar7) {
         BgVehiclePhysicsComponent::ScrNotify
                   ((BgVehiclePhysicsComponent *)this,scr_const.reached_end_node);
         if (this->field_0x15d != '\0') {
-          local_138.v[0] = (float)auVar18._0_4_;
+          local_138.v[0] = (float)auVar16._0_4_;
           local_138.v[1] = local_138.v[0];
           local_138.v[2] = local_138.v[0];
           BgVehiclePhysics::ComputeVelocityLocalSpace
                     (this_00,&this_00->m_angularVelocityWs,local_f8);
           BgVehiclePhysics::ComputeVelocityWorldSpace(this_00,local_f8,&local_138);
-          auVar17 = ZEXT464(*(uint *)&this->field_0x120 ^ 0x80000000);
-          auVar22 = ZEXT464(*(uint *)&this->field_0x124 ^ 0x80000000);
+          auVar15 = ZEXT464(*(uint *)&this->field_0x120 ^ 0x80000000);
+          auVar20 = ZEXT464(*(uint *)&this->field_0x124 ^ 0x80000000);
           local_e0 = -*(float *)&this->field_0x128;
-          fVar12 = Dvar_GetFloat_Internal_DebugName
+          fVar10 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_bg_pathFollowerAccelAngularVelMult,
                               "bg_pathFollowerAccelAngularVelMult");
           local_140 = local_e0;
-          auVar21 = vunpcklps_avx(auVar17._0_16_,auVar22._0_16_);
-          _local_148 = auVar21._0_8_;
+          auVar19 = vunpcklps_avx(auVar15._0_16_,auVar20._0_16_);
+          _local_148 = auVar19._0_8_;
           BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
                     ((BgVehicleComponentPathFollower *)this,this_00,(vec3_t *)&local_148,
-                     auVar19._0_4_,fVar12,&local_138);
-          local_140 = auVar18._0_4_;
+                     auVar17._0_4_,fVar10,&local_138);
+          local_140 = auVar16._0_4_;
           fStack_144 = (float)local_140;
           local_148 = (float)local_140;
           BgVehiclePhysics::SetLinearVelocity(this_00,(vec3_t *)&local_148,false);
@@ -2998,26 +3007,26 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
         }
         RestartPath(this);
       }
-      fVar20 = auVar22._0_4_ / auVar19._0_4_;
-      auVar17 = ZEXT1664(CONCAT124(auVar22._4_12_,fVar20));
+      fVar18 = auVar20._0_4_ / auVar17._0_4_;
+      auVar15 = ZEXT1664(CONCAT124(auVar20._4_12_,fVar18));
       local_160[0]._0_4_ =
            (*(float *)&this->field_0x108 - *(float *)((longlong)&this_00->m_transform + 0x24)) *
-           fVar20;
+           fVar18;
       local_160[0]._4_4_ =
            (*(float *)&this->field_0x10c - *(float *)((longlong)&this_00->m_transform + 0x28)) *
-           fVar20;
+           fVar18;
       local_160[0]._8_4_ =
            (*(float *)&this->field_0x110 - *(float *)((longlong)&this_00->m_transform + 0x2c)) *
-           fVar20;
+           fVar18;
       ProjectPointOnPlane(local_160,identityMatrix33.m + 2,local_160);
       BgVehiclePhysics::ComputeVelocityLocalSpace(this_00,&this_00->m_linearVelocityWs,&local_d8);
       BgVehiclePhysics::ComputeVelocityLocalSpace(this_00,local_160,&local_128);
       local_128.v[2] = local_d8.v[2];
       BgVehiclePhysics::ComputeVelocityWorldSpace(this_00,&local_128,local_160);
-      pdVar6 = DCONST_DVARMPFLT_bg_pathFollowerMinLookaheadDist;
-      auVar21 = vminss_avx(ZEXT416((uint)local_160[0]._8_4_),ZEXT416((uint)vertClip));
-      local_160[0]._8_4_ = auVar21._0_4_;
-      fVar12 = fVar14 * fVar14 + fVar15 * fVar15 + fVar12 * fVar12;
+      pdVar5 = DCONST_DVARMPFLT_bg_pathFollowerMinLookaheadDist;
+      auVar19 = vminss_avx(ZEXT416((uint)local_160[0]._8_4_),ZEXT416((uint)vertClip));
+      local_160[0]._8_4_ = auVar19._0_4_;
+      fVar10 = fVar12 * fVar12 + fVar13 * fVar13 + fVar10 * fVar10;
       if (DCONST_DVARMPFLT_bg_pathFollowerMinLookaheadDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3025,23 +3034,23 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_pathFollowerMinLookaheadDist);
-      uVar13 = local_c8.v[1];
-      if ((pdVar6->current).value * (pdVar6->current).value <= fVar12) {
-        uVar13 = *(float *)&this->field_0x118;
+      uVar11 = local_c8.v[1];
+      if ((pdVar5->current).value * (pdVar5->current).value <= fVar10) {
+        uVar11 = *(float *)&this->field_0x118;
       }
-      fVar12 = ((float)uVar13 - local_c8.v[1]) * 0.0027777778;
-      auVar21 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar12 + 0.5)),1);
-      *(float *)&this->field_0x140 = (fVar12 - auVar21._0_4_) * 6.2831855 * auVar17._0_4_;
+      fVar10 = ((float)uVar11 - local_c8.v[1]) * 0.0027777778;
+      auVar19 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar10 + 0.5)),1);
+      *(float *)&this->field_0x140 = (fVar10 - auVar19._0_4_) * 6.2831855 * auVar15._0_4_;
       BgVehiclePhysics::ComputeVelocityLocalSpace(this_00,&this_00->m_angularVelocityWs,&local_118);
       local_118.v[2] = (float)*(undefined4 *)&this->field_0x13c;
-      auVar21 = vmaxss_avx(ZEXT416((uint)(auVar22._0_4_ - auVar19._0_4_ * facDamp)),auVar18._0_16_);
-      local_118.v[0] = auVar21._0_4_ * local_118.v[0];
+      auVar19 = vmaxss_avx(ZEXT416((uint)(auVar20._0_4_ - auVar17._0_4_ * facDamp)),auVar16._0_16_);
+      local_118.v[0] = auVar19._0_4_ * local_118.v[0];
       BgVehiclePhysics::ComputeVelocityWorldSpace(this_00,&local_118,&local_108);
-      fVar12 = local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1] +
+      fVar10 = local_128.v[0] * local_128.v[0] + local_128.v[1] * local_128.v[1] +
                local_128.v[2] * local_128.v[2];
-      fVar14 = BgVehiclePhysics::GetTopSpeedForward(this_00);
-      this->field_0x15c = fVar14 * fVar14 <= fVar12;
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerAccelAngularVelMult;
+      fVar12 = BgVehiclePhysics::GetTopSpeedForward(this_00);
+      this->field_0x15c = fVar12 * fVar12 <= fVar10;
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerAccelAngularVelMult;
       local_138.v[0] = (float)local_160[0]._0_4_ - *(float *)&this->field_0x120;
       local_138.v[1] = (float)local_160[0]._4_4_ - *(float *)&this->field_0x124;
       local_138.v[2] = (float)local_160[0]._8_4_ - *(float *)&this->field_0x128;
@@ -3052,14 +3061,14 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerAccelAngularVelMult);
-      uVar13 = local_138.v[2];
-      uVar16 = CONCAT44(local_138.v[1],local_138.v[0]);
+      uVar11 = local_138.v[2];
+      uVar14 = CONCAT44(local_138.v[1],local_138.v[0]);
       local_140 = local_138.v[2];
-      _local_148 = uVar16;
+      _local_148 = uVar14;
       BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
-                ((BgVehicleComponentPathFollower *)this,this_00,(vec3_t *)&local_148,auVar19._0_4_,
-                 (pdVar6->current).value,&local_108);
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerVelAngularVelMult;
+                ((BgVehicleComponentPathFollower *)this,this_00,(vec3_t *)&local_148,auVar17._0_4_,
+                 (pdVar5->current).value,&local_108);
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerVelAngularVelMult;
       if (DCONST_DVARFLT_bg_pathFollowerVelAngularVelMult == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3070,20 +3079,20 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
       _local_148 = CONCAT44(local_160[0].v[1],local_160[0].v[0]);
       local_140 = local_160[0].v[2];
       BgVehicleComponentPathFollower::FakeEngineAngularForceFromAcceleration
-                ((BgVehicleComponentPathFollower *)this,this_00,(vec3_t *)&local_148,auVar19._0_4_,
-                 (pdVar6->current).value,&local_108);
+                ((BgVehicleComponentPathFollower *)this,this_00,(vec3_t *)&local_148,auVar17._0_4_,
+                 (pdVar5->current).value,&local_108);
       BgVehiclePhysics::SetLinearVelocity(this_00,local_160,false);
       BgVehiclePhysics::SetAngularVelocity(this_00,&local_108,false);
       *(ulonglong *)&this->field_0x120 = CONCAT44(local_160[0].v[1],local_160[0].v[0]);
-      *(undefined8 *)&this->field_0x12c = uVar16;
+      *(undefined8 *)&this->field_0x12c = uVar14;
       *(undefined4 *)&this->field_0x128 = local_160[0].v[2];
-      *(undefined4 *)&this->field_0x134 = uVar13;
+      *(undefined4 *)&this->field_0x134 = uVar11;
       BgVehicleComponentPathFollower::UpdateSteeringAngle((BgVehicleComponentPathFollower *)this);
-      fVar12 = I_fclamp(*(float *)((longlong)&this_00->m_transform + 0x1c) * 0.0 +
+      fVar10 = I_fclamp(*(float *)((longlong)&this_00->m_transform + 0x1c) * 0.0 +
                         *(float *)((longlong)&this_00->m_transform + 0x18) * 0.0 +
-                        *(float *)((longlong)&this_00->m_transform + 0x20) * 1.0,0.0,auVar22._0_4_);
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed;
-      fVar12 = (auVar22._0_4_ - fVar12 * fVar12) * 1.5;
+                        *(float *)((longlong)&this_00->m_transform + 0x20) * 1.0,0.0,auVar20._0_4_);
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed;
+      fVar10 = (auVar20._0_4_ - fVar10 * fVar10) * 1.5;
       if (DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3091,8 +3100,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed);
-      pdVar7 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
-      fVar14 = (pdVar6->current).value;
+      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
+      fVar12 = (pdVar5->current).value;
       if (DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3100,8 +3109,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed);
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccel;
-      if (fVar14 <= (pdVar7->current).value) {
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccel;
+      if (fVar12 <= (pdVar6->current).value) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp"
                            ,0x5da,ASSERT_TYPE_ASSERT,
@@ -3115,8 +3124,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMaxYawAccel);
-      pdVar7 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
-      fVar14 = (pdVar6->current).value;
+      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
+      fVar12 = (pdVar5->current).value;
       if (DCONST_DVARFLT_bg_pathFollowerMinYawAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3124,15 +3133,15 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccel);
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
-      if (fVar14 <= (pdVar7->current).value) {
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
+      if (fVar12 <= (pdVar6->current).value) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp"
                            ,0x5db,ASSERT_TYPE_ASSERT,
                            "(Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_pathFollowerMaxYawAccel, \"bg_pathFollowerMaxYawAccel\" ) > Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_pathFollowerMinYawAccel, \"bg_pathFollowerMinYawAccel\" ))"
                            ,"%s");
       }
-      fVar14 = SQRT((float)local_160[0]._4_4_ * (float)local_160[0]._4_4_ +
+      fVar12 = SQRT((float)local_160[0]._4_4_ * (float)local_160[0]._4_4_ +
                     (float)local_160[0]._0_4_ * (float)local_160[0]._0_4_ +
                     (float)local_160[0]._8_4_ * (float)local_160[0]._8_4_);
       if (DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed == (dvar_t *)0x0) {
@@ -3142,8 +3151,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed);
-      pdVar7 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed;
-      fVar14 = fVar14 - (pdVar6->current).value;
+      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed;
+      fVar12 = fVar12 - (pdVar5->current).value;
       if (DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3151,8 +3160,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMaxYawAccelSpeed);
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
-      fVar15 = (pdVar7->current).value;
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed;
+      fVar13 = (pdVar6->current).value;
       if (DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3160,13 +3169,13 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccelSpeed);
-      fVar15 = fVar15 - (pdVar6->current).value;
-      if (0.001 < ABS(fVar15)) {
-        auVar18._0_4_ = I_fclamp(fVar14 / fVar15,0.0,auVar22._0_4_);
-        auVar18._4_60_ = extraout_var;
-        auVar22 = ZEXT1664(auVar18._0_16_);
+      fVar13 = fVar13 - (pdVar5->current).value;
+      if (0.001 < ABS(fVar13)) {
+        auVar16._0_4_ = I_fclamp(fVar12 / fVar13,0.0,auVar20._0_4_);
+        auVar16._4_60_ = extraout_var;
+        auVar20 = ZEXT1664(auVar16._0_16_);
       }
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
       if (DCONST_DVARFLT_bg_pathFollowerMinYawAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3174,8 +3183,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccel);
-      pdVar7 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccel;
-      fVar14 = (pdVar6->current).value;
+      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMaxYawAccel;
+      fVar12 = (pdVar5->current).value;
       if (DCONST_DVARFLT_bg_pathFollowerMaxYawAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3183,8 +3192,8 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMaxYawAccel);
-      pdVar6 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
-      fVar15 = (pdVar7->current).value;
+      pdVar5 = DCONST_DVARFLT_bg_pathFollowerMinYawAccel;
+      fVar13 = (pdVar6->current).value;
       if (DCONST_DVARFLT_bg_pathFollowerMinYawAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3192,11 +3201,11 @@ BgVehicleComponentPathFollowerSP::PostStep(BgVehicleComponentPathFollowerSP *thi
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_pathFollowerMinYawAccel);
-      fVar14 = (fVar15 - (pdVar6->current).value) * auVar22._0_4_ + fVar14;
-      *(float *)&this->field_0x148 = fVar14;
+      fVar12 = (fVar13 - (pdVar5->current).value) * auVar20._0_4_ + fVar12;
+      *(float *)&this->field_0x148 = fVar12;
       *(float *)&this->field_0x13c =
-           (*(float *)&this->field_0x140 - *(float *)&this->field_0x13c) * auVar19._0_4_ *
-           (fVar14 + fVar12);
+           (*(float *)&this->field_0x140 - *(float *)&this->field_0x13c) * auVar17._0_4_ *
+           (fVar12 + fVar10);
     }
     else {
       *(undefined8 *)&this->field_0x108 = *(undefined8 *)((longlong)&this_00->m_transform + 0x24);
@@ -3218,7 +3227,7 @@ BgVehicleComponentPathFollowerSP::RestartPath(BgVehicleComponentPathFollowerSP *
 
 {
   uint uVar1;
-  BSplineCatmullRom *pBVar2;
+  BSplineCatmullRom *spline;
   BgVehiclePhysics *this_00;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
@@ -3243,8 +3252,8 @@ BgVehicleComponentPathFollowerSP::RestartPath(BgVehicleComponentPathFollowerSP *
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar2 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
-    BG_BSpline_CatmullRom_Evaluate(pBVar2,0.0,&local_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
+    spline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+    BG_BSpline_CatmullRom_Evaluate(spline,0.0,&local_38,(vec3_t *)0x0,(uint *)0x0,(float *)0x0);
     *(float *)&this->field_0x108 = local_38.v[0];
     *(float *)&this->field_0x110 = local_38.v[2];
     *(float *)&this->field_0x10c = local_38.v[1];
@@ -3272,70 +3281,70 @@ BgVehicleComponentPathFollowerSP::RestartPath(BgVehicleComponentPathFollowerSP *
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehicleComponentPathFollowerSP::PathStep(BgVehicleComponentPathFollowerSP *this,float param_1)
+BgVehicleComponentPathFollowerSP::PathStep(BgVehicleComponentPathFollowerSP *this,float deltaTime)
 
 {
-  undefined1 *puVar1;
-  uint uVar2;
-  longlong *plVar3;
-  code *pcVar4;
-  undefined1 auVar5 [16];
-  uint uVar6;
-  BSplineCatmullRom *pBVar7;
-  BgVehiclePhysics *pBVar8;
+  undefined1 *optOutNodeAt;
+  uint uVar1;
+  longlong *plVar2;
+  code *pcVar3;
+  undefined1 auVar4 [16];
+  uint uVar5;
+  BSplineCatmullRom *spline;
+  BgVehiclePhysics *pBVar6;
   undefined1 in_register_00001244 [60];
-  float fVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
+  float fVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
   undefined1 auStackY_88 [32];
   vec3_t local_40;
   ulonglong local_30;
   
-  auVar12._4_60_ = in_register_00001244;
-  auVar12._0_4_ = param_1;
+  auVar10._4_60_ = in_register_00001244;
+  auVar10._0_4_ = deltaTime;
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  auVar12 = ZEXT1664(auVar12._0_16_);
+  auVar10 = ZEXT1664(auVar10._0_16_);
   if (*(int *)&this->field_0x104 == 1) {
-    uVar2 = *(uint *)&this->field_0x30;
+    uVar1 = *(uint *)&this->field_0x30;
     if (0.0 <= *(float *)&this->field_0x150) {
-      uVar2 = *(uint *)&this->field_0x14c;
+      uVar1 = *(uint *)&this->field_0x14c;
     }
-    auVar11 = ZEXT464(uVar2);
-    plVar3 = *(longlong **)&this->field_0x10;
-    pcVar4 = *(code **)(*plVar3 + 0x88);
-    pBVar8 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
-    (*pcVar4)(plVar3,pBVar8->m_entityNumber,auVar12._0_8_,auVar11._0_8_);
+    auVar9 = ZEXT464(uVar1);
+    plVar2 = *(longlong **)&this->field_0x10;
+    pcVar3 = *(code **)(*plVar2 + 0x88);
+    pBVar6 = BgVehiclePhysicsComponent::GetOwner((BgVehiclePhysicsComponent *)this);
+    (*pcVar3)(plVar2,pBVar6->m_entityNumber,auVar10._0_8_,auVar9._0_8_);
   }
   else if (*(int *)&this->field_0x104 == 2) {
-    fVar9 = 1.0;
-    auVar10._0_12_ = ZEXT812(0);
-    auVar10._12_4_ = 0;
+    fVar7 = 1.0;
+    auVar8._0_12_ = ZEXT812(0);
+    auVar8._12_4_ = 0;
     if (0.0 <= *(float *)&this->field_0x150) {
-      auVar5 = vcmpss_avx(ZEXT416(*(uint *)&this->field_0x14c & 0x7fffffff),ZEXT416(0x3a83126f),1);
-      auVar10 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar10,auVar5);
-      fVar9 = auVar10._0_4_;
+      auVar4 = vcmpss_avx(ZEXT416(*(uint *)&this->field_0x14c & 0x7fffffff),ZEXT416(0x3a83126f),1);
+      auVar8 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar8,auVar4);
+      fVar7 = auVar8._0_4_;
     }
-    puVar1 = &this->field_0x2c;
-    uVar2 = *(uint *)puVar1;
-    fVar9 = param_1 * fVar9 + *(float *)&this->field_0x34;
-    *(float *)&this->field_0x34 = fVar9;
-    uVar6 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
-    if (uVar6 == 0) {
+    optOutNodeAt = &this->field_0x2c;
+    uVar1 = *(uint *)optOutNodeAt;
+    fVar7 = deltaTime * fVar7 + *(float *)&this->field_0x34;
+    *(float *)&this->field_0x34 = fVar7;
+    uVar5 = BG_BSpline_Data_IsValid(*(uint *)&this->field_0x28);
+    if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_comp.cpp",
                          0x2aa,ASSERT_TYPE_ASSERT,
                          "( BG_BSpline_Data_IsValid( m_path.m_catmullRom.splineIndex ) )",
                          "BgVehicleComponentPathFollower. Invalid Catmull-Rom spline data index");
     }
-    pBVar7 = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
+    spline = (BSplineCatmullRom *)BG_BSpline_Data_Get(*(uint *)&this->field_0x28,(SplineType *)0x0);
     BG_BSpline_CatmullRom_Evaluate
-              (pBVar7,fVar9,(vec3_t *)&this->field_0x108,&local_40,(uint *)puVar1,
+              (spline,fVar7,(vec3_t *)&this->field_0x108,&local_40,(uint *)optOutNodeAt,
                (float *)&this->field_0x30);
     vectoangles(&local_40,(vec3_t *)&this->field_0x114);
-    if (*(uint *)puVar1 != uVar2) {
+    if (*(uint *)optOutNodeAt != uVar1) {
       BgVehicleComponentPathFollower::TriggerNodeNotification
-                ((BgVehicleComponentPathFollower *)this,*(uint *)puVar1);
+                ((BgVehicleComponentPathFollower *)this,*(uint *)optOutNodeAt);
     }
   }
   return;

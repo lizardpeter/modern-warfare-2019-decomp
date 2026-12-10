@@ -16,25 +16,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B8B970  DB_HASH_INTERNAL  (<external>/workspace/iw8/shared/codware/core/core_xhash.h:37)
 
-ulong64 __cdecl DB_HASH_INTERNAL(char *param_1,ulong64 param_2,ulong64 param_3)
+ulong64 __cdecl DB_HASH_INTERNAL(char *str,ulong64 i,ulong64 v)
 
 {
   char cVar1;
   int iVar2;
   ulong64 uVar3;
   
-  if ((param_1 != (char *)0x0) && (cVar1 = param_1[param_2], cVar1 != '\0')) {
+  if ((str != (char *)0x0) && (cVar1 = str[i], cVar1 != '\0')) {
     iVar2 = cVar1 + 0x20;
     if (0x19 < (byte)(cVar1 + 0xbfU)) {
       iVar2 = (int)cVar1;
     }
-    uVar3 = DB_HASH_INTERNAL(param_1,param_2 + 1,
-                             ((longlong)iVar2 ^ param_3) * 0x100000001b3 & 0x7fffffffffffffff);
+    uVar3 = DB_HASH_INTERNAL(str,i + 1,((longlong)iVar2 ^ v) * 0x100000001b3 & 0x7fffffffffffffff);
     return uVar3;
   }
   uVar3 = 0;
-  if (param_2 != 0) {
-    uVar3 = param_3 & 0x7fffffffffffffff;
+  if (i != 0) {
+    uVar3 = v & 0x7fffffffffffffff;
   }
   return uVar3;
 }
@@ -177,17 +176,18 @@ void __cdecl _dynamic_initializer_for__s_matchEventInfo__(void)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_int,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,uint param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,char *param_10,char *param_11,bool param_12,
-          char *param_13,schar param_14,char *param_15,schar param_16,char *param_17,schar param_18,
-          char *param_19,schar param_20,char *param_21,schar param_22,char *param_23,schar param_24,
-          char *param_25,schar param_26,char *param_27,schar param_28,char *param_29,schar param_30,
-          char *param_31,schar param_32,char *param_33,schar param_34,char *param_35,schar param_36,
-          char *param_37,schar param_38,char *param_39,schar param_40,char *param_41,schar param_42,
-          char *param_43,schar param_44,char *param_45,schar param_46,char *param_47,schar param_48,
-          char *param_49,schar param_50,char *param_51,schar param_52,char *param_53,uint param_54,
-          char *param_55,char *param_56,char *param_57,char *param_58,char *param_59,char *param_60,
-          char *param_61,char *param_62)
+          (ulong64 userId,char *name,char *<args_0>,uint <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,bool <args_9>,
+          char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,char *<args_14>,
+          schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,schar <args_19>,
+          char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,char *<args_24>,
+          schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,schar <args_29>,
+          char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,char *<args_34>,
+          schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,schar <args_39>,
+          char *<args_40>,schar <args_41>,char *<args_42>,schar <args_43>,char *<args_44>,
+          schar <args_45>,char *<args_46>,schar <args_47>,char *<args_48>,schar <args_49>,
+          char *<args_50>,uint <args_51>,char *<args_52>,char *<args_53>,char *<args_54>,
+          char *<args_55>,char *<args_56>,char *<args_57>,char *<args_58>,char *<args_59>)
 
 {
   bool bVar1;
@@ -200,23 +200,23 @@ DLog_RecordEvent<4096,char_const_*,unsigned_int,char_const_*,int,char_const_*,in
   uStack_48 = 0x140b88ebf;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1478;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_Int32(&local_11b8,param_5,param_6), bVar1 &&
-         ((bVar1 = DLog_Int32(&local_11b8,param_7,param_8), bVar1 &&
+    if ((((bVar1) && (bVar1 = DLog_UInt32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_Int32(&local_11b8,<args_2>,<args_3>), bVar1 &&
+         ((bVar1 = DLog_Int32(&local_11b8,<args_4>,<args_5>), bVar1 &&
           (bVar1 = DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                             (&local_11b8,param_9,param_10,param_11,param_12,param_13,param_14,
-                              param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                              param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                              param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                              param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                              param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                              param_50,param_51,param_52,param_53,param_54,param_55,param_56,
-                              param_57,param_58,param_59,param_60,param_61,param_62), bVar1)))))) &&
-       (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
+                             (&local_11b8,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                              <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                              <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                              <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                              <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                              <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                              <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,<args_53>,
+                              <args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>), bVar1)))
+         ))) && (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
   }
@@ -266,30 +266,31 @@ void __cdecl _dynamic_initializer_for__mapNameMap__(void)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_int,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,uint param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,char *param_10,char *param_11,bool param_12,
-          char *param_13,schar param_14,char *param_15,schar param_16,char *param_17,schar param_18,
-          char *param_19,schar param_20,char *param_21,schar param_22,char *param_23,schar param_24,
-          char *param_25,schar param_26,char *param_27,schar param_28,char *param_29,schar param_30,
-          char *param_31,schar param_32,char *param_33,schar param_34,char *param_35,schar param_36,
-          char *param_37,schar param_38,char *param_39,schar param_40,char *param_41,schar param_42,
-          char *param_43,schar param_44,char *param_45,schar param_46,char *param_47,schar param_48,
-          char *param_49,schar param_50,char *param_51,schar param_52,char *param_53,uint param_54,
-          char *param_55,char *param_56,char *param_57,char *param_58,char *param_59,char *param_60,
-          char *param_61,char *param_62)
+          (ulong64 userId,char *name,char *<args_0>,uint <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,bool <args_9>,
+          char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,char *<args_14>,
+          schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,schar <args_19>,
+          char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,char *<args_24>,
+          schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,schar <args_29>,
+          char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,char *<args_34>,
+          schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,schar <args_39>,
+          char *<args_40>,schar <args_41>,char *<args_42>,schar <args_43>,char *<args_44>,
+          schar <args_45>,char *<args_46>,schar <args_47>,char *<args_48>,schar <args_49>,
+          char *<args_50>,uint <args_51>,char *<args_52>,char *<args_53>,char *<args_54>,
+          char *<args_55>,char *<args_56>,char *<args_57>,char *<args_58>,char *<args_59>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_RecordEvent<4096,char_const_*,unsigned_int,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10,param_11,param_12,param_13,param_14,param_15,param_16,param_17,
-                     param_18,param_19,param_20,param_21,param_22,param_23,param_24,param_25,
-                     param_26,param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                     param_34,param_35,param_36,param_37,param_38,param_39,param_40,param_41,
-                     param_42,param_43,param_44,param_45,param_46,param_47,param_48,param_49,
-                     param_50,param_51,param_52,param_53,param_54,param_55,param_56,param_57,
-                     param_58,param_59,param_60,param_61,param_62);
+                    (userId,name,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                     <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>
+                     ,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                     <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>
+                     ,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                     <args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>
+                     ,<args_53>,<args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>);
   return bVar1;
 }
 
@@ -373,44 +374,45 @@ void __cdecl GameBattles_Init(void)
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,
-          char *param_36,schar param_37,char *param_38,schar param_39,char *param_40,schar param_41,
-          char *param_42,uint param_43,char *param_44,char *param_45,char *param_46,char *param_47,
-          char *param_48,char *param_49,char *param_50,char *param_51)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,
+          uint <args_39>,char *<args_40>,char *<args_41>,char *<args_42>,char *<args_43>,
+          char *<args_44>,char *<args_45>,char *<args_46>,char *<args_47>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int8(param_1,param_18,param_19);
+                  bVar1 = DLog_Int8(context,<args_14>,<args_15>);
                   if (bVar1) {
                     bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                                      (param_1,param_20,param_21,param_22,param_23,param_24,param_25
-                                       ,param_26,param_27,param_28,param_29,param_30,param_31,
-                                       param_32,param_33,param_34,param_35,param_36,param_37,
-                                       param_38,param_39,param_40,param_41,param_42,param_43,
-                                       param_44,param_45,param_46,param_47,param_48,param_49,
-                                       param_50,param_51);
+                                      (context,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,
+                                       <args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                                       <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                                       <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                                       <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                       <args_45>,<args_46>,<args_47>);
                     if (bVar1) {
                       return true;
                     }
@@ -431,41 +433,43 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,
-          char *param_36,schar param_37,char *param_38,schar param_39,char *param_40,uint param_41,
-          char *param_42,char *param_43,char *param_44,char *param_45,char *param_46,char *param_47,
-          char *param_48,char *param_49)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,uint <args_37>,char *<args_38>,
+          char *<args_39>,char *<args_40>,char *<args_41>,char *<args_42>,char *<args_43>,
+          char *<args_44>,char *<args_45>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
                   bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                                    (param_1,param_18,param_19,param_20,param_21,param_22,param_23,
-                                     param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                                     param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                                     param_38,param_39,param_40,param_41,param_42,param_43,param_44,
-                                     param_45,param_46,param_47,param_48,param_49);
+                                    (context,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                                     <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                                     <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,
+                                     <args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                                     <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                                     <args_43>,<args_44>,<args_45>);
                   if (bVar1) {
                     return true;
                   }
@@ -485,38 +489,40 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,
-          char *param_36,schar param_37,char *param_38,uint param_39,char *param_40,char *param_41,
-          char *param_42,char *param_43,char *param_44,char *param_45,char *param_46,char *param_47)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,uint <args_35>,char *<args_36>,char *<args_37>,char *<args_38>,
+          char *<args_39>,char *<args_40>,char *<args_41>,char *<args_42>,char *<args_43>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
                 bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                                  (param_1,param_16,param_17,param_18,param_19,param_20,param_21,
-                                   param_22,param_23,param_24,param_25,param_26,param_27,param_28,
-                                   param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                                   param_36,param_37,param_38,param_39,param_40,param_41,param_42,
-                                   param_43,param_44,param_45,param_46,param_47);
+                                  (context,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,
+                                   <args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                   <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                                   <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                   <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,<args_40>,
+                                   <args_41>,<args_42>,<args_43>);
                 if (bVar1) {
                   return true;
                 }
@@ -535,36 +541,38 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,
-          char *param_36,uint param_37,char *param_38,char *param_39,char *param_40,char *param_41,
-          char *param_42,char *param_43,char *param_44,char *param_45)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,uint <args_33>,
+          char *<args_34>,char *<args_35>,char *<args_36>,char *<args_37>,char *<args_38>,
+          char *<args_39>,char *<args_40>,char *<args_41>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
               bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                                (param_1,param_14,param_15,param_16,param_17,param_18,param_19,
-                                 param_20,param_21,param_22,param_23,param_24,param_25,param_26,
-                                 param_27,param_28,param_29,param_30,param_31,param_32,param_33,
-                                 param_34,param_35,param_36,param_37,param_38,param_39,param_40,
-                                 param_41,param_42,param_43,param_44,param_45);
+                                (context,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>
+                                 ,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                                 <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,
+                                 <args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                 <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                 <args_40>,<args_41>);
               if (bVar1) {
                 return true;
               }
@@ -582,34 +590,35 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,schar param_31,char *param_32,schar param_33,char *param_34,uint param_35,
-          char *param_36,char *param_37,char *param_38,char *param_39,char *param_40,char *param_41,
-          char *param_42,char *param_43)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,uint <args_31>,char *<args_32>,char *<args_33>,
+          char *<args_34>,char *<args_35>,char *<args_36>,char *<args_37>,char *<args_38>,
+          char *<args_39>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
             bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                              (param_1,param_12,param_13,param_14,param_15,param_16,param_17,
-                               param_18,param_19,param_20,param_21,param_22,param_23,param_24,
-                               param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                               param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                               param_39,param_40,param_41,param_42,param_43);
+                              (context,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
+                               <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
+                               ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,
+                               <args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>
+                               ,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>);
             if (bVar1) {
               return true;
             }
@@ -626,31 +635,32 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,schar param_31,char *param_32,uint param_33,char *param_34,char *param_35,
-          char *param_36,char *param_37,char *param_38,char *param_39,char *param_40,char *param_41)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          uint <args_29>,char *<args_30>,char *<args_31>,char *<args_32>,char *<args_33>,
+          char *<args_34>,char *<args_35>,char *<args_36>,char *<args_37>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
           bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                            (param_1,param_10,param_11,param_12,param_13,param_14,param_15,param_16,
-                             param_17,param_18,param_19,param_20,param_21,param_22,param_23,param_24
-                             ,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                             param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39
-                             ,param_40,param_41);
+                            (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                             <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                             <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                             <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                             <args_33>,<args_34>,<args_35>,<args_36>,<args_37>);
           if (bVar1) {
             return true;
           }
@@ -666,29 +676,30 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,
-          char *param_30,uint param_31,char *param_32,char *param_33,char *param_34,char *param_35,
-          char *param_36,char *param_37,char *param_38,char *param_39)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,uint <args_27>,char *<args_28>,
+          char *<args_29>,char *<args_30>,char *<args_31>,char *<args_32>,char *<args_33>,
+          char *<args_34>,char *<args_35>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
         bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>);
         if (bVar1) {
           return true;
         }
@@ -703,26 +714,27 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,schar param_27,char *param_28,uint param_29,
-          char *param_30,char *param_31,char *param_32,char *param_33,char *param_34,char *param_35,
-          char *param_36,char *param_37)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,uint <args_25>,char *<args_26>,char *<args_27>,char *<args_28>,
+          char *<args_29>,char *<args_30>,char *<args_31>,char *<args_32>,char *<args_33>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>);
       if (bVar1) {
         return true;
       }
@@ -736,23 +748,25 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,schar param_25,char *param_26,uint param_27,char *param_28,char *param_29,
-          char *param_30,char *param_31,char *param_32,char *param_33,char *param_34,char *param_35)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,uint <args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,char *<args_27>,char *<args_28>,
+          char *<args_29>,char *<args_30>,char *<args_31>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>);
     if (bVar1) {
       return true;
     }
@@ -765,47 +779,48 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,
-          char *param_24,uint param_25,char *param_26,char *param_27,char *param_28,char *param_29,
-          char *param_30,char *param_31,char *param_32,char *param_33)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,uint <args_21>,char *<args_22>,char *<args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,char *<args_27>,char *<args_28>,
+          char *<args_29>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int8(param_1,param_18,param_19);
+                  bVar1 = DLog_Int8(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Int8(param_1,param_20,param_21);
+                    bVar1 = DLog_Int8(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Int8(param_1,param_22,param_23);
+                      bVar1 = DLog_Int8(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_UInt32(param_1,param_24,param_25);
+                        bVar1 = DLog_UInt32(context,<args_20>,<args_21>);
                         if (bVar1) {
-                          bVar1 = DLog_String(param_1,param_26,param_27,false);
+                          bVar1 = DLog_String(context,<args_22>,<args_23>,false);
                           if (bVar1) {
-                            bVar1 = DLog_String(param_1,param_28,param_29,false);
+                            bVar1 = DLog_String(context,<args_24>,<args_25>,false);
                             if (bVar1) {
-                              bVar1 = DLog_String(param_1,param_30,param_31,false);
+                              bVar1 = DLog_String(context,<args_26>,<args_27>,false);
                               if (bVar1) {
-                                bVar1 = DLog_String(param_1,param_32,param_33,false);
+                                bVar1 = DLog_String(context,<args_28>,<args_29>,false);
                                 if (bVar1) {
                                   return true;
                                 }
@@ -832,45 +847,45 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,schar param_21,char *param_22,uint param_23,
-          char *param_24,char *param_25,char *param_26,char *param_27,char *param_28,char *param_29,
-          char *param_30,char *param_31)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          uint <args_19>,char *<args_20>,char *<args_21>,char *<args_22>,char *<args_23>,
+          char *<args_24>,char *<args_25>,char *<args_26>,char *<args_27>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int8(param_1,param_18,param_19);
+                  bVar1 = DLog_Int8(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Int8(param_1,param_20,param_21);
+                    bVar1 = DLog_Int8(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt32(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt32(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_String(param_1,param_24,param_25,false);
+                        bVar1 = DLog_String(context,<args_20>,<args_21>,false);
                         if (bVar1) {
-                          bVar1 = DLog_String(param_1,param_26,param_27,false);
+                          bVar1 = DLog_String(context,<args_22>,<args_23>,false);
                           if (bVar1) {
-                            bVar1 = DLog_String(param_1,param_28,param_29,false);
+                            bVar1 = DLog_String(context,<args_24>,<args_25>,false);
                             if (bVar1) {
-                              bVar1 = DLog_String(param_1,param_30,param_31,false);
+                              bVar1 = DLog_String(context,<args_26>,<args_27>,false);
                               if (bVar1) {
                                 return true;
                               }
@@ -896,42 +911,43 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,schar param_19,char *param_20,uint param_21,char *param_22,char *param_23,
-          char *param_24,char *param_25,char *param_26,char *param_27,char *param_28,char *param_29)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,uint <args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,char *<args_21>,char *<args_22>,char *<args_23>,
+          char *<args_24>,char *<args_25>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int8(param_1,param_18,param_19);
+                  bVar1 = DLog_Int8(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt32(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt32(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_String(param_1,param_22,param_23,false);
+                      bVar1 = DLog_String(context,<args_18>,<args_19>,false);
                       if (bVar1) {
-                        bVar1 = DLog_String(param_1,param_24,param_25,false);
+                        bVar1 = DLog_String(context,<args_20>,<args_21>,false);
                         if (bVar1) {
-                          bVar1 = DLog_String(param_1,param_26,param_27,false);
+                          bVar1 = DLog_String(context,<args_22>,<args_23>,false);
                           if (bVar1) {
-                            bVar1 = DLog_String(param_1,param_28,param_29,false);
+                            bVar1 = DLog_String(context,<args_24>,<args_25>,false);
                             if (bVar1) {
                               return true;
                             }
@@ -956,40 +972,40 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,
-          char *param_18,uint param_19,char *param_20,char *param_21,char *param_22,char *param_23,
-          char *param_24,char *param_25,char *param_26,char *param_27)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,uint <args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,char *<args_21>,char *<args_22>,char *<args_23>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt32(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
-                      bVar1 = DLog_String(param_1,param_22,param_23,false);
+                      bVar1 = DLog_String(context,<args_18>,<args_19>,false);
                       if (bVar1) {
-                        bVar1 = DLog_String(param_1,param_24,param_25,false);
+                        bVar1 = DLog_String(context,<args_20>,<args_21>,false);
                         if (bVar1) {
-                          bVar1 = DLog_String(param_1,param_26,param_27,false);
+                          bVar1 = DLog_String(context,<args_22>,<args_23>,false);
                           if (bVar1) {
                             return true;
                           }
@@ -1013,38 +1029,38 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,schar param_15,char *param_16,uint param_17,
-          char *param_18,char *param_19,char *param_20,char *param_21,char *param_22,char *param_23,
-          char *param_24,char *param_25)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,uint <args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          char *<args_19>,char *<args_20>,char *<args_21>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt32(param_1,param_16,param_17);
+                bVar1 = DLog_UInt32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
-                      bVar1 = DLog_String(param_1,param_22,param_23,false);
+                      bVar1 = DLog_String(context,<args_18>,<args_19>,false);
                       if (bVar1) {
-                        bVar1 = DLog_String(param_1,param_24,param_25,false);
+                        bVar1 = DLog_String(context,<args_20>,<args_21>,false);
                         if (bVar1) {
                           return true;
                         }
@@ -1067,35 +1083,36 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,schar param_13,char *param_14,uint param_15,char *param_16,char *param_17,
-          char *param_18,char *param_19,char *param_20,char *param_21,char *param_22,char *param_23)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,uint <args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,char *<args_17>,char *<args_18>,
+          char *<args_19>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt32(param_1,param_14,param_15);
+              bVar1 = DLog_UInt32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
-                      bVar1 = DLog_String(param_1,param_22,param_23,false);
+                      bVar1 = DLog_String(context,<args_18>,<args_19>,false);
                       if (bVar1) {
                         return true;
                       }
@@ -1117,33 +1134,33 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,
-          char *param_12,uint param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          char *param_18,char *param_19,char *param_20,char *param_21)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          uint <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,char *<args_15>,char *<args_16>,char *<args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt32(param_1,param_12,param_13);
+            bVar1 = DLog_UInt32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
-                    bVar1 = DLog_String(param_1,param_20,param_21,false);
+                    bVar1 = DLog_String(context,<args_16>,<args_17>,false);
                     if (bVar1) {
                       return true;
                     }
@@ -1164,31 +1181,31 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,schar param_9,char *param_10,uint param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          char *param_18,char *param_19)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,uint <args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,char *<args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt32(param_1,param_10,param_11);
+          bVar1 = DLog_UInt32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
-                  bVar1 = DLog_String(param_1,param_18,param_19,false);
+                  bVar1 = DLog_String(context,<args_14>,<args_15>,false);
                   if (bVar1) {
                     return true;
                   }
@@ -1208,28 +1225,28 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,schar param_7,char *param_8,uint param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,char *param_17)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,uint <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_String(param_1,param_16,param_17,false);
+                bVar1 = DLog_String(context,<args_12>,<args_13>,false);
                 if (bVar1) {
                   return true;
                 }
@@ -1248,26 +1265,26 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,schar param_5,
-          char *param_6,uint param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15)
+          (DLogContext *context,char *name,schar value,char *<args_0>,schar <args_1>,char *<args_2>,
+          uint <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
                 return true;
               }
@@ -1285,24 +1302,24 @@ DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char
 
 bool __cdecl
 DLog_Columns<signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,schar param_3,char *param_4,uint param_5,char *param_6
-          ,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          char *param_13)
+          (DLogContext *context,char *name,schar value,char *<args_0>,uint <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int8(param_1,param_2,param_3);
+  bVar1 = DLog_Int8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
               return true;
             }
@@ -1319,32 +1336,35 @@ DLog_Columns<signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_cons
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          char *param_7,char *param_8,bool param_9,char *param_10,schar param_11,char *param_12,
-          schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,char *param_18,
-          schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,char *param_24,
-          schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,char *param_30,
-          schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,char *param_36,
-          schar param_37,char *param_38,schar param_39,char *param_40,schar param_41,char *param_42,
-          schar param_43,char *param_44,schar param_45,char *param_46,schar param_47,char *param_48,
-          schar param_49,char *param_50,uint param_51,char *param_52,char *param_53,char *param_54,
-          char *param_55,char *param_56,char *param_57,char *param_58,char *param_59)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,bool <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,
+          schar <args_39>,char *<args_40>,schar <args_41>,char *<args_42>,schar <args_43>,
+          char *<args_44>,schar <args_45>,char *<args_46>,uint <args_47>,char *<args_48>,
+          char *<args_49>,char *<args_50>,char *<args_51>,char *<args_52>,char *<args_53>,
+          char *<args_54>,char *<args_55>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
       bVar1 = DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                        (param_1,param_6,param_7,param_8,param_9,param_10,param_11,param_12,param_13
-                         ,param_14,param_15,param_16,param_17,param_18,param_19,param_20,param_21,
-                         param_22,param_23,param_24,param_25,param_26,param_27,param_28,param_29,
-                         param_30,param_31,param_32,param_33,param_34,param_35,param_36,param_37,
-                         param_38,param_39,param_40,param_41,param_42,param_43,param_44,param_45,
-                         param_46,param_47,param_48,param_49,param_50,param_51,param_52,param_53,
-                         param_54,param_55,param_56,param_57,param_58,param_59);
+                        (context,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
+                         <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,
+                         <args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                         <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,<args_36>,
+                         <args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,<args_43>,
+                         <args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,<args_50>,
+                         <args_51>,<args_52>,<args_53>,<args_54>,<args_55>);
       if (bVar1) {
         return true;
       }
@@ -1358,30 +1378,32 @@ DLog_Columns<int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,ch
 
 bool __cdecl
 DLog_Columns<int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,char *param_5,char *param_6,
-          bool param_7,char *param_8,schar param_9,char *param_10,schar param_11,char *param_12,
-          schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,char *param_18,
-          schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,char *param_24,
-          schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,char *param_30,
-          schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,char *param_36,
-          schar param_37,char *param_38,schar param_39,char *param_40,schar param_41,char *param_42,
-          schar param_43,char *param_44,schar param_45,char *param_46,schar param_47,char *param_48,
-          uint param_49,char *param_50,char *param_51,char *param_52,char *param_53,char *param_54,
-          char *param_55,char *param_56,char *param_57)
+          (DLogContext *context,char *name,int value,char *<args_0>,char *<args_1>,char *<args_2>,
+          bool <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,
+          schar <args_39>,char *<args_40>,schar <args_41>,char *<args_42>,schar <args_43>,
+          char *<args_44>,uint <args_45>,char *<args_46>,char *<args_47>,char *<args_48>,
+          char *<args_49>,char *<args_50>,char *<args_51>,char *<args_52>,char *<args_53>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
     bVar1 = DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                      (param_1,param_4,param_5,param_6,param_7,param_8,param_9,param_10,param_11,
-                       param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-                       param_20,param_21,param_22,param_23,param_24,param_25,param_26,param_27,
-                       param_28,param_29,param_30,param_31,param_32,param_33,param_34,param_35,
-                       param_36,param_37,param_38,param_39,param_40,param_41,param_42,param_43,
-                       param_44,param_45,param_46,param_47,param_48,param_49,param_50,param_51,
-                       param_52,param_53,param_54,param_55,param_56,param_57);
+                      (context,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                       <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                       <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,
+                       <args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>,
+                       <args_29>,<args_30>,<args_31>,<args_32>,<args_33>,<args_34>,<args_35>,
+                       <args_36>,<args_37>,<args_38>,<args_39>,<args_40>,<args_41>,<args_42>,
+                       <args_43>,<args_44>,<args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                       <args_50>,<args_51>,<args_52>,<args_53>);
     if (bVar1) {
       return true;
     }
@@ -1394,35 +1416,37 @@ DLog_Columns<int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,int param_5,char *param_6,
-          int param_7,char *param_8,char *param_9,char *param_10,bool param_11,char *param_12,
-          schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,char *param_18,
-          schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,char *param_24,
-          schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,char *param_30,
-          schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,char *param_36,
-          schar param_37,char *param_38,schar param_39,char *param_40,schar param_41,char *param_42,
-          schar param_43,char *param_44,schar param_45,char *param_46,schar param_47,char *param_48,
-          schar param_49,char *param_50,schar param_51,char *param_52,uint param_53,char *param_54,
-          char *param_55,char *param_56,char *param_57,char *param_58,char *param_59,char *param_60,
-          char *param_61)
+          (DLogContext *context,char *name,uint value,char *<args_0>,int <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,bool <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,
+          schar <args_39>,char *<args_40>,schar <args_41>,char *<args_42>,schar <args_43>,
+          char *<args_44>,schar <args_45>,char *<args_46>,schar <args_47>,char *<args_48>,
+          uint <args_49>,char *<args_50>,char *<args_51>,char *<args_52>,char *<args_53>,
+          char *<args_54>,char *<args_55>,char *<args_56>,char *<args_57>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
         bVar1 = DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                          (param_1,param_8,param_9,param_10,param_11,param_12,param_13,param_14,
-                           param_15,param_16,param_17,param_18,param_19,param_20,param_21,param_22,
-                           param_23,param_24,param_25,param_26,param_27,param_28,param_29,param_30,
-                           param_31,param_32,param_33,param_34,param_35,param_36,param_37,param_38,
-                           param_39,param_40,param_41,param_42,param_43,param_44,param_45,param_46,
-                           param_47,param_48,param_49,param_50,param_51,param_52,param_53,param_54,
-                           param_55,param_56,param_57,param_58,param_59,param_60,param_61);
+                          (context,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
+                           <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,
+                           <args_18>,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,
+                           <args_25>,<args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,
+                           <args_32>,<args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,
+                           <args_39>,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,
+                           <args_46>,<args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,
+                           <args_53>,<args_54>,<args_55>,<args_56>,<args_57>);
         if (bVar1) {
           return true;
         }
@@ -1437,21 +1461,21 @@ DLog_Columns<unsigned_int,char_const_*,int,char_const_*,int,char_const_*,char_co
 
 bool __cdecl
 DLog_Columns<unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6
-          ,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11)
+          (DLogContext *context,char *name,uint value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt32(param_1,param_2,param_3);
+  bVar1 = DLog_UInt32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
             return true;
           }
@@ -1467,19 +1491,19 @@ DLog_Columns<unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_con
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
           return true;
         }
@@ -1494,14 +1518,14 @@ DLog_Columns<char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_con
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
       return true;
     }
@@ -1514,17 +1538,17 @@ DLog_Columns<char_const_*,char_const_*,char_const_*>
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
         return true;
       }
@@ -1538,49 +1562,51 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,bool param_5,char *param_6
-          ,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,char *param_12,
-          schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,char *param_18,
-          schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,char *param_24,
-          schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,char *param_30,
-          schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,char *param_36,
-          schar param_37,char *param_38,schar param_39,char *param_40,schar param_41,char *param_42,
-          schar param_43,char *param_44,schar param_45,char *param_46,uint param_47,char *param_48,
-          char *param_49,char *param_50,char *param_51,char *param_52,char *param_53,char *param_54,
-          char *param_55)
+          (DLogContext *context,char *name,char *value,char *<args_0>,bool <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,
+          schar <args_39>,char *<args_40>,schar <args_41>,char *<args_42>,uint <args_43>,
+          char *<args_44>,char *<args_45>,char *<args_46>,char *<args_47>,char *<args_48>,
+          char *<args_49>,char *<args_50>,char *<args_51>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Bool(param_1,param_4,param_5);
+    bVar1 = DLog_Bool(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int8(param_1,param_18,param_19);
+                  bVar1 = DLog_Int8(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Int8(param_1,param_20,param_21);
+                    bVar1 = DLog_Int8(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_Int8(param_1,param_22,param_23);
+                      bVar1 = DLog_Int8(context,<args_18>,<args_19>);
                       if (bVar1) {
                         bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                                          (param_1,param_24,param_25,param_26,param_27,param_28,
-                                           param_29,param_30,param_31,param_32,param_33,param_34,
-                                           param_35,param_36,param_37,param_38,param_39,param_40,
-                                           param_41,param_42,param_43,param_44,param_45,param_46,
-                                           param_47,param_48,param_49,param_50,param_51,param_52,
-                                           param_53,param_54,param_55);
+                                          (context,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>
+                                           ,<args_25>,<args_26>,<args_27>,<args_28>,<args_29>,
+                                           <args_30>,<args_31>,<args_32>,<args_33>,<args_34>,
+                                           <args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                                           <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                           <args_45>,<args_46>,<args_47>,<args_48>,<args_49>,
+                                           <args_50>,<args_51>);
                         if (bVar1) {
                           return true;
                         }
@@ -1603,46 +1629,48 @@ DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,schar param_5,char *param_6
-          ,schar param_7,char *param_8,schar param_9,char *param_10,schar param_11,char *param_12,
-          schar param_13,char *param_14,schar param_15,char *param_16,schar param_17,char *param_18,
-          schar param_19,char *param_20,schar param_21,char *param_22,schar param_23,char *param_24,
-          schar param_25,char *param_26,schar param_27,char *param_28,schar param_29,char *param_30,
-          schar param_31,char *param_32,schar param_33,char *param_34,schar param_35,char *param_36,
-          schar param_37,char *param_38,schar param_39,char *param_40,schar param_41,char *param_42,
-          schar param_43,char *param_44,uint param_45,char *param_46,char *param_47,char *param_48,
-          char *param_49,char *param_50,char *param_51,char *param_52,char *param_53)
+          (DLogContext *context,char *name,bool value,char *<args_0>,schar <args_1>,char *<args_2>,
+          schar <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,schar <args_7>,char *<args_8>,
+          schar <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,
+          char *<args_14>,schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,
+          schar <args_19>,char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,
+          char *<args_24>,schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,
+          schar <args_29>,char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,
+          char *<args_34>,schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,
+          schar <args_39>,char *<args_40>,uint <args_41>,char *<args_42>,char *<args_43>,
+          char *<args_44>,char *<args_45>,char *<args_46>,char *<args_47>,char *<args_48>,
+          char *<args_49>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int8(param_1,param_4,param_5);
+    bVar1 = DLog_Int8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int8(param_1,param_6,param_7);
+      bVar1 = DLog_Int8(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int8(param_1,param_14,param_15);
+              bVar1 = DLog_Int8(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int8(param_1,param_16,param_17);
+                bVar1 = DLog_Int8(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int8(param_1,param_18,param_19);
+                  bVar1 = DLog_Int8(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Int8(param_1,param_20,param_21);
+                    bVar1 = DLog_Int8(context,<args_16>,<args_17>);
                     if (bVar1) {
                       bVar1 = DLog_Columns<signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                                        (param_1,param_22,param_23,param_24,param_25,param_26,
-                                         param_27,param_28,param_29,param_30,param_31,param_32,
-                                         param_33,param_34,param_35,param_36,param_37,param_38,
-                                         param_39,param_40,param_41,param_42,param_43,param_44,
-                                         param_45,param_46,param_47,param_48,param_49,param_50,
-                                         param_51,param_52,param_53);
+                                        (context,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>,
+                                         <args_23>,<args_24>,<args_25>,<args_26>,<args_27>,<args_28>
+                                         ,<args_29>,<args_30>,<args_31>,<args_32>,<args_33>,
+                                         <args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>
+                                         ,<args_40>,<args_41>,<args_42>,<args_43>,<args_44>,
+                                         <args_45>,<args_46>,<args_47>,<args_48>,<args_49>);
                       if (bVar1) {
                         return true;
                       }
@@ -1790,42 +1818,44 @@ void __cdecl GameBattles_ValidateData(void)
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_int,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,uint param_4,char *param_5,int param_6,
-          char *param_7,int param_8,char *param_9,char *param_10,char *param_11,bool param_12,
-          char *param_13,schar param_14,char *param_15,schar param_16,char *param_17,schar param_18,
-          char *param_19,schar param_20,char *param_21,schar param_22,char *param_23,schar param_24,
-          char *param_25,schar param_26,char *param_27,schar param_28,char *param_29,schar param_30,
-          char *param_31,schar param_32,char *param_33,schar param_34,char *param_35,schar param_36,
-          char *param_37,schar param_38,char *param_39,schar param_40,char *param_41,schar param_42,
-          char *param_43,schar param_44,char *param_45,schar param_46,char *param_47,schar param_48,
-          char *param_49,schar param_50,char *param_51,schar param_52,char *param_53,uint param_54,
-          char *param_55,char *param_56,char *param_57,char *param_58,char *param_59,char *param_60,
-          char *param_61,char *param_62)
+          (DLogContext *context,char *name,char *<args_0>,uint <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,int <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,bool <args_9>,
+          char *<args_10>,schar <args_11>,char *<args_12>,schar <args_13>,char *<args_14>,
+          schar <args_15>,char *<args_16>,schar <args_17>,char *<args_18>,schar <args_19>,
+          char *<args_20>,schar <args_21>,char *<args_22>,schar <args_23>,char *<args_24>,
+          schar <args_25>,char *<args_26>,schar <args_27>,char *<args_28>,schar <args_29>,
+          char *<args_30>,schar <args_31>,char *<args_32>,schar <args_33>,char *<args_34>,
+          schar <args_35>,char *<args_36>,schar <args_37>,char *<args_38>,schar <args_39>,
+          char *<args_40>,schar <args_41>,char *<args_42>,schar <args_43>,char *<args_44>,
+          schar <args_45>,char *<args_46>,schar <args_47>,char *<args_48>,schar <args_49>,
+          char *<args_50>,uint <args_51>,char *<args_52>,char *<args_53>,char *<args_54>,
+          char *<args_55>,char *<args_56>,char *<args_57>,char *<args_58>,char *<args_59>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-       ((bVar1 = DLog_Int32(param_1,param_7,param_8), bVar1 &&
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+       ((bVar1 = DLog_Int32(context,<args_4>,<args_5>), bVar1 &&
         (bVar1 = DLog_Columns<char_const_*,char_const_*,bool,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,signed_char,char_const_*,unsigned_int,char_const_*,char_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-                           (param_1,param_9,param_10,param_11,param_12,param_13,param_14,param_15,
-                            param_16,param_17,param_18,param_19,param_20,param_21,param_22,param_23,
-                            param_24,param_25,param_26,param_27,param_28,param_29,param_30,param_31,
-                            param_32,param_33,param_34,param_35,param_36,param_37,param_38,param_39,
-                            param_40,param_41,param_42,param_43,param_44,param_45,param_46,param_47,
-                            param_48,param_49,param_50,param_51,param_52,param_53,param_54,param_55,
-                            param_56,param_57,param_58,param_59,param_60,param_61,param_62), bVar1))
-       )) {
+                           (context,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
+                            <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,
+                            <args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,
+                            <args_26>,<args_27>,<args_28>,<args_29>,<args_30>,<args_31>,<args_32>,
+                            <args_33>,<args_34>,<args_35>,<args_36>,<args_37>,<args_38>,<args_39>,
+                            <args_40>,<args_41>,<args_42>,<args_43>,<args_44>,<args_45>,<args_46>,
+                            <args_47>,<args_48>,<args_49>,<args_50>,<args_51>,<args_52>,<args_53>,
+                            <args_54>,<args_55>,<args_56>,<args_57>,<args_58>,<args_59>), bVar1))))
+    {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1865,18 +1895,18 @@ bool __cdecl GameBattles_IsGameBattleActive(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_SetCurrentMatchId(uint param_1)
+void __cdecl GameBattles_SetCurrentMatchId(uint matchId)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
   Com_Printf(0x20019,"GAMEBATTLES: Setting matchId to (%u).\n");
-  s_currentMatchId = param_1;
+  s_currentMatchId = matchId;
   bVar1 = Lobby_AreWeHost();
   if (bVar1) {
-    pPVar2 = Lobby_GetPartyData();
-    PartyHost_SetGameBattlesMatchId(pPVar2,param_1);
+    party = Lobby_GetPartyData();
+    PartyHost_SetGameBattlesMatchId(party,matchId);
     return;
   }
   return;
@@ -1895,10 +1925,10 @@ uint __cdecl GameBattles_GetCurrentMatchId(void)
 
 // 140B90010  GameBattles_IsValidMatchId  (online/mlg_gamebattles.cpp:592)
 
-bool __cdecl GameBattles_IsValidMatchId(uint param_1)
+bool __cdecl GameBattles_IsValidMatchId(uint matchId)
 
 {
-  return param_1 != 0;
+  return matchId != 0;
 }
 
 
@@ -1908,16 +1938,16 @@ bool __cdecl GameBattles_IsValidMatchId(uint param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl GameBattles_SetActiveGameIndex(uint param_1)
+void __cdecl GameBattles_SetActiveGameIndex(uint gameIndex)
 
 {
-  if (10 < param_1) {
+  if (10 < gameIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",599,
                        ASSERT_TYPE_ASSERT,"(gameIndex < (11))","%s");
   }
-  s_activeGameIndex = param_1;
-  s_lobbyInfo.gameIndex = truncate_cast<unsigned_char,unsigned_int>(param_1);
+  s_activeGameIndex = gameIndex;
+  s_lobbyInfo.gameIndex = truncate_cast<unsigned_char,unsigned_int>(gameIndex);
   return;
 }
 
@@ -1934,136 +1964,136 @@ uint __cdecl GameBattles_GetActiveGameIndex(void)
 
 // 140B8EC20  GameBattles_GetScheduleState  (online/mlg_gamebattles.cpp:619)
 
-GameBattleScheduleState __cdecl GameBattles_GetScheduleState(int param_1)
+GameBattleScheduleState __cdecl GameBattles_GetScheduleState(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_schedule[param_1].state;
+  return s_schedule[controllerIndex].state;
 }
 
 
 // 140B98FB0  SetScheduleState  (online/mlg_gamebattles.cpp:626)
 
-void __cdecl SetScheduleState(int param_1,GameBattleScheduleState param_2)
+void __cdecl SetScheduleState(int controllerIndex,GameBattleScheduleState state)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_schedule[param_1].state = param_2;
+  s_schedule[controllerIndex].state = state;
   return;
 }
 
 
 // 140B927A0  GameBattles_ResetSchedule  (online/mlg_gamebattles.cpp:633)
 
-void __cdecl GameBattles_ResetSchedule(int param_1)
+void __cdecl GameBattles_ResetSchedule(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x27a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  memset(s_schedule + param_1,0,0x3350);
-  if (7 < (uint)param_1) {
+  memset(s_schedule + controllerIndex,0,0x3350);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_schedule[param_1].state = UNAVAILABLE;
+  s_schedule[controllerIndex].state = UNAVAILABLE;
   return;
 }
 
 
 // 140B8EBA0  GameBattles_GetScheduleMatchCount  (online/mlg_gamebattles.cpp:642)
 
-uint __cdecl GameBattles_GetScheduleMatchCount(int param_1)
+uint __cdecl GameBattles_GetScheduleMatchCount(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_schedule[param_1].matchCount;
+  return s_schedule[controllerIndex].matchCount;
 }
 
 
 // 140B95600  GetMatch  (online/mlg_gamebattles.cpp:649)
 
-GameBattleMatch * __cdecl GetMatch(int param_1,uint param_2)
+GameBattleMatch * __cdecl GetMatch(int controllerIndex,uint matchIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_schedule[param_1].state != AVAILABLE) {
+  if (s_schedule[controllerIndex].state != AVAILABLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,
                        "(GameBattles_GetScheduleState( controllerIndex ) == GameBattleScheduleState::AVAILABLE)"
                        ,"%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_schedule[param_1].matchCount <= param_2) {
+  if (s_schedule[controllerIndex].matchCount <= matchIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(matchIndex < GameBattles_GetScheduleMatchCount( controllerIndex ))","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_schedule[param_1].matches + param_2;
+  return s_schedule[controllerIndex].matches + matchIndex;
 }
 
 
 // 140B8C120  FindTeamMemberByPlatformId  (online/mlg_gamebattles.cpp:659)
 
-int __cdecl FindTeamMemberByPlatformId(GameBattleTeam *param_1,ulong64 param_2)
+int __cdecl FindTeamMemberByPlatformId(GameBattleTeam *team,ulong64 platformId)
 
 {
   uint uVar1;
   ulong64 *puVar2;
   
-  if (param_1 == (GameBattleTeam *)0x0) {
+  if (team == (GameBattleTeam *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"(team)","%s");
   }
   uVar1 = 0;
-  if (param_1->playerCount != 0) {
-    puVar2 = &param_1->players[0].platformId;
+  if (team->playerCount != 0) {
+    puVar2 = &team->players[0].platformId;
     do {
-      if (*puVar2 == param_2) {
+      if (*puVar2 == platformId) {
         return uVar1;
       }
       uVar1 = uVar1 + 1;
       puVar2 = puVar2 + 10;
-    } while (uVar1 < param_1->playerCount);
+    } while (uVar1 < team->playerCount);
   }
   return -1;
 }
@@ -2075,7 +2105,7 @@ int __cdecl FindTeamMemberByPlatformId(GameBattleTeam *param_1,ulong64 param_2)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl MLGLobby_PopulateLobbyForMatchId(int param_1,uint param_2)
+void __cdecl MLGLobby_PopulateLobbyForMatchId(int controllerIndex,uint matchId)
 
 {
   uint uVar1;
@@ -2087,7 +2117,7 @@ void __cdecl MLGLobby_PopulateLobbyForMatchId(int param_1,uint param_2)
   uint uVar7;
   uint local_res18;
   
-  if (param_2 == 0) {
+  if (matchId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,"(matchId != (0))","%s");
@@ -2098,12 +2128,12 @@ void __cdecl MLGLobby_PopulateLobbyForMatchId(int param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
   uVar6 = s_lobbyInfo.matchId;
-  if ((s_lobbyInfo.matchId != param_2) &&
-     (pGVar4 = GetMatchById(param_1,param_2), uVar6 = s_lobbyInfo.matchId,
+  if ((s_lobbyInfo.matchId != matchId) &&
+     (pGVar4 = GetMatchById(controllerIndex,matchId), uVar6 = s_lobbyInfo.matchId,
      pGVar4 != (GameBattleMatch *)0x0)) {
     memset(&s_lobbyInfo,0,0x198);
     local_res18 = 0;
-    uVar6 = param_2;
+    uVar6 = matchId;
     if (pGVar4->teamCount != 0) {
       do {
         uVar5 = (ulonglong)local_res18;
@@ -2147,7 +2177,7 @@ void __cdecl MLGLobby_PopulateLobbyForMatchId(int param_1,uint param_2)
           } while (local_res18 * -6 + uVar7 < pGVar4->teams[uVar5].playerCount);
         }
         local_res18 = local_res18 + 1;
-        uVar6 = param_2;
+        uVar6 = matchId;
       } while (local_res18 < pGVar4->teamCount);
     }
   }
@@ -2160,17 +2190,17 @@ void __cdecl MLGLobby_PopulateLobbyForMatchId(int param_1,uint param_2)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl MLGLobby_FindMemberByXUID(XUID *param_1)
+int __cdecl MLGLobby_FindMemberByXUID(XUID *xuid)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = XUID::IsNull(param_1);
+  bVar1 = XUID::IsNull(xuid);
   if (!bVar1) {
     iVar2 = 0;
     do {
-      bVar1 = XUID::operator==(&s_lobbyInfo.members[iVar2].xuid,param_1);
+      bVar1 = XUID::operator==(&s_lobbyInfo.members[iVar2].xuid,xuid);
       if (bVar1) {
         return iVar2;
       }
@@ -2185,7 +2215,8 @@ int __cdecl MLGLobby_FindMemberByXUID(XUID *param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl MLGLobby_SetMemberOnlineState(int param_1,ulong64 param_2,XUID *param_3,bool param_4)
+void __cdecl
+MLGLobby_SetMemberOnlineState(int controllerIndex,ulong64 platformUserId,XUID *xuid,bool isOnline)
 
 {
   ulong64 *puVar1;
@@ -2195,11 +2226,11 @@ void __cdecl MLGLobby_SetMemberOnlineState(int param_1,ulong64 param_2,XUID *par
   puVar1 = &s_lobbyInfo.members[0].platformId;
   iVar3 = 0;
   do {
-    if (*puVar1 == param_2) {
+    if (*puVar1 == platformUserId) {
       if (iVar3 != -1) {
         lVar2 = (longlong)iVar3;
-        XUID::operator=(&s_lobbyInfo.members[lVar2].xuid,param_3);
-        *(bool *)(lVar2 * 0x20 + 0x149f0844d) = param_4;
+        XUID::operator=(&s_lobbyInfo.members[lVar2].xuid,xuid);
+        *(bool *)(lVar2 * 0x20 + 0x149f0844d) = isOnline;
         s_lobbyInfo.members[lVar2].isReady = '\0';
         s_lobbyInfo.members[lVar2].inGame = '\0';
         Com_Printf(0x19,"GAMEBATTLES(%i): Set Member Online State.\n");
@@ -2218,18 +2249,19 @@ void __cdecl MLGLobby_SetMemberOnlineState(int param_1,ulong64 param_2,XUID *par
 
 // 140B8EA00  GameBattles_GetMatchHistoryState  (online/mlg_gamebattles.cpp:773)
 
-GameBattleMatchHistoryState __cdecl GameBattles_GetMatchHistoryState(int param_1,uint param_2)
+GameBattleMatchHistoryState __cdecl
+GameBattles_GetMatchHistoryState(int controllerIndex,uint matchId)
 
 {
   GameBattleMatch *pGVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x306,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  pGVar1 = GetMatchById(param_1,param_2);
+  pGVar1 = GetMatchById(controllerIndex,matchId);
   if (pGVar1 != (GameBattleMatch *)0x0) {
     return pGVar1->matchHistoryState;
   }
@@ -2239,20 +2271,21 @@ GameBattleMatchHistoryState __cdecl GameBattles_GetMatchHistoryState(int param_1
 
 // 140B98DF0  SetMatchHistoryState  (online/mlg_gamebattles.cpp:789)
 
-void __cdecl SetMatchHistoryState(int param_1,uint param_2,GameBattleMatchHistoryState param_3)
+void __cdecl
+SetMatchHistoryState(int controllerIndex,uint matchId,GameBattleMatchHistoryState state)
 
 {
   GameBattleMatch *pGVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x316,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  pGVar1 = GetMatchById(param_1,param_2);
+  pGVar1 = GetMatchById(controllerIndex,matchId);
   if (pGVar1 != (GameBattleMatch *)0x0) {
-    pGVar1->matchHistoryState = param_3;
+    pGVar1->matchHistoryState = state;
     return;
   }
   Com_PrintError(0x20019,
@@ -2297,16 +2330,16 @@ void __cdecl MLGLobby_DumpInternalState(void)
 // 140B98F40  SetMatchReportState  (online/mlg_gamebattles.cpp:823)
 // global s_matchReportState 149eec950 HighGlobal GameBattleMatchReportState (4)
 
-void __cdecl SetMatchReportState(int param_1,GameBattleMatchReportState param_2)
+void __cdecl SetMatchReportState(int controllerIndex,GameBattleMatchReportState state)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_matchReportState = param_2;
+  s_matchReportState = state;
   return;
 }
 
@@ -2316,7 +2349,7 @@ void __cdecl SetMatchReportState(int param_1,GameBattleMatchReportState param_2)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl GameBattles_UpdateLocalMemberState(int param_1,ulong64 *param_2)
+void __cdecl GameBattles_UpdateLocalMemberState(int controllerIndex,ulong64 *platformId)
 
 {
   ClientPlatform CVar1;
@@ -2328,7 +2361,7 @@ void __cdecl GameBattles_UpdateLocalMemberState(int param_1,ulong64 *param_2)
   XUID local_res18;
   undefined1 local_res20 [8];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x340,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -2337,10 +2370,10 @@ void __cdecl GameBattles_UpdateLocalMemberState(int param_1,ulong64 *param_2)
   puVar3 = &s_lobbyInfo.members[0].platformId;
   iVar6 = 0;
   do {
-    if (*puVar3 == *param_2) {
+    if (*puVar3 == *platformId) {
       if (iVar6 != -1) {
-        s_lobbyInfo.members[iVar6].isReady = s_partyLocalCommitReady[param_1];
-        s_lobbyInfo.members[iVar6].usingGamepad = s_localInputIsGamepad[param_1];
+        s_lobbyInfo.members[iVar6].isReady = s_partyLocalCommitReady[controllerIndex];
+        s_lobbyInfo.members[iVar6].usingGamepad = s_localInputIsGamepad[controllerIndex];
         CVar1 = GetClientPlatform();
         s_lobbyInfo.members[iVar6].platformType = CVar1;
         local_res18.m_id = s_hostInfo.xuid.m_id;
@@ -2355,7 +2388,7 @@ void __cdecl GameBattles_UpdateLocalMemberState(int param_1,ulong64 *param_2)
         }
         Com_Printf(0x19,"GAMEBATTLES(%i): Broadcast member state to the channel.\n");
         XVar5 = XUID::FromUInt64((ulong64)&local_res18);
-        MLGLobbyMsg_SendMemberState(param_1,(XUID *)XVar5.m_id);
+        MLGLobbyMsg_SendMemberState(controllerIndex,(XUID *)XVar5.m_id);
         return;
       }
       break;
@@ -2374,10 +2407,10 @@ void __cdecl GameBattles_UpdateLocalMemberState(int param_1,ulong64 *param_2)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl GameBattles_SetGameLobbyId(ulong64 param_1)
+void __cdecl GameBattles_SetGameLobbyId(ulong64 lobbyid)
 
 {
-  s_lobbyInfo.lobbyId = param_1;
+  s_lobbyInfo.lobbyId = lobbyid;
   return;
 }
 
@@ -2385,23 +2418,23 @@ void __cdecl GameBattles_SetGameLobbyId(ulong64 param_1)
 // 140B932C0  GameBattles_SetLocalCommitReady  (online/mlg_gamebattles.cpp:849)
 // global s_requestUpdateLocalCommitReady 149f08f00 HighGlobal bool (1)
 
-void __cdecl GameBattles_SetLocalCommitReady(int param_1)
+void __cdecl GameBattles_SetLocalCommitReady(int controllerIndex)
 
 {
-  char *pcVar1;
+  char *hint;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x352,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_partyLocalCommitReady[param_1] == false) {
-    s_partyLocalCommitReady[param_1] = true;
+  if (s_partyLocalCommitReady[controllerIndex] == false) {
+    s_partyLocalCommitReady[controllerIndex] = true;
     s_requestUpdateLocalCommitReady = true;
     DB_HASH_INTERNAL("GameBattles_SetLocalCommitReady",1,0x2f63da4c8601e926);
-    pcVar1 = va("a %zu r");
-    GameBattles_TraceState(param_1,pcVar1,(char *)0x0);
+    hint = va("a %zu r");
+    GameBattles_TraceState(controllerIndex,hint,(char *)0x0);
     return;
   }
   return;
@@ -2411,13 +2444,13 @@ void __cdecl GameBattles_SetLocalCommitReady(int param_1)
 // 140B8CA20  GameBattles_ClearLocalCommitReady  (online/mlg_gamebattles.cpp:863)
 // global s_requestUpdateLocalCommitReady 149f08f00 HighGlobal bool (1)
 
-void __cdecl GameBattles_ClearLocalCommitReady(int param_1)
+void __cdecl GameBattles_ClearLocalCommitReady(int controllerIndex)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_1;
-  if (7 < (uint)param_1) {
+  uVar1 = (ulonglong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x360,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -2437,14 +2470,14 @@ void __cdecl GameBattles_ClearLocalCommitReady(int param_1)
 
 // 140B95010  GameBattles_UpdateLocalCommitReady  (online/mlg_gamebattles.cpp:876)
 
-void __cdecl GameBattles_UpdateLocalCommitReady(int param_1)
+void __cdecl GameBattles_UpdateLocalCommitReady(int controllerIndex)
 
 {
   bool bVar1;
   XUID local_res10;
   ulong64 local_res18 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x36d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -2453,8 +2486,8 @@ void __cdecl GameBattles_UpdateLocalCommitReady(int param_1)
   Live_GetXuid((int)&local_res10);
   bVar1 = GameBattles_IsPlayerWhitelisted(&local_res10);
   if (!bVar1) {
-    local_res18[0] = Live_GetPlatformUserId(param_1);
-    GameBattles_UpdateLocalMemberState(param_1,local_res18);
+    local_res18[0] = Live_GetPlatformUserId(controllerIndex);
+    GameBattles_UpdateLocalMemberState(controllerIndex,local_res18);
   }
   return;
 }
@@ -2462,58 +2495,58 @@ void __cdecl GameBattles_UpdateLocalCommitReady(int param_1)
 
 // 140B8E990  GameBattles_GetLocalCommitReady  (online/mlg_gamebattles.cpp:888)
 
-bool __cdecl GameBattles_GetLocalCommitReady(int param_1)
+bool __cdecl GameBattles_GetLocalCommitReady(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x379,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_partyLocalCommitReady[param_1];
+  return s_partyLocalCommitReady[controllerIndex];
 }
 
 
 // 140B93390  GameBattles_SetLocalIsUsingGamepad  (online/mlg_gamebattles.cpp:907)
 // global s_localInputNeedsUpdate 149f08ec5 HighGlobal bool (1)
 
-void __cdecl GameBattles_SetLocalIsUsingGamepad(int param_1,bool param_2)
+void __cdecl GameBattles_SetLocalIsUsingGamepad(int controllerIndex,bool usingGamePad)
 
 {
   s_localInputNeedsUpdate = true;
-  s_localInputIsGamepad[param_1] = param_2;
+  s_localInputIsGamepad[controllerIndex] = usingGamePad;
   return;
 }
 
 
 // 140B8DF10  GameBattles_GetAccountState  (online/mlg_gamebattles.cpp:914)
 
-GameBattleAccountState __cdecl GameBattles_GetAccountState(int param_1)
+GameBattleAccountState __cdecl GameBattles_GetAccountState(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x393,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_accountState[param_1];
+  return s_accountState[controllerIndex];
 }
 
 
 // 140B98D70  SetAccountState  (online/mlg_gamebattles.cpp:921)
 
-void __cdecl SetAccountState(int param_1,GameBattleAccountState param_2)
+void __cdecl SetAccountState(int controllerIndex,GameBattleAccountState state)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_accountState[param_1] = param_2;
+  s_accountState[controllerIndex] = state;
   return;
 }
 
@@ -2521,10 +2554,10 @@ void __cdecl SetAccountState(int param_1,GameBattleAccountState param_2)
 // 140B8EAA0  GameBattles_GetMatchJoinState  (online/mlg_gamebattles.cpp:928)
 // global s_requestLeaveMatchLobby 149f08ec6 HighGlobal bool (1)
 
-GameBattleMatchJoinState __cdecl GameBattles_GetMatchJoinState(int param_1)
+GameBattleMatchJoinState __cdecl GameBattles_GetMatchJoinState(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3a1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -2533,22 +2566,22 @@ GameBattleMatchJoinState __cdecl GameBattles_GetMatchJoinState(int param_1)
   if (s_requestLeaveMatchLobby) {
     return IDLE;
   }
-  return s_matchJoinState[param_1];
+  return s_matchJoinState[controllerIndex];
 }
 
 
 // 140B98EC0  SetMatchJoinState  (online/mlg_gamebattles.cpp:937)
 
-void __cdecl SetMatchJoinState(int param_1,GameBattleMatchJoinState param_2)
+void __cdecl SetMatchJoinState(int controllerIndex,GameBattleMatchJoinState state)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_matchJoinState[param_1] = param_2;
+  s_matchJoinState[controllerIndex] = state;
   return;
 }
 
@@ -2586,7 +2619,7 @@ bool __cdecl GameBattles_InChatChannel(void)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl GameBattles_NotifyMatchEnded(int param_1)
+void __cdecl GameBattles_NotifyMatchEnded(int __formal)
 
 {
   longlong lVar1;
@@ -2657,7 +2690,7 @@ void __cdecl GameBattles_NotifyMatchEnded(int param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl GameBattles_NotifyMatchStarted(int param_1)
+void __cdecl GameBattles_NotifyMatchStarted(int controllerIndex)
 
 {
   longlong lVar1;
@@ -2687,7 +2720,7 @@ void __cdecl GameBattles_NotifyMatchStarted(int param_1)
   if (s_lobbyInfo.matchStartTimestamp == 0) {
     s_lobbyInfo.matchStartTimestamp = Sys_Milliseconds();
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -2701,15 +2734,15 @@ void __cdecl GameBattles_NotifyMatchStarted(int param_1)
 // 140B91250  GameBattles_OnStartMatch  (online/mlg_gamebattles.cpp:1035)
 // global s_requestStartMatch 149f08f01 HighGlobal bool (1)
 
-void __cdecl GameBattles_OnStartMatch(int param_1)
+void __cdecl GameBattles_OnStartMatch(int controllerIndex)
 
 {
-  char *pcVar1;
+  char *hint;
   
   s_requestStartMatch = true;
   DB_HASH_INTERNAL("GameBattles_OnStartMatch",1,0x2f63da4c8601e926);
-  pcVar1 = va("a %zu s");
-  GameBattles_TraceState(param_1,pcVar1,(char *)0x0);
+  hint = va("a %zu s");
+  GameBattles_TraceState(controllerIndex,hint,(char *)0x0);
   return;
 }
 
@@ -2725,27 +2758,27 @@ void __cdecl GameBattles_OnStartMatch(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_StartMatchMaking(int param_1)
+void __cdecl GameBattles_StartMatchMaking(int controllerIndex)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  PartyData *pPVar6;
-  char *pcVar7;
+  uint matchId;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int playlistNum;
+  LocalClientNum_t localClientNum;
+  PartyData *pPVar3;
+  char *pcVar4;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  pPVar6 = Party_GetActiveParty();
-  bVar3 = Party_IsGameLobby(pPVar6);
-  pdVar2 = DVARINT_gamebattle_playlist_id;
-  if (bVar3) {
+  pPVar3 = Party_GetActiveParty();
+  bVar2 = Party_IsGameLobby(pPVar3);
+  pdVar1 = DVARINT_gamebattle_playlist_id;
+  if (bVar2) {
     return;
   }
   if (g_partyData.partyId != PRIVATE_PARTY_ID) {
@@ -2759,13 +2792,13 @@ void __cdecl GameBattles_StartMatchMaking(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_gamebattle_playlist_id);
-  iVar4 = Playlist_GetPlaylistNumForId((pdVar2->current).integer);
-  Live_SetPlaylistNum(param_1,iVar4);
+  playlistNum = Playlist_GetPlaylistNumForId((pdVar1->current).integer);
+  Live_SetPlaylistNum(controllerIndex,playlistNum);
   if ((s_lobbyInfo.inGame == false) || (s_lobbyInfo.lobbyId == 0)) {
     Com_Printf(0x19,"GAMEBATTLES(%i): Starting match lobby creation.\n");
-    LVar5 = CL_Mgr_GetClientFromController(param_1);
-    Cbuf_ExecuteBufferInternal(LVar5,param_1,"xstartlobby",false,false);
-    if (7 < (uint)param_1) {
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,"xstartlobby",false,false);
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x42a,
                          ASSERT_TYPE_ASSERT,
@@ -2775,18 +2808,19 @@ void __cdecl GameBattles_StartMatchMaking(int param_1)
                         );
     }
     DB_HASH_INTERNAL("GameBattles_StartMatchMaking",1,0x2f63da4c8601e926);
-    pcVar7 = "f %zu m2";
+    pcVar4 = "f %zu m2";
   }
   else {
-    InviteJoinHSM::StartJoiningLobby((InviteJoinHSM *)&g_invitationHSM,param_1,s_lobbyInfo.lobbyId);
+    InviteJoinHSM::StartJoiningLobby
+              ((InviteJoinHSM *)&g_invitationHSM,controllerIndex,s_lobbyInfo.lobbyId);
     DB_HASH_INTERNAL("GameBattles_StartMatchMaking",1,0x2f63da4c8601e926);
-    pcVar7 = "f %zu i1";
+    pcVar4 = "f %zu i1";
   }
-  pcVar7 = va(pcVar7);
-  GameBattles_TraceState(param_1,pcVar7,(char *)0x0);
-  uVar1 = s_currentMatchId;
-  pPVar6 = Lobby_GetPartyData();
-  PartyHost_SetGameBattlesMatchId(pPVar6,uVar1);
+  pcVar4 = va(pcVar4);
+  GameBattles_TraceState(controllerIndex,pcVar4,(char *)0x0);
+  matchId = s_currentMatchId;
+  pPVar3 = Lobby_GetPartyData();
+  PartyHost_SetGameBattlesMatchId(pPVar3,matchId);
   return;
 }
 
@@ -2804,28 +2838,28 @@ GameBattleMatchReportState __cdecl GameBattles_GetMatchReportState(void)
 // 140B8E420  GameBattles_GetCurrentMatchIndex  (online/mlg_gamebattles.cpp:1161)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-int __cdecl GameBattles_GetCurrentMatchIndex(int param_1)
+int __cdecl GameBattles_GetCurrentMatchIndex(int controllerIndex)
 
 {
   uint uVar1;
   GameBattleScheduleState GVar2;
   uint uVar3;
   GameBattleMatch *pGVar4;
-  uint uVar5;
+  uint matchIndex;
   
-  if ((s_currentMatchId != 0) && (GVar2 = GameBattles_GetScheduleState(param_1), GVar2 == AVAILABLE)
-     ) {
-    uVar3 = GameBattles_GetScheduleMatchCount(param_1);
+  if ((s_currentMatchId != 0) &&
+     (GVar2 = GameBattles_GetScheduleState(controllerIndex), GVar2 == AVAILABLE)) {
+    uVar3 = GameBattles_GetScheduleMatchCount(controllerIndex);
     uVar1 = s_currentMatchId;
-    uVar5 = 0;
+    matchIndex = 0;
     if (uVar3 != 0) {
       do {
-        pGVar4 = GetMatch(param_1,uVar5);
+        pGVar4 = GetMatch(controllerIndex,matchIndex);
         if (uVar1 == pGVar4->matchId) {
-          return uVar5;
+          return matchIndex;
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < uVar3);
+        matchIndex = matchIndex + 1;
+      } while (matchIndex < uVar3);
     }
   }
   return -1;
@@ -2834,29 +2868,29 @@ int __cdecl GameBattles_GetCurrentMatchIndex(int param_1)
 
 // 140B95820  GetMatchById  (online/mlg_gamebattles.cpp:1188)
 
-GameBattleMatch * __cdecl GetMatchById(int param_1,uint param_2)
+GameBattleMatch * __cdecl GetMatchById(int controllerIndex,uint matchId)
 
 {
   uint uVar1;
   GameBattleMatch *pGVar2;
-  uint uVar3;
+  uint matchIndex;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  uVar3 = 0;
-  uVar1 = s_schedule[param_1].matchCount;
+  matchIndex = 0;
+  uVar1 = s_schedule[controllerIndex].matchCount;
   if (uVar1 != 0) {
     do {
-      pGVar2 = GetMatch(param_1,uVar3);
-      if (pGVar2->matchId == param_2) {
+      pGVar2 = GetMatch(controllerIndex,matchIndex);
+      if (pGVar2->matchId == matchId) {
         return pGVar2;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < uVar1);
+      matchIndex = matchIndex + 1;
+    } while (matchIndex < uVar1);
   }
   return (GameBattleMatch *)0x0;
 }
@@ -2870,10 +2904,10 @@ GameBattleMatch * __cdecl GetMatchById(int param_1,uint param_2)
 // global s_matchEventInfo 149f06d80 HighGlobal uint (4)
 // global s_matchEventInfo 149f06d78 HighGlobal uchar * (8)
 
-void __cdecl AcquireRawDataOwnership(int param_1,GameBattlesRawDataBufferUsage param_2)
+void __cdecl AcquireRawDataOwnership(int controllerIndex,GameBattlesRawDataBufferUsage usage)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -2890,14 +2924,14 @@ void __cdecl AcquireRawDataOwnership(int param_1,GameBattlesRawDataBufferUsage p
                        ASSERT_TYPE_ASSERT,
                        "(s_rawDataUsage == GameBattlesRawDataBufferUsage::UNUSED)","%s");
   }
-  if (param_2 == UNUSED) {
+  if (usage == UNUSED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4bf,
                        ASSERT_TYPE_ASSERT,"(usage != GameBattlesRawDataBufferUsage::UNUSED)","%s");
   }
-  s_rawDataUsage = param_2;
-  s_rawDataOwner = param_1;
-  if (param_2 == MATCH_META_DATA) {
+  s_rawDataUsage = usage;
+  s_rawDataOwner = controllerIndex;
+  if (usage == MATCH_META_DATA) {
     s_scheduledMatchData[0].m_matchMetadataLength = 0x1000;
     s_scheduledMatchData[0].m_matchMetadata = (uchar *)&s_rawDataBuffer;
     s_scheduledMatchData[1].m_matchMetadata = s_rawDataBuffer.matchMetaDataArray[1];
@@ -2919,7 +2953,7 @@ void __cdecl AcquireRawDataOwnership(int param_1,GameBattlesRawDataBufferUsage p
     s_scheduledMatchData[8].m_matchMetadataLength = 0x1000;
     s_scheduledMatchData[9].m_matchMetadataLength = 0x1000;
   }
-  else if (param_2 == MATCH_EVENT_DATA) {
+  else if (usage == MATCH_EVENT_DATA) {
     s_matchEventInfo[0].m_eventDescLength = 0x1000;
     s_matchEventInfo[0].m_eventDesc = (uchar *)&s_rawDataBuffer;
     s_matchEventInfo[1].m_eventDesc = s_rawDataBuffer.matchMetaDataArray[1];
@@ -2958,10 +2992,10 @@ void __cdecl AcquireRawDataOwnership(int param_1,GameBattlesRawDataBufferUsage p
 // global s_matchEventInfo 149f06d88 HighGlobal ulong64 (8)
 // global s_rawDataOwner 149f09108 HighGlobal int (4)
 
-void __cdecl ReleaseRawDataOwnership(int param_1)
+void __cdecl ReleaseRawDataOwnership(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4dc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -3059,71 +3093,72 @@ void __cdecl ReleaseRawDataOwnership(int param_1)
 
 // 140B8A120  AsyncTaskActive  (online/mlg_gamebattles.cpp:1283)
 
-bool __cdecl AsyncTaskActive(int param_1)
+bool __cdecl AsyncTaskActive(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_activeTask[param_1].taskType != NONE;
+  return s_activeTask[controllerIndex].taskType != NONE;
 }
 
 
 // 140B99040  StartAsyncTask  (online/mlg_gamebattles.cpp:1290)
 
-void __cdecl StartAsyncTask(int param_1,GameBattleAsyncTaskType param_2)
+void __cdecl StartAsyncTask(int controllerIndex,GameBattleAsyncTaskType taskType)
 
 {
   GameBattleAsyncTaskType GVar1;
   int iVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  GVar1 = s_activeTask[param_1].taskType;
-  if ((GVar1 != NONE) && ((s_activeTask[param_1].needsRetry == false || (GVar1 != param_2)))) {
+  GVar1 = s_activeTask[controllerIndex].taskType;
+  if ((GVar1 != NONE) &&
+     ((s_activeTask[controllerIndex].needsRetry == false || (GVar1 != taskType)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x50d,
                        ASSERT_TYPE_ASSERT,
                        "(!AsyncTaskActive( controllerIndex ) || ( asyncTask->needsRetry && asyncTask->taskType == taskType ))"
                        ,"%s");
   }
-  s_activeTask[param_1].taskType = param_2;
-  s_activeTask[param_1].needsRetry = false;
+  s_activeTask[controllerIndex].taskType = taskType;
+  s_activeTask[controllerIndex].needsRetry = false;
   iVar2 = Sys_Milliseconds();
-  s_activeTask[param_1].numTries = s_activeTask[param_1].numTries + 1;
-  s_activeTask[param_1].lastRetryTime = iVar2;
+  s_activeTask[controllerIndex].numTries = s_activeTask[controllerIndex].numTries + 1;
+  s_activeTask[controllerIndex].lastRetryTime = iVar2;
   return;
 }
 
 
 // 140B8B630  ClearAsyncTask  (online/mlg_gamebattles.cpp:1313)
 
-void __cdecl ClearAsyncTask(int param_1)
+void __cdecl ClearAsyncTask(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_activeTask[param_1].taskType = NONE;
-  s_activeTask[param_1].needsRetry = false;
-  s_activeTask[param_1].numTries = 0;
-  s_activeTask[param_1].lastRetryTime = 0;
+  s_activeTask[controllerIndex].taskType = NONE;
+  s_activeTask[controllerIndex].needsRetry = false;
+  s_activeTask[controllerIndex].numTries = 0;
+  s_activeTask[controllerIndex].lastRetryTime = 0;
   return;
 }
 
@@ -3132,7 +3167,7 @@ void __cdecl ClearAsyncTask(int param_1)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-GameBattleTeamRosterState __cdecl GetTeamRosterState(int param_1,GameBattleTeam *param_2)
+GameBattleTeamRosterState __cdecl GetTeamRosterState(int teamIndex,GameBattleTeam *team)
 
 {
   bool bVar1;
@@ -3140,7 +3175,7 @@ GameBattleTeamRosterState __cdecl GetTeamRosterState(int param_1,GameBattleTeam 
   uint uVar3;
   uint uVar4;
   
-  uVar4 = param_1 * 6;
+  uVar4 = teamIndex * 6;
   uVar3 = 0;
   if (uVar4 < 0xc) {
     puVar2 = &s_lobbyInfo.members[(int)uVar4].mlgId;
@@ -3156,7 +3191,7 @@ GameBattleTeamRosterState __cdecl GetTeamRosterState(int param_1,GameBattleTeam 
       puVar2 = puVar2 + 8;
     } while (uVar4 < 0xc);
   }
-  if (uVar3 != param_2->playerCount) {
+  if (uVar3 != team->playerCount) {
     return (uVar3 != 0) + NO_MEMBERS_PRESENT;
   }
   return ALL_MEMBERS_PRESENT;
@@ -3165,18 +3200,18 @@ GameBattleTeamRosterState __cdecl GetTeamRosterState(int param_1,GameBattleTeam 
 
 // 140B8C1C0  GameBattles_AreTeamsRostersComplete  (online/mlg_gamebattles.cpp:1349)
 
-bool __cdecl GameBattles_AreTeamsRostersComplete(int param_1)
+bool __cdecl GameBattles_AreTeamsRostersComplete(int controllerIndex)
 
 {
   uint uVar1;
   GameBattleTeamRosterState GVar2;
   GameBattleMatch *pGVar3;
   
-  uVar1 = GameBattles_GetCurrentMatchIndex(param_1);
+  uVar1 = GameBattles_GetCurrentMatchIndex(controllerIndex);
   if (uVar1 == 0xffffffff) {
     return false;
   }
-  pGVar3 = GetMatch(param_1,uVar1);
+  pGVar3 = GetMatch(controllerIndex,uVar1);
   uVar1 = 0;
   if (pGVar3->teamCount != 0) {
     do {
@@ -3196,29 +3231,29 @@ bool __cdecl GameBattles_AreTeamsRostersComplete(int param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-team_t __cdecl GameBattles_GetTeamFromPlatformId(int param_1,ulong64 param_2)
+team_t __cdecl GameBattles_GetTeamFromPlatformId(int controllerIndex,ulong64 platformId)
 
 {
-  uint uVar1;
-  int iVar2;
-  GameBattleMatch *pGVar3;
-  uint uVar4;
-  ulong64 *puVar5;
+  uint matchIndex;
+  int iVar1;
+  GameBattleMatch *pGVar2;
+  uint uVar3;
+  ulong64 *puVar4;
   
-  uVar1 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar1 != 0xffffffff) {
-    uVar4 = 0;
-    puVar5 = &s_lobbyInfo.members[0].platformId;
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex != 0xffffffff) {
+    uVar3 = 0;
+    puVar4 = &s_lobbyInfo.members[0].platformId;
     do {
-      if (*puVar5 == param_2) {
-        if (uVar4 == 0xffffffff) {
+      if (*puVar4 == platformId) {
+        if (uVar3 == 0xffffffff) {
           return TEAM_SPECTATOR;
         }
-        pGVar3 = GetMatch(param_1,uVar1);
-        iVar2 = FindTeamMemberByPlatformId(pGVar3->teams,s_lobbyInfo.members[(int)uVar4].platformId)
+        pGVar2 = GetMatch(controllerIndex,matchIndex);
+        iVar1 = FindTeamMemberByPlatformId(pGVar2->teams,s_lobbyInfo.members[(int)uVar3].platformId)
         ;
-        if (iVar2 != -1) {
-          if (5 < uVar4) {
+        if (iVar1 != -1) {
+          if (5 < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                                0x583,ASSERT_TYPE_ASSERT,"(playerIndex >= 0 && playerIndex < (6))",
@@ -3226,21 +3261,21 @@ team_t __cdecl GameBattles_GetTeamFromPlatformId(int param_1,ulong64 param_2)
           }
           return TEAM_AXIS;
         }
-        iVar2 = FindTeamMemberByPlatformId
-                          (pGVar3->teams + 1,s_lobbyInfo.members[(int)uVar4].platformId);
-        if (iVar2 == -1) {
+        iVar1 = FindTeamMemberByPlatformId
+                          (pGVar2->teams + 1,s_lobbyInfo.members[(int)uVar3].platformId);
+        if (iVar1 == -1) {
           return TEAM_SPECTATOR;
         }
-        if ((int)uVar4 < 6) {
+        if ((int)uVar3 < 6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x589,ASSERT_TYPE_ASSERT,"(playerIndex >= (6))","%s");
         }
         return TEAM_ALLIES;
       }
-      uVar4 = uVar4 + 1;
-      puVar5 = puVar5 + 4;
-    } while ((longlong)puVar5 < 0x149f085c0);
+      uVar3 = uVar3 + 1;
+      puVar4 = puVar4 + 4;
+    } while ((longlong)puVar4 < 0x149f085c0);
   }
   return TEAM_SPECTATOR;
 }
@@ -3251,24 +3286,24 @@ team_t __cdecl GameBattles_GetTeamFromPlatformId(int param_1,ulong64 param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-team_t __cdecl GameBattles_GetTeamFromXUID(int param_1,XUID *param_2)
+team_t __cdecl GameBattles_GetTeamFromXUID(int controllerIndex,XUID *playerXuid)
 
 {
+  uint matchIndex;
   uint uVar1;
-  uint uVar2;
-  int iVar3;
-  GameBattleMatch *pGVar4;
-  ulong64 *puVar5;
+  int iVar2;
+  GameBattleMatch *pGVar3;
+  ulong64 *puVar4;
   
-  uVar1 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar1 != 0xffffffff) {
-    uVar2 = MLGLobby_FindMemberByXUID(param_2);
-    if (uVar2 != 0xffffffff) {
-      pGVar4 = GetMatch(param_1,uVar1);
-      puVar5 = &s_lobbyInfo.members[(int)uVar2].platformId;
-      iVar3 = FindTeamMemberByPlatformId(pGVar4->teams,*puVar5);
-      if (iVar3 != -1) {
-        if (5 < uVar2) {
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex != 0xffffffff) {
+    uVar1 = MLGLobby_FindMemberByXUID(playerXuid);
+    if (uVar1 != 0xffffffff) {
+      pGVar3 = GetMatch(controllerIndex,matchIndex);
+      puVar4 = &s_lobbyInfo.members[(int)uVar1].platformId;
+      iVar2 = FindTeamMemberByPlatformId(pGVar3->teams,*puVar4);
+      if (iVar2 != -1) {
+        if (5 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x5a3,ASSERT_TYPE_ASSERT,"(playerIndex >= 0 && playerIndex < (6))","%s"
@@ -3276,9 +3311,9 @@ team_t __cdecl GameBattles_GetTeamFromXUID(int param_1,XUID *param_2)
         }
         return TEAM_AXIS;
       }
-      iVar3 = FindTeamMemberByPlatformId(pGVar4->teams + 1,*puVar5);
-      if (iVar3 != -1) {
-        if ((int)uVar2 < 6) {
+      iVar2 = FindTeamMemberByPlatformId(pGVar3->teams + 1,*puVar4);
+      if (iVar2 != -1) {
+        if ((int)uVar1 < 6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x5a9,ASSERT_TYPE_ASSERT,"(playerIndex >= (6))","%s");
@@ -3298,36 +3333,36 @@ team_t __cdecl GameBattles_GetTeamFromXUID(int param_1,XUID *param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_SetPlayerStats(XUID *param_1,char *param_2,int param_3)
+void __cdecl GameBattles_SetPlayerStats(XUID *xuid,char *team,int score)
 
 {
   ulong64 uVar1;
   int iVar2;
   int iVar3;
-  PartyData *pPVar4;
-  ulong64 *puVar5;
-  int iVar6;
+  PartyData *party;
+  ulong64 *puVar4;
+  int iVar5;
   
-  pPVar4 = Lobby_GetPartyData();
-  iVar2 = Party_FindMemberByXUID(pPVar4,(XUID)param_1->m_id);
-  uVar1 = pPVar4->partyMembers[iVar2].info.platformId;
+  party = Lobby_GetPartyData();
+  iVar2 = Party_FindMemberByXUID(party,(XUID)xuid->m_id);
+  uVar1 = party->partyMembers[iVar2].info.platformId;
   Com_Printf(0x19,"GAMEBATTLES: Pushing player stats xuid:%zu, team:%s, score:%u\n");
-  iVar6 = 0;
-  puVar5 = &s_lobbyInfo.members[0].platformId;
+  iVar5 = 0;
+  puVar4 = &s_lobbyInfo.members[0].platformId;
   iVar2 = 0;
   do {
-    if (*puVar5 == uVar1) {
+    if (*puVar4 == uVar1) {
       if (iVar2 != -1) {
-        s_memberScore[iVar2] = param_3;
-        iVar3 = I_strcmp(param_2,"axis");
+        s_memberScore[iVar2] = score;
+        iVar3 = I_strcmp(team,"axis");
         if (iVar3 != 0) {
-          iVar3 = I_strcmp(param_2,"allies");
-          iVar6 = -1;
+          iVar3 = I_strcmp(team,"allies");
+          iVar5 = -1;
           if (iVar3 == 0) {
-            iVar6 = 1;
+            iVar5 = 1;
           }
         }
-        if (iVar6 == iVar2 / 6) {
+        if (iVar5 == iVar2 / 6) {
           s_matchResultData.playerCount = s_matchResultData.playerCount + 1;
           s_matchResultData.teamPlayerCount[iVar2 / 6] =
                s_matchResultData.teamPlayerCount[iVar2 / 6] + 1;
@@ -3341,8 +3376,8 @@ void __cdecl GameBattles_SetPlayerStats(XUID *param_1,char *param_2,int param_3)
       break;
     }
     iVar2 = iVar2 + 1;
-    puVar5 = puVar5 + 4;
-  } while ((longlong)puVar5 < 0x149f085c0);
+    puVar4 = puVar4 + 4;
+  } while ((longlong)puVar4 < 0x149f085c0);
   Com_Printf(0x19,"GAMEBATTLES: player %zu not found in MLG lobby\n");
   return;
 }
@@ -3358,8 +3393,8 @@ void __cdecl GameBattles_SetPlayerStats(XUID *param_1,char *param_2,int param_3)
 
 void __cdecl
 GameBattles_SetMatchStats
-          (char *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6,int param_7
-          )
+          (char *map,char *mode,char *victor,int alliesScore,int axisScore,int matchStart,
+          int matchEnd)
 
 {
   int iVar1;
@@ -3367,23 +3402,23 @@ GameBattles_SetMatchStats
   Com_Printf(0x20019,
              "GAMEBATTLES: Pushing match stats (%s, %s), victory:%s, home:%u, visitor:%u, start:%u, end:%u \n"
             );
-  s_matchResultData.map = param_1;
-  s_matchResultData.mode = param_2;
-  iVar1 = I_strcmp(param_3,"axis");
+  s_matchResultData.map = map;
+  s_matchResultData.mode = mode;
+  iVar1 = I_strcmp(victor,"axis");
   if (iVar1 == 0) {
     s_matchResultData.victorTeamIndex = 0;
   }
   else {
-    iVar1 = I_strcmp(param_3,"allies");
+    iVar1 = I_strcmp(victor,"allies");
     s_matchResultData.victorTeamIndex = -1;
     if (iVar1 == 0) {
       s_matchResultData.victorTeamIndex = 1;
     }
   }
-  s_matchResultData.teamScores[0] = param_5;
-  s_matchResultData.matchStartTime = param_6;
-  s_matchResultData.matchEndTime = param_7;
-  s_matchResultData.teamScores[1] = param_4;
+  s_matchResultData.teamScores[0] = axisScore;
+  s_matchResultData.matchStartTime = matchStart;
+  s_matchResultData.matchEndTime = matchEnd;
+  s_matchResultData.teamScores[1] = alliesScore;
   iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   if (s_currentMatchId == 0) {
     Com_PrintError(0x20019,
@@ -3409,23 +3444,23 @@ GameBattles_SetMatchStats
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CacheMatchReport(int param_1)
+void __cdecl CacheMatchReport(int controllerIndex)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   GameBattleTeamRosterState GVar3;
-  ulong64 uVar4;
-  GameBattleMatch *pGVar5;
-  ulong64 *puVar6;
-  longlong lVar7;
-  int iVar8;
-  longlong lVar9;
-  bool bVar10;
-  int iVar11;
-  int *piVar12;
-  GameBattleTeam *pGVar13;
-  longlong lVar14;
+  ulong64 value;
+  GameBattleMatch *pGVar4;
+  ulong64 *puVar5;
+  longlong lVar6;
+  int iVar7;
+  longlong lVar8;
+  bool value_00;
+  int iVar9;
+  int *piVar10;
+  GameBattleTeam *pGVar11;
+  longlong lVar12;
   undefined1 auStack_1d8 [32];
   uint local_1b8;
   uchar *local_1b0;
@@ -3441,118 +3476,119 @@ void __cdecl CacheMatchReport(int param_1)
   
   local_180 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_1d8;
-  local_1a8 = param_1;
+  local_1a8 = controllerIndex;
   Mem_LargeLocal::Mem_LargeLocal(&local_178,0x1000,"jsonBuffer jsonMatchData");
   local_188 = local_178.m_ptr;
   memset(local_178.m_ptr,0,0x1000);
   bdJSONSerializer::bdJSONSerializer(&local_158,local_178.m_ptr,0x1000);
   bdJSONSerializer::writeBeginObject(&local_158);
-  uVar4 = OnlineMatchId::GetMatchId();
-  bdJSONSerializer::writeUInt64(&local_158,"dw_match_id",uVar4,false);
+  value = OnlineMatchId::GetMatchId();
+  bdJSONSerializer::writeUInt64(&local_158,"dw_match_id",value,false);
   bdJSONSerializer::writeBoolean(&local_158,"noShowReport",false);
-  uVar2 = GameBattles_GetCurrentMatchIndex(param_1);
+  uVar2 = GameBattles_GetCurrentMatchIndex(controllerIndex);
   if (uVar2 == 0xffffffff) {
 LAB_140b8a5dd:
-    bVar10 = false;
+    value_00 = false;
   }
   else {
-    pGVar5 = GetMatch(param_1,uVar2);
+    pGVar4 = GetMatch(controllerIndex,uVar2);
     uVar2 = 0;
-    if (pGVar5->teamCount != 0) {
+    if (pGVar4->teamCount != 0) {
       do {
-        GVar3 = GetTeamRosterState(uVar2,pGVar5->teams + uVar2);
+        GVar3 = GetTeamRosterState(uVar2,pGVar4->teams + uVar2);
         if (GVar3 < MEMBERS_MISSING) goto LAB_140b8a5dd;
         uVar2 = uVar2 + 1;
-      } while (uVar2 < pGVar5->teamCount);
+      } while (uVar2 < pGVar4->teamCount);
     }
-    bVar10 = true;
+    value_00 = true;
   }
-  bdJSONSerializer::writeBoolean(&local_158,"teamsValidated",bVar10);
-  uVar2 = GameBattles_GetCurrentMatchIndex(param_1);
-  pGVar5 = (GameBattleMatch *)0x0;
+  bdJSONSerializer::writeBoolean(&local_158,"teamsValidated",value_00);
+  uVar2 = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  pGVar4 = (GameBattleMatch *)0x0;
   local_1a0 = (GameBattleMatch *)0x0;
   if ((uVar2 != 0xffffffff) &&
-     (pGVar5 = GetMatch(param_1,uVar2), local_1a0 = pGVar5, pGVar5 != (GameBattleMatch *)0x0)) {
+     (pGVar4 = GetMatch(controllerIndex,uVar2), local_1a0 = pGVar4, pGVar4 != (GameBattleMatch *)0x0
+     )) {
     bdJSONSerializer::writeUInt32(&local_158,"gameIndex",s_activeGameIndex,false);
-    bdJSONSerializer::writeUInt32(&local_158,"totalGameCount",pGVar5->gameCount,false);
+    bdJSONSerializer::writeUInt32(&local_158,"totalGameCount",pGVar4->gameCount,false);
   }
   bdJSONSerializer::writeInt32
             (&local_158,"winningTeamIndex",s_matchResultData.victorTeamIndex,false);
   bdJSONSerializer::writeInt32(&local_158,"matchId",s_currentMatchId,false);
   bdJSONSerializer::writeBeginObject(&local_158,"map");
   bdJSONSerializer::writeString(&local_158,"name",s_matchResultData.map);
-  iVar11 = 0;
-  iVar8 = 0;
-  if (pGVar5 != (GameBattleMatch *)0x0) {
-    iVar11 = pGVar5->games[s_activeGameIndex].map.id;
-    iVar8 = pGVar5->games[s_activeGameIndex].mapId;
+  iVar9 = 0;
+  iVar7 = 0;
+  if (pGVar4 != (GameBattleMatch *)0x0) {
+    iVar9 = pGVar4->games[s_activeGameIndex].map.id;
+    iVar7 = pGVar4->games[s_activeGameIndex].mapId;
   }
-  bdJSONSerializer::writeInt32(&local_158,"id",iVar11,false);
-  bdJSONSerializer::writeInt32(&local_158,"mlgId",iVar8,false);
+  bdJSONSerializer::writeInt32(&local_158,"id",iVar9,false);
+  bdJSONSerializer::writeInt32(&local_158,"mlgId",iVar7,false);
   bdJSONSerializer::writeEndObject(&local_158);
   bdJSONSerializer::writeBeginObject(&local_158,"mode");
   bdJSONSerializer::writeString(&local_158,"name",s_matchResultData.mode);
-  iVar11 = 0;
-  iVar8 = 0;
-  if (pGVar5 != (GameBattleMatch *)0x0) {
-    iVar11 = pGVar5->games[s_activeGameIndex].gametype.id;
-    iVar8 = pGVar5->games[s_activeGameIndex].modeId;
+  iVar9 = 0;
+  iVar7 = 0;
+  if (pGVar4 != (GameBattleMatch *)0x0) {
+    iVar9 = pGVar4->games[s_activeGameIndex].gametype.id;
+    iVar7 = pGVar4->games[s_activeGameIndex].modeId;
   }
-  bdJSONSerializer::writeInt32(&local_158,"id",iVar11,false);
-  bdJSONSerializer::writeInt32(&local_158,"mlgId",iVar8,false);
+  bdJSONSerializer::writeInt32(&local_158,"id",iVar9,false);
+  bdJSONSerializer::writeInt32(&local_158,"mlgId",iVar7,false);
   bdJSONSerializer::writeEndObject(&local_158);
   bdJSONSerializer::writeUInt32(&local_158,"startTimeUTC",s_matchResultData.matchStartTime,false);
   bdJSONSerializer::writeUInt32(&local_158,"endTimeUTC",s_matchResultData.matchEndTime,false);
   bdJSONSerializer::writeBoolean(&local_158,"fromScheduledMatch",uVar2 != 0xffffffff);
   bdJSONSerializer::writeBeginArray(&local_158,"teams");
-  lVar14 = 0;
-  piVar12 = s_matchResultData.teamScores;
+  lVar12 = 0;
+  piVar10 = s_matchResultData.teamScores;
   local_198 = &s_lobbyInfo.members[0].platformId;
-  lVar7 = 6;
-  pGVar13 = pGVar5->teams;
+  lVar6 = 6;
+  pGVar11 = pGVar4->teams;
   local_190 = 2;
   do {
-    puVar6 = local_198;
+    puVar5 = local_198;
     bdJSONSerializer::writeBeginObject(&local_158);
     uVar2 = 0;
-    if (pGVar5 != (GameBattleMatch *)0x0) {
-      uVar2 = pGVar13->teamId;
+    if (pGVar4 != (GameBattleMatch *)0x0) {
+      uVar2 = pGVar11->teamId;
     }
     bdJSONSerializer::writeInt32(&local_158,"teamId",uVar2,false);
-    bdJSONSerializer::writeInt32(&local_158,"playerCount",piVar12[5],false);
-    bdJSONSerializer::writeInt32(&local_158,"score",*piVar12,false);
+    bdJSONSerializer::writeInt32(&local_158,"playerCount",piVar10[5],false);
+    bdJSONSerializer::writeInt32(&local_158,"score",*piVar10,false);
     bdJSONSerializer::writeBeginArray(&local_158,"players");
-    puVar1 = puVar6;
-    for (lVar9 = lVar14; lVar9 < lVar7; lVar9 = lVar9 + 1) {
-      if ((*(uint *)(puVar6 + 1) != 0) && (*puVar6 != 0)) {
+    puVar1 = puVar5;
+    for (lVar8 = lVar12; lVar8 < lVar6; lVar8 = lVar8 + 1) {
+      if ((*(uint *)(puVar5 + 1) != 0) && (*puVar5 != 0)) {
         bdJSONSerializer::writeBeginObject(&local_158);
-        bdJSONSerializer::writeInt64(&local_158,"platformId",*puVar6,false);
-        bdJSONSerializer::writeInt32(&local_158,"score",s_memberScore[lVar9],false);
-        bdJSONSerializer::writeInt32(&local_158,"mlgId",*(uint *)(puVar6 + 1),false);
+        bdJSONSerializer::writeInt64(&local_158,"platformId",*puVar5,false);
+        bdJSONSerializer::writeInt32(&local_158,"score",s_memberScore[lVar8],false);
+        bdJSONSerializer::writeInt32(&local_158,"mlgId",*(uint *)(puVar5 + 1),false);
         bdJSONSerializer::writeEndObject(&local_158);
       }
-      puVar6 = puVar6 + 4;
-      pGVar5 = local_1a0;
+      puVar5 = puVar5 + 4;
+      pGVar4 = local_1a0;
       puVar1 = local_198;
     }
     bdJSONSerializer::writeEndArray(&local_158);
     bdJSONSerializer::writeEndObject(&local_158);
-    lVar7 = lVar7 + 6;
-    pGVar13 = pGVar13 + 1;
-    piVar12 = piVar12 + 1;
-    lVar14 = lVar14 + 6;
+    lVar6 = lVar6 + 6;
+    pGVar11 = pGVar11 + 1;
+    piVar10 = piVar10 + 1;
+    lVar12 = lVar12 + 6;
     local_198 = puVar1 + 0x18;
     local_190 = local_190 + -1;
   } while (local_190 != 0);
   bdJSONSerializer::writeEndArray(&local_158);
   bdJSONSerializer::writeEndObject(&local_158);
   local_1b0 = local_188;
-  lVar7 = -1;
+  lVar6 = -1;
   do {
-    lVar7 = lVar7 + 1;
-  } while (local_188[lVar7] != '\0');
+    lVar6 = lVar6 + 1;
+  } while (local_188[lVar6] != '\0');
   s_currentMatchReportSize =
-       MemFile_CompressWithZLib(local_188,(int)lVar7,s_currentMatchReport,0x800);
+       MemFile_CompressWithZLib(local_188,(int)lVar6,s_currentMatchReport,0x800);
   local_1b8 = s_currentMatchReportSize;
   Com_Printf(0x20019,"GAMEBATTLES(%i): Cached match report (size: %u, compressed size: %u):\n %s\n")
   ;
@@ -3571,24 +3607,24 @@ LAB_140b8a5dd:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CacheNoShowMatchReport(int param_1)
+void __cdecl CacheNoShowMatchReport(int controllerIndex)
 
 {
   GameBattleScheduleState GVar1;
   uint uVar2;
-  ulong64 uVar3;
-  GameBattleMatch *pGVar4;
-  uint uVar5;
-  uint uVar6;
-  ulong64 *puVar7;
-  longlong lVar8;
-  ulong64 *puVar9;
-  int iVar10;
+  ulong64 value;
+  GameBattleMatch *pGVar3;
+  uint matchIndex;
+  uint matchIndex_00;
+  ulong64 *puVar4;
+  longlong lVar5;
+  ulong64 *puVar6;
+  int value_00;
+  longlong lVar7;
+  uint uVar8;
+  GameBattleTeam *pGVar9;
+  longlong lVar10;
   longlong lVar11;
-  uint uVar12;
-  GameBattleTeam *pGVar13;
-  longlong lVar14;
-  longlong lVar15;
   undefined1 auStack_1c8 [32];
   uint local_1a8;
   uchar *local_1a0;
@@ -3603,97 +3639,97 @@ void __cdecl CacheNoShowMatchReport(int param_1)
   
   local_178 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_1c8;
-  local_198 = param_1;
+  local_198 = controllerIndex;
   Mem_LargeLocal::Mem_LargeLocal(&local_170,0x1000,"jsonBuffer jsonMatchData");
   local_180 = local_170.m_ptr;
   memset(local_170.m_ptr,0,0x1000);
   bdJSONSerializer::bdJSONSerializer(&local_158,local_170.m_ptr,0x1000);
   bdJSONSerializer::writeBeginObject(&local_158);
-  uVar3 = OnlineMatchId::GetMatchId();
-  bdJSONSerializer::writeInt64(&local_158,"dw_match_id",uVar3,false);
+  value = OnlineMatchId::GetMatchId();
+  bdJSONSerializer::writeInt64(&local_158,"dw_match_id",value,false);
   bdJSONSerializer::writeBoolean(&local_158,"noShowReport",true);
   bdJSONSerializer::writeInt32(&local_158,"matchId",s_currentMatchId,false);
   local_188 = -1;
   if (s_currentMatchId == 0) {
-    pGVar4 = (GameBattleMatch *)0x0;
+    pGVar3 = (GameBattleMatch *)0x0;
   }
   else {
-    GVar1 = GameBattles_GetScheduleState(param_1);
+    GVar1 = GameBattles_GetScheduleState(controllerIndex);
     if (GVar1 == AVAILABLE) {
-      uVar2 = GameBattles_GetScheduleMatchCount(param_1);
-      uVar12 = s_currentMatchId;
-      uVar5 = 0;
-      uVar6 = 0xffffffff;
+      uVar2 = GameBattles_GetScheduleMatchCount(controllerIndex);
+      uVar8 = s_currentMatchId;
+      matchIndex = 0;
+      matchIndex_00 = 0xffffffff;
       if (uVar2 != 0) {
         do {
-          pGVar4 = GetMatch(param_1,uVar5);
-          uVar6 = uVar5;
-          if (uVar12 == pGVar4->matchId) break;
-          uVar5 = uVar5 + 1;
-          uVar6 = 0xffffffff;
-        } while (uVar5 < uVar2);
+          pGVar3 = GetMatch(controllerIndex,matchIndex);
+          matchIndex_00 = matchIndex;
+          if (uVar8 == pGVar3->matchId) break;
+          matchIndex = matchIndex + 1;
+          matchIndex_00 = 0xffffffff;
+        } while (matchIndex < uVar2);
       }
-      pGVar4 = (GameBattleMatch *)0x0;
-      if (uVar6 != 0xffffffff) {
-        pGVar4 = GetMatch(param_1,uVar6);
+      pGVar3 = (GameBattleMatch *)0x0;
+      if (matchIndex_00 != 0xffffffff) {
+        pGVar3 = GetMatch(controllerIndex,matchIndex_00);
       }
     }
     else {
-      pGVar4 = (GameBattleMatch *)0x0;
+      pGVar3 = (GameBattleMatch *)0x0;
     }
   }
   bdJSONSerializer::writeUInt32(&local_158,"gameIndex",s_activeGameIndex,false);
   bdJSONSerializer::writeBeginArray(&local_158,"teams");
-  lVar14 = 0;
-  puVar9 = &s_lobbyInfo.members[0].platformId;
-  lVar15 = 6;
-  pGVar13 = pGVar4->teams;
+  lVar10 = 0;
+  puVar6 = &s_lobbyInfo.members[0].platformId;
+  lVar11 = 6;
+  pGVar9 = pGVar3->teams;
   local_190 = 2;
   do {
-    lVar8 = local_190;
+    lVar5 = local_190;
     bdJSONSerializer::writeBeginObject(&local_158);
-    uVar12 = 0;
-    if (pGVar4 != (GameBattleMatch *)0x0) {
-      uVar12 = pGVar13->teamId;
+    uVar8 = 0;
+    if (pGVar3 != (GameBattleMatch *)0x0) {
+      uVar8 = pGVar9->teamId;
     }
-    iVar10 = 0;
-    bdJSONSerializer::writeInt32(&local_158,"teamId",uVar12,false);
+    value_00 = 0;
+    bdJSONSerializer::writeInt32(&local_158,"teamId",uVar8,false);
     bdJSONSerializer::writeBeginArray(&local_158,"players");
-    if (lVar14 < lVar15) {
-      lVar11 = lVar15 - lVar14;
-      puVar7 = puVar9;
+    if (lVar10 < lVar11) {
+      lVar7 = lVar11 - lVar10;
+      puVar4 = puVar6;
       do {
-        if (((puVar7 != (ulong64 *)&DAT_00000008) && (*(uchar *)((longlong)puVar7 + 0xd) == '\0'))
-           && ((*puVar7 != 0 || (*(uint *)(puVar7 + 1) != 0)))) {
+        if (((puVar4 != (ulong64 *)&DAT_00000008) && (*(uchar *)((longlong)puVar4 + 0xd) == '\0'))
+           && ((*puVar4 != 0 || (*(uint *)(puVar4 + 1) != 0)))) {
           bdJSONSerializer::writeBeginObject(&local_158);
-          bdJSONSerializer::writeInt64(&local_158,"platformId",*puVar7,false);
-          bdJSONSerializer::writeInt32(&local_158,"mlgId",*(uint *)(puVar7 + 1),false);
+          bdJSONSerializer::writeInt64(&local_158,"platformId",*puVar4,false);
+          bdJSONSerializer::writeInt32(&local_158,"mlgId",*(uint *)(puVar4 + 1),false);
           bdJSONSerializer::writeEndObject(&local_158);
-          iVar10 = iVar10 + 1;
+          value_00 = value_00 + 1;
         }
-        puVar7 = puVar7 + 4;
-        lVar11 = lVar11 + -1;
-        lVar8 = local_190;
-      } while (lVar11 != 0);
+        puVar4 = puVar4 + 4;
+        lVar7 = lVar7 + -1;
+        lVar5 = local_190;
+      } while (lVar7 != 0);
     }
     bdJSONSerializer::writeEndArray(&local_158);
-    bdJSONSerializer::writeInt32(&local_158,"playerCount",iVar10,false);
+    bdJSONSerializer::writeInt32(&local_158,"playerCount",value_00,false);
     bdJSONSerializer::writeEndObject(&local_158);
-    lVar15 = lVar15 + 6;
-    pGVar13 = pGVar13 + 1;
-    lVar14 = lVar14 + 6;
-    puVar9 = puVar9 + 0x18;
-    local_190 = lVar8 + -1;
+    lVar11 = lVar11 + 6;
+    pGVar9 = pGVar9 + 1;
+    lVar10 = lVar10 + 6;
+    puVar6 = puVar6 + 0x18;
+    local_190 = lVar5 + -1;
   } while (local_190 != 0);
   bdJSONSerializer::writeEndArray(&local_158);
   bdJSONSerializer::writeEndObject(&local_158);
   local_1a0 = local_180;
-  lVar14 = local_188;
+  lVar10 = local_188;
   do {
-    lVar14 = lVar14 + 1;
-  } while (local_180[lVar14] != '\0');
+    lVar10 = lVar10 + 1;
+  } while (local_180[lVar10] != '\0');
   s_currentMatchReportSize =
-       MemFile_CompressWithZLib(local_180,(int)lVar14,s_currentMatchReport,0x800);
+       MemFile_CompressWithZLib(local_180,(int)lVar10,s_currentMatchReport,0x800);
   local_1a8 = s_currentMatchReportSize;
   Com_Printf(0x19,
              "GAMEBATTLES(%i): Cached no show match report (size: %u, compressed size: %u):\n %s\n")
@@ -3708,32 +3744,32 @@ void __cdecl CacheNoShowMatchReport(int param_1)
 // global s_rawDataOwner 149f09108 HighGlobal int (4)
 // global s_matchesCompleted 149eec954 HighGlobal int (4)
 
-bool __cdecl HandleNewRawMatchData(int param_1)
+bool __cdecl HandleNewRawMatchData(int controllerIndex)
 
 {
-  int *piVar1;
-  bool bVar2;
-  uchar **ppuVar3;
+  int *value;
+  bool bVar1;
+  uchar **ppuVar2;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
   bool bVar6;
   bool bVar7;
   bool bVar8;
-  bool bVar9;
-  int iVar10;
-  byte bVar11;
-  undefined4 *puVar12;
-  ulong64 *puVar13;
+  int iVar9;
+  byte bVar10;
+  undefined4 *puVar11;
+  ulong64 *puVar12;
+  uint uVar13;
+  uint index;
+  uchar *buffer;
   uint uVar14;
-  uint uVar15;
-  uchar *puVar16;
+  uchar *to;
+  ulonglong uVar15;
+  longlong lVar16;
+  uint *value_00;
   uint uVar17;
-  uchar *puVar18;
-  ulonglong uVar19;
-  longlong lVar20;
-  uint *puVar21;
-  uint uVar22;
-  uint uVar23;
+  uint index_00;
   bool local_res18 [8];
   uint local_res20;
   int local_168;
@@ -3755,8 +3791,8 @@ bool __cdecl HandleNewRawMatchData(int param_1)
   Mem_LargeLocal local_60;
   
   local_68 = 0xfffffffffffffffe;
-  uVar19 = (ulonglong)param_1;
-  if (s_rawDataOwner != param_1) {
+  uVar15 = (ulonglong)controllerIndex;
+  if (s_rawDataOwner != controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x6ba,
                        ASSERT_TYPE_ASSERT,"(RawDataOwner() == controllerIndex)","%s");
@@ -3764,180 +3800,180 @@ bool __cdecl HandleNewRawMatchData(int param_1)
   s_matchesCompleted = 0;
   Mem_LargeLocal::Mem_LargeLocal(&local_60,0x2000,"jsonDecompressionBuffer uncompressedMatchData");
   local_100 = local_60.m_ptr;
-  uVar14 = 0;
+  uVar13 = 0;
   local_res20 = 0;
-  bVar2 = false;
+  bVar1 = false;
   local_168 = 0;
-  local_b0 = uVar19 * 0x3350;
+  local_b0 = uVar15 * 0x3350;
   local_b8 = local_b0 + 0x149eece88;
   local_150 = &s_scheduledMatchData[0].m_matchMetadata;
-  puVar18 = local_60.m_ptr;
+  to = local_60.m_ptr;
   do {
-    ppuVar3 = local_150;
-    if (7 < (uint)uVar19) {
+    ppuVar2 = local_150;
+    if (7 < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    puVar12 = (undefined4 *)((ulonglong)uVar14 * 0x520 + local_b8);
-    local_150 = ppuVar3;
-    local_158 = puVar12;
+    puVar11 = (undefined4 *)((ulonglong)uVar13 * 0x520 + local_b8);
+    local_150 = ppuVar2;
+    local_158 = puVar11;
     if (local_150[-2] != (uchar *)0x0) {
-      iVar10 = MemFile_DecompressWithZLib(*local_150,*(uint *)(local_150 + 1),puVar18,0x2000);
-      if (iVar10 == 0) {
+      iVar9 = MemFile_DecompressWithZLib(*local_150,*(uint *)(local_150 + 1),to,0x2000);
+      if (iVar9 == 0) {
         Com_PrintWarning(0x20019,
                          "GAMEBATTLES(%i): HandleNewRawMatchData failed while decompressing match meta data for match %i.  May be uncompressed match data.\n"
                         );
-        puVar16 = *ppuVar3;
+        buffer = *ppuVar2;
       }
       else {
-        puVar18[iVar10] = '\0';
-        puVar16 = puVar18;
+        to[iVar9] = '\0';
+        buffer = to;
       }
-      if (0xffffffff < ppuVar3[-2]) {
+      if (0xffffffff < ppuVar2[-2]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *puVar12 = (int)ppuVar3[-2];
-      puVar12[1] = *(uint *)((longlong)ppuVar3 + -4);
+      *puVar11 = (int)ppuVar2[-2];
+      puVar11[1] = *(uint *)((longlong)ppuVar2 + -4);
       Com_Printf(0x20019,"GAMEBATTLES(%i): HandleNewRawMatchData handling JSON:\n %s\n");
       bdJSONDeserializer::bdJSONDeserializer(&local_f8);
-      bVar4 = bdJSONDeserializer::parse(&local_f8,(char *)puVar16);
-      if (bVar4) {
+      bVar3 = bdJSONDeserializer::parse(&local_f8,(char *)buffer);
+      if (bVar3) {
         bdJSONDeserializer::bdJSONDeserializer(&local_88);
-        bVar4 = bdJSONDeserializer::getArray(&local_f8,"teams",&local_88);
+        bVar3 = bdJSONDeserializer::getArray(&local_f8,"teams",&local_88);
+        uVar13 = 0;
         uVar14 = 0;
-        uVar17 = 0;
-        uVar23 = 0;
+        index_00 = 0;
         do {
           bdJSONDeserializer::bdJSONDeserializer(&local_148);
-          bVar5 = bdJSONDeserializer::getObject(&local_88,uVar23,&local_148);
-          if (!bVar5) {
+          bVar4 = bdJSONDeserializer::getObject(&local_88,index_00,&local_148);
+          if (!bVar4) {
             bdJSONDeserializer::~bdJSONDeserializer(&local_148);
             break;
           }
-          bVar5 = bdJSONDeserializer::getBoolean(&local_148,"isHome",local_res18);
-          lVar20 = 8;
+          bVar4 = bdJSONDeserializer::getBoolean(&local_148,"isHome",local_res18);
+          lVar16 = 8;
           if (local_res18[0] == false) {
-            lVar20 = 0x218;
+            lVar16 = 0x218;
           }
-          puVar21 = (uint *)(lVar20 + (longlong)puVar12);
-          uVar14 = uVar14 + 1;
-          bVar6 = bdJSONDeserializer::getUInt32(&local_148,"id",puVar21);
-          bVar7 = bdJSONDeserializer::getString(&local_148,"name",(char *)(puVar21 + 1),0x20);
+          value_00 = (uint *)(lVar16 + (longlong)puVar11);
+          uVar13 = uVar13 + 1;
+          bVar5 = bdJSONDeserializer::getUInt32(&local_148,"id",value_00);
+          bVar6 = bdJSONDeserializer::getString(&local_148,"name",(char *)(value_00 + 1),0x20);
           bdJSONDeserializer::bdJSONDeserializer(&local_d8);
-          bVar8 = bdJSONDeserializer::getArray(&local_148,"players",&local_d8);
-          bVar4 = (bool)(bVar4 & bVar5 & bVar6 & bVar7 & bVar8);
-          uVar22 = 0;
-          uVar15 = 0;
-          puVar13 = (ulong64 *)(puVar21 + 0xc);
+          bVar7 = bdJSONDeserializer::getArray(&local_148,"players",&local_d8);
+          bVar3 = (bool)(bVar3 & bVar4 & bVar5 & bVar6 & bVar7);
+          uVar17 = 0;
+          index = 0;
+          puVar12 = (ulong64 *)(value_00 + 0xc);
           do {
             bdJSONDeserializer::bdJSONDeserializer(&local_128);
-            bVar5 = bdJSONDeserializer::getObject(&local_d8,uVar15,&local_128);
-            if (!bVar5) {
+            bVar4 = bdJSONDeserializer::getObject(&local_d8,index,&local_128);
+            if (!bVar4) {
               bdJSONDeserializer::~bdJSONDeserializer(&local_128);
               break;
             }
-            uVar22 = uVar22 + 1;
-            bVar5 = bdJSONDeserializer::getString(&local_128,"gamertag",(char *)(puVar13 + 1),0x40);
-            bVar6 = bdJSONDeserializer::getUInt32(&local_128,"mlgId",(uint *)(puVar13 + -1));
+            uVar17 = uVar17 + 1;
+            bVar4 = bdJSONDeserializer::getString(&local_128,"gamertag",(char *)(puVar12 + 1),0x40);
+            bVar5 = bdJSONDeserializer::getUInt32(&local_128,"mlgId",(uint *)(puVar12 + -1));
             local_108 = 0;
-            bVar7 = bdJSONDeserializer::getUInt64(&local_128,"platformId",&local_108);
-            bVar4 = (bool)(bVar4 & bVar5 & bVar6 & bVar7);
-            *puVar13 = local_108;
+            bVar6 = bdJSONDeserializer::getUInt64(&local_128,"platformId",&local_108);
+            bVar3 = (bool)(bVar3 & bVar4 & bVar5 & bVar6);
+            *puVar12 = local_108;
             bdJSONDeserializer::~bdJSONDeserializer(&local_128);
-            uVar15 = uVar15 + 1;
-            puVar13 = puVar13 + 10;
-          } while ((int)uVar15 < 6);
-          if (6 < uVar22) {
+            index = index + 1;
+            puVar12 = puVar12 + 10;
+          } while ((int)index < 6);
+          if (6 < uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                                0x717,ASSERT_TYPE_ASSERT,"(playerCount <= (6))","%s");
           }
-          puVar21[0x82] = uVar22;
-          uVar17 = uVar17 + uVar22;
+          value_00[0x82] = uVar17;
+          uVar14 = uVar14 + uVar17;
           bdJSONDeserializer::~bdJSONDeserializer(&local_d8);
           bdJSONDeserializer::~bdJSONDeserializer(&local_148);
-          uVar23 = uVar23 + 1;
-          puVar12 = local_158;
-        } while ((int)uVar23 < 2);
-        if (2 < uVar14) {
+          index_00 = index_00 + 1;
+          puVar11 = local_158;
+        } while ((int)index_00 < 2);
+        if (2 < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x722,ASSERT_TYPE_ASSERT,"(teamCount <= (2))","%s");
         }
-        puVar12[0x10a] = uVar14;
-        if (0xc < uVar17) {
+        puVar11[0x10a] = uVar13;
+        if (0xc < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x724,ASSERT_TYPE_ASSERT,"(totalPlayerCount <= ((2) * (6)))","%s");
         }
-        puVar12[0x143] = uVar17;
+        puVar11[0x143] = uVar14;
         bdJSONDeserializer::bdJSONDeserializer(&local_a8);
-        bVar5 = bdJSONDeserializer::getArray(&local_f8,"playlist",&local_a8);
-        bVar11 = bVar4 & bVar5;
-        uVar17 = 0;
+        bVar4 = bdJSONDeserializer::getArray(&local_f8,"playlist",&local_a8);
+        bVar10 = bVar3 & bVar4;
         uVar14 = 0;
+        uVar13 = 0;
         do {
-          piVar1 = puVar12 + (longlong)(int)uVar14 * 5 + 0x10b;
+          value = puVar11 + (longlong)(int)uVar13 * 5 + 0x10b;
           bdJSONDeserializer::bdJSONDeserializer(&local_128);
-          bVar4 = bdJSONDeserializer::getObject(&local_a8,uVar14,&local_128);
-          if (!bVar4) {
+          bVar3 = bdJSONDeserializer::getObject(&local_a8,uVar13,&local_128);
+          if (!bVar3) {
             bdJSONDeserializer::~bdJSONDeserializer(&local_128);
             break;
           }
-          uVar17 = uVar17 + 1;
+          uVar14 = uVar14 + 1;
           bdJSONDeserializer::bdJSONDeserializer(&local_d8);
-          bVar4 = bdJSONDeserializer::getObject(&local_128,"map",&local_d8);
-          bVar5 = bdJSONDeserializer::getInt32(&local_d8,"id",piVar1 + 1);
-          bVar6 = bdJSONDeserializer::getInt32(&local_d8,"mlgMapId",piVar1 + 2);
+          bVar3 = bdJSONDeserializer::getObject(&local_128,"map",&local_d8);
+          bVar4 = bdJSONDeserializer::getInt32(&local_d8,"id",value + 1);
+          bVar5 = bdJSONDeserializer::getInt32(&local_d8,"mlgMapId",value + 2);
           bdJSONDeserializer::bdJSONDeserializer(&local_148);
-          bVar7 = bdJSONDeserializer::getObject(&local_128,"mode",&local_148);
-          bVar8 = bdJSONDeserializer::getInt32(&local_148,"id",piVar1);
-          bVar9 = bdJSONDeserializer::getInt32(&local_148,"mlgModeId",piVar1 + 3);
-          bVar11 = bVar11 & bVar4 & bVar5 & bVar6 & bVar7 & bVar8 & bVar9;
+          bVar6 = bdJSONDeserializer::getObject(&local_128,"mode",&local_148);
+          bVar7 = bdJSONDeserializer::getInt32(&local_148,"id",value);
+          bVar8 = bdJSONDeserializer::getInt32(&local_148,"mlgModeId",value + 3);
+          bVar10 = bVar10 & bVar3 & bVar4 & bVar5 & bVar6 & bVar7 & bVar8;
           bdJSONDeserializer::~bdJSONDeserializer(&local_148);
           bdJSONDeserializer::~bdJSONDeserializer(&local_d8);
           bdJSONDeserializer::~bdJSONDeserializer(&local_128);
-          uVar14 = uVar14 + 1;
-          puVar12 = local_158;
-        } while ((int)uVar14 < 0xb);
-        puVar12 = local_158;
-        if (0xb < uVar17) {
+          uVar13 = uVar13 + 1;
+          puVar11 = local_158;
+        } while ((int)uVar13 < 0xb);
+        puVar11 = local_158;
+        if (0xb < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x744,ASSERT_TYPE_ASSERT,"(gameCount <= (11))","%s");
         }
-        local_158[0x142] = uVar17;
+        local_158[0x142] = uVar14;
         local_160 = 0;
-        bVar4 = bdJSONDeserializer::getUInt32(&local_f8,"rulesetId",&local_160);
-        puVar12[0x145] = local_160;
+        bVar3 = bdJSONDeserializer::getUInt32(&local_f8,"rulesetId",&local_160);
+        puVar11[0x145] = local_160;
         local_15c = 2;
-        bVar5 = bdJSONDeserializer::getUInt32(&local_f8,"inputType",&local_15c);
-        *(undefined1 *)(puVar12 + 0x144) = (undefined1)local_15c;
-        if ((bVar11 & bVar4 & bVar5) == 0) {
-          uVar19 = (ulonglong)(uint)param_1;
+        bVar4 = bdJSONDeserializer::getUInt32(&local_f8,"inputType",&local_15c);
+        *(undefined1 *)(puVar11 + 0x144) = (undefined1)local_15c;
+        if ((bVar10 & bVar3 & bVar4) == 0) {
+          uVar15 = (ulonglong)(uint)controllerIndex;
           Com_PrintError(0x20019,
                          "GAMEBATTLES(%i): Failed to parse JSON for new match schedule, matchIndex %u.\n"
                         );
-          bVar2 = true;
+          bVar1 = true;
           bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
           bdJSONDeserializer::~bdJSONDeserializer(&local_88);
           bdJSONDeserializer::~bdJSONDeserializer(&local_f8);
-          puVar18 = local_100;
-          uVar14 = local_res20;
+          to = local_100;
+          uVar13 = local_res20;
         }
         else {
-          uVar14 = local_res20 + 1;
-          local_res20 = uVar14;
+          uVar13 = local_res20 + 1;
+          local_res20 = uVar13;
           bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
           bdJSONDeserializer::~bdJSONDeserializer(&local_88);
           bdJSONDeserializer::~bdJSONDeserializer(&local_f8);
-          uVar19 = (ulonglong)(uint)param_1;
-          puVar18 = local_100;
+          uVar15 = (ulonglong)(uint)controllerIndex;
+          to = local_100;
         }
       }
       else {
@@ -3945,22 +3981,22 @@ bool __cdecl HandleNewRawMatchData(int param_1)
                        "GAMEBATTLES(%i): HandleNewRawMatchData failed while parsing json for match %i.\n"
                       );
         bdJSONDeserializer::~bdJSONDeserializer(&local_f8);
-        local_150 = ppuVar3;
-        uVar14 = local_res20;
+        local_150 = ppuVar2;
+        uVar13 = local_res20;
       }
     }
     local_168 = local_168 + 1;
     local_150 = local_150 + 0xe;
     if (9 < local_168) {
-      if (10 < uVar14) {
+      if (10 < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x759
                            ,ASSERT_TYPE_ASSERT,"(matchCount <= (10))","%s");
       }
-      if ((uint)uVar19 < 8) {
-        *(uint *)((longlong)(s_schedule[0].matches + 10) + local_b0) = uVar14;
+      if ((uint)uVar15 < 8) {
+        *(uint *)((longlong)(s_schedule[0].matches + 10) + local_b0) = uVar13;
         Mem_LargeLocal::~Mem_LargeLocal(&local_60);
-        return !bVar2;
+        return !bVar1;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
@@ -3976,7 +4012,7 @@ bool __cdecl HandleNewRawMatchData(int param_1)
 // global s_rawDataOwner 149f09108 HighGlobal int (4)
 // global s_matchesCompleted 149eec954 HighGlobal int (4)
 
-bool __cdecl HandleNewRawMatchEventData(int param_1,uint param_2)
+bool __cdecl HandleNewRawMatchEventData(int controllerIndex,uint matchId)
 
 {
   uchar **ppuVar1;
@@ -4001,13 +4037,13 @@ bool __cdecl HandleNewRawMatchEventData(int param_1,uint param_2)
   Mem_LargeLocal local_68;
   
   local_88 = 0xfffffffffffffffe;
-  local_res10 = param_2;
-  if (s_rawDataOwner != param_1) {
+  local_res10 = matchId;
+  if (s_rawDataOwner != controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x763,
                        ASSERT_TYPE_ASSERT,"(RawDataOwner() == controllerIndex)","%s");
   }
-  pGVar7 = GetMatchById(param_1,param_2);
+  pGVar7 = GetMatchById(controllerIndex,matchId);
   if (pGVar7 == (GameBattleMatch *)0x0) {
     Com_Printf(0x20019,
                "GAMEBATTLES(%i): HandleNewRawMatchEventData Attempting to parse match event data for matchId (%u) that is not in the current schedule.\n"
@@ -4115,23 +4151,23 @@ LAB_140b96709:
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl ChatChannelJoinSucceeded(int param_1)
+void __cdecl ChatChannelJoinSucceeded(int controllerIndex)
 
 {
   MLGLobbyMemberState *this;
   bool bVar1;
   ClientPlatform CVar2;
-  XUID XVar3;
-  ulong64 uVar4;
-  ulong64 *puVar5;
-  char *pcVar6;
-  int iVar7;
+  XUID xuid;
+  ulong64 uVar3;
+  ulong64 *puVar4;
+  char *pcVar5;
+  int iVar6;
   XUID local_res10;
   undefined1 local_res18 [8];
   
   XUID::FromUniversalId((ulong64)&local_res10);
-  XVar3 = Live_GetXuid((int)local_res18);
-  bVar1 = XUID::operator==(&local_res10,(XUID *)XVar3.m_id);
+  xuid = Live_GetXuid((int)local_res18);
+  bVar1 = XUID::operator==(&local_res10,(XUID *)xuid.m_id);
   if (!bVar1) {
     if (s_activeChatChannel.m_channelID == 0) {
       s_activeChatChannel.m_channelID = GetExpectedChatChannelIdForCurrentMatch();
@@ -4142,30 +4178,30 @@ void __cdecl ChatChannelJoinSucceeded(int param_1)
     Com_Printf(0x19,
                "GAMEBATTLES(%i): Chat Channel join succeeded and we are a client.  Channel ID is: (%zu).  Host xuid is: (%zu).\n"
               );
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    s_matchJoinState[param_1] = CLIENT;
+    s_matchJoinState[controllerIndex] = CLIENT;
     DB_HASH_INTERNAL("ChatChannelJoinSucceeded",1,0x2f63de4c8601eff2);
-    pcVar6 = "t %zu jc";
+    pcVar5 = "t %zu jc";
 LAB_140b8b285:
-    pcVar6 = va(pcVar6);
-    GameBattles_TraceState(param_1,pcVar6,(char *)0x0);
+    pcVar5 = va(pcVar5);
+    GameBattles_TraceState(controllerIndex,pcVar5,(char *)0x0);
     s_lobbyLastKeepAlive = Sys_Milliseconds();
     Com_Printf(0x19,"GAMEBATTLES(%i): Chat channel join succeeded.\n");
     MLGLobby_DumpInternalState();
     return;
   }
-  uVar4 = Live_GetPlatformUserId(param_1);
-  iVar7 = 0;
-  puVar5 = &s_lobbyInfo.members[0].platformId;
+  uVar3 = Live_GetPlatformUserId(controllerIndex);
+  iVar6 = 0;
+  puVar4 = &s_lobbyInfo.members[0].platformId;
   do {
-    if (*puVar5 == uVar4) {
-      if (iVar7 != -1) {
+    if (*puVar4 == uVar3) {
+      if (iVar6 != -1) {
         Live_GetXuid((int)&local_res10);
         bVar1 = XUID::IsValid(&local_res10);
         if (!bVar1) {
@@ -4173,7 +4209,7 @@ LAB_140b8b285:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x443,ASSERT_TYPE_ASSERT,"(xuid.IsValid())","%s");
         }
-        this = s_lobbyInfo.members + iVar7;
+        this = s_lobbyInfo.members + iVar6;
         bVar1 = XUID::operator==(&this->xuid,&local_res10);
         if ((!bVar1) && (bVar1 = XUID::IsNull(&this->xuid), !bVar1)) {
                     /* WARNING: Subroutine does not return */
@@ -4183,17 +4219,17 @@ LAB_140b8b285:
                              ,"%s");
         }
         XUID::operator=(&this->xuid,&local_res10);
-        s_lobbyInfo.members[iVar7].isOnline = '\x01';
+        s_lobbyInfo.members[iVar6].isOnline = '\x01';
         CVar2 = GetClientPlatform();
         bVar1 = s_matchesCompleted != 0;
-        s_lobbyInfo.members[iVar7].platformType = CVar2;
+        s_lobbyInfo.members[iVar6].platformType = CVar2;
         if ((bVar1) && (s_lobbyInfo.intermissionStartEpochTime == 0)) {
           s_lobbyInfo.intermissionStartEpochTime = Sys_GetTimeAsSeconds();
         }
         Com_Printf(0x19,
                    "GAMEBATTLES(%i): Chat Channel join succeeded and we are the new host.  Channel ID is: (%zu).\n"
                   );
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x3aa,ASSERT_TYPE_ASSERT,
@@ -4201,16 +4237,16 @@ LAB_140b8b285:
                              "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                             );
         }
-        s_matchJoinState[param_1] = HOST;
+        s_matchJoinState[controllerIndex] = HOST;
         DB_HASH_INTERNAL("ChatChannelJoinSucceeded",1,0x2f63de4c8601eff2);
-        pcVar6 = "t %zu jh";
+        pcVar5 = "t %zu jh";
         goto LAB_140b8b285;
       }
       break;
     }
-    iVar7 = iVar7 + 1;
-    puVar5 = puVar5 + 4;
-  } while ((longlong)puVar5 < 0x149f085c0);
+    iVar6 = iVar6 + 1;
+    puVar4 = puVar4 + 4;
+  } while ((longlong)puVar4 < 0x149f085c0);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x441,
                      ASSERT_TYPE_ASSERT,"(memberIdx != (-1))","%s");
@@ -4232,75 +4268,75 @@ LAB_140b8b285:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl HandleTaskSucceeded(int param_1)
+void __cdecl HandleTaskSucceeded(int controllerIndex)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
-  longlong lVar4;
-  uint uVar5;
-  GameBattleMatchHistoryState GVar6;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
+  longlong lVar3;
+  uint uVar4;
+  GameBattleMatchHistoryState state;
   undefined1 auStackY_d8 [32];
   undefined1 auStack_88 [80];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x829,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_activeTask[param_1].taskType == NONE) {
+  if (s_activeTask[controllerIndex].taskType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x82b,
                        ASSERT_TYPE_ASSERT,"(AsyncTaskActive( controllerIndex ))","%s");
   }
-  switch(s_activeTask[param_1].taskType) {
+  switch(s_activeTask[controllerIndex].taskType) {
   case UPLOAD_MATCH_REPORT:
-    SetMatchReportState(param_1,SEND_SUCCESS);
+    SetMatchReportState(controllerIndex,SEND_SUCCESS);
     break;
   case GET_MATCH:
   case LIST_MATCHES:
-    bVar1 = HandleNewRawMatchData(param_1);
+    bVar1 = HandleNewRawMatchData(controllerIndex);
     if (bVar1) {
-      SetScheduleState(param_1,AVAILABLE);
-      uVar5 = GameBattles_GetScheduleMatchCount(param_1);
-      if (uVar5 != 0) {
-        SetAccountState(param_1,HAS_ACCOUNT);
+      SetScheduleState(controllerIndex,AVAILABLE);
+      uVar4 = GameBattles_GetScheduleMatchCount(controllerIndex);
+      if (uVar4 != 0) {
+        SetAccountState(controllerIndex,HAS_ACCOUNT);
       }
       DB_HASH_INTERNAL("HandleTaskSucceeded",1,0x2f63e54c8601fbd7);
-      pcVar3 = va("t %zu gm");
-      GameBattles_TraceState(param_1,pcVar3,(char *)0x0);
-      ReleaseRawDataOwnership(param_1);
+      pcVar2 = va("t %zu gm");
+      GameBattles_TraceState(controllerIndex,pcVar2,(char *)0x0);
+      ReleaseRawDataOwnership(controllerIndex);
     }
     else {
-      SetScheduleState(param_1,RETRIEVAL_ERROR);
-      ReleaseRawDataOwnership(param_1);
+      SetScheduleState(controllerIndex,RETRIEVAL_ERROR);
+      ReleaseRawDataOwnership(controllerIndex);
     }
     break;
   case GET_MATCH_EVENTS:
-    bVar1 = HandleNewRawMatchEventData(param_1,s_currentMatchHistoryRetrievalId);
-    GVar6 = AVAILABLE;
+    bVar1 = HandleNewRawMatchEventData(controllerIndex,s_currentMatchHistoryRetrievalId);
+    state = AVAILABLE;
     if (!bVar1) {
-      GVar6 = RETRIEVAL_ERROR;
+      state = RETRIEVAL_ERROR;
     }
-    SetMatchHistoryState(param_1,s_currentMatchHistoryRetrievalId,GVar6);
+    SetMatchHistoryState(controllerIndex,s_currentMatchHistoryRetrievalId,state);
     s_currentMatchHistoryRetrievalId = 0;
-    ReleaseRawDataOwnership(param_1);
+    ReleaseRawDataOwnership(controllerIndex);
     DB_HASH_INTERNAL("HandleTaskSucceeded",1,0x2f63e54c8601fbd7);
-    pcVar3 = va("t %zu gme");
-    GameBattles_TraceState(param_1,pcVar3,(char *)0x0);
+    pcVar2 = va("t %zu gme");
+    GameBattles_TraceState(controllerIndex,pcVar2,(char *)0x0);
     break;
   case GET_ACCOUNT:
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x863,
                          ASSERT_TYPE_ASSERT,
@@ -4309,13 +4345,13 @@ void __cdecl HandleTaskSucceeded(int param_1)
                          "controllerIndex doesn\'t index ARRAY_COUNT( s_accountIsRegisteredReturn )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_accountIsRegisteredReturn[param_1].m_result == false) {
+    if (s_accountIsRegisteredReturn[controllerIndex].m_result == false) {
       Com_Printf(0x19,"GAMEBATTLES(%i): Get Account returned, and we do not have an account.\n");
-      SetAccountState(param_1,NO_ACCOUNT);
+      SetAccountState(controllerIndex,NO_ACCOUNT);
     }
     else {
       Com_Printf(0x19,"GAMEBATTLES(%i): Get Account returned, and we have an account.\n");
-      SetAccountState(param_1,HAS_ACCOUNT);
+      SetAccountState(controllerIndex,HAS_ACCOUNT);
     }
     break;
   case CHECK_CHANNEL:
@@ -4338,7 +4374,7 @@ void __cdecl HandleTaskSucceeded(int param_1)
                          "%s");
     }
     bdChannelInfo::operator=(&s_activeChatChannel,&s_createChannelResponse.m_channelInfo);
-    ChatChannelJoinSucceeded(param_1);
+    ChatChannelJoinSucceeded(controllerIndex);
     break;
   case LEAVE_CHANNEL:
     bdChannelInfo::bdChannelInfo((bdChannelInfo *)auStack_88);
@@ -4346,37 +4382,37 @@ void __cdecl HandleTaskSucceeded(int param_1)
     bdChannelInfo::~bdChannelInfo((bdChannelInfo *)&stack0xffffffffffffffc8);
     bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
     memset(&s_hostInfo,0,0x78);
-    SetMatchJoinState(param_1,IDLE);
-    uVar5 = 0;
-    lVar4 = 0x149f0846e;
+    SetMatchJoinState(controllerIndex,IDLE);
+    uVar4 = 0;
+    lVar3 = 0x149f0846e;
     do {
-      *(undefined2 *)(lVar4 + -0x21) = 0;
-      *(undefined1 *)(lVar4 + -0x1f) = 0;
-      *(undefined2 *)(lVar4 + -1) = 0;
-      *(undefined1 *)(lVar4 + 1) = 0;
-      *(undefined2 *)(lVar4 + 0x1f) = 0;
-      *(undefined1 *)(lVar4 + 0x21) = 0;
-      *(undefined2 *)(lVar4 + 0x3f) = 0;
-      *(undefined1 *)(lVar4 + 0x41) = 0;
-      *(undefined2 *)(lVar4 + 0x5f) = 0;
-      *(undefined1 *)(lVar4 + 0x61) = 0;
-      *(undefined2 *)(lVar4 + 0x7f) = 0;
-      *(undefined1 *)(lVar4 + 0x81) = 0;
-      *(undefined2 *)(lVar4 + 0x9f) = 0;
-      *(undefined1 *)(lVar4 + 0xa1) = 0;
-      *(undefined2 *)(lVar4 + 0xbf) = 0;
-      *(undefined1 *)(lVar4 + 0xc1) = 0;
-      *(undefined2 *)(lVar4 + 0xdf) = 0;
-      *(undefined1 *)(lVar4 + 0xe1) = 0;
-      *(undefined2 *)(lVar4 + 0xff) = 0;
-      *(undefined1 *)(lVar4 + 0x101) = 0;
-      *(undefined2 *)(lVar4 + 0x11f) = 0;
-      *(undefined1 *)(lVar4 + 0x121) = 0;
-      *(undefined2 *)(lVar4 + 0x13f) = 0;
-      *(undefined1 *)(lVar4 + 0x141) = 0;
-      uVar5 = uVar5 + 0xc;
-      lVar4 = lVar4 + 0x180;
-    } while (uVar5 < 0xc);
+      *(undefined2 *)(lVar3 + -0x21) = 0;
+      *(undefined1 *)(lVar3 + -0x1f) = 0;
+      *(undefined2 *)(lVar3 + -1) = 0;
+      *(undefined1 *)(lVar3 + 1) = 0;
+      *(undefined2 *)(lVar3 + 0x1f) = 0;
+      *(undefined1 *)(lVar3 + 0x21) = 0;
+      *(undefined2 *)(lVar3 + 0x3f) = 0;
+      *(undefined1 *)(lVar3 + 0x41) = 0;
+      *(undefined2 *)(lVar3 + 0x5f) = 0;
+      *(undefined1 *)(lVar3 + 0x61) = 0;
+      *(undefined2 *)(lVar3 + 0x7f) = 0;
+      *(undefined1 *)(lVar3 + 0x81) = 0;
+      *(undefined2 *)(lVar3 + 0x9f) = 0;
+      *(undefined1 *)(lVar3 + 0xa1) = 0;
+      *(undefined2 *)(lVar3 + 0xbf) = 0;
+      *(undefined1 *)(lVar3 + 0xc1) = 0;
+      *(undefined2 *)(lVar3 + 0xdf) = 0;
+      *(undefined1 *)(lVar3 + 0xe1) = 0;
+      *(undefined2 *)(lVar3 + 0xff) = 0;
+      *(undefined1 *)(lVar3 + 0x101) = 0;
+      *(undefined2 *)(lVar3 + 0x11f) = 0;
+      *(undefined1 *)(lVar3 + 0x121) = 0;
+      *(undefined2 *)(lVar3 + 0x13f) = 0;
+      *(undefined1 *)(lVar3 + 0x141) = 0;
+      uVar4 = uVar4 + 0xc;
+      lVar3 = lVar3 + 0x180;
+    } while (uVar4 < 0xc);
     s_lobbyInfo.isValidLobby = false;
     s_partyLocalCommitReady[0] = false;
     s_partyLocalCommitReady[1] = false;
@@ -4386,10 +4422,10 @@ void __cdecl HandleTaskSucceeded(int param_1)
     s_partyLocalCommitReady[5] = false;
     s_partyLocalCommitReady[6] = false;
     s_partyLocalCommitReady[7] = false;
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
-    Cbuf_ExecuteBufferInternal(LVar2,param_1,"xstopparty",false,false);
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,"xstopparty",false,false);
   }
-  ClearAsyncTask(param_1);
+  ClearAsyncTask(controllerIndex);
   return;
 }
 
@@ -4404,7 +4440,7 @@ void __cdecl HandleTaskSucceeded(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl HandleTaskFailed(int param_1,GenericTask *param_2)
+void __cdecl HandleTaskFailed(int controllerIndex,GenericTask *failedTask)
 
 {
   bdRemoteTask *this;
@@ -4414,29 +4450,29 @@ void __cdecl HandleTaskFailed(int param_1,GenericTask *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if ((uint)param_1 < 8) {
+  if ((uint)controllerIndex < 8) {
     bVar1 = BD_NO_ERROR;
-    if ((param_2 != (GenericTask *)0x0) &&
-       (this = (param_2->m_remoteDemonwareTask).m_ptr, bVar1 = BD_NO_ERROR,
+    if ((failedTask != (GenericTask *)0x0) &&
+       (this = (failedTask->m_remoteDemonwareTask).m_ptr, bVar1 = BD_NO_ERROR,
        this != (bdRemoteTask *)0x0)) {
       bVar1 = bdRemoteTask::getErrorCode(this);
     }
-    switch(s_activeTask[param_1].taskType) {
+    switch(s_activeTask[controllerIndex].taskType) {
     case UPLOAD_MATCH_REPORT:
-      SetMatchReportState(param_1,SEND_ERROR);
+      SetMatchReportState(controllerIndex,SEND_ERROR);
       break;
     case GET_MATCH:
     case LIST_MATCHES:
-      SetScheduleState(param_1,RETRIEVAL_ERROR);
-      ReleaseRawDataOwnership(param_1);
+      SetScheduleState(controllerIndex,RETRIEVAL_ERROR);
+      ReleaseRawDataOwnership(controllerIndex);
       break;
     case GET_MATCH_EVENTS:
-      SetMatchHistoryState(param_1,s_currentMatchHistoryRetrievalId,RETRIEVAL_ERROR);
+      SetMatchHistoryState(controllerIndex,s_currentMatchHistoryRetrievalId,RETRIEVAL_ERROR);
       s_currentMatchHistoryRetrievalId = 0;
-      ReleaseRawDataOwnership(param_1);
+      ReleaseRawDataOwnership(controllerIndex);
       break;
     case GET_ACCOUNT:
-      SetAccountState(param_1,ACCOUNT_ERROR);
+      SetAccountState(controllerIndex,ACCOUNT_ERROR);
       break;
     case CHECK_CHANNEL:
       s_expiredCheckFailed = true;
@@ -4447,21 +4483,21 @@ void __cdecl HandleTaskFailed(int param_1,GenericTask *param_2)
         Com_Printf(0x19,
                    "GAMEBATTLES(%i): Chat channel joined failed because we are already subscribed to that channel.  Continuing as if successful.\n"
                   );
-        ChatChannelJoinSucceeded(param_1);
+        ChatChannelJoinSucceeded(controllerIndex);
       }
       else if (bVar1 == BD_CHANNEL_DOES_NOT_EXIST) {
-        SetMatchJoinState(param_1,CANNOT_HOST);
+        SetMatchJoinState(controllerIndex,CANNOT_HOST);
       }
       else {
-        SetMatchJoinState(param_1,JOIN_ERROR);
+        SetMatchJoinState(controllerIndex,JOIN_ERROR);
       }
       break;
     case LEAVE_CHANNEL:
       if (bVar1 == BD_CHANNEL_DOES_NOT_EXIST) {
         memset(&s_lobbyInfo,0,0x198);
-        SetMatchJoinState(param_1,IDLE);
-        SetMatchReportState(param_1,IDLE);
-        GameBattles_ResetSchedule(param_1);
+        SetMatchJoinState(controllerIndex,IDLE);
+        SetMatchReportState(controllerIndex,IDLE);
+        GameBattles_ResetSchedule(controllerIndex);
         memset(&s_hostInfo,0,0x78);
         bdChannelInfo::bdChannelInfo((bdChannelInfo *)auStack_78);
         bdChannelInfo::operator=(&s_activeChatChannel,(bdChannelInfo *)auStack_78);
@@ -4469,7 +4505,7 @@ void __cdecl HandleTaskFailed(int param_1,GenericTask *param_2)
         bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd8);
       }
     }
-    ClearAsyncTask(param_1);
+    ClearAsyncTask(controllerIndex);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4483,75 +4519,75 @@ void __cdecl HandleTaskFailed(int param_1,GenericTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl AsyncTaskComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl AsyncTaskComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
-  uint uVar1;
-  GameBattleAsyncTaskType GVar2;
+  uint controllerIndex;
+  GameBattleAsyncTaskType GVar1;
   bdRemoteTask *this;
-  bool bVar3;
+  bool bVar2;
   
-  uVar1 = param_1->m_controllerIndex;
-  GVar2 = param_1->m_appTaskType;
-  if (7 < uVar1) {
+  controllerIndex = task->m_controllerIndex;
+  GVar1 = task->m_appTaskType;
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (GVar2 != s_activeTask[(int)uVar1].taskType) {
+  if (GVar1 != s_activeTask[(int)controllerIndex].taskType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x8f9,
                        ASSERT_TYPE_ASSERT,"(taskType == asyncTask->taskType)","%s");
   }
-  this = (param_1->m_remoteDemonwareTask).m_ptr;
+  this = (task->m_remoteDemonwareTask).m_ptr;
   if (this != (bdRemoteTask *)0x0) {
     bdRemoteTask::getTransactionID(this);
     Com_Printf(0x20019,"GAMEBATTLES(%i): Async task complete with DW transactionID: %zu.\n");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    GameBattles_GetAsyncTaskStateNameDebugString(uVar1);
+  if (taskState == TASKSTATE_SUCCESS) {
+    GameBattles_GetAsyncTaskStateNameDebugString(controllerIndex);
     Com_Printf(0x20019,"GAMEBATTLES(%i): Async task %s succeeded.\n");
-    HandleTaskSucceeded(uVar1);
+    HandleTaskSucceeded(controllerIndex);
     return;
   }
-  if (param_2 != TASKSTATE_ERROR) {
+  if (taskState != TASKSTATE_ERROR) {
     return;
   }
-  if (7 < uVar1) {
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_activeTask[(int)uVar1].taskType == NONE) {
+  if (s_activeTask[(int)controllerIndex].taskType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x907,
                        ASSERT_TYPE_ASSERT,"(AsyncTaskActive( controllerIndex ))","%s");
   }
-  if ((int)GVar2 < 1) {
+  if ((int)GVar1 < 1) {
 LAB_140b8a388:
-    bVar3 = false;
+    bVar2 = false;
   }
   else {
-    if (2 < (int)GVar2) {
-      if ((int)GVar2 < 9) goto LAB_140b8a328;
+    if (2 < (int)GVar1) {
+      if ((int)GVar1 < 9) goto LAB_140b8a328;
       goto LAB_140b8a388;
     }
-    bVar3 = (int)(s_activeTask[(int)uVar1].numTries + 1) < 4;
+    bVar2 = (int)(s_activeTask[(int)controllerIndex].numTries + 1) < 4;
   }
-  if (bVar3) {
-    GameBattles_GetAsyncTaskStateNameDebugString(uVar1);
+  if (bVar2) {
+    GameBattles_GetAsyncTaskStateNameDebugString(controllerIndex);
     Com_PrintError(0x20019,"GAMEBATTLES(%i): Async task %s failed.  Starting retry %i.\n");
-    if (7 < uVar1) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    if (s_activeTask[(int)uVar1].taskType != NONE) {
-      s_activeTask[(int)uVar1].needsRetry = true;
+    if (s_activeTask[(int)controllerIndex].taskType != NONE) {
+      s_activeTask[(int)controllerIndex].needsRetry = true;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4559,9 +4595,9 @@ LAB_140b8a388:
                        ASSERT_TYPE_ASSERT,"(AsyncTaskActive( controllerIndex ))","%s");
   }
 LAB_140b8a328:
-  GameBattles_GetAsyncTaskStateNameDebugString(uVar1);
+  GameBattles_GetAsyncTaskStateNameDebugString(controllerIndex);
   Com_PrintError(0x20019,"GAMEBATTLES(%i): Clearing async %s after %i failures.\n");
-  HandleTaskFailed(uVar1,param_1);
+  HandleTaskFailed(controllerIndex,task);
   return;
 }
 
@@ -4572,7 +4608,7 @@ LAB_140b8a328:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_UploadMatchReport(int param_1)
+void __cdecl GameBattles_UploadMatchReport(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -4592,7 +4628,7 @@ void __cdecl GameBattles_UploadMatchReport(int param_1)
   bool local_20;
   uint local_1c;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x338,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -4608,10 +4644,10 @@ void __cdecl GameBattles_UploadMatchReport(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 1;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,UPLOAD_MATCH_REPORT);
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,UPLOAD_MATCH_REPORT);
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMatchScheduler(this,param_1);
+  this_00 = DWServicesAccess::GetMatchScheduler(this,controllerIndex);
   bVar6 = DWMatchScheduler::recordScheduledMatchEvent
                     (this_00,(uint)&local_res10,(uchar *)(ulonglong)s_currentMatchId,0x49f08640);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
@@ -4654,7 +4690,7 @@ void __cdecl GameBattles_UploadMatchReport(int param_1)
     }
   }
   Com_PrintError(0x20019,"GAMEBATTLES(%i): Upload failed for match report with matchId (%u).\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b9545d:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -4689,7 +4725,7 @@ LAB_140b9545d:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_GetScheduledMatch(int param_1)
+void __cdecl GameBattles_GetScheduledMatch(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -4714,15 +4750,15 @@ void __cdecl GameBattles_GetScheduledMatch(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x931,
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
-  GameBattles_ResetSchedule(param_1);
-  if (7 < (uint)param_1) {
+  GameBattles_ResetSchedule(controllerIndex);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_schedule[param_1].state = RETRIEVING;
-  AcquireRawDataOwnership(param_1,MATCH_META_DATA);
+  s_schedule[controllerIndex].state = RETRIEVING;
+  AcquireRawDataOwnership(controllerIndex,MATCH_META_DATA);
   local_58._24_8_ = (IAsyncInfo *)0x0;
   local_58._32_8_ = (bdRemoteTask *)0x0;
   local_58._8_8_ = (void *)0x0;
@@ -4732,10 +4768,10 @@ void __cdecl GameBattles_GetScheduledMatch(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 2;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,GET_MATCH);
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,GET_MATCH);
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMatchScheduler(this,param_1);
+  this_00 = DWServicesAccess::GetMatchScheduler(this,controllerIndex);
   bVar6 = DWMatchScheduler::getScheduledMatch
                     (this_00,(uint)&local_res10,(bdScheduledMatchInfo *)(ulonglong)s_currentMatchId)
   ;
@@ -4779,7 +4815,7 @@ void __cdecl GameBattles_GetScheduledMatch(int param_1)
     }
   }
   Com_PrintError(0x20019,"GAMEBATTLES(%i): Retrieval failed for single match with matchId (%u).\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b8eeb3:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -4811,34 +4847,34 @@ LAB_140b8eeb3:
 
 // 140B8E5B0  GameBattles_GetCurrentMatchSchedule  (online/mlg_gamebattles.cpp:2381)
 
-void __cdecl GameBattles_GetCurrentMatchSchedule(int param_1)
+void __cdecl GameBattles_GetCurrentMatchSchedule(int controllerIndex)
 
 {
   GameBattleScheduleState GVar1;
   uint uVar2;
   bool bVar3;
-  XUID XVar4;
+  XUID playerXuid;
   undefined1 local_res10 [8];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  GVar1 = s_schedule[param_1].state;
-  if (7 < (uint)param_1) {
+  GVar1 = s_schedule[controllerIndex].state;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  uVar2 = s_schedule[param_1].matchCount;
-  XVar4 = Live_GetXuid((int)local_res10);
-  bVar3 = GameBattles_IsPlayerWhitelisted((XUID *)XVar4.m_id);
+  uVar2 = s_schedule[controllerIndex].matchCount;
+  playerXuid = Live_GetXuid((int)local_res10);
+  bVar3 = GameBattles_IsPlayerWhitelisted((XUID *)playerXuid.m_id);
   if ((((bVar3) && (GVar1 == AVAILABLE)) || (GVar1 == UNAVAILABLE)) ||
      ((GVar1 != RETRIEVING && (uVar2 == 0)))) {
-    GameBattles_GetScheduledMatch(param_1);
+    GameBattles_GetScheduledMatch(controllerIndex);
   }
   return;
 }
@@ -4849,7 +4885,7 @@ void __cdecl GameBattles_GetCurrentMatchSchedule(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_RetrieveMatchHistory(int param_1,uint param_2)
+void __cdecl GameBattles_RetrieveMatchHistory(int controllerIndex,uint matchId)
 
 {
   longlong *plVar1;
@@ -4878,14 +4914,14 @@ void __cdecl GameBattles_RetrieveMatchHistory(int param_1,uint param_2)
   bool local_30;
   uint local_2c;
   
-  uVar11 = (ulonglong)param_1;
-  if (7 < (uint)param_1) {
+  uVar11 = (ulonglong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x95c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  pGVar7 = GetMatchById(param_1,param_2);
+  pGVar7 = GetMatchById(controllerIndex,matchId);
   if (pGVar7 == (GameBattleMatch *)0x0) {
     Com_PrintError(0x20019,
                    "GAMEBATTLES(%i): RetrieveMatchHistory called with matchId (%u) that is not in schedule.\n"
@@ -4897,8 +4933,8 @@ void __cdecl GameBattles_RetrieveMatchHistory(int param_1,uint param_2)
                     /* WARNING: Subroutine does not return */
     __report_rangecheckfailure();
   }
-  AcquireRawDataOwnership(param_1,MATCH_EVENT_DATA);
-  SetMatchHistoryState(param_1,param_2,RETRIEVING);
+  AcquireRawDataOwnership(controllerIndex,MATCH_EVENT_DATA);
+  SetMatchHistoryState(controllerIndex,matchId,RETRIEVING);
   pdVar4 = DVARINT_gamebattle_get_match_history_max_calls;
   uVar8 = 0;
   if (DVARINT_gamebattle_get_match_history_max_calls == (dvar_t *)0x0) {
@@ -4949,12 +4985,12 @@ void __cdecl GameBattles_RetrieveMatchHistory(int param_1,uint param_2)
   local_2c = 0;
   local_40 = AsyncTaskComplete;
   local_68._4_4_ = 4;
-  local_68._0_4_ = param_1;
-  StartAsyncTask(param_1,GET_MATCH_EVENTS);
+  local_68._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,GET_MATCH_EVENTS);
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMatchScheduler(this,param_1);
+  this_00 = DWServicesAccess::GetMatchScheduler(this,controllerIndex);
   bVar9 = DWMatchScheduler::listMatchEvents
-                    (this_00,(ulong64)&local_res18,(bdMatchEventInfo *)(ulonglong)param_2,0x49f06d60
+                    (this_00,(ulong64)&local_res18,(bdMatchEventInfo *)(ulonglong)matchId,0x49f06d60
                     );
   if (bVar9.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
@@ -4996,7 +5032,7 @@ void __cdecl GameBattles_RetrieveMatchHistory(int param_1,uint param_2)
     }
   }
   Com_PrintError(0x20019,"GAMEBATTLES(%i): Retrieval failed for match events for matchId (%u).\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b92c2a:
   local_40 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_38 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5030,7 +5066,7 @@ LAB_140b92c2a:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_ListScheduledMatches(int param_1)
+void __cdecl GameBattles_ListScheduledMatches(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -5052,23 +5088,23 @@ void __cdecl GameBattles_ListScheduledMatches(int param_1)
   bool local_20;
   uint local_1c;
   
-  uVar8 = (ulonglong)param_1;
-  if (7 < (uint)param_1) {
+  uVar8 = (ulonglong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x987,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  GameBattles_ResetSchedule(param_1);
-  if (7 < (uint)param_1) {
+  GameBattles_ResetSchedule(controllerIndex);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
   s_schedule[uVar8].state = RETRIEVING;
-  AcquireRawDataOwnership(param_1,MATCH_META_DATA);
-  if (7 < (uint)param_1) {
+  AcquireRawDataOwnership(controllerIndex,MATCH_META_DATA);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -5076,7 +5112,7 @@ void __cdecl GameBattles_ListScheduledMatches(int param_1)
   }
   uVar6 = Sys_Milliseconds();
   s_schedule[uVar8].lastFetchTime = uVar6;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x98e,
                        ASSERT_TYPE_ASSERT,
@@ -5099,10 +5135,10 @@ void __cdecl GameBattles_ListScheduledMatches(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 3;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,LIST_MATCHES);
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,LIST_MATCHES);
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMatchScheduler(this,param_1);
+  this_00 = DWServicesAccess::GetMatchScheduler(this,controllerIndex);
   bVar7 = DWMatchScheduler::listScheduledMatches
                     (this_00,(bdScheduledMatchInfo *)&local_res10,0x49f06900);
   if (bVar7.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
@@ -5145,7 +5181,7 @@ void __cdecl GameBattles_ListScheduledMatches(int param_1)
     }
   }
   Com_PrintError(0x19,"GAMEBATTLES(%i): Retrieval failed for scheduled matches.\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b90b44:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5180,7 +5216,7 @@ LAB_140b90b44:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_GetAccount(int param_1)
+void __cdecl GameBattles_GetAccount(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -5201,8 +5237,8 @@ void __cdecl GameBattles_GetAccount(int param_1)
   bool local_20;
   uint local_1c;
   
-  uVar7 = (ulonglong)param_1;
-  if (7 < (uint)param_1) {
+  uVar7 = (ulonglong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x9a8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -5210,7 +5246,7 @@ void __cdecl GameBattles_GetAccount(int param_1)
   }
   s_accountState[uVar7] = RETRIEVING;
   s_lastAccountRefreshTime = Sys_Milliseconds();
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x9ab,
                        ASSERT_TYPE_ASSERT,
@@ -5233,9 +5269,9 @@ void __cdecl GameBattles_GetAccount(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 5;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,GET_ACCOUNT);
-  if (7 < (uint)param_1) {
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,GET_ACCOUNT);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x9b4,
                        ASSERT_TYPE_ASSERT,
@@ -5245,7 +5281,7 @@ void __cdecl GameBattles_GetAccount(int param_1)
                       );
   }
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMLG(this,param_1);
+  this_00 = DWServicesAccess::GetMLG(this,controllerIndex);
   bVar6 = DWMLG::isUserRegistered(this_00,(bdBoolResult *)&local_res10);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
@@ -5287,7 +5323,7 @@ void __cdecl GameBattles_GetAccount(int param_1)
     }
   }
   Com_PrintError(0x19,"GAMEBATTLES(%i): Retrieval failed for account status.\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b8ddca:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5323,18 +5359,18 @@ LAB_140b8ddca:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_CheckChannel(int param_1)
+void __cdecl GameBattles_CheckChannel(int controllerIndex)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
   longlong lVar4;
-  ulong64 uVar5;
-  bool bVar6;
+  ulong64 response;
+  bool bVar5;
   DWServicesAccess *this;
   DWMessaging *this_00;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   TaskManager *this_01;
   undefined8 *local_res10;
   TaskCreateResult local_70;
@@ -5354,15 +5390,15 @@ void __cdecl GameBattles_CheckChannel(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 6;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,CHECK_CHANNEL);
-  uVar5 = s_expiredChatChannel;
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,CHECK_CHANNEL);
+  response = s_expiredChatChannel;
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMessaging(this,param_1);
-  bVar7 = DWMessaging::getChannelInfo
+  this_00 = DWServicesAccess::GetMessaging(this,controllerIndex);
+  bVar6 = DWMessaging::getChannelInfo
                     (this_00,(char *)&local_res10,0x143ddb310,
-                     (bdChannelGetChannelInfosResponse *)uVar5);
-  if (bVar7.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
+                     (bdChannelGetChannelInfosResponse *)response);
+  if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_58._32_8_ + 8);
@@ -5373,7 +5409,7 @@ void __cdecl GameBattles_CheckChannel(int param_1)
         (**(code **)*(longlong *)local_58._32_8_)(local_58._32_8_,1);
       }
     }
-    local_58._32_8_ = (bVar7.m_ptr)->_padding_;
+    local_58._32_8_ = (bVar6.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_58._32_8_)->_padding_ =
@@ -5395,15 +5431,15 @@ void __cdecl GameBattles_CheckChannel(int param_1)
   local_70.m_task = (GenericTask *)0x0;
   if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
     this_01 = TaskManager::GetInstance();
-    bVar6 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_58,&local_70);
-    if (bVar6) {
+    bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_58,&local_70);
+    if (bVar5) {
       Com_Printf(0x19,"GAMEBATTLES(%i): Checking if a match channel exists with channelId (%zu).\n")
       ;
       goto LAB_140b8c810;
     }
   }
   Com_PrintError(0x19,"GAMEBATTLES(%i): Channel check failed.\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b8c810:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5439,7 +5475,7 @@ LAB_140b8c810:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_JoinChannel(int param_1)
+void __cdecl GameBattles_JoinChannel(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -5460,13 +5496,13 @@ void __cdecl GameBattles_JoinChannel(int param_1)
   bool local_20;
   uint local_1c;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_matchJoinState[param_1] = TRY_CREATE;
+  s_matchJoinState[controllerIndex] = TRY_CREATE;
   s_lastJoinMatchAttemptTime = Sys_Milliseconds();
   local_58._24_8_ = (IAsyncInfo *)0x0;
   local_58._32_8_ = (bdRemoteTask *)0x0;
@@ -5477,8 +5513,8 @@ void __cdecl GameBattles_JoinChannel(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 7;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,JOIN_CHANNEL);
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,JOIN_CHANNEL);
   uVar5 = s_currentMatchId;
   if (s_currentMatchId == 0) {
                     /* WARNING: Subroutine does not return */
@@ -5486,7 +5522,7 @@ void __cdecl GameBattles_JoinChannel(int param_1)
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMessaging(this,param_1);
+  this_00 = DWServicesAccess::GetMessaging(this,controllerIndex);
   bVar7 = DWMessaging::createChatChannelWithID
                     (this_00,(char *)&local_res10,0x143ddb310,
                      (bdChannelCreateChannelResponse *)(ulonglong)uVar5);
@@ -5530,7 +5566,7 @@ void __cdecl GameBattles_JoinChannel(int param_1)
     }
   }
   Com_PrintError(0x19,"GAMEBATTLES(%i): Starting join match channel failed.\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b9022e:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5565,7 +5601,7 @@ LAB_140b9022e:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GameBattles_LeaveChannel(int param_1)
+void __cdecl GameBattles_LeaveChannel(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -5573,10 +5609,10 @@ void __cdecl GameBattles_LeaveChannel(int param_1)
   int iVar3;
   longlong lVar4;
   bool bVar5;
-  char *pcVar6;
+  char *hint;
   DWServicesAccess *this;
   DWMessaging *this_00;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   TaskManager *this_01;
   undefined8 *local_res10;
   TaskCreateResult local_70;
@@ -5592,15 +5628,15 @@ void __cdecl GameBattles_LeaveChannel(int param_1)
                        ASSERT_TYPE_ASSERT,"(GameBattles_InChatChannel())","%s");
   }
   DB_HASH_INTERNAL("GameBattles_LeaveChannel",1,0x2f63da4c8601e926);
-  pcVar6 = va("a %zu lc");
-  GameBattles_TraceState(param_1,pcVar6,(char *)0x0);
-  if (7 < (uint)param_1) {
+  hint = va("a %zu lc");
+  GameBattles_TraceState(controllerIndex,hint,(char *)0x0);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  s_matchJoinState[param_1] = IDLE;
+  s_matchJoinState[controllerIndex] = IDLE;
   local_58._24_8_ = (IAsyncInfo *)0x0;
   local_58._32_8_ = (bdRemoteTask *)0x0;
   local_58._8_8_ = (void *)0x0;
@@ -5610,12 +5646,12 @@ void __cdecl GameBattles_LeaveChannel(int param_1)
   local_1c = 0;
   local_30 = AsyncTaskComplete;
   local_58._4_4_ = 8;
-  local_58._0_4_ = param_1;
-  StartAsyncTask(param_1,LEAVE_CHANNEL);
+  local_58._0_4_ = controllerIndex;
+  StartAsyncTask(controllerIndex,LEAVE_CHANNEL);
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMessaging(this,param_1);
-  bVar7 = DWMessaging::unsubscribeFromChannel(this_00,(char *)&local_res10,0x143ddb310);
-  if (bVar7.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
+  this_00 = DWServicesAccess::GetMessaging(this,controllerIndex);
+  bVar6 = DWMessaging::unsubscribeFromChannel(this_00,(char *)&local_res10,0x143ddb310);
+  if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_58._32_8_ + 8);
@@ -5626,7 +5662,7 @@ void __cdecl GameBattles_LeaveChannel(int param_1)
         (**(code **)*(longlong *)local_58._32_8_)(local_58._32_8_,1);
       }
     }
-    local_58._32_8_ = (bVar7.m_ptr)->_padding_;
+    local_58._32_8_ = (bVar6.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_58._32_8_)->_padding_ =
@@ -5655,7 +5691,7 @@ void __cdecl GameBattles_LeaveChannel(int param_1)
     }
   }
   Com_PrintError(0x19,"GAMEBATTLES(%i): Starting leave match channel failed.\n");
-  HandleTaskFailed(param_1,(GenericTask *)0x0);
+  HandleTaskFailed(controllerIndex,(GenericTask *)0x0);
 LAB_140b9076b:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5691,7 +5727,7 @@ LAB_140b9076b:
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 // global s_lobbyLastKeepAlive 149f14114 HighGlobal int (4)
 
-void __cdecl CheckChatChannelMembership(int param_1)
+void __cdecl CheckChatChannelMembership(int controllerIndex)
 
 {
   int iVar1;
@@ -5704,23 +5740,23 @@ void __cdecl CheckChatChannelMembership(int param_1)
   undefined1 local_res18 [8];
   
   pdVar3 = DVARINT_gamebattle_keepalive_interval;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_activeTask[param_1].taskType != NONE) {
+  if (s_activeTask[controllerIndex].taskType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xa6b,
                        ASSERT_TYPE_ASSERT,"(!AsyncTaskActive( controllerIndex ))","%s");
   }
   if (s_activeChatChannel.m_channelID != 0) {
     if ((s_currentMatchId == 0) || (s_activeChatChannel.m_channelID != s_currentMatchId)) {
-      GameBattles_LeaveChannel(param_1);
+      GameBattles_LeaveChannel(controllerIndex);
       return;
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xcb6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -5745,7 +5781,7 @@ void __cdecl CheckChatChannelMembership(int param_1)
         if (bVar4) {
           Com_Printf(0x19,"GAMEBATTLES(%i): Chat keep alive - channel broadcast channel state.\n");
           XVar6 = XUID::FromUInt64((ulong64)&local_res10);
-          MLGLobbyMsg_SendLobbyStateUpdate(param_1,(XUID *)XVar6.m_id);
+          MLGLobbyMsg_SendLobbyStateUpdate(controllerIndex,(XUID *)XVar6.m_id);
         }
       }
     }
@@ -5756,18 +5792,18 @@ void __cdecl CheckChatChannelMembership(int param_1)
 
 // 140B8E6D0  GameBattles_GetCurrentPlayerCount  (online/mlg_gamebattles.cpp:2684)
 
-int __cdecl GameBattles_GetCurrentPlayerCount(int param_1)
+int __cdecl GameBattles_GetCurrentPlayerCount(int controllerIndex)
 
 {
-  uint uVar1;
-  GameBattleMatch *pGVar2;
+  uint matchIndex;
+  GameBattleMatch *pGVar1;
   
-  uVar1 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar1 == 0xffffffff) {
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex == 0xffffffff) {
     return 0;
   }
-  pGVar2 = GetMatch(param_1,uVar1);
-  return pGVar2->totalPlayerCount;
+  pGVar1 = GetMatch(controllerIndex,matchIndex);
+  return pGVar1->totalPlayerCount;
 }
 
 
@@ -5781,72 +5817,72 @@ int __cdecl GameBattles_GetCurrentPlayerCount(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_LoadGameRules(int param_1)
+void __cdecl GameBattles_LoadGameRules(int controllerIndex)
 
 {
   int iVar1;
   GameBattleRecipePreset GVar2;
-  GameModeType GVar3;
-  uint uVar4;
-  LocalClientNum_t LVar5;
-  GameBattleMap *pGVar6;
-  GameBattleMatch *pGVar7;
-  char *pcVar8;
-  char *pcVar9;
+  GameModeType gameMode;
+  uint uVar3;
+  LocalClientNum_t localClientNum;
+  GameBattleMap *pGVar4;
+  GameBattleMatch *pGVar5;
+  char *value;
+  char *value_00;
   undefined1 auStackY_78 [32];
   char local_48 [32];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  uVar4 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar4 == 0xffffffff) {
-    pcVar9 = (char *)0x0;
+  uVar3 = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (uVar3 == 0xffffffff) {
+    value_00 = (char *)0x0;
   }
   else {
-    pGVar7 = GetMatch(param_1,uVar4);
-    if (pGVar7 == (GameBattleMatch *)0x0) {
+    pGVar5 = GetMatch(controllerIndex,uVar3);
+    if (pGVar5 == (GameBattleMatch *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x1247,
                          ASSERT_TYPE_ASSERT,"(match)","%s");
     }
-    iVar1 = pGVar7->games[s_activeGameIndex].map.id;
+    iVar1 = pGVar5->games[s_activeGameIndex].map.id;
     if (s_mlgGameMappingLoaded == false) {
       LoadMLGMapping();
     }
-    uVar4 = 0;
-    pGVar6 = &mapNameMap[0].mapIndex;
+    uVar3 = 0;
+    pGVar4 = &mapNameMap[0].mapIndex;
     do {
-      if (iVar1 == pGVar6->id) {
-        pcVar9 = mapNameMap[(int)uVar4].mapString;
+      if (iVar1 == pGVar4->id) {
+        value_00 = mapNameMap[(int)uVar3].mapString;
         goto LAB_140b90d75;
       }
-      uVar4 = uVar4 + 1;
-      pGVar6 = pGVar6 + 10;
-    } while (uVar4 < 0x40);
-    pcVar9 = "";
+      uVar3 = uVar3 + 1;
+      pGVar4 = pGVar4 + 10;
+    } while (uVar3 < 0x40);
+    value_00 = "";
   }
 LAB_140b90d75:
-  pcVar8 = (char *)0x0;
-  uVar4 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar4 != 0xffffffff) {
-    pGVar7 = GetMatch(param_1,uVar4);
-    if (pGVar7 == (GameBattleMatch *)0x0) {
+  value = (char *)0x0;
+  uVar3 = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (uVar3 != 0xffffffff) {
+    pGVar5 = GetMatch(controllerIndex,uVar3);
+    if (pGVar5 == (GameBattleMatch *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x1256,
                          ASSERT_TYPE_ASSERT,"(match)","%s");
     }
-    pcVar8 = MapGameBattleGametypeToString
-                       ((GameBattleGametype)pGVar7->games[s_activeGameIndex].gametype.id);
+    value = MapGameBattleGametypeToString
+                      ((GameBattleGametype)pGVar5->games[s_activeGameIndex].gametype.id);
   }
-  if (((GameBattleMapMapping *)pcVar9 != (GameBattleMapMapping *)0x0) && (pcVar8 != (char *)0x0)) {
-    Dvar_SetString_Internal(DVARSTR_ui_mapname,pcVar9);
-    Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar8);
-    uVar4 = GameBattles_GetCurrentMatchIndex(param_1);
-    if (uVar4 != 0xffffffff) {
-      pGVar7 = GetMatch(param_1,uVar4);
-      GVar2 = pGVar7->recipePreset;
+  if (((GameBattleMapMapping *)value_00 != (GameBattleMapMapping *)0x0) && (value != (char *)0x0)) {
+    Dvar_SetString_Internal(DVARSTR_ui_mapname,value_00);
+    Dvar_SetString_Internal(DVARSTR_ui_gametype,value);
+    uVar3 = GameBattles_GetCurrentMatchIndex(controllerIndex);
+    if (uVar3 != 0xffffffff) {
+      pGVar5 = GetMatch(controllerIndex,uVar3);
+      GVar2 = pGVar5->recipePreset;
       MapGameBattleGametypeToString
-                ((GameBattleGametype)pGVar7->games[s_activeGameIndex].gametype.id);
+                ((GameBattleGametype)pGVar5->games[s_activeGameIndex].gametype.id);
       if (GVar2 == RECIPE_CWL) {
         Com_sprintf(local_48,0x1e,"mlg_%s");
       }
@@ -5858,9 +5894,9 @@ LAB_140b90d75:
       }
     }
     BG_GameStateInfo_LoadRecipe(local_48);
-    LVar5 = CL_Mgr_GetClientFromController(param_1);
-    GVar3 = Com_GameMode_GetActiveGameMode();
-    Com_ExecLobbyDefaultConfigs(LVar5,param_1,GVar3);
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    gameMode = Com_GameMode_GetActiveGameMode();
+    Com_ExecLobbyDefaultConfigs(localClientNum,controllerIndex,gameMode);
     OnlineMatchmakerOmniscient::ApplyDvarOverrides(&OnlineMatchmakerOmniscient::ms_instance);
   }
   return;
@@ -5882,7 +5918,7 @@ LAB_140b90d75:
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl GameBattles_ClientUpdate(int param_1)
+void __cdecl GameBattles_ClientUpdate(int controllerIndex)
 
 {
   bool bVar1;
@@ -5896,8 +5932,8 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
   ulong64 local_res18;
   undefined1 local_res20 [8];
   
-  uVar7 = (ulonglong)param_1;
-  if (7 < (uint)param_1) {
+  uVar7 = (ulonglong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xadb,
                        ASSERT_TYPE_ASSERT,
@@ -5907,23 +5943,23 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
                       );
   }
   if ((s_requestScheduleRefresh[uVar7] != false) && (s_rawDataOwner == -1)) {
-    GameBattles_ListScheduledMatches(param_1);
+    GameBattles_ListScheduledMatches(controllerIndex);
     return;
   }
   if (s_requestAccountRefresh[uVar7] == false) {
     if (s_requestCheckMatch[uVar7] == false) {
       if ((s_requestMatchHistory[uVar7] != false) && (s_rawDataOwner == -1)) {
-        GameBattles_RetrieveMatchHistory(param_1,s_currentMatchHistoryRetrievalId);
+        GameBattles_RetrieveMatchHistory(controllerIndex,s_currentMatchHistoryRetrievalId);
         return;
       }
       if (s_requestJoinMatch[uVar7] == false) {
         if (s_requestUploadMatchReport) {
-          GameBattles_UploadMatchReport(param_1);
+          GameBattles_UploadMatchReport(controllerIndex);
           s_requestUploadMatchReport = false;
           return;
         }
         if (s_requestLeaveMatchLobby) {
-          if (7 < (uint)param_1) {
+          if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                                0xd11,ASSERT_TYPE_ASSERT,
@@ -5932,7 +5968,7 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
                               );
           }
           if ((s_currentMatchId != 0) && (s_activeChatChannel.m_channelID != 0)) {
-            GameBattles_LeaveChannel(param_1);
+            GameBattles_LeaveChannel(controllerIndex);
             s_requestLeaveMatchLobby = false;
             return;
           }
@@ -5944,12 +5980,12 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
         }
         if (s_lobbyInfo.isValidLobby) {
           if (s_localInputNeedsUpdate) {
-            if ((uint)param_1 < 8) {
+            if ((uint)controllerIndex < 8) {
               Live_GetXuid((int)&local_res10);
               bVar1 = GameBattles_IsPlayerWhitelisted(&local_res10);
               if (!bVar1) {
-                local_res18 = Live_GetPlatformUserId(param_1);
-                GameBattles_UpdateLocalMemberState(param_1,&local_res18);
+                local_res18 = Live_GetPlatformUserId(controllerIndex);
+                GameBattles_UpdateLocalMemberState(controllerIndex,&local_res18);
               }
               s_localInputNeedsUpdate = false;
               return;
@@ -5962,17 +5998,17 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
                               );
           }
           if (s_requestStartMatch) {
-            GameBattles_StartMatchMaking(param_1);
+            GameBattles_StartMatchMaking(controllerIndex);
             s_requestStartMatch = false;
             return;
           }
           if (s_requestUpdateLocalCommitReady) {
-            if ((uint)param_1 < 8) {
+            if ((uint)controllerIndex < 8) {
               Live_GetXuid((int)&local_res10);
               bVar1 = GameBattles_IsPlayerWhitelisted(&local_res10);
               if (!bVar1) {
-                local_res18 = Live_GetPlatformUserId(param_1);
-                GameBattles_UpdateLocalMemberState(param_1,&local_res18);
+                local_res18 = Live_GetPlatformUserId(controllerIndex);
+                GameBattles_UpdateLocalMemberState(controllerIndex,&local_res18);
               }
               s_requestUpdateLocalCommitReady = false;
               return;
@@ -5985,17 +6021,17 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
                               );
           }
         }
-        CheckChatChannelMembership(param_1);
+        CheckChatChannelMembership(controllerIndex);
         return;
       }
-      GVar4 = GameBattles_GetMatchJoinState(param_1);
+      GVar4 = GameBattles_GetMatchJoinState(controllerIndex);
       if (GVar4 == IDLE) {
-        GameBattles_JoinChannel(param_1);
+        GameBattles_JoinChannel(controllerIndex);
         return;
       }
-      GVar4 = GameBattles_GetMatchJoinState(param_1);
+      GVar4 = GameBattles_GetMatchJoinState(controllerIndex);
       if (GVar4 == CLIENT) {
-        if (7 < (uint)param_1) {
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xa18,ASSERT_TYPE_ASSERT,
@@ -6010,7 +6046,7 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
           if (uVar5 != 0) {
             Com_Printf(0x19,"GAMEBATTLES(%i): Broadcast channel presence to all participants.\n");
             XVar6 = XUID::FromUInt64((ulong64)&local_res10);
-            MLGLobbyMsg_SendMemberState(param_1,(XUID *)XVar6.m_id);
+            MLGLobbyMsg_SendMemberState(controllerIndex,(XUID *)XVar6.m_id);
             return;
           }
           Com_Printf(0x19,
@@ -6019,9 +6055,10 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
           XVar6 = Live_GetXuid((int)local_res20);
           bVar1 = XUID::operator==(&local_res10,(XUID *)XVar6.m_id);
           if (!bVar1) {
-            local_res18 = Live_GetPlatformUserId(param_1);
+            local_res18 = Live_GetPlatformUserId(controllerIndex);
             XUID::FromUniversalId((ulong64)&local_res10);
-            MLGLobbyMsg_SendMessage(param_1,&local_res10,&local_res18,8,REQUEST_LOBBY_UPDATE);
+            MLGLobbyMsg_SendMessage
+                      (controllerIndex,&local_res10,&local_res18,8,REQUEST_LOBBY_UPDATE);
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -6031,7 +6068,7 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
         }
       }
       else {
-        GVar4 = GameBattles_GetMatchJoinState(param_1);
+        GVar4 = GameBattles_GetMatchJoinState(controllerIndex);
         if (GVar4 != HOST) {
           return;
         }
@@ -6042,9 +6079,9 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
       }
     }
     else {
-      GVar4 = GameBattles_GetMatchJoinState(param_1);
+      GVar4 = GameBattles_GetMatchJoinState(controllerIndex);
       if (GVar4 == IDLE) {
-        GameBattles_CheckChannel(param_1);
+        GameBattles_CheckChannel(controllerIndex);
       }
       if (uVar7 < 8) {
         s_requestCheckMatch[uVar7] = false;
@@ -6053,12 +6090,13 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
     }
   }
   else {
-    GVar2 = GameBattles_GetScheduleState(param_1);
-    if ((GVar2 != AVAILABLE) || (uVar3 = GameBattles_GetScheduleMatchCount(param_1), uVar3 == 0)) {
-      GameBattles_GetAccount(param_1);
+    GVar2 = GameBattles_GetScheduleState(controllerIndex);
+    if ((GVar2 != AVAILABLE) ||
+       (uVar3 = GameBattles_GetScheduleMatchCount(controllerIndex), uVar3 == 0)) {
+      GameBattles_GetAccount(controllerIndex);
       return;
     }
-    SetAccountState(param_1,HAS_ACCOUNT);
+    SetAccountState(controllerIndex,HAS_ACCOUNT);
     if (uVar7 < 8) {
       s_requestAccountRefresh[uVar7] = false;
       return;
@@ -6082,7 +6120,7 @@ void __cdecl GameBattles_ClientUpdate(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_Update(int param_1)
+void __cdecl GameBattles_Update(int controllerIndex)
 
 {
   XUID *this;
@@ -6091,23 +6129,23 @@ void __cdecl GameBattles_Update(int param_1)
   int iVar3;
   GameBattleScheduleState GVar4;
   GameBattleMatchHistoryState GVar5;
-  uint uVar6;
-  ulong64 uVar7;
-  XUID XVar8;
-  GameBattleMatch *pGVar9;
-  PartyData *pPVar10;
-  uint uVar11;
+  uint matchIndex;
+  ulong64 uVar6;
+  XUID playerXuid;
+  GameBattleMatch *pGVar7;
+  PartyData *party;
+  uint numGameSlots;
   XUID local_res10;
   undefined1 local_res18 [16];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xb34,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
   Live_GetXuid((int)&local_res10);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xb36,
                        ASSERT_TYPE_ASSERT,
@@ -6116,27 +6154,27 @@ void __cdecl GameBattles_Update(int param_1)
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_owningXuid )\n\t%i not in [0, %i)"
                       );
   }
-  this = s_owningXuid + param_1;
-  uVar7 = XUID::ToUint64(this);
-  uVar11 = 0;
-  if ((uVar7 == 0) || (bVar2 = XUID::operator!=(this,&local_res10), bVar2)) {
-    if (7 < (uint)param_1) {
+  this = s_owningXuid + controllerIndex;
+  uVar6 = XUID::ToUint64(this);
+  numGameSlots = 0;
+  if ((uVar6 == 0) || (bVar2 = XUID::operator!=(this,&local_res10), bVar2)) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x39a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    s_accountState[param_1] = UNAVAILABLE;
-    if (7 < (uint)param_1) {
+    s_accountState[controllerIndex] = UNAVAILABLE;
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    s_matchJoinState[param_1] = IDLE;
-    if (7 < (uint)param_1) {
+    s_matchJoinState[controllerIndex] = IDLE;
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x338,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -6144,60 +6182,60 @@ void __cdecl GameBattles_Update(int param_1)
                         );
     }
     s_matchReportState = IDLE;
-    GameBattles_ResetSchedule(param_1);
+    GameBattles_ResetSchedule(controllerIndex);
     XUID::operator=(this,&local_res10);
   }
-  bVar2 = AsyncTaskActive(param_1);
+  bVar2 = AsyncTaskActive(controllerIndex);
   if (bVar2) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    if (s_activeTask[param_1].needsRetry == false) {
+    if (s_activeTask[controllerIndex].needsRetry == false) {
       return;
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    if (s_activeTask[param_1].taskType != NONE) {
+    if (s_activeTask[controllerIndex].taskType != NONE) {
       iVar3 = Sys_Milliseconds();
       bVar2 = Live_GetShouldDemonwareRetry
-                        ((iVar3 - s_activeTask[param_1].lastRetryTime) / 1000,
-                         s_activeTask[param_1].numTries - 1,0x10);
+                        ((iVar3 - s_activeTask[controllerIndex].lastRetryTime) / 1000,
+                         s_activeTask[controllerIndex].numTries - 1,0x10);
       if (!bVar2) {
         return;
       }
-      switch(s_activeTask[param_1].taskType) {
+      switch(s_activeTask[controllerIndex].taskType) {
       case UPLOAD_MATCH_REPORT:
-        GameBattles_UploadMatchReport(param_1);
+        GameBattles_UploadMatchReport(controllerIndex);
         return;
       case GET_MATCH:
-        GameBattles_GetScheduledMatch(param_1);
+        GameBattles_GetScheduledMatch(controllerIndex);
         return;
       case LIST_MATCHES:
-        GameBattles_ListScheduledMatches(param_1);
+        GameBattles_ListScheduledMatches(controllerIndex);
         return;
       case GET_MATCH_EVENTS:
-        GameBattles_RetrieveMatchHistory(param_1,s_currentMatchHistoryRetrievalId);
+        GameBattles_RetrieveMatchHistory(controllerIndex,s_currentMatchHistoryRetrievalId);
         return;
       case GET_ACCOUNT:
-        GameBattles_GetAccount(param_1);
+        GameBattles_GetAccount(controllerIndex);
         return;
       case CHECK_CHANNEL:
-        GameBattles_CheckChannel(param_1);
+        GameBattles_CheckChannel(controllerIndex);
         return;
       case JOIN_CHANNEL:
-        GameBattles_JoinChannel(param_1);
+        GameBattles_JoinChannel(controllerIndex);
         return;
       case LEAVE_CHANNEL:
-        GameBattles_LeaveChannel(param_1);
+        GameBattles_LeaveChannel(controllerIndex);
         return;
       default:
         return;
@@ -6208,47 +6246,47 @@ void __cdecl GameBattles_Update(int param_1)
                        ASSERT_TYPE_ASSERT,"(AsyncTaskActive( controllerIndex ))","%s");
   }
   if (s_currentMatchId != 0) {
-    MLGLobby_PopulateLobbyForMatchId(param_1,s_currentMatchId);
+    MLGLobby_PopulateLobbyForMatchId(controllerIndex,s_currentMatchId);
   }
-  GameBattles_ClientUpdate(param_1);
+  GameBattles_ClientUpdate(controllerIndex);
   if (s_currentMatchId == 0) goto LAB_140b94dd6;
-  XVar8 = Live_GetXuid((int)local_res18);
-  bVar2 = GameBattles_IsPlayerWhitelisted((XUID *)XVar8.m_id);
+  playerXuid = Live_GetXuid((int)local_res18);
+  bVar2 = GameBattles_IsPlayerWhitelisted((XUID *)playerXuid.m_id);
   if (!bVar2) goto LAB_140b94dd6;
-  GVar4 = GameBattles_GetScheduleState(param_1);
+  GVar4 = GameBattles_GetScheduleState(controllerIndex);
   if (GVar4 == UNAVAILABLE) {
     s_requestFetchScheduleMatch = true;
 LAB_140b94d98:
     if (s_rawDataOwner == -1) {
-      GameBattles_GetScheduledMatch(param_1);
+      GameBattles_GetScheduledMatch(controllerIndex);
       s_currentMatchHistoryRetrievalId = s_currentMatchId;
       s_requestFetchScheduleMatch = false;
     }
   }
   else if (s_requestFetchScheduleMatch != false) goto LAB_140b94d98;
-  GVar5 = GameBattles_GetMatchHistoryState(param_1,s_currentMatchId);
+  GVar5 = GameBattles_GetMatchHistoryState(controllerIndex,s_currentMatchId);
   if (GVar5 == AVAILABLE) {
-    GameBattles_GetMatchJoinState(param_1);
+    GameBattles_GetMatchJoinState(controllerIndex);
   }
 LAB_140b94dd6:
-  uVar6 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar6 != 0xffffffff) {
-    pGVar9 = GetMatch(param_1,uVar6);
-    uVar11 = pGVar9->totalPlayerCount;
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex != 0xffffffff) {
+    pGVar7 = GetMatch(controllerIndex,matchIndex);
+    numGameSlots = pGVar7->totalPlayerCount;
   }
   pdVar1 = DVARINT_party_maxplayers;
-  if ((s_currentMatchId != 0) && (0 < (int)uVar11)) {
+  if ((s_currentMatchId != 0) && (0 < (int)numGameSlots)) {
     if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
-    if (uVar11 != (pdVar1->current).integer) {
-      pPVar10 = Lobby_GetPartyData();
-      Party_SetNumGameSlots(pPVar10,uVar11);
+    if (numGameSlots != (pdVar1->current).integer) {
+      party = Lobby_GetPartyData();
+      Party_SetNumGameSlots(party,numGameSlots);
       Dvar_SetInt_Internal(DVARINT_party_minplayers,1);
-      Dvar_SetInt_Internal(DVARINT_party_maxplayers,uVar11);
+      Dvar_SetInt_Internal(DVARINT_party_maxplayers,numGameSlots);
     }
   }
   return;
@@ -6284,44 +6322,44 @@ LAB_140b94dd6:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CompleteMatchGame(int param_1,uint param_2,bool param_3)
+void __cdecl CompleteMatchGame(int controllerIndex,uint gameIndex,bool isNoShow)
 
 {
   undefined1 *puVar1;
   byte bVar2;
-  uint uVar3;
-  LocalClientNum_t LVar4;
-  GameBattleMatch *pGVar5;
+  uint matchIndex;
+  LocalClientNum_t LVar3;
+  GameBattleMatch *pGVar4;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xb5c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  uVar3 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar3 != 0xffffffff) {
-    pGVar5 = GetMatch(param_1,uVar3);
-    if (pGVar5->gameCount < param_2) {
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex != 0xffffffff) {
+    pGVar4 = GetMatch(controllerIndex,matchIndex);
+    if (pGVar4->gameCount < gameIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xb66,
                          ASSERT_TYPE_ASSERT,"(gameIndex <= match->gameCount)","%s");
     }
-    puVar1 = &pGVar5->games[param_2].field_0x10;
+    puVar1 = &pGVar4->games[gameIndex].field_0x10;
     bVar2 = *puVar1;
-    if (pGVar5->games[param_2].completed) {
+    if (pGVar4->games[gameIndex].completed) {
       Com_PrintWarning(0x19,
                        "GAMEBATTLES(%i): Completing game with gameindex %u, in matchIndex %u, but it is already completed.\n"
                       );
       bVar2 = *puVar1;
     }
-    if (param_3) {
+    if (isNoShow) {
       *puVar1 = bVar2 | 5;
     }
     else {
       *puVar1 = bVar2 & 0xfb | 1;
-      LVar4 = CL_Mgr_GetClientFromController(param_1);
-      if ((uint)cg_t::ms_allocatedCount <= LVar4) {
+      LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
+      if ((uint)cg_t::ms_allocatedCount <= LVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                            ASSERT_TYPE_ASSERT,
@@ -6329,7 +6367,7 @@ void __cdecl CompleteMatchGame(int param_1,uint param_2,bool param_3)
                            "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                           );
       }
-      if (cg_t::ms_cgArray[(int)LVar4] == (cg_t *)0x0) {
+      if (cg_t::ms_cgArray[(int)LVar3] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                            ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -6345,7 +6383,7 @@ void __cdecl CompleteMatchGame(int param_1,uint param_2,bool param_3)
                           );
       }
       bVar2 = 0;
-      if (cg_t::ms_cgArray[(int)LVar4]->teamScores[2] < cg_t::ms_cgArray[(int)LVar4]->teamScores[1])
+      if (cg_t::ms_cgArray[(int)LVar3]->teamScores[2] < cg_t::ms_cgArray[(int)LVar3]->teamScores[1])
       {
         bVar2 = 2;
       }
@@ -6360,7 +6398,7 @@ void __cdecl CompleteMatchGame(int param_1,uint param_2,bool param_3)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 
-void __cdecl GameBattles_SendMatchReport_Internal(int param_1)
+void __cdecl GameBattles_SendMatchReport_Internal(int controllerIndex)
 
 {
   if (s_currentMatchId == 0) {
@@ -6368,9 +6406,9 @@ void __cdecl GameBattles_SendMatchReport_Internal(int param_1)
                    "GAMEBATTLES(%i): Attempting to upload match report but no matchId set.\n");
     return;
   }
-  CacheMatchReport(param_1);
-  GameBattles_UploadMatchReport(param_1);
-  CompleteMatchGame(param_1,s_activeGameIndex,false);
+  CacheMatchReport(controllerIndex);
+  GameBattles_UploadMatchReport(controllerIndex);
+  CompleteMatchGame(controllerIndex,s_activeGameIndex,false);
   return;
 }
 
@@ -6381,7 +6419,7 @@ void __cdecl GameBattles_SendMatchReport_Internal(int param_1)
 // global s_requestUploadMatchReport 149f08ec7 HighGlobal bool (1)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 
-void __cdecl GameBattles_SendNoShowMatchReport_Internal(int param_1)
+void __cdecl GameBattles_SendNoShowMatchReport_Internal(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -6400,9 +6438,9 @@ void __cdecl GameBattles_SendNoShowMatchReport_Internal(int param_1)
                     );
       return;
     }
-    CacheNoShowMatchReport(param_1);
+    CacheNoShowMatchReport(controllerIndex);
     s_requestUploadMatchReport = true;
-    CompleteMatchGame(param_1,s_activeGameIndex,true);
+    CompleteMatchGame(controllerIndex,s_activeGameIndex,true);
   }
   return;
 }
@@ -6412,7 +6450,7 @@ void __cdecl GameBattles_SendNoShowMatchReport_Internal(int param_1)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 
-void __cdecl GameBattles_SendMatchReport(int param_1)
+void __cdecl GameBattles_SendMatchReport(int controllerIndex)
 
 {
   if (s_currentMatchId == 0) {
@@ -6420,9 +6458,9 @@ void __cdecl GameBattles_SendMatchReport(int param_1)
                    "GAMEBATTLES(%i): Attempting to upload match report but no matchId set.\n");
     return;
   }
-  CacheMatchReport(param_1);
-  GameBattles_UploadMatchReport(param_1);
-  CompleteMatchGame(param_1,s_activeGameIndex,false);
+  CacheMatchReport(controllerIndex);
+  GameBattles_UploadMatchReport(controllerIndex);
+  CompleteMatchGame(controllerIndex,s_activeGameIndex,false);
   return;
 }
 
@@ -6433,7 +6471,7 @@ void __cdecl GameBattles_SendMatchReport(int param_1)
 // global s_requestUploadMatchReport 149f08ec7 HighGlobal bool (1)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 
-void __cdecl GameBattles_SendNoShowMatchReport(int param_1)
+void __cdecl GameBattles_SendNoShowMatchReport(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -6452,9 +6490,9 @@ void __cdecl GameBattles_SendNoShowMatchReport(int param_1)
                     );
       return;
     }
-    CacheNoShowMatchReport(param_1);
+    CacheNoShowMatchReport(controllerIndex);
     s_requestUploadMatchReport = true;
-    CompleteMatchGame(param_1,s_activeGameIndex,true);
+    CompleteMatchGame(controllerIndex,s_activeGameIndex,true);
   }
   return;
 }
@@ -6463,7 +6501,7 @@ void __cdecl GameBattles_SendNoShowMatchReport(int param_1)
 // 140B8E0E0  GameBattles_GetCompletedGameFlags  (online/mlg_gamebattles.cpp:3068)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-int __cdecl GameBattles_GetCompletedGameFlags(int param_1)
+int __cdecl GameBattles_GetCompletedGameFlags(int controllerIndex)
 
 {
   GameBattleScheduleState GVar1;
@@ -6472,27 +6510,27 @@ int __cdecl GameBattles_GetCompletedGameFlags(int param_1)
   byte *pbVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
+  uint matchIndex;
   
   if (s_currentMatchId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xbfd,
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
-  GVar1 = GameBattles_GetScheduleState(param_1);
+  GVar1 = GameBattles_GetScheduleState(controllerIndex);
   if (GVar1 == AVAILABLE) {
-    uVar2 = GameBattles_GetScheduleMatchCount(param_1);
+    uVar2 = GameBattles_GetScheduleMatchCount(controllerIndex);
     uVar5 = s_currentMatchId;
     uVar6 = 0;
-    uVar7 = 0;
+    matchIndex = 0;
     if (uVar2 != 0) {
       do {
-        pGVar3 = GetMatch(param_1,uVar7);
+        pGVar3 = GetMatch(controllerIndex,matchIndex);
         if (uVar5 == pGVar3->matchId) {
-          if (uVar7 == 0xffffffff) {
+          if (matchIndex == 0xffffffff) {
             return 0;
           }
-          pGVar3 = GetMatch(param_1,uVar7);
+          pGVar3 = GetMatch(controllerIndex,matchIndex);
           if (pGVar3->gameCount < 0xc) {
             uVar5 = 0;
             if (pGVar3->gameCount != 0) {
@@ -6512,8 +6550,8 @@ int __cdecl GameBattles_GetCompletedGameFlags(int param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xc08,ASSERT_TYPE_ASSERT,"(match->gameCount <= (11))","%s");
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < uVar2);
+        matchIndex = matchIndex + 1;
+      } while (matchIndex < uVar2);
     }
   }
   return 0;
@@ -6523,56 +6561,56 @@ int __cdecl GameBattles_GetCompletedGameFlags(int param_1)
 // 140B930B0  GameBattles_SetCompletedGameFlags  (online/mlg_gamebattles.cpp:3097)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-void __cdecl GameBattles_SetCompletedGameFlags(int param_1,int param_2)
+void __cdecl GameBattles_SetCompletedGameFlags(int controllerIndex,int flags)
 
 {
   undefined1 *puVar1;
   GameBattleScheduleState GVar2;
   uint uVar3;
   GameBattleMatch *pGVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  uint matchIndex;
+  ulonglong uVar5;
+  uint uVar6;
   
   if (s_currentMatchId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xc1a,
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
-  GVar2 = GameBattles_GetScheduleState(param_1);
+  GVar2 = GameBattles_GetScheduleState(controllerIndex);
   if (GVar2 == AVAILABLE) {
-    uVar3 = GameBattles_GetScheduleMatchCount(param_1);
-    uVar7 = s_currentMatchId;
-    uVar6 = 0;
+    uVar3 = GameBattles_GetScheduleMatchCount(controllerIndex);
+    uVar6 = s_currentMatchId;
+    uVar5 = 0;
     if (uVar3 != 0) {
       do {
-        uVar5 = (uint)uVar6;
-        pGVar4 = GetMatch(param_1,uVar5);
-        if (uVar7 == pGVar4->matchId) {
-          if (uVar5 == 0xffffffff) {
+        matchIndex = (uint)uVar5;
+        pGVar4 = GetMatch(controllerIndex,matchIndex);
+        if (uVar6 == pGVar4->matchId) {
+          if (matchIndex == 0xffffffff) {
             return;
           }
-          pGVar4 = GetMatch(param_1,uVar5);
+          pGVar4 = GetMatch(controllerIndex,matchIndex);
           if (pGVar4->gameCount < 0xc) {
-            uVar6 = 0;
+            uVar5 = 0;
             if (pGVar4->gameCount == 0) {
               return;
             }
             do {
-              pGVar4->games[uVar6].completed = false;
-              uVar7 = (uint)uVar6 + 1;
-              puVar1 = &pGVar4->games[uVar6].field_0x10;
-              *puVar1 = *puVar1 | ((uint)param_2 >> ((uint)uVar6 & 0x1f) & 1) != 0;
-              uVar6 = (ulonglong)uVar7;
-            } while (uVar7 < pGVar4->gameCount);
+              pGVar4->games[uVar5].completed = false;
+              uVar6 = (uint)uVar5 + 1;
+              puVar1 = &pGVar4->games[uVar5].field_0x10;
+              *puVar1 = *puVar1 | ((uint)flags >> ((uint)uVar5 & 0x1f) & 1) != 0;
+              uVar5 = (ulonglong)uVar6;
+            } while (uVar6 < pGVar4->gameCount);
             return;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xc25,ASSERT_TYPE_ASSERT,"(match->gameCount <= (11))","%s");
         }
-        uVar6 = (ulonglong)(uVar5 + 1);
-      } while (uVar5 + 1 < uVar3);
+        uVar5 = (ulonglong)(matchIndex + 1);
+      } while (matchIndex + 1 < uVar3);
     }
   }
   return;
@@ -6582,7 +6620,7 @@ void __cdecl GameBattles_SetCompletedGameFlags(int param_1,int param_2)
 // 140B8F2E0  GameBattles_GetWonByHomeGameFlags  (online/mlg_gamebattles.cpp:3120)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-int __cdecl GameBattles_GetWonByHomeGameFlags(int param_1)
+int __cdecl GameBattles_GetWonByHomeGameFlags(int controllerIndex)
 
 {
   GameBattleScheduleState GVar1;
@@ -6591,27 +6629,27 @@ int __cdecl GameBattles_GetWonByHomeGameFlags(int param_1)
   byte *pbVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
+  uint matchIndex;
   
   if (s_currentMatchId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xc31,
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
-  GVar1 = GameBattles_GetScheduleState(param_1);
+  GVar1 = GameBattles_GetScheduleState(controllerIndex);
   if (GVar1 == AVAILABLE) {
-    uVar2 = GameBattles_GetScheduleMatchCount(param_1);
+    uVar2 = GameBattles_GetScheduleMatchCount(controllerIndex);
     uVar5 = s_currentMatchId;
     uVar6 = 0;
-    uVar7 = 0;
+    matchIndex = 0;
     if (uVar2 != 0) {
       do {
-        pGVar3 = GetMatch(param_1,uVar7);
+        pGVar3 = GetMatch(controllerIndex,matchIndex);
         if (uVar5 == pGVar3->matchId) {
-          if (uVar7 == 0xffffffff) {
+          if (matchIndex == 0xffffffff) {
             return 0;
           }
-          pGVar3 = GetMatch(param_1,uVar7);
+          pGVar3 = GetMatch(controllerIndex,matchIndex);
           if (pGVar3->gameCount < 0xc) {
             uVar5 = 0;
             if (pGVar3->gameCount != 0) {
@@ -6631,8 +6669,8 @@ int __cdecl GameBattles_GetWonByHomeGameFlags(int param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xc3c,ASSERT_TYPE_ASSERT,"(match->gameCount <= (11))","%s");
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < uVar2);
+        matchIndex = matchIndex + 1;
+      } while (matchIndex < uVar2);
     }
   }
   return 0;
@@ -6642,7 +6680,7 @@ int __cdecl GameBattles_GetWonByHomeGameFlags(int param_1)
 // 140B93700  GameBattles_SetWonByHomeGameFlags  (online/mlg_gamebattles.cpp:3149)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-void __cdecl GameBattles_SetWonByHomeGameFlags(int param_1,int param_2)
+void __cdecl GameBattles_SetWonByHomeGameFlags(int controllerIndex,int flags)
 
 {
   undefined1 *puVar1;
@@ -6650,51 +6688,51 @@ void __cdecl GameBattles_SetWonByHomeGameFlags(int param_1,int param_2)
   uint uVar3;
   GameBattleMatch *pGVar4;
   byte bVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  uint matchIndex;
+  ulonglong uVar6;
+  uint uVar7;
+  ulonglong uVar8;
   
   if (s_currentMatchId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xc4e,
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
-  GVar2 = GameBattles_GetScheduleState(param_1);
+  GVar2 = GameBattles_GetScheduleState(controllerIndex);
   if (GVar2 == AVAILABLE) {
-    uVar3 = GameBattles_GetScheduleMatchCount(param_1);
-    uVar8 = s_currentMatchId;
-    uVar9 = 0;
-    uVar7 = uVar9;
+    uVar3 = GameBattles_GetScheduleMatchCount(controllerIndex);
+    uVar7 = s_currentMatchId;
+    uVar8 = 0;
+    uVar6 = uVar8;
     if (uVar3 != 0) {
       do {
-        uVar6 = (uint)uVar7;
-        pGVar4 = GetMatch(param_1,uVar6);
-        if (uVar8 == pGVar4->matchId) {
-          if (uVar6 == 0xffffffff) {
+        matchIndex = (uint)uVar6;
+        pGVar4 = GetMatch(controllerIndex,matchIndex);
+        if (uVar7 == pGVar4->matchId) {
+          if (matchIndex == 0xffffffff) {
             return;
           }
-          pGVar4 = GetMatch(param_1,uVar6);
+          pGVar4 = GetMatch(controllerIndex,matchIndex);
           if (pGVar4->gameCount < 0xc) {
             if (pGVar4->gameCount == 0) {
               return;
             }
             do {
-              puVar1 = &pGVar4->games[uVar9].field_0x10;
-              pGVar4->games[uVar9].wonByHomeTeam = false;
-              bVar5 = (byte)uVar9;
-              uVar8 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar8;
-              *puVar1 = *puVar1 | -((1 << (bVar5 & 0x1f) & param_2) != 0U) & 2U;
-            } while (uVar8 < pGVar4->gameCount);
+              puVar1 = &pGVar4->games[uVar8].field_0x10;
+              pGVar4->games[uVar8].wonByHomeTeam = false;
+              bVar5 = (byte)uVar8;
+              uVar7 = (int)uVar8 + 1;
+              uVar8 = (ulonglong)uVar7;
+              *puVar1 = *puVar1 | -((1 << (bVar5 & 0x1f) & flags) != 0U) & 2U;
+            } while (uVar7 < pGVar4->gameCount);
             return;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xc59,ASSERT_TYPE_ASSERT,"(match->gameCount <= (11))","%s");
         }
-        uVar7 = (ulonglong)(uVar6 + 1);
-      } while (uVar6 + 1 < uVar3);
+        uVar6 = (ulonglong)(matchIndex + 1);
+      } while (matchIndex + 1 < uVar3);
     }
   }
   return;
@@ -6705,19 +6743,19 @@ void __cdecl GameBattles_SetWonByHomeGameFlags(int param_1,int param_2)
 // global s_whitelistTableLoaded 149f085bd HighGlobal bool (1)
 // global s_whitelistedXUIDcount 149f0863c HighGlobal int (4)
 
-bool __cdecl GameBattles_IsPlayerWhitelisted(XUID *param_1)
+bool __cdecl GameBattles_IsPlayerWhitelisted(XUID *playerXuid)
 
 {
   bool bVar1;
   int iVar2;
-  XUID XVar3;
-  int iVar4;
+  XUID xuid;
+  int iVar3;
   XUID *this;
-  int iVar5;
+  int row;
   StringTable *local_res10;
   char local_res18 [16];
   
-  iVar4 = 0;
+  iVar3 = 0;
   if (!s_whitelistTableLoaded) {
     StringTable_GetAsset("mp/gamebattleswhitelist.csv",&local_res10);
     iVar2 = StringTable_GetRowCount(local_res10);
@@ -6727,28 +6765,28 @@ bool __cdecl GameBattles_IsPlayerWhitelisted(XUID *param_1)
                          ASSERT_TYPE_ASSERT,"(rowCount <= 64)",
                          "%s\n\tToo many XUIDs have been added to gamebattleswhitelist.csv");
     }
-    iVar5 = 0;
+    row = 0;
     if (0 < iVar2) {
       this = s_whitelistedXUIDs;
       do {
-        StringTable_GetColumnValueForRow(local_res10,iVar5,0);
-        XVar3 = XUID::FromString(local_res18);
-        XUID::operator=(this,(XUID *)XVar3.m_id);
+        StringTable_GetColumnValueForRow(local_res10,row,0);
+        xuid = XUID::FromString(local_res18);
+        XUID::operator=(this,(XUID *)xuid.m_id);
         s_whitelistedXUIDcount = s_whitelistedXUIDcount + 1;
-        iVar5 = iVar5 + 1;
+        row = row + 1;
         this = this + 1;
-      } while (iVar5 < iVar2);
+      } while (row < iVar2);
     }
     s_whitelistTableLoaded = true;
   }
   if (0 < s_whitelistedXUIDcount) {
     do {
-      bVar1 = XUID::operator==(param_1,s_whitelistedXUIDs + iVar4);
+      bVar1 = XUID::operator==(playerXuid,s_whitelistedXUIDs + iVar3);
       if (bVar1) {
         return false;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < s_whitelistedXUIDcount);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < s_whitelistedXUIDcount);
   }
   return false;
 }
@@ -6756,12 +6794,12 @@ bool __cdecl GameBattles_IsPlayerWhitelisted(XUID *param_1)
 
 // 140B8EB60  GameBattles_GetMatchTime  (online/mlg_gamebattles.cpp:3192)
 
-char * __cdecl GameBattles_GetMatchTime(int param_1,uint param_2)
+char * __cdecl GameBattles_GetMatchTime(int controllerIndex,uint matchIndex)
 
 {
   char *pcVar1;
   
-  GetMatch(param_1,param_2);
+  GetMatch(controllerIndex,matchIndex);
   pcVar1 = va("%u");
   return pcVar1;
 }
@@ -6772,7 +6810,7 @@ char * __cdecl GameBattles_GetMatchTime(int param_1,uint param_2)
 // global s_lastAccountRefreshTime 149f08f04 HighGlobal int (4)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-uint __cdecl GameBattles_RefreshAccount(int param_1)
+uint __cdecl GameBattles_RefreshAccount(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -6781,7 +6819,7 @@ uint __cdecl GameBattles_RefreshAccount(int param_1)
   uint uVar4;
   bool bVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xc80,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -6803,15 +6841,15 @@ uint __cdecl GameBattles_RefreshAccount(int param_1)
               );
   }
   else {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x39a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    s_accountState[param_1] = UNAVAILABLE;
-    if (7 < (uint)param_1) {
+    s_accountState[controllerIndex] = UNAVAILABLE;
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xc8b,
                          ASSERT_TYPE_ASSERT,
@@ -6821,16 +6859,16 @@ uint __cdecl GameBattles_RefreshAccount(int param_1)
                         );
     }
     bVar5 = s_currentMatchId == 0;
-    s_requestAccountRefresh[param_1] = true;
+    s_requestAccountRefresh[controllerIndex] = true;
     if (bVar5) {
-      GVar3 = GameBattles_GetScheduleState(param_1);
+      GVar3 = GameBattles_GetScheduleState(controllerIndex);
       if (GVar3 == AVAILABLE) {
-        GameBattles_ResetSchedule(param_1);
+        GameBattles_ResetSchedule(controllerIndex);
       }
     }
-    GVar3 = GameBattles_GetScheduleState(param_1);
+    GVar3 = GameBattles_GetScheduleState(controllerIndex);
     if (GVar3 == UNAVAILABLE) {
-      if (7 < (uint)param_1) {
+      if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xc97
                            ,ASSERT_TYPE_ASSERT,
@@ -6839,7 +6877,7 @@ uint __cdecl GameBattles_RefreshAccount(int param_1)
                            "controllerIndex doesn\'t index ARRAY_COUNT( s_requestScheduleRefresh )\n\t%i not in [0, %i)"
                           );
       }
-      s_requestScheduleRefresh[param_1] = true;
+      s_requestScheduleRefresh[controllerIndex] = true;
     }
     uVar4 = 0;
   }
@@ -6850,20 +6888,20 @@ uint __cdecl GameBattles_RefreshAccount(int param_1)
 // 140B92590  GameBattles_RefreshSchedule  (online/mlg_gamebattles.cpp:3232)
 // global DVARINT_gamebattle_schedule_refresh_interval 150a50c58 HighGlobal dvar_t * (8)
 
-uint __cdecl GameBattles_RefreshSchedule(int param_1)
+uint __cdecl GameBattles_RefreshSchedule(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   uint uVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xca1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  uVar3 = s_schedule[param_1].lastFetchTime;
+  uVar3 = s_schedule[controllerIndex].lastFetchTime;
   iVar2 = Sys_Milliseconds();
   pdVar1 = DVARINT_gamebattle_schedule_refresh_interval;
   iVar2 = (int)(iVar2 - uVar3) / 1000;
@@ -6874,8 +6912,8 @@ uint __cdecl GameBattles_RefreshSchedule(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_gamebattle_schedule_refresh_interval);
   if ((uVar3 == 0) || ((pdVar1->current).integer <= iVar2)) {
-    GameBattles_ResetSchedule(param_1);
-    if (7 < (uint)param_1) {
+    GameBattles_ResetSchedule(controllerIndex);
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xcae,
                          ASSERT_TYPE_ASSERT,
@@ -6884,7 +6922,7 @@ uint __cdecl GameBattles_RefreshSchedule(int param_1)
                          "controllerIndex doesn\'t index ARRAY_COUNT( s_requestScheduleRefresh )\n\t%i not in [0, %i)"
                         );
     }
-    s_requestScheduleRefresh[param_1] = true;
+    s_requestScheduleRefresh[controllerIndex] = true;
     uVar3 = 0;
   }
   else {
@@ -6902,7 +6940,7 @@ uint __cdecl GameBattles_RefreshSchedule(int param_1)
 // global s_expiredCheckFailed 149f085be HighGlobal bool (1)
 // global s_expiredChatChannel 149f08ed0 HighGlobal ulong64 (8)
 
-GameBattleMatchCheckResult __cdecl GameBattles_GetCheckMatchLobbyResult(int param_1)
+GameBattleMatchCheckResult __cdecl GameBattles_GetCheckMatchLobbyResult(int controllerIndex)
 
 {
   if (s_expiredCheckInProgress) {
@@ -6920,23 +6958,23 @@ GameBattleMatchCheckResult __cdecl GameBattles_GetCheckMatchLobbyResult(int para
 // global s_expiredCheckFailed 149f085be HighGlobal bool (1)
 // global s_expiredChatChannel unique:100000b4 HighGlobal ulong64 (8)
 
-void __cdecl GameBattles_CheckMatchLobby(int param_1,uint param_2)
+void __cdecl GameBattles_CheckMatchLobby(int controllerIndex,uint matchId)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xce0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (param_2 == 0) {
+  if (matchId == 0) {
     Com_Printf(0x19,"GAMEBATTLES(%i): Ignoring lobby check with invalid match id.\n");
     return;
   }
   s_expiredCheckInProgress = true;
   s_expiredCheckFailed = false;
-  s_expiredChatChannel = (ulonglong)param_2;
-  if (7 < (uint)param_1) {
+  s_expiredChatChannel = (ulonglong)matchId;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xcea,
                        ASSERT_TYPE_ASSERT,
@@ -6945,7 +6983,7 @@ void __cdecl GameBattles_CheckMatchLobby(int param_1,uint param_2)
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_requestCheckMatch )\n\t%i not in [0, %i)"
                       );
   }
-  s_requestCheckMatch[param_1] = true;
+  s_requestCheckMatch[controllerIndex] = true;
   return;
 }
 
@@ -6955,14 +6993,14 @@ void __cdecl GameBattles_CheckMatchLobby(int param_1,uint param_2)
 // global DVARINT_gamebattle_join_match_interval 150a50c68 HighGlobal dvar_t * (8)
 // global s_lastJoinMatchAttemptTime 149f08f0c HighGlobal int (4)
 
-uint __cdecl GameBattles_JoinMatchLobby(int param_1)
+uint __cdecl GameBattles_JoinMatchLobby(int controllerIndex)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   int iVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xcf1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -6990,8 +7028,8 @@ uint __cdecl GameBattles_JoinMatchLobby(int param_1)
               );
     return iVar1 - iVar3;
   }
-  SetMatchJoinState(param_1,IDLE);
-  if (7 < (uint)param_1) {
+  SetMatchJoinState(controllerIndex,IDLE);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xd02,
                        ASSERT_TYPE_ASSERT,
@@ -7000,7 +7038,7 @@ uint __cdecl GameBattles_JoinMatchLobby(int param_1)
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_requestJoinMatch )\n\t%i not in [0, %i)"
                       );
   }
-  s_requestJoinMatch[param_1] = true;
+  s_requestJoinMatch[controllerIndex] = true;
   return 0;
 }
 
@@ -7008,7 +7046,7 @@ uint __cdecl GameBattles_JoinMatchLobby(int param_1)
 // 140B908A0  GameBattles_LeaveMatchLobby  (online/mlg_gamebattles.cpp:3337)
 // global s_requestLeaveMatchLobby 149f08ec6 HighGlobal bool (1)
 
-uint __cdecl GameBattles_LeaveMatchLobby(int param_1)
+uint __cdecl GameBattles_LeaveMatchLobby(int __formal)
 
 {
   s_requestLeaveMatchLobby = true;
@@ -7021,7 +7059,7 @@ uint __cdecl GameBattles_LeaveMatchLobby(int param_1)
 // global DVARINT_gamebattle_get_match_history_interval 150a50c70 HighGlobal dvar_t * (8)
 // global DVARINT_gamebattle_get_match_history_max_calls 150a50c78 HighGlobal dvar_t * (8)
 
-uint __cdecl GameBattles_RefreshMatchHistory(int param_1,uint param_2)
+uint __cdecl GameBattles_RefreshMatchHistory(int controllerIndex,uint matchId)
 
 {
   dvar_t *pdVar1;
@@ -7037,22 +7075,22 @@ uint __cdecl GameBattles_RefreshMatchHistory(int param_1,uint param_2)
   int iVar11;
   ulonglong uVar12;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xd1e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_requestMatchHistory[param_1] == false) {
+  if (s_requestMatchHistory[controllerIndex] == false) {
     if (s_currentMatchHistoryRetrievalId == 0) {
-      GVar3 = GameBattles_GetScheduleState(param_1);
+      GVar3 = GameBattles_GetScheduleState(controllerIndex);
       if (GVar3 != AVAILABLE) {
         Com_Printf(0x19,
                    "GAMEBATTLES(%i): Ignoring get match history call as we have not recieved our schedule yet.  Match history currently relies on an available match schedule.\n"
                   );
         return 0xffffffff;
       }
-      pGVar6 = GetMatchById(param_1,param_2);
+      pGVar6 = GetMatchById(controllerIndex,matchId);
       if (pGVar6 == (GameBattleMatch *)0x0) {
         Com_PrintError(0x19,
                        "GAMEBATTLES(%i): RefreshMatchHistory called with matchId (%u) that is not in schedule.\n"
@@ -7102,9 +7140,9 @@ uint __cdecl GameBattles_RefreshMatchHistory(int param_1,uint param_2)
       uVar5 = ((iVar11 - iVar4) + iVar10) / 1000;
       if (uVar5 == 0) {
 LAB_140b9245b:
-        SetMatchHistoryState(param_1,param_2,UNAVAILABLE);
-        s_currentMatchHistoryRetrievalId = param_2;
-        if (7 < (uint)param_1) {
+        SetMatchHistoryState(controllerIndex,matchId,UNAVAILABLE);
+        s_currentMatchHistoryRetrievalId = matchId;
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xd41,ASSERT_TYPE_ASSERT,
@@ -7113,7 +7151,7 @@ LAB_140b9245b:
                              "controllerIndex doesn\'t index ARRAY_COUNT( s_requestMatchHistory )\n\t%i not in [0, %i)"
                             );
         }
-        s_requestMatchHistory[param_1] = true;
+        s_requestMatchHistory[controllerIndex] = true;
         uVar5 = 0;
       }
       else {
@@ -7143,7 +7181,7 @@ LAB_140b9245b:
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl GameBattles_PushMatchToLUI(lua_State *param_1,int param_2,uint param_3)
+bool __cdecl GameBattles_PushMatchToLUI(lua_State *luaVM,int controllerIndex,uint matchIndex)
 
 {
   undefined1 *puVar1;
@@ -7157,25 +7195,25 @@ bool __cdecl GameBattles_PushMatchToLUI(lua_State *param_1,int param_2,uint para
   char *pcVar9;
   ulonglong uVar10;
   GameBattleMap *pGVar11;
-  long64 lVar12;
-  uint uVar13;
+  long64 value;
+  uint uVar12;
   
-  if (7 < (uint)param_2) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xd49,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  if (s_schedule[param_2].state == AVAILABLE) {
-    uVar7 = GameBattles_GetScheduleMatchCount(param_2);
-    if (param_3 < uVar7) {
-      pGVar8 = GetMatch(param_2,param_3);
-      lua_createtable(param_1,0,0);
+  if (s_schedule[controllerIndex].state == AVAILABLE) {
+    uVar7 = GameBattles_GetScheduleMatchCount(controllerIndex);
+    if (matchIndex < uVar7) {
+      pGVar8 = GetMatch(controllerIndex,matchIndex);
+      lua_createtable(luaVM,0,0);
       plVar5 = LUI_luaVM;
       pcVar9 = va("%i");
       LUI_SetTableString("matchId",pcVar9,plVar5);
       plVar5 = LUI_luaVM;
-      GetMatch(param_2,param_3);
+      GetMatch(controllerIndex,matchIndex);
       pcVar9 = va("%u");
       LUI_SetTableString("matchTime",pcVar9,plVar5);
       plVar5 = LUI_luaVM;
@@ -7188,7 +7226,7 @@ bool __cdecl GameBattles_PushMatchToLUI(lua_State *param_1,int param_2,uint para
       LUI_SetTableInt("recipePreset",(ulonglong)pGVar8->recipePreset,LUI_luaVM);
       LUI_SetTableInt("inputType",(ulonglong)pGVar8->inputType,LUI_luaVM);
       s_luiMatchId = pGVar8->matchId;
-      s_luiMatchIndex = (schar)param_3;
+      s_luiMatchIndex = (schar)matchIndex;
       LUI_BeginTable("teams",LUI_luaVM);
       uVar7 = 0;
       if (pGVar8->teamCount != 0) {
@@ -7204,12 +7242,12 @@ bool __cdecl GameBattles_PushMatchToLUI(lua_State *param_1,int param_2,uint para
           uVar10 = 0;
           if (pGVar2->playerCount != 0) {
             do {
-              uVar13 = (int)uVar10 + 1;
-              LUI_BeginTable((ulonglong)uVar13,LUI_luaVM);
+              uVar12 = (int)uVar10 + 1;
+              LUI_BeginTable((ulonglong)uVar12,LUI_luaVM);
               LUI_SetTableString("name",pGVar2->players[uVar10].gamertag,LUI_luaVM);
               LUI_EndTable(LUI_luaVM);
-              uVar10 = (ulonglong)uVar13;
-            } while (uVar13 < pGVar2->playerCount);
+              uVar10 = (ulonglong)uVar12;
+            } while (uVar12 < pGVar2->playerCount);
           }
           LUI_EndTable(LUI_luaVM);
           LUI_EndTable(LUI_luaVM);
@@ -7232,31 +7270,31 @@ bool __cdecl GameBattles_PushMatchToLUI(lua_State *param_1,int param_2,uint para
           if (s_mlgGameMappingLoaded == false) {
             LoadMLGMapping();
           }
-          uVar13 = 0;
+          uVar12 = 0;
           pGVar11 = &mapNameMap[0].mapIndex;
           do {
             if (iVar4 == pGVar11->id) {
-              pcVar9 = mapNameMap[(int)uVar13].mapString;
+              pcVar9 = mapNameMap[(int)uVar12].mapString;
               goto LAB_140b916c9;
             }
-            uVar13 = uVar13 + 1;
+            uVar12 = uVar12 + 1;
             pGVar11 = pGVar11 + 10;
-          } while (uVar13 < 0x40);
+          } while (uVar12 < 0x40);
           pcVar9 = "";
 LAB_140b916c9:
           LUI_SetTableString("map",pcVar9,plVar5);
           if (pGVar3->completed) {
             if (pGVar3->noShow) {
-              lVar12 = 3;
+              value = 3;
             }
             else {
-              lVar12 = 2 - pGVar3->wonByHomeTeam;
+              value = 2 - pGVar3->wonByHomeTeam;
             }
           }
           else {
-            lVar12 = 0;
+            value = 0;
           }
-          LUI_SetTableInt("status",lVar12,LUI_luaVM);
+          LUI_SetTableInt("status",value,LUI_luaVM);
           LUI_EndTable(LUI_luaVM);
         } while (uVar7 < pGVar8->gameCount);
       }
@@ -7264,7 +7302,7 @@ LAB_140b916c9:
       bVar6 = true;
     }
     else {
-      GameBattles_GetScheduleMatchCount(param_2);
+      GameBattles_GetScheduleMatchCount(controllerIndex);
       Com_PrintError(0x19,
                      "GAMEBATTLES(%i): LUI attempting to get matchindex %i, but there are only %i pending matches in the players schedule.\n"
                     );
@@ -7272,7 +7310,7 @@ LAB_140b916c9:
     }
   }
   else {
-    GameBattles_GetScheduleState(param_2);
+    GameBattles_GetScheduleState(controllerIndex);
     Com_PrintError(0x19,
                    "GAMEBATTLES(%i): LUI attempting to get match before players pending match schedule has been retrieved.  Current schedule retrieval state is %i.\n"
                   );
@@ -7285,7 +7323,7 @@ LAB_140b916c9:
 // 140B8FD10  GameBattles_IsPlayerInCurrentMatch  (online/mlg_gamebattles.cpp:3483)
 // global s_currentMatchId 149eec958 HighGlobal uint (4)
 
-bool __cdecl GameBattles_IsPlayerInCurrentMatch(int param_1,XUID *param_2)
+bool __cdecl GameBattles_IsPlayerInCurrentMatch(int controllerIndex,XUID *playerXuid)
 
 {
   uint uVar1;
@@ -7293,30 +7331,30 @@ bool __cdecl GameBattles_IsPlayerInCurrentMatch(int param_1,XUID *param_2)
   uint uVar3;
   int iVar4;
   GameBattleMatch *pGVar5;
-  uint uVar6;
+  uint matchIndex;
   
   if (s_currentMatchId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xd9c,
                        ASSERT_TYPE_ASSERT,"(GameBattles_IsGameBattleActive())","%s");
   }
-  GVar2 = GameBattles_GetScheduleState(param_1);
+  GVar2 = GameBattles_GetScheduleState(controllerIndex);
   if (GVar2 == AVAILABLE) {
-    uVar3 = GameBattles_GetScheduleMatchCount(param_1);
+    uVar3 = GameBattles_GetScheduleMatchCount(controllerIndex);
     uVar1 = s_currentMatchId;
-    uVar6 = 0;
+    matchIndex = 0;
     if (uVar3 != 0) {
       do {
-        pGVar5 = GetMatch(param_1,uVar6);
+        pGVar5 = GetMatch(controllerIndex,matchIndex);
         if (uVar1 == pGVar5->matchId) {
-          if (uVar6 == 0xffffffff) {
+          if (matchIndex == 0xffffffff) {
             return true;
           }
-          iVar4 = MLGLobby_FindMemberByXUID(param_2);
+          iVar4 = MLGLobby_FindMemberByXUID(playerXuid);
           return iVar4 != -1;
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < uVar3);
+        matchIndex = matchIndex + 1;
+      } while (matchIndex < uVar3);
     }
   }
   return true;
@@ -7330,7 +7368,8 @@ bool __cdecl GameBattles_IsPlayerInCurrentMatch(int param_1,XUID *param_2)
 
 void __cdecl
 MLGLobbyMsg_SendMessage
-          (int param_1,XUID *param_2,void *param_3,uint param_4,MLGLobbyMessageType param_5)
+          (int controllerIndex,XUID *recievingUserId,void *message,uint messageSize,
+          MLGLobbyMessageType messageType)
 
 {
   int *piVar1;
@@ -7338,25 +7377,25 @@ MLGLobbyMsg_SendMessage
   DWServicesAccess *this;
   DWMessaging *this_00;
   ulong64 uVar3;
-  void *pvVar4;
+  void *message_00;
   undefined8 *local_28;
   undefined8 *local_20;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xdad,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMessaging(this,param_1);
-  uVar3 = XUID::ToUint64(param_2);
+  this_00 = DWServicesAccess::GetMessaging(this,controllerIndex);
+  uVar3 = XUID::ToUint64(recievingUserId);
   if (uVar3 == 0) {
     Com_Printf(0x19,
                "GAMEBATTLES(%i): Dispatching broadcast to chat channel %zu of message type: %u.\n");
     DWMessaging::sendToChannel
               (this_00,(char *)&local_28,0x143ddb310,(void *)s_activeChatChannel.m_channelID,
-               (uint)param_3,param_4);
+               (uint)message,messageSize);
     if (local_28 == (undefined8 *)0x0) {
       return;
     }
@@ -7368,14 +7407,14 @@ MLGLobbyMsg_SendMessage
     local_20 = local_28;
   }
   else {
-    XUID::ToUint64(param_2);
+    XUID::ToUint64(recievingUserId);
     Com_Printf(0x19,
                "GAMEBATTLES(%i): Dispatching whisper to chat channel %zu, user %zu, of message type: %u.\n"
               );
-    pvVar4 = (void *)XUID::GetUniversalId(param_2);
+    message_00 = (void *)XUID::GetUniversalId(recievingUserId);
     DWMessaging::whisperToChannelMember
-              (this_00,(char *)&local_20,0x143ddb310,s_activeChatChannel.m_channelID,pvVar4,
-               (uint)param_3,param_4);
+              (this_00,(char *)&local_20,0x143ddb310,s_activeChatChannel.m_channelID,message_00,
+               (uint)message,messageSize);
     if (local_20 == (undefined8 *)0x0) {
       return;
     }
@@ -7396,16 +7435,16 @@ MLGLobbyMsg_SendMessage
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl MLGLobbyMsg_SendMemberState(int param_1,XUID *param_2)
+void __cdecl MLGLobbyMsg_SendMemberState(int controllerIndex,XUID *destUserId)
 
 {
   MLGLobbyMemberState *pMVar1;
   bool bVar2;
   ClientPlatform CVar3;
   ulong64 uVar4;
-  char *pcVar5;
-  ulong64 *puVar6;
-  int iVar7;
+  char *hint;
+  ulong64 *puVar5;
+  int iVar6;
   XUID local_res18;
   ulong64 local_38;
   ulong64 uStack_30;
@@ -7417,44 +7456,44 @@ void __cdecl MLGLobbyMsg_SendMemberState(int param_1,XUID *param_2)
   if (bVar2) {
     return;
   }
-  uVar4 = Live_GetPlatformUserId(param_1);
+  uVar4 = Live_GetPlatformUserId(controllerIndex);
   XUID::NullXUID();
-  iVar7 = 0;
-  puVar6 = &s_lobbyInfo.members[0].platformId;
+  iVar6 = 0;
+  puVar5 = &s_lobbyInfo.members[0].platformId;
   uStack_30 = 0;
   uStack_28 = 0;
   uStack_20 = uStack_20 & 0xffffffffffffff00;
   do {
-    if (*puVar6 == uVar4) {
-      if (iVar7 != -1) {
-        s_lobbyInfo.members[iVar7].platformId = uVar4;
-        XUID::operator=(&s_lobbyInfo.members[iVar7].xuid,&local_res18);
-        s_lobbyInfo.members[iVar7].usingGamepad = s_localInputIsGamepad[param_1];
-        s_lobbyInfo.members[iVar7].isOnline = '\x01';
+    if (*puVar5 == uVar4) {
+      if (iVar6 != -1) {
+        s_lobbyInfo.members[iVar6].platformId = uVar4;
+        XUID::operator=(&s_lobbyInfo.members[iVar6].xuid,&local_res18);
+        s_lobbyInfo.members[iVar6].usingGamepad = s_localInputIsGamepad[controllerIndex];
+        s_lobbyInfo.members[iVar6].isOnline = '\x01';
         CVar3 = GetClientPlatform();
-        s_lobbyInfo.members[iVar7].platformType = CVar3;
-        local_38 = s_lobbyInfo.members[iVar7].xuid.m_id;
-        uStack_30 = s_lobbyInfo.members[iVar7].platformId;
-        pMVar1 = s_lobbyInfo.members + iVar7;
+        s_lobbyInfo.members[iVar6].platformType = CVar3;
+        local_38 = s_lobbyInfo.members[iVar6].xuid.m_id;
+        uStack_30 = s_lobbyInfo.members[iVar6].platformId;
+        pMVar1 = s_lobbyInfo.members + iVar6;
         uStack_28._0_4_ = pMVar1->mlgId;
         uStack_28._4_1_ = pMVar1->platformType;
         uStack_28._5_1_ = pMVar1->isOnline;
         uStack_28._6_1_ = pMVar1->isReady;
         uStack_28._7_1_ = pMVar1->inGame;
-        uStack_20 = *(ulonglong *)&s_lobbyInfo.members[iVar7].usingGamepad;
-        MLGLobbyMsg_SendMessage(param_1,param_2,&local_38,0x20,UPDATE_MEMBER_STATE);
+        uStack_20 = *(ulonglong *)&s_lobbyInfo.members[iVar6].usingGamepad;
+        MLGLobbyMsg_SendMessage(controllerIndex,destUserId,&local_38,0x20,UPDATE_MEMBER_STATE);
         Com_Printf(0x19,"GAMEBATTLES(%i): Sending mameber state.\n");
         MLGLobby_DumpInternalState();
         DB_HASH_INTERNAL("MLGLobbyMsg_SendMemberState",1,0x2f63e04c8601f358);
-        pcVar5 = va("m %zu s");
-        GameBattles_TraceState(param_1,pcVar5,(char *)0x0);
+        hint = va("m %zu s");
+        GameBattles_TraceState(controllerIndex,hint,(char *)0x0);
         return;
       }
       break;
     }
-    iVar7 = iVar7 + 1;
-    puVar6 = puVar6 + 4;
-  } while ((longlong)puVar6 < 0x149f085c0);
+    iVar6 = iVar6 + 1;
+    puVar5 = puVar5 + 4;
+  } while ((longlong)puVar5 < 0x149f085c0);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xdc7,
                      ASSERT_TYPE_ASSERT,"(memberIdx != (-1))","%s");
@@ -7468,7 +7507,7 @@ void __cdecl MLGLobbyMsg_SendMemberState(int param_1,XUID *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl MLGLobbyMsg_SendLobbyStateUpdate(int param_1,XUID *param_2)
+void __cdecl MLGLobbyMsg_SendLobbyStateUpdate(int controllerIndex,XUID *receivingUserId)
 
 {
   ulong64 uVar1;
@@ -7479,10 +7518,10 @@ void __cdecl MLGLobbyMsg_SendLobbyStateUpdate(int param_1,XUID *param_2)
   ulong64 *puVar6;
   MLGLobby *pMVar7;
   uint uVar8;
-  XUID XVar9;
-  ulong64 *puVar10;
-  MLGLobby *pMVar11;
-  longlong lVar12;
+  XUID xuid;
+  ulong64 *puVar9;
+  MLGLobby *pMVar10;
+  longlong lVar11;
   MLGLobbyMemberState *this;
   undefined1 auStackY_278 [32];
   undefined1 local_248 [16];
@@ -7492,7 +7531,7 @@ void __cdecl MLGLobbyMsg_SendLobbyStateUpdate(int param_1,XUID *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_278;
-  uVar8 = MLGLobby_FindMemberByXUID(param_2);
+  uVar8 = MLGLobby_FindMemberByXUID(receivingUserId);
   if (uVar8 != 0xffffffff) {
     s_lobbyInfo.members[uVar8].isOnline = '\x01';
   }
@@ -7501,60 +7540,60 @@ void __cdecl MLGLobbyMsg_SendLobbyStateUpdate(int param_1,XUID *param_2)
   local_1c0[0] = 0;
   local_1c0[1] = 0;
   local_1c0[2] = 0;
-  lVar12 = 0xc;
+  lVar11 = 0xc;
   do {
     MLGLobbyMemberState::MLGLobbyMemberState(this);
     this = this + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
-  XVar9 = Live_GetXuid((int)local_248);
-  XUID::operator=(local_238,(XUID *)XVar9.m_id);
+    lVar11 = lVar11 + -1;
+  } while (lVar11 != 0);
+  xuid = Live_GetXuid((int)local_248);
+  XUID::operator=(local_238,(XUID *)xuid.m_id);
   s_lobbyInfo.isValidLobby = true;
-  lVar12 = 3;
+  lVar11 = 3;
   puVar6 = local_1c0;
   pMVar7 = &s_lobbyInfo;
   do {
-    pMVar11 = pMVar7;
-    puVar10 = puVar6;
-    uVar3 = *(ulong64 *)&pMVar11->matchStartTimestamp;
-    uVar4 = *(ulong64 *)&pMVar11->gameIndex;
-    uVar5 = pMVar11->members[0].xuid.m_id;
-    uVar1 = *(ulong64 *)&pMVar11->members[2].usingGamepad;
-    uVar2 = pMVar11->members[3].xuid.m_id;
-    pMVar7 = (MLGLobby *)&pMVar11->members[3].platformId;
-    *puVar10 = pMVar11->lobbyId;
-    puVar10[1] = uVar3;
-    puVar10[2] = uVar4;
-    puVar10[3] = uVar5;
-    uVar3 = *(ulong64 *)&pMVar11->members[0].mlgId;
-    uVar4 = *(ulong64 *)&pMVar11->members[0].usingGamepad;
-    uVar5 = pMVar11->members[1].xuid.m_id;
-    puVar10[4] = pMVar11->members[0].platformId;
-    puVar10[5] = uVar3;
-    puVar10[6] = uVar4;
-    puVar10[7] = uVar5;
-    uVar3 = *(ulong64 *)&pMVar11->members[1].mlgId;
-    uVar4 = *(ulong64 *)&pMVar11->members[1].usingGamepad;
-    uVar5 = pMVar11->members[2].xuid.m_id;
-    puVar10[8] = pMVar11->members[1].platformId;
-    puVar10[9] = uVar3;
-    puVar10[10] = uVar4;
-    puVar10[0xb] = uVar5;
-    uVar3 = *(ulong64 *)&pMVar11->members[2].mlgId;
-    puVar10[0xc] = pMVar11->members[2].platformId;
-    puVar10[0xd] = uVar3;
-    puVar10[0xe] = uVar1;
-    puVar10[0xf] = uVar2;
-    lVar12 = lVar12 + -1;
-    puVar6 = puVar10 + 0x10;
-  } while (lVar12 != 0);
-  uVar2 = *(ulong64 *)&pMVar11->members[3].mlgId;
-  uVar1 = *(ulong64 *)&pMVar11->members[3].usingGamepad;
-  puVar10[0x10] = *(ulong64 *)pMVar7;
-  puVar10[0x11] = uVar2;
-  puVar10[0x12] = uVar1;
-  MLGLobbyMsg_SendMessage(param_1,param_2,local_238,0x210,LOBBY_STATE_UPDATE);
-  XUID::ToString(param_2);
+    pMVar10 = pMVar7;
+    puVar9 = puVar6;
+    uVar3 = *(ulong64 *)&pMVar10->matchStartTimestamp;
+    uVar4 = *(ulong64 *)&pMVar10->gameIndex;
+    uVar5 = pMVar10->members[0].xuid.m_id;
+    uVar1 = *(ulong64 *)&pMVar10->members[2].usingGamepad;
+    uVar2 = pMVar10->members[3].xuid.m_id;
+    pMVar7 = (MLGLobby *)&pMVar10->members[3].platformId;
+    *puVar9 = pMVar10->lobbyId;
+    puVar9[1] = uVar3;
+    puVar9[2] = uVar4;
+    puVar9[3] = uVar5;
+    uVar3 = *(ulong64 *)&pMVar10->members[0].mlgId;
+    uVar4 = *(ulong64 *)&pMVar10->members[0].usingGamepad;
+    uVar5 = pMVar10->members[1].xuid.m_id;
+    puVar9[4] = pMVar10->members[0].platformId;
+    puVar9[5] = uVar3;
+    puVar9[6] = uVar4;
+    puVar9[7] = uVar5;
+    uVar3 = *(ulong64 *)&pMVar10->members[1].mlgId;
+    uVar4 = *(ulong64 *)&pMVar10->members[1].usingGamepad;
+    uVar5 = pMVar10->members[2].xuid.m_id;
+    puVar9[8] = pMVar10->members[1].platformId;
+    puVar9[9] = uVar3;
+    puVar9[10] = uVar4;
+    puVar9[0xb] = uVar5;
+    uVar3 = *(ulong64 *)&pMVar10->members[2].mlgId;
+    puVar9[0xc] = pMVar10->members[2].platformId;
+    puVar9[0xd] = uVar3;
+    puVar9[0xe] = uVar1;
+    puVar9[0xf] = uVar2;
+    lVar11 = lVar11 + -1;
+    puVar6 = puVar9 + 0x10;
+  } while (lVar11 != 0);
+  uVar2 = *(ulong64 *)&pMVar10->members[3].mlgId;
+  uVar1 = *(ulong64 *)&pMVar10->members[3].usingGamepad;
+  puVar9[0x10] = *(ulong64 *)pMVar7;
+  puVar9[0x11] = uVar2;
+  puVar9[0x12] = uVar1;
+  MLGLobbyMsg_SendMessage(controllerIndex,receivingUserId,local_238,0x210,LOBBY_STATE_UPDATE);
+  XUID::ToString(receivingUserId);
   Com_Printf(0x19,"GAMEBATTLES(%i): Sending current lobby state to %s .\n");
   MLGLobby_DumpInternalState();
   return;
@@ -7574,7 +7613,8 @@ void __cdecl MLGLobbyMsg_SendLobbyStateUpdate(int param_1,XUID *param_2)
 
 bool __cdecl
 GameBattles_HandleChatChannelMessage
-          (int param_1,ulong64 param_2,ulong64 param_3,uint param_4,void *param_5,uint param_6)
+          (int controllerIndex,ulong64 channelID,ulong64 senderId,uint messageType,void *message,
+          uint messageSize)
 
 {
   ulong64 uVar1;
@@ -7591,11 +7631,11 @@ GameBattles_HandleChatChannelMessage
   XUID XVar12;
   XUID *pXVar13;
   ulong64 *puVar14;
-  char *pcVar15;
-  ulong64 *puVar16;
-  MLGLobby *pMVar17;
-  longlong lVar18;
-  MLGLobbyMemberState *pMVar19;
+  char *hint;
+  ulong64 *puVar15;
+  MLGLobby *pMVar16;
+  longlong lVar17;
+  MLGLobbyMemberState *pMVar18;
   undefined1 auStackY_2b8 [32];
   XUID local_288;
   XUID local_280;
@@ -7622,29 +7662,29 @@ GameBattles_HandleChatChannelMessage
   MLGLobbyMemberState aMStack_1b8 [12];
   ulonglong local_38;
   
-  pMVar19 = aMStack_1b8;
+  pMVar18 = aMStack_1b8;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (s_activeChatChannel.m_channelID == param_2) {
+  if (s_activeChatChannel.m_channelID == channelID) {
     Com_Printf(0x19,"GAMEBATTLES(%i): Handling chat channel message of type %s, sender: (%zu).\n");
-    if (param_4 == 0) {
+    if (messageType == 0) {
       XUID::FromUniversalId((ulong64)&local_288);
       XVar12 = Live_GetXuid((int)local_278);
       bVar10 = XUID::operator==(&local_288,(XUID *)XVar12.m_id);
       if (bVar10) {
         XUID::FromUniversalId((ulong64)&local_280);
         local_288.m_id = 0;
-        if (param_6 != 8) {
+        if (messageSize != 8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xe22,ASSERT_TYPE_ASSERT,"(messageSize == sizeof( PlatformUserId ))",
                              "%s");
         }
-        local_288.m_id = *(ulong64 *)param_5;
-        MLGLobby_SetMemberOnlineState(param_1,local_288.m_id,&local_280,true);
-        MLGLobbyMsg_SendLobbyStateUpdate(param_1,&local_280);
+        local_288.m_id = *(ulong64 *)message;
+        MLGLobby_SetMemberOnlineState(controllerIndex,local_288.m_id,&local_280,true);
+        MLGLobbyMsg_SendLobbyStateUpdate(controllerIndex,&local_280);
         DB_HASH_INTERNAL("MLGLobbyMsg_HandleLobbyUpdateRequest",1,0x2f63e04c8601f358);
-        pcVar15 = va("m %zu h");
-        GameBattles_TraceState(param_1,pcVar15,(char *)0x0);
+        hint = va("m %zu h");
+        GameBattles_TraceState(controllerIndex,hint,(char *)0x0);
       }
       else {
         Com_Printf(0x19,
@@ -7652,12 +7692,12 @@ GameBattles_HandleChatChannelMessage
                   );
       }
     }
-    else if (param_4 == 1) {
+    else if (messageType == 1) {
       XUID::FromUniversalId((ulong64)&local_280);
       XVar12 = Live_GetXuid((int)&local_288);
       bVar10 = XUID::operator==(&local_280,(XUID *)XVar12.m_id);
       if (!bVar10) {
-        if (param_6 != 0x210) {
+        if (messageSize != 0x210) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xe0d,ASSERT_TYPE_ASSERT,
@@ -7667,51 +7707,51 @@ GameBattles_HandleChatChannelMessage
         auStack_1d0[0] = 0;
         auStack_1d0[1] = 0;
         auStack_1d0[2] = 0;
-        lVar18 = 0xc;
+        lVar17 = 0xc;
         do {
-          MLGLobbyMemberState::MLGLobbyMemberState(pMVar19);
-          pMVar19 = pMVar19 + 1;
-          lVar18 = lVar18 + -1;
-        } while (lVar18 != 0);
-        lVar18 = 4;
+          MLGLobbyMemberState::MLGLobbyMemberState(pMVar18);
+          pMVar18 = pMVar18 + 1;
+          lVar17 = lVar17 + -1;
+        } while (lVar17 != 0);
+        lVar17 = 4;
         pXVar8 = &local_248;
         do {
-          puVar16 = param_5;
+          puVar15 = message;
           pXVar13 = pXVar8;
-          uVar3 = puVar16[1];
-          uVar6 = puVar16[2];
-          uVar7 = puVar16[3];
-          uVar1 = puVar16[0xe];
-          uVar2 = puVar16[0xf];
-          pXVar13->m_id = *puVar16;
+          uVar3 = puVar15[1];
+          uVar6 = puVar15[2];
+          uVar7 = puVar15[3];
+          uVar1 = puVar15[0xe];
+          uVar2 = puVar15[0xf];
+          pXVar13->m_id = *puVar15;
           pXVar13[1].m_id = uVar3;
           pXVar13[2].m_id = uVar6;
           pXVar13[3].m_id = uVar7;
-          uVar3 = puVar16[5];
-          uVar6 = puVar16[6];
-          uVar7 = puVar16[7];
-          pXVar13[4].m_id = puVar16[4];
+          uVar3 = puVar15[5];
+          uVar6 = puVar15[6];
+          uVar7 = puVar15[7];
+          pXVar13[4].m_id = puVar15[4];
           pXVar13[5].m_id = uVar3;
           pXVar13[6].m_id = uVar6;
           pXVar13[7].m_id = uVar7;
-          uVar3 = puVar16[9];
-          uVar6 = puVar16[10];
-          uVar7 = puVar16[0xb];
-          pXVar13[8].m_id = puVar16[8];
+          uVar3 = puVar15[9];
+          uVar6 = puVar15[10];
+          uVar7 = puVar15[0xb];
+          pXVar13[8].m_id = puVar15[8];
           pXVar13[9].m_id = uVar3;
           pXVar13[10].m_id = uVar6;
           pXVar13[0xb].m_id = uVar7;
-          uVar3 = puVar16[0xd];
-          pXVar13[0xc].m_id = puVar16[0xc];
+          uVar3 = puVar15[0xd];
+          pXVar13[0xc].m_id = puVar15[0xc];
           pXVar13[0xd].m_id = uVar3;
           pXVar13[0xe].m_id = uVar1;
           pXVar13[0xf].m_id = uVar2;
-          lVar18 = lVar18 + -1;
+          lVar17 = lVar17 + -1;
           pXVar8 = pXVar13 + 0x10;
-          param_5 = puVar16 + 0x10;
-        } while (lVar18 != 0);
-        uVar1 = puVar16[0x11];
-        pXVar13[0x10].m_id = puVar16[0x10];
+          message = puVar15 + 0x10;
+        } while (lVar17 != 0);
+        uVar1 = puVar15[0x11];
+        pXVar13[0x10].m_id = puVar15[0x10];
         pXVar13[0x11].m_id = uVar1;
         s_hostInfo.xuid.m_id = local_248.m_id;
         s_hostInfo.session[0] = auStack_240[0];
@@ -7826,70 +7866,70 @@ GameBattles_HandleChatChannelMessage
         s_hostInfo.session[0x65] = auStack_1e0[5];
         s_hostInfo.session[0x66] = auStack_1e0[6];
         s_hostInfo.session[0x67] = auStack_1e0[7];
-        lVar18 = 3;
-        puVar16 = auStack_1d0;
+        lVar17 = 3;
+        puVar15 = auStack_1d0;
         pMVar9 = &s_lobbyInfo;
         do {
-          pMVar17 = pMVar9;
-          puVar14 = puVar16;
-          pMVar9 = (MLGLobby *)&pMVar17->members[3].platformId;
+          pMVar16 = pMVar9;
+          puVar14 = puVar15;
+          pMVar9 = (MLGLobby *)&pMVar16->members[3].platformId;
           uVar3 = puVar14[1];
           uVar6 = puVar14[2];
           uVar7 = puVar14[3];
           uVar1 = puVar14[0xe];
           uVar2 = puVar14[0xf];
-          pMVar17->lobbyId = *puVar14;
-          pMVar17->matchStartTimestamp = (int)uVar3;
-          pMVar17->intermissionStartEpochTime = (int)(uVar3 >> 0x20);
-          pMVar17->gameIndex = (char)uVar6;
-          pMVar17->lastResultIndex = (char)(uVar6 >> 8);
-          pMVar17->inGame = (bool)(char)(uVar6 >> 0x10);
-          pMVar17->isValidLobby = (bool)(char)(uVar6 >> 0x18);
-          pMVar17->matchId = (int)(uVar6 >> 0x20);
-          pMVar17->members[0].xuid.m_id = uVar7;
+          pMVar16->lobbyId = *puVar14;
+          pMVar16->matchStartTimestamp = (int)uVar3;
+          pMVar16->intermissionStartEpochTime = (int)(uVar3 >> 0x20);
+          pMVar16->gameIndex = (char)uVar6;
+          pMVar16->lastResultIndex = (char)(uVar6 >> 8);
+          pMVar16->inGame = (bool)(char)(uVar6 >> 0x10);
+          pMVar16->isValidLobby = (bool)(char)(uVar6 >> 0x18);
+          pMVar16->matchId = (int)(uVar6 >> 0x20);
+          pMVar16->members[0].xuid.m_id = uVar7;
           uVar3 = puVar14[5];
           uVar6 = puVar14[6];
           uVar7 = puVar14[7];
-          pMVar17->members[0].platformId = puVar14[4];
-          pMVar17->members[0].mlgId = (int)uVar3;
-          pMVar17->members[0].platformType = (char)(uVar3 >> 0x20);
-          pMVar17->members[0].isOnline = (char)(uVar3 >> 0x28);
-          pMVar17->members[0].isReady = (char)(uVar3 >> 0x30);
-          pMVar17->members[0].inGame = (char)(uVar3 >> 0x38);
-          *(ulong64 *)&pMVar17->members[0].usingGamepad = uVar6;
-          pMVar17->members[1].xuid.m_id = uVar7;
+          pMVar16->members[0].platformId = puVar14[4];
+          pMVar16->members[0].mlgId = (int)uVar3;
+          pMVar16->members[0].platformType = (char)(uVar3 >> 0x20);
+          pMVar16->members[0].isOnline = (char)(uVar3 >> 0x28);
+          pMVar16->members[0].isReady = (char)(uVar3 >> 0x30);
+          pMVar16->members[0].inGame = (char)(uVar3 >> 0x38);
+          *(ulong64 *)&pMVar16->members[0].usingGamepad = uVar6;
+          pMVar16->members[1].xuid.m_id = uVar7;
           uVar3 = puVar14[9];
           uVar6 = puVar14[10];
           uVar7 = puVar14[0xb];
-          pMVar17->members[1].platformId = puVar14[8];
-          pMVar17->members[1].mlgId = (int)uVar3;
-          pMVar17->members[1].platformType = (char)(uVar3 >> 0x20);
-          pMVar17->members[1].isOnline = (char)(uVar3 >> 0x28);
-          pMVar17->members[1].isReady = (char)(uVar3 >> 0x30);
-          pMVar17->members[1].inGame = (char)(uVar3 >> 0x38);
-          *(ulong64 *)&pMVar17->members[1].usingGamepad = uVar6;
-          pMVar17->members[2].xuid.m_id = uVar7;
+          pMVar16->members[1].platformId = puVar14[8];
+          pMVar16->members[1].mlgId = (int)uVar3;
+          pMVar16->members[1].platformType = (char)(uVar3 >> 0x20);
+          pMVar16->members[1].isOnline = (char)(uVar3 >> 0x28);
+          pMVar16->members[1].isReady = (char)(uVar3 >> 0x30);
+          pMVar16->members[1].inGame = (char)(uVar3 >> 0x38);
+          *(ulong64 *)&pMVar16->members[1].usingGamepad = uVar6;
+          pMVar16->members[2].xuid.m_id = uVar7;
           uVar3 = puVar14[0xd];
-          pMVar17->members[2].platformId = puVar14[0xc];
-          pMVar17->members[2].mlgId = (int)uVar3;
-          pMVar17->members[2].platformType = (char)(uVar3 >> 0x20);
-          pMVar17->members[2].isOnline = (char)(uVar3 >> 0x28);
-          pMVar17->members[2].isReady = (char)(uVar3 >> 0x30);
-          pMVar17->members[2].inGame = (char)(uVar3 >> 0x38);
-          *(ulong64 *)&pMVar17->members[2].usingGamepad = uVar1;
-          pMVar17->members[3].xuid.m_id = uVar2;
-          lVar18 = lVar18 + -1;
-          puVar16 = puVar14 + 0x10;
-        } while (lVar18 != 0);
+          pMVar16->members[2].platformId = puVar14[0xc];
+          pMVar16->members[2].mlgId = (int)uVar3;
+          pMVar16->members[2].platformType = (char)(uVar3 >> 0x20);
+          pMVar16->members[2].isOnline = (char)(uVar3 >> 0x28);
+          pMVar16->members[2].isReady = (char)(uVar3 >> 0x30);
+          pMVar16->members[2].inGame = (char)(uVar3 >> 0x38);
+          *(ulong64 *)&pMVar16->members[2].usingGamepad = uVar1;
+          pMVar16->members[3].xuid.m_id = uVar2;
+          lVar17 = lVar17 + -1;
+          puVar15 = puVar14 + 0x10;
+        } while (lVar17 != 0);
         uVar2 = puVar14[0x11];
         uVar1 = puVar14[0x12];
         *(ulong64 *)pMVar9 = puVar14[0x10];
-        pMVar17->members[3].mlgId = (int)uVar2;
-        pMVar17->members[3].platformType = (char)(uVar2 >> 0x20);
-        pMVar17->members[3].isOnline = (char)(uVar2 >> 0x28);
-        pMVar17->members[3].isReady = (char)(uVar2 >> 0x30);
-        pMVar17->members[3].inGame = (char)(uVar2 >> 0x38);
-        *(ulong64 *)&pMVar17->members[3].usingGamepad = uVar1;
+        pMVar16->members[3].mlgId = (int)uVar2;
+        pMVar16->members[3].platformType = (char)(uVar2 >> 0x20);
+        pMVar16->members[3].isOnline = (char)(uVar2 >> 0x28);
+        pMVar16->members[3].isReady = (char)(uVar2 >> 0x30);
+        pMVar16->members[3].inGame = (char)(uVar2 >> 0x38);
+        *(ulong64 *)&pMVar16->members[3].usingGamepad = uVar1;
         s_lobbyLastKeepAlive = Sys_Milliseconds();
         local_280.m_id = s_hostInfo.xuid.m_id;
         XUID::ToDevString(&local_280);
@@ -7898,7 +7938,7 @@ GameBattles_HandleChatChannelMessage
       }
     }
     else {
-      if (param_4 != 2) {
+      if (messageType != 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xe3f
                            ,ASSERT_TYPE_ASSERT,"","unreachable code");
@@ -7907,16 +7947,16 @@ GameBattles_HandleChatChannelMessage
       XVar12 = Live_GetXuid((int)&local_280);
       bVar10 = XUID::operator==(&local_288,(XUID *)XVar12.m_id);
       if ((!bVar10) && (bVar10 = GameBattles_IsPlayerWhitelisted(&local_288), !bVar10)) {
-        if (param_6 != 0x20) {
+        if (messageSize != 0x20) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0xddc,ASSERT_TYPE_ASSERT,
                              "(messageSize == sizeof( MLGLobbyMemberState ))","%s");
         }
-        local_270.m_id = *(ulong64 *)param_5;
-        uStack_268 = *(ulong64 *)((longlong)param_5 + 8);
-        uStack_260 = *(undefined8 *)((longlong)param_5 + 0x10);
-        uStack_258 = *(undefined8 *)((longlong)param_5 + 0x18);
+        local_270.m_id = *(ulong64 *)message;
+        uStack_268 = *(ulong64 *)((longlong)message + 8);
+        uStack_260 = *(undefined8 *)((longlong)message + 0x10);
+        uStack_258 = *(undefined8 *)((longlong)message + 0x18);
         bVar10 = XUID::operator==(&local_288,&local_270);
         if (!bVar10) {
                     /* WARNING: Subroutine does not return */
@@ -7924,22 +7964,22 @@ GameBattles_HandleChatChannelMessage
                              0xdde,ASSERT_TYPE_ASSERT,"(xuid == msg.xuid)","%s");
         }
         Com_Printf(0x19,"GAMEBATTLES(%i): Finding member puid: %zu.\n");
-        puVar16 = &s_lobbyInfo.members[0].platformId;
+        puVar15 = &s_lobbyInfo.members[0].platformId;
         uVar11 = 0;
         do {
-          if (*puVar16 == uStack_268) {
+          if (*puVar15 == uStack_268) {
             if (uVar11 != 0xffffffff) {
-              uVar1 = *(ulong64 *)((longlong)param_5 + 8);
-              uVar4 = *(undefined8 *)((longlong)param_5 + 0x10);
-              uVar5 = *(undefined8 *)((longlong)param_5 + 0x18);
-              s_lobbyInfo.members[uVar11].xuid.m_id = *(ulong64 *)param_5;
+              uVar1 = *(ulong64 *)((longlong)message + 8);
+              uVar4 = *(undefined8 *)((longlong)message + 0x10);
+              uVar5 = *(undefined8 *)((longlong)message + 0x18);
+              s_lobbyInfo.members[uVar11].xuid.m_id = *(ulong64 *)message;
               s_lobbyInfo.members[uVar11].platformId = uVar1;
-              pMVar19 = s_lobbyInfo.members + uVar11;
-              pMVar19->mlgId = (int)uVar4;
-              pMVar19->platformType = (char)((ulonglong)uVar4 >> 0x20);
-              pMVar19->isOnline = (char)((ulonglong)uVar4 >> 0x28);
-              pMVar19->isReady = (char)((ulonglong)uVar4 >> 0x30);
-              pMVar19->inGame = (char)((ulonglong)uVar4 >> 0x38);
+              pMVar18 = s_lobbyInfo.members + uVar11;
+              pMVar18->mlgId = (int)uVar4;
+              pMVar18->platformType = (char)((ulonglong)uVar4 >> 0x20);
+              pMVar18->isOnline = (char)((ulonglong)uVar4 >> 0x28);
+              pMVar18->isReady = (char)((ulonglong)uVar4 >> 0x30);
+              pMVar18->inGame = (char)((ulonglong)uVar4 >> 0x38);
               *(undefined8 *)&s_lobbyInfo.members[uVar11].usingGamepad = uVar5;
               s_lobbyInfo.members[uVar11].isOnline = '\x01';
               Com_Printf(0x19,"GAMEBATTLES(%i): Chat channel update member received from %zu.\n");
@@ -7949,8 +7989,8 @@ GameBattles_HandleChatChannelMessage
             break;
           }
           uVar11 = uVar11 + 1;
-          puVar16 = puVar16 + 4;
-        } while ((longlong)puVar16 < 0x149f085c0);
+          puVar15 = puVar15 + 4;
+        } while ((longlong)puVar15 < 0x149f085c0);
         Com_Printf(0x19,"GAMEBATTLES(%i): Unexpected player in match %zu.\n");
       }
     }
@@ -7974,7 +8014,8 @@ LAB_140b8f98a:
 
 bool __cdecl
 GameBattles_ChatChannelUpdate
-          (int param_1,bdChannelInfo *param_2,bdChannelMember *param_3,bool param_4)
+          (int controllerIndex,bdChannelInfo *newChannelInfo,bdChannelMember *changedMember,
+          bool userAdded)
 
 {
   bool bVar1;
@@ -7987,19 +8028,19 @@ GameBattles_ChatChannelUpdate
   XUID local_40;
   undefined1 local_38 [16];
   
-  if (s_activeChatChannel.m_channelID != param_2->m_channelID) {
+  if (s_activeChatChannel.m_channelID != newChannelInfo->m_channelID) {
     return false;
   }
   Com_Printf(0x19,"GAMEBATTLES(%i): Handling chat channel update.  member: %s(%zu), %s.\n");
   XUID::FromUniversalId((ulong64)&local_res10);
   Live_GetXuid((int)&local_48);
-  if (param_4) {
+  if (userAdded) {
     bVar1 = XUID::operator!=(&local_48,&local_res10);
     if (bVar1) {
-      MLGLobbyMsg_SendLobbyStateUpdate(param_1,&local_res10);
+      MLGLobbyMsg_SendLobbyStateUpdate(controllerIndex,&local_res10);
       DB_HASH_INTERNAL("GameBattles_ChatChannelUpdate",1,0x2f63da4c8601e926);
       pcVar4 = va("e %zu 1");
-      GameBattles_TraceState(param_1,pcVar4,(char *)0x0);
+      GameBattles_TraceState(controllerIndex,pcVar4,(char *)0x0);
     }
   }
   else {
@@ -8011,7 +8052,7 @@ GameBattles_ChatChannelUpdate
         if (bVar1) {
           if (iVar5 != -1) {
             MLGLobby_SetMemberOnlineState
-                      (param_1,s_lobbyInfo.members[iVar5].platformId,&local_res10,false);
+                      (controllerIndex,s_lobbyInfo.members[iVar5].platformId,&local_res10,false);
           }
           break;
         }
@@ -8019,7 +8060,7 @@ GameBattles_ChatChannelUpdate
       } while (iVar5 < 0xc);
     }
   }
-  if (s_activeChatChannel.m_channelID != param_2->m_channelID) {
+  if (s_activeChatChannel.m_channelID != newChannelInfo->m_channelID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x435,
                        ASSERT_TYPE_ASSERT,
@@ -8028,37 +8069,37 @@ GameBattles_ChatChannelUpdate
   Com_Printf(0x19,
              "GAMEBATTLES: Updating chat channel info.  Host xuid: (%zu), num subscribers: %u, data version: %u.\n"
             );
-  s_activeChatChannel.m_adminID = param_2->m_adminID;
-  s_activeChatChannel.m_numSubscribers = param_2->m_numSubscribers;
-  s_activeChatChannel.m_dataVersion = param_2->m_dataVersion;
+  s_activeChatChannel.m_adminID = newChannelInfo->m_adminID;
+  s_activeChatChannel.m_numSubscribers = newChannelInfo->m_numSubscribers;
+  s_activeChatChannel.m_dataVersion = newChannelInfo->m_dataVersion;
   XUID::FromUniversalId((ulong64)&local_40);
   XVar3 = Live_GetXuid((int)local_38);
   bVar1 = XUID::operator==(&local_40,(XUID *)XVar3.m_id);
   if (bVar1) {
-    GVar2 = GameBattles_GetMatchJoinState(param_1);
+    GVar2 = GameBattles_GetMatchJoinState(controllerIndex);
     if (GVar2 != HOST) {
       Com_Printf(0x19,
                  "GAMEBATTLES(%i): Chat channel host left, and I am the new host. Clearing old host info.\n"
                 );
       memset(&s_hostInfo,0,0x78);
-      SetMatchJoinState(param_1,HOST);
+      SetMatchJoinState(controllerIndex,HOST);
       DB_HASH_INTERNAL("GameBattles_ChatChannelUpdate",1,0x2f63da4c8601e926);
       pcVar4 = va("e %zu 2");
-      GameBattles_TraceState(param_1,pcVar4,(char *)0x0);
+      GameBattles_TraceState(controllerIndex,pcVar4,(char *)0x0);
     }
     s_lobbyInfo.isValidLobby = true;
   }
   else {
     local_40.m_id = s_hostInfo.xuid.m_id;
     bVar1 = XUID::operator==(&local_res10,&local_40);
-    if ((bVar1) && (!param_4)) {
+    if ((bVar1) && (!userAdded)) {
       Com_Printf(0x19,
                  "GAMEBATTLES(%i): Chat channel host (%zu) removed.  Clearing current host info and awaiting new host info.\n"
                 );
       memset(&s_hostInfo,0,0x78);
       DB_HASH_INTERNAL("GameBattles_ChatChannelUpdate",1,0x2f63da4c8601e926);
       pcVar4 = va("e %zu 3");
-      GameBattles_TraceState(param_1,pcVar4,(char *)0x0);
+      GameBattles_TraceState(controllerIndex,pcVar4,(char *)0x0);
     }
   }
   XVar3 = XUID::FromUInt64((ulong64)local_38);
@@ -8073,12 +8114,12 @@ GameBattles_ChatChannelUpdate
 void __cdecl Dev_ForceStartMatch_f(void)
 
 {
-  char *pcVar1;
+  char *hint;
   
   s_requestStartMatch = true;
   DB_HASH_INTERNAL("GameBattles_OnStartMatch",1,0x2f63da4c8601e926);
-  pcVar1 = va("a %zu s");
-  GameBattles_TraceState(0,pcVar1,(char *)0x0);
+  hint = va("a %zu s");
+  GameBattles_TraceState(0,hint,(char *)0x0);
   return;
 }
 
@@ -8175,15 +8216,15 @@ void __cdecl Dev_CreateOrJoinLobby_f(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  uint uVar3;
+  uint controllerIndex;
   
   iVar2 = Cmd_Argc();
   if (iVar2 != 2) {
     Com_Printf(0,"gamebattle_join_lobby requires controllerIndex\n");
     return;
   }
-  uVar3 = Cmd_ArgInt(1);
-  if (7 < uVar3) {
+  controllerIndex = Cmd_ArgInt(1);
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xcf1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -8210,8 +8251,8 @@ void __cdecl Dev_CreateOrJoinLobby_f(void)
               );
     return;
   }
-  SetMatchJoinState(uVar3,IDLE);
-  if (7 < uVar3) {
+  SetMatchJoinState(controllerIndex,IDLE);
+  if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xd02,
                        ASSERT_TYPE_ASSERT,
@@ -8220,7 +8261,7 @@ void __cdecl Dev_CreateOrJoinLobby_f(void)
                        "controllerIndex doesn\'t index ARRAY_COUNT( s_requestJoinMatch )\n\t%i not in [0, %i)"
                       );
   }
-  s_requestJoinMatch[(int)uVar3] = true;
+  s_requestJoinMatch[(int)controllerIndex] = true;
   return;
 }
 
@@ -8252,7 +8293,7 @@ void __cdecl Dev_GetMatchHistory_f(void)
 {
   int iVar1;
   int iVar2;
-  uint uVar3;
+  uint matchId;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
@@ -8262,8 +8303,8 @@ void __cdecl Dev_GetMatchHistory_f(void)
   iVar1 = Cmd_ArgInt(1);
   iVar2 = Cmd_Argc();
   if (iVar2 == 3) {
-    uVar3 = Cmd_ArgInt(2);
-    GameBattles_RefreshMatchHistory(iVar1,uVar3);
+    matchId = Cmd_ArgInt(2);
+    GameBattles_RefreshMatchHistory(iVar1,matchId);
     return;
   }
   GameBattles_RefreshMatchHistory(iVar1,s_currentMatchId);
@@ -8438,7 +8479,7 @@ void __cdecl LoadMLGMapping(void)
 // 140B98940  MapGameBattleGametypeToString  (online/mlg_gamebattles.cpp:3921)
 // global s_mlgGameMappingLoaded 149f08f02 HighGlobal bool (1)
 
-char * __cdecl MapGameBattleGametypeToString(GameBattleGametype param_1)
+char * __cdecl MapGameBattleGametypeToString(GameBattleGametype gametype)
 
 {
   GameBattleGametype *pGVar1;
@@ -8450,8 +8491,8 @@ char * __cdecl MapGameBattleGametypeToString(GameBattleGametype param_1)
   uVar2 = 0;
   pGVar1 = &gametypeNameMap[0].gametypeIndex;
   do {
-    if (param_1.id == pGVar1->id) {
-      if (uVar2 != param_1.id - 1U) {
+    if (gametype.id == pGVar1->id) {
+      if (uVar2 != gametype.id - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xf5b
                            ,ASSERT_TYPE_ASSERT,"(i == gametype.id - 1)","%s");
@@ -8493,19 +8534,19 @@ void __cdecl LUI_DataBindingMLG_UpdateMLG(void)
   ushort uVar6;
   ushort uVar7;
   int iVar8;
-  uint uVar9;
-  GameBattleScheduleState GVar10;
-  uint uVar11;
+  uint controllerIndex;
+  GameBattleScheduleState GVar9;
+  uint uVar10;
+  GameBattleMatch *pGVar11;
   GameBattleMatch *pGVar12;
-  GameBattleMatch *pGVar13;
-  char *pcVar14;
-  byte *pbVar15;
-  uint uVar16;
-  GameBattleMatchJoinState GVar17;
-  GameBattleMatchHistoryState GVar18;
-  int iVar19;
-  int iVar20;
-  uint uVar21;
+  char *newValue;
+  byte *pbVar13;
+  uint uVar14;
+  GameBattleMatchJoinState newValue_00;
+  GameBattleMatchHistoryState GVar15;
+  int iVar16;
+  int iVar17;
+  uint matchIndex;
   undefined1 auStackY_108 [32];
   char local_b8 [64];
   char local_78 [64];
@@ -8525,26 +8566,26 @@ void __cdecl LUI_DataBindingMLG_UpdateMLG(void)
     uVar4 = LUI_Model_GetGlobalModel();
     uVar4 = LUI_Model_CreateModelFromPath(uVar4,"frontEnd.mlg");
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"matches");
-    uVar9 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    if (7 < uVar9) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0xfa3,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    GVar10 = GameBattles_GetScheduleState(uVar9);
-    if ((GVar10 == UNAVAILABLE) && (s_requestScheduleRefresh[(int)uVar9] == false)) {
-      GameBattles_RefreshSchedule(uVar9);
+    GVar9 = GameBattles_GetScheduleState(controllerIndex);
+    if ((GVar9 == UNAVAILABLE) && (s_requestScheduleRefresh[(int)controllerIndex] == false)) {
+      GameBattles_RefreshSchedule(controllerIndex);
     }
-    uVar11 = GameBattles_GetScheduleMatchCount(uVar9);
+    uVar10 = GameBattles_GetScheduleMatchCount(controllerIndex);
     iVar8 = 0;
-    uVar21 = 0;
-    if (uVar11 != 0) {
+    matchIndex = 0;
+    if (uVar10 != 0) {
       iVar8 = 0;
       do {
-        pGVar12 = GetMatch(uVar9,uVar21);
-        if (7 < uVar9) {
+        pGVar11 = GetMatch(controllerIndex,matchIndex);
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x306,ASSERT_TYPE_ASSERT,
@@ -8552,82 +8593,82 @@ void __cdecl LUI_DataBindingMLG_UpdateMLG(void)
                              "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                             );
         }
-        pGVar13 = GetMatchById(uVar9,pGVar12->matchId);
-        if (pGVar13 == (GameBattleMatch *)0x0) {
-          GVar18 = UNAVAILABLE;
+        pGVar12 = GetMatchById(controllerIndex,pGVar11->matchId);
+        if (pGVar12 == (GameBattleMatch *)0x0) {
+          GVar15 = UNAVAILABLE;
 LAB_140b9737f:
           if (s_currentMatchHistoryRetrievalId == 0) {
-            GameBattles_RefreshMatchHistory(uVar9,pGVar12->matchId);
+            GameBattles_RefreshMatchHistory(controllerIndex,pGVar11->matchId);
           }
         }
         else {
-          GVar18 = pGVar13->matchHistoryState;
-          if (GVar18 == UNAVAILABLE) goto LAB_140b9737f;
+          GVar15 = pGVar12->matchHistoryState;
+          if (GVar15 == UNAVAILABLE) goto LAB_140b9737f;
         }
-        uVar2 = pGVar12->gameCount;
-        iVar19 = 0;
-        iVar20 = 0;
-        uVar16 = 0;
+        uVar2 = pGVar11->gameCount;
+        iVar16 = 0;
+        iVar17 = 0;
+        uVar14 = 0;
         if (uVar2 != 0) {
-          pbVar15 = &pGVar12->games[0].field_0x10;
-          iVar20 = 0;
+          pbVar13 = &pGVar11->games[0].field_0x10;
+          iVar17 = 0;
           do {
-            bVar1 = *pbVar15;
+            bVar1 = *pbVar13;
             if ((bVar1 & 1) != 0) {
               if ((bVar1 & 4) != 0) goto LAB_140b974c9;
               if ((bVar1 & 2) == 0) {
-                iVar20 = iVar20 + 1;
+                iVar17 = iVar17 + 1;
               }
               else {
-                iVar19 = iVar19 + 1;
+                iVar16 = iVar16 + 1;
               }
             }
-            uVar16 = uVar16 + 1;
-            pbVar15 = pbVar15 + 0x14;
-          } while (uVar16 < uVar2);
+            uVar14 = uVar14 + 1;
+            pbVar13 = pbVar13 + 0x14;
+          } while (uVar14 < uVar2);
         }
-        if (((iVar19 <= (int)(uVar2 >> 1)) && (iVar20 <= (int)(uVar2 >> 1))) &&
-           (GVar18 == AVAILABLE)) {
+        if (((iVar16 <= (int)(uVar2 >> 1)) && (iVar17 <= (int)(uVar2 >> 1))) &&
+           (GVar15 == AVAILABLE)) {
           Com_sprintf(local_b8,0x40,"%i");
           uVar6 = LUI_Model_CreateModelFromPath(uVar5,local_b8);
           uVar7 = LUI_Model_CreateModelFromPath(uVar6,"matchId");
           Com_sprintf(local_78,0x40,"%i");
           LUI_Model_SetString(uVar7,local_78);
           uVar7 = LUI_Model_CreateModelFromPath(uVar6,"matchTime");
-          pcVar14 = va("%u");
-          LUI_Model_SetString(uVar7,pcVar14);
+          newValue = va("%u");
+          LUI_Model_SetString(uVar7,newValue);
           uVar6 = LUI_Model_CreateModelFromPath(uVar6,"gameCount");
-          LUI_Model_SetInt(uVar6,pGVar12->gameCount);
-          s_luiMatchId2 = pGVar12->matchId;
+          LUI_Model_SetInt(uVar6,pGVar11->gameCount);
+          s_luiMatchId2 = pGVar11->matchId;
           iVar8 = iVar8 + 1;
-          s_luiGameCount = (schar)pGVar12->gameCount;
-          s_luiMatchTime = pGVar12->matchTimeUTC;
+          s_luiGameCount = (schar)pGVar11->gameCount;
+          s_luiMatchTime = pGVar11->matchTimeUTC;
         }
 LAB_140b974c9:
-        uVar21 = uVar21 + 1;
-      } while (uVar21 < uVar11);
+        matchIndex = matchIndex + 1;
+      } while (matchIndex < uVar10);
     }
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"gameInProgress");
     LUI_Model_SetBool(uVar5,s_lobbyInfo.inGame);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"count");
     LUI_Model_SetInt(uVar5,iVar8);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"matchJoinState");
-    if (7 < uVar9) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3a1,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                          "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                         );
     }
-    GVar17 = IDLE;
+    newValue_00 = IDLE;
     if (s_requestLeaveMatchLobby == false) {
-      GVar17 = s_matchJoinState[(int)uVar9];
+      newValue_00 = s_matchJoinState[(int)controllerIndex];
     }
-    LUI_Model_SetInt(uVar5,GVar17);
+    LUI_Model_SetInt(uVar5,newValue_00);
     uVar4 = LUI_Model_CreateModelFromPath(uVar4,"isLocalCommitReady");
-    LUI_Model_SetBool(uVar4,s_partyLocalCommitReady[(int)uVar9]);
+    LUI_Model_SetBool(uVar4,s_partyLocalCommitReady[(int)controllerIndex]);
     s_luiGameInProgress = s_lobbyInfo.inGame;
-    if (7 < uVar9) {
+    if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x3a1,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
@@ -8636,9 +8677,9 @@ LAB_140b974c9:
     }
     s_luiJoinState = '\0';
     if (s_requestLeaveMatchLobby == false) {
-      s_luiJoinState = (schar)s_matchJoinState[(int)uVar9];
+      s_luiJoinState = (schar)s_matchJoinState[(int)controllerIndex];
     }
-    s_luiCommitReady = s_partyLocalCommitReady[(int)uVar9];
+    s_luiCommitReady = s_partyLocalCommitReady[(int)controllerIndex];
   }
   return;
 }
@@ -8656,21 +8697,21 @@ void __cdecl Dev_SetMatchId_f(void)
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  PartyData *pPVar4;
+  uint matchId;
+  PartyData *party;
   
   iVar2 = Cmd_Argc();
   if (iVar2 != 2) {
     Com_Printf(0,"gamebattle_set_matchid requires matchid\n");
     return;
   }
-  uVar3 = Cmd_ArgInt(1);
+  matchId = Cmd_ArgInt(1);
   Com_Printf(0x20019,"GAMEBATTLES: Setting matchId to (%u).\n");
-  s_currentMatchId = uVar3;
+  s_currentMatchId = matchId;
   bVar1 = Lobby_AreWeHost();
   if (bVar1) {
-    pPVar4 = Lobby_GetPartyData();
-    PartyHost_SetGameBattlesMatchId(pPVar4,uVar3);
+    party = Lobby_GetPartyData();
+    PartyHost_SetGameBattlesMatchId(party,matchId);
     return;
   }
   return;
@@ -8693,15 +8734,15 @@ bool __cdecl GameBattles_GetLobbyCommitReadyStatus(void)
   uint *puVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
+  uint matchIndex;
   
   if (s_currentMatchId == 0) {
     return false;
   }
   puVar5 = &s_lobbyInfo.members[0].mlgId;
-  uVar8 = 0;
-  uVar6 = uVar8;
-  uVar7 = uVar8;
+  matchIndex = 0;
+  uVar6 = matchIndex;
+  uVar7 = matchIndex;
   do {
     bVar2 = XUID::IsValid((XUID *)(puVar5 + -4));
     if ((((bVar2) && (*(ulong64 *)(puVar5 + -2) != 0)) && (*puVar5 != 0)) &&
@@ -8727,16 +8768,16 @@ bool __cdecl GameBattles_GetLobbyCommitReadyStatus(void)
         return false;
       }
       do {
-        pGVar4 = GetMatch(uVar7,uVar8);
+        pGVar4 = GetMatch(uVar7,matchIndex);
         if (uVar1 == pGVar4->matchId) {
-          if (uVar8 == 0xffffffff) {
+          if (matchIndex == 0xffffffff) {
             return false;
           }
-          pGVar4 = GetMatch(uVar7,uVar8);
+          pGVar4 = GetMatch(uVar7,matchIndex);
           return pGVar4->teams[1].playerCount + pGVar4->teams[0].playerCount <= uVar6;
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar3);
+        matchIndex = matchIndex + 1;
+      } while (matchIndex < uVar3);
       return false;
     }
   }
@@ -8750,7 +8791,8 @@ bool __cdecl GameBattles_GetLobbyCommitReadyStatus(void)
 // global DVARINT_party_minplayers 14cdca138 HighGlobal dvar_t * (8)
 // global DVARINT_party_maxplayers 14cdca140 HighGlobal dvar_t * (8)
 
-void __cdecl GameBattles_SetupMatchmakingParams(OmniscientMatchmakingParams *param_1,int param_2)
+void __cdecl
+GameBattles_SetupMatchmakingParams(OmniscientMatchmakingParams *outParams,int localControllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -8758,7 +8800,7 @@ void __cdecl GameBattles_SetupMatchmakingParams(OmniscientMatchmakingParams *par
   uint uVar3;
   GameBattleMatch *pGVar4;
   
-  param_1->m_localControllerIndex = param_2;
+  outParams->m_localControllerIndex = localControllerIndex;
   pdVar1 = DVARINT_gamebattle_playlist_id;
   if (DVARINT_gamebattle_playlist_id == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8767,24 +8809,24 @@ void __cdecl GameBattles_SetupMatchmakingParams(OmniscientMatchmakingParams *par
   }
   Dvar_CheckFrontendServerThread(DVARINT_gamebattle_playlist_id);
   iVar2 = Playlist_GetPlaylistNumForId((pdVar1->current).integer);
-  Live_SetPlaylistNum(param_2,iVar2);
+  Live_SetPlaylistNum(localControllerIndex,iVar2);
   iVar2 = Playlist_GetPlaylistIdForNum(selectedPlaylist);
-  param_1->m_playlistId = iVar2;
-  param_1->m_playlistCategory = -1;
+  outParams->m_playlistId = iVar2;
+  outParams->m_playlistCategory = -1;
   uVar3 = GetProtocolVersion();
-  param_1->m_netcodeVersion = uVar3;
+  outParams->m_netcodeVersion = uVar3;
   uVar3 = Playlist_GetVersionNumber();
-  param_1->m_playlistVersion = uVar3;
-  param_1->m_gameType = eGAME_TYPE_MULTIPLAYER;
-  uVar3 = GameBattles_GetCurrentMatchIndex(param_2);
+  outParams->m_playlistVersion = uVar3;
+  outParams->m_gameType = eGAME_TYPE_MULTIPLAYER;
+  uVar3 = GameBattles_GetCurrentMatchIndex(localControllerIndex);
   if (uVar3 != 0xffffffff) {
-    pGVar4 = GetMatch(param_2,uVar3);
+    pGVar4 = GetMatch(localControllerIndex,uVar3);
     uVar3 = pGVar4->totalPlayerCount;
     if (0 < (int)uVar3) {
-      param_1->m_minPlayerNeeded = 1;
-      param_1->m_maxPlayers = uVar3;
+      outParams->m_minPlayerNeeded = 1;
+      outParams->m_maxPlayers = uVar3;
       Dvar_SetInt_Internal(DVARINT_party_minplayers,1);
-      Dvar_SetInt_Internal(DVARINT_party_maxplayers,param_1->m_maxPlayers);
+      Dvar_SetInt_Internal(DVARINT_party_maxplayers,outParams->m_maxPlayers);
       return;
     }
   }
@@ -8842,7 +8884,8 @@ UI_LiveDialogState __cdecl GameBattles_GetDesiredDialog(void)
 
 void __cdecl
 GameBattles_CreateChannelPlayerModel
-          (GameBattlePlayer *param_1,team_t param_2,int param_3,ushort param_4,PartyData *param_5)
+          (GameBattlePlayer *currentPlayer,team_t team,int memberIndex,ushort memberModel,
+          PartyData *partyData)
 
 {
   bool bVar1;
@@ -8851,13 +8894,13 @@ GameBattles_CreateChannelPlayerModel
   bool bVar4;
   ClientPlatform CVar5;
   ushort uVar6;
-  ushort uVar7;
-  int iVar8;
-  ulong64 *puVar9;
-  XUID XVar10;
-  char *pcVar11;
+  ushort nodeIndex;
+  int iVar7;
+  ulong64 *puVar8;
+  XUID xuid;
+  char *newValue;
   undefined7 in_register_00000011;
-  int iVar12;
+  int iVar9;
   undefined1 auStackY_a8 [32];
   XUID local_78;
   XUID local_70;
@@ -8865,23 +8908,23 @@ GameBattles_CreateChannelPlayerModel
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  puVar9 = &s_lobbyInfo.members[0].platformId;
-  iVar12 = 0;
+  puVar8 = &s_lobbyInfo.members[0].platformId;
+  iVar9 = 0;
   do {
-    local_70.m_id._0_4_ = param_3;
-    if (*puVar9 == param_1->platformId) {
-      if (iVar12 != -1) {
-        local_78.m_id = s_lobbyInfo.members[iVar12].xuid.m_id;
-        iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-        XVar10 = Live_GetXuid((int)local_68);
-        bVar3 = XUID::operator==(&local_78,(XUID *)XVar10.m_id);
-        if ((bVar3) && (s_partyLocalCommitReady[iVar8] != false)) {
+    local_70.m_id._0_4_ = memberIndex;
+    if (*puVar8 == currentPlayer->platformId) {
+      if (iVar9 != -1) {
+        local_78.m_id = s_lobbyInfo.members[iVar9].xuid.m_id;
+        iVar7 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+        xuid = Live_GetXuid((int)local_68);
+        bVar3 = XUID::operator==(&local_78,(XUID *)xuid.m_id);
+        if ((bVar3) && (s_partyLocalCommitReady[iVar7] != false)) {
           bVar2 = true;
         }
         else {
           bVar2 = false;
         }
-        if ((bVar3) && (s_localInputIsGamepad[iVar8] != false)) {
+        if ((bVar3) && (s_localInputIsGamepad[iVar7] != false)) {
           bVar1 = true;
         }
         else {
@@ -8889,32 +8932,32 @@ GameBattles_CreateChannelPlayerModel
         }
         bVar4 = XUID::IsValid(&local_78);
         if (bVar4) {
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"memberIndex");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"memberIndex");
           LUI_Model_SetInt(uVar6,(int)local_70.m_id);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"xuid");
-          pcVar11 = XUID::ToString(&local_78);
-          LUI_Model_SetString(uVar6,pcVar11);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"isLobbyHost");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"xuid");
+          newValue = XUID::ToString(&local_78);
+          LUI_Model_SetString(uVar6,newValue);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"isLobbyHost");
           XUID::FromUniversalId((ulong64)&local_70);
           bVar4 = XUID::operator==(&local_70,&local_78);
           LUI_Model_SetBool(uVar6,bVar4);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"platformId");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"platformId");
           Com_sprintf<21>((char (*) [21])local_68,"%zu");
           LUI_Model_SetString(uVar6,local_68);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"controllerIndex");
-          iVar8 = Live_GetPortForLocalXUID(local_78);
-          LUI_Model_SetInt(uVar6,iVar8);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"gamertag");
-          uVar7 = LUI_Model_CreateModelFromPath(param_4,"missingGamertag");
-          LUI_Model_SetBool(uVar7,true);
-          LUI_Model_SetString(uVar6,param_1->gamertag);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"team");
-          iVar8 = (int)CONCAT71(in_register_00000011,param_2);
-          LUI_Model_SetInt(uVar6,iVar8);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"squad");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"controllerIndex");
+          iVar7 = Live_GetPortForLocalXUID(local_78);
+          LUI_Model_SetInt(uVar6,iVar7);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"gamertag");
+          nodeIndex = LUI_Model_CreateModelFromPath(memberModel,"missingGamertag");
+          LUI_Model_SetBool(nodeIndex,true);
+          LUI_Model_SetString(uVar6,currentPlayer->gamertag);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"team");
+          iVar7 = (int)CONCAT71(in_register_00000011,team);
+          LUI_Model_SetInt(uVar6,iVar7);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"squad");
           LUI_Model_SetInt(uVar6,-1);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"desiredTeam");
-          LUI_Model_SetInt(uVar6,iVar8);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"desiredTeam");
+          LUI_Model_SetInt(uVar6,iVar7);
           local_68[0] = '\0';
           local_68[1] = '\0';
           local_68[2] = '\0';
@@ -8927,38 +8970,38 @@ GameBattles_CreateChannelPlayerModel
           local_68[9] = '\0';
           local_68[10] = '\0';
           local_68[0xb] = '\0';
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"clanTag");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"clanTag");
           LUI_Model_SetString(uVar6,local_68);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"isMyPlayer");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"isMyPlayer");
           LUI_Model_SetBool(uVar6,bVar3);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"microphoneState");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"microphoneState");
           LUI_Model_SetInt(uVar6,0);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"usingGamepad");
-          if ((s_lobbyInfo.members[iVar12].usingGamepad != '\0') || (bVar1)) {
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"usingGamepad");
+          if ((s_lobbyInfo.members[iVar9].usingGamepad != '\0') || (bVar1)) {
             bVar3 = true;
           }
           else {
             bVar3 = false;
           }
           LUI_Model_SetBool(uVar6,bVar3);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"isCrossplayPlayer");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"isCrossplayPlayer");
           CVar5 = GetClientPlatform();
-          LUI_Model_SetBool(uVar6,s_lobbyInfo.members[iVar12].platformType != CVar5);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"presencePlatform");
-          LUI_Model_SetInt(uVar6,(int)(char)s_lobbyInfo.members[iVar12].platformType);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"followersCount");
+          LUI_Model_SetBool(uVar6,s_lobbyInfo.members[iVar9].platformType != CVar5);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"presencePlatform");
+          LUI_Model_SetInt(uVar6,(int)(char)s_lobbyInfo.members[iVar9].platformType);
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"followersCount");
           LUI_Model_SetInt(uVar6,0);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"commitReady");
-          if ((s_lobbyInfo.members[iVar12].isReady != '\0') || (bVar2)) {
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"commitReady");
+          if ((s_lobbyInfo.members[iVar9].isReady != '\0') || (bVar2)) {
             bVar3 = true;
           }
           else {
             bVar3 = false;
           }
           LUI_Model_SetBool(uVar6,bVar3);
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"inGame");
-          LUI_Model_SetBool(uVar6,s_lobbyInfo.members[iVar12].inGame != '\0');
-          uVar6 = LUI_Model_CreateModelFromPath(param_4,"isPlaceHolderPlayer");
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"inGame");
+          LUI_Model_SetBool(uVar6,s_lobbyInfo.members[iVar9].inGame != '\0');
+          uVar6 = LUI_Model_CreateModelFromPath(memberModel,"isPlaceHolderPlayer");
           LUI_Model_SetBool(uVar6,false);
           return;
         }
@@ -8968,9 +9011,9 @@ GameBattles_CreateChannelPlayerModel
       }
       break;
     }
-    iVar12 = iVar12 + 1;
-    puVar9 = puVar9 + 4;
-  } while ((longlong)puVar9 < 0x149f085c0);
+    iVar9 = iVar9 + 1;
+    puVar8 = puVar8 + 4;
+  } while ((longlong)puVar8 < 0x149f085c0);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x106d,
                      ASSERT_TYPE_ASSERT,"(memberIdx != (-1))","%s");
@@ -8986,44 +9029,45 @@ GameBattles_CreateChannelPlayerModel
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-GameBattles_CreateFakePlayer(GameBattlePlayer *param_1,team_t param_2,int param_3,ushort param_4)
+GameBattles_CreateFakePlayer
+          (GameBattlePlayer *currentPlayer,team_t team,int memberIndex,ushort memberModel)
 
 {
   ulong64 uVar1;
   ushort uVar2;
-  ushort uVar3;
-  ulong64 uVar4;
-  ulong64 *puVar5;
-  int iVar6;
+  ushort nodeIndex;
+  ulong64 uVar3;
+  ulong64 *puVar4;
+  int iVar5;
   undefined7 in_register_00000011;
-  bool bVar7;
+  bool newValue;
   undefined1 auStack_68 [32];
   char local_48 [24];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"memberIndex");
-  LUI_Model_SetInt(uVar2,param_3);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"xuid");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"memberIndex");
+  LUI_Model_SetInt(uVar2,memberIndex);
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"xuid");
   LUI_Model_SetString(uVar2,"0");
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"isLobbyHost");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"isLobbyHost");
   LUI_Model_SetBool(uVar2,false);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"platformId");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"platformId");
   Com_sprintf<21>((char (*) [21])local_48,"%zu");
   LUI_Model_SetString(uVar2,local_48);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"controllerIndex");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"controllerIndex");
   LUI_Model_SetInt(uVar2,-1);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"gamertag");
-  uVar3 = LUI_Model_CreateModelFromPath(param_4,"missingGamertag");
-  LUI_Model_SetBool(uVar3,true);
-  LUI_Model_SetString(uVar2,param_1->gamertag);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"team");
-  iVar6 = (int)CONCAT71(in_register_00000011,param_2);
-  LUI_Model_SetInt(uVar2,iVar6);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"squad");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"gamertag");
+  nodeIndex = LUI_Model_CreateModelFromPath(memberModel,"missingGamertag");
+  LUI_Model_SetBool(nodeIndex,true);
+  LUI_Model_SetString(uVar2,currentPlayer->gamertag);
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"team");
+  iVar5 = (int)CONCAT71(in_register_00000011,team);
+  LUI_Model_SetInt(uVar2,iVar5);
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"squad");
   LUI_Model_SetInt(uVar2,-1);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"desiredTeam");
-  LUI_Model_SetInt(uVar2,iVar6);
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"desiredTeam");
+  LUI_Model_SetInt(uVar2,iVar5);
   local_48[0] = '\0';
   local_48[1] = '\0';
   local_48[2] = '\0';
@@ -9036,43 +9080,43 @@ GameBattles_CreateFakePlayer(GameBattlePlayer *param_1,team_t param_2,int param_
   local_48[9] = '\0';
   local_48[10] = '\0';
   local_48[0xb] = '\0';
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"clanTag");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"clanTag");
   LUI_Model_SetString(uVar2,local_48);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"presencePlatform");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"presencePlatform");
   LUI_Model_SetInt(uVar2,0);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"isMyPlayer");
-  puVar5 = &s_lobbyInfo.members[0].platformId;
-  iVar6 = 0;
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"isMyPlayer");
+  puVar4 = &s_lobbyInfo.members[0].platformId;
+  iVar5 = 0;
   do {
-    if (*puVar5 == param_1->platformId) {
-      if (iVar6 != -1) {
-        uVar1 = s_lobbyInfo.members[iVar6].platformId;
-        iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-        uVar4 = Live_GetPlatformUserId(iVar6);
-        bVar7 = uVar1 == uVar4;
+    if (*puVar4 == currentPlayer->platformId) {
+      if (iVar5 != -1) {
+        uVar1 = s_lobbyInfo.members[iVar5].platformId;
+        iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+        uVar3 = Live_GetPlatformUserId(iVar5);
+        newValue = uVar1 == uVar3;
         goto LAB_140b8d996;
       }
       break;
     }
-    iVar6 = iVar6 + 1;
-    puVar5 = puVar5 + 4;
-  } while ((longlong)puVar5 < 0x149f085c0);
-  bVar7 = false;
+    iVar5 = iVar5 + 1;
+    puVar4 = puVar4 + 4;
+  } while ((longlong)puVar4 < 0x149f085c0);
+  newValue = false;
 LAB_140b8d996:
-  LUI_Model_SetBool(uVar2,bVar7);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"microphoneState");
+  LUI_Model_SetBool(uVar2,newValue);
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"microphoneState");
   LUI_Model_SetInt(uVar2,0);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"usingGamepad");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"usingGamepad");
   LUI_Model_SetBool(uVar2,false);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"isCrossplayPlayer");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"isCrossplayPlayer");
   LUI_Model_SetBool(uVar2,false);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"followersCount");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"followersCount");
   LUI_Model_SetInt(uVar2,0);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"commitReady");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"commitReady");
   LUI_Model_SetBool(uVar2,false);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"inGame");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"inGame");
   LUI_Model_SetBool(uVar2,false);
-  uVar2 = LUI_Model_CreateModelFromPath(param_4,"isPlaceHolderPlayer");
+  uVar2 = LUI_Model_CreateModelFromPath(memberModel,"isPlaceHolderPlayer");
   LUI_Model_SetBool(uVar2,true);
   return;
 }
@@ -9089,37 +9133,38 @@ LAB_140b8d996:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-GameBattles_PushPartyMembersToModel(PartyData *param_1,ushort param_2,int *param_3,int *param_4)
+GameBattles_PushPartyMembersToModel
+          (PartyData *partyData,ushort baseModel,int *partyMemberOrder,int *teamCount)
 
 {
   uint uVar1;
-  int iVar2;
-  ulong64 uVar3;
-  GameBattlePlayer *pGVar4;
-  undefined1 auVar5 [16];
-  ushort uVar6;
-  int iVar7;
-  uint uVar8;
-  uint uVar9;
-  GameBattleMatch *pGVar10;
-  GameBattleMatch *pGVar11;
-  ulong64 *puVar12;
+  int memberIndex;
+  ulong64 uVar2;
+  GameBattlePlayer *currentPlayer;
+  undefined1 auVar3 [16];
+  ushort uVar4;
+  int iVar5;
+  uint uVar6;
+  uint uVar7;
+  GameBattleMatch *pGVar8;
+  GameBattleMatch *pGVar9;
+  ulong64 *puVar10;
+  ulonglong uVar11;
+  uint uVar12;
   ulonglong uVar13;
   uint uVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  int iVar17;
-  int *piVar18;
-  longlong lVar19;
-  uint *puVar20;
+  int iVar15;
+  int *piVar16;
+  longlong lVar17;
+  uint *puVar18;
+  ulonglong uVar19;
+  ulonglong uVar20;
   ulonglong uVar21;
   ulonglong uVar22;
   ulonglong uVar23;
   ulonglong uVar24;
-  ulonglong uVar25;
-  ulonglong uVar26;
-  int iVar27;
-  bool bVar28;
+  int iVar25;
+  bool bVar26;
   undefined1 auStackY_a68 [32];
   int local_9e8 [200];
   longlong local_6c8 [200];
@@ -9127,144 +9172,145 @@ GameBattles_PushPartyMembersToModel(PartyData *param_1,ushort param_2,int *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a68;
-  iVar7 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  pGVar10 = GetMatchById(iVar7,s_currentMatchId);
-  if (pGVar10 == (GameBattleMatch *)0x0) {
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"GameBattlesTeamRosterAxisCount");
-    LUI_Model_SetInt(uVar6,0);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"GameBattlesTeamRosterAlliesCount");
-    uVar16 = 0;
+  iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  pGVar8 = GetMatchById(iVar5,s_currentMatchId);
+  if (pGVar8 == (GameBattleMatch *)0x0) {
+    uVar4 = LUI_Model_CreateModelFromPath(baseModel,"GameBattlesTeamRosterAxisCount");
+    LUI_Model_SetInt(uVar4,0);
+    uVar4 = LUI_Model_CreateModelFromPath(baseModel,"GameBattlesTeamRosterAlliesCount");
+    uVar14 = 0;
   }
   else {
-    piVar18 = param_3 + 8;
-    uVar24 = 0;
-    uVar16 = 8;
-    uVar22 = uVar24;
+    piVar16 = partyMemberOrder + 8;
+    uVar22 = 0;
+    uVar14 = 8;
+    uVar20 = uVar22;
     do {
-      auVar5 = vpshufd_avx(ZEXT416((uint)uVar22),0);
-      piVar18[-8] = auVar5._0_4_;
-      piVar18[-7] = auVar5._4_4_ + 1;
-      piVar18[-6] = auVar5._8_4_ + 2;
-      piVar18[-5] = auVar5._12_4_ + 3;
-      auVar5 = vpshufd_avx(ZEXT416(uVar16 - 4),0);
-      piVar18[-4] = auVar5._0_4_;
-      piVar18[-3] = auVar5._4_4_ + 1;
-      piVar18[-2] = auVar5._8_4_ + 2;
-      piVar18[-1] = auVar5._12_4_ + 3;
-      auVar5 = vpshufd_avx(ZEXT416(uVar16),0);
-      *piVar18 = auVar5._0_4_;
-      piVar18[1] = auVar5._4_4_ + 1;
-      piVar18[2] = auVar5._8_4_ + 2;
-      piVar18[3] = auVar5._12_4_ + 3;
-      uVar14 = (uint)uVar22 + 0x10;
-      uVar22 = (ulonglong)uVar14;
-      auVar5 = vpshufd_avx(ZEXT416(uVar16 + 4),0);
-      uVar16 = uVar16 + 0x10;
-      piVar18[4] = auVar5._0_4_;
-      piVar18[5] = auVar5._4_4_ + 1;
-      piVar18[6] = auVar5._8_4_ + 2;
-      piVar18[7] = auVar5._12_4_ + 3;
-      piVar18 = piVar18 + 0x10;
-    } while ((int)uVar16 < 200);
-    if ((int)uVar14 < 200) {
-      piVar18 = param_3 + (int)uVar14;
+      auVar3 = vpshufd_avx(ZEXT416((uint)uVar20),0);
+      piVar16[-8] = auVar3._0_4_;
+      piVar16[-7] = auVar3._4_4_ + 1;
+      piVar16[-6] = auVar3._8_4_ + 2;
+      piVar16[-5] = auVar3._12_4_ + 3;
+      auVar3 = vpshufd_avx(ZEXT416(uVar14 - 4),0);
+      piVar16[-4] = auVar3._0_4_;
+      piVar16[-3] = auVar3._4_4_ + 1;
+      piVar16[-2] = auVar3._8_4_ + 2;
+      piVar16[-1] = auVar3._12_4_ + 3;
+      auVar3 = vpshufd_avx(ZEXT416(uVar14),0);
+      *piVar16 = auVar3._0_4_;
+      piVar16[1] = auVar3._4_4_ + 1;
+      piVar16[2] = auVar3._8_4_ + 2;
+      piVar16[3] = auVar3._12_4_ + 3;
+      uVar12 = (uint)uVar20 + 0x10;
+      uVar20 = (ulonglong)uVar12;
+      auVar3 = vpshufd_avx(ZEXT416(uVar14 + 4),0);
+      uVar14 = uVar14 + 0x10;
+      piVar16[4] = auVar3._0_4_;
+      piVar16[5] = auVar3._4_4_ + 1;
+      piVar16[6] = auVar3._8_4_ + 2;
+      piVar16[7] = auVar3._12_4_ + 3;
+      piVar16 = piVar16 + 0x10;
+    } while ((int)uVar14 < 200);
+    if ((int)uVar12 < 200) {
+      piVar16 = partyMemberOrder + (int)uVar12;
       do {
-        *piVar18 = (int)uVar22;
-        piVar18 = piVar18 + 1;
-        uVar16 = (int)uVar22 + 1;
-        uVar22 = (ulonglong)uVar16;
-      } while ((int)uVar16 < 200);
+        *piVar16 = (int)uVar20;
+        piVar16 = piVar16 + 1;
+        uVar14 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar14;
+      } while ((int)uVar14 < 200);
     }
     memset(local_6c8,0,0x640);
     memset(local_9e8,0,800);
-    uVar16 = pGVar10->teamCount;
-    lVar19 = (longlong)(int)uVar16;
-    iVar7 = uVar16 * 6;
-    if (iVar7 < (int)pGVar10->totalPlayerCount) {
+    uVar14 = pGVar8->teamCount;
+    lVar17 = (longlong)(int)uVar14;
+    iVar5 = uVar14 * 6;
+    if (iVar5 < (int)pGVar8->totalPlayerCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x119a,
                          ASSERT_TYPE_ASSERT,"(int( gbMatch->totalPlayerCount ) <= maxPlayers)","%s")
       ;
     }
-    uVar22 = uVar24;
-    uVar13 = uVar24;
-    uVar21 = uVar24;
-    pGVar11 = pGVar10;
-    if (0 < (int)uVar16) {
+    uVar20 = uVar22;
+    uVar11 = uVar22;
+    uVar19 = uVar22;
+    pGVar9 = pGVar8;
+    if (0 < (int)uVar14) {
       do {
-        pGVar11 = (GameBattleMatch *)&pGVar11->teams[0].playerCount;
-        uVar16 = *(uint *)pGVar11;
-        iVar27 = (int)uVar21;
-        if (0 < (int)uVar16) {
-          puVar20 = (uint *)(param_3 + uVar22);
-          uVar21 = uVar24;
-          uVar23 = uVar24;
-          uVar26 = (longlong)(int)uVar13;
+        pGVar9 = (GameBattleMatch *)&pGVar9->teams[0].playerCount;
+        uVar14 = *(uint *)pGVar9;
+        iVar25 = (int)uVar19;
+        if (0 < (int)uVar14) {
+          puVar18 = (uint *)(partyMemberOrder + uVar20);
+          uVar19 = uVar22;
+          uVar21 = uVar22;
+          uVar24 = (longlong)(int)uVar11;
           do {
-            if (199 < (longlong)uVar22) {
+            if (199 < (longlong)uVar20) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp"
                                  ,0x11a3,ASSERT_TYPE_ASSERT,"(curPlayer < 200)","%s");
             }
-            uVar14 = 0xffffffff;
-            uVar25 = 0xffffffffffffffff;
-            if ((int)uVar23 < (int)uVar16) {
-              *(int *)(((longlong)local_9e8 - (longlong)param_3) + (longlong)puVar20) = iVar27 + 1;
-              uVar3 = *(ulong64 *)(pGVar10->teams[iVar27].players[0].gamertag + (uVar21 - 8));
-              local_6c8[uVar22] =
-                   (longlong)(pGVar10->teams[iVar27].players[0].gamertag + (uVar21 - 0x10));
-              puVar12 = &s_lobbyInfo.members[0].platformId;
-              uVar15 = uVar24;
-              uVar25 = uVar24;
+            uVar12 = 0xffffffff;
+            uVar23 = 0xffffffffffffffff;
+            if ((int)uVar21 < (int)uVar14) {
+              *(int *)(((longlong)local_9e8 - (longlong)partyMemberOrder) + (longlong)puVar18) =
+                   iVar25 + 1;
+              uVar2 = *(ulong64 *)(pGVar8->teams[iVar25].players[0].gamertag + (uVar19 - 8));
+              local_6c8[uVar20] =
+                   (longlong)(pGVar8->teams[iVar25].players[0].gamertag + (uVar19 - 0x10));
+              puVar10 = &s_lobbyInfo.members[0].platformId;
+              uVar13 = uVar22;
+              uVar23 = uVar22;
               do {
-                uVar14 = (uint)uVar15;
-                if (*puVar12 == uVar3) goto LAB_140b91b5f;
-                uVar15 = (ulonglong)(uVar14 + 1);
-                uVar25 = uVar25 + 1;
-                puVar12 = puVar12 + 4;
-              } while ((longlong)puVar12 < 0x149f085c0);
-              uVar14 = 0xffffffff;
-              uVar25 = 0xffffffffffffffff;
+                uVar12 = (uint)uVar13;
+                if (*puVar10 == uVar2) goto LAB_140b91b5f;
+                uVar13 = (ulonglong)(uVar12 + 1);
+                uVar23 = uVar23 + 1;
+                puVar10 = puVar10 + 4;
+              } while ((longlong)puVar10 < 0x149f085c0);
+              uVar12 = 0xffffffff;
+              uVar23 = 0xffffffffffffffff;
             }
 LAB_140b91b5f:
-            uVar1 = *puVar20;
-            uVar15 = uVar26;
-            if (uVar14 != uVar1) {
-              bVar28 = uVar14 != 0xffffffff;
-              uVar8 = (uint)uVar13;
-              uVar9 = uVar8;
-              if (bVar28) {
-                uVar9 = uVar14;
+            uVar1 = *puVar18;
+            uVar13 = uVar24;
+            if (uVar12 != uVar1) {
+              bVar26 = uVar12 != 0xffffffff;
+              uVar6 = (uint)uVar11;
+              uVar7 = uVar6;
+              if (bVar26) {
+                uVar7 = uVar12;
               }
-              *puVar20 = uVar9;
-              uVar13 = uVar26;
-              if (bVar28) {
-                uVar13 = uVar25;
+              *puVar18 = uVar7;
+              uVar11 = uVar24;
+              if (bVar26) {
+                uVar11 = uVar23;
               }
-              param_3[uVar13] = uVar1;
-              uVar14 = uVar8 + 1;
-              if (bVar28) {
-                uVar14 = uVar8;
+              partyMemberOrder[uVar11] = uVar1;
+              uVar12 = uVar6 + 1;
+              if (bVar26) {
+                uVar12 = uVar6;
               }
-              uVar13 = (ulonglong)uVar14;
-              uVar15 = uVar26 + 1;
-              if (bVar28) {
-                uVar15 = uVar26;
+              uVar11 = (ulonglong)uVar12;
+              uVar13 = uVar24 + 1;
+              if (bVar26) {
+                uVar13 = uVar24;
               }
             }
-            uVar22 = uVar22 + 1;
-            puVar20 = puVar20 + 1;
-            uVar14 = (int)uVar23 + 1;
-            uVar23 = (ulonglong)uVar14;
-            uVar21 = uVar21 + 0x50;
-            uVar26 = uVar15;
-          } while ((int)uVar14 < (int)uVar16);
+            uVar20 = uVar20 + 1;
+            puVar18 = puVar18 + 1;
+            uVar12 = (int)uVar21 + 1;
+            uVar21 = (ulonglong)uVar12;
+            uVar19 = uVar19 + 0x50;
+            uVar24 = uVar13;
+          } while ((int)uVar12 < (int)uVar14);
         }
-        lVar19 = lVar19 + -1;
-        uVar21 = (ulonglong)(iVar27 + 1);
-      } while (lVar19 != 0);
+        lVar17 = lVar17 + -1;
+        uVar19 = (ulonglong)(iVar25 + 1);
+      } while (lVar17 != 0);
     }
-    if (0 < (longlong)iVar7) {
+    if (0 < (longlong)iVar5) {
       do {
         local_88[0] = '\0';
         local_88[1] = '\0';
@@ -9331,41 +9377,42 @@ LAB_140b91b5f:
         local_88[0x3e] = '\0';
         local_88[0x3f] = '\0';
         Com_sprintf(local_88,0x40,"%i");
-        uVar6 = LUI_Model_CreateModelFromPath(param_2,local_88);
-        iVar27 = local_9e8[uVar24];
-        iVar2 = param_3[uVar24];
-        if (iVar27 != 0) {
-          pGVar4 = (GameBattlePlayer *)local_6c8[uVar24];
-          puVar12 = &s_lobbyInfo.members[0].platformId;
-          iVar17 = 0;
-          lVar19 = 0;
+        uVar4 = LUI_Model_CreateModelFromPath(baseModel,local_88);
+        iVar25 = local_9e8[uVar22];
+        memberIndex = partyMemberOrder[uVar22];
+        if (iVar25 != 0) {
+          currentPlayer = (GameBattlePlayer *)local_6c8[uVar22];
+          puVar10 = &s_lobbyInfo.members[0].platformId;
+          iVar15 = 0;
+          lVar17 = 0;
           do {
-            if (*puVar12 == pGVar4->platformId) {
-              if (((iVar17 != -1) &&
-                  (bVar28 = XUID::IsNull(&s_lobbyInfo.members[iVar17].xuid), !bVar28)) &&
-                 (s_lobbyInfo.members[lVar19].isOnline != '\0')) {
-                GameBattles_CreateChannelPlayerModel(pGVar4,(team_t)iVar27,iVar2,uVar6,param_1);
-                param_4[iVar27] = param_4[iVar27] + 1;
+            if (*puVar10 == currentPlayer->platformId) {
+              if (((iVar15 != -1) &&
+                  (bVar26 = XUID::IsNull(&s_lobbyInfo.members[iVar15].xuid), !bVar26)) &&
+                 (s_lobbyInfo.members[lVar17].isOnline != '\0')) {
+                GameBattles_CreateChannelPlayerModel
+                          (currentPlayer,(team_t)iVar25,memberIndex,uVar4,partyData);
+                teamCount[iVar25] = teamCount[iVar25] + 1;
                 goto LAB_140b91ced;
               }
               break;
             }
-            iVar17 = iVar17 + 1;
-            lVar19 = lVar19 + 1;
-            puVar12 = puVar12 + 4;
-          } while ((longlong)puVar12 < 0x149f085c0);
-          GameBattles_CreateFakePlayer(pGVar4,(team_t)iVar27,iVar2,uVar6);
+            iVar15 = iVar15 + 1;
+            lVar17 = lVar17 + 1;
+            puVar10 = puVar10 + 4;
+          } while ((longlong)puVar10 < 0x149f085c0);
+          GameBattles_CreateFakePlayer(currentPlayer,(team_t)iVar25,memberIndex,uVar4);
         }
 LAB_140b91ced:
-        uVar24 = uVar24 + 1;
-      } while ((longlong)uVar24 < (longlong)iVar7);
+        uVar22 = uVar22 + 1;
+      } while ((longlong)uVar22 < (longlong)iVar5);
     }
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"GameBattlesTeamRosterAxisCount");
-    LUI_Model_SetInt(uVar6,pGVar10->teams[0].playerCount);
-    uVar6 = LUI_Model_CreateModelFromPath(param_2,"GameBattlesTeamRosterAlliesCount");
-    uVar16 = pGVar10->teams[1].playerCount;
+    uVar4 = LUI_Model_CreateModelFromPath(baseModel,"GameBattlesTeamRosterAxisCount");
+    LUI_Model_SetInt(uVar4,pGVar8->teams[0].playerCount);
+    uVar4 = LUI_Model_CreateModelFromPath(baseModel,"GameBattlesTeamRosterAlliesCount");
+    uVar14 = pGVar8->teams[1].playerCount;
   }
-  LUI_Model_SetInt(uVar6,uVar16);
+  LUI_Model_SetInt(uVar4,uVar14);
   return;
 }
 
@@ -9409,12 +9456,12 @@ bool __cdecl GameBattles_IsScreenDebugEnabled(void)
 
 // 140B8EB20  GameBattles_GetMatchJoinStateNameDebugString  (online/mlg_gamebattles.cpp:4662)
 
-char * __cdecl GameBattles_GetMatchJoinStateNameDebugString(int param_1)
+char * __cdecl GameBattles_GetMatchJoinStateNameDebugString(int controllerIndex)
 
 {
   GameBattleMatchJoinState GVar1;
   
-  GVar1 = GameBattles_GetMatchJoinState(param_1);
+  GVar1 = GameBattles_GetMatchJoinState(controllerIndex);
   return s_matchJoinStateNames[(int)GVar1];
 }
 
@@ -9423,7 +9470,7 @@ char * __cdecl GameBattles_GetMatchJoinStateNameDebugString(int param_1)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 // global s_mlgGameMappingLoaded 149f08f02 HighGlobal bool (1)
 
-char * __cdecl GameBattles_GetCurrentMapName(int param_1)
+char * __cdecl GameBattles_GetCurrentMapName(int controllerIndex)
 
 {
   int iVar1;
@@ -9431,11 +9478,11 @@ char * __cdecl GameBattles_GetCurrentMapName(int param_1)
   GameBattleMatch *pGVar3;
   GameBattleMap *pGVar4;
   
-  uVar2 = GameBattles_GetCurrentMatchIndex(param_1);
+  uVar2 = GameBattles_GetCurrentMatchIndex(controllerIndex);
   if (uVar2 == 0xffffffff) {
     return (char *)0x0;
   }
-  pGVar3 = GetMatch(param_1,uVar2);
+  pGVar3 = GetMatch(controllerIndex,uVar2);
   if (pGVar3 == (GameBattleMatch *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x1247,
@@ -9461,57 +9508,58 @@ char * __cdecl GameBattles_GetCurrentMapName(int param_1)
 // 140B8E270  GameBattles_GetCurrentGameTypeName  (online/mlg_gamebattles.cpp:4686)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 
-char * __cdecl GameBattles_GetCurrentGameTypeName(int param_1)
+char * __cdecl GameBattles_GetCurrentGameTypeName(int controllerIndex)
 
 {
-  uint uVar1;
-  GameBattleMatch *pGVar2;
-  char *pcVar3;
+  uint matchIndex;
+  GameBattleMatch *pGVar1;
+  char *pcVar2;
   
-  uVar1 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar1 == 0xffffffff) {
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex == 0xffffffff) {
     return (char *)0x0;
   }
-  pGVar2 = GetMatch(param_1,uVar1);
-  if (pGVar2 == (GameBattleMatch *)0x0) {
+  pGVar1 = GetMatch(controllerIndex,matchIndex);
+  if (pGVar1 == (GameBattleMatch *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x1256,
                        ASSERT_TYPE_ASSERT,"(match)","%s");
   }
-  pcVar3 = MapGameBattleGametypeToString
-                     ((GameBattleGametype)pGVar2->games[s_activeGameIndex].gametype.id);
-  return pcVar3;
+  pcVar2 = MapGameBattleGametypeToString
+                     ((GameBattleGametype)pGVar1->games[s_activeGameIndex].gametype.id);
+  return pcVar2;
 }
 
 
 // 140B8E4B0  GameBattles_GetCurrentMatchRecipeName  (online/mlg_gamebattles.cpp:4701)
 // global s_activeGameIndex 149f085b8 HighGlobal uint (4)
 
-bool __cdecl GameBattles_GetCurrentMatchRecipeName(int param_1,char *param_2,uint param_3)
+bool __cdecl
+GameBattles_GetCurrentMatchRecipeName(int controllerIndex,char *outRecipeName,uint outLength)
 
 {
   GameBattleRecipePreset GVar1;
-  ulonglong uVar2;
-  uint uVar3;
-  GameBattleMatch *pGVar4;
+  ulonglong size;
+  uint matchIndex;
+  GameBattleMatch *pGVar2;
   
-  uVar2 = (ulonglong)param_3;
-  uVar3 = GameBattles_GetCurrentMatchIndex(param_1);
-  if (uVar3 == 0xffffffff) {
+  size = (ulonglong)outLength;
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if (matchIndex == 0xffffffff) {
     return false;
   }
-  pGVar4 = GetMatch(param_1,uVar3);
-  GVar1 = pGVar4->recipePreset;
-  MapGameBattleGametypeToString((GameBattleGametype)pGVar4->games[s_activeGameIndex].gametype.id);
+  pGVar2 = GetMatch(controllerIndex,matchIndex);
+  GVar1 = pGVar2->recipePreset;
+  MapGameBattleGametypeToString((GameBattleGametype)pGVar2->games[s_activeGameIndex].gametype.id);
   if (GVar1 == RECIPE_CWL) {
-    Com_sprintf(param_2,uVar2,"mlg_%s");
+    Com_sprintf(outRecipeName,size,"mlg_%s");
     return true;
   }
   if (GVar1 == RECIPE_DEFAULT) {
-    Com_sprintf(param_2,uVar2,"%s");
+    Com_sprintf(outRecipeName,size,"%s");
     return true;
   }
-  Com_sprintf(param_2,uVar2,"gb_%s_%d");
+  Com_sprintf(outRecipeName,size,"gb_%s_%d");
   return true;
 }
 
@@ -9523,18 +9571,18 @@ bool __cdecl GameBattles_GetCurrentMatchRecipeName(int param_1,char *param_2,uin
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_HostInitializeMatch(uint param_1)
+void __cdecl GameBattles_HostInitializeMatch(uint expectedMatchId)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
   Com_Printf(0x20019,"GAMEBATTLES: Setting matchId to (%u).\n");
-  s_currentMatchId = param_1;
+  s_currentMatchId = expectedMatchId;
   bVar1 = Lobby_AreWeHost();
   if (bVar1) {
-    pPVar2 = Lobby_GetPartyData();
-    PartyHost_SetGameBattlesMatchId(pPVar2,param_1);
+    party = Lobby_GetPartyData();
+    PartyHost_SetGameBattlesMatchId(party,expectedMatchId);
     return;
   }
   return;
@@ -9543,16 +9591,16 @@ void __cdecl GameBattles_HostInitializeMatch(uint param_1)
 
 // 140B8DF90  GameBattles_GetAsyncTaskStateNameDebugString  (online/mlg_gamebattles.cpp:4744)
 
-char * __cdecl GameBattles_GetAsyncTaskStateNameDebugString(int param_1)
+char * __cdecl GameBattles_GetAsyncTaskStateNameDebugString(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( (8) )",
                        "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)");
   }
-  return s_asyncTaskTypeNames[(int)s_activeTask[param_1].taskType];
+  return s_asyncTaskTypeNames[(int)s_activeTask[controllerIndex].taskType];
 }
 
 
@@ -9564,17 +9612,18 @@ char * __cdecl GameBattles_GetAsyncTaskStateNameDebugString(int param_1)
 bool __cdecl GameBattles_GetCDLRuleValue(void)
 
 {
-  int iVar1;
-  uint uVar2;
-  GameBattleMatch *pGVar3;
+  int controllerIndex;
+  uint matchIndex;
+  GameBattleMatch *pGVar1;
   
   if (!s_CDLRuleCheckActive) {
     return false;
   }
-  iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  uVar2 = GameBattles_GetCurrentMatchIndex(iVar1);
-  if ((uVar2 != 0xffffffff) && (pGVar3 = GetMatch(iVar1,uVar2), pGVar3 != (GameBattleMatch *)0x0)) {
-    if (pGVar3->recipePreset != RECIPE_CWL) {
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  matchIndex = GameBattles_GetCurrentMatchIndex(controllerIndex);
+  if ((matchIndex != 0xffffffff) &&
+     (pGVar1 = GetMatch(controllerIndex,matchIndex), pGVar1 != (GameBattleMatch *)0x0)) {
+    if (pGVar1->recipePreset != RECIPE_CWL) {
       return false;
     }
     return true;
@@ -9586,10 +9635,10 @@ bool __cdecl GameBattles_GetCDLRuleValue(void)
 // 140B93CF0  GameBattles_ToogleCDLRecipeCheck  (online/mlg_gamebattles.cpp:4785)
 // global s_CDLRuleCheckActive 149f085bc HighGlobal bool (1)
 
-void __cdecl GameBattles_ToogleCDLRecipeCheck(bool param_1)
+void __cdecl GameBattles_ToogleCDLRecipeCheck(bool isCDLRecipeRuleActive)
 
 {
-  s_CDLRuleCheckActive = param_1;
+  s_CDLRuleCheckActive = isCDLRecipeRuleActive;
   return;
 }
 
@@ -9619,43 +9668,43 @@ void __cdecl GameBattles_ToogleCDLRecipeCheck(bool param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GameBattles_TraceState(int param_1,char *param_2,char *param_3)
+void __cdecl GameBattles_TraceState(int controllerIndex,char *hint,char *data)
 
 {
-  bool bVar1;
-  char *pcVar2;
-  schar sVar3;
-  schar sVar4;
-  schar sVar5;
-  schar sVar6;
-  int iVar7;
-  schar sVar8;
+  bool value;
+  char *pcVar1;
+  schar value_00;
+  schar value_01;
+  schar value_02;
+  schar value_03;
+  int value_04;
+  schar value_05;
+  uint uVar2;
+  uchar value_06;
+  bool value_07;
+  schar value_08;
+  bool value_09;
+  dvar_t *pdVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  bool bVar6;
+  bool bVar7;
+  uint uVar8;
   uint uVar9;
-  uchar uVar10;
-  bool bVar11;
-  schar sVar12;
-  bool bVar13;
-  dvar_t *pdVar14;
-  dvar_t *pdVar15;
-  bool bVar16;
-  bool bVar17;
-  bool bVar18;
-  uint uVar19;
-  uint uVar20;
-  int iVar21;
-  ulong64 uVar22;
-  GameBattleMatch *pGVar23;
-  ulong64 *puVar24;
-  uint uVar25;
-  uint *puVar26;
-  char *pcVar27;
-  char cVar28;
-  uint uVar29;
-  ulong64 uVar30;
-  uint *puVar31;
-  char *pcVar32;
+  int iVar10;
+  ulong64 uVar11;
+  GameBattleMatch *pGVar12;
+  ulong64 *puVar13;
+  uint matchIndex;
+  uint *puVar14;
+  char *pcVar15;
+  char value_10;
+  uint uVar16;
+  ulong64 uVar17;
+  uint *puVar18;
+  char *pcVar19;
   undefined4 unaff_R13D;
-  longlong lVar33;
+  longlong lVar20;
   undefined1 auStackY_1668 [32];
   schar local_1608;
   uchar local_1607;
@@ -9678,28 +9727,28 @@ void __cdecl GameBattles_TraceState(int param_1,char *param_2,char *param_3)
   undefined1 local_1048 [4096];
   ulonglong local_48;
   
-  pdVar15 = DVARBOOL_gamebattle_tracing_enabled;
+  pdVar4 = DVARBOOL_gamebattle_tracing_enabled;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1668;
-  uVar30 = (ulong64)param_1;
-  local_15b8 = param_2;
-  local_15b0 = param_3;
+  uVar17 = (ulong64)controllerIndex;
+  local_15b8 = hint;
+  local_15b0 = data;
   if (DVARBOOL_gamebattle_tracing_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_gamebattle_tracing_enabled);
-  if ((pdVar15->current).enabled != false) {
-    uVar22 = Live_GetPlatformUserId(param_1);
-    uVar29 = 0;
-    puVar24 = &s_lobbyInfo.members[0].platformId;
+  if ((pdVar4->current).enabled != false) {
+    uVar11 = Live_GetPlatformUserId(controllerIndex);
+    uVar16 = 0;
+    puVar13 = &s_lobbyInfo.members[0].platformId;
     local_15f4 = 0;
-    local_15f8 = uVar29;
+    local_15f8 = uVar16;
     do {
-      if (*puVar24 == uVar22) goto LAB_140b93df5;
+      if (*puVar13 == uVar11) goto LAB_140b93df5;
       local_15f8 = local_15f8 + 1;
-      puVar24 = puVar24 + 4;
-    } while ((longlong)puVar24 < 0x149f085c0);
+      puVar13 = puVar13 + 4;
+    } while ((longlong)puVar13 < 0x149f085c0);
     local_15f8 = 0xffffffff;
 LAB_140b93df5:
     if (local_15f8 == 0xffffffff) {
@@ -9712,7 +9761,7 @@ LAB_140b93df5:
       local_15e0 = (uint *)local_15c0.m_id;
     }
     local_15d0 = s_currentMatchId;
-    local_15cc = GameBattles_GetMatchJoinState(param_1);
+    local_15cc = GameBattles_GetMatchJoinState(controllerIndex);
     local_15e0 = &local_15f8;
     if (local_15f8 == 0xffffffff) {
       local_1608 = -1;
@@ -9728,8 +9777,8 @@ LAB_140b93df5:
         local_1607 = s_lobbyInfo.members[(int)local_15f8].isOnline;
       }
     }
-    bVar18 = s_partyLocalCommitReady[uVar30];
-    bVar1 = s_localInputIsGamepad[uVar30];
+    bVar7 = s_partyLocalCommitReady[uVar17];
+    value = s_localInputIsGamepad[uVar17];
     local_15e8.m_id = (ulong64)&local_15f8;
     if (local_15f8 == 0xffffffff) {
       local_1606 = ~PLATFORM_NONE;
@@ -9737,39 +9786,39 @@ LAB_140b93df5:
     else {
       local_1606 = s_lobbyInfo.members[(int)local_15f8].platformType;
     }
-    local_15e0 = (uint *)uVar30;
-    local_15c8 = GameBattles_GetCurrentMatchIndex(param_1);
-    sVar12 = (schar)s_activeGameIndex;
-    uVar10 = s_lobbyInfo.gameIndex;
-    uVar19 = GameBattles_GetScheduleMatchCount(param_1);
-    bVar13 = s_requestStartMatch;
-    bVar11 = s_lobbyInfo.inGame;
-    local_15e8.m_id._0_4_ = uVar19;
+    local_15e0 = (uint *)uVar17;
+    local_15c8 = GameBattles_GetCurrentMatchIndex(controllerIndex);
+    value_08 = (schar)s_activeGameIndex;
+    value_06 = s_lobbyInfo.gameIndex;
+    uVar8 = GameBattles_GetScheduleMatchCount(controllerIndex);
+    value_09 = s_requestStartMatch;
+    value_07 = s_lobbyInfo.inGame;
+    local_15e8.m_id._0_4_ = uVar8;
     if (local_15f8 == 0xffffffff) {
       local_1605 = 0xff;
     }
     else {
       local_1605 = s_lobbyInfo.members[(int)local_15f8].inGame;
     }
-    puVar31 = &s_lobbyInfo.members[0].mlgId;
+    puVar18 = &s_lobbyInfo.members[0].mlgId;
     local_15d8._4_4_ = (undefined4)((ulonglong)&local_15f8 >> 0x20);
     local_15d8 = CONCAT44(local_15d8._4_4_,unaff_R13D) & 0xffffffffffffff00;
     if (s_currentMatchId != 0) {
-      puVar26 = &s_lobbyInfo.members[0].mlgId;
-      uVar19 = uVar29;
+      puVar14 = &s_lobbyInfo.members[0].mlgId;
+      uVar8 = uVar16;
       do {
-        bVar16 = XUID::IsValid((XUID *)(puVar26 + -4));
-        if ((((bVar16) && (*(ulong64 *)(puVar26 + -2) != 0)) && (*puVar26 != 0)) &&
-           ((*(uchar *)((longlong)puVar26 + 5) != '\0' &&
-            (*(uchar *)((longlong)puVar26 + 6) != '\0')))) {
-          uVar19 = uVar19 + 1;
+        bVar5 = XUID::IsValid((XUID *)(puVar14 + -4));
+        if ((((bVar5) && (*(ulong64 *)(puVar14 + -2) != 0)) && (*puVar14 != 0)) &&
+           ((*(uchar *)((longlong)puVar14 + 5) != '\0' &&
+            (*(uchar *)((longlong)puVar14 + 6) != '\0')))) {
+          uVar8 = uVar8 + 1;
         }
-        uVar29 = uVar29 + 1;
-        puVar26 = puVar26 + 8;
-      } while (uVar29 < 0xc);
-      uVar29 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+        uVar16 = uVar16 + 1;
+        puVar14 = puVar14 + 8;
+      } while (uVar16 < 0xc);
+      uVar16 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
       if (s_currentMatchId != 0) {
-        if (7 < uVar29) {
+        if (7 < uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x265,ASSERT_TYPE_ASSERT,
@@ -9777,151 +9826,151 @@ LAB_140b93df5:
                              "controllerIndex doesn\'t index GAMEBATTLES_MAX_USERS\n\t%i not in [0, %i)"
                             );
         }
-        if (s_schedule[(int)uVar29].state == AVAILABLE) {
-          uVar20 = GameBattles_GetScheduleMatchCount(uVar29);
-          uVar9 = s_currentMatchId;
-          uVar25 = 0;
-          if (uVar20 != 0) {
+        if (s_schedule[(int)uVar16].state == AVAILABLE) {
+          uVar9 = GameBattles_GetScheduleMatchCount(uVar16);
+          uVar2 = s_currentMatchId;
+          matchIndex = 0;
+          if (uVar9 != 0) {
             do {
-              pGVar23 = GetMatch(uVar29,uVar25);
-              if (uVar9 == pGVar23->matchId) {
-                if (uVar25 != 0xffffffff) {
-                  pGVar23 = GetMatch(uVar29,uVar25);
+              pGVar12 = GetMatch(uVar16,matchIndex);
+              if (uVar2 == pGVar12->matchId) {
+                if (matchIndex != 0xffffffff) {
+                  pGVar12 = GetMatch(uVar16,matchIndex);
                   local_15d8 = CONCAT44(local_15d8._4_4_,
-                                        (uint)(pGVar23->teams[1].playerCount +
-                                               pGVar23->teams[0].playerCount <= uVar19));
+                                        (uint)(pGVar12->teams[1].playerCount +
+                                               pGVar12->teams[0].playerCount <= uVar8));
                 }
                 break;
               }
-              uVar25 = uVar25 + 1;
-            } while (uVar25 < uVar20);
+              matchIndex = matchIndex + 1;
+            } while (matchIndex < uVar9);
           }
         }
       }
     }
-    uVar29 = 0;
-    cVar28 = '\0';
-    uVar19 = uVar29;
+    uVar16 = 0;
+    value_10 = '\0';
+    uVar8 = uVar16;
     do {
-      bVar16 = XUID::IsValid((XUID *)(puVar31 + -4));
-      if (((bVar16) && (*(ulong64 *)(puVar31 + -2) != 0)) &&
-         ((*puVar31 != 0 && (*(uchar *)((longlong)puVar31 + 5) != '\0')))) {
-        cVar28 = cVar28 + '\x01';
+      bVar5 = XUID::IsValid((XUID *)(puVar18 + -4));
+      if (((bVar5) && (*(ulong64 *)(puVar18 + -2) != 0)) &&
+         ((*puVar18 != 0 && (*(uchar *)((longlong)puVar18 + 5) != '\0')))) {
+        value_10 = value_10 + '\x01';
       }
-      uVar19 = uVar19 + 1;
-      puVar31 = puVar31 + 8;
-    } while (uVar19 < 0xc);
+      uVar8 = uVar8 + 1;
+      puVar18 = puVar18 + 8;
+    } while (uVar8 < 0xc);
     memset(local_1448,0,0x400);
     local_15f0 = Com_sprintf(local_1448,0x400,"%zu,%zu,%u,%u");
-    lVar33 = 0x149f0844f;
+    lVar20 = 0x149f0844f;
     do {
-      if (*(int *)(lVar33 + -7) != 0) {
-        XUID::ToUint64((XUID *)(lVar33 + -0x17));
-        uVar29 = local_15f4;
-        iVar21 = Com_sprintf(local_1448 + (int)local_15f0,0x400 - (longlong)(int)local_15f0,
+      if (*(int *)(lVar20 + -7) != 0) {
+        XUID::ToUint64((XUID *)(lVar20 + -0x17));
+        uVar16 = local_15f4;
+        iVar10 = Com_sprintf(local_1448 + (int)local_15f0,0x400 - (longlong)(int)local_15f0,
                              "|%d,%zu(%zu,%u),%d,%d,%d,%d");
-        local_15f0 = local_15f0 + iVar21;
+        local_15f0 = local_15f0 + iVar10;
         if (0x3ff < local_15f0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\mlg_gamebattles.cpp",
                              0x12f2,ASSERT_TYPE_ASSERT,"(offset < sizeof( state ))","%s");
         }
       }
-      pdVar15 = DVARSTR_ui_mapname;
-      uVar29 = uVar29 + 1;
-      lVar33 = lVar33 + 0x20;
-      local_15f4 = uVar29;
-    } while (uVar29 < 0xc);
+      pdVar4 = DVARSTR_ui_mapname;
+      uVar16 = uVar16 + 1;
+      lVar20 = lVar20 + 0x20;
+      local_15f4 = uVar16;
+    } while (uVar16 < 0xc);
     if (DVARSTR_ui_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
-    pdVar14 = DVARSTR_ui_gametype;
-    pcVar27 = (pdVar15->current).string;
+    pdVar3 = DVARSTR_ui_gametype;
+    pcVar15 = (pdVar4->current).string;
     if (DVARSTR_ui_gametype == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_ui_gametype);
-    pdVar15 = DVARBOOL_mlg_gamebattles_match;
-    sVar8 = s_luiCommitReady;
-    sVar6 = s_luiJoinState;
-    sVar5 = s_luiGameInProgress;
-    sVar4 = s_luiGameCount;
-    sVar3 = s_luiMatchIndex;
-    pcVar2 = (pdVar14->current).string;
+    pdVar4 = DVARBOOL_mlg_gamebattles_match;
+    value_05 = s_luiCommitReady;
+    value_03 = s_luiJoinState;
+    value_02 = s_luiGameInProgress;
+    value_01 = s_luiGameCount;
+    value_00 = s_luiMatchIndex;
+    pcVar1 = (pdVar3->current).string;
     local_15f4 = s_luiMatchTime;
     if (DVARBOOL_mlg_gamebattles_match == (dvar_t *)0x0) {
-      bVar16 = false;
+      bVar5 = false;
     }
     else {
       Dvar_CheckFrontendServerThread(DVARBOOL_mlg_gamebattles_match);
-      bVar16 = (pdVar15->current).enabled;
+      bVar5 = (pdVar4->current).enabled;
     }
-    iVar7 = s_luiMatchId2;
-    iVar21 = s_luiMatchId;
-    bVar17 = DLog_IsActive();
-    if (((bVar17) &&
-        (bVar17 = DLog_CreateContext(&local_15a8,(ulong64)local_15e0,local_1048,0x1000), bVar17)) &&
-       (bVar17 = DLog_IsActive(), bVar17)) {
-      bVar17 = DLog_BeginEvent(&local_15a8,"dlog_event_gb_state");
+    value_04 = s_luiMatchId2;
+    iVar10 = s_luiMatchId;
+    bVar6 = DLog_IsActive();
+    if (((bVar6) &&
+        (bVar6 = DLog_CreateContext(&local_15a8,(ulong64)local_15e0,local_1048,0x1000), bVar6)) &&
+       (bVar6 = DLog_IsActive(), bVar6)) {
+      bVar6 = DLog_BeginEvent(&local_15a8,"dlog_event_gb_state");
       local_15a8.autoEndEvent = true;
-      if (((bVar17) && (bVar17 = DLog_UInt32(&local_15a8,"gamebattle_match_id",local_15d0), bVar17))
-         && ((bVar17 = DLog_Int32(&local_15a8,"state_fe_match_id",iVar21), bVar17 &&
-             (bVar17 = DLog_Int32(&local_15a8,"state_fe_match_id2",iVar7), bVar17)))) {
-        pcVar32 = "";
+      if (((bVar6) && (bVar6 = DLog_UInt32(&local_15a8,"gamebattle_match_id",local_15d0), bVar6)) &&
+         ((bVar6 = DLog_Int32(&local_15a8,"state_fe_match_id",iVar10), bVar6 &&
+          (bVar6 = DLog_Int32(&local_15a8,"state_fe_match_id2",value_04), bVar6)))) {
+        pcVar19 = "";
         if (local_15b8 != (char *)0x0) {
-          pcVar32 = local_15b8;
+          pcVar19 = local_15b8;
         }
-        bVar17 = DLog_String(&local_15a8,"state_desc",pcVar32,false);
-        if ((bVar17) && (bVar16 = DLog_Bool(&local_15a8,"state_dvar_gate",bVar16), bVar16)) {
-          bVar16 = DLog_Int8(&local_15a8,"state_match_join",(undefined1)local_15cc);
-          if (((bVar16) &&
-              (((bVar16 = DLog_Int8(&local_15a8,"state_fe_match_join",sVar6), bVar16 &&
-                (bVar16 = DLog_Int8(&local_15a8,"state_host",local_1608), bVar16)) &&
-               (bVar16 = DLog_Int8(&local_15a8,"state_joined",local_1607), bVar16)))) &&
-             (((bVar18 = DLog_Int8(&local_15a8,"state_ready",bVar18), bVar18 &&
-               (bVar18 = DLog_Int8(&local_15a8,"state_is_gamepad",bVar1), bVar18)) &&
-              (bVar18 = DLog_Int8(&local_15a8,"state_platform",local_1606), bVar18)))) {
-            bVar18 = DLog_Int8(&local_15a8,"state_match_index",(schar)local_15c8);
-            if (((bVar18) && (bVar18 = DLog_Int8(&local_15a8,"state_fe_match_index",sVar3), bVar18))
-               && ((bVar18 = DLog_Int8(&local_15a8,"state_game_index",sVar12), bVar18 &&
-                   ((bVar18 = DLog_Int8(&local_15a8,"state_lobby_game_index",uVar10), bVar18 &&
-                    (bVar18 = DLog_Int8(&local_15a8,"state_match_started",bVar13), bVar18)))))) {
-              bVar18 = DLog_Int8(&local_15a8,"state_match_count",(schar)local_15e8.m_id);
-              if ((bVar18) &&
-                 ((((bVar18 = DLog_Int8(&local_15a8,"state_fe_game_count",sVar4), bVar18 &&
-                    (bVar18 = DLog_Int8(&local_15a8,"state_in_game",local_1605), bVar18)) &&
-                   (bVar18 = DLog_Int8(&local_15a8,"state_in_progress",bVar11), bVar18)) &&
-                  ((bVar18 = DLog_Int8(&local_15a8,"state_fe_in_progress",sVar5), bVar18 &&
-                   (bVar18 = DLog_Int8(&local_15a8,"state_fe_ready",sVar8), bVar18)))))) {
-                bVar18 = DLog_Int8(&local_15a8,"state_all_ready",(schar)local_15d8);
-                if (((bVar18) &&
-                    ((bVar18 = DLog_Int8(&local_15a8,"state_player_count",cVar28), bVar18 &&
-                     (bVar18 = DLog_UInt32(&local_15a8,"state_fe_match_time",local_15f4), bVar18))))
-                   && (bVar18 = DLog_String(&local_15a8,"state_lobby_view",local_1448,false), bVar18
-                      )) {
-                  pcVar32 = "";
-                  if (pcVar27 != (char *)0x0) {
-                    pcVar32 = pcVar27;
+        bVar6 = DLog_String(&local_15a8,"state_desc",pcVar19,false);
+        if ((bVar6) && (bVar5 = DLog_Bool(&local_15a8,"state_dvar_gate",bVar5), bVar5)) {
+          bVar5 = DLog_Int8(&local_15a8,"state_match_join",(undefined1)local_15cc);
+          if (((bVar5) &&
+              (((bVar5 = DLog_Int8(&local_15a8,"state_fe_match_join",value_03), bVar5 &&
+                (bVar5 = DLog_Int8(&local_15a8,"state_host",local_1608), bVar5)) &&
+               (bVar5 = DLog_Int8(&local_15a8,"state_joined",local_1607), bVar5)))) &&
+             (((bVar7 = DLog_Int8(&local_15a8,"state_ready",bVar7), bVar7 &&
+               (bVar7 = DLog_Int8(&local_15a8,"state_is_gamepad",value), bVar7)) &&
+              (bVar7 = DLog_Int8(&local_15a8,"state_platform",local_1606), bVar7)))) {
+            bVar7 = DLog_Int8(&local_15a8,"state_match_index",(schar)local_15c8);
+            if (((bVar7) && (bVar7 = DLog_Int8(&local_15a8,"state_fe_match_index",value_00), bVar7))
+               && ((bVar7 = DLog_Int8(&local_15a8,"state_game_index",value_08), bVar7 &&
+                   ((bVar7 = DLog_Int8(&local_15a8,"state_lobby_game_index",value_06), bVar7 &&
+                    (bVar7 = DLog_Int8(&local_15a8,"state_match_started",value_09), bVar7)))))) {
+              bVar7 = DLog_Int8(&local_15a8,"state_match_count",(schar)local_15e8.m_id);
+              if ((bVar7) &&
+                 ((((bVar7 = DLog_Int8(&local_15a8,"state_fe_game_count",value_01), bVar7 &&
+                    (bVar7 = DLog_Int8(&local_15a8,"state_in_game",local_1605), bVar7)) &&
+                   (bVar7 = DLog_Int8(&local_15a8,"state_in_progress",value_07), bVar7)) &&
+                  ((bVar7 = DLog_Int8(&local_15a8,"state_fe_in_progress",value_02), bVar7 &&
+                   (bVar7 = DLog_Int8(&local_15a8,"state_fe_ready",value_05), bVar7)))))) {
+                bVar7 = DLog_Int8(&local_15a8,"state_all_ready",(schar)local_15d8);
+                if (((bVar7) &&
+                    ((bVar7 = DLog_Int8(&local_15a8,"state_player_count",value_10), bVar7 &&
+                     (bVar7 = DLog_UInt32(&local_15a8,"state_fe_match_time",local_15f4), bVar7))))
+                   && (bVar7 = DLog_String(&local_15a8,"state_lobby_view",local_1448,false), bVar7))
+                {
+                  pcVar19 = "";
+                  if (pcVar15 != (char *)0x0) {
+                    pcVar19 = pcVar15;
                   }
-                  bVar18 = DLog_String(&local_15a8,"state_ui_mapname",pcVar32,false);
-                  if (bVar18) {
-                    pcVar27 = "";
-                    if (pcVar2 != (char *)0x0) {
-                      pcVar27 = pcVar2;
+                  bVar7 = DLog_String(&local_15a8,"state_ui_mapname",pcVar19,false);
+                  if (bVar7) {
+                    pcVar15 = "";
+                    if (pcVar1 != (char *)0x0) {
+                      pcVar15 = pcVar1;
                     }
-                    bVar18 = DLog_String(&local_15a8,"state_ui_gametype",pcVar27,false);
-                    if (bVar18) {
-                      pcVar27 = "";
+                    bVar7 = DLog_String(&local_15a8,"state_ui_gametype",pcVar15,false);
+                    if (bVar7) {
+                      pcVar15 = "";
                       if (local_15b0 != (char *)0x0) {
-                        pcVar27 = local_15b0;
+                        pcVar15 = local_15b0;
                       }
-                      bVar18 = DLog_String(&local_15a8,"state_fe_data",pcVar27,false);
-                      if (bVar18) {
+                      bVar7 = DLog_String(&local_15a8,"state_fe_data",pcVar15,false);
+                      if (bVar7) {
                         DLog_RecordContext(&local_15a8);
                       }
                     }
@@ -10167,44 +10216,43 @@ MLGLobbyMemberState * __thiscall MLGLobbyMemberState::MLGLobbyMemberState(MLGLob
 
 // 140B89B10  operator=  (line unknown)
 
-bdChannelInfo * __thiscall bdChannelInfo::operator=(bdChannelInfo *this,bdChannelInfo *param_1)
+bdChannelInfo * __thiscall bdChannelInfo::operator=(bdChannelInfo *this,bdChannelInfo *__that)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18),
              (bdReferencable *)
-             (param_1->m_category + (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x18
-             ));
+             (__that->m_category + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x18))
+  ;
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x18 + 4) + -8),
              (bdReferencable *)
-             (param_1->m_category + (longlong)*(int *)(*(longlong *)&param_1->field_0x18 + 4) + -8))
-  ;
-  this->m_category[0] = param_1->m_category[0];
-  this->m_category[1] = param_1->m_category[1];
-  this->m_category[2] = param_1->m_category[2];
-  this->m_category[3] = param_1->m_category[3];
-  this->m_category[4] = param_1->m_category[4];
-  this->m_category[5] = param_1->m_category[5];
-  this->m_category[6] = param_1->m_category[6];
-  this->m_category[7] = param_1->m_category[7];
-  this->m_category[8] = param_1->m_category[8];
-  this->m_category[9] = param_1->m_category[9];
-  this->m_category[10] = param_1->m_category[10];
-  this->m_category[0xb] = param_1->m_category[0xb];
-  this->m_category[0xc] = param_1->m_category[0xc];
-  this->m_category[0xd] = param_1->m_category[0xd];
-  this->m_category[0xe] = param_1->m_category[0xe];
-  this->m_category[0xf] = param_1->m_category[0xf];
-  this->m_channelID = param_1->m_channelID;
-  this->m_numSubscribers = param_1->m_numSubscribers;
-  this->m_maxSubscribers = param_1->m_maxSubscribers;
-  this->m_adminID = param_1->m_adminID;
-  this->m_isPasswordRequired = param_1->m_isPasswordRequired;
-  this->m_isPublicChannel = param_1->m_isPublicChannel;
-  this->m_dataVersion = param_1->m_dataVersion;
+             (__that->m_category + (longlong)*(int *)(*(longlong *)&__that->field_0x18 + 4) + -8));
+  this->m_category[0] = __that->m_category[0];
+  this->m_category[1] = __that->m_category[1];
+  this->m_category[2] = __that->m_category[2];
+  this->m_category[3] = __that->m_category[3];
+  this->m_category[4] = __that->m_category[4];
+  this->m_category[5] = __that->m_category[5];
+  this->m_category[6] = __that->m_category[6];
+  this->m_category[7] = __that->m_category[7];
+  this->m_category[8] = __that->m_category[8];
+  this->m_category[9] = __that->m_category[9];
+  this->m_category[10] = __that->m_category[10];
+  this->m_category[0xb] = __that->m_category[0xb];
+  this->m_category[0xc] = __that->m_category[0xc];
+  this->m_category[0xd] = __that->m_category[0xd];
+  this->m_category[0xe] = __that->m_category[0xe];
+  this->m_category[0xf] = __that->m_category[0xf];
+  this->m_channelID = __that->m_channelID;
+  this->m_numSubscribers = __that->m_numSubscribers;
+  this->m_maxSubscribers = __that->m_maxSubscribers;
+  this->m_adminID = __that->m_adminID;
+  this->m_isPasswordRequired = __that->m_isPasswordRequired;
+  this->m_isPublicChannel = __that->m_isPublicChannel;
+  this->m_dataVersion = __that->m_dataVersion;
   return this;
 }
 

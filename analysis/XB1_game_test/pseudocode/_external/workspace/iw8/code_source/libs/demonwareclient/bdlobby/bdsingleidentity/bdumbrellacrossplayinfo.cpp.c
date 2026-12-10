@@ -67,7 +67,7 @@ void __thiscall bdUmbrellaCrossplayInfo::~bdUmbrellaCrossplayInfo(bdUmbrellaCros
 // 143650E40  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdumbrellacrossplayinfo.cpp:30)
 
 bool __thiscall
-bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCrossplayInfo *param_1)
+bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCrossplayInfo *other)
 
 {
   char cVar1;
@@ -75,22 +75,22 @@ bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCros
   longlong lVar3;
   char *pcVar4;
   
-  if ((this->m_userInfo).m_userID == (param_1->m_userInfo).m_userID) {
+  if ((this->m_userInfo).m_userID == (other->m_userInfo).m_userID) {
     pcVar4 = this->m_IVSeedB64Str;
     lVar3 = 0x11ad - (longlong)pcVar4;
     do {
       cVar1 = *pcVar4;
-      cVar2 = pcVar4[(longlong)param_1 + lVar3];
+      cVar2 = pcVar4[(longlong)other + lVar3];
       if (cVar1 != cVar2) break;
       pcVar4 = pcVar4 + 1;
     } while (cVar2 != '\0');
     if ((cVar1 == cVar2) &&
-       ((this->m_accessInfo).m_tokenExpiry == (param_1->m_accessInfo).m_tokenExpiry)) {
+       ((this->m_accessInfo).m_tokenExpiry == (other->m_accessInfo).m_tokenExpiry)) {
       pcVar4 = this->m_username;
       lVar3 = 8 - (longlong)pcVar4;
       do {
         cVar1 = *pcVar4;
-        cVar2 = pcVar4[(longlong)param_1 + lVar3];
+        cVar2 = pcVar4[(longlong)other + lVar3];
         if (cVar1 != cVar2) break;
         pcVar4 = pcVar4 + 1;
       } while (cVar2 != '\0');
@@ -99,7 +99,7 @@ bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCros
         lVar3 = 0xc0 - (longlong)pcVar4;
         do {
           cVar1 = *pcVar4;
-          cVar2 = pcVar4[(longlong)param_1 + lVar3];
+          cVar2 = pcVar4[(longlong)other + lVar3];
           if (cVar1 != cVar2) break;
           pcVar4 = pcVar4 + 1;
         } while (cVar2 != '\0');
@@ -108,7 +108,7 @@ bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCros
           lVar3 = 0xf0 - (longlong)pcVar4;
           do {
             cVar1 = *pcVar4;
-            cVar2 = pcVar4[(longlong)param_1 + lVar3];
+            cVar2 = pcVar4[(longlong)other + lVar3];
             if (cVar1 != cVar2) break;
             pcVar4 = pcVar4 + 1;
           } while (cVar2 != '\0');
@@ -117,12 +117,12 @@ bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCros
             lVar3 = 0x11cd - (longlong)pcVar4;
             do {
               cVar1 = *pcVar4;
-              cVar2 = pcVar4[(longlong)param_1 + lVar3];
+              cVar2 = pcVar4[(longlong)other + lVar3];
               if (cVar1 != cVar2) break;
               pcVar4 = pcVar4 + 1;
             } while (cVar2 != '\0');
-            if (((cVar1 == cVar2) && (this->m_refreshTokenExpiry == param_1->m_refreshTokenExpiry))
-               && (this->m_umbrellaID == param_1->m_umbrellaID)) {
+            if (((cVar1 == cVar2) && (this->m_refreshTokenExpiry == other->m_refreshTokenExpiry)) &&
+               (this->m_umbrellaID == other->m_umbrellaID)) {
               return true;
             }
           }
@@ -137,26 +137,25 @@ bdUmbrellaCrossplayInfo::operator==(bdUmbrellaCrossplayInfo *this,bdUmbrellaCros
 // 143650FC0  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdumbrellacrossplayinfo.cpp:43)
 
 bool __thiscall
-bdUmbrellaCrossplayInfo::deserializeFromJSON
-          (bdUmbrellaCrossplayInfo *this,bdJSONDeserializer *param_1)
+bdUmbrellaCrossplayInfo::deserializeFromJSON(bdUmbrellaCrossplayInfo *this,bdJSONDeserializer *json)
 
 {
   char cVar1;
   bool bVar2;
   
-  if ((((((param_1->m_type == BD_JSON_OBJECT) &&
+  if ((((((json->m_type == BD_JSON_OBJECT) &&
          (cVar1 = (**(code **)((this->m_accessInfo)._padding_ + 8))(), cVar1 != '\0')) &&
-        (bVar2 = ContextSerialization::readUserID(param_1,&this->m_userInfo,"userID","accountType"),
+        (bVar2 = ContextSerialization::readUserID(json,&this->m_userInfo,"userID","accountType"),
         bVar2)) &&
-       ((bVar2 = bdJSONDeserializer::getString(param_1,"username",this->m_username,0x97), bVar2 &&
-        (bVar2 = bdJSONDeserializer::getString
-                           (param_1,"initialVectorSeed",this->m_IVSeedB64Str,0x20), bVar2)))) &&
-      ((bVar2 = bdJSONDeserializer::getString(param_1,"ticket",this->m_authTicketB64,0xad), bVar2 &&
-       ((bVar2 = bdJSONDeserializer::getString(param_1,"refreshToken",this->m_refreshToken,0x1000),
+       ((bVar2 = bdJSONDeserializer::getString(json,"username",this->m_username,0x97), bVar2 &&
+        (bVar2 = bdJSONDeserializer::getString(json,"initialVectorSeed",this->m_IVSeedB64Str,0x20),
+        bVar2)))) &&
+      ((bVar2 = bdJSONDeserializer::getString(json,"ticket",this->m_authTicketB64,0xad), bVar2 &&
+       ((bVar2 = bdJSONDeserializer::getString(json,"refreshToken",this->m_refreshToken,0x1000),
         bVar2 && (bVar2 = bdJSONDeserializer::getUInt64
-                                    (param_1,"refreshTokenExpires",&this->m_refreshTokenExpiry),
-                 bVar2)))))) &&
-     (bVar2 = bdJSONDeserializer::getUInt64(param_1,"umbrellaID",&this->m_umbrellaID), bVar2)) {
+                                    (json,"refreshTokenExpires",&this->m_refreshTokenExpiry), bVar2)
+        ))))) &&
+     (bVar2 = bdJSONDeserializer::getUInt64(json,"umbrellaID",&this->m_umbrellaID), bVar2)) {
     bdStopwatch::start(&this->m_tokenAgeTimer);
     this->m_accessTokenValidilitySeconds =
          (int)(this->m_accessInfo).m_tokenExpiry - (int)(this->m_accessInfo).m_tokenIssuedAt;
@@ -179,12 +178,12 @@ bdUmbrellaCrossplayInfo::deserializeFromJSON
 
 void __thiscall
 bdUmbrellaCrossplayInfo::resetRefreshTimer
-          (bdUmbrellaCrossplayInfo *this,bdUmbrellaCrossplayAccessInfo *param_1)
+          (bdUmbrellaCrossplayInfo *this,bdUmbrellaCrossplayAccessInfo *accessInfo)
 
 {
   bdStopwatch::start(&this->m_tokenAgeTimer);
-  this->m_accessTokenValidilitySeconds = (int)param_1->m_tokenExpiry - (int)param_1->m_tokenIssuedAt
-  ;
+  this->m_accessTokenValidilitySeconds =
+       (int)accessInfo->m_tokenExpiry - (int)accessInfo->m_tokenIssuedAt;
   bdLogMessage(BD_LOG_INFO,"info/","bdSingleIdentity/bdUmbrellaAccessInfo",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdumbrellacrossplayinfo.cpp"
                ,"bdUmbrellaCrossplayInfo::resetRefreshTimer",0x50,

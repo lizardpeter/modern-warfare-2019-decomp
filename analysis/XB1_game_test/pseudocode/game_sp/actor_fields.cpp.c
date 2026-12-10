@@ -35,17 +35,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uchar * __cdecl BaseForFields(actor_s *param_1,actor_fields_s *param_2)
+uchar * __cdecl BaseForFields(actor_s *actor,actor_fields_s *fields)
 
 {
-  if (param_2 == aifields) {
-    return (uchar *)param_1;
+  if (fields == aifields) {
+    return (uchar *)actor;
   }
-  if (param_2 == sentientfields) {
-    return (uchar *)param_1->_padding_;
+  if (fields == sentientfields) {
+    return (uchar *)actor->_padding_;
   }
-  if (param_2 == entfields) {
-    return (uchar *)param_1->_padding_;
+  if (fields == entfields) {
+    return (uchar *)actor->_padding_;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x1b3,
@@ -77,45 +77,45 @@ uchar * __cdecl BaseForFields(actor_s *param_1,actor_fields_s *param_2)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "AISpecies": Some values do not have unique names */
 
-void __cdecl ActorScr_SetSpecies(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_SetSpecies(scrContext_t *scrContext,actor_s *pSelf,actor_fields_s *pField)
 
 {
   longlong lVar1;
-  scr_string_t sVar2;
-  AINavLayer AVar3;
-  char *pcVar4;
-  actor_species_s *paVar5;
-  uint uVar6;
+  scr_string_t stringValue;
+  AINavLayer layer;
+  char *error;
+  actor_species_s *paVar2;
+  uint uVar3;
   
-  if (param_2 == (actor_s *)0x0) {
+  if (pSelf == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x1d9,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  uVar6 = 0;
-  while (sVar2 != *g_AISpeciesNames[(int)uVar6]) {
-    uVar6 = uVar6 + 1;
-    if (1 < (int)uVar6) {
-      SL_ConvertToString(sVar2);
-      pcVar4 = va("unknown type \'%s\', should be human, dog, alien\n");
-      Scr_Error(COM_ERR_3434,param_1,pcVar4);
+  stringValue = Scr_GetConstString(scrContext,0);
+  uVar3 = 0;
+  while (stringValue != *g_AISpeciesNames[(int)uVar3]) {
+    uVar3 = uVar3 + 1;
+    if (1 < (int)uVar3) {
+      SL_ConvertToString(stringValue);
+      error = va("unknown type \'%s\', should be human, dog, alien\n");
+      Scr_Error(COM_ERR_3434,scrContext,error);
       return;
     }
   }
-  lVar1 = param_2->_padding_;
-  *(uint *)&param_2->_padding_ = uVar6;
-  if ((-1 < (int)uVar6) && (uVar6 < 0x100)) {
-    *(char *)(param_2->_padding_ + 0x58) = (char)uVar6;
+  lVar1 = pSelf->_padding_;
+  *(uint *)&pSelf->_padding_ = uVar3;
+  if ((-1 < (int)uVar3) && (uVar3 < 0x100)) {
+    *(char *)(pSelf->_padding_ + 0x58) = (char)uVar3;
     if (GUtils::ms_gUtils != (GUtils *)0x0) {
-      (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,param_2->_padding_,1);
-      AIActorInterface::Species_Free((AISpecies)lVar1,param_2->pSpeciesData);
-      paVar5 = AIActorInterface::Species_Alloc((AISpecies)param_2->_padding_);
-      param_2->pSpeciesData = paVar5;
-      AVar3 = Nav_GetLayerForSpecies(uVar6);
-      Nav_SetLayer((AINavigator *)param_2->_padding_,AVar3);
-      uVar6 = Nav_GetLinkUsageForSpecies(uVar6);
-      Nav_SetLinkUsageFlags((AINavigator *)param_2->_padding_,uVar6);
+      (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,pSelf->_padding_,1);
+      AIActorInterface::Species_Free((AISpecies)lVar1,pSelf->pSpeciesData);
+      paVar2 = AIActorInterface::Species_Alloc((AISpecies)pSelf->_padding_);
+      pSelf->pSpeciesData = paVar2;
+      layer = Nav_GetLayerForSpecies(uVar3);
+      Nav_SetLayer((AINavigator *)pSelf->_padding_,layer);
+      uVar3 = Nav_GetLinkUsageForSpecies(uVar3);
+      Nav_SetLinkUsageFlags((AINavigator *)pSelf->_padding_,uVar3);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -149,22 +149,22 @@ void __cdecl ActorScr_SetSpecies(scrContext_t *param_1,actor_s *param_2,actor_fi
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ActorScr_GetSpecies(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_GetSpecies(scrContext_t *scrContext,actor_s *pSelf,actor_fields_s *pField)
 
 {
-  if (param_2 == (actor_s *)0x0) {
+  if (pSelf == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (1 < (uint)param_2->_padding_) {
+  if (1 < (uint)pSelf->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pSelf->species ) < (unsigned)( MAX_AI_SPECIES )",
                        "pSelf->species doesn\'t index MAX_AI_SPECIES\n\t%i not in [0, %i)");
   }
-  Scr_AddConstString(param_1,*g_AISpeciesNames[(int)param_2->_padding_]);
+  Scr_AddConstString(scrContext,*g_AISpeciesNames[(int)pSelf->_padding_]);
   return;
 }
 
@@ -194,18 +194,18 @@ void __cdecl ActorScr_GetSpecies(scrContext_t *param_1,actor_s *param_2,actor_fi
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ActorScr_GetScript(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_GetScript(scrContext_t *scrContext,actor_s *pSelf,actor_fields_s *pField)
 
 {
   longlong lVar1;
-  scr_string_t sVar2;
+  scr_string_t value;
   
-  if (param_2 == (actor_s *)0x0) {
+  if (pSelf == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  lVar1 = *(longlong *)((longlong)&param_2->_padding_ + param_3->ofs);
+  lVar1 = *(longlong *)((longlong)&pSelf->_padding_ + pField->ofs);
   if (lVar1 == 0) {
     if (GameScriptData::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -218,12 +218,12 @@ void __cdecl ActorScr_GetScript(scrContext_t *param_1,actor_s *param_2,actor_fie
                          ASSERT_TYPE_ASSERT,"(ms_gScriptData)",
                          "%s\n\tAttempting to access game data outside of an active game context");
     }
-    sVar2 = GameScriptData::ms_gScriptData[1].scriptable_used;
+    value = GameScriptData::ms_gScriptData[1].scriptable_used;
   }
   else {
-    sVar2 = *(scr_string_t *)(lVar1 + 8);
+    value = *(scr_string_t *)(lVar1 + 8);
   }
-  Scr_AddConstString(param_1,sVar2);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -249,24 +249,24 @@ void __cdecl ActorScr_GetScript(scrContext_t *param_1,actor_s *param_2,actor_fie
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ActorScr_ReadOnly(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_ReadOnly(scrContext_t *scrContext,actor_s *pSelf,actor_fields_s *pField)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 == (actor_s *)0x0) {
+  if (pSelf == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (actor_fields_s *)0x0) {
+  if (pField == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x22e,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  SL_ConvertToString(*param_3->name);
-  pcVar1 = va("actor field %s is read-only");
-  Scr_Error(COM_ERR_3435,param_1,pcVar1);
+  SL_ConvertToString(*pField->name);
+  error = va("actor field %s is read-only");
+  Scr_Error(COM_ERR_3435,scrContext,error);
   return;
 }
 
@@ -292,36 +292,36 @@ void __cdecl ActorScr_ReadOnly(scrContext_t *param_1,actor_s *param_2,actor_fiel
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ActorScr_SetTime(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_SetTime(scrContext_t *scrContext,actor_s *pSelf,actor_fields_s *pField)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  if (param_2 == (actor_s *)0x0) {
+  if (pSelf == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x23f,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (actor_fields_s *)0x0) {
+  if (pField == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_INT) {
+  if (pField->type != F_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x244,
                        ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
   }
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 * 1000.0 + 0.5;
   auVar3._12_4_ = 0;
   auVar2._0_12_ = ZEXT412(0);
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(auVar2,auVar3,1);
-  *(int *)((longlong)&param_2->_padding_ + param_3->ofs) = (int)auVar2._0_4_;
+  *(int *)((longlong)&pSelf->_padding_ + pField->ofs) = (int)auVar2._0_4_;
   return;
 }
 
@@ -347,20 +347,20 @@ void __cdecl ActorScr_SetTime(scrContext_t *param_1,actor_s *param_2,actor_field
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ActorScr_GetTime(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_GetTime(scrContext_t *scrContext,actor_s *pSelf,actor_fields_s *pField)
 
 {
-  if (param_3 == (actor_fields_s *)0x0) {
+  if (pField == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x251,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_INT) {
+  if (pField->type != F_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
   }
-  Scr_AddFloat(param_1,(float)*(int *)((longlong)&param_2->_padding_ + param_3->ofs) * 0.001);
+  Scr_AddFloat(scrContext,(float)*(int *)((longlong)&pSelf->_padding_ + pField->ofs) * 0.001);
   return;
 }
 
@@ -386,68 +386,68 @@ void __cdecl ActorScr_GetTime(scrContext_t *param_1,actor_s *param_2,actor_field
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ActorScr_SetSpace(scrContext_t *param_1,actor_s *param_2,actor_fields_s *param_3)
+void __cdecl ActorScr_SetSpace(scrContext_t *scrContext,actor_s *self,actor_fields_s *field)
 
 {
   uint *puVar1;
   float fVar2;
-  AINavLayer AVar3;
+  AINavLayer planLayer;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  int iVar6;
-  AINavigator *pAVar7;
-  bool bVar8;
+  int iVar5;
+  AINavigator *pAVar6;
+  bool bVar7;
   
-  if (param_2 == (actor_s *)0x0) {
+  if (self == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  lVar4 = param_2->_padding_;
-  iVar6 = Scr_GetInt(param_1,0);
-  bVar8 = iVar6 != 0;
-  if (bVar8 != (bool)*(char *)((longlong)&param_2->_padding_ + 6)) {
-    lVar5 = param_2->_padding_;
-    if (bVar8) {
-      *(bool *)((longlong)&param_2->_padding_ + 6) = bVar8;
-      puVar1 = (uint *)(lVar5 + 200);
+  lVar3 = self->_padding_;
+  iVar5 = Scr_GetInt(scrContext,0);
+  bVar7 = iVar5 != 0;
+  if (bVar7 != (bool)*(char *)((longlong)&self->_padding_ + 6)) {
+    lVar4 = self->_padding_;
+    if (bVar7) {
+      *(bool *)((longlong)&self->_padding_ + 6) = bVar7;
+      puVar1 = (uint *)(lVar4 + 200);
       *puVar1 = *puVar1 | 8;
-      fVar2 = *(float *)&param_2->_padding_;
-      *(float *)((longlong)&param_2->_padding_ + 4) = fVar2 - 41.0;
-      *(float *)&param_2->_padding_ = fVar2;
-      *(float *)(lVar4 + 0x108) = *(float *)(lVar4 + 0x114) - 41.0;
-      *(float *)(lVar4 + 0x114) = *(float *)(lVar4 + 0x114);
-      *(byte *)(lVar4 + 0x5b) = *(byte *)(lVar4 + 0x5b) | bVar8;
-      bVar8 = Nav_AnyVolumesLoaded();
-      if (bVar8) {
-        pAVar7 = Nav_Create3DNavigator
-                           ((gentity_s *)param_2->_padding_,
-                            *(AINavLayer *)(param_2->_padding_ + 0x70),true);
-        Nav_FreeNavigator((AINavigator *)param_2->_padding_);
-        param_2->_padding_ = (longlong)pAVar7;
-        *(undefined1 *)&param_2->_padding_ = 0;
+      fVar2 = *(float *)&self->_padding_;
+      *(float *)((longlong)&self->_padding_ + 4) = fVar2 - 41.0;
+      *(float *)&self->_padding_ = fVar2;
+      *(float *)(lVar3 + 0x108) = *(float *)(lVar3 + 0x114) - 41.0;
+      *(float *)(lVar3 + 0x114) = *(float *)(lVar3 + 0x114);
+      *(byte *)(lVar3 + 0x5b) = *(byte *)(lVar3 + 0x5b) | bVar7;
+      bVar7 = Nav_AnyVolumesLoaded();
+      if (bVar7) {
+        pAVar6 = Nav_Create3DNavigator
+                           ((gentity_s *)self->_padding_,*(AINavLayer *)(self->_padding_ + 0x70),
+                            true);
+        Nav_FreeNavigator((AINavigator *)self->_padding_);
+        self->_padding_ = (longlong)pAVar6;
+        *(undefined1 *)&self->_padding_ = 0;
         return;
       }
     }
     else {
-      *(undefined1 *)((longlong)&param_2->_padding_ + 6) = 0;
-      puVar1 = (uint *)(lVar5 + 200);
+      *(undefined1 *)((longlong)&self->_padding_ + 6) = 0;
+      puVar1 = (uint *)(lVar4 + 200);
       *puVar1 = *puVar1 & 0xfffffff7;
-      *(undefined8 *)((longlong)&param_2->_padding_ + 4) = 0;
-      *(undefined8 *)((longlong)&param_2->_padding_ + 4) = 0x4170000042100000;
-      *(undefined8 *)((longlong)&param_2->_padding_ + 4) = 0x4210000041700000;
-      *(undefined8 *)(lVar4 + 0x100) = 0;
-      *(undefined8 *)(lVar4 + 0x108) = 0x4170000042100000;
-      *(byte *)(lVar4 + 0x5b) = *(byte *)(lVar4 + 0x5b) & 0xfe;
-      *(undefined8 *)(lVar4 + 0x110) = 0x4210000041700000;
-      bVar8 = Nav_AnyVolumesLoaded();
-      if (bVar8) {
-        AVar3 = ((AINavigator *)param_2->_padding_)->m_Layer;
-        Nav_FreeNavigator((AINavigator *)param_2->_padding_);
-        pAVar7 = Nav_Create2DNavigator((gentity_s *)param_2->_padding_,AVar3);
-        param_2->_padding_ = (longlong)pAVar7;
+      *(undefined8 *)((longlong)&self->_padding_ + 4) = 0;
+      *(undefined8 *)((longlong)&self->_padding_ + 4) = 0x4170000042100000;
+      *(undefined8 *)((longlong)&self->_padding_ + 4) = 0x4210000041700000;
+      *(undefined8 *)(lVar3 + 0x100) = 0;
+      *(undefined8 *)(lVar3 + 0x108) = 0x4170000042100000;
+      *(byte *)(lVar3 + 0x5b) = *(byte *)(lVar3 + 0x5b) & 0xfe;
+      *(undefined8 *)(lVar3 + 0x110) = 0x4210000041700000;
+      bVar7 = Nav_AnyVolumesLoaded();
+      if (bVar7) {
+        planLayer = ((AINavigator *)self->_padding_)->m_Layer;
+        Nav_FreeNavigator((AINavigator *)self->_padding_);
+        pAVar6 = Nav_Create2DNavigator((gentity_s *)self->_padding_,planLayer);
+        self->_padding_ = (longlong)pAVar6;
       }
-      *(undefined1 *)&param_2->_padding_ = 1;
+      *(undefined1 *)&self->_padding_ = 1;
     }
   }
   return;
@@ -475,15 +475,15 @@ void __cdecl ActorScr_SetSpace(scrContext_t *param_1,actor_s *param_2,actor_fiel
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PrintFieldUsage(actor_fields_s *param_1)
+void __cdecl PrintFieldUsage(actor_fields_s *fields)
 
 {
   longlong lVar1;
   actor_fields_s *paVar2;
   
-  if (param_1->name != (scr_string_t *)0x0) {
+  if (fields->name != (scr_string_t *)0x0) {
     lVar1 = 0;
-    paVar2 = param_1;
+    paVar2 = fields;
     do {
       switch(paVar2->type) {
       case F_INT:
@@ -518,7 +518,7 @@ void __cdecl PrintFieldUsage(actor_fields_s *param_1)
       SL_ConvertToString(*paVar2->name);
       Com_Printf(0,"^5  %-20s: %s\n");
       lVar1 = lVar1 + 1;
-      paVar2 = param_1 + lVar1;
+      paVar2 = fields + lVar1;
     } while (paVar2->name != (scr_string_t *)0x0);
   }
   return;
@@ -605,33 +605,33 @@ void __cdecl Cmd_AI_PrintUsage(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Cmd_AI_DisplayValue(actor_s *param_1,uchar *param_2,actor_fields_s *param_3)
+void __cdecl Cmd_AI_DisplayValue(actor_s *pSelf,uchar *pBase,actor_fields_s *pField)
 
 {
   short sVar1;
-  scr_weapon_t sVar2;
-  bool bVar3;
-  int iVar4;
-  sentient_s *psVar5;
-  scrContext_t *psVar6;
-  Weapon *pWVar7;
-  scr_string_t sVar8;
-  longlong lVar9;
-  uint uVar10;
-  longlong lVar11;
+  scr_weapon_t weap;
+  bool isAlternate;
+  int iVar2;
+  sentient_s *psVar3;
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  scr_string_t sVar4;
+  longlong lVar5;
+  uint uVar6;
+  longlong lVar7;
   undefined1 auStackY_2b8 [32];
   char acStack_268 [512];
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_3 == (actor_fields_s *)0x0) {
+  if (pField == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",800,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->getter == ActorScr_GetTime) {
-    if (param_3->type == F_INT) {
-      SL_ConvertToString(*param_3->name);
+  if (pField->getter == ActorScr_GetTime) {
+    if (pField->type == F_INT) {
+      SL_ConvertToString(*pField->name);
       Com_Printf(0,"ent %i: %s = %g\n");
       return;
     }
@@ -639,63 +639,63 @@ void __cdecl Cmd_AI_DisplayValue(actor_s *param_1,uchar *param_2,actor_fields_s 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x326,
                        ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
   }
-  switch(param_3->type) {
+  switch(pField->type) {
   case F_INT:
     break;
   case F_SHORT:
     break;
   default:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"","Cmd_AI_f: unhandled field type %i for %s\n");
   case F_BYTE:
     break;
   case F_FLOAT:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %g\n");
     return;
   case F_STRING:
-    if (*(scr_string_t *)(param_2 + param_3->ofs) == 0) {
-      sVar8 = *param_3->name;
+    if (*(scr_string_t *)(pBase + pField->ofs) == 0) {
+      sVar4 = *pField->name;
     }
     else {
-      SL_ConvertToString(*(scr_string_t *)(param_2 + param_3->ofs));
-      sVar8 = *param_3->name;
+      SL_ConvertToString(*(scr_string_t *)(pBase + pField->ofs));
+      sVar4 = *pField->name;
     }
     goto LAB_140dc4fb1;
   case F_VECTOR:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %g %g %g\n");
     return;
   case F_ENTITY:
-    if (*(longlong *)(param_2 + param_3->ofs) == 0) goto LAB_140dc4f35;
-    lVar11 = (*(longlong *)(param_2 + param_3->ofs) - (longlong)level.gentities) / 0x5b0;
-    uVar10 = (uint)lVar11;
-    if (0xffffffff < lVar11 + 0x80000000U) {
+    if (*(longlong *)(pBase + pField->ofs) == 0) goto LAB_140dc4f35;
+    lVar7 = (*(longlong *)(pBase + pField->ofs) - (longlong)level.gentities) / 0x5b0;
+    uVar6 = (uint)lVar7;
+    if (0xffffffff < lVar7 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (0x7ff < uVar10) {
+    if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x34e,
                          ASSERT_TYPE_ASSERT,"(i >= 0 && i < ( 2048 ))","%s");
     }
-    lVar11 = (longlong)(int)uVar10;
+    lVar7 = (longlong)(int)uVar6;
     goto LAB_140dc4dfd;
   case F_ENTHANDLE:
-    iVar4 = EntHandle::isDefined((EntHandle *)(param_2 + param_3->ofs));
-    if (iVar4 == 0) goto LAB_140dc4f35;
-    lVar11 = param_3->ofs;
-    if (0x7fe < *(ushort *)(param_2 + lVar11) - 1) {
+    iVar2 = EntHandle::isDefined((EntHandle *)(pBase + pField->ofs));
+    if (iVar2 == 0) goto LAB_140dc4f35;
+    lVar7 = pField->ofs;
+    if (0x7fe < *(ushort *)(pBase + lVar7) - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                          "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
     }
-    if (0x7ff < *(ushort *)(param_2 + lVar11) - 1) {
+    if (0x7ff < *(ushort *)(pBase + lVar7) - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -706,69 +706,69 @@ void __cdecl Cmd_AI_DisplayValue(actor_s *param_1,uchar *param_2,actor_fields_s 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar9 = (ulonglong)*(ushort *)(param_2 + lVar11) - 1;
-    if (g_entities[lVar9].r.isInUse != g_entityIsInUse[lVar9]) {
+    lVar5 = (ulonglong)*(ushort *)(pBase + lVar7) - 1;
+    if (g_entities[lVar5].r.isInUse != g_entityIsInUse[lVar5]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar9] == '\0') {
+    if (g_entityIsInUse[lVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                          ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if (0x7ff < (int)*(short *)(param_2 + lVar11) - 1U) {
+    if (0x7ff < (int)*(short *)(pBase + lVar7) - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x35c,
                          ASSERT_TYPE_ASSERT,"(i >= 0 && i < ( 2048 ))","%s");
     }
-    sVar8 = level.gentities[(longlong)*(short *)(param_2 + lVar11) + -1].targetname;
+    sVar4 = level.gentities[(longlong)*(short *)(pBase + lVar7) + -1].targetname;
     goto LAB_140dc4e0b;
   case F_SENTIENT:
-    if (*(undefined8 **)(param_2 + param_3->ofs) == (undefined8 *)0x0) goto LAB_140dc4f35;
-    sVar1 = *(short *)**(undefined8 **)(param_2 + param_3->ofs);
+    if (*(undefined8 **)(pBase + pField->ofs) == (undefined8 *)0x0) goto LAB_140dc4f35;
+    sVar1 = *(short *)**(undefined8 **)(pBase + pField->ofs);
     goto LAB_140dc4df6;
   case F_SENTIENTHANDLE:
-    iVar4 = SentientHandle::isDefined((SentientHandle *)(param_2 + param_3->ofs));
-    if (iVar4 == 0) goto LAB_140dc4f35;
-    psVar5 = SentientHandle::sentient((SentientHandle *)(param_2 + param_3->ofs));
-    sVar1 = (psVar5->ent->s).number;
+    iVar2 = SentientHandle::isDefined((SentientHandle *)(pBase + pField->ofs));
+    if (iVar2 == 0) goto LAB_140dc4f35;
+    psVar3 = SentientHandle::sentient((SentientHandle *)(pBase + pField->ofs));
+    sVar1 = (psVar3->ent->s).number;
 LAB_140dc4df6:
-    lVar11 = (longlong)sVar1;
+    lVar7 = (longlong)sVar1;
 LAB_140dc4dfd:
-    sVar8 = level.gentities[lVar11].targetname;
+    sVar4 = level.gentities[lVar7].targetname;
 LAB_140dc4e0b:
-    if (sVar8 != 0) {
-      SL_ConvertToString(sVar8);
+    if (sVar4 != 0) {
+      SL_ConvertToString(sVar4);
     }
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %i (targetname %s)\n");
     return;
   case F_CLIENT:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = client %zi\n");
     return;
   case F_PATHNODE:
-    if (*(pathnode_t **)(param_2 + param_3->ofs) != (pathnode_t *)0x0) {
-      Path_ConvertNodeToIndex(*(pathnode_t **)(param_2 + param_3->ofs));
-      SL_ConvertToString(*param_3->name);
+    if (*(pathnode_t **)(pBase + pField->ofs) != (pathnode_t *)0x0) {
+      Path_ConvertNodeToIndex(*(pathnode_t **)(pBase + pField->ofs));
+      SL_ConvertToString(*pField->name);
       Com_Printf(0,"ent %i: %s = node %i\n");
       return;
     }
 LAB_140dc4f35:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = (null)\n");
     return;
   case F_WEAPON:
-    psVar6 = ScriptContext_Server();
-    sVar2 = *(scr_weapon_t *)(param_2 + param_3->ofs);
-    pWVar7 = GScr_Weapon_GetWeapon(psVar6,sVar2);
-    bVar3 = GScr_Weapon_IsAlternate(psVar6,sVar2);
-    BG_GetWeaponNameComplete(pWVar7,bVar3,acStack_268,0x200);
-    SL_ConvertToString(*param_3->name);
+    scrContext = ScriptContext_Server();
+    weap = *(scr_weapon_t *)(pBase + pField->ofs);
+    r_weapon = GScr_Weapon_GetWeapon(scrContext,weap);
+    isAlternate = GScr_Weapon_IsAlternate(scrContext,weap);
+    BG_GetWeaponNameComplete(r_weapon,isAlternate,acStack_268,0x200);
+    SL_ConvertToString(*pField->name);
     goto LAB_140dc4fbe;
   case F_MODEL:
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
@@ -777,15 +777,15 @@ LAB_140dc4f35:
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
     (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
-              (GConfigStrings::ms_gConfigStrings,param_2[param_3->ofs]);
-    sVar8 = *param_3->name;
+              (GConfigStrings::ms_gConfigStrings,pBase[pField->ofs]);
+    sVar4 = *pField->name;
 LAB_140dc4fb1:
-    SL_ConvertToString(sVar8);
+    SL_ConvertToString(sVar4);
 LAB_140dc4fbe:
     Com_Printf(0,"ent %i: %s = %s\n");
     return;
   }
-  SL_ConvertToString(*param_3->name);
+  SL_ConvertToString(*pField->name);
   Com_Printf(0,"ent %i: %s = %i\n");
   return;
 }
@@ -814,71 +814,71 @@ LAB_140dc4fbe:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Cmd_AI_SetValue(actor_s *param_1,int param_2,uchar *param_3,actor_fields_s *param_4)
+void __cdecl Cmd_AI_SetValue(actor_s *pSelf,int argc,uchar *pBase,actor_fields_s *pField)
 
 {
   char *pcVar1;
   char *pcVar2;
   int iVar3;
-  scrContext_t *psVar4;
-  Weapon *pWVar5;
-  ulonglong uVar6;
-  longlong lVar8;
-  uint uVar9;
-  longlong lVar10;
-  bool bVar11;
-  double dVar12;
-  undefined1 auVar13 [16];
+  scrContext_t *scrContext;
+  Weapon *pWVar4;
+  ulonglong uVar5;
+  longlong lVar7;
+  uint uVar8;
+  longlong lVar9;
+  bool isAlternate;
+  double dVar10;
+  undefined1 auVar11 [16];
   undefined1 auStackY_208 [32];
   Weapon WStack_1c8;
   Weapon WStack_178;
   char local_138 [256];
   ulonglong local_38;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (param_4 == (actor_fields_s *)0x0) {
+  if (pField == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x3b0,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_4->setter == ActorScr_ReadOnly) {
-    SL_ConvertToString(*param_4->name);
+  if (pField->setter == ActorScr_ReadOnly) {
+    SL_ConvertToString(*pField->name);
     Com_PrintError(0,"%s is read-only\n");
     return;
   }
-  if (param_4->setter == ActorScr_SetTime) {
-    if (param_4->type != F_INT) {
+  if (pField->setter == ActorScr_SetTime) {
+    if (pField->type != F_INT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x3ba,
                          ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
     }
-    if (param_2 == 4) {
+    if (argc == 4) {
       SV_Cmd_ArgvBuffer(3,local_138,0x100);
-      dVar12 = atof(local_138);
-      auVar13._4_8_ = SUB128(ZEXT812(0),4);
-      auVar13._0_4_ = (float)dVar12 * 1000.0 + 0.5;
-      auVar13._12_4_ = 0;
-      auVar13 = vroundss_avx(ZEXT416(0) << 0x20,auVar13,1);
-      *(int *)(param_3 + param_4->ofs) = (int)auVar13._0_4_;
+      dVar10 = atof(local_138);
+      auVar11._4_8_ = SUB128(ZEXT812(0),4);
+      auVar11._0_4_ = (float)dVar10 * 1000.0 + 0.5;
+      auVar11._12_4_ = 0;
+      auVar11 = vroundss_avx(ZEXT416(0) << 0x20,auVar11,1);
+      *(int *)(pBase + pField->ofs) = (int)auVar11._0_4_;
       return;
     }
   }
   else {
-    switch(param_4->type) {
+    switch(pField->type) {
     case F_INT:
-      if (param_2 == 4) {
+      if (argc == 4) {
         SV_Cmd_ArgvBuffer(3,local_138,0x100);
         iVar3 = atoi(local_138);
-        *(int *)(param_3 + param_4->ofs) = iVar3;
+        *(int *)(pBase + pField->ofs) = iVar3;
         return;
       }
       break;
     case F_SHORT:
-      if (param_2 == 4) {
+      if (argc == 4) {
         SV_Cmd_ArgvBuffer(3,local_138,0x100);
         iVar3 = atoi(local_138);
-        *(short *)(param_3 + param_4->ofs) = (short)iVar3;
+        *(short *)(pBase + pField->ofs) = (short)iVar3;
         return;
       }
       break;
@@ -887,18 +887,18 @@ void __cdecl Cmd_AI_SetValue(actor_s *param_1,int param_2,uchar *param_3,actor_f
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x41f,
                          ASSERT_TYPE_ASSERT,"","Cmd_AI_f: unhandled field type %i\n");
     case F_BYTE:
-      if (param_2 == 4) {
+      if (argc == 4) {
         SV_Cmd_ArgvBuffer(3,local_138,0x100);
         iVar3 = atoi(local_138);
-        param_3[param_4->ofs] = (uchar)iVar3;
+        pBase[pField->ofs] = (uchar)iVar3;
         return;
       }
       break;
     case F_FLOAT:
-      if (param_2 == 4) {
+      if (argc == 4) {
         SV_Cmd_ArgvBuffer(3,local_138,0x100);
-        dVar12 = atof(local_138);
-        *(float *)(param_3 + param_4->ofs) = (float)dVar12;
+        dVar10 = atof(local_138);
+        *(float *)(pBase + pField->ofs) = (float)dVar10;
         return;
       }
       break;
@@ -913,78 +913,79 @@ void __cdecl Cmd_AI_SetValue(actor_s *param_1,int param_2,uchar *param_3,actor_f
       Com_Printf(0,"cannot set from console\n");
       return;
     case F_VECTOR:
-      if (param_2 == 6) {
-        uVar9 = 0;
-        lVar10 = 0;
+      if (argc == 6) {
+        uVar8 = 0;
+        lVar9 = 0;
         do {
-          SV_Cmd_ArgvBuffer(uVar9 + 3,local_138,0x100);
-          dVar12 = atof(local_138);
-          if (2 < uVar9) {
+          SV_Cmd_ArgvBuffer(uVar8 + 3,local_138,0x100);
+          dVar10 = atof(local_138);
+          if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          uVar9 = uVar9 + 1;
-          lVar8 = param_4->ofs + lVar10;
-          lVar10 = lVar10 + 4;
-          *(float *)(param_3 + lVar8) = (float)dVar12;
-        } while ((int)uVar9 < 3);
+          uVar8 = uVar8 + 1;
+          lVar7 = pField->ofs + lVar9;
+          lVar9 = lVar9 + 4;
+          *(float *)(pBase + lVar7) = (float)dVar10;
+        } while ((int)uVar8 < 3);
         return;
       }
       break;
     case F_WEAPON:
-      if (param_2 == 4) {
+      if (argc == 4) {
         SV_Cmd_ArgvBuffer(3,local_138,0x100);
-        psVar4 = ScriptContext_Server();
-        pWVar5 = GScr_Main_GetWeaponForName(&WStack_1c8,psVar4,local_138);
-        lVar10 = 0;
-        WStack_178.weaponIdx = pWVar5->weaponIdx;
-        WStack_178.stickerIndices[0] = pWVar5->stickerIndices[0];
-        WStack_178.stickerIndices[1] = pWVar5->stickerIndices[1];
-        WStack_178.stickerIndices[2] = pWVar5->stickerIndices[2];
-        WStack_178._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-        WStack_178.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-        WStack_178._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+        scrContext = ScriptContext_Server();
+        pWVar4 = GScr_Main_GetWeaponForName(&WStack_1c8,scrContext,local_138);
+        lVar9 = 0;
+        WStack_178.weaponIdx = pWVar4->weaponIdx;
+        WStack_178.stickerIndices[0] = pWVar4->stickerIndices[0];
+        WStack_178.stickerIndices[1] = pWVar4->stickerIndices[1];
+        WStack_178.stickerIndices[2] = pWVar4->stickerIndices[2];
+        WStack_178._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
+        WStack_178.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
+        WStack_178._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
         WStack_178.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+             *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
         WStack_178.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+             *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
         WStack_178.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-        WStack_178.weaponCamo = pWVar5->weaponCamo;
-        WStack_178.weaponLootId = pWVar5->weaponLootId;
-        WStack_178.scopeVariation = pWVar5->scopeVariation;
-        WStack_178.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
-        lVar8 = 4;
+             *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
+        WStack_178.weaponCamo = pWVar4->weaponCamo;
+        WStack_178.weaponLootId = pWVar4->weaponLootId;
+        WStack_178.scopeVariation = pWVar4->scopeVariation;
+        WStack_178.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
+        lVar7 = 4;
         while( true ) {
-          pcVar1 = local_138 + lVar10;
-          pcVar2 = &s_none + lVar10;
-          lVar10 = lVar10 + 1;
-          if (lVar8 == 0) goto LAB_140dc56fc;
+          pcVar1 = local_138 + lVar9;
+          pcVar2 = &s_none + lVar9;
+          lVar9 = lVar9 + 1;
+          if (lVar7 == 0) goto LAB_140dc56fc;
           if (*pcVar1 != *pcVar2) break;
-          lVar8 = lVar8 + -1;
+          lVar7 = lVar7 + -1;
           if (*pcVar1 == '\0') goto LAB_140dc56fc;
         }
-        uVar7 = 0xffffffffffffffff;
+        uVar6 = 0xffffffffffffffff;
         do {
-          uVar6 = uVar7 + 1;
-          lVar10 = uVar7 + 1;
-          uVar7 = uVar6;
-        } while (local_138[lVar10] != '\0');
-        if (uVar6 < 5) {
+          uVar5 = uVar6 + 1;
+          lVar9 = uVar6 + 1;
+          uVar6 = uVar5;
+        } while (local_138[lVar9] != '\0');
+        if (uVar5 < 5) {
 LAB_140dc56fc:
-          bVar11 = false;
+          isAlternate = false;
         }
         else if ((((local_138[0] == 'a') && (local_138[1] == 'l')) && (local_138[2] == 't')) &&
                 (local_138[3] == '_')) {
-          bVar11 = true;
+          isAlternate = true;
         }
         else {
-          bVar11 = false;
+          isAlternate = false;
         }
-        GScr_Weapon_SetWeapon(psVar4,(scr_weapon_t *)(param_3 + param_4->ofs),&WStack_178,bVar11);
+        GScr_Weapon_SetWeapon
+                  (scrContext,(scr_weapon_t *)(pBase + pField->ofs),&WStack_178,isAlternate);
         return;
       }
     }
@@ -1017,100 +1018,99 @@ LAB_140dc56fc:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl
-Cmd_AI_Dispatch(int param_1,actor_s *param_2,actor_fields_s *param_3,actor_fields_s *param_4)
+void __cdecl Cmd_AI_Dispatch(int argc,actor_s *pSelf,actor_fields_s *fields,actor_fields_s *pField)
 
 {
-  scr_string_t sVar1;
-  uchar *puVar2;
+  scr_string_t stringValue;
+  uchar *puVar1;
   
-  if (param_1 < 3) {
+  if (argc < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x42c,
                        ASSERT_TYPE_ASSERT,"(argc >= 3)","%s");
   }
-  if (param_2 == (actor_s *)0x0) {
+  if (pSelf == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x42d,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2->_padding_ == 0) {
+  if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x42e,
                        ASSERT_TYPE_ASSERT,"(pSelf->ent)","%s");
   }
-  if (param_4 == (actor_fields_s *)0x0) {
+  if (pField == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x432,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_4 == &aifield_list) {
-    if (param_3 != (actor_fields_s *)0x0) {
+  if (pField == &aifield_list) {
+    if (fields != (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x437,
                          ASSERT_TYPE_ASSERT,"(fields == 0)","%s");
     }
-    if (param_2->_padding_ == 0) {
+    if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x2f6,
                          ASSERT_TYPE_ASSERT,"(actor->ent)","%s");
     }
-    if (*(int *)(param_2->_padding_ + 0x17c) == 0) {
+    if (*(int *)(pSelf->_padding_ + 0x17c) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x2f7,
                          ASSERT_TYPE_ASSERT,
                          "(actor->ent->classname != ( static_cast< scr_string_t >( 0 ) ))","%s");
     }
-    if (param_2->_padding_ == 0) {
+    if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x2f8,
                          ASSERT_TYPE_ASSERT,"(actor->sentient)","%s");
     }
-    SL_ConvertToString(*(scr_string_t *)(param_2->_padding_ + 0x17c));
+    SL_ConvertToString(*(scr_string_t *)(pSelf->_padding_ + 0x17c));
     if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe8))(GUtils::ms_gUtils,param_2->_padding_);
+    (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe8))(GUtils::ms_gUtils,pSelf->_padding_);
     Com_Printf(0,"ent %i (%-7s) %-24s");
-    sVar1 = *(scr_string_t *)(param_2->_padding_ + 0x194);
-    if (sVar1 != 0) {
-      SL_ConvertToString(sVar1);
+    stringValue = *(scr_string_t *)(pSelf->_padding_ + 0x194);
+    if (stringValue != 0) {
+      SL_ConvertToString(stringValue);
       Com_Printf(0," targetname %s");
     }
     Com_Printf(0,"\n");
   }
-  else if (param_4 == &aifield_delete) {
-    if (param_3 != (actor_fields_s *)0x0) {
+  else if (pField == &aifield_delete) {
+    if (fields != (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x43c,
                          ASSERT_TYPE_ASSERT,"(fields == 0)","%s");
     }
-    if (param_2->_padding_ == 0) {
+    if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x30c,
                          ASSERT_TYPE_ASSERT,"(actor->ent)","%s");
     }
-    G_Utils_FreeEntityDelay((gentity_s *)param_2->_padding_);
+    G_Utils_FreeEntityDelay((gentity_s *)pSelf->_padding_);
   }
-  else if (param_1 == 3) {
-    if (param_3 == (actor_fields_s *)0x0) {
+  else if (argc == 3) {
+    if (fields == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x441,
                          ASSERT_TYPE_ASSERT,"(fields != 0)","%s");
     }
-    puVar2 = BaseForFields(param_2,param_3);
-    Cmd_AI_DisplayValue(param_2,puVar2,param_4);
+    puVar1 = BaseForFields(pSelf,fields);
+    Cmd_AI_DisplayValue(pSelf,puVar1,pField);
   }
   else {
-    if (param_3 == (actor_fields_s *)0x0) {
+    if (fields == (actor_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x446,
                          ASSERT_TYPE_ASSERT,"(fields != 0)","%s");
     }
-    puVar2 = BaseForFields(param_2,param_3);
-    Cmd_AI_SetValue(param_2,param_1,puVar2,param_4);
+    puVar1 = BaseForFields(pSelf,fields);
+    Cmd_AI_SetValue(pSelf,argc,puVar1,pField);
   }
   return;
 }
@@ -1138,24 +1138,24 @@ Cmd_AI_Dispatch(int param_1,actor_s *param_2,actor_fields_s *param_3,actor_field
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-Cmd_AI_Team(int param_1,actor_fields_s *param_2,actor_fields_s *param_3,bitarray<224> *param_4,
-           int param_5)
+Cmd_AI_Team(int argc,actor_fields_s *fields,actor_fields_s *pField,bitarray<224> *iTeamFlags,
+           int bInvertSelection)
 
 {
-  actor_s *paVar1;
+  actor_s *pSelf;
   
-  if (param_5 != 0) {
-    param_4->array[0] = ~param_4->array[0];
-    param_4->array[1] = ~param_4->array[1];
-    param_4->array[2] = ~param_4->array[2];
-    param_4->array[3] = ~param_4->array[3];
-    param_4->array[4] = ~param_4->array[4];
-    param_4->array[5] = ~param_4->array[5];
-    param_4->array[6] = ~param_4->array[6];
+  if (bInvertSelection != 0) {
+    iTeamFlags->array[0] = ~iTeamFlags->array[0];
+    iTeamFlags->array[1] = ~iTeamFlags->array[1];
+    iTeamFlags->array[2] = ~iTeamFlags->array[2];
+    iTeamFlags->array[3] = ~iTeamFlags->array[3];
+    iTeamFlags->array[4] = ~iTeamFlags->array[4];
+    iTeamFlags->array[5] = ~iTeamFlags->array[5];
+    iTeamFlags->array[6] = ~iTeamFlags->array[6];
   }
-  for (paVar1 = AIActorInterface::FirstActor(param_4); paVar1 != (actor_s *)0x0;
-      paVar1 = AIActorInterface::NextActor(paVar1,param_4)) {
-    Cmd_AI_Dispatch(param_1,paVar1,param_2,param_3);
+  for (pSelf = AIActorInterface::FirstActor(iTeamFlags); pSelf != (actor_s *)0x0;
+      pSelf = AIActorInterface::NextActor(pSelf,iTeamFlags)) {
+    Cmd_AI_Dispatch(argc,pSelf,fields,pField);
   }
   return;
 }
@@ -1204,20 +1204,20 @@ void __cdecl Cmd_AI_f(void)
   byte bVar2;
   char cVar3;
   bool bVar4;
-  int iVar5;
-  uint uVar6;
-  scr_string_t sVar7;
-  int iVar8;
-  bitarray<224> *pbVar9;
-  actor_s *paVar10;
-  GUtils *pGVar11;
-  uint uVar12;
-  scr_string_t *psVar13;
-  actor_fields_s *paVar14;
-  actor_fields_s *paVar15;
-  longlong lVar16;
-  longlong lVar17;
-  char *_Str;
+  int argc;
+  uint uVar5;
+  scr_string_t sVar6;
+  int iVar7;
+  bitarray<224> *pbVar8;
+  actor_s *paVar9;
+  GUtils *pGVar10;
+  uint uVar11;
+  scr_string_t *psVar12;
+  actor_fields_s *fields;
+  actor_fields_s *pField;
+  longlong lVar13;
+  longlong lVar14;
+  char *s0;
   undefined1 auStackY_2b8 [32];
   scr_string_t local_268 [2];
   bitarray<224> local_260;
@@ -1227,82 +1227,82 @@ void __cdecl Cmd_AI_f(void)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  iVar5 = SV_Cmd_Argc();
-  if (iVar5 < 3) {
+  argc = SV_Cmd_Argc();
+  if (argc < 3) {
     Cmd_AI_PrintUsage();
     return;
   }
   SV_Cmd_ArgvBuffer(2,(char *)local_238,0x100);
-  lVar17 = 0;
-  lVar16 = 0x7fffffff;
+  lVar14 = 0;
+  lVar13 = 0x7fffffff;
   do {
-    bVar1 = local_238[lVar17];
-    uVar6 = (uint)bVar1;
-    bVar2 = (&s_list)[lVar17];
-    lVar17 = lVar17 + 1;
-    if (lVar16 == 0) break;
+    bVar1 = local_238[lVar14];
+    uVar5 = (uint)bVar1;
+    bVar2 = (&s_list)[lVar14];
+    lVar14 = lVar14 + 1;
+    if (lVar13 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar6 = bVar1 + 0x20;
+      uVar5 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar6 = (uint)bVar1;
+        uVar5 = (uint)bVar1;
       }
-      uVar12 = bVar2 + 0x20;
+      uVar11 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar12 = (uint)bVar2;
+        uVar11 = (uint)bVar2;
       }
-      if (uVar6 != uVar12) {
-        lVar17 = 0;
-        lVar16 = 0x7fffffff;
+      if (uVar5 != uVar11) {
+        lVar14 = 0;
+        lVar13 = 0x7fffffff;
         goto LAB_140dc5b95;
       }
     }
-    lVar16 = lVar16 + -1;
-  } while (uVar6 != 0);
-  paVar15 = &aifield_list;
+    lVar13 = lVar13 + -1;
+  } while (uVar5 != 0);
+  pField = &aifield_list;
   goto LAB_140dc5ae5;
   while( true ) {
-    lVar17 = lVar17 + 1;
-    iVar8 = iVar8 + 1;
-    psVar13 = aifields[lVar17].name;
-    if (psVar13 == (scr_string_t *)0x0) break;
+    lVar14 = lVar14 + 1;
+    iVar7 = iVar7 + 1;
+    psVar12 = aifields[lVar14].name;
+    if (psVar12 == (scr_string_t *)0x0) break;
 LAB_140dc5c20:
-    if (sVar7 == *psVar13) {
-      paVar15 = aifields + iVar8;
-      if (paVar15 != (actor_fields_s *)0x0) goto LAB_140dc5ae7;
+    if (sVar6 == *psVar12) {
+      pField = aifields + iVar7;
+      if (pField != (actor_fields_s *)0x0) goto LAB_140dc5ae7;
       break;
     }
   }
-  paVar14 = sentientfields;
-  sVar7 = SL_FindLowercaseString((char *)local_238);
-  psVar13 = &scr_const.threatbias;
-  iVar8 = 0;
-  lVar17 = 0;
+  fields = sentientfields;
+  sVar6 = SL_FindLowercaseString((char *)local_238);
+  psVar12 = &scr_const.threatbias;
+  iVar7 = 0;
+  lVar14 = 0;
   do {
-    if (sVar7 == *psVar13) {
-      paVar15 = sentientfields + iVar8;
-      if (paVar15 != (actor_fields_s *)0x0) goto LAB_140dc5ae7;
+    if (sVar6 == *psVar12) {
+      pField = sentientfields + iVar7;
+      if (pField != (actor_fields_s *)0x0) goto LAB_140dc5ae7;
       break;
     }
-    lVar17 = lVar17 + 1;
-    iVar8 = iVar8 + 1;
-    psVar13 = sentientfields[lVar17].name;
-  } while (psVar13 != (scr_string_t *)0x0);
-  paVar14 = entfields;
-  sVar7 = SL_FindLowercaseString((char *)local_238);
-  psVar13 = &scr_const.health;
-  iVar8 = 0;
-  lVar17 = 0;
+    lVar14 = lVar14 + 1;
+    iVar7 = iVar7 + 1;
+    psVar12 = sentientfields[lVar14].name;
+  } while (psVar12 != (scr_string_t *)0x0);
+  fields = entfields;
+  sVar6 = SL_FindLowercaseString((char *)local_238);
+  psVar12 = &scr_const.health;
+  iVar7 = 0;
+  lVar14 = 0;
   do {
-    if (sVar7 == *psVar13) {
-      paVar15 = entfields + iVar8;
-      if (paVar15 != (actor_fields_s *)0x0) goto LAB_140dc5ae7;
+    if (sVar6 == *psVar12) {
+      pField = entfields + iVar7;
+      if (pField != (actor_fields_s *)0x0) goto LAB_140dc5ae7;
       break;
     }
-    lVar17 = lVar17 + 1;
-    iVar8 = iVar8 + 1;
-    psVar13 = entfields[lVar17].name;
-  } while (psVar13 != (scr_string_t *)0x0);
-  bVar4 = Cmd_AIScripted_f((char *)local_238,iVar5);
+    lVar14 = lVar14 + 1;
+    iVar7 = iVar7 + 1;
+    psVar12 = entfields[lVar14].name;
+  } while (psVar12 != (scr_string_t *)0x0);
+  bVar4 = Cmd_AIScripted_f((char *)local_238,argc);
   if (bVar4) {
     return;
   }
@@ -1311,71 +1311,71 @@ LAB_140dc5c20:
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar6 = bVar1 + 0x20;
+      uVar5 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar6 = (uint)bVar1;
+        uVar5 = (uint)bVar1;
       }
-      uVar12 = bVar2 + 0x20;
+      uVar11 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar12 = (uint)bVar2;
+        uVar11 = (uint)bVar2;
       }
-      if (uVar6 != uVar12) {
-        paVar14 = aifields;
-        sVar7 = SL_FindLowercaseString((char *)local_238);
-        psVar13 = &scr_const.disableplayeradsloscheck;
-        iVar8 = 0;
-        lVar17 = 0;
+      if (uVar5 != uVar11) {
+        fields = aifields;
+        sVar6 = SL_FindLowercaseString((char *)local_238);
+        psVar12 = &scr_const.disableplayeradsloscheck;
+        iVar7 = 0;
+        lVar14 = 0;
         goto LAB_140dc5c20;
       }
     }
-    lVar16 = lVar16 + -1;
-    if (uVar6 == 0) break;
+    lVar13 = lVar13 + -1;
+    if (uVar5 == 0) break;
 LAB_140dc5b95:
-    bVar1 = local_238[lVar17];
-    uVar6 = (uint)bVar1;
-    bVar2 = "delete"[lVar17];
-    lVar17 = lVar17 + 1;
-    if (lVar16 == 0) break;
+    bVar1 = local_238[lVar14];
+    uVar5 = (uint)bVar1;
+    bVar2 = "delete"[lVar14];
+    lVar14 = lVar14 + 1;
+    if (lVar13 == 0) break;
   }
-  paVar15 = &aifield_delete;
+  pField = &aifield_delete;
 LAB_140dc5ae5:
-  paVar14 = (actor_fields_s *)0x0;
+  fields = (actor_fields_s *)0x0;
 LAB_140dc5ae7:
   SV_Cmd_ArgvBuffer(1,&local_138,0x100);
-  _Str = &local_138;
+  s0 = &local_138;
   cVar3 = local_138;
   if (local_138 == '!') {
-    _Str = local_137;
+    s0 = local_137;
     cVar3 = local_137[0];
   }
   if ((byte)(cVar3 - 0x30U) < 10) {
-    uVar6 = atoi(_Str);
+    uVar5 = atoi(s0);
     if (local_138 == '!') {
       bVar4 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (bVar4) {
-        pbVar9 = Com_TeamsSP_GetAllTeamFlags();
+        pbVar8 = Com_TeamsSP_GetAllTeamFlags();
       }
       else {
-        pbVar9 = Com_TeamsMP_GetAllTeamFlags();
+        pbVar8 = Com_TeamsMP_GetAllTeamFlags();
       }
-      local_260.array._0_8_ = *(undefined8 *)pbVar9->array;
-      local_260.array._8_8_ = *(undefined8 *)(pbVar9->array + 2);
-      local_260.array._16_8_ = *(undefined8 *)(pbVar9->array + 4);
-      local_260.array[6] = pbVar9->array[6];
-      for (paVar10 = AIActorInterface::FirstActor(&local_260); paVar10 != (actor_s *)0x0;
-          paVar10 = AIActorInterface::NextActor(paVar10,&local_260)) {
-        if ((int)*(short *)paVar10->_padding_ != uVar6) {
-          Cmd_AI_Dispatch(iVar5,paVar10,paVar14,paVar15);
+      local_260.array._0_8_ = *(undefined8 *)pbVar8->array;
+      local_260.array._8_8_ = *(undefined8 *)(pbVar8->array + 2);
+      local_260.array._16_8_ = *(undefined8 *)(pbVar8->array + 4);
+      local_260.array[6] = pbVar8->array[6];
+      for (paVar9 = AIActorInterface::FirstActor(&local_260); paVar9 != (actor_s *)0x0;
+          paVar9 = AIActorInterface::NextActor(paVar9,&local_260)) {
+        if ((int)*(short *)paVar9->_padding_ != uVar5) {
+          Cmd_AI_Dispatch(argc,paVar9,fields,pField);
         }
       }
     }
-    else if (uVar6 < 0x800) {
-      if (level.gentities[(int)uVar6].actor == (actor_s *)0x0) {
+    else if (uVar5 < 0x800) {
+      if (level.gentities[(int)uVar5].actor == (actor_s *)0x0) {
         Cmd_AI_PrintUsage();
         Com_PrintError(0,"entity number %i is not an actor\n");
       }
       else {
-        Cmd_AI_Dispatch(iVar5,level.gentities[(int)uVar6].actor,paVar14,paVar15);
+        Cmd_AI_Dispatch(argc,level.gentities[(int)uVar5].actor,fields,pField);
       }
     }
     else {
@@ -1384,50 +1384,50 @@ LAB_140dc5ae7:
     }
   }
   else {
-    iVar8 = I_stricmp(_Str,"all");
-    if (iVar8 == 0) {
+    iVar7 = I_stricmp(s0,"all");
+    if (iVar7 == 0) {
       bVar4 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (bVar4) {
-        pbVar9 = Com_TeamsSP_GetAllTeamFlags();
+        pbVar8 = Com_TeamsSP_GetAllTeamFlags();
       }
       else {
-        pbVar9 = Com_TeamsMP_GetAllTeamFlags();
+        pbVar8 = Com_TeamsMP_GetAllTeamFlags();
       }
-      local_260.array._0_8_ = *(undefined8 *)pbVar9->array;
-      local_260.array._8_8_ = *(undefined8 *)(pbVar9->array + 2);
-      local_260.array._16_8_ = *(undefined8 *)(pbVar9->array + 4);
-      local_260.array[6] = pbVar9->array[6];
+      local_260.array._0_8_ = *(undefined8 *)pbVar8->array;
+      local_260.array._8_8_ = *(undefined8 *)(pbVar8->array + 2);
+      local_260.array._16_8_ = *(undefined8 *)(pbVar8->array + 4);
+      local_260.array[6] = pbVar8->array[6];
     }
     else {
-      pGVar11 = GUtils::GetUtils();
-      uVar6 = (**(code **)(pGVar11->_padding_ + 0xf0))(pGVar11);
-      if (uVar6 == 0) {
-        iVar8 = IsActorClassname(_Str);
-        lVar17 = 0x194;
-        if (iVar8 != 0) {
-          lVar17 = 0x17c;
+      pGVar10 = GUtils::GetUtils();
+      uVar5 = (**(code **)(pGVar10->_padding_ + 0xf0))(pGVar10);
+      if (uVar5 == 0) {
+        iVar7 = IsActorClassname(s0);
+        lVar14 = 0x194;
+        if (iVar7 != 0) {
+          lVar14 = 0x17c;
         }
-        local_268[0] = SL_GetString(_Str,0);
+        local_268[0] = SL_GetString(s0,0);
         bVar4 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
         if (bVar4) {
-          pbVar9 = Com_TeamsSP_GetAllTeamFlags();
+          pbVar8 = Com_TeamsSP_GetAllTeamFlags();
         }
         else {
-          pbVar9 = Com_TeamsMP_GetAllTeamFlags();
+          pbVar8 = Com_TeamsMP_GetAllTeamFlags();
         }
-        local_260.array._0_8_ = *(undefined8 *)pbVar9->array;
-        local_260.array._8_8_ = *(undefined8 *)(pbVar9->array + 2);
-        local_260.array._16_8_ = *(undefined8 *)(pbVar9->array + 4);
-        local_260.array[6] = pbVar9->array[6];
-        paVar10 = AIActorInterface::FirstActor(&local_260);
-        if (paVar10 != (actor_s *)0x0) {
+        local_260.array._0_8_ = *(undefined8 *)pbVar8->array;
+        local_260.array._8_8_ = *(undefined8 *)(pbVar8->array + 2);
+        local_260.array._16_8_ = *(undefined8 *)(pbVar8->array + 4);
+        local_260.array[6] = pbVar8->array[6];
+        paVar9 = AIActorInterface::FirstActor(&local_260);
+        if (paVar9 != (actor_s *)0x0) {
           do {
-            if ((*(scr_string_t *)(lVar17 + paVar10->_padding_) == local_268[0]) ==
+            if ((*(scr_string_t *)(lVar14 + paVar9->_padding_) == local_268[0]) ==
                 (local_138 != '!')) {
-              Cmd_AI_Dispatch(iVar5,paVar10,paVar14,paVar15);
+              Cmd_AI_Dispatch(argc,paVar9,fields,pField);
             }
-            paVar10 = AIActorInterface::NextActor(paVar10,&local_260);
-          } while (paVar10 != (actor_s *)0x0);
+            paVar9 = AIActorInterface::NextActor(paVar9,&local_260);
+          } while (paVar9 != (actor_s *)0x0);
         }
         Scr_SetString(local_268,0);
         return;
@@ -1439,16 +1439,16 @@ LAB_140dc5ae7:
       local_260.array[4] = 0;
       local_260.array[5] = 0;
       local_260.array[6] = 0;
-      if (0xdf < uVar6) {
+      if (0xdf < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      local_260.array[uVar6 >> 5] =
-           local_260.array[uVar6 >> 5] | 0x80000000U >> ((byte)uVar6 & 0x1f);
+      local_260.array[uVar5 >> 5] =
+           local_260.array[uVar5 >> 5] | 0x80000000U >> ((byte)uVar5 & 0x1f);
     }
-    Cmd_AI_Team(iVar5,paVar14,paVar15,&local_260,(uint)(local_138 == '!'));
+    Cmd_AI_Team(argc,fields,pField,&local_260,(uint)(local_138 == '!'));
   }
   return;
 }
@@ -1476,7 +1476,7 @@ LAB_140dc5ae7:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForActor(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForActor(scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -1493,7 +1493,7 @@ void __cdecl GScr_AddFieldsForActor(scrContext_t *param_1)
                          ASSERT_TYPE_ASSERT,"(!((f - aifields) & ENTFIELD_MASK))","%s");
     }
     if (uVar2 != (uVar2 & 0xffff)) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*paVar3->name,paVar3->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*paVar3->name,paVar3->canonicalString,
                       (uint)(uVar2 & 0xffff) | 0x4000);
     paVar3 = paVar3 + 1;
     if (paVar3->name == (scr_string_t *)0x0) {
@@ -1528,27 +1528,27 @@ void __cdecl GScr_AddFieldsForActor(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_SetActorField(scrContext_t *param_1,actor_s *param_2,int param_3)
+void __cdecl Scr_SetActorField(scrContext_t *scrContext,actor_s *actor,int offset)
 
 {
-  if (param_2 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x52a,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  if (6 < (uint)param_3) {
+  if (6 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x52b,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( aifields ) ) + 0 ) - 1)","%s")
     ;
   }
-  if (aifields[param_3].setter ==
+  if (aifields[offset].setter ==
       (_func___cdecl_void_scrContext_t_ptr_actor_s_ptr_actor_fields_s_ptr *)0x0) {
-    Scr_SetGenericField(param_1,(uchar *)param_2,aifields[param_3].type,aifields[param_3].ofs);
+    Scr_SetGenericField(scrContext,(uchar *)actor,aifields[offset].type,aifields[offset].ofs);
   }
   else {
-    (*aifields[param_3].setter)(param_1,param_2,aifields + param_3);
+    (*aifields[offset].setter)(scrContext,actor,aifields + offset);
   }
   return;
 }
@@ -1575,27 +1575,27 @@ void __cdecl Scr_SetActorField(scrContext_t *param_1,actor_s *param_2,int param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetActorField(scrContext_t *param_1,actor_s *param_2,int param_3)
+void __cdecl Scr_GetActorField(scrContext_t *scrContext,actor_s *actor,int offset)
 
 {
-  if (param_2 == (actor_s *)0x0) {
+  if (actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x541,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  if (6 < (uint)param_3) {
+  if (6 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_fields.cpp",0x542,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( aifields ) ) + 0 ) - 1)","%s")
     ;
   }
-  if (aifields[param_3].getter ==
+  if (aifields[offset].getter ==
       (_func___cdecl_void_scrContext_t_ptr_actor_s_ptr_actor_fields_s_ptr *)0x0) {
-    Scr_GetGenericField(param_1,(uchar *)param_2,aifields[param_3].type,aifields[param_3].ofs);
+    Scr_GetGenericField(scrContext,(uchar *)actor,aifields[offset].type,aifields[offset].ofs);
   }
   else {
-    (*aifields[param_3].getter)(param_1,param_2,aifields + param_3);
+    (*aifields[offset].getter)(scrContext,actor,aifields + offset);
   }
   return;
 }

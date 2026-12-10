@@ -64,7 +64,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int param_5)
+SV_GameSP_InitGameVM(int randomSeed,int restart,int *savegame,SaveGame **save,int loadScripts)
 
 {
   GameModeType GVar1;
@@ -73,16 +73,16 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
   SvGameModeApplication *pSVar4;
   SvGameGlobalsSP *pSVar5;
   SvClient *pSVar6;
-  XAssetHeader XVar7;
-  scrContext_t *psVar8;
+  XAssetHeader scriptableDef;
+  scrContext_t *scrContext;
   int local_res10 [2];
   
-  if (param_3 == (int *)0x0) {
+  if (savegame == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(savegame)","%s");
   }
-  if (param_4 == (SaveGame **)0x0) {
+  if (save == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
@@ -102,7 +102,7 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
                        ,"( g_serverThreadOwnership ) = %i");
   }
   ProfLoad_Begin("Start map");
-  SV_InitSP_StartMap(param_1);
+  SV_InitSP_StartMap(randomSeed);
   ProfLoad_End();
   SV_PreloadSP_ClearZones();
   CL_PreloadSP_InitVM();
@@ -119,19 +119,19 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
                        "%s\n\tFrame duration has not been initialized");
   }
   uVar3 = pSVar4->m_frameDuration;
-  iVar2 = G_MainSP_InitGame(param_1,param_2,*(int *)((longlong)&pSVar5->_padding_ + 4),param_5,
-                            param_3,param_4,uVar3);
+  iVar2 = G_MainSP_InitGame(randomSeed,restart,*(int *)((longlong)&pSVar5->_padding_ + 4),
+                            loadScripts,savegame,save,uVar3);
   if (iVar2 == 0) {
-    if (*param_3 == 0) {
+    if (*savegame == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x68,
                          ASSERT_TYPE_ASSERT,"(*savegame)","%s");
     }
-    G_MainSP_ShutdownGame(param_5,false);
+    G_MainSP_ShutdownGame(loadScripts,false);
     local_res10[0] = 0;
-    G_MainSP_InitGame(param_1,param_2,*(int *)((longlong)&pSVar5->_padding_ + 4),param_5,local_res10
-                      ,param_4,uVar3);
-    *param_3 = 0;
+    G_MainSP_InitGame(randomSeed,restart,*(int *)((longlong)&pSVar5->_padding_ + 4),loadScripts,
+                      local_res10,save,uVar3);
+    *savegame = 0;
   }
   ProfLoad_End();
   ProfLoad_Begin("Settle game");
@@ -165,7 +165,7 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
   uVar3 = SvClientSP::GetSpClientNum();
   SV_ClientSP_EnterWorld(uVar3);
   ProfLoad_End();
-  if ((param_2 == 0) || (*param_4 == (SaveGame *)0x0)) {
+  if ((restart == 0) || (*save == (SaveGame *)0x0)) {
     R_BeginRemoteScreenUpdate();
     G_MainSP_RunPreFrameForDemo();
     ProfLoad_Begin("Server pre-frame");
@@ -174,11 +174,11 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
     ProfLoad_Begin("Load game level");
     G_MainSP_LoadLevel();
     ProfLoad_End();
-    XVar7 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,"SPPlayerScriptableDef",0);
-    if (XVar7.physicsLibrary != (PhysicsLibrary *)0x0) {
-      ScriptableSv_LinkReservedScriptableEntity(g_entities,XVar7.scriptable,0xffffffff);
+    scriptableDef = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,"SPPlayerScriptableDef",0);
+    if (scriptableDef.physicsLibrary != (PhysicsLibrary *)0x0) {
+      ScriptableSv_LinkReservedScriptableEntity(g_entities,scriptableDef.scriptable,0xffffffff);
     }
-    if (*param_3 == 0) {
+    if (*savegame == 0) {
       SV_InitSP_VariableSettle();
     }
     ProfLoad_Begin("Update player streaming");
@@ -187,8 +187,8 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
     R_EndRemoteScreenUpdate();
     if ((script_usage_tracking != (dvar_t *)0x0) && ((script_usage_tracking->current).integer != 0))
     {
-      psVar8 = ScriptContext_Server();
-      Profile_ClearScriptUsageValues(psVar8);
+      scrContext = ScriptContext_Server();
+      Profile_ClearScriptUsageValues(scrContext);
     }
   }
   return;
@@ -220,15 +220,15 @@ SV_GameSP_InitGameVM(int param_1,int param_2,int *param_3,SaveGame **param_4,int
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_GameSP_ShutdownGameVM(int param_1,bool param_2)
+void __cdecl SV_GameSP_ShutdownGameVM(int clearScripts,bool clearDvars)
 
 {
   uint uVar1;
   bool bVar2;
   int iVar3;
-  SvClientSP *pSVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  SvClientSP *cl;
+  uint clientNum;
+  ulonglong uVar4;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -251,11 +251,11 @@ void __cdecl SV_GameSP_ShutdownGameVM(int param_1,bool param_2)
                        ,"( g_serverThreadOwnership ) = %i");
   }
   SV_DemoSP_AutoSaveEndDemo();
-  uVar6 = (ulonglong)_tls_index;
-  uVar5 = 0;
+  uVar4 = (ulonglong)_tls_index;
+  clientNum = 0;
   bVar2 = GStatic::ms_allocatedType == NONE;
   SvStaticGlobals::ms_svStaticGlobals.state = SS_DEAD;
-  *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) = 0;
+  *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x110) = 0;
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x67,
@@ -270,15 +270,15 @@ void __cdecl SV_GameSP_ShutdownGameVM(int param_1,bool param_2)
                        "%s\n\tTrying to set the active bgs to the server game static but the server game static has not been allocated"
                       );
   }
-  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) != 0) {
+  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x110) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x69,
                        ASSERT_TYPE_ASSERT,"( ( ms_activeBgs == 0 ) )","%s\n\t( ms_activeBgs ) = %p")
     ;
   }
-  *(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) =
+  *(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x110) =
        GStatic::ms_gameStatics;
-  G_MainSP_ShutdownGame(param_1,param_2);
+  G_MainSP_ShutdownGame(clearScripts,clearDvars);
   uVar1 = SvClient::ms_clientCount;
   if (GStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -294,14 +294,14 @@ void __cdecl SV_GameSP_ShutdownGameVM(int param_1,bool param_2)
                        "%s\n\tTrying to clear the active bgs from the server game static but the server game static has not been allocated"
                       );
   }
-  if (*(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) !=
+  if (*(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x110) !=
       GStatic::ms_gameStatics) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x73,
                        ASSERT_TYPE_ASSERT,"( ( ms_activeBgs == ms_gameStatics ) )",
                        "%s\n\t( ms_activeBgs ) = %p");
   }
-  *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) = 0;
+  *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x110) = 0;
   if (0 < (int)uVar1) {
     do {
       if (SvClient::ms_allocatedType != SP) {
@@ -309,11 +309,11 @@ void __cdecl SV_GameSP_ShutdownGameVM(int param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar4 = (SvClientSP *)SvClient::GetCommonClient(uVar5);
-      pSVar4->_padding_ = 0;
-      SV_InitSP_FreeReliableCommandsForClient(pSVar4);
-      uVar5 = uVar5 + 1;
-    } while ((int)uVar5 < (int)SvClient::ms_clientCount);
+      cl = (SvClientSP *)SvClient::GetCommonClient(clientNum);
+      cl->_padding_ = 0;
+      SV_InitSP_FreeReliableCommandsForClient(cl);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -322,16 +322,16 @@ void __cdecl SV_GameSP_ShutdownGameVM(int param_1,bool param_2)
 // 1426D4160  SV_GameSP_InitGameProgs  (server_sp/sv_game_sp.cpp:287)
 // global s_gameSP_initialized 155063170 HighGlobal int (4)
 
-void __cdecl SV_GameSP_InitGameProgs(int param_1,int *param_2,SaveGame **param_3)
+void __cdecl SV_GameSP_InitGameProgs(int randomSeed,int *savegame,SaveGame **save)
 
 {
-  if (param_3 == (SaveGame **)0x0) {
+  if (save == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
   s_gameSP_initialized = 1;
-  SV_GameSP_InitGameVM(param_1,0,param_2,param_3,1);
+  SV_GameSP_InitGameVM(randomSeed,0,savegame,save,1);
   return;
 }
 
@@ -342,7 +342,7 @@ void __cdecl SV_GameSP_InitGameProgs(int param_1,int *param_2,SaveGame **param_3
 
 /* WARNING: Removing unreachable block (ram,0x0001426d48d8) */
 
-void __cdecl SV_GameSP_RestartGameProgs_Shutdown(int param_1)
+void __cdecl SV_GameSP_RestartGameProgs_Shutdown(int clearScripts)
 
 {
   bool bVar1;
@@ -373,7 +373,7 @@ void __cdecl SV_GameSP_RestartGameProgs_Shutdown(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,"(s_gameSP_initialized)","%s");
   }
-  SV_GameSP_ShutdownGameVM(param_1,false);
+  SV_GameSP_ShutdownGameVM(clearScripts,false);
   return;
 }
 
@@ -389,27 +389,27 @@ void __cdecl SV_GameSP_RestartGameProgs_Shutdown(int param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-SV_GameSP_RestartGameProgs_Init(int param_1,int *param_2,SaveGame **param_3,int param_4)
+SV_GameSP_RestartGameProgs_Init(int randomSeed,int *savegame,SaveGame **save,int loadScripts)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (param_3 == (SaveGame **)0x0) {
+  if (save == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (savegame == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_sp.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"(savegame)","%s");
   }
-  if ((*param_2 == 0) && (param_4 != 0)) {
-    psVar1 = ScriptContext_Server();
-    Com_SetScriptSettings(psVar1);
+  if ((*savegame == 0) && (loadScripts != 0)) {
+    scrContext = ScriptContext_Server();
+    Com_SetScriptSettings(scrContext);
   }
   com_fixedConsolePosition = 0;
-  SV_GameSP_InitGameVM(param_1,1,param_2,param_3,param_4);
+  SV_GameSP_InitGameVM(randomSeed,1,savegame,save,loadScripts);
   return;
 }
 
@@ -523,7 +523,7 @@ void __thiscall SvGameModeAppSP::LogScriptError(SvGameModeAppSP *this)
 
 // 1426D3F60  NotifyClientsSRE  (server_sp/sv_game_sp.cpp:369)
 
-void __thiscall SvGameModeAppSP::NotifyClientsSRE(SvGameModeAppSP *this,char *param_1)
+void __thiscall SvGameModeAppSP::NotifyClientsSRE(SvGameModeAppSP *this,char *message)
 
 {
   return;
@@ -533,31 +533,31 @@ void __thiscall SvGameModeAppSP::NotifyClientsSRE(SvGameModeAppSP *this,char *pa
 // 1426D3FC0  SV_GameSP_CheckLoadLevel  (server_sp/sv_game_sp.cpp:376)
 // global ms_allocType 14e91af30 HighGlobal GameModeType (1)
 
-void __cdecl SV_GameSP_CheckLoadLevel(SaveGame *param_1)
+void __cdecl SV_GameSP_CheckLoadLevel(SaveGame *save)
 
 {
   bool bVar1;
-  int iVar2;
-  SvGameGlobalsSP *pSVar3;
-  SvGameModeApplication *pSVar4;
+  int serverTime;
+  SvGameGlobalsSP *pSVar2;
+  SvGameModeApplication *pSVar3;
   
-  pSVar3 = SvGameGlobalsSP::GetSvGameGlobalsSP();
+  pSVar2 = SvGameGlobalsSP::GetSvGameGlobalsSP();
   if (SvGameModeApplication::ms_allocType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_gamemode_app_sp.h",0x61,
                        ASSERT_TYPE_ASSERT,"( ms_allocType == GameModeType::SP )","%s");
   }
-  pSVar4 = SvGameModeApplication::GetActiveServerApplication();
-  G_MainSP_CheckLoadGame(*(int *)((longlong)&pSVar3->_padding_ + 4),param_1);
-  iVar2 = G_Main_GetTime();
-  SV_MainSP_SetServerTime(iVar2);
-  if (pSVar4->m_frameDuration == 0) {
+  pSVar3 = SvGameModeApplication::GetActiveServerApplication();
+  G_MainSP_CheckLoadGame(*(int *)((longlong)&pSVar2->_padding_ + 4),save);
+  serverTime = G_Main_GetTime();
+  SV_MainSP_SetServerTime(serverTime);
+  if (pSVar3->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
                        ASSERT_TYPE_ASSERT,"(m_frameDuration > 0)",
                        "%s\n\tFrame duration has not been initialized");
   }
-  pSVar4->m_svResidualTime = pSVar4->m_frameDuration - 1;
+  pSVar3->m_svResidualTime = pSVar3->m_frameDuration - 1;
   SV_SnapshotSP_SendClientMessages();
   SV_Game_ResetSkeletonCache();
   bVar1 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
@@ -576,13 +576,13 @@ void __cdecl SV_GameSP_CheckLoadLevel(SaveGame *param_1)
 
 // 1426D49F0  SV_GameSP_SetCheckSum  (server_sp/sv_game_sp.cpp:417)
 
-void __cdecl SV_GameSP_SetCheckSum(int param_1)
+void __cdecl SV_GameSP_SetCheckSum(int checksum)
 
 {
   SvGameGlobalsSP *pSVar1;
   
   pSVar1 = SvGameGlobalsSP::GetSvGameGlobalsSP();
-  *(int *)((longlong)&pSVar1->_padding_ + 4) = param_1;
+  *(int *)((longlong)&pSVar1->_padding_ + 4) = checksum;
   return;
 }
 
@@ -614,7 +614,7 @@ int __cdecl SV_GameSP_LevelTime(void)
 // 1426D3F40  KeepPointInPlayableBounds  (server_sp/sv_game_sp.cpp:437)
 
 void __thiscall
-SvPersistentGlobalsSP::KeepPointInPlayableBounds(SvPersistentGlobalsSP *this,vec3_t *param_1)
+SvPersistentGlobalsSP::KeepPointInPlayableBounds(SvPersistentGlobalsSP *this,vec3_t *pos)
 
 {
   return;
@@ -624,7 +624,7 @@ SvPersistentGlobalsSP::KeepPointInPlayableBounds(SvPersistentGlobalsSP *this,vec
 // 1426D3F20  CheckOriginIsInPlayableBounds  (server_sp/sv_game_sp.cpp:443)
 
 bool __thiscall
-SvPersistentGlobalsSP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsSP *this,vec3_t *param_1)
+SvPersistentGlobalsSP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsSP *this,vec3_t *origin)
 
 {
   return true;
@@ -634,7 +634,7 @@ SvPersistentGlobalsSP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsSP *this
 // 1426D3F10  CheckFontScaleRange  (server_sp/sv_game_sp.cpp:450)
 
 bool __thiscall
-SvPersistentGlobalsSP::CheckFontScaleRange(SvPersistentGlobalsSP *this,float param_1)
+SvPersistentGlobalsSP::CheckFontScaleRange(SvPersistentGlobalsSP *this,float fontScale)
 
 {
   return true;
@@ -644,8 +644,7 @@ SvPersistentGlobalsSP::CheckFontScaleRange(SvPersistentGlobalsSP *this,float par
 // 1426D3F30  HandleDevelopmentKeyEvent  (server_sp/sv_game_sp.cpp:458)
 
 bool __thiscall
-SvPersistentGlobalsSP::HandleDevelopmentKeyEvent
-          (SvPersistentGlobalsSP *this,int param_1,bool param_2)
+SvPersistentGlobalsSP::HandleDevelopmentKeyEvent(SvPersistentGlobalsSP *this,int key,bool isDown)
 
 {
   return false;
@@ -654,7 +653,7 @@ SvPersistentGlobalsSP::HandleDevelopmentKeyEvent
 
 // 1426D3F70  SV_GameSP_CancelAndSyncTransients  (server_sp/sv_game_sp.cpp:466)
 
-void __cdecl SV_GameSP_CancelAndSyncTransients(bool param_1)
+void __cdecl SV_GameSP_CancelAndSyncTransients(bool levelsOnly)
 
 {
   bool bVar1;
@@ -665,7 +664,7 @@ void __cdecl SV_GameSP_CancelAndSyncTransients(bool param_1)
   }
   bVar1 = DB_IsDoingTransientOnlyWork();
   if (bVar1) {
-    if ((!param_1) || (bVar1 = DB_IsDoingTransientWorldWork(), bVar1)) {
+    if ((!levelsOnly) || (bVar1 = DB_IsDoingTransientWorldWork(), bVar1)) {
       CL_TransientsSP_CancelAllLoads();
     }
     CL_TransientsSP_HardSyncNow();

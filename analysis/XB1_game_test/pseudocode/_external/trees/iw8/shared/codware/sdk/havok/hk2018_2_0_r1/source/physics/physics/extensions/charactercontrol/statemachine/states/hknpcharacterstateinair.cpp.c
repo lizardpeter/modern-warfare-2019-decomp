@@ -29,15 +29,15 @@ hknpCharacterStateType __thiscall hknpCharacterStateInAir::getType(hknpCharacter
 
 hknpCharacterStateType __thiscall
 hknpCharacterStateInAir::getNextState
-          (hknpCharacterStateInAir *this,hknpCharacterContext *param_1,hknpCharacterInput *param_2,
-          hknpCharacterOutput *param_3)
+          (hknpCharacterStateInAir *this,hknpCharacterContext *context,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
   hknpCharacterStateType hVar1;
   
   hVar1 = HK_CHARACTER_ON_GROUND;
-  if ((param_2->m_surfaceInfo).m_supportedState.m_storage != '\x02') {
-    hVar1 = ((param_2->m_atLadder).m_bool != '\0') + HK_CHARACTER_IN_AIR;
+  if ((input->m_surfaceInfo).m_supportedState.m_storage != '\x02') {
+    hVar1 = ((input->m_atLadder).m_bool != '\0') + HK_CHARACTER_IN_AIR;
   }
   return hVar1;
 }
@@ -50,8 +50,8 @@ hknpCharacterStateInAir::getNextState
 
 void __thiscall
 hknpCharacterStateInAir::update
-          (hknpCharacterStateInAir *this,hknpCharacterContext *param_1,hknpCharacterInput *param_2,
-          hknpCharacterOutput *param_3)
+          (hknpCharacterStateInAir *this,hknpCharacterContext *context,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
   float fVar1;
@@ -82,55 +82,55 @@ hknpCharacterStateInAir::update
   
   local_28 = __security_cookie ^ (ulonglong)auStack_b8;
   local_38 = this->m_gain;
-  local_98.m128_u64[0] = (param_2->m_forward).m_quad.m128_u64[0];
-  local_98.m128_u64[1] = (param_2->m_forward).m_quad.m128_u64[1];
-  local_88 = (param_2->m_up).m_quad.m128_u64[0];
-  uStack_80 = (param_2->m_up).m_quad.m128_u64[1];
+  local_98.m128_u64[0] = (input->m_forward).m_quad.m128_u64[0];
+  local_98.m128_u64[1] = (input->m_forward).m_quad.m128_u64[1];
+  local_88 = (input->m_up).m_quad.m128_u64[0];
+  uStack_80 = (input->m_up).m_quad.m128_u64[1];
   local_30 = 0;
-  local_68 = (param_2->m_velocity).m_quad.m128_u64[0];
-  uStack_60 = (param_2->m_velocity).m_quad.m128_u64[1];
+  local_68 = (input->m_velocity).m_quad.m128_u64[0];
+  uStack_60 = (input->m_velocity).m_quad.m128_u64[1];
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(this->m_airSpeed * param_2->m_inputUD)),0);
-  local_34 = this->m_maxLinearAcceleration * (param_2->m_stepInfo).m_deltaTime;
-  local_58 = vinsertps_avx(auVar6,ZEXT416((uint)(this->m_airSpeed * param_2->m_inputLR)),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(this->m_airSpeed * input->m_inputUD)),0);
+  local_34 = this->m_maxLinearAcceleration * (input->m_stepInfo).m_deltaTime;
+  local_58 = vinsertps_avx(auVar6,ZEXT416((uint)(this->m_airSpeed * input->m_inputLR)),0x10);
   local_48._0_12_ = ZEXT812(0);
   local_48._12_4_ = 0;
   auVar11 = ZEXT1664(local_48);
   uStack_78 = local_88;
   uStack_70 = uStack_80;
   hknpCharacterMovementUtil::calculateMovement
-            ((hknpMovementUtilInput *)&local_98,&param_3->m_velocity);
-  auVar6 = *(undefined1 (*) [16])(param_3->m_velocity).m_quad.m128_f32;
-  auVar2 = vdpps_avx(auVar6,(undefined1  [16])(param_2->m_up).m_quad,0x7f);
+            ((hknpMovementUtilInput *)&local_98,&output->m_velocity);
+  auVar6 = *(undefined1 (*) [16])(output->m_velocity).m_quad.m128_f32;
+  auVar2 = vdpps_avx(auVar6,(undefined1  [16])(input->m_up).m_quad,0x7f);
   auVar2 = vsubps_avx(auVar11._0_16_,auVar2);
-  fVar7 = auVar2._0_4_ * (param_2->m_up).m_quad.m128_f32[0] + auVar6._0_4_;
-  fVar8 = auVar2._4_4_ * (param_2->m_up).m_quad.m128_f32[1] + auVar6._4_4_;
-  fVar9 = auVar2._8_4_ * (param_2->m_up).m_quad.m128_f32[2] + auVar6._8_4_;
-  fVar10 = auVar2._12_4_ * (param_2->m_up).m_quad.m128_f32[3] + auVar6._12_4_;
-  (param_3->m_velocity).m_quad.m128_f32[0] = fVar7;
-  (param_3->m_velocity).m_quad.m128_f32[1] = fVar8;
-  (param_3->m_velocity).m_quad.m128_f32[2] = fVar9;
-  (param_3->m_velocity).m_quad.m128_f32[3] = fVar10;
-  auVar6 = vdpps_avx((undefined1  [16])(param_2->m_velocity).m_quad,
-                     (undefined1  [16])(param_2->m_up).m_quad,0x7f);
-  fVar7 = auVar6._0_4_ * (param_2->m_up).m_quad.m128_f32[0] + fVar7;
-  fVar8 = auVar6._4_4_ * (param_2->m_up).m_quad.m128_f32[1] + fVar8;
-  fVar9 = auVar6._8_4_ * (param_2->m_up).m_quad.m128_f32[2] + fVar9;
-  fVar10 = auVar6._12_4_ * (param_2->m_up).m_quad.m128_f32[3] + fVar10;
-  (param_3->m_velocity).m_quad.m128_f32[0] = fVar7;
-  (param_3->m_velocity).m_quad.m128_f32[1] = fVar8;
-  (param_3->m_velocity).m_quad.m128_f32[2] = fVar9;
-  (param_3->m_velocity).m_quad.m128_f32[3] = fVar10;
-  fVar1 = (param_2->m_stepInfo).m_deltaTime;
-  fVar3 = (param_2->m_characterGravity).m_quad.m128_f32[1];
-  fVar4 = (param_2->m_characterGravity).m_quad.m128_f32[2];
-  fVar5 = (param_2->m_characterGravity).m_quad.m128_f32[3];
-  (param_3->m_velocity).m_quad.m128_f32[0] =
-       fVar1 * (param_2->m_characterGravity).m_quad.m128_f32[0] + fVar7;
-  (param_3->m_velocity).m_quad.m128_f32[1] = fVar1 * fVar3 + fVar8;
-  (param_3->m_velocity).m_quad.m128_f32[2] = fVar1 * fVar4 + fVar9;
-  (param_3->m_velocity).m_quad.m128_f32[3] = fVar1 * fVar5 + fVar10;
+  fVar7 = auVar2._0_4_ * (input->m_up).m_quad.m128_f32[0] + auVar6._0_4_;
+  fVar8 = auVar2._4_4_ * (input->m_up).m_quad.m128_f32[1] + auVar6._4_4_;
+  fVar9 = auVar2._8_4_ * (input->m_up).m_quad.m128_f32[2] + auVar6._8_4_;
+  fVar10 = auVar2._12_4_ * (input->m_up).m_quad.m128_f32[3] + auVar6._12_4_;
+  (output->m_velocity).m_quad.m128_f32[0] = fVar7;
+  (output->m_velocity).m_quad.m128_f32[1] = fVar8;
+  (output->m_velocity).m_quad.m128_f32[2] = fVar9;
+  (output->m_velocity).m_quad.m128_f32[3] = fVar10;
+  auVar6 = vdpps_avx((undefined1  [16])(input->m_velocity).m_quad,
+                     (undefined1  [16])(input->m_up).m_quad,0x7f);
+  fVar7 = auVar6._0_4_ * (input->m_up).m_quad.m128_f32[0] + fVar7;
+  fVar8 = auVar6._4_4_ * (input->m_up).m_quad.m128_f32[1] + fVar8;
+  fVar9 = auVar6._8_4_ * (input->m_up).m_quad.m128_f32[2] + fVar9;
+  fVar10 = auVar6._12_4_ * (input->m_up).m_quad.m128_f32[3] + fVar10;
+  (output->m_velocity).m_quad.m128_f32[0] = fVar7;
+  (output->m_velocity).m_quad.m128_f32[1] = fVar8;
+  (output->m_velocity).m_quad.m128_f32[2] = fVar9;
+  (output->m_velocity).m_quad.m128_f32[3] = fVar10;
+  fVar1 = (input->m_stepInfo).m_deltaTime;
+  fVar3 = (input->m_characterGravity).m_quad.m128_f32[1];
+  fVar4 = (input->m_characterGravity).m_quad.m128_f32[2];
+  fVar5 = (input->m_characterGravity).m_quad.m128_f32[3];
+  (output->m_velocity).m_quad.m128_f32[0] =
+       fVar1 * (input->m_characterGravity).m_quad.m128_f32[0] + fVar7;
+  (output->m_velocity).m_quad.m128_f32[1] = fVar1 * fVar3 + fVar8;
+  (output->m_velocity).m_quad.m128_f32[2] = fVar1 * fVar4 + fVar9;
+  (output->m_velocity).m_quad.m128_f32[3] = fVar1 * fVar5 + fVar10;
   return;
 }
 
@@ -146,10 +146,10 @@ float __thiscall hknpCharacterStateInAir::getGain(hknpCharacterStateInAir *this)
 
 // 143044600  setGain  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/states/hknpcharacterstateinair.cpp:88)
 
-void __thiscall hknpCharacterStateInAir::setGain(hknpCharacterStateInAir *this,float param_1)
+void __thiscall hknpCharacterStateInAir::setGain(hknpCharacterStateInAir *this,float newGain)
 
 {
-  this->m_gain = param_1;
+  this->m_gain = newGain;
   return;
 }
 
@@ -165,10 +165,10 @@ float __thiscall hknpCharacterStateInAir::getSpeed(hknpCharacterStateInAir *this
 
 // 143044620  setSpeed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/states/hknpcharacterstateinair.cpp:98)
 
-void __thiscall hknpCharacterStateInAir::setSpeed(hknpCharacterStateInAir *this,float param_1)
+void __thiscall hknpCharacterStateInAir::setSpeed(hknpCharacterStateInAir *this,float newSpeed)
 
 {
-  this->m_airSpeed = param_1;
+  this->m_airSpeed = newSpeed;
   return;
 }
 
@@ -185,10 +185,11 @@ float __thiscall hknpCharacterStateInAir::getMaxLinearAcceleration(hknpCharacter
 // 143044610  setMaxLinearAcceleration  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/states/hknpcharacterstateinair.cpp:108)
 
 void __thiscall
-hknpCharacterStateInAir::setMaxLinearAcceleration(hknpCharacterStateInAir *this,float param_1)
+hknpCharacterStateInAir::setMaxLinearAcceleration
+          (hknpCharacterStateInAir *this,float newMaxAcceleration)
 
 {
-  this->m_maxLinearAcceleration = param_1;
+  this->m_maxLinearAcceleration = newMaxAcceleration;
   return;
 }
 

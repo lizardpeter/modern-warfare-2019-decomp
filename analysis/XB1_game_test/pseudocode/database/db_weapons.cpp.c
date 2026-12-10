@@ -19,7 +19,7 @@
 
 bool __cdecl
 DB_Weapons_ForEachAttachmentArray<ValidateAttachmentTransientFlags>
-          (WeaponAttachment **param_1,ulong64 param_2,ValidateAttachmentTransientFlags *param_3)
+          (WeaponAttachment **attachments,ulong64 count,ValidateAttachmentTransientFlags *functor)
 
 {
   ushort uVar1;
@@ -32,20 +32,20 @@ DB_Weapons_ForEachAttachmentArray<ValidateAttachmentTransientFlags>
   ulonglong local_res20;
   
   local_res20 = 0;
-  if (param_2 != 0) {
+  if (count != 0) {
     do {
-      if (param_1[local_res20] == (WeaponAttachment *)0x0) {
+      if (attachments[local_res20] == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_weapons.cpp",0x15,
                            ASSERT_TYPE_ASSERT,"(attachments[i])","%s");
       }
-      pWVar2 = param_1[local_res20];
+      pWVar2 = attachments[local_res20];
       bVar3 = false;
       uVar7 = 0;
       if (pWVar2->numModelVariations != 0) {
         do {
-          bVar4 = (*param_3->cb)(pWVar2->viewModelVariations[uVar7]);
-          bVar5 = (*param_3->cb)(pWVar2->worldModelVariations[uVar7]);
+          bVar4 = (*functor->cb)(pWVar2->viewModelVariations[uVar7]);
+          bVar5 = (*functor->cb)(pWVar2->worldModelVariations[uVar7]);
           uVar1 = pWVar2->transientWorldFlags;
           uVar6 = 1 << ((byte)uVar7 & 0x1f);
           if (((uVar6 & pWVar2->transientViewFlags) == 0) && (bVar4)) {
@@ -77,10 +77,10 @@ DB_Weapons_ForEachAttachmentArray<ValidateAttachmentTransientFlags>
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d266f0);
         }
       }
-      param_3->hasViewFlags = (bool)(param_3->hasViewFlags | pWVar2->transientViewFlags != 0);
+      functor->hasViewFlags = (bool)(functor->hasViewFlags | pWVar2->transientViewFlags != 0);
       local_res20 = local_res20 + 1;
-      param_3->hasWorldFlags = (bool)(param_3->hasWorldFlags | pWVar2->transientWorldFlags != 0);
-    } while (local_res20 < param_2);
+      functor->hasWorldFlags = (bool)(functor->hasWorldFlags | pWVar2->transientWorldFlags != 0);
+    } while (local_res20 < count);
   }
   return false;
 }
@@ -118,7 +118,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-DB_Weapons_ValidateTransientFlags(WeaponCompleteDef *param_1,_func___cdecl_bool_XModel_ptr *param_2)
+DB_Weapons_ValidateTransientFlags
+          (WeaponCompleteDef *weapCompleteDef,_func___cdecl_bool_XModel_ptr *cb)
 
 {
   WeaponDef *pWVar1;
@@ -132,7 +133,7 @@ DB_Weapons_ValidateTransientFlags(WeaponCompleteDef *param_1,_func___cdecl_bool_
   AttachmentList *pAVar9;
   ValidateAttachmentTransientFlags local_48;
   
-  pWVar1 = param_1->weapDef;
+  pWVar1 = weapCompleteDef->weapDef;
   local_48.hasViewFlags = false;
   local_48.hasWorldFlags = false;
   bVar3 = false;
@@ -140,49 +141,49 @@ DB_Weapons_ValidateTransientFlags(WeaponCompleteDef *param_1,_func___cdecl_bool_
   if (pWVar1 == (WeaponDef *)0x0) {
     return;
   }
-  local_48.cb = param_2;
+  local_48.cb = cb;
   if (pWVar1->defaultViewModel != (XModel *)0x0) {
-    bVar3 = (*param_2)(pWVar1->defaultViewModel);
+    bVar3 = (*cb)(pWVar1->defaultViewModel);
     if (bVar3) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d26760);
     }
     bVar3 = true;
   }
   if (pWVar1->defaultWorldModel != (XModel *)0x0) {
-    bVar4 = (*param_2)(pWVar1->defaultWorldModel);
+    bVar4 = (*cb)(pWVar1->defaultWorldModel);
     if (bVar4) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d267f0);
     }
     bVar4 = true;
   }
   if ((pWVar1->defaultWorldModelLeftHand != (XModel *)0x0) &&
-     (bVar5 = (*param_2)(pWVar1->defaultWorldModelLeftHand), bVar5)) {
+     (bVar5 = (*cb)(pWVar1->defaultWorldModelLeftHand), bVar5)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d26880);
   }
   if ((pWVar1->defaultWorldModelRightHand != (XModel *)0x0) &&
-     (bVar5 = (*param_2)(pWVar1->defaultWorldModelRightHand), bVar5)) {
+     (bVar5 = (*cb)(pWVar1->defaultWorldModelRightHand), bVar5)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d26920);
   }
-  bVar6 = (*param_2)(pWVar1->gunXModel);
-  bVar5 = (*param_2)(pWVar1->gunXModelLeftHand);
+  bVar6 = (*cb)(pWVar1->gunXModel);
+  bVar5 = (*cb)(pWVar1->gunXModelLeftHand);
   if (bVar5) {
     bVar6 = bVar6 | 2;
   }
-  bVar5 = (*param_2)(pWVar1->gunXModelRightHand);
+  bVar5 = (*cb)(pWVar1->gunXModelRightHand);
   if (bVar5) {
     bVar6 = bVar6 | 4;
   }
-  bVar7 = (*param_2)(pWVar1->worldModel);
-  bVar5 = (*param_2)(pWVar1->worldXModelLeftHand);
+  bVar7 = (*cb)(pWVar1->worldModel);
+  bVar5 = (*cb)(pWVar1->worldXModelLeftHand);
   if (bVar5) {
     bVar7 = bVar7 | 2;
   }
-  bVar5 = (*param_2)(pWVar1->worldXModelRightHand);
+  bVar5 = (*cb)(pWVar1->worldXModelRightHand);
   if (bVar5) {
     bVar7 = bVar7 | 4;
   }
   uVar8 = 0;
-  pAVar9 = param_1->attachments;
+  pAVar9 = weapCompleteDef->attachments;
   do {
     bVar5 = DB_Weapons_ForEachAttachmentArray<ValidateAttachmentTransientFlags>
                       (pAVar9->attachments,(ulonglong)pAVar9->attachmentCount,&local_48);
@@ -231,9 +232,8 @@ DB_Weapons_ValidateTransientFlags(WeaponCompleteDef *param_1,_func___cdecl_bool_
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d26de0);
   }
 LAB_140499e4b:
-  if (((pWVar1->stowOffsetModel != (XModel *)0x0) &&
-      (bVar3 = (*param_2)(pWVar1->stowOffsetModel), bVar3)) &&
-     (pWVar1->stowOffsetModel != pWVar1->worldModel)) {
+  if (((pWVar1->stowOffsetModel != (XModel *)0x0) && (bVar3 = (*cb)(pWVar1->stowOffsetModel), bVar3)
+      ) && (pWVar1->stowOffsetModel != pWVar1->worldModel)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d26ed0);
   }
   return;
@@ -257,15 +257,15 @@ LAB_140499e4b:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl DB_Weapons_FlagWeaponForMyChanges(WeaponCompleteDef *param_1)
+void __cdecl DB_Weapons_FlagWeaponForMyChanges(WeaponCompleteDef *outWeapCompleteDef)
 
 {
   WeaponDef *pWVar1;
   int iVar2;
   
-  pWVar1 = param_1->weapDef;
+  pWVar1 = outWeapCompleteDef->weapDef;
   if (pWVar1 != (WeaponDef *)0x0) {
-    iVar2 = I_stricmp(param_1->szInternalName,"defaultweapon");
+    iVar2 = I_stricmp(outWeapCompleteDef->szInternalName,"defaultweapon");
     if (iVar2 == 0) {
       pWVar1->transientBaseWorldFlags = '\0';
       pWVar1->hasAnyTransientModels = false;
@@ -297,19 +297,19 @@ void __cdecl DB_Weapons_FlagWeaponForMyChanges(WeaponCompleteDef *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_Weapons_FlagAttachmentForMyChanges(WeaponAttachment *param_1)
+void __cdecl DB_Weapons_FlagAttachmentForMyChanges(WeaponAttachment *outAttachment)
 
 {
   int iVar1;
   ushort uVar2;
   
-  iVar1 = I_stricmp(param_1->szInternalName,"defaultattachment");
+  iVar1 = I_stricmp(outAttachment->szInternalName,"defaultattachment");
   uVar2 = 0xffff;
   if (iVar1 == 0) {
     uVar2 = 0;
   }
-  param_1->transientViewFlags = uVar2;
-  param_1->transientWorldFlags = uVar2;
+  outAttachment->transientViewFlags = uVar2;
+  outAttachment->transientWorldFlags = uVar2;
   return;
 }
 

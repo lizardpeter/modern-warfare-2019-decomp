@@ -4,7 +4,7 @@
 
 int __cdecl
 silk_stereo_find_predictor
-          (int *param_1,short *param_2,short *param_3,int *param_4,int param_5,int param_6)
+          (int *ratio_Q14,short *x,short *y,int *mid_res_amp_Q0,int length,int smooth_coef_Q16)
 
 {
   int iVar1;
@@ -22,8 +22,8 @@ silk_stereo_find_predictor
   uint local_38;
   uint local_34 [3];
   
-  silk_sum_sqr_shift(local_res8,(int *)local_34,param_2,param_5);
-  silk_sum_sqr_shift(local_res20,(int *)&local_38,param_3,param_5);
+  silk_sum_sqr_shift(local_res8,(int *)local_34,x,length);
+  silk_sum_sqr_shift(local_res20,(int *)&local_38,y,length);
   uVar3 = local_38;
   if ((int)local_38 < (int)local_34[0]) {
     uVar3 = local_34[0];
@@ -35,7 +35,7 @@ silk_stereo_find_predictor
   if (1 < iVar5) {
     local_res8[0] = iVar5;
   }
-  iVar1 = silk_inner_prod_aligned_scale(param_2,param_3,iVar7,param_5);
+  iVar1 = silk_inner_prod_aligned_scale(x,y,iVar7,length);
   iVar2 = silk_DIV32_varQ(iVar1,local_res8[0],0xd);
   iVar5 = 0x4000;
   if ((iVar2 < 0x4001) && (iVar5 = iVar2, iVar2 < -0x4000)) {
@@ -48,22 +48,24 @@ silk_stereo_find_predictor
   uVar8 = (ulonglong)((uVar3 ^ uVar6) - uVar6);
   iVar2 = silk_SQRT_APPROX(local_res8[0]);
   bVar4 = (byte)(iVar7 >> 1);
-  if ((int)uVar8 < param_6) {
-    uVar8 = (ulonglong)(ushort)param_6;
+  if ((int)uVar8 < smooth_coef_Q16) {
+    uVar8 = (ulonglong)(ushort)smooth_coef_Q16;
   }
   lVar10 = (longlong)(short)uVar8;
-  *param_4 = *param_4 + (int)((ulonglong)(((iVar2 << (bVar4 & 0x1f)) - *param_4) * lVar10) >> 0x10);
+  *mid_res_amp_Q0 =
+       *mid_res_amp_Q0 +
+       (int)((ulonglong)(((iVar2 << (bVar4 & 0x1f)) - *mid_res_amp_Q0) * lVar10) >> 0x10);
   local_res20[0] =
        local_res20[0] +
        (int)((ulonglong)((longlong)sVar9 * (longlong)local_res8[0]) >> 0x10) * 0x40 +
        (int)((ulonglong)((longlong)iVar1 * (longlong)(short)iVar5) >> 0x10) * -0x10;
   iVar7 = silk_SQRT_APPROX(local_res20[0]);
-  iVar1 = param_4[1] + (int)((ulonglong)(((iVar7 << (bVar4 & 0x1f)) - param_4[1]) * lVar10) >> 0x10)
-  ;
-  param_4[1] = iVar1;
+  iVar1 = mid_res_amp_Q0[1] +
+          (int)((ulonglong)(((iVar7 << (bVar4 & 0x1f)) - mid_res_amp_Q0[1]) * lVar10) >> 0x10);
+  mid_res_amp_Q0[1] = iVar1;
   iVar7 = 1;
-  if (1 < *param_4) {
-    iVar7 = *param_4;
+  if (1 < *mid_res_amp_Q0) {
+    iVar7 = *mid_res_amp_Q0;
   }
   iVar7 = silk_DIV32_varQ(iVar1,iVar7,0xe);
   if (iVar7 < 0x8000) {
@@ -71,10 +73,10 @@ silk_stereo_find_predictor
     if (-1 < iVar7) {
       iVar1 = iVar7;
     }
-    *param_1 = iVar1;
+    *ratio_Q14 = iVar1;
   }
   else {
-    *param_1 = 0x7fff;
+    *ratio_Q14 = 0x7fff;
   }
   return iVar5;
 }
@@ -82,19 +84,19 @@ silk_stereo_find_predictor
 
 // 143521CD0  silk_SQRT_APPROX  (<external>/trees/iw8/code_source/external/opus/1.3/silk/inlines.h:72)
 
-int __cdecl silk_SQRT_APPROX(int param_1)
+int __cdecl silk_SQRT_APPROX(int x)
 
 {
   byte bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 < 1) {
+  if (x < 1) {
     return 0;
   }
   iVar2 = 0x1f;
-  if (param_1 != 0) {
-    for (; (uint)param_1 >> iVar2 == 0; iVar2 = iVar2 + -1) {
+  if (x != 0) {
+    for (; (uint)x >> iVar2 == 0; iVar2 = iVar2 + -1) {
     }
   }
   uVar3 = 0x1f - iVar2;
@@ -102,11 +104,11 @@ int __cdecl silk_SQRT_APPROX(int param_1)
   if (iVar2 != 0) {
     if (iVar2 < 0) {
       bVar1 = -(byte)iVar2 & 0x1f;
-      param_1 = param_1 << bVar1 | (uint)param_1 >> 0x20 - bVar1;
+      x = x << bVar1 | (uint)x >> 0x20 - bVar1;
     }
     else {
       bVar1 = (byte)iVar2 & 0x1f;
-      param_1 = (uint)param_1 >> bVar1 | param_1 << 0x20 - bVar1;
+      x = (uint)x >> bVar1 | x << 0x20 - bVar1;
     }
   }
   iVar2 = 0x8000;
@@ -114,13 +116,13 @@ int __cdecl silk_SQRT_APPROX(int param_1)
     iVar2 = 0xb486;
   }
   iVar2 = iVar2 >> ((byte)((int)uVar3 >> 1) & 0x1f);
-  return (int)((ulonglong)(param_1 & 0x7f) * (longlong)iVar2 * 0xd5 >> 0x10) + iVar2;
+  return (int)((ulonglong)(x & 0x7f) * (longlong)iVar2 * 0xd5 >> 0x10) + iVar2;
 }
 
 
 // 143521B60  silk_DIV32_varQ  (<external>/trees/iw8/code_source/external/opus/1.3/silk/inlines.h:102)
 
-int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
+int __cdecl silk_DIV32_varQ(int a32,int b32,int Qres)
 
 {
   uint uVar1;
@@ -132,7 +134,7 @@ int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
   int iVar7;
   int iVar8;
   
-  uVar1 = (param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f);
+  uVar1 = (a32 ^ a32 >> 0x1f) - (a32 >> 0x1f);
   if (uVar1 == 0) {
     iVar7 = 0x20;
   }
@@ -144,8 +146,8 @@ int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
     }
     iVar7 = 0x1f - iVar7;
   }
-  iVar8 = param_1 << ((byte)(iVar7 + -1) & 0x1f);
-  uVar1 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
+  iVar8 = a32 << ((byte)(iVar7 + -1) & 0x1f);
+  uVar1 = (b32 ^ b32 >> 0x1f) - (b32 >> 0x1f);
   if (uVar1 == 0) {
     iVar6 = 0x20;
   }
@@ -157,13 +159,13 @@ int __cdecl silk_DIV32_varQ(int param_1,int param_2,int param_3)
     }
     iVar6 = 0x1f - iVar6;
   }
-  iVar5 = param_2 << ((byte)(iVar6 + -1) & 0x1f);
+  iVar5 = b32 << ((byte)(iVar6 + -1) & 0x1f);
   lVar4 = (longlong)(short)(0x1fffffff / (longlong)(iVar5 >> 0x10));
   iVar3 = (int)((ulonglong)(iVar8 * lVar4) >> 0x10);
   iVar3 = (int)((ulonglong)
                 (lVar4 * (iVar8 + (int)((ulonglong)((longlong)iVar3 * (longlong)iVar5) >> 0x20) * -8
                          )) >> 0x10) + iVar3;
-  iVar7 = (((iVar7 + -1) - (iVar6 + -1)) - param_3) + 0x1d;
+  iVar7 = (((iVar7 + -1) - (iVar6 + -1)) - Qres) + 0x1d;
   if (iVar7 < 0) {
     bVar2 = -(byte)iVar7;
     iVar7 = -0x80000000 >> (bVar2 & 0x1f);

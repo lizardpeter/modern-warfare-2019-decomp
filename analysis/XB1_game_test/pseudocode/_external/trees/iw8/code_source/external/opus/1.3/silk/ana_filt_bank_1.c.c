@@ -4,8 +4,7 @@
 // global A_fb1_21 148738bbc HighGlobal short (2)
 // global A_fb1_20 148738bb8 HighGlobal short (2)
 
-void __cdecl
-silk_ana_filt_bank_1(short *param_1,int *param_2,short *param_3,short *param_4,int param_5)
+void __cdecl silk_ana_filt_bank_1(short *in,int *S,short *outL,short *outH,int N)
 
 {
   short sVar1;
@@ -18,19 +17,19 @@ silk_ana_filt_bank_1(short *param_1,int *param_2,short *param_3,short *param_4,i
   longlong lVar8;
   longlong lVar9;
   
-  if (0 < (longlong)param_5 >> 1) {
+  if (0 < (longlong)N >> 1) {
     lVar7 = 0;
-    lVar6 = (longlong)param_3 - (longlong)param_4;
+    lVar6 = (longlong)outL - (longlong)outH;
     lVar8 = (longlong)A_fb1_21;
     lVar9 = (longlong)A_fb1_20;
     do {
-      iVar2 = param_1[lVar7 * 2] * 0x400 - *param_2;
+      iVar2 = in[lVar7 * 2] * 0x400 - *S;
       iVar2 = (int)((ulonglong)(iVar2 * lVar8) >> 0x10) + iVar2;
-      iVar4 = *param_2 + iVar2;
-      *param_2 = iVar2 + param_1[lVar7 * 2] * 0x400;
-      iVar2 = (int)((ulonglong)((param_1[lVar7 * 2 + 1] * 0x400 - param_2[1]) * lVar9) >> 0x10);
-      iVar3 = param_2[1] + iVar2;
-      param_2[1] = iVar2 + param_1[lVar7 * 2 + 1] * 0x400;
+      iVar4 = *S + iVar2;
+      *S = iVar2 + in[lVar7 * 2] * 0x400;
+      iVar2 = (int)((ulonglong)((in[lVar7 * 2 + 1] * 0x400 - S[1]) * lVar9) >> 0x10);
+      iVar3 = S[1] + iVar2;
+      S[1] = iVar2 + in[lVar7 * 2 + 1] * 0x400;
       iVar2 = (iVar3 + iVar4 >> 10) + 1 >> 1;
       if (iVar2 < 0x8000) {
         uVar5 = (undefined2)iVar2;
@@ -41,7 +40,7 @@ silk_ana_filt_bank_1(short *param_1,int *param_2,short *param_3,short *param_4,i
       else {
         uVar5 = 0x7fff;
       }
-      *(undefined2 *)(lVar6 + (longlong)param_4) = uVar5;
+      *(undefined2 *)(lVar6 + (longlong)outH) = uVar5;
       iVar4 = (iVar3 - iVar4 >> 10) + 1 >> 1;
       if (iVar4 < 0x8000) {
         sVar1 = (short)iVar4;
@@ -52,10 +51,10 @@ silk_ana_filt_bank_1(short *param_1,int *param_2,short *param_3,short *param_4,i
       else {
         sVar1 = 0x7fff;
       }
-      *param_4 = sVar1;
+      *outH = sVar1;
       lVar7 = lVar7 + 1;
-      param_4 = param_4 + 1;
-    } while (lVar7 < (longlong)param_5 >> 1);
+      outH = outH + 1;
+    } while (lVar7 < (longlong)N >> 1);
   }
   return;
 }

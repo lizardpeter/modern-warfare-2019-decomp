@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141175900  Com_sprintf_truncate<512>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<512>(char (*param_1) [512],char *param_2)
+int __cdecl Com_sprintf_truncate<512>(char (*dest) [512],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x200,0x200,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x200,0x200,fmt,local_res18);
   return iVar1;
 }
 
@@ -159,20 +159,20 @@ void __cdecl PartyMigrate_ResetTweakDvars(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_IsStatusValidForMigration(PartyData *param_1,uint param_2)
+int __cdecl PartyMigrate_IsStatusValidForMigration(PartyData *party,uint memberIndex)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,memberIndex);
   if (bVar1) {
-    bVar1 = Party_IsMemberPresent(param_1,param_2);
+    bVar1 = Party_IsMemberPresent(party,memberIndex);
     if (bVar1) {
       return 1;
     }
-    bVar1 = Party_IsPrivateParty(param_1);
-    if ((bVar1) && (iVar2 = Party_IsMemberIndexCommitted(param_1,param_2), iVar2 != 0)) {
+    bVar1 = Party_IsPrivateParty(party);
+    if ((bVar1) && (iVar2 = Party_IsMemberIndexCommitted(party,memberIndex), iVar2 != 0)) {
       return 1;
     }
   }
@@ -186,20 +186,20 @@ int __cdecl PartyMigrate_IsStatusValidForMigration(PartyData *param_1,uint param
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_GetArbitratorClientNum(PartyData *param_1,int param_2)
+int __cdecl PartyMigrate_GetArbitratorClientNum(PartyData *party,int cacheResult)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  uint uVar6;
+  uint memberIndex;
+  int iVar3;
+  uint uVar4;
+  uint memberIndex_00;
   
-  uVar5 = (param_1->migrateData).arbitratorClientNum;
-  if (-1 < (int)uVar5) {
-    if (uVar5 < 200) {
-      return (param_1->migrateData).arbitratorClientNum;
+  uVar4 = (party->migrateData).arbitratorClientNum;
+  if (-1 < (int)uVar4) {
+    if (uVar4 < 200) {
+      return (party->migrateData).arbitratorClientNum;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xd4,
@@ -208,54 +208,54 @@ int __cdecl PartyMigrate_GetArbitratorClientNum(PartyData *param_1,int param_2)
                        "party->migrateData.arbitratorClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                       );
   }
-  iVar4 = 0;
-  uVar3 = 0;
-  uVar5 = 0xffffffff;
+  iVar3 = 0;
+  memberIndex = 0;
+  uVar4 = 0xffffffff;
   do {
-    bVar1 = Party_IsPrivateDSMatchHost(param_1,uVar3);
-    uVar6 = uVar3;
+    bVar1 = Party_IsPrivateDSMatchHost(party,memberIndex);
+    memberIndex_00 = memberIndex;
     if (bVar1) break;
-    bVar1 = Party_IsMemberRegistered(param_1,uVar3);
+    bVar1 = Party_IsMemberRegistered(party,memberIndex);
     if ((bVar1) &&
-       ((bVar1 = Party_IsMemberPresent(param_1,uVar3), bVar1 ||
-        ((bVar1 = Party_IsPrivateParty(param_1), bVar1 &&
-         (iVar2 = Party_IsMemberIndexCommitted(param_1,uVar3), iVar2 != 0)))))) {
-      bVar1 = Party_IsMemberRegistered(param_1,uVar3);
+       ((bVar1 = Party_IsMemberPresent(party,memberIndex), bVar1 ||
+        ((bVar1 = Party_IsPrivateParty(party), bVar1 &&
+         (iVar2 = Party_IsMemberIndexCommitted(party,memberIndex), iVar2 != 0)))))) {
+      bVar1 = Party_IsMemberRegistered(party,memberIndex);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xeb,
                            ASSERT_TYPE_ASSERT,"(Party_IsMemberRegistered( party, memberIndex ))",
                            "%s");
       }
-      iVar2 = Party_MemberHasHostAddress(param_1,uVar3);
+      iVar2 = Party_MemberHasHostAddress(party,memberIndex);
       if (iVar2 == 0) {
-        iVar2 = Party_MemberIsInHostPrivateParty(param_1,uVar3);
+        iVar2 = Party_MemberIsInHostPrivateParty(party,memberIndex);
         iVar2 = 3 - (uint)(iVar2 != 0);
       }
       else {
         iVar2 = 1;
       }
-      if (((int)uVar5 < 0) || (iVar4 < iVar2)) {
-        uVar5 = uVar3;
-        iVar4 = iVar2;
+      if (((int)uVar4 < 0) || (iVar3 < iVar2)) {
+        uVar4 = memberIndex;
+        iVar3 = iVar2;
       }
     }
-    uVar3 = uVar3 + 1;
-    uVar6 = uVar5;
-  } while ((int)uVar3 < 200);
-  if ((int)uVar6 < 0) {
+    memberIndex = memberIndex + 1;
+    memberIndex_00 = uVar4;
+  } while ((int)memberIndex < 200);
+  if ((int)memberIndex_00 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"",
                        "Tried to find the arbitrator, but no one is in the party. We should at least be in it"
                       );
   }
-  if (param_2 != 0) {
-    (param_1->migrateData).arbitratorClientNum = uVar6;
+  if (cacheResult != 0) {
+    (party->migrateData).arbitratorClientNum = memberIndex_00;
   }
-  bVar1 = Party_IsMemberRegistered(param_1,uVar6);
+  bVar1 = Party_IsMemberRegistered(party,memberIndex_00);
   if (bVar1) {
-    return uVar6;
+    return memberIndex_00;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x105,
@@ -270,15 +270,15 @@ int __cdecl PartyMigrate_GetArbitratorClientNum(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Party_PacketIsFromHost(PartyData *param_1,LocalClientNum_t param_2,netadr_t *param_3)
+int __cdecl Party_PacketIsFromHost(PartyData *party,LocalClientNum_t localClientNum,netadr_t *from)
 
 {
   bool bVar1;
   
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     return 0;
   }
-  bVar1 = NetConnection::operator==((param_1->currentHost).connections + (int)param_2,param_3);
+  bVar1 = NetConnection::operator==((party->currentHost).connections + (int)localClientNum,from);
   return (int)bVar1;
 }
 
@@ -293,64 +293,64 @@ int __cdecl Party_PacketIsFromHost(PartyData *param_1,LocalClientNum_t param_2,n
 
 void __cdecl
 PartyMigrate_SendNomineeMsg
-          (PartyData *param_1,PartyActiveClient *param_2,int param_3,int param_4,XUID param_5,
-          NomineeInfo *param_6)
+          (PartyData *party,PartyActiveClient *mainActiveClient,int ourClientNum,
+          int destinationClientNum,XUID xuid,NomineeInfo *info)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s;
   undefined1 auStackY_1c8 [32];
   msg_t local_188;
   uchar local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar1 = PartyMigrate_MigrateActive(param_1);
+  iVar1 = PartyMigrate_MigrateActive(party);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  if ((param_1->migrateData).weAreArbitrating != false) {
+  if ((party->migrateData).weAreArbitrating != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(!party->migrateData.weAreArbitrating)","%s");
   }
-  if (param_6 == (NomineeInfo *)0x0) {
+  if (info == (NomineeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                        "( party->partyMembersBits ) = %i");
   }
   MSG_Init(&local_188,local_148,0x100);
-  pcVar2 = va("%inominee");
-  MSG_WriteString(&local_188,pcVar2);
-  MSG_WriteBits(&local_188,(longlong)(param_1->migrateData).indexBits,2);
-  MSG_WriteBits(&local_188,(longlong)param_3,param_1->partyMembersBits);
-  XUID::Serialize(&param_5,&local_188);
-  MSG_WriteData(&local_188,param_6,0x20);
+  s = va("%inominee");
+  MSG_WriteString(&local_188,s);
+  MSG_WriteBits(&local_188,(longlong)(party->migrateData).indexBits,2);
+  MSG_WriteBits(&local_188,(longlong)ourClientNum,party->partyMembersBits);
+  XUID::Serialize(&xuid,&local_188);
+  MSG_WriteData(&local_188,info,0x20);
   if (local_188.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
   }
-  PeerMesh_Send(param_1,param_2->localClientNum,param_4,local_188.data,local_188.cursize,false,true)
-  ;
+  PeerMesh_Send(party,mainActiveClient->localClientNum,destinationClientNum,local_188.data,
+                local_188.cursize,false,true);
   return;
 }
 
@@ -364,105 +364,108 @@ PartyMigrate_SendNomineeMsg
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyMigrate_SendOurNominee(PartyData *param_1,PartyActiveClient *param_2,int param_3,int param_4)
+PartyMigrate_SendOurNominee
+          (PartyData *party,PartyActiveClient *mainActiveClient,int ourClientNum,
+          int destinationClientNum)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  int iVar3;
-  XUID XVar4;
-  longlong lVar5;
+  uint memberIndex;
+  longlong lVar1;
+  int iVar2;
+  XUID xuid;
+  longlong lVar3;
   undefined1 auStackY_2a8 [32];
   XUID local_258 [2];
   char local_248 [512];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if ((param_1->migrateData).weAreArbitrating != false) {
+  if ((party->migrateData).weAreArbitrating != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x175,
                        ASSERT_TYPE_ASSERT,"(!party->migrateData.weAreArbitrating)","%s");
   }
-  if (199 < (uint)param_4) {
+  if (199 < (uint)destinationClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x176,
                        ASSERT_TYPE_ASSERT,
                        "( ( destinationClientNum >= 0 && destinationClientNum < 200 ) )",
                        "( destinationClientNum ) = %i");
   }
-  iVar3 = Sys_Milliseconds();
-  (param_1->migrateData).bestHost.lastSentTo = iVar3;
-  if (param_3 == param_4) {
+  iVar2 = Sys_Milliseconds();
+  (party->migrateData).bestHost.lastSentTo = iVar2;
+  if (ourClientNum == destinationClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x181,
                        ASSERT_TYPE_ASSERT,"( ourClientNum ) != ( destinationClientNum )",
                        "%s != %s\n\t%i, %i");
   }
   XUID::XUID(local_258);
-  uVar1 = (param_1->migrateData).bestHost.nominee;
-  if ((int)uVar1 < 0) {
-    XVar4 = XUID::NullXUID();
+  memberIndex = (party->migrateData).bestHost.nominee;
+  if ((int)memberIndex < 0) {
+    xuid = XUID::NullXUID();
   }
   else {
-    if (199 < uVar1) {
+    if (199 < memberIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x142,
                          ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                          "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
     }
-    iVar3 = Party_IsMemberIndexDataAvailable(param_1,uVar1);
-    if (iVar3 == 0) {
+    iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex);
+    if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x143,
                          ASSERT_TYPE_ASSERT,"(Party_IsMemberIndexDataAvailable( party, clientNum ))"
                          ,"%s\n\tclientNum is %i, their status is %i\n");
     }
-    XVar4.m_id = (ulong64)&param_1->partyMembers[(int)uVar1].playerUID;
+    xuid.m_id = (ulong64)&party->partyMembers[(int)memberIndex].playerUID;
   }
-  XUID::operator=(local_258,(XUID *)XVar4.m_id);
+  XUID::operator=(local_258,(XUID *)xuid.m_id);
   PartyMigrate_SendNomineeMsg
-            (param_1,param_2,param_3,param_4,local_258[0],&(param_1->migrateData).bestHost.info);
+            (party,mainActiveClient,ourClientNum,destinationClientNum,local_258[0],
+             &(party->migrateData).bestHost.info);
   Com_sprintf_truncate<512>(&local_248,"(Upload %i, NAT %i, connectivity %x");
-  lVar2 = -1;
+  lVar1 = -1;
   do {
-    lVar5 = lVar2;
-    lVar2 = lVar5 + 1;
-  } while (local_248[lVar5 + 1] != '\0');
-  Com_sprintf_truncate(local_248 + lVar5 + 1,0x200 - (lVar5 + 1),", CPU %g");
-  lVar2 = -1;
+    lVar3 = lVar1;
+    lVar1 = lVar3 + 1;
+  } while (local_248[lVar3 + 1] != '\0');
+  Com_sprintf_truncate(local_248 + lVar3 + 1,0x200 - (lVar3 + 1),", CPU %g");
+  lVar1 = -1;
   do {
-    lVar5 = lVar2;
-    lVar2 = lVar5 + 1;
-  } while (local_248[lVar5 + 1] != '\0');
-  Com_sprintf_truncate(local_248 + lVar5 + 1,0x200 - (lVar5 + 1),", RAM %i");
-  lVar2 = -1;
+    lVar3 = lVar1;
+    lVar1 = lVar3 + 1;
+  } while (local_248[lVar3 + 1] != '\0');
+  Com_sprintf_truncate(local_248 + lVar3 + 1,0x200 - (lVar3 + 1),", RAM %i");
+  lVar1 = -1;
   do {
-    lVar5 = lVar2;
-    lVar2 = lVar5 + 1;
-  } while (local_248[lVar5 + 1] != '\0');
-  Com_sprintf_truncate(local_248 + lVar5 + 1,0x200 - (lVar5 + 1),", avgPing %i");
-  lVar2 = -1;
+    lVar3 = lVar1;
+    lVar1 = lVar3 + 1;
+  } while (local_248[lVar3 + 1] != '\0');
+  Com_sprintf_truncate(local_248 + lVar3 + 1,0x200 - (lVar3 + 1),", avgPing %i");
+  lVar1 = -1;
   do {
-    lVar5 = lVar2;
-    lVar2 = lVar5 + 1;
-  } while (local_248[lVar5 + 1] != '\0');
-  Com_sprintf_truncate(local_248 + lVar5 + 1,0x200 - (lVar5 + 1),", hostScore %0.2f");
-  lVar2 = -1;
+    lVar3 = lVar1;
+    lVar1 = lVar3 + 1;
+  } while (local_248[lVar3 + 1] != '\0');
+  Com_sprintf_truncate(local_248 + lVar3 + 1,0x200 - (lVar3 + 1),", hostScore %0.2f");
+  lVar1 = -1;
   do {
-    lVar5 = lVar2;
-    lVar2 = lVar5 + 1;
-  } while (local_248[lVar5 + 1] != '\0');
-  Com_sprintf_truncate(local_248 + lVar5 + 1,0x200 - (lVar5 + 1),")");
+    lVar3 = lVar1;
+    lVar1 = lVar3 + 1;
+  } while (local_248[lVar3 + 1] != '\0');
+  Com_sprintf_truncate(local_248 + lVar3 + 1,0x200 - (lVar3 + 1),")");
   Com_Printf(0x19,
              "[%s] PartyMigrate - SendOurNominee - (%i) Telling client %i that our current nominee is client %i (%s), %s\n"
             );
@@ -479,46 +482,47 @@ PartyMigrate_SendOurNominee(PartyData *param_1,PartyActiveClient *param_2,int pa
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_TellNewHost(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+void __cdecl
+PartyMigrate_TellNewHost(PartyData *party,PartyActiveClient *mainActiveClient,int newHostClientNum)
 
 {
   dvar_t *pdVar1;
-  bool bVar2;
+  bool voiceData;
+  int iVar2;
   int iVar3;
-  int iVar4;
   XUID this;
-  char *pcVar5;
-  uint uVar6;
-  uchar *puVar7;
-  XUID *pXVar8;
+  char *s;
+  uint memberIndex;
+  uchar *puVar4;
+  XUID *pXVar5;
   undefined1 auStackY_1b8 [32];
   msg_t local_178;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",400,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   pdVar1 = DVARINT_partymigrate_broadcast_interval;
-  if (iVar3 == 0) {
+  if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x192,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  if ((param_1->migrateData).weAreArbitrating == false) {
+  if ((party->migrateData).weAreArbitrating == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x193,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
   }
-  if (199 < (uint)(param_1->migrateData).arbitratorClientNum) {
+  if (199 < (uint)(party->migrateData).arbitratorClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x194,
                        ASSERT_TYPE_ASSERT,
@@ -526,13 +530,13 @@ void __cdecl PartyMigrate_TellNewHost(PartyData *param_1,PartyActiveClient *para
                        "party->migrateData.arbitratorClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                       );
   }
-  if (199 < (uint)param_3) {
+  if (199 < (uint)newHostClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(unsigned)( newHostClientNum ) < (unsigned)( 200 )",
                        "newHostClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x196,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
@@ -540,47 +544,47 @@ void __cdecl PartyMigrate_TellNewHost(PartyData *param_1,PartyActiveClient *para
   }
   if (DVARINT_partymigrate_broadcast_interval != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_partymigrate_broadcast_interval);
-    iVar3 = (pdVar1->current).integer;
-    iVar4 = Sys_Milliseconds();
-    if (iVar3 <= iVar4 - (param_1->migrateData).lastBroadcastTime) {
-      this = Party_GetXuid((PartyData *)&stack0xfffffffffffffec0,(int)param_1);
+    iVar2 = (pdVar1->current).integer;
+    iVar3 = Sys_Milliseconds();
+    if (iVar2 <= iVar3 - (party->migrateData).lastBroadcastTime) {
+      this = Party_GetXuid((PartyData *)&stack0xfffffffffffffec0,(int)party);
       XUID::ToDevString((XUID *)this.m_id);
-      Party_GetMemberName(param_1,param_3);
+      Party_GetMemberName(party,newHostClientNum);
       Com_Printf(0x19,
                  "[%s] PartyMigrate - TellNewHost - Telling everyone about the new host %i %s %s!\n"
                 );
       MSG_Init(&local_178,&stack0xfffffffffffffec8,0x100);
-      pcVar5 = va("%imigrateto");
-      MSG_WriteString(&local_178,pcVar5);
-      MSG_WriteBits(&local_178,(longlong)(param_1->migrateData).indexBits,2);
-      MSG_WriteBits(&local_178,(longlong)(param_1->migrateData).arbitratorClientNum,
-                    param_1->partyMembersBits);
-      MSG_WriteBits(&local_178,(longlong)param_3,param_1->partyMembersBits);
+      s = va("%imigrateto");
+      MSG_WriteString(&local_178,s);
+      MSG_WriteBits(&local_178,(longlong)(party->migrateData).indexBits,2);
+      MSG_WriteBits(&local_178,(longlong)(party->migrateData).arbitratorClientNum,
+                    party->partyMembersBits);
+      MSG_WriteBits(&local_178,(longlong)newHostClientNum,party->partyMembersBits);
       MSG_WriteBits(&local_178,0,2);
       MSG_WriteBits(&local_178,0,1);
-      XUID::Serialize(&param_1->partyMembers[param_3].playerUID,&local_178);
+      XUID::Serialize(&party->partyMembers[newHostClientNum].playerUID,&local_178);
       if (local_178.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1a6
                            ,ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
       }
-      iVar3 = Sys_Milliseconds();
-      (param_1->migrateData).lastBroadcastTime = iVar3;
-      puVar7 = &param_1->partyMembers[0].status;
-      uVar6 = 0;
-      pXVar8 = &param_1->partyMembers[0].playerUID;
+      iVar2 = Sys_Milliseconds();
+      (party->migrateData).lastBroadcastTime = iVar2;
+      puVar4 = &party->partyMembers[0].status;
+      memberIndex = 0;
+      pXVar5 = &party->partyMembers[0].playerUID;
       do {
-        if ((((*puVar7 != '\x06') &&
-             (iVar3 = Party_IsMemberIndexDataAvailable(param_1,uVar6), iVar3 != 0)) &&
-            (uVar6 != (param_1->migrateData).arbitratorClientNum)) &&
-           (bVar2 = Live_XUIDIsLocalPlayer((XUID)pXVar8->m_id), !bVar2)) {
-          PeerMesh_Send(param_1,param_2->localClientNum,uVar6,local_178.data,local_178.cursize,bVar2
-                        ,true);
+        if ((((*puVar4 != '\x06') &&
+             (iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex), iVar2 != 0)) &&
+            (memberIndex != (party->migrateData).arbitratorClientNum)) &&
+           (voiceData = Live_XUIDIsLocalPlayer((XUID)pXVar5->m_id), !voiceData)) {
+          PeerMesh_Send(party,mainActiveClient->localClientNum,memberIndex,local_178.data,
+                        local_178.cursize,voiceData,true);
         }
-        uVar6 = uVar6 + 1;
-        pXVar8 = pXVar8 + 0x3f;
-        puVar7 = puVar7 + 0x1f8;
-      } while ((int)uVar6 < 200);
+        memberIndex = memberIndex + 1;
+        pXVar5 = pXVar5 + 0x3f;
+        puVar4 = puVar4 + 0x1f8;
+      } while ((int)memberIndex < 200);
     }
     return;
   }
@@ -596,17 +600,17 @@ void __cdecl PartyMigrate_TellNewHost(PartyData *param_1,PartyActiveClient *para
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_IsGameServerHostMigration(PartyData *param_1)
+int __cdecl PartyMigrate_IsGameServerHostMigration(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 != 0) {
-    iVar2 = Party_IsServerRunning(param_1);
+    iVar2 = Party_IsServerRunning(party);
     if (iVar2 != 0) {
-      iVar2 = Party_IsInGameLobbyMigrationAllowed(param_1);
+      iVar2 = Party_IsInGameLobbyMigrationAllowed(party);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1ee
@@ -617,7 +621,7 @@ int __cdecl PartyMigrate_IsGameServerHostMigration(PartyData *param_1)
     }
     return 0;
   }
-  bVar1 = Party_IsGameLobby(param_1);
+  bVar1 = Party_IsGameLobby(party);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1ea,
@@ -635,7 +639,8 @@ int __cdecl PartyMigrate_IsGameServerHostMigration(PartyData *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyMigrate_AnnounceOurNominee(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyMigrate_AnnounceOurNominee
+          (PartyData *party,PartyActiveClient *mainActiveClient,int mainClientNum)
 
 {
   NomineeInfo *pNVar1;
@@ -649,53 +654,53 @@ PartyMigrate_AnnounceOurNominee(PartyData *param_1,PartyActiveClient *param_2,in
   bool bVar9;
   bool bVar10;
   int iVar11;
-  uint uVar12;
-  uint uVar13;
-  char *pcVar14;
+  uint memberIndex;
+  uint ourClientNum;
+  char *format;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if ((param_1->migrateData).decidedOurNominee == false) {
+  if ((party->migrateData).decidedOurNominee == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.decidedOurNominee)","%s");
   }
-  iVar11 = PartyMigrate_MigrateActive(param_1);
+  iVar11 = PartyMigrate_MigrateActive(party);
   if (iVar11 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  iVar11 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar11 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar11 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))","%s")
     ;
   }
-  uVar12 = PartyMigrate_GetArbitratorClientNum(param_1,1);
-  if (199 < uVar12) {
+  memberIndex = PartyMigrate_GetArbitratorClientNum(party,1);
+  if (199 < memberIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x202,
                        ASSERT_TYPE_ASSERT,"(unsigned)( arbitratorClientNum ) < (unsigned)( 200 )",
                        "arbitratorClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  bVar9 = Party_IsMemberRegistered(param_1,uVar12);
+  bVar9 = Party_IsMemberRegistered(party,memberIndex);
   if (!bVar9) {
-    if (param_3 != uVar12) {
+    if (mainClientNum != memberIndex) {
       Com_PrintError(0x19,
                      "[%s] PartyMigrate - AnnounceOurNominee - Arbitrator client %i is not registered to the session. Cannot announce nominee. The migration will time out...\n"
                     );
-      (param_1->migrateData).weAreArbitrating = false;
+      (party->migrateData).weAreArbitrating = false;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -703,88 +708,88 @@ PartyMigrate_AnnounceOurNominee(PartyData *param_1,PartyActiveClient *param_2,in
                        ASSERT_TYPE_ASSERT,"( mainClientNum ) != ( arbitratorClientNum )",
                        "%s != %s\n\t%i, %i");
   }
-  if (param_3 != uVar12) {
-    bVar10 = Party_MemberHasLoopbackAddr(param_1,uVar12);
+  if (mainClientNum != memberIndex) {
+    bVar10 = Party_MemberHasLoopbackAddr(party,memberIndex);
     bVar9 = false;
     if (!bVar10) goto LAB_141175bf8;
   }
   bVar9 = true;
 LAB_141175bf8:
-  (param_1->migrateData).weAreArbitrating = bVar9;
+  (party->migrateData).weAreArbitrating = bVar9;
   if (bVar9 == false) {
-    pcVar14 = "Client \'%s\' is";
+    format = "Client \'%s\' is";
   }
   else {
-    pcVar14 = "We \'%s\' are";
+    format = "We \'%s\' are";
   }
-  va(pcVar14);
+  va(format);
   Com_Printf(0x19,"[%s] %s arbitrating\n");
-  if ((param_1->migrateData).weAreArbitrating == false) {
-    if (uVar12 == param_3) {
+  if ((party->migrateData).weAreArbitrating == false) {
+    if (memberIndex == mainClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x22c,
                          ASSERT_TYPE_ASSERT,"( arbitratorClientNum ) != ( mainClientNum )",
                          "%s != %s\n\t%i, %i");
     }
-    PartyMigrate_SendOurNominee(param_1,param_2,param_3,uVar12);
-    iVar11 = Party_GetSecondaryActiveClient(param_1,&local_res8);
+    PartyMigrate_SendOurNominee(party,mainActiveClient,mainClientNum,memberIndex);
+    iVar11 = Party_GetSecondaryActiveClient(party,&local_res8);
     if (iVar11 != 0) {
-      uVar13 = Live_GetOurClientNum(local_res8.localControllerIndex,param_1);
-      if ((int)uVar13 < 0) {
+      ourClientNum = Live_GetOurClientNum(local_res8.localControllerIndex,party);
+      if ((int)ourClientNum < 0) {
         Com_PrintError(0x19,
                        "[%s] PartyMigrate - AnnounceOurNominee - Second client with controller %i is not in the session!\n"
                       );
       }
       else {
-        if (uVar12 == uVar13) {
+        if (memberIndex == ourClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x236,ASSERT_TYPE_ASSERT,
                              "( arbitratorClientNum ) != ( secondaryClientNum )",
                              "%s != %s\n\t%i, %i");
         }
-        PartyMigrate_SendOurNominee(param_1,&local_res8,uVar13,uVar12);
+        PartyMigrate_SendOurNominee(party,&local_res8,ourClientNum,memberIndex);
       }
     }
   }
   else {
-    if (199 < (uint)param_3) {
+    if (199 < (uint)mainClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x214,
                          ASSERT_TYPE_ASSERT,"(unsigned)( mainClientNum ) < (unsigned)( 200 )",
                          "mainClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
     }
-    param_1->partyMembers[param_3].migrateHeardFrom = true;
-    iVar11 = Party_GetSecondaryActiveClient(param_1,&local_res8);
+    party->partyMembers[mainClientNum].migrateHeardFrom = true;
+    iVar11 = Party_GetSecondaryActiveClient(party,&local_res8);
     if (iVar11 != 0) {
-      iVar11 = Live_GetOurClientNum(local_res8.localControllerIndex,param_1);
+      iVar11 = Live_GetOurClientNum(local_res8.localControllerIndex,party);
       if (iVar11 < 0) {
         Com_PrintError(0x19,
                        "[%s] PartyMigrate - AnnounceOurNominee - Second client with controller %i is not in the session!\n"
                       );
       }
       else {
-        param_1->partyMembers[iVar11].migrateHeardFrom = true;
+        party->partyMembers[iVar11].migrateHeardFrom = true;
       }
     }
-    iVar11 = (param_1->migrateData).bestHost.nominee;
+    iVar11 = (party->migrateData).bestHost.nominee;
     if (-1 < iVar11) {
-      if (iVar11 != param_3) {
+      if (iVar11 != mainClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x225
                            ,ASSERT_TYPE_ASSERT,"(ourNominee == mainClientNum)","%s");
       }
-      param_1->partyMembers[iVar11].migrateNominated = true;
-      iVar2 = (param_1->migrateData).bestHost.info.NAT;
-      iVar3 = (param_1->migrateData).bestHost.info.connectivity;
-      iVar4 = (param_1->migrateData).bestHost.info.cpuSpeed;
-      iVar5 = (param_1->migrateData).bestHost.info.physMemory;
-      iVar6 = (param_1->migrateData).bestHost.info.avgPing;
-      fVar7 = (param_1->migrateData).bestHost.info.hostScore;
-      bVar9 = (param_1->migrateData).bestHost.info.forceHostSet;
-      uVar8 = *(undefined3 *)&(param_1->migrateData).bestHost.info.field_0x1d;
-      pNVar1 = &param_1->partyMembers[iVar11].migrateNomineeInfo;
-      pNVar1->upload = (param_1->migrateData).bestHost.info.upload;
+      party->partyMembers[iVar11].migrateNominated = true;
+      iVar2 = (party->migrateData).bestHost.info.NAT;
+      iVar3 = (party->migrateData).bestHost.info.connectivity;
+      iVar4 = (party->migrateData).bestHost.info.cpuSpeed;
+      iVar5 = (party->migrateData).bestHost.info.physMemory;
+      iVar6 = (party->migrateData).bestHost.info.avgPing;
+      fVar7 = (party->migrateData).bestHost.info.hostScore;
+      bVar9 = (party->migrateData).bestHost.info.forceHostSet;
+      uVar8 = *(undefined3 *)&(party->migrateData).bestHost.info.field_0x1d;
+      pNVar1 = &party->partyMembers[iVar11].migrateNomineeInfo;
+      pNVar1->upload = (party->migrateData).bestHost.info.upload;
       pNVar1->NAT = iVar2;
       pNVar1->connectivity = iVar3;
       pNVar1->cpuSpeed = iVar4;
@@ -808,7 +813,7 @@ LAB_141175bf8:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyMigrate_SetOurNominee(PartyData *param_1,int param_2,int param_3,NomineeInfo *param_4)
+PartyMigrate_SetOurNominee(PartyData *party,int ourClientNum,int nominee,NomineeInfo *info)
 
 {
   int iVar1;
@@ -826,7 +831,7 @@ PartyMigrate_SetOurNominee(PartyData *param_1,int param_2,int param_3,NomineeInf
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_278;
-  if (199 < (uint)param_2) {
+  if (199 < (uint)ourClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ourClientNum ) < (unsigned)( 200 )",
@@ -864,29 +869,29 @@ PartyMigrate_SetOurNominee(PartyData *param_1,int param_2,int param_3,NomineeInf
   } while (local_238[lVar10 + 1] != '\0');
   Com_sprintf_truncate(local_238 + lVar10 + 1,0x200 - (lVar10 + 1),")");
   Com_Printf(0x19,"[%s] Changing our current nominee for to client %i %s\n");
-  (param_1->migrateData).decidedOurNominee = true;
-  (param_1->migrateData).bestHost.nominee = param_3;
-  iVar9 = param_4->NAT;
-  iVar1 = param_4->connectivity;
-  iVar2 = param_4->cpuSpeed;
-  iVar3 = param_4->physMemory;
-  iVar4 = param_4->avgPing;
-  fVar5 = param_4->hostScore;
-  bVar6 = param_4->forceHostSet;
-  uVar7 = *(undefined3 *)&param_4->field_0x1d;
-  (param_1->migrateData).bestHost.info.upload = param_4->upload;
-  (param_1->migrateData).bestHost.info.NAT = iVar9;
-  (param_1->migrateData).bestHost.info.connectivity = iVar1;
-  (param_1->migrateData).bestHost.info.cpuSpeed = iVar2;
-  (param_1->migrateData).bestHost.info.physMemory = iVar3;
-  (param_1->migrateData).bestHost.info.avgPing = iVar4;
-  (param_1->migrateData).bestHost.info.hostScore = fVar5;
-  (param_1->migrateData).bestHost.info.forceHostSet = bVar6;
-  *(undefined3 *)&(param_1->migrateData).bestHost.info.field_0x1d = uVar7;
+  (party->migrateData).decidedOurNominee = true;
+  (party->migrateData).bestHost.nominee = nominee;
+  iVar9 = info->NAT;
+  iVar1 = info->connectivity;
+  iVar2 = info->cpuSpeed;
+  iVar3 = info->physMemory;
+  iVar4 = info->avgPing;
+  fVar5 = info->hostScore;
+  bVar6 = info->forceHostSet;
+  uVar7 = *(undefined3 *)&info->field_0x1d;
+  (party->migrateData).bestHost.info.upload = info->upload;
+  (party->migrateData).bestHost.info.NAT = iVar9;
+  (party->migrateData).bestHost.info.connectivity = iVar1;
+  (party->migrateData).bestHost.info.cpuSpeed = iVar2;
+  (party->migrateData).bestHost.info.physMemory = iVar3;
+  (party->migrateData).bestHost.info.avgPing = iVar4;
+  (party->migrateData).bestHost.info.hostScore = fVar5;
+  (party->migrateData).bestHost.info.forceHostSet = bVar6;
+  *(undefined3 *)&(party->migrateData).bestHost.info.field_0x1d = uVar7;
   iVar9 = Sys_Milliseconds();
-  (param_1->migrateData).bestHost.lastHeardFrom = iVar9;
+  (party->migrateData).bestHost.lastHeardFrom = iVar9;
   iVar9 = Sys_Milliseconds();
-  (param_1->migrateData).bestHost.lastSentTo = iVar9;
+  (party->migrateData).bestHost.lastSentTo = iVar9;
   return;
 }
 
@@ -898,64 +903,65 @@ PartyMigrate_SetOurNominee(PartyData *param_1,int param_2,int param_3,NomineeInf
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl PartyMigrate_GetClientConnectivity(PartyData *param_1,int param_2)
+uint __cdecl PartyMigrate_GetClientConnectivity(PartyData *party,int ourClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
+  char *fmt;
+  uint client1Num;
+  uint memberIndex;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  uint uVar8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (199 < (uint)param_2) {
+  if (199 < (uint)ourClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ourClientNum ) < (unsigned)( 200 )",
                        "ourClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  uVar6 = 0;
-  uVar8 = 0xffffffff;
-  uVar7 = 1;
+  memberIndex = 0;
+  uVar5 = 0xffffffff;
+  uVar4 = 1;
   do {
-    if (((uVar6 != param_2) && (bVar2 = Party_IsMemberRegistered(param_1,uVar6), bVar2)) &&
-       ((bVar2 = Party_IsMemberPresent(param_1,uVar6), bVar2 ||
-        ((bVar2 = Party_IsPrivateParty(param_1), bVar2 &&
-         (iVar3 = Party_IsMemberIndexCommitted(param_1,uVar6), iVar3 != 0)))))) {
-      bVar2 = Party_IsMemberRegistered(param_1,uVar6);
+    if (((memberIndex != ourClientNum) &&
+        (bVar2 = Party_IsMemberRegistered(party,memberIndex), bVar2)) &&
+       ((bVar2 = Party_IsMemberPresent(party,memberIndex), bVar2 ||
+        ((bVar2 = Party_IsPrivateParty(party), bVar2 &&
+         (iVar3 = Party_IsMemberIndexCommitted(party,memberIndex), iVar3 != 0)))))) {
+      bVar2 = Party_IsMemberRegistered(party,memberIndex);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x27f
                            ,ASSERT_TYPE_ASSERT,"(Party_IsMemberRegistered( party, memberIndex ))",
                            "%s");
       }
-      bVar2 = PeerMesh_CanClientConnect(param_1,uVar6);
+      bVar2 = PeerMesh_CanClientConnect(party,memberIndex);
       if (!bVar2) {
-        if (param_1 == (PartyData *)0x0) {
+        if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x25a,ASSERT_TYPE_ASSERT,"(party)","%s");
         }
-        bVar2 = Party_IsMemberRegistered(param_1,uVar6);
+        bVar2 = Party_IsMemberRegistered(party,memberIndex);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x25c,ASSERT_TYPE_ASSERT,
                              "(Party_IsMemberRegistered( party, destClientNum ))","%s");
         }
-        uVar5 = 0;
+        client1Num = 0;
         do {
-          if (((uVar5 != param_2) && (uVar5 != uVar6)) &&
-             (bVar2 = PeerMesh_CanClientsConnect(param_1,uVar5,uVar6), pdVar1 = DVARBOOL_party_debug
-             , bVar2)) {
-            uVar8 = uVar8 & ~uVar7;
+          if (((client1Num != ourClientNum) && (client1Num != memberIndex)) &&
+             (bVar2 = PeerMesh_CanClientsConnect(party,client1Num,memberIndex),
+             pdVar1 = DVARBOOL_party_debug, bVar2)) {
+            uVar5 = uVar5 & ~uVar4;
             if (DVARBOOL_party_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -964,15 +970,15 @@ uint __cdecl PartyMigrate_GetClientConnectivity(PartyData *param_1,int param_2)
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_party_debug);
             if ((pdVar1->current).enabled == false) goto LAB_14117b258;
-            Party_GetMemberName(param_1,uVar6);
-            pcVar4 = 
+            Party_GetMemberName(party,memberIndex);
+            fmt = 
             "[%s] We can\'t connect with clientNum %i (%s) and others can, so we wouldn\'t be a good host\n"
             ;
             goto LAB_14117b238;
           }
           pdVar1 = DVARBOOL_party_debug;
-          uVar5 = uVar5 + 1;
-        } while ((int)uVar5 < 0x20);
+          client1Num = client1Num + 1;
+        } while ((int)client1Num < 0x20);
         if (DVARBOOL_party_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -981,20 +987,20 @@ uint __cdecl PartyMigrate_GetClientConnectivity(PartyData *param_1,int param_2)
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_party_debug);
         if ((pdVar1->current).enabled != false) {
-          Party_GetMemberName(param_1,uVar6);
-          pcVar4 = 
+          Party_GetMemberName(party,memberIndex);
+          fmt = 
           "[%s] We can\'t connect with clientNum %i (%s), but nobody else can either.  Hopefully it works out\n"
           ;
 LAB_14117b238:
-          Com_Printf(0x19,pcVar4);
+          Com_Printf(0x19,fmt);
         }
       }
     }
 LAB_14117b258:
-    uVar6 = uVar6 + 1;
-    uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
-    if (199 < (int)uVar6) {
-      return uVar8;
+    memberIndex = memberIndex + 1;
+    uVar4 = uVar4 << 1 | (uint)((int)uVar4 < 0);
+    if (199 < (int)memberIndex) {
+      return uVar5;
     }
   } while( true );
 }
@@ -1006,18 +1012,18 @@ LAB_14117b258:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_CanWeConnectToAllClients(PartyData *param_1,int param_2)
+int __cdecl PartyMigrate_CanWeConnectToAllClients(PartyData *party,int localControllerIndex)
 
 {
-  int iVar1;
-  uint uVar2;
+  int ourClientNum;
+  uint uVar1;
   
-  iVar1 = Live_GetOurClientNum(param_2,param_1);
-  if (iVar1 < 0) {
+  ourClientNum = Live_GetOurClientNum(localControllerIndex,party);
+  if (ourClientNum < 0) {
     return 0;
   }
-  uVar2 = PartyMigrate_GetClientConnectivity(param_1,iVar1);
-  return (int)(uVar2 == 0xffffffff);
+  uVar1 = PartyMigrate_GetClientConnectivity(party,ourClientNum);
+  return (int)(uVar1 == 0xffffffff);
 }
 
 
@@ -1028,7 +1034,7 @@ int __cdecl PartyMigrate_CanWeConnectToAllClients(PartyData *param_1,int param_2
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_MigrateActive(PartyData *param_1)
+int __cdecl PartyMigrate_MigrateActive(PartyData *party)
 
 {
   dvar_t *pdVar1;
@@ -1037,8 +1043,8 @@ int __cdecl PartyMigrate_MigrateActive(PartyData *param_1)
   longlong lVar4;
   
   pdVar1 = DVARBOOL_party_hostmigration;
-  if ((param_1->migrateData).migrateActive == false) {
-    return (int)(param_1->migrateData).migrateActive;
+  if ((party->migrateData).migrateActive == false) {
+    return (int)(party->migrateData).migrateActive;
   }
   if (DVARBOOL_party_hostmigration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1048,22 +1054,22 @@ int __cdecl PartyMigrate_MigrateActive(PartyData *param_1)
   Dvar_CheckFrontendServerThread(DVARBOOL_party_hostmigration);
   if ((pdVar1->current).enabled != false) {
     lVar4 = 0;
-    puVar3 = &param_1->partyMembers[0].status;
+    puVar3 = &party->partyMembers[0].status;
     do {
       if (*puVar3 == '\x06') goto LAB_14117cb28;
       lVar4 = lVar4 + 1;
       puVar3 = puVar3 + 0x1f8;
     } while (lVar4 < 200);
-    bVar2 = Party_IsHostDedicated(param_1);
+    bVar2 = Party_IsHostDedicated(party);
     if (bVar2) {
-      bVar2 = Party_IsPrivateDSMatch(param_1);
+      bVar2 = Party_IsPrivateDSMatch(party);
       if (!bVar2) goto LAB_14117cb28;
     }
     bVar2 = Live_IsInSystemlinkLobby();
     if (!bVar2) {
-      bVar2 = PeerMesh_IsEnabled(param_1);
+      bVar2 = PeerMesh_IsEnabled(party);
       if (bVar2) {
-        return (int)(param_1->migrateData).migrateActive;
+        return (int)(party->migrateData).migrateActive;
       }
     }
   }
@@ -1083,56 +1089,59 @@ LAB_14117cb28:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 int __cdecl
-PartyMigrate_ShouldWeHostPrivateParty(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyMigrate_ShouldWeHostPrivateParty
+          (PartyData *party,PartyActiveClient *mainActiveClient,int requireConnectivity)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
+  char *fmt;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (bVar1) {
-    if (param_2 == (PartyActiveClient *)0x0) {
+    if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x2c5,
                          ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
     }
-    iVar2 = Party_GetSecondaryActiveClient(param_1,&local_res8);
-    if ((iVar2 == 0) || (local_res8.localControllerIndex != param_2->localControllerIndex)) {
-      iVar2 = Party_GetNumGameSlots(param_1);
+    iVar2 = Party_GetSecondaryActiveClient(party,&local_res8);
+    if ((iVar2 == 0) || (local_res8.localControllerIndex != mainActiveClient->localControllerIndex))
+    {
+      iVar2 = Party_GetNumGameSlots(party);
       if (iVar2 < 1) {
-        pcVar4 = 
+        fmt = 
         "[%s] PartyMigrate - ShouldWeHostPrivateParty Failed - We don\'t know about the number of slots.\n"
         ;
       }
-      else if ((param_3 == 0) ||
-              ((iVar2 = Live_GetOurClientNum(param_2->localControllerIndex,param_1), -1 < iVar2 &&
-               (uVar3 = PartyMigrate_GetClientConnectivity(param_1,iVar2), uVar3 == 0xffffffff)))) {
-        iVar2 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
-        if ((-1 < iVar2) && (param_1->partyMembers[iVar2].status != '\0')) {
+      else if ((requireConnectivity == 0) ||
+              ((iVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party),
+               -1 < iVar2 &&
+               (uVar3 = PartyMigrate_GetClientConnectivity(party,iVar2), uVar3 == 0xffffffff)))) {
+        iVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
+        if ((-1 < iVar2) && (party->partyMembers[iVar2].status != '\0')) {
           return 1;
         }
-        pcVar4 = 
+        fmt = 
         "[%s] PartyMigrate - ShouldWeHostPrivateParty Failed - We do not have all party data.\n";
       }
       else {
-        pcVar4 = 
+        fmt = 
         "[%s] PartyMigrate - ShouldWeHostPrivateParty Failed - RequireConnectivity and we can\'t talk to all clients.\n"
         ;
       }
     }
     else {
-      pcVar4 = 
+      fmt = 
       "[%s] PartyMigrate - ShouldWeHostPrivateParty Failed - Secondary client cannot be host.\n";
     }
-    Com_Printf(0xe,pcVar4);
+    Com_Printf(0xe,fmt);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -1147,7 +1156,8 @@ PartyMigrate_ShouldWeHostPrivateParty(PartyData *param_1,PartyActiveClient *para
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyMigrate_CanWeHostLobby(PartyData *param_1,int param_2,bool param_3)
+bool __cdecl
+PartyMigrate_CanWeHostLobby(PartyData *party,int localControllerIndex,bool requireTalkToAllClients)
 
 {
   bool bVar1;
@@ -1155,21 +1165,23 @@ bool __cdecl PartyMigrate_CanWeHostLobby(PartyData *param_1,int param_2,bool par
   int iVar3;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x2fc,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsGameLobby(param_1);
+  bVar1 = Party_IsGameLobby(party);
   if (bVar1) {
-    iVar2 = Party_GetNumGameSlots(param_1);
-    iVar3 = Party_GetSecondaryActiveClient(param_1,&local_res8);
-    if (((((iVar3 == 0) || (local_res8.localControllerIndex != param_2)) && (iVar2 != 0)) &&
+    iVar2 = Party_GetNumGameSlots(party);
+    iVar3 = Party_GetSecondaryActiveClient(party,&local_res8);
+    if (((((iVar3 == 0) || (local_res8.localControllerIndex != localControllerIndex)) &&
+         (iVar2 != 0)) &&
         ((bVar1 = Online_CanHostServer(iVar2), bVar1 &&
-         (iVar2 = Live_GetOurClientNum(param_2,param_1), -1 < iVar2)))) &&
-       ((param_1->partyMembers[iVar2].status != '\0' &&
-        ((!param_3 || (iVar2 = PartyMigrate_CanWeConnectToAllClients(param_1,param_2), iVar2 != 0)))
-        ))) {
+         (iVar2 = Live_GetOurClientNum(localControllerIndex,party), -1 < iVar2)))) &&
+       ((party->partyMembers[iVar2].status != '\0' &&
+        ((!requireTalkToAllClients ||
+         (iVar2 = PartyMigrate_CanWeConnectToAllClients(party,localControllerIndex), iVar2 != 0)))))
+       ) {
       return true;
     }
     return false;
@@ -1186,29 +1198,30 @@ bool __cdecl PartyMigrate_CanWeHostLobby(PartyData *param_1,int param_2,bool par
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_PrintCantHost(PartyData *param_1,int param_2,bool param_3)
+void __cdecl
+PartyMigrate_PrintCantHost(PartyData *party,int localControllerIndex,bool requireTalkToAllClients)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   uint uVar4;
-  char *pcVar5;
+  char *fmt;
   PartyActiveClient local_res20;
   
-  iVar2 = Party_GetSecondaryActiveClient(param_1,&local_res20);
-  if ((iVar2 != 0) && (local_res20.localControllerIndex == param_2)) {
+  iVar2 = Party_GetSecondaryActiveClient(party,&local_res20);
+  if ((iVar2 != 0) && (local_res20.localControllerIndex == localControllerIndex)) {
     Com_Printf(0x19,
                "[%s] party->splitscreenData.active && localControllerIndex (%i) != party->splitscreenData.mainClient.localControllerIndex (%i)\n"
               );
     return;
   }
-  iVar2 = Party_GetNumGameSlots(param_1);
+  iVar2 = Party_GetNumGameSlots(party);
   if (iVar2 == 0) {
-    pcVar5 = "[%s] numSlots == 0, so we\'re not going to host\n";
+    fmt = "[%s] numSlots == 0, so we\'re not going to host\n";
   }
   else {
-    iVar3 = Party_CanHostServer(param_1,iVar2);
+    iVar3 = Party_CanHostServer(party,iVar2);
     if (iVar3 == 0) {
       bVar1 = Online_CanHostLobby();
       if (bVar1) {
@@ -1225,9 +1238,9 @@ void __cdecl PartyMigrate_PrintCantHost(PartyData *param_1,int param_2,bool para
                 );
       return;
     }
-    iVar2 = Live_GetOurClientNum(param_2,param_1);
-    if ((iVar2 < 0) || (param_1->partyMembers[iVar2].status == '\0')) {
-      pcVar5 = "[%s] We don\'t have party data, so we\'re not going to host\n";
+    iVar2 = Live_GetOurClientNum(localControllerIndex,party);
+    if ((iVar2 < 0) || (party->partyMembers[iVar2].status == '\0')) {
+      fmt = "[%s] We don\'t have party data, so we\'re not going to host\n";
     }
     else {
       bVar1 = LiveAntiCheat_FeatureIsBanned(0xd);
@@ -1237,34 +1250,34 @@ void __cdecl PartyMigrate_PrintCantHost(PartyData *param_1,int param_2,bool para
                       );
         return;
       }
-      if (!param_3) {
+      if (!requireTalkToAllClients) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x364
                            ,ASSERT_TYPE_ASSERT,"(requireTalkToAllClients)","%s");
       }
-      iVar2 = Live_GetOurClientNum(param_2,param_1);
+      iVar2 = Live_GetOurClientNum(localControllerIndex,party);
       if ((-1 < iVar2) &&
-         (uVar4 = PartyMigrate_GetClientConnectivity(param_1,iVar2), uVar4 == 0xffffffff)) {
+         (uVar4 = PartyMigrate_GetClientConnectivity(party,iVar2), uVar4 == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x365
                            ,ASSERT_TYPE_ASSERT,
                            "(!PartyMigrate_CanWeConnectToAllClients( party, localControllerIndex ))"
                            ,"%s");
       }
-      iVar2 = Live_GetOurClientNum(param_2,param_1);
+      iVar2 = Live_GetOurClientNum(localControllerIndex,party);
       if (-1 < iVar2) {
-        PartyMigrate_GetClientConnectivity(param_1,iVar2);
+        PartyMigrate_GetClientConnectivity(party,iVar2);
         Com_Printf(0x19,
                    "[%s] We can\'t talk to all the clients, so we\'re not going to host. Client connectivity is %x\n"
                   );
         return;
       }
-      pcVar5 = 
+      fmt = 
       "[%s] We can\'t talk to all the clients, so we\'re not going to host. Our client num is invalid\n"
       ;
     }
   }
-  Com_Printf(0x19,pcVar5);
+  Com_Printf(0x19,fmt);
   return;
 }
 
@@ -1275,27 +1288,27 @@ void __cdecl PartyMigrate_PrintCantHost(PartyData *param_1,int param_2,bool para
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_ClearMemberData(PartyData *param_1,int param_2)
+void __cdecl PartyMigrate_ClearMemberData(PartyData *party,int clientNum)
 
 {
-  if (199 < (uint)param_2) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x372,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                        "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if ((param_1->migrateData).weAreArbitrating == false) {
+  if ((party->migrateData).weAreArbitrating == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x373,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
   }
-  (param_1->migrateData).bestHost.nominee = -1;
-  (param_1->migrateData).bestHost.lastSentTo = 0;
-  param_1->partyMembers[param_2].migrateNominated = false;
-  param_1->partyMembers[param_2].migrateHeardFrom = false;
-  param_1->partyMembers[param_2].migratePingCount = 0;
-  param_1->partyMembers[param_2].migratePingTime = 0;
-  param_1->partyMembers[param_2].migratePing = -1;
+  (party->migrateData).bestHost.nominee = -1;
+  (party->migrateData).bestHost.lastSentTo = 0;
+  party->partyMembers[clientNum].migrateNominated = false;
+  party->partyMembers[clientNum].migrateHeardFrom = false;
+  party->partyMembers[clientNum].migratePingCount = 0;
+  party->partyMembers[clientNum].migratePingTime = 0;
+  party->partyMembers[clientNum].migratePing = -1;
   return;
 }
 
@@ -1307,14 +1320,14 @@ void __cdecl PartyMigrate_ClearMemberData(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_StartTimeout(PartyData *param_1)
+void __cdecl PartyMigrate_StartTimeout(PartyData *party)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   
   iVar2 = Sys_Milliseconds();
-  (param_1->migrateData).startTime = iVar2;
+  (party->migrateData).startTime = iVar2;
   pdVar1 = DVARINT_partymigrate_timeout;
   if (DVARINT_partymigrate_timeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1322,8 +1335,8 @@ void __cdecl PartyMigrate_StartTimeout(PartyData *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_partymigrate_timeout);
-  (param_1->migrateData).timeoutDuration = (pdVar1->current).integer;
-  (param_1->migrateData).partyTime = (param_1->migrateData).startTime;
+  (party->migrateData).timeoutDuration = (pdVar1->current).integer;
+  (party->migrateData).partyTime = (party->migrateData).startTime;
   return;
 }
 
@@ -1335,14 +1348,14 @@ void __cdecl PartyMigrate_StartTimeout(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_StartMakeHostTimeout(PartyData *param_1)
+void __cdecl PartyMigrate_StartMakeHostTimeout(PartyData *party)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   
   iVar2 = Sys_Milliseconds();
-  (param_1->migrateData).startTime = iVar2;
+  (party->migrateData).startTime = iVar2;
   pdVar1 = DVARINT_partymigrate_makeHostTimeout;
   if (DVARINT_partymigrate_makeHostTimeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1350,8 +1363,8 @@ void __cdecl PartyMigrate_StartMakeHostTimeout(PartyData *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_partymigrate_makeHostTimeout);
-  (param_1->migrateData).timeoutDuration = (pdVar1->current).integer;
-  (param_1->migrateData).partyTime = (param_1->migrateData).startTime;
+  (party->migrateData).timeoutDuration = (pdVar1->current).integer;
+  (party->migrateData).partyTime = (party->migrateData).startTime;
   return;
 }
 
@@ -1363,7 +1376,7 @@ void __cdecl PartyMigrate_StartMakeHostTimeout(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_ClearInternalData(PartyData *param_1)
+void __cdecl PartyMigrate_ClearInternalData(PartyData *party)
 
 {
   dvar_t *pdVar1;
@@ -1380,7 +1393,7 @@ void __cdecl PartyMigrate_ClearInternalData(PartyData *param_1)
   if ((pdVar1->current).enabled != false) {
     Com_Printf(0x19,"[%s] Clearing migration data\n");
   }
-  pbVar2 = &param_1->partyMembers[0].migrateNominated;
+  pbVar2 = &party->partyMembers[0].migrateNominated;
   lVar3 = 200;
   do {
     *(undefined2 *)pbVar2 = 0;
@@ -1390,40 +1403,40 @@ void __cdecl PartyMigrate_ClearInternalData(PartyData *param_1)
     pbVar2 = pbVar2 + 0x1f8;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  (param_1->migrateData).weAreArbitrating = false;
-  (param_1->migrateData).decidedOurNominee = false;
-  (param_1->migrateData).arbitratorClientNum = -1;
-  (param_1->migrateData).bestHost.lastHeardFrom = -1;
-  (param_1->migrateData).bestHost.lastSentTo = -1;
-  (param_1->migrateData).migrateToRequestedHost = -1;
-  (param_1->migrateData).bestHost.nominee = -1;
-  (param_1->migrateData).lastBroadcastTime = 0;
-  (param_1->migrateData).bestHost.info.upload = 0;
-  (param_1->migrateData).bestHost.info.NAT = 0;
-  (param_1->migrateData).bestHost.info.connectivity = 0;
-  (param_1->migrateData).bestHost.info.cpuSpeed = 0;
-  (param_1->migrateData).bestHost.info.physMemory = 0;
-  (param_1->migrateData).bestHost.info.avgPing = 0;
-  (param_1->migrateData).bestHost.info.hostScore = 0.0;
-  (param_1->migrateData).bestHost.info.forceHostSet = false;
-  *(undefined3 *)&(param_1->migrateData).bestHost.info.field_0x1d = 0;
-  (param_1->migrateData).bestHost.info.NAT = 3;
-  (param_1->migrateData).cachedNewHostInfo = false;
-  *(undefined8 *)&(param_1->migrateData).newHostInfo = 0;
-  (param_1->migrateData).newHostInfo.xuid.m_id = 0;
-  (param_1->migrateData).newHostInfo.netAddr.type = NA_BAD;
-  (param_1->migrateData).newHostInfo.netAddr.ip[0] = '\0';
-  (param_1->migrateData).newHostInfo.netAddr.ip[1] = '\0';
-  (param_1->migrateData).newHostInfo.netAddr.ip[2] = '\0';
-  (param_1->migrateData).newHostInfo.netAddr.ip[3] = '\0';
-  (param_1->migrateData).newHostInfo.netAddr.port = 0;
-  (param_1->migrateData).newHostInfo.netAddr.flags = 0;
-  (param_1->migrateData).newHostInfo.netAddr.localNetID = NS_CLIENT1;
-  *(undefined3 *)&(param_1->migrateData).newHostInfo.netAddr.field_0xd = 0;
-  *(undefined8 *)&(param_1->migrateData).newHostInfo.netAddr.addrHandleIndex = 0;
-  (param_1->migrateData).newHostInfo.claimedArbitratorNum = 0;
-  (param_1->migrateData).newHostInfo.migrationBits = 0;
-  (param_1->migrateData).expectedNewHost = -1;
+  (party->migrateData).weAreArbitrating = false;
+  (party->migrateData).decidedOurNominee = false;
+  (party->migrateData).arbitratorClientNum = -1;
+  (party->migrateData).bestHost.lastHeardFrom = -1;
+  (party->migrateData).bestHost.lastSentTo = -1;
+  (party->migrateData).migrateToRequestedHost = -1;
+  (party->migrateData).bestHost.nominee = -1;
+  (party->migrateData).lastBroadcastTime = 0;
+  (party->migrateData).bestHost.info.upload = 0;
+  (party->migrateData).bestHost.info.NAT = 0;
+  (party->migrateData).bestHost.info.connectivity = 0;
+  (party->migrateData).bestHost.info.cpuSpeed = 0;
+  (party->migrateData).bestHost.info.physMemory = 0;
+  (party->migrateData).bestHost.info.avgPing = 0;
+  (party->migrateData).bestHost.info.hostScore = 0.0;
+  (party->migrateData).bestHost.info.forceHostSet = false;
+  *(undefined3 *)&(party->migrateData).bestHost.info.field_0x1d = 0;
+  (party->migrateData).bestHost.info.NAT = 3;
+  (party->migrateData).cachedNewHostInfo = false;
+  *(undefined8 *)&(party->migrateData).newHostInfo = 0;
+  (party->migrateData).newHostInfo.xuid.m_id = 0;
+  (party->migrateData).newHostInfo.netAddr.type = NA_BAD;
+  (party->migrateData).newHostInfo.netAddr.ip[0] = '\0';
+  (party->migrateData).newHostInfo.netAddr.ip[1] = '\0';
+  (party->migrateData).newHostInfo.netAddr.ip[2] = '\0';
+  (party->migrateData).newHostInfo.netAddr.ip[3] = '\0';
+  (party->migrateData).newHostInfo.netAddr.port = 0;
+  (party->migrateData).newHostInfo.netAddr.flags = 0;
+  (party->migrateData).newHostInfo.netAddr.localNetID = NS_CLIENT1;
+  *(undefined3 *)&(party->migrateData).newHostInfo.netAddr.field_0xd = 0;
+  *(undefined8 *)&(party->migrateData).newHostInfo.netAddr.addrHandleIndex = 0;
+  (party->migrateData).newHostInfo.claimedArbitratorNum = 0;
+  (party->migrateData).newHostInfo.migrationBits = 0;
+  (party->migrateData).expectedNewHost = -1;
   return;
 }
 
@@ -1434,16 +1447,16 @@ void __cdecl PartyMigrate_ClearInternalData(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_StopMigration(PartyData *param_1)
+void __cdecl PartyMigrate_StopMigration(PartyData *party)
 
 {
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x3d0,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  (param_1->migrateData).migrateActive = false;
-  PartyMigrate_ClearInternalData(param_1);
+  (party->migrateData).migrateActive = false;
+  PartyMigrate_ClearInternalData(party);
   return;
 }
 
@@ -1455,18 +1468,18 @@ void __cdecl PartyMigrate_StopMigration(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_IsPingTestActive(PartyData *param_1)
+int __cdecl PartyMigrate_IsPingTestActive(PartyData *party)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x3dd,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar2 = Party_IsPrivateParty(param_1);
+  bVar2 = Party_IsPrivateParty(party);
   pdVar1 = DVARBOOL_partymigrate_pingtest_active;
   if (!bVar2) {
     if (DVARBOOL_partymigrate_pingtest_active == (dvar_t *)0x0) {
@@ -1492,42 +1505,43 @@ int __cdecl PartyMigrate_IsPingTestActive(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+bool __cdecl
+PartyMigrate_GetPings(PartyData *party,PartyActiveClient *mainActiveClient,int ourClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
-  netsrc_t nVar4;
+  netsrc_t localId;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  uint uVar7;
+  uint uVar6;
   NetConnection *this;
-  char *pcVar8;
-  int *piVar9;
-  uint uVar10;
+  char *string;
+  int *piVar7;
+  uint memberIndex;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x3f0,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar5 = PartyMigrate_MigrateActive(param_1);
-  if (iVar5 == 0) {
+  iVar4 = PartyMigrate_MigrateActive(party);
+  if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x3f1,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  iVar5 = PartyMigrate_IsGameServerHostMigration(param_1);
-  if (iVar5 != 0) {
+  iVar4 = PartyMigrate_IsGameServerHostMigration(party);
+  if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x3f2,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))","%s")
     ;
   }
-  iVar5 = PartyMigrate_IsPingTestActive(param_1);
-  if (iVar5 != 0) {
-    iVar5 = Sys_Milliseconds();
+  iVar4 = PartyMigrate_IsPingTestActive(party);
+  if (iVar4 != 0) {
+    iVar4 = Sys_Milliseconds();
     pdVar1 = DVARINT_partymigrate_pingtest_timeout;
     if (DVARINT_partymigrate_pingtest_timeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1535,26 +1549,26 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_partymigrate_pingtest_timeout);
-    uVar10 = 0;
-    piVar9 = &param_1->partyMembers[0].migratePingCount;
-    if (iVar5 - (param_1->migrateData).startTime < (pdVar1->current).integer) {
+    memberIndex = 0;
+    piVar7 = &party->partyMembers[0].migratePingCount;
+    if (iVar4 - (party->migrateData).startTime < (pdVar1->current).integer) {
       bVar2 = true;
       do {
-        bVar3 = Party_IsMemberRegistered(param_1,uVar10);
+        bVar3 = Party_IsMemberRegistered(party,memberIndex);
         if ((bVar3) &&
-           ((bVar3 = Party_IsMemberPresent(param_1,uVar10), bVar3 ||
-            ((bVar3 = Party_IsPrivateParty(param_1), bVar3 &&
-             (iVar6 = Party_IsMemberIndexCommitted(param_1,uVar10), iVar6 != 0)))))) {
-          if (uVar10 == param_3) {
-            piVar9[-1] = 0;
-            *piVar9 = 1;
+           ((bVar3 = Party_IsMemberPresent(party,memberIndex), bVar3 ||
+            ((bVar3 = Party_IsPrivateParty(party), bVar3 &&
+             (iVar5 = Party_IsMemberIndexCommitted(party,memberIndex), iVar5 != 0)))))) {
+          if (memberIndex == ourClientNum) {
+            piVar7[-1] = 0;
+            *piVar7 = 1;
           }
           else {
-            bVar3 = Party_MemberHasLoopbackAddr(param_1,uVar10);
+            bVar3 = Party_MemberHasLoopbackAddr(party,memberIndex);
             pdVar1 = DVARINT_partymigrate_pingtest_retry;
             if (bVar3) {
-              piVar9[-1] = 0;
-              *piVar9 = 1;
+              piVar7[-1] = 0;
+              *piVar7 = 1;
             }
             else {
               bVar2 = false;
@@ -1565,10 +1579,10 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARINT_partymigrate_pingtest_retry);
-              if ((pdVar1->current).integer <= iVar5 - piVar9[-2]) {
-                piVar9[-2] = iVar5;
-                uVar7 = Party_GetSplitscreenClientNumAtSameAddress(param_1,uVar10);
-                if (uVar7 != 0xffffffff) {
+              if ((pdVar1->current).integer <= iVar4 - piVar7[-2]) {
+                piVar7[-2] = iVar4;
+                uVar6 = Party_GetSplitscreenClientNumAtSameAddress(party,memberIndex);
+                if (uVar6 != 0xffffffff) {
                   bVar3 = Dvar_GetBool_Internal_DebugName
                                     (DVARBOOL_partymigrate_pingtest_debug,
                                      "partymigrate_pingtest_debug");
@@ -1577,7 +1591,7 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
                                "[%s] PartyMigrate - GetPings - Other member at address, skipping client %i.\n"
                               );
                   }
-                  if (199 < uVar7) {
+                  if (199 < uVar6) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                        ,0x435,ASSERT_TYPE_ASSERT,
@@ -1585,10 +1599,10 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
                                        "otherClientNumAtAddres doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                                       );
                   }
-                  param_1->partyMembers[(int)uVar7].migratePingTime = iVar5;
+                  party->partyMembers[(int)uVar6].migratePingTime = iVar4;
                 }
-                this = Party_GetMemberConnection(param_1,uVar10);
-                nVar4 = NET_GetLocalNetIDFromLocalClientNum(param_2->localClientNum);
+                this = Party_GetMemberConnection(party,memberIndex);
+                localId = NET_GetLocalNetIDFromLocalClientNum(mainActiveClient->localClientNum);
                 bVar3 = Dvar_GetBool_Internal_DebugName
                                   (DVARBOOL_partymigrate_pingtest_debug,
                                    "partymigrate_pingtest_debug");
@@ -1598,31 +1612,31 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
                              "[%s] PartyMigrate - GetPings - Sending ping to member %i at %s, time %i.\n"
                             );
                 }
-                pcVar8 = va("%impng %i");
-                iVar6 = NetConnection::SendP2P(this,nVar4,pcVar8);
-                if (iVar6 < 0) {
-                  Party_GetMemberName(param_1,uVar10);
+                string = va("%impng %i");
+                iVar5 = NetConnection::SendP2P(this,localId,string);
+                if (iVar5 < 0) {
+                  Party_GetMemberName(party,memberIndex);
                   Com_Printf(0x19,"[%s] Got %d while trying to talk to party client %i (%s).\n");
                 }
               }
             }
           }
         }
-        uVar10 = uVar10 + 1;
-        piVar9 = piVar9 + 0x7e;
-        if (199 < (int)uVar10) {
+        memberIndex = memberIndex + 1;
+        piVar7 = piVar7 + 0x7e;
+        if (199 < (int)memberIndex) {
           return bVar2;
         }
       } while( true );
     }
     do {
-      bVar2 = Party_IsMemberRegistered(param_1,uVar10);
+      bVar2 = Party_IsMemberRegistered(party,memberIndex);
       if ((bVar2) &&
-         (((bVar2 = Party_IsMemberPresent(param_1,uVar10), bVar2 ||
-           ((bVar2 = Party_IsPrivateParty(param_1), bVar2 &&
-            (iVar5 = Party_IsMemberIndexCommitted(param_1,uVar10), iVar5 != 0)))) &&
-          (pdVar1 = DVARINT_partymigrate_pingtest_timeout, piVar9[-1] < 0)))) {
-        if (*piVar9 != 0) {
+         (((bVar2 = Party_IsMemberPresent(party,memberIndex), bVar2 ||
+           ((bVar2 = Party_IsPrivateParty(party), bVar2 &&
+            (iVar4 = Party_IsMemberIndexCommitted(party,memberIndex), iVar4 != 0)))) &&
+          (pdVar1 = DVARINT_partymigrate_pingtest_timeout, piVar7[-1] < 0)))) {
+        if (*piVar7 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x403,ASSERT_TYPE_ASSERT,"( member->migratePingCount ) == ( 0 )",
@@ -1635,14 +1649,14 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_partymigrate_pingtest_timeout);
-        piVar9[-1] = (pdVar1->current).integer;
-        *piVar9 = 1;
-        Party_GetMemberName(param_1,uVar10);
+        piVar7[-1] = (pdVar1->current).integer;
+        *piVar7 = 1;
+        Party_GetMemberName(party,memberIndex);
         Com_Printf(0x19,"[%s] Gave up on getting a ping from %i (%s).\n");
       }
-      uVar10 = uVar10 + 1;
-      piVar9 = piVar9 + 0x7e;
-    } while ((int)uVar10 < 200);
+      memberIndex = memberIndex + 1;
+      piVar7 = piVar7 + 0x7e;
+    } while ((int)memberIndex < 200);
   }
   return true;
 }
@@ -1657,48 +1671,48 @@ bool __cdecl PartyMigrate_GetPings(PartyData *param_1,PartyActiveClient *param_2
 
 void __cdecl
 PartyMigrate_HandlePingMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   dvar_t *pdVar1;
-  netsrc_t nVar2;
-  int iVar3;
-  char *pcVar4;
+  netsrc_t sock;
+  int iVar2;
+  char *data;
   netadr_t local_48;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x44f,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  local_48.type = param_3->type;
-  local_48.ip[0] = param_3->ip[0];
-  local_48.ip[1] = param_3->ip[1];
-  local_48.ip[2] = param_3->ip[2];
-  local_48.ip[3] = param_3->ip[3];
-  local_48.port = param_3->port;
-  local_48.flags = param_3->flags;
-  local_48.localNetID = param_3->localNetID;
-  local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_48.addrHandleIndex = param_3->addrHandleIndex;
-  iVar3 = NET_IsLocalAddress(&local_48);
-  if (iVar3 != 0) {
+  local_48.type = from->type;
+  local_48.ip[0] = from->ip[0];
+  local_48.ip[1] = from->ip[1];
+  local_48.ip[2] = from->ip[2];
+  local_48.ip[3] = from->ip[3];
+  local_48.port = from->port;
+  local_48.flags = from->flags;
+  local_48.localNetID = from->localNetID;
+  local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_48.addrHandleIndex = from->addrHandleIndex;
+  iVar2 = NET_IsLocalAddress(&local_48);
+  if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x452,
                        ASSERT_TYPE_ASSERT,"(!NET_IsLocalAddress( from ))","%s");
   }
-  iVar3 = PartyMigrate_HostMigrationEnabled(param_1);
-  if (iVar3 == 0) {
+  iVar2 = PartyMigrate_HostMigrationEnabled(party);
+  if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received stray party ping msg (host migration is not enabled).\n");
     return;
   }
-  iVar3 = PartyMigrate_IsPingTestActive(param_1);
-  if (iVar3 == 0) {
+  iVar2 = PartyMigrate_IsPingTestActive(party);
+  if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received stray party ping msg (ping test is not enabled).\n");
     return;
   }
   Cmd_ArgInt(1);
-  nVar2 = NET_GetLocalNetIDFromLocalClientNum(param_2->localClientNum);
+  sock = NET_GetLocalNetIDFromLocalClientNum(mainActiveClient->localClientNum);
   pdVar1 = DVARBOOL_partymigrate_pingtest_debug;
   if (DVARBOOL_partymigrate_pingtest_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1707,22 +1721,22 @@ PartyMigrate_HandlePingMsg
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_partymigrate_pingtest_debug);
   if ((pdVar1->current).enabled != false) {
-    local_48.type = param_3->type;
-    local_48.ip[0] = param_3->ip[0];
-    local_48.ip[1] = param_3->ip[1];
-    local_48.ip[2] = param_3->ip[2];
-    local_48.ip[3] = param_3->ip[3];
-    local_48.port = param_3->port;
-    local_48.flags = param_3->flags;
-    local_48.localNetID = param_3->localNetID;
-    local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_48.addrHandleIndex = param_3->addrHandleIndex;
+    local_48.type = from->type;
+    local_48.ip[0] = from->ip[0];
+    local_48.ip[1] = from->ip[1];
+    local_48.ip[2] = from->ip[2];
+    local_48.ip[3] = from->ip[3];
+    local_48.port = from->port;
+    local_48.flags = from->flags;
+    local_48.localNetID = from->localNetID;
+    local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_48.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_48);
     Com_Printf(0x19,"[%s] PartyMigrate - HandlePingMsg - From %s, time %i.\n");
   }
-  pcVar4 = va("%impck %i");
-  iVar3 = NET_OutOfBandPrint(nVar2,param_3,pcVar4);
-  if (iVar3 < 0) {
+  data = va("%impck %i");
+  iVar2 = NET_OutOfBandPrint(sock,from,data);
+  if (iVar2 < 0) {
     Com_Printf(0x19,"[%s] Got %d while trying respond to ping msg.\n");
   }
   return;
@@ -1736,26 +1750,26 @@ PartyMigrate_HandlePingMsg
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_UpdatePingForMember(PartyData *param_1,uint param_2,int param_3)
+void __cdecl PartyMigrate_UpdatePingForMember(PartyData *party,uint memberIndex,int ping)
 
 {
   int *piVar1;
   int iVar2;
   dvar_t *pdVar3;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (199 < param_2) {
+  if (199 < memberIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"(unsigned)( memberIndex ) < (unsigned)( 200 )",
                        "memberIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  iVar2 = param_1->partyMembers[param_2].migratePingCount;
-  if (param_1->partyMembers[param_2].migratePing < 0) {
+  iVar2 = party->partyMembers[memberIndex].migratePingCount;
+  if (party->partyMembers[memberIndex].migratePing < 0) {
     if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x478,
@@ -1763,8 +1777,8 @@ void __cdecl PartyMigrate_UpdatePingForMember(PartyData *param_1,uint param_2,in
                          "( party->partyMembers[memberIndex].migratePingCount ) == ( 0 )",
                          "%s == %s\n\t%i, %i");
     }
-    param_1->partyMembers[param_2].migratePing = param_3;
-    param_1->partyMembers[param_2].migratePingCount = 1;
+    party->partyMembers[memberIndex].migratePing = ping;
+    party->partyMembers[memberIndex].migratePingCount = 1;
     pdVar3 = DVARBOOL_partymigrate_pingtest_debug;
     if (DVARBOOL_partymigrate_pingtest_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1785,9 +1799,9 @@ void __cdecl PartyMigrate_UpdatePingForMember(PartyData *param_1,uint param_2,in
                          "( party->partyMembers[memberIndex].migratePingCount ) > ( 0 )",
                          "%s > %s\n\t%i, %i");
     }
-    piVar1 = &param_1->partyMembers[param_2].migratePing;
-    *piVar1 = *piVar1 + param_3;
-    piVar1 = &param_1->partyMembers[param_2].migratePingCount;
+    piVar1 = &party->partyMembers[memberIndex].migratePing;
+    *piVar1 = *piVar1 + ping;
+    piVar1 = &party->partyMembers[memberIndex].migratePingCount;
     *piVar1 = *piVar1 + 1;
     pdVar3 = DVARBOOL_partymigrate_pingtest_debug;
     if (DVARBOOL_partymigrate_pingtest_debug == (dvar_t *)0x0) {
@@ -1813,7 +1827,7 @@ void __cdecl PartyMigrate_UpdatePingForMember(PartyData *param_1,uint param_2,in
 
 void __cdecl
 PartyMigrate_HandlePingAckMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -1822,53 +1836,53 @@ PartyMigrate_HandlePingAckMsg
   int iVar4;
   netadr_t local_28;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x493,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  local_28.type = param_3->type;
-  local_28.ip[0] = param_3->ip[0];
-  local_28.ip[1] = param_3->ip[1];
-  local_28.ip[2] = param_3->ip[2];
-  local_28.ip[3] = param_3->ip[3];
-  local_28.port = param_3->port;
-  local_28.flags = param_3->flags;
-  local_28.localNetID = param_3->localNetID;
-  local_28._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_28.addrHandleIndex = param_3->addrHandleIndex;
+  local_28.type = from->type;
+  local_28.ip[0] = from->ip[0];
+  local_28.ip[1] = from->ip[1];
+  local_28.ip[2] = from->ip[2];
+  local_28.ip[3] = from->ip[3];
+  local_28.port = from->port;
+  local_28.flags = from->flags;
+  local_28.localNetID = from->localNetID;
+  local_28._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_28.addrHandleIndex = from->addrHandleIndex;
   iVar2 = NET_IsLocalAddress(&local_28);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x496,
                        ASSERT_TYPE_ASSERT,"(!NET_IsLocalAddress( from ))","%s");
   }
-  iVar2 = PartyMigrate_HostMigrationEnabled(param_1);
+  iVar2 = PartyMigrate_HostMigrationEnabled(party);
   if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received stray party ping ack msg (host migration is not enabled).\n");
     return;
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received stray party ping ack msg (host migration is not active).\n");
     return;
   }
-  iVar2 = PartyMigrate_IsPingTestActive(param_1);
+  iVar2 = PartyMigrate_IsPingTestActive(party);
   if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received stray party ping ack msg (ping test is not enabled).\n");
     return;
   }
-  local_28.type = param_3->type;
-  local_28.ip[0] = param_3->ip[0];
-  local_28.ip[1] = param_3->ip[1];
-  local_28.ip[2] = param_3->ip[2];
-  local_28.ip[3] = param_3->ip[3];
-  local_28.port = param_3->port;
-  local_28.flags = param_3->flags;
-  local_28.localNetID = param_3->localNetID;
-  local_28._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_28.addrHandleIndex = param_3->addrHandleIndex;
-  uVar3 = Party_FindFirstMemberAtAddr(param_1,&local_28);
+  local_28.type = from->type;
+  local_28.ip[0] = from->ip[0];
+  local_28.ip[1] = from->ip[1];
+  local_28.ip[2] = from->ip[2];
+  local_28.ip[3] = from->ip[3];
+  local_28.port = from->port;
+  local_28.flags = from->flags;
+  local_28.localNetID = from->localNetID;
+  local_28._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_28.addrHandleIndex = from->addrHandleIndex;
+  uVar3 = Party_FindFirstMemberAtAddr(party,&local_28);
   if (uVar3 < 200) {
     iVar2 = Cmd_ArgInt(1);
     iVar4 = Sys_Milliseconds();
@@ -1876,7 +1890,7 @@ PartyMigrate_HandlePingAckMsg
     bVar1 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_partymigrate_pingtest_debug,"partymigrate_pingtest_debug");
     if (bVar1) {
-      Party_GetMemberName(param_1,uVar3);
+      Party_GetMemberName(party,uVar3);
       Com_Printf(0x19,
                  "[%s] PartyMigrate - HandlePingAckMsg - Got ping from member %i (%s), sendtime %i, ping %i.\n"
                 );
@@ -1892,18 +1906,18 @@ PartyMigrate_HandlePingAckMsg
                          ASSERT_TYPE_ASSERT,"( ping ) <= ( 60*1000 )","%s <= %s\n\t%i, %i");
     }
     if (-1 < iVar4) {
-      PartyMigrate_UpdatePingForMember(param_1,uVar3,iVar4);
-      uVar3 = Party_GetSplitscreenClientNumAtSameAddress(param_1,uVar3);
+      PartyMigrate_UpdatePingForMember(party,uVar3,iVar4);
+      uVar3 = Party_GetSplitscreenClientNumAtSameAddress(party,uVar3);
       if (uVar3 != 0xffffffff) {
         bVar1 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_partymigrate_pingtest_debug,"partymigrate_pingtest_debug");
         if (bVar1) {
-          Party_GetMemberName(param_1,uVar3);
+          Party_GetMemberName(party,uVar3);
           Com_Printf(0x19,
                      "[%s] PartyMigrate - HandlePingAckMsg - Other member at address, setting for for client %i (%s).\n"
                     );
         }
-        PartyMigrate_UpdatePingForMember(param_1,uVar3,iVar4);
+        PartyMigrate_UpdatePingForMember(party,uVar3,iVar4);
         return;
       }
     }
@@ -1921,61 +1935,61 @@ PartyMigrate_HandlePingAckMsg
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_GetAveragePing(PartyData *param_1)
+int __cdecl PartyMigrate_GetAveragePing(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
+  uint memberIndex;
   uint uVar3;
-  uint uVar4;
-  int *piVar5;
-  uint uVar6;
+  int *piVar4;
+  uint uVar5;
   
-  iVar2 = PartyMigrate_IsPingTestActive(param_1);
+  iVar2 = PartyMigrate_IsPingTestActive(party);
   if (iVar2 == 0) {
     return 0;
   }
-  piVar5 = &param_1->partyMembers[0].migratePing;
-  uVar6 = 0;
-  uVar3 = uVar6;
-  uVar4 = uVar6;
+  piVar4 = &party->partyMembers[0].migratePing;
+  uVar5 = 0;
+  memberIndex = uVar5;
+  uVar3 = uVar5;
   do {
-    bVar1 = Party_IsMemberRegistered(param_1,uVar3);
+    bVar1 = Party_IsMemberRegistered(party,memberIndex);
     if (bVar1) {
-      bVar1 = Party_IsMemberPresent(param_1,uVar3);
+      bVar1 = Party_IsMemberPresent(party,memberIndex);
       if (bVar1) {
 LAB_14117acd7:
-        bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar3);
+        bVar1 = Party_MemberHasLoopbackAddr(party,memberIndex);
         if (!bVar1) {
-          if (*piVar5 < 0) {
+          if (*piVar4 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0x4eb,ASSERT_TYPE_ASSERT,"( member->migratePing ) >= ( 0 )",
                                "%s >= %s\n\t%i, %i");
           }
-          if (piVar5[1] < 1) {
+          if (piVar4[1] < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0x4ec,ASSERT_TYPE_ASSERT,"( member->migratePingCount ) > ( 0 )",
                                "%s > %s\n\t%i, %i");
           }
-          uVar6 = uVar6 + *piVar5 / piVar5[1];
-          uVar4 = uVar4 + 1;
+          uVar5 = uVar5 + *piVar4 / piVar4[1];
+          uVar3 = uVar3 + 1;
         }
       }
       else {
-        bVar1 = Party_IsPrivateParty(param_1);
+        bVar1 = Party_IsPrivateParty(party);
         if (bVar1) {
-          iVar2 = Party_IsMemberIndexCommitted(param_1,uVar3);
+          iVar2 = Party_IsMemberIndexCommitted(party,memberIndex);
           if (iVar2 != 0) goto LAB_14117acd7;
         }
       }
     }
-    uVar3 = uVar3 + 1;
-    piVar5 = piVar5 + 0x7e;
-    if (199 < (int)uVar3) {
-      if (0 < (int)uVar4) {
-        return (int)uVar6 / (int)uVar4;
+    memberIndex = memberIndex + 1;
+    piVar4 = piVar4 + 0x7e;
+    if (199 < (int)memberIndex) {
+      if (0 < (int)uVar3) {
+        return (int)uVar5 / (int)uVar3;
       }
       return 999;
     }
@@ -1989,43 +2003,44 @@ LAB_14117acd7:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_CheckNegotiationDisconnect(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl
+PartyMigrate_CheckNegotiationDisconnect(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *reason;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x4fe,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x4ff,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 == 0) {
-    iVar2 = Party_InParty(param_1);
+    iVar2 = Party_InParty(party);
     if (iVar2 != 0) {
-      iVar2 = Party_AreWeHost(param_1);
+      iVar2 = Party_AreWeHost(party);
       if (iVar2 == 0) {
         Com_PrintError(0x19,"[%s] Since we can\'t migrate, we\'ll disconnect from running party\n");
-        iVar2 = PartyMigrate_IsGameServerHostMigration(param_1);
+        iVar2 = PartyMigrate_IsGameServerHostMigration(party);
         if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x511,ASSERT_TYPE_ASSERT,
                              "(!PartyMigrate_IsGameServerHostMigration( party ))","%s");
         }
-        bVar1 = Party_IsGameLobby(param_1);
-        pcVar3 = "@XBOXLIVE/PARTYENDED";
+        bVar1 = Party_IsGameLobby(party);
+        reason = "@XBOXLIVE/PARTYENDED";
         if (bVar1) {
-          pcVar3 = "@XBOXLIVE/LOBBYENDED";
+          reason = "@XBOXLIVE/LOBBYENDED";
         }
-        PartyClient_DisconnectFromHost(param_1,param_2,pcVar3,1,CHECK_NEGOTIATION);
+        PartyClient_DisconnectFromHost(party,mainActiveClient,reason,1,CHECK_NEGOTIATION);
       }
     }
   }
@@ -2039,36 +2054,36 @@ void __cdecl PartyMigrate_CheckNegotiationDisconnect(PartyData *param_1,PartyAct
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_SetupMigration(PartyData *param_1,PartyActiveClient *param_2)
+int __cdecl PartyMigrate_SetupMigration(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint clientNum;
   XUID this;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x51d,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x51e,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar2 = PartyMigrate_HostMigrationEnabled(param_1);
+  iVar2 = PartyMigrate_HostMigrationEnabled(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x51f,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_HostMigrationEnabled( party ))","%s");
   }
   Com_Printf(0x19,"[%s] %s\n");
-  PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,param_1,MIGRATION,(char *)0x0);
-  (param_1->migrateData).migrateActive = false;
-  PartyMigrate_ClearInternalData(param_1);
-  if ((param_1->migrateData).migrateActive == false) {
-    iVar2 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
+  PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,party,MIGRATION,(char *)0x0);
+  (party->migrateData).migrateActive = false;
+  PartyMigrate_ClearInternalData(party);
+  if ((party->migrateData).migrateActive == false) {
+    iVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
     if (iVar2 < 0) {
       Com_PrintError(0x19,
                      "[%s] PartyMigrate - SetupMigration - We don\'t know our client num, won\'t be able to migrate, aborting.\n"
@@ -2076,10 +2091,10 @@ int __cdecl PartyMigrate_SetupMigration(PartyData *param_1,PartyActiveClient *pa
       iVar2 = 0;
     }
     else {
-      bVar1 = Party_IsGameLobby(param_1);
+      bVar1 = Party_IsGameLobby(party);
       if (bVar1) {
-        iVar2 = Party_IsRunning(param_1);
-        if ((iVar2 == 0) && (iVar2 = Party_IsInGameLobbyMigrationAllowed(param_1), iVar2 == 0)) {
+        iVar2 = Party_IsRunning(party);
+        if ((iVar2 == 0) && (iVar2 = Party_IsInGameLobbyMigrationAllowed(party), iVar2 == 0)) {
           Com_Printf(0x19,
                      "[%s] PartyMigrate - SetupMigration - Lobby migration is not supported when the lobby is not active.\n"
                     );
@@ -2087,7 +2102,7 @@ int __cdecl PartyMigrate_SetupMigration(PartyData *param_1,PartyActiveClient *pa
         }
         bVar1 = Com_FrontEnd_IsInFrontEnd();
         if (((!bVar1) && (bVar1 = Com_GameStart_IsRestarting(), !bVar1)) &&
-           (iVar2 = Party_IsInGameLobbyMigrationAllowed(param_1), iVar2 == 0)) {
+           (iVar2 = Party_IsInGameLobbyMigrationAllowed(party), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x537,ASSERT_TYPE_ASSERT,
@@ -2095,16 +2110,16 @@ int __cdecl PartyMigrate_SetupMigration(PartyData *param_1,PartyActiveClient *pa
                              ,"%s\n\tLobby is running while we are not in the menus!");
         }
       }
-      (param_1->migrateData).migrateActive = true;
-      iVar2 = PartyMigrate_IsGameServerHostMigration(param_1);
+      (party->migrateData).migrateActive = true;
+      iVar2 = PartyMigrate_IsGameServerHostMigration(party);
       if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x53b
                            ,ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))",
                            "%s");
       }
-      uVar3 = PartyMigrate_GetArbitratorClientNum(param_1,1);
-      if (199 < uVar3) {
+      clientNum = PartyMigrate_GetArbitratorClientNum(party,1);
+      if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x53e
                            ,ASSERT_TYPE_ASSERT,
@@ -2112,10 +2127,10 @@ int __cdecl PartyMigrate_SetupMigration(PartyData *param_1,PartyActiveClient *pa
                            "arbitratorClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                           );
       }
-      bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar3);
-      (param_1->migrateData).weAreArbitrating = bVar1;
-      Party_GetMemberName(param_1,uVar3);
-      this = Party_GetXuid((PartyData *)&stack0x00000008,(int)param_1);
+      bVar1 = Party_MemberHasLoopbackAddr(party,clientNum);
+      (party->migrateData).weAreArbitrating = bVar1;
+      Party_GetMemberName(party,clientNum);
+      this = Party_GetXuid((PartyData *)&stack0x00000008,(int)party);
       XUID::ToDevString((XUID *)this.m_id);
       Com_Printf(0x19,
                  "[%s] PartyMigrate - SetupMigration - The arbitrator is client %i (%s, %s). We are client %i\n"
@@ -2136,30 +2151,30 @@ int __cdecl PartyMigrate_SetupMigration(PartyData *param_1,PartyActiveClient *pa
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_StartNegotiation(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl PartyMigrate_StartNegotiation(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x549,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x54a,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar1 = PartyMigrate_SetupMigration(param_1,param_2);
+  iVar1 = PartyMigrate_SetupMigration(party,mainActiveClient);
   if (iVar1 != 0) {
-    iVar1 = PartyMigrate_MigrateActive(param_1);
+    iVar1 = PartyMigrate_MigrateActive(party);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x54f,
                          ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
     }
-    PartyMigrate_SelectOurNominee(param_1,param_2);
+    PartyMigrate_SelectOurNominee(party,mainActiveClient);
   }
   return;
 }
@@ -2168,10 +2183,10 @@ void __cdecl PartyMigrate_StartNegotiation(PartyData *param_1,PartyActiveClient 
 // 1411801E0  PartyMigrate_SetMigrationID  (client_mp/partymigrate.cpp:1374)
 // global s_hostSelectionLoggingData 14bcacd30 HighGlobal ulong64 (8)
 
-void __cdecl PartyMigrate_SetMigrationID(ulong64 param_1)
+void __cdecl PartyMigrate_SetMigrationID(ulong64 migrationID)
 
 {
-  s_hostSelectionLoggingData.migrationID = param_1;
+  s_hostSelectionLoggingData.migrationID = migrationID;
   return;
 }
 
@@ -2179,27 +2194,27 @@ void __cdecl PartyMigrate_SetMigrationID(ulong64 param_1)
 // 1411801D0  PartyMigrate_SetMigrationCause  (client_mp/partymigrate.cpp:1423)
 // global s_hostSelectionLoggingData 14bcacd21 HighGlobal uchar (1)
 
-void __cdecl PartyMigrate_SetMigrationCause(MigrationCause param_1)
+void __cdecl PartyMigrate_SetMigrationCause(MigrationCause cause)
 
 {
-  s_hostSelectionLoggingData.cause = (uchar)param_1;
+  s_hostSelectionLoggingData.cause = (uchar)cause;
   return;
 }
 
 
 // 14117DCF0  PartyMigrate_NormalizeHostScore  (client_mp/partymigrate.cpp:1434)
 
-float __cdecl PartyMigrate_NormalizeHostScore(float param_1,float param_2,float param_3)
+float __cdecl PartyMigrate_NormalizeHostScore(float input,float badValue,float goodValue)
 
 {
   float fVar1;
   
-  if (param_3 == param_2) {
+  if (goodValue == badValue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x59b,
                        ASSERT_TYPE_ASSERT,"(goodValue != badValue)","%s");
   }
-  fVar1 = (param_1 - param_2) / (param_3 - param_2);
+  fVar1 = (input - badValue) / (goodValue - badValue);
   if (1.001 <= fVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x59d,
@@ -2238,7 +2253,8 @@ float __cdecl PartyMigrate_NormalizeHostScore(float param_1,float param_2,float 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 float __cdecl
-PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyMigrate_ComputeMyHostScore
+          (PartyData *party,PartyActiveClient *mainActiveClient,int ourClientNum)
 
 {
   dvar_t *pdVar1;
@@ -2270,7 +2286,7 @@ PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,in
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_578;
-  iVar6 = PartyMigrate_GetAveragePing(param_1);
+  iVar6 = PartyMigrate_GetAveragePing(party);
   pdVar1 = DVARFLT_pt_migrationPingBad;
   if (DVARFLT_pt_migrationPingBad == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2331,7 +2347,7 @@ PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,in
   fVar10 = fVar10 + fVar13 * fVar12;
   Com_Printf(0x19,"[%s] CPU speed: %0.2f, host score = %0.3f\n");
   Com_Printf(0x19,"[%s] PhysMemory: %i, host score = %0.3f\n");
-  fVar12 = Live_GetOverallQuitRate(param_2->localControllerIndex);
+  fVar12 = Live_GetOverallQuitRate(mainActiveClient->localControllerIndex);
   pdVar1 = DVARFLT_pt_migrationQuitsBad;
   if (DVARFLT_pt_migrationQuitsBad == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2376,7 +2392,7 @@ PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,in
   }
   Com_Printf(0x19,"[%s] wifi: %s, host score = %0.3f\n");
   pdVar1 = DVARFLT_pt_migrationThreshold;
-  iVar7 = param_1->areWeHost;
+  iVar7 = party->areWeHost;
   if (iVar7 != 0) {
     if (DVARFLT_pt_migrationThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2408,7 +2424,7 @@ PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,in
     s_hostSelectionLoggingData.externalIP[3] = local_4d5;
     s_hostSelectionLoggingData._12_4_ = 0;
     s_hostSelectionLoggingData.version = '\x05';
-    pbVar9 = XSESSION_INFO::GetSecurityId(&(param_1->session->dyn).sessionInfo);
+    pbVar9 = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
     s_hostSelectionLoggingData.party_session = *(ulong64 *)pbVar9->ab;
     s_hostSelectionLoggingData.cpuSpeed = fVar15;
     s_hostSelectionLoggingData.quitRate = fVar12;
@@ -2419,7 +2435,7 @@ PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,in
     iVar6 = Live_GetLocalNatType();
     uVar5 = truncate_cast<unsigned_char,int>(iVar6);
     s_hostSelectionLoggingData.natType = uVar5;
-    uVar8 = PartyMigrate_GetClientConnectivity(param_1,param_3);
+    uVar8 = PartyMigrate_GetClientConnectivity(party,ourClientNum);
     uVar5 = truncate_cast<unsigned_char,int>(POPCOUNT(uVar8));
     s_hostSelectionLoggingData.connectivity = uVar5;
     s_hostSelectionLoggingData.isFullyInstalled = bVar3;
@@ -2440,17 +2456,17 @@ PartyMigrate_ComputeMyHostScore(PartyData *param_1,PartyActiveClient *param_2,in
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PartyMigrate_SelectOurNominee(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl PartyMigrate_SelectOurNominee(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
+  int playerCount;
   int iVar5;
-  int iVar6;
-  uint uVar7;
-  float fVar8;
+  uint uVar6;
+  float fVar7;
   PartyActiveClient local_res8;
   NomineeInfo local_38;
   
@@ -2463,41 +2479,41 @@ void __cdecl PartyMigrate_SelectOurNominee(PartyData *param_1,PartyActiveClient 
   local_38.hostScore = 0.0;
   local_38.forceHostSet = false;
   local_38._29_3_ = 0;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x673,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x674,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar3 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x675,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))","%s")
     ;
   }
-  iVar3 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
+  iVar3 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
   if (iVar3 < 0) {
     return;
   }
-  bVar2 = Party_IsPrivateParty(param_1);
+  bVar2 = Party_IsPrivateParty(party);
   if (bVar2) {
     iVar4 = PartyMigrate_ShouldWeHostPrivateParty
-                      (param_1,param_2,(uint)~(param_1->migrateData).migrateToRequestedHost >> 0x1f)
-    ;
+                      (party,mainActiveClient,
+                       (uint)~(party->migrateData).migrateToRequestedHost >> 0x1f);
 LAB_14117f102:
     if (iVar4 != 0) {
-      bVar2 = PartyMigrate_GetPings(param_1,param_2,iVar3);
+      bVar2 = PartyMigrate_GetPings(party,mainActiveClient,iVar3);
       if (!bVar2) {
         return;
       }
-      fVar8 = PartyMigrate_ComputeMyHostScore(param_1,param_2,iVar3);
-      local_38.hostScore = fVar8;
+      fVar7 = PartyMigrate_ComputeMyHostScore(party,mainActiveClient,iVar3);
+      local_38.hostScore = fVar7;
       iVar4 = Online_GetUploadSpeed();
       if (2000000 < iVar4) {
         iVar4 = 2000000;
@@ -2505,9 +2521,9 @@ LAB_14117f102:
       local_38.upload = iVar4;
       iVar4 = Live_GetLocalNatType();
       local_38.NAT = iVar4;
-      uVar7 = PartyMigrate_GetClientConnectivity(param_1,iVar3);
-      local_38.connectivity = uVar7;
-      iVar4 = PartyMigrate_GetAveragePing(param_1);
+      uVar6 = PartyMigrate_GetClientConnectivity(party,iVar3);
+      local_38.connectivity = uVar6;
+      iVar4 = PartyMigrate_GetAveragePing(party);
       pdVar1 = DVARBOOL_party_forceMeAsHost;
       local_38.avgPing = iVar4;
       if (DVARBOOL_party_forceMeAsHost == (dvar_t *)0x0) {
@@ -2523,24 +2539,24 @@ LAB_14117f102:
     }
   }
   else {
-    iVar4 = param_2->localControllerIndex;
-    if (param_1 == (PartyData *)0x0) {
+    iVar4 = mainActiveClient->localControllerIndex;
+    if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x2fc,
                          ASSERT_TYPE_ASSERT,"(party)","%s");
     }
-    bVar2 = Party_IsGameLobby(param_1);
+    bVar2 = Party_IsGameLobby(party);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x2fd,
                          ASSERT_TYPE_ASSERT,"(Party_IsGameLobby( party ))","%s");
     }
-    iVar5 = Party_GetNumGameSlots(param_1);
-    iVar6 = Party_GetSecondaryActiveClient(param_1,&local_res8);
-    if ((((iVar6 == 0) || (local_res8.localControllerIndex != iVar4)) && (iVar5 != 0)) &&
-       (((bVar2 = Online_CanHostServer(iVar5), bVar2 &&
-         (iVar4 = Live_GetOurClientNum(iVar4,param_1), -1 < iVar4)) &&
-        (param_1->partyMembers[iVar4].status != '\0')))) {
+    playerCount = Party_GetNumGameSlots(party);
+    iVar5 = Party_GetSecondaryActiveClient(party,&local_res8);
+    if ((((iVar5 == 0) || (local_res8.localControllerIndex != iVar4)) && (playerCount != 0)) &&
+       (((bVar2 = Online_CanHostServer(playerCount), bVar2 &&
+         (iVar4 = Live_GetOurClientNum(iVar4,party), -1 < iVar4)) &&
+        (party->partyMembers[iVar4].status != '\0')))) {
       iVar4 = 1;
     }
     else {
@@ -2550,16 +2566,16 @@ LAB_14117f102:
     if (!bVar2) goto LAB_14117f102;
   }
   local_38.NAT = 3;
-  bVar2 = Party_IsGameLobby(param_1);
+  bVar2 = Party_IsGameLobby(party);
   if (bVar2) {
-    PartyMigrate_PrintCantHost(param_1,param_2->localControllerIndex,false);
+    PartyMigrate_PrintCantHost(party,mainActiveClient->localControllerIndex,false);
   }
   iVar4 = -1;
 LAB_14117f1f5:
   Com_Printf(0x19,"Due to a call to PartyMigrate_SelectOurNominee(), ");
-  PartyMigrate_SetOurNominee(param_1,iVar3,iVar4,&local_38);
-  if ((param_1->migrateData).decidedOurNominee != false) {
-    PartyMigrate_AnnounceOurNominee(param_1,param_2,iVar3);
+  PartyMigrate_SetOurNominee(party,iVar3,iVar4,&local_38);
+  if ((party->migrateData).decidedOurNominee != false) {
+    PartyMigrate_AnnounceOurNominee(party,mainActiveClient,iVar3);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2572,7 +2588,7 @@ LAB_14117f1f5:
 // global DVARFLT_pt_migrationBandwidthBonusThreshold 14bc2bba0 HighGlobal dvar_t * (8)
 // global DVARINT_pt_migrationBandwidthBonusPing 14bc2bba8 HighGlobal dvar_t * (8)
 
-int __cdecl PartyMigrate_GetBandwidthPingBonus(int param_1,int param_2)
+int __cdecl PartyMigrate_GetBandwidthPingBonus(int playerCount,int uploadBandwidth)
 
 {
   dvar_t *pdVar1;
@@ -2580,14 +2596,14 @@ int __cdecl PartyMigrate_GetBandwidthPingBonus(int param_1,int param_2)
   int iVar3;
   float fVar4;
   
-  iVar3 = Live_GetNecessaryBandwidth(param_1);
+  iVar3 = Live_GetNecessaryBandwidth(playerCount);
   pdVar1 = DVARFLT_pt_migrationBandwidthBonusThreshold;
   if (iVar3 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x6d0,
                        ASSERT_TYPE_ASSERT,"(necessaryBandwidth > 0)","%s");
   }
-  fVar4 = (float)(param_2 - iVar3) / (float)iVar3;
+  fVar4 = (float)(uploadBandwidth - iVar3) / (float)iVar3;
   if (DVARFLT_pt_migrationBandwidthBonusThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2613,7 +2629,7 @@ int __cdecl PartyMigrate_GetBandwidthPingBonus(int param_1,int param_2)
 
 // 14117BA70  PartyMigrate_GetRAMPingBonus  (client_mp/partymigrate.cpp:1779)
 
-int __cdecl PartyMigrate_GetRAMPingBonus(SessionData *param_1,int param_2)
+int __cdecl PartyMigrate_GetRAMPingBonus(SessionData *session,int physMemory)
 
 {
   return 0;
@@ -2630,18 +2646,18 @@ int __cdecl PartyMigrate_GetRAMPingBonus(SessionData *param_1,int param_2)
 
 void __cdecl
 PartyMigrate_HandleNomineeMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   NomineeInfo *pNVar1;
   longlong lVar2;
   bool bVar3;
   int iVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  long64 lVar8;
-  longlong lVar9;
+  uint memberIndex;
+  int iVar5;
+  uint memberIndex_00;
+  long64 lVar6;
+  longlong lVar7;
   undefined1 auStackY_2e8 [32];
   XUID local_2a8 [2];
   netadr_t local_298;
@@ -2655,91 +2671,90 @@ PartyMigrate_HandleNomineeMsg
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2e8;
   XUID::XUID(local_2a8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x708,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_PrintError(0x19,"[%s] Received party nominee msg for a party type that we\'re not in\n");
   }
   else {
-    iVar4 = PartyMigrate_HostMigrationEnabled(param_1);
+    iVar4 = PartyMigrate_HostMigrationEnabled(party);
     if (iVar4 == 0) {
       Com_Printf(0x19,"[%s] Received party nominee msg but host migration is not enabled.\n");
     }
     else {
-      local_298.type = param_3->type;
-      local_298.ip[0] = param_3->ip[0];
-      local_298.ip[1] = param_3->ip[1];
-      local_298.ip[2] = param_3->ip[2];
-      local_298.ip[3] = param_3->ip[3];
-      local_298.port = param_3->port;
-      local_298.flags = param_3->flags;
-      local_298.localNetID = param_3->localNetID;
-      local_298._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_298.addrHandleIndex = param_3->addrHandleIndex;
-      iVar4 = Party_FindFirstMemberAtAddr(param_1,&local_298);
+      local_298.type = from->type;
+      local_298.ip[0] = from->ip[0];
+      local_298.ip[1] = from->ip[1];
+      local_298.ip[2] = from->ip[2];
+      local_298.ip[3] = from->ip[3];
+      local_298.port = from->port;
+      local_298.flags = from->flags;
+      local_298.localNetID = from->localNetID;
+      local_298._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_298.addrHandleIndex = from->addrHandleIndex;
+      iVar4 = Party_FindFirstMemberAtAddr(party,&local_298);
       if (iVar4 < 0) {
         Com_Printf(0x19,"[%s] Received party nominee msg but we don\'t know who it\'s from.\n");
       }
       else {
-        if (param_1->partyMembersBits < 1) {
+        if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x71b,ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                              "( party->partyMembersBits ) = %i");
         }
-        lVar8 = MSG_ReadBits(param_4,2);
-        iVar4 = truncate_cast<int,__int64>(lVar8);
-        lVar8 = MSG_ReadBits(param_4,param_1->partyMembersBits);
-        uVar5 = truncate_cast<int,__int64>(lVar8);
-        XUID::Deserialize(local_2a8,param_4);
-        MSG_ReadData(param_4,0x20,&local_278,0x20);
-        if ((param_4->overflowed == 0) &&
-           (param_4->readcount == param_4->splitSize + param_4->cursize)) {
-          if (uVar5 < 200) {
-            iVar6 = PartyMigrate_IsStatusValidForMigration(param_1,uVar5);
-            if (iVar6 == 0) {
-              local_298.type = param_3->type;
-              local_298.ip[0] = param_3->ip[0];
-              local_298.ip[1] = param_3->ip[1];
-              local_298.ip[2] = param_3->ip[2];
-              local_298.ip[3] = param_3->ip[3];
-              local_298.port = param_3->port;
-              local_298.flags = param_3->flags;
-              local_298.localNetID = param_3->localNetID;
-              local_298._13_3_ = *(undefined3 *)&param_3->field_0xd;
-              local_298.addrHandleIndex = param_3->addrHandleIndex;
+        lVar6 = MSG_ReadBits(msg,2);
+        iVar4 = truncate_cast<int,__int64>(lVar6);
+        lVar6 = MSG_ReadBits(msg,party->partyMembersBits);
+        memberIndex = truncate_cast<int,__int64>(lVar6);
+        XUID::Deserialize(local_2a8,msg);
+        MSG_ReadData(msg,0x20,&local_278,0x20);
+        if ((msg->overflowed == 0) && (msg->readcount == msg->splitSize + msg->cursize)) {
+          if (memberIndex < 200) {
+            iVar5 = PartyMigrate_IsStatusValidForMigration(party,memberIndex);
+            if (iVar5 == 0) {
+              local_298.type = from->type;
+              local_298.ip[0] = from->ip[0];
+              local_298.ip[1] = from->ip[1];
+              local_298.ip[2] = from->ip[2];
+              local_298.ip[3] = from->ip[3];
+              local_298.port = from->port;
+              local_298.flags = from->flags;
+              local_298.localNetID = from->localNetID;
+              local_298._13_3_ = *(undefined3 *)&from->field_0xd;
+              local_298.addrHandleIndex = from->addrHandleIndex;
               NET_AdrToString(&local_298);
               Com_Printf(0x19,
                          "[%s] Received party nominee msg from clientNum %i but client %i is not in a valid state for migration (%s)\n"
                         );
             }
             else {
-              bVar3 = Party_MemberHasLoopbackAddr(param_1,uVar5);
+              bVar3 = Party_MemberHasLoopbackAddr(party,memberIndex);
               if (bVar3) {
-                local_298.type = param_3->type;
-                local_298.ip[0] = param_3->ip[0];
-                local_298.ip[1] = param_3->ip[1];
-                local_298.ip[2] = param_3->ip[2];
-                local_298.ip[3] = param_3->ip[3];
-                local_298.port = param_3->port;
-                local_298.flags = param_3->flags;
-                local_298.localNetID = param_3->localNetID;
-                local_298._13_3_ = *(undefined3 *)&param_3->field_0xd;
-                local_298.addrHandleIndex = param_3->addrHandleIndex;
+                local_298.type = from->type;
+                local_298.ip[0] = from->ip[0];
+                local_298.ip[1] = from->ip[1];
+                local_298.ip[2] = from->ip[2];
+                local_298.ip[3] = from->ip[3];
+                local_298.port = from->port;
+                local_298.flags = from->flags;
+                local_298.localNetID = from->localNetID;
+                local_298._13_3_ = *(undefined3 *)&from->field_0xd;
+                local_298.addrHandleIndex = from->addrHandleIndex;
                 NET_AdrToString(&local_298);
                 Com_PrintWarning(0x19,
                                  "[%s] We got a nominee msg from clientNum %i, which is a local client. Ignoring. (%s)\n"
                                 );
               }
-              else if (iVar4 == (param_1->migrateData).indexBits) {
-                iVar4 = PartyMigrate_MigrateActive(param_1);
+              else if (iVar4 == (party->migrateData).indexBits) {
+                iVar4 = PartyMigrate_MigrateActive(party);
                 if (iVar4 == 0) {
-                  iVar4 = Party_IsRunning(param_1);
+                  iVar4 = Party_IsRunning(party);
                   if ((iVar4 == 0) &&
-                     (iVar4 = Party_IsInGameLobbyMigrationAllowed(param_1), iVar4 == 0)) {
+                     (iVar4 = Party_IsInGameLobbyMigrationAllowed(party), iVar4 == 0)) {
                     Com_Printf(0x19,
                                "[%s] Received stray nominee for game lobby while it is inactive.\n")
                     ;
@@ -2748,17 +2763,17 @@ PartyMigrate_HandleNomineeMsg
                   Com_Printf(0x19,
                              "[%s] We\'re not currently migrating but we got a migration message from client %i with index %i, which is the valid next index\n"
                             );
-                  PartyMigrate_StartTimeout(param_1);
-                  PartyMigrate_StartNegotiation(param_1,param_2);
-                  PartyMigrate_CheckNegotiationDisconnect(param_1,param_2);
+                  PartyMigrate_StartTimeout(party);
+                  PartyMigrate_StartNegotiation(party,mainActiveClient);
+                  PartyMigrate_CheckNegotiationDisconnect(party,mainActiveClient);
                 }
-                if ((param_1->migrateData).weAreArbitrating == false) {
+                if ((party->migrateData).weAreArbitrating == false) {
                   Com_Printf(0x19,
                              "[%s] Received nominee msg from clientNum %i, but we are not arbitrating.\n"
                             );
                 }
                 else {
-                  if (199 < uVar5) {
+                  if (199 < memberIndex) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                        ,0x755,ASSERT_TYPE_ASSERT,
@@ -2766,69 +2781,69 @@ PartyMigrate_HandleNomineeMsg
                                        "fromWhom doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                                       );
                   }
-                  param_1->partyMembers[(int)uVar5].migrateHeardFrom = true;
-                  uVar7 = Party_FindMemberByXUID_AllowNotPresent(param_1,local_2a8[0]);
+                  party->partyMembers[(int)memberIndex].migrateHeardFrom = true;
+                  memberIndex_00 = Party_FindMemberByXUID_AllowNotPresent(party,local_2a8[0]);
                   bVar3 = XUID::IsValid(local_2a8);
-                  if ((bVar3) && ((int)uVar7 < 0)) {
+                  if ((bVar3) && ((int)memberIndex_00 < 0)) {
                     XUID::ToDevString(local_2a8);
-                    Party_GetMemberName(param_1,uVar5);
+                    Party_GetMemberName(party,memberIndex);
                     Com_PrintError(0x19,
                                    "[%s] Client %i (%s) wants the host to be client with XUID %s, but we can\'t find that XUID in the party!\n"
                                   );
                   }
-                  if ((uVar7 == 0xffffffff) || (uVar7 == uVar5)) {
-                    if (uVar7 + 1 < 0xc9) {
-                      if ((int)uVar7 < 0) {
+                  if ((memberIndex_00 == 0xffffffff) || (memberIndex_00 == memberIndex)) {
+                    if (memberIndex_00 + 1 < 0xc9) {
+                      if ((int)memberIndex_00 < 0) {
                         Com_Printf(0x19,"[%s] Client %i doesn\'t have a nominee\n");
                       }
                       else {
                         Com_sprintf_truncate<512>(&local_258,"(Upload %i, NAT %i, connectivity %x");
                         lVar2 = -1;
                         do {
-                          lVar9 = lVar2;
-                          lVar2 = lVar9 + 1;
-                        } while (local_258[lVar9 + 1] != '\0');
-                        Com_sprintf_truncate(local_258 + lVar9 + 1,0x200 - (lVar9 + 1),", CPU %g");
+                          lVar7 = lVar2;
+                          lVar2 = lVar7 + 1;
+                        } while (local_258[lVar7 + 1] != '\0');
+                        Com_sprintf_truncate(local_258 + lVar7 + 1,0x200 - (lVar7 + 1),", CPU %g");
                         lVar2 = -1;
                         do {
-                          lVar9 = lVar2;
-                          lVar2 = lVar9 + 1;
-                        } while (local_258[lVar9 + 1] != '\0');
-                        Com_sprintf_truncate(local_258 + lVar9 + 1,0x200 - (lVar9 + 1),", RAM %i");
+                          lVar7 = lVar2;
+                          lVar2 = lVar7 + 1;
+                        } while (local_258[lVar7 + 1] != '\0');
+                        Com_sprintf_truncate(local_258 + lVar7 + 1,0x200 - (lVar7 + 1),", RAM %i");
                         lVar2 = -1;
                         do {
-                          lVar9 = lVar2;
-                          lVar2 = lVar9 + 1;
-                        } while (local_258[lVar9 + 1] != '\0');
+                          lVar7 = lVar2;
+                          lVar2 = lVar7 + 1;
+                        } while (local_258[lVar7 + 1] != '\0');
                         Com_sprintf_truncate
-                                  (local_258 + lVar9 + 1,0x200 - (lVar9 + 1),", avgPing %i");
+                                  (local_258 + lVar7 + 1,0x200 - (lVar7 + 1),", avgPing %i");
                         lVar2 = -1;
                         do {
-                          lVar9 = lVar2;
-                          lVar2 = lVar9 + 1;
-                        } while (local_258[lVar9 + 1] != '\0');
+                          lVar7 = lVar2;
+                          lVar2 = lVar7 + 1;
+                        } while (local_258[lVar7 + 1] != '\0');
                         Com_sprintf_truncate
-                                  (local_258 + lVar9 + 1,0x200 - (lVar9 + 1),", hostScore %0.2f");
+                                  (local_258 + lVar7 + 1,0x200 - (lVar7 + 1),", hostScore %0.2f");
                         lVar2 = -1;
                         do {
-                          lVar9 = lVar2;
-                          lVar2 = lVar9 + 1;
-                        } while (local_258[lVar9 + 1] != '\0');
-                        Com_sprintf_truncate(local_258 + lVar9 + 1,0x200 - (lVar9 + 1),")");
+                          lVar7 = lVar2;
+                          lVar2 = lVar7 + 1;
+                        } while (local_258[lVar7 + 1] != '\0');
+                        Com_sprintf_truncate(local_258 + lVar7 + 1,0x200 - (lVar7 + 1),")");
                         XUID::ToDevString(local_2a8);
-                        Party_GetMemberName(param_1,uVar7);
+                        Party_GetMemberName(party,memberIndex_00);
                         Com_Printf(0x19,
                                    "[%s] Client %i wants the host to be client %i (%s - xuid %s) %s\n"
                                   );
                       }
-                      if (-1 < (int)uVar7) {
-                        if (uVar7 != uVar5) {
+                      if (-1 < (int)memberIndex_00) {
+                        if (memberIndex_00 != memberIndex) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                              ,0x778,ASSERT_TYPE_ASSERT,"(theirNominee == fromWhom)",
                                              "%s");
                         }
-                        iVar4 = PartyMigrate_IsStatusValidForMigration(param_1,uVar7);
+                        iVar4 = PartyMigrate_IsStatusValidForMigration(party,memberIndex_00);
                         if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
@@ -2836,8 +2851,8 @@ PartyMigrate_HandleNomineeMsg
                                              "(PartyMigrate_IsStatusValidForMigration( party, theirNominee ))"
                                              ,"%s");
                         }
-                        param_1->partyMembers[(int)uVar7].migrateNominated = true;
-                        pNVar1 = &param_1->partyMembers[(int)uVar7].migrateNomineeInfo;
+                        party->partyMembers[(int)memberIndex_00].migrateNominated = true;
+                        pNVar1 = &party->partyMembers[(int)memberIndex_00].migrateNomineeInfo;
                         pNVar1->upload = (undefined4)local_278;
                         pNVar1->NAT = local_278._4_4_;
                         pNVar1->connectivity = uStack_270;
@@ -2869,31 +2884,31 @@ PartyMigrate_HandleNomineeMsg
             }
           }
           else {
-            local_298.type = param_3->type;
-            local_298.ip[0] = param_3->ip[0];
-            local_298.ip[1] = param_3->ip[1];
-            local_298.ip[2] = param_3->ip[2];
-            local_298.ip[3] = param_3->ip[3];
-            local_298.port = param_3->port;
-            local_298.flags = param_3->flags;
-            local_298.localNetID = param_3->localNetID;
-            local_298._13_3_ = *(undefined3 *)&param_3->field_0xd;
-            local_298.addrHandleIndex = param_3->addrHandleIndex;
+            local_298.type = from->type;
+            local_298.ip[0] = from->ip[0];
+            local_298.ip[1] = from->ip[1];
+            local_298.ip[2] = from->ip[2];
+            local_298.ip[3] = from->ip[3];
+            local_298.port = from->port;
+            local_298.flags = from->flags;
+            local_298.localNetID = from->localNetID;
+            local_298._13_3_ = *(undefined3 *)&from->field_0xd;
+            local_298.addrHandleIndex = from->addrHandleIndex;
             NET_AdrToString(&local_298);
             Com_Printf(0x19,"[%s] Received party nominee msg from invalid clientNum %i. (%s)\n");
           }
         }
         else {
-          local_298.type = param_3->type;
-          local_298.ip[0] = param_3->ip[0];
-          local_298.ip[1] = param_3->ip[1];
-          local_298.ip[2] = param_3->ip[2];
-          local_298.ip[3] = param_3->ip[3];
-          local_298.port = param_3->port;
-          local_298.flags = param_3->flags;
-          local_298.localNetID = param_3->localNetID;
-          local_298._13_3_ = *(undefined3 *)&param_3->field_0xd;
-          local_298.addrHandleIndex = param_3->addrHandleIndex;
+          local_298.type = from->type;
+          local_298.ip[0] = from->ip[0];
+          local_298.ip[1] = from->ip[1];
+          local_298.ip[2] = from->ip[2];
+          local_298.ip[3] = from->ip[3];
+          local_298.port = from->port;
+          local_298.flags = from->flags;
+          local_298.localNetID = from->localNetID;
+          local_298._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_298.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_298);
           Com_PrintError(0x19,"[%s] Received party nominee msg with invalid payload from %s\n");
         }
@@ -2915,15 +2930,15 @@ PartyMigrate_HandleNomineeMsg
 
 void __cdecl
 PartyMigrate_AskForPredeterminedHostNominee
-          (PartyData *param_1,int param_2,PartyActiveClient *param_3)
+          (PartyData *party,int hostMemberIndex,PartyActiveClient *mainActiveClient)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  XUID XVar5;
-  char *pcVar6;
+  XUID xuid;
+  char *s;
   undefined1 auStackY_118 [32];
   XUID local_d8;
   msg_t local_d0;
@@ -2933,52 +2948,52 @@ PartyMigrate_AskForPredeterminedHostNominee
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   XUID::XUID(&local_d8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x78a,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_3 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x78b,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x78c,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 != 0) {
-    if (199 < (uint)param_2) {
+    if (199 < (uint)hostMemberIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x78e,
                          ASSERT_TYPE_ASSERT,"(unsigned)( hostMemberIndex ) < (unsigned)( 200 )",
                          "hostMemberIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
     }
-    iVar3 = Party_MemberHasHostAddress(param_1,param_2);
+    iVar3 = Party_MemberHasHostAddress(party,hostMemberIndex);
     if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x78f,
                          ASSERT_TYPE_ASSERT,
                          "(!Party_MemberHasHostAddress( party, hostMemberIndex ))","%s");
     }
-    if (param_1->partyMembersBits < 1) {
+    if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x790,
                          ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                          "( party->partyMembersBits ) = %i");
     }
-    iVar3 = Live_GetOurClientNum(param_3->localControllerIndex,param_1);
-    XVar5 = Live_GetXuid((int)local_98);
-    XUID::operator=(&local_d8,(XUID *)XVar5.m_id);
-    bVar2 = Party_IsPrivateDSMatch(param_1);
-    if ((iVar3 != param_2) || (bVar2)) {
-      iVar4 = Party_IsMemberLocalPlayer(param_1,param_2);
+    iVar3 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
+    xuid = Live_GetXuid((int)local_98);
+    XUID::operator=(&local_d8,(XUID *)xuid.m_id);
+    bVar2 = Party_IsPrivateDSMatch(party);
+    if ((iVar3 != hostMemberIndex) || (bVar2)) {
+      iVar4 = Party_IsMemberLocalPlayer(party,hostMemberIndex);
       if ((iVar4 == 0) || (bVar2)) {
         iVar4 = Sys_Milliseconds();
         pdVar1 = DVARINT_partymigrate_broadcast_interval;
-        if (0 < (param_1->migrateData).bestHost.lastSentTo) {
+        if (0 < (party->migrateData).bestHost.lastSentTo) {
           if (DVARINT_partymigrate_broadcast_interval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2986,39 +3001,39 @@ PartyMigrate_AskForPredeterminedHostNominee
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_partymigrate_broadcast_interval);
-          if (iVar4 - (param_1->migrateData).bestHost.lastSentTo < (pdVar1->current).integer) {
+          if (iVar4 - (party->migrateData).bestHost.lastSentTo < (pdVar1->current).integer) {
             return;
           }
         }
-        (param_1->migrateData).bestHost.lastSentTo = iVar4;
+        (party->migrateData).bestHost.lastSentTo = iVar4;
         MSG_Init(&local_d0,local_88,0x40);
-        pcVar6 = va("%imakehosttest");
-        MSG_WriteString(&local_d0,pcVar6);
-        MSG_WriteBits(&local_d0,(longlong)(param_1->migrateData).indexBits,2);
-        MSG_WriteBits(&local_d0,(longlong)param_2,param_1->partyMembersBits);
-        MSG_WriteBits(&local_d0,(longlong)iVar3,param_1->partyMembersBits);
+        s = va("%imakehosttest");
+        MSG_WriteString(&local_d0,s);
+        MSG_WriteBits(&local_d0,(longlong)(party->migrateData).indexBits,2);
+        MSG_WriteBits(&local_d0,(longlong)hostMemberIndex,party->partyMembersBits);
+        MSG_WriteBits(&local_d0,(longlong)iVar3,party->partyMembersBits);
         XUID::Serialize(&local_d8,&local_d0);
         if (local_d0.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x7b3,ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
         }
-        PeerMesh_Send(param_1,param_3->localClientNum,param_2,local_d0.data,local_d0.cursize,false,
-                      true);
-        PeerMesh_Send(param_1,param_3->localClientNum,param_2,local_d0.data,local_d0.cursize,false,
-                      true);
+        PeerMesh_Send(party,mainActiveClient->localClientNum,hostMemberIndex,local_d0.data,
+                      local_d0.cursize,false,true);
+        PeerMesh_Send(party,mainActiveClient->localClientNum,hostMemberIndex,local_d0.data,
+                      local_d0.cursize,false,true);
       }
       else {
         Com_PrintError(0x19,
                        "[%s] PartyMigrate - AskForPredeterminedHostNominee - Could not migrate, requested host is another local splitscreen client\n"
                       );
-        PartyMigrate_SendMakeHostError(param_1,param_3,param_2);
-        PartyMigrate_StopMigration(param_1);
+        PartyMigrate_SendMakeHostError(party,mainActiveClient,hostMemberIndex);
+        PartyMigrate_StopMigration(party);
       }
     }
     else {
-      PartyMigrate_SelectOurNominee(param_1,param_3);
-      if ((param_1->migrateData).decidedOurNominee == false) {
+      PartyMigrate_SelectOurNominee(party,mainActiveClient);
+      if ((party->migrateData).decidedOurNominee == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x799
                            ,ASSERT_TYPE_ASSERT,"(party->migrateData.decidedOurNominee)","%s");
@@ -3041,137 +3056,137 @@ PartyMigrate_AskForPredeterminedHostNominee
 
 void __cdecl
 PartyMigrate_HandleMakeHostMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
+  uint memberIndex;
   uint uVar4;
-  uint uVar5;
-  long64 lVar6;
-  char *pcVar7;
+  long64 lVar5;
+  char *fmt;
   XUID local_68 [2];
   netadr_t local_58;
   
   XUID::XUID(local_68);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x7c6,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_PrintError(0x19,"[%s] Received invalid makeHost msg for a party we aren\'t in\n");
     return;
   }
-  bVar2 = Party_IsPrivateParty(param_1);
-  if ((!bVar2) && (bVar2 = Party_IsPrivateDSMatch(param_1), !bVar2)) {
+  bVar2 = Party_IsPrivateParty(party);
+  if ((!bVar2) && (bVar2 = Party_IsPrivateDSMatch(party), !bVar2)) {
     Com_PrintError(0x19,
                    "[%s] Received invalid makeHost msg - can only be done on the private party or a private DS game\n"
                   );
     return;
   }
-  iVar3 = Party_IsRunning(param_1);
+  iVar3 = Party_IsRunning(party);
   if (iVar3 == 0) {
     Com_PrintError(0x19,
                    "[%s] Received invalid makeHost msg - can only be done while the party is running\n"
                   );
     return;
   }
-  bVar2 = Party_IsHostDedicated(param_1);
+  bVar2 = Party_IsHostDedicated(party);
   if (!bVar2) {
-    local_58.type = param_3->type;
-    local_58.ip[0] = param_3->ip[0];
-    local_58.ip[1] = param_3->ip[1];
-    local_58.ip[2] = param_3->ip[2];
-    local_58.ip[3] = param_3->ip[3];
-    local_58.port = param_3->port;
-    local_58.flags = param_3->flags;
-    local_58.localNetID = param_3->localNetID;
-    local_58._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_58.addrHandleIndex = param_3->addrHandleIndex;
-    iVar3 = Party_FindFirstMemberAtAddr(param_1,&local_58);
+    local_58.type = from->type;
+    local_58.ip[0] = from->ip[0];
+    local_58.ip[1] = from->ip[1];
+    local_58.ip[2] = from->ip[2];
+    local_58.ip[3] = from->ip[3];
+    local_58.port = from->port;
+    local_58.flags = from->flags;
+    local_58.localNetID = from->localNetID;
+    local_58._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_58.addrHandleIndex = from->addrHandleIndex;
+    iVar3 = Party_FindFirstMemberAtAddr(party,&local_58);
     if (iVar3 < 0) {
-      local_58.type = param_3->type;
-      local_58.ip[0] = param_3->ip[0];
-      local_58.ip[1] = param_3->ip[1];
-      local_58.ip[2] = param_3->ip[2];
-      local_58.ip[3] = param_3->ip[3];
-      local_58.port = param_3->port;
-      local_58.flags = param_3->flags;
-      local_58.localNetID = param_3->localNetID;
-      local_58._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_58.addrHandleIndex = param_3->addrHandleIndex;
+      local_58.type = from->type;
+      local_58.ip[0] = from->ip[0];
+      local_58.ip[1] = from->ip[1];
+      local_58.ip[2] = from->ip[2];
+      local_58.ip[3] = from->ip[3];
+      local_58.port = from->port;
+      local_58.flags = from->flags;
+      local_58.localNetID = from->localNetID;
+      local_58._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_58.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_58);
       Com_Printf(0x19,"[%s] Received invalid makeHost msg from unknown client (%s).\n");
       return;
     }
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
     Com_PrintError(0x19,"[%s] Received invalid makeHost msg as a host\n");
     return;
   }
-  iVar3 = Party_PacketIsFromHost(param_1,param_2->localClientNum,param_3);
+  iVar3 = Party_PacketIsFromHost(party,mainActiveClient->localClientNum,from);
   if (iVar3 == 0) {
     Com_PrintWarning(0x19,"[%s] Received invalid makeHost msg from someone other than the host\n");
     return;
   }
-  iVar3 = PartyMigrate_HostMigrationEnabled(param_1);
+  iVar3 = PartyMigrate_HostMigrationEnabled(party);
   if (iVar3 == 0) {
     Com_Printf(0x19,"[%s] Received invalid makeHost msg - host migration is not enabled.\n");
     return;
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 != 0) {
     Com_Printf(0x19,"[%s] Received invalid makeHost msg - we\'re already migrating.\n");
     return;
   }
-  iVar3 = PartyMigrate_GetArbitratorClientNum(param_1,0);
-  bVar2 = Party_MemberHasLoopbackAddr(param_1,iVar3);
+  iVar3 = PartyMigrate_GetArbitratorClientNum(party,0);
+  bVar2 = Party_MemberHasLoopbackAddr(party,iVar3);
   if (bVar2) {
-    if (param_1->partyMembersBits < 1) {
+    if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x7f8,
                          ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                          "( party->partyMembersBits ) = %i");
     }
-    lVar6 = MSG_ReadBits(param_4,2);
-    iVar3 = truncate_cast<int,__int64>(lVar6);
-    lVar6 = MSG_ReadBits(param_4,param_1->partyMembersBits);
-    uVar4 = truncate_cast<int,__int64>(lVar6);
-    XUID::Deserialize(local_68,param_4);
-    if (iVar3 != (param_1->migrateData).indexBits) {
-      local_58.type = param_3->type;
-      local_58.ip[0] = param_3->ip[0];
-      local_58.ip[1] = param_3->ip[1];
-      local_58.ip[2] = param_3->ip[2];
-      local_58.ip[3] = param_3->ip[3];
-      local_58.port = param_3->port;
-      local_58.flags = param_3->flags;
-      local_58.localNetID = param_3->localNetID;
-      local_58._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_58.addrHandleIndex = param_3->addrHandleIndex;
+    lVar5 = MSG_ReadBits(msg,2);
+    iVar3 = truncate_cast<int,__int64>(lVar5);
+    lVar5 = MSG_ReadBits(msg,party->partyMembersBits);
+    memberIndex = truncate_cast<int,__int64>(lVar5);
+    XUID::Deserialize(local_68,msg);
+    if (iVar3 != (party->migrateData).indexBits) {
+      local_58.type = from->type;
+      local_58.ip[0] = from->ip[0];
+      local_58.ip[1] = from->ip[1];
+      local_58.ip[2] = from->ip[2];
+      local_58.ip[3] = from->ip[3];
+      local_58.port = from->port;
+      local_58.flags = from->flags;
+      local_58.localNetID = from->localNetID;
+      local_58._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_58.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_58);
       Com_Printf(0x19,
                  "[%s] Received invalid makeHost msg (index %i) from host at %s - current indexBits are %i\n"
                 );
       return;
     }
-    if ((199 < uVar4) || (bVar2 = XUID::IsNull(local_68), bVar2)) {
+    if ((199 < memberIndex) || (bVar2 = XUID::IsNull(local_68), bVar2)) {
       XUID::ToDevString(local_68);
-      pcVar7 = "[%s] Received invalid makeHost msg - new host num %i and xuid %s invalid.\n";
+      fmt = "[%s] Received invalid makeHost msg - new host num %i and xuid %s invalid.\n";
     }
     else {
-      uVar5 = Party_FindMemberByXUID(param_1,local_68[0]);
-      if (uVar5 == uVar4) {
-        iVar3 = PartyMigrate_IsStatusValidForMigration(param_1,uVar4);
+      uVar4 = Party_FindMemberByXUID(party,local_68[0]);
+      if (uVar4 == memberIndex) {
+        iVar3 = PartyMigrate_IsStatusValidForMigration(party,memberIndex);
         if (iVar3 == 0) {
           Com_Printf(0x19,
                      "[%s] Received invalid makeHost msg - new host num %i not valid for migration.\n"
                     );
           return;
         }
-        iVar3 = Party_MemberHasHostAddress(param_1,uVar4);
+        iVar3 = Party_MemberHasHostAddress(party,memberIndex);
         if (iVar3 != 0) {
           Com_Printf(0x19,
                      "[%s] Received invalid makeHost msg - new host num %i is the host machine.\n");
@@ -3180,31 +3195,31 @@ PartyMigrate_HandleMakeHostMsg
         Com_Printf(0x19,
                    "[%s] Host told us to make someone else the host. Index bits are %i. New host is client %i.\n"
                   );
-        iVar3 = PartyMigrate_SetupMigration(param_1,param_2);
+        iVar3 = PartyMigrate_SetupMigration(party,mainActiveClient);
         if (iVar3 == 0) {
           Com_PrintError(0x19,"[%s] Could not setup migration for makeHost as planned\n");
           return;
         }
         Com_Printf(0x19,"[%s] Setting migrateToRequestedHost to %i.\n");
-        if ((param_1->migrateData).weAreArbitrating != false) {
-          if ((param_1->migrateData).migrateToRequestedHost != -1) {
+        if ((party->migrateData).weAreArbitrating != false) {
+          if ((party->migrateData).migrateToRequestedHost != -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0x825,ASSERT_TYPE_ASSERT,
                                "(party->migrateData.migrateToRequestedHost == -1)","%s");
           }
-          (param_1->migrateData).migrateToRequestedHost = uVar4;
-          (param_1->migrateData).bestHost.lastSentTo = -1;
-          bVar2 = Party_IsPrivateDSMatch(param_1);
+          (party->migrateData).migrateToRequestedHost = memberIndex;
+          (party->migrateData).bestHost.lastSentTo = -1;
+          bVar2 = Party_IsPrivateDSMatch(party);
           if (bVar2) {
             iVar3 = Sys_Milliseconds();
-            (param_1->migrateData).startTime = iVar3;
+            (party->migrateData).startTime = iVar3;
             pdVar1 = DVARINT_partymigrate_makePrivateDSHostTimeout;
             if (DVARINT_partymigrate_makePrivateDSHostTimeout != (dvar_t *)0x0) {
               Dvar_CheckFrontendServerThread(DVARINT_partymigrate_makePrivateDSHostTimeout);
-              (param_1->migrateData).timeoutDuration = (pdVar1->current).integer;
-              (param_1->migrateData).partyTime = (param_1->migrateData).startTime;
-              PartyMigrate_AskForPredeterminedHostNominee(param_1,uVar4,param_2);
+              (party->migrateData).timeoutDuration = (pdVar1->current).integer;
+              (party->migrateData).partyTime = (party->migrateData).startTime;
+              PartyMigrate_AskForPredeterminedHostNominee(party,memberIndex,mainActiveClient);
               return;
             }
                     /* WARNING: Subroutine does not return */
@@ -3212,8 +3227,8 @@ PartyMigrate_HandleMakeHostMsg
                                ASSERT_TYPE_ASSERT,"(dvar)",
                                "%s\n\tDvar %s accessed after deregistration");
           }
-          PartyMigrate_StartMakeHostTimeout(param_1);
-          PartyMigrate_AskForPredeterminedHostNominee(param_1,uVar4,param_2);
+          PartyMigrate_StartMakeHostTimeout(party);
+          PartyMigrate_AskForPredeterminedHostNominee(party,memberIndex,mainActiveClient);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -3221,11 +3236,11 @@ PartyMigrate_HandleMakeHostMsg
                            ,ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
       }
       XUID::ToDevString(local_68);
-      pcVar7 = 
+      fmt = 
       "[%s] Received invalid makeHost msg - new host num %i and xuid %s don\'t match our party information.\n"
       ;
     }
-    Com_Printf(0x19,pcVar7);
+    Com_Printf(0x19,fmt);
     return;
   }
   Com_Printf(0x19,"[%s] Received invalid makeHost msg - we are not the arbitrator.\n");
@@ -3241,7 +3256,7 @@ PartyMigrate_HandleMakeHostMsg
 
 void __cdecl
 PartyMigrate_HandleMakeHostTestMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -3255,21 +3270,21 @@ PartyMigrate_HandleMakeHostTestMsg
   netadr_t local_48;
   
   XUID::XUID(&local_res8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x843,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  local_48.type = param_3->type;
-  local_48.ip[0] = param_3->ip[0];
-  local_48.ip[1] = param_3->ip[1];
-  local_48.ip[2] = param_3->ip[2];
-  local_48.ip[3] = param_3->ip[3];
-  local_48.port = param_3->port;
-  local_48.flags = param_3->flags;
-  local_48.localNetID = param_3->localNetID;
-  local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_48.addrHandleIndex = param_3->addrHandleIndex;
+  local_48.type = from->type;
+  local_48.ip[0] = from->ip[0];
+  local_48.ip[1] = from->ip[1];
+  local_48.ip[2] = from->ip[2];
+  local_48.ip[3] = from->ip[3];
+  local_48.port = from->port;
+  local_48.flags = from->flags;
+  local_48.localNetID = from->localNetID;
+  local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_48.addrHandleIndex = from->addrHandleIndex;
   iVar2 = NET_IsLocalAddress(&local_48);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3277,104 +3292,104 @@ PartyMigrate_HandleMakeHostTestMsg
                        ASSERT_TYPE_ASSERT,"(!NET_IsLocalAddress( from ))",
                        "%s\n\tWe sent a hostTest message to ourself");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_PrintError(0x19,"[%s] Received invalid hostTest msg for a party we aren\'t in\n");
     return;
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
     Com_PrintError(0x19,
                    "[%s] Received invalid hostTest msg - we are the host, it shouldn\'t try to migrate to us\n"
                   );
     return;
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
     Com_PrintError(0x19,
                    "[%s] Received invalid hostTest msg - can only be done on the private party\n");
     return;
   }
-  iVar2 = Party_IsRunning(param_1);
+  iVar2 = Party_IsRunning(party);
   if (iVar2 == 0) {
     Com_PrintError(0x19,
                    "[%s] Received invalid hostTest msg - can only be done while the party is running\n"
                   );
     return;
   }
-  local_48.type = param_3->type;
-  local_48.ip[0] = param_3->ip[0];
-  local_48.ip[1] = param_3->ip[1];
-  local_48.ip[2] = param_3->ip[2];
-  local_48.ip[3] = param_3->ip[3];
-  local_48.port = param_3->port;
-  local_48.flags = param_3->flags;
-  local_48.localNetID = param_3->localNetID;
-  local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_48.addrHandleIndex = param_3->addrHandleIndex;
-  iVar2 = Party_FindFirstMemberAtAddr(param_1,&local_48);
+  local_48.type = from->type;
+  local_48.ip[0] = from->ip[0];
+  local_48.ip[1] = from->ip[1];
+  local_48.ip[2] = from->ip[2];
+  local_48.ip[3] = from->ip[3];
+  local_48.port = from->port;
+  local_48.flags = from->flags;
+  local_48.localNetID = from->localNetID;
+  local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_48.addrHandleIndex = from->addrHandleIndex;
+  iVar2 = Party_FindFirstMemberAtAddr(party,&local_48);
   if (iVar2 < 0) {
     Com_Printf(0x19,"[%s] Received invalid hostTest msg from unknown client.\n");
     return;
   }
-  iVar2 = PartyMigrate_HostMigrationEnabled(param_1);
+  iVar2 = PartyMigrate_HostMigrationEnabled(party);
   if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received invalid hostTest msg - host migration is not enabled.\n");
     return;
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 != 0) {
     Com_Printf(0x19,"[%s] Received invalid hostTest msg - we\'re already migrating.\n");
     return;
   }
-  iVar2 = PartyMigrate_GetArbitratorClientNum(param_1,0);
-  bVar1 = Party_MemberHasLoopbackAddr(param_1,iVar2);
+  iVar2 = PartyMigrate_GetArbitratorClientNum(party,0);
+  bVar1 = Party_MemberHasLoopbackAddr(party,iVar2);
   if (bVar1) {
     Com_Printf(0x19,"[%s] Received invalid hostTest msg - we are the arbitrator.\n");
     return;
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x877,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                        "( party->partyMembersBits ) = %i");
   }
-  lVar7 = MSG_ReadBits(param_4,2);
+  lVar7 = MSG_ReadBits(msg,2);
   iVar3 = truncate_cast<int,__int64>(lVar7);
-  lVar7 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+  lVar7 = MSG_ReadBits(msg,party->partyMembersBits);
   uVar4 = truncate_cast<int,__int64>(lVar7);
-  lVar7 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+  lVar7 = MSG_ReadBits(msg,party->partyMembersBits);
   iVar5 = truncate_cast<int,__int64>(lVar7);
-  XUID::Deserialize(&local_res8,param_4);
-  if (iVar3 == (param_1->migrateData).indexBits) {
+  XUID::Deserialize(&local_res8,msg);
+  if (iVar3 == (party->migrateData).indexBits) {
     if (uVar4 < 200) {
       if (iVar5 == iVar2) {
-        iVar2 = Party_FindMemberByXUID(param_1,local_res8);
+        iVar2 = Party_FindMemberByXUID(party,local_res8);
         if (iVar2 == iVar5) {
-          uVar6 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
+          uVar6 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
           if (uVar4 == uVar6) {
             Com_Printf(0x19,
                        "[%s] We got a hostTest message from the arbitrator, sending our nominee info. Indexbits %i, from %i\n"
                       );
-            PartyMigrate_StartMakeHostTimeout(param_1);
-            iVar2 = PartyMigrate_SetupMigration(param_1,param_2);
+            PartyMigrate_StartMakeHostTimeout(party);
+            iVar2 = PartyMigrate_SetupMigration(party,mainActiveClient);
             if (iVar2 == 0) {
               Com_PrintError(0x19,"[%s] Could not setup migration for makeHost as planned\n");
             }
             else {
-              if ((param_1->migrateData).weAreArbitrating != false) {
+              if ((party->migrateData).weAreArbitrating != false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                    ,0x8a7,ASSERT_TYPE_ASSERT,
                                    "(!party->migrateData.weAreArbitrating)","%s");
               }
-              if ((param_1->migrateData).migrateToRequestedHost != -1) {
+              if ((party->migrateData).migrateToRequestedHost != -1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                    ,0x8a8,ASSERT_TYPE_ASSERT,
                                    "(party->migrateData.migrateToRequestedHost == -1)","%s");
               }
-              (param_1->migrateData).migrateToRequestedHost = uVar4;
-              PartyMigrate_SelectOurNominee(param_1,param_2);
-              PartyMigrate_StopMigration(param_1);
+              (party->migrateData).migrateToRequestedHost = uVar4;
+              PartyMigrate_SelectOurNominee(party,mainActiveClient);
+              PartyMigrate_StopMigration(party);
             }
           }
           else {
@@ -3400,16 +3415,16 @@ PartyMigrate_HandleMakeHostTestMsg
     }
   }
   else {
-    local_48.type = param_3->type;
-    local_48.ip[0] = param_3->ip[0];
-    local_48.ip[1] = param_3->ip[1];
-    local_48.ip[2] = param_3->ip[2];
-    local_48.ip[3] = param_3->ip[3];
-    local_48.port = param_3->port;
-    local_48.flags = param_3->flags;
-    local_48.localNetID = param_3->localNetID;
-    local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_48.addrHandleIndex = param_3->addrHandleIndex;
+    local_48.type = from->type;
+    local_48.ip[0] = from->ip[0];
+    local_48.ip[1] = from->ip[1];
+    local_48.ip[2] = from->ip[2];
+    local_48.ip[3] = from->ip[3];
+    local_48.port = from->port;
+    local_48.flags = from->flags;
+    local_48.localNetID = from->localNetID;
+    local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_48.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_48);
     Com_Printf(0x19,
                "[%s] Received invalid hostTest msg (index %i) from host at %s - current indexBits are %i\n"
@@ -3427,7 +3442,7 @@ PartyMigrate_HandleMakeHostTestMsg
 
 void __cdecl
 PartyMigrate_HandleMakeHostErrorMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -3439,88 +3454,88 @@ PartyMigrate_HandleMakeHostErrorMsg
   netadr_t local_38;
   
   XUID::XUID(&local_res8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x8bb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_PrintError(0x19,"[%s] Received invalid makeHostError msg for a party we aren\'t in\n");
     return;
   }
-  if (param_1->areWeHost == 0) {
+  if (party->areWeHost == 0) {
     Com_PrintError(0x19,"[%s] Received invalid makeHostError msg - we are not the host\n");
     return;
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
     Com_PrintError(0x19,
                    "[%s] Received invalid makeHostError msg - can only be done on the private party\n"
                   );
     return;
   }
-  iVar2 = Party_IsRunning(param_1);
+  iVar2 = Party_IsRunning(party);
   if (iVar2 == 0) {
     Com_PrintError(0x19,
                    "[%s] Received invalid makeHostError msg - can only be done while the party is running\n"
                   );
     return;
   }
-  local_38.type = param_3->type;
-  local_38.ip[0] = param_3->ip[0];
-  local_38.ip[1] = param_3->ip[1];
-  local_38.ip[2] = param_3->ip[2];
-  local_38.ip[3] = param_3->ip[3];
-  local_38.port = param_3->port;
-  local_38.flags = param_3->flags;
-  local_38.localNetID = param_3->localNetID;
-  local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_38.addrHandleIndex = param_3->addrHandleIndex;
-  iVar2 = Party_FindFirstMemberAtAddr(param_1,&local_38);
+  local_38.type = from->type;
+  local_38.ip[0] = from->ip[0];
+  local_38.ip[1] = from->ip[1];
+  local_38.ip[2] = from->ip[2];
+  local_38.ip[3] = from->ip[3];
+  local_38.port = from->port;
+  local_38.flags = from->flags;
+  local_38.localNetID = from->localNetID;
+  local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_38.addrHandleIndex = from->addrHandleIndex;
+  iVar2 = Party_FindFirstMemberAtAddr(party,&local_38);
   if (iVar2 < 0) {
     Com_Printf(0x19,"[%s] Received invalid makeHostError msg from unknown client.\n");
     return;
   }
-  iVar2 = PartyMigrate_HostMigrationEnabled(param_1);
+  iVar2 = PartyMigrate_HostMigrationEnabled(party);
   if (iVar2 == 0) {
     Com_Printf(0x19,"[%s] Received invalid makeHostError msg - host migration is not enabled.\n");
     return;
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 == 0) {
-    if ((param_1->migrateData).migrateToRequestedHost < 0) {
+    if ((party->migrateData).migrateToRequestedHost < 0) {
       Com_Printf(0x19,
                  "[%s] Received invalid makeHostError msg - migrateToRequestedHost is not set.\n");
       return;
     }
-    iVar2 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
+    iVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
     if (-1 < iVar2) {
-      iVar3 = PartyMigrate_GetArbitratorClientNum(param_1,0);
+      iVar3 = PartyMigrate_GetArbitratorClientNum(party,0);
       if (iVar3 == iVar2) {
         Com_Printf(0x19,"[%s] Received invalid makeHostError msg - we are the arbitrator.\n");
       }
       else {
-        if (param_1->partyMembersBits < 1) {
+        if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x8f4,ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                              "( party->partyMembersBits ) = %i");
         }
-        lVar5 = MSG_ReadBits(param_4,2);
+        lVar5 = MSG_ReadBits(msg,2);
         iVar2 = truncate_cast<int,__int64>(lVar5);
-        lVar5 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+        lVar5 = MSG_ReadBits(msg,party->partyMembersBits);
         iVar4 = truncate_cast<int,__int64>(lVar5);
-        XUID::Deserialize(&local_res8,param_4);
-        if (iVar2 == (param_1->migrateData).indexBits) {
+        XUID::Deserialize(&local_res8,msg);
+        if (iVar2 == (party->migrateData).indexBits) {
           if (iVar4 == iVar3) {
-            iVar2 = Party_FindMemberByXUID(param_1,local_res8);
+            iVar2 = Party_FindMemberByXUID(party,local_res8);
             if (iVar2 == iVar4) {
               Com_Printf(0x19,
                          "[%s] We got a makeHostError message from the arbitrator, displaying error message. Indexbits %i, from %i\n"
                         );
               Dvar_SetStringByName("OLQPNSLPRP","@MPUI/MAKEHOSTFAILED");
               LUI_OpenMenu(LOCAL_CLIENT_0,"makehostfailed",1,0,0);
-              PartyMigrate_StopMigration(param_1);
+              PartyMigrate_StopMigration(party);
             }
             else {
               XUID::ToDevString(&local_res8);
@@ -3536,16 +3551,16 @@ PartyMigrate_HandleMakeHostErrorMsg
           }
         }
         else {
-          local_38.type = param_3->type;
-          local_38.ip[0] = param_3->ip[0];
-          local_38.ip[1] = param_3->ip[1];
-          local_38.ip[2] = param_3->ip[2];
-          local_38.ip[3] = param_3->ip[3];
-          local_38.port = param_3->port;
-          local_38.flags = param_3->flags;
-          local_38.localNetID = param_3->localNetID;
-          local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-          local_38.addrHandleIndex = param_3->addrHandleIndex;
+          local_38.type = from->type;
+          local_38.ip[0] = from->ip[0];
+          local_38.ip[1] = from->ip[1];
+          local_38.ip[2] = from->ip[2];
+          local_38.ip[3] = from->ip[3];
+          local_38.port = from->port;
+          local_38.flags = from->flags;
+          local_38.localNetID = from->localNetID;
+          local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_38.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_38);
           Com_Printf(0x19,
                      "[%s] Received invalid makeHostError msg (index %i) from host at %s - current indexBits are %i\n"
@@ -3569,38 +3584,38 @@ PartyMigrate_HandleMakeHostErrorMsg
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_UpdateMakeHost(PartyData *param_1)
+void __cdecl PartyMigrate_UpdateMakeHost(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x919,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x91a,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x91b,
                        ASSERT_TYPE_ASSERT,"(Party_IsPrivateParty( party ))","%s");
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
-  if ((iVar2 == 0) && (-1 < (param_1->migrateData).migrateToRequestedHost)) {
+  iVar2 = PartyMigrate_MigrateActive(party);
+  if ((iVar2 == 0) && (-1 < (party->migrateData).migrateToRequestedHost)) {
     iVar2 = Sys_Milliseconds();
-    if ((param_1->migrateData).timeoutDuration + 1000 <= iVar2 - (param_1->migrateData).startTime) {
+    if ((party->migrateData).timeoutDuration + 1000 <= iVar2 - (party->migrateData).startTime) {
       Com_Printf(0x19,
                  "[%s] Timed out executing the makeHost request, didn\'t hear back from arbitrator\n"
                 );
       Dvar_SetStringByName("OLQPNSLPRP","@MPUI/MAKEHOSTTIMEOUT");
       LUI_OpenMenu(LOCAL_CLIENT_0,"makehostfailed",1,0,0);
-      PartyMigrate_StopMigration(param_1);
+      PartyMigrate_StopMigration(party);
     }
   }
   return;
@@ -3615,14 +3630,15 @@ void __cdecl PartyMigrate_UpdateMakeHost(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param_2,XUID param_3)
+void __cdecl
+PartyMigrate_AskArbitratorToChangeHost(PartyData *party,int newHostClientNum,XUID newHostXuid)
 
 {
   bool bVar1;
   int iVar2;
   NetConnection *this;
   XUID this_00;
-  char *pcVar3;
+  char *s;
   XUID local_res18 [2];
   undefined1 auStackY_108 [32];
   undefined1 local_c8 [64];
@@ -3630,26 +3646,26 @@ void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_res18[0].m_id = param_3.m_id;
-  if (param_1 == (PartyData *)0x0) {
+  local_res18[0].m_id = newHostXuid.m_id;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x93b,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x93c,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  iVar2 = Party_AreWeHost(param_1);
+  iVar2 = Party_AreWeHost(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x93d,
                        ASSERT_TYPE_ASSERT,"(Party_AreWeHost( party ))","%s");
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 == 0) {
-    if (199 < (uint)param_2) {
+    if (199 < (uint)newHostClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x93f,
                          ASSERT_TYPE_ASSERT,"(unsigned)( newHostClientNum ) < (unsigned)( 200 )",
@@ -3657,15 +3673,15 @@ void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param
     }
     bVar1 = XUID::IsValid(local_res18);
     if (bVar1) {
-      if (param_1->partyMembersBits < 1) {
+      if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x941
                            ,ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                            "( party->partyMembersBits ) = %i");
       }
-      if ((param_1->migrateData).migrateToRequestedHost < 0) {
-        iVar2 = PartyMigrate_GetArbitratorClientNum(param_1,1);
-        bVar1 = Party_IsMemberRegistered(param_1,iVar2);
+      if ((party->migrateData).migrateToRequestedHost < 0) {
+        iVar2 = PartyMigrate_GetArbitratorClientNum(party,1);
+        bVar1 = Party_IsMemberRegistered(party,iVar2);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
@@ -3673,7 +3689,7 @@ void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param
                              "(Party_IsMemberRegistered( party, arbitratorNum ))",
                              "%s\n\tStatus is valid for migration, but not registered");
         }
-        this = Party_GetMemberConnection(param_1,iVar2);
+        this = Party_GetMemberConnection(party,iVar2);
         bVar1 = NetConnection::IsLocal(this);
         if (bVar1) {
           Com_Printf(0xe,
@@ -3684,17 +3700,17 @@ void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param
         }
         else {
           NetConnection::GetString(this);
-          Party_GetMemberName(param_1,iVar2);
-          this_00 = Party_GetXuid((PartyData *)local_c8,(int)param_1);
+          Party_GetMemberName(party,iVar2);
+          this_00 = Party_GetXuid((PartyData *)local_c8,(int)party);
           XUID::ToDevString((XUID *)this_00.m_id);
           Com_Printf(0xe,
                      "[%s] PartyMigrate - AskArbitratorToChangeHost - Asking arbitrator client %i (%s, %s) at %s to change the host\n"
                     );
           MSG_Init((msg_t *)(local_c8 + 8),local_88,0x40);
-          pcVar3 = va("%imakehost");
-          MSG_WriteString((msg_t *)(local_c8 + 8),pcVar3);
-          MSG_WriteBits((msg_t *)(local_c8 + 8),(longlong)(param_1->migrateData).indexBits,2);
-          MSG_WriteBits((msg_t *)(local_c8 + 8),(longlong)param_2,param_1->partyMembersBits);
+          s = va("%imakehost");
+          MSG_WriteString((msg_t *)(local_c8 + 8),s);
+          MSG_WriteBits((msg_t *)(local_c8 + 8),(longlong)(party->migrateData).indexBits,2);
+          MSG_WriteBits((msg_t *)(local_c8 + 8),(longlong)newHostClientNum,party->partyMembersBits);
           XUID::Serialize(local_res18,(msg_t *)(local_c8 + 8));
           if (local_c8._8_4_ != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3702,9 +3718,9 @@ void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param
                                0x964,ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
           }
           NetConnection::SendReliable(this,(msg_t *)(local_c8 + 8));
-          PartyMigrate_StartMakeHostTimeout(param_1);
-          iVar2 = Party_FindMemberByXUID(param_1,local_res18[0]);
-          (param_1->migrateData).migrateToRequestedHost = iVar2;
+          PartyMigrate_StartMakeHostTimeout(party);
+          iVar2 = Party_FindMemberByXUID(party,local_res18[0]);
+          (party->migrateData).migrateToRequestedHost = iVar2;
         }
       }
       else {
@@ -3730,12 +3746,12 @@ void __cdecl PartyMigrate_AskArbitratorToChangeHost(PartyData *param_1,int param
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_AbortMakeHost(PartyData *param_1)
+void __cdecl PartyMigrate_AbortMakeHost(PartyData *party)
 
 {
-  if (-1 < (param_1->migrateData).migrateToRequestedHost) {
-    (param_1->migrateData).migrateActive = false;
-    PartyMigrate_ClearInternalData(param_1);
+  if (-1 < (party->migrateData).migrateToRequestedHost) {
+    (party->migrateData).migrateActive = false;
+    PartyMigrate_ClearInternalData(party);
     return;
   }
   return;
@@ -3753,28 +3769,28 @@ void __cdecl PartyMigrate_AbortMakeHost(PartyData *param_1)
 
 void __cdecl
 PartyMigrate_HandleFindBestCommand
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   netadr_t local_58 [2];
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x97c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  local_58[0].type = param_3->type;
-  local_58[0].ip[0] = param_3->ip[0];
-  local_58[0].ip[1] = param_3->ip[1];
-  local_58[0].ip[2] = param_3->ip[2];
-  local_58[0].ip[3] = param_3->ip[3];
-  local_58[0].port = param_3->port;
-  local_58[0].flags = param_3->flags;
-  local_58[0].localNetID = param_3->localNetID;
-  local_58[0]._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_58[0].addrHandleIndex = param_3->addrHandleIndex;
+  local_58[0].type = from->type;
+  local_58[0].ip[0] = from->ip[0];
+  local_58[0].ip[1] = from->ip[1];
+  local_58[0].ip[2] = from->ip[2];
+  local_58[0].ip[3] = from->ip[3];
+  local_58[0].port = from->port;
+  local_58[0].flags = from->flags;
+  local_58[0].localNetID = from->localNetID;
+  local_58[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_58[0].addrHandleIndex = from->addrHandleIndex;
   iVar2 = NET_IsLocalAddress(local_58);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3782,49 +3798,50 @@ PartyMigrate_HandleFindBestCommand
                        ASSERT_TYPE_ASSERT,"(!NET_IsLocalAddress( from ))",
                        "%s\n\tSent a findBest message to ourself");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
     Com_PrintError(0x19,"[%s] Received a findBest message as a host\n");
     return;
   }
-  if (param_1->inParty != 0) {
+  if (party->inParty != 0) {
     bVar1 = NetConnection::operator==
-                      ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                      ((party->currentHost).connections + (int)mainActiveClient->localClientNum,from
+                      );
     if (bVar1) {
-      iVar2 = PartyMigrate_HostMigrationEnabled(param_1);
+      iVar2 = PartyMigrate_HostMigrationEnabled(party);
       if (iVar2 == 0) {
         Com_Printf(0x19,
                    "[%s] Host told us to find the best host but host migration is not enabled.\n");
         return;
       }
-      iVar2 = PartyMigrate_MigrateActive(param_1);
+      iVar2 = PartyMigrate_MigrateActive(party);
       if (iVar2 != 0) {
         Com_Printf(0x19,"[%s] Host told us to find the best host but we\'re already migrating.\n");
         return;
       }
       iVar2 = Cmd_ArgInt(1);
-      if (iVar2 == (param_1->migrateData).indexBits) {
-        iVar2 = MSG_ReadBit(param_4);
+      if (iVar2 == (party->migrateData).indexBits) {
+        iVar2 = MSG_ReadBit(msg);
         s_shouldLogHostSelection = iVar2 != 0;
         if (iVar2 != 0) {
-          s_hostSelectionLoggingData.migrationID = MSG_ReadInt64(param_4);
+          s_hostSelectionLoggingData.migrationID = MSG_ReadInt64(msg);
           s_hostSelectionLoggingData.cause = '\0';
         }
         Com_Printf(0x19,"[%s] Host told us to find the best host. Index bits are %i\n");
-        PartyMigrate_StartTimeout(param_1);
-        PartyMigrate_StartNegotiation(param_1,param_2);
-        PartyMigrate_CheckNegotiationDisconnect(param_1,param_2);
+        PartyMigrate_StartTimeout(party);
+        PartyMigrate_StartNegotiation(party,mainActiveClient);
+        PartyMigrate_CheckNegotiationDisconnect(party,mainActiveClient);
       }
       else {
-        local_58[0].addrHandleIndex = param_3->addrHandleIndex;
-        local_58[0].type = param_3->type;
-        local_58[0].ip[0] = param_3->ip[0];
-        local_58[0].ip[1] = param_3->ip[1];
-        local_58[0].ip[2] = param_3->ip[2];
-        local_58[0].ip[3] = param_3->ip[3];
-        local_58[0].port = param_3->port;
-        local_58[0].flags = param_3->flags;
-        local_58[0].localNetID = param_3->localNetID;
-        local_58[0]._13_3_ = *(undefined3 *)&param_3->field_0xd;
+        local_58[0].addrHandleIndex = from->addrHandleIndex;
+        local_58[0].type = from->type;
+        local_58[0].ip[0] = from->ip[0];
+        local_58[0].ip[1] = from->ip[1];
+        local_58[0].ip[2] = from->ip[2];
+        local_58[0].ip[3] = from->ip[3];
+        local_58[0].port = from->port;
+        local_58[0].flags = from->flags;
+        local_58[0].localNetID = from->localNetID;
+        local_58[0]._13_3_ = *(undefined3 *)&from->field_0xd;
         NET_AdrToString(local_58);
         Com_Printf(0x19,
                    "[%s] Received stale findBest msg (index %i) from host at %s - current indexBits are %i\n"
@@ -3848,11 +3865,11 @@ PartyMigrate_HandleFindBestCommand
 
 void __cdecl
 PartyMigrate_ExecMigrateToRequest
-          (PartyData *param_1,PartyActiveClient *param_2,MigrateToRequest *param_3)
+          (PartyData *party,PartyActiveClient *mainActiveClient,MigrateToRequest *req)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *fmt;
   undefined1 auStackY_b8 [32];
   XUID local_68;
   MigrationHostInfo local_60;
@@ -3860,24 +3877,24 @@ PartyMigrate_ExecMigrateToRequest
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
   XUID::XUID(&local_60.xuid);
-  local_68.m_id = (param_3->newHostXuid).m_id;
-  if (param_1 == (PartyData *)0x0) {
+  local_68.m_id = (req->newHostXuid).m_id;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x9b2,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (199 < (uint)param_3->newHost) {
+  if (199 < (uint)req->newHost) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x9b3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( newHostNum ) < (unsigned)( 200 )",
                        "newHostNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if ((param_1->migrateData).cachedNewHostInfo != false) {
-    if ((param_1->migrateData).newHostInfo.inGameMigration == param_3->isInGameMigration) {
-      if ((param_1->migrateData).newHostInfo.clientNum == param_3->newHost) {
-        bVar1 = XUID::operator!=(&(param_1->migrateData).newHostInfo.xuid,&local_68);
+  if ((party->migrateData).cachedNewHostInfo != false) {
+    if ((party->migrateData).newHostInfo.inGameMigration == req->isInGameMigration) {
+      if ((party->migrateData).newHostInfo.clientNum == req->newHost) {
+        bVar1 = XUID::operator!=(&(party->migrateData).newHostInfo.xuid,&local_68);
         if (!bVar1) {
-          if ((param_1->migrateData).newHostInfo.clientNum == -1) {
+          if ((party->migrateData).newHostInfo.clientNum == -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0x9ca,ASSERT_TYPE_ASSERT,
@@ -3887,23 +3904,23 @@ PartyMigrate_ExecMigrateToRequest
           Com_Printf(0x19,
                      "[%s] PartyMigrate - HasValidNewHostInfo - We have cached the new host info, standing by for full migration.\n"
                     );
-          local_60.clientNum = (param_1->migrateData).newHostInfo.clientNum;
-          XUID::operator=(&local_60.xuid,&(param_1->migrateData).newHostInfo.xuid);
+          local_60.clientNum = (party->migrateData).newHostInfo.clientNum;
+          XUID::operator=(&local_60.xuid,&(party->migrateData).newHostInfo.xuid);
           local_60.netAddr.addrHandleIndex =
-               (param_1->migrateData).newHostInfo.netAddr.addrHandleIndex;
-          local_60.netAddr.type = (param_1->migrateData).newHostInfo.netAddr.type;
-          local_60.netAddr.ip[0] = (param_1->migrateData).newHostInfo.netAddr.ip[0];
-          local_60.netAddr.ip[1] = (param_1->migrateData).newHostInfo.netAddr.ip[1];
-          local_60.netAddr.ip[2] = (param_1->migrateData).newHostInfo.netAddr.ip[2];
-          local_60.netAddr.ip[3] = (param_1->migrateData).newHostInfo.netAddr.ip[3];
-          local_60.netAddr.port = (param_1->migrateData).newHostInfo.netAddr.port;
-          local_60.netAddr.flags = (param_1->migrateData).newHostInfo.netAddr.flags;
-          local_60.netAddr.localNetID = (param_1->migrateData).newHostInfo.netAddr.localNetID;
+               (party->migrateData).newHostInfo.netAddr.addrHandleIndex;
+          local_60.netAddr.type = (party->migrateData).newHostInfo.netAddr.type;
+          local_60.netAddr.ip[0] = (party->migrateData).newHostInfo.netAddr.ip[0];
+          local_60.netAddr.ip[1] = (party->migrateData).newHostInfo.netAddr.ip[1];
+          local_60.netAddr.ip[2] = (party->migrateData).newHostInfo.netAddr.ip[2];
+          local_60.netAddr.ip[3] = (party->migrateData).newHostInfo.netAddr.ip[3];
+          local_60.netAddr.port = (party->migrateData).newHostInfo.netAddr.port;
+          local_60.netAddr.flags = (party->migrateData).newHostInfo.netAddr.flags;
+          local_60.netAddr.localNetID = (party->migrateData).newHostInfo.netAddr.localNetID;
           local_60.netAddr._13_3_ =
-               *(undefined3 *)&(param_1->migrateData).newHostInfo.netAddr.field_0xd;
-          local_60.inGameMigration = (param_1->migrateData).newHostInfo.inGameMigration;
-          local_60.claimedArbitratorNum = (param_1->migrateData).newHostInfo.claimedArbitratorNum;
-          local_60.migrationBits = (param_1->migrateData).newHostInfo.migrationBits;
+               *(undefined3 *)&(party->migrateData).newHostInfo.netAddr.field_0xd;
+          local_60.inGameMigration = (party->migrateData).newHostInfo.inGameMigration;
+          local_60.claimedArbitratorNum = (party->migrateData).newHostInfo.claimedArbitratorNum;
+          local_60.migrationBits = (party->migrateData).newHostInfo.migrationBits;
           if (local_60.clientNum == -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
@@ -3913,39 +3930,39 @@ PartyMigrate_ExecMigrateToRequest
           goto LAB_14117a2f5;
         }
         XUID::ToDevString(&local_68);
-        XUID::ToDevString(&(param_1->migrateData).newHostInfo.xuid);
+        XUID::ToDevString(&(party->migrateData).newHostInfo.xuid);
         Com_Printf(0x19,
                    "[%s] PartyMigrate - HasValidNewHostInfo - We have cached the new host info, but the xuid does not match. %s vs %s.\n"
                   );
         goto LAB_14117a2ed;
       }
-      pcVar2 = 
+      fmt = 
       "[%s] PartyMigrate - HasValidNewHostInfo - We have cached the new host info, but the host num does not match. %i vs %i.\n"
       ;
     }
     else {
-      pcVar2 = 
+      fmt = 
       "[%s] PartyMigrate - HasValidNewHostInfo - We have cached the new host info, but inGameMigration does not match. %i vs %i.\n"
       ;
     }
-    Com_Printf(0x19,pcVar2);
+    Com_Printf(0x19,fmt);
   }
 LAB_14117a2ed:
   local_60.clientNum = -1;
 LAB_14117a2f5:
   Com_Printf(0x19,"[%s] PartyMigrate - Processing newHost type %i\n");
   PartyMigrate_StartMigrationFromMessage
-            (param_1,param_2,param_3->newHost,param_3->migrateFlags,param_3->isInGameMigration);
+            (party,mainActiveClient,req->newHost,req->migrateFlags,req->isInGameMigration);
   if (local_60.clientNum != -1) {
     Com_Printf(0x19,"[%s] PartyMigrate - Processing newHost session from cached info.\n");
-    if ((param_1->migrateData).cachedNewHostInfo != false) {
+    if ((party->migrateData).cachedNewHostInfo != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x9e7,
                          ASSERT_TYPE_ASSERT,"(!party->migrateData.cachedNewHostInfo)",
                          "%s\n\tNew host info data should be cleared out when calling PartyMigrate_StartMigrationFromMessage"
                         );
     }
-    PartyMigrate_MigrateToNewSession(param_1,param_2,&local_60,1);
+    PartyMigrate_MigrateToNewSession(party,mainActiveClient,&local_60,1);
   }
   return;
 }
@@ -3959,7 +3976,7 @@ LAB_14117a2f5:
 
 void __cdecl
 PartyMigrate_HandleToMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -3967,60 +3984,60 @@ PartyMigrate_HandleToMsg
   int iVar3;
   clientMigState_t cVar4;
   long64 lVar5;
-  XUID XVar6;
-  char *pcVar7;
-  LocalClientNum_t LVar8;
+  XUID xuid;
+  char *fmt;
+  LocalClientNum_t localClientNum;
   netadr_t local_88;
   MigrateToRequest local_68;
   
   XUID::XUID(&local_68.newHostXuid);
   XUID::XUID(&local_68.senderXUID);
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_Printf(0x19,"[%s] Got migrateto request for a party type that we\'re not in (%s)\n");
     return;
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x9f8,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                        "( party->partyMembersBits ) = %i");
   }
-  lVar5 = MSG_ReadBits(param_4,2);
+  lVar5 = MSG_ReadBits(msg,2);
   iVar2 = truncate_cast<int,__int64>(lVar5);
-  lVar5 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+  lVar5 = MSG_ReadBits(msg,party->partyMembersBits);
   local_68.sender = truncate_cast<int,__int64>(lVar5);
-  lVar5 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+  lVar5 = MSG_ReadBits(msg,party->partyMembersBits);
   local_68.newHost = truncate_cast<int,__int64>(lVar5);
-  lVar5 = MSG_ReadBits(param_4,2);
+  lVar5 = MSG_ReadBits(msg,2);
   local_68.migrateFlags = truncate_cast<int,__int64>(lVar5);
-  lVar5 = MSG_ReadBits(param_4,1);
+  lVar5 = MSG_ReadBits(msg,1);
   iVar3 = truncate_cast<int,__int64>(lVar5);
-  LVar8 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   local_68.isInGameMigration = (int)(iVar3 == 1);
-  XUID::Deserialize(&local_68.newHostXuid,param_4);
-  if ((param_4->overflowed == 0) && (param_4->readcount == param_4->splitSize + param_4->cursize)) {
-    local_88.type = param_3->type;
-    local_88.ip[0] = param_3->ip[0];
-    local_88.ip[1] = param_3->ip[1];
-    local_88.ip[2] = param_3->ip[2];
-    local_88.ip[3] = param_3->ip[3];
-    local_88.port = param_3->port;
-    local_88.flags = param_3->flags;
-    local_88.localNetID = param_3->localNetID;
-    local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_88.addrHandleIndex = param_3->addrHandleIndex;
-    iVar3 = Party_FindFirstMemberAtAddr(param_1,&local_88);
+  XUID::Deserialize(&local_68.newHostXuid,msg);
+  if ((msg->overflowed == 0) && (msg->readcount == msg->splitSize + msg->cursize)) {
+    local_88.type = from->type;
+    local_88.ip[0] = from->ip[0];
+    local_88.ip[1] = from->ip[1];
+    local_88.ip[2] = from->ip[2];
+    local_88.ip[3] = from->ip[3];
+    local_88.port = from->port;
+    local_88.flags = from->flags;
+    local_88.localNetID = from->localNetID;
+    local_88._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_88.addrHandleIndex = from->addrHandleIndex;
+    iVar3 = Party_FindFirstMemberAtAddr(party,&local_88);
     if (iVar3 < 0) {
-      local_88.type = param_3->type;
-      local_88.ip[0] = param_3->ip[0];
-      local_88.ip[1] = param_3->ip[1];
-      local_88.ip[2] = param_3->ip[2];
-      local_88.ip[3] = param_3->ip[3];
-      local_88.port = param_3->port;
-      local_88.flags = param_3->flags;
-      local_88.localNetID = param_3->localNetID;
-      local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_88.addrHandleIndex = param_3->addrHandleIndex;
+      local_88.type = from->type;
+      local_88.ip[0] = from->ip[0];
+      local_88.ip[1] = from->ip[1];
+      local_88.ip[2] = from->ip[2];
+      local_88.ip[3] = from->ip[3];
+      local_88.port = from->port;
+      local_88.flags = from->flags;
+      local_88.localNetID = from->localNetID;
+      local_88._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_88.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_88);
       Com_Printf(0x19,
                  "[%s] Got migrateto msg but we don\'t know who it\'s from. They claim to be client %i from %s\n"
@@ -4029,18 +4046,18 @@ PartyMigrate_HandleToMsg
     }
     if (-1 < local_68.sender) {
       if (local_68.isInGameMigration == 0) {
-        iVar3 = PartyMigrate_GetArbitratorClientNum(param_1,0);
+        iVar3 = PartyMigrate_GetArbitratorClientNum(party,0);
         if (iVar3 != local_68.sender) {
-          local_88.addrHandleIndex = param_3->addrHandleIndex;
-          local_88.type = param_3->type;
-          local_88.ip[0] = param_3->ip[0];
-          local_88.ip[1] = param_3->ip[1];
-          local_88.ip[2] = param_3->ip[2];
-          local_88.ip[3] = param_3->ip[3];
-          local_88.port = param_3->port;
-          local_88.flags = param_3->flags;
-          local_88.localNetID = param_3->localNetID;
-          local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
+          local_88.addrHandleIndex = from->addrHandleIndex;
+          local_88.type = from->type;
+          local_88.ip[0] = from->ip[0];
+          local_88.ip[1] = from->ip[1];
+          local_88.ip[2] = from->ip[2];
+          local_88.ip[3] = from->ip[3];
+          local_88.port = from->port;
+          local_88.flags = from->flags;
+          local_88.localNetID = from->localNetID;
+          local_88._13_3_ = *(undefined3 *)&from->field_0xd;
           NET_AdrToString(&local_88);
           Com_PrintWarning(0x19,
                            "[%s] Received a lobby migrateto msg from someone other than the arbitrator (arb %i (cached %i) != sender %i) from %s\n"
@@ -4049,20 +4066,20 @@ PartyMigrate_HandleToMsg
         }
       }
       else {
-        iVar3 = Party_AreWeServer(param_1);
+        iVar3 = Party_AreWeServer(party);
         if (iVar3 == 0) {
-          iVar3 = Party_PacketIsFromHost(param_1,param_2->localClientNum,param_3);
+          iVar3 = Party_PacketIsFromHost(party,mainActiveClient->localClientNum,from);
           if (iVar3 == 0) {
-            local_88.type = param_3->type;
-            local_88.ip[0] = param_3->ip[0];
-            local_88.ip[1] = param_3->ip[1];
-            local_88.ip[2] = param_3->ip[2];
-            local_88.ip[3] = param_3->ip[3];
-            local_88.port = param_3->port;
-            local_88.flags = param_3->flags;
-            local_88.localNetID = param_3->localNetID;
-            local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
-            local_88.addrHandleIndex = param_3->addrHandleIndex;
+            local_88.type = from->type;
+            local_88.ip[0] = from->ip[0];
+            local_88.ip[1] = from->ip[1];
+            local_88.ip[2] = from->ip[2];
+            local_88.ip[3] = from->ip[3];
+            local_88.port = from->port;
+            local_88.flags = from->flags;
+            local_88.localNetID = from->localNetID;
+            local_88._13_3_ = *(undefined3 *)&from->field_0xd;
+            local_88.addrHandleIndex = from->addrHandleIndex;
             NET_AdrToString(&local_88);
             Com_PrintWarning(0x19,
                              "[%s] Received an ingame migrateto msg from someone other than the server (%s)\n"
@@ -4077,7 +4094,7 @@ PartyMigrate_HandleToMsg
           return;
         }
       }
-      if (iVar2 != (param_1->migrateData).indexBits) {
+      if (iVar2 != (party->migrateData).indexBits) {
         Com_PrintWarning(0x19,"[%s] Got migrateto for old migrate index %i - current is %i\n");
         return;
       }
@@ -4085,41 +4102,41 @@ PartyMigrate_HandleToMsg
         Com_PrintError(0x19,"[%s] Got migrateto for invalid clientNum %i\n");
         return;
       }
-      iVar2 = Party_IsMemberIndexDataAvailable(param_1,local_68.newHost);
+      iVar2 = Party_IsMemberIndexDataAvailable(party,local_68.newHost);
       if (iVar2 == 0) {
         Com_PrintError(0x19,
                        "[%s] Got migrateto for invalid clientNum %i - there isn\'t an active player with that clientNum\n"
                       );
         return;
       }
-      bVar1 = XUID::operator!=(&param_1->partyMembers[local_68.newHost].playerUID,
+      bVar1 = XUID::operator!=(&party->partyMembers[local_68.newHost].playerUID,
                                &local_68.newHostXuid);
       if (bVar1) {
-        XUID::ToDevString(&param_1->partyMembers[local_68.newHost].playerUID);
+        XUID::ToDevString(&party->partyMembers[local_68.newHost].playerUID);
         XUID::ToDevString(&local_68.newHostXuid);
         Com_PrintError(0x19,
                        "[%s] Got migrateto for clientNum %i, XUID %s - but clientNum %i has XUID %s\n"
                       );
         return;
       }
-      Party_GetMemberName(param_1,local_68.newHost);
-      local_88.addrHandleIndex = param_3->addrHandleIndex;
-      local_88.type = param_3->type;
-      local_88.ip[0] = param_3->ip[0];
-      local_88.ip[1] = param_3->ip[1];
-      local_88.ip[2] = param_3->ip[2];
-      local_88.ip[3] = param_3->ip[3];
-      local_88.port = param_3->port;
-      local_88.flags = param_3->flags;
-      local_88.localNetID = param_3->localNetID;
-      local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
+      Party_GetMemberName(party,local_68.newHost);
+      local_88.addrHandleIndex = from->addrHandleIndex;
+      local_88.type = from->type;
+      local_88.ip[0] = from->ip[0];
+      local_88.ip[1] = from->ip[1];
+      local_88.ip[2] = from->ip[2];
+      local_88.ip[3] = from->ip[3];
+      local_88.port = from->port;
+      local_88.flags = from->flags;
+      local_88.localNetID = from->localNetID;
+      local_88._13_3_ = *(undefined3 *)&from->field_0xd;
       NET_AdrToString(&local_88);
       Com_Printf(0x19,
                  "[%s] PartyMigrate - Host/arbitrator (%s) told us to migrate party %s to client %i %s\n"
                 );
       if (local_68.isInGameMigration == 0) {
         bVar1 = Lobby_IsInRunningLobby();
-        if ((!bVar1) && (iVar2 = Party_IsInGameLobbyMigrationAllowed(param_1), iVar2 == 0)) {
+        if ((!bVar1) && (iVar2 = Party_IsInGameLobbyMigrationAllowed(party), iVar2 == 0)) {
           Com_PrintError(0x19,
                          "[%s] Got migrateto request for an out-of-game migration that was not for a private party, and we are not in a running lobby.\n"
                         );
@@ -4127,16 +4144,16 @@ PartyMigrate_HandleToMsg
         }
       }
       else {
-        bVar1 = Party_IsGameLobby(param_1);
+        bVar1 = Party_IsGameLobby(party);
         if (!bVar1) {
           Com_PrintError(0x19,
                          "[%s] Got migrateto request for an in-game migration that was not the game lobby\n"
                         );
           return;
         }
-        iVar2 = Party_IsRunning(param_1);
+        iVar2 = Party_IsRunning(party);
         if (iVar2 != 0) {
-          iVar2 = Party_IsServerRunning(param_1);
+          iVar2 = Party_IsServerRunning(party);
           if (iVar2 == 0) {
             Com_PrintError(0x19,
                            "[%s] Got migrateto request for an in-game migration but the lobby is running\n"
@@ -4150,54 +4167,54 @@ PartyMigrate_HandleToMsg
         }
       }
       if (local_68.isInGameMigration != 0) {
-        cVar4 = CL_GetLocalClientMigrationState(param_2->localClientNum);
+        cVar4 = CL_GetLocalClientMigrationState(mainActiveClient->localClientNum);
         if (cVar4 != CMSTATE_OLDHOSTLEAVING) {
-          CL_GetLocalClientMigrationState(param_2->localClientNum);
+          CL_GetLocalClientMigrationState(mainActiveClient->localClientNum);
           Com_Printf(0x19,"[%s] Received migrateto message.  Wrong migration state %i.\n");
           return;
         }
         do {
-          bVar1 = CL_IsLocalClientActive(LVar8);
+          bVar1 = CL_IsLocalClientActive(localClientNum);
           if (bVar1) {
-            Migration_SendMigrateToAck(LVar8);
-            CL_SetVerboseMigrationState(LVar8,MVSTATE_MIGRATING,local_68.newHost,0);
+            Migration_SendMigrateToAck(localClientNum);
+            CL_SetVerboseMigrationState(localClientNum,MVSTATE_MIGRATING,local_68.newHost,0);
           }
-          LVar8 = LVar8 + LOCAL_CLIENT_1;
-        } while ((int)LVar8 < 2);
+          localClientNum = localClientNum + LOCAL_CLIENT_1;
+        } while ((int)localClientNum < 2);
       }
-      XVar6 = Party_GetXuid((PartyData *)&stack0xffffffffffffffc0,(int)param_1);
-      XUID::operator=(&local_68.senderXUID,(XUID *)XVar6.m_id);
-      PartyMigrate_ExecMigrateToRequest(param_1,param_2,&local_68);
+      xuid = Party_GetXuid((PartyData *)&stack0xffffffffffffffc0,(int)party);
+      XUID::operator=(&local_68.senderXUID,(XUID *)xuid.m_id);
+      PartyMigrate_ExecMigrateToRequest(party,mainActiveClient,&local_68);
       return;
     }
-    local_88.type = param_3->type;
-    local_88.ip[0] = param_3->ip[0];
-    local_88.ip[1] = param_3->ip[1];
-    local_88.ip[2] = param_3->ip[2];
-    local_88.ip[3] = param_3->ip[3];
-    local_88.port = param_3->port;
-    local_88.flags = param_3->flags;
-    local_88.localNetID = param_3->localNetID;
-    local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_88.addrHandleIndex = param_3->addrHandleIndex;
+    local_88.type = from->type;
+    local_88.ip[0] = from->ip[0];
+    local_88.ip[1] = from->ip[1];
+    local_88.ip[2] = from->ip[2];
+    local_88.ip[3] = from->ip[3];
+    local_88.port = from->port;
+    local_88.flags = from->flags;
+    local_88.localNetID = from->localNetID;
+    local_88._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_88.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_88);
-    pcVar7 = "[%s] Got stray migrateto msg with invalid sender client num from %s.\n";
+    fmt = "[%s] Got stray migrateto msg with invalid sender client num from %s.\n";
   }
   else {
-    local_88.type = param_3->type;
-    local_88.ip[0] = param_3->ip[0];
-    local_88.ip[1] = param_3->ip[1];
-    local_88.ip[2] = param_3->ip[2];
-    local_88.ip[3] = param_3->ip[3];
-    local_88.port = param_3->port;
-    local_88.flags = param_3->flags;
-    local_88.localNetID = param_3->localNetID;
-    local_88._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_88.addrHandleIndex = param_3->addrHandleIndex;
+    local_88.type = from->type;
+    local_88.ip[0] = from->ip[0];
+    local_88.ip[1] = from->ip[1];
+    local_88.ip[2] = from->ip[2];
+    local_88.ip[3] = from->ip[3];
+    local_88.port = from->port;
+    local_88.flags = from->flags;
+    local_88.localNetID = from->localNetID;
+    local_88._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_88.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_88);
-    pcVar7 = "[%s] Got migrateto msg with invalid payload from %s\n";
+    fmt = "[%s] Got migrateto msg with invalid payload from %s\n";
   }
-  Com_PrintError(0x19,pcVar7);
+  Com_PrintError(0x19,fmt);
   return;
 }
 
@@ -4211,27 +4228,27 @@ PartyMigrate_HandleToMsg
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PartyMigrate_HandleMigrationFailure(PartyData *param_1,int param_2)
+void __cdecl PartyMigrate_HandleMigrationFailure(PartyData *party,int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
   int iVar4;
-  LocalClientNum_t LVar5;
+  LocalClientNum_t localClientNum;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xa8a,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  local_res8 = Party_GetMainActiveClient(param_1,param_2);
-  iVar4 = Party_IsRunning(param_1);
+  local_res8 = Party_GetMainActiveClient(party,controllerIndex);
+  iVar4 = Party_IsRunning(party);
   if (iVar4 == 0) {
-    LVar5 = CL_Mgr_GetClientFromController(param_2);
-    bVar2 = Party_IsGameLobby(param_1);
-    bVar3 = CL_IsLocalClientActive(LVar5);
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar2 = Party_IsGameLobby(party);
+    bVar3 = CL_IsLocalClientActive(localClientNum);
     if (bVar2) {
       if (!bVar3) {
         Com_PrintError(0x19,
@@ -4261,7 +4278,7 @@ void __cdecl PartyMigrate_HandleMigrationFailure(PartyData *param_1,int param_2)
         LUI_OpenMenu(LOCAL_CLIENT_0,"youarehost",1,0,0);
       }
     }
-    Party_StopParty(param_1);
+    Party_StopParty(party);
   }
   else {
     bVar2 = Com_FrontEnd_IsInFrontEnd();
@@ -4275,10 +4292,9 @@ void __cdecl PartyMigrate_HandleMigrationFailure(PartyData *param_1,int param_2)
                            "%s\n\tDoing this while in-game is not likely to work as expected");
       }
     }
-    if (param_1->areWeHost == 0) {
-      PartyClient_DisconnectFromHost(param_1,&local_res8,"@LUA_MENU_MP/NOGOODHOST",1,MIGRATION_FAIL)
-      ;
-      bVar2 = Party_IsPrivateParty(param_1);
+    if (party->areWeHost == 0) {
+      PartyClient_DisconnectFromHost(party,&local_res8,"@LUA_MENU_MP/NOGOODHOST",1,MIGRATION_FAIL);
+      bVar2 = Party_IsPrivateParty(party);
       if (bVar2) {
         bVar2 = Com_FrontEnd_IsInFrontEnd();
         if (bVar2) {
@@ -4346,49 +4362,49 @@ void __cdecl PartyMigrate_HandleMigrationFailure(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_CancelMigration(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl PartyMigrate_CancelMigration(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint memberIndex;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xada,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar2 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar2 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xadc,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))","%s")
     ;
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xadd,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  (param_1->migrateData).migrateActive = false;
-  PartyMigrate_ClearInternalData(param_1);
-  uVar3 = Party_HostNum(param_1);
-  bVar1 = Party_IsMemberRegistered(param_1,uVar3);
+  (party->migrateData).migrateActive = false;
+  PartyMigrate_ClearInternalData(party);
+  memberIndex = Party_HostNum(party);
+  bVar1 = Party_IsMemberRegistered(party,memberIndex);
   if (bVar1) {
-    bVar1 = Party_IsMemberPresent(param_1,uVar3);
+    bVar1 = Party_IsMemberPresent(party,memberIndex);
     if (bVar1) {
       return;
     }
-    bVar1 = Party_IsPrivateParty(param_1);
-    if ((bVar1) && (iVar2 = Party_IsMemberIndexCommitted(param_1,uVar3), iVar2 != 0)) {
+    bVar1 = Party_IsPrivateParty(party);
+    if ((bVar1) && (iVar2 = Party_IsMemberIndexCommitted(party,memberIndex), iVar2 != 0)) {
       return;
     }
   }
   Com_Printf(0x19,
              "[%s] PartyMigrate - CancelMigrate - Migration failed, and host is gone, handling the error.\n"
             );
-  PartyMigrate_HandleMigrationFailure(param_1,param_2->localControllerIndex);
+  PartyMigrate_HandleMigrationFailure(party,mainActiveClient->localControllerIndex);
   return;
 }
 
@@ -4401,28 +4417,28 @@ void __cdecl PartyMigrate_CancelMigration(PartyData *param_1,PartyActiveClient *
 
 void __cdecl
 PartyMigrate_HandleNoMigrateMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   int iVar1;
   int iVar2;
   
   iVar1 = Cmd_ArgInt(1);
-  iVar2 = Party_InParty(param_1);
+  iVar2 = Party_InParty(party);
   if (iVar2 == 0) {
     Com_PrintError(0x19,"[%s] Got stray nomigrate msg\n");
     return;
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 == 0) {
     Com_DPrintf(0x19,"[%s] Got stray nomigrate msg, not currently migrating.\n");
     return;
   }
-  if (iVar1 != (param_1->migrateData).indexBits) {
+  if (iVar1 != (party->migrateData).indexBits) {
     Com_PrintError(0x19,"[%s] Got nomigrate for old migrate index %i - current is %i\n");
     return;
   }
-  iVar1 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar1 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb02,
@@ -4430,7 +4446,7 @@ PartyMigrate_HandleNoMigrateMsg
     ;
   }
   Com_Printf(0x19,"[%s] Got nomigrate message. Canceling migration.\n");
-  PartyMigrate_CancelMigration(param_1,param_2);
+  PartyMigrate_CancelMigration(party,mainActiveClient);
   return;
 }
 
@@ -4445,7 +4461,7 @@ PartyMigrate_HandleNoMigrateMsg
 
 void __cdecl
 PartyMigrate_HandleSessionInfoMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,netadr_t *from,msg_t *msg)
 
 {
   int iVar1;
@@ -4456,50 +4472,50 @@ PartyMigrate_HandleSessionInfoMsg
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
   XUID::XUID(&local_68.xuid);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb0d,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_Printf(0x19,
                "[%s] PartyMigrate - Received session info but we don\'t have a party to migrate.\n")
     ;
   }
   else {
-    if (param_1->partyMembersBits < 1) {
+    if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb15,
                          ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                          "( party->partyMembersBits ) = %i");
     }
-    local_68.netAddr.type = param_3->type;
-    local_68.netAddr.ip[0] = param_3->ip[0];
-    local_68.netAddr.ip[1] = param_3->ip[1];
-    local_68.netAddr.ip[2] = param_3->ip[2];
-    local_68.netAddr.ip[3] = param_3->ip[3];
-    local_68.netAddr.port = param_3->port;
-    local_68.netAddr.flags = param_3->flags;
-    local_68.netAddr.localNetID = param_3->localNetID;
-    local_68.netAddr._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_68.netAddr.addrHandleIndex = param_3->addrHandleIndex;
-    lVar2 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+    local_68.netAddr.type = from->type;
+    local_68.netAddr.ip[0] = from->ip[0];
+    local_68.netAddr.ip[1] = from->ip[1];
+    local_68.netAddr.ip[2] = from->ip[2];
+    local_68.netAddr.ip[3] = from->ip[3];
+    local_68.netAddr.port = from->port;
+    local_68.netAddr.flags = from->flags;
+    local_68.netAddr.localNetID = from->localNetID;
+    local_68.netAddr._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_68.netAddr.addrHandleIndex = from->addrHandleIndex;
+    lVar2 = MSG_ReadBits(msg,party->partyMembersBits);
     local_68.clientNum = truncate_cast<int,__int64>(lVar2);
-    MSG_ReadData(param_4,8,&local_68.xuid,8);
-    iVar1 = MSG_ReadByte(param_4);
+    MSG_ReadData(msg,8,&local_68.xuid,8);
+    iVar1 = MSG_ReadByte(msg);
     local_68.inGameMigration = (int)(iVar1 == 1);
     if (iVar1 == 1) {
       local_68.migrationBits = 0;
       local_68.claimedArbitratorNum = -1;
     }
     else {
-      lVar2 = MSG_ReadBits(param_4,2);
+      lVar2 = MSG_ReadBits(msg,2);
       local_68.migrationBits = truncate_cast<int,__int64>(lVar2);
-      lVar2 = MSG_ReadBits(param_4,param_1->partyMembersBits);
+      lVar2 = MSG_ReadBits(msg,party->partyMembersBits);
       local_68.claimedArbitratorNum = truncate_cast<int,__int64>(lVar2);
     }
-    if (param_4->overflowed == 0) {
-      PartyMigrate_MigrateToNewSession(param_1,param_2,&local_68,0);
+    if (msg->overflowed == 0) {
+      PartyMigrate_MigrateToNewSession(party,mainActiveClient,&local_68,0);
     }
     else {
       Com_Printf(0x19,"[%s] PartyMigrate - Ignoring badly formatted sessInfo message\n");
@@ -4515,11 +4531,11 @@ PartyMigrate_HandleSessionInfoMsg
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_DebugEnd(PartyData *param_1)
+void __cdecl PartyMigrate_DebugEnd(PartyData *party)
 
 {
-  if ((param_1->migrateData).migrateActive == false) {
-    Party_DumpInfo(param_1,"PartyMigrate_DebugEnd");
+  if ((party->migrateData).migrateActive == false) {
+    Party_DumpInfo(party,"PartyMigrate_DebugEnd");
     Com_Printf(0x19,"[%s] --- Migration took %ums ---\n");
     return;
   }
@@ -4533,26 +4549,26 @@ void __cdecl PartyMigrate_DebugEnd(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_MigrateLocalClients(PartyData *param_1)
+void __cdecl PartyMigrate_MigrateLocalClients(PartyData *party)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_IsLocalClientActive(LVar2);
+    bVar1 = CL_IsLocalClientActive(localClientNum);
     if (bVar1) {
-      bVar1 = Session_IsValid(param_1->session);
+      bVar1 = Session_IsValid(party->session);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb48
                            ,ASSERT_TYPE_ASSERT,"(Session_IsValid( party->session ))","%s");
       }
-      CL_Migrate(LVar2,&(param_1->session->dyn).sessionInfo);
+      CL_Migrate(localClientNum,&(party->session->dyn).sessionInfo);
     }
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-  } while ((int)LVar2 < 2);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   return;
 }
 
@@ -4566,52 +4582,53 @@ void __cdecl PartyMigrate_MigrateLocalClients(PartyData *param_1)
 
 void __cdecl
 PartyMigrate_MigrateToNewSession
-          (PartyData *param_1,PartyActiveClient *param_2,MigrationHostInfo *param_3,int param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,MigrationHostInfo *newHostInfo,
+          int isUsingHostInfoCache)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
   clientMigState_t cVar4;
-  char *pcVar5;
-  uint uVar6;
+  char *value;
+  uint newHost;
   netadr_t local_48;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb51,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb52,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (param_3 == (MigrationHostInfo *)0x0) {
+  if (newHostInfo == (MigrationHostInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb53,
                        ASSERT_TYPE_ASSERT,"(newHostInfo)","%s");
   }
-  XUID::ToDevString(&param_3->xuid);
-  local_48.addrHandleIndex = (param_3->netAddr).addrHandleIndex;
-  local_48.type = (param_3->netAddr).type;
-  local_48.ip[0] = (param_3->netAddr).ip[0];
-  local_48.ip[1] = (param_3->netAddr).ip[1];
-  local_48.ip[2] = (param_3->netAddr).ip[2];
-  local_48.ip[3] = (param_3->netAddr).ip[3];
-  local_48.port = (param_3->netAddr).port;
-  local_48.flags = (param_3->netAddr).flags;
-  local_48.localNetID = (param_3->netAddr).localNetID;
-  local_48._13_3_ = *(undefined3 *)&(param_3->netAddr).field_0xd;
+  XUID::ToDevString(&newHostInfo->xuid);
+  local_48.addrHandleIndex = (newHostInfo->netAddr).addrHandleIndex;
+  local_48.type = (newHostInfo->netAddr).type;
+  local_48.ip[0] = (newHostInfo->netAddr).ip[0];
+  local_48.ip[1] = (newHostInfo->netAddr).ip[1];
+  local_48.ip[2] = (newHostInfo->netAddr).ip[2];
+  local_48.ip[3] = (newHostInfo->netAddr).ip[3];
+  local_48.port = (newHostInfo->netAddr).port;
+  local_48.flags = (newHostInfo->netAddr).flags;
+  local_48.localNetID = (newHostInfo->netAddr).localNetID;
+  local_48._13_3_ = *(undefined3 *)&(newHostInfo->netAddr).field_0xd;
   NET_AdrToString(&local_48);
   Com_Printf(0x19,
              "[%s] PartyMigrate - MigrateToNewSession - Received sessinfo message from %s. (%i / %s)\n"
             );
-  bVar1 = Session_IsValid(param_1->session);
+  bVar1 = Session_IsValid(party->session);
   if (bVar1) {
-    uVar2 = Party_FindMemberByXUID_AllowNotPresent(param_1,(XUID)(param_3->xuid).m_id);
-    if (param_3->clientNum == uVar2) {
-      if (199 < (uint)param_3->clientNum) {
+    uVar2 = Party_FindMemberByXUID_AllowNotPresent(party,(XUID)(newHostInfo->xuid).m_id);
+    if (newHostInfo->clientNum == uVar2) {
+      if (199 < (uint)newHostInfo->clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xb64
                            ,ASSERT_TYPE_ASSERT,
@@ -4619,41 +4636,41 @@ PartyMigrate_MigrateToNewSession
                            "newHostInfo->clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                           );
       }
-      bVar1 = Party_IsHost(param_1,param_3->clientNum);
+      bVar1 = Party_IsHost(party,newHostInfo->clientNum);
       if (bVar1) {
-        Party_GetMemberName(param_1,param_3->clientNum);
+        Party_GetMemberName(party,newHostInfo->clientNum);
         Com_Printf(0x19,
                    "[%s] Ignoring new session info because newHost is %i (%s), which is already the host (probably duplicate)\n"
                   );
       }
       else {
-        iVar3 = Party_IsMemberLocalPlayer(param_1,param_3->clientNum);
+        iVar3 = Party_IsMemberLocalPlayer(party,newHostInfo->clientNum);
         if (iVar3 == 0) {
-          if (param_3->inGameMigration == 0) {
-            iVar3 = PartyMigrate_MigrateActive(param_1);
+          if (newHostInfo->inGameMigration == 0) {
+            iVar3 = PartyMigrate_MigrateActive(party);
             if (iVar3 == 0) {
-              iVar3 = Party_IsRunning(param_1);
-              if ((iVar3 == 0) && (iVar3 = Party_IsInGameLobbyMigrationAllowed(param_1), iVar3 == 0)
-                 ) {
+              iVar3 = Party_IsRunning(party);
+              if ((iVar3 == 0) && (iVar3 = Party_IsInGameLobbyMigrationAllowed(party), iVar3 == 0))
+              {
                 Com_Printf(0x19,
                            "[%s] PartyMigrate - Ignoring new party/lobby session info because a party migration is not active and the game is running.\n"
                           );
                 return;
               }
-              if (param_3->migrationBits != (param_1->migrateData).indexBits) {
+              if (newHostInfo->migrationBits != (party->migrateData).indexBits) {
                 Com_Printf(0x19,
                            "[%s] PartyMigrate - Ignoring new party/lobby session info because a party migration is not active and the index bits don\'t match (theirs %i vs ours %i)\n"
                           );
                 return;
               }
-              iVar3 = PartyMigrate_GetArbitratorClientNum(param_1,0);
-              if (iVar3 != param_3->claimedArbitratorNum) {
+              iVar3 = PartyMigrate_GetArbitratorClientNum(party,0);
+              if (iVar3 != newHostInfo->claimedArbitratorNum) {
                 Com_Printf(0x19,
                            "[%s] PartyMigrate - Ignoring new party/lobby session info because a party migration is not active and their arbitrator does not match ours (theirs %i vs ours %i).\n"
                           );
                 return;
               }
-              if (-1 < (param_1->migrateData).expectedNewHost) {
+              if (-1 < (party->migrateData).expectedNewHost) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                    ,0xbaf,ASSERT_TYPE_ASSERT,
@@ -4663,8 +4680,9 @@ PartyMigrate_MigrateToNewSession
               Com_Printf(0x19,
                          "[%s] PartyMigrate - Received sessInfo message while the migration is inactive, will start a new migration (we may have missed the migrateTo message).\n"
                         );
-              PartyMigrate_StartMigrationFromMessage(param_1,param_2,param_3->clientNum,0,0);
-              if ((param_1->migrateData).expectedNewHost != param_3->clientNum) {
+              PartyMigrate_StartMigrationFromMessage
+                        (party,mainActiveClient,newHostInfo->clientNum,0,0);
+              if ((party->migrateData).expectedNewHost != newHostInfo->clientNum) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                    ,0xbb3,ASSERT_TYPE_ASSERT,
@@ -4672,25 +4690,25 @@ PartyMigrate_MigrateToNewSession
                                    ,"%s == %s\n\t%i, %i");
               }
             }
-            iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
+            iVar3 = PartyMigrate_IsGameServerHostMigration(party);
             if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                  ,0xbb6,ASSERT_TYPE_ASSERT,
                                  "(!PartyMigrate_IsGameServerHostMigration( party ))","%s");
             }
-            uVar2 = (param_1->migrateData).expectedNewHost;
+            uVar2 = (party->migrateData).expectedNewHost;
             if ((int)uVar2 < 0) {
               Com_Printf(0x19,
                          "[%s] Received session info but the expected new host has not been set; it is probably the arbitrator and we didn\'t get the HostTo message yet. Proceeding anyway.\n"
                         );
-              uVar6 = param_3->clientNum;
+              newHost = newHostInfo->clientNum;
             }
             else {
-              uVar6 = param_3->clientNum;
-              if (uVar2 != uVar6) {
+              newHost = newHostInfo->clientNum;
+              if (uVar2 != newHost) {
                 if (uVar2 < 200) {
-                  XUID::ToDevString(&param_3->xuid);
+                  XUID::ToDevString(&newHostInfo->xuid);
                   Com_Printf(0x19,
                              "[%s] Ignoring new party/lobby session info because newHost %i (xuid %s) does not match expected new host %i\n"
                             );
@@ -4707,18 +4725,19 @@ PartyMigrate_MigrateToNewSession
             }
           }
           else {
-            iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
+            iVar3 = PartyMigrate_IsGameServerHostMigration(party);
             if (iVar3 == 0) {
               Com_Printf(0x19,
                          "[%s] PartyMigrate - Ignoring new game session info because we are currently processing an out-of-game migration.\n"
                         );
               return;
             }
-            cVar4 = CL_GetLocalClientMigrationState(param_2->localClientNum);
+            cVar4 = CL_GetLocalClientMigrationState(mainActiveClient->localClientNum);
             if (cVar4 != CMSTATE_LIMBO) {
               if (((cVar4 == CMSTATE_OLDHOSTLEAVING) &&
-                  ((param_1->migrateData).cachedNewHostInfo == false)) && (param_4 == 0)) {
-                if ((param_1->migrateData).expectedNewHost != -1) {
+                  ((party->migrateData).cachedNewHostInfo == false)) && (isUsingHostInfoCache == 0))
+              {
+                if ((party->migrateData).expectedNewHost != -1) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                      ,0xb7f,ASSERT_TYPE_ASSERT,
@@ -4728,8 +4747,8 @@ PartyMigrate_MigrateToNewSession
                 Com_Printf(0x19,
                            "[%s] Received session info while in the wrong state. Storing new host info for future use.\n"
                           );
-                (param_1->migrateData).cachedNewHostInfo = true;
-                MigrationHostInfo::operator=(&(param_1->migrateData).newHostInfo,param_3);
+                (party->migrateData).cachedNewHostInfo = true;
+                MigrationHostInfo::operator=(&(party->migrateData).newHostInfo,newHostInfo);
               }
               Com_Printf(0x19,
                          "[%s] Received stray session info. Wrong migration state %i for client %i. isUsingHostInfoCache = %i.\n"
@@ -4743,7 +4762,7 @@ PartyMigrate_MigrateToNewSession
                         );
               return;
             }
-            if (199 < (uint)(param_1->migrateData).expectedNewHost) {
+            if (199 < (uint)(party->migrateData).expectedNewHost) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                  ,0xb90,ASSERT_TYPE_ASSERT,
@@ -4752,17 +4771,17 @@ PartyMigrate_MigrateToNewSession
                                  "party->migrateData.expectedNewHost doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                                 );
             }
-            uVar6 = param_3->clientNum;
-            if ((param_1->migrateData).expectedNewHost != uVar6) {
-              XUID::ToDevString(&param_3->xuid);
+            newHost = newHostInfo->clientNum;
+            if ((party->migrateData).expectedNewHost != newHost) {
+              XUID::ToDevString(&newHostInfo->xuid);
               Com_Printf(0x19,
                          "[%s] PartyMigrate - MigrateToNewSession - Ignoring new game session info because newHost %i (xuid %s) does not match expected new host %i\n"
                         );
               return;
             }
           }
-          PartyClient_CommitPartyHostMigration(param_1,uVar6);
-          iVar3 = PartyMigrate_MigrateActive(param_1);
+          PartyClient_CommitPartyHostMigration(party,newHost);
+          iVar3 = PartyMigrate_MigrateActive(party);
           if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
@@ -4770,14 +4789,14 @@ PartyMigrate_MigrateToNewSession
                                "%s\n\tPartyClient_CommitPartyHostMigration should have cleared the migration data"
                               );
           }
-          if ((param_1->migrateData).cachedNewHostInfo != false) {
+          if ((party->migrateData).cachedNewHostInfo != false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xbc7,ASSERT_TYPE_ASSERT,"(!party->migrateData.cachedNewHostInfo)",
                                "%s\n\tPartyClient_CommitPartyHostMigration should have cleared the migration data"
                               );
           }
-          uVar2 = Party_GetGameFlags(param_1);
+          uVar2 = Party_GetGameFlags(party);
           if ((uVar2 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
@@ -4786,28 +4805,28 @@ PartyMigrate_MigrateToNewSession
                                "%s\n\tWe should have cleared this beforehand");
           }
           Com_Printf(0x19,"[%s] Migration index bits going from %i");
-          uVar2 = (param_1->migrateData).indexBits + 1U & 0x80000003;
+          uVar2 = (party->migrateData).indexBits + 1U & 0x80000003;
           if ((int)uVar2 < 0) {
             uVar2 = (uVar2 - 1 | 0xfffffffc) + 1;
           }
-          (param_1->migrateData).indexBits = uVar2;
+          (party->migrateData).indexBits = uVar2;
           Com_Printf(0x19," to %i\n");
-          if (param_3->inGameMigration == 0) {
-            bVar1 = Party_IsGameLobby(param_1);
+          if (newHostInfo->inGameMigration == 0) {
+            bVar1 = Party_IsGameLobby(party);
             if (bVar1) {
-              Party_RandomizeParty(param_1);
+              Party_RandomizeParty(party);
             }
-            PartyMigrate_StopMigration(param_1);
+            PartyMigrate_StopMigration(party);
           }
           else {
-            pcVar5 = Party_GetMemberName(param_1,param_3->clientNum);
-            Dvar_SetString_Internal(DVARSTR_party_hostname,pcVar5);
-            PartyMigrate_MigrateLocalClients(param_1);
-            (param_1->migrateData).expectedNewHost = -1;
+            value = Party_GetMemberName(party,newHostInfo->clientNum);
+            Dvar_SetString_Internal(DVARSTR_party_hostname,value);
+            PartyMigrate_MigrateLocalClients(party);
+            (party->migrateData).expectedNewHost = -1;
           }
-          bVar1 = Party_IsHost(param_1,param_3->clientNum);
+          bVar1 = Party_IsHost(party,newHostInfo->clientNum);
           if (!bVar1) {
-            Party_HostNum(param_1);
+            Party_HostNum(party);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xbdf,ASSERT_TYPE_SANITY,
@@ -4815,7 +4834,7 @@ PartyMigrate_MigrateToNewSession
                                "%s\n\t\"Migration did not work properly, the new host num is not the known host (%i vs %i)\""
                               );
           }
-          PartyMigrate_DebugEnd(param_1);
+          PartyMigrate_DebugEnd(party);
         }
         else {
           Com_Printf(0x19,
@@ -4825,7 +4844,7 @@ PartyMigrate_MigrateToNewSession
       }
     }
     else {
-      XUID::ToDevString(&param_3->xuid);
+      XUID::ToDevString(&newHostInfo->xuid);
       Com_Printf(0x19,
                  "[%s] Ignoring new session info because newHost %i (xuid %s) does not match the found host index %i\n"
                 );
@@ -4849,8 +4868,7 @@ PartyMigrate_MigrateToNewSession
 
 int __cdecl
 PartyMigrate_HandlePacket
-          (PartyData *param_1,char *param_2,PartyActiveClient *param_3,netadr_t *param_4,
-          msg_t *param_5)
+          (PartyData *party,char *c,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   byte bVar1;
@@ -4870,7 +4888,7 @@ PartyMigrate_HandlePacket
   iVar7 = 0;
   lVar8 = 0;
 LAB_14117bff2:
-  if (param_2 + 1 == (char *)0x0) {
+  if (c + 1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -4880,7 +4898,7 @@ LAB_14117bff2:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar10 = (longlong)(param_2 + 1) - (longlong)pcVar6;
+  lVar10 = (longlong)(c + 1) - (longlong)pcVar6;
   lVar9 = 0x7fffffff;
   do {
     bVar1 = pcVar6[lVar10];
@@ -4902,7 +4920,7 @@ LAB_14117bff2:
     lVar9 = lVar9 + -1;
     if (uVar4 == 0) {
 LAB_14117c0c6:
-      local_58[0] = Party_GetMainActiveClient(param_1,param_3->localControllerIndex);
+      local_58[0] = Party_GetMainActiveClient(party,destClient->localControllerIndex);
       pdVar3 = DVARBOOL_party_debug;
       if (DVARBOOL_party_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4916,17 +4934,17 @@ LAB_14117c0c6:
       }
       if (messageHandlers[iVar7].func !=
           (_func___cdecl_void_PartyData_ptr_PartyActiveClient_ptr_netadr_t_msg_t_ptr *)0x0) {
-        local_48.addrHandleIndex = param_4->addrHandleIndex;
-        local_48.type = param_4->type;
-        local_48.ip[0] = param_4->ip[0];
-        local_48.ip[1] = param_4->ip[1];
-        local_48.ip[2] = param_4->ip[2];
-        local_48.ip[3] = param_4->ip[3];
-        local_48.port = param_4->port;
-        local_48.flags = param_4->flags;
-        local_48.localNetID = param_4->localNetID;
-        local_48._13_3_ = *(undefined3 *)&param_4->field_0xd;
-        (*messageHandlers[iVar7].func)(param_1,local_58,&local_48,param_5);
+        local_48.addrHandleIndex = from->addrHandleIndex;
+        local_48.type = from->type;
+        local_48.ip[0] = from->ip[0];
+        local_48.ip[1] = from->ip[1];
+        local_48.ip[2] = from->ip[2];
+        local_48.ip[3] = from->ip[3];
+        local_48.port = from->port;
+        local_48.flags = from->flags;
+        local_48.localNetID = from->localNetID;
+        local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+        (*messageHandlers[iVar7].func)(party,local_58,&local_48,msg);
         return 1;
       }
                     /* WARNING: Subroutine does not return */
@@ -4950,54 +4968,54 @@ LAB_14117c0c6:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_SwapHostAndClient(PartyData *param_1,uint param_2)
+void __cdecl PartyMigrate_SwapHostAndClient(PartyData *party,uint newHostNum)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = Party_IsHost(param_1,param_2);
+  bVar1 = Party_IsHost(party,newHostNum);
   if (bVar1) {
-    bVar1 = Party_IsMemberRegistered(param_1,param_2);
+    bVar1 = Party_IsMemberRegistered(party,newHostNum);
     if (bVar1) {
-      bVar1 = Party_IsMemberPresent(param_1,param_2);
+      bVar1 = Party_IsMemberPresent(party,newHostNum);
       if (bVar1) {
 LAB_141181003:
         Com_Printf(0x19,"[%s] Not swaping host and client, host is still valid!\n");
         return;
       }
-      bVar1 = Party_IsPrivateParty(param_1);
+      bVar1 = Party_IsPrivateParty(party);
       if (bVar1) {
-        iVar2 = Party_IsMemberIndexCommitted(param_1,param_2);
+        iVar2 = Party_IsMemberIndexCommitted(party,newHostNum);
         if (iVar2 != 0) goto LAB_141181003;
       }
     }
   }
-  bVar1 = Party_IsPrivateDSMatch(param_1);
+  bVar1 = Party_IsPrivateDSMatch(party);
   if (bVar1) {
-    Party_GetMemberStatus(param_1,param_2);
-    Party_GetMemberName(param_1,param_2);
+    Party_GetMemberStatus(party,newHostNum);
+    Party_GetMemberName(party,newHostNum);
     Com_Printf(0x19,"[%s] Swapping party %s DS with %s (new host). Status %s\n");
   }
   else {
-    iVar2 = Party_HostNum(param_1);
-    Party_GetMemberStatus(param_1,param_2);
-    Party_GetMemberName(param_1,param_2);
-    Party_GetMemberName(param_1,iVar2);
+    iVar2 = Party_HostNum(party);
+    Party_GetMemberStatus(party,newHostNum);
+    Party_GetMemberName(party,newHostNum);
+    Party_GetMemberName(party,iVar2);
     Com_Printf(0x19,"[%s] Swapping party %s clients %s (old host) and %s (new host). Status %s\n");
   }
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,newHostNum);
   if (bVar1) {
-    bVar1 = Party_IsMemberPresent(param_1,param_2);
+    bVar1 = Party_IsMemberPresent(party,newHostNum);
     if (bVar1) {
 LAB_141181158:
-      (param_1->currentHost).hostNum = param_2;
-      PeerMesh_HostMigrated(param_1,param_2);
+      (party->currentHost).hostNum = newHostNum;
+      PeerMesh_HostMigrated(party,newHostNum);
       return;
     }
-    bVar1 = Party_IsPrivateParty(param_1);
+    bVar1 = Party_IsPrivateParty(party);
     if (bVar1) {
-      iVar2 = Party_IsMemberIndexCommitted(param_1,param_2);
+      iVar2 = Party_IsMemberIndexCommitted(party,newHostNum);
       if (iVar2 != 0) goto LAB_141181158;
     }
   }
@@ -5014,48 +5032,49 @@ LAB_141181158:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_CheckBeforeContinuingToHost(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl
+PartyMigrate_CheckBeforeContinuingToHost(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc38,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc39,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (param_1->areWeHost != 0) {
-    bVar1 = Party_IsPrivateParty(param_1);
+  if (party->areWeHost != 0) {
+    bVar1 = Party_IsPrivateParty(party);
     if (bVar1) {
-      iVar2 = PartyMigrate_ShouldWeHostPrivateParty(param_1,param_2,0);
+      iVar2 = PartyMigrate_ShouldWeHostPrivateParty(party,mainActiveClient,0);
     }
     else {
-      iVar2 = Party_GetNumGameSlots(param_1);
-      iVar2 = Party_CanHostServer(param_1,iVar2);
+      iVar2 = Party_GetNumGameSlots(party);
+      iVar2 = Party_CanHostServer(party,iVar2);
     }
     if (iVar2 != 0) {
       Com_Printf(0x19,"[%s] We can continue to host. migration index bits going from %i");
-      uVar3 = (param_1->migrateData).indexBits + 1U & 0x80000003;
+      uVar3 = (party->migrateData).indexBits + 1U & 0x80000003;
       if ((int)uVar3 < 0) {
         uVar3 = (uVar3 - 1 | 0xfffffffc) + 1;
       }
-      (param_1->migrateData).indexBits = uVar3;
+      (party->migrateData).indexBits = uVar3;
       Com_Printf(0x19," to %i\n");
       Com_Printf(0xf,"[%s] Gamestate changing due to us deciding to keep hosting\n");
-      PartyHost_GamestateChanged(param_1);
+      PartyHost_GamestateChanged(party);
       return;
     }
     Com_Printf(0x19,
                "[%s] CheckBeforeContinuingToHost failed, could not migrate hosts. Stopping related party.\n"
               );
-    PartyMigrate_HandleMigrationFailure(param_1,param_2->localControllerIndex);
+    PartyMigrate_HandleMigrationFailure(party,mainActiveClient->localControllerIndex);
   }
   return;
 }
@@ -5072,17 +5091,17 @@ void __cdecl PartyMigrate_CheckBeforeContinuingToHost(PartyData *param_1,PartyAc
 
 void __cdecl
 PartyMigrate_BroadcastNewSessionInfo
-          (PartyData *param_1,PartyActiveClient *param_2,int param_3,int param_4,int param_5,
-          int param_6)
+          (PartyData *party,PartyActiveClient *mainActiveClient,int ourClientNum,int migrationBits,
+          int arbitratorNum,int oldHost)
 
 {
   bool bVar1;
   int iVar2;
-  XUID XVar3;
-  char *pcVar4;
+  XUID xuid;
+  char *s;
   NetConnection *this;
-  uint uVar5;
-  XUID *pXVar6;
+  uint memberIndex;
+  XUID *pXVar3;
   undefined1 auStackY_2c8 [32];
   XUID local_288;
   XUID local_280;
@@ -5092,55 +5111,55 @@ PartyMigrate_BroadcastNewSessionInfo
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2c8;
   XUID::XUID(&local_288);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc74,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc75,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (param_1->session == (SessionData *)0x0) {
+  if (party->session == (SessionData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc76,
                        ASSERT_TYPE_ASSERT,"(party->session)","%s");
   }
-  if (199 < (uint)param_3) {
+  if (199 < (uint)ourClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc77,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ourClientNum ) < (unsigned)( 200 )",
                        "ourClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  XVar3 = Live_GetXuid((int)&local_280);
-  XUID::operator=(&local_288,(XUID *)XVar3.m_id);
+  xuid = Live_GetXuid((int)&local_280);
+  XUID::operator=(&local_288,(XUID *)xuid.m_id);
   XUID::ToDevString(&local_288);
   Com_Printf(0x19,
              "[%s] PartyMigrate - BroadcastNewSessionInfo (We are client %i, controller %i, xuid %s)\n"
             );
   MSG_Init(&local_278,local_238,0x200);
   local_280.m_id = local_288.m_id;
-  if (param_1->areWeHost == 0) {
+  if (party->areWeHost == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc56,
                        ASSERT_TYPE_ASSERT,"(party->areWeHost)","%s");
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc57,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
                        "( party->partyMembersBits ) = %i");
   }
-  pcVar4 = va("%isessinfo");
-  MSG_WriteString(&local_278,pcVar4);
-  MSG_WriteBits(&local_278,(longlong)param_3,param_1->partyMembersBits);
+  s = va("%isessinfo");
+  MSG_WriteString(&local_278,s);
+  MSG_WriteBits(&local_278,(longlong)ourClientNum,party->partyMembersBits);
   XUID::Serialize(&local_280,&local_278);
-  iVar2 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar2 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar2 == 0) {
     MSG_WriteByte(&local_278,0);
-    MSG_WriteBits(&local_278,(longlong)param_4,2);
-    MSG_WriteBits(&local_278,(longlong)param_5,param_1->partyMembersBits);
+    MSG_WriteBits(&local_278,(longlong)migrationBits,2);
+    MSG_WriteBits(&local_278,(longlong)arbitratorNum,party->partyMembersBits);
   }
   else {
     MSG_WriteByte(&local_278,1);
@@ -5150,20 +5169,20 @@ PartyMigrate_BroadcastNewSessionInfo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xc69,
                        ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))","%s");
   }
-  pXVar6 = &param_1->partyMembers[0].playerUID;
-  uVar5 = 0;
+  pXVar3 = &party->partyMembers[0].playerUID;
+  memberIndex = 0;
   do {
-    iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar5);
+    iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex);
     if (iVar2 != 0) {
-      bVar1 = Party_IsMemberRegistered(param_1,uVar5);
+      bVar1 = Party_IsMemberRegistered(party,memberIndex);
       if (bVar1) {
-        bVar1 = Live_XUIDIsLocalPlayer((XUID)pXVar6->m_id);
+        bVar1 = Live_XUIDIsLocalPlayer((XUID)pXVar3->m_id);
         if (!bVar1) {
-          if (param_6 != -1) {
-            bVar1 = Party_CompareMemberAddrs(param_1,param_6,uVar5);
+          if (oldHost != -1) {
+            bVar1 = Party_CompareMemberAddrs(party,oldHost,memberIndex);
             if ((bVar1) && (((byte)g_migrateFlags & 1) != 0)) goto LAB_141176dbb;
           }
-          this = Party_GetMemberConnection(param_1,uVar5);
+          this = Party_GetMemberConnection(party,memberIndex);
           NetConnection::SendReliable(this,&local_278);
           NetConnection::GetString(this);
           Com_Printf(0x19,"Sending new sessioninfo to member %i (%s)\n");
@@ -5171,9 +5190,9 @@ PartyMigrate_BroadcastNewSessionInfo
       }
     }
 LAB_141176dbb:
-    uVar5 = uVar5 + 1;
-    pXVar6 = pXVar6 + 0x3f;
-    if (199 < (int)uVar5) {
+    memberIndex = memberIndex + 1;
+    pXVar3 = pXVar3 + 0x3f;
+    if (199 < (int)memberIndex) {
       RMsg_SendMessages();
       return;
     }
@@ -5206,7 +5225,7 @@ LAB_141176dbb:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_Map(LocalClientNum_t param_1)
+void __cdecl PartyMigrate_Map(LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
@@ -5288,56 +5307,56 @@ void __cdecl PartyMigrate_Map(LocalClientNum_t param_1)
 
 void __cdecl
 PartyMigrate_RestartServer
-          (PartyData *param_1,PartyActiveClient *param_2,int param_3,int param_4,int param_5,
-          int param_6,int param_7)
+          (PartyData *party,PartyActiveClient *mainActiveClient,int oldHost,int migrateFlags,
+          int ourClientNum,int migrationBits,int arbitratorNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   ulonglong uVar4;
-  uint uVar5;
+  uint memberIndex2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcc1,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcc2,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (param_1->areWeHost == 0) {
+  if (party->areWeHost == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcc3,
                        ASSERT_TYPE_ASSERT,"(party->areWeHost)","%s");
   }
-  bVar2 = Party_IsGameLobby(param_1);
+  bVar2 = Party_IsGameLobby(party);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcc4,
                        ASSERT_TYPE_ASSERT,"(Party_IsGameLobby( party ))","%s");
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcc5,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_MigrateActive( party ))",
                        "%s\n\tLobby migration in progress while the game is running");
   }
-  iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar3 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcc6,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_IsGameServerHostMigration( party ))","%s");
   }
-  param_1->lobbyFlags = param_1->lobbyFlags & 0xffffffbb;
-  param_1->lobbyFlags = param_1->lobbyFlags | 0x20;
+  party->lobbyFlags = party->lobbyFlags & 0xffffffbb;
+  party->lobbyFlags = party->lobbyFlags | 0x20;
   pdVar1 = DVARBOOL_partytweak_kickoldhostsplitscreenclient;
   g_oldHostSplitscreenClient = -1;
-  g_oldHost = param_3;
-  g_migrateFlags = param_4;
+  g_oldHost = oldHost;
+  g_migrateFlags = migrateFlags;
   if (DVARBOOL_partytweak_kickoldhostsplitscreenclient == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5345,11 +5364,12 @@ PartyMigrate_RestartServer
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_partytweak_kickoldhostsplitscreenclient);
   if (((pdVar1->current).enabled != false) &&
-     (bVar2 = Party_IsMemberRegistered(param_1,param_3), bVar2)) {
-    uVar5 = 0;
+     (bVar2 = Party_IsMemberRegistered(party,oldHost), bVar2)) {
+    memberIndex2 = 0;
     do {
-      if (((param_3 != uVar5) && (bVar2 = Party_IsMemberRegistered(param_1,uVar5), bVar2)) &&
-         (bVar2 = Party_CompareMemberAddrs(param_1,param_3,uVar5), bVar2)) {
+      if (((oldHost != memberIndex2) &&
+          (bVar2 = Party_IsMemberRegistered(party,memberIndex2), bVar2)) &&
+         (bVar2 = Party_CompareMemberAddrs(party,oldHost,memberIndex2), bVar2)) {
         if (g_oldHostSplitscreenClient != -1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
@@ -5359,10 +5379,10 @@ PartyMigrate_RestartServer
         Com_Printf(0x19,
                    "[%s] PartyMigrate_RestartServer - Old host has a splitscreen client, make sure we kick them too. Old host clientNum: %i, Splitscreen clientNum: %i\n"
                   );
-        g_oldHostSplitscreenClient = uVar5;
+        g_oldHostSplitscreenClient = memberIndex2;
       }
-      uVar5 = uVar5 + 1;
-    } while ((int)uVar5 < 200);
+      memberIndex2 = memberIndex2 + 1;
+    } while ((int)memberIndex2 < 200);
   }
   Sys_EnterCriticalSection(CRITSECT_CBUF);
   if (cmd_funcCount[0] < 0x20) {
@@ -5370,9 +5390,10 @@ PartyMigrate_RestartServer
     cmd_funcCount[0] = cmd_funcCount[0] + 1;
     cmd_funcArray[0][uVar4] = PartyMigrate_Map;
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
-    (param_1->specificData).hostData.preloadingMapStage = PRELOAD_MAP_STARTED;
-    PartyMigrate_BroadcastNewSessionInfo(param_1,param_2,param_5,param_6,param_7,param_3);
-    PartyMigrate_MigrateLocalClients(param_1);
+    (party->specificData).hostData.preloadingMapStage = PRELOAD_MAP_STARTED;
+    PartyMigrate_BroadcastNewSessionInfo
+              (party,mainActiveClient,ourClientNum,migrationBits,arbitratorNum,oldHost);
+    PartyMigrate_MigrateLocalClients(party);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -5391,177 +5412,180 @@ PartyMigrate_RestartServer
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_To(PartyData *param_1,PartyActiveClient *param_2,int param_3,int param_4)
+void __cdecl
+PartyMigrate_To(PartyData *party,PartyActiveClient *mainActiveClient,int newHost,int migrateFlags)
 
 {
-  int iVar1;
-  bool bVar2;
+  int migrationBits;
+  bool bVar1;
+  int iVar2;
+  int arbitratorNum;
+  int oldHost;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
-  uint uVar8;
-  uint *puVar9;
-  int *piVar10;
-  XUID *pXVar11;
+  LocalClientNum_t localClientNum;
+  uint memberIndex;
+  uint *puVar4;
+  int *piVar5;
+  XUID *pXVar6;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcf6,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xcf7,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar3 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
-  if (iVar3 < 0) {
+  iVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
+  if (iVar2 < 0) {
     Com_PrintError(0x19,
                    "[%s] PartyMigrate - To - We don\'t know what our ClientNum is for controller %i.\n"
                   );
     return;
   }
-  bVar2 = Party_IsMemberRegistered(param_1,param_3);
-  if (!bVar2) {
+  bVar1 = Party_IsMemberRegistered(party,newHost);
+  if (!bVar1) {
     Com_PrintError(0x19,"[%s] PartyMigrate - To - Newhost (%i) is not session-registered.\n");
     return;
   }
-  bVar2 = Party_IsHost(param_1,param_3);
-  if (bVar2) {
-    if (param_1->areWeHost == 0) {
-      if (param_3 != (param_1->migrateData).expectedNewHost) {
+  bVar1 = Party_IsHost(party,newHost);
+  if (bVar1) {
+    if (party->areWeHost == 0) {
+      if (newHost != (party->migrateData).expectedNewHost) {
         Com_Printf(0x19,"[%s] PartyMigrate - To - Setting expectedNewHost to %i, old (%i)\n");
       }
-      (param_1->migrateData).expectedNewHost = param_3;
-      PartyMigrate_CheckBeforeContinuingToHost(param_1,param_2);
+      (party->migrateData).expectedNewHost = newHost;
+      PartyMigrate_CheckBeforeContinuingToHost(party,mainActiveClient);
     }
     else {
-      (param_1->migrateData).migrateActive = false;
-      PartyMigrate_CheckBeforeContinuingToHost(param_1,param_2);
+      (party->migrateData).migrateActive = false;
+      PartyMigrate_CheckBeforeContinuingToHost(party,mainActiveClient);
     }
   }
   else {
-    bVar2 = Party_MemberHasLoopbackAddr(param_1,param_3);
-    if (param_3 == iVar3) {
-      if (!bVar2) {
+    bVar1 = Party_MemberHasLoopbackAddr(party,newHost);
+    if (newHost == iVar2) {
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xd1d
                            ,ASSERT_TYPE_ASSERT,"(Party_MemberHasLoopbackAddr( party, newHost ))",
                            "%s");
       }
-      iVar1 = (param_1->migrateData).indexBits;
-      iVar4 = PartyMigrate_GetArbitratorClientNum(param_1,0);
-      bVar2 = Party_IsPrivateDSMatch(param_1);
-      if (bVar2) {
-        iVar5 = -1;
+      migrationBits = (party->migrateData).indexBits;
+      arbitratorNum = PartyMigrate_GetArbitratorClientNum(party,0);
+      bVar1 = Party_IsPrivateDSMatch(party);
+      if (bVar1) {
+        oldHost = -1;
       }
       else {
-        iVar5 = Party_HostNum(param_1);
+        oldHost = Party_HostNum(party);
       }
-      PartyMigrate_CheckBeforeContinuingToHost(param_1,param_2);
-      bVar2 = Party_IsHost(param_1,iVar3);
-      if ((bVar2) && (iVar6 = Party_AreWeServer(param_1), iVar6 != 0)) {
+      PartyMigrate_CheckBeforeContinuingToHost(party,mainActiveClient);
+      bVar1 = Party_IsHost(party,iVar2);
+      if ((bVar1) && (iVar3 = Party_AreWeServer(party), iVar3 != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xd2d
                            ,ASSERT_TYPE_ASSERT,
                            "(!Party_IsHost( party, ourClientNum ) || !Party_AreWeServer( party ))",
                            "%s");
       }
-      PartyMigrate_SwapHostAndClient(param_1,param_3);
-      iVar6 = PartyClient_BecomePartyHost(param_1,param_2,param_3);
-      if (iVar6 == 0) {
-        PartyMigrate_HandleMigrationFailure(param_1,param_2->localControllerIndex);
+      PartyMigrate_SwapHostAndClient(party,newHost);
+      iVar3 = PartyClient_BecomePartyHost(party,mainActiveClient,newHost);
+      if (iVar3 == 0) {
+        PartyMigrate_HandleMigrationFailure(party,mainActiveClient->localControllerIndex);
         return;
       }
-      puVar9 = param_1->partyMembers[0].ackedMembers.array + 2;
-      uVar8 = 0;
-      pXVar11 = &param_1->partyMembers[0].playerUID;
-      piVar10 = &param_1->partyMembers[0].lastPartyStateAck;
+      puVar4 = party->partyMembers[0].ackedMembers.array + 2;
+      memberIndex = 0;
+      pXVar6 = &party->partyMembers[0].playerUID;
+      piVar5 = &party->partyMembers[0].lastPartyStateAck;
       do {
-        iVar6 = PartyMigrate_IsStatusValidForMigration(param_1,uVar8);
-        if ((iVar6 == 0) || (bVar2 = Live_XUIDIsLocalPlayer((XUID)pXVar11->m_id), !bVar2)) {
-          puVar9[-2] = 0;
-          puVar9[-1] = 0;
-          puVar9[0] = 0;
-          puVar9[1] = 0;
-          puVar9[2] = 0;
-          puVar9[3] = 0;
-          puVar9[4] = 0;
-          puVar9[5] = 0;
-          *(undefined8 *)(puVar9 + 6) = 0;
-          *(undefined8 *)(puVar9 + 8) = 0;
-          *(undefined8 *)(puVar9 + 10) = 0;
-          *(undefined8 *)(puVar9 + 0xc) = 0;
-          *(undefined8 *)(puVar9 + 0xe) = 0;
-          *(undefined8 *)(puVar9 + 0x10) = 0;
-          *(undefined8 *)(puVar9 + 0x12) = 0;
-          *(undefined8 *)(puVar9 + 0x14) = 0;
-          *piVar10 = 0;
+        iVar3 = PartyMigrate_IsStatusValidForMigration(party,memberIndex);
+        if ((iVar3 == 0) || (bVar1 = Live_XUIDIsLocalPlayer((XUID)pXVar6->m_id), !bVar1)) {
+          puVar4[-2] = 0;
+          puVar4[-1] = 0;
+          puVar4[0] = 0;
+          puVar4[1] = 0;
+          puVar4[2] = 0;
+          puVar4[3] = 0;
+          puVar4[4] = 0;
+          puVar4[5] = 0;
+          *(undefined8 *)(puVar4 + 6) = 0;
+          *(undefined8 *)(puVar4 + 8) = 0;
+          *(undefined8 *)(puVar4 + 10) = 0;
+          *(undefined8 *)(puVar4 + 0xc) = 0;
+          *(undefined8 *)(puVar4 + 0xe) = 0;
+          *(undefined8 *)(puVar4 + 0x10) = 0;
+          *(undefined8 *)(puVar4 + 0x12) = 0;
+          *(undefined8 *)(puVar4 + 0x14) = 0;
+          *piVar5 = 0;
         }
-        uVar8 = uVar8 + 1;
-        pXVar11 = pXVar11 + 0x3f;
-        puVar9 = puVar9 + 0x7e;
-        piVar10 = piVar10 + 0x7e;
-      } while ((int)uVar8 < 200);
-      PartyMigrate_ClearInternalData(param_1);
-      if (param_1->areWeHost != 0) {
-        iVar6 = PartyMigrate_IsGameServerHostMigration(param_1);
-        if (iVar6 != 0) {
-          iVar6 = Party_IsRunning(param_1);
-          if (iVar6 != 0) {
+        memberIndex = memberIndex + 1;
+        pXVar6 = pXVar6 + 0x3f;
+        puVar4 = puVar4 + 0x7e;
+        piVar5 = piVar5 + 0x7e;
+      } while ((int)memberIndex < 200);
+      PartyMigrate_ClearInternalData(party);
+      if (party->areWeHost != 0) {
+        iVar3 = PartyMigrate_IsGameServerHostMigration(party);
+        if (iVar3 != 0) {
+          iVar3 = Party_IsRunning(party);
+          if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xd4b,ASSERT_TYPE_ASSERT,"(!Party_IsRunning( party ))","%s");
           }
-          if (iVar5 == -1) {
+          if (oldHost == -1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xd4c,ASSERT_TYPE_ASSERT,"(oldHost != -1)","%s");
           }
-          if (iVar5 == iVar3) {
+          if (oldHost == iVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xd4d,ASSERT_TYPE_ASSERT,"(oldHost != ourClientNum)","%s");
           }
-          PartyMigrate_RestartServer(param_1,param_2,iVar5,param_4,iVar3,iVar1,iVar4);
-          (param_1->migrateData).migrateActive = false;
+          PartyMigrate_RestartServer
+                    (party,mainActiveClient,oldHost,migrateFlags,iVar2,migrationBits,arbitratorNum);
+          (party->migrateData).migrateActive = false;
           goto LAB_141181c5d;
         }
-        PartyMigrate_BroadcastNewSessionInfo(param_1,param_2,iVar3,iVar1,iVar4,iVar5);
-        bVar2 = Party_IsPrivateDSMatch(param_1);
-        if (!bVar2) {
+        PartyMigrate_BroadcastNewSessionInfo
+                  (party,mainActiveClient,iVar2,migrationBits,arbitratorNum,oldHost);
+        bVar1 = Party_IsPrivateDSMatch(party);
+        if (!bVar1) {
           OnlineMatchmakerOmniscient::Shutdown(&OnlineMatchmakerOmniscient::ms_instance);
-          Party_ClearPrivateMatchId(param_1);
-          (param_1->migrateData).migrateActive = false;
+          Party_ClearPrivateMatchId(party);
+          (party->migrateData).migrateActive = false;
           goto LAB_141181c5d;
         }
-        bVar2 = Party_IsGameLobby(param_1);
-        if (bVar2) {
+        bVar1 = Party_IsGameLobby(party);
+        if (bVar1) {
           OnlineMatchmakerOmniscient::CreateLobbySuccess
-                    (&OnlineMatchmakerOmniscient::ms_instance,param_1->m_lobbyId);
+                    (&OnlineMatchmakerOmniscient::ms_instance,party->m_lobbyId);
         }
       }
-      (param_1->migrateData).migrateActive = false;
+      (party->migrateData).migrateActive = false;
     }
     else {
-      if (bVar2) {
+      if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xd6f
                            ,ASSERT_TYPE_ASSERT,"(!Party_MemberHasLoopbackAddr( party, newHost ))",
                            "%s\n\tThe host is local but we\'re migrating as a client");
       }
-      if (param_3 != (param_1->migrateData).expectedNewHost) {
+      if (newHost != (party->migrateData).expectedNewHost) {
         Com_Printf(0x19,"[%s] PartyMigrate - To - Setting expectedNewHost to %i\n");
       }
-      (param_1->migrateData).expectedNewHost = param_3;
-      iVar3 = Party_IsRunning(param_1);
-      if (iVar3 == 0) {
-        iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
-        if (iVar3 == 0) {
-          iVar3 = Party_IsInGameLobbyMigrationAllowed(param_1);
-          if (iVar3 == 0) {
+      (party->migrateData).expectedNewHost = newHost;
+      iVar2 = Party_IsRunning(party);
+      if (iVar2 == 0) {
+        iVar2 = PartyMigrate_IsGameServerHostMigration(party);
+        if (iVar2 == 0) {
+          iVar2 = Party_IsInGameLobbyMigrationAllowed(party);
+          if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xd84,ASSERT_TYPE_ASSERT,
@@ -5569,21 +5593,21 @@ void __cdecl PartyMigrate_To(PartyData *param_1,PartyActiveClient *param_2,int p
           }
         }
         else {
-          LVar7 = LOCAL_CLIENT_0;
+          localClientNum = LOCAL_CLIENT_0;
           do {
-            bVar2 = CL_IsLocalClientActive(LVar7);
-            if (bVar2) {
-              CL_MigrationHostChosen(LVar7);
+            bVar1 = CL_IsLocalClientActive(localClientNum);
+            if (bVar1) {
+              CL_MigrationHostChosen(localClientNum);
             }
-            LVar7 = LVar7 + LOCAL_CLIENT_1;
-          } while ((int)LVar7 < 2);
+            localClientNum = localClientNum + LOCAL_CLIENT_1;
+          } while ((int)localClientNum < 2);
         }
       }
     }
   }
 LAB_141181c5d:
-  if ((param_1->migrateData).migrateActive == false) {
-    Party_DumpInfo(param_1,"PartyMigrate_DebugEnd");
+  if ((party->migrateData).migrateActive == false) {
+    Party_DumpInfo(party,"PartyMigrate_DebugEnd");
     Com_Printf(0x19,"[%s] --- Migration took %ums ---\n");
   }
   return;
@@ -5598,29 +5622,30 @@ LAB_141181c5d:
 
 void __cdecl
 PartyMigrate_StartMigrationFromMessage
-          (PartyData *param_1,PartyActiveClient *param_2,int param_3,int param_4,int param_5)
+          (PartyData *party,PartyActiveClient *mainActiveClient,int newHost,int migrateFlags,
+          int isInGameMigration)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xd9e,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xd9f,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  PartyMigrate_ClearInternalData(param_1);
-  PartyMigrate_StartTimeout(param_1);
-  if (param_5 == 0) {
-    (param_1->migrateData).migrateActive = true;
+  PartyMigrate_ClearInternalData(party);
+  PartyMigrate_StartTimeout(party);
+  if (isInGameMigration == 0) {
+    (party->migrateData).migrateActive = true;
   }
-  iVar1 = PartyMigrate_IsGameServerHostMigration(param_1);
-  if (param_5 != iVar1) {
-    PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar1 = PartyMigrate_IsGameServerHostMigration(party);
+  if (isInGameMigration != iVar1) {
+    PartyMigrate_IsGameServerHostMigration(party);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdaa,
                        ASSERT_TYPE_ASSERT,
@@ -5628,8 +5653,8 @@ PartyMigrate_StartMigrationFromMessage
                        ,"%s == %s\n\t%i, %i");
   }
   iVar1 = Sys_Milliseconds();
-  (param_1->currentHost).lastPacketTime = iVar1;
-  PartyMigrate_To(param_1,param_2,param_3,param_4);
+  (party->currentHost).lastPacketTime = iVar1;
+  PartyMigrate_To(party,mainActiveClient,newHost,migrateFlags);
   return;
 }
 
@@ -5640,10 +5665,10 @@ PartyMigrate_StartMigrationFromMessage
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_ClearExpectedNewHost(PartyData *param_1)
+void __cdecl PartyMigrate_ClearExpectedNewHost(PartyData *party)
 
 {
-  (param_1->migrateData).expectedNewHost = -1;
+  (party->migrateData).expectedNewHost = -1;
   return;
 }
 
@@ -5657,13 +5682,14 @@ void __cdecl PartyMigrate_ClearExpectedNewHost(PartyData *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyMigrate_SendMakeHostError(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyMigrate_SendMakeHostError
+          (PartyData *party,PartyActiveClient *mainActiveClient,int hostMemberIndex)
 
 {
   int iVar1;
   uint uVar2;
-  XUID XVar3;
-  char *pcVar4;
+  XUID xuid;
+  char *s;
   undefined1 auStackY_f8 [32];
   XUID local_b8;
   undefined1 local_b0 [8];
@@ -5673,34 +5699,34 @@ PartyMigrate_SendMakeHostError(PartyData *param_1,PartyActiveClient *param_2,int
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
   XUID::XUID(&local_b8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdc2,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdc3,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdc4,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  iVar1 = PartyMigrate_MigrateActive(param_1);
+  iVar1 = PartyMigrate_MigrateActive(party);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdc5,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  if (199 < (uint)param_3) {
+  if (199 < (uint)hostMemberIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdc6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hostMemberIndex ) < (unsigned)( 200 )",
                        "hostMemberIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdc7,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
@@ -5709,20 +5735,20 @@ PartyMigrate_SendMakeHostError(PartyData *param_1,PartyActiveClient *param_2,int
   Com_PrintError(0x19,
                  "PartyMigrate - SendMakeHostError - Could not migrate to the player the host requested, letting him know.\n"
                 );
-  uVar2 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
+  uVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
   if (199 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdcc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ourClientNum ) < (unsigned)( 200 )",
                        "ourClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  XVar3 = Live_GetXuid((int)local_b0);
-  XUID::operator=(&local_b8,(XUID *)XVar3.m_id);
+  xuid = Live_GetXuid((int)local_b0);
+  XUID::operator=(&local_b8,(XUID *)xuid.m_id);
   MSG_Init(&local_a8,local_68,0x40);
-  pcVar4 = va("%imakehosterror");
-  MSG_WriteString(&local_a8,pcVar4);
-  MSG_WriteBits(&local_a8,(longlong)(param_1->migrateData).indexBits,2);
-  MSG_WriteBits(&local_a8,(longlong)(int)uVar2,param_1->partyMembersBits);
+  s = va("%imakehosterror");
+  MSG_WriteString(&local_a8,s);
+  MSG_WriteBits(&local_a8,(longlong)(party->migrateData).indexBits,2);
+  MSG_WriteBits(&local_a8,(longlong)(int)uVar2,party->partyMembersBits);
   XUID::Serialize(&local_b8,&local_a8);
   if (local_a8.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5730,7 +5756,7 @@ PartyMigrate_SendMakeHostError(PartyData *param_1,PartyActiveClient *param_2,int
                        ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
   }
   NetConnection::SendReliable
-            ((param_1->currentHost).connections + (int)param_2->localClientNum,&local_a8);
+            ((party->currentHost).connections + (int)mainActiveClient->localClientNum,&local_a8);
   return;
 }
 
@@ -5742,34 +5768,35 @@ PartyMigrate_SendMakeHostError(PartyData *param_1,PartyActiveClient *param_2,int
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyMigrate_SelectPredeterminedHost(PartyData *param_1,int param_2,PartyActiveClient *param_3)
+PartyMigrate_SelectPredeterminedHost
+          (PartyData *party,int hostMemberIndex,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xddc,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_3 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xddd,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if ((param_1->migrateData).migrateActive == false) {
+  if ((party->migrateData).migrateActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xdde,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.migrateActive)","%s");
   }
-  if ((param_1->migrateData).weAreArbitrating == false) {
+  if ((party->migrateData).weAreArbitrating == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xddf,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
-    bVar1 = Party_IsPrivateDSMatch(param_1);
+    bVar1 = Party_IsPrivateDSMatch(party);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xde0,
@@ -5777,26 +5804,26 @@ PartyMigrate_SelectPredeterminedHost(PartyData *param_1,int param_2,PartyActiveC
                          "(Party_IsPrivateParty( party ) || Party_IsPrivateDSMatch( party ))","%s");
     }
   }
-  if (param_2 < 0) {
+  if (hostMemberIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xde1,
                        ASSERT_TYPE_ASSERT,"(hostMemberIndex >= 0)","%s");
   }
-  if (param_1->partyMembers[param_2].migrateHeardFrom == false) {
-    PartyMigrate_AskForPredeterminedHostNominee(param_1,param_2,param_3);
+  if (party->partyMembers[hostMemberIndex].migrateHeardFrom == false) {
+    PartyMigrate_AskForPredeterminedHostNominee(party,hostMemberIndex,mainActiveClient);
   }
-  else if (param_1->partyMembers[param_2].migrateNominated == false) {
+  else if (party->partyMembers[hostMemberIndex].migrateNominated == false) {
     Com_PrintError(0x19,
                    "[%s] PartyMigrate - SelectPredeterminedHost - Could not migrate, requested host said he can\'t be the host\n"
                   );
-    PartyMigrate_SendMakeHostError(param_1,param_3,param_2);
-    PartyMigrate_StopMigration(param_1);
+    PartyMigrate_SendMakeHostError(party,mainActiveClient,hostMemberIndex);
+    PartyMigrate_StopMigration(party);
   }
   else {
     Com_Printf(0x19,
                "[%s] PartyMigrate - SelectPredeterminedHost - Requested host said he can host, moving to the new host.\n"
               );
-    PartyMigrate_NewHostDecided(param_1,param_3,param_2);
+    PartyMigrate_NewHostDecided(party,mainActiveClient,hostMemberIndex);
   }
   return;
 }
@@ -5808,67 +5835,67 @@ PartyMigrate_SelectPredeterminedHost(PartyData *param_1,int param_2,PartyActiveC
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_UseLobbyHostForInactiveParty(PartyData *param_1,int *param_2)
+int __cdecl PartyMigrate_UseLobbyHostForInactiveParty(PartyData *party,int *outHostIndex)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
-  XUID XVar4;
+  PartyData *party_00;
+  XUID XVar3;
   XUID local_res8 [2];
   
   XUID::XUID(local_res8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe1a,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe1b,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  iVar2 = Party_IsRunning(param_1);
+  iVar2 = Party_IsRunning(party);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe1c,
                        ASSERT_TYPE_ASSERT,"(!Party_IsRunning( party ))","%s");
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe1d,
                        ASSERT_TYPE_ASSERT,"(Party_IsPrivateParty( party ))",
                        "%s\n\tInactive lobby is migrating, this should not happen");
   }
-  if (param_2 == (int *)0x0) {
+  if (outHostIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe1e,
                        ASSERT_TYPE_ASSERT,"(outHostIndex)","%s");
   }
   bVar1 = Lobby_IsInRunningLobby();
   if (bVar1) {
-    pPVar3 = Lobby_GetPartyData();
-    iVar2 = Party_IsHostDataAvailable(pPVar3);
+    party_00 = Lobby_GetPartyData();
+    iVar2 = Party_IsHostDataAvailable(party_00);
     if (iVar2 != 0) {
       Lobby_GetPartyData();
-      XVar4 = Party_GetHostXuid((PartyData *)(local_res8 + 1));
-      XUID::operator=(local_res8,(XUID *)XVar4.m_id);
-      iVar2 = Party_FindMemberByXUID_AllowNotPresent(param_1,local_res8[0]);
+      XVar3 = Party_GetHostXuid((PartyData *)(local_res8 + 1));
+      XUID::operator=(local_res8,(XUID *)XVar3.m_id);
+      iVar2 = Party_FindMemberByXUID_AllowNotPresent(party,local_res8[0]);
       if (-1 < iVar2) {
-        XVar4 = Party_GetHostXuid((PartyData *)(local_res8 + 1));
-        bVar1 = XUID::operator==((XUID *)XVar4.m_id,local_res8);
+        XVar3 = Party_GetHostXuid((PartyData *)(local_res8 + 1));
+        bVar1 = XUID::operator==((XUID *)XVar3.m_id,local_res8);
         if (!bVar1) {
           Com_Printf(0x19,
                      "We\'re migrating an inactive private party, and the lobby host is in our private party. We\'ll use him as our private party host\n"
                     );
-          *param_2 = iVar2;
+          *outHostIndex = iVar2;
           return 1;
         }
       }
     }
   }
-  *param_2 = -1;
+  *outHostIndex = -1;
   return 0;
 }
 
@@ -5882,7 +5909,8 @@ int __cdecl PartyMigrate_UseLobbyHostForInactiveParty(PartyData *param_1,int *pa
 
 void __cdecl
 PartyMigrate_DetermineBestHost_BuildInitialList
-          (PartyData *param_1,int *param_2,bool *param_3,ulong64 param_4)
+          (PartyData *party,int *validMemberCount,bool *acceptableNomineeList,
+          ulong64 nomineeListSize)
 
 {
   NomineeInfo *pNVar1;
@@ -5890,73 +5918,73 @@ PartyMigrate_DetermineBestHost_BuildInitialList
   bool bVar3;
   int iVar4;
   int iVar5;
-  uint uVar6;
-  bool *pbVar7;
-  uint uVar8;
-  int *piVar9;
+  uint memberIndex;
+  bool *pbVar6;
+  uint uVar7;
+  int *piVar8;
   undefined8 local_58;
   undefined8 uStack_50;
   undefined8 uStack_40;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe82,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (validMemberCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe83,
                        ASSERT_TYPE_ASSERT,"(validMemberCount)","%s");
   }
-  if (*param_2 != 0) {
+  if (*validMemberCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe84,
                        ASSERT_TYPE_ASSERT,"(!(*validMemberCount))","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (acceptableNomineeList == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe85,
                        ASSERT_TYPE_ASSERT,"(acceptableNomineeList)","%s");
   }
-  iVar4 = Party_GetNumGameSlots(param_1);
+  iVar4 = Party_GetNumGameSlots(party);
   iVar4 = Live_GetNecessaryBandwidth(iVar4);
-  uVar6 = 0;
-  piVar9 = &param_1->partyMembers[0].migrateNomineeInfo.NAT;
-  uVar8 = 0xffffffff;
-  pbVar7 = param_3;
+  memberIndex = 0;
+  piVar8 = &party->partyMembers[0].migrateNomineeInfo.NAT;
+  uVar7 = 0xffffffff;
+  pbVar6 = acceptableNomineeList;
   do {
-    bVar3 = Party_IsMemberRegistered(param_1,uVar6);
+    bVar3 = Party_IsMemberRegistered(party,memberIndex);
     if ((bVar3) &&
-       ((bVar3 = Party_IsMemberPresent(param_1,uVar6), bVar3 ||
-        ((bVar3 = Party_IsPrivateParty(param_1), bVar3 &&
-         (iVar5 = Party_IsMemberIndexCommitted(param_1,uVar6), iVar5 != 0)))))) {
-      *param_2 = *param_2 + 1;
-      if (*(char *)((longlong)piVar9 + 0x133) == '\0') {
-        if (*pbVar7 != false) {
+       ((bVar3 = Party_IsMemberPresent(party,memberIndex), bVar3 ||
+        ((bVar3 = Party_IsPrivateParty(party), bVar3 &&
+         (iVar5 = Party_IsMemberIndexCommitted(party,memberIndex), iVar5 != 0)))))) {
+      *validMemberCount = *validMemberCount + 1;
+      if (*(char *)((longlong)piVar8 + 0x133) == '\0') {
+        if (*pbVar6 != false) {
           iVar4 = 0xe99;
           goto LAB_141178e3d;
         }
       }
       else {
-        bVar3 = Party_IsMemberHeadless(param_1,uVar6);
+        bVar3 = Party_IsMemberHeadless(party,memberIndex);
         pdVar2 = DVARBOOL_pt_useMigrationWeights;
         if (bVar3) {
-          if (*pbVar7 != false) {
+          if (*pbVar6 != false) {
             iVar4 = 0xe9f;
             goto LAB_141178e3d;
           }
         }
         else {
-          pNVar1 = (NomineeInfo *)(piVar9 + -1);
+          pNVar1 = (NomineeInfo *)(piVar8 + -1);
           if (pNVar1 == (NomineeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xe4e,ASSERT_TYPE_ASSERT,"(theirNomineeInfo)","%s");
           }
-          if (uVar8 == 0xffffffff) {
+          if (uVar7 == 0xffffffff) {
             iVar5 = 1;
           }
-          else if (*(bool *)(piVar9 + 6) == false) {
+          else if (*(bool *)(piVar8 + 6) == false) {
             if (uStack_40._4_1_ == '\0') {
               if (DVARBOOL_pt_useMigrationWeights == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5966,20 +5994,20 @@ PartyMigrate_DetermineBestHost_BuildInitialList
               }
               Dvar_CheckFrontendServerThread(DVARBOOL_pt_useMigrationWeights);
               if ((pdVar2->current).enabled == false) {
-                if (local_58._4_4_ < *piVar9) {
+                if (local_58._4_4_ < *piVar8) {
                   iVar5 = 0;
                 }
                 else {
-                  if (local_58._4_4_ <= *piVar9) goto LAB_141178d26;
+                  if (local_58._4_4_ <= *piVar8) goto LAB_141178d26;
                   iVar5 = 1;
                 }
               }
               else {
 LAB_141178d26:
-                if ((uint)POPCOUNT(piVar9[1]) < (uint)POPCOUNT((undefined4)uStack_50)) {
+                if ((uint)POPCOUNT(piVar8[1]) < (uint)POPCOUNT((undefined4)uStack_50)) {
                   iVar5 = 0;
                 }
-                else if ((uint)POPCOUNT((undefined4)uStack_50) < (uint)POPCOUNT(piVar9[1])) {
+                else if ((uint)POPCOUNT((undefined4)uStack_50) < (uint)POPCOUNT(piVar8[1])) {
                   iVar5 = 1;
                 }
                 else {
@@ -6005,23 +6033,23 @@ LAB_141178d26:
           if (iVar5 == 1) {
             local_58._0_4_ = pNVar1->upload;
             local_58._4_4_ = pNVar1->NAT;
-            uStack_50 = *(undefined8 *)(piVar9 + 1);
-            uStack_40 = *(undefined8 *)(piVar9 + 5);
-            memset(param_3,0,param_4);
-            uVar8 = uVar6;
+            uStack_50 = *(undefined8 *)(piVar8 + 1);
+            uStack_40 = *(undefined8 *)(piVar8 + 5);
+            memset(acceptableNomineeList,0,nomineeListSize);
+            uVar7 = memberIndex;
 LAB_141178df1:
-            *pbVar7 = true;
+            *pbVar6 = true;
           }
           else {
             if (iVar5 == 2) goto LAB_141178df1;
-            if (*pbVar7 != false) {
+            if (*pbVar6 != false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp"
                                  ,0xeb3,ASSERT_TYPE_ASSERT,"(!acceptableNomineeList[memberIndex])",
                                  "%s");
             }
           }
-          if (199 < uVar8) {
+          if (199 < uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                                0xeb7,ASSERT_TYPE_ASSERT,
@@ -6032,17 +6060,17 @@ LAB_141178df1:
         }
       }
     }
-    else if (*pbVar7 != false) {
+    else if (*pbVar6 != false) {
       iVar4 = 0xe90;
 LAB_141178e3d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",iVar4,
                          ASSERT_TYPE_ASSERT,"(!acceptableNomineeList[memberIndex])","%s");
     }
-    uVar6 = uVar6 + 1;
-    piVar9 = piVar9 + 0x7e;
-    pbVar7 = pbVar7 + 1;
-    if (199 < uVar6) {
+    memberIndex = memberIndex + 1;
+    piVar8 = piVar8 + 0x7e;
+    pbVar6 = pbVar6 + 1;
+    if (199 < memberIndex) {
       return;
     }
   } while( true );
@@ -6063,7 +6091,8 @@ LAB_141178e3d:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_DetermineBestHost_FilterByPing(PartyData *param_1,bool *param_2)
+void __cdecl
+PartyMigrate_DetermineBestHost_FilterByPing(PartyData *party,bool *acceptableNomineeList)
 
 {
   dvar_t *pdVar1;
@@ -6084,27 +6113,27 @@ void __cdecl PartyMigrate_DetermineBestHost_FilterByPing(PartyData *param_1,bool
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_3f8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xec3,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (bool *)0x0) {
+  if (acceptableNomineeList == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xec4,
                        ASSERT_TYPE_ASSERT,"(acceptableNomineeList)","%s");
   }
-  iVar3 = PartyMigrate_IsPingTestActive(param_1);
+  iVar3 = PartyMigrate_IsPingTestActive(party);
   if (iVar3 != 0) {
     piVar6 = local_398;
     iVar3 = 999;
-    piVar5 = &param_1->partyMembers[0].migrateNomineeInfo.cpuSpeed;
+    piVar5 = &party->partyMembers[0].migrateNomineeInfo.cpuSpeed;
     fVar10 = 0.001;
     uVar7 = 0;
     local_3b8 = 999;
     local_3b0 = 200;
     fVar11 = 0.0;
-    pbVar8 = param_2;
+    pbVar8 = acceptableNomineeList;
     do {
       pdVar1 = DVARINT_party_maxplayers;
       iVar4 = local_3b8;
@@ -6149,7 +6178,7 @@ void __cdecl PartyMigrate_DetermineBestHost_FilterByPing(PartyData *param_1,bool
         }
         *piVar6 = *piVar6 - iVar3;
         iVar3 = *piVar5;
-        iVar4 = Party_GetNumGameSlots(param_1);
+        iVar4 = Party_GetNumGameSlots(party);
         fVar9 = Live_GetNecessaryCPUSpeed(iVar4);
         pdVar1 = DVARFLT_partymigrate_cpuBonusThreshold;
         if (fVar9 <= fVar11) {
@@ -6208,15 +6237,15 @@ void __cdecl PartyMigrate_DetermineBestHost_FilterByPing(PartyData *param_1,bool
       iVar4 = (pdVar1->current).integer;
       piVar5 = local_398;
       do {
-        if ((*param_2 != false) && (iVar3 + iVar4 < *piVar5)) {
+        if ((*acceptableNomineeList != false) && (iVar3 + iVar4 < *piVar5)) {
           Com_Printf(0x19,
                      "PartyMigrate - DetermineBestHost - Member %i does not pass ping test ( %i > %i )\n"
                     );
-          *param_2 = false;
+          *acceptableNomineeList = false;
         }
         uVar7 = uVar7 + 1;
         piVar5 = piVar5 + 1;
-        param_2 = param_2 + 1;
+        acceptableNomineeList = acceptableNomineeList + 1;
       } while (uVar7 < 200);
     }
     else {
@@ -6239,7 +6268,8 @@ void __cdecl PartyMigrate_DetermineBestHost_FilterByPing(PartyData *param_1,bool
 
 NomineeFilterResult __cdecl
 PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
-          (PartyData *param_1,int param_2,NomineeInfo *param_3,int param_4,NomineeInfo *param_5)
+          (PartyData *party,int ourNomineeIndex,NomineeInfo *ourNomineeInfo,int theirNomineeIndex,
+          NomineeInfo *theirNomineeInfo)
 
 {
   float fVar1;
@@ -6250,28 +6280,28 @@ PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
   bool bVar6;
   
   pdVar3 = DVARBOOL_partymigrate_preferConsoleOverPC;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xf24,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == param_4) {
+  if (ourNomineeIndex == theirNomineeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xf25,
                        ASSERT_TYPE_ASSERT,"( ourNomineeIndex ) != ( theirNomineeIndex )",
                        "%s != %s\n\t%i, %i");
   }
-  if (199 < (uint)param_4) {
+  if (199 < (uint)theirNomineeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xf26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( theirNomineeIndex ) < (unsigned)( 200 )",
                        "theirNomineeIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if (param_2 != -1) {
-    if (param_5->forceHostSet != false) {
+  if (ourNomineeIndex != -1) {
+    if (theirNomineeInfo->forceHostSet != false) {
       return NFR_BETTER;
     }
-    if (param_3->forceHostSet == false) {
+    if (ourNomineeInfo->forceHostSet == false) {
       if (DVARBOOL_partymigrate_preferConsoleOverPC == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6280,8 +6310,8 @@ PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_partymigrate_preferConsoleOverPC);
       if ((pdVar3->current).enabled != false) {
-        CVar4 = Party_GetMemberPlatform(param_1,param_2);
-        CVar5 = Party_GetMemberPlatform(param_1,param_4);
+        CVar4 = Party_GetMemberPlatform(party,ourNomineeIndex);
+        CVar5 = Party_GetMemberPlatform(party,theirNomineeIndex);
         if (CVar4 == PLATFORM_BATTLENET) {
           if (CVar5 != PLATFORM_BATTLENET) {
             return NFR_BETTER;
@@ -6291,8 +6321,8 @@ PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
           return NFR_WORSE;
         }
       }
-      fVar1 = param_3->hostScore;
-      fVar2 = param_5->hostScore;
+      fVar1 = ourNomineeInfo->hostScore;
+      fVar2 = theirNomineeInfo->hostScore;
       if (fVar2 > fVar1 || fVar1 == fVar2) {
         if (fVar2 <= fVar1) {
           bVar6 = Dvar_GetBool_Internal_DebugName
@@ -6300,11 +6330,11 @@ PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
           if (!bVar6) {
             return NFR_EQUAL;
           }
-          bVar6 = Party_IsHost(param_1,param_2);
+          bVar6 = Party_IsHost(party,ourNomineeIndex);
           if (bVar6) {
             return NFR_WORSE;
           }
-          bVar6 = Party_IsHost(param_1,param_4);
+          bVar6 = Party_IsHost(party,theirNomineeIndex);
           if (!bVar6) {
             return NFR_EQUAL;
           }
@@ -6327,7 +6357,8 @@ PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_DetermineBestHost_PickBestHost(PartyData *param_1,bool *param_2)
+int __cdecl
+PartyMigrate_DetermineBestHost_PickBestHost(PartyData *party,bool *acceptableNomineeList)
 
 {
   dvar_t *pdVar1;
@@ -6336,27 +6367,27 @@ int __cdecl PartyMigrate_DetermineBestHost_PickBestHost(PartyData *param_1,bool 
   NomineeFilterResult NVar4;
   int iVar5;
   int iVar6;
-  NomineeInfo *pNVar7;
-  uint uVar8;
-  uint uVar9;
+  NomineeInfo *theirNomineeInfo;
+  uint memberIndex;
+  uint memberIndex_00;
   NomineeInfo local_48;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xf54,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (bool *)0x0) {
+  if (acceptableNomineeList == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xf55,
                        ASSERT_TYPE_ASSERT,"(acceptableNomineeList)","%s");
   }
-  uVar8 = 0;
-  pNVar7 = &param_1->partyMembers[0].migrateNomineeInfo;
-  uVar9 = 0xffffffff;
+  memberIndex = 0;
+  theirNomineeInfo = &party->partyMembers[0].migrateNomineeInfo;
+  memberIndex_00 = 0xffffffff;
   do {
     pdVar1 = DVARBOOL_pt_useMigrationWeights;
-    if (*param_2 != false) {
+    if (*acceptableNomineeList != false) {
       if (DVARBOOL_pt_useMigrationWeights == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6366,18 +6397,18 @@ int __cdecl PartyMigrate_DetermineBestHost_PickBestHost(PartyData *param_1,bool 
       Dvar_CheckFrontendServerThread(DVARBOOL_pt_useMigrationWeights);
       pdVar2 = DVARINT_partymigrate_uploadtest_minThreshold;
       if ((pdVar1->current).enabled == false) {
-        if (param_1 == (PartyData *)0x0) {
+        if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0xefc,ASSERT_TYPE_ASSERT,"(party)","%s");
         }
-        if (uVar9 == uVar8) {
+        if (memberIndex_00 == memberIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0xefd,ASSERT_TYPE_ASSERT,"( ourNomineeIndex ) != ( theirNomineeIndex )"
                              ,"%s != %s\n\t%i, %i");
         }
-        if (199 < uVar8) {
+        if (199 < memberIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0xefe,ASSERT_TYPE_ASSERT,
@@ -6385,12 +6416,12 @@ int __cdecl PartyMigrate_DetermineBestHost_PickBestHost(PartyData *param_1,bool 
                              "theirNomineeIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                             );
         }
-        if (uVar9 == 0xffffffff) {
+        if (memberIndex_00 == 0xffffffff) {
           NVar4 = NFR_BETTER;
         }
-        else if (pNVar7->forceHostSet == false) {
+        else if (theirNomineeInfo->forceHostSet == false) {
           if (local_48.forceHostSet == false) {
-            iVar6 = local_48.upload - pNVar7->upload;
+            iVar6 = local_48.upload - theirNomineeInfo->upload;
             if (DVARINT_partymigrate_uploadtest_minThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -6413,12 +6444,12 @@ int __cdecl PartyMigrate_DetermineBestHost_PickBestHost(PartyData *param_1,bool 
                                   (DVARBOOL_partymigrate_preferSameHost,
                                    "partymigrate_preferSameHost");
                 if (bVar3) {
-                  bVar3 = Party_IsHost(param_1,uVar9);
+                  bVar3 = Party_IsHost(party,memberIndex_00);
                   if (bVar3) {
                     NVar4 = NFR_WORSE;
                   }
                   else {
-                    bVar3 = Party_IsHost(param_1,uVar8);
+                    bVar3 = Party_IsHost(party,memberIndex);
                     NVar4 = NFR_BETTER;
                     if (!bVar3) goto LAB_141179e1e;
                   }
@@ -6440,29 +6471,29 @@ LAB_141179e1e:
       }
       else {
         NVar4 = PartyMigrate_DetermineBestHost_PickBestHostByWeight_Filter
-                          (param_1,uVar9,&local_48,uVar8,pNVar7);
+                          (party,memberIndex_00,&local_48,memberIndex,theirNomineeInfo);
       }
-      if (pNVar7->forceHostSet != false) {
-        return uVar8;
+      if (theirNomineeInfo->forceHostSet != false) {
+        return memberIndex;
       }
       if (NVar4 == NFR_BETTER) {
-        local_48.upload = pNVar7->upload;
-        local_48.NAT = pNVar7->NAT;
-        local_48.connectivity = pNVar7->connectivity;
-        local_48.cpuSpeed = pNVar7->cpuSpeed;
-        local_48.physMemory = pNVar7->physMemory;
-        local_48.avgPing = pNVar7->avgPing;
-        local_48.hostScore = pNVar7->hostScore;
-        local_48.forceHostSet = pNVar7->forceHostSet;
-        local_48._29_3_ = *(undefined3 *)&pNVar7->field_0x1d;
-        uVar9 = uVar8;
+        local_48.upload = theirNomineeInfo->upload;
+        local_48.NAT = theirNomineeInfo->NAT;
+        local_48.connectivity = theirNomineeInfo->connectivity;
+        local_48.cpuSpeed = theirNomineeInfo->cpuSpeed;
+        local_48.physMemory = theirNomineeInfo->physMemory;
+        local_48.avgPing = theirNomineeInfo->avgPing;
+        local_48.hostScore = theirNomineeInfo->hostScore;
+        local_48.forceHostSet = theirNomineeInfo->forceHostSet;
+        local_48._29_3_ = *(undefined3 *)&theirNomineeInfo->field_0x1d;
+        memberIndex_00 = memberIndex;
       }
     }
-    uVar8 = uVar8 + 1;
-    param_2 = param_2 + 1;
-    pNVar7 = (NomineeInfo *)&pNVar7[0xf].hostScore;
-    if (199 < uVar8) {
-      return uVar9;
+    memberIndex = memberIndex + 1;
+    acceptableNomineeList = acceptableNomineeList + 1;
+    theirNomineeInfo = (NomineeInfo *)&theirNomineeInfo[0xf].hostScore;
+    if (199 < memberIndex) {
+      return memberIndex_00;
     }
   } while( true );
 }
@@ -6479,28 +6510,29 @@ LAB_141179e1e:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-PartyMigrate_DetermineBestHost_LogResults(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyMigrate_DetermineBestHost_LogResults
+          (PartyData *party,PartyActiveClient *mainActiveClient,int newHost)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  uint uVar5;
-  char *pcVar6;
-  int *piVar7;
+  uint memberIndex;
+  char *fmt;
+  int *piVar5;
   undefined1 auStackY_3a8 [32];
   char local_358 [768];
   ulonglong local_58;
   
   pdVar1 = DVARINT_partymigrate_logResults;
   local_58 = __security_cookie ^ (ulonglong)auStackY_3a8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xfa3,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xfa4,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
@@ -6512,7 +6544,7 @@ PartyMigrate_DetermineBestHost_LogResults(PartyData *param_1,PartyActiveClient *
   }
   Dvar_CheckFrontendServerThread(DVARINT_partymigrate_logResults);
   if (0 < (pdVar1->current).integer) {
-    bVar2 = Party_IsGameLobby(param_1);
+    bVar2 = Party_IsGameLobby(party);
     pdVar1 = DVARINT_partymigrate_logResults;
     if (bVar2) {
       if (DVARINT_partymigrate_logResults == (dvar_t *)0x0) {
@@ -6535,17 +6567,17 @@ PartyMigrate_DetermineBestHost_LogResults(PartyData *param_1,PartyActiveClient *
       bVar2 = (pdVar1->current).integer == 1;
     }
     if (!bVar2) {
-      uVar5 = 0;
+      memberIndex = 0;
       LiveRegionInfo_GetCountryCodeString();
       iVar3 = Com_sprintf(local_358,0x300,"besthost%i:%i(c%s)");
-      piVar7 = &param_1->partyMembers[0].migrateNomineeInfo.avgPing;
+      piVar5 = &party->partyMembers[0].migrateNomineeInfo.avgPing;
       do {
-        bVar2 = Party_IsMemberRegistered(param_1,uVar5);
+        bVar2 = Party_IsMemberRegistered(party,memberIndex);
         if ((bVar2) &&
-           (((bVar2 = Party_IsMemberPresent(param_1,uVar5), bVar2 ||
-             ((bVar2 = Party_IsPrivateParty(param_1), bVar2 &&
-              (iVar4 = Party_IsMemberIndexCommitted(param_1,uVar5), iVar4 != 0)))) &&
-            (*(char *)((longlong)piVar7 + 0x123) != '\0')))) {
+           (((bVar2 = Party_IsMemberPresent(party,memberIndex), bVar2 ||
+             ((bVar2 = Party_IsPrivateParty(party), bVar2 &&
+              (iVar4 = Party_IsMemberIndexCommitted(party,memberIndex), iVar4 != 0)))) &&
+            (*(char *)((longlong)piVar5 + 0x123) != '\0')))) {
           if (10 < 0x300 - iVar3) {
             if (local_358[iVar3] != '\0') {
                     /* WARNING: Subroutine does not return */
@@ -6554,12 +6586,12 @@ PartyMigrate_DetermineBestHost_LogResults(PartyData *param_1,PartyActiveClient *
                                  "%s == %s\n\t%i, %i");
             }
             if (DVARBOOL_pt_useMigrationWeights == (dvar_t *)0x0) {
-              pcVar6 = "(i%u,p%i,u%i,c%x,n%i)";
+              fmt = "(i%u,p%i,u%i,c%x,n%i)";
             }
             else {
-              pcVar6 = "(i%u,p%i,u%i,c%x,h%f)";
+              fmt = "(i%u,p%i,u%i,c%x,h%f)";
             }
-            iVar4 = Com_sprintf_truncate(local_358 + iVar3,(longlong)(0x300 - iVar3),pcVar6);
+            iVar4 = Com_sprintf_truncate(local_358 + iVar3,(longlong)(0x300 - iVar3),fmt);
             if (0 < iVar4) {
               iVar3 = iVar3 + iVar4;
               if (local_358[iVar3] != '\0') {
@@ -6578,9 +6610,9 @@ PartyMigrate_DetermineBestHost_LogResults(PartyData *param_1,PartyActiveClient *
           break;
         }
 LAB_14117999f:
-        uVar5 = uVar5 + 1;
-        piVar7 = piVar7 + 0x7e;
-      } while (uVar5 < 200);
+        memberIndex = memberIndex + 1;
+        piVar5 = piVar5 + 0x7e;
+      } while (memberIndex < 200);
       Com_Printf(0xe,"[%s] PartyMigrate - DetermineBestHost - Results (%i): %s\n");
     }
   }
@@ -6598,7 +6630,7 @@ LAB_14117999f:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl PartyMigrate_DetermineBestHost(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   int iVar1;
@@ -6607,70 +6639,70 @@ void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient
   bool bVar4;
   int iVar5;
   int iVar6;
-  PartyData *pPVar7;
-  uint uVar8;
-  bool *pbVar9;
+  PartyData *party_00;
+  uint uVar7;
+  bool *pbVar8;
   undefined1 auStackY_188 [32];
   int local_148 [12];
   bool local_118 [208];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xff0,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xff1,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if ((param_1->migrateData).weAreArbitrating == false) {
+  if ((party->migrateData).weAreArbitrating == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xff2,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
   }
-  iVar5 = PartyMigrate_MigrateActive(param_1);
+  iVar5 = PartyMigrate_MigrateActive(party);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xff3,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  iVar5 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar5 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xff4,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))","%s")
     ;
   }
-  iVar5 = Party_IsServerDedicated(param_1);
+  iVar5 = Party_IsServerDedicated(party);
   if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xff5,
                        ASSERT_TYPE_ASSERT,"(!Party_IsServerDedicated( party ))","%s");
   }
-  uVar8 = (param_1->migrateData).expectedNewHost;
-  if ((((int)uVar8 < 0) || (bVar4 = Party_IsMemberRegistered(param_1,uVar8), !bVar4)) ||
-     ((bVar4 = Party_IsMemberPresent(param_1,uVar8), !bVar4 &&
-      ((bVar4 = Party_IsPrivateParty(param_1), !bVar4 ||
-       (iVar5 = Party_IsMemberIndexCommitted(param_1,uVar8), iVar5 == 0)))))) {
-    iVar5 = Party_IsRunning(param_1);
+  uVar7 = (party->migrateData).expectedNewHost;
+  if ((((int)uVar7 < 0) || (bVar4 = Party_IsMemberRegistered(party,uVar7), !bVar4)) ||
+     ((bVar4 = Party_IsMemberPresent(party,uVar7), !bVar4 &&
+      ((bVar4 = Party_IsPrivateParty(party), !bVar4 ||
+       (iVar5 = Party_IsMemberIndexCommitted(party,uVar7), iVar5 == 0)))))) {
+    iVar5 = Party_IsRunning(party);
     if ((iVar5 == 0) &&
-       ((bVar4 = Party_IsPrivateParty(param_1), bVar4 ||
-        (iVar5 = Party_IsInGameLobbyMigrationAllowed(param_1), iVar5 == 0)))) {
-      if (param_1->inParty == 0) {
+       ((bVar4 = Party_IsPrivateParty(party), bVar4 ||
+        (iVar5 = Party_IsInGameLobbyMigrationAllowed(party), iVar5 == 0)))) {
+      if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe05
                            ,ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
       }
-      iVar5 = Party_IsRunning(param_1);
+      iVar5 = Party_IsRunning(party);
       if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe06
                            ,ASSERT_TYPE_ASSERT,"(!Party_IsRunning( party ))","%s");
       }
-      bVar4 = Party_IsPrivateParty(param_1);
+      bVar4 = Party_IsPrivateParty(party);
       if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xe07
@@ -6679,16 +6711,16 @@ void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient
       }
       bVar4 = Lobby_IsInRunningLobby();
       if (bVar4) {
-        pPVar7 = Lobby_GetPartyData();
-        iVar5 = PartyMigrate_MigrateActive(pPVar7);
+        party_00 = Lobby_GetPartyData();
+        iVar5 = PartyMigrate_MigrateActive(party_00);
         if (iVar5 != 0) {
-          PartyMigrate_StartTimeout(param_1);
+          PartyMigrate_StartTimeout(party);
           return;
         }
       }
-      iVar5 = PartyMigrate_UseLobbyHostForInactiveParty(param_1,local_148);
+      iVar5 = PartyMigrate_UseLobbyHostForInactiveParty(party,local_148);
       if (iVar5 != 0) {
-        PartyMigrate_NewHostDecided(param_1,param_2,local_148[0]);
+        PartyMigrate_NewHostDecided(party,mainActiveClient,local_148[0]);
         return;
       }
     }
@@ -6701,16 +6733,16 @@ void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient
     }
     Dvar_CheckFrontendServerThread(DVARINT_partymigrate_selectiontime);
     iVar1 = (pdVar3->current).integer;
-    pbVar9 = &param_1->partyMembers[0].migrateHeardFrom;
-    iVar2 = (param_1->migrateData).startTime;
-    uVar8 = 0;
+    pbVar8 = &party->partyMembers[0].migrateHeardFrom;
+    iVar2 = (party->migrateData).startTime;
+    uVar7 = 0;
     do {
-      bVar4 = Party_IsMemberRegistered(param_1,uVar8);
+      bVar4 = Party_IsMemberRegistered(party,uVar7);
       if (((bVar4) &&
-          (((bVar4 = Party_IsMemberPresent(param_1,uVar8), bVar4 ||
-            ((bVar4 = Party_IsPrivateParty(param_1), bVar4 &&
-             (iVar6 = Party_IsMemberIndexCommitted(param_1,uVar8), iVar6 != 0)))) &&
-           (*pbVar9 == false)))) && (iVar5 - iVar2 < iVar1)) {
+          (((bVar4 = Party_IsMemberPresent(party,uVar7), bVar4 ||
+            ((bVar4 = Party_IsPrivateParty(party), bVar4 &&
+             (iVar6 = Party_IsMemberIndexCommitted(party,uVar7), iVar6 != 0)))) &&
+           (*pbVar8 == false)))) && (iVar5 - iVar2 < iVar1)) {
         if (DVARINT_partymigrate_selectiontime != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DVARINT_partymigrate_selectiontime);
           Com_Printf(0,"[%s] ---> %ums selection time left for %u\n");
@@ -6721,12 +6753,12 @@ void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      uVar8 = uVar8 + 1;
-      pbVar9 = pbVar9 + 0x1f8;
-    } while ((int)uVar8 < 200);
+      uVar7 = uVar7 + 1;
+      pbVar8 = pbVar8 + 0x1f8;
+    } while ((int)uVar7 < 200);
     local_148[0] = 0;
     memset(local_118,0,200);
-    PartyMigrate_DetermineBestHost_BuildInitialList(param_1,local_148,local_118,200);
+    PartyMigrate_DetermineBestHost_BuildInitialList(party,local_148,local_118,200);
     pdVar3 = DVARBOOL_pt_useMigrationWeights;
     if (DVARBOOL_pt_useMigrationWeights == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6735,14 +6767,14 @@ void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_pt_useMigrationWeights);
     if ((pdVar3->current).enabled == false) {
-      PartyMigrate_DetermineBestHost_FilterByPing(param_1,local_118);
+      PartyMigrate_DetermineBestHost_FilterByPing(party,local_118);
     }
-    iVar5 = PartyMigrate_DetermineBestHost_PickBestHost(param_1,local_118);
-    PartyMigrate_DetermineBestHost_LogResults(param_1,param_2,iVar5);
-    PartyMigrate_NewHostDecided(param_1,param_2,iVar5);
+    iVar5 = PartyMigrate_DetermineBestHost_PickBestHost(party,local_118);
+    PartyMigrate_DetermineBestHost_LogResults(party,mainActiveClient,iVar5);
+    PartyMigrate_NewHostDecided(party,mainActiveClient,iVar5);
   }
   else {
-    PartyMigrate_NewHostDecided(param_1,param_2,(param_1->migrateData).expectedNewHost);
+    PartyMigrate_NewHostDecided(party,mainActiveClient,(party->migrateData).expectedNewHost);
   }
   return;
 }
@@ -6756,17 +6788,18 @@ void __cdecl PartyMigrate_DetermineBestHost(PartyData *param_1,PartyActiveClient
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PartyMigrate_NewHostDecided(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+void __cdecl
+PartyMigrate_NewHostDecided(PartyData *party,PartyActiveClient *mainActiveClient,int newHost)
 
 {
   longlong lVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
-  longlong lVar5;
-  uint uVar6;
-  uchar *puVar7;
-  XUID *pXVar8;
+  char *s;
+  longlong lVar4;
+  uint memberIndex;
+  uchar *puVar5;
+  XUID *pXVar6;
   undefined1 auStackY_3b8 [32];
   msg_t local_378;
   char local_338 [512];
@@ -6774,36 +6807,36 @@ void __cdecl PartyMigrate_NewHostDecided(PartyData *param_1,PartyActiveClient *p
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_3b8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x104d,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x104e,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if ((param_1->migrateData).weAreArbitrating == false) {
+  if ((party->migrateData).weAreArbitrating == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x104f,
                        ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
   }
-  iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar3 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1050,
                        ASSERT_TYPE_ASSERT,"(!PartyMigrate_IsGameServerHostMigration( party ))","%s")
     ;
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1051,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  iVar3 = (param_1->migrateData).expectedNewHost;
-  if ((-1 < iVar3) && (iVar3 != param_3)) {
+  iVar3 = (party->migrateData).expectedNewHost;
+  if ((-1 < iVar3) && (iVar3 != newHost)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1052,
                        ASSERT_TYPE_ASSERT,
@@ -6811,48 +6844,48 @@ void __cdecl PartyMigrate_NewHostDecided(PartyData *param_1,PartyActiveClient *p
                        ,"%s\n\tChanged our mind about the host! This will confuse clients. %i => %i"
                       );
   }
-  if (param_3 < 0) {
+  if (newHost < 0) {
     Com_Printf(0x19,"[%s] Client %i should be host (disbanding)\n");
-    if (param_2 == (PartyActiveClient *)0x0) {
+    if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1c8,
                          ASSERT_TYPE_ASSERT,"(partyActiveclient)","%s");
     }
-    if ((param_1->migrateData).weAreArbitrating == false) {
+    if ((party->migrateData).weAreArbitrating == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1c9,
                          ASSERT_TYPE_ASSERT,"(party->migrateData.weAreArbitrating)","%s");
     }
     MSG_Init(&local_378,local_138,0x100);
-    pcVar4 = va("%inomigrate %i");
-    MSG_WriteString(&local_378,pcVar4);
+    s = va("%inomigrate %i");
+    MSG_WriteString(&local_378,s);
     Com_Printf(0x19,"[%s] Telling everyone there will be no migration. :(\n");
-    uVar6 = 0;
-    puVar7 = &param_1->partyMembers[0].status;
-    pXVar8 = &param_1->partyMembers[0].playerUID;
+    memberIndex = 0;
+    puVar5 = &party->partyMembers[0].status;
+    pXVar6 = &party->partyMembers[0].playerUID;
     do {
-      if (*puVar7 != '\x06') {
-        iVar3 = Party_IsMemberIndexDataAvailable(param_1,uVar6);
-        if ((iVar3 != 0) && (uVar6 != (param_1->migrateData).arbitratorClientNum)) {
-          bVar2 = Live_XUIDIsLocalPlayer((XUID)pXVar8->m_id);
+      if (*puVar5 != '\x06') {
+        iVar3 = Party_IsMemberIndexDataAvailable(party,memberIndex);
+        if ((iVar3 != 0) && (memberIndex != (party->migrateData).arbitratorClientNum)) {
+          bVar2 = Live_XUIDIsLocalPlayer((XUID)pXVar6->m_id);
           if (!bVar2) {
-            PeerMesh_Send(param_1,param_2->localClientNum,uVar6,local_378.data,local_378.cursize,
-                          bVar2,true);
+            PeerMesh_Send(party,mainActiveClient->localClientNum,memberIndex,local_378.data,
+                          local_378.cursize,bVar2,true);
           }
         }
       }
-      uVar6 = uVar6 + 1;
-      pXVar8 = pXVar8 + 0x3f;
-      puVar7 = puVar7 + 0x1f8;
-    } while ((int)uVar6 < 200);
-    PartyMigrate_CancelMigration(param_1,param_2);
+      memberIndex = memberIndex + 1;
+      pXVar6 = pXVar6 + 0x3f;
+      puVar5 = puVar5 + 0x1f8;
+    } while ((int)memberIndex < 200);
+    PartyMigrate_CancelMigration(party,mainActiveClient);
   }
   else {
-    bVar2 = Party_IsMemberRegistered(param_1,param_3);
+    bVar2 = Party_IsMemberRegistered(party,newHost);
     if (!bVar2) goto LAB_14117d99a;
-    bVar2 = Party_IsMemberPresent(param_1,param_3);
+    bVar2 = Party_IsMemberPresent(party,newHost);
     if (!bVar2) {
-      bVar2 = Party_IsPrivateParty(param_1);
+      bVar2 = Party_IsPrivateParty(party);
       if (!bVar2) {
 LAB_14117d99a:
                     /* WARNING: Subroutine does not return */
@@ -6860,45 +6893,45 @@ LAB_14117d99a:
                            0x105d,ASSERT_TYPE_ASSERT,
                            "(PartyMigrate_IsStatusValidForMigration( party, newHost ))","%s");
       }
-      iVar3 = Party_IsMemberIndexCommitted(param_1,param_3);
+      iVar3 = Party_IsMemberIndexCommitted(party,newHost);
       if (iVar3 == 0) goto LAB_14117d99a;
     }
     Com_sprintf_truncate<512>(&local_338,"(Upload %i, NAT %i, connectivity %x");
     lVar1 = -1;
     do {
-      lVar5 = lVar1;
-      lVar1 = lVar5 + 1;
-    } while (local_338[lVar5 + 1] != '\0');
-    Com_sprintf_truncate(local_338 + lVar5 + 1,0x200 - (lVar5 + 1),", CPU %g");
+      lVar4 = lVar1;
+      lVar1 = lVar4 + 1;
+    } while (local_338[lVar4 + 1] != '\0');
+    Com_sprintf_truncate(local_338 + lVar4 + 1,0x200 - (lVar4 + 1),", CPU %g");
     lVar1 = -1;
     do {
-      lVar5 = lVar1;
-      lVar1 = lVar5 + 1;
-    } while (local_338[lVar5 + 1] != '\0');
-    Com_sprintf_truncate(local_338 + lVar5 + 1,0x200 - (lVar5 + 1),", RAM %i");
+      lVar4 = lVar1;
+      lVar1 = lVar4 + 1;
+    } while (local_338[lVar4 + 1] != '\0');
+    Com_sprintf_truncate(local_338 + lVar4 + 1,0x200 - (lVar4 + 1),", RAM %i");
     lVar1 = -1;
     do {
-      lVar5 = lVar1;
-      lVar1 = lVar5 + 1;
-    } while (local_338[lVar5 + 1] != '\0');
-    Com_sprintf_truncate(local_338 + lVar5 + 1,0x200 - (lVar5 + 1),", avgPing %i");
+      lVar4 = lVar1;
+      lVar1 = lVar4 + 1;
+    } while (local_338[lVar4 + 1] != '\0');
+    Com_sprintf_truncate(local_338 + lVar4 + 1,0x200 - (lVar4 + 1),", avgPing %i");
     lVar1 = -1;
     do {
-      lVar5 = lVar1;
-      lVar1 = lVar5 + 1;
-    } while (local_338[lVar5 + 1] != '\0');
-    Com_sprintf_truncate(local_338 + lVar5 + 1,0x200 - (lVar5 + 1),", hostScore %0.2f");
+      lVar4 = lVar1;
+      lVar1 = lVar4 + 1;
+    } while (local_338[lVar4 + 1] != '\0');
+    Com_sprintf_truncate(local_338 + lVar4 + 1,0x200 - (lVar4 + 1),", hostScore %0.2f");
     lVar1 = -1;
     do {
-      lVar5 = lVar1;
-      lVar1 = lVar5 + 1;
-    } while (local_338[lVar5 + 1] != '\0');
-    Com_sprintf_truncate(local_338 + lVar5 + 1,0x200 - (lVar5 + 1),")");
-    XUID::ToDevString(&param_1->partyMembers[param_3].playerUID);
-    Party_GetMemberName(param_1,param_3);
+      lVar4 = lVar1;
+      lVar1 = lVar4 + 1;
+    } while (local_338[lVar4 + 1] != '\0');
+    Com_sprintf_truncate(local_338 + lVar4 + 1,0x200 - (lVar4 + 1),")");
+    XUID::ToDevString(&party->partyMembers[newHost].playerUID);
+    Party_GetMemberName(party,newHost);
     Com_Printf(0x19,"[%s] Client %i (%s - %s) should be host %s\n");
-    PartyMigrate_TellNewHost(param_1,param_2,param_3);
-    PartyMigrate_To(param_1,param_2,param_3,0);
+    PartyMigrate_TellNewHost(party,mainActiveClient,newHost);
+    PartyMigrate_To(party,mainActiveClient,newHost,0);
   }
   return;
 }
@@ -6911,7 +6944,7 @@ LAB_14117d99a:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_HostMigrationEnabled(PartyData *param_1)
+int __cdecl PartyMigrate_HostMigrationEnabled(PartyData *party)
 
 {
   dvar_t *pdVar1;
@@ -6928,7 +6961,7 @@ int __cdecl PartyMigrate_HostMigrationEnabled(PartyData *param_1)
   Dvar_CheckFrontendServerThread(DVARBOOL_party_hostmigration);
   if ((pdVar1->current).enabled != false) {
     lVar4 = 0;
-    puVar3 = &param_1->partyMembers[0].status;
+    puVar3 = &party->partyMembers[0].status;
     do {
       if (*puVar3 == '\x06') {
         return 0;
@@ -6936,12 +6969,12 @@ int __cdecl PartyMigrate_HostMigrationEnabled(PartyData *param_1)
       lVar4 = lVar4 + 1;
       puVar3 = puVar3 + 0x1f8;
     } while (lVar4 < 200);
-    bVar2 = Party_IsHostDedicated(param_1);
-    if ((bVar2) && (bVar2 = Party_IsPrivateDSMatch(param_1), !bVar2)) {
+    bVar2 = Party_IsHostDedicated(party);
+    if ((bVar2) && (bVar2 = Party_IsPrivateDSMatch(party), !bVar2)) {
       return 0;
     }
     bVar2 = Live_IsInSystemlinkLobby();
-    if ((!bVar2) && (bVar2 = PeerMesh_IsEnabled(param_1), bVar2)) {
+    if ((!bVar2) && (bVar2 = PeerMesh_IsEnabled(party), bVar2)) {
       return 1;
     }
   }
@@ -6957,31 +6990,31 @@ int __cdecl PartyMigrate_HostMigrationEnabled(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_Frame(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+void __cdecl PartyMigrate_Frame(PartyData *party,PartyActiveClient *mainActiveClient,int msec)
 
 {
   int *piVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
+  uint memberIndex;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x108e,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x108f,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar3 = PartyMigrate_MigrateActive(param_1);
+  iVar3 = PartyMigrate_MigrateActive(party);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1090,
                        ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
   }
-  iVar3 = PartyMigrate_IsGameServerHostMigration(param_1);
+  iVar3 = PartyMigrate_IsGameServerHostMigration(party);
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1091,
@@ -6995,61 +7028,61 @@ void __cdecl PartyMigrate_Frame(PartyData *param_1,PartyActiveClient *param_2,in
                        ASSERT_TYPE_ASSERT,"(Lobby_IsInLobby() || g_partyData.inParty)","%s");
   }
   iVar3 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo);
-  if ((iVar3 != 0) && (g_partyJoinInfo.partyType == param_1->partyId)) {
+  if ((iVar3 != 0) && (g_partyJoinInfo.partyType == party->partyId)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1093,
                        ASSERT_TYPE_ASSERT,
                        "(!(PartyAtomic_IsJoiningActive( &g_partyJoinInfo ) && (g_partyJoinInfo.partyType == party->partyId)))"
                        ,"%s\n\tJoining another party/lobby while in the middle of a migration");
   }
-  if ((param_1->migrateData).partyTime < (param_1->migrateData).startTime) {
+  if ((party->migrateData).partyTime < (party->migrateData).startTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x1095,
                        ASSERT_TYPE_ASSERT,
                        "( party->migrateData.startTime ) <= ( party->migrateData.partyTime )",
                        "%s <= %s\n\t%i, %i");
   }
-  piVar1 = &(param_1->migrateData).partyTime;
-  *piVar1 = *piVar1 + param_3;
-  iVar3 = (param_1->migrateData).partyTime;
-  if ((param_1->migrateData).decidedOurNominee == false) {
-    PartyMigrate_SelectOurNominee(param_1,param_2);
-    iVar3 = (param_1->migrateData).partyTime;
+  piVar1 = &(party->migrateData).partyTime;
+  *piVar1 = *piVar1 + msec;
+  iVar3 = (party->migrateData).partyTime;
+  if ((party->migrateData).decidedOurNominee == false) {
+    PartyMigrate_SelectOurNominee(party,mainActiveClient);
+    iVar3 = (party->migrateData).partyTime;
   }
-  if ((param_1->migrateData).timeoutDuration < iVar3 - (param_1->migrateData).startTime) {
+  if ((party->migrateData).timeoutDuration < iVar3 - (party->migrateData).startTime) {
     Com_Printf(0x19,"[%s] PartyMigrate - Frame - Migration timed out.\n");
-    bVar2 = Party_IsPrivateParty(param_1);
-    if (((bVar2) && (iVar3 = (param_1->migrateData).migrateToRequestedHost, -1 < iVar3)) &&
-       ((param_1->migrateData).expectedNewHost < 0)) {
-      PartyMigrate_SendMakeHostError(param_1,param_2,iVar3);
+    bVar2 = Party_IsPrivateParty(party);
+    if (((bVar2) && (iVar3 = (party->migrateData).migrateToRequestedHost, -1 < iVar3)) &&
+       ((party->migrateData).expectedNewHost < 0)) {
+      PartyMigrate_SendMakeHostError(party,mainActiveClient,iVar3);
     }
-    (param_1->migrateData).migrateActive = false;
-    PartyMigrate_ClearInternalData(param_1);
-    bVar2 = Party_IsHostDedicated(param_1);
+    (party->migrateData).migrateActive = false;
+    PartyMigrate_ClearInternalData(party);
+    bVar2 = Party_IsHostDedicated(party);
     if (bVar2) {
       return;
     }
-    uVar4 = Party_HostNum(param_1);
-    iVar3 = PartyMigrate_IsStatusValidForMigration(param_1,uVar4);
+    memberIndex = Party_HostNum(party);
+    iVar3 = PartyMigrate_IsStatusValidForMigration(party,memberIndex);
     if (iVar3 != 0) {
       return;
     }
     Com_Printf(0x19,
                "[%s] PartyMigrate - Frame - Migration timed out, and host is gone, handling the error.\n"
               );
-    PartyMigrate_HandleMigrationFailure(param_1,param_2->localControllerIndex);
+    PartyMigrate_HandleMigrationFailure(party,mainActiveClient->localControllerIndex);
     return;
   }
-  if ((param_1->migrateData).weAreArbitrating == false) {
+  if ((party->migrateData).weAreArbitrating == false) {
     return;
   }
-  bVar2 = Party_IsPrivateParty(param_1);
-  if (((bVar2) || (bVar2 = Party_IsPrivateDSMatch(param_1), bVar2)) &&
-     (iVar3 = (param_1->migrateData).migrateToRequestedHost, -1 < iVar3)) {
-    PartyMigrate_SelectPredeterminedHost(param_1,iVar3,param_2);
+  bVar2 = Party_IsPrivateParty(party);
+  if (((bVar2) || (bVar2 = Party_IsPrivateDSMatch(party), bVar2)) &&
+     (iVar3 = (party->migrateData).migrateToRequestedHost, -1 < iVar3)) {
+    PartyMigrate_SelectPredeterminedHost(party,iVar3,mainActiveClient);
     return;
   }
-  PartyMigrate_DetermineBestHost(param_1,param_2);
+  PartyMigrate_DetermineBestHost(party,mainActiveClient);
   return;
 }
 
@@ -7066,7 +7099,7 @@ void __cdecl PartyMigrate_Frame(PartyData *param_1,PartyActiveClient *param_2,in
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyMigrate_RequestFindBestHost(PartyData *param_1,int param_2)
+void __cdecl PartyMigrate_RequestFindBestHost(PartyData *party,int controllerIndex)
 
 {
   char cVar1;
@@ -7077,11 +7110,11 @@ void __cdecl PartyMigrate_RequestFindBestHost(PartyData *param_1,int param_2)
   char *pcVar6;
   ulonglong uVar7;
   NetConnection *this;
-  uint uVar8;
-  ulonglong uVar9;
-  XUID *pXVar10;
+  uint memberIndex;
+  ulonglong uVar8;
+  XUID *pXVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_2d8 [32];
   PartyActiveClient local_298;
   msg_t local_290;
@@ -7090,18 +7123,18 @@ void __cdecl PartyMigrate_RequestFindBestHost(PartyData *param_1,int param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  local_298.localClientNum = param_2;
-  if (param_1 == (PartyData *)0x0) {
+  local_298.localClientNum = controllerIndex;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x10c5,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->areWeHost == 0) {
+  if (party->areWeHost == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0x10c6,
                        ASSERT_TYPE_ASSERT,"(party->areWeHost)","%s");
   }
-  iVar5 = PartyMigrate_HostMigrationEnabled(param_1);
+  iVar5 = PartyMigrate_HostMigrationEnabled(party);
   if (iVar5 != 0) {
     MSG_Init(&local_290,local_158,0x100);
     pcVar6 = va("%ifindbest %i");
@@ -7113,9 +7146,9 @@ void __cdecl PartyMigrate_RequestFindBestHost(PartyData *param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_pt_logHostSelectionChance);
-    fVar12 = (pdVar2->current).value;
-    fVar11 = I_flrand(0.0,1.0);
-    if (fVar12 <= fVar11) {
+    fVar11 = (pdVar2->current).value;
+    fVar10 = I_flrand(0.0,1.0);
+    if (fVar11 <= fVar10) {
       s_shouldLogHostSelection = false;
       MSG_WriteBit0(&local_290);
     }
@@ -7126,68 +7159,68 @@ void __cdecl PartyMigrate_RequestFindBestHost(PartyData *param_1,int param_2)
       iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
       Live_GetOnlineUserName(iVar5,local_258,0x100);
       pcVar6 = local_258;
-      uVar9 = 0xcbf29ce484222325;
+      uVar8 = 0xcbf29ce484222325;
       while( true ) {
         cVar1 = *pcVar6;
         iVar5 = cVar1 + 0x20;
         if (0x19 < (byte)(cVar1 + 0xbfU)) {
           iVar5 = (int)cVar1;
         }
-        uVar9 = (uVar9 ^ (longlong)iVar5) * 0x100000001b3;
+        uVar8 = (uVar8 ^ (longlong)iVar5) * 0x100000001b3;
         if (cVar1 == '\0') break;
         pcVar6 = pcVar6 + 1;
       }
       uVar7 = _time64((__time64_t *)0x0);
-      s_hostSelectionLoggingData.migrationID = uVar7 ^ uVar9;
+      s_hostSelectionLoggingData.migrationID = uVar7 ^ uVar8;
       MSG_WriteInt64(&local_290,s_hostSelectionLoggingData.migrationID);
     }
     bVar4 = false;
-    pXVar10 = &param_1->partyMembers[0].playerUID;
-    uVar8 = 0;
+    pXVar9 = &party->partyMembers[0].playerUID;
+    memberIndex = 0;
     do {
-      iVar5 = Party_IsMemberIndexDataAvailable(param_1,uVar8);
-      if (((iVar5 != 0) && (bVar3 = Live_XUIDIsLocalPlayer((XUID)pXVar10->m_id), !bVar3)) &&
-         (bVar3 = Party_IsMemberRegistered(param_1,uVar8), bVar3)) {
-        bVar4 = Party_MemberHasLoopbackAddr(param_1,uVar8);
+      iVar5 = Party_IsMemberIndexDataAvailable(party,memberIndex);
+      if (((iVar5 != 0) && (bVar3 = Live_XUIDIsLocalPlayer((XUID)pXVar9->m_id), !bVar3)) &&
+         (bVar3 = Party_IsMemberRegistered(party,memberIndex), bVar3)) {
+        bVar4 = Party_MemberHasLoopbackAddr(party,memberIndex);
         if (bVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x10ed,ASSERT_TYPE_ASSERT,
                              "(!Party_MemberHasLoopbackAddr( party, memberIndex ))","%s");
         }
-        bVar4 = Party_IsHost(param_1,uVar8);
+        bVar4 = Party_IsHost(party,memberIndex);
         if (bVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x10ee,ASSERT_TYPE_ASSERT,"(!Party_IsHost( party, memberIndex ))","%s")
           ;
         }
-        this = Party_GetMemberConnection(param_1,uVar8);
+        this = Party_GetMemberConnection(party,memberIndex);
         NetConnection::SendReliable(this,&local_290);
         bVar4 = true;
       }
-      uVar8 = uVar8 + 1;
-      pXVar10 = pXVar10 + 0x3f;
-    } while ((int)uVar8 < 200);
+      memberIndex = memberIndex + 1;
+      pXVar9 = pXVar9 + 0x3f;
+    } while ((int)memberIndex < 200);
     if (bVar4) {
-      local_298 = Party_GetMainActiveClient(param_1,local_298.localClientNum);
-      Party_IsGameLobby(param_1);
+      local_298 = Party_GetMainActiveClient(party,local_298.localClientNum);
+      Party_IsGameLobby(party);
       Com_Printf(0x19,"[%s] We are the %s host and we\'re asking everyone to find the best host\n");
-      PartyMigrate_StartTimeout(param_1);
-      iVar5 = PartyMigrate_SetupMigration(param_1,&local_298);
+      PartyMigrate_StartTimeout(party);
+      iVar5 = PartyMigrate_SetupMigration(party,&local_298);
       if (iVar5 != 0) {
-        iVar5 = PartyMigrate_MigrateActive(param_1);
+        iVar5 = PartyMigrate_MigrateActive(party);
         if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",
                              0x54f,ASSERT_TYPE_ASSERT,"(PartyMigrate_MigrateActive( party ))","%s");
         }
-        PartyMigrate_SelectOurNominee(param_1,&local_298);
+        PartyMigrate_SelectOurNominee(party,&local_298);
       }
-      PartyMigrate_CheckNegotiationDisconnect(param_1,&local_298);
+      PartyMigrate_CheckNegotiationDisconnect(party,&local_298);
     }
     else {
-      Party_IsGameLobby(param_1);
+      Party_IsGameLobby(party);
       Com_PrintWarning(0x19,
                        "[%s] We are the %s host and we cannot migrate party %s because all clients appear to be local!\n"
                       );
@@ -7203,19 +7236,19 @@ void __cdecl PartyMigrate_RequestFindBestHost(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_ShowMigratingStatus(PartyData *param_1)
+int __cdecl PartyMigrate_ShowMigratingStatus(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 != 0) {
     iVar2 = Sys_Milliseconds();
-    if (iVar2 - (param_1->migrateData).startTime < 0x3e9) {
-      bVar1 = Party_IsPrivateParty(param_1);
-      if (((!bVar1) || ((param_1->migrateData).migrateToRequestedHost < 0)) ||
-         (-1 < (param_1->migrateData).expectedNewHost)) {
+    if (iVar2 - (party->migrateData).startTime < 0x3e9) {
+      bVar1 = Party_IsPrivateParty(party);
+      if (((!bVar1) || ((party->migrateData).migrateToRequestedHost < 0)) ||
+         (-1 < (party->migrateData).expectedNewHost)) {
         return 1;
       }
     }
@@ -7230,16 +7263,16 @@ int __cdecl PartyMigrate_ShowMigratingStatus(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyMigrate_ShowMakeHostStatus(PartyData *param_1)
+int __cdecl PartyMigrate_ShowMakeHostStatus(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (bVar1) {
-    iVar2 = PartyMigrate_MigrateActive(param_1);
-    if ((iVar2 == 0) && (-1 < (param_1->migrateData).migrateToRequestedHost)) {
+    iVar2 = PartyMigrate_MigrateActive(party);
+    if ((iVar2 == 0) && (-1 < (party->migrateData).migrateToRequestedHost)) {
       return 1;
     }
   }
@@ -7252,7 +7285,7 @@ int __cdecl PartyMigrate_ShowMakeHostStatus(PartyData *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 MigrationHostInfo * __thiscall
-MigrationHostInfo::operator=(MigrationHostInfo *this,MigrationHostInfo *param_1)
+MigrationHostInfo::operator=(MigrationHostInfo *this,MigrationHostInfo *__that)
 
 {
   uchar uVar1;
@@ -7264,17 +7297,17 @@ MigrationHostInfo::operator=(MigrationHostInfo *this,MigrationHostInfo *param_1)
   netsrc_t nVar7;
   undefined3 uVar8;
   
-  this->clientNum = param_1->clientNum;
-  XUID::operator=(&this->xuid,&param_1->xuid);
-  uVar1 = (param_1->netAddr).ip[0];
-  uVar2 = (param_1->netAddr).ip[1];
-  uVar3 = (param_1->netAddr).ip[2];
-  uVar4 = (param_1->netAddr).ip[3];
-  uVar5 = (param_1->netAddr).port;
-  uVar6 = (param_1->netAddr).flags;
-  nVar7 = (param_1->netAddr).localNetID;
-  uVar8 = *(undefined3 *)&(param_1->netAddr).field_0xd;
-  (this->netAddr).type = (param_1->netAddr).type;
+  this->clientNum = __that->clientNum;
+  XUID::operator=(&this->xuid,&__that->xuid);
+  uVar1 = (__that->netAddr).ip[0];
+  uVar2 = (__that->netAddr).ip[1];
+  uVar3 = (__that->netAddr).ip[2];
+  uVar4 = (__that->netAddr).ip[3];
+  uVar5 = (__that->netAddr).port;
+  uVar6 = (__that->netAddr).flags;
+  nVar7 = (__that->netAddr).localNetID;
+  uVar8 = *(undefined3 *)&(__that->netAddr).field_0xd;
+  (this->netAddr).type = (__that->netAddr).type;
   (this->netAddr).ip[0] = uVar1;
   (this->netAddr).ip[1] = uVar2;
   (this->netAddr).ip[2] = uVar3;
@@ -7283,10 +7316,10 @@ MigrationHostInfo::operator=(MigrationHostInfo *this,MigrationHostInfo *param_1)
   (this->netAddr).flags = uVar6;
   (this->netAddr).localNetID = nVar7;
   *(undefined3 *)&(this->netAddr).field_0xd = uVar8;
-  (this->netAddr).addrHandleIndex = (param_1->netAddr).addrHandleIndex;
-  this->inGameMigration = param_1->inGameMigration;
-  this->claimedArbitratorNum = param_1->claimedArbitratorNum;
-  this->migrationBits = param_1->migrationBits;
+  (this->netAddr).addrHandleIndex = (__that->netAddr).addrHandleIndex;
+  this->inGameMigration = __that->inGameMigration;
+  this->claimedArbitratorNum = __that->claimedArbitratorNum;
+  this->migrationBits = __that->migrationBits;
   return this;
 }
 

@@ -2,11 +2,11 @@
 
 // 1418E41A0  XAnimBlendSpace2D_IsTriangleCollinear  (xanim/nodes/xanimnode_blendspace_algo.cpp:7)
 
-bool __cdecl XAnimBlendSpace2D_IsTriangleCollinear(vec2_t *param_1,vec2_t *param_2,vec2_t *param_3)
+bool __cdecl XAnimBlendSpace2D_IsTriangleCollinear(vec2_t *pointA,vec2_t *pointB,vec2_t *pointC)
 
 {
-  if ((param_3->v[1] - param_1->v[1]) * (param_2->v[0] - param_1->v[0]) -
-      (param_2->v[1] - param_1->v[1]) * (param_3->v[0] - param_1->v[0]) == 0.0) {
+  if ((pointC->v[1] - pointA->v[1]) * (pointB->v[0] - pointA->v[0]) -
+      (pointB->v[1] - pointA->v[1]) * (pointC->v[0] - pointA->v[0]) == 0.0) {
     return true;
   }
   return false;
@@ -15,17 +15,17 @@ bool __cdecl XAnimBlendSpace2D_IsTriangleCollinear(vec2_t *param_1,vec2_t *param
 
 // 1418E3EB0  operator<  (xanim/nodes/xanimnode_blendspace_algo.h:25)
 
-bool __thiscall Edge::operator<(Edge *this,Edge *param_1)
+bool __thiscall Edge::operator<(Edge *this,Edge *other)
 
 {
   float fVar1;
   float fVar2;
   
   fVar1 = (this->point[1].v[0] + this->point[0].v[0]) * 0.5;
-  fVar2 = (param_1->point[1].v[0] + param_1->point[0].v[0]) * 0.5;
+  fVar2 = (other->point[1].v[0] + other->point[0].v[0]) * 0.5;
   if (fVar1 == fVar2) {
     return (*(float *)((longlong)this->point + 0xc) + this->point[0].v[1]) * 0.5 <
-           (*(float *)((longlong)param_1->point + 0xc) + param_1->point[0].v[1]) * 0.5;
+           (*(float *)((longlong)other->point + 0xc) + other->point[0].v[1]) * 0.5;
   }
   return fVar1 < fVar2;
 }
@@ -40,8 +40,8 @@ bool __thiscall Edge::operator<(Edge *this,Edge *param_1)
 
 void __cdecl
 XAnimBlendSpace2D_Triangulate
-          (XAnimFieldArray<float> *param_1,vec2_t *param_2,vec2_t *param_3,
-          fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *param_4)
+          (XAnimFieldArray<float> *coords,vec2_t *rangeX,vec2_t *rangeY,
+          fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *outTriangles)
 
 {
   float *pfVar1;
@@ -71,49 +71,49 @@ XAnimBlendSpace2D_Triangulate
   vec2_t_s_1 *pvVar25;
   undefined3 uVar26;
   bool bVar27;
-  ThreadContext TVar28;
-  uint uVar29;
-  void *pvVar30;
+  ThreadContext threadContext;
+  uint uVar28;
+  void *pvVar29;
+  red_black_tree_node_base *prVar30;
   red_black_tree_node_base *prVar31;
   red_black_tree_node_base *prVar32;
-  red_black_tree_node_base *prVar33;
-  Triangle *pTVar34;
+  Triangle *pTVar33;
   red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
   *this;
+  longlong lVar34;
   longlong lVar35;
-  longlong lVar36;
+  ulonglong uVar36;
   ulonglong uVar37;
-  ulonglong uVar38;
-  fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *pfVar39;
-  red_black_tree_node_base *prVar40;
-  fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *pfVar41;
-  Triangle *pTVar42;
-  fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *pfVar43;
-  vec2_t *pvVar44;
-  Triangle *pTVar45;
-  longlong lVar46;
-  ulonglong uVar47;
-  Triangle *pTVar48;
+  fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *pfVar38;
+  red_black_tree_node_base *prVar39;
+  fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *pfVar40;
+  Triangle *pTVar41;
+  fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *pfVar42;
+  vec2_t *pvVar43;
+  Triangle *pTVar44;
+  longlong lVar45;
+  ulonglong uVar46;
+  Triangle *pTVar47;
   Edge *this_00;
-  float *pfVar49;
-  vec2_t *pvVar50;
-  vec2_t_s_1 *pvVar51;
-  bool bVar52;
+  float *pfVar48;
+  vec2_t *other;
+  vec2_t_s_1 *pvVar49;
+  bool bVar50;
+  float fVar51;
+  float fVar52;
   float fVar53;
-  float fVar54;
-  float fVar55;
-  undefined4 uVar56;
+  undefined4 uVar54;
+  undefined4 uVar55;
+  float fVar56;
   undefined4 uVar57;
-  float fVar58;
-  undefined4 uVar59;
-  undefined4 uVar60;
-  undefined1 auVar61 [16];
-  undefined1 auVar62 [64];
-  float fVar63;
-  undefined1 auVar64 [16];
+  undefined4 uVar58;
+  undefined1 auVar59 [16];
+  undefined1 auVar60 [64];
+  float fVar61;
+  undefined1 auVar62 [16];
+  undefined1 auVar63 [64];
+  float fVar64;
   undefined1 auVar65 [64];
-  float fVar66;
-  undefined1 auVar67 [64];
   undefined1 auStackY_ac28 [32];
   uint local_abe0;
   float local_abdc;
@@ -164,24 +164,24 @@ XAnimBlendSpace2D_Triangulate
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_ac28;
-  if (param_1 == (XAnimFieldArray<float> *)0x0) {
+  if (coords == (XAnimFieldArray<float> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_algo.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(coords)","%s");
   }
-  if (param_4 == (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)0x0) {
+  if (outTriangles == (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_algo.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,"(outTriangles)","%s");
   }
   local_aa74._11020_8_ = 0;
-  prVar33 = (red_black_tree_node_base *)(local_7f58 + 0x3ec8);
-  prVar32 = (red_black_tree_node_base *)&local_4058;
+  prVar32 = (red_black_tree_node_base *)(local_7f58 + 0x3ec8);
+  prVar31 = (red_black_tree_node_base *)&local_4058;
   do {
-    local_4058 = prVar33;
-    *(red_black_tree_node_base **)local_4058 = prVar32;
-    prVar33 = (red_black_tree_node_base *)&local_4058[-2].mp_parent;
-    prVar32 = local_4058;
+    local_4058 = prVar32;
+    *(red_black_tree_node_base **)local_4058 = prVar31;
+    prVar32 = (red_black_tree_node_base *)&local_4058[-2].mp_parent;
+    prVar31 = local_4058;
   } while ((red_black_tree_node_base *)local_7f58 < local_4058);
   if (local_4058 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -194,13 +194,13 @@ XAnimBlendSpace2D_Triangulate
   local_4050.mp_parent = (red_black_tree_node_base *)0x0;
   local_4050.mp_left = &local_4050;
   local_4050.mp_right = &local_4050;
-  prVar33 = (red_black_tree_node_base *)(local_4020 + 0x3ec8);
-  prVar32 = (red_black_tree_node_base *)&local_120;
+  prVar32 = (red_black_tree_node_base *)(local_4020 + 0x3ec8);
+  prVar31 = (red_black_tree_node_base *)&local_120;
   do {
-    local_120 = prVar33;
-    *(red_black_tree_node_base **)local_120 = prVar32;
-    prVar33 = (red_black_tree_node_base *)&local_120[-2].mp_parent;
-    prVar32 = local_120;
+    local_120 = prVar32;
+    *(red_black_tree_node_base **)local_120 = prVar31;
+    prVar32 = (red_black_tree_node_base *)&local_120[-2].mp_parent;
+    prVar31 = local_120;
   } while ((red_black_tree_node_base *)local_4020 < local_120);
   if (local_120 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -214,8 +214,8 @@ XAnimBlendSpace2D_Triangulate
   local_118.mp_left = &local_118;
   local_118.mp_right = &local_118;
   uStack_aafc = uStack_aafc & 0xffffff00;
-  pvVar30 = Sys_GetValue(0);
-  puVar2 = (uint *)((longlong)pvVar30 + 0x4bd8);
+  pvVar29 = Sys_GetValue(0);
+  puVar2 = (uint *)((longlong)pvVar29 + 0x4bd8);
   if (2 < *puVar2 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -225,9 +225,9 @@ XAnimBlendSpace2D_Triangulate
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar29 = *puVar2;
-  *puVar2 = uVar29 + 1;
-  if (2 < uVar29 + 1) {
+  uVar28 = *puVar2;
+  *puVar2 = uVar28 + 1;
+  if (2 < uVar28 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -236,8 +236,8 @@ XAnimBlendSpace2D_Triangulate
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar3 = (ulonglong *)((longlong)pvVar30 + 0x828);
-  if (*puVar3 < (longlong)pvVar30 + 0x28U) {
+  puVar3 = (ulonglong *)((longlong)pvVar29 + 0x828);
+  if (*puVar3 < (longlong)pvVar29 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -251,461 +251,410 @@ XAnimBlendSpace2D_Triangulate
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar3 = puVar2;
-  if (*puVar3 <= (longlong)pvVar30 + 0x28U) {
+  if (*puVar3 <= (longlong)pvVar29 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar8 = rdtsc();
-  *(int *)((longlong)pvVar30 + (longlong)(int)*puVar2 * 4 + 0x4be0) = (int)uVar8;
+  *(int *)((longlong)pvVar29 + (longlong)(int)*puVar2 * 4 + 0x4be0) = (int)uVar8;
   bVar27 = Sys_HasValidCurrentThreadContext();
   if (bVar27) {
-    TVar28 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar28 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  uVar38 = 0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar28,0x1b1,(char *)0x0,0);
-  fVar58 = param_2->v[1] - param_2->v[0];
-  fVar63 = param_3->v[1] - param_3->v[0];
-  auVar62 = ZEXT464(0x3f800000);
-  auVar61 = auVar62._0_16_;
+  uVar37 = 0;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x1b1,(char *)0x0,0);
+  fVar56 = rangeX->v[1] - rangeX->v[0];
+  fVar61 = rangeY->v[1] - rangeY->v[0];
+  auVar60 = ZEXT464(0x3f800000);
+  auVar59 = auVar60._0_16_;
   local_abdc = 1.0;
   local_abd8 = 1.0;
-  if (fVar58 <= fVar63) {
-    local_abdc = fVar63 / fVar58;
-    auVar64 = ZEXT416((uint)local_abdc);
+  if (fVar56 <= fVar61) {
+    local_abdc = fVar61 / fVar56;
+    auVar62 = ZEXT416((uint)local_abdc);
   }
   else {
-    local_abd8 = fVar58 / fVar63;
-    auVar64 = auVar61;
-    auVar61 = ZEXT416((uint)local_abd8);
+    local_abd8 = fVar56 / fVar61;
+    auVar62 = auVar59;
+    auVar59 = ZEXT416((uint)local_abd8);
   }
-  auVar67 = ZEXT1664(auVar61);
-  auVar65 = ZEXT1664(auVar64);
-  fVar53 = auVar64._0_4_;
-  fVar58 = fVar58 * fVar53 * 3.0;
-  fVar66 = auVar61._0_4_;
-  fVar63 = fVar63 * fVar66 * 3.0;
-  fVar54 = param_2->v[0] * fVar53 - fVar58;
-  fVar53 = param_2->v[1] * fVar53 + fVar58;
-  fVar11 = param_3->v[0] * fVar66 - fVar63;
-  uVar57 = fVar54 - fVar63 * 0.57735026;
-  uVar60 = fVar63 * 0.57735026 + fVar53;
-  fVar55 = 0.5;
-  uVar59 = (fVar53 + fVar54) * 0.5;
-  uVar56 = fVar58 * 0.8660254 + param_3->v[1] * fVar66 + fVar63;
-  fVar58 = fVar11;
-  local_ab80.v[0] = (float)uVar59;
-  local_ab80.v[1] = (float)uVar56;
-  local_ab78.v[0] = (float)uVar57;
+  auVar65 = ZEXT1664(auVar59);
+  auVar63 = ZEXT1664(auVar62);
+  fVar51 = auVar62._0_4_;
+  fVar56 = fVar56 * fVar51 * 3.0;
+  fVar64 = auVar59._0_4_;
+  fVar61 = fVar61 * fVar64 * 3.0;
+  fVar52 = rangeX->v[0] * fVar51 - fVar56;
+  fVar51 = rangeX->v[1] * fVar51 + fVar56;
+  fVar11 = rangeY->v[0] * fVar64 - fVar61;
+  uVar55 = fVar52 - fVar61 * 0.57735026;
+  uVar58 = fVar61 * 0.57735026 + fVar51;
+  fVar53 = 0.5;
+  uVar57 = (fVar51 + fVar52) * 0.5;
+  uVar54 = fVar56 * 0.8660254 + rangeY->v[1] * fVar64 + fVar61;
+  fVar56 = fVar11;
+  local_ab80.v[0] = (float)uVar57;
+  local_ab80.v[1] = (float)uVar54;
+  local_ab78.v[0] = (float)uVar55;
   local_ab78.v[1] = fVar11;
-  local_ab70.v[0] = (float)uVar60;
+  local_ab70.v[0] = (float)uVar58;
   local_ab70.v[1] = fVar11;
   Triangle::SetPoints((Triangle *)&local_ab68._s_1,&local_ab78,&local_ab70,&local_ab80,0x28,0x28,
                       0x28);
-  uVar37 = uVar38;
-  uVar47 = 0;
-  if (*(longlong *)&param_4->field_0x2b80 != 0) {
+  uVar36 = uVar37;
+  uVar46 = 0;
+  if (*(longlong *)&outTriangles->field_0x2b80 != 0) {
     do {
-      if (0x5f < uVar37) {
+      if (0x5f < uVar36) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar37 = uVar37 + 1;
-      uVar47 = local_aa74._11020_8_;
-    } while (uVar37 < *(ulonglong *)&param_4->field_0x2b80);
+      uVar36 = uVar36 + 1;
+      uVar46 = local_aa74._11020_8_;
+    } while (uVar36 < *(ulonglong *)&outTriangles->field_0x2b80);
   }
-  *(undefined8 *)&param_4->field_0x2b80 = 1;
-  *(ulonglong *)param_4 = CONCAT44(local_ab68.v[1],local_ab68.v[0]);
-  *(ulonglong *)&param_4->field_0x8 = CONCAT44(fStack_ab5c,fStack_ab60);
-  *(ulonglong *)&param_4->field_0x10 = CONCAT44(fStack_ab54,fStack_ab58);
-  *(ulonglong *)&param_4->field_0x18 = CONCAT44(fStack_ab4c,fStack_ab50);
-  *(ulonglong *)&param_4->field_0x20 = CONCAT44(fStack_ab44,local_ab48);
-  *(ulonglong *)&param_4->field_0x28 = CONCAT44(fStack_ab3c,fStack_ab40);
-  *(ulonglong *)&param_4->field_0x30 = CONCAT44(fStack_ab34,fStack_ab38);
-  *(ulonglong *)&param_4->field_0x38 = CONCAT44(fStack_ab2c,fStack_ab30);
-  *(float *)&param_4->field_0x40 = local_ab28;
-  *(float *)&param_4->field_0x44 = fStack_ab24;
-  *(float *)&param_4->field_0x48 = fStack_ab20;
-  *(uint *)&param_4->field_0x4c = uStack_ab1c;
-  *(float *)&param_4->field_0x50 = fStack_ab18;
-  *(float *)&param_4->field_0x54 = fStack_ab14;
-  *(float *)&param_4->field_0x58 = fStack_ab10;
-  *(float *)&param_4->field_0x5c = fStack_ab0c;
-  *(uint *)&param_4->field_0x60 = local_ab08;
-  *(float *)&param_4->field_0x64 = fStack_ab04;
-  *(float *)&param_4->field_0x68 = fStack_ab00;
-  *(uint *)&param_4->field_0x6c = uStack_aafc;
-  *(float *)&param_4->field_0x70 = local_aaf8;
-  uVar29 = param_1->size >> 1;
+  *(undefined8 *)&outTriangles->field_0x2b80 = 1;
+  *(ulonglong *)outTriangles = CONCAT44(local_ab68.v[1],local_ab68.v[0]);
+  *(ulonglong *)&outTriangles->field_0x8 = CONCAT44(fStack_ab5c,fStack_ab60);
+  *(ulonglong *)&outTriangles->field_0x10 = CONCAT44(fStack_ab54,fStack_ab58);
+  *(ulonglong *)&outTriangles->field_0x18 = CONCAT44(fStack_ab4c,fStack_ab50);
+  *(ulonglong *)&outTriangles->field_0x20 = CONCAT44(fStack_ab44,local_ab48);
+  *(ulonglong *)&outTriangles->field_0x28 = CONCAT44(fStack_ab3c,fStack_ab40);
+  *(ulonglong *)&outTriangles->field_0x30 = CONCAT44(fStack_ab34,fStack_ab38);
+  *(ulonglong *)&outTriangles->field_0x38 = CONCAT44(fStack_ab2c,fStack_ab30);
+  *(float *)&outTriangles->field_0x40 = local_ab28;
+  *(float *)&outTriangles->field_0x44 = fStack_ab24;
+  *(float *)&outTriangles->field_0x48 = fStack_ab20;
+  *(uint *)&outTriangles->field_0x4c = uStack_ab1c;
+  *(float *)&outTriangles->field_0x50 = fStack_ab18;
+  *(float *)&outTriangles->field_0x54 = fStack_ab14;
+  *(float *)&outTriangles->field_0x58 = fStack_ab10;
+  *(float *)&outTriangles->field_0x5c = fStack_ab0c;
+  *(uint *)&outTriangles->field_0x60 = local_ab08;
+  *(float *)&outTriangles->field_0x64 = fStack_ab04;
+  *(float *)&outTriangles->field_0x68 = fStack_ab00;
+  *(uint *)&outTriangles->field_0x6c = uStack_aafc;
+  *(float *)&outTriangles->field_0x70 = local_aaf8;
+  uVar28 = coords->size >> 1;
   local_abe0 = 0;
-  if (uVar29 != 0) {
-    auVar62 = ZEXT1264(ZEXT812(0));
+  if (uVar28 != 0) {
+    auVar60 = ZEXT1264(ZEXT812(0));
     do {
-      uVar37 = 0;
-      uVar14 = (int)uVar38 * 2;
-      if (param_1->size <= uVar14) {
+      uVar36 = 0;
+      uVar14 = (int)uVar37 * 2;
+      if (coords->size <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace.h"
                            ,0x80,ASSERT_TYPE_ASSERT,
                            "(unsigned)( index * 2 ) < (unsigned)( coords->size )",
                            "index * 2 doesn\'t index coords->size\n\t%i not in [0, %i)");
       }
-      fVar58 = auVar65._0_4_ * param_1->values[uVar14];
-      if (param_1->size <= uVar14) {
+      fVar56 = auVar63._0_4_ * coords->values[uVar14];
+      if (coords->size <= uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace.h"
                            ,0x86,ASSERT_TYPE_ASSERT,
                            "(unsigned)( index * 2 ) < (unsigned)( coords->size )",
                            "index * 2 doesn\'t index coords->size\n\t%i not in [0, %i)");
       }
-      fVar63 = param_1->values[uVar14 + 1] * local_abd8;
-      uVar38 = uVar37;
-      if (uVar47 != 0) {
+      fVar61 = coords->values[uVar14 + 1] * local_abd8;
+      uVar37 = uVar36;
+      if (uVar46 != 0) {
         do {
-          if (0x5f < uVar38) {
+          if (0x5f < uVar37) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
           }
-          uVar38 = uVar38 + 1;
-        } while (uVar38 < uVar47);
+          uVar37 = uVar37 + 1;
+        } while (uVar37 < uVar46);
       }
       local_aa74._11020_8_ = 0;
-      prVar33 = local_4050.mp_parent;
+      prVar32 = local_4050.mp_parent;
       if (local_4030 != 0) {
-        while (prVar33 != (red_black_tree_node_base *)0x0) {
+        while (prVar32 != (red_black_tree_node_base *)0x0) {
           ntl::
           red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
           ::erase_tree((red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                        *)local_7f58,(red_black_tree_node<Edge> *)prVar33->mp_right);
-          *(red_black_tree_node_base **)prVar33 = local_4058;
-          local_4058 = prVar33;
-          prVar33 = prVar33->mp_left;
+                        *)local_7f58,(red_black_tree_node<Edge> *)prVar32->mp_right);
+          *(red_black_tree_node_base **)prVar32 = local_4058;
+          local_4058 = prVar32;
+          prVar32 = prVar32->mp_left;
         }
         local_4050.mp_parent = (red_black_tree_node_base *)0x0;
         local_4050.mp_left = &local_4050;
         local_4050.mp_right = &local_4050;
         local_4030 = 0;
       }
-      prVar33 = local_118.mp_parent;
+      prVar32 = local_118.mp_parent;
       if (local_f8 != 0) {
-        while (prVar33 != (red_black_tree_node_base *)0x0) {
+        while (prVar32 != (red_black_tree_node_base *)0x0) {
           ntl::
           red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
           ::erase_tree((red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                        *)local_4020,(red_black_tree_node<Edge> *)prVar33->mp_right);
-          *(red_black_tree_node_base **)prVar33 = local_120;
-          local_120 = prVar33;
-          prVar33 = prVar33->mp_left;
+                        *)local_4020,(red_black_tree_node<Edge> *)prVar32->mp_right);
+          *(red_black_tree_node_base **)prVar32 = local_120;
+          local_120 = prVar32;
+          prVar32 = prVar32->mp_left;
         }
         local_118.mp_parent = (red_black_tree_node_base *)0x0;
         local_118.mp_left = &local_118;
         local_118.mp_right = &local_118;
         local_f8 = 0;
       }
-      pfVar41 = param_4;
-      if (param_4 !=
+      pfVar40 = outTriangles;
+      if (outTriangles !=
           (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-          (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74)) {
+          (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74)) {
         do {
-          if (pfVar41->field_0x6c == '\0') {
+          if (pfVar40->field_0x6c == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_algo.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
           }
-          fVar53 = *(float *)&pfVar41->field_0x18 - fVar58;
-          fVar54 = *(float *)&pfVar41->field_0x1c - fVar63;
-          if (fVar54 * fVar54 + fVar53 * fVar53 <= *(float *)&pfVar41->field_0x68) {
-            if (pfVar41->field_0x6c == '\0') {
+          fVar51 = *(float *)&pfVar40->field_0x18 - fVar56;
+          fVar52 = *(float *)&pfVar40->field_0x1c - fVar61;
+          if (fVar52 * fVar52 + fVar51 * fVar51 <= *(float *)&pfVar40->field_0x68) {
+            if (pfVar40->field_0x6c == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_algo.h"
                                  ,0x84,ASSERT_TYPE_ASSERT,"(m_initialized)","%s");
             }
-            this_00 = (Edge *)&pfVar41->field_0x20;
-            pfVar39 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)local_aae8;
-            lVar36 = (longlong)(uVar37 * 0x74) / 0x74;
-            if (0 < lVar36) {
-              fVar53 = *(float *)&pfVar41->field_0x18;
+            this_00 = (Edge *)&pfVar40->field_0x20;
+            pfVar38 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)local_aae8;
+            lVar35 = (longlong)(uVar36 * 0x74) / 0x74;
+            if (0 < lVar35) {
+              fVar51 = *(float *)&pfVar40->field_0x18;
               do {
-                lVar46 = lVar36 >> 1;
-                fVar54 = *(float *)(&pfVar39->field_0x18 + lVar46 * 0x74);
-                if (fVar54 == fVar53) {
-                  fVar54 = *(float *)(&pfVar39->field_0x1c + lVar46 * 0x74);
-                  fVar66 = *(float *)&pfVar41->field_0x1c;
-                  if (fVar54 != fVar66) {
-                    bVar27 = fVar66 == fVar54;
-                    bVar52 = fVar66 < fVar54;
+                lVar45 = lVar35 >> 1;
+                fVar52 = *(float *)(&pfVar38->field_0x18 + lVar45 * 0x74);
+                if (fVar52 == fVar51) {
+                  fVar52 = *(float *)(&pfVar38->field_0x1c + lVar45 * 0x74);
+                  fVar64 = *(float *)&pfVar40->field_0x1c;
+                  if (fVar52 != fVar64) {
+                    bVar27 = fVar64 == fVar52;
+                    bVar50 = fVar64 < fVar52;
                     goto LAB_1418e4ab8;
                   }
-                  bVar27 = *(int *)(&pfVar39->field_0x70 + lVar46 * 0x74) <
-                           *(int *)&pfVar41->field_0x70;
+                  bVar27 = *(int *)(&pfVar38->field_0x70 + lVar45 * 0x74) <
+                           *(int *)&pfVar40->field_0x70;
                 }
                 else {
-                  bVar27 = fVar53 == fVar54;
-                  bVar52 = fVar53 < fVar54;
+                  bVar27 = fVar51 == fVar52;
+                  bVar50 = fVar51 < fVar52;
 LAB_1418e4ab8:
-                  bVar27 = !bVar52 && !bVar27;
+                  bVar27 = !bVar50 && !bVar27;
                 }
                 if (bVar27) {
-                  pfVar39 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                            (&pfVar39->field_0x74 + lVar46 * 0x74);
-                  lVar46 = lVar36 + (-1 - lVar46);
+                  pfVar38 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                            (&pfVar38->field_0x74 + lVar45 * 0x74);
+                  lVar45 = lVar35 + (-1 - lVar45);
                 }
-                lVar36 = lVar46;
-              } while (0 < lVar46);
+                lVar35 = lVar45;
+              } while (0 < lVar45);
             }
-            if (pfVar39 ==
+            if (pfVar38 ==
                 (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                (local_aae8 + uVar37 * 0x74)) {
+                (local_aae8 + uVar36 * 0x74)) {
 LAB_1418e4b21:
-              if (uVar37 == 0x60) {
+              if (uVar36 == 0x60) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s")
                 ;
               }
-              if ((pfVar39 < (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+              if ((pfVar38 < (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
                              local_aae8) ||
                  ((fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                  (local_aae8 + uVar37 * 0x74) < pfVar39)) {
+                  (local_aae8 + uVar36 * 0x74) < pfVar38)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ee,ASSERT_TYPE_ASSERT,
                                    "( ( iter >= begin()) && ( iter <= end()) )","%s");
               }
-              uVar38 = (longlong)pfVar39 - (longlong)local_aae8;
-              auVar61._8_8_ = 0;
-              auVar61._0_8_ = uVar38;
-              lVar36 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar61,8);
-              if (uVar38 != ((uVar38 - lVar36 >> 1) + lVar36 >> 6) * 0x74) {
+              uVar37 = (longlong)pfVar38 - (longlong)local_aae8;
+              auVar59._8_8_ = 0;
+              auVar59._0_8_ = uVar37;
+              lVar35 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar59,8);
+              if (uVar37 != ((uVar37 - lVar35 >> 1) + lVar35 >> 6) * 0x74) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ef,ASSERT_TYPE_ASSERT,
                                    "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                    ,"%s");
               }
-              if ((pfVar39 <= pfVar41) &&
-                 (pfVar41 < (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                            (local_aae8 + uVar37 * 0x74))) {
+              if ((pfVar38 <= pfVar40) &&
+                 (pfVar40 < (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                            (local_aae8 + uVar36 * 0x74))) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x120,ASSERT_TYPE_ASSERT,
                                    "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )",
                                    "%s");
               }
-              pfVar43 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                        (local_aae8 + uVar37 * 0x74);
-              if (pfVar39 != pfVar43) {
+              pfVar42 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                        (local_aae8 + uVar36 * 0x74);
+              if (pfVar38 != pfVar42) {
                 pfVar4 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                         (local_aa74 + uVar37 * 0x74);
-                if (pfVar39 == pfVar4) {
+                         (local_aa74 + uVar36 * 0x74);
+                if (pfVar38 == pfVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
                 }
-                if (pfVar43 == pfVar4) {
+                if (pfVar42 == pfVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
                 }
-                if (pfVar43 < pfVar39) {
+                if (pfVar42 < pfVar38) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
                 }
-                while (pfVar39 < pfVar43) {
-                  uVar8 = *(undefined8 *)&pfVar43[-1].field_0x2b24;
-                  uVar18 = *(undefined8 *)&pfVar43[-1].field_0x2b2c;
-                  uVar19 = *(undefined8 *)&pfVar43[-1].field_0x2b34;
-                  *(undefined8 *)&pfVar4[-1].field_0x2b1c = *(undefined8 *)&pfVar43[-1].field_0x2b1c
+                while (pfVar38 < pfVar42) {
+                  uVar8 = *(undefined8 *)&pfVar42[-1].field_0x2b24;
+                  uVar18 = *(undefined8 *)&pfVar42[-1].field_0x2b2c;
+                  uVar19 = *(undefined8 *)&pfVar42[-1].field_0x2b34;
+                  *(undefined8 *)&pfVar4[-1].field_0x2b1c = *(undefined8 *)&pfVar42[-1].field_0x2b1c
                   ;
                   *(undefined8 *)&pfVar4[-1].field_0x2b24 = uVar8;
                   *(undefined8 *)&pfVar4[-1].field_0x2b2c = uVar18;
                   *(undefined8 *)&pfVar4[-1].field_0x2b34 = uVar19;
-                  uVar8 = *(undefined8 *)&pfVar43[-1].field_0x2b44;
-                  uVar18 = *(undefined8 *)&pfVar43[-1].field_0x2b4c;
-                  uVar19 = *(undefined8 *)&pfVar43[-1].field_0x2b54;
-                  *(undefined8 *)&pfVar4[-1].field_0x2b3c = *(undefined8 *)&pfVar43[-1].field_0x2b3c
+                  uVar8 = *(undefined8 *)&pfVar42[-1].field_0x2b44;
+                  uVar18 = *(undefined8 *)&pfVar42[-1].field_0x2b4c;
+                  uVar19 = *(undefined8 *)&pfVar42[-1].field_0x2b54;
+                  *(undefined8 *)&pfVar4[-1].field_0x2b3c = *(undefined8 *)&pfVar42[-1].field_0x2b3c
                   ;
                   *(undefined8 *)&pfVar4[-1].field_0x2b44 = uVar8;
                   *(undefined8 *)&pfVar4[-1].field_0x2b4c = uVar18;
                   *(undefined8 *)&pfVar4[-1].field_0x2b54 = uVar19;
-                  uVar8 = *(undefined8 *)&pfVar43[-1].field_0x2b64;
-                  uVar18 = *(undefined8 *)&pfVar43[-1].field_0x2b6c;
-                  uVar19 = *(undefined8 *)&pfVar43[-1].field_0x2b74;
-                  *(undefined8 *)&pfVar4[-1].field_0x2b5c = *(undefined8 *)&pfVar43[-1].field_0x2b5c
+                  uVar8 = *(undefined8 *)&pfVar42[-1].field_0x2b64;
+                  uVar18 = *(undefined8 *)&pfVar42[-1].field_0x2b6c;
+                  uVar19 = *(undefined8 *)&pfVar42[-1].field_0x2b74;
+                  *(undefined8 *)&pfVar4[-1].field_0x2b5c = *(undefined8 *)&pfVar42[-1].field_0x2b5c
                   ;
                   *(undefined8 *)&pfVar4[-1].field_0x2b64 = uVar8;
                   *(undefined8 *)&pfVar4[-1].field_0x2b6c = uVar18;
                   *(undefined8 *)&pfVar4[-1].field_0x2b74 = uVar19;
-                  uVar8 = *(undefined8 *)&pfVar43[-1].field_0x2b84;
-                  *(undefined8 *)&pfVar4[-1].field_0x2b7c = *(undefined8 *)&pfVar43[-1].field_0x2b7c
+                  uVar8 = *(undefined8 *)&pfVar42[-1].field_0x2b84;
+                  *(undefined8 *)&pfVar4[-1].field_0x2b7c = *(undefined8 *)&pfVar42[-1].field_0x2b7c
                   ;
                   *(undefined8 *)&pfVar4[-1].field_0x2b84 = uVar8;
-                  *(undefined4 *)&pfVar4[-1].field_0x2b8c = *(undefined4 *)&pfVar43[-1].field_0x2b8c
+                  *(undefined4 *)&pfVar4[-1].field_0x2b8c = *(undefined4 *)&pfVar42[-1].field_0x2b8c
                   ;
-                  pfVar43 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                            &pfVar43[-1].field_0x2b1c;
+                  pfVar42 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                            &pfVar42[-1].field_0x2b1c;
                   pfVar4 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
                            &pfVar4[-1].field_0x2b1c;
-                  uVar37 = local_aa74._11020_8_;
+                  uVar36 = local_aa74._11020_8_;
                 }
               }
-              local_aa74._11020_8_ = uVar37 + 1;
-              uVar8 = *(undefined8 *)&pfVar41->field_0x8;
-              uVar18 = *(undefined8 *)&pfVar41->field_0x10;
-              uVar19 = *(undefined8 *)&pfVar41->field_0x18;
-              *(undefined8 *)pfVar39 = *(undefined8 *)pfVar41;
-              *(undefined8 *)&pfVar39->field_0x8 = uVar8;
-              *(undefined8 *)&pfVar39->field_0x10 = uVar18;
-              *(undefined8 *)&pfVar39->field_0x18 = uVar19;
-              uVar8 = *(undefined8 *)&pfVar41->field_0x28;
-              uVar18 = *(undefined8 *)&pfVar41->field_0x30;
-              uVar19 = *(undefined8 *)&pfVar41->field_0x38;
-              *(undefined8 *)&pfVar39->field_0x20 = *(undefined8 *)&pfVar41->field_0x20;
-              *(undefined8 *)&pfVar39->field_0x28 = uVar8;
-              *(undefined8 *)&pfVar39->field_0x30 = uVar18;
-              *(undefined8 *)&pfVar39->field_0x38 = uVar19;
-              uVar60 = *(undefined4 *)&pfVar41->field_0x44;
-              uVar56 = *(undefined4 *)&pfVar41->field_0x48;
-              uVar59 = *(undefined4 *)&pfVar41->field_0x4c;
-              uVar57 = *(undefined4 *)&pfVar41->field_0x50;
-              uVar15 = *(undefined4 *)&pfVar41->field_0x54;
-              uVar16 = *(undefined4 *)&pfVar41->field_0x58;
-              uVar17 = *(undefined4 *)&pfVar41->field_0x5c;
-              *(undefined4 *)&pfVar39->field_0x40 = *(undefined4 *)&pfVar41->field_0x40;
-              *(undefined4 *)&pfVar39->field_0x44 = uVar60;
-              *(undefined4 *)&pfVar39->field_0x48 = uVar56;
-              *(undefined4 *)&pfVar39->field_0x4c = uVar59;
-              *(undefined4 *)&pfVar39->field_0x50 = uVar57;
-              *(undefined4 *)&pfVar39->field_0x54 = uVar15;
-              *(undefined4 *)&pfVar39->field_0x58 = uVar16;
-              *(undefined4 *)&pfVar39->field_0x5c = uVar17;
-              uVar60 = *(undefined4 *)&pfVar41->field_0x64;
-              uVar56 = *(undefined4 *)&pfVar41->field_0x68;
-              uVar59 = *(undefined4 *)&pfVar41->field_0x6c;
-              *(undefined4 *)&pfVar39->field_0x60 = *(undefined4 *)&pfVar41->field_0x60;
-              *(undefined4 *)&pfVar39->field_0x64 = uVar60;
-              *(undefined4 *)&pfVar39->field_0x68 = uVar56;
-              *(undefined4 *)&pfVar39->field_0x6c = uVar59;
-              *(undefined4 *)&pfVar39->field_0x70 = *(undefined4 *)&pfVar41->field_0x70;
+              local_aa74._11020_8_ = uVar36 + 1;
+              uVar8 = *(undefined8 *)&pfVar40->field_0x8;
+              uVar18 = *(undefined8 *)&pfVar40->field_0x10;
+              uVar19 = *(undefined8 *)&pfVar40->field_0x18;
+              *(undefined8 *)pfVar38 = *(undefined8 *)pfVar40;
+              *(undefined8 *)&pfVar38->field_0x8 = uVar8;
+              *(undefined8 *)&pfVar38->field_0x10 = uVar18;
+              *(undefined8 *)&pfVar38->field_0x18 = uVar19;
+              uVar8 = *(undefined8 *)&pfVar40->field_0x28;
+              uVar18 = *(undefined8 *)&pfVar40->field_0x30;
+              uVar19 = *(undefined8 *)&pfVar40->field_0x38;
+              *(undefined8 *)&pfVar38->field_0x20 = *(undefined8 *)&pfVar40->field_0x20;
+              *(undefined8 *)&pfVar38->field_0x28 = uVar8;
+              *(undefined8 *)&pfVar38->field_0x30 = uVar18;
+              *(undefined8 *)&pfVar38->field_0x38 = uVar19;
+              uVar58 = *(undefined4 *)&pfVar40->field_0x44;
+              uVar54 = *(undefined4 *)&pfVar40->field_0x48;
+              uVar57 = *(undefined4 *)&pfVar40->field_0x4c;
+              uVar55 = *(undefined4 *)&pfVar40->field_0x50;
+              uVar15 = *(undefined4 *)&pfVar40->field_0x54;
+              uVar16 = *(undefined4 *)&pfVar40->field_0x58;
+              uVar17 = *(undefined4 *)&pfVar40->field_0x5c;
+              *(undefined4 *)&pfVar38->field_0x40 = *(undefined4 *)&pfVar40->field_0x40;
+              *(undefined4 *)&pfVar38->field_0x44 = uVar58;
+              *(undefined4 *)&pfVar38->field_0x48 = uVar54;
+              *(undefined4 *)&pfVar38->field_0x4c = uVar57;
+              *(undefined4 *)&pfVar38->field_0x50 = uVar55;
+              *(undefined4 *)&pfVar38->field_0x54 = uVar15;
+              *(undefined4 *)&pfVar38->field_0x58 = uVar16;
+              *(undefined4 *)&pfVar38->field_0x5c = uVar17;
+              uVar58 = *(undefined4 *)&pfVar40->field_0x64;
+              uVar54 = *(undefined4 *)&pfVar40->field_0x68;
+              uVar57 = *(undefined4 *)&pfVar40->field_0x6c;
+              *(undefined4 *)&pfVar38->field_0x60 = *(undefined4 *)&pfVar40->field_0x60;
+              *(undefined4 *)&pfVar38->field_0x64 = uVar58;
+              *(undefined4 *)&pfVar38->field_0x68 = uVar54;
+              *(undefined4 *)&pfVar38->field_0x6c = uVar57;
+              *(undefined4 *)&pfVar38->field_0x70 = *(undefined4 *)&pfVar40->field_0x70;
             }
             else {
-              fVar53 = *(float *)&pfVar41->field_0x18;
-              fVar54 = *(float *)&pfVar39->field_0x18;
-              if (fVar53 == fVar54) {
-                fVar53 = *(float *)&pfVar41->field_0x1c;
-                fVar54 = *(float *)&pfVar39->field_0x1c;
-                if (fVar53 != fVar54) goto LAB_1418e4b12;
-                bVar27 = *(int *)&pfVar41->field_0x70 < *(int *)&pfVar39->field_0x70;
+              fVar51 = *(float *)&pfVar40->field_0x18;
+              fVar52 = *(float *)&pfVar38->field_0x18;
+              if (fVar51 == fVar52) {
+                fVar51 = *(float *)&pfVar40->field_0x1c;
+                fVar52 = *(float *)&pfVar38->field_0x1c;
+                if (fVar51 != fVar52) goto LAB_1418e4b12;
+                bVar27 = *(int *)&pfVar40->field_0x70 < *(int *)&pfVar38->field_0x70;
               }
               else {
 LAB_1418e4b12:
-                bVar27 = fVar53 < fVar54;
+                bVar27 = fVar51 < fVar52;
               }
               if (bVar27) goto LAB_1418e4b21;
             }
-            pfVar49 = (float *)&pfVar41->field_0x28;
-            lVar36 = 3;
+            pfVar48 = (float *)&pfVar40->field_0x28;
+            lVar35 = 3;
             do {
-              prVar32 = &local_4050;
-              prVar33 = prVar32;
+              prVar31 = &local_4050;
+              prVar32 = prVar31;
               if (local_4050.mp_parent != (red_black_tree_node_base *)0x0) {
-                fVar53 = (pfVar49[-2] + *pfVar49) * fVar55;
-                fVar54 = (pfVar49[-1] + pfVar49[1]) * fVar55;
-                prVar33 = local_4050.mp_parent;
-                do {
-                  fVar66 = ((float)prVar33[1].m_color + *(float *)&prVar33[1].mp_parent) * fVar55;
-                  fVar10 = (*(float *)((longlong)&prVar33[1].mp_parent + 4) +
-                           *(float *)&prVar33[1].field_0x4) * fVar55;
-                  if (fVar66 == fVar53) {
-                    bVar27 = fVar54 == fVar10;
-                    bVar52 = fVar54 < fVar10;
-                  }
-                  else {
-                    bVar27 = fVar53 == fVar66;
-                    bVar52 = fVar53 < fVar66;
-                  }
-                  if (bVar52 || bVar27) {
-                    prVar31 = prVar33->mp_left;
-                    prVar32 = prVar33;
-                  }
-                  else {
-                    prVar31 = prVar33->mp_right;
-                  }
-                  prVar33 = prVar31;
-                } while (prVar31 != (red_black_tree_node_base *)0x0);
-                prVar33 = prVar32;
-                if (prVar32 != &local_4050) {
-                  bVar27 = Edge::operator<((Edge *)(pfVar49 + -2),(Edge *)(prVar32 + 1));
-                  prVar33 = &local_4050;
-                  if (!bVar27) {
-                    prVar33 = prVar32;
-                  }
-                }
-              }
-              if (prVar33 == &local_4050) {
-                bVar27 = true;
-                prVar33 = &local_4050;
+                fVar51 = (pfVar48[-2] + *pfVar48) * fVar53;
+                fVar52 = (pfVar48[-1] + pfVar48[1]) * fVar53;
                 prVar32 = local_4050.mp_parent;
-                while (prVar32 != (red_black_tree_node_base *)0x0) {
-                  bVar27 = Edge::operator<(this_00,(Edge *)(prVar32 + 1));
-                  prVar33 = prVar32;
-                  if (bVar27) {
-                    prVar32 = prVar32->mp_left;
+                do {
+                  fVar64 = ((float)prVar32[1].m_color + *(float *)&prVar32[1].mp_parent) * fVar53;
+                  fVar10 = (*(float *)((longlong)&prVar32[1].mp_parent + 4) +
+                           *(float *)&prVar32[1].field_0x4) * fVar53;
+                  if (fVar64 == fVar51) {
+                    bVar27 = fVar52 == fVar10;
+                    bVar50 = fVar52 < fVar10;
                   }
                   else {
-                    prVar32 = prVar32->mp_right;
+                    bVar27 = fVar51 == fVar64;
+                    bVar50 = fVar51 < fVar64;
                   }
-                }
-                prVar32 = prVar33;
-                if (bVar27 != false) {
-                  if (prVar33 != local_4050.mp_left) {
-                    if (prVar33 == (red_black_tree_node_base *)0x0) {
-                    /* WARNING: Subroutine does not return */
-                      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
-                                         ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
-                    }
-                    prVar32 = ntl::red_black_tree_node_base::get_prev(prVar33);
-                    goto LAB_1418e5121;
+                  if (bVar50 || bVar27) {
+                    prVar30 = prVar32->mp_left;
+                    prVar31 = prVar32;
                   }
-                  bVar27 = true;
-                  prVar32 = (red_black_tree_node_base *)(local_aba0 + 0x10);
-                  this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                          *)local_7f58;
-                  goto LAB_1418e517a;
-                }
-LAB_1418e5121:
-                if (prVar32 == (red_black_tree_node_base *)0x0) {
-                    /* WARNING: Subroutine does not return */
-                  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
-                                     ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
-                }
-                bVar27 = Edge::operator<((Edge *)(prVar32 + 1),this_00);
-                if (bVar27) {
-                  puVar24 = local_aba0 + 0x10;
-                  this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                          *)local_7f58;
-                  goto LAB_1418e5170;
+                  else {
+                    prVar30 = prVar32->mp_right;
+                  }
+                  prVar32 = prVar30;
+                } while (prVar30 != (red_black_tree_node_base *)0x0);
+                prVar32 = prVar31;
+                if (prVar31 != &local_4050) {
+                  bVar27 = Edge::operator<((Edge *)(pfVar48 + -2),(Edge *)(prVar31 + 1));
+                  prVar32 = &local_4050;
+                  if (!bVar27) {
+                    prVar32 = prVar31;
+                  }
                 }
               }
-              else {
-                if (prVar33 == (red_black_tree_node_base *)0x0) {
-                    /* WARNING: Subroutine does not return */
-                  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
-                                     ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
-                }
-                prVar33 = prVar33 + 1;
+              if (prVar32 == &local_4050) {
                 bVar27 = true;
-                prVar32 = &local_118;
-                prVar31 = local_118.mp_parent;
+                prVar32 = &local_4050;
+                prVar31 = local_4050.mp_parent;
                 while (prVar31 != (red_black_tree_node_base *)0x0) {
-                  bVar27 = Edge::operator<((Edge *)prVar33,(Edge *)(prVar31 + 1));
+                  bVar27 = Edge::operator<(this_00,(Edge *)(prVar31 + 1));
                   prVar32 = prVar31;
                   if (bVar27) {
                     prVar31 = prVar31->mp_left;
@@ -715,883 +664,943 @@ LAB_1418e5121:
                   }
                 }
                 prVar31 = prVar32;
-                if (bVar27 == false) {
-LAB_1418e4f25:
-                  if (prVar31 == (red_black_tree_node_base *)0x0) {
-                    /* WARNING: Subroutine does not return */
-                    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
-                                       ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
-                  }
-                  bVar27 = Edge::operator<((Edge *)(prVar31 + 1),(Edge *)prVar33);
-                  if (bVar27) {
-                    bVar27 = false;
-                    prVar31 = (red_black_tree_node_base *)(local_abb0 + 8);
-                    goto LAB_1418e4f77;
-                  }
-                }
-                else {
-                  if (prVar32 != local_118.mp_left) {
+                if (bVar27 != false) {
+                  if (prVar32 != local_4050.mp_left) {
                     if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                          ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                     }
                     prVar31 = ntl::red_black_tree_node_base::get_prev(prVar32);
-                    goto LAB_1418e4f25;
+                    goto LAB_1418e5121;
                   }
                   bVar27 = true;
-                  prVar31 = (red_black_tree_node_base *)local_abb0;
-LAB_1418e4f77:
-                  ntl::
-                  red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                  ::insert_node((red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                                 *)local_4020,prVar31,(Edge *)prVar32,SUB81(prVar33,0),bVar27);
+                  prVar31 = (red_black_tree_node_base *)(local_aba0 + 0x10);
+                  this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
+                          *)local_7f58;
+                  goto LAB_1418e517a;
                 }
-                bVar27 = true;
-                prVar33 = &local_118;
-                prVar32 = local_118.mp_parent;
-                while (prVar32 != (red_black_tree_node_base *)0x0) {
-                  bVar27 = Edge::operator<(this_00,(Edge *)(prVar32 + 1));
-                  prVar33 = prVar32;
-                  if (bVar27) {
-                    prVar32 = prVar32->mp_left;
-                  }
-                  else {
-                    prVar32 = prVar32->mp_right;
-                  }
-                }
-                prVar32 = prVar33;
-                if (bVar27 != false) {
-                  if (prVar33 == local_118.mp_left) {
-                    bVar27 = true;
-                    prVar32 = (red_black_tree_node_base *)local_aba0;
-                    this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                            *)local_4020;
-                    goto LAB_1418e517a;
-                  }
-                  if (prVar33 == (red_black_tree_node_base *)0x0) {
+LAB_1418e5121:
+                if (prVar31 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
-                    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
-                                       ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
-                  }
-                  prVar32 = ntl::red_black_tree_node_base::get_prev(prVar33);
+                  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
+                                     ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                 }
+                bVar27 = Edge::operator<((Edge *)(prVar31 + 1),this_00);
+                if (bVar27) {
+                  puVar24 = local_aba0 + 0x10;
+                  this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
+                          *)local_7f58;
+                  goto LAB_1418e5170;
+                }
+              }
+              else {
                 if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                      ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                 }
-                bVar27 = Edge::operator<((Edge *)(prVar32 + 1),this_00);
+                prVar32 = prVar32 + 1;
+                bVar27 = true;
+                prVar31 = &local_118;
+                prVar30 = local_118.mp_parent;
+                while (prVar30 != (red_black_tree_node_base *)0x0) {
+                  bVar27 = Edge::operator<((Edge *)prVar32,(Edge *)(prVar30 + 1));
+                  prVar31 = prVar30;
+                  if (bVar27) {
+                    prVar30 = prVar30->mp_left;
+                  }
+                  else {
+                    prVar30 = prVar30->mp_right;
+                  }
+                }
+                prVar30 = prVar31;
+                if (bVar27 == false) {
+LAB_1418e4f25:
+                  if (prVar30 == (red_black_tree_node_base *)0x0) {
+                    /* WARNING: Subroutine does not return */
+                    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
+                                       ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
+                  }
+                  bVar27 = Edge::operator<((Edge *)(prVar30 + 1),(Edge *)prVar32);
+                  if (bVar27) {
+                    bVar27 = false;
+                    prVar30 = (red_black_tree_node_base *)(local_abb0 + 8);
+                    goto LAB_1418e4f77;
+                  }
+                }
+                else {
+                  if (prVar31 != local_118.mp_left) {
+                    if (prVar31 == (red_black_tree_node_base *)0x0) {
+                    /* WARNING: Subroutine does not return */
+                      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
+                                         ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
+                    }
+                    prVar30 = ntl::red_black_tree_node_base::get_prev(prVar31);
+                    goto LAB_1418e4f25;
+                  }
+                  bVar27 = true;
+                  prVar30 = (red_black_tree_node_base *)local_abb0;
+LAB_1418e4f77:
+                  ntl::
+                  red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
+                  ::insert_node((red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
+                                 *)local_4020,prVar30,(Edge *)prVar31,SUB81(prVar32,0),bVar27);
+                }
+                bVar27 = true;
+                prVar32 = &local_118;
+                prVar31 = local_118.mp_parent;
+                while (prVar31 != (red_black_tree_node_base *)0x0) {
+                  bVar27 = Edge::operator<(this_00,(Edge *)(prVar31 + 1));
+                  prVar32 = prVar31;
+                  if (bVar27) {
+                    prVar31 = prVar31->mp_left;
+                  }
+                  else {
+                    prVar31 = prVar31->mp_right;
+                  }
+                }
+                prVar31 = prVar32;
+                if (bVar27 != false) {
+                  if (prVar32 == local_118.mp_left) {
+                    bVar27 = true;
+                    prVar31 = (red_black_tree_node_base *)local_aba0;
+                    this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
+                            *)local_4020;
+                    goto LAB_1418e517a;
+                  }
+                  if (prVar32 == (red_black_tree_node_base *)0x0) {
+                    /* WARNING: Subroutine does not return */
+                    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
+                                       ,0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
+                  }
+                  prVar31 = ntl::red_black_tree_node_base::get_prev(prVar32);
+                }
+                if (prVar31 == (red_black_tree_node_base *)0x0) {
+                    /* WARNING: Subroutine does not return */
+                  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
+                                     ,0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
+                }
+                bVar27 = Edge::operator<((Edge *)(prVar31 + 1),this_00);
                 if (bVar27) {
                   puVar24 = local_aba0;
                   this = (red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
                           *)local_4020;
 LAB_1418e5170:
-                  prVar32 = (red_black_tree_node_base *)(puVar24 + 8);
+                  prVar31 = (red_black_tree_node_base *)(puVar24 + 8);
                   bVar27 = false;
 LAB_1418e517a:
                   ntl::
                   red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-                  ::insert_node(this,prVar32,(Edge *)prVar33,SUB81(this_00,0),bVar27);
+                  ::insert_node(this,prVar31,(Edge *)prVar32,SUB81(this_00,0),bVar27);
                 }
               }
               this_00 = this_00 + 1;
-              pfVar49 = pfVar49 + 6;
-              lVar36 = lVar36 + -1;
-              uVar37 = local_aa74._11020_8_;
-            } while (lVar36 != 0);
+              pfVar48 = pfVar48 + 6;
+              lVar35 = lVar35 + -1;
+              uVar36 = local_aa74._11020_8_;
+            } while (lVar35 != 0);
           }
-          pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                    &pfVar41->field_0x74;
-        } while (pfVar41 !=
+          pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                    &pfVar40->field_0x74;
+        } while (pfVar40 !=
                  (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                 (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74));
+                 (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74));
       }
-      prVar33 = local_118.mp_left;
+      prVar32 = local_118.mp_left;
       if (local_118.mp_left != &local_118) {
         do {
-          if (prVar33 == (red_black_tree_node_base *)0x0) {
+          if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          prVar32 = &local_4050;
-          prVar31 = local_4050.mp_parent;
+          prVar31 = &local_4050;
+          prVar30 = local_4050.mp_parent;
           if (local_4050.mp_parent != (red_black_tree_node_base *)0x0) {
             do {
-              bVar27 = Edge::operator<((Edge *)(prVar31 + 1),(Edge *)(prVar33 + 1));
+              bVar27 = Edge::operator<((Edge *)(prVar30 + 1),(Edge *)(prVar32 + 1));
               if (bVar27) {
-                prVar40 = prVar31->mp_right;
+                prVar39 = prVar30->mp_right;
               }
               else {
-                prVar40 = prVar31->mp_left;
-                prVar32 = prVar31;
+                prVar39 = prVar30->mp_left;
+                prVar31 = prVar30;
               }
-              prVar31 = prVar40;
-            } while (prVar40 != (red_black_tree_node_base *)0x0);
-            if ((prVar32 != &local_4050) &&
-               (bVar27 = Edge::operator<((Edge *)(prVar33 + 1),(Edge *)(prVar32 + 1)), !bVar27)) {
+              prVar30 = prVar39;
+            } while (prVar39 != (red_black_tree_node_base *)0x0);
+            if ((prVar31 != &local_4050) &&
+               (bVar27 = Edge::operator<((Edge *)(prVar32 + 1),(Edge *)(prVar31 + 1)), !bVar27)) {
               if (local_4030 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x209,ASSERT_TYPE_ASSERT,"( !empty() )","%s");
               }
-              if (prVar32 == (red_black_tree_node_base *)0x0) {
+              if (prVar31 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,100,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              ntl::red_black_tree_node_base::get_next(prVar32);
-              if (prVar32 == (red_black_tree_node_base *)0x0) {
+              ntl::red_black_tree_node_base::get_next(prVar31);
+              if (prVar31 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x20c,ASSERT_TYPE_ASSERT,"( p_node )","%s");
               }
-              if (prVar32 == &local_4050) {
+              if (prVar31 == &local_4050) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h"
                                    ,0x20f,ASSERT_TYPE_ASSERT,"( p_node != &m_endNodeBase )","%s");
               }
               ntl::red_black_tree_node_base::rebalance_for_erase
-                        (prVar32,&local_4050.mp_parent,&local_4050.mp_left,&local_4050.mp_right);
-              if (prVar32 == (red_black_tree_node_base *)0x0) {
+                        (prVar31,&local_4050.mp_parent,&local_4050.mp_left,&local_4050.mp_right);
+              if (prVar31 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                    ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
               }
-              *(red_black_tree_node_base **)prVar32 = local_4058;
+              *(red_black_tree_node_base **)prVar31 = local_4058;
               local_4030 = local_4030 - 1;
-              local_4058 = prVar32;
+              local_4058 = prVar31;
             }
           }
-          if (prVar33 == (red_black_tree_node_base *)0x0) {
+          if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                100,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          prVar33 = ntl::red_black_tree_node_base::get_next(prVar33);
-          uVar37 = local_aa74._11020_8_;
-        } while (prVar33 != &local_118);
+          prVar32 = ntl::red_black_tree_node_base::get_next(prVar32);
+          uVar36 = local_aa74._11020_8_;
+        } while (prVar32 != &local_118);
       }
-      if (local_aae8 != local_aae8 + uVar37 * 0x74) {
-        lVar36 = *(longlong *)&param_4->field_0x2b80;
-        pfVar49 = (float *)(local_aae8 + 0x1c);
+      if (local_aae8 != local_aae8 + uVar36 * 0x74) {
+        lVar35 = *(longlong *)&outTriangles->field_0x2b80;
+        pfVar48 = (float *)(local_aae8 + 0x1c);
         do {
-          lVar35 = lVar36 * 0x74;
-          lVar46 = lVar35 / 0x74;
-          pfVar41 = param_4;
-          if (0 < lVar46) {
-            fVar53 = pfVar49[-1];
+          lVar34 = lVar35 * 0x74;
+          lVar45 = lVar34 / 0x74;
+          pfVar40 = outTriangles;
+          if (0 < lVar45) {
+            fVar51 = pfVar48[-1];
             do {
-              lVar36 = lVar46 >> 1;
-              fVar54 = *(float *)(&pfVar41->field_0x18 + lVar36 * 0x74);
-              if (fVar54 == fVar53) {
-                fVar54 = *(float *)(&pfVar41->field_0x1c + lVar36 * 0x74);
-                fVar66 = *pfVar49;
-                if (fVar54 != fVar66) {
-                  bVar27 = fVar66 == fVar54;
-                  bVar52 = fVar66 < fVar54;
+              lVar35 = lVar45 >> 1;
+              fVar52 = *(float *)(&pfVar40->field_0x18 + lVar35 * 0x74);
+              if (fVar52 == fVar51) {
+                fVar52 = *(float *)(&pfVar40->field_0x1c + lVar35 * 0x74);
+                fVar64 = *pfVar48;
+                if (fVar52 != fVar64) {
+                  bVar27 = fVar64 == fVar52;
+                  bVar50 = fVar64 < fVar52;
                   goto LAB_1418e54b3;
                 }
-                bVar27 = *(int *)(&pfVar41->field_0x70 + lVar36 * 0x74) < (int)pfVar49[0x15];
+                bVar27 = *(int *)(&pfVar40->field_0x70 + lVar35 * 0x74) < (int)pfVar48[0x15];
               }
               else {
-                bVar27 = fVar53 == fVar54;
-                bVar52 = fVar53 < fVar54;
+                bVar27 = fVar51 == fVar52;
+                bVar50 = fVar51 < fVar52;
 LAB_1418e54b3:
-                bVar27 = !bVar52 && !bVar27;
+                bVar27 = !bVar50 && !bVar27;
               }
               if (bVar27) {
-                pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                          (&pfVar41->field_0x74 + lVar36 * 0x74);
-                lVar36 = lVar46 + (-1 - lVar36);
+                pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                          (&pfVar40->field_0x74 + lVar35 * 0x74);
+                lVar35 = lVar45 + (-1 - lVar35);
               }
-              lVar46 = lVar36;
-            } while (0 < lVar36);
-            lVar36 = *(longlong *)&param_4->field_0x2b80;
+              lVar45 = lVar35;
+            } while (0 < lVar35);
+            lVar35 = *(longlong *)&outTriangles->field_0x2b80;
           }
-          if (pfVar41 !=
+          if (pfVar40 !=
               (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-              (&param_4->field_0x0 + lVar36 * 0x74)) {
-            fVar53 = pfVar49[-1];
-            fVar54 = *(float *)&pfVar41->field_0x18;
-            if (fVar53 == fVar54) {
-              fVar53 = *pfVar49;
-              fVar54 = *(float *)&pfVar41->field_0x1c;
-              if (fVar53 != fVar54) goto LAB_1418e551a;
-              bVar27 = (int)pfVar49[0x15] < *(int *)&pfVar41->field_0x70;
+              (&outTriangles->field_0x0 + lVar35 * 0x74)) {
+            fVar51 = pfVar48[-1];
+            fVar52 = *(float *)&pfVar40->field_0x18;
+            if (fVar51 == fVar52) {
+              fVar51 = *pfVar48;
+              fVar52 = *(float *)&pfVar40->field_0x1c;
+              if (fVar51 != fVar52) goto LAB_1418e551a;
+              bVar27 = (int)pfVar48[0x15] < *(int *)&pfVar40->field_0x70;
             }
             else {
 LAB_1418e551a:
-              bVar27 = fVar53 < fVar54;
+              bVar27 = fVar51 < fVar52;
             }
             if (bVar27) {
-              pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                        (&param_4->field_0x0 + lVar35);
+              pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                        (&outTriangles->field_0x0 + lVar34);
             }
-            if (pfVar41 !=
+            if (pfVar40 !=
                 (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                (&param_4->field_0x0 + lVar36 * 0x74)) {
-              if (lVar36 == 0) {
+                (&outTriangles->field_0x0 + lVar35 * 0x74)) {
+              if (lVar35 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x155,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
               }
-              if ((pfVar41 < param_4) ||
+              if ((pfVar40 < outTriangles) ||
                  ((fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                  (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74) < pfVar41)) {
+                  (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74) <
+                  pfVar40)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ee,ASSERT_TYPE_ASSERT,
                                    "( ( iter >= begin()) && ( iter <= end()) )","%s");
               }
-              uVar38 = (longlong)pfVar41 - (longlong)param_4;
-              auVar64._8_8_ = 0;
-              auVar64._0_8_ = uVar38;
-              lVar36 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar64,8);
-              if (uVar38 != ((uVar38 - lVar36 >> 1) + lVar36 >> 6) * 0x74) {
+              uVar37 = (longlong)pfVar40 - (longlong)outTriangles;
+              auVar62._8_8_ = 0;
+              auVar62._0_8_ = uVar37;
+              lVar35 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar62,8);
+              if (uVar37 != ((uVar37 - lVar35 >> 1) + lVar35 >> 6) * 0x74) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ef,ASSERT_TYPE_ASSERT,
                                    "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                    ,"%s");
               }
-              if (pfVar41 ==
+              if (pfVar40 ==
                   (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                  (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74)) {
+                  (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x157,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
               }
-              pfVar41 = param_4;
-              if (*(longlong *)&param_4->field_0x2b80 != 0) {
-                pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                          (&param_4->field_0x0 + ((longlong)uVar38 / 0x74) * 0x74);
+              pfVar40 = outTriangles;
+              if (*(longlong *)&outTriangles->field_0x2b80 != 0) {
+                pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                          (&outTriangles->field_0x0 + ((longlong)uVar37 / 0x74) * 0x74);
               }
-              pfVar43 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                        (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74);
-              pfVar39 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                        &pfVar41->field_0x74;
-              if (pfVar39 == pfVar41) {
+              pfVar42 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                        (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74)
+              ;
+              pfVar38 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                        &pfVar40->field_0x74;
+              if (pfVar38 == pfVar40) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
               }
-              if (pfVar43 == pfVar41) {
+              if (pfVar42 == pfVar40) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
               }
-              if (pfVar43 < pfVar39) {
+              if (pfVar42 < pfVar38) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1cf,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
               }
-              for (; pfVar39 < pfVar43;
-                  pfVar39 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                            &pfVar39->field_0x74) {
-                uVar8 = *(undefined8 *)&pfVar39->field_0x8;
-                uVar18 = *(undefined8 *)&pfVar39->field_0x10;
-                uVar19 = *(undefined8 *)&pfVar39->field_0x18;
-                *(undefined8 *)pfVar41 = *(undefined8 *)pfVar39;
-                *(undefined8 *)&pfVar41->field_0x8 = uVar8;
-                *(undefined8 *)&pfVar41->field_0x10 = uVar18;
-                *(undefined8 *)&pfVar41->field_0x18 = uVar19;
-                uVar8 = *(undefined8 *)&pfVar39->field_0x28;
-                uVar18 = *(undefined8 *)&pfVar39->field_0x30;
-                uVar19 = *(undefined8 *)&pfVar39->field_0x38;
-                *(undefined8 *)&pfVar41->field_0x20 = *(undefined8 *)&pfVar39->field_0x20;
-                *(undefined8 *)&pfVar41->field_0x28 = uVar8;
-                *(undefined8 *)&pfVar41->field_0x30 = uVar18;
-                *(undefined8 *)&pfVar41->field_0x38 = uVar19;
-                uVar60 = *(undefined4 *)&pfVar39->field_0x44;
-                uVar56 = *(undefined4 *)&pfVar39->field_0x48;
-                uVar59 = *(undefined4 *)&pfVar39->field_0x4c;
-                uVar57 = *(undefined4 *)&pfVar39->field_0x50;
-                uVar15 = *(undefined4 *)&pfVar39->field_0x54;
-                uVar16 = *(undefined4 *)&pfVar39->field_0x58;
-                uVar17 = *(undefined4 *)&pfVar39->field_0x5c;
-                *(undefined4 *)&pfVar41->field_0x40 = *(undefined4 *)&pfVar39->field_0x40;
-                *(undefined4 *)&pfVar41->field_0x44 = uVar60;
-                *(undefined4 *)&pfVar41->field_0x48 = uVar56;
-                *(undefined4 *)&pfVar41->field_0x4c = uVar59;
-                *(undefined4 *)&pfVar41->field_0x50 = uVar57;
-                *(undefined4 *)&pfVar41->field_0x54 = uVar15;
-                *(undefined4 *)&pfVar41->field_0x58 = uVar16;
-                *(undefined4 *)&pfVar41->field_0x5c = uVar17;
-                uVar60 = *(undefined4 *)&pfVar39->field_0x64;
-                uVar56 = *(undefined4 *)&pfVar39->field_0x68;
-                uVar59 = *(undefined4 *)&pfVar39->field_0x6c;
-                *(undefined4 *)&pfVar41->field_0x60 = *(undefined4 *)&pfVar39->field_0x60;
-                *(undefined4 *)&pfVar41->field_0x64 = uVar60;
-                *(undefined4 *)&pfVar41->field_0x68 = uVar56;
-                *(undefined4 *)&pfVar41->field_0x6c = uVar59;
-                *(undefined4 *)&pfVar41->field_0x70 = *(undefined4 *)&pfVar39->field_0x70;
-                pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                          &pfVar41->field_0x74;
+              for (; pfVar38 < pfVar42;
+                  pfVar38 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                            &pfVar38->field_0x74) {
+                uVar8 = *(undefined8 *)&pfVar38->field_0x8;
+                uVar18 = *(undefined8 *)&pfVar38->field_0x10;
+                uVar19 = *(undefined8 *)&pfVar38->field_0x18;
+                *(undefined8 *)pfVar40 = *(undefined8 *)pfVar38;
+                *(undefined8 *)&pfVar40->field_0x8 = uVar8;
+                *(undefined8 *)&pfVar40->field_0x10 = uVar18;
+                *(undefined8 *)&pfVar40->field_0x18 = uVar19;
+                uVar8 = *(undefined8 *)&pfVar38->field_0x28;
+                uVar18 = *(undefined8 *)&pfVar38->field_0x30;
+                uVar19 = *(undefined8 *)&pfVar38->field_0x38;
+                *(undefined8 *)&pfVar40->field_0x20 = *(undefined8 *)&pfVar38->field_0x20;
+                *(undefined8 *)&pfVar40->field_0x28 = uVar8;
+                *(undefined8 *)&pfVar40->field_0x30 = uVar18;
+                *(undefined8 *)&pfVar40->field_0x38 = uVar19;
+                uVar58 = *(undefined4 *)&pfVar38->field_0x44;
+                uVar54 = *(undefined4 *)&pfVar38->field_0x48;
+                uVar57 = *(undefined4 *)&pfVar38->field_0x4c;
+                uVar55 = *(undefined4 *)&pfVar38->field_0x50;
+                uVar15 = *(undefined4 *)&pfVar38->field_0x54;
+                uVar16 = *(undefined4 *)&pfVar38->field_0x58;
+                uVar17 = *(undefined4 *)&pfVar38->field_0x5c;
+                *(undefined4 *)&pfVar40->field_0x40 = *(undefined4 *)&pfVar38->field_0x40;
+                *(undefined4 *)&pfVar40->field_0x44 = uVar58;
+                *(undefined4 *)&pfVar40->field_0x48 = uVar54;
+                *(undefined4 *)&pfVar40->field_0x4c = uVar57;
+                *(undefined4 *)&pfVar40->field_0x50 = uVar55;
+                *(undefined4 *)&pfVar40->field_0x54 = uVar15;
+                *(undefined4 *)&pfVar40->field_0x58 = uVar16;
+                *(undefined4 *)&pfVar40->field_0x5c = uVar17;
+                uVar58 = *(undefined4 *)&pfVar38->field_0x64;
+                uVar54 = *(undefined4 *)&pfVar38->field_0x68;
+                uVar57 = *(undefined4 *)&pfVar38->field_0x6c;
+                *(undefined4 *)&pfVar40->field_0x60 = *(undefined4 *)&pfVar38->field_0x60;
+                *(undefined4 *)&pfVar40->field_0x64 = uVar58;
+                *(undefined4 *)&pfVar40->field_0x68 = uVar54;
+                *(undefined4 *)&pfVar40->field_0x6c = uVar57;
+                *(undefined4 *)&pfVar40->field_0x70 = *(undefined4 *)&pfVar38->field_0x70;
+                pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                          &pfVar40->field_0x74;
               }
-              *(longlong *)&param_4->field_0x2b80 = *(longlong *)&param_4->field_0x2b80 + -1;
-              lVar36 = *(longlong *)&param_4->field_0x2b80;
+              *(longlong *)&outTriangles->field_0x2b80 =
+                   *(longlong *)&outTriangles->field_0x2b80 + -1;
+              lVar35 = *(longlong *)&outTriangles->field_0x2b80;
             }
           }
-          pfVar1 = pfVar49 + 0x16;
-          pfVar49 = pfVar49 + 0x1d;
-        } while (pfVar1 != (float *)(local_aae8 + uVar37 * 0x74));
+          pfVar1 = pfVar48 + 0x16;
+          pfVar48 = pfVar48 + 0x1d;
+        } while (pfVar1 != (float *)(local_aae8 + uVar36 * 0x74));
       }
-      uVar47 = uVar37;
+      uVar46 = uVar36;
       if (local_4050.mp_left != &local_4050) {
-        fVar53 = 1.0;
-        prVar33 = local_4050.mp_left;
+        fVar51 = 1.0;
+        prVar32 = local_4050.mp_left;
         do {
-          if (prVar33 == (red_black_tree_node_base *)0x0) {
+          if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          fVar54 = auVar62._0_4_;
-          bVar27 = (fVar63 - *(float *)&prVar33[1].field_0x4) *
-                   (*(float *)&prVar33[1].mp_parent - (float)prVar33[1].m_color) -
-                   (fVar58 - (float)prVar33[1].m_color) *
-                   (*(float *)((longlong)&prVar33[1].mp_parent + 4) -
-                   *(float *)&prVar33[1].field_0x4) == fVar54;
+          fVar52 = auVar60._0_4_;
+          bVar27 = (fVar61 - *(float *)&prVar32[1].field_0x4) *
+                   (*(float *)&prVar32[1].mp_parent - (float)prVar32[1].m_color) -
+                   (fVar56 - (float)prVar32[1].m_color) *
+                   (*(float *)((longlong)&prVar32[1].mp_parent + 4) -
+                   *(float *)&prVar32[1].field_0x4) == fVar52;
           if (!bVar27) {
             uStack_aafc = CONCAT31(uStack_aafc._1_3_,bVar27);
-            if (prVar33 == (red_black_tree_node_base *)0x0) {
+            if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                  0x57,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            fStack_ab34 = *(float *)((longlong)&prVar33[1].mp_left + 4);
-            fStack_ab38 = *(float *)&prVar33[1].mp_left;
-            local_ab68.v[0] = (float)prVar33[1].m_color;
-            local_ab68.v[1] = (float)*(undefined4 *)&prVar33[1].field_0x4;
-            fStack_ab60 = *(float *)&prVar33[1].mp_parent;
-            fStack_ab5c = *(float *)((longlong)&prVar33[1].mp_parent + 4);
+            fStack_ab34 = *(float *)((longlong)&prVar32[1].mp_left + 4);
+            fStack_ab38 = *(float *)&prVar32[1].mp_left;
+            local_ab68.v[0] = (float)prVar32[1].m_color;
+            local_ab68.v[1] = (float)*(undefined4 *)&prVar32[1].field_0x4;
+            fStack_ab60 = *(float *)&prVar32[1].mp_parent;
+            fStack_ab5c = *(float *)((longlong)&prVar32[1].mp_parent + 4);
             uStack_ab1c = local_abe0;
             local_ab08 = local_abe0;
             local_aaf8 = (float)((local_abe0 * 100 + (int)fStack_ab34) * 100 + (int)fStack_ab38);
-            fVar66 = fStack_ab60 - local_ab68.v[0];
+            fVar64 = fStack_ab60 - local_ab68.v[0];
             fVar10 = fStack_ab5c - local_ab68.v[1];
-            fVar12 = fVar58 - local_ab68.v[0];
-            fVar13 = fVar63 - local_ab68.v[1];
-            fVar55 = (fVar13 * fVar66 - fVar12 * fVar10) * 2.0;
-            fStack_ab50 = fVar54;
-            fStack_ab4c = fVar54;
-            fStack_ab00 = fVar54;
-            if (fVar55 != fVar54) {
-              fVar54 = fVar10 * fVar10 + fVar66 * fVar66;
+            fVar12 = fVar56 - local_ab68.v[0];
+            fVar13 = fVar61 - local_ab68.v[1];
+            fVar53 = (fVar13 * fVar64 - fVar12 * fVar10) * 2.0;
+            fStack_ab50 = fVar52;
+            fStack_ab4c = fVar52;
+            fStack_ab00 = fVar52;
+            if (fVar53 != fVar52) {
+              fVar52 = fVar10 * fVar10 + fVar64 * fVar64;
               fVar9 = fVar13 * fVar13 + fVar12 * fVar12;
-              fVar55 = fVar53 / fVar55;
-              fStack_ab50 = (fVar54 * fVar13 - fVar9 * fVar10) * fVar55;
-              fVar55 = (fVar9 * fVar66 - fVar54 * fVar12) * fVar55;
-              fStack_ab00 = fVar55 * fVar55 + fStack_ab50 * fStack_ab50;
+              fVar53 = fVar51 / fVar53;
+              fStack_ab50 = (fVar52 * fVar13 - fVar9 * fVar10) * fVar53;
+              fVar53 = (fVar9 * fVar64 - fVar52 * fVar12) * fVar53;
+              fStack_ab00 = fVar53 * fVar53 + fStack_ab50 * fStack_ab50;
               fStack_ab50 = local_ab68.v[0] + fStack_ab50;
-              fStack_ab4c = local_ab68.v[1] + fVar55;
+              fStack_ab4c = local_ab68.v[1] + fVar53;
               uStack_aafc = CONCAT31(uStack_aafc._1_3_,1);
             }
-            lVar36 = *(longlong *)&param_4->field_0x2b80;
-            pvVar50 = (vec2_t *)param_4;
-            if (0 < lVar36) {
+            lVar35 = *(longlong *)&outTriangles->field_0x2b80;
+            other = (vec2_t *)outTriangles;
+            if (0 < lVar35) {
               do {
-                lVar46 = lVar36 >> 1;
-                fVar54 = *(float *)((longlong)pvVar50 + lVar46 * 0x74 + 0x18);
-                if (fVar54 == fStack_ab50) {
-                  fVar54 = *(float *)((longlong)pvVar50 + lVar46 * 0x74 + 0x1c);
-                  if (fVar54 != fStack_ab4c) {
-                    bVar27 = fStack_ab4c == fVar54;
-                    bVar52 = fStack_ab4c < fVar54;
+                lVar45 = lVar35 >> 1;
+                fVar52 = *(float *)((longlong)other + lVar45 * 0x74 + 0x18);
+                if (fVar52 == fStack_ab50) {
+                  fVar52 = *(float *)((longlong)other + lVar45 * 0x74 + 0x1c);
+                  if (fVar52 != fStack_ab4c) {
+                    bVar27 = fStack_ab4c == fVar52;
+                    bVar50 = fStack_ab4c < fVar52;
                     goto LAB_1418e5a1f;
                   }
-                  bVar27 = *(int *)((longlong)pvVar50 + lVar46 * 0x74 + 0x70) < (int)local_aaf8;
+                  bVar27 = *(int *)((longlong)other + lVar45 * 0x74 + 0x70) < (int)local_aaf8;
                 }
                 else {
-                  bVar27 = fStack_ab50 == fVar54;
-                  bVar52 = fStack_ab50 < fVar54;
+                  bVar27 = fStack_ab50 == fVar52;
+                  bVar50 = fStack_ab50 < fVar52;
 LAB_1418e5a1f:
-                  bVar27 = !bVar52 && !bVar27;
+                  bVar27 = !bVar50 && !bVar27;
                 }
                 if (bVar27) {
-                  pvVar50 = (vec2_t *)((longlong)pvVar50 + lVar46 * 0x74 + 0x74);
-                  lVar46 = lVar36 + (-1 - lVar46);
+                  other = (vec2_t *)((longlong)other + lVar45 * 0x74 + 0x74);
+                  lVar45 = lVar35 + (-1 - lVar45);
                 }
-                lVar36 = lVar46;
-              } while (0 < lVar46);
-              lVar36 = *(longlong *)&param_4->field_0x2b80;
+                lVar35 = lVar45;
+              } while (0 < lVar45);
+              lVar35 = *(longlong *)&outTriangles->field_0x2b80;
             }
-            fStack_ab58 = fVar58;
-            fStack_ab54 = fVar63;
+            fStack_ab58 = fVar56;
+            fStack_ab54 = fVar61;
             local_ab48 = local_ab68.v[0];
             fStack_ab44 = local_ab68.v[1];
             fStack_ab40 = fStack_ab60;
             fStack_ab3c = fStack_ab5c;
             fStack_ab30 = fStack_ab60;
             fStack_ab2c = fStack_ab5c;
-            local_ab28 = fVar58;
-            fStack_ab24 = fVar63;
+            local_ab28 = fVar56;
+            fStack_ab24 = fVar61;
             fStack_ab20 = fStack_ab34;
-            fStack_ab18 = fVar58;
-            fStack_ab14 = fVar63;
+            fStack_ab18 = fVar56;
+            fStack_ab14 = fVar61;
             fStack_ab10 = local_ab68.v[0];
             fStack_ab0c = local_ab68.v[1];
             fStack_ab04 = fStack_ab38;
-            if ((pvVar50 == (vec2_t *)(&param_4->field_0x0 + lVar36 * 0x74)) ||
-               (bVar27 = Triangle::operator<((Triangle *)&local_ab68._s_1,(Triangle *)&pvVar50->_s_1
-                                            ), bVar27)) {
-              if (*(longlong *)&param_4->field_0x2b80 == 0x60) {
+            if ((other == (vec2_t *)(&outTriangles->field_0x0 + lVar35 * 0x74)) ||
+               (bVar27 = Triangle::operator<((Triangle *)&local_ab68._s_1,(Triangle *)&other->_s_1),
+               bVar27)) {
+              if (*(longlong *)&outTriangles->field_0x2b80 == 0x60) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s")
                 ;
               }
-              if ((pvVar50 < param_4) ||
-                 ((vec2_t *)(&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74) <
-                  pvVar50)) {
+              if ((other < outTriangles) ||
+                 ((vec2_t *)
+                  (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74) <
+                  other)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ee,ASSERT_TYPE_ASSERT,
                                    "( ( iter >= begin()) && ( iter <= end()) )","%s");
               }
-              uVar38 = (longlong)pvVar50 - (longlong)param_4;
+              uVar37 = (longlong)other - (longlong)outTriangles;
               auVar5._8_8_ = 0;
-              auVar5._0_8_ = uVar38;
-              lVar36 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar5,8);
-              if (uVar38 != ((uVar38 - lVar36 >> 1) + lVar36 >> 6) * 0x74) {
+              auVar5._0_8_ = uVar37;
+              lVar35 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar5,8);
+              if (uVar37 != ((uVar37 - lVar35 >> 1) + lVar35 >> 6) * 0x74) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ef,ASSERT_TYPE_ASSERT,
                                    "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                    ,"%s");
               }
-              if ((pvVar50 <= &local_ab68) &&
+              if ((other <= &local_ab68) &&
                  (&local_ab68 <
-                  (vec2_t *)(&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74))) {
+                  (vec2_t *)
+                  (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74))) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x120,ASSERT_TYPE_ASSERT,
                                    "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )",
                                    "%s");
               }
-              pvVar44 = (vec2_t *)(&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74)
+              pvVar43 = (vec2_t *)
+                        (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74)
               ;
-              if (pvVar50 != pvVar44) {
-                pfVar49 = pvVar44->v + 0x1d;
-                if (pvVar50 == (vec2_t *)pfVar49) {
+              if (other != pvVar43) {
+                pfVar48 = pvVar43->v + 0x1d;
+                if (other == (vec2_t *)pfVar48) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
                 }
-                if (pvVar44 == (vec2_t *)pfVar49) {
+                if (pvVar43 == (vec2_t *)pfVar48) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
                 }
-                if (pvVar44 < pvVar50) {
+                if (pvVar43 < other) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
                 }
-                while (pvVar50 < pvVar44) {
-                  uVar8 = *(undefined8 *)(pvVar44->v + -0x1b);
-                  uVar18 = *(undefined8 *)(pvVar44->v + -0x19);
-                  uVar19 = *(undefined8 *)(pvVar44->v + -0x17);
-                  *(undefined8 *)(pfVar49 + -0x1d) = *(undefined8 *)(pvVar44->v + -0x1d);
-                  *(undefined8 *)(pfVar49 + -0x1b) = uVar8;
-                  *(undefined8 *)(pfVar49 + -0x19) = uVar18;
-                  *(undefined8 *)(pfVar49 + -0x17) = uVar19;
-                  uVar8 = *(undefined8 *)(pvVar44->v + -0x13);
-                  uVar18 = *(undefined8 *)(pvVar44->v + -0x11);
-                  uVar19 = *(undefined8 *)(pvVar44->v + -0xf);
-                  *(undefined8 *)(pfVar49 + -0x15) = *(undefined8 *)(pvVar44->v + -0x15);
-                  *(undefined8 *)(pfVar49 + -0x13) = uVar8;
-                  *(undefined8 *)(pfVar49 + -0x11) = uVar18;
-                  *(undefined8 *)(pfVar49 + -0xf) = uVar19;
-                  uVar8 = *(undefined8 *)(pvVar44->v + -0xb);
-                  uVar18 = *(undefined8 *)(pvVar44->v + -9);
-                  uVar19 = *(undefined8 *)(pvVar44->v + -7);
-                  *(undefined8 *)(pfVar49 + -0xd) = *(undefined8 *)(pvVar44->v + -0xd);
-                  *(undefined8 *)(pfVar49 + -0xb) = uVar8;
-                  *(undefined8 *)(pfVar49 + -9) = uVar18;
-                  *(undefined8 *)(pfVar49 + -7) = uVar19;
-                  uVar8 = *(undefined8 *)(pvVar44->v + -3);
-                  *(undefined8 *)(pfVar49 + -5) = *(undefined8 *)(pvVar44->v + -5);
-                  *(undefined8 *)(pfVar49 + -3) = uVar8;
-                  pfVar49[-1] = pvVar44->v[-1];
-                  pvVar44 = (vec2_t *)(pvVar44->v + -0x1d);
-                  pfVar49 = pfVar49 + -0x1d;
+                while (other < pvVar43) {
+                  uVar8 = *(undefined8 *)(pvVar43->v + -0x1b);
+                  uVar18 = *(undefined8 *)(pvVar43->v + -0x19);
+                  uVar19 = *(undefined8 *)(pvVar43->v + -0x17);
+                  *(undefined8 *)(pfVar48 + -0x1d) = *(undefined8 *)(pvVar43->v + -0x1d);
+                  *(undefined8 *)(pfVar48 + -0x1b) = uVar8;
+                  *(undefined8 *)(pfVar48 + -0x19) = uVar18;
+                  *(undefined8 *)(pfVar48 + -0x17) = uVar19;
+                  uVar8 = *(undefined8 *)(pvVar43->v + -0x13);
+                  uVar18 = *(undefined8 *)(pvVar43->v + -0x11);
+                  uVar19 = *(undefined8 *)(pvVar43->v + -0xf);
+                  *(undefined8 *)(pfVar48 + -0x15) = *(undefined8 *)(pvVar43->v + -0x15);
+                  *(undefined8 *)(pfVar48 + -0x13) = uVar8;
+                  *(undefined8 *)(pfVar48 + -0x11) = uVar18;
+                  *(undefined8 *)(pfVar48 + -0xf) = uVar19;
+                  uVar8 = *(undefined8 *)(pvVar43->v + -0xb);
+                  uVar18 = *(undefined8 *)(pvVar43->v + -9);
+                  uVar19 = *(undefined8 *)(pvVar43->v + -7);
+                  *(undefined8 *)(pfVar48 + -0xd) = *(undefined8 *)(pvVar43->v + -0xd);
+                  *(undefined8 *)(pfVar48 + -0xb) = uVar8;
+                  *(undefined8 *)(pfVar48 + -9) = uVar18;
+                  *(undefined8 *)(pfVar48 + -7) = uVar19;
+                  uVar8 = *(undefined8 *)(pvVar43->v + -3);
+                  *(undefined8 *)(pfVar48 + -5) = *(undefined8 *)(pvVar43->v + -5);
+                  *(undefined8 *)(pfVar48 + -3) = uVar8;
+                  pfVar48[-1] = pvVar43->v[-1];
+                  pvVar43 = (vec2_t *)(pvVar43->v + -0x1d);
+                  pfVar48 = pfVar48 + -0x1d;
                 }
               }
-              *(longlong *)&param_4->field_0x2b80 = *(longlong *)&param_4->field_0x2b80 + 1;
+              *(longlong *)&outTriangles->field_0x2b80 =
+                   *(longlong *)&outTriangles->field_0x2b80 + 1;
               vVar20.v[1] = local_ab68.v[1];
               vVar20.v[0] = local_ab68.v[0];
-              *pvVar50 = vVar20;
-              *(ulonglong *)(pvVar50->v + 2) = CONCAT44(fStack_ab5c,fStack_ab60);
-              *(ulonglong *)(pvVar50->v + 4) = CONCAT44(fStack_ab54,fStack_ab58);
-              *(ulonglong *)(pvVar50->v + 6) = CONCAT44(fStack_ab4c,fStack_ab50);
-              *(ulonglong *)(pvVar50->v + 8) = CONCAT44(fStack_ab44,local_ab48);
-              *(ulonglong *)(pvVar50->v + 10) = CONCAT44(fStack_ab3c,fStack_ab40);
-              *(ulonglong *)(pvVar50->v + 0xc) = CONCAT44(fStack_ab34,fStack_ab38);
-              *(ulonglong *)(pvVar50->v + 0xe) = CONCAT44(fStack_ab2c,fStack_ab30);
-              pvVar50->v[0x10] = local_ab28;
-              pvVar50->v[0x11] = fStack_ab24;
-              pvVar50->v[0x12] = fStack_ab20;
-              *(uint *)((longlong)pvVar50 + 0x4c) = uStack_ab1c;
-              pvVar50->v[0x14] = fStack_ab18;
-              pvVar50->v[0x15] = fStack_ab14;
-              pvVar50->v[0x16] = fStack_ab10;
-              pvVar50->v[0x17] = fStack_ab0c;
-              *(uint *)(pvVar50 + 0xc) = local_ab08;
-              pvVar50->v[0x19] = fStack_ab04;
-              pvVar50->v[0x1a] = fStack_ab00;
-              *(uint *)((longlong)pvVar50 + 0x6c) = uStack_aafc;
-              pvVar50->v[0x1c] = local_aaf8;
+              *other = vVar20;
+              *(ulonglong *)(other->v + 2) = CONCAT44(fStack_ab5c,fStack_ab60);
+              *(ulonglong *)(other->v + 4) = CONCAT44(fStack_ab54,fStack_ab58);
+              *(ulonglong *)(other->v + 6) = CONCAT44(fStack_ab4c,fStack_ab50);
+              *(ulonglong *)(other->v + 8) = CONCAT44(fStack_ab44,local_ab48);
+              *(ulonglong *)(other->v + 10) = CONCAT44(fStack_ab3c,fStack_ab40);
+              *(ulonglong *)(other->v + 0xc) = CONCAT44(fStack_ab34,fStack_ab38);
+              *(ulonglong *)(other->v + 0xe) = CONCAT44(fStack_ab2c,fStack_ab30);
+              other->v[0x10] = local_ab28;
+              other->v[0x11] = fStack_ab24;
+              other->v[0x12] = fStack_ab20;
+              *(uint *)((longlong)other + 0x4c) = uStack_ab1c;
+              other->v[0x14] = fStack_ab18;
+              other->v[0x15] = fStack_ab14;
+              other->v[0x16] = fStack_ab10;
+              other->v[0x17] = fStack_ab0c;
+              *(uint *)(other + 0xc) = local_ab08;
+              other->v[0x19] = fStack_ab04;
+              other->v[0x1a] = fStack_ab00;
+              *(uint *)((longlong)other + 0x6c) = uStack_aafc;
+              other->v[0x1c] = local_aaf8;
             }
           }
-          if (prVar33 == (red_black_tree_node_base *)0x0) {
+          if (prVar32 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                100,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          prVar33 = ntl::red_black_tree_node_base::get_next(prVar33);
-        } while (prVar33 != &local_4050);
-        fVar55 = 0.5;
-        uVar47 = local_aa74._11020_8_;
+          prVar32 = ntl::red_black_tree_node_base::get_next(prVar32);
+        } while (prVar32 != &local_4050);
+        fVar53 = 0.5;
+        uVar46 = local_aa74._11020_8_;
       }
       local_abe0 = local_abe0 + 1;
-      uVar38 = (ulonglong)local_abe0;
-      auVar65 = ZEXT464((uint)local_abdc);
-    } while (local_abe0 < uVar29);
-    auVar62 = ZEXT464(0x3f800000);
-    auVar67 = ZEXT464((uint)local_abd8);
-    uVar56 = local_ab80.v[1];
-    uVar57 = local_ab78.v[0];
-    fVar58 = fVar11;
-    uVar59 = local_ab80.v[0];
-    uVar60 = local_ab70.v[0];
+      uVar37 = (ulonglong)local_abe0;
+      auVar63 = ZEXT464((uint)local_abdc);
+    } while (local_abe0 < uVar28);
+    auVar60 = ZEXT464(0x3f800000);
+    auVar65 = ZEXT464((uint)local_abd8);
+    uVar54 = local_ab80.v[1];
+    uVar55 = local_ab78.v[0];
+    fVar56 = fVar11;
+    uVar57 = local_ab80.v[0];
+    uVar58 = local_ab70.v[0];
   }
-  uVar38 = 0;
-  uVar37 = uVar38;
-  if (uVar47 != 0) {
+  uVar37 = 0;
+  uVar36 = uVar37;
+  if (uVar46 != 0) {
     do {
-      if (0x5f < uVar37) {
+      if (0x5f < uVar36) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar37 = uVar37 + 1;
-    } while (uVar37 < uVar47);
+      uVar36 = uVar36 + 1;
+    } while (uVar36 < uVar46);
   }
   local_aa74._11020_8_ = 0;
-  lVar36 = *(longlong *)&param_4->field_0x2b80;
-  if (param_4 !=
+  lVar35 = *(longlong *)&outTriangles->field_0x2b80;
+  if (outTriangles !=
       (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-      (&param_4->field_0x0 + lVar36 * 0x74)) {
-    pvVar51 = (vec2_t_s_1 *)&param_4->field_0x38;
+      (&outTriangles->field_0x0 + lVar35 * 0x74)) {
+    pvVar49 = (vec2_t_s_1 *)&outTriangles->field_0x38;
     do {
-      pTVar48 = (Triangle *)(pvVar51 + -7);
-      fVar63 = pTVar48->m_points[0].v[0];
-      if ((((((fVar63 == (float)uVar57) && (fVar58 == pvVar51[-7].y)) ||
-            ((fVar53 = pvVar51[-6].x, fVar53 == (float)uVar57 && (fVar58 == pvVar51[-6].y)))) ||
-           ((fVar54 = pvVar51[-5].x, fVar54 == (float)uVar57 && (fVar58 == pvVar51[-5].y)))) ||
-          ((fVar63 == (float)uVar60 && (fVar58 == pvVar51[-7].y)))) ||
-         (((((fVar53 == (float)uVar60 && (fVar58 == pvVar51[-6].y)) ||
-            ((fVar54 == (float)uVar60 && (fVar58 == pvVar51[-5].y)))) ||
-           ((fVar63 == (float)uVar59 && ((float)uVar56 == pvVar51[-7].y)))) ||
-          (((fVar53 == (float)uVar59 && ((float)uVar56 == pvVar51[-6].y)) ||
-           ((fVar54 == (float)uVar59 && ((float)uVar56 == pvVar51[-5].y)))))))) {
-        pTVar42 = (Triangle *)local_aae8;
-        lVar36 = (longlong)(uVar38 * 0x74) / 0x74;
-        while (lVar46 = lVar36, 0 < lVar46) {
-          lVar36 = lVar46 >> 1;
-          bVar27 = Triangle::operator<(pTVar42 + lVar36,pTVar48);
-          uVar38 = local_aa74._11020_8_;
+      pTVar47 = (Triangle *)(pvVar49 + -7);
+      fVar61 = pTVar47->m_points[0].v[0];
+      if ((((((fVar61 == (float)uVar55) && (fVar56 == pvVar49[-7].y)) ||
+            ((fVar51 = pvVar49[-6].x, fVar51 == (float)uVar55 && (fVar56 == pvVar49[-6].y)))) ||
+           ((fVar52 = pvVar49[-5].x, fVar52 == (float)uVar55 && (fVar56 == pvVar49[-5].y)))) ||
+          ((fVar61 == (float)uVar58 && (fVar56 == pvVar49[-7].y)))) ||
+         (((((fVar51 == (float)uVar58 && (fVar56 == pvVar49[-6].y)) ||
+            ((fVar52 == (float)uVar58 && (fVar56 == pvVar49[-5].y)))) ||
+           ((fVar61 == (float)uVar57 && ((float)uVar54 == pvVar49[-7].y)))) ||
+          (((fVar51 == (float)uVar57 && ((float)uVar54 == pvVar49[-6].y)) ||
+           ((fVar52 == (float)uVar57 && ((float)uVar54 == pvVar49[-5].y)))))))) {
+        pTVar41 = (Triangle *)local_aae8;
+        lVar35 = (longlong)(uVar37 * 0x74) / 0x74;
+        while (lVar45 = lVar35, 0 < lVar45) {
+          lVar35 = lVar45 >> 1;
+          bVar27 = Triangle::operator<(pTVar41 + lVar35,pTVar47);
+          uVar37 = local_aa74._11020_8_;
           if (bVar27) {
-            pTVar42 = pTVar42 + lVar36 + 1;
-            lVar36 = lVar46 + (-1 - lVar36);
+            pTVar41 = pTVar41 + lVar35 + 1;
+            lVar35 = lVar45 + (-1 - lVar35);
           }
         }
-        if ((pTVar42 == (Triangle *)(local_aae8 + uVar38 * 0x74)) ||
-           (bVar27 = Triangle::operator<(pTVar48,pTVar42), uVar38 = local_aa74._11020_8_, bVar27)) {
-          if (uVar38 == 0x60) {
+        if ((pTVar41 == (Triangle *)(local_aae8 + uVar37 * 0x74)) ||
+           (bVar27 = Triangle::operator<(pTVar47,pTVar41), uVar37 = local_aa74._11020_8_, bVar27)) {
+          if (uVar37 == 0x60) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s");
           }
-          if ((pTVar42 < (Triangle *)local_aae8) ||
-             ((Triangle *)(local_aae8 + uVar38 * 0x74) < pTVar42)) {
+          if ((pTVar41 < (Triangle *)local_aae8) ||
+             ((Triangle *)(local_aae8 + uVar37 * 0x74) < pTVar41)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )"
                                ,"%s");
           }
-          uVar37 = (longlong)pTVar42 - (longlong)local_aae8;
+          uVar36 = (longlong)pTVar41 - (longlong)local_aae8;
           auVar6._8_8_ = 0;
-          auVar6._0_8_ = uVar37;
-          lVar36 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar6,8);
-          if (uVar37 != ((uVar37 - lVar36 >> 1) + lVar36 >> 6) * 0x74) {
+          auVar6._0_8_ = uVar36;
+          lVar35 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar6,8);
+          if (uVar36 != ((uVar36 - lVar35 >> 1) + lVar35 >> 6) * 0x74) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x1ef,ASSERT_TYPE_ASSERT,
                                "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                ,"%s");
           }
-          if ((pTVar42 <= pTVar48) && (pTVar48 < (Triangle *)(local_aae8 + uVar38 * 0x74))) {
+          if ((pTVar41 <= pTVar47) && (pTVar47 < (Triangle *)(local_aae8 + uVar37 * 0x74))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x120,ASSERT_TYPE_ASSERT,
                                "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )","%s");
           }
-          pTVar34 = (Triangle *)(local_aae8 + uVar38 * 0x74);
-          if (pTVar42 != pTVar34) {
-            pTVar45 = (Triangle *)(local_aa74 + uVar38 * 0x74);
-            if (pTVar42 == pTVar45) {
+          pTVar33 = (Triangle *)(local_aae8 + uVar37 * 0x74);
+          if (pTVar41 != pTVar33) {
+            pTVar44 = (Triangle *)(local_aa74 + uVar37 * 0x74);
+            if (pTVar41 == pTVar44) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
             }
-            if (pTVar34 == pTVar45) {
+            if (pTVar33 == pTVar44) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
             }
-            if (pTVar34 < pTVar42) {
+            if (pTVar33 < pTVar41) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
             }
-            while (pTVar42 < pTVar34) {
-              vVar20 = pTVar34[-1].m_points[1];
-              vVar21 = pTVar34[-1].m_points[2];
-              vVar22 = pTVar34[-1].m_circumCenter;
-              pTVar45[-1].m_points[0] = pTVar34[-1].m_points[0];
-              pTVar45[-1].m_points[1] = vVar20;
-              pTVar45[-1].m_points[2] = vVar21;
-              pTVar45[-1].m_circumCenter = vVar22;
-              vVar20 = pTVar34[-1].m_edges[0].point[1];
-              uVar8 = *(undefined8 *)pTVar34[-1].m_edges[0].coordIndex;
-              vVar21 = pTVar34[-1].m_edges[1].point[0];
-              pTVar45[-1].m_edges[0].point[0] = pTVar34[-1].m_edges[0].point[0];
-              pTVar45[-1].m_edges[0].point[1] = vVar20;
-              *(undefined8 *)pTVar45[-1].m_edges[0].coordIndex = uVar8;
-              pTVar45[-1].m_edges[1].point[0] = vVar21;
-              uVar8 = *(undefined8 *)pTVar34[-1].m_edges[1].coordIndex;
-              vVar20 = pTVar34[-1].m_edges[2].point[0];
-              vVar21 = pTVar34[-1].m_edges[2].point[1];
-              pTVar45[-1].m_edges[1].point[1] = pTVar34[-1].m_edges[1].point[1];
-              *(undefined8 *)pTVar45[-1].m_edges[1].coordIndex = uVar8;
-              pTVar45[-1].m_edges[2].point[0] = vVar20;
-              pTVar45[-1].m_edges[2].point[1] = vVar21;
-              fVar63 = pTVar34[-1].m_circumRadiusSq;
-              bVar27 = pTVar34[-1].m_initialized;
-              uVar26 = *(undefined3 *)&pTVar34[-1].field_0x6d;
-              *(undefined8 *)pTVar45[-1].m_edges[2].coordIndex =
-                   *(undefined8 *)pTVar34[-1].m_edges[2].coordIndex;
-              pTVar45[-1].m_circumRadiusSq = fVar63;
-              pTVar45[-1].m_initialized = bVar27;
-              *(undefined3 *)&pTVar45[-1].field_0x6d = uVar26;
-              pTVar45[-1].m_edgeHash = pTVar34[-1].m_edgeHash;
-              pTVar34 = pTVar34 + -1;
-              pTVar45 = pTVar45 + -1;
-              uVar38 = local_aa74._11020_8_;
+            while (pTVar41 < pTVar33) {
+              vVar20 = pTVar33[-1].m_points[1];
+              vVar21 = pTVar33[-1].m_points[2];
+              vVar22 = pTVar33[-1].m_circumCenter;
+              pTVar44[-1].m_points[0] = pTVar33[-1].m_points[0];
+              pTVar44[-1].m_points[1] = vVar20;
+              pTVar44[-1].m_points[2] = vVar21;
+              pTVar44[-1].m_circumCenter = vVar22;
+              vVar20 = pTVar33[-1].m_edges[0].point[1];
+              uVar8 = *(undefined8 *)pTVar33[-1].m_edges[0].coordIndex;
+              vVar21 = pTVar33[-1].m_edges[1].point[0];
+              pTVar44[-1].m_edges[0].point[0] = pTVar33[-1].m_edges[0].point[0];
+              pTVar44[-1].m_edges[0].point[1] = vVar20;
+              *(undefined8 *)pTVar44[-1].m_edges[0].coordIndex = uVar8;
+              pTVar44[-1].m_edges[1].point[0] = vVar21;
+              uVar8 = *(undefined8 *)pTVar33[-1].m_edges[1].coordIndex;
+              vVar20 = pTVar33[-1].m_edges[2].point[0];
+              vVar21 = pTVar33[-1].m_edges[2].point[1];
+              pTVar44[-1].m_edges[1].point[1] = pTVar33[-1].m_edges[1].point[1];
+              *(undefined8 *)pTVar44[-1].m_edges[1].coordIndex = uVar8;
+              pTVar44[-1].m_edges[2].point[0] = vVar20;
+              pTVar44[-1].m_edges[2].point[1] = vVar21;
+              fVar61 = pTVar33[-1].m_circumRadiusSq;
+              bVar27 = pTVar33[-1].m_initialized;
+              uVar26 = *(undefined3 *)&pTVar33[-1].field_0x6d;
+              *(undefined8 *)pTVar44[-1].m_edges[2].coordIndex =
+                   *(undefined8 *)pTVar33[-1].m_edges[2].coordIndex;
+              pTVar44[-1].m_circumRadiusSq = fVar61;
+              pTVar44[-1].m_initialized = bVar27;
+              *(undefined3 *)&pTVar44[-1].field_0x6d = uVar26;
+              pTVar44[-1].m_edgeHash = pTVar33[-1].m_edgeHash;
+              pTVar33 = pTVar33 + -1;
+              pTVar44 = pTVar44 + -1;
+              uVar37 = local_aa74._11020_8_;
             }
           }
-          uVar38 = uVar38 + 1;
-          vVar20 = *(vec2_t *)(pvVar51 + -6);
-          vVar21 = *(vec2_t *)(pvVar51 + -5);
-          vVar22 = *(vec2_t *)(pvVar51 + -4);
-          pTVar42->m_points[0] = pTVar48->m_points[0];
-          pTVar42->m_points[1] = vVar20;
-          pTVar42->m_points[2] = vVar21;
-          pTVar42->m_circumCenter = vVar22;
-          vVar20 = *(vec2_t *)(pvVar51 + -2);
-          fVar63 = pvVar51[-1].x;
-          fVar53 = pvVar51[-1].y;
-          vVar23 = *pvVar51;
-          pTVar42->m_edges[0].point[0] = *(vec2_t *)(pvVar51 + -3);
-          pTVar42->m_edges[0].point[1] = vVar20;
-          pTVar42->m_edges[0].coordIndex[0] = (uint)fVar63;
-          pTVar42->m_edges[0].coordIndex[1] = (uint)fVar53;
-          pTVar42->m_edges[1].point[0]._s_1 = vVar23;
-          fVar63 = pvVar51[1].y;
-          fVar53 = pvVar51[2].x;
-          fVar54 = pvVar51[2].y;
-          fVar11 = pvVar51[3].x;
-          fVar55 = pvVar51[3].y;
-          fVar66 = pvVar51[4].x;
-          fVar10 = pvVar51[4].y;
-          pTVar42->m_edges[1].point[1].v[0] = pvVar51[1].x;
-          *(float *)((longlong)pTVar42->m_edges[1].point + 0xc) = fVar63;
-          pTVar42->m_edges[1].coordIndex[0] = (uint)fVar53;
-          pTVar42->m_edges[1].coordIndex[1] = (uint)fVar54;
-          pTVar42->m_edges[2].point[0].v[0] = fVar11;
-          pTVar42->m_edges[2].point[0].v[1] = fVar55;
-          pTVar42->m_edges[2].point[1].v[0] = fVar66;
-          *(float *)((longlong)pTVar42->m_edges[2].point + 0xc) = fVar10;
-          fVar63 = pvVar51[5].y;
-          fVar53 = pvVar51[6].x;
-          fVar54 = pvVar51[6].y;
-          pTVar42->m_edges[2].coordIndex[0] = (uint)pvVar51[5].x;
-          pTVar42->m_edges[2].coordIndex[1] = (uint)fVar63;
-          pTVar42->m_circumRadiusSq = fVar53;
-          *(float *)&pTVar42->m_initialized = fVar54;
-          pTVar42->m_edgeHash = (int)pvVar51[7].x;
-          local_aa74._11020_8_ = uVar38;
+          uVar37 = uVar37 + 1;
+          vVar20 = *(vec2_t *)(pvVar49 + -6);
+          vVar21 = *(vec2_t *)(pvVar49 + -5);
+          vVar22 = *(vec2_t *)(pvVar49 + -4);
+          pTVar41->m_points[0] = pTVar47->m_points[0];
+          pTVar41->m_points[1] = vVar20;
+          pTVar41->m_points[2] = vVar21;
+          pTVar41->m_circumCenter = vVar22;
+          vVar20 = *(vec2_t *)(pvVar49 + -2);
+          fVar61 = pvVar49[-1].x;
+          fVar51 = pvVar49[-1].y;
+          vVar23 = *pvVar49;
+          pTVar41->m_edges[0].point[0] = *(vec2_t *)(pvVar49 + -3);
+          pTVar41->m_edges[0].point[1] = vVar20;
+          pTVar41->m_edges[0].coordIndex[0] = (uint)fVar61;
+          pTVar41->m_edges[0].coordIndex[1] = (uint)fVar51;
+          pTVar41->m_edges[1].point[0]._s_1 = vVar23;
+          fVar61 = pvVar49[1].y;
+          fVar51 = pvVar49[2].x;
+          fVar52 = pvVar49[2].y;
+          fVar11 = pvVar49[3].x;
+          fVar53 = pvVar49[3].y;
+          fVar64 = pvVar49[4].x;
+          fVar10 = pvVar49[4].y;
+          pTVar41->m_edges[1].point[1].v[0] = pvVar49[1].x;
+          *(float *)((longlong)pTVar41->m_edges[1].point + 0xc) = fVar61;
+          pTVar41->m_edges[1].coordIndex[0] = (uint)fVar51;
+          pTVar41->m_edges[1].coordIndex[1] = (uint)fVar52;
+          pTVar41->m_edges[2].point[0].v[0] = fVar11;
+          pTVar41->m_edges[2].point[0].v[1] = fVar53;
+          pTVar41->m_edges[2].point[1].v[0] = fVar64;
+          *(float *)((longlong)pTVar41->m_edges[2].point + 0xc) = fVar10;
+          fVar61 = pvVar49[5].y;
+          fVar51 = pvVar49[6].x;
+          fVar52 = pvVar49[6].y;
+          pTVar41->m_edges[2].coordIndex[0] = (uint)pvVar49[5].x;
+          pTVar41->m_edges[2].coordIndex[1] = (uint)fVar61;
+          pTVar41->m_circumRadiusSq = fVar51;
+          *(float *)&pTVar41->m_initialized = fVar52;
+          pTVar41->m_edgeHash = (int)pvVar49[7].x;
+          local_aa74._11020_8_ = uVar37;
         }
       }
       else {
-        fVar54 = auVar62._0_4_ / auVar67._0_4_;
-        fVar53 = auVar62._0_4_ / auVar65._0_4_;
-        pTVar48->m_points[0].v[0] = fVar53 * fVar63;
-        pvVar51[-7].y = fVar54 * pvVar51[-7].y;
-        pvVar51[-3].x = fVar53 * pvVar51[-3].x;
-        pvVar51[-3].y = fVar54 * pvVar51[-3].y;
-        pvVar51[-2].x = fVar53 * pvVar51[-2].x;
-        pvVar51[-2].y = fVar54 * pvVar51[-2].y;
-        pvVar51[-6].x = fVar53 * pvVar51[-6].x;
-        pvVar51[-6].y = fVar54 * pvVar51[-6].y;
-        pvVar51->x = fVar53 * pvVar51->x;
-        pvVar51->y = fVar54 * pvVar51->y;
-        pvVar51[1].x = fVar53 * pvVar51[1].x;
-        pvVar51[1].y = fVar54 * pvVar51[1].y;
-        pvVar51[-5].x = fVar53 * pvVar51[-5].x;
-        pvVar51[-5].y = fVar54 * pvVar51[-5].y;
-        pvVar51[3].x = fVar53 * pvVar51[3].x;
-        pvVar51[3].y = fVar54 * pvVar51[3].y;
-        pvVar51[4].x = fVar53 * pvVar51[4].x;
-        pvVar51[4].y = fVar54 * pvVar51[4].y;
+        fVar52 = auVar60._0_4_ / auVar65._0_4_;
+        fVar51 = auVar60._0_4_ / auVar63._0_4_;
+        pTVar47->m_points[0].v[0] = fVar51 * fVar61;
+        pvVar49[-7].y = fVar52 * pvVar49[-7].y;
+        pvVar49[-3].x = fVar51 * pvVar49[-3].x;
+        pvVar49[-3].y = fVar52 * pvVar49[-3].y;
+        pvVar49[-2].x = fVar51 * pvVar49[-2].x;
+        pvVar49[-2].y = fVar52 * pvVar49[-2].y;
+        pvVar49[-6].x = fVar51 * pvVar49[-6].x;
+        pvVar49[-6].y = fVar52 * pvVar49[-6].y;
+        pvVar49->x = fVar51 * pvVar49->x;
+        pvVar49->y = fVar52 * pvVar49->y;
+        pvVar49[1].x = fVar51 * pvVar49[1].x;
+        pvVar49[1].y = fVar52 * pvVar49[1].y;
+        pvVar49[-5].x = fVar51 * pvVar49[-5].x;
+        pvVar49[-5].y = fVar52 * pvVar49[-5].y;
+        pvVar49[3].x = fVar51 * pvVar49[3].x;
+        pvVar49[3].y = fVar52 * pvVar49[3].y;
+        pvVar49[4].x = fVar51 * pvVar49[4].x;
+        pvVar49[4].y = fVar52 * pvVar49[4].y;
       }
-      lVar36 = *(longlong *)&param_4->field_0x2b80;
-      pvVar25 = pvVar51 + 7;
-      pvVar51 = (vec2_t_s_1 *)&pvVar51[0xe].y;
-    } while (&pvVar25->y != (float *)(&param_4->field_0x0 + lVar36 * 0x74));
+      lVar35 = *(longlong *)&outTriangles->field_0x2b80;
+      pvVar25 = pvVar49 + 7;
+      pvVar49 = (vec2_t_s_1 *)&pvVar49[0xe].y;
+    } while (&pvVar25->y != (float *)(&outTriangles->field_0x0 + lVar35 * 0x74));
   }
-  pTVar48 = (Triangle *)local_aae8;
-  if (local_aae8 != local_aae8 + uVar38 * 0x74) {
+  pTVar47 = (Triangle *)local_aae8;
+  if (local_aae8 != local_aae8 + uVar37 * 0x74) {
     do {
-      pfVar41 = param_4;
-      if (0 < lVar36) {
+      pfVar40 = outTriangles;
+      if (0 < lVar35) {
         do {
-          lVar46 = lVar36 >> 1;
-          pTVar42 = (Triangle *)((longlong)&pfVar41->field_0x0 + lVar46 * 0x74);
-          bVar27 = Triangle::operator<(pTVar42,pTVar48);
+          lVar45 = lVar35 >> 1;
+          pTVar41 = (Triangle *)((longlong)&pfVar40->field_0x0 + lVar45 * 0x74);
+          bVar27 = Triangle::operator<(pTVar41,pTVar47);
           if (bVar27) {
-            pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)(pTVar42 + 1);
-            lVar46 = lVar36 + (-1 - lVar46);
+            pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)(pTVar41 + 1);
+            lVar45 = lVar35 + (-1 - lVar45);
           }
-          lVar36 = lVar46;
-        } while (0 < lVar46);
-        lVar36 = *(longlong *)&param_4->field_0x2b80;
-        uVar38 = local_aa74._11020_8_;
+          lVar35 = lVar45;
+        } while (0 < lVar45);
+        lVar35 = *(longlong *)&outTriangles->field_0x2b80;
+        uVar37 = local_aa74._11020_8_;
       }
-      if ((pfVar41 !=
+      if ((pfVar40 !=
            (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-           (&param_4->field_0x0 + lVar36 * 0x74)) &&
-         (bVar27 = Triangle::operator<(pTVar48,(Triangle *)pfVar41), uVar38 = local_aa74._11020_8_,
+           (&outTriangles->field_0x0 + lVar35 * 0x74)) &&
+         (bVar27 = Triangle::operator<(pTVar47,(Triangle *)pfVar40), uVar37 = local_aa74._11020_8_,
          bVar27)) {
-        pfVar41 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-                  (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74);
+        pfVar40 = (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
+                  (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74);
       }
-      lVar36 = *(longlong *)&param_4->field_0x2b80;
-      if (pfVar41 !=
+      lVar35 = *(longlong *)&outTriangles->field_0x2b80;
+      if (pfVar40 !=
           (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-          (&param_4->field_0x0 + lVar36 * 0x74)) {
-        if (lVar36 == 0) {
+          (&outTriangles->field_0x0 + lVar35 * 0x74)) {
+        if (lVar35 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x155,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
         }
-        if ((pfVar41 < param_4) ||
+        if ((pfVar40 < outTriangles) ||
            ((fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-            (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74) < pfVar41)) {
+            (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74) < pfVar40))
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )",
                              "%s");
         }
-        uVar37 = (longlong)pfVar41 - (longlong)param_4;
+        uVar36 = (longlong)pfVar40 - (longlong)outTriangles;
         auVar7._8_8_ = 0;
-        auVar7._0_8_ = uVar37;
-        lVar36 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar7,8);
-        if (uVar37 != ((uVar37 - lVar36 >> 1) + lVar36 >> 6) * 0x74) {
+        auVar7._0_8_ = uVar36;
+        lVar35 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar7,8);
+        if (uVar36 != ((uVar36 - lVar35 >> 1) + lVar35 >> 6) * 0x74) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1ef,ASSERT_TYPE_ASSERT,
                              "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                              ,"%s");
         }
-        if (pfVar41 ==
+        if (pfVar40 ==
             (fixed_vector_set<Triangle,96,ntl::less<Triangle,Triangle>_> *)
-            (&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74)) {
+            (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x157,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
         }
-        pTVar34 = ntl::vector<Triangle,ntl::contiguous_fixed_allocator<Triangle,96,0>_>::make_iter
+        pTVar33 = ntl::vector<Triangle,ntl::contiguous_fixed_allocator<Triangle,96,0>_>::make_iter
                             ((vector<Triangle,ntl::contiguous_fixed_allocator<Triangle,96,0>_> *)
-                             param_4,(Triangle *)pfVar41);
-        pTVar45 = (Triangle *)(&param_4->field_0x0 + *(longlong *)&param_4->field_0x2b80 * 0x74);
-        pTVar42 = pTVar34 + 1;
-        if (pTVar42 == pTVar34) {
+                             outTriangles,(Triangle *)pfVar40);
+        pTVar44 = (Triangle *)
+                  (&outTriangles->field_0x0 + *(longlong *)&outTriangles->field_0x2b80 * 0x74);
+        pTVar41 = pTVar33 + 1;
+        if (pTVar41 == pTVar33) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
         }
-        if (pTVar45 == pTVar34) {
+        if (pTVar44 == pTVar33) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        if (pTVar45 < pTVar42) {
+        if (pTVar44 < pTVar41) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cf,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
         }
-        for (; pTVar42 < pTVar45; pTVar42 = pTVar42 + 1) {
-          vVar20 = pTVar42->m_points[1];
-          vVar21 = pTVar42->m_points[2];
-          vVar22 = pTVar42->m_circumCenter;
-          pTVar34->m_points[0] = pTVar42->m_points[0];
-          pTVar34->m_points[1] = vVar20;
-          pTVar34->m_points[2] = vVar21;
-          pTVar34->m_circumCenter = vVar22;
-          vVar20 = pTVar42->m_edges[0].point[1];
-          uVar8 = *(undefined8 *)pTVar42->m_edges[0].coordIndex;
-          vVar21 = pTVar42->m_edges[1].point[0];
-          pTVar34->m_edges[0].point[0] = pTVar42->m_edges[0].point[0];
-          pTVar34->m_edges[0].point[1] = vVar20;
-          *(undefined8 *)pTVar34->m_edges[0].coordIndex = uVar8;
-          pTVar34->m_edges[1].point[0] = vVar21;
-          uVar60 = *(undefined4 *)((longlong)pTVar42->m_edges[1].point + 0xc);
-          uVar29 = pTVar42->m_edges[1].coordIndex[0];
-          uVar14 = pTVar42->m_edges[1].coordIndex[1];
-          fVar58 = pTVar42->m_edges[2].point[0].v[0];
-          fVar63 = pTVar42->m_edges[2].point[0].v[1];
-          fVar53 = pTVar42->m_edges[2].point[1].v[0];
-          uVar56 = *(undefined4 *)((longlong)pTVar42->m_edges[2].point + 0xc);
-          pTVar34->m_edges[1].point[1].v[0] = pTVar42->m_edges[1].point[1].v[0];
-          *(undefined4 *)((longlong)pTVar34->m_edges[1].point + 0xc) = uVar60;
-          pTVar34->m_edges[1].coordIndex[0] = uVar29;
-          pTVar34->m_edges[1].coordIndex[1] = uVar14;
-          pTVar34->m_edges[2].point[0].v[0] = fVar58;
-          pTVar34->m_edges[2].point[0].v[1] = fVar63;
-          pTVar34->m_edges[2].point[1].v[0] = fVar53;
-          *(undefined4 *)((longlong)pTVar34->m_edges[2].point + 0xc) = uVar56;
-          uVar29 = pTVar42->m_edges[2].coordIndex[1];
-          fVar58 = pTVar42->m_circumRadiusSq;
-          bVar27 = pTVar42->m_initialized;
-          uVar26 = *(undefined3 *)&pTVar42->field_0x6d;
-          pTVar34->m_edges[2].coordIndex[0] = pTVar42->m_edges[2].coordIndex[0];
-          pTVar34->m_edges[2].coordIndex[1] = uVar29;
-          pTVar34->m_circumRadiusSq = fVar58;
-          pTVar34->m_initialized = bVar27;
-          *(undefined3 *)&pTVar34->field_0x6d = uVar26;
-          pTVar34->m_edgeHash = pTVar42->m_edgeHash;
-          pTVar34 = pTVar34 + 1;
+        for (; pTVar41 < pTVar44; pTVar41 = pTVar41 + 1) {
+          vVar20 = pTVar41->m_points[1];
+          vVar21 = pTVar41->m_points[2];
+          vVar22 = pTVar41->m_circumCenter;
+          pTVar33->m_points[0] = pTVar41->m_points[0];
+          pTVar33->m_points[1] = vVar20;
+          pTVar33->m_points[2] = vVar21;
+          pTVar33->m_circumCenter = vVar22;
+          vVar20 = pTVar41->m_edges[0].point[1];
+          uVar8 = *(undefined8 *)pTVar41->m_edges[0].coordIndex;
+          vVar21 = pTVar41->m_edges[1].point[0];
+          pTVar33->m_edges[0].point[0] = pTVar41->m_edges[0].point[0];
+          pTVar33->m_edges[0].point[1] = vVar20;
+          *(undefined8 *)pTVar33->m_edges[0].coordIndex = uVar8;
+          pTVar33->m_edges[1].point[0] = vVar21;
+          uVar58 = *(undefined4 *)((longlong)pTVar41->m_edges[1].point + 0xc);
+          uVar28 = pTVar41->m_edges[1].coordIndex[0];
+          uVar14 = pTVar41->m_edges[1].coordIndex[1];
+          fVar56 = pTVar41->m_edges[2].point[0].v[0];
+          fVar61 = pTVar41->m_edges[2].point[0].v[1];
+          fVar51 = pTVar41->m_edges[2].point[1].v[0];
+          uVar54 = *(undefined4 *)((longlong)pTVar41->m_edges[2].point + 0xc);
+          pTVar33->m_edges[1].point[1].v[0] = pTVar41->m_edges[1].point[1].v[0];
+          *(undefined4 *)((longlong)pTVar33->m_edges[1].point + 0xc) = uVar58;
+          pTVar33->m_edges[1].coordIndex[0] = uVar28;
+          pTVar33->m_edges[1].coordIndex[1] = uVar14;
+          pTVar33->m_edges[2].point[0].v[0] = fVar56;
+          pTVar33->m_edges[2].point[0].v[1] = fVar61;
+          pTVar33->m_edges[2].point[1].v[0] = fVar51;
+          *(undefined4 *)((longlong)pTVar33->m_edges[2].point + 0xc) = uVar54;
+          uVar28 = pTVar41->m_edges[2].coordIndex[1];
+          fVar56 = pTVar41->m_circumRadiusSq;
+          bVar27 = pTVar41->m_initialized;
+          uVar26 = *(undefined3 *)&pTVar41->field_0x6d;
+          pTVar33->m_edges[2].coordIndex[0] = pTVar41->m_edges[2].coordIndex[0];
+          pTVar33->m_edges[2].coordIndex[1] = uVar28;
+          pTVar33->m_circumRadiusSq = fVar56;
+          pTVar33->m_initialized = bVar27;
+          *(undefined3 *)&pTVar33->field_0x6d = uVar26;
+          pTVar33->m_edgeHash = pTVar41->m_edgeHash;
+          pTVar33 = pTVar33 + 1;
         }
-        *(longlong *)&param_4->field_0x2b80 = *(longlong *)&param_4->field_0x2b80 + -1;
-        lVar36 = *(longlong *)&param_4->field_0x2b80;
+        *(longlong *)&outTriangles->field_0x2b80 = *(longlong *)&outTriangles->field_0x2b80 + -1;
+        lVar35 = *(longlong *)&outTriangles->field_0x2b80;
       }
-      pTVar48 = pTVar48 + 1;
-    } while (pTVar48 != (Triangle *)(local_aae8 + uVar38 * 0x74));
+      pTVar47 = pTVar47 + 1;
+    } while (pTVar47 != (Triangle *)(local_aae8 + uVar37 * 0x74));
   }
   Profile_EndInternal((double *)0x0);
   ntl::
@@ -1604,16 +1613,16 @@ LAB_1418e5a1f:
   ~set<Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::less<Edge,Edge>_>
             ((set<Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::less<Edge,Edge>_>
               *)local_7f58);
-  if (uVar38 != 0) {
-    uVar37 = 0;
+  if (uVar37 != 0) {
+    uVar36 = 0;
     do {
-      if (0x5f < uVar37) {
+      if (0x5f < uVar36) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar37 = uVar37 + 1;
-    } while (uVar37 < uVar38);
+      uVar36 = uVar36 + 1;
+    } while (uVar36 < uVar37);
   }
   return;
 }
@@ -1622,8 +1631,8 @@ LAB_1418e5a1f:
 // 1418E3F60  SetPoints  (xanim/nodes/xanimnode_blendspace_algo.h:96)
 
 void __thiscall
-Triangle::SetPoints(Triangle *this,vec2_t *param_1,vec2_t *param_2,vec2_t *param_3,uint param_4,
-                   uint param_5,uint param_6)
+Triangle::SetPoints(Triangle *this,vec2_t *pointA,vec2_t *pointB,vec2_t *pointC,uint coordIndexA,
+                   uint coordIndexB,uint coordIndexC)
 
 {
   float fVar1;
@@ -1636,32 +1645,32 @@ Triangle::SetPoints(Triangle *this,vec2_t *param_1,vec2_t *param_2,vec2_t *param
   float fVar8;
   float fVar9;
   
-  this->m_points[0].v[0] = param_1->v[0];
-  this->m_points[0].v[1] = param_1->v[1];
-  this->m_points[1].v[0] = param_2->v[0];
-  *(float *)((longlong)this->m_points + 0xc) = param_2->v[1];
-  this->m_points[2].v[0] = param_3->v[0];
-  *(float *)((longlong)this->m_points + 0x14) = param_3->v[1];
-  this->m_edges[0].point[0].v[0] = param_1->v[0];
-  this->m_edges[0].point[0].v[1] = param_1->v[1];
-  this->m_edges[0].point[1].v[0] = param_2->v[0];
-  *(float *)((longlong)this->m_edges[0].point + 0xc) = param_2->v[1];
-  this->m_edges[1].point[0].v[0] = param_2->v[0];
-  this->m_edges[1].point[0].v[1] = param_2->v[1];
-  this->m_edges[1].point[1].v[0] = param_3->v[0];
-  *(float *)((longlong)this->m_edges[1].point + 0xc) = param_3->v[1];
-  this->m_edges[2].point[0].v[0] = param_3->v[0];
-  this->m_edges[2].point[0].v[1] = param_3->v[1];
-  this->m_edges[2].point[1].v[0] = param_1->v[0];
-  *(float *)((longlong)this->m_edges[2].point + 0xc) = param_1->v[1];
-  this->m_edges[1].coordIndex[1] = param_6;
-  this->m_edges[2].coordIndex[0] = param_6;
-  this->m_edges[0].coordIndex[0] = param_4;
-  this->m_edges[0].coordIndex[1] = param_5;
-  this->m_edges[1].coordIndex[0] = param_5;
-  this->m_edges[2].coordIndex[1] = param_4;
+  this->m_points[0].v[0] = pointA->v[0];
+  this->m_points[0].v[1] = pointA->v[1];
+  this->m_points[1].v[0] = pointB->v[0];
+  *(float *)((longlong)this->m_points + 0xc) = pointB->v[1];
+  this->m_points[2].v[0] = pointC->v[0];
+  *(float *)((longlong)this->m_points + 0x14) = pointC->v[1];
+  this->m_edges[0].point[0].v[0] = pointA->v[0];
+  this->m_edges[0].point[0].v[1] = pointA->v[1];
+  this->m_edges[0].point[1].v[0] = pointB->v[0];
+  *(float *)((longlong)this->m_edges[0].point + 0xc) = pointB->v[1];
+  this->m_edges[1].point[0].v[0] = pointB->v[0];
+  this->m_edges[1].point[0].v[1] = pointB->v[1];
+  this->m_edges[1].point[1].v[0] = pointC->v[0];
+  *(float *)((longlong)this->m_edges[1].point + 0xc) = pointC->v[1];
+  this->m_edges[2].point[0].v[0] = pointC->v[0];
+  this->m_edges[2].point[0].v[1] = pointC->v[1];
+  this->m_edges[2].point[1].v[0] = pointA->v[0];
+  *(float *)((longlong)this->m_edges[2].point + 0xc) = pointA->v[1];
+  this->m_edges[1].coordIndex[1] = coordIndexC;
+  this->m_edges[2].coordIndex[0] = coordIndexC;
+  this->m_edges[0].coordIndex[0] = coordIndexA;
+  this->m_edges[0].coordIndex[1] = coordIndexB;
+  this->m_edges[1].coordIndex[0] = coordIndexB;
+  this->m_edges[2].coordIndex[1] = coordIndexA;
   this->m_circumRadiusSq = 0.0;
-  this->m_edgeHash = (param_6 * 100 + param_5) * 100 + param_4;
+  this->m_edgeHash = (coordIndexC * 100 + coordIndexB) * 100 + coordIndexA;
   this->m_circumCenter = (vec2_t)0x0;
   fVar1 = this->m_points[0].v[0];
   fVar2 = this->m_points[0].v[1];
@@ -1721,19 +1730,19 @@ ntl::red_black_tree_node_base::get_prev(red_black_tree_node_base *this)
 
 // 1418E3F20  operator<  (xanim/nodes/xanimnode_blendspace_algo.h:163)
 
-bool __thiscall Triangle::operator<(Triangle *this,Triangle *param_1)
+bool __thiscall Triangle::operator<(Triangle *this,Triangle *other)
 
 {
   float fVar1;
   float fVar2;
   
   fVar1 = (this->m_circumCenter).v[0];
-  fVar2 = (param_1->m_circumCenter).v[0];
+  fVar2 = (other->m_circumCenter).v[0];
   if (fVar1 == fVar2) {
     fVar1 = (this->m_circumCenter).v[1];
-    fVar2 = (param_1->m_circumCenter).v[1];
+    fVar2 = (other->m_circumCenter).v[1];
     if (fVar1 == fVar2) {
-      return this->m_edgeHash < param_1->m_edgeHash;
+      return this->m_edgeHash < other->m_edgeHash;
     }
   }
   return fVar1 < fVar2;
@@ -1744,12 +1753,12 @@ bool __thiscall Triangle::operator<(Triangle *this,Triangle *param_1)
 
 Triangle * __thiscall
 ntl::vector<Triangle,ntl::contiguous_fixed_allocator<Triangle,96,0>_>::make_iter
-          (vector<Triangle,ntl::contiguous_fixed_allocator<Triangle,96,0>_> *this,Triangle *param_1)
+          (vector<Triangle,ntl::contiguous_fixed_allocator<Triangle,96,0>_> *this,Triangle *where)
 
 {
   if (this->m_size != 0) {
     return (Triangle *)
-           ((this->m_data).m_buffer + (((longlong)param_1 - (longlong)this) / 0x74) * 0x74);
+           ((this->m_data).m_buffer + (((longlong)where - (longlong)this) / 0x74) * 0x74);
   }
   return (Triangle *)this;
 }
@@ -1761,24 +1770,25 @@ red_black_tree_iterator<Edge,ntl::red_black_tree_node<Edge>,Edge_*,Edge_&> __thi
 ntl::
 red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
 ::insert_node(red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-              *this,red_black_tree_node_base *param_1,Edge *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,Edge *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
   red_black_tree_node_base *prVar2;
-  red_black_tree_node_base *prVar3;
+  red_black_tree_node_base *p_node;
+  float fVar3;
   float fVar4;
-  float fVar5;
-  red_black_tree_node_base *prVar6;
+  red_black_tree_node_base *prVar5;
   undefined7 in_register_00000089;
-  float *pfVar7;
+  float *pfVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
   char in_stack_00000030;
   uint uStack_54;
   
-  pfVar7 = (float *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (Edge *)0x0) {
+  pfVar6 = (float *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (Edge *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1796,59 +1806,59 @@ red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar3 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar3;
-  fVar4 = pfVar7[0];
-  fVar5 = pfVar7[1];
-  prVar6 = *(red_black_tree_node_base **)(pfVar7 + 2);
-  prVar2 = *(red_black_tree_node_base **)(pfVar7 + 4);
-  *(ulonglong *)prVar3 = (ulonglong)uStack_54 << 0x20;
-  prVar3->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar3->mp_left = (red_black_tree_node_base *)0x0;
-  prVar3->mp_right = (red_black_tree_node_base *)0x0;
-  prVar3[1].m_color = (ENodeColor)fVar4;
-  *(float *)&prVar3[1].field_0x4 = fVar5;
-  prVar3[1].mp_parent = prVar6;
-  prVar3[1].mp_left = prVar2;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar3;
-    (this->m_endNodeBase).mp_parent = prVar3;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  fVar3 = pfVar6[0];
+  fVar4 = pfVar6[1];
+  prVar5 = *(red_black_tree_node_base **)(pfVar6 + 2);
+  prVar2 = *(red_black_tree_node_base **)(pfVar6 + 4);
+  *(ulonglong *)p_node = (ulonglong)uStack_54 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  p_node[1].m_color = (ENodeColor)fVar3;
+  *(float *)&p_node[1].field_0x4 = fVar4;
+  p_node[1].mp_parent = prVar5;
+  p_node[1].mp_left = prVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
     if (in_stack_00000030 == '\0') {
-      if (!param_4) {
-        fVar4 = (pfVar7[2] + *pfVar7) * 0.5;
-        fVar5 = ((float)param_2[1].coordIndex[0] + param_2[1].point[1].v[0]) * 0.5;
-        if (fVar4 == fVar5) {
-          fVar4 = (pfVar7[3] + pfVar7[1]) * 0.5;
-          fVar5 = ((float)param_2[1].coordIndex[1] + *(float *)((longlong)param_2[1].point + 0xc)) *
-                  0.5;
-          bVar9 = fVar5 == fVar4;
-          bVar8 = fVar5 < fVar4;
+      if (!hintInsertLessElement) {
+        fVar3 = (pfVar6[2] + *pfVar6) * 0.5;
+        fVar4 = ((float)r_element[1].coordIndex[0] + r_element[1].point[1].v[0]) * 0.5;
+        if (fVar3 == fVar4) {
+          fVar3 = (pfVar6[3] + pfVar6[1]) * 0.5;
+          fVar4 = ((float)r_element[1].coordIndex[1] +
+                  *(float *)((longlong)r_element[1].point + 0xc)) * 0.5;
+          bVar8 = fVar4 == fVar3;
+          bVar7 = fVar4 < fVar3;
         }
         else {
-          bVar9 = fVar5 == fVar4;
-          bVar8 = fVar5 < fVar4;
+          bVar8 = fVar4 == fVar3;
+          bVar7 = fVar4 < fVar3;
         }
-        if (bVar8 || bVar9) goto LAB_1418e7294;
+        if (bVar7 || bVar8) goto LAB_1418e7294;
       }
-      *(red_black_tree_node_base **)param_2->coordIndex = prVar3;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar3;
+      *(red_black_tree_node_base **)r_element->coordIndex = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_1418e72a8;
     }
 LAB_1418e7294:
-    *(red_black_tree_node_base **)param_2[1].point[0].v = prVar3;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1418e72a8;
+    *(red_black_tree_node_base **)r_element[1].point[0].v = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1418e72a8;
   }
-  (this->m_endNodeBase).mp_right = prVar3;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_1418e72a8:
-  red_black_tree_node_base::rebalance(prVar3,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar3;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<Edge,ntl::red_black_tree_node<Edge>,Edge_*,Edge_&>)
-         (red_black_tree_node<Edge> *)param_1;
+         (red_black_tree_node<Edge> *)p_insert;
 }
 
 
@@ -1858,17 +1868,17 @@ void __thiscall
 ntl::
 red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
 ::erase_tree(red_black_tree<Edge,Edge,ntl::fixed_pool_allocator<ntl::red_black_tree_node<Edge>,288,8>,ntl::return_input<Edge>,ntl::less<Edge,Edge>_>
-             *this,red_black_tree_node<Edge> *param_1)
+             *this,red_black_tree_node<Edge> *p_node)
 
 {
   red_black_tree_node<Edge> *prVar1;
   
-  while (param_1 != (red_black_tree_node<Edge> *)0x0) {
-    erase_tree(this,(red_black_tree_node<Edge> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<Edge> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<Edge> *)0x0) {
+    erase_tree(this,(red_black_tree_node<Edge> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<Edge> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

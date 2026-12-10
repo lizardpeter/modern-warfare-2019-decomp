@@ -2,10 +2,10 @@
 
 // 1436E7A70  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintask.h:21)
 
-void __cdecl bdLoginTask::operator_delete(void *param_1)
+void __cdecl bdLoginTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -16,36 +16,39 @@ void __cdecl bdLoginTask::operator_delete(void *param_1)
 
 bdLoginFlow * __thiscall
 bdLoginFlow::bdLoginFlow
-          (bdLoginFlow *this,bdLoginConfig *param_1,bdLoginStatus *param_2,bdLoginResult *param_3)
+          (bdLoginFlow *this,bdLoginConfig *loginConfig,bdLoginStatus *loginStatus,
+          bdLoginResult *loginResult)
 
 {
   unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> uVar1;
   
   bdBackoffTimer::bdBackoffTimer(&this->m_backoffTimer);
   this->m_firstPartyTask = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
-  bdLoginTaskAuthenticate::bdLoginTaskAuthenticate(&this->m_authenticateTask,param_1,param_3);
+  bdLoginTaskAuthenticate::bdLoginTaskAuthenticate
+            (&this->m_authenticateTask,loginConfig,loginResult);
   bdLoginTaskCreateUnoAnonymousAccount::bdLoginTaskCreateUnoAnonymousAccount
-            (&this->m_createUnoAnonymousAccountTask,param_1,param_3);
+            (&this->m_createUnoAnonymousAccountTask,loginConfig,loginResult);
   bdLoginTaskCreateUnoAccount::bdLoginTaskCreateUnoAccount
-            (&this->m_createUnoAccountTask,param_1,param_3);
+            (&this->m_createUnoAccountTask,loginConfig,loginResult);
   bdLoginTaskAuthenticateUnoAccount::bdLoginTaskAuthenticateUnoAccount
-            (&this->m_authenticateUnoAccountTask,param_1,param_3);
+            (&this->m_authenticateUnoAccountTask,loginConfig,loginResult);
   bdLoginTaskUpdateUnoAccount::bdLoginTaskUpdateUnoAccount
-            (&this->m_updateUnoAccountTask,param_1,param_3);
+            (&this->m_updateUnoAccountTask,loginConfig,loginResult);
   bdLoginTaskUmbrellaCrossplay::bdLoginTaskUmbrellaCrossplay
-            (&this->m_umbrellaCrossplayTask,param_1,param_3);
+            (&this->m_umbrellaCrossplayTask,loginConfig,loginResult);
   bdLoginTaskUmbrellaLegacyLogin::bdLoginTaskUmbrellaLegacyLogin
-            (&this->m_umbrellaLegacyLoginTask,param_1,param_3);
-  bdLoginTaskJoinQueue::bdLoginTaskJoinQueue(&this->m_joinQueueTask,param_1,param_3);
-  bdLoginTaskPollQueue::bdLoginTaskPollQueue(&this->m_pollQueueTask,param_1,param_3);
-  bdLoginTaskConnectToLSG::bdLoginTaskConnectToLSG(&this->m_connectToLSGTask,param_1,param_3);
+            (&this->m_umbrellaLegacyLoginTask,loginConfig,loginResult);
+  bdLoginTaskJoinQueue::bdLoginTaskJoinQueue(&this->m_joinQueueTask,loginConfig,loginResult);
+  bdLoginTaskPollQueue::bdLoginTaskPollQueue(&this->m_pollQueueTask,loginConfig,loginResult);
+  bdLoginTaskConnectToLSG::bdLoginTaskConnectToLSG
+            (&this->m_connectToLSGTask,loginConfig,loginResult);
   bdLoginTaskReportExtendedAuthInfo::bdLoginTaskReportExtendedAuthInfo
-            (&this->m_reportExtendedAuthInfoTask,param_1,param_3);
+            (&this->m_reportExtendedAuthInfoTask,loginConfig,loginResult);
   bdLoginTaskFetchUnoAccount::bdLoginTaskFetchUnoAccount
-            (&this->m_fetchUnoAccountTask,param_1,param_3);
-  this->m_loginConfig = param_1;
-  this->m_loginStatus = param_2;
-  this->m_loginResult = param_3;
+            (&this->m_fetchUnoAccountTask,loginConfig,loginResult);
+  this->m_loginConfig = loginConfig;
+  this->m_loginStatus = loginStatus;
+  this->m_loginResult = loginResult;
   this->m_code = NOT_AN_ERROR;
   uVar1 = this->m_firstPartyTask;
   this->m_firstPartyTask = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
@@ -99,12 +102,12 @@ void __thiscall bdLoginFlow::~bdLoginFlow(bdLoginFlow *this)
 bool __thiscall bdLoginFlow::loginDelayElapsed(bdLoginFlow *this)
 
 {
-  ulong64 uVar1;
-  float fVar2;
+  ulong64 time2;
+  float fVar1;
   
-  uVar1 = bdPlatformTiming::getHiResTimeStamp();
-  fVar2 = bdPlatformTiming::getElapsedTime(this->m_loginDelayStartTimestamp,uVar1);
-  return (float)this->m_loginDelayMS <= fVar2 * 1000.0;
+  time2 = bdPlatformTiming::getHiResTimeStamp();
+  fVar1 = bdPlatformTiming::getElapsedTime(this->m_loginDelayStartTimestamp,time2);
+  return (float)this->m_loginDelayMS <= fVar1 * 1000.0;
 }
 
 
@@ -147,40 +150,40 @@ bdLoginFailureCode __thiscall bdLoginFlow::pump(bdLoginFlow *this)
   unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> uVar3;
   bdLoginStatus *pbVar4;
   bdLoginResult *pbVar5;
-  bdEnvironment bVar6;
-  bool bVar7;
-  bdLoginStatusCode bVar8;
-  LoginFlow LVar9;
-  uint uVar10;
-  AuthStatusCode AVar11;
-  JoinQueueState JVar12;
-  bdQueueMemberStatus bVar13;
-  PollQueueState PVar14;
-  bdLobbyErrorCode bVar15;
-  bdLoginResumeFlow bVar16;
-  CreateUnoAnonymousAccountStatusCode CVar17;
-  CreateUnoAccountStatusCode CVar18;
-  AuthenticateUnoAccountStatusCode AVar19;
-  UpdateUnoAccountStatusCode UVar20;
-  UmbrellaLegacyLoginStatusCode UVar21;
-  ReportInfoState RVar22;
-  FetchUnoAccountStatusCode FVar23;
-  UmbrellaLoginStatusCode UVar24;
-  LSGConnectionState LVar25;
-  unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> uVar26;
-  bdLoginQueueRecord *pbVar27;
-  ulong64 uVar28;
-  longlong lVar29;
-  bdReference<bdRemoteTask> bVar30;
+  bdEnvironment environment;
+  bool bVar6;
+  bdLoginStatusCode bVar7;
+  LoginFlow LVar8;
+  uint uVar9;
+  AuthStatusCode AVar10;
+  JoinQueueState JVar11;
+  bdQueueMemberStatus bVar12;
+  PollQueueState PVar13;
+  bdLobbyErrorCode bVar14;
+  bdLoginResumeFlow bVar15;
+  CreateUnoAnonymousAccountStatusCode CVar16;
+  CreateUnoAccountStatusCode CVar17;
+  AuthenticateUnoAccountStatusCode AVar18;
+  UpdateUnoAccountStatusCode UVar19;
+  UmbrellaLegacyLoginStatusCode UVar20;
+  ReportInfoState RVar21;
+  FetchUnoAccountStatusCode FVar22;
+  UmbrellaLoginStatusCode UVar23;
+  LSGConnectionState LVar24;
+  unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> uVar25;
+  bdLoginQueueRecord *pbVar26;
+  ulong64 uVar27;
+  longlong lVar28;
+  bdReference<bdRemoteTask> bVar29;
   bdLoginResumeConfig *this_01;
-  char *pcVar31;
-  bdLoginTaskPollQueue *pbVar32;
-  bdLoginTaskUmbrellaCrossplay *pbVar33;
-  bdLoginTaskFetchUnoAccount *pbVar34;
-  bdLoginTaskCreateUnoAccount *pbVar35;
-  float fVar36;
+  char *pcVar30;
+  bdLoginTaskPollQueue *pbVar31;
+  bdLoginTaskUmbrellaCrossplay *pbVar32;
+  bdLoginTaskFetchUnoAccount *pbVar33;
+  bdLoginTaskCreateUnoAccount *pbVar34;
+  float fVar35;
   undefined1 auStackY_1738 [32];
-  uint uVar37;
+  uint uVar36;
   bdRandom abStack_16e8 [2];
   bdLoginTaskFetchXboxOneToken *pbStack_16e0;
   undefined8 local_16d8;
@@ -194,86 +197,86 @@ bdLoginFailureCode __thiscall bdLoginFlow::pump(bdLoginFlow *this)
   local_10 = 0x1436e7e4c;
   local_16d8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1738;
-  bVar8 = bdLoginStatus::getLoginStatusCode(this->m_loginStatus);
-  switch(bVar8) {
+  bVar7 = bdLoginStatus::getLoginStatusCode(this->m_loginStatus);
+  switch(bVar7) {
   case READY:
     puVar1 = &this->m_firstPartyTask;
     if (*puVar1 == (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0) {
       pbVar5 = this->m_loginResult;
       this_00 = this->m_loginConfig;
-      LVar9 = bdLoginConfig::getLoginType(this_00);
-      if (LVar9 == XB1_LOGIN_FLOW) {
+      LVar8 = bdLoginConfig::getLoginType(this_00);
+      if (LVar8 == XB1_LOGIN_FLOW) {
         pbStack_16e0 = bdMemory::allocate(0x1ec0);
-        uVar26 = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
+        uVar25 = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
         if (pbStack_16e0 != (bdLoginTaskFetchXboxOneToken *)0x0) {
-          uVar26 = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)
+          uVar25 = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)
                    bdLoginTaskFetchXboxOneToken::bdLoginTaskFetchXboxOneToken
                              (pbStack_16e0,this_00,pbVar5);
         }
       }
       else {
-        uVar26 = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
+        uVar25 = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
       }
       if (puVar1 == &uStack_16d0) {
-        if (uVar26 != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0) {
-          (*(code *)**(undefined8 **)uVar26)(uVar26,1);
+        if (uVar25 != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0) {
+          (*(code *)**(undefined8 **)uVar25)(uVar25,1);
         }
       }
       else {
         uVar3 = *puVar1;
-        *puVar1 = uVar26;
+        *puVar1 = uVar25;
         if (uVar3 != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0) {
           (*(code *)**(undefined8 **)uVar3)(uVar3,1);
         }
       }
     }
     bdLoginStatus::startLoginTimer(this->m_loginStatus);
-    bVar7 = bdLoginConfig::isDediLogin(this->m_loginConfig);
-    if (!bVar7) {
+    bVar6 = bdLoginConfig::isDediLogin(this->m_loginConfig);
+    if (!bVar6) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Fetching First Party Token",FETCHING_FIRST_PARTY_TOKEN);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                    ,"bdLoginFlow::pump",0x9c,"Updating state to: FETCHING_FIRST_PARTY_TOKEN");
-      uVar26 = *puVar1;
+      uVar25 = *puVar1;
 LAB_1436e7fd3:
-      lVar29 = *(longlong *)uVar26;
+      lVar28 = *(longlong *)uVar25;
       goto LAB_1436e7fd6;
     }
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"ATVI dedicated login detected, starting Auth task",
                AUTHENTICATING);
     pbVar5 = this->m_loginResult;
-    pcVar31 = bdLoginConfig::getThunderpantsToken(this->m_loginConfig);
-    bdLoginResult::setPlatformToken(pbVar5,pcVar31);
-    pcVar31 = "ATVI dedicated login detected, starting Auth task";
-    uVar37 = 0x96;
+    pcVar30 = bdLoginConfig::getThunderpantsToken(this->m_loginConfig);
+    bdLoginResult::setPlatformToken(pbVar5,pcVar30);
+    pcVar30 = "ATVI dedicated login detected, starting Auth task";
+    uVar36 = 0x96;
     break;
   case FETCHING_FIRST_PARTY_TOKEN:
-    uVar26 = this->m_firstPartyTask;
-    if (*(int *)((longlong)uVar26 + 8) == 2) {
+    uVar25 = this->m_firstPartyTask;
+    if (*(int *)((longlong)uVar25 + 8) == 2) {
       pbVar4 = this->m_loginStatus;
-      pcVar31 = (char *)(**(code **)(*(longlong *)uVar26 + 0x20))();
-      bdLoginStatus::updateLoginStatus(pbVar4,pcVar31,FAILED);
-      pcVar31 = (char *)(**(code **)(*(longlong *)this->m_firstPartyTask + 0x20))();
+      pcVar30 = (char *)(**(code **)(*(longlong *)uVar25 + 0x20))();
+      bdLoginStatus::updateLoginStatus(pbVar4,pcVar30,FAILED);
+      pcVar30 = (char *)(**(code **)(*(longlong *)this->m_firstPartyTask + 0x20))();
       bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-                   ,"bdLoginFlow::pump",0xac,pcVar31);
-      pcVar31 = (char *)(**(code **)(*(longlong *)this->m_firstPartyTask + 0x20))();
-      recordBackoffError(this,pcVar31);
+                   ,"bdLoginFlow::pump",0xac,pcVar30);
+      pcVar30 = (char *)(**(code **)(*(longlong *)this->m_firstPartyTask + 0x20))();
+      recordBackoffError(this,pcVar30);
       this->m_code = FIRST_PARTY_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
-    if (*(int *)((longlong)uVar26 + 8) != 3) goto LAB_1436e7fd3;
+    if (*(int *)((longlong)uVar25 + 8) != 3) goto LAB_1436e7fd3;
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"Got First Party token(s), ready to authenticate with Demonware",
                FIRST_PARTY_AUTHED);
-    pcVar31 = "Updating state to: FIRST_PARTY_AUTHED";
-    uVar37 = 0xa8;
+    pcVar30 = "Updating state to: FIRST_PARTY_AUTHED";
+    uVar36 = 0xa8;
     break;
   case FIRST_PARTY_AUTHED:
-    uVar37 = bdLoginConfig::getMaxInitialLoginDelayMS(this->m_loginConfig);
-    if (uVar37 != 0) {
+    uVar36 = bdLoginConfig::getMaxInitialLoginDelayMS(this->m_loginConfig);
+    if (uVar36 != 0) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,
                  "Applying initial login delay, before authenticating with Demonware",LOGIN_DELAY);
@@ -281,73 +284,73 @@ LAB_1436e7fd3:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                    ,"bdLoginFlow::pump",0xca,"Updating state to: LOGIN_DELAY");
       bdRandom::bdRandom(abStack_16e8);
-      uVar37 = bdLoginConfig::getMaxInitialLoginDelayMS(this->m_loginConfig);
-      uVar10 = bdRandom::nextUInt(abStack_16e8);
-      this->m_loginDelayMS = uVar10 % uVar37;
+      uVar36 = bdLoginConfig::getMaxInitialLoginDelayMS(this->m_loginConfig);
+      uVar9 = bdRandom::nextUInt(abStack_16e8);
+      this->m_loginDelayMS = uVar9 % uVar36;
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                    ,"bdLoginFlow::pump",0xd0,"Going to wait %d ms");
-      uVar28 = bdPlatformTiming::getHiResTimeStamp();
-      this->m_loginDelayStartTimestamp = uVar28;
+      uVar27 = bdPlatformTiming::getHiResTimeStamp();
+      this->m_loginDelayStartTimestamp = uVar27;
       bdRandom::~bdRandom(abStack_16e8);
       goto switchD_1436e7eaa_caseD_18;
     }
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"Authenticating to Demonware",AUTHENTICATING);
-    pcVar31 = "Updating state to: AUTHENTICATING";
-    uVar37 = 0xd9;
+    pcVar30 = "Updating state to: AUTHENTICATING";
+    uVar36 = 0xd9;
     break;
   case LOGIN_DELAY:
-    uVar28 = bdPlatformTiming::getHiResTimeStamp();
-    fVar36 = bdPlatformTiming::getElapsedTime(this->m_loginDelayStartTimestamp,uVar28);
-    if (fVar36 * 1000.0 < (float)this->m_loginDelayMS) goto switchD_1436e7eaa_caseD_18;
+    uVar27 = bdPlatformTiming::getHiResTimeStamp();
+    fVar35 = bdPlatformTiming::getElapsedTime(this->m_loginDelayStartTimestamp,uVar27);
+    if (fVar35 * 1000.0 < (float)this->m_loginDelayMS) goto switchD_1436e7eaa_caseD_18;
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"Authenticating to Demonware",AUTHENTICATING);
-    pcVar31 = "Updating state to: AUTHENTICATING";
-    uVar37 = 0xe1;
+    pcVar30 = "Updating state to: AUTHENTICATING";
+    uVar36 = 0xe1;
     break;
   case AUTHENTICATING:
-    AVar11 = bdLoginTaskAuthenticate::getTaskCode(&this->m_authenticateTask);
-    if (AVar11 == RECEIVED_REPLY) {
+    AVar10 = bdLoginTaskAuthenticate::getTaskCode(&this->m_authenticateTask);
+    if (AVar10 == RECEIVED_REPLY) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Got a reply from Demonware Auth",AUTHENTICATING);
     }
     else {
-      if (AVar11 == FAILED) {
-        pcVar31 = (char *)(**(code **)((this->m_authenticateTask)._padding_ + 0x20))
+      if (AVar10 == FAILED) {
+        pcVar30 = (char *)(**(code **)((this->m_authenticateTask)._padding_ + 0x20))
                                     (&this->m_authenticateTask);
-        recordBackoffError(this,pcVar31);
+        recordBackoffError(this,pcVar30);
         this->m_code = AUTH_ERROR;
         goto switchD_1436e7eaa_caseD_18;
       }
-      if (AVar11 == CRITICAL) {
+      if (AVar10 == CRITICAL) {
         pbVar4 = this->m_loginStatus;
-        pcVar31 = (char *)(**(code **)((this->m_authenticateTask)._padding_ + 0x20))
+        pcVar30 = (char *)(**(code **)((this->m_authenticateTask)._padding_ + 0x20))
                                     (&this->m_authenticateTask);
-        bdLoginStatus::updateLoginStatus(pbVar4,pcVar31,FAILED);
+        bdLoginStatus::updateLoginStatus(pbVar4,pcVar30,FAILED);
         this->m_code = AUTH_ERROR;
         goto switchD_1436e7eaa_caseD_18;
       }
-      if (AVar11 == COMPLETED) {
+      if (AVar10 == COMPLETED) {
         bdLoginStatus::updateLoginStatus
                   (this->m_loginStatus,"Authenticated to Demonware",AUTHENTICATED);
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                      ,"bdLoginFlow::pump",0xf0,"Updating state to: AUTHENTICATED");
-        bVar6 = bdLoginResult::getEnvironment(this->m_loginResult);
-        bdEnvironmentToString(bVar6);
+        environment = bdLoginResult::getEnvironment(this->m_loginResult);
+        bdEnvironmentToString(environment);
         bdLoginResult::getTitleID(this->m_loginResult);
         bdLoginResult::getClientID(this->m_loginResult);
-        pcVar31 = "Using Client ID: %s, Title ID: %d, ENV: %s";
-        uVar37 = 0xf5;
+        pcVar30 = "Using Client ID: %s, Title ID: %d, ENV: %s";
+        uVar36 = 0xf5;
         goto LAB_1436e82ee;
       }
     }
     (**(code **)((this->m_authenticateTask)._padding_ + 8))(&this->m_authenticateTask);
     goto switchD_1436e7eaa_caseD_18;
   case AUTHENTICATED:
-    bVar7 = bdLoginResult::isLoginQueueEnabled(this->m_loginResult);
-    if (bVar7) {
+    bVar6 = bdLoginResult::isLoginQueueEnabled(this->m_loginResult);
+    if (bVar6) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Joining Login Queue",JOINING_LOGIN_QUEUE);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -356,8 +359,8 @@ LAB_1436e7fd3:
       (**(code **)((this->m_joinQueueTask)._padding_ + 8))();
       goto switchD_1436e7eaa_caseD_18;
     }
-    bVar7 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
-    if (bVar7) {
+    bVar6 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
+    if (bVar6) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Starting crossplay login",CROSSPLAY_LOG_IN);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -367,26 +370,26 @@ LAB_1436e7fd3:
       goto switchD_1436e7eaa_caseD_18;
     }
     bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Starting legacy login",LEGACY_LOG_IN);
-    uVar37 = 0x11e;
+    uVar36 = 0x11e;
     goto LAB_1436e8497;
   case CROSSPLAY_LOG_IN:
-    UVar24 = bdLoginTaskUmbrellaCrossplay::getTaskCode(&this->m_umbrellaCrossplayTask);
-    if (UVar24 == FAILED) {
-      bVar30 = bdLoginTaskUmbrellaCrossplay::getRemoteTaskRef(&this->m_umbrellaCrossplayTask);
-      bVar15 = bdRemoteTask::getErrorCode((bdRemoteTask *)(bVar30.m_ptr)->_padding_);
+    UVar23 = bdLoginTaskUmbrellaCrossplay::getTaskCode(&this->m_umbrellaCrossplayTask);
+    if (UVar23 == FAILED) {
+      bVar29 = bdLoginTaskUmbrellaCrossplay::getRemoteTaskRef(&this->m_umbrellaCrossplayTask);
+      bVar14 = bdRemoteTask::getErrorCode((bdRemoteTask *)(bVar29.m_ptr)->_padding_);
       if (pbStack_16e0 != (bdLoginTaskFetchXboxOneToken *)0x0) {
         LOCK();
         plVar2 = &pbStack_16e0->_padding_;
-        lVar29 = *plVar2;
+        lVar28 = *plVar2;
         *(int *)plVar2 = (int)*plVar2 + -1;
         UNLOCK();
-        if (((int)lVar29 == 1) && (pbStack_16e0 != (bdLoginTaskFetchXboxOneToken *)0x0)) {
+        if (((int)lVar28 == 1) && (pbStack_16e0 != (bdLoginTaskFetchXboxOneToken *)0x0)) {
           (**(code **)pbStack_16e0->_padding_)(pbStack_16e0,1);
         }
       }
-      if (bVar15 != BD_UMBRELLA_ACCOUNT_NOT_FOUND) goto LAB_1436e8c6f;
-      bVar7 = bdLoginConfig::shouldCreateAnonymousAccount(this->m_loginConfig);
-      if (bVar7) {
+      if (bVar14 != BD_UMBRELLA_ACCOUNT_NOT_FOUND) goto LAB_1436e8c6f;
+      bVar6 = bdLoginConfig::shouldCreateAnonymousAccount(this->m_loginConfig);
+      if (bVar6) {
         bdLoginStatus::updateLoginStatus
                   (this->m_loginStatus,"Starting Uno anonymous account creation",
                    CREATING_UNO_ANONYMOUS_ACCOUNT);
@@ -398,9 +401,9 @@ LAB_1436e7fd3:
         goto switchD_1436e7eaa_caseD_18;
       }
       this_01 = bdLoginResult::getLoginResumeConfig(this->m_loginResult,&bStack_1668);
-      bVar7 = bdLoginResumeConfig::isInitialized(this_01);
+      bVar6 = bdLoginResumeConfig::isInitialized(this_01);
       bdLoginResumeConfig::~bdLoginResumeConfig(&bStack_1668);
-      if (!bVar7) {
+      if (!bVar6) {
         bdLoginStatus::updateLoginStatus
                   (this->m_loginStatus,
                    "[NO_CROSSPLAY_ACCOUNT_FOUND] Failed to retrieve linked account",FAILED);
@@ -410,20 +413,20 @@ LAB_1436e7fd3:
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Resume Flow has already been set, creating Uno Account",
                  RESUME_FLOW);
-      pcVar31 = "Updating state to: RESUME_FLOW";
-      uVar37 = 0x1cc;
+      pcVar30 = "Updating state to: RESUME_FLOW";
+      uVar36 = 0x1cc;
     }
     else {
-      if (UVar24 == CRITICAL) {
+      if (UVar23 == CRITICAL) {
 LAB_1436e8af8:
         this->m_code = UMBRELLA_ERROR;
         pbVar4 = this->m_loginStatus;
-        pcVar31 = (char *)(**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x20))
+        pcVar30 = (char *)(**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x20))
                                     (&this->m_umbrellaCrossplayTask);
-        bdLoginStatus::updateLoginStatus(pbVar4,pcVar31,FAILED);
+        bdLoginStatus::updateLoginStatus(pbVar4,pcVar30,FAILED);
         goto switchD_1436e7eaa_caseD_18;
       }
-      if (UVar24 != COMPLETED) goto LAB_1436e8ed1;
+      if (UVar23 != COMPLETED) goto LAB_1436e8ed1;
       bdLoginResult::getFirstPartyUsername(this->m_loginResult);
       bdLoginResult::getFirstPartyAccountType(this->m_loginResult);
       bdLoginResult::getFirstPartyUserID(this->m_loginResult);
@@ -431,39 +434,39 @@ LAB_1436e8af8:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                    ,"bdLoginFlow::pump",0x1a5,
                    "First Party User ID : %I64u, Account Type: %s, Username: %s");
-      bVar7 = bdLoginConfig::shouldPauseAfterCrossPlatformLogin(this->m_loginConfig);
-      if (bVar7) {
+      bVar6 = bdLoginConfig::shouldPauseAfterCrossPlatformLogin(this->m_loginConfig);
+      if (bVar6) {
         bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Paused",FLOW_PAUSED);
-        pcVar31 = "Updating state to: FLOW_PAUSED";
-        uVar37 = 0x1aa;
+        pcVar30 = "Updating state to: FLOW_PAUSED";
+        uVar36 = 0x1aa;
       }
       else {
         bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Connecting to LSG",CONNECTING_TO_LSG);
-        pcVar31 = "Updating state to: CONNECTING_TO_LSG";
-        uVar37 = 0x1af;
+        pcVar30 = "Updating state to: CONNECTING_TO_LSG";
+        uVar36 = 0x1af;
       }
     }
     break;
   case RESUME_FLOW:
-    bVar16 = bdLoginResult::getLoginResumeFlow(this->m_loginResult);
-    if (bVar16 == BD_LOGIN_CREATE_ANONYMOUS_ACCOUNT) {
+    bVar15 = bdLoginResult::getLoginResumeFlow(this->m_loginResult);
+    if (bVar15 == BD_LOGIN_CREATE_ANONYMOUS_ACCOUNT) {
       (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x18))();
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Setting state to CREATING_UNO_ANONYMOUS_ACCOUNT",
                  CREATING_UNO_ANONYMOUS_ACCOUNT);
-      pcVar31 = "Updating state to: CREATING_UNO_ANONYMOUS_ACCOUNT";
-      uVar37 = 0x1f1;
+      pcVar30 = "Updating state to: CREATING_UNO_ANONYMOUS_ACCOUNT";
+      uVar36 = 0x1f1;
     }
-    else if (bVar16 == BD_LOGIN_CREATE_FULL_ACCOUNT) {
+    else if (bVar15 == BD_LOGIN_CREATE_FULL_ACCOUNT) {
       (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x18))();
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Setting state to CREATING_UNO_ACCOUNT",CREATING_UNO_ACCOUNT);
-      pcVar31 = "Updating state to: CREATING_UNO_ACCOUNT";
-      uVar37 = 0x1f8;
+      pcVar30 = "Updating state to: CREATING_UNO_ACCOUNT";
+      uVar36 = 0x1f8;
     }
     else {
-      if (bVar16 != BD_LOGIN_EXISTING_USER_LOGIN) {
-        if (bVar16 == BD_LOGIN_UPDATE_EXISTING_USER) {
+      if (bVar15 != BD_LOGIN_EXISTING_USER_LOGIN) {
+        if (bVar15 == BD_LOGIN_UPDATE_EXISTING_USER) {
           bdLoginStatus::updateLoginStatus
                     (this->m_loginStatus,"Setting state to UPDATING_UNO_ACCOUNT",
                      UPDATING_UNO_ACCOUNT);
@@ -471,8 +474,8 @@ LAB_1436e8af8:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                        ,"bdLoginFlow::pump",0x205,"Updating state to: UPDATING_UNO_ACCOUNT");
           pbVar5 = this->m_loginResult;
-          uVar28 = bdLoginResult::getUserID(pbVar5);
-          (pbVar5->m_loginResumeConfig).m_accountInfo.m_userID = uVar28;
+          uVar27 = bdLoginResult::getUserID(pbVar5);
+          (pbVar5->m_loginResumeConfig).m_accountInfo.m_userID = uVar27;
         }
         else {
           bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
@@ -485,23 +488,23 @@ LAB_1436e8af8:
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Setting state to AUTHENTICATING_UNO_ACCOUNT",
                  AUTHENTICATING_UNO_ACCOUNT);
-      pcVar31 = "Updating state to: AUTHENTICATING_UNO_ACCOUNT";
-      uVar37 = 0x1ff;
+      pcVar30 = "Updating state to: AUTHENTICATING_UNO_ACCOUNT";
+      uVar36 = 0x1ff;
     }
     break;
   case CREATING_UNO_ANONYMOUS_ACCOUNT:
-    CVar17 = bdLoginTaskCreateUnoAnonymousAccount::getTaskCode
+    CVar16 = bdLoginTaskCreateUnoAnonymousAccount::getTaskCode
                        (&this->m_createUnoAnonymousAccountTask);
-    if (CVar17 == FAILED) {
-      lVar29 = (this->m_createUnoAnonymousAccountTask)._padding_;
-      pbVar34 = (bdLoginTaskFetchUnoAccount *)&this->m_createUnoAnonymousAccountTask;
+    if (CVar16 == FAILED) {
+      lVar28 = (this->m_createUnoAnonymousAccountTask)._padding_;
+      pbVar33 = (bdLoginTaskFetchUnoAccount *)&this->m_createUnoAnonymousAccountTask;
 LAB_1436e8ef5:
-      pcVar31 = (char *)(**(code **)(lVar29 + 0x20))(pbVar34);
-      recordBackoffError(this,pcVar31);
+      pcVar30 = (char *)(**(code **)(lVar28 + 0x20))(pbVar33);
+      recordBackoffError(this,pcVar30);
       this->m_code = UNO_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
-    if (CVar17 != COMPLETED) {
+    if (CVar16 != COMPLETED) {
       (**(code **)((this->m_createUnoAnonymousAccountTask)._padding_ + 8))
                 (&this->m_createUnoAnonymousAccountTask);
       goto switchD_1436e7eaa_caseD_18;
@@ -513,17 +516,17 @@ LAB_1436e8ef5:
                  ,"bdLoginFlow::pump",0x215,"Updating state to: CROSSPLAY_LOG_IN_LINK");
     (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x18))(&this->m_umbrellaCrossplayTask);
     bdLoginTaskUmbrellaCrossplay::setLinking(&this->m_umbrellaCrossplayTask,true);
-    pcVar31 = bdLoginTaskCreateUnoAnonymousAccount::getUnoIDToken
+    pcVar30 = bdLoginTaskCreateUnoAnonymousAccount::getUnoIDToken
                         (&this->m_createUnoAnonymousAccountTask);
     goto LAB_1436e8ec2;
   case CREATING_UNO_ACCOUNT:
-    CVar18 = bdLoginTaskCreateUnoAccount::getTaskCode(&this->m_createUnoAccountTask);
-    if (CVar18 == FAILED) {
-      lVar29 = (this->m_createUnoAccountTask)._padding_;
-      pbVar34 = (bdLoginTaskFetchUnoAccount *)&this->m_createUnoAccountTask;
+    CVar17 = bdLoginTaskCreateUnoAccount::getTaskCode(&this->m_createUnoAccountTask);
+    if (CVar17 == FAILED) {
+      lVar28 = (this->m_createUnoAccountTask)._padding_;
+      pbVar33 = (bdLoginTaskFetchUnoAccount *)&this->m_createUnoAccountTask;
       goto LAB_1436e8ef5;
     }
-    if (CVar18 == COMPLETED) {
+    if (CVar17 == COMPLETED) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Created Uno Account",CROSSPLAY_LOG_IN_LINK);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -532,33 +535,33 @@ LAB_1436e8ef5:
       (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x18))
                 (&this->m_umbrellaCrossplayTask);
       bdLoginTaskUmbrellaCrossplay::setLinking(&this->m_umbrellaCrossplayTask,true);
-      pcVar31 = bdLoginTaskCreateUnoAccount::getUnoIDToken(&this->m_createUnoAccountTask);
+      pcVar30 = bdLoginTaskCreateUnoAccount::getUnoIDToken(&this->m_createUnoAccountTask);
       goto LAB_1436e8ec2;
     }
-    lVar29 = (this->m_createUnoAccountTask)._padding_;
-    pbVar35 = &this->m_createUnoAccountTask;
-    if (CVar18 == CRITICAL) goto LAB_1436e8f42;
+    lVar28 = (this->m_createUnoAccountTask)._padding_;
+    pbVar34 = &this->m_createUnoAccountTask;
+    if (CVar17 == CRITICAL) goto LAB_1436e8f42;
 LAB_1436e7fd6:
-    (**(code **)(lVar29 + 8))();
+    (**(code **)(lVar28 + 8))();
     goto switchD_1436e7eaa_caseD_18;
   case AUTHENTICATING_UNO_ACCOUNT:
-    AVar19 = bdLoginTaskAuthenticateUnoAccount::getTaskCode(&this->m_authenticateUnoAccountTask);
-    if (AVar19 == FAILED) {
-      lVar29 = (this->m_authenticateUnoAccountTask)._padding_;
-      pbVar34 = (bdLoginTaskFetchUnoAccount *)&this->m_authenticateUnoAccountTask;
+    AVar18 = bdLoginTaskAuthenticateUnoAccount::getTaskCode(&this->m_authenticateUnoAccountTask);
+    if (AVar18 == FAILED) {
+      lVar28 = (this->m_authenticateUnoAccountTask)._padding_;
+      pbVar33 = (bdLoginTaskFetchUnoAccount *)&this->m_authenticateUnoAccountTask;
       goto LAB_1436e8ef5;
     }
-    if (AVar19 != COMPLETED) {
-      lVar29 = (this->m_authenticateUnoAccountTask)._padding_;
-      pbVar35 = (bdLoginTaskCreateUnoAccount *)&this->m_authenticateUnoAccountTask;
-      if (AVar19 != CRITICAL) {
-        (**(code **)(lVar29 + 8))(pbVar35);
+    if (AVar18 != COMPLETED) {
+      lVar28 = (this->m_authenticateUnoAccountTask)._padding_;
+      pbVar34 = (bdLoginTaskCreateUnoAccount *)&this->m_authenticateUnoAccountTask;
+      if (AVar18 != CRITICAL) {
+        (**(code **)(lVar28 + 8))(pbVar34);
         goto switchD_1436e7eaa_caseD_18;
       }
 LAB_1436e8f42:
       pbVar4 = this->m_loginStatus;
-      pcVar31 = (char *)(**(code **)(lVar29 + 0x20))(pbVar35);
-      bdLoginStatus::updateLoginStatus(pbVar4,pcVar31,FAILED);
+      pcVar30 = (char *)(**(code **)(lVar28 + 0x20))(pbVar34);
+      bdLoginStatus::updateLoginStatus(pbVar4,pcVar30,FAILED);
       this->m_code = UNO_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
@@ -569,42 +572,42 @@ LAB_1436e8f42:
                  ,"bdLoginFlow::pump",0x248,"Updating state to: CROSSPLAY_LOG_IN_LINK");
     (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x18))(&this->m_umbrellaCrossplayTask);
     bdLoginTaskUmbrellaCrossplay::setLinking(&this->m_umbrellaCrossplayTask,true);
-    pcVar31 = bdLoginTaskAuthenticateUnoAccount::getUnoIDToken(&this->m_authenticateUnoAccountTask);
+    pcVar30 = bdLoginTaskAuthenticateUnoAccount::getUnoIDToken(&this->m_authenticateUnoAccountTask);
 LAB_1436e8ec2:
-    bdLoginTaskUmbrellaCrossplay::setUnoIDToken(&this->m_umbrellaCrossplayTask,pcVar31);
+    bdLoginTaskUmbrellaCrossplay::setUnoIDToken(&this->m_umbrellaCrossplayTask,pcVar30);
 LAB_1436e8ed1:
     (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 8))(&this->m_umbrellaCrossplayTask);
     goto switchD_1436e7eaa_caseD_18;
   case UPDATING_UNO_ACCOUNT:
-    UVar20 = bdLoginTaskUpdateUnoAccount::getTaskCode(&this->m_updateUnoAccountTask);
-    if (UVar20 == FAILED) {
-      lVar29 = (this->m_updateUnoAccountTask)._padding_;
-      pbVar34 = (bdLoginTaskFetchUnoAccount *)&this->m_updateUnoAccountTask;
+    UVar19 = bdLoginTaskUpdateUnoAccount::getTaskCode(&this->m_updateUnoAccountTask);
+    if (UVar19 == FAILED) {
+      lVar28 = (this->m_updateUnoAccountTask)._padding_;
+      pbVar33 = (bdLoginTaskFetchUnoAccount *)&this->m_updateUnoAccountTask;
       goto LAB_1436e8ef5;
     }
-    if (UVar20 != COMPLETED) {
-      lVar29 = (this->m_updateUnoAccountTask)._padding_;
-      pbVar35 = (bdLoginTaskCreateUnoAccount *)&this->m_updateUnoAccountTask;
-      if (UVar20 != CRITICAL) {
-        (**(code **)(lVar29 + 8))(pbVar35);
+    if (UVar19 != COMPLETED) {
+      lVar28 = (this->m_updateUnoAccountTask)._padding_;
+      pbVar34 = (bdLoginTaskCreateUnoAccount *)&this->m_updateUnoAccountTask;
+      if (UVar19 != CRITICAL) {
+        (**(code **)(lVar28 + 8))(pbVar34);
         goto switchD_1436e7eaa_caseD_18;
       }
       goto LAB_1436e8f42;
     }
     bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Updated Uno Account",CONNECTING_TO_LSG);
-    pcVar31 = "Updating state to: CONNECTING_TO_LSG";
-    uVar37 = 0x263;
+    pcVar30 = "Updating state to: CONNECTING_TO_LSG";
+    uVar36 = 0x263;
     break;
   case CROSSPLAY_LOG_IN_LINK:
-    UVar24 = bdLoginTaskUmbrellaCrossplay::getTaskCode(&this->m_umbrellaCrossplayTask);
-    if (UVar24 == FAILED) {
+    UVar23 = bdLoginTaskUmbrellaCrossplay::getTaskCode(&this->m_umbrellaCrossplayTask);
+    if (UVar23 == FAILED) {
 LAB_1436e8c6f:
-      lVar29 = (this->m_umbrellaCrossplayTask)._padding_;
-      pbVar33 = &this->m_umbrellaCrossplayTask;
+      lVar28 = (this->m_umbrellaCrossplayTask)._padding_;
+      pbVar32 = &this->m_umbrellaCrossplayTask;
       goto LAB_1436e8c7d;
     }
-    if (UVar24 == CRITICAL) goto LAB_1436e8af8;
-    if (UVar24 == COMPLETED) {
+    if (UVar23 == CRITICAL) goto LAB_1436e8af8;
+    if (UVar23 == COMPLETED) {
       bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Connecting to LSG",CONNECTING_TO_LSG);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
@@ -617,12 +620,12 @@ LAB_1436e8c6f:
                    ,"bdLoginFlow::pump",0x280,
                    "First Party User ID : %I64u, Account Type: %s, Username: %s");
       bdLoginResult::getUserID(this->m_loginResult);
-      pcVar31 = "Uno ID: %I64u";
-      uVar37 = 0x281;
+      pcVar30 = "Uno ID: %I64u";
+      uVar36 = 0x281;
 LAB_1436e86d3:
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-                   ,"bdLoginFlow::pump",uVar37,pcVar31);
+                   ,"bdLoginFlow::pump",uVar36,pcVar30);
       goto switchD_1436e7eaa_caseD_18;
     }
     goto LAB_1436e8ed1;
@@ -635,9 +638,9 @@ LAB_1436e86d3:
     this->m_code = UNKNOWN_ERROR;
     goto switchD_1436e7eaa_caseD_18;
   case LEGACY_LOG_IN:
-    UVar21 = bdLoginTaskUmbrellaLegacyLogin::getTaskCode(&this->m_umbrellaLegacyLoginTask);
-    if (UVar21 != FAILED) {
-      if (UVar21 != COMPLETED) {
+    UVar20 = bdLoginTaskUmbrellaLegacyLogin::getTaskCode(&this->m_umbrellaLegacyLoginTask);
+    if (UVar20 != FAILED) {
+      if (UVar20 != COMPLETED) {
         (**(code **)((this->m_umbrellaLegacyLoginTask)._padding_ + 8))
                   (&this->m_umbrellaLegacyLoginTask);
         goto switchD_1436e7eaa_caseD_18;
@@ -649,44 +652,44 @@ LAB_1436e86d3:
       bdLoginResult::getFirstPartyUsername(this->m_loginResult);
       bdLoginResult::getFirstPartyAccountType(this->m_loginResult);
       bdLoginResult::getFirstPartyUserID(this->m_loginResult);
-      pcVar31 = "First Party User ID : %I64u, Account Type: %s, Username: %s";
-      uVar37 = 0x29d;
+      pcVar30 = "First Party User ID : %I64u, Account Type: %s, Username: %s";
+      uVar36 = 0x29d;
 LAB_1436e82ee:
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-                   ,"bdLoginFlow::pump",uVar37,pcVar31);
+                   ,"bdLoginFlow::pump",uVar36,pcVar30);
       goto switchD_1436e7eaa_caseD_18;
     }
-    lVar29 = (this->m_umbrellaLegacyLoginTask)._padding_;
-    pbVar33 = (bdLoginTaskUmbrellaCrossplay *)&this->m_umbrellaLegacyLoginTask;
+    lVar28 = (this->m_umbrellaLegacyLoginTask)._padding_;
+    pbVar32 = (bdLoginTaskUmbrellaCrossplay *)&this->m_umbrellaLegacyLoginTask;
 LAB_1436e8c7d:
-    pcVar31 = (char *)(**(code **)(lVar29 + 0x20))(pbVar33);
-    recordBackoffError(this,pcVar31);
+    pcVar30 = (char *)(**(code **)(lVar28 + 0x20))(pbVar32);
+    recordBackoffError(this,pcVar30);
     this->m_code = UMBRELLA_ERROR;
     goto switchD_1436e7eaa_caseD_18;
   case CONNECTING_TO_LSG:
-    LVar25 = bdLoginTaskConnectToLSG::getTaskCode(&this->m_connectToLSGTask);
-    if (LVar25 == FAILED) goto LAB_1436e9386;
-    if (LVar25 != CONNECTED) {
+    LVar24 = bdLoginTaskConnectToLSG::getTaskCode(&this->m_connectToLSGTask);
+    if (LVar24 == FAILED) goto LAB_1436e9386;
+    if (LVar24 != CONNECTED) {
       (**(code **)((this->m_connectToLSGTask)._padding_ + 8))(&this->m_connectToLSGTask);
       goto switchD_1436e7eaa_caseD_18;
     }
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"Connected to LSG, now reporting Extended Auth Info",
                REPORTING_EXTENDED_AUTH_INFO);
-    pcVar31 = "Updating state to: REPORTING_EXTENDED_AUTH_INFO";
-    uVar37 = 0x2b0;
+    pcVar30 = "Updating state to: REPORTING_EXTENDED_AUTH_INFO";
+    uVar36 = 0x2b0;
     break;
   case REPORTING_EXTENDED_AUTH_INFO:
-    RVar22 = bdLoginTaskReportExtendedAuthInfo::getTaskCode(&this->m_reportExtendedAuthInfoTask);
-    if (RVar22 == FAILED) {
-      pcVar31 = (char *)(**(code **)((this->m_reportExtendedAuthInfoTask)._padding_ + 0x20))
+    RVar21 = bdLoginTaskReportExtendedAuthInfo::getTaskCode(&this->m_reportExtendedAuthInfoTask);
+    if (RVar21 == FAILED) {
+      pcVar30 = (char *)(**(code **)((this->m_reportExtendedAuthInfoTask)._padding_ + 0x20))
                                   (&this->m_reportExtendedAuthInfoTask);
-      recordBackoffError(this,pcVar31);
+      recordBackoffError(this,pcVar30);
       this->m_code = ANTI_CHEAT_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
-    if (RVar22 != COMPLETED) {
+    if (RVar21 != COMPLETED) {
       (**(code **)((this->m_reportExtendedAuthInfoTask)._padding_ + 8))
                 (&this->m_reportExtendedAuthInfoTask);
       goto switchD_1436e7eaa_caseD_18;
@@ -697,211 +700,211 @@ LAB_1436e8c7d:
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                  ,"bdLoginFlow::pump",0x2c5,"DW User ID: %I64u Account Type: %s, Username: %s");
-    uVar28 = bdLoginResult::getUnoID(this->m_loginResult);
-    if (uVar28 == 0) {
+    uVar27 = bdLoginResult::getUnoID(this->m_loginResult);
+    if (uVar27 == 0) {
       bdLoginStatus::setFinishedFlow(this->m_loginStatus,true);
       bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Login Complete",COMPLETED);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                    ,"bdLoginFlow::pump",0x2d0,
                    "No UnoID could be found for this user, will not Fetch Uno Account details");
-      pcVar31 = "Updating state to: COMPLETED";
-      uVar37 = 0x2d1;
+      pcVar30 = "Updating state to: COMPLETED";
+      uVar36 = 0x2d1;
     }
     else {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Updating state to: FETCHING_UNO_ACCOUNT",FETCHING_UNO_ACCOUNT)
       ;
-      pcVar31 = "Updating state to: FETCHING_UNO_ACCOUNT";
-      uVar37 = 0x2ca;
+      pcVar30 = "Updating state to: FETCHING_UNO_ACCOUNT";
+      uVar36 = 0x2ca;
     }
     break;
   case JOINING_LOGIN_QUEUE:
-    JVar12 = bdLoginTaskJoinQueue::getTaskCode(&this->m_joinQueueTask);
-    if (JVar12 == FAILED) {
-      lVar29 = (this->m_joinQueueTask)._padding_;
-      pbVar32 = (bdLoginTaskPollQueue *)&this->m_joinQueueTask;
+    JVar11 = bdLoginTaskJoinQueue::getTaskCode(&this->m_joinQueueTask);
+    if (JVar11 == FAILED) {
+      lVar28 = (this->m_joinQueueTask)._padding_;
+      pbVar31 = (bdLoginTaskPollQueue *)&this->m_joinQueueTask;
 LAB_1436e8739:
-      pcVar31 = (char *)(**(code **)(lVar29 + 0x20))(pbVar32);
-      recordBackoffError(this,pcVar31);
+      pcVar30 = (char *)(**(code **)(lVar28 + 0x20))(pbVar31);
+      recordBackoffError(this,pcVar30);
       this->m_code = LOGINQUEUE_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
-    if (JVar12 == CRITICAL) {
+    if (JVar11 == CRITICAL) {
       pbVar4 = this->m_loginStatus;
-      pcVar31 = (char *)(**(code **)((this->m_joinQueueTask)._padding_ + 0x20))
+      pcVar30 = (char *)(**(code **)((this->m_joinQueueTask)._padding_ + 0x20))
                                   (&this->m_joinQueueTask);
-      bdLoginStatus::updateLoginStatus(pbVar4,pcVar31,FAILED);
+      bdLoginStatus::updateLoginStatus(pbVar4,pcVar30,FAILED);
       this->m_code = LOGINQUEUE_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
-    if (JVar12 != COMPLETED) {
+    if (JVar11 != COMPLETED) {
       (**(code **)((this->m_joinQueueTask)._padding_ + 8))();
       goto switchD_1436e7eaa_caseD_18;
     }
-    bVar13 = bdLoginTaskJoinQueue::getQueueMemberStatus(&this->m_joinQueueTask);
-    if (bVar13 != BD_POPPED_FROM_THE_QUEUE) {
-      bVar13 = bdLoginTaskJoinQueue::getQueueMemberStatus(&this->m_joinQueueTask);
-      if (bVar13 != BD_JOINED) goto switchD_1436e7eaa_caseD_18;
+    bVar12 = bdLoginTaskJoinQueue::getQueueMemberStatus(&this->m_joinQueueTask);
+    if (bVar12 != BD_POPPED_FROM_THE_QUEUE) {
+      bVar12 = bdLoginTaskJoinQueue::getQueueMemberStatus(&this->m_joinQueueTask);
+      if (bVar12 != BD_JOINED) goto switchD_1436e7eaa_caseD_18;
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                    ,"bdLoginFlow::pump",0x142,"Joined the Login Queue");
-      pbVar27 = bdLoginTaskJoinQueue::getLoginqueueRecord(&this->m_joinQueueTask,&bStack_16c8);
+      pbVar26 = bdLoginTaskJoinQueue::getLoginqueueRecord(&this->m_joinQueueTask,&bStack_16c8);
       pbVar4 = this->m_loginStatus;
-      (pbVar4->m_loginQueueInfo).m_position = pbVar27->m_position;
-      (pbVar4->m_loginQueueInfo).m_estimatedWaitTimeSec = pbVar27->m_estimatedWaitTimeSec;
+      (pbVar4->m_loginQueueInfo).m_position = pbVar26->m_position;
+      (pbVar4->m_loginQueueInfo).m_estimatedWaitTimeSec = pbVar26->m_estimatedWaitTimeSec;
       (pbVar4->m_loginQueueInfo).m_estimatedWaitTimeMilliseconds =
-           pbVar27->m_estimatedWaitTimeMilliseconds;
-      (pbVar4->m_loginQueueInfo).m_nextPollAfterSec = pbVar27->m_nextPollAfterSec;
-      (pbVar4->m_loginQueueInfo).m_nextPollAfterMilliseconds = pbVar27->m_nextPollAfterMilliseconds;
-      (pbVar4->m_loginQueueInfo).m_ivSeed = pbVar27->m_ivSeed;
+           pbVar26->m_estimatedWaitTimeMilliseconds;
+      (pbVar4->m_loginQueueInfo).m_nextPollAfterSec = pbVar26->m_nextPollAfterSec;
+      (pbVar4->m_loginQueueInfo).m_nextPollAfterMilliseconds = pbVar26->m_nextPollAfterMilliseconds;
+      (pbVar4->m_loginQueueInfo).m_ivSeed = pbVar26->m_ivSeed;
       bdLoginQueueRecord::~bdLoginQueueRecord(&bStack_16c8);
-      uVar28 = bdPlatformTiming::getHiResTimeStamp();
-      this->m_loginQueueWaitStartTimestamp = uVar28;
+      uVar27 = bdPlatformTiming::getHiResTimeStamp();
+      this->m_loginQueueWaitStartTimestamp = uVar27;
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Setting status to POLLING_LOGIN_QUEUE_WAIT",
                  POLLING_LOGIN_QUEUE_WAIT);
-      pcVar31 = "Going to wait %d ms before polling";
-      uVar37 = 0x149;
+      pcVar30 = "Going to wait %d ms before polling";
+      uVar36 = 0x149;
       goto LAB_1436e86d3;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                  ,"bdLoginFlow::pump",300,"No need to join Login Queue at this moment");
-    bVar7 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
-    if (bVar7) {
+    bVar6 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
+    if (bVar6) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Starting crossplay login",CROSSPLAY_LOG_IN);
-      uVar37 = 0x132;
+      uVar36 = 0x132;
       goto LAB_1436e8586;
     }
     bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Starting legacy login",LEGACY_LOG_IN);
-    uVar37 = 0x13a;
+    uVar36 = 0x13a;
     goto LAB_1436e8497;
   case POLLING_LOGIN_QUEUE:
-    PVar14 = bdLoginTaskPollQueue::getTaskCode(&this->m_pollQueueTask);
-    if (PVar14 == FAILED) {
-      lVar29 = (this->m_pollQueueTask)._padding_;
-      pbVar32 = &this->m_pollQueueTask;
+    PVar13 = bdLoginTaskPollQueue::getTaskCode(&this->m_pollQueueTask);
+    if (PVar13 == FAILED) {
+      lVar28 = (this->m_pollQueueTask)._padding_;
+      pbVar31 = &this->m_pollQueueTask;
       goto LAB_1436e8739;
     }
-    if (PVar14 == CRITICAL) {
+    if (PVar13 == CRITICAL) {
       pbVar4 = this->m_loginStatus;
-      pcVar31 = (char *)(**(code **)((this->m_joinQueueTask)._padding_ + 0x20))();
-      bdLoginStatus::updateLoginStatus(pbVar4,pcVar31,FAILED);
+      pcVar30 = (char *)(**(code **)((this->m_joinQueueTask)._padding_ + 0x20))();
+      bdLoginStatus::updateLoginStatus(pbVar4,pcVar30,FAILED);
       this->m_code = LOGINQUEUE_ERROR;
       goto switchD_1436e7eaa_caseD_18;
     }
-    if (PVar14 != COMPLETED) {
+    if (PVar13 != COMPLETED) {
       (**(code **)((this->m_pollQueueTask)._padding_ + 8))(&this->m_pollQueueTask);
       pbVar4 = this->m_loginStatus;
-      pcVar31 = bdLoginTaskPollQueue::getUserQueueData(&this->m_pollQueueTask);
-      bdLoginStatus::updateLoginStatusMessage(pbVar4,pcVar31);
-      bVar7 = bdLoginTaskPollQueue::pollStatusUpdated(&this->m_pollQueueTask);
-      if ((!bVar7) ||
-         (PVar14 = bdLoginTaskPollQueue::getTaskCode(&this->m_pollQueueTask),
-         PVar14 != UNINITIALIZED)) goto switchD_1436e7eaa_caseD_18;
-      pbVar27 = bdLoginTaskPollQueue::getLoginqueueRecord(&this->m_pollQueueTask,&bStack_1698);
+      pcVar30 = bdLoginTaskPollQueue::getUserQueueData(&this->m_pollQueueTask);
+      bdLoginStatus::updateLoginStatusMessage(pbVar4,pcVar30);
+      bVar6 = bdLoginTaskPollQueue::pollStatusUpdated(&this->m_pollQueueTask);
+      if ((!bVar6) ||
+         (PVar13 = bdLoginTaskPollQueue::getTaskCode(&this->m_pollQueueTask),
+         PVar13 != UNINITIALIZED)) goto switchD_1436e7eaa_caseD_18;
+      pbVar26 = bdLoginTaskPollQueue::getLoginqueueRecord(&this->m_pollQueueTask,&bStack_1698);
       pbVar4 = this->m_loginStatus;
-      (pbVar4->m_loginQueueInfo).m_position = pbVar27->m_position;
-      (pbVar4->m_loginQueueInfo).m_estimatedWaitTimeSec = pbVar27->m_estimatedWaitTimeSec;
+      (pbVar4->m_loginQueueInfo).m_position = pbVar26->m_position;
+      (pbVar4->m_loginQueueInfo).m_estimatedWaitTimeSec = pbVar26->m_estimatedWaitTimeSec;
       (pbVar4->m_loginQueueInfo).m_estimatedWaitTimeMilliseconds =
-           pbVar27->m_estimatedWaitTimeMilliseconds;
-      (pbVar4->m_loginQueueInfo).m_nextPollAfterSec = pbVar27->m_nextPollAfterSec;
-      (pbVar4->m_loginQueueInfo).m_nextPollAfterMilliseconds = pbVar27->m_nextPollAfterMilliseconds;
-      (pbVar4->m_loginQueueInfo).m_ivSeed = pbVar27->m_ivSeed;
+           pbVar26->m_estimatedWaitTimeMilliseconds;
+      (pbVar4->m_loginQueueInfo).m_nextPollAfterSec = pbVar26->m_nextPollAfterSec;
+      (pbVar4->m_loginQueueInfo).m_nextPollAfterMilliseconds = pbVar26->m_nextPollAfterMilliseconds;
+      (pbVar4->m_loginQueueInfo).m_ivSeed = pbVar26->m_ivSeed;
       bdLoginQueueRecord::~bdLoginQueueRecord(&bStack_1698);
       bdLoginTaskPollQueue::setPollStatusUpdated(&this->m_pollQueueTask,false);
-      uVar28 = bdPlatformTiming::getHiResTimeStamp();
-      this->m_loginQueueWaitStartTimestamp = uVar28;
+      uVar27 = bdPlatformTiming::getHiResTimeStamp();
+      this->m_loginQueueWaitStartTimestamp = uVar27;
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Setting status to POLLING_LOGIN_QUEUE_WAIT",
                  POLLING_LOGIN_QUEUE_WAIT);
-      pcVar31 = "Going to wait %d ms before polling again";
-      uVar37 = 399;
+      pcVar30 = "Going to wait %d ms before polling again";
+      uVar36 = 399;
       goto LAB_1436e86d3;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                  ,"bdLoginFlow::pump",0x160,"Polled Login Queue Completed");
-    bVar7 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
-    if (bVar7) {
+    bVar6 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
+    if (bVar6) {
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Starting crossplay login",CROSSPLAY_LOG_IN);
-      uVar37 = 0x166;
+      uVar36 = 0x166;
 LAB_1436e8586:
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-                   ,"bdLoginFlow::pump",uVar37,"Updating state to: CROSSPLAY_LOG_IN");
+                   ,"bdLoginFlow::pump",uVar36,"Updating state to: CROSSPLAY_LOG_IN");
       (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 8))();
       goto switchD_1436e7eaa_caseD_18;
     }
     bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Starting legacy login",LEGACY_LOG_IN);
-    uVar37 = 0x16e;
+    uVar36 = 0x16e;
 LAB_1436e8497:
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-                 ,"bdLoginFlow::pump",uVar37,"Updating state to: LEGACY_LOG_IN");
+                 ,"bdLoginFlow::pump",uVar36,"Updating state to: LEGACY_LOG_IN");
     (**(code **)((this->m_umbrellaLegacyLoginTask)._padding_ + 8))();
     goto switchD_1436e7eaa_caseD_18;
   case POLLING_LOGIN_QUEUE_WAIT:
-    uVar28 = bdPlatformTiming::getHiResTimeStamp();
-    fVar36 = bdPlatformTiming::getElapsedTime(this->m_loginQueueWaitStartTimestamp,uVar28);
-    fVar36 = fVar36 * 1000.0;
-    lVar29 = 0;
-    if ((9.223372e+18 <= fVar36) && (fVar36 = fVar36 - 9.223372e+18, fVar36 < 9.223372e+18)) {
-      lVar29 = -0x8000000000000000;
+    uVar27 = bdPlatformTiming::getHiResTimeStamp();
+    fVar35 = bdPlatformTiming::getElapsedTime(this->m_loginQueueWaitStartTimestamp,uVar27);
+    fVar35 = fVar35 * 1000.0;
+    lVar28 = 0;
+    if ((9.223372e+18 <= fVar35) && (fVar35 = fVar35 - 9.223372e+18, fVar35 < 9.223372e+18)) {
+      lVar28 = -0x8000000000000000;
     }
-    uVar28 = bdLoginStatus::getNextPollAfterMS(this->m_loginStatus);
-    if ((ulonglong)((longlong)fVar36 + lVar29) < uVar28) goto switchD_1436e7eaa_caseD_18;
+    uVar27 = bdLoginStatus::getNextPollAfterMS(this->m_loginStatus);
+    if ((ulonglong)((longlong)fVar35 + lVar28) < uVar27) goto switchD_1436e7eaa_caseD_18;
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"Updating state to: POLLING_LOGIN_QUEUE",POLLING_LOGIN_QUEUE);
-    pcVar31 = "Updating state to: POLLING_LOGIN_QUEUE";
-    uVar37 = 0x199;
+    pcVar30 = "Updating state to: POLLING_LOGIN_QUEUE";
+    uVar36 = 0x199;
     break;
   case FETCHING_UNO_ACCOUNT:
-    FVar23 = bdLoginTaskFetchUnoAccount::getTaskCode(&this->m_fetchUnoAccountTask);
-    if (FVar23 == FAILED) {
-      lVar29 = (this->m_fetchUnoAccountTask)._padding_;
-      pbVar34 = &this->m_fetchUnoAccountTask;
+    FVar22 = bdLoginTaskFetchUnoAccount::getTaskCode(&this->m_fetchUnoAccountTask);
+    if (FVar22 == FAILED) {
+      lVar28 = (this->m_fetchUnoAccountTask)._padding_;
+      pbVar33 = &this->m_fetchUnoAccountTask;
       goto LAB_1436e8ef5;
     }
-    if (FVar23 != COMPLETED) {
+    if (FVar22 != COMPLETED) {
       (**(code **)((this->m_fetchUnoAccountTask)._padding_ + 8))(&this->m_fetchUnoAccountTask);
       goto switchD_1436e7eaa_caseD_18;
     }
     bdLoginStatus::setFinishedFlow(this->m_loginStatus,true);
     bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Login Complete",COMPLETED);
-    pcVar31 = "Successfully fetched Uno Account, setting state to `Completed`";
-    uVar37 = 0x2e5;
+    pcVar30 = "Successfully fetched Uno Account, setting state to `Completed`";
+    uVar36 = 0x2e5;
     break;
   case REFRESHING_CROSSPLAY_TOKEN:
-    UVar24 = bdLoginTaskUmbrellaCrossplay::getTaskCode(&this->m_umbrellaCrossplayTask);
-    if (UVar24 == FAILED) goto LAB_1436e8c6f;
-    if (UVar24 != COMPLETED) goto LAB_1436e9793;
+    UVar23 = bdLoginTaskUmbrellaCrossplay::getTaskCode(&this->m_umbrellaCrossplayTask);
+    if (UVar23 == FAILED) goto LAB_1436e8c6f;
+    if (UVar23 != COMPLETED) goto LAB_1436e9793;
     bdLoginStatus::updateLoginStatus
               (this->m_loginStatus,"Refreshed crossplay token, setting login state `Completed`",
                COMPLETED);
-    pcVar31 = "Refreshed crossplay token, setting login state `Completed`";
-    uVar37 = 0x2f7;
+    pcVar30 = "Refreshed crossplay token, setting login state `Completed`";
+    uVar36 = 0x2f7;
     break;
   case REFRESHING_BNET_WATCHDOG_TOKEN:
     goto switchD_1436e7eaa_caseD_18;
   case BACKOFF:
-    bVar7 = bdBackoffTimer::checkTimer(&this->m_backoffTimer);
-    if (bVar7) {
-      bVar7 = bdBackoffTimer::maxFailuresReached(&this->m_backoffTimer);
-      if (bVar7) {
+    bVar6 = bdBackoffTimer::checkTimer(&this->m_backoffTimer);
+    if (bVar6) {
+      bVar6 = bdBackoffTimer::maxFailuresReached(&this->m_backoffTimer);
+      if (bVar6) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                      ,"bdLoginFlow::handleBackOffState",0x3ba,"Reached backoff limit, failing out");
         bdLoginStatus::updateLoginStatusCode(this->m_loginStatus,FAILED);
       }
       else {
-        uVar26 = this->m_firstPartyTask;
-        if (uVar26 != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0) {
+        uVar25 = this->m_firstPartyTask;
+        if (uVar25 != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0) {
           this->m_firstPartyTask = (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
-          (*(code *)**(undefined8 **)uVar26)();
+          (*(code *)**(undefined8 **)uVar25)();
         }
         (**(code **)((this->m_authenticateTask)._padding_ + 0x18))();
         (**(code **)((this->m_createUnoAnonymousAccountTask)._padding_ + 0x18))();
@@ -922,12 +925,12 @@ LAB_1436e8497:
     goto switchD_1436e7eaa_caseD_18;
   case COMPLETED:
     (**(code **)((this->m_connectToLSGTask)._padding_ + 8))(&this->m_connectToLSGTask);
-    LVar25 = bdLoginTaskConnectToLSG::getTaskCode(&this->m_connectToLSGTask);
-    if (LVar25 == CONNECTED) {
-      bVar7 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
-      if ((!bVar7) ||
-         (bVar7 = bdLoginTaskUmbrellaCrossplay::validateAccessToken(&this->m_umbrellaCrossplayTask),
-         bVar7)) goto switchD_1436e7eaa_caseD_18;
+    LVar24 = bdLoginTaskConnectToLSG::getTaskCode(&this->m_connectToLSGTask);
+    if (LVar24 == CONNECTED) {
+      bVar6 = bdLoginResult::isCrossPlayEnabled(this->m_loginResult);
+      if ((!bVar6) ||
+         (bVar6 = bdLoginTaskUmbrellaCrossplay::validateAccessToken(&this->m_umbrellaCrossplayTask),
+         bVar6)) goto switchD_1436e7eaa_caseD_18;
       bdLoginStatus::updateLoginStatus
                 (this->m_loginStatus,"Doing Umbrella token refresh",REFRESHING_CROSSPLAY_TOKEN);
       (**(code **)((this->m_umbrellaCrossplayTask)._padding_ + 0x18))
@@ -937,15 +940,15 @@ LAB_1436e9793:
       goto switchD_1436e7eaa_caseD_18;
     }
 LAB_1436e9386:
-    pcVar31 = (char *)(**(code **)((this->m_connectToLSGTask)._padding_ + 0x20))
+    pcVar30 = (char *)(**(code **)((this->m_connectToLSGTask)._padding_ + 0x20))
                                 (&this->m_connectToLSGTask);
-    recordBackoffError(this,pcVar31);
+    recordBackoffError(this,pcVar30);
     this->m_code = LSG_ERROR;
     goto switchD_1436e7eaa_caseD_18;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-               ,"bdLoginFlow::pump",uVar37,pcVar31);
+               ,"bdLoginFlow::pump",uVar36,pcVar30);
 switchD_1436e7eaa_caseD_18:
   return this->m_code;
 }
@@ -1015,13 +1018,14 @@ void __thiscall bdLoginFlow::reset(bdLoginFlow *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLoginFlow::resume(bdLoginFlow *this,bdLoginResumeFlow param_1,bdLoginResumeConfig *param_2)
+bdLoginFlow::resume(bdLoginFlow *this,bdLoginResumeFlow resumeFlow,bdLoginResumeConfig *resumeConfig
+                   )
 
 {
   bool bVar1;
   bdLoginResumeFlow local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = resumeFlow;
   if (this->m_loginStatus->m_lastSuccesfulCode != CROSSPLAY_LOG_IN) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
@@ -1030,13 +1034,13 @@ bdLoginFlow::resume(bdLoginFlow *this,bdLoginResumeFlow param_1,bdLoginResumeCon
                 );
     return;
   }
-  bVar1 = validateResumeConfig(this,param_1,param_2);
+  bVar1 = validateResumeConfig(this,resumeFlow,resumeConfig);
   if (bVar1) {
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                  ,"bdLoginFlow::resume",0x397,"Updating state to: RESUME_FLOW");
     bdLoginResult::setLoginResumeFlow(this->m_loginResult,local_res10);
-    bdLoginResult::setLoginResumeConfig(this->m_loginResult,param_2);
+    bdLoginResult::setLoginResumeConfig(this->m_loginResult,resumeConfig);
     bdLoginStatus::updateLoginStatus(this->m_loginStatus,"Resuming login flow",RESUME_FLOW);
     return;
   }
@@ -1049,13 +1053,13 @@ bdLoginFlow::resume(bdLoginFlow *this,bdLoginResumeFlow param_1,bdLoginResumeCon
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLoginFlow::recordBackoffError(bdLoginFlow *this,char *param_1)
+void __thiscall bdLoginFlow::recordBackoffError(bdLoginFlow *this,char *errorMessage)
 
 {
-  bdLoginStatus::updateLoginStatus(this->m_loginStatus,param_1,BACKOFF);
+  bdLoginStatus::updateLoginStatus(this->m_loginStatus,errorMessage,BACKOFF);
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
-               ,"bdLoginFlow::recordBackoffError",0x3ab,param_1);
+               ,"bdLoginFlow::recordBackoffError",0x3ab,errorMessage);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginflow\\bdloginflow.cpp"
                ,"bdLoginFlow::recordBackoffError",0x3ac,"Error encountered. Entering Backoff");
@@ -1154,7 +1158,7 @@ LAB_1436ea29f:
 
 bool __thiscall
 bdLoginFlow::validateResumeConfig
-          (bdLoginFlow *this,bdLoginResumeFlow param_1,bdLoginResumeConfig *param_2)
+          (bdLoginFlow *this,bdLoginResumeFlow resumeFlow,bdLoginResumeConfig *resumeConfig)
 
 {
   bool bVar1;
@@ -1168,13 +1172,13 @@ bdLoginFlow::validateResumeConfig
   
   uStack_10 = 0x1436ea35c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_2c88;
-  if (param_1 != BD_LOGIN_UPDATE_EXISTING_USER) {
+  if (resumeFlow != BD_LOGIN_UPDATE_EXISTING_USER) {
     return true;
   }
-  pbVar2 = bdLoginResumeConfig::getAccountInfo(param_2,&local_1628);
+  pbVar2 = bdLoginResumeConfig::getAccountInfo(resumeConfig,&local_1628);
   bVar1 = false;
   if (pbVar2->m_email[0] == '\0') {
-    pbVar2 = bdLoginResumeConfig::getAccountInfo(param_2,&local_2c38);
+    pbVar2 = bdLoginResumeConfig::getAccountInfo(resumeConfig,&local_2c38);
     bVar1 = true;
     if (pbVar2->m_username[0] == '\0') {
       bVar3 = false;
@@ -1244,10 +1248,10 @@ std::unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>::
 
 bool __cdecl
 std::operator==<bdLoginTask,std::default_delete<bdLoginTask>_>
-          (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> *param_1,void *param_2)
+          (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> *_Left,void *__formal)
 
 {
-  return *param_1 == (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
+  return *_Left == (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
 }
 
 
@@ -1255,10 +1259,10 @@ std::operator==<bdLoginTask,std::default_delete<bdLoginTask>_>
 
 bool __cdecl
 std::operator!=<bdLoginTask,std::default_delete<bdLoginTask>_>
-          (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> *param_1,void *param_2)
+          (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_> *_Left,void *_Right)
 
 {
-  return *param_1 != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
+  return *_Left != (unique_ptr<bdLoginTask,std::default_delete<bdLoginTask>_>)0x0;
 }
 
 

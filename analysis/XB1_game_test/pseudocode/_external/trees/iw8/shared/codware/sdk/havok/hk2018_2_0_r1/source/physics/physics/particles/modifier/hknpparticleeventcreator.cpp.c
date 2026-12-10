@@ -15,8 +15,8 @@ int __thiscall hknpParticleEventCreator::getEnabledFunctions(hknpParticleEventCr
 
 void __thiscall
 hknpParticleEventCreator::postParticlesCollidedWithBodies
-          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hkArrayView<int> *param_3)
+          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,hkArrayView<int> *particlesCollided)
 
 {
   hkCommand local_28;
@@ -25,15 +25,15 @@ hknpParticleEventCreator::postParticlesCollidedWithBodies
   int *local_18;
   int *piStack_10;
   
-  local_18 = param_3->m_begin;
-  piStack_10 = param_3->m_end;
+  local_18 = particlesCollided->m_begin;
+  piStack_10 = particlesCollided->m_end;
   local_28.m_filterBits = '\0';
   local_28.m_primaryType.m_storage = '\x04';
   local_28.m_secondaryType = 0x11;
   local_28.m_sizePaddedTo16 = 0x20;
-  local_20 = (param_2->m_worldBodyId).m_serialAndIndex;
-  local_1c = (param_2->m_id).m_serialAndIndex;
-  hknpParticleSimulationThreadContext::execCommand(param_1,&local_28);
+  local_20 = (particlesCollider->m_worldBodyId).m_serialAndIndex;
+  local_1c = (particlesCollider->m_id).m_serialAndIndex;
+  hknpParticleSimulationThreadContext::execCommand(tl,&local_28);
   return;
 }
 
@@ -44,8 +44,9 @@ hknpParticleEventCreator::postParticlesCollidedWithBodies
 
 void __thiscall
 hknpParticleEventCreator::postParticlesCollidedWithParticles
-          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hkArrayView<hknpParticleCollisionPair> *param_3)
+          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,
+          hkArrayView<hknpParticleCollisionPair> *particlesCollided)
 
 {
   hkCommand local_28;
@@ -54,15 +55,15 @@ hknpParticleEventCreator::postParticlesCollidedWithParticles
   hknpParticleCollisionPair *local_18;
   hknpParticleCollisionPair *phStack_10;
   
-  local_18 = param_3->m_begin;
-  phStack_10 = param_3->m_end;
+  local_18 = particlesCollided->m_begin;
+  phStack_10 = particlesCollided->m_end;
   local_28.m_filterBits = '\0';
   local_28.m_primaryType.m_storage = '\x04';
   local_28.m_secondaryType = 0x12;
   local_28.m_sizePaddedTo16 = 0x20;
-  local_20 = (param_2->m_worldBodyId).m_serialAndIndex;
-  local_1c = (param_2->m_id).m_serialAndIndex;
-  hknpParticleSimulationThreadContext::execCommand(param_1,&local_28);
+  local_20 = (particlesCollider->m_worldBodyId).m_serialAndIndex;
+  local_1c = (particlesCollider->m_id).m_serialAndIndex;
+  hknpParticleSimulationThreadContext::execCommand(tl,&local_28);
   return;
 }
 
@@ -75,8 +76,9 @@ hknpParticleEventCreator::postParticlesCollidedWithParticles
 
 void __thiscall
 hknpParticleEventCreator::postParticleBodyImpulseApplied
-          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,int param_3,hkArrayView<hknpParticleBodyContact> *param_4)
+          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *collider,int particleIndex,
+          hkArrayView<hknpParticleBodyContact> *contacts)
 
 {
   undefined8 *puVar1;
@@ -101,16 +103,16 @@ hknpParticleEventCreator::postParticleBodyImpulseApplied
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
   iVar5 = 0;
-  phVar6 = param_4->m_begin;
-  lVar4 = (longlong)param_4->m_end - (longlong)phVar6;
+  phVar6 = contacts->m_begin;
+  lVar4 = (longlong)contacts->m_end - (longlong)phVar6;
   iVar3 = (int)(lVar4 >> 0x3f);
   iVar2 = (int)(lVar4 / 0x30) + iVar3;
   if (iVar2 != iVar3 && -1 < iVar2 - iVar3) {
     lVar4 = 0;
     do {
       local_7c = *(undefined4 *)((longlong)&(phVar6->m_body).m_serialAndIndex + lVar4);
-      local_80 = (param_2->m_worldBodyId).m_serialAndIndex;
-      local_78 = (param_2->m_id).m_serialAndIndex;
+      local_80 = (collider->m_worldBodyId).m_serialAndIndex;
+      local_78 = (collider->m_id).m_serialAndIndex;
       local_88.m_sizePaddedTo16 = 0x50;
       local_88.m_filterBits = '\0';
       local_88.m_primaryType.m_storage = '\x04';
@@ -123,12 +125,12 @@ hknpParticleEventCreator::postParticleBodyImpulseApplied
       puVar1 = (undefined8 *)((longlong)&phVar6->m_impulse + lVar4);
       local_48 = *puVar1;
       uStack_40 = puVar1[1];
-      local_74 = param_3;
-      hknpParticleSimulationThreadContext::execCommand(param_1,&local_88);
-      phVar6 = param_4->m_begin;
+      local_74 = particleIndex;
+      hknpParticleSimulationThreadContext::execCommand(tl,&local_88);
+      phVar6 = contacts->m_begin;
       lVar4 = lVar4 + 0x30;
       iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)(((longlong)param_4->m_end - (longlong)phVar6) / 0x30));
+    } while (iVar5 < (int)(((longlong)contacts->m_end - (longlong)phVar6) / 0x30));
   }
   return;
 }
@@ -142,8 +144,8 @@ hknpParticleEventCreator::postParticleBodyImpulseApplied
 
 void __thiscall
 hknpParticleEventCreator::postParticleParticleImpulseApplied
-          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hknpParticleParticleContact *param_3)
+          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,hknpParticleParticleContact *hit)
 
 {
   undefined1 auStack_78 [32];
@@ -159,21 +161,21 @@ hknpParticleEventCreator::postParticleParticleImpulseApplied
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  local_48 = (param_3->m_position).m_quad.m128_u64[0];
-  uStack_40 = (param_3->m_position).m_quad.m128_u64[1];
-  uStack_38 = (param_3->m_normal).m_quad.m128_u64[0];
-  uStack_30 = (param_3->m_normal).m_quad.m128_u64[1];
-  local_28._0_4_ = param_3->m_particleIndexA;
-  local_28._4_4_ = param_3->m_particleIndexB;
-  uStack_20._0_4_ = param_3->m_distance;
-  uStack_20._4_4_ = param_3->m_impulse;
+  local_48 = (hit->m_position).m_quad.m128_u64[0];
+  uStack_40 = (hit->m_position).m_quad.m128_u64[1];
+  uStack_38 = (hit->m_normal).m_quad.m128_u64[0];
+  uStack_30 = (hit->m_normal).m_quad.m128_u64[1];
+  local_28._0_4_ = hit->m_particleIndexA;
+  local_28._4_4_ = hit->m_particleIndexB;
+  uStack_20._0_4_ = hit->m_distance;
+  uStack_20._4_4_ = hit->m_impulse;
   local_58.m_filterBits = '\0';
   local_58.m_primaryType.m_storage = '\x04';
   local_58.m_secondaryType = 0x13;
   local_58.m_sizePaddedTo16 = 0x40;
-  local_50 = (param_2->m_worldBodyId).m_serialAndIndex;
-  local_4c = (param_2->m_id).m_serialAndIndex;
-  hknpParticleSimulationThreadContext::execCommand(param_1,&local_58);
+  local_50 = (particlesCollider->m_worldBodyId).m_serialAndIndex;
+  local_4c = (particlesCollider->m_id).m_serialAndIndex;
+  hknpParticleSimulationThreadContext::execCommand(tl,&local_58);
   return;
 }
 
@@ -184,8 +186,8 @@ hknpParticleEventCreator::postParticleParticleImpulseApplied
 
 void __thiscall
 hknpParticleEventCreator::postParticlesExitedBroadPhase
-          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *param_1,
-          hknpParticlesCollider *param_2,hkArrayView<int> *param_3)
+          (hknpParticleEventCreator *this,hknpParticleSimulationThreadContext *tl,
+          hknpParticlesCollider *particlesCollider,hkArrayView<int> *particleIndices)
 
 {
   hkCommand local_28;
@@ -194,15 +196,15 @@ hknpParticleEventCreator::postParticlesExitedBroadPhase
   int *local_18;
   int *piStack_10;
   
-  local_18 = param_3->m_begin;
-  piStack_10 = param_3->m_end;
+  local_18 = particleIndices->m_begin;
+  piStack_10 = particleIndices->m_end;
   local_28.m_filterBits = '\0';
   local_28.m_primaryType.m_storage = '\x04';
   local_28.m_secondaryType = 0x14;
   local_28.m_sizePaddedTo16 = 0x20;
-  local_20 = (param_2->m_worldBodyId).m_serialAndIndex;
-  local_1c = (param_2->m_id).m_serialAndIndex;
-  hknpParticleSimulationThreadContext::execCommand(param_1,&local_28);
+  local_20 = (particlesCollider->m_worldBodyId).m_serialAndIndex;
+  local_1c = (particlesCollider->m_id).m_serialAndIndex;
+  hknpParticleSimulationThreadContext::execCommand(tl,&local_28);
   return;
 }
 

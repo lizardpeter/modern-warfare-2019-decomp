@@ -18,12 +18,12 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_UpdateXModelBoundsDelayed(GfxSceneEntity *param_1)
+void __cdecl R_UpdateXModelBoundsDelayed(GfxSceneEntity *sceneEnt)
 
 {
   GfxSceneEntity *local_res8 [4];
   
-  local_res8[0] = param_1;
+  local_res8[0] = sceneEnt;
   Sys_AddWorkerCmd(WRKCMD_BOUNDS_ENT_DELAYED,local_res8);
   return;
 }

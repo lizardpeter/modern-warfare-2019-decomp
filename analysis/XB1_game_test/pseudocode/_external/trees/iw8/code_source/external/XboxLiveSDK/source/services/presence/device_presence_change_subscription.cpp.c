@@ -8,10 +8,10 @@
 device_presence_change_subscription * __thiscall
 xbox::services::presence::device_presence_change_subscription::device_presence_change_subscription
           (device_presence_change_subscription *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
           function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>
-          *param_2,function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-                   *param_3)
+          *handler,function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
+                   *subscriptionErrorHandler)
 
 {
   longlong *this_00;
@@ -26,11 +26,11 @@ xbox::services::presence::device_presence_change_subscription::device_presence_c
   undefined8 uVar7;
   basic_ostream<wchar_t,std::char_traits<wchar_t>_> *pbVar8;
   wchar_t *pwVar9;
-  wchar_t *pwVar10;
+  wchar_t *_Ptr;
+  void *pvVar10;
   void *pvVar11;
-  void *pvVar12;
-  ulonglong uVar13;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar14;
+  ulonglong uVar12;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Data;
   undefined1 auStack_1e8 [32];
   function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
   *local_1c8;
@@ -56,34 +56,34 @@ xbox::services::presence::device_presence_change_subscription::device_presence_c
   local_50 = __security_cookie ^ (ulonglong)auStack_1e8;
   local_1c8 = &local_90;
   local_90._56_8_ = 0;
-  puVar1 = *(undefined8 **)&param_3->field_0x38;
+  puVar1 = *(undefined8 **)&subscriptionErrorHandler->field_0x38;
   local_1b8 = this;
-  local_1b0 = param_2;
-  local_1a8 = param_3;
-  local_98 = param_1;
+  local_1b0 = handler;
+  local_1a8 = subscriptionErrorHandler;
+  local_98 = xboxUserId;
   if (puVar1 != (undefined8 *)0x0) {
     local_90._56_8_ = (**(code **)*puVar1)(puVar1,&local_90);
   }
   real_time_activity::real_time_activity_subscription::real_time_activity_subscription
             ((real_time_activity_subscription *)this,&local_90);
   this->_padding_ = (longlong)vftable;
-  pbVar14 = &this->m_xboxUserId;
+  _Data = &this->m_xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar7 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)&param_1->field_0x10;
-  uVar6 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)pbVar14 = *(undefined8 *)param_1;
+  uVar7 = *(undefined8 *)&xboxUserId->field_0x8;
+  uVar5 = *(undefined8 *)&xboxUserId->field_0x10;
+  uVar6 = *(undefined8 *)&xboxUserId->field_0x18;
+  *(undefined8 *)_Data = *(undefined8 *)xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar7;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar6;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   local_1c8 = (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                *)&this->m_devicePresenceChangeHandler;
   *(undefined8 *)&(this->m_devicePresenceChangeHandler).field_0x38 = 0;
-  puVar1 = *(undefined8 **)&param_2->field_0x38;
+  puVar1 = *(undefined8 **)&handler->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar7 = (**(code **)*puVar1)(puVar1,local_1c8);
     *(undefined8 *)&(this->m_devicePresenceChangeHandler).field_0x38 = uVar7;
@@ -116,10 +116,10 @@ xbox::services::presence::device_presence_change_subscription::device_presence_c
                      ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_188,
                       L"https://userpresence.xboxlive.com/users/xuid(");
   if (7 < *(ulonglong *)&(this->m_xboxUserId).field_0x18) {
-    pbVar14 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar14;
+    _Data = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Data;
   }
   pbVar8 = std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
-                     (pbVar8,(wchar_t *)pbVar14,*(ulong64 *)&(this->m_xboxUserId).field_0x10);
+                     (pbVar8,(wchar_t *)_Data,*(ulong64 *)&(this->m_xboxUserId).field_0x10);
   std::operator<<<wchar_t,std::char_traits<wchar_t>_>(pbVar8,L")/devices");
   local_90._16_8_ = 0;
   local_90._24_8_ = 7;
@@ -130,8 +130,8 @@ xbox::services::presence::device_presence_change_subscription::device_presence_c
      (pwVar9 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                          ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180),
      pwVar9 != (wchar_t *)0x0)) {
-    pwVar10 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
-                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
+    _Ptr = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pbase
+                     ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
     pwVar9 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::pptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
     if (pwVar9 < local_118) {
@@ -143,31 +143,31 @@ xbox::services::presence::device_presence_change_subscription::device_presence_c
        (pwVar9 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::gptr
                            ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180),
        pwVar9 == (wchar_t *)0x0)) goto LAB_14347ab94;
-    pwVar10 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
-                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
+    _Ptr = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::eback
+                     ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
     pwVar9 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::egptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_180);
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)&local_90,
-             pwVar10,(longlong)pwVar9 - (longlong)pwVar10 >> 1);
+             _Ptr,(longlong)pwVar9 - (longlong)_Ptr >> 1);
 LAB_14347ab94:
   this_00 = &this->_padding_;
   if ((function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
        *)this_00 == &local_90) {
     if (7 < (ulonglong)local_90._24_8_) {
-      uVar13 = local_90._24_8_ * 2 + 2;
-      pvVar12 = (void *)CONCAT62(local_90._2_6_,local_90._0_2_);
-      pvVar11 = pvVar12;
-      if (0xfff < uVar13) {
-        uVar13 = local_90._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar12 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar12 + (-8 - (longlong)pvVar11))) {
+      uVar12 = local_90._24_8_ * 2 + 2;
+      pvVar11 = (void *)CONCAT62(local_90._2_6_,local_90._0_2_);
+      pvVar10 = pvVar11;
+      if (0xfff < uVar12) {
+        uVar12 = local_90._24_8_ * 2 + 0x29;
+        pvVar10 = *(void **)((longlong)pvVar11 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar11 + (-8 - (longlong)pvVar10))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar13);
+      ::operator_delete(pvVar10,uVar12);
     }
   }
   else {
@@ -191,39 +191,39 @@ LAB_14347ab94:
             ((basic_iostream<wchar_t,std::char_traits<wchar_t>_> *)(local_180 + 8));
   std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::~basic_ios<wchar_t,std::char_traits<wchar_t>_>
             (&local_100);
-  uVar13 = *(ulonglong *)&param_1->field_0x18;
-  if (7 < uVar13) {
-    pvVar11 = *(void **)param_1;
-    lVar4 = uVar13 * 2;
-    uVar13 = lVar4 + 2;
-    pvVar12 = pvVar11;
-    if (0xfff < uVar13) {
-      uVar13 = lVar4 + 0x29;
-      pvVar12 = *(void **)((longlong)pvVar11 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar11 + (-8 - (longlong)pvVar12))) {
+  uVar12 = *(ulonglong *)&xboxUserId->field_0x18;
+  if (7 < uVar12) {
+    pvVar10 = *(void **)xboxUserId;
+    lVar4 = uVar12 * 2;
+    uVar12 = lVar4 + 2;
+    pvVar11 = pvVar10;
+    if (0xfff < uVar12) {
+      uVar12 = lVar4 + 0x29;
+      pvVar11 = *(void **)((longlong)pvVar10 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar10 + (-8 - (longlong)pvVar11))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar13);
+    ::operator_delete(pvVar11,uVar12);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   pfVar2 = *(function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>
-             **)&param_2->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar2 != (function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>
                  *)0x0) {
     (**(code **)(*(longlong *)pfVar2 + 0x20))
-              (pfVar2,CONCAT71((int7)(uVar13 >> 8),pfVar2 == param_2) ^ 1);
-    *(undefined8 *)&param_2->field_0x38 = 0;
+              (pfVar2,CONCAT71((int7)(uVar12 >> 8),pfVar2 == handler) ^ 1);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   pfVar3 = *(function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-             **)&param_3->field_0x38;
+             **)&subscriptionErrorHandler->field_0x38;
   if (pfVar3 != (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != param_3);
-    *(undefined8 *)&param_3->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,pfVar3 != subscriptionErrorHandler);
+    *(undefined8 *)&subscriptionErrorHandler->field_0x38 = 0;
   }
   return this;
 }
@@ -236,23 +236,23 @@ LAB_14347ab94:
 
 void __thiscall
 xbox::services::presence::device_presence_change_subscription::on_subscription_created
-          (device_presence_change_subscription *this,uint param_1,value *param_2)
+          (device_presence_change_subscription *this,uint id,value *data)
 
 {
   presence_device_record *ppVar1;
   longlong *plVar2;
   void *pvVar3;
   value_type vVar4;
-  presence_device_type pVar5;
+  presence_device_type deviceType;
   vector<xbox::services::presence::presence_device_record,std::allocator<xbox::services::presence::presence_device_record>_>
-  *pvVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  device_presence_change_event_args *pdVar8;
-  real_time_activity_subscription *prVar9;
-  real_time_activity_subscription_error_event_args *prVar10;
-  void *pvVar11;
-  ulonglong uVar12;
-  ulong64 uVar13;
+  *pvVar5;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId;
+  device_presence_change_event_args *pdVar6;
+  real_time_activity_subscription *prVar7;
+  real_time_activity_subscription_error_event_args *prVar8;
+  void *pvVar9;
+  ulonglong size;
+  ulong64 uVar10;
   presence_device_record *this_00;
   undefined1 auStack_308 [32];
   undefined8 local_2e8;
@@ -275,7 +275,7 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
   local_2a8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_308;
   real_time_activity::real_time_activity_subscription::on_subscription_created
-            ((real_time_activity_subscription *)this,param_1,param_2);
+            ((real_time_activity_subscription *)this,id,data);
   device_presence_change_event_args::device_presence_change_event_args
             ((device_presence_change_event_args *)local_208);
   stack0xfffffffffffffe20 =
@@ -290,7 +290,7 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
   local_1d0._24_8_ = 0xf;
   local_1d0._0_1_ = 0;
   peStack_1d8 = peStack_2e0;
-  vVar4 = web::json::value::type(param_2);
+  vVar4 = web::json::value::type(data);
   if (vVar4 == Null) {
     if (this->_padding_ != 0) {
       local_2e8 = &local_2c8;
@@ -303,32 +303,32 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
       peStack_2d0 = (error_category *)xbox_services_error_code_category();
       local_2d8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   CONCAT44(local_2d8._4_4_,0x3f0);
-      prVar9 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
+      prVar7 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
                          (&local_2a0,(real_time_activity_subscription *)this);
-      prVar10 = real_time_activity::real_time_activity_subscription_error_event_args::
-                real_time_activity_subscription_error_event_args
-                          (&local_108,prVar9,(error_code *)&local_2d8,
-                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                           &local_2c8);
+      prVar8 = real_time_activity::real_time_activity_subscription_error_event_args::
+               real_time_activity_subscription_error_event_args
+                         (&local_108,prVar7,(error_code *)&local_2d8,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          &local_2c8);
       plVar2 = (longlong *)this->_padding_;
       if (plVar2 == (longlong *)0x0) {
         std::_Xbad_function_call();
         return;
       }
-      (**(code **)(*plVar2 + 0x10))(plVar2,prVar10);
+      (**(code **)(*plVar2 + 0x10))(plVar2,prVar8);
       if (0xf < (ulonglong)local_108.m_errorMessage._24_8_) {
-        uVar13 = local_108.m_errorMessage._24_8_ + 1;
+        uVar10 = local_108.m_errorMessage._24_8_ + 1;
         pvVar3 = (void *)CONCAT71(local_108.m_errorMessage._1_7_,local_108.m_errorMessage._0_1_);
-        pvVar11 = pvVar3;
-        if (0xfff < uVar13) {
-          uVar13 = local_108.m_errorMessage._24_8_ + 0x28;
-          pvVar11 = *(void **)((longlong)pvVar3 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar11))) {
+        pvVar9 = pvVar3;
+        if (0xfff < uVar10) {
+          uVar10 = local_108.m_errorMessage._24_8_ + 0x28;
+          pvVar9 = *(void **)((longlong)pvVar3 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar11,uVar13);
+        ::operator_delete(pvVar9,uVar10);
       }
       local_108.m_errorMessage._16_8_ = 0;
       local_108.m_errorMessage._24_8_ = 0xf;
@@ -338,37 +338,38 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
     }
   }
   else {
-    presence_record::_Deserialize(&local_178,param_2);
+    presence_record::_Deserialize(&local_178,data);
     if (local_178.m_errorCode._Myval == 0) {
       if (*(longlong *)&(this->m_devicePresenceChangeHandler).field_0x38 != 0) {
-        pvVar6 = presence_record::presence_device_records(&local_178.m_payload);
-        ppVar1 = *(presence_device_record **)&pvVar6->field_0x8;
-        for (this_00 = *(presence_device_record **)pvVar6; this_00 != ppVar1; this_00 = this_00 + 1)
+        pvVar5 = presence_record::presence_device_records(&local_178.m_payload);
+        ppVar1 = *(presence_device_record **)&pvVar5->field_0x8;
+        for (this_00 = *(presence_device_record **)pvVar5; this_00 != ppVar1; this_00 = this_00 + 1)
         {
-          pVar5 = presence_device_record::device_type(this_00);
-          pbVar7 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-                   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                             (&local_2c8,&this->m_xboxUserId);
-          pdVar8 = device_presence_change_event_args::device_presence_change_event_args
-                             ((device_presence_change_event_args *)local_1a8,pbVar7,pVar5,true);
+          deviceType = presence_device_record::device_type(this_00);
+          xboxUserId = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                       ::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                                 (&local_2c8,&this->m_xboxUserId);
+          pdVar6 = device_presence_change_event_args::device_presence_change_event_args
+                             ((device_presence_change_event_args *)local_1a8,xboxUserId,deviceType,
+                              true);
           plVar2 = *(longlong **)&(this->m_devicePresenceChangeHandler).field_0x38;
           if (plVar2 == (longlong *)0x0) {
             std::_Xbad_function_call();
             return;
           }
-          (**(code **)(*plVar2 + 0x10))(plVar2,pdVar8);
+          (**(code **)(*plVar2 + 0x10))(plVar2,pdVar6);
           if (7 < local_190) {
-            uVar12 = local_190 * 2 + 2;
-            pvVar11 = local_1a8[0];
-            if (0xfff < uVar12) {
-              uVar12 = local_190 * 2 + 0x29;
-              pvVar11 = *(void **)((longlong)local_1a8[0] + -8);
-              if (0x1f < (ulonglong)((longlong)local_1a8[0] + (-8 - (longlong)pvVar11))) {
+            size = local_190 * 2 + 2;
+            pvVar9 = local_1a8[0];
+            if (0xfff < size) {
+              size = local_190 * 2 + 0x29;
+              pvVar9 = *(void **)((longlong)local_1a8[0] + -8);
+              if (0x1f < (ulonglong)((longlong)local_1a8[0] + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar11,uVar12);
+            ::operator_delete(pvVar9,size);
           }
         }
       }
@@ -384,32 +385,32 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
       peStack_2e0 = (error_category *)xbox_services_error_code_category();
       local_2e8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   CONCAT44(local_2e8._4_4_,0x3f0);
-      prVar9 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
+      prVar7 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
                          (&local_2a0,(real_time_activity_subscription *)this);
-      prVar10 = real_time_activity::real_time_activity_subscription_error_event_args::
-                real_time_activity_subscription_error_event_args
-                          (&local_108,prVar9,(error_code *)&local_2e8,
-                           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                           &local_2c8);
+      prVar8 = real_time_activity::real_time_activity_subscription_error_event_args::
+               real_time_activity_subscription_error_event_args
+                         (&local_108,prVar7,(error_code *)&local_2e8,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          &local_2c8);
       plVar2 = (longlong *)this->_padding_;
       if (plVar2 == (longlong *)0x0) {
         std::_Xbad_function_call();
         return;
       }
-      (**(code **)(*plVar2 + 0x10))(plVar2,prVar10);
+      (**(code **)(*plVar2 + 0x10))(plVar2,prVar8);
       if (0xf < (ulonglong)local_108.m_errorMessage._24_8_) {
-        uVar13 = local_108.m_errorMessage._24_8_ + 1;
+        uVar10 = local_108.m_errorMessage._24_8_ + 1;
         pvVar3 = (void *)CONCAT71(local_108.m_errorMessage._1_7_,local_108.m_errorMessage._0_1_);
-        pvVar11 = pvVar3;
-        if (0xfff < uVar13) {
-          uVar13 = local_108.m_errorMessage._24_8_ + 0x28;
-          pvVar11 = *(void **)((longlong)pvVar3 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar11))) {
+        pvVar9 = pvVar3;
+        if (0xfff < uVar10) {
+          uVar10 = local_108.m_errorMessage._24_8_ + 0x28;
+          pvVar9 = *(void **)((longlong)pvVar3 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar11,uVar13);
+        ::operator_delete(pvVar9,uVar10);
       }
       local_108.m_errorMessage._16_8_ = 0;
       local_108.m_errorMessage._24_8_ = 0xf;
@@ -418,18 +419,18 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
                 (&local_108.m_subscription);
     }
     if (0xf < (ulonglong)local_178.m_errorMessage._24_8_) {
-      uVar13 = local_178.m_errorMessage._24_8_ + 1;
+      uVar10 = local_178.m_errorMessage._24_8_ + 1;
       pvVar3 = (void *)CONCAT71(local_178.m_errorMessage._1_7_,local_178.m_errorMessage._0_1_);
-      pvVar11 = pvVar3;
-      if (0xfff < uVar13) {
-        uVar13 = local_178.m_errorMessage._24_8_ + 0x28;
-        pvVar11 = *(void **)((longlong)pvVar3 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar11))) {
+      pvVar9 = pvVar3;
+      if (0xfff < uVar10) {
+        uVar10 = local_178.m_errorMessage._24_8_ + 0x28;
+        pvVar9 = *(void **)((longlong)pvVar3 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar13);
+      ::operator_delete(pvVar9,uVar10);
     }
     local_178.m_errorMessage._16_8_ = 0;
     local_178.m_errorMessage._24_8_ = 0xf;
@@ -451,26 +452,26 @@ xbox::services::presence::device_presence_change_subscription::on_subscription_c
 
 void __thiscall
 xbox::services::presence::device_presence_change_subscription::on_event_received
-          (device_presence_change_subscription *this,value *param_1)
+          (device_presence_change_subscription *this,value *data)
 
 {
   longlong lVar1;
   int iVar2;
-  presence_device_type pVar3;
-  real_time_activity_subscription *prVar4;
-  real_time_activity_subscription_error_event_args *prVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  device_presence_change_event_args *pdVar7;
-  shared_ptr<xbox::services::logger> *psVar8;
-  log_entry *plVar9;
+  presence_device_type deviceType;
+  real_time_activity_subscription *prVar3;
+  real_time_activity_subscription_error_event_args *prVar4;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId;
+  device_presence_change_event_args *pdVar5;
+  shared_ptr<xbox::services::logger> *psVar6;
+  log_entry *logEntry;
   wchar_t *_Str1;
-  void *pvVar10;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar11;
-  void *pvVar12;
-  ulong64 uVar13;
-  ulonglong uVar14;
-  longlong *plVar15;
-  longlong *plVar16;
+  void *pvVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
+  void *pvVar9;
+  ulong64 uVar10;
+  ulonglong uVar11;
+  longlong *plVar12;
+  longlong *ptr;
   undefined1 auStack_338 [32];
   undefined8 local_318;
   error_category *peStack_310;
@@ -516,7 +517,7 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
         ::__l2::_Storage;
   utils::extract_json_as_string
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_1f8,
-             param_1,&local_2c8);
+             data,&local_2c8);
   device_presence_change_event_args::device_presence_change_event_args
             ((device_presence_change_event_args *)local_1a8);
   stack0xfffffffffffffe80 =
@@ -536,8 +537,8 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
                          *)local_308,
                         (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                         local_1f8,L':');
-    plVar15 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
-    if (local_308._8_8_ - (longlong)plVar15 >> 5 == 2) {
+    plVar12 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
+    if (local_308._8_8_ - (longlong)plVar12 >> 5 == 2) {
       if (*(longlong *)&(this->m_devicePresenceChangeHandler).field_0x38 != 0) {
         local_208 = 0;
         uStack_200 = 7;
@@ -546,97 +547,97 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
                   ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                    local_218,L"true",4);
         local_318 = &local_2e8;
-        pbVar6 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-                 basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                           ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                             *)&local_2e8,&this->m_xboxUserId);
+        xboxUserId = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
+                     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                                 *)&local_2e8,&this->m_xboxUserId);
         _Str1 = (wchar_t *)(CONCAT71(local_308._1_7_,local_308[0]) + 0x20);
-        pbVar11 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_218;
+        pbVar8 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_218;
         if (7 < uStack_200) {
-          pbVar11 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                    local_218._0_8_;
+          pbVar8 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                   local_218._0_8_;
         }
         if (7 < *(ulonglong *)(CONCAT71(local_308._1_7_,local_308[0]) + 0x38)) {
           _Str1 = *(wchar_t **)_Str1;
         }
-        iVar2 = _wcsicmp(_Str1,(wchar_t *)pbVar11);
-        pVar3 = presence_device_record::_Convert_string_to_presence_device_type
-                          ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                            *)CONCAT71(local_308._1_7_,local_308[0]));
-        pdVar7 = device_presence_change_event_args::device_presence_change_event_args
-                           (&local_1d8,pbVar6,pVar3,iVar2 == 0);
-        plVar15 = *(longlong **)&(this->m_devicePresenceChangeHandler).field_0x38;
-        if (plVar15 == (longlong *)0x0) {
+        iVar2 = _wcsicmp(_Str1,(wchar_t *)pbVar8);
+        deviceType = presence_device_record::_Convert_string_to_presence_device_type
+                               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                                 *)CONCAT71(local_308._1_7_,local_308[0]));
+        pdVar5 = device_presence_change_event_args::device_presence_change_event_args
+                           (&local_1d8,xboxUserId,deviceType,iVar2 == 0);
+        plVar12 = *(longlong **)&(this->m_devicePresenceChangeHandler).field_0x38;
+        if (plVar12 == (longlong *)0x0) {
           std::_Xbad_function_call();
           return;
         }
-        (**(code **)(*plVar15 + 0x10))(plVar15,pdVar7);
+        (**(code **)(*plVar12 + 0x10))(plVar12,pdVar5);
         if (7 < (ulonglong)local_1d8.m_xboxUserId._24_8_) {
-          uVar14 = local_1d8.m_xboxUserId._24_8_ * 2 + 2;
-          pvVar12 = (void *)CONCAT62(local_1d8.m_xboxUserId._2_6_,local_1d8.m_xboxUserId._0_2_);
-          pvVar10 = pvVar12;
-          if (0xfff < uVar14) {
-            uVar14 = local_1d8.m_xboxUserId._24_8_ * 2 + 0x29;
-            pvVar10 = *(void **)((longlong)pvVar12 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar12 + (-8 - (longlong)pvVar10))) {
+          uVar11 = local_1d8.m_xboxUserId._24_8_ * 2 + 2;
+          pvVar9 = (void *)CONCAT62(local_1d8.m_xboxUserId._2_6_,local_1d8.m_xboxUserId._0_2_);
+          pvVar7 = pvVar9;
+          if (0xfff < uVar11) {
+            uVar11 = local_1d8.m_xboxUserId._24_8_ * 2 + 0x29;
+            pvVar7 = *(void **)((longlong)pvVar9 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar9 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar10,uVar14);
+          ::operator_delete(pvVar7,uVar11);
         }
         local_1d8.m_xboxUserId._16_8_ = 0;
         local_1d8.m_xboxUserId._24_8_ = 7;
         local_1d8.m_xboxUserId._0_2_ = 0;
         if (7 < uStack_200) {
-          uVar14 = uStack_200 * 2 + 2;
-          pbVar11 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                    local_218._0_8_;
-          if (0xfff < uVar14) {
-            uVar14 = uStack_200 * 2 + 0x29;
-            pbVar11 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)
-                       &((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (local_218._0_8_ + -0x20))->field_0x18;
-            if (0x1f < (ulonglong)(local_218._0_8_ + (-8 - (longlong)pbVar11))) {
+          uVar11 = uStack_200 * 2 + 2;
+          pbVar8 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                   local_218._0_8_;
+          if (0xfff < uVar11) {
+            uVar11 = uStack_200 * 2 + 0x29;
+            pbVar8 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)
+                      &((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                       (local_218._0_8_ + -0x20))->field_0x18;
+            if (0x1f < (ulonglong)(local_218._0_8_ + (-8 - (longlong)pbVar8))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pbVar11,uVar14);
+          ::operator_delete(pbVar8,uVar11);
         }
-        plVar15 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
+        plVar12 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
       }
-      if (plVar15 == (longlong *)0x0) goto LAB_14347b95a;
-      if (plVar15 != (longlong *)local_308._8_8_) {
+      if (plVar12 == (longlong *)0x0) goto LAB_14347b95a;
+      if (plVar12 != (longlong *)local_308._8_8_) {
         do {
-          if (7 < (ulonglong)plVar15[3]) {
-            pvVar10 = (void *)*plVar15;
-            lVar1 = plVar15[3] * 2;
-            uVar14 = lVar1 + 2;
-            pvVar12 = pvVar10;
-            if (0xfff < uVar14) {
-              uVar14 = lVar1 + 0x29;
-              pvVar12 = *(void **)((longlong)pvVar10 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar10 + (-8 - (longlong)pvVar12))) {
+          if (7 < (ulonglong)plVar12[3]) {
+            pvVar7 = (void *)*plVar12;
+            lVar1 = plVar12[3] * 2;
+            uVar11 = lVar1 + 2;
+            pvVar9 = pvVar7;
+            if (0xfff < uVar11) {
+              uVar11 = lVar1 + 0x29;
+              pvVar9 = *(void **)((longlong)pvVar7 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar12,uVar14);
+            ::operator_delete(pvVar9,uVar11);
           }
-          plVar15[2] = 0;
-          plVar15[3] = 7;
-          *(undefined2 *)plVar15 = 0;
-          plVar15 = plVar15 + 4;
-        } while (plVar15 != (longlong *)local_308._8_8_);
-        plVar15 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
+          plVar12[2] = 0;
+          plVar12[3] = 7;
+          *(undefined2 *)plVar12 = 0;
+          plVar12 = plVar12 + 4;
+        } while (plVar12 != (longlong *)local_308._8_8_);
+        plVar12 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
       }
-      uVar13 = local_2f8 - (longlong)plVar15 & 0xffffffffffffffe0;
-      plVar16 = plVar15;
-      if (0xfff < uVar13) {
-        uVar13 = uVar13 + 0x27;
-        plVar16 = (longlong *)plVar15[-1];
-        if (0x1f < (ulonglong)((longlong)plVar15 + (-8 - (longlong)plVar16))) {
+      uVar10 = local_2f8 - (longlong)plVar12 & 0xffffffffffffffe0;
+      ptr = plVar12;
+      if (0xfff < uVar10) {
+        uVar10 = uVar10 + 0x27;
+        ptr = (longlong *)plVar12[-1];
+        if (0x1f < (ulonglong)((longlong)plVar12 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -653,81 +654,81 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
         peStack_310 = (error_category *)xbox_services_error_code_category();
         local_318 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                     CONCAT44(local_318._4_4_,0x3f0);
-        prVar4 = real_time_activity::real_time_activity_subscription::
+        prVar3 = real_time_activity::real_time_activity_subscription::
                  real_time_activity_subscription(&local_2b0,(real_time_activity_subscription *)this)
         ;
-        prVar5 = real_time_activity::real_time_activity_subscription_error_event_args::
+        prVar4 = real_time_activity::real_time_activity_subscription_error_event_args::
                  real_time_activity_subscription_error_event_args
-                           ((real_time_activity_subscription_error_event_args *)local_148,prVar4,
+                           ((real_time_activity_subscription_error_event_args *)local_148,prVar3,
                             (error_code *)&local_318,&local_2e8);
-        plVar15 = (longlong *)this->_padding_;
-        if (plVar15 == (longlong *)0x0) {
+        plVar12 = (longlong *)this->_padding_;
+        if (plVar12 == (longlong *)0x0) {
           std::_Xbad_function_call();
           return;
         }
-        (**(code **)(*plVar15 + 0x10))(plVar15,prVar5);
+        (**(code **)(*plVar12 + 0x10))(plVar12,prVar4);
         if (0xf < (ulonglong)local_a0._24_8_) {
-          uVar13 = local_a0._24_8_ + 1;
-          pvVar12 = (void *)CONCAT71(local_a0._1_7_,local_a0[0]);
-          pvVar10 = pvVar12;
-          if (0xfff < uVar13) {
-            uVar13 = local_a0._24_8_ + 0x28;
-            pvVar10 = *(void **)((longlong)pvVar12 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar12 + (-8 - (longlong)pvVar10))) {
+          uVar10 = local_a0._24_8_ + 1;
+          pvVar9 = (void *)CONCAT71(local_a0._1_7_,local_a0[0]);
+          pvVar7 = pvVar9;
+          if (0xfff < uVar10) {
+            uVar10 = local_a0._24_8_ + 0x28;
+            pvVar7 = *(void **)((longlong)pvVar9 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar9 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar10,uVar13);
+          ::operator_delete(pvVar7,uVar10);
         }
         local_a0._16_8_ = 0;
         local_a0._24_8_ = 0xf;
         local_a0[0] = 0;
         real_time_activity::real_time_activity_subscription::~real_time_activity_subscription
                   ((real_time_activity_subscription *)local_148);
-        plVar15 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
+        plVar12 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
       }
-      if (plVar15 == (longlong *)0x0) goto LAB_14347b95a;
-      if (plVar15 != (longlong *)local_308._8_8_) {
+      if (plVar12 == (longlong *)0x0) goto LAB_14347b95a;
+      if (plVar12 != (longlong *)local_308._8_8_) {
         do {
-          if (7 < (ulonglong)plVar15[3]) {
-            pvVar10 = (void *)*plVar15;
-            lVar1 = plVar15[3] * 2;
-            uVar14 = lVar1 + 2;
-            pvVar12 = pvVar10;
-            if (0xfff < uVar14) {
-              uVar14 = lVar1 + 0x29;
-              pvVar12 = *(void **)((longlong)pvVar10 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar10 + (-8 - (longlong)pvVar12))) {
+          if (7 < (ulonglong)plVar12[3]) {
+            pvVar7 = (void *)*plVar12;
+            lVar1 = plVar12[3] * 2;
+            uVar11 = lVar1 + 2;
+            pvVar9 = pvVar7;
+            if (0xfff < uVar11) {
+              uVar11 = lVar1 + 0x29;
+              pvVar9 = *(void **)((longlong)pvVar7 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar9))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar12,uVar14);
+            ::operator_delete(pvVar9,uVar11);
           }
-          plVar15[2] = 0;
-          plVar15[3] = 7;
-          *(undefined2 *)plVar15 = 0;
-          plVar15 = plVar15 + 4;
-        } while (plVar15 != (longlong *)local_308._8_8_);
-        plVar15 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
+          plVar12[2] = 0;
+          plVar12[3] = 7;
+          *(undefined2 *)plVar12 = 0;
+          plVar12 = plVar12 + 4;
+        } while (plVar12 != (longlong *)local_308._8_8_);
+        plVar12 = (longlong *)CONCAT71(local_308._1_7_,local_308[0]);
       }
-      uVar13 = local_2f8 - (longlong)plVar15 & 0xffffffffffffffe0;
-      plVar16 = plVar15;
-      if (0xfff < uVar13) {
-        uVar13 = uVar13 + 0x27;
-        plVar16 = (longlong *)plVar15[-1];
-        if (0x1f < (ulonglong)((longlong)plVar15 + (-8 - plVar15[-1]))) {
+      uVar10 = local_2f8 - (longlong)plVar12 & 0xffffffffffffffe0;
+      ptr = plVar12;
+      if (0xfff < uVar10) {
+        uVar10 = uVar10 + 0x27;
+        ptr = (longlong *)plVar12[-1];
+        if (0x1f < (ulonglong)((longlong)plVar12 + (-8 - plVar12[-1]))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
     }
-    ::operator_delete(plVar16,uVar13);
+    ::operator_delete(ptr,uVar10);
   }
   else if (this->_padding_ != 0) {
-    psVar8 = logger::get_logger();
-    if (*(longlong *)psVar8 != 0) {
+    psVar6 = logger::get_logger();
+    if (*(longlong *)psVar6 != 0) {
       local_318 = &local_2e8;
       local_2e8._16_8_ = 0;
       local_2e8._24_8_ = 0xf;
@@ -739,12 +740,12 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
       local_308[0] = 0;
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
                 ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_308,"",0);
-      plVar9 = log_entry::log_entry
-                         ((log_entry *)local_148,debug,
-                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                          local_308,&local_2e8);
-      psVar8 = logger::get_logger();
-      logger::add_log(*(logger **)psVar8,plVar9);
+      logEntry = log_entry::log_entry
+                           ((log_entry *)local_148,debug,
+                            (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            local_308,&local_2e8);
+      psVar6 = logger::get_logger();
+      logger::add_log(*(logger **)psVar6,logEntry);
       *(undefined ***)((longlong)local_120 + (longlong)*(int *)(local_120[0] + 4)) =
            std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::vftable;
       *(int *)((longlong)local_120 + (longlong)*(int *)(local_120[0] + 4) + -4) =
@@ -758,17 +759,17 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
       std::basic_ios<char,std::char_traits<char>_>::~basic_ios<char,std::char_traits<char>_>
                 ((basic_ios<char,std::char_traits<char>_> *)(local_a0 + 0x18));
       if (0xf < local_128) {
-        uVar13 = local_128 + 1;
-        pvVar10 = (void *)local_148._8_8_;
-        if (0xfff < uVar13) {
-          uVar13 = local_128 + 0x28;
-          pvVar10 = *(void **)(local_148._8_8_ + -8);
-          if (0x1f < (ulonglong)(local_148._8_8_ + (-8 - (longlong)pvVar10))) {
+        uVar10 = local_128 + 1;
+        pvVar7 = (void *)local_148._8_8_;
+        if (0xfff < uVar10) {
+          uVar10 = local_128 + 0x28;
+          pvVar7 = *(void **)(local_148._8_8_ + -8);
+          if (0x1f < (ulonglong)(local_148._8_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar10,uVar13);
+        ::operator_delete(pvVar7,uVar10);
       }
     }
     local_318 = &local_2e8;
@@ -779,31 +780,31 @@ xbox::services::presence::device_presence_change_subscription::on_event_received
               (&local_2e8,"JSON deserialization failed",0x1b);
     local_218._8_8_ = xbox_services_error_code_category();
     local_218._0_4_ = 0x3f0;
-    prVar4 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
+    prVar3 = real_time_activity::real_time_activity_subscription::real_time_activity_subscription
                        (&local_2b0,(real_time_activity_subscription *)this);
-    prVar5 = real_time_activity::real_time_activity_subscription_error_event_args::
+    prVar4 = real_time_activity::real_time_activity_subscription_error_event_args::
              real_time_activity_subscription_error_event_args
-                       ((real_time_activity_subscription_error_event_args *)local_148,prVar4,
+                       ((real_time_activity_subscription_error_event_args *)local_148,prVar3,
                         (error_code *)local_218,&local_2e8);
-    plVar15 = (longlong *)this->_padding_;
-    if (plVar15 == (longlong *)0x0) {
+    plVar12 = (longlong *)this->_padding_;
+    if (plVar12 == (longlong *)0x0) {
       std::_Xbad_function_call();
       return;
     }
-    (**(code **)(*plVar15 + 0x10))(plVar15,prVar5);
+    (**(code **)(*plVar12 + 0x10))(plVar12,prVar4);
     if (0xf < (ulonglong)local_a0._24_8_) {
-      uVar13 = local_a0._24_8_ + 1;
-      pvVar12 = (void *)CONCAT71(local_a0._1_7_,local_a0[0]);
-      pvVar10 = pvVar12;
-      if (0xfff < uVar13) {
-        uVar13 = local_a0._24_8_ + 0x28;
-        pvVar10 = *(void **)((longlong)pvVar12 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar12 + (-8 - (longlong)pvVar10))) {
+      uVar10 = local_a0._24_8_ + 1;
+      pvVar9 = (void *)CONCAT71(local_a0._1_7_,local_a0[0]);
+      pvVar7 = pvVar9;
+      if (0xfff < uVar10) {
+        uVar10 = local_a0._24_8_ + 0x28;
+        pvVar7 = *(void **)((longlong)pvVar9 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar9 + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar10,uVar13);
+      ::operator_delete(pvVar7,uVar10);
     }
     local_a0._16_8_ = 0;
     local_a0._24_8_ = 0xf;
@@ -817,17 +818,17 @@ LAB_14347b95a:
             ((xbox_live_result<xbox::services::presence::device_presence_change_event_args> *)
              local_1a8);
   if (7 < local_1e0) {
-    uVar14 = local_1e0 * 2 + 2;
-    pvVar10 = local_1f8[0];
-    if (0xfff < uVar14) {
-      uVar14 = local_1e0 * 2 + 0x29;
-      pvVar10 = *(void **)((longlong)local_1f8[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_1f8[0] + (-8 - (longlong)pvVar10))) {
+    uVar11 = local_1e0 * 2 + 2;
+    pvVar7 = local_1f8[0];
+    if (0xfff < uVar11) {
+      uVar11 = local_1e0 * 2 + 0x29;
+      pvVar7 = *(void **)((longlong)local_1f8[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_1f8[0] + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar14);
+    ::operator_delete(pvVar7,uVar11);
   }
   return;
 }
@@ -855,7 +856,8 @@ xbox_live_result<xbox::services::presence::device_presence_change_event_args>
   error_category *peVar1;
   uint uStack_1c;
   
-  presence::device_presence_change_event_args::device_presence_change_event_args(&this->m_payload);
+  services::presence::device_presence_change_event_args::device_presence_change_event_args
+            (&this->m_payload);
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
@@ -879,40 +881,40 @@ xbox::services::xbox_live_result<xbox::services::presence::device_presence_chang
   void *pvVar1;
   longlong lVar2;
   void *pvVar3;
-  ulong64 uVar4;
-  ulonglong uVar5;
+  ulong64 size;
+  ulonglong uVar4;
   
-  uVar5 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
-  if (0xf < uVar5) {
+  uVar4 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
+  if (0xf < uVar4) {
     pvVar1 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar5 + 1;
+    size = uVar4 + 1;
     pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
+    if (0xfff < size) {
       pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = uVar5 + 0x28;
+      size = uVar4 + 0x28;
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) goto LAB_14347ae78;
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(pvVar3,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined1 *)&this->m_errorMessage = 0;
-  uVar5 = *(ulonglong *)&(this->m_payload).m_xboxUserId.field_0x18;
-  if (7 < uVar5) {
+  uVar4 = *(ulonglong *)&(this->m_payload).m_xboxUserId.field_0x18;
+  if (7 < uVar4) {
     pvVar1 = *(void **)&(this->m_payload).m_xboxUserId;
-    lVar2 = uVar5 * 2;
-    uVar5 = lVar2 + 2;
+    lVar2 = uVar4 * 2;
+    uVar4 = lVar2 + 2;
     pvVar3 = pvVar1;
-    if (0xfff < uVar5) {
+    if (0xfff < uVar4) {
       pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar5 = lVar2 + 0x29;
+      uVar4 = lVar2 + 0x29;
       if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
 LAB_14347ae78:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar5);
+    ::operator_delete(pvVar3,uVar4);
   }
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = 7;
@@ -930,24 +932,24 @@ xbox::services::presence::device_presence_change_event_args::~device_presence_ch
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
-  uVar4 = *(ulonglong *)&(this->m_xboxUserId).field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->m_xboxUserId).field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&this->m_xboxUserId;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 7;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
@@ -1065,9 +1067,9 @@ xbox::services::presence::device_presence_change_subscription::_scalar_deleting_
   longlong *plVar1;
   void *pvVar2;
   longlong lVar3;
-  void *pvVar4;
+  void *ptr;
   undefined4 in_register_00000014;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   plVar1 = *(longlong **)&(this->m_devicePresenceChangeHandler).field_0x38;
   if (plVar1 != (longlong *)0x0) {
@@ -1077,21 +1079,21 @@ xbox::services::presence::device_presence_change_subscription::_scalar_deleting_
                                 *)plVar1 != &this->m_devicePresenceChangeHandler));
     *(undefined8 *)&(this->m_devicePresenceChangeHandler).field_0x38 = 0;
   }
-  uVar5 = *(ulonglong *)&(this->m_xboxUserId).field_0x18;
-  if (7 < uVar5) {
+  uVar4 = *(ulonglong *)&(this->m_xboxUserId).field_0x18;
+  if (7 < uVar4) {
     pvVar2 = *(void **)&this->m_xboxUserId;
-    lVar3 = uVar5 * 2;
-    uVar5 = lVar3 + 2;
-    pvVar4 = pvVar2;
-    if (0xfff < uVar5) {
-      pvVar4 = *(void **)((longlong)pvVar2 + -8);
-      uVar5 = lVar3 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+    lVar3 = uVar4 * 2;
+    uVar4 = lVar3 + 2;
+    ptr = pvVar2;
+    if (0xfff < uVar4) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      uVar4 = lVar3 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar5);
+    ::operator_delete(ptr,uVar4);
   }
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 7;

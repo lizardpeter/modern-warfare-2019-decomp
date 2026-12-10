@@ -30,12 +30,12 @@ hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpHybridBpUpdateDirtyBodiesTask::process(hknpHybridBpUpdateDirtyBodiesTask *this,Input *param_1)
+hknpHybridBpUpdateDirtyBodiesTask::process(hknpHybridBpUpdateDirtyBodiesTask *this,Input *input)
 
 {
   hkMonitorStream *this_00;
   
-  this_00 = param_1->m_monitorStream;
+  this_00 = input->m_monitorStream;
   if (this_00 == (hkMonitorStream *)0x0) {
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 == (hkMonitorStream *)0x0) goto LAB_143018dc9;
@@ -85,80 +85,80 @@ char * __thiscall hknpHybridBpUpdateTreeTask::getName(hknpHybridBpUpdateTreeTask
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::TreePairState,hkAlgorithm::less<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::TreePairState>_>
-          (TreePairState *param_1,int param_2,int param_3,
+          (TreePairState *pArr,int d,int h,
           less<_public:_void___cdecl_hknpHybridBroadPhaseTaskContext::buildTaskGraph(hknpBodyManager_*,hknpSimulationContext_*,unsigned_char,hkTypedBlockStream<hknpBodyIdPair>_*,hknpTaskGraph_*)_::_20_::TreePairState>
-          param_4)
+          cmpLess)
 
 {
   TreePairState *pTVar1;
   int iVar2;
-  int iVar3;
-  int *piVar4;
+  int d_00;
+  int *piVar3;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  uint uVar8;
+  uint uVar7;
+  ulonglong uVar8;
+  int h_00;
   ulonglong uVar9;
-  int iVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
+  ulonglong uVar10;
   int iStack_1c;
   
-  uVar12 = (ulonglong)param_2;
-  uVar9 = uVar12;
+  uVar10 = (ulonglong)d;
+  uVar8 = uVar10;
   do {
-    iVar3 = (int)uVar9;
-    uVar9 = uVar9 & 0xffffffff;
-    iStack_1c = param_1[(longlong)(iVar3 + param_3) >> 1].m_cost;
-    uVar11 = (longlong)param_3;
-    iVar10 = param_3;
+    d_00 = (int)uVar8;
+    uVar8 = uVar8 & 0xffffffff;
+    iStack_1c = pArr[(longlong)(d_00 + h) >> 1].m_cost;
+    uVar9 = (longlong)h;
+    h_00 = h;
     do {
-      uVar8 = (uint)uVar9;
-      piVar4 = &param_1[uVar12].m_cost;
-      iVar2 = param_1[uVar12].m_cost;
+      uVar7 = (uint)uVar8;
+      piVar3 = &pArr[uVar10].m_cost;
+      iVar2 = pArr[uVar10].m_cost;
       while (iStack_1c < iVar2) {
-        uVar8 = (int)uVar9 + 1;
-        uVar9 = (ulonglong)uVar8;
-        piVar4 = piVar4 + 4;
-        uVar12 = uVar12 + 1;
-        iVar2 = *piVar4;
+        uVar7 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar7;
+        piVar3 = piVar3 + 4;
+        uVar10 = uVar10 + 1;
+        iVar2 = *piVar3;
       }
-      piVar4 = &param_1[uVar11].m_cost;
-      iVar2 = param_1[uVar11].m_cost;
+      piVar3 = &pArr[uVar9].m_cost;
+      iVar2 = pArr[uVar9].m_cost;
       while (iVar2 < iStack_1c) {
-        iVar10 = iVar10 + -1;
-        piVar4 = piVar4 + -4;
-        uVar11 = uVar11 - 1;
-        iVar2 = *piVar4;
+        h_00 = h_00 + -1;
+        piVar3 = piVar3 + -4;
+        uVar9 = uVar9 - 1;
+        iVar2 = *piVar3;
       }
-      if ((longlong)uVar11 < (longlong)uVar12) break;
-      if (uVar11 != uVar12) {
-        pTVar1 = param_1 + uVar11;
+      if ((longlong)uVar9 < (longlong)uVar10) break;
+      if (uVar9 != uVar10) {
+        pTVar1 = pArr + uVar9;
         iVar2 = pTVar1->m_pairIndex;
-        iVar5 = pTVar1->m_treeIndexA;
-        iVar6 = pTVar1->m_treeIndexB;
-        iVar7 = pTVar1->m_cost;
-        param_1[uVar11] = param_1[uVar12];
-        pTVar1 = param_1 + uVar12;
+        iVar4 = pTVar1->m_treeIndexA;
+        iVar5 = pTVar1->m_treeIndexB;
+        iVar6 = pTVar1->m_cost;
+        pArr[uVar9] = pArr[uVar10];
+        pTVar1 = pArr + uVar10;
         pTVar1->m_pairIndex = iVar2;
-        pTVar1->m_treeIndexA = iVar5;
-        pTVar1->m_treeIndexB = iVar6;
-        pTVar1->m_cost = iVar7;
+        pTVar1->m_treeIndexA = iVar4;
+        pTVar1->m_treeIndexB = iVar5;
+        pTVar1->m_cost = iVar6;
       }
-      iVar10 = iVar10 + -1;
-      uVar11 = uVar11 - 1;
-      uVar8 = uVar8 + 1;
-      uVar9 = (ulonglong)uVar8;
-      uVar12 = uVar12 + 1;
-    } while ((longlong)uVar12 <= (longlong)uVar11);
-    if (iVar3 < iVar10) {
+      h_00 = h_00 + -1;
+      uVar9 = uVar9 - 1;
+      uVar7 = uVar7 + 1;
+      uVar8 = (ulonglong)uVar7;
+      uVar10 = uVar10 + 1;
+    } while ((longlong)uVar10 <= (longlong)uVar9);
+    if (d_00 < h_00) {
       quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::TreePairState,hkAlgorithm::less<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::TreePairState>_>
-                (param_1,iVar3,iVar10,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar8) {
+    if (h <= (int)uVar7) {
       return;
     }
-    uVar9 = (ulonglong)uVar8;
+    uVar8 = (ulonglong)uVar7;
   } while( true );
 }
 
@@ -168,69 +168,69 @@ quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::Tre
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::TreeState,hkAlgorithm::less<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::TreeState>_>
-          (TreeState *param_1,int param_2,int param_3,
+          (TreeState *pArr,int d,int h,
           less<_public:_void___cdecl_hknpHybridBroadPhaseTaskContext::buildTaskGraph(hknpBodyManager_*,hknpSimulationContext_*,unsigned_char,hkTypedBlockStream<hknpBodyIdPair>_*,hknpTaskGraph_*)_::_7_::TreeState>
-          param_4)
+          cmpLess)
 
 {
   int iVar1;
   TreeState TVar2;
-  int iVar3;
-  int *piVar4;
-  uint uVar5;
+  int d_00;
+  int *piVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  int h_00;
   ulonglong uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
+  ulonglong uVar7;
   int iStackX_c;
   
-  uVar9 = (ulonglong)param_2;
-  uVar6 = uVar9;
+  uVar7 = (ulonglong)d;
+  uVar5 = uVar7;
   do {
-    iVar3 = (int)uVar6;
-    uVar6 = uVar6 & 0xffffffff;
-    iStackX_c = param_1[(longlong)(iVar3 + param_3) >> 1].m_numObjects;
-    uVar8 = (longlong)param_3;
-    iVar7 = param_3;
+    d_00 = (int)uVar5;
+    uVar5 = uVar5 & 0xffffffff;
+    iStackX_c = pArr[(longlong)(d_00 + h) >> 1].m_numObjects;
+    uVar6 = (longlong)h;
+    h_00 = h;
     do {
-      uVar5 = (uint)uVar6;
-      piVar4 = &param_1[uVar9].m_numObjects;
-      iVar1 = param_1[uVar9].m_numObjects;
+      uVar4 = (uint)uVar5;
+      piVar3 = &pArr[uVar7].m_numObjects;
+      iVar1 = pArr[uVar7].m_numObjects;
       while (iStackX_c < iVar1) {
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        piVar4 = piVar4 + 2;
-        uVar9 = uVar9 + 1;
-        iVar1 = *piVar4;
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        piVar3 = piVar3 + 2;
+        uVar7 = uVar7 + 1;
+        iVar1 = *piVar3;
       }
-      piVar4 = &param_1[uVar8].m_numObjects;
-      iVar1 = param_1[uVar8].m_numObjects;
+      piVar3 = &pArr[uVar6].m_numObjects;
+      iVar1 = pArr[uVar6].m_numObjects;
       while (iVar1 < iStackX_c) {
-        iVar7 = iVar7 + -1;
-        piVar4 = piVar4 + -2;
-        uVar8 = uVar8 - 1;
-        iVar1 = *piVar4;
+        h_00 = h_00 + -1;
+        piVar3 = piVar3 + -2;
+        uVar6 = uVar6 - 1;
+        iVar1 = *piVar3;
       }
-      if ((longlong)uVar8 < (longlong)uVar9) break;
-      if (uVar8 != uVar9) {
-        TVar2 = param_1[uVar8];
-        param_1[uVar8] = param_1[uVar9];
-        param_1[uVar9] = TVar2;
+      if ((longlong)uVar6 < (longlong)uVar7) break;
+      if (uVar6 != uVar7) {
+        TVar2 = pArr[uVar6];
+        pArr[uVar6] = pArr[uVar7];
+        pArr[uVar7] = TVar2;
       }
-      iVar7 = iVar7 + -1;
-      uVar8 = uVar8 - 1;
-      uVar5 = uVar5 + 1;
-      uVar6 = (ulonglong)uVar5;
-      uVar9 = uVar9 + 1;
-    } while ((longlong)uVar9 <= (longlong)uVar8);
-    if (iVar3 < iVar7) {
+      h_00 = h_00 + -1;
+      uVar6 = uVar6 - 1;
+      uVar4 = uVar4 + 1;
+      uVar5 = (ulonglong)uVar4;
+      uVar7 = uVar7 + 1;
+    } while ((longlong)uVar7 <= (longlong)uVar6);
+    if (d_00 < h_00) {
       quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::TreeState,hkAlgorithm::less<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::TreeState>_>
-                (param_1,iVar3,iVar7,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar5) {
+    if (h <= (int)uVar4) {
       return;
     }
-    uVar6 = (ulonglong)uVar5;
+    uVar5 = (ulonglong)uVar4;
   } while( true );
 }
 
@@ -240,25 +240,26 @@ quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::Tree
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpHybridBpUpdateTreeTask::process(hknpHybridBpUpdateTreeTask *this,Input *param_1)
+void __thiscall hknpHybridBpUpdateTreeTask::process(hknpHybridBpUpdateTreeTask *this,Input *input)
 
 {
-  int iVar1;
+  int treeIndex;
   hknpHybridBroadPhase *this_00;
   hkMonitorStream *this_01;
   
-  this_01 = param_1->m_monitorStream;
+  this_01 = input->m_monitorStream;
   if (this_01 == (hkMonitorStream *)0x0) {
     this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_01 == (hkMonitorStream *)0x0) goto LAB_143018e49;
   }
   hkMonitorStream::timerBegin(this_01,"TtBroadPhase");
 LAB_143018e49:
-  iVar1 = this->m_treeIndex;
+  treeIndex = this->m_treeIndex;
   this_00 = this->m_context->m_broadPhase;
-  if ((0 < this_00->m_trees[iVar1]->m_numObjects) &&
-     ((this_00->m_isTreeVolatile[iVar1] != false || (this_00->m_isTreeDirty[iVar1] != false)))) {
-    hknpHybridBroadPhase::updateTree(this_00,iVar1,this_00->m_isTreeVolatile[iVar1]);
+  if ((0 < this_00->m_trees[treeIndex]->m_numObjects) &&
+     ((this_00->m_isTreeVolatile[treeIndex] != false || (this_00->m_isTreeDirty[treeIndex] != false)
+      ))) {
+    hknpHybridBroadPhase::updateTree(this_00,treeIndex,this_00->m_isTreeVolatile[treeIndex]);
   }
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
@@ -284,10 +285,10 @@ char * __thiscall hknpHybridBPTreeVsTreeTask::getName(hknpHybridBPTreeVsTreeTask
 
 void __thiscall
 hknpHybridBPTreeVsTreeTask::getDebugAttributes
-          (hknpHybridBPTreeVsTreeTask *this,DebugAttributes *param_1)
+          (hknpHybridBPTreeVsTreeTask *this,DebugAttributes *attributesOut)
 
 {
-  hkStringBuf::printf(&param_1->m_extraInfo,"%i vs %i");
+  hkStringBuf::printf(&attributesOut->m_extraInfo,"%i vs %i");
   return;
 }
 
@@ -297,21 +298,21 @@ hknpHybridBPTreeVsTreeTask::getDebugAttributes
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpHybridBPTreeVsTreeTask::process(hknpHybridBPTreeVsTreeTask *this,Input *param_1)
+void __thiscall hknpHybridBPTreeVsTreeTask::process(hknpHybridBPTreeVsTreeTask *this,Input *input)
 
 {
   int iVar1;
   int iVar2;
   hknpSimulationContext *this_00;
   hknpHybridBroadPhase *phVar3;
-  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> *phVar4;
-  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> *phVar5;
+  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> *treeA;
+  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> *treeB;
   hkMonitorStream *this_01;
-  hknpSimulationThreadContext *phVar6;
-  longlong lVar7;
+  hknpSimulationThreadContext *context;
+  longlong lVar4;
   Writer local_48;
   
-  this_01 = param_1->m_monitorStream;
+  this_01 = input->m_monitorStream;
   if (this_01 == (hkMonitorStream *)0x0) {
     this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_01 == (hkMonitorStream *)0x0) goto LAB_143018bdd;
@@ -320,25 +321,25 @@ void __thiscall hknpHybridBPTreeVsTreeTask::process(hknpHybridBPTreeVsTreeTask *
 LAB_143018bdd:
   this_00 = this->m_context->m_simulationContext;
   phVar3 = this->m_context->m_broadPhase;
-  phVar6 = hknpSimulationContext::allocateThreadContext(this_00);
-  hkBlockStream::init((hkBlockStream *)&this->m_bodyPairsStream,phVar6->m_blockAllocator,
+  context = hknpSimulationContext::allocateThreadContext(this_00);
+  hkBlockStream::init((hkBlockStream *)&this->m_bodyPairsStream,context->m_blockAllocator,
                       "hknpHybridPBTreeVsTreeTask::m_bodyPairsStream");
-  lVar7 = (longlong)(this->m_treePairIndex * 2);
-  iVar1 = *(int *)(*(longlong *)&phVar3->m_collideTreePairs + lVar7 * 4);
-  iVar2 = *(int *)(*(longlong *)&phVar3->m_collideTreePairs + 4 + lVar7 * 4);
+  lVar4 = (longlong)(this->m_treePairIndex * 2);
+  iVar1 = *(int *)(*(longlong *)&phVar3->m_collideTreePairs + lVar4 * 4);
+  iVar2 = *(int *)(*(longlong *)&phVar3->m_collideTreePairs + 4 + lVar4 * 4);
   if ((((phVar3->m_useTreeInFindNewPairs[iVar1] != false) ||
        (phVar3->m_useTreeInFindNewPairs[iVar2] != false)) &&
-      (phVar4 = phVar3->m_trees[iVar1], 0 < phVar4->m_numObjects)) &&
-     (phVar5 = phVar3->m_trees[iVar2], 0 < phVar5->m_numObjects)) {
+      (treeA = phVar3->m_trees[iVar1], 0 < treeA->m_numObjects)) &&
+     (treeB = phVar3->m_trees[iVar2], 0 < treeB->m_numObjects)) {
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_01,"TtQueryTreeVsTree");
     }
     local_48.m_accessSize.member = 0;
     local_48.m_blockStream = (hkBlockStream *)0x0;
     hkBlockStream::Writer::setToEndOfStream
-              (&local_48,phVar6->m_blockAllocator,(hkBlockStream *)&this->m_bodyPairsStream);
+              (&local_48,context->m_blockAllocator,(hkBlockStream *)&this->m_bodyPairsStream);
     hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext>::queryTreeCollision
-              (phVar6,*(hknpCollisionFilter **)&phVar6->m_world->field_0x4d8,phVar4,phVar5,
+              (context,*(hknpCollisionFilter **)&context->m_world->field_0x4d8,treeA,treeB,
                (Writer *)&local_48,
                *(hkAabb24_16_24 **)&this->m_context->m_bodyManager->m_previousAabbs);
     hkBlockStream::Writer::finalize(&local_48);
@@ -346,7 +347,7 @@ LAB_143018bdd:
       hkMonitorStream::timerEnd(this_01,"Et");
     }
   }
-  hknpSimulationContext::freeThreadContext(this_00,phVar6);
+  hknpSimulationContext::freeThreadContext(this_00,context);
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
   }
@@ -372,10 +373,10 @@ hknpHybridBroadphaseFinishQueryTask::getName(hknpHybridBroadphaseFinishQueryTask
 
 void __thiscall
 hknpHybridBroadphaseFinishQueryTask::getDebugAttributes
-          (hknpHybridBroadphaseFinishQueryTask *this,DebugAttributes *param_1)
+          (hknpHybridBroadphaseFinishQueryTask *this,DebugAttributes *attributesOut)
 
 {
-  param_1->m_category = CATEGORY_SYNC;
+  attributesOut->m_category = CATEGORY_SYNC;
   return;
 }
 
@@ -386,58 +387,57 @@ hknpHybridBroadphaseFinishQueryTask::getDebugAttributes
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpHybridBroadphaseFinishQueryTask::process
-          (hknpHybridBroadphaseFinishQueryTask *this,Input *param_1)
+hknpHybridBroadphaseFinishQueryTask::process(hknpHybridBroadphaseFinishQueryTask *this,Input *input)
 
 {
   hknpSimulationContext *this_00;
   longlong lVar1;
   hkMonitorStream *this_01;
-  hknpSimulationThreadContext *phVar2;
-  hknpHybridBroadPhaseTaskContext *phVar3;
-  int iVar4;
-  longlong lVar5;
-  hknpHybridBroadPhase *phVar6;
-  longlong lVar7;
+  hknpSimulationThreadContext *context;
+  hknpHybridBroadPhaseTaskContext *phVar2;
+  int iVar3;
+  longlong lVar4;
+  hknpHybridBroadPhase *phVar5;
+  longlong lVar6;
   
-  this_01 = param_1->m_monitorStream;
+  this_01 = input->m_monitorStream;
   if ((this_01 != (hkMonitorStream *)0x0) ||
      (this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID), this_01 != (hkMonitorStream *)0x0
      )) {
     hkMonitorStream::timerBegin(this_01,"TtBroadPhase");
   }
   this_00 = this->m_context->m_simulationContext;
-  phVar2 = hknpSimulationContext::allocateThreadContext(this_00);
-  iVar4 = 0;
-  phVar3 = this->m_context;
-  phVar6 = phVar3->m_broadPhase;
-  if (0 < phVar6->m_numLayers) {
-    lVar5 = 0;
+  context = hknpSimulationContext::allocateThreadContext(this_00);
+  iVar3 = 0;
+  phVar2 = this->m_context;
+  phVar5 = phVar2->m_broadPhase;
+  if (0 < phVar5->m_numLayers) {
+    lVar4 = 0;
     do {
-      phVar6->m_useTreeInFindNewPairs[lVar5] = false;
-      lVar5 = lVar5 + 1;
-      phVar3 = this->m_context;
-      iVar4 = iVar4 + 1;
-      phVar6 = phVar3->m_broadPhase;
-    } while (iVar4 < phVar6->m_numLayers);
+      phVar5->m_useTreeInFindNewPairs[lVar4] = false;
+      lVar4 = lVar4 + 1;
+      phVar2 = this->m_context;
+      iVar3 = iVar3 + 1;
+      phVar5 = phVar2->m_broadPhase;
+    } while (iVar3 < phVar5->m_numLayers);
   }
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_01,"TtAppendStreams");
-    phVar3 = this->m_context;
+    phVar2 = this->m_context;
   }
-  iVar4 = *(int *)&(phVar3->m_broadPhase->m_collideTreePairs).field_0x8 / 2;
-  lVar5 = (longlong)iVar4;
-  if (0 < iVar4) {
-    lVar7 = 0x78;
+  iVar3 = *(int *)&(phVar2->m_broadPhase->m_collideTreePairs).field_0x8 / 2;
+  lVar4 = (longlong)iVar3;
+  if (0 < iVar3) {
+    lVar6 = 0x78;
     do {
-      lVar1 = *(longlong *)((longlong)this->m_context->m_updateTreeTaskPool + lVar7 + -0x28);
+      lVar1 = *(longlong *)((longlong)this->m_context->m_updateTreeTaskPool + lVar6 + -0x28);
       hkBlockStream::append
-                ((hkBlockStream *)this->m_context->m_newPairsStream,phVar2->m_blockAllocator,
+                ((hkBlockStream *)this->m_context->m_newPairsStream,context->m_blockAllocator,
                  (hkBlockStream *)(lVar1 + 0x20));
-      hkBlockStream::clear((hkBlockStream *)(lVar1 + 0x20),phVar2->m_blockAllocator);
-      lVar7 = lVar7 + 8;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      hkBlockStream::clear((hkBlockStream *)(lVar1 + 0x20),context->m_blockAllocator);
+      lVar6 = lVar6 + 8;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
@@ -448,7 +448,7 @@ hknpHybridBroadphaseFinishQueryTask::process
     hkMonitorStream::timerEnd(this_01,"Et");
     hkMonitorStream::timerEnd(this_01,"Et");
   }
-  hknpSimulationContext::freeThreadContext(this_00,phVar2);
+  hknpSimulationContext::freeThreadContext(this_00,context);
   return;
 }
 
@@ -457,7 +457,7 @@ hknpHybridBroadphaseFinishQueryTask::process
 
 void __thiscall
 hknpHybridBroadphaseFinishUpdateTask::process
-          (hknpHybridBroadphaseFinishUpdateTask *this,Input *param_1)
+          (hknpHybridBroadphaseFinishUpdateTask *this,Input *__formal)
 
 {
   return;
@@ -478,10 +478,10 @@ hknpHybridBroadphaseFinishUpdateTask::getName(hknpHybridBroadphaseFinishUpdateTa
 
 void __thiscall
 hknpHybridBroadphaseFinishUpdateTask::getDebugAttributes
-          (hknpHybridBroadphaseFinishUpdateTask *this,DebugAttributes *param_1)
+          (hknpHybridBroadphaseFinishUpdateTask *this,DebugAttributes *attributesOut)
 
 {
-  param_1->m_category = CATEGORY_SYNC;
+  attributesOut->m_category = CATEGORY_SYNC;
   return;
 }
 
@@ -659,39 +659,39 @@ hknpHybridBroadPhaseTaskContext::~hknpHybridBroadPhaseTaskContext
 
 void __thiscall
 hknpHybridBroadPhaseTaskContext::buildTaskGraph
-          (hknpHybridBroadPhaseTaskContext *this,hknpBodyManager *param_1,
-          hknpSimulationContext *param_2,uchar param_3,hkTypedBlockStream<hknpBodyIdPair> *param_4,
-          hknpTaskGraph *param_5)
+          (hknpHybridBroadPhaseTaskContext *this,hknpBodyManager *bodyManager,
+          hknpSimulationContext *simulationContext,uchar mask,
+          hkTypedBlockStream<hknpBodyIdPair> *newPairsStream,hknpTaskGraph *taskGraphOut)
 
 {
   TreePairState *pTVar1;
-  longlong *plVar2;
-  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *phVar3;
-  ushort uVar4;
-  int iVar5;
-  int iVar6;
-  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> *phVar7;
-  undefined2 uVar8;
-  undefined2 uVar9;
+  longlong *array;
+  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *array_00;
+  ushort uVar2;
+  int iVar3;
+  int iVar4;
+  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> *phVar5;
+  undefined2 uVar6;
+  undefined2 uVar7;
   undefined8 this_00;
-  hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> hVar10;
+  hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> hVar8;
   undefined6 extraout_var;
-  hkMemoryAllocator *phVar11;
+  hkMemoryAllocator *phVar9;
   undefined6 extraout_var_00;
-  ulonglong uVar12;
-  ushort uVar13;
-  ushort *puVar14;
-  hknpTaskGraph *phVar15;
+  ulonglong uVar10;
+  ushort uVar11;
+  ushort *puVar12;
+  hknpTaskGraph *phVar13;
   hknpTaskGraph *this_01;
-  uint uVar16;
-  longlong lVar17;
-  int *piVar18;
+  uint uVar14;
+  longlong lVar15;
+  int *piVar16;
+  int iVar17;
+  int iVar18;
   int iVar19;
-  int iVar20;
-  int iVar21;
-  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> **pphVar22;
-  TreeState *pTVar23;
-  hknpHybridBroadPhase *phVar24;
+  hknpHybridAabbTree<hknpBodyId,unsigned_int,hkAabb16ext> **pphVar20;
+  TreeState *pTVar21;
+  hknpHybridBroadPhase *phVar22;
   undefined1 auStack_1f8 [32];
   undefined1 local_1d8 [8];
   undefined1 local_1d0 [16];
@@ -705,231 +705,231 @@ hknpHybridBroadPhaseTaskContext::buildTaskGraph
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_1f8;
-  phVar24 = this->m_broadPhase;
-  this->m_simulationContext = param_2;
-  this->m_bodyManager = param_1;
-  this->m_newPairsStream = param_4;
-  uVar13 = (param_5->m_taskIds).m_preCollideId.m_value;
+  phVar22 = this->m_broadPhase;
+  this->m_simulationContext = simulationContext;
+  this->m_bodyManager = bodyManager;
+  this->m_newPairsStream = newPairsStream;
+  uVar11 = (taskGraphOut->m_taskIds).m_preCollideId.m_value;
   local_1d8[0] = (less<_public:_void___cdecl_hknpHybridBroadPhaseTaskContext::buildTaskGraph(hknpBodyManager_*,hknpSimulationContext_*,unsigned_char,hkTypedBlockStream<hknpBodyIdPair>_*,hknpTaskGraph_*)_::_7_::TreeState>
-                  )param_3;
-  local_1d0._8_8_ = param_5;
+                  )mask;
+  local_1d0._8_8_ = taskGraphOut;
   local_1c0 = this;
-  local_1b0 = phVar24;
-  if (phVar24->m_minDirtyBodiesBit <= phVar24->m_maxDirtyBodiesBit) {
-    hVar10 = hkTaskGraph::addTask
-                       ((hkTaskGraph *)param_5,(hkTask *)(local_1d8 + 4),
-                        (Enum)this->m_updateDirtyBodiesTask);
-    uVar4 = (param_5->m_taskIds).m_preCollideId.m_value;
-    uVar13 = *(ushort *)CONCAT62(extraout_var,hVar10.m_value);
-    if ((uVar4 != 0xffff) && (uVar13 != 0xffff)) {
-      phVar11 = hkMemHeapAllocator();
-      uVar16 = (uint)param_5->_padding_;
-      if (uVar16 == (*(uint *)((longlong)&param_5->_padding_ + 4) & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar11,&param_5->_padding_,4);
-        uVar16 = (uint)param_5->_padding_;
+  local_1b0 = phVar22;
+  if (phVar22->m_minDirtyBodiesBit <= phVar22->m_maxDirtyBodiesBit) {
+    hVar8 = hkTaskGraph::addTask
+                      ((hkTaskGraph *)taskGraphOut,(hkTask *)(local_1d8 + 4),
+                       (Enum)this->m_updateDirtyBodiesTask);
+    uVar2 = (taskGraphOut->m_taskIds).m_preCollideId.m_value;
+    uVar11 = *(ushort *)CONCAT62(extraout_var,hVar8.m_value);
+    if ((uVar2 != 0xffff) && (uVar11 != 0xffff)) {
+      phVar9 = hkMemHeapAllocator();
+      uVar14 = (uint)taskGraphOut->_padding_;
+      if (uVar14 == (*(uint *)((longlong)&taskGraphOut->_padding_ + 4) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar9,&taskGraphOut->_padding_,4);
+        uVar14 = (uint)taskGraphOut->_padding_;
       }
-      puVar14 = (ushort *)(param_5->_padding_ + (longlong)(int)uVar16 * 4);
-      *(uint *)&param_5->_padding_ = uVar16 + 1;
-      *puVar14 = uVar4;
-      puVar14[1] = uVar13;
+      puVar12 = (ushort *)(taskGraphOut->_padding_ + (longlong)(int)uVar14 * 4);
+      *(uint *)&taskGraphOut->_padding_ = uVar14 + 1;
+      *puVar12 = uVar2;
+      puVar12[1] = uVar11;
     }
   }
-  hVar10 = hkTaskGraph::addTask
-                     ((hkTaskGraph *)param_5,(hkTask *)(local_1d8 + 4),
-                      (Enum)this->m_finishUpdateTask);
-  uVar4 = *(ushort *)CONCAT62(extraout_var_00,hVar10.m_value);
-  if ((uVar13 != 0xffff) && (uVar4 != 0xffff)) {
-    phVar11 = hkMemHeapAllocator();
-    uVar16 = (uint)param_5->_padding_;
-    if (uVar16 == (*(uint *)((longlong)&param_5->_padding_ + 4) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar11,&param_5->_padding_,4);
-      uVar16 = (uint)param_5->_padding_;
+  hVar8 = hkTaskGraph::addTask
+                    ((hkTaskGraph *)taskGraphOut,(hkTask *)(local_1d8 + 4),
+                     (Enum)this->m_finishUpdateTask);
+  uVar2 = *(ushort *)CONCAT62(extraout_var_00,hVar8.m_value);
+  if ((uVar11 != 0xffff) && (uVar2 != 0xffff)) {
+    phVar9 = hkMemHeapAllocator();
+    uVar14 = (uint)taskGraphOut->_padding_;
+    if (uVar14 == (*(uint *)((longlong)&taskGraphOut->_padding_ + 4) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar9,&taskGraphOut->_padding_,4);
+      uVar14 = (uint)taskGraphOut->_padding_;
     }
-    puVar14 = (ushort *)(param_5->_padding_ + (longlong)(int)uVar16 * 4);
-    *(uint *)&param_5->_padding_ = uVar16 + 1;
-    *puVar14 = uVar13;
-    puVar14[1] = uVar4;
+    puVar12 = (ushort *)(taskGraphOut->_padding_ + (longlong)(int)uVar14 * 4);
+    *(uint *)&taskGraphOut->_padding_ = uVar14 + 1;
+    *puVar12 = uVar11;
+    puVar12[1] = uVar2;
   }
-  (param_5->m_taskIds).m_broadPhaseUpdateFinishedId.m_value = uVar4;
-  uVar16 = phVar24->m_numLayers;
-  iVar21 = 0;
-  local_168 = 0;
+  (taskGraphOut->m_taskIds).m_broadPhaseUpdateFinishedId.m_value = uVar2;
+  uVar14 = phVar22->m_numLayers;
   iVar19 = 0;
-  if (0 < (int)uVar16) {
-    lVar17 = 0;
-    puVar14 = local_48;
-    for (uVar12 = (ulonglong)uVar16; uVar12 != 0; uVar12 = uVar12 - 1) {
-      *puVar14 = 0xffff;
-      puVar14 = puVar14 + 1;
+  local_168 = 0;
+  iVar17 = 0;
+  if (0 < (int)uVar14) {
+    lVar15 = 0;
+    puVar12 = local_48;
+    for (uVar10 = (ulonglong)uVar14; uVar10 != 0; uVar10 = uVar10 - 1) {
+      *puVar12 = 0xffff;
+      puVar12 = puVar12 + 1;
     }
-    pphVar22 = phVar24->m_trees;
+    pphVar20 = phVar22->m_trees;
     do {
-      if (((phVar24->m_broadPhaseFilterMasks[lVar17] & param_3) != 0) &&
-         (((uVar13 != 0xffff || (phVar24->m_isTreeVolatile[lVar17] != false)) ||
-          (phVar24->m_isTreeDirty[lVar17] != false)))) {
-        local_168 = iVar21 + 1;
-        phVar7 = *pphVar22;
-        local_1a8[iVar21].m_treeIndex = iVar19;
-        local_1a8[iVar21].m_numObjects = phVar7->m_numObjects;
-        iVar21 = local_168;
+      if (((phVar22->m_broadPhaseFilterMasks[lVar15] & mask) != 0) &&
+         (((uVar11 != 0xffff || (phVar22->m_isTreeVolatile[lVar15] != false)) ||
+          (phVar22->m_isTreeDirty[lVar15] != false)))) {
+        local_168 = iVar19 + 1;
+        phVar5 = *pphVar20;
+        local_1a8[iVar19].m_treeIndex = iVar17;
+        local_1a8[iVar19].m_numObjects = phVar5->m_numObjects;
+        iVar19 = local_168;
       }
-      iVar19 = iVar19 + 1;
-      lVar17 = lVar17 + 1;
-      pphVar22 = pphVar22 + 1;
-    } while (iVar19 < (int)uVar16);
-    if (1 < iVar21) {
+      iVar17 = iVar17 + 1;
+      lVar15 = lVar15 + 1;
+      pphVar20 = pphVar20 + 1;
+    } while (iVar17 < (int)uVar14);
+    if (1 < iVar19) {
       hkAlgorithm::
       quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::TreeState,hkAlgorithm::less<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l7::TreeState>_>
-                (local_1a8,0,iVar21 + -1,local_1d8[0]);
-      iVar21 = local_168;
+                (local_1a8,0,iVar19 + -1,local_1d8[0]);
+      iVar19 = local_168;
     }
   }
   this_00 = local_1d0._8_8_;
-  pTVar23 = local_1a8;
-  if (local_1a8 != local_1a8 + iVar21) {
-    plVar2 = (longlong *)(local_1d0._8_8_ + 0x1a8);
+  pTVar21 = local_1a8;
+  if (local_1a8 != local_1a8 + iVar19) {
+    array = (longlong *)(local_1d0._8_8_ + 0x1a8);
     do {
       hkTaskGraph::addTask
                 ((hkTaskGraph *)this_00,(hkTask *)(local_1d8 + 4),
-                 (Enum)local_1c0->m_updateTreeTaskPool[pTVar23->m_treeIndex]);
-      uVar8 = local_1d8._4_2_;
-      local_48[pTVar23->m_treeIndex] = local_1d8._4_2_;
-      if ((uVar13 != 0xffff) && (local_1d8._4_2_ != 0xffff)) {
-        phVar11 = hkMemHeapAllocator();
-        uVar16 = (uint)*(longlong *)(this_00 + 0x1b0);
-        if (uVar16 == (*(uint *)((longlong)(this_00 + 0x1b0) + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar11,plVar2,4);
-          uVar16 = (uint)*(longlong *)(this_00 + 0x1b0);
+                 (Enum)local_1c0->m_updateTreeTaskPool[pTVar21->m_treeIndex]);
+      uVar6 = local_1d8._4_2_;
+      local_48[pTVar21->m_treeIndex] = local_1d8._4_2_;
+      if ((uVar11 != 0xffff) && (local_1d8._4_2_ != 0xffff)) {
+        phVar9 = hkMemHeapAllocator();
+        uVar14 = (uint)*(longlong *)(this_00 + 0x1b0);
+        if (uVar14 == (*(uint *)((longlong)(this_00 + 0x1b0) + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar9,array,4);
+          uVar14 = (uint)*(longlong *)(this_00 + 0x1b0);
         }
-        puVar14 = (ushort *)(*plVar2 + (longlong)(int)uVar16 * 4);
-        *(uint *)(this_00 + 0x1b0) = uVar16 + 1;
-        *puVar14 = uVar13;
-        puVar14[1] = uVar8;
+        puVar12 = (ushort *)(*array + (longlong)(int)uVar14 * 4);
+        *(uint *)(this_00 + 0x1b0) = uVar14 + 1;
+        *puVar12 = uVar11;
+        puVar12[1] = uVar6;
       }
-      uVar8 = local_1d8._4_2_;
-      phVar11 = hkMemHeapAllocator();
-      uVar16 = (uint)*(longlong *)(this_00 + 0x1b0);
-      if (uVar16 == (*(uint *)((longlong)(this_00 + 0x1b0) + 4) & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar11,plVar2,4);
-        uVar16 = (uint)*(longlong *)(this_00 + 0x1b0);
+      uVar6 = local_1d8._4_2_;
+      phVar9 = hkMemHeapAllocator();
+      uVar14 = (uint)*(longlong *)(this_00 + 0x1b0);
+      if (uVar14 == (*(uint *)((longlong)(this_00 + 0x1b0) + 4) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar9,array,4);
+        uVar14 = (uint)*(longlong *)(this_00 + 0x1b0);
       }
-      pTVar23 = pTVar23 + 1;
-      puVar14 = (ushort *)(*plVar2 + (longlong)(int)uVar16 * 4);
-      *(uint *)(this_00 + 0x1b0) = uVar16 + 1;
-      *puVar14 = uVar8;
-      puVar14[1] = uVar4;
-      phVar24 = local_1b0;
-    } while (pTVar23 != local_1a8 + iVar21);
+      pTVar21 = pTVar21 + 1;
+      puVar12 = (ushort *)(*array + (longlong)(int)uVar14 * 4);
+      *(uint *)(this_00 + 0x1b0) = uVar14 + 1;
+      *puVar12 = uVar6;
+      puVar12[1] = uVar2;
+      phVar22 = local_1b0;
+    } while (pTVar21 != local_1a8 + iVar19);
   }
-  phVar15 = (hknpTaskGraph *)local_1d0._8_8_;
-  iVar21 = 0;
+  phVar13 = (hknpTaskGraph *)local_1d0._8_8_;
+  iVar19 = 0;
   hkTaskGraph::addTask
             ((hkTaskGraph *)local_1d0._8_8_,(hkTask *)local_1d0,(Enum)local_1c0->m_finishQueryTask);
-  iVar20 = 0;
-  (((SimulationTaskIds *)((longlong)phVar15 + 0x208))->m_broadPhaseFindNewPairsFinishedId).m_value =
+  iVar18 = 0;
+  (((SimulationTaskIds *)((longlong)phVar13 + 0x208))->m_broadPhaseFindNewPairsFinishedId).m_value =
        local_1d0._0_2_;
   local_58 = 0;
-  iVar19 = *(int *)&(phVar24->m_collideTreePairs).field_0x8 / 2;
-  if (0 < iVar19) {
-    piVar18 = *(int **)&phVar24->m_collideTreePairs;
+  iVar17 = *(int *)&(phVar22->m_collideTreePairs).field_0x8 / 2;
+  if (0 < iVar17) {
+    piVar16 = *(int **)&phVar22->m_collideTreePairs;
     do {
-      iVar5 = *piVar18;
-      iVar6 = piVar18[1];
-      if (((phVar24->m_broadPhaseFilterMasks[iVar5] & (byte)local_1d8[0]) != 0) &&
-         ((phVar24->m_broadPhaseFilterMasks[iVar6] & (byte)local_1d8[0]) != 0)) {
-        local_58 = iVar21 + 1;
-        local_158[iVar21].m_pairIndex = iVar20;
-        local_158[iVar21].m_treeIndexA = iVar5;
-        local_158[iVar21].m_treeIndexB = iVar6;
-        local_158[iVar21].m_cost =
-             phVar24->m_trees[iVar6]->m_numObjects + phVar24->m_trees[iVar5]->m_numObjects;
-        iVar21 = local_58;
+      iVar3 = *piVar16;
+      iVar4 = piVar16[1];
+      if (((phVar22->m_broadPhaseFilterMasks[iVar3] & (byte)local_1d8[0]) != 0) &&
+         ((phVar22->m_broadPhaseFilterMasks[iVar4] & (byte)local_1d8[0]) != 0)) {
+        local_58 = iVar19 + 1;
+        local_158[iVar19].m_pairIndex = iVar18;
+        local_158[iVar19].m_treeIndexA = iVar3;
+        local_158[iVar19].m_treeIndexB = iVar4;
+        local_158[iVar19].m_cost =
+             phVar22->m_trees[iVar4]->m_numObjects + phVar22->m_trees[iVar3]->m_numObjects;
+        iVar19 = local_58;
       }
-      iVar20 = iVar20 + 1;
-      piVar18 = piVar18 + 2;
-    } while (iVar20 < iVar19);
-    phVar15 = (hknpTaskGraph *)local_1d0._8_8_;
-    if (1 < iVar21) {
+      iVar18 = iVar18 + 1;
+      piVar16 = piVar16 + 2;
+    } while (iVar18 < iVar17);
+    phVar13 = (hknpTaskGraph *)local_1d0._8_8_;
+    if (1 < iVar19) {
       hkAlgorithm::
       quickSortRecursive<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::TreePairState,hkAlgorithm::less<_hknpHybridBroadPhaseTaskContext::buildTaskGraph_::__l20::TreePairState>_>
-                (local_158,0,iVar21 + -1,
+                (local_158,0,iVar19 + -1,
                  (less<_public:_void___cdecl_hknpHybridBroadPhaseTaskContext::buildTaskGraph(hknpBodyManager_*,hknpSimulationContext_*,unsigned_char,hkTypedBlockStream<hknpBodyIdPair>_*,hknpTaskGraph_*)_::_20_::TreePairState>
                   )local_1d8[0]);
-      phVar15 = (hknpTaskGraph *)local_1d0._8_8_;
-      iVar21 = local_58;
+      phVar13 = (hknpTaskGraph *)local_1d0._8_8_;
+      iVar19 = local_58;
     }
   }
-  if (local_158 != local_158 + iVar21) {
-    phVar3 = (hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
-             &phVar15->_padding_;
-    this_01 = phVar15;
-    piVar18 = &local_158[0].m_treeIndexA;
+  if (local_158 != local_158 + iVar19) {
+    array_00 = (hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *)
+               &phVar13->_padding_;
+    this_01 = phVar13;
+    piVar16 = &local_158[0].m_treeIndexA;
     do {
       hkTaskGraph::addTask
                 ((hkTaskGraph *)this_01,(hkTask *)local_1d8,
                  (Enum)local_1c0->m_treeVsTreeTaskPool
-                       [((TreePairState *)(piVar18 + -1))->m_pairIndex]);
-      uVar8 = local_1d8._0_2_;
-      iVar19 = *piVar18;
-      uVar4 = local_48[iVar19];
-      if ((uVar4 != 0xffff) && (local_1d8._0_2_ != 0xffff)) {
-        phVar11 = hkMemHeapAllocator();
-        uVar16 = (uint)phVar15->_padding_;
-        if (uVar16 == (*(uint *)((longlong)&phVar15->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar11,phVar3,4);
-          uVar16 = (uint)phVar15->_padding_;
+                       [((TreePairState *)(piVar16 + -1))->m_pairIndex]);
+      uVar6 = local_1d8._0_2_;
+      iVar17 = *piVar16;
+      uVar2 = local_48[iVar17];
+      if ((uVar2 != 0xffff) && (local_1d8._0_2_ != 0xffff)) {
+        phVar9 = hkMemHeapAllocator();
+        uVar14 = (uint)phVar13->_padding_;
+        if (uVar14 == (*(uint *)((longlong)&phVar13->_padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar9,array_00,4);
+          uVar14 = (uint)phVar13->_padding_;
         }
-        puVar14 = (ushort *)(phVar3->_padding_ + (longlong)(int)uVar16 * 4);
-        *(uint *)&phVar15->_padding_ = uVar16 + 1;
-        *puVar14 = uVar4;
-        puVar14[1] = uVar8;
-        iVar19 = *piVar18;
+        puVar12 = (ushort *)(array_00->_padding_ + (longlong)(int)uVar14 * 4);
+        *(uint *)&phVar13->_padding_ = uVar14 + 1;
+        *puVar12 = uVar2;
+        puVar12[1] = uVar6;
+        iVar17 = *piVar16;
       }
-      uVar8 = local_1d8._0_2_;
-      if (((iVar19 != piVar18[1]) && (uVar4 = local_48[piVar18[1]], uVar4 != 0xffff)) &&
+      uVar6 = local_1d8._0_2_;
+      if (((iVar17 != piVar16[1]) && (uVar2 = local_48[piVar16[1]], uVar2 != 0xffff)) &&
          (local_1d8._0_2_ != 0xffff)) {
-        phVar11 = hkMemHeapAllocator();
-        uVar16 = (uint)phVar15->_padding_;
-        if (uVar16 == (*(uint *)((longlong)&phVar15->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar11,phVar3,4);
-          uVar16 = (uint)phVar15->_padding_;
+        phVar9 = hkMemHeapAllocator();
+        uVar14 = (uint)phVar13->_padding_;
+        if (uVar14 == (*(uint *)((longlong)&phVar13->_padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar9,array_00,4);
+          uVar14 = (uint)phVar13->_padding_;
         }
-        puVar14 = (ushort *)(phVar3->_padding_ + (longlong)(int)uVar16 * 4);
-        *(uint *)&phVar15->_padding_ = uVar16 + 1;
-        *puVar14 = uVar4;
-        puVar14[1] = uVar8;
-        iVar19 = *piVar18;
+        puVar12 = (ushort *)(array_00->_padding_ + (longlong)(int)uVar14 * 4);
+        *(uint *)&phVar13->_padding_ = uVar14 + 1;
+        *puVar12 = uVar2;
+        puVar12[1] = uVar6;
+        iVar17 = *piVar16;
       }
-      uVar8 = local_1d8._0_2_;
-      if (((local_48[iVar19] == 0xffff) && (local_48[piVar18[1]] == 0xffff)) &&
-         ((uVar13 != 0xffff && (local_1d8._0_2_ != 0xffff)))) {
-        phVar11 = hkMemHeapAllocator();
-        uVar16 = (uint)phVar15->_padding_;
-        if (uVar16 == (*(uint *)((longlong)&phVar15->_padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar11,phVar3,4);
-          uVar16 = (uint)phVar15->_padding_;
+      uVar6 = local_1d8._0_2_;
+      if (((local_48[iVar17] == 0xffff) && (local_48[piVar16[1]] == 0xffff)) &&
+         ((uVar11 != 0xffff && (local_1d8._0_2_ != 0xffff)))) {
+        phVar9 = hkMemHeapAllocator();
+        uVar14 = (uint)phVar13->_padding_;
+        if (uVar14 == (*(uint *)((longlong)&phVar13->_padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar9,array_00,4);
+          uVar14 = (uint)phVar13->_padding_;
         }
-        puVar14 = (ushort *)(phVar3->_padding_ + (longlong)(int)uVar16 * 4);
-        *(uint *)&phVar15->_padding_ = uVar16 + 1;
-        *puVar14 = uVar13;
-        puVar14[1] = uVar8;
+        puVar12 = (ushort *)(array_00->_padding_ + (longlong)(int)uVar14 * 4);
+        *(uint *)&phVar13->_padding_ = uVar14 + 1;
+        *puVar12 = uVar11;
+        puVar12[1] = uVar6;
       }
-      uVar9 = local_1d0._0_2_;
-      uVar8 = local_1d8._0_2_;
-      phVar11 = hkMemHeapAllocator();
-      uVar16 = (uint)phVar15->_padding_;
-      if (uVar16 == (*(uint *)((longlong)&phVar15->_padding_ + 4) & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar11,phVar3,4);
-        uVar16 = (uint)phVar15->_padding_;
+      uVar7 = local_1d0._0_2_;
+      uVar6 = local_1d8._0_2_;
+      phVar9 = hkMemHeapAllocator();
+      uVar14 = (uint)phVar13->_padding_;
+      if (uVar14 == (*(uint *)((longlong)&phVar13->_padding_ + 4) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar9,array_00,4);
+        uVar14 = (uint)phVar13->_padding_;
       }
-      puVar14 = (ushort *)(phVar3->_padding_ + (longlong)(int)uVar16 * 4);
-      *(uint *)&phVar15->_padding_ = uVar16 + 1;
-      pTVar1 = (TreePairState *)(piVar18 + 3);
-      *puVar14 = uVar8;
-      puVar14[1] = uVar9;
+      puVar12 = (ushort *)(array_00->_padding_ + (longlong)(int)uVar14 * 4);
+      *(uint *)&phVar13->_padding_ = uVar14 + 1;
+      pTVar1 = (TreePairState *)(piVar16 + 3);
+      *puVar12 = uVar6;
+      puVar12[1] = uVar7;
       this_01 = (hknpTaskGraph *)local_1d0._8_8_;
-      piVar18 = piVar18 + 4;
-    } while (pTVar1 != local_158 + iVar21);
+      piVar16 = piVar16 + 4;
+    } while (pTVar1 != local_158 + iVar19);
   }
   return;
 }

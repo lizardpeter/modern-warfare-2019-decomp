@@ -34,12 +34,12 @@ hclBoneSpaceTransferSimulationOperator::~hclBoneSpaceTransferSimulationOperator
 
 void __thiscall
 hclBoneSpaceTransferSimulationOperator::execute
-          (hclBoneSpaceTransferSimulationOperator *this,hclOperatorExecutionData *param_1)
+          (hclBoneSpaceTransferSimulationOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)
@@ -68,8 +68,8 @@ hclBoneSpaceTransferSimulationOperator::execute
 
 void __thiscall
 hclBoneSpaceTransferSimulationOperator::executeCpu
-          (hclBoneSpaceTransferSimulationOperator *this,hclBuffer *param_1,hclBuffer *param_2,
-          hclBuffer *param_3,hclBuffer *param_4)
+          (hclBoneSpaceTransferSimulationOperator *this,hclBuffer *prevInputBuffer,
+          hclBuffer *currInputBuffer,hclBuffer *prevOuputBuffer,hclBuffer *currOutputBuffer)
 
 {
   hkMonitorStream *this_00;
@@ -79,57 +79,57 @@ hclBoneSpaceTransferSimulationOperator::executeCpu
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtBone-Space Transfer Simulation");
   }
-  bVar1 = (byte)(param_4->m_positions).m_flags & 1;
+  bVar1 = (byte)(currOutputBuffer->m_positions).m_flags & 1;
   if ((int)this->_padding_ < 1) {
     if (bVar1 == 0) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedP,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
                 ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockUnpackedP *)this->_padding_,
-                 param_2,param_4);
+                 currInputBuffer,currOutputBuffer);
     }
     else {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedP,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
                 ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockUnpackedP *)this->_padding_,
-                 param_2,param_4);
+                 currInputBuffer,currOutputBuffer);
     }
-    if (((param_3->m_positions).m_flags & 1) == 0) {
+    if (((prevOuputBuffer->m_positions).m_flags & 1) == 0) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedP,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
                 ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockUnpackedP *)this->_padding_,
-                 param_1,param_3);
+                 prevInputBuffer,prevOuputBuffer);
     }
     else {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockUnpackedP,hclNSBoneSpaceDeformer::UnpackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
                 ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockUnpackedP *)this->_padding_,
-                 param_1,param_3);
+                 prevInputBuffer,prevOuputBuffer);
     }
   }
   else {
     if (bVar1 == 0) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockP,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,param_2,
-                 param_4);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,
+                 currInputBuffer,currOutputBuffer);
     }
     else {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockP,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,param_2,
-                 param_4);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,
+                 currInputBuffer,currOutputBuffer);
     }
-    if (((param_3->m_positions).m_flags & 1) == 0) {
+    if (((prevOuputBuffer->m_positions).m_flags & 1) == 0) {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockP,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::FloatComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,param_1,
-                 param_3);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,
+                 prevInputBuffer,prevOuputBuffer);
     }
     else {
       hclBoneSpaceMeshMeshDeformOperator::
       _executeCpu<hclBoneSpaceDeformer::LocalBlockP,hclNSBoneSpaceDeformer::PackedBlockData,hclNSBoneSpaceDeformer::SIMDComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent,hclNSBoneSpaceDeformer::IgnoreComponent>
-                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,param_1,
-                 param_3);
+                ((hclBoneSpaceMeshMeshDeformOperator *)this,(LocalBlockP *)this->_padding_,
+                 prevInputBuffer,prevOuputBuffer);
     }
   }
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -143,18 +143,18 @@ hclBoneSpaceTransferSimulationOperator::executeCpu
 
 void __thiscall
 hclBoneSpaceTransferSimulationOperator::getBufferUsage
-          (hclBoneSpaceTransferSimulationOperator *this,hclBufferUsageTracker *param_1)
+          (hclBoneSpaceTransferSimulationOperator *this,hclBufferUsageTracker *tracker)
 
 {
-  hclBufferUsageTracker::flagTrianglesRead(param_1,(uint)this->_padding_);
-  hclBufferUsageTracker::flagAllVerticesRead(param_1,(uint)this->_padding_,COMPONENT_POSITION);
+  hclBufferUsageTracker::flagTrianglesRead(tracker,(uint)this->_padding_);
+  hclBufferUsageTracker::flagAllVerticesRead(tracker,(uint)this->_padding_,COMPONENT_POSITION);
   hclBoneSpaceDeformer::flagVerticesWritten
-            ((hclBoneSpaceDeformer *)&this->_padding_,param_1,
+            ((hclBoneSpaceDeformer *)&this->_padding_,tracker,
              *(uint *)((longlong)&this->_padding_ + 4),COMPONENT_POSITION);
-  hclBufferUsageTracker::flagTrianglesRead(param_1,this->m_inputBufferPrevIdx);
-  hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_inputBufferPrevIdx,COMPONENT_POSITION);
+  hclBufferUsageTracker::flagTrianglesRead(tracker,this->m_inputBufferPrevIdx);
+  hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_inputBufferPrevIdx,COMPONENT_POSITION);
   hclBoneSpaceDeformer::flagVerticesWritten
-            ((hclBoneSpaceDeformer *)&this->_padding_,param_1,this->m_outputBufferPrevIdx,
+            ((hclBoneSpaceDeformer *)&this->_padding_,tracker,this->m_outputBufferPrevIdx,
              COMPONENT_POSITION);
   return;
 }

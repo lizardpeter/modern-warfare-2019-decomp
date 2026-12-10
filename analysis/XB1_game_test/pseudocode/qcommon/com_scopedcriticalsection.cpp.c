@@ -4,13 +4,13 @@
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Sys_GetCriticalSectionName(CriticalSection param_1)
+char * __cdecl Sys_GetCriticalSectionName(CriticalSection critSect)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar1 = (uint)CONCAT71(in_register_00000009,critSect);
   if (0x73 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_scopedcriticalsection.cpp"
@@ -30,7 +30,7 @@ char * __cdecl Sys_GetCriticalSectionName(CriticalSection param_1)
 
 ScopedCriticalSection * __thiscall
 ScopedCriticalSection::ScopedCriticalSection
-          (ScopedCriticalSection *this,CriticalSection param_1,ScopedCriticalSectionType param_2)
+          (ScopedCriticalSection *this,CriticalSection s,ScopedCriticalSectionType type)
 
 {
   bool bVar1;
@@ -40,22 +40,22 @@ ScopedCriticalSection::ScopedCriticalSection
   int iVar4;
   undefined7 in_register_00000081;
   
-  uVar3 = (undefined4)CONCAT71(in_register_00000011,param_1);
+  uVar3 = (undefined4)CONCAT71(in_register_00000011,s);
   this->_s = (char)uVar3;
   this->field_0x1 = (char)((uint)uVar3 >> 8);
   this->_padding_ = (short)((uint)uVar3 >> 0x10);
   this->_isScopedRelease = false;
-  iVar4 = (int)CONCAT71(in_register_00000081,param_2);
+  iVar4 = (int)CONCAT71(in_register_00000081,type);
   if (iVar4 == 0) {
-    Sys_EnterCriticalSection(param_1);
+    Sys_EnterCriticalSection(s);
     bVar1 = true;
   }
   else if (iVar4 == 3) {
-    bVar1 = Sys_TryEnterCriticalSection(param_1);
+    bVar1 = Sys_TryEnterCriticalSection(s);
   }
   else {
     if (iVar4 == 2) {
-      Sys_LeaveCriticalSection(param_1);
+      Sys_LeaveCriticalSection(s);
       this->_isScopedRelease = true;
     }
     bVar1 = false;
@@ -79,24 +79,24 @@ ScopedCriticalSection::ScopedCriticalSection
 void __thiscall ScopedCriticalSection::~ScopedCriticalSection(ScopedCriticalSection *this)
 
 {
-  undefined1 uVar1;
-  undefined1 uVar2;
-  ulonglong uVar3;
+  undefined1 critSect;
+  undefined1 critSect_00;
+  ulonglong uVar1;
   
-  uVar3 = (ulonglong)_tls_index;
-  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x2a8) != 0) {
+  uVar1 = (ulonglong)_tls_index;
+  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x2a8) != 0) {
     if (this->_hasOwnership == false) {
       if (this->_isScopedRelease != false) {
-        uVar2 = this->_s;
-        Sys_EnterCriticalSection(uVar2);
+        critSect_00 = this->_s;
+        Sys_EnterCriticalSection(critSect_00);
       }
     }
     else if (this->_isScopedRelease == false) {
-      uVar1 = this->_s;
-      Sys_LeaveCriticalSection(uVar1);
+      critSect = this->_s;
+      Sys_LeaveCriticalSection(critSect);
     }
     if (*(ScopedCriticalSection **)
-         (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x2a8) != this) {
+         (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x2a8) != this) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_scopedcriticalsection.cpp"
                          ,0x206,ASSERT_TYPE_ASSERT,"(s_topCritSect == this)","%s");
@@ -116,16 +116,16 @@ void __thiscall ScopedCriticalSection::~ScopedCriticalSection(ScopedCriticalSect
 void __thiscall ScopedCriticalSection::LeaveCritSect(ScopedCriticalSection *this)
 
 {
-  undefined1 uVar1;
+  undefined1 critSect;
   
   if (this->_hasOwnership == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_scopedcriticalsection.cpp"
                        ,0x20d,ASSERT_TYPE_ASSERT,"(_hasOwnership)","%s");
   }
-  uVar1 = this->_s;
+  critSect = this->_s;
   this->_hasOwnership = false;
-  Sys_LeaveCriticalSection(uVar1);
+  Sys_LeaveCriticalSection(critSect);
   return;
 }
 
@@ -137,16 +137,16 @@ void __thiscall ScopedCriticalSection::LeaveCritSect(ScopedCriticalSection *this
 void __thiscall ScopedCriticalSection::EnterCritSect(ScopedCriticalSection *this)
 
 {
-  undefined1 uVar1;
+  undefined1 critSect;
   
   if (this->_hasOwnership != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_scopedcriticalsection.cpp"
                        ,0x214,ASSERT_TYPE_ASSERT,"(!_hasOwnership)","%s");
   }
-  uVar1 = this->_s;
+  critSect = this->_s;
   this->_hasOwnership = true;
-  Sys_EnterCriticalSection(uVar1);
+  Sys_EnterCriticalSection(critSect);
   return;
 }
 
@@ -158,18 +158,18 @@ void __thiscall ScopedCriticalSection::EnterCritSect(ScopedCriticalSection *this
 bool __thiscall ScopedCriticalSection::TryEnterCritSect(ScopedCriticalSection *this)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
+  undefined1 critSect;
+  bool bVar1;
   
   if (this->_hasOwnership != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_scopedcriticalsection.cpp"
                        ,0x21b,ASSERT_TYPE_ASSERT,"(!_hasOwnership)","%s");
   }
-  uVar1 = this->_s;
-  bVar2 = Sys_TryEnterCriticalSection(uVar1);
-  this->_hasOwnership = bVar2;
-  return bVar2;
+  critSect = this->_s;
+  bVar1 = Sys_TryEnterCriticalSection(critSect);
+  this->_hasOwnership = bVar1;
+  return bVar1;
 }
 
 

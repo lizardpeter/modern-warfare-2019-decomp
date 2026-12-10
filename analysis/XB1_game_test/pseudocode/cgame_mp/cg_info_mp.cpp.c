@@ -7,22 +7,22 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawInformation(LocalClientNum_t param_1)
+void __cdecl CG_DrawInformation(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
   int iVar4;
-  GfxFont *pGVar5;
-  ScreenPlacement *pSVar6;
-  float fVar7;
-  float fVar8;
-  char *pcVar9;
+  GfxFont *font;
+  ScreenPlacement *scrPlace;
+  float fVar5;
+  float scale;
+  char *pcVar6;
   
   bVar2 = CL_Main_IsServerLoadingMap();
   if (bVar2) {
-    bVar3 = CL_MainMP_IsWaitingOnServerToLoadMap(param_1);
+    bVar3 = CL_MainMP_IsWaitingOnServerToLoadMap(localClientNum);
     if (bVar3) goto LAB_141eb4de0;
     SND_StopSounds(SND_STOP_ALL);
     bVar3 = true;
@@ -30,7 +30,7 @@ void __cdecl CG_DrawInformation(LocalClientNum_t param_1)
   else {
     bVar3 = false;
   }
-  CL_MainMP_SetWaitingOnServerToLoadMap(param_1,bVar3);
+  CL_MainMP_SetWaitingOnServerToLoadMap(localClientNum,bVar3);
 LAB_141eb4de0:
   pdVar1 = DVARBOOL_cg_drawDisconnectPercentage;
   if (DVARBOOL_cg_drawDisconnectPercentage == (dvar_t *)0x0) {
@@ -40,36 +40,36 @@ LAB_141eb4de0:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawDisconnectPercentage);
   if ((pdVar1->current).enabled != false) {
-    CG_DrawDisconnectPercentage(param_1);
+    CG_DrawDisconnectPercentage(localClientNum);
   }
   if ((bVar2) && (g_waitingForServer != false)) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar6 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
           iVar4 = 0x7f;
-          pcVar9 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          pcVar6 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
           iVar4 = 0x82;
-          pcVar9 = "Unsupported activeScreenPlacementMode";
+          pcVar6 = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
-                           ASSERT_TYPE_ASSERT,"",pcVar9);
+                           ASSERT_TYPE_ASSERT,"",pcVar6);
       }
-      pSVar6 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)localClientNum;
     }
-    fVar8 = 0.5;
-    pGVar5 = UI_GetFontHandle(pSVar6,0,0.5);
+    scale = 0.5;
+    font = UI_GetFontHandle(scrPlace,0,0.5);
     Sys_Milliseconds();
-    pcVar9 = UI_SafeTranslateString("CGAME/WAITINGFORSERVERLOAD");
-    iVar4 = UI_TextWidth(pcVar9,0,pGVar5,fVar8);
-    fVar7 = (float)iVar4;
-    pcVar9 = va("%s%s");
-    UI_DrawText(pSVar6,pcVar9,0x7fffffff,pGVar5,(640.0 - fVar7) * fVar8,439.0,0,0,fVar8,&colorWhite,
+    pcVar6 = UI_SafeTranslateString("CGAME/WAITINGFORSERVERLOAD");
+    iVar4 = UI_TextWidth(pcVar6,0,font,scale);
+    fVar5 = (float)iVar4;
+    pcVar6 = va("%s%s");
+    UI_DrawText(scrPlace,pcVar6,0x7fffffff,font,(640.0 - fVar5) * scale,439.0,0,0,scale,&colorWhite,
                 3);
   }
   return;

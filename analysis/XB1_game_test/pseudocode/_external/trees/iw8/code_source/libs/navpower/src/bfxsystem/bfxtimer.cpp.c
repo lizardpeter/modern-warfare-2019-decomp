@@ -124,7 +124,8 @@ void __thiscall bfx::FTimer::Reset(FTimer *this)
 
 // 1429FC190  TimeRecord  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:232)
 
-TimeRecord * __thiscall bfx::TimeRecord::TimeRecord(TimeRecord *this,Array<bfx::HTimer_*> *param_1)
+TimeRecord * __thiscall
+bfx::TimeRecord::TimeRecord(TimeRecord *this,Array<bfx::HTimer_*> *timerStack)
 
 {
   int *piVar1;
@@ -138,18 +139,18 @@ TimeRecord * __thiscall bfx::TimeRecord::TimeRecord(TimeRecord *this,Array<bfx::
   (this->m_timerStack).m_data = (HTimer **)0x0;
   (this->m_timerStack).m_size = 0;
   (this->m_timerStack).m_cap = 0;
-  (this->m_timerStack).m_flags = (uint)(byte)param_1->m_flags;
-  iVar5 = param_1->m_size;
+  (this->m_timerStack).m_flags = (uint)(byte)timerStack->m_flags;
+  iVar5 = timerStack->m_size;
   if (0 < iVar5) {
     Array<bfx::HTimer_*>::expand_cap(&this->m_timerStack,iVar5);
-    iVar5 = param_1->m_size;
+    iVar5 = timerStack->m_size;
   }
   if (0 < iVar5) {
     iVar5 = (this->m_timerStack).m_size;
     do {
       iVar3 = (this->m_timerStack).m_cap;
       if (iVar3 == iVar5) {
-        pHVar4 = param_1->m_data[iVar6];
+        pHVar4 = timerStack->m_data[iVar6];
         iVar5 = iVar3 * 2;
         if (iVar3 == 0) {
           iVar5 = 1;
@@ -163,14 +164,14 @@ TimeRecord * __thiscall bfx::TimeRecord::TimeRecord(TimeRecord *this,Array<bfx::
       else {
         ppHVar2 = (this->m_timerStack).m_data + iVar5;
         if (ppHVar2 != (HTimer **)0x0) {
-          *ppHVar2 = param_1->m_data[iVar6];
+          *ppHVar2 = timerStack->m_data[iVar6];
         }
       }
       piVar1 = &(this->m_timerStack).m_size;
       *piVar1 = *piVar1 + 1;
       iVar6 = iVar6 + 1;
       iVar5 = (this->m_timerStack).m_size;
-    } while (iVar6 < param_1->m_size);
+    } while (iVar6 < timerStack->m_size);
   }
   this->m_time = 0;
   return this;
@@ -185,12 +186,12 @@ void __thiscall bfx::TimeRecord::~TimeRecord(TimeRecord *this)
 
 {
   uint uVar1;
-  HTimer **ppHVar2;
+  HTimer **ptr;
   MemoryManager *this_00;
   
-  ppHVar2 = (this->m_timerStack).m_data;
+  ptr = (this->m_timerStack).m_data;
   (this->m_timerStack).m_size = 0;
-  if (ppHVar2 == (HTimer **)0x0) {
+  if (ptr == (HTimer **)0x0) {
     (this->m_timerStack).m_cap = 0;
     return;
   }
@@ -203,7 +204,7 @@ void __thiscall bfx::TimeRecord::~TimeRecord(TimeRecord *this)
       (this->m_timerStack).m_cap = 0;
       return;
     }
-    MemoryManager::Free(this_00,ppHVar2);
+    MemoryManager::Free(this_00,ptr);
     (this->m_timerStack).m_data = (HTimer **)0x0;
     (this->m_timerStack).m_cap = 0;
     return;
@@ -217,20 +218,20 @@ void __thiscall bfx::TimeRecord::~TimeRecord(TimeRecord *this)
 
 // 1429FD800  StartsWithStack  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:244)
 
-bool __thiscall bfx::TimeRecord::StartsWithStack(TimeRecord *this,Array<bfx::HTimer_*> *param_1)
+bool __thiscall bfx::TimeRecord::StartsWithStack(TimeRecord *this,Array<bfx::HTimer_*> *timerStack)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = param_1->m_size;
+  iVar1 = timerStack->m_size;
   if ((this->m_timerStack).m_size < iVar1) {
     return false;
   }
   iVar2 = 0;
   if (0 < iVar1) {
     do {
-      if ((this->m_timerStack).m_data[iVar2] != param_1->m_data[iVar2]) {
+      if ((this->m_timerStack).m_data[iVar2] != timerStack->m_data[iVar2]) {
         return false;
       }
       iVar2 = iVar2 + 1;
@@ -276,19 +277,19 @@ void __thiscall bfx::HTimerSystem::~HTimerSystem(HTimerSystem *this)
   MemoryManager *pMVar2;
   ulonglong uVar3;
   ulonglong uVar4;
-  TimeRecord **ppTVar5;
-  ulonglong uVar6;
+  TimeRecord **ptr;
+  ulonglong uVar5;
   
   uVar3 = (ulonglong)(this->m_timeRecords).m_size;
   uVar4 = 0;
-  ppTVar5 = (this->m_timeRecords).m_data;
-  uVar6 = uVar3 & 0x1fffffffffffffff;
-  if (ppTVar5 + uVar3 < ppTVar5) {
-    uVar6 = uVar4;
+  ptr = (this->m_timeRecords).m_data;
+  uVar5 = uVar3 & 0x1fffffffffffffff;
+  if (ptr + uVar3 < ptr) {
+    uVar5 = uVar4;
   }
-  if (uVar6 != 0) {
+  if (uVar5 != 0) {
     do {
-      this_00 = *ppTVar5;
+      this_00 = *ptr;
       if (this_00 != (TimeRecord *)0x0) {
         Array<bfx::HTimer_*>::~Array<bfx::HTimer_*>(&this_00->m_timerStack);
         pMVar2 = g_pCurInstance->m_pMemoryManager;
@@ -299,13 +300,13 @@ void __thiscall bfx::HTimerSystem::~HTimerSystem(HTimerSystem *this)
           MemoryManager::Free(pMVar2,this_00);
         }
       }
-      ppTVar5 = ppTVar5 + 1;
+      ptr = ptr + 1;
       uVar4 = uVar4 + 1;
-    } while (uVar4 != uVar6);
-    ppTVar5 = (this->m_timeRecords).m_data;
+    } while (uVar4 != uVar5);
+    ptr = (this->m_timeRecords).m_data;
   }
   (this->m_timeRecords).m_size = 0;
-  if (ppTVar5 != (TimeRecord **)0x0) {
+  if (ptr != (TimeRecord **)0x0) {
     uVar1 = (this->m_timeRecords).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       pMVar2 = g_pCurInstance->m_pMemoryManager;
@@ -313,7 +314,7 @@ void __thiscall bfx::HTimerSystem::~HTimerSystem(HTimerSystem *this)
         (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar2,ppTVar5);
+        MemoryManager::Free(pMVar2,ptr);
       }
     }
     else {
@@ -330,7 +331,7 @@ void __thiscall bfx::HTimerSystem::~HTimerSystem(HTimerSystem *this)
 
 // 1429FD200  PushTimer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:303)
 
-void __thiscall bfx::HTimerSystem::PushTimer(HTimerSystem *this,HTimer *param_1)
+void __thiscall bfx::HTimerSystem::PushTimer(HTimerSystem *this,HTimer *pTimer)
 
 {
   int *piVar1;
@@ -350,7 +351,7 @@ void __thiscall bfx::HTimerSystem::PushTimer(HTimerSystem *this,HTimer *param_1)
   }
   ppHVar2 = (this->m_timerStack).m_data + iVar4;
   if (ppHVar2 != (HTimer **)0x0) {
-    *ppHVar2 = param_1;
+    *ppHVar2 = pTimer;
   }
   piVar1 = &(this->m_timerStack).m_size;
   *piVar1 = *piVar1 + 1;
@@ -374,7 +375,7 @@ void __thiscall bfx::HTimerSystem::PopTimer(HTimerSystem *this)
 // 1429FCD80  FindTimeRecord  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:318)
 
 TimeRecord * __thiscall
-bfx::HTimerSystem::FindTimeRecord(HTimerSystem *this,Array<bfx::HTimer_*> *param_1)
+bfx::HTimerSystem::FindTimeRecord(HTimerSystem *this,Array<bfx::HTimer_*> *timerStack)
 
 {
   int iVar1;
@@ -389,12 +390,12 @@ bfx::HTimerSystem::FindTimeRecord(HTimerSystem *this,Array<bfx::HTimer_*> *param
     do {
       pTVar3 = (this->m_timeRecords).m_data[iVar5];
       iVar2 = (pTVar3->m_timerStack).m_size;
-      if (iVar2 == param_1->m_size) {
+      if (iVar2 == timerStack->m_size) {
         iVar4 = 0;
         if (iVar2 < 1) {
           return pTVar3;
         }
-        while ((pTVar3->m_timerStack).m_data[iVar4] == param_1->m_data[iVar4]) {
+        while ((pTVar3->m_timerStack).m_data[iVar4] == timerStack->m_data[iVar4]) {
           iVar4 = iVar4 + 1;
           if (iVar2 <= iVar4) {
             return pTVar3;
@@ -412,7 +413,7 @@ bfx::HTimerSystem::FindTimeRecord(HTimerSystem *this,Array<bfx::HTimer_*> *param
 
 Array<bfx::HTimer_*> * __thiscall
 bfx::Array<bfx::HTimer_*>::Array<bfx::HTimer_*>
-          (Array<bfx::HTimer_*> *this,Array<bfx::HTimer_*> *param_1)
+          (Array<bfx::HTimer_*> *this,Array<bfx::HTimer_*> *rhs)
 
 {
   int iVar1;
@@ -424,13 +425,13 @@ bfx::Array<bfx::HTimer_*>::Array<bfx::HTimer_*>
   this->m_data = (HTimer **)0x0;
   this->m_size = 0;
   this->m_cap = 0;
-  this->m_flags = (uint)(byte)param_1->m_flags;
-  if ((0 < param_1->m_size) && (expand_cap(this,param_1->m_size), 0 < param_1->m_size)) {
+  this->m_flags = (uint)(byte)rhs->m_flags;
+  if ((0 < rhs->m_size) && (expand_cap(this,rhs->m_size), 0 < rhs->m_size)) {
     iVar3 = this->m_size;
     do {
       iVar1 = this->m_cap;
       if (iVar1 == iVar3) {
-        pHVar2 = param_1->m_data[iVar4];
+        pHVar2 = rhs->m_data[iVar4];
         iVar3 = iVar1 * 2;
         if (iVar1 == 0) {
           iVar3 = 1;
@@ -441,12 +442,12 @@ bfx::Array<bfx::HTimer_*>::Array<bfx::HTimer_*>
         }
       }
       else if (this->m_data + iVar3 != (HTimer **)0x0) {
-        this->m_data[iVar3] = param_1->m_data[iVar4];
+        this->m_data[iVar3] = rhs->m_data[iVar4];
       }
       this->m_size = this->m_size + 1;
       iVar4 = iVar4 + 1;
       iVar3 = this->m_size;
-    } while (iVar4 < param_1->m_size);
+    } while (iVar4 < rhs->m_size);
   }
   return this;
 }
@@ -457,7 +458,7 @@ bfx::Array<bfx::HTimer_*>::Array<bfx::HTimer_*>
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::HTimerSystem::AddTimeForCurTimer(HTimerSystem *this,uint param_1)
+void __thiscall bfx::HTimerSystem::AddTimeForCurTimer(HTimerSystem *this,uint elapsedTime)
 
 {
   int *piVar1;
@@ -486,7 +487,7 @@ void __thiscall bfx::HTimerSystem::AddTimeForCurTimer(HTimerSystem *this,uint pa
         if (iVar7 < 1) {
 LAB_1429fcb7c:
           if (pTVar5 != (TimeRecord *)0x0) {
-            pTVar5->m_time = pTVar5->m_time + param_1;
+            pTVar5->m_time = pTVar5->m_time + elapsedTime;
             return;
           }
           break;
@@ -562,7 +563,7 @@ LAB_1429fcb7c:
     }
     pTVar8->m_time = 0;
   }
-  pTVar8->m_time = pTVar8->m_time + param_1;
+  pTVar8->m_time = pTVar8->m_time + elapsedTime;
   iVar9 = (this->m_timeRecords).m_size;
   iVar7 = (this->m_timeRecords).m_cap;
   if (iVar7 == iVar9) {
@@ -586,7 +587,8 @@ LAB_1429fcb7c:
 
 void __thiscall
 bfx::HTimerSystem::GetChildTimeRecords
-          (HTimerSystem *this,Array<bfx::HTimer_*> *param_1,Array<bfx::TimeRecord_*> *param_2)
+          (HTimerSystem *this,Array<bfx::HTimer_*> *parentStack,
+          Array<bfx::TimeRecord_*> *timeRecordsOut)
 
 {
   int iVar1;
@@ -595,34 +597,35 @@ bfx::HTimerSystem::GetChildTimeRecords
   int iVar4;
   int iVar5;
   
-  iVar1 = param_1->m_size;
+  iVar1 = parentStack->m_size;
   iVar5 = 0;
   if (0 < (this->m_timeRecords).m_size) {
     do {
       pTVar2 = (this->m_timeRecords).m_data[iVar5];
       iVar3 = (pTVar2->m_timerStack).m_size;
-      if ((iVar3 == iVar1 + 1) && (iVar4 = param_1->m_size, iVar4 <= iVar3)) {
+      if ((iVar3 == iVar1 + 1) && (iVar4 = parentStack->m_size, iVar4 <= iVar3)) {
         iVar3 = 0;
         if (0 < iVar4) {
           do {
-            if ((pTVar2->m_timerStack).m_data[iVar3] != param_1->m_data[iVar3]) goto LAB_1429fcfb1;
+            if ((pTVar2->m_timerStack).m_data[iVar3] != parentStack->m_data[iVar3])
+            goto LAB_1429fcfb1;
             iVar3 = iVar3 + 1;
           } while (iVar3 < iVar4);
         }
-        iVar4 = param_2->m_size;
-        iVar3 = param_2->m_cap;
+        iVar4 = timeRecordsOut->m_size;
+        iVar3 = timeRecordsOut->m_cap;
         if (iVar3 == iVar4) {
           iVar4 = iVar3 * 2;
           if (iVar3 == 0) {
             iVar4 = 1;
           }
-          Array<bfx::TimeRecord_*>::expand_cap(param_2,iVar4);
-          iVar4 = param_2->m_size;
+          Array<bfx::TimeRecord_*>::expand_cap(timeRecordsOut,iVar4);
+          iVar4 = timeRecordsOut->m_size;
         }
-        if (param_2->m_data + iVar4 != (TimeRecord **)0x0) {
-          param_2->m_data[iVar4] = pTVar2;
+        if (timeRecordsOut->m_data + iVar4 != (TimeRecord **)0x0) {
+          timeRecordsOut->m_data[iVar4] = pTVar2;
         }
-        param_2->m_size = param_2->m_size + 1;
+        timeRecordsOut->m_size = timeRecordsOut->m_size + 1;
       }
 LAB_1429fcfb1:
       iVar5 = iVar5 + 1;
@@ -637,7 +640,7 @@ LAB_1429fcfb1:
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::HTimer_*>::expand_cap(Array<bfx::HTimer_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::HTimer_*>::expand_cap(Array<bfx::HTimer_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -646,7 +649,7 @@ void __thiscall bfx::Array<bfx::HTimer_*>::expand_cap(Array<bfx::HTimer_*> *this
   int iVar3;
   
   ppHVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppHVar2 = ppHVar1;
@@ -673,7 +676,7 @@ void __thiscall bfx::Array<bfx::HTimer_*>::expand_cap(Array<bfx::HTimer_*> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppHVar1;
   return;
 }
@@ -684,8 +687,7 @@ void __thiscall bfx::Array<bfx::HTimer_*>::expand_cap(Array<bfx::HTimer_*> *this
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::TimeRecord_*>::expand_cap(Array<bfx::TimeRecord_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::TimeRecord_*>::expand_cap(Array<bfx::TimeRecord_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -694,7 +696,7 @@ bfx::Array<bfx::TimeRecord_*>::expand_cap(Array<bfx::TimeRecord_*> *this,int par
   int iVar3;
   
   ppTVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppTVar2 = ppTVar1;
@@ -722,7 +724,7 @@ bfx::Array<bfx::TimeRecord_*>::expand_cap(Array<bfx::TimeRecord_*> *this,int par
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppTVar1;
   return;
 }
@@ -735,7 +737,7 @@ bfx::Array<bfx::TimeRecord_*>::expand_cap(Array<bfx::TimeRecord_*> *this,int par
 
 void __thiscall
 bfx::HTimerSystem::RecursivePrintChildrenTimeRecords
-          (HTimerSystem *this,Array<bfx::HTimer_*> *param_1,uint param_2,float param_3)
+          (HTimerSystem *this,Array<bfx::HTimer_*> *parentStack,uint timeDivisor,float parentTime)
 
 {
   int iVar1;
@@ -763,11 +765,11 @@ bfx::HTimerSystem::RecursivePrintChildrenTimeRecords
   ulonglong uVar7;
   
   auVar20._4_60_ = in_register_000012c4;
-  auVar20._0_4_ = param_3;
+  auVar20._0_4_ = parentTime;
   local_b8[0].m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
   uVar10 = 0;
   uVar6 = 0;
-  iVar11 = param_1->m_size;
+  iVar11 = parentStack->m_size;
   auVar20 = ZEXT1664(auVar20._0_16_);
   local_b8[0].m_data = (TimeRecord **)0x0;
   local_b8[0].m_size = 0;
@@ -780,12 +782,13 @@ bfx::HTimerSystem::RecursivePrintChildrenTimeRecords
       iVar4 = (int)uVar12;
       pTVar2 = (this->m_timeRecords).m_data[(int)uVar7];
       iVar3 = (pTVar2->m_timerStack).m_size;
-      if ((iVar3 == iVar11 + 1) && (iVar1 = param_1->m_size, iVar1 <= iVar3)) {
+      if ((iVar3 == iVar11 + 1) && (iVar1 = parentStack->m_size, iVar1 <= iVar3)) {
         if (0 < iVar1) {
           uVar5 = uVar10;
           do {
             iVar3 = (int)uVar5;
-            if ((pTVar2->m_timerStack).m_data[iVar3] != param_1->m_data[iVar3]) goto LAB_1429fd3a7;
+            if ((pTVar2->m_timerStack).m_data[iVar3] != parentStack->m_data[iVar3])
+            goto LAB_1429fd3a7;
             uVar5 = (ulonglong)(iVar3 + 1U);
           } while ((int)(iVar3 + 1U) < iVar1);
         }
@@ -815,7 +818,7 @@ LAB_1429fd3a7:
       uVar8 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar8;
     } while ((int)uVar8 < (this->m_timeRecords).m_size);
-    iVar11 = param_1->m_size;
+    iVar11 = parentStack->m_size;
   }
   uVar8 = local_b8[0].m_flags;
   fVar19 = auVar20._0_4_;
@@ -823,7 +826,7 @@ LAB_1429fd3a7:
   fVar17 = 0.0;
   fVar15 = 0.0;
   if (0 < (int)uVar6) {
-    fVar18 = 1.0 / (float)param_2;
+    fVar18 = 1.0 / (float)timeDivisor;
     uVar9 = (ulonglong)uVar6;
     ppTVar13 = local_b8[0].m_data;
     fVar15 = 0.0;
@@ -843,7 +846,7 @@ LAB_1429fd3a7:
           } while ((int)uVar6 < iVar11);
         }
         bfx::Print("%s = %3.1f\n");
-        RecursivePrintChildrenTimeRecords(this,&pTVar2->m_timerStack,param_2,auVar14._0_4_);
+        RecursivePrintChildrenTimeRecords(this,&pTVar2->m_timerStack,timeDivisor,auVar14._0_4_);
         fVar15 = fVar15 + auVar14._0_4_;
       }
       fVar19 = auVar20._0_4_;
@@ -877,20 +880,20 @@ LAB_1429fd3a7:
 
 // 1429FE070  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::HTimer_*>::shrink(Array<bfx::HTimer_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::HTimer_*>::shrink(Array<bfx::HTimer_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429FE080  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::TimeRecord_*>::shrink(Array<bfx::TimeRecord_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::TimeRecord_*>::shrink(Array<bfx::TimeRecord_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -900,7 +903,7 @@ void __thiscall bfx::Array<bfx::TimeRecord_*>::shrink(Array<bfx::TimeRecord_*> *
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::HTimerSystem::Print(HTimerSystem *this,uint param_1)
+void __thiscall bfx::HTimerSystem::Print(HTimerSystem *this,uint timeDivisor)
 
 {
   MemoryManager *this_00;
@@ -910,7 +913,7 @@ void __thiscall bfx::HTimerSystem::Print(HTimerSystem *this,uint param_1)
   local_28.m_size = 0;
   local_28.m_cap = 0;
   local_28.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
-  RecursivePrintChildrenTimeRecords(this,&local_28,param_1,0.0);
+  RecursivePrintChildrenTimeRecords(this,&local_28,timeDivisor,0.0);
   if ((local_28.m_data != (HTimer **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
@@ -931,7 +934,7 @@ void __thiscall bfx::HTimerSystem::Print(HTimerSystem *this,uint param_1)
 // global MEM_BFXSYSTEM 1564a408c HighGlobal undefined1 (1)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::PrintHTimers(uint param_1)
+void __cdecl bfx::PrintHTimers(uint timeDivisor)
 
 {
   MemoryManager *this;
@@ -944,7 +947,7 @@ void __cdecl bfx::PrintHTimers(uint param_1)
     local_28.m_data = (HTimer **)0x0;
     local_28.m_size = 0;
     local_28.m_cap = 0;
-    HTimerSystem::RecursivePrintChildrenTimeRecords(this_00,&local_28,param_1,0.0);
+    HTimerSystem::RecursivePrintChildrenTimeRecords(this_00,&local_28,timeDivisor,0.0);
     if ((local_28.m_data != (HTimer **)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
       this = g_pCurInstance->m_pMemoryManager;
       if (this->m_debugFlags == 0) {
@@ -963,10 +966,10 @@ void __cdecl bfx::PrintHTimers(uint param_1)
 
 // 1429FC130  HTimer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:424)
 
-HTimer * __thiscall bfx::HTimer::HTimer(HTimer *this,char *param_1)
+HTimer * __thiscall bfx::HTimer::HTimer(HTimer *this,char *name)
 
 {
-  this->m_name = param_1;
+  this->m_name = name;
   return this;
 }
 
@@ -1267,7 +1270,7 @@ void __thiscall bfx::TimerManager::~TimerManager(TimerManager *this)
 
 // 1429FD940  WriteFrameTimers  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:507)
 
-void __thiscall bfx::TimerManager::WriteFrameTimers(TimerManager *this,LogDevice *param_1)
+void __thiscall bfx::TimerManager::WriteFrameTimers(TimerManager *this,LogDevice *pLogDevice)
 
 {
   int *piVar1;
@@ -1280,11 +1283,11 @@ void __thiscall bfx::TimerManager::WriteFrameTimers(TimerManager *this,LogDevice
   char local_428 [1024];
   ulonglong uVar7;
   
-  WriteString(param_1,"\n");
-  WriteString(param_1,"     system name      avg     max     avg     max    avg    max\n");
-  WriteString(param_1,"                    frame   frame   frame   frame   call   call\n");
-  WriteString(param_1,"                     time    time   count   count   time   time\n");
-  WriteString(param_1,"     -----------    -----   -----   -----   -----   ----   ----\n");
+  WriteString(pLogDevice,"\n");
+  WriteString(pLogDevice,"     system name      avg     max     avg     max    avg    max\n");
+  WriteString(pLogDevice,"                    frame   frame   frame   frame   call   call\n");
+  WriteString(pLogDevice,"                     time    time   count   count   time   time\n");
+  WriteString(pLogDevice,"     -----------    -----   -----   -----   -----   ----   ----\n");
   uVar7 = 0;
   uVar8 = uVar7;
   if (0 < this->m_numFTimers) {
@@ -1307,7 +1310,7 @@ void __thiscall bfx::TimerManager::WriteFrameTimers(TimerManager *this,LogDevice
       }
       *(uint *)((longlong)&pFVar5->m_maxFrameTime + uVar8) = uVar4;
       sprintf(local_428,"%16s   %6u  %6u  %6u  %6u %6u %6u\n");
-      WriteString(param_1,local_428);
+      WriteString(pLogDevice,local_428);
       *(undefined8 *)((longlong)&pFVar5->m_frameCount + uVar8) = 0;
       uVar6 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar6;
@@ -1322,20 +1325,20 @@ void __thiscall bfx::TimerManager::WriteFrameTimers(TimerManager *this,LogDevice
 // 1429FC7C0  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:515)
 
 bool __thiscall
-bfx::Array<bfx::HTimer_*>::operator==(Array<bfx::HTimer_*> *this,Array<bfx::HTimer_*> *param_1)
+bfx::Array<bfx::HTimer_*>::operator==(Array<bfx::HTimer_*> *this,Array<bfx::HTimer_*> *rhs)
 
 {
   int iVar1;
   int iVar2;
   
   iVar1 = this->m_size;
-  if (iVar1 != param_1->m_size) {
+  if (iVar1 != rhs->m_size) {
     return false;
   }
   iVar2 = 0;
   if (0 < iVar1) {
     do {
-      if (this->m_data[iVar2] != param_1->m_data[iVar2]) {
+      if (this->m_data[iVar2] != rhs->m_data[iVar2]) {
         return false;
       }
       iVar2 = iVar2 + 1;
@@ -1356,18 +1359,18 @@ void __thiscall bfx::Array<bfx::TimeRecord_*>::delete_contents(Array<bfx::TimeRe
   TimeRecord *this_00;
   MemoryManager *pMVar1;
   ulonglong uVar2;
-  TimeRecord **ppTVar3;
-  ulonglong uVar4;
+  TimeRecord **ptr;
+  ulonglong uVar3;
   
   uVar2 = 0;
-  ppTVar3 = this->m_data;
-  uVar4 = (longlong)this->m_size & 0x1fffffffffffffff;
-  if (ppTVar3 + this->m_size < ppTVar3) {
-    uVar4 = uVar2;
+  ptr = this->m_data;
+  uVar3 = (longlong)this->m_size & 0x1fffffffffffffff;
+  if (ptr + this->m_size < ptr) {
+    uVar3 = uVar2;
   }
-  if (uVar4 != 0) {
+  if (uVar3 != 0) {
     do {
-      this_00 = *ppTVar3;
+      this_00 = *ptr;
       if (this_00 != (TimeRecord *)0x0) {
         Array<bfx::HTimer_*>::~Array<bfx::HTimer_*>(&this_00->m_timerStack);
         pMVar1 = g_pCurInstance->m_pMemoryManager;
@@ -1378,17 +1381,17 @@ void __thiscall bfx::Array<bfx::TimeRecord_*>::delete_contents(Array<bfx::TimeRe
           MemoryManager::Free(pMVar1,this_00);
         }
       }
-      ppTVar3 = ppTVar3 + 1;
+      ptr = ptr + 1;
       uVar2 = uVar2 + 1;
-    } while (uVar2 != uVar4);
-    ppTVar3 = this->m_data;
+    } while (uVar2 != uVar3);
+    ptr = this->m_data;
   }
   this->m_size = 0;
-  if (ppTVar3 != (TimeRecord **)0x0) {
+  if (ptr != (TimeRecord **)0x0) {
     if ((this->m_flags >> 8 & 1) == 0) {
       pMVar1 = g_pCurInstance->m_pMemoryManager;
       if (pMVar1->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar1,ppTVar3);
+        MemoryManager::Free(pMVar1,ptr);
         this->m_cap = 0;
         this->m_data = (TimeRecord **)0x0;
         return;
@@ -1451,33 +1454,33 @@ void __thiscall bfx::TimerManager::ResetTimingStats(TimerManager *this)
 
 // 1429FDB30  WriteTimingStatsToLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:560)
 
-void __cdecl bfx::WriteTimingStatsToLog(Instance *param_1,LogDevice *param_2)
+void __cdecl bfx::WriteTimingStatsToLog(Instance *pInstance,LogDevice *pLogDevice)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001429fdb37. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x58) + 8))();
+  (**(code **)(**(longlong **)(pInstance + 0x58) + 8))();
   return;
 }
 
 
 // 1429FDF40  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::HTimer_*>::push_back(Array<bfx::HTimer_*> *this,HTimer **param_1)
+void __thiscall bfx::Array<bfx::HTimer_*>::push_back(Array<bfx::HTimer_*> *this,HTimer **val)
 
 {
   int iVar1;
   HTimer *pHVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pHVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pHVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (HTimer **)0x0) {
       this->m_data[this->m_size] = pHVar2;
     }
@@ -1485,7 +1488,7 @@ void __thiscall bfx::Array<bfx::HTimer_*>::push_back(Array<bfx::HTimer_*> *this,
     return;
   }
   if (this->m_data + this->m_size != (HTimer **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1495,21 +1498,21 @@ void __thiscall bfx::Array<bfx::HTimer_*>::push_back(Array<bfx::HTimer_*> *this,
 // 1429FDFD0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::TimeRecord_*>::push_back(Array<bfx::TimeRecord_*> *this,TimeRecord **param_1)
+bfx::Array<bfx::TimeRecord_*>::push_back(Array<bfx::TimeRecord_*> *this,TimeRecord **val)
 
 {
   int iVar1;
   TimeRecord *pTVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pTVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pTVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (TimeRecord **)0x0) {
       this->m_data[this->m_size] = pTVar2;
     }
@@ -1517,7 +1520,7 @@ bfx::Array<bfx::TimeRecord_*>::push_back(Array<bfx::TimeRecord_*> *this,TimeReco
     return;
   }
   if (this->m_data + this->m_size != (TimeRecord **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1528,25 +1531,25 @@ bfx::Array<bfx::TimeRecord_*>::push_back(Array<bfx::TimeRecord_*> *this,TimeReco
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 56 1
 
-void __cdecl bfx::WriteTimingStatsToStdout(Instance *param_1)
+void __cdecl bfx::WriteTimingStatsToStdout(Instance *pInstance)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001429fdb52. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x58) + 8))
-            (*(longlong **)(param_1 + 0x58),g_pCurInstance->m_pStdoutLog);
+  (**(code **)(**(longlong **)(pInstance + 0x58) + 8))
+            (*(longlong **)(pInstance + 0x58),g_pCurInstance->m_pStdoutLog);
   return;
 }
 
 
 // 1429FD6D0  ResetTimingStats  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxtimer.cpp:578)
 
-void __cdecl bfx::ResetTimingStats(Instance *param_1)
+void __cdecl bfx::ResetTimingStats(Instance *pInstance)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001429fd6d7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(**(longlong **)(param_1 + 0x58) + 0x18))();
+  (**(code **)(**(longlong **)(pInstance + 0x58) + 0x18))();
   return;
 }
 
@@ -1556,7 +1559,7 @@ void __cdecl bfx::ResetTimingStats(Instance *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::HTimer_*>::reserve(Array<bfx::HTimer_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::HTimer_*>::reserve(Array<bfx::HTimer_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1564,9 +1567,9 @@ void __thiscall bfx::Array<bfx::HTimer_*>::reserve(Array<bfx::HTimer_*> *this,in
   HTimer **ppHVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppHVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppHVar2 = ppHVar1;
@@ -1593,7 +1596,7 @@ void __thiscall bfx::Array<bfx::HTimer_*>::reserve(Array<bfx::HTimer_*> *this,in
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppHVar1;
     return;
   }
@@ -1665,19 +1668,19 @@ void * __thiscall bfx::HTimerSystem::_scalar_deleting_destructor_(HTimerSystem *
   MemoryManager *pMVar2;
   ulonglong uVar3;
   ulonglong uVar4;
-  TimeRecord **ppTVar5;
-  ulonglong uVar6;
+  TimeRecord **ptr;
+  ulonglong uVar5;
   
   uVar3 = (ulonglong)(this->m_timeRecords).m_size;
-  ppTVar5 = (this->m_timeRecords).m_data;
+  ptr = (this->m_timeRecords).m_data;
   uVar4 = 0;
-  uVar6 = uVar3 & 0x1fffffffffffffff;
-  if (ppTVar5 + uVar3 < ppTVar5) {
-    uVar6 = uVar4;
+  uVar5 = uVar3 & 0x1fffffffffffffff;
+  if (ptr + uVar3 < ptr) {
+    uVar5 = uVar4;
   }
-  if (uVar6 != 0) {
+  if (uVar5 != 0) {
     do {
-      this_00 = *ppTVar5;
+      this_00 = *ptr;
       if (this_00 != (TimeRecord *)0x0) {
         Array<bfx::HTimer_*>::~Array<bfx::HTimer_*>(&this_00->m_timerStack);
         pMVar2 = g_pCurInstance->m_pMemoryManager;
@@ -1688,13 +1691,13 @@ void * __thiscall bfx::HTimerSystem::_scalar_deleting_destructor_(HTimerSystem *
           MemoryManager::Free(pMVar2,this_00);
         }
       }
-      ppTVar5 = ppTVar5 + 1;
+      ptr = ptr + 1;
       uVar4 = uVar4 + 1;
-    } while (uVar4 != uVar6);
-    ppTVar5 = (this->m_timeRecords).m_data;
+    } while (uVar4 != uVar5);
+    ptr = (this->m_timeRecords).m_data;
   }
   (this->m_timeRecords).m_size = 0;
-  if (ppTVar5 != (TimeRecord **)0x0) {
+  if (ptr != (TimeRecord **)0x0) {
     uVar1 = (this->m_timeRecords).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       pMVar2 = g_pCurInstance->m_pMemoryManager;
@@ -1702,7 +1705,7 @@ void * __thiscall bfx::HTimerSystem::_scalar_deleting_destructor_(HTimerSystem *
         (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar2,ppTVar5);
+        MemoryManager::Free(pMVar2,ptr);
       }
     }
     else {

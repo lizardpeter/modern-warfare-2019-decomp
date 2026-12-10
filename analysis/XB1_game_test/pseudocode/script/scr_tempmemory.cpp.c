@@ -3,23 +3,23 @@
 // 14157B8F0  TempMemoryReset  (script/scr_tempmemory.cpp:11)
 // global s_tempMemUser 14e906b08 HighGlobal HunkUser * (8)
 
-void __cdecl TempMemoryReset(HunkUser *param_1)
+void __cdecl TempMemoryReset(HunkUser *user)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (user == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0xc,
                        ASSERT_TYPE_ASSERT,"(user)","%s");
   }
-  uVar1 = Mem_HunkUser_GetUsedSize(param_1);
+  uVar1 = Mem_HunkUser_GetUsedSize(user);
   if (uVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"(Mem_HunkUser_GetUsedSize( user ) == 0)","%s");
   }
-  s_tempMemUser = param_1;
+  s_tempMemUser = user;
   return;
 }
 
@@ -27,7 +27,7 @@ void __cdecl TempMemoryReset(HunkUser *param_1)
 // 14157B640  TempMalloc  (script/scr_tempmemory.cpp:21)
 // global s_tempMemUser 14e906b08 HighGlobal HunkUser * (8)
 
-char * __cdecl TempMalloc(ulong64 param_1)
+char * __cdecl TempMalloc(ulong64 len)
 
 {
   char *pcVar1;
@@ -37,7 +37,7 @@ char * __cdecl TempMalloc(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"( s_tempMemUser )","%s");
   }
-  pcVar1 = Mem_HunkUser_AllocInternal(s_tempMemUser,param_1,1,"TempMalloc");
+  pcVar1 = Mem_HunkUser_AllocInternal(s_tempMemUser,len,1,"TempMalloc");
   return pcVar1;
 }
 
@@ -45,7 +45,7 @@ char * __cdecl TempMalloc(ulong64 param_1)
 // 14157B750  TempMallocAlign  (script/scr_tempmemory.cpp:28)
 // global s_tempMemUser 14e906b08 HighGlobal HunkUser * (8)
 
-char * __cdecl TempMallocAlign(ulong64 param_1)
+char * __cdecl TempMallocAlign(ulong64 len)
 
 {
   char *pcVar1;
@@ -55,7 +55,7 @@ char * __cdecl TempMallocAlign(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"( s_tempMemUser )","%s");
   }
-  pcVar1 = Mem_HunkUser_AllocInternal(s_tempMemUser,param_1,1,"TempMallocAlign");
+  pcVar1 = Mem_HunkUser_AllocInternal(s_tempMemUser,len,1,"TempMallocAlign");
   return pcVar1;
 }
 
@@ -81,7 +81,7 @@ char * __cdecl TempMallocAlign32(void)
 // 14157B7E0  TempMallocAlignStrict  (script/scr_tempmemory.cpp:50)
 // global s_tempMemUser 14e906b08 HighGlobal HunkUser * (8)
 
-char * __cdecl TempMallocAlignStrict(ulong64 param_1)
+char * __cdecl TempMallocAlignStrict(ulong64 len)
 
 {
   char *pcVar1;
@@ -91,7 +91,7 @@ char * __cdecl TempMallocAlignStrict(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"( s_tempMemUser )","%s");
   }
-  pcVar1 = Mem_HunkUser_AllocInternal(s_tempMemUser,param_1,1,"TempMallocAlignStrict");
+  pcVar1 = Mem_HunkUser_AllocInternal(s_tempMemUser,len,1,"TempMallocAlignStrict");
   return pcVar1;
 }
 
@@ -99,7 +99,7 @@ char * __cdecl TempMallocAlignStrict(ulong64 param_1)
 // 14157B9B0  TempMemorySetPos  (script/scr_tempmemory.cpp:61)
 // global s_tempMemUser 14e906b08 HighGlobal HunkUser * (8)
 
-void __cdecl TempMemorySetPos(char *param_1)
+void __cdecl TempMemorySetPos(char *pos)
 
 {
   if (s_tempMemUser == (HunkUser *)0x0) {
@@ -107,7 +107,7 @@ void __cdecl TempMemorySetPos(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"( s_tempMemUser )","%s");
   }
-  Mem_HunkUser_SetPos(s_tempMemUser,param_1);
+  Mem_HunkUser_SetPos(s_tempMemUser,pos);
   return;
 }
 
@@ -115,7 +115,7 @@ void __cdecl TempMemorySetPos(char *param_1)
 // 14157B870  TempMallocSetAlign  (script/scr_tempmemory.cpp:68)
 // global s_tempMemUser 14e906b08 HighGlobal HunkUser * (8)
 
-void __cdecl TempMallocSetAlign(int param_1)
+void __cdecl TempMallocSetAlign(int alignment)
 
 {
   if (s_tempMemUser == (HunkUser *)0x0) {
@@ -123,7 +123,7 @@ void __cdecl TempMallocSetAlign(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_tempmemory.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"( s_tempMemUser )","%s");
   }
-  Mem_HunkUser_AllocInternal(s_tempMemUser,0,(longlong)param_1,"TempMallocSetAlign");
+  Mem_HunkUser_AllocInternal(s_tempMemUser,0,(longlong)alignment,"TempMallocSetAlign");
   return;
 }
 

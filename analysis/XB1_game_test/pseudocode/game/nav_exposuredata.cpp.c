@@ -16,85 +16,86 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140D5D0E0  Bot_SetAreaExposureValue  (game/nav_exposuredata.cpp:42)
 
-uint __cdecl Bot_SetAreaExposureValue(AreaExposureTypes_t param_1,uint param_2,uint param_3)
+uint __cdecl
+Bot_SetAreaExposureValue(AreaExposureTypes_t exposureType,uint exposureValue,uint flags)
 
 {
-  int iVar1;
-  uint uVar2;
-  sbyte sVar3;
-  uint uVar4;
-  char *pcVar5;
+  int line;
+  uint uVar1;
+  sbyte sVar2;
+  uint uVar3;
+  char *expr;
   
-  if (AREA_EXPOSURE_LOS < param_1) {
+  if (AREA_EXPOSURE_LOS < exposureType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_exposuredata.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,
                        "( exposureType >= AREA_EXPOSURE_SKY && exposureType < AREA_EXPOSURE_TYPE_COUNT )"
                        ,"%s");
   }
-  sVar3 = 0;
-  uVar2 = 0;
-  if (param_1 == AREA_EXPOSURE_SKY) {
-    uVar2 = 1;
-    if (1 < param_2) {
-      pcVar5 = "( exposureValue == 0 || exposureValue == 1 )";
-      iVar1 = 0x3d;
+  sVar2 = 0;
+  uVar1 = 0;
+  if (exposureType == AREA_EXPOSURE_SKY) {
+    uVar1 = 1;
+    if (1 < exposureValue) {
+      expr = "( exposureValue == 0 || exposureValue == 1 )";
+      line = 0x3d;
 LAB_140d5d1d7:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_exposuredata.cpp",iVar1,
-                         ASSERT_TYPE_ASSERT,pcVar5,"%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_exposuredata.cpp",line,
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
-  else if (param_1 == AREA_EXPOSURE_GENERAL) {
-    sVar3 = 1;
-    uVar2 = 0x1e;
-    if (0xf < param_2) {
-      pcVar5 = "( exposureValue >= 0 && exposureValue <= ( ( 1 << ( 4 ) ) - 1 ) )";
-      iVar1 = 0x43;
+  else if (exposureType == AREA_EXPOSURE_GENERAL) {
+    sVar2 = 1;
+    uVar1 = 0x1e;
+    if (0xf < exposureValue) {
+      expr = "( exposureValue >= 0 && exposureValue <= ( ( 1 << ( 4 ) ) - 1 ) )";
+      line = 0x43;
       goto LAB_140d5d1d7;
     }
   }
-  else if (param_1 == AREA_EXPOSURE_TRAFFIC) {
-    sVar3 = 5;
-    uVar2 = 0x1e0;
-    if (0xf < param_2) {
-      pcVar5 = "( exposureValue >= 0 && exposureValue <= ( ( 1 << ( 4 ) ) - 1 ) )";
-      iVar1 = 0x49;
+  else if (exposureType == AREA_EXPOSURE_TRAFFIC) {
+    sVar2 = 5;
+    uVar1 = 0x1e0;
+    if (0xf < exposureValue) {
+      expr = "( exposureValue >= 0 && exposureValue <= ( ( 1 << ( 4 ) ) - 1 ) )";
+      line = 0x49;
       goto LAB_140d5d1d7;
     }
   }
   else {
-    sVar3 = 0;
-    if (param_1 == AREA_EXPOSURE_LOS) {
-      sVar3 = 9;
-      uVar2 = 0x1e00;
-      if (0xf < param_2) {
-        pcVar5 = "( exposureValue >= 0 && exposureValue <= ( ( 1 << ( 4 ) ) - 1 ) )";
-        iVar1 = 0x4f;
+    sVar2 = 0;
+    if (exposureType == AREA_EXPOSURE_LOS) {
+      sVar2 = 9;
+      uVar1 = 0x1e00;
+      if (0xf < exposureValue) {
+        expr = "( exposureValue >= 0 && exposureValue <= ( ( 1 << ( 4 ) ) - 1 ) )";
+        line = 0x4f;
         goto LAB_140d5d1d7;
       }
     }
   }
-  uVar4 = param_2 << sVar3;
-  if ((uVar4 & uVar2) != uVar4) {
+  uVar3 = exposureValue << sVar2;
+  if ((uVar3 & uVar1) != uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_exposuredata.cpp",0x56,
                        ASSERT_TYPE_ASSERT,
                        "( (( exposureValue << bitOffset ) & bitMask ) == ( exposureValue << bitOffset ) )"
                        ,"%s");
   }
-  return ~uVar2 & param_3 | uVar4;
+  return ~uVar1 & flags | uVar3;
 }
 
 
 // 140D5CFE0  Bot_GetAreaExposureValue  (game/nav_exposuredata.cpp:100)
 
-uint __cdecl Bot_GetAreaExposureValue(AreaExposureTypes_t param_1,uint param_2)
+uint __cdecl Bot_GetAreaExposureValue(AreaExposureTypes_t exposureType,uint flags)
 
 {
   uint uVar1;
   
-  if (AREA_EXPOSURE_LOS < param_1) {
+  if (AREA_EXPOSURE_LOS < exposureType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_exposuredata.cpp",0x65,
                        ASSERT_TYPE_ASSERT,
@@ -102,20 +103,20 @@ uint __cdecl Bot_GetAreaExposureValue(AreaExposureTypes_t param_1,uint param_2)
                        ,"%s");
   }
   uVar1 = 0;
-  if (param_1 == AREA_EXPOSURE_SKY) {
+  if (exposureType == AREA_EXPOSURE_SKY) {
     uVar1 = 1;
   }
   else {
-    if (param_1 == AREA_EXPOSURE_GENERAL) {
-      return (param_2 & 0x1e) >> 1;
+    if (exposureType == AREA_EXPOSURE_GENERAL) {
+      return (flags & 0x1e) >> 1;
     }
-    if (param_1 == AREA_EXPOSURE_TRAFFIC) {
-      return (param_2 & 0x1e0) >> 5;
+    if (exposureType == AREA_EXPOSURE_TRAFFIC) {
+      return (flags & 0x1e0) >> 5;
     }
-    if (param_1 == AREA_EXPOSURE_LOS) {
-      return (param_2 & 0x1e00) >> 9;
+    if (exposureType == AREA_EXPOSURE_LOS) {
+      return (flags & 0x1e00) >> 9;
     }
   }
-  return uVar1 & param_2;
+  return uVar1 & flags;
 }
 

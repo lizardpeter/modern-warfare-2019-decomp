@@ -4,16 +4,16 @@
 
 void __thiscall
 CrankcaseAudio::SamplePlayer::Init
-          (SamplePlayer *this,PtrWrapper<CrankcaseAudio::SampleFile> param_1,void *param_2,
-          int param_3,bool param_4)
+          (SamplePlayer *this,PtrWrapper<CrankcaseAudio::SampleFile> _pSampleFile,void *pFileHead,
+          int numberOfChannels,bool Loop)
 
 {
-  this->pSampleFile = param_1;
+  this->pSampleFile = _pSampleFile;
   this->CurrentSample = 0.0;
   this->CurrentVolume = 0.0;
-  this->bLooping = param_4;
-  this->Channels = param_3;
-  this->pFileHead = param_2;
+  this->bLooping = Loop;
+  this->Channels = numberOfChannels;
+  this->pFileHead = pFileHead;
   ADPCM::ADPCMDecoder::Init(&this->mDecoder);
   this->State = eSamplePlayerState_Playing;
   return;
@@ -35,10 +35,10 @@ bool __thiscall CrankcaseAudio::SamplePlayer::IsFinished(SamplePlayer *this)
 // 1434E4010  Update  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revsampleplayer.cpp:41)
 
 void __thiscall
-CrankcaseAudio::SamplePlayer::Update(SamplePlayer *this,SamplePlayerUpdateParameters *param_1)
+CrankcaseAudio::SamplePlayer::Update(SamplePlayer *this,SamplePlayerUpdateParameters *_UpdateParams)
 
 {
-  this->UpdateParams = *param_1;
+  this->UpdateParams = *_UpdateParams;
   return;
 }
 
@@ -169,7 +169,7 @@ CrankcaseAudio::SamplePlayer::PreProcess
 
 void __cdecl
 CrankcaseAudio::SamplePlayer::PostProcess
-          (ReadAction *param_1,void *param_2,ADPCMDecoder *param_3,Buffer *param_4)
+          (ReadAction *entry,void *pFileHead,ADPCMDecoder *decoder,Buffer *buffer)
 
 {
   float fVar1;
@@ -193,27 +193,27 @@ CrankcaseAudio::SamplePlayer::PostProcess
   float fVar19;
   int local_res8;
   
-  Buffer::Push(param_4);
-  Buffer::MoveWritePointer(param_4,param_1->BufferWriteIndex);
-  iVar6 = param_4->Channels;
+  Buffer::Push(buffer);
+  Buffer::MoveWritePointer(buffer,entry->BufferWriteIndex);
+  iVar6 = buffer->Channels;
   iVar7 = 0;
-  fVar19 = (param_1->NumberToRead).fVal;
+  fVar19 = (entry->NumberToRead).fVal;
   if (0 < iVar6) {
-    piVar5 = param_4->WriteIndex;
+    piVar5 = buffer->WriteIndex;
     fVar12 = 1.0;
     fVar15 = -1.0;
     do {
-      uVar4 = (param_1->pSampleFile).DataOffset;
+      uVar4 = (entry->pSampleFile).DataOffset;
       uVar8 = 0xffffffff;
       auVar13._0_12_ = ZEXT812(0);
       auVar13._12_4_ = 0;
-      auVar13 = vroundss_avx(auVar13,ZEXT416((uint)param_1->StartSample),1);
+      auVar13 = vroundss_avx(auVar13,ZEXT416((uint)entry->StartSample),1);
       auVar14 = ZEXT1664(auVar13);
       if (uVar4 == 0) {
         lVar2 = 0;
       }
       else {
-        lVar2 = (longlong)param_2 + (ulonglong)uVar4;
+        lVar2 = (longlong)pFileHead + (ulonglong)uVar4;
       }
       if (iVar6 == 1) {
         iVar6 = 0;
@@ -223,61 +223,59 @@ CrankcaseAudio::SamplePlayer::PostProcess
       }
       fVar16 = 0.0;
       local_res8 = 0;
-      if (0 < (param_1->NumberToRead).iVal) {
+      if (0 < (entry->NumberToRead).iVal) {
         fVar18 = fVar12 / fVar19;
         fVar10 = 0.0;
         do {
-          fVar11 = (param_1->EndSample - param_1->StartSample) * fVar18 * fVar16 +
-                   param_1->StartSample;
+          fVar11 = (entry->EndSample - entry->StartSample) * fVar18 * fVar16 + entry->StartSample;
           uVar4 = (uint)fVar11;
-          fVar17 = (param_1->EndVolume - param_1->StartVolume) * fVar18 * fVar16 +
-                   param_1->StartVolume;
+          fVar17 = (entry->EndVolume - entry->StartVolume) * fVar18 * fVar16 + entry->StartVolume;
           if (uVar8 != uVar4) {
-            uVar8 = (param_1->pSampleFile).DataOffset;
+            uVar8 = (entry->pSampleFile).DataOffset;
             if (uVar8 == 0) {
               lVar2 = 0;
             }
             else {
-              lVar2 = (longlong)param_2 + (ulonglong)uVar8;
+              lVar2 = (longlong)pFileHead + (ulonglong)uVar8;
             }
             iVar3 = (uint)*(ushort *)(lVar2 + 0xc) * (uVar4 >> 6) + iVar6;
-            if (iVar3 != param_3->currentFrameIndex) {
+            if (iVar3 != decoder->currentFrameIndex) {
               if (*(uint *)(lVar2 + 0x2c) == 0) {
                 lVar2 = 0;
               }
               else {
-                lVar2 = (longlong)param_2 + (ulonglong)*(uint *)(lVar2 + 0x2c);
+                lVar2 = (longlong)pFileHead + (ulonglong)*(uint *)(lVar2 + 0x2c);
               }
               ADPCM::ADPCMDecoder::DecodeFrame
-                        ((uchar *)((ulonglong)(uint)(iVar3 * 0x22) + lVar2),param_3->SampleBuffer);
-              param_3->currentFrameIndex = iVar3;
+                        ((uchar *)((ulonglong)(uint)(iVar3 * 0x22) + lVar2),decoder->SampleBuffer);
+              decoder->currentFrameIndex = iVar3;
             }
-            fVar10 = param_3->SampleBuffer[uVar4 & 0x3f];
+            fVar10 = decoder->SampleBuffer[uVar4 & 0x3f];
           }
           fVar9 = auVar14._0_4_;
-          uVar8 = (param_1->pSampleFile).DataOffset;
+          uVar8 = (entry->pSampleFile).DataOffset;
           if (uVar8 == 0) {
             lVar2 = 0;
           }
           else {
-            lVar2 = (longlong)param_2 + (ulonglong)uVar8;
+            lVar2 = (longlong)pFileHead + (ulonglong)uVar8;
           }
           uVar8 = uVar4 + 1;
           iVar3 = (uVar8 >> 6) * (uint)*(ushort *)(lVar2 + 0xc) + iVar6;
-          if (iVar3 != param_3->currentFrameIndex) {
+          if (iVar3 != decoder->currentFrameIndex) {
             if (*(uint *)(lVar2 + 0x2c) == 0) {
               lVar2 = 0;
             }
             else {
-              lVar2 = (longlong)param_2 + (ulonglong)*(uint *)(lVar2 + 0x2c);
+              lVar2 = (longlong)pFileHead + (ulonglong)*(uint *)(lVar2 + 0x2c);
             }
             ADPCM::ADPCMDecoder::DecodeFrame
-                      ((uchar *)((ulonglong)(uint)(iVar3 * 0x22) + lVar2),param_3->SampleBuffer);
+                      ((uchar *)((ulonglong)(uint)(iVar3 * 0x22) + lVar2),decoder->SampleBuffer);
             fVar9 = auVar14._0_4_;
-            param_3->currentFrameIndex = iVar3;
+            decoder->currentFrameIndex = iVar3;
           }
           fVar9 = fVar11 - fVar9;
-          fVar1 = param_3->SampleBuffer[uVar8 & 0x3f];
+          fVar1 = decoder->SampleBuffer[uVar8 & 0x3f];
           if ((fVar12 <= fVar9) && (fVar9 = fVar9 + fVar15, fVar12 <= fVar9)) {
             fVar9 = fVar9 + fVar15;
           }
@@ -285,29 +283,29 @@ CrankcaseAudio::SamplePlayer::PostProcess
           auVar14 = ZEXT464((uint)(fVar11 - fVar9));
           *piVar5 = iVar3 + 1;
           fVar16 = fVar16 + fVar12;
-          iVar3 = iVar3 * param_4->Channels + iVar7;
-          param_4->pBuffer[iVar3] =
-               ((fVar1 - fVar10) * fVar9 + fVar10) * fVar17 + param_4->pBuffer[iVar3];
+          iVar3 = iVar3 * buffer->Channels + iVar7;
+          buffer->pBuffer[iVar3] =
+               ((fVar1 - fVar10) * fVar9 + fVar10) * fVar17 + buffer->pBuffer[iVar3];
           local_res8 = local_res8 + 1;
           fVar10 = fVar1;
-        } while (local_res8 < (param_1->NumberToRead).iVal);
+        } while (local_res8 < (entry->NumberToRead).iVal);
       }
-      iVar6 = param_4->Channels;
+      iVar6 = buffer->Channels;
       piVar5 = piVar5 + 1;
       iVar7 = iVar7 + 1;
     } while (iVar7 < iVar6);
   }
-  Buffer::Pop(param_4);
+  Buffer::Pop(buffer);
   return;
 }
 
 
 // 1434E3FB0  Rebase  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revsampleplayer.cpp:197)
 
-void __thiscall CrankcaseAudio::SamplePlayer::Rebase(SamplePlayer *this,void *param_1)
+void __thiscall CrankcaseAudio::SamplePlayer::Rebase(SamplePlayer *this,void *pFileHead)
 
 {
-  this->pFileHead = param_1;
+  this->pFileHead = pFileHead;
   return;
 }
 

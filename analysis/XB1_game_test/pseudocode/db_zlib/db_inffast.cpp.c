@@ -3,8 +3,8 @@
 // 1437C6740  db_inflate_fast  (db_zlib/db_inffast.cpp:39)
 
 int __cdecl
-db_inflate_fast(uint param_1,uint param_2,db_inflate_huft_s *param_3,db_inflate_huft_s *param_4,
-               db_inflate_blocks_state *param_5,db_z_stream_s *param_6)
+db_inflate_fast(uint bl,uint bd,db_inflate_huft_s *tl,db_inflate_huft_s *td,
+               db_inflate_blocks_state *s,db_z_stream_s *z)
 
 {
   byte bVar1;
@@ -28,19 +28,19 @@ db_inflate_fast(uint param_1,uint param_2,db_inflate_huft_s *param_3,db_inflate_
   db_inflate_huft_s *pdVar19;
   uchar *puVar20;
   
-  puVar15 = param_5->write;
-  pbVar11 = param_6->next_in;
-  uVar13 = param_6->avail_in;
-  uVar17 = param_5->bitb;
-  uVar5 = param_5->bitk;
-  if (puVar15 < param_5->read) {
-    uVar12 = ((int)param_5->read - (int)puVar15) - 1;
+  puVar15 = s->write;
+  pbVar11 = z->next_in;
+  uVar13 = z->avail_in;
+  uVar17 = s->bitb;
+  uVar5 = s->bitk;
+  if (puVar15 < s->read) {
+    uVar12 = ((int)s->read - (int)puVar15) - 1;
   }
   else {
-    uVar12 = *(int *)&param_5->end - (int)puVar15;
+    uVar12 = *(int *)&s->end - (int)puVar15;
   }
-  uVar9 = db_inflate_mask[param_1];
-  uVar4 = db_inflate_mask[param_2];
+  uVar9 = db_inflate_mask[bl];
+  uVar4 = db_inflate_mask[bd];
   while( true ) {
     for (; uVar5 < 0x14; uVar5 = uVar5 + 8) {
       uVar13 = uVar13 - 1;
@@ -48,11 +48,11 @@ db_inflate_fast(uint param_1,uint param_2,db_inflate_huft_s *param_3,db_inflate_
       pbVar11 = pbVar11 + 1;
     }
     uVar18 = uVar9 & uVar17;
-    bVar1 = param_3[uVar18].word.what.Bits;
+    bVar1 = tl[uVar18].word.what.Bits;
     uVar17 = uVar17 >> (bVar1 & 0x1f);
     uVar5 = uVar5 - bVar1;
-    pdVar19 = param_3 + uVar18;
-    bVar1 = param_3[uVar18].word.what.Exop;
+    pdVar19 = tl + uVar18;
+    bVar1 = tl[uVar18].word.what.Exop;
     if (bVar1 != 0) break;
 LAB_1437c67f8:
     *puVar15 = (uchar)pdVar19->base;
@@ -60,20 +60,20 @@ LAB_1437c67f8:
     uVar12 = uVar12 - 1;
 LAB_1437c6a1d:
     if ((uVar12 < 0x102) || (uVar13 < 10)) {
-      uVar12 = param_6->avail_in - uVar13;
-      param_5->bitb = uVar17;
+      uVar12 = z->avail_in - uVar13;
+      s->bitb = uVar17;
       uVar17 = uVar5 >> 3;
       if (uVar12 <= uVar5 >> 3) {
         uVar17 = uVar12;
       }
       pbVar11 = pbVar11 + -(ulonglong)uVar17;
-      param_5->bitk = uVar5 + uVar17 * -8;
-      param_6->avail_in = uVar17 + uVar13;
-      param_6->total_in = param_6->total_in + ((int)pbVar11 - *(int *)&param_6->next_in);
+      s->bitk = uVar5 + uVar17 * -8;
+      z->avail_in = uVar17 + uVar13;
+      z->total_in = z->total_in + ((int)pbVar11 - *(int *)&z->next_in);
       iVar6 = 0;
 LAB_1437c6a66:
-      param_6->next_in = pbVar11;
-      param_5->write = puVar15;
+      z->next_in = pbVar11;
+      s->write = puVar15;
       return iVar6;
     }
   }
@@ -88,9 +88,9 @@ joined_r0x0001437c680d:
       pbVar11 = pbVar11 + 1;
     }
     uVar17 = uVar4 & uVar18;
-    bVar1 = param_4[uVar17].word.what.Bits;
-    bVar2 = param_4[uVar17].word.what.Exop;
-    pdVar19 = param_4 + uVar17;
+    bVar1 = td[uVar17].word.what.Bits;
+    bVar2 = td[uVar17].word.what.Exop;
+    pdVar19 = td + uVar17;
     uVar17 = uVar18 >> (bVar1 & 0x1f);
     uVar5 = uVar5 - bVar1;
     while( true ) {
@@ -105,13 +105,13 @@ joined_r0x0001437c680d:
         uVar8 = db_inflate_mask[uVar18] & uVar17;
         uVar12 = uVar12 - uVar16;
         uVar17 = uVar17 >> (sbyte)uVar18;
-        puVar14 = param_5->window;
+        puVar14 = s->window;
         puVar20 = puVar15 + -(ulonglong)(uVar8 + pdVar19->base);
         if (puVar20 < puVar14) {
           do {
-            puVar20 = puVar20 + ((longlong)param_5->end - (longlong)puVar14);
+            puVar20 = puVar20 + ((longlong)s->end - (longlong)puVar14);
           } while (puVar20 < puVar14);
-          uVar18 = *(int *)&param_5->end - (int)puVar20;
+          uVar18 = *(int *)&s->end - (int)puVar20;
           if (uVar18 < uVar16) {
             iVar6 = uVar16 - uVar18;
             do {
@@ -121,7 +121,7 @@ joined_r0x0001437c680d:
               puVar15 = puVar15 + 1;
               uVar18 = uVar18 - 1;
             } while (uVar18 != 0);
-            puVar20 = param_5->window;
+            puVar20 = s->window;
             do {
               uVar3 = *puVar20;
               puVar20 = puVar20 + 1;
@@ -169,41 +169,41 @@ joined_r0x0001437c680d:
       uVar17 = uVar17 >> (bVar1 & 0x1f);
       uVar5 = uVar5 - bVar1;
     }
-    param_6->msg = "invalid distance code";
-    uVar9 = param_6->avail_in - uVar13;
+    z->msg = "invalid distance code";
+    uVar9 = z->avail_in - uVar13;
     uVar12 = uVar5 >> 3;
     if (uVar9 <= uVar5 >> 3) {
       uVar12 = uVar9;
     }
     uVar7 = (ulonglong)uVar12;
 LAB_1437c6ad9:
-    param_5->bitb = uVar17;
-    param_5->bitk = uVar5 + (int)uVar7 * -8;
+    s->bitb = uVar17;
+    s->bitk = uVar5 + (int)uVar7 * -8;
     pbVar11 = pbVar11 + -uVar7;
-    param_6->avail_in = (int)uVar7 + uVar13;
-    param_6->total_in = param_6->total_in + ((int)pbVar11 - *(int *)&param_6->next_in);
+    z->avail_in = (int)uVar7 + uVar13;
+    z->total_in = z->total_in + ((int)pbVar11 - *(int *)&z->next_in);
     iVar6 = -3;
     goto LAB_1437c6a66;
   }
   if ((bVar1 & 0x40) == 0) goto code_r0x0001437c6818;
   uVar12 = uVar5 >> 3;
-  uVar9 = param_6->avail_in - uVar13;
+  uVar9 = z->avail_in - uVar13;
   if ((bVar1 & 0x20) == 0) {
-    param_6->msg = "invalid literal/length code";
+    z->msg = "invalid literal/length code";
     uVar7 = (ulonglong)uVar12;
     if (uVar9 <= uVar12) {
       uVar7 = (ulonglong)uVar9;
     }
     goto LAB_1437c6ad9;
   }
-  param_5->bitb = uVar17;
+  s->bitb = uVar17;
   if (uVar9 <= uVar12) {
     uVar12 = uVar9;
   }
   pbVar11 = pbVar11 + -(ulonglong)uVar12;
-  param_5->bitk = uVar5 + uVar12 * -8;
-  param_6->avail_in = uVar12 + uVar13;
-  param_6->total_in = param_6->total_in + ((int)pbVar11 - *(int *)&param_6->next_in);
+  s->bitk = uVar5 + uVar12 * -8;
+  z->avail_in = uVar12 + uVar13;
+  z->total_in = z->total_in + ((int)pbVar11 - *(int *)&z->next_in);
   iVar6 = 1;
   goto LAB_1437c6a66;
 code_r0x0001437c6818:

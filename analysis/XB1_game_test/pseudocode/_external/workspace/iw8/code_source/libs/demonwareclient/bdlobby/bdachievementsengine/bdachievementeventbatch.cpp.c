@@ -64,8 +64,8 @@ bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::
 
 bdAchievementEventBatch * __thiscall
 bdAchievementEventBatch::bdAchievementEventBatch
-          (bdAchievementEventBatch *this,bdAchievementsEngineService *param_1,char *param_2,
-          bdAchievementEventBuffer *param_3,bdAchievementClient *param_4)
+          (bdAchievementEventBatch *this,bdAchievementsEngineService *service,char *context,
+          bdAchievementEventBuffer *eventBuffer,bdAchievementClient *achievementClient)
 
 {
   ulong64 uVar1;
@@ -73,8 +73,8 @@ bdAchievementEventBatch::bdAchievementEventBatch
   _eh_vector_constructor_iterator_(this,0x19e8,0x10,Entry::Entry,Entry::~Entry);
   (this->m_entries).m_size = 0;
   this->m_status = INITIALIZED;
-  this->m_service = param_1;
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_2,0x11);
+  this->m_service = service;
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -85,8 +85,8 @@ bdAchievementEventBatch::bdAchievementEventBatch
                  ,"bdStructFixedSizeString<16>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  this->m_eventBuffer = param_3;
-  this->m_achievementClient = param_4;
+  this->m_eventBuffer = eventBuffer;
+  this->m_achievementClient = achievementClient;
   (this->m_remoteTask).m_ptr = (bdRemoteTask *)0x0;
   bdBackoffTimer::bdBackoffTimer(&this->m_backoffTimer);
   bdReportUserEventsResponse::bdReportUserEventsResponse(&this->m_reportEventsResponse);
@@ -116,14 +116,14 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
   Entry *pEVar10;
   bdUserAccountID *pbVar11;
   bdUserAccountID *pbVar12;
-  bdAchievementEvent *pbVar13;
+  bdAchievementEvent *event;
   bdUserAchievementEvents *this_00;
-  bdReference<bdRemoteTask> bVar14;
+  bdReference<bdRemoteTask> bVar13;
+  uint uVar14;
+  uint numEvents;
   uint uVar15;
-  uint uVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  bdUserAccountID *pbVar19;
+  ulonglong uVar16;
+  bdUserAccountID *other;
   undefined1 auStackY_2128 [32];
   bdUserAccountID *local_20e8;
   Iterator local_20e0;
@@ -145,7 +145,7 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
   local_30 = 0x1436bd6dc;
   local_20c8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2128;
-  uVar18 = 0;
+  uVar16 = 0;
   (this->m_entries).m_size = 0;
   bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId(this->m_requestID,0x19);
   builtin_memcpy(local_48,"\x01\x02\x03\x04\b\x0f\x1e<<<<<<<<<",0x10);
@@ -162,13 +162,13 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
       pEVar10 = bdAchievementEventBuffer::Iterator::operator->(&local_20e0);
       bVar7 = bdAchievementEventBuffer::Entry::getPlatform(pEVar10);
       pEVar10 = bdAchievementEventBuffer::Iterator::operator->(&local_20e0);
-      pbVar13 = bdAchievementEventBuffer::Entry::getEvent(pEVar10);
+      event = bdAchievementEventBuffer::Entry::getEvent(pEVar10);
       pEVar10 = bdAchievementEventBuffer::Iterator::operator->(&local_20e0);
       iVar8 = bdAchievementEventBuffer::Entry::getTimesAttempted(pEVar10);
       local_20e8 = &local_20a0;
       pbVar12 = bdUserAccountID::bdUserAccountID(&local_20a0,pbVar12);
       pbVar11 = bdUserAccountID::bdUserAccountID(&local_2058,pbVar11);
-      bVar6 = tryAddEvent(this,pbVar11,pbVar12,bVar7,pbVar13,iVar8);
+      bVar6 = tryAddEvent(this,pbVar11,pbVar12,bVar7,event,iVar8);
       if (!bVar6) break;
       bdAchievementEventBuffer::Iterator::operator++(&local_20e0,&local_20b0,0);
       pIVar9 = bdAchievementEventBuffer::getProcessedEnd(this->m_eventBuffer,&local_20c0);
@@ -178,56 +178,56 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
   _eh_vector_vbase_constructor_iterator_
             (local_e48,0xe0,0x10,bdUserAchievementEvents::bdUserAchievementEvents,
              bdUserAchievementEvents::_vbase_destructor_);
-  uVar15 = (this->m_entries).m_size;
-  uVar16 = 0;
-  if (uVar15 != 0) {
+  uVar14 = (this->m_entries).m_size;
+  numEvents = 0;
+  if (uVar14 != 0) {
     do {
-      uVar17 = (uint)uVar18;
-      bdHandleAssert(uVar17 < uVar15,"i < m_size",
+      uVar15 = (uint)uVar16;
+      bdHandleAssert(uVar15 < uVar14,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []"
                      ,0x4d,"i is out of range");
-      pbVar19 = &(this->m_entries).m_elements[uVar18].m_user;
-      bVar7 = *(bdPlatformID *)(pbVar19 + 2);
+      other = &(this->m_entries).m_elements[uVar16].m_user;
+      bVar7 = *(bdPlatformID *)(other + 2);
       local_20d0 = &local_2010;
-      bdHandleAssert(uVar17 < (this->m_entries).m_size,"i < m_size",
+      bdHandleAssert(uVar15 < (this->m_entries).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []"
                      ,0x4d,"i is out of range");
-      pbVar11 = bdUserAccountID::bdUserAccountID(&local_2010,pbVar19 + 1);
-      bdHandleAssert(uVar17 < (this->m_entries).m_size,"i < m_size",
+      pbVar11 = bdUserAccountID::bdUserAccountID(&local_2010,other + 1);
+      bdHandleAssert(uVar15 < (this->m_entries).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []"
                      ,0x4d,"i is out of range");
-      pbVar12 = bdUserAccountID::bdUserAccountID(&local_1fc8,pbVar19);
-      this_00 = bdUserAchievementEvents::setUserAccountID(local_e48 + uVar18,pbVar12,pbVar11,bVar7);
-      bdHandleAssert(uVar17 < (this->m_entries).m_size,"i < m_size",
+      pbVar12 = bdUserAccountID::bdUserAccountID(&local_1fc8,other);
+      this_00 = bdUserAchievementEvents::setUserAccountID(local_e48 + uVar16,pbVar12,pbVar11,bVar7);
+      bdHandleAssert(uVar15 < (this->m_entries).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []"
                      ,0x4d,"i is out of range");
-      bdHandleAssert(*(int *)(pbVar19 + 0x5c) != 0,"i < m_size",
+      bdHandleAssert(*(int *)(other + 0x5c) != 0,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEvent const *,8>::operator []",0x4d
                      ,"i is out of range");
-      bdHandleAssert(uVar17 < (this->m_entries).m_size,"i < m_size",
+      bdHandleAssert(uVar15 < (this->m_entries).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []"
                      ,0x4d,"i is out of range");
       bdUserAchievementEvents::setEvents
-                (this_00,*(uint *)(pbVar19 + 0x5c),(bdAchievementEvent **)&pbVar19[0x5b].field_0x8);
-      local_ec8[uVar18] = local_e48 + uVar18;
-      uVar18 = (ulonglong)(uVar17 + 1);
-      uVar16 = (this->m_entries).m_size;
-      uVar15 = uVar16;
-    } while (uVar17 + 1 < uVar16);
+                (this_00,*(uint *)(other + 0x5c),(bdAchievementEvent **)&other[0x5b].field_0x8);
+      local_ec8[uVar16] = local_e48 + uVar16;
+      uVar16 = (ulonglong)(uVar15 + 1);
+      numEvents = (this->m_entries).m_size;
+      uVar14 = numEvents;
+    } while (uVar15 + 1 < numEvents);
   }
   bdReportUserEventsRequest::bdReportUserEventsRequest
-            ((bdReportUserEventsRequest *)local_1f78,(this->m_context).m_buffer,uVar16,local_ec8,
+            ((bdReportUserEventsRequest *)local_1f78,(this->m_context).m_buffer,numEvents,local_ec8,
              this->m_requestID);
   if ((this->m_entries).m_size == 0) {
     this->m_status = DONE;
@@ -236,11 +236,11 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
     bdLogMessage(BD_LOG_INFO,"info/","bdAchievementEventBatch",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementeventbatch.cpp"
                  ,"bdAchievementEventBatch::start",0x5a,"Starting flush with request ID %s");
-    bVar14 = bdAchievementsEngineService::reportUserEvents
+    bVar13 = bdAchievementsEngineService::reportUserEvents
                        (this->m_service,(bdReportUserEventsRequest *)&local_20e8,
                         (bdReportUserEventsResponse *)local_1f78);
     pbVar3 = &this->m_remoteTask;
-    if (bVar14.m_ptr != (bdRemoteTask *)pbVar3) {
+    if (bVar13.m_ptr != (bdRemoteTask *)pbVar3) {
       if (pbVar3->m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = &pbVar3->m_ptr->_padding_;
@@ -251,7 +251,7 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
           (**(code **)pbVar4->_padding_)(pbVar4,1);
         }
       }
-      pbVar4 = (bdRemoteTask *)(bVar14.m_ptr)->_padding_;
+      pbVar4 = (bdRemoteTask *)(bVar13.m_ptr)->_padding_;
       pbVar3->m_ptr = pbVar4;
       if (pbVar4 != (bdRemoteTask *)0x0) {
         LOCK();
@@ -293,7 +293,7 @@ void __thiscall bdAchievementEventBatch::start(bdAchievementEventBatch *this)
 
 bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> * __thiscall
 bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::pushBack
-          (bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *this,Entry *param_1)
+          (bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *this,Entry *value)
 
 {
   undefined1 *puVar1;
@@ -321,15 +321,15 @@ bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::pushBack
   }
   this->m_size = uVar11 + 1;
   this_00 = &this->m_elements[uVar11].m_user;
-  bdUserAccountID::operator=(this_00,&param_1->m_user);
-  bdUserAccountID::operator=(this_00 + 1,&param_1->m_firstPartyUser);
+  bdUserAccountID::operator=(this_00,&value->m_user);
+  bdUserAccountID::operator=(this_00 + 1,&value->m_firstPartyUser);
   puVar1 = &this_00[2].field_0x8;
-  *(bdPlatformID *)(this_00 + 2) = param_1->m_platform;
-  pbVar2 = &param_1->m_events;
-  *(int *)&this_00[2].field_0x4 = param_1->m_timesAttempted;
+  *(bdPlatformID *)(this_00 + 2) = value->m_platform;
+  pbVar2 = &value->m_events;
+  *(int *)&this_00[2].field_0x4 = value->m_timesAttempted;
   uVar10 = 0;
   if (((bdStructFixedSizeArray<bdAchievementEvent,8> *)puVar1 != pbVar2) &&
-     (uVar11 = (param_1->m_events).m_size, *(uint *)(this_00 + 0x5b) = uVar11, uVar13 = uVar10,
+     (uVar11 = (value->m_events).m_size, *(uint *)(this_00 + 0x5b) = uVar11, uVar13 = uVar10,
      uVar11 != 0)) {
     do {
       lVar9 = uVar13 * 800;
@@ -400,12 +400,11 @@ bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::pushBack
     } while (uVar11 < *(uint *)(this_00 + 0x5b));
   }
   if (((bdStructFixedSizeArray<bdAchievementEvent_const_*,8> *)&this_00[0x5b].field_0x8 !=
-       &param_1->m_eventPointers) &&
-     (uVar11 = (param_1->m_eventPointers).m_size, *(uint *)(this_00 + 0x5c) = uVar11, uVar11 != 0))
-  {
+       &value->m_eventPointers) &&
+     (uVar11 = (value->m_eventPointers).m_size, *(uint *)(this_00 + 0x5c) = uVar11, uVar11 != 0)) {
     do {
       *(bdAchievementEvent **)(&this_00[0x5b].field_0x8 + uVar10 * 8) =
-           (param_1->m_eventPointers).m_elements[uVar10];
+           (value->m_eventPointers).m_elements[uVar10];
       uVar11 = (int)uVar10 + 1;
       uVar10 = (ulonglong)uVar11;
     } while (uVar11 < *(uint *)(this_00 + 0x5c));
@@ -418,14 +417,14 @@ bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::pushBack
 
 Entry * __thiscall
 bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-          (bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *this,uint param_1)
+          (bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"i < m_size",
+  bdHandleAssert(i < this->m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []",
                  0x4d,"i is out of range");
-  return this->m_elements + param_1;
+  return this->m_elements + i;
 }
 
 
@@ -437,38 +436,38 @@ void __thiscall bdAchievementEventBatch::pump(bdAchievementEventBatch *this)
 
 {
   Status SVar1;
-  bdPlatformID bVar2;
+  bdPlatformID platform;
   bdAchievementClient *this_00;
-  bool bVar3;
-  int iVar4;
-  bdLobbyErrorCode bVar5;
-  bdStatus bVar6;
-  Entry *pEVar7;
-  Entry *pEVar8;
-  Entry *pEVar9;
-  uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  bool bVar2;
+  int iVar3;
+  bdLobbyErrorCode bVar4;
+  bdStatus taskStatus;
+  Entry *pEVar5;
+  Entry *pEVar6;
+  Entry *user;
+  uint index;
+  uint uVar7;
+  ulonglong uVar8;
   
   SVar1 = this->m_status;
   if (SVar1 != INITIALIZED) {
     if (SVar1 == PENDING) {
-      iVar4 = (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
-      if (iVar4 != 1) {
-        if (iVar4 == 2) {
+      iVar3 = (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
+      if (iVar3 != 1) {
+        if (iVar3 == 2) {
           bdLogMessage(BD_LOG_INFO,"info/","bdAchievementEventBatch",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementeventbatch.cpp"
                        ,"bdAchievementEventBatch::pump",0x78,"Flush task done");
         }
         else {
-          bVar5 = bdRemoteTask::getErrorCode((this->m_remoteTask).m_ptr);
-          if (bVar5 != BD_ACHIEVEMENTS_ENGINE_MULTI_STATUS) {
+          bVar4 = bdRemoteTask::getErrorCode((this->m_remoteTask).m_ptr);
+          if (bVar4 != BD_ACHIEVEMENTS_ENGINE_MULTI_STATUS) {
             bdRemoteTask::getErrorCode((this->m_remoteTask).m_ptr);
-            bVar5 = bdRemoteTask::getErrorCode((this->m_remoteTask).m_ptr);
-            bdLobbyErrorCodeToString(bVar5);
+            bVar4 = bdRemoteTask::getErrorCode((this->m_remoteTask).m_ptr);
+            bdLobbyErrorCodeToString(bVar4);
             (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
-            bVar6 = (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
-            ::toString(bVar6);
+            taskStatus = (**(code **)(((this->m_remoteTask).m_ptr)->_padding_ + 8))();
+            ::toString(taskStatus);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementEventBatch",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementeventbatch.cpp"
                          ,"bdAchievementEventBatch::pump",0x9c,
@@ -477,59 +476,58 @@ void __thiscall bdAchievementEventBatch::pump(bdAchievementEventBatch *this)
             this->m_status = BACKOFF;
             return;
           }
-          uVar10 = 0;
+          index = 0;
           if ((this->m_entries).m_size != 0) {
             do {
-              bVar5 = bdReportUserEventsResponse::getErrorCode(&this->m_reportEventsResponse,uVar10)
-              ;
-              if ((bVar5 != BD_ACHIEVEMENTS_ENGINE_DUPLICATE_REQUEST_ID) && (bVar5 != BD_NO_ERROR))
+              bVar4 = bdReportUserEventsResponse::getErrorCode(&this->m_reportEventsResponse,index);
+              if ((bVar4 != BD_ACHIEVEMENTS_ENGINE_DUPLICATE_REQUEST_ID) && (bVar4 != BD_NO_ERROR))
               {
-                pEVar7 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                   (&this->m_entries,uVar10);
-                bdUserAccountID::getUserID(&pEVar7->m_user);
-                pEVar7 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                   (&this->m_entries,uVar10);
-                bdUserAccountID::getAccountType(&pEVar7->m_user);
-                bdLobbyErrorCodeToString(bVar5);
+                pEVar5 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                   (&this->m_entries,index);
+                bdUserAccountID::getUserID(&pEVar5->m_user);
+                pEVar5 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                   (&this->m_entries,index);
+                bdUserAccountID::getAccountType(&pEVar5->m_user);
+                bdLobbyErrorCodeToString(bVar4);
                 bdLogMessage(BD_LOG_WARNING,"warn/","bdAchievementEventBatch",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementeventbatch.cpp"
                              ,"bdAchievementEventBatch::pump",0x8c,
                              "flush task partially failed with code %s (%u) user %s-%I64u");
-                uVar12 = 0;
-                pEVar7 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                   (&this->m_entries,uVar10);
-                if ((pEVar7->m_events).m_size != 0) {
+                uVar8 = 0;
+                pEVar5 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                   (&this->m_entries,index);
+                if ((pEVar5->m_events).m_size != 0) {
                   do {
                     this_00 = this->m_achievementClient;
-                    pEVar7 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                       (&this->m_entries,uVar10);
-                    iVar4 = pEVar7->m_timesAttempted;
-                    pEVar7 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                       (&this->m_entries,uVar10);
-                    bdHandleAssert((uint)uVar12 < (pEVar7->m_events).m_size,"i < m_size",
+                    pEVar5 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                       (&this->m_entries,index);
+                    iVar3 = pEVar5->m_timesAttempted;
+                    pEVar5 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                       (&this->m_entries,index);
+                    bdHandleAssert((uint)uVar8 < (pEVar5->m_events).m_size,"i < m_size",
                                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                                    ,
                                    "bdStructFixedSizeArray<class bdAchievementEvent,8>::operator []"
                                    ,0x4d,"i is out of range");
-                    pEVar8 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                       (&this->m_entries,uVar10);
-                    bVar2 = pEVar8->m_platform;
-                    pEVar8 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                       (&this->m_entries,uVar10);
-                    pEVar9 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                       (&this->m_entries,uVar10);
+                    pEVar6 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                       (&this->m_entries,index);
+                    platform = pEVar6->m_platform;
+                    pEVar6 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                       (&this->m_entries,index);
+                    user = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                     (&this->m_entries,index);
                     bdAchievementClient::reportUserEvent
-                              (this_00,&pEVar9->m_user,&pEVar8->m_firstPartyUser,bVar2,
-                               (pEVar7->m_events).m_elements + uVar12,iVar4 + 1);
-                    uVar11 = (uint)uVar12 + 1;
-                    uVar12 = (ulonglong)uVar11;
-                    pEVar7 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
-                                       (&this->m_entries,uVar10);
-                  } while (uVar11 < (pEVar7->m_events).m_size);
+                              (this_00,&user->m_user,&pEVar6->m_firstPartyUser,platform,
+                               (pEVar5->m_events).m_elements + uVar8,iVar3 + 1);
+                    uVar7 = (uint)uVar8 + 1;
+                    uVar8 = (ulonglong)uVar7;
+                    pEVar5 = bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::operator[]
+                                       (&this->m_entries,index);
+                  } while (uVar7 < (pEVar5->m_events).m_size);
                 }
               }
-              uVar10 = uVar10 + 1;
-            } while (uVar10 < (this->m_entries).m_size);
+              index = index + 1;
+            } while (index < (this->m_entries).m_size);
           }
         }
         bdBackoffTimer::reset(&this->m_backoffTimer);
@@ -537,8 +535,8 @@ void __thiscall bdAchievementEventBatch::pump(bdAchievementEventBatch *this)
       }
     }
     else if (SVar1 == BACKOFF) {
-      bVar3 = bdBackoffTimer::checkTimer(&this->m_backoffTimer);
-      if (bVar3) {
+      bVar2 = bdBackoffTimer::checkTimer(&this->m_backoffTimer);
+      if (bVar2) {
         start(this);
         return;
       }
@@ -574,17 +572,17 @@ Status __thiscall bdAchievementEventBatch::getStatus(bdAchievementEventBatch *th
 
 bool __thiscall
 bdAchievementEventBatch::tryAddEvent
-          (bdAchievementEventBatch *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3,bdAchievementEvent *param_4,int param_5)
+          (bdAchievementEventBatch *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser,
+          bdPlatformID platform,bdAchievementEvent *event,int timesAttempted)
 
 {
   uint *puVar1;
   uint uVar2;
   bool bVar3;
-  bdUserAccountID *pbVar4;
-  bdUserAccountID *pbVar5;
-  uint uVar6;
-  uint uVar7;
+  bdUserAccountID *other;
+  bdUserAccountID *other_00;
+  uint uVar4;
+  uint uVar5;
   undefined1 auStackY_1b38 [32];
   bdUserAccountID local_1ae0;
   bdUserAccountID local_1a98;
@@ -600,27 +598,27 @@ bdAchievementEventBatch::tryAddEvent
   
   uStack_40 = 0x1436bde3e;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1b38;
-  uVar6 = 0;
-  local_1a50 = param_1;
-  local_1a48 = param_2;
+  uVar4 = 0;
+  local_1a50 = user;
+  local_1a48 = firstPartyUser;
   while( true ) {
-    uVar7 = (this->m_entries).m_size;
-    if (uVar6 == uVar7) {
-      pbVar4 = bdUserAccountID::bdUserAccountID(&local_1ae0,param_2);
-      pbVar5 = bdUserAccountID::bdUserAccountID(&local_1a98,param_1);
-      bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_1a38,pbVar5);
-      bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_1a00 + 0x10),pbVar4);
-      local_19b8[0]._20_4_ = param_5;
-      local_19b8[0]._16_4_ = param_3;
+    uVar5 = (this->m_entries).m_size;
+    if (uVar4 == uVar5) {
+      other = bdUserAccountID::bdUserAccountID(&local_1ae0,firstPartyUser);
+      other_00 = bdUserAccountID::bdUserAccountID(&local_1a98,user);
+      bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_1a38,other_00);
+      bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_1a00 + 0x10),other);
+      local_19b8[0]._20_4_ = timesAttempted;
+      local_19b8[0]._16_4_ = platform;
       _eh_vector_vbase_constructor_iterator_
                 (&local_19b8[0].field_0x18,800,8,bdAchievementEvent::bdAchievementEvent,
                  bdAchievementEvent::_vbase_destructor_);
       local_a0 = 0;
       local_58 = 0;
-      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar5->field_0x38);
-      bdReferencable::~bdReferencable((bdReferencable *)&pbVar5->field_0x38);
-      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar4->field_0x38);
-      bdReferencable::~bdReferencable((bdReferencable *)&pbVar4->field_0x38);
+      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other_00->field_0x38);
+      bdReferencable::~bdReferencable((bdReferencable *)&other_00->field_0x38);
+      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other->field_0x38);
+      bdReferencable::~bdReferencable((bdReferencable *)&other->field_0x38);
       bdStructFixedSizeArray<bdAchievementEventBatch::Entry,16>::pushBack
                 (&this->m_entries,(Entry *)local_1a38);
       _eh_vector_destructor_iterator_
@@ -629,61 +627,61 @@ bdAchievementEventBatch::tryAddEvent
       bdReferencable::~bdReferencable((bdReferencable *)local_19b8);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_1a00);
       bdReferencable::~bdReferencable((bdReferencable *)local_1a00);
-      uVar7 = (this->m_entries).m_size;
+      uVar5 = (this->m_entries).m_size;
     }
-    bdHandleAssert(uVar6 < uVar7,"i < m_size",
+    bdHandleAssert(uVar4 < uVar5,"i < m_size",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                    ,"bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []",
                    0x4d,"i is out of range");
-    bVar3 = bdUserAccountID::operator==(&(this->m_entries).m_elements[uVar6].m_user,param_1);
+    bVar3 = bdUserAccountID::operator==(&(this->m_entries).m_elements[uVar4].m_user,user);
     if (bVar3) break;
-    uVar6 = uVar6 + 1;
-    if (0xf < uVar6) {
+    uVar4 = uVar4 + 1;
+    if (0xf < uVar4) {
 LAB_1436be027:
-      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-      bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-      bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+      bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
+      bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&firstPartyUser->field_0x38);
+      bdReferencable::~bdReferencable((bdReferencable *)&firstPartyUser->field_0x38);
       return false;
     }
   }
-  bdHandleAssert(uVar6 < (this->m_entries).m_size,"i < m_size",
+  bdHandleAssert(uVar4 < (this->m_entries).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<struct bdAchievementEventBatch::Entry,16>::operator []",
                  0x4d,"i is out of range");
-  if ((this->m_entries).m_elements[uVar6].m_events.m_size < 8) {
-    bdHandleAssert((this->m_entries).m_elements[uVar6].m_events.m_size < 8,"canPushBack()",
+  if ((this->m_entries).m_elements[uVar4].m_events.m_size < 8) {
+    bdHandleAssert((this->m_entries).m_elements[uVar4].m_events.m_size < 8,"canPushBack()",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                    ,"bdStructFixedSizeArray<class bdAchievementEvent,8>::pushBack",0x40,
                    "No more capacity for pushBack");
-    uVar7 = (this->m_entries).m_elements[uVar6].m_events.m_size;
-    if (uVar7 < 8) {
-      (this->m_entries).m_elements[uVar6].m_events.m_size = uVar7 + 1;
+    uVar5 = (this->m_entries).m_elements[uVar4].m_events.m_size;
+    if (uVar5 < 8) {
+      (this->m_entries).m_elements[uVar4].m_events.m_size = uVar5 + 1;
       bdAchievementEvent::operator=
-                ((this->m_entries).m_elements[uVar6].m_events.m_elements + uVar7,param_4);
-      uVar7 = (this->m_entries).m_elements[uVar6].m_events.m_size;
+                ((this->m_entries).m_elements[uVar4].m_events.m_elements + uVar5,event);
+      uVar5 = (this->m_entries).m_elements[uVar4].m_events.m_size;
     }
-    bdHandleAssert(uVar7 != 0,"m_size > 0",
+    bdHandleAssert(uVar5 != 0,"m_size > 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                    ,"bdStructFixedSizeArray<class bdAchievementEvent,8>::back",0x69,"Array is empty"
                   );
-    uVar7 = (this->m_entries).m_elements[uVar6].m_events.m_size;
-    bdHandleAssert((this->m_entries).m_elements[uVar6].m_eventPointers.m_size < 8,"canPushBack()",
+    uVar5 = (this->m_entries).m_elements[uVar4].m_events.m_size;
+    bdHandleAssert((this->m_entries).m_elements[uVar4].m_eventPointers.m_size < 8,"canPushBack()",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                    ,"bdStructFixedSizeArray<class bdAchievementEvent const *,8>::pushBack",0x40,
                    "No more capacity for pushBack");
-    uVar2 = (this->m_entries).m_elements[uVar6].m_eventPointers.m_size;
+    uVar2 = (this->m_entries).m_elements[uVar4].m_eventPointers.m_size;
     if (uVar2 < 8) {
-      (this->m_entries).m_elements[uVar6].m_eventPointers.m_elements[uVar2] =
-           (this->m_entries).m_elements[uVar6].m_events.m_elements + (uVar7 - 1);
-      puVar1 = &(this->m_entries).m_elements[uVar6].m_eventPointers.m_size;
+      (this->m_entries).m_elements[uVar4].m_eventPointers.m_elements[uVar2] =
+           (this->m_entries).m_elements[uVar4].m_events.m_elements + (uVar5 - 1);
+      puVar1 = &(this->m_entries).m_elements[uVar4].m_eventPointers.m_size;
       *puVar1 = *puVar1 + 1;
     }
     bdAchievementEventBuffer::popProcessed(this->m_eventBuffer);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-    bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
+    bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&firstPartyUser->field_0x38);
+    bdReferencable::~bdReferencable((bdReferencable *)&firstPartyUser->field_0x38);
     return true;
   }
   goto LAB_1436be027;
@@ -714,30 +712,30 @@ Entry * __thiscall bdAchievementEventBatch::Entry::Entry(Entry *this)
 
 Entry * __thiscall
 bdAchievementEventBatch::Entry::Entry
-          (Entry *this,bdUserAccountID *param_1,bdUserAccountID *param_2,bdPlatformID param_3,
-          int param_4)
+          (Entry *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser,bdPlatformID platform,
+          int timesAttempted)
 
 {
-  bdUserAccountID::bdUserAccountID(&this->m_user,param_1);
-  bdUserAccountID::bdUserAccountID(&this->m_firstPartyUser,param_2);
-  this->m_platform = param_3;
-  this->m_timesAttempted = param_4;
+  bdUserAccountID::bdUserAccountID(&this->m_user,user);
+  bdUserAccountID::bdUserAccountID(&this->m_firstPartyUser,firstPartyUser);
+  this->m_platform = platform;
+  this->m_timesAttempted = timesAttempted;
   _eh_vector_vbase_constructor_iterator_
             (&this->m_events,800,8,bdAchievementEvent::bdAchievementEvent,
              bdAchievementEvent::_vbase_destructor_);
   (this->m_events).m_size = 0;
   (this->m_eventPointers).m_size = 0;
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&user->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&user->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&firstPartyUser->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&firstPartyUser->field_0x38);
   return this;
 }
 
 
 // 1436BCCC0  addEvent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementeventbatch.cpp:236)
 
-bool __thiscall bdAchievementEventBatch::Entry::addEvent(Entry *this,bdAchievementEvent *param_1)
+bool __thiscall bdAchievementEventBatch::Entry::addEvent(Entry *this,bdAchievementEvent *event)
 
 {
   uint *puVar1;
@@ -752,7 +750,7 @@ bool __thiscall bdAchievementEventBatch::Entry::addEvent(Entry *this,bdAchieveme
     uVar3 = (this->m_events).m_size;
     if (uVar3 < 8) {
       (this->m_events).m_size = uVar3 + 1;
-      bdAchievementEvent::operator=((this->m_events).m_elements + uVar3,param_1);
+      bdAchievementEvent::operator=((this->m_events).m_elements + uVar3,event);
       uVar3 = (this->m_events).m_size;
     }
     bdHandleAssert(uVar3 != 0,"m_size > 0",
@@ -831,7 +829,7 @@ bdReportUserEventsRequest::~bdReportUserEventsRequest(bdReportUserEventsRequest 
 // 1436BC9F0  operator=  (line unknown)
 
 bdAchievementEvent * __thiscall
-bdAchievementEvent::operator=(bdAchievementEvent *this,bdAchievementEvent *param_1)
+bdAchievementEvent::operator=(bdAchievementEvent *this,bdAchievementEvent *__that)
 
 {
   bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *pbVar1;
@@ -847,42 +845,42 @@ bdAchievementEvent::operator=(bdAchievementEvent *this,bdAchievementEvent *param
              ((this->m_name).m_buffer +
              (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10),
              (bdReferencable *)
-             ((param_1->m_name).m_buffer +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x10));
-  pbVar1 = &param_1->m_keyValues;
-  this->m_id = param_1->m_id;
+             ((__that->m_name).m_buffer +
+             (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x10));
+  pbVar1 = &__that->m_keyValues;
+  this->m_id = __that->m_id;
   pbVar2 = &this->m_keyValues;
-  uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 8);
-  uVar4 = *(undefined8 *)((param_1->m_name).m_buffer + 0x10);
-  uVar5 = *(undefined8 *)((param_1->m_name).m_buffer + 0x18);
-  *(undefined8 *)(this->m_name).m_buffer = *(undefined8 *)(param_1->m_name).m_buffer;
+  uVar3 = *(undefined8 *)((__that->m_name).m_buffer + 8);
+  uVar4 = *(undefined8 *)((__that->m_name).m_buffer + 0x10);
+  uVar5 = *(undefined8 *)((__that->m_name).m_buffer + 0x18);
+  *(undefined8 *)(this->m_name).m_buffer = *(undefined8 *)(__that->m_name).m_buffer;
   *(undefined8 *)((this->m_name).m_buffer + 8) = uVar3;
   *(undefined8 *)((this->m_name).m_buffer + 0x10) = uVar4;
   *(undefined8 *)((this->m_name).m_buffer + 0x18) = uVar5;
-  uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x28);
-  uVar4 = *(undefined8 *)((param_1->m_name).m_buffer + 0x30);
-  uVar5 = *(undefined8 *)((param_1->m_name).m_buffer + 0x38);
+  uVar3 = *(undefined8 *)((__that->m_name).m_buffer + 0x28);
+  uVar4 = *(undefined8 *)((__that->m_name).m_buffer + 0x30);
+  uVar5 = *(undefined8 *)((__that->m_name).m_buffer + 0x38);
   *(undefined8 *)((this->m_name).m_buffer + 0x20) =
-       *(undefined8 *)((param_1->m_name).m_buffer + 0x20);
+       *(undefined8 *)((__that->m_name).m_buffer + 0x20);
   *(undefined8 *)((this->m_name).m_buffer + 0x28) = uVar3;
   *(undefined8 *)((this->m_name).m_buffer + 0x30) = uVar4;
   *(undefined8 *)((this->m_name).m_buffer + 0x38) = uVar5;
-  uVar3 = *(undefined8 *)((param_1->m_name).m_buffer + 0x48);
-  uVar4 = *(undefined8 *)((param_1->m_name).m_buffer + 0x50);
-  uVar5 = *(undefined8 *)((param_1->m_name).m_buffer + 0x58);
+  uVar3 = *(undefined8 *)((__that->m_name).m_buffer + 0x48);
+  uVar4 = *(undefined8 *)((__that->m_name).m_buffer + 0x50);
+  uVar5 = *(undefined8 *)((__that->m_name).m_buffer + 0x58);
   *(undefined8 *)((this->m_name).m_buffer + 0x40) =
-       *(undefined8 *)((param_1->m_name).m_buffer + 0x40);
+       *(undefined8 *)((__that->m_name).m_buffer + 0x40);
   *(undefined8 *)((this->m_name).m_buffer + 0x48) = uVar3;
   *(undefined8 *)((this->m_name).m_buffer + 0x50) = uVar4;
   *(undefined8 *)((this->m_name).m_buffer + 0x58) = uVar5;
   *(undefined4 *)((this->m_name).m_buffer + 0x60) =
-       *(undefined4 *)((param_1->m_name).m_buffer + 0x60);
-  (this->m_name).m_buffer[100] = (param_1->m_name).m_buffer[100];
-  this->m_timestamp = param_1->m_timestamp;
+       *(undefined4 *)((__that->m_name).m_buffer + 0x60);
+  (this->m_name).m_buffer[100] = (__that->m_name).m_buffer[100];
+  this->m_timestamp = __that->m_timestamp;
   if (pbVar2 == pbVar1) {
     return this;
   }
-  uVar6 = (param_1->m_keyValues).m_size;
+  uVar6 = (__that->m_keyValues).m_size;
   uVar7 = 0;
   (this->m_keyValues).m_size = uVar6;
   if (uVar6 != 0) {

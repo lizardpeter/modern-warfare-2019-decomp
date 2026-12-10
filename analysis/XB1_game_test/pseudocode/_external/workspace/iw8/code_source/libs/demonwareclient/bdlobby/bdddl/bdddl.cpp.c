@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdDDL * __thiscall bdDDL::bdDDL(bdDDL *this,bdRemoteTaskManager *param_1)
+bdDDL * __thiscall bdDDL::bdDDL(bdDDL *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -29,17 +29,18 @@ void __thiscall bdDDL::~bdDDL(bdDDL *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdDDL::verifyDDLFiles
-          (bdDDL *this,uint param_1,bdDDLDefinitionChecksum *param_2,bdDDLChecksumResult *param_3)
+          (bdDDL *this,uint numFileChecksums,bdDDLDefinitionChecksum *definitionChecksums,
+          bdDDLChecksumResult *checksumResults)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  uint u;
+  ulonglong uVar4;
+  undefined7 uVar5;
   undefined1 local_68 [16];
   bool local_58;
   bdReference<bdByteBuffer> local_50;
@@ -49,31 +50,31 @@ bdDDL::verifyDDLFiles
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  uVar6 = (ulonglong)param_2 & 0xffffffff;
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,numFileChecksums);
+  uVar4 = (ulonglong)definitionChecksums & 0xffffffff;
+  newTask->_padding_ = 0;
+  uVar5 = (undefined7)((ulonglong)definitionChecksums >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'`','\x01',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
-  uVar5 = (uint)param_2;
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
+  u = (uint)definitionChecksums;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,uVar5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,u);
       local_58 = true;
       if (bVar2) goto LAB_1436d9112;
     }
     local_58 = false;
   }
 LAB_1436d9112:
-  if (uVar5 != 0) {
+  if (u != 0) {
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_68,(bdSerializable *)param_3);
-      param_3 = (bdDDLChecksumResult *)(param_3[2].m_checksum + 8);
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_68,(bdSerializable *)checksumResults);
+      checksumResults = (bdDDLChecksumResult *)(checksumResults[2].m_checksum + 8);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   if ((local_38 != (bdTaskResult *)0x0) || (local_30 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -81,11 +82,11 @@ LAB_1436d9112:
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
-    uVar5 = local_28;
+    u = local_28;
   }
-  local_28 = uVar5;
+  local_28 = u;
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdDDL",
@@ -93,7 +94,7 @@ LAB_1436d9112:
                  ,"bdDDL::verifyDDLFiles",0x34,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 

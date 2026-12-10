@@ -3,11 +3,12 @@
 // 143083790  addInstance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:13)
 
 void __thiscall
-hkpConstraintData::addInstance(hkpConstraintData *this,hkpConstraintRuntime *param_1,int param_2)
+hkpConstraintData::addInstance
+          (hkpConstraintData *this,hkpConstraintRuntime *runtime,int sizeOfRuntime)
 
 {
-  if (param_1 != (hkpConstraintRuntime *)0x0) {
-    hkString::memSet(param_1,0,param_2);
+  if (runtime != (hkpConstraintRuntime *)0x0) {
+    hkString::memSet(runtime,0,sizeOfRuntime);
     return;
   }
   return;
@@ -26,10 +27,10 @@ Enum __thiscall hkpConstraintData::updateDirtyAtoms(hkpConstraintData *this)
 // 143083C10  getSolverResults  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:26)
 
 hkpSolverResults * __thiscall
-hkpConstraintData::getSolverResults(hkpConstraintData *this,hkpConstraintRuntime *param_1)
+hkpConstraintData::getSolverResults(hkpConstraintData *this,hkpConstraintRuntime *runtime)
 
 {
-  return (hkpSolverResults *)param_1;
+  return (hkpSolverResults *)runtime;
 }
 
 
@@ -37,7 +38,7 @@ hkpConstraintData::getSolverResults(hkpConstraintData *this,hkpConstraintRuntime
 
 void __cdecl
 hkpConstraintData::getConstraintInfoUtil
-          (hkpConstraintAtom *param_1,int param_2,ConstraintInfo *param_3)
+          (hkpConstraintAtom *atoms,int sizeOfAllAtoms,ConstraintInfo *infoOut)
 
 {
   int *piVar1;
@@ -45,17 +46,17 @@ hkpConstraintData::getConstraintInfoUtil
   undefined1 auVar3 [16];
   hkpConstraintAtom *phVar4;
   
-  phVar4 = (hkpConstraintAtom *)((longlong)&(param_1->m_type).m_storage + (longlong)param_2);
-  param_3->m_atoms = param_1;
-  param_3->m_sizeOfAllAtoms = param_2;
-  *(undefined4 *)&param_3->_padding_ = 0;
-  param_3->_padding_ = 0;
-  *(undefined4 *)((longlong)&param_3->_padding_ + 4) = 0x20;
-  if (phVar4 <= param_1) {
+  phVar4 = (hkpConstraintAtom *)((longlong)&(atoms->m_type).m_storage + (longlong)sizeOfAllAtoms);
+  infoOut->m_atoms = atoms;
+  infoOut->m_sizeOfAllAtoms = sizeOfAllAtoms;
+  *(undefined4 *)&infoOut->_padding_ = 0;
+  infoOut->_padding_ = 0;
+  *(undefined4 *)((longlong)&infoOut->_padding_ + 4) = 0x20;
+  if (phVar4 <= atoms) {
     return;
   }
 LAB_14308386d:
-  switch((param_1->m_type).m_storage) {
+  switch((atoms->m_type).m_storage) {
   case 1:
   case 0x1f:
   case 0x20:
@@ -64,182 +65,183 @@ LAB_14308386d:
   case 0x23:
     goto LAB_1430838d6;
   case 2:
-    param_1 = param_1 + 9;
+    atoms = atoms + 9;
     break;
   case 3:
     goto switchD_143083884_caseD_3;
   case 4:
-    param_1 = param_1 + 7;
+    atoms = atoms + 7;
     break;
   case 5:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x90;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 3;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 3;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 3;
     auVar3 = vpmaxsd_avx(ZEXT416(0x90),ZEXT416(0x40));
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + (0x90 - auVar3._0_4_);
-    param_1 = param_1 + 2;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + (0x90 - auVar3._0_4_);
+    atoms = atoms + 2;
     break;
   case 6:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 1;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 1;
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + 0x40;
-    param_1 = param_1 + 2;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + 0x40;
+    atoms = atoms + 2;
     break;
   case 7:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 1;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 1;
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + 0x10;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + 0x10;
     goto switchD_143083884_caseD_17;
   case 9:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 1;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 1;
-    param_1 = param_1 + 2;
+    atoms = atoms + 2;
     break;
   case 10:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 2;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 2;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 2;
     goto switchD_143083884_caseD_17;
   case 0xb:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x50;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 2;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 2;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 2;
-    param_1 = param_1 + 2;
+    atoms = atoms + 2;
     break;
   case 0xc:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x60;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 2;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 2;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 2;
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + 0x20;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + 0x20;
     goto switchD_143083884_caseD_17;
   case 0xd:
-    bVar2 = param_1->field_0x5;
+    bVar2 = atoms->field_0x5;
     auVar3 = vpmaxsd_avx(ZEXT116(bVar2) << 5,ZEXT416(((uint)bVar2 + (uint)bVar2 * 2) * 0x10));
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + auVar3._0_4_;
     auVar3 = vpmaxsd_avx(ZEXT116(bVar2),ZEXT116(bVar2));
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + auVar3._0_4_;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + auVar3._0_4_;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + auVar3._0_4_;
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + (uint)(byte)param_1->field_0x5 * 0x10;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + (uint)(byte)atoms->field_0x5 * 0x10;
     goto switchD_143083884_caseD_17;
   case 0xe:
   case 0xf:
   case 0x10:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x30;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 1;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 1;
-    param_1 = param_1 + 2;
+    atoms = atoms + 2;
     break;
   case 0x11:
-    bVar2 = param_1->field_0x4;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    bVar2 = atoms->field_0x4;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + ((uint)bVar2 + (uint)bVar2 * 2) * 0x10;
-    *(uint *)&param_3->_padding_ = (int)param_3->_padding_ + (uint)bVar2 + (uint)bVar2;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(uint *)&infoOut->_padding_ = (int)infoOut->_padding_ + (uint)bVar2 + (uint)bVar2;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + (uint)bVar2 + (uint)bVar2;
     goto switchD_143083884_caseD_17;
   case 0x12:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 2;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 2;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 2;
-    param_1 = param_1 + 2;
+    atoms = atoms + 2;
     break;
   case 0x13:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0xc0;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 6;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 6;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 6;
-    param_1 = param_1 + 6;
+    atoms = atoms + 6;
     break;
   case 0x14:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 1;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 1;
-    param_1 = param_1 + 4;
+    atoms = atoms + 4;
     break;
   case 0x15:
   case 0x16:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x40;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 1;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 1;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 1;
   case 0x17:
     goto switchD_143083884_caseD_17;
   case 0x18:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x30;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 3;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 3;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 3;
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + 0x30;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + 0x30;
     goto switchD_143083884_caseD_17;
   case 0x19:
   case 0x1a:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x80;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 3;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 3;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 3;
-    param_3->m_extraSchemaSize = param_3->m_extraSchemaSize + 0x40;
-    param_1 = param_1 + 6;
+    infoOut->m_extraSchemaSize = infoOut->m_extraSchemaSize + 0x40;
+    atoms = atoms + 6;
     break;
   case 0x1c:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x70;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 2;
-    param_1 = param_1 + 3;
+    atoms = atoms + 3;
     break;
   case 0x1d:
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 0x70;
-    *(int *)&param_3->_padding_ = (int)param_3->_padding_ + 2;
-    piVar1 = (int *)((longlong)&param_3->_padding_ + 4);
+    *(int *)&infoOut->_padding_ = (int)infoOut->_padding_ + 2;
+    piVar1 = (int *)((longlong)&infoOut->_padding_ + 4);
     *piVar1 = *piVar1 + 2;
 switchD_143083884_caseD_3:
-    param_1 = param_1 + 3;
+    atoms = atoms + 3;
   }
 switchD_143083884_caseD_8:
-  if (phVar4 <= param_1) {
+  if (phVar4 <= atoms) {
 LAB_1430838d6:
     return;
   }
   goto LAB_14308386d;
 switchD_143083884_caseD_17:
-  param_1 = param_1 + 1;
+  atoms = atoms + 1;
   goto switchD_143083884_caseD_8;
 }
 
 
 // 143083C60  setMaximumLinearImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:199)
 
-void __thiscall hkpConstraintData::setMaximumLinearImpulse(hkpConstraintData *this,float param_1)
+void __thiscall
+hkpConstraintData::setMaximumLinearImpulse(hkpConstraintData *this,float maxLinearImpulse)
 
 {
   return;
@@ -248,7 +250,8 @@ void __thiscall hkpConstraintData::setMaximumLinearImpulse(hkpConstraintData *th
 
 // 143083C50  setMaximumAngularImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:204)
 
-void __thiscall hkpConstraintData::setMaximumAngularImpulse(hkpConstraintData *this,float param_1)
+void __thiscall
+hkpConstraintData::setMaximumAngularImpulse(hkpConstraintData *this,float maxAngularImpulse)
 
 {
   return;
@@ -257,7 +260,7 @@ void __thiscall hkpConstraintData::setMaximumAngularImpulse(hkpConstraintData *t
 
 // 143083C30  setBreachImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:209)
 
-void __thiscall hkpConstraintData::setBreachImpulse(hkpConstraintData *this,float param_1)
+void __thiscall hkpConstraintData::setBreachImpulse(hkpConstraintData *this,float breachImpulse)
 
 {
   return;
@@ -302,7 +305,7 @@ uchar __thiscall hkpConstraintData::getNotifiedBodyIndex(hkpConstraintData *this
 
 // 143083C20  setBodyToNotify  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:235)
 
-void __thiscall hkpConstraintData::setBodyToNotify(hkpConstraintData *this,int param_1)
+void __thiscall hkpConstraintData::setBodyToNotify(hkpConstraintData *this,int bodyIdx)
 
 {
   return;
@@ -311,7 +314,7 @@ void __thiscall hkpConstraintData::setBodyToNotify(hkpConstraintData *this,int p
 
 // 143083C70  setSolvingMethod  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:240)
 
-void __thiscall hkpConstraintData::setSolvingMethod(hkpConstraintData *this,SolvingMethod param_1)
+void __thiscall hkpConstraintData::setSolvingMethod(hkpConstraintData *this,SolvingMethod method)
 
 {
   return;
@@ -321,7 +324,8 @@ void __thiscall hkpConstraintData::setSolvingMethod(hkpConstraintData *this,Solv
 // 143083C40  setInertiaStabilizationFactor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:245)
 
 hkResult __thiscall
-hkpConstraintData::setInertiaStabilizationFactor(hkpConstraintData *this,float param_1)
+hkpConstraintData::setInertiaStabilizationFactor
+          (hkpConstraintData *this,float inertiaStabilizationFactor)
 
 {
   undefined4 *in_RDX;
@@ -334,11 +338,12 @@ hkpConstraintData::setInertiaStabilizationFactor(hkpConstraintData *this,float p
 // 143083BD0  getInertiaStabilizationFactor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdata.cpp:250)
 
 hkResult __thiscall
-hkpConstraintData::getInertiaStabilizationFactor(hkpConstraintData *this,float *param_1)
+hkpConstraintData::getInertiaStabilizationFactor
+          (hkpConstraintData *this,float *inertiaStabilizationFactorOut)
 
 {
-  *param_1 = -3.68059e-40;
-  return (hkResult)(int)param_1;
+  *inertiaStabilizationFactorOut = -3.68059e-40;
+  return (hkResult)(int)inertiaStabilizationFactorOut;
 }
 
 
@@ -346,7 +351,7 @@ hkpConstraintData::getInertiaStabilizationFactor(hkpConstraintData *this,float *
 
 void __thiscall
 hkpConstraintData::buildJacobian
-          (hkpConstraintData *this,hkpConstraintQueryIn *param_1,hkpConstraintQueryOut *param_2)
+          (hkpConstraintData *this,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
   return;
@@ -357,7 +362,7 @@ hkpConstraintData::buildJacobian
 
 void __thiscall
 hkpConstraintData::buildJacobianCallback
-          (hkpConstraintData *this,hkpConstraintQueryIn *param_1,hkpConstraintQueryOut *param_2)
+          (hkpConstraintData *this,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
   return;
@@ -368,15 +373,15 @@ hkpConstraintData::buildJacobianCallback
 
 void __thiscall
 hkpConstraintData::getAppliedLinearImpulse
-          (hkpConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
   
   _Var1._0_12_ = ZEXT812(0);
   _Var1.m128_f32[3] = 0.0;
-  param_4->m_quad = _Var1;
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -385,17 +390,17 @@ hkpConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   return;
 }
 

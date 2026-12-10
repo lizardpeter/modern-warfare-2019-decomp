@@ -30,7 +30,7 @@ void __thiscall bdUnreliableSendWindow::~bdUnreliableSendWindow(bdUnreliableSend
 // 143A86860  add  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdunreliablesendwindow.cpp:24)
 
 void __thiscall
-bdUnreliableSendWindow::add(bdUnreliableSendWindow *this,bdReference<bdDataChunk> param_1)
+bdUnreliableSendWindow::add(bdUnreliableSendWindow *this,bdReference<bdDataChunk> chunk)
 
 {
   uint *puVar1;
@@ -41,7 +41,7 @@ bdUnreliableSendWindow::add(bdUnreliableSendWindow *this,bdReference<bdDataChunk
   undefined8 *puVar6;
   Node *pNVar7;
   
-  bdHandleAssert((param_1.m_ptr)->_padding_ != 0,"chunk.notNull()",
+  bdHandleAssert((chunk.m_ptr)->_padding_ != 0,"chunk.notNull()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdwindow\\bdunreliablesendwindow.cpp"
                  ,"bdUnreliableSendWindow::add",0x19,"Chunk should never be null.");
   pNVar4 = (this->m_sendQueue).m_list.m_tail;
@@ -50,7 +50,7 @@ bdUnreliableSendWindow::add(bdUnreliableSendWindow *this,bdReference<bdDataChunk
     pNVar7 = (Node *)0x0;
   }
   else {
-    pbVar5 = (bdDataChunk *)(param_1.m_ptr)->_padding_;
+    pbVar5 = (bdDataChunk *)(chunk.m_ptr)->_padding_;
     (pNVar7->m_data).m_ptr = pbVar5;
     if (pbVar5 != (bdDataChunk *)0x0) {
       LOCK();
@@ -88,18 +88,18 @@ bdUnreliableSendWindow::add(bdUnreliableSendWindow *this,bdReference<bdDataChunk
   }
   puVar1 = &(this->m_sendQueue).m_list.m_size;
   *puVar1 = *puVar1 + 1;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -108,8 +108,7 @@ bdUnreliableSendWindow::add(bdUnreliableSendWindow *this,bdReference<bdDataChunk
 
 // 143A86A20  getDataToSend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdunreliablesendwindow.cpp:30)
 
-void __thiscall
-bdUnreliableSendWindow::getDataToSend(bdUnreliableSendWindow *this,bdPacket *param_1)
+void __thiscall bdUnreliableSendWindow::getDataToSend(bdUnreliableSendWindow *this,bdPacket *packet)
 
 {
   longlong *plVar1;
@@ -187,7 +186,7 @@ LAB_143a86b38:
       bVar7.m_ptr = local_res8.m_ptr;
     }
     local_res18[0] = pbVar6;
-    bVar8 = bdPacket::addChunk(param_1,(bdChunk *)local_res18);
+    bVar8 = bdPacket::addChunk(packet,(bdChunk *)local_res18);
     if (bVar8) {
       this->m_seqNumber = this->m_seqNumber + 1;
       bdHandleAssert((this->m_sendQueue).m_list.m_size != 0,"getSize() > 0",
@@ -242,21 +241,21 @@ bdLinkedList<bdReference<bdDataChunk>_>::~bdLinkedList<bdReference<bdDataChunk>_
   Node *pNVar2;
   bdDataChunk *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_ptr;
       if (pbVar3 != (bdDataChunk *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -264,16 +263,16 @@ bdLinkedList<bdReference<bdDataChunk>_>::~bdLinkedList<bdReference<bdDataChunk>_
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_ptr;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdDataChunk *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_ptr = (bdDataChunk *)0x0;
+          (p->m_data).m_ptr = (bdDataChunk *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -289,49 +288,49 @@ void __thiscall bdUnreliableSendWindow::reset(bdUnreliableSendWindow *this)
 {
   longlong *plVar1;
   uint *puVar2;
-  Node *pNVar3;
-  bdDataChunk *pbVar4;
-  longlong lVar5;
-  bool bVar6;
+  Node *p;
+  bdDataChunk *pbVar3;
+  longlong lVar4;
+  bool bVar5;
   
   this->m_seqNumber = 0;
   if ((this->m_sendQueue).m_list.m_size != 0) {
-    bVar6 = (this->m_sendQueue).m_list.m_size == 0;
+    bVar5 = (this->m_sendQueue).m_list.m_size == 0;
     do {
-      bdHandleAssert(!bVar6,"getSize() > 0",
+      bdHandleAssert(!bVar5,"getSize() > 0",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                      ,"bdQueue<class bdReference<class bdDataChunk> >::dequeue",0x12,
                      "bdQueue::dequeue, queue empty, can\'t dequeue.");
-      pNVar3 = (this->m_sendQueue).m_list.m_head;
-      if (pNVar3 != (Node *)0x0) {
-        (this->m_sendQueue).m_list.m_head = pNVar3->m_next;
-        if (pNVar3 == (this->m_sendQueue).m_list.m_tail) {
-          (this->m_sendQueue).m_list.m_tail = pNVar3->m_prev;
+      p = (this->m_sendQueue).m_list.m_head;
+      if (p != (Node *)0x0) {
+        (this->m_sendQueue).m_list.m_head = p->m_next;
+        if (p == (this->m_sendQueue).m_list.m_tail) {
+          (this->m_sendQueue).m_list.m_tail = p->m_prev;
         }
         else {
-          pNVar3->m_next->m_prev = pNVar3->m_prev;
+          p->m_next->m_prev = p->m_prev;
         }
-        pbVar4 = (pNVar3->m_data).m_ptr;
-        if (pbVar4 != (bdDataChunk *)0x0) {
+        pbVar3 = (p->m_data).m_ptr;
+        if (pbVar3 != (bdDataChunk *)0x0) {
           LOCK();
-          plVar1 = &pbVar4->_padding_;
-          lVar5 = *plVar1;
+          plVar1 = &pbVar3->_padding_;
+          lVar4 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar5 == 1) {
-            pbVar4 = (pNVar3->m_data).m_ptr;
-            if (pbVar4 != (bdDataChunk *)0x0) {
-              (**(code **)pbVar4->_padding_)(pbVar4,1);
+          if ((int)lVar4 == 1) {
+            pbVar3 = (p->m_data).m_ptr;
+            if (pbVar3 != (bdDataChunk *)0x0) {
+              (**(code **)pbVar3->_padding_)(pbVar3,1);
             }
-            (pNVar3->m_data).m_ptr = (bdDataChunk *)0x0;
+            (p->m_data).m_ptr = (bdDataChunk *)0x0;
           }
         }
-        bdMemory::deallocate(pNVar3);
+        bdMemory::deallocate(p);
         puVar2 = &(this->m_sendQueue).m_list.m_size;
         *puVar2 = *puVar2 - 1;
       }
-      bVar6 = (this->m_sendQueue).m_list.m_size == 0;
-    } while (!bVar6);
+      bVar5 = (this->m_sendQueue).m_list.m_size == 0;
+    } while (!bVar5);
   }
   return;
 }

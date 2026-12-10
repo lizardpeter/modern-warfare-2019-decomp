@@ -69,13 +69,13 @@ int __cdecl __scrt_initialize_mta(void)
 
 // 1438AEF00  __scrt_unhandled_exception_filter  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility_desktop.cpp:87)
 
-long __cdecl __scrt_unhandled_exception_filter(_EXCEPTION_POINTERS *param_1)
+long __cdecl __scrt_unhandled_exception_filter(_EXCEPTION_POINTERS *pointers)
 
 {
   int iVar1;
   _EXCEPTION_RECORD *p_Var2;
   
-  p_Var2 = param_1->ExceptionRecord;
+  p_Var2 = pointers->ExceptionRecord;
   if ((p_Var2->ExceptionCode == 0xe06d7363) && (p_Var2->NumberParameters == 4)) {
     iVar1 = (int)p_Var2->ExceptionInformation[0];
     if ((iVar1 + 0xe66cfae0U < 3) || (iVar1 == 0x1994000)) {
@@ -102,7 +102,7 @@ void __cdecl __scrt_set_unhandled_exception_filter(void)
 // 1438AEC84  __crt_debugger_hook  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility_desktop.cpp:126)
 // global __scrt_debugger_hook_flag 156782ec8 HighGlobal int (4)
 
-void __cdecl __crt_debugger_hook(int param_1)
+void __cdecl __crt_debugger_hook(int reserved)
 
 {
   __scrt_debugger_hook_flag = 0;
@@ -112,7 +112,7 @@ void __cdecl __crt_debugger_hook(int param_1)
 
 // 1438AEC90  __scrt_fastfail  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/utility/utility_desktop.cpp:147)
 
-void __cdecl __scrt_fastfail(uint param_1)
+void __cdecl __scrt_fastfail(uint code)
 
 {
   code *pcVar1;
@@ -134,7 +134,7 @@ void __cdecl __scrt_fastfail(uint param_1)
   BVar2 = IsProcessorFeaturePresent(0x17);
   if (BVar2 != 0) {
     pcVar1 = (code *)swi(0x29);
-    (*pcVar1)(param_1);
+    (*pcVar1)(code);
     puVar4 = auStack_5c0;
   }
   *(undefined8 *)(puVar4 + -8) = 0x1438aecc3;

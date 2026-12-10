@@ -2,32 +2,32 @@
 
 // 141889760  MemFile_WriteFloat  (universal/memfile.cpp:18)
 
-void __cdecl MemFile_WriteFloat(MemoryFile *param_1,float param_2)
+void __cdecl MemFile_WriteFloat(MemoryFile *memFile,float value)
 
 {
   float local_res10 [2];
   float local_res18;
   
-  local_res10[0] = param_2;
-  local_res18 = param_2;
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  local_res10[0] = value;
+  local_res18 = value;
+  if (((uint)value & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x13,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( value ) )","%s");
   }
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   return;
 }
 
 
 // 141887D00  MemFile_ReadFloat  (universal/memfile.cpp:25)
 
-float __cdecl MemFile_ReadFloat(MemoryFile *param_1)
+float __cdecl MemFile_ReadFloat(MemoryFile *memFile)
 
 {
   float local_res10 [6];
   
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (((uint)local_res10[0] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x1d,
@@ -39,26 +39,26 @@ float __cdecl MemFile_ReadFloat(MemoryFile *param_1)
 
 // 141885930  MemFile_ArchiveFloat  (universal/memfile.cpp:35)
 
-void __cdecl MemFile_ArchiveFloat(MemoryFile *param_1,float *param_2)
+void __cdecl MemFile_ArchiveFloat(MemoryFile *memFile,float *value)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+  if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                        ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
   }
-  (*param_1->archiveProc)(param_1,4,param_2);
-  if (param_2 == (float *)0x0) {
+  (*memFile->archiveProc)(memFile,4,value);
+  if (value == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  if (((uint)*param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)*value & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x26,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( *value ) )","%s");
@@ -69,23 +69,23 @@ void __cdecl MemFile_ArchiveFloat(MemoryFile *param_1,float *param_2)
 
 // 141887E20  MemFile_ResetSaveStrings  (universal/memfile.cpp:119)
 
-void __cdecl MemFile_ResetSaveStrings(MemoryFile *param_1)
+void __cdecl MemFile_ResetSaveStrings(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(memFile != nullptr)","%s");
   }
-  memset((param_1->saveStrings).buffer,0,(param_1->saveStrings).bufferSize);
-  (param_1->saveStrings).index = 0;
+  memset((memFile->saveStrings).buffer,0,(memFile->saveStrings).bufferSize);
+  (memFile->saveStrings).index = 0;
   return;
 }
 
 
 // 1418890C0  MemFile_WriteDataForArchive  (universal/memfile.cpp:127)
 
-void __cdecl MemFile_WriteDataForArchive(MemoryFile *param_1,ulong64 param_2,void *param_3)
+void __cdecl MemFile_WriteDataForArchive(MemoryFile *memFile,ulong64 bytes,void *data)
 
 {
   byte bVar1;
@@ -93,74 +93,74 @@ void __cdecl MemFile_WriteDataForArchive(MemoryFile *param_1,ulong64 param_2,voi
   longlong lVar3;
   uint uVar4;
   ulonglong uVar5;
+  int cacheBufferLen;
   int iVar6;
-  int iVar7;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x381,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_WriteDataForArchive) {
+  if (memFile->archiveProc != MemFile_WriteDataForArchive) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x382,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( memFile ))","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (memFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",899,
                        ASSERT_TYPE_ASSERT,"(memFile->buffer)","%s");
   }
-  if (param_1->bufferSize < param_1->bytesUsed) {
+  if (memFile->bufferSize < memFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",900,
                        ASSERT_TYPE_ASSERT,"( memFile->bytesUsed ) <= ( memFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1->memoryOverflow == false) {
-    if (param_3 == (void *)0x0) {
+  if (memFile->memoryOverflow == false) {
+    if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x389,
                          ASSERT_TYPE_ASSERT,"(p)","%s");
     }
-    iVar7 = (param_1->rle).cacheSize;
-    uVar8 = (ulonglong)iVar7;
+    iVar6 = (memFile->rle).cacheSize;
+    uVar7 = (ulonglong)iVar6;
     uVar5 = 0;
-    uVar4 = (param_1->rle).zeroCount;
-    iVar2 = (param_1->rle).nonZeroCount;
-    iVar6 = (param_1->rle).cacheBufferLen;
-    uVar9 = uVar8;
-    if (param_2 != 0) {
+    uVar4 = (memFile->rle).zeroCount;
+    iVar2 = (memFile->rle).nonZeroCount;
+    cacheBufferLen = (memFile->rle).cacheBufferLen;
+    uVar8 = uVar7;
+    if (bytes != 0) {
       do {
-        iVar7 = (int)uVar9;
+        iVar6 = (int)uVar8;
         if (iVar2 == 0) {
           do {
-            bVar1 = *(byte *)((longlong)param_3 + uVar5);
-            iVar7 = (int)uVar9;
-            if (iVar6 == 0x3f) {
-              iVar2 = MemFile_WriteDataInternal(param_1,(longlong)iVar7,0,0x3f,(uint)bVar1);
+            bVar1 = *(byte *)((longlong)data + uVar5);
+            iVar6 = (int)uVar8;
+            if (cacheBufferLen == 0x3f) {
+              iVar2 = MemFile_WriteDataInternal(memFile,(longlong)iVar6,0,0x3f,(uint)bVar1);
               if (iVar2 == 0) goto LAB_141888f04;
-              iVar6 = 0;
+              cacheBufferLen = 0;
               iVar2 = 0;
+              uVar7 = 2;
               uVar8 = 2;
-              uVar9 = 2;
               uVar4 = (uint)(bVar1 == 0);
             }
             else {
               if (bVar1 == 0) {
                 uVar4 = uVar4 + 1;
-                if (iVar6 < 3) {
-                  if (-1 < iVar6) {
-                    iVar2 = iVar6 + 1;
-                    iVar6 = 0;
+                if (cacheBufferLen < 3) {
+                  if (-1 < cacheBufferLen) {
+                    iVar2 = cacheBufferLen + 1;
+                    cacheBufferLen = 0;
                     uVar5 = uVar5 + 1;
                     break;
                   }
                 }
                 else {
-                  if (iVar7 < 3) {
+                  if (iVar6 < 3) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                        ,0x3d5,ASSERT_TYPE_ASSERT,"(cacheSize > 2)","%s");
@@ -171,34 +171,34 @@ void __cdecl MemFile_WriteDataForArchive(MemoryFile *param_1,ulong64 param_2,voi
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                          ,0x3d8,ASSERT_TYPE_ASSERT,"(zeroCount == 3)","%s");
                     }
-                    if (iVar7 < 5) {
+                    if (iVar6 < 5) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                          ,0x3d9,ASSERT_TYPE_ASSERT,"( ( cacheSize > 4 ) )",
                                          "( cacheSize ) = %i");
                     }
-                    if (param_1->compress == false) {
-                      lVar3 = param_1->bytesUsed + uVar8;
-                      if ((param_1->buffer[lVar3 + -2] != '\0') ||
-                         (param_1->buffer[lVar3 + -1] != '\0')) {
+                    if (memFile->compress == false) {
+                      lVar3 = memFile->bytesUsed + uVar7;
+                      if ((memFile->buffer[lVar3 + -2] != '\0') ||
+                         (memFile->buffer[lVar3 + -1] != '\0')) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                            ,0x3e6,ASSERT_TYPE_ASSERT,
                                            "(memFile->buffer[memFile->bytesUsed + cacheSize + 1] == 0 && memFile->buffer[memFile->bytesUsed + cacheSize + 2] == 0)"
                                            ,"%s");
                       }
-                      bVar1 = param_1->buffer[param_1->bytesUsed + uVar8 + -3];
+                      bVar1 = memFile->buffer[memFile->bytesUsed + uVar7 + -3];
                     }
                     else {
-                      if (((param_1->rle).cacheBuffer[uVar8 - 2] != '\0') ||
-                         ((param_1->rle).cacheBuffer[uVar8 - 1] != '\0')) {
+                      if (((memFile->rle).cacheBuffer[uVar7 - 2] != '\0') ||
+                         ((memFile->rle).cacheBuffer[uVar7 - 1] != '\0')) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                            ,0x3e0,ASSERT_TYPE_ASSERT,
                                            "(memFile->rle.cacheBuffer[cacheSize + 1] == 0 && memFile->rle.cacheBuffer[cacheSize + 2] == 0)"
                                            ,"%s");
                       }
-                      bVar1 = (param_1->rle).cacheBuffer[uVar8 - 3];
+                      bVar1 = (memFile->rle).cacheBuffer[uVar7 - 3];
                     }
                     if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -206,20 +206,21 @@ void __cdecl MemFile_WriteDataForArchive(MemoryFile *param_1,ulong64 param_2,voi
                                          ,0x3ea,ASSERT_TYPE_ASSERT,"(moveByte)","%s");
                     }
                     iVar2 = MemFile_WriteDataInternal
-                                      (param_1,(longlong)(iVar7 + -3),0,iVar6 + -3,(uint)bVar1);
+                                      (memFile,(longlong)(iVar6 + -3),0,cacheBufferLen + -3,
+                                       (uint)bVar1);
                     if (iVar2 == 0) goto LAB_141888f04;
-                    uVar8 = 2;
+                    uVar7 = 2;
                     uVar4 = 0;
-                    iVar6 = 2;
-                    uVar9 = 2;
+                    cacheBufferLen = 2;
+                    uVar8 = 2;
                     uVar5 = uVar5 + 1;
                     iVar2 = 1;
                     break;
                   }
-                  if (param_1->compress == false) {
-                    lVar3 = param_1->bytesUsed + uVar8;
-                    if ((param_1->buffer[lVar3 + -2] == '\0') &&
-                       (param_1->buffer[lVar3 + -1] == '\0')) {
+                  if (memFile->compress == false) {
+                    lVar3 = memFile->bytesUsed + uVar7;
+                    if ((memFile->buffer[lVar3 + -2] == '\0') &&
+                       (memFile->buffer[lVar3 + -1] == '\0')) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                          ,0x3fd,ASSERT_TYPE_ASSERT,
@@ -227,8 +228,8 @@ void __cdecl MemFile_WriteDataForArchive(MemoryFile *param_1,ulong64 param_2,voi
                                          ,"%s");
                     }
                   }
-                  else if (((param_1->rle).cacheBuffer[uVar8 - 2] == '\0') &&
-                          ((param_1->rle).cacheBuffer[uVar8 - 1] == '\0')) {
+                  else if (((memFile->rle).cacheBuffer[uVar7 - 2] == '\0') &&
+                          ((memFile->rle).cacheBuffer[uVar7 - 1] == '\0')) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                        ,0x3fa,ASSERT_TYPE_ASSERT,
@@ -240,66 +241,66 @@ void __cdecl MemFile_WriteDataForArchive(MemoryFile *param_1,ulong64 param_2,voi
               else {
                 uVar4 = 0;
               }
-              iVar6 = iVar6 + 1;
-              if (0x40 < iVar7) {
+              cacheBufferLen = cacheBufferLen + 1;
+              if (0x40 < iVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",
                                    0x40f,ASSERT_TYPE_ASSERT,"( ( cacheSize < CODE_LEN_MASK + 2 ) )",
                                    "( cacheSize ) = %i");
               }
-              if (iVar7 < 1) {
+              if (iVar6 < 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",
                                    0x410,ASSERT_TYPE_ASSERT,"( ( cacheSize > 0 ) )",
                                    "( cacheSize ) = %i");
               }
-              if (param_1->compress == false) {
-                param_1->buffer[param_1->bytesUsed + uVar8] = bVar1;
+              if (memFile->compress == false) {
+                memFile->buffer[memFile->bytesUsed + uVar7] = bVar1;
               }
               else {
-                (param_1->rle).cacheBuffer[uVar8] = bVar1;
+                (memFile->rle).cacheBuffer[uVar7] = bVar1;
               }
-              uVar9 = (ulonglong)(iVar7 + 1);
-              uVar8 = uVar8 + 1;
+              uVar8 = (ulonglong)(iVar6 + 1);
+              uVar7 = uVar7 + 1;
             }
             uVar5 = uVar5 + 1;
-          } while (uVar5 < param_2);
+          } while (uVar5 < bytes);
         }
         else {
-          while (*(byte *)((longlong)param_3 + uVar5) == 0) {
+          while (*(byte *)((longlong)data + uVar5) == 0) {
             uVar4 = uVar4 + 1;
-            if (iVar6 == 0x3f) {
+            if (cacheBufferLen == 0x3f) {
               uVar4 = 1;
               goto LAB_141888ab9;
             }
-            iVar6 = iVar6 + 1;
+            cacheBufferLen = cacheBufferLen + 1;
             uVar5 = uVar5 + 1;
-            if (param_2 <= uVar5) goto LAB_141888b0d;
+            if (bytes <= uVar5) goto LAB_141888b0d;
           }
           uVar4 = 0;
 LAB_141888ab9:
           iVar2 = MemFile_WriteDataInternal
-                            (param_1,(longlong)iVar7,iVar2,iVar6,
-                             (uint)*(byte *)((longlong)param_3 + uVar5));
+                            (memFile,(longlong)iVar6,iVar2,cacheBufferLen,
+                             (uint)*(byte *)((longlong)data + uVar5));
           if (iVar2 == 0) {
 LAB_141888f04:
-            MemFile_WriteError(param_1);
+            MemFile_WriteError(memFile);
             return;
           }
-          iVar6 = 0;
+          cacheBufferLen = 0;
           iVar2 = 0;
-          uVar8 = 2;
+          uVar7 = 2;
           uVar5 = uVar5 + 1;
-          uVar9 = 2;
+          uVar8 = 2;
         }
-        iVar7 = (int)uVar9;
-      } while (uVar5 < param_2);
+        iVar6 = (int)uVar8;
+      } while (uVar5 < bytes);
     }
 LAB_141888b0d:
-    (param_1->rle).cacheSize = iVar7;
-    (param_1->rle).zeroCount = uVar4;
-    (param_1->rle).nonZeroCount = iVar2;
-    (param_1->rle).cacheBufferLen = iVar6;
+    (memFile->rle).cacheSize = iVar6;
+    (memFile->rle).zeroCount = uVar4;
+    (memFile->rle).nonZeroCount = iVar2;
+    (memFile->rle).cacheBufferLen = cacheBufferLen;
   }
   return;
 }
@@ -308,40 +309,40 @@ LAB_141888b0d:
 // 141885CD0  MemFile_CommonInit  (universal/memfile.cpp:133)
 
 void __cdecl
-MemFile_CommonInit(MemoryFile *param_1,ulong64 param_2,void *param_3,bool param_4,bool param_5)
+MemFile_CommonInit(MemoryFile *memFile,ulong64 size,void *buffer,bool errorOnOverflow,bool compress)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  param_1->compress = param_5;
-  param_1->buffer = param_3;
-  param_1->bufferSize = param_2;
-  param_1->bufferSizeOriginal = param_2;
-  param_1->errorOnOverflow = param_4;
-  (param_1->saveStrings).buffer = g_saveStrings;
-  param_1->bytesUsed = 0;
-  param_1->memoryOverflow = false;
-  param_1->segmentIndex = -1;
-  param_1->segmentStart = 0;
-  param_1->segmentFullLen = 0;
-  (param_1->saveStrings).bufferSize = 0x100000;
-  (param_1->rle).cacheSize = 1;
-  (param_1->rle).nonZeroCount = 0;
-  (param_1->rle).zeroCount = 0;
-  (param_1->rle).cacheBufferLen = -1;
+  memFile->compress = compress;
+  memFile->buffer = buffer;
+  memFile->bufferSize = size;
+  memFile->bufferSizeOriginal = size;
+  memFile->errorOnOverflow = errorOnOverflow;
+  (memFile->saveStrings).buffer = g_saveStrings;
+  memFile->bytesUsed = 0;
+  memFile->memoryOverflow = false;
+  memFile->segmentIndex = -1;
+  memFile->segmentStart = 0;
+  memFile->segmentFullLen = 0;
+  (memFile->saveStrings).bufferSize = 0x100000;
+  (memFile->rle).cacheSize = 1;
+  (memFile->rle).nonZeroCount = 0;
+  (memFile->rle).zeroCount = 0;
+  (memFile->rle).cacheBufferLen = -1;
   return;
 }
 
@@ -351,32 +352,32 @@ MemFile_CommonInit(MemoryFile *param_1,ulong64 param_2,void *param_3,bool param_
 // global streamModeThread 14fd9eb08 HighGlobal MemFileThread (4)
 // global streamModeSource 14fd9eb04 HighGlobal StreamModeSource (4)
 
-void __cdecl SetStreamMode(MemFileMode param_1,StreamModeSource param_2)
+void __cdecl SetStreamMode(MemFileMode mode,StreamModeSource source)
 
 {
   bool bVar1;
   
-  streamMode = param_1;
+  streamMode = mode;
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
     streamModeThread = MEM_FILE_THREAD_MAIN;
-    streamModeSource = param_2;
+    streamModeSource = source;
     return;
   }
   bVar1 = Sys_IsServerThread();
   if (bVar1) {
     streamModeThread = MEM_FILE_THREAD_SERVER;
-    streamModeSource = param_2;
+    streamModeSource = source;
     return;
   }
   bVar1 = Sys_IsRenderThread();
   if (bVar1) {
     streamModeThread = MEM_FILE_THREAD_BACKEND;
-    streamModeSource = param_2;
+    streamModeSource = source;
     return;
   }
   bVar1 = Sys_IsDatabaseThread();
-  streamModeSource = param_2;
+  streamModeSource = source;
   streamModeThread = -(uint)bVar1 & MEM_FILE_THREAD_DATABASE;
   return;
 }
@@ -385,10 +386,10 @@ void __cdecl SetStreamMode(MemFileMode param_1,StreamModeSource param_2)
 // 141885400  AssertStreamMode  (universal/memfile.cpp:256)
 // global streamMode 14fd9eb00 HighGlobal MemFileMode (4)
 
-void __cdecl AssertStreamMode(MemFileMode param_1)
+void __cdecl AssertStreamMode(MemFileMode mode)
 
 {
-  if (streamMode != param_1) {
+  if (streamMode != mode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x105,
                        ASSERT_TYPE_ASSERT,"",
@@ -403,12 +404,12 @@ void __cdecl AssertStreamMode(MemFileMode param_1)
 
 void __cdecl
 MemFile_InitForReading
-          (MemoryFile *param_1,ulong64 param_2,void *param_3,bool param_4,StreamModeSource param_5)
+          (MemoryFile *memFile,ulong64 size,void *buffer,bool compress,StreamModeSource source)
 
 {
-  MemFile_CommonInit(param_1,param_2,param_3,true,param_4);
-  param_1->archiveProc = MemFile_ReadData;
-  MemFile_MoveToSegment(param_1,0,param_5);
+  MemFile_CommonInit(memFile,size,buffer,true,compress);
+  memFile->archiveProc = MemFile_ReadData;
+  MemFile_MoveToSegment(memFile,0,source);
   return;
 }
 
@@ -417,13 +418,13 @@ MemFile_InitForReading
 
 void __cdecl
 MemFile_InitForWriting
-          (MemoryFile *param_1,ulong64 param_2,void *param_3,bool param_4,bool param_5,
-          StreamModeSource param_6)
+          (MemoryFile *memFile,ulong64 size,void *buffer,bool errorOnOverflow,bool compress,
+          StreamModeSource source)
 
 {
-  MemFile_CommonInit(param_1,param_2,param_3,param_4,param_5);
-  param_1->archiveProc = MemFile_WriteDataForArchive;
-  MemFile_StartSegment(param_1,0,param_6);
+  MemFile_CommonInit(memFile,size,buffer,errorOnOverflow,compress);
+  memFile->archiveProc = MemFile_WriteDataForArchive;
+  MemFile_StartSegment(memFile,0,source);
   return;
 }
 
@@ -432,41 +433,41 @@ MemFile_InitForWriting
 
 void __cdecl
 MemFile_InitForWriteParallel
-          (MemoryFile *param_1,ulong64 param_2,void *param_3,bool param_4,void *param_5,
-          ulong64 param_6)
+          (MemoryFile *memFile,ulong64 size,void *buffer,bool errorOnOverflow,
+          void *saveStringsBuffer,ulong64 saveStringsBufferSize)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(memFile != nullptr)","%s");
   }
-  MemFile_CommonInit(param_1,param_2,param_3,param_4,false);
-  if (param_6 != 0x100000) {
+  MemFile_CommonInit(memFile,size,buffer,errorOnOverflow,false);
+  if (saveStringsBufferSize != 0x100000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x127,
                        ASSERT_TYPE_ASSERT,
                        "(saveStringsBufferSize == ( sizeof( MemoryFile::SaveStrings::index_t ) * MEMORY_NODE_COUNT ))"
                        ,"%s\n\tSave strings buffer size not valid.");
   }
-  (param_1->saveStrings).buffer = param_5;
-  param_1->archiveProc = MemFile_WriteDataForArchive;
-  (param_1->saveStrings).bufferSize = 0x100000;
+  (memFile->saveStrings).buffer = saveStringsBuffer;
+  memFile->archiveProc = MemFile_WriteDataForArchive;
+  (memFile->saveStrings).bufferSize = 0x100000;
   return;
 }
 
 
 // 141887EA0  MemFile_Shutdown  (universal/memfile.cpp:305)
 
-void __cdecl MemFile_Shutdown(MemoryFile *param_1)
+void __cdecl MemFile_Shutdown(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x132,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  memset(param_1,0,0xb0);
+  memset(memFile,0,0xb0);
   return;
 }
 
@@ -474,7 +475,7 @@ void __cdecl MemFile_Shutdown(MemoryFile *param_1)
 // 141888760  MemFile_WriteCompressedData  (universal/memfile.cpp:313)
 
 bool __cdecl
-MemFile_WriteCompressedData(uchar *param_1,int param_2,uchar *param_3,int param_4,int *param_5)
+MemFile_WriteCompressedData(uchar *fromBuf,int fromSize,uchar *toBuf,int toSize,int *outWriteSize)
 
 {
   int iVar1;
@@ -483,15 +484,15 @@ MemFile_WriteCompressedData(uchar *param_1,int param_2,uchar *param_3,int param_
   AssertStreamMode(MEM_FILE_MODE_DEFAULT);
   memset(&local_68,0,0x58);
   Zip_InitThreadMemory(&local_68,g_zipMemoryMemFile,0x60000);
-  local_68.next_in = param_1;
-  local_68.avail_in = param_2;
-  local_68.next_out = param_3;
-  local_68.avail_out = param_4;
+  local_68.next_in = fromBuf;
+  local_68.avail_in = fromSize;
+  local_68.next_out = toBuf;
+  local_68.avail_out = toSize;
   iVar1 = deflateInit_(&local_68,9,"1.2.8",0x58);
   if (((iVar1 == 0) && (iVar1 = deflate(&local_68,4), iVar1 == 1)) &&
      (iVar1 = deflateEnd(&local_68), iVar1 == 0)) {
-    iVar1 = truncate_cast<int,__int64>((longlong)local_68.next_out - (longlong)param_3);
-    *param_5 = iVar1;
+    iVar1 = truncate_cast<int,__int64>((longlong)local_68.next_out - (longlong)toBuf);
+    *outWriteSize = iVar1;
     Zip_ShutdownThreadMemory(&local_68);
     return true;
   }
@@ -503,7 +504,7 @@ MemFile_WriteCompressedData(uchar *param_1,int param_2,uchar *param_3,int param_
 // 141887810  MemFile_ReadCompressedData  (universal/memfile.cpp:365)
 
 bool __cdecl
-MemFile_ReadCompressedData(uchar *param_1,int param_2,uchar *param_3,int param_4,int *param_5)
+MemFile_ReadCompressedData(uchar *fromBuf,int fromSize,uchar *toBuf,int toSize,int *outReadSize)
 
 {
   int iVar1;
@@ -516,16 +517,16 @@ MemFile_ReadCompressedData(uchar *param_1,int param_2,uchar *param_3,int param_4
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x20000,"zlib_inflate_buf zipMemory");
   memset(&local_88,0,0x58);
   Zip_InitThreadMemory(&local_88,local_20.m_ptr,0x20000);
-  local_88.next_in = param_1;
-  local_88.avail_in = param_2;
-  local_88.next_out = param_3;
-  local_88.avail_out = param_4;
+  local_88.next_in = fromBuf;
+  local_88.avail_in = fromSize;
+  local_88.next_out = toBuf;
+  local_88.avail_out = toSize;
   iVar1 = inflateInit_(&local_88,"1.2.8",0x58);
   if (iVar1 == 0) {
     iVar1 = inflate(&local_88,4);
     if ((iVar1 == 1) && (iVar1 = inflateEnd(&local_88), iVar1 == 0)) {
-      iVar1 = truncate_cast<int,__int64>((longlong)local_88.next_out - (longlong)param_3);
-      *param_5 = iVar1;
+      iVar1 = truncate_cast<int,__int64>((longlong)local_88.next_out - (longlong)toBuf);
+      *outReadSize = iVar1;
       Zip_ShutdownThreadMemory(&local_88);
       bVar2 = true;
       goto LAB_1418878f6;
@@ -545,17 +546,17 @@ LAB_1418878f6:
 // global g_compress 14fc3ead8 HighGlobal bool (1)
 
 void __cdecl
-MemFile_deflateInit(void *param_1,ulong64 param_2,bool param_3,StreamModeSource param_4)
+MemFile_deflateInit(void *next_out,ulong64 avail_out,bool compress,StreamModeSource source)
 
 {
   int iVar1;
   
-  if (param_3) {
+  if (compress) {
     AssertStreamMode(MEM_FILE_MODE_DEFAULT);
     memset(&stream,0,0x58);
     Zip_InitThreadMemory(&stream,g_zipMemoryMemFile,0x60000);
-    stream.next_out = param_1;
-    stream.avail_out = truncate_cast<unsigned_int,unsigned___int64>(param_2);
+    stream.next_out = next_out;
+    stream.avail_out = truncate_cast<unsigned_int,unsigned___int64>(avail_out);
     iVar1 = deflateInit_(&stream,1,"1.2.8",0x58);
     if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -565,20 +566,20 @@ MemFile_deflateInit(void *param_1,ulong64 param_2,bool param_3,StreamModeSource 
                          ,"%s");
     }
   }
-  SetStreamMode(MEM_FILE_MODE_DEFLATE,param_4);
-  g_compress = param_3;
+  SetStreamMode(MEM_FILE_MODE_DEFLATE,source);
+  g_compress = compress;
   return;
 }
 
 
 // 141889830  MemFile_deflateEnd  (universal/memfile.cpp:442)
 
-int __cdecl MemFile_deflateEnd(bool param_1,StreamModeSource param_2)
+int __cdecl MemFile_deflateEnd(bool compress,StreamModeSource source)
 
 {
   int iVar1;
   
-  if (param_1) {
+  if (compress) {
     AssertStreamMode(MEM_FILE_MODE_DEFLATE);
     iVar1 = deflateEnd(&stream);
     Zip_ShutdownThreadMemory(&stream);
@@ -586,7 +587,7 @@ int __cdecl MemFile_deflateEnd(bool param_1,StreamModeSource param_2)
   else {
     iVar1 = 0;
   }
-  SetStreamMode(MEM_FILE_MODE_DEFAULT,param_2);
+  SetStreamMode(MEM_FILE_MODE_DEFAULT,source);
   return iVar1;
 }
 
@@ -596,7 +597,7 @@ int __cdecl MemFile_deflateEnd(bool param_1,StreamModeSource param_2)
 // global stream register:00000000 HighGlobal uint (4)
 // global g_compress unique:10000427 HighGlobal bool (1)
 
-void __cdecl MemFile_StartSegment(MemoryFile *param_1,int param_2,StreamModeSource param_3)
+void __cdecl MemFile_StartSegment(MemoryFile *memFile,int index,StreamModeSource source)
 
 {
   bool bVar1;
@@ -606,57 +607,57 @@ void __cdecl MemFile_StartSegment(MemoryFile *param_1,int param_2,StreamModeSour
   int iVar5;
   undefined1 local_res10 [8];
   
-  if (10 < param_2 + 1U) {
+  if (10 < index + 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,
                        "( ( (index == SAVE_SEGMENT_NONE) || ((index >= SAVE_SEGMENT_START) && (index < SAVE_SEGMENT_COUNT)) ) )"
                        ,"( index ) = %i");
   }
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_WriteDataForArchive) {
+  if (memFile->archiveProc != MemFile_WriteDataForArchive) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( memFile ))","%s");
   }
-  if ((param_1->memoryOverflow == false) &&
-     ((iVar5 = param_1->segmentIndex, iVar5 == -1 ||
-      (MemFile_EndSegment(param_1,param_3), param_1->memoryOverflow == false)))) {
-    param_1->segmentIndex = param_2;
-    if (param_2 == -1) {
-      param_1->bufferSize = param_1->bytesUsed;
+  if ((memFile->memoryOverflow == false) &&
+     ((iVar5 = memFile->segmentIndex, iVar5 == -1 ||
+      (MemFile_EndSegment(memFile,source), memFile->memoryOverflow == false)))) {
+    memFile->segmentIndex = index;
+    if (index == -1) {
+      memFile->bufferSize = memFile->bytesUsed;
       return;
     }
-    if (param_2 <= iVar5) {
+    if (index <= iVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x1eb,
                          ASSERT_TYPE_ASSERT,"(oldSegmentIndex < index)","%s");
     }
-    MemFile_ResetSaveStrings(param_1);
-    uVar2 = param_1->bytesUsed;
-    param_1->segmentStart = uVar2;
-    if (param_1->bufferSize < uVar2 + 0x45) {
-      if (param_1->errorOnOverflow != false) {
+    MemFile_ResetSaveStrings(memFile);
+    uVar2 = memFile->bytesUsed;
+    memFile->segmentStart = uVar2;
+    if (memFile->bufferSize < uVar2 + 0x45) {
+      if (memFile->errorOnOverflow != false) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441777a0);
       }
       Com_Printf(10,"MemFile_StartSegment: Out of memory\n");
-      param_1->memoryOverflow = true;
+      memFile->memoryOverflow = true;
       return;
     }
-    param_1->bytesUsed = uVar2 + 4;
-    if (param_1->memoryOverflow != false) {
+    memFile->bytesUsed = uVar2 + 4;
+    if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x1fc,
                          ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
     }
-    uVar2 = param_1->bytesUsed;
-    uVar3 = param_1->bufferSize;
-    puVar4 = param_1->buffer;
-    bVar1 = param_1->compress;
+    uVar2 = memFile->bytesUsed;
+    uVar3 = memFile->bufferSize;
+    puVar4 = memFile->buffer;
+    bVar1 = memFile->compress;
     if (bVar1 != false) {
       AssertStreamMode(MEM_FILE_MODE_DEFAULT);
       memset(&stream,0,0x58);
@@ -672,22 +673,22 @@ void __cdecl MemFile_StartSegment(MemoryFile *param_1,int param_2,StreamModeSour
                            ,"%s");
       }
     }
-    SetStreamMode(MEM_FILE_MODE_DEFLATE,param_3);
+    SetStreamMode(MEM_FILE_MODE_DEFLATE,source);
     g_compress = bVar1;
-    (param_1->rle).cacheSize = 1;
-    (param_1->rle).nonZeroCount = 0;
-    (param_1->rle).zeroCount = 0;
-    (param_1->rle).cacheBufferLen = -1;
+    (memFile->rle).cacheSize = 1;
+    (memFile->rle).nonZeroCount = 0;
+    (memFile->rle).zeroCount = 0;
+    (memFile->rle).cacheBufferLen = -1;
     local_res10[0] = 0x58;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     local_res10[0] = 0x58;
-    MemFile_WriteData(param_1,1,local_res10);
-    local_res10[0] = (undefined1)param_2;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
+    local_res10[0] = (undefined1)index;
+    MemFile_WriteData(memFile,1,local_res10);
     local_res10[0] = 0x58;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     local_res10[0] = 0x58;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
   }
   return;
 }
@@ -697,45 +698,45 @@ void __cdecl MemFile_StartSegment(MemoryFile *param_1,int param_2,StreamModeSour
 // global stream 14fc3ea80 HighGlobal uchar * (8)
 // global stream 14fc3ea98 HighGlobal uint (4)
 
-void __cdecl MemFile_EndSegment(MemoryFile *param_1,StreamModeSource param_2)
+void __cdecl MemFile_EndSegment(MemoryFile *memFile,StreamModeSource source)
 
 {
   int iVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1->memoryOverflow != false) {
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
-  if (param_1->memoryOverflow == false) {
-    if (9 < (uint)param_1->segmentIndex) {
+  if (memFile->memoryOverflow == false) {
+    if (9 < (uint)memFile->segmentIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x21a,
                          ASSERT_TYPE_ASSERT,"( ( (index >= 0) && (index < SAVE_SEGMENT_COUNT) ) )",
                          "( index ) = %i");
     }
-    if (1 < (param_1->rle).cacheSize) {
-      if ((param_1->rle).cacheBufferLen < 0) {
+    if (1 < (memFile->rle).cacheSize) {
+      if ((memFile->rle).cacheBufferLen < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x21f,
                            ASSERT_TYPE_ASSERT,"(memFile->rle.cacheBufferLen >= 0)","%s");
       }
       iVar1 = MemFile_WriteDataInternal
-                        (param_1,(longlong)(param_1->rle).cacheSize,(param_1->rle).nonZeroCount,
-                         (param_1->rle).cacheBufferLen,0);
+                        (memFile,(longlong)(memFile->rle).cacheSize,(memFile->rle).nonZeroCount,
+                         (memFile->rle).cacheBufferLen,0);
       if (iVar1 == 0) {
-        MemFile_WriteError(param_1);
+        MemFile_WriteError(memFile);
         return;
       }
-      (param_1->rle).cacheSize = 0;
+      (memFile->rle).cacheSize = 0;
     }
     iVar1 = 0;
-    if (param_1->compress != false) {
+    if (memFile->compress != false) {
       AssertStreamMode(MEM_FILE_MODE_DEFLATE);
       stream.next_in = g_saveBuffer;
-      if (param_1->buffer + param_1->bytesUsed != stream.next_out) {
+      if (memFile->buffer + memFile->bytesUsed != stream.next_out) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x22f,
                            ASSERT_TYPE_ASSERT,
@@ -747,21 +748,21 @@ void __cdecl MemFile_EndSegment(MemoryFile *param_1,StreamModeSource param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x232,
                            ASSERT_TYPE_ASSERT,"( ( (err == 0) || (err == 1) ) )","( err ) = %i");
       }
-      uVar3 = (longlong)stream.next_out - (longlong)param_1->buffer;
-      param_1->bytesUsed = uVar3;
-      if (param_1->bufferSize < uVar3) {
+      uVar3 = (longlong)stream.next_out - (longlong)memFile->buffer;
+      memFile->bytesUsed = uVar3;
+      if (memFile->bufferSize < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x235,
                            ASSERT_TYPE_ASSERT,"(memFile->bytesUsed <= memFile->bufferSize)","%s");
       }
       if (uVar2 != 1) {
         if (stream.avail_out == 0) {
-          MemFile_deflateEnd(param_1->compress,param_2);
-          if (param_1->errorOnOverflow != false) {
+          MemFile_deflateEnd(memFile->compress,source);
+          if (memFile->errorOnOverflow != false) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144177a60);
           }
           Com_Printf(10,"MemFile_EndSegment: Out of memory\n");
-          param_1->memoryOverflow = true;
+          memFile->memoryOverflow = true;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -770,26 +771,26 @@ void __cdecl MemFile_EndSegment(MemoryFile *param_1,StreamModeSource param_2)
                            "( stream.avail_out ) = %i");
       }
       iVar1 = 0;
-      if (param_1->compress != false) {
+      if (memFile->compress != false) {
         AssertStreamMode(MEM_FILE_MODE_DEFLATE);
         iVar1 = deflateEnd(&stream);
         Zip_ShutdownThreadMemory(&stream);
       }
     }
-    SetStreamMode(MEM_FILE_MODE_DEFAULT,param_2);
+    SetStreamMode(MEM_FILE_MODE_DEFAULT,source);
     if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x24d,
                          ASSERT_TYPE_ASSERT,"(err == 0)","%s");
     }
-    uVar3 = param_1->bytesUsed - param_1->segmentStart;
-    param_1->segmentIndex = -1;
+    uVar3 = memFile->bytesUsed - memFile->segmentStart;
+    memFile->segmentIndex = -1;
     if ((0x7fffffffffffffff < uVar3) || (0xffffffff < uVar3 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    *(int *)(param_1->buffer + param_1->segmentStart) = (int)uVar3;
+    *(int *)(memFile->buffer + memFile->segmentStart) = (int)uVar3;
   }
   return;
 }
@@ -800,17 +801,17 @@ void __cdecl MemFile_EndSegment(MemoryFile *param_1,StreamModeSource param_2)
 // global stream unique:100000ef HighGlobal uint (4)
 // global g_compress 14fc3ead8 HighGlobal bool (1)
 
-void __cdecl MemFile_inflateInit(void *param_1,int param_2,bool param_3,StreamModeSource param_4)
+void __cdecl MemFile_inflateInit(void *next_in,int len,bool compress,StreamModeSource source)
 
 {
   int iVar1;
   
-  if (param_3) {
+  if (compress) {
     AssertStreamMode(MEM_FILE_MODE_DEFAULT);
     memset(&stream,0,0x58);
     Zip_InitThreadMemory(&stream,g_zipMemoryMemFile,0x60000);
-    stream.next_in = param_1;
-    stream.avail_in = param_2;
+    stream.next_in = next_in;
+    stream.avail_in = len;
     iVar1 = inflateInit_(&stream,"1.2.8",0x58);
     if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -820,20 +821,20 @@ void __cdecl MemFile_inflateInit(void *param_1,int param_2,bool param_3,StreamMo
                         );
     }
   }
-  SetStreamMode(MEM_FILE_MODE_INFLATE,param_4);
-  g_compress = param_3;
+  SetStreamMode(MEM_FILE_MODE_INFLATE,source);
+  g_compress = compress;
   return;
 }
 
 
 // 1418899D0  MemFile_inflateEnd  (universal/memfile.cpp:623)
 
-int __cdecl MemFile_inflateEnd(bool param_1,StreamModeSource param_2)
+int __cdecl MemFile_inflateEnd(bool compress,StreamModeSource source)
 
 {
   int iVar1;
   
-  if (param_1) {
+  if (compress) {
     AssertStreamMode(MEM_FILE_MODE_INFLATE);
     iVar1 = inflateEnd(&stream);
     Zip_ShutdownThreadMemory(&stream);
@@ -841,41 +842,41 @@ int __cdecl MemFile_inflateEnd(bool param_1,StreamModeSource param_2)
   else {
     iVar1 = 0;
   }
-  SetStreamMode(MEM_FILE_MODE_DEFAULT,param_2);
+  SetStreamMode(MEM_FILE_MODE_DEFAULT,source);
   return iVar1;
 }
 
 
 // 1418866F0  MemFile_GetSegmentAddress  (universal/memfile.cpp:649)
 
-uchar * __cdecl MemFile_GetSegmentAddress(MemoryFile *param_1,int param_2)
+uchar * __cdecl MemFile_GetSegmentAddress(MemoryFile *memFile,int index)
 
 {
   longlong lVar1;
   
-  if (9 < (uint)param_2) {
+  if (9 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,"( ( (index >= 0) && (index < SAVE_SEGMENT_COUNT) ) )",
                        "( index ) = %i");
   }
-  if (param_1->memoryOverflow != false) {
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x28d,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
   lVar1 = 0;
-  for (; param_2 != 0; param_2 = param_2 + -1) {
-    if (param_1->bufferSize < lVar1 + 4U) {
+  for (; index != 0; index = index + -1) {
+    if (memFile->bufferSize < lVar1 + 4U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x292,
                          ASSERT_TYPE_ASSERT,"(segmentStart + sizeof( int ) <= memFile->bufferSize)",
                          "%s");
     }
-    lVar1 = lVar1 + *(int *)(param_1->buffer + lVar1);
+    lVar1 = lVar1 + *(int *)(memFile->buffer + lVar1);
   }
-  if (lVar1 + 4U <= param_1->bufferSize) {
-    return param_1->buffer + lVar1;
+  if (lVar1 + 4U <= memFile->bufferSize) {
+    return memFile->buffer + lVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x297,
@@ -886,10 +887,10 @@ uchar * __cdecl MemFile_GetSegmentAddress(MemoryFile *param_1,int param_2)
 
 // 141885BE0  MemFile_AtEnd  (universal/memfile.cpp:669)
 
-int __cdecl MemFile_AtEnd(MemoryFile *param_1)
+int __cdecl MemFile_AtEnd(MemoryFile *memFile)
 
 {
-  return (int)(param_1->bytesUsed == param_1->bufferSize);
+  return (int)(memFile->bytesUsed == memFile->bufferSize);
 }
 
 
@@ -898,7 +899,7 @@ int __cdecl MemFile_AtEnd(MemoryFile *param_1)
 // global stream unique:00008e00 HighGlobal uint (4)
 // global g_compress unique:100003b4 HighGlobal bool (1)
 
-void __cdecl MemFile_MoveToSegment(MemoryFile *param_1,int param_2,StreamModeSource param_3)
+void __cdecl MemFile_MoveToSegment(MemoryFile *memFile,int index,StreamModeSource source)
 
 {
   bool bVar1;
@@ -912,21 +913,21 @@ void __cdecl MemFile_MoveToSegment(MemoryFile *param_1,int param_2,StreamModeSou
   char local_48;
   undefined1 local_47 [15];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2f3,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc == MemFile_ReadData) {
-    if (10 < param_2 + 1U) {
+  if (memFile->archiveProc == MemFile_ReadData) {
+    if (10 < index + 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2a8,
                          ASSERT_TYPE_ASSERT,"( ( (index >= -1) && (index < SAVE_SEGMENT_COUNT) ) )",
                          "( index ) = %i");
     }
-    if (param_1->memoryOverflow == false) {
-      if (-1 < param_1->segmentIndex) {
-        if (param_1->compress == false) {
+    if (memFile->memoryOverflow == false) {
+      if (-1 < memFile->segmentIndex) {
+        if (memFile->compress == false) {
           iVar3 = 0;
         }
         else {
@@ -934,7 +935,7 @@ void __cdecl MemFile_MoveToSegment(MemoryFile *param_1,int param_2,StreamModeSou
           iVar3 = inflateEnd(&stream);
           Zip_ShutdownThreadMemory(&stream);
         }
-        SetStreamMode(MEM_FILE_MODE_DEFAULT,param_3);
+        SetStreamMode(MEM_FILE_MODE_DEFAULT,source);
         if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2af,
@@ -942,21 +943,21 @@ void __cdecl MemFile_MoveToSegment(MemoryFile *param_1,int param_2,StreamModeSou
                              "((MemFile_inflateEnd( memFile->compress, source )) == (0))","%s");
         }
       }
-      param_1->segmentIndex = param_2;
-      if (param_2 < 0) {
+      memFile->segmentIndex = index;
+      if (index < 0) {
         SL_ShutdownSystem(0x10);
         return;
       }
-      MemFile_ResetSaveStrings(param_1);
-      piVar4 = (int *)MemFile_GetSegmentAddress(param_1,param_2);
-      puVar2 = param_1->buffer;
-      bVar1 = param_1->compress;
+      MemFile_ResetSaveStrings(memFile);
+      piVar4 = (int *)MemFile_GetSegmentAddress(memFile,index);
+      puVar2 = memFile->buffer;
+      bVar1 = memFile->compress;
       uVar5 = (longlong)piVar4 - (longlong)puVar2;
-      param_1->segmentStart = uVar5;
+      memFile->segmentStart = uVar5;
       iVar3 = *piVar4;
-      param_1->segmentFullLen = iVar3;
+      memFile->segmentFullLen = iVar3;
       uVar5 = uVar5 + 4;
-      param_1->bytesUsed = uVar5;
+      memFile->bytesUsed = uVar5;
       if (bVar1 != false) {
         AssertStreamMode(MEM_FILE_MODE_DEFAULT);
         memset(&stream,0,0x58);
@@ -972,15 +973,15 @@ void __cdecl MemFile_MoveToSegment(MemoryFile *param_1,int param_2,StreamModeSou
                              "%s");
         }
       }
-      SetStreamMode(MEM_FILE_MODE_INFLATE,param_3);
+      SetStreamMode(MEM_FILE_MODE_INFLATE,source);
       g_compress = bVar1;
-      (param_1->rle).nonZeroCount = 0;
-      (param_1->rle).zeroCount = 0;
-      MemFile_ReadData(param_1,1,&local_48);
-      MemFile_ReadData(param_1,1,local_res10);
-      MemFile_ReadData(param_1,1,local_47);
-      MemFile_ReadData(param_1,1,local_res8);
-      MemFile_ReadData(param_1,1,local_res20);
+      (memFile->rle).nonZeroCount = 0;
+      (memFile->rle).zeroCount = 0;
+      MemFile_ReadData(memFile,1,&local_48);
+      MemFile_ReadData(memFile,1,local_res10);
+      MemFile_ReadData(memFile,1,local_47);
+      MemFile_ReadData(memFile,1,local_res8);
+      MemFile_ReadData(memFile,1,local_res20);
       if ((((local_48 != 'X') || (local_res10[0] != 'X')) || (local_res8[0] != 'X')) ||
          (local_res20[0] != 'X')) {
         Com_PrintError(10,
@@ -999,23 +1000,23 @@ void __cdecl MemFile_MoveToSegment(MemoryFile *param_1,int param_2,StreamModeSou
 
 // 141886000  MemFile_CopySegments  (universal/memfile.cpp:718)
 
-ulong64 __cdecl MemFile_CopySegments(MemoryFile *param_1,int param_2,void *param_3)
+ulong64 __cdecl MemFile_CopySegments(MemoryFile *memFile,int index,void *buf)
 
 {
   ulong64 uVar1;
   uchar *puVar2;
   uchar *_Src;
   
-  if (param_1->memoryOverflow != false) {
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2d2,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
-  _Src = MemFile_GetSegmentAddress(param_1,param_2);
-  uVar1 = param_1->bufferSize;
-  puVar2 = param_1->buffer;
-  if (param_3 != (void *)0x0) {
-    memcpy(param_3,_Src,(size_t)(puVar2 + (uVar1 - (longlong)_Src)));
+  _Src = MemFile_GetSegmentAddress(memFile,index);
+  uVar1 = memFile->bufferSize;
+  puVar2 = memFile->buffer;
+  if (buf != (void *)0x0) {
+    memcpy(buf,_Src,(size_t)(puVar2 + (uVar1 - (longlong)_Src)));
   }
   return (ulong64)(puVar2 + (uVar1 - (longlong)_Src));
 }
@@ -1053,59 +1054,59 @@ void __cdecl MemFile_Cleanup(void)
 
 // 141886AD0  MemFile_IsReading  (universal/memfile.cpp:754)
 
-bool __cdecl MemFile_IsReading(MemoryFile *param_1)
+bool __cdecl MemFile_IsReading(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2f3,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  return param_1->archiveProc == MemFile_ReadData;
+  return memFile->archiveProc == MemFile_ReadData;
 }
 
 
 // 141886B50  MemFile_IsWriting  (universal/memfile.cpp:761)
 
-bool __cdecl MemFile_IsWriting(MemoryFile *param_1)
+bool __cdecl MemFile_IsWriting(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  return param_1->archiveProc == MemFile_WriteDataForArchive;
+  return memFile->archiveProc == MemFile_WriteDataForArchive;
 }
 
 
 // 141889640  MemFile_WriteError  (universal/memfile.cpp:768)
 // global streamModeSource 14fd9eb04 HighGlobal StreamModeSource (4)
 
-void __cdecl MemFile_WriteError(MemoryFile *param_1)
+void __cdecl MemFile_WriteError(MemoryFile *memFile)
 
 {
-  StreamModeSource SVar1;
+  StreamModeSource source;
   
-  SVar1 = streamModeSource;
-  if (param_1->memoryOverflow != false) {
+  source = streamModeSource;
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
-  if (param_1->compress != false) {
+  if (memFile->compress != false) {
     AssertStreamMode(MEM_FILE_MODE_DEFLATE);
     deflateEnd(&stream);
     Zip_ShutdownThreadMemory(&stream);
   }
-  SetStreamMode(MEM_FILE_MODE_DEFAULT,SVar1);
-  ProfMem_EndAllForError(param_1->bytesUsed);
+  SetStreamMode(MEM_FILE_MODE_DEFAULT,source);
+  ProfMem_EndAllForError(memFile->bytesUsed);
   ProfMem_PrintTree(true);
-  if (param_1->errorOnOverflow != false) {
+  if (memFile->errorOnOverflow != false) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144177d10);
   }
   Com_Printf(10,"MemFile_WriteError: Out of memory\n");
-  param_1->memoryOverflow = true;
+  memFile->memoryOverflow = true;
   return;
 }
 
@@ -1115,73 +1116,74 @@ void __cdecl MemFile_WriteError(MemoryFile *param_1)
 // global stream 14fc3ea80 HighGlobal uchar * (8)
 
 int __cdecl
-MemFile_WriteDataInternal(MemoryFile *param_1,ulong64 param_2,int param_3,int param_4,uint param_5)
+MemFile_WriteDataInternal
+          (MemoryFile *memFile,ulong64 bytes,int nonZeroCount,int cacheBufferLen,uint nextByte)
 
 {
   ulonglong uVar1;
   int iVar2;
   uchar uVar3;
-  ulonglong uVar4;
+  ulonglong val;
   MemoryFile *_Src;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_WriteDataForArchive) {
+  if (memFile->archiveProc != MemFile_WriteDataForArchive) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",799,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( memFile ))","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (memFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",800,
                        ASSERT_TYPE_ASSERT,"(memFile->buffer)","%s");
   }
-  if (param_1->bufferSize < param_1->bytesUsed) {
+  if (memFile->bufferSize < memFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"( memFile->bytesUsed ) <= ( memFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_2 == 0) {
+  if (bytes == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x322,
                        ASSERT_TYPE_ASSERT,"(bytes > 0)","%s");
   }
-  if (param_1->memoryOverflow != false) {
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x323,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
-  uVar3 = (char)param_3 * '@' + (char)param_4;
-  if (param_1->compress == false) {
-    param_1->buffer[param_1->bytesUsed] = uVar3;
-    param_1->bytesUsed = param_1->bytesUsed + param_2;
-    if (param_1->bufferSize < param_1->bytesUsed + 0x41) {
+  uVar3 = (char)nonZeroCount * '@' + (char)cacheBufferLen;
+  if (memFile->compress == false) {
+    memFile->buffer[memFile->bytesUsed] = uVar3;
+    memFile->bytesUsed = memFile->bytesUsed + bytes;
+    if (memFile->bufferSize < memFile->bytesUsed + 0x41) {
 LAB_141889502:
       iVar2 = 0;
     }
     else {
-      param_1->buffer[param_1->bytesUsed + 1] = (uchar)param_5;
+      memFile->buffer[memFile->bytesUsed + 1] = (uchar)nextByte;
       iVar2 = 1;
     }
   }
   else {
     AssertStreamMode(MEM_FILE_MODE_DEFLATE);
-    (param_1->rle).cacheBuffer[0] = uVar3;
-    uVar4 = stream.avail_in + param_2;
-    _Src = param_1;
-    if (uVar4 == 0) {
+    (memFile->rle).cacheBuffer[0] = uVar3;
+    val = stream.avail_in + bytes;
+    _Src = memFile;
+    if (val == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x32e,
                          ASSERT_TYPE_ASSERT,"(sourceLen)","%s");
     }
     do {
-      if (uVar4 < 0x2000) {
-        memcpy(g_saveBuffer + stream.avail_in,_Src,uVar4 - stream.avail_in);
-        stream.avail_in = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
+      if (val < 0x2000) {
+        memcpy(g_saveBuffer + stream.avail_in,_Src,val - stream.avail_in);
+        stream.avail_in = truncate_cast<unsigned_int,unsigned___int64>(val);
         break;
       }
       if (0x1fff < stream.avail_in) {
@@ -1192,10 +1194,10 @@ LAB_141889502:
       iVar2 = 0x2000 - stream.avail_in;
       memcpy(g_saveBuffer + stream.avail_in,_Src,(longlong)iVar2);
       stream.avail_in = 0x2000;
-      uVar4 = uVar4 - 0x2000;
+      val = val - 0x2000;
       stream.next_in = g_saveBuffer;
       _Src = (MemoryFile *)((_Src->rle).cacheBuffer + iVar2);
-      if (param_1->buffer + param_1->bytesUsed != stream.next_out) {
+      if (memFile->buffer + memFile->bytesUsed != stream.next_out) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x341,
                            ASSERT_TYPE_ASSERT,
@@ -1207,16 +1209,16 @@ LAB_141889502:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x343,
                            ASSERT_TYPE_ASSERT,"((deflate( &stream, 2 )) == (0))","%s");
       }
-      uVar1 = (longlong)stream.next_out - (longlong)param_1->buffer;
-      param_1->bytesUsed = uVar1;
-      if (param_1->bufferSize < uVar1) {
+      uVar1 = (longlong)stream.next_out - (longlong)memFile->buffer;
+      memFile->bytesUsed = uVar1;
+      if (memFile->bufferSize < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x346,
                            ASSERT_TYPE_ASSERT,"(memFile->bytesUsed <= memFile->bufferSize)","%s");
       }
       if (stream.avail_out == 0) goto LAB_141889502;
-    } while (uVar4 != 0);
-    (param_1->rle).cacheBuffer[1] = (uchar)param_5;
+    } while (val != 0);
+    (memFile->rle).cacheBuffer[1] = (uchar)nextByte;
     iVar2 = 1;
   }
   return iVar2;
@@ -1225,21 +1227,21 @@ LAB_141889502:
 
 // 141886880  MemFile_GetUsedSize  (universal/memfile.cpp:865)
 
-ulong64 __cdecl MemFile_GetUsedSize(MemoryFile *param_1)
+ulong64 __cdecl MemFile_GetUsedSize(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x362,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  return param_1->bytesUsed;
+  return memFile->bytesUsed;
 }
 
 
 // 141888890  MemFile_WriteData  (universal/memfile.cpp:887)
 
-void __cdecl MemFile_WriteData(MemoryFile *param_1,ulong64 param_2,void *param_3)
+void __cdecl MemFile_WriteData(MemoryFile *memFile,ulong64 byteCount,void *p)
 
 {
   byte bVar1;
@@ -1247,74 +1249,74 @@ void __cdecl MemFile_WriteData(MemoryFile *param_1,ulong64 param_2,void *param_3
   longlong lVar3;
   uint uVar4;
   ulonglong uVar5;
+  int cacheBufferLen;
   int iVar6;
-  int iVar7;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x381,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_WriteDataForArchive) {
+  if (memFile->archiveProc != MemFile_WriteDataForArchive) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x382,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( memFile ))","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (memFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",899,
                        ASSERT_TYPE_ASSERT,"(memFile->buffer)","%s");
   }
-  if (param_1->bufferSize < param_1->bytesUsed) {
+  if (memFile->bufferSize < memFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",900,
                        ASSERT_TYPE_ASSERT,"( memFile->bytesUsed ) <= ( memFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1->memoryOverflow == false) {
-    if (param_3 == (void *)0x0) {
+  if (memFile->memoryOverflow == false) {
+    if (p == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x389,
                          ASSERT_TYPE_ASSERT,"(p)","%s");
     }
-    iVar7 = (param_1->rle).cacheSize;
-    uVar8 = (ulonglong)iVar7;
+    iVar6 = (memFile->rle).cacheSize;
+    uVar7 = (ulonglong)iVar6;
     uVar5 = 0;
-    uVar4 = (param_1->rle).zeroCount;
-    iVar2 = (param_1->rle).nonZeroCount;
-    iVar6 = (param_1->rle).cacheBufferLen;
-    uVar9 = uVar8;
-    if (param_2 != 0) {
+    uVar4 = (memFile->rle).zeroCount;
+    iVar2 = (memFile->rle).nonZeroCount;
+    cacheBufferLen = (memFile->rle).cacheBufferLen;
+    uVar8 = uVar7;
+    if (byteCount != 0) {
       do {
-        iVar7 = (int)uVar9;
+        iVar6 = (int)uVar8;
         if (iVar2 == 0) {
           do {
-            bVar1 = *(byte *)((longlong)param_3 + uVar5);
-            iVar7 = (int)uVar9;
-            if (iVar6 == 0x3f) {
-              iVar2 = MemFile_WriteDataInternal(param_1,(longlong)iVar7,0,0x3f,(uint)bVar1);
+            bVar1 = *(byte *)((longlong)p + uVar5);
+            iVar6 = (int)uVar8;
+            if (cacheBufferLen == 0x3f) {
+              iVar2 = MemFile_WriteDataInternal(memFile,(longlong)iVar6,0,0x3f,(uint)bVar1);
               if (iVar2 == 0) goto LAB_141888f04;
-              iVar6 = 0;
+              cacheBufferLen = 0;
               iVar2 = 0;
+              uVar7 = 2;
               uVar8 = 2;
-              uVar9 = 2;
               uVar4 = (uint)(bVar1 == 0);
             }
             else {
               if (bVar1 == 0) {
                 uVar4 = uVar4 + 1;
-                if (iVar6 < 3) {
-                  if (-1 < iVar6) {
-                    iVar2 = iVar6 + 1;
-                    iVar6 = 0;
+                if (cacheBufferLen < 3) {
+                  if (-1 < cacheBufferLen) {
+                    iVar2 = cacheBufferLen + 1;
+                    cacheBufferLen = 0;
                     uVar5 = uVar5 + 1;
                     break;
                   }
                 }
                 else {
-                  if (iVar7 < 3) {
+                  if (iVar6 < 3) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                        ,0x3d5,ASSERT_TYPE_ASSERT,"(cacheSize > 2)","%s");
@@ -1325,34 +1327,34 @@ void __cdecl MemFile_WriteData(MemoryFile *param_1,ulong64 param_2,void *param_3
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                          ,0x3d8,ASSERT_TYPE_ASSERT,"(zeroCount == 3)","%s");
                     }
-                    if (iVar7 < 5) {
+                    if (iVar6 < 5) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                          ,0x3d9,ASSERT_TYPE_ASSERT,"( ( cacheSize > 4 ) )",
                                          "( cacheSize ) = %i");
                     }
-                    if (param_1->compress == false) {
-                      lVar3 = param_1->bytesUsed + uVar8;
-                      if ((param_1->buffer[lVar3 + -2] != '\0') ||
-                         (param_1->buffer[lVar3 + -1] != '\0')) {
+                    if (memFile->compress == false) {
+                      lVar3 = memFile->bytesUsed + uVar7;
+                      if ((memFile->buffer[lVar3 + -2] != '\0') ||
+                         (memFile->buffer[lVar3 + -1] != '\0')) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                            ,0x3e6,ASSERT_TYPE_ASSERT,
                                            "(memFile->buffer[memFile->bytesUsed + cacheSize + 1] == 0 && memFile->buffer[memFile->bytesUsed + cacheSize + 2] == 0)"
                                            ,"%s");
                       }
-                      bVar1 = param_1->buffer[param_1->bytesUsed + uVar8 + -3];
+                      bVar1 = memFile->buffer[memFile->bytesUsed + uVar7 + -3];
                     }
                     else {
-                      if (((param_1->rle).cacheBuffer[uVar8 - 2] != '\0') ||
-                         ((param_1->rle).cacheBuffer[uVar8 - 1] != '\0')) {
+                      if (((memFile->rle).cacheBuffer[uVar7 - 2] != '\0') ||
+                         ((memFile->rle).cacheBuffer[uVar7 - 1] != '\0')) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                            ,0x3e0,ASSERT_TYPE_ASSERT,
                                            "(memFile->rle.cacheBuffer[cacheSize + 1] == 0 && memFile->rle.cacheBuffer[cacheSize + 2] == 0)"
                                            ,"%s");
                       }
-                      bVar1 = (param_1->rle).cacheBuffer[uVar8 - 3];
+                      bVar1 = (memFile->rle).cacheBuffer[uVar7 - 3];
                     }
                     if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1360,20 +1362,21 @@ void __cdecl MemFile_WriteData(MemoryFile *param_1,ulong64 param_2,void *param_3
                                          ,0x3ea,ASSERT_TYPE_ASSERT,"(moveByte)","%s");
                     }
                     iVar2 = MemFile_WriteDataInternal
-                                      (param_1,(longlong)(iVar7 + -3),0,iVar6 + -3,(uint)bVar1);
+                                      (memFile,(longlong)(iVar6 + -3),0,cacheBufferLen + -3,
+                                       (uint)bVar1);
                     if (iVar2 == 0) goto LAB_141888f04;
-                    uVar8 = 2;
+                    uVar7 = 2;
                     uVar4 = 0;
-                    iVar6 = 2;
-                    uVar9 = 2;
+                    cacheBufferLen = 2;
+                    uVar8 = 2;
                     uVar5 = uVar5 + 1;
                     iVar2 = 1;
                     break;
                   }
-                  if (param_1->compress == false) {
-                    lVar3 = param_1->bytesUsed + uVar8;
-                    if ((param_1->buffer[lVar3 + -2] == '\0') &&
-                       (param_1->buffer[lVar3 + -1] == '\0')) {
+                  if (memFile->compress == false) {
+                    lVar3 = memFile->bytesUsed + uVar7;
+                    if ((memFile->buffer[lVar3 + -2] == '\0') &&
+                       (memFile->buffer[lVar3 + -1] == '\0')) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                          ,0x3fd,ASSERT_TYPE_ASSERT,
@@ -1381,8 +1384,8 @@ void __cdecl MemFile_WriteData(MemoryFile *param_1,ulong64 param_2,void *param_3
                                          ,"%s");
                     }
                   }
-                  else if (((param_1->rle).cacheBuffer[uVar8 - 2] == '\0') &&
-                          ((param_1->rle).cacheBuffer[uVar8 - 1] == '\0')) {
+                  else if (((memFile->rle).cacheBuffer[uVar7 - 2] == '\0') &&
+                          ((memFile->rle).cacheBuffer[uVar7 - 1] == '\0')) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp"
                                        ,0x3fa,ASSERT_TYPE_ASSERT,
@@ -1394,66 +1397,66 @@ void __cdecl MemFile_WriteData(MemoryFile *param_1,ulong64 param_2,void *param_3
               else {
                 uVar4 = 0;
               }
-              iVar6 = iVar6 + 1;
-              if (0x40 < iVar7) {
+              cacheBufferLen = cacheBufferLen + 1;
+              if (0x40 < iVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",
                                    0x40f,ASSERT_TYPE_ASSERT,"( ( cacheSize < CODE_LEN_MASK + 2 ) )",
                                    "( cacheSize ) = %i");
               }
-              if (iVar7 < 1) {
+              if (iVar6 < 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",
                                    0x410,ASSERT_TYPE_ASSERT,"( ( cacheSize > 0 ) )",
                                    "( cacheSize ) = %i");
               }
-              if (param_1->compress == false) {
-                param_1->buffer[param_1->bytesUsed + uVar8] = bVar1;
+              if (memFile->compress == false) {
+                memFile->buffer[memFile->bytesUsed + uVar7] = bVar1;
               }
               else {
-                (param_1->rle).cacheBuffer[uVar8] = bVar1;
+                (memFile->rle).cacheBuffer[uVar7] = bVar1;
               }
-              uVar9 = (ulonglong)(iVar7 + 1);
-              uVar8 = uVar8 + 1;
+              uVar8 = (ulonglong)(iVar6 + 1);
+              uVar7 = uVar7 + 1;
             }
             uVar5 = uVar5 + 1;
-          } while (uVar5 < param_2);
+          } while (uVar5 < byteCount);
         }
         else {
-          while (*(byte *)((longlong)param_3 + uVar5) == 0) {
+          while (*(byte *)((longlong)p + uVar5) == 0) {
             uVar4 = uVar4 + 1;
-            if (iVar6 == 0x3f) {
+            if (cacheBufferLen == 0x3f) {
               uVar4 = 1;
               goto LAB_141888ab9;
             }
-            iVar6 = iVar6 + 1;
+            cacheBufferLen = cacheBufferLen + 1;
             uVar5 = uVar5 + 1;
-            if (param_2 <= uVar5) goto LAB_141888b0d;
+            if (byteCount <= uVar5) goto LAB_141888b0d;
           }
           uVar4 = 0;
 LAB_141888ab9:
           iVar2 = MemFile_WriteDataInternal
-                            (param_1,(longlong)iVar7,iVar2,iVar6,
-                             (uint)*(byte *)((longlong)param_3 + uVar5));
+                            (memFile,(longlong)iVar6,iVar2,cacheBufferLen,
+                             (uint)*(byte *)((longlong)p + uVar5));
           if (iVar2 == 0) {
 LAB_141888f04:
-            MemFile_WriteError(param_1);
+            MemFile_WriteError(memFile);
             return;
           }
-          iVar6 = 0;
+          cacheBufferLen = 0;
           iVar2 = 0;
-          uVar8 = 2;
+          uVar7 = 2;
           uVar5 = uVar5 + 1;
-          uVar9 = 2;
+          uVar8 = 2;
         }
-        iVar7 = (int)uVar9;
-      } while (uVar5 < param_2);
+        iVar6 = (int)uVar8;
+      } while (uVar5 < byteCount);
     }
 LAB_141888b0d:
-    (param_1->rle).cacheSize = iVar7;
-    (param_1->rle).zeroCount = uVar4;
-    (param_1->rle).nonZeroCount = iVar2;
-    (param_1->rle).cacheBufferLen = iVar6;
+    (memFile->rle).cacheSize = iVar6;
+    (memFile->rle).zeroCount = uVar4;
+    (memFile->rle).nonZeroCount = iVar2;
+    (memFile->rle).cacheBufferLen = cacheBufferLen;
   }
   return;
 }
@@ -1461,75 +1464,75 @@ LAB_141888b0d:
 
 // 1418854B0  MemFile_Append  (universal/memfile.cpp:1063)
 
-void __cdecl MemFile_Append(MemoryFile *param_1,MemoryFile *param_2)
+void __cdecl MemFile_Append(MemoryFile *dstMemFile,MemoryFile *srcMemFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (dstMemFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x428,
                        ASSERT_TYPE_ASSERT,"(dstMemFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_WriteDataForArchive) {
+  if (dstMemFile->archiveProc != MemFile_WriteDataForArchive) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x429,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( dstMemFile ))","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (dstMemFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x42a,
                        ASSERT_TYPE_ASSERT,"(dstMemFile->buffer)","%s");
   }
-  if (param_1->compress != false) {
+  if (dstMemFile->compress != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x42b,
                        ASSERT_TYPE_ASSERT,"(!dstMemFile->compress)",
                        "%s\n\tCompression not supported by append");
   }
-  if (param_1->bufferSize < param_1->bytesUsed) {
+  if (dstMemFile->bufferSize < dstMemFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x42c,
                        ASSERT_TYPE_ASSERT,"( dstMemFile->bytesUsed ) <= ( dstMemFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_2 == (MemoryFile *)0x0) {
+  if (srcMemFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x42e,
                        ASSERT_TYPE_ASSERT,"(srcMemFile)","%s");
   }
-  if (param_2->archiveProc != MemFile_WriteDataForArchive) {
+  if (srcMemFile->archiveProc != MemFile_WriteDataForArchive) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x42f,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( srcMemFile ))","%s");
   }
-  if (param_2->buffer == (uchar *)0x0) {
+  if (srcMemFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x430,
                        ASSERT_TYPE_ASSERT,"(srcMemFile->buffer)","%s");
   }
-  if (param_2->compress != false) {
+  if (srcMemFile->compress != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x431,
                        ASSERT_TYPE_ASSERT,"(!srcMemFile->compress)",
                        "%s\n\tCompression not supported by append");
   }
-  if (param_2->bufferSize < param_2->bytesUsed) {
+  if (srcMemFile->bufferSize < srcMemFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x432,
                        ASSERT_TYPE_ASSERT,"( srcMemFile->bytesUsed ) <= ( srcMemFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1->segmentIndex != -1) {
-    MemFile_EndSegment(param_1,StreamModeSource_SPWriteGame);
+  if (dstMemFile->segmentIndex != -1) {
+    MemFile_EndSegment(dstMemFile,StreamModeSource_SPWriteGame);
   }
-  if (param_2->segmentIndex != -1) {
-    MemFile_EndSegment(param_2,StreamModeSource_SPWriteGame);
+  if (srcMemFile->segmentIndex != -1) {
+    MemFile_EndSegment(srcMemFile,StreamModeSource_SPWriteGame);
   }
-  if (param_1->bufferSize < param_2->bytesUsed + param_1->bytesUsed) {
-    MemFile_WriteError(param_1);
+  if (dstMemFile->bufferSize < srcMemFile->bytesUsed + dstMemFile->bytesUsed) {
+    MemFile_WriteError(dstMemFile);
   }
   else {
-    memcpy(param_1->buffer + param_1->bytesUsed,param_2->buffer,param_2->bytesUsed);
-    param_1->bytesUsed = param_1->bytesUsed + param_2->bytesUsed;
+    memcpy(dstMemFile->buffer + dstMemFile->bytesUsed,srcMemFile->buffer,srcMemFile->bytesUsed);
+    dstMemFile->bytesUsed = dstMemFile->bytesUsed + srcMemFile->bytesUsed;
   }
   return;
 }
@@ -1537,35 +1540,35 @@ void __cdecl MemFile_Append(MemoryFile *param_1,MemoryFile *param_2)
 
 // 141888560  MemFile_WriteCString  (universal/memfile.cpp:1106)
 
-void __cdecl MemFile_WriteCString(MemoryFile *param_1,char *param_2,uint param_3)
+void __cdecl MemFile_WriteCString(MemoryFile *memFile,char *string,uint size)
 
 {
   ushort *puVar1;
   void *pvVar2;
   int iVar3;
   scr_string_t sVar4;
-  ulonglong uVar5;
-  longlong lVar6;
+  ulonglong byteCount;
+  longlong lVar5;
   undefined1 local_res10 [8];
-  longlong lVar7;
+  longlong lVar6;
   
-  uVar5 = (ulonglong)param_3;
-  if (param_2 == (char *)0x0) {
+  byteCount = (ulonglong)size;
+  if (string == (char *)0x0) {
     local_res10[0] = 0;
 LAB_141888581:
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     return;
   }
-  if (*param_2 == '\0') {
+  if (*string == '\0') {
     local_res10[0] = 1;
     goto LAB_141888581;
   }
-  iVar3 = SL_IsString(param_2);
+  iVar3 = SL_IsString(string);
   if (iVar3 == 0) {
     local_res10[0] = 3;
   }
   else {
-    sVar4 = SL_ConvertFromString(param_2);
+    sVar4 = SL_ConvertFromString(string);
     if (0x7ffff < sVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x468,
@@ -1575,16 +1578,16 @@ LAB_141888581:
                          "static_cast<unsigned>(stringValue) doesn\'t index MEMORY_NODE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pvVar2 = (param_1->saveStrings).buffer;
+    pvVar2 = (memFile->saveStrings).buffer;
     puVar1 = (ushort *)((longlong)pvVar2 + (ulonglong)sVar4 * 2);
     if (*(short *)((longlong)pvVar2 + (ulonglong)sVar4 * 2) != 0) {
       local_res10[0] = 4;
-      MemFile_WriteData(param_1,1,local_res10);
-      uVar5 = 2;
-      param_2 = (char *)puVar1;
+      MemFile_WriteData(memFile,1,local_res10);
+      byteCount = 2;
+      string = (char *)puVar1;
       goto LAB_1418886d4;
     }
-    if ((param_1->saveStrings).index == 0xffff) {
+    if ((memFile->saveStrings).index == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x475,
                          ASSERT_TYPE_ASSERT,
@@ -1592,56 +1595,56 @@ LAB_141888581:
                          "memFile->saveStrings.index doesn\'t index MEMFILE_STRINGS_MAX_INDEX\n\t%i not in [0, %i)"
                         );
     }
-    *puVar1 = (param_1->saveStrings).index;
+    *puVar1 = (memFile->saveStrings).index;
     local_res10[0] = 2;
-    puVar1 = &(param_1->saveStrings).index;
+    puVar1 = &(memFile->saveStrings).index;
     *puVar1 = *puVar1 + 1;
   }
-  MemFile_WriteData(param_1,1,local_res10);
-  if (param_3 == 0xffffffff) {
-    lVar6 = -1;
+  MemFile_WriteData(memFile,1,local_res10);
+  if (size == 0xffffffff) {
+    lVar5 = -1;
     do {
-      lVar7 = lVar6;
-      lVar6 = lVar7 + 1;
-    } while (param_2[lVar6] != '\0');
-    uVar5 = lVar7 + 2;
+      lVar6 = lVar5;
+      lVar5 = lVar6 + 1;
+    } while (string[lVar5] != '\0');
+    byteCount = lVar6 + 2;
   }
 LAB_1418886d4:
-  MemFile_WriteData(param_1,uVar5,param_2);
+  MemFile_WriteData(memFile,byteCount,string);
   return;
 }
 
 
 // 141888390  MemFile_WriteCString  (universal/memfile.cpp:1163)
 
-void __cdecl MemFile_WriteCString(MemoryFile *param_1,char *param_2)
+void __cdecl MemFile_WriteCString(MemoryFile *memFile,char *string)
 
 {
   ushort *puVar1;
   void *pvVar2;
   int iVar3;
   scr_string_t sVar4;
-  ulong64 uVar5;
-  longlong lVar6;
+  ulong64 byteCount;
+  longlong lVar5;
   undefined1 local_res10 [8];
-  longlong lVar7;
+  longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
     local_res10[0] = 0;
 LAB_1418883a9:
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     return;
   }
-  if (*param_2 == '\0') {
+  if (*string == '\0') {
     local_res10[0] = 1;
     goto LAB_1418883a9;
   }
-  iVar3 = SL_IsString(param_2);
+  iVar3 = SL_IsString(string);
   if (iVar3 == 0) {
     local_res10[0] = 3;
   }
   else {
-    sVar4 = SL_ConvertFromString(param_2);
+    sVar4 = SL_ConvertFromString(string);
     if (0x7ffff < sVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x468,
@@ -1651,16 +1654,16 @@ LAB_1418883a9:
                          "static_cast<unsigned>(stringValue) doesn\'t index MEMORY_NODE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pvVar2 = (param_1->saveStrings).buffer;
+    pvVar2 = (memFile->saveStrings).buffer;
     puVar1 = (ushort *)((longlong)pvVar2 + (ulonglong)sVar4 * 2);
     if (*(short *)((longlong)pvVar2 + (ulonglong)sVar4 * 2) != 0) {
       local_res10[0] = 4;
-      MemFile_WriteData(param_1,1,local_res10);
-      uVar5 = 2;
-      param_2 = (char *)puVar1;
+      MemFile_WriteData(memFile,1,local_res10);
+      byteCount = 2;
+      string = (char *)puVar1;
       goto LAB_1418884e5;
     }
-    if ((param_1->saveStrings).index == 0xffff) {
+    if ((memFile->saveStrings).index == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x475,
                          ASSERT_TYPE_ASSERT,
@@ -1668,27 +1671,27 @@ LAB_1418883a9:
                          "memFile->saveStrings.index doesn\'t index MEMFILE_STRINGS_MAX_INDEX\n\t%i not in [0, %i)"
                         );
     }
-    *puVar1 = (param_1->saveStrings).index;
+    *puVar1 = (memFile->saveStrings).index;
     local_res10[0] = 2;
-    puVar1 = &(param_1->saveStrings).index;
+    puVar1 = &(memFile->saveStrings).index;
     *puVar1 = *puVar1 + 1;
   }
-  MemFile_WriteData(param_1,1,local_res10);
-  lVar6 = -1;
+  MemFile_WriteData(memFile,1,local_res10);
+  lVar5 = -1;
   do {
-    lVar7 = lVar6;
-    lVar6 = lVar7 + 1;
-  } while (param_2[lVar6] != '\0');
-  uVar5 = lVar7 + 2;
+    lVar6 = lVar5;
+    lVar5 = lVar6 + 1;
+  } while (string[lVar5] != '\0');
+  byteCount = lVar6 + 2;
 LAB_1418884e5:
-  MemFile_WriteData(param_1,uVar5,param_2);
+  MemFile_WriteData(memFile,byteCount,string);
   return;
 }
 
 
 // 1418873E0  MemFile_ReadCString  (universal/memfile.cpp:1169)
 
-char * __cdecl MemFile_ReadCString(MemoryFile *param_1,uint param_2)
+char * __cdecl MemFile_ReadCString(MemoryFile *memFile,uint size)
 
 {
   ushort *puVar1;
@@ -1698,29 +1701,29 @@ char * __cdecl MemFile_ReadCString(MemoryFile *param_1,uint param_2)
   uint uVar5;
   ushort local_res8 [4];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x499,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (memFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x49a,
                        ASSERT_TYPE_ASSERT,"(memFile->buffer)","%s");
   }
-  if (param_1->bufferSize < param_1->bytesUsed) {
+  if (memFile->bufferSize < memFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,"( memFile->bytesUsed ) <= ( memFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  MemFile_ReadData(param_1,1,local_res8);
-  if (param_1->memoryOverflow != false) {
+  MemFile_ReadData(memFile,1,local_res8);
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x49e,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
-  pvVar2 = (param_1->saveStrings).buffer;
+  pvVar2 = (memFile->saveStrings).buffer;
   if ((byte)local_res8[0] == 0) {
     puVar4 = (uchar *)0x0;
   }
@@ -1738,14 +1741,14 @@ LAB_1418875a6:
     if ((byte)local_res8[0] < 4) {
       puVar4 = g_saveBuffer;
       uVar5 = 0;
-      while ((param_2 == 0xffffffff || (uVar5 < param_2))) {
-        MemFile_ReadData(param_1,1,puVar4);
-        if (param_1->memoryOverflow != false) {
+      while ((size == 0xffffffff || (uVar5 < size))) {
+        MemFile_ReadData(memFile,1,puVar4);
+        if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x4c4,
                              ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
         }
-        if ((param_2 == 0xffffffff) && (*puVar4 == '\0')) break;
+        if ((size == 0xffffffff) && (*puVar4 == '\0')) break;
         uVar5 = uVar5 + 1;
         puVar4 = puVar4 + 1;
         if (g_saveBuffer + 0x1fff < puVar4) {
@@ -1753,7 +1756,7 @@ LAB_1418875a6:
         }
       }
       if ((byte)local_res8[0] == '\x02') {
-        if ((param_1->saveStrings).index == 0xffff) {
+        if ((memFile->saveStrings).index == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x4d4,
                              ASSERT_TYPE_ASSERT,
@@ -1761,22 +1764,22 @@ LAB_1418875a6:
                              "memFile->saveStrings.index doesn\'t index MEMFILE_STRINGS_MAX_INDEX\n\t%i not in [0, %i)"
                             );
         }
-        if (param_2 == 0xffffffff) {
+        if (size == 0xffffffff) {
           sVar3 = SL_GetString((char *)g_saveBuffer,0x10);
         }
         else {
-          sVar3 = SL_GetStringOfSize((char *)g_saveBuffer,0x10,(ulonglong)param_2,7);
+          sVar3 = SL_GetStringOfSize((char *)g_saveBuffer,0x10,(ulonglong)size,7);
         }
-        *(scr_string_t *)((longlong)pvVar2 + (ulonglong)(param_1->saveStrings).index * 4) = sVar3;
-        puVar1 = &(param_1->saveStrings).index;
+        *(scr_string_t *)((longlong)pvVar2 + (ulonglong)(memFile->saveStrings).index * 4) = sVar3;
+        puVar1 = &(memFile->saveStrings).index;
         *puVar1 = *puVar1 + 1;
       }
       puVar4 = g_saveBuffer;
     }
     else {
       if ((byte)local_res8[0] != 4) goto LAB_1418875a6;
-      MemFile_ReadData(param_1,2,local_res8);
-      if (param_1->memoryOverflow != false) {
+      MemFile_ReadData(memFile,2,local_res8);
+      if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x4b0,
                            ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
@@ -1791,38 +1794,38 @@ LAB_1418875a6:
 
 // 1418873D0  MemFile_ReadCString  (universal/memfile.cpp:1252)
 
-char * __cdecl MemFile_ReadCString(MemoryFile *param_1)
+char * __cdecl MemFile_ReadCString(MemoryFile *memFile)
 
 {
   char *pcVar1;
   
-  pcVar1 = MemFile_ReadCString(param_1,0xffffffff);
+  pcVar1 = MemFile_ReadCString(memFile,0xffffffff);
   return pcVar1;
 }
 
 
 // 141889800  MemFile_WriteSentinel  (universal/memfile.cpp:1259)
 
-void __cdecl MemFile_WriteSentinel(MemoryFile *param_1,uint param_2)
+void __cdecl MemFile_WriteSentinel(MemoryFile *memFile,uint sentinel)
 
 {
   uint local_res10 [6];
   
-  local_res10[0] = param_2;
-  MemFile_WriteData(param_1,4,local_res10);
+  local_res10[0] = sentinel;
+  MemFile_WriteData(memFile,4,local_res10);
   return;
 }
 
 
 // 141887DA0  MemFile_ReadSentinel  (universal/memfile.cpp:1266)
 
-void __cdecl MemFile_ReadSentinel(MemoryFile *param_1,uint param_2)
+void __cdecl MemFile_ReadSentinel(MemoryFile *memFile,uint sentinel)
 
 {
   uint local_res10 [6];
   
-  MemFile_ReadData(param_1,4,local_res10);
-  if (local_res10[0] != param_2) {
+  MemFile_ReadData(memFile,4,local_res10);
+  if (local_res10[0] != sentinel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x4f5,
                        ASSERT_TYPE_ASSERT,"(fileSentinel == sentinel)",
@@ -1834,26 +1837,26 @@ void __cdecl MemFile_ReadSentinel(MemoryFile *param_1,uint param_2)
 
 // 141885AB0  MemFile_ArchiveSentinel  (universal/memfile.cpp:1274)
 
-void __cdecl MemFile_ArchiveSentinel(MemoryFile *param_1,uint param_2)
+void __cdecl MemFile_ArchiveSentinel(MemoryFile *memFile,uint sentinel)
 
 {
   bool bVar1;
   uint local_res8 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc == MemFile_WriteDataForArchive) {
-    local_res8[0] = param_2;
-    MemFile_WriteData(param_1,4,local_res8);
+  if (memFile->archiveProc == MemFile_WriteDataForArchive) {
+    local_res8[0] = sentinel;
+    MemFile_WriteData(memFile,4,local_res8);
     return;
   }
-  bVar1 = MemFile_IsReading(param_1);
+  bVar1 = MemFile_IsReading(memFile);
   if (bVar1) {
-    MemFile_ReadData(param_1,4,local_res8);
-    if (local_res8[0] != param_2) {
+    MemFile_ReadData(memFile,4,local_res8);
+    if (local_res8[0] != sentinel) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x4f5,
                          ASSERT_TYPE_ASSERT,"(fileSentinel == sentinel)",
@@ -1868,7 +1871,7 @@ void __cdecl MemFile_ArchiveSentinel(MemoryFile *param_1,uint param_2)
 // global stream unique:00009c00 HighGlobal uchar * (8)
 // global stream 14fc3ea98 HighGlobal uint (4)
 
-uchar __cdecl MemFile_ReadByteInternal(MemoryFile *param_1)
+uchar __cdecl MemFile_ReadByteInternal(MemoryFile *memFile)
 
 {
   uchar uVar1;
@@ -1876,42 +1879,42 @@ uchar __cdecl MemFile_ReadByteInternal(MemoryFile *param_1)
   uint uVar3;
   uchar local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x50b,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_ReadData) {
+  if (memFile->archiveProc != MemFile_ReadData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x50c,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsReading( memFile ))","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (memFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x50d,
                        ASSERT_TYPE_ASSERT,"(memFile->buffer)","%s");
   }
-  if (param_1->bufferSize < param_1->bytesUsed) {
+  if (memFile->bufferSize < memFile->bytesUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x50e,
                        ASSERT_TYPE_ASSERT,"( memFile->bytesUsed ) <= ( memFile->bufferSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1->memoryOverflow != false) {
+  if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x50f,
                        ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
   }
-  if (param_1->errorOnOverflow == false) {
+  if (memFile->errorOnOverflow == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x510,
                        ASSERT_TYPE_ASSERT,"(memFile->errorOnOverflow)","%s");
   }
-  if (param_1->compress == false) {
-    uVar2 = param_1->bytesUsed;
-    if (uVar2 < param_1->bufferSize) {
-      uVar1 = param_1->buffer[uVar2];
-      param_1->bytesUsed = uVar2 + 1;
+  if (memFile->compress == false) {
+    uVar2 = memFile->bytesUsed;
+    if (uVar2 < memFile->bufferSize) {
+      uVar1 = memFile->buffer[uVar2];
+      memFile->bytesUsed = uVar2 + 1;
       return uVar1;
     }
   }
@@ -1919,7 +1922,7 @@ uchar __cdecl MemFile_ReadByteInternal(MemoryFile *param_1)
     AssertStreamMode(MEM_FILE_MODE_INFLATE);
     stream.next_out = local_res8;
     stream.avail_out = 1;
-    if (param_1->buffer + param_1->bytesUsed != stream.next_in) {
+    if (memFile->buffer + memFile->bytesUsed != stream.next_in) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x51a,
                          ASSERT_TYPE_ASSERT,
@@ -1931,7 +1934,7 @@ uchar __cdecl MemFile_ReadByteInternal(MemoryFile *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x521,
                          ASSERT_TYPE_ASSERT,"( ( (err == 0) || (err == 1) ) )","( err ) = %i");
     }
-    param_1->bytesUsed = (longlong)stream.next_in - (longlong)param_1->buffer;
+    memFile->bytesUsed = (longlong)stream.next_in - (longlong)memFile->buffer;
     if (stream.avail_out == 0) {
       return local_res8[0];
     }
@@ -1943,7 +1946,7 @@ uchar __cdecl MemFile_ReadByteInternal(MemoryFile *param_1)
 
 // 141887980  MemFile_ReadData  (universal/memfile.cpp:1338)
 
-void __cdecl MemFile_ReadData(MemoryFile *param_1,ulong64 param_2,void *param_3)
+void __cdecl MemFile_ReadData(MemoryFile *memFile,ulong64 byteCount,void *p)
 
 {
   int iVar1;
@@ -1952,71 +1955,71 @@ void __cdecl MemFile_ReadData(MemoryFile *param_1,ulong64 param_2,void *param_3)
   uint uVar4;
   uint uVar5;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x53e,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc != MemFile_ReadData) {
+  if (memFile->archiveProc != MemFile_ReadData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x53f,
                        ASSERT_TYPE_ASSERT,"(MemFile_IsReading( memFile ))","%s");
   }
-  if (param_1->buffer == (uchar *)0x0) {
+  if (memFile->buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x540,
                        ASSERT_TYPE_ASSERT,"(memFile->buffer)","%s");
   }
-  if (param_1->bytesUsed <= param_1->bufferSize) {
-    if ((param_2 == 0) || (param_1->memoryOverflow != false)) {
+  if (memFile->bytesUsed <= memFile->bufferSize) {
+    if ((byteCount == 0) || (memFile->memoryOverflow != false)) {
       return;
     }
-    if (param_3 == (void *)0x0) {
+    if (p == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x549,
                          ASSERT_TYPE_ASSERT,"(p)","%s");
     }
     while( true ) {
-      iVar1 = (param_1->rle).nonZeroCount;
+      iVar1 = (memFile->rle).nonZeroCount;
       while (iVar1 != 0) {
-        (param_1->rle).nonZeroCount = iVar1 + -1;
-        param_2 = param_2 - 1;
-        uVar2 = MemFile_ReadByteInternal(param_1);
-        *(uchar *)param_3 = uVar2;
-        param_3 = (void *)((longlong)param_3 + 1);
-        if (param_1->memoryOverflow != false) {
+        (memFile->rle).nonZeroCount = iVar1 + -1;
+        byteCount = byteCount - 1;
+        uVar2 = MemFile_ReadByteInternal(memFile);
+        *(uchar *)p = uVar2;
+        p = (void *)((longlong)p + 1);
+        if (memFile->memoryOverflow != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x553,
                              ASSERT_TYPE_ASSERT,"(!memFile->memoryOverflow)","%s");
         }
-        if (param_2 == 0) {
+        if (byteCount == 0) {
           return;
         }
-        iVar1 = (param_1->rle).nonZeroCount;
+        iVar1 = (memFile->rle).nonZeroCount;
       }
-      iVar1 = (param_1->rle).zeroCount;
+      iVar1 = (memFile->rle).zeroCount;
       while (iVar1 != 0) {
-        (param_1->rle).zeroCount = iVar1 + -1;
-        *(uchar *)param_3 = '\0';
-        param_3 = (void *)((longlong)param_3 + 1);
-        param_2 = param_2 - 1;
-        if (param_2 == 0) {
+        (memFile->rle).zeroCount = iVar1 + -1;
+        *(uchar *)p = '\0';
+        p = (void *)((longlong)p + 1);
+        byteCount = byteCount - 1;
+        if (byteCount == 0) {
           return;
         }
-        iVar1 = (param_1->rle).zeroCount;
+        iVar1 = (memFile->rle).zeroCount;
       }
-      bVar3 = MemFile_ReadByteInternal(param_1);
-      if (param_1->memoryOverflow != false) break;
+      bVar3 = MemFile_ReadByteInternal(memFile);
+      if (memFile->memoryOverflow != false) break;
       uVar5 = (bVar3 & 0x3f) + 1;
       uVar4 = uVar5;
       if ((bVar3 & 0xc0) != 0) {
         uVar4 = (uint)(bVar3 >> 6);
       }
-      (param_1->rle).nonZeroCount = uVar4;
+      (memFile->rle).nonZeroCount = uVar4;
       if ((bVar3 & 0xc0) == 0) {
         uVar5 = 0;
       }
-      (param_1->rle).zeroCount = uVar5;
+      (memFile->rle).zeroCount = uVar5;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.cpp",0x562,
@@ -2031,7 +2034,7 @@ void __cdecl MemFile_ReadData(MemoryFile *param_1,ulong64 param_2,void *param_3)
 
 // 1418860C0  MemFile_DecompressWithZLib  (universal/memfile.cpp:1397)
 
-int __cdecl MemFile_DecompressWithZLib(uchar *param_1,int param_2,uchar *param_3,int param_4)
+int __cdecl MemFile_DecompressWithZLib(uchar *from,int inSizeBytes,uchar *to,int outSizeBytes)
 
 {
   uint uVar1;
@@ -2044,11 +2047,11 @@ int __cdecl MemFile_DecompressWithZLib(uchar *param_1,int param_2,uchar *param_3
   Mem_LargeLocal::Mem_LargeLocal(&local_50,0x20000,"zlib_inflate_buf inflateBuf");
   memset(local_38.m_ptr,0,0x58);
   Zip_InitThreadMemory(local_38.m_ptr,local_50.m_ptr,0x20000);
-  *(uchar **)local_38.m_ptr = param_1;
-  uVar1 = truncate_cast<unsigned_int,int>(param_2);
+  *(uchar **)local_38.m_ptr = from;
+  uVar1 = truncate_cast<unsigned_int,int>(inSizeBytes);
   *(uint *)((longlong)local_38.m_ptr + 8) = uVar1;
-  *(uchar **)((longlong)local_38.m_ptr + 0x10) = param_3;
-  uVar1 = truncate_cast<unsigned_int,int>(param_4);
+  *(uchar **)((longlong)local_38.m_ptr + 0x10) = to;
+  uVar1 = truncate_cast<unsigned_int,int>(outSizeBytes);
   *(uint *)((longlong)local_38.m_ptr + 0x18) = uVar1;
   uVar3 = 0;
   *(int *)((longlong)local_38.m_ptr + 0x48) = 0;
@@ -2075,7 +2078,7 @@ int __cdecl MemFile_DecompressWithZLib(uchar *param_1,int param_2,uchar *param_3
 
 // 141885E80  MemFile_CompressWithZLib  (universal/memfile.cpp:1440)
 
-int __cdecl MemFile_CompressWithZLib(uchar *param_1,int param_2,uchar *param_3,int param_4)
+int __cdecl MemFile_CompressWithZLib(uchar *from,int inSizeBytes,uchar *to,int outSizeBytes)
 
 {
   uint uVar1;
@@ -2088,11 +2091,11 @@ int __cdecl MemFile_CompressWithZLib(uchar *param_1,int param_2,uchar *param_3,i
   Mem_LargeLocal::Mem_LargeLocal(&local_50,0x60000,"zlib_deflate_buf deflateBuf");
   memset(local_38.m_ptr,0,0x58);
   Zip_InitThreadMemory(local_38.m_ptr,local_50.m_ptr,0x60000);
-  *(uchar **)local_38.m_ptr = param_1;
-  uVar1 = truncate_cast<unsigned_int,int>(param_2);
+  *(uchar **)local_38.m_ptr = from;
+  uVar1 = truncate_cast<unsigned_int,int>(inSizeBytes);
   *(uint *)((longlong)local_38.m_ptr + 8) = uVar1;
-  *(uchar **)((longlong)local_38.m_ptr + 0x10) = param_3;
-  uVar1 = truncate_cast<unsigned_int,int>(param_4);
+  *(uchar **)((longlong)local_38.m_ptr + 0x10) = to;
+  uVar1 = truncate_cast<unsigned_int,int>(outSizeBytes);
   *(uint *)((longlong)local_38.m_ptr + 0x18) = uVar1;
   uVar3 = 0;
   *(int *)((longlong)local_38.m_ptr + 0x48) = 0;

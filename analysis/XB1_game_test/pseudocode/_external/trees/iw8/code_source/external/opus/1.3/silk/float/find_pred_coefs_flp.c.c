@@ -7,20 +7,20 @@
 
 void __cdecl
 silk_find_pred_coefs_FLP
-          (silk_encoder_state_FLP *param_1,silk_encoder_control_FLP *param_2,float *param_3,
-          float *param_4,int param_5)
+          (silk_encoder_state_FLP *psEnc,silk_encoder_control_FLP *psEncCtrl,float *res_pitch,
+          float *x,int condCoding)
 
 {
   int iVar1;
   float *pfVar2;
-  uint uVar3;
-  int iVar4;
-  ulonglong uVar5;
-  float *pfVar6;
-  int iVar7;
-  float *pfVar8;
-  double dVar9;
-  float fVar10;
+  uint nb_subfr;
+  int iVar3;
+  ulonglong uVar4;
+  float *pfVar5;
+  int iVar6;
+  float *data_out;
+  double dVar7;
+  float minInvGain;
   undefined1 auStackY_8a8 [32];
   float local_858 [4];
   float local_848 [20];
@@ -33,69 +33,69 @@ silk_find_pred_coefs_FLP
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  uVar3 = (param_1->sCmn).nb_subfr;
-  if (0 < (int)uVar3) {
+  nb_subfr = (psEnc->sCmn).nb_subfr;
+  if (0 < (int)nb_subfr) {
     pfVar2 = local_858;
-    uVar5 = (ulonglong)uVar3;
+    uVar4 = (ulonglong)nb_subfr;
     do {
-      *pfVar2 = 1.0 / *(float *)(((longlong)param_2 - (longlong)local_858) + (longlong)pfVar2);
+      *pfVar2 = 1.0 / *(float *)(((longlong)psEncCtrl - (longlong)local_858) + (longlong)pfVar2);
       pfVar2 = pfVar2 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  if ((param_1->sCmn).indices.signalType == '\x02') {
-    silk_find_LTP_FLP(local_7f8,local_848,param_3,param_2->pitchL,(param_1->sCmn).subfr_length,uVar3
-                     );
+  if ((psEnc->sCmn).indices.signalType == '\x02') {
+    silk_find_LTP_FLP(local_7f8,local_848,res_pitch,psEncCtrl->pitchL,(psEnc->sCmn).subfr_length,
+                      nb_subfr);
     silk_quant_LTP_gains_FLP
-              (param_2->LTPCoef,(param_1->sCmn).indices.LTPIndex,&(param_1->sCmn).indices.PERIndex,
-               &(param_1->sCmn).sum_log_gain_Q7,&param_2->LTPredCodGain,local_7f8,local_848,
-               (param_1->sCmn).subfr_length,(param_1->sCmn).nb_subfr,(param_1->sCmn).arch);
-    silk_LTP_scale_ctrl_FLP(param_1,param_2,param_5);
-    iVar4 = (param_1->sCmn).predictLPCOrder;
+              (psEncCtrl->LTPCoef,(psEnc->sCmn).indices.LTPIndex,&(psEnc->sCmn).indices.PERIndex,
+               &(psEnc->sCmn).sum_log_gain_Q7,&psEncCtrl->LTPredCodGain,local_7f8,local_848,
+               (psEnc->sCmn).subfr_length,(psEnc->sCmn).nb_subfr,(psEnc->sCmn).arch);
+    silk_LTP_scale_ctrl_FLP(psEnc,psEncCtrl,condCoding);
+    iVar3 = (psEnc->sCmn).predictLPCOrder;
     silk_LTP_analysis_filter_FLP
-              (local_668,param_4 + -(longlong)iVar4,param_2->LTPCoef,param_2->pitchL,local_858,
-               (param_1->sCmn).subfr_length,(param_1->sCmn).nb_subfr,iVar4);
+              (local_668,x + -(longlong)iVar3,psEncCtrl->LTPCoef,psEncCtrl->pitchL,local_858,
+               (psEnc->sCmn).subfr_length,(psEnc->sCmn).nb_subfr,iVar3);
   }
   else {
-    iVar4 = (param_1->sCmn).predictLPCOrder;
-    pfVar8 = local_668;
-    iVar7 = 0;
-    pfVar2 = param_4 + -(longlong)iVar4;
-    if (0 < (int)uVar3) {
-      iVar4 = iVar4 + (param_1->sCmn).subfr_length;
-      pfVar6 = local_858;
+    iVar3 = (psEnc->sCmn).predictLPCOrder;
+    data_out = local_668;
+    iVar6 = 0;
+    pfVar2 = x + -(longlong)iVar3;
+    if (0 < (int)nb_subfr) {
+      iVar3 = iVar3 + (psEnc->sCmn).subfr_length;
+      pfVar5 = local_858;
       do {
-        silk_scale_copy_vector_FLP(pfVar8,pfVar2,*pfVar6,iVar4);
-        iVar1 = (param_1->sCmn).subfr_length;
-        pfVar6 = pfVar6 + 1;
-        iVar7 = iVar7 + 1;
-        iVar4 = (param_1->sCmn).predictLPCOrder + iVar1;
+        silk_scale_copy_vector_FLP(data_out,pfVar2,*pfVar5,iVar3);
+        iVar1 = (psEnc->sCmn).subfr_length;
+        pfVar5 = pfVar5 + 1;
+        iVar6 = iVar6 + 1;
+        iVar3 = (psEnc->sCmn).predictLPCOrder + iVar1;
         pfVar2 = pfVar2 + iVar1;
-        uVar3 = (param_1->sCmn).nb_subfr;
-        pfVar8 = pfVar8 + iVar4;
-      } while (iVar7 < (int)uVar3);
+        nb_subfr = (psEnc->sCmn).nb_subfr;
+        data_out = data_out + iVar3;
+      } while (iVar6 < (int)nb_subfr);
     }
-    memset(param_2->LTPCoef,0,(longlong)(int)(uVar3 * 5) << 2);
-    param_2->LTPredCodGain = 0.0;
-    (param_1->sCmn).sum_log_gain_Q7 = 0;
+    memset(psEncCtrl->LTPCoef,0,(longlong)(int)(nb_subfr * 5) << 2);
+    psEncCtrl->LTPredCodGain = 0.0;
+    (psEnc->sCmn).sum_log_gain_Q7 = 0;
   }
-  if ((param_1->sCmn).first_frame_after_reset == 0) {
-    dVar9 = pow(2.0,(double)(param_2->LTPredCodGain * 0.33333334));
-    fVar10 = ((float)dVar9 * 0.0001) / (param_2->coding_quality * 0.75 + 0.25);
+  if ((psEnc->sCmn).first_frame_after_reset == 0) {
+    dVar7 = pow(2.0,(double)(psEncCtrl->LTPredCodGain * 0.33333334));
+    minInvGain = ((float)dVar7 * 0.0001) / (psEncCtrl->coding_quality * 0.75 + 0.25);
   }
   else {
-    fVar10 = 0.01;
+    minInvGain = 0.01;
   }
-  silk_find_LPC_FLP(&param_1->sCmn,(short *)&local_68,local_668,fVar10);
+  silk_find_LPC_FLP(&psEnc->sCmn,(short *)&local_68,local_668,minInvGain);
   silk_process_NLSFs_FLP
-            (&param_1->sCmn,param_2->PredCoef,(short *)&local_68,(param_1->sCmn).prev_NLSFq_Q15);
+            (&psEnc->sCmn,psEncCtrl->PredCoef,(short *)&local_68,(psEnc->sCmn).prev_NLSFq_Q15);
   silk_residual_energy_FLP
-            (param_2->ResNrg,local_668,param_2->PredCoef,param_2->Gains,(param_1->sCmn).subfr_length
-             ,(param_1->sCmn).nb_subfr,(param_1->sCmn).predictLPCOrder);
-  *(undefined8 *)(param_1->sCmn).prev_NLSFq_Q15 = local_68;
-  *(undefined8 *)((param_1->sCmn).prev_NLSFq_Q15 + 4) = uStack_60;
-  *(undefined8 *)((param_1->sCmn).prev_NLSFq_Q15 + 8) = uStack_58;
-  *(undefined8 *)((param_1->sCmn).prev_NLSFq_Q15 + 0xc) = uStack_50;
+            (psEncCtrl->ResNrg,local_668,psEncCtrl->PredCoef,psEncCtrl->Gains,
+             (psEnc->sCmn).subfr_length,(psEnc->sCmn).nb_subfr,(psEnc->sCmn).predictLPCOrder);
+  *(undefined8 *)(psEnc->sCmn).prev_NLSFq_Q15 = local_68;
+  *(undefined8 *)((psEnc->sCmn).prev_NLSFq_Q15 + 4) = uStack_60;
+  *(undefined8 *)((psEnc->sCmn).prev_NLSFq_Q15 + 8) = uStack_58;
+  *(undefined8 *)((psEnc->sCmn).prev_NLSFq_Q15 + 0xc) = uStack_50;
   return;
 }
 

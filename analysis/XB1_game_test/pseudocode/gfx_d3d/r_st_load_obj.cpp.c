@@ -2,7 +2,7 @@
 
 // 140AE3AA0  UNUSED_VAR<StTerrainNode>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<StTerrainNode>(StTerrainNode *param_1)
+void __cdecl UNUSED_VAR<StTerrainNode>(StTerrainNode *__formal)
 
 {
   return;
@@ -17,34 +17,34 @@ void __cdecl UNUSED_VAR<StTerrainNode>(StTerrainNode *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ST_PostLoadVerification(StTerrain *param_1)
+void __cdecl R_ST_PostLoadVerification(StTerrain *terrain)
 
 {
   StDiskTerrainSurface *pSVar1;
   uint uVar2;
   
-  if (param_1->surfaceCount == 0) {
+  if (terrain->surfaceCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_load_obj.cpp",0x7ae,
                        ASSERT_TYPE_ASSERT,"( terrain.surfaceCount )",
                        "Super terrain has no surfaces.");
   }
-  if (0xff < param_1->surfaceCount) {
+  if (0xff < terrain->surfaceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_load_obj.cpp",0x7af,
                        ASSERT_TYPE_ASSERT,"( terrain.surfaceCount < ST_MAX_SURFACES )",
                        "Super terrain exceeds surface limit of %u.");
   }
-  if (param_1->surfaces == (StDiskTerrainSurface *)0x0) {
+  if (terrain->surfaces == (StDiskTerrainSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_load_obj.cpp",0x7b0,
                        ASSERT_TYPE_ASSERT,"( terrain.surfaces )",
                        "Super terrain has no surface array.");
   }
   uVar2 = 0;
-  if (param_1->surfaceCount != 0) {
+  if (terrain->surfaceCount != 0) {
     do {
-      pSVar1 = param_1->surfaces + uVar2;
+      pSVar1 = terrain->surfaces + uVar2;
       if (pSVar1->heightMap == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_load_obj.cpp",0x7b5,
@@ -103,7 +103,7 @@ void __cdecl R_ST_PostLoadVerification(StTerrain *param_1)
                            "Super terrain surface %u high lod index count exceeds limit %u/%u.");
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->surfaceCount);
+    } while (uVar2 < terrain->surfaceCount);
   }
   return;
 }

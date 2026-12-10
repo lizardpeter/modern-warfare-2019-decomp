@@ -6,16 +6,16 @@
 
 hknpGunProjectile * __thiscall
 hknpGunProjectile::hknpGunProjectile
-          (hknpGunProjectile *this,hknpProjectileGun *param_1,hknpBodyId param_2)
+          (hknpGunProjectile *this,hknpProjectileGun *gun,hknpBodyId bodyId)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   (this->m_flags).m_storage = '\0';
-  (this->m_bodyId).m_serialAndIndex = param_2.m_serialAndIndex;
+  (this->m_bodyId).m_serialAndIndex = bodyId.m_serialAndIndex;
   this->m_existenceTime = 0.0;
-  this->m_gun = param_1;
+  this->m_gun = gun;
   return this;
 }
 
@@ -37,10 +37,10 @@ void __thiscall hknpGunProjectile::~hknpGunProjectile(hknpGunProjectile *this)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGunProjectile::destroy(hknpGunProjectile *this,hknpWorld *param_1)
+void __thiscall hknpGunProjectile::destroy(hknpGunProjectile *this,hknpWorld *npWorld)
 
 {
-  if ((param_1 != (hknpWorld *)0x0) && (((this->m_flags).m_storage & 1) == 0)) {
+  if ((npWorld != (hknpWorld *)0x0) && (((this->m_flags).m_storage & 1) == 0)) {
     (**(code **)(this->_padding_ + 0x18))();
     (this->m_flags).m_storage = (this->m_flags).m_storage | 1;
   }
@@ -52,14 +52,14 @@ void __thiscall hknpGunProjectile::destroy(hknpGunProjectile *this,hknpWorld *pa
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGunProjectile::addToWorld(hknpGunProjectile *this,hknpWorld *param_1)
+void __thiscall hknpGunProjectile::addToWorld(hknpGunProjectile *this,hknpWorld *npWorld)
 
 {
   if (((this->m_flags).m_storage & 4) != 0) {
                     /* WARNING: Could not recover jumptable at 0x000142fbeede. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*(longlong *)&param_1->field_0x18 + 0x150))
-              (&param_1->field_0x18,(this->m_bodyId).m_serialAndIndex,0x80,0);
+    (**(code **)(*(longlong *)&npWorld->field_0x18 + 0x150))
+              (&npWorld->field_0x18,(this->m_bodyId).m_serialAndIndex,0x80,0);
     return;
   }
   return;
@@ -70,11 +70,11 @@ void __thiscall hknpGunProjectile::addToWorld(hknpGunProjectile *this,hknpWorld 
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGunProjectile::removeFromWorld(hknpGunProjectile *this,hknpWorld *param_1)
+void __thiscall hknpGunProjectile::removeFromWorld(hknpGunProjectile *this,hknpWorld *npWorld)
 
 {
   if (((this->m_bodyId).m_serialAndIndex & 0xffffff) != 0xffffff) {
-    (**(code **)(*(longlong *)&param_1->field_0x18 + 0x78))(&param_1->field_0x18,&this->m_bodyId,1);
+    (**(code **)(*(longlong *)&npWorld->field_0x18 + 0x78))(&npWorld->field_0x18,&this->m_bodyId,1);
     (this->m_bodyId).m_serialAndIndex = 0xffffff;
   }
   return;
@@ -85,11 +85,11 @@ void __thiscall hknpGunProjectile::removeFromWorld(hknpGunProjectile *this,hknpW
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGunProjectile::onDestroy(hknpGunProjectile *this,hknpWorld *param_1)
+void __thiscall hknpGunProjectile::onDestroy(hknpGunProjectile *this,hknpWorld *npWorld)
 
 {
   if (((this->m_bodyId).m_serialAndIndex & 0xffffff) != 0xffffff) {
-    removeFromWorld(this,param_1);
+    removeFromWorld(this,npWorld);
     (this->m_bodyId).m_serialAndIndex = 0xffffff;
   }
   return;
@@ -100,11 +100,11 @@ void __thiscall hknpGunProjectile::onDestroy(hknpGunProjectile *this,hknpWorld *
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGunProjectile::_destroyBody(hknpGunProjectile *this,hknpWorld *param_1)
+void __thiscall hknpGunProjectile::_destroyBody(hknpGunProjectile *this,hknpWorld *npWorld)
 
 {
   if (((this->m_bodyId).m_serialAndIndex & 0xffffff) != 0xffffff) {
-    removeFromWorld(this,param_1);
+    removeFromWorld(this,npWorld);
     (this->m_bodyId).m_serialAndIndex = 0xffffff;
   }
   return;
@@ -119,7 +119,7 @@ void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::call(MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-       *this,hknpEventHandlerInput *param_1,hknpEvent *param_2)
+       *this,hknpEventHandlerInput *p0,hknpEvent *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fbeef7. Too many branches */
@@ -135,10 +135,10 @@ uint __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::matchMethod(MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_f5c7c40b *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_f5c7c40b *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -149,11 +149,11 @@ MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandle
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGunProjectile::update(hknpGunProjectile *this,hknpWorld *param_1,float param_2)
+void __thiscall hknpGunProjectile::update(hknpGunProjectile *this,hknpWorld *npWorld,float timeStep)
 
 {
   if (((this->m_flags).m_storage & 1) == 0) {
-    this->m_existenceTime = param_2 + this->m_existenceTime;
+    this->m_existenceTime = timeStep + this->m_existenceTime;
                     /* WARNING: Could not recover jumptable at 0x000142fbf6f3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(this->_padding_ + 0x28))();
@@ -171,11 +171,11 @@ void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::subscribe(MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-            *this,hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *param_1)
+            *this,hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *signal)
 
 {
   subscribe<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-            (param_1,(hknpProjectileGun *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpProjectileGun *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -186,11 +186,11 @@ void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
 ::getMethod(MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -200,17 +200,17 @@ MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandle
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpGunProjectile::setHitListening(hknpGunProjectile *this,hknpWorld *param_1,bool param_2)
+hknpGunProjectile::setHitListening(hknpGunProjectile *this,hknpWorld *npWorld,bool enable)
 
 {
-  if (param_2 != (bool)((this->m_flags).m_storage >> 2 & 1)) {
-    if (param_2) {
-      (**(code **)(*(longlong *)&param_1->field_0x18 + 0x150))();
+  if (enable != (bool)((this->m_flags).m_storage >> 2 & 1)) {
+    if (enable) {
+      (**(code **)(*(longlong *)&npWorld->field_0x18 + 0x150))();
       (this->m_flags).m_storage = (this->m_flags).m_storage | 4;
       return;
     }
-    (**(code **)(*(longlong *)&param_1->field_0x18 + 0x158))
-              (&param_1->field_0x18,(this->m_bodyId).m_serialAndIndex,0x80,0);
+    (**(code **)(*(longlong *)&npWorld->field_0x18 + 0x158))
+              (&npWorld->field_0x18,(this->m_bodyId).m_serialAndIndex,0x80,0);
     (this->m_flags).m_storage = (this->m_flags).m_storage & 0xfb;
   }
   return;
@@ -222,8 +222,7 @@ hknpGunProjectile::setHitListening(hknpGunProjectile *this,hknpWorld *param_1,bo
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpGunProjectile::onHit
-          (hknpGunProjectile *this,hknpWorld *param_1,hknpContactImpulseEvent *param_2)
+hknpGunProjectile::onHit(hknpGunProjectile *this,hknpWorld *npWorld,hknpContactImpulseEvent *evt)
 
 {
   (this->m_flags).m_storage = (this->m_flags).m_storage | 2;
@@ -236,7 +235,7 @@ hknpGunProjectile::onHit
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpGunProjectile::onUpdate(hknpGunProjectile *this,hknpWorld *param_1,float param_2)
+hknpGunProjectile::onUpdate(hknpGunProjectile *this,hknpWorld *npWorld,float timeStep)
 
 {
   return;
@@ -251,7 +250,7 @@ hknpGunProjectile::onUpdate(hknpGunProjectile *this,hknpWorld *param_1,float par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-hknpGunProjectile::flyTrue(hknpWorld *param_1,hknpBodyId param_2,float param_3,float param_4)
+hknpGunProjectile::flyTrue(hknpWorld *npWorld,hknpBodyId bodyId,float minVelocity,float timeStep)
 
 {
   undefined1 auVar1 [16];
@@ -293,13 +292,13 @@ hknpGunProjectile::flyTrue(hknpWorld *param_1,hknpBodyId param_2,float param_3,f
   ulonglong local_78;
   
   auVar18._4_60_ = in_register_000012c4;
-  auVar18._0_4_ = param_4;
+  auVar18._0_4_ = timeStep;
   auVar16._4_60_ = in_register_00001284;
-  auVar16._0_4_ = param_3;
+  auVar16._0_4_ = minVelocity;
   local_78 = __security_cookie ^ (ulonglong)auStack_158;
   auVar18 = ZEXT1664(auVar18._0_16_);
   auVar16 = ZEXT1664(auVar16._0_16_);
-  puVar2 = (ulong64 *)(**(code **)(*(longlong *)&param_1->field_0x20 + 0x80))(&param_1->field_0x20);
+  puVar2 = (ulong64 *)(**(code **)(*(longlong *)&npWorld->field_0x20 + 0x80))(&npWorld->field_0x20);
   local_118.m128_u64[0] = *puVar2;
   local_118.m128_u64[1] = puVar2[1];
   uStack_108 = puVar2[2];
@@ -309,8 +308,8 @@ hknpGunProjectile::flyTrue(hknpWorld *param_1,hknpBodyId param_2,float param_3,f
   uStack_e8 = puVar2[6];
   uStack_e0 = puVar2[7];
   pauVar3 = (undefined1 (*) [16])
-            (**(code **)(*(longlong *)&param_1->field_0x20 + 0x98))
-                      (&param_1->field_0x20,param_2.m_serialAndIndex);
+            (**(code **)(*(longlong *)&npWorld->field_0x20 + 0x98))
+                      (&npWorld->field_0x20,bodyId.m_serialAndIndex);
   auVar9._4_8_ = SUB128(ZEXT812(0),4);
   auVar9._0_4_ = auVar16._0_4_ * auVar16._0_4_;
   auVar9._12_4_ = 0;
@@ -397,8 +396,8 @@ hknpGunProjectile::flyTrue(hknpWorld *param_1,hknpBodyId param_2,float param_3,f
       uStack_100 = uStack_c0;
       local_f8 = local_b8;
       uStack_f0 = uStack_b0;
-      (**(code **)(*(longlong *)&param_1->field_0x18 + 0x80))
-                (&param_1->field_0x18,param_2.m_serialAndIndex,&local_118,0);
+      (**(code **)(*(longlong *)&npWorld->field_0x18 + 0x80))
+                (&npWorld->field_0x18,bodyId.m_serialAndIndex,&local_118,0);
     }
   }
   return;
@@ -415,7 +414,7 @@ Slot * __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
 subscribe<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
           (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *this,
-          hknpProjectileGun *param_1,pmf_f5c7c40b param_2,char *param_3)
+          hknpProjectileGun *object,pmf_f5c7c40b method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -429,7 +428,7 @@ subscribe<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandler
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpProjectileGun **)&pSVar2->field_0x10 = param_1;
+    *(hknpProjectileGun **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>)
             ((ulonglong)*this | (ulonglong)pSVar2);
@@ -437,7 +436,7 @@ subscribe<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandler
          hkSignal2<hknpEventHandlerInput_const&___ptr64,hknpEvent_const&___ptr64>::
          MemberSlot<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const&___ptr64,hknpEvent_const&___ptr64)___ptr64>
          ::vftable;
-    *(pmf_f5c7c40b *)(pSVar2 + 1) = param_2;
+    *(pmf_f5c7c40b *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -449,7 +448,7 @@ subscribe<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandler
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpProjectileGun * __thiscall
-hknpProjectileGun::hknpProjectileGun(hknpProjectileGun *this,hknpWorld *param_1)
+hknpProjectileGun::hknpProjectileGun(hknpProjectileGun *this,hknpWorld *npWorld)
 
 {
   hknpEventSignal *this_00;
@@ -462,9 +461,9 @@ hknpProjectileGun::hknpProjectileGun(hknpProjectileGun *this,hknpWorld *param_1)
   *(undefined8 *)&this->m_projectiles = 0;
   *(undefined4 *)&(this->m_projectiles).field_0x8 = 0;
   *(undefined4 *)&(this->m_projectiles).field_0xc = 0x80000000;
-  this->m_npWorld = param_1;
-  if (param_1 != (hknpWorld *)0x0) {
-    this_00 = hknpWorld::getEventSignal(param_1,CONTACT_IMPULSE,(hknpBodyId)0xffffff);
+  this->m_npWorld = npWorld;
+  if (npWorld != (hknpWorld *)0x0) {
+    this_00 = hknpWorld::getEventSignal(npWorld,CONTACT_IMPULSE,(hknpBodyId)0xffffff);
     hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::
     subscribe<hknpProjectileGun,void_(__cdecl_hknpProjectileGun::*)(hknpEventHandlerInput_const_&,hknpEvent_const_&)>
               ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)this_00,this,
@@ -536,7 +535,7 @@ void __thiscall hknpProjectileGun::clearProjectiles(hknpProjectileGun *this)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpProjectileGun::destroyAgedProjectiles(hknpProjectileGun *this,float param_1)
+void __thiscall hknpProjectileGun::destroyAgedProjectiles(hknpProjectileGun *this,float time)
 
 {
   hknpGunProjectile *this_00;
@@ -548,7 +547,7 @@ void __thiscall hknpProjectileGun::destroyAgedProjectiles(hknpProjectileGun *thi
     lVar1 = 0;
     do {
       this_00 = *(hknpGunProjectile **)(*(longlong *)&this->m_projectiles + lVar1 * 8);
-      if (param_1 < this_00->m_existenceTime) {
+      if (time < this_00->m_existenceTime) {
         hknpGunProjectile::destroy(this_00,this->m_npWorld);
       }
       lVar1 = lVar1 + 1;
@@ -562,7 +561,7 @@ void __thiscall hknpProjectileGun::destroyAgedProjectiles(hknpProjectileGun *thi
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpProjectileGun::updateProjectiles(hknpProjectileGun *this,float param_1)
+void __thiscall hknpProjectileGun::updateProjectiles(hknpProjectileGun *this,float timeStep)
 
 {
   longlong lVar1;
@@ -574,7 +573,7 @@ void __thiscall hknpProjectileGun::updateProjectiles(hknpProjectileGun *this,flo
     do {
       hknpGunProjectile::update
                 (*(hknpGunProjectile **)(*(longlong *)&this->m_projectiles + lVar1 * 8),
-                 this->m_npWorld,param_1);
+                 this->m_npWorld,timeStep);
       lVar1 = lVar1 + 1;
     } while (lVar1 < lVar2);
   }
@@ -654,25 +653,24 @@ void __thiscall hknpProjectileGun::removeDestroyedProjectiles(hknpProjectileGun 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpProjectileGun::addProjectile
-          (hknpProjectileGun *this,hknpWorld *param_1,hknpGunProjectile *param_2)
+hknpProjectileGun::addProjectile(hknpProjectileGun *this,hknpWorld *npWorld,hknpGunProjectile *proj)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  hkReferencedObject::addReference((hkReferencedObject *)param_2);
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_projectiles).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_projectiles).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_projectiles,8);
-    uVar3 = *(uint *)&(this->m_projectiles).field_0x8;
+  hkReferencedObject::addReference((hkReferencedObject *)proj);
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_projectiles).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_projectiles).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_projectiles,8);
+    uVar2 = *(uint *)&(this->m_projectiles).field_0x8;
   }
-  *(hknpGunProjectile **)(*(longlong *)&this->m_projectiles + (longlong)(int)uVar3 * 8) = param_2;
+  *(hknpGunProjectile **)(*(longlong *)&this->m_projectiles + (longlong)(int)uVar2 * 8) = proj;
   puVar1 = &(this->m_projectiles).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  hknpGunProjectile::addToWorld(param_2,param_1);
+  hknpGunProjectile::addToWorld(proj,npWorld);
   return;
 }
 
@@ -682,7 +680,7 @@ hknpProjectileGun::addProjectile
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpProjectileGun::fireGun(hknpProjectileGun *this,hknpWorld *param_1,hkTransformf *param_2)
+hknpProjectileGun::fireGun(hknpProjectileGun *this,hknpWorld *npWorld,hkTransformf *viewTransform)
 
 {
   if (this->m_reload <= 0.0) {
@@ -702,12 +700,12 @@ hknpProjectileGun::fireGun(hknpProjectileGun *this,hknpWorld *param_1,hkTransfor
 
 void __thiscall
 hknpProjectileGun::stepGun
-          (hknpProjectileGun *this,float param_1,hknpWorld *param_2,hknpBodyId param_3,
-          hkTransformf *param_4,bool param_5,bool param_6)
+          (hknpProjectileGun *this,float timeStep,hknpWorld *world,hknpBodyId characterBody,
+          hkTransformf *viewTransform,bool fire,bool fireRmb)
 
 {
   if (0.0 < this->m_reload) {
-    this->m_reload = this->m_reload - param_1;
+    this->m_reload = this->m_reload - timeStep;
   }
                     /* WARNING: Could not recover jumptable at 0x000142fbf6ad. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -722,11 +720,11 @@ hknpProjectileGun::stepGun
 
 void __thiscall
 hknpProjectileGun::onUpdate
-          (hknpProjectileGun *this,float param_1,hknpWorld *param_2,hknpBodyId param_3,
-          hkTransformf *param_4,bool param_5,bool param_6)
+          (hknpProjectileGun *this,float timeStep,hknpWorld *world,hknpBodyId characterBody,
+          hkTransformf *viewTransform,bool fire,bool fireRmb)
 
 {
-  updateProjectiles(this,param_1);
+  updateProjectiles(this,timeStep);
   clearHitProjectiles(this);
   removeDestroyedProjectiles(this);
   return;
@@ -764,7 +762,7 @@ hknpGunProjectile * __thiscall hknpProjectileGun::getFirstActiveProjectile(hknpP
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpProjectileGun::reset(hknpProjectileGun *this,hknpWorld *param_1)
+void __thiscall hknpProjectileGun::reset(hknpProjectileGun *this,hknpWorld *world)
 
 {
   hknpGunProjectile *this_00;
@@ -794,7 +792,7 @@ void __thiscall hknpProjectileGun::reset(hknpProjectileGun *this,hknpWorld *para
 
 void __thiscall
 hknpProjectileGun::onContactImpulseEvent
-          (hknpProjectileGun *this,hknpEventHandlerInput *param_1,hknpEvent *param_2)
+          (hknpProjectileGun *this,hknpEventHandlerInput *input,hknpEvent *event)
 
 {
   int iVar1;
@@ -803,9 +801,9 @@ hknpProjectileGun::onContactImpulseEvent
   int iVar4;
   longlong lVar5;
   
-  iVar1 = *(int *)&param_2[1].field_0x2;
+  iVar1 = *(int *)&event[1].field_0x2;
   iVar4 = *(int *)&(this->m_projectiles).field_0x8 + -1;
-  iVar2 = *(int *)(param_2 + 2);
+  iVar2 = *(int *)(event + 2);
   lVar5 = (longlong)iVar4;
   if (-1 < iVar4) {
     do {
@@ -813,7 +811,7 @@ hknpProjectileGun::onContactImpulseEvent
       if (((*(byte *)(plVar3 + 3) & 1) == 0) &&
          ((*(int *)((longlong)plVar3 + 0x1c) == iVar1 ||
           (*(int *)((longlong)plVar3 + 0x1c) == iVar2)))) {
-        (**(code **)(*plVar3 + 0x20))(plVar3,this->m_npWorld,param_2);
+        (**(code **)(*plVar3 + 0x20))(plVar3,this->m_npWorld,event);
       }
       lVar5 = lVar5 + -1;
     } while (-1 < lVar5);

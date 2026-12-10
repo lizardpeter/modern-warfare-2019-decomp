@@ -4,12 +4,12 @@
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ps_hinter_done(PS_Hinter_Module_Rec_ *param_1)
+void __cdecl ps_hinter_done(PS_Hinter_Module_Rec_ *module)
 
 {
-  (param_1->t1_funcs).hints = (T1_HintsRec_ *)0x0;
-  (param_1->t2_funcs).hints = (T2_HintsRec_ *)0x0;
-  ps_hints_done(&param_1->ps_hints);
+  (module->t1_funcs).hints = (T1_HintsRec_ *)0x0;
+  (module->t2_funcs).hints = (T2_HintsRec_ *)0x0;
+  ps_hints_done(&module->ps_hints);
   return;
 }
 
@@ -18,37 +18,37 @@ void __cdecl ps_hinter_done(PS_Hinter_Module_Rec_ *param_1)
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl psh_globals_scale_widths(PSH_GlobalsRec_ *param_1,uint param_2)
+void __cdecl psh_globals_scale_widths(PSH_GlobalsRec_ *globals,uint direction)
 
 {
   long *plVar1;
   uint uVar2;
-  long lVar3;
-  int iVar4;
-  PSH_WidthRec_ *pPVar5;
-  long lVar6;
-  int iVar7;
+  long b;
+  int iVar3;
+  PSH_WidthRec_ *pPVar4;
+  long lVar5;
+  int iVar6;
   
-  uVar2 = param_1->dimension[param_2].stdw.count;
-  lVar3 = param_1->dimension[param_2].scale_mult;
+  uVar2 = globals->dimension[direction].stdw.count;
+  b = globals->dimension[direction].scale_mult;
   if (uVar2 != 0) {
-    lVar6 = FT_MulFix(param_1->dimension[param_2].stdw.widths[0].org,lVar3);
-    plVar1 = &param_1->dimension[param_2].stdw.widths[0].cur;
-    *plVar1 = lVar6;
-    param_1->dimension[param_2].stdw.widths[0].fit = lVar6 + 0x20U & 0xffffffc0;
-    pPVar5 = param_1->dimension[param_2].stdw.widths;
-    while (pPVar5 = pPVar5 + 1, uVar2 = uVar2 - 1, uVar2 != 0) {
-      lVar6 = FT_MulFix(pPVar5->org,lVar3);
-      iVar4 = *plVar1;
-      iVar7 = lVar6 - iVar4;
-      if (iVar7 < 0) {
-        iVar7 = -iVar7;
+    lVar5 = FT_MulFix(globals->dimension[direction].stdw.widths[0].org,b);
+    plVar1 = &globals->dimension[direction].stdw.widths[0].cur;
+    *plVar1 = lVar5;
+    globals->dimension[direction].stdw.widths[0].fit = lVar5 + 0x20U & 0xffffffc0;
+    pPVar4 = globals->dimension[direction].stdw.widths;
+    while (pPVar4 = pPVar4 + 1, uVar2 = uVar2 - 1, uVar2 != 0) {
+      lVar5 = FT_MulFix(pPVar4->org,b);
+      iVar3 = *plVar1;
+      iVar6 = lVar5 - iVar3;
+      if (iVar6 < 0) {
+        iVar6 = -iVar6;
       }
-      if (iVar7 < 0x80) {
-        lVar6 = iVar4;
+      if (iVar6 < 0x80) {
+        lVar5 = iVar3;
       }
-      pPVar5->cur = lVar6;
-      pPVar5->fit = lVar6 + 0x20U & 0xffffffc0;
+      pPVar4->cur = lVar5;
+      pPVar4->fit = lVar5 + 0x20U & 0xffffffc0;
     }
   }
   return;
@@ -57,13 +57,13 @@ void __cdecl psh_globals_scale_widths(PSH_GlobalsRec_ *param_1,uint param_2)
 
 // 1430E4ED0  ps_hint_table_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:52)
 
-void __cdecl ps_hint_table_done(PS_Hint_TableRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl ps_hint_table_done(PS_Hint_TableRec_ *table,FT_MemoryRec_ *memory)
 
 {
-  ft_mem_free(param_2,param_1->hints);
-  param_1->hints = (PS_HintRec_ *)0x0;
-  param_1->num_hints = 0;
-  param_1->max_hints = 0;
+  ft_mem_free(memory,table->hints);
+  table->hints = (PS_HintRec_ *)0x0;
+  table->num_hints = 0;
+  table->max_hints = 0;
   return;
 }
 
@@ -72,33 +72,33 @@ void __cdecl ps_hint_table_done(PS_Hint_TableRec_ *param_1,FT_MemoryRec_ *param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl ps_hinter_init(PS_Hinter_Module_Rec_ *param_1)
+int __cdecl ps_hinter_init(PS_Hinter_Module_Rec_ *module)
 
 {
-  PS_HintsRec_ *pPVar1;
-  T1_Hints_FuncsRec_ *pTVar2;
-  T2_Hints_FuncsRec_ *pTVar3;
+  PS_HintsRec_ *hints;
+  T1_Hints_FuncsRec_ *funcs;
+  T2_Hints_FuncsRec_ *funcs_00;
   
-  pPVar1 = &param_1->ps_hints;
-  ps_hints_init(pPVar1,(param_1->root).memory);
-  psh_globals_funcs_init(&param_1->globals_funcs);
-  pTVar2 = &param_1->t1_funcs;
-  t1_hints_funcs_init(pTVar2);
-  pTVar2->hints = (T1_HintsRec_ *)pPVar1;
-  pTVar3 = &param_1->t2_funcs;
-  t2_hints_funcs_init(pTVar3);
-  pTVar3->hints = (T2_HintsRec_ *)pPVar1;
+  hints = &module->ps_hints;
+  ps_hints_init(hints,(module->root).memory);
+  psh_globals_funcs_init(&module->globals_funcs);
+  funcs = &module->t1_funcs;
+  t1_hints_funcs_init(funcs);
+  funcs->hints = (T1_HintsRec_ *)hints;
+  funcs_00 = &module->t2_funcs;
+  t2_hints_funcs_init(funcs_00);
+  funcs_00->hints = (T2_HintsRec_ *)hints;
   return 0;
 }
 
 
 // 1430E8340  psh_hint_overlap  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:57)
 
-int __cdecl psh_hint_overlap(PSH_HintRec_ *param_1,PSH_HintRec_ *param_2)
+int __cdecl psh_hint_overlap(PSH_HintRec_ *hint1,PSH_HintRec_ *hint2)
 
 {
-  if ((param_2->org_pos <= param_1->org_len + param_1->org_pos) &&
-     (param_1->org_pos <= param_2->org_len + param_2->org_pos)) {
+  if ((hint2->org_pos <= hint1->org_len + hint1->org_pos) &&
+     (hint1->org_pos <= hint2->org_len + hint2->org_pos)) {
     return 1;
   }
   return 0;
@@ -107,20 +107,20 @@ int __cdecl psh_hint_overlap(PSH_HintRec_ *param_1,PSH_HintRec_ *param_2)
 
 // 1430E4F00  ps_hint_table_ensure  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:64)
 
-int __cdecl ps_hint_table_ensure(PS_Hint_TableRec_ *param_1,uint param_2,FT_MemoryRec_ *param_3)
+int __cdecl ps_hint_table_ensure(PS_Hint_TableRec_ *table,uint count,FT_MemoryRec_ *memory)
 
 {
   PS_HintRec_ *pPVar1;
-  uint uVar2;
+  uint new_count;
   int local_res10 [6];
   
   local_res10[0] = 0;
-  if (param_1->max_hints < param_2) {
-    uVar2 = param_2 + 7 & 0xfffffff8;
-    pPVar1 = ft_mem_realloc(param_3,0xc,param_1->max_hints,uVar2,param_1->hints,local_res10);
-    param_1->hints = pPVar1;
+  if (table->max_hints < count) {
+    new_count = count + 7 & 0xfffffff8;
+    pPVar1 = ft_mem_realloc(memory,0xc,table->max_hints,new_count,table->hints,local_res10);
+    table->hints = pPVar1;
     if (local_res10[0] == 0) {
-      param_1->max_hints = uVar2;
+      table->max_hints = new_count;
     }
     return local_res10[0];
   }
@@ -130,20 +130,20 @@ int __cdecl ps_hint_table_ensure(PS_Hint_TableRec_ *param_1,uint param_2,FT_Memo
 
 // 1430E8590  psh_hint_table_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:67)
 
-void __cdecl psh_hint_table_done(PSH_Hint_TableRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl psh_hint_table_done(PSH_Hint_TableRec_ *table,FT_MemoryRec_ *memory)
 
 {
-  ft_mem_free(param_2,param_1->zones);
-  param_1->zones = (PSH_ZoneRec_ *)0x0;
-  param_1->num_zones = 0;
-  param_1->zone = (PSH_ZoneRec_ *)0x0;
-  ft_mem_free(param_2,param_1->sort);
-  param_1->sort = (PSH_HintRec_ **)0x0;
-  ft_mem_free(param_2,param_1->hints);
-  param_1->hints = (PSH_HintRec_ *)0x0;
-  param_1->max_hints = 0;
-  param_1->num_hints = 0;
-  param_1->sort_global = (PSH_HintRec_ **)0x0;
+  ft_mem_free(memory,table->zones);
+  table->zones = (PSH_ZoneRec_ *)0x0;
+  table->num_zones = 0;
+  table->zone = (PSH_ZoneRec_ *)0x0;
+  ft_mem_free(memory,table->sort);
+  table->sort = (PSH_HintRec_ **)0x0;
+  ft_mem_free(memory,table->hints);
+  table->hints = (PSH_HintRec_ *)0x0;
+  table->max_hints = 0;
+  table->num_hints = 0;
+  table->sort_global = (PSH_HintRec_ **)0x0;
   return;
 }
 
@@ -152,10 +152,10 @@ void __cdecl psh_hint_table_done(PSH_Hint_TableRec_ *param_1,FT_MemoryRec_ *para
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-PSH_Globals_FuncsRec_ * __cdecl pshinter_get_globals_funcs(FT_ModuleRec_ *param_1)
+PSH_Globals_FuncsRec_ * __cdecl pshinter_get_globals_funcs(FT_ModuleRec_ *module)
 
 {
-  return (PSH_Globals_FuncsRec_ *)(param_1 + 6);
+  return (PSH_Globals_FuncsRec_ *)(module + 6);
 }
 
 
@@ -163,24 +163,24 @@ PSH_Globals_FuncsRec_ * __cdecl pshinter_get_globals_funcs(FT_ModuleRec_ *param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-T1_Hints_FuncsRec_ * __cdecl pshinter_get_t1_funcs(FT_ModuleRec_ *param_1)
+T1_Hints_FuncsRec_ * __cdecl pshinter_get_t1_funcs(FT_ModuleRec_ *module)
 
 {
-  return (T1_Hints_FuncsRec_ *)(param_1 + 7);
+  return (T1_Hints_FuncsRec_ *)(module + 7);
 }
 
 
 // 1430E8560  psh_hint_table_deactivate  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:83)
 
-void __cdecl psh_hint_table_deactivate(PSH_Hint_TableRec_ *param_1)
+void __cdecl psh_hint_table_deactivate(PSH_Hint_TableRec_ *table)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  uVar2 = param_1->max_hints;
+  uVar2 = table->max_hints;
   if (uVar2 != 0) {
-    puVar1 = &param_1->hints->flags;
+    puVar1 = &table->hints->flags;
     do {
       *puVar1 = *puVar1 & 0xfffffffb;
       puVar1[4] = 0xffffffff;
@@ -194,28 +194,27 @@ void __cdecl psh_hint_table_deactivate(PSH_Hint_TableRec_ *param_1)
 
 // 1430E4E40  ps_hint_table_alloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:85)
 
-int __cdecl
-ps_hint_table_alloc(PS_Hint_TableRec_ *param_1,FT_MemoryRec_ *param_2,PS_HintRec_ **param_3)
+int __cdecl ps_hint_table_alloc(PS_Hint_TableRec_ *table,FT_MemoryRec_ *memory,PS_HintRec_ **ahint)
 
 {
   longlong lVar1;
   PS_HintRec_ *pPVar2;
   int iVar3;
-  uint uVar4;
+  uint count;
   
-  uVar4 = param_1->num_hints + 1;
-  if ((param_1->max_hints <= uVar4) &&
-     (iVar3 = ps_hint_table_ensure(param_1,uVar4,param_2), iVar3 != 0)) {
-    *param_3 = (PS_HintRec_ *)0x0;
+  count = table->num_hints + 1;
+  if ((table->max_hints <= count) && (iVar3 = ps_hint_table_ensure(table,count,memory), iVar3 != 0))
+  {
+    *ahint = (PS_HintRec_ *)0x0;
     return iVar3;
   }
-  pPVar2 = param_1->hints;
-  lVar1 = (ulonglong)uVar4 - 1;
+  pPVar2 = table->hints;
+  lVar1 = (ulonglong)count - 1;
   pPVar2[lVar1].pos = 0;
   pPVar2[lVar1].len = 0;
   pPVar2[lVar1].flags = 0;
-  param_1->num_hints = uVar4;
-  *param_3 = pPVar2 + lVar1;
+  table->num_hints = count;
+  *ahint = pPVar2 + lVar1;
   return 0;
 }
 
@@ -224,42 +223,42 @@ ps_hint_table_alloc(PS_Hint_TableRec_ *param_1,FT_MemoryRec_ *param_2,PS_HintRec
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-T2_Hints_FuncsRec_ * __cdecl pshinter_get_t2_funcs(FT_ModuleRec_ *param_1)
+T2_Hints_FuncsRec_ * __cdecl pshinter_get_t2_funcs(FT_ModuleRec_ *module)
 
 {
-  return (T2_Hints_FuncsRec_ *)&param_1[9].library;
+  return (T2_Hints_FuncsRec_ *)&module[9].library;
 }
 
 
 // 1430E8AB0  psh_hint_table_record  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:100)
 
-void __cdecl psh_hint_table_record(PSH_Hint_TableRec_ *param_1,uint param_2)
+void __cdecl psh_hint_table_record(PSH_Hint_TableRec_ *table,uint idx)
 
 {
-  PSH_HintRec_ *pPVar1;
-  int iVar2;
-  PSH_HintRec_ *pPVar3;
-  uint uVar4;
-  PSH_HintRec_ **ppPVar5;
+  PSH_HintRec_ *hint1;
+  int iVar1;
+  PSH_HintRec_ *hint2;
+  uint uVar2;
+  PSH_HintRec_ **ppPVar3;
   
-  pPVar1 = param_1->hints + param_2;
-  if ((param_2 < param_1->max_hints) && ((pPVar1->flags & 4) == 0)) {
-    pPVar1->flags = pPVar1->flags | 4;
-    uVar4 = param_1->num_hints;
-    ppPVar5 = param_1->sort_global;
-    pPVar1->parent = (PSH_HintRec_ *)0x0;
-    for (; uVar4 != 0; uVar4 = uVar4 - 1) {
-      pPVar3 = *ppPVar5;
-      iVar2 = psh_hint_overlap(pPVar1,pPVar3);
-      if (iVar2 != 0) {
-        pPVar1->parent = pPVar3;
+  hint1 = table->hints + idx;
+  if ((idx < table->max_hints) && ((hint1->flags & 4) == 0)) {
+    hint1->flags = hint1->flags | 4;
+    uVar2 = table->num_hints;
+    ppPVar3 = table->sort_global;
+    hint1->parent = (PSH_HintRec_ *)0x0;
+    for (; uVar2 != 0; uVar2 = uVar2 - 1) {
+      hint2 = *ppPVar3;
+      iVar1 = psh_hint_overlap(hint1,hint2);
+      if (iVar1 != 0) {
+        hint1->parent = hint2;
         break;
       }
-      ppPVar5 = ppPVar5 + 1;
+      ppPVar3 = ppPVar3 + 1;
     }
-    if (param_1->num_hints < param_1->max_hints) {
-      param_1->sort_global[param_1->num_hints] = pPVar1;
-      param_1->num_hints = param_1->num_hints + 1;
+    if (table->num_hints < table->max_hints) {
+      table->sort_global[table->num_hints] = hint1;
+      table->num_hints = table->num_hints + 1;
     }
   }
   return;
@@ -268,37 +267,37 @@ void __cdecl psh_hint_table_record(PSH_Hint_TableRec_ *param_1,uint param_2)
 
 // 1430E57F0  ps_mask_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:126)
 
-void __cdecl ps_mask_done(PS_MaskRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl ps_mask_done(PS_MaskRec_ *mask,FT_MemoryRec_ *memory)
 
 {
-  ft_mem_free(param_2,param_1->bytes);
-  param_1->bytes = (uchar *)0x0;
-  param_1->num_bits = 0;
-  param_1->max_bits = 0;
-  param_1->end_point = 0;
+  ft_mem_free(memory,mask->bytes);
+  mask->bytes = (uchar *)0x0;
+  mask->num_bits = 0;
+  mask->max_bits = 0;
+  mask->end_point = 0;
   return;
 }
 
 
 // 1430E5830  ps_mask_ensure  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:139)
 
-int __cdecl ps_mask_ensure(PS_MaskRec_ *param_1,uint param_2,FT_MemoryRec_ *param_3)
+int __cdecl ps_mask_ensure(PS_MaskRec_ *mask,uint count,FT_MemoryRec_ *memory)
 
 {
   uchar *puVar1;
   uint uVar2;
-  uint uVar3;
+  uint cur_count;
   int local_res10 [6];
   
   local_res10[0] = 0;
-  uVar2 = param_2 + 7 >> 3;
-  uVar3 = param_1->max_bits + 7 >> 3;
-  if (uVar3 < uVar2) {
+  uVar2 = count + 7 >> 3;
+  cur_count = mask->max_bits + 7 >> 3;
+  if (cur_count < uVar2) {
     uVar2 = uVar2 + 7 & 0xfffffff8;
-    puVar1 = ft_mem_realloc(param_3,1,uVar3,uVar2,param_1->bytes,local_res10);
-    param_1->bytes = puVar1;
+    puVar1 = ft_mem_realloc(memory,1,cur_count,uVar2,mask->bytes,local_res10);
+    mask->bytes = puVar1;
     if (local_res10[0] == 0) {
-      param_1->max_bits = uVar2 * 8;
+      mask->max_bits = uVar2 * 8;
     }
     return local_res10[0];
   }
@@ -310,8 +309,8 @@ int __cdecl ps_mask_ensure(PS_MaskRec_ *param_1,uint param_2,FT_MemoryRec_ *para
 
 void __cdecl
 psh_blues_set_zones_0
-          (PSH_BluesRec_ *param_1,uchar param_2,uint param_3,short *param_4,
-          PSH_Blue_TableRec_ *param_5,PSH_Blue_TableRec_ *param_6)
+          (PSH_BluesRec_ *target,uchar is_others,uint read_count,short *read,
+          PSH_Blue_TableRec_ *top_table,PSH_Blue_TableRec_ *bot_table)
 
 {
   PSH_Blue_ZoneRec_ *pPVar1;
@@ -336,25 +335,25 @@ psh_blues_set_zones_0
   PSH_Blue_ZoneRec_ *pPVar20;
   
   bVar3 = true;
-  uVar15 = param_5->count;
-  uVar17 = param_6->count;
-  if (1 < param_3) {
-    uVar16 = (ulonglong)((param_3 - 2 >> 1) + 1);
+  uVar15 = top_table->count;
+  uVar17 = bot_table->count;
+  if (1 < read_count) {
+    uVar16 = (ulonglong)((read_count - 2 >> 1) + 1);
     do {
       bVar4 = false;
-      if ((bVar3) || (param_2 != '\0')) {
-        iVar18 = (int)param_4[1];
-        iVar19 = *param_4 - iVar18;
+      if ((bVar3) || (is_others != '\0')) {
+        iVar18 = (int)read[1];
+        iVar19 = *read - iVar18;
         bVar3 = false;
         uVar12 = uVar17;
-        pPVar2 = param_6;
+        pPVar2 = bot_table;
       }
       else {
-        iVar18 = (int)*param_4;
-        iVar19 = param_4[1] - iVar18;
+        iVar18 = (int)*read;
+        iVar19 = read[1] - iVar18;
         bVar4 = true;
         uVar12 = uVar15;
-        pPVar2 = param_5;
+        pPVar2 = top_table;
       }
       pPVar14 = pPVar2->zones;
       if (uVar12 != 0) {
@@ -411,32 +410,32 @@ LAB_1430e650b:
         uVar17 = uVar17 + 1;
       }
 LAB_1430e651d:
-      param_4 = param_4 + 2;
+      read = read + 2;
       uVar16 = uVar16 - 1;
     } while (uVar16 != 0);
   }
-  param_5->count = uVar15;
-  param_6->count = uVar17;
+  top_table->count = uVar15;
+  bot_table->count = uVar17;
   return;
 }
 
 
 // 1430E8B50  psh_hint_table_record_mask  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:147)
 
-void __cdecl psh_hint_table_record_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec_ *param_2)
+void __cdecl psh_hint_table_record_mask(PSH_Hint_TableRec_ *table,PS_MaskRec_ *hint_mask)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   byte *pbVar4;
-  uint uVar5;
+  uint idx;
   
-  uVar1 = param_2->num_bits;
+  uVar1 = hint_mask->num_bits;
   uVar2 = 0;
-  pbVar4 = param_2->bytes;
+  pbVar4 = hint_mask->bytes;
   uVar3 = 0;
-  uVar5 = 0;
+  idx = 0;
   if (uVar1 != 0) {
     do {
       if (uVar2 == 0) {
@@ -445,11 +444,11 @@ void __cdecl psh_hint_table_record_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec_ 
         pbVar4 = pbVar4 + 1;
       }
       if ((uVar2 & uVar3) != 0) {
-        psh_hint_table_record(param_1,uVar5);
+        psh_hint_table_record(table,idx);
       }
       uVar2 = (int)uVar2 >> 1;
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < uVar1);
+      idx = idx + 1;
+    } while (idx < uVar1);
   }
   return;
 }
@@ -457,24 +456,24 @@ void __cdecl psh_hint_table_record_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec_ 
 
 // 1430E5F90  ps_mask_test_bit  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:159)
 
-int __cdecl ps_mask_test_bit(PS_MaskRec_ *param_1,int param_2)
+int __cdecl ps_mask_test_bit(PS_MaskRec_ *mask,int idx)
 
 {
-  if (param_1->num_bits <= (uint)param_2) {
+  if (mask->num_bits <= (uint)idx) {
     return 0;
   }
-  return (uint)param_1->bytes[(longlong)param_2 >> 3] & 0x80 >> ((byte)param_2 & 7);
+  return (uint)mask->bytes[(longlong)idx >> 3] & 0x80 >> ((byte)idx & 7);
 }
 
 
 // 1430E57C0  ps_mask_clear_bit  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:171)
 
-void __cdecl ps_mask_clear_bit(PS_MaskRec_ *param_1,int param_2)
+void __cdecl ps_mask_clear_bit(PS_MaskRec_ *mask,int idx)
 
 {
-  if ((uint)param_2 < param_1->num_bits) {
-    param_1->bytes[(longlong)param_2 >> 3] =
-         param_1->bytes[(longlong)param_2 >> 3] & ~(byte)(0x80 >> ((byte)param_2 & 7));
+  if ((uint)idx < mask->num_bits) {
+    mask->bytes[(longlong)idx >> 3] =
+         mask->bytes[(longlong)idx >> 3] & ~(byte)(0x80 >> ((byte)idx & 7));
   }
   return;
 }
@@ -483,67 +482,67 @@ void __cdecl ps_mask_clear_bit(PS_MaskRec_ *param_1,int param_2)
 // 1430E88C0  psh_hint_table_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:178)
 
 int __cdecl
-psh_hint_table_init(PSH_Hint_TableRec_ *param_1,PS_Hint_TableRec_ *param_2,
-                   PS_Mask_TableRec_ *param_3,PS_Mask_TableRec_ *param_4,FT_MemoryRec_ *param_5)
+psh_hint_table_init(PSH_Hint_TableRec_ *table,PS_Hint_TableRec_ *hints,PS_Mask_TableRec_ *hint_masks
+                   ,PS_Mask_TableRec_ *counter_masks,FT_MemoryRec_ *memory)
 
 {
   PS_HintRec_ *pPVar1;
   PSH_HintRec_ **ppPVar2;
   PSH_HintRec_ *pPVar3;
   PSH_ZoneRec_ *pPVar4;
+  uint idx;
+  PS_MaskRec_ *hint_mask;
   uint uVar5;
-  PS_MaskRec_ *pPVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   PS_Mask_TableRec_ *local_res20;
   
-  uVar7 = param_2->num_hints;
-  uVar8 = (ulonglong)uVar7;
-  uVar5 = 0;
-  local_res20 = param_4;
-  ppPVar2 = ft_mem_realloc(param_5,8,0,uVar7 * 2,(void *)0x0,(int *)&local_res20);
-  param_1->sort = ppPVar2;
+  uVar5 = hints->num_hints;
+  uVar6 = (ulonglong)uVar5;
+  idx = 0;
+  local_res20 = counter_masks;
+  ppPVar2 = ft_mem_realloc(memory,8,0,uVar5 * 2,(void *)0x0,(int *)&local_res20);
+  table->sort = ppPVar2;
   if ((int)local_res20 == 0) {
-    pPVar3 = ft_mem_realloc(param_5,0x28,0,uVar7,(void *)0x0,(int *)&local_res20);
-    param_1->hints = pPVar3;
+    pPVar3 = ft_mem_realloc(memory,0x28,0,uVar5,(void *)0x0,(int *)&local_res20);
+    table->hints = pPVar3;
     if ((int)local_res20 == 0) {
-      pPVar4 = ft_mem_realloc(param_5,0x10,0,uVar7 * 2 + 1,(void *)0x0,(int *)&local_res20);
-      param_1->zones = pPVar4;
+      pPVar4 = ft_mem_realloc(memory,0x10,0,uVar5 * 2 + 1,(void *)0x0,(int *)&local_res20);
+      table->zones = pPVar4;
       if ((int)local_res20 == 0) {
-        param_1->max_hints = uVar7;
-        param_1->num_hints = 0;
-        param_1->num_zones = 0;
-        param_1->zone = (PSH_ZoneRec_ *)0x0;
-        param_1->sort_global = param_1->sort + uVar8;
-        pPVar3 = param_1->hints;
-        pPVar1 = param_2->hints;
-        while (uVar7 != 0) {
+        table->max_hints = uVar5;
+        table->num_hints = 0;
+        table->num_zones = 0;
+        table->zone = (PSH_ZoneRec_ *)0x0;
+        table->sort_global = table->sort + uVar6;
+        pPVar3 = table->hints;
+        pPVar1 = hints->hints;
+        while (uVar5 != 0) {
           pPVar3->org_pos = pPVar1->pos;
           pPVar3->org_len = pPVar1->len;
           pPVar3->flags = pPVar1->flags;
-          uVar7 = (int)uVar8 - 1;
-          uVar8 = (ulonglong)uVar7;
+          uVar5 = (int)uVar6 - 1;
+          uVar6 = (ulonglong)uVar5;
           pPVar3 = pPVar3 + 1;
           pPVar1 = pPVar1 + 1;
         }
-        if (param_3 != (PS_Mask_TableRec_ *)0x0) {
-          uVar7 = param_3->num_masks;
-          pPVar6 = param_3->masks;
-          param_1->hint_masks = param_3;
-          if (uVar7 != 0) {
+        if (hint_masks != (PS_Mask_TableRec_ *)0x0) {
+          uVar5 = hint_masks->num_masks;
+          hint_mask = hint_masks->masks;
+          table->hint_masks = hint_masks;
+          if (uVar5 != 0) {
             do {
-              psh_hint_table_record_mask(param_1,pPVar6);
-              pPVar6 = pPVar6 + 1;
-              uVar7 = uVar7 - 1;
-            } while (uVar7 != 0);
+              psh_hint_table_record_mask(table,hint_mask);
+              hint_mask = hint_mask + 1;
+              uVar5 = uVar5 - 1;
+            } while (uVar5 != 0);
           }
         }
-        uVar7 = param_1->max_hints;
-        if ((param_1->num_hints != uVar7) && (uVar7 != 0)) {
+        uVar5 = table->max_hints;
+        if ((table->num_hints != uVar5) && (uVar5 != 0)) {
           do {
-            psh_hint_table_record(param_1,uVar5);
-            uVar5 = uVar5 + 1;
-          } while (uVar5 < uVar7);
+            psh_hint_table_record(table,idx);
+            idx = idx + 1;
+          } while (idx < uVar5);
         }
       }
     }
@@ -554,64 +553,64 @@ psh_hint_table_init(PSH_Hint_TableRec_ *param_1,PS_Hint_TableRec_ *param_2,
 
 // 1430E58E0  ps_mask_set_bit  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:188)
 
-int __cdecl ps_mask_set_bit(PS_MaskRec_ *param_1,int param_2,FT_MemoryRec_ *param_3)
+int __cdecl ps_mask_set_bit(PS_MaskRec_ *mask,int idx,FT_MemoryRec_ *memory)
 
 {
   int iVar1;
   
-  if (param_2 < 0) {
+  if (idx < 0) {
     return 0;
   }
-  if (param_1->num_bits <= (uint)param_2) {
-    iVar1 = ps_mask_ensure(param_1,param_2 + 1U,param_3);
+  if (mask->num_bits <= (uint)idx) {
+    iVar1 = ps_mask_ensure(mask,idx + 1U,memory);
     if (iVar1 != 0) {
       return iVar1;
     }
-    param_1->num_bits = param_2 + 1U;
+    mask->num_bits = idx + 1U;
   }
-  param_1->bytes[(longlong)param_2 >> 3] =
-       param_1->bytes[(longlong)param_2 >> 3] | (byte)(0x80 >> ((byte)param_2 & 7));
+  mask->bytes[(longlong)idx >> 3] =
+       mask->bytes[(longlong)idx >> 3] | (byte)(0x80 >> ((byte)idx & 7));
   return 0;
 }
 
 
 // 1430E5A10  ps_mask_table_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:217)
 
-void __cdecl ps_mask_table_done(PS_Mask_TableRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl ps_mask_table_done(PS_Mask_TableRec_ *table,FT_MemoryRec_ *memory)
 
 {
   uint uVar1;
-  PS_MaskRec_ *pPVar2;
+  PS_MaskRec_ *mask;
   
-  pPVar2 = param_1->masks;
-  for (uVar1 = param_1->max_masks; uVar1 != 0; uVar1 = uVar1 - 1) {
-    ps_mask_done(pPVar2,param_2);
-    pPVar2 = pPVar2 + 1;
+  mask = table->masks;
+  for (uVar1 = table->max_masks; uVar1 != 0; uVar1 = uVar1 - 1) {
+    ps_mask_done(mask,memory);
+    mask = mask + 1;
   }
-  ft_mem_free(param_2,param_1->masks);
-  param_1->masks = (PS_MaskRec_ *)0x0;
-  param_1->num_masks = 0;
-  param_1->max_masks = 0;
+  ft_mem_free(memory,table->masks);
+  table->masks = (PS_MaskRec_ *)0x0;
+  table->num_masks = 0;
+  table->max_masks = 0;
   return;
 }
 
 
 // 1430E5A90  ps_mask_table_ensure  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:236)
 
-int __cdecl ps_mask_table_ensure(PS_Mask_TableRec_ *param_1,uint param_2,FT_MemoryRec_ *param_3)
+int __cdecl ps_mask_table_ensure(PS_Mask_TableRec_ *table,uint count,FT_MemoryRec_ *memory)
 
 {
   PS_MaskRec_ *pPVar1;
-  uint uVar2;
+  uint new_count;
   int local_res10 [6];
   
   local_res10[0] = 0;
-  if (param_1->max_masks < param_2) {
-    uVar2 = param_2 + 7 & 0xfffffff8;
-    pPVar1 = ft_mem_realloc(param_3,0x18,param_1->max_masks,uVar2,param_1->masks,local_res10);
-    param_1->masks = pPVar1;
+  if (table->max_masks < count) {
+    new_count = count + 7 & 0xfffffff8;
+    pPVar1 = ft_mem_realloc(memory,0x18,table->max_masks,new_count,table->masks,local_res10);
+    table->masks = pPVar1;
     if (local_res10[0] == 0) {
-      param_1->max_masks = uVar2;
+      table->max_masks = new_count;
     }
     return local_res10[0];
   }
@@ -622,8 +621,8 @@ int __cdecl ps_mask_table_ensure(PS_Mask_TableRec_ *param_1,uint param_2,FT_Memo
 // 1430E6250  psh_blues_set_zones  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:241)
 
 void __cdecl
-psh_blues_set_zones(PSH_BluesRec_ *param_1,uint param_2,short *param_3,uint param_4,short *param_5,
-                   int param_6,int param_7)
+psh_blues_set_zones(PSH_BluesRec_ *target,uint count,short *blues,uint count_others,
+                   short *other_blues,int fuzz,int family)
 
 {
   int *piVar1;
@@ -632,88 +631,89 @@ psh_blues_set_zones(PSH_BluesRec_ *param_1,uint param_2,short *param_3,uint para
   int iVar4;
   PSH_Blue_ZoneRec_ *pPVar5;
   PSH_Blue_ZoneRec_ *pPVar6;
-  PSH_BluesRec_ *pPVar7;
-  PSH_BluesRec_ *pPVar8;
+  PSH_BluesRec_ *bot_table;
+  PSH_BluesRec_ *top_table;
+  uint uVar7;
+  int iVar8;
   uint uVar9;
   int iVar10;
-  uint uVar11;
-  int iVar12;
   
-  if (param_7 == 0) {
-    pPVar7 = (PSH_BluesRec_ *)&param_1->normal_bottom;
-    pPVar8 = param_1;
+  if (family == 0) {
+    bot_table = (PSH_BluesRec_ *)&target->normal_bottom;
+    top_table = target;
   }
   else {
-    pPVar7 = (PSH_BluesRec_ *)&param_1->family_bottom;
-    pPVar8 = (PSH_BluesRec_ *)&param_1->family_top;
+    bot_table = (PSH_BluesRec_ *)&target->family_bottom;
+    top_table = (PSH_BluesRec_ *)&target->family_top;
   }
-  (pPVar8->normal_top).count = 0;
-  (pPVar7->normal_top).count = 0;
-  psh_blues_set_zones_0(param_1,'\0',param_2,param_3,&pPVar8->normal_top,&pPVar7->normal_top);
-  psh_blues_set_zones_0(param_1,'\x01',param_4,param_5,&pPVar8->normal_top,&pPVar7->normal_top);
-  uVar11 = (pPVar8->normal_top).count;
-  uVar2 = (pPVar7->normal_top).count;
-  if (0 < (int)uVar11) {
-    pPVar6 = (pPVar8->normal_top).zones;
-    uVar9 = uVar11;
+  (top_table->normal_top).count = 0;
+  (bot_table->normal_top).count = 0;
+  psh_blues_set_zones_0(target,'\0',count,blues,&top_table->normal_top,&bot_table->normal_top);
+  psh_blues_set_zones_0
+            (target,'\x01',count_others,other_blues,&top_table->normal_top,&bot_table->normal_top);
+  uVar9 = (top_table->normal_top).count;
+  uVar2 = (bot_table->normal_top).count;
+  if (0 < (int)uVar9) {
+    pPVar6 = (top_table->normal_top).zones;
+    uVar7 = uVar9;
     do {
-      if ((1 < uVar9) && (iVar3 = pPVar6[1].org_ref - pPVar6->org_ref, iVar3 < pPVar6->org_delta)) {
+      if ((1 < uVar7) && (iVar3 = pPVar6[1].org_ref - pPVar6->org_ref, iVar3 < pPVar6->org_delta)) {
         pPVar6->org_delta = iVar3;
       }
       pPVar6->org_bottom = pPVar6->org_ref;
       pPVar6->org_top = pPVar6->org_ref + pPVar6->org_delta;
       pPVar6 = pPVar6 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
   if (0 < (int)uVar2) {
-    pPVar6 = (pPVar7->normal_top).zones;
-    uVar9 = uVar2;
+    pPVar6 = (bot_table->normal_top).zones;
+    uVar7 = uVar2;
     do {
-      if ((1 < uVar9) && (iVar3 = pPVar6->org_ref - pPVar6[1].org_ref, pPVar6->org_delta < iVar3)) {
+      if ((1 < uVar7) && (iVar3 = pPVar6->org_ref - pPVar6[1].org_ref, pPVar6->org_delta < iVar3)) {
         pPVar6->org_delta = iVar3;
       }
       pPVar6->org_top = pPVar6->org_ref;
       pPVar6->org_bottom = pPVar6->org_ref + pPVar6->org_delta;
       pPVar6 = pPVar6 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
   iVar3 = 1;
   do {
-    pPVar6 = (pPVar8->normal_top).zones;
-    if (uVar11 != 0) {
-      piVar1 = &(pPVar8->normal_top).zones[0].org_bottom;
-      *piVar1 = *piVar1 - param_6;
-      iVar10 = (pPVar8->normal_top).zones[0].org_top;
-      iVar12 = uVar11 - 1;
-      if (iVar12 != 0) {
+    pPVar6 = (top_table->normal_top).zones;
+    if (uVar9 != 0) {
+      piVar1 = &(top_table->normal_top).zones[0].org_bottom;
+      *piVar1 = *piVar1 - fuzz;
+      iVar8 = (top_table->normal_top).zones[0].org_top;
+      iVar10 = uVar9 - 1;
+      if (iVar10 != 0) {
         pPVar5 = pPVar6;
         do {
-          iVar4 = pPVar5[1].org_bottom - iVar10;
-          if (iVar4 < param_6 * 2) {
+          iVar4 = pPVar5[1].org_bottom - iVar8;
+          if (iVar4 < fuzz * 2) {
             if (iVar4 < 0) {
               iVar4 = iVar4 + 1;
             }
-            iVar4 = (iVar4 >> 1) + iVar10;
+            iVar4 = (iVar4 >> 1) + iVar8;
             pPVar5->org_top = iVar4;
           }
           else {
-            iVar4 = pPVar5[1].org_bottom - param_6;
-            pPVar5->org_top = iVar10 + param_6;
+            iVar4 = pPVar5[1].org_bottom - fuzz;
+            pPVar5->org_top = iVar8 + fuzz;
           }
           pPVar5[1].org_bottom = iVar4;
           pPVar6 = pPVar5 + 1;
-          iVar10 = pPVar5[1].org_top;
-          iVar12 = iVar12 + -1;
+          iVar8 = pPVar5[1].org_top;
+          iVar10 = iVar10 + -1;
           pPVar5 = pPVar6;
-        } while (iVar12 != 0);
+        } while (iVar10 != 0);
       }
-      pPVar6->org_top = iVar10 + param_6;
+      pPVar6->org_top = iVar8 + fuzz;
     }
     iVar3 = iVar3 + -1;
-    uVar11 = uVar2;
-    pPVar8 = pPVar7;
+    uVar9 = uVar2;
+    top_table = bot_table;
   } while (-1 < iVar3);
   return;
 }
@@ -721,7 +721,7 @@ psh_blues_set_zones(PSH_BluesRec_ *param_1,uint param_2,short *param_3,uint para
 
 // 1430E83C0  psh_hint_table_activate_mask  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:248)
 
-void __cdecl psh_hint_table_activate_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec_ *param_2)
+void __cdecl psh_hint_table_activate_mask(PSH_Hint_TableRec_ *table,PS_MaskRec_ *hint_mask)
 
 {
   PSH_HintRec_ **ppPVar1;
@@ -738,14 +738,14 @@ void __cdecl psh_hint_table_activate_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec
   ulonglong uVar12;
   PSH_HintRec_ **ppPVar13;
   
-  pbVar11 = param_2->bytes;
+  pbVar11 = hint_mask->bytes;
   uVar2 = 0;
-  uVar9 = param_2->num_bits;
+  uVar9 = hint_mask->num_bits;
   uVar8 = (ulonglong)uVar9;
   uVar4 = 0;
   uVar7 = uVar2;
   uVar10 = uVar2;
-  psh_hint_table_deactivate(param_1);
+  psh_hint_table_deactivate(table);
   if (uVar9 != 0) {
     uVar12 = uVar10 & 0xffffffff;
     uVar5 = uVar2;
@@ -758,12 +758,12 @@ void __cdecl psh_hint_table_activate_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec
       }
       uVar6 = uVar5;
       if ((uVar9 & (uint)uVar2) != 0) {
-        pPVar3 = (PSH_HintRec_ *)((longlong)&param_1->hints->org_pos + uVar12);
+        pPVar3 = (PSH_HintRec_ *)((longlong)&table->hints->org_pos + uVar12);
         if ((pPVar3->flags & 4) == 0) {
           pPVar3->flags = pPVar3->flags | 4;
-          if ((uint)uVar5 < param_1->max_hints) {
+          if ((uint)uVar5 < table->max_hints) {
             uVar6 = (ulonglong)((uint)uVar5 + 1);
-            param_1->sort[uVar5] = pPVar3;
+            table->sort[uVar5] = pPVar3;
           }
         }
       }
@@ -774,8 +774,8 @@ void __cdecl psh_hint_table_activate_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec
       uVar5 = uVar6;
     } while (uVar8 != 0);
   }
-  param_1->num_hints = uVar4;
-  ppPVar1 = param_1->sort;
+  table->num_hints = uVar4;
+  ppPVar1 = table->sort;
   if (1 < (int)uVar4) {
     uVar7 = (ulonglong)(uVar4 - 1);
     ppPVar13 = ppPVar1;
@@ -798,48 +798,46 @@ void __cdecl psh_hint_table_activate_mask(PSH_Hint_TableRec_ *param_1,PS_MaskRec
 
 // 1430E5970  ps_mask_table_alloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:257)
 
-int __cdecl
-ps_mask_table_alloc(PS_Mask_TableRec_ *param_1,FT_MemoryRec_ *param_2,PS_MaskRec_ **param_3)
+int __cdecl ps_mask_table_alloc(PS_Mask_TableRec_ *table,FT_MemoryRec_ *memory,PS_MaskRec_ **amask)
 
 {
   longlong lVar1;
   PS_MaskRec_ *pPVar2;
   int iVar3;
-  uint uVar4;
+  uint count;
   
-  uVar4 = param_1->num_masks + 1;
-  if (param_1->max_masks < uVar4) {
-    iVar3 = ps_mask_table_ensure(param_1,uVar4,param_2);
+  count = table->num_masks + 1;
+  if (table->max_masks < count) {
+    iVar3 = ps_mask_table_ensure(table,count,memory);
     if (iVar3 != 0) {
-      *param_3 = (PS_MaskRec_ *)0x0;
+      *amask = (PS_MaskRec_ *)0x0;
       return iVar3;
     }
   }
-  pPVar2 = param_1->masks;
-  lVar1 = (ulonglong)uVar4 - 1;
+  pPVar2 = table->masks;
+  lVar1 = (ulonglong)count - 1;
   pPVar2[lVar1].num_bits = 0;
   pPVar2[lVar1].end_point = 0;
-  param_1->num_masks = uVar4;
-  *param_3 = pPVar2 + lVar1;
+  table->num_masks = count;
+  *amask = pPVar2 + lVar1;
   return 0;
 }
 
 
 // 1430E5B20  ps_mask_table_last  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:289)
 
-int __cdecl
-ps_mask_table_last(PS_Mask_TableRec_ *param_1,FT_MemoryRec_ *param_2,PS_MaskRec_ **param_3)
+int __cdecl ps_mask_table_last(PS_Mask_TableRec_ *table,FT_MemoryRec_ *memory,PS_MaskRec_ **amask)
 
 {
   int iVar1;
   PS_MaskRec_ *local_res8 [4];
   
-  if (param_1->num_masks == 0) {
-    iVar1 = ps_mask_table_alloc(param_1,param_2,local_res8);
-    *param_3 = local_res8[0];
+  if (table->num_masks == 0) {
+    iVar1 = ps_mask_table_alloc(table,memory,local_res8);
+    *amask = local_res8[0];
     return iVar1;
   }
-  *param_3 = param_1->masks + ((ulonglong)param_1->num_masks - 1);
+  *amask = table->masks + ((ulonglong)table->num_masks - 1);
   return 0;
 }
 
@@ -848,8 +846,7 @@ ps_mask_table_last(PS_Mask_TableRec_ *param_1,FT_MemoryRec_ *param_2,PS_MaskRec_
 
 int __cdecl
 ps_mask_table_set_bits
-          (PS_Mask_TableRec_ *param_1,uchar *param_2,uint param_3,uint param_4,
-          FT_MemoryRec_ *param_5)
+          (PS_Mask_TableRec_ *table,uchar *source,uint bit_pos,uint bit_count,FT_MemoryRec_ *memory)
 
 {
   byte bVar1;
@@ -860,14 +857,14 @@ ps_mask_table_set_bits
   byte *pbVar6;
   PS_MaskRec_ *local_18 [2];
   
-  iVar2 = ps_mask_table_last(param_1,param_5,local_18);
-  if ((iVar2 == 0) && (iVar2 = ps_mask_ensure(local_18[0],param_4,param_5), iVar2 == 0)) {
-    local_18[0]->num_bits = param_4;
+  iVar2 = ps_mask_table_last(table,memory,local_18);
+  if ((iVar2 == 0) && (iVar2 = ps_mask_ensure(local_18[0],bit_count,memory), iVar2 == 0)) {
+    local_18[0]->num_bits = bit_count;
     pbVar5 = local_18[0]->bytes;
-    pbVar6 = param_2 + (param_3 >> 3);
-    iVar4 = 0x80 >> ((byte)param_3 & 7);
+    pbVar6 = source + (bit_pos >> 3);
+    iVar4 = 0x80 >> ((byte)bit_pos & 7);
     iVar3 = 0x80;
-    for (; param_4 != 0; param_4 = param_4 - 1) {
+    for (; bit_count != 0; bit_count = bit_count - 1) {
       bVar1 = *pbVar5 & ~(byte)iVar3;
       if ((*pbVar6 & (byte)iVar4) != 0) {
         bVar1 = bVar1 | (byte)iVar3;
@@ -891,31 +888,31 @@ ps_mask_table_set_bits
 
 // 1430E67B0  psh_dimension_quantize_len  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:349)
 
-long __cdecl psh_dimension_quantize_len(PSH_DimensionRec_ *param_1,long param_2,uchar param_3)
+long __cdecl psh_dimension_quantize_len(PSH_DimensionRec_ *dim,long len,uchar do_snapping)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_2 < 0x41) {
+  if (len < 0x41) {
     uVar3 = 0x40;
     goto LAB_1430e680d;
   }
-  uVar3 = (param_1->stdw).widths[0].cur;
-  iVar1 = param_2 - uVar3;
+  uVar3 = (dim->stdw).widths[0].cur;
+  iVar1 = len - uVar3;
   if (iVar1 < 0) {
     iVar1 = -iVar1;
   }
-  if ((iVar1 < 0x28) && (param_2 = uVar3, (int)uVar3 < 0x30)) {
-    param_2 = 0x30;
+  if ((iVar1 < 0x28) && (len = uVar3, (int)uVar3 < 0x30)) {
+    len = 0x30;
   }
-  else if (0xbf < param_2) {
-    uVar3 = param_2 + 0x20U & 0xffffffc0;
+  else if (0xbf < len) {
+    uVar3 = len + 0x20U & 0xffffffc0;
     goto LAB_1430e680d;
   }
-  uVar3 = param_2 & 0xffffffc0;
-  uVar2 = param_2 & 0x3f;
+  uVar3 = len & 0xffffffc0;
+  uVar2 = len & 0x3f;
   if (9 < uVar2) {
     if (uVar2 < 0x20) {
       uVar3 = uVar3 + 10;
@@ -928,7 +925,7 @@ long __cdecl psh_dimension_quantize_len(PSH_DimensionRec_ *param_1,long param_2,
   }
   uVar3 = uVar3 + uVar2;
 LAB_1430e680d:
-  if (param_3 != '\0') {
+  if (do_snapping != '\0') {
     return uVar3 + 0x20 & 0xffffffc0;
   }
   return uVar3;
@@ -937,88 +934,88 @@ LAB_1430e680d:
 
 // 1430E5FD0  psh_blues_scale_zones  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:369)
 
-void __cdecl psh_blues_scale_zones(PSH_BluesRec_ *param_1,long param_2,long param_3)
+void __cdecl psh_blues_scale_zones(PSH_BluesRec_ *blues,long scale,long delta)
 
 {
   long lVar1;
   PSH_BluesRec_ *pPVar2;
-  int iVar3;
-  PSH_Blue_ZoneRec_ *pPVar4;
-  uint uVar5;
-  PSH_Blue_ZoneRec_ *pPVar6;
-  uint uVar7;
-  PSH_Blue_TableRec_ *pPVar8;
+  int a;
+  PSH_Blue_ZoneRec_ *pPVar3;
+  uint uVar4;
+  PSH_Blue_ZoneRec_ *pPVar5;
+  uint uVar6;
+  PSH_Blue_TableRec_ *pPVar7;
   uint local_res10;
   
-  if (param_2 < 0x20c49ba) {
-    param_1->no_overshoots = param_2 * 0x7d < param_1->blue_scale << 3;
+  if (scale < 0x20c49ba) {
+    blues->no_overshoots = scale * 0x7d < blues->blue_scale << 3;
   }
   else {
-    param_1->no_overshoots = param_2 < (param_1->blue_scale << 3) / 0x7d;
+    blues->no_overshoots = scale < (blues->blue_scale << 3) / 0x7d;
   }
-  iVar3 = param_1->blue_shift;
-  while ((0 < iVar3 && (lVar1 = FT_MulFix(iVar3,param_2), 0x20 < lVar1))) {
-    iVar3 = iVar3 + -1;
+  a = blues->blue_shift;
+  while ((0 < a && (lVar1 = FT_MulFix(a,scale), 0x20 < lVar1))) {
+    a = a + -1;
   }
-  param_1->blue_threshold = iVar3;
+  blues->blue_threshold = a;
   local_res10 = 0;
-  uVar5 = 0;
+  uVar4 = 0;
   do {
-    pPVar2 = param_1;
-    if (uVar5 != 0) {
-      if (uVar5 == 1) {
-        pPVar2 = (PSH_BluesRec_ *)&param_1->normal_bottom;
+    pPVar2 = blues;
+    if (uVar4 != 0) {
+      if (uVar4 == 1) {
+        pPVar2 = (PSH_BluesRec_ *)&blues->normal_bottom;
       }
-      else if (uVar5 == 2) {
-        pPVar2 = (PSH_BluesRec_ *)&param_1->family_top;
+      else if (uVar4 == 2) {
+        pPVar2 = (PSH_BluesRec_ *)&blues->family_top;
       }
       else {
-        pPVar2 = (PSH_BluesRec_ *)&param_1->family_bottom;
+        pPVar2 = (PSH_BluesRec_ *)&blues->family_bottom;
       }
     }
-    pPVar6 = (pPVar2->normal_top).zones;
-    for (uVar7 = (pPVar2->normal_top).count; uVar7 != 0; uVar7 = uVar7 - 1) {
-      lVar1 = FT_MulFix(pPVar6->org_top,param_2);
-      pPVar6->cur_top = lVar1 + param_3;
-      lVar1 = FT_MulFix(pPVar6->org_bottom,param_2);
-      pPVar6->cur_bottom = lVar1 + param_3;
-      lVar1 = FT_MulFix(pPVar6->org_ref,param_2);
-      pPVar6->cur_ref = lVar1 + param_3;
-      lVar1 = FT_MulFix(pPVar6->org_delta,param_2);
-      pPVar6->cur_delta = lVar1;
-      pPVar6->cur_ref = pPVar6->cur_ref + 0x20U & 0xffffffc0;
-      pPVar6 = pPVar6 + 1;
+    pPVar5 = (pPVar2->normal_top).zones;
+    for (uVar6 = (pPVar2->normal_top).count; uVar6 != 0; uVar6 = uVar6 - 1) {
+      lVar1 = FT_MulFix(pPVar5->org_top,scale);
+      pPVar5->cur_top = lVar1 + delta;
+      lVar1 = FT_MulFix(pPVar5->org_bottom,scale);
+      pPVar5->cur_bottom = lVar1 + delta;
+      lVar1 = FT_MulFix(pPVar5->org_ref,scale);
+      pPVar5->cur_ref = lVar1 + delta;
+      lVar1 = FT_MulFix(pPVar5->org_delta,scale);
+      pPVar5->cur_delta = lVar1;
+      pPVar5->cur_ref = pPVar5->cur_ref + 0x20U & 0xffffffc0;
+      pPVar5 = pPVar5 + 1;
     }
-    uVar5 = uVar5 + 1;
-  } while (uVar5 < 4);
+    uVar4 = uVar4 + 1;
+  } while (uVar4 < 4);
   do {
     if (local_res10 == 0) {
-      pPVar8 = &param_1->family_top;
-      pPVar2 = param_1;
+      pPVar7 = &blues->family_top;
+      pPVar2 = blues;
     }
     else {
-      pPVar8 = &param_1->family_bottom;
-      pPVar2 = (PSH_BluesRec_ *)&param_1->normal_bottom;
+      pPVar7 = &blues->family_bottom;
+      pPVar2 = (PSH_BluesRec_ *)&blues->normal_bottom;
     }
-    pPVar6 = (pPVar2->normal_top).zones;
-    for (uVar5 = (pPVar2->normal_top).count; uVar5 != 0; uVar5 = uVar5 - 1) {
-      pPVar4 = pPVar8->zones;
-      for (uVar7 = pPVar8->count; uVar7 != 0; uVar7 = uVar7 - 1) {
-        lVar1 = pPVar6->org_ref - pPVar4->org_ref;
+    pPVar5 = (pPVar2->normal_top).zones;
+    for (uVar4 = (pPVar2->normal_top).count; uVar4 != 0; uVar4 = uVar4 - 1) {
+      pPVar3 = pPVar7->zones;
+      for (uVar6 = pPVar7->count; uVar6 != 0; uVar6 = uVar6 - 1) {
+        lVar1 = pPVar5->org_ref - pPVar3->org_ref;
         if (lVar1 < 0) {
           lVar1 = -lVar1;
         }
-        lVar1 = FT_MulFix(lVar1,param_2);
+        lVar1 = FT_MulFix(lVar1,scale);
         if (lVar1 < 0x40) {
-          pPVar6->cur_top = pPVar4->cur_top;
-          pPVar6->cur_bottom = pPVar4->cur_bottom;
-          pPVar6->cur_ref = pPVar4->cur_ref;
-          pPVar6->cur_delta = pPVar4->cur_delta;
+          pPVar5->cur_top = pPVar3->cur_top;
+          pPVar5->cur_bottom = pPVar3->cur_bottom;
+          pPVar5->cur_ref = pPVar3->cur_ref;
+          pPVar5->cur_delta = pPVar3->cur_delta;
           break;
         }
-        pPVar4 = pPVar4 + 1;
+        pPVar3 = pPVar3 + 1;
       }
-      pPVar6 = pPVar6 + 1;
+      pPVar5 = pPVar5 + 1;
     }
     local_res10 = local_res10 + 1;
     if (1 < local_res10) {
@@ -1030,7 +1027,7 @@ void __cdecl psh_blues_scale_zones(PSH_BluesRec_ *param_1,long param_2,long para
 
 // 1430E5F00  ps_mask_table_test_intersect  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:377)
 
-int __cdecl ps_mask_table_test_intersect(PS_Mask_TableRec_ *param_1,int param_2,int param_3)
+int __cdecl ps_mask_table_test_intersect(PS_Mask_TableRec_ *table,int index1,int index2)
 
 {
   PS_MaskRec_ *pPVar1;
@@ -1038,12 +1035,12 @@ int __cdecl ps_mask_table_test_intersect(PS_Mask_TableRec_ *param_1,int param_2,
   byte *pbVar3;
   byte *pbVar4;
   
-  pPVar1 = param_1->masks;
-  pbVar3 = pPVar1[param_2].bytes;
-  pbVar4 = pPVar1[param_3].bytes;
-  uVar2 = pPVar1[param_3].num_bits;
-  if (pPVar1[param_2].num_bits < pPVar1[param_3].num_bits) {
-    uVar2 = pPVar1[param_2].num_bits;
+  pPVar1 = table->masks;
+  pbVar3 = pPVar1[index1].bytes;
+  pbVar4 = pPVar1[index2].bytes;
+  uVar2 = pPVar1[index2].num_bits;
+  if (pPVar1[index1].num_bits < pPVar1[index2].num_bits) {
+    uVar2 = pPVar1[index1].num_bits;
   }
   for (; 7 < uVar2; uVar2 = uVar2 - 8) {
     if ((*pbVar3 & *pbVar4) != 0) {
@@ -1062,7 +1059,7 @@ int __cdecl ps_mask_table_test_intersect(PS_Mask_TableRec_ *param_1,int param_2,
 // 1430E5B80  ps_mask_table_merge  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:410)
 
 int __cdecl
-ps_mask_table_merge(PS_Mask_TableRec_ *param_1,int param_2,int param_3,FT_MemoryRec_ *param_4)
+ps_mask_table_merge(PS_Mask_TableRec_ *table,int index1,int index2,FT_MemoryRec_ *memory)
 
 {
   PS_MaskRec_ *pPVar1;
@@ -1078,20 +1075,20 @@ ps_mask_table_merge(PS_Mask_TableRec_ *param_1,int param_2,int param_3,FT_Memory
   longlong lVar11;
   uint uVar12;
   
-  iVar10 = param_2;
-  if (param_3 < param_2) {
-    iVar10 = param_3;
-    param_3 = param_2;
+  iVar10 = index1;
+  if (index2 < index1) {
+    iVar10 = index2;
+    index2 = index1;
   }
-  if (((iVar10 < param_3) && (-1 < iVar10)) && (param_3 < (int)param_1->num_masks)) {
-    pPVar4 = param_1->masks;
+  if (((iVar10 < index2) && (-1 < iVar10)) && (index2 < (int)table->num_masks)) {
+    pPVar4 = table->masks;
     uVar12 = pPVar4[iVar10].num_bits;
     pPVar1 = pPVar4 + iVar10;
-    uVar3 = pPVar4[param_3].num_bits;
-    pPVar4 = pPVar4 + param_3;
+    uVar3 = pPVar4[index2].num_bits;
+    pPVar4 = pPVar4 + index2;
     if (uVar3 != 0) {
       if (uVar12 < uVar3) {
-        iVar10 = ps_mask_ensure(pPVar1,uVar3,param_4);
+        iVar10 = ps_mask_ensure(pPVar1,uVar3,memory);
         if (iVar10 != 0) {
           return iVar10;
         }
@@ -1110,7 +1107,7 @@ ps_mask_table_merge(PS_Mask_TableRec_ *param_1,int param_2,int param_3,FT_Memory
     }
     pPVar4->num_bits = 0;
     pPVar4->end_point = 0;
-    iVar10 = (param_1->num_masks - param_3) + -1;
+    iVar10 = (table->num_masks - index2) + -1;
     if (0 < iVar10) {
       uVar12 = pPVar4->num_bits;
       uVar3 = pPVar4->max_bits;
@@ -1126,7 +1123,7 @@ ps_mask_table_merge(PS_Mask_TableRec_ *param_1,int param_2,int param_3,FT_Memory
       pPVar4[lVar11].end_point = uVar8;
       *(undefined4 *)&pPVar4[lVar11].field_0x14 = uVar9;
     }
-    param_1->num_masks = param_1->num_masks - 1;
+    table->num_masks = table->num_masks - 1;
   }
   return 0;
 }
@@ -1134,14 +1131,14 @@ ps_mask_table_merge(PS_Mask_TableRec_ *param_1,int param_2,int param_3,FT_Memory
 
 // 1430E8370  psh_hint_snap_stem_side_delta  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:426)
 
-long __cdecl psh_hint_snap_stem_side_delta(long param_1,long param_2)
+long __cdecl psh_hint_snap_stem_side_delta(long pos,long len)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = (param_1 + 0x20U & 0xffffffc0) - param_1;
-  uVar1 = ((param_2 + 0x20 + param_1 & 0xffffffc0U) - param_1) - param_2;
+  uVar2 = (pos + 0x20U & 0xffffffc0) - pos;
+  uVar1 = ((len + 0x20 + pos & 0xffffffc0U) - pos) - len;
   if ((int)((uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f)) <=
       (int)((uVar1 ^ (int)uVar1 >> 0x1f) - ((int)uVar1 >> 0x1f))) {
     uVar1 = uVar2;
@@ -1153,7 +1150,7 @@ long __cdecl psh_hint_snap_stem_side_delta(long param_1,long param_2)
 // 1430E7F80  psh_hint_align  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:443)
 
 void __cdecl
-psh_hint_align(PSH_HintRec_ *param_1,PSH_GlobalsRec_ *param_2,int param_3,PSH_GlyphRec_ *param_4)
+psh_hint_align(PSH_HintRec_ *hint,PSH_GlobalsRec_ *globals,int dimension,PSH_GlyphRec_ *glyph)
 
 {
   int iVar1;
@@ -1171,43 +1168,43 @@ psh_hint_align(PSH_HintRec_ *param_1,PSH_GlobalsRec_ *param_2,int param_3,PSH_Gl
   int local_40;
   PSH_DimensionRec_ *local_38;
   
-  local_38 = param_2->dimension + param_3;
+  local_38 = globals->dimension + dimension;
   lVar4 = local_38->scale_mult;
   iVar5 = local_38->scale_delta;
-  if ((param_1->flags & 8) != 0) {
+  if ((hint->flags & 8) != 0) {
     return;
   }
-  lVar3 = FT_MulFix(param_1->org_pos,lVar4);
+  lVar3 = FT_MulFix(hint->org_pos,lVar4);
   uVar8 = lVar3 + iVar5;
-  lVar3 = FT_MulFix(param_1->org_len,lVar4);
+  lVar3 = FT_MulFix(hint->org_len,lVar4);
   local_58 = 0;
-  if (param_3 == 0) {
-    if (param_4->do_horz_hints == '\0') {
+  if (dimension == 0) {
+    if (glyph->do_horz_hints == '\0') {
 LAB_1430e8157:
-      param_1->flags = param_1->flags | 8;
-      param_1->cur_pos = uVar8;
-      param_1->cur_len = lVar3;
+      hint->flags = hint->flags | 8;
+      hint->cur_pos = uVar8;
+      hint->cur_len = lVar3;
       return;
     }
-    if (param_4->do_horz_snapping == '\0') goto LAB_1430e8020;
+    if (glyph->do_horz_snapping == '\0') goto LAB_1430e8020;
 LAB_1430e817a:
     bVar2 = true;
   }
   else {
-    if (param_3 == 1) {
-      if (param_4->do_vert_hints == '\0') goto LAB_1430e8157;
-      if (param_4->do_vert_snapping != '\0') goto LAB_1430e817a;
+    if (dimension == 1) {
+      if (glyph->do_vert_hints == '\0') goto LAB_1430e8157;
+      if (glyph->do_vert_snapping != '\0') goto LAB_1430e817a;
     }
 LAB_1430e8020:
     bVar2 = false;
   }
-  param_1->cur_len = lVar3;
+  hint->cur_len = lVar3;
   local_48._0_4_ = 0;
   local_48._4_4_ = 0;
   local_50 = 0;
   local_40 = 0;
-  if (param_3 == 1) {
-    psh_blues_snap_stem(&param_2->blues,param_1->org_len + param_1->org_pos,param_1->org_pos,
+  if (dimension == 1) {
+    psh_blues_snap_stem(&globals->blues,hint->org_len + hint->org_pos,hint->org_pos,
                         (PSH_AlignmentRec_ *)&local_48);
     local_50 = local_48._4_4_;
     local_58 = (int)local_48;
@@ -1215,28 +1212,28 @@ LAB_1430e8020:
   if (local_58 == 1) {
     iVar5 = local_50 - lVar3;
 LAB_1430e8207:
-    param_1->cur_pos = iVar5;
+    hint->cur_pos = iVar5;
   }
   else if (local_58 == 2) {
-    param_1->cur_pos = local_40;
+    hint->cur_pos = local_40;
   }
   else {
     if (local_58 != 3) {
-      local_48 = param_1->parent;
+      local_48 = hint->parent;
       iVar5 = lVar3 >> 1;
       if (local_48 != (PSH_HintRec_ *)0x0) {
         if ((local_48->flags & 8) == 0) {
-          psh_hint_align(local_48,param_2,param_3,param_4);
+          psh_hint_align(local_48,globals,dimension,glyph);
         }
         iVar6 = local_48->cur_len;
         iVar1 = local_48->cur_pos;
-        lVar4 = FT_MulFix(((param_1->org_len >> 1) + param_1->org_pos) -
+        lVar4 = FT_MulFix(((hint->org_len >> 1) + hint->org_pos) -
                           ((local_48->org_len >> 1) + local_48->org_pos),lVar4);
         uVar8 = lVar4 + (((iVar6 >> 1) + iVar1) - iVar5);
       }
-      param_1->cur_pos = uVar8;
-      param_1->cur_len = lVar3;
-      if (param_4->do_stem_adjust != '\0') {
+      hint->cur_pos = uVar8;
+      hint->cur_len = lVar3;
+      if (glyph->do_stem_adjust != '\0') {
         if (lVar3 < 0x41) {
           if (lVar3 < 0x20) {
             if (lVar3 < 1) {
@@ -1270,120 +1267,120 @@ LAB_1430e8207:
       }
       lVar4 = psh_hint_snap_stem_side_delta(uVar8,lVar3);
       iVar5 = lVar4 + uVar8;
-      param_1->cur_len = lVar3;
+      hint->cur_len = lVar3;
       goto LAB_1430e8207;
     }
-    param_1->cur_pos = local_40;
-    param_1->cur_len = local_50 - local_40;
+    hint->cur_pos = local_40;
+    hint->cur_len = local_50 - local_40;
   }
   uVar8 = 0x40;
   if (!bVar2) goto LAB_1430e8265;
-  if (0x3f < param_1->cur_len) {
-    uVar8 = param_1->cur_len + 0x20U & 0xffffffc0;
+  if (0x3f < hint->cur_len) {
+    uVar8 = hint->cur_len + 0x20U & 0xffffffc0;
   }
   if (local_58 == 1) {
     local_50 = local_50 - uVar8;
 LAB_1430e825f:
-    param_1->cur_pos = local_50;
+    hint->cur_pos = local_50;
   }
   else if (local_58 != 2) {
     if (local_58 == 3) goto LAB_1430e8265;
-    param_1->cur_len = uVar8;
+    hint->cur_len = uVar8;
     local_50 = (int)uVar8 >> 1;
     if ((uVar8 & 0x40) == 0) {
-      local_50 = (param_1->cur_pos + 0x20 + local_50 & 0xffffffc0U) - local_50;
+      local_50 = (hint->cur_pos + 0x20 + local_50 & 0xffffffc0U) - local_50;
     }
     else {
-      local_50 = ((local_50 + param_1->cur_pos & 0xffffffc0U) + 0x20) - local_50;
+      local_50 = ((local_50 + hint->cur_pos & 0xffffffc0U) + 0x20) - local_50;
     }
     goto LAB_1430e825f;
   }
-  param_1->cur_len = uVar8;
+  hint->cur_len = uVar8;
 LAB_1430e8265:
-  param_1->flags = param_1->flags | 8;
+  hint->flags = hint->flags | 8;
   return;
 }
 
 
 // 1430E5D40  ps_mask_table_merge_all  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:500)
 
-int __cdecl ps_mask_table_merge_all(PS_Mask_TableRec_ *param_1,FT_MemoryRec_ *param_2)
+int __cdecl ps_mask_table_merge_all(PS_Mask_TableRec_ *table,FT_MemoryRec_ *memory)
 
 {
   int iVar1;
+  int index1;
   int iVar2;
   int iVar3;
-  int iVar4;
-  int iVar5;
+  int index2;
   
-  iVar4 = 0;
-  iVar1 = param_1->num_masks - 1;
+  iVar3 = 0;
+  iVar1 = table->num_masks - 1;
   do {
     do {
-      iVar2 = iVar1;
-      if (iVar2 < 1) {
-        return iVar4;
+      index1 = iVar1;
+      if (index1 < 1) {
+        return iVar3;
       }
-      iVar1 = iVar2 + -1;
-      iVar5 = iVar1;
-    } while (iVar2 < 1);
+      iVar1 = index1 + -1;
+      index2 = iVar1;
+    } while (index1 < 1);
     do {
-      iVar3 = ps_mask_table_test_intersect(param_1,iVar2,iVar5);
-      if (iVar3 != 0) {
-        iVar4 = ps_mask_table_merge(param_1,iVar5,iVar2,param_2);
-        if (iVar4 != 0) {
-          return iVar4;
+      iVar2 = ps_mask_table_test_intersect(table,index1,index2);
+      if (iVar2 != 0) {
+        iVar3 = ps_mask_table_merge(table,index2,index1,memory);
+        if (iVar3 != 0) {
+          return iVar3;
         }
         break;
       }
-      iVar5 = iVar5 + -1;
-    } while (-1 < iVar5);
+      index2 = index2 + -1;
+    } while (-1 < index2);
   } while( true );
 }
 
 
 // 1430E66F0  psh_calc_max_height  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:530)
 
-short __cdecl psh_calc_max_height(uint param_1,short *param_2,short param_3)
+short __cdecl psh_calc_max_height(uint num,short *values,short cur_max)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  if (param_1 != 0) {
+  if (num != 0) {
     do {
-      if (param_3 < (short)(param_2[(int)uVar2 + 1] - param_2[uVar2])) {
-        param_3 = param_2[(int)uVar2 + 1] - param_2[uVar2];
+      if (cur_max < (short)(values[(int)uVar2 + 1] - values[uVar2])) {
+        cur_max = values[(int)uVar2 + 1] - values[uVar2];
       }
       uVar1 = (int)uVar2 + 2;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1);
+    } while (uVar1 < num);
   }
-  return param_3;
+  return cur_max;
 }
 
 
 // 1430E4CD0  ps_dimension_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:538)
 
-void __cdecl ps_dimension_done(PS_DimensionRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl ps_dimension_done(PS_DimensionRec_ *dimension,FT_MemoryRec_ *memory)
 
 {
-  ps_mask_table_done(&param_1->counters,param_2);
-  ps_mask_table_done(&param_1->masks,param_2);
-  ps_hint_table_done(&param_1->hints,param_2);
+  ps_mask_table_done(&dimension->counters,memory);
+  ps_mask_table_done(&dimension->masks,memory);
+  ps_hint_table_done(&dimension->hints,memory);
   return;
 }
 
 
 // 1430E4D70  ps_dimension_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:548)
 
-void __cdecl ps_dimension_init(PS_DimensionRec_ *param_1)
+void __cdecl ps_dimension_init(PS_DimensionRec_ *dimension)
 
 {
-  (param_1->hints).num_hints = 0;
-  (param_1->masks).num_masks = 0;
-  (param_1->counters).num_masks = 0;
+  (dimension->hints).num_hints = 0;
+  (dimension->masks).num_masks = 0;
+  (dimension->counters).num_masks = 0;
   return;
 }
 
@@ -1391,7 +1388,7 @@ void __cdecl ps_dimension_init(PS_DimensionRec_ *param_1)
 // 1430E65A0  psh_blues_snap_stem  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:552)
 
 void __cdecl
-psh_blues_snap_stem(PSH_BluesRec_ *param_1,int param_2,int param_3,PSH_AlignmentRec_ *param_4)
+psh_blues_snap_stem(PSH_BluesRec_ *blues,int stem_top,int stem_bot,PSH_AlignmentRec_ *alignment)
 
 {
   uchar uVar1;
@@ -1400,16 +1397,16 @@ psh_blues_snap_stem(PSH_BluesRec_ *param_1,int param_2,int param_3,PSH_Alignment
   PSH_Blue_ZoneRec_ *pPVar4;
   uint uVar5;
   
-  param_4->align = 0;
-  pPVar4 = (param_1->normal_top).zones;
-  uVar5 = (param_1->normal_top).count;
-  uVar1 = param_1->no_overshoots;
+  alignment->align = 0;
+  pPVar4 = (blues->normal_top).zones;
+  uVar5 = (blues->normal_top).count;
+  uVar1 = blues->no_overshoots;
   if (uVar5 != 0) {
-    while (iVar3 = param_2 - pPVar4->org_bottom, -param_1->blue_fuzz <= iVar3) {
-      if (param_2 <= pPVar4->org_top + param_1->blue_fuzz) {
-        if ((uVar1 != '\0') || (iVar3 <= param_1->blue_threshold)) {
-          param_4->align = 1;
-          param_4->align_top = pPVar4->cur_ref;
+    while (iVar3 = stem_top - pPVar4->org_bottom, -blues->blue_fuzz <= iVar3) {
+      if (stem_top <= pPVar4->org_top + blues->blue_fuzz) {
+        if ((uVar1 != '\0') || (iVar3 <= blues->blue_threshold)) {
+          alignment->align = 1;
+          alignment->align_top = pPVar4->cur_ref;
         }
         break;
       }
@@ -1418,16 +1415,16 @@ psh_blues_snap_stem(PSH_BluesRec_ *param_1,int param_2,int param_3,PSH_Alignment
       if (uVar5 == 0) break;
     }
   }
-  uVar5 = (param_1->normal_bottom).count;
-  piVar2 = &(param_1->normal_top).zones[(ulonglong)uVar5 + 0xf].org_delta;
+  uVar5 = (blues->normal_bottom).count;
+  piVar2 = &(blues->normal_top).zones[(ulonglong)uVar5 + 0xf].org_delta;
   if (uVar5 != 0) {
-    while (-param_1->blue_fuzz <= piVar2[2] - param_3) {
-      if (piVar2[3] - param_1->blue_fuzz <= param_3) {
-        if ((uVar1 == '\0') && (param_1->blue_threshold <= piVar2[2] - param_3)) {
+    while (-blues->blue_fuzz <= piVar2[2] - stem_bot) {
+      if (piVar2[3] - blues->blue_fuzz <= stem_bot) {
+        if ((uVar1 == '\0') && (blues->blue_threshold <= piVar2[2] - stem_bot)) {
           return;
         }
-        param_4->align = param_4->align | 2;
-        param_4->align_bot = piVar2[4];
+        alignment->align = alignment->align | 2;
+        alignment->align_bot = piVar2[4];
         return;
       }
       piVar2 = piVar2 + -8;
@@ -1443,14 +1440,14 @@ psh_blues_snap_stem(PSH_BluesRec_ *param_1,int param_2,int param_3,PSH_Alignment
 
 // 1430E4D50  ps_dimension_end_mask  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:584)
 
-void __cdecl ps_dimension_end_mask(PS_DimensionRec_ *param_1,uint param_2)
+void __cdecl ps_dimension_end_mask(PS_DimensionRec_ *dim,uint end_point)
 
 {
   uint uVar1;
   
-  uVar1 = (param_1->masks).num_masks;
+  uVar1 = (dim->masks).num_masks;
   if (uVar1 != 0) {
-    (param_1->masks).masks[(ulonglong)uVar1 - 1].end_point = param_2;
+    (dim->masks).masks[(ulonglong)uVar1 - 1].end_point = end_point;
   }
   return;
 }
@@ -1458,34 +1455,34 @@ void __cdecl ps_dimension_end_mask(PS_DimensionRec_ *param_1,uint param_2)
 
 // 1430E4D80  ps_dimension_reset_mask  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:604)
 
-int __cdecl ps_dimension_reset_mask(PS_DimensionRec_ *param_1,uint param_2,FT_MemoryRec_ *param_3)
+int __cdecl ps_dimension_reset_mask(PS_DimensionRec_ *dim,uint end_point,FT_MemoryRec_ *memory)
 
 {
   int iVar1;
   PS_MaskRec_ *local_res8 [4];
   
-  ps_dimension_end_mask(param_1,param_2);
-  iVar1 = ps_mask_table_alloc(&param_1->masks,param_3,local_res8);
+  ps_dimension_end_mask(dim,end_point);
+  iVar1 = ps_mask_table_alloc(&dim->masks,memory,local_res8);
   return iVar1;
 }
 
 
 // 1430E6840  psh_globals_destroy  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:620)
 
-void __cdecl psh_globals_destroy(PSH_GlobalsRec_ *param_1)
+void __cdecl psh_globals_destroy(PSH_GlobalsRec_ *globals)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
   
-  if (param_1 != (PSH_GlobalsRec_ *)0x0) {
-    pFVar1 = param_1->memory;
-    param_1->dimension[0].stdw.count = 0;
-    param_1->dimension[1].stdw.count = 0;
-    (param_1->blues).normal_top.count = 0;
-    (param_1->blues).normal_bottom.count = 0;
-    (param_1->blues).family_top.count = 0;
-    (param_1->blues).family_bottom.count = 0;
-    ft_mem_free(pFVar1,param_1);
+  if (globals != (PSH_GlobalsRec_ *)0x0) {
+    memory = globals->memory;
+    globals->dimension[0].stdw.count = 0;
+    globals->dimension[1].stdw.count = 0;
+    (globals->blues).normal_top.count = 0;
+    (globals->blues).normal_bottom.count = 0;
+    (globals->blues).family_top.count = 0;
+    (globals->blues).family_bottom.count = 0;
+    ft_mem_free(memory,globals);
     return;
   }
   return;
@@ -1496,15 +1493,15 @@ void __cdecl psh_globals_destroy(PSH_GlobalsRec_ *param_1)
 
 int __cdecl
 ps_dimension_set_mask_bits
-          (PS_DimensionRec_ *param_1,uchar *param_2,uint param_3,uint param_4,uint param_5,
-          FT_MemoryRec_ *param_6)
+          (PS_DimensionRec_ *dim,uchar *source,uint source_pos,uint source_bits,uint end_point,
+          FT_MemoryRec_ *memory)
 
 {
   int iVar1;
   
-  iVar1 = ps_dimension_reset_mask(param_1,param_5,param_6);
+  iVar1 = ps_dimension_reset_mask(dim,end_point,memory);
   if (iVar1 == 0) {
-    iVar1 = ps_mask_table_set_bits(&param_1->masks,param_2,param_3,param_4,param_6);
+    iVar1 = ps_mask_table_set_bits(&dim->masks,source,source_pos,source_bits,memory);
   }
   return iVar1;
 }
@@ -1514,8 +1511,7 @@ ps_dimension_set_mask_bits
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl
-psh_globals_new(FT_MemoryRec_ *param_1,PS_PrivateRec_ *param_2,PSH_GlobalsRec_ **param_3)
+int __cdecl psh_globals_new(FT_MemoryRec_ *memory,PS_PrivateRec_ *priv,PSH_GlobalsRec_ **aglobals)
 
 {
   short sVar1;
@@ -1526,14 +1522,14 @@ psh_globals_new(FT_MemoryRec_ *param_1,PS_PrivateRec_ *param_2,PSH_GlobalsRec_ *
   uint uVar6;
   int local_res18 [2];
   
-  pPVar3 = ft_mem_alloc(param_1,0x9c8,local_res18);
+  pPVar3 = ft_mem_alloc(memory,0x9c8,local_res18);
   if (local_res18[0] == 0) {
-    pPVar3->memory = param_1;
-    pPVar3->dimension[1].stdw.widths[0].org = (uint)param_2->standard_width[0];
+    pPVar3->memory = memory;
+    pPVar3->dimension[1].stdw.widths[0].org = (uint)priv->standard_width[0];
     pPVar4 = pPVar3->dimension[1].stdw.widths;
-    uVar6 = (uint)param_2->num_snap_widths;
-    psVar5 = param_2->snap_widths;
-    if (param_2->num_snap_widths != 0) {
+    uVar6 = (uint)priv->num_snap_widths;
+    psVar5 = priv->snap_widths;
+    if (priv->num_snap_widths != 0) {
       do {
         pPVar4 = pPVar4 + 1;
         sVar1 = *psVar5;
@@ -1542,12 +1538,12 @@ psh_globals_new(FT_MemoryRec_ *param_1,PS_PrivateRec_ *param_2,PSH_GlobalsRec_ *
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    psVar5 = param_2->snap_heights;
-    pPVar3->dimension[1].stdw.count = param_2->num_snap_widths + 1;
-    pPVar3->dimension[0].stdw.widths[0].org = (uint)param_2->standard_height[0];
+    psVar5 = priv->snap_heights;
+    pPVar3->dimension[1].stdw.count = priv->num_snap_widths + 1;
+    pPVar3->dimension[0].stdw.widths[0].org = (uint)priv->standard_height[0];
     pPVar4 = pPVar3->dimension[0].stdw.widths;
-    uVar6 = (uint)param_2->num_snap_heights;
-    if (param_2->num_snap_heights != 0) {
+    uVar6 = (uint)priv->num_snap_heights;
+    if (priv->num_snap_heights != 0) {
       do {
         pPVar4 = pPVar4 + 1;
         sVar1 = *psVar5;
@@ -1556,30 +1552,29 @@ psh_globals_new(FT_MemoryRec_ *param_1,PS_PrivateRec_ *param_2,PSH_GlobalsRec_ *
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    pPVar3->dimension[0].stdw.count = param_2->num_snap_heights + 1;
-    psh_blues_set_zones(&pPVar3->blues,(uint)param_2->num_blue_values,param_2->blue_values,
-                        (uint)param_2->num_other_blues,param_2->other_blues,param_2->blue_fuzz,0);
-    psh_blues_set_zones(&pPVar3->blues,(uint)param_2->num_family_blues,param_2->family_blues,
-                        (uint)param_2->num_family_other_blues,param_2->family_other_blues,
-                        param_2->blue_fuzz,1);
-    sVar1 = psh_calc_max_height((uint)param_2->num_blue_values,param_2->blue_values,1);
-    sVar1 = psh_calc_max_height((uint)param_2->num_other_blues,param_2->other_blues,sVar1);
-    sVar1 = psh_calc_max_height((uint)param_2->num_family_blues,param_2->family_blues,sVar1);
-    sVar1 = psh_calc_max_height((uint)param_2->num_family_other_blues,param_2->family_other_blues,
-                                sVar1);
+    pPVar3->dimension[0].stdw.count = priv->num_snap_heights + 1;
+    psh_blues_set_zones(&pPVar3->blues,(uint)priv->num_blue_values,priv->blue_values,
+                        (uint)priv->num_other_blues,priv->other_blues,priv->blue_fuzz,0);
+    psh_blues_set_zones(&pPVar3->blues,(uint)priv->num_family_blues,priv->family_blues,
+                        (uint)priv->num_family_other_blues,priv->family_other_blues,priv->blue_fuzz,
+                        1);
+    sVar1 = psh_calc_max_height((uint)priv->num_blue_values,priv->blue_values,1);
+    sVar1 = psh_calc_max_height((uint)priv->num_other_blues,priv->other_blues,sVar1);
+    sVar1 = psh_calc_max_height((uint)priv->num_family_blues,priv->family_blues,sVar1);
+    sVar1 = psh_calc_max_height((uint)priv->num_family_other_blues,priv->family_other_blues,sVar1);
     lVar2 = FT_DivFix(1000,(int)sVar1);
-    if (param_2->blue_scale < lVar2) {
-      lVar2 = param_2->blue_scale;
+    if (priv->blue_scale < lVar2) {
+      lVar2 = priv->blue_scale;
     }
     (pPVar3->blues).blue_scale = lVar2;
-    (pPVar3->blues).blue_shift = param_2->blue_shift;
-    (pPVar3->blues).blue_fuzz = param_2->blue_fuzz;
+    (pPVar3->blues).blue_shift = priv->blue_shift;
+    (pPVar3->blues).blue_fuzz = priv->blue_fuzz;
     pPVar3->dimension[0].scale_mult = 0;
     pPVar3->dimension[0].scale_delta = 0;
     pPVar3->dimension[1].scale_mult = 0;
     pPVar3->dimension[1].scale_delta = 0;
   }
-  *param_3 = pPVar3;
+  *aglobals = pPVar3;
   return local_res18[0];
 }
 
@@ -1587,53 +1582,51 @@ psh_globals_new(FT_MemoryRec_ *param_1,PS_PrivateRec_ *param_2,PSH_GlobalsRec_ *
 // 1430E4BA0  ps_dimension_add_t1stem  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:649)
 
 int __cdecl
-ps_dimension_add_t1stem
-          (PS_DimensionRec_ *param_1,int param_2,int param_3,FT_MemoryRec_ *param_4,int *param_5)
+ps_dimension_add_t1stem(PS_DimensionRec_ *dim,int pos,int len,FT_MemoryRec_ *memory,int *aindex)
 
 {
   uint uVar1;
   int *piVar2;
   int iVar3;
-  uint uVar4;
-  int iVar5;
+  uint idx;
+  int iVar4;
   
-  piVar2 = param_5;
-  uVar4 = 0;
-  iVar5 = 0;
-  if (param_3 < 0) {
-    iVar5 = 1;
-    if (param_3 == -0x15) {
-      iVar5 = 3;
-      param_2 = param_2 + -0x15;
+  piVar2 = aindex;
+  idx = 0;
+  iVar4 = 0;
+  if (len < 0) {
+    iVar4 = 1;
+    if (len == -0x15) {
+      iVar4 = 3;
+      pos = pos + -0x15;
     }
-    param_3 = 0;
+    len = 0;
   }
-  if (param_5 != (int *)0x0) {
-    *param_5 = -1;
+  if (aindex != (int *)0x0) {
+    *aindex = -1;
   }
-  uVar1 = (param_1->hints).num_hints;
-  param_5 = &((param_1->hints).hints)->pos;
+  uVar1 = (dim->hints).num_hints;
+  aindex = &((dim->hints).hints)->pos;
   if (uVar1 != 0) {
     do {
-      if ((((PS_HintRec_ *)param_5)->pos == param_2) && (((PS_HintRec_ *)param_5)->len == param_3))
-      {
-        if (uVar4 < uVar1) goto LAB_1430e4c42;
+      if ((((PS_HintRec_ *)aindex)->pos == pos) && (((PS_HintRec_ *)aindex)->len == len)) {
+        if (idx < uVar1) goto LAB_1430e4c42;
         break;
       }
-      param_5 = (int *)((longlong)param_5 + 0xc);
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < uVar1);
+      aindex = (int *)((longlong)aindex + 0xc);
+      idx = idx + 1;
+    } while (idx < uVar1);
   }
-  iVar3 = ps_hint_table_alloc(&param_1->hints,param_4,(PS_HintRec_ **)&param_5);
+  iVar3 = ps_hint_table_alloc(&dim->hints,memory,(PS_HintRec_ **)&aindex);
   if (iVar3 == 0) {
-    *param_5 = param_2;
-    param_5[1] = param_3;
-    param_5[2] = iVar5;
+    *aindex = pos;
+    aindex[1] = len;
+    aindex[2] = iVar4;
 LAB_1430e4c42:
-    iVar3 = ps_mask_table_last(&param_1->masks,param_4,(PS_MaskRec_ **)&param_5);
-    if (((iVar3 == 0) && (iVar3 = ps_mask_set_bit((PS_MaskRec_ *)param_5,uVar4,param_4), iVar3 == 0)
-        ) && (piVar2 != (int *)0x0)) {
-      *piVar2 = uVar4;
+    iVar3 = ps_mask_table_last(&dim->masks,memory,(PS_MaskRec_ **)&aindex);
+    if (((iVar3 == 0) && (iVar3 = ps_mask_set_bit((PS_MaskRec_ *)aindex,idx,memory), iVar3 == 0)) &&
+       (piVar2 != (int *)0x0)) {
+      *piVar2 = idx;
     }
   }
   return iVar3;
@@ -1643,31 +1636,30 @@ LAB_1430e4c42:
 // 1430E4A90  ps_dimension_add_counter  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:720)
 
 int __cdecl
-ps_dimension_add_counter
-          (PS_DimensionRec_ *param_1,int param_2,int param_3,int param_4,FT_MemoryRec_ *param_5)
+ps_dimension_add_counter(PS_DimensionRec_ *dim,int hint1,int hint2,int hint3,FT_MemoryRec_ *memory)
 
 {
   int iVar1;
   PS_MaskRec_ *pPVar2;
-  PS_Mask_TableRec_ *pPVar3;
-  uint uVar4;
+  PS_Mask_TableRec_ *table;
+  uint uVar3;
   PS_MaskRec_ *local_res8;
   
-  uVar4 = (param_1->counters).num_masks;
-  pPVar2 = (param_1->counters).masks;
-  pPVar3 = &param_1->counters;
+  uVar3 = (dim->counters).num_masks;
+  pPVar2 = (dim->counters).masks;
+  table = &dim->counters;
   local_res8 = pPVar2;
-  while ((((uVar4 != 0 && (iVar1 = ps_mask_test_bit(pPVar2,param_2), iVar1 == 0)) &&
-          (iVar1 = ps_mask_test_bit(pPVar2,param_3), iVar1 == 0)) &&
-         (iVar1 = ps_mask_test_bit(pPVar2,param_4), iVar1 == 0))) {
+  while ((((uVar3 != 0 && (iVar1 = ps_mask_test_bit(pPVar2,hint1), iVar1 == 0)) &&
+          (iVar1 = ps_mask_test_bit(pPVar2,hint2), iVar1 == 0)) &&
+         (iVar1 = ps_mask_test_bit(pPVar2,hint3), iVar1 == 0))) {
     pPVar2 = pPVar2 + 1;
-    uVar4 = uVar4 - 1;
+    uVar3 = uVar3 - 1;
   }
   local_res8 = pPVar2;
-  if (((uVar4 != 0) || (iVar1 = ps_mask_table_alloc(pPVar3,param_5,&local_res8), iVar1 == 0)) &&
-     ((pPVar2 = local_res8, iVar1 = ps_mask_set_bit(local_res8,param_2,param_5), iVar1 == 0 &&
-      (iVar1 = ps_mask_set_bit(pPVar2,param_3,param_5), iVar1 == 0)))) {
-    iVar1 = ps_mask_set_bit(pPVar2,param_4,param_5);
+  if (((uVar3 != 0) || (iVar1 = ps_mask_table_alloc(table,memory,&local_res8), iVar1 == 0)) &&
+     ((pPVar2 = local_res8, iVar1 = ps_mask_set_bit(local_res8,hint1,memory), iVar1 == 0 &&
+      (iVar1 = ps_mask_set_bit(pPVar2,hint2,memory), iVar1 == 0)))) {
+    iVar1 = ps_mask_set_bit(pPVar2,hint3,memory);
   }
   return iVar1;
 }
@@ -1676,21 +1668,21 @@ ps_dimension_add_counter
 // 1430E6C10  psh_globals_set_scale  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:759)
 
 int __cdecl
-psh_globals_set_scale(PSH_GlobalsRec_ *param_1,long param_2,long param_3,long param_4,long param_5)
+psh_globals_set_scale(PSH_GlobalsRec_ *globals,long x_scale,long y_scale,long x_delta,long y_delta)
 
 {
-  if ((param_2 != param_1->dimension[0].scale_mult) ||
-     (param_4 != param_1->dimension[0].scale_delta)) {
-    param_1->dimension[0].scale_mult = param_2;
-    param_1->dimension[0].scale_delta = param_4;
-    psh_globals_scale_widths(param_1,0);
+  if ((x_scale != globals->dimension[0].scale_mult) ||
+     (x_delta != globals->dimension[0].scale_delta)) {
+    globals->dimension[0].scale_mult = x_scale;
+    globals->dimension[0].scale_delta = x_delta;
+    psh_globals_scale_widths(globals,0);
   }
-  if ((param_3 != param_1->dimension[1].scale_mult) ||
-     (param_5 != param_1->dimension[1].scale_delta)) {
-    param_1->dimension[1].scale_mult = param_3;
-    param_1->dimension[1].scale_delta = param_5;
-    psh_globals_scale_widths(param_1,1);
-    psh_blues_scale_zones(&param_1->blues,param_3,param_5);
+  if ((y_scale != globals->dimension[1].scale_mult) ||
+     (y_delta != globals->dimension[1].scale_delta)) {
+    globals->dimension[1].scale_mult = y_scale;
+    globals->dimension[1].scale_delta = y_delta;
+    psh_globals_scale_widths(globals,1);
+    psh_blues_scale_zones(&globals->blues,y_scale,y_delta);
   }
   return 0;
 }
@@ -1698,94 +1690,93 @@ psh_globals_set_scale(PSH_GlobalsRec_ *param_1,long param_2,long param_3,long pa
 
 // 1430E4D20  ps_dimension_end  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:767)
 
-int __cdecl ps_dimension_end(PS_DimensionRec_ *param_1,uint param_2,FT_MemoryRec_ *param_3)
+int __cdecl ps_dimension_end(PS_DimensionRec_ *dim,uint end_point,FT_MemoryRec_ *memory)
 
 {
   int iVar1;
   
-  ps_dimension_end_mask(param_1,param_2);
-  iVar1 = ps_mask_table_merge_all(&param_1->counters,param_3);
+  ps_dimension_end_mask(dim,end_point);
+  iVar1 = ps_mask_table_merge_all(&dim->counters,memory);
   return iVar1;
 }
 
 
 // 1430E52B0  ps_hints_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:788)
 
-void __cdecl ps_hints_done(PS_HintsRec_ *param_1)
+void __cdecl ps_hints_done(PS_HintsRec_ *hints)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
   
-  pFVar1 = param_1->memory;
-  ps_dimension_done(param_1->dimension,pFVar1);
-  ps_dimension_done(param_1->dimension + 1,pFVar1);
-  param_1->error = 0;
-  param_1->memory = (FT_MemoryRec_ *)0x0;
+  memory = hints->memory;
+  ps_dimension_done(hints->dimension,memory);
+  ps_dimension_done(hints->dimension + 1,memory);
+  hints->error = 0;
+  hints->memory = (FT_MemoryRec_ *)0x0;
   return;
 }
 
 
 // 1430E6890  psh_globals_funcs_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshglob.c:790)
 
-void __cdecl psh_globals_funcs_init(PSH_Globals_FuncsRec_ *param_1)
+void __cdecl psh_globals_funcs_init(PSH_Globals_FuncsRec_ *funcs)
 
 {
-  param_1->create = psh_globals_new;
-  param_1->set_scale = psh_globals_set_scale;
-  param_1->destroy = psh_globals_destroy;
+  funcs->create = psh_globals_new;
+  funcs->set_scale = psh_globals_set_scale;
+  funcs->destroy = psh_globals_destroy;
   return;
 }
 
 
 // 1430E5300  ps_hints_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:803)
 
-int __cdecl ps_hints_init(PS_HintsRec_ *param_1,FT_MemoryRec_ *param_2)
+int __cdecl ps_hints_init(PS_HintsRec_ *hints,FT_MemoryRec_ *memory)
 
 {
-  memset(param_1,0,0x78);
-  param_1->memory = param_2;
+  memset(hints,0,0x78);
+  hints->memory = memory;
   return 0;
 }
 
 
 // 1430E5340  ps_hints_open  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:814)
 
-void __cdecl ps_hints_open(PS_HintsRec_ *param_1,PS_Hint_Type_ param_2)
+void __cdecl ps_hints_open(PS_HintsRec_ *hints,PS_Hint_Type_ hint_type)
 
 {
-  param_1->hint_type = param_2;
-  if (param_2 - PS_HINT_TYPE_1 < 2) {
-    param_1->error = 0;
-    ps_dimension_init(param_1->dimension);
-    ps_dimension_init(param_1->dimension + 1);
+  hints->hint_type = hint_type;
+  if (hint_type - PS_HINT_TYPE_1 < 2) {
+    hints->error = 0;
+    ps_dimension_init(hints->dimension);
+    ps_dimension_init(hints->dimension + 1);
     return;
   }
-  param_1->error = 6;
+  hints->error = 6;
   return;
 }
 
 
 // 1430E5390  ps_hints_stem  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:842)
 
-void __cdecl ps_hints_stem(PS_HintsRec_ *param_1,int param_2,uint param_3,long *param_4)
+void __cdecl ps_hints_stem(PS_HintsRec_ *hints,int dimension,uint count,long *stems)
 
 {
   int iVar1;
   
-  if (param_1->error == 0) {
-    if (1 < (uint)param_2) {
-      param_2 = (int)(param_2 != 0);
+  if (hints->error == 0) {
+    if (1 < (uint)dimension) {
+      dimension = (int)(dimension != 0);
     }
-    if (param_1->hint_type - PS_HINT_TYPE_1 < 2) {
-      for (; param_3 != 0; param_3 = param_3 - 1) {
+    if (hints->hint_type - PS_HINT_TYPE_1 < 2) {
+      for (; count != 0; count = count - 1) {
         iVar1 = ps_dimension_add_t1stem
-                          (param_1->dimension + param_2,*param_4,param_4[1],param_1->memory,
-                           (int *)0x0);
+                          (hints->dimension + dimension,*stems,stems[1],hints->memory,(int *)0x0);
         if (iVar1 != 0) {
-          param_1->error = iVar1;
+          hints->error = iVar1;
           return;
         }
-        param_4 = param_4 + 2;
+        stems = stems + 2;
       }
     }
   }
@@ -1797,16 +1788,16 @@ void __cdecl ps_hints_stem(PS_HintsRec_ *param_1,int param_2,uint param_3,long *
 
 void __cdecl
 psh_hint_table_align_hints
-          (PSH_Hint_TableRec_ *param_1,PSH_GlobalsRec_ *param_2,int param_3,PSH_GlyphRec_ *param_4)
+          (PSH_Hint_TableRec_ *table,PSH_GlobalsRec_ *globals,int dimension,PSH_GlyphRec_ *glyph)
 
 {
   uint uVar1;
-  PSH_HintRec_ *pPVar2;
+  PSH_HintRec_ *hint;
   
-  pPVar2 = param_1->hints;
-  for (uVar1 = param_1->max_hints; uVar1 != 0; uVar1 = uVar1 - 1) {
-    psh_hint_align(pPVar2,param_2,param_3,param_4);
-    pPVar2 = pPVar2 + 1;
+  hint = table->hints;
+  for (uVar1 = table->max_hints; uVar1 != 0; uVar1 = uVar1 - 1) {
+    psh_hint_align(hint,globals,dimension,glyph);
+    hint = hint + 1;
   }
   return;
 }
@@ -1814,44 +1805,44 @@ psh_hint_table_align_hints
 
 // 1430E54F0  ps_hints_t1stem3  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:897)
 
-void __cdecl ps_hints_t1stem3(PS_HintsRec_ *param_1,int param_2,long *param_3)
+void __cdecl ps_hints_t1stem3(PS_HintsRec_ *hints,int dimension,long *stems)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
+  long lVar1;
   long lVar2;
-  long lVar3;
+  int iVar3;
   int iVar4;
-  int iVar5;
   int local_28 [4];
   
-  if (param_1->error == 0) {
-    iVar5 = 0;
-    pFVar1 = param_1->memory;
-    if (1 < (uint)param_2) {
-      param_2 = (int)(param_2 != 0);
+  if (hints->error == 0) {
+    iVar4 = 0;
+    memory = hints->memory;
+    if (1 < (uint)dimension) {
+      dimension = (int)(dimension != 0);
     }
-    if (param_1->hint_type == PS_HINT_TYPE_1) {
+    if (hints->hint_type == PS_HINT_TYPE_1) {
       do {
-        lVar2 = FT_RoundFix(param_3[1]);
-        lVar3 = FT_RoundFix(*param_3);
-        iVar4 = ps_dimension_add_t1stem
-                          (param_1->dimension + param_2,lVar3 >> 0x10,lVar2 >> 0x10,pFVar1,
-                           local_28 + iVar5);
-        if (iVar4 != 0) goto LAB_1430e55c9;
-        iVar5 = iVar5 + 1;
-        param_3 = param_3 + 2;
-      } while (iVar5 < 3);
-      iVar4 = ps_dimension_add_counter
-                        (param_1->dimension + param_2,local_28[0],local_28[1],local_28[2],pFVar1);
-      if (iVar4 == 0) {
+        lVar1 = FT_RoundFix(stems[1]);
+        lVar2 = FT_RoundFix(*stems);
+        iVar3 = ps_dimension_add_t1stem
+                          (hints->dimension + dimension,lVar2 >> 0x10,lVar1 >> 0x10,memory,
+                           local_28 + iVar4);
+        if (iVar3 != 0) goto LAB_1430e55c9;
+        iVar4 = iVar4 + 1;
+        stems = stems + 2;
+      } while (iVar4 < 3);
+      iVar3 = ps_dimension_add_counter
+                        (hints->dimension + dimension,local_28[0],local_28[1],local_28[2],memory);
+      if (iVar3 == 0) {
         return;
       }
     }
     else {
-      iVar4 = 6;
+      iVar3 = 6;
     }
 LAB_1430e55c9:
-    param_1->error = iVar4;
+    hints->error = iVar3;
   }
   return;
 }
@@ -1859,29 +1850,29 @@ LAB_1430e55c9:
 
 // 1430E5460  ps_hints_t1reset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:959)
 
-void __cdecl ps_hints_t1reset(PS_HintsRec_ *param_1,uint param_2)
+void __cdecl ps_hints_t1reset(PS_HintsRec_ *hints,uint end_point)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
+  FT_MemoryRec_ *memory;
+  int iVar1;
   
-  if (param_1->error == 0) {
-    pFVar1 = param_1->memory;
-    if (param_1->hint_type == PS_HINT_TYPE_1) {
-      iVar2 = ps_dimension_reset_mask(param_1->dimension,param_2,pFVar1);
-      if (iVar2 == 0) {
-        iVar2 = ps_dimension_reset_mask(param_1->dimension + 1,param_2,pFVar1);
-        if (iVar2 == 0) {
+  if (hints->error == 0) {
+    memory = hints->memory;
+    if (hints->hint_type == PS_HINT_TYPE_1) {
+      iVar1 = ps_dimension_reset_mask(hints->dimension,end_point,memory);
+      if (iVar1 == 0) {
+        iVar1 = ps_dimension_reset_mask(hints->dimension + 1,end_point,memory);
+        if (iVar1 == 0) {
           return;
         }
-        param_1->error = iVar2;
+        hints->error = iVar1;
         return;
       }
     }
     else {
-      iVar2 = 6;
+      iVar1 = 6;
     }
-    param_1->error = iVar2;
+    hints->error = iVar1;
   }
   return;
 }
@@ -1889,24 +1880,26 @@ void __cdecl ps_hints_t1reset(PS_HintsRec_ *param_1,uint param_2)
 
 // 1430E5700  ps_hints_t2mask  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1000)
 
-void __cdecl ps_hints_t2mask(PS_HintsRec_ *param_1,uint param_2,uint param_3,uchar *param_4)
+void __cdecl ps_hints_t2mask(PS_HintsRec_ *hints,uint end_point,uint bit_count,uchar *bytes)
 
 {
-  uint uVar1;
-  uint uVar2;
-  FT_MemoryRec_ *pFVar3;
-  int iVar4;
+  uint source_bits;
+  uint source_pos;
+  FT_MemoryRec_ *memory;
+  int iVar1;
   
-  if (param_1->error == 0) {
-    uVar1 = param_1->dimension[0].hints.num_hints;
-    uVar2 = param_1->dimension[1].hints.num_hints;
-    pFVar3 = param_1->memory;
-    if ((param_3 == uVar2 + uVar1) &&
-       ((iVar4 = ps_dimension_set_mask_bits(param_1->dimension,param_4,uVar2,uVar1,param_2,pFVar3),
-        iVar4 != 0 ||
-        (iVar4 = ps_dimension_set_mask_bits(param_1->dimension + 1,param_4,0,uVar2,param_2,pFVar3),
-        iVar4 != 0)))) {
-      param_1->error = iVar4;
+  if (hints->error == 0) {
+    source_bits = hints->dimension[0].hints.num_hints;
+    source_pos = hints->dimension[1].hints.num_hints;
+    memory = hints->memory;
+    if ((bit_count == source_pos + source_bits) &&
+       ((iVar1 = ps_dimension_set_mask_bits
+                           (hints->dimension,bytes,source_pos,source_bits,end_point,memory),
+        iVar1 != 0 ||
+        (iVar1 = ps_dimension_set_mask_bits
+                           (hints->dimension + 1,bytes,0,source_pos,end_point,memory), iVar1 != 0)))
+       ) {
+      hints->error = iVar1;
     }
   }
   return;
@@ -1915,7 +1908,7 @@ void __cdecl ps_hints_t2mask(PS_HintsRec_ *param_1,uint param_2,uint param_3,uch
 
 // 1430E6E40  psh_glyph_compute_inflections  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1031)
 
-void __cdecl psh_glyph_compute_inflections(PSH_GlyphRec_ *param_1)
+void __cdecl psh_glyph_compute_inflections(PSH_GlyphRec_ *glyph)
 
 {
   PSH_PointRec_ *pPVar1;
@@ -1926,34 +1919,34 @@ void __cdecl psh_glyph_compute_inflections(PSH_GlyphRec_ *param_1)
   PSH_PointRec_ *pPVar6;
   PSH_PointRec_ *pPVar7;
   PSH_PointRec_ *pPVar8;
-  long lVar9;
-  long lVar10;
-  int iVar11;
+  long out_y;
+  long out_x;
+  int iVar9;
   uint local_res10;
   uint local_res18;
   
   local_res10 = 0;
-  if (param_1->num_contours != 0) {
+  if (glyph->num_contours != 0) {
     do {
       bVar2 = false;
-      if (3 < param_1->contours[local_res10].count) {
-        pPVar8 = param_1->contours[local_res10].start;
+      if (3 < glyph->contours[local_res10].count) {
+        pPVar8 = glyph->contours[local_res10].start;
         pPVar7 = pPVar8;
         do {
           pPVar7 = pPVar7->next;
           if (pPVar7 == pPVar8) goto LAB_1430e6fcb;
           iVar3 = pPVar7->org_u - pPVar8->org_u;
-          iVar11 = pPVar7->org_v - pPVar8->org_v;
+          iVar9 = pPVar7->org_v - pPVar8->org_v;
           pPVar1 = pPVar8;
-        } while ((iVar3 == 0) && (iVar11 == 0));
+        } while ((iVar3 == 0) && (iVar9 == 0));
         do {
           pPVar5 = pPVar1;
           pPVar1 = pPVar5->prev;
           if (pPVar1 == pPVar8) goto LAB_1430e6fcb;
-          lVar10 = pPVar5->org_u - pPVar1->org_u;
-          lVar9 = pPVar5->org_v - pPVar1->org_v;
-        } while (((lVar10 == 0) && (lVar9 == 0)) ||
-                (local_res18 = ft_corner_orientation(iVar3,iVar11,lVar10,lVar9), pPVar6 = pPVar5,
+          out_x = pPVar5->org_u - pPVar1->org_u;
+          out_y = pPVar5->org_v - pPVar1->org_v;
+        } while (((out_x == 0) && (out_y == 0)) ||
+                (local_res18 = ft_corner_orientation(iVar3,iVar9,out_x,out_y), pPVar6 = pPVar5,
                 local_res18 == 0));
         do {
           do {
@@ -1962,10 +1955,10 @@ void __cdecl psh_glyph_compute_inflections(PSH_GlyphRec_ *param_1)
             if (pPVar7 == pPVar5) {
               bVar2 = true;
             }
-            iVar11 = pPVar7->org_u - pPVar8->org_u;
+            iVar9 = pPVar7->org_u - pPVar8->org_u;
             iVar3 = pPVar7->org_v - pPVar8->org_v;
-          } while (((iVar11 == 0) && (iVar3 == 0)) ||
-                  (uVar4 = ft_corner_orientation(lVar10,lVar9,iVar11,iVar3), uVar4 == 0));
+          } while (((iVar9 == 0) && (iVar3 == 0)) ||
+                  (uVar4 = ft_corner_orientation(out_x,out_y,iVar9,iVar3), uVar4 == 0));
           if ((int)(uVar4 ^ local_res18) < 0) {
             do {
               pPVar6->flags = pPVar6->flags | 4;
@@ -1974,14 +1967,14 @@ void __cdecl psh_glyph_compute_inflections(PSH_GlyphRec_ *param_1)
             pPVar6->flags = pPVar6->flags | 4;
           }
           local_res18 = uVar4;
-          lVar10 = iVar11;
-          lVar9 = iVar3;
+          out_x = iVar9;
+          out_y = iVar3;
           pPVar6 = pPVar8;
         } while (!bVar2);
       }
 LAB_1430e6fcb:
       local_res10 = local_res10 + 1;
-    } while (local_res10 < param_1->num_contours);
+    } while (local_res10 < glyph->num_contours);
   }
   return;
 }
@@ -1989,23 +1982,25 @@ LAB_1430e6fcb:
 
 // 1430E5630  ps_hints_t2counter  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1045)
 
-void __cdecl ps_hints_t2counter(PS_HintsRec_ *param_1,uint param_2,uchar *param_3)
+void __cdecl ps_hints_t2counter(PS_HintsRec_ *hints,uint bit_count,uchar *bytes)
 
 {
-  uint uVar1;
-  uint uVar2;
-  FT_MemoryRec_ *pFVar3;
-  int iVar4;
+  uint source_bits;
+  uint source_bits_00;
+  FT_MemoryRec_ *memory;
+  int iVar1;
   
-  if (param_1->error == 0) {
-    uVar1 = param_1->dimension[1].hints.num_hints;
-    uVar2 = param_1->dimension[0].hints.num_hints;
-    pFVar3 = param_1->memory;
-    if ((param_2 == uVar1 + uVar2) &&
-       ((iVar4 = ps_dimension_set_mask_bits(param_1->dimension,param_3,0,uVar2,0,pFVar3), iVar4 != 0
-        || (iVar4 = ps_dimension_set_mask_bits(param_1->dimension + 1,param_3,uVar2,uVar1,0,pFVar3),
-           iVar4 != 0)))) {
-      param_1->error = iVar4;
+  if (hints->error == 0) {
+    source_bits = hints->dimension[1].hints.num_hints;
+    source_bits_00 = hints->dimension[0].hints.num_hints;
+    memory = hints->memory;
+    if ((bit_count == source_bits + source_bits_00) &&
+       ((iVar1 = ps_dimension_set_mask_bits(hints->dimension,bytes,0,source_bits_00,0,memory),
+        iVar1 != 0 ||
+        (iVar1 = ps_dimension_set_mask_bits
+                           (hints->dimension + 1,bytes,source_bits_00,source_bits,0,memory),
+        iVar1 != 0)))) {
+      hints->error = iVar1;
     }
   }
   return;
@@ -2014,109 +2009,109 @@ void __cdecl ps_hints_t2counter(PS_HintsRec_ *param_1,uint param_2,uchar *param_
 
 // 1430E5250  ps_hints_close  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1090)
 
-int __cdecl ps_hints_close(PS_HintsRec_ *param_1,uint param_2)
+int __cdecl ps_hints_close(PS_HintsRec_ *hints,uint end_point)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
+  FT_MemoryRec_ *memory;
+  int iVar1;
   
-  iVar2 = param_1->error;
-  if (iVar2 == 0) {
-    pFVar1 = param_1->memory;
-    iVar2 = ps_dimension_end(param_1->dimension,param_2,pFVar1);
-    if (iVar2 == 0) {
-      iVar2 = ps_dimension_end(param_1->dimension + 1,param_2,pFVar1);
+  iVar1 = hints->error;
+  if (iVar1 == 0) {
+    memory = hints->memory;
+    iVar1 = ps_dimension_end(hints->dimension,end_point,memory);
+    if (iVar1 == 0) {
+      iVar1 = ps_dimension_end(hints->dimension + 1,end_point,memory);
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1430E8C40  t1_hints_open  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1126)
 
-void __cdecl t1_hints_open(T1_HintsRec_ *param_1)
+void __cdecl t1_hints_open(T1_HintsRec_ *hints)
 
 {
-  ps_hints_open((PS_HintsRec_ *)param_1,PS_HINT_TYPE_1);
+  ps_hints_open((PS_HintsRec_ *)hints,PS_HINT_TYPE_1);
   return;
 }
 
 
 // 1430E8C50  t1_hints_stem  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1134)
 
-void __cdecl t1_hints_stem(T1_HintsRec_ *param_1,int param_2,long *param_3)
+void __cdecl t1_hints_stem(T1_HintsRec_ *hints,int dimension,long *coords)
 
 {
   long lVar1;
   int local_res18;
   int local_res1c;
   
-  lVar1 = FT_RoundFix(*param_3);
+  lVar1 = FT_RoundFix(*coords);
   local_res18 = lVar1 >> 0x10;
-  lVar1 = FT_RoundFix(param_3[1]);
+  lVar1 = FT_RoundFix(coords[1]);
   local_res1c = lVar1 >> 0x10;
-  ps_hints_stem((PS_HintsRec_ *)param_1,param_2,1,&local_res18);
+  ps_hints_stem((PS_HintsRec_ *)hints,dimension,1,&local_res18);
   return;
 }
 
 
 // 1430E7080  psh_glyph_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1139)
 
-void __cdecl psh_glyph_done(PSH_GlyphRec_ *param_1)
+void __cdecl psh_glyph_done(PSH_GlyphRec_ *glyph)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
   
-  pFVar1 = param_1->memory;
-  psh_hint_table_done(param_1->hint_tables + 1,pFVar1);
-  psh_hint_table_done(param_1->hint_tables,pFVar1);
-  ft_mem_free(pFVar1,param_1->points);
-  param_1->points = (PSH_PointRec_ *)0x0;
-  ft_mem_free(pFVar1,param_1->contours);
-  param_1->contours = (PSH_ContourRec_ *)0x0;
-  param_1->num_points = 0;
-  param_1->num_contours = 0;
-  param_1->memory = (FT_MemoryRec_ *)0x0;
+  memory = glyph->memory;
+  psh_hint_table_done(glyph->hint_tables + 1,memory);
+  psh_hint_table_done(glyph->hint_tables,memory);
+  ft_mem_free(memory,glyph->points);
+  glyph->points = (PSH_PointRec_ *)0x0;
+  ft_mem_free(memory,glyph->contours);
+  glyph->contours = (PSH_ContourRec_ *)0x0;
+  glyph->num_points = 0;
+  glyph->num_contours = 0;
+  glyph->memory = (FT_MemoryRec_ *)0x0;
   return;
 }
 
 
 // 1430E8BE0  t1_hints_funcs_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1147)
 
-void __cdecl t1_hints_funcs_init(T1_Hints_FuncsRec_ *param_1)
+void __cdecl t1_hints_funcs_init(T1_Hints_FuncsRec_ *funcs)
 
 {
-  param_1->hints = (T1_HintsRec_ *)0x0;
-  param_1->open = t1_hints_open;
-  param_1->close = ps_hints_close;
-  param_1->stem = t1_hints_stem;
-  param_1->stem3 = ps_hints_t1stem3;
-  param_1->reset = ps_hints_t1reset;
-  param_1->apply = ps_hints_apply;
+  funcs->hints = (T1_HintsRec_ *)0x0;
+  funcs->open = t1_hints_open;
+  funcs->close = ps_hints_close;
+  funcs->stem = t1_hints_stem;
+  funcs->stem3 = ps_hints_t1stem3;
+  funcs->reset = ps_hints_t1reset;
+  funcs->apply = ps_hints_apply;
   return;
 }
 
 
 // 1430E6740  psh_compute_dir  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1159)
 
-int __cdecl psh_compute_dir(long param_1,long param_2)
+int __cdecl psh_compute_dir(long dx,long dy)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = (param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f);
-  iVar2 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
+  iVar1 = (dx ^ dx >> 0x1f) - (dx >> 0x1f);
+  iVar2 = (dy ^ dy >> 0x1f) - (dy >> 0x1f);
   if (iVar2 * 0xc < iVar1) {
     iVar1 = -2;
-    if (-1 < param_1) {
+    if (-1 < dx) {
       iVar1 = 2;
     }
     return iVar1;
   }
   if (iVar1 * 0xc < iVar2) {
     iVar1 = 1;
-    if (-1 < param_2) {
+    if (-1 < dy) {
       iVar1 = -1;
     }
     return iVar1;
@@ -2127,54 +2122,54 @@ int __cdecl psh_compute_dir(long param_1,long param_2)
 
 // 1430E8D20  t2_hints_open  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1169)
 
-void __cdecl t2_hints_open(T2_HintsRec_ *param_1)
+void __cdecl t2_hints_open(T2_HintsRec_ *hints)
 
 {
-  ps_hints_open((PS_HintsRec_ *)param_1,PS_HINT_TYPE_2);
+  ps_hints_open((PS_HintsRec_ *)hints,PS_HINT_TYPE_2);
   return;
 }
 
 
 // 1430E8D30  t2_hints_stems  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1179)
 
-void __cdecl t2_hints_stems(T2_HintsRec_ *param_1,int param_2,int param_3,long *param_4)
+void __cdecl t2_hints_stems(T2_HintsRec_ *hints,int dimension,int count,long *coords)
 
 {
   long lVar1;
   longlong lVar2;
-  int iVar3;
-  longlong lVar4;
-  uint uVar5;
+  int a;
+  longlong lVar3;
+  uint count_00;
   long local_a8;
   int aiStack_a4 [31];
   
-  if (0 < param_3) {
-    iVar3 = 0;
+  if (0 < count) {
+    a = 0;
     do {
-      uVar5 = param_3;
-      if (0x10 < param_3) {
-        uVar5 = 0x10;
+      count_00 = count;
+      if (0x10 < count) {
+        count_00 = 0x10;
       }
       lVar2 = 0;
-      lVar4 = (longlong)(int)(uVar5 * 2);
-      if (0 < (int)(uVar5 * 2)) {
+      lVar3 = (longlong)(int)(count_00 * 2);
+      if (0 < (int)(count_00 * 2)) {
         do {
-          iVar3 = iVar3 + param_4[lVar2];
-          lVar1 = FT_RoundFix(iVar3);
+          a = a + coords[lVar2];
+          lVar1 = FT_RoundFix(a);
           aiStack_a4[lVar2 + -1] = lVar1 >> 0x10;
           lVar2 = lVar2 + 1;
-        } while (lVar2 < lVar4);
+        } while (lVar2 < lVar3);
       }
       lVar2 = 0;
-      if (0 < lVar4) {
+      if (0 < lVar3) {
         do {
           aiStack_a4[lVar2] = aiStack_a4[lVar2] - aiStack_a4[lVar2 + -1];
           lVar2 = lVar2 + 2;
-        } while (lVar2 < lVar4);
+        } while (lVar2 < lVar3);
       }
-      ps_hints_stem((PS_HintsRec_ *)param_1,param_2,uVar5,&local_a8);
-      param_3 = param_3 - uVar5;
-    } while (0 < param_3);
+      ps_hints_stem((PS_HintsRec_ *)hints,dimension,count_00,&local_a8);
+      count = count - count_00;
+    } while (0 < count);
   }
   return;
 }
@@ -2182,7 +2177,7 @@ void __cdecl t2_hints_stems(T2_HintsRec_ *param_1,int param_2,int param_3,long *
 
 // 1430E7E80  psh_glyph_load_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1186)
 
-void __cdecl psh_glyph_load_points(PSH_GlyphRec_ *param_1,int param_2)
+void __cdecl psh_glyph_load_points(PSH_GlyphRec_ *glyph,int dimension)
 
 {
   long *plVar1;
@@ -2190,14 +2185,14 @@ void __cdecl psh_glyph_load_points(PSH_GlyphRec_ *param_1,int param_2)
   FT_Vector_ *pFVar3;
   uint uVar4;
   
-  uVar4 = param_1->num_points;
-  pFVar3 = param_1->outline->points;
+  uVar4 = glyph->num_points;
+  pFVar3 = glyph->outline->points;
   if (uVar4 != 0) {
-    plVar1 = &param_1->points->org_u;
+    plVar1 = &glyph->points->org_u;
     do {
       plVar1[-5] = 0;
       *(PSH_HintRec_ **)(plVar1 + -2) = (PSH_HintRec_ *)0x0;
-      if (param_2 == 0) {
+      if (dimension == 0) {
         *plVar1 = pFVar3->x;
         lVar2 = pFVar3->y;
       }
@@ -2217,23 +2212,23 @@ void __cdecl psh_glyph_load_points(PSH_GlyphRec_ *param_1,int param_2)
 
 // 1430E8CC0  t2_hints_funcs_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshrec.c:1213)
 
-void __cdecl t2_hints_funcs_init(T2_Hints_FuncsRec_ *param_1)
+void __cdecl t2_hints_funcs_init(T2_Hints_FuncsRec_ *funcs)
 
 {
-  param_1->hints = (T2_HintsRec_ *)0x0;
-  param_1->open = t2_hints_open;
-  param_1->close = ps_hints_close;
-  param_1->stems = t2_hints_stems;
-  param_1->hintmask = ps_hints_t2mask;
-  param_1->counter = ps_hints_t2counter;
-  param_1->apply = ps_hints_apply;
+  funcs->hints = (T2_HintsRec_ *)0x0;
+  funcs->open = t2_hints_open;
+  funcs->close = ps_hints_close;
+  funcs->stems = t2_hints_stems;
+  funcs->hintmask = ps_hints_t2mask;
+  funcs->counter = ps_hints_t2counter;
+  funcs->apply = ps_hints_apply;
   return;
 }
 
 
 // 1430E7EF0  psh_glyph_save_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1220)
 
-void __cdecl psh_glyph_save_points(PSH_GlyphRec_ *param_1,int param_2)
+void __cdecl psh_glyph_save_points(PSH_GlyphRec_ *glyph,int dimension)
 
 {
   byte *pbVar1;
@@ -2244,13 +2239,13 @@ void __cdecl psh_glyph_save_points(PSH_GlyphRec_ *param_1,int param_2)
   byte bVar6;
   long *plVar7;
   
-  pFVar2 = param_1->outline->points;
-  pcVar3 = param_1->outline->tags;
+  pFVar2 = glyph->outline->points;
+  pcVar3 = glyph->outline->tags;
   uVar5 = 0;
-  if (param_1->num_points != 0) {
-    plVar7 = &param_1->points->cur_u;
+  if (glyph->num_points != 0) {
+    plVar7 = &glyph->points->cur_u;
     do {
-      if (param_2 == 0) {
+      if (dimension == 0) {
         pFVar2[uVar5].x = *plVar7;
       }
       else {
@@ -2258,7 +2253,7 @@ void __cdecl psh_glyph_save_points(PSH_GlyphRec_ *param_1,int param_2)
       }
       if ((plVar7[-7] & 0x10U) != 0) {
         bVar6 = 0x40;
-        if (param_2 == 0) {
+        if (dimension == 0) {
           bVar6 = 0x20;
         }
         pbVar1 = (byte *)(pcVar3 + uVar5);
@@ -2267,7 +2262,7 @@ void __cdecl psh_glyph_save_points(PSH_GlyphRec_ *param_1,int param_2)
       plVar7 = plVar7 + 0x10;
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < param_1->num_points);
+    } while (uVar4 < glyph->num_points);
   }
   return;
 }
@@ -2276,132 +2271,133 @@ void __cdecl psh_glyph_save_points(PSH_GlyphRec_ *param_1,int param_2)
 // 1430E7470  psh_glyph_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1262)
 
 int __cdecl
-psh_glyph_init(PSH_GlyphRec_ *param_1,FT_Outline_ *param_2,PS_HintsRec_ *param_3,
-              PSH_GlobalsRec_ *param_4)
+psh_glyph_init(PSH_GlyphRec_ *glyph,FT_Outline_ *outline,PS_HintsRec_ *ps_hints,
+              PSH_GlobalsRec_ *globals)
 
 {
   short sVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_Vector_ *pFVar3;
-  char cVar4;
+  FT_MemoryRec_ *memory;
+  FT_Vector_ *pFVar2;
+  char cVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  PSH_PointRec_ *pPVar7;
-  PSH_ContourRec_ *pPVar8;
+  PSH_PointRec_ *pPVar6;
+  PSH_ContourRec_ *pPVar7;
+  PSH_PointRec_ *pPVar8;
   PSH_PointRec_ *pPVar9;
-  PSH_PointRec_ *pPVar10;
-  int iVar11;
-  uint *puVar12;
+  int dy;
+  uint *puVar10;
+  ulonglong uVar11;
+  uint uVar12;
   ulonglong uVar13;
   uint uVar14;
   ulonglong uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  long lVar18;
-  PSH_PointRec_ *pPVar19;
-  int iVar20;
+  long dx;
+  PSH_PointRec_ *pPVar16;
+  int dx_00;
   int local_res8 [2];
   long local_res10;
   PS_HintsRec_ *local_res18;
   PSH_GlobalsRec_ *local_res20;
   
-  local_res18 = param_3;
-  local_res20 = param_4;
-  memset(param_1,0,0xd8);
-  pFVar2 = param_4->memory;
-  uVar13 = 0;
-  param_1->memory = pFVar2;
-  pPVar7 = ft_mem_realloc(pFVar2,0x40,0,(int)param_2->n_points,(void *)0x0,local_res8);
-  param_1->points = pPVar7;
+  local_res18 = ps_hints;
+  local_res20 = globals;
+  memset(glyph,0,0xd8);
+  memory = globals->memory;
+  uVar11 = 0;
+  glyph->memory = memory;
+  pPVar6 = ft_mem_realloc(memory,0x40,0,(int)outline->n_points,(void *)0x0,local_res8);
+  glyph->points = pPVar6;
   if (local_res8[0] == 0) {
-    pPVar8 = ft_mem_realloc(pFVar2,0x10,0,(int)param_2->n_contours,(void *)0x0,local_res8);
-    param_1->contours = pPVar8;
+    pPVar7 = ft_mem_realloc(memory,0x10,0,(int)outline->n_contours,(void *)0x0,local_res8);
+    glyph->contours = pPVar7;
     if (local_res8[0] == 0) {
-      pPVar7 = param_1->points;
-      param_1->num_points = (int)param_2->n_points;
-      sVar1 = param_2->n_contours;
-      param_1->num_contours = (int)sVar1;
-      uVar17 = uVar13;
-      uVar15 = uVar13;
+      pPVar6 = glyph->points;
+      glyph->num_points = (int)outline->n_points;
+      sVar1 = outline->n_contours;
+      glyph->num_contours = (int)sVar1;
+      uVar15 = uVar11;
+      uVar13 = uVar11;
       if (sVar1 != 0) {
         do {
-          uVar16 = (int)param_2->contours[uVar17] + 1;
-          uVar14 = uVar16 - (int)uVar15;
-          pPVar19 = pPVar7 + uVar15;
-          pPVar8->count = uVar14;
-          pPVar8->start = pPVar19;
-          if (0 < (int)uVar14) {
-            pPVar19->contour = pPVar8;
-            pPVar19->prev = pPVar7 + ((ulonglong)uVar16 - 1);
-            pPVar10 = pPVar19;
-            if (1 < (int)uVar14) {
-              uVar15 = (ulonglong)(uVar14 - 1);
-              pPVar9 = pPVar19;
+          uVar14 = (int)outline->contours[uVar15] + 1;
+          uVar12 = uVar14 - (int)uVar13;
+          pPVar16 = pPVar6 + uVar13;
+          pPVar7->count = uVar12;
+          pPVar7->start = pPVar16;
+          if (0 < (int)uVar12) {
+            pPVar16->contour = pPVar7;
+            pPVar16->prev = pPVar6 + ((ulonglong)uVar14 - 1);
+            pPVar9 = pPVar16;
+            if (1 < (int)uVar12) {
+              uVar13 = (ulonglong)(uVar12 - 1);
+              pPVar8 = pPVar16;
               do {
-                pPVar9[1].prev = pPVar9;
-                pPVar10 = pPVar9 + 1;
-                pPVar9->next = pPVar10;
-                pPVar9[1].contour = pPVar8;
-                uVar15 = uVar15 - 1;
-                pPVar9 = pPVar10;
-              } while (uVar15 != 0);
+                pPVar8[1].prev = pPVar8;
+                pPVar9 = pPVar8 + 1;
+                pPVar8->next = pPVar9;
+                pPVar8[1].contour = pPVar7;
+                uVar13 = uVar13 - 1;
+                pPVar8 = pPVar9;
+              } while (uVar13 != 0);
             }
-            pPVar10->next = pPVar19;
+            pPVar9->next = pPVar16;
           }
-          pPVar8 = pPVar8 + 1;
-          uVar14 = (int)uVar17 + 1;
-          uVar17 = (ulonglong)uVar14;
-          uVar15 = (ulonglong)uVar16;
-        } while (uVar14 < param_1->num_contours);
+          pPVar7 = pPVar7 + 1;
+          uVar12 = (int)uVar15 + 1;
+          uVar15 = (ulonglong)uVar12;
+          uVar13 = (ulonglong)uVar14;
+        } while (uVar12 < glyph->num_contours);
       }
-      pFVar3 = param_2->points;
-      pPVar7 = param_1->points;
-      if (param_1->num_points != 0) {
-        puVar12 = &pPVar7->flags;
+      pFVar2 = outline->points;
+      pPVar6 = glyph->points;
+      if (glyph->num_points != 0) {
+        puVar10 = &pPVar6->flags;
         do {
-          pPVar19 = ((PSH_PointRec_ *)(puVar12 + -6))->prev;
-          iVar6 = (int)((longlong)*(PSH_PointRec_ **)(puVar12 + -4) - (longlong)pPVar7 >> 6);
-          if ((param_2->tags[uVar13] & 1U) == 0) {
-            *puVar12 = 1;
+          pPVar16 = ((PSH_PointRec_ *)(puVar10 + -6))->prev;
+          iVar5 = (int)((longlong)*(PSH_PointRec_ **)(puVar10 + -4) - (longlong)pPVar6 >> 6);
+          if ((outline->tags[uVar11] & 1U) == 0) {
+            *puVar10 = 1;
           }
-          iVar5 = (int)((longlong)pPVar19 - (longlong)pPVar7 >> 6);
-          iVar11 = pFVar3[uVar13].y - pFVar3[iVar5].y;
-          iVar20 = pFVar3[uVar13].x - pFVar3[iVar5].x;
-          iVar5 = psh_compute_dir(iVar20,iVar11);
-          *(char *)(puVar12 + 2) = (char)iVar5;
-          lVar18 = pFVar3[iVar6].x - pFVar3[uVar13].x;
-          local_res10 = pFVar3[iVar6].y - pFVar3[uVar13].y;
-          iVar6 = psh_compute_dir(lVar18,local_res10);
-          cVar4 = (char)iVar6;
-          *(char *)((longlong)puVar12 + 9) = cVar4;
-          if ((*puVar12 & 1) == 0) {
-            if (((char)iVar5 == cVar4) &&
-               ((cVar4 != '\x04' ||
-                (iVar6 = ft_corner_is_flat(iVar20,iVar11,lVar18,local_res10), iVar6 != 0)))) {
-              *puVar12 = *puVar12 | 2;
+          iVar4 = (int)((longlong)pPVar16 - (longlong)pPVar6 >> 6);
+          dy = pFVar2[uVar11].y - pFVar2[iVar4].y;
+          dx_00 = pFVar2[uVar11].x - pFVar2[iVar4].x;
+          iVar4 = psh_compute_dir(dx_00,dy);
+          *(char *)(puVar10 + 2) = (char)iVar4;
+          dx = pFVar2[iVar5].x - pFVar2[uVar11].x;
+          local_res10 = pFVar2[iVar5].y - pFVar2[uVar11].y;
+          iVar5 = psh_compute_dir(dx,local_res10);
+          cVar3 = (char)iVar5;
+          *(char *)((longlong)puVar10 + 9) = cVar3;
+          if ((*puVar10 & 1) == 0) {
+            if (((char)iVar4 == cVar3) &&
+               ((cVar3 != '\x04' || (iVar5 = ft_corner_is_flat(dx_00,dy,dx,local_res10), iVar5 != 0)
+                ))) {
+              *puVar10 = *puVar10 | 2;
             }
           }
           else {
-            *puVar12 = *puVar12 | 2;
+            *puVar10 = *puVar10 | 2;
           }
-          uVar14 = (int)uVar13 + 1;
-          uVar13 = (ulonglong)uVar14;
-          puVar12 = puVar12 + 0x10;
-          param_3 = local_res18;
-        } while (uVar14 < param_1->num_points);
+          uVar12 = (int)uVar11 + 1;
+          uVar11 = (ulonglong)uVar12;
+          puVar10 = puVar10 + 0x10;
+          ps_hints = local_res18;
+        } while (uVar12 < glyph->num_points);
       }
-      param_1->globals = local_res20;
-      param_1->outline = param_2;
-      psh_glyph_load_points(param_1,0);
-      psh_glyph_compute_inflections(param_1);
+      glyph->globals = local_res20;
+      glyph->outline = outline;
+      psh_glyph_load_points(glyph,0);
+      psh_glyph_compute_inflections(glyph);
       local_res8[0] =
-           psh_hint_table_init(param_1->hint_tables,&param_3->dimension[0].hints,
-                               &param_3->dimension[0].masks,&param_3->dimension[0].counters,pFVar2);
+           psh_hint_table_init(glyph->hint_tables,&ps_hints->dimension[0].hints,
+                               &ps_hints->dimension[0].masks,&ps_hints->dimension[0].counters,memory
+                              );
       if (local_res8[0] == 0) {
         local_res8[0] =
-             psh_hint_table_init(param_1->hint_tables + 1,&param_3->dimension[1].hints,
-                                 &param_3->dimension[1].masks,&param_3->dimension[1].counters,pFVar2
-                                );
+             psh_hint_table_init(glyph->hint_tables + 1,&ps_hints->dimension[1].hints,
+                                 &ps_hints->dimension[1].masks,&ps_hints->dimension[1].counters,
+                                 memory);
       }
     }
   }
@@ -2411,7 +2407,7 @@ psh_glyph_init(PSH_GlyphRec_ *param_1,FT_Outline_ *param_2,PS_HintsRec_ *param_3
 
 // 1430E6CC0  psh_glyph_compute_extrema  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1393)
 
-void __cdecl psh_glyph_compute_extrema(PSH_GlyphRec_ *param_1)
+void __cdecl psh_glyph_compute_extrema(PSH_GlyphRec_ *glyph)
 
 {
   int iVar1;
@@ -2423,11 +2419,11 @@ void __cdecl psh_glyph_compute_extrema(PSH_GlyphRec_ *param_1)
   uint uVar7;
   
   uVar7 = 0;
-  if (param_1->num_contours != 0) {
+  if (glyph->num_contours != 0) {
     do {
-      pPVar6 = param_1->contours[uVar7].start;
+      pPVar6 = glyph->contours[uVar7].start;
       pPVar5 = pPVar6;
-      if (param_1->contours[uVar7].count != 0) {
+      if (glyph->contours[uVar7].count != 0) {
         do {
           pPVar5 = pPVar5->prev;
           if (pPVar5 == pPVar6) goto LAB_1430e6de6;
@@ -2460,14 +2456,14 @@ LAB_1430e6d50:
         } while( true );
       }
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->num_contours);
+    } while (uVar7 < glyph->num_contours);
   }
   uVar7 = 0;
   do {
-    if (param_1->num_points <= uVar7) {
+    if (glyph->num_points <= uVar7) {
       return;
     }
-    pPVar4 = param_1->points + uVar7;
+    pPVar4 = glyph->points + uVar7;
     uVar2 = pPVar4->flags2;
     pPVar5 = pPVar4;
     pPVar6 = pPVar4;
@@ -2501,7 +2497,7 @@ LAB_1430e6de6:
 
 void __cdecl
 psh_hint_table_find_strong_points
-          (PSH_Hint_TableRec_ *param_1,PSH_PointRec_ *param_2,uint param_3,int param_4,int param_5)
+          (PSH_Hint_TableRec_ *table,PSH_PointRec_ *point,uint count,int threshold,int major_dir)
 
 {
   uint uVar1;
@@ -2515,25 +2511,25 @@ psh_hint_table_find_strong_points
   uint uVar9;
   PSH_HintRec_ *pPVar10;
   
-  if (param_3 != 0) {
-    ppPVar3 = param_1->sort;
-    uVar1 = param_1->num_hints;
-    puVar8 = &param_2->flags2;
+  if (count != 0) {
+    ppPVar3 = table->sort;
+    uVar1 = table->num_hints;
+    puVar8 = &point->flags2;
     do {
       uVar9 = *puVar8;
       uVar2 = puVar8[5];
       if ((uVar9 & 0x10) == 0) {
         iVar4 = (int)*(char *)(puVar8 + 1);
-        if (((((iVar4 == param_5) || (iVar4 == -param_5)) ||
-             (iVar4 = (int)*(char *)((longlong)puVar8 + 5), iVar4 == param_5)) ||
-            (iVar4 == -param_5)) && (iVar4 != 0)) {
-          if (iVar4 == param_5) {
+        if (((((iVar4 == major_dir) || (iVar4 == -major_dir)) ||
+             (iVar4 = (int)*(char *)((longlong)puVar8 + 5), iVar4 == major_dir)) ||
+            (iVar4 == -major_dir)) && (iVar4 != 0)) {
+          if (iVar4 == major_dir) {
             uVar5 = 0;
             ppPVar7 = ppPVar3;
             if (uVar1 != 0) {
               do {
                 iVar4 = uVar2 - (*ppPVar7)->org_pos;
-                if ((iVar4 < param_4) && (-iVar4 < param_4)) {
+                if ((iVar4 < threshold) && (-iVar4 < threshold)) {
                   *(PSH_HintRec_ **)(puVar8 + 3) = *ppPVar7;
                   *puVar8 = uVar9 | 0x210;
                   break;
@@ -2543,11 +2539,11 @@ psh_hint_table_find_strong_points
               } while (uVar5 < uVar1);
             }
           }
-          else if ((iVar4 == -param_5) && (uVar5 = 0, ppPVar7 = ppPVar3, uVar1 != 0)) {
+          else if ((iVar4 == -major_dir) && (uVar5 = 0, ppPVar7 = ppPVar3, uVar1 != 0)) {
             do {
               pPVar10 = *ppPVar7;
               iVar4 = (uVar2 - pPVar10->org_len) - pPVar10->org_pos;
-              if ((iVar4 < param_4) && (-iVar4 < param_4)) {
+              if ((iVar4 < threshold) && (-iVar4 < threshold)) {
                 *(PSH_HintRec_ **)(puVar8 + 3) = pPVar10;
                 *puVar8 = uVar9 | 0x410;
                 break;
@@ -2558,7 +2554,7 @@ psh_hint_table_find_strong_points
           }
         }
         else if ((uVar9 & 0x40) != 0) {
-          if (param_5 == 2) {
+          if (major_dir == 2) {
             uVar5 = 0x80;
             uVar6 = 0x100;
           }
@@ -2571,7 +2567,7 @@ psh_hint_table_find_strong_points
               do {
                 pPVar10 = *ppPVar7;
                 iVar4 = (uVar2 - pPVar10->org_len) - pPVar10->org_pos;
-                if ((iVar4 < param_4) && (-iVar4 < param_4)) {
+                if ((iVar4 < threshold) && (-iVar4 < threshold)) {
                   uVar9 = uVar9 | 0x410;
                   goto LAB_1430e87cc;
                 }
@@ -2587,7 +2583,7 @@ psh_hint_table_find_strong_points
 LAB_1430e8760:
               pPVar10 = *ppPVar7;
               iVar4 = uVar2 - pPVar10->org_pos;
-              if ((param_4 <= iVar4) || (param_4 <= -iVar4)) goto LAB_1430e8774;
+              if ((threshold <= iVar4) || (threshold <= -iVar4)) goto LAB_1430e8774;
               uVar9 = uVar9 | 0x210;
 LAB_1430e87cc:
               *puVar8 = uVar9;
@@ -2611,8 +2607,8 @@ LAB_1430e87d3:
         }
       }
       puVar8 = puVar8 + 0x10;
-      param_3 = param_3 - 1;
-    } while (param_3 != 0);
+      count = count - 1;
+    } while (count != 0);
   }
   return;
 LAB_1430e8774:
@@ -2625,66 +2621,66 @@ LAB_1430e8774:
 
 // 1430E7280  psh_glyph_find_strong_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1671)
 
-void __cdecl psh_glyph_find_strong_points(PSH_GlyphRec_ *param_1,int param_2)
+void __cdecl psh_glyph_find_strong_points(PSH_GlyphRec_ *glyph,int dimension)
 
 {
-  PSH_Hint_TableRec_ *pPVar1;
-  uint uVar2;
-  PS_MaskRec_ *pPVar3;
-  PSH_PointRec_ *pPVar4;
-  uint uVar5;
-  int iVar6;
-  uint *puVar7;
-  int iVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  PSH_Hint_TableRec_ *table;
+  uint uVar1;
+  PS_MaskRec_ *pPVar2;
+  PSH_PointRec_ *pPVar3;
+  uint uVar4;
+  int threshold;
+  uint *puVar5;
+  int major_dir;
+  ulonglong uVar6;
+  uint uVar7;
   
-  pPVar1 = param_1->hint_tables + param_2;
-  iVar8 = (param_2 != 0) + 1;
-  pPVar3 = pPVar1->hint_masks->masks;
-  uVar10 = pPVar1->hint_masks->num_masks;
-  iVar6 = FT_DivFix(0x20,param_1->globals->dimension[param_2].scale_mult);
-  if (0x1e < iVar6) {
-    iVar6 = 0x1e;
+  table = glyph->hint_tables + dimension;
+  major_dir = (dimension != 0) + 1;
+  pPVar2 = table->hint_masks->masks;
+  uVar7 = table->hint_masks->num_masks;
+  threshold = FT_DivFix(0x20,glyph->globals->dimension[dimension].scale_mult);
+  if (0x1e < threshold) {
+    threshold = 0x1e;
   }
-  if ((1 < uVar10) && (uVar2 = param_1->num_points, uVar2 != 0)) {
-    uVar9 = (ulonglong)(uVar10 - 1);
-    uVar5 = pPVar3->end_point;
-    if (uVar2 < pPVar3->end_point) {
-      uVar5 = uVar2;
+  if ((1 < uVar7) && (uVar1 = glyph->num_points, uVar1 != 0)) {
+    uVar6 = (ulonglong)(uVar7 - 1);
+    uVar4 = pPVar2->end_point;
+    if (uVar1 < pPVar2->end_point) {
+      uVar4 = uVar1;
     }
     do {
-      uVar2 = pPVar3[1].end_point;
-      if (param_1->num_points < pPVar3[1].end_point) {
-        uVar2 = param_1->num_points;
+      uVar1 = pPVar2[1].end_point;
+      if (glyph->num_points < pPVar2[1].end_point) {
+        uVar1 = glyph->num_points;
       }
-      if (0 < (int)(uVar2 - uVar5)) {
-        pPVar4 = param_1->points;
-        psh_hint_table_activate_mask(pPVar1,pPVar3 + 1);
-        psh_hint_table_find_strong_points(pPVar1,pPVar4 + uVar5,uVar2 - uVar5,iVar6,iVar8);
+      if (0 < (int)(uVar1 - uVar4)) {
+        pPVar3 = glyph->points;
+        psh_hint_table_activate_mask(table,pPVar2 + 1);
+        psh_hint_table_find_strong_points(table,pPVar3 + uVar4,uVar1 - uVar4,threshold,major_dir);
       }
-      uVar10 = uVar10 - 1;
-      uVar9 = uVar9 - 1;
-      uVar5 = uVar2;
-      pPVar3 = pPVar3 + 1;
-    } while (uVar9 != 0);
+      uVar7 = uVar7 - 1;
+      uVar6 = uVar6 - 1;
+      uVar4 = uVar1;
+      pPVar2 = pPVar2 + 1;
+    } while (uVar6 != 0);
   }
-  if (uVar10 == 1) {
-    uVar10 = param_1->num_points;
-    pPVar4 = param_1->points;
-    psh_hint_table_activate_mask(pPVar1,pPVar1->hint_masks->masks);
-    psh_hint_table_find_strong_points(pPVar1,pPVar4,uVar10,iVar6,iVar8);
+  if (uVar7 == 1) {
+    uVar7 = glyph->num_points;
+    pPVar3 = glyph->points;
+    psh_hint_table_activate_mask(table,table->hint_masks->masks);
+    psh_hint_table_find_strong_points(table,pPVar3,uVar7,threshold,major_dir);
   }
-  uVar10 = param_1->num_points;
-  if (uVar10 != 0) {
-    puVar7 = &param_1->points->flags2;
+  uVar7 = glyph->num_points;
+  if (uVar7 != 0) {
+    puVar5 = &glyph->points->flags2;
     do {
-      if ((*(PSH_HintRec_ **)(puVar7 + 3) != (PSH_HintRec_ *)0x0) && ((*puVar7 & 0x10) == 0)) {
-        *puVar7 = *puVar7 | 0x10;
+      if ((*(PSH_HintRec_ **)(puVar5 + 3) != (PSH_HintRec_ *)0x0) && ((*puVar5 & 0x10) == 0)) {
+        *puVar5 = *puVar5 | 0x10;
       }
-      puVar7 = puVar7 + 0x10;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      puVar5 = puVar5 + 0x10;
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
   return;
 }
@@ -2692,7 +2688,7 @@ void __cdecl psh_glyph_find_strong_points(PSH_GlyphRec_ *param_1,int param_2)
 
 // 1430E7100  psh_glyph_find_blue_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1754)
 
-void __cdecl psh_glyph_find_blue_points(PSH_BluesRec_ *param_1,PSH_GlyphRec_ *param_2)
+void __cdecl psh_glyph_find_blue_points(PSH_BluesRec_ *blues,PSH_GlyphRec_ *glyph)
 
 {
   uint uVar1;
@@ -2703,21 +2699,21 @@ void __cdecl psh_glyph_find_blue_points(PSH_BluesRec_ *param_1,PSH_GlyphRec_ *pa
   int *piVar6;
   uint uVar7;
   
-  uVar5 = param_2->num_points;
+  uVar5 = glyph->num_points;
   if (uVar5 != 0) {
-    puVar3 = &param_2->points->flags2;
+    puVar3 = &glyph->points->flags2;
     do {
       if ((((*(char *)(puVar3 + 1) + 2U & 0xfb) == 0) ||
           ((*(char *)((longlong)puVar3 + 5) + 2U & 0xfb) == 0)) && ((*puVar3 & 0x10) == 0)) {
-        uVar7 = (param_1->normal_top).count;
+        uVar7 = (blues->normal_top).count;
         uVar1 = puVar3[5];
         if (uVar7 != 0) {
-          piVar6 = &(param_1->normal_top).zones[0].org_top;
+          piVar6 = &(blues->normal_top).zones[0].org_top;
           do {
-            if ((int)(uVar1 - piVar6[1]) < -param_1->blue_fuzz) break;
-            if (((int)uVar1 <= param_1->blue_fuzz + *piVar6) &&
-               ((param_1->no_overshoots != '\0' ||
-                ((int)(uVar1 - piVar6[1]) <= param_1->blue_threshold)))) {
+            if ((int)(uVar1 - piVar6[1]) < -blues->blue_fuzz) break;
+            if (((int)uVar1 <= blues->blue_fuzz + *piVar6) &&
+               ((blues->no_overshoots != '\0' || ((int)(uVar1 - piVar6[1]) <= blues->blue_threshold)
+                ))) {
               uVar2 = piVar6[4];
               *puVar3 = *puVar3 | 0x30;
               puVar3[7] = uVar2;
@@ -2726,14 +2722,14 @@ void __cdecl psh_glyph_find_blue_points(PSH_BluesRec_ *param_1,PSH_GlyphRec_ *pa
             uVar7 = uVar7 - 1;
           } while (uVar7 != 0);
         }
-        uVar7 = (param_1->normal_bottom).count;
+        uVar7 = (blues->normal_bottom).count;
         if (uVar7 != 0) {
-          plVar4 = &(param_1->normal_top).zones[(ulonglong)uVar7 + 0xf].cur_ref;
+          plVar4 = &(blues->normal_top).zones[(ulonglong)uVar7 + 0xf].cur_ref;
           do {
-            if ((int)(plVar4[-1] - uVar1) < -param_1->blue_fuzz) break;
-            if ((*plVar4 - param_1->blue_fuzz <= (int)uVar1) &&
-               ((param_1->no_overshoots != '\0' ||
-                ((int)(plVar4[-1] - uVar1) < param_1->blue_threshold)))) {
+            if ((int)(plVar4[-1] - uVar1) < -blues->blue_fuzz) break;
+            if ((*plVar4 - blues->blue_fuzz <= (int)uVar1) &&
+               ((blues->no_overshoots != '\0' || ((int)(plVar4[-1] - uVar1) < blues->blue_threshold)
+                ))) {
               uVar2 = plVar4[4];
               *puVar3 = *puVar3 | 0x30;
               puVar3[7] = uVar2;
@@ -2753,55 +2749,55 @@ void __cdecl psh_glyph_find_blue_points(PSH_BluesRec_ *param_1,PSH_GlyphRec_ *pa
 
 // 1430E7DA0  psh_glyph_interpolate_strong_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1829)
 
-void __cdecl psh_glyph_interpolate_strong_points(PSH_GlyphRec_ *param_1,int param_2)
+void __cdecl psh_glyph_interpolate_strong_points(PSH_GlyphRec_ *glyph,int dimension)
 
 {
-  long lVar1;
-  int iVar2;
-  PSH_HintRec_ *pPVar3;
-  long lVar4;
-  int iVar5;
-  long *plVar6;
-  uint uVar7;
+  long b;
+  int c;
+  PSH_HintRec_ *pPVar1;
+  long lVar2;
+  int iVar3;
+  long *plVar4;
+  uint uVar5;
   
-  uVar7 = param_1->num_points;
-  lVar1 = param_1->globals->dimension[param_2].scale_mult;
-  if (uVar7 != 0) {
-    plVar6 = &param_1->points->cur_u;
+  uVar5 = glyph->num_points;
+  b = glyph->globals->dimension[dimension].scale_mult;
+  if (uVar5 != 0) {
+    plVar4 = &glyph->points->cur_u;
     do {
-      pPVar3 = *(PSH_HintRec_ **)(plVar6 + -4);
-      if (pPVar3 != (PSH_HintRec_ *)0x0) {
-        if (((uint)plVar6[-7] >> 9 & 1) == 0) {
-          if (((uint)plVar6[-7] >> 10 & 1) == 0) {
-            iVar5 = plVar6[-2] - pPVar3->org_pos;
-            if (iVar5 < 1) {
-              iVar5 = FT_MulFix(iVar5,lVar1);
+      pPVar1 = *(PSH_HintRec_ **)(plVar4 + -4);
+      if (pPVar1 != (PSH_HintRec_ *)0x0) {
+        if (((uint)plVar4[-7] >> 9 & 1) == 0) {
+          if (((uint)plVar4[-7] >> 10 & 1) == 0) {
+            iVar3 = plVar4[-2] - pPVar1->org_pos;
+            if (iVar3 < 1) {
+              iVar3 = FT_MulFix(iVar3,b);
             }
             else {
-              iVar2 = pPVar3->org_len;
-              if (iVar5 < iVar2) {
-                iVar5 = FT_MulDiv(iVar5,pPVar3->cur_len,iVar2);
+              c = pPVar1->org_len;
+              if (iVar3 < c) {
+                iVar3 = FT_MulDiv(iVar3,pPVar1->cur_len,c);
               }
               else {
-                lVar4 = FT_MulFix(iVar5 - iVar2,lVar1);
-                iVar5 = lVar4 + pPVar3->cur_len;
+                lVar2 = FT_MulFix(iVar3 - c,b);
+                iVar3 = lVar2 + pPVar1->cur_len;
               }
             }
           }
           else {
-            iVar5 = pPVar3->cur_len;
+            iVar3 = pPVar1->cur_len;
           }
-          iVar5 = iVar5 + pPVar3->cur_pos;
+          iVar3 = iVar3 + pPVar1->cur_pos;
         }
         else {
-          iVar5 = pPVar3->cur_pos;
+          iVar3 = pPVar1->cur_pos;
         }
-        plVar6[-7] = plVar6[-7] | 0x20;
-        *plVar6 = iVar5;
+        plVar4[-7] = plVar4[-7] | 0x20;
+        *plVar4 = iVar3;
       }
-      plVar6 = plVar6 + 0x10;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      plVar4 = plVar4 + 0x10;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -2809,138 +2805,138 @@ void __cdecl psh_glyph_interpolate_strong_points(PSH_GlyphRec_ *param_1,int para
 
 // 1430E77F0  psh_glyph_interpolate_normal_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:1880)
 
-void __cdecl psh_glyph_interpolate_normal_points(PSH_GlyphRec_ *param_1,int param_2)
+void __cdecl psh_glyph_interpolate_normal_points(PSH_GlyphRec_ *glyph,int dimension)
 
 {
-  long lVar1;
-  uint uVar2;
-  PSH_PointRec_ *pPVar3;
-  FT_MemoryRec_ *pFVar4;
-  ulonglong *puVar5;
-  uint uVar6;
-  int iVar7;
-  PSH_PointRec_ *pPVar8;
-  ulonglong *puVar9;
-  ulonglong uVar10;
+  long b;
+  uint uVar1;
+  PSH_PointRec_ *pPVar2;
+  FT_MemoryRec_ *memory;
+  ulonglong *puVar3;
+  uint uVar4;
+  int iVar5;
+  PSH_PointRec_ *pPVar6;
+  ulonglong *P;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
+  uint *puVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  uint *puVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  long lVar16;
-  PSH_PointRec_ *pPVar17;
-  longlong lVar18;
+  uint uVar12;
+  long a;
+  PSH_PointRec_ *pPVar13;
+  longlong lVar14;
   int local_res10 [2];
   ulonglong local_a8 [16];
   
-  pPVar3 = param_1->points;
-  uVar15 = 0;
-  pFVar4 = param_1->memory;
-  pPVar17 = pPVar3 + param_1->num_points;
-  lVar1 = param_1->globals->dimension[param_2].scale_mult;
-  pPVar8 = pPVar3;
-  if (pPVar3 < pPVar17) {
+  pPVar2 = glyph->points;
+  uVar12 = 0;
+  memory = glyph->memory;
+  pPVar13 = pPVar2 + glyph->num_points;
+  b = glyph->globals->dimension[dimension].scale_mult;
+  pPVar6 = pPVar2;
+  if (pPVar2 < pPVar13) {
     do {
-      if ((pPVar8->flags2 & 0x10) != 0) {
-        uVar15 = uVar15 + 1;
+      if ((pPVar6->flags2 & 0x10) != 0) {
+        uVar12 = uVar12 + 1;
       }
-      pPVar8 = pPVar8 + 1;
-    } while (pPVar8 < pPVar17);
-    if (uVar15 != 0) {
-      if (uVar15 < 0x11) {
-        puVar9 = local_a8;
+      pPVar6 = pPVar6 + 1;
+    } while (pPVar6 < pPVar13);
+    if (uVar12 != 0) {
+      if (uVar12 < 0x11) {
+        P = local_a8;
       }
       else {
-        puVar9 = ft_mem_realloc(pFVar4,8,0,uVar15,(void *)0x0,local_res10);
+        P = ft_mem_realloc(memory,8,0,uVar12,(void *)0x0,local_res10);
         if (local_res10[0] != 0) {
           return;
         }
       }
-      uVar12 = 0;
-      pPVar8 = pPVar3;
+      uVar9 = 0;
+      pPVar6 = pPVar2;
       do {
-        if ((pPVar8->flags2 & 0x10) != 0) {
-          puVar5 = puVar9 + uVar12;
-          while (puVar9 < puVar5) {
-            if (*(int *)(puVar5[-1] + 0x30) <= pPVar8->org_u) break;
-            *puVar5 = puVar5[-1];
-            puVar5 = puVar5 + -1;
+        if ((pPVar6->flags2 & 0x10) != 0) {
+          puVar3 = P + uVar9;
+          while (P < puVar3) {
+            if (*(int *)(puVar3[-1] + 0x30) <= pPVar6->org_u) break;
+            *puVar3 = puVar3[-1];
+            puVar3 = puVar3 + -1;
           }
-          *puVar5 = (ulonglong)pPVar8;
-          uVar12 = (ulonglong)((int)uVar12 + 1);
+          *puVar3 = (ulonglong)pPVar6;
+          uVar9 = (ulonglong)((int)uVar9 + 1);
         }
-        pPVar8 = pPVar8 + 1;
-      } while (pPVar8 < pPVar17);
-      puVar13 = &pPVar3->flags;
-      lVar18 = ((ulonglong)((longlong)pPVar17 + (-1 - (longlong)pPVar3)) >> 6) + 1;
+        pPVar6 = pPVar6 + 1;
+      } while (pPVar6 < pPVar13);
+      puVar10 = &pPVar2->flags;
+      lVar14 = ((ulonglong)((longlong)pPVar13 + (-1 - (longlong)pPVar2)) >> 6) + 1;
       do {
-        if ((puVar13[1] & 0x10) == 0) {
-          uVar15 = *puVar13;
-          if ((uVar15 & 2) != 0) {
-            if (((*(char *)(puVar13 + 2) == '\x04') ||
-                (*(char *)(puVar13 + 2) != *(char *)((longlong)puVar13 + 9))) ||
-               (((puVar13[1] & 0x40) == 0 && ((uVar15 & 4) == 0)))) goto LAB_1430e79ec;
-            *puVar13 = uVar15 & 0xfffffffd;
+        if ((puVar10[1] & 0x10) == 0) {
+          uVar12 = *puVar10;
+          if ((uVar12 & 2) != 0) {
+            if (((*(char *)(puVar10 + 2) == '\x04') ||
+                (*(char *)(puVar10 + 2) != *(char *)((longlong)puVar10 + 9))) ||
+               (((puVar10[1] & 0x40) == 0 && ((uVar12 & 4) == 0)))) goto LAB_1430e79ec;
+            *puVar10 = uVar12 & 0xfffffffd;
           }
-          uVar10 = 0;
-          uVar15 = (uint)uVar12;
-          if (uVar15 == 0) {
+          uVar7 = 0;
+          uVar12 = (uint)uVar9;
+          if (uVar12 == 0) {
 LAB_1430e79d1:
-            uVar10 = *puVar9;
-            lVar16 = puVar13[6] - *(int *)(uVar10 + 0x30);
+            uVar7 = *P;
+            a = puVar10[6] - *(int *)(uVar7 + 0x30);
 LAB_1430e79da:
-            iVar7 = FT_MulFix(lVar16,lVar1);
+            iVar5 = FT_MulFix(a,b);
 LAB_1430e79e2:
-            uVar15 = iVar7 + *(int *)(uVar10 + 0x38);
+            uVar12 = iVar5 + *(int *)(uVar7 + 0x38);
           }
           else {
-            uVar2 = puVar13[6];
+            uVar1 = puVar10[6];
             do {
-              if ((int)uVar2 < *(int *)(puVar9[uVar10] + 0x30)) break;
-              uVar6 = (int)uVar10 + 1;
-              uVar10 = (ulonglong)uVar6;
-            } while (uVar6 < uVar15);
-            if ((int)uVar10 == 0) goto LAB_1430e79d1;
-            uVar10 = puVar9[(int)uVar10 - 1];
-            uVar6 = 0;
-            uVar11 = uVar12;
-            if (uVar15 == 0) {
+              if ((int)uVar1 < *(int *)(P[uVar7] + 0x30)) break;
+              uVar4 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar4;
+            } while (uVar4 < uVar12);
+            if ((int)uVar7 == 0) goto LAB_1430e79d1;
+            uVar7 = P[(int)uVar7 - 1];
+            uVar4 = 0;
+            uVar8 = uVar9;
+            if (uVar12 == 0) {
 LAB_1430e79c1:
-              uVar10 = puVar9[uVar6 - 1];
-              lVar16 = uVar2 - *(int *)(uVar10 + 0x30);
+              uVar7 = P[uVar4 - 1];
+              a = uVar1 - *(int *)(uVar7 + 0x30);
               goto LAB_1430e79da;
             }
             do {
-              uVar6 = (int)uVar11 - 1;
-              uVar14 = (ulonglong)uVar6;
-              if (*(int *)(puVar9[uVar14] + 0x30) < (int)uVar2) break;
-              uVar11 = uVar14;
-            } while (uVar6 != 0);
-            uVar6 = (uint)uVar11;
-            if (uVar6 == uVar15) goto LAB_1430e79c1;
-            uVar11 = puVar9[uVar11];
-            uVar15 = *(uint *)(uVar10 + 0x30);
-            if (uVar2 != uVar15) {
-              if (uVar2 == *(uint *)(uVar11 + 0x30)) {
-                uVar15 = *(uint *)(uVar11 + 0x38);
+              uVar4 = (int)uVar8 - 1;
+              uVar11 = (ulonglong)uVar4;
+              if (*(int *)(P[uVar11] + 0x30) < (int)uVar1) break;
+              uVar8 = uVar11;
+            } while (uVar4 != 0);
+            uVar4 = (uint)uVar8;
+            if (uVar4 == uVar12) goto LAB_1430e79c1;
+            uVar8 = P[uVar8];
+            uVar12 = *(uint *)(uVar7 + 0x30);
+            if (uVar1 != uVar12) {
+              if (uVar1 == *(uint *)(uVar8 + 0x30)) {
+                uVar12 = *(uint *)(uVar8 + 0x38);
                 goto LAB_1430e79e5;
               }
-              iVar7 = FT_MulDiv(uVar2 - uVar15,*(int *)(uVar11 + 0x38) - *(int *)(uVar10 + 0x38),
-                                *(uint *)(uVar11 + 0x30) - uVar15);
+              iVar5 = FT_MulDiv(uVar1 - uVar12,*(int *)(uVar8 + 0x38) - *(int *)(uVar7 + 0x38),
+                                *(uint *)(uVar8 + 0x30) - uVar12);
               goto LAB_1430e79e2;
             }
-            uVar15 = *(uint *)(uVar10 + 0x38);
+            uVar12 = *(uint *)(uVar7 + 0x38);
           }
 LAB_1430e79e5:
-          puVar13[1] = puVar13[1] | 0x20;
-          puVar13[8] = uVar15;
+          puVar10[1] = puVar10[1] | 0x20;
+          puVar10[8] = uVar12;
         }
 LAB_1430e79ec:
-        puVar13 = puVar13 + 0x10;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
-      if (puVar9 != local_a8) {
-        ft_mem_free(pFVar4,puVar9);
+        puVar10 = puVar10 + 0x10;
+        lVar14 = lVar14 + -1;
+      } while (lVar14 != 0);
+      if (P != local_a8) {
+        ft_mem_free(memory,P);
       }
     }
   }
@@ -2950,109 +2946,109 @@ LAB_1430e79ec:
 
 // 1430E7AD0  psh_glyph_interpolate_other_points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:2034)
 
-void __cdecl psh_glyph_interpolate_other_points(PSH_GlyphRec_ *param_1,int param_2)
+void __cdecl psh_glyph_interpolate_other_points(PSH_GlyphRec_ *glyph,int dimension)
 
 {
+  long b;
   long lVar1;
   long lVar2;
   long lVar3;
-  long lVar4;
-  PSH_PointRec_ *pPVar5;
-  PSH_ContourRec_ *pPVar6;
-  uint uVar7;
-  int iVar8;
-  uint uVar9;
-  int iVar10;
+  PSH_PointRec_ *pPVar4;
+  PSH_ContourRec_ *pPVar5;
+  uint uVar6;
+  int iVar7;
+  uint uVar8;
+  int b_00;
+  PSH_PointRec_ *pPVar9;
+  PSH_PointRec_ *pPVar10;
   PSH_PointRec_ *pPVar11;
-  PSH_PointRec_ *pPVar12;
-  PSH_PointRec_ *pPVar13;
-  long lVar14;
-  int iVar15;
+  long lVar12;
+  int iVar13;
   long local_res18;
   
-  lVar1 = param_1->globals->dimension[param_2].scale_mult;
-  local_res18 = param_1->globals->dimension[param_2].scale_delta;
-  uVar9 = param_1->num_contours;
-  pPVar6 = param_1->contours;
+  b = glyph->globals->dimension[dimension].scale_mult;
+  local_res18 = glyph->globals->dimension[dimension].scale_delta;
+  uVar8 = glyph->num_contours;
+  pPVar5 = glyph->contours;
   do {
-    if (uVar9 == 0) {
+    if (uVar8 == 0) {
       return;
     }
-    pPVar13 = pPVar6->start;
-    uVar7 = 0;
-    pPVar12 = (PSH_PointRec_ *)0x0;
-    pPVar11 = pPVar13 + pPVar6->count;
-    pPVar5 = pPVar13;
-    if (pPVar13 < pPVar11) {
+    pPVar11 = pPVar5->start;
+    uVar6 = 0;
+    pPVar10 = (PSH_PointRec_ *)0x0;
+    pPVar9 = pPVar11 + pPVar5->count;
+    pPVar4 = pPVar11;
+    if (pPVar11 < pPVar9) {
       do {
-        if ((pPVar5->flags2 & 0x20) != 0) {
-          if (pPVar12 == (PSH_PointRec_ *)0x0) {
-            pPVar12 = pPVar5;
+        if ((pPVar4->flags2 & 0x20) != 0) {
+          if (pPVar10 == (PSH_PointRec_ *)0x0) {
+            pPVar10 = pPVar4;
           }
-          uVar7 = uVar7 + 1;
+          uVar6 = uVar6 + 1;
         }
-        pPVar5 = pPVar5 + 1;
-      } while (pPVar5 < pPVar11);
-      pPVar5 = pPVar12;
-      if (uVar7 < 2) {
-        if (uVar7 == 1) {
-          local_res18 = FT_MulFix(pPVar12->org_u,lVar1);
-          local_res18 = pPVar12->cur_u - local_res18;
+        pPVar4 = pPVar4 + 1;
+      } while (pPVar4 < pPVar9);
+      pPVar4 = pPVar10;
+      if (uVar6 < 2) {
+        if (uVar6 == 1) {
+          local_res18 = FT_MulFix(pPVar10->org_u,b);
+          local_res18 = pPVar10->cur_u - local_res18;
         }
-        for (; pPVar13 < pPVar11; pPVar13 = pPVar13 + 1) {
-          if (pPVar13 != pPVar12) {
-            lVar2 = FT_MulFix(pPVar13->org_u,lVar1);
-            pPVar13->cur_u = lVar2 + local_res18;
+        for (; pPVar11 < pPVar9; pPVar11 = pPVar11 + 1) {
+          if (pPVar11 != pPVar10) {
+            lVar1 = FT_MulFix(pPVar11->org_u,b);
+            pPVar11->cur_u = lVar1 + local_res18;
           }
         }
       }
       else {
         do {
           do {
-            pPVar13 = pPVar5;
-            pPVar5 = pPVar13->next;
-            if (pPVar5 == pPVar12) goto LAB_1430e7cb7;
-          } while ((pPVar5->flags2 & 0x20) != 0);
+            pPVar11 = pPVar4;
+            pPVar4 = pPVar11->next;
+            if (pPVar4 == pPVar10) goto LAB_1430e7cb7;
+          } while ((pPVar4->flags2 & 0x20) != 0);
           do {
-            pPVar5 = pPVar5->next;
-          } while ((pPVar5->flags2 & 0x20) == 0);
-          iVar8 = pPVar13->org_u;
-          iVar15 = pPVar5->org_u;
-          if (iVar15 < iVar8) {
-            lVar2 = pPVar5->cur_u;
-            lVar14 = pPVar13->cur_u;
-            iVar10 = iVar8 - iVar15;
+            pPVar4 = pPVar4->next;
+          } while ((pPVar4->flags2 & 0x20) == 0);
+          iVar7 = pPVar11->org_u;
+          iVar13 = pPVar4->org_u;
+          if (iVar13 < iVar7) {
+            lVar1 = pPVar4->cur_u;
+            lVar12 = pPVar11->cur_u;
+            b_00 = iVar7 - iVar13;
           }
           else {
-            lVar2 = pPVar13->cur_u;
-            lVar14 = pPVar5->cur_u;
-            iVar10 = iVar15 - iVar8;
-            iVar15 = iVar8;
+            lVar1 = pPVar11->cur_u;
+            lVar12 = pPVar4->cur_u;
+            b_00 = iVar13 - iVar7;
+            iVar13 = iVar7;
           }
-          lVar3 = 0x10000;
-          if (0 < iVar10) {
-            lVar3 = FT_DivFix(lVar14 - lVar2,iVar10);
+          lVar2 = 0x10000;
+          if (0 < b_00) {
+            lVar2 = FT_DivFix(lVar12 - lVar1,b_00);
           }
-          pPVar13 = pPVar13->next;
+          pPVar11 = pPVar11->next;
           do {
-            iVar8 = pPVar13->org_u - iVar15;
-            lVar4 = lVar1;
-            if ((iVar8 < 1) || (lVar4 = lVar3, iVar8 < iVar10)) {
-              iVar8 = FT_MulFix(iVar8,lVar4);
+            iVar7 = pPVar11->org_u - iVar13;
+            lVar3 = b;
+            if ((iVar7 < 1) || (lVar3 = lVar2, iVar7 < b_00)) {
+              iVar7 = FT_MulFix(iVar7,lVar3);
             }
             else {
-              lVar4 = FT_MulFix(iVar8 - iVar10,lVar1);
-              iVar8 = lVar4 + (lVar14 - lVar2);
+              lVar3 = FT_MulFix(iVar7 - b_00,b);
+              iVar7 = lVar3 + (lVar12 - lVar1);
             }
-            pPVar13->cur_u = iVar8 + lVar2;
-            pPVar13 = pPVar13->next;
-          } while (pPVar13 != pPVar5);
-        } while (pPVar5 != pPVar12);
+            pPVar11->cur_u = iVar7 + lVar1;
+            pPVar11 = pPVar11->next;
+          } while (pPVar11 != pPVar4);
+        } while (pPVar4 != pPVar10);
       }
     }
 LAB_1430e7cb7:
-    uVar9 = uVar9 - 1;
-    pPVar6 = pPVar6 + 1;
+    uVar8 = uVar8 - 1;
+    pPVar5 = pPVar5 + 1;
   } while( true );
 }
 
@@ -3060,65 +3056,65 @@ LAB_1430e7cb7:
 // 1430E4F90  ps_hints_apply  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/pshinter/pshalgo.c:2184)
 
 int __cdecl
-ps_hints_apply(PS_HintsRec_ *param_1,FT_Outline_ *param_2,PSH_GlobalsRec_ *param_3,
-              FT_Render_Mode_ param_4)
+ps_hints_apply(PS_HintsRec_ *ps_hints,FT_Outline_ *outline,PSH_GlobalsRec_ *globals,
+              FT_Render_Mode_ hint_mode)
 
 {
-  int iVar1;
-  long lVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
-  long lVar6;
-  uint uVar7;
-  int iVar8;
+  int x_scale;
+  long b;
+  bool bVar1;
+  int iVar2;
+  uint c;
+  long y_scale;
+  uint b_00;
+  int iVar3;
   PSH_GlyphRec_ local_108;
   
-  if ((param_2->n_points != 0) && (param_2->n_contours != 0)) {
-    iVar4 = psh_glyph_init(&local_108,param_2,param_1,param_3);
-    if (iVar4 == 0) {
-      iVar1 = (local_108.globals)->dimension[0].scale_mult;
-      bVar3 = false;
-      lVar2 = (local_108.globals)->dimension[1].scale_mult;
-      uVar5 = FT_MulFix((param_3->blues).normal_top.zones[0].org_ref,lVar2);
-      uVar7 = uVar5 + 0x20 & 0xffffffc0;
-      if ((uVar7 != 0) && (uVar5 != uVar7)) {
-        bVar3 = true;
-        lVar6 = FT_MulDiv(lVar2,uVar7,uVar5);
-        iVar8 = iVar1;
-        if ((int)uVar7 < (int)uVar5) {
-          iVar8 = (int)((ulonglong)((longlong)iVar1 * -0x51eb851f) >> 0x20);
-          iVar8 = iVar1 + ((iVar8 >> 4) - (iVar8 >> 0x1f));
+  if ((outline->n_points != 0) && (outline->n_contours != 0)) {
+    iVar2 = psh_glyph_init(&local_108,outline,ps_hints,globals);
+    if (iVar2 == 0) {
+      x_scale = (local_108.globals)->dimension[0].scale_mult;
+      bVar1 = false;
+      b = (local_108.globals)->dimension[1].scale_mult;
+      c = FT_MulFix((globals->blues).normal_top.zones[0].org_ref,b);
+      b_00 = c + 0x20 & 0xffffffc0;
+      if ((b_00 != 0) && (c != b_00)) {
+        bVar1 = true;
+        y_scale = FT_MulDiv(b,b_00,c);
+        iVar3 = x_scale;
+        if ((int)b_00 < (int)c) {
+          iVar3 = (int)((ulonglong)((longlong)x_scale * -0x51eb851f) >> 0x20);
+          iVar3 = x_scale + ((iVar3 >> 4) - (iVar3 >> 0x1f));
         }
-        psh_globals_set_scale(local_108.globals,iVar8,lVar6,0,0);
+        psh_globals_set_scale(local_108.globals,iVar3,y_scale,0,0);
       }
       local_108.do_horz_hints = '\x01';
       local_108.do_vert_hints = '\x01';
-      local_108.do_horz_snapping = param_4 - FT_RENDER_MODE_MONO < 2;
-      local_108.do_vert_snapping = (param_4 - FT_RENDER_MODE_MONO & 0xfffffffd) == 0;
-      local_108.do_stem_adjust = param_4 != FT_RENDER_MODE_LIGHT;
-      iVar8 = 0;
+      local_108.do_horz_snapping = hint_mode - FT_RENDER_MODE_MONO < 2;
+      local_108.do_vert_snapping = (hint_mode - FT_RENDER_MODE_MONO & 0xfffffffd) == 0;
+      local_108.do_stem_adjust = hint_mode != FT_RENDER_MODE_LIGHT;
+      iVar3 = 0;
       do {
-        psh_glyph_load_points(&local_108,iVar8);
+        psh_glyph_load_points(&local_108,iVar3);
         psh_glyph_compute_extrema(&local_108);
-        psh_hint_table_align_hints(local_108.hint_tables + iVar8,local_108.globals,iVar8,&local_108)
+        psh_hint_table_align_hints(local_108.hint_tables + iVar3,local_108.globals,iVar3,&local_108)
         ;
-        psh_glyph_find_strong_points(&local_108,iVar8);
-        if (iVar8 == 1) {
-          psh_glyph_find_blue_points(&param_3->blues,&local_108);
+        psh_glyph_find_strong_points(&local_108,iVar3);
+        if (iVar3 == 1) {
+          psh_glyph_find_blue_points(&globals->blues,&local_108);
         }
-        psh_glyph_interpolate_strong_points(&local_108,iVar8);
-        psh_glyph_interpolate_normal_points(&local_108,iVar8);
-        psh_glyph_interpolate_other_points(&local_108,iVar8);
-        psh_glyph_save_points(&local_108,iVar8);
-        if (bVar3) {
-          psh_globals_set_scale(local_108.globals,iVar1,lVar2,0,0);
+        psh_glyph_interpolate_strong_points(&local_108,iVar3);
+        psh_glyph_interpolate_normal_points(&local_108,iVar3);
+        psh_glyph_interpolate_other_points(&local_108,iVar3);
+        psh_glyph_save_points(&local_108,iVar3);
+        if (bVar1) {
+          psh_globals_set_scale(local_108.globals,x_scale,b,0,0);
         }
-        iVar8 = iVar8 + 1;
-      } while (iVar8 < 2);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < 2);
     }
     psh_glyph_done(&local_108);
-    return iVar4;
+    return iVar2;
   }
   return 0;
 }

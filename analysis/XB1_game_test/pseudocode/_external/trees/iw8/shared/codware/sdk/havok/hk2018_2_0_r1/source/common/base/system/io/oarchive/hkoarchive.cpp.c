@@ -2,20 +2,19 @@
 
 // 1438CEB40  hkOArchive  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:18)
 
-hkOArchive * __thiscall
-hkOArchive::hkOArchive(hkOArchive *this,hkStreamWriter *param_1,bool param_2)
+hkOArchive * __thiscall hkOArchive::hkOArchive(hkOArchive *this,hkStreamWriter *sw,bool bs)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  (this->m_writer).m_ptr = param_1;
-  if (param_1 != (hkStreamWriter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
-    (this->m_byteSwap).m_bool = param_2;
+  (this->m_writer).m_ptr = sw;
+  if (sw != (hkStreamWriter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)sw);
+    (this->m_byteSwap).m_bool = bs;
     return this;
   }
-  (this->m_byteSwap).m_bool = param_2;
+  (this->m_byteSwap).m_bool = bs;
   return this;
 }
 
@@ -25,7 +24,7 @@ hkOArchive::hkOArchive(hkOArchive *this,hkStreamWriter *param_1,bool param_2)
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-hkOArchive * __thiscall hkOArchive::hkOArchive(hkOArchive *this,char *param_1,bool param_2)
+hkOArchive * __thiscall hkOArchive::hkOArchive(hkOArchive *this,char *filename,bool bs)
 
 {
   hkReferencedObject *this_00;
@@ -37,9 +36,9 @@ hkOArchive * __thiscall hkOArchive::hkOArchive(hkOArchive *this,char *param_1,bo
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   (this->m_writer).m_ptr = (hkStreamWriter *)0x0;
-  (this->m_byteSwap).m_bool = param_2;
+  (this->m_byteSwap).m_bool = bs;
   hVar2 = hkFileSystem::openWriter
-                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)param_1);
+                    ((hkFileSystem *)hkFileSystem::singleton,local_res8,(OpenFlags)filename);
   this_00 = (hkReferencedObject *)(this->m_writer).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
@@ -56,8 +55,7 @@ hkOArchive * __thiscall hkOArchive::hkOArchive(hkOArchive *this,char *param_1,bo
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkOArchive * __thiscall
-hkOArchive::hkOArchive(hkOArchive *this,void *param_1,int param_2,bool param_3)
+hkOArchive * __thiscall hkOArchive::hkOArchive(hkOArchive *this,void *mem,int memSize,bool bs)
 
 {
   hkMemoryRouter *phVar1;
@@ -69,7 +67,7 @@ hkOArchive::hkOArchive(hkOArchive *this,void *param_1,int param_2,bool param_3)
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
   (this->m_writer).m_ptr = (hkStreamWriter *)0x0;
-  (this->m_byteSwap).m_bool = param_3;
+  (this->m_byteSwap).m_bool = bs;
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -77,7 +75,7 @@ hkOArchive::hkOArchive(hkOArchive *this,void *param_1,int param_2,bool param_3)
   phVar2 = (hkBufferedStreamWriter *)
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
   if (phVar2 != (hkBufferedStreamWriter *)0x0) {
-    phVar3 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar2,param_1,param_2,(hkBool)0x0);
+    phVar3 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar2,mem,memSize,(hkBool)0x0);
   }
   phVar2 = (hkBufferedStreamWriter *)(this->m_writer).m_ptr;
   if (phVar3 != phVar2) {
@@ -95,25 +93,24 @@ hkOArchive::hkOArchive(hkOArchive *this,void *param_1,int param_2,bool param_3)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkOArchive * __thiscall
-hkOArchive::hkOArchive
-          (hkOArchive *this,hkArray<char,hkContainerHeapAllocator> *param_1,bool param_2)
+hkOArchive::hkOArchive(hkOArchive *this,hkArray<char,hkContainerHeapAllocator> *arr,bool bs)
 
 {
   undefined2 uVar1;
   uint uVar2;
   hkMemoryRouter *phVar3;
   hkReferencedObject *phVar4;
-  hkDefaultPropertyBag *phVar5;
-  longlong *plVar6;
-  hkReferencedObject *phVar7;
-  uint uVar8;
+  hkDefaultPropertyBag *mem;
+  longlong *array;
+  hkReferencedObject *phVar5;
+  uint numElem;
   
-  phVar7 = (hkReferencedObject *)0x0;
+  phVar5 = (hkReferencedObject *)0x0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
   (this->m_writer).m_ptr = (hkStreamWriter *)0x0;
-  (this->m_byteSwap).m_bool = param_2;
+  (this->m_byteSwap).m_bool = bs;
   phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar3 == (hkMemoryRouter *)0x0) {
     phVar3 = hkMemoryRouter::s_fallbackRouter;
@@ -124,37 +121,37 @@ hkOArchive::hkOArchive
     phVar4->m_memSizeAndFlags = 0xffff;
     phVar4->m_refCount = 1;
     phVar4->_padding_ = (longlong)hkArrayStreamWriter::vftable;
-    phVar4[1]._padding_ = (longlong)param_1;
-    phVar5 = (hkDefaultPropertyBag *)hkMemHeapAllocator();
-    plVar6 = (longlong *)phVar4[1]._padding_;
-    phVar4[1].m_propertyBag.m_bag = phVar5;
-    uVar1 = *(undefined2 *)&param_1->field_0xa;
-    phVar4[1].m_memSizeAndFlags = *(undefined2 *)&param_1->field_0x8;
+    phVar4[1]._padding_ = (longlong)arr;
+    mem = (hkDefaultPropertyBag *)hkMemHeapAllocator();
+    array = (longlong *)phVar4[1]._padding_;
+    phVar4[1].m_propertyBag.m_bag = mem;
+    uVar1 = *(undefined2 *)&arr->field_0xa;
+    phVar4[1].m_memSizeAndFlags = *(undefined2 *)&arr->field_0x8;
     phVar4[1].m_refCount = uVar1;
     phVar4[2]._padding_ = 0;
     *(undefined4 *)&phVar4[2].m_propertyBag.m_bag = 1;
-    uVar8 = (int)plVar6[1] + 1;
-    uVar2 = *(uint *)((longlong)plVar6 + 0xc) & 0x3fffffff;
-    if ((int)uVar2 < (int)uVar8) {
+    numElem = (int)array[1] + 1;
+    uVar2 = *(uint *)((longlong)array + 0xc) & 0x3fffffff;
+    if ((int)uVar2 < (int)numElem) {
       uVar2 = uVar2 * 2;
       if (0x3ffffffe < uVar2) {
         uVar2 = 0x3ffffffe;
       }
-      if ((int)uVar8 < (int)uVar2) {
-        uVar8 = uVar2;
+      if ((int)numElem < (int)uVar2) {
+        numElem = uVar2;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)phVar5,plVar6,uVar8,1);
-      plVar6 = (longlong *)phVar4[1]._padding_;
+      hkArrayUtil::_reserve((hkMemoryAllocator *)mem,array,numElem,1);
+      array = (longlong *)phVar4[1]._padding_;
     }
-    *(undefined1 *)((longlong)(int)plVar6[1] + *plVar6) = 0;
-    phVar7 = phVar4;
+    *(undefined1 *)((longlong)(int)array[1] + *array) = 0;
+    phVar5 = phVar4;
   }
   phVar4 = (hkReferencedObject *)(this->m_writer).m_ptr;
-  if (phVar7 != phVar4) {
+  if (phVar5 != phVar4) {
     if (phVar4 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(phVar4);
     }
-    (this->m_writer).m_ptr = (hkStreamWriter *)phVar7;
+    (this->m_writer).m_ptr = (hkStreamWriter *)phVar5;
   }
   return this;
 }
@@ -179,14 +176,14 @@ void __thiscall hkOArchive::~hkOArchive(hkOArchive *this)
 
 // 1438CF000  write8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:48)
 
-void __thiscall hkOArchive::write8(hkOArchive *this,schar param_1)
+void __thiscall hkOArchive::write8(hkOArchive *this,schar c)
 
 {
   hkStreamWriter *phVar1;
   schar local_res10 [24];
   
   phVar1 = (this->m_writer).m_ptr;
-  local_res10[0] = param_1;
+  local_res10[0] = c;
   (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,local_res10,1);
   return;
 }
@@ -194,14 +191,14 @@ void __thiscall hkOArchive::write8(hkOArchive *this,schar param_1)
 
 // 1438CF030  write8u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:53)
 
-void __thiscall hkOArchive::write8u(hkOArchive *this,uchar param_1)
+void __thiscall hkOArchive::write8u(hkOArchive *this,uchar u)
 
 {
   hkStreamWriter *phVar1;
   uchar local_res10 [24];
   
   phVar1 = (this->m_writer).m_ptr;
-  local_res10[0] = param_1;
+  local_res10[0] = u;
   (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,local_res10,1);
   return;
 }
@@ -209,12 +206,12 @@ void __thiscall hkOArchive::write8u(hkOArchive *this,uchar param_1)
 
 // 1438CEEE0  write16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:58)
 
-void __thiscall hkOArchive::write16(hkOArchive *this,short param_1)
+void __thiscall hkOArchive::write16(hkOArchive *this,short i)
 
 {
   short local_res10 [12];
   
-  local_res10[0] = param_1;
+  local_res10[0] = i;
   writeArrayGeneric(this,local_res10,2,1);
   return;
 }
@@ -222,12 +219,12 @@ void __thiscall hkOArchive::write16(hkOArchive *this,short param_1)
 
 // 1438CEF10  write16u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:63)
 
-void __thiscall hkOArchive::write16u(hkOArchive *this,ushort param_1)
+void __thiscall hkOArchive::write16u(hkOArchive *this,ushort u)
 
 {
   ushort local_res10 [12];
   
-  local_res10[0] = param_1;
+  local_res10[0] = u;
   writeArrayGeneric(this,local_res10,2,1);
   return;
 }
@@ -235,12 +232,12 @@ void __thiscall hkOArchive::write16u(hkOArchive *this,ushort param_1)
 
 // 1438CEF40  write32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:68)
 
-void __thiscall hkOArchive::write32(hkOArchive *this,int param_1)
+void __thiscall hkOArchive::write32(hkOArchive *this,int i)
 
 {
   int local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = i;
   writeArrayGeneric(this,local_res10,4,1);
   return;
 }
@@ -248,12 +245,12 @@ void __thiscall hkOArchive::write32(hkOArchive *this,int param_1)
 
 // 1438CEF70  write32u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:73)
 
-void __thiscall hkOArchive::write32u(hkOArchive *this,uint param_1)
+void __thiscall hkOArchive::write32u(hkOArchive *this,uint u)
 
 {
   uint local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = u;
   writeArrayGeneric(this,local_res10,4,1);
   return;
 }
@@ -261,12 +258,12 @@ void __thiscall hkOArchive::write32u(hkOArchive *this,uint param_1)
 
 // 1438CEFA0  write64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:78)
 
-void __thiscall hkOArchive::write64(hkOArchive *this,long64 param_1)
+void __thiscall hkOArchive::write64(hkOArchive *this,long64 i)
 
 {
   long64 local_res10 [3];
   
-  local_res10[0] = param_1;
+  local_res10[0] = i;
   writeArrayGeneric(this,local_res10,8,1);
   return;
 }
@@ -274,12 +271,12 @@ void __thiscall hkOArchive::write64(hkOArchive *this,long64 param_1)
 
 // 1438CEFD0  write64u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:83)
 
-void __thiscall hkOArchive::write64u(hkOArchive *this,ulong64 param_1)
+void __thiscall hkOArchive::write64u(hkOArchive *this,ulong64 u)
 
 {
   ulong64 local_res10 [3];
   
-  local_res10[0] = param_1;
+  local_res10[0] = u;
   writeArrayGeneric(this,local_res10,8,1);
   return;
 }
@@ -287,12 +284,12 @@ void __thiscall hkOArchive::write64u(hkOArchive *this,ulong64 param_1)
 
 // 1438CF4C0  writeFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:88)
 
-void __thiscall hkOArchive::writeFloat32(hkOArchive *this,float param_1)
+void __thiscall hkOArchive::writeFloat32(hkOArchive *this,float f)
 
 {
   float local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = f;
   writeArrayGeneric(this,local_res10,4,1);
   return;
 }
@@ -300,12 +297,12 @@ void __thiscall hkOArchive::writeFloat32(hkOArchive *this,float param_1)
 
 // 1438CF490  writeDouble64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:93)
 
-void __thiscall hkOArchive::writeDouble64(hkOArchive *this,double param_1)
+void __thiscall hkOArchive::writeDouble64(hkOArchive *this,double d)
 
 {
   double local_res10 [3];
   
-  local_res10[0] = param_1;
+  local_res10[0] = d;
   writeArrayGeneric(this,local_res10,8,1);
   return;
 }
@@ -313,18 +310,18 @@ void __thiscall hkOArchive::writeDouble64(hkOArchive *this,double param_1)
 
 // 1438CF500  writeString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:98)
 
-void __thiscall hkOArchive::writeString(hkOArchive *this,char *param_1)
+void __thiscall hkOArchive::writeString(hkOArchive *this,char *s)
 
 {
   char *pcVar1;
-  char cVar2;
+  char c;
   
-  cVar2 = *param_1;
-  while (cVar2 != '\0') {
-    write8(this,cVar2);
-    pcVar1 = param_1 + 1;
-    param_1 = param_1 + 1;
-    cVar2 = *pcVar1;
+  c = *s;
+  while (c != '\0') {
+    write8(this,c);
+    pcVar1 = s + 1;
+    s = s + 1;
+    c = *pcVar1;
   }
   write8(this,'\0');
   return;
@@ -333,111 +330,111 @@ void __thiscall hkOArchive::writeString(hkOArchive *this,char *param_1)
 
 // 1438CF120  writeArray8  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:112)
 
-void __thiscall hkOArchive::writeArray8(hkOArchive *this,schar *param_1,int param_2)
+void __thiscall hkOArchive::writeArray8(hkOArchive *this,schar *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,1,param_2);
+  writeArrayGeneric(this,array,1,nelem);
   return;
 }
 
 
 // 1438CF140  writeArray8u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:117)
 
-void __thiscall hkOArchive::writeArray8u(hkOArchive *this,uchar *param_1,int param_2)
+void __thiscall hkOArchive::writeArray8u(hkOArchive *this,uchar *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,1,param_2);
+  writeArrayGeneric(this,array,1,nelem);
   return;
 }
 
 
 // 1438CF060  writeArray16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:122)
 
-void __thiscall hkOArchive::writeArray16(hkOArchive *this,short *param_1,int param_2)
+void __thiscall hkOArchive::writeArray16(hkOArchive *this,short *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,2,param_2);
+  writeArrayGeneric(this,array,2,nelem);
   return;
 }
 
 
 // 1438CF080  writeArray16u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:127)
 
-void __thiscall hkOArchive::writeArray16u(hkOArchive *this,ushort *param_1,int param_2)
+void __thiscall hkOArchive::writeArray16u(hkOArchive *this,ushort *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,2,param_2);
+  writeArrayGeneric(this,array,2,nelem);
   return;
 }
 
 
 // 1438CF0A0  writeArray32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:132)
 
-void __thiscall hkOArchive::writeArray32(hkOArchive *this,int *param_1,int param_2)
+void __thiscall hkOArchive::writeArray32(hkOArchive *this,int *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,4,param_2);
+  writeArrayGeneric(this,array,4,nelem);
   return;
 }
 
 
 // 1438CF0C0  writeArray32u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:137)
 
-void __thiscall hkOArchive::writeArray32u(hkOArchive *this,uint *param_1,int param_2)
+void __thiscall hkOArchive::writeArray32u(hkOArchive *this,uint *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,4,param_2);
+  writeArrayGeneric(this,array,4,nelem);
   return;
 }
 
 
 // 1438CF0E0  writeArray64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:142)
 
-void __thiscall hkOArchive::writeArray64(hkOArchive *this,long64 *param_1,int param_2)
+void __thiscall hkOArchive::writeArray64(hkOArchive *this,long64 *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,8,param_2);
+  writeArrayGeneric(this,array,8,nelem);
   return;
 }
 
 
 // 1438CF100  writeArray64u  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:147)
 
-void __thiscall hkOArchive::writeArray64u(hkOArchive *this,ulong64 *param_1,int param_2)
+void __thiscall hkOArchive::writeArray64u(hkOArchive *this,ulong64 *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,8,param_2);
+  writeArrayGeneric(this,array,8,nelem);
   return;
 }
 
 
 // 1438CF180  writeArrayFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:152)
 
-void __thiscall hkOArchive::writeArrayFloat32(hkOArchive *this,float *param_1,int param_2)
+void __thiscall hkOArchive::writeArrayFloat32(hkOArchive *this,float *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,4,param_2);
+  writeArrayGeneric(this,array,4,nelem);
   return;
 }
 
 
 // 1438CF1A0  writeArrayFloat32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:157)
 
-void __thiscall hkOArchive::writeArrayFloat32(hkOArchive *this,double *param_1,int param_2)
+void __thiscall hkOArchive::writeArrayFloat32(hkOArchive *this,double *array,int nelem)
 
 {
   longlong lVar1;
   undefined1 auVar2 [16];
   
-  if (0 < param_2) {
+  if (0 < nelem) {
     lVar1 = 0;
     do {
       auVar2._8_8_ = 0;
-      auVar2._0_8_ = param_1[lVar1];
+      auVar2._0_8_ = array[lVar1];
       auVar2 = vcvtpd2ps_avx(auVar2);
       writeFloat32(this,auVar2._0_4_);
       lVar1 = lVar1 + 1;
-    } while (lVar1 < param_2);
+    } while (lVar1 < nelem);
   }
   return;
 }
@@ -445,10 +442,10 @@ void __thiscall hkOArchive::writeArrayFloat32(hkOArchive *this,double *param_1,i
 
 // 1438CF160  writeArrayDouble64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:166)
 
-void __thiscall hkOArchive::writeArrayDouble64(hkOArchive *this,double *param_1,int param_2)
+void __thiscall hkOArchive::writeArrayDouble64(hkOArchive *this,double *array,int nelem)
 
 {
-  writeArrayGeneric(this,param_1,8,param_2);
+  writeArrayGeneric(this,array,8,nelem);
   return;
 }
 
@@ -458,66 +455,65 @@ void __thiscall hkOArchive::writeArrayDouble64(hkOArchive *this,double *param_1,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hkOArchive::writeArrayGeneric(hkOArchive *this,void *param_1,int param_2,int param_3)
+void __thiscall hkOArchive::writeArrayGeneric(hkOArchive *this,void *ptr,int elemSize,int arraySize)
 
 {
   undefined1 uVar1;
   hkStreamWriter *phVar2;
   undefined1 *puVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  uint n;
+  ulonglong uVar5;
+  longlong lVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint uVar9;
   undefined1 auStack_278 [32];
   undefined1 local_258 [512];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_278;
-  uVar8 = param_3 * param_2;
+  uVar7 = arraySize * elemSize;
   if ((this->m_byteSwap).m_bool == '\0') {
     phVar2 = (this->m_writer).m_ptr;
-    (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,param_1,uVar8);
+    (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,ptr,uVar7);
   }
   else {
-    lVar7 = 0x200;
-    uVar6 = 0x200 / (longlong)param_2 & 0xffffffff;
-    uVar10 = uVar8 & 0x800001ff;
-    if ((int)uVar10 < 0) {
-      uVar10 = (uVar10 - 1 | 0xfffffe00) + 1;
+    lVar6 = 0x200;
+    uVar5 = 0x200 / (longlong)elemSize & 0xffffffff;
+    uVar9 = uVar7 & 0x800001ff;
+    if ((int)uVar9 < 0) {
+      uVar9 = (uVar9 - 1 | 0xfffffe00) + 1;
     }
-    for (; 0 < (int)uVar8; uVar8 = uVar8 - uVar5) {
-      uVar4 = (int)uVar10 / param_2;
-      if (0x1ff < (int)uVar8) {
-        uVar4 = (uint)uVar6;
+    for (; 0 < (int)uVar7; uVar7 = uVar7 - n) {
+      uVar4 = (int)uVar9 / elemSize;
+      if (0x1ff < (int)uVar7) {
+        uVar4 = (uint)uVar5;
       }
-      uVar6 = (ulonglong)uVar4;
-      uVar5 = uVar10;
-      if (0x1ff < (int)uVar8) {
-        uVar5 = (uint)lVar7;
+      uVar5 = (ulonglong)uVar4;
+      n = uVar9;
+      if (0x1ff < (int)uVar7) {
+        n = (uint)lVar6;
       }
-      lVar7 = (longlong)(int)uVar5;
-      hkString::memCpy(local_258,param_1,uVar5);
-      if (param_2 == 2) {
+      lVar6 = (longlong)(int)n;
+      hkString::memCpy(local_258,ptr,n);
+      if (elemSize == 2) {
         puVar3 = local_258;
-        uVar9 = uVar6;
+        uVar8 = uVar5;
         if (0 < (int)uVar4) {
           do {
             uVar1 = *puVar3;
             *puVar3 = puVar3[1];
             puVar3[1] = uVar1;
             puVar3 = puVar3 + 2;
-            uVar9 = uVar9 - 1;
-          } while (uVar9 != 0);
+            uVar8 = uVar8 - 1;
+          } while (uVar8 != 0);
         }
       }
-      else if (param_2 == 4) {
+      else if (elemSize == 4) {
         if (0 < (int)uVar4) {
           puVar3 = local_258 + 2;
-          uVar9 = uVar6;
+          uVar8 = uVar5;
           do {
             uVar1 = puVar3[-2];
             puVar3[-2] = puVar3[1];
@@ -526,13 +522,13 @@ hkOArchive::writeArrayGeneric(hkOArchive *this,void *param_1,int param_2,int par
             puVar3[-1] = *puVar3;
             *puVar3 = uVar1;
             puVar3 = puVar3 + 4;
-            uVar9 = uVar9 - 1;
-          } while (uVar9 != 0);
+            uVar8 = uVar8 - 1;
+          } while (uVar8 != 0);
         }
       }
-      else if ((param_2 == 8) && (0 < (int)uVar4)) {
+      else if ((elemSize == 8) && (0 < (int)uVar4)) {
         puVar3 = local_258 + 6;
-        uVar9 = (ulonglong)uVar4;
+        uVar8 = (ulonglong)uVar4;
         do {
           uVar1 = puVar3[-6];
           puVar3[-6] = puVar3[1];
@@ -547,12 +543,12 @@ hkOArchive::writeArrayGeneric(hkOArchive *this,void *param_1,int param_2,int par
           puVar3[-3] = puVar3[-2];
           puVar3[-2] = uVar1;
           puVar3 = puVar3 + 8;
-          uVar9 = uVar9 - 1;
-        } while (uVar9 != 0);
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
       }
       phVar2 = (this->m_writer).m_ptr;
-      (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,local_258,uVar5);
-      param_1 = (void *)((longlong)param_1 + lVar7);
+      (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,local_258,n);
+      ptr = (void *)((longlong)ptr + lVar6);
     }
   }
   return;
@@ -561,7 +557,7 @@ hkOArchive::writeArrayGeneric(hkOArchive *this,void *param_1,int param_2,int par
 
 // 1438CF4F0  writeRaw  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:271)
 
-int __thiscall hkOArchive::writeRaw(hkOArchive *this,void *param_1,int param_2)
+int __thiscall hkOArchive::writeRaw(hkOArchive *this,void *buf,int nbytes)
 
 {
   int iVar1;
@@ -575,10 +571,10 @@ int __thiscall hkOArchive::writeRaw(hkOArchive *this,void *param_1,int param_2)
 
 // 1438CEE80  setByteSwap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:276)
 
-void __thiscall hkOArchive::setByteSwap(hkOArchive *this,hkBool param_1)
+void __thiscall hkOArchive::setByteSwap(hkOArchive *this,hkBool on)
 
 {
-  (this->m_byteSwap).m_bool = param_1.m_bool;
+  (this->m_byteSwap).m_bool = on.m_bool;
   return;
 }
 
@@ -618,19 +614,19 @@ hkStreamWriter * __thiscall hkOArchive::getStreamWriter(hkOArchive *this)
 
 // 1438CEE90  setStreamWriter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/oarchive/hkoarchive.cpp:296)
 
-void __thiscall hkOArchive::setStreamWriter(hkOArchive *this,hkStreamWriter *param_1)
+void __thiscall hkOArchive::setStreamWriter(hkOArchive *this,hkStreamWriter *newWriter)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_1 != (hkStreamWriter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (newWriter != (hkStreamWriter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)newWriter);
   }
   this_00 = (hkReferencedObject *)(this->m_writer).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_writer).m_ptr = param_1;
+  (this->m_writer).m_ptr = newWriter;
   return;
 }
 

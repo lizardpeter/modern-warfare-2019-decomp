@@ -2,13 +2,13 @@
 
 // 140F7BA60  Com_sprintf<65>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<65>(char (*param_1) [65],char *param_2)
+int __cdecl Com_sprintf<65>(char (*dest) [65],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x41,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x41,fmt,local_res18);
   return iVar1;
 }
 
@@ -196,7 +196,7 @@ void __thiscall NetchanTelemetry::Init(NetchanTelemetry *this)
 
 // 140F7D690  Track  (universal/stats_counter.h:46)
 
-void __thiscall StatsCounter<double>::Track(StatsCounter<double> *this,double param_1)
+void __thiscall StatsCounter<double>::Track(StatsCounter<double> *this,double value)
 
 {
   undefined1 auVar1 [16];
@@ -206,16 +206,16 @@ void __thiscall StatsCounter<double>::Track(StatsCounter<double> *this,double pa
   undefined8 in_XMM1_Qb;
   
   this->m_count = this->m_count + 1;
-  this->m_sum = param_1 + this->m_sum;
+  this->m_sum = value + this->m_sum;
   auVar4._8_8_ = 0;
   auVar4._0_8_ = this->m_min;
   auVar2._8_8_ = in_XMM1_Qb;
-  auVar2._0_8_ = param_1;
+  auVar2._0_8_ = value;
   auVar2 = vminsd_avx(auVar4,auVar2);
   auVar1._8_8_ = 0;
   auVar1._0_8_ = this->m_max;
   auVar3._8_8_ = in_XMM1_Qb;
-  auVar3._0_8_ = param_1;
+  auVar3._0_8_ = value;
   auVar1 = vmaxsd_avx(auVar3,auVar1);
   this->m_max = auVar1._0_8_;
   this->m_min = auVar2._0_8_;
@@ -242,32 +242,32 @@ void __thiscall NetchanTelemetry::Frame(NetchanTelemetry *this)
 
 {
   int iVar1;
-  int iVar2;
+  int value;
+  double dVar2;
   double dVar3;
-  double dVar4;
   
   iVar1 = Sys_Milliseconds();
   if (this->m_lastAccumFrame + 1000 < iVar1) {
-    dVar3 = 0.0;
-    dVar4 = (double)this->m_frameAccums[3];
+    dVar2 = 0.0;
+    dVar3 = (double)this->m_frameAccums[3];
     if (0.0 < (double)this->m_frameAccums[0]) {
-      dVar3 = 0.0;
+      dVar2 = 0.0;
       Track(this,STAT_MESSAGE_LOSS,(double)this->m_frameAccums[1] / (double)this->m_frameAccums[0]);
     }
-    if (dVar3 < dVar4) {
-      dVar4 = 1.0 / dVar4;
-      Track(this,STAT_PACKET_LOSS,(double)this->m_frameAccums[4] * dVar4);
-      Track(this,STAT_PACKET_OOO,(double)this->m_frameAccums[5] * dVar4);
-      Track(this,STAT_PACKET_DUPLICATE,(double)this->m_frameAccums[6] * dVar4);
-      Track(this,STAT_PACKET_INVALID,(double)this->m_frameAccums[7] * dVar4);
-      iVar2 = (int)(this->m_currStats[5] * 100.0);
-      if (100 < iVar2) {
-        iVar2 = 100;
+    if (dVar2 < dVar3) {
+      dVar3 = 1.0 / dVar3;
+      Track(this,STAT_PACKET_LOSS,(double)this->m_frameAccums[4] * dVar3);
+      Track(this,STAT_PACKET_OOO,(double)this->m_frameAccums[5] * dVar3);
+      Track(this,STAT_PACKET_DUPLICATE,(double)this->m_frameAccums[6] * dVar3);
+      Track(this,STAT_PACKET_INVALID,(double)this->m_frameAccums[7] * dVar3);
+      value = (int)(this->m_currStats[5] * 100.0);
+      if (100 < value) {
+        value = 100;
       }
-      if (iVar2 < 0) {
-        iVar2 = 0;
+      if (value < 0) {
+        value = 0;
       }
-      NetStats_LogStat(NETSTATS_PACKETLOSS,iVar2);
+      NetStats_LogStat(NETSTATS_PACKETLOSS,value);
     }
     this->m_frameAccums[0] = 0;
     this->m_frameAccums[1] = 0;
@@ -308,13 +308,13 @@ ulong64 __thiscall Stopwatch::Restart(Stopwatch *this)
 
 // 140F7BAA0  Com_sprintf_truncate<65>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<65>(char (*param_1) [65],char *param_2)
+int __cdecl Com_sprintf_truncate<65>(char (*dest) [65],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x41,0x41,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x41,0x41,fmt,local_res18);
   return iVar1;
 }
 
@@ -342,7 +342,7 @@ uint __thiscall StatsCounter<double>::GetCount(StatsCounter<double> *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall NetchanTelemetry::Dlog(NetchanTelemetry *this,DLogContext *param_1,char *param_2)
+bool __thiscall NetchanTelemetry::Dlog(NetchanTelemetry *this,DLogContext *context,char *name)
 
 {
   DLogTDigest<20,8> *this_00;
@@ -356,13 +356,13 @@ bool __thiscall NetchanTelemetry::Dlog(NetchanTelemetry *this,DLogContext *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_498;
-  bVar1 = DLog_BeginRow(param_1,param_2);
+  bVar1 = DLog_BeginRow(context,name);
   uVar2 = 0;
   ppcVar3 = s_accumNames;
   uVar4 = 0;
   puVar5 = this->m_totalAccums;
   do {
-    if ((bVar1 == false) || (bVar1 = DLog_UInt32(param_1,*ppcVar3,*puVar5), !bVar1)) {
+    if ((bVar1 == false) || (bVar1 = DLog_UInt32(context,*ppcVar3,*puVar5), !bVar1)) {
       bVar1 = false;
     }
     else {
@@ -383,7 +383,7 @@ bool __thiscall NetchanTelemetry::Dlog(NetchanTelemetry *this,DLogContext *param
                          0x73,ASSERT_TYPE_ASSERT,"( digestSize ) <= ( sizeof( digestBuffer ) )",
                          "%s <= %s\n\t%i, %i");
     }
-    if ((bVar1 == false) || (bVar1 = DLog_UInt8Array(param_1,*ppcVar3,local_448,uVar4), !bVar1)) {
+    if ((bVar1 == false) || (bVar1 = DLog_UInt8Array(context,*ppcVar3,local_448,uVar4), !bVar1)) {
       bVar1 = false;
     }
     else {
@@ -392,7 +392,7 @@ bool __thiscall NetchanTelemetry::Dlog(NetchanTelemetry *this,DLogContext *param
     uVar2 = uVar2 + 1;
     ppcVar3 = ppcVar3 + 1;
   } while (uVar2 < 0xb);
-  if ((bVar1 != false) && (bVar1 = DLog_EndRow(param_1), bVar1)) {
+  if ((bVar1 != false) && (bVar1 = DLog_EndRow(context), bVar1)) {
     return true;
   }
   return false;
@@ -406,8 +406,8 @@ bool __thiscall NetchanTelemetry::Dlog(NetchanTelemetry *this,DLogContext *param
 
 int __thiscall
 StatsCounter<double>::GetString
-          (StatsCounter<double> *this,char *param_1,char *param_2,bool param_3,bool param_4,
-          char *param_5,int param_6,int param_7,char *param_8,int param_9)
+          (StatsCounter<double> *this,char *tableName,char *rowTitle,bool titleLine,bool percentages
+          ,char *unitFormat,int colHeaderWidth,int colWidth,char *buffer,int size)
 
 {
   int iVar1;
@@ -423,7 +423,7 @@ StatsCounter<double>::GetString
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (0x40 < param_7) {
+  if (0x40 < colWidth) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\stats_counter.h",0x68,
                        ASSERT_TYPE_ASSERT,"(colWidth <= MAX_COL_WIDTH)",
@@ -435,19 +435,19 @@ StatsCounter<double>::GetString
   iVar1 = 0;
   auVar5._0_8_ = this->m_sum / (double)this->m_count;
   auVar5._8_8_ = 0;
-  auVar4._0_8_ = -(ulonglong)!param_4;
+  auVar4._0_8_ = -(ulonglong)!percentages;
   auVar4._8_8_ = 0xffffffffffffffff;
   vblendvpd_avx(auVar5,auVar6,auVar4);
   do {
-    Com_sprintf_truncate<65>((char (*) [65])(local_168 + (longlong)(int)uVar3 * 0x41),param_5);
+    Com_sprintf_truncate<65>((char (*) [65])(local_168 + (longlong)(int)uVar3 * 0x41),unitFormat);
     uVar3 = uVar3 + 1;
   } while (uVar3 < 4);
   Com_sprintf<65>((char (*) [65])local_1b8,"%u");
   Com_sprintf<64>(&local_1f8,"%%-%us%%-%us%%-%us%%-%us%%-%us%%-%us\n");
-  if (param_3) {
-    iVar1 = Com_sprintf(param_8,(longlong)param_9,local_1f8);
+  if (titleLine) {
+    iVar1 = Com_sprintf(buffer,(longlong)size,local_1f8);
   }
-  iVar2 = Com_sprintf(param_8 + iVar1,(longlong)(param_9 - iVar1),local_1f8);
+  iVar2 = Com_sprintf(buffer + iVar1,(longlong)(size - iVar1),local_1f8);
   return iVar2 + iVar1;
 }
 
@@ -458,7 +458,7 @@ StatsCounter<double>::GetString
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-NetchanTelemetry::Print(NetchanTelemetry *this,uint *param_1,int param_2,char *param_3)
+NetchanTelemetry::Print(NetchanTelemetry *this,uint *percentiles,int percentileCount,char *name)
 
 {
   Stat *pSVar1;
@@ -487,7 +487,7 @@ NetchanTelemetry::Print(NetchanTelemetry *this,uint *param_1,int param_2,char *p
     uVar4 = uVar4 + 1;
   } while (uVar4 < 8);
   Com_Printf(0x20019,"------------------\n");
-  pcVar3 = va("%s_%s");
+  pcVar3 = ::va("%s_%s");
   Core_strcpy(local_628,0x20,pcVar3);
   uVar4 = 0;
   do {
@@ -504,7 +504,7 @@ NetchanTelemetry::Print(NetchanTelemetry *this,uint *param_1,int param_2,char *p
   puVar6 = &this->m_stats[1].counter.m_count;
   do {
     if (*puVar6 != 0) {
-      pcVar3 = va("%s_%s");
+      pcVar3 = ::va("%s_%s");
       Core_strcpy(local_628,0x20,pcVar3);
       uVar5 = 0;
       do {
@@ -520,20 +520,21 @@ NetchanTelemetry::Print(NetchanTelemetry *this,uint *param_1,int param_2,char *p
     puVar6 = puVar6 + 0x2e4;
   } while (uVar4 < 0xb);
   Com_Printf(0x20019,"------------------\n");
-  pcVar3 = va("%s_%s");
+  pcVar3 = ::va("%s_%s");
   Core_strcpy(local_628,0x20,pcVar3);
   DLogTDigest<20,8>::GetString<double>
-            (&this->m_stats[0].digest,"PERCENTILE",local_628,"%.1f",0x19,10,param_1,param_2,
-             local_448,0x400);
+            (&this->m_stats[0].digest,"PERCENTILE",local_628,"%.1f",0x19,10,percentiles,
+             percentileCount,local_448,0x400);
   Com_Printf(0x20019,"%s");
   pSVar1 = this->m_stats + 1;
   do {
     this_00 = &pSVar1->digest;
     if (*(int *)((longlong)(this_00 + -1) + 0xb68) != 0) {
-      pcVar3 = va("%s_%s");
+      pcVar3 = ::va("%s_%s");
       Core_strcpy(local_628,0x20,pcVar3);
       DLogTDigest<20,8>::GetString<double>
-                (this_00,(char *)0x0,local_628,"%.1f",0x19,10,param_1,param_2,local_448,0x400);
+                (this_00,(char *)0x0,local_628,"%.1f",0x19,10,percentiles,percentileCount,local_448,
+                 0x400);
       Com_Printf(0x20019,"%s");
     }
     local_664 = local_664 + 1;
@@ -545,32 +546,32 @@ NetchanTelemetry::Print(NetchanTelemetry *this,uint *param_1,int param_2,char *p
 
 // 140F7C510  GetStat  (qcommon/net_chan_telemetry.cpp:181)
 
-double __thiscall NetchanTelemetry::GetStat(NetchanTelemetry *this,StatType param_1)
+double __thiscall NetchanTelemetry::GetStat(NetchanTelemetry *this,StatType stat)
 
 {
-  if (STAT_PACKET_INTERVAL_RX < param_1) {
+  if (STAT_PACKET_INTERVAL_RX < stat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_telemetry.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( stat ) < (unsigned)( STAT_COUNT )",
                        "stat doesn\'t index STAT_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_currStats[(int)param_1];
+  return this->m_currStats[(int)stat];
 }
 
 
 // 140F7BE00  Accumulate  (qcommon/net_chan_telemetry.cpp:188)
 
-void __thiscall NetchanTelemetry::Accumulate(NetchanTelemetry *this,AccumType param_1,int param_2)
+void __thiscall NetchanTelemetry::Accumulate(NetchanTelemetry *this,AccumType accum,int value)
 
 {
-  if (ACCUM_PACKETS_INVALID < param_1) {
+  if (ACCUM_PACKETS_INVALID < accum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_telemetry.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( accum ) < (unsigned)( ACCUM_COUNT )",
                        "accum doesn\'t index ACCUM_COUNT\n\t%i not in [0, %i)");
   }
-  this->m_frameAccums[(int)param_1] = this->m_frameAccums[(int)param_1] + param_2;
-  this->m_totalAccums[(int)param_1] = this->m_totalAccums[(int)param_1] + param_2;
+  this->m_frameAccums[(int)accum] = this->m_frameAccums[(int)accum] + value;
+  this->m_totalAccums[(int)accum] = this->m_totalAccums[(int)accum] + value;
   return;
 }
 
@@ -578,7 +579,7 @@ void __thiscall NetchanTelemetry::Accumulate(NetchanTelemetry *this,AccumType pa
 // 140F7DA30  TrackPacketTx  (qcommon/net_chan_telemetry.cpp:196)
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
-void __thiscall NetchanTelemetry::TrackPacketTx(NetchanTelemetry *this,int param_1,bool param_2)
+void __thiscall NetchanTelemetry::TrackPacketTx(NetchanTelemetry *this,int size,bool success)
 
 {
   ulong64 uVar1;
@@ -598,7 +599,7 @@ void __thiscall NetchanTelemetry::TrackPacketTx(NetchanTelemetry *this,int param
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
 void __thiscall
-NetchanTelemetry::TrackPacketRx(NetchanTelemetry *this,int param_1,int param_2,int param_3)
+NetchanTelemetry::TrackPacketRx(NetchanTelemetry *this,int size,int dropCount,int oooCount)
 
 {
   ulong64 uVar1;
@@ -606,10 +607,10 @@ NetchanTelemetry::TrackPacketRx(NetchanTelemetry *this,int param_1,int param_2,i
   
   this->m_frameAccums[3] = this->m_frameAccums[3] + 1;
   this->m_totalAccums[3] = this->m_totalAccums[3] + 1;
-  this->m_frameAccums[4] = this->m_frameAccums[4] + param_2;
-  this->m_totalAccums[4] = this->m_totalAccums[4] + param_2;
-  this->m_frameAccums[5] = this->m_frameAccums[5] + param_3;
-  this->m_totalAccums[5] = this->m_totalAccums[5] + param_3;
+  this->m_frameAccums[4] = this->m_frameAccums[4] + dropCount;
+  this->m_totalAccums[4] = this->m_totalAccums[4] + dropCount;
+  this->m_frameAccums[5] = this->m_frameAccums[5] + oooCount;
+  this->m_totalAccums[5] = this->m_totalAccums[5] + oooCount;
   uVar1 = Stopwatch::Restart(&this->m_lastPacketRx);
   dVar2 = (double)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
@@ -623,7 +624,7 @@ NetchanTelemetry::TrackPacketRx(NetchanTelemetry *this,int param_1,int param_2,i
 // 140F7D910  TrackMessageTx  (qcommon/net_chan_telemetry.cpp:214)
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
-void __thiscall NetchanTelemetry::TrackMessageTx(NetchanTelemetry *this,int param_1)
+void __thiscall NetchanTelemetry::TrackMessageTx(NetchanTelemetry *this,int size)
 
 {
   ulong64 uVar1;
@@ -635,7 +636,7 @@ void __thiscall NetchanTelemetry::TrackMessageTx(NetchanTelemetry *this,int para
     dVar2 = dVar2 + 1.8446744073709552e+19;
   }
   Track(this,STAT_MESSAGE_INTERVAL_TX,dVar2 * msecPerRawTimerTick);
-  Track(this,STAT_MESSAGE_SIZE_TX,(double)((float)param_1 * 0.0009765625));
+  Track(this,STAT_MESSAGE_SIZE_TX,(double)((float)size * 0.0009765625));
   return;
 }
 
@@ -644,7 +645,7 @@ void __thiscall NetchanTelemetry::TrackMessageTx(NetchanTelemetry *this,int para
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
 void __thiscall
-NetchanTelemetry::TrackMessageRx(NetchanTelemetry *this,int param_1,int param_2,bool param_3)
+NetchanTelemetry::TrackMessageRx(NetchanTelemetry *this,int size,int dropCount,bool fragmented)
 
 {
   ulong64 uVar1;
@@ -652,24 +653,24 @@ NetchanTelemetry::TrackMessageRx(NetchanTelemetry *this,int param_1,int param_2,
   
   this->m_frameAccums[0] = this->m_frameAccums[0] + 1;
   this->m_totalAccums[0] = this->m_totalAccums[0] + 1;
-  this->m_frameAccums[1] = this->m_frameAccums[1] + param_2;
-  this->m_totalAccums[1] = this->m_totalAccums[1] + param_2;
-  this->m_frameAccums[2] = this->m_frameAccums[2] + (uint)param_3;
-  this->m_totalAccums[2] = this->m_totalAccums[2] + (uint)param_3;
+  this->m_frameAccums[1] = this->m_frameAccums[1] + dropCount;
+  this->m_totalAccums[1] = this->m_totalAccums[1] + dropCount;
+  this->m_frameAccums[2] = this->m_frameAccums[2] + (uint)fragmented;
+  this->m_totalAccums[2] = this->m_totalAccums[2] + (uint)fragmented;
   uVar1 = Stopwatch::Restart(&this->m_lastMessageRx);
   dVar2 = (double)(longlong)uVar1;
   if ((longlong)uVar1 < 0) {
     dVar2 = dVar2 + 1.8446744073709552e+19;
   }
   Track(this,STAT_MESSAGE_INTERVAL_RX,dVar2 * msecPerRawTimerTick);
-  Track(this,STAT_MESSAGE_SIZE_RX,(double)((float)param_1 * 0.0009765625));
+  Track(this,STAT_MESSAGE_SIZE_RX,(double)((float)size * 0.0009765625));
   return;
 }
 
 
 // 140F7D6C0  Track  (qcommon/net_chan_telemetry.cpp:234)
 
-void __thiscall NetchanTelemetry::Track(NetchanTelemetry *this,StatType param_1,double param_2)
+void __thiscall NetchanTelemetry::Track(NetchanTelemetry *this,StatType stat,double value)
 
 {
   uint *puVar1;
@@ -685,29 +686,29 @@ void __thiscall NetchanTelemetry::Track(NetchanTelemetry *this,StatType param_1,
   undefined1 auVar9 [64];
   
   auVar8._8_8_ = in_XMM2_Qb;
-  auVar8._0_8_ = param_2;
+  auVar8._0_8_ = value;
   auVar9 = ZEXT1664(auVar8);
-  if (STAT_PACKET_INTERVAL_RX < param_1) {
+  if (STAT_PACKET_INTERVAL_RX < stat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_chan_telemetry.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( stat ) < (unsigned)( STAT_COUNT )",
                        "stat doesn\'t index STAT_COUNT\n\t%i not in [0, %i)");
   }
-  this->m_currStats[(int)param_1] = param_2;
-  dVar2 = this->m_stats[(int)param_1].counter.m_sum;
-  puVar1 = &this->m_stats[(int)param_1].counter.m_count;
+  this->m_currStats[(int)stat] = value;
+  dVar2 = this->m_stats[(int)stat].counter.m_sum;
+  puVar1 = &this->m_stats[(int)stat].counter.m_count;
   *puVar1 = *puVar1 + 1;
-  this->m_stats[(int)param_1].counter.m_sum = param_2 + dVar2;
+  this->m_stats[(int)stat].counter.m_sum = value + dVar2;
   auVar5._8_8_ = 0;
-  auVar5._0_8_ = this->m_stats[(int)param_1].counter.m_min;
+  auVar5._0_8_ = this->m_stats[(int)stat].counter.m_min;
   auVar5 = vminsd_avx(auVar5,auVar8);
   auVar6._8_8_ = 0;
-  auVar6._0_8_ = this->m_stats[(int)param_1].counter.m_max;
-  this->m_stats[(int)param_1].counter.m_min = auVar5._0_8_;
+  auVar6._0_8_ = this->m_stats[(int)stat].counter.m_max;
+  this->m_stats[(int)stat].counter.m_min = auVar5._0_8_;
   auVar5 = vmaxsd_avx(auVar6,auVar8);
-  this->m_stats[(int)param_1].counter.m_max = auVar5._0_8_;
-  uVar4 = this->m_stats[(int)param_1].digest.m_unprocessedCentroidBufferIndex;
-  this_00 = &this->m_stats[(int)param_1].digest;
+  this->m_stats[(int)stat].counter.m_max = auVar5._0_8_;
+  uVar4 = this->m_stats[(int)stat].digest.m_unprocessedCentroidBufferIndex;
+  this_00 = &this->m_stats[(int)stat].digest;
   if (0x8b < uVar4) {
     if (this_00->m_disableAutoMerge != false) {
       DLog_PrintError("Auto merge disabled - centroid buffer overflow\n");
@@ -735,7 +736,7 @@ void __thiscall NetchanTelemetry::Track(NetchanTelemetry *this,StatType param_1,
 
 // 140F7C0A0  EstimateQuantile  (dlog/dlog_tdigest.h:312)
 
-double __thiscall DLogTDigest<20,8>::EstimateQuantile(DLogTDigest<20,8> *this,double param_1)
+double __thiscall DLogTDigest<20,8>::EstimateQuantile(DLogTDigest<20,8> *this,double quantile)
 
 {
   double dVar1;
@@ -758,10 +759,10 @@ double __thiscall DLogTDigest<20,8>::EstimateQuantile(DLogTDigest<20,8> *this,do
     return 0.0;
   }
   dVar8 = this->m_processedWeightTotal;
-  dVar3 = dVar8 * param_1;
+  dVar3 = dVar8 * quantile;
   dVar9 = 0.0;
-  if (param_1 <= 0.5) {
-    if (param_1 <= 0.0) {
+  if (quantile <= 0.5) {
+    if (quantile <= 0.0) {
       return this->m_min;
     }
     iVar6 = 0;
@@ -785,7 +786,7 @@ double __thiscall DLogTDigest<20,8>::EstimateQuantile(DLogTDigest<20,8> *this,do
     }
   }
   else {
-    if (1.0 <= param_1) {
+    if (1.0 <= quantile) {
       return this->m_max;
     }
     iVar6 = iVar2 + -1;
@@ -853,19 +854,20 @@ double __thiscall DLogTDigest<20,8>::EstimateQuantile(DLogTDigest<20,8> *this,do
 
 ulong64 __thiscall
 DLogTDigest<20,8>::GetString<double>
-          (DLogTDigest<20,8> *this,char *param_1,char *param_2,char *param_3,int param_4,int param_5
-          ,uint *param_6,int param_7,char *param_8,ulong64 param_9)
+          (DLogTDigest<20,8> *this,char *tableTitle,char *rowTitle,char *unitFormat,
+          int headerColWidth,int dataColWidth,uint *percentiles,int percentileCount,char *buffer,
+          ulong64 bufferSize)
 
 {
-  char *pcVar1;
+  char *format;
+  ulong64 uVar1;
   ulong64 uVar2;
-  ulong64 uVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  uint *puVar7;
-  ulonglong uVar8;
-  double dVar9;
+  longlong lVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  uint *puVar6;
+  ulonglong uVar7;
+  double dVar8;
   undefined1 auStack_128 [32];
   DLogTDigest<20,8> *local_108;
   char *local_100;
@@ -875,58 +877,58 @@ DLogTDigest<20,8>::GetString<double>
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_128;
-  uVar8 = 0;
+  uVar7 = 0;
   local_108 = this;
-  local_100 = param_2;
-  local_f8 = param_3;
+  local_100 = rowTitle;
+  local_f8 = unitFormat;
   DLog_sprintf<64>(&local_a8,"%%-%us");
   DLog_sprintf<64>(&local_e8,"%%-%us");
-  uVar5 = uVar8;
-  if (param_1 != (char *)0x0) {
-    uVar2 = DLog_sprintf(param_8,param_9,local_a8);
-    uVar3 = DLog_sprintf(param_8 + uVar2,param_9 - uVar2,local_e8);
-    lVar4 = uVar2 + uVar3;
-    puVar7 = param_6;
-    if (0 < param_7) {
+  uVar4 = uVar7;
+  if (tableTitle != (char *)0x0) {
+    uVar1 = DLog_sprintf(buffer,bufferSize,local_a8);
+    uVar2 = DLog_sprintf(buffer + uVar1,bufferSize - uVar1,local_e8);
+    lVar3 = uVar1 + uVar2;
+    puVar6 = percentiles;
+    if (0 < percentileCount) {
       do {
-        if (*puVar7 == 0) break;
-        va("%u%%");
-        uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,local_e8);
-        lVar4 = lVar4 + uVar2;
-        uVar6 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar6;
-        puVar7 = puVar7 + 1;
-      } while ((int)uVar6 < param_7);
+        if (*puVar6 == 0) break;
+        ::va("%u%%");
+        uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,local_e8);
+        lVar3 = lVar3 + uVar1;
+        uVar5 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar5;
+        puVar6 = puVar6 + 1;
+      } while ((int)uVar5 < percentileCount);
     }
-    uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,local_e8);
-    lVar4 = lVar4 + uVar2;
-    uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,"\n");
-    uVar5 = lVar4 + uVar2;
+    uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,local_e8);
+    lVar3 = lVar3 + uVar1;
+    uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,"\n");
+    uVar4 = lVar3 + uVar1;
     this = local_108;
   }
-  uVar2 = DLog_sprintf(param_8 + uVar5,param_9 - uVar5,local_a8);
-  pcVar1 = local_f8;
-  lVar4 = uVar5 + uVar2;
-  va(local_f8);
-  uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,local_e8);
-  lVar4 = lVar4 + uVar2;
-  if (0 < param_7) {
-    dVar9 = 0.01;
+  uVar1 = DLog_sprintf(buffer + uVar4,bufferSize - uVar4,local_a8);
+  format = local_f8;
+  lVar3 = uVar4 + uVar1;
+  ::va(local_f8);
+  uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,local_e8);
+  lVar3 = lVar3 + uVar1;
+  if (0 < percentileCount) {
+    dVar8 = 0.01;
     do {
-      if (*param_6 == 0) break;
-      EstimateQuantile(this,(double)*param_6 * dVar9);
-      va(pcVar1);
-      uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,local_e8);
-      lVar4 = lVar4 + uVar2;
-      uVar6 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar6;
-      param_6 = param_6 + 1;
-    } while ((int)uVar6 < param_7);
+      if (*percentiles == 0) break;
+      EstimateQuantile(this,(double)*percentiles * dVar8);
+      ::va(format);
+      uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,local_e8);
+      lVar3 = lVar3 + uVar1;
+      uVar5 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar5;
+      percentiles = percentiles + 1;
+    } while ((int)uVar5 < percentileCount);
   }
-  va(pcVar1);
-  uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,local_e8);
-  lVar4 = lVar4 + uVar2;
-  uVar2 = DLog_sprintf(param_8 + lVar4,param_9 - lVar4,"\n");
-  return uVar2 + lVar4;
+  ::va(format);
+  uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,local_e8);
+  lVar3 = lVar3 + uVar1;
+  uVar1 = DLog_sprintf(buffer + lVar3,bufferSize - lVar3,"\n");
+  return uVar1 + lVar3;
 }
 

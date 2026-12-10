@@ -18,7 +18,7 @@ void __cdecl R_HDRToSDR_CreateResources(void)
 {
   GfxPixelFormat GVar1;
   bool bVar2;
-  GfxImage *pGVar3;
+  GfxImage *image;
   undefined4 uStack_6c;
   undefined4 uStack_4c;
   Image_SetupParams local_48;
@@ -30,8 +30,8 @@ void __cdecl R_HDRToSDR_CreateResources(void)
     s_hdrToSdr.clutWidth = 0x20;
     s_hdrToSdr.clutHeight = 0x20;
     s_hdrToSdr.clutDepth = 0x20;
-    pGVar3 = Image_AllocProg(IMAGE_PROG_HDR_TO_SDR_CLUT,IMG_CATEGORY_RAW,TS_FUNCTION);
-    if (pGVar3 == (GfxImage *)0x0) {
+    image = Image_AllocProg(IMAGE_PROG_HDR_TO_SDR_CLUT,IMG_CATEGORY_RAW,TS_FUNCTION);
+    if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hdr_to_sdr.cpp",0x3f,
                          ASSERT_TYPE_SANITY,"( clutImage )","%s");
@@ -49,9 +49,9 @@ void __cdecl R_HDRToSDR_CreateResources(void)
     local_48.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
     local_48.customAllocUserData = (void *)0x0;
     local_48.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
-    Image_Setup(pGVar3,&local_48);
+    Image_Setup(image,&local_48);
     s_hdrToSdr.needToGenerateClut = true;
-    s_hdrToSdr.clutImage = pGVar3;
+    s_hdrToSdr.clutImage = image;
   }
   return;
 }
@@ -90,7 +90,7 @@ void __cdecl R_HDRToSDR_DestroyResources(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<GfxCmdBufInput_*>(GfxCmdBufInput **param_1)
+void __cdecl UNUSED_VAR<GfxCmdBufInput_*>(GfxCmdBufInput **__formal)
 
 {
   return;
@@ -214,17 +214,17 @@ bool __thiscall R_RT_Handle::IsValid(R_RT_Handle *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *param_1)
+void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *gfxContext)
 
 {
   ushort uVar1;
   GfxCmdBufState *pGVar2;
   bool bVar3;
-  GfxTexture *pGVar4;
-  R_RT_Surface *pRVar5;
-  GfxCmdBufContext *pGVar6;
-  GfxCmdBufSourceState *pGVar7;
-  GfxCmdBufState *pGVar8;
+  GfxTexture *texture;
+  R_RT_Surface *pRVar4;
+  GfxCmdBufContext *pGVar5;
+  GfxCmdBufSourceState *pGVar6;
+  GfxCmdBufState *pGVar7;
   undefined1 auStackY_cf8 [32];
   GfxTexture *local_c88;
   undefined1 local_c80 [16];
@@ -266,17 +266,17 @@ void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *param_1)
     bVar3 = R_RT_Handle::IsValid(g_R_RT_globals + 2);
     if (bVar3) {
       R_LockGfxImmediateContext();
-      R_InitGfxComputeCmdBufState(&local_a38,param_1->state);
+      R_InitGfxComputeCmdBufState(&local_a38,gfxContext->state);
       if (s_hdrToSdr.needToGenerateClut != false) {
         R_ProfBeginNamedEvent((CmdBufState *)&local_a38,"HDR To SDR Generate CLUT");
         R_SetComputeShader(&local_a38,rgp.hdrToSdrClutGenerateShader);
-        pGVar4 = R_Texture_GetResident((s_hdrToSdr.clutImage)->textureId);
+        texture = R_Texture_GetResident((s_hdrToSdr.clutImage)->textureId);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)&local_a38,pGVar4,0xffffffff,
+                  ((CmdBufState *)&local_a38,texture,0xffffffff,
                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
         R_HW_FlushResourceTransitions((CmdBufState *)&local_a38);
-        local_c88 = pGVar4;
+        local_c88 = texture;
         R_SetComputeRWTextures(&local_a38,0,1,&local_c88);
         local_b28._4_4_ = s_hdrToSdr.clutHeight;
         local_b28._0_4_ = s_hdrToSdr.clutWidth;
@@ -285,57 +285,58 @@ void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *param_1)
         R_Dispatch(&local_a38,s_hdrToSdr.clutWidth + 7 >> 3,s_hdrToSdr.clutHeight + 7 >> 3,
                    s_hdrToSdr.clutDepth);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)&local_a38,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
-                   ,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+                  ((CmdBufState *)&local_a38,texture,0xffffffff,
+                   D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+                   D3D12_RESOURCE_BARRIER_FLAG_NONE);
         R_HW_FlushResourceTransitions((CmdBufState *)&local_a38);
         R_ProfEndNamedEvent((CmdBufState *)&local_a38);
         s_hdrToSdr.needToGenerateClut = false;
       }
-      R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"HDR To SDR (GameDVR)");
+      R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"HDR To SDR (GameDVR)");
       R_RT_GetGlobalColor((R_RT_ColorHandle *)&local_c60,R_RENDERTARGET_DISPLAY_BUFFER);
       R_RT_GetGlobalColor((R_RT_ColorHandle *)local_c80,R_RENDERTARGET_GAMEDVR_SDR_BUFFER);
-      local_b28._0_8_ = param_1->source;
-      local_b28._8_8_ = param_1->state;
+      local_b28._0_8_ = gfxContext->source;
+      local_b28._8_8_ = gfxContext->state;
       RB_InitSceneViewport((GfxCmdBufContext *)local_b28);
-      pGVar7 = param_1->source;
-      pGVar8 = param_1->state;
-      if ((pGVar7->input).cmdBufWorker) {
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar8->field_0x550);
-        R_InitCmdBufState(pGVar8);
+      pGVar6 = gfxContext->source;
+      pGVar7 = gfxContext->state;
+      if ((pGVar6->input).cmdBufWorker) {
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar7->field_0x550);
+        R_InitCmdBufState(pGVar7);
       }
       else {
         R_LockGfxImmediateContext();
-        pGVar6 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b28);
-        if (pGVar8 != pGVar6->state) {
-          GfxCmdBufState::Copy(pGVar8,pGVar6->state);
+        pGVar5 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b28);
+        if (pGVar7 != pGVar5->state) {
+          GfxCmdBufState::Copy(pGVar7,pGVar5->state);
         }
       }
-      memset(pGVar8->perPrimConstantState,0xff,0x140);
-      memset(pGVar8->perObjectConstantState,0xff,0x80);
-      memset(pGVar8->stableConstantState,0xff,0x118);
-      *(GfxBackEndData **)&pGVar8->field_0x9c8 = (pGVar7->input).data;
-      pRVar5 = R_RT_Handle::GetSurface(&local_c60);
+      memset(pGVar7->perPrimConstantState,0xff,0x140);
+      memset(pGVar7->perObjectConstantState,0xff,0x80);
+      memset(pGVar7->stableConstantState,0xff,0x118);
+      *(GfxBackEndData **)&pGVar7->field_0x9c8 = (pGVar6->input).data;
+      pRVar4 = R_RT_Handle::GetSurface(&local_c60);
       local_c38 = (GfxCmdBufSourceState *)local_c60._0_8_;
       pGStack_c30 = (GfxCmdBufState *)local_c60.m_tracking._0_8_;
       pcStack_c28 = local_c60.m_tracking.m_name;
       pcStack_c20 = local_c60.m_tracking.m_location;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1->state,(R_RT_Handle *)&local_c38,
-                 pRVar5->m_subresourceToTransition,D3D12_RESOURCE_STATE_RENDER_TARGET,
+                ((CmdBufState *)gfxContext->state,(R_RT_Handle *)&local_c38,
+                 pRVar4->m_subresourceToTransition,D3D12_RESOURCE_STATE_RENDER_TARGET,
                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1->state);
-      pGVar7 = param_1->source;
+      R_FlushResourceTransitions((CmdBufState *)gfxContext->state);
+      pGVar6 = gfxContext->source;
       pcStack_c28 = (char *)auStack_c70._0_8_;
       pcStack_c20 = (char *)auStack_c70._8_8_;
       pcStack_b18 = (char *)auStack_c70._0_8_;
       pcStack_b10 = (char *)auStack_c70._8_8_;
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b28);
-      uVar1 = (pRVar5->m_image).m_base.height;
-      pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b28);
+      pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b28);
+      uVar1 = (pRVar4->m_image).m_base.height;
+      pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b28);
       R_SetRenderTargetSize
-                (pGVar7,(uint)(pRVar5->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FOR_VIEW);
-      pGVar7 = param_1->source;
-      pGVar8 = param_1->state;
+                (pGVar6,(uint)(pRVar4->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FOR_VIEW);
+      pGVar6 = gfxContext->source;
+      pGVar7 = gfxContext->state;
       local_b28._2_2_ = local_c80._2_2_;
       local_b28._0_2_ = local_c80._0_2_;
       local_b28._4_2_ = local_c80._4_2_;
@@ -420,54 +421,54 @@ void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *param_1)
       RStack_a60._8_8_ = RStack_b50._8_8_;
       RStack_a60._16_8_ = RStack_b50._16_8_;
       RStack_a60._24_8_ = RStack_b50._24_8_;
-      local_b28._0_8_ = pGVar7;
-      local_b28._8_8_ = pGVar8;
+      local_b28._0_8_ = pGVar6;
+      local_b28._8_8_ = pGVar7;
       RStack_a80._0_8_ = local_b70._0_8_;
       RStack_a80._8_8_ = local_b70._8_8_;
       R_SetRenderTargetsInternal
                 ((GfxCmdBufContext *)local_b28,(R_RT_Group *)local_b08,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hdr_to_sdr.cpp(175)");
-      R_SetFullViewport(param_1->source);
-      local_b28._0_8_ = param_1->source;
-      local_b28._8_8_ = param_1->state;
+      R_SetFullViewport(gfxContext->source);
+      local_b28._0_8_ = gfxContext->source;
+      local_b28._8_8_ = gfxContext->state;
       RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_b28);
-      pRVar5 = R_RT_Handle::GetSurface(&local_c60);
-      pGVar7 = param_1->source;
-      if (pGVar7 == (GfxCmdBufSourceState *)0x0) {
+      pRVar4 = R_RT_Handle::GetSurface(&local_c60);
+      pGVar6 = gfxContext->source;
+      if (pGVar6 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                            ASSERT_TYPE_ASSERT,"(source)","%s");
       }
-      if (pGVar7 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (pGVar6 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar7->input).codeImages[4] = &(pRVar5->m_image).m_base;
-      pGVar7 = param_1->source;
-      if (pGVar7 == (GfxCmdBufSourceState *)0x0) {
+      (pGVar6->input).codeImages[4] = &(pRVar4->m_image).m_base;
+      pGVar6 = gfxContext->source;
+      if (pGVar6 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                            ASSERT_TYPE_ASSERT,"(source)","%s");
       }
-      if (pGVar7 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (pGVar6 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar7->input).codeImages[0x45] = s_hdrToSdr.clutImage;
-      local_b28._0_8_ = param_1->source;
-      local_b28._8_8_ = param_1->state;
-      pGVar7 = param_1->source;
+      (pGVar6->input).codeImages[0x45] = s_hdrToSdr.clutImage;
+      local_b28._0_8_ = gfxContext->source;
+      local_b28._8_8_ = gfxContext->state;
+      pGVar6 = gfxContext->source;
       RB_ViewportFilterDirectInternal
                 ((GfxCmdBufContext *)local_b28,rgp.hdrToSdrMaterial,0xffffffff,
-                 &pGVar7->sceneViewport,0.0,0.0,(float)(pGVar7->sceneViewport).width,
-                 (float)(pGVar7->sceneViewport).height,0.0,0.0,1.0,1.0,
+                 &pGVar6->sceneViewport,0.0,0.0,(float)(pGVar6->sceneViewport).width,
+                 (float)(pGVar6->sceneViewport).height,0.0,0.0,1.0,1.0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hdr_to_sdr.cpp(185)");
-      local_b28._0_8_ = param_1->source;
-      local_b28._8_8_ = param_1->state;
+      local_b28._0_8_ = gfxContext->source;
+      local_b28._8_8_ = gfxContext->state;
       RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_b28);
-      pRVar5 = R_RT_Handle::GetSurface(&local_c60);
+      pRVar4 = R_RT_Handle::GetSurface(&local_c60);
       local_c18.m_surfaceID = local_c60.m_surfaceID;
       local_c18._2_6_ = local_c60._2_6_;
       local_c18.m_tracking.m_allocCounter = local_c60.m_tracking.m_allocCounter;
@@ -475,26 +476,26 @@ void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *param_1)
       local_c18.m_tracking.m_name = local_c60.m_tracking.m_name;
       local_c18.m_tracking.m_location = local_c60.m_tracking.m_location;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1->state,&local_c18,pRVar5->m_subresourceToTransition,
+                ((CmdBufState *)gfxContext->state,&local_c18,pRVar4->m_subresourceToTransition,
                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1->state);
-      pGVar8 = param_1->state;
-      pGVar7 = param_1->source;
-      R_ResetRenderTargets(pGVar8);
-      if ((pGVar7->input).cmdBufWorker) {
-        R_ShutdownCmdBufState(pGVar8);
-        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar8->field_0x550);
+      R_FlushResourceTransitions((CmdBufState *)gfxContext->state);
+      pGVar7 = gfxContext->state;
+      pGVar6 = gfxContext->source;
+      R_ResetRenderTargets(pGVar7);
+      if ((pGVar6->input).cmdBufWorker) {
+        R_ShutdownCmdBufState(pGVar7);
+        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar7->field_0x550);
       }
       else {
-        pGVar6 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b28);
-        if (pGVar8 != pGVar6->state) {
-          GfxCmdBufState::Copy(pGVar6->state,pGVar8);
+        pGVar5 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b28);
+        if (pGVar7 != pGVar5->state) {
+          GfxCmdBufState::Copy(pGVar5->state,pGVar7);
           R_FlushImmediateContext();
         }
         R_UnlockGfxImmediateContext();
       }
-      R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+      R_ProfEndNamedEvent((CmdBufState *)gfxContext->state);
       R_UnlockGfxImmediateContext();
     }
   }
@@ -518,18 +519,18 @@ void __cdecl RB_HDRToSDR_Process(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_EndSurfaceIfNeeded(GfxCmdBufContext *param_1)
+void __cdecl RB_EndSurfaceIfNeeded(GfxCmdBufContext *gfxContext)
 
 {
   materialCommands_t *pmVar1;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar1 = R_GetTess(&local_18);
   if (pmVar1->vertexCount != 0) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (&local_18,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
     return;

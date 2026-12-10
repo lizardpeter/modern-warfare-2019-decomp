@@ -3,73 +3,70 @@
 // 140AC5C60  R_GetWrappedBufferData<GfxLightmapAtlasPackingParams>  (gfx_d3d/r_buffers.h:203)
 
 GfxLightmapAtlasPackingParams * __cdecl
-R_GetWrappedBufferData<GfxLightmapAtlasPackingParams>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxLightmapAtlasPackingParams>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140ACDA70  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<1024>_>::testBit(bitarray_base<bitarray<1024>_> *this,uint param_1)
+bitarray_base<bitarray<1024>_>::testBit(bitarray_base<bitarray<1024>_> *this,uint pos)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 140ACDB00  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<16384>_>::testBit(bitarray_base<bitarray<16384>_> *this,uint param_1)
+bitarray_base<bitarray<16384>_>::testBit(bitarray_base<bitarray<16384>_> *this,uint pos)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 140ACD920  setBitTo  (qcommon/bitarray.h:268)
 
 void __thiscall
-bitarray_base<bitarray<16384>_>::setBitTo
-          (bitarray_base<bitarray<16384>_> *this,uint param_1,bool param_2)
+bitarray_base<bitarray<16384>_>::setBitTo(bitarray_base<bitarray<16384>_> *this,uint pos,bool value)
 
 {
-  if (!param_2) {
-    if (0x3fff < param_1) {
+  if (!value) {
+    if (0x3fff < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-         *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+    *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+         *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
     return;
   }
-  if (0x3fff < param_1) {
+  if (0x3fff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -96,7 +93,7 @@ void __cdecl _dynamic_initializer_for__g_lightmapAtlas__(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __thiscall GfxLightmapAtlas::Init(GfxLightmapAtlas *this,GfxPixelFormat *param_1)
+void __thiscall GfxLightmapAtlas::Init(GfxLightmapAtlas *this,GfxPixelFormat *textureFormats)
 
 {
   GfxPixelFormat GVar1;
@@ -137,8 +134,8 @@ void __thiscall GfxLightmapAtlas::Init(GfxLightmapAtlas *this,GfxPixelFormat *pa
   (this->m_lightmapsUsed).array[0x1d] = 0;
   (this->m_lightmapsUsed).array[0x1e] = 0;
   (this->m_lightmapsUsed).array[0x1f] = 0;
-  this->m_lightmapSetTextureDesc[0].format = *param_1;
-  GVar1 = *param_1;
+  this->m_lightmapSetTextureDesc[0].format = *textureFormats;
+  GVar1 = *textureFormats;
   this->m_lightmapSetTextureDesc[0].totalSize = 0;
   this->m_lightmapSetTextureDesc[0].width = 0;
   this->m_lightmapSetTextureDesc[0].height = 0;
@@ -150,8 +147,8 @@ void __thiscall GfxLightmapAtlas::Init(GfxLightmapAtlas *this,GfxPixelFormat *pa
     GVar3 = IMG_CREATE_FLAG_RW_VIEW|IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_NOMIPMAPS;
   }
   this->m_lightmapSetTextureDesc[0].flags = GVar3;
-  this->m_lightmapSetTextureDesc[1].format = param_1[1];
-  GVar1 = param_1[1];
+  this->m_lightmapSetTextureDesc[1].format = textureFormats[1];
+  GVar1 = textureFormats[1];
   this->m_lightmapSetTextureDesc[1].totalSize = 0;
   this->m_lightmapSetTextureDesc[1].width = 0;
   this->m_lightmapSetTextureDesc[1].height = 0;
@@ -163,8 +160,8 @@ void __thiscall GfxLightmapAtlas::Init(GfxLightmapAtlas *this,GfxPixelFormat *pa
     GVar3 = IMG_CREATE_FLAG_RW_VIEW|IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_NOMIPMAPS;
   }
   this->m_lightmapSetTextureDesc[1].flags = GVar3;
-  this->m_lightmapSetTextureDesc[2].format = param_1[2];
-  GVar1 = param_1[2];
+  this->m_lightmapSetTextureDesc[2].format = textureFormats[2];
+  GVar1 = textureFormats[2];
   this->m_lightmapSetTextureDesc[2].totalSize = 0;
   this->m_lightmapSetTextureDesc[2].width = 0;
   this->m_lightmapSetTextureDesc[2].height = 0;
@@ -223,52 +220,52 @@ void __thiscall GfxLightmapAtlas::Init(GfxLightmapAtlas *this,GfxPixelFormat *pa
 void __thiscall GfxLightmapAtlas::Shutdown(GfxLightmapAtlas *this)
 
 {
-  GfxShaderTextureRWView *pGVar1;
-  bool bVar2;
-  GfxImageStreamLevelCountAndSize *pGVar3;
+  GfxShaderTextureRWView *rwView;
+  bool bVar1;
+  GfxImageStreamLevelCountAndSize *pGVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  GfxImage *pGVar6;
-  GfxImageStreamLevelCountAndSize *pGVar7;
-  longlong lVar8;
-  GfxImage *pGVar9;
+  GfxImage *pGVar5;
+  GfxImageStreamLevelCountAndSize *pGVar6;
+  longlong lVar7;
+  GfxImage *image;
   uint local_res10;
   longlong local_res18;
   
   local_res10 = 0;
-  pGVar6 = this->m_atlasState[0].m_texture;
+  pGVar5 = this->m_atlasState[0].m_texture;
   do {
-    pGVar7 = &pGVar6[3].textureId;
+    pGVar6 = &pGVar5[3].textureId;
     local_res18 = 3;
-    lVar8 = 0;
-    pGVar9 = pGVar6;
+    lVar7 = 0;
+    image = pGVar5;
     do {
-      bVar2 = Image_IsReleased(pGVar9);
-      if (!bVar2) {
-        Image_Release(pGVar9);
-        lVar5 = 0;
-        lVar4 = 8;
-        pGVar3 = pGVar7;
+      bVar1 = Image_IsReleased(image);
+      if (!bVar1) {
+        Image_Release(image);
+        lVar4 = 0;
+        lVar3 = 8;
+        pGVar2 = pGVar6;
         do {
-          if ((*pGVar3 & 0xfffffffb) != NULLID) {
-            pGVar1 = (GfxShaderTextureRWView *)
-                     ((longlong)pGVar6[3].streams + lVar5 * 0x18 + lVar8 * 0x18 + -0x38);
-            R_ReleaseShaderTextureRWView(pGVar1);
-            R_AssignNullShaderTextureRWView(pGVar1);
+          if ((*pGVar2 & 0xfffffffb) != NULLID) {
+            rwView = (GfxShaderTextureRWView *)
+                     ((longlong)pGVar5[3].streams + lVar4 * 0x18 + lVar7 * 0x18 + -0x38);
+            R_ReleaseShaderTextureRWView(rwView);
+            R_AssignNullShaderTextureRWView(rwView);
           }
-          lVar5 = lVar5 + 1;
-          pGVar3 = pGVar3 + 6;
-          lVar4 = lVar4 + -1;
-        } while (lVar4 != 0);
+          lVar4 = lVar4 + 1;
+          pGVar2 = pGVar2 + 6;
+          lVar3 = lVar3 + -1;
+        } while (lVar3 != 0);
       }
-      pGVar9 = pGVar9 + 1;
-      lVar8 = lVar8 + 8;
-      pGVar7 = pGVar7 + 0x30;
+      image = image + 1;
+      lVar7 = lVar7 + 8;
+      pGVar6 = pGVar6 + 0x30;
       local_res18 = local_res18 + -1;
     } while (local_res18 != 0);
     R_ShutdownGfxWrappedBuffer(this->m_lightmapPackingBuffer + (int)local_res10);
     local_res10 = local_res10 + 1;
-    pGVar6 = (GfxImage *)&pGVar6[0x4c].streams[0].xpakEntry.xpakIndex;
+    pGVar5 = (GfxImage *)&pGVar5[0x4c].streams[0].xpakEntry.xpakIndex;
   } while (local_res10 < 2);
   return;
 }
@@ -280,14 +277,14 @@ void __thiscall GfxLightmapAtlas::Shutdown(GfxLightmapAtlas *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::InitLightmapSetDesc(GfxLightmapAtlas *this,GfxPixelFormat *param_1)
+GfxLightmapAtlas::InitLightmapSetDesc(GfxLightmapAtlas *this,GfxPixelFormat *textureFormats)
 
 {
   GfxPixelFormat GVar1;
   GfxImageFlags GVar2;
   
-  this->m_lightmapSetTextureDesc[0].format = *param_1;
-  GVar1 = *param_1;
+  this->m_lightmapSetTextureDesc[0].format = *textureFormats;
+  GVar1 = *textureFormats;
   this->m_lightmapSetTextureDesc[0].depth = 1;
   this->m_lightmapSetTextureDesc[0].numElements = 0;
   this->m_lightmapSetTextureDesc[0].levelCount = '\x01';
@@ -299,8 +296,8 @@ GfxLightmapAtlas::InitLightmapSetDesc(GfxLightmapAtlas *this,GfxPixelFormat *par
   this->m_lightmapSetTextureDesc[0].width = 0;
   this->m_lightmapSetTextureDesc[0].height = 0;
   this->m_lightmapSetTextureDesc[0].flags = GVar2;
-  this->m_lightmapSetTextureDesc[1].format = param_1[1];
-  GVar1 = param_1[1];
+  this->m_lightmapSetTextureDesc[1].format = textureFormats[1];
+  GVar1 = textureFormats[1];
   this->m_lightmapSetTextureDesc[1].totalSize = 0;
   this->m_lightmapSetTextureDesc[1].width = 0;
   this->m_lightmapSetTextureDesc[1].height = 0;
@@ -312,8 +309,8 @@ GfxLightmapAtlas::InitLightmapSetDesc(GfxLightmapAtlas *this,GfxPixelFormat *par
     GVar2 = IMG_CREATE_FLAG_RW_VIEW|IMG_DISK_FLAG_MAPTYPE_ARRAY|IMG_DISK_FLAG_NOMIPMAPS;
   }
   this->m_lightmapSetTextureDesc[1].flags = GVar2;
-  this->m_lightmapSetTextureDesc[2].format = param_1[2];
-  GVar1 = param_1[2];
+  this->m_lightmapSetTextureDesc[2].format = textureFormats[2];
+  GVar1 = textureFormats[2];
   this->m_lightmapSetTextureDesc[2].totalSize = 0;
   this->m_lightmapSetTextureDesc[2].width = 0;
   this->m_lightmapSetTextureDesc[2].height = 0;
@@ -337,13 +334,13 @@ GfxLightmapAtlas::InitLightmapSetDesc(GfxLightmapAtlas *this,GfxPixelFormat *par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::InitLightmapAtlasState(GfxLightmapAtlas *this,LightmapAtlasState *param_1)
+GfxLightmapAtlas::InitLightmapAtlasState(GfxLightmapAtlas *this,LightmapAtlasState *state)
 
 {
-  GfxShaderTextureRWView *pGVar1;
+  GfxShaderTextureRWView *outRWView;
+  longlong lVar1;
+  GfxImage *image;
   longlong lVar2;
-  GfxImage *pGVar3;
-  longlong lVar4;
   undefined1 auStack_68 [32];
   undefined8 local_48;
   StreamerMemLoan local_40;
@@ -351,33 +348,33 @@ GfxLightmapAtlas::InitLightmapAtlasState(GfxLightmapAtlas *this,LightmapAtlasSta
   
   local_48 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  pGVar1 = param_1->m_textureSliceRWViews[0];
-  pGVar3 = param_1->m_texture;
-  lVar2 = 3;
+  outRWView = state->m_textureSliceRWViews[0];
+  image = state->m_texture;
+  lVar1 = 3;
   do {
-    Image_AllocInPlace(pGVar3,"$lightmap_atlas",IMG_CATEGORY_LIGHTMAP,TS_2D);
-    lVar4 = 8;
+    Image_AllocInPlace(image,"$lightmap_atlas",IMG_CATEGORY_LIGHTMAP,TS_2D);
+    lVar2 = 8;
     do {
-      R_AssignNullShaderTextureRWView(pGVar1);
-      pGVar1 = pGVar1 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
-    pGVar3 = pGVar3 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  memset(param_1->m_packing,0xff,0x4000);
-  param_1->m_textureSize = 0;
-  param_1->m_numTextureSlices = 0;
-  param_1->m_textureMem = (uchar *)0x0;
-  param_1->m_textureMemSize = 0;
-  (param_1->m_texturePageRange).firstPageID = 0xffffffff;
-  (param_1->m_texturePageRange).lastPageID = 0xffffffff;
+      R_AssignNullShaderTextureRWView(outRWView);
+      outRWView = outRWView + 1;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    image = image + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  memset(state->m_packing,0xff,0x4000);
+  state->m_textureSize = 0;
+  state->m_numTextureSlices = 0;
+  state->m_textureMem = (uchar *)0x0;
+  state->m_textureMemSize = 0;
+  (state->m_texturePageRange).firstPageID = 0xffffffff;
+  (state->m_texturePageRange).lastPageID = 0xffffffff;
   local_40.mUpdateID = 0;
   local_40.mPages.pages[0] = 0;
   local_40.mPages.pages[1] = 0;
   local_40.mCookie = 0xc0c0beef;
   local_40._20_4_ = 0;
-  StreamerMemLoan::operator=(&param_1->m_streamerMemLoan,&local_40);
+  StreamerMemLoan::operator=(&state->m_streamerMemLoan,&local_40);
   StreamerMemLoan::~StreamerMemLoan(&local_40);
   return;
 }
@@ -400,7 +397,7 @@ GfxLightmapAtlas::InitLightmapAtlasState(GfxLightmapAtlas *this,LightmapAtlasSta
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::Update(GfxLightmapAtlas *this,GfxBackEndData *param_1,ComputeCmdBufState *param_2)
+GfxLightmapAtlas::Update(GfxLightmapAtlas *this,GfxBackEndData *data,ComputeCmdBufState *state)
 
 {
   bool bVar1;
@@ -437,8 +434,8 @@ GfxLightmapAtlas::Update(GfxLightmapAtlas *this,GfxBackEndData *param_1,ComputeC
           SVar2 = WAITING_FOR_TEXTURE_FREE;
         }
         this->m_state = SVar2;
-        UpdatePackingBuffer(this,param_2);
-        PostCopy(this,param_2,this->m_atlasState + this->m_activeAtlasState);
+        UpdatePackingBuffer(this,state);
+        PostCopy(this,state,this->m_atlasState + this->m_activeAtlasState);
       }
     }
     else if (SVar2 == WAITING_FOR_TEXTURE_FREE) {
@@ -472,9 +469,9 @@ LAB_140accdc2:
     }
     if (fVar7 < fVar5 / (float)(int)uVar3) goto LAB_140acce3a;
   }
-  Defragment(this,param_2);
+  Defragment(this,state);
 LAB_140acce3a:
-  uVar3 = param_1->lightmapAtlasIndex - 1 & 1;
+  uVar3 = data->lightmapAtlasIndex - 1 & 1;
   this->m_renderAtlasState[uVar3] = this->m_activeAtlasState;
   this->m_renderPackingBuffer[uVar3] = this->m_activePackingBuffer;
   return;
@@ -497,7 +494,7 @@ LAB_140acce3a:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall GfxLightmapAtlas::UpdateIdle(GfxLightmapAtlas *this,ComputeCmdBufState *param_1)
+void __thiscall GfxLightmapAtlas::UpdateIdle(GfxLightmapAtlas *this,ComputeCmdBufState *state)
 
 {
   uint uVar1;
@@ -537,7 +534,7 @@ LAB_140acd059:
     return;
   }
 LAB_140acd0c5:
-  Defragment(this,param_1);
+  Defragment(this,state);
   return;
 }
 
@@ -558,7 +555,7 @@ LAB_140acd0c5:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __thiscall GfxLightmapAtlas::UpdateCopying(GfxLightmapAtlas *this,ComputeCmdBufState *param_1)
+void __thiscall GfxLightmapAtlas::UpdateCopying(GfxLightmapAtlas *this,ComputeCmdBufState *state)
 
 {
   State SVar1;
@@ -578,8 +575,8 @@ void __thiscall GfxLightmapAtlas::UpdateCopying(GfxLightmapAtlas *this,ComputeCm
       SVar1 = WAITING_FOR_TEXTURE_FREE;
     }
     this->m_state = SVar1;
-    UpdatePackingBuffer(this,param_1);
-    PostCopy(this,param_1,this->m_atlasState + this->m_activeAtlasState);
+    UpdatePackingBuffer(this,state);
+    PostCopy(this,state,this->m_atlasState + this->m_activeAtlasState);
   }
   return;
 }
@@ -597,17 +594,17 @@ void __thiscall GfxLightmapAtlas::UpdateCopying(GfxLightmapAtlas *this,ComputeCm
 void __thiscall GfxLightmapAtlas::UpdateWaitForTextureFree(GfxLightmapAtlas *this)
 
 {
-  GfxShaderTextureRWView *pGVar1;
-  uchar *puVar2;
-  bool bVar3;
-  int iVar4;
-  uint *puVar5;
-  Mem_PageRange MVar6;
+  GfxShaderTextureRWView *rwView;
+  uchar *puVar1;
+  bool bVar2;
+  int iVar3;
+  uint *puVar4;
+  Mem_PageRange MVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  GfxImage *pGVar9;
-  uint *puVar10;
-  longlong lVar11;
+  GfxImage *image;
+  uint *puVar8;
+  longlong lVar9;
   undefined1 auStackY_88 [32];
   Mem_PageRange local_58;
   GfxLightmapAtlas *local_50;
@@ -623,58 +620,58 @@ void __thiscall GfxLightmapAtlas::UpdateWaitForTextureFree(GfxLightmapAtlas *thi
   }
   this->m_numWaitFrames = this->m_numWaitFrames + 1;
   if (2 < (uint)this->m_numWaitFrames) {
-    iVar4 = 1 - this->m_activeAtlasState;
-    lVar11 = 0;
+    iVar3 = 1 - this->m_activeAtlasState;
+    lVar9 = 0;
     local_58.firstPageID = 3;
     local_58.lastPageID = 0;
-    puVar10 = (uint *)&this->m_atlasState[iVar4].m_textureSliceRWViews[0][0].field_0x10;
-    pGVar9 = this->m_atlasState[iVar4].m_texture;
+    puVar8 = (uint *)&this->m_atlasState[iVar3].m_textureSliceRWViews[0][0].field_0x10;
+    image = this->m_atlasState[iVar3].m_texture;
     do {
-      MVar6 = local_58;
-      bVar3 = Image_IsReleased(pGVar9);
-      if (!bVar3) {
-        Image_Release(pGVar9);
-        lVar8 = 0;
-        lVar7 = 8;
-        puVar5 = puVar10;
+      MVar5 = local_58;
+      bVar2 = Image_IsReleased(image);
+      if (!bVar2) {
+        Image_Release(image);
+        lVar7 = 0;
+        lVar6 = 8;
+        puVar4 = puVar8;
         do {
-          if ((*puVar5 & 0xfffffffb) != 0) {
-            pGVar1 = this->m_atlasState[iVar4].m_textureSliceRWViews[0] + lVar11 + lVar8;
-            R_ReleaseShaderTextureRWView(pGVar1);
-            R_AssignNullShaderTextureRWView(pGVar1);
+          if ((*puVar4 & 0xfffffffb) != 0) {
+            rwView = this->m_atlasState[iVar3].m_textureSliceRWViews[0] + lVar9 + lVar7;
+            R_ReleaseShaderTextureRWView(rwView);
+            R_AssignNullShaderTextureRWView(rwView);
           }
-          lVar8 = lVar8 + 1;
-          puVar5 = puVar5 + 6;
-          lVar7 = lVar7 + -1;
-          MVar6 = local_58;
-        } while (lVar7 != 0);
+          lVar7 = lVar7 + 1;
+          puVar4 = puVar4 + 6;
+          lVar6 = lVar6 + -1;
+          MVar5 = local_58;
+        } while (lVar6 != 0);
       }
-      pGVar9 = pGVar9 + 1;
-      lVar11 = lVar11 + 8;
-      puVar10 = puVar10 + 0x30;
-      local_58 = (Mem_PageRange)((longlong)MVar6 + -1);
+      image = image + 1;
+      lVar9 = lVar9 + 8;
+      puVar8 = puVar8 + 0x30;
+      local_58 = (Mem_PageRange)((longlong)MVar5 + -1);
     } while (local_58 != (Mem_PageRange)0x0);
-    if (this->m_atlasState[iVar4].m_textureMem != (uchar *)0x0) {
-      if (this->m_atlasState[iVar4].m_textureMemSize == 0) {
+    if (this->m_atlasState[iVar3].m_textureMem != (uchar *)0x0) {
+      if (this->m_atlasState[iVar3].m_textureMemSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",
                            0x3ef,ASSERT_TYPE_ASSERT,"(prevAtlasState.m_textureMemSize != 0)","%s");
       }
-      local_58 = this->m_atlasState[iVar4].m_texturePageRange;
-      puVar2 = this->m_atlasState[iVar4].m_textureMem;
+      local_58 = this->m_atlasState[iVar3].m_texturePageRange;
+      puVar1 = this->m_atlasState[iVar3].m_textureMem;
       Mem_Paged_DecommitMemoryPartial
-                (&local_48,puVar2,puVar2 + this->m_atlasState[iVar4].m_textureMemSize,puVar2,
+                (&local_48,puVar1,puVar1 + this->m_atlasState[iVar3].m_textureMemSize,puVar1,
                  &local_58);
       StreamerMemLoan::~StreamerMemLoan(&local_48);
       LOCK();
       s_lightmapCommitTotal =
-           s_lightmapCommitTotal - (int)this->m_atlasState[iVar4].m_textureMemSize;
+           s_lightmapCommitTotal - (int)this->m_atlasState[iVar3].m_textureMemSize;
       UNLOCK();
     }
-    this->m_atlasState[iVar4].m_texturePageRange.firstPageID = 0xffffffff;
-    this->m_atlasState[iVar4].m_texturePageRange.lastPageID = 0xffffffff;
-    this->m_atlasState[iVar4].m_textureMem = (uchar *)0x0;
-    this->m_atlasState[iVar4].m_textureMemSize = 0;
+    this->m_atlasState[iVar3].m_texturePageRange.firstPageID = 0xffffffff;
+    this->m_atlasState[iVar3].m_texturePageRange.lastPageID = 0xffffffff;
+    this->m_atlasState[iVar3].m_textureMem = (uchar *)0x0;
+    this->m_atlasState[iVar3].m_textureMemSize = 0;
     local_50->m_state = IDLE;
     local_50->m_flipTexturePending = false;
   }
@@ -699,12 +696,12 @@ void __thiscall GfxLightmapAtlas::UpdateWaitForTextureFree(GfxLightmapAtlas *thi
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::PrepareRenderResources(GfxLightmapAtlas *this,GfxBackEndData *param_1)
+GfxLightmapAtlas::PrepareRenderResources(GfxLightmapAtlas *this,GfxBackEndData *data)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->lightmapAtlasIndex - 1 & 1;
+  uVar1 = data->lightmapAtlasIndex - 1 & 1;
   this->m_renderAtlasState[uVar1] = this->m_activeAtlasState;
   this->m_renderPackingBuffer[uVar1] = this->m_activePackingBuffer;
   return;
@@ -728,7 +725,7 @@ GfxLightmapAtlas::PrepareRenderResources(GfxLightmapAtlas *this,GfxBackEndData *
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::UpdatePackingBuffer(GfxLightmapAtlas *this,ComputeCmdBufState *param_1)
+GfxLightmapAtlas::UpdatePackingBuffer(GfxLightmapAtlas *this,ComputeCmdBufState *state)
 
 {
   int iVar1;
@@ -845,16 +842,16 @@ GfxLightmapAtlas::UpdatePackingBuffer(GfxLightmapAtlas *this,ComputeCmdBufState 
 
 bool __thiscall
 GfxLightmapAtlas::GetPacking
-          (GfxLightmapAtlas *this,uint param_1,uint *param_2,uint *param_3,uint *param_4,
-          uint *param_5,uint *param_6)
+          (GfxLightmapAtlas *this,uint worldLightmapIndex,uint *x,uint *y,uint *width,uint *height,
+          uint *slice)
 
 {
-  uint uVar1;
-  int iVar2;
-  bool bVar3;
+  uint pos;
+  int iVar1;
+  bool bVar2;
   
-  bVar3 = Sys_IsBackendOwnerThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsBackendOwnerThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
@@ -864,7 +861,7 @@ GfxLightmapAtlas::GetPacking
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,"(m_state == State::IDLE)","%s");
   }
-  if (0x7ff < param_1) {
+  if (0x7ff < worldLightmapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,
@@ -872,17 +869,17 @@ GfxLightmapAtlas::GetPacking
                        "worldLightmapIndex doesn\'t index MAX_WORLD_LIGHTMAPS\n\t%i not in [0, %i)")
     ;
   }
-  uVar1 = this->m_lightmapWorldIndexMapping[param_1];
-  if ((uVar1 != 0xffffffff) &&
-     (bVar3 = bitarray_base<bitarray<1024>_>::testBit
-                        ((bitarray_base<bitarray<1024>_> *)&this->m_lightmapsUsed,uVar1), bVar3)) {
-    iVar2 = this->m_activeAtlasState;
-    *param_2 = this->m_atlasState[iVar2].m_packing[uVar1].x;
-    *param_3 = this->m_atlasState[iVar2].m_packing[uVar1].y;
-    *param_4 = this->m_lightmaps[uVar1].width;
-    *param_5 = this->m_lightmaps[uVar1].height;
-    *param_6 = this->m_atlasState[iVar2].m_packing[uVar1].slice;
-    if (this->m_lightmaps[uVar1].worldIndex == param_1) {
+  pos = this->m_lightmapWorldIndexMapping[worldLightmapIndex];
+  if ((pos != 0xffffffff) &&
+     (bVar2 = bitarray_base<bitarray<1024>_>::testBit
+                        ((bitarray_base<bitarray<1024>_> *)&this->m_lightmapsUsed,pos), bVar2)) {
+    iVar1 = this->m_activeAtlasState;
+    *x = this->m_atlasState[iVar1].m_packing[pos].x;
+    *y = this->m_atlasState[iVar1].m_packing[pos].y;
+    *width = this->m_lightmaps[pos].width;
+    *height = this->m_lightmaps[pos].height;
+    *slice = this->m_atlasState[iVar1].m_packing[pos].slice;
+    if (this->m_lightmaps[pos].worldIndex == worldLightmapIndex) {
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -926,8 +923,8 @@ uint __thiscall GfxLightmapAtlas::GetLightmapCount(GfxLightmapAtlas *this)
 
 bool __thiscall
 GfxLightmapAtlas::GetLightmapDesc
-          (GfxLightmapAtlas *this,uint param_1,uint *param_2,uint *param_3,uint *param_4,
-          XZoneHandleUnique *param_5)
+          (GfxLightmapAtlas *this,uint lightmapIndex,uint *width,uint *height,uint *worldIndex,
+          XZoneHandleUnique *zone)
 
 {
   uint uVar1;
@@ -963,16 +960,16 @@ GfxLightmapAtlas::GetLightmapDesc
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar1 = uVar1 & ~uVar4;
-    if ((uint)uVar5 == param_1) break;
+    if ((uint)uVar5 == lightmapIndex) break;
     uVar5 = (ulonglong)((uint)uVar5 + 1);
   }
   if (0x3ff < uVar3) {
     return false;
   }
-  *param_2 = this->m_lightmaps[uVar3].width;
-  *param_3 = this->m_lightmaps[uVar3].height;
-  *param_4 = this->m_lightmaps[uVar3].worldIndex;
-  param_5->field0_0x0 = this->m_lightmaps[uVar3].transientZone.field0_0x0;
+  *width = this->m_lightmaps[uVar3].width;
+  *height = this->m_lightmaps[uVar3].height;
+  *worldIndex = this->m_lightmaps[uVar3].worldIndex;
+  zone->field0_0x0 = this->m_lightmaps[uVar3].transientZone.field0_0x0;
   return true;
 }
 
@@ -1034,61 +1031,62 @@ LAB_140acc7f6:
 
 void __thiscall
 GfxLightmapAtlas::ScheduleCopies
-          (GfxLightmapAtlas *this,LightmapDesc *param_1,bitarray<1024> *param_2,
-          LightmapAtlasState *param_3,LightmapAtlasState *param_4)
+          (GfxLightmapAtlas *this,LightmapDesc *lightmaps,bitarray<1024> *lightmapsUsed,
+          LightmapAtlasState *oldState,LightmapAtlasState *newState)
 
 {
   Packing *pPVar1;
+  uint height;
+  GfxTextureId srcTexture;
+  uint srcSlice;
   uint uVar2;
-  GfxTextureId GVar3;
+  ulonglong uVar3;
   uint uVar4;
   uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  uint uVar8;
   
-  uVar5 = param_2->array[0];
-  uVar6 = 0;
+  uVar2 = lightmapsUsed->array[0];
+  uVar3 = 0;
   while( true ) {
-    while (uVar5 == 0) {
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-      if (0x1f < uVar5) {
+    while (uVar2 == 0) {
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      if (0x1f < uVar2) {
         return;
       }
-      uVar5 = param_2->array[uVar6];
+      uVar2 = lightmapsUsed->array[uVar3];
     }
-    uVar8 = LZCOUNT(uVar5);
-    uVar7 = (int)uVar6 * 0x20 + uVar8;
-    if (0x1f < uVar8) break;
-    uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
-    if ((uVar8 & uVar5) == 0) {
+    uVar5 = LZCOUNT(uVar2);
+    uVar4 = (int)uVar3 * 0x20 + uVar5;
+    if (0x1f < uVar5) break;
+    uVar5 = 0x80000000 >> ((byte)uVar5 & 0x1f);
+    if ((uVar5 & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar5 = uVar5 & ~uVar8;
-    uVar8 = param_1[uVar7].width;
-    uVar2 = param_1[uVar7].height;
-    uVar4 = param_3->m_packing[uVar7].slice;
-    pPVar1 = param_3->m_packing + uVar7;
-    if ((uVar4 != 0xffffffff) && (pPVar1->nodeIndex != 0xffffffff)) {
-      GVar3 = param_3->m_texture[0].textureId;
-      if (GVar3 != NULLID) {
+    uVar2 = uVar2 & ~uVar5;
+    uVar5 = lightmaps[uVar4].width;
+    height = lightmaps[uVar4].height;
+    srcSlice = oldState->m_packing[uVar4].slice;
+    pPVar1 = oldState->m_packing + uVar4;
+    if ((srcSlice != 0xffffffff) && (pPVar1->nodeIndex != 0xffffffff)) {
+      srcTexture = oldState->m_texture[0].textureId;
+      if (srcTexture != NULLID) {
         RB_BackendDataCopier::CopyTexRect
-                  (&rbBackendDataCopier,0,GVar3,pPVar1->x,pPVar1->y,uVar8,uVar2,0,uVar4,
-                   param_4->m_texture[0].textureId,param_4->m_packing[uVar7].x,
-                   param_4->m_packing[uVar7].y,0,param_4->m_packing[uVar7].slice);
-        uVar4 = pPVar1->slice;
+                  (&rbBackendDataCopier,0,srcTexture,pPVar1->x,pPVar1->y,uVar5,height,0,srcSlice,
+                   newState->m_texture[0].textureId,newState->m_packing[uVar4].x,
+                   newState->m_packing[uVar4].y,0,newState->m_packing[uVar4].slice);
+        srcSlice = pPVar1->slice;
       }
       RB_BackendDataCopier::CopyTexRect
-                (&rbBackendDataCopier,0,param_3->m_texture[1].textureId,pPVar1->x,pPVar1->y,uVar8,
-                 uVar2,0,uVar4,param_4->m_texture[1].textureId,param_4->m_packing[uVar7].x,
-                 param_4->m_packing[uVar7].y,0,param_4->m_packing[uVar7].slice);
+                (&rbBackendDataCopier,0,oldState->m_texture[1].textureId,pPVar1->x,pPVar1->y,uVar5,
+                 height,0,srcSlice,newState->m_texture[1].textureId,newState->m_packing[uVar4].x,
+                 newState->m_packing[uVar4].y,0,newState->m_packing[uVar4].slice);
       RB_BackendDataCopier::CopyTexRect
-                (&rbBackendDataCopier,0,param_3->m_texture[2].textureId,pPVar1->x,pPVar1->y,uVar8,
-                 uVar2,0,pPVar1->slice,param_4->m_texture[2].textureId,param_4->m_packing[uVar7].x,
-                 param_4->m_packing[uVar7].y,0,param_4->m_packing[uVar7].slice);
+                (&rbBackendDataCopier,0,oldState->m_texture[2].textureId,pPVar1->x,pPVar1->y,uVar5,
+                 height,0,pPVar1->slice,newState->m_texture[2].textureId,
+                 newState->m_packing[uVar4].x,newState->m_packing[uVar4].y,0,
+                 newState->m_packing[uVar4].slice);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -1120,10 +1118,10 @@ void __thiscall GfxLightmapAtlas::ScheduleWaitForCopies(GfxLightmapAtlas *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::FlipToEmptyAtlas(GfxLightmapAtlas *this,LightmapAtlasState *param_1)
+GfxLightmapAtlas::FlipToEmptyAtlas(GfxLightmapAtlas *this,LightmapAtlasState *targetState)
 
 {
-  InitLightmapAtlasState(this,param_1);
+  InitLightmapAtlasState(this,targetState);
   this->m_flipTexturePending = true;
   this->m_copyingFence = 1;
   this->m_state = WAITING_FOR_COPIES;
@@ -1149,15 +1147,15 @@ GfxLightmapAtlas::FlipToEmptyAtlas(GfxLightmapAtlas *this,LightmapAtlasState *pa
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __thiscall GfxLightmapAtlas::Defragment(GfxLightmapAtlas *this,ComputeCmdBufState *param_1)
+void __thiscall GfxLightmapAtlas::Defragment(GfxLightmapAtlas *this,ComputeCmdBufState *state)
 
 {
   bool bVar1;
   bitarray<1024> *pbVar2;
-  GfxTexture *pGVar3;
-  uint uVar4;
-  longlong lVar5;
-  GfxTextureId *pGVar6;
+  GfxTexture *texture;
+  uint uVar3;
+  longlong lVar4;
+  GfxTextureId *pGVar5;
   
   bVar1 = Sys_IsBackendOwnerThread();
   if (!bVar1) {
@@ -1171,24 +1169,24 @@ void __thiscall GfxLightmapAtlas::Defragment(GfxLightmapAtlas *this,ComputeCmdBu
                        ASSERT_TYPE_ASSERT,"(m_state == State::IDLE)","%s");
   }
   this->m_defragRequested = (atomic<bool>)0x0;
-  uVar4 = 0;
+  uVar3 = 0;
   pbVar2 = &this->m_lightmapsUsed;
   do {
     if (pbVar2->array[0] != 0) {
       PrepareForCopy(this,this->m_atlasState + (1 - this->m_activeAtlasState));
-      lVar5 = 3;
-      pGVar6 = &this->m_atlasState[1 - this->m_activeAtlasState].m_texture[0].textureId;
+      lVar4 = 3;
+      pGVar5 = &this->m_atlasState[1 - this->m_activeAtlasState].m_texture[0].textureId;
       do {
-        pGVar3 = R_Texture_GetResident(*pGVar6);
+        texture = R_Texture_GetResident(*pGVar5);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar3,0xffffffff,
+                  ((CmdBufState *)state,texture,0xffffffff,
                    D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        pGVar6 = pGVar6 + 0x3a;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+        pGVar5 = pGVar5 + 0x3a;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
+      R_FlushResourceTransitions((CmdBufState *)state);
       ScheduleCopies(this,this->m_lightmaps,&this->m_lightmapsUsed,
                      this->m_atlasState + this->m_activeAtlasState,
                      this->m_atlasState + (1 - this->m_activeAtlasState));
@@ -1196,9 +1194,9 @@ void __thiscall GfxLightmapAtlas::Defragment(GfxLightmapAtlas *this,ComputeCmdBu
       RB_BackendDataCopier::InsertCPUFence(&rbBackendDataCopier,0,&this->m_copyingFence,1);
       goto LAB_140ac7c63;
     }
-    uVar4 = uVar4 + 1;
+    uVar3 = uVar3 + 1;
     pbVar2 = (bitarray<1024> *)(pbVar2->array + 1);
-  } while (uVar4 < 0x20);
+  } while (uVar3 < 0x20);
   InitLightmapAtlasState(this,this->m_atlasState + (1 - this->m_activeAtlasState));
   this->m_flipTexturePending = true;
   this->m_copyingFence = 1;
@@ -1215,13 +1213,14 @@ LAB_140ac7c63:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightmapAtlas::PrepareForCopyToActiveAtlas(GfxLightmapAtlas *this,LightmapAtlasState *param_1)
+GfxLightmapAtlas::PrepareForCopyToActiveAtlas
+          (GfxLightmapAtlas *this,LightmapAtlasState *targetState)
 
 {
   GfxTextureId *pGVar1;
   longlong lVar2;
   
-  pGVar1 = &param_1->m_texture[0].textureId;
+  pGVar1 = &targetState->m_texture[0].textureId;
   lVar2 = 3;
   do {
     RB_BackendDataCopier::AddRenderableCopyDest(&rbBackendDataCopier,0,*pGVar1);
@@ -1259,7 +1258,8 @@ GfxLightmapAtlas::PrepareForCopyToActiveAtlas(GfxLightmapAtlas *this,LightmapAtl
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,LightmapAtlasState *param_1)
+void __thiscall
+GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,LightmapAtlasState *targetState)
 
 {
   undefined8 *puVar1;
@@ -1279,13 +1279,13 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
   ulong64 uVar15;
   ulonglong uVar16;
   undefined8 *puVar17;
-  DXGI_FORMAT DVar18;
-  GfxShaderTextureRWView *pGVar19;
-  ushort *puVar20;
-  uchar *puVar21;
-  LightmapAtlasState *pLVar22;
-  longlong lVar23;
-  bool bVar24;
+  DXGI_FORMAT width;
+  GfxShaderTextureRWView *pGVar18;
+  ushort *puVar19;
+  uchar *vaStart;
+  LightmapAtlasState *pLVar20;
+  longlong lVar21;
+  bool bVar22;
   undefined1 auStackY_238 [32];
   DXGI_FORMAT local_1e8;
   uint uStack_1e4;
@@ -1315,23 +1315,23 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_188 = param_1;
+  local_188 = targetState;
   local_170 = this;
   if (this->m_state != IDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x354,
                        ASSERT_TYPE_ASSERT,"(m_state == State::IDLE)","%s");
   }
-  InitLightmapAtlasState(this,param_1);
-  Pack(this,this->m_lightmaps,&this->m_lightmapsUsed,param_1,this->m_packers);
+  InitLightmapAtlasState(this,targetState);
+  Pack(this,this->m_lightmaps,&this->m_lightmapsUsed,targetState,this->m_packers);
   pGVar12 = local_170;
   puVar17 = &local_98;
   local_178 = 3;
-  lVar23 = 3;
+  lVar21 = 3;
   do {
     puVar1 = (undefined8 *)(((longlong)this - (longlong)&local_98) + (longlong)puVar17);
     uVar8 = puVar1[1];
-    uVar13 = param_1->m_textureSize;
+    uVar13 = targetState->m_textureSize;
     uVar2 = *(undefined8 *)(((longlong)this - (longlong)&local_98) + 0x10 + (longlong)puVar17);
     *puVar17 = *puVar1;
     puVar17[1] = uVar8;
@@ -1348,25 +1348,25 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     *(short *)((longlong)puVar17 + 0xe) = (short)uVar13;
-    if (0xffff < param_1->m_numTextureSlices) {
+    if (0xffff < targetState->m_numTextureSlices) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    *(short *)((longlong)puVar17 + 0x12) = (short)param_1->m_numTextureSlices;
+    *(short *)((longlong)puVar17 + 0x12) = (short)targetState->m_numTextureSlices;
     puVar17 = puVar17 + 3;
-    lVar23 = lVar23 + -1;
-  } while (lVar23 != 0);
-  puVar20 = auStack_8a;
+    lVar21 = lVar21 + -1;
+  } while (lVar21 != 0);
+  puVar19 = auStack_8a;
   uVar16 = 0;
-  lVar23 = 3;
+  lVar21 = 3;
   do {
-    uVar9 = puVar20[3];
+    uVar9 = puVar19[3];
     auStack_1c0 = (undefined1  [16])0x0;
-    local_1e8 = (DXGI_FORMAT)puVar20[-1];
-    uStack_1e4 = (uint)*puVar20;
-    uStack_1e0 = (uint)puVar20[1];
-    uStack_1dc = (uint)puVar20[2];
+    local_1e8 = (DXGI_FORMAT)puVar19[-1];
+    uStack_1e4 = (uint)*puVar19;
+    uStack_1e0 = (uint)puVar19[1];
+    uStack_1dc = (uint)puVar19[2];
     local_1c8 = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
     DStack_1b0 = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
     uVar13 = Image_CountMipmaps(local_1e8,uStack_1e4,uStack_1e0);
@@ -1376,21 +1376,21 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
     if (uVar13 == (byte)uVar9) {
       uStack_1d8._0_4_ = 0;
     }
-    uStack_1d0._0_4_ = *(GfxPixelFormat *)(puVar20 + -7);
-    uStack_1d8._4_4_ = *(GfxImageFlags *)(puVar20 + -5);
+    uStack_1d0._0_4_ = *(GfxPixelFormat *)(puVar19 + -7);
+    uStack_1d8._4_4_ = *(GfxImageFlags *)(puVar19 + -5);
     local_118.height = uStack_1e4;
     local_118.width = local_1e8;
     local_118.numElements = uStack_1dc;
     local_118.depth = uStack_1e0;
     local_118.maxLevelCount = (uint)uStack_1d8;
-    local_118.flags = *(GfxImageFlags *)(puVar20 + -5);
-    local_118.format = *(GfxPixelFormat *)(puVar20 + -7);
+    local_118.flags = *(GfxImageFlags *)(puVar19 + -5);
+    local_118.format = *(GfxPixelFormat *)(puVar19 + -7);
     local_118._28_4_ = uStack_1d0._4_4_;
     local_118.customAllocFunc = local_1c8;
     local_118.customAllocUserData = (void *)auStack_1c0._0_8_;
     local_118.customLayout = (XG_RESOURCE_LAYOUT *)auStack_1c0._8_8_;
     uVar13 = Image_GetCardMemoryAmount(&local_118);
-    pLVar22 = local_188;
+    pLVar20 = local_188;
     if ((char)uVar13 != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x36b
@@ -1398,9 +1398,9 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
     }
     uVar13 = (int)uVar16 + uVar13;
     uVar16 = (ulonglong)uVar13;
-    puVar20 = puVar20 + 0xc;
-    lVar23 = lVar23 + -1;
-  } while (lVar23 != 0);
+    puVar19 = puVar19 + 0xc;
+    lVar21 = lVar21 + -1;
+  } while (lVar21 != 0);
   if (pGVar12->m_lightmapAtlasVARangeSize < uVar16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x36e,
@@ -1419,66 +1419,66 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
     uVar15 = pGVar12->m_lightmapAtlasVARangeAllocOffset;
     pGVar12->m_lightmapAtlasVARangeWrapFrame = g_gpuSwapFrame;
   }
-  puVar21 = pGVar12->m_lightmapAtlasVARangeStart + uVar15;
-  local_1a8 = puVar21;
+  vaStart = pGVar12->m_lightmapAtlasVARangeStart + uVar15;
+  local_1a8 = vaStart;
   RB_BackendDataCopier::CommitMem
-            (&rbBackendDataCopier,0,puVar21,puVar21 + uVar16,&local_188->m_streamerMemLoan,
+            (&rbBackendDataCopier,0,vaStart,vaStart + uVar16,&local_188->m_streamerMemLoan,
              &local_188->m_texturePageRange,"lightmap atlas");
   LOCK();
   s_lightmapCommitTotal = s_lightmapCommitTotal + uVar13;
   UNLOCK();
-  local_190 = pLVar22->m_textureSliceRWViews[0];
-  pLVar22->m_textureMemSize = uVar16;
-  local_198 = &pLVar22->m_texture[0].textureId;
-  pLVar22->m_textureMem = puVar21;
+  local_190 = pLVar20->m_textureSliceRWViews[0];
+  pLVar20->m_textureMemSize = uVar16;
+  local_198 = &pLVar20->m_texture[0].textureId;
+  pLVar20->m_textureMem = vaStart;
   pGVar12->m_lightmapAtlasVARangeAllocOffset = pGVar12->m_lightmapAtlasVARangeAllocOffset + uVar16;
-  puVar20 = auStack_8a;
-  local_1a0 = pLVar22->m_texture;
+  puVar19 = auStack_8a;
+  local_1a0 = pLVar20->m_texture;
   while( true ) {
-    local_180 = puVar20;
-    if ((~(byte)(*(uint *)(puVar20 + -5) >> 0x11) & 1) != 0) {
+    local_180 = puVar19;
+    if ((~(byte)(*(uint *)(puVar19 + -5) >> 0x11) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x390
                          ,ASSERT_TYPE_ASSERT,"(desc.flags & IMG_DISK_FLAG_MAPTYPE_ARRAY)","%s");
     }
-    if (puVar20[1] != 1) break;
-    GVar5 = *(GfxPixelFormat *)(puVar20 + -7);
+    if (puVar19[1] != 1) break;
+    GVar5 = *(GfxPixelFormat *)(puVar19 + -7);
     if (GVar5 != GFX_PF_INVALID) {
-      uVar9 = puVar20[-1];
-      uVar3 = *puVar20;
+      uVar9 = puVar19[-1];
+      uVar3 = *puVar19;
       auStack_1c0 = (undefined1  [16])0x0;
       local_1c8 = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
-      GVar6 = *(GfxImageFlags *)(puVar20 + -5);
+      GVar6 = *(GfxImageFlags *)(puVar19 + -5);
       uStack_1e0 = 1;
-      uVar4 = puVar20[2];
+      uVar4 = puVar19[2];
       uStack_1d8 = (ulonglong)GVar6 << 0x20 | 0x2000000000000;
       DStack_1b0 = 0xffffffff;
       local_158._60_4_ = uStack_1ac;
       local_158.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
       local_158.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
       local_158.customAllocFunc = <lambda_29874e1d434f9c0b745e22adb6af095e>::<lambda_invoker_cdecl>;
-      DVar18 = (DXGI_FORMAT)uVar9;
+      width = (DXGI_FORMAT)uVar9;
       uStack_1d0._0_4_ = GVar5;
-      local_158._0_8_ = ZEXT68(CONCAT24(uVar3,DVar18));
+      local_158._0_8_ = ZEXT68(CONCAT24(uVar3,width));
       local_158._8_8_ = ZEXT68(CONCAT24(uVar4,1));
       local_158.customAllocUserData = local_1a8;
       local_158.maxLevelCount = (uint)uStack_1d8;
       local_158.flags = uStack_1d8._4_4_;
       local_158.format = GVar5;
       local_158._28_4_ = uStack_1d0._4_4_;
-      local_1e8 = DVar18;
+      local_1e8 = width;
       uStack_1e4 = (uint)uVar3;
       uStack_1dc = (uint)uVar4;
       Image_Setup(local_1a0,&local_158);
-      uVar10 = puVar20[3];
+      uVar10 = puVar19[3];
       local_1c8 = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
       auStack_1c0 = (undefined1  [16])0x0;
-      uStack_1e0 = (uint)puVar20[1];
+      uStack_1e0 = (uint)puVar19[1];
       DStack_1b0 = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
       local_1e8 = (DXGI_FORMAT)uVar9;
       uStack_1e4 = (uint)uVar3;
       uStack_1dc = (uint)uVar4;
-      uVar13 = Image_CountMipmaps(DVar18,(uint)uVar3,uStack_1e0);
+      uVar13 = Image_CountMipmaps(width,(uint)uVar3,uStack_1e0);
       local_d8._60_4_ = uStack_1ac;
       local_d8.textureLayoutOverride = DStack_1b0;
       uStack_1d8._0_4_ = (uint)(byte)uVar10;
@@ -1506,7 +1506,7 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
       }
       local_1a8 = local_1a8 + uVar13;
       if ((0xc < GVar5 - GFX_PF_BC1) &&
-         (uVar13 = 0, pGVar19 = local_190, 0 < (int)pLVar22->m_numTextureSlices)) {
+         (uVar13 = 0, pGVar18 = local_190, 0 < (int)pLVar20->m_numTextureSlices)) {
         do {
           local_1e8 = DXGI_FORMAT_UNKNOWN;
           uStack_1e4 = 0;
@@ -1516,7 +1516,7 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
           uStack_1d0._0_4_ = GFX_PF_INVALID;
           uStack_1d0._4_4_ = 0;
           local_1c8 = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
-          local_1e8 = R_D3D_GetDXGIFormatForPixelFormat(*(GfxPixelFormat *)(puVar20 + -7));
+          local_1e8 = R_D3D_GetDXGIFormatForPixelFormat(*(GfxPixelFormat *)(puVar19 + -7));
           uStack_1e4 = 5;
           uStack_1e0 = 0;
           uStack_1d8._0_4_ = 1;
@@ -1525,16 +1525,16 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
           pGVar14 = R_Texture_GetResident(*local_198);
           pIVar7 = (pGVar14->field0_0x0).basemap;
           while( true ) {
-            puVar20 = local_180;
-            pLVar22 = local_188;
+            puVar19 = local_180;
+            pLVar20 = local_188;
             uVar11 = g_descriptorPools.shaderViewPool.freeSlot;
             LOCK();
-            bVar24 = g_descriptorPools.shaderViewPool.lock == 0;
-            if (bVar24) {
+            bVar22 = g_descriptorPools.shaderViewPool.lock == 0;
+            if (bVar22) {
               g_descriptorPools.shaderViewPool.lock = 1;
             }
             UNLOCK();
-            if (bVar24) break;
+            if (bVar22) break;
             Sys_Sleep(0);
           }
           if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -1557,19 +1557,19 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
                       (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                       ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
           (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,pIVar7,0,&local_1e8);
-          *(uint *)&pGVar19->field_0x10 = uVar11;
+          *(uint *)&pGVar18->field_0x10 = uVar11;
           uVar13 = uVar13 + 1;
-          *(ID3D12Resource **)pGVar19 = pIVar7;
-          *(undefined8 *)&pGVar19->field_0x8 = 0;
-          *(undefined4 *)&pGVar19->field_0x14 = 0xffffffff;
-          pGVar19 = pGVar19 + 1;
-        } while ((int)uVar13 < (int)pLVar22->m_numTextureSlices);
+          *(ID3D12Resource **)pGVar18 = pIVar7;
+          *(undefined8 *)&pGVar18->field_0x8 = 0;
+          *(undefined4 *)&pGVar18->field_0x14 = 0xffffffff;
+          pGVar18 = pGVar18 + 1;
+        } while ((int)uVar13 < (int)pLVar20->m_numTextureSlices);
       }
     }
     local_1a0 = local_1a0 + 1;
     local_198 = local_198 + 0x3a;
     local_190 = local_190 + 8;
-    puVar20 = puVar20 + 0xc;
+    puVar19 = puVar19 + 0xc;
     local_178 = local_178 + -1;
     if (local_178 == 0) {
       local_170->m_flipTexturePending = true;
@@ -1586,10 +1586,10 @@ void __thiscall GfxLightmapAtlas::PrepareForCopy(GfxLightmapAtlas *this,Lightmap
 
 void * __cdecl
 <lambda_29874e1d434f9c0b745e22adb6af095e>::<lambda_invoker_cdecl>
-          (ulong64 param_1,ulong64 param_2,void *param_3)
+          (ulong64 size,ulong64 align,void *userData)
 
 {
-  return param_3;
+  return userData;
 }
 
 
@@ -1618,74 +1618,74 @@ void __thiscall GfxLightmapAtlas::FlipActiveState(GfxLightmapAtlas *this)
 void __thiscall GfxLightmapAtlas::FreeOldTexture(GfxLightmapAtlas *this)
 
 {
-  GfxShaderTextureRWView *pGVar1;
-  uchar *puVar2;
-  bool bVar3;
-  int iVar4;
-  uint *puVar5;
-  Mem_PageRange MVar6;
+  GfxShaderTextureRWView *rwView;
+  uchar *puVar1;
+  bool bVar2;
+  int iVar3;
+  uint *puVar4;
+  Mem_PageRange MVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  GfxImage *pGVar9;
-  uint *puVar10;
-  longlong lVar11;
+  GfxImage *image;
+  uint *puVar8;
+  longlong lVar9;
   undefined1 auStackY_88 [32];
   Mem_PageRange local_58;
   StreamerMemLoan local_50;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  iVar4 = 1 - this->m_activeAtlasState;
-  lVar11 = 0;
+  iVar3 = 1 - this->m_activeAtlasState;
+  lVar9 = 0;
   local_58.firstPageID = 3;
   local_58.lastPageID = 0;
-  puVar10 = (uint *)&this->m_atlasState[iVar4].m_textureSliceRWViews[0][0].field_0x10;
-  pGVar9 = this->m_atlasState[iVar4].m_texture;
+  puVar8 = (uint *)&this->m_atlasState[iVar3].m_textureSliceRWViews[0][0].field_0x10;
+  image = this->m_atlasState[iVar3].m_texture;
   do {
-    MVar6 = local_58;
-    bVar3 = Image_IsReleased(pGVar9);
-    if (!bVar3) {
-      Image_Release(pGVar9);
-      lVar8 = 0;
-      lVar7 = 8;
-      puVar5 = puVar10;
+    MVar5 = local_58;
+    bVar2 = Image_IsReleased(image);
+    if (!bVar2) {
+      Image_Release(image);
+      lVar7 = 0;
+      lVar6 = 8;
+      puVar4 = puVar8;
       do {
-        if ((*puVar5 & 0xfffffffb) != 0) {
-          pGVar1 = this->m_atlasState[iVar4].m_textureSliceRWViews[0] + lVar11 + lVar8;
-          R_ReleaseShaderTextureRWView(pGVar1);
-          R_AssignNullShaderTextureRWView(pGVar1);
+        if ((*puVar4 & 0xfffffffb) != 0) {
+          rwView = this->m_atlasState[iVar3].m_textureSliceRWViews[0] + lVar9 + lVar7;
+          R_ReleaseShaderTextureRWView(rwView);
+          R_AssignNullShaderTextureRWView(rwView);
         }
-        lVar8 = lVar8 + 1;
-        puVar5 = puVar5 + 6;
-        lVar7 = lVar7 + -1;
-        MVar6 = local_58;
-      } while (lVar7 != 0);
+        lVar7 = lVar7 + 1;
+        puVar4 = puVar4 + 6;
+        lVar6 = lVar6 + -1;
+        MVar5 = local_58;
+      } while (lVar6 != 0);
     }
-    pGVar9 = pGVar9 + 1;
-    lVar11 = lVar11 + 8;
-    puVar10 = puVar10 + 0x30;
-    local_58 = (Mem_PageRange)((longlong)MVar6 + -1);
+    image = image + 1;
+    lVar9 = lVar9 + 8;
+    puVar8 = puVar8 + 0x30;
+    local_58 = (Mem_PageRange)((longlong)MVar5 + -1);
   } while (local_58 != (Mem_PageRange)0x0);
-  if (this->m_atlasState[iVar4].m_textureMem != (uchar *)0x0) {
-    if (this->m_atlasState[iVar4].m_textureMemSize == 0) {
+  if (this->m_atlasState[iVar3].m_textureMem != (uchar *)0x0) {
+    if (this->m_atlasState[iVar3].m_textureMemSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x3ef
                          ,ASSERT_TYPE_ASSERT,"(prevAtlasState.m_textureMemSize != 0)","%s");
     }
-    local_58 = this->m_atlasState[iVar4].m_texturePageRange;
-    puVar2 = this->m_atlasState[iVar4].m_textureMem;
+    local_58 = this->m_atlasState[iVar3].m_texturePageRange;
+    puVar1 = this->m_atlasState[iVar3].m_textureMem;
     Mem_Paged_DecommitMemoryPartial
-              (&local_50,puVar2,puVar2 + this->m_atlasState[iVar4].m_textureMemSize,puVar2,&local_58
+              (&local_50,puVar1,puVar1 + this->m_atlasState[iVar3].m_textureMemSize,puVar1,&local_58
               );
     StreamerMemLoan::~StreamerMemLoan(&local_50);
     LOCK();
-    s_lightmapCommitTotal = s_lightmapCommitTotal - (int)this->m_atlasState[iVar4].m_textureMemSize;
+    s_lightmapCommitTotal = s_lightmapCommitTotal - (int)this->m_atlasState[iVar3].m_textureMemSize;
     UNLOCK();
   }
-  this->m_atlasState[iVar4].m_texturePageRange.firstPageID = 0xffffffff;
-  this->m_atlasState[iVar4].m_texturePageRange.lastPageID = 0xffffffff;
-  this->m_atlasState[iVar4].m_textureMem = (uchar *)0x0;
-  this->m_atlasState[iVar4].m_textureMemSize = 0;
+  this->m_atlasState[iVar3].m_texturePageRange.firstPageID = 0xffffffff;
+  this->m_atlasState[iVar3].m_texturePageRange.lastPageID = 0xffffffff;
+  this->m_atlasState[iVar3].m_textureMem = (uchar *)0x0;
+  this->m_atlasState[iVar3].m_textureMemSize = 0;
   return;
 }
 
@@ -1708,7 +1708,8 @@ void __thiscall GfxLightmapAtlas::FreeOldTexture(GfxLightmapAtlas *this)
 
 void __thiscall
 GfxLightmapAtlas::PrepareCopySource
-          (GfxLightmapAtlas *this,ComputeCmdBufState *param_1,GfxLightmapRaw *param_2,uint param_3)
+          (GfxLightmapAtlas *this,ComputeCmdBufState *computeState,GfxLightmapRaw *newLightmaps,
+          uint numNewLightmaps)
 
 {
   return;
@@ -1734,29 +1735,29 @@ GfxLightmapAtlas::PrepareCopySource
 
 void __thiscall
 GfxLightmapAtlas::PrepareCopyDestAndFlush
-          (GfxLightmapAtlas *this,ComputeCmdBufState *param_1,LightmapAtlasState *param_2,
-          bool param_3)
+          (GfxLightmapAtlas *this,ComputeCmdBufState *computeState,LightmapAtlasState *targetState,
+          bool targetStateActive)
 
 {
-  GfxTexture *pGVar1;
-  GfxTextureId *pGVar2;
-  longlong lVar3;
+  GfxTexture *texture;
+  GfxTextureId *pGVar1;
+  longlong lVar2;
   
-  if (!param_3) {
-    pGVar2 = &param_2->m_texture[0].textureId;
-    lVar3 = 3;
+  if (!targetStateActive) {
+    pGVar1 = &targetState->m_texture[0].textureId;
+    lVar2 = 3;
     do {
-      pGVar1 = R_Texture_GetResident(*pGVar2);
+      texture = R_Texture_GetResident(*pGVar1);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar1,0xffffffff,
+                ((CmdBufState *)computeState,texture,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar2 = pGVar2 + 0x3a;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      pGVar1 = pGVar1 + 0x3a;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -1780,31 +1781,31 @@ GfxLightmapAtlas::PrepareCopyDestAndFlush
 
 void __thiscall
 GfxLightmapAtlas::PostCopy
-          (GfxLightmapAtlas *this,ComputeCmdBufState *param_1,LightmapAtlasState *param_2)
+          (GfxLightmapAtlas *this,ComputeCmdBufState *computeState,LightmapAtlasState *targetState)
 
 {
   bool bVar1;
-  GfxTexture *pGVar2;
-  GfxTextureId *pGVar3;
-  longlong lVar4;
+  GfxTexture *texture;
+  GfxTextureId *pGVar2;
+  longlong lVar3;
   
-  pGVar3 = &param_2->m_texture[0].textureId;
-  lVar4 = 3;
+  pGVar2 = &targetState->m_texture[0].textureId;
+  lVar3 = 3;
   do {
-    if (*pGVar3 != NULLID) {
-      bVar1 = RB_BackendDataCopier::RemoveRenderableCopyDest(&rbBackendDataCopier,0,*pGVar3);
+    if (*pGVar2 != NULLID) {
+      bVar1 = RB_BackendDataCopier::RemoveRenderableCopyDest(&rbBackendDataCopier,0,*pGVar2);
       if (!bVar1) {
-        pGVar2 = R_Texture_GetResident(*pGVar3);
+        texture = R_Texture_GetResident(*pGVar2);
         R_HW_AddResourceTransition
-                  ((CmdBufState *)param_1,pGVar2,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                  ((CmdBufState *)computeState,texture,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                    D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
       }
     }
-    pGVar3 = pGVar3 + 0x3a;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+    pGVar2 = pGVar2 + 0x3a;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -1831,8 +1832,9 @@ GfxLightmapAtlas::PostCopy
 
 bool __thiscall
 GfxLightmapAtlas::AddLightmaps
-          (GfxLightmapAtlas *this,ComputeCmdBufState *param_1,GfxLightmapRaw *param_2,uint param_3,
-          XZoneHandleUnique param_4,uint param_5,uint *param_6)
+          (GfxLightmapAtlas *this,ComputeCmdBufState *computeState,GfxLightmapRaw *newLightmaps,
+          uint numNewLightmaps,XZoneHandleUnique transientZone,uint startWorldIndex,
+          uint *copyDoneFence)
 
 {
   State SVar1;
@@ -1859,7 +1861,7 @@ GfxLightmapAtlas::AddLightmaps
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_258;
-  uVar15 = (ulonglong)param_3;
+  uVar15 = (ulonglong)numNewLightmaps;
   bVar4 = Sys_IsBackendOwnerThread();
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1867,7 +1869,8 @@ GfxLightmapAtlas::AddLightmaps
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
   if (((this->m_zonePendingAdd).field0_0x0._s_0.m_zoneIndex != 0xffff) &&
-     ((XZoneHandleUnique_u_0)(this->m_zonePendingAdd).field0_0x0.m_packed != param_4.field0_0x0)) {
+     ((XZoneHandleUnique_u_0)(this->m_zonePendingAdd).field0_0x0.m_packed !=
+      transientZone.field0_0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x428,
                        ASSERT_TYPE_ASSERT,
@@ -1875,19 +1878,19 @@ GfxLightmapAtlas::AddLightmaps
                        ,"%s");
   }
   SVar1 = this->m_state;
-  (this->m_zonePendingAdd).field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)param_4.field0_0x0;
+  (this->m_zonePendingAdd).field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)transientZone.field0_0x0;
   if (SVar1 != IDLE) {
     return false;
   }
   ProcessRemovedLightmaps(this);
-  if (0x1f < param_3) {
+  if (0x1f < numNewLightmaps) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(numNewLightmaps < MAX_ZONE_LIGHTMAPS)","%s");
   }
   uVar16 = 0;
-  if (param_3 != 0) {
-    puVar14 = &param_2->textures[2].desc.width;
+  if (numNewLightmaps != 0) {
+    puVar14 = &newLightmaps->textures[2].desc.width;
     lVar11 = 0;
     do {
       if (puVar14[-0x28] != puVar14[-0x14]) {
@@ -1918,22 +1921,22 @@ GfxLightmapAtlas::AddLightmaps
                            "(newLightmaps[i].textures[0].desc.height == newLightmaps[i].textures[2].desc.height)"
                            ,"%s");
       }
-      uVar6 = AllocLightmap(this,(uint)puVar14[-0x28],(uint)puVar14[-0x27],param_4,uVar16 + param_5)
-      ;
+      uVar6 = AllocLightmap(this,(uint)puVar14[-0x28],(uint)puVar14[-0x27],transientZone,
+                            uVar16 + startWorldIndex);
       *(uint *)((longlong)local_c8 + lVar11) = uVar6;
       *(undefined4 *)((longlong)local_1c8 + lVar11) = 0xffffffff;
       *(undefined4 *)((longlong)local_148 + lVar11) = 0xffffffff;
       uVar16 = uVar16 + 1;
       lVar11 = lVar11 + 4;
       puVar14 = puVar14 + 0x3c;
-    } while (uVar16 < param_3);
+    } while (uVar16 < numNewLightmaps);
   }
   uVar13 = 0;
   (this->m_zonePendingAdd).field0_0x0._s_0.m_zoneIndex = 0xffff;
   bVar4 = true;
   uVar16 = this->m_atlasState[this->m_activeAtlasState].m_textureSize;
   uVar6 = this->m_atlasState[this->m_activeAtlasState].m_numTextureSlices;
-  if (param_3 != 0) {
+  if (numNewLightmaps != 0) {
     lVar11 = 0;
     do {
       uVar12 = *(uint *)((longlong)local_c8 + lVar11);
@@ -1949,7 +1952,7 @@ GfxLightmapAtlas::AddLightmaps
       uVar12 = (int)uVar13 + 1;
       uVar13 = (ulonglong)uVar12;
       lVar11 = lVar11 + 4;
-    } while (uVar12 < param_3);
+    } while (uVar12 < numNewLightmaps);
   }
   bVar3 = false;
   bVar5 = false;
@@ -1961,7 +1964,7 @@ GfxLightmapAtlas::AddLightmaps
   lVar11 = 3;
   if (!bVar4) {
     iVar7 = this->m_activeAtlasState;
-    if (param_3 != 0) {
+    if (numNewLightmaps != 0) {
       lVar9 = 0;
       uVar13 = uVar15;
       do {
@@ -2008,9 +2011,9 @@ LAB_140ac6c7f:
   bVar4 = true;
   bVar5 = true;
 LAB_140ac6cc7:
-  if (param_3 != 0) {
+  if (numNewLightmaps != 0) {
     puVar17 = local_c8;
-    puVar14 = &param_2->textures[0].desc.width;
+    puVar14 = &newLightmaps->textures[0].desc.width;
     do {
       uVar16 = *puVar17;
       RB_BackendDataCopier::CopyTexRect
@@ -2042,14 +2045,14 @@ LAB_140ac6cc7:
   this->m_state = WAITING_FOR_COPIES;
   this->m_numWaitFrames = 0;
   uVar16 = RB_BackendDataCopier::AllocAndInsertTempFence(&rbBackendDataCopier,0,0,1);
-  *param_6 = uVar16;
+  *copyDoneFence = uVar16;
   if (!bVar4) {
     pGVar10 = &this->m_atlasState[iVar7].m_texture[0].textureId;
     lVar9 = 3;
     do {
       pGVar8 = R_Texture_GetResident(*pGVar10);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar8,0xffffffff,
+                ((CmdBufState *)computeState,pGVar8,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -2057,7 +2060,7 @@ LAB_140ac6cc7:
       lVar9 = lVar9 + -1;
     } while (lVar9 != 0);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   if (bVar3) {
     bVar4 = Sys_IsBackendOwnerThread();
     if (!bVar4) {
@@ -2065,9 +2068,9 @@ LAB_140ac6cc7:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x4c0
                          ,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
     }
-    RB_BackendDataCopier::UpdateSingleQueue(&rbBackendDataCopier,param_1,0,false);
+    RB_BackendDataCopier::UpdateSingleQueue(&rbBackendDataCopier,computeState,0,false);
     if (this->m_copyingFence == 1) {
-      uVar16 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,*param_6);
+      uVar16 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,*copyDoneFence);
       if (uVar16 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",
@@ -2082,7 +2085,7 @@ LAB_140ac6cc7:
            !bVar4)) {
           pGVar8 = R_Texture_GetResident(*pGVar10);
           R_HW_AddResourceTransition
-                    ((CmdBufState *)param_1,pGVar8,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                    ((CmdBufState *)computeState,pGVar8,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                      D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE
                     );
@@ -2090,9 +2093,9 @@ LAB_140ac6cc7:
         pGVar10 = pGVar10 + 0x3a;
         lVar11 = lVar11 + -1;
       } while (lVar11 != 0);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
       this->m_state = IDLE;
-      UpdatePackingBuffer(this,param_1);
+      UpdatePackingBuffer(this,computeState);
     }
   }
   return true;
@@ -2104,7 +2107,7 @@ LAB_140ac6cc7:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall GfxLightmapAtlas::RemoveLightmap(GfxLightmapAtlas *this,XZoneHandleUnique param_1)
+void __thiscall GfxLightmapAtlas::RemoveLightmap(GfxLightmapAtlas *this,XZoneHandleUnique zoneId)
 
 {
   long *plVar1;
@@ -2124,7 +2127,7 @@ void __thiscall GfxLightmapAtlas::RemoveLightmap(GfxLightmapAtlas *this,XZoneHan
   UNLOCK();
   if (uVar2 - (this->m_zonesToFree).m_readPtr < 0x400) {
     (this->m_zonesToFree).m_items[uVar2 & 0x3ff].field0_0x0._s_0 =
-         (XZoneHandleUnique_u_0_s_0)param_1.field0_0x0;
+         (XZoneHandleUnique_u_0_s_0)zoneId.field0_0x0;
     plVar1 = &(this->m_zonesToFree).m_writePtr;
     do {
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -2300,8 +2303,8 @@ LAB_140acad51:
 
 void __thiscall
 GfxLightmapAtlas::ApplyLightmapPacking
-          (GfxLightmapAtlas *this,LightmapAtlasState *param_1,LightmapDesc *param_2,
-          BinaryTreePacker *param_3,uint param_4,uint param_5,uint param_6)
+          (GfxLightmapAtlas *this,LightmapAtlasState *state,LightmapDesc *lightmapToPack,
+          BinaryTreePacker *packer,uint lightmapIndex,uint nodeIndex,uint slice)
 
 {
   uint uVar1;
@@ -2324,21 +2327,21 @@ GfxLightmapAtlas::ApplyLightmapPacking
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_5 == 0xffffffff) {
+  if (nodeIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x52c,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != -1)","%s");
   }
-  if (7 < param_6) {
+  if (7 < slice) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(slice < MAX_ATLAS_SLICES)","%s");
   }
-  uVar7 = param_1->m_textureSize;
+  uVar7 = state->m_textureSize;
   iVar9 = 0;
-  if (0 < (int)param_5) {
+  if (0 < (int)nodeIndex) {
     puVar5 = local_78;
-    uVar4 = param_5;
+    uVar4 = nodeIndex;
     do {
       *puVar5 = uVar4;
       puVar5 = puVar5 + 1;
@@ -2386,32 +2389,32 @@ GfxLightmapAtlas::ApplyLightmapPacking
       uVar13 = uVar1;
     } while (0 < lVar12);
   }
-  if (param_2->width != uVar7) {
+  if (lightmapToPack->width != uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x532,
                        ASSERT_TYPE_ASSERT,"((int)lightmapToPack.width == nodeWidth)","%s");
   }
-  if (param_2->height != uVar4) {
+  if (lightmapToPack->height != uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x533,
                        ASSERT_TYPE_ASSERT,"((int)lightmapToPack.height == nodeHeight)","%s");
   }
   bVar15 = bitarray_base<bitarray<16384>_>::testBit
-                     ((bitarray_base<bitarray<16384>_> *)param_3,param_5 * 2 + 1);
+                     ((bitarray_base<bitarray<16384>_> *)packer,nodeIndex * 2 + 1);
   bVar3 = bitarray_base<bitarray<16384>_>::testBit
-                    ((bitarray_base<bitarray<16384>_> *)param_3,param_5 * 2);
+                    ((bitarray_base<bitarray<16384>_> *)packer,nodeIndex * 2);
   if ((byte)((-bVar3 & 2U) + bVar15) != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x535,
                        ASSERT_TYPE_ASSERT,
                        "(packer.GetNodeState( nodeIndex ) == BinaryTreePacker::EMPTY)","%s");
   }
-  BinaryTreePacker::MarkNodeFull(param_3,param_5);
-  uVar6 = (ulonglong)param_4;
-  param_1->m_packing[uVar6].x = uVar8;
-  param_1->m_packing[uVar6].y = uVar14;
-  param_1->m_packing[param_4].nodeIndex = param_5;
-  param_1->m_packing[uVar6].slice = param_6;
+  BinaryTreePacker::MarkNodeFull(packer,nodeIndex);
+  uVar6 = (ulonglong)lightmapIndex;
+  state->m_packing[uVar6].x = uVar8;
+  state->m_packing[uVar6].y = uVar14;
+  state->m_packing[lightmapIndex].nodeIndex = nodeIndex;
+  state->m_packing[uVar6].slice = slice;
   return;
 }
 
@@ -2423,64 +2426,65 @@ GfxLightmapAtlas::ApplyLightmapPacking
 
 bool __thiscall
 GfxLightmapAtlas::TryPackLightmap
-          (GfxLightmapAtlas *this,uint param_1,uint param_2,uint param_3,uint *param_4,uint *param_5
-          )
+          (GfxLightmapAtlas *this,uint atlasSize,uint numSlices,uint lightmapIndex,
+          uint *outNodeIndex,uint *outSlice)
 
 {
   bitarray_base<bitarray<16384>_> *this_00;
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
-  char cVar5;
-  uint uVar6;
+  int targetLevel;
+  uint uVar3;
+  char cVar4;
+  uint uVar5;
   
-  if (0x3ff < param_3) {
+  if (0x3ff < lightmapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((this->m_lightmapsUsed).array[param_3 >> 5] & 0x80000000U >> ((byte)param_3 & 0x1f)) == 0) {
+  if (((this->m_lightmapsUsed).array[lightmapIndex >> 5] &
+      0x80000000U >> ((byte)lightmapIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x542,
                        ASSERT_TYPE_ASSERT,"(m_lightmapsUsed.testBit( lightmapIndex ))","%s");
   }
-  if (this->m_lightmaps[param_3].width < this->m_lightmaps[param_3].height) {
+  if (this->m_lightmaps[lightmapIndex].width < this->m_lightmaps[lightmapIndex].height) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"(lightmapToPack.width >= lightmapToPack.height)","%s");
   }
-  uVar6 = this->m_lightmaps[param_3].width;
-  if (uVar6 <= param_1) {
-    iVar3 = GetLevelForSize(param_1,uVar6,this->m_lightmaps[param_3].height);
-    uVar6 = 0;
-    if (0 < (int)param_2) {
+  uVar5 = this->m_lightmaps[lightmapIndex].width;
+  if (uVar5 <= atlasSize) {
+    targetLevel = GetLevelForSize(atlasSize,uVar5,this->m_lightmaps[lightmapIndex].height);
+    uVar5 = 0;
+    if (0 < (int)numSlices) {
       do {
-        this_00 = (bitarray_base<bitarray<16384>_> *)(this->m_packers + (int)uVar6);
+        this_00 = (bitarray_base<bitarray<16384>_> *)(this->m_packers + (int)uVar5);
         bVar1 = bitarray_base<bitarray<16384>_>::testBit(this_00,1);
         bVar2 = bitarray_base<bitarray<16384>_>::testBit(this_00,0);
-        cVar5 = (-bVar2 & 2U) + bVar1;
-        if (cVar5 != '\x02') {
-          if (iVar3 == 0) {
-            if (cVar5 == '\0') {
-              uVar4 = 0;
+        cVar4 = (-bVar2 & 2U) + bVar1;
+        if (cVar4 != '\x02') {
+          if (targetLevel == 0) {
+            if (cVar4 == '\0') {
+              uVar3 = 0;
 LAB_140accb62:
-              *param_4 = uVar4;
-              *param_5 = uVar6;
+              *outNodeIndex = uVar3;
+              *outSlice = uVar5;
               return true;
             }
           }
           else {
-            uVar4 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,iVar3,1,1);
-            if (uVar4 == 0xffffffff) {
-              uVar4 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,iVar3,2,1);
+            uVar3 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,targetLevel,1,1);
+            if (uVar3 == 0xffffffff) {
+              uVar3 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,targetLevel,2,1);
             }
-            if (uVar4 != 0xffffffff) goto LAB_140accb62;
+            if (uVar3 != 0xffffffff) goto LAB_140accb62;
           }
         }
-        uVar6 = uVar6 + 1;
-      } while ((int)uVar6 < (int)param_2);
+        uVar5 = uVar5 + 1;
+      } while ((int)uVar5 < (int)numSlices);
     }
   }
   return false;
@@ -2489,44 +2493,44 @@ LAB_140accb62:
 
 // 140AC8130  GetLevelForSize  (gfx_d3d/r_lightmap_atlas.cpp:1377)
 
-int __cdecl GfxLightmapAtlas::GetLevelForSize(uint param_1,uint param_2,uint param_3)
+int __cdecl GfxLightmapAtlas::GetLevelForSize(uint atlasSize,uint width,uint height)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if ((param_2 != param_3) && (param_3 * 2 != param_2)) {
+  if ((width != height) && (height * 2 != width)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x562,
                        ASSERT_TYPE_ASSERT,"(( width == height ) || ( height * 2 == width ))","%s");
   }
-  if ((param_2 & param_2 - 1) != 0) {
+  if ((width & width - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x563,
                        ASSERT_TYPE_ASSERT,"(( width & ( width - 1 ) ) == 0)","%s");
   }
-  if ((param_3 & param_3 - 1) != 0) {
+  if ((height & height - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x564,
                        ASSERT_TYPE_ASSERT,"(( height & ( height - 1 ) ) == 0)","%s");
   }
-  if (param_1 == 0) {
+  if (atlasSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xd4,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  if (param_2 == 0) {
+  if (width == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xd4,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  if (param_3 == 0) {
+  if (height == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xd4,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  uVar1 = (0x20 - LZCOUNT(param_1 - 1)) * 2;
-  uVar2 = (-LZCOUNT(param_3 - 1) - LZCOUNT(param_2 - 1)) + 0x40;
+  uVar1 = (0x20 - LZCOUNT(atlasSize - 1)) * 2;
+  uVar2 = (-LZCOUNT(height - 1) - LZCOUNT(width - 1)) + 0x40;
   if ((uVar2 <= uVar1) && (0xb < uVar2)) {
     return uVar1 - uVar2;
   }
@@ -2548,8 +2552,8 @@ int __cdecl GfxLightmapAtlas::GetLevelForSize(uint param_1,uint param_2,uint par
 
 void __thiscall
 GfxLightmapAtlas::Pack
-          (GfxLightmapAtlas *this,LightmapDesc *param_1,bitarray<1024> *param_2,
-          LightmapAtlasState *param_3,BinaryTreePacker *param_4)
+          (GfxLightmapAtlas *this,LightmapDesc *lightmapsToPack,bitarray<1024> *lightmapsUsed,
+          LightmapAtlasState *targetState,BinaryTreePacker *packers)
 
 {
   int iVar1;
@@ -2566,15 +2570,15 @@ GfxLightmapAtlas::Pack
   char cVar12;
   longlong lVar13;
   uint uVar14;
+  uint nodeIndex;
   uint uVar15;
-  uint uVar16;
-  ulonglong uVar17;
+  ulonglong uVar16;
   bitarray_base<bitarray<16384>_> *this_00;
-  ulonglong uVar18;
-  uint uVar19;
-  longlong lVar20;
-  ulonglong uVar21;
-  uint uVar22;
+  ulonglong uVar17;
+  uint uVar18;
+  longlong lVar19;
+  ulonglong uVar20;
+  uint uVar21;
   undefined1 auStackY_1108 [32];
   uint local_10c8;
   uint local_10c4;
@@ -2587,50 +2591,50 @@ GfxLightmapAtlas::Pack
   
   uStack_40 = 0x140ac94ba;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1108;
-  uVar14 = param_2->array[0];
-  uVar17 = 0;
-  lVar20 = 0;
+  uVar14 = lightmapsUsed->array[0];
+  uVar16 = 0;
+  lVar19 = 0;
   local_10c8 = 0;
   while( true ) {
-    for (; uVar14 != 0; uVar14 = uVar14 & ~uVar16) {
-      uVar22 = LZCOUNT(uVar14);
-      if (0x1f < uVar22) {
+    for (; uVar14 != 0; uVar14 = uVar14 & ~uVar15) {
+      uVar21 = LZCOUNT(uVar14);
+      if (0x1f < uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar16 = 0x80000000 >> ((byte)uVar22 & 0x1f);
-      if ((uVar16 & uVar14) == 0) {
+      uVar15 = 0x80000000 >> ((byte)uVar21 & 0x1f);
+      if ((uVar15 & uVar14) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
       local_10c8 = local_10c8 + 1;
-      local_1048[lVar20] = (int)uVar17 * 0x20 + uVar22;
-      lVar20 = lVar20 + 1;
+      local_1048[lVar19] = (int)uVar16 * 0x20 + uVar21;
+      lVar19 = lVar19 + 1;
     }
-    uVar14 = (int)uVar17 + 1;
-    uVar17 = (ulonglong)uVar14;
+    uVar14 = (int)uVar16 + 1;
+    uVar16 = (ulonglong)uVar14;
     if (0x1f < uVar14) break;
-    uVar14 = param_2->array[uVar17];
+    uVar14 = lightmapsUsed->array[uVar16];
   }
-  uVar17 = (ulonglong)(int)local_10c8;
+  uVar16 = (ulonglong)(int)local_10c8;
   std::_Sort_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-            (local_1048,local_1048 + uVar17,uVar17,
-             (<lambda_b71a143fe433c59cadacfe919e7097f5>)param_1);
+            (local_1048,local_1048 + uVar16,uVar16,
+             (<lambda_b71a143fe433c59cadacfe919e7097f5>)lightmapsToPack);
   local_10c0 = 0x400;
   do {
     uVar11 = 0;
-    uVar22 = 0;
+    uVar21 = 0;
     local_10c4 = 0;
     local_10a0 = 0;
-    uVar21 = uVar11;
-    uVar14 = uVar22;
-    if (0 < lVar20) {
+    uVar20 = uVar11;
+    uVar14 = uVar21;
+    if (0 < lVar19) {
       do {
-        uVar14 = (uint)uVar21;
-        uVar17 = 0;
+        uVar14 = (uint)uVar20;
+        uVar16 = 0;
         iVar1 = local_1048[local_10a0];
         if (this->m_lightmaps[iVar1].width < this->m_lightmaps[iVar1].height) {
                     /* WARNING: Subroutine does not return */
@@ -2638,43 +2642,43 @@ GfxLightmapAtlas::Pack
                              0x5a2,ASSERT_TYPE_ASSERT,
                              "(lightmapToPack.width >= lightmapToPack.height)","%s");
         }
-        uVar16 = this->m_lightmaps[iVar1].width;
-        uVar22 = (uint)uVar11;
-        if (local_10c0 < uVar16) break;
-        iVar8 = GetLevelForSize(local_10c0,uVar16,this->m_lightmaps[iVar1].height);
-        uVar11 = uVar17;
+        uVar15 = this->m_lightmaps[iVar1].width;
+        uVar21 = (uint)uVar11;
+        if (local_10c0 < uVar15) break;
+        iVar8 = GetLevelForSize(local_10c0,uVar15,this->m_lightmaps[iVar1].height);
+        uVar11 = uVar16;
         if (0 < (int)uVar14) {
           do {
-            uVar16 = (uint)uVar11;
-            pbVar10 = (bitarray_base<bitarray<16384>_> *)(param_4 + (int)uVar16);
+            uVar15 = (uint)uVar11;
+            pbVar10 = (bitarray_base<bitarray<16384>_> *)(packers + (int)uVar15);
             bVar6 = bitarray_base<bitarray<16384>_>::testBit(pbVar10,1);
             bVar7 = bitarray_base<bitarray<16384>_>::testBit(pbVar10,0);
             cVar12 = (-bVar7 & 2U) + bVar6;
             if (cVar12 != '\x02') {
               if (iVar8 == 0) {
-                uVar11 = uVar17;
+                uVar11 = uVar16;
                 if (cVar12 == '\0') {
 LAB_140ac970b:
-                  if (uVar16 != 0xffffffff) goto LAB_140ac9850;
+                  if (uVar15 != 0xffffffff) goto LAB_140ac9850;
                   break;
                 }
               }
               else {
-                uVar22 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)pbVar10,iVar8,1,1);
-                if (uVar22 == 0xffffffff) {
-                  uVar22 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)pbVar10,iVar8,2,1);
+                uVar21 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)pbVar10,iVar8,1,1);
+                if (uVar21 == 0xffffffff) {
+                  uVar21 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)pbVar10,iVar8,2,1);
                 }
-                uVar11 = (ulonglong)uVar22;
-                if (uVar22 != 0xffffffff) goto LAB_140ac970b;
+                uVar11 = (ulonglong)uVar21;
+                if (uVar21 != 0xffffffff) goto LAB_140ac970b;
               }
             }
-            uVar11 = (ulonglong)(uVar16 + 1);
-          } while ((int)(uVar16 + 1) < (int)uVar14);
+            uVar11 = (ulonglong)(uVar15 + 1);
+          } while ((int)(uVar15 + 1) < (int)uVar14);
         }
-        uVar22 = local_10c4;
+        uVar21 = local_10c4;
         if (uVar14 == 8) break;
         lVar13 = 0x20;
-        this_00 = (bitarray_base<bitarray<16384>_> *)(param_4 + uVar21);
+        this_00 = (bitarray_base<bitarray<16384>_> *)(packers + uVar20);
         pbVar10 = this_00;
         do {
           *(undefined8 *)pbVar10 = 0;
@@ -2698,70 +2702,70 @@ LAB_140ac9815:
                              0x5c5,ASSERT_TYPE_ASSERT,"(nodeIndexToUse != -1)","%s");
         }
         if (iVar8 == 0) {
-          uVar11 = uVar17;
+          uVar11 = uVar16;
           if (cVar12 != '\0') goto LAB_140ac9815;
         }
         else {
-          uVar22 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,iVar8,1,1);
-          if (uVar22 == 0xffffffff) {
-            uVar22 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,iVar8,2,1);
+          uVar21 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,iVar8,1,1);
+          if (uVar21 == 0xffffffff) {
+            uVar21 = BinaryTreePacker::FindFreeNode((BinaryTreePacker *)this_00,iVar8,2,1);
           }
-          uVar11 = (ulonglong)uVar22;
-          if (uVar22 == 0xffffffff) goto LAB_140ac9815;
+          uVar11 = (ulonglong)uVar21;
+          if (uVar21 == 0xffffffff) goto LAB_140ac9815;
         }
-        uVar21 = (ulonglong)(uVar14 + 1);
-        uVar16 = uVar14;
+        uVar20 = (ulonglong)(uVar14 + 1);
+        uVar15 = uVar14;
 LAB_140ac9850:
-        uVar14 = (uint)uVar21;
-        uVar15 = (uint)uVar11;
-        uVar18 = uVar17;
-        if (0 < (int)uVar15) {
+        uVar14 = (uint)uVar20;
+        nodeIndex = (uint)uVar11;
+        uVar17 = uVar16;
+        if (0 < (int)nodeIndex) {
           do {
-            local_1080[uVar18] = (int)uVar11;
-            uVar18 = uVar18 + 1;
-            uVar22 = ((int)uVar11 + -1) / 2;
-            uVar11 = (ulonglong)uVar22;
-          } while (0 < (int)uVar22);
-          if (0xd < (longlong)uVar18) {
+            local_1080[uVar17] = (int)uVar11;
+            uVar17 = uVar17 + 1;
+            uVar21 = ((int)uVar11 + -1) / 2;
+            uVar11 = (ulonglong)uVar21;
+          } while (0 < (int)uVar21);
+          if (0xd < (longlong)uVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp"
                                ,0x6a1,ASSERT_TYPE_ASSERT,"(pathLength <= MAX_PATH_LENGTH)","%s");
           }
         }
         uVar9 = 0;
-        uVar11 = uVar17;
+        uVar11 = uVar16;
         iVar8 = 0;
-        uVar22 = local_10c0;
+        uVar21 = local_10c0;
         uVar5 = local_10c0;
-        while (uVar3 = (uint)uVar11, 0 < (longlong)uVar18) {
+        while (uVar3 = (uint)uVar11, 0 < (longlong)uVar17) {
           uVar9 = 0;
-          uVar19 = (int)uVar22 / 2;
-          if (uVar22 == uVar5) {
+          uVar18 = (int)uVar21 / 2;
+          if (uVar21 == uVar5) {
             uVar9 = (int)uVar5 / 2;
-            uVar19 = 0;
+            uVar18 = 0;
           }
-          iVar2 = local_1080[uVar18 - 1];
+          iVar2 = local_1080[uVar17 - 1];
           uVar4 = (int)uVar5 / 2;
-          if (uVar22 != uVar5) {
-            uVar22 = (int)uVar22 / 2;
+          if (uVar21 != uVar5) {
+            uVar21 = (int)uVar21 / 2;
             uVar4 = uVar5;
           }
-          uVar18 = uVar18 - 1;
+          uVar17 = uVar17 - 1;
           bVar6 = iVar2 == iVar8 * 2 + 1;
           uVar9 = uVar9 + uVar3;
           if (bVar6) {
             uVar9 = uVar3;
           }
           uVar11 = (ulonglong)uVar9;
-          uVar9 = uVar19 + (uint)uVar17;
+          uVar9 = uVar18 + (uint)uVar16;
           if (bVar6) {
-            uVar9 = (uint)uVar17;
+            uVar9 = (uint)uVar16;
           }
-          uVar17 = (ulonglong)uVar9;
+          uVar16 = (ulonglong)uVar9;
           iVar8 = iVar2;
           uVar5 = uVar4;
         }
-        if (this->m_lightmaps[iVar1].width != uVar22) {
+        if (this->m_lightmaps[iVar1].width != uVar21) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",
                              0x5cd,ASSERT_TYPE_ASSERT,"((int)lightmapToPack.width == nodeWidth)",
@@ -2773,22 +2777,22 @@ LAB_140ac9850:
                              0x5ce,ASSERT_TYPE_ASSERT,"((int)lightmapToPack.height == nodeHeight)",
                              "%s");
         }
-        BinaryTreePacker::MarkNodeFull(param_4 + (int)uVar16,uVar15);
-        uVar22 = local_10c4 + 1;
-        uVar11 = (ulonglong)uVar22;
-        param_3->m_packing[iVar1].x = uVar9;
-        param_3->m_packing[iVar1].y = uVar3;
-        param_3->m_packing[iVar1].slice = uVar16;
-        param_3->m_packing[iVar1].nodeIndex = uVar15;
+        BinaryTreePacker::MarkNodeFull(packers + (int)uVar15,nodeIndex);
+        uVar21 = local_10c4 + 1;
+        uVar11 = (ulonglong)uVar21;
+        targetState->m_packing[iVar1].x = uVar9;
+        targetState->m_packing[iVar1].y = uVar3;
+        targetState->m_packing[iVar1].slice = uVar15;
+        targetState->m_packing[iVar1].nodeIndex = nodeIndex;
         local_10a0 = local_10a0 + 1;
-        local_10c4 = uVar22;
-      } while (local_10a0 < lVar20);
-      uVar17 = (ulonglong)local_10c8;
+        local_10c4 = uVar21;
+      } while (local_10a0 < lVar19);
+      uVar16 = (ulonglong)local_10c8;
     }
-    if ((int)uVar17 <= (int)uVar22) {
+    if ((int)uVar16 <= (int)uVar21) {
       if (local_10c0 < 0x1001) {
-        param_3->m_textureSize = local_10c0;
-        param_3->m_numTextureSlices = uVar14;
+        targetState->m_textureSize = local_10c0;
+        targetState->m_numTextureSlices = uVar14;
         return;
       }
       goto LAB_140ac9a74;
@@ -2811,7 +2815,8 @@ LAB_140ac9a74:
 
 uint __thiscall
 GfxLightmapAtlas::AllocLightmap
-          (GfxLightmapAtlas *this,uint param_1,uint param_2,XZoneHandleUnique param_3,uint param_4)
+          (GfxLightmapAtlas *this,uint width,uint height,XZoneHandleUnique transientZone,
+          uint worldIndex)
 
 {
   uint *puVar1;
@@ -2819,34 +2824,34 @@ GfxLightmapAtlas::AllocLightmap
   uint uVar3;
   bitarray<1024> *pbVar4;
   
-  if ((param_1 != param_2) && (param_2 * 2 != param_1)) {
+  if ((width != height) && (height * 2 != width)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5ec,
                        ASSERT_TYPE_ASSERT,"(( width == height ) || ( 2 * height == width ))","%s");
   }
-  if ((param_1 & param_1 - 1) != 0) {
+  if ((width & width - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5ed,
                        ASSERT_TYPE_ASSERT,"(( width & ( width - 1 ) ) == 0)","%s");
   }
-  if ((param_2 & param_2 - 1) != 0) {
+  if ((height & height - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5ee,
                        ASSERT_TYPE_ASSERT,"(( height & ( height - 1 ) ) == 0)","%s");
   }
-  if (0xfc0 < param_1 - 0x40) {
+  if (0xfc0 < width - 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5ef,
                        ASSERT_TYPE_ASSERT,
                        "(( width >= MIN_LIGHTMAP_SIZE ) && ( width <= MAX_LIGHTMAP_SIZE ))","%s");
   }
-  if (0xfc0 < param_2 - 0x40) {
+  if (0xfc0 < height - 0x40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5f0,
                        ASSERT_TYPE_ASSERT,
                        "(( height >= MIN_LIGHTMAP_SIZE ) && ( height <= MAX_LIGHTMAP_SIZE ))","%s");
   }
-  if (0x7ff < param_4) {
+  if (0x7ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5f1,
                        ASSERT_TYPE_ASSERT,"(worldIndex < MAX_WORLD_LIGHTMAPS)","%s");
@@ -2865,18 +2870,18 @@ GfxLightmapAtlas::AllocLightmap
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5f4,
                        ASSERT_TYPE_ASSERT,"(newLightmapIndex < MAX_ATLASED_LIGHTMAPS)","%s");
   }
-  this->m_lightmaps[uVar3].width = param_1;
-  this->m_lightmaps[uVar3].height = param_2;
+  this->m_lightmaps[uVar3].width = width;
+  this->m_lightmaps[uVar3].height = height;
   this->m_lightmaps[uVar3].transientZone.field0_0x0._s_0 =
-       (XZoneHandleUnique_u_0_s_0)param_3.field0_0x0;
-  this->m_lightmaps[uVar3].worldIndex = param_4;
-  if (this->m_lightmapWorldIndexMapping[param_4] != 0xffffffff) {
+       (XZoneHandleUnique_u_0_s_0)transientZone.field0_0x0;
+  this->m_lightmaps[uVar3].worldIndex = worldIndex;
+  if (this->m_lightmapWorldIndexMapping[worldIndex] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x5fc,
                        ASSERT_TYPE_ASSERT,"(m_lightmapWorldIndexMapping[worldIndex] == 0xFFFFFFFF)",
                        "%s");
   }
-  this->m_lightmapWorldIndexMapping[param_4] = uVar3;
+  this->m_lightmapWorldIndexMapping[worldIndex] = uVar3;
   if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -2956,44 +2961,43 @@ void __thiscall GfxLightmapAtlas::BinaryTreePacker::Clear(BinaryTreePacker *this
 // 140AC8880  GetUtilization  (gfx_d3d/r_lightmap_atlas.cpp:1561)
 
 float __thiscall
-GfxLightmapAtlas::BinaryTreePacker::GetUtilization(BinaryTreePacker *this,int param_1)
+GfxLightmapAtlas::BinaryTreePacker::GetUtilization(BinaryTreePacker *this,int nodeIndex)
 
 {
-  uint uVar1;
+  uint pos;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  char cVar4;
+  char cVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   
-  if (0x1fff < param_1) {
+  if (0x1fff < nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x61a,
                        ASSERT_TYPE_ASSERT,"(nodeIndex < MAX_NUM_NODES)","%s");
   }
-  uVar1 = param_1 * 2;
-  bVar2 = bitarray_base<bitarray<16384>_>::testBit
-                    ((bitarray_base<bitarray<16384>_> *)this,uVar1 + 1);
-  bVar3 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar1);
-  cVar4 = (-bVar3 & 2U) + bVar2;
-  if (cVar4 == '\0') {
-    fVar5 = 0.0;
+  pos = nodeIndex * 2;
+  bVar1 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos + 1);
+  bVar2 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos);
+  cVar3 = (-bVar2 & 2U) + bVar1;
+  if (cVar3 == '\0') {
+    fVar4 = 0.0;
   }
-  else if (cVar4 == '\x01') {
-    fVar5 = GetUtilization(this,uVar1 + 2);
-    fVar5 = fVar5 * 0.5;
-    fVar6 = GetUtilization(this,uVar1 + 1);
-    fVar5 = fVar6 * 0.5 + fVar5;
+  else if (cVar3 == '\x01') {
+    fVar4 = GetUtilization(this,pos + 2);
+    fVar4 = fVar4 * 0.5;
+    fVar5 = GetUtilization(this,pos + 1);
+    fVar4 = fVar5 * 0.5 + fVar4;
   }
   else {
-    if (cVar4 != '\x02') {
+    if (cVar3 != '\x02') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x627
                          ,ASSERT_TYPE_ASSERT,"(false)","%s");
     }
-    fVar5 = 1.0;
+    fVar4 = 1.0;
   }
-  return fVar5;
+  return fVar4;
 }
 
 
@@ -3001,36 +3005,35 @@ GfxLightmapAtlas::BinaryTreePacker::GetUtilization(BinaryTreePacker *this,int pa
 
 int __thiscall
 GfxLightmapAtlas::BinaryTreePacker::FindFreeNode
-          (BinaryTreePacker *this,int param_1,int param_2,int param_3)
+          (BinaryTreePacker *this,int targetLevel,int nodeIndex,int level)
 
 {
-  uint uVar1;
+  uint pos;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  int iVar4;
-  char cVar5;
+  int iVar3;
+  char cVar4;
   
-  if (0x1fff < param_2) {
+  if (0x1fff < nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x630,
                        ASSERT_TYPE_ASSERT,"(nodeIndex < MAX_NUM_NODES)","%s");
   }
-  uVar1 = param_2 * 2;
-  bVar2 = bitarray_base<bitarray<16384>_>::testBit
-                    ((bitarray_base<bitarray<16384>_> *)this,uVar1 + 1);
-  bVar3 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar1);
-  cVar5 = (-bVar3 & 2U) + bVar2;
-  if (cVar5 != '\x02') {
-    if (param_1 != param_3) {
-      iVar4 = FindFreeNode(this,param_1,uVar1 + 1,param_3 + 1);
-      if (iVar4 != -1) {
-        return iVar4;
+  pos = nodeIndex * 2;
+  bVar1 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos + 1);
+  bVar2 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos);
+  cVar4 = (-bVar2 & 2U) + bVar1;
+  if (cVar4 != '\x02') {
+    if (targetLevel != level) {
+      iVar3 = FindFreeNode(this,targetLevel,pos + 1,level + 1);
+      if (iVar3 != -1) {
+        return iVar3;
       }
-      iVar4 = FindFreeNode(this,param_1,uVar1 + 2,param_3 + 1);
-      return iVar4;
+      iVar3 = FindFreeNode(this,targetLevel,pos + 2,level + 1);
+      return iVar3;
     }
-    if (cVar5 == '\0') {
-      return param_2;
+    if (cVar4 == '\0') {
+      return nodeIndex;
     }
   }
   return -1;
@@ -3039,7 +3042,8 @@ GfxLightmapAtlas::BinaryTreePacker::FindFreeNode
 
 // 140AC9090  MarkNodeFull  (gfx_d3d/r_lightmap_atlas.cpp:1622)
 
-void __thiscall GfxLightmapAtlas::BinaryTreePacker::MarkNodeFull(BinaryTreePacker *this,int param_1)
+void __thiscall
+GfxLightmapAtlas::BinaryTreePacker::MarkNodeFull(BinaryTreePacker *this,int nodeIndex)
 
 {
   int iVar1;
@@ -3048,7 +3052,7 @@ void __thiscall GfxLightmapAtlas::BinaryTreePacker::MarkNodeFull(BinaryTreePacke
   uint uVar4;
   
   while( true ) {
-    uVar4 = param_1 * 2;
+    uVar4 = nodeIndex * 2;
     bVar2 = bitarray_base<bitarray<16384>_>::testBit
                       ((bitarray_base<bitarray<16384>_> *)this,uVar4 + 1);
     bVar3 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar4);
@@ -3060,14 +3064,14 @@ void __thiscall GfxLightmapAtlas::BinaryTreePacker::MarkNodeFull(BinaryTreePacke
     bitarray_base<bitarray<16384>_>::setBitTo((bitarray_base<bitarray<16384>_> *)this,uVar4,true);
     bitarray_base<bitarray<16384>_>::setBitTo
               ((bitarray_base<bitarray<16384>_> *)this,uVar4 + 1,false);
-    if (param_1 < 1) break;
-    uVar4 = (int)(param_1 - 1U) / 2;
-    iVar1 = (param_1 + (param_1 & 1U) * 2) * 2;
+    if (nodeIndex < 1) break;
+    uVar4 = (int)(nodeIndex - 1U) / 2;
+    iVar1 = (nodeIndex + (nodeIndex & 1U) * 2) * 2;
     bVar2 = bitarray_base<bitarray<16384>_>::testBit
                       ((bitarray_base<bitarray<16384>_> *)this,iVar1 - 1);
     bVar3 = bitarray_base<bitarray<16384>_>::testBit
                       ((bitarray_base<bitarray<16384>_> *)this,iVar1 - 2);
-    param_1 = uVar4;
+    nodeIndex = uVar4;
     if ((byte)((-bVar3 & 2U) + bVar2) != '\x02') {
       MarkNodePartial(this,uVar4);
       return;
@@ -3080,7 +3084,7 @@ void __thiscall GfxLightmapAtlas::BinaryTreePacker::MarkNodeFull(BinaryTreePacke
 // 140AC8F30  MarkNodeEmpty  (gfx_d3d/r_lightmap_atlas.cpp:1645)
 
 void __thiscall
-GfxLightmapAtlas::BinaryTreePacker::MarkNodeEmpty(BinaryTreePacker *this,int param_1)
+GfxLightmapAtlas::BinaryTreePacker::MarkNodeEmpty(BinaryTreePacker *this,int nodeIndex)
 
 {
   int iVar1;
@@ -3089,7 +3093,7 @@ GfxLightmapAtlas::BinaryTreePacker::MarkNodeEmpty(BinaryTreePacker *this,int par
   uint uVar4;
   
   while( true ) {
-    uVar4 = param_1 * 2;
+    uVar4 = nodeIndex * 2;
     bVar2 = bitarray_base<bitarray<16384>_>::testBit
                       ((bitarray_base<bitarray<16384>_> *)this,uVar4 + 1);
     bVar3 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar4);
@@ -3102,14 +3106,14 @@ GfxLightmapAtlas::BinaryTreePacker::MarkNodeEmpty(BinaryTreePacker *this,int par
     bitarray_base<bitarray<16384>_>::setBitTo((bitarray_base<bitarray<16384>_> *)this,uVar4,false);
     bitarray_base<bitarray<16384>_>::setBitTo
               ((bitarray_base<bitarray<16384>_> *)this,uVar4 + 1,false);
-    if (param_1 < 1) break;
-    uVar4 = (int)(param_1 - 1U) / 2;
-    iVar1 = (param_1 + (param_1 & 1U) * 2) * 2;
+    if (nodeIndex < 1) break;
+    uVar4 = (int)(nodeIndex - 1U) / 2;
+    iVar1 = (nodeIndex + (nodeIndex & 1U) * 2) * 2;
     bVar2 = bitarray_base<bitarray<16384>_>::testBit
                       ((bitarray_base<bitarray<16384>_> *)this,iVar1 - 1);
     bVar3 = bitarray_base<bitarray<16384>_>::testBit
                       ((bitarray_base<bitarray<16384>_> *)this,iVar1 - 2);
-    param_1 = uVar4;
+    nodeIndex = uVar4;
     if ((byte)((-bVar3 & 2U) + bVar2) != '\0') {
       MarkNodePartial(this,uVar4);
       return;
@@ -3122,33 +3126,34 @@ GfxLightmapAtlas::BinaryTreePacker::MarkNodeEmpty(BinaryTreePacker *this,int par
 // 140AC91F0  MarkNodePartial  (gfx_d3d/r_lightmap_atlas.cpp:1668)
 
 void __thiscall
-GfxLightmapAtlas::BinaryTreePacker::MarkNodePartial(BinaryTreePacker *this,int param_1)
+GfxLightmapAtlas::BinaryTreePacker::MarkNodePartial(BinaryTreePacker *this,int nodeIndex)
 
 {
-  uint uVar1;
-  uint uVar2;
-  bool bVar3;
-  bool bVar4;
-  char cVar5;
+  uint pos;
+  uint pos_00;
+  bool bVar1;
+  bool bVar2;
+  char cVar3;
   
-  uVar2 = param_1 * 2;
-  uVar1 = uVar2 + 1;
-  bVar3 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar1);
-  bVar4 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar2);
-  cVar5 = (-bVar4 & 2U) + bVar3;
+  pos_00 = nodeIndex * 2;
+  pos = pos_00 + 1;
+  bVar1 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos);
+  bVar2 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos_00);
+  cVar3 = (-bVar2 & 2U) + bVar1;
   while( true ) {
-    if (cVar5 == '\x01') {
+    if (cVar3 == '\x01') {
       return;
     }
-    bitarray_base<bitarray<16384>_>::setBitTo((bitarray_base<bitarray<16384>_> *)this,uVar2,false);
-    bitarray_base<bitarray<16384>_>::setBitTo((bitarray_base<bitarray<16384>_> *)this,uVar1,true);
-    if (param_1 < 1) break;
-    param_1 = (param_1 + -1) / 2;
-    uVar2 = param_1 * 2;
-    uVar1 = uVar2 + 1;
-    bVar3 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar1);
-    bVar4 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,uVar2);
-    cVar5 = (-bVar4 & 2U) + bVar3;
+    bitarray_base<bitarray<16384>_>::setBitTo((bitarray_base<bitarray<16384>_> *)this,pos_00,false);
+    bitarray_base<bitarray<16384>_>::setBitTo((bitarray_base<bitarray<16384>_> *)this,pos,true);
+    if (nodeIndex < 1) break;
+    nodeIndex = (nodeIndex + -1) / 2;
+    pos_00 = nodeIndex * 2;
+    pos = pos_00 + 1;
+    bVar1 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos);
+    bVar2 = bitarray_base<bitarray<16384>_>::testBit((bitarray_base<bitarray<16384>_> *)this,pos_00)
+    ;
+    cVar3 = (-bVar2 & 2U) + bVar1;
   }
   return;
 }
@@ -3161,7 +3166,7 @@ GfxLightmapAtlas::BinaryTreePacker::MarkNodePartial(BinaryTreePacker *this,int p
 
 void __cdecl
 GfxLightmapAtlas::BinaryTreePacker::NodeIndexToPosition
-          (int param_1,int param_2,int *param_3,int *param_4,int *param_5,int *param_6)
+          (int atlasSize,int nodeIndex,int *outX,int *outY,int *outWidth,int *outHeight)
 
 {
   int iVar1;
@@ -3181,14 +3186,14 @@ GfxLightmapAtlas::BinaryTreePacker::NodeIndexToPosition
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
   iVar7 = 0;
-  if (0 < param_2) {
+  if (0 < nodeIndex) {
     piVar6 = local_80;
     do {
-      *piVar6 = param_2;
+      *piVar6 = nodeIndex;
       piVar6 = piVar6 + 1;
       iVar7 = iVar7 + 1;
-      param_2 = (param_2 + -1) / 2;
-    } while (0 < param_2);
+      nodeIndex = (nodeIndex + -1) / 2;
+    } while (0 < nodeIndex);
     if (0xd < iVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x6a1
@@ -3196,21 +3201,21 @@ GfxLightmapAtlas::BinaryTreePacker::NodeIndexToPosition
     }
   }
   lVar8 = (longlong)iVar7;
-  iVar7 = param_1;
+  iVar7 = atlasSize;
   iVar3 = 0;
   iVar10 = 0;
   iVar5 = 0;
   while (iVar4 = iVar10, 0 < lVar8) {
     iVar10 = 0;
-    iVar9 = param_1 / 2;
-    if (param_1 == iVar7) {
+    iVar9 = atlasSize / 2;
+    if (atlasSize == iVar7) {
       iVar10 = iVar7 / 2;
       iVar9 = 0;
     }
     iVar1 = local_80[lVar8 + -1];
     iVar2 = iVar7 / 2;
-    if (param_1 != iVar7) {
-      param_1 = param_1 / 2;
+    if (atlasSize != iVar7) {
+      atlasSize = atlasSize / 2;
       iVar2 = iVar7;
     }
     lVar8 = lVar8 + -1;
@@ -3227,10 +3232,10 @@ GfxLightmapAtlas::BinaryTreePacker::NodeIndexToPosition
       iVar10 = iVar4;
     }
   }
-  *param_3 = iVar4;
-  *param_4 = iVar3;
-  *param_5 = param_1;
-  *param_6 = iVar7;
+  *outX = iVar4;
+  *outY = iVar3;
+  *outWidth = atlasSize;
+  *outHeight = iVar7;
   return;
 }
 
@@ -3384,15 +3389,15 @@ void __cdecl R_InitLightmapAtlas(void)
 void __cdecl R_ShutdownLightmapAtlas(void)
 
 {
-  GfxShaderTextureRWView *pGVar1;
-  bool bVar2;
-  GfxImageStreamLevelCountAndSize *pGVar3;
+  GfxShaderTextureRWView *rwView;
+  bool bVar1;
+  GfxImageStreamLevelCountAndSize *pGVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  GfxImage *pGVar6;
-  GfxImageStreamLevelCountAndSize *pGVar7;
-  longlong lVar8;
-  GfxImage *pGVar9;
+  GfxImage *pGVar5;
+  GfxImageStreamLevelCountAndSize *pGVar6;
+  longlong lVar7;
+  GfxImage *image;
   uint local_res8;
   longlong local_res10;
   longlong local_res18;
@@ -3400,40 +3405,40 @@ void __cdecl R_ShutdownLightmapAtlas(void)
   local_res18 = 0x149589800;
   do {
     local_res8 = 0;
-    pGVar6 = (GfxImage *)(local_res18 + 0x6148);
+    pGVar5 = (GfxImage *)(local_res18 + 0x6148);
     do {
-      pGVar7 = &pGVar6[3].textureId;
+      pGVar6 = &pGVar5[3].textureId;
       local_res10 = 3;
-      lVar8 = 0;
-      pGVar9 = pGVar6;
+      lVar7 = 0;
+      image = pGVar5;
       do {
-        bVar2 = Image_IsReleased(pGVar9);
-        if (!bVar2) {
-          Image_Release(pGVar9);
-          lVar5 = 0;
-          lVar4 = 8;
-          pGVar3 = pGVar7;
+        bVar1 = Image_IsReleased(image);
+        if (!bVar1) {
+          Image_Release(image);
+          lVar4 = 0;
+          lVar3 = 8;
+          pGVar2 = pGVar6;
           do {
-            if ((*pGVar3 & 0xfffffffb) != NULLID) {
-              pGVar1 = (GfxShaderTextureRWView *)
-                       ((longlong)pGVar6[3].streams + lVar5 * 0x18 + lVar8 * 0x18 + -0x38);
-              R_ReleaseShaderTextureRWView(pGVar1);
-              R_AssignNullShaderTextureRWView(pGVar1);
+            if ((*pGVar2 & 0xfffffffb) != NULLID) {
+              rwView = (GfxShaderTextureRWView *)
+                       ((longlong)pGVar5[3].streams + lVar4 * 0x18 + lVar7 * 0x18 + -0x38);
+              R_ReleaseShaderTextureRWView(rwView);
+              R_AssignNullShaderTextureRWView(rwView);
             }
-            lVar5 = lVar5 + 1;
-            pGVar3 = pGVar3 + 6;
-            lVar4 = lVar4 + -1;
-          } while (lVar4 != 0);
+            lVar4 = lVar4 + 1;
+            pGVar2 = pGVar2 + 6;
+            lVar3 = lVar3 + -1;
+          } while (lVar3 != 0);
         }
-        pGVar9 = pGVar9 + 1;
-        lVar8 = lVar8 + 8;
-        pGVar7 = pGVar7 + 0x30;
+        image = image + 1;
+        lVar7 = lVar7 + 8;
+        pGVar6 = pGVar6 + 0x30;
         local_res10 = local_res10 + -1;
       } while (local_res10 != 0);
       R_ShutdownGfxWrappedBuffer
                 ((GfxWrappedBuffer *)((longlong)(int)local_res8 * 0x20 + 0x50 + local_res18));
       local_res8 = local_res8 + 1;
-      pGVar6 = (GfxImage *)&pGVar6[0x4c].streams[0].xpakEntry.xpakIndex;
+      pGVar5 = (GfxImage *)&pGVar5[0x4c].streams[0].xpakEntry.xpakIndex;
     } while (local_res8 < 2);
     local_res18 = local_res18 + -0x13bd8;
   } while (0x14956204f < local_res18);
@@ -3480,7 +3485,7 @@ uint __cdecl R_ToggleLightmapAtlasFrame(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RemoveZoneLightmapsFromAtlas(XZoneHandleUnique param_1)
+void __cdecl R_RemoveZoneLightmapsFromAtlas(XZoneHandleUnique zone)
 
 {
   long *plVar1;
@@ -3506,7 +3511,7 @@ void __cdecl R_RemoveZoneLightmapsFromAtlas(XZoneHandleUnique param_1)
     }
     plVar1 = &g_lightmapAtlas[lVar5].m_zonesToFree.m_writePtr;
     ((XZoneHandleUnique_u_0 *)(lVar5 * 0x13bd8 + 0x149574bf8 + (ulonglong)(uVar2 & 0x3ff) * 4))->
-    _s_0 = (XZoneHandleUnique_u_0_s_0)param_1.field0_0x0;
+    _s_0 = (XZoneHandleUnique_u_0_s_0)zone.field0_0x0;
     do {
       LOCK();
       bVar6 = uVar2 == *plVar1;
@@ -3538,7 +3543,7 @@ void __cdecl R_RemoveZoneLightmapsFromAtlas(XZoneHandleUnique param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_UpdateLightmapAtlas(GfxBackEndData *param_1,ComputeCmdBufState *param_2)
+void __cdecl RB_UpdateLightmapAtlas(GfxBackEndData *data,ComputeCmdBufState *state)
 
 {
   bool bVar1;
@@ -3593,7 +3598,7 @@ LAB_140acb823:
         }
         if (fVar8 < fVar6 / (float)(int)uVar3) goto LAB_140acb889;
       }
-      GfxLightmapAtlas::Defragment(this,param_2);
+      GfxLightmapAtlas::Defragment(this,state);
     }
     else if (SVar2 == WAITING_FOR_COPIES) {
       if (this->m_copyingFence != 0) {
@@ -3611,15 +3616,15 @@ LAB_140acb823:
           SVar2 = WAITING_FOR_TEXTURE_FREE;
         }
         this->m_state = SVar2;
-        GfxLightmapAtlas::UpdatePackingBuffer(this,param_2);
-        GfxLightmapAtlas::PostCopy(this,param_2,this->m_atlasState + this->m_activeAtlasState);
+        GfxLightmapAtlas::UpdatePackingBuffer(this,state);
+        GfxLightmapAtlas::PostCopy(this,state,this->m_atlasState + this->m_activeAtlasState);
       }
     }
     else if (SVar2 == WAITING_FOR_TEXTURE_FREE) {
       GfxLightmapAtlas::UpdateWaitForTextureFree(this);
     }
 LAB_140acb889:
-    uVar3 = param_1->lightmapAtlasIndex - 1 & 1;
+    uVar3 = data->lightmapAtlasIndex - 1 & 1;
     this->m_renderAtlasState[uVar3] = this->m_activeAtlasState;
     this->m_renderPackingBuffer[uVar3] = this->m_activePackingBuffer;
     this = this + 1;
@@ -3661,7 +3666,7 @@ LAB_140acb889:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 GfxImage * __cdecl
-R_GetLightmapAtlasTexture(GfxBackEndData *param_1,GfxLightmapType param_2,uint param_3)
+R_GetLightmapAtlasTexture(GfxBackEndData *data,GfxLightmapType lightmapType,uint index)
 
 {
   int iVar1;
@@ -3674,16 +3679,16 @@ R_GetLightmapAtlasTexture(GfxBackEndData *param_1,GfxLightmapType param_2,uint p
        (pGVar2 = (GfxImage *)0x0, iVar1 == 3)) {
       pGVar2 = rgp.grayImage;
     }
-    if ((param_3 == 0) || (param_3 == 1)) {
+    if ((index == 0) || (index == 1)) {
       return pGVar2;
     }
   }
   pGVar2 = (GfxImage *)
-           ((ulonglong)param_3 * 0xe8 +
+           ((ulonglong)index * 0xe8 +
            (ulonglong)
-           *(uint *)((ulonglong)param_2 * 0x13bd8 + 0x1495620ec +
-                    (ulonglong)(param_1->lightmapAtlasIndex & 1) * 4) * 0x4530 +
-           (ulonglong)param_2 * 0x13bd8 + 0x149568198);
+           *(uint *)((ulonglong)lightmapType * 0x13bd8 + 0x1495620ec +
+                    (ulonglong)(data->lightmapAtlasIndex & 1) * 4) * 0x4530 +
+           (ulonglong)lightmapType * 0x13bd8 + 0x149568198);
   if ((pGVar2 == (GfxImage *)0x0) || (pGVar2->textureId == NULLID)) {
     pGVar2 = rgp.whiteImage;
   }
@@ -3707,13 +3712,13 @@ R_GetLightmapAtlasTexture(GfxBackEndData *param_1,GfxLightmapType param_2,uint p
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_GetLightmapAtlasTextureSize(GfxBackEndData *param_1,GfxLightmapType param_2)
+uint __cdecl R_GetLightmapAtlasTextureSize(GfxBackEndData *data,GfxLightmapType lightmapType)
 
 {
   return *(uint *)((ulonglong)
-                   *(uint *)((ulonglong)param_2 * 0x13bd8 + 0x1495620ec +
-                            (ulonglong)(param_1->lightmapAtlasIndex & 1) * 4) * 0x4530 +
-                  (ulonglong)param_2 * 0x13bd8 + 0x149568190);
+                   *(uint *)((ulonglong)lightmapType * 0x13bd8 + 0x1495620ec +
+                            (ulonglong)(data->lightmapAtlasIndex & 1) * 4) * 0x4530 +
+                  (ulonglong)lightmapType * 0x13bd8 + 0x149568190);
 }
 
 
@@ -3735,15 +3740,15 @@ uint __cdecl R_GetLightmapAtlasTextureSize(GfxBackEndData *param_1,GfxLightmapTy
 
 GfxShaderTextureRWView * __cdecl
 GetLightmapAtlasTextureSliceRWView
-          (GfxBackEndData *param_1,GfxLightmapType param_2,uint param_3,uint param_4)
+          (GfxBackEndData *data,GfxLightmapType lightmapType,uint index,uint slice)
 
 {
   return (GfxShaderTextureRWView *)
-         ((ulonglong)param_2 * 0x13bd8 + 0x149568450 +
+         ((ulonglong)lightmapType * 0x13bd8 + 0x149568450 +
          ((ulonglong)
-          *(uint *)((ulonglong)param_2 * 0x13bd8 + 0x1495620ec +
-                   (ulonglong)(param_1->lightmapAtlasIndex & 1) * 4) * 0x2e2 +
-          (ulonglong)param_3 * 8 + (ulonglong)param_4) * 0x18);
+          *(uint *)((ulonglong)lightmapType * 0x13bd8 + 0x1495620ec +
+                   (ulonglong)(data->lightmapAtlasIndex & 1) * 4) * 0x2e2 + (ulonglong)index * 8 +
+         (ulonglong)slice) * 0x18);
 }
 
 
@@ -3764,14 +3769,14 @@ GetLightmapAtlasTextureSliceRWView
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 GfxWrappedBuffer * __cdecl
-R_GetLightmapAtlasPackingBuffer(GfxBackEndData *param_1,GfxLightmapType param_2)
+R_GetLightmapAtlasPackingBuffer(GfxBackEndData *data,GfxLightmapType lightmapType)
 
 {
   return (GfxWrappedBuffer *)
          ((ulonglong)
-          *(uint *)((ulonglong)param_2 * 0x13bd8 + 0x1495620e4 +
-                   (ulonglong)(param_1->lightmapAtlasIndex & 1) * 4) * 0x20 +
-         (ulonglong)param_2 * 0x13bd8 + 0x1495620a0);
+          *(uint *)((ulonglong)lightmapType * 0x13bd8 + 0x1495620e4 +
+                   (ulonglong)(data->lightmapAtlasIndex & 1) * 4) * 0x20 +
+         (ulonglong)lightmapType * 0x13bd8 + 0x1495620a0);
 }
 
 
@@ -3782,28 +3787,28 @@ R_GetLightmapAtlasPackingBuffer(GfxBackEndData *param_1,GfxLightmapType param_2)
 
 bool __cdecl
 RB_GetLightimapPacking
-          (GfxLightmapType param_1,uint param_2,uint *param_3,uint *param_4,uint *param_5,
-          uint *param_6,uint *param_7)
+          (GfxLightmapType lightmapType,uint index,uint *x,uint *y,uint *width,uint *height,
+          uint *slice)
 
 {
-  uint uVar1;
-  int iVar2;
-  ulonglong uVar3;
-  bool bVar4;
+  uint pos;
+  int iVar1;
+  ulonglong uVar2;
+  bool bVar3;
   
-  uVar3 = (ulonglong)param_1;
-  bVar4 = Sys_IsBackendOwnerThread();
-  if (!bVar4) {
+  uVar2 = (ulonglong)lightmapType;
+  bVar3 = Sys_IsBackendOwnerThread();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (g_lightmapAtlas[uVar3].m_state != IDLE) {
+  if (g_lightmapAtlas[uVar2].m_state != IDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,"(m_state == State::IDLE)","%s");
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,
@@ -3811,18 +3816,18 @@ RB_GetLightimapPacking
                        "worldLightmapIndex doesn\'t index MAX_WORLD_LIGHTMAPS\n\t%i not in [0, %i)")
     ;
   }
-  uVar1 = *(uint *)(uVar3 * 0x13bd8 + 0x14956618c + (ulonglong)param_2 * 4);
-  if ((uVar1 != 0xffffffff) &&
-     (bVar4 = bitarray_base<bitarray<1024>_>::testBit
-                        ((bitarray_base<bitarray<1024>_> *)&g_lightmapAtlas[uVar3].m_lightmapsUsed,
-                         uVar1), bVar4)) {
-    iVar2 = g_lightmapAtlas[uVar3].m_activeAtlasState;
-    *param_3 = g_lightmapAtlas[uVar3].m_atlasState[iVar2].m_packing[uVar1].x;
-    *param_4 = g_lightmapAtlas[uVar3].m_atlasState[iVar2].m_packing[uVar1].y;
-    *param_5 = g_lightmapAtlas[uVar3].m_lightmaps[uVar1].width;
-    *param_6 = g_lightmapAtlas[uVar3].m_lightmaps[uVar1].height;
-    *param_7 = g_lightmapAtlas[uVar3].m_atlasState[iVar2].m_packing[uVar1].slice;
-    if (g_lightmapAtlas[uVar3].m_lightmaps[uVar1].worldIndex == param_2) {
+  pos = *(uint *)(uVar2 * 0x13bd8 + 0x14956618c + (ulonglong)index * 4);
+  if ((pos != 0xffffffff) &&
+     (bVar3 = bitarray_base<bitarray<1024>_>::testBit
+                        ((bitarray_base<bitarray<1024>_> *)&g_lightmapAtlas[uVar2].m_lightmapsUsed,
+                         pos), bVar3)) {
+    iVar1 = g_lightmapAtlas[uVar2].m_activeAtlasState;
+    *x = g_lightmapAtlas[uVar2].m_atlasState[iVar1].m_packing[pos].x;
+    *y = g_lightmapAtlas[uVar2].m_atlasState[iVar1].m_packing[pos].y;
+    *width = g_lightmapAtlas[uVar2].m_lightmaps[pos].width;
+    *height = g_lightmapAtlas[uVar2].m_lightmaps[pos].height;
+    *slice = g_lightmapAtlas[uVar2].m_atlasState[iVar1].m_packing[pos].slice;
+    if (g_lightmapAtlas[uVar2].m_lightmaps[pos].worldIndex == index) {
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -3839,10 +3844,10 @@ RB_GetLightimapPacking
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl RB_IsLightmapAtlasIdle(GfxLightmapType param_1)
+bool __cdecl RB_IsLightmapAtlasIdle(GfxLightmapType lightmapType)
 
 {
-  return g_lightmapAtlas[param_1].m_state == IDLE;
+  return g_lightmapAtlas[lightmapType].m_state == IDLE;
 }
 
 
@@ -3862,13 +3867,13 @@ bool __cdecl RB_IsLightmapAtlasIdle(GfxLightmapType param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl RB_GetNumLightmapAtlasSlices(GfxBackEndData *param_1,GfxLightmapType param_2)
+uint __cdecl RB_GetNumLightmapAtlasSlices(GfxBackEndData *data,GfxLightmapType lightmapType)
 
 {
   return *(uint *)((ulonglong)
-                   *(uint *)((ulonglong)param_2 * 0x13bd8 + 0x1495620ec +
-                            (ulonglong)(param_1->lightmapAtlasIndex & 1) * 4) * 0x4530 +
-                  (ulonglong)param_2 * 0x13bd8 + 0x149568194);
+                   *(uint *)((ulonglong)lightmapType * 0x13bd8 + 0x1495620ec +
+                            (ulonglong)(data->lightmapAtlasIndex & 1) * 4) * 0x4530 +
+                  (ulonglong)lightmapType * 0x13bd8 + 0x149568194);
 }
 
 
@@ -3889,46 +3894,47 @@ uint __cdecl RB_GetNumLightmapAtlasSlices(GfxBackEndData *param_1,GfxLightmapTyp
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 bool __cdecl
-RB_ProcessGfxLightmapAtlasData(GfxLightmapAtlasDataTemp *param_1,DB_BackendCallbackContext *param_2)
+RB_ProcessGfxLightmapAtlasData
+          (GfxLightmapAtlasDataTemp *tempData,DB_BackendCallbackContext *context)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  longlong lVar5;
+  uint fenceId;
+  ulonglong uVar3;
+  longlong lVar4;
   uint local_res10 [2];
   
-  if (param_2->callbackType != CALLBACK_TYPE_PROCESS) {
-    if (param_2->callbackType != CALLBACK_TYPE_RELEASE) {
+  if (context->callbackType != CALLBACK_TYPE_PROCESS) {
+    if (context->callbackType != CALLBACK_TYPE_RELEASE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x792
                          ,ASSERT_TYPE_ASSERT,"(false)","%s");
     }
-    if (0 < (int)param_1->numLightmaps) {
-      lVar5 = 0;
-      uVar4 = (ulonglong)param_1->numLightmaps;
+    if (0 < (int)tempData->numLightmaps) {
+      lVar4 = 0;
+      uVar3 = (ulonglong)tempData->numLightmaps;
       do {
         uVar2 = 0;
         do {
-          ImageRaw_Release(param_1->lightmaps[0].textures + (int)uVar2 + lVar5);
+          ImageRaw_Release(tempData->lightmaps[0].textures + (int)uVar2 + lVar4);
           uVar2 = uVar2 + 1;
         } while (uVar2 < 3);
-        lVar5 = lVar5 + 3;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        lVar4 = lVar4 + 3;
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
     return true;
   }
-  if (param_2->userData == 0) {
-    if (0x1f < param_1->numLightmaps) {
+  if (context->userData == 0) {
+    if (0x1f < tempData->numLightmaps) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x765
                          ,ASSERT_TYPE_ASSERT,
                          "(tempData->numLightmaps < GfxLightmapAtlas::MAX_ZONE_LIGHTMAPS)","%s");
     }
     local_res10[0] = 0xffffffff;
-    if (GFX_LIGHTMAP_TYPE_AB_LIGHTING < param_1->lightmapType) {
+    if (GFX_LIGHTMAP_TYPE_AB_LIGHTING < tempData->lightmapType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x769
                          ,ASSERT_TYPE_ASSERT,
@@ -3936,20 +3942,20 @@ RB_ProcessGfxLightmapAtlasData(GfxLightmapAtlasDataTemp *param_1,DB_BackendCallb
       ;
     }
     bVar1 = GfxLightmapAtlas::AddLightmaps
-                      (g_lightmapAtlas + param_1->lightmapType,param_2->computeState,
-                       param_1->lightmaps,param_1->numLightmaps,
-                       (XZoneHandleUnique)(param_2->zoneId).field0_0x0._s_0,
-                       param_1->firstLightmapIndex,local_res10);
+                      (g_lightmapAtlas + tempData->lightmapType,context->computeState,
+                       tempData->lightmaps,tempData->numLightmaps,
+                       (XZoneHandleUnique)(context->zoneId).field0_0x0._s_0,
+                       tempData->firstLightmapIndex,local_res10);
     if (bVar1) {
-      param_2->userData = (ulonglong)local_res10[0] | 0xffffffff00000000;
+      context->userData = (ulonglong)local_res10[0] | 0xffffffff00000000;
     }
   }
-  if (param_2->userData != 0) {
-    uVar3 = (uint)param_2->userData;
-    uVar2 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,uVar3);
+  if (context->userData != 0) {
+    fenceId = (uint)context->userData;
+    uVar2 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,fenceId);
     if (uVar2 != 0) {
-      RB_BackendDataCopier::FreeTempFence(&rbBackendDataCopier,uVar3);
-      RB_DynamicLightsets_ForceTransientUpdate(param_1->transientZone);
+      RB_BackendDataCopier::FreeTempFence(&rbBackendDataCopier,fenceId);
+      RB_DynamicLightsets_ForceTransientUpdate(tempData->transientZone);
       return true;
     }
   }
@@ -3961,15 +3967,15 @@ RB_ProcessGfxLightmapAtlasData(GfxLightmapAtlasDataTemp *param_1,DB_BackendCallb
 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 
-ulong64 __cdecl DB_BackendCallbackDataBufferGetSize(GfxLightmapAtlasDataTemp *param_1)
+ulong64 __cdecl DB_BackendCallbackDataBufferGetSize(GfxLightmapAtlasDataTemp *tempData)
 
 {
-  if (0x20 < param_1->numLightmaps) {
+  if (0x20 < tempData->numLightmaps) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightmap_atlas.cpp",0x79b,
                        ASSERT_TYPE_ASSERT,"(tempData->numLightmaps <= 32)","%s");
   }
-  return (ulonglong)(0x20 - param_1->numLightmaps) * -0x78 + 0xf10;
+  return (ulonglong)(0x20 - tempData->numLightmaps) * -0x78 + 0xf10;
 }
 
 
@@ -4000,7 +4006,7 @@ ulong64 __cdecl R_GetLightMapCommitTotal(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 uint __cdecl
-RB_Debug_GetLightmapAtlasLightmapsCount(GfxBackEndData *param_1,GfxLightmapType param_2)
+RB_Debug_GetLightmapAtlasLightmapsCount(GfxBackEndData *data,GfxLightmapType lightmapType)
 
 {
   longlong lVar1;
@@ -4008,7 +4014,7 @@ RB_Debug_GetLightmapAtlasLightmapsCount(GfxBackEndData *param_1,GfxLightmapType 
   uint uVar3;
   
   uVar3 = 0;
-  pbVar2 = &g_lightmapAtlas[param_2].m_lightmapsUsed;
+  pbVar2 = &g_lightmapAtlas[lightmapType].m_lightmapsUsed;
   lVar1 = 0x20;
   do {
     uVar3 = uVar3 + POPCOUNT(pbVar2->array[0]);
@@ -4037,8 +4043,8 @@ RB_Debug_GetLightmapAtlasLightmapsCount(GfxBackEndData *param_1,GfxLightmapType 
 
 bool __cdecl
 RB_Debug_GetLightmapAtlasLightmapDesc
-          (GfxBackEndData *param_1,GfxLightmapType param_2,uint param_3,uint *param_4,uint *param_5,
-          uint *param_6,XZoneHandleUnique *param_7)
+          (GfxBackEndData *data,GfxLightmapType lightmapType,uint lightmapIndex,uint *width,
+          uint *height,uint *worldIndex,XZoneHandleUnique *zone)
 
 {
   ulonglong uVar1;
@@ -4049,7 +4055,7 @@ RB_Debug_GetLightmapAtlasLightmapDesc
   uint uVar6;
   ulonglong uVar7;
   
-  uVar1 = (ulonglong)param_2;
+  uVar1 = (ulonglong)lightmapType;
   lVar5 = uVar1 * 0x13bd8;
   uVar2 = 0;
   uVar3 = g_lightmapAtlas[uVar1].m_lightmapsUsed.array[0];
@@ -4078,17 +4084,17 @@ RB_Debug_GetLightmapAtlasLightmapDesc
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar3 = uVar3 & ~uVar6;
-    if ((uint)uVar7 == param_3) break;
+    if ((uint)uVar7 == lightmapIndex) break;
     uVar7 = (ulonglong)((uint)uVar7 + 1);
   }
   if (0x3ff < uVar4) {
     return false;
   }
   uVar2 = (ulonglong)uVar4;
-  *param_4 = *(uint *)(lVar5 + 0x14956210c + uVar2 * 0x10);
-  *param_5 = g_lightmapAtlas[uVar1].m_lightmaps[uVar4].height;
-  *param_6 = *(uint *)(lVar5 + 0x149562114 + uVar2 * 0x10);
-  param_7->field0_0x0 = *(XZoneHandleUnique_u_0 *)(lVar5 + 0x149562118 + uVar2 * 0x10);
+  *width = *(uint *)(lVar5 + 0x14956210c + uVar2 * 0x10);
+  *height = g_lightmapAtlas[uVar1].m_lightmaps[uVar4].height;
+  *worldIndex = *(uint *)(lVar5 + 0x149562114 + uVar2 * 0x10);
+  zone->field0_0x0 = *(XZoneHandleUnique_u_0 *)(lVar5 + 0x149562118 + uVar2 * 0x10);
   return true;
 }
 
@@ -4097,8 +4103,8 @@ RB_Debug_GetLightmapAtlasLightmapDesc
 
 void __cdecl
 std::_Pop_heap_hole_by_index<int_*,int,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-          (int *param_1,long64 param_2,long64 param_3,int *param_4,
-          <lambda_b71a143fe433c59cadacfe919e7097f5> param_5)
+          (int *_First,long64 _Hole,long64 _Bottom,int *_Val,
+          <lambda_b71a143fe433c59cadacfe919e7097f5> _Pred)
 
 {
   longlong lVar1;
@@ -4109,47 +4115,47 @@ std::_Pop_heap_hole_by_index<int_*,int,<lambda_b71a143fe433c59cadacfe919e7097f5>
   bool bVar6;
   bool bVar7;
   
-  lVar5 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar5 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar5) {
-    uVar2 = param_5.lightmapsToPack[param_1[lVar4 * 2 + 1]].width;
-    bVar6 = param_5.lightmapsToPack[param_1[lVar4 * 2 + 2]].width < uVar2;
+    uVar2 = _Pred.lightmapsToPack[_First[lVar4 * 2 + 1]].width;
+    bVar6 = _Pred.lightmapsToPack[_First[lVar4 * 2 + 2]].width < uVar2;
     bVar7 = false;
-    if (param_5.lightmapsToPack[param_1[lVar4 * 2 + 2]].width == uVar2) {
-      uVar2 = param_5.lightmapsToPack[param_1[lVar4 * 2 + 1]].height;
-      bVar6 = param_5.lightmapsToPack[param_1[lVar4 * 2 + 2]].height < uVar2;
-      bVar7 = param_5.lightmapsToPack[param_1[lVar4 * 2 + 2]].height == uVar2;
+    if (_Pred.lightmapsToPack[_First[lVar4 * 2 + 2]].width == uVar2) {
+      uVar2 = _Pred.lightmapsToPack[_First[lVar4 * 2 + 1]].height;
+      bVar6 = _Pred.lightmapsToPack[_First[lVar4 * 2 + 2]].height < uVar2;
+      bVar7 = _Pred.lightmapsToPack[_First[lVar4 * 2 + 2]].height == uVar2;
     }
     lVar1 = ((ulonglong)(!bVar6 && !bVar7) ^ 1) + 1 + lVar4 * 2;
-    param_1[lVar4] = param_1[lVar1];
+    _First[lVar4] = _First[lVar1];
     lVar4 = lVar1;
   }
-  if ((lVar4 == lVar5) && ((param_3 & 1U) == 0)) {
-    param_1[lVar4] = param_1[param_3 + -1];
-    lVar4 = param_3 + -1;
+  if ((lVar4 == lVar5) && ((_Bottom & 1U) == 0)) {
+    _First[lVar4] = _First[_Bottom + -1];
+    lVar4 = _Bottom + -1;
   }
-  if (param_2 < lVar4) {
+  if (_Hole < lVar4) {
     while( true ) {
       lVar5 = lVar4 + -1 >> 1;
-      iVar3 = param_1[lVar5];
-      uVar2 = param_5.lightmapsToPack[*param_4].width;
-      bVar6 = param_5.lightmapsToPack[iVar3].width < uVar2;
+      iVar3 = _First[lVar5];
+      uVar2 = _Pred.lightmapsToPack[*_Val].width;
+      bVar6 = _Pred.lightmapsToPack[iVar3].width < uVar2;
       bVar7 = false;
-      if (param_5.lightmapsToPack[iVar3].width == uVar2) {
-        uVar2 = param_5.lightmapsToPack[*param_4].height;
-        bVar6 = param_5.lightmapsToPack[iVar3].height < uVar2;
-        bVar7 = param_5.lightmapsToPack[iVar3].height == uVar2;
+      if (_Pred.lightmapsToPack[iVar3].width == uVar2) {
+        uVar2 = _Pred.lightmapsToPack[*_Val].height;
+        bVar6 = _Pred.lightmapsToPack[iVar3].height < uVar2;
+        bVar7 = _Pred.lightmapsToPack[iVar3].height == uVar2;
       }
       if (bVar6 || bVar7) break;
-      param_1[lVar4] = iVar3;
+      _First[lVar4] = iVar3;
       lVar4 = lVar5;
-      if (lVar5 <= param_2) {
-        param_1[lVar5] = *param_4;
+      if (lVar5 <= _Hole) {
+        _First[lVar5] = *_Val;
         return;
       }
     }
   }
-  param_1[lVar4] = *param_4;
+  _First[lVar4] = *_Val;
   return;
 }
 
@@ -4158,7 +4164,7 @@ std::_Pop_heap_hole_by_index<int_*,int,<lambda_b71a143fe433c59cadacfe919e7097f5>
 
 void __cdecl
 std::_Make_heap_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-          (int *param_1,int *param_2,<lambda_b71a143fe433c59cadacfe919e7097f5> param_3)
+          (int *_First,int *_Last,<lambda_b71a143fe433c59cadacfe919e7097f5> _Pred)
 
 {
   longlong lVar1;
@@ -4172,45 +4178,45 @@ std::_Make_heap_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
   bool bVar9;
   bool bVar10;
   
-  uVar8 = (longlong)param_2 - (longlong)param_1 >> 2;
-  lVar7 = (longlong)param_2 - (longlong)param_1 >> 3;
+  uVar8 = (longlong)_Last - (longlong)_First >> 2;
+  lVar7 = (longlong)_Last - (longlong)_First >> 3;
   if (0 < lVar7) {
     lVar6 = (longlong)(uVar8 - 1) >> 1;
     do {
-      iVar3 = param_1[lVar7 + -1];
+      iVar3 = _First[lVar7 + -1];
       lVar7 = lVar7 + -1;
       lVar1 = lVar7;
       while (lVar1 < lVar6) {
-        uVar2 = param_3.lightmapsToPack[param_1[lVar1 * 2 + 1]].width;
-        bVar9 = param_3.lightmapsToPack[param_1[lVar1 * 2 + 2]].width < uVar2;
+        uVar2 = _Pred.lightmapsToPack[_First[lVar1 * 2 + 1]].width;
+        bVar9 = _Pred.lightmapsToPack[_First[lVar1 * 2 + 2]].width < uVar2;
         bVar10 = false;
-        if (param_3.lightmapsToPack[param_1[lVar1 * 2 + 2]].width == uVar2) {
-          uVar2 = param_3.lightmapsToPack[param_1[lVar1 * 2 + 1]].height;
-          bVar9 = param_3.lightmapsToPack[param_1[lVar1 * 2 + 2]].height < uVar2;
-          bVar10 = param_3.lightmapsToPack[param_1[lVar1 * 2 + 2]].height == uVar2;
+        if (_Pred.lightmapsToPack[_First[lVar1 * 2 + 2]].width == uVar2) {
+          uVar2 = _Pred.lightmapsToPack[_First[lVar1 * 2 + 1]].height;
+          bVar9 = _Pred.lightmapsToPack[_First[lVar1 * 2 + 2]].height < uVar2;
+          bVar10 = _Pred.lightmapsToPack[_First[lVar1 * 2 + 2]].height == uVar2;
         }
         lVar5 = ((ulonglong)(!bVar9 && !bVar10) ^ 1) + 1 + lVar1 * 2;
-        param_1[lVar1] = param_1[lVar5];
+        _First[lVar1] = _First[lVar5];
         lVar1 = lVar5;
       }
       if ((lVar1 == lVar6) && ((uVar8 & 1) == 0)) {
-        param_1[lVar1] = param_1[uVar8 - 1];
+        _First[lVar1] = _First[uVar8 - 1];
         lVar1 = uVar8 - 1;
       }
       while (lVar7 < lVar1) {
         lVar5 = lVar1 + -1 >> 1;
-        iVar4 = param_1[lVar5];
-        bVar9 = param_3.lightmapsToPack[iVar4].width < param_3.lightmapsToPack[iVar3].width;
+        iVar4 = _First[lVar5];
+        bVar9 = _Pred.lightmapsToPack[iVar4].width < _Pred.lightmapsToPack[iVar3].width;
         bVar10 = false;
-        if (param_3.lightmapsToPack[iVar4].width == param_3.lightmapsToPack[iVar3].width) {
-          bVar9 = param_3.lightmapsToPack[iVar4].height < param_3.lightmapsToPack[iVar3].height;
-          bVar10 = param_3.lightmapsToPack[iVar4].height == param_3.lightmapsToPack[iVar3].height;
+        if (_Pred.lightmapsToPack[iVar4].width == _Pred.lightmapsToPack[iVar3].width) {
+          bVar9 = _Pred.lightmapsToPack[iVar4].height < _Pred.lightmapsToPack[iVar3].height;
+          bVar10 = _Pred.lightmapsToPack[iVar4].height == _Pred.lightmapsToPack[iVar3].height;
         }
         if (bVar9 || bVar10) break;
-        param_1[lVar1] = iVar4;
+        _First[lVar1] = iVar4;
         lVar1 = lVar5;
       }
-      param_1[lVar1] = iVar3;
+      _First[lVar1] = iVar3;
     } while (0 < lVar7);
   }
   return;
@@ -4221,7 +4227,7 @@ std::_Make_heap_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
 
 void __cdecl
 std::_Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-          (int *param_1,int *param_2,int *param_3,<lambda_b71a143fe433c59cadacfe919e7097f5> param_4)
+          (int *_First,int *_Mid,int *_Last,<lambda_b71a143fe433c59cadacfe919e7097f5> _Pred)
 
 {
   uint uVar1;
@@ -4231,45 +4237,45 @@ std::_Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
   bool bVar5;
   bool bVar6;
   
-  iVar4 = *param_2;
-  uVar1 = param_4.lightmapsToPack[*param_1].width;
-  bVar5 = param_4.lightmapsToPack[iVar4].width < uVar1;
+  iVar4 = *_Mid;
+  uVar1 = _Pred.lightmapsToPack[*_First].width;
+  bVar5 = _Pred.lightmapsToPack[iVar4].width < uVar1;
   bVar6 = false;
-  if (param_4.lightmapsToPack[iVar4].width == uVar1) {
-    uVar1 = param_4.lightmapsToPack[*param_1].height;
-    bVar5 = param_4.lightmapsToPack[iVar4].height < uVar1;
-    bVar6 = param_4.lightmapsToPack[iVar4].height == uVar1;
+  if (_Pred.lightmapsToPack[iVar4].width == uVar1) {
+    uVar1 = _Pred.lightmapsToPack[*_First].height;
+    bVar5 = _Pred.lightmapsToPack[iVar4].height < uVar1;
+    bVar6 = _Pred.lightmapsToPack[iVar4].height == uVar1;
   }
   if (!bVar5 && !bVar6) {
-    *param_2 = *param_1;
-    *param_1 = iVar4;
-    iVar4 = *param_2;
+    *_Mid = *_First;
+    *_First = iVar4;
+    iVar4 = *_Mid;
   }
-  iVar2 = *param_3;
-  uVar1 = param_4.lightmapsToPack[iVar4].width;
-  bVar5 = param_4.lightmapsToPack[iVar2].width < uVar1;
+  iVar2 = *_Last;
+  uVar1 = _Pred.lightmapsToPack[iVar4].width;
+  bVar5 = _Pred.lightmapsToPack[iVar2].width < uVar1;
   bVar6 = false;
-  if (param_4.lightmapsToPack[iVar2].width == uVar1) {
-    uVar1 = param_4.lightmapsToPack[iVar4].height;
-    bVar5 = param_4.lightmapsToPack[iVar2].height < uVar1;
-    bVar6 = param_4.lightmapsToPack[iVar2].height == uVar1;
+  if (_Pred.lightmapsToPack[iVar2].width == uVar1) {
+    uVar1 = _Pred.lightmapsToPack[iVar4].height;
+    bVar5 = _Pred.lightmapsToPack[iVar2].height < uVar1;
+    bVar6 = _Pred.lightmapsToPack[iVar2].height == uVar1;
   }
   if (!bVar5 && !bVar6) {
-    *param_3 = iVar4;
-    *param_2 = iVar2;
-    uVar3 = param_4.lightmapsToPack[iVar2].width;
-    uVar1 = param_4.lightmapsToPack[*param_1].width;
+    *_Last = iVar4;
+    *_Mid = iVar2;
+    uVar3 = _Pred.lightmapsToPack[iVar2].width;
+    uVar1 = _Pred.lightmapsToPack[*_First].width;
     bVar5 = uVar3 < uVar1;
     bVar6 = false;
     if (uVar3 == uVar1) {
-      uVar1 = param_4.lightmapsToPack[*param_1].height;
-      uVar3 = param_4.lightmapsToPack[iVar2].height;
+      uVar1 = _Pred.lightmapsToPack[*_First].height;
+      uVar3 = _Pred.lightmapsToPack[iVar2].height;
       bVar5 = uVar3 < uVar1;
       bVar6 = uVar3 == uVar1;
     }
     if (!bVar5 && !bVar6) {
-      *param_2 = *param_1;
-      *param_1 = iVar2;
+      *_Mid = *_First;
+      *_First = iVar2;
     }
   }
   return;
@@ -4293,11 +4299,11 @@ std::_Partition_by_median_guess_unchecked<int_*,<lambda_b71a143fe433c59cadacfe91
   int *piVar7;
   int *piVar8;
   int *piVar9;
-  int *piVar10;
+  int *_Mid;
+  bool bVar10;
   bool bVar11;
-  bool bVar12;
   
-  piVar10 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar5 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar5 < 0x29) {
     piVar7 = param_2 + -1;
@@ -4308,59 +4314,59 @@ std::_Partition_by_median_guess_unchecked<int_*,<lambda_b71a143fe433c59cadacfe91
     _Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
               (param_1,param_1 + lVar5,param_1 + lVar5 * 2,param_3);
     _Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-              (piVar10 + -lVar5,piVar10,piVar10 + lVar5,param_3);
+              (_Mid + -lVar5,_Mid,_Mid + lVar5,param_3);
     piVar7 = param_2 + (-1 - lVar5);
     _Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
               (param_2 + lVar5 * -2 + -1,piVar7,param_2 + -1,param_3);
     piVar6 = param_1 + lVar5;
   }
-  _Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>(piVar6,piVar10,piVar7,param_3);
-  piVar6 = piVar10 + 1;
-  if (param_1 < piVar10) {
+  _Med3_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>(piVar6,_Mid,piVar7,param_3);
+  piVar6 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      iVar1 = *piVar10;
-      iVar2 = piVar10[-1];
+      iVar1 = *_Mid;
+      iVar2 = _Mid[-1];
       uVar3 = param_3.lightmapsToPack[iVar1].width;
       uVar4 = param_3.lightmapsToPack[iVar2].width;
-      bVar11 = uVar4 < uVar3;
-      bVar12 = false;
+      bVar10 = uVar4 < uVar3;
+      bVar11 = false;
       if (uVar4 == uVar3) {
-        bVar11 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
-        bVar12 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
+        bVar10 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
+        bVar11 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
       }
-      if (!bVar11 && !bVar12) break;
-      bVar11 = uVar3 < uVar4;
-      bVar12 = false;
+      if (!bVar10 && !bVar11) break;
+      bVar10 = uVar3 < uVar4;
+      bVar11 = false;
       if (uVar3 == uVar4) {
-        bVar11 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
-        bVar12 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
+        bVar10 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
+        bVar11 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
       }
-      if ((!bVar11 && !bVar12) || (piVar10 = piVar10 + -1, piVar10 <= param_1)) break;
+      if ((!bVar10 && !bVar11) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
   piVar7 = piVar6;
-  piVar9 = piVar10;
+  piVar9 = _Mid;
   if (piVar6 < param_2) {
-    iVar1 = *piVar10;
+    iVar1 = *_Mid;
     uVar3 = param_3.lightmapsToPack[iVar1].width;
     while( true ) {
       iVar2 = *piVar6;
       uVar4 = param_3.lightmapsToPack[iVar2].width;
-      bVar11 = uVar4 < uVar3;
-      bVar12 = false;
+      bVar10 = uVar4 < uVar3;
+      bVar11 = false;
       if (uVar4 == uVar3) {
-        bVar11 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
-        bVar12 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
+        bVar10 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
+        bVar11 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
       }
       piVar7 = piVar6;
-      if (!bVar11 && !bVar12) break;
-      bVar11 = uVar3 < uVar4;
-      bVar12 = false;
+      if (!bVar10 && !bVar11) break;
+      bVar10 = uVar3 < uVar4;
+      bVar11 = false;
       if (uVar3 == uVar4) {
-        bVar11 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
-        bVar12 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
+        bVar10 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
+        bVar11 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
       }
-      if ((!bVar11 && !bVar12) || (piVar6 = piVar6 + 1, piVar7 = piVar6, param_2 <= piVar6)) break;
+      if ((!bVar10 && !bVar11) || (piVar6 = piVar6 + 1, piVar7 = piVar6, param_2 <= piVar6)) break;
     }
   }
 joined_r0x000140ac6063:
@@ -4371,45 +4377,45 @@ joined_r0x000140ac60c5:
       for (; param_1 < piVar9; piVar9 = piVar9 + -1) {
         piVar8 = piVar8 + -1;
         iVar1 = *piVar8;
-        iVar2 = *piVar10;
+        iVar2 = *_Mid;
         uVar3 = param_3.lightmapsToPack[iVar2].width;
         uVar4 = param_3.lightmapsToPack[iVar1].width;
-        bVar11 = uVar4 < uVar3;
-        bVar12 = false;
+        bVar10 = uVar4 < uVar3;
+        bVar11 = false;
         if (uVar4 == uVar3) {
-          bVar11 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
-          bVar12 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
+          bVar10 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
+          bVar11 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
         }
-        if (bVar11 || bVar12) {
-          bVar11 = uVar3 < uVar4;
-          bVar12 = false;
+        if (bVar10 || bVar11) {
+          bVar10 = uVar3 < uVar4;
+          bVar11 = false;
           if (uVar3 == uVar4) {
-            bVar11 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
-            bVar12 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
+            bVar10 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
+            bVar11 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
           }
-          if (!bVar11 && !bVar12) break;
-          piVar10 = piVar10 + -1;
-          if (piVar10 != piVar8) {
-            iVar2 = *piVar10;
-            *piVar10 = iVar1;
+          if (!bVar10 && !bVar11) break;
+          _Mid = _Mid + -1;
+          if (_Mid != piVar8) {
+            iVar2 = *_Mid;
+            *_Mid = iVar1;
             *piVar8 = iVar2;
           }
         }
       }
       if (piVar9 == param_1) {
         if (piVar6 == param_2) {
-          __return_storage_ptr__->first = piVar10;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = piVar7;
           return __return_storage_ptr__;
         }
         if (piVar7 != piVar6) {
-          iVar1 = *piVar10;
-          *piVar10 = *piVar7;
+          iVar1 = *_Mid;
+          *_Mid = *piVar7;
           *piVar7 = iVar1;
         }
-        iVar1 = *piVar10;
-        *piVar10 = *piVar6;
-        piVar10 = piVar10 + 1;
+        iVar1 = *_Mid;
+        *_Mid = *piVar6;
+        _Mid = _Mid + 1;
         *piVar6 = iVar1;
         piVar6 = piVar6 + 1;
         piVar7 = piVar7 + 1;
@@ -4417,14 +4423,14 @@ joined_r0x000140ac60c5:
       else {
         piVar9 = piVar9 + -1;
         if (piVar6 == param_2) {
-          piVar10 = piVar10 + -1;
-          if (piVar9 != piVar10) {
+          _Mid = _Mid + -1;
+          if (piVar9 != _Mid) {
             iVar1 = *piVar9;
-            *piVar9 = *piVar10;
-            *piVar10 = iVar1;
+            *piVar9 = *_Mid;
+            *_Mid = iVar1;
           }
-          iVar1 = *piVar10;
-          *piVar10 = piVar7[-1];
+          iVar1 = *_Mid;
+          *_Mid = piVar7[-1];
           piVar7[-1] = iVar1;
           piVar7 = piVar7 + -1;
         }
@@ -4438,23 +4444,23 @@ joined_r0x000140ac60c5:
       goto joined_r0x000140ac6063;
     }
     iVar1 = *piVar6;
-    iVar2 = *piVar10;
+    iVar2 = *_Mid;
     uVar3 = param_3.lightmapsToPack[iVar1].width;
     uVar4 = param_3.lightmapsToPack[iVar2].width;
-    bVar11 = uVar4 < uVar3;
-    bVar12 = false;
+    bVar10 = uVar4 < uVar3;
+    bVar11 = false;
     if (uVar4 == uVar3) {
-      bVar11 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
-      bVar12 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
+      bVar10 = param_3.lightmapsToPack[iVar2].height < param_3.lightmapsToPack[iVar1].height;
+      bVar11 = param_3.lightmapsToPack[iVar2].height == param_3.lightmapsToPack[iVar1].height;
     }
-    if (bVar11 || bVar12) {
-      bVar11 = uVar3 < uVar4;
-      bVar12 = false;
+    if (bVar10 || bVar11) {
+      bVar10 = uVar3 < uVar4;
+      bVar11 = false;
       if (uVar3 == uVar4) {
-        bVar11 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
-        bVar12 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
+        bVar10 = param_3.lightmapsToPack[iVar1].height < param_3.lightmapsToPack[iVar2].height;
+        bVar11 = param_3.lightmapsToPack[iVar1].height == param_3.lightmapsToPack[iVar2].height;
       }
-      if (!bVar11 && !bVar12) goto joined_r0x000140ac60c5;
+      if (!bVar10 && !bVar11) goto joined_r0x000140ac60c5;
       if (piVar7 != piVar6) {
         iVar2 = *piVar7;
         *piVar7 = iVar1;
@@ -4471,8 +4477,7 @@ joined_r0x000140ac60c5:
 
 void __cdecl
 std::_Sort_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-          (int *param_1,int *param_2,long64 param_3,
-          <lambda_b71a143fe433c59cadacfe919e7097f5> param_4)
+          (int *_First,int *_Last,long64 _Ideal,<lambda_b71a143fe433c59cadacfe919e7097f5> _Pred)
 
 {
   uint uVar1;
@@ -4487,34 +4492,34 @@ std::_Sort_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
   int local_res8 [2];
   pair<int_*,int_*> local_38;
   
-  lVar3 = (longlong)param_2 - (longlong)param_1;
+  lVar3 = (longlong)_Last - (longlong)_First;
   do {
     lVar3 = lVar3 >> 2;
     if (lVar3 < 0x21) {
 LAB_140ac6490:
-      if (((1 < lVar3) && (param_1 != param_2)) && (piVar5 = param_1 + 1, piVar5 != param_2)) {
+      if (((1 < lVar3) && (_First != _Last)) && (piVar5 = _First + 1, piVar5 != _Last)) {
         _Size = 4;
         piVar6 = piVar5;
         do {
           iVar2 = *piVar6;
-          uVar1 = param_4.lightmapsToPack[*param_1].width;
-          bVar7 = param_4.lightmapsToPack[iVar2].width < uVar1;
+          uVar1 = _Pred.lightmapsToPack[*_First].width;
+          bVar7 = _Pred.lightmapsToPack[iVar2].width < uVar1;
           bVar8 = false;
-          if (param_4.lightmapsToPack[iVar2].width == uVar1) {
-            uVar1 = param_4.lightmapsToPack[*param_1].height;
-            bVar7 = param_4.lightmapsToPack[iVar2].height < uVar1;
-            bVar8 = param_4.lightmapsToPack[iVar2].height == uVar1;
+          if (_Pred.lightmapsToPack[iVar2].width == uVar1) {
+            uVar1 = _Pred.lightmapsToPack[*_First].height;
+            bVar7 = _Pred.lightmapsToPack[iVar2].height < uVar1;
+            bVar8 = _Pred.lightmapsToPack[iVar2].height == uVar1;
           }
           piVar4 = piVar6;
           if (bVar7 || bVar8) {
             while( true ) {
-              uVar1 = param_4.lightmapsToPack[piVar4[-1]].width;
-              bVar7 = param_4.lightmapsToPack[iVar2].width < uVar1;
+              uVar1 = _Pred.lightmapsToPack[piVar4[-1]].width;
+              bVar7 = _Pred.lightmapsToPack[iVar2].width < uVar1;
               bVar8 = false;
-              if (param_4.lightmapsToPack[iVar2].width == uVar1) {
-                uVar1 = param_4.lightmapsToPack[piVar4[-1]].height;
-                bVar7 = param_4.lightmapsToPack[iVar2].height < uVar1;
-                bVar8 = param_4.lightmapsToPack[iVar2].height == uVar1;
+              if (_Pred.lightmapsToPack[iVar2].width == uVar1) {
+                uVar1 = _Pred.lightmapsToPack[piVar4[-1]].height;
+                bVar7 = _Pred.lightmapsToPack[iVar2].height < uVar1;
+                bVar8 = _Pred.lightmapsToPack[iVar2].height == uVar1;
               }
               if (bVar7 || bVar8) break;
               *piVar4 = piVar4[-1];
@@ -4523,55 +4528,54 @@ LAB_140ac6490:
             *piVar4 = iVar2;
           }
           else {
-            memmove(piVar5,param_1,_Size);
-            *param_1 = iVar2;
+            memmove(piVar5,_First,_Size);
+            *_First = iVar2;
           }
           piVar6 = piVar6 + 1;
           _Size = _Size + 4;
-        } while (piVar6 != param_2);
+        } while (piVar6 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar3) {
-        _Make_heap_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-                  (param_1,param_2,param_4);
-        lVar3 = (longlong)param_2 - (longlong)param_1 >> 2;
+        _Make_heap_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>(_First,_Last,_Pred);
+        lVar3 = (longlong)_Last - (longlong)_First >> 2;
         if (lVar3 < 2) {
           return;
         }
-        piVar5 = param_2 + -1;
+        piVar5 = _Last + -1;
         if (lVar3 < 2) goto LAB_140ac6569;
         do {
           local_res8[0] = *piVar5;
-          *piVar5 = *param_1;
+          *piVar5 = *_First;
           _Pop_heap_hole_by_index<int_*,int,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-                    (param_1,0,(longlong)piVar5 - (longlong)param_1 >> 2,local_res8,param_4);
+                    (_First,0,(longlong)piVar5 - (longlong)_First >> 2,local_res8,_Pred);
 LAB_140ac6569:
           piVar5 = piVar5 + -1;
-        } while (1 < (4 - (longlong)param_1) + (longlong)piVar5 >> 2);
+        } while (1 < (4 - (longlong)_First) + (longlong)piVar5 >> 2);
         return;
       }
       goto LAB_140ac6490;
     }
     _Partition_by_median_guess_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     piVar6 = local_38.second;
     piVar5 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-                (param_1,local_38.first,param_3,param_4);
-      piVar5 = param_2;
-      param_1 = piVar6;
+                (_First,local_38.first,_Ideal,_Pred);
+      piVar5 = _Last;
+      _First = piVar6;
     }
     else {
       _Sort_unchecked<int_*,<lambda_b71a143fe433c59cadacfe919e7097f5>_>
-                (local_38.second,param_2,param_3,param_4);
+                (local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar3 = (longlong)piVar5 - (longlong)param_1;
-    param_2 = piVar5;
+    lVar3 = (longlong)piVar5 - (longlong)_First;
+    _Last = piVar5;
   } while( true );
 }
 

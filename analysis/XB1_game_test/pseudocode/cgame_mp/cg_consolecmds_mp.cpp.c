@@ -31,19 +31,19 @@ void __cdecl CG_ConsoleCmdsMP_VoiceChat_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  cg_t *pcVar4;
-  char *pcVar5;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  cg_t *pcVar3;
+  char *text;
   
-  LVar2 = Cmd_LocalClientNum();
-  pcVar4 = CG_GetLocalClientGlobals(LVar2);
-  if (pcVar4->nextSnap != (snapshot_t *)0x0) {
-    iVar3 = Cmd_Argc();
-    if (iVar3 == 2) {
-      if ((pcVar4->predictedPlayerState).pm_type != 6) {
+  localClientNum = Cmd_LocalClientNum();
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar3->nextSnap != (snapshot_t *)0x0) {
+    iVar2 = Cmd_Argc();
+    if (iVar2 == 2) {
+      if ((pcVar3->predictedPlayerState).pm_type != 6) {
         bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagStrict(&(pcVar4->predictedPlayerState).otherFlags,PLAYER);
+                ::TestFlagStrict(&(pcVar3->predictedPlayerState).otherFlags,PLAYER);
         if (!bVar1) {
           UI_SafeTranslateString("CGAME/NOSPECTATORVOICECHAT");
           Com_Printf(0,"%s\n");
@@ -51,8 +51,8 @@ void __cdecl CG_ConsoleCmdsMP_VoiceChat_f(void)
         }
       }
       Cmd_Argv(1);
-      pcVar5 = va("cmd vsay %s\n");
-      Cbuf_AddText(LVar2,pcVar5);
+      text = va("cmd vsay %s\n");
+      Cbuf_AddText(localClientNum,text);
     }
   }
   return;
@@ -104,19 +104,19 @@ void __cdecl CG_ConsoleCmdsMP_TeamVoiceChat_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  cg_t *pcVar4;
-  char *pcVar5;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  cg_t *pcVar3;
+  char *text;
   
-  LVar2 = Cmd_LocalClientNum();
-  pcVar4 = CG_GetLocalClientGlobals(LVar2);
-  if (pcVar4->nextSnap != (snapshot_t *)0x0) {
-    iVar3 = Cmd_Argc();
-    if (iVar3 == 2) {
-      if ((pcVar4->predictedPlayerState).pm_type != 6) {
+  localClientNum = Cmd_LocalClientNum();
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar3->nextSnap != (snapshot_t *)0x0) {
+    iVar2 = Cmd_Argc();
+    if (iVar2 == 2) {
+      if ((pcVar3->predictedPlayerState).pm_type != 6) {
         bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagStrict(&(pcVar4->predictedPlayerState).otherFlags,PLAYER);
+                ::TestFlagStrict(&(pcVar3->predictedPlayerState).otherFlags,PLAYER);
         if (!bVar1) {
           UI_SafeTranslateString("CGAME/NOSPECTATORVOICECHAT");
           Com_Printf(0,"%s\n");
@@ -124,8 +124,8 @@ void __cdecl CG_ConsoleCmdsMP_TeamVoiceChat_f(void)
         }
       }
       Cmd_Argv(1);
-      pcVar5 = va("cmd vsay_team %s\n");
-      Cbuf_AddText(LVar2,pcVar5);
+      text = va("cmd vsay_team %s\n");
+      Cbuf_AddText(localClientNum,text);
     }
   }
   return;
@@ -135,10 +135,10 @@ void __cdecl CG_ConsoleCmdsMP_TeamVoiceChat_f(void)
 // 141E73D40  CG_ConsoleCmdsMP_GetListOfATCLientRemoteDebugSubscribedTo  (cgame_mp/cg_consolecmds_mp.cpp:93)
 // global s_numATClientsRemoteDebugFollowed 1514190d8 HighGlobal int (4)
 
-int __cdecl CG_ConsoleCmdsMP_GetListOfATCLientRemoteDebugSubscribedTo(int **param_1)
+int __cdecl CG_ConsoleCmdsMP_GetListOfATCLientRemoteDebugSubscribedTo(int **outATClients)
 
 {
-  *param_1 = s_subscribedToATClientsRemoteDebug;
+  *outATClients = s_subscribedToATClientsRemoteDebug;
   return s_numATClientsRemoteDebugFollowed;
 }
 
@@ -146,10 +146,10 @@ int __cdecl CG_ConsoleCmdsMP_GetListOfATCLientRemoteDebugSubscribedTo(int **para
 // 141E73D60  CG_ConsoleCmdsMP_GetListOfATClientPosSubscribedTo  (cgame_mp/cg_consolecmds_mp.cpp:100)
 // global s_numATClientsPosFollowed 1514190dc HighGlobal int (4)
 
-int __cdecl CG_ConsoleCmdsMP_GetListOfATClientPosSubscribedTo(int **param_1)
+int __cdecl CG_ConsoleCmdsMP_GetListOfATClientPosSubscribedTo(int **outATClients)
 
 {
-  *param_1 = s_subscribedToATClientsPos;
+  *outATClients = s_subscribedToATClientsPos;
   return s_numATClientsPosFollowed;
 }
 
@@ -160,7 +160,7 @@ int __cdecl CG_ConsoleCmdsMP_GetListOfATClientPosSubscribedTo(int **param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl GetRemoteClientNumFromName(LocalClientNum_t param_1,char *param_2)
+int __cdecl GetRemoteClientNumFromName(LocalClientNum_t localClientNum,char *remotePlayerName)
 
 {
   char *pcVar1;
@@ -171,7 +171,7 @@ int __cdecl GetRemoteClientNumFromName(LocalClientNum_t param_1,char *param_2)
   int iVar6;
   longlong lVar7;
   
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
+  if ((remotePlayerName != (char *)0x0) && (*remotePlayerName != '\0')) {
     if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -179,21 +179,21 @@ int __cdecl GetRemoteClientNumFromName(LocalClientNum_t param_1,char *param_2)
                          "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                         );
     }
-    if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+    if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+    if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                          ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                          "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                         );
     }
-    pCVar3 = CgStatic::ms_cgameStaticsArray[(int)param_1];
+    pCVar3 = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
     iVar6 = 0;
     do {
       lVar4 = (**(code **)(pCVar3->_padding_ + 0xd0))(pCVar3,iVar6);
@@ -202,10 +202,10 @@ int __cdecl GetRemoteClientNumFromName(LocalClientNum_t param_1,char *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      pcVar5 = param_2;
+      pcVar5 = remotePlayerName;
       lVar7 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar5 + ((lVar4 + 4) - (longlong)param_2);
+        pcVar1 = pcVar5 + ((lVar4 + 4) - (longlong)remotePlayerName);
         cVar2 = *pcVar5;
         pcVar5 = pcVar5 + 1;
         if (lVar7 == 0) {
@@ -233,19 +233,19 @@ void __cdecl CG_ConsoleCmdsMP_EnableATClientRemoteDebug(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
   
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    LVar2 = Cmd_LocalClientNum();
-    pcVar3 = Cmd_Argv(1);
-    iVar1 = GetRemoteClientNumFromName(LVar2,pcVar3);
+    localClientNum = Cmd_LocalClientNum();
+    pcVar2 = Cmd_Argv(1);
+    iVar1 = GetRemoteClientNumFromName(localClientNum,pcVar2);
     if (iVar1 != -1) {
       if ((ulonglong)(longlong)s_numATClientsRemoteDebugFollowed < 10) {
         s_subscribedToATClientsRemoteDebug[s_numATClientsRemoteDebugFollowed] = iVar1;
-        pcVar3 = va("g_enableATClientRemoteDebug \"%s\"\n");
-        Cbuf_AddText(LVar2,pcVar3);
+        pcVar2 = va("g_enableATClientRemoteDebug \"%s\"\n");
+        Cbuf_AddText(localClientNum,pcVar2);
         s_numATClientsRemoteDebugFollowed = s_numATClientsRemoteDebugFollowed + 1;
         return;
       }
@@ -269,34 +269,34 @@ void __cdecl CG_ConsoleCmdsMP_DisableATClientRemoteDebug(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
-  int iVar4;
-  int *piVar5;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
+  int iVar3;
+  int *piVar4;
   
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    LVar2 = Cmd_LocalClientNum();
-    pcVar3 = Cmd_Argv(1);
-    iVar1 = GetRemoteClientNumFromName(LVar2,pcVar3);
+    localClientNum = Cmd_LocalClientNum();
+    pcVar2 = Cmd_Argv(1);
+    iVar1 = GetRemoteClientNumFromName(localClientNum,pcVar2);
     if (iVar1 == -1) {
       Com_PrintWarning(0xe,"Unknown player name \'%s\'\n");
     }
     else {
-      iVar4 = 0;
+      iVar3 = 0;
       if (0 < s_numATClientsRemoteDebugFollowed) {
-        piVar5 = s_subscribedToATClientsRemoteDebug;
+        piVar4 = s_subscribedToATClientsRemoteDebug;
         do {
-          if (*piVar5 == iVar1) {
+          if (*piVar4 == iVar1) {
             s_numATClientsRemoteDebugFollowed = s_numATClientsRemoteDebugFollowed + -1;
-            s_subscribedToATClientsRemoteDebug[iVar4] = -1;
-            pcVar3 = va("g_disableATClientRemoteDebug \"%s\"\n");
-            Cbuf_AddText(LVar2,pcVar3);
+            s_subscribedToATClientsRemoteDebug[iVar3] = -1;
+            pcVar2 = va("g_disableATClientRemoteDebug \"%s\"\n");
+            Cbuf_AddText(localClientNum,pcVar2);
             return;
           }
-          iVar4 = iVar4 + 1;
-          piVar5 = piVar5 + 1;
-        } while (iVar4 < s_numATClientsRemoteDebugFollowed);
+          iVar3 = iVar3 + 1;
+          piVar4 = piVar4 + 1;
+        } while (iVar3 < s_numATClientsRemoteDebugFollowed);
         return;
       }
     }
@@ -314,16 +314,16 @@ void __cdecl CG_ConsoleCmdsMP_EnableATClientPosTracking(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  char *remotePlayerName;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
     return;
   }
-  LVar2 = Cmd_LocalClientNum();
-  pcVar3 = Cmd_Argv(1);
-  iVar1 = GetRemoteClientNumFromName(LVar2,pcVar3);
+  localClientNum = Cmd_LocalClientNum();
+  remotePlayerName = Cmd_Argv(1);
+  iVar1 = GetRemoteClientNumFromName(localClientNum,remotePlayerName);
   if (iVar1 != -1) {
     if ((ulonglong)(longlong)s_numATClientsPosFollowed < 10) {
       s_subscribedToATClientsPos[s_numATClientsPosFollowed] = iVar1;
@@ -349,32 +349,32 @@ void __cdecl CG_ConsoleCmdsMP_DisableATClientPosTracking(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
-  int iVar4;
-  int *piVar5;
+  LocalClientNum_t localClientNum;
+  char *remotePlayerName;
+  int iVar2;
+  int *piVar3;
   
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    LVar2 = Cmd_LocalClientNum();
-    pcVar3 = Cmd_Argv(1);
-    iVar1 = GetRemoteClientNumFromName(LVar2,pcVar3);
+    localClientNum = Cmd_LocalClientNum();
+    remotePlayerName = Cmd_Argv(1);
+    iVar1 = GetRemoteClientNumFromName(localClientNum,remotePlayerName);
     if (iVar1 == -1) {
       Com_PrintWarning(0xe,"Unknown player name \'%s\'\n");
       return;
     }
-    iVar4 = 0;
+    iVar2 = 0;
     if (0 < s_numATClientsPosFollowed) {
-      piVar5 = s_subscribedToATClientsPos;
+      piVar3 = s_subscribedToATClientsPos;
       do {
-        if (*piVar5 == iVar1) {
+        if (*piVar3 == iVar1) {
           s_numATClientsPosFollowed = s_numATClientsPosFollowed + -1;
-          s_subscribedToATClientsPos[iVar4] = -1;
+          s_subscribedToATClientsPos[iVar2] = -1;
           return;
         }
-        iVar4 = iVar4 + 1;
-        piVar5 = piVar5 + 1;
-      } while (iVar4 < s_numATClientsPosFollowed);
+        iVar2 = iVar2 + 1;
+        piVar3 = piVar3 + 1;
+      } while (iVar2 < s_numATClientsPosFollowed);
       return;
     }
   }
@@ -424,10 +424,10 @@ void __cdecl CG_ConsoleCmdsMP_DisableAllATClientTracking(void)
 void __cdecl CG_ConsoleCmdsMP_RestartSmokeGrenades_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = Cmd_LocalClientNum();
-  CG_MainMP_RewindKillcamEffects(LVar1,1);
+  localClientNum = Cmd_LocalClientNum();
+  CG_MainMP_RewindKillcamEffects(localClientNum,1);
   return;
 }
 
@@ -441,38 +441,38 @@ void __cdecl CG_ConsoleCmdsMP_RestartSmokeGrenades_f(void)
 void __cdecl CG_ConsoleCmdsMP_ReplaySave_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   undefined1 auStackY_98 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  LVar1 = Cmd_LocalClientNum();
-  if (LOCAL_CLIENT_1 < LVar1) {
+  localClientNum = Cmd_LocalClientNum();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < LVar1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)LVar1].connectionState == CA_ACTIVE) {
-      iVar2 = Cmd_Argc();
-      if (iVar2 < 2) {
-        CL_Main_AddReliableCommand(LVar1,"savereplay");
+    if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+      iVar1 = Cmd_Argc();
+      if (iVar1 < 2) {
+        CL_Main_AddReliableCommand(localClientNum,"savereplay");
         return;
       }
       Cmd_Argv(1);
       Com_sprintf(local_58,0x40,"savereplay %s");
-      CL_Main_AddReliableCommand(LVar1,local_58);
+      CL_Main_AddReliableCommand(localClientNum,local_58);
       return;
     }
   }

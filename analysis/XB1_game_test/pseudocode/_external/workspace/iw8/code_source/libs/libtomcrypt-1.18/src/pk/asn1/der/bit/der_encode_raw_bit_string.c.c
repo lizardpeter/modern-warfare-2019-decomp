@@ -2,7 +2,7 @@
 
 // 1437B5C70  der_encode_raw_bit_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/bit/der_encode_raw_bit_string.c:31)
 
-int __cdecl der_encode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_raw_bit_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   int iVar1;
@@ -16,55 +16,55 @@ int __cdecl der_encode_raw_bit_string(uchar *param_1,ulong param_2,uchar *param_
   byte bVar9;
   uint local_28 [4];
   
-  iVar1 = der_length_bit_string(param_2,local_28);
+  iVar1 = der_length_bit_string(inlen,local_28);
   if (iVar1 == 0) {
-    if (*param_4 < local_28[0]) {
-      *param_4 = local_28[0];
+    if (*outlen < local_28[0]) {
+      *outlen = local_28[0];
       return 6;
     }
     uVar8 = 0;
-    *param_3 = '\x03';
-    uVar6 = ((param_2 & 7) != 0) + 1 + (param_2 >> 3);
+    *out = '\x03';
+    uVar6 = ((inlen & 7) != 0) + 1 + (inlen >> 3);
     uVar2 = 1;
     uVar4 = (uchar)uVar6;
     if (uVar6 < 0x80) {
-      param_3[1] = uVar4;
+      out[1] = uVar4;
       uVar2 = 2;
     }
     else if (uVar6 < 0x100) {
-      param_3[1] = 0x81;
+      out[1] = 0x81;
       uVar2 = 3;
-      param_3[2] = uVar4;
+      out[2] = uVar4;
     }
     else if (uVar6 < 0x10000) {
-      param_3[1] = 0x82;
-      param_3[2] = (uchar)(uVar6 >> 8);
+      out[1] = 0x82;
+      out[2] = (uchar)(uVar6 >> 8);
       uVar2 = 4;
-      param_3[3] = uVar4;
+      out[3] = uVar4;
     }
     uVar3 = (ulonglong)(uVar2 + 1);
     bVar9 = 0;
-    param_3[uVar2] = -(char)param_2 & 7;
-    if (param_2 != 0) {
+    out[uVar2] = -(char)inlen & 7;
+    if (inlen != 0) {
       uVar7 = 0;
       do {
         bVar5 = 7 - (char)(uVar8 & 7);
-        bVar9 = bVar9 | ((char)((int)((uint)param_1[uVar7 >> 3] & 1 << (bVar5 & 0x1f)) >>
-                               (bVar5 & 0x1f)) != '\0') << (bVar5 & 0x1f);
+        bVar9 = bVar9 | ((char)((int)((uint)in[uVar7 >> 3] & 1 << (bVar5 & 0x1f)) >> (bVar5 & 0x1f))
+                        != '\0') << (bVar5 & 0x1f);
         if ((uVar8 & 7) == 7) {
-          param_3[uVar3] = bVar9;
+          out[uVar3] = bVar9;
           uVar3 = (ulonglong)((int)uVar3 + 1);
           bVar9 = 0;
         }
         uVar8 = uVar8 + 1;
         uVar7 = uVar7 + 1;
-      } while (uVar8 < param_2);
+      } while (uVar8 < inlen);
     }
-    if ((param_2 & 7) != 0) {
-      param_3[uVar3] = bVar9;
+    if ((inlen & 7) != 0) {
+      out[uVar3] = bVar9;
       uVar3 = (ulonglong)((int)uVar3 + 1);
     }
-    *param_4 = (ulong)uVar3;
+    *outlen = (ulong)uVar3;
     iVar1 = 0;
   }
   return iVar1;

@@ -4,15 +4,15 @@
 
 hkThreadLocalBlockStreamAllocator * __thiscall
 hkThreadLocalBlockStreamAllocator::hkThreadLocalBlockStreamAllocator
-          (hkThreadLocalBlockStreamAllocator *this,hkBlockStreamAllocator *param_1)
+          (hkThreadLocalBlockStreamAllocator *this,hkBlockStreamAllocator *bsAllocator)
 
 {
   int iVar1;
   int iVar2;
   
-  this->m_blockStreamAllocator = param_1;
+  this->m_blockStreamAllocator = bsAllocator;
   this->m_numFreeBlocks = 0;
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x48))(param_1);
+  iVar1 = (**(code **)(*(longlong *)bsAllocator + 0x48))(bsAllocator);
   iVar2 = 8;
   if (iVar1 < 8) {
     iVar2 = iVar1;
@@ -61,12 +61,12 @@ hkThreadLocalBlockStreamAllocator::blockAlloc(hkThreadLocalBlockStreamAllocator 
 // 142B5E6C0  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/allocator/hkthreadlocalblockstreamallocator.cpp:55)
 
 void __thiscall
-hkThreadLocalBlockStreamAllocator::blockFree(hkThreadLocalBlockStreamAllocator *this,Block *param_1)
+hkThreadLocalBlockStreamAllocator::blockFree(hkThreadLocalBlockStreamAllocator *this,Block *block)
 
 {
   int iVar1;
   
-  this->m_freeBlocks[this->m_numFreeBlocks] = param_1;
+  this->m_freeBlocks[this->m_numFreeBlocks] = block;
   this->m_numFreeBlocks = this->m_numFreeBlocks + 1;
   if (7 < this->m_numFreeBlocks) {
     iVar1 = this->m_numFreeBlocks + -6;
@@ -106,7 +106,7 @@ hkThreadLocalBlockStreamAllocator::checkConsistency(hkThreadLocalBlockStreamAllo
 
 void __thiscall
 hkThreadLocalBlockStreamAllocator::blockFreeBatch
-          (hkThreadLocalBlockStreamAllocator *this,Block **param_1,int param_2)
+          (hkThreadLocalBlockStreamAllocator *this,Block **blocks,int nblocks)
 
 {
   Block **ppBVar1;
@@ -117,9 +117,9 @@ hkThreadLocalBlockStreamAllocator::blockFreeBatch
   ulonglong uVar6;
   ulonglong uVar7;
   
-  if (param_2 < 6) {
+  if (nblocks < 6) {
     uVar4 = this->m_numFreeBlocks;
-    if (7 < (int)(uVar4 + param_2)) {
+    if (7 < (int)(uVar4 + nblocks)) {
       auVar3 = vpminsd_avx(ZEXT416(6),ZEXT416(uVar4));
       uVar4 = uVar4 - auVar3._0_4_;
       (**(code **)(*(longlong *)this->m_blockStreamAllocator + 0x20))
@@ -128,17 +128,17 @@ hkThreadLocalBlockStreamAllocator::blockFreeBatch
     }
     uVar6 = 0;
     uVar7 = uVar6;
-    if (0 < param_2) {
+    if (0 < nblocks) {
       do {
-        ppBVar1 = param_1 + uVar6;
+        ppBVar1 = blocks + uVar6;
         uVar6 = uVar6 + 1;
         this->m_freeBlocks[this->m_numFreeBlocks + (int)uVar7] = *ppBVar1;
         uVar7 = (ulonglong)((int)uVar7 + 1);
-      } while ((longlong)uVar6 < (longlong)param_2);
+      } while ((longlong)uVar6 < (longlong)nblocks);
       uVar4 = this->m_numFreeBlocks;
     }
     iVar2 = this->m_numBlocksToCache;
-    iVar5 = uVar4 + param_2;
+    iVar5 = uVar4 + nblocks;
     this->m_numFreeBlocks = iVar5;
     if (iVar2 < iVar5) {
       (**(code **)(*(longlong *)this->m_blockStreamAllocator + 0x20))
@@ -150,7 +150,7 @@ hkThreadLocalBlockStreamAllocator::blockFreeBatch
                     /* WARNING: Could not recover jumptable at 0x000142b5e757. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(*(longlong *)this->m_blockStreamAllocator + 0x20))
-            (this->m_blockStreamAllocator,param_1,param_2);
+            (this->m_blockStreamAllocator,blocks,nblocks);
   return;
 }
 

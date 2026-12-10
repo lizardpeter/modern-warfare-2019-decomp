@@ -2,8 +2,7 @@
 
 // 14352E990  silk_LPC_analysis_filter16_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/lpc_analysis_filter_flp.c:49)
 
-void __cdecl
-silk_LPC_analysis_filter16_FLP(float *param_1,float *param_2,float *param_3,int param_4)
+void __cdecl silk_LPC_analysis_filter16_FLP(float *r_LPC,float *PredCoef,float *s,int length)
 
 {
   float *pfVar1;
@@ -11,62 +10,62 @@ silk_LPC_analysis_filter16_FLP(float *param_1,float *param_2,float *param_3,int 
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_4;
+  lVar4 = (longlong)length;
   if (0x10 < lVar4) {
     lVar3 = 0x10;
     if (0x13 < lVar4) {
       lVar2 = (lVar4 - 0x14U >> 2) + 1;
       lVar3 = lVar2 * 4 + 0x10;
-      pfVar1 = param_3 + 0xd;
+      pfVar1 = s + 0xd;
       do {
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0xc - (longlong)param_3)) =
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0xc - (longlong)s)) =
              pfVar1[3] -
-             (*param_2 * pfVar1[2] + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              param_2[3] * pfVar1[-1] + param_2[4] * pfVar1[-2] + param_2[5] * pfVar1[-3] +
-              param_2[6] * pfVar1[-4] + param_2[7] * pfVar1[-5] + param_2[8] * pfVar1[-6] +
-              param_2[9] * pfVar1[-7] + param_2[10] * pfVar1[-8] + param_2[0xb] * pfVar1[-9] +
-              param_2[0xc] * pfVar1[-10] + param_2[0xd] * pfVar1[-0xb] + param_2[0xe] * pfVar1[-0xc]
-             + pfVar1[-0xd] * param_2[0xf]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x10 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[2] + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              PredCoef[3] * pfVar1[-1] + PredCoef[4] * pfVar1[-2] + PredCoef[5] * pfVar1[-3] +
+              PredCoef[6] * pfVar1[-4] + PredCoef[7] * pfVar1[-5] + PredCoef[8] * pfVar1[-6] +
+              PredCoef[9] * pfVar1[-7] + PredCoef[10] * pfVar1[-8] + PredCoef[0xb] * pfVar1[-9] +
+              PredCoef[0xc] * pfVar1[-10] + PredCoef[0xd] * pfVar1[-0xb] +
+              PredCoef[0xe] * pfVar1[-0xc] + pfVar1[-0xd] * PredCoef[0xf]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x10 - (longlong)s)) =
              pfVar1[4] -
-             (*param_2 * pfVar1[3] + pfVar1[2] * param_2[1] + param_2[2] * pfVar1[1] +
-              *pfVar1 * param_2[3] + param_2[4] * pfVar1[-1] + param_2[5] * pfVar1[-2] +
-              param_2[6] * pfVar1[-3] + param_2[7] * pfVar1[-4] + param_2[8] * pfVar1[-5] +
-              param_2[9] * pfVar1[-6] + param_2[10] * pfVar1[-7] + param_2[0xb] * pfVar1[-8] +
-              param_2[0xc] * pfVar1[-9] + param_2[0xd] * pfVar1[-10] + param_2[0xe] * pfVar1[-0xb] +
-             param_2[0xf] * pfVar1[-0xc]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x14 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[3] + pfVar1[2] * PredCoef[1] + PredCoef[2] * pfVar1[1] +
+              *pfVar1 * PredCoef[3] + PredCoef[4] * pfVar1[-1] + PredCoef[5] * pfVar1[-2] +
+              PredCoef[6] * pfVar1[-3] + PredCoef[7] * pfVar1[-4] + PredCoef[8] * pfVar1[-5] +
+              PredCoef[9] * pfVar1[-6] + PredCoef[10] * pfVar1[-7] + PredCoef[0xb] * pfVar1[-8] +
+              PredCoef[0xc] * pfVar1[-9] + PredCoef[0xd] * pfVar1[-10] +
+              PredCoef[0xe] * pfVar1[-0xb] + PredCoef[0xf] * pfVar1[-0xc]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x14 - (longlong)s)) =
              pfVar1[5] -
-             (*param_2 * pfVar1[4] + pfVar1[3] * param_2[1] + param_2[2] * pfVar1[2] +
-              param_2[3] * pfVar1[1] + *pfVar1 * param_2[4] + param_2[5] * pfVar1[-1] +
-              param_2[6] * pfVar1[-2] + param_2[7] * pfVar1[-3] + param_2[8] * pfVar1[-4] +
-              param_2[9] * pfVar1[-5] + param_2[10] * pfVar1[-6] + param_2[0xb] * pfVar1[-7] +
-              param_2[0xc] * pfVar1[-8] + param_2[0xd] * pfVar1[-9] + param_2[0xe] * pfVar1[-10] +
-             param_2[0xf] * pfVar1[-0xb]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x18 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[4] + pfVar1[3] * PredCoef[1] + PredCoef[2] * pfVar1[2] +
+              PredCoef[3] * pfVar1[1] + *pfVar1 * PredCoef[4] + PredCoef[5] * pfVar1[-1] +
+              PredCoef[6] * pfVar1[-2] + PredCoef[7] * pfVar1[-3] + PredCoef[8] * pfVar1[-4] +
+              PredCoef[9] * pfVar1[-5] + PredCoef[10] * pfVar1[-6] + PredCoef[0xb] * pfVar1[-7] +
+              PredCoef[0xc] * pfVar1[-8] + PredCoef[0xd] * pfVar1[-9] + PredCoef[0xe] * pfVar1[-10]
+             + PredCoef[0xf] * pfVar1[-0xb]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x18 - (longlong)s)) =
              pfVar1[6] -
-             (*param_2 * pfVar1[5] + pfVar1[4] * param_2[1] + param_2[2] * pfVar1[3] +
-              param_2[3] * pfVar1[2] + param_2[4] * pfVar1[1] + *pfVar1 * param_2[5] +
-              param_2[6] * pfVar1[-1] + param_2[7] * pfVar1[-2] + param_2[8] * pfVar1[-3] +
-              param_2[9] * pfVar1[-4] + param_2[10] * pfVar1[-5] + param_2[0xb] * pfVar1[-6] +
-              param_2[0xc] * pfVar1[-7] + param_2[0xd] * pfVar1[-8] + param_2[0xe] * pfVar1[-9] +
-             param_2[0xf] * pfVar1[-10]);
+             (*PredCoef * pfVar1[5] + pfVar1[4] * PredCoef[1] + PredCoef[2] * pfVar1[3] +
+              PredCoef[3] * pfVar1[2] + PredCoef[4] * pfVar1[1] + *pfVar1 * PredCoef[5] +
+              PredCoef[6] * pfVar1[-1] + PredCoef[7] * pfVar1[-2] + PredCoef[8] * pfVar1[-3] +
+              PredCoef[9] * pfVar1[-4] + PredCoef[10] * pfVar1[-5] + PredCoef[0xb] * pfVar1[-6] +
+              PredCoef[0xc] * pfVar1[-7] + PredCoef[0xd] * pfVar1[-8] + PredCoef[0xe] * pfVar1[-9] +
+             PredCoef[0xf] * pfVar1[-10]);
         lVar2 = lVar2 + -1;
         pfVar1 = pfVar1 + 4;
       } while (lVar2 != 0);
     }
     if (lVar3 < lVar4) {
       lVar4 = lVar4 - lVar3;
-      pfVar1 = param_3 + lVar3 + -3;
+      pfVar1 = s + lVar3 + -3;
       do {
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0xc - (longlong)param_3)) =
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0xc - (longlong)s)) =
              pfVar1[3] -
-             (pfVar1[2] * *param_2 + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              pfVar1[-1] * param_2[3] + pfVar1[-2] * param_2[4] + pfVar1[-3] * param_2[5] +
-              pfVar1[-4] * param_2[6] + pfVar1[-5] * param_2[7] + pfVar1[-6] * param_2[8] +
-              pfVar1[-7] * param_2[9] + pfVar1[-8] * param_2[10] + pfVar1[-9] * param_2[0xb] +
-              pfVar1[-10] * param_2[0xc] + pfVar1[-0xb] * param_2[0xd] + pfVar1[-0xc] * param_2[0xe]
-             + pfVar1[-0xd] * param_2[0xf]);
+             (pfVar1[2] * *PredCoef + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              pfVar1[-1] * PredCoef[3] + pfVar1[-2] * PredCoef[4] + pfVar1[-3] * PredCoef[5] +
+              pfVar1[-4] * PredCoef[6] + pfVar1[-5] * PredCoef[7] + pfVar1[-6] * PredCoef[8] +
+              pfVar1[-7] * PredCoef[9] + pfVar1[-8] * PredCoef[10] + pfVar1[-9] * PredCoef[0xb] +
+              pfVar1[-10] * PredCoef[0xc] + pfVar1[-0xb] * PredCoef[0xd] +
+              pfVar1[-0xc] * PredCoef[0xe] + pfVar1[-0xd] * PredCoef[0xf]);
         lVar4 = lVar4 + -1;
         pfVar1 = pfVar1 + 1;
       } while (lVar4 != 0);
@@ -78,8 +77,7 @@ silk_LPC_analysis_filter16_FLP(float *param_1,float *param_2,float *param_3,int 
 
 // 14352E490  silk_LPC_analysis_filter12_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/lpc_analysis_filter_flp.c:87)
 
-void __cdecl
-silk_LPC_analysis_filter12_FLP(float *param_1,float *param_2,float *param_3,int param_4)
+void __cdecl silk_LPC_analysis_filter12_FLP(float *r_LPC,float *PredCoef,float *s,int length)
 
 {
   float *pfVar1;
@@ -87,52 +85,52 @@ silk_LPC_analysis_filter12_FLP(float *param_1,float *param_2,float *param_3,int 
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_4;
+  lVar4 = (longlong)length;
   if (0xc < lVar4) {
     lVar3 = 0xc;
     if (0xf < lVar4) {
       lVar2 = (lVar4 - 0x10U >> 2) + 1;
       lVar3 = lVar2 * 4 + 0xc;
-      pfVar1 = param_3 + 9;
+      pfVar1 = s + 9;
       do {
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0xc - (longlong)param_3)) =
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0xc - (longlong)s)) =
              pfVar1[3] -
-             (*param_2 * pfVar1[2] + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              param_2[3] * pfVar1[-1] + param_2[4] * pfVar1[-2] + param_2[5] * pfVar1[-3] +
-              param_2[6] * pfVar1[-4] + param_2[7] * pfVar1[-5] + param_2[8] * pfVar1[-6] +
-              param_2[9] * pfVar1[-7] + param_2[10] * pfVar1[-8] + pfVar1[-9] * param_2[0xb]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x10 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[2] + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              PredCoef[3] * pfVar1[-1] + PredCoef[4] * pfVar1[-2] + PredCoef[5] * pfVar1[-3] +
+              PredCoef[6] * pfVar1[-4] + PredCoef[7] * pfVar1[-5] + PredCoef[8] * pfVar1[-6] +
+              PredCoef[9] * pfVar1[-7] + PredCoef[10] * pfVar1[-8] + pfVar1[-9] * PredCoef[0xb]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x10 - (longlong)s)) =
              pfVar1[4] -
-             (*param_2 * pfVar1[3] + pfVar1[2] * param_2[1] + param_2[2] * pfVar1[1] +
-              *pfVar1 * param_2[3] + param_2[4] * pfVar1[-1] + param_2[5] * pfVar1[-2] +
-              param_2[6] * pfVar1[-3] + param_2[7] * pfVar1[-4] + param_2[8] * pfVar1[-5] +
-              param_2[9] * pfVar1[-6] + param_2[10] * pfVar1[-7] + param_2[0xb] * pfVar1[-8]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x14 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[3] + pfVar1[2] * PredCoef[1] + PredCoef[2] * pfVar1[1] +
+              *pfVar1 * PredCoef[3] + PredCoef[4] * pfVar1[-1] + PredCoef[5] * pfVar1[-2] +
+              PredCoef[6] * pfVar1[-3] + PredCoef[7] * pfVar1[-4] + PredCoef[8] * pfVar1[-5] +
+              PredCoef[9] * pfVar1[-6] + PredCoef[10] * pfVar1[-7] + PredCoef[0xb] * pfVar1[-8]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x14 - (longlong)s)) =
              pfVar1[5] -
-             (*param_2 * pfVar1[4] + pfVar1[3] * param_2[1] + param_2[2] * pfVar1[2] +
-              param_2[3] * pfVar1[1] + *pfVar1 * param_2[4] + param_2[5] * pfVar1[-1] +
-              param_2[6] * pfVar1[-2] + param_2[7] * pfVar1[-3] + param_2[8] * pfVar1[-4] +
-              param_2[9] * pfVar1[-5] + param_2[10] * pfVar1[-6] + param_2[0xb] * pfVar1[-7]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x18 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[4] + pfVar1[3] * PredCoef[1] + PredCoef[2] * pfVar1[2] +
+              PredCoef[3] * pfVar1[1] + *pfVar1 * PredCoef[4] + PredCoef[5] * pfVar1[-1] +
+              PredCoef[6] * pfVar1[-2] + PredCoef[7] * pfVar1[-3] + PredCoef[8] * pfVar1[-4] +
+              PredCoef[9] * pfVar1[-5] + PredCoef[10] * pfVar1[-6] + PredCoef[0xb] * pfVar1[-7]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x18 - (longlong)s)) =
              pfVar1[6] -
-             (*param_2 * pfVar1[5] + pfVar1[4] * param_2[1] + param_2[2] * pfVar1[3] +
-              param_2[3] * pfVar1[2] + param_2[4] * pfVar1[1] + *pfVar1 * param_2[5] +
-              param_2[6] * pfVar1[-1] + param_2[7] * pfVar1[-2] + param_2[8] * pfVar1[-3] +
-              param_2[9] * pfVar1[-4] + param_2[10] * pfVar1[-5] + param_2[0xb] * pfVar1[-6]);
+             (*PredCoef * pfVar1[5] + pfVar1[4] * PredCoef[1] + PredCoef[2] * pfVar1[3] +
+              PredCoef[3] * pfVar1[2] + PredCoef[4] * pfVar1[1] + *pfVar1 * PredCoef[5] +
+              PredCoef[6] * pfVar1[-1] + PredCoef[7] * pfVar1[-2] + PredCoef[8] * pfVar1[-3] +
+              PredCoef[9] * pfVar1[-4] + PredCoef[10] * pfVar1[-5] + PredCoef[0xb] * pfVar1[-6]);
         lVar2 = lVar2 + -1;
         pfVar1 = pfVar1 + 4;
       } while (lVar2 != 0);
     }
     if (lVar3 < lVar4) {
       lVar4 = lVar4 - lVar3;
-      pfVar1 = param_3 + lVar3 + -3;
+      pfVar1 = s + lVar3 + -3;
       do {
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0xc - (longlong)param_3)) =
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0xc - (longlong)s)) =
              pfVar1[3] -
-             (pfVar1[2] * *param_2 + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              pfVar1[-1] * param_2[3] + pfVar1[-2] * param_2[4] + pfVar1[-3] * param_2[5] +
-              pfVar1[-4] * param_2[6] + pfVar1[-5] * param_2[7] + pfVar1[-6] * param_2[8] +
-              pfVar1[-7] * param_2[9] + pfVar1[-8] * param_2[10] + pfVar1[-9] * param_2[0xb]);
+             (pfVar1[2] * *PredCoef + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              pfVar1[-1] * PredCoef[3] + pfVar1[-2] * PredCoef[4] + pfVar1[-3] * PredCoef[5] +
+              pfVar1[-4] * PredCoef[6] + pfVar1[-5] * PredCoef[7] + pfVar1[-6] * PredCoef[8] +
+              pfVar1[-7] * PredCoef[9] + pfVar1[-8] * PredCoef[10] + pfVar1[-9] * PredCoef[0xb]);
         lVar4 = lVar4 + -1;
         pfVar1 = pfVar1 + 1;
       } while (lVar4 != 0);
@@ -144,8 +142,7 @@ silk_LPC_analysis_filter12_FLP(float *param_1,float *param_2,float *param_3,int 
 
 // 14352E040  silk_LPC_analysis_filter10_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/lpc_analysis_filter_flp.c:121)
 
-void __cdecl
-silk_LPC_analysis_filter10_FLP(float *param_1,float *param_2,float *param_3,int param_4)
+void __cdecl silk_LPC_analysis_filter10_FLP(float *r_LPC,float *PredCoef,float *s,int length)
 
 {
   float *pfVar1;
@@ -154,53 +151,53 @@ silk_LPC_analysis_filter10_FLP(float *param_1,float *param_2,float *param_3,int 
   longlong lVar4;
   longlong lVar5;
   
-  lVar5 = (longlong)param_4;
+  lVar5 = (longlong)length;
   if (10 < lVar5) {
     lVar4 = 10;
     if (0xd < lVar5) {
       lVar3 = (lVar5 - 0xeU >> 2) + 1;
       lVar4 = lVar3 * 4 + 10;
-      pfVar2 = param_3 + 7;
+      pfVar2 = s + 7;
       do {
-        *(float *)((longlong)param_1 + (0xc - (longlong)param_3) + (longlong)pfVar2) =
+        *(float *)((longlong)r_LPC + (0xc - (longlong)s) + (longlong)pfVar2) =
              pfVar2[3] -
-             (*param_2 * pfVar2[2] + pfVar2[1] * param_2[1] + param_2[2] * *pfVar2 +
-              param_2[3] * pfVar2[-1] + param_2[4] * pfVar2[-2] + param_2[5] * pfVar2[-3] +
-              param_2[6] * pfVar2[-4] + param_2[7] * pfVar2[-5] + param_2[8] * pfVar2[-6] +
-             pfVar2[-7] * param_2[9]);
-        *(float *)((longlong)param_1 + (0x10 - (longlong)param_3) + (longlong)pfVar2) =
+             (*PredCoef * pfVar2[2] + pfVar2[1] * PredCoef[1] + PredCoef[2] * *pfVar2 +
+              PredCoef[3] * pfVar2[-1] + PredCoef[4] * pfVar2[-2] + PredCoef[5] * pfVar2[-3] +
+              PredCoef[6] * pfVar2[-4] + PredCoef[7] * pfVar2[-5] + PredCoef[8] * pfVar2[-6] +
+             pfVar2[-7] * PredCoef[9]);
+        *(float *)((longlong)r_LPC + (0x10 - (longlong)s) + (longlong)pfVar2) =
              pfVar2[4] -
-             (*param_2 * pfVar2[3] + pfVar2[2] * param_2[1] + param_2[2] * pfVar2[1] +
-              param_2[3] * *pfVar2 + param_2[4] * pfVar2[-1] + param_2[5] * pfVar2[-2] +
-              param_2[6] * pfVar2[-3] + param_2[7] * pfVar2[-4] + param_2[8] * pfVar2[-5] +
-             param_2[9] * pfVar2[-6]);
+             (*PredCoef * pfVar2[3] + pfVar2[2] * PredCoef[1] + PredCoef[2] * pfVar2[1] +
+              PredCoef[3] * *pfVar2 + PredCoef[4] * pfVar2[-1] + PredCoef[5] * pfVar2[-2] +
+              PredCoef[6] * pfVar2[-3] + PredCoef[7] * pfVar2[-4] + PredCoef[8] * pfVar2[-5] +
+             PredCoef[9] * pfVar2[-6]);
         pfVar1 = pfVar2 + 4;
-        *(float *)((longlong)param_1 + (4 - (longlong)param_3) + (longlong)pfVar1) =
+        *(float *)((longlong)r_LPC + (4 - (longlong)s) + (longlong)pfVar1) =
              pfVar2[5] -
-             (pfVar2[4] * *param_2 + pfVar2[3] * param_2[1] + param_2[2] * pfVar2[2] +
-              param_2[3] * pfVar2[1] + param_2[4] * *pfVar2 + param_2[5] * pfVar2[-1] +
-              param_2[6] * pfVar2[-2] + param_2[7] * pfVar2[-3] + param_2[8] * pfVar2[-4] +
-             param_2[9] * pfVar2[-5]);
-        *(float *)((longlong)param_1 + (8 - (longlong)param_3) + (longlong)pfVar1) =
+             (pfVar2[4] * *PredCoef + pfVar2[3] * PredCoef[1] + PredCoef[2] * pfVar2[2] +
+              PredCoef[3] * pfVar2[1] + PredCoef[4] * *pfVar2 + PredCoef[5] * pfVar2[-1] +
+              PredCoef[6] * pfVar2[-2] + PredCoef[7] * pfVar2[-3] + PredCoef[8] * pfVar2[-4] +
+             PredCoef[9] * pfVar2[-5]);
+        *(float *)((longlong)r_LPC + (8 - (longlong)s) + (longlong)pfVar1) =
              pfVar2[6] -
-             (*pfVar1 * param_2[1] + *param_2 * pfVar2[5] + param_2[2] * pfVar2[3] +
-              param_2[3] * pfVar2[2] + param_2[4] * pfVar2[1] + param_2[5] * *pfVar2 +
-              param_2[6] * pfVar2[-1] + param_2[7] * pfVar2[-2] + param_2[8] * pfVar2[-3] +
-             param_2[9] * pfVar2[-4]);
+             (*pfVar1 * PredCoef[1] + *PredCoef * pfVar2[5] + PredCoef[2] * pfVar2[3] +
+              PredCoef[3] * pfVar2[2] + PredCoef[4] * pfVar2[1] + PredCoef[5] * *pfVar2 +
+              PredCoef[6] * pfVar2[-1] + PredCoef[7] * pfVar2[-2] + PredCoef[8] * pfVar2[-3] +
+             PredCoef[9] * pfVar2[-4]);
         lVar3 = lVar3 + -1;
         pfVar2 = pfVar1;
       } while (lVar3 != 0);
     }
     if (lVar4 < lVar5) {
       lVar5 = lVar5 - lVar4;
-      pfVar2 = param_3 + lVar4 + -3;
+      pfVar2 = s + lVar4 + -3;
       do {
-        *(float *)((longlong)param_1 + (8 - (longlong)param_3) + (longlong)(pfVar2 + 1)) =
+        *(float *)((longlong)r_LPC + (8 - (longlong)s) + (longlong)(pfVar2 + 1)) =
              pfVar2[3] -
-             (pfVar2[2] * *param_2 + pfVar2[1] * param_2[1] + *pfVar2 * param_2[2] +
-              pfVar2[-1] * param_2[3] + pfVar2[-2] * param_2[4] + pfVar2[-3] * param_2[5] +
-              pfVar2[-4] * param_2[6] + pfVar2[-5] * param_2[7] + pfVar2[-6] * param_2[8] +
-             pfVar2[-7] * param_2[9]);
+             (pfVar2[2] * *PredCoef + pfVar2[1] * PredCoef[1] + *pfVar2 * PredCoef[2] +
+              pfVar2[-1] * PredCoef[3] + pfVar2[-2] * PredCoef[4] + pfVar2[-3] * PredCoef[5] +
+              pfVar2[-4] * PredCoef[6] + pfVar2[-5] * PredCoef[7] + pfVar2[-6] * PredCoef[8] +
+             pfVar2[-7] * PredCoef[9]);
         lVar5 = lVar5 + -1;
         pfVar2 = pfVar2 + 1;
       } while (lVar5 != 0);
@@ -212,7 +209,7 @@ silk_LPC_analysis_filter10_FLP(float *param_1,float *param_2,float *param_3,int 
 
 // 14352F2C0  silk_LPC_analysis_filter8_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/lpc_analysis_filter_flp.c:153)
 
-void __cdecl silk_LPC_analysis_filter8_FLP(float *param_1,float *param_2,float *param_3,int param_4)
+void __cdecl silk_LPC_analysis_filter8_FLP(float *r_LPC,float *PredCoef,float *s,int length)
 
 {
   float *pfVar1;
@@ -220,47 +217,47 @@ void __cdecl silk_LPC_analysis_filter8_FLP(float *param_1,float *param_2,float *
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_4;
+  lVar4 = (longlong)length;
   if (8 < lVar4) {
     lVar3 = 8;
     if (0xb < lVar4) {
       lVar2 = (lVar4 - 0xcU >> 2) + 1;
       lVar3 = lVar2 * 4 + 8;
-      pfVar1 = param_3 + 5;
+      pfVar1 = s + 5;
       do {
-        *(float *)((longlong)param_1 + (0xc - (longlong)param_3) + (longlong)pfVar1) =
+        *(float *)((longlong)r_LPC + (0xc - (longlong)s) + (longlong)pfVar1) =
              pfVar1[3] -
-             (*param_2 * pfVar1[2] + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              param_2[3] * pfVar1[-1] + param_2[4] * pfVar1[-2] + param_2[5] * pfVar1[-3] +
-              param_2[6] * pfVar1[-4] + pfVar1[-5] * param_2[7]);
-        *(float *)((longlong)param_1 + (0x10 - (longlong)param_3) + (longlong)pfVar1) =
+             (*PredCoef * pfVar1[2] + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              PredCoef[3] * pfVar1[-1] + PredCoef[4] * pfVar1[-2] + PredCoef[5] * pfVar1[-3] +
+              PredCoef[6] * pfVar1[-4] + pfVar1[-5] * PredCoef[7]);
+        *(float *)((longlong)r_LPC + (0x10 - (longlong)s) + (longlong)pfVar1) =
              pfVar1[4] -
-             (*param_2 * pfVar1[3] + pfVar1[2] * param_2[1] + param_2[2] * pfVar1[1] +
-              *pfVar1 * param_2[3] + param_2[4] * pfVar1[-1] + param_2[5] * pfVar1[-2] +
-              param_2[6] * pfVar1[-3] + param_2[7] * pfVar1[-4]);
-        *(float *)((longlong)param_1 + (0x14 - (longlong)param_3) + (longlong)pfVar1) =
+             (*PredCoef * pfVar1[3] + pfVar1[2] * PredCoef[1] + PredCoef[2] * pfVar1[1] +
+              *pfVar1 * PredCoef[3] + PredCoef[4] * pfVar1[-1] + PredCoef[5] * pfVar1[-2] +
+              PredCoef[6] * pfVar1[-3] + PredCoef[7] * pfVar1[-4]);
+        *(float *)((longlong)r_LPC + (0x14 - (longlong)s) + (longlong)pfVar1) =
              pfVar1[5] -
-             (*param_2 * pfVar1[4] + pfVar1[3] * param_2[1] + param_2[2] * pfVar1[2] +
-              param_2[3] * pfVar1[1] + *pfVar1 * param_2[4] + param_2[5] * pfVar1[-1] +
-              param_2[6] * pfVar1[-2] + param_2[7] * pfVar1[-3]);
-        *(float *)((longlong)param_1 + (8 - (longlong)param_3) + (longlong)(pfVar1 + 4)) =
+             (*PredCoef * pfVar1[4] + pfVar1[3] * PredCoef[1] + PredCoef[2] * pfVar1[2] +
+              PredCoef[3] * pfVar1[1] + *pfVar1 * PredCoef[4] + PredCoef[5] * pfVar1[-1] +
+              PredCoef[6] * pfVar1[-2] + PredCoef[7] * pfVar1[-3]);
+        *(float *)((longlong)r_LPC + (8 - (longlong)s) + (longlong)(pfVar1 + 4)) =
              pfVar1[6] -
-             (*param_2 * pfVar1[5] + pfVar1[4] * param_2[1] + param_2[2] * pfVar1[3] +
-              param_2[3] * pfVar1[2] + param_2[4] * pfVar1[1] + *pfVar1 * param_2[5] +
-              param_2[6] * pfVar1[-1] + param_2[7] * pfVar1[-2]);
+             (*PredCoef * pfVar1[5] + pfVar1[4] * PredCoef[1] + PredCoef[2] * pfVar1[3] +
+              PredCoef[3] * pfVar1[2] + PredCoef[4] * pfVar1[1] + *pfVar1 * PredCoef[5] +
+              PredCoef[6] * pfVar1[-1] + PredCoef[7] * pfVar1[-2]);
         lVar2 = lVar2 + -1;
         pfVar1 = pfVar1 + 4;
       } while (lVar2 != 0);
     }
     if (lVar3 < lVar4) {
       lVar4 = lVar4 - lVar3;
-      pfVar1 = param_3 + lVar3 + -3;
+      pfVar1 = s + lVar3 + -3;
       do {
-        *(float *)((longlong)param_1 + (8 - (longlong)param_3) + (longlong)(pfVar1 + 1)) =
+        *(float *)((longlong)r_LPC + (8 - (longlong)s) + (longlong)(pfVar1 + 1)) =
              pfVar1[3] -
-             (pfVar1[2] * *param_2 + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              pfVar1[-1] * param_2[3] + pfVar1[-2] * param_2[4] + pfVar1[-3] * param_2[5] +
-              pfVar1[-4] * param_2[6] + pfVar1[-5] * param_2[7]);
+             (pfVar1[2] * *PredCoef + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              pfVar1[-1] * PredCoef[3] + pfVar1[-2] * PredCoef[4] + pfVar1[-3] * PredCoef[5] +
+              pfVar1[-4] * PredCoef[6] + pfVar1[-5] * PredCoef[7]);
         lVar4 = lVar4 + -1;
         pfVar1 = pfVar1 + 1;
       } while (lVar4 != 0);
@@ -272,7 +269,7 @@ void __cdecl silk_LPC_analysis_filter8_FLP(float *param_1,float *param_2,float *
 
 // 14352EFE0  silk_LPC_analysis_filter6_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/lpc_analysis_filter_flp.c:183)
 
-void __cdecl silk_LPC_analysis_filter6_FLP(float *param_1,float *param_2,float *param_3,int param_4)
+void __cdecl silk_LPC_analysis_filter6_FLP(float *r_LPC,float *PredCoef,float *s,int length)
 
 {
   float *pfVar1;
@@ -280,42 +277,42 @@ void __cdecl silk_LPC_analysis_filter6_FLP(float *param_1,float *param_2,float *
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_4;
+  lVar4 = (longlong)length;
   if (6 < lVar4) {
     lVar3 = 6;
     if (9 < lVar4) {
-      pfVar1 = param_3 + 3;
+      pfVar1 = s + 3;
       lVar2 = (lVar4 - 10U >> 2) + 1;
       lVar3 = lVar2 * 4 + 6;
       do {
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0xc - (longlong)param_3)) =
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0xc - (longlong)s)) =
              pfVar1[3] -
-             (*param_2 * pfVar1[2] + pfVar1[1] * param_2[1] + param_2[2] * *pfVar1 +
-              param_2[3] * pfVar1[-1] + param_2[4] * pfVar1[-2] + pfVar1[-3] * param_2[5]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x10 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[2] + pfVar1[1] * PredCoef[1] + PredCoef[2] * *pfVar1 +
+              PredCoef[3] * pfVar1[-1] + PredCoef[4] * pfVar1[-2] + pfVar1[-3] * PredCoef[5]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x10 - (longlong)s)) =
              pfVar1[4] -
-             (*param_2 * pfVar1[3] + pfVar1[2] * param_2[1] + param_2[2] * pfVar1[1] +
-              param_2[3] * *pfVar1 + param_2[4] * pfVar1[-1] + param_2[5] * pfVar1[-2]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x14 - (longlong)param_3)) =
+             (*PredCoef * pfVar1[3] + pfVar1[2] * PredCoef[1] + PredCoef[2] * pfVar1[1] +
+              PredCoef[3] * *pfVar1 + PredCoef[4] * pfVar1[-1] + PredCoef[5] * pfVar1[-2]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x14 - (longlong)s)) =
              pfVar1[5] -
-             (pfVar1[4] * *param_2 + pfVar1[3] * param_2[1] + param_2[2] * pfVar1[2] +
-              param_2[3] * pfVar1[1] + param_2[4] * *pfVar1 + param_2[5] * pfVar1[-1]);
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0x18 - (longlong)param_3)) =
+             (pfVar1[4] * *PredCoef + pfVar1[3] * PredCoef[1] + PredCoef[2] * pfVar1[2] +
+              PredCoef[3] * pfVar1[1] + PredCoef[4] * *pfVar1 + PredCoef[5] * pfVar1[-1]);
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0x18 - (longlong)s)) =
              pfVar1[6] -
-             (pfVar1[4] * param_2[1] + *param_2 * pfVar1[5] + param_2[2] * pfVar1[3] +
-              param_2[3] * pfVar1[2] + param_2[4] * pfVar1[1] + param_2[5] * *pfVar1);
+             (pfVar1[4] * PredCoef[1] + *PredCoef * pfVar1[5] + PredCoef[2] * pfVar1[3] +
+              PredCoef[3] * pfVar1[2] + PredCoef[4] * pfVar1[1] + PredCoef[5] * *pfVar1);
         pfVar1 = pfVar1 + 4;
         lVar2 = lVar2 + -1;
       } while (lVar2 != 0);
     }
     if (lVar3 < lVar4) {
       lVar4 = lVar4 - lVar3;
-      pfVar1 = param_3 + lVar3 + -3;
+      pfVar1 = s + lVar3 + -3;
       do {
-        *(float *)((longlong)pfVar1 + (longlong)param_1 + (0xc - (longlong)param_3)) =
+        *(float *)((longlong)pfVar1 + (longlong)r_LPC + (0xc - (longlong)s)) =
              pfVar1[3] -
-             (pfVar1[2] * *param_2 + pfVar1[1] * param_2[1] + *pfVar1 * param_2[2] +
-              pfVar1[-1] * param_2[3] + pfVar1[-2] * param_2[4] + pfVar1[-3] * param_2[5]);
+             (pfVar1[2] * *PredCoef + pfVar1[1] * PredCoef[1] + *pfVar1 * PredCoef[2] +
+              pfVar1[-1] * PredCoef[3] + pfVar1[-2] * PredCoef[4] + pfVar1[-3] * PredCoef[5]);
         lVar4 = lVar4 + -1;
         pfVar1 = pfVar1 + 1;
       } while (lVar4 != 0);
@@ -328,7 +325,7 @@ void __cdecl silk_LPC_analysis_filter6_FLP(float *param_1,float *param_2,float *
 // 14352F660  silk_LPC_analysis_filter_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/lpc_analysis_filter_flp.c:217)
 
 void __cdecl
-silk_LPC_analysis_filter_FLP(float *param_1,float *param_2,float *param_3,int param_4,int param_5)
+silk_LPC_analysis_filter_FLP(float *r_LPC,float *PredCoef,float *s,int length,int Order)
 
 {
   longlong lVar1;
@@ -338,28 +335,28 @@ silk_LPC_analysis_filter_FLP(float *param_1,float *param_2,float *param_3,int pa
   longlong extraout_RAX_02;
   longlong extraout_RAX_03;
   
-  lVar1 = (longlong)param_5;
-  if (param_5 == 6) {
-    silk_LPC_analysis_filter6_FLP(param_1,param_2,param_3,param_4);
+  lVar1 = (longlong)Order;
+  if (Order == 6) {
+    silk_LPC_analysis_filter6_FLP(r_LPC,PredCoef,s,length);
     lVar1 = extraout_RAX_03;
   }
-  else if (param_5 == 8) {
-    silk_LPC_analysis_filter8_FLP(param_1,param_2,param_3,param_4);
+  else if (Order == 8) {
+    silk_LPC_analysis_filter8_FLP(r_LPC,PredCoef,s,length);
     lVar1 = extraout_RAX_02;
   }
-  else if (param_5 == 10) {
-    silk_LPC_analysis_filter10_FLP(param_1,param_2,param_3,param_4);
+  else if (Order == 10) {
+    silk_LPC_analysis_filter10_FLP(r_LPC,PredCoef,s,length);
     lVar1 = extraout_RAX_01;
   }
-  else if (param_5 == 0xc) {
-    silk_LPC_analysis_filter12_FLP(param_1,param_2,param_3,param_4);
+  else if (Order == 0xc) {
+    silk_LPC_analysis_filter12_FLP(r_LPC,PredCoef,s,length);
     lVar1 = extraout_RAX_00;
   }
-  else if (param_5 == 0x10) {
-    silk_LPC_analysis_filter16_FLP(param_1,param_2,param_3,param_4);
+  else if (Order == 0x10) {
+    silk_LPC_analysis_filter16_FLP(r_LPC,PredCoef,s,length);
     lVar1 = extraout_RAX;
   }
-  memset(param_1,0,lVar1 << 2);
+  memset(r_LPC,0,lVar1 << 2);
   return;
 }
 

@@ -31,22 +31,22 @@ hknpVariableTimeStepUtil::hknpVariableTimeStepUtil(hknpVariableTimeStepUtil *thi
 
 // 142F9A270  setConfig  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/utils/hknpvariabletimesteputil.cpp:19)
 
-void __thiscall hknpVariableTimeStepUtil::setConfig(hknpVariableTimeStepUtil *this,Config *param_1)
+void __thiscall hknpVariableTimeStepUtil::setConfig(hknpVariableTimeStepUtil *this,Config *config)
 
 {
   float fVar1;
   float fVar2;
   int iVar3;
   
-  fVar1 = param_1->m_expectedDeltaTimeTau;
-  fVar2 = param_1->m_expectedDeltaTimeDamp;
-  iVar3 = param_1->m_expectedDeltaTimeSolverIterations;
-  (this->m_config).m_expectedDeltaTime = param_1->m_expectedDeltaTime;
+  fVar1 = config->m_expectedDeltaTimeTau;
+  fVar2 = config->m_expectedDeltaTimeDamp;
+  iVar3 = config->m_expectedDeltaTimeSolverIterations;
+  (this->m_config).m_expectedDeltaTime = config->m_expectedDeltaTime;
   (this->m_config).m_expectedDeltaTimeTau = fVar1;
   (this->m_config).m_expectedDeltaTimeDamp = fVar2;
   (this->m_config).m_expectedDeltaTimeSolverIterations = iVar3;
-  iVar3 = param_1->m_maxSolverIterations;
-  (this->m_config).m_minSolverIterations = param_1->m_minSolverIterations;
+  iVar3 = config->m_maxSolverIterations;
+  (this->m_config).m_minSolverIterations = config->m_minSolverIterations;
   (this->m_config).m_maxSolverIterations = iVar3;
   this->m_maxSupportedDeltaTime =
        ((float)(this->m_config).m_maxSolverIterations * (this->m_config).m_expectedDeltaTime) /
@@ -58,7 +58,8 @@ void __thiscall hknpVariableTimeStepUtil::setConfig(hknpVariableTimeStepUtil *th
 
 // 142F9A250  getConfig  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/utils/hknpvariabletimesteputil.cpp:32)
 
-void __thiscall hknpVariableTimeStepUtil::getConfig(hknpVariableTimeStepUtil *this,Config *param_1)
+void __thiscall
+hknpVariableTimeStepUtil::getConfig(hknpVariableTimeStepUtil *this,Config *configOut)
 
 {
   float fVar1;
@@ -68,13 +69,13 @@ void __thiscall hknpVariableTimeStepUtil::getConfig(hknpVariableTimeStepUtil *th
   fVar1 = (this->m_config).m_expectedDeltaTimeTau;
   fVar2 = (this->m_config).m_expectedDeltaTimeDamp;
   iVar3 = (this->m_config).m_expectedDeltaTimeSolverIterations;
-  param_1->m_expectedDeltaTime = (this->m_config).m_expectedDeltaTime;
-  param_1->m_expectedDeltaTimeTau = fVar1;
-  param_1->m_expectedDeltaTimeDamp = fVar2;
-  param_1->m_expectedDeltaTimeSolverIterations = iVar3;
+  configOut->m_expectedDeltaTime = (this->m_config).m_expectedDeltaTime;
+  configOut->m_expectedDeltaTimeTau = fVar1;
+  configOut->m_expectedDeltaTimeDamp = fVar2;
+  configOut->m_expectedDeltaTimeSolverIterations = iVar3;
   iVar3 = (this->m_config).m_maxSolverIterations;
-  param_1->m_minSolverIterations = (this->m_config).m_minSolverIterations;
-  param_1->m_maxSolverIterations = iVar3;
+  configOut->m_minSolverIterations = (this->m_config).m_minSolverIterations;
+  configOut->m_maxSolverIterations = iVar3;
   return;
 }
 
@@ -83,8 +84,8 @@ void __thiscall hknpVariableTimeStepUtil::getConfig(hknpVariableTimeStepUtil *th
 
 void __thiscall
 hknpVariableTimeStepUtil::calcSolverInfo
-          (hknpVariableTimeStepUtil *this,hkVector4f *param_1,float param_2,float param_3,
-          hknpSolverInfo *param_4)
+          (hknpVariableTimeStepUtil *this,hkVector4f *gravity,float deltaTime,
+          float followingStepMaxDeltaTime,hknpSolverInfo *solverInfoOut)
 
 {
   undefined1 auVar1 [16];
@@ -97,7 +98,7 @@ hknpVariableTimeStepUtil::calcSolverInfo
   undefined1 auVar8 [64];
   
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = deltaTime;
   auVar3._12_4_ = 0;
   fVar6 = (float)(this->m_config).m_expectedDeltaTimeSolverIterations;
   auVar3 = vminss_avx(ZEXT416((uint)this->m_maxSupportedDeltaTime),auVar3);
@@ -112,12 +113,14 @@ hknpVariableTimeStepUtil::calcSolverInfo
   auVar3 = vminss_avx(SUB6416(ZEXT464(0x3f800000),0),
                       ZEXT416((uint)((this->m_config).m_expectedDeltaTimeTau / (fVar6 * fVar6))));
   auVar5._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar5._0_4_ = param_3;
+  auVar5._0_4_ = followingStepMaxDeltaTime;
   auVar1 = vminss_avx(ZEXT416((uint)this->m_maxSupportedDeltaTime),auVar5);
   auVar7 = ZEXT1664(auVar1);
-  hknpSolverInfo::setTauAndDamping(param_4,auVar3._0_4_,(this->m_config).m_expectedDeltaTimeDamp);
+  hknpSolverInfo::setTauAndDamping
+            (solverInfoOut,auVar3._0_4_,(this->m_config).m_expectedDeltaTimeDamp);
   hknpSolverInfo::setStepInfo
-            (param_4,param_1,auVar8._0_4_,auVar7._0_4_,auVar2._0_4_,param_4->m_numMicroSteps);
+            (solverInfoOut,gravity,auVar8._0_4_,auVar7._0_4_,auVar2._0_4_,
+             solverInfoOut->m_numMicroSteps);
   return;
 }
 

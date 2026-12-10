@@ -36,7 +36,7 @@ bdObjectStoreGetPublisherObjectMetadatasResponse::bdObjectStoreGetPublisherObjec
 bdObjectStoreGetPublisherObjectMetadatasResponse * __thiscall
 bdObjectStoreGetPublisherObjectMetadatasResponse::bdObjectStoreGetPublisherObjectMetadatasResponse
           (bdObjectStoreGetPublisherObjectMetadatasResponse *this,
-          bdObjectStoreErrorWrappedMetadata *param_1,uint param_2)
+          bdObjectStoreErrorWrappedMetadata *metadataList,uint metadataListSize)
 
 {
   int in_R9D;
@@ -53,14 +53,14 @@ bdObjectStoreGetPublisherObjectMetadatasResponse::bdObjectStoreGetPublisherObjec
   *(undefined ***)&this->field_0x8 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x10 + *(int *)(*(longlong *)&this->field_0x10 + 4)) =
        &_vftable__for__bdReferencable__;
-  bdHandleAssert(param_2 - 1 < 0x32,
+  bdHandleAssert(metadataListSize - 1 < 0x32,
                  "metadataListSize > 0 && metadataListSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectmetadatasresponse.cpp"
                  ,"bdObjectStoreGetPublisherObjectMetadatasResponse::setMetadataList",0x2f,
                  "Length of objectList should be > 0 and <= %d");
-  this->m_metadataList = param_1;
-  this->m_metadataListSize = param_2;
+  this->m_metadataList = metadataList;
+  this->m_metadataListSize = metadataListSize;
   return this;
 }
 
@@ -113,17 +113,17 @@ bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataListSize
 void __thiscall
 bdObjectStoreGetPublisherObjectMetadatasResponse::setMetadataList
           (bdObjectStoreGetPublisherObjectMetadatasResponse *this,
-          bdObjectStoreErrorWrappedMetadata *param_1,uint param_2)
+          bdObjectStoreErrorWrappedMetadata *metadataList,uint metadataListSize)
 
 {
-  bdHandleAssert(param_2 - 1 < 0x32,
+  bdHandleAssert(metadataListSize - 1 < 0x32,
                  "metadataListSize > 0 && metadataListSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectmetadatasresponse.cpp"
                  ,"bdObjectStoreGetPublisherObjectMetadatasResponse::setMetadataList",0x2f,
                  "Length of objectList should be > 0 and <= %d");
-  this->m_metadataList = param_1;
-  this->m_metadataListSize = param_2;
+  this->m_metadataList = metadataList;
+  this->m_metadataListSize = metadataListSize;
   return;
 }
 
@@ -135,13 +135,13 @@ bdObjectStoreGetPublisherObjectMetadatasResponse::setMetadataList
 bool __thiscall
 bdObjectStoreGetPublisherObjectMetadatasResponse::deserialize
           (bdObjectStoreGetPublisherObjectMetadatasResponse *this,
-          bdStructBufferDeserializer *param_1)
+          bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdObjectStoreJSONResponseBase::deserializeVectorizedMetadataResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x30,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x30,deserializer,
                      *(bdObjectStoreErrorWrappedMetadata **)&this->field_0x10,
                      *(uint *)&this->m_metadataList,PUBLISHER_OWNER_TYPE);
   return bVar1;
@@ -154,7 +154,8 @@ bdObjectStoreGetPublisherObjectMetadatasResponse::deserialize
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectMetadatasResponse::serialize
-          (bdObjectStoreGetPublisherObjectMetadatasResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetPublisherObjectMetadatasResponse *this,
+          bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

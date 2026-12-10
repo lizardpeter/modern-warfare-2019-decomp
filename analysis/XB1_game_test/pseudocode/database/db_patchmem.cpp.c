@@ -2,25 +2,25 @@
 
 // 14048DD70  DB_GetXAssetTypeName  (database/db_assetnames.h:35)
 
-char * __cdecl DB_GetXAssetTypeName(int param_1)
+char * __cdecl DB_GetXAssetTypeName(int type)
 
 {
-  if (0x70 < (uint)param_1) {
+  if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  return *(char **)(&g_assetNames + (longlong)param_1 * 8);
+  return *(char **)(&g_assetNames + (longlong)type * 8);
 }
 
 
 // 14048F860  DB_PatchMem_GetRewindAddition  (database/db_patchmem.cpp:72)
 
-uint __cdecl DB_PatchMem_GetRewindAddition(uint param_1)
+uint __cdecl DB_PatchMem_GetRewindAddition(uint streamIndex)
 
 {
-  if (10 < param_1) {
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,
@@ -29,10 +29,10 @@ uint __cdecl DB_PatchMem_GetRewindAddition(uint param_1)
                        "streamIndex doesn\'t index ARRAY_COUNT( s_rewind.data )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_rewind.data[param_1] == (RewindStreamData *)0x0) {
+  if (s_rewind.data[streamIndex] == (RewindStreamData *)0x0) {
     return 0;
   }
-  return s_rewind.data[param_1]->currentRewind;
+  return s_rewind.data[streamIndex]->currentRewind;
 }
 
 
@@ -141,14 +141,14 @@ uint __cdecl DB_PatchMem_GetCurrentExpectedOffset(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global g_streamPosGlob 14c89a3a0 HighGlobal uint (4)
 
-uint __cdecl DB_PatchMem_GetActualOffset(uint param_1)
+uint __cdecl DB_PatchMem_GetActualOffset(uint streamIndex)
 
 {
   uint uVar1;
   uint uVar2;
   uchar *puVar3;
   
-  if (10 < param_1) {
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
@@ -158,13 +158,13 @@ uint __cdecl DB_PatchMem_GetActualOffset(uint param_1)
                       );
   }
   puVar3 = g_streamPosGlob.pos;
-  if (g_streamPosGlob.posIndex != param_1) {
-    puVar3 = g_streamPosGlob.posArray[param_1];
+  if (g_streamPosGlob.posIndex != streamIndex) {
+    puVar3 = g_streamPosGlob.posArray[streamIndex];
   }
   uVar1 = truncate_cast<unsigned_int,__int64>
-                    ((longlong)puVar3 - (longlong)g_streamPosGlob.archiveBlocks.blocks[param_1].data
-                    );
-  if (10 < param_1) {
+                    ((longlong)puVar3 -
+                     (longlong)g_streamPosGlob.archiveBlocks.blocks[streamIndex].data);
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x59,
                        ASSERT_TYPE_ASSERT,
@@ -173,12 +173,12 @@ uint __cdecl DB_PatchMem_GetActualOffset(uint param_1)
                        "streamIndex doesn\'t index ARRAY_COUNT( s_rewind.data )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_rewind.data[param_1] == (RewindStreamData *)0x0) {
+  if (s_rewind.data[streamIndex] == (RewindStreamData *)0x0) {
     uVar2 = truncate_cast<unsigned_int,unsigned___int64>
-                      (g_streamPosGlob.archiveBlocks.blocks[param_1].size);
+                      (g_streamPosGlob.archiveBlocks.blocks[streamIndex].size);
   }
   else {
-    uVar2 = s_rewind.data[param_1]->streamSizeCheck;
+    uVar2 = s_rewind.data[streamIndex]->streamSizeCheck;
   }
   if (uVar2 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -192,16 +192,16 @@ uint __cdecl DB_PatchMem_GetActualOffset(uint param_1)
 
 // 14048F750  DB_PatchMem_GetExpectedOffset  (database/db_patchmem.cpp:158)
 
-uint __cdecl DB_PatchMem_GetExpectedOffset(uint param_1)
+uint __cdecl DB_PatchMem_GetExpectedOffset(uint streamIndex)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = DB_PatchMem_GetActualOffset(param_1);
-  uVar2 = DB_PatchMem_GetRewindAddition(param_1);
-  if (10 < param_1) {
+  uVar1 = DB_PatchMem_GetActualOffset(streamIndex);
+  uVar2 = DB_PatchMem_GetRewindAddition(streamIndex);
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x59,
                        ASSERT_TYPE_ASSERT,
@@ -210,12 +210,12 @@ uint __cdecl DB_PatchMem_GetExpectedOffset(uint param_1)
                        "streamIndex doesn\'t index ARRAY_COUNT( s_rewind.data )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_rewind.data[param_1] == (RewindStreamData *)0x0) {
+  if (s_rewind.data[streamIndex] == (RewindStreamData *)0x0) {
     uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                      (g_streamPosGlob.archiveBlocks.blocks[param_1].size);
+                      (g_streamPosGlob.archiveBlocks.blocks[streamIndex].size);
   }
   else {
-    uVar3 = s_rewind.data[param_1]->streamSizeCheck;
+    uVar3 = s_rewind.data[streamIndex]->streamSizeCheck;
   }
   if (uVar3 < uVar1 + uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -232,7 +232,7 @@ uint __cdecl DB_PatchMem_GetExpectedOffset(uint param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 -1 1
 
-void __cdecl DB_PatchMem_RewindForAlignment(uint param_1,uint param_2)
+void __cdecl DB_PatchMem_RewindForAlignment(uint actualAdvance,uint wantedAdvance)
 
 {
   RewindStreamData *pRVar1;
@@ -240,7 +240,7 @@ void __cdecl DB_PatchMem_RewindForAlignment(uint param_1,uint param_2)
   uint uVar3;
   RewindHistoryEntry *pRVar4;
   
-  if (param_1 == param_2) {
+  if (actualAdvance == wantedAdvance) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(actualAdvance != wantedAdvance)","%s");
@@ -261,14 +261,14 @@ void __cdecl DB_PatchMem_RewindForAlignment(uint param_1,uint param_2)
   }
   pRVar1 = s_rewind.data[g_streamPosGlob.posIndex];
   uVar2 = DB_PatchMem_GetCurrentExpectedOffset();
-  pRVar1->currentRewind = pRVar1->currentRewind + param_2;
-  if (pRVar1->currentRewind < param_1) {
+  pRVar1->currentRewind = pRVar1->currentRewind + wantedAdvance;
+  if (pRVar1->currentRewind < actualAdvance) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(rewindData.currentRewind >= actualAdvance)","%s");
   }
-  pRVar1->currentRewind = pRVar1->currentRewind - param_1;
-  g_streamPosGlob.pos = g_streamPosGlob.pos + param_1;
+  pRVar1->currentRewind = pRVar1->currentRewind - actualAdvance;
+  g_streamPosGlob.pos = g_streamPosGlob.pos + actualAdvance;
   if (0xbff < pRVar1->rewindHistorySize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",199,
@@ -281,7 +281,7 @@ void __cdecl DB_PatchMem_RewindForAlignment(uint param_1,uint param_2)
   pRVar4 = pRVar1->rewindHistory + pRVar1->rewindHistorySize;
   pRVar1->rewindHistorySize = pRVar1->rewindHistorySize + 1;
   pRVar4->startOffset = uVar2;
-  uVar2 = uVar2 + param_2;
+  uVar2 = uVar2 + wantedAdvance;
   uVar3 = pRVar1->currentRewind;
   pRVar4->endOffset = uVar2;
   pRVar4->rewind = uVar3;
@@ -309,7 +309,9 @@ void __cdecl DB_PatchMem_RewindForAlignment(uint param_1,uint param_2)
 
 // 1404916F0  DB_PatchMem_TryPurgeAlignmentEntryForNewAsset  (database/db_patchmem.cpp:220)
 
-void __cdecl DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(RewindStreamData *param_1,uint param_2)
+void __cdecl
+DB_PatchMem_TryPurgeAlignmentEntryForNewAsset
+          (RewindStreamData *r_rewindData,uint newAssetStartOffset)
 
 {
   uint uVar1;
@@ -317,22 +319,22 @@ void __cdecl DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(RewindStreamData *par
   uint uVar3;
   RewindHistoryEntry *_Dst;
   
-  if (param_1->lastExpectedAssetOffset != 0xffffffff) {
-    if (param_2 <= param_1->lastExpectedAssetOffset) {
+  if (r_rewindData->lastExpectedAssetOffset != 0xffffffff) {
+    if (newAssetStartOffset <= r_rewindData->lastExpectedAssetOffset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xe4,
                          ASSERT_TYPE_ASSERT,
                          "(newAssetStartOffset > r_rewindData.lastExpectedAssetOffset)","%s");
     }
-    if (param_1->rewindHistorySize == 0) {
+    if (r_rewindData->rewindHistorySize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xe5,
                          ASSERT_TYPE_ASSERT,"(r_rewindData.rewindHistorySize > 0)","%s");
     }
-    uVar2 = param_1->rewindHistorySize;
+    uVar2 = r_rewindData->rewindHistorySize;
     while( true ) {
       uVar3 = uVar2 - 1;
-      if (param_1->rewindHistorySize <= uVar3) {
+      if (r_rewindData->rewindHistorySize <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xec,
                            ASSERT_TYPE_ASSERT,
@@ -341,7 +343,8 @@ void __cdecl DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(RewindStreamData *par
                            "lastAssetIndex doesn\'t index r_rewindData.rewindHistorySize\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1->rewindHistory[uVar3].startOffset < param_1->lastExpectedAssetOffset) break;
+      if (r_rewindData->rewindHistory[uVar3].startOffset < r_rewindData->lastExpectedAssetOffset)
+      break;
       uVar2 = uVar3;
       if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -349,40 +352,40 @@ void __cdecl DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(RewindStreamData *par
                            ASSERT_TYPE_ASSERT,"(lastAssetIndex > 0)","%s");
       }
     }
-    if (param_1->rewindHistory[uVar3].endOffset != param_1->lastExpectedAssetOffset) {
+    if (r_rewindData->rewindHistory[uVar3].endOffset != r_rewindData->lastExpectedAssetOffset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xf3,
                          ASSERT_TYPE_ASSERT,
                          "(r_entry.endOffset == r_rewindData.lastExpectedAssetOffset)","%s");
     }
-    if (param_1->rewindHistory[uVar3].forAsset == false) {
+    if (r_rewindData->rewindHistory[uVar3].forAsset == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0xf4,
                          ASSERT_TYPE_ASSERT,"(r_entry.forAsset)","%s");
     }
-    if ((uVar2 < param_1->rewindHistorySize) &&
-       (_Dst = param_1->rewindHistory + uVar2, _Dst->startOffset == param_1->lastExpectedAssetOffset
-       )) {
+    if ((uVar2 < r_rewindData->rewindHistorySize) &&
+       (_Dst = r_rewindData->rewindHistory + uVar2,
+       _Dst->startOffset == r_rewindData->lastExpectedAssetOffset)) {
       if (_Dst->forAsset != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x109,
                            ASSERT_TYPE_ASSERT,"(!r_alignEntry.forAsset)","%s");
       }
-      if (param_2 < _Dst->endOffset) {
+      if (newAssetStartOffset < _Dst->endOffset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x10a,
                            ASSERT_TYPE_ASSERT,"(r_alignEntry.endOffset <= newAssetStartOffset)","%s"
                           );
       }
-      param_1->rewindHistory[uVar3].rewind = _Dst->rewind;
-      param_1->rewindHistory[uVar3].endOffset = _Dst->endOffset;
-      uVar3 = param_1->rewindHistorySize;
+      r_rewindData->rewindHistory[uVar3].rewind = _Dst->rewind;
+      r_rewindData->rewindHistory[uVar3].endOffset = _Dst->endOffset;
+      uVar3 = r_rewindData->rewindHistorySize;
       uVar1 = (uVar3 - uVar2) - 1;
       if (uVar1 != 0) {
-        memmove(_Dst,param_1->rewindHistory + (uVar2 + 1),(ulonglong)uVar1 << 4);
-        uVar3 = param_1->rewindHistorySize;
+        memmove(_Dst,r_rewindData->rewindHistory + (uVar2 + 1),(ulonglong)uVar1 << 4);
+        uVar3 = r_rewindData->rewindHistorySize;
       }
-      param_1->rewindHistorySize = uVar3 - 1;
+      r_rewindData->rewindHistorySize = uVar3 - 1;
     }
   }
   return;
@@ -396,23 +399,24 @@ void __cdecl DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(RewindStreamData *par
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl DB_PatchMem_RewindForAsset(uint param_1,uint param_2,XAssetType param_3)
+bool __cdecl
+DB_PatchMem_RewindForAsset(uint removeStartOffset,uint removeEndOffset,XAssetType assetType)
 
 {
   uint uVar1;
-  RewindStreamData *pRVar2;
-  uchar *puVar3;
+  RewindStreamData *r_rewindData;
+  uchar *puVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  RewindHistoryEntry *pRVar7;
+  ulonglong uVar5;
+  RewindHistoryEntry *pRVar6;
   
-  if (param_2 <= param_1) {
+  if (removeEndOffset <= removeStartOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(removeStartOffset < removeEndOffset)","%s");
   }
-  uVar6 = (ulonglong)g_streamPosGlob.posIndex;
+  uVar5 = (ulonglong)g_streamPosGlob.posIndex;
   if (10 < g_streamPosGlob.posIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",300,
@@ -422,113 +426,116 @@ bool __cdecl DB_PatchMem_RewindForAsset(uint param_1,uint param_2,XAssetType par
                        "streamIndex doesn\'t index ARRAY_COUNT( g_streamPosGlob.posArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_rewind.data[uVar6] == (RewindStreamData *)0x0) {
+  if (s_rewind.data[uVar5] == (RewindStreamData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(s_rewind.data[streamIndex])","%s");
   }
-  pRVar2 = s_rewind.data[uVar6];
-  if (0xbff < pRVar2->rewindHistorySize + 8) {
+  r_rewindData = s_rewind.data[uVar5];
+  if (0xbff < r_rewindData->rewindHistorySize + 8) {
     return false;
   }
-  uVar4 = DB_PatchMem_GetCurrentExpectedOffset();
-  puVar3 = g_streamPosGlob.pos;
-  if (uVar4 != param_2) {
+  uVar3 = DB_PatchMem_GetCurrentExpectedOffset();
+  puVar2 = g_streamPosGlob.pos;
+  if (uVar3 != removeEndOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"(expectedOffset == removeEndOffset)","%s");
   }
-  if (pRVar2->rewindHistorySize != 0) {
-    if (pRVar2->rewindHistory[pRVar2->rewindHistorySize - 1].rewind != pRVar2->currentRewind) {
+  if (r_rewindData->rewindHistorySize != 0) {
+    if (r_rewindData->rewindHistory[r_rewindData->rewindHistorySize - 1].rewind !=
+        r_rewindData->currentRewind) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x13f,
                          ASSERT_TYPE_ASSERT,
                          "(rewindData.rewindHistory[rewindData.rewindHistorySize-1].rewind == rewindData.currentRewind)"
                          ,"%s");
     }
-    if (param_1 < pRVar2->lastExpectedAssetOffset) {
+    if (removeStartOffset < r_rewindData->lastExpectedAssetOffset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x140,
                          ASSERT_TYPE_ASSERT,
                          "(removeStartOffset >= rewindData.lastExpectedAssetOffset)","%s");
     }
   }
-  if ((pRVar2->lastExpectedAssetOffset != 0xffffffff) && (param_1 < pRVar2->lastExpectedAssetOffset)
-     ) {
+  if ((r_rewindData->lastExpectedAssetOffset != 0xffffffff) &&
+     (removeStartOffset < r_rewindData->lastExpectedAssetOffset)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x147,
                        ASSERT_TYPE_ASSERT,
                        "(( rewindData.lastExpectedAssetOffset == 0xffffffff ) || ( removeStartOffset >= rewindData.lastExpectedAssetOffset ))"
                        ,"%s");
   }
-  uVar1 = pRVar2->lastExpectedAssetOffset;
-  if ((param_1 <= pRVar2->lastExpectedOffset) && (pRVar2->lastExpectedOffset != 0xffffffff)) {
-    if (g_streamPosGlob.pos <= pRVar2->lastActualAssetPos) {
+  uVar1 = r_rewindData->lastExpectedAssetOffset;
+  if ((removeStartOffset <= r_rewindData->lastExpectedOffset) &&
+     (r_rewindData->lastExpectedOffset != 0xffffffff)) {
+    if (g_streamPosGlob.pos <= r_rewindData->lastActualAssetPos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x14c,
                          ASSERT_TYPE_ASSERT,"(rewindData.lastActualAssetPos < g_streamPosGlob.pos)",
                          "%s");
     }
     while( true ) {
-      if (pRVar2->rewindHistorySize == 0) {
+      if (r_rewindData->rewindHistorySize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x151,
                            ASSERT_TYPE_ASSERT,"(rewindData.rewindHistorySize)","%s");
       }
-      pRVar7 = pRVar2->rewindHistory + (pRVar2->rewindHistorySize - 1);
-      if (pRVar7->startOffset < param_1) break;
-      if (pRVar7->forAsset != false) {
+      pRVar6 = r_rewindData->rewindHistory + (r_rewindData->rewindHistorySize - 1);
+      if (pRVar6->startOffset < removeStartOffset) break;
+      if (pRVar6->forAsset != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x159,
                            ASSERT_TYPE_ASSERT,"(!historyEntry.forAsset)","%s");
       }
-      pRVar2->rewindHistorySize = pRVar2->rewindHistorySize - 1;
+      r_rewindData->rewindHistorySize = r_rewindData->rewindHistorySize - 1;
     }
-    if (param_1 == uVar1) {
-      if (pRVar7->forAsset == false) {
+    if (removeStartOffset == uVar1) {
+      if (pRVar6->forAsset == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x163,
                            ASSERT_TYPE_ASSERT,"(historyEntry.forAsset)","%s");
       }
-      if (pRVar7->endOffset != param_1) {
+      if (pRVar6->endOffset != removeStartOffset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x164,
                            ASSERT_TYPE_ASSERT,"(historyEntry.endOffset == removeStartOffset)","%s");
       }
     }
-    uVar5 = pRVar7->rewind;
-    pRVar2->currentRewind = uVar5;
-    if (param_1 < uVar5) {
+    uVar4 = pRVar6->rewind;
+    r_rewindData->currentRewind = uVar4;
+    if (removeStartOffset < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x168,
                          ASSERT_TYPE_ASSERT,"(rewindData.currentRewind <= removeStartOffset)","%s");
     }
-    if (pRVar2->rewindHistorySize == 0) {
+    if (r_rewindData->rewindHistorySize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x16d,
                          ASSERT_TYPE_ASSERT,"(rewindData.rewindHistorySize)","%s");
     }
   }
-  if (param_1 < pRVar2->currentRewind) {
+  if (removeStartOffset < r_rewindData->currentRewind) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(removeStartOffset >= rewindData.currentRewind)","%s");
   }
   g_streamPosGlob.pos =
-       g_streamPosGlob.archiveBlocks.blocks[uVar6].data +
-       ((ulonglong)param_1 - (ulonglong)pRVar2->currentRewind);
-  pRVar2->currentRewind = pRVar2->currentRewind + (param_2 - param_1);
+       g_streamPosGlob.archiveBlocks.blocks[uVar5].data +
+       ((ulonglong)removeStartOffset - (ulonglong)r_rewindData->currentRewind);
+  r_rewindData->currentRewind = r_rewindData->currentRewind + (removeEndOffset - removeStartOffset);
   if (s_devAssetReplacement != false) {
-    pRVar2->devAssetSavings = pRVar2->devAssetSavings + (ulonglong)(param_2 - param_1);
+    r_rewindData->devAssetSavings =
+         r_rewindData->devAssetSavings + (ulonglong)(removeEndOffset - removeStartOffset);
   }
-  if (puVar3 <= g_streamPosGlob.pos) {
+  if (puVar2 <= g_streamPosGlob.pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(g_streamPosGlob.pos < oldStreamPos)","%s");
   }
-  DebugWipe(g_streamPosGlob.pos,(longlong)puVar3 - (longlong)g_streamPosGlob.pos);
-  uVar5 = DB_PatchMem_GetCurrentExpectedOffset();
-  if (uVar5 != uVar4) {
+  DebugWipe(g_streamPosGlob.pos,(longlong)puVar2 - (longlong)g_streamPosGlob.pos);
+  uVar4 = DB_PatchMem_GetCurrentExpectedOffset();
+  if (uVar4 != uVar3) {
     DB_PatchMem_GetCurrentExpectedOffset();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x193,
@@ -536,41 +543,41 @@ bool __cdecl DB_PatchMem_RewindForAsset(uint param_1,uint param_2,XAssetType par
                        "( DB_PatchMem_GetCurrentExpectedOffset() ) == ( expectedOffset )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_1 == uVar1) {
-    if (pRVar2->rewindHistorySize == 0) {
+  if (removeStartOffset == uVar1) {
+    if (r_rewindData->rewindHistorySize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x19a,
                          ASSERT_TYPE_ASSERT,"(rewindData.rewindHistorySize)","%s");
     }
-    pRVar7 = pRVar2->rewindHistory + (pRVar2->rewindHistorySize - 1);
-    if (param_1 <= pRVar7->startOffset) {
+    pRVar6 = r_rewindData->rewindHistory + (r_rewindData->rewindHistorySize - 1);
+    if (removeStartOffset <= pRVar6->startOffset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x19d,
                          ASSERT_TYPE_ASSERT,"(entry->startOffset < removeStartOffset)","%s");
     }
-    if (pRVar7->endOffset != param_1) {
+    if (pRVar6->endOffset != removeStartOffset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x19e,
                          ASSERT_TYPE_ASSERT,"(entry->endOffset == removeStartOffset)","%s");
     }
-    if (pRVar7->forAsset == false) {
+    if (pRVar6->forAsset == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x19f,
                          ASSERT_TYPE_ASSERT,"(entry->forAsset)","%s");
     }
   }
   else {
-    DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(pRVar2,param_1);
-    pRVar7 = pRVar2->rewindHistory + pRVar2->rewindHistorySize;
-    pRVar2->rewindHistorySize = pRVar2->rewindHistorySize + 1;
-    pRVar7->startOffset = param_1;
+    DB_PatchMem_TryPurgeAlignmentEntryForNewAsset(r_rewindData,removeStartOffset);
+    pRVar6 = r_rewindData->rewindHistory + r_rewindData->rewindHistorySize;
+    r_rewindData->rewindHistorySize = r_rewindData->rewindHistorySize + 1;
+    pRVar6->startOffset = removeStartOffset;
   }
-  pRVar7->endOffset = uVar4;
-  pRVar7->forAsset = true;
-  pRVar7->rewind = pRVar2->currentRewind;
-  pRVar2->lastExpectedOffset = uVar4;
-  pRVar2->lastExpectedAssetOffset = uVar4;
-  pRVar2->lastActualAssetPos = g_streamPosGlob.pos;
+  pRVar6->endOffset = uVar3;
+  pRVar6->forAsset = true;
+  pRVar6->rewind = r_rewindData->currentRewind;
+  r_rewindData->lastExpectedOffset = uVar3;
+  r_rewindData->lastExpectedAssetOffset = uVar3;
+  r_rewindData->lastActualAssetPos = g_streamPosGlob.pos;
   return true;
 }
 
@@ -583,16 +590,16 @@ bool __cdecl DB_PatchMem_RewindForAsset(uint param_1,uint param_2,XAssetType par
 // ptradd PTRADD 14c89a340 -1 1
 // ptradd PTRADD 14c89a340 -1 1
 
-void __cdecl DB_PatchMem_FixStreamAlignmentInternal(ulong64 param_1)
+void __cdecl DB_PatchMem_FixStreamAlignmentInternal(ulong64 alignmentMinusOne)
 
 {
   uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  ulonglong uVar5;
-  uchar *puVar6;
-  uchar *puVar7;
+  uint actualAdvance;
+  uint wantedAdvance;
+  ulonglong uVar2;
+  ulonglong uVar3;
+  uchar *puVar4;
+  uchar *puVar5;
   
   if (10 < g_streamPosGlob.posIndex) {
                     /* WARNING: Subroutine does not return */
@@ -605,58 +612,61 @@ void __cdecl DB_PatchMem_FixStreamAlignmentInternal(ulong64 param_1)
   }
   uVar1 = DB_PatchMem_GetRewindAddition(g_streamPosGlob.posIndex);
   if (uVar1 != 0) {
-    uVar4 = (ulonglong)g_streamPosGlob.pos & param_1;
-    uVar5 = (ulonglong)(g_streamPosGlob.pos + uVar1) & param_1;
-    if (uVar4 != uVar5) {
-      uVar3 = 0;
-      if (uVar4 == 0) {
-        uVar2 = 0;
+    uVar2 = (ulonglong)g_streamPosGlob.pos & alignmentMinusOne;
+    uVar3 = (ulonglong)(g_streamPosGlob.pos + uVar1) & alignmentMinusOne;
+    if (uVar2 != uVar3) {
+      wantedAdvance = 0;
+      if (uVar2 == 0) {
+        actualAdvance = 0;
       }
       else {
-        uVar2 = truncate_cast<unsigned_int,unsigned___int64>((param_1 - uVar4) + 1);
+        actualAdvance =
+             truncate_cast<unsigned_int,unsigned___int64>((alignmentMinusOne - uVar2) + 1);
       }
-      if (uVar5 != 0) {
-        uVar3 = truncate_cast<unsigned_int,unsigned___int64>((param_1 - uVar5) + 1);
+      if (uVar3 != 0) {
+        wantedAdvance =
+             truncate_cast<unsigned_int,unsigned___int64>((alignmentMinusOne - uVar3) + 1);
       }
-      puVar6 = (uchar *)((ulonglong)(g_streamPosGlob.pos + param_1) & ~param_1);
-      if (puVar6 < g_streamPosGlob.pos) {
+      puVar4 = (uchar *)((ulonglong)(g_streamPosGlob.pos + alignmentMinusOne) & ~alignmentMinusOne);
+      if (puVar4 < g_streamPosGlob.pos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x1c2,
                            ASSERT_TYPE_ASSERT,"(newPtr >= ptr)","%s");
       }
-      if ((longlong)puVar6 - (longlong)g_streamPosGlob.pos != (ulonglong)uVar2) {
+      if ((longlong)puVar4 - (longlong)g_streamPosGlob.pos != (ulonglong)actualAdvance) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x1dd,
                            ASSERT_TYPE_ASSERT,
                            "(DB_PatchMem_CalculateAdvance( g_streamPosGlob.pos, alignmentMinusOne ) == actualAdvance)"
                            ,"%s");
       }
-      puVar7 = g_streamPosGlob.pos + uVar1;
-      puVar6 = (uchar *)((ulonglong)(puVar7 + param_1) & ~param_1);
-      if (puVar6 < puVar7) {
+      puVar5 = g_streamPosGlob.pos + uVar1;
+      puVar4 = (uchar *)((ulonglong)(puVar5 + alignmentMinusOne) & ~alignmentMinusOne);
+      if (puVar4 < puVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x1c2,
                            ASSERT_TYPE_ASSERT,"(newPtr >= ptr)","%s");
       }
-      if ((longlong)puVar6 - (longlong)puVar7 != (ulonglong)uVar3) {
+      if ((longlong)puVar4 - (longlong)puVar5 != (ulonglong)wantedAdvance) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x1de,
                            ASSERT_TYPE_ASSERT,
                            "(DB_PatchMem_CalculateAdvance( g_streamPosGlob.pos + currentRewind, alignmentMinusOne ) == wantedAdvance)"
                            ,"%s");
       }
-      DB_PatchMem_RewindForAlignment(uVar2,uVar3);
+      DB_PatchMem_RewindForAlignment(actualAdvance,wantedAdvance);
       return;
     }
   }
-  g_streamPosGlob.pos = (uchar *)((ulonglong)(g_streamPosGlob.pos + param_1) & ~param_1);
+  g_streamPosGlob.pos =
+       (uchar *)((ulonglong)(g_streamPosGlob.pos + alignmentMinusOne) & ~alignmentMinusOne);
   return;
 }
 
 
 // 14048EA00  DB_PatchMem_FindRewindBinary  (database/db_patchmem.cpp:551)
 
-uint __cdecl DB_PatchMem_FindRewindBinary(RewindStreamData *param_1,uint param_2)
+uint __cdecl DB_PatchMem_FindRewindBinary(RewindStreamData *rewindData,uint currOffset)
 
 {
   uint uVar1;
@@ -666,7 +676,7 @@ uint __cdecl DB_PatchMem_FindRewindBinary(RewindStreamData *param_1,uint param_2
   uint uVar5;
   uint uVar6;
   
-  uVar4 = param_1->rewindHistorySize - 1;
+  uVar4 = rewindData->rewindHistorySize - 1;
   uVar2 = 0;
   if (1 < uVar4) {
     do {
@@ -677,14 +687,14 @@ uint __cdecl DB_PatchMem_FindRewindBinary(RewindStreamData *param_1,uint param_2
                            ASSERT_TYPE_ASSERT,"(maxVal > minVal)","%s");
       }
       uVar6 = (uVar4 - uVar6 >> 1) + uVar6;
-      if (param_1->rewindHistorySize <= uVar6) {
+      if (rewindData->rewindHistorySize <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x232,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( mid ) < (unsigned)( rewindData.rewindHistorySize )",
                            "mid doesn\'t index rewindData.rewindHistorySize\n\t%i not in [0, %i)");
       }
-      if (param_1->rewindHistory[uVar6].startOffset <= param_2) {
+      if (rewindData->rewindHistory[uVar6].startOffset <= currOffset) {
         uVar2 = (ulonglong)uVar6;
         uVar6 = uVar4;
       }
@@ -694,26 +704,26 @@ uint __cdecl DB_PatchMem_FindRewindBinary(RewindStreamData *param_1,uint param_2
   uVar6 = 0;
   uVar5 = 0;
   uVar1 = (uint)uVar2;
-  while ((uVar1 <= uVar4 && (param_1->rewindHistory[uVar2].startOffset <= param_2))) {
-    uVar6 = param_1->rewindHistory[uVar2].rewind;
+  while ((uVar1 <= uVar4 && (rewindData->rewindHistory[uVar2].startOffset <= currOffset))) {
+    uVar6 = rewindData->rewindHistory[uVar2].rewind;
     uVar1 = (int)uVar2 + 1;
     uVar2 = (ulonglong)uVar1;
   }
   uVar2 = 0;
-  if (param_1->rewindHistorySize != 0) {
+  if (rewindData->rewindHistorySize != 0) {
     do {
-      pRVar3 = param_1->rewindHistory + uVar2;
-      if (param_2 < pRVar3->startOffset) break;
-      if (param_2 < pRVar3->endOffset) {
+      pRVar3 = rewindData->rewindHistory + uVar2;
+      if (currOffset < pRVar3->startOffset) break;
+      if (currOffset < pRVar3->endOffset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x215,
                            ASSERT_TYPE_ASSERT,"","Pointer dereference in discarded memory!");
       }
-      if (param_2 < pRVar3->startOffset) break;
+      if (currOffset < pRVar3->startOffset) break;
       uVar5 = pRVar3->rewind;
       uVar4 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar4;
-    } while (uVar4 < param_1->rewindHistorySize);
+    } while (uVar4 < rewindData->rewindHistorySize);
   }
   if (uVar6 == uVar5) {
     return uVar6;
@@ -826,24 +836,24 @@ void __cdecl DB_PatchMem_EndLoad(void)
 
 {
   uint *puVar1;
-  XZoneMemoryAllocation *pXVar2;
-  RewindStreamData *pRVar3;
-  XZoneMemory *pXVar4;
-  bool bVar5;
+  XZoneMemoryAllocation *alloc;
+  RewindStreamData *pRVar2;
+  XZoneMemory *pXVar3;
+  bool bVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  uchar **ppuVar8;
-  ulonglong uVar9;
-  uchar *puVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  int iVar13;
-  uchar *puVar14;
-  DB_PatchMem_RewindData *pDVar15;
-  ulong64 *puVar16;
+  uchar **ppuVar7;
+  ulonglong uVar8;
+  uchar *puVar9;
+  ulonglong decommitSize;
+  uint streamIndex;
+  int iVar10;
+  uchar *puVar11;
+  DB_PatchMem_RewindData *pDVar12;
+  ulong64 *puVar13;
   int local_res8;
   
-  iVar13 = 0;
+  iVar10 = 0;
   local_res8 = 0;
   if (s_rewind.assets.sharedDataPushCount != 0) {
                     /* WARNING: Subroutine does not return */
@@ -854,32 +864,32 @@ void __cdecl DB_PatchMem_EndLoad(void)
     s_rewindPostload = false;
     return;
   }
-  uVar12 = 0;
-  pDVar15 = &s_rewind;
-  puVar16 = &g_streamPosGlob.archiveBlocks.blocks[0].size;
+  streamIndex = 0;
+  pDVar12 = &s_rewind;
+  puVar13 = &g_streamPosGlob.archiveBlocks.blocks[0].size;
   do {
-    pRVar3 = pDVar15->data[0];
-    if ((pRVar3 != (RewindStreamData *)0x0) && (pRVar3->currentRewind != 0)) {
-      if (*puVar16 < (ulonglong)pRVar3->currentRewind) {
+    pRVar2 = pDVar12->data[0];
+    if ((pRVar2 != (RewindStreamData *)0x0) && (pRVar2->currentRewind != 0)) {
+      if (*puVar13 < (ulonglong)pRVar2->currentRewind) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x2a9,
                            ASSERT_TYPE_ASSERT,
                            "(rewindData.currentRewind <= g_streamPosGlob.archiveBlocks.blocks[i].size)"
                            ,"%s");
       }
-      uVar9 = (ulonglong)pRVar3->currentRewind;
-      uVar6 = truncate_cast<unsigned_int,unsigned___int64>(*puVar16 - uVar9);
-      uVar7 = DB_PatchMem_GetActualOffset(uVar12);
-      if (uVar7 != uVar6) {
+      uVar8 = (ulonglong)pRVar2->currentRewind;
+      uVar5 = truncate_cast<unsigned_int,unsigned___int64>(*puVar13 - uVar8);
+      uVar6 = DB_PatchMem_GetActualOffset(streamIndex);
+      if (uVar6 != uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x2ad,
                            ASSERT_TYPE_ASSERT,"(DB_PatchMem_GetActualOffset( i ) == offsetUnused)",
                            "%s");
       }
-      puVar14 = ((XBlock *)(puVar16 + -1))->data;
-      DebugWipe(puVar14 + uVar6,uVar9);
-      pXVar4 = g_streamPosGlob.zoneMem;
-      if (10 < uVar12) {
+      puVar11 = ((XBlock *)(puVar13 + -1))->data;
+      DebugWipe(puVar11 + uVar5,uVar8);
+      pXVar3 = g_streamPosGlob.zoneMem;
+      if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x1f0,
                            ASSERT_TYPE_ASSERT,
@@ -893,15 +903,15 @@ void __cdecl DB_PatchMem_EndLoad(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",500,
                            ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
       }
-      uVar7 = 0;
-      ppuVar8 = &(g_streamPosGlob.zoneMem)->alloc[0].alloc;
+      uVar6 = 0;
+      ppuVar7 = &(g_streamPosGlob.zoneMem)->alloc[0].alloc;
       while ((uchar *)((ulonglong)
-                       (g_streamPosGlob.archiveBlocks.blocks[(int)uVar12].data +
-                       g_streamPosGlob.archiveBlocks.blocks[(int)uVar12].size + 0xffff) &
-                      0xffffffffffff0000) != *ppuVar8 + (longlong)ppuVar8[1]) {
-        uVar7 = uVar7 + 1;
-        ppuVar8 = ppuVar8 + 3;
-        if (5 < uVar7) {
+                       (g_streamPosGlob.archiveBlocks.blocks[(int)streamIndex].data +
+                       g_streamPosGlob.archiveBlocks.blocks[(int)streamIndex].size + 0xffff) &
+                      0xffffffffffff0000) != *ppuVar7 + (longlong)ppuVar7[1]) {
+        uVar6 = uVar6 + 1;
+        ppuVar7 = ppuVar7 + 3;
+        if (5 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x202
                              ,ASSERT_TYPE_ASSERT,"",
@@ -909,24 +919,24 @@ void __cdecl DB_PatchMem_EndLoad(void)
                             );
         }
       }
-      pXVar2 = (g_streamPosGlob.zoneMem)->alloc + (int)uVar7;
-      if (pXVar2 != (XZoneMemoryAllocation *)0x0) {
-        puVar10 = pXVar2->alloc + pXVar2->size;
-        puVar14 = (uchar *)((ulonglong)(puVar14 + uVar6 + 0xffff) & 0xffffffffffff0000);
-        if ((short)puVar10 != 0) {
+      alloc = (g_streamPosGlob.zoneMem)->alloc + (int)uVar6;
+      if (alloc != (XZoneMemoryAllocation *)0x0) {
+        puVar9 = alloc->alloc + alloc->size;
+        puVar11 = (uchar *)((ulonglong)(puVar11 + uVar5 + 0xffff) & 0xffffffffffff0000);
+        if ((short)puVar9 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",700,
                              ASSERT_TYPE_ASSERT,"(IsAligned( allocEndPtr, MEM_PHYSICAL_PAGE_SIZE ))"
                              ,"%s");
         }
-        if (puVar10 < puVar14) {
+        if (puVar9 < puVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x2bd
                              ,ASSERT_TYPE_ASSERT,"(alignedEndPtr <= allocEndPtr)","%s");
         }
-        if (puVar14 < puVar10) {
-          uVar11 = (longlong)puVar10 - (longlong)puVar14;
-          if (pXVar2->size < uVar11) {
+        if (puVar11 < puVar9) {
+          decommitSize = (longlong)puVar9 - (longlong)puVar11;
+          if (alloc->size < decommitSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",
                                0x2c2,ASSERT_TYPE_ASSERT,"(decommitSize <= foundAlloc->size)","%s");
@@ -936,37 +946,37 @@ void __cdecl DB_PatchMem_EndLoad(void)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",
                                0x2c5,ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
           }
-          DB_DecommitUnusedPatchMem(g_streamPosGlob.zoneMem,pXVar2,uVar12,uVar9,uVar11);
-          uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
-          local_res8 = local_res8 + uVar6;
-          uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
-          puVar1 = &pXVar4->patchMemSavings;
-          *puVar1 = *puVar1 + uVar6;
-          uVar9 = pRVar3->devAssetSavings + 0xffff & 0xffffffffffff0000;
-          if (uVar9 < uVar11) {
-            uVar11 = uVar9;
+          DB_DecommitUnusedPatchMem(g_streamPosGlob.zoneMem,alloc,streamIndex,uVar8,decommitSize);
+          uVar5 = truncate_cast<unsigned_int,unsigned___int64>(decommitSize);
+          local_res8 = local_res8 + uVar5;
+          uVar5 = truncate_cast<unsigned_int,unsigned___int64>(decommitSize);
+          puVar1 = &pXVar3->patchMemSavings;
+          *puVar1 = *puVar1 + uVar5;
+          uVar8 = pRVar2->devAssetSavings + 0xffff & 0xffffffffffff0000;
+          if (uVar8 < decommitSize) {
+            decommitSize = uVar8;
           }
-          uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
-          puVar1 = &pXVar4->devPatchMemSavings;
-          *puVar1 = *puVar1 + uVar6;
-          bVar5 = Dvar_GetBool_Internal_DebugName
+          uVar5 = truncate_cast<unsigned_int,unsigned___int64>(decommitSize);
+          puVar1 = &pXVar3->devPatchMemSavings;
+          *puVar1 = *puVar1 + uVar5;
+          bVar4 = Dvar_GetBool_Internal_DebugName
                             (DCONST_DVARBOOL_db_patchmem_verbose,"db_patchmem_verbose");
-          if (bVar5) {
+          if (bVar4) {
             DB_Zones_GetCurrentZoneLoadName();
             Com_Printf(0x10,"DB_PATCH_MEM: \'%s\' stream=%d. Reclaimed %zukb\n");
           }
         }
       }
-      iVar13 = local_res8;
-      if (s_rewindHighwatermark < pRVar3->rewindHistorySize) {
-        s_rewindHighwatermark = (ulonglong)pRVar3->rewindHistorySize;
+      iVar10 = local_res8;
+      if (s_rewindHighwatermark < pRVar2->rewindHistorySize) {
+        s_rewindHighwatermark = (ulonglong)pRVar2->rewindHistorySize;
       }
     }
-    uVar12 = uVar12 + 1;
-    pDVar15 = (DB_PatchMem_RewindData *)(pDVar15->data + 1);
-    puVar16 = puVar16 + 2;
-    if (10 < uVar12) {
-      if (iVar13 != 0) {
+    streamIndex = streamIndex + 1;
+    pDVar12 = (DB_PatchMem_RewindData *)(pDVar12->data + 1);
+    puVar13 = puVar13 + 2;
+    if (10 < streamIndex) {
+      if (iVar10 != 0) {
         DB_Zones_GetCurrentZoneLoadName();
         Com_Printf(0x10,"DB_PATCH_MEM: Reclaimed %dkb after loading \'%s\'. Rewind entry HWM=%zu\n")
         ;
@@ -998,7 +1008,7 @@ void __cdecl DB_PatchMem_EndLoad(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 -1 1
 
-void __cdecl DB_PatchMem_FixStreamAlignment(ulong64 param_1)
+void __cdecl DB_PatchMem_FixStreamAlignment(ulong64 alignmentMinusOne)
 
 {
   bool bVar1;
@@ -1015,7 +1025,7 @@ void __cdecl DB_PatchMem_FixStreamAlignment(ulong64 param_1)
     }
     uVar2 = DB_PatchMem_GetCurrentExpectedOffset();
     uVar4 = (ulonglong)uVar2;
-    uVar3 = uVar4 + param_1 & ~param_1;
+    uVar3 = uVar4 + alignmentMinusOne & ~alignmentMinusOne;
     if (uVar3 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x307,
@@ -1025,14 +1035,14 @@ void __cdecl DB_PatchMem_FixStreamAlignment(ulong64 param_1)
     DB_PatchMem_UpdateForPostload();
   }
   else {
-    DB_PatchMem_FixStreamAlignmentInternal(param_1);
+    DB_PatchMem_FixStreamAlignmentInternal(alignmentMinusOne);
     uVar2 = DB_PatchMem_GetCurrentActualOffset();
-    if ((param_1 + 1 == 0) || ((param_1 + 1 & param_1) != 0)) {
+    if ((alignmentMinusOne + 1 == 0) || ((alignmentMinusOne + 1 & alignmentMinusOne) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x29e,
                          ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
     }
-    if ((param_1 & uVar2) != 0) {
+    if ((alignmentMinusOne & uVar2) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x310,
                          ASSERT_TYPE_ASSERT,
@@ -1041,8 +1051,8 @@ void __cdecl DB_PatchMem_FixStreamAlignment(ulong64 param_1)
     }
   }
   uVar2 = DB_PatchMem_GetCurrentExpectedOffset();
-  if ((param_1 + 1 != 0) && ((param_1 + 1 & param_1) == 0)) {
-    if ((uVar2 & param_1) == 0) {
+  if ((alignmentMinusOne + 1 != 0) && ((alignmentMinusOne + 1 & alignmentMinusOne) == 0)) {
+    if ((uVar2 & alignmentMinusOne) == 0) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1060,20 +1070,20 @@ void __cdecl DB_PatchMem_FixStreamAlignment(ulong64 param_1)
 // 14048DDE0  DB_PatchMem_AdjustOffsetForDiscards  (database/db_patchmem.cpp:792)
 // global s_rewindPostload 148d9dfa0 HighGlobal bool (1)
 
-void __cdecl DB_PatchMem_AdjustOffsetForDiscards(uint param_1,uint *param_2)
+void __cdecl DB_PatchMem_AdjustOffsetForDiscards(uint streamIndex,uint *streamOffsetPtr)
 
 {
+  uint currOffset;
+  RewindStreamData *rewindData;
   uint uVar1;
-  RewindStreamData *pRVar2;
-  uint uVar3;
-  uint uVar4;
+  uint uVar2;
   
-  if (param_2 == (uint *)0x0) {
+  if (streamOffsetPtr == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"(streamOffsetPtr)","%s");
   }
-  if (10 < param_1) {
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,
@@ -1082,42 +1092,42 @@ void __cdecl DB_PatchMem_AdjustOffsetForDiscards(uint param_1,uint *param_2)
                        "streamIndex doesn\'t index ARRAY_COUNT( g_streamPosGlob.posArray )\n\t%i not in [0, %i)"
                       );
   }
-  pRVar2 = s_rewind.data[param_1];
-  if (pRVar2 != (RewindStreamData *)0x0) {
-    uVar1 = *param_2;
+  rewindData = s_rewind.data[streamIndex];
+  if (rewindData != (RewindStreamData *)0x0) {
+    currOffset = *streamOffsetPtr;
     if (s_rewindPostload) {
-      uVar4 = pRVar2->historyWalkIndex;
-      uVar3 = pRVar2->rewindHistorySize;
+      uVar2 = rewindData->historyWalkIndex;
+      uVar1 = rewindData->rewindHistorySize;
     }
     else {
-      uVar4 = pRVar2->rewindHistorySize;
-      uVar3 = uVar4;
+      uVar2 = rewindData->rewindHistorySize;
+      uVar1 = uVar2;
     }
-    if (uVar3 < uVar4) {
+    if (uVar1 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x329,
                          ASSERT_TYPE_ASSERT,"(historySize <= rewindData.rewindHistorySize)","%s");
     }
-    if (uVar4 != 0) {
-      if (pRVar2->currentRewind != pRVar2->rewindHistory[uVar4 - 1].rewind) {
+    if (uVar2 != 0) {
+      if (rewindData->currentRewind != rewindData->rewindHistory[uVar2 - 1].rewind) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x32f,
                            ASSERT_TYPE_ASSERT,
                            "(rewindData.currentRewind == rewindData.rewindHistory[historySize-1].rewind)"
                            ,"%s");
       }
-      if (uVar1 < pRVar2->lastExpectedOffset) {
-        uVar4 = DB_PatchMem_FindRewindBinary(pRVar2,uVar1);
+      if (currOffset < rewindData->lastExpectedOffset) {
+        uVar2 = DB_PatchMem_FindRewindBinary(rewindData,currOffset);
       }
       else {
-        uVar4 = pRVar2->currentRewind;
+        uVar2 = rewindData->currentRewind;
       }
-      if (uVar1 < uVar4) {
+      if (currOffset < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x33b,
                            ASSERT_TYPE_ASSERT,"(rewind <= currOffset)","%s");
       }
-      *param_2 = *param_2 - uVar4;
+      *streamOffsetPtr = *streamOffsetPtr - uVar2;
     }
   }
   return;
@@ -1161,18 +1171,18 @@ void __cdecl DB_PatchMem_AdjustOffsetForDiscards(uint param_1,uint *param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
+void __cdecl DB_PatchMem_TryDiscard(XAsset *asset)
 
 {
   XAssetType XVar1;
   bool bVar2;
+  uint removeEndOffset;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  int iVar8;
-  int *piVar9;
+  ulonglong uVar5;
+  uint streamIndex;
+  int iVar6;
+  int *piVar7;
   undefined1 auStackY_188 [32];
   int local_148;
   DB_PatchMem_RewindData *local_140;
@@ -1180,7 +1190,7 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (XAsset *)0x0) {
+  if (asset == (XAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x348,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
@@ -1191,25 +1201,25 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
       (bVar2 = Dvar_GetBool_Internal_DebugName
                          (DCONST_DVARBOOL_db_patchmem_preload,"db_patchmem_preload"), bVar2)))) {
     if (s_rewindPostload == false) {
-      uVar6 = (ulonglong)s_rewind.assets.stackPos;
+      uVar5 = (ulonglong)s_rewind.assets.stackPos;
       if (s_rewind.assets.stackPos < 2) {
-        if (s_rewind.assets.stack[uVar6].type != param_1->type) {
+        if (s_rewind.assets.stack[uVar5].type != asset->type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x361
                              ,ASSERT_TYPE_ASSERT,"(stackEntry.type == asset->type)","%s");
         }
-        if (s_rewind.data[uVar6 * 0xe + 0xc] != (RewindStreamData *)(param_1->header).physicsLibrary
-           ) {
+        if (s_rewind.data[uVar5 * 0xe + 0xc] != (RewindStreamData *)(asset->header).physicsLibrary)
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x362
                              ,ASSERT_TYPE_ASSERT,"(stackEntry.ptr == asset->header.data)","%s");
         }
-        if (s_rewind.assets.stack[uVar6].sharedPushCount != 0) {
+        if (s_rewind.assets.stack[uVar5].sharedPushCount != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x363
                              ,ASSERT_TYPE_ASSERT,"(stackEntry.sharedPushCount == 0)","%s");
         }
-        XVar1 = param_1->type;
+        XVar1 = asset->type;
         if (ASSET_TYPE_EDGE_LIST < XVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
@@ -1230,7 +1240,7 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
                              "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        if ((param_1->header).physicsLibrary == (PhysicsLibrary *)0x0) {
+        if ((asset->header).physicsLibrary == (PhysicsLibrary *)0x0) {
           if (XVar1 < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
@@ -1243,8 +1253,8 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
                              "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        Core_strcpy(local_138,0x100,((param_1->header).physicsLibrary)->name);
-        iVar8 = 0;
+        Core_strcpy(local_138,0x100,((asset->header).physicsLibrary)->name);
+        iVar6 = 0;
         local_148 = 0;
         if (s_rewind.assets.stackPos != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1252,62 +1262,64 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
                              ,ASSERT_TYPE_ASSERT,"(s_rewind.assets.stackPos == 0)","%s");
         }
         if (s_rewind.assets.allowedDiscardStackIndex == 0) {
-          uVar7 = 0;
+          streamIndex = 0;
           local_140 = &s_rewind;
-          piVar9 = (int *)((longlong)s_rewind.data + uVar6 * 0x70 + 0x94);
+          piVar7 = (int *)((longlong)s_rewind.data + uVar5 * 0x70 + 0x94);
           do {
-            if (2 < uVar7) {
-              uVar5 = piVar9[-0xb];
-              uVar3 = DB_PatchMem_GetExpectedOffset(uVar7);
-              if (uVar5 < uVar3) {
+            if (2 < streamIndex) {
+              uVar4 = piVar7[-0xb];
+              removeEndOffset = DB_PatchMem_GetExpectedOffset(streamIndex);
+              if (uVar4 < removeEndOffset) {
                 if (local_140->data[0] == (RewindStreamData *)0x0) {
-                  iVar8 = iVar8 + (uVar3 - uVar5);
+                  iVar6 = iVar6 + (removeEndOffset - uVar4);
                   bVar2 = Dvar_GetBool_Internal_DebugName
                                     (DCONST_DVARBOOL_db_patchmem_verbose,"db_patchmem_verbose");
                   if (bVar2) {
-                    DB_GetXAssetTypeName(param_1->type);
+                    DB_GetXAssetTypeName(asset->type);
                     Com_Printf(0x10,
                                "DB_PATCH_MEM: WARNING: Unable to reclaim %s,%s,%d - %dkb. We don\'t reclaim from this stream.\n"
                               );
                   }
                   s_rewind.failSizeUnsupportedStream =
-                       s_rewind.failSizeUnsupportedStream + (uVar3 - uVar5);
+                       s_rewind.failSizeUnsupportedStream + (removeEndOffset - uVar4);
                 }
-                else if (*piVar9 == -1) {
-                  iVar8 = iVar8 + (uVar3 - uVar5);
+                else if (*piVar7 == -1) {
+                  iVar6 = iVar6 + (removeEndOffset - uVar4);
                   bVar2 = Dvar_GetBool_Internal_DebugName
                                     (DCONST_DVARBOOL_db_patchmem_verbose,"db_patchmem_verbose");
                   if (bVar2) {
-                    DB_GetXAssetTypeName(param_1->type);
+                    DB_GetXAssetTypeName(asset->type);
                     Com_Printf(0x10,
                                "DB_PATCH_MEM: WARNING: Unable to reclaim %s,%s,%d - %dkb. Has some shared data in it.\n"
                               );
                   }
-                  s_rewind.failSizeSharedAsset = s_rewind.failSizeSharedAsset + (uVar3 - uVar5);
+                  s_rewind.failSizeSharedAsset =
+                       s_rewind.failSizeSharedAsset + (removeEndOffset - uVar4);
                 }
                 else {
-                  uVar4 = DB_PatchMem_GetActualOffset(uVar7);
-                  DB_PushStreamPos(uVar7);
-                  bVar2 = DB_PatchMem_RewindForAsset(uVar5,uVar3,param_1->type);
+                  uVar3 = DB_PatchMem_GetActualOffset(streamIndex);
+                  DB_PushStreamPos(streamIndex);
+                  bVar2 = DB_PatchMem_RewindForAsset(uVar4,removeEndOffset,asset->type);
                   if (!bVar2) {
-                    iVar8 = iVar8 + (uVar3 - uVar5);
-                    DB_GetXAssetTypeName(param_1->type);
+                    iVar6 = iVar6 + (removeEndOffset - uVar4);
+                    DB_GetXAssetTypeName(asset->type);
                     Com_Printf(0x10,
                                "DB_PATCH_MEM: WARNING: Unable to reclaim %s,%s,%d - %dkb. RewindStreamData::MAX_REWINDS needs increasing!\n"
                               );
-                    s_rewind.failSizeMaxRewinds = s_rewind.failSizeMaxRewinds + (uVar3 - uVar5);
+                    s_rewind.failSizeMaxRewinds =
+                         s_rewind.failSizeMaxRewinds + (removeEndOffset - uVar4);
                   }
                   DB_PopStreamPos();
-                  uVar5 = DB_PatchMem_GetActualOffset(uVar7);
-                  if (uVar4 < uVar5) {
+                  uVar4 = DB_PatchMem_GetActualOffset(streamIndex);
+                  if (uVar3 < uVar4) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp"
                                        ,0x3c4,ASSERT_TYPE_ASSERT,"(offsetAfter <= offsetBefore)",
                                        "%s");
                   }
-                  local_148 = local_148 + (uVar4 - uVar5);
-                  uVar5 = DB_PatchMem_GetExpectedOffset(uVar7);
-                  if (uVar3 != uVar5) {
+                  local_148 = local_148 + (uVar3 - uVar4);
+                  uVar4 = DB_PatchMem_GetExpectedOffset(streamIndex);
+                  if (removeEndOffset != uVar4) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp"
                                        ,0x3c8,ASSERT_TYPE_ASSERT,
@@ -1317,21 +1329,21 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
               }
             }
             local_140 = (DB_PatchMem_RewindData *)(local_140->data + 1);
-            uVar7 = uVar7 + 1;
-            piVar9 = piVar9 + 1;
-          } while ((int)uVar7 < 0xb);
+            streamIndex = streamIndex + 1;
+            piVar7 = piVar7 + 1;
+          } while ((int)streamIndex < 0xb);
           if ((local_148 != 0) &&
              (bVar2 = Dvar_GetBool_Internal_DebugName
                                 (DCONST_DVARBOOL_db_patchmem_verbose,"db_patchmem_verbose"), bVar2))
           {
-            DB_GetXAssetTypeName(param_1->type);
+            DB_GetXAssetTypeName(asset->type);
             Com_Printf(0x10,"DB_PATCH_MEM: Reclaimed %s,%s - %dkb\n");
           }
-          if ((iVar8 != 0) &&
+          if ((iVar6 != 0) &&
              (bVar2 = Dvar_GetBool_Internal_DebugName
                                 (DCONST_DVARBOOL_db_patchmem_verbose,"db_patchmem_verbose"), bVar2))
           {
-            DB_GetXAssetTypeName(param_1->type);
+            DB_GetXAssetTypeName(asset->type);
             Com_Printf(0x10,"DB_PATCH_MEM: Couldn\'t reclaim all/some of %s,%s - %dkb\n");
           }
         }
@@ -1339,7 +1351,7 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
           bVar2 = Dvar_GetBool_Internal_DebugName
                             (DCONST_DVARBOOL_db_patchmem_verbose,"db_patchmem_verbose");
           if (bVar2) {
-            DB_GetXAssetTypeName(param_1->type);
+            DB_GetXAssetTypeName(asset->type);
             Com_Printf(0x10,"DB_PATCH_MEM: WARNING: Unable to reclaim %s,%s. Is a parented asset\n")
             ;
           }
@@ -1361,16 +1373,16 @@ void __cdecl DB_PatchMem_TryDiscard(XAsset *param_1)
 
 // 14048F9C0  DB_PatchMem_GetStreamOffset  (database/db_patchmem.cpp:995)
 
-uint __cdecl DB_PatchMem_GetStreamOffset(uint param_1)
+uint __cdecl DB_PatchMem_GetStreamOffset(uint streamIndex)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = DB_PatchMem_GetActualOffset(param_1);
-  uVar2 = DB_PatchMem_GetRewindAddition(param_1);
-  if (10 < param_1) {
+  uVar1 = DB_PatchMem_GetActualOffset(streamIndex);
+  uVar2 = DB_PatchMem_GetRewindAddition(streamIndex);
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x59,
                        ASSERT_TYPE_ASSERT,
@@ -1379,12 +1391,12 @@ uint __cdecl DB_PatchMem_GetStreamOffset(uint param_1)
                        "streamIndex doesn\'t index ARRAY_COUNT( s_rewind.data )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_rewind.data[param_1] == (RewindStreamData *)0x0) {
+  if (s_rewind.data[streamIndex] == (RewindStreamData *)0x0) {
     uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                      (g_streamPosGlob.archiveBlocks.blocks[param_1].size);
+                      (g_streamPosGlob.archiveBlocks.blocks[streamIndex].size);
   }
   else {
-    uVar3 = s_rewind.data[param_1]->streamSizeCheck;
+    uVar3 = s_rewind.data[streamIndex]->streamSizeCheck;
   }
   if (uVar3 < uVar1 + uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1565,7 +1577,7 @@ void __cdecl DB_PatchMem_UpdateForPostload(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global g_streamPosGlob 14c89a3a0 HighGlobal uint (4)
 
-void __cdecl DB_PatchMem_ValidatePostloadStream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl DB_PatchMem_ValidatePostloadStream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
   uint *puVar1;
@@ -1574,7 +1586,7 @@ void __cdecl DB_PatchMem_ValidatePostloadStream(DBStreamStart param_1,void *para
   uint uVar4;
   
   uVar4 = 0;
-  if (param_1 == (param_2 != g_streamPosGlob.pos)) {
+  if (streamStart == (ptr != g_streamPosGlob.pos)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,
@@ -1582,8 +1594,8 @@ void __cdecl DB_PatchMem_ValidatePostloadStream(DBStreamStart param_1,void *para
                        ,"%s");
   }
   if (g_streamPosGlob.posIndex < 0xb) {
-    if (param_1 == NotAtStart) {
-      if (param_2 != g_streamPosGlob.pos) {
+    if (streamStart == NotAtStart) {
+      if (ptr != g_streamPosGlob.pos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x473,
                            ASSERT_TYPE_ASSERT,"(ptr == curStreamPosPtr)","%s");
@@ -1621,7 +1633,7 @@ void __cdecl DB_PatchMem_ValidatePostloadStream(DBStreamStart param_1,void *para
 // 14048F8F0  DB_PatchMem_GetRewindDataCopy  (database/db_patchmem.cpp:1169)
 // global s_rewind 148d79f10 HighGlobal uint (4)
 
-void __cdecl DB_PatchMem_GetRewindDataCopy(DB_PatchMem_RewindData *param_1)
+void __cdecl DB_PatchMem_GetRewindDataCopy(DB_PatchMem_RewindData *rewindData)
 
 {
   if (s_rewind.assets.sharedDataPushCount != 0) {
@@ -1634,7 +1646,7 @@ void __cdecl DB_PatchMem_GetRewindDataCopy(DB_PatchMem_RewindData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x494,
                        ASSERT_TYPE_ASSERT,"(s_rewind.assets.stackPos == 0)","%s");
   }
-  memcpy(param_1,&s_rewind,0x241d0);
+  memcpy(rewindData,&s_rewind,0x241d0);
   return;
 }
 
@@ -1642,10 +1654,10 @@ void __cdecl DB_PatchMem_GetRewindDataCopy(DB_PatchMem_RewindData *param_1)
 // 140490D90  DB_PatchMem_SetRewindDataFromCopy  (database/db_patchmem.cpp:1181)
 // global s_rewind 148d79f10 HighGlobal uint (4)
 
-void __cdecl DB_PatchMem_SetRewindDataFromCopy(DB_PatchMem_RewindData *param_1)
+void __cdecl DB_PatchMem_SetRewindDataFromCopy(DB_PatchMem_RewindData *rewindData)
 
 {
-  memcpy(&s_rewind,param_1,0x241d0);
+  memcpy(&s_rewind,rewindData,0x241d0);
   if (s_rewind.assets.sharedDataPushCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x4a2,
@@ -1663,17 +1675,17 @@ void __cdecl DB_PatchMem_SetRewindDataFromCopy(DB_PatchMem_RewindData *param_1)
 // 14048FF40  DB_PatchMem_PushAsset  (database/db_patchmem.cpp:1193)
 // global s_rewind 148d79f08 HighGlobal uint (4)
 
-void __cdecl DB_PatchMem_PushAsset(int param_1,void *param_2)
+void __cdecl DB_PatchMem_PushAsset(int type,void *data)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   ulonglong uVar4;
-  uint uVar5;
-  DB_PatchMem_RewindData *pDVar6;
-  undefined4 *puVar7;
-  ulong64 *puVar8;
+  uint streamIndex;
+  DB_PatchMem_RewindData *pDVar5;
+  undefined4 *puVar6;
+  ulong64 *puVar7;
   
   uVar4 = (ulonglong)s_rewind.assets.stackPos;
   if (1 < s_rewind.assets.stackPos) {
@@ -1685,15 +1697,15 @@ void __cdecl DB_PatchMem_PushAsset(int param_1,void *param_2)
                        "s_rewind.assets.stackPos doesn\'t index ARRAY_COUNT( s_rewind.assets.stack )\n\t%i not in [0, %i)"
                       );
   }
-  puVar8 = &g_streamPosGlob.archiveBlocks.blocks[0].size;
-  pDVar6 = &s_rewind;
-  s_rewind.data[uVar4 * 0xe + 0xc] = param_2;
-  puVar7 = (undefined4 *)((longlong)s_rewind.data + uVar4 * 0x70 + 0x94);
-  s_rewind.assets.stack[uVar4].type = param_1;
-  uVar5 = 0;
+  puVar7 = &g_streamPosGlob.archiveBlocks.blocks[0].size;
+  pDVar5 = &s_rewind;
+  s_rewind.data[uVar4 * 0xe + 0xc] = data;
+  puVar6 = (undefined4 *)((longlong)s_rewind.data + uVar4 * 0x70 + 0x94);
+  s_rewind.assets.stack[uVar4].type = type;
+  streamIndex = 0;
   while( true ) {
-    uVar1 = DB_PatchMem_GetActualOffset(uVar5);
-    if (10 < uVar5) {
+    uVar1 = DB_PatchMem_GetActualOffset(streamIndex);
+    if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x4a,
                          ASSERT_TYPE_ASSERT,
@@ -1702,18 +1714,18 @@ void __cdecl DB_PatchMem_PushAsset(int param_1,void *param_2)
                          "streamIndex doesn\'t index ARRAY_COUNT( s_rewind.data )\n\t%i not in [0, %i)"
                         );
     }
-    if (pDVar6->data[0] == (RewindStreamData *)0x0) {
+    if (pDVar5->data[0] == (RewindStreamData *)0x0) {
       uVar2 = 0;
     }
     else {
-      uVar2 = pDVar6->data[0]->currentRewind;
+      uVar2 = pDVar5->data[0]->currentRewind;
     }
-    if (10 < uVar5) break;
-    if (pDVar6->data[0] == (RewindStreamData *)0x0) {
-      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(*puVar8);
+    if (10 < streamIndex) break;
+    if (pDVar5->data[0] == (RewindStreamData *)0x0) {
+      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(*puVar7);
     }
     else {
-      uVar3 = pDVar6->data[0]->streamSizeCheck;
+      uVar3 = pDVar5->data[0]->streamSizeCheck;
     }
     if (uVar3 < uVar1 + uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1721,13 +1733,13 @@ void __cdecl DB_PatchMem_PushAsset(int param_1,void *param_2)
                          ASSERT_TYPE_ASSERT,
                          "(expectedOffset <= DB_PatchMem_GetStreamSize( streamIndex ))","%s");
     }
-    puVar7[-0xb] = uVar1 + uVar2;
-    uVar5 = uVar5 + 1;
-    *puVar7 = 0;
-    pDVar6 = (DB_PatchMem_RewindData *)(pDVar6->data + 1);
-    puVar7 = puVar7 + 1;
-    puVar8 = puVar8 + 2;
-    if (10 < (int)uVar5) {
+    puVar6[-0xb] = uVar1 + uVar2;
+    streamIndex = streamIndex + 1;
+    *puVar6 = 0;
+    pDVar5 = (DB_PatchMem_RewindData *)(pDVar5->data + 1);
+    puVar6 = puVar6 + 1;
+    puVar7 = puVar7 + 2;
+    if (10 < (int)streamIndex) {
       s_rewind.assets.stack[uVar4].sharedPushCount = 0;
       s_rewind.assets.allowedDiscardStackIndex = s_rewind.assets.stackPos;
       s_rewind.assets.stackPos = s_rewind.assets.stackPos + 1;
@@ -1779,16 +1791,16 @@ void __cdecl DB_PatchMem_PopAsset(void)
 // global s_rewind unique:100001f9 HighGlobal int (4)
 // global s_rewind unique:100001fd HighGlobal void * (8)
 
-void __cdecl DB_PatchMem_PostLoad_PushAsset(int param_1,void *param_2)
+void __cdecl DB_PatchMem_PostLoad_PushAsset(int type,void *data)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
-  DB_PatchMem_RewindData *pDVar5;
-  uint *puVar6;
-  ulong64 *puVar7;
+  uint streamIndex;
+  DB_PatchMem_RewindData *pDVar4;
+  uint *puVar5;
+  ulong64 *puVar6;
   
   if (1 < s_rewind.assets.stackPos) {
                     /* WARNING: Subroutine does not return */
@@ -1800,15 +1812,15 @@ void __cdecl DB_PatchMem_PostLoad_PushAsset(int param_1,void *param_2)
                       );
   }
   if (s_rewind.assets.stackPos == 0) {
-    puVar6 = s_rewind.assets.stack[0].startPos;
-    puVar7 = &g_streamPosGlob.archiveBlocks.blocks[0].size;
-    pDVar5 = &s_rewind;
-    uVar4 = 0;
-    s_rewind.assets.stack[0].type = param_1;
-    s_rewind.assets.stack[0].ptr = param_2;
+    puVar5 = s_rewind.assets.stack[0].startPos;
+    puVar6 = &g_streamPosGlob.archiveBlocks.blocks[0].size;
+    pDVar4 = &s_rewind;
+    streamIndex = 0;
+    s_rewind.assets.stack[0].type = type;
+    s_rewind.assets.stack[0].ptr = data;
     while( true ) {
-      uVar1 = DB_PatchMem_GetActualOffset(uVar4);
-      if (10 < uVar4) {
+      uVar1 = DB_PatchMem_GetActualOffset(streamIndex);
+      if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x4a,
                            ASSERT_TYPE_ASSERT,
@@ -1818,15 +1830,15 @@ void __cdecl DB_PatchMem_PostLoad_PushAsset(int param_1,void *param_2)
                           );
       }
       uVar2 = 0;
-      if (pDVar5->data[0] != (RewindStreamData *)0x0) {
-        uVar2 = pDVar5->data[0]->currentRewind;
+      if (pDVar4->data[0] != (RewindStreamData *)0x0) {
+        uVar2 = pDVar4->data[0]->currentRewind;
       }
-      if (10 < uVar4) break;
-      if (pDVar5->data[0] == (RewindStreamData *)0x0) {
-        uVar3 = truncate_cast<unsigned_int,unsigned___int64>(*puVar7);
+      if (10 < streamIndex) break;
+      if (pDVar4->data[0] == (RewindStreamData *)0x0) {
+        uVar3 = truncate_cast<unsigned_int,unsigned___int64>(*puVar6);
       }
       else {
-        uVar3 = pDVar5->data[0]->streamSizeCheck;
+        uVar3 = pDVar4->data[0]->streamSizeCheck;
       }
       if (uVar3 < uVar1 + uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1834,12 +1846,12 @@ void __cdecl DB_PatchMem_PostLoad_PushAsset(int param_1,void *param_2)
                            ASSERT_TYPE_ASSERT,
                            "(expectedOffset <= DB_PatchMem_GetStreamSize( streamIndex ))","%s");
       }
-      *puVar6 = uVar1 + uVar2;
-      uVar4 = uVar4 + 1;
-      puVar6 = puVar6 + 1;
-      pDVar5 = (DB_PatchMem_RewindData *)(pDVar5->data + 1);
-      puVar7 = puVar7 + 2;
-      if (10 < (int)uVar4) {
+      *puVar5 = uVar1 + uVar2;
+      streamIndex = streamIndex + 1;
+      puVar5 = puVar5 + 1;
+      pDVar4 = (DB_PatchMem_RewindData *)(pDVar4->data + 1);
+      puVar6 = puVar6 + 2;
+      if (10 < (int)streamIndex) {
         s_rewind.assets.stackPos = s_rewind.assets.stackPos + 1;
         return;
       }
@@ -1860,10 +1872,10 @@ void __cdecl DB_PatchMem_PostLoad_PushAsset(int param_1,void *param_2)
 // 14048F350  DB_PatchMem_GetAssetRelativePointerOffset  (database/db_patchmem.cpp:1252)
 // global s_rewind 148d79f08 HighGlobal uint (4)
 
-uint __cdecl DB_PatchMem_GetAssetRelativePointerOffset(uint param_1)
+uint __cdecl DB_PatchMem_GetAssetRelativePointerOffset(uint streamIndex)
 
 {
-  if (10 < param_1) {
+  if (10 < streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_patchmem.cpp",0x4e5,
                        ASSERT_TYPE_ASSERT,
@@ -1882,7 +1894,7 @@ uint __cdecl DB_PatchMem_GetAssetRelativePointerOffset(uint param_1)
                        ASSERT_TYPE_ASSERT,"(s_rewind.assets.stackPos <= ASSET_STACKINDEX_MAXCOUNT)",
                        "%s");
   }
-  return *(uint *)((longlong)s_rewind.data + (ulonglong)param_1 * 4 + 0x68);
+  return *(uint *)((longlong)s_rewind.data + (ulonglong)streamIndex * 4 + 0x68);
 }
 
 
@@ -1896,7 +1908,7 @@ void __cdecl DB_PushSharedData(void)
   int iVar2;
   ulonglong uVar3;
   uint *puVar4;
-  uint uVar5;
+  uint streamIndex;
   
   s_rewind.assets.sharedDataPushCount = s_rewind.assets.sharedDataPushCount + 1;
   if (s_rewind.assets.stackPos != 0) {
@@ -1913,15 +1925,15 @@ void __cdecl DB_PushSharedData(void)
     iVar2 = s_rewind.assets.stack[uVar3].sharedPushCount;
     if (iVar2 == 0) {
       puVar4 = (uint *)((longlong)s_rewind.data + uVar3 * 0x70 + 0x94);
-      uVar5 = 0;
+      streamIndex = 0;
       do {
         if (*puVar4 != 0xffffffff) {
-          uVar1 = DB_PatchMem_GetExpectedOffset(uVar5);
+          uVar1 = DB_PatchMem_GetExpectedOffset(streamIndex);
           *puVar4 = uVar1;
         }
-        uVar5 = uVar5 + 1;
+        streamIndex = streamIndex + 1;
         puVar4 = puVar4 + 1;
-      } while ((int)uVar5 < 0xb);
+      } while ((int)streamIndex < 0xb);
       iVar2 = s_rewind.assets.stack[uVar3].sharedPushCount;
     }
     s_rewind.assets.stack[uVar3].sharedPushCount = iVar2 + 1;
@@ -1940,7 +1952,7 @@ void __cdecl DB_PopSharedData(void)
   uint uVar2;
   ulonglong uVar3;
   uint *puVar4;
-  uint uVar5;
+  uint streamIndex;
   
   if (s_rewind.assets.sharedDataPushCount == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1967,16 +1979,16 @@ void __cdecl DB_PopSharedData(void)
     piVar1 = &s_rewind.assets.stack[uVar3].sharedPushCount;
     *piVar1 = *piVar1 + -1;
     if (*piVar1 == 0) {
-      uVar5 = 0;
+      streamIndex = 0;
       puVar4 = (uint *)((longlong)s_rewind.data + uVar3 * 0x70 + 0x94);
       do {
         if ((*puVar4 != 0xffffffff) &&
-           (uVar2 = DB_PatchMem_GetExpectedOffset(uVar5), *puVar4 < uVar2)) {
+           (uVar2 = DB_PatchMem_GetExpectedOffset(streamIndex), *puVar4 < uVar2)) {
           *puVar4 = 0xffffffff;
         }
-        uVar5 = uVar5 + 1;
+        streamIndex = streamIndex + 1;
         puVar4 = puVar4 + 1;
-      } while ((int)uVar5 < 0xb);
+      } while ((int)streamIndex < 0xb);
     }
   }
   return;

@@ -31,10 +31,10 @@ hkpStiffSpringConstraintData::hkpStiffSpringConstraintData(hkpStiffSpringConstra
 
 void __thiscall
 hkpStiffSpringConstraintData::getConstraintInfo
-          (hkpStiffSpringConstraintData *this,ConstraintInfo *param_1)
+          (hkpStiffSpringConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x60,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x60,infoOut);
   return;
 }
 
@@ -43,11 +43,11 @@ hkpStiffSpringConstraintData::getConstraintInfo
 
 void __thiscall
 hkpStiffSpringConstraintData::getRuntimeInfo
-          (hkpStiffSpringConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpStiffSpringConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = (uint)(param_1.m_bool != '\0');
-  param_2->m_sizeOfExternalRuntime = -(uint)(param_1.m_bool != '\0') & 8;
+  infoOut->m_numSolverResults = (uint)(wantRuntime.m_bool != '\0');
+  infoOut->m_sizeOfExternalRuntime = -(uint)(wantRuntime.m_bool != '\0') & 8;
   return;
 }
 
@@ -87,8 +87,8 @@ int __thiscall hkpStiffSpringConstraintData::getType(hkpStiffSpringConstraintDat
 
 void __thiscall
 hkpStiffSpringConstraintData::getAppliedLinearImpulse
-          (hkpStiffSpringConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpStiffSpringConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -109,9 +109,9 @@ hkpStiffSpringConstraintData::getAppliedLinearImpulse
   
   local_58 = __security_cookie ^ (ulonglong)auStack_98;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&local_68,param_1,&(this->m_atoms).m_pivots.m_translationA);
+            ((hkVector4f *)&local_68,worldFromBodyA,&(this->m_atoms).m_pivots.m_translationA);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&local_78,param_2,&(this->m_atoms).m_pivots.m_translationB);
+            ((hkVector4f *)&local_78,worldFromBodyB,&(this->m_atoms).m_pivots.m_translationB);
   auVar3 = vsubps_avx((undefined1  [16])local_78,(undefined1  [16])local_68);
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
@@ -137,12 +137,12 @@ hkpStiffSpringConstraintData::getAppliedLinearImpulse
                  auVar3._8_4_;
   auVar7._12_4_ =
        (float)(~auVar1._12_4_ & (uint)(auVar2._12_4_ * fVar11 * (float)0x3f000000)) * auVar3._12_4_;
-  fVar8 = *(float *)param_3;
+  fVar8 = *(float *)runtimeIn;
   auVar1 = vblendvps_avx(auVar3,auVar7,auVar4);
-  (param_4->m_quad).m128_f32[0] = auVar1._0_4_ * fVar8;
-  (param_4->m_quad).m128_f32[1] = auVar1._4_4_ * fVar8;
-  (param_4->m_quad).m128_f32[2] = auVar1._8_4_ * fVar8;
-  (param_4->m_quad).m128_f32[3] = auVar1._12_4_ * fVar8;
+  (impulseOut->m_quad).m128_f32[0] = auVar1._0_4_ * fVar8;
+  (impulseOut->m_quad).m128_f32[1] = auVar1._4_4_ * fVar8;
+  (impulseOut->m_quad).m128_f32[2] = auVar1._8_4_ * fVar8;
+  (impulseOut->m_quad).m128_f32[3] = auVar1._12_4_ * fVar8;
   return;
 }
 
@@ -151,8 +151,8 @@ hkpStiffSpringConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpStiffSpringConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpStiffSpringConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2
-          )
+          (hkpStiffSpringConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -161,12 +161,12 @@ hkpStiffSpringConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_spring,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_spring,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   return;
 }

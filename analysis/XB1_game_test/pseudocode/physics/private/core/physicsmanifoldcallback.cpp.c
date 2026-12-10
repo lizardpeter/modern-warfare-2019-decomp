@@ -6,7 +6,7 @@
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Physics_ManifoldCallback_InitForWorld(Physics_WorldId param_1)
+void __cdecl Physics_ManifoldCallback_InitForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -18,7 +18,7 @@ void __cdecl Physics_ManifoldCallback_InitForWorld(Physics_WorldId param_1)
   Pair *pPVar5;
   longlong lVar6;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 !=
       (hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -62,7 +62,7 @@ void __cdecl Physics_ManifoldCallback_InitForWorld(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl Physics_ManifoldCallback_ShutdownForWorld(Physics_WorldId param_1)
+void __cdecl Physics_ManifoldCallback_ShutdownForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -72,7 +72,7 @@ void __cdecl Physics_ManifoldCallback_ShutdownForWorld(Physics_WorldId param_1)
   hkMemoryAllocator *phVar3;
   hkMemoryRouter *phVar4;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 ==
       (hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -105,21 +105,21 @@ void __cdecl Physics_ManifoldCallback_ShutdownForWorld(Physics_WorldId param_1)
 
 void __cdecl
 Physics_ManifoldCallback_RegisterBody
-          (Physics_WorldId param_1,uint param_2,
-          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *param_3)
+          (Physics_WorldId worldId,uint bodyId,
+          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *callback)
 
 {
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsmanifoldcallback.cpp"
                        ,0x29,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )","%s");
   }
-  if (param_3 == (_func___cdecl_void_Physics_ManifoldCallback_Data_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_Physics_ManifoldCallback_Data_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsmanifoldcallback.cpp"
                        ,0x2a,ASSERT_TYPE_ASSERT,"( callback )","%s");
   }
-  HavokPhysics_ManifoldCallback_RegisterBody(param_1,(hknpBodyId)param_2,param_3);
+  HavokPhysics_ManifoldCallback_RegisterBody(worldId,(hknpBodyId)bodyId,callback);
   return;
 }
 
@@ -130,109 +130,114 @@ Physics_ManifoldCallback_RegisterBody
 
 void __cdecl
 Physics_ManifoldCallback_UnregisterBody
-          (Physics_WorldId param_1,uint param_2,
-          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *param_3,bool param_4)
+          (Physics_WorldId worldId,uint bodyId,
+          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *callback,bool allowCantFind)
 
 {
-  if ((param_2 & 0xffffff) == 0xffffff) {
+  if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsmanifoldcallback.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )","%s");
   }
-  if (param_3 == (_func___cdecl_void_Physics_ManifoldCallback_Data_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_Physics_ManifoldCallback_Data_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsmanifoldcallback.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,"( callback )","%s");
   }
-  HavokPhysics_ManifoldCallback_UnregisterBody(param_1,(hknpBodyId)param_2,param_3,param_4);
+  HavokPhysics_ManifoldCallback_UnregisterBody(worldId,(hknpBodyId)bodyId,callback,allowCantFind);
   return;
 }
 
 
 // 140EDC2A0  Physics_ManifoldCache_GetFriction  (physics/private/core/physicsmanifoldcallback.cpp:63)
 
-float __cdecl Physics_ManifoldCache_GetFriction(Physics_ManifoldCache *param_1)
+float __cdecl Physics_ManifoldCache_GetFriction(Physics_ManifoldCache *manifoldCache)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xbe,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  return (float)((int)*(short *)((longlong)param_1->m_cache + 0x34) << 0x10);
+  return (float)((int)*(short *)((longlong)manifoldCache->m_cache + 0x34) << 0x10);
 }
 
 
 // 140EDC2D0  Physics_ManifoldCache_SetFriction  (physics/private/core/physicsmanifoldcallback.cpp:73)
 
-void __cdecl Physics_ManifoldCache_SetFriction(Physics_ManifoldCache *param_1,float param_2)
+void __cdecl Physics_ManifoldCache_SetFriction(Physics_ManifoldCache *manifoldCache,float friction)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xc6,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  *(short *)((longlong)param_1->m_cache + 0x34) = (short)((uint)(param_2 * 1.0039062) >> 0x10);
+  *(short *)((longlong)manifoldCache->m_cache + 0x34) =
+       (short)((uint)(friction * 1.0039062) >> 0x10);
   return;
 }
 
 
 // 140EDC2C0  Physics_ManifoldCache_GetStaticFrictionExtra  (physics/private/core/physicsmanifoldcallback.cpp:81)
 
-float __cdecl Physics_ManifoldCache_GetStaticFrictionExtra(Physics_ManifoldCache *param_1)
+float __cdecl Physics_ManifoldCache_GetStaticFrictionExtra(Physics_ManifoldCache *manifoldCache)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xce,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  return (float)((int)*(short *)((longlong)param_1->m_cache + 0x36) << 0x10);
+  return (float)((int)*(short *)((longlong)manifoldCache->m_cache + 0x36) << 0x10);
 }
 
 
 // 140EDC2F0  Physics_ManifoldCache_SetStaticFrictionExtra  (physics/private/core/physicsmanifoldcallback.cpp:91)
 
 void __cdecl
-Physics_ManifoldCache_SetStaticFrictionExtra(Physics_ManifoldCache *param_1,float param_2)
+Physics_ManifoldCache_SetStaticFrictionExtra
+          (Physics_ManifoldCache *manifoldCache,float staticFrictionExtra)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  *(short *)((longlong)param_1->m_cache + 0x36) = (short)((uint)(param_2 * 1.0039062) >> 0x10);
+  *(short *)((longlong)manifoldCache->m_cache + 0x36) =
+       (short)((uint)(staticFrictionExtra * 1.0039062) >> 0x10);
   return;
 }
 
 
 // 140EDC2B0  Physics_ManifoldCache_GetRestitution  (physics/private/core/physicsmanifoldcallback.cpp:99)
 
-float __cdecl Physics_ManifoldCache_GetRestitution(Physics_ManifoldCache *param_1)
+float __cdecl Physics_ManifoldCache_GetRestitution(Physics_ManifoldCache *manifoldCache)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xde,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  return (float)((int)*(short *)((longlong)param_1->m_cache + 0x38) << 0x10);
+  return (float)((int)*(short *)((longlong)manifoldCache->m_cache + 0x38) << 0x10);
 }
 
 
 // 140EDC2E0  Physics_ManifoldCache_SetRestitution  (physics/private/core/physicsmanifoldcallback.cpp:109)
 
-void __cdecl Physics_ManifoldCache_SetRestitution(Physics_ManifoldCache *param_1,float param_2)
+void __cdecl
+Physics_ManifoldCache_SetRestitution(Physics_ManifoldCache *manifoldCache,float restitution)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xe6,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  *(short *)((longlong)param_1->m_cache + 0x38) = (short)((uint)(param_2 * 1.0039062) >> 0x10);
+  *(short *)((longlong)manifoldCache->m_cache + 0x38) =
+       (short)((uint)(restitution * 1.0039062) >> 0x10);
   return;
 }
 

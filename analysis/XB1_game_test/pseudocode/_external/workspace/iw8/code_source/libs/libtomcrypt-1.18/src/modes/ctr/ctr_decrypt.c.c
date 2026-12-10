@@ -2,7 +2,7 @@
 
 // 14379E1E0  ctr_decrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/modes/ctr/ctr_decrypt.c:27)
 
-int __cdecl ctr_decrypt(uchar *param_1,uchar *param_2,ulong param_3,symmetric_CTR *param_4)
+int __cdecl ctr_decrypt(uchar *ct,uchar *pt,ulong len,symmetric_CTR *ctr)
 
 {
   int iVar1;
@@ -14,92 +14,91 @@ int __cdecl ctr_decrypt(uchar *param_1,uchar *param_2,ulong param_3,symmetric_CT
   uint uVar7;
   ulonglong uVar8;
   
-  uVar8 = (ulonglong)param_3;
-  iVar1 = cipher_is_valid(param_4->cipher);
+  uVar8 = (ulonglong)len;
+  iVar1 = cipher_is_valid(ctr->cipher);
   if (iVar1 == 0) {
-    uVar4 = param_4->blocklen;
-    if (((0x7f < uVar4 - 1) || (0x80 < (uint)param_4->padlen)) || ((uVar4 & 7) != 0)) {
+    uVar4 = ctr->blocklen;
+    if (((0x7f < uVar4 - 1) || (0x80 < (uint)ctr->padlen)) || ((uVar4 & 7) != 0)) {
       return 0x10;
     }
-    if (((param_4->padlen == uVar4) &&
-        (cipher_descriptor[param_4->cipher].accel_ctr_encrypt !=
+    if (((ctr->padlen == uVar4) &&
+        (cipher_descriptor[ctr->cipher].accel_ctr_encrypt !=
          (_func___cdecl_int_uchar_ptr_uchar_ptr_ulong_uchar_ptr_int_Symmetric_key_ptr *)0x0)) &&
-       (uVar4 <= param_3)) {
-      iVar1 = (*cipher_descriptor[param_4->cipher].accel_ctr_encrypt)
-                        (param_1,param_2,param_3 / uVar4,param_4->ctr,param_4->mode,&param_4->key);
+       (uVar4 <= len)) {
+      iVar1 = (*cipher_descriptor[ctr->cipher].accel_ctr_encrypt)
+                        (ct,pt,len / uVar4,ctr->ctr,ctr->mode,&ctr->key);
       if (iVar1 != 0) {
         return iVar1;
       }
-      uVar8 = uVar8 % (ulonglong)(uint)param_4->blocklen;
+      uVar8 = uVar8 % (ulonglong)(uint)ctr->blocklen;
     }
     if ((int)uVar8 != 0) {
-      uVar4 = param_4->padlen;
+      uVar4 = ctr->padlen;
       do {
-        uVar3 = param_4->blocklen;
+        uVar3 = ctr->blocklen;
         uVar7 = (uint)uVar8;
         if (uVar4 == uVar3) {
-          if (param_4->mode == 0) {
+          if (ctr->mode == 0) {
             iVar1 = 0;
-            if (0 < param_4->ctrlen) {
-              puVar2 = param_4->ctr;
+            if (0 < ctr->ctrlen) {
+              puVar2 = ctr->ctr;
               do {
                 *puVar2 = *puVar2 + '\x01';
                 if (*puVar2 != '\0') break;
                 iVar1 = iVar1 + 1;
                 puVar2 = puVar2 + 1;
-              } while (iVar1 < param_4->ctrlen);
+              } while (iVar1 < ctr->ctrlen);
             }
           }
           else {
             iVar1 = uVar3 - 1;
-            if (param_4->ctrlen < (int)uVar3) {
-              puVar2 = param_4->ctr + iVar1;
+            if (ctr->ctrlen < (int)uVar3) {
+              puVar2 = ctr->ctr + iVar1;
               do {
                 *puVar2 = *puVar2 + '\x01';
                 if (*puVar2 != '\0') break;
                 iVar1 = iVar1 + -1;
                 puVar2 = puVar2 + -1;
-              } while (param_4->ctrlen <= iVar1);
+              } while (ctr->ctrlen <= iVar1);
             }
           }
-          iVar1 = (*cipher_descriptor[param_4->cipher].ecb_encrypt)
-                            (param_4->ctr,param_4->pad,&param_4->key);
+          iVar1 = (*cipher_descriptor[ctr->cipher].ecb_encrypt)(ctr->ctr,ctr->pad,&ctr->key);
           if (iVar1 != 0) {
             return iVar1;
           }
-          uVar3 = param_4->blocklen;
-          param_4->padlen = 0;
+          uVar3 = ctr->blocklen;
+          ctr->padlen = 0;
 LAB_1437ab708:
           uVar4 = 0;
           if (uVar7 < uVar3) goto LAB_1437ab769;
           iVar1 = 0;
           if (0 < (int)uVar3) {
-            puVar5 = (ulonglong *)param_1;
+            puVar5 = (ulonglong *)ct;
             do {
               iVar1 = iVar1 + 8;
-              *(ulonglong *)(((longlong)param_2 - (longlong)param_1) + (longlong)puVar5) =
-                   *(ulonglong *)((longlong)param_4 + (0x94 - (longlong)param_1) + (longlong)puVar5)
-                   ^ *puVar5;
+              *(ulonglong *)(((longlong)pt - (longlong)ct) + (longlong)puVar5) =
+                   *(ulonglong *)((longlong)ctr + (0x94 - (longlong)ct) + (longlong)puVar5) ^
+                   *puVar5;
               puVar5 = puVar5 + 1;
-              uVar3 = param_4->blocklen;
+              uVar3 = ctr->blocklen;
             } while (iVar1 < (int)uVar3);
           }
           uVar7 = uVar7 - uVar3;
-          param_4->padlen = uVar3;
+          ctr->padlen = uVar3;
           lVar6 = (longlong)(int)uVar3;
         }
         else {
           if (uVar4 == 0) goto LAB_1437ab708;
 LAB_1437ab769:
-          *param_2 = param_4->pad[(int)uVar4] ^ (byte)*(ulonglong *)param_1;
+          *pt = ctr->pad[(int)uVar4] ^ (byte)*(ulonglong *)ct;
           lVar6 = 1;
-          param_4->padlen = param_4->padlen + 1;
-          uVar3 = param_4->padlen;
+          ctr->padlen = ctr->padlen + 1;
+          uVar3 = ctr->padlen;
           uVar7 = uVar7 - 1;
         }
         uVar8 = (ulonglong)uVar7;
-        param_2 = param_2 + lVar6;
-        param_1 = (uchar *)((longlong)param_1 + lVar6);
+        pt = pt + lVar6;
+        ct = (uchar *)((longlong)ct + lVar6);
         uVar4 = uVar3;
       } while (uVar7 != 0);
     }

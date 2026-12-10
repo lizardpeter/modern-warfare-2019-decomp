@@ -45,19 +45,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Spawner_Init(bool param_1)
+void __cdecl G_Spawner_Init(bool useLoadedScripts)
 
 {
   bool bVar1;
   scr_string_t sVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
-  uint uVar5;
-  Spawner *pSVar6;
-  scr_string_t **ppsVar7;
-  spawner_field_t *psVar8;
-  uint uVar9;
-  uint uVar10;
+  scrContext_t *scrContext;
+  char *pcVar3;
+  uint uVar4;
+  Spawner *pSVar5;
+  scr_string_t **ppsVar6;
+  spawner_field_t *psVar7;
+  uint index;
+  uint offset;
   ScriptCodePos_u_0 local_res10;
   scrContext_t *local_res18;
   
@@ -66,66 +66,67 @@ void __cdecl G_Spawner_Init(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(cm.mapEnts->spawners.spawnerCount <= ( 512 ))","%s");
   }
-  psVar3 = ScriptContext_Server();
-  local_res18 = psVar3;
-  local_res10 = (ScriptCodePos_u_0)ScriptContext_GetVarUsageScriptCodePos(psVar3);
-  pcVar4 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res10);
-  if (pcVar4 != (char *)0x0) {
+  scrContext = ScriptContext_Server();
+  local_res18 = scrContext;
+  local_res10 = (ScriptCodePos_u_0)ScriptContext_GetVarUsageScriptCodePos(scrContext);
+  pcVar3 = ScriptCodePos::GetVarUsagePos((ScriptCodePos *)&local_res10);
+  if (pcVar3 != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"( varUsageCodePos.GetVarUsagePos() == nullptr )","%s");
   }
-  ScriptContext_SetVarUsagePos(psVar3,"<script allocate spawners>");
-  uVar10 = 0;
-  uVar9 = 0;
+  ScriptContext_SetVarUsagePos(scrContext,"<script allocate spawners>");
+  offset = 0;
+  index = 0;
   if (((cm.mapEnts)->spawners).spawnerCount == 0) {
 LAB_140dda1da:
-    if (!param_1) {
-      psVar8 = s_spawnerFields;
+    if (!useLoadedScripts) {
+      psVar7 = s_spawnerFields;
       do {
-        Scr_AddClassField(psVar3,ENTITY_CLASS_SPAWNER,*psVar8->name,psVar8->canonicalString,uVar10);
-        uVar10 = uVar10 + 1;
-        psVar8 = psVar8 + 1;
-      } while (uVar10 < 4);
+        Scr_AddClassField(scrContext,ENTITY_CLASS_SPAWNER,*psVar7->name,psVar7->canonicalString,
+                          offset);
+        offset = offset + 1;
+        psVar7 = psVar7 + 1;
+      } while (offset < 4);
     }
-    ScriptContext_SetVarUsagePos(psVar3,(char *)0x0);
+    ScriptContext_SetVarUsagePos(scrContext,(char *)0x0);
     return;
   }
 LAB_140dda011:
-  sVar2 = G_Spawner_GetFieldValue(uVar9,scr_const.count);
+  sVar2 = G_Spawner_GetFieldValue(index,scr_const.count);
   if (sVar2 != 0) {
-    pcVar4 = SL_ConvertToString(sVar2);
-    atoi(pcVar4);
+    pcVar3 = SL_ConvertToString(sVar2);
+    atoi(pcVar3);
   }
-  pSVar6 = ((cm.mapEnts)->spawners).spanwerList;
-  s_spawnerData[uVar9].number = uVar9;
-  pSVar6 = pSVar6 + uVar9;
-  s_spawnerData[uVar9].spawner = pSVar6;
-  s_spawnerData[uVar9].count = pSVar6->count;
-  s_spawnerData[uVar9].timestamp = 0;
-  s_spawnerData[uVar9].origin.v[0] = (pSVar6->origin).v[0];
-  s_spawnerData[uVar9].origin.v[1] = (pSVar6->origin).v[1];
+  pSVar5 = ((cm.mapEnts)->spawners).spanwerList;
+  s_spawnerData[index].number = index;
+  pSVar5 = pSVar5 + index;
+  s_spawnerData[index].spawner = pSVar5;
+  s_spawnerData[index].count = pSVar5->count;
+  s_spawnerData[index].timestamp = 0;
+  s_spawnerData[index].origin.v[0] = (pSVar5->origin).v[0];
+  s_spawnerData[index].origin.v[1] = (pSVar5->origin).v[1];
   sVar2 = scr_const.team;
-  s_spawnerData[uVar9].origin.v[2] = (pSVar6->origin).v[2];
-  pSVar6 = s_spawnerData[uVar9].spawner;
-  s_spawnerData[uVar9].angles.v[0] = (pSVar6->angles).v[0];
-  s_spawnerData[uVar9].angles.v[1] = (pSVar6->angles).v[1];
-  s_spawnerData[uVar9].angles.v[2] = (pSVar6->angles).v[2];
-  sVar2 = G_Spawner_GetFieldValue(uVar9,sVar2);
+  s_spawnerData[index].origin.v[2] = (pSVar5->origin).v[2];
+  pSVar5 = s_spawnerData[index].spawner;
+  s_spawnerData[index].angles.v[0] = (pSVar5->angles).v[0];
+  s_spawnerData[index].angles.v[1] = (pSVar5->angles).v[1];
+  s_spawnerData[index].angles.v[2] = (pSVar5->angles).v[2];
+  sVar2 = G_Spawner_GetFieldValue(index,sVar2);
   if (sVar2 == 0) {
 LAB_140dda0a6:
-    *(undefined4 *)&s_spawnerData[uVar9].team = 0;
+    *(undefined4 *)&s_spawnerData[index].team = 0;
   }
   else {
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar1) {
-      uVar5 = 1;
-      ppsVar7 = S_TEAMS_SP_SCR_STRINGS;
+      uVar4 = 1;
+      ppsVar6 = S_TEAMS_SP_SCR_STRINGS;
       do {
-        ppsVar7 = ppsVar7 + 1;
-        if (sVar2 == **ppsVar7) goto LAB_140dda1a8;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < 5);
+        ppsVar6 = ppsVar6 + 1;
+        if (sVar2 == **ppsVar6) goto LAB_140dda1a8;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < 5);
     }
     else {
       if (sVar2 == scr_const.freelook) {
@@ -137,16 +138,16 @@ LAB_140dda0a6:
                              "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                              ,"%s\n\tFreeLook is MP only");
         }
-        *(undefined4 *)&s_spawnerData[uVar9].team = 0xcb;
+        *(undefined4 *)&s_spawnerData[index].team = 0xcb;
         goto LAB_140dda1ad;
       }
-      ppsVar7 = S_TEAMS_MP_SCR_STRINGS;
-      uVar5 = uVar10;
+      ppsVar6 = S_TEAMS_MP_SCR_STRINGS;
+      uVar4 = offset;
       do {
-        if (sVar2 == **ppsVar7) goto LAB_140dda1a8;
-        uVar5 = uVar5 + 1;
-        ppsVar7 = ppsVar7 + 1;
-      } while (uVar5 < 0xcb);
+        if (sVar2 == **ppsVar6) goto LAB_140dda1a8;
+        uVar4 = uVar4 + 1;
+        ppsVar6 = ppsVar6 + 1;
+      } while (uVar4 < 0xcb);
       if ((sVar2 == scr_const.none) || (sVar2 == scr_const.neutral)) goto LAB_140dda0a6;
     }
     if (sVar2 != scr_const.only_sky) {
@@ -155,15 +156,15 @@ LAB_140dda0a6:
                          ASSERT_TYPE_ASSERT,
                          "(Com_Teams_TeamFromString( teamName, s_spawnerData[index].team ))","%s");
     }
-    *(undefined4 *)&s_spawnerData[uVar9].team = 0;
+    *(undefined4 *)&s_spawnerData[index].team = 0;
   }
   goto LAB_140dda1ad;
 LAB_140dda1a8:
-  *(uint *)&s_spawnerData[uVar9].team = uVar5;
+  *(uint *)&s_spawnerData[index].team = uVar4;
 LAB_140dda1ad:
-  uVar9 = uVar9 + 1;
-  psVar3 = local_res18;
-  if (((cm.mapEnts)->spawners).spawnerCount <= uVar9) goto LAB_140dda1da;
+  index = index + 1;
+  scrContext = local_res18;
+  if (((cm.mapEnts)->spawners).spawnerCount <= index) goto LAB_140dda1da;
   goto LAB_140dda011;
 }
 
@@ -181,30 +182,30 @@ LAB_140dda1ad:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Spawner_Delete(int param_1)
+void __cdecl G_Spawner_Delete(int index)
 
 {
   Spawner *pSVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  if (s_spawnerData[param_1].added != 0) {
-    psVar2 = ScriptContext_Server();
-    Scr_NotifyNum(psVar2,param_1,ENTITY_CLASS_SPAWNER,scr_const.death,0,LOCAL_CLIENT_0);
-    Scr_NotifyNum(psVar2,param_1,ENTITY_CLASS_SPAWNER,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0
-                 );
-    Scr_ClearEntityNum(psVar2,param_1,ENTITY_CLASS_SPAWNER);
-    Scr_FreeEntityNum(psVar2,param_1,ENTITY_CLASS_SPAWNER);
-    pSVar1 = s_spawnerData[param_1].spawner;
-    s_spawnerData[param_1].timestamp = 0;
-    s_spawnerData[param_1].added = 0;
-    s_spawnerData[param_1].count = -1;
+  if (s_spawnerData[index].added != 0) {
+    scrContext = ScriptContext_Server();
+    Scr_NotifyNum(scrContext,index,ENTITY_CLASS_SPAWNER,scr_const.death,0,LOCAL_CLIENT_0);
+    Scr_NotifyNum(scrContext,index,ENTITY_CLASS_SPAWNER,scr_const.death_or_disconnect,0,
+                  LOCAL_CLIENT_0);
+    Scr_ClearEntityNum(scrContext,index,ENTITY_CLASS_SPAWNER);
+    Scr_FreeEntityNum(scrContext,index,ENTITY_CLASS_SPAWNER);
+    pSVar1 = s_spawnerData[index].spawner;
+    s_spawnerData[index].timestamp = 0;
+    s_spawnerData[index].added = 0;
+    s_spawnerData[index].count = -1;
     if (pSVar1 != (Spawner *)0x0) {
-      s_spawnerData[param_1].origin.v[0] = (pSVar1->origin).v[0];
-      s_spawnerData[param_1].origin.v[1] = (pSVar1->origin).v[1];
-      s_spawnerData[param_1].origin.v[2] = (pSVar1->origin).v[2];
-      s_spawnerData[param_1].angles.v[0] = (pSVar1->angles).v[0];
-      s_spawnerData[param_1].angles.v[1] = (pSVar1->angles).v[1];
-      s_spawnerData[param_1].angles.v[2] = (pSVar1->angles).v[2];
+      s_spawnerData[index].origin.v[0] = (pSVar1->origin).v[0];
+      s_spawnerData[index].origin.v[1] = (pSVar1->origin).v[1];
+      s_spawnerData[index].origin.v[2] = (pSVar1->origin).v[2];
+      s_spawnerData[index].angles.v[0] = (pSVar1->angles).v[0];
+      s_spawnerData[index].angles.v[1] = (pSVar1->angles).v[1];
+      s_spawnerData[index].angles.v[2] = (pSVar1->angles).v[2];
     }
   }
   return;
@@ -245,34 +246,34 @@ void __cdecl G_Spawner_Free(void)
 
 {
   Spawner *pSVar1;
-  scrContext_t *psVar2;
-  uint uVar3;
+  scrContext_t *scrContext;
+  uint entnum;
   
-  uVar3 = 0;
+  entnum = 0;
   if (((cm.mapEnts)->spawners).spawnerCount != 0) {
     do {
-      if (s_spawnerData[(int)uVar3].added != 0) {
-        psVar2 = ScriptContext_Server();
-        Scr_NotifyNum(psVar2,uVar3,ENTITY_CLASS_SPAWNER,scr_const.death,0,LOCAL_CLIENT_0);
-        Scr_NotifyNum(psVar2,uVar3,ENTITY_CLASS_SPAWNER,scr_const.death_or_disconnect,0,
+      if (s_spawnerData[(int)entnum].added != 0) {
+        scrContext = ScriptContext_Server();
+        Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_SPAWNER,scr_const.death,0,LOCAL_CLIENT_0);
+        Scr_NotifyNum(scrContext,entnum,ENTITY_CLASS_SPAWNER,scr_const.death_or_disconnect,0,
                       LOCAL_CLIENT_0);
-        Scr_ClearEntityNum(psVar2,uVar3,ENTITY_CLASS_SPAWNER);
-        Scr_FreeEntityNum(psVar2,uVar3,ENTITY_CLASS_SPAWNER);
-        pSVar1 = s_spawnerData[(int)uVar3].spawner;
-        s_spawnerData[(int)uVar3].timestamp = 0;
-        s_spawnerData[(int)uVar3].added = 0;
-        s_spawnerData[(int)uVar3].count = -1;
+        Scr_ClearEntityNum(scrContext,entnum,ENTITY_CLASS_SPAWNER);
+        Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_SPAWNER);
+        pSVar1 = s_spawnerData[(int)entnum].spawner;
+        s_spawnerData[(int)entnum].timestamp = 0;
+        s_spawnerData[(int)entnum].added = 0;
+        s_spawnerData[(int)entnum].count = -1;
         if (pSVar1 != (Spawner *)0x0) {
-          s_spawnerData[(int)uVar3].origin.v[0] = (pSVar1->origin).v[0];
-          s_spawnerData[(int)uVar3].origin.v[1] = (pSVar1->origin).v[1];
-          s_spawnerData[(int)uVar3].origin.v[2] = (pSVar1->origin).v[2];
-          s_spawnerData[(int)uVar3].angles.v[0] = (pSVar1->angles).v[0];
-          s_spawnerData[(int)uVar3].angles.v[1] = (pSVar1->angles).v[1];
-          s_spawnerData[(int)uVar3].angles.v[2] = (pSVar1->angles).v[2];
+          s_spawnerData[(int)entnum].origin.v[0] = (pSVar1->origin).v[0];
+          s_spawnerData[(int)entnum].origin.v[1] = (pSVar1->origin).v[1];
+          s_spawnerData[(int)entnum].origin.v[2] = (pSVar1->origin).v[2];
+          s_spawnerData[(int)entnum].angles.v[0] = (pSVar1->angles).v[0];
+          s_spawnerData[(int)entnum].angles.v[1] = (pSVar1->angles).v[1];
+          s_spawnerData[(int)entnum].angles.v[2] = (pSVar1->angles).v[2];
         }
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < ((cm.mapEnts)->spawners).spawnerCount);
+      entnum = entnum + 1;
+    } while (entnum < ((cm.mapEnts)->spawners).spawnerCount);
   }
   return;
 }
@@ -302,7 +303,7 @@ void __cdecl G_Spawner_Free(void)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Spawner_Write(MemoryFile *param_1)
+void __cdecl G_Spawner_Write(MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -312,15 +313,15 @@ void __cdecl G_Spawner_Write(MemoryFile *param_1)
   if (((cm.mapEnts)->spawners).spawnerCount != 0) {
     do {
       local_res10[0] = s_spawnerData[uVar1].count;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       local_res10[0] = s_spawnerData[uVar1].timestamp;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       local_res10[0] = s_spawnerData[uVar1].added;
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteData(param_1,0xc,&s_spawnerData[uVar1].origin);
-      MemFile_WriteData(param_1,0xc,&s_spawnerData[uVar1].angles);
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteData(memFile,0xc,&s_spawnerData[uVar1].origin);
+      MemFile_WriteData(memFile,0xc,&s_spawnerData[uVar1].angles);
       local_res10[0] = *(int *)&s_spawnerData[uVar1].team;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       uVar1 = uVar1 + 1;
     } while (uVar1 < ((cm.mapEnts)->spawners).spawnerCount);
   }
@@ -352,45 +353,45 @@ void __cdecl G_Spawner_Write(MemoryFile *param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Spawner_Read(SaveGame *param_1)
+void __cdecl G_Spawner_Read(SaveGame *save)
 
 {
-  MemoryFile *pMVar1;
+  MemoryFile *memFile;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  float fVar4;
+  float fVar3;
   int local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   undefined4 local_28 [4];
   
   if (((cm.mapEnts)->spawners).spawnerCount != 0) {
-    pMVar1 = &param_1->memFile;
-    uVar2 = 0;
+    memFile = &save->memFile;
+    uVar1 = 0;
     do {
-      MemFile_ReadData(pMVar1,4,local_res10);
-      s_spawnerData[uVar2].count = local_res10[0];
-      MemFile_ReadData(pMVar1,4,local_res18);
-      s_spawnerData[uVar2].timestamp = local_res18[0];
-      MemFile_ReadData(pMVar1,4,local_res20);
-      s_spawnerData[uVar2].added = local_res20[0];
-      fVar4 = MemFile_ReadFloat(pMVar1);
-      s_spawnerData[uVar2].origin.v[0] = fVar4;
-      fVar4 = MemFile_ReadFloat(pMVar1);
-      s_spawnerData[uVar2].origin.v[1] = fVar4;
-      fVar4 = MemFile_ReadFloat(pMVar1);
-      s_spawnerData[uVar2].origin.v[2] = fVar4;
-      fVar4 = MemFile_ReadFloat(pMVar1);
-      s_spawnerData[uVar2].angles.v[0] = fVar4;
-      fVar4 = MemFile_ReadFloat(pMVar1);
-      s_spawnerData[uVar2].angles.v[1] = fVar4;
-      fVar4 = MemFile_ReadFloat(pMVar1);
-      s_spawnerData[uVar2].angles.v[2] = fVar4;
-      MemFile_ReadData(pMVar1,4,local_28);
-      uVar3 = uVar2 + 1;
-      *(undefined4 *)&s_spawnerData[uVar2].team = local_28[0];
-      uVar2 = uVar3;
-    } while (uVar3 < ((cm.mapEnts)->spawners).spawnerCount);
+      MemFile_ReadData(memFile,4,local_res10);
+      s_spawnerData[uVar1].count = local_res10[0];
+      MemFile_ReadData(memFile,4,local_res18);
+      s_spawnerData[uVar1].timestamp = local_res18[0];
+      MemFile_ReadData(memFile,4,local_res20);
+      s_spawnerData[uVar1].added = local_res20[0];
+      fVar3 = MemFile_ReadFloat(memFile);
+      s_spawnerData[uVar1].origin.v[0] = fVar3;
+      fVar3 = MemFile_ReadFloat(memFile);
+      s_spawnerData[uVar1].origin.v[1] = fVar3;
+      fVar3 = MemFile_ReadFloat(memFile);
+      s_spawnerData[uVar1].origin.v[2] = fVar3;
+      fVar3 = MemFile_ReadFloat(memFile);
+      s_spawnerData[uVar1].angles.v[0] = fVar3;
+      fVar3 = MemFile_ReadFloat(memFile);
+      s_spawnerData[uVar1].angles.v[1] = fVar3;
+      fVar3 = MemFile_ReadFloat(memFile);
+      s_spawnerData[uVar1].angles.v[2] = fVar3;
+      MemFile_ReadData(memFile,4,local_28);
+      uVar2 = uVar1 + 1;
+      *(undefined4 *)&s_spawnerData[uVar1].team = local_28[0];
+      uVar1 = uVar2;
+    } while (uVar2 < ((cm.mapEnts)->spawners).spawnerCount);
   }
   return;
 }
@@ -419,7 +420,7 @@ void __cdecl G_Spawner_Read(SaveGame *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl G_Spawner_GetFieldValue(uint param_1,scr_string_t param_2)
+scr_string_t __cdecl G_Spawner_GetFieldValue(uint index,scr_string_t key)
 
 {
   uint uVar1;
@@ -428,7 +429,7 @@ scr_string_t __cdecl G_Spawner_GetFieldValue(uint param_1,scr_string_t param_2)
   SpawnerField *pSVar4;
   uint uVar5;
   
-  if (((cm.mapEnts)->spawners).spawnerCount <= param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,
@@ -438,12 +439,12 @@ scr_string_t __cdecl G_Spawner_GetFieldValue(uint param_1,scr_string_t param_2)
   }
   uVar5 = 0;
   pSVar2 = ((cm.mapEnts)->spawners).spanwerList;
-  uVar1 = pSVar2[param_1].numFields;
+  uVar1 = pSVar2[index].numFields;
   if (uVar1 != 0) {
-    pSVar3 = pSVar2[param_1].fields;
+    pSVar3 = pSVar2[index].fields;
     pSVar4 = pSVar3;
     do {
-      if (pSVar4->key == param_2) {
+      if (pSVar4->key == key) {
         return pSVar3[uVar5].value;
       }
       uVar5 = uVar5 + 1;
@@ -480,12 +481,12 @@ scr_string_t __cdecl G_Spawner_GetFieldValue(uint param_1,scr_string_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Spawner_GetField(int param_1,int param_2)
+void __cdecl G_Spawner_GetField(int entnum,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (((cm.mapEnts)->spawners).spawnerCount <= (uint)param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0xee,
                        ASSERT_TYPE_ASSERT,
@@ -493,10 +494,10 @@ void __cdecl G_Spawner_GetField(int param_1,int param_2)
                        "entnum doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)param_2 < 4) {
-    psVar1 = ScriptContext_Server();
-    Scr_GetGenericField(psVar1,(uchar *)(s_spawnerData + param_1),s_spawnerFields[param_2].type,
-                        s_spawnerFields[param_2].ofs);
+  if ((uint)offset < 4) {
+    scrContext = ScriptContext_Server();
+    Scr_GetGenericField(scrContext,(uchar *)(s_spawnerData + entnum),s_spawnerFields[offset].type,
+                        s_spawnerFields[offset].ofs);
   }
   return;
 }
@@ -528,12 +529,12 @@ void __cdecl G_Spawner_GetField(int param_1,int param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Spawner_SetField(int param_1,int param_2)
+void __cdecl G_Spawner_SetField(int entnum,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (((cm.mapEnts)->spawners).spawnerCount <= (uint)param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x101,
                        ASSERT_TYPE_ASSERT,
@@ -541,9 +542,9 @@ void __cdecl G_Spawner_SetField(int param_1,int param_2)
                        "entnum doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  psVar1 = ScriptContext_Server();
-  Scr_SetGenericField(psVar1,(uchar *)(s_spawnerData + param_1),s_spawnerFields[param_2].type,
-                      s_spawnerFields[param_2].ofs);
+  scrContext = ScriptContext_Server();
+  Scr_SetGenericField(scrContext,(uchar *)(s_spawnerData + entnum),s_spawnerFields[offset].type,
+                      s_spawnerFields[offset].ofs);
   return;
 }
 
@@ -570,31 +571,31 @@ void __cdecl G_Spawner_SetField(int param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Spawner_DuplicateScriptFields(gentity_s *param_1,spawner_t *param_2)
+void __cdecl G_Spawner_DuplicateScriptFields(gentity_s *dest,spawner_t *source)
 
 {
   longlong lVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)dest - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if ((param_1->s).number != (short)lVar1) {
+  if ((dest->s).number != (short)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,"(dest->s.number == G_GetEntityIndex( dest ))","%s");
   }
-  psVar2 = ScriptContext_Server();
-  Scr_CloneSpawnerIntoEnt(psVar2,param_2->number,(int)(param_1->s).number);
+  scrContext = ScriptContext_Server();
+  Scr_CloneSpawnerIntoEnt(scrContext,source->number,(int)(dest->s).number);
   return;
 }
 
@@ -622,7 +623,7 @@ void __cdecl G_Spawner_DuplicateScriptFields(gentity_s *param_1,spawner_t *param
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl G_Spawner_GetSpawnerIndex(scr_string_t param_1,scr_string_t param_2)
+int __cdecl G_Spawner_GetSpawnerIndex(scr_string_t key,scr_string_t value)
 
 {
   uint uVar1;
@@ -640,7 +641,7 @@ int __cdecl G_Spawner_GetSpawnerIndex(scr_string_t param_1,scr_string_t param_2)
       if (*(uint *)(ppSVar4 + 2) != 0) {
         pSVar2 = *ppSVar4;
         do {
-          if ((pSVar2->key == param_1) && (pSVar2->value == param_2)) {
+          if ((pSVar2->key == key) && (pSVar2->value == value)) {
             return uVar5;
           }
           uVar3 = uVar3 + 1;
@@ -678,10 +679,10 @@ int __cdecl G_Spawner_GetSpawnerIndex(scr_string_t param_1,scr_string_t param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl G_Spawner_GetSpawnerTargetname(uint param_1)
+scr_string_t __cdecl G_Spawner_GetSpawnerTargetname(uint index)
 
 {
-  if (((cm.mapEnts)->spawners).spawnerCount <= param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x124,
                        ASSERT_TYPE_ASSERT,
@@ -689,7 +690,7 @@ scr_string_t __cdecl G_Spawner_GetSpawnerTargetname(uint param_1)
                        "index doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  return ((cm.mapEnts)->spawners).spanwerList[param_1].targetname;
+  return ((cm.mapEnts)->spawners).spanwerList[index].targetname;
 }
 
 
@@ -720,10 +721,10 @@ scr_string_t __cdecl G_Spawner_GetSpawnerTargetname(uint param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-G_Spawner_SetFieldByValue(scrContext_t *param_1,int param_2,int param_3,VariableValue *param_4)
+G_Spawner_SetFieldByValue(scrContext_t *scrContext,int entnum,int offset,VariableValue *value)
 
 {
-  if (((cm.mapEnts)->spawners).spawnerCount <= (uint)param_2) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",299,
                        ASSERT_TYPE_ASSERT,
@@ -732,8 +733,8 @@ G_Spawner_SetFieldByValue(scrContext_t *param_1,int param_2,int param_3,Variable
                       );
   }
   Scr_SetGenericFieldByValue
-            (param_1,(uchar *)(s_spawnerData + param_2),s_spawnerFields[param_3].type,
-             s_spawnerFields[param_3].ofs,param_4);
+            (scrContext,(uchar *)(s_spawnerData + entnum),s_spawnerFields[offset].type,
+             s_spawnerFields[offset].ofs,value);
   return;
 }
 
@@ -751,27 +752,26 @@ G_Spawner_SetFieldByValue(scrContext_t *param_1,int param_2,int param_3,Variable
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl
-G_Spawner_SetSpawnerScriptVariable(uint param_1,char *param_2,VariableType param_3,uint param_4)
+void __cdecl G_Spawner_SetSpawnerScriptVariable(uint key,char *value,VariableType type,uint number)
 
 {
   VariableType VVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
-  scrContext_t *psVar5;
-  double dVar6;
+  uint id;
+  uint id_00;
+  scrContext_t *psVar3;
+  double dVar4;
   undefined1 auStackY_78 [32];
   VariableUnion local_48;
   VariableType local_40;
   float local_38 [4];
   ulonglong local_28;
   
-  if (param_3 != VAR_UNDEFINED) {
+  if (type != VAR_UNDEFINED) {
     local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-    local_40 = param_3;
-    if (param_3 == VAR_STRING) {
-      local_48.uintValue = SL_GetString(param_2,0);
+    local_40 = type;
+    if (type == VAR_STRING) {
+      local_48.uintValue = SL_GetString(value,0);
       if (1 < (byte)(local_40 - VAR_STRING)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x42,
@@ -785,48 +785,48 @@ G_Spawner_SetSpawnerScriptVariable(uint param_1,char *param_2,VariableType param
                            ASSERT_TYPE_ASSERT,"( stringValue != 0 )","%s");
       }
     }
-    else if (param_3 == VAR_VECTOR) {
+    else if (type == VAR_VECTOR) {
       local_38[0] = 0.0;
       local_38[1] = 0.0;
       local_38[2] = 0.0;
-      iVar2 = sscanf(param_2,"%f %f %f");
+      iVar2 = sscanf(value,"%f %f %f");
       if (iVar2 != 3) {
         Com_Error_impl(ERR_SCRIPT_DROP,(ObfuscateErrorText)0x143e59200);
       }
-      psVar5 = ScriptContext_Server();
-      local_48.vectorValue = Scr_AllocVector(psVar5,local_38);
+      psVar3 = ScriptContext_Server();
+      local_48.vectorValue = Scr_AllocVector(psVar3,local_38);
     }
-    else if (param_3 == VAR_END_REF) {
-      dVar6 = atof(param_2);
-      local_48.floatValue = (float)dVar6;
+    else if (type == VAR_END_REF) {
+      dVar4 = atof(value);
+      local_48.floatValue = (float)dVar4;
     }
     else {
-      if (param_3 != VAR_INTEGER) {
+      if (type != VAR_INTEGER) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x154,
                            ASSERT_TYPE_ASSERT,"","G_Spawner_SetScriptVariable: unsupported case %d")
         ;
       }
-      local_48.intValue = atoi(param_2);
+      local_48.intValue = atoi(value);
     }
-    psVar5 = ScriptContext_Server();
-    uVar3 = Scr_GetEntityId(psVar5,param_4,ENTITY_CLASS_SPAWNER,LOCAL_CLIENT_0);
-    VVar1 = GetObjectType(psVar5,uVar3);
+    psVar3 = ScriptContext_Server();
+    id = Scr_GetEntityId(psVar3,number,ENTITY_CLASS_SPAWNER,LOCAL_CLIENT_0);
+    VVar1 = GetObjectType(psVar3,id);
     if (VVar1 != VAR_ENTITY) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x167,
                          ASSERT_TYPE_ASSERT,"( GetObjectType( scrContext, entId ) == VAR_ENTITY )",
                          "%s");
     }
-    uVar4 = FindVariable(psVar5,uVar3,param_1);
-    if (uVar4 == 0) {
-      SetVariableEntityFieldValueByValue(psVar5,uVar3,param_1,(VariableValue *)&local_48);
+    id_00 = FindVariable(psVar3,id,key);
+    if (id_00 == 0) {
+      SetVariableEntityFieldValueByValue(psVar3,id,key,(VariableValue *)&local_48);
     }
     else {
-      SetVariableValue(psVar5,uVar4,(VariableValue *)&local_48);
+      SetVariableValue(psVar3,id_00,(VariableValue *)&local_48);
     }
     if (local_40 == VAR_VECTOR) {
-      RemoveRefToVector(psVar5,local_48.vectorValue);
+      RemoveRefToVector(psVar3,local_48.vectorValue);
     }
   }
   return;
@@ -863,18 +863,18 @@ G_Spawner_SetSpawnerScriptVariable(uint param_1,char *param_2,VariableType param
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl G_Spawner_AddSpawner(uint param_1)
+bool __cdecl G_Spawner_AddSpawner(uint index)
 
 {
-  VariableType VVar1;
-  uint uVar2;
-  uint uVar3;
-  scrContext_t *psVar4;
-  Spawner *pSVar5;
-  char *pcVar6;
-  SpawnerField *pSVar7;
+  VariableType type;
+  uint uVar1;
+  uint key;
+  scrContext_t *scrContext;
+  Spawner *pSVar2;
+  char *pcVar3;
+  SpawnerField *pSVar4;
   
-  if (((cm.mapEnts)->spawners).spawnerCount <= param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,
@@ -882,27 +882,27 @@ bool __cdecl G_Spawner_AddSpawner(uint param_1)
                        "index doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_spawnerData[param_1].count != -1) {
-    psVar4 = ScriptContext_Server();
-    uVar2 = Scr_FindEntityId(psVar4,param_1,ENTITY_CLASS_SPAWNER,LOCAL_CLIENT_0);
-    Scr_AddEntityNum(psVar4,param_1,ENTITY_CLASS_SPAWNER);
-    if (uVar2 == 0) {
-      uVar2 = 0;
-      pSVar5 = ((cm.mapEnts)->spawners).spanwerList + param_1;
-      if (pSVar5->numFields != 0) {
+  if (s_spawnerData[index].count != -1) {
+    scrContext = ScriptContext_Server();
+    uVar1 = Scr_FindEntityId(scrContext,index,ENTITY_CLASS_SPAWNER,LOCAL_CLIENT_0);
+    Scr_AddEntityNum(scrContext,index,ENTITY_CLASS_SPAWNER);
+    if (uVar1 == 0) {
+      uVar1 = 0;
+      pSVar2 = ((cm.mapEnts)->spawners).spanwerList + index;
+      if (pSVar2->numFields != 0) {
         do {
-          pSVar7 = pSVar5->fields + uVar2;
-          pcVar6 = SL_ConvertToString(pSVar7->key);
-          uVar3 = SL_GetCanonicalString(pcVar6);
-          VVar1 = pSVar7->type;
-          pcVar6 = SL_ConvertToString(pSVar7->value);
-          G_Spawner_SetSpawnerScriptVariable(uVar3,pcVar6,VVar1,param_1);
-          uVar2 = uVar2 + 1;
-          pSVar5 = ((cm.mapEnts)->spawners).spanwerList + param_1;
-        } while (uVar2 < pSVar5->numFields);
+          pSVar4 = pSVar2->fields + uVar1;
+          pcVar3 = SL_ConvertToString(pSVar4->key);
+          key = SL_GetCanonicalString(pcVar3);
+          type = pSVar4->type;
+          pcVar3 = SL_ConvertToString(pSVar4->value);
+          G_Spawner_SetSpawnerScriptVariable(key,pcVar3,type,index);
+          uVar1 = uVar1 + 1;
+          pSVar2 = ((cm.mapEnts)->spawners).spanwerList + index;
+        } while (uVar1 < pSVar2->numFields);
       }
     }
-    s_spawnerData[param_1].added = 1;
+    s_spawnerData[index].added = 1;
     return true;
   }
   return false;
@@ -936,13 +936,13 @@ bool __cdecl G_Spawner_AddSpawner(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-spawner_t * __cdecl G_GetSpawner(scr_entref_t param_1)
+spawner_t * __cdecl G_GetSpawner(scr_entref_t entref)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   EntityClass EStackX_c;
   
-  if (((cm.mapEnts)->spawners).spawnerCount <= param_1.entnum) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,
@@ -951,12 +951,12 @@ spawner_t * __cdecl G_GetSpawner(scr_entref_t param_1)
                        "entref.entnum doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  EStackX_c = param_1.entclass;
+  EStackX_c = entref.entclass;
   if (EStackX_c == ENTITY_CLASS_SPAWNER) {
-    return s_spawnerData + ((ulonglong)param_1 & 0xffffffff);
+    return s_spawnerData + ((ulonglong)entref & 0xffffffff);
   }
-  psVar1 = ScriptContext_Server();
-  Scr_ObjectError(COM_ERR_1778,psVar1,"not an spawner");
+  scrContext = ScriptContext_Server();
+  Scr_ObjectError(COM_ERR_1778,scrContext,"not an spawner");
   return (spawner_t *)0x0;
 }
 
@@ -984,10 +984,10 @@ spawner_t * __cdecl G_GetSpawner(scr_entref_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-spawner_t * __cdecl G_GetSpawnerByIndex(uint param_1)
+spawner_t * __cdecl G_GetSpawnerByIndex(uint index)
 
 {
-  if (((cm.mapEnts)->spawners).spawnerCount <= param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,
@@ -995,7 +995,7 @@ spawner_t * __cdecl G_GetSpawnerByIndex(uint param_1)
                        "index doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_spawnerData + param_1;
+  return s_spawnerData + index;
 }
 
 
@@ -1022,10 +1022,10 @@ spawner_t * __cdecl G_GetSpawnerByIndex(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-team_t __cdecl G_GetSpawnerTeam(uint param_1)
+team_t __cdecl G_GetSpawnerTeam(uint index)
 
 {
-  if (((cm.mapEnts)->spawners).spawnerCount <= param_1) {
+  if (((cm.mapEnts)->spawners).spawnerCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_spawner.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,
@@ -1033,6 +1033,6 @@ team_t __cdecl G_GetSpawnerTeam(uint param_1)
                        "index doesn\'t index cm.mapEnts->spawners.spawnerCount\n\t%i not in [0, %i)"
                       );
   }
-  return (team_t)*(undefined4 *)&s_spawnerData[param_1].team;
+  return (team_t)*(undefined4 *)&s_spawnerData[index].team;
 }
 

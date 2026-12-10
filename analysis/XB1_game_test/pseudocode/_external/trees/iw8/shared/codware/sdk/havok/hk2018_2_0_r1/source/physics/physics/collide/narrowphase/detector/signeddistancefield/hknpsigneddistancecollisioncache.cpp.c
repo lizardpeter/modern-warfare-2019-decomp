@@ -8,7 +8,7 @@
 
 hknpCollisionCache * __cdecl
 hknpSignedDistanceFieldCollisionCache::construct
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   hknpBodyQualityId hVar1;
@@ -32,12 +32,13 @@ hknpSignedDistanceFieldCollisionCache::construct
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   
-  if (*(int *)&param_2->field_0x18 + 0x70 < 0xee1) {
+  if (*(int *)&cacheWriterInOut->field_0x18 + 0x70 < 0xee1) {
     phVar11 = (hknpCollisionCache *)
-              (*(longlong *)&param_2->field_0x10 + 0x20 + (longlong)*(int *)&param_2->field_0x18);
+              (*(longlong *)&cacheWriterInOut->field_0x10 + 0x20 +
+              (longlong)*(int *)&cacheWriterInOut->field_0x18);
   }
   else {
-    phVar11 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_2);
+    phVar11 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)cacheWriterInOut);
   }
   _Var7 = g_vectorfConstants[5];
   auVar14._16_16_ = (undefined1  [16])g_vectorfConstants[5];
@@ -51,23 +52,23 @@ hknpSignedDistanceFieldCollisionCache::construct
   phVar11->m_qualityFlags = 0;
   phVar11->m_linearTim = 0;
   (phVar11->m_scratch).m_storage = '\b';
-  (phVar11->m_bodyA).m_serialAndIndex = (param_1->m_bodyA->m_id).m_serialAndIndex;
-  (phVar11->m_bodyB).m_serialAndIndex = (param_1->m_bodyB->m_id).m_serialAndIndex;
+  (phVar11->m_bodyA).m_serialAndIndex = (input->m_bodyA->m_id).m_serialAndIndex;
+  (phVar11->m_bodyB).m_serialAndIndex = (input->m_bodyB->m_id).m_serialAndIndex;
   phVar11[2].m_bodyB = 0;
   phVar11[2].m_bodyA = 0;
   phVar11[2].m_linearTim = 0;
   phVar11[2].m_lodInfo = '\0';
   phVar11[2].m_scratch = '\0';
-  (phVar11->m_lodInfo).m_data = (param_1->m_lodInfo).m_data;
-  phVar3 = param_1->m_bodyA;
-  phVar4 = param_1->m_bodyB;
-  phVar5 = param_1->m_qualityLibrary;
+  (phVar11->m_lodInfo).m_data = (input->m_lodInfo).m_data;
+  phVar3 = input->m_bodyA;
+  phVar4 = input->m_bodyB;
+  phVar5 = input->m_qualityLibrary;
   hVar1 = phVar3->m_qualityId;
   hVar2 = phVar4->m_qualityId;
-  lVar13 = *(longlong *)&(param_1->m_materialLibrary->m_materials).m_objects;
+  lVar13 = *(longlong *)&(input->m_materialLibrary->m_materials).m_objects;
   lVar12 = (ulonglong)(ushort)phVar3->m_materialId * 0x70 + lVar13;
   lVar13 = (ulonglong)(ushort)phVar4->m_materialId * 0x70 + lVar13;
-  phVar6 = param_1->m_solverInfo;
+  phVar6 = input->m_solverInfo;
   if (phVar5->m_qualities[(byte)hVar1].m_priority < phVar5->m_qualities[(byte)hVar2].m_priority) {
     uVar8 = (ushort)phVar5->m_qualities[(byte)hVar2].m_requestedFlags.m_storage &
             (ushort)phVar5->m_qualities[(byte)hVar1].m_supportedFlags.m_storage;
@@ -76,8 +77,8 @@ hknpSignedDistanceFieldCollisionCache::construct
     uVar8 = (ushort)phVar5->m_qualities[(byte)hVar2].m_supportedFlags.m_storage &
             (ushort)phVar5->m_qualities[(byte)hVar1].m_requestedFlags.m_storage;
   }
-  if ((((byte)(param_1->m_shapeA->m_flags).m_storage | (byte)(param_1->m_shapeB->m_flags).m_storage)
-      & 0x10) != 0) {
+  if ((((byte)(input->m_shapeA->m_flags).m_storage | (byte)(input->m_shapeB->m_flags).m_storage) &
+      0x10) != 0) {
     uVar8 = uVar8 | 4;
   }
   uVar9 = uVar8;
@@ -123,13 +124,13 @@ hknpSignedDistanceFieldCollisionCache::construct
   }
   if ((*(char *)(lVar12 + 0x30) == '\0') && (*(char *)(lVar13 + 0x30) == '\0')) {
     (phVar11->m_scratch).m_storage = (phVar11->m_scratch).m_storage | 2;
-    *(int *)&param_2->field_0x18 = *(int *)&param_2->field_0x18 + 0x70;
-    *(int *)&param_2->field_0x1c = *(int *)&param_2->field_0x1c + 1;
+    *(int *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + 0x70;
+    *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
     return phVar11;
   }
   (phVar11->m_scratch).m_storage = (phVar11->m_scratch).m_storage & 0xfd;
-  *(int *)&param_2->field_0x18 = *(int *)&param_2->field_0x18 + 0x70;
-  *(int *)&param_2->field_0x1c = *(int *)&param_2->field_0x1c + 1;
+  *(int *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + 0x70;
+  *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
   return phVar11;
 }
 

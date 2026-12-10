@@ -8,7 +8,8 @@
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWUsernameSearch::Search(DWUsernameSearch *this,int param_1,SearchRequest *param_2)
+bool __thiscall
+DWUsernameSearch::Search(DWUsernameSearch *this,int controllerIndex,SearchRequest *searchRequest)
 
 {
   undefined8 *puVar1;
@@ -18,18 +19,18 @@ bool __thiscall DWUsernameSearch::Search(DWUsernameSearch *this,int param_1,Sear
   bdCrossPlatformUser *this_00;
   longlong lVar5;
   bool bVar6;
-  ulong64 uVar7;
-  bdCrossPlatformUser *pbVar8;
-  bdGetCrossPlatformUserSearchResponse *pbVar9;
-  DWServicesAccess *pDVar10;
-  char *pcVar11;
+  ulong64 size;
+  bdCrossPlatformUser *pbVar7;
+  bdGetCrossPlatformUserSearchResponse *pbVar8;
+  DWServicesAccess *pDVar9;
+  char *client;
   bdLoginResult *this_01;
-  bdUmbrellaCrossplayAccessInfo *pbVar12;
+  bdUmbrellaCrossplayAccessInfo *pbVar10;
   DWCrossPlatformIdentity *this_02;
-  bdReference<bdRemoteTask> bVar13;
+  bdReference<bdRemoteTask> bVar11;
   TaskManager *this_03;
-  ulonglong uVar14;
-  bdCrossPlatformUser *pbVar15;
+  ulonglong uVar12;
+  bdCrossPlatformUser *pbVar13;
   undefined1 auStackY_1cb8 [32];
   undefined1 local_1c78 [20];
   char local_1c64 [4];
@@ -58,71 +59,72 @@ bool __thiscall DWUsernameSearch::Search(DWUsernameSearch *this,int param_1,Sear
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwusernamesearch.cpp",0x16,
                        ASSERT_TYPE_SANITY,"( m_response == nullptr )","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwusernamesearch.cpp",0x17,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2->username == (char *)0x0) {
+  if (searchRequest->username == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwusernamesearch.cpp",0x18,
                        ASSERT_TYPE_SANITY,"( searchRequest.username != nullptr )","%s");
   }
-  if (param_2->accountProvider == (char *)0x0) {
+  if (searchRequest->accountProvider == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwusernamesearch.cpp",0x19,
                        ASSERT_TYPE_SANITY,"( searchRequest.accountProvider != nullptr )","%s");
   }
-  if (param_2->callback == (_func___cdecl_void_int_bool_bdCrossPlatformUser_ptr_uint *)0x0) {
+  if (searchRequest->callback == (_func___cdecl_void_int_bool_bdCrossPlatformUser_ptr_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwusernamesearch.cpp",0x1a,
                        ASSERT_TYPE_SANITY,"( searchRequest.callback != nullptr )","%s");
   }
-  if (param_2->maxResults == 0) {
+  if (searchRequest->maxResults == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwusernamesearch.cpp",0x1b,
                        ASSERT_TYPE_SANITY,"( searchRequest.maxResults > 0 )","%s");
   }
-  uVar4 = param_2->maxResults;
+  uVar4 = searchRequest->maxResults;
   this->m_maxResults = uVar4;
-  this->m_callback = param_2->callback;
-  uVar14 = (ulonglong)uVar4;
-  uVar7 = SUB168(ZEXT816(0x1488) * ZEXT416(uVar4),0);
+  this->m_callback = searchRequest->callback;
+  uVar12 = (ulonglong)uVar4;
+  size = SUB168(ZEXT816(0x1488) * ZEXT416(uVar4),0);
   if (SUB168(ZEXT816(0x1488) * ZEXT416(uVar4),8) != 0) {
-    uVar7 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  pbVar8 = bdMemory::allocate(uVar7);
-  pbVar15 = (bdCrossPlatformUser *)0x0;
-  local_1c78._0_8_ = pbVar8;
-  this_00 = pbVar8;
-  if (pbVar8 != (bdCrossPlatformUser *)0x0) {
-    for (; pbVar15 = pbVar8, uVar14 != 0; uVar14 = uVar14 - 1) {
+  pbVar7 = bdMemory::allocate(size);
+  pbVar13 = (bdCrossPlatformUser *)0x0;
+  local_1c78._0_8_ = pbVar7;
+  this_00 = pbVar7;
+  if (pbVar7 != (bdCrossPlatformUser *)0x0) {
+    for (; pbVar13 = pbVar7, uVar12 != 0; uVar12 = uVar12 - 1) {
       bdCrossPlatformUser::bdCrossPlatformUser(this_00);
       this_00 = this_00 + 1;
     }
   }
-  pbVar9 = (bdGetCrossPlatformUserSearchResponse *)0x0;
-  this->m_results = pbVar15;
+  pbVar8 = (bdGetCrossPlatformUserSearchResponse *)0x0;
+  this->m_results = pbVar13;
   local_1c78._0_8_ = bdMemory::allocate(0x38);
   if ((bdGetCrossPlatformUserSearchResponse *)local_1c78._0_8_ !=
       (bdGetCrossPlatformUserSearchResponse *)0x0) {
-    pbVar9 = bdGetCrossPlatformUserSearchResponse::bdGetCrossPlatformUserSearchResponse
+    pbVar8 = bdGetCrossPlatformUserSearchResponse::bdGetCrossPlatformUserSearchResponse
                        ((bdGetCrossPlatformUserSearchResponse *)local_1c78._0_8_,this->m_results,
                         this->m_maxResults);
   }
-  this->m_response = pbVar9;
+  this->m_response = pbVar8;
   bdGetCrossPlatformUserSearchRequest::bdGetCrossPlatformUserSearchRequest(&local_1c08);
-  bdGetCrossPlatformUserSearchRequest::setUserName(&local_1c08,param_2->username);
-  bdGetCrossPlatformUserSearchRequest::setProvider(&local_1c08,param_2->accountProvider);
-  bdGetCrossPlatformUserSearchRequest::setIsSubstringSearch(&local_1c08,param_2->subStringSearch);
-  pDVar10 = DWServicesAccess::GetInstance();
-  pcVar11 = DWServicesAccess::GetClientID(pDVar10);
-  bdGetCrossPlatformUserSearchRequest::setClient(&local_1c08,pcVar11);
-  pDVar10 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::getLoginResult(pDVar10,param_1);
-  pbVar12 = bdLoginResult::getCrossplayAccessInfo(this_01);
-  bdGetCrossPlatformUserSearchRequest::setAuthToken(&local_1c08,pbVar12->m_accessToken);
+  bdGetCrossPlatformUserSearchRequest::setUserName(&local_1c08,searchRequest->username);
+  bdGetCrossPlatformUserSearchRequest::setProvider(&local_1c08,searchRequest->accountProvider);
+  bdGetCrossPlatformUserSearchRequest::setIsSubstringSearch
+            (&local_1c08,searchRequest->subStringSearch);
+  pDVar9 = DWServicesAccess::GetInstance();
+  client = DWServicesAccess::GetClientID(pDVar9);
+  bdGetCrossPlatformUserSearchRequest::setClient(&local_1c08,client);
+  pDVar9 = DWServicesAccess::GetInstance();
+  this_01 = DWServicesAccess::getLoginResult(pDVar9,controllerIndex);
+  pbVar10 = bdLoginResult::getCrossplayAccessInfo(this_01);
+  bdGetCrossPlatformUserSearchRequest::setAuthToken(&local_1c08,pbVar10->m_accessToken);
   local_1c50 = (longlong *)0x0;
   local_1c48._0_8_ = (undefined8 *)0x0;
   local_1c64[0] = -1;
@@ -141,14 +143,14 @@ bool __thiscall DWUsernameSearch::Search(DWUsernameSearch *this,int param_1,Sear
   local_1c48[0x18] = '\x01';
   local_1c48._28_4_ = BD_EMPTY;
   local_1c48._8_8_ = UserNameSearchComplete;
-  local_1c78._16_4_ = param_1;
+  local_1c78._16_4_ = controllerIndex;
   local_1c60 = this;
-  pDVar10 = DWServicesAccess::GetInstance();
-  this_02 = DWServicesAccess::GetCrossPlatformIdentity(pDVar10,param_1);
-  bVar13 = DWCrossPlatformIdentity::usernameSearch
+  pDVar9 = DWServicesAccess::GetInstance();
+  this_02 = DWServicesAccess::GetCrossPlatformIdentity(pDVar9,controllerIndex);
+  bVar11 = DWCrossPlatformIdentity::usernameSearch
                      (this_02,(bdGetCrossPlatformUserSearchRequest *)local_1c78,
                       (bdGetCrossPlatformUserSearchResponse *)&local_1c08);
-  if (bVar13.m_ptr != (bdRemoteTask *)local_1c48) {
+  if (bVar11.m_ptr != (bdRemoteTask *)local_1c48) {
     if ((undefined8 *)local_1c48._0_8_ != (undefined8 *)0x0) {
       LOCK();
       puVar1 = (undefined8 *)(local_1c48._0_8_ + 8);
@@ -159,7 +161,7 @@ bool __thiscall DWUsernameSearch::Search(DWUsernameSearch *this,int param_1,Sear
         (*(code *)**(undefined8 **)local_1c48._0_8_)(local_1c48._0_8_,1);
       }
     }
-    local_1c48._0_8_ = (bVar13.m_ptr)->_padding_;
+    local_1c48._0_8_ = (bVar11.m_ptr)->_padding_;
     if ((undefined8 *)local_1c48._0_8_ != (undefined8 *)0x0) {
       LOCK();
       *(int *)(local_1c48._0_8_ + 8) = *(int *)(local_1c48._0_8_ + 8) + 1;
@@ -239,20 +241,20 @@ LAB_1409b5bc7:
 
 // 1409B56D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetcrossplatformusersearchresponse.h:19)
 
-void __cdecl bdGetCrossPlatformUserSearchResponse::operator_delete(void *param_1)
+void __cdecl bdGetCrossPlatformUserSearchResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1409B56F0  operator_delete[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformuser.h:20)
 
-void __cdecl bdCrossPlatformUser::operator_delete__(void *param_1)
+void __cdecl bdCrossPlatformUser::operator_delete__(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -319,7 +321,7 @@ void __thiscall DWUsernameSearch::Cleanup(DWUsernameSearch *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-DWUsernameSearch::UserNameSearchComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+DWUsernameSearch::UserNameSearchComplete(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   undefined1 *puVar1;
@@ -327,7 +329,7 @@ DWUsernameSearch::UserNameSearchComplete(GenericTask *param_1,eTaskManagerTaskSt
   undefined8 *puVar3;
   uint uVar4;
   
-  puVar1 = param_1->m_appData;
+  puVar1 = task->m_appData;
   if ((undefined1 *)((ulonglong)(puVar1 + 7) & 0xfffffffffffffff8) != puVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",300,
@@ -348,14 +350,14 @@ DWUsernameSearch::UserNameSearchComplete(GenericTask *param_1,eTaskManagerTaskSt
   bdGetCrossPlatformUserSearchResponse::getNumUsers
             (*(bdGetCrossPlatformUserSearchResponse **)(puVar1 + 0x18));
   Com_Printf(0x19,"DW Username Search Completed with %s.  Returned %u results.\n");
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     pcVar2 = *(code **)(puVar1 + 0x20);
     uVar4 = bdGetCrossPlatformUserSearchResponse::getNumUsers
                       (*(bdGetCrossPlatformUserSearchResponse **)(puVar1 + 0x18));
-    (*pcVar2)(param_1->m_controllerIndex,1,*(undefined8 *)(puVar1 + 8),uVar4);
+    (*pcVar2)(task->m_controllerIndex,1,*(undefined8 *)(puVar1 + 8),uVar4);
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
-    (**(code **)(puVar1 + 0x20))(param_1->m_controllerIndex,0,0,0);
+  else if (taskState - TASKSTATE_ERROR < 2) {
+    (**(code **)(puVar1 + 0x20))(task->m_controllerIndex,0,0,0);
   }
   if (*(void **)(puVar1 + 8) != (void *)0x0) {
     bdMemory::deallocate(*(void **)(puVar1 + 8));
@@ -420,13 +422,13 @@ void __thiscall TaskCreateRequest::~TaskCreateRequest(TaskCreateRequest *this)
 
 // 1409B5FB0  __abi_winrt_ptr_dtor  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:395)
 
-void __cdecl __abi_winrt_ptr_dtor(Object *param_1)
+void __cdecl __abi_winrt_ptr_dtor(Object *__objArg)
 
 {
-  if (param_1 != (Object *)0x0) {
+  if (__objArg != (Object *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001409b5fb8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*param_1 + 0x10))();
+    (**(code **)((longlong)*__objArg + 0x10))();
     return;
   }
   return;

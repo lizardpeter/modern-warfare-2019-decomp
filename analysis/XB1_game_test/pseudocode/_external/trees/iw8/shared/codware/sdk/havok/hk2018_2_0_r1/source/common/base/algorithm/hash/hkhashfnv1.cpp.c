@@ -2,18 +2,18 @@
 
 // 142B14740  computeFNV1Hash32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashfnv1.cpp:14)
 
-uint __cdecl hkHash::computeFNV1Hash32(char *param_1)
+uint __cdecl hkHash::computeFNV1Hash32(char *str)
 
 {
   char cVar1;
   uint uVar2;
   
   uVar2 = 0x811c9dc5;
-  cVar1 = *param_1;
+  cVar1 = *str;
   while (cVar1 != '\0') {
-    param_1 = param_1 + 1;
+    str = str + 1;
     uVar2 = ((int)cVar1 ^ uVar2) * 0x1000193;
-    cVar1 = *param_1;
+    cVar1 = *str;
   }
   return uVar2;
 }
@@ -21,7 +21,7 @@ uint __cdecl hkHash::computeFNV1Hash32(char *param_1)
 
 // 142B147A0  computeFNV1Hash32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashfnv1.cpp:31)
 
-uint __cdecl hkHash::computeFNV1Hash32(char *param_1,long64 param_2)
+uint __cdecl hkHash::computeFNV1Hash32(char *str,long64 len)
 
 {
   char *pcVar1;
@@ -30,12 +30,12 @@ uint __cdecl hkHash::computeFNV1Hash32(char *param_1,long64 param_2)
   
   lVar2 = 0;
   uVar3 = 0x811c9dc5;
-  if (0 < param_2) {
+  if (0 < len) {
     do {
-      pcVar1 = param_1 + lVar2;
+      pcVar1 = str + lVar2;
       lVar2 = lVar2 + 1;
       uVar3 = ((int)*pcVar1 ^ uVar3) * 0x1000193;
-    } while (lVar2 < param_2);
+    } while (lVar2 < len);
   }
   return uVar3;
 }
@@ -43,29 +43,29 @@ uint __cdecl hkHash::computeFNV1Hash32(char *param_1,long64 param_2)
 
 // 142B146E0  appendFNV1Hash64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashfnv1.cpp:48)
 
-ulong64 __cdecl hkHash::appendFNV1Hash64(ulong64 param_1,char *param_2)
+ulong64 __cdecl hkHash::appendFNV1Hash64(ulong64 h,char *extraData)
 
 {
   char cVar1;
   
-  cVar1 = *param_2;
+  cVar1 = *extraData;
   while (cVar1 != '\0') {
-    param_2 = param_2 + 1;
-    param_1 = ((longlong)cVar1 ^ param_1) * 0x100000001b3;
-    cVar1 = *param_2;
+    extraData = extraData + 1;
+    h = ((longlong)cVar1 ^ h) * 0x100000001b3;
+    cVar1 = *extraData;
   }
-  return param_1;
+  return h;
 }
 
 
 // 142B147F0  computeFNV1Hash64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/hash/hkhashfnv1.cpp:62)
 
-ulong64 __cdecl hkHash::computeFNV1Hash64(char *param_1)
+ulong64 __cdecl hkHash::computeFNV1Hash64(char *str)
 
 {
   ulong64 uVar1;
   
-  uVar1 = appendFNV1Hash64(0xcbf29ce484222325,param_1);
+  uVar1 = appendFNV1Hash64(0xcbf29ce484222325,str);
   return uVar1;
 }
 

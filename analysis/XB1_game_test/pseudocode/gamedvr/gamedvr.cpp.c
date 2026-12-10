@@ -124,18 +124,18 @@ void __cdecl GameDVR_StopRecording_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
-  long64 lVar3;
-  bool bVar4;
+  char *str;
+  long64 lVar2;
+  bool discard;
   
-  bVar4 = false;
+  discard = false;
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    pcVar2 = Cmd_Argv(1);
-    lVar3 = I_atoi64(pcVar2);
-    bVar4 = lVar3 != 0;
+    str = Cmd_Argv(1);
+    lVar2 = I_atoi64(str);
+    discard = lVar2 != 0;
   }
-  GameDVR_StopRecording(bVar4);
+  GameDVR_StopRecording(discard);
   return;
 }
 

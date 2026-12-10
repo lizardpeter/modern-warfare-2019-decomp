@@ -31,8 +31,8 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLarge
 
 bdObjectStoreUploadMultipleLargeObjectsRequest * __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLargeObjectsRequest
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *param_1,
-          bdObjectStoreObject *param_2,uint param_3)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *context,
+          bdObjectStoreObject *objects,uint objectsSize)
 
 {
   int in_stack_00000028;
@@ -49,7 +49,7 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLarge
   *(undefined ***)&this->field_0x20 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x28 + *(int *)(*(longlong *)&this->field_0x28 + 4)) =
        &_vftable__for__bdReferencable__;
-  init(this,param_1,param_2,param_3);
+  init(this,context,objects,objectsSize);
   return this;
 }
 
@@ -58,8 +58,8 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLarge
 
 bdObjectStoreUploadMultipleLargeObjectsRequest * __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLargeObjectsRequest
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObject *param_3,uint param_4)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *client,char *context,
+          bdObjectStoreObject *objects,uint objectsSize)
 
 {
   int in_stack_00000030;
@@ -76,7 +76,7 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLarge
   *(undefined ***)&this->field_0x20 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x28 + *(int *)(*(longlong *)&this->field_0x28 + 4)) =
        &_vftable__for__bdReferencable__;
-  init(this,param_2,param_3,param_4);
+  init(this,context,objects,objectsSize);
   return this;
 }
 
@@ -85,11 +85,11 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::bdObjectStoreUploadMultipleLarge
 
 void __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::init
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObject *param_3,uint param_4)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *client,char *context,
+          bdObjectStoreObject *objects,uint objectsSize)
 
 {
-  init(this,param_2,param_3,param_4);
+  init(this,context,objects,objectsSize);
   return;
 }
 
@@ -98,21 +98,21 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::init
 
 void __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::init
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *param_1,
-          bdObjectStoreObject *param_2,uint param_3)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,char *context,
+          bdObjectStoreObject *objects,uint objectsSize)
 
 {
-  bdHandleAssert(param_2 != (bdObjectStoreObject *)0x0,"objects != BD_NULL",
+  bdHandleAssert(objects != (bdObjectStoreObject *)0x0,"objects != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreuploadmultiplelargeobjectsrequest.cpp"
                  ,"bdObjectStoreUploadMultipleLargeObjectsRequest::init",0x34,
                  "objects cannot be BD_NULL");
-  bdHandleAssert(param_3 - 1 < 10,"objectsSizeOk",
+  bdHandleAssert(objectsSize - 1 < 10,"objectsSizeOk",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreuploadmultiplelargeobjectsrequest.cpp"
                  ,"bdObjectStoreUploadMultipleLargeObjectsRequest::init",0x39,
                  "objectsSize cannot be 0 or greater than [%s]");
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  this->m_objects = param_2;
-  this->m_objectsSize = param_3;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  this->m_objects = objects;
+  this->m_objectsSize = objectsSize;
   return;
 }
 
@@ -134,7 +134,8 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::reset
 
 bool __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::deserialize
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -153,33 +154,33 @@ bdObjectStoreUploadMultipleLargeObjectsRequest::deserialize
 
 bool __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::serializeWithLobbyService
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,bdStructBufferSerializer *serializer
+          ,bdLobbyService *lobbyService)
 
 {
   longlong lVar1;
   bool bVar2;
-  char *pcVar3;
+  char *client;
   bdObjectStoreMetadata *this_00;
-  ulonglong uVar4;
-  uint uVar6;
-  size_t sVar7;
+  ulonglong uVar3;
+  uint uVar5;
+  size_t sVar6;
   bdJSONSerializer bStack_115e8;
   undefined1 auStack_114c8 [116];
   undefined1 auStack_11454 [4100];
   bdReferencable bStack_10450;
   char acStack_10438 [1024];
   char acStack_10038 [65552];
-  ulonglong uVar5;
+  ulonglong uVar4;
   
-  pcVar3 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_objects,param_2);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_objects,lobbyService);
   bdObjectStoreRequestBase::buildCreateUploadSessionsURL
-            ((bdObjectStoreRequestBase *)&this[-1].m_objects,acStack_10438,0x400,pcVar3,
+            ((bdObjectStoreRequestBase *)&this[-1].m_objects,acStack_10438,0x400,client,
              &this[-1].field_0x3c);
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,"POST",0x10);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,"POST",0x10);
   if (bVar2) {
-    bVar2 = bdStructBufferSerializer::writeString(param_1,2,acStack_10438,0x400);
+    bVar2 = bdStructBufferSerializer::writeString(serializer,2,acStack_10438,0x400);
     if (!bVar2) goto LAB_1436e50c4;
     bVar2 = true;
   }
@@ -200,7 +201,7 @@ LAB_1436e50c4:
 LAB_1436e5123:
       bVar2 = false;
     }
-    uVar6 = 0;
+    uVar5 = 0;
     if (*(int *)&this->field_0x18 != 0) {
       do {
         if (bVar2) {
@@ -208,7 +209,7 @@ LAB_1436e5123:
           if (!bVar2) goto LAB_1436e517d;
           this_00 = bdObjectStoreObject::getMetadata
                               ((bdObjectStoreObject *)
-                               ((ulonglong)uVar6 * 0xdb8 + *(longlong *)&this->field_0x10));
+                               ((ulonglong)uVar5 * 0xdb8 + *(longlong *)&this->field_0x10));
           bVar2 = bdObjectStoreMetadata::serializeToJSON(this_00,&bStack_115e8,"metadata",true);
           if (!bVar2) goto LAB_1436e517d;
           bVar2 = bdJSONSerializer::writeEndObject(&bStack_115e8);
@@ -219,16 +220,16 @@ LAB_1436e5123:
 LAB_1436e517d:
           bVar2 = false;
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < *(uint *)&this->field_0x18);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < *(uint *)&this->field_0x18);
     }
     if (!bVar2) goto LAB_1436e51d1;
     bVar2 = bdJSONSerializer::writeEndArray(&bStack_115e8);
     if (!bVar2) goto LAB_1436e51d1;
     bVar2 = bdJSONSerializer::writeEndObject(&bStack_115e8);
     if (!bVar2) goto LAB_1436e51d1;
-    uVar6 = bdJSONSerializer::length(&bStack_115e8);
-    bVar2 = bdStructBufferSerializer::writeBlob(param_1,3,acStack_10038,uVar6);
+    uVar5 = bdJSONSerializer::length(&bStack_115e8);
+    bVar2 = bdStructBufferSerializer::writeBlob(serializer,3,acStack_10038,uVar5);
     if (!bVar2) goto LAB_1436e51d1;
     bVar2 = true;
   }
@@ -240,36 +241,36 @@ LAB_1436e51d1:
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while ("Content-Type"[lVar1] != '\0');
-  sVar7 = 99;
-  if (uVar4 < 99) {
-    sVar7 = uVar4;
+  sVar6 = 99;
+  if (uVar3 < 99) {
+    sVar6 = uVar3;
   }
-  memcpy(auStack_114c8 + 0x10,"Content-Type",sVar7);
-  auStack_114c8[sVar7 + 0x10] = 0;
+  memcpy(auStack_114c8 + 0x10,"Content-Type",sVar6);
+  auStack_114c8[sVar6 + 0x10] = 0;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar5 = 0xffffffffffffffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar5 + 1;
-    lVar1 = uVar5 + 1;
-    uVar5 = uVar4;
+    uVar3 = uVar4 + 1;
+    lVar1 = uVar4 + 1;
+    uVar4 = uVar3;
   } while ("application/json"[lVar1] != '\0');
-  sVar7 = 0xfff;
-  if (uVar4 < 0xfff) {
-    sVar7 = uVar4;
+  sVar6 = 0xfff;
+  if (uVar3 < 0xfff) {
+    sVar6 = uVar3;
   }
-  memcpy(auStack_11454,"application/json",sVar7);
-  auStack_11454[sVar7] = 0;
+  memcpy(auStack_11454,"application/json",sVar6);
+  auStack_11454[sVar6] = 0;
   if (bVar2) {
     bVar2 = bdStructBufferSerializer::writeObject
-                      (param_1,4,(bdStructBufferSerializable *)auStack_114c8);
+                      (serializer,4,(bdStructBufferSerializable *)auStack_114c8);
     if (bVar2) {
       bVar2 = true;
       goto LAB_1436e52dc;
@@ -289,16 +290,16 @@ LAB_1436e52dc:
 
 bool __thiscall
 bdObjectStoreUploadMultipleLargeObjectsRequest::serializeRequestBody
-          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,bdJSONSerializer *param_1)
+          (bdObjectStoreUploadMultipleLargeObjectsRequest *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   bdObjectStoreMetadata *this_00;
   uint uVar2;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(json);
   if (bVar1) {
-    bVar1 = bdJSONSerializer::writeBeginArray(param_1,"objects");
+    bVar1 = bdJSONSerializer::writeBeginArray(json,"objects");
     if (bVar1) {
       bVar1 = true;
       goto LAB_1436e4f3a;
@@ -310,12 +311,12 @@ LAB_1436e4f3a:
   if (this->m_objectsSize != 0) {
     do {
       if (bVar1) {
-        bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+        bVar1 = bdJSONSerializer::writeBeginObject(json);
         if (!bVar1) goto LAB_1436e4f8c;
         this_00 = bdObjectStoreObject::getMetadata(this->m_objects + uVar2);
-        bVar1 = bdObjectStoreMetadata::serializeToJSON(this_00,param_1,"metadata",true);
+        bVar1 = bdObjectStoreMetadata::serializeToJSON(this_00,json,"metadata",true);
         if (!bVar1) goto LAB_1436e4f8c;
-        bVar1 = bdJSONSerializer::writeEndObject(param_1);
+        bVar1 = bdJSONSerializer::writeEndObject(json);
         if (!bVar1) goto LAB_1436e4f8c;
         bVar1 = true;
       }
@@ -327,9 +328,9 @@ LAB_1436e4f8c:
     } while (uVar2 < this->m_objectsSize);
   }
   if (bVar1) {
-    bVar1 = bdJSONSerializer::writeEndArray(param_1);
+    bVar1 = bdJSONSerializer::writeEndArray(json);
     if (bVar1) {
-      bVar1 = bdJSONSerializer::writeEndObject(param_1);
+      bVar1 = bdJSONSerializer::writeEndObject(json);
       if (bVar1) {
         return true;
       }

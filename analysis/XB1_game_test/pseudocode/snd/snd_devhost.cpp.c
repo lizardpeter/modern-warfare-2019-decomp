@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14275AE00  Snd_NextToken  (snd/snd_devhost.cpp:62)
 
-char * __cdecl Snd_NextToken(char *param_1,char *param_2,int param_3,uint param_4)
+char * __cdecl Snd_NextToken(char *src,char *dst,int sep,uint len)
 
 {
   char cVar1;
@@ -24,30 +24,30 @@ char * __cdecl Snd_NextToken(char *param_1,char *param_2,int param_3,uint param_
   ulonglong uVar3;
   char *pcVar4;
   
-  if (param_2 == (char *)0x0) {
+  if (dst == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_devhost.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  *param_2 = '\0';
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  *dst = '\0';
+  if ((src != (char *)0x0) && (*src != '\0')) {
     uVar3 = 0;
-    pcVar4 = param_1;
-    if (param_4 != 0) {
+    pcVar4 = src;
+    if (len != 0) {
       do {
         cVar1 = *pcVar4;
-        if ((cVar1 == param_3) || (cVar1 == '\0')) {
-          param_2[uVar3] = '\0';
+        if ((cVar1 == sep) || (cVar1 == '\0')) {
+          dst[uVar3] = '\0';
           break;
         }
-        param_2[uVar3] = cVar1;
+        dst[uVar3] = cVar1;
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
         pcVar4 = pcVar4 + 1;
-      } while (uVar2 < param_4);
+      } while (uVar2 < len);
     }
-    if (param_1[uVar3] != '\0') {
-      return param_1 + uVar3 + 1;
+    if (src[uVar3] != '\0') {
+      return src + uVar3 + 1;
     }
   }
   return (char *)0x0;
@@ -57,26 +57,26 @@ char * __cdecl Snd_NextToken(char *param_1,char *param_2,int param_3,uint param_
 // 142756400  SND_SetAliasField  (snd/snd_devhost.cpp:121)
 
 int __cdecl
-SND_SetAliasField(char *param_1,uint param_2,void *param_3,char *param_4,char *param_5,uint param_6,
-                 void *param_7,bool *param_8)
+SND_SetAliasField(char *filename,uint entry_count,void *entries,char *property,char *value,
+                 uint row_number,void *structure,bool *has)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_7 == (void *)0x0) {
+  if (structure == (void *)0x0) {
     return -1;
   }
   iVar2 = 0;
-  if (*(int *)((longlong)param_7 + 0x18) < 1) {
+  if (*(int *)((longlong)structure + 0x18) < 1) {
     return -1;
   }
   do {
-    iVar1 = SND_CsvSetField(param_1,param_2,param_3,param_4,param_5,param_6,
+    iVar1 = SND_CsvSetField(filename,entry_count,entries,property,value,row_number,
                             (void *)((longlong)iVar2 * 0xe8 +
-                                    *(longlong *)((longlong)param_7 + 0x10)),param_8);
+                                    *(longlong *)((longlong)structure + 0x10)),has);
     iVar2 = iVar2 + 1;
-  } while (iVar2 < *(int *)((longlong)param_7 + 0x18));
+  } while (iVar2 < *(int *)((longlong)structure + 0x18));
   return iVar1;
 }
 
@@ -85,8 +85,8 @@ SND_SetAliasField(char *param_1,uint param_2,void *param_3,char *param_4,char *p
 
 int __cdecl
 SND_SetRawAliasField
-          (char *param_1,uint param_2,void *param_3,char *param_4,char *param_5,uint param_6,
-          void *param_7,bool *param_8)
+          (char *filename,uint entry_count,void *entries,char *property,char *value,uint row_number,
+          void *structure,bool *has)
 
 {
   return 0;
@@ -97,7 +97,7 @@ SND_SetRawAliasField
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl SND_FixAliasRowField(char *param_1)
+char * __cdecl SND_FixAliasRowField(char *row)
 
 {
   uint uVar1;
@@ -105,9 +105,9 @@ char * __cdecl SND_FixAliasRowField(char *param_1)
   char *pcVar3;
   undefined1 auStack_418 [1048];
   
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if ((row != (char *)0x0) && (*row != '\0')) {
     uVar2 = 0;
-    pcVar3 = param_1;
+    pcVar3 = row;
     do {
       if ((*pcVar3 == '.') || (*pcVar3 == '\0')) {
         auStack_418[uVar2] = 0;
@@ -117,11 +117,11 @@ char * __cdecl SND_FixAliasRowField(char *param_1)
       uVar2 = (ulonglong)uVar1;
       pcVar3 = pcVar3 + 1;
     } while (uVar1 < 0x400);
-    if ((param_1[uVar2] != '\0') && (param_1 + uVar2 + 1 != (char *)0x0)) {
-      (param_1 + uVar2 + 1)[-1] = '\0';
+    if ((row[uVar2] != '\0') && (row + uVar2 + 1 != (char *)0x0)) {
+      (row + uVar2 + 1)[-1] = '\0';
     }
   }
-  return param_1;
+  return row;
 }
 
 
@@ -130,7 +130,7 @@ char * __cdecl SND_FixAliasRowField(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
+bool __cdecl SND_ParseWeaponReflKey(char *row,uint *outNameHash,uint *outWeaponClassHash)
 
 {
   byte bVar1;
@@ -152,9 +152,9 @@ bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
   pbVar11 = local_428;
   local_28 = __security_cookie ^ (ulonglong)local_428;
   local_428[0] = 0;
-  if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if ((row != (char *)0x0) && (*row != '\0')) {
     uVar5 = 0;
-    pbVar6 = (byte *)param_1;
+    pbVar6 = (byte *)row;
     do {
       bVar8 = *pbVar6;
       if ((bVar8 == 0x2e) || (bVar8 == 0)) {
@@ -166,8 +166,7 @@ bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
       uVar9 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar9;
     } while (uVar9 < 0x400);
-    if ((param_1[uVar5] != '\0') && (pbVar6 = (byte *)(param_1 + uVar5 + 1), pbVar6 != (byte *)0x0))
-    {
+    if ((row[uVar5] != '\0') && (pbVar6 = (byte *)(row + uVar5 + 1), pbVar6 != (byte *)0x0)) {
       uVar9 = 0x1505;
       if (local_428[0] == 0) {
         uVar3 = 0;
@@ -187,7 +186,7 @@ bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
           uVar3 = 1;
         }
       }
-      *param_2 = uVar3;
+      *outNameHash = uVar3;
       local_428[0] = 0;
       bVar8 = 0;
       if (*pbVar6 != 0) {
@@ -240,7 +239,7 @@ bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
               if (uVar9 == 0) {
                 uVar9 = 1;
               }
-              *param_3 = uVar9;
+              *outWeaponClassHash = uVar9;
               return true;
             }
             break;
@@ -248,7 +247,7 @@ bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
         }
         lVar7 = lVar7 + -1;
       } while (uVar3 != 0);
-      *param_3 = 0;
+      *outWeaponClassHash = 0;
       return true;
     }
   }
@@ -262,25 +261,25 @@ bool __cdecl SND_ParseWeaponReflKey(char *param_1,uint *param_2,uint *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DevhostSetValue(char *param_1,char *param_2,char *param_3,char *param_4)
+void __cdecl SND_DevhostSetValue(char *type,char *row,char *property,char *value)
 
 {
   byte bVar1;
   bool bVar2;
   int iVar3;
-  dvar_t *pdVar4;
-  WeaponReflectionDef *pWVar5;
-  byte bVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  byte *pbVar10;
-  uint uVar11;
-  longlong lVar12;
-  char *pcVar13;
-  longlong lVar14;
-  _func___cdecl_void_ptr_uint *p_Var15;
-  SndTableUpdate *pSVar16;
+  dvar_t *dvar;
+  WeaponReflectionDef *pWVar4;
+  byte bVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  byte *pbVar9;
+  uint uVar10;
+  longlong lVar11;
+  char *pcVar12;
+  longlong lVar13;
+  _func___cdecl_void_ptr_uint *p_Var14;
+  SndTableUpdate *pSVar15;
   undefined1 auStackY_4a8 [32];
   uint local_468;
   uint local_464 [3];
@@ -288,161 +287,159 @@ void __cdecl SND_DevhostSetValue(char *param_1,char *param_2,char *param_3,char 
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  uVar11 = 0;
-  pSVar16 = g_sndUpdateTable;
+  uVar10 = 0;
+  pSVar15 = g_sndUpdateTable;
   do {
-    pbVar10 = (byte *)pSVar16->typeName;
-    if (param_1 == (char *)0x0) {
+    pbVar9 = (byte *)pSVar15->typeName;
+    if (type == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pbVar10 == (byte *)0x0) {
+    if (pbVar9 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar14 = (longlong)param_1 - (longlong)pbVar10;
-    lVar12 = 0x7fffffff;
+    lVar13 = (longlong)type - (longlong)pbVar9;
+    lVar11 = 0x7fffffff;
 LAB_1427582f2:
-    bVar1 = pbVar10[lVar14];
-    uVar7 = (uint)bVar1;
-    bVar6 = *pbVar10;
-    pbVar10 = pbVar10 + 1;
-    if (lVar12 == 0) goto LAB_142758334;
-    if ((uint)bVar1 == (uint)bVar6) {
+    bVar1 = pbVar9[lVar13];
+    uVar6 = (uint)bVar1;
+    bVar5 = *pbVar9;
+    pbVar9 = pbVar9 + 1;
+    if (lVar11 == 0) goto LAB_142758334;
+    if ((uint)bVar1 == (uint)bVar5) {
 LAB_142758330:
-      lVar12 = lVar12 + -1;
-      if (uVar7 != 0) goto LAB_1427582f2;
+      lVar11 = lVar11 + -1;
+      if (uVar6 != 0) goto LAB_1427582f2;
 LAB_142758334:
-      iVar3 = I_stricmp("snd_tools.RowAlias",pSVar16->typeName);
-      uVar11 = 0x1505;
+      iVar3 = I_stricmp("snd_tools.RowAlias",pSVar15->typeName);
+      uVar10 = 0x1505;
       if (iVar3 == 0) {
-        if ((param_2 == (char *)0x0) || (*param_2 == '\0')) goto LAB_142758425;
-        uVar8 = 0;
-        pcVar13 = param_2;
+        if ((row == (char *)0x0) || (*row == '\0')) goto LAB_142758425;
+        uVar7 = 0;
+        pcVar12 = row;
         break;
       }
-      iVar3 = I_stricmp("snd_tools.RowWeapReflectionDef",pSVar16->typeName);
+      iVar3 = I_stricmp("snd_tools.RowWeapReflectionDef",pSVar15->typeName);
       if (iVar3 == 0) {
-        bVar2 = SND_ParseWeaponReflKey(param_2,local_464,&local_468);
+        bVar2 = SND_ParseWeaponReflKey(row,local_464,&local_468);
         if (!bVar2) goto LAB_142758531;
-        pWVar5 = SND_FindWeapReflDefWithClass(local_464[0],local_468);
+        pWVar4 = SND_FindWeapReflDefWithClass(local_464[0],local_468);
         goto LAB_14275852c;
       }
-      p_Var15 = pSVar16->findObject;
-      if ((param_2 == (char *)0x0) || (bVar1 = *param_2, bVar1 == 0)) goto LAB_14275851f;
-      uVar7 = 0x1505;
-      pbVar10 = (byte *)param_2;
+      p_Var14 = pSVar15->findObject;
+      if ((row == (char *)0x0) || (bVar1 = *row, bVar1 == 0)) goto LAB_14275851f;
+      uVar6 = 0x1505;
+      pbVar9 = (byte *)row;
       do {
-        pbVar10 = pbVar10 + 1;
-        bVar6 = bVar1 | 0x20;
+        pbVar9 = pbVar9 + 1;
+        bVar5 = bVar1 | 0x20;
         if (0x19 < (int)(char)bVar1 - 0x41U) {
-          bVar6 = bVar1;
+          bVar5 = bVar1;
         }
-        uVar7 = uVar7 * 0x1003f + (int)(char)bVar6;
-        bVar1 = *pbVar10;
+        uVar6 = uVar6 * 0x1003f + (int)(char)bVar5;
+        bVar1 = *pbVar9;
       } while (bVar1 != 0);
-      if (uVar7 == 0) {
-        uVar7 = 1;
+      if (uVar6 == 0) {
+        uVar6 = 1;
       }
       goto LAB_142758526;
     }
-    uVar7 = bVar1 + 0x20;
+    uVar6 = bVar1 + 0x20;
     if (0x19 < bVar1 - 0x41) {
-      uVar7 = (uint)bVar1;
+      uVar6 = (uint)bVar1;
     }
-    uVar9 = bVar6 + 0x20;
-    if (0x19 < bVar6 - 0x41) {
-      uVar9 = (uint)bVar6;
+    uVar8 = bVar5 + 0x20;
+    if (0x19 < bVar5 - 0x41) {
+      uVar8 = (uint)bVar5;
     }
-    if (uVar7 == uVar9) goto LAB_142758330;
-    uVar11 = uVar11 + 1;
-    pSVar16 = pSVar16 + 1;
-    if (0x1b < uVar11) {
-      iVar3 = I_stricmp(param_1,"snd_tools.RowDvar");
+    if (uVar6 == uVar8) goto LAB_142758330;
+    uVar10 = uVar10 + 1;
+    pSVar15 = pSVar15 + 1;
+    if (0x1b < uVar10) {
+      iVar3 = I_stricmp(type,"snd_tools.RowDvar");
       if (iVar3 != 0) {
         Com_PrintError(9,"SOUND: no such type in %s: %s\n");
         return;
       }
-      pdVar4 = Dvar_FindVarByName(param_2);
-      if (pdVar4 == (dvar_t *)0x0) {
+      dvar = Dvar_FindVarByName(row);
+      if (dvar == (dvar_t *)0x0) {
         return;
       }
-      Dvar_SetFromString(pdVar4,param_4);
+      Dvar_SetFromString(dvar,value);
       return;
     }
   } while( true );
 LAB_142758366:
-  if ((*pcVar13 == '.') || (*pcVar13 == '\0')) {
-    auStack_458[uVar8] = 0;
+  if ((*pcVar12 == '.') || (*pcVar12 == '\0')) {
+    auStack_458[uVar7] = 0;
     goto LAB_14275840f;
   }
-  uVar7 = (int)uVar8 + 1;
-  uVar8 = (ulonglong)uVar7;
-  pcVar13 = pcVar13 + 1;
-  if (0x3ff < uVar7) {
+  uVar6 = (int)uVar7 + 1;
+  uVar7 = (ulonglong)uVar6;
+  pcVar12 = pcVar12 + 1;
+  if (0x3ff < uVar6) {
 LAB_14275840f:
-    if ((param_2[uVar8] != '\0') && (param_2 + uVar8 + 1 != (char *)0x0)) {
-      (param_2 + uVar8 + 1)[-1] = '\0';
+    if ((row[uVar7] != '\0') && (row + uVar7 + 1 != (char *)0x0)) {
+      (row + uVar7 + 1)[-1] = '\0';
     }
 LAB_142758425:
-    p_Var15 = pSVar16->findObject;
-    if ((param_2 == (char *)0x0) || (bVar1 = *param_2, bVar1 == 0)) {
+    p_Var14 = pSVar15->findObject;
+    if ((row == (char *)0x0) || (bVar1 = *row, bVar1 == 0)) {
 LAB_14275851f:
-      uVar7 = 0;
+      uVar6 = 0;
     }
     else {
-      uVar7 = 0x1505;
-      pbVar10 = (byte *)param_2;
+      uVar6 = 0x1505;
+      pbVar9 = (byte *)row;
       do {
-        pbVar10 = pbVar10 + 1;
-        bVar6 = bVar1 | 0x20;
+        pbVar9 = pbVar9 + 1;
+        bVar5 = bVar1 | 0x20;
         if (0x19 < (int)(char)bVar1 - 0x41U) {
-          bVar6 = bVar1;
+          bVar5 = bVar1;
         }
-        uVar7 = uVar7 * 0x1003f + (int)(char)bVar6;
-        bVar1 = *pbVar10;
+        uVar6 = uVar6 * 0x1003f + (int)(char)bVar5;
+        bVar1 = *pbVar9;
       } while (bVar1 != 0);
-      if (uVar7 == 0) {
-        uVar7 = 1;
+      if (uVar6 == 0) {
+        uVar6 = 1;
       }
     }
 LAB_142758526:
-    pWVar5 = (*p_Var15)(uVar7);
+    pWVar4 = (*p_Var14)(uVar6);
 LAB_14275852c:
-    if (pWVar5 == (WeaponReflectionDef *)0x0) {
+    if (pWVar4 == (WeaponReflectionDef *)0x0) {
 LAB_142758531:
       Com_PrintError(9,"SOUND: Object %s:%s isn\'t loaded and can\'t be updated\n");
     }
     else {
-      (*pSVar16->setValue)
-                ("devhost",pSVar16->fieldCount,pSVar16->fields,param_3,param_4,0,pWVar5,(bool *)0x0)
-      ;
-      iVar3 = I_stricmp(param_1,"snd_tools.RowRadverb");
+      (*pSVar15->setValue)
+                ("devhost",pSVar15->fieldCount,pSVar15->fields,property,value,0,pWVar4,(bool *)0x0);
+      iVar3 = I_stricmp(type,"snd_tools.RowRadverb");
       if (iVar3 == 0) {
-        if ((param_2 == (char *)0x0) || (bVar1 = *param_2, pbVar10 = (byte *)param_2, bVar1 == 0)) {
-          uVar11 = 0;
+        if ((row == (char *)0x0) || (bVar1 = *row, pbVar9 = (byte *)row, bVar1 == 0)) {
+          uVar10 = 0;
         }
         else {
           do {
-            pbVar10 = pbVar10 + 1;
-            bVar6 = bVar1 | 0x20;
+            pbVar9 = pbVar9 + 1;
+            bVar5 = bVar1 | 0x20;
             if (0x19 < (int)(char)bVar1 - 0x41U) {
-              bVar6 = bVar1;
+              bVar5 = bVar1;
             }
-            uVar11 = uVar11 * 0x1003f + (int)(char)bVar6;
-            bVar1 = *pbVar10;
+            uVar10 = uVar10 * 0x1003f + (int)(char)bVar5;
+            bVar1 = *pbVar9;
           } while (bVar1 != 0);
-          if (uVar11 == 0) {
-            uVar11 = 1;
+          if (uVar10 == 0) {
+            uVar10 = 1;
           }
         }
-        SND_DevUpdateReverbParams(uVar11);
+        SND_DevUpdateReverbParams(uVar10);
       }
-      iVar3 = I_stricmp(param_1,"snd_tools.RowFutz");
-      if ((iVar3 == 0) &&
-         (iVar3 = Dvar_EnumStringToIndex(DVARINT_snd_voicefutz,param_2), -1 < iVar3)) {
+      iVar3 = I_stricmp(type,"snd_tools.RowFutz");
+      if ((iVar3 == 0) && (iVar3 = Dvar_EnumStringToIndex(DVARINT_snd_voicefutz,row), -1 < iVar3)) {
         Dvar_SetInt_Internal(DVARINT_snd_voicefutz,iVar3);
       }
     }
@@ -458,7 +455,7 @@ LAB_142758531:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
+void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *handle)
 
 {
   uchar uVar1;
@@ -481,7 +478,7 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
   ulonglong uVar4;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1878;
-  uVar2 = ComDevhostReadHandle::Read(param_1,local_1838,0x3ff);
+  uVar2 = ComDevhostReadHandle::Read(handle,local_1838,0x3ff);
   uVar6 = 0;
   local_438[0] = '\0';
   local_1838[(int)uVar2] = '\0';
@@ -513,7 +510,7 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
       iVar10 = uVar2 - (int)((longlong)puVar7 - (longlong)local_1838);
     }
   }
-  uVar2 = ComDevhostReadHandle::Read(param_1,local_1838 + iVar10,0x3ff - iVar10);
+  uVar2 = ComDevhostReadHandle::Read(handle,local_1838 + iVar10,0x3ff - iVar10);
   local_1838[(int)(iVar10 + uVar2)] = '\0';
   iVar8 = iVar9;
   if (local_1838[0] != '\0') {
@@ -535,7 +532,7 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
       iVar8 = (iVar10 + uVar2) - (int)((longlong)puVar7 - (longlong)local_1838);
     }
   }
-  uVar2 = ComDevhostReadHandle::Read(param_1,local_1838 + iVar8,0x3ff - iVar8);
+  uVar2 = ComDevhostReadHandle::Read(handle,local_1838 + iVar8,0x3ff - iVar8);
   local_838[0] = '\0';
   local_1838[(int)(iVar8 + uVar2)] = '\0';
   iVar10 = iVar9;
@@ -565,7 +562,7 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
       iVar10 = (iVar8 + uVar2) - (int)((longlong)puVar7 - (longlong)local_1838);
     }
   }
-  uVar2 = ComDevhostReadHandle::Read(param_1,local_1838 + iVar10,0x3ff - iVar10);
+  uVar2 = ComDevhostReadHandle::Read(handle,local_1838 + iVar10,0x3ff - iVar10);
   local_1838[(int)(iVar10 + uVar2)] = '\0';
   iVar8 = iVar9;
   if (local_1838[0] != '\0') {
@@ -587,7 +584,7 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
       iVar8 = (iVar10 + uVar2) - (int)((longlong)puVar7 - (longlong)local_1838);
     }
   }
-  uVar2 = ComDevhostReadHandle::Read(param_1,local_1838 + iVar8,0x3ff - iVar8);
+  uVar2 = ComDevhostReadHandle::Read(handle,local_1838 + iVar8,0x3ff - iVar8);
   local_c38[0] = '\0';
   local_1838[(int)(iVar8 + uVar2)] = '\0';
   if (local_1838[0] != '\0') {
@@ -616,7 +613,7 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
       iVar9 = (iVar8 + uVar2) - (int)((longlong)puVar7 - (longlong)local_1838);
     }
   }
-  uVar2 = ComDevhostReadHandle::Read(param_1,local_1838 + iVar9,0x3ff - iVar9);
+  uVar2 = ComDevhostReadHandle::Read(handle,local_1838 + iVar9,0x3ff - iVar9);
   local_1038[0] = '\0';
   local_1838[(int)(uVar2 + iVar9)] = '\0';
   if (local_1838[0] != '\0') {
@@ -648,13 +645,13 @@ void __cdecl SND_DevhostUpdateValue(ComDevhostReadHandle *param_1)
 
 // 142756530  SND_DevHostParseDuckColumn  (snd/snd_devhost.cpp:356)
 
-void __cdecl SND_DevHostParseDuckColumn(char *param_1,char *param_2,char *param_3)
+void __cdecl SND_DevHostParseDuckColumn(char *payload,char *propName,char *valuePropName)
 
 {
-  char *pcVar1;
+  char *src;
   
-  pcVar1 = Snd_NextToken(param_1,param_2,0x3a,0x400);
-  Snd_NextToken(pcVar1,param_3,0x3a,0x400);
+  src = Snd_NextToken(payload,propName,0x3a,0x400);
+  Snd_NextToken(src,valuePropName,0x3a,0x400);
   return;
 }
 
@@ -664,7 +661,7 @@ void __cdecl SND_DevHostParseDuckColumn(char *param_1,char *param_2,char *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl SND_DevhostCallback(ComDevhostReadHandle *param_1)
+bool __cdecl SND_DevhostCallback(ComDevhostReadHandle *handle)
 
 {
   short sVar1;
@@ -674,15 +671,15 @@ bool __cdecl SND_DevhostCallback(ComDevhostReadHandle *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  sVar1 = param_1->m_command;
+  sVar1 = handle->m_command;
   if (sVar1 == 0x12) {
-    SND_DevhostUpdateValue(param_1);
+    SND_DevhostUpdateValue(handle);
   }
   else if (sVar1 == 0x1c) {
     SND_BankDevhost();
   }
   else if (sVar1 == 0x1f) {
-    uVar2 = ComDevhostReadHandle::Read(param_1,local_418,0x400);
+    uVar2 = ComDevhostReadHandle::Read(handle,local_418,0x400);
     if (0x3ff < (ulonglong)(longlong)(int)uVar2) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
@@ -971,13 +968,13 @@ void __cdecl SND_DevhostMultiReverb(void)
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  int iVar6;
-  SndAlias **ppSVar7;
+  int index;
+  SndAlias **ppSVar6;
+  uint *puVar7;
   uint *puVar8;
-  uint *puVar9;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStack_228 [32];
   uint local_208;
   uint local_204;
@@ -1038,9 +1035,9 @@ void __cdecl SND_DevhostMultiReverb(void)
                        (g_snd.reverbPosition[0].v[0] - local_158.v[0]) * local_14c +
                        (g_snd.reverbPosition[0].v[2] - local_158.v[2]) * local_144);
     local_198 = local_198 * 57.295776;
-    fVar10 = 360.0;
-    fVar11 = -360.0;
-    fVar12 = 180.0;
+    fVar9 = 360.0;
+    fVar10 = -360.0;
+    fVar11 = 180.0;
     if (-180.0 <= local_198) {
       if (180.0 < local_198) {
         local_198 = local_198 + -360.0;
@@ -1057,12 +1054,12 @@ void __cdecl SND_DevhostMultiReverb(void)
                        (g_snd.reverbPosition[1].v[2] - local_158.v[2]) * local_144);
     local_194 = local_194 * 57.295776;
     if (-180.0 <= local_194) {
-      if (fVar12 < local_194) {
-        local_194 = local_194 + fVar11;
+      if (fVar11 < local_194) {
+        local_194 = local_194 + fVar10;
       }
     }
     else {
-      local_194 = local_194 + fVar10;
+      local_194 = local_194 + fVar9;
     }
     local_190 = atan2f(-((g_snd.reverbPosition[2].v[1] - local_158.v[1]) * local_13c +
                          (g_snd.reverbPosition[2].v[0] - local_158.v[0]) * local_140 +
@@ -1072,12 +1069,12 @@ void __cdecl SND_DevhostMultiReverb(void)
                        (g_snd.reverbPosition[2].v[2] - local_158.v[2]) * local_144);
     local_190 = local_190 * 57.295776;
     if (-180.0 <= local_190) {
-      if (fVar12 < local_190) {
-        local_190 = local_190 + fVar11;
+      if (fVar11 < local_190) {
+        local_190 = local_190 + fVar10;
       }
     }
     else {
-      local_190 = local_190 + fVar10;
+      local_190 = local_190 + fVar9;
     }
     local_18c = atan2f(-((g_snd.reverbPosition[3].v[1] - local_158.v[1]) * local_13c +
                          (g_snd.reverbPosition[3].v[0] - local_158.v[0]) * local_140 +
@@ -1087,12 +1084,12 @@ void __cdecl SND_DevhostMultiReverb(void)
                        (g_snd.reverbPosition[3].v[2] - local_158.v[2]) * local_144);
     local_18c = local_18c * 57.295776;
     if (-180.0 <= local_18c) {
-      if (fVar12 < local_18c) {
-        local_18c = local_18c + fVar11;
+      if (fVar11 < local_18c) {
+        local_18c = local_18c + fVar10;
       }
     }
     else {
-      local_18c = local_18c + fVar10;
+      local_18c = local_18c + fVar9;
     }
     uVar2 = CG_GetPlayerAudioTriggerIndex(local_e4);
     uVar3 = CG_GetPlayerAudioBlendTriggerIndex(local_e4);
@@ -1124,30 +1121,30 @@ void __cdecl SND_DevhostMultiReverb(void)
     local_200 = CG_GetPlayerAudioPropagationTriggerIndex(local_e4);
     uVar2 = 0;
     uVar3 = 0;
-    puVar8 = local_188 + 5;
-    iVar6 = 0;
-    ppSVar7 = &g_snd.voices[0].alias;
-    puVar9 = local_188;
+    puVar7 = local_188 + 5;
+    index = 0;
+    ppSVar6 = &g_snd.voices[0].alias;
+    puVar8 = local_188;
     do {
-      bVar1 = SND_IsVoiceFree(iVar6);
-      if (((!bVar1) && (uVar5 = *(uint *)(ppSVar7 + 0xd), uVar5 != 0x400)) && (uVar5 != local_200))
+      bVar1 = SND_IsVoiceFree(index);
+      if (((!bVar1) && (uVar5 = *(uint *)(ppSVar6 + 0xd), uVar5 != 0x400)) && (uVar5 != local_200))
       {
         if ((uVar5 == g_snd.reverbTrigger[2]) && (uVar2 < 5)) {
-          uVar4 = SND_HashName((*ppSVar7)->aliasName);
-          *puVar9 = uVar4;
+          uVar4 = SND_HashName((*ppSVar6)->aliasName);
+          *puVar8 = uVar4;
           uVar2 = uVar2 + 1;
-          puVar9 = puVar9 + 1;
-        }
-        if (((uVar5 != local_200) && (uVar5 == g_snd.reverbTrigger[3])) && (uVar3 < 5)) {
-          uVar5 = SND_HashName((*ppSVar7)->aliasName);
-          uVar3 = uVar3 + 1;
-          *puVar8 = uVar5;
           puVar8 = puVar8 + 1;
         }
+        if (((uVar5 != local_200) && (uVar5 == g_snd.reverbTrigger[3])) && (uVar3 < 5)) {
+          uVar5 = SND_HashName((*ppSVar6)->aliasName);
+          uVar3 = uVar3 + 1;
+          *puVar7 = uVar5;
+          puVar7 = puVar7 + 1;
+        }
       }
-      iVar6 = iVar6 + 1;
-      ppSVar7 = ppSVar7 + 0xf6;
-    } while (iVar6 < 99);
+      index = index + 1;
+      ppSVar6 = ppSVar6 + 0xf6;
+    } while (index < 99);
   }
   local_1e0 = sdGlob.reverbPan[0][0];
   local_1dc = sdGlob.reverbPan[0][0x11];
@@ -1179,20 +1176,20 @@ void __cdecl SND_DevhostSubmixes(void)
   int iVar5;
   float fVar6;
   snd_volmod_info_t *psVar7;
-  uint uVar8;
-  float *pfVar9;
-  uint uVar10;
+  uint idx;
+  float *pfVar8;
+  uint volmodIndex;
+  float linearValue;
+  float linearValue_00;
+  float fVar9;
+  undefined1 extraout_var [60];
+  undefined1 in_ZMM8 [64];
+  undefined1 auVar10 [64];
   float fVar11;
   float fVar12;
   float fVar13;
-  undefined1 extraout_var [60];
-  undefined1 in_ZMM8 [64];
   undefined1 auVar14 [64];
   float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
   undefined1 auStackY_cf8 [32];
   int local_cb8;
   uint local_cb4;
@@ -1227,71 +1224,71 @@ void __cdecl SND_DevhostSubmixes(void)
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable);
       if (((pdVar3->current).enabled == false) && (iVar5 = SND_SubmixDebugGetUnits(), iVar5 != 3)) {
         memset(local_ca8,0,0xc00);
-        fVar15 = 100.0;
-        auVar18 = ZEXT464(0x37803e84);
-        fVar19 = 20.0;
-        fVar17 = 1000.0;
-        fVar16 = 0.001;
-        pfVar9 = local_aa8;
-        uVar8 = 0;
+        fVar11 = 100.0;
+        auVar14 = ZEXT464(0x37803e84);
+        fVar15 = 20.0;
+        fVar13 = 1000.0;
+        fVar12 = 0.001;
+        pfVar8 = local_aa8;
+        idx = 0;
         local_38 = in_ZMM8._0_16_;
-        uVar10 = uVar8;
+        volmodIndex = idx;
         do {
-          psVar7 = SND_GetVolModByIndex(uVar10);
+          psVar7 = SND_GetVolModByIndex(volmodIndex);
           if (psVar7 != (snd_volmod_info_t *)0x0) {
-            pfVar9[-0x80] = (float)psVar7->id;
-            fVar11 = SND_SubmixGetHpFilterValue(uVar10);
-            fVar12 = SND_SubmixGetLpFilterValue(uVar10);
-            auVar14._0_4_ = SND_SubmixGetVolmodAttenuation(uVar10);
-            auVar14._4_60_ = extraout_var;
-            auVar14 = ZEXT1664(auVar14._0_16_);
-            fVar13 = SND_SubmixGetVolmodFocusAmount(uVar10);
-            fVar6 = (float)SND_SubmixGetVolmodFocusConeId(uVar10);
-            pfVar9[0x200] = fVar6;
+            pfVar8[-0x80] = (float)psVar7->id;
+            linearValue = SND_SubmixGetHpFilterValue(volmodIndex);
+            linearValue_00 = SND_SubmixGetLpFilterValue(volmodIndex);
+            auVar10._0_4_ = SND_SubmixGetVolmodAttenuation(volmodIndex);
+            auVar10._4_60_ = extraout_var;
+            auVar10 = ZEXT1664(auVar10._0_16_);
+            fVar9 = SND_SubmixGetVolmodFocusAmount(volmodIndex);
+            fVar6 = (float)SND_SubmixGetVolmodFocusConeId(volmodIndex);
+            pfVar8[0x200] = fVar6;
             if (iVar5 == 1) {
-              *pfVar9 = auVar14._0_4_;
-              pfVar9[0x80] = fVar11;
-              pfVar9[0x100] = fVar12;
+              *pfVar8 = auVar10._0_4_;
+              pfVar8[0x80] = linearValue;
+              pfVar8[0x100] = linearValue_00;
             }
             else {
               if (iVar5 != 2) {
-                *pfVar9 = auVar14._0_4_ * fVar15;
-                pfVar9[0x80] = fVar11 * fVar15;
-                pfVar9[0x100] = fVar12 * fVar15;
-                pfVar9[0x180] = fVar13 * fVar15;
+                *pfVar8 = auVar10._0_4_ * fVar11;
+                pfVar8[0x80] = linearValue * fVar11;
+                pfVar8[0x100] = linearValue_00 * fVar11;
+                pfVar8[0x180] = fVar9 * fVar11;
                 goto LAB_142759a90;
               }
-              auVar1 = vmaxss_avx(auVar14._0_16_,auVar18._0_16_);
+              auVar1 = vmaxss_avx(auVar10._0_16_,auVar14._0_16_);
               fVar6 = log10f(auVar1._0_4_);
-              *pfVar9 = fVar6 * fVar19;
-              fVar6 = SND_SubmixDebugGetCutoffAsHz(fVar11);
-              pfVar9[0x80] = fVar6;
-              if (fVar17 < fVar6) {
-                pfVar9[0x80] = fVar6 * fVar16;
+              *pfVar8 = fVar6 * fVar15;
+              fVar6 = SND_SubmixDebugGetCutoffAsHz(linearValue);
+              pfVar8[0x80] = fVar6;
+              if (fVar13 < fVar6) {
+                pfVar8[0x80] = fVar6 * fVar12;
               }
-              fVar6 = SND_SubmixDebugGetCutoffAsHzFaded(fVar12);
-              fVar6 = fVar6 * fVar16;
-              pfVar9[0x100] = fVar6;
-              if (fVar17 < fVar6) {
-                pfVar9[0x100] = fVar6 * fVar16;
+              fVar6 = SND_SubmixDebugGetCutoffAsHzFaded(linearValue_00);
+              fVar6 = fVar6 * fVar12;
+              pfVar8[0x100] = fVar6;
+              if (fVar13 < fVar6) {
+                pfVar8[0x100] = fVar6 * fVar12;
               }
             }
-            pfVar9[0x180] = fVar13;
+            pfVar8[0x180] = fVar9;
           }
 LAB_142759a90:
-          uVar10 = uVar10 + 1;
-          pfVar9 = pfVar9 + 1;
-        } while (uVar10 < 0x80);
+          volmodIndex = volmodIndex + 1;
+          pfVar8 = pfVar8 + 1;
+        } while (volmodIndex < 0x80);
         Com_DevhostSendMessage(3,0xb,0xc00,(char *)local_ca8);
         do {
           bVar4 = SND_SubmixDebugGetData
-                            (uVar8,&local_cb8,&local_cb4,local_cb0,(float *)0x0,(float *)0x0,
+                            (idx,&local_cb8,&local_cb4,local_cb0,(float *)0x0,(float *)0x0,
                              (float *)0x0);
           if (bVar4) {
             Com_DevhostSendMessage(3,10,0xc,(char *)&local_cb8);
           }
-          uVar8 = uVar8 + 1;
-        } while ((int)uVar8 < 0x8d);
+          idx = idx + 1;
+        } while ((int)idx < 0x8d);
       }
     }
   }
@@ -1887,24 +1884,24 @@ void __cdecl SND_DevhostEntState(void)
 
 {
   SecureSndOrigin *pSVar1;
-  SndEntState *pSVar2;
+  SndEntState *entState;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
-  uint uVar6;
-  bool bVar7;
-  int iVar8;
-  uint uVar9;
-  uint *puVar10;
-  ulong64 *puVar11;
-  LocalClientNum_t LVar12;
-  longlong lVar13;
-  undefined1 *puVar14;
-  uint uVar15;
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
+  uint uVar5;
+  bool bVar6;
+  int iVar7;
+  uint uVar8;
+  uint *puVar9;
+  ulong64 *puVar10;
+  LocalClientNum_t localClientNum;
+  longlong lVar11;
+  undefined1 *puVar12;
+  uint uVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
+  float fVar17;
   undefined1 auStackY_258 [32];
   int local_228;
   undefined4 local_224;
@@ -1938,373 +1935,373 @@ void __cdecl SND_DevhostEntState(void)
   
   local_1e8 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_258;
-  bVar7 = Com_DevhostSystemActive(3);
-  if (bVar7) {
-    iVar8 = 0;
+  bVar6 = Com_DevhostSystemActive(3);
+  if (bVar6) {
+    iVar7 = 0;
     local_228 = 0;
-    uVar9 = 0;
-    lVar13 = 0;
+    uVar8 = 0;
+    lVar11 = 0;
     do {
-      if (g_snd.entState[lVar13].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 1].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 2].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 3].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 4].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 5].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 6].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 7].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 8].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 9].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 10].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0xb].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0xc].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0xd].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0xe].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0xf].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x10].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x11].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x12].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x13].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x14].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x15].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x16].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x17].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x18].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x19].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x1a].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x1b].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x1c].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x1d].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x1e].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x1f].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x20].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x21].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x22].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x23].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x24].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x25].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x26].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x27].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x28].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x29].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x2a].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x2b].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x2c].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x2d].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x2e].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x2f].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x30].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x31].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x32].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x33].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x34].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x35].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x36].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x37].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x38].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x39].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x3a].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x3b].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x3c].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x3d].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x3e].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      if (g_snd.entState[lVar13 + 0x3f].hasPosition != 0) {
-        iVar8 = iVar8 + 1;
-        local_228 = iVar8;
-      }
-      uVar9 = uVar9 + 0x40;
-      lVar13 = lVar13 + 0x40;
-    } while (uVar9 < 0x80);
-    uVar9 = 0;
-    auVar17 = ZEXT1664((undefined1  [16])0x0);
-    auVar18 = ZEXT1664((undefined1  [16])0x0);
-    lVar13 = 0x155da4e84;
+      if (g_snd.entState[lVar11].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 1].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 2].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 3].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 4].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 5].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 6].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 7].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 8].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 9].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 10].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0xb].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0xc].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0xd].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0xe].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0xf].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x10].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x11].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x12].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x13].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x14].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x15].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x16].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x17].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x18].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x19].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x1a].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x1b].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x1c].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x1d].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x1e].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x1f].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x20].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x21].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x22].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x23].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x24].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x25].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x26].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x27].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x28].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x29].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x2a].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x2b].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x2c].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x2d].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x2e].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x2f].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x30].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x31].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x32].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x33].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x34].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x35].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x36].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x37].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x38].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x39].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x3a].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x3b].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x3c].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x3d].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x3e].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      if (g_snd.entState[lVar11 + 0x3f].hasPosition != 0) {
+        iVar7 = iVar7 + 1;
+        local_228 = iVar7;
+      }
+      uVar8 = uVar8 + 0x40;
+      lVar11 = lVar11 + 0x40;
+    } while (uVar8 < 0x80);
+    uVar8 = 0;
+    auVar15 = ZEXT1664((undefined1  [16])0x0);
+    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    lVar11 = 0x155da4e84;
     do {
-      auVar16 = vpcmpeqd_avx(ZEXT416(*(uint *)(lVar13 + -0x100)),(undefined1  [16])0x0);
-      auVar3 = vpandn_avx(auVar16,___xmm_ffffffffffffffffffffffffffffffff);
-      auVar16._0_4_ = auVar17._0_4_ + 0x170;
-      auVar16._4_4_ = auVar17._4_4_ + 0x170;
-      auVar16._8_4_ = auVar17._8_4_ + 0x170;
-      auVar16._12_4_ = auVar17._12_4_ + 0x170;
-      auVar16 = vpand_avx(auVar16,auVar3);
-      auVar3 = vpandn_avx(auVar3,auVar17._0_16_);
-      auVar5 = vpor_avx(auVar16,auVar3);
-      auVar17 = ZEXT1664(auVar5);
-      auVar16 = vpcmpeqd_avx(ZEXT416(*(uint *)(lVar13 + 0x100)),(undefined1  [16])0x0);
-      auVar4 = vpandn_avx(auVar16,___xmm_ffffffffffffffffffffffffffffffff);
-      auVar3._0_4_ = auVar18._0_4_ + 0x170;
-      auVar3._4_4_ = auVar18._4_4_ + 0x170;
-      auVar3._8_4_ = auVar18._8_4_ + 0x170;
-      auVar3._12_4_ = auVar18._12_4_ + 0x170;
-      auVar16 = vpand_avx(auVar3,auVar4);
-      auVar3 = vpandn_avx(auVar4,auVar18._0_16_);
-      auVar16 = vpor_avx(auVar16,auVar3);
-      auVar18 = ZEXT1664(auVar16);
-      uVar9 = uVar9 + 8;
-      lVar13 = lVar13 + 0x400;
-    } while (uVar9 < 0x80);
-    auVar4._0_4_ = auVar5._0_4_ + auVar16._0_4_;
-    auVar4._4_4_ = auVar5._4_4_ + auVar16._4_4_;
-    auVar4._8_4_ = auVar5._8_4_ + auVar16._8_4_;
-    auVar4._12_4_ = auVar5._12_4_ + auVar16._12_4_;
-    auVar16 = vpsrldq_avx(auVar4,8);
-    auVar5._0_4_ = auVar4._0_4_ + auVar16._0_4_;
-    auVar5._4_4_ = auVar4._4_4_ + auVar16._4_4_;
-    auVar5._8_4_ = auVar4._8_4_ + auVar16._8_4_;
-    auVar5._12_4_ = auVar4._12_4_ + auVar16._12_4_;
-    auVar16 = vpsrldq_avx(auVar5,4);
-    uVar15 = auVar5._0_4_ + auVar16._0_4_ + 4;
-    if (uVar9 < 0x80) {
-      puVar10 = &g_snd.entState[(int)uVar9].hasPosition;
+      auVar14 = vpcmpeqd_avx(ZEXT416(*(uint *)(lVar11 + -0x100)),(undefined1  [16])0x0);
+      auVar2 = vpandn_avx(auVar14,___xmm_ffffffffffffffffffffffffffffffff);
+      auVar14._0_4_ = auVar15._0_4_ + 0x170;
+      auVar14._4_4_ = auVar15._4_4_ + 0x170;
+      auVar14._8_4_ = auVar15._8_4_ + 0x170;
+      auVar14._12_4_ = auVar15._12_4_ + 0x170;
+      auVar14 = vpand_avx(auVar14,auVar2);
+      auVar2 = vpandn_avx(auVar2,auVar15._0_16_);
+      auVar4 = vpor_avx(auVar14,auVar2);
+      auVar15 = ZEXT1664(auVar4);
+      auVar14 = vpcmpeqd_avx(ZEXT416(*(uint *)(lVar11 + 0x100)),(undefined1  [16])0x0);
+      auVar3 = vpandn_avx(auVar14,___xmm_ffffffffffffffffffffffffffffffff);
+      auVar2._0_4_ = auVar16._0_4_ + 0x170;
+      auVar2._4_4_ = auVar16._4_4_ + 0x170;
+      auVar2._8_4_ = auVar16._8_4_ + 0x170;
+      auVar2._12_4_ = auVar16._12_4_ + 0x170;
+      auVar14 = vpand_avx(auVar2,auVar3);
+      auVar2 = vpandn_avx(auVar3,auVar16._0_16_);
+      auVar14 = vpor_avx(auVar14,auVar2);
+      auVar16 = ZEXT1664(auVar14);
+      uVar8 = uVar8 + 8;
+      lVar11 = lVar11 + 0x400;
+    } while (uVar8 < 0x80);
+    auVar3._0_4_ = auVar4._0_4_ + auVar14._0_4_;
+    auVar3._4_4_ = auVar4._4_4_ + auVar14._4_4_;
+    auVar3._8_4_ = auVar4._8_4_ + auVar14._8_4_;
+    auVar3._12_4_ = auVar4._12_4_ + auVar14._12_4_;
+    auVar14 = vpsrldq_avx(auVar3,8);
+    auVar4._0_4_ = auVar3._0_4_ + auVar14._0_4_;
+    auVar4._4_4_ = auVar3._4_4_ + auVar14._4_4_;
+    auVar4._8_4_ = auVar3._8_4_ + auVar14._8_4_;
+    auVar4._12_4_ = auVar3._12_4_ + auVar14._12_4_;
+    auVar14 = vpsrldq_avx(auVar4,4);
+    uVar13 = auVar4._0_4_ + auVar14._0_4_ + 4;
+    if (uVar8 < 0x80) {
+      puVar9 = &g_snd.entState[(int)uVar8].hasPosition;
       do {
-        uVar6 = uVar15 + 0x170;
-        if (*puVar10 == 0) {
-          uVar6 = uVar15;
+        uVar5 = uVar13 + 0x170;
+        if (*puVar9 == 0) {
+          uVar5 = uVar13;
         }
-        uVar15 = uVar6;
-        uVar9 = uVar9 + 1;
-        puVar10 = puVar10 + 0x20;
-      } while (uVar9 < 0x80);
+        uVar13 = uVar5;
+        uVar8 = uVar8 + 1;
+        puVar9 = puVar9 + 0x20;
+      } while (uVar8 < 0x80);
     }
-    ScopedDevHostMessage::ScopedDevHostMessage(local_210,3,0x13,uVar15);
+    ScopedDevHostMessage::ScopedDevHostMessage(local_210,3,0x13,uVar13);
     Com_DevhostSendBody(3,4,(char *)&local_228);
-    uVar9 = 0;
-    puVar11 = &g_snd.entState[0].handle;
-    fVar19 = 100.0;
+    uVar8 = 0;
+    puVar10 = &g_snd.entState[0].handle;
+    fVar17 = 100.0;
     do {
-      if (*(uint *)((longlong)puVar11 + 0x3c) != 0) {
+      if (*(uint *)((longlong)puVar10 + 0x3c) != 0) {
         memset(&local_1cc,0,0x164);
-        pSVar2 = g_snd.entState + (int)uVar9;
-        local_1d8 = *(undefined8 *)pSVar2->contextTypes;
-        local_1d0 = g_snd.entState[(int)uVar9].contextTypes[2];
-        local_1cc = *(undefined8 *)g_snd.entState[(int)uVar9].contextValuesFrom;
-        local_1c4 = g_snd.entState[(int)uVar9].contextValuesFrom[2];
-        local_1c0 = *(undefined8 *)g_snd.entState[(int)uVar9].contextValuesTo;
-        local_1b8 = g_snd.entState[(int)uVar9].contextValuesTo[2];
-        lVar13 = 0;
+        entState = g_snd.entState + (int)uVar8;
+        local_1d8 = *(undefined8 *)entState->contextTypes;
+        local_1d0 = g_snd.entState[(int)uVar8].contextTypes[2];
+        local_1cc = *(undefined8 *)g_snd.entState[(int)uVar8].contextValuesFrom;
+        local_1c4 = g_snd.entState[(int)uVar8].contextValuesFrom[2];
+        local_1c0 = *(undefined8 *)g_snd.entState[(int)uVar8].contextValuesTo;
+        local_1b8 = g_snd.entState[(int)uVar8].contextValuesTo[2];
+        lVar11 = 0;
         do {
-          uVar15 = *(uint *)((longlong)&local_1d8 + lVar13 * 4);
-          if (uVar15 == 0) {
-            afStack_1b4[lVar13] = 0.0;
+          uVar13 = *(uint *)((longlong)&local_1d8 + lVar11 * 4);
+          if (uVar13 == 0) {
+            afStack_1b4[lVar11] = 0.0;
           }
           else {
-            SND_EntityFindContextValue(pSVar2,uVar15,&local_1f4,&local_1f8,&local_218);
-            afStack_1b4[lVar13] = fVar19 * local_218;
+            SND_EntityFindContextValue(entState,uVar13,&local_1f4,&local_1f8,&local_218);
+            afStack_1b4[lVar11] = fVar17 * local_218;
           }
-          lVar13 = lVar13 + 1;
-        } while (lVar13 < 3);
-        local_1a8 = *puVar11;
-        local_170 = *(uint *)(puVar11 + 7);
-        AxisCopy(&g_snd.entState[(int)uVar9].orientation,&local_1a0);
-        if (pSVar2 == (SndEntState *)0x0) {
+          lVar11 = lVar11 + 1;
+        } while (lVar11 < 3);
+        local_1a8 = *puVar10;
+        local_170 = *(uint *)(puVar10 + 7);
+        AxisCopy(&g_snd.entState[(int)uVar8].orientation,&local_1a0);
+        if (entState == (SndEntState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd.h",0x36b,
                              ASSERT_TYPE_ASSERT,"(sndEntState)","%s");
         }
-        pSVar1 = &g_snd.entState[(int)uVar9].origin;
+        pSVar1 = &g_snd.entState[(int)uVar8].origin;
         local_220[2] = (undefined1)((ulonglong)pSVar1 >> 0x10);
         local_224 = CONCAT13(local_220[2],CONCAT21((short)pSVar1,(char)((ulonglong)pSVar1 >> 0x18)))
         ;
         local_17c.v[2] =
-             (float)(local_224 ^ (uint)g_snd.entState[(int)uVar9].origin.origin.v[1] ^
-                     (uint)g_snd.entState[(int)uVar9].origin.origin.v[2] ^ s_soundorg_aab_Z);
+             (float)(local_224 ^ (uint)g_snd.entState[(int)uVar8].origin.origin.v[1] ^
+                     (uint)g_snd.entState[(int)uVar8].origin.origin.v[2] ^ s_soundorg_aab_Z);
         local_17c.v[0] =
-             (float)(local_224 ^ (uint)g_snd.entState[(int)uVar9].origin.origin.v[2] ^
+             (float)(local_224 ^ (uint)g_snd.entState[(int)uVar8].origin.origin.v[2] ^
                      (uint)(pSVar1->origin).v[0] ^ s_soundorg_aab_X);
         local_17c.v[1] = (float)(~s_soundorg_aab_Y ^ local_224 ^ (uint)(pSVar1->origin).v[0]);
-        puVar14 = local_1f0;
-        for (lVar13 = 8; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *puVar14 = 0;
-          puVar14 = puVar14 + 1;
+        puVar12 = local_1f0;
+        for (lVar11 = 8; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *puVar12 = 0;
+          puVar12 = puVar12 + 1;
         }
         local_220._4_4_ = (undefined4)((ulonglong)pSVar1 >> 0x20);
         local_220._0_4_ = local_17c.v[0];
@@ -2319,11 +2316,12 @@ LAB_142756ef7:
         }
         local_220._0_4_ = local_17c.v[2];
         if (((uint)local_17c.v[2] & 0x7f800000) == 0x7f800000) goto LAB_142756ef7;
-        LVar12 = (LocalClientNum_t)(*puVar11 >> 0x21) & (LOCAL_CLIENT_COUNT|LOCAL_CLIENT_1);
-        bVar7 = SND_IsListenerActive(LVar12);
-        if (bVar7) {
-          bVar7 = CG_FindAudioZoneAtPoint(LVar12,&local_17c,&local_208,&local_200,&local_214);
-          if (bVar7) {
+        localClientNum = (LocalClientNum_t)(*puVar10 >> 0x21) & (LOCAL_CLIENT_COUNT|LOCAL_CLIENT_1);
+        bVar6 = SND_IsListenerActive(localClientNum);
+        if (bVar6) {
+          bVar6 = CG_FindAudioZoneAtPoint
+                            (localClientNum,&local_17c,&local_208,&local_200,&local_214);
+          if (bVar6) {
             if (local_208 != (ZoneDef *)0x0) {
               Core_strcpy(local_168,0x40,local_208->zoneName);
               if (local_208->stateName != (char *)0x0) {
@@ -2341,9 +2339,9 @@ LAB_142756ef7:
         }
         Com_DevhostSendBody(3,0x170,(char *)&local_1d8);
       }
-      uVar9 = uVar9 + 1;
-      puVar11 = puVar11 + 0x10;
-    } while (uVar9 < 0x80);
+      uVar8 = uVar8 + 1;
+      puVar10 = puVar10 + 0x10;
+    } while (uVar8 < 0x80);
     ScopedDevHostMessage::~ScopedDevHostMessage(local_210);
   }
   return;
@@ -2376,7 +2374,7 @@ void __cdecl SND_DevhostInit(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_DevhostFrameBegin(int param_1,int param_2,int param_3)
+void __cdecl SND_DevhostFrameBegin(int time,int frame,int paused)
 
 {
   ulong64 uVar1;
@@ -2386,9 +2384,9 @@ void __cdecl SND_DevhostFrameBegin(int param_1,int param_2,int param_3)
   int local_res18 [2];
   ScopedDevHostMessage local_res20 [2];
   
-  local_res8[0] = param_1;
-  local_res10[0] = param_2;
-  local_res18[0] = param_3;
+  local_res8[0] = time;
+  local_res10[0] = frame;
+  local_res18[0] = paused;
   uVar1 = Sys_Microseconds();
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"SND_DevhostFrameBegin");
   ScopedDevHostMessage::ScopedDevHostMessage(local_res20,3,1,0xc);
@@ -2463,11 +2461,11 @@ void __cdecl SND_DevhostFrameEnd(void)
   int iVar4;
   ulong64 uVar5;
   SndMaster *pSVar6;
-  SndMusicState *pSVar7;
-  ulong64 uVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  float fVar11;
+  SndMusicState *msg;
+  ulong64 uVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  float fVar10;
   undefined1 auStack_448 [32];
   uint local_428;
   ScopedDevHostMessage local_424;
@@ -2555,42 +2553,42 @@ void __cdecl SND_DevhostFrameEnd(void)
   Com_DevhostSendMessage(3,8,4,(char *)&local_428);
   SND_DevhostSubmixes();
   bVar3 = Com_DevhostSystemActive(3);
-  if ((bVar3) && (uVar10 = 0, (g_snd.globals)->contextCount != 0)) {
+  if ((bVar3) && (uVar9 = 0, (g_snd.globals)->contextCount != 0)) {
     do {
-      iVar4 = SND_FindContextIndex((g_snd.globals)->contexts[uVar10].typeId);
+      iVar4 = SND_FindContextIndex((g_snd.globals)->contexts[uVar9].typeId);
       if (-1 < iVar4) {
-        fVar11 = g_snd.globalContextLerp[uVar10].current;
-        uVar9 = g_snd.globalContextsTo[iVar4];
+        fVar10 = g_snd.globalContextLerp[uVar9].current;
+        uVar8 = g_snd.globalContextsTo[iVar4];
         uVar1 = g_snd.globalContextsFrom[iVar4];
-        uVar2 = (g_snd.globals)->contexts[uVar10].typeId;
+        uVar2 = (g_snd.globals)->contexts[uVar9].typeId;
         bVar3 = Com_DevhostSystemActive(3);
         if ((bVar3) && (uVar2 != 0)) {
           local_58._4_4_ = uVar1;
           local_58._0_4_ = uVar2;
-          stack0xffffffffffffffb0 = CONCAT44(fVar11,uVar9);
+          stack0xffffffffffffffb0 = CONCAT44(fVar10,uVar8);
           Com_DevhostSendMessage(3,0xf,0x10,local_58);
         }
       }
-      uVar9 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
-    } while (uVar9 < (g_snd.globals)->contextCount);
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
+    } while (uVar8 < (g_snd.globals)->contextCount);
   }
   SND_DevhostStats();
   bVar3 = Com_DevhostSystemActive(3);
   if (bVar3) {
-    pSVar7 = SND_GetCurrentMusicState();
-    if (pSVar7 == (SndMusicState *)0x0) {
-      pSVar7 = (SndMusicState *)0x0;
-      uVar8 = 0;
+    msg = SND_GetCurrentMusicState();
+    if (msg == (SndMusicState *)0x0) {
+      msg = (SndMusicState *)0x0;
+      uVar7 = 0;
     }
     else {
-      uVar8 = 0xffffffffffffffff;
+      uVar7 = 0xffffffffffffffff;
       do {
-        uVar8 = uVar8 + 1;
-      } while (pSVar7->name[uVar8] != '\0');
+        uVar7 = uVar7 + 1;
+      } while (msg->name[uVar7] != '\0');
     }
-    uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar8);
-    Com_DevhostSendMessage(3,0x1f,uVar9,pSVar7->name);
+    uVar8 = truncate_cast<unsigned_int,unsigned___int64>(uVar7);
+    Com_DevhostSendMessage(3,0x1f,uVar8,msg->name);
   }
   if (0 < cg_t::ms_allocatedCount) {
     SND_DevhostEntState();
@@ -2609,8 +2607,8 @@ void __cdecl SND_DevhostFrameEnd(void)
   }
   Com_DevhostSendMessage(3,2,0,(char *)0x0);
   SD_AllocDevhost();
-  uVar8 = Sys_Microseconds();
-  g_snd.devhostEndUsec = (int)uVar8 - (int)uVar5;
+  uVar7 = Sys_Microseconds();
+  g_snd.devhostEndUsec = (int)uVar7 - (int)uVar5;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -2618,41 +2616,41 @@ void __cdecl SND_DevhostFrameEnd(void)
 
 // 142758740  SND_DevhostStatFloat  (snd/snd_devhost.cpp:1202)
 
-void __cdecl SND_DevhostStatFloat(char *param_1,float param_2)
+void __cdecl SND_DevhostStatFloat(char *name,float value)
 
 {
   byte bVar1;
-  uint uVar2;
-  byte bVar3;
-  ulong64 uVar4;
+  uint msgSize;
+  byte bVar2;
+  ulong64 val;
   int local_res8;
   float local_resc;
   
-  uVar4 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_1[uVar4] != '\0');
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-  Com_DevhostSendMessage(3,6,uVar2,param_1);
-  if ((param_1 == (char *)0x0) || (bVar1 = *param_1, bVar1 == 0)) {
+    val = val + 1;
+  } while (name[val] != '\0');
+  msgSize = truncate_cast<unsigned_int,unsigned___int64>(val);
+  Com_DevhostSendMessage(3,6,msgSize,name);
+  if ((name == (char *)0x0) || (bVar1 = *name, bVar1 == 0)) {
     local_res8 = 0;
   }
   else {
     local_res8 = 0x1505;
     do {
-      param_1 = param_1 + 1;
-      bVar3 = bVar1 | 0x20;
+      name = name + 1;
+      bVar2 = bVar1 | 0x20;
       if (0x19 < (int)(char)bVar1 - 0x41U) {
-        bVar3 = bVar1;
+        bVar2 = bVar1;
       }
-      local_res8 = local_res8 * 0x1003f + (int)(char)bVar3;
-      bVar1 = *param_1;
+      local_res8 = local_res8 * 0x1003f + (int)(char)bVar2;
+      bVar1 = *name;
     } while (bVar1 != 0);
     if (local_res8 == 0) {
       local_res8 = 1;
     }
   }
-  local_resc = param_2;
+  local_resc = value;
   Com_DevhostSendMessage(3,0xd,8,(char *)&local_res8);
   return;
 }
@@ -2660,41 +2658,41 @@ void __cdecl SND_DevhostStatFloat(char *param_1,float param_2)
 
 // 142758840  SND_DevhostStatInt  (snd/snd_devhost.cpp:1217)
 
-void __cdecl SND_DevhostStatInt(char *param_1,int param_2)
+void __cdecl SND_DevhostStatInt(char *name,int value)
 
 {
   byte bVar1;
-  uint uVar2;
-  byte bVar3;
-  ulong64 uVar4;
+  uint msgSize;
+  byte bVar2;
+  ulong64 val;
   int local_res8;
   int local_resc;
   
-  uVar4 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_1[uVar4] != '\0');
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-  Com_DevhostSendMessage(3,6,uVar2,param_1);
-  if ((param_1 == (char *)0x0) || (bVar1 = *param_1, bVar1 == 0)) {
+    val = val + 1;
+  } while (name[val] != '\0');
+  msgSize = truncate_cast<unsigned_int,unsigned___int64>(val);
+  Com_DevhostSendMessage(3,6,msgSize,name);
+  if ((name == (char *)0x0) || (bVar1 = *name, bVar1 == 0)) {
     local_res8 = 0;
   }
   else {
     local_res8 = 0x1505;
     do {
-      param_1 = param_1 + 1;
-      bVar3 = bVar1 | 0x20;
+      name = name + 1;
+      bVar2 = bVar1 | 0x20;
       if (0x19 < (int)(char)bVar1 - 0x41U) {
-        bVar3 = bVar1;
+        bVar2 = bVar1;
       }
-      local_res8 = local_res8 * 0x1003f + (int)(char)bVar3;
-      bVar1 = *param_1;
+      local_res8 = local_res8 * 0x1003f + (int)(char)bVar2;
+      bVar1 = *name;
     } while (bVar1 != 0);
     if (local_res8 == 0) {
       local_res8 = 1;
     }
   }
-  local_resc = param_2;
+  local_resc = value;
   Com_DevhostSendMessage(3,0xe,8,(char *)&local_res8);
   return;
 }
@@ -2702,12 +2700,12 @@ void __cdecl SND_DevhostStatInt(char *param_1,int param_2)
 
 // 142757980  SND_DevhostMissingAlias  (snd/snd_devhost.cpp:1231)
 
-void __cdecl SND_DevhostMissingAlias(uint param_1)
+void __cdecl SND_DevhostMissingAlias(uint hash)
 
 {
   uint local_res8 [8];
   
-  local_res8[0] = param_1;
+  local_res8[0] = hash;
   Com_DevhostSendMessage(3,7,4,(char *)local_res8);
   return;
 }
@@ -2715,18 +2713,18 @@ void __cdecl SND_DevhostMissingAlias(uint param_1)
 
 // 142759780  SND_DevhostString  (snd/snd_devhost.cpp:1241)
 
-void __cdecl SND_DevhostString(char *param_1)
+void __cdecl SND_DevhostString(char *string)
 
 {
-  uint uVar1;
-  ulong64 uVar2;
+  uint msgSize;
+  ulong64 val;
   
-  uVar2 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
-  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(uVar2);
-  Com_DevhostSendMessage(3,6,uVar1,param_1);
+    val = val + 1;
+  } while (string[val] != '\0');
+  msgSize = truncate_cast<unsigned_int,unsigned___int64>(val);
+  Com_DevhostSendMessage(3,6,msgSize,string);
   return;
 }
 
@@ -2736,29 +2734,29 @@ void __cdecl SND_DevhostString(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DevhostSendZone(char *param_1,char *param_2)
+void __cdecl SND_DevhostSendZone(char *zone,char *loc)
 
 {
   longlong lVar1;
-  uint uVar2;
-  ulong64 uVar3;
+  uint msgSize;
+  ulong64 val;
   undefined1 auStack_448 [32];
   char *local_428;
   char local_418 [1024];
   ulonglong local_18;
-  ulong64 uVar4;
+  ulong64 uVar2;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_448;
-  local_428 = param_2;
+  local_428 = loc;
   Com_sprintf(local_418,0x400,"%s,%s");
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar4 + 1;
-    lVar1 = uVar4 + 1;
-    uVar4 = uVar3;
+    val = uVar2 + 1;
+    lVar1 = uVar2 + 1;
+    uVar2 = val;
   } while (local_418[lVar1] != '\0');
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar3);
-  Com_DevhostSendMessage(3,0x1a,uVar2,local_418);
+  msgSize = truncate_cast<unsigned_int,unsigned___int64>(val);
+  Com_DevhostSendMessage(3,0x1a,msgSize,local_418);
   return;
 }
 

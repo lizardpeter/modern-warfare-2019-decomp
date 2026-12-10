@@ -77,7 +77,7 @@ hkImage * __thiscall hkImage::hkImage(hkImage *this)
 
 // 142E05380  hkImage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:55)
 
-hkImage * __thiscall hkImage::hkImage(hkImage *this,hkImageHeader *param_1)
+hkImage * __thiscall hkImage::hkImage(hkImage *this,hkImageHeader *header)
 
 {
   hkImageHeader::hkImageHeader((hkImageHeader *)this);
@@ -88,7 +88,7 @@ hkImage * __thiscall hkImage::hkImage(hkImage *this,hkImageHeader *param_1)
   *(undefined4 *)&(this->m_data).field_0x8 = 0;
   *(undefined4 *)&(this->m_data).field_0xc = 0x80000000;
   this->m_userExternalStorage = false;
-  reset(this,param_1);
+  reset(this,header);
   return this;
 }
 
@@ -96,14 +96,14 @@ hkImage * __thiscall hkImage::hkImage(hkImage *this,hkImageHeader *param_1)
 // 142E05400  hkImage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:61)
 
 hkImage * __thiscall
-hkImage::hkImage(hkImage *this,hkImageHeader *param_1,hkArrayView<void> *param_2)
+hkImage::hkImage(hkImage *this,hkImageHeader *header,hkArrayView<void> *externalData)
 
 {
   hkArrayView<void> local_18;
   
   hkImageHeader::hkImageHeader((hkImageHeader *)this);
-  local_18.m_begin.m_ptr = (param_2->m_begin).m_ptr;
-  local_18.m_end.m_ptr = (param_2->m_end).m_ptr;
+  local_18.m_begin.m_ptr = (externalData->m_begin).m_ptr;
+  local_18.m_end.m_ptr = (externalData->m_end).m_ptr;
   *(undefined4 *)((longlong)&(this->m_subImages)._padding_ + 4) = 0x80000010;
   (this->m_subImages)._padding_ = (longlong)&(this->m_subImages).m_storage;
   *(undefined4 *)&(this->m_subImages)._padding_ = 0;
@@ -111,85 +111,85 @@ hkImage::hkImage(hkImage *this,hkImageHeader *param_1,hkArrayView<void> *param_2
   *(undefined4 *)&(this->m_data).field_0x8 = 0;
   *(undefined4 *)&(this->m_data).field_0xc = 0x80000000;
   this->m_userExternalStorage = true;
-  reset(this,param_1,&local_18);
+  reset(this,header,&local_18);
   return this;
 }
 
 
 // 142E051A0  hkImage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:70)
 
-hkImage * __thiscall hkImage::hkImage(hkImage *this,hkImage *param_1)
+hkImage * __thiscall hkImage::hkImage(hkImage *this,hkImage *other)
 
 {
   int iVar1;
-  SubImage *pSVar2;
-  hkMemoryAllocator *phVar3;
-  undefined1 *puVar4;
-  undefined8 *puVar5;
-  longlong lVar6;
-  int iVar7;
-  longlong lVar8;
+  SubImage *src;
+  hkMemoryAllocator *phVar2;
+  undefined1 *puVar3;
+  undefined8 *puVar4;
+  longlong lVar5;
+  int iVar6;
+  longlong lVar7;
   int local_res8 [2];
   
-  lVar6 = param_1->_padding_;
-  this->_padding_ = param_1->_padding_;
-  this->_padding_ = lVar6;
-  this->_padding_ = param_1->_padding_;
-  puVar4 = (undefined1 *)0x0;
-  *(int *)&this->_padding_ = (int)param_1->_padding_;
+  lVar5 = other->_padding_;
+  this->_padding_ = other->_padding_;
+  this->_padding_ = lVar5;
+  this->_padding_ = other->_padding_;
+  puVar3 = (undefined1 *)0x0;
+  *(int *)&this->_padding_ = (int)other->_padding_;
   *(undefined4 *)&(this->m_subImages)._padding_ = 0;
   (this->m_subImages)._padding_ = (longlong)&(this->m_subImages).m_storage;
   *(undefined4 *)((longlong)&(this->m_subImages)._padding_ + 4) = 0x80000010;
-  iVar1 = (int)(param_1->m_subImages)._padding_;
-  pSVar2 = (SubImage *)(param_1->m_subImages)._padding_;
-  phVar3 = hkMemHeapAllocator();
+  iVar1 = (int)(other->m_subImages)._padding_;
+  src = (SubImage *)(other->m_subImages)._padding_;
+  phVar2 = hkMemHeapAllocator();
   if ((int)(*(uint *)((longlong)&(this->m_subImages)._padding_ + 4) & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,&this->m_subImages,iVar1,8);
+    hkArrayUtil::_reserve(phVar2,&this->m_subImages,iVar1,8);
   }
-  iVar7 = iVar1;
+  iVar6 = iVar1;
   if ((int)(this->m_subImages)._padding_ < iVar1) {
-    iVar7 = (int)(this->m_subImages)._padding_;
+    iVar6 = (int)(this->m_subImages)._padding_;
   }
   hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>
-            ((SubImage *)(this->m_subImages)._padding_,pSVar2,iVar7);
-  puVar5 = (undefined8 *)((this->m_subImages)._padding_ + (longlong)iVar7 * 8);
-  lVar6 = (longlong)(iVar1 - iVar7);
-  if (0 < iVar1 - iVar7) {
-    lVar8 = (longlong)iVar7 * 8 - (longlong)puVar5;
+            ((SubImage *)(this->m_subImages)._padding_,src,iVar6);
+  puVar4 = (undefined8 *)((this->m_subImages)._padding_ + (longlong)iVar6 * 8);
+  lVar5 = (longlong)(iVar1 - iVar6);
+  if (0 < iVar1 - iVar6) {
+    lVar7 = (longlong)iVar6 * 8 - (longlong)puVar4;
     do {
-      if (puVar5 != (undefined8 *)0x0) {
-        *puVar5 = *(undefined8 *)(lVar8 + (longlong)pSVar2 + (longlong)puVar5);
+      if (puVar4 != (undefined8 *)0x0) {
+        *puVar4 = *(undefined8 *)(lVar7 + (longlong)src + (longlong)puVar4);
       }
-      puVar5 = puVar5 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      puVar4 = puVar4 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   *(int *)&(this->m_subImages)._padding_ = iVar1;
   *(undefined4 *)&(this->m_data).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_data = 0;
   *(undefined4 *)&(this->m_data).field_0x8 = 0;
-  iVar1 = *(int *)&(param_1->m_data).field_0x8;
-  lVar6 = (longlong)iVar1;
+  iVar1 = *(int *)&(other->m_data).field_0x8;
+  lVar5 = (longlong)iVar1;
   local_res8[0] = iVar1;
-  phVar3 = hkMemHeapAllocator();
-  iVar7 = local_res8[0];
+  phVar2 = hkMemHeapAllocator();
+  iVar6 = local_res8[0];
   if (local_res8[0] != 0) {
-    puVar4 = hkMemoryAllocator::bufAlloc2(phVar3,1,local_res8);
+    puVar3 = hkMemoryAllocator::bufAlloc2(phVar2,1,local_res8);
   }
-  *(undefined1 **)&this->m_data = puVar4;
-  *(int *)&(this->m_data).field_0x8 = iVar7;
-  iVar7 = -0x80000000;
+  *(undefined1 **)&this->m_data = puVar3;
+  *(int *)&(this->m_data).field_0x8 = iVar6;
+  iVar6 = -0x80000000;
   if (local_res8[0] != 0) {
-    iVar7 = local_res8[0];
+    iVar6 = local_res8[0];
   }
-  *(int *)&(this->m_data).field_0xc = iVar7;
+  *(int *)&(this->m_data).field_0xc = iVar6;
   if (0 < iVar1) {
-    lVar8 = *(longlong *)&param_1->m_data - (longlong)puVar4;
+    lVar7 = *(longlong *)&other->m_data - (longlong)puVar3;
     do {
-      *puVar4 = puVar4[lVar8];
-      puVar4 = puVar4 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      *puVar3 = puVar3[lVar7];
+      puVar3 = puVar3 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   this->m_userExternalStorage = false;
   return this;
@@ -235,18 +235,18 @@ void __thiscall hkImage::discardMipMaps(hkImage *this)
   uint uVar4;
   uint uVar5;
   uint uVar6;
-  void *pvVar7;
-  void *pvVar8;
+  void *src;
+  void *dst;
+  uint uVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  uint *puVar12;
+  uint *puVar10;
   uint local_res8;
   undefined8 local_48;
   
   if (1 < (uint)this->_padding_) {
     uVar5 = (int)this->_padding_ * *(int *)((longlong)&this->_padding_ + 4);
-    pvVar7 = *(void **)&this->m_data;
+    src = *(void **)&this->m_data;
     phVar2 = hkMemHeapAllocator();
     if ((int)(*(uint *)((longlong)&(this->m_subImages)._padding_ + 4) & 0x3fffffff) < (int)uVar5) {
       hkArrayUtil::_reserve(phVar2,&this->m_subImages,uVar5,8);
@@ -265,10 +265,10 @@ void __thiscall hkImage::discardMipMaps(hkImage *this)
       hkArrayUtil::_reserve(phVar2,&this->m_subImages,uVar6,8);
     }
     *(uint *)&(this->m_subImages)._padding_ = uVar5;
-    puVar12 = (uint *)(this->m_subImages)._padding_;
+    puVar10 = (uint *)(this->m_subImages)._padding_;
     uVar5 = 0;
     local_res8 = 0;
-    pvVar8 = pvVar7;
+    dst = src;
     if ((int)this->_padding_ != 0) {
       do {
         uVar4 = 0;
@@ -279,33 +279,33 @@ void __thiscall hkImage::discardMipMaps(hkImage *this)
               do {
                 bVar3 = (byte)uVar6;
                 uVar1 = (uint)this->_padding_ >> (bVar3 & 0x1f);
-                uVar11 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
                 uVar9 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
-                uVar10 = 1;
+                uVar7 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
+                uVar8 = 1;
                 if (1 < uVar1) {
-                  uVar10 = uVar1;
+                  uVar8 = uVar1;
                 }
                 uVar1 = 1;
-                if (1 < uVar11) {
-                  uVar1 = uVar11;
-                }
-                uVar1 = hkImageFormat::getDepthPitch((Enum)this->_padding_,uVar1,uVar10);
-                uVar10 = 1;
                 if (1 < uVar9) {
-                  uVar10 = uVar9;
+                  uVar1 = uVar9;
                 }
-                uVar1 = uVar1 * uVar10;
+                uVar1 = hkImageFormat::getDepthPitch((Enum)this->_padding_,uVar1,uVar8);
+                uVar8 = 1;
+                if (1 < uVar7) {
+                  uVar8 = uVar7;
+                }
+                uVar1 = uVar1 * uVar8;
                 if (uVar6 == 0) {
-                  *puVar12 = uVar5;
+                  *puVar10 = uVar5;
                   uVar5 = uVar5 + uVar1;
-                  puVar12[1] = uVar1;
-                  puVar12 = puVar12 + 2;
-                  if (pvVar7 != pvVar8) {
-                    hkMemUtil::memMove(pvVar8,pvVar7,(ulonglong)uVar1);
+                  puVar10[1] = uVar1;
+                  puVar10 = puVar10 + 2;
+                  if (src != dst) {
+                    hkMemUtil::memMove(dst,src,(ulonglong)uVar1);
                   }
-                  pvVar8 = (void *)((longlong)pvVar8 + (ulonglong)uVar1);
+                  dst = (void *)((longlong)dst + (ulonglong)uVar1);
                 }
-                pvVar7 = (void *)((longlong)pvVar7 + (ulonglong)uVar1);
+                src = (void *)((longlong)src + (ulonglong)uVar1);
                 uVar6 = uVar6 + 1;
               } while (uVar6 < (uint)this->_padding_);
             }
@@ -346,19 +346,18 @@ void __thiscall hkImage::discardMipMaps(hkImage *this)
 // 142E04F20  copy<hkImage::SubImage>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
 void __cdecl
-hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>
-          (SubImage *param_1,SubImage *param_2,int param_3)
+hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>(SubImage *dst,SubImage *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      *param_1 = *(SubImage *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      *dst = *(SubImage *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -371,7 +370,7 @@ hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkImage::swap(hkImage *this,hkImage *param_1)
+void __thiscall hkImage::swap(hkImage *this,hkImage *other)
 
 {
   bool bVar1;
@@ -387,13 +386,13 @@ void __thiscall hkImage::swap(hkImage *this,hkImage *param_1)
   longlong lVar11;
   longlong lVar12;
   longlong lVar13;
-  int iVar14;
-  hkMemoryAllocator *phVar15;
-  SubImage *pSVar16;
-  undefined8 *puVar17;
-  longlong lVar18;
+  int numElem;
+  hkMemoryAllocator *phVar14;
+  SubImage *pSVar15;
+  undefined8 *puVar16;
+  longlong lVar17;
+  int iVar18;
   int iVar19;
-  int iVar20;
   undefined1 auStack_f8 [32];
   SubImage *local_d8;
   int local_d0;
@@ -402,136 +401,136 @@ void __thiscall hkImage::swap(hkImage *this,hkImage *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_f8;
-  uVar6 = *(undefined8 *)&param_1->m_data;
-  uVar2 = *(uint *)&(param_1->m_data).field_0x8;
+  uVar6 = *(undefined8 *)&other->m_data;
+  uVar2 = *(uint *)&(other->m_data).field_0x8;
   uVar7 = *(undefined8 *)&this->m_data;
   uVar3 = *(uint *)&(this->m_data).field_0x8;
   if (this->m_userExternalStorage != false) {
     *(undefined8 *)&this->m_data = 0;
     *(undefined8 *)&(this->m_data).field_0x8 = 0;
   }
-  if (param_1->m_userExternalStorage != false) {
-    *(undefined8 *)&param_1->m_data = 0;
-    *(undefined8 *)&(param_1->m_data).field_0x8 = 0;
+  if (other->m_userExternalStorage != false) {
+    *(undefined8 *)&other->m_data = 0;
+    *(undefined8 *)&(other->m_data).field_0x8 = 0;
   }
   uVar8 = *(undefined8 *)&this->m_data;
-  *(undefined8 *)&this->m_data = *(undefined8 *)&param_1->m_data;
-  uVar4 = *(undefined4 *)&(param_1->m_data).field_0x8;
-  *(undefined8 *)&param_1->m_data = uVar8;
+  *(undefined8 *)&this->m_data = *(undefined8 *)&other->m_data;
+  uVar4 = *(undefined4 *)&(other->m_data).field_0x8;
+  *(undefined8 *)&other->m_data = uVar8;
   uVar5 = *(undefined4 *)&(this->m_data).field_0x8;
   *(undefined4 *)&(this->m_data).field_0x8 = uVar4;
-  *(undefined4 *)&(param_1->m_data).field_0x8 = uVar5;
+  *(undefined4 *)&(other->m_data).field_0x8 = uVar5;
   uVar4 = *(undefined4 *)&(this->m_data).field_0xc;
-  *(undefined4 *)&(this->m_data).field_0xc = *(undefined4 *)&(param_1->m_data).field_0xc;
-  *(undefined4 *)&(param_1->m_data).field_0xc = uVar4;
+  *(undefined4 *)&(this->m_data).field_0xc = *(undefined4 *)&(other->m_data).field_0xc;
+  *(undefined4 *)&(other->m_data).field_0xc = uVar4;
   if (this->m_userExternalStorage != false) {
-    *(undefined8 *)&param_1->m_data = uVar7;
-    *(uint *)&(param_1->m_data).field_0x8 = uVar3;
-    *(uint *)&(param_1->m_data).field_0xc = uVar3 | 0x80000000;
+    *(undefined8 *)&other->m_data = uVar7;
+    *(uint *)&(other->m_data).field_0x8 = uVar3;
+    *(uint *)&(other->m_data).field_0xc = uVar3 | 0x80000000;
   }
-  if (param_1->m_userExternalStorage != false) {
+  if (other->m_userExternalStorage != false) {
     *(undefined8 *)&this->m_data = uVar6;
     *(uint *)&(this->m_data).field_0x8 = uVar2;
     *(uint *)&(this->m_data).field_0xc = uVar2 | 0x80000000;
   }
-  iVar20 = (int)(this->m_subImages)._padding_;
+  iVar19 = (int)(this->m_subImages)._padding_;
   local_d8 = local_c8;
   pSVar9 = (SubImage *)(this->m_subImages)._padding_;
   local_d0 = 0;
   local_cc = 0x80000010;
-  phVar15 = hkMemHeapAllocator();
-  if ((int)(local_cc & 0x3fffffff) < iVar20) {
-    hkArrayUtil::_reserve(phVar15,&local_d8,iVar20,8);
+  phVar14 = hkMemHeapAllocator();
+  if ((int)(local_cc & 0x3fffffff) < iVar19) {
+    hkArrayUtil::_reserve(phVar14,&local_d8,iVar19,8);
   }
-  iVar19 = iVar20;
-  if (local_d0 < iVar20) {
-    iVar19 = local_d0;
+  iVar18 = iVar19;
+  if (local_d0 < iVar19) {
+    iVar18 = local_d0;
   }
-  hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>(local_d8,pSVar9,iVar19);
-  pSVar16 = local_d8 + iVar19;
-  lVar18 = (longlong)(iVar20 - iVar19);
-  if (0 < iVar20 - iVar19) {
-    lVar10 = (longlong)iVar19 * 8 - (longlong)pSVar16;
+  hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>(local_d8,pSVar9,iVar18);
+  pSVar15 = local_d8 + iVar18;
+  lVar17 = (longlong)(iVar19 - iVar18);
+  if (0 < iVar19 - iVar18) {
+    lVar10 = (longlong)iVar18 * 8 - (longlong)pSVar15;
     do {
-      if (pSVar16 != (SubImage *)0x0) {
-        *pSVar16 = *(SubImage *)((longlong)pSVar9 + lVar10 + (longlong)pSVar16);
+      if (pSVar15 != (SubImage *)0x0) {
+        *pSVar15 = *(SubImage *)((longlong)pSVar9 + lVar10 + (longlong)pSVar15);
       }
-      pSVar16 = pSVar16 + 1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      pSVar15 = pSVar15 + 1;
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
   }
-  pSVar9 = (SubImage *)(param_1->m_subImages)._padding_;
-  iVar19 = (int)(param_1->m_subImages)._padding_;
-  local_d0 = iVar20;
-  phVar15 = hkMemHeapAllocator();
-  if ((int)(*(uint *)((longlong)&(this->m_subImages)._padding_ + 4) & 0x3fffffff) < iVar19) {
-    hkArrayUtil::_reserve(phVar15,&this->m_subImages,iVar19,8);
+  pSVar9 = (SubImage *)(other->m_subImages)._padding_;
+  iVar18 = (int)(other->m_subImages)._padding_;
+  local_d0 = iVar19;
+  phVar14 = hkMemHeapAllocator();
+  if ((int)(*(uint *)((longlong)&(this->m_subImages)._padding_ + 4) & 0x3fffffff) < iVar18) {
+    hkArrayUtil::_reserve(phVar14,&this->m_subImages,iVar18,8);
   }
-  iVar20 = iVar19;
-  if ((int)(this->m_subImages)._padding_ < iVar19) {
-    iVar20 = (int)(this->m_subImages)._padding_;
+  iVar19 = iVar18;
+  if ((int)(this->m_subImages)._padding_ < iVar18) {
+    iVar19 = (int)(this->m_subImages)._padding_;
   }
   hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>
-            ((SubImage *)(this->m_subImages)._padding_,pSVar9,iVar20);
-  iVar14 = local_d0;
-  pSVar16 = local_d8;
-  puVar17 = (undefined8 *)((this->m_subImages)._padding_ + (longlong)iVar20 * 8);
-  lVar18 = (longlong)(iVar19 - iVar20);
-  if (0 < iVar19 - iVar20) {
-    lVar10 = (longlong)iVar20 * 8 - (longlong)puVar17;
+            ((SubImage *)(this->m_subImages)._padding_,pSVar9,iVar19);
+  numElem = local_d0;
+  pSVar15 = local_d8;
+  puVar16 = (undefined8 *)((this->m_subImages)._padding_ + (longlong)iVar19 * 8);
+  lVar17 = (longlong)(iVar18 - iVar19);
+  if (0 < iVar18 - iVar19) {
+    lVar10 = (longlong)iVar19 * 8 - (longlong)puVar16;
     do {
-      if (puVar17 != (undefined8 *)0x0) {
-        *puVar17 = *(undefined8 *)((longlong)pSVar9 + lVar10 + (longlong)puVar17);
+      if (puVar16 != (undefined8 *)0x0) {
+        *puVar16 = *(undefined8 *)((longlong)pSVar9 + lVar10 + (longlong)puVar16);
       }
-      puVar17 = puVar17 + 1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      puVar16 = puVar16 + 1;
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
   }
-  *(int *)&(this->m_subImages)._padding_ = iVar19;
-  phVar15 = hkMemHeapAllocator();
-  if ((int)(*(uint *)((longlong)&(param_1->m_subImages)._padding_ + 4) & 0x3fffffff) < iVar14) {
-    hkArrayUtil::_reserve(phVar15,&param_1->m_subImages,iVar14,8);
+  *(int *)&(this->m_subImages)._padding_ = iVar18;
+  phVar14 = hkMemHeapAllocator();
+  if ((int)(*(uint *)((longlong)&(other->m_subImages)._padding_ + 4) & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(phVar14,&other->m_subImages,numElem,8);
   }
-  iVar20 = iVar14;
-  if ((int)(param_1->m_subImages)._padding_ < iVar14) {
-    iVar20 = (int)(param_1->m_subImages)._padding_;
+  iVar19 = numElem;
+  if ((int)(other->m_subImages)._padding_ < numElem) {
+    iVar19 = (int)(other->m_subImages)._padding_;
   }
   hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>
-            ((SubImage *)(param_1->m_subImages)._padding_,pSVar16,iVar20);
-  puVar17 = (undefined8 *)((param_1->m_subImages)._padding_ + (longlong)iVar20 * 8);
-  lVar18 = (longlong)(iVar14 - iVar20);
-  if (0 < iVar14 - iVar20) {
-    lVar10 = (longlong)iVar20 * 8 - (longlong)puVar17;
+            ((SubImage *)(other->m_subImages)._padding_,pSVar15,iVar19);
+  puVar16 = (undefined8 *)((other->m_subImages)._padding_ + (longlong)iVar19 * 8);
+  lVar17 = (longlong)(numElem - iVar19);
+  if (0 < numElem - iVar19) {
+    lVar10 = (longlong)iVar19 * 8 - (longlong)puVar16;
     do {
-      if (puVar17 != (undefined8 *)0x0) {
-        *puVar17 = *(undefined8 *)((longlong)pSVar16 + lVar10 + (longlong)puVar17);
+      if (puVar16 != (undefined8 *)0x0) {
+        *puVar16 = *(undefined8 *)((longlong)pSVar15 + lVar10 + (longlong)puVar16);
       }
-      puVar17 = puVar17 + 1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      puVar16 = puVar16 + 1;
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
   }
-  *(int *)&(param_1->m_subImages)._padding_ = iVar14;
-  phVar15 = hkMemHeapAllocator();
+  *(int *)&(other->m_subImages)._padding_ = numElem;
+  phVar14 = hkMemHeapAllocator();
   local_d0 = 0;
   if (-1 < (int)local_cc) {
-    hkMemoryAllocator::bufFree2(phVar15,local_d8,8,local_cc & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar14,local_d8,8,local_cc & 0x3fffffff);
   }
   lVar13 = this->_padding_;
-  lVar10 = param_1->_padding_;
+  lVar10 = other->_padding_;
   lVar11 = this->_padding_;
   lVar12 = this->_padding_;
-  lVar18 = this->_padding_;
-  this->_padding_ = param_1->_padding_;
+  lVar17 = this->_padding_;
+  this->_padding_ = other->_padding_;
   this->_padding_ = lVar10;
-  this->_padding_ = param_1->_padding_;
-  *(int *)&this->_padding_ = (int)param_1->_padding_;
-  param_1->_padding_ = lVar11;
-  param_1->_padding_ = lVar12;
-  param_1->_padding_ = lVar18;
-  *(int *)&param_1->_padding_ = (int)lVar13;
+  this->_padding_ = other->_padding_;
+  *(int *)&this->_padding_ = (int)other->_padding_;
+  other->_padding_ = lVar11;
+  other->_padding_ = lVar12;
+  other->_padding_ = lVar17;
+  *(int *)&other->_padding_ = (int)lVar13;
   bVar1 = this->m_userExternalStorage;
-  this->m_userExternalStorage = param_1->m_userExternalStorage;
-  param_1->m_userExternalStorage = bVar1;
+  this->m_userExternalStorage = other->m_userExternalStorage;
+  other->m_userExternalStorage = bVar1;
   return;
 }
 
@@ -539,28 +538,28 @@ void __thiscall hkImage::swap(hkImage *this,hkImage *param_1)
 // 142E05130  getSubImagePointer<void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:144)
 
 void * __thiscall
-hkImage::getSubImagePointer<void>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<void>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (void *)((longlong)
                   *(int *)((this->m_subImages)._padding_ +
                           (longlong)
-                          (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                                (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                          (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                                (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data);
 }
 
 
 // 142E05160  getSubImagePointer<void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.inl:151)
 
 void * __thiscall
-hkImage::getSubImagePointer<void>(hkImage *this,uint param_1,uint param_2,uint param_3)
+hkImage::getSubImagePointer<void>(hkImage *this,uint mipLevel,uint face,uint arrayIndex)
 
 {
   return (void *)((longlong)
                   *(int *)((this->m_subImages)._padding_ +
                           (longlong)
-                          (int)((*(int *)((longlong)&this->_padding_ + 4) * param_3 + param_2) *
-                                (int)this->_padding_ + param_1) * 8) + *(longlong *)&this->m_data);
+                          (int)((*(int *)((longlong)&this->_padding_ + 4) * arrayIndex + face) *
+                                (int)this->_padding_ + mipLevel) * 8) + *(longlong *)&this->m_data);
 }
 
 
@@ -568,8 +567,7 @@ hkImage::getSubImagePointer<void>(hkImage *this,uint param_1,uint param_2,uint p
 
 void * __thiscall
 hkImage::getPixelPointer<void>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -578,8 +576,8 @@ hkImage::getPixelPointer<void>
   uint uVar4;
   uint uVar5;
   
-  pvVar2 = getSubImagePointer<void>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  pvVar2 = getSubImagePointer<void>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -599,61 +597,60 @@ hkImage::getPixelPointer<void>
   uVar1 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar1);
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (void *)((longlong)pvVar2 +
-                 (ulonglong)(uVar4 * param_6) +
-                 (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+                 (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
 // 142E05600  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:167)
 
-hkImage * __thiscall hkImage::operator=(hkImage *this,hkImage *param_1)
+hkImage * __thiscall hkImage::operator=(hkImage *this,hkImage *other)
 
 {
   int iVar1;
-  uchar *puVar2;
-  SubImage *pSVar3;
-  hkMemoryAllocator *phVar4;
-  undefined8 *puVar5;
-  longlong lVar6;
-  int iVar7;
-  longlong lVar8;
+  uchar *src;
+  SubImage *src_00;
+  hkMemoryAllocator *phVar2;
+  undefined8 *puVar3;
+  longlong lVar4;
+  int n;
+  longlong lVar5;
   
-  lVar6 = param_1->_padding_;
-  this->_padding_ = param_1->_padding_;
-  this->_padding_ = lVar6;
-  this->_padding_ = param_1->_padding_;
-  *(int *)&this->_padding_ = (int)param_1->_padding_;
-  iVar1 = *(int *)&(param_1->m_data).field_0x8;
-  puVar2 = *(uchar **)&param_1->m_data;
-  phVar4 = hkMemHeapAllocator();
+  lVar4 = other->_padding_;
+  this->_padding_ = other->_padding_;
+  this->_padding_ = lVar4;
+  this->_padding_ = other->_padding_;
+  *(int *)&this->_padding_ = (int)other->_padding_;
+  iVar1 = *(int *)&(other->m_data).field_0x8;
+  src = *(uchar **)&other->m_data;
+  phVar2 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_data).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar4,&this->m_data,iVar1,1);
+    hkArrayUtil::_reserve(phVar2,&this->m_data,iVar1,1);
   }
-  hkArrayBase<unsigned_char>::copy<unsigned_char>(*(uchar **)&this->m_data,puVar2,iVar1);
+  hkArrayBase<unsigned_char>::copy<unsigned_char>(*(uchar **)&this->m_data,src,iVar1);
   *(int *)&(this->m_data).field_0x8 = iVar1;
-  iVar1 = (int)(param_1->m_subImages)._padding_;
-  pSVar3 = (SubImage *)(param_1->m_subImages)._padding_;
-  phVar4 = hkMemHeapAllocator();
+  iVar1 = (int)(other->m_subImages)._padding_;
+  src_00 = (SubImage *)(other->m_subImages)._padding_;
+  phVar2 = hkMemHeapAllocator();
   if ((int)(*(uint *)((longlong)&(this->m_subImages)._padding_ + 4) & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar4,&this->m_subImages,iVar1,8);
+    hkArrayUtil::_reserve(phVar2,&this->m_subImages,iVar1,8);
   }
-  iVar7 = iVar1;
+  n = iVar1;
   if ((int)(this->m_subImages)._padding_ < iVar1) {
-    iVar7 = (int)(this->m_subImages)._padding_;
+    n = (int)(this->m_subImages)._padding_;
   }
   hkArrayBase<hkImage::SubImage>::copy<hkImage::SubImage>
-            ((SubImage *)(this->m_subImages)._padding_,pSVar3,iVar7);
-  lVar6 = (longlong)(iVar1 - iVar7);
-  puVar5 = (undefined8 *)((this->m_subImages)._padding_ + (longlong)iVar7 * 8);
-  if (0 < iVar1 - iVar7) {
-    lVar8 = (longlong)iVar7 * 8 - (longlong)puVar5;
+            ((SubImage *)(this->m_subImages)._padding_,src_00,n);
+  lVar4 = (longlong)(iVar1 - n);
+  puVar3 = (undefined8 *)((this->m_subImages)._padding_ + (longlong)n * 8);
+  if (0 < iVar1 - n) {
+    lVar5 = (longlong)n * 8 - (longlong)puVar3;
     do {
-      if (puVar5 != (undefined8 *)0x0) {
-        *puVar5 = *(undefined8 *)(lVar8 + (longlong)pSVar3 + (longlong)puVar5);
+      if (puVar3 != (undefined8 *)0x0) {
+        *puVar3 = *(undefined8 *)(lVar5 + (longlong)src_00 + (longlong)puVar3);
       }
-      puVar5 = puVar5 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      puVar3 = puVar3 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   *(int *)&(this->m_subImages)._padding_ = iVar1;
   this->m_userExternalStorage = false;
@@ -665,8 +662,7 @@ hkImage * __thiscall hkImage::operator=(hkImage *this,hkImage *param_1)
 
 void * __thiscall
 hkImage::getPixelPointer<void>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint x,uint y,uint z)
 
 {
   uint uVar1;
@@ -675,8 +671,8 @@ hkImage::getPixelPointer<void>
   uint uVar4;
   uint uVar5;
   
-  pvVar2 = getSubImagePointer<void>(this,param_1,param_2,param_3);
-  bVar3 = (byte)param_1;
+  pvVar2 = getSubImagePointer<void>(this,mipLevel,face,arrayIndex);
+  bVar3 = (byte)mipLevel;
   uVar5 = (uint)this->_padding_ >> (bVar3 & 0x1f);
   uVar4 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar3 & 0x1f);
   uVar1 = 1;
@@ -696,66 +692,65 @@ hkImage::getPixelPointer<void>
   uVar1 = hkImageFormat::getRowPitch((Enum)this->_padding_,uVar1);
   uVar5 = hkImageFormat::getBitsPerPixel((Enum)this->_padding_);
   return (void *)((longlong)pvVar2 +
-                 (ulonglong)(uVar4 * param_6) +
-                 (ulonglong)(uVar5 * param_4 >> 3) + (ulonglong)(uVar1 * param_5));
+                 (ulonglong)(uVar4 * z) + (ulonglong)(uVar5 * x >> 3) + (ulonglong)(uVar1 * y));
 }
 
 
 // 142E06000  reset  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:176)
 
-void __thiscall hkImage::reset(hkImage *this,hkImageHeader *param_1)
+void __thiscall hkImage::reset(hkImage *this,hkImageHeader *header)
 
 {
-  uint uVar1;
-  longlong lVar2;
+  uint numElem;
+  longlong lVar1;
+  uint numElem_00;
+  hkMemoryAllocator *phVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
   
-  lVar2 = *(longlong *)&param_1->m_numArrayElements;
-  this->_padding_ = *(longlong *)param_1;
-  this->_padding_ = lVar2;
-  this->_padding_ = *(longlong *)&param_1->m_height;
-  *(Enum *)&this->_padding_ = param_1->m_format;
-  uVar3 = computeLayout(this);
-  phVar4 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_data).field_0xc & 0x3fffffff) < (int)uVar3) {
-    hkArrayUtil::_reserve(phVar4,&this->m_data,uVar3,1);
+  lVar1 = *(longlong *)&header->m_numArrayElements;
+  this->_padding_ = *(longlong *)header;
+  this->_padding_ = lVar1;
+  this->_padding_ = *(longlong *)&header->m_height;
+  *(Enum *)&this->_padding_ = header->m_format;
+  numElem_00 = computeLayout(this);
+  phVar2 = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_data).field_0xc & 0x3fffffff) < (int)numElem_00) {
+    hkArrayUtil::_reserve(phVar2,&this->m_data,numElem_00,1);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_data).field_0xc & 0x3fffffff;
-  if ((int)uVar5 < (int)uVar3) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  phVar2 = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_data).field_0xc & 0x3fffffff;
+  if ((int)uVar3 < (int)numElem_00) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar1 = uVar3;
-    if ((int)uVar3 < (int)uVar5) {
-      uVar1 = uVar5;
+    numElem = numElem_00;
+    if ((int)numElem_00 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_data,uVar1,1);
+    hkArrayUtil::_reserve(phVar2,&this->m_data,numElem,1);
   }
-  *(uint *)&(this->m_data).field_0x8 = uVar3;
+  *(uint *)&(this->m_data).field_0x8 = numElem_00;
   return;
 }
 
 
 // 142E060E0  reset  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:191)
 
-void __thiscall hkImage::reset(hkImage *this,hkImageHeader *param_1,hkArrayView<void> *param_2)
+void __thiscall hkImage::reset(hkImage *this,hkImageHeader *header,hkArrayView<void> *externalData)
 
 {
   void *pvVar1;
   longlong lVar2;
   uint uVar3;
   
-  lVar2 = *(longlong *)&param_1->m_numArrayElements;
-  this->_padding_ = *(longlong *)param_1;
+  lVar2 = *(longlong *)&header->m_numArrayElements;
+  this->_padding_ = *(longlong *)header;
   this->_padding_ = lVar2;
-  this->_padding_ = *(longlong *)&param_1->m_height;
-  *(Enum *)&this->_padding_ = param_1->m_format;
+  this->_padding_ = *(longlong *)&header->m_height;
+  *(Enum *)&this->_padding_ = header->m_format;
   uVar3 = computeLayout(this);
-  pvVar1 = (param_2->m_begin).m_ptr;
+  pvVar1 = (externalData->m_begin).m_ptr;
   this->m_userExternalStorage = true;
   *(uint *)&(this->m_data).field_0x8 = uVar3;
   *(uint *)&(this->m_data).field_0xc = uVar3 | 0x80000000;
@@ -852,7 +847,7 @@ uint __thiscall hkImage::computeLayout(hkImage *this)
 
 // 142E05A40  convert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:229)
 
-hkResult __thiscall hkImage::convert(hkImage *this,Enum param_1)
+hkResult __thiscall hkImage::convert(hkImage *this,Enum format)
 
 {
   hkResult hVar1;
@@ -860,17 +855,17 @@ hkResult __thiscall hkImage::convert(hkImage *this,Enum param_1)
   Enum in_R8D;
   
   hVar1 = hkImageConversion::convert(this,this,in_R8D,(hkThreadPool *)0x0);
-  *(int *)CONCAT44(in_register_00000014,param_1) = hVar1.m_code;
-  return (hkResult)param_1;
+  *(int *)CONCAT44(in_register_00000014,format) = hVar1.m_code;
+  return (hkResult)format;
 }
 
 
 // 142E05FF0  reinterpretAs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:234)
 
-void __thiscall hkImage::reinterpretAs(hkImage *this,Enum param_1)
+void __thiscall hkImage::reinterpretAs(hkImage *this,Enum format)
 
 {
-  *(Enum *)&this->_padding_ = param_1;
+  *(Enum *)&this->_padding_ = format;
   return;
 }
 
@@ -880,13 +875,13 @@ void __thiscall hkImage::reinterpretAs(hkImage *this,Enum param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkImage::loadFrom(hkImage *this,char *param_1)
+hkResult __thiscall hkImage::loadFrom(hkImage *this,char *fileName)
 
 {
   hkStringBuf *phVar1;
   hkImageFileFormat *phVar2;
   ReadBufferImpl *pRVar3;
-  char *pcVar4;
+  char *extension;
   char *in_R8;
   undefined1 auStack_f8 [32];
   ReadBufferImpl *local_d8;
@@ -897,16 +892,16 @@ hkResult __thiscall hkImage::loadFrom(hkImage *this,char *param_1)
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
   hkStringBuf::hkStringBuf(&local_b8,in_R8);
   phVar1 = hkStringBuf::pathExtension(&local_b8);
-  pcVar4 = (char *)(phVar1->m_string)._padding_;
-  if ((pcVar4 != (char *)0x0) && (*pcVar4 == '.')) {
-    pcVar4 = pcVar4 + 1;
+  extension = (char *)(phVar1->m_string)._padding_;
+  if ((extension != (char *)0x0) && (*extension == '.')) {
+    extension = extension + 1;
   }
-  phVar2 = hkImageFileFormat::getReader(pcVar4);
+  phVar2 = hkImageFileFormat::getReader(extension);
   if (phVar2 == (hkImageFileFormat *)0x0) {
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
+    fileName[0] = '\0';
+    fileName[1] = '\x02';
+    fileName[2] = '\x04';
+    fileName[3] = -0x80;
   }
   else {
     local_d8 = (ReadBufferImpl *)0x0;
@@ -916,7 +911,7 @@ hkResult __thiscall hkImage::loadFrom(hkImage *this,char *param_1)
     }
     local_d0 = (undefined1  [16])0x0;
     local_d8 = pRVar3;
-    (**(code **)(*(longlong *)phVar2 + 8))(phVar2,param_1,&local_d8,this);
+    (**(code **)(*(longlong *)phVar2 + 8))(phVar2,fileName,&local_d8,this);
     if (local_d8 != (ReadBufferImpl *)0x0) {
       (**(code **)*local_d8)(local_d8,1);
     }
@@ -928,7 +923,7 @@ hkResult __thiscall hkImage::loadFrom(hkImage *this,char *param_1)
                (void *)local_b8.m_string._padding_,1,local_b8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)fileName;
 }
 
 
@@ -937,13 +932,13 @@ hkResult __thiscall hkImage::loadFrom(hkImage *this,char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkImage::saveTo(hkImage *this,char *param_1,hkStreamWriter *param_2)
+hkResult __thiscall hkImage::saveTo(hkImage *this,char *fileName,hkStreamWriter *writer)
 
 {
   hkStringBuf *phVar1;
   hkImageFileFormat *phVar2;
   hkReferencedObject *this_00;
-  char *pcVar3;
+  char *extension;
   hkStreamWriter *in_R9;
   undefined1 auStack_118 [32];
   hkReferencedObject *local_f8;
@@ -953,23 +948,23 @@ hkResult __thiscall hkImage::saveTo(hkImage *this,char *param_1,hkStreamWriter *
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_118;
-  hkStringBuf::hkStringBuf(&local_d8,(char *)param_2);
+  hkStringBuf::hkStringBuf(&local_d8,(char *)writer);
   phVar1 = hkStringBuf::pathExtension(&local_d8);
-  pcVar3 = (char *)(phVar1->m_string)._padding_;
-  if ((pcVar3 != (char *)0x0) && (*pcVar3 == '.')) {
-    pcVar3 = pcVar3 + 1;
+  extension = (char *)(phVar1->m_string)._padding_;
+  if ((extension != (char *)0x0) && (*extension == '.')) {
+    extension = extension + 1;
   }
-  phVar2 = hkImageFileFormat::getWriter(pcVar3);
+  phVar2 = hkImageFileFormat::getWriter(extension);
   if (phVar2 == (hkImageFileFormat *)0x0) {
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
+    fileName[0] = '\0';
+    fileName[1] = '\x02';
+    fileName[2] = '\x04';
+    fileName[3] = -0x80;
   }
   else {
     local_f8 = (hkReferencedObject *)0x0;
     if (in_R9 == (hkStreamWriter *)0x0) {
-      this_00 = (hkReferencedObject *)hkIo::Detail::createWriterImpl((char *)param_2);
+      this_00 = (hkReferencedObject *)hkIo::Detail::createWriterImpl((char *)writer);
     }
     else {
       this_00 = (hkReferencedObject *)hkIo::Detail::createWriterImpl(in_R9);
@@ -983,7 +978,7 @@ hkResult __thiscall hkImage::saveTo(hkImage *this,char *param_1,hkStreamWriter *
     local_e0 = 0;
     local_f0 = (undefined1  [16])0x0;
     local_f8 = this_00;
-    (**(code **)(*(longlong *)phVar2 + 0x10))(phVar2,param_1,&local_f8,this);
+    (**(code **)(*(longlong *)phVar2 + 0x10))(phVar2,fileName,&local_f8,this);
     if (local_f8 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_f8);
     }
@@ -995,7 +990,7 @@ hkResult __thiscall hkImage::saveTo(hkImage *this,char *param_1,hkStreamWriter *
                (void *)local_d8.m_string._padding_,1,local_d8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)fileName;
 }
 
 
@@ -1011,34 +1006,35 @@ void __thiscall hkImage::validateDataTypeAccessor<void>(hkImage *this)
 // 142E05A70  copyRectFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:286)
 
 void __thiscall
-hkImage::copyRectFrom(hkImage *this,hkImage *param_1,hkRect<int> *param_2,hkRect<int> *param_3)
+hkImage::copyRectFrom
+          (hkImage *this,hkImage *sourceImage,hkRect<int> *sourceRect,hkRect<int> *targetRect)
 
 {
   int iVar1;
+  uint x;
+  uint x_00;
   uint uVar2;
-  uint uVar3;
-  uint uVar4;
-  void *pvVar5;
-  void *pvVar6;
-  ulonglong uVar7;
-  int iVar8;
-  uint uVar9;
+  void *src;
+  void *dst;
+  ulonglong uVar3;
+  int iVar4;
+  uint y;
   
-  uVar4 = hkImageFormat::getBitsPerPixel((Enum)param_1->_padding_);
-  iVar1 = param_2->m_width;
-  uVar7 = (ulonglong)(uint)param_2->m_height;
-  if (0 < param_2->m_height) {
-    uVar9 = param_3->m_y;
-    uVar2 = param_3->m_x;
-    iVar8 = param_2->m_y - uVar9;
-    uVar3 = param_2->m_x;
+  uVar2 = hkImageFormat::getBitsPerPixel((Enum)sourceImage->_padding_);
+  iVar1 = sourceRect->m_width;
+  uVar3 = (ulonglong)(uint)sourceRect->m_height;
+  if (0 < sourceRect->m_height) {
+    y = targetRect->m_y;
+    x = targetRect->m_x;
+    iVar4 = sourceRect->m_y - y;
+    x_00 = sourceRect->m_x;
     do {
-      pvVar5 = getPixelPointer<void>(param_1,0,0,0,uVar3,iVar8 + uVar9,0);
-      pvVar6 = getPixelPointer<void>(this,0,0,0,uVar2,uVar9,0);
-      hkMemUtil::memCpy(pvVar6,pvVar5,(ulonglong)(uVar4 * iVar1 >> 3));
-      uVar9 = uVar9 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      src = getPixelPointer<void>(sourceImage,0,0,0,x_00,iVar4 + y,0);
+      dst = getPixelPointer<void>(this,0,0,0,x,y,0);
+      hkMemUtil::memCpy(dst,src,(ulonglong)(uVar2 * iVar1 >> 3));
+      y = y + 1;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   return;
 }
@@ -1046,7 +1042,7 @@ hkImage::copyRectFrom(hkImage *this,hkImage *param_1,hkRect<int> *param_2,hkRect
 
 // 142E059F0  computeNumberOfMipMaps  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimage.cpp:309)
 
-uint __cdecl hkImage::computeNumberOfMipMaps(uint param_1,uint param_2,uint param_3)
+uint __cdecl hkImage::computeNumberOfMipMaps(uint width,uint height,uint depth)
 
 {
   uint uVar1;
@@ -1055,18 +1051,18 @@ uint __cdecl hkImage::computeNumberOfMipMaps(uint param_1,uint param_2,uint para
   uVar1 = 1;
   while( true ) {
     uVar2 = 1;
-    if (((param_1 < 2) && (param_2 < 2)) && (param_3 < 2)) break;
-    param_1 = param_1 >> 1;
-    if (param_1 == 0) {
-      param_1 = uVar2;
+    if (((width < 2) && (height < 2)) && (depth < 2)) break;
+    width = width >> 1;
+    if (width == 0) {
+      width = uVar2;
     }
-    param_2 = param_2 >> 1;
-    if (param_2 == 0) {
-      param_2 = uVar2;
+    height = height >> 1;
+    if (height == 0) {
+      height = uVar2;
     }
-    param_3 = param_3 >> 1;
-    if (param_3 == 0) {
-      param_3 = uVar2;
+    depth = depth >> 1;
+    if (depth == 0) {
+      depth = uVar2;
     }
     uVar1 = uVar1 + 1;
   }

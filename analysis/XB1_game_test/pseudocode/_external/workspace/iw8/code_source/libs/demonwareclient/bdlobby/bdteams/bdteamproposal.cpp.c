@@ -40,7 +40,7 @@ void __thiscall bdTeamProposal::~bdTeamProposal(bdTeamProposal *this)
 
 // 1435CEF20  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteamproposal.cpp:23)
 
-bool __thiscall bdTeamProposal::deserialize(bdTeamProposal *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdTeamProposal::deserialize(bdTeamProposal *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -54,26 +54,26 @@ bool __thiscall bdTeamProposal::deserialize(bdTeamProposal *this,bdReference<bdB
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (buffer.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = ContextSerialization::readUserID((bdByteBuffer *)local_res18,&this->m_userID);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_teamID);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_teamID);
     if (!bVar4) goto LAB_1435cefc8;
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_userName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_userName,0x40);
     if (!bVar4) goto LAB_1435cefc8;
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_teamName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_teamName,0x40);
     if (!bVar4) goto LAB_1435cefc8;
     local_res8[0] = 0x20;
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_attachment,local_res8);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_attachment,local_res8);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435cefd3;
@@ -86,18 +86,18 @@ LAB_1435cefc8:
   bVar4 = false;
 LAB_1435cefd3:
   this->m_attachmentSize = local_res8[0];
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

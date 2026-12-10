@@ -2,7 +2,7 @@
 
 // 1403B3100  UNUSED_VAR<long_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<long_*>(T_HRESULT **param_1)
+void __cdecl UNUSED_VAR<long_*>(T_HRESULT **__formal)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl UNUSED_VAR<long_*>(T_HRESULT **param_1)
 
 // 1403B3110  UNUSED_VAR<BINKSHADERS_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<BINKSHADERS_*>(BINKSHADERS **param_1)
+void __cdecl UNUSED_VAR<BINKSHADERS_*>(BINKSHADERS **__formal)
 
 {
   return;
@@ -20,7 +20,7 @@ void __cdecl UNUSED_VAR<BINKSHADERS_*>(BINKSHADERS **param_1)
 
 // 1403B3120  UNUSED_VAR<BINKTEXTURES_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<BINKTEXTURES_*>(BINKTEXTURES **param_1)
+void __cdecl UNUSED_VAR<BINKTEXTURES_*>(BINKTEXTURES **__formal)
 
 {
   return;
@@ -29,7 +29,7 @@ void __cdecl UNUSED_VAR<BINKTEXTURES_*>(BINKTEXTURES **param_1)
 
 // 1403B3130  UNUSED_VAR<ID3D12Device_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<ID3D12Device_*>(ID3D12Device **param_1)
+void __cdecl UNUSED_VAR<ID3D12Device_*>(ID3D12Device **__formal)
 
 {
   return;
@@ -38,7 +38,7 @@ void __cdecl UNUSED_VAR<ID3D12Device_*>(ID3D12Device **param_1)
 
 // 1403B3140  UNUSED_VAR<void_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<void_*>(void **param_1)
+void __cdecl UNUSED_VAR<void_*>(void **__formal)
 
 {
   return;
@@ -52,9 +52,9 @@ void __cdecl UNUSED_VAR<void_*>(void **param_1)
 /* WARNING: Enum "D3D_ROOT_SIGNATURE_VERSION": Some values do not have unique names */
 
 ID3D12RootSignature * __cdecl
-create_root_sig(ID3D12Device *param_1,uint param_2,D3D12_ROOT_PARAMETER *param_3,uint param_4,
-               D3D12_STATIC_SAMPLER_DESC *param_5,D3D12_ROOT_SIGNATURE_FLAGS param_6,
-               ID3D12RootSignature *param_7)
+create_root_sig(ID3D12Device *dev,uint num_para,D3D12_ROOT_PARAMETER *para,uint num_static_smp,
+               D3D12_STATIC_SAMPLER_DESC *static_smp,D3D12_ROOT_SIGNATURE_FLAGS flags,
+               ID3D12RootSignature *hr)
 
 {
   ID3D12RootSignature *pIVar1;
@@ -64,51 +64,51 @@ create_root_sig(ID3D12Device *param_1,uint param_2,D3D12_ROOT_PARAMETER *param_3
   undefined8 uVar5;
   D3D12_ROOT_SIGNATURE_DESC local_38;
   
-  pIVar1 = param_7;
-  local_38.pStaticSamplers = param_5;
-  local_38.Flags = param_6;
-  if (*(int *)param_7 < 0) {
+  pIVar1 = hr;
+  local_38.pStaticSamplers = static_smp;
+  local_38.Flags = flags;
+  if (*(int *)hr < 0) {
     return (ID3D12RootSignature *)0x0;
   }
-  local_38.NumParameters = param_2;
-  local_38.pParameters = param_3;
-  local_38.NumStaticSamplers = param_4;
-  iVar2 = (*serialize_root)(&local_38,D3D_ROOT_SIGNATURE_VERSION_1,(ID3D10Blob **)&param_5,
+  local_38.NumParameters = num_para;
+  local_38.pParameters = para;
+  local_38.NumStaticSamplers = num_static_smp;
+  iVar2 = (*serialize_root)(&local_38,D3D_ROOT_SIGNATURE_VERSION_1,(ID3D10Blob **)&static_smp,
                             (ID3D10Blob **)0x0);
   *(int *)pIVar1 = iVar2;
-  param_7 = (ID3D12RootSignature *)0x0;
+  hr = (ID3D12RootSignature *)0x0;
   if (-1 < iVar2) {
-    uVar4 = (**(code **)(*(longlong *)param_5 + 0x20))();
-    uVar5 = (**(code **)(*(longlong *)param_5 + 0x18))();
-    uVar3 = (**(code **)(param_1->_padding_ + 0x80))
-                      (param_1,0,uVar5,uVar4,&_GUID_c54a6b66_72df_4ee8_8be5_a946a1429214,&param_7);
+    uVar4 = (**(code **)(*(longlong *)static_smp + 0x20))();
+    uVar5 = (**(code **)(*(longlong *)static_smp + 0x18))();
+    uVar3 = (**(code **)(dev->_padding_ + 0x80))
+                      (dev,0,uVar5,uVar4,&_GUID_c54a6b66_72df_4ee8_8be5_a946a1429214,&hr);
     *(undefined4 *)pIVar1 = uVar3;
   }
-  if (param_5 != (D3D12_STATIC_SAMPLER_DESC *)0x0) {
-    (**(code **)(*(longlong *)param_5 + 0x10))(param_5);
-    param_5 = (D3D12_STATIC_SAMPLER_DESC *)0x0;
+  if (static_smp != (D3D12_STATIC_SAMPLER_DESC *)0x0) {
+    (**(code **)(*(longlong *)static_smp + 0x10))(static_smp);
+    static_smp = (D3D12_STATIC_SAMPLER_DESC *)0x0;
   }
-  if ((*(int *)pIVar1 < 0) && (param_7 != (ID3D12RootSignature *)0x0)) {
-    (**(code **)(*(longlong *)param_7 + 0x10))();
-    param_7 = (ID3D12RootSignature *)0x0;
+  if ((*(int *)pIVar1 < 0) && (hr != (ID3D12RootSignature *)0x0)) {
+    (**(code **)(*(longlong *)hr + 0x10))();
+    hr = (ID3D12RootSignature *)0x0;
   }
-  return param_7;
+  return hr;
 }
 
 
 // 1403B67E0  wait_for_fence  (binkgpu/binkgpu_d3d12x.cpp:670)
 
-void __cdecl wait_for_fence(BINKSHADERSD3D12GPU *param_1,ID3D12Fence *param_2,ulong64 param_3)
+void __cdecl wait_for_fence(BINKSHADERSD3D12GPU *shaders,ID3D12Fence *fence,ulong64 target_val)
 
 {
   int iVar1;
   ulonglong uVar2;
   
-  uVar2 = (**(code **)(*(longlong *)param_2 + 0x40))(param_2);
-  if (uVar2 < param_3) {
-    iVar1 = (**(code **)(*(longlong *)param_2 + 0x48))(param_2,param_3,param_1->fence_event);
+  uVar2 = (**(code **)(*(longlong *)fence + 0x40))(fence);
+  if (uVar2 < target_val) {
+    iVar1 = (**(code **)(*(longlong *)fence + 0x48))(fence,target_val,shaders->fence_event);
     if (-1 < iVar1) {
-      WaitForSingleObject(param_1->fence_event,10000);
+      WaitForSingleObject(shaders->fence_event,10000);
     }
   }
   return;
@@ -124,17 +124,17 @@ void __cdecl wait_for_fence(BINKSHADERSD3D12GPU *param_1,ID3D12Fence *param_2,ul
 /* WARNING: Enum "D3D12_TEXTURE_ADDRESS_MODE": Some values do not have unique names */
 /* WARNING: Enum "D3D_ROOT_SIGNATURE_VERSION": Some values do not have unique names */
 
-BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
+BINKSHADERS * __cdecl Create_Bink_shaders(void *pcreate)
 
 {
-  ID3D12Device *pIVar1;
-  CompiledShader *pCVar2;
-  int iVar3;
-  BINKSHADERS *_Dst;
-  _func___cdecl_void_BINKSHADERS_ptr *p_Var4;
-  ID3D12RootSignature *pIVar5;
-  CreateInfo *pCVar6;
-  uint uVar7;
+  ID3D12Device *dev;
+  CompiledShader *pCVar1;
+  int iVar2;
+  BINKSHADERS *pshaders;
+  _func___cdecl_void_BINKSHADERS_ptr *p_Var3;
+  ID3D12RootSignature *pIVar4;
+  CreateInfo *pCVar5;
+  uint uVar6;
   undefined1 auStackY_148 [32];
   int local_108 [2];
   uint local_100;
@@ -168,8 +168,8 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_148;
-  if ((((param_1 != (void *)0x0) && (*(longlong *)param_1 != 0)) &&
-      (*(longlong *)((longlong)param_1 + 8) != 0)) &&
+  if ((((pcreate != (void *)0x0) && (*(longlong *)pcreate != 0)) &&
+      (*(longlong *)((longlong)pcreate + 8) != 0)) &&
      ((serialize_root !=
        (_func___cdecl_T_HRESULT_D3D12_ROOT_SIGNATURE_DESC_ptr_D3D_ROOT_SIGNATURE_VERSION_ID3D10Blob_ptr_ptr_ID3D10Blob_ptr_ptr
         *)0x0 ||
@@ -181,28 +181,28 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
           serialize_root !=
           (_func___cdecl_T_HRESULT_D3D12_ROOT_SIGNATURE_DESC_ptr_D3D_ROOT_SIGNATURE_VERSION_ID3D10Blob_ptr_ptr_ID3D10Blob_ptr_ptr
            *)0x0)))))) {
-    pIVar1 = *(ID3D12Device **)param_1;
-    _Dst = BinkUtilMalloc(0x8f0);
-    if (_Dst != (BINKSHADERS *)0x0) {
-      memset(_Dst,0,0x8f0);
-      _Dst[1].Create_textures =
-           (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)pIVar1;
-      (**(code **)(pIVar1->_padding_ + 8))(pIVar1);
-      p_Var4 = *(_func___cdecl_void_BINKSHADERS_ptr **)((longlong)param_1 + 8);
-      _Dst[1].Free_shaders = p_Var4;
-      (**(code **)(*(longlong *)p_Var4 + 8))();
-      _Dst[3].user_data[2] = *(ulong64 *)((longlong)param_1 + 0x2a8);
-      _Dst[3].user_data[3] = *(ulong64 *)((longlong)param_1 + 0x2b0);
-      p_Var4 = CreateEventExW((LPSECURITY_ATTRIBUTES)0x0,(LPCWSTR)0x0,0,0x1f0003);
-      _Dst[0x2f].Free_shaders = p_Var4;
-      if (p_Var4 == (_func___cdecl_void_BINKSHADERS_ptr *)0x0) {
+    dev = *(ID3D12Device **)pcreate;
+    pshaders = BinkUtilMalloc(0x8f0);
+    if (pshaders != (BINKSHADERS *)0x0) {
+      memset(pshaders,0,0x8f0);
+      pshaders[1].Create_textures =
+           (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)dev;
+      (**(code **)(dev->_padding_ + 8))(dev);
+      p_Var3 = *(_func___cdecl_void_BINKSHADERS_ptr **)((longlong)pcreate + 8);
+      pshaders[1].Free_shaders = p_Var3;
+      (**(code **)(*(longlong *)p_Var3 + 8))();
+      pshaders[3].user_data[2] = *(ulong64 *)((longlong)pcreate + 0x2a8);
+      pshaders[3].user_data[3] = *(ulong64 *)((longlong)pcreate + 0x2b0);
+      p_Var3 = CreateEventExW((LPSECURITY_ATTRIBUTES)0x0,(LPCWSTR)0x0,0,0x1f0003);
+      pshaders[0x2f].Free_shaders = p_Var3;
+      if (p_Var3 == (_func___cdecl_void_BINKSHADERS_ptr *)0x0) {
         local_108[0] = -0x7fffbffb;
       }
       else {
-        local_108[0] = (**(code **)(pIVar1->_padding_ + 0x120))
-                                 (pIVar1,0,0,&_GUID_0a753dcf_c4d8_4b91_adf6_be5a60d95a76);
+        local_108[0] = (**(code **)(dev->_padding_ + 0x120))
+                                 (dev,0,0,&_GUID_0a753dcf_c4d8_4b91_adf6_be5a60d95a76);
       }
-      uVar7 = 0;
+      uVar6 = 0;
       local_d8._0_8_ = (ulonglong)uStack_fc << 0x20;
       local_d8.field1_0x8.Constants.RegisterSpace = uStack_f4;
       local_d8.field1_0x8.DescriptorTable.NumDescriptorRanges = 2;
@@ -222,9 +222,9 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       uStack_90 = CONCAT44(uStack_f4,1);
       pDStack_88 = range_dct_tab_ppaps_out;
       lStack_80 = (ulonglong)uStack_e4 << 0x20;
-      pIVar5 = create_root_sig(pIVar1,3,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
+      pIVar4 = create_root_sig(dev,3,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
                                local_108);
-      _Dst[1].user_data[0] = (ulong64)pIVar5;
+      pshaders[1].user_data[0] = (ulong64)pIVar4;
       local_d8._0_8_ = (ulonglong)uStack_fc << 0x20;
       local_d8.field1_0x8.Constants.RegisterSpace = uStack_f4;
       local_d8.field1_0x8.DescriptorTable.NumDescriptorRanges = 2;
@@ -253,9 +253,9 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       uStack_50 = 1;
       uStack_48 = 0x100000001;
       lStack_40 = (ulonglong)uStack_e4 << 0x20;
-      pIVar5 = create_root_sig(pIVar1,5,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
+      pIVar4 = create_root_sig(dev,5,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
                                local_108);
-      _Dst[1].user_data[1] = (ulong64)pIVar5;
+      pshaders[1].user_data[1] = (ulong64)pIVar4;
       local_d8._0_8_ = (ulonglong)uStack_fc << 0x20;
       local_d8.field1_0x8.Constants.RegisterSpace = uStack_f4;
       local_d8.field1_0x8.DescriptorTable.NumDescriptorRanges = 1;
@@ -272,9 +272,9 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       uStack_ac = uStack_f4;
       uStack_a8 = 0x43ce9ae8;
       uStack_a4 = 1;
-      pIVar5 = create_root_sig(pIVar1,2,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
+      pIVar4 = create_root_sig(dev,2,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
                                local_108);
-      _Dst[1].user_data[2] = (ulong64)pIVar5;
+      pshaders[1].user_data[2] = (ulong64)pIVar4;
       local_d8._0_8_ = (ulonglong)uStack_fc << 0x20;
       local_d8.field1_0x8.Constants.RegisterSpace = uStack_f4;
       local_d8.field1_0x8.DescriptorTable.NumDescriptorRanges = 1;
@@ -300,9 +300,9 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       uStack_70 = 1;
       pDStack_68 = (D3D12_DESCRIPTOR_RANGE *)0x100000004;
       lStack_60 = (ulonglong)uStack_e4 << 0x20;
-      pIVar5 = create_root_sig(pIVar1,4,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
+      pIVar4 = create_root_sig(dev,4,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
                                local_108);
-      _Dst[1].user_data[3] = (ulong64)pIVar5;
+      pshaders[1].user_data[3] = (ulong64)pIVar4;
       local_d8._0_8_ = (ulonglong)uStack_fc << 0x20;
       local_d8.field1_0x8.Constants.RegisterSpace = uStack_f4;
       local_d8.field1_0x8.DescriptorTable.NumDescriptorRanges = 1;
@@ -319,10 +319,10 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       uStack_ac = uStack_f4;
       uStack_a8 = 0x43ce9b78;
       uStack_a4 = 1;
-      pIVar5 = create_root_sig(pIVar1,2,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
+      pIVar4 = create_root_sig(dev,2,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
                                local_108);
-      _Dst[2].Create_textures =
-           (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)pIVar5;
+      pshaders[2].Create_textures =
+           (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)pIVar4;
       uStack_f4 = 0;
       local_d8._4_4_ = uStack_fc;
       local_d8.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
@@ -342,11 +342,11 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       uStack_ac = 0;
       uStack_a8 = 0x43ce9b90;
       uStack_a4 = 1;
-      pIVar5 = create_root_sig(pIVar1,2,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
+      pIVar4 = create_root_sig(dev,2,&local_d8,1,static_smps,D3D12_ROOT_SIGNATURE_FLAG_NONE,
                                local_108);
-      pCVar6 = prog_info;
-      _Dst[2].Free_shaders = (_func___cdecl_void_BINKSHADERS_ptr *)pIVar5;
-      iVar3 = local_108[0];
+      pCVar5 = prog_info;
+      pshaders[2].Free_shaders = (_func___cdecl_void_BINKSHADERS_ptr *)pIVar4;
+      iVar2 = local_108[0];
       do {
         local_d8.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
         local_d8._28_4_ = 0;
@@ -356,27 +356,27 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
         uStack_ac = 0;
         uStack_a8 = 0;
         uStack_a4 = 0;
-        local_d8._0_8_ = _Dst[1].user_data[pCVar6->root_sig_id];
-        pCVar2 = pCVar6->shader;
+        local_d8._0_8_ = pshaders[1].user_data[pCVar5->root_sig_id];
+        pCVar1 = pCVar5->shader;
         local_100 = 0;
         uStack_fc = 0;
         uStack_f8 = 0;
-        if (pCVar2 != (CompiledShader *)0x0) {
-          local_100 = (uint)pCVar2->bytecode;
-          uStack_fc = (uint)((ulonglong)pCVar2->bytecode >> 0x20);
-          uStack_f8 = pCVar2->size;
+        if (pCVar1 != (CompiledShader *)0x0) {
+          local_100 = (uint)pCVar1->bytecode;
+          uStack_fc = (uint)((ulonglong)pCVar1->bytecode >> 0x20);
+          uStack_f8 = pCVar1->size;
         }
         uStack_f4 = 0;
         local_d8.field1_0x8.Constants.RegisterSpace = uStack_fc;
         local_d8.field1_0x8.DescriptorTable.NumDescriptorRanges = local_100;
         local_d8.field1_0x8.DescriptorTable.pDescriptorRanges =
              (D3D12_DESCRIPTOR_RANGE *)(ulonglong)uStack_f8;
-        if (-1 < iVar3) {
-          iVar3 = (**(code **)(pIVar1->_padding_ + 0x1f0))(pIVar1,&local_d8,0,0);
+        if (-1 < iVar2) {
+          iVar2 = (**(code **)(dev->_padding_ + 0x1f0))(dev,&local_d8,0,0);
         }
-        uVar7 = uVar7 + 1;
-        pCVar6 = pCVar6 + 1;
-      } while (uVar7 < 8);
+        uVar6 = uVar6 + 1;
+        pCVar5 = pCVar5 + 1;
+      } while (uVar6 < 8);
       local_d8.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
       local_d8.ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
       uStack_b4 = 1;
@@ -393,17 +393,18 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
       local_d8.field1_0x8.DescriptorTable.pDescriptorRanges = (D3D12_DESCRIPTOR_RANGE *)0x10000;
       local_d8._28_4_ = 0x10001;
       uStack_b8 = 0;
-      if (-1 < iVar3) {
-        iVar3 = (**(code **)(pIVar1->_padding_ + 0xd8))(pIVar1,&local_100,0,&local_d8);
-        if ((-1 < iVar3) &&
-           (iVar3 = (**(code **)(*(longlong *)_Dst[4].Create_textures + 0x40))
-                              (_Dst[4].Create_textures,0,0,_Dst[0x2e].user_data + 3), -1 < iVar3)) {
-          _Dst->Free_shaders = Free_shaders;
-          _Dst->Create_textures = Create_textures;
-          return _Dst;
+      if (-1 < iVar2) {
+        iVar2 = (**(code **)(dev->_padding_ + 0xd8))(dev,&local_100,0,&local_d8);
+        if ((-1 < iVar2) &&
+           (iVar2 = (**(code **)(*(longlong *)pshaders[4].Create_textures + 0x40))
+                              (pshaders[4].Create_textures,0,0,pshaders[0x2e].user_data + 3),
+           -1 < iVar2)) {
+          pshaders->Free_shaders = Free_shaders;
+          pshaders->Create_textures = Create_textures;
+          return pshaders;
         }
       }
-      Free_shaders(_Dst);
+      Free_shaders(pshaders);
       return (BINKSHADERS *)0x0;
     }
   }
@@ -413,7 +414,7 @@ BINKSHADERS * __cdecl Create_Bink_shaders(void *param_1)
 
 // 1403B4E60  Free_shaders  (binkgpu/binkgpu_d3d12x.cpp:1188)
 
-void __cdecl Free_shaders(BINKSHADERS *param_1)
+void __cdecl Free_shaders(BINKSHADERS *pshaders)
 
 {
   _func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *p_Var1;
@@ -421,22 +422,22 @@ void __cdecl Free_shaders(BINKSHADERS *param_1)
   longlong lVar2;
   ulong64 *puVar3;
   
-  if (param_1 != (BINKSHADERS *)0x0) {
-    hObject = param_1[0x2f].Free_shaders;
+  if (pshaders != (BINKSHADERS *)0x0) {
+    hObject = pshaders[0x2f].Free_shaders;
     if (hObject != (_func___cdecl_void_BINKSHADERS_ptr *)0x0) {
-      if ((ID3D12Fence *)param_1[0x2f].user_data[0] != (ID3D12Fence *)0x0) {
-        wait_for_fence((BINKSHADERSD3D12GPU *)param_1,(ID3D12Fence *)param_1[0x2f].user_data[0],
-                       param_1[0x2f].user_data[1]);
-        hObject = param_1[0x2f].Free_shaders;
+      if ((ID3D12Fence *)pshaders[0x2f].user_data[0] != (ID3D12Fence *)0x0) {
+        wait_for_fence((BINKSHADERSD3D12GPU *)pshaders,(ID3D12Fence *)pshaders[0x2f].user_data[0],
+                       pshaders[0x2f].user_data[1]);
+        hObject = pshaders[0x2f].Free_shaders;
       }
       CloseHandle(hObject);
     }
-    p_Var1 = param_1[4].Create_textures;
+    p_Var1 = pshaders[4].Create_textures;
     if ((p_Var1 != (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)0x0) &&
-       (param_1[0x2e].user_data[3] != 0)) {
+       (pshaders[0x2e].user_data[3] != 0)) {
       (**(code **)(*(longlong *)p_Var1 + 0x48))(p_Var1,0,0);
     }
-    puVar3 = param_1[1].user_data;
+    puVar3 = pshaders[1].user_data;
     lVar2 = 6;
     do {
       if ((longlong *)*puVar3 != (longlong *)0x0) {
@@ -446,7 +447,7 @@ void __cdecl Free_shaders(BINKSHADERS *param_1)
       puVar3 = puVar3 + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
-    puVar3 = param_1[2].user_data;
+    puVar3 = pshaders[2].user_data;
     lVar2 = 8;
     do {
       if ((longlong *)*puVar3 != (longlong *)0x0) {
@@ -456,27 +457,27 @@ void __cdecl Free_shaders(BINKSHADERS *param_1)
       puVar3 = puVar3 + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
-    if (param_1[4].Create_textures !=
+    if (pshaders[4].Create_textures !=
         (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)0x0) {
-      (**(code **)(*(longlong *)param_1[4].Create_textures + 0x10))();
-      param_1[4].Create_textures =
+      (**(code **)(*(longlong *)pshaders[4].Create_textures + 0x10))();
+      pshaders[4].Create_textures =
            (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)0x0;
     }
-    if ((longlong *)param_1[0x2f].user_data[0] != (longlong *)0x0) {
-      (**(code **)(*(longlong *)param_1[0x2f].user_data[0] + 0x10))();
-      param_1[0x2f].user_data[0] = 0;
+    if ((longlong *)pshaders[0x2f].user_data[0] != (longlong *)0x0) {
+      (**(code **)(*(longlong *)pshaders[0x2f].user_data[0] + 0x10))();
+      pshaders[0x2f].user_data[0] = 0;
     }
-    if (param_1[1].Free_shaders != (_func___cdecl_void_BINKSHADERS_ptr *)0x0) {
-      (**(code **)(*(longlong *)param_1[1].Free_shaders + 0x10))();
-      param_1[1].Free_shaders = (_func___cdecl_void_BINKSHADERS_ptr *)0x0;
+    if (pshaders[1].Free_shaders != (_func___cdecl_void_BINKSHADERS_ptr *)0x0) {
+      (**(code **)(*(longlong *)pshaders[1].Free_shaders + 0x10))();
+      pshaders[1].Free_shaders = (_func___cdecl_void_BINKSHADERS_ptr *)0x0;
     }
-    if (param_1[1].Create_textures !=
+    if (pshaders[1].Create_textures !=
         (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)0x0) {
-      (**(code **)(*(longlong *)param_1[1].Create_textures + 0x10))();
-      param_1[1].Create_textures =
+      (**(code **)(*(longlong *)pshaders[1].Create_textures + 0x10))();
+      pshaders[1].Create_textures =
            (_func___cdecl_BINKTEXTURES_ptr_BINKSHADERS_ptr_BINK_ptr_void_ptr *)0x0;
     }
-    BinkUtilFree(param_1);
+    BinkUtilFree(pshaders);
   }
   return;
 }
@@ -484,7 +485,7 @@ void __cdecl Free_shaders(BINKSHADERS *param_1)
 
 // 1403B66E0  submit_command_list  (binkgpu/binkgpu_d3d12x.cpp:1254)
 
-int __cdecl submit_command_list(BINKTEXTURESD3D12GPU *param_1)
+int __cdecl submit_command_list(BINKTEXTURESD3D12GPU *ctx)
 
 {
   BINKSHADERSD3D12GPU *pBVar1;
@@ -492,10 +493,10 @@ int __cdecl submit_command_list(BINKTEXTURESD3D12GPU *param_1)
   ulong64 uVar3;
   ID3D12GraphicsCommandList *local_res8;
   
-  iVar2 = (**(code **)(param_1->decode_cl->_padding_ + 0x48))();
+  iVar2 = (**(code **)(ctx->decode_cl->_padding_ + 0x48))();
   if (-1 < iVar2) {
-    local_res8 = param_1->decode_cl;
-    pBVar1 = param_1->shaders;
+    local_res8 = ctx->decode_cl;
+    pBVar1 = ctx->shaders;
     (**(code **)(pBVar1->command_queue->_padding_ + 0x50))(pBVar1->command_queue,1,&local_res8);
     pBVar1->largest_decode_fence_val = pBVar1->largest_decode_fence_val + 1;
     uVar3 = pBVar1->largest_decode_fence_val;
@@ -504,9 +505,9 @@ int __cdecl submit_command_list(BINKTEXTURESD3D12GPU *param_1)
     if (iVar2 < 0) {
       uVar3 = 0;
     }
-    param_1->last_decode_fence = uVar3;
-    param_1->decode_cmd_submit_fence[param_1->cur_decode_buf] = uVar3;
-    param_1->cur_decode_buf = (param_1->cur_decode_buf + 1) % param_1->num_decode_bufs;
+    ctx->last_decode_fence = uVar3;
+    ctx->decode_cmd_submit_fence[ctx->cur_decode_buf] = uVar3;
+    ctx->cur_decode_buf = (ctx->cur_decode_buf + 1) % ctx->num_decode_bufs;
   }
   return iVar2;
 }
@@ -520,8 +521,8 @@ int __cdecl submit_command_list(BINKTEXTURESD3D12GPU *param_1)
 
 void __cdecl
 plane_set_transition
-          (BINKTEXTURESD3D12GPU *param_1,BINKGPU_D3D12_PLANESET *param_2,
-          D3D12_RESOURCE_STATES param_3,D3D12_RESOURCE_STATES param_4)
+          (BINKTEXTURESD3D12GPU *ctx,BINKGPU_D3D12_PLANESET *set,D3D12_RESOURCE_STATES state_before,
+          D3D12_RESOURCE_STATES state_after)
 
 {
   ID3D12Resource *pIVar1;
@@ -538,16 +539,16 @@ plane_set_transition
   
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
   uVar3 = 2;
-  local_b8[0] = param_2->Y;
-  local_b8[1] = param_2->CrCb;
-  if (param_1->has_alpha != 0) {
+  local_b8[0] = set->Y;
+  local_b8[1] = set->CrCb;
+  if (ctx->has_alpha != 0) {
     uVar3 = 3;
-    local_b8[2] = param_2->A;
+    local_b8[2] = set->A;
   }
   uVar4 = uVar3;
-  if (param_1->has_hdr != 0) {
+  if (ctx->has_hdr != 0) {
     uVar4 = (ulonglong)((int)uVar3 + 1);
-    local_b8[uVar3] = param_2->H;
+    local_b8[uVar3] = set->H;
   }
   if ((int)uVar4 != 0) {
     ppIVar5 = local_b8;
@@ -559,13 +560,13 @@ plane_set_transition
       *(ID3D12Resource **)(lVar2 + 4) = pIVar1;
       *(undefined8 *)(lVar2 + -4) = 0;
       *(undefined4 *)(lVar2 + 0xc) = 0xffffffff;
-      *(D3D12_RESOURCE_STATES *)(lVar2 + 0x10) = param_3;
-      *(D3D12_RESOURCE_STATES *)(lVar2 + 0x14) = param_4;
+      *(D3D12_RESOURCE_STATES *)(lVar2 + 0x10) = state_before;
+      *(D3D12_RESOURCE_STATES *)(lVar2 + 0x14) = state_after;
       lVar2 = lVar2 + 0x20;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  (**(code **)(param_1->decode_cl->_padding_ + 0xd0))(param_1->decode_cl,uVar4,&local_98);
+  (**(code **)(ctx->decode_cl->_padding_ + 0xd0))(ctx->decode_cl,uVar4,&local_98);
   return;
 }
 
@@ -573,7 +574,7 @@ plane_set_transition
 // 1403B60F0  init_ppgc_desc_table  (binkgpu/binkgpu_d3d12x.cpp:1398)
 
 D3D12_GPU_DESCRIPTOR_HANDLE __cdecl
-init_ppgc_desc_table(BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uint param_4)
+init_ppgc_desc_table(BINKTEXTURESD3D12GPU *ctx,int *desc_index,uint dc_offs,uint dc_size)
 
 {
   int iVar1;
@@ -588,7 +589,7 @@ init_ppgc_desc_table(BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uin
   undefined4 uStack_28;
   undefined4 local_24;
   
-  iVar1 = *param_2;
+  iVar1 = *desc_index;
   local_40 = 0x1688;
   local_2c = 0;
   uStack_28 = 0;
@@ -598,11 +599,11 @@ init_ppgc_desc_table(BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uin
   local_38 = 0;
   uStack_34 = 0;
   local_30 = 0x40;
-  pIVar2 = param_1->shaders->device;
+  pIVar2 = ctx->shaders->device;
   (**(code **)(pIVar2->_padding_ + 0x90))
-            (pIVar2,param_1->scan_order_buf,&local_48,
-             (ulonglong)(param_1->desc_increment * iVar1) + (param_1->srv_cpu_base).ptr);
-  local_38 = param_1->dc_offs[5] >> 1;
+            (pIVar2,ctx->scan_order_buf,&local_48,
+             (ulonglong)(ctx->desc_increment * iVar1) + (ctx->srv_cpu_base).ptr);
+  local_38 = ctx->dc_offs[5] >> 1;
   uStack_34 = 0;
   local_30 = 0;
   local_2c = 0;
@@ -611,11 +612,11 @@ init_ppgc_desc_table(BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uin
   local_48 = 0x3b;
   local_44 = 1;
   local_40 = 0;
-  pIVar2 = param_1->shaders->device;
+  pIVar2 = ctx->shaders->device;
   (**(code **)(pIVar2->_padding_ + 0x98))
-            (pIVar2,param_1->dc_work_buf,0,&local_48,
-             (ulonglong)((iVar1 + 1) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
-  local_38 = param_1->dc_offs[5] >> 2;
+            (pIVar2,ctx->dc_work_buf,0,&local_48,
+             (ulonglong)((iVar1 + 1) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
+  local_38 = ctx->dc_offs[5] >> 2;
   uStack_34 = 0;
   local_30 = 0;
   local_2c = 0;
@@ -624,26 +625,26 @@ init_ppgc_desc_table(BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uin
   local_48 = 0x27;
   local_44 = 1;
   local_40 = 0;
-  pIVar2 = param_1->shaders->device;
+  pIVar2 = ctx->shaders->device;
   (**(code **)(pIVar2->_padding_ + 0x98))
-            (pIVar2,param_1->dc_work_buf,0,&local_48,
-             (ulonglong)((iVar1 + 2) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
+            (pIVar2,ctx->dc_work_buf,0,&local_48,
+             (ulonglong)((iVar1 + 2) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
   local_40 = 0x1688;
-  local_38 = param_3 >> 1;
+  local_38 = dc_offs >> 1;
   uStack_34 = 0;
   local_2c = 0;
   uStack_28 = 0;
   local_24 = 0;
   local_48 = 0x3b;
   local_44 = 1;
-  local_30 = param_4 >> 1;
-  pIVar2 = param_1->shaders->device;
+  local_30 = dc_size >> 1;
+  pIVar2 = ctx->shaders->device;
   (**(code **)(pIVar2->_padding_ + 0x90))
-            (pIVar2,param_1->dc_work_buf,&local_48,
-             (ulonglong)((iVar1 + 3) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
-  *param_2 = *param_2 + 4;
+            (pIVar2,ctx->dc_work_buf,&local_48,
+             (ulonglong)((iVar1 + 3) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
+  *desc_index = *desc_index + 4;
   return (D3D12_GPU_DESCRIPTOR_HANDLE)
-         ((ulonglong)(param_1->desc_increment * iVar1) + (param_1->srv_gpu_base).ptr);
+         ((ulonglong)(ctx->desc_increment * iVar1) + (ctx->srv_gpu_base).ptr);
 }
 
 
@@ -654,8 +655,8 @@ init_ppgc_desc_table(BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uin
 
 D3D12_GPU_DESCRIPTOR_HANDLE __cdecl
 init_ppaus_desc_table
-          (BINKTEXTURESD3D12GPU *param_1,int *param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6,uint param_7)
+          (BINKTEXTURESD3D12GPU *ctx,int *desc_index,uint frame_base_offs,uint ac_offs,uint ac_size,
+          uint dc_offs,uint dc_size)
 
 {
   uint uVar1;
@@ -679,62 +680,61 @@ init_ppaus_desc_table
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_b8;
-  uVar1 = param_1->upload_frame_const_offs;
-  local_70 = param_1->upload_motion_offs + param_3;
-  uVar2 = param_1->upload_dc_offs;
-  uVar3 = param_1->upload_ac_offs;
-  iVar4 = *param_2;
+  uVar1 = ctx->upload_frame_const_offs;
+  local_70 = ctx->upload_motion_offs + frame_base_offs;
+  uVar2 = ctx->upload_dc_offs;
+  uVar3 = ctx->upload_ac_offs;
+  iVar4 = *desc_index;
   local_5c = 0;
-  local_68 = (**(code **)(*(longlong *)param_1->upload_buf + 0x58))();
+  local_68 = (**(code **)(*(longlong *)ctx->upload_buf + 0x58))();
   local_60 = 0x500;
-  local_68 = (ulonglong)(uVar1 + param_3) + local_68;
-  pIVar5 = param_1->shaders->device;
+  local_68 = (ulonglong)(uVar1 + frame_base_offs) + local_68;
+  pIVar5 = ctx->shaders->device;
   if ((pIVar5->field3_0x18).m_OutOfLineFlags == '\0') {
     plVar6 = (longlong *)
-             ((ulonglong)(param_1->desc_increment * iVar4) + (param_1->srv_cpu_base).ptr &
-             0xffffffff);
+             ((ulonglong)(ctx->desc_increment * iVar4) + (ctx->srv_cpu_base).ptr & 0xffffffff);
     *plVar6 = local_68 + 0x10000000000000;
     plVar6[1] = 0x2403c00000050;
   }
   else {
     (**(code **)(pIVar5->_padding_ + 0x88))(pIVar5,&local_68);
   }
-  local_80 = param_5 >> 2;
-  local_88 = (ulonglong)(param_4 + uVar3 + param_3 >> 2);
+  local_80 = ac_size >> 2;
+  local_88 = (ulonglong)(ac_offs + uVar3 + frame_base_offs >> 2);
   local_90 = 0x1688;
   local_7c = 0;
   local_74 = 0;
   local_98 = 0x2b;
   local_94 = 1;
-  pIVar5 = param_1->shaders->device;
+  pIVar5 = ctx->shaders->device;
   (**(code **)(pIVar5->_padding_ + 0x90))
-            (pIVar5,param_1->upload_buf,&local_98,
-             (ulonglong)((iVar4 + 1) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
-  local_88 = (ulonglong)(param_6 + uVar2 + param_3 >> 1);
-  local_80 = param_7 >> 1;
+            (pIVar5,ctx->upload_buf,&local_98,
+             (ulonglong)((iVar4 + 1) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
+  local_88 = (ulonglong)(dc_offs + uVar2 + frame_base_offs >> 1);
+  local_80 = dc_size >> 1;
   local_90 = 0x1688;
   local_7c = 0;
   local_74 = 0;
   local_98 = 0x3b;
   local_94 = 1;
-  pIVar5 = param_1->shaders->device;
+  pIVar5 = ctx->shaders->device;
   (**(code **)(pIVar5->_padding_ + 0x90))
-            (pIVar5,param_1->upload_buf,&local_98,
-             (ulonglong)((iVar4 + 2) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
+            (pIVar5,ctx->upload_buf,&local_98,
+             (ulonglong)((iVar4 + 2) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
   local_88 = (ulonglong)(local_70 >> 2);
-  local_80 = param_1->motion_size >> 2;
+  local_80 = ctx->motion_size >> 2;
   local_90 = 0x1688;
   local_7c = 0;
   local_74 = 0;
   local_98 = 0x26;
   local_94 = 1;
-  pIVar5 = param_1->shaders->device;
+  pIVar5 = ctx->shaders->device;
   (**(code **)(pIVar5->_padding_ + 0x90))
-            (pIVar5,param_1->upload_buf,&local_98,
-             (ulonglong)((iVar4 + 3) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
-  *param_2 = *param_2 + 4;
+            (pIVar5,ctx->upload_buf,&local_98,
+             (ulonglong)((iVar4 + 3) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
+  *desc_index = *desc_index + 4;
   return (D3D12_GPU_DESCRIPTOR_HANDLE)
-         ((ulonglong)(param_1->desc_increment * iVar4) + (param_1->srv_gpu_base).ptr);
+         ((ulonglong)(ctx->desc_increment * iVar4) + (ctx->srv_gpu_base).ptr);
 }
 
 
@@ -742,8 +742,8 @@ init_ppaus_desc_table
 
 D3D12_GPU_DESCRIPTOR_HANDLE __cdecl
 init_ppaps_desc_table
-          (BINKTEXTURESD3D12GPU *param_1,int *param_2,ID3D12Resource *param_3,DXGI_FORMAT param_4,
-          DXGI_FORMAT param_5,DXGI_FORMAT param_6)
+          (BINKTEXTURESD3D12GPU *ctx,int *desc_index,ID3D12Resource *plane_tex,DXGI_FORMAT uint_fmt,
+          DXGI_FORMAT unorm_fmt,DXGI_FORMAT mdct_fmt)
 
 {
   int iVar1;
@@ -751,54 +751,54 @@ init_ppaps_desc_table
   DXGI_FORMAT local_48 [6];
   undefined1 auStack_30 [16];
   
-  iVar1 = *param_2;
+  iVar1 = *desc_index;
   local_48[1] = 4;
   local_48[2] = 0;
   local_48[3] = 0;
   local_48[4] = 0;
   local_48[5] = 0;
   auStack_30 = ZEXT816(0);
-  pIVar2 = param_1->shaders->device;
-  local_48[0] = param_4;
+  pIVar2 = ctx->shaders->device;
+  local_48[0] = uint_fmt;
   (**(code **)(pIVar2->_padding_ + 0x98))
-            (pIVar2,param_3,0,local_48,
-             (ulonglong)(param_1->desc_increment * iVar1) + (param_1->srv_cpu_base).ptr);
-  local_48[0] = param_6;
+            (pIVar2,plane_tex,0,local_48,
+             (ulonglong)(ctx->desc_increment * iVar1) + (ctx->srv_cpu_base).ptr);
+  local_48[0] = mdct_fmt;
   local_48[3] = 0;
   local_48[4] = 0;
   local_48[2] = 0x1688;
   local_48[1] = 4;
   local_48[5] = 0xffffffff;
   auStack_30 = (undefined1  [16])0x0;
-  pIVar2 = param_1->shaders->device;
+  pIVar2 = ctx->shaders->device;
   (**(code **)(pIVar2->_padding_ + 0x90))
-            (pIVar2,param_3,local_48,
-             (ulonglong)((iVar1 + 1) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
-  local_48[0] = param_5;
+            (pIVar2,plane_tex,local_48,
+             (ulonglong)((iVar1 + 1) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
+  local_48[0] = unorm_fmt;
   local_48[3] = 0;
   local_48[4] = 0;
   local_48[2] = 0x1688;
   local_48[1] = 4;
   local_48[5] = 0xffffffff;
   auStack_30 = (undefined1  [16])0x0;
-  pIVar2 = param_1->shaders->device;
+  pIVar2 = ctx->shaders->device;
   (**(code **)(pIVar2->_padding_ + 0x90))
-            (pIVar2,param_3,local_48,
-             (ulonglong)((iVar1 + 2) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
+            (pIVar2,plane_tex,local_48,
+             (ulonglong)((iVar1 + 2) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
   local_48[3] = 0;
   local_48[4] = 0;
   local_48[2] = 0x1688;
   local_48[1] = 4;
   local_48[5] = 0xffffffff;
   auStack_30 = (undefined1  [16])0x0;
-  pIVar2 = param_1->shaders->device;
-  local_48[0] = param_4;
+  pIVar2 = ctx->shaders->device;
+  local_48[0] = uint_fmt;
   (**(code **)(pIVar2->_padding_ + 0x90))
-            (pIVar2,param_3,local_48,
-             (ulonglong)((iVar1 + 3) * param_1->desc_increment) + (param_1->srv_cpu_base).ptr);
-  *param_2 = *param_2 + 4;
+            (pIVar2,plane_tex,local_48,
+             (ulonglong)((iVar1 + 3) * ctx->desc_increment) + (ctx->srv_cpu_base).ptr);
+  *desc_index = *desc_index + 4;
   return (D3D12_GPU_DESCRIPTOR_HANDLE)
-         ((ulonglong)(param_1->desc_increment * iVar1) + (param_1->srv_gpu_base).ptr);
+         ((ulonglong)(ctx->desc_increment * iVar1) + (ctx->srv_gpu_base).ptr);
 }
 
 
@@ -810,33 +810,33 @@ init_ppaps_desc_table
 /* WARNING: Enum "D3D12_RESOURCE_FLAGS": Some values do not have unique names */
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 
-BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *param_1,BINK *param_2,void *param_3)
+BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *pshaders,BINK *bink,void *user_ptr)
 
 {
   byte *pbVar1;
   int iVar2;
-  ID3D12Device *pIVar3;
-  uchar *puVar4;
-  ID3D12DescriptorHeap *pIVar5;
-  int iVar6;
-  uint uVar7;
-  int iVar8;
-  uint uVar9;
-  BINKTEXTURESD3D12GPU *_Dst;
-  undefined1 (*pauVar10) [16];
-  ID3D12Resource *pIVar11;
-  D3D12_GPU_DESCRIPTOR_HANDLE DVar12;
+  ID3D12Device *dev;
+  uchar *puVar3;
+  ID3D12DescriptorHeap *pIVar4;
+  int iVar5;
+  uint uVar6;
+  int iVar7;
+  uint uVar8;
+  BINKTEXTURESD3D12GPU *ctx;
+  undefined1 (*pauVar9) [16];
+  ID3D12Resource *pIVar10;
+  D3D12_GPU_DESCRIPTOR_HANDLE DVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  longlong lVar16;
-  ulonglong uVar17;
-  short *psVar18;
-  longlong lVar19;
+  ulonglong uVar14;
+  longlong lVar15;
+  ulonglong uVar16;
+  short *psVar17;
+  longlong lVar18;
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
-  undefined1 auVar23 [16];
   undefined1 auStackY_158 [32];
   uint local_108;
   int local_104;
@@ -863,181 +863,180 @@ BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *param_1,BINK *param_2,void *
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
   local_104 = 0;
-  if ((param_1 != (BINKSHADERS *)0x0) &&
-     (local_f8 = param_2, _Dst = BinkUtilMalloc(0x8e8), _Dst != (BINKTEXTURESD3D12GPU *)0x0)) {
-    memset(_Dst,0,0x2c8);
-    memset(&_Dst->num_descriptors,0,0x61c);
-    _Dst->base_descriptor_offset = -1;
-    iVar6 = BinkGetGPUDataBuffersInfo(param_2,&_Dst->gpu);
-    if (iVar6 != 0) {
-      uVar13 = _Dst->upload_frame_total_size;
-      (_Dst->pub).user_ptr = param_3;
-      _Dst->shaders = (BINKSHADERSD3D12GPU *)param_1;
-      _Dst->bink = param_2;
-      uVar7 = param_2->Width + 0x1f >> 5;
-      _Dst->w_blocks = uVar7;
-      uVar14 = param_2->Height + 0x1f >> 5;
-      lVar19 = 2;
-      _Dst->h_blocks = uVar14;
-      uVar14 = uVar14 * uVar7;
-      _Dst->num_blocks = uVar14;
-      uVar7 = (param_2->slices).slice_count;
-      if (uVar7 == 0) {
-        uVar7 = 1;
+  if ((pshaders != (BINKSHADERS *)0x0) &&
+     (local_f8 = bink, ctx = BinkUtilMalloc(0x8e8), ctx != (BINKTEXTURESD3D12GPU *)0x0)) {
+    memset(ctx,0,0x2c8);
+    memset(&ctx->num_descriptors,0,0x61c);
+    ctx->base_descriptor_offset = -1;
+    iVar5 = BinkGetGPUDataBuffersInfo(bink,&ctx->gpu);
+    if (iVar5 != 0) {
+      uVar12 = ctx->upload_frame_total_size;
+      (ctx->pub).user_ptr = user_ptr;
+      ctx->shaders = (BINKSHADERSD3D12GPU *)pshaders;
+      ctx->bink = bink;
+      uVar6 = bink->Width + 0x1f >> 5;
+      ctx->w_blocks = uVar6;
+      uVar13 = bink->Height + 0x1f >> 5;
+      lVar18 = 2;
+      ctx->h_blocks = uVar13;
+      uVar13 = uVar13 * uVar6;
+      ctx->num_blocks = uVar13;
+      uVar6 = (bink->slices).slice_count;
+      if (uVar6 == 0) {
+        uVar6 = 1;
       }
-      local_100 = uVar14 * 8;
-      _Dst->slice_count = uVar7;
-      uVar17 = 0;
-      local_fc = uVar14 * 0x20;
-      _Dst->has_alpha = param_2->OpenFlags >> 0x14 & 1;
-      uVar7 = param_2->OpenFlags;
-      _Dst->num_frames = 2;
-      _Dst->cur_frame = 0;
-      _Dst->has_hdr = uVar7 >> 2 & 1;
-      pIVar3 = (ID3D12Device *)param_1[1].Create_textures;
-      _Dst->upload_frame_const_offs = uVar13;
-      _Dst->upload_frame_total_size = uVar13 + 0x57f & 0xffffff00;
-      _Dst->dc_offs[2] = uVar14 * 0x28;
-      uVar13 = uVar14 * 0x30 + 0x1f & 0xffffffe0;
-      _Dst->dc_offs[0] = 0;
-      _Dst->dc_offs[3] = uVar13;
-      _Dst->dc_offs[1] = local_fc;
-      if (_Dst->has_alpha != 0) {
-        uVar13 = local_fc + uVar13;
+      local_100 = uVar13 * 8;
+      ctx->slice_count = uVar6;
+      uVar16 = 0;
+      local_fc = uVar13 * 0x20;
+      ctx->has_alpha = bink->OpenFlags >> 0x14 & 1;
+      uVar6 = bink->OpenFlags;
+      ctx->num_frames = 2;
+      ctx->cur_frame = 0;
+      ctx->has_hdr = uVar6 >> 2 & 1;
+      dev = (ID3D12Device *)pshaders[1].Create_textures;
+      ctx->upload_frame_const_offs = uVar12;
+      ctx->upload_frame_total_size = uVar12 + 0x57f & 0xffffff00;
+      ctx->dc_offs[2] = uVar13 * 0x28;
+      uVar12 = uVar13 * 0x30 + 0x1f & 0xffffffe0;
+      ctx->dc_offs[0] = 0;
+      ctx->dc_offs[3] = uVar12;
+      ctx->dc_offs[1] = local_fc;
+      if (ctx->has_alpha != 0) {
+        uVar12 = local_fc + uVar12;
       }
-      _Dst->dc_offs[4] = uVar13;
-      if (_Dst->has_hdr != 0) {
-        uVar13 = local_fc + uVar13;
+      ctx->dc_offs[4] = uVar12;
+      if (ctx->has_hdr != 0) {
+        uVar12 = local_fc + uVar12;
       }
-      _Dst->dc_offs[5] = uVar13;
-      _Dst->upload_dc_offs = _Dst->upload_frame_total_size;
-      _Dst->upload_frame_total_size = _Dst->upload_frame_total_size + 0xff + uVar13 & 0xffffff00;
-      uVar13 = (_Dst->gpu).AcBufSize[0];
-      uVar7 = (_Dst->gpu).AcBufSize[2];
-      _Dst->ac_offs[1] = uVar13;
-      uVar13 = uVar13 + (_Dst->gpu).AcBufSize[1];
-      uVar7 = uVar7 + uVar13;
-      _Dst->ac_offs[0] = 0;
-      _Dst->ac_offs[3] = uVar7;
-      _Dst->ac_offs[2] = uVar13;
-      if (_Dst->has_alpha != 0) {
-        uVar7 = uVar7 + (_Dst->gpu).AcBufSize[3];
+      ctx->dc_offs[5] = uVar12;
+      ctx->upload_dc_offs = ctx->upload_frame_total_size;
+      ctx->upload_frame_total_size = ctx->upload_frame_total_size + 0xff + uVar12 & 0xffffff00;
+      uVar12 = (ctx->gpu).AcBufSize[0];
+      uVar6 = (ctx->gpu).AcBufSize[2];
+      ctx->ac_offs[1] = uVar12;
+      uVar12 = uVar12 + (ctx->gpu).AcBufSize[1];
+      uVar6 = uVar6 + uVar12;
+      ctx->ac_offs[0] = 0;
+      ctx->ac_offs[3] = uVar6;
+      ctx->ac_offs[2] = uVar12;
+      if (ctx->has_alpha != 0) {
+        uVar6 = uVar6 + (ctx->gpu).AcBufSize[3];
       }
-      _Dst->ac_offs[4] = uVar7;
-      if (_Dst->has_hdr != 0) {
-        uVar7 = uVar7 + (_Dst->gpu).AcBufSize[4];
+      ctx->ac_offs[4] = uVar6;
+      if (ctx->has_hdr != 0) {
+        uVar6 = uVar6 + (ctx->gpu).AcBufSize[4];
       }
-      _Dst->ac_offs[5] = uVar7;
-      _Dst->cb_offs_dc = (uVar14 & 0x1fffffff) << 2;
-      _Dst->cb_offs_ac = (_Dst->gpu).AcBufSize[1] >> 2;
-      uVar13 = _Dst->ac_offs[5];
-      _Dst->upload_ac_offs = _Dst->upload_frame_total_size;
-      puVar4 = (_Dst->gpu).ScanOrderTable;
-      uVar7 = _Dst->upload_frame_total_size + 0xff + uVar13 & 0xffffff00;
-      uVar13 = _Dst->num_blocks * 0x10;
-      _Dst->motion_size = uVar13;
-      _Dst->upload_motion_offs = uVar7;
-      _Dst->upload_frame_total_size = uVar7 + 0xff + uVar13 & 0xffffff00;
-      if ((puVar4 + 0x3f < &local_b8) || ((uchar *)((longlong)&uStack_40 + 6U) < puVar4)) {
-        pauVar10 = &local_98;
-        lVar16 = 0x10;
+      ctx->ac_offs[5] = uVar6;
+      ctx->cb_offs_dc = (uVar13 & 0x1fffffff) << 2;
+      ctx->cb_offs_ac = (ctx->gpu).AcBufSize[1] >> 2;
+      uVar12 = ctx->ac_offs[5];
+      ctx->upload_ac_offs = ctx->upload_frame_total_size;
+      puVar3 = (ctx->gpu).ScanOrderTable;
+      uVar6 = ctx->upload_frame_total_size + 0xff + uVar12 & 0xffffff00;
+      uVar12 = ctx->num_blocks * 0x10;
+      ctx->motion_size = uVar12;
+      ctx->upload_motion_offs = uVar6;
+      ctx->upload_frame_total_size = uVar6 + 0xff + uVar12 & 0xffffff00;
+      if ((puVar3 + 0x3f < &local_b8) || ((uchar *)((longlong)&uStack_40 + 6U) < puVar3)) {
+        pauVar9 = &local_98;
+        lVar15 = 0x10;
         do {
+          auVar19._8_8_ = 0;
+          auVar19._0_8_ = *(ulonglong *)(puVar3 + lVar15 + -0x10);
+          auVar19 = vpmovzxbw_avx(auVar19);
+          uVar14 = *(ulonglong *)(puVar3 + lVar15 + -8);
+          auVar19 = vpsllw_avx(auVar19,ZEXT416(3));
+          pauVar9[-2] = auVar19;
           auVar20._8_8_ = 0;
-          auVar20._0_8_ = *(ulonglong *)(puVar4 + lVar16 + -0x10);
-          auVar20 = vpmovzxbw_avx(auVar20);
-          uVar15 = *(ulonglong *)(puVar4 + lVar16 + -8);
-          auVar20 = vpsllw_avx(auVar20,ZEXT416(3));
-          pauVar10[-2] = auVar20;
+          auVar20._0_8_ = uVar14;
+          auVar19 = vpmovzxbw_avx(auVar20);
+          uVar14 = *(ulonglong *)(puVar3 + lVar15);
+          auVar19 = vpsllw_avx(auVar19,ZEXT416(3));
+          pauVar9[-1] = auVar19;
           auVar21._8_8_ = 0;
-          auVar21._0_8_ = uVar15;
-          auVar20 = vpmovzxbw_avx(auVar21);
-          uVar15 = *(ulonglong *)(puVar4 + lVar16);
-          auVar20 = vpsllw_avx(auVar20,ZEXT416(3));
-          pauVar10[-1] = auVar20;
+          auVar21._0_8_ = uVar14;
+          auVar19 = vpmovzxbw_avx(auVar21);
+          uVar14 = *(ulonglong *)(puVar3 + lVar15 + 8);
+          auVar19 = vpsllw_avx(auVar19,ZEXT416(3));
+          *pauVar9 = auVar19;
           auVar22._8_8_ = 0;
-          auVar22._0_8_ = uVar15;
-          auVar20 = vpmovzxbw_avx(auVar22);
-          uVar15 = *(ulonglong *)(puVar4 + lVar16 + 8);
-          auVar20 = vpsllw_avx(auVar20,ZEXT416(3));
-          *pauVar10 = auVar20;
-          auVar23._8_8_ = 0;
-          auVar23._0_8_ = uVar15;
-          auVar20 = vpmovzxbw_avx(auVar23);
-          auVar20 = vpsllw_avx(auVar20,ZEXT416(3));
-          pauVar10[1] = auVar20;
-          lVar19 = lVar19 + -1;
-          pauVar10 = pauVar10 + 4;
-          lVar16 = lVar16 + 0x20;
-        } while (lVar19 != 0);
+          auVar22._0_8_ = uVar14;
+          auVar19 = vpmovzxbw_avx(auVar22);
+          auVar19 = vpsllw_avx(auVar19,ZEXT416(3));
+          pauVar9[1] = auVar19;
+          lVar18 = lVar18 + -1;
+          pauVar9 = pauVar9 + 4;
+          lVar15 = lVar15 + 0x20;
+        } while (lVar18 != 0);
       }
       else {
-        lVar19 = 0x40;
-        uVar15 = uVar17;
-        psVar18 = (short *)&local_b8;
+        lVar18 = 0x40;
+        uVar14 = uVar16;
+        psVar17 = (short *)&local_b8;
         do {
-          pbVar1 = puVar4 + uVar15;
-          uVar15 = uVar15 + 1;
-          *psVar18 = (ushort)*pbVar1 << 3;
-          lVar19 = lVar19 + -1;
-          psVar18 = psVar18 + 1;
-        } while (lVar19 != 0);
+          pbVar1 = puVar3 + uVar14;
+          uVar14 = uVar14 + 1;
+          *psVar17 = (ushort)*pbVar1 << 3;
+          lVar18 = lVar18 + -1;
+          psVar17 = psVar17 + 1;
+        } while (lVar18 != 0);
       }
       do {
-        uVar13 = (_Dst->gpu).BufferHeight;
-        uVar7 = (_Dst->gpu).BufferWidth;
-        local_108 = _Dst->has_hdr;
-        uVar14 = _Dst->has_alpha;
-        uVar9 = (uint)uVar17;
-        pIVar11 = BinkGPU_CreateTexture
-                            (pIVar3,D3D12_HEAP_TYPE_DEFAULT,uVar7,uVar13,1,DXGI_FORMAT_R8_TYPELESS,
+        uVar12 = (ctx->gpu).BufferHeight;
+        uVar6 = (ctx->gpu).BufferWidth;
+        local_108 = ctx->has_hdr;
+        uVar13 = ctx->has_alpha;
+        uVar8 = (uint)uVar16;
+        pIVar10 = BinkGPU_CreateTexture
+                            (dev,D3D12_HEAP_TYPE_DEFAULT,uVar6,uVar12,1,DXGI_FORMAT_R8_TYPELESS,
                              D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
-                             D3D12_RESOURCE_STATE_GENERIC_READ,uVar9,0);
-        _Dst->frames[uVar17].Y = pIVar11;
-        pIVar11 = BinkGPU_CreateTexture
-                            (pIVar3,D3D12_HEAP_TYPE_DEFAULT,uVar7 >> 1,uVar13 >> 1,1,
+                             D3D12_RESOURCE_STATE_GENERIC_READ,uVar8,0);
+        ctx->frames[uVar16].Y = pIVar10;
+        pIVar10 = BinkGPU_CreateTexture
+                            (dev,D3D12_HEAP_TYPE_DEFAULT,uVar6 >> 1,uVar12 >> 1,1,
                              DXGI_FORMAT_R8G8_TYPELESS,D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
-                             D3D12_RESOURCE_STATE_GENERIC_READ,uVar9,1);
-        _Dst->frames[uVar17].CrCb = pIVar11;
-        if (uVar14 != 0) {
-          pIVar11 = BinkGPU_CreateTexture
-                              (pIVar3,D3D12_HEAP_TYPE_DEFAULT,uVar7,uVar13,1,DXGI_FORMAT_R8_TYPELESS
-                               ,D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
-                               D3D12_RESOURCE_STATE_GENERIC_READ,uVar9,2);
-          _Dst->frames[uVar17].A = pIVar11;
+                             D3D12_RESOURCE_STATE_GENERIC_READ,uVar8,1);
+        ctx->frames[uVar16].CrCb = pIVar10;
+        if (uVar13 != 0) {
+          pIVar10 = BinkGPU_CreateTexture
+                              (dev,D3D12_HEAP_TYPE_DEFAULT,uVar6,uVar12,1,DXGI_FORMAT_R8_TYPELESS,
+                               D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
+                               D3D12_RESOURCE_STATE_GENERIC_READ,uVar8,2);
+          ctx->frames[uVar16].A = pIVar10;
         }
         if (local_108 != 0) {
-          pIVar11 = BinkGPU_CreateTexture
-                              (pIVar3,D3D12_HEAP_TYPE_DEFAULT,uVar7,uVar13,1,DXGI_FORMAT_R8_TYPELESS
-                               ,D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
-                               D3D12_RESOURCE_STATE_GENERIC_READ,uVar9,3);
-          _Dst->frames[uVar17].H = pIVar11;
+          pIVar10 = BinkGPU_CreateTexture
+                              (dev,D3D12_HEAP_TYPE_DEFAULT,uVar6,uVar12,1,DXGI_FORMAT_R8_TYPELESS,
+                               D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
+                               D3D12_RESOURCE_STATE_GENERIC_READ,uVar8,3);
+          ctx->frames[uVar16].H = pIVar10;
         }
-        uVar13 = local_fc;
-        uVar17 = (ulonglong)(uVar9 + 1);
-        uVar15 = 0;
-      } while (uVar9 + 1 < _Dst->num_frames);
-      uVar7 = local_f8->OpenFlags;
-      _Dst->cur_decode_buf = 0;
-      _Dst->num_decode_bufs = (uVar7 & 8 | 0x10) >> 3;
-      iVar6 = local_104;
+        uVar12 = local_fc;
+        uVar16 = (ulonglong)(uVar8 + 1);
+        uVar14 = 0;
+      } while (uVar8 + 1 < ctx->num_frames);
+      uVar6 = local_f8->OpenFlags;
+      ctx->cur_decode_buf = 0;
+      ctx->num_decode_bufs = (uVar6 & 8 | 0x10) >> 3;
+      iVar5 = local_104;
       do {
-        if (-1 < iVar6) {
-          iVar6 = (**(code **)(pIVar3->_padding_ + 0x48))
-                            (pIVar3,0,&_GUID_6102dee4_af59_4b09_b999_b44d73f09b24,
-                             _Dst->decode_cmd_alloc + uVar15);
+        if (-1 < iVar5) {
+          iVar5 = (**(code **)(dev->_padding_ + 0x48))
+                            (dev,0,&_GUID_6102dee4_af59_4b09_b999_b44d73f09b24,
+                             ctx->decode_cmd_alloc + uVar14);
         }
-        uVar7 = _Dst->num_decode_bufs;
-        uVar14 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar14;
-      } while (uVar14 < uVar7);
-      if (-1 < iVar6) {
+        uVar6 = ctx->num_decode_bufs;
+        uVar13 = (int)uVar14 + 1;
+        uVar14 = (ulonglong)uVar13;
+      } while (uVar13 < uVar6);
+      if (-1 < iVar5) {
         local_f0.Dimension = D3D12_RESOURCE_DIMENSION_UNKNOWN;
         local_f0._4_4_ = 0;
         local_f0.Alignment = 0;
-        local_104 = iVar6;
-        iVar6 = (**(code **)(pIVar3->_padding_ + 0x248))
-                          (pIVar3,&local_f0,_Dst->decode_cmd_alloc[0],0);
-        uVar7 = _Dst->num_decode_bufs;
+        local_104 = iVar5;
+        iVar5 = (**(code **)(dev->_padding_ + 0x248))(dev,&local_f0,ctx->decode_cmd_alloc[0],0);
+        uVar6 = ctx->num_decode_bufs;
       }
       local_f0.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
       local_f0.Alignment = 0;
@@ -1045,17 +1044,17 @@ BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *param_1,BINK *param_2,void *
       local_f0.DepthOrArraySize = 1;
       local_f0.MipLevels = 1;
       local_f0.Format = DXGI_FORMAT_UNKNOWN;
-      local_f0.Width = (ulong64)(uVar7 * _Dst->upload_frame_total_size);
+      local_f0.Width = (ulong64)(uVar6 * ctx->upload_frame_total_size);
       local_f0.SampleDesc.Count = 1;
       local_f0.SampleDesc.Quality = 0;
       local_f0.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
       local_f0.Flags = D3D12_RESOURCE_FLAG_NONE;
-      local_104 = iVar6;
-      pIVar11 = BinkGPU_CreateBuffer
+      local_104 = iVar5;
+      pIVar10 = BinkGPU_CreateBuffer
                           (&local_f0,D3D12_HEAP_TYPE_UPLOAD,D3D12_RESOURCE_STATE_GENERIC_READ);
-      _Dst->upload_buf = pIVar11;
-      local_f0.Width = (ulong64)_Dst->dc_offs[5];
-      uVar7 = 0;
+      ctx->upload_buf = pIVar10;
+      local_f0.Width = (ulong64)ctx->dc_offs[5];
+      uVar6 = 0;
       local_f0.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
       local_f0.Alignment = 0;
       local_f0.Height = 1;
@@ -1066,10 +1065,10 @@ BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *param_1,BINK *param_2,void *
       local_f0.SampleDesc.Quality = 0;
       local_f0.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
       local_f0.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-      pIVar11 = BinkGPU_CreateBuffer
+      pIVar10 = BinkGPU_CreateBuffer
                           (&local_f0,D3D12_HEAP_TYPE_DEFAULT,
                            D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
-      _Dst->dc_work_buf = pIVar11;
+      ctx->dc_work_buf = pIVar10;
       local_f0.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
       local_f0.Alignment = 0;
       local_f0.Width = 0x80;
@@ -1081,208 +1080,207 @@ BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *param_1,BINK *param_2,void *
       local_f0.SampleDesc.Quality = 0;
       local_f0.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
       local_f0.Flags = D3D12_RESOURCE_FLAG_NONE;
-      pIVar11 = BinkGPU_CreateBuffer
+      pIVar10 = BinkGPU_CreateBuffer
                           (&local_f0,D3D12_HEAP_TYPE_DEFAULT,D3D12_RESOURCE_STATE_COPY_DEST);
-      _Dst->scan_order_buf = pIVar11;
-      if (-1 < iVar6) {
-        iVar6 = (**(code **)(*(longlong *)_Dst->upload_buf + 0x40))
-                          (_Dst->upload_buf,0,0,&_Dst->upload_buf_ptr);
-        local_104 = iVar6;
+      ctx->scan_order_buf = pIVar10;
+      if (-1 < iVar5) {
+        iVar5 = (**(code **)(*(longlong *)ctx->upload_buf + 0x40))
+                          (ctx->upload_buf,0,0,&ctx->upload_buf_ptr);
+        local_104 = iVar5;
       }
-      uVar14 = (_Dst->has_hdr + 2 + _Dst->has_alpha) *
-               (_Dst->num_frames + 1 + _Dst->num_decode_bufs) * 4;
-      _Dst->num_descriptors = uVar14;
-      if (-1 < iVar6) {
-        if (uVar14 < 0x61) {
-          iVar8 = BinkGPU_AllocateBinkSRVDescriptors
-                            ((_Dst->pub).user_ptr,uVar14,&_Dst->descriptor_heap);
-          _Dst->base_descriptor_offset = iVar8;
+      uVar13 = (ctx->has_hdr + 2 + ctx->has_alpha) * (ctx->num_frames + 1 + ctx->num_decode_bufs) *
+               4;
+      ctx->num_descriptors = uVar13;
+      if (-1 < iVar5) {
+        if (uVar13 < 0x61) {
+          iVar7 = BinkGPU_AllocateBinkSRVDescriptors
+                            ((ctx->pub).user_ptr,uVar13,&ctx->descriptor_heap);
+          ctx->base_descriptor_offset = iVar7;
         }
         else {
-          iVar6 = -0x7fffbffb;
+          iVar5 = -0x7fffbffb;
           local_104 = -0x7fffbffb;
         }
       }
-      if (-1 < _Dst->base_descriptor_offset) {
-        (**(code **)(*(longlong *)_Dst->descriptor_heap + 8))();
-        uVar9 = (**(code **)(pIVar3->_padding_ + 0x78))(pIVar3,0);
-        iVar8 = _Dst->base_descriptor_offset;
-        _Dst->desc_increment = uVar9;
-        lVar19 = (**(code **)(*(longlong *)_Dst->descriptor_heap + 0x48))();
-        uVar14 = _Dst->desc_increment;
-        iVar2 = _Dst->base_descriptor_offset;
-        pIVar5 = _Dst->descriptor_heap;
-        (_Dst->srv_cpu_base).ptr = lVar19 + (ulonglong)(iVar8 * uVar9);
-        lVar19 = (**(code **)(*(longlong *)pIVar5 + 0x50))();
+      if (-1 < ctx->base_descriptor_offset) {
+        (**(code **)(*(longlong *)ctx->descriptor_heap + 8))();
+        uVar8 = (**(code **)(dev->_padding_ + 0x78))(dev,0);
+        iVar7 = ctx->base_descriptor_offset;
+        ctx->desc_increment = uVar8;
+        lVar18 = (**(code **)(*(longlong *)ctx->descriptor_heap + 0x48))();
+        uVar13 = ctx->desc_increment;
+        iVar2 = ctx->base_descriptor_offset;
+        pIVar4 = ctx->descriptor_heap;
+        (ctx->srv_cpu_base).ptr = lVar18 + (ulonglong)(iVar7 * uVar8);
+        lVar18 = (**(code **)(*(longlong *)pIVar4 + 0x50))();
         local_108 = 0;
-        (_Dst->srv_gpu_base).ptr = lVar19 + (ulonglong)(uVar14 * iVar2);
-        DVar12 = init_ppgc_desc_table(_Dst,(int *)&local_108,_Dst->dc_offs[0],uVar13);
-        uVar14 = _Dst->dc_offs[1];
-        _Dst->desc_ppgc[0].ptr = DVar12.ptr;
+        (ctx->srv_gpu_base).ptr = lVar18 + (ulonglong)(uVar13 * iVar2);
+        DVar11 = init_ppgc_desc_table(ctx,(int *)&local_108,ctx->dc_offs[0],uVar12);
+        uVar13 = ctx->dc_offs[1];
+        ctx->desc_ppgc[0].ptr = DVar11.ptr;
         local_100 = local_100 * 2;
-        DVar12 = init_ppgc_desc_table(_Dst,(int *)&local_108,uVar14,local_100);
-        _Dst->desc_ppgc[1].ptr = DVar12.ptr;
-        if (_Dst->has_alpha != 0) {
-          DVar12 = init_ppgc_desc_table(_Dst,(int *)&local_108,_Dst->dc_offs[3],uVar13);
-          _Dst->desc_ppgc[2].ptr = DVar12.ptr;
+        DVar11 = init_ppgc_desc_table(ctx,(int *)&local_108,uVar13,local_100);
+        ctx->desc_ppgc[1].ptr = DVar11.ptr;
+        if (ctx->has_alpha != 0) {
+          DVar11 = init_ppgc_desc_table(ctx,(int *)&local_108,ctx->dc_offs[3],uVar12);
+          ctx->desc_ppgc[2].ptr = DVar11.ptr;
         }
-        if (_Dst->has_hdr != 0) {
-          DVar12 = init_ppgc_desc_table(_Dst,(int *)&local_108,_Dst->dc_offs[4],uVar13);
-          _Dst->desc_ppgc[3].ptr = DVar12.ptr;
+        if (ctx->has_hdr != 0) {
+          DVar11 = init_ppgc_desc_table(ctx,(int *)&local_108,ctx->dc_offs[4],uVar12);
+          ctx->desc_ppgc[3].ptr = DVar11.ptr;
         }
-        uVar14 = local_100;
-        if (_Dst->num_decode_bufs != 0) {
+        uVar13 = local_100;
+        if (ctx->num_decode_bufs != 0) {
           do {
-            uVar9 = uVar7 * _Dst->upload_frame_total_size;
-            DVar12 = init_ppaus_desc_table
-                               (_Dst,(int *)&local_108,uVar9,_Dst->ac_offs[0],
-                                (_Dst->gpu).AcBufSize[0],_Dst->dc_offs[0],uVar13);
-            _Dst->desc_ppaus[uVar7][0].ptr = DVar12.ptr;
-            DVar12 = init_ppaus_desc_table
-                               (_Dst,(int *)&local_108,uVar9,_Dst->ac_offs[1],
-                                (_Dst->gpu).AcBufSize[2] + (_Dst->gpu).AcBufSize[1],_Dst->dc_offs[1]
-                                ,uVar14);
-            _Dst->desc_ppaus[uVar7][1].ptr = DVar12.ptr;
-            if (_Dst->has_alpha != 0) {
-              DVar12 = init_ppaus_desc_table
-                                 (_Dst,(int *)&local_108,uVar9,_Dst->ac_offs[3],
-                                  (_Dst->gpu).AcBufSize[3],_Dst->dc_offs[3],uVar13);
-              _Dst->desc_ppaus[uVar7][2].ptr = DVar12.ptr;
+            uVar8 = uVar6 * ctx->upload_frame_total_size;
+            DVar11 = init_ppaus_desc_table
+                               (ctx,(int *)&local_108,uVar8,ctx->ac_offs[0],(ctx->gpu).AcBufSize[0],
+                                ctx->dc_offs[0],uVar12);
+            ctx->desc_ppaus[uVar6][0].ptr = DVar11.ptr;
+            DVar11 = init_ppaus_desc_table
+                               (ctx,(int *)&local_108,uVar8,ctx->ac_offs[1],
+                                (ctx->gpu).AcBufSize[2] + (ctx->gpu).AcBufSize[1],ctx->dc_offs[1],
+                                uVar13);
+            ctx->desc_ppaus[uVar6][1].ptr = DVar11.ptr;
+            if (ctx->has_alpha != 0) {
+              DVar11 = init_ppaus_desc_table
+                                 (ctx,(int *)&local_108,uVar8,ctx->ac_offs[3],
+                                  (ctx->gpu).AcBufSize[3],ctx->dc_offs[3],uVar12);
+              ctx->desc_ppaus[uVar6][2].ptr = DVar11.ptr;
             }
-            if (_Dst->has_hdr != 0) {
-              DVar12 = init_ppaus_desc_table
-                                 (_Dst,(int *)&local_108,uVar9,_Dst->ac_offs[4],
-                                  (_Dst->gpu).AcBufSize[4],_Dst->dc_offs[4],uVar13);
-              _Dst->desc_ppaus[uVar7][3].ptr = DVar12.ptr;
+            if (ctx->has_hdr != 0) {
+              DVar11 = init_ppaus_desc_table
+                                 (ctx,(int *)&local_108,uVar8,ctx->ac_offs[4],
+                                  (ctx->gpu).AcBufSize[4],ctx->dc_offs[4],uVar12);
+              ctx->desc_ppaus[uVar6][3].ptr = DVar11.ptr;
             }
-            uVar7 = uVar7 + 1;
-            iVar6 = local_104;
-          } while (uVar7 < _Dst->num_decode_bufs);
+            uVar6 = uVar6 + 1;
+            iVar5 = local_104;
+          } while (uVar6 < ctx->num_decode_bufs);
         }
-        uVar17 = 0;
-        if (_Dst->num_frames != 0) {
+        uVar16 = 0;
+        if (ctx->num_frames != 0) {
           do {
-            DVar12 = init_ppaps_desc_table
-                               (_Dst,(int *)&local_108,_Dst->frames[uVar17].Y,DXGI_FORMAT_R8_UINT,
+            DVar11 = init_ppaps_desc_table
+                               (ctx,(int *)&local_108,ctx->frames[uVar16].Y,DXGI_FORMAT_R8_UINT,
                                 DXGI_FORMAT_R8_UNORM,DXGI_FORMAT_R8_UINT);
-            _Dst->desc_ppaps[uVar17][0].ptr = DVar12.ptr;
-            DVar12 = init_ppaps_desc_table
-                               (_Dst,(int *)&local_108,_Dst->frames[uVar17].CrCb,
-                                DXGI_FORMAT_R8G8_UINT,DXGI_FORMAT_R8G8_UNORM,DXGI_FORMAT_R8G8_UINT);
-            _Dst->desc_ppaps[uVar17][1].ptr = DVar12.ptr;
-            if (_Dst->has_alpha != 0) {
-              DVar12 = init_ppaps_desc_table
-                                 (_Dst,(int *)&local_108,_Dst->frames[uVar17].A,DXGI_FORMAT_R8_UINT,
+            ctx->desc_ppaps[uVar16][0].ptr = DVar11.ptr;
+            DVar11 = init_ppaps_desc_table
+                               (ctx,(int *)&local_108,ctx->frames[uVar16].CrCb,DXGI_FORMAT_R8G8_UINT
+                                ,DXGI_FORMAT_R8G8_UNORM,DXGI_FORMAT_R8G8_UINT);
+            ctx->desc_ppaps[uVar16][1].ptr = DVar11.ptr;
+            if (ctx->has_alpha != 0) {
+              DVar11 = init_ppaps_desc_table
+                                 (ctx,(int *)&local_108,ctx->frames[uVar16].A,DXGI_FORMAT_R8_UINT,
                                   DXGI_FORMAT_R8_UNORM,DXGI_FORMAT_R8_UINT);
-              _Dst->desc_ppaps[uVar17][2].ptr = DVar12.ptr;
+              ctx->desc_ppaps[uVar16][2].ptr = DVar11.ptr;
             }
-            if (_Dst->has_hdr != 0) {
-              DVar12 = init_ppaps_desc_table
-                                 (_Dst,(int *)&local_108,_Dst->frames[uVar17].H,DXGI_FORMAT_R8_UINT,
+            if (ctx->has_hdr != 0) {
+              DVar11 = init_ppaps_desc_table
+                                 (ctx,(int *)&local_108,ctx->frames[uVar16].H,DXGI_FORMAT_R8_UINT,
                                   DXGI_FORMAT_R8_UNORM,DXGI_FORMAT_R8_UINT);
-              _Dst->desc_ppaps[uVar17][3].ptr = DVar12.ptr;
+              ctx->desc_ppaps[uVar16][3].ptr = DVar11.ptr;
             }
-            uVar13 = (int)uVar17 + 1;
-            uVar17 = (ulonglong)uVar13;
-          } while (uVar13 < _Dst->num_frames);
+            uVar12 = (int)uVar16 + 1;
+            uVar16 = (ulonglong)uVar12;
+          } while (uVar12 < ctx->num_frames);
         }
-        if (local_108 != _Dst->num_descriptors) {
+        if (local_108 != ctx->num_descriptors) {
           DebugBreak();
         }
-        if ((-1 < iVar6) && (0x7f < _Dst->upload_frame_total_size)) {
-          puVar4 = _Dst->upload_buf_ptr;
-          *(undefined8 *)puVar4 = local_b8;
-          *(undefined8 *)(puVar4 + 8) = uStack_b0;
-          *(undefined8 *)(puVar4 + 0x10) = uStack_a8;
-          *(undefined8 *)(puVar4 + 0x18) = uStack_a0;
-          *(undefined8 *)(puVar4 + 0x20) = local_98._0_8_;
-          *(undefined8 *)(puVar4 + 0x28) = local_98._8_8_;
-          *(undefined8 *)(puVar4 + 0x30) = uStack_88;
-          *(undefined8 *)(puVar4 + 0x38) = uStack_80;
-          *(undefined8 *)(puVar4 + 0x40) = local_78;
-          *(undefined8 *)(puVar4 + 0x48) = uStack_70;
-          *(undefined8 *)(puVar4 + 0x50) = uStack_68;
-          *(undefined8 *)(puVar4 + 0x58) = uStack_60;
-          *(undefined8 *)(puVar4 + 0x60) = local_58;
-          *(undefined8 *)(puVar4 + 0x68) = uStack_50;
-          *(undefined8 *)(puVar4 + 0x70) = uStack_48;
-          *(undefined8 *)(puVar4 + 0x78) = uStack_40;
-          (**(code **)(_Dst->decode_cl->_padding_ + 0x78))
-                    (_Dst->decode_cl,_Dst->scan_order_buf,0,_Dst->upload_buf);
-          local_f0.Alignment = (ulong64)_Dst->scan_order_buf;
+        if ((-1 < iVar5) && (0x7f < ctx->upload_frame_total_size)) {
+          puVar3 = ctx->upload_buf_ptr;
+          *(undefined8 *)puVar3 = local_b8;
+          *(undefined8 *)(puVar3 + 8) = uStack_b0;
+          *(undefined8 *)(puVar3 + 0x10) = uStack_a8;
+          *(undefined8 *)(puVar3 + 0x18) = uStack_a0;
+          *(undefined8 *)(puVar3 + 0x20) = local_98._0_8_;
+          *(undefined8 *)(puVar3 + 0x28) = local_98._8_8_;
+          *(undefined8 *)(puVar3 + 0x30) = uStack_88;
+          *(undefined8 *)(puVar3 + 0x38) = uStack_80;
+          *(undefined8 *)(puVar3 + 0x40) = local_78;
+          *(undefined8 *)(puVar3 + 0x48) = uStack_70;
+          *(undefined8 *)(puVar3 + 0x50) = uStack_68;
+          *(undefined8 *)(puVar3 + 0x58) = uStack_60;
+          *(undefined8 *)(puVar3 + 0x60) = local_58;
+          *(undefined8 *)(puVar3 + 0x68) = uStack_50;
+          *(undefined8 *)(puVar3 + 0x70) = uStack_48;
+          *(undefined8 *)(puVar3 + 0x78) = uStack_40;
+          (**(code **)(ctx->decode_cl->_padding_ + 0x78))
+                    (ctx->decode_cl,ctx->scan_order_buf,0,ctx->upload_buf);
+          local_f0.Alignment = (ulong64)ctx->scan_order_buf;
           local_f0.Dimension = D3D12_RESOURCE_DIMENSION_UNKNOWN;
           local_f0._4_4_ = 0;
           local_f0.Width = 0x400ffffffff;
           local_f0.Height = 0x40;
-          (**(code **)(_Dst->decode_cl->_padding_ + 0xd0))(_Dst->decode_cl,1,&local_f0);
-          iVar6 = submit_command_list(_Dst);
-          if (-1 < iVar6) {
-            uVar13 = _Dst->w_blocks;
-            _Dst->full_max_x_swiz = uVar13 * 0x10 - 0xb;
-            _Dst->sub_max_x_swiz = uVar13 * 4 - 3;
-            uVar14 = (_Dst->h_blocks * 0x10 + -0x10) * uVar13;
-            uVar7 = (_Dst->gpu).BufferHeight;
-            uVar13 = (_Dst->h_blocks * 4 + -4) * uVar13;
-            _Dst->full_max_y_swiz = uVar14;
-            _Dst->sub_max_y_swiz = uVar13;
-            if (((char)uVar7 - 1U & 0x1f) < 0x10) {
-              uVar7 = 2;
+          (**(code **)(ctx->decode_cl->_padding_ + 0xd0))(ctx->decode_cl,1,&local_f0);
+          iVar5 = submit_command_list(ctx);
+          if (-1 < iVar5) {
+            uVar12 = ctx->w_blocks;
+            ctx->full_max_x_swiz = uVar12 * 0x10 - 0xb;
+            ctx->sub_max_x_swiz = uVar12 * 4 - 3;
+            uVar13 = (ctx->h_blocks * 0x10 + -0x10) * uVar12;
+            uVar6 = (ctx->gpu).BufferHeight;
+            uVar12 = (ctx->h_blocks * 4 + -4) * uVar12;
+            ctx->full_max_y_swiz = uVar13;
+            ctx->sub_max_y_swiz = uVar12;
+            if (((char)uVar6 - 1U & 0x1f) < 0x10) {
+              uVar6 = 2;
             }
             else {
-              uVar7 = 10;
-              _Dst->sub_max_y_swiz = uVar13 | 2;
+              uVar6 = 10;
+              ctx->sub_max_y_swiz = uVar12 | 2;
             }
-            _Dst->full_max_y_swiz = uVar7 | uVar14;
-            _Dst->uv_scale[0] = (float)local_f8->Width / (float)(_Dst->gpu).BufferWidth;
-            _Dst->uv_scale[1] = (float)local_f8->Height / (float)(_Dst->gpu).BufferHeight;
-            _Dst->uv_scale[2] =
-                 (float)(local_f8->Width >> 1) / (float)((_Dst->gpu).BufferWidth >> 1);
-            _Dst->uv_scale[3] =
-                 (float)(local_f8->Height >> 1) / (float)((_Dst->gpu).BufferHeight >> 1);
-            _Dst->deblock_consts[0].dir_mask[0] = 0xffffffff;
-            *(undefined8 *)(_Dst->deblock_consts[0].dir_mask + 1) = 0;
-            *(undefined8 *)&_Dst->deblock_consts[0].row_inc_sub = 0;
-            _Dst->deblock_consts[1].dir_mask[1] = 0xffffffff;
-            _Dst->deblock_consts[1].row_inc_full = _Dst->w_blocks * 0x10 - 0x10;
-            _Dst->deblock_consts[1].row_inc_sub = _Dst->w_blocks * 4 - 4;
-            (_Dst->gpu).AcRanges[0] = _Dst->ranges[0];
-            (_Dst->gpu).AcRanges[1] = _Dst->ranges[1];
-            (_Dst->gpu).AcRanges[2] = _Dst->ranges[2];
-            (_Dst->gpu).AcRanges[3] = _Dst->ranges[3];
-            (_Dst->gpu).AcRanges[4] = _Dst->ranges[4];
-            (_Dst->gpu).TopFlag = _Dst->top_flag_temp;
-            (_Dst->gpu).DeblockUdFlag = _Dst->ud_flag_temp;
-            (_Dst->gpu).DeblockLrFlag = _Dst->lr_flag_temp;
-            BinkRegisterGPUDataBuffers(local_f8,&_Dst->gpu);
-            _Dst->Ax = 0.0;
-            _Dst->Ay = 0.0;
-            _Dst->Bx = 1.0;
-            _Dst->By = 0.0;
-            _Dst->Cx = 0.0;
-            _Dst->Cy = 1.0;
-            _Dst->u0 = 0.0;
-            _Dst->v0 = 0.0;
-            _Dst->u1 = 1.0;
-            _Dst->v1 = 1.0;
-            _Dst->tonemap = 0;
-            _Dst->alpha = 1.0;
-            _Dst->draw_type = 0;
-            _Dst->exposure = 1.0;
-            _Dst->out_luma = 1.0;
-            (_Dst->pub).Free_textures = Free_textures;
-            (_Dst->pub).Start_texture_update = Start_texture_update;
-            (_Dst->pub).Finish_texture_update = Finish_texture_update;
-            (_Dst->pub).Draw_textures = Draw_textures;
-            (_Dst->pub).Set_draw_position = Set_draw_position;
-            (_Dst->pub).Set_draw_corners = Set_draw_corners;
-            (_Dst->pub).Set_source_rect = Set_source_rect;
-            (_Dst->pub).Set_alpha_settings = Set_alpha_settings;
-            (_Dst->pub).Set_hdr_settings = Set_hdr_settings;
-            return &_Dst->pub;
+            ctx->full_max_y_swiz = uVar6 | uVar13;
+            ctx->uv_scale[0] = (float)local_f8->Width / (float)(ctx->gpu).BufferWidth;
+            ctx->uv_scale[1] = (float)local_f8->Height / (float)(ctx->gpu).BufferHeight;
+            ctx->uv_scale[2] = (float)(local_f8->Width >> 1) / (float)((ctx->gpu).BufferWidth >> 1);
+            ctx->uv_scale[3] =
+                 (float)(local_f8->Height >> 1) / (float)((ctx->gpu).BufferHeight >> 1);
+            ctx->deblock_consts[0].dir_mask[0] = 0xffffffff;
+            *(undefined8 *)(ctx->deblock_consts[0].dir_mask + 1) = 0;
+            *(undefined8 *)&ctx->deblock_consts[0].row_inc_sub = 0;
+            ctx->deblock_consts[1].dir_mask[1] = 0xffffffff;
+            ctx->deblock_consts[1].row_inc_full = ctx->w_blocks * 0x10 - 0x10;
+            ctx->deblock_consts[1].row_inc_sub = ctx->w_blocks * 4 - 4;
+            (ctx->gpu).AcRanges[0] = ctx->ranges[0];
+            (ctx->gpu).AcRanges[1] = ctx->ranges[1];
+            (ctx->gpu).AcRanges[2] = ctx->ranges[2];
+            (ctx->gpu).AcRanges[3] = ctx->ranges[3];
+            (ctx->gpu).AcRanges[4] = ctx->ranges[4];
+            (ctx->gpu).TopFlag = ctx->top_flag_temp;
+            (ctx->gpu).DeblockUdFlag = ctx->ud_flag_temp;
+            (ctx->gpu).DeblockLrFlag = ctx->lr_flag_temp;
+            BinkRegisterGPUDataBuffers(local_f8,&ctx->gpu);
+            ctx->Ax = 0.0;
+            ctx->Ay = 0.0;
+            ctx->Bx = 1.0;
+            ctx->By = 0.0;
+            ctx->Cx = 0.0;
+            ctx->Cy = 1.0;
+            ctx->u0 = 0.0;
+            ctx->v0 = 0.0;
+            ctx->u1 = 1.0;
+            ctx->v1 = 1.0;
+            ctx->tonemap = 0;
+            ctx->alpha = 1.0;
+            ctx->draw_type = 0;
+            ctx->exposure = 1.0;
+            ctx->out_luma = 1.0;
+            (ctx->pub).Free_textures = Free_textures;
+            (ctx->pub).Start_texture_update = Start_texture_update;
+            (ctx->pub).Finish_texture_update = Finish_texture_update;
+            (ctx->pub).Draw_textures = Draw_textures;
+            (ctx->pub).Set_draw_position = Set_draw_position;
+            (ctx->pub).Set_draw_corners = Set_draw_corners;
+            (ctx->pub).Set_source_rect = Set_source_rect;
+            (ctx->pub).Set_alpha_settings = Set_alpha_settings;
+            (ctx->pub).Set_hdr_settings = Set_hdr_settings;
+            return &ctx->pub;
           }
         }
       }
-      Free_textures(&_Dst->pub);
+      Free_textures(&ctx->pub);
       return (BINKTEXTURES *)0x0;
     }
   }
@@ -1292,7 +1290,7 @@ BINKTEXTURES * __cdecl Create_textures(BINKSHADERS *param_1,BINK *param_2,void *
 
 // 1403B4FF0  Free_textures  (binkgpu/binkgpu_d3d12x.cpp:1758)
 
-void __cdecl Free_textures(BINKTEXTURES *param_1)
+void __cdecl Free_textures(BINKTEXTURES *ptextures)
 
 {
   _func___cdecl_int_BINKTEXTURES_ptr *p_Var1;
@@ -1304,8 +1302,8 @@ void __cdecl Free_textures(BINKTEXTURES *param_1)
   longlong lVar8;
   ulonglong uVar6;
   
-  p_Var1 = param_1[2].After_Reset_textures;
-  uVar6 = param_1[3].user_data[2];
+  p_Var1 = ptextures[2].After_Reset_textures;
+  uVar6 = ptextures[3].user_data[2];
   plVar2 = *(longlong **)(p_Var1 + 0x8e0);
   uVar4 = (**(code **)(*plVar2 + 0x40))(plVar2);
   if (uVar4 < uVar6) {
@@ -1314,29 +1312,29 @@ void __cdecl Free_textures(BINKTEXTURES *param_1)
       WaitForSingleObject(*(HANDLE *)(p_Var1 + 0x8d8),10000);
     }
   }
-  BinkRegisterGPUDataBuffers((BINK *)param_1[2].Free_textures,(BINKGPUDATABUFFERS *)0x0);
-  if (-1 < *(int *)&param_1[4].Set_source_rect) {
+  BinkRegisterGPUDataBuffers((BINK *)ptextures[2].Free_textures,(BINKGPUDATABUFFERS *)0x0);
+  if (-1 < *(int *)&ptextures[4].Set_source_rect) {
     BinkGPU_FreeBinkSRVDescriptors
-              (param_1->user_ptr,*(int *)&param_1[4].Set_source_rect,
-               *(uint *)((longlong)&param_1[4].Set_source_rect + 4));
+              (ptextures->user_ptr,*(int *)&ptextures[4].Set_source_rect,
+               *(uint *)((longlong)&ptextures[4].Set_source_rect + 4));
   }
   uVar6 = 0;
-  if (param_1[3].Ytexture != (longlong *)0x0) {
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0x10))();
-    param_1[3].Ytexture = (void *)0x0;
+  if (ptextures[3].Ytexture != (longlong *)0x0) {
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0x10))();
+    ptextures[3].Ytexture = (void *)0x0;
   }
-  if (*(int *)&param_1[3].user_ptr != 0) {
+  if (*(int *)&ptextures[3].user_ptr != 0) {
     do {
-      plVar2 = (longlong *)param_1[3].user_data[uVar6 - 4];
+      plVar2 = (longlong *)ptextures[3].user_data[uVar6 - 4];
       if (plVar2 != (longlong *)0x0) {
         (**(code **)(*plVar2 + 0x10))();
-        param_1[3].user_data[uVar6 - 4] = 0;
+        ptextures[3].user_data[uVar6 - 4] = 0;
       }
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < *(uint *)&param_1[3].user_ptr);
+    } while (uVar5 < *(uint *)&ptextures[3].user_ptr);
   }
-  puVar7 = param_1[5].user_data;
+  puVar7 = ptextures[5].user_data;
   lVar8 = 3;
   do {
     if ((longlong *)puVar7[-1] != (longlong *)0x0) {
@@ -1358,35 +1356,36 @@ void __cdecl Free_textures(BINKTEXTURES *param_1)
     puVar7 = puVar7 + 4;
     lVar8 = lVar8 + -1;
   } while (lVar8 != 0);
-  if (param_1[6].Free_textures != (_func___cdecl_void_BINKTEXTURES_ptr *)0x0) {
-    (**(code **)(*(longlong *)param_1[6].Set_hdr_settings + 0x48))(param_1[6].Set_hdr_settings,0,0);
+  if (ptextures[6].Free_textures != (_func___cdecl_void_BINKTEXTURES_ptr *)0x0) {
+    (**(code **)(*(longlong *)ptextures[6].Set_hdr_settings + 0x48))
+              (ptextures[6].Set_hdr_settings,0,0);
   }
-  if (param_1[6].Set_hdr_settings != (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)0x0) {
-    (**(code **)(*(longlong *)param_1[6].Set_hdr_settings + 0x10))();
-    param_1[6].Set_hdr_settings = (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)0x0;
+  if (ptextures[6].Set_hdr_settings != (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)0x0) {
+    (**(code **)(*(longlong *)ptextures[6].Set_hdr_settings + 0x10))();
+    ptextures[6].Set_hdr_settings = (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)0x0;
   }
-  if (param_1[6].Before_Reset_textures != (_func___cdecl_void_BINKTEXTURES_ptr *)0x0) {
-    (**(code **)(*(longlong *)param_1[6].Before_Reset_textures + 0x10))();
-    param_1[6].Before_Reset_textures = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
+  if (ptextures[6].Before_Reset_textures != (_func___cdecl_void_BINKTEXTURES_ptr *)0x0) {
+    (**(code **)(*(longlong *)ptextures[6].Before_Reset_textures + 0x10))();
+    ptextures[6].Before_Reset_textures = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
   }
-  if (param_1[6].After_Reset_textures != (_func___cdecl_int_BINKTEXTURES_ptr *)0x0) {
-    (**(code **)(*(longlong *)param_1[6].After_Reset_textures + 0x10))();
-    param_1[6].After_Reset_textures = (_func___cdecl_int_BINKTEXTURES_ptr *)0x0;
+  if (ptextures[6].After_Reset_textures != (_func___cdecl_int_BINKTEXTURES_ptr *)0x0) {
+    (**(code **)(*(longlong *)ptextures[6].After_Reset_textures + 0x10))();
+    ptextures[6].After_Reset_textures = (_func___cdecl_int_BINKTEXTURES_ptr *)0x0;
   }
-  if (param_1[4].Set_draw_corners !=
+  if (ptextures[4].Set_draw_corners !=
       (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float_float_float *)0x0) {
-    (**(code **)(*(longlong *)param_1[4].Set_draw_corners + 0x10))();
-    param_1[4].Set_draw_corners =
+    (**(code **)(*(longlong *)ptextures[4].Set_draw_corners + 0x10))();
+    ptextures[4].Set_draw_corners =
          (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float_float_float *)0x0;
   }
-  BinkUtilFree(param_1);
+  BinkUtilFree(ptextures);
   return;
 }
 
 
 // 1403B5380  Start_texture_update  (binkgpu/binkgpu_d3d12x.cpp:1796)
 
-void __cdecl Start_texture_update(BINKTEXTURES *param_1)
+void __cdecl Start_texture_update(BINKTEXTURES *ptextures)
 
 {
   uint uVar1;
@@ -1398,8 +1397,8 @@ void __cdecl Start_texture_update(BINKTEXTURES *param_1)
   ulonglong uVar7;
   uint uVar8;
   
-  p_Var2 = param_1[2].After_Reset_textures;
-  uVar3 = param_1[3].user_data[(ulonglong)*(uint *)((longlong)&param_1[3].user_ptr + 4) - 1];
+  p_Var2 = ptextures[2].After_Reset_textures;
+  uVar3 = ptextures[3].user_data[(ulonglong)*(uint *)((longlong)&ptextures[3].user_ptr + 4) - 1];
   plVar4 = *(longlong **)(p_Var2 + 0x8e0);
   uVar7 = (**(code **)(*plVar4 + 0x40))(plVar4);
   if (uVar7 < uVar3) {
@@ -1409,63 +1408,65 @@ void __cdecl Start_texture_update(BINKTEXTURES *param_1)
     }
   }
   iVar6 = (**(code **)(*(longlong *)
-                        param_1[3].user_data
-                        [(ulonglong)*(uint *)((longlong)&param_1[3].user_ptr + 4) - 4] + 0x40))();
+                        ptextures[3].user_data
+                        [(ulonglong)*(uint *)((longlong)&ptextures[3].user_ptr + 4) - 4] + 0x40))();
   if (-1 < iVar6) {
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0x50))
-              (param_1[3].Ytexture,
-               param_1[3].user_data[(ulonglong)*(uint *)((longlong)&param_1[3].user_ptr + 4) - 4],0)
-    ;
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0x50))
+              (ptextures[3].Ytexture,
+               ptextures[3].user_data
+               [(ulonglong)*(uint *)((longlong)&ptextures[3].user_ptr + 4) - 4],0);
   }
-  uVar8 = *(int *)&param_1[3].Set_alpha_settings * *(int *)((longlong)&param_1[3].user_ptr + 4);
-  p_Var5 = param_1[6].Free_textures;
-  param_1[1].Finish_texture_update =
-       p_Var5 + (ulonglong)*(uint *)((longlong)&param_1[3].Set_draw_corners + 4) +
-                (ulonglong)(uint)param_1[2].user_data[2] + (ulonglong)uVar8;
-  param_1[1].Set_alpha_settings =
+  uVar8 = *(int *)&ptextures[3].Set_alpha_settings * *(int *)((longlong)&ptextures[3].user_ptr + 4);
+  p_Var5 = ptextures[6].Free_textures;
+  ptextures[1].Finish_texture_update =
+       p_Var5 + (ulonglong)*(uint *)((longlong)&ptextures[3].Set_draw_corners + 4) +
+                (ulonglong)(uint)ptextures[2].user_data[2] + (ulonglong)uVar8;
+  ptextures[1].Set_alpha_settings =
        (_func___cdecl_void_BINKTEXTURES_ptr_float_int *)
-       (p_Var5 + (ulonglong)*(uint *)&param_1[3].Set_source_rect +
-                 (ulonglong)*(uint *)&param_1[3].Finish_texture_update + (ulonglong)uVar8);
-  param_1[1].Draw_textures =
+       (p_Var5 + (ulonglong)*(uint *)&ptextures[3].Set_source_rect +
+                 (ulonglong)*(uint *)&ptextures[3].Finish_texture_update + (ulonglong)uVar8);
+  ptextures[1].Draw_textures =
        (_func___cdecl_void_BINKTEXTURES_ptr_BINKSHADERS_ptr_void_ptr *)
-       (p_Var5 + (ulonglong)*(uint *)((longlong)&param_1[3].Set_draw_corners + 4) +
-                 (ulonglong)*(uint *)((longlong)param_1[2].user_data + 0x14) + (ulonglong)uVar8);
-  param_1[1].Set_hdr_settings =
+       (p_Var5 + (ulonglong)*(uint *)((longlong)&ptextures[3].Set_draw_corners + 4) +
+                 (ulonglong)*(uint *)((longlong)ptextures[2].user_data + 0x14) + (ulonglong)uVar8);
+  ptextures[1].Set_hdr_settings =
        (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)
-       (p_Var5 + (ulonglong)*(uint *)&param_1[3].Set_source_rect +
-                 (ulonglong)*(uint *)((longlong)&param_1[3].Finish_texture_update + 4) +
+       (p_Var5 + (ulonglong)*(uint *)&ptextures[3].Set_source_rect +
+                 (ulonglong)*(uint *)((longlong)&ptextures[3].Finish_texture_update + 4) +
                  (ulonglong)uVar8);
-  param_1[1].Set_draw_position =
+  ptextures[1].Set_draw_position =
        (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float *)
-       (p_Var5 + (ulonglong)*(uint *)((longlong)&param_1[3].Set_draw_corners + 4) +
-                 (ulonglong)(uint)param_1[2].user_data[3] + (ulonglong)uVar8);
-  param_1[1].Before_Reset_textures =
-       p_Var5 + (ulonglong)*(uint *)&param_1[3].Set_source_rect +
-                (ulonglong)*(uint *)&param_1[3].Draw_textures + (ulonglong)uVar8;
-  if (*(int *)&param_1[2].cRtexture != 0) {
-    uVar1 = *(uint *)((longlong)&param_1[3].Draw_textures + 4);
-    param_1[1].Set_draw_corners =
+       (p_Var5 + (ulonglong)*(uint *)((longlong)&ptextures[3].Set_draw_corners + 4) +
+                 (ulonglong)(uint)ptextures[2].user_data[3] + (ulonglong)uVar8);
+  ptextures[1].Before_Reset_textures =
+       p_Var5 + (ulonglong)*(uint *)&ptextures[3].Set_source_rect +
+                (ulonglong)*(uint *)&ptextures[3].Draw_textures + (ulonglong)uVar8;
+  if (*(int *)&ptextures[2].cRtexture != 0) {
+    uVar1 = *(uint *)((longlong)&ptextures[3].Draw_textures + 4);
+    ptextures[1].Set_draw_corners =
          (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float_float_float *)
-         (p_Var5 + (ulonglong)*(uint *)((longlong)&param_1[3].Set_draw_corners + 4) +
-                   (ulonglong)*(uint *)((longlong)param_1[2].user_data + 0x1c) + (ulonglong)uVar8);
-    param_1[1].After_Reset_textures =
+         (p_Var5 + (ulonglong)*(uint *)((longlong)&ptextures[3].Set_draw_corners + 4) +
+                   (ulonglong)*(uint *)((longlong)ptextures[2].user_data + 0x1c) + (ulonglong)uVar8)
+    ;
+    ptextures[1].After_Reset_textures =
          (_func___cdecl_int_BINKTEXTURES_ptr *)
-         (p_Var5 + (ulonglong)*(uint *)&param_1[3].Set_source_rect +
+         (p_Var5 + (ulonglong)*(uint *)&ptextures[3].Set_source_rect +
                    (ulonglong)uVar1 + (ulonglong)uVar8);
   }
-  if (*(int *)((longlong)&param_1[2].cRtexture + 4) != 0) {
-    uVar1 = *(uint *)&param_1[3].Set_draw_position;
-    param_1[1].Set_source_rect =
+  if (*(int *)((longlong)&ptextures[2].cRtexture + 4) != 0) {
+    uVar1 = *(uint *)&ptextures[3].Set_draw_position;
+    ptextures[1].Set_source_rect =
          (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float *)
-         (p_Var5 + (ulonglong)*(uint *)((longlong)&param_1[3].Set_draw_corners + 4) +
-                   (ulonglong)*(uint *)&param_1[3].Start_texture_update + (ulonglong)uVar8);
-    param_1[1].Free_textures =
-         p_Var5 + (ulonglong)*(uint *)&param_1[3].Set_source_rect +
+         (p_Var5 + (ulonglong)*(uint *)((longlong)&ptextures[3].Set_draw_corners + 4) +
+                   (ulonglong)*(uint *)&ptextures[3].Start_texture_update + (ulonglong)uVar8);
+    ptextures[1].Free_textures =
+         p_Var5 + (ulonglong)*(uint *)&ptextures[3].Set_source_rect +
                   (ulonglong)uVar1 + (ulonglong)uVar8;
   }
-  param_1[1].Htexture =
-       p_Var5 + (ulonglong)*(uint *)((longlong)&param_1[3].Set_source_rect + 4) + (ulonglong)uVar8;
-  *(undefined4 *)&param_1[2].Before_Reset_textures = 0;
+  ptextures[1].Htexture =
+       p_Var5 + (ulonglong)*(uint *)((longlong)&ptextures[3].Set_source_rect + 4) + (ulonglong)uVar8
+  ;
+  *(undefined4 *)&ptextures[2].Before_Reset_textures = 0;
   return;
 }
 
@@ -1473,8 +1474,8 @@ void __cdecl Start_texture_update(BINKTEXTURES *param_1)
 // 1403B6360  mdct_pass  (binkgpu/binkgpu_d3d12x.cpp:1829)
 
 void __cdecl
-mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_3,uint param_4,
-         uint param_5)
+mdct_pass(BINKTEXTURESD3D12GPU *ctx,ID3D12PipelineState *state,uint plane_grp,uint prev_frame,
+         uint plane_offs)
 
 {
   uint uVar1;
@@ -1484,13 +1485,13 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
   ulong64 *puVar5;
   ulong64 *puVar6;
   
-  pIVar3 = param_1->decode_cl;
+  pIVar3 = ctx->decode_cl;
   puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
-    uVar4 = (param_2->m_Packet).Qword[1];
-    *puVar6 = (param_2->m_Packet).Qword[0];
+    uVar4 = (state->m_Packet).Qword[1];
+    *puVar6 = (state->m_Packet).Qword[0];
     puVar6[1] = uVar4;
-    puVar6[2] = (param_2->m_Packet).Qword[2];
+    puVar6[2] = (state->m_Packet).Qword[2];
     puVar6 = puVar6 + 3;
     (pIVar3->m_Putter).m_pCurrent = (uint *)puVar6;
   }
@@ -1498,7 +1499,7 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
     (**(code **)(pIVar3->_padding_ + 200))(pIVar3);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppgc[param_3].ptr;
+  uVar4 = ctx->desc_ppgc[plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[0];
     *(uint *)((longlong)puVar6 + 4) = (uint)uVar4;
@@ -1509,7 +1510,7 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
     (**(code **)(pIVar3->_padding_ + 0x118))(pIVar3,0);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppaus[param_1->cur_decode_buf][param_3].ptr;
+  uVar4 = ctx->desc_ppaus[ctx->cur_decode_buf][plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[1];
     *(uint *)((longlong)puVar6 + 4) = (uint)uVar4;
@@ -1520,7 +1521,7 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
     (**(code **)(pIVar3->_padding_ + 0x118))(pIVar3,1);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppaps[param_1->cur_frame][param_3].ptr;
+  uVar4 = ctx->desc_ppaps[ctx->cur_frame][plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[2];
     *(uint *)((longlong)puVar6 + 4) = (uint)uVar4;
@@ -1531,7 +1532,7 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
     (**(code **)(pIVar3->_padding_ + 0x118))(pIVar3,2);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppaps[param_4][param_3].ptr;
+  uVar4 = ctx->desc_ppaps[prev_frame][plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[3];
     *(uint *)((longlong)puVar6 + 4) = (uint)uVar4;
@@ -1545,15 +1546,15 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[4];
     puVar5 = puVar6 + 1;
-    *(uint *)((longlong)puVar6 + 4) = param_5 >> 1;
+    *(uint *)((longlong)puVar6 + 4) = plane_offs >> 1;
     (pIVar3->m_Putter).m_pCurrent = (uint *)puVar5;
   }
   else {
     (**(code **)(pIVar3->_padding_ + 0x128))(pIVar3,4);
     puVar5 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar1 = param_1->h_blocks;
-  uVar2 = param_1->w_blocks;
+  uVar1 = ctx->h_blocks;
+  uVar2 = ctx->w_blocks;
   if (puVar5 < (pIVar3->m_Putter).m_pLimit_Draw) {
     *(uint *)puVar5 = 0x4002c400;
     *(uint *)((longlong)puVar5 + 4) = uVar2;
@@ -1570,7 +1571,7 @@ mdct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_
 
 // 1403B5780  dct_pass  (binkgpu/binkgpu_d3d12x.cpp:1852)
 
-void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,uint param_3)
+void __cdecl dct_pass(BINKTEXTURESD3D12GPU *ctx,ID3D12PipelineState *state,uint plane_grp)
 
 {
   uint uVar1;
@@ -1580,13 +1581,13 @@ void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2
   ulong64 *puVar5;
   ulong64 *puVar6;
   
-  pIVar3 = param_1->decode_cl;
+  pIVar3 = ctx->decode_cl;
   puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
-    uVar4 = (param_2->m_Packet).Qword[1];
-    *puVar6 = (param_2->m_Packet).Qword[0];
+    uVar4 = (state->m_Packet).Qword[1];
+    *puVar6 = (state->m_Packet).Qword[0];
     puVar6[1] = uVar4;
-    puVar6[2] = (param_2->m_Packet).Qword[2];
+    puVar6[2] = (state->m_Packet).Qword[2];
     puVar6 = puVar6 + 3;
     (pIVar3->m_Putter).m_pCurrent = (uint *)puVar6;
   }
@@ -1594,7 +1595,7 @@ void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2
     (**(code **)(pIVar3->_padding_ + 200))(pIVar3);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppgc[param_3].ptr;
+  uVar4 = ctx->desc_ppgc[plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[0];
     *(uint *)((longlong)puVar6 + 4) = (uint)uVar4;
@@ -1605,7 +1606,7 @@ void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2
     (**(code **)(pIVar3->_padding_ + 0x118))(pIVar3,0);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppaus[param_1->cur_decode_buf][param_3].ptr;
+  uVar4 = ctx->desc_ppaus[ctx->cur_decode_buf][plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[1];
     *(uint *)((longlong)puVar6 + 4) = (uint)uVar4;
@@ -1616,7 +1617,7 @@ void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2
     (**(code **)(pIVar3->_padding_ + 0x118))(pIVar3,1);
     puVar6 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar4 = param_1->desc_ppaps[param_1->cur_frame][param_3].ptr;
+  uVar4 = ctx->desc_ppaps[ctx->cur_frame][plane_grp].ptr;
   if (puVar6 < (pIVar3->m_Putter).m_pLimit_Api) {
     *(uint *)puVar6 = pIVar3->m_ComputeRootPacketHeader[2];
     puVar5 = puVar6 + 1;
@@ -1627,8 +1628,8 @@ void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2
     (**(code **)(pIVar3->_padding_ + 0x118))(pIVar3,2);
     puVar5 = (ulong64 *)(pIVar3->m_Putter).m_pCurrent;
   }
-  uVar1 = param_1->h_blocks;
-  uVar2 = param_1->w_blocks;
+  uVar1 = ctx->h_blocks;
+  uVar2 = ctx->w_blocks;
   if (puVar5 < (pIVar3->m_Putter).m_pLimit_Draw) {
     *(uint *)puVar5 = 0x4002c400;
     *(uint *)((longlong)puVar5 + 4) = uVar2;
@@ -1648,8 +1649,8 @@ void __cdecl dct_pass(BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2
 
 void __cdecl
 deblock_inplace_pass
-          (BINKTEXTURESD3D12GPU *param_1,ID3D12PipelineState *param_2,ID3D12Resource *param_3,
-          uint param_4,DEBLOCK_DIR param_5)
+          (BINKTEXTURESD3D12GPU *ctx,ID3D12PipelineState *state_deblock,ID3D12Resource *res,
+          uint plane_grp,DEBLOCK_DIR dir)
 
 {
   ID3D12GraphicsCommandList *pIVar1;
@@ -1663,25 +1664,25 @@ deblock_inplace_pass
   undefined8 local_28;
   ID3D12Resource *local_20;
   
-  pIVar1 = param_1->decode_cl;
+  pIVar1 = ctx->decode_cl;
   local_28 = 2;
-  local_20 = param_3;
+  local_20 = res;
   (**(code **)(pIVar1->_padding_ + 0xd0))(pIVar1,1,&local_28);
-  (**(code **)(pIVar1->_padding_ + 0x108))(pIVar1,param_1->shaders->root_sig[3]);
+  (**(code **)(pIVar1->_padding_ + 0x108))(pIVar1,ctx->shaders->root_sig[3]);
   puVar3 = (ulong64 *)(pIVar1->m_Putter).m_pCurrent;
   if (puVar3 < (pIVar1->m_Putter).m_pLimit_Api) {
-    uVar2 = (param_2->m_Packet).Qword[1];
-    *puVar3 = (param_2->m_Packet).Qword[0];
+    uVar2 = (state_deblock->m_Packet).Qword[1];
+    *puVar3 = (state_deblock->m_Packet).Qword[0];
     puVar3[1] = uVar2;
-    puVar3[2] = (param_2->m_Packet).Qword[2];
+    puVar3[2] = (state_deblock->m_Packet).Qword[2];
     puVar3 = puVar3 + 3;
     (pIVar1->m_Putter).m_pCurrent = (uint *)puVar3;
   }
   else {
-    (**(code **)(pIVar1->_padding_ + 200))(pIVar1,param_2);
+    (**(code **)(pIVar1->_padding_ + 200))(pIVar1,state_deblock);
     puVar3 = (ulong64 *)(pIVar1->m_Putter).m_pCurrent;
   }
-  uVar2 = param_1->desc_ppgc[param_4].ptr;
+  uVar2 = ctx->desc_ppgc[plane_grp].ptr;
   if (puVar3 < (pIVar1->m_Putter).m_pLimit_Api) {
     *(uint *)puVar3 = pIVar1->m_ComputeRootPacketHeader[0];
     *(uint *)((longlong)puVar3 + 4) = (uint)uVar2;
@@ -1692,7 +1693,7 @@ deblock_inplace_pass
     (**(code **)(pIVar1->_padding_ + 0x118))(pIVar1,0);
     puVar3 = (ulong64 *)(pIVar1->m_Putter).m_pCurrent;
   }
-  uVar2 = param_1->desc_ppaus[param_1->cur_decode_buf][param_4].ptr;
+  uVar2 = ctx->desc_ppaus[ctx->cur_decode_buf][plane_grp].ptr;
   if (puVar3 < (pIVar1->m_Putter).m_pLimit_Api) {
     *(uint *)puVar3 = pIVar1->m_ComputeRootPacketHeader[1];
     *(uint *)((longlong)puVar3 + 4) = (uint)uVar2;
@@ -1703,7 +1704,7 @@ deblock_inplace_pass
     (**(code **)(pIVar1->_padding_ + 0x118))(pIVar1,1);
     puVar3 = (ulong64 *)(pIVar1->m_Putter).m_pCurrent;
   }
-  uVar2 = param_1->desc_ppaps[param_1->cur_frame][param_4].ptr;
+  uVar2 = ctx->desc_ppaps[ctx->cur_frame][plane_grp].ptr;
   if (puVar3 < (pIVar1->m_Putter).m_pLimit_Api) {
     *(uint *)puVar3 = pIVar1->m_ComputeRootPacketHeader[2];
     *(uint *)((longlong)puVar3 + 4) = (uint)uVar2;
@@ -1718,7 +1719,7 @@ deblock_inplace_pass
   if (puVar3 < (pIVar1->m_Putter).m_pLimit_Api) {
     *(uint *)puVar3 = pIVar1->m_ComputeRootPacketHeader[3] + 0x30000;
     puVar4 = (uint *)((longlong)puVar3 + 4);
-    lVar8 = (longlong)(param_1->deblock_consts + (int)param_5) - (longlong)puVar4;
+    lVar8 = (longlong)(ctx->deblock_consts + (int)dir) - (longlong)puVar4;
     do {
       *puVar4 = *(uint *)(lVar8 + (longlong)puVar4);
       puVar4 = puVar4 + 1;
@@ -1727,11 +1728,11 @@ deblock_inplace_pass
     (pIVar1->m_Putter).m_pCurrent = puVar4;
   }
   else {
-    (**(code **)(pIVar1->_padding_ + 0x138))(pIVar1,3,4,param_1->deblock_consts + (int)param_5,0);
+    (**(code **)(pIVar1->_padding_ + 0x138))(pIVar1,3,4,ctx->deblock_consts + (int)dir,0);
     puVar4 = (pIVar1->m_Putter).m_pCurrent;
   }
-  uVar7 = param_1->h_blocks + 1 >> 1;
-  uVar5 = param_1->w_blocks + 1 >> 1;
+  uVar7 = ctx->h_blocks + 1 >> 1;
+  uVar5 = ctx->w_blocks + 1 >> 1;
   if (puVar4 < (pIVar1->m_Putter).m_pLimit_Draw) {
     *puVar4 = 0x4002c400;
     puVar4[1] = uVar5;
@@ -1750,7 +1751,7 @@ deblock_inplace_pass
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
+void __cdecl Finish_texture_update(BINKTEXTURES *ptextures)
 
 {
   _func___cdecl_int_BINKTEXTURES_ptr *p_Var1;
@@ -1782,136 +1783,139 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
   undefined8 local_28;
   _func___cdecl_void_BINKTEXTURES_ptr *local_20;
   
-  p_Var1 = param_1[2].After_Reset_textures;
+  p_Var1 = ptextures[2].After_Reset_textures;
   uVar14 = 0;
-  param_1[1].Finish_texture_update = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
-  param_1[1].Set_alpha_settings = (_func___cdecl_void_BINKTEXTURES_ptr_float_int *)0x0;
-  param_1[1].Draw_textures = (_func___cdecl_void_BINKTEXTURES_ptr_BINKSHADERS_ptr_void_ptr *)0x0;
-  param_1[1].Set_hdr_settings = (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)0x0;
-  param_1[1].Set_draw_position = (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float *)0x0;
-  param_1[1].Before_Reset_textures = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
-  param_1[1].Set_draw_corners =
+  ptextures[1].Finish_texture_update = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
+  ptextures[1].Set_alpha_settings = (_func___cdecl_void_BINKTEXTURES_ptr_float_int *)0x0;
+  ptextures[1].Draw_textures = (_func___cdecl_void_BINKTEXTURES_ptr_BINKSHADERS_ptr_void_ptr *)0x0;
+  ptextures[1].Set_hdr_settings = (_func___cdecl_void_BINKTEXTURES_ptr_int_float_int *)0x0;
+  ptextures[1].Set_draw_position =
+       (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float *)0x0;
+  ptextures[1].Before_Reset_textures = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
+  ptextures[1].Set_draw_corners =
        (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float_float_float *)0x0;
-  param_1[1].After_Reset_textures = (_func___cdecl_int_BINKTEXTURES_ptr *)0x0;
-  param_1[1].Set_source_rect = (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float *)0x0;
-  param_1[1].Free_textures = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
-  param_1[1].Htexture = (void *)0x0;
-  if (*(int *)&param_1[2].Before_Reset_textures != 0) {
-    iVar9 = *(int *)&param_1[3].Set_alpha_settings;
-    iVar12 = *(int *)((longlong)&param_1[3].user_ptr + 4);
-    *(undefined4 *)&param_1[2].Before_Reset_textures = 0;
-    p_Var13 = param_1[6].Free_textures + (uint)(iVar9 * iVar12);
-    *(undefined4 *)p_Var13 = *(undefined4 *)&param_1[2].Set_draw_position;
-    *(undefined4 *)(p_Var13 + 4) = *(undefined4 *)((longlong)&param_1[2].Set_draw_position + 4);
-    *(undefined4 *)(p_Var13 + 8) = *(undefined4 *)&param_1[2].user_ptr;
-    *(undefined4 *)(p_Var13 + 0xc) = *(undefined4 *)((longlong)&param_1[2].user_ptr + 4);
-    *(uint *)(p_Var13 + 0x10) = (uint)param_1[2].user_data[2] >> 5;
-    *(uint *)(p_Var13 + 0x14) = *(uint *)((longlong)param_1[2].user_data + 0x14) >> 3;
-    *(uint *)(p_Var13 + 0x18) = (uint)param_1[2].user_data[3] >> 3;
-    *(uint *)(p_Var13 + 0x1c) = *(uint *)((longlong)param_1[2].user_data + 0x1c) >> 5;
-    *(uint *)(p_Var13 + 0x20) = *(uint *)&param_1[3].Start_texture_update >> 5;
+  ptextures[1].After_Reset_textures = (_func___cdecl_int_BINKTEXTURES_ptr *)0x0;
+  ptextures[1].Set_source_rect = (_func___cdecl_void_BINKTEXTURES_ptr_float_float_float_float *)0x0;
+  ptextures[1].Free_textures = (_func___cdecl_void_BINKTEXTURES_ptr *)0x0;
+  ptextures[1].Htexture = (void *)0x0;
+  if (*(int *)&ptextures[2].Before_Reset_textures != 0) {
+    iVar9 = *(int *)&ptextures[3].Set_alpha_settings;
+    iVar12 = *(int *)((longlong)&ptextures[3].user_ptr + 4);
+    *(undefined4 *)&ptextures[2].Before_Reset_textures = 0;
+    p_Var13 = ptextures[6].Free_textures + (uint)(iVar9 * iVar12);
+    *(undefined4 *)p_Var13 = *(undefined4 *)&ptextures[2].Set_draw_position;
+    *(undefined4 *)(p_Var13 + 4) = *(undefined4 *)((longlong)&ptextures[2].Set_draw_position + 4);
+    *(undefined4 *)(p_Var13 + 8) = *(undefined4 *)&ptextures[2].user_ptr;
+    *(undefined4 *)(p_Var13 + 0xc) = *(undefined4 *)((longlong)&ptextures[2].user_ptr + 4);
+    *(uint *)(p_Var13 + 0x10) = (uint)ptextures[2].user_data[2] >> 5;
+    *(uint *)(p_Var13 + 0x14) = *(uint *)((longlong)ptextures[2].user_data + 0x14) >> 3;
+    *(uint *)(p_Var13 + 0x18) = (uint)ptextures[2].user_data[3] >> 3;
+    *(uint *)(p_Var13 + 0x1c) = *(uint *)((longlong)ptextures[2].user_data + 0x1c) >> 5;
+    *(uint *)(p_Var13 + 0x20) = *(uint *)&ptextures[3].Start_texture_update >> 5;
     *(undefined8 *)(p_Var13 + 0x30) = 0;
-    iVar9 = *(int *)((longlong)&param_1[2].Draw_textures + 4);
+    iVar9 = *(int *)((longlong)&ptextures[2].Draw_textures + 4);
     if (iVar9 != 0) {
       *(int *)(p_Var13 + 0x30) = iVar9 + -1;
-      *(int *)(p_Var13 + 0x34) = *(int *)((longlong)&param_1[2].Draw_textures + 4) * 2 + -1;
+      *(int *)(p_Var13 + 0x34) = *(int *)((longlong)&ptextures[2].Draw_textures + 4) * 2 + -1;
     }
-    *(undefined4 *)(p_Var13 + 0x38) = *(undefined4 *)((longlong)param_1[2].user_data + 0xc);
-    *(int *)(p_Var13 + 0x3c) = (int)param_1[2].user_data[1];
-    *(undefined4 *)(p_Var13 + 0x40) = *(undefined4 *)&param_1[2].cBtexture;
-    *(undefined4 *)(p_Var13 + 0x44) = *(undefined4 *)((longlong)&param_1[2].cBtexture + 4);
-    *(undefined4 *)(p_Var13 + 0x48) = *(undefined4 *)&param_1[2].Atexture;
-    *(undefined4 *)(p_Var13 + 0x4c) = *(undefined4 *)((longlong)&param_1[2].Atexture + 4);
-    uVar11 = *(uint *)&param_1[2].Draw_textures;
-    fVar16 = 1.0 / (float)*(uint *)((longlong)&param_1[2].Finish_texture_update + 4);
+    *(undefined4 *)(p_Var13 + 0x38) = *(undefined4 *)((longlong)ptextures[2].user_data + 0xc);
+    *(int *)(p_Var13 + 0x3c) = (int)ptextures[2].user_data[1];
+    *(undefined4 *)(p_Var13 + 0x40) = *(undefined4 *)&ptextures[2].cBtexture;
+    *(undefined4 *)(p_Var13 + 0x44) = *(undefined4 *)((longlong)&ptextures[2].cBtexture + 4);
+    *(undefined4 *)(p_Var13 + 0x48) = *(undefined4 *)&ptextures[2].Atexture;
+    *(undefined4 *)(p_Var13 + 0x4c) = *(undefined4 *)((longlong)&ptextures[2].Atexture + 4);
+    uVar11 = *(uint *)&ptextures[2].Draw_textures;
+    fVar16 = 1.0 / (float)*(uint *)((longlong)&ptextures[2].Finish_texture_update + 4);
     *(float *)(p_Var13 + 0x50) = fVar16;
     fVar15 = 1.0 / (float)uVar11;
     *(float *)(p_Var13 + 0x5c) = fVar15 * 0.75;
     *(float *)(p_Var13 + 0x54) = fVar15;
     *(float *)(p_Var13 + 0x58) = fVar16 * 0.75;
-    *(undefined4 *)(p_Var13 + 0x60) = *(undefined4 *)&param_1[2].Set_draw_corners;
-    *(undefined4 *)(p_Var13 + 0x70) = *(undefined4 *)&param_1[2].Set_alpha_settings;
-    *(undefined4 *)(p_Var13 + 100) = *(undefined4 *)((longlong)&param_1[2].Set_draw_corners + 4);
-    *(undefined4 *)(p_Var13 + 0x74) = *(undefined4 *)((longlong)&param_1[2].Set_alpha_settings + 4);
-    *(undefined4 *)(p_Var13 + 0x68) = *(undefined4 *)&param_1[2].Set_source_rect;
-    *(undefined4 *)(p_Var13 + 0x78) = *(undefined4 *)&param_1[2].Set_hdr_settings;
-    *(undefined4 *)(p_Var13 + 0x6c) = *(undefined4 *)((longlong)&param_1[2].Set_source_rect + 4);
-    *(undefined4 *)(p_Var13 + 0x7c) = *(undefined4 *)((longlong)&param_1[2].Set_hdr_settings + 4);
-    iVar9 = *(int *)((longlong)&param_1[2].user_ptr + 4);
+    *(undefined4 *)(p_Var13 + 0x60) = *(undefined4 *)&ptextures[2].Set_draw_corners;
+    *(undefined4 *)(p_Var13 + 0x70) = *(undefined4 *)&ptextures[2].Set_alpha_settings;
+    *(undefined4 *)(p_Var13 + 100) = *(undefined4 *)((longlong)&ptextures[2].Set_draw_corners + 4);
+    *(undefined4 *)(p_Var13 + 0x74) =
+         *(undefined4 *)((longlong)&ptextures[2].Set_alpha_settings + 4);
+    *(undefined4 *)(p_Var13 + 0x68) = *(undefined4 *)&ptextures[2].Set_source_rect;
+    *(undefined4 *)(p_Var13 + 0x78) = *(undefined4 *)&ptextures[2].Set_hdr_settings;
+    *(undefined4 *)(p_Var13 + 0x6c) = *(undefined4 *)((longlong)&ptextures[2].Set_source_rect + 4);
+    *(undefined4 *)(p_Var13 + 0x7c) = *(undefined4 *)((longlong)&ptextures[2].Set_hdr_settings + 4);
+    iVar9 = *(int *)((longlong)&ptextures[2].user_ptr + 4);
     uVar11 = uVar14;
     if ((iVar9 + 0x1fU & 0xffffffe0) != 0) {
       do {
         uVar7 = uVar11 * 4;
         uVar11 = uVar11 + 1;
         *(undefined4 *)(p_Var13 + (ulonglong)uVar7 * 4 + 0x80) =
-             *(undefined4 *)((longlong)param_1[9].user_data + ((ulonglong)uVar7 - 8));
-        iVar9 = *(int *)((longlong)&param_1[2].user_ptr + 4);
+             *(undefined4 *)((longlong)ptextures[9].user_data + ((ulonglong)uVar7 - 8));
+        iVar9 = *(int *)((longlong)&ptextures[2].user_ptr + 4);
       } while (uVar11 < iVar9 + 0x1fU >> 5);
     }
     uVar11 = uVar14;
-    if ((*(int *)&param_1[2].user_ptr * 4 + 0x1fU & 0xffffffe0) != 0) {
+    if ((*(int *)&ptextures[2].user_ptr * 4 + 0x1fU & 0xffffffe0) != 0) {
       do {
         uVar7 = uVar11 * 4;
         uVar11 = uVar11 + 1;
         *(undefined4 *)(p_Var13 + (ulonglong)(uVar7 + 1) * 4 + 0x80) =
-             *(undefined4 *)((longlong)param_1[10].user_data + ((ulonglong)uVar7 - 0x70));
-      } while (uVar11 < *(int *)&param_1[2].user_ptr * 4 + 0x1fU >> 5);
-      iVar9 = *(int *)((longlong)&param_1[2].user_ptr + 4);
+             *(undefined4 *)((longlong)ptextures[10].user_data + ((ulonglong)uVar7 - 0x70));
+      } while (uVar11 < *(int *)&ptextures[2].user_ptr * 4 + 0x1fU >> 5);
+      iVar9 = *(int *)((longlong)&ptextures[2].user_ptr + 4);
     }
     if ((iVar9 * 4 + 0x1fU & 0xffffffe0) != 0) {
       do {
         uVar11 = uVar14 * 4;
         uVar14 = uVar14 + 1;
         *(undefined4 *)(p_Var13 + (ulonglong)(uVar11 + 2) * 4 + 0x80) =
-             *(undefined4 *)((longlong)param_1[0xb].user_data + ((ulonglong)uVar11 - 0x18));
-      } while (uVar14 < *(int *)((longlong)&param_1[2].user_ptr + 4) * 4 + 0x1fU >> 5);
+             *(undefined4 *)((longlong)ptextures[0xb].user_data + ((ulonglong)uVar11 - 0x18));
+      } while (uVar14 < *(int *)((longlong)&ptextures[2].user_ptr + 4) * 4 + 0x1fU >> 5);
     }
-    uVar14 = *(uint *)((longlong)&param_1[4].Start_texture_update + 4);
-    iVar9 = *(int *)&param_1[2].cRtexture;
-    uVar11 = *(uint *)&param_1[2].Set_draw_position;
-    *(uint *)((longlong)&param_1[4].Start_texture_update + 4) =
-         (uVar14 + 1) % *(uint *)&param_1[4].Start_texture_update;
+    uVar14 = *(uint *)((longlong)&ptextures[4].Start_texture_update + 4);
+    iVar9 = *(int *)&ptextures[2].cRtexture;
+    uVar11 = *(uint *)&ptextures[2].Set_draw_position;
+    *(uint *)((longlong)&ptextures[4].Start_texture_update + 4) =
+         (uVar14 + 1) % *(uint *)&ptextures[4].Start_texture_update;
     iVar12 = iVar9;
     if (((uVar11 & 0x10) != 0) && (iVar12 = 0, iVar9 == 0)) {
-      *(uint *)&param_1[2].Set_draw_position = uVar11 & 0xffffffef;
+      *(uint *)&ptextures[2].Set_draw_position = uVar11 & 0xffffffef;
     }
     if (*(code **)(p_Var1 + 0xb0) != (code *)0x0) {
-      (**(code **)(p_Var1 + 0xb0))(param_1,param_1[3].Ytexture,0,*(undefined8 *)(p_Var1 + 0xb8));
+      (**(code **)(p_Var1 + 0xb0))(ptextures,ptextures[3].Ytexture,0,*(undefined8 *)(p_Var1 + 0xb8))
+      ;
     }
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0x100))
-              (param_1[3].Ytexture,1,&param_1[4].Set_draw_corners);
-    local_60 = param_1[6].Before_Reset_textures;
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0x100))
+              (ptextures[3].Ytexture,1,&ptextures[4].Set_draw_corners);
+    local_60 = ptextures[6].Before_Reset_textures;
     local_68 = 0;
     local_58 = 0xffffffff;
     local_54 = 0x40;
     local_50 = 8;
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0xd0))(param_1[3].Ytexture,1,&local_68);
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0xd0))(ptextures[3].Ytexture,1,&local_68);
     plane_set_transition
-              ((BINKTEXTURESD3D12GPU *)param_1,
+              ((BINKTEXTURESD3D12GPU *)ptextures,
                (BINKGPU_D3D12_PLANESET *)
-               (param_1[5].user_data +
-               (ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4 + -1),
+               (ptextures[5].user_data +
+               (ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4 + -1),
                D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0x108))
-              (param_1[3].Ytexture,*(undefined8 *)(p_Var1 + 0x48));
-    mdct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x78),0,uVar14,
-              (uint)param_1[2].user_data[2]);
-    mdct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x88),1,uVar14,
-              *(uint *)((longlong)param_1[2].user_data + 0x14));
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0x108))
+              (ptextures[3].Ytexture,*(undefined8 *)(p_Var1 + 0x48));
+    mdct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x78),0,uVar14,
+              (uint)ptextures[2].user_data[2]);
+    mdct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x88),1,uVar14,
+              *(uint *)((longlong)ptextures[2].user_data + 0x14));
     if (iVar12 != 0) {
-      mdct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x78),2,uVar14,
-                *(uint *)((longlong)param_1[2].user_data + 0x1c));
+      mdct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x78),2,uVar14,
+                *(uint *)((longlong)ptextures[2].user_data + 0x1c));
     }
-    if (*(int *)((longlong)&param_1[2].cRtexture + 4) != 0) {
-      mdct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x78),3,uVar14,
-                *(uint *)&param_1[3].Start_texture_update);
+    if (*(int *)((longlong)&ptextures[2].cRtexture + 4) != 0) {
+      mdct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x78),3,uVar14,
+                *(uint *)&ptextures[3].Start_texture_update);
     }
-    local_20 = param_1[6].Before_Reset_textures;
+    local_20 = ptextures[6].Before_Reset_textures;
     local_28 = 2;
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0xd0))(param_1[3].Ytexture,1,&local_28);
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0x108))
-              (param_1[3].Ytexture,*(undefined8 *)(p_Var1 + 0x50));
-    plVar2 = param_1[3].Ytexture;
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0xd0))(ptextures[3].Ytexture,1,&local_28);
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0x108))
+              (ptextures[3].Ytexture,*(undefined8 *)(p_Var1 + 0x50));
+    plVar2 = ptextures[3].Ytexture;
     lVar3 = *(longlong *)(p_Var1 + 0x90);
     puVar10 = (undefined8 *)plVar2[7];
     if (puVar10 < (undefined8 *)plVar2[10]) {
@@ -1926,7 +1930,7 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
       (**(code **)(*plVar2 + 200))(plVar2,lVar3);
       puVar10 = (undefined8 *)plVar2[7];
     }
-    p_Var4 = param_1[4].After_Reset_textures;
+    p_Var4 = ptextures[4].After_Reset_textures;
     if (puVar10 < (undefined8 *)plVar2[10]) {
       *(int *)puVar10 = (int)plVar2[0x4c];
       *(int *)((longlong)puVar10 + 4) = (int)p_Var4;
@@ -1937,7 +1941,8 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
       (**(code **)(*plVar2 + 0x118))(plVar2,0);
       puVar10 = (undefined8 *)plVar2[7];
     }
-    uVar5 = param_1[4].user_data[(ulonglong)*(uint *)((longlong)&param_1[3].user_ptr + 4) * 4 + -4];
+    uVar5 = ptextures[4].user_data
+            [(ulonglong)*(uint *)((longlong)&ptextures[3].user_ptr + 4) * 4 + -4];
     if (puVar10 < (undefined8 *)plVar2[10]) {
       *(undefined4 *)puVar10 = *(undefined4 *)((longlong)plVar2 + 0x264);
       *(int *)((longlong)puVar10 + 4) = (int)uVar5;
@@ -1948,7 +1953,7 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
       (**(code **)(*plVar2 + 0x118))(plVar2,1);
       puVar10 = (undefined8 *)plVar2[7];
     }
-    iVar9 = *(int *)&param_1[2].cRtexture + 3 + *(int *)((longlong)&param_1[2].cRtexture + 4);
+    iVar9 = *(int *)&ptextures[2].cRtexture + 3 + *(int *)((longlong)&ptextures[2].cRtexture + 4);
     if (puVar10 < (undefined8 *)plVar2[9]) {
       *(undefined4 *)puVar10 = 0x4002c400;
       *(int *)((longlong)puVar10 + 4) = iVar9;
@@ -1959,27 +1964,27 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
     else {
       (**(code **)(*plVar2 + 0x70))(plVar2,iVar9,1);
     }
-    local_40 = param_1[6].Before_Reset_textures;
+    local_40 = ptextures[6].Before_Reset_textures;
     local_48 = 0;
     local_38 = 0xffffffff;
     local_34 = 8;
     local_30 = 0x40;
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0xd0))(param_1[3].Ytexture,1);
-    (**(code **)(*(longlong *)param_1[3].Ytexture + 0x108))
-              (param_1[3].Ytexture,*(undefined8 *)(p_Var1 + 0x40));
-    dct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x70),0);
-    dct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x80),1);
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0xd0))(ptextures[3].Ytexture,1);
+    (**(code **)(*(longlong *)ptextures[3].Ytexture + 0x108))
+              (ptextures[3].Ytexture,*(undefined8 *)(p_Var1 + 0x40));
+    dct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x70),0);
+    dct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x80),1);
     if (iVar12 != 0) {
-      dct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x70),2);
+      dct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x70),2);
     }
-    if (*(int *)((longlong)&param_1[2].cRtexture + 4) != 0) {
-      dct_pass((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x70),3);
+    if (*(int *)((longlong)&ptextures[2].cRtexture + 4) != 0) {
+      dct_pass((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x70),3);
     }
-    if (((ulonglong)param_1[2].Set_draw_position & 0x10) != 0) {
-      plVar2 = param_1[3].Ytexture;
+    if (((ulonglong)ptextures[2].Set_draw_position & 0x10) != 0) {
+      plVar2 = ptextures[3].Ytexture;
       lVar3 = *(longlong *)(p_Var1 + 0xa8);
-      (**(code **)(*plVar2 + 0x108))(plVar2,*(undefined8 *)(param_1[2].After_Reset_textures + 0x60))
-      ;
+      (**(code **)(*plVar2 + 0x108))
+                (plVar2,*(undefined8 *)(ptextures[2].After_Reset_textures + 0x60));
       puVar10 = (undefined8 *)plVar2[7];
       if (puVar10 < (undefined8 *)plVar2[10]) {
         uVar6 = *(undefined8 *)(lVar3 + 0x18);
@@ -1993,8 +1998,8 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
         (**(code **)(*plVar2 + 200))(plVar2,lVar3);
         puVar10 = (undefined8 *)plVar2[7];
       }
-      uVar5 = param_1[4].user_data
-              [(ulonglong)*(uint *)((longlong)&param_1[3].user_ptr + 4) * 4 + -2];
+      uVar5 = ptextures[4].user_data
+              [(ulonglong)*(uint *)((longlong)&ptextures[3].user_ptr + 4) * 4 + -2];
       if (puVar10 < (undefined8 *)plVar2[10]) {
         *(int *)puVar10 = (int)plVar2[0x4c];
         *(int *)((longlong)puVar10 + 4) = (int)uVar5;
@@ -2005,8 +2010,8 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
         (**(code **)(*plVar2 + 0x118))(plVar2,0);
         puVar10 = (undefined8 *)plVar2[7];
       }
-      uVar5 = param_1[5].user_data
-              [(ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4 + -0xb];
+      uVar5 = ptextures[5].user_data
+              [(ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4 + -0xb];
       if (puVar10 < (undefined8 *)plVar2[10]) {
         *(undefined4 *)puVar10 = *(undefined4 *)((longlong)plVar2 + 0x264);
         puVar8 = puVar10 + 1;
@@ -2017,8 +2022,8 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
         (**(code **)(*plVar2 + 0x118))(plVar2,1);
         puVar8 = (undefined8 *)plVar2[7];
       }
-      iVar9 = *(int *)((longlong)&param_1[2].user_ptr + 4);
-      iVar12 = *(int *)&param_1[2].user_ptr;
+      iVar9 = *(int *)((longlong)&ptextures[2].user_ptr + 4);
+      iVar12 = *(int *)&ptextures[2].user_ptr;
       if (puVar8 < (undefined8 *)plVar2[9]) {
         *(undefined4 *)puVar8 = 0x4002c400;
         *(int *)((longlong)puVar8 + 4) = iVar12 << 2;
@@ -2030,46 +2035,47 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
         (**(code **)(*plVar2 + 0x70))(plVar2);
       }
     }
-    uVar14 = *(uint *)&param_1[2].Set_draw_position;
+    uVar14 = *(uint *)&ptextures[2].Set_draw_position;
     if ((uVar14 & 1) != 0) {
       deblock_inplace_pass
-                ((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x98),
+                ((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x98),
                  (ID3D12Resource *)
-                 param_1[5].user_data
-                 [(ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4 + -1],0,
-                 DEBLOCK_DIR_UD);
+                 ptextures[5].user_data
+                 [(ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4 + -1],0
+                 ,DEBLOCK_DIR_UD);
       deblock_inplace_pass
-                ((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0xa0),
+                ((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0xa0),
                  (ID3D12Resource *)
-                 param_1[5].user_data
-                 [(ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4],1,
+                 ptextures[5].user_data
+                 [(ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4],1,
                  DEBLOCK_DIR_UD);
-      uVar14 = *(uint *)&param_1[2].Set_draw_position;
+      uVar14 = *(uint *)&ptextures[2].Set_draw_position;
     }
     if ((uVar14 & 2) != 0) {
       deblock_inplace_pass
-                ((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0x98),
+                ((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0x98),
                  (ID3D12Resource *)
-                 param_1[5].user_data
-                 [(ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4 + -1],0,
-                 DEBLOCK_DIR_LR);
+                 ptextures[5].user_data
+                 [(ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4 + -1],0
+                 ,DEBLOCK_DIR_LR);
       deblock_inplace_pass
-                ((BINKTEXTURESD3D12GPU *)param_1,*(ID3D12PipelineState **)(p_Var1 + 0xa0),
+                ((BINKTEXTURESD3D12GPU *)ptextures,*(ID3D12PipelineState **)(p_Var1 + 0xa0),
                  (ID3D12Resource *)
-                 param_1[5].user_data
-                 [(ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4],1,
+                 ptextures[5].user_data
+                 [(ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4],1,
                  DEBLOCK_DIR_LR);
     }
     plane_set_transition
-              ((BINKTEXTURESD3D12GPU *)param_1,
+              ((BINKTEXTURESD3D12GPU *)ptextures,
                (BINKGPU_D3D12_PLANESET *)
-               (param_1[5].user_data +
-               (ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) * 4 + -1),
+               (ptextures[5].user_data +
+               (ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) * 4 + -1),
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ);
     if (*(code **)(p_Var1 + 0xb0) != (code *)0x0) {
-      (**(code **)(p_Var1 + 0xb0))(param_1,param_1[3].Ytexture,1,*(undefined8 *)(p_Var1 + 0xb8));
+      (**(code **)(p_Var1 + 0xb0))(ptextures,ptextures[3].Ytexture,1,*(undefined8 *)(p_Var1 + 0xb8))
+      ;
     }
-    submit_command_list((BINKTEXTURESD3D12GPU *)param_1);
+    submit_command_list((BINKTEXTURESD3D12GPU *)ptextures);
   }
   return;
 }
@@ -2077,7 +2083,7 @@ void __cdecl Finish_texture_update(BINKTEXTURES *param_1)
 
 // 1403B4350  Draw_textures  (binkgpu/binkgpu_d3d12x.cpp:2062)
 
-void __cdecl Draw_textures(BINKTEXTURES *param_1,BINKSHADERS *param_2,void *param_3)
+void __cdecl Draw_textures(BINKTEXTURES *ptextures,BINKSHADERS *pshaders,void *graphics_context)
 
 {
   return;
@@ -2087,34 +2093,38 @@ void __cdecl Draw_textures(BINKTEXTURES *param_1,BINKSHADERS *param_2,void *para
 // 1403B6870  Before_Draw_Bink_textures  (binkgpu/binkgpu_d3d12x.cpp:2201)
 
 void __cdecl
-Before_Draw_Bink_textures(BINKTEXTURES *param_1,BINKSHADERS *param_2,void *param_3,uint *param_4)
+Before_Draw_Bink_textures
+          (BINKTEXTURES *ptextures,BINKSHADERS *pshaders,void *graphics_context,
+          uint *output_planeindex)
 
 {
   int iVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4);
-  iVar1 = *(int *)((longlong)&param_1[2].cRtexture + 4);
-  param_1->Ytexture = (void *)param_1[5].user_data[uVar2 * 4 + -1];
-  param_1->cRtexture = (void *)param_1[5].user_data[uVar2 * 4];
+  uVar2 = (ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4);
+  iVar1 = *(int *)((longlong)&ptextures[2].cRtexture + 4);
+  ptextures->Ytexture = (void *)ptextures[5].user_data[uVar2 * 4 + -1];
+  ptextures->cRtexture = (void *)ptextures[5].user_data[uVar2 * 4];
   if (iVar1 != 0) {
-    param_1->Htexture = (void *)param_1[5].user_data[uVar2 * 4 + 2];
+    ptextures->Htexture = (void *)ptextures[5].user_data[uVar2 * 4 + 2];
   }
-  if (*(int *)&param_1[2].cRtexture != 0) {
-    param_1->Atexture = (void *)param_1[5].user_data[uVar2 * 4 + 1];
+  if (*(int *)&ptextures[2].cRtexture != 0) {
+    ptextures->Atexture = (void *)ptextures[5].user_data[uVar2 * 4 + 1];
   }
-  *(ulong64 *)((longlong)param_3 + 0x10) = param_2[0x2f].user_data[0];
-  *(ulong64 *)((longlong)param_3 + 0x18) = param_1[3].user_data[2];
-  param_1[4].user_data[(ulonglong)*(uint *)((longlong)&param_1[4].Start_texture_update + 4) - 0x10]
-       = *(ulong64 *)((longlong)param_3 + 8);
-  *param_4 = *(uint *)((longlong)&param_1[4].Start_texture_update + 4);
+  *(ulong64 *)((longlong)graphics_context + 0x10) = pshaders[0x2f].user_data[0];
+  *(ulong64 *)((longlong)graphics_context + 0x18) = ptextures[3].user_data[2];
+  ptextures[4].user_data
+  [(ulonglong)*(uint *)((longlong)&ptextures[4].Start_texture_update + 4) - 0x10] =
+       *(ulong64 *)((longlong)graphics_context + 8);
+  *output_planeindex = *(uint *)((longlong)&ptextures[4].Start_texture_update + 4);
   return;
 }
 
 
 // 1403B6860  After_Draw_Bink_textures  (binkgpu/binkgpu_d3d12x.cpp:2225)
 
-void __cdecl After_Draw_Bink_textures(BINKTEXTURES *param_1,BINKSHADERS *param_2,void *param_3)
+void __cdecl
+After_Draw_Bink_textures(BINKTEXTURES *ptextures,BINKSHADERS *pshaders,void *graphics_context)
 
 {
   return;
@@ -2123,16 +2133,15 @@ void __cdecl After_Draw_Bink_textures(BINKTEXTURES *param_1,BINKSHADERS *param_2
 
 // 1403B52C0  Set_draw_position  (binkgpu/binkgpu_d3d12x.cpp:2234)
 
-void __cdecl
-Set_draw_position(BINKTEXTURES *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Set_draw_position(BINKTEXTURES *ptextures,float x0,float y0,float x1,float y1)
 
 {
-  *(float *)((longlong)&param_1[0xd].Set_alpha_settings + 4) = param_5;
-  *(float *)&param_1[0xd].Set_draw_corners = param_2;
-  *(float *)((longlong)&param_1[0xd].Set_draw_corners + 4) = param_3;
-  *(float *)&param_1[0xd].Set_source_rect = param_4;
-  *(float *)((longlong)&param_1[0xd].Set_source_rect + 4) = param_3;
-  *(float *)&param_1[0xd].Set_alpha_settings = param_2;
+  *(float *)((longlong)&ptextures[0xd].Set_alpha_settings + 4) = y1;
+  *(float *)&ptextures[0xd].Set_draw_corners = x0;
+  *(float *)((longlong)&ptextures[0xd].Set_draw_corners + 4) = y0;
+  *(float *)&ptextures[0xd].Set_source_rect = x1;
+  *(float *)((longlong)&ptextures[0xd].Set_source_rect + 4) = y0;
+  *(float *)&ptextures[0xd].Set_alpha_settings = x0;
   return;
 }
 
@@ -2140,53 +2149,51 @@ Set_draw_position(BINKTEXTURES *param_1,float param_2,float param_3,float param_
 // 1403B5260  Set_draw_corners  (binkgpu/binkgpu_d3d12x.cpp:2246)
 
 void __cdecl
-Set_draw_corners(BINKTEXTURES *param_1,float param_2,float param_3,float param_4,float param_5,
-                float param_6,float param_7)
+Set_draw_corners(BINKTEXTURES *ptextures,float Ax,float Ay,float Bx,float By,float Cx,float Cy)
 
 {
-  *(float *)((longlong)&param_1[0xd].Set_source_rect + 4) = param_5;
-  *(float *)&param_1[0xd].Set_draw_corners = param_2;
-  *(float *)((longlong)&param_1[0xd].Set_alpha_settings + 4) = param_7;
-  *(float *)((longlong)&param_1[0xd].Set_draw_corners + 4) = param_3;
-  *(float *)&param_1[0xd].Set_source_rect = param_4;
-  *(float *)&param_1[0xd].Set_alpha_settings = param_6;
+  *(float *)((longlong)&ptextures[0xd].Set_source_rect + 4) = By;
+  *(float *)&ptextures[0xd].Set_draw_corners = Ax;
+  *(float *)((longlong)&ptextures[0xd].Set_alpha_settings + 4) = Cy;
+  *(float *)((longlong)&ptextures[0xd].Set_draw_corners + 4) = Ay;
+  *(float *)&ptextures[0xd].Set_source_rect = Bx;
+  *(float *)&ptextures[0xd].Set_alpha_settings = Cx;
   return;
 }
 
 
 // 1403B5350  Set_source_rect  (binkgpu/binkgpu_d3d12x.cpp:2257)
 
-void __cdecl
-Set_source_rect(BINKTEXTURES *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Set_source_rect(BINKTEXTURES *ptextures,float u0,float v0,float u1,float v1)
 
 {
-  *(float *)((longlong)&param_1[0xd].After_Reset_textures + 4) = param_5;
-  *(float *)&param_1[0xd].Before_Reset_textures = param_2;
-  *(float *)((longlong)&param_1[0xd].Before_Reset_textures + 4) = param_3;
-  *(float *)&param_1[0xd].After_Reset_textures = param_4;
+  *(float *)((longlong)&ptextures[0xd].After_Reset_textures + 4) = v1;
+  *(float *)&ptextures[0xd].Before_Reset_textures = u0;
+  *(float *)((longlong)&ptextures[0xd].Before_Reset_textures + 4) = v0;
+  *(float *)&ptextures[0xd].After_Reset_textures = u1;
   return;
 }
 
 
 // 1403B5240  Set_alpha_settings  (binkgpu/binkgpu_d3d12x.cpp:2266)
 
-void __cdecl Set_alpha_settings(BINKTEXTURES *param_1,float param_2,int param_3)
+void __cdecl Set_alpha_settings(BINKTEXTURES *ptextures,float alpha_value,int draw_type)
 
 {
-  *(float *)&param_1[0xd].Set_hdr_settings = param_2;
-  *(int *)((longlong)&param_1[0xd].Set_hdr_settings + 4) = param_3;
+  *(float *)&ptextures[0xd].Set_hdr_settings = alpha_value;
+  *(int *)((longlong)&ptextures[0xd].Set_hdr_settings + 4) = draw_type;
   return;
 }
 
 
 // 1403B5310  Set_hdr_settings  (binkgpu/binkgpu_d3d12x.cpp:2273)
 
-void __cdecl Set_hdr_settings(BINKTEXTURES *param_1,int param_2,float param_3,int param_4)
+void __cdecl Set_hdr_settings(BINKTEXTURES *ptextures,int tonemap,float exposure,int out_nits)
 
 {
-  *(float *)&param_1[0xd].user_ptr = (float)param_4 * 0.0125;
-  *(float *)((longlong)&param_1[0xd].Free_textures + 4) = param_3;
-  *(int *)&param_1[0xd].Free_textures = param_2;
+  *(float *)&ptextures[0xd].user_ptr = (float)out_nits * 0.0125;
+  *(float *)((longlong)&ptextures[0xd].Free_textures + 4) = exposure;
+  *(int *)&ptextures[0xd].Free_textures = tonemap;
   return;
 }
 

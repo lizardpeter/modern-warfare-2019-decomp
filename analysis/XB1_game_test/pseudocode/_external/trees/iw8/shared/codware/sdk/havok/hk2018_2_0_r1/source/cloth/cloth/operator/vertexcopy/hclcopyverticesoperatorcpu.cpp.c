@@ -30,12 +30,12 @@ hclCopyVerticesOperator::hclCopyVerticesOperator(hclCopyVerticesOperator *this)
 // 142D01010  execute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/vertexcopy/hclcopyverticesoperatorcpu.cpp:23)
 
 void __thiscall
-hclCopyVerticesOperator::execute(hclCopyVerticesOperator *this,hclOperatorExecutionData *param_1)
+hclCopyVerticesOperator::execute(hclCopyVerticesOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,(hclBuffer *)&stack0x00000008,
              *(hclBuffer **)
               (lVar1 + (longlong)
@@ -50,7 +50,7 @@ hclCopyVerticesOperator::execute(hclCopyVerticesOperator *this,hclOperatorExecut
 
 hkResult __thiscall
 hclCopyVerticesOperator::executeCpu
-          (hclCopyVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclCopyVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   hkMonitorStream *this_00;
@@ -60,26 +60,26 @@ hclCopyVerticesOperator::executeCpu
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtCopy vertices");
   }
-  if ((((this->m_copyNormals).m_bool == '\0') || ((param_2->m_normals).m_bufferStart == (void *)0x0)
+  if ((((this->m_copyNormals).m_bool == '\0') || ((meshOut->m_normals).m_bufferStart == (void *)0x0)
       ) || (*(longlong *)(in_R9 + 0x40) == 0)) {
-    if ((((param_2->m_positions).m_flags & 1) == 0) || ((*(byte *)(in_R9 + 0x28) & 1) == 0)) {
-      _execute_float_P(this,param_1,param_2);
+    if ((((meshOut->m_positions).m_flags & 1) == 0) || ((*(byte *)(in_R9 + 0x28) & 1) == 0)) {
+      _execute_float_P(this,meshIn,meshOut);
     }
     else {
-      _execute_simd_P(this,param_1,param_2);
+      _execute_simd_P(this,meshIn,meshOut);
     }
   }
-  else if (((((param_2->m_positions).m_flags & 1) == 0) || (((param_2->m_normals).m_flags & 1) == 0)
+  else if (((((meshOut->m_positions).m_flags & 1) == 0) || (((meshOut->m_normals).m_flags & 1) == 0)
            ) || (((*(byte *)(in_R9 + 0x28) & 1) == 0 || ((*(byte *)(in_R9 + 0x50) & 1) == 0)))) {
-    _execute_float_PN(this,param_1,param_2);
+    _execute_float_PN(this,meshIn,meshOut);
   }
   else {
-    _execute_simd_PN(this,param_1,param_2);
+    _execute_simd_PN(this,meshIn,meshOut);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)meshIn;
 }
 
 
@@ -87,7 +87,7 @@ hclCopyVerticesOperator::executeCpu
 
 hkResult __thiscall
 hclCopyVerticesOperator::_execute_float_PN
-          (hclCopyVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclCopyVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -139,9 +139,9 @@ hclCopyVerticesOperator::_execute_float_PN
   float fVar46;
   float fVar47;
   
-  _Var1 = (param_2->m_worldFromMesh).m_col0.m_quad;
-  bVar2 = (param_2->m_positions).m_stride;
-  bVar3 = (param_2->m_normals).m_stride;
+  _Var1 = (meshOut->m_worldFromMesh).m_col0.m_quad;
+  bVar2 = (meshOut->m_positions).m_stride;
+  bVar3 = (meshOut->m_normals).m_stride;
   bVar4 = *(byte *)(in_R9 + 0x4c);
   fVar12 = *(float *)(in_R9 + 0xd0);
   fVar13 = *(float *)(in_R9 + 0xd4);
@@ -154,7 +154,7 @@ hclCopyVerticesOperator::_execute_float_PN
   fVar19 = *(float *)(in_R9 + 0xec);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col1.m_quad;
   fVar20 = *(float *)(in_R9 + 0xf0);
   fVar21 = *(float *)(in_R9 + 0xf4);
   fVar22 = *(float *)(in_R9 + 0xf8);
@@ -166,7 +166,7 @@ hclCopyVerticesOperator::_execute_float_PN
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col2.m_quad;
   fVar40 = auVar7._0_4_ * fVar12 + auVar8._0_4_ * fVar16 + auVar9._0_4_ * fVar20;
   fVar41 = auVar7._4_4_ * fVar13 + auVar8._4_4_ * fVar17 + auVar9._4_4_ * fVar21;
   fVar42 = auVar7._8_4_ * fVar14 + auVar8._8_4_ * fVar18 + auVar9._8_4_ * fVar22;
@@ -174,11 +174,11 @@ hclCopyVerticesOperator::_execute_float_PN
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   puVar31 = (uint *)((ulonglong)((uint)bVar2 * this->m_startVertexIn) +
-                    (longlong)(param_2->m_positions).m_bufferStart);
+                    (longlong)(meshOut->m_positions).m_bufferStart);
   pfVar32 = (float *)((ulonglong)((uint)*(byte *)(in_R9 + 0x24) * this->m_startVertexOut) +
                      *(longlong *)(in_R9 + 0x18));
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col3.m_quad;
   fVar44 = auVar7._0_4_ * fVar12 + auVar8._0_4_ * fVar16 + auVar9._0_4_ * fVar20;
   fVar45 = auVar7._4_4_ * fVar13 + auVar8._4_4_ * fVar17 + auVar9._4_4_ * fVar21;
   fVar46 = auVar7._8_4_ * fVar14 + auVar8._8_4_ * fVar18 + auVar9._8_4_ * fVar22;
@@ -189,14 +189,14 @@ hclCopyVerticesOperator::_execute_float_PN
   fVar26 = *(float *)(in_R9 + 0x108);
   fVar27 = *(float *)(in_R9 + 0x10c);
   puVar29 = (uint *)((ulonglong)(this->m_startVertexIn * (uint)bVar3) +
-                    (longlong)(param_2->m_normals).m_bufferStart);
+                    (longlong)(meshOut->m_normals).m_bufferStart);
   uVar30 = 0;
   pfVar28 = (float *)((ulonglong)(this->m_startVertexOut * (uint)bVar4) +
                      *(longlong *)(in_R9 + 0x40));
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   if (this->m_numberOfVertices == 0) {
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)meshIn = 0;
   }
   else {
     bVar5 = *(byte *)(in_R9 + 0x24);
@@ -251,9 +251,9 @@ hclCopyVerticesOperator::_execute_float_PN
       puVar29 = (uint *)((longlong)puVar29 + (ulonglong)bVar3);
       uVar30 = uVar30 + 1;
     } while (uVar30 < this->m_numberOfVertices);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)meshIn = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)meshIn;
 }
 
 
@@ -261,7 +261,7 @@ hclCopyVerticesOperator::_execute_float_PN
 
 hkResult __thiscall
 hclCopyVerticesOperator::_execute_float_P
-          (hclCopyVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclCopyVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -305,7 +305,7 @@ hclCopyVerticesOperator::_execute_float_P
   undefined1 auVar38 [16];
   undefined1 auVar39 [16];
   
-  _Var1 = (param_2->m_worldFromMesh).m_col0.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col0.m_quad;
   bVar2 = *(byte *)(in_R9 + 0x24);
   fVar19 = *(float *)(in_R9 + 0xd0);
   fVar20 = *(float *)(in_R9 + 0xd4);
@@ -318,7 +318,7 @@ hclCopyVerticesOperator::_execute_float_P
   fVar26 = *(float *)(in_R9 + 0xec);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col1.m_quad;
   fVar27 = *(float *)(in_R9 + 0xf0);
   fVar28 = *(float *)(in_R9 + 0xf4);
   fVar29 = *(float *)(in_R9 + 0xf8);
@@ -326,11 +326,11 @@ hclCopyVerticesOperator::_execute_float_P
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col2.m_quad;
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col3.m_quad;
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar31 = *(float *)(in_R9 + 0x100);
   fVar32 = *(float *)(in_R9 + 0x104);
@@ -340,11 +340,11 @@ hclCopyVerticesOperator::_execute_float_P
                      *(longlong *)(in_R9 + 0x18));
   auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar16 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  puVar37 = (uint *)((ulonglong)(this->m_startVertexIn * (uint)(param_2->m_positions).m_stride) +
-                    (longlong)(param_2->m_positions).m_bufferStart);
+  puVar37 = (uint *)((ulonglong)(this->m_startVertexIn * (uint)(meshOut->m_positions).m_stride) +
+                    (longlong)(meshOut->m_positions).m_bufferStart);
   uVar35 = 0;
   if (this->m_numberOfVertices != 0) {
-    bVar3 = (param_2->m_positions).m_stride;
+    bVar3 = (meshOut->m_positions).m_stride;
     do {
       auVar39._0_12_ = ZEXT812(0);
       auVar39._12_4_ = 0;
@@ -390,8 +390,8 @@ hclCopyVerticesOperator::_execute_float_P
       uVar35 = uVar35 + 1;
     } while (uVar35 < this->m_numberOfVertices);
   }
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)meshIn = 0;
+  return (hkResult)(int)meshIn;
 }
 
 
@@ -399,7 +399,7 @@ hclCopyVerticesOperator::_execute_float_P
 
 hkResult __thiscall
 hclCopyVerticesOperator::_execute_simd_PN
-          (hclCopyVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclCopyVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -448,10 +448,10 @@ hclCopyVerticesOperator::_execute_simd_PN
   float fVar43;
   float fVar44;
   
-  _Var1 = (param_2->m_worldFromMesh).m_col0.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col0.m_quad;
   bVar3 = *(byte *)(in_R9 + 0x4c);
-  bVar4 = (param_2->m_positions).m_stride;
-  bVar5 = (param_2->m_normals).m_stride;
+  bVar4 = (meshOut->m_positions).m_stride;
+  bVar5 = (meshOut->m_normals).m_stride;
   bVar6 = *(byte *)(in_R9 + 0x24);
   fVar12 = *(float *)(in_R9 + 0xd0);
   fVar13 = *(float *)(in_R9 + 0xd4);
@@ -468,7 +468,7 @@ hclCopyVerticesOperator::_execute_simd_PN
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col1.m_quad;
   fVar33 = auVar7._0_4_ * fVar12 + auVar8._0_4_ * fVar16 + auVar9._0_4_ * fVar20;
   fVar34 = auVar7._4_4_ * fVar13 + auVar8._4_4_ * fVar17 + auVar9._4_4_ * fVar21;
   fVar35 = auVar7._8_4_ * fVar14 + auVar8._8_4_ * fVar18 + auVar9._8_4_ * fVar22;
@@ -476,7 +476,7 @@ hclCopyVerticesOperator::_execute_simd_PN
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col2.m_quad;
   fVar37 = auVar7._0_4_ * fVar12 + auVar8._0_4_ * fVar16 + auVar9._0_4_ * fVar20;
   fVar38 = auVar7._4_4_ * fVar13 + auVar8._4_4_ * fVar17 + auVar9._4_4_ * fVar21;
   fVar39 = auVar7._8_4_ * fVar14 + auVar8._8_4_ * fVar18 + auVar9._8_4_ * fVar22;
@@ -484,7 +484,7 @@ hclCopyVerticesOperator::_execute_simd_PN
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col3.m_quad;
   fVar41 = auVar7._0_4_ * fVar12 + auVar8._0_4_ * fVar16 + auVar9._0_4_ * fVar20;
   fVar42 = auVar7._4_4_ * fVar13 + auVar8._4_4_ * fVar17 + auVar9._4_4_ * fVar21;
   fVar43 = auVar7._8_4_ * fVar14 + auVar8._8_4_ * fVar18 + auVar9._8_4_ * fVar22;
@@ -495,14 +495,14 @@ hclCopyVerticesOperator::_execute_simd_PN
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   pauVar31 = (undefined1 (*) [16])
              ((ulonglong)(this->m_startVertexIn * (uint)bVar4) +
-             (longlong)(param_2->m_positions).m_bufferStart);
+             (longlong)(meshOut->m_positions).m_bufferStart);
   fVar24 = *(float *)(in_R9 + 0x100);
   fVar25 = *(float *)(in_R9 + 0x104);
   fVar26 = *(float *)(in_R9 + 0x108);
   fVar27 = *(float *)(in_R9 + 0x10c);
   pauVar32 = (undefined1 (*) [16])
              ((ulonglong)(this->m_startVertexIn * (uint)bVar5) +
-             (longlong)(param_2->m_normals).m_bufferStart);
+             (longlong)(meshOut->m_normals).m_bufferStart);
   pfVar30 = (float *)((ulonglong)(this->m_startVertexOut * (uint)bVar6) +
                      *(longlong *)(in_R9 + 0x18));
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
@@ -540,8 +540,8 @@ hclCopyVerticesOperator::_execute_simd_PN
       uVar29 = uVar29 - 1;
     } while (uVar29 != 0);
   }
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)meshIn = 0;
+  return (hkResult)(int)meshIn;
 }
 
 
@@ -549,7 +549,7 @@ hclCopyVerticesOperator::_execute_simd_PN
 
 hkResult __thiscall
 hclCopyVerticesOperator::_execute_simd_P
-          (hclCopyVerticesOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclCopyVerticesOperator *this,hclBuffer *meshIn,hclBuffer *meshOut)
 
 {
   __m128 _Var1;
@@ -591,9 +591,9 @@ hclCopyVerticesOperator::_execute_simd_P
   longlong in_R9;
   undefined1 (*pauVar37) [16];
   
-  bVar3 = (param_2->m_positions).m_stride;
+  bVar3 = (meshOut->m_positions).m_stride;
   bVar4 = *(byte *)(in_R9 + 0x24);
-  _Var1 = (param_2->m_worldFromMesh).m_col0.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col0.m_quad;
   fVar19 = *(float *)(in_R9 + 0xd0);
   fVar20 = *(float *)(in_R9 + 0xd4);
   fVar21 = *(float *)(in_R9 + 0xd8);
@@ -605,7 +605,7 @@ hclCopyVerticesOperator::_execute_simd_P
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col1.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col1.m_quad;
   fVar27 = *(float *)(in_R9 + 0xf0);
   fVar28 = *(float *)(in_R9 + 0xf4);
   fVar29 = *(float *)(in_R9 + 0xf8);
@@ -613,11 +613,11 @@ hclCopyVerticesOperator::_execute_simd_P
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col2.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col2.m_quad;
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  _Var1 = (param_2->m_worldFromMesh).m_col3.m_quad;
+  _Var1 = (meshOut->m_worldFromMesh).m_col3.m_quad;
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar31 = *(float *)(in_R9 + 0x100);
   fVar32 = *(float *)(in_R9 + 0x104);
@@ -626,7 +626,7 @@ hclCopyVerticesOperator::_execute_simd_P
   auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   pauVar37 = (undefined1 (*) [16])
              ((ulonglong)(this->m_startVertexIn * (uint)bVar3) +
-             (longlong)(param_2->m_positions).m_bufferStart);
+             (longlong)(meshOut->m_positions).m_bufferStart);
   uVar36 = (ulonglong)this->m_numberOfVertices;
   auVar16 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   pfVar35 = (float *)(*(longlong *)(in_R9 + 0x18) +
@@ -671,8 +671,8 @@ hclCopyVerticesOperator::_execute_simd_P
       uVar36 = uVar36 - 1;
     } while (uVar36 != 0);
   }
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)meshIn = 0;
+  return (hkResult)(int)meshIn;
 }
 
 
@@ -680,7 +680,7 @@ hclCopyVerticesOperator::_execute_simd_P
 
 void __thiscall
 hclCopyVerticesOperator::getBufferUsage
-          (hclCopyVerticesOperator *this,hclBufferUsageTracker *param_1)
+          (hclCopyVerticesOperator *this,hclBufferUsageTracker *tracker)
 
 {
   uint uVar1;
@@ -689,14 +689,14 @@ hclCopyVerticesOperator::getBufferUsage
   if (this->m_numberOfVertices != 0) {
     do {
       hclBufferUsageTracker::flagVertexRead
-                (param_1,this->m_inputBufferIdx,this->m_startVertexIn + uVar1,COMPONENT_POSITION);
+                (tracker,this->m_inputBufferIdx,this->m_startVertexIn + uVar1,COMPONENT_POSITION);
       hclBufferUsageTracker::flagVertexWritten
-                (param_1,this->m_outputBufferIdx,this->m_startVertexOut + uVar1,COMPONENT_POSITION);
+                (tracker,this->m_outputBufferIdx,this->m_startVertexOut + uVar1,COMPONENT_POSITION);
       if ((this->m_copyNormals).m_bool != '\0') {
         hclBufferUsageTracker::flagVertexRead
-                  (param_1,this->m_inputBufferIdx,this->m_startVertexIn + uVar1,COMPONENT_NORMAL);
+                  (tracker,this->m_inputBufferIdx,this->m_startVertexIn + uVar1,COMPONENT_NORMAL);
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,this->m_outputBufferIdx,this->m_startVertexOut + uVar1,COMPONENT_NORMAL);
+                  (tracker,this->m_outputBufferIdx,this->m_startVertexOut + uVar1,COMPONENT_NORMAL);
       }
       uVar1 = uVar1 + 1;
     } while (uVar1 < this->m_numberOfVertices);
@@ -709,7 +709,7 @@ hclCopyVerticesOperator::getBufferUsage
 
 void __thiscall
 hclCopyVerticesOperator::getTransformSetUsage
-          (hclCopyVerticesOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclCopyVerticesOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;

@@ -31,7 +31,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AINavigator * __cdecl Nav_GetNavigator(gentity_s *param_1)
+AINavigator * __cdecl Nav_GetNavigator(gentity_s *pEnt)
 
 {
   bool bVar1;
@@ -39,15 +39,15 @@ AINavigator * __cdecl Nav_GetNavigator(gentity_s *param_1)
   ai_agent_t *paVar3;
   AINavigator *pAVar4;
   
-  if (param_1->actor != (actor_s *)0x0) {
-    return (AINavigator *)param_1->actor->_padding_;
+  if (pEnt->actor != (actor_s *)0x0) {
+    return (AINavigator *)pEnt->actor->_padding_;
   }
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar1) {
-    if (param_1->agent != (gagent_s *)0x0) {
-      iVar2 = SV_Agent_IsScripted((int)(param_1->s).number);
+    if (pEnt->agent != (gagent_s *)0x0) {
+      iVar2 = SV_Agent_IsScripted((int)(pEnt->s).number);
       if (iVar2 != 0) {
-        paVar3 = AIAgentInterface::GetScriptedAgentInfo(param_1);
+        paVar3 = AIAgentInterface::GetScriptedAgentInfo(pEnt);
         if (paVar3 == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x33,
@@ -56,7 +56,7 @@ AINavigator * __cdecl Nav_GetNavigator(gentity_s *param_1)
         return (AINavigator *)paVar3->_padding_;
       }
     }
-    pAVar4 = SV_Bot_GetNavigator(param_1);
+    pAVar4 = SV_Bot_GetNavigator(pEnt);
     return pAVar4;
   }
   return (AINavigator *)0x0;
@@ -108,7 +108,7 @@ AINavigator * __thiscall AINavigator::AINavigator(AINavigator *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 AINavigator * __thiscall
-AINavigator::AINavigator(AINavigator *this,gentity_s *param_1,AINavLayer param_2)
+AINavigator::AINavigator(AINavigator *this,gentity_s *pEnt,AINavLayer layer)
 
 {
   gentity_s *pgVar1;
@@ -117,9 +117,9 @@ AINavigator::AINavigator(AINavigator *this,gentity_s *param_1,AINavLayer param_2
   nav_space_s *pnVar4;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_pEnt = param_1;
+  this->m_pEnt = pEnt;
   this->m_CurSegment = 0;
-  this->m_Layer = param_2;
+  this->m_Layer = layer;
   this->m_TimeOfLastPathUpdate = 0;
   this->m_TimeOfLastPathFindFail = 0;
   this->m_TimeOfLastPathSuppressed = 0;
@@ -132,7 +132,7 @@ AINavigator::AINavigator(AINavigator *this,gentity_s *param_1,AINavLayer param_2
   bfx::LinkHandle::LinkHandle(&this->m_hLink);
   this->m_TimeOfLastBlockage = 0;
   this->m_bBlocked = false;
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"( pEnt )","%s");
@@ -141,14 +141,14 @@ AINavigator::AINavigator(AINavigator *this,gentity_s *param_1,AINavLayer param_2
   fVar2 = ABS((pgVar1->r).box.midPoint.v[0]) + (pgVar1->r).box.halfSize.v[0];
   fVar3 = ABS((pgVar1->r).box.midPoint.v[1]) + (pgVar1->r).box.halfSize.v[1];
   pnVar4 = Nav_FindMostLikelySpaceWithRadius
-                     (&(param_1->r).currentOrigin,SQRT(fVar3 * fVar3 + fVar2 * fVar2),param_2,
+                     (&(pEnt->r).currentOrigin,SQRT(fVar3 * fVar3 + fVar2 * fVar2),layer,
                       (nav_space_s *)0x0);
   this->m_pSpace = pnVar4;
   if (pnVar4 == (nav_space_s *)0x0) {
     pnVar4 = Nav_GetDefaultSpace();
     this->m_pSpace = pnVar4;
   }
-  LocalizePosToSpace(this,&(param_1->r).currentOrigin,&this->m_LocalCurSnappedPos);
+  LocalizePosToSpace(this,&(pEnt->r).currentOrigin,&this->m_LocalCurSnappedPos);
   WorldifyPosFromSpace(this,&this->m_LocalCurSnappedPos,&this->m_CurSnappedPos);
   (this->m_LocalRequestedGoalPos).v[0] = (this->m_LocalCurSnappedPos).v[0];
   (this->m_LocalRequestedGoalPos).v[1] = (this->m_LocalCurSnappedPos).v[1];
@@ -216,7 +216,7 @@ void __thiscall AINavigator::Free(AINavigator *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::SetCurPos(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::SetCurPos(AINavigator *this,vec3_t *curPos)
 
 {
   return;
@@ -240,7 +240,7 @@ void __thiscall AINavigator::SetCurPos(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator::SetGoalPos(AINavigator *this,vec3_t *param_1)
+bool __thiscall AINavigator::SetGoalPos(AINavigator *this,vec3_t *goalPos)
 
 {
   return true;
@@ -270,7 +270,7 @@ bool __thiscall AINavigator::SetGoalPos(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::GetUpVector(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::GetUpVector(AINavigator *this,vec3_t *outUp)
 
 {
   uint uVar1;
@@ -278,8 +278,8 @@ void __thiscall AINavigator::GetUpVector(AINavigator *this,vec3_t *param_1)
   
   pnVar2 = this->m_pSpace;
   if (pnVar2 == (nav_space_s *)0x0) {
-    param_1->v[2] = 1.0;
-    *(undefined8 *)param_1 = 0;
+    outUp->v[2] = 1.0;
+    *(undefined8 *)outUp = 0;
     return;
   }
   if (pnVar2 == (nav_space_s *)0x0) {
@@ -288,8 +288,8 @@ void __thiscall AINavigator::GetUpVector(AINavigator *this,vec3_t *param_1)
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
   if (pnVar2->parentEntNum == 0x7ff) {
-    param_1->v[2] = 1.0;
-    *(undefined8 *)param_1 = 0;
+    outUp->v[2] = 1.0;
+    *(undefined8 *)outUp = 0;
     return;
   }
   if (0x7ff < (uint)pnVar2->parentEntNum) {
@@ -323,8 +323,7 @@ void __thiscall AINavigator::GetUpVector(AINavigator *this,vec3_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( pSpace->parentEntNum ) )","%s");
   }
-  AngleVectors(&g_entities[pnVar2->parentEntNum].r.currentAngles,(vec3_t *)0x0,(vec3_t *)0x0,param_1
-              );
+  AngleVectors(&g_entities[pnVar2->parentEntNum].r.currentAngles,(vec3_t *)0x0,(vec3_t *)0x0,outUp);
   return;
 }
 
@@ -348,7 +347,7 @@ void __thiscall AINavigator::GetUpVector(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::SetLayer(AINavigator *this,AINavLayer param_1)
+void __thiscall AINavigator::SetLayer(AINavigator *this,AINavLayer layer)
 
 {
   undefined8 uVar1;
@@ -357,11 +356,11 @@ void __thiscall AINavigator::SetLayer(AINavigator *this,AINavLayer param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if (this->m_Layer != param_1) {
+  if (this->m_Layer != layer) {
     (**(code **)(this->_padding_ + 0x10))(this,local_28);
-    this->m_Layer = param_1;
+    this->m_Layer = layer;
     (**(code **)(this->_padding_ + 0x1f0))(this);
-    uVar1 = (**(code **)(this->_padding_ + 0x50))(this,local_28,param_1,0);
+    uVar1 = (**(code **)(this->_padding_ + 0x50))(this,local_28,layer,0);
     (**(code **)(this->_padding_ + 0x48))(this,uVar1);
   }
   return;
@@ -385,10 +384,10 @@ void __thiscall AINavigator::SetLayer(AINavigator *this,AINavLayer param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::SetSpace(AINavigator *this,nav_space_s *param_1)
+void __thiscall AINavigator::SetSpace(AINavigator *this,nav_space_s *pSpace)
 
 {
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   return;
 }
 
@@ -412,7 +411,7 @@ void __thiscall AINavigator::SetSpace(AINavigator *this,nav_space_s *param_1)
 
 nav_space_s * __thiscall
 AINavigator::FindMostLikelySpace
-          (AINavigator *this,vec3_t *param_1,AINavLayer param_2,nav_space_s *param_3)
+          (AINavigator *this,vec3_t *pos,AINavLayer layer,nav_space_s *pIgnoreSpace)
 
 {
   gentity_s *pgVar1;
@@ -424,7 +423,7 @@ AINavigator::FindMostLikelySpace
   fVar2 = ABS((pgVar1->r).box.midPoint.v[0]) + (pgVar1->r).box.halfSize.v[0];
   fVar3 = ABS((pgVar1->r).box.midPoint.v[1]) + (pgVar1->r).box.halfSize.v[1];
   pnVar4 = Nav_FindMostLikelySpaceWithRadius
-                     (param_1,SQRT(fVar3 * fVar3 + fVar2 * fVar2),param_2,param_3);
+                     (pos,SQRT(fVar3 * fVar3 + fVar2 * fVar2),layer,pIgnoreSpace);
   return pnVar4;
 }
 
@@ -448,7 +447,8 @@ AINavigator::FindMostLikelySpace
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::LocalizePosToSpace(AINavigator *this,vec3_t *param_1,vec3_t *param_2)
+void __thiscall
+AINavigator::LocalizePosToSpace(AINavigator *this,vec3_t *worldPos,vec3_t *outLocalPos)
 
 {
   undefined1 auStackY_78 [32];
@@ -464,7 +464,7 @@ void __thiscall AINavigator::LocalizePosToSpace(AINavigator *this,vec3_t *param_
   }
   local_48._0_8_ = 0;
   local_48._8_8_ = 0x3f80000000000000;
-  Nav_SpaceConvertWorldToLocal(this->m_pSpace,param_1,&local_48,param_2,&local_38);
+  Nav_SpaceConvertWorldToLocal(this->m_pSpace,worldPos,&local_48,outLocalPos,&local_38);
   return;
 }
 
@@ -488,7 +488,8 @@ void __thiscall AINavigator::LocalizePosToSpace(AINavigator *this,vec3_t *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::WorldifyPosFromSpace(AINavigator *this,vec3_t *param_1,vec3_t *param_2)
+void __thiscall
+AINavigator::WorldifyPosFromSpace(AINavigator *this,vec3_t *localPos,vec3_t *outWorldPos)
 
 {
   undefined1 auStackY_78 [32];
@@ -504,7 +505,7 @@ void __thiscall AINavigator::WorldifyPosFromSpace(AINavigator *this,vec3_t *para
   }
   local_48._0_8_ = 0;
   local_48._8_8_ = 0x3f80000000000000;
-  Nav_SpaceConvertLocalToWorld(this->m_pSpace,param_1,&local_48,param_2,&local_38);
+  Nav_SpaceConvertLocalToWorld(this->m_pSpace,localPos,&local_48,outWorldPos,&local_38);
   return;
 }
 
@@ -551,7 +552,7 @@ bool __thiscall AINavigator::IsStraightLineToGoal(AINavigator *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AINavigator::IsStraightLineReachable(AINavigator *this,vec3_t *param_1,vec3_t *param_2)
+AINavigator::IsStraightLineReachable(AINavigator *this,vec3_t *startPos,vec3_t *endPos)
 
 {
   return false;
@@ -575,12 +576,12 @@ AINavigator::IsStraightLineReachable(AINavigator *this,vec3_t *param_1,vec3_t *p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::GetCurPos(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::GetCurPos(AINavigator *this,vec3_t *outCurPos)
 
 {
-  param_1->v[0] = (this->m_CurSnappedPos).v[0];
-  param_1->v[1] = (this->m_CurSnappedPos).v[1];
-  param_1->v[2] = (this->m_CurSnappedPos).v[2];
+  outCurPos->v[0] = (this->m_CurSnappedPos).v[0];
+  outCurPos->v[1] = (this->m_CurSnappedPos).v[1];
+  outCurPos->v[2] = (this->m_CurSnappedPos).v[2];
   return;
 }
 
@@ -602,12 +603,12 @@ void __thiscall AINavigator::GetCurPos(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::GetGoalPos(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::GetGoalPos(AINavigator *this,vec3_t *outGoalPos)
 
 {
-  param_1->v[0] = (this->m_SnappedGoalPos).v[0];
-  param_1->v[1] = (this->m_SnappedGoalPos).v[1];
-  param_1->v[2] = (this->m_SnappedGoalPos).v[2];
+  outGoalPos->v[0] = (this->m_SnappedGoalPos).v[0];
+  outGoalPos->v[1] = (this->m_SnappedGoalPos).v[1];
+  outGoalPos->v[2] = (this->m_SnappedGoalPos).v[2];
   return;
 }
 
@@ -629,12 +630,12 @@ void __thiscall AINavigator::GetGoalPos(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::GetRequestedGoalPos(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::GetRequestedGoalPos(AINavigator *this,vec3_t *outRequestedGoalPos)
 
 {
-  param_1->v[0] = (this->m_RequestedGoalPos).v[0];
-  param_1->v[1] = (this->m_RequestedGoalPos).v[1];
-  param_1->v[2] = (this->m_RequestedGoalPos).v[2];
+  outRequestedGoalPos->v[0] = (this->m_RequestedGoalPos).v[0];
+  outRequestedGoalPos->v[1] = (this->m_RequestedGoalPos).v[1];
+  outRequestedGoalPos->v[2] = (this->m_RequestedGoalPos).v[2];
   return;
 }
 
@@ -656,7 +657,7 @@ void __thiscall AINavigator::GetRequestedGoalPos(AINavigator *this,vec3_t *param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::GetSnappedPathStartPos(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::GetSnappedPathStartPos(AINavigator *this,vec3_t *outStartPos)
 
 {
   if (this->m_bPathRequested == false) {
@@ -664,7 +665,7 @@ void __thiscall AINavigator::GetSnappedPathStartPos(AINavigator *this,vec3_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"( m_bPathRequested )","%s");
   }
-  WorldifyPosFromSpace(this,&this->m_LocalSnappedPathStartPos,param_1);
+  WorldifyPosFromSpace(this,&this->m_LocalSnappedPathStartPos,outStartPos);
   return;
 }
 
@@ -770,7 +771,7 @@ void __thiscall AINavigator::PathSuppressed(AINavigator *this)
 
 {
   (**(code **)(this->_padding_ + 0x1f0))();
-  this->m_TimeOfLastPathSuppressed = level.time;
+  this->m_TimeOfLastPathSuppressed = ::level.time;
   return;
 }
 
@@ -820,14 +821,14 @@ bool __thiscall AINavigator::IsAtGoalPos(AINavigator *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator::IsGoalPosWithin(AINavigator *this,float param_1)
+bool __thiscall AINavigator::IsGoalPosWithin(AINavigator *this,float radius)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1 < 0.0) {
+  if (radius < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"( radius >= 0.f )","%s");
@@ -835,7 +836,7 @@ bool __thiscall AINavigator::IsGoalPosWithin(AINavigator *this,float param_1)
   fVar1 = (this->m_LocalSnappedGoalPos).v[0] - (this->m_LocalCurSnappedPos).v[0];
   fVar2 = (this->m_LocalSnappedGoalPos).v[1] - (this->m_LocalCurSnappedPos).v[1];
   fVar3 = (this->m_LocalSnappedGoalPos).v[2] - (this->m_LocalCurSnappedPos).v[2];
-  return fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= param_1 * param_1;
+  return fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= radius * radius;
 }
 
 
@@ -856,7 +857,7 @@ bool __thiscall AINavigator::IsGoalPosWithin(AINavigator *this,float param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::DrawPath(AINavigator *this,int param_1)
+void __thiscall AINavigator::DrawPath(AINavigator *this,int mode)
 
 {
   return;
@@ -882,7 +883,7 @@ void __thiscall AINavigator::DrawPath(AINavigator *this,int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AINavigator::IsStraightLineReachable(AINavigator *this,vec3_t *param_1)
+bool __thiscall AINavigator::IsStraightLineReachable(AINavigator *this,vec3_t *endPos)
 
 {
   undefined1 uVar1;
@@ -892,7 +893,7 @@ bool __thiscall AINavigator::IsStraightLineReachable(AINavigator *this,vec3_t *p
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   (**(code **)(this->_padding_ + 0x10))(this,local_28);
-  uVar1 = (**(code **)(this->_padding_ + 0x128))(this,local_28,param_1);
+  uVar1 = (**(code **)(this->_padding_ + 0x128))(this,local_28,endPos);
   return (bool)uVar1;
 }
 
@@ -1049,21 +1050,21 @@ bool __thiscall AINavigator::ShouldPathOutOfBounds(AINavigator *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AINavigator::BadPathNotify(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::BadPathNotify(AINavigator *this,vec3_t *goalPos)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
   if (this->m_pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x116,
                        ASSERT_TYPE_ASSERT,"( m_pEnt )","%s");
   }
-  vtos(param_1);
+  vtos(goalPos);
   vtos(&(this->m_pEnt->r).currentOrigin);
   Com_Printf(0x12,"%sAI (entity %d, origin %s) couldn\'t find path to goal %s. Time: %d\n");
-  psVar1 = ScriptContext_Server();
-  Scr_AddVector(psVar1,param_1->v);
+  scrContext = ScriptContext_Server();
+  Scr_AddVector(scrContext,goalPos->v);
   GScr_Notify(this->m_pEnt,scr_const.bad_path,1);
   return;
 }
@@ -1088,7 +1089,7 @@ void __thiscall AINavigator::BadPathNotify(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AINavigator::Teleport(AINavigator *this,vec3_t *param_1)
+void __thiscall AINavigator::Teleport(AINavigator *this,vec3_t *curPos)
 
 {
   undefined8 uVar1;
@@ -1106,7 +1107,7 @@ void __thiscall AINavigator::Teleport(AINavigator *this,vec3_t *param_1)
   }
   local_48._0_8_ = 0;
   local_48._8_8_ = 0x3f80000000000000;
-  Nav_SpaceConvertWorldToLocal(this->m_pSpace,param_1,&local_48,&local_58,&local_38);
+  Nav_SpaceConvertWorldToLocal(this->m_pSpace,curPos,&local_48,&local_58,&local_38);
   (this->m_LocalCurSnappedPos).v[0] = local_58.v[0];
   (this->m_LocalCurSnappedPos).v[1] = local_58.v[1];
   (this->m_LocalCurSnappedPos).v[2] = local_58.v[2];
@@ -1130,7 +1131,7 @@ void __thiscall AINavigator::Teleport(AINavigator *this,vec3_t *param_1)
   (this->m_SnappedGoalPos).v[0] = (this->m_CurSnappedPos).v[0];
   (this->m_SnappedGoalPos).v[1] = (this->m_CurSnappedPos).v[1];
   (this->m_SnappedGoalPos).v[2] = (this->m_CurSnappedPos).v[2];
-  uVar1 = (**(code **)(this->_padding_ + 0x50))(this,param_1,this->m_Layer,0);
+  uVar1 = (**(code **)(this->_padding_ + 0x50))(this,curPos,this->m_Layer,0);
   (**(code **)(this->_padding_ + 0x48))(this,uVar1);
   (**(code **)(this->_padding_ + 0x1f0))(this);
   return;
@@ -1154,18 +1155,18 @@ void __thiscall AINavigator::Teleport(AINavigator *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_FreeNavigator(AINavigator *param_1)
+void __cdecl Nav_FreeNavigator(AINavigator *pNav)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  bfx::LinkHandle::Release(&param_1->m_hLink);
+  bfx::LinkHandle::Release(&pNav->m_hLink);
                     /* WARNING: Could not recover jumptable at 0x000140fb445d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)param_1->_padding_)(param_1);
+  (**(code **)pNav->_padding_)(pNav);
   return;
 }
 
@@ -1187,15 +1188,15 @@ void __cdecl Nav_FreeNavigator(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-AINavLayer __cdecl Nav_GetLayer(AINavigator *param_1)
+AINavLayer __cdecl Nav_GetLayer(AINavigator *pNav)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  return param_1->m_Layer;
+  return pNav->m_Layer;
 }
 
 
@@ -1203,7 +1204,7 @@ AINavLayer __cdecl Nav_GetLayer(AINavigator *param_1)
 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-AINavLayer __cdecl Nav_GetLayerForUnitType(int param_1)
+AINavLayer __cdecl Nav_GetLayerForUnitType(int unitType)
 
 {
   return NAV_LAYER_DOG;
@@ -1227,17 +1228,17 @@ AINavLayer __cdecl Nav_GetLayerForUnitType(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_SetLayer(AINavigator *param_1,AINavLayer param_2)
+void __cdecl Nav_SetLayer(AINavigator *pNav,AINavLayer layer)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb5dfe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x40))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x40))(pNav,layer);
   return;
 }
 
@@ -1246,7 +1247,7 @@ void __cdecl Nav_SetLayer(AINavigator *param_1,AINavLayer param_2)
 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-AINavLayer __cdecl Nav_GetLayerForSpecies(int param_1)
+AINavLayer __cdecl Nav_GetLayerForSpecies(int species)
 
 {
   return NAV_LAYER_DOG;
@@ -1255,7 +1256,7 @@ AINavLayer __cdecl Nav_GetLayerForSpecies(int param_1)
 
 // 140FB4700  Nav_GetLinkUsageForSpecies  (game/ai_navigator.cpp:348)
 
-uint __cdecl Nav_GetLinkUsageForSpecies(int param_1)
+uint __cdecl Nav_GetLinkUsageForSpecies(int species)
 
 {
   return 1;
@@ -1279,27 +1280,27 @@ uint __cdecl Nav_GetLinkUsageForSpecies(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_SetLinkUsageFlagsForUnitType(AINavigator *param_1,int param_2)
+void __cdecl Nav_SetLinkUsageFlagsForUnitType(AINavigator *pNav,int unitType)
 
 {
   uint uVar1;
   
-  if (6 < (uint)param_2) {
+  if (6 < (uint)unitType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(unsigned)( unitType ) < (unsigned)( MAX_AI_UNITTYPES )",
                        "unitType doesn\'t index MAX_AI_UNITTYPES\n\t%i not in [0, %i)");
   }
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  uVar1 = (**(code **)(param_1->_padding_ + 0x58))(param_1);
+  uVar1 = (**(code **)(pNav->_padding_ + 0x58))(pNav);
                     /* WARNING: Could not recover jumptable at 0x000140fb5f93. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x60))
-            (param_1,uVar1 & 0xffffff00 | s_UnitTypeToLinkFlagMap[param_2]);
+  (**(code **)(pNav->_padding_ + 0x60))(pNav,uVar1 & 0xffffff00 | s_UnitTypeToLinkFlagMap[unitType])
+  ;
   return;
 }
 
@@ -1321,17 +1322,17 @@ void __cdecl Nav_SetLinkUsageFlagsForUnitType(AINavigator *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_SetLinkUsageFlags(AINavigator *param_1,uint param_2)
+void __cdecl Nav_SetLinkUsageFlags(AINavigator *pNav,uint flags)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb5e7e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x60))(pNav,flags);
   return;
 }
 
@@ -1353,19 +1354,19 @@ void __cdecl Nav_SetLinkUsageFlags(AINavigator *param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-uint __cdecl Nav_GetLinkUsageFlags(AINavigator *param_1)
+uint __cdecl Nav_GetLinkUsageFlags(AINavigator *pNav)
 
 {
   uint uVar1;
   
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x181,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb46e1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(param_1->_padding_ + 0x58))(param_1);
+  uVar1 = (**(code **)(pNav->_padding_ + 0x58))(pNav);
   return uVar1;
 }
 
@@ -1387,25 +1388,25 @@ uint __cdecl Nav_GetLinkUsageFlags(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_SetObstacleBlockageFlags(AINavigator *param_1,uint param_2)
+void __cdecl Nav_SetObstacleBlockageFlags(AINavigator *pNav,uint flags)
 
 {
   code *UNRECOVERED_JUMPTABLE;
   bool bVar1;
   
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  UNRECOVERED_JUMPTABLE = *(code **)(param_1->_padding_ + 0x70);
+  UNRECOVERED_JUMPTABLE = *(code **)(pNav->_padding_ + 0x70);
   if (bVar1) {
-    param_2 = param_2 | 1;
+    flags = flags | 1;
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb6053. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*UNRECOVERED_JUMPTABLE)(param_1,param_2,UNRECOVERED_JUMPTABLE);
+  (*UNRECOVERED_JUMPTABLE)(pNav,flags,UNRECOVERED_JUMPTABLE);
   return;
 }
 
@@ -1427,17 +1428,17 @@ void __cdecl Nav_SetObstacleBlockageFlags(AINavigator *param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_SetPenaltyTableMode(AINavigator *param_1,PenaltyTableMode param_2)
+void __cdecl Nav_SetPenaltyTableMode(AINavigator *pNav,PenaltyTableMode mode)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x198,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb60de. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x78))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x78))(pNav,mode);
   return;
 }
 
@@ -1459,17 +1460,17 @@ void __cdecl Nav_SetPenaltyTableMode(AINavigator *param_1,PenaltyTableMode param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_ClearPenaltyTable(AINavigator *param_1)
+void __cdecl Nav_ClearPenaltyTable(AINavigator *pNav)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1a0,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4361. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x80))(param_1);
+  (**(code **)(pNav->_padding_ + 0x80))(pNav);
   return;
 }
 
@@ -1491,22 +1492,22 @@ void __cdecl Nav_ClearPenaltyTable(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_SetPenaltyTableValue(AINavigator *param_1,uint param_2,int param_3)
+void __cdecl Nav_SetPenaltyTableValue(AINavigator *pNav,uint index,int value)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  if ((param_3 & 0xffU) != param_3) {
+  if ((value & 0xffU) != value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"( (value & 0xff) == value )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb61b1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,param_2,param_3 & 0xff);
+  (**(code **)(pNav->_padding_ + 0x88))(pNav,index,value & 0xff);
   return;
 }
 
@@ -1528,17 +1529,17 @@ void __cdecl Nav_SetPenaltyTableValue(AINavigator *param_1,uint param_2,int para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_SetPos(AINavigator *param_1,vec3_t *param_2)
+void __cdecl Nav_SetPos(AINavigator *pNav,vec3_t *curPos)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb6250. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 8))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 8))(pNav,curPos);
   return;
 }
 
@@ -1560,17 +1561,17 @@ void __cdecl Nav_SetPos(AINavigator *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_GetPos(AINavigator *param_1,vec3_t *param_2)
+void __cdecl Nav_GetPos(AINavigator *pNav,vec3_t *outCurPos)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1b8,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4b20. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x10))(pNav,outCurPos);
   return;
 }
 
@@ -1610,8 +1611,8 @@ void __cdecl Nav_PreUpdateNavigators(void)
   bool bVar1;
   bool bVar2;
   nav_space_s *pnVar3;
-  vec3_t *pvVar4;
-  longlong lVar5;
+  vec3_t *outWorldPos;
+  longlong lVar4;
   
   bVar2 = false;
   bVar1 = false;
@@ -1623,25 +1624,28 @@ void __cdecl Nav_PreUpdateNavigators(void)
                        "( level.maxSentients ) <= ( ( sizeof( *array_counter( s_Navigators2D ) ) + 0 ) )"
                        ,"level.maxSentients <= ARRAY_COUNT( s_Navigators2D )\n\t%i, %i");
   }
-  lVar5 = (longlong)(int)level.maxSentients;
+  lVar4 = (longlong)(int)level.maxSentients;
   if (0 < (int)level.maxSentients) {
-    pvVar4 = (vec3_t *)&s_Navigators2D[0].field_0x30;
+    outWorldPos = (vec3_t *)&s_Navigators2D[0].field_0x30;
     do {
-      if (*(char *)((longlong)pvVar4 + 0x7c) != '\0') {
-        if (*(nav_space_s **)((longlong)pvVar4 + -0x20) != pnVar3) {
-          AINavigator::WorldifyPosFromSpace((AINavigator *)&pvVar4[-4]._s_1,pvVar4 + 3,pvVar4);
-          AINavigator::WorldifyPosFromSpace((AINavigator *)&pvVar4[-4]._s_1,pvVar4 + 1,pvVar4 + -2);
-          AINavigator::WorldifyPosFromSpace((AINavigator *)&pvVar4[-4]._s_1,pvVar4 + 2,pvVar4 + -1);
+      if (*(char *)((longlong)outWorldPos + 0x7c) != '\0') {
+        if (*(nav_space_s **)((longlong)outWorldPos + -0x20) != pnVar3) {
+          AINavigator::WorldifyPosFromSpace
+                    ((AINavigator *)&outWorldPos[-4]._s_1,outWorldPos + 3,outWorldPos);
+          AINavigator::WorldifyPosFromSpace
+                    ((AINavigator *)&outWorldPos[-4]._s_1,outWorldPos + 1,outWorldPos + -2);
+          AINavigator::WorldifyPosFromSpace
+                    ((AINavigator *)&outWorldPos[-4]._s_1,outWorldPos + 2,outWorldPos + -1);
         }
-        if ((*(char *)(*(longlong *)((longlong)pvVar4 + -0x28) + 0xfc) != '\0') &&
-           (bVar1 = bVar2, 0 < *(int *)(*(longlong *)((longlong)pvVar4 + -0x28) + 0x1b8))) {
+        if ((*(char *)(*(longlong *)((longlong)outWorldPos + -0x28) + 0xfc) != '\0') &&
+           (bVar1 = bVar2, 0 < *(int *)(*(longlong *)((longlong)outWorldPos + -0x28) + 0x1b8))) {
           bVar2 = true;
           bVar1 = true;
         }
       }
-      pvVar4 = (vec3_t *)((longlong)pvVar4 + 0x5c0);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      outWorldPos = (vec3_t *)((longlong)outWorldPos + 0x5c0);
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
     if ((bVar1) && (pnVar3->numResources == 0)) {
       Com_PrintWarning(0x12,
                        "No navmesh data found in default space.  This will assert eventually.  Add some navmesh to your ground!\n"
@@ -1670,49 +1674,49 @@ void __cdecl Nav_PreUpdateNavigators(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_MoveNavigatorToSpace(AINavigator *param_1,nav_space_s *param_2)
+void __cdecl Nav_MoveNavigatorToSpace(AINavigator *pNav,nav_space_s *pSpace)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1c6,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb54e0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x48))(pNav,pSpace);
   return;
 }
 
 
 // 140FB4280  Nav_ClearNavigatorsFromSpace  (game/ai_navigator.cpp:460)
 
-void __cdecl Nav_ClearNavigatorsFromSpace(nav_space_s *param_1,nav_space_s *param_2)
+void __cdecl Nav_ClearNavigatorsFromSpace(nav_space_s *pOldSpace,nav_space_s *pNewSpace)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pOldSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"( pOldSpace )","%s");
   }
-  AINavigator2D::ClearNavigatorsFromSpace(param_1,param_2);
-  AINavigator3D::ClearNavigatorsFromSpace(param_1,param_2);
+  AINavigator2D::ClearNavigatorsFromSpace(pOldSpace,pNewSpace);
+  AINavigator3D::ClearNavigatorsFromSpace(pOldSpace,pNewSpace);
   return;
 }
 
 
 // 140FB63B0  Nav_TransferNavigatorsToSpace  (game/ai_navigator.cpp:469)
 
-void __cdecl Nav_TransferNavigatorsToSpace(nav_space_s *param_1)
+void __cdecl Nav_TransferNavigatorsToSpace(nav_space_s *pNewSpace)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pNewSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"( pNewSpace )","%s");
   }
-  AINavigator2D::TransferNavigatorsToSpace(param_1);
-  AINavigator3D::TransferNavigatorsToSpace(param_1);
+  AINavigator2D::TransferNavigatorsToSpace(pNewSpace);
+  AINavigator3D::TransferNavigatorsToSpace(pNewSpace);
   return;
 }
 
@@ -1736,7 +1740,7 @@ void __cdecl Nav_TransferNavigatorsToSpace(nav_space_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_Teleport(AINavigator *param_1,vec3_t *param_2)
+void __cdecl Nav_Teleport(AINavigator *pNav,vec3_t *newPos)
 
 {
   AINavigator2D *this;
@@ -1751,24 +1755,22 @@ void __cdecl Nav_Teleport(AINavigator *param_1,vec3_t *param_2)
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
   bfx::AreaHandle::AreaHandle(&local_30);
-  this = (AINavigator2D *)(**(code **)(param_1->_padding_ + 0x250))(param_1);
+  this = (AINavigator2D *)(**(code **)(pNav->_padding_ + 0x250))(pNav);
   if (this == (AINavigator2D *)0x0) {
-    local_20.v[0] = param_2->v[0];
-    local_20.v[1] = param_2->v[1];
-    local_20.v[2] = param_2->v[2];
-    pnVar1 = (nav_space_s *)
-             (**(code **)(param_1->_padding_ + 0x50))(param_1,param_2,param_1->m_Layer,0);
+    local_20.v[0] = newPos->v[0];
+    local_20.v[1] = newPos->v[1];
+    local_20.v[2] = newPos->v[2];
+    pnVar1 = (nav_space_s *)(**(code **)(pNav->_padding_ + 0x50))(pNav,newPos,pNav->m_Layer,0);
   }
   else {
     bfx::AreaHandle::AreaHandle(&local_48);
-    pnVar1 = AINavigator2D::GetClosestVerticalPosInMostLikelySpace(this,param_2,&local_20,&local_48)
-    ;
+    pnVar1 = AINavigator2D::GetClosestVerticalPosInMostLikelySpace(this,newPos,&local_20,&local_48);
     bfx::AreaHandle::~AreaHandle(&local_48);
   }
-  if (pnVar1 != param_1->m_pSpace) {
-    (**(code **)(param_1->_padding_ + 0x48))(param_1,pnVar1);
+  if (pnVar1 != pNav->m_pSpace) {
+    (**(code **)(pNav->_padding_ + 0x48))(pNav,pnVar1);
   }
-  (**(code **)(param_1->_padding_ + 8))(param_1,&local_20);
+  (**(code **)(pNav->_padding_ + 8))(pNav,&local_20);
   bfx::AreaHandle::~AreaHandle(&local_30);
   return;
 }
@@ -1791,19 +1793,19 @@ void __cdecl Nav_Teleport(AINavigator *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_SetGoalPos(AINavigator *param_1,vec3_t *param_2,float param_3)
+bool __cdecl Nav_SetGoalPos(AINavigator *pNav,vec3_t *goalPos,float minDistFromCurGoal)
 
 {
   undefined1 uVar1;
   
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb5d80. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(param_1->_padding_ + 0x20))(param_1,param_2);
+  uVar1 = (**(code **)(pNav->_padding_ + 0x20))(pNav,goalPos);
   return (bool)uVar1;
 }
 
@@ -1825,17 +1827,17 @@ bool __cdecl Nav_SetGoalPos(AINavigator *param_1,vec3_t *param_2,float param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_GetGoalPos(AINavigator *param_1,vec3_t *param_2)
+void __cdecl Nav_GetGoalPos(AINavigator *pNav,vec3_t *outGoalPos)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb45e0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x28))(pNav,outGoalPos);
   return;
 }
 
@@ -1857,17 +1859,17 @@ void __cdecl Nav_GetGoalPos(AINavigator *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_GetRequestedGoalPos(AINavigator *param_1,vec3_t *param_2)
+void __cdecl Nav_GetRequestedGoalPos(AINavigator *pNav,vec3_t *outRequestedGoalPos)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4de0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,param_2);
+  (**(code **)(pNav->_padding_ + 0x30))(pNav,outRequestedGoalPos);
   return;
 }
 
@@ -1889,17 +1891,17 @@ void __cdecl Nav_GetRequestedGoalPos(AINavigator *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_ClearGoalPos(AINavigator *param_1)
+void __cdecl Nav_ClearGoalPos(AINavigator *pNav)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4261. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x1f8))(param_1);
+  (**(code **)(pNav->_padding_ + 0x1f8))(pNav);
   return;
 }
 
@@ -1921,7 +1923,7 @@ void __cdecl Nav_ClearGoalPos(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_IsAtGoal(AINavigator *param_1,float param_2)
+bool __cdecl Nav_IsAtGoal(AINavigator *pNav,float radius)
 
 {
   undefined1 uVar1;
@@ -1929,15 +1931,15 @@ bool __cdecl Nav_IsAtGoal(AINavigator *param_1,float param_2)
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
-  if (param_1 == (AINavigator *)0x0) {
+  auVar2._0_4_ = radius;
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x218,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4ee5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(param_1->_padding_ + 0x110))(param_1,auVar2._0_8_);
+  uVar1 = (**(code **)(pNav->_padding_ + 0x110))(pNav,auVar2._0_8_);
   return (bool)uVar1;
 }
 
@@ -1959,19 +1961,19 @@ bool __cdecl Nav_IsAtGoal(AINavigator *param_1,float param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_HasPath(AINavigator *param_1)
+bool __cdecl Nav_HasPath(AINavigator *pNav)
 
 {
   undefined1 uVar1;
   
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x21f,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4e51. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  uVar1 = (**(code **)(pNav->_padding_ + 0x90))(pNav);
   return (bool)uVar1;
 }
 
@@ -1995,7 +1997,7 @@ bool __cdecl Nav_HasPath(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_GetLookaheadDir(AINavigator *param_1,vec3_t *param_2)
+void __cdecl Nav_GetLookaheadDir(AINavigator *pNav,vec3_t *outLookaheadDir)
 
 {
   undefined1 auVar1 [16];
@@ -2017,36 +2019,36 @@ void __cdecl Nav_GetLookaheadDir(AINavigator *param_1,vec3_t *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
   bfx::AreaHandle::AreaHandle(&local_54);
   bfx::LinkHandle::LinkHandle(&local_44);
-  cVar2 = (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  cVar2 = (**(code **)(pNav->_padding_ + 0x90))(pNav);
   if (cVar2 == '\0') {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
+    *(undefined8 *)outLookaheadDir = 0;
+    outLookaheadDir->v[2] = 0.0;
   }
   else {
-    cVar2 = (**(code **)(param_1->_padding_ + 0x1d0))(param_1);
+    cVar2 = (**(code **)(pNav->_padding_ + 0x1d0))(pNav);
     if (cVar2 == '\0') {
-      cVar2 = (**(code **)(param_1->_padding_ + 0x90))(param_1);
+      cVar2 = (**(code **)(pNav->_padding_ + 0x90))(pNav);
       if (cVar2 == '\0') {
-        (**(code **)(param_1->_padding_ + 0x1b0))(param_1,&local_88);
+        (**(code **)(pNav->_padding_ + 0x1b0))(pNav,&local_88);
       }
       else {
-        (**(code **)(param_1->_padding_ + 0x1a0))(param_1,0x41c00000,1,&local_68);
+        (**(code **)(pNav->_padding_ + 0x1a0))(pNav,0x41c00000,1,&local_68);
         local_88 = local_68;
         local_84 = local_64;
         local_80 = local_60;
       }
     }
     else {
-      (**(code **)(param_1->_padding_ + 0x30))(param_1,&local_88);
+      (**(code **)(pNav->_padding_ + 0x30))(pNav,&local_88);
     }
-    (**(code **)(param_1->_padding_ + 0x10))(param_1,&local_78);
+    (**(code **)(pNav->_padding_ + 0x10))(pNav,&local_78);
     local_78 = local_88 - local_78;
     local_74 = local_84 - local_74;
     local_70 = local_80 - local_70;
@@ -2054,9 +2056,9 @@ void __cdecl Nav_GetLookaheadDir(AINavigator *param_1,vec3_t *param_2)
     auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar3 = 1.0 / auVar1._0_4_;
-    param_2->v[0] = local_78 * fVar3;
-    param_2->v[1] = local_74 * fVar3;
-    param_2->v[2] = local_70 * fVar3;
+    outLookaheadDir->v[0] = local_78 * fVar3;
+    outLookaheadDir->v[1] = local_74 * fVar3;
+    outLookaheadDir->v[2] = local_70 * fVar3;
   }
   bfx::LinkHandle::~LinkHandle(&local_44);
   bfx::AreaHandle::~AreaHandle(&local_54);
@@ -2083,7 +2085,7 @@ void __cdecl Nav_GetLookaheadDir(AINavigator *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __cdecl Nav_GetDistToNextCorner(AINavigator *param_1)
+float __cdecl Nav_GetDistToNextCorner(AINavigator *pNav)
 
 {
   undefined1 auStackY_68 [32];
@@ -2096,13 +2098,13 @@ float __cdecl Nav_GetDistToNextCorner(AINavigator *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x246,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  (**(code **)(param_1->_padding_ + 0x1b0))(param_1,&local_28);
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,&local_38);
+  (**(code **)(pNav->_padding_ + 0x1b0))(pNav,&local_28);
+  (**(code **)(pNav->_padding_ + 0x10))(pNav,&local_38);
   return SQRT((local_34 - local_24) * (local_34 - local_24) +
               (local_38 - local_28) * (local_38 - local_28) +
               (local_30 - local_20) * (local_30 - local_20));
@@ -2126,19 +2128,19 @@ float __cdecl Nav_GetDistToNextCorner(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_IsStraightLineToGoal(AINavigator *param_1)
+bool __cdecl Nav_IsStraightLineToGoal(AINavigator *pNav)
 
 {
   undefined1 uVar1;
   
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb5461. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(param_1->_padding_ + 0x118))(param_1);
+  uVar1 = (**(code **)(pNav->_padding_ + 0x118))(pNav);
   return (bool)uVar1;
 }
 
@@ -2160,19 +2162,19 @@ bool __cdecl Nav_IsStraightLineToGoal(AINavigator *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __cdecl Nav_GetPathDistToGoal(AINavigator *param_1)
+float __cdecl Nav_GetPathDistToGoal(AINavigator *pNav)
 
 {
   float fVar1;
   
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb4aa1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = (float)(**(code **)(param_1->_padding_ + 200))(param_1);
+  fVar1 = (float)(**(code **)(pNav->_padding_ + 200))(pNav);
   return fVar1;
 }
 
@@ -2195,8 +2197,8 @@ float __cdecl Nav_GetPathDistToGoal(AINavigator *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __cdecl
-Nav_GetPosAlongPath(AINavigator *param_1,float param_2,bool param_3,
-                   nav_posAlongPathResults_t *param_4)
+Nav_GetPosAlongPath(AINavigator *pNav,float dist,bool bStopAtLink,
+                   nav_posAlongPathResults_t *pResults)
 
 {
   char cVar1;
@@ -2206,22 +2208,23 @@ Nav_GetPosAlongPath(AINavigator *param_1,float param_2,bool param_3,
   ulonglong in_stack_ffffffffffffffd8;
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = dist;
   auVar3 = ZEXT1664(auVar2._0_16_);
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  if (param_4 == (nav_posAlongPathResults_t *)0x0) {
+  if (pResults == (nav_posAlongPathResults_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"( pResults )","%s");
   }
-  cVar1 = (**(code **)(param_1->_padding_ + 0x90))(param_1,auVar2._0_8_);
+  cVar1 = (**(code **)(pNav->_padding_ + 0x90))(pNav,auVar2._0_8_);
   if (cVar1 != '\0') {
-    (**(code **)(param_1->_padding_ + 0x1a0))
-              (param_1,auVar3._0_8_,param_3,param_4,in_stack_ffffffffffffffd8 & 0xffffffffffffff00);
+    (**(code **)(pNav->_padding_ + 0x1a0))
+              (pNav,auVar3._0_8_,bStopAtLink,pResults,in_stack_ffffffffffffffd8 & 0xffffffffffffff00
+              );
   }
   return cVar1 != '\0';
 }
@@ -2246,7 +2249,7 @@ Nav_GetPosAlongPath(AINavigator *param_1,float param_2,bool param_3,
 
 bool __cdecl
 Nav_GetPosAlongPathWithArea
-          (AINavigator *param_1,float param_2,bool param_3,nav_posAlongPathResults_t *param_4)
+          (AINavigator *pNav,float dist,bool bStopAtLink,nav_posAlongPathResults_t *pResults)
 
 {
   char cVar1;
@@ -2255,21 +2258,21 @@ Nav_GetPosAlongPathWithArea
   undefined1 auVar3 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = dist;
   auVar3 = ZEXT1664(auVar2._0_16_);
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x26d,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  if (param_4 == (nav_posAlongPathResults_t *)0x0) {
+  if (pResults == (nav_posAlongPathResults_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x26e,
                        ASSERT_TYPE_ASSERT,"( pResults )","%s");
   }
-  cVar1 = (**(code **)(param_1->_padding_ + 0x90))(param_1,auVar2._0_8_);
+  cVar1 = (**(code **)(pNav->_padding_ + 0x90))(pNav,auVar2._0_8_);
   if (cVar1 != '\0') {
-    (**(code **)(param_1->_padding_ + 0x1a0))(param_1,auVar3._0_8_,param_3,param_4,1);
+    (**(code **)(pNav->_padding_ + 0x1a0))(pNav,auVar3._0_8_,bStopAtLink,pResults,1);
   }
   return cVar1 != '\0';
 }
@@ -2293,7 +2296,8 @@ Nav_GetPosAlongPathWithArea
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 int __cdecl
-Nav_CalculateNextNCorners(AINavigator *param_1,int param_2,nav_cornerdata_t *param_3,float param_4)
+Nav_CalculateNextNCorners
+          (AINavigator *pNav,int maxCorners,nav_cornerdata_t *corners,float pathDistThreshold)
 
 {
   int iVar1;
@@ -2301,13 +2305,13 @@ Nav_CalculateNextNCorners(AINavigator *param_1,int param_2,nav_cornerdata_t *par
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  if (param_1 == (AINavigator *)0x0) {
+  auVar2._0_4_ = pathDistThreshold;
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x279,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  iVar1 = (**(code **)(param_1->_padding_ + 0x1a8))(param_1,param_3,param_2,auVar2._0_8_,1);
+  iVar1 = (**(code **)(pNav->_padding_ + 0x1a8))(pNav,corners,maxCorners,auVar2._0_8_,1);
   return iVar1;
 }
 
@@ -2331,7 +2335,8 @@ Nav_CalculateNextNCorners(AINavigator *param_1,int param_2,nav_cornerdata_t *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Nav_IsPointNearPath(AINavigator *param_1,vec3_t *param_2,float param_3,float param_4)
+bool __cdecl
+Nav_IsPointNearPath(AINavigator *pNav,vec3_t *point,float maxDistFromPath,float maxDistDownPath)
 
 {
   float fVar1;
@@ -2362,10 +2367,10 @@ bool __cdecl Nav_IsPointNearPath(AINavigator *param_1,vec3_t *param_2,float para
   ulonglong local_c8;
   
   auVar17._4_60_ = in_register_000012c4;
-  auVar17._0_4_ = param_4;
+  auVar17._0_4_ = maxDistDownPath;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_2a8;
   auVar17 = ZEXT1664(auVar17._0_16_);
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
@@ -2373,30 +2378,31 @@ bool __cdecl Nav_IsPointNearPath(AINavigator *param_1,vec3_t *param_2,float para
   _eh_vector_constructor_iterator_
             (&local_258,0x28,10,nav_cornerdata_t::nav_cornerdata_t,
              nav_cornerdata_t::~nav_cornerdata_t);
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNav == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x279,
                        ASSERT_TYPE_ASSERT,"( pNav )","%s");
   }
-  iVar11 = (**(code **)(param_1->_padding_ + 0x1a8))(param_1,&local_258,10,auVar17._0_8_);
+  iVar11 = (**(code **)(pNav->_padding_ + 0x1a8))(pNav,&local_258,10,auVar17._0_8_);
   if (iVar11 == 0) {
-    (**(code **)(param_1->_padding_ + 0x1b0))(param_1,&local_258);
+    (**(code **)(pNav->_padding_ + 0x1b0))(pNav,&local_258);
     iVar11 = 1;
   }
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,&local_268);
+  (**(code **)(pNav->_padding_ + 0x10))(pNav,&local_268);
   if (iVar11 == 1) {
     if ((local_254 - local_264) * (local_254 - local_264) +
         (local_258 - local_268) * (local_258 - local_268) +
         (local_250[0] - local_260) * (local_250[0] - local_260) < 1.0) {
-      bVar14 = (param_2->v[1] - local_264) * (param_2->v[1] - local_264) +
-               (param_2->v[0] - local_268) * (param_2->v[0] - local_268) +
-               (param_2->v[2] - local_260) * (param_2->v[2] - local_260) < param_3 * param_3;
+      bVar14 = (point->v[1] - local_264) * (point->v[1] - local_264) +
+               (point->v[0] - local_268) * (point->v[0] - local_268) +
+               (point->v[2] - local_260) * (point->v[2] - local_260) <
+               maxDistFromPath * maxDistFromPath;
       goto LAB_140fb5289;
     }
 LAB_140fb5122:
-    fVar1 = param_2->v[0];
-    fVar2 = param_2->v[1];
-    fVar3 = param_2->v[2];
+    fVar1 = point->v[0];
+    fVar2 = point->v[1];
+    fVar3 = point->v[2];
     lVar12 = 0;
     pfVar13 = local_250;
     fVar8 = local_268;
@@ -2417,12 +2423,12 @@ LAB_140fb5122:
       fVar6 = fVar15 * fVar6;
       fVar15 = fVar15 * fVar7;
       if ((fVar6 * (fVar2 - local_264) + fVar5 * (fVar1 - local_268) + fVar15 * (fVar3 - local_260)
-           <= param_3) &&
+           <= maxDistFromPath) &&
          (((fVar7 = fVar6 * (fVar2 - fVar9) + fVar5 * (fVar1 - fVar8) + fVar15 * (fVar3 - fVar10),
-           0.0 <= fVar7 || (-param_3 <= fVar7)) &&
+           0.0 <= fVar7 || (-maxDistFromPath <= fVar7)) &&
           (fVar8 = fVar1 - (fVar5 * fVar7 + fVar8), fVar9 = fVar2 - (fVar6 * fVar7 + fVar9),
           fVar10 = fVar3 - (fVar15 * fVar7 + fVar10),
-          fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10 < param_3 * param_3)))) {
+          fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10 < maxDistFromPath * maxDistFromPath)))) {
         bVar14 = true;
         goto LAB_140fb5289;
       }
@@ -2493,12 +2499,12 @@ void __thiscall AINavigator::WorldChanged(AINavigator *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AITask * __cdecl Nav_ReEvalPathTask_Get(int param_1)
+AITask * __cdecl Nav_ReEvalPathTask_Get(int entNum)
 
 {
   ai_common_t *paVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2509,19 +2515,19 @@ AITask * __cdecl Nav_ReEvalPathTask_Get(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x2cb,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( entNum ) )","%s");
   }
-  paVar1 = AI_GetAICommon(g_entities + param_1);
+  paVar1 = AI_GetAICommon(g_entities + entNum);
   if (paVar1 == (ai_common_t *)0x0) {
     return (AITask *)0x0;
   }
@@ -2564,15 +2570,15 @@ AITask * __cdecl Nav_ReEvalPathTask_Get(int param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl Nav_ReEvalPathTask_Update(AITask *param_1)
+bool __cdecl Nav_ReEvalPathTask_Update(AITask *pTask)
 
 {
   uint uVar1;
   char cVar2;
   int iVar3;
   ai_common_t *paVar4;
-  ai_agent_t *paVar5;
-  gentity_s *pgVar6;
+  ai_agent_t *pAI;
+  gentity_s *pEnt;
   undefined1 auStackY_b8 [32];
   AIActorInterface local_78;
   AIAgentInterface local_58;
@@ -2581,12 +2587,12 @@ bool __cdecl Nav_ReEvalPathTask_Update(AITask *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (AITask *)0x0) {
+  if (pTask == (AITask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"( pTask )","%s");
   }
-  uVar1 = param_1->entNum;
+  uVar1 = pTask->entNum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -2604,8 +2610,8 @@ bool __cdecl Nav_ReEvalPathTask_Update(AITask *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( pTask->entNum ) )","%s");
     }
-    pgVar6 = g_entities + param_1->entNum;
-    if ((pgVar6->health < 1) || (paVar4 = AI_GetAICommon(pgVar6), paVar4 == (ai_common_t *)0x0)) {
+    pEnt = g_entities + pTask->entNum;
+    if ((pEnt->health < 1) || (paVar4 = AI_GetAICommon(pEnt), paVar4 == (ai_common_t *)0x0)) {
       return false;
     }
     if (paVar4->pNavigator == (AINavigator *)0x0) {
@@ -2627,16 +2633,16 @@ bool __cdecl Nav_ReEvalPathTask_Update(AITask *param_1)
       AIAgentInterface::AIAgentInterface(&local_58);
       local_58._padding_ = (longlong)&AINewAgentInterface::_vftable_;
       local_38 = (AIActorInterface *)0x0;
-      if ((pgVar6->agent != (gagent_s *)0x0) &&
-         (iVar3 = SV_Agent_IsScripted((int)(pgVar6->s).number), iVar3 != 0)) {
-        paVar5 = AIAgentInterface::GetScriptedAgentInfo(pgVar6);
-        if (paVar5 == (ai_agent_t *)0x0) {
+      if ((pEnt->agent != (gagent_s *)0x0) &&
+         (iVar3 = SV_Agent_IsScripted((int)(pEnt->s).number), iVar3 != 0)) {
+        pAI = AIAgentInterface::GetScriptedAgentInfo(pEnt);
+        if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                              ASSERT_TYPE_ASSERT,"( pInfo )","%s");
         }
-        if (paVar5->_padding_ != 0) {
-          AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_58,paVar5);
+        if (pAI->_padding_ != 0) {
+          AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_58,pAI);
           local_38 = (AIActorInterface *)&local_58;
           AIScriptedInterface::PathChangeNotify((AIScriptedInterface *)local_38,&local_28);
           return true;
@@ -2645,9 +2651,9 @@ bool __cdecl Nav_ReEvalPathTask_Update(AITask *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                            ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
       }
-      if (pgVar6->actor != (actor_s *)0x0) {
-        if (pgVar6->actor->_padding_ != 0) {
-          AIActorInterface::SetActor(&local_78,pgVar6->actor);
+      if (pEnt->actor != (actor_s *)0x0) {
+        if (pEnt->actor->_padding_ != 0) {
+          AIActorInterface::SetActor(&local_78,pEnt->actor);
           local_38 = &local_78;
           AIScriptedInterface::PathChangeNotify((AIScriptedInterface *)local_38,&local_28);
           return true;
@@ -2727,7 +2733,7 @@ bool __thiscall AINavigator::DoPathReeval(AINavigator *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Nav_ClearCachedData(nav_space_s *param_1)
+void __cdecl Nav_ClearCachedData(nav_space_s *pSpace)
 
 {
   AINavigator2D *pAVar1;
@@ -2738,7 +2744,7 @@ void __cdecl Nav_ClearCachedData(nav_space_s *param_1)
     if (0 < (int)level.maxSentients) {
       pAVar1 = s_Navigators2D;
       do {
-        if ((pAVar1->field_0xac != '\0') && (*(nav_space_s **)&pAVar1->field_0x10 == param_1)) {
+        if ((pAVar1->field_0xac != '\0') && (*(nav_space_s **)&pAVar1->field_0x10 == pSpace)) {
           (**(code **)(*(longlong *)pAVar1 + 0xa0))(pAVar1);
         }
         pAVar1 = pAVar1 + 1;
@@ -2839,17 +2845,17 @@ void __cdecl Nav_VerifyNavigatorShutdown(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_DrawPath(AINavigator *param_1,int param_2)
+void __cdecl Nav_DrawPath(AINavigator *pNavigator,int mode)
 
 {
-  if (param_1 == (AINavigator *)0x0) {
+  if (pNavigator == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x329,
                        ASSERT_TYPE_ASSERT,"( pNavigator )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fb43de. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x270))(param_1,param_2);
+  (**(code **)(pNavigator->_padding_ + 0x270))(pNavigator,mode);
   return;
 }
 
@@ -2871,21 +2877,21 @@ void __cdecl Nav_DrawPath(AINavigator *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Nav_WriteNavigator(MemoryFile *param_1,AINavigator *param_2)
+void __cdecl Nav_WriteNavigator(MemoryFile *memFile,AINavigator *pNav)
 
 {
   undefined1 uVar1;
   undefined4 local_res10 [6];
   
-  local_res10[0]._0_1_ = param_2 != (AINavigator *)0x0;
-  MemFile_WriteData(param_1,1,local_res10);
-  if (param_2 != (AINavigator *)0x0) {
-    uVar1 = (**(code **)(param_2->_padding_ + 0x248))(param_2);
+  local_res10[0]._0_1_ = pNav != (AINavigator *)0x0;
+  MemFile_WriteData(memFile,1,local_res10);
+  if (pNav != (AINavigator *)0x0) {
+    uVar1 = (**(code **)(pNav->_padding_ + 0x248))(pNav);
     local_res10[0] = CONCAT31(local_res10[0]._1_3_,uVar1);
-    MemFile_WriteData(param_1,1,local_res10);
-    local_res10[0] = (**(code **)(param_2->_padding_ + 0x268))(param_2);
-    MemFile_WriteData(param_1,4,local_res10);
-    (**(code **)(param_2->_padding_ + 0x260))(param_2,param_1);
+    MemFile_WriteData(memFile,1,local_res10);
+    local_res10[0] = (**(code **)(pNav->_padding_ + 0x268))(pNav);
+    MemFile_WriteData(memFile,4,local_res10);
+    (**(code **)(pNav->_padding_ + 0x260))(pNav,memFile);
   }
   return;
 }
@@ -2908,7 +2914,7 @@ void __cdecl Nav_WriteNavigator(MemoryFile *param_1,AINavigator *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-AINavigator * __cdecl Nav_ReadNavigator(MemoryFile *param_1,AINavigator *param_2)
+AINavigator * __cdecl Nav_ReadNavigator(MemoryFile *memFile,AINavigator *pNav)
 
 {
   AINavigator3D *pAVar1;
@@ -2916,22 +2922,22 @@ AINavigator * __cdecl Nav_ReadNavigator(MemoryFile *param_1,AINavigator *param_2
   char local_res10 [8];
   int local_res18 [4];
   
-  if (param_2 != (AINavigator *)0x0) {
+  if (pNav != (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_navigator.cpp",0x342,
                        ASSERT_TYPE_ASSERT,"( !pNav )","%s");
   }
-  MemFile_ReadData(param_1,1,local_res10);
+  MemFile_ReadData(memFile,1,local_res10);
   if (local_res10[0] == '\0') {
     return (AINavigator *)0x0;
   }
-  MemFile_ReadData(param_1,1,local_res10);
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,1,local_res10);
+  MemFile_ReadData(memFile,4,local_res18);
   if (local_res10[0] != '\0') {
-    pAVar1 = AINavigator3D::ReadNavigator(param_1,local_res18[0]);
+    pAVar1 = AINavigator3D::ReadNavigator(memFile,local_res18[0]);
     return (AINavigator *)pAVar1;
   }
-  pAVar2 = AINavigator2D::ReadNavigator(param_1,local_res18[0]);
+  pAVar2 = AINavigator2D::ReadNavigator(memFile,local_res18[0]);
   return (AINavigator *)pAVar2;
 }
 

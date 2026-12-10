@@ -6,11 +6,11 @@
 
 bdRegulations * __thiscall
 bdRegulations::bdRegulations
-          (bdRegulations *this,bdRemoteTaskManager *param_1,bdLobbyService *param_2)
+          (bdRegulations *this,bdRemoteTaskManager *remoteTaskManager,bdLobbyService *lobbyService)
 
 {
-  this->m_remoteTaskManager = param_1;
-  this->m_lobbyService = param_2;
+  this->m_remoteTaskManager = remoteTaskManager;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -21,15 +21,15 @@ bdRegulations::bdRegulations
 
 bdReference<bdRemoteTask> __thiscall
 bdRegulations::getRegulations
-          (bdRegulations *this,bdFetchRegulationsRequest *param_1,
-          bdFetchRegulationsResponse *param_2)
+          (bdRegulations *this,bdFetchRegulationsRequest *request,
+          bdFetchRegulationsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -39,15 +39,15 @@ bdRegulations::getRegulations
 
 bdReference<bdRemoteTask> __thiscall
 bdRegulations::setUserRegulationPreference
-          (bdRegulations *this,bdSetUserRegulationPreferenceRequest *param_1,
-          bdSetUserRegulationPreferenceResponse *param_2)
+          (bdRegulations *this,bdSetUserRegulationPreferenceRequest *request,
+          bdSetUserRegulationPreferenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -57,15 +57,15 @@ bdRegulations::setUserRegulationPreference
 
 bdReference<bdRemoteTask> __thiscall
 bdRegulations::getUserRegulationPreference
-          (bdRegulations *this,bdGetUserRegulationPreferenceRequest *param_1,
-          bdGetUserRegulationPreferenceResponse *param_2)
+          (bdRegulations *this,bdGetUserRegulationPreferenceRequest *request,
+          bdGetUserRegulationPreferenceResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -75,8 +75,8 @@ bdRegulations::getUserRegulationPreference
 
 bdReference<bdRemoteTask> __thiscall
 bdRegulations::startTask
-          (bdRegulations *this,uchar param_1,bdStructBufferSerializable *param_2,
-          bdStructBufferSerializable *param_3)
+          (bdRegulations *this,uchar taskID,bdStructBufferSerializable *request,
+          bdStructBufferSerializable *response)
 
 {
   longlong *plVar1;
@@ -88,7 +88,7 @@ bdRegulations::startTask
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,local_res10,0xc5,(uchar)param_2,param_3,
+                    (this->m_remoteTaskManager,local_res10,0xc5,(uchar)request,response,
                      in_stack_00000028,this->m_lobbyService);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdRegulations",
@@ -96,7 +96,7 @@ bdRegulations::startTask
                  ,"bdRegulations::startTask",0x3d,"Failed to start bdRegulations task: %d: Error %i"
                 );
   }
-  ((bdRemoteTask *)CONCAT71(in_register_00000011,param_1))->_padding_ =
+  ((bdRemoteTask *)CONCAT71(in_register_00000011,taskID))->_padding_ =
        (longlong)local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -111,7 +111,7 @@ bdRegulations::startTask
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,taskID);
 }
 
 

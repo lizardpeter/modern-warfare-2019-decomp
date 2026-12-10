@@ -5,19 +5,18 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-silk_find_LPC_FLP(silk_encoder_state *param_1,short *param_2,float *param_3,float param_4)
+void __cdecl silk_find_LPC_FLP(silk_encoder_state *psEncC,short *NLSF_Q15,float *x,float minInvGain)
 
 {
   int iVar1;
   double dVar2;
   int iVar3;
-  int iVar4;
+  int subfr_length;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  double dVar7;
+  double dVar6;
+  undefined1 auVar7 [64];
   undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
   undefined1 auStackY_758 [32];
   float local_728 [16];
   float local_6e8 [16];
@@ -26,41 +25,42 @@ silk_find_LPC_FLP(silk_encoder_state *param_1,short *param_2,float *param_3,floa
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_758;
-  iVar3 = param_1->nb_subfr;
-  iVar1 = param_1->predictLPCOrder;
-  iVar4 = param_1->subfr_length + iVar1;
-  (param_1->indices).NLSFInterpCoef_Q2 = '\x04';
-  fVar5 = silk_burg_modified_FLP(local_6e8,param_3,param_4,iVar4,iVar3,iVar1);
-  if (((param_1->useInterpolatedNLSFs != 0) && (param_1->first_frame_after_reset == 0)) &&
-     (param_1->nb_subfr == 4)) {
-    fVar6 = silk_burg_modified_FLP
-                      (local_728,param_3 + iVar4 * 2,param_4,iVar4,2,param_1->predictLPCOrder);
-    auVar9 = ZEXT464((uint)(fVar5 - fVar6));
-    silk_A2NLSF_FLP(param_2,local_728,param_1->predictLPCOrder);
-    auVar8 = ZEXT464(0x7f7fffff);
+  iVar3 = psEncC->nb_subfr;
+  iVar1 = psEncC->predictLPCOrder;
+  subfr_length = psEncC->subfr_length + iVar1;
+  (psEncC->indices).NLSFInterpCoef_Q2 = '\x04';
+  fVar4 = silk_burg_modified_FLP(local_6e8,x,minInvGain,subfr_length,iVar3,iVar1);
+  if (((psEncC->useInterpolatedNLSFs != 0) && (psEncC->first_frame_after_reset == 0)) &&
+     (psEncC->nb_subfr == 4)) {
+    fVar5 = silk_burg_modified_FLP
+                      (local_728,x + subfr_length * 2,minInvGain,subfr_length,2,
+                       psEncC->predictLPCOrder);
+    auVar8 = ZEXT464((uint)(fVar4 - fVar5));
+    silk_A2NLSF_FLP(NLSF_Q15,local_728,psEncC->predictLPCOrder);
+    auVar7 = ZEXT464(0x7f7fffff);
     iVar3 = 3;
     do {
-      silk_interpolate(local_a8,param_1->prev_NLSFq_Q15,param_2,iVar3,param_1->predictLPCOrder);
-      silk_NLSF2A_FLP(local_728,local_a8,param_1->predictLPCOrder,param_1->arch);
-      silk_LPC_analysis_filter_FLP(local_6a8,local_728,param_3,iVar4 * 2,param_1->predictLPCOrder);
-      iVar1 = param_1->predictLPCOrder;
-      dVar7 = silk_energy_FLP(local_6a8 + (longlong)param_1->predictLPCOrder + (longlong)iVar4,
-                              iVar4 - param_1->predictLPCOrder);
-      dVar2 = silk_energy_FLP(local_6a8 + iVar1,iVar4 - iVar1);
-      fVar5 = (float)(dVar7 + dVar2);
-      if (auVar9._0_4_ <= fVar5) {
-        if (auVar8._0_4_ < fVar5) break;
+      silk_interpolate(local_a8,psEncC->prev_NLSFq_Q15,NLSF_Q15,iVar3,psEncC->predictLPCOrder);
+      silk_NLSF2A_FLP(local_728,local_a8,psEncC->predictLPCOrder,psEncC->arch);
+      silk_LPC_analysis_filter_FLP(local_6a8,local_728,x,subfr_length * 2,psEncC->predictLPCOrder);
+      iVar1 = psEncC->predictLPCOrder;
+      dVar6 = silk_energy_FLP(local_6a8 + (longlong)psEncC->predictLPCOrder + (longlong)subfr_length
+                              ,subfr_length - psEncC->predictLPCOrder);
+      dVar2 = silk_energy_FLP(local_6a8 + iVar1,subfr_length - iVar1);
+      fVar4 = (float)(dVar6 + dVar2);
+      if (auVar8._0_4_ <= fVar4) {
+        if (auVar7._0_4_ < fVar4) break;
       }
       else {
-        auVar9 = ZEXT1664(ZEXT416((uint)fVar5));
-        (param_1->indices).NLSFInterpCoef_Q2 = (char)iVar3;
+        auVar8 = ZEXT1664(ZEXT416((uint)fVar4));
+        (psEncC->indices).NLSFInterpCoef_Q2 = (char)iVar3;
       }
       iVar3 = iVar3 + -1;
-      auVar8 = ZEXT1664(ZEXT416((uint)fVar5));
+      auVar7 = ZEXT1664(ZEXT416((uint)fVar4));
     } while (-1 < iVar3);
   }
-  if ((param_1->indices).NLSFInterpCoef_Q2 == '\x04') {
-    silk_A2NLSF_FLP(param_2,local_6e8,param_1->predictLPCOrder);
+  if ((psEncC->indices).NLSFInterpCoef_Q2 == '\x04') {
+    silk_A2NLSF_FLP(NLSF_Q15,local_6e8,psEncC->predictLPCOrder);
   }
   return;
 }

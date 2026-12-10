@@ -35,7 +35,7 @@ void __thiscall hkSignal2<hknpWorld_*,hkVector4f_const_&>::Slot::~Slot(Slot *thi
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpActionManager * __thiscall
-hknpActionManager::hknpActionManager(hknpActionManager *this,hknpWorld *param_1)
+hknpActionManager::hknpActionManager(hknpActionManager *this,hknpWorld *world)
 
 {
   hknpWorld *phVar1;
@@ -48,7 +48,7 @@ hknpActionManager::hknpActionManager(hknpActionManager *this,hknpWorld *param_1)
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  this->m_world = param_1;
+  this->m_world = world;
   *(undefined8 *)&this->m_actions = 0;
   *(undefined4 *)&(this->m_actions).field_0x8 = 0;
   *(undefined4 *)&(this->m_actions).field_0xc = 0x80000000;
@@ -191,7 +191,7 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
 ::call(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
-       *this,hknpWorld *param_1)
+       *this,hknpWorld *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ebe507. Too many branches */
@@ -209,7 +209,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::call(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
-       *this,hknpWorld *param_1,hknpStepInput *param_2)
+       *this,hknpWorld *p0,hknpStepInput *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ebe517. Too many branches */
@@ -227,7 +227,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::call(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-       *this,hknpWorld *param_1,hkVector4f *param_2)
+       *this,hknpWorld *p0,hkVector4f *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ebe527. Too many branches */
@@ -245,7 +245,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::call(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-       *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+       *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ebe537. Too many branches */
@@ -261,10 +261,10 @@ uint __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
 ::matchMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_c9aa1e09 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_c9aa1e09 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -277,10 +277,10 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::matchMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_a8567268 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_a8567268 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -293,10 +293,10 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::matchMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_6c24ebf6 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_6c24ebf6 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -309,10 +309,10 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::matchMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_6c2c5073 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_6c2c5073 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -325,11 +325,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
 ::subscribe(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
-            *this,hkSignal1<hknpWorld_*> *param_1)
+            *this,hkSignal1<hknpWorld_*> *signal)
 
 {
   subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
-            (param_1,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -340,11 +340,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::subscribe(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
-            *this,hkSignal2<hknpWorld_*,hknpStepInput_const_&> *param_1)
+            *this,hkSignal2<hknpWorld_*,hknpStepInput_const_&> *signal)
 
 {
   subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
-            (param_1,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -355,11 +355,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::subscribe(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            *this,hkSignal2<hknpWorld_*,hkVector4f_const_&> *param_1)
+            *this,hkSignal2<hknpWorld_*,hkVector4f_const_&> *signal)
 
 {
   subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            (param_1,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -370,11 +370,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::subscribe(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *signal)
 
 {
   subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            (param_1,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpActionManagerEx *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -385,11 +385,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
 ::getMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -400,11 +400,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
 ::getMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -415,11 +415,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
 ::getMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -430,11 +430,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::getMethod(MemberSlot<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -476,65 +476,65 @@ MemberSlot<`anonymous_namespace'::hknpActionManagerEx,void_(__cdecl_A0x96837c7f:
 /* WARNING: Removing unreachable block (ram,0x000142ebe1e8) */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hkResult __thiscall hknpActionManager::addAction(hknpActionManager *this,hknpAction *param_1)
+hkResult __thiscall hknpActionManager::addAction(hknpActionManager *this,hknpAction *action)
 
 {
   undefined8 *puVar1;
   int iVar2;
   longlong *plVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  int iVar7;
-  ulonglong uVar8;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  uint uVar5;
+  int iVar6;
+  ulonglong uVar7;
   hknpAction *in_R8;
   
   if (in_R8 != (hknpAction *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)in_R8);
   }
   iVar2 = *(int *)&(this->m_actions).field_0x8;
-  uVar5 = 0;
+  uVar4 = 0;
   if (0 < iVar2) {
     plVar3 = *(longlong **)&this->m_actions;
-    uVar8 = uVar5;
+    uVar7 = uVar4;
     do {
-      iVar7 = (int)uVar8;
+      iVar6 = (int)uVar7;
       if ((hknpAction *)*plVar3 == in_R8) goto LAB_142ebdfb8;
-      uVar8 = (ulonglong)(iVar7 + 1);
-      uVar5 = uVar5 + 1;
+      uVar7 = (ulonglong)(iVar6 + 1);
+      uVar4 = uVar4 + 1;
       plVar3 = plVar3 + 1;
-    } while ((longlong)uVar5 < (longlong)iVar2);
+    } while ((longlong)uVar4 < (longlong)iVar2);
   }
-  iVar7 = -1;
+  iVar6 = -1;
 LAB_142ebdfb8:
   if (in_R8 != (hknpAction *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)in_R8);
   }
-  if (iVar7 == -1) {
+  if (iVar6 == -1) {
     (**(code **)(in_R8->_padding_ + 0x18))();
     hkReferencedObject::addReference((hkReferencedObject *)in_R8);
-    phVar4 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_actions).field_0x8;
-    if (uVar6 == (*(uint *)&(this->m_actions).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_actions,8);
-      uVar6 = *(uint *)&(this->m_actions).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar5 = *(uint *)&(this->m_actions).field_0x8;
+    if (uVar5 == (*(uint *)&(this->m_actions).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_actions,8);
+      uVar5 = *(uint *)&(this->m_actions).field_0x8;
     }
-    puVar1 = (undefined8 *)(*(longlong *)&this->m_actions + (longlong)(int)uVar6 * 8);
+    puVar1 = (undefined8 *)(*(longlong *)&this->m_actions + (longlong)(int)uVar5 * 8);
     if (puVar1 != (undefined8 *)0x0) {
       *puVar1 = in_R8;
       hkReferencedObject::addReference((hkReferencedObject *)in_R8);
-      uVar6 = *(uint *)&(this->m_actions).field_0x8;
+      uVar5 = *(uint *)&(this->m_actions).field_0x8;
     }
-    *(uint *)&(this->m_actions).field_0x8 = uVar6 + 1;
+    *(uint *)&(this->m_actions).field_0x8 = uVar5 + 1;
     hkReferencedObject::removeReference((hkReferencedObject *)in_R8);
     (**(code **)(in_R8->_padding_ + 0x30))();
     hkSignal1<hknpAction_*>::fire((hkSignal1<hknpAction_*> *)&this->m_signals,in_R8);
-    *(undefined4 *)&param_1->_padding_ = 0;
+    *(undefined4 *)&action->_padding_ = 0;
   }
   else {
-    *(undefined4 *)&param_1->_padding_ = 0x80040200;
+    *(undefined4 *)&action->_padding_ = 0x80040200;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)action;
 }
 
 
@@ -542,63 +542,63 @@ LAB_142ebdfb8:
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>
-          (hknpBodyId *param_1,int param_2,int param_3,less<hknpBodyId> param_4)
+          (hknpBodyId *pArr,int d,int h,less<hknpBodyId> cmpLess)
 
 {
   uint uVar1;
-  int iVar2;
-  longlong lVar3;
+  int d_00;
+  longlong lVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
+  ulonglong uVar5;
   ulonglong uVar6;
+  int h_00;
   ulonglong uVar7;
-  int iVar8;
-  ulonglong uVar9;
   
-  uVar9 = (ulonglong)param_2;
-  uVar6 = uVar9;
+  uVar7 = (ulonglong)d;
+  uVar5 = uVar7;
   do {
-    iVar2 = (int)uVar6;
-    uVar6 = uVar6 & 0xffffffff;
-    uVar4 = param_1[(longlong)(iVar2 + param_3) >> 1].m_serialAndIndex & 0xffffff;
-    uVar7 = (longlong)param_3;
-    iVar8 = param_3;
+    d_00 = (int)uVar5;
+    uVar5 = uVar5 & 0xffffffff;
+    uVar3 = pArr[(longlong)(d_00 + h) >> 1].m_serialAndIndex & 0xffffff;
+    uVar6 = (longlong)h;
+    h_00 = h;
     do {
-      uVar5 = (uint)uVar6;
-      uVar1 = param_1[uVar9].m_serialAndIndex;
-      while ((uVar1 & 0xffffff) < uVar4) {
-        lVar3 = uVar9 + 1;
-        uVar9 = uVar9 + 1;
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        uVar1 = param_1[lVar3].m_serialAndIndex;
+      uVar4 = (uint)uVar5;
+      uVar1 = pArr[uVar7].m_serialAndIndex;
+      while ((uVar1 & 0xffffff) < uVar3) {
+        lVar2 = uVar7 + 1;
+        uVar7 = uVar7 + 1;
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        uVar1 = pArr[lVar2].m_serialAndIndex;
       }
-      uVar1 = param_1[uVar7].m_serialAndIndex;
-      while (uVar4 < (uVar1 & 0xffffff)) {
-        lVar3 = uVar7 - 1;
-        uVar7 = uVar7 - 1;
-        iVar8 = iVar8 + -1;
-        uVar1 = param_1[lVar3].m_serialAndIndex;
+      uVar1 = pArr[uVar6].m_serialAndIndex;
+      while (uVar3 < (uVar1 & 0xffffff)) {
+        lVar2 = uVar6 - 1;
+        uVar6 = uVar6 - 1;
+        h_00 = h_00 + -1;
+        uVar1 = pArr[lVar2].m_serialAndIndex;
       }
-      if ((longlong)uVar7 < (longlong)uVar9) break;
-      if (uVar7 != uVar9) {
-        uVar1 = param_1[uVar7].m_serialAndIndex;
-        param_1[uVar7].m_serialAndIndex = param_1[uVar9].m_serialAndIndex;
-        param_1[uVar9].m_serialAndIndex = uVar1;
+      if ((longlong)uVar6 < (longlong)uVar7) break;
+      if (uVar6 != uVar7) {
+        uVar1 = pArr[uVar6].m_serialAndIndex;
+        pArr[uVar6].m_serialAndIndex = pArr[uVar7].m_serialAndIndex;
+        pArr[uVar7].m_serialAndIndex = uVar1;
       }
-      iVar8 = iVar8 + -1;
-      uVar7 = uVar7 - 1;
-      uVar5 = uVar5 + 1;
-      uVar6 = (ulonglong)uVar5;
-      uVar9 = uVar9 + 1;
-    } while ((longlong)uVar9 <= (longlong)uVar7);
-    if (iVar2 < iVar8) {
-      quickSortRecursive<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>(param_1,iVar2,iVar8,param_4);
+      h_00 = h_00 + -1;
+      uVar6 = uVar6 - 1;
+      uVar4 = uVar4 + 1;
+      uVar5 = (ulonglong)uVar4;
+      uVar7 = uVar7 + 1;
+    } while ((longlong)uVar7 <= (longlong)uVar6);
+    if (d_00 < h_00) {
+      quickSortRecursive<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>(pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar5) {
+    if (h <= (int)uVar4) {
       return;
     }
-    uVar6 = (ulonglong)uVar5;
+    uVar5 = (ulonglong)uVar4;
   } while( true );
 }
 
@@ -607,7 +607,7 @@ hkAlgorithm::quickSortRecursive<hknpBodyId,hkAlgorithm::less<hknpBodyId>_>
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hkResult __thiscall hknpActionManager::removeAction(hknpActionManager *this,hknpAction *param_1)
+hkResult __thiscall hknpActionManager::removeAction(hknpActionManager *this,hknpAction *action)
 
 {
   int iVar1;
@@ -639,7 +639,7 @@ LAB_142ebe938:
     hkReferencedObject::removeReference((hkReferencedObject *)in_R8);
   }
   if (iVar5 == -1) {
-    *(undefined4 *)&param_1->_padding_ = 0x80040200;
+    *(undefined4 *)&action->_padding_ = 0x80040200;
   }
   else {
     hkSignal1<hknpAction_*>::fire
@@ -658,9 +658,9 @@ LAB_142ebe938:
       *(undefined8 *)(lVar4 + *(longlong *)&this->m_actions) =
            *(undefined8 *)(*(longlong *)&this->m_actions + -8 + (longlong)iVar1 * 8);
     }
-    *(undefined4 *)&param_1->_padding_ = 0;
+    *(undefined4 *)&action->_padding_ = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)action;
 }
 
 
@@ -668,7 +668,7 @@ LAB_142ebe938:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-bool __thiscall hknpActionManager::isActionAdded(hknpActionManager *this,hknpAction *param_1)
+bool __thiscall hknpActionManager::isActionAdded(hknpActionManager *this,hknpAction *action)
 
 {
   int iVar1;
@@ -677,8 +677,8 @@ bool __thiscall hknpActionManager::isActionAdded(hknpActionManager *this,hknpAct
   int iVar4;
   ulonglong uVar5;
   
-  if (param_1 != (hknpAction *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (action != (hknpAction *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)action);
   }
   iVar1 = *(int *)&(this->m_actions).field_0x8;
   uVar3 = 0;
@@ -687,7 +687,7 @@ bool __thiscall hknpActionManager::isActionAdded(hknpActionManager *this,hknpAct
     uVar5 = uVar3;
     do {
       iVar4 = (int)uVar5;
-      if ((hknpAction *)*plVar2 == param_1) goto LAB_142ebe6fa;
+      if ((hknpAction *)*plVar2 == action) goto LAB_142ebe6fa;
       uVar5 = (ulonglong)(iVar4 + 1);
       uVar3 = uVar3 + 1;
       plVar2 = plVar2 + 1;
@@ -695,8 +695,8 @@ bool __thiscall hknpActionManager::isActionAdded(hknpActionManager *this,hknpAct
   }
   iVar4 = -1;
 LAB_142ebe6fa:
-  if (param_1 != (hknpAction *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (action != (hknpAction *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)action);
   }
   return iVar4 != -1;
 }
@@ -709,8 +709,7 @@ LAB_142ebe6fa:
 Slot * __thiscall
 hkSignal1<hknpWorld_*>::
 subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*)>
-          (hkSignal1<hknpWorld_*> *this,hknpActionManagerEx *param_1,pmf_c9aa1e09 param_2,
-          char *param_3)
+          (hkSignal1<hknpWorld_*> *this,hknpActionManagerEx *object,pmf_c9aa1e09 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -724,14 +723,14 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpActionManagerEx **)&pSVar2->field_0x10 = param_1;
+    *(hknpActionManagerEx **)&pSVar2->field_0x10 = object;
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal1<hknpWorld*___ptr64>::
          MemberSlot<_anon_96837C7F::hknpActionManagerEx,void_(__cdecl__anon_96837C7F::hknpActionManagerEx::*)(hknpWorld*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_c9aa1e09 *)(pSVar2 + 1) = param_2;
+    *(pmf_c9aa1e09 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -745,8 +744,8 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hknpStepInput_const_&>::
 subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpStepInput_const_&)>
-          (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *this,hknpActionManagerEx *param_1,
-          pmf_a8567268 param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hknpStepInput_const_&> *this,hknpActionManagerEx *object,
+          pmf_a8567268 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -760,14 +759,14 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpActionManagerEx **)&pSVar2->field_0x10 = param_1;
+    *(hknpActionManagerEx **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hknpStepInput_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hknpStepInput_const_&>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal2<hknpWorld*___ptr64,hknpStepInput_const&___ptr64>::
          MemberSlot<_anon_96837C7F::hknpActionManagerEx,void_(__cdecl__anon_96837C7F::hknpActionManagerEx::*)(hknpWorld*___ptr64,hknpStepInput_const&___ptr64)___ptr64>
          ::vftable;
-    *(pmf_a8567268 *)(pSVar2 + 1) = param_2;
+    *(pmf_a8567268 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -781,8 +780,8 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
 Slot * __thiscall
 hkSignal2<hknpWorld_*,hkVector4f_const_&>::
 subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hkVector4f_const_&)>
-          (hkSignal2<hknpWorld_*,hkVector4f_const_&> *this,hknpActionManagerEx *param_1,
-          pmf_6c24ebf6 param_2,char *param_3)
+          (hkSignal2<hknpWorld_*,hkVector4f_const_&> *this,hknpActionManagerEx *object,
+          pmf_6c24ebf6 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -796,14 +795,14 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpActionManagerEx **)&pSVar2->field_0x10 = param_1;
+    *(hknpActionManagerEx **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hkVector4f_const_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hkVector4f_const_&>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal2<hknpWorld*___ptr64,hkVector4f_const&___ptr64>::
          MemberSlot<_anon_96837C7F::hknpActionManagerEx,void_(__cdecl__anon_96837C7F::hknpActionManagerEx::*)(hknpWorld*___ptr64,hkVector4f_const&___ptr64)___ptr64>
          ::vftable;
-    *(pmf_6c24ebf6 *)(pSVar2 + 1) = param_2;
+    *(pmf_6c24ebf6 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -817,8 +816,8 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::hknpActionManagerEx::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpActionManagerEx *param_1,
-          pmf_6c2c5073 param_2,char *param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpActionManagerEx *object,
+          pmf_6c2c5073 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -832,14 +831,14 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpActionManagerEx **)&pSVar2->field_0x10 = param_1;
+    *(hknpActionManagerEx **)&pSVar2->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal3<hknpWorld*___ptr64,hknpBodyId_const*___ptr64,int>::
          MemberSlot<_anon_96837C7F::hknpActionManagerEx,void_(__cdecl__anon_96837C7F::hknpActionManagerEx::*)(hknpWorld*___ptr64,hknpBodyId_const*___ptr64,int)___ptr64>
          ::vftable;
-    *(pmf_6c2c5073 *)(pSVar2 + 1) = param_2;
+    *(pmf_6c2c5073 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -851,7 +850,7 @@ subscribe<_anonymous_namespace_::hknpActionManagerEx,void_(__cdecl_A0x96837c7f::
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpActionManager::applyActions(hknpActionManager *this,float param_1)
+void __thiscall hknpActionManager::applyActions(hknpActionManager *this,float deltaTime)
 
 {
   undefined1 *puVar1;
@@ -865,7 +864,7 @@ void __thiscall hknpActionManager::applyActions(hknpActionManager *this,float pa
   undefined1 in_register_00001244 [12];
   undefined1 auVar8 [64];
   
-  auVar8 = ZEXT1664(CONCAT124(in_register_00001244,param_1));
+  auVar8 = ZEXT1664(CONCAT124(in_register_00001244,deltaTime));
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtApplyActions");
@@ -920,17 +919,17 @@ void __thiscall hknpActionManager::applyActions(hknpActionManager *this,float pa
 
 void __thiscall
 _anon_96837C7F::hknpActionManagerEx::onPreCollide
-          (hknpActionManagerEx *this,hknpWorld *param_1,hknpStepInput *param_2)
+          (hknpActionManagerEx *this,hknpWorld *world,hknpStepInput *stepInput)
 
 {
-  hknpActionManager::applyActions((hknpActionManager *)this,param_2->m_deltaTime);
+  hknpActionManager::applyActions((hknpActionManager *)this,stepInput->m_deltaTime);
   return;
 }
 
 
 // 142EBE540  fire  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.hxx:156)
 
-void __thiscall hkSignal1<hknpAction_*>::fire(hkSignal1<hknpAction_*> *this,hknpAction *param_1)
+void __thiscall hkSignal1<hknpAction_*>::fire(hkSignal1<hknpAction_*> *this,hknpAction *p0)
 
 {
   hkSignal1<hknpAction_*> hVar1;
@@ -950,7 +949,7 @@ void __thiscall hkSignal1<hknpAction_*>::fire(hkSignal1<hknpAction_*> *this,hknp
       phVar6 = (hkSignal1<hknpAction_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -973,7 +972,7 @@ void __thiscall hkSignal1<hknpAction_*>::fire(hkSignal1<hknpAction_*> *this,hknp
 
 void __thiscall
 _anon_96837C7F::hknpActionManagerEx::onBodiesDestroyed
-          (hknpActionManagerEx *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (hknpActionManagerEx *this,hknpWorld *__formal,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   uint uVar1;
@@ -981,10 +980,10 @@ _anon_96837C7F::hknpActionManagerEx::onBodiesDestroyed
   byte bVar3;
   uint uVar4;
   
-  if (0 < param_3) {
+  if (0 < numBodyIds) {
     lVar2 = 0;
     do {
-      uVar4 = param_2[lVar2].m_serialAndIndex & 0xffffff;
+      uVar4 = bodyIds[lVar2].m_serialAndIndex & 0xffffff;
       if (uVar4 < *(uint *)&this->field_0x40) {
         bVar3 = (byte)uVar4 & 0x1f;
         uVar1 = *(uint *)(*(longlong *)&this->field_0x30 + (ulonglong)(uVar4 >> 5) * 4);
@@ -994,7 +993,7 @@ _anon_96837C7F::hknpActionManagerEx::onBodiesDestroyed
         }
       }
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_3);
+    } while (lVar2 < numBodyIds);
   }
   return;
 }
@@ -1005,7 +1004,7 @@ _anon_96837C7F::hknpActionManagerEx::onBodiesDestroyed
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-_anon_96837C7F::hknpActionManagerEx::onWorldDestroyed(hknpActionManagerEx *this,hknpWorld *param_1)
+_anon_96837C7F::hknpActionManagerEx::onWorldDestroyed(hknpActionManagerEx *this,hknpWorld *world)
 
 {
   longlong lVar1;
@@ -1028,7 +1027,7 @@ _anon_96837C7F::hknpActionManagerEx::onWorldDestroyed(hknpActionManagerEx *this,
 
 void __thiscall
 _anon_96837C7F::hknpActionManagerEx::onWorldShifted
-          (hknpActionManagerEx *this,hknpWorld *param_1,hkVector4f *param_2)
+          (hknpActionManagerEx *this,hknpWorld *world,hkVector4f *offset)
 
 {
   longlong *plVar1;
@@ -1040,7 +1039,7 @@ _anon_96837C7F::hknpActionManagerEx::onWorldShifted
     lVar3 = 0;
     do {
       plVar1 = *(longlong **)(lVar3 + *(longlong *)&this->field_0x20);
-      (**(code **)(*plVar1 + 0x40))(plVar1,param_2);
+      (**(code **)(*plVar1 + 0x40))(plVar1,offset);
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 8;
     } while (iVar2 < *(int *)&this->field_0x28);

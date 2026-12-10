@@ -357,18 +357,18 @@ hclDefaultViewerColorScheme::hclDefaultViewerColorScheme(hclDefaultViewerColorSc
 
 uint __thiscall
 hclDefaultViewerColorScheme::getSimClothGeometryColor
-          (hclDefaultViewerColorScheme *this,hclSimClothInstance *param_1)
+          (hclDefaultViewerColorScheme *this,hclSimClothInstance *simClothInstance)
 
 {
   hclClothInstance *phVar1;
   int iVar2;
   uint uVar3;
   
-  phVar1 = param_1->m_clothInstance;
+  phVar1 = simClothInstance->m_clothInstance;
   iVar2 = hclSimClothUtils::getSimClothDataIndex
                     (phVar1->m_clothData,
-                     (char *)((ulonglong)(param_1->m_simClothData->m_name).m_stringAndFlag &
-                             0xfffffffffffffffe));
+                     (char *)((ulonglong)(simClothInstance->m_simClothData->m_name).m_stringAndFlag
+                             & 0xfffffffffffffffe));
   if (iVar2 < 0) {
     return this->m_simClothGeometryColor;
   }

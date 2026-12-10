@@ -22,8 +22,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
@@ -37,17 +37,17 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
   
   uStack_48 = 0x141a5efb7;
   local_58 = __security_cookie ^ (ulonglong)auStack_11e8;
-  local_11c0 = param_5;
-  local_11c8 = param_6;
+  local_11c0 = <args_2>;
+  local_11c8 = <args_3>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,param_3,param_4), bVar1)) &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
         ((bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1 &&
-         ((bVar1 = DLog_String(&local_11b8,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_String(&local_11b8,param_9,param_10,false), bVar1)))))) &&
+         ((bVar1 = DLog_String(&local_11b8,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_String(&local_11b8,<args_6>,<args_7>,false), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -64,8 +64,8 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
@@ -79,17 +79,17 @@ DLog_RecordEvent<char_const_*,int,char_const_*,char_const_*,char_const_*,char_co
   
   uStack_48 = 0x141a5f167;
   local_58 = __security_cookie ^ (ulonglong)auStack_11e8;
-  local_11c0 = param_5;
-  local_11c8 = param_6;
+  local_11c0 = <args_2>;
+  local_11c8 = <args_3>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,param_3,param_4), bVar1)) &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
         ((bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1 &&
-         ((bVar1 = DLog_String(&local_11b8,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_String(&local_11b8,param_9,param_10,false), bVar1)))))) &&
+         ((bVar1 = DLog_String(&local_11b8,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_String(&local_11b8,<args_6>,<args_7>,false), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -102,19 +102,19 @@ DLog_RecordEvent<char_const_*,int,char_const_*,char_const_*,char_const_*,char_co
 
 bool __cdecl
 DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9)
+          (DLogContext *context,char *name,int value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
           return true;
         }
@@ -129,25 +129,25 @@ DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>
+          ,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-        (bVar1 = DLog_String(param_1,param_9,param_10,false), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+        (bVar1 = DLog_String(context,<args_6>,<args_7>,false), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -155,69 +155,69 @@ DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,
 
 // 141A5F890  Dvar_GetBool_Internal  (universal/dvar.h:619)
 
-bool __cdecl Dvar_GetBool_Internal(dvar_t *param_1)
+bool __cdecl Dvar_GetBool_Internal(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  return (param_1->current).enabled;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).enabled;
 }
 
 
 // 141A5F300  I_tclamp<unsigned_char>  (<external>/workspace/iw8/shared/codware/core/core_vector.h:772)
 
-uchar __cdecl I_tclamp<unsigned_char>(uchar param_1,uchar param_2,uchar param_3)
+uchar __cdecl I_tclamp<unsigned_char>(uchar val,uchar min,uchar max)
 
 {
-  if (param_3 < param_2) {
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x305,
                        ASSERT_TYPE_SANITY,"( min <= max )","%s");
   }
-  if (param_3 < param_1) {
-    param_1 = param_3;
+  if (max < val) {
+    val = max;
   }
-  if (param_1 < param_2) {
-    param_1 = param_2;
+  if (val < min) {
+    val = min;
   }
-  return param_1;
+  return val;
 }
 
 
 // 141A5F3B0  I_tclamp<short>  (<external>/workspace/iw8/shared/codware/core/core_vector.h:772)
 
-short __cdecl I_tclamp<short>(short param_1,short param_2,short param_3)
+short __cdecl I_tclamp<short>(short val,short min,short max)
 
 {
-  if (param_3 < param_2) {
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x305,
                        ASSERT_TYPE_SANITY,"( min <= max )","%s");
   }
-  if (param_3 < param_1) {
-    param_1 = param_3;
+  if (max < val) {
+    val = max;
   }
-  if (param_1 < param_2) {
-    param_1 = param_2;
+  if (val < min) {
+    val = min;
   }
-  return param_1;
+  return val;
 }
 
 
 // 141A66920  GamerProfile_ListProfileArgsToConsole  (client/gamerprofile.cpp:1119)
 
-void __cdecl GamerProfile_ListProfileArgsToConsole(int param_1)
+void __cdecl GamerProfile_ListProfileArgsToConsole(int channel)
 
 {
   longlong lVar1;
   
   lVar1 = 0x8a;
   do {
-    Com_Printf(param_1,"  %s\n");
+    Com_Printf(channel,"  %s\n");
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   return;
@@ -226,55 +226,55 @@ void __cdecl GamerProfile_ListProfileArgsToConsole(int param_1)
 
 // 141A64DB0  GamerProfile_GetProfileSettings  (client/gamerprofile.cpp:1128)
 
-GamerSettingState * __cdecl GamerProfile_GetProfileSettings(int param_1)
+GamerSettingState * __cdecl GamerProfile_GetProfileSettings(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x469,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  return s_gamerSettings + param_1;
+  return s_gamerSettings + controllerIndex;
 }
 
 
 // 141A667A0  GamerProfile_IsProfileLoggedIn  (client/gamerprofile.cpp:1135)
 
-bool __cdecl GamerProfile_IsProfileLoggedIn(int param_1)
+bool __cdecl GamerProfile_IsProfileLoggedIn(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x470,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  return s_gamerSettings[param_1].isProfileLoggedIn;
+  return s_gamerSettings[controllerIndex].isProfileLoggedIn;
 }
 
 
 // 141A6F740  GamerProfile_WasErrorOnRead  (client/gamerprofile.cpp:1142)
 
-bool __cdecl GamerProfile_WasErrorOnRead(int param_1)
+bool __cdecl GamerProfile_WasErrorOnRead(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  return s_gamerSettings[param_1].errorOnRead;
+  return s_gamerSettings[controllerIndex].errorOnRead;
 }
 
 
 // 141A5F9C0  GamerProfile_AwaitingDelete  (client/gamerprofile.cpp:1149)
 
-bool __cdecl GamerProfile_AwaitingDelete(int param_1)
+bool __cdecl GamerProfile_AwaitingDelete(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x47e,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
@@ -286,32 +286,32 @@ bool __cdecl GamerProfile_AwaitingDelete(int param_1)
 
 // 141A62180  GamerProfile_GetDDLContext  (client/gamerprofile.cpp:1159)
 
-DDLContext * __cdecl GamerProfile_GetDDLContext(int param_1,ProfileDDLTypes param_2)
+DDLContext * __cdecl GamerProfile_GetDDLContext(int controllerIndex,ProfileDDLTypes ddlType)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x488,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].ddlContexts + (int)param_2;
+  return s_gamerSettings[controllerIndex].ddlContexts + (int)ddlType;
 }
 
 
 // 141A5F810  DDLAccessCB  (client/gamerprofile.cpp:1166)
 
-void __cdecl DDLAccessCB(DDLContext *param_1,uint param_2,uint param_3,DDLAccessOp param_4)
+void __cdecl DDLAccessCB(DDLContext *ddlContext,uint bitStart,uint bitSize,DDLAccessOp accessOp)
 
 {
-  if (param_4 == DDL_ACCESS_WRITE) {
-    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(param_1,param_2,param_3);
-    if (param_1->userData == (void *)0x0) {
+  if (accessOp == DDL_ACCESS_WRITE) {
+    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(ddlContext,bitStart,bitSize);
+    if (ddlContext->userData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x495,
                          ASSERT_TYPE_ASSERT,"(ddlContext->userData)","%s");
     }
-    *(undefined1 *)param_1->userData = 1;
+    *(undefined1 *)ddlContext->userData = 1;
   }
   return;
 }
@@ -319,47 +319,48 @@ void __cdecl DDLAccessCB(DDLContext *param_1,uint param_2,uint param_3,DDLAccess
 
 // 141A71A80  SetProfileDDLTypeDefaults  (client/gamerprofile.cpp:1181)
 
-void __cdecl SetProfileDDLTypeDefaults(int param_1,ProfileDDLTypes param_2,bool param_3)
+void __cdecl SetProfileDDLTypeDefaults(int controllerIndex,ProfileDDLTypes ddlType,bool forceReset)
 
 {
-  DDLContext *pDVar1;
-  bool bVar2;
-  int iVar3;
-  DDLState *pDVar4;
+  DDLContext *ddlContext;
+  bool bVar1;
+  int iVar2;
+  DDLState *pDVar3;
   undefined1 local_48 [16];
   undefined1 auStack_38 [16];
   DDLState local_28;
   
-  if (param_2 == MLG_SETTINGS) {
+  if (ddlType == MLG_SETTINGS) {
     local_48._0_8_ = ((ulonglong)local_48._0_8_ >> 8 & 0xffffff) << 8;
     local_48._8_4_ = -1;
     auStack_38 = (undefined1  [16])0x0;
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x488,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    pDVar1 = s_gamerSettings[param_1].ddlContexts + 1;
-    pDVar4 = DDL_GetRootState(&local_28,s_gamerSettings[param_1].ddlContexts[1].def);
-    local_48[0] = pDVar4->isValid;
-    local_48._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
-    local_48._4_4_ = pDVar4->offset;
-    local_48._8_4_ = pDVar4->arrayIndex;
-    local_48._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
-    auStack_38._0_8_ = pDVar4->member;
-    auStack_38._8_8_ = pDVar4->ddlDef;
-    bVar2 = DDL_MoveToName((DDLState *)local_48,(DDLState *)local_48,"shoutcaster_hasbeenread");
-    if (bVar2) {
-      iVar3 = DDL_GetInt((DDLState *)local_48,pDVar1);
-      if (((param_3) || (iVar3 == 0)) &&
-         (bVar2 = DDL_ResetContext(s_gamerSettings[param_1].config.mlgSettings,0x400,
-                                   s_gamerSettings[param_1].ddlContexts[1].def,pDVar1,
-                                   s_gamerSettings[param_1].ddlContexts[1].accessCB,
-                                   s_gamerSettings[param_1].ddlContexts[1].userData), bVar2)) {
-        bVar2 = Com_DDL_ReadFromDBText(pDVar1,"mp/mlgsettings.txt");
-        if (bVar2) {
-          DDL_SetInt((DDLState *)local_48,pDVar1,1);
+    ddlContext = s_gamerSettings[controllerIndex].ddlContexts + 1;
+    pDVar3 = DDL_GetRootState(&local_28,s_gamerSettings[controllerIndex].ddlContexts[1].def);
+    local_48[0] = pDVar3->isValid;
+    local_48._1_3_ = *(undefined3 *)&pDVar3->field_0x1;
+    local_48._4_4_ = pDVar3->offset;
+    local_48._8_4_ = pDVar3->arrayIndex;
+    local_48._12_4_ = *(undefined4 *)&pDVar3->field_0xc;
+    auStack_38._0_8_ = pDVar3->member;
+    auStack_38._8_8_ = pDVar3->ddlDef;
+    bVar1 = DDL_MoveToName((DDLState *)local_48,(DDLState *)local_48,"shoutcaster_hasbeenread");
+    if (bVar1) {
+      iVar2 = DDL_GetInt((DDLState *)local_48,ddlContext);
+      if (((forceReset) || (iVar2 == 0)) &&
+         (bVar1 = DDL_ResetContext(s_gamerSettings[controllerIndex].config.mlgSettings,0x400,
+                                   s_gamerSettings[controllerIndex].ddlContexts[1].def,ddlContext,
+                                   s_gamerSettings[controllerIndex].ddlContexts[1].accessCB,
+                                   s_gamerSettings[controllerIndex].ddlContexts[1].userData), bVar1)
+         ) {
+        bVar1 = Com_DDL_ReadFromDBText(ddlContext,"mp/mlgsettings.txt");
+        if (bVar1) {
+          DDL_SetInt((DDLState *)local_48,ddlContext,1);
         }
         else {
           Com_PrintError(0x10,"Failed to set defaults for gamer profile DDL type %i.\n");
@@ -373,74 +374,75 @@ void __cdecl SetProfileDDLTypeDefaults(int param_1,ProfileDDLTypes param_2,bool 
 
 // 141A67040  GamerProfile_MountDDL  (client/gamerprofile.cpp:1218)
 
-bool __cdecl GamerProfile_MountDDL(int param_1,ProfileDDLTypes param_2)
+bool __cdecl GamerProfile_MountDDL(int controllerIndex,ProfileDDLTypes ddlType)
 
 {
-  bool *pbVar1;
-  bool bVar2;
-  longlong lVar3;
-  DDLDef *pDVar4;
-  int iVar5;
-  char *pcVar6;
+  bool *userData;
+  bool bVar1;
+  longlong lVar2;
+  DDLDef *pDVar3;
+  int len;
+  char *fileName;
   
-  if (param_2 == SP_PROGRESSION) {
-    pcVar6 = "ddl/sp/progression.ddl";
-    iVar5 = 0x200;
-    lVar3 = 0x28f;
+  if (ddlType == SP_PROGRESSION) {
+    fileName = "ddl/sp/progression.ddl";
+    len = 0x200;
+    lVar2 = 0x28f;
   }
-  else if (param_2 == MLG_SETTINGS) {
-    pcVar6 = "ddl/mp/mlgsettings.ddl";
-    iVar5 = 0x400;
-    lVar3 = 0x68f;
+  else if (ddlType == MLG_SETTINGS) {
+    fileName = "ddl/mp/mlgsettings.ddl";
+    len = 0x400;
+    lVar2 = 0x68f;
   }
   else {
-    if (param_2 != SP_PROGRESSION_TU1) {
+    if (ddlType != SP_PROGRESSION_TU1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x4de,
                          ASSERT_TYPE_ASSERT,"","Unhandled ProfileDDLType.\n");
     }
-    pcVar6 = "ddl/sp/progressiontu1.ddl";
-    iVar5 = 0x30;
-    lVar3 = 0x65f;
+    fileName = "ddl/sp/progressiontu1.ddl";
+    len = 0x30;
+    lVar2 = 0x65f;
   }
-  pDVar4 = s_ddlDefs[(int)param_2];
-  if (pDVar4 == (DDLDef *)0x0) {
-    pDVar4 = Com_DDL_LoadAsset(pcVar6);
-    s_ddlDefs[(int)param_2] = pDVar4;
-    if (iVar5 < pDVar4->byteSize) {
+  pDVar3 = s_ddlDefs[(int)ddlType];
+  if (pDVar3 == (DDLDef *)0x0) {
+    pDVar3 = Com_DDL_LoadAsset(fileName);
+    s_ddlDefs[(int)ddlType] = pDVar3;
+    if (len < pDVar3->byteSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x4e5,
                          ASSERT_TYPE_ASSERT,"(s_ddlDefs[ddlType]->byteSize <= dataPointerSize)",
                          "%s\n\t%s is of size %d, but the buffer is only size %d");
     }
-    pDVar4 = s_ddlDefs[(int)param_2];
+    pDVar3 = s_ddlDefs[(int)ddlType];
   }
-  pbVar1 = s_gamerSettings[param_1].ddlChanged + (int)param_2;
-  bVar2 = Com_DDL_CreateContext
-                    (&s_gamerSettings[param_1].isProfileLoggedIn + lVar3,iVar5,pDVar4,
-                     s_gamerSettings[param_1].ddlContexts + (int)param_2,DDLAccessCB,pbVar1);
-  *pbVar1 = false;
-  SetProfileDDLTypeDefaults(param_1,param_2,false);
-  return bVar2;
+  userData = s_gamerSettings[controllerIndex].ddlChanged + (int)ddlType;
+  bVar1 = Com_DDL_CreateContext
+                    (&s_gamerSettings[controllerIndex].isProfileLoggedIn + lVar2,len,pDVar3,
+                     s_gamerSettings[controllerIndex].ddlContexts + (int)ddlType,DDLAccessCB,
+                     userData);
+  *userData = false;
+  SetProfileDDLTypeDefaults(controllerIndex,ddlType,false);
+  return bVar1;
 }
 
 
 // 141A60E90  GamerProfile_EnsureMountedDDL  (client/gamerprofile.cpp:1266)
 
-void __cdecl GamerProfile_EnsureMountedDDL(int param_1,ProfileDDLTypes param_2)
+void __cdecl GamerProfile_EnsureMountedDDL(int controllerIndex,ProfileDDLTypes ddlType)
 
 {
   bool bVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x50c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_gamerSettings[param_1].ddlMounted[(int)param_2] == false) {
-    bVar1 = GamerProfile_MountDDL(param_1,param_2);
-    s_gamerSettings[param_1].ddlMounted[(int)param_2] = bVar1;
+  if (s_gamerSettings[controllerIndex].ddlMounted[(int)ddlType] == false) {
+    bVar1 = GamerProfile_MountDDL(controllerIndex,ddlType);
+    s_gamerSettings[controllerIndex].ddlMounted[(int)ddlType] = bVar1;
   }
   return;
 }
@@ -448,17 +450,17 @@ void __cdecl GamerProfile_EnsureMountedDDL(int param_1,ProfileDDLTypes param_2)
 
 // 141A62220  GamerProfile_GetDDLDef  (client/gamerprofile.cpp:1277)
 
-DDLDef * __cdecl GamerProfile_GetDDLDef(int param_1,ProfileDDLTypes param_2)
+DDLDef * __cdecl GamerProfile_GetDDLDef(int controllerIndex,ProfileDDLTypes ddlType)
 
 {
-  GamerProfile_EnsureMountedDDL(param_1,param_2);
-  return s_ddlDefs[(int)param_2];
+  GamerProfile_EnsureMountedDDL(controllerIndex,ddlType);
+  return s_ddlDefs[(int)ddlType];
 }
 
 
 // 141A62250  GamerProfile_GetDDLState  (client/gamerprofile.cpp:1284)
 
-void __cdecl GamerProfile_GetDDLState(DDLState *param_1,int param_2,ProfileDDLTypes param_3)
+void __cdecl GamerProfile_GetDDLState(DDLState *state,int controllerIndex,ProfileDDLTypes ddlType)
 
 {
   DDLMember *pDVar1;
@@ -470,161 +472,161 @@ void __cdecl GamerProfile_GetDDLState(DDLState *param_1,int param_2,ProfileDDLTy
   DDLState *pDVar7;
   DDLState local_28;
   
-  GamerProfile_EnsureMountedDDL(param_2,param_3);
-  GamerProfile_EnsureMountedDDL(param_2,param_3);
-  pDVar7 = DDL_GetRootState(&local_28,s_ddlDefs[(int)param_3]);
+  GamerProfile_EnsureMountedDDL(controllerIndex,ddlType);
+  GamerProfile_EnsureMountedDDL(controllerIndex,ddlType);
+  pDVar7 = DDL_GetRootState(&local_28,s_ddlDefs[(int)ddlType]);
   uVar3 = *(undefined3 *)&pDVar7->field_0x1;
   iVar4 = pDVar7->offset;
   iVar5 = pDVar7->arrayIndex;
   uVar6 = *(undefined4 *)&pDVar7->field_0xc;
   pDVar1 = pDVar7->member;
   pDVar2 = pDVar7->ddlDef;
-  param_1->isValid = pDVar7->isValid;
-  *(undefined3 *)&param_1->field_0x1 = uVar3;
-  param_1->offset = iVar4;
-  param_1->arrayIndex = iVar5;
-  *(undefined4 *)&param_1->field_0xc = uVar6;
-  param_1->member = pDVar1;
-  param_1->ddlDef = pDVar2;
+  state->isValid = pDVar7->isValid;
+  *(undefined3 *)&state->field_0x1 = uVar3;
+  state->offset = iVar4;
+  state->arrayIndex = iVar5;
+  *(undefined4 *)&state->field_0xc = uVar6;
+  state->member = pDVar1;
+  state->ddlDef = pDVar2;
   return;
 }
 
 
 // 141A66520  GamerProfile_IsDDLMounted  (client/gamerprofile.cpp:1291)
 
-bool __cdecl GamerProfile_IsDDLMounted(int param_1,ProfileDDLTypes param_2)
+bool __cdecl GamerProfile_IsDDLMounted(int controllerIndex,ProfileDDLTypes ddlType)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x50c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].ddlMounted[(int)param_2];
+  return s_gamerSettings[controllerIndex].ddlMounted[(int)ddlType];
 }
 
 
 // 141A72120  StoreSettingsToLastSaved  (client/gamerprofile.cpp:1321)
 
-void __cdecl StoreSettingsToLastSaved(int param_1)
+void __cdecl StoreSettingsToLastSaved(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  memcpy(s_gamerSettingsLastSaved + param_1,s_gamerSettings + param_1,0x1f88);
+  memcpy(s_gamerSettingsLastSaved + controllerIndex,s_gamerSettings + controllerIndex,0x1f88);
   return;
 }
 
 
 // 141A5F450  ReadType<unsigned_char>  (client/gamerprofile.cpp:1456)
 
-uchar __cdecl ReadType<unsigned_char>(char **param_1,int *param_2)
+uchar __cdecl ReadType<unsigned_char>(char **buf,int *size)
 
 {
   uchar uVar1;
   
-  if (*param_2 < 1) {
+  if (*size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
   }
-  uVar1 = **param_1;
-  *param_1 = *param_1 + 1;
-  *param_2 = *param_2 + -1;
+  uVar1 = **buf;
+  *buf = *buf + 1;
+  *size = *size + -1;
   return uVar1;
 }
 
 
 // 141A5F500  ReadType<short>  (client/gamerprofile.cpp:1456)
 
-short __cdecl ReadType<short>(char **param_1,int *param_2)
+short __cdecl ReadType<short>(char **buf,int *size)
 
 {
   short sVar1;
   
-  if (*param_2 < 2) {
+  if (*size < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
   }
-  sVar1 = *(short *)*param_1;
-  *param_1 = (char *)((longlong)*param_1 + 2);
-  *param_2 = *param_2 + -2;
+  sVar1 = *(short *)*buf;
+  *buf = (char *)((longlong)*buf + 2);
+  *size = *size + -2;
   return sVar1;
 }
 
 
 // 141A5F5B0  ReadType<int>  (client/gamerprofile.cpp:1456)
 
-int __cdecl ReadType<int>(char **param_1,int *param_2)
+int __cdecl ReadType<int>(char **buf,int *size)
 
 {
   int iVar1;
   
-  if (*param_2 < 4) {
+  if (*size < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
   }
-  iVar1 = *(int *)*param_1;
-  *param_1 = (char *)((longlong)*param_1 + 4);
-  *param_2 = *param_2 + -4;
+  iVar1 = *(int *)*buf;
+  *buf = (char *)((longlong)*buf + 4);
+  *size = *size + -4;
   return iVar1;
 }
 
 
 // 141A5F660  WriteType<unsigned_char>  (client/gamerprofile.cpp:1481)
 
-void __cdecl WriteType<unsigned_char>(char **param_1,int *param_2,uchar param_3)
+void __cdecl WriteType<unsigned_char>(char **buf,int *size,uchar value)
 
 {
-  if (*param_2 < 1) {
+  if (*size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  **param_1 = param_3;
-  *param_1 = *param_1 + 1;
-  *param_2 = *param_2 + -1;
+  **buf = value;
+  *buf = *buf + 1;
+  *size = *size + -1;
   return;
 }
 
 
 // 141A5F6F0  WriteType<short>  (client/gamerprofile.cpp:1481)
 
-void __cdecl WriteType<short>(char **param_1,int *param_2,short param_3)
+void __cdecl WriteType<short>(char **buf,int *size,short value)
 
 {
-  if (*param_2 < 2) {
+  if (*size < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  *(short *)*param_1 = param_3;
-  *param_1 = *param_1 + 2;
-  *param_2 = *param_2 + -2;
+  *(short *)*buf = value;
+  *buf = *buf + 2;
+  *size = *size + -2;
   return;
 }
 
 
 // 141A5F780  WriteType<int>  (client/gamerprofile.cpp:1481)
 
-void __cdecl WriteType<int>(char **param_1,int *param_2,int param_3)
+void __cdecl WriteType<int>(char **buf,int *size,int value)
 
 {
-  if (*param_2 < 4) {
+  if (*size < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  *(int *)*param_1 = param_3;
-  *param_1 = *param_1 + 4;
-  *param_2 = *param_2 + -4;
+  *(int *)*buf = value;
+  *buf = *buf + 4;
+  *size = *size + -4;
   return;
 }
 
@@ -632,7 +634,7 @@ void __cdecl WriteType<int>(char **param_1,int *param_2,int param_3)
 // 141A70900  ReadKeyPairValueAfterIndex  (client/gamerprofile.cpp:1537)
 
 bool __cdecl
-ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *param_3,char *param_4)
+ReadKeyPairValueAfterIndex(char **buf,int *size,GamerSettingKeyPair *kp,char *keyPairsStringBuf)
 
 {
   byte bVar1;
@@ -648,14 +650,14 @@ ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *para
   char *pcVar12;
   longlong lVar8;
   
-  if (param_3 == (GamerSettingKeyPair *)0x0) {
+  if (kp == (GamerSettingKeyPair *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x602,
                        ASSERT_TYPE_ASSERT,"(kp)","%s");
   }
-  bVar1 = ReadType<unsigned_char>(param_1,param_2);
-  param_3->type = bVar1;
-  iVar6 = *param_2;
+  bVar1 = ReadType<unsigned_char>(buf,size);
+  kp->type = bVar1;
+  iVar6 = *size;
   if ((iVar6 == 0) || (bVar1 == 0)) goto LAB_141a709ab;
   if (7 < bVar1) {
     if (bVar1 == 8) {
@@ -669,8 +671,8 @@ ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *para
   }
   switch(bVar1) {
   case 1:
-    uVar3 = ReadType<unsigned_char>(param_1,param_2);
-    (param_3->u).byteVal = uVar3;
+    uVar3 = ReadType<unsigned_char>(buf,size);
+    (kp->u).byteVal = uVar3;
     bVar2 = true;
     break;
   case 2:
@@ -679,20 +681,20 @@ ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
                          ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
     }
-    uVar3 = **param_1;
-    *param_1 = *param_1 + 1;
+    uVar3 = **buf;
+    *buf = *buf + 1;
     bVar2 = true;
-    *param_2 = *param_2 + -1;
-    (param_3->u).byteVal = uVar3;
+    *size = *size + -1;
+    (kp->u).byteVal = uVar3;
     break;
   case 3:
-    sVar4 = ReadType<short>(param_1,param_2);
-    (param_3->u).shortVal = sVar4;
+    sVar4 = ReadType<short>(buf,size);
+    (kp->u).shortVal = sVar4;
     bVar2 = true;
     break;
   case 4:
-    iVar6 = ReadType<int>(param_1,param_2);
-    (param_3->u).intVal = iVar6;
+    iVar6 = ReadType<int>(buf,size);
+    (kp->u).intVal = iVar6;
     bVar2 = true;
     break;
   case 5:
@@ -701,47 +703,47 @@ ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
                          ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
     }
-    iVar6 = *(int *)*param_1;
-    *param_1 = (char *)((longlong)*param_1 + 4);
+    iVar6 = *(int *)*buf;
+    *buf = (char *)((longlong)*buf + 4);
     bVar2 = true;
-    *param_2 = *param_2 + -4;
-    (param_3->u).intVal = iVar6;
+    *size = *size + -4;
+    (kp->u).intVal = iVar6;
     break;
   case 6:
-    sVar4 = ReadType<short>(param_1,param_2);
-    (param_3->u).shortVal = sVar4;
-    sVar5 = ReadType<short>(param_1,param_2);
-    sVar4 = (param_3->u).shortVal;
-    (param_3->u).stringData.maxSize = sVar5;
+    sVar4 = ReadType<short>(buf,size);
+    (kp->u).shortVal = sVar4;
+    sVar5 = ReadType<short>(buf,size);
+    sVar4 = (kp->u).shortVal;
+    (kp->u).stringData.maxSize = sVar5;
     if (((-1 < sVar4) && (0 < sVar5)) && ((int)sVar4 + (int)sVar5 < 0xbe8)) {
-      pcVar12 = param_4 + sVar4;
+      pcVar12 = keyPairsStringBuf + sVar4;
       *pcVar12 = '\0';
-      if (*param_2 != 0) {
-        sVar4 = (param_3->u).stringData.maxSize;
+      if (*size != 0) {
+        sVar4 = (kp->u).stringData.maxSize;
         uVar9 = 0;
         uVar10 = 0;
         uVar11 = uVar9;
         if (0 < sVar4) {
           do {
             uVar10 = (uint)uVar11;
-            if (*param_2 <= (int)uVar10) goto LAB_141a709ab;
-            pcVar12[uVar9] = (*param_1)[uVar9];
-            if ((*param_1)[uVar9] == '\0') break;
+            if (*size <= (int)uVar10) goto LAB_141a709ab;
+            pcVar12[uVar9] = (*buf)[uVar9];
+            if ((*buf)[uVar9] == '\0') break;
             uVar10 = uVar10 + 1;
             uVar9 = uVar9 + 1;
             uVar11 = (ulonglong)uVar10;
           } while ((longlong)uVar9 < (longlong)sVar4);
         }
         if ((int)uVar10 < (int)sVar4) {
-          if (*param_2 <= (int)uVar10) {
+          if (*size <= (int)uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",
                                0x57d,ASSERT_TYPE_SANITY,"( index < *srcSize )","%s");
           }
           if (pcVar12[(int)uVar10] == '\0') {
             pcVar12[(int)uVar10] = '\0';
-            *param_1 = *param_1 + (int)(uVar10 + 1);
-            *param_2 = *param_2 + (-1 - uVar10);
+            *buf = *buf + (int)(uVar10 + 1);
+            *size = *size + (-1 - uVar10);
             lVar7 = -1;
             do {
               lVar8 = lVar7;
@@ -749,7 +751,7 @@ ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *para
             } while (pcVar12[lVar7] != '\0');
             uVar10 = truncate_cast<unsigned_int,unsigned___int64>(lVar8 + 2);
             lVar7 = -1;
-            if (uVar10 <= (uint)(int)(param_3->u).stringData.maxSize) {
+            if (uVar10 <= (uint)(int)(kp->u).stringData.maxSize) {
               return true;
             }
             do {
@@ -771,18 +773,18 @@ ReadKeyPairValueAfterIndex(char **param_1,int *param_2,GamerSettingKeyPair *para
     }
     goto LAB_141a709ab;
   case 7:
-    sVar4 = ReadType<short>(param_1,param_2);
-    (param_3->u).shortVal = sVar4;
-    sVar5 = ReadType<short>(param_1,param_2);
-    sVar4 = (param_3->u).shortVal;
-    (param_3->u).stringData.maxSize = sVar5;
+    sVar4 = ReadType<short>(buf,size);
+    (kp->u).shortVal = sVar4;
+    sVar5 = ReadType<short>(buf,size);
+    sVar4 = (kp->u).shortVal;
+    (kp->u).stringData.maxSize = sVar5;
     if (((-1 < sVar4) && (0 < sVar5)) && ((int)sVar5 + (int)sVar4 < 0xbe8)) {
-      memset(param_4 + sVar4,0,(longlong)sVar5);
-      sVar5 = (param_3->u).stringData.maxSize;
-      if ((int)sVar5 <= *param_2) {
-        memcpy(param_4 + sVar4,*param_1,(longlong)sVar5);
-        *param_1 = *param_1 + sVar5;
-        *param_2 = *param_2 - (int)sVar5;
+      memset(keyPairsStringBuf + sVar4,0,(longlong)sVar5);
+      sVar5 = (kp->u).stringData.maxSize;
+      if ((int)sVar5 <= *size) {
+        memcpy(keyPairsStringBuf + sVar4,*buf,(longlong)sVar5);
+        *buf = *buf + sVar5;
+        *size = *size - (int)sVar5;
         return true;
       }
     }
@@ -800,7 +802,7 @@ LAB_141a709ab:
 
 // 141A6FCA0  GetKeyPairString  (client/gamerprofile.cpp:1612)
 
-char * __cdecl GetKeyPairString(GamerSettingKeyPair *param_1,char *param_2)
+char * __cdecl GetKeyPairString(GamerSettingKeyPair *kp,char *keyPairsStringBuf)
 
 {
   short sVar1;
@@ -810,22 +812,22 @@ char * __cdecl GetKeyPairString(GamerSettingKeyPair *param_1,char *param_2)
   char *pcVar6;
   longlong lVar4;
   
-  if (param_1 == (GamerSettingKeyPair *)0x0) {
+  if (kp == (GamerSettingKeyPair *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x64f,
                        ASSERT_TYPE_ASSERT,"(kp)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (keyPairsStringBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x650,
                        ASSERT_TYPE_ASSERT,"(keyPairsStringBuf)","%s");
   }
-  if (param_1->type == '\x06') {
-    sVar1 = (param_1->u).shortVal;
+  if (kp->type == '\x06') {
+    sVar1 = (kp->u).shortVal;
     if (-1 < sVar1) {
-      sVar2 = (param_1->u).stringData.maxSize;
+      sVar2 = (kp->u).stringData.maxSize;
       if ((0 < sVar2) && ((int)sVar1 + (int)sVar2 < 0xbe8)) {
-        pcVar6 = param_2 + sVar1;
+        pcVar6 = keyPairsStringBuf + sVar1;
         lVar3 = -1;
         do {
           lVar4 = lVar3;
@@ -865,109 +867,109 @@ char * __cdecl GetKeyPairString(GamerSettingKeyPair *param_1,char *param_2)
 // 141A72610  WriteKeyPair  (client/gamerprofile.cpp:1647)
 
 void __cdecl
-WriteKeyPair(char **param_1,int *param_2,GamerSettingKeyPair *param_3,int param_4,char *param_5)
+WriteKeyPair(char **buf,int *size,GamerSettingKeyPair *kp,int keyIndex,char *keyPairsStringBuf)
 
 {
   short sVar1;
   short sVar2;
   short sVar3;
   int iVar4;
-  ulong64 uVar5;
-  char *pcVar6;
+  ulong64 val;
+  char *pcVar5;
   size_t _Size;
   
-  if (param_3 == (GamerSettingKeyPair *)0x0) {
+  if (kp == (GamerSettingKeyPair *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x670,
                        ASSERT_TYPE_ASSERT,"(kp)","%s");
   }
-  if (param_3->type == '\0') {
+  if (kp->type == '\0') {
     return;
   }
-  WriteType<unsigned_char>(param_1,param_2,(uchar)param_4);
-  WriteType<unsigned_char>(param_1,param_2,param_3->type);
-  switch(param_3->type) {
+  WriteType<unsigned_char>(buf,size,(uchar)keyIndex);
+  WriteType<unsigned_char>(buf,size,kp->type);
+  switch(kp->type) {
   case '\x01':
-    WriteType<unsigned_char>(param_1,param_2,(param_3->u).byteVal);
+    WriteType<unsigned_char>(buf,size,(kp->u).byteVal);
     break;
   case '\x02':
-    if (*param_2 < 1) {
+    if (*size < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                          ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
     }
-    **param_1 = (param_3->u).byteVal;
-    *param_1 = *param_1 + 1;
-    *param_2 = *param_2 + -1;
+    **buf = (kp->u).byteVal;
+    *buf = *buf + 1;
+    *size = *size + -1;
     break;
   case '\x03':
-    WriteType<short>(param_1,param_2,(param_3->u).shortVal);
+    WriteType<short>(buf,size,(kp->u).shortVal);
     break;
   case '\x04':
-    WriteType<int>(param_1,param_2,(param_3->u).intVal);
+    WriteType<int>(buf,size,(kp->u).intVal);
     break;
   case '\x05':
-    if (*param_2 < 4) {
+    if (*size < 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                          ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
     }
-    *(KeyPairDataUnion *)*param_1 = param_3->u;
-    *param_1 = *param_1 + 4;
-    *param_2 = *param_2 + -4;
+    *(KeyPairDataUnion *)*buf = kp->u;
+    *buf = *buf + 4;
+    *size = *size + -4;
     break;
   case '\x06':
-    WriteType<short>(param_1,param_2,(param_3->u).shortVal);
-    WriteType<short>(param_1,param_2,(param_3->u).stringData.maxSize);
-    pcVar6 = GetKeyPairString(param_3,param_5);
-    Core_strcpy(*param_1,(longlong)*param_2,pcVar6);
-    uVar5 = 0xffffffffffffffff;
+    WriteType<short>(buf,size,(kp->u).shortVal);
+    WriteType<short>(buf,size,(kp->u).stringData.maxSize);
+    pcVar5 = GetKeyPairString(kp,keyPairsStringBuf);
+    Core_strcpy(*buf,(longlong)*size,pcVar5);
+    val = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while ((*param_1)[uVar5] != '\0');
-    iVar4 = truncate_cast<int,unsigned___int64>(uVar5);
-    *param_1 = *param_1 + (iVar4 + 1);
-    *param_2 = *param_2 + (-1 - iVar4);
+      val = val + 1;
+    } while ((*buf)[val] != '\0');
+    iVar4 = truncate_cast<int,unsigned___int64>(val);
+    *buf = *buf + (iVar4 + 1);
+    *size = *size + (-1 - iVar4);
     break;
   case '\a':
-    WriteType<short>(param_1,param_2,(param_3->u).shortVal);
-    WriteType<short>(param_1,param_2,(param_3->u).stringData.maxSize);
-    sVar1 = (param_3->u).stringData.maxSize;
+    WriteType<short>(buf,size,(kp->u).shortVal);
+    WriteType<short>(buf,size,(kp->u).stringData.maxSize);
+    sVar1 = (kp->u).stringData.maxSize;
     _Size = (size_t)sVar1;
-    if (param_5 == (char *)0x0) {
+    if (keyPairsStringBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x662,
                          ASSERT_TYPE_ASSERT,"(keyPairsStringBuf)","%s");
     }
-    if (param_3->type == '\a') {
-      sVar2 = (param_3->u).shortVal;
-      if (((sVar2 < 0) || (sVar3 = (param_3->u).stringData.maxSize, sVar3 < 1)) ||
+    if (kp->type == '\a') {
+      sVar2 = (kp->u).shortVal;
+      if (((sVar2 < 0) || (sVar3 = (kp->u).stringData.maxSize, sVar3 < 1)) ||
          (0xbe7 < (int)sVar3 + (int)sVar2)) goto LAB_141a72883;
-      pcVar6 = param_5 + sVar2;
+      pcVar5 = keyPairsStringBuf + sVar2;
     }
     else {
 LAB_141a72883:
-      pcVar6 = (char *)0x0;
+      pcVar5 = (char *)0x0;
     }
-    if ((param_1 == (char **)0x0) || (*param_1 == (char *)0x0)) {
+    if ((buf == (char **)0x0) || (*buf == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5a1,
                          ASSERT_TYPE_ASSERT,"(destBuf && *destBuf)","%s");
     }
-    if (*param_2 < (int)sVar1) {
+    if (*size < (int)sVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5a2,
                          ASSERT_TYPE_ASSERT,"(*destSize >= srcSize)","%s");
     }
-    if (pcVar6 == (char *)0x0) {
-      memset(*param_1,0,_Size);
-      *param_1 = *param_1 + _Size;
-      *param_2 = *param_2 - (int)sVar1;
+    if (pcVar5 == (char *)0x0) {
+      memset(*buf,0,_Size);
+      *buf = *buf + _Size;
+      *size = *size - (int)sVar1;
     }
     else {
-      memcpy(*param_1,pcVar6,_Size);
-      *param_1 = *param_1 + _Size;
-      *param_2 = *param_2 - (int)sVar1;
+      memcpy(*buf,pcVar5,_Size);
+      *buf = *buf + _Size;
+      *size = *size - (int)sVar1;
     }
     break;
   case '\b':
@@ -988,69 +990,70 @@ LAB_141a72883:
 // 141A70F20  Save_BinaryFromKeyPairs  (client/gamerprofile.cpp:1696)
 
 uint __cdecl
-Save_BinaryFromKeyPairs(GamerSettingKeyPair *param_1,char *param_2,char *param_3,int param_4)
+Save_BinaryFromKeyPairs
+          (GamerSettingKeyPair *keyPairs,char *keyPairsStringBuf,char *destBuf,int destSize)
 
 {
-  int iVar1;
+  int keyIndex;
   char *local_res18;
   int local_res20 [2];
   
-  if (param_4 < 1) {
+  if (destSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x6a6,
                        ASSERT_TYPE_ASSERT,"(destSizeRemaining > 0)","%s");
   }
-  if (param_4 < 1) {
+  if (destSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  *param_3 = 'S';
-  if (param_4 + -1 < 1) {
+  *destBuf = 'S';
+  if (destSize + -1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  param_3[1] = 'E';
-  if (param_4 + -2 < 1) {
+  destBuf[1] = 'E';
+  if (destSize + -2 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  param_3[2] = 'M';
-  if (param_4 + -3 < 1) {
+  destBuf[2] = 'M';
+  if (destSize + -3 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  param_3[3] = 'V';
-  if (param_4 + -4 < 4) {
+  destBuf[3] = 'V';
+  if (destSize + -4 < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  param_3[4] = '(';
-  param_3[5] = '\0';
-  param_3[6] = '\0';
-  param_3[7] = '\0';
-  if (param_4 + -8 < 4) {
+  destBuf[4] = '(';
+  destBuf[5] = '\0';
+  destBuf[6] = '\0';
+  destBuf[7] = '\0';
+  if (destSize + -8 < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( WriteT ))","%s");
   }
-  local_res20[0] = param_4 + -0xc;
-  param_3[8] = '\x02';
-  param_3[9] = '\0';
-  param_3[10] = '\0';
-  param_3[0xb] = '\0';
-  local_res18 = param_3 + 0xc;
-  iVar1 = 0;
+  local_res20[0] = destSize + -0xc;
+  destBuf[8] = '\x02';
+  destBuf[9] = '\0';
+  destBuf[10] = '\0';
+  destBuf[0xb] = '\0';
+  local_res18 = destBuf + 0xc;
+  keyIndex = 0;
   do {
-    WriteKeyPair(&local_res18,local_res20,param_1,iVar1,param_2);
-    iVar1 = iVar1 + 1;
-    param_1 = param_1 + 1;
-  } while (iVar1 < 0xc3);
-  return param_4 - local_res20[0];
+    WriteKeyPair(&local_res18,local_res20,keyPairs,keyIndex,keyPairsStringBuf);
+    keyIndex = keyIndex + 1;
+    keyPairs = keyPairs + 1;
+  } while (keyIndex < 0xc3);
+  return destSize - local_res20[0];
 }
 
 
@@ -1058,8 +1061,8 @@ Save_BinaryFromKeyPairs(GamerSettingKeyPair *param_1,char *param_2,char *param_3
 
 bool __cdecl
 Load_KeyPairsFromBinary
-          (char *param_1,int param_2,GamerSettingKeyPair *param_3,char *param_4,int *param_5,
-          int *param_6)
+          (char *sourceBuf,int sourceBufSize,GamerSettingKeyPair *keyPairs,char *keyPairsStringBuf,
+          int *versionMajor,int *versionMinor)
 
 {
   int iVar1;
@@ -1072,20 +1075,20 @@ Load_KeyPairsFromBinary
   byte *local_res8;
   int local_res10 [2];
   
-  if (param_5 == (int *)0x0) {
+  if (versionMajor == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x6bd,
                        ASSERT_TYPE_ASSERT,"(versionMajor)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (versionMinor == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x6be,
                        ASSERT_TYPE_ASSERT,"(versionMinor)","%s");
   }
   lVar6 = 0;
   do {
-    iVar5 = param_2;
-    piVar7 = (int *)param_1;
+    iVar5 = sourceBufSize;
+    piVar7 = (int *)sourceBuf;
     if (iVar5 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
@@ -1095,8 +1098,8 @@ Load_KeyPairsFromBinary
       return false;
     }
     lVar6 = lVar6 + 1;
-    param_1 = (char *)((longlong)piVar7 + 1);
-    param_2 = iVar5 + -1;
+    sourceBuf = (char *)((longlong)piVar7 + 1);
+    sourceBufSize = iVar5 + -1;
   } while (lVar6 < 4);
   if (iVar5 + -1 < 4) {
                     /* WARNING: Subroutine does not return */
@@ -1104,14 +1107,14 @@ Load_KeyPairsFromBinary
                        ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
   }
   iVar1 = *(int *)((longlong)piVar7 + 1);
-  *param_5 = iVar1;
+  *versionMajor = iVar1;
   if (iVar1 == 0x28) {
     if (iVar5 + -5 < 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x5b3,
                          ASSERT_TYPE_ASSERT,"(*size >= (int)sizeof( ReadT ))","%s");
     }
-    *param_6 = *(int *)((longlong)piVar7 + 5);
+    *versionMinor = *(int *)((longlong)piVar7 + 5);
     iVar1 = iVar5 + -9;
     pbVar3 = (byte *)((longlong)piVar7 + 9);
     iVar5 = -1;
@@ -1137,8 +1140,8 @@ Load_KeyPairsFromBinary
       if (0xc2 < *pbVar3) {
         return false;
       }
-      bVar4 = ReadKeyPairValueAfterIndex((char **)&local_res8,local_res10,param_3 + *pbVar3,param_4)
-      ;
+      bVar4 = ReadKeyPairValueAfterIndex
+                        ((char **)&local_res8,local_res10,keyPairs + *pbVar3,keyPairsStringBuf);
       iVar1 = local_res10[0];
       pbVar3 = local_res8;
       iVar5 = iVar2;
@@ -1157,18 +1160,18 @@ Load_KeyPairsFromBinary
 
 // 141A6FF80  KeyPairsResetAll  (client/gamerprofile.cpp:1787)
 
-void __cdecl KeyPairsResetAll(int param_1)
+void __cdecl KeyPairsResetAll(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x6fe,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  memset(s_gamerSettings[param_1].keyPairs,0,0x618);
-  memset(s_gamerSettings[param_1].keyPairsStringPool,0,0xbe8);
+  memset(s_gamerSettings[controllerIndex].keyPairs,0,0x618);
+  memset(s_gamerSettings[controllerIndex].keyPairsStringPool,0,0xbe8);
   return;
 }
 
@@ -1177,8 +1180,8 @@ void __cdecl KeyPairsResetAll(int param_1)
 
 void __cdecl
 Save_KeyPairsFromProfile
-          (int param_1,ProfileKeyPairMapping *param_2,int param_3,GamerSettingKeyPair *param_4,
-          char *param_5)
+          (int controllerIndex,ProfileKeyPairMapping *keyMap,int keyMapCount,
+          GamerSettingKeyPair *keyPairs,char *keyPairsStringBuf)
 
 {
   short sVar1;
@@ -1188,33 +1191,33 @@ Save_KeyPairsFromProfile
   KeyPairDataUnion *pKVar5;
   int iVar6;
   
-  if (param_2 == (ProfileKeyPairMapping *)0x0) {
+  if (keyMap == (ProfileKeyPairMapping *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x70c,
                        ASSERT_TYPE_ASSERT,"(keyMap)","%s");
   }
-  if (param_4 == (GamerSettingKeyPair *)0x0) {
+  if (keyPairs == (GamerSettingKeyPair *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x70d,
                        ASSERT_TYPE_ASSERT,"(keyPairs)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (keyPairsStringBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x70e,
                        ASSERT_TYPE_ASSERT,"(keyPairsStringBuf)","%s");
   }
-  if (param_3 < 0xc4) {
+  if (keyMapCount < 0xc4) {
     iVar6 = 0;
-    if (8 < (uint)param_1) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x711,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    if (0 < param_3) {
-      plVar4 = &param_2->offset;
-      pKVar5 = &param_4->u;
+    if (0 < keyMapCount) {
+      plVar4 = &keyMap->offset;
+      pKVar5 = &keyPairs->u;
       do {
         if (iVar6 != ((ProfileKeyPairMapping *)(plVar4 + -1))->keyID_sanityCheck) {
                     /* WARNING: Subroutine does not return */
@@ -1228,14 +1231,16 @@ Save_KeyPairsFromProfile
           switch(GVar3 & 0xff) {
           case TYPE_BYTE:
           case TYPE_BOOL:
-            pKVar5->byteVal = (&s_gamerSettings[param_1].isProfileLoggedIn)[*plVar4];
+            pKVar5->byteVal = (&s_gamerSettings[controllerIndex].isProfileLoggedIn)[*plVar4];
             break;
           case TYPE_SHORT:
-            pKVar5->shortVal = *(short *)(&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4);
+            pKVar5->shortVal =
+                 *(short *)(&s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4);
             break;
           case TYPE_INT:
           case TYPE_FLOAT:
-            *pKVar5 = *(KeyPairDataUnion *)(&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4);
+            *pKVar5 = *(KeyPairDataUnion *)
+                       (&s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4);
             break;
           case TYPE_STRING:
             sVar1 = *(short *)((longlong)plVar4 + 0xc);
@@ -1250,8 +1255,8 @@ Save_KeyPairsFromProfile
                                  ,"%s\n\tKeymap #%i has invalid string values %i & %i.\n");
             }
             Core_strcpy_truncate_or_fill_zero
-                      (param_5 + pKVar5->shortVal,(longlong)(pKVar5->stringData).maxSize,
-                       &s_gamerSettings[param_1].isProfileLoggedIn + *plVar4);
+                      (keyPairsStringBuf + pKVar5->shortVal,(longlong)(pKVar5->stringData).maxSize,
+                       &s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4);
             break;
           case TYPE_BUFFER:
             sVar1 = *(short *)((longlong)plVar4 + 0xc);
@@ -1265,7 +1270,8 @@ Save_KeyPairsFromProfile
                                  "(KeyPairStringValuesAreValid( keyPair->u.stringData.index, keyPair->u.stringData.maxSize ))"
                                  ,"%s\n\tKeymap #%i has invalid buffer values %i & %i.\n");
             }
-            memcpy(param_5 + pKVar5->shortVal,&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4,
+            memcpy(keyPairsStringBuf + pKVar5->shortVal,
+                   &s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4,
                    (longlong)(pKVar5->stringData).maxSize);
             break;
           case TYPE_FLAG:
@@ -1282,7 +1288,7 @@ Save_KeyPairsFromProfile
         iVar6 = iVar6 + 1;
         plVar4 = plVar4 + 3;
         pKVar5 = pKVar5 + 2;
-      } while (iVar6 < param_3);
+      } while (iVar6 < keyMapCount);
     }
     return;
   }
@@ -1296,8 +1302,8 @@ Save_KeyPairsFromProfile
 
 void __cdecl
 Load_ProfileFromKeyPairs
-          (int param_1,ProfileKeyPairMapping *param_2,int param_3,GamerSettingKeyPair *param_4,
-          char *param_5)
+          (int controllerIndex,ProfileKeyPairMapping *keyMap,int keyMapCount,
+          GamerSettingKeyPair *keyPairs,char *keyPairsStringBuf)
 
 {
   byte bVar1;
@@ -1305,33 +1311,33 @@ Load_ProfileFromKeyPairs
   KeyPairStringData *pKVar3;
   long64 *plVar4;
   
-  if (param_2 == (ProfileKeyPairMapping *)0x0) {
+  if (keyMap == (ProfileKeyPairMapping *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x766,
                        ASSERT_TYPE_ASSERT,"(keyMap)","%s");
   }
-  if (param_4 == (GamerSettingKeyPair *)0x0) {
+  if (keyPairs == (GamerSettingKeyPair *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x767,
                        ASSERT_TYPE_ASSERT,"(keyPairs)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (keyPairsStringBuf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x768,
                        ASSERT_TYPE_ASSERT,"(keyPairsStringBuf)","%s");
   }
-  if (param_3 < 0xc4) {
+  if (keyMapCount < 0xc4) {
     iVar2 = 0;
-    if (8 < (uint)param_1) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x76b,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    if (0 < param_3) {
-      plVar4 = &param_2->offset;
-      pKVar3 = (KeyPairStringData *)&param_4->u;
+    if (0 < keyMapCount) {
+      plVar4 = &keyMap->offset;
+      pKVar3 = (KeyPairStringData *)&keyPairs->u;
       do {
         if (iVar2 != ((ProfileKeyPairMapping *)(plVar4 + -1))->keyID_sanityCheck) {
                     /* WARNING: Subroutine does not return */
@@ -1346,14 +1352,15 @@ Load_ProfileFromKeyPairs
             break;
           case 1:
           case 2:
-            (&s_gamerSettings[param_1].isProfileLoggedIn)[*plVar4] = SUB21(pKVar3->index,0);
+            (&s_gamerSettings[controllerIndex].isProfileLoggedIn)[*plVar4] = SUB21(pKVar3->index,0);
             break;
           case 3:
-            *(short *)(&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4) = pKVar3->index;
+            *(short *)(&s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4) =
+                 pKVar3->index;
             break;
           case 4:
           case 5:
-            ((KeyPairDataUnion *)(&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4))->
+            ((KeyPairDataUnion *)(&s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4))->
             stringData = *pKVar3;
             break;
           case 6:
@@ -1367,8 +1374,9 @@ Load_ProfileFromKeyPairs
                                  "(KeyPairStringValuesAreValid( mapEntry->stringIndex, mapEntry->stringMaxSize ))"
                                  ,"%s\n\tKeymap #%i has invalid string values %i & %i.\n");
             }
-            Core_strcpy(&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4,
-                        (longlong)*(short *)((longlong)plVar4 + 0xe),param_5 + pKVar3->index);
+            Core_strcpy(&s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4,
+                        (longlong)*(short *)((longlong)plVar4 + 0xe),
+                        keyPairsStringBuf + pKVar3->index);
             break;
           case 7:
             if (((*(short *)((longlong)plVar4 + 0xc) < 0) ||
@@ -1381,8 +1389,8 @@ Load_ProfileFromKeyPairs
                                  "(KeyPairStringValuesAreValid( mapEntry->stringIndex, mapEntry->stringMaxSize ))"
                                  ,"%s\n\tKeymap #%i has invalid string values %i & %i.\n");
             }
-            memcpy(&s_gamerSettings[param_1].isProfileLoggedIn + *plVar4,param_5 + pKVar3->index,
-                   (longlong)*(short *)((longlong)plVar4 + 0xe));
+            memcpy(&s_gamerSettings[controllerIndex].isProfileLoggedIn + *plVar4,
+                   keyPairsStringBuf + pKVar3->index,(longlong)*(short *)((longlong)plVar4 + 0xe));
             break;
           case 8:
                     /* WARNING: Subroutine does not return */
@@ -1402,7 +1410,7 @@ Load_ProfileFromKeyPairs
         iVar2 = iVar2 + 1;
         plVar4 = plVar4 + 3;
         pKVar3 = pKVar3 + 2;
-      } while (iVar2 < param_3);
+      } while (iVar2 < keyMapCount);
     }
     return;
   }
@@ -1418,12 +1426,12 @@ Load_ProfileFromKeyPairs
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GamerProfile_SaveProfile(int param_1)
+void __cdecl GamerProfile_SaveProfile(int controllerIndex)
 
 {
   char *pcVar1;
   uint uVar2;
-  MemCardFileHandle MVar3;
+  MemCardFileHandle file;
   undefined1 auStackY_1668 [32];
   char local_1628 [5632];
   ulonglong local_28;
@@ -1431,57 +1439,57 @@ void __cdecl GamerProfile_SaveProfile(int param_1)
   
   local_20 = 0x141a69458;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1668;
-  if (((s_gamerSettings[param_1].config.firstTimePlayedSPTime == 0) &&
-      (pcVar1 = s_gamerSettings[param_1].config.lastSaveGame, pcVar1 != (char *)0x0)) &&
+  if (((s_gamerSettings[controllerIndex].config.firstTimePlayedSPTime == 0) &&
+      (pcVar1 = s_gamerSettings[controllerIndex].config.lastSaveGame, pcVar1 != (char *)0x0)) &&
      (*pcVar1 != '\0')) {
     uVar2 = Sys_GetTimeAsSeconds();
-    s_gamerSettings[param_1].config.firstTimePlayedSPTime = uVar2;
+    s_gamerSettings[controllerIndex].config.firstTimePlayedSPTime = uVar2;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x91f,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[param_1].isProfileLoggedIn == false) {
+  if (s_gamerSettings[controllerIndex].isProfileLoggedIn == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x920,
                        ASSERT_TYPE_ASSERT,"(s_gamerSettings[controllerIndex].isProfileLoggedIn)",
                        "%s");
   }
-  if (s_gamerSettings[param_1].errorOnRead != false) {
+  if (s_gamerSettings[controllerIndex].errorOnRead != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x921,
                        ASSERT_TYPE_ASSERT,"(!s_gamerSettings[controllerIndex].errorOnRead)","%s");
   }
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x7fd,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (s_gamerSettings[param_1].isProfileLoggedIn == false) {
+  if (s_gamerSettings[controllerIndex].isProfileLoggedIn == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x7fe,
                        ASSERT_TYPE_ASSERT,"(s_gamerSettings[controllerIndex].isProfileLoggedIn)",
                        "%s");
   }
   Save_KeyPairsFromProfile
-            (param_1,PROFILE_KEY_MAP,0xc2,s_gamerSettings[param_1].keyPairs,
-             s_gamerSettings[param_1].keyPairsStringPool);
+            (controllerIndex,PROFILE_KEY_MAP,0xc2,s_gamerSettings[controllerIndex].keyPairs,
+             s_gamerSettings[controllerIndex].keyPairsStringPool);
   memset(local_1628,0,0x1600);
   uVar2 = Save_BinaryFromKeyPairs
-                    (s_gamerSettings[param_1].keyPairs,s_gamerSettings[param_1].keyPairsStringPool,
-                     local_1628,0x1600);
+                    (s_gamerSettings[controllerIndex].keyPairs,
+                     s_gamerSettings[controllerIndex].keyPairsStringPool,local_1628,0x1600);
   Com_Printf(0xe,"GamerProfile - Compressed keypairs for storage.  Used %i/%i bytes.\n");
-  MVar3 = MemCard_OpenFile("settings.iw8",MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,param_1);
-  if (MVar3.handle == 0) {
+  file = MemCard_OpenFile("settings.iw8",MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+  if (file.handle == 0) {
     Com_PrintError(10,"Profile file \"%s\" could not be opened for writing.\n");
   }
   else {
-    MemCard_WriteFile(MVar3,local_1628,uVar2);
-    MemCard_CloseFile(MVar3,true);
+    MemCard_WriteFile(file,local_1628,uVar2);
+    MemCard_CloseFile(file,true);
   }
   return;
 }
@@ -1498,7 +1506,7 @@ void __cdecl GamerProfile_ResetDifficulty(void)
   bool bVar1;
   int iVar2;
   int iVar3;
-  char *pcVar4;
+  char *arg0;
   
   bVar1 = Com_GameMode_SupportsFeature(DIFFICULTY_SETTINGS);
   if (!bVar1) {
@@ -1516,8 +1524,8 @@ void __cdecl GamerProfile_ResetDifficulty(void)
   if (iVar3 != 0) {
     cmd_args.localClientNum[cmd_args.nesting] = LOCAL_CLIENT_0;
     cmd_args.controllerIndex[cmd_args.nesting] = iVar2;
-    pcVar4 = Cmd_Argv(0);
-    bVar1 = Cmd_ExecuteCommandFunctions(pcVar4,"difficultymedium",&s_cmd_functions);
+    arg0 = Cmd_Argv(0);
+    bVar1 = Cmd_ExecuteCommandFunctions(arg0,"difficultymedium",&s_cmd_functions);
     if (!bVar1) {
       iVar2 = Dvar_Command(false);
       if (iVar2 == 0) {
@@ -1550,26 +1558,26 @@ void __cdecl GamerProfile_ResetDvars(void)
 
 // 141A64D90  GamerProfile_GetPlaylistNum  (client/gamerprofile.cpp:2390)
 
-int __cdecl GamerProfile_GetPlaylistNum(int param_1)
+int __cdecl GamerProfile_GetPlaylistNum(int controllerIndex)
 
 {
-  return s_gamerSettings[param_1].config.playlist;
+  return s_gamerSettings[controllerIndex].config.playlist;
 }
 
 
 // 141A6CE70  GamerProfile_SetPlaylistNum  (client/gamerprofile.cpp:2396)
 
-void __cdecl GamerProfile_SetPlaylistNum(int param_1,int param_2)
+void __cdecl GamerProfile_SetPlaylistNum(int controllerIndex,int playlistNum)
 
 {
-  s_gamerSettings[param_1].config.playlist = param_2;
+  s_gamerSettings[controllerIndex].config.playlist = playlistNum;
   return;
 }
 
 
 // 141A6F7B0  GetConfigFromWhitelist  (client/gamerprofile.cpp:2402)
 
-char * __cdecl GetConfigFromWhitelist(char *param_1,char **param_2,int param_3)
+char * __cdecl GetConfigFromWhitelist(char *requestedConfig,char **whitelist,int whitelistCount)
 
 {
   byte bVar1;
@@ -1583,17 +1591,17 @@ char * __cdecl GetConfigFromWhitelist(char *param_1,char **param_2,int param_3)
   longlong lVar9;
   
   iVar6 = 0;
-  if (param_3 < 1) {
+  if (whitelistCount < 1) {
 LAB_141a6f8c6:
     Com_Printf(0xe,
                "Requested config \"%s\" is not on the hard-coded whitelist.  Using \"%s\" instead.\n"
               );
-    return *param_2;
+    return *whitelist;
   }
   lVar7 = 0;
 LAB_141a6f7e9:
-  pbVar5 = (byte *)param_2[lVar7];
-  if (param_1 == (char *)0x0) {
+  pbVar5 = (byte *)whitelist[lVar7];
+  if (requestedConfig == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1603,7 +1611,7 @@ LAB_141a6f7e9:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)param_1 - (longlong)pbVar5;
+  lVar9 = (longlong)requestedConfig - (longlong)pbVar5;
   lVar8 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar9];
@@ -1625,12 +1633,12 @@ LAB_141a6f7e9:
     lVar8 = lVar8 + -1;
     if (uVar3 == 0) {
 LAB_141a6f8af:
-      return param_2[iVar6];
+      return whitelist[iVar6];
     }
   } while( true );
   iVar6 = iVar6 + 1;
   lVar7 = lVar7 + 1;
-  if (param_3 <= lVar7) goto LAB_141a6f8c6;
+  if (whitelistCount <= lVar7) goto LAB_141a6f8c6;
   goto LAB_141a6f7e9;
 }
 
@@ -1639,57 +1647,62 @@ LAB_141a6f8af:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_ExecControllerBindings(int param_1)
+void __cdecl GamerProfile_ExecControllerBindings(int controllerIndex)
 
 {
   bool bVar1;
-  GameModeType GVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
-  longlong lVar5;
+  GameModeType gameMode;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
+  longlong lVar3;
   LocalClientNum_t local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x97e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
   if (bVar1) {
     bVar1 = MLG_IsCoDCasterEnabled();
     if ((bVar1) && (bVar1 = MLG_IsLocalPlayerMLGSpectator(local_res8[0]), bVar1)) {
-      Cmd_ExecuteSingleCommand_Internal(local_res8[0],param_1,"exec gamepad_codcaster.cfg\n",false);
+      Cmd_ExecuteSingleCommand_Internal
+                (local_res8[0],controllerIndex,"exec gamepad_codcaster.cfg\n",false);
     }
     else {
-      bVar1 = GamerProfile_GetGamepadEnabled(param_1);
+      bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
       if (bVar1) {
-        LVar3 = CL_Mgr_GetClientFromController(param_1);
-        bVar1 = CL_Main_IsBRGameType(LVar3);
-        lVar5 = 0x150ba3e23;
+        localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+        bVar1 = CL_Main_IsBRGameType(localClientNum);
+        lVar3 = 0x150ba3e23;
         if (!bVar1) {
-          lVar5 = 0x150ba3e03;
+          lVar3 = 0x150ba3e03;
         }
         GetConfigFromWhitelist
-                  ((char *)(lVar5 + (longlong)param_1 * 0x1f88),CONFIG_WHITELIST_BUTTONS,0x23);
+                  ((char *)(lVar3 + (longlong)controllerIndex * 0x1f88),CONFIG_WHITELIST_BUTTONS,
+                   0x23);
         GetConfigFromWhitelist
-                  (s_gamerSettings[param_1].config.gpadSticksConfig,CONFIG_WHITELIST_STICKS,6);
-        Cmd_ExecuteSingleCommand_Internal(local_res8[0],param_1,"exec gamepad_common.cfg\n",false);
-        Cmd_ExecuteSingleCommand_Internal(local_res8[0],param_1,"exec buttons_default\n",false);
-        pcVar4 = va("exec %s\n");
-        Cmd_ExecuteSingleCommand_Internal(local_res8[0],param_1,pcVar4,false);
+                  (s_gamerSettings[controllerIndex].config.gpadSticksConfig,CONFIG_WHITELIST_STICKS,
+                   6);
         Cmd_ExecuteSingleCommand_Internal
-                  (local_res8[0],param_1,"exec thumbstick_default.cfg\n",false);
-        pcVar4 = va("exec %s\n");
-        Cmd_ExecuteSingleCommand_Internal(local_res8[0],param_1,pcVar4,false);
+                  (local_res8[0],controllerIndex,"exec gamepad_common.cfg\n",false);
+        Cmd_ExecuteSingleCommand_Internal
+                  (local_res8[0],controllerIndex,"exec buttons_default\n",false);
+        pcVar2 = va("exec %s\n");
+        Cmd_ExecuteSingleCommand_Internal(local_res8[0],controllerIndex,pcVar2,false);
+        Cmd_ExecuteSingleCommand_Internal
+                  (local_res8[0],controllerIndex,"exec thumbstick_default.cfg\n",false);
+        pcVar2 = va("exec %s\n");
+        Cmd_ExecuteSingleCommand_Internal(local_res8[0],controllerIndex,pcVar2,false);
       }
       else {
         CL_Keys_UnbindGamepadButtons(local_res8[0]);
       }
     }
     CL_Input_RefreshCommandIcons(local_res8[0]);
-    GVar2 = Com_GameMode_GetActiveGameMode();
-    Com_ExecButtonsMenuConfigs(local_res8[0],param_1,GVar2);
+    gameMode = Com_GameMode_GetActiveGameMode();
+    Com_ExecButtonsMenuConfigs(local_res8[0],controllerIndex,gameMode);
     return;
   }
   return;
@@ -1702,15 +1715,15 @@ void __cdecl GamerProfile_ExecControllerBindings(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_UpdateSystemVarsFromProfile(int param_1)
+void __cdecl GamerProfile_UpdateSystemVarsFromProfile(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
+  int value;
   LocalClientNum_t local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x9b1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1718,20 +1731,21 @@ void __cdecl GamerProfile_UpdateSystemVarsFromProfile(int param_1)
   }
   va("GamerProfile - Updating vars for controller #%i.\n");
   Com_Printf(0x10,"%s\n");
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
   if (!bVar1) {
     local_res8[0] = LOCAL_CLIENT_0;
   }
-  Cmd_ExecuteSingleCommand_Internal(local_res8[0],param_1,"resetViewport",false);
+  Cmd_ExecuteSingleCommand_Internal(local_res8[0],controllerIndex,"resetViewport",false);
   iVar2 = Playlist_GetPlaylistCount();
-  iVar3 = s_gamerSettings[param_1].config.playlist;
-  if ((iVar2 <= iVar3) || (iVar3 < 0)) {
-    iVar3 = 0;
+  value = s_gamerSettings[controllerIndex].config.playlist;
+  if ((iVar2 <= value) || (value < 0)) {
+    value = 0;
   }
-  Dvar_SetInt_Internal(DVARINT_playlist,iVar3);
+  Dvar_SetInt_Internal(DVARINT_playlist,value);
   if (DVARFLT_r_filmGrainAtten != (dvar_t *)0x0) {
     Dvar_SetFloat_Internal
-              (DVARFLT_r_filmGrainAtten,s_gamerSettings[param_1].config.filmGrainAttenuation);
+              (DVARFLT_r_filmGrainAtten,s_gamerSettings[controllerIndex].config.filmGrainAttenuation
+              );
   }
   return;
 }
@@ -1747,36 +1761,36 @@ void __cdecl GamerProfile_UpdateProfilePlayTimes(void)
   CLIENT_MANAGER_MODE CVar3;
   uint uVar4;
   int *piVar5;
-  int iVar6;
-  uint uVar7;
-  uint *puVar8;
+  int controllerIndex;
+  uint uVar6;
+  uint *puVar7;
   
   CVar3 = CL_Mgr_GetMode();
   if (CVar3 != CLIENT_MANAGER_MODE_NO_CLIENTS) {
     uVar4 = Sys_MillisecondsRaw();
-    iVar6 = 0;
-    puVar8 = s_playStartTime;
+    controllerIndex = 0;
+    puVar7 = s_playStartTime;
     piVar5 = &s_gamerSettings[0].config.playTimeMP;
     do {
-      bVar1 = CL_Mgr_IsControllerActive(iVar6);
+      bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
       if (bVar1) {
-        uVar7 = (uVar4 - *puVar8) / 1000;
+        uVar6 = (uVar4 - *puVar7) / 1000;
         GVar2 = Com_GameMode_GetActiveGameMode();
         if (GVar2 == SP) {
-          piVar5[-1] = piVar5[-1] + uVar7;
+          piVar5[-1] = piVar5[-1] + uVar6;
         }
         else if (GVar2 == MP) {
-          *piVar5 = *piVar5 + uVar7;
+          *piVar5 = *piVar5 + uVar6;
         }
         else if (GVar2 == CP) {
-          piVar5[1] = piVar5[1] + uVar7;
+          piVar5[1] = piVar5[1] + uVar6;
         }
       }
-      *puVar8 = uVar4;
-      iVar6 = iVar6 + 1;
-      puVar8 = puVar8 + 1;
+      *puVar7 = uVar4;
+      controllerIndex = controllerIndex + 1;
+      puVar7 = puVar7 + 1;
       piVar5 = piVar5 + 0x7e2;
-    } while (iVar6 < 8);
+    } while (controllerIndex < 8);
   }
   return;
 }
@@ -1784,18 +1798,18 @@ void __cdecl GamerProfile_UpdateProfilePlayTimes(void)
 
 // 141A64C90  GamerProfile_GetPlayTimeSP  (client/gamerprofile.cpp:2570)
 
-uint __cdecl GamerProfile_GetPlayTimeSP(int param_1)
+uint __cdecl GamerProfile_GetPlayTimeSP(int controllerIndex)
 
 {
   GameModeType GVar1;
   int iVar2;
   uint uVar3;
   
-  uVar3 = s_gamerSettings[param_1].config.playTimeSP * 100;
+  uVar3 = s_gamerSettings[controllerIndex].config.playTimeSP * 100;
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == SP) {
     iVar2 = Sys_MillisecondsRaw();
-    return (iVar2 - s_playStartTime[param_1]) / 10 + uVar3;
+    return (iVar2 - s_playStartTime[controllerIndex]) / 10 + uVar3;
   }
   return uVar3;
 }
@@ -1803,18 +1817,18 @@ uint __cdecl GamerProfile_GetPlayTimeSP(int param_1)
 
 // 141A64B60  GamerProfile_GetPlayTimeCP  (client/gamerprofile.cpp:2584)
 
-uint __cdecl GamerProfile_GetPlayTimeCP(int param_1)
+uint __cdecl GamerProfile_GetPlayTimeCP(int controllerIndex)
 
 {
   GameModeType GVar1;
   int iVar2;
   uint uVar3;
   
-  uVar3 = s_gamerSettings[param_1].config.playTimeCP * 100;
+  uVar3 = s_gamerSettings[controllerIndex].config.playTimeCP * 100;
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == CP) {
     iVar2 = Sys_MillisecondsRaw();
-    return (iVar2 - s_playStartTime[param_1]) / 10 + uVar3;
+    return (iVar2 - s_playStartTime[controllerIndex]) / 10 + uVar3;
   }
   return uVar3;
 }
@@ -1822,22 +1836,22 @@ uint __cdecl GamerProfile_GetPlayTimeCP(int param_1)
 
 // 141A64BF0  GamerProfile_GetPlayTimeMP  (client/gamerprofile.cpp:2598)
 
-uint __cdecl GamerProfile_GetPlayTimeMP(int param_1)
+uint __cdecl GamerProfile_GetPlayTimeMP(int controllerIndex)
 
 {
-  GameModeType GVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
+  GameModeType gameMode;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
   
-  uVar4 = s_gamerSettings[param_1].config.playTimeMP * 100;
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  bVar2 = BG_GameInterface_GameModeIsMP(GVar1);
-  if (bVar2) {
-    iVar3 = Sys_MillisecondsRaw();
-    return (iVar3 - s_playStartTime[param_1]) / 10 + uVar4;
+  uVar3 = s_gamerSettings[controllerIndex].config.playTimeMP * 100;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar1 = BG_GameInterface_GameModeIsMP(gameMode);
+  if (bVar1) {
+    iVar2 = Sys_MillisecondsRaw();
+    return (iVar2 - s_playStartTime[controllerIndex]) / 10 + uVar3;
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -1847,81 +1861,81 @@ uint __cdecl GamerProfile_GetPlayTimeMP(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UpdateProfileFromSystem(int param_1,profileWriteState_t param_2)
+void __cdecl UpdateProfileFromSystem(int controllerIndex,profileWriteState_t profileWriteState)
 
 {
   int iVar1;
   int iVar2;
   dvar_t *pdVar3;
-  lua_State *plVar4;
-  bool bVar5;
-  GameModeType GVar6;
-  CLIENT_MANAGER_MODE CVar7;
-  uint uVar8;
+  lua_State *luaVM;
+  bool bVar4;
+  GameModeType GVar5;
+  CLIENT_MANAGER_MODE CVar6;
+  uint uVar7;
+  int iVar8;
+  LocalClientNum_t localClient;
   int iVar9;
-  LocalClientNum_t LVar10;
-  int iVar11;
-  int *piVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  uint *puVar16;
-  longlong lVar17;
+  int *piVar10;
+  ulonglong uVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  uint *puVar14;
+  longlong value;
   
-  lVar17 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  value = (longlong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa36,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  GamerProfile_ExecControllerBindings(param_1);
-  CVar7 = CL_Mgr_GetMode();
-  uVar14 = 0;
-  if (CVar7 != CLIENT_MANAGER_MODE_NO_CLIENTS) {
-    uVar8 = Sys_MillisecondsRaw();
-    puVar16 = s_playStartTime;
-    piVar12 = &s_gamerSettings[0].config.playTimeMP;
-    uVar13 = uVar14;
+  GamerProfile_ExecControllerBindings(controllerIndex);
+  CVar6 = CL_Mgr_GetMode();
+  uVar12 = 0;
+  if (CVar6 != CLIENT_MANAGER_MODE_NO_CLIENTS) {
+    uVar7 = Sys_MillisecondsRaw();
+    puVar14 = s_playStartTime;
+    piVar10 = &s_gamerSettings[0].config.playTimeMP;
+    uVar11 = uVar12;
     do {
-      bVar5 = CL_Mgr_IsControllerActive((int)uVar13);
-      if (bVar5) {
-        uVar15 = (uVar8 - *puVar16) / 1000;
-        GVar6 = Com_GameMode_GetActiveGameMode();
-        if (GVar6 == SP) {
-          piVar12[-1] = piVar12[-1] + uVar15;
+      bVar4 = CL_Mgr_IsControllerActive((int)uVar11);
+      if (bVar4) {
+        uVar13 = (uVar7 - *puVar14) / 1000;
+        GVar5 = Com_GameMode_GetActiveGameMode();
+        if (GVar5 == SP) {
+          piVar10[-1] = piVar10[-1] + uVar13;
         }
-        else if (GVar6 == MP) {
-          *piVar12 = *piVar12 + uVar15;
+        else if (GVar5 == MP) {
+          *piVar10 = *piVar10 + uVar13;
         }
-        else if (GVar6 == CP) {
-          piVar12[1] = piVar12[1] + uVar15;
+        else if (GVar5 == CP) {
+          piVar10[1] = piVar10[1] + uVar13;
         }
       }
-      *puVar16 = uVar8;
-      uVar15 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar15;
-      puVar16 = puVar16 + 1;
-      piVar12 = piVar12 + 0x7e2;
-    } while ((int)uVar15 < 8);
+      *puVar14 = uVar7;
+      uVar13 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar13;
+      puVar14 = puVar14 + 1;
+      piVar10 = piVar10 + 0x7e2;
+    } while ((int)uVar13 < 8);
   }
-  iVar9 = SEH_GetCurrentLanguage();
-  if (iVar9 == 0x11) {
-    if (8 < (uint)param_1) {
+  iVar8 = SEH_GetCurrentLanguage();
+  if (iVar8 == 0x11) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x185a,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    s_gamerSettings[lVar17].config.textChatEnabled = false;
+    s_gamerSettings[value].config.textChatEnabled = false;
     Com_Printf(0xe,"Profile: Text Chat toggled %s for controller #%i.\n");
-    plVar4 = LUI_luaVM;
-    LVar10 = CL_Mgr_GetClientFromController(param_1);
-    bVar5 = LUI_BeginEvent(LVar10,"text_chat_updated",plVar4);
-    if (bVar5) {
+    luaVM = LUI_luaVM;
+    localClient = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar4 = LUI_BeginEvent(localClient,"text_chat_updated",luaVM);
+    if (bVar4) {
       LUI_SetTableBool("active",false,LUI_luaVM);
-      LUI_SetTableInt("controller",lVar17,LUI_luaVM);
+      LUI_SetTableInt("controller",value,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
   }
@@ -1932,54 +1946,54 @@ void __cdecl UpdateProfileFromSystem(int param_1,profileWriteState_t param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_playlist);
-  s_gamerSettings[lVar17].config.playlist = (pdVar3->current).integer;
-  if (param_2 == PROFILE_WRITE_IF_CHANGED) {
-    if (7 < (uint)param_1) {
+  s_gamerSettings[value].config.playlist = (pdVar3->current).integer;
+  if (profileWriteState == PROFILE_WRITE_IF_CHANGED) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x53d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if ((s_gamerSettings[lVar17].isProfileLoggedIn != false) &&
-       (s_gamerSettings[lVar17].errorOnRead == false)) {
-      iVar9 = s_gamerSettingsLastSaved[lVar17].config.playTimeSP;
-      iVar11 = s_gamerSettings[lVar17].config.playTimeSP;
-      uVar8 = iVar9 - iVar11;
-      iVar1 = s_gamerSettingsLastSaved[lVar17].config.playTimeCP;
-      uVar15 = (int)uVar8 >> 0x1f;
-      iVar2 = s_gamerSettingsLastSaved[lVar17].config.playTimeMP;
-      if ((int)((uVar8 ^ uVar15) - uVar15) < 300) {
-        s_gamerSettingsLastSaved[lVar17].config.playTimeSP = iVar11;
+    if ((s_gamerSettings[value].isProfileLoggedIn != false) &&
+       (s_gamerSettings[value].errorOnRead == false)) {
+      iVar8 = s_gamerSettingsLastSaved[value].config.playTimeSP;
+      iVar9 = s_gamerSettings[value].config.playTimeSP;
+      uVar7 = iVar8 - iVar9;
+      iVar1 = s_gamerSettingsLastSaved[value].config.playTimeCP;
+      uVar13 = (int)uVar7 >> 0x1f;
+      iVar2 = s_gamerSettingsLastSaved[value].config.playTimeMP;
+      if ((int)((uVar7 ^ uVar13) - uVar13) < 300) {
+        s_gamerSettingsLastSaved[value].config.playTimeSP = iVar9;
       }
-      iVar11 = s_gamerSettings[lVar17].config.playTimeCP;
-      uVar8 = iVar1 - iVar11;
-      uVar15 = (int)uVar8 >> 0x1f;
-      if ((int)((uVar8 ^ uVar15) - uVar15) < 300) {
-        s_gamerSettingsLastSaved[lVar17].config.playTimeCP = iVar11;
+      iVar9 = s_gamerSettings[value].config.playTimeCP;
+      uVar7 = iVar1 - iVar9;
+      uVar13 = (int)uVar7 >> 0x1f;
+      if ((int)((uVar7 ^ uVar13) - uVar13) < 300) {
+        s_gamerSettingsLastSaved[value].config.playTimeCP = iVar9;
       }
-      iVar11 = s_gamerSettings[lVar17].config.playTimeMP;
-      uVar8 = iVar2 - iVar11;
-      uVar15 = (int)uVar8 >> 0x1f;
-      if ((int)((uVar8 ^ uVar15) - uVar15) < 300) {
-        s_gamerSettingsLastSaved[lVar17].config.playTimeMP = iVar11;
+      iVar9 = s_gamerSettings[value].config.playTimeMP;
+      uVar7 = iVar2 - iVar9;
+      uVar13 = (int)uVar7 >> 0x1f;
+      if ((int)((uVar7 ^ uVar13) - uVar13) < 300) {
+        s_gamerSettingsLastSaved[value].config.playTimeMP = iVar9;
       }
-      iVar11 = memcmp(s_gamerSettings + lVar17,s_gamerSettingsLastSaved + lVar17,0x1f88);
-      if (iVar11 == 0) {
+      iVar9 = memcmp(s_gamerSettings + value,s_gamerSettingsLastSaved + value,0x1f88);
+      if (iVar9 == 0) {
         do {
-          if (*(char *)(lVar17 * 0x1f88 + 0x150ba5ce3 + uVar14) != '\0') goto LAB_141a724e0;
-          uVar14 = uVar14 + 1;
-        } while ((longlong)uVar14 < 3);
-        s_gamerSettingsLastSaved[lVar17].config.playTimeSP = iVar9;
-        s_gamerSettingsLastSaved[lVar17].config.playTimeCP = iVar1;
-        s_gamerSettingsLastSaved[lVar17].config.playTimeMP = iVar2;
+          if (*(char *)(value * 0x1f88 + 0x150ba5ce3 + uVar12) != '\0') goto LAB_141a724e0;
+          uVar12 = uVar12 + 1;
+        } while ((longlong)uVar12 < 3);
+        s_gamerSettingsLastSaved[value].config.playTimeSP = iVar8;
+        s_gamerSettingsLastSaved[value].config.playTimeCP = iVar1;
+        s_gamerSettingsLastSaved[value].config.playTimeMP = iVar2;
       }
       else {
 LAB_141a724e0:
-        GamerProfile_SaveProfile(param_1);
-        s_gamerSettings[lVar17].ddlChanged[0] = false;
-        s_gamerSettings[lVar17].ddlChanged[1] = false;
-        s_gamerSettings[lVar17].ddlChanged[2] = false;
-        StoreSettingsToLastSaved(param_1);
+        GamerProfile_SaveProfile(controllerIndex);
+        s_gamerSettings[value].ddlChanged[0] = false;
+        s_gamerSettings[value].ddlChanged[1] = false;
+        s_gamerSettings[value].ddlChanged[2] = false;
+        StoreSettingsToLastSaved(controllerIndex);
       }
     }
   }
@@ -1989,57 +2003,57 @@ LAB_141a724e0:
 
 // 141A6E8C0  GamerProfile_UpdateProfileAndSaveIfNeeded  (client/gamerprofile.cpp:2650)
 
-void __cdecl GamerProfile_UpdateProfileAndSaveIfNeeded(int param_1)
+void __cdecl GamerProfile_UpdateProfileAndSaveIfNeeded(int controllerIndex)
 
 {
   va("GamerProfile - Updating and possibly saving for controller #%i.\n");
   Com_Printf(0x10,"%s\n");
-  UpdateProfileFromSystem(param_1,PROFILE_WRITE_IF_CHANGED);
+  UpdateProfileFromSystem(controllerIndex,PROFILE_WRITE_IF_CHANGED);
   return;
 }
 
 
 // 141A6EBD0  GamerProfile_UpdateProfileWithoutSaving  (client/gamerprofile.cpp:2657)
 
-void __cdecl GamerProfile_UpdateProfileWithoutSaving(int param_1)
+void __cdecl GamerProfile_UpdateProfileWithoutSaving(int controllerIndex)
 
 {
   va("GamerProfile - Updating for controller #%i without saving.\n");
   Com_Printf(0x10,"%s\n");
-  UpdateProfileFromSystem(param_1,PROFILE_NO_WRITE);
+  UpdateProfileFromSystem(controllerIndex,PROFILE_NO_WRITE);
   return;
 }
 
 
 // 141A62A10  GamerProfile_GetDifficulty  (client/gamerprofile.cpp:2664)
 
-int __cdecl GamerProfile_GetDifficulty(int param_1)
+int __cdecl GamerProfile_GetDifficulty(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa69,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.curDifficulty;
+  return s_gamerSettings[controllerIndex].config.curDifficulty;
 }
 
 
 // 141A6ACF0  GamerProfile_SetDifficulty  (client/gamerprofile.cpp:2672)
 
-void __cdecl GamerProfile_SetDifficulty(int param_1,int param_2)
+void __cdecl GamerProfile_SetDifficulty(int controllerIndex,int difficultyLevel)
 
 {
   GameModeType GVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (5 < (uint)param_2) {
+  if (5 < (uint)difficultyLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa72,
                        ASSERT_TYPE_ASSERT,
@@ -2054,34 +2068,34 @@ void __cdecl GamerProfile_SetDifficulty(int param_1,int param_2)
     return;
   }
   Com_Printf(0xe,"Saving difficulty level of \"%i\" to profile on controller #%i.\n");
-  s_gamerSettings[param_1].config.curDifficulty = param_2;
+  s_gamerSettings[controllerIndex].config.curDifficulty = difficultyLevel;
   return;
 }
 
 
 // 141A652A0  GamerProfile_GetSpecialistMode  (client/gamerprofile.cpp:2688)
 
-bool __cdecl GamerProfile_GetSpecialistMode(int param_1)
+bool __cdecl GamerProfile_GetSpecialistMode(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa81,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.specialistMode;
+  return s_gamerSettings[controllerIndex].config.specialistMode;
 }
 
 
 // 141A6D1A0  GamerProfile_SetSpecialistMode  (client/gamerprofile.cpp:2696)
 
-void __cdecl GamerProfile_SetSpecialistMode(int param_1,bool param_2)
+void __cdecl GamerProfile_SetSpecialistMode(int controllerIndex,bool specialistMode)
 
 {
   GameModeType GVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa89,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2094,34 +2108,34 @@ void __cdecl GamerProfile_SetSpecialistMode(int param_1,bool param_2)
   }
   Com_Printf(0xe,"Saving specialist mode difficulty level of \"%i\" to profile on controller #%i.\n"
             );
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3ea4) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3ea4) = specialistMode;
   return;
 }
 
 
 // 141A65F10  GamerProfile_GetYoloMode  (client/gamerprofile.cpp:2711)
 
-bool __cdecl GamerProfile_GetYoloMode(int param_1)
+bool __cdecl GamerProfile_GetYoloMode(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xa98,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.yoloMode;
+  return s_gamerSettings[controllerIndex].config.yoloMode;
 }
 
 
 // 141A6E290  GamerProfile_SetYoloMode  (client/gamerprofile.cpp:2719)
 
-void __cdecl GamerProfile_SetYoloMode(int param_1,bool param_2)
+void __cdecl GamerProfile_SetYoloMode(int controllerIndex,bool yoloMode)
 
 {
   GameModeType GVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xaa0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2133,34 +2147,34 @@ void __cdecl GamerProfile_SetYoloMode(int param_1,bool param_2)
     return;
   }
   Com_Printf(0xe,"Saving yolo mode difficulty level of \"%i\" to profile on controller #%i.\n");
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3ea5) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3ea5) = yoloMode;
   return;
 }
 
 
 // 141A65F90  GamerProfile_GetYoloState  (client/gamerprofile.cpp:2734)
 
-int __cdecl GamerProfile_GetYoloState(int param_1)
+int __cdecl GamerProfile_GetYoloState(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xaaf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.yoloState;
+  return s_gamerSettings[controllerIndex].config.yoloState;
 }
 
 
 // 141A6E370  GamerProfile_SetYoloState  (client/gamerprofile.cpp:2742)
 
-void __cdecl GamerProfile_SetYoloState(int param_1,int param_2)
+void __cdecl GamerProfile_SetYoloState(int controllerIndex,int yoloState)
 
 {
   GameModeType GVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xab7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -2172,1036 +2186,1045 @@ void __cdecl GamerProfile_SetYoloState(int param_1,int param_2)
     return;
   }
   Com_Printf(0xe,"Saving yolo state of \"%i\" to profile on controller #%i.\n");
-  s_gamerSettings[param_1].config.yoloState = param_2;
+  s_gamerSettings[controllerIndex].config.yoloState = yoloState;
   return;
 }
 
 
 // 141A640C0  GamerProfile_GetLocationSelectorCursorMouseSpeedMultiplier  (client/gamerprofile.cpp:2757)
 
-float __cdecl GamerProfile_GetLocationSelectorCursorMouseSpeedMultiplier(int param_1)
+float __cdecl GamerProfile_GetLocationSelectorCursorMouseSpeedMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xac9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.locationSelectorCursorMouseSpeedMultiplier;
+  return s_gamerSettings[controllerIndex].config.locationSelectorCursorMouseSpeedMultiplier;
 }
 
 
 // 141A64040  GamerProfile_GetLocationSelectorCursorGamepadSpeedMultiplier  (client/gamerprofile.cpp:2768)
 
-float __cdecl GamerProfile_GetLocationSelectorCursorGamepadSpeedMultiplier(int param_1)
+float __cdecl GamerProfile_GetLocationSelectorCursorGamepadSpeedMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xad1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.locationSelectorCursorGamepadSpeedMultiplier;
+  return s_gamerSettings[controllerIndex].config.locationSelectorCursorGamepadSpeedMultiplier;
 }
 
 
 // 141A63EC0  GamerProfile_GetLandVehicleMouseSensitivityMultiplier  (client/gamerprofile.cpp:2775)
 
-float __cdecl GamerProfile_GetLandVehicleMouseSensitivityMultiplier(int param_1)
+float __cdecl GamerProfile_GetLandVehicleMouseSensitivityMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xadb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.landVehicleMouseSensitivityMultiplier;
+  return s_gamerSettings[controllerIndex].config.landVehicleMouseSensitivityMultiplier;
 }
 
 
 // 141A61710  GamerProfile_GetAirVehicleMouseSensitivityMultiplier  (client/gamerprofile.cpp:2786)
 
-float __cdecl GamerProfile_GetAirVehicleMouseSensitivityMultiplier(int param_1)
+float __cdecl GamerProfile_GetAirVehicleMouseSensitivityMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xae6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.airVehicleMouseSensitivityMultiplier;
+  return s_gamerSettings[controllerIndex].config.airVehicleMouseSensitivityMultiplier;
 }
 
 
 // 141A63E40  GamerProfile_GetKeyboardController  (client/gamerprofile.cpp:2806)
 
-int __cdecl GamerProfile_GetKeyboardController(int param_1)
+int __cdecl GamerProfile_GetKeyboardController(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xaf7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.durangoKeyboardController;
+  return s_gamerSettings[controllerIndex].config.durangoKeyboardController;
 }
 
 
 // 141A65980  GamerProfile_GetVehicleCameraAutoRecenterEnabledGamepad  (client/gamerprofile.cpp:2813)
 
-bool __cdecl GamerProfile_GetVehicleCameraAutoRecenterEnabledGamepad(int param_1)
+bool __cdecl GamerProfile_GetVehicleCameraAutoRecenterEnabledGamepad(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xafe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.vehicleCameraAutoRecenterEnabledGamepad;
+  return s_gamerSettings[controllerIndex].config.vehicleCameraAutoRecenterEnabledGamepad;
 }
 
 
 // 141A65A00  GamerProfile_GetVehicleCameraAutoRecenterEnabledKeyboard  (client/gamerprofile.cpp:2821)
 
-bool __cdecl GamerProfile_GetVehicleCameraAutoRecenterEnabledKeyboard(int param_1)
+bool __cdecl GamerProfile_GetVehicleCameraAutoRecenterEnabledKeyboard(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb06,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.vehicleCameraAutoRecenterEnabledKeyboard;
+  return s_gamerSettings[controllerIndex].config.vehicleCameraAutoRecenterEnabledKeyboard;
 }
 
 
 // 141A65420  GamerProfile_GetTapToSlideEnabledGamepad  (client/gamerprofile.cpp:2829)
 
-bool __cdecl GamerProfile_GetTapToSlideEnabledGamepad(int param_1)
+bool __cdecl GamerProfile_GetTapToSlideEnabledGamepad(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb0e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.tapToSlideEnabledGamepad;
+  return s_gamerSettings[controllerIndex].config.tapToSlideEnabledGamepad;
 }
 
 
 // 141A654A0  GamerProfile_GetTapToSlideEnabledKeyboard  (client/gamerprofile.cpp:2837)
 
-bool __cdecl GamerProfile_GetTapToSlideEnabledKeyboard(int param_1)
+bool __cdecl GamerProfile_GetTapToSlideEnabledKeyboard(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb16,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.tapToSlideEnabledKeyboard;
+  return s_gamerSettings[controllerIndex].config.tapToSlideEnabledKeyboard;
 }
 
 
 // 141A65520  GamerProfile_GetToggleADSEnabledGamepad  (client/gamerprofile.cpp:2845)
 
-bool __cdecl GamerProfile_GetToggleADSEnabledGamepad(int param_1)
+bool __cdecl GamerProfile_GetToggleADSEnabledGamepad(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb1e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.toggleADSEnabledGamepad;
+  return s_gamerSettings[controllerIndex].config.toggleADSEnabledGamepad;
 }
 
 
 // 141A655A0  GamerProfile_GetToggleADSEnabledKeyboard  (client/gamerprofile.cpp:2853)
 
-bool __cdecl GamerProfile_GetToggleADSEnabledKeyboard(int param_1)
+bool __cdecl GamerProfile_GetToggleADSEnabledKeyboard(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.toggleADSEnabledKeyboard;
+  return s_gamerSettings[controllerIndex].config.toggleADSEnabledKeyboard;
 }
 
 
 // 141A612F0  GamerProfile_GetAdsHighZoomMouseSensitivityMultiplier  (client/gamerprofile.cpp:2861)
 
-float __cdecl GamerProfile_GetAdsHighZoomMouseSensitivityMultiplier(int param_1)
+float __cdecl GamerProfile_GetAdsHighZoomMouseSensitivityMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb2e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.adsHighZoomMouseSensitivityMultiplier;
+  return s_gamerSettings[controllerIndex].config.adsHighZoomMouseSensitivityMultiplier;
 }
 
 
 // 141A613F0  GamerProfile_GetAdsLowZoomMouseSensitivityMultiplier  (client/gamerprofile.cpp:2873)
 
-float __cdecl GamerProfile_GetAdsLowZoomMouseSensitivityMultiplier(int param_1)
+float __cdecl GamerProfile_GetAdsLowZoomMouseSensitivityMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.adsLowZoomMouseSensitivityMultiplier;
+  return s_gamerSettings[controllerIndex].config.adsLowZoomMouseSensitivityMultiplier;
 }
 
 
 // 141A61270  GamerProfile_GetAdsHighZoomGamepadSensitivityMultiplier  (client/gamerprofile.cpp:2885)
 
-float __cdecl GamerProfile_GetAdsHighZoomGamepadSensitivityMultiplier(int param_1)
+float __cdecl GamerProfile_GetAdsHighZoomGamepadSensitivityMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb46,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.adsHighZoomGamepadSensitivityMultiplier;
+  return s_gamerSettings[controllerIndex].config.adsHighZoomGamepadSensitivityMultiplier;
 }
 
 
 // 141A69750  GamerProfile_SetAdsHighZoomGamepadSensitivityMultiplier  (client/gamerprofile.cpp:2893)
 
-void __cdecl GamerProfile_SetAdsHighZoomGamepadSensitivityMultiplier(int param_1,float param_2)
+void __cdecl
+GamerProfile_SetAdsHighZoomGamepadSensitivityMultiplier
+          (int controllerIndex,float sensitivityMultiplier)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb4e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.adsHighZoomGamepadSensitivityMultiplier = param_2;
+  s_gamerSettings[controllerIndex].config.adsHighZoomGamepadSensitivityMultiplier =
+       sensitivityMultiplier;
   return;
 }
 
 
 // 141A61370  GamerProfile_GetAdsLowZoomGamepadSensitivityMultiplier  (client/gamerprofile.cpp:2901)
 
-float __cdecl GamerProfile_GetAdsLowZoomGamepadSensitivityMultiplier(int param_1)
+float __cdecl GamerProfile_GetAdsLowZoomGamepadSensitivityMultiplier(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb56,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.adsLowZoomGamepadSensitivityMultiplier;
+  return s_gamerSettings[controllerIndex].config.adsLowZoomGamepadSensitivityMultiplier;
 }
 
 
 // 141A697E0  GamerProfile_SetAdsLowZoomGamepadSensitivityMultiplier  (client/gamerprofile.cpp:2909)
 
-void __cdecl GamerProfile_SetAdsLowZoomGamepadSensitivityMultiplier(int param_1,float param_2)
+void __cdecl
+GamerProfile_SetAdsLowZoomGamepadSensitivityMultiplier
+          (int controllerIndex,float sensitivityMultiplier)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb5e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.adsLowZoomGamepadSensitivityMultiplier = param_2;
+  s_gamerSettings[controllerIndex].config.adsLowZoomGamepadSensitivityMultiplier =
+       sensitivityMultiplier;
   return;
 }
 
 
 // 141A648D0  GamerProfile_GetMouseHorizontalSensitivity  (client/gamerprofile.cpp:2916)
 
-float __cdecl GamerProfile_GetMouseHorizontalSensitivity(int param_1)
+float __cdecl GamerProfile_GetMouseHorizontalSensitivity(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb68,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.viewMouseHorzSensitivity;
+  return s_gamerSettings[controllerIndex].config.viewMouseHorzSensitivity;
 }
 
 
 // 141A64A60  GamerProfile_GetMouseVerticalSensitivity  (client/gamerprofile.cpp:2939)
 
-float __cdecl GamerProfile_GetMouseVerticalSensitivity(int param_1)
+float __cdecl GamerProfile_GetMouseVerticalSensitivity(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb7f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.viewMouseVertSensitivity;
+  return s_gamerSettings[controllerIndex].config.viewMouseVertSensitivity;
 }
 
 
 // 141A647C0  GamerProfile_GetMouseAdsUseMonitorDistance  (client/gamerprofile.cpp:2963)
 
-bool __cdecl GamerProfile_GetMouseAdsUseMonitorDistance(int param_1)
+bool __cdecl GamerProfile_GetMouseAdsUseMonitorDistance(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb94,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.mouseAdsUseMonitorDistance;
+  return s_gamerSettings[controllerIndex].config.mouseAdsUseMonitorDistance;
 }
 
 
 // 141A6CAD0  GamerProfile_SetMouseAdsUseMonitorDistance  (client/gamerprofile.cpp:2971)
 
-void __cdecl GamerProfile_SetMouseAdsUseMonitorDistance(int param_1,bool param_2)
+void __cdecl GamerProfile_SetMouseAdsUseMonitorDistance(int controllerIndex,bool useAdsMonitor)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb9c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4968) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4968) = useAdsMonitor;
   return;
 }
 
 
 // 141A6E7B0  GamerProfile_ToggleScoreboardEnabled  (client/gamerprofile.cpp:2979)
 
-bool __cdecl GamerProfile_ToggleScoreboardEnabled(int param_1)
+bool __cdecl GamerProfile_ToggleScoreboardEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xba6,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.toggleScoreboard;
+  return s_gamerSettings[controllerIndex].config.toggleScoreboard;
 }
 
 
 // 141A6DB60  GamerProfile_SetToggleScoreboard  (client/gamerprofile.cpp:2990)
 
-void __cdecl GamerProfile_SetToggleScoreboard(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleScoreboard(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbb1,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4914) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4914) = enabled;
   return;
 }
 
 
 // 141A656B0  GamerProfile_GetToggleScoreboardMapEnabled  (client/gamerprofile.cpp:3001)
 
-bool __cdecl GamerProfile_GetToggleScoreboardMapEnabled(int param_1)
+bool __cdecl GamerProfile_GetToggleScoreboardMapEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbbc,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.toggleScoreboardMap != 0;
+  return s_gamerSettings[controllerIndex].config.toggleScoreboardMap != 0;
 }
 
 
 // 141A6DBF0  GamerProfile_SetToggleScoreboardMap  (client/gamerprofile.cpp:3012)
 
-void __cdecl GamerProfile_SetToggleScoreboardMap(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleScoreboardMap(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbc7,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.toggleScoreboardMap = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.toggleScoreboardMap = (uint)enabled;
   return;
 }
 
 
 // 141A6E720  GamerProfile_ToggleQuickInventoryEnabled  (client/gamerprofile.cpp:3023)
 
-bool __cdecl GamerProfile_ToggleQuickInventoryEnabled(int param_1)
+bool __cdecl GamerProfile_ToggleQuickInventoryEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbd2,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.toggleQuickInventory != 0;
+  return s_gamerSettings[controllerIndex].config.toggleQuickInventory != 0;
 }
 
 
 // 141A6DAC0  GamerProfile_SetToggleQuickInventory  (client/gamerprofile.cpp:3034)
 
-void __cdecl GamerProfile_SetToggleQuickInventory(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleQuickInventory(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbdd,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.toggleQuickInventory = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.toggleQuickInventory = (uint)enabled;
   return;
 }
 
 
 // 141A660A0  GamerProfile_HoldGrenadeEnabled  (client/gamerprofile.cpp:3045)
 
-bool __cdecl GamerProfile_HoldGrenadeEnabled(int param_1)
+bool __cdecl GamerProfile_HoldGrenadeEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbe8,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.grenadeHold;
+  return s_gamerSettings[controllerIndex].config.grenadeHold;
 }
 
 
 // 141A66120  GamerProfile_HoldGrenadeEnabledKBM  (client/gamerprofile.cpp:3056)
 
-bool __cdecl GamerProfile_HoldGrenadeEnabledKBM(int param_1)
+bool __cdecl GamerProfile_HoldGrenadeEnabledKBM(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbf3,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.grenadeHoldKBM == 1;
+  return s_gamerSettings[controllerIndex].config.grenadeHoldKBM == 1;
 }
 
 
 // 141A6B770  GamerProfile_SetHoldGrenade  (client/gamerprofile.cpp:3067)
 
-void __cdecl GamerProfile_SetHoldGrenade(int param_1,bool param_2)
+void __cdecl GamerProfile_SetHoldGrenade(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xbfe,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4917) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4917) = enabled;
   return;
 }
 
 
 // 141A6B800  GamerProfile_SetHoldGrenadeKBM  (client/gamerprofile.cpp:3078)
 
-void __cdecl GamerProfile_SetHoldGrenadeKBM(int param_1,bool param_2)
+void __cdecl GamerProfile_SetHoldGrenadeKBM(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc09,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.grenadeHoldKBM = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.grenadeHoldKBM = (uint)enabled;
   return;
 }
 
 
 // 141A64E20  GamerProfile_GetProneType  (client/gamerprofile.cpp:3089)
 
-int __cdecl GamerProfile_GetProneType(int param_1)
+int __cdecl GamerProfile_GetProneType(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc14,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.proneType;
+  return s_gamerSettings[controllerIndex].config.proneType;
 }
 
 
 // 141A6CE90  GamerProfile_SetProneType  (client/gamerprofile.cpp:3099)
 
-void __cdecl GamerProfile_SetProneType(int param_1,int param_2)
+void __cdecl GamerProfile_SetProneType(int controllerIndex,int proneType)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc1e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.proneType = param_2;
+  s_gamerSettings[controllerIndex].config.proneType = proneType;
   return;
 }
 
 
 // 141A66010  GamerProfile_GetZoomHybridCmdKBM  (client/gamerprofile.cpp:3110)
 
-int __cdecl GamerProfile_GetZoomHybridCmdKBM(int param_1)
+int __cdecl GamerProfile_GetZoomHybridCmdKBM(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc29,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.zoomHybridCmdKBM;
+  return s_gamerSettings[controllerIndex].config.zoomHybridCmdKBM;
 }
 
 
 // 141A6E450  GamerProfile_SetZoomHybridCmdKBM  (client/gamerprofile.cpp:3121)
 
-void __cdecl GamerProfile_SetZoomHybridCmdKBM(int param_1,int param_2)
+void __cdecl GamerProfile_SetZoomHybridCmdKBM(int controllerIndex,int zoomHybridCmdType)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc34,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.zoomHybridCmdKBM = param_2;
+  s_gamerSettings[controllerIndex].config.zoomHybridCmdKBM = zoomHybridCmdType;
   return;
 }
 
 
 // 141A66730  GamerProfile_IsHybridBindedToCmdType  (client/gamerprofile.cpp:3132)
 
-bool __cdecl GamerProfile_IsHybridBindedToCmdType(int param_1,ZoomHybridCommandType_t param_2)
+bool __cdecl
+GamerProfile_IsHybridBindedToCmdType(int controllerIndex,ZoomHybridCommandType_t zoomHybridCmdType)
 
 {
   bool bVar1;
   ZoomHybridCommandType_t ZVar2;
   
-  bVar1 = GamerProfile_GetGamepadEnabled(param_1);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (bVar1) {
-    return param_2 == ZOOM_HYBRID_CMD_BREATH;
+    return zoomHybridCmdType == ZOOM_HYBRID_CMD_BREATH;
   }
-  ZVar2 = GamerProfile_GetZoomHybridCmdKBM(param_1);
-  return param_2 == ZVar2;
+  ZVar2 = GamerProfile_GetZoomHybridCmdKBM(controllerIndex);
+  return zoomHybridCmdType == ZVar2;
 }
 
 
 // 141A66810  GamerProfile_IsZoomBindedToCmdType  (client/gamerprofile.cpp:3146)
 
-bool __cdecl GamerProfile_IsZoomBindedToCmdType(int param_1,ZoomHybridCommandType_t param_2)
+bool __cdecl
+GamerProfile_IsZoomBindedToCmdType(int controllerIndex,ZoomHybridCommandType_t zoomHybridCmdType)
 
 {
   bool bVar1;
   ZoomHybridCommandType_t ZVar2;
   
-  bVar1 = GamerProfile_GetGamepadEnabled(param_1);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (bVar1) {
-    return param_2 == ZOOM_HYBRID_CMD_BREATH;
+    return zoomHybridCmdType == ZOOM_HYBRID_CMD_BREATH;
   }
-  ZVar2 = GamerProfile_GetZoomHybridCmdKBM(param_1);
-  return param_2 == ZVar2;
+  ZVar2 = GamerProfile_GetZoomHybridCmdKBM(controllerIndex);
+  return zoomHybridCmdType == ZVar2;
 }
 
 
 // 141A65E10  GamerProfile_GetWeaponSwitchCancelDelay  (client/gamerprofile.cpp:3184)
 
-int __cdecl GamerProfile_GetWeaponSwitchCancelDelay(int param_1)
+int __cdecl GamerProfile_GetWeaponSwitchCancelDelay(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc73,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.weaponSwitchCancelDelay;
+  return s_gamerSettings[controllerIndex].config.weaponSwitchCancelDelay;
 }
 
 
 // 141A6E170  GamerProfile_SetWeaponSwitchCancelDelay  (client/gamerprofile.cpp:3195)
 
-void __cdecl GamerProfile_SetWeaponSwitchCancelDelay(int param_1,int param_2)
+void __cdecl GamerProfile_SetWeaponSwitchCancelDelay(int controllerIndex,int delay)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc7e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.weaponSwitchCancelDelay = param_2;
+  s_gamerSettings[controllerIndex].config.weaponSwitchCancelDelay = delay;
   return;
 }
 
 
 // 141A61D90  GamerProfile_GetAutoWeaponSwitchGamepad  (client/gamerprofile.cpp:3206)
 
-bool __cdecl GamerProfile_GetAutoWeaponSwitchGamepad(int param_1)
+bool __cdecl GamerProfile_GetAutoWeaponSwitchGamepad(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc89,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.autoWeaponSwitchGamepad;
+  return s_gamerSettings[controllerIndex].config.autoWeaponSwitchGamepad;
 }
 
 
 // 141A6A0E0  GamerProfile_SetAutoWeaponSwitchGamepad  (client/gamerprofile.cpp:3217)
 
-void __cdecl GamerProfile_SetAutoWeaponSwitchGamepad(int param_1,bool param_2)
+void __cdecl GamerProfile_SetAutoWeaponSwitchGamepad(int controllerIndex,bool autoWeaponSwitch)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc94,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492d) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492d) = autoWeaponSwitch;
   return;
 }
 
 
 // 141A61E10  GamerProfile_GetAutoWeaponSwitchKeyboard  (client/gamerprofile.cpp:3228)
 
-bool __cdecl GamerProfile_GetAutoWeaponSwitchKeyboard(int param_1)
+bool __cdecl GamerProfile_GetAutoWeaponSwitchKeyboard(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xc9f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.autoWeaponSwitchKeyboard;
+  return s_gamerSettings[controllerIndex].config.autoWeaponSwitchKeyboard;
 }
 
 
 // 141A6A170  GamerProfile_SetAutoWeaponSwitchKeyboard  (client/gamerprofile.cpp:3239)
 
-void __cdecl GamerProfile_SetAutoWeaponSwitchKeyboard(int param_1,bool param_2)
+void __cdecl GamerProfile_SetAutoWeaponSwitchKeyboard(int controllerIndex,bool autoWeaponSwitch)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcaa,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492e) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492e) = autoWeaponSwitch;
   return;
 }
 
 
 // 141A65E90  GamerProfile_GetWeaponSwitchWrapAround  (client/gamerprofile.cpp:3250)
 
-bool __cdecl GamerProfile_GetWeaponSwitchWrapAround(int param_1)
+bool __cdecl GamerProfile_GetWeaponSwitchWrapAround(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcb5,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.weaponSwitchWrapAround;
+  return s_gamerSettings[controllerIndex].config.weaponSwitchWrapAround;
 }
 
 
 // 141A6E200  GamerProfile_SetWeaponSwitchWrapAround  (client/gamerprofile.cpp:3261)
 
-void __cdecl GamerProfile_SetWeaponSwitchWrapAround(int param_1,bool param_2)
+void __cdecl GamerProfile_SetWeaponSwitchWrapAround(int controllerIndex,bool weaponSwitchWrapAround)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcc0,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492f) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492f) = weaponSwitchWrapAround;
   return;
 }
 
 
 // 141A69870  GamerProfile_SetAdsSensitivityMultiplierTiming  (client/gamerprofile.cpp:3272)
 
-void __cdecl GamerProfile_SetAdsSensitivityMultiplierTiming(int param_1,int param_2)
+void __cdecl GamerProfile_SetAdsSensitivityMultiplierTiming(int controllerIndex,int timing)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcce,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.adsSensitivityMultiplierTiming = param_2;
+  s_gamerSettings[controllerIndex].config.adsSensitivityMultiplierTiming = timing;
   return;
 }
 
 
 // 141A61470  GamerProfile_GetAdsSensitivityMultiplierTiming  (client/gamerprofile.cpp:3287)
 
-int __cdecl GamerProfile_GetAdsSensitivityMultiplierTiming(int param_1)
+int __cdecl GamerProfile_GetAdsSensitivityMultiplierTiming(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcdd,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.adsSensitivityMultiplierTiming;
+  return s_gamerSettings[controllerIndex].config.adsSensitivityMultiplierTiming;
 }
 
 
 // 141A6CC00  GamerProfile_SetMouseMonitorDistanceCoef  (client/gamerprofile.cpp:3302)
 
-void __cdecl GamerProfile_SetMouseMonitorDistanceCoef(int param_1,float param_2)
+void __cdecl GamerProfile_SetMouseMonitorDistanceCoef(int controllerIndex,float coef)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcec,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.mouseMonitorDistanceCoef = param_2;
+  s_gamerSettings[controllerIndex].config.mouseMonitorDistanceCoef = coef;
   return;
 }
 
 
 // 141A64950  GamerProfile_GetMouseMonitorDistanceCoef  (client/gamerprofile.cpp:3317)
 
-float __cdecl GamerProfile_GetMouseMonitorDistanceCoef(int param_1)
+float __cdecl GamerProfile_GetMouseMonitorDistanceCoef(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xcfb,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mouseMonitorDistanceCoef;
+  return s_gamerSettings[controllerIndex].config.mouseMonitorDistanceCoef;
 }
 
 
 // 141A6CB60  GamerProfile_SetMouseFilter  (client/gamerprofile.cpp:3332)
 
-void __cdecl GamerProfile_SetMouseFilter(int param_1,float param_2)
+void __cdecl GamerProfile_SetMouseFilter(int controllerIndex,float filter)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd0a,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.mouseFilter = param_2;
+  s_gamerSettings[controllerIndex].config.mouseFilter = filter;
   return;
 }
 
 
 // 141A64840  GamerProfile_GetMouseFilter  (client/gamerprofile.cpp:3347)
 
-float __cdecl GamerProfile_GetMouseFilter(int param_1)
+float __cdecl GamerProfile_GetMouseFilter(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd19,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mouseFilter;
+  return s_gamerSettings[controllerIndex].config.mouseFilter;
 }
 
 
 // 141A6B2B0  GamerProfile_SetFreeLook  (client/gamerprofile.cpp:3362)
 
-void __cdecl GamerProfile_SetFreeLook(int param_1,bool param_2)
+void __cdecl GamerProfile_SetFreeLook(int controllerIndex,bool freeLook)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd28,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba493c) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba493c) = freeLook;
   return;
 }
 
 
 // 141A62EA0  GamerProfile_GetFreeLook  (client/gamerprofile.cpp:3377)
 
-bool __cdecl GamerProfile_GetFreeLook(int param_1)
+bool __cdecl GamerProfile_GetFreeLook(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd37,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.freeLook;
+  return s_gamerSettings[controllerIndex].config.freeLook;
 }
 
 
 // 141A6CA30  GamerProfile_SetMouseAccel  (client/gamerprofile.cpp:3392)
 
-void __cdecl GamerProfile_SetMouseAccel(int param_1,float param_2)
+void __cdecl GamerProfile_SetMouseAccel(int controllerIndex,float mouseAccel)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd46,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.mouseAccel = param_2;
+  s_gamerSettings[controllerIndex].config.mouseAccel = mouseAccel;
   return;
 }
 
 
 // 141A64730  GamerProfile_GetMouseAccel  (client/gamerprofile.cpp:3407)
 
-float __cdecl GamerProfile_GetMouseAccel(int param_1)
+float __cdecl GamerProfile_GetMouseAccel(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd55,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mouseAccel;
+  return s_gamerSettings[controllerIndex].config.mouseAccel;
 }
 
 
 // 141A6CCA0  GamerProfile_SetMouseSmoothing  (client/gamerprofile.cpp:3422)
 
-void __cdecl GamerProfile_SetMouseSmoothing(int param_1,bool param_2)
+void __cdecl GamerProfile_SetMouseSmoothing(int controllerIndex,bool smoothing)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd64,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4944) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4944) = smoothing;
   return;
 }
 
 
 // 141A649E0  GamerProfile_GetMouseSmoothing  (client/gamerprofile.cpp:3437)
 
-bool __cdecl GamerProfile_GetMouseSmoothing(int param_1)
+bool __cdecl GamerProfile_GetMouseSmoothing(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd73,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mouseSmoothing;
+  return s_gamerSettings[controllerIndex].config.mouseSmoothing;
 }
 
 
 // 141A620A0  GamerProfile_GetCrouchType  (client/gamerprofile.cpp:3452)
 
-int __cdecl GamerProfile_GetCrouchType(int param_1)
+int __cdecl GamerProfile_GetCrouchType(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd7f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.crouchType;
+  return s_gamerSettings[controllerIndex].config.crouchType;
 }
 
 
 // 141A6A890  GamerProfile_SetCrouchType  (client/gamerprofile.cpp:3462)
 
-void __cdecl GamerProfile_SetCrouchType(int param_1,int param_2)
+void __cdecl GamerProfile_SetCrouchType(int controllerIndex,int crouchType)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd89,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.crouchType = param_2;
+  s_gamerSettings[controllerIndex].config.crouchType = crouchType;
   return;
 }
 
 
 // 141A6E6A0  GamerProfile_ToggleHoldBreathEnabled  (client/gamerprofile.cpp:3473)
 
-bool __cdecl GamerProfile_ToggleHoldBreathEnabled(int param_1)
+bool __cdecl GamerProfile_ToggleHoldBreathEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd94,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.toggleHoldBreath;
+  return s_gamerSettings[controllerIndex].config.toggleHoldBreath;
 }
 
 
 // 141A6D990  GamerProfile_SetToggleHoldBreath  (client/gamerprofile.cpp:3484)
 
-void __cdecl GamerProfile_SetToggleHoldBreath(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleHoldBreath(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xd9f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4920) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4920) = enabled;
   return;
 }
 
 
 // 141A65320  GamerProfile_GetStanceUpJump  (client/gamerprofile.cpp:3495)
 
-bool __cdecl GamerProfile_GetStanceUpJump(int param_1)
+bool __cdecl GamerProfile_GetStanceUpJump(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdaa,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.stanceUpJump;
+  return s_gamerSettings[controllerIndex].config.stanceUpJump;
 }
 
 
 // 141A6D310  GamerProfile_SetStanceUpJump  (client/gamerprofile.cpp:3506)
 
-void __cdecl GamerProfile_SetStanceUpJump(int param_1,bool param_2)
+void __cdecl GamerProfile_SetStanceUpJump(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdb5,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492c) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492c) = enabled;
   return;
 }
 
 
 // 141A6DE70  GamerProfile_SetVehicleCameraAutoRecenterEnabledGamepad  (client/gamerprofile.cpp:3517)
 
-void __cdecl GamerProfile_SetVehicleCameraAutoRecenterEnabledGamepad(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetVehicleCameraAutoRecenterEnabledGamepad(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdc0,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4908) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4908) = enabled;
   Com_Printf(0xe,"Profile: Auto Vehicle Camera Recenter Gamepad %s set for controller #%i.\n");
   return;
 }
@@ -3209,495 +3232,495 @@ void __cdecl GamerProfile_SetVehicleCameraAutoRecenterEnabledGamepad(int param_1
 
 // 141A62C20  GamerProfile_GetDisplayTelemetryFPS  (client/gamerprofile.cpp:3529)
 
-bool __cdecl GamerProfile_GetDisplayTelemetryFPS(int param_1)
+bool __cdecl GamerProfile_GetDisplayTelemetryFPS(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdcc,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayTelemetryFPS;
+  return s_gamerSettings[controllerIndex].config.displayTelemetryFPS;
 }
 
 
 // 141A6AFE0  GamerProfile_SetDisplayTelemetryFPS  (client/gamerprofile.cpp:3539)
 
-void __cdecl GamerProfile_SetDisplayTelemetryFPS(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayTelemetryFPS(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdd6,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4969) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4969) = enabled;
   return;
 }
 
 
 // 141A62DA0  GamerProfile_GetDisplayTelemetryLatency  (client/gamerprofile.cpp:3549)
 
-bool __cdecl GamerProfile_GetDisplayTelemetryLatency(int param_1)
+bool __cdecl GamerProfile_GetDisplayTelemetryLatency(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xde0,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayTelemetryLatency;
+  return s_gamerSettings[controllerIndex].config.displayTelemetryLatency;
 }
 
 
 // 141A6B190  GamerProfile_SetDisplayTelemetryLatency  (client/gamerprofile.cpp:3559)
 
-void __cdecl GamerProfile_SetDisplayTelemetryLatency(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayTelemetryLatency(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdea,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba496a) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba496a) = enabled;
   return;
 }
 
 
 // 141A62CA0  GamerProfile_GetDisplayTelemetryGpuTemperature  (client/gamerprofile.cpp:3569)
 
-bool __cdecl GamerProfile_GetDisplayTelemetryGpuTemperature(int param_1)
+bool __cdecl GamerProfile_GetDisplayTelemetryGpuTemperature(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdf4,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayTelemetryGpuTemperature;
+  return s_gamerSettings[controllerIndex].config.displayTelemetryGpuTemperature;
 }
 
 
 // 141A6B070  GamerProfile_SetDisplayTelemetryGpuTemperature  (client/gamerprofile.cpp:3579)
 
-void __cdecl GamerProfile_SetDisplayTelemetryGpuTemperature(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayTelemetryGpuTemperature(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xdfe,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba496c) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba496c) = enabled;
   return;
 }
 
 
 // 141A62D20  GamerProfile_GetDisplayTelemetryGpuTime  (client/gamerprofile.cpp:3589)
 
-bool __cdecl GamerProfile_GetDisplayTelemetryGpuTime(int param_1)
+bool __cdecl GamerProfile_GetDisplayTelemetryGpuTime(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe08,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayTelemetryGpuTime;
+  return s_gamerSettings[controllerIndex].config.displayTelemetryGpuTime;
 }
 
 
 // 141A6B100  GamerProfile_SetDisplayTelemetryGpuTime  (client/gamerprofile.cpp:3599)
 
-void __cdecl GamerProfile_SetDisplayTelemetryGpuTime(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayTelemetryGpuTime(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe12,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba496d) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba496d) = enabled;
   return;
 }
 
 
 // 141A62BA0  GamerProfile_GetDisplayTelemetryCpuTime  (client/gamerprofile.cpp:3609)
 
-bool __cdecl GamerProfile_GetDisplayTelemetryCpuTime(int param_1)
+bool __cdecl GamerProfile_GetDisplayTelemetryCpuTime(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe1c,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayTelemetryCpuTime;
+  return s_gamerSettings[controllerIndex].config.displayTelemetryCpuTime;
 }
 
 
 // 141A6AF50  GamerProfile_SetDisplayTelemetryCpuTime  (client/gamerprofile.cpp:3619)
 
-void __cdecl GamerProfile_SetDisplayTelemetryCpuTime(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayTelemetryCpuTime(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe26,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba496e) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba496e) = enabled;
   return;
 }
 
 
 // 141A62E20  GamerProfile_GetDisplayTelemetryPacketLoss  (client/gamerprofile.cpp:3630)
 
-int __cdecl GamerProfile_GetDisplayTelemetryPacketLoss(int param_1)
+int __cdecl GamerProfile_GetDisplayTelemetryPacketLoss(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe31,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayTelemetryPacketLoss;
+  return s_gamerSettings[controllerIndex].config.displayTelemetryPacketLoss;
 }
 
 
 // 141A6B220  GamerProfile_SetDisplayTelemetryPacketLoss  (client/gamerprofile.cpp:3641)
 
-void __cdecl GamerProfile_SetDisplayTelemetryPacketLoss(int param_1,int param_2)
+void __cdecl GamerProfile_SetDisplayTelemetryPacketLoss(int controllerIndex,int enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe3c,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.displayTelemetryPacketLoss = param_2;
+  s_gamerSettings[controllerIndex].config.displayTelemetryPacketLoss = enabled;
   return;
 }
 
 
 // 141A64EA0  GamerProfile_GetShowSoundMuted  (client/gamerprofile.cpp:3652)
 
-bool __cdecl GamerProfile_GetShowSoundMuted(int param_1)
+bool __cdecl GamerProfile_GetShowSoundMuted(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe47,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.showSoundMuted;
+  return s_gamerSettings[controllerIndex].config.showSoundMuted;
 }
 
 
 // 141A6CFF0  GamerProfile_SetShowSoundMuted  (client/gamerprofile.cpp:3663)
 
-void __cdecl GamerProfile_SetShowSoundMuted(int param_1,bool param_2)
+void __cdecl GamerProfile_SetShowSoundMuted(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe52,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4978) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4978) = enabled;
   return;
 }
 
 
 // 141A62B20  GamerProfile_GetDisplayNameTag  (client/gamerprofile.cpp:3674)
 
-bool __cdecl GamerProfile_GetDisplayNameTag(int param_1)
+bool __cdecl GamerProfile_GetDisplayNameTag(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe5d,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayNameTag;
+  return s_gamerSettings[controllerIndex].config.displayNameTag;
 }
 
 
 // 141A6AEC0  GamerProfile_SetDisplayNameTag  (client/gamerprofile.cpp:3685)
 
-void __cdecl GamerProfile_SetDisplayNameTag(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayNameTag(int controllerIndex,bool display)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe68,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba49a0) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba49a0) = display;
   return;
 }
 
 
 // 141A63290  GamerProfile_GetHitMarkerAlias  (client/gamerprofile.cpp:3696)
 
-char * __cdecl GamerProfile_GetHitMarkerAlias(int param_1)
+char * __cdecl GamerProfile_GetHitMarkerAlias(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe73,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.sndHitMarkerAlias;
+  return s_gamerSettings[controllerIndex].config.sndHitMarkerAlias;
 }
 
 
 // 141A6B6D0  GamerProfile_SetHitMarkerAlias  (client/gamerprofile.cpp:3707)
 
-void __cdecl GamerProfile_SetHitMarkerAlias(int param_1,char *param_2)
+void __cdecl GamerProfile_SetHitMarkerAlias(int controllerIndex,char *soundAlias)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe7e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  Core_strcpy(s_gamerSettings[param_1].config.sndHitMarkerAlias,0x20,param_2);
+  Core_strcpy(s_gamerSettings[controllerIndex].config.sndHitMarkerAlias,0x20,soundAlias);
   return;
 }
 
 
 // 141A64F20  GamerProfile_GetShowVoiceChatMuted  (client/gamerprofile.cpp:3718)
 
-bool __cdecl GamerProfile_GetShowVoiceChatMuted(int param_1)
+bool __cdecl GamerProfile_GetShowVoiceChatMuted(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe89,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.showVoiceChatMuted;
+  return s_gamerSettings[controllerIndex].config.showVoiceChatMuted;
 }
 
 
 // 141A6D080  GamerProfile_SetShowVoiceChatMuted  (client/gamerprofile.cpp:3729)
 
-void __cdecl GamerProfile_SetShowVoiceChatMuted(int param_1,bool param_2)
+void __cdecl GamerProfile_SetShowVoiceChatMuted(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe94,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4979) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4979) = enabled;
   return;
 }
 
 
 // 141A61790  GamerProfile_GetAlwaysBlockClanInvites  (client/gamerprofile.cpp:3740)
 
-bool __cdecl GamerProfile_GetAlwaysBlockClanInvites(int param_1)
+bool __cdecl GamerProfile_GetAlwaysBlockClanInvites(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xe9f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.alwaysBlockClanInvites != 0;
+  return s_gamerSettings[controllerIndex].config.alwaysBlockClanInvites != 0;
 }
 
 
 // 141A69AC0  GamerProfile_SetAlwaysBlockClanInvites  (client/gamerprofile.cpp:3751)
 
-void __cdecl GamerProfile_SetAlwaysBlockClanInvites(int param_1,bool param_2)
+void __cdecl GamerProfile_SetAlwaysBlockClanInvites(int controllerIndex,bool block)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xeaa,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.alwaysBlockClanInvites = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.alwaysBlockClanInvites = (uint)block;
   return;
 }
 
 
 // 141A65740  GamerProfile_GetToggleTooltipEnable  (client/gamerprofile.cpp:3762)
 
-bool __cdecl GamerProfile_GetToggleTooltipEnable(int param_1)
+bool __cdecl GamerProfile_GetToggleTooltipEnable(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xeb5,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.toggleTooltipEnable != 0;
+  return s_gamerSettings[controllerIndex].config.toggleTooltipEnable != 0;
 }
 
 
 // 141A6DC90  GamerProfile_SetToggleTooltipEnable  (client/gamerprofile.cpp:3773)
 
-void __cdecl GamerProfile_SetToggleTooltipEnable(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleTooltipEnable(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xec0,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.toggleTooltipEnable = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.toggleTooltipEnable = (uint)enabled;
   return;
 }
 
 
 // 141A65620  GamerProfile_GetToggleMapCursorEnable  (client/gamerprofile.cpp:3784)
 
-bool __cdecl GamerProfile_GetToggleMapCursorEnable(int param_1)
+bool __cdecl GamerProfile_GetToggleMapCursorEnable(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xecb,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.toggleMapCursorEnable != 0;
+  return s_gamerSettings[controllerIndex].config.toggleMapCursorEnable != 0;
 }
 
 
 // 141A6DA20  GamerProfile_SetToggleMapCursorEnable  (client/gamerprofile.cpp:3795)
 
-void __cdecl GamerProfile_SetToggleMapCursorEnable(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleMapCursorEnable(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xed6,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.toggleMapCursorEnable = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.toggleMapCursorEnable = (uint)enabled;
   return;
 }
 
 
 // 141A62A90  GamerProfile_GetDisplayInviteNotificationEnabled  (client/gamerprofile.cpp:3806)
 
-bool __cdecl GamerProfile_GetDisplayInviteNotificationEnabled(int param_1)
+bool __cdecl GamerProfile_GetDisplayInviteNotificationEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xee1,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.displayInviteNotification != 0;
+  return s_gamerSettings[controllerIndex].config.displayInviteNotification != 0;
 }
 
 
 // 141A6AE20  GamerProfile_SetDisplayInviteNotificationEnabled  (client/gamerprofile.cpp:3817)
 
-void __cdecl GamerProfile_SetDisplayInviteNotificationEnabled(int param_1,bool param_2)
+void __cdecl GamerProfile_SetDisplayInviteNotificationEnabled(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xeec,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.displayInviteNotification = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.displayInviteNotification = (uint)enabled;
   return;
 }
 
 
 // 141A62010  GamerProfile_GetChatProfanityFilterEnabled  (client/gamerprofile.cpp:3828)
 
-bool __cdecl GamerProfile_GetChatProfanityFilterEnabled(int param_1)
+bool __cdecl GamerProfile_GetChatProfanityFilterEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xef7,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.chatProfanityFilterEnabled != 0;
+  return s_gamerSettings[controllerIndex].config.chatProfanityFilterEnabled != 0;
 }
 
 
 // 141A6A590  GamerProfile_SetChatProfanityFilterEnabled  (client/gamerprofile.cpp:3839)
 
-void __cdecl GamerProfile_SetChatProfanityFilterEnabled(int param_1,int param_2)
+void __cdecl GamerProfile_SetChatProfanityFilterEnabled(int controllerIndex,int enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf02,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.chatProfanityFilterEnabled = param_2;
+  s_gamerSettings[controllerIndex].config.chatProfanityFilterEnabled = enabled;
   return;
 }
 
@@ -3733,17 +3756,18 @@ void __cdecl SetVehicleCameraAutoRecenterEnabledGamepad_f(void)
 
 // 141A6DF40  GamerProfile_SetVehicleCameraAutoRecenterEnabledKeyboard  (client/gamerprofile.cpp:3866)
 
-void __cdecl GamerProfile_SetVehicleCameraAutoRecenterEnabledKeyboard(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetVehicleCameraAutoRecenterEnabledKeyboard(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf1d,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4909) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4909) = enabled;
   Com_Printf(0xe,"Profile: Auto Vehicle Camera Recenter Keyboard %s set for controller #%i.\n");
   return;
 }
@@ -3780,17 +3804,17 @@ void __cdecl SetVehicleCameraAutoRecenterEnabledKeyboard_f(void)
 
 // 141A6D430  GamerProfile_SetTapToSlideEnabledGamepad  (client/gamerprofile.cpp:3894)
 
-void __cdecl GamerProfile_SetTapToSlideEnabledGamepad(int param_1,bool param_2)
+void __cdecl GamerProfile_SetTapToSlideEnabledGamepad(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf39,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4928) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4928) = enabled;
   Com_Printf(0xe,"Profile: Tap To Slide Gamepad %s set for controller #%i.\n");
   return;
 }
@@ -3827,17 +3851,17 @@ void __cdecl SetTapToSlideEnabledGamepad_f(void)
 
 // 141A6D500  GamerProfile_SetTapToSlideEnabledKeyboard  (client/gamerprofile.cpp:3922)
 
-void __cdecl GamerProfile_SetTapToSlideEnabledKeyboard(int param_1,bool param_2)
+void __cdecl GamerProfile_SetTapToSlideEnabledKeyboard(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf55,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4929) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4929) = enabled;
   Com_Printf(0xe,"Profile: Tap To Slide Keyboard %s set for controller #%i.\n");
   return;
 }
@@ -3845,100 +3869,101 @@ void __cdecl GamerProfile_SetTapToSlideEnabledKeyboard(int param_1,bool param_2)
 
 // 141A6BBE0  GamerProfile_SetInvertedVerticalLookGamepad  (client/gamerprofile.cpp:3934)
 
-void __cdecl GamerProfile_SetInvertedVerticalLookGamepad(int param_1,bool param_2)
+void __cdecl GamerProfile_SetInvertedVerticalLookGamepad(int controllerIndex,bool inverted)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf61,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4959) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4959) = inverted;
   return;
 }
 
 
 // 141A63830  GamerProfile_GetInvertedVerticalLookGamepad  (client/gamerprofile.cpp:3945)
 
-bool __cdecl GamerProfile_GetInvertedVerticalLookGamepad(int param_1)
+bool __cdecl GamerProfile_GetInvertedVerticalLookGamepad(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf6c,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.invertPitchGamepad;
+  return s_gamerSettings[controllerIndex].config.invertPitchGamepad;
 }
 
 
 // 141A6BB50  GamerProfile_SetInvertedVerticalLookFlyingGamepad  (client/gamerprofile.cpp:3956)
 
-void __cdecl GamerProfile_SetInvertedVerticalLookFlyingGamepad(int param_1,bool param_2)
+void __cdecl GamerProfile_SetInvertedVerticalLookFlyingGamepad(int controllerIndex,bool inverted)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf77,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba495a) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba495a) = inverted;
   return;
 }
 
 
 // 141A637B0  GamerProfile_GetInvertedVerticalLookFlyingGamepad  (client/gamerprofile.cpp:3967)
 
-bool __cdecl GamerProfile_GetInvertedVerticalLookFlyingGamepad(int param_1)
+bool __cdecl GamerProfile_GetInvertedVerticalLookFlyingGamepad(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf82,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.invertPitchFlyingGamepad;
+  return s_gamerSettings[controllerIndex].config.invertPitchFlyingGamepad;
 }
 
 
 // 141A6BC70  GamerProfile_SetInvertedVerticalLookKBM  (client/gamerprofile.cpp:3978)
 
-void __cdecl GamerProfile_SetInvertedVerticalLookKBM(int param_1,LookInversionType_t param_2)
+void __cdecl
+GamerProfile_SetInvertedVerticalLookKBM(int controllerIndex,LookInversionType_t inverted)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xf90,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.invertPitchKBM = param_2;
+  s_gamerSettings[controllerIndex].config.invertPitchKBM = inverted;
   return;
 }
 
 
 // 141A638B0  GamerProfile_GetInvertedVerticalLookKBM  (client/gamerprofile.cpp:3993)
 
-int __cdecl GamerProfile_GetInvertedVerticalLookKBM(int param_1)
+int __cdecl GamerProfile_GetInvertedVerticalLookKBM(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",3999,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.invertPitchKBM;
+  return s_gamerSettings[controllerIndex].config.invertPitchKBM;
 }
 
 
@@ -4036,17 +4061,17 @@ void __cdecl ToggleWeaponSwitchWrapAround_f(void)
 
 // 141A6D7F0  GamerProfile_SetToggleADSEnabledGamepad  (client/gamerprofile.cpp:4057)
 
-void __cdecl GamerProfile_SetToggleADSEnabledGamepad(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleADSEnabledGamepad(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xfdc,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4915) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4915) = enabled;
   Com_Printf(0xe,"Profile: Toggle ADS %s set for controller #%i.\n");
   return;
 }
@@ -4054,17 +4079,17 @@ void __cdecl GamerProfile_SetToggleADSEnabledGamepad(int param_1,bool param_2)
 
 // 141A6D8C0  GamerProfile_SetToggleADSEnabledKeyboard  (client/gamerprofile.cpp:4069)
 
-void __cdecl GamerProfile_SetToggleADSEnabledKeyboard(int param_1,bool param_2)
+void __cdecl GamerProfile_SetToggleADSEnabledKeyboard(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xfe8,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba4916) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba4916) = enabled;
   Com_Printf(0xe,"Profile: Toggle ADS %s set for controller #%i.\n");
   return;
 }
@@ -4130,289 +4155,289 @@ void __cdecl SetToggleADSEnabledKeyboard_f(void)
 
 // 141A65120  GamerProfile_GetSoundPresetMix  (client/gamerprofile.cpp:4112)
 
-int __cdecl GamerProfile_GetSoundPresetMix(int param_1)
+int __cdecl GamerProfile_GetSoundPresetMix(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1014,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.snd_mixPreset;
+  return s_gamerSettings[controllerIndex].config.snd_mixPreset;
 }
 
 
 // 141A65220  GamerProfile_GetSoundVolume  (client/gamerprofile.cpp:4132)
 
-float __cdecl GamerProfile_GetSoundVolume(int param_1)
+float __cdecl GamerProfile_GetSoundVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1028,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.snd_volume;
+  return s_gamerSettings[controllerIndex].config.snd_volume;
 }
 
 
 // 141A6D110  GamerProfile_SetSoundVolume  (client/gamerprofile.cpp:4142)
 
-void __cdecl GamerProfile_SetSoundVolume(int param_1,float param_2)
+void __cdecl GamerProfile_SetSoundVolume(int controllerIndex,float value)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1032,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.snd_volume = param_2;
+  s_gamerSettings[controllerIndex].config.snd_volume = value;
   return;
 }
 
 
 // 141A651A0  GamerProfile_GetSoundVoiceVolume  (client/gamerprofile.cpp:4152)
 
-float __cdecl GamerProfile_GetSoundVoiceVolume(int param_1)
+float __cdecl GamerProfile_GetSoundVoiceVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x103c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.snd_voiceVolume;
+  return s_gamerSettings[controllerIndex].config.snd_voiceVolume;
 }
 
 
 // 141A650A0  GamerProfile_GetSoundMusicVolume  (client/gamerprofile.cpp:4172)
 
-float __cdecl GamerProfile_GetSoundMusicVolume(int param_1)
+float __cdecl GamerProfile_GetSoundMusicVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1050,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.snd_musicVolume;
+  return s_gamerSettings[controllerIndex].config.snd_musicVolume;
 }
 
 
 // 141A65BE0  GamerProfile_GetVoiceChatEnabled  (client/gamerprofile.cpp:4192)
 
-int __cdecl GamerProfile_GetVoiceChatEnabled(int param_1)
+int __cdecl GamerProfile_GetVoiceChatEnabled(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1064,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.voiceChatEnabled;
+  return s_gamerSettings[controllerIndex].config.voiceChatEnabled;
 }
 
 
 // 141A64AE0  GamerProfile_GetOpenMicThreshold  (client/gamerprofile.cpp:4212)
 
-float __cdecl GamerProfile_GetOpenMicThreshold(int param_1)
+float __cdecl GamerProfile_GetOpenMicThreshold(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1078,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.openMicThreshold;
+  return s_gamerSettings[controllerIndex].config.openMicThreshold;
 }
 
 
 // 141A65C60  GamerProfile_GetVoiceChatVolume  (client/gamerprofile.cpp:4232)
 
-float __cdecl GamerProfile_GetVoiceChatVolume(int param_1)
+float __cdecl GamerProfile_GetVoiceChatVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x108c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.voiceChatVolume;
+  return s_gamerSettings[controllerIndex].config.voiceChatVolume;
 }
 
 
 // 141A64300  GamerProfile_GetMicrophoneVolume  (client/gamerprofile.cpp:4252)
 
-float __cdecl GamerProfile_GetMicrophoneVolume(int param_1)
+float __cdecl GamerProfile_GetMicrophoneVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10a0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.microphoneVolume;
+  return s_gamerSettings[controllerIndex].config.microphoneVolume;
 }
 
 
 // 141A65CE0  GamerProfile_GetVoiceFutz  (client/gamerprofile.cpp:4272)
 
-int __cdecl GamerProfile_GetVoiceFutz(int param_1)
+int __cdecl GamerProfile_GetVoiceFutz(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10b4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.voiceFutz;
+  return s_gamerSettings[controllerIndex].config.voiceFutz;
 }
 
 
 // 141A65B60  GamerProfile_GetVoiceChatDeviceType  (client/gamerprofile.cpp:4292)
 
-int __cdecl GamerProfile_GetVoiceChatDeviceType(int param_1)
+int __cdecl GamerProfile_GetVoiceChatDeviceType(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10c8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.profileFlags & 1;
+  return s_gamerSettings[controllerIndex].config.profileFlags & 1;
 }
 
 
 // 141A64FA0  GamerProfile_GetSoundEffectsVolume  (client/gamerprofile.cpp:4312)
 
-float __cdecl GamerProfile_GetSoundEffectsVolume(int param_1)
+float __cdecl GamerProfile_GetSoundEffectsVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10dc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.snd_effectsVolume;
+  return s_gamerSettings[controllerIndex].config.snd_effectsVolume;
 }
 
 
 // 141A65020  GamerProfile_GetSoundLicencedContentVolume  (client/gamerprofile.cpp:4332)
 
-float __cdecl GamerProfile_GetSoundLicencedContentVolume(int param_1)
+float __cdecl GamerProfile_GetSoundLicencedContentVolume(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.snd_licensed_content_volume;
+  return s_gamerSettings[controllerIndex].config.snd_licensed_content_volume;
 }
 
 
 // 141A630A0  GamerProfile_GetHDRMinLum  (client/gamerprofile.cpp:4352)
 
-float __cdecl GamerProfile_GetHDRMinLum(int param_1)
+float __cdecl GamerProfile_GetHDRMinLum(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1104,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.hdrMinLum;
+  return s_gamerSettings[controllerIndex].config.hdrMinLum;
 }
 
 
 // 141A6B5A0  GamerProfile_SetHDRMinLum  (client/gamerprofile.cpp:4362)
 
-void __cdecl GamerProfile_SetHDRMinLum(int param_1,float param_2)
+void __cdecl GamerProfile_SetHDRMinLum(int controllerIndex,float value)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x110e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.hdrMinLum = param_2;
+  s_gamerSettings[controllerIndex].config.hdrMinLum = value;
   return;
 }
 
 
 // 141A63020  GamerProfile_GetHDRMaxLum  (client/gamerprofile.cpp:4372)
 
-float __cdecl GamerProfile_GetHDRMaxLum(int param_1)
+float __cdecl GamerProfile_GetHDRMaxLum(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1118,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.hdrMaxLum;
+  return s_gamerSettings[controllerIndex].config.hdrMaxLum;
 }
 
 
 // 141A6B510  GamerProfile_SetHDRMaxLum  (client/gamerprofile.cpp:4382)
 
-void __cdecl GamerProfile_SetHDRMaxLum(int param_1,float param_2)
+void __cdecl GamerProfile_SetHDRMaxLum(int controllerIndex,float value)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1122,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.hdrMaxLum = param_2;
+  s_gamerSettings[controllerIndex].config.hdrMaxLum = value;
   return;
 }
 
 
 // 141A61E90  GamerProfile_GetBlackLevel  (client/gamerprofile.cpp:4412)
 
-float __cdecl GamerProfile_GetBlackLevel(int param_1)
+float __cdecl GamerProfile_GetBlackLevel(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1140,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_gamerSettings[param_1].config.blacklevel;
+  return s_gamerSettings[controllerIndex].config.blacklevel;
 }
 
 
 // 141A6A500  GamerProfile_SetBlackLevel  (client/gamerprofile.cpp:4422)
 
-void __cdecl GamerProfile_SetBlackLevel(int param_1,float param_2)
+void __cdecl GamerProfile_SetBlackLevel(int controllerIndex,float value)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x114a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.blacklevel = param_2;
+  s_gamerSettings[controllerIndex].config.blacklevel = value;
   return;
 }
 
@@ -4421,7 +4446,7 @@ void __cdecl GamerProfile_SetBlackLevel(int param_1,float param_2)
 // global DVARBOOL_corpseImpactEffectsEnabled 15114d7e8 HighGlobal dvar_t * (8)
 // global master_dismemberment_setting 14cdc19e8 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_OnSetGore(bool param_1)
+void __cdecl GamerProfile_OnSetGore(bool goreEnabledSetting)
 
 {
   dvar_t *pdVar1;
@@ -4429,7 +4454,7 @@ void __cdecl GamerProfile_OnSetGore(bool param_1)
   
   bVar2 = RG_IsGoreAllowedInRegion();
   pdVar1 = DVARBOOL_corpseImpactEffectsEnabled;
-  bVar2 = bVar2 && param_1;
+  bVar2 = bVar2 && goreEnabledSetting;
   if (DVARBOOL_corpseImpactEffectsEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_corpseImpactEffectsEnabled);
     if ((pdVar1->current).enabled != bVar2) {
@@ -4454,19 +4479,19 @@ void __cdecl GamerProfile_OnSetGore(bool param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_UpdateCommand(int param_1,bool param_2)
+void __cdecl GamerProfile_UpdateCommand(int controllerIndex,bool force)
 
 {
   bool bVar1;
   LocalClientNum_t local_res18 [4];
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (!bVar1) {
     local_res18[0] = LOCAL_CLIENT_0;
   }
   va("GamerProfile - Updating and possibly saving for controller #%i.\n");
   Com_Printf(0x10,"%s\n");
-  UpdateProfileFromSystem(param_1,PROFILE_WRITE_IF_CHANGED);
+  UpdateProfileFromSystem(controllerIndex,PROFILE_WRITE_IF_CHANGED);
   return;
 }
 
@@ -4475,28 +4500,28 @@ void __cdecl GamerProfile_UpdateCommand(int param_1,bool param_2)
 // global s_settingsBuffer 150bb39a0 HighGlobal char (1)
 // global s_settingsBufferBytesRead 150bb4fa0 HighGlobal uint (4)
 
-void __cdecl GamerProfile_ReadXProfileSettings(int param_1)
+void __cdecl GamerProfile_ReadXProfileSettings(int controllerIndex)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uint uVar3;
-  MemCardFileHandle MVar4;
-  long64 lVar5;
-  longlong lVar6;
-  ProfileDDLTypes PVar7;
+  uint sourceBufSize;
+  bool bVar1;
+  uint uVar2;
+  MemCardFileHandle file;
+  long64 lVar3;
+  longlong lVar4;
+  ProfileDDLTypes ddlType;
   int local_res8 [2];
   int local_res10 [2];
   MemcardError local_48;
   
-  lVar6 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  lVar4 = (longlong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x11c5,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[lVar6].isProfileLoggedIn == false) {
+  if (s_gamerSettings[lVar4].isProfileLoggedIn == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x11c6,
                        ASSERT_TYPE_ASSERT,"(s_gamerSettings[controllerIndex].isProfileLoggedIn)",
@@ -4504,66 +4529,66 @@ void __cdecl GamerProfile_ReadXProfileSettings(int param_1)
   }
   Com_Printf(0x10,"Reading profile for controller %i\n");
   R_BeginRemoteScreenUpdate();
-  PVar7 = SP_PROGRESSION;
+  ddlType = SP_PROGRESSION;
   s_settingsBuffer[0] = '\0';
   s_settingsBufferBytesRead = 0;
-  MVar4 = MemCard_OpenFile("settings.iw8",MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,param_1);
-  if (MVar4.handle == 0) {
+  file = MemCard_OpenFile("settings.iw8",MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+  if (file.handle == 0) {
     Com_PrintError(10,
                    "Profile file \"%s\" could not be opened for reading. Perhaps it does not exist? \n"
                   );
   }
   else {
-    lVar5 = MemCard_ReadFile(MVar4,s_settingsBuffer,0x1600,&local_48);
-    s_settingsBufferBytesRead = (uint)lVar5;
-    MemCard_CloseFile(MVar4,true);
+    lVar3 = MemCard_ReadFile(file,s_settingsBuffer,0x1600,&local_48);
+    s_settingsBufferBytesRead = (uint)lVar3;
+    MemCard_CloseFile(file,true);
   }
-  uVar1 = s_settingsBufferBytesRead;
+  sourceBufSize = s_settingsBufferBytesRead;
   if (s_settingsBuffer[0] == '\0') {
     GamerProfile_ResetDvars();
   }
   else {
-    if (8 < (uint)param_1) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x7df,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    uVar3 = Sys_MillisecondsRaw();
-    s_playStartTime[lVar6] = uVar3;
-    bVar2 = Load_KeyPairsFromBinary
-                      (s_settingsBuffer,uVar1,s_gamerSettings[lVar6].keyPairs,
-                       s_gamerSettings[lVar6].keyPairsStringPool,local_res10,local_res8);
-    if (bVar2) {
+    uVar2 = Sys_MillisecondsRaw();
+    s_playStartTime[lVar4] = uVar2;
+    bVar1 = Load_KeyPairsFromBinary
+                      (s_settingsBuffer,sourceBufSize,s_gamerSettings[lVar4].keyPairs,
+                       s_gamerSettings[lVar4].keyPairsStringPool,local_res10,local_res8);
+    if (bVar1) {
       Load_ProfileFromKeyPairs
-                (param_1,PROFILE_KEY_MAP,0xc2,s_gamerSettings[lVar6].keyPairs,
-                 s_gamerSettings[lVar6].keyPairsStringPool);
+                (controllerIndex,PROFILE_KEY_MAP,0xc2,s_gamerSettings[lVar4].keyPairs,
+                 s_gamerSettings[lVar4].keyPairsStringPool);
       if (local_res8[0] < 1) {
-        SetProfileDefaults_VoiceChat(s_gamerSettings + lVar6,param_1);
+        SetProfileDefaults_VoiceChat(s_gamerSettings + lVar4,controllerIndex);
       }
       if (local_res8[0] < 2) {
-        SetProfileDefaults_Deadzone(s_gamerSettings + lVar6,param_1);
+        SetProfileDefaults_Deadzone(s_gamerSettings + lVar4,controllerIndex);
       }
-      GamerProfile_UpdateSystemVarsFromProfile(param_1);
+      GamerProfile_UpdateSystemVarsFromProfile(controllerIndex);
     }
     else {
       Com_PrintError(0xe,
                      "Error parsing binary profile to keypairs for controller #%i.  Resetting profile.\n"
                     );
-      KeyPairsResetAll(param_1);
+      KeyPairsResetAll(controllerIndex);
       GamerProfile_ResetDvars();
       Com_PrintWarning(0x10,"Unable to read gamerprofile for controller %i.\n");
     }
   }
-  if ((uint)param_1 < 9) {
-    lVar6 = lVar6 * 0x1f88 + 0x150ba5ce0;
+  if ((uint)controllerIndex < 9) {
+    lVar4 = lVar4 * 0x1f88 + 0x150ba5ce0;
     do {
-      bVar2 = GamerProfile_MountDDL(param_1,PVar7);
-      PVar7 = PVar7 + MLG_SETTINGS;
-      *(bool *)lVar6 = bVar2;
-      lVar6 = lVar6 + 1;
-    } while ((int)PVar7 < 3);
+      bVar1 = GamerProfile_MountDDL(controllerIndex,ddlType);
+      ddlType = ddlType + MLG_SETTINGS;
+      *(bool *)lVar4 = bVar1;
+      lVar4 = lVar4 + 1;
+    } while ((int)ddlType < 3);
     R_EndRemoteScreenUpdate();
     return;
   }
@@ -4577,38 +4602,38 @@ void __cdecl GamerProfile_ReadXProfileSettings(int param_1)
 
 // 141A72090  SetProfileDefaults_VoiceChat  (client/gamerprofile.cpp:4641)
 
-void __cdecl SetProfileDefaults_VoiceChat(GamerSettingState *param_1,int param_2)
+void __cdecl SetProfileDefaults_VoiceChat(GamerSettingState *state,int controllerIndex)
 
 {
   int *piVar1;
   
-  if (param_1 == (GamerSettingState *)0x0) {
+  if (state == (GamerSettingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1222,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  piVar1 = &(param_1->config).profileFlags;
+  piVar1 = &(state->config).profileFlags;
   *piVar1 = *piVar1 & 0xfffffffe;
-  (param_1->config).openMicThreshold = 2072.4302;
-  (param_1->config).voiceChatVolume = 1.0;
-  (param_1->config).microphoneVolume = 1.0;
-  (param_1->config).voiceFutz = 0;
-  (param_1->config).voiceChatEnabled = 1;
+  (state->config).openMicThreshold = 2072.4302;
+  (state->config).voiceChatVolume = 1.0;
+  (state->config).microphoneVolume = 1.0;
+  (state->config).voiceFutz = 0;
+  (state->config).voiceChatEnabled = 1;
   return;
 }
 
 
 // 141A72010  SetProfileDefaults_Deadzone  (client/gamerprofile.cpp:4654)
 
-void __cdecl SetProfileDefaults_Deadzone(GamerSettingState *param_1,int param_2)
+void __cdecl SetProfileDefaults_Deadzone(GamerSettingState *state,int controllerIndex)
 
 {
-  if (param_1 == (GamerSettingState *)0x0) {
+  if (state == (GamerSettingState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x122f,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  (param_1->config).gpadMinDeadzone = 0.07;
+  (state->config).gpadMinDeadzone = 0.07;
   return;
 }
 
@@ -4620,7 +4645,7 @@ void __cdecl SetProfileDefaults_Deadzone(GamerSettingState *param_1,int param_2)
 // global MY_DEF_HIGHESTDIFFS 147f97958 HighGlobal char * (8)
 // global MY_DEF_HITMARKER_ALIAS 147f97968 HighGlobal char * (8)
 
-void __cdecl SetProfileDefaults(GamerSettingState *param_1,int param_2)
+void __cdecl SetProfileDefaults(GamerSettingState *state,int controllerIndex)
 
 {
   int *piVar1;
@@ -4629,16 +4654,16 @@ void __cdecl SetProfileDefaults(GamerSettingState *param_1,int param_2)
   char *pcVar4;
   bool bVar5;
   GfxDisplayMappingParams *pGVar6;
-  uint uVar7;
-  float *pfVar8;
-  undefined1 auVar9 [16];
+  uint dataIndex;
+  float *pfVar7;
+  undefined1 auVar8 [16];
   GfxDisplayMappingParams local_28;
   
-  uVar7 = 0;
-  pfVar8 = &PROFILE_DATA_FIELDS[0].defaultVal;
+  dataIndex = 0;
+  pfVar7 = &PROFILE_DATA_FIELDS[0].defaultVal;
   do {
-    if (-1 < (int)uVar7) {
-      if (0x89 < uVar7) {
+    if (-1 < (int)dataIndex) {
+      if (0x89 < dataIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x229f,
                            ASSERT_TYPE_ASSERT,
@@ -4647,92 +4672,92 @@ void __cdecl SetProfileDefaults(GamerSettingState *param_1,int param_2)
                            "dataIndex doesn\'t index ARRAY_COUNT( PROFILE_DATA_FIELDS )\n\t%i not in [0, %i)"
                           );
       }
-      if (*(bool *)(pfVar8 + 3) != false) {
-        GamerProfile_SetDataByIndex(param_2,uVar7,*pfVar8);
+      if (*(bool *)(pfVar7 + 3) != false) {
+        GamerProfile_SetDataByIndex(controllerIndex,dataIndex,*pfVar7);
       }
     }
-    uVar7 = uVar7 + 1;
-    pfVar8 = pfVar8 + 0xc;
-  } while (uVar7 < 0x8a);
-  (param_1->config).gpadButtonLStickDeflect = 1.0;
-  (param_1->config).gpadButtonRStickDeflect = 1.0;
-  (param_1->config).safearea_adjusted_horizontal = 0.9;
-  (param_1->config).safearea_adjusted_vertical = 0.9;
-  (param_1->config).hudBoundsHorizontal = 1.0;
-  (param_1->config).hudBoundsVertical = 1.0;
-  (param_1->config).lootCardDetail = 1;
-  (param_1->config).blacklevel = 0.0;
+    dataIndex = dataIndex + 1;
+    pfVar7 = pfVar7 + 0xc;
+  } while (dataIndex < 0x8a);
+  (state->config).gpadButtonLStickDeflect = 1.0;
+  (state->config).gpadButtonRStickDeflect = 1.0;
+  (state->config).safearea_adjusted_horizontal = 0.9;
+  (state->config).safearea_adjusted_vertical = 0.9;
+  (state->config).hudBoundsHorizontal = 1.0;
+  (state->config).hudBoundsVertical = 1.0;
+  (state->config).lootCardDetail = 1;
+  (state->config).blacklevel = 0.0;
   pGVar6 = R_GetDefaultHDRMappingParams(&local_28);
   pcVar4 = MY_DEF_BUTTONS;
   uVar2._0_4_ = pGVar6->gamma;
   uVar2._4_4_ = pGVar6->minLuminance;
-  auVar9._8_8_ = 0;
-  auVar9._0_8_ = uVar2;
+  auVar8._8_8_ = 0;
+  auVar8._0_8_ = uVar2;
   fVar3 = pGVar6->maxLuminance;
-  piVar1 = &(param_1->config).profileFlags;
+  piVar1 = &(state->config).profileFlags;
   *piVar1 = *piVar1 & 0xfffffffe;
-  auVar9 = vshufps_avx(auVar9,auVar9,0x55);
-  (param_1->config).hdrMaxLum = fVar3;
-  (param_1->config).hdrMinLum = auVar9._0_4_;
-  (param_1->config).hdrGamma = (float)(undefined4)uVar2;
-  (param_1->config).language = '\x15';
-  (param_1->config).snd_volume = 1.0;
-  (param_1->config).snd_voiceVolume = 1.0;
-  (param_1->config).snd_musicVolume = 1.0;
-  (param_1->config).snd_effectsVolume = 1.0;
-  (param_1->config).snd_mixPreset = 0;
-  (param_1->config).snd_mpVoiceEnabled = true;
-  (param_1->config).snd_controllerSpeakerEnabled = true;
-  (param_1->config).openMicThreshold = 2072.4302;
-  (param_1->config).voiceChatVolume = 1.0;
-  (param_1->config).microphoneVolume = 1.0;
-  (param_1->config).voiceFutz = 0;
-  (param_1->config).voiceChatEnabled = 1;
-  (param_1->config).gpadMinDeadzone = 0.07;
-  (param_1->config).snd_licensed_content_volume = 1.0;
-  (param_1->config).viewVertSensitivity = 1.2;
-  (param_1->config).viewHorzSensitivity = 1.2;
-  (param_1->config).viewMouseHorzSensitivity = 12.0;
-  (param_1->config).viewMouseVertSensitivity = 1.0;
-  (param_1->config).viewMouseFlightHorzSensitivity = 40.0;
-  (param_1->config).viewMouseFlightVertSensitivity = 1.0;
-  (param_1->config).filmGrainAttenuation = 0.25;
-  Core_strcpy((param_1->config).gpadButtonsConfig,0x20,pcVar4);
-  Core_strcpy((param_1->config).gpadBRButtonsConfig,0x20,MY_DEF_BR_BUTTONS);
-  Core_strcpy((param_1->config).gpadSticksConfig,0x20,MY_DEF_STICKS);
-  (param_1->config).takeCoverWarnings = -1;
+  auVar8 = vshufps_avx(auVar8,auVar8,0x55);
+  (state->config).hdrMaxLum = fVar3;
+  (state->config).hdrMinLum = auVar8._0_4_;
+  (state->config).hdrGamma = (float)(undefined4)uVar2;
+  (state->config).language = '\x15';
+  (state->config).snd_volume = 1.0;
+  (state->config).snd_voiceVolume = 1.0;
+  (state->config).snd_musicVolume = 1.0;
+  (state->config).snd_effectsVolume = 1.0;
+  (state->config).snd_mixPreset = 0;
+  (state->config).snd_mpVoiceEnabled = true;
+  (state->config).snd_controllerSpeakerEnabled = true;
+  (state->config).openMicThreshold = 2072.4302;
+  (state->config).voiceChatVolume = 1.0;
+  (state->config).microphoneVolume = 1.0;
+  (state->config).voiceFutz = 0;
+  (state->config).voiceChatEnabled = 1;
+  (state->config).gpadMinDeadzone = 0.07;
+  (state->config).snd_licensed_content_volume = 1.0;
+  (state->config).viewVertSensitivity = 1.2;
+  (state->config).viewHorzSensitivity = 1.2;
+  (state->config).viewMouseHorzSensitivity = 12.0;
+  (state->config).viewMouseVertSensitivity = 1.0;
+  (state->config).viewMouseFlightHorzSensitivity = 40.0;
+  (state->config).viewMouseFlightVertSensitivity = 1.0;
+  (state->config).filmGrainAttenuation = 0.25;
+  Core_strcpy((state->config).gpadButtonsConfig,0x20,pcVar4);
+  Core_strcpy((state->config).gpadBRButtonsConfig,0x20,MY_DEF_BR_BUTTONS);
+  Core_strcpy((state->config).gpadSticksConfig,0x20,MY_DEF_STICKS);
+  (state->config).takeCoverWarnings = -1;
   bVar5 = SEH_GetCurrentLanguageDefaultShowSubtitles();
   pcVar4 = MY_DEF_HIGHESTDIFFS;
-  (param_1->config).showSubtitles = bVar5;
-  Core_strcpy((param_1->config).missionHighestDifficulty,0x40,pcVar4);
+  (state->config).showSubtitles = bVar5;
+  Core_strcpy((state->config).missionHighestDifficulty,0x40,pcVar4);
   pcVar4 = MY_DEF_HITMARKER_ALIAS;
-  (param_1->config).splitscreenSunShadows = '\0';
-  (param_1->config).initialGameMode = INITIAL_GAME_MODE_NONE;
-  (param_1->config).firstTimePlayedSPTime = 0;
-  (param_1->config).speechReduced = false;
-  (param_1->config).mp_weapon1 = false;
-  (param_1->config).mp_weapon2 = false;
-  (param_1->config).mp_weapon3 = false;
-  (param_1->config).mp_weapon4 = false;
-  (param_1->config).mp_weapon5 = false;
-  (param_1->config).yoloState = 0;
-  (param_1->config).durangoKeyboardController = 0;
-  (param_1->config).matchEndShouldRecordDLog = true;
-  (param_1->config).matchEndShouldRecordDLogInt = 0x3f;
-  Core_strcpy((param_1->config).sndHitMarkerAlias,0x20,pcVar4);
-  (param_1->config).gore = 1;
-  (param_1->config).chatProfanityFilterEnabled = 1;
-  (param_1->config).minimapStyle = 0;
-  if (8 < (uint)param_2) {
+  (state->config).splitscreenSunShadows = '\0';
+  (state->config).initialGameMode = INITIAL_GAME_MODE_NONE;
+  (state->config).firstTimePlayedSPTime = 0;
+  (state->config).speechReduced = false;
+  (state->config).mp_weapon1 = false;
+  (state->config).mp_weapon2 = false;
+  (state->config).mp_weapon3 = false;
+  (state->config).mp_weapon4 = false;
+  (state->config).mp_weapon5 = false;
+  (state->config).yoloState = 0;
+  (state->config).durangoKeyboardController = 0;
+  (state->config).matchEndShouldRecordDLog = true;
+  (state->config).matchEndShouldRecordDLogInt = 0x3f;
+  Core_strcpy((state->config).sndHitMarkerAlias,0x20,pcVar4);
+  (state->config).gore = 1;
+  (state->config).chatProfanityFilterEnabled = 1;
+  (state->config).minimapStyle = 0;
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fcc,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_2].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffbfff;
-  CG_GameInterface_SetGamerProfileDefaults(param_1);
+  CG_GameInterface_SetGamerProfileDefaults(state);
   return;
 }
 
@@ -4745,24 +4770,24 @@ void __cdecl GamerProfile_InitAllProfiles(void)
 
 {
   uint uVar1;
-  int iVar2;
+  int controllerIndex;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  GamerSettingState *_Dst;
-  uint *puVar6;
+  uint controllerIndex_00;
+  GamerSettingState *state;
+  uint *puVar4;
   
-  uVar4 = 0;
-  _Dst = s_gamerSettings;
-  uVar3 = uVar4;
+  uVar3 = 0;
+  state = s_gamerSettings;
+  uVar2 = uVar3;
   do {
-    iVar2 = (int)uVar3;
-    KeyPairsResetAll(iVar2);
-    memset(_Dst,0,0x1f88);
-    SetProfileDefaults(_Dst,iVar2);
-    uVar3 = (ulonglong)(iVar2 + 1U);
-    _Dst = _Dst + 1;
-  } while ((int)(iVar2 + 1U) < 8);
+    controllerIndex = (int)uVar2;
+    KeyPairsResetAll(controllerIndex);
+    memset(state,0,0x1f88);
+    SetProfileDefaults(state,controllerIndex);
+    uVar2 = (ulonglong)(controllerIndex + 1U);
+    state = state + 1;
+  } while ((int)(controllerIndex + 1U) < 8);
   Dvar_SetBool_Internal(DVARBOOL_com_saveGameAvailable,false);
   if (DVARINT_playlist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4772,26 +4797,26 @@ void __cdecl GamerProfile_InitAllProfiles(void)
   Dvar_Reset(DVARINT_playlist,DVAR_SOURCE_INTERNAL);
   GamerProfile_ResetDifficulty();
   uVar1 = Sys_MillisecondsRaw();
-  puVar6 = s_playStartTime;
-  uVar3 = uVar4;
+  puVar4 = s_playStartTime;
+  uVar2 = uVar3;
   do {
-    *puVar6 = uVar1;
+    *puVar4 = uVar1;
     va("GamerProfile - Updating for controller #%i without saving.\n");
     Com_Printf(0x10,"%s\n");
-    uVar5 = (uint)uVar3;
-    UpdateProfileFromSystem(uVar5,PROFILE_NO_WRITE);
-    if (7 < uVar5) {
+    controllerIndex_00 = (uint)uVar2;
+    UpdateProfileFromSystem(controllerIndex_00,PROFILE_NO_WRITE);
+    if (7 < controllerIndex_00) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x52d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    memcpy(&s_gamerSettingsLastSaved[0].isProfileLoggedIn + uVar4,
-           &s_gamerSettings[0].isProfileLoggedIn + uVar4,0x1f88);
-    uVar3 = (ulonglong)(uVar5 + 1);
-    uVar4 = uVar4 + 0x1f88;
-    puVar6 = puVar6 + 1;
-  } while ((int)(uVar5 + 1) < 8);
+    memcpy(&s_gamerSettingsLastSaved[0].isProfileLoggedIn + uVar3,
+           &s_gamerSettings[0].isProfileLoggedIn + uVar3,0x1f88);
+    uVar2 = (ulonglong)(controllerIndex_00 + 1);
+    uVar3 = uVar3 + 0x1f88;
+    puVar4 = puVar4 + 1;
+  } while ((int)(controllerIndex_00 + 1) < 8);
   return;
 }
 
@@ -4814,79 +4839,79 @@ void __cdecl GamerProfile_InitAllProfiles(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_LogInProfile(int param_1)
+void __cdecl GamerProfile_LogInProfile(int controllerIndex)
 
 {
-  lua_State *plVar1;
+  lua_State *luaVM;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  LocalClientNum_t LVar5;
-  clientUIActive_t *pcVar6;
-  longlong lVar7;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t localClient;
+  clientUIActive_t *pcVar3;
+  longlong value;
   LocalClientNum_t local_res8 [2];
   
-  lVar7 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  value = (longlong)controllerIndex;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x12fe,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  s_gamerSettings[lVar7].isProfileLoggedIn = true;
-  s_gamerSettings[lVar7].errorOnRead = false;
-  if (7 < (uint)param_1) {
+  s_gamerSettings[value].isProfileLoggedIn = true;
+  s_gamerSettings[value].errorOnRead = false;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x11f0,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[lVar7].isProfileLoggedIn == false) {
+  if (s_gamerSettings[value].isProfileLoggedIn == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x11f1,
                        ASSERT_TYPE_ASSERT,"(s_gamerSettings[controllerIndex].isProfileLoggedIn)",
                        "%s");
   }
-  LVar4 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (cls.uiStarted != 0) {
-    bVar2 = CL_Mgr_IsControllerActive(param_1);
-    if (bVar2) {
-      bVar2 = true;
-      LVar4 = CL_Mgr_GetClientFromController(param_1);
-      UI_BeginReadingDeviceUI(LVar4);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
+    if (bVar1) {
+      bVar1 = true;
+      localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+      UI_BeginReadingDeviceUI(localClientNum);
       goto LAB_141a66a88;
     }
   }
-  bVar2 = false;
+  bVar1 = false;
 LAB_141a66a88:
-  GamerProfile_ReadXProfileSettings(param_1);
+  GamerProfile_ReadXProfileSettings(controllerIndex);
   va("GamerProfile - Updating for controller #%i without saving.\n");
   Com_Printf(0x10,"%s\n");
-  UpdateProfileFromSystem(param_1,PROFILE_NO_WRITE);
-  StoreSettingsToLastSaved(param_1);
-  plVar1 = LUI_luaVM;
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  bVar3 = LUI_BeginEvent(LVar5,"gamerprofile_settings_initialized",plVar1);
-  if (bVar3) {
+  UpdateProfileFromSystem(controllerIndex,PROFILE_NO_WRITE);
+  StoreSettingsToLastSaved(controllerIndex);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar2 = LUI_BeginEvent(localClient,"gamerprofile_settings_initialized",luaVM);
+  if (bVar2) {
     LUI_EndEvent(LUI_luaVM);
   }
-  if (bVar2) {
-    UI_EndReadingSaveDeviceUI(LVar4);
+  if (bVar1) {
+    UI_EndReadingSaveDeviceUI(localClientNum);
   }
-  bVar2 = CL_Mgr_IsControllerActive(param_1);
-  if (bVar2) {
-    GamerProfile_UpdateSystemVarsFromProfile(param_1);
-    GamerProfile_ExecControllerBindings(param_1);
-    bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
-    if (bVar2) {
-      SD_OutputInitPadPort(param_1);
-      pcVar6 = CL_GetLocalClientUIGlobals(local_res8[0]);
-      bVar2 = GamerProfile_GetGamepadEnabled(param_1);
-      pcVar6->lastInputType = (uint)!bVar2;
-      bVar2 = LUI_BeginEvent(local_res8[0],"gamer_profile_input_type_updated",LUI_luaVM);
-      if (bVar2) {
-        LUI_SetTableInt("inputType",(longlong)(int)pcVar6->lastInputType,LUI_luaVM);
-        LUI_SetTableInt("controller",lVar7,LUI_luaVM);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
+  if (bVar1) {
+    GamerProfile_UpdateSystemVarsFromProfile(controllerIndex);
+    GamerProfile_ExecControllerBindings(controllerIndex);
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
+    if (bVar1) {
+      SD_OutputInitPadPort(controllerIndex);
+      pcVar3 = CL_GetLocalClientUIGlobals(local_res8[0]);
+      bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
+      pcVar3->lastInputType = (uint)!bVar1;
+      bVar1 = LUI_BeginEvent(local_res8[0],"gamer_profile_input_type_updated",LUI_luaVM);
+      if (bVar1) {
+        LUI_SetTableInt("inputType",(longlong)(int)pcVar3->lastInputType,LUI_luaVM);
+        LUI_SetTableInt("controller",value,LUI_luaVM);
         LUI_EndEvent(LUI_luaVM);
       }
     }
@@ -4901,26 +4926,26 @@ LAB_141a66a88:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_LogOutProfile(int param_1)
+void __cdecl GamerProfile_LogOutProfile(int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1331,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
   Com_Printf(0x10,"Logging out gamerprofile on controller %i\n");
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x12bd,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  memset(s_gamerSettings + param_1,0,0x1f88);
-  SetProfileDefaults(s_gamerSettings + param_1,param_1);
+  memset(s_gamerSettings + controllerIndex,0,0x1f88);
+  SetProfileDefaults(s_gamerSettings + controllerIndex,controllerIndex);
   Dvar_SetBool_Internal(DVARBOOL_com_saveGameAvailable,false);
   if (DVARINT_playlist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4931,11 +4956,11 @@ void __cdecl GamerProfile_LogOutProfile(int param_1)
   GamerProfile_ResetDifficulty();
   va("GamerProfile - Updating for controller #%i without saving.\n");
   Com_Printf(0x10,"%s\n");
-  UpdateProfileFromSystem(param_1,PROFILE_NO_WRITE);
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  UpdateProfileFromSystem(controllerIndex,PROFILE_NO_WRITE);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (LVar1 != LOCAL_CLIENT_INVALID) {
-    GamerProfile_UpdateSystemVarsFromProfile(param_1);
-    SD_OutputClosePadPort(param_1);
+    GamerProfile_UpdateSystemVarsFromProfile(controllerIndex);
+    SD_OutputClosePadPort(controllerIndex);
   }
   return;
 }
@@ -4943,7 +4968,7 @@ void __cdecl GamerProfile_LogOutProfile(int param_1)
 
 // 141A60DA0  GamerProfile_DeleteProfile  (client/gamerprofile.cpp:4930)
 
-void __cdecl GamerProfile_DeleteProfile(int param_1)
+void __cdecl GamerProfile_DeleteProfile(int controllerIndex)
 
 {
   return;
@@ -4952,29 +4977,29 @@ void __cdecl GamerProfile_DeleteProfile(int param_1)
 
 // 141A69070  GamerProfile_ResetCheats  (client/gamerprofile.cpp:4948)
 
-void __cdecl GamerProfile_ResetCheats(int param_1)
+void __cdecl GamerProfile_ResetCheats(int controllerIndex)
 
 {
-  s_gamerSettings[param_1].config.cheatPoints = 0;
-  s_gamerSettings[param_1].config.cheat_items_set1 = 0;
-  s_gamerSettings[param_1].config.cheat_items_set2 = 0;
+  s_gamerSettings[controllerIndex].config.cheatPoints = 0;
+  s_gamerSettings[controllerIndex].config.cheat_items_set1 = 0;
+  s_gamerSettings[controllerIndex].config.cheat_items_set2 = 0;
   return;
 }
 
 
 // 141A64D20  GamerProfile_GetPlayerIntelIsFound  (client/gamerprofile.cpp:4960)
 
-bool __cdecl GamerProfile_GetPlayerIntelIsFound(int param_1,int param_2)
+bool __cdecl GamerProfile_GetPlayerIntelIsFound(int controllerIndex,int intelNum)
 
 {
-  if (param_2 < 0x41) {
-    if (0x20 < param_2) {
-      return ((uint)s_gamerSettings[param_1].config.cheat_items_set2 >> (param_2 - 0x21U & 0x1f) & 1
-             ) != 0;
+  if (intelNum < 0x41) {
+    if (0x20 < intelNum) {
+      return ((uint)s_gamerSettings[controllerIndex].config.cheat_items_set2 >>
+              (intelNum - 0x21U & 0x1f) & 1) != 0;
     }
-    if (0 < param_2) {
-      return ((uint)s_gamerSettings[param_1].config.cheat_items_set1 >> (param_2 - 1U & 0x1f) & 1)
-             != 0;
+    if (0 < intelNum) {
+      return ((uint)s_gamerSettings[controllerIndex].config.cheat_items_set1 >>
+              (intelNum - 1U & 0x1f) & 1) != 0;
     }
   }
   return false;
@@ -4983,18 +5008,19 @@ bool __cdecl GamerProfile_GetPlayerIntelIsFound(int param_1,int param_2)
 
 // 141A6CE00  GamerProfile_SetPlayerIntelFound  (client/gamerprofile.cpp:4981)
 
-void __cdecl GamerProfile_SetPlayerIntelFound(int param_1,int param_2)
+void __cdecl GamerProfile_SetPlayerIntelFound(int controllerIndex,int intelNum)
 
 {
-  if (param_2 < 0x41) {
-    if (0x20 < param_2) {
-      s_gamerSettings[param_1].config.cheat_items_set2 =
-           s_gamerSettings[param_1].config.cheat_items_set2 | 1 << (param_2 - 0x21U & 0x1f);
+  if (intelNum < 0x41) {
+    if (0x20 < intelNum) {
+      s_gamerSettings[controllerIndex].config.cheat_items_set2 =
+           s_gamerSettings[controllerIndex].config.cheat_items_set2 | 1 << (intelNum - 0x21U & 0x1f)
+      ;
       return;
     }
-    if (0 < param_2) {
-      s_gamerSettings[param_1].config.cheat_items_set1 =
-           s_gamerSettings[param_1].config.cheat_items_set1 | 1 << (param_2 - 1U & 0x1f);
+    if (0 < intelNum) {
+      s_gamerSettings[controllerIndex].config.cheat_items_set1 =
+           s_gamerSettings[controllerIndex].config.cheat_items_set1 | 1 << (intelNum - 1U & 0x1f);
     }
   }
   return;
@@ -5003,204 +5029,204 @@ void __cdecl GamerProfile_SetPlayerIntelFound(int param_1,int param_2)
 
 // 141A6E560  GamerProfile_SubtitlesEnabled  (client/gamerprofile.cpp:5001)
 
-bool __cdecl GamerProfile_SubtitlesEnabled(int param_1)
+bool __cdecl GamerProfile_SubtitlesEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x138c,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.showSubtitles;
+  return s_gamerSettings[controllerIndex].config.showSubtitles;
 }
 
 
 // 141A6D3A0  GamerProfile_SetSubtitles  (client/gamerprofile.cpp:5012)
 
-void __cdecl GamerProfile_SetSubtitles(int param_1,bool param_2)
+void __cdecl GamerProfile_SetSubtitles(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1397,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3eac) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3eac) = enabled;
   return;
 }
 
 
 // 141A63FC0  GamerProfile_GetLastSaveGame  (client/gamerprofile.cpp:5023)
 
-char * __cdecl GamerProfile_GetLastSaveGame(int param_1)
+char * __cdecl GamerProfile_GetLastSaveGame(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13a2,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.lastSaveGame;
+  return s_gamerSettings[controllerIndex].config.lastSaveGame;
 }
 
 
 // 141A6C310  GamerProfile_SetLastSaveGame  (client/gamerprofile.cpp:5034)
 
-void __cdecl GamerProfile_SetLastSaveGame(int param_1,char *param_2)
+void __cdecl GamerProfile_SetLastSaveGame(int controllerIndex,char *newSaveGameName)
 
 {
-  if (param_2 == (char *)0x0) {
+  if (newSaveGameName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13ad,
                        ASSERT_TYPE_ASSERT,"(newSaveGameName)","%s");
   }
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13ae,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  Core_strcpy(s_gamerSettings[param_1].config.lastSaveGame,0x100,param_2);
+  Core_strcpy(s_gamerSettings[controllerIndex].config.lastSaveGame,0x100,newSaveGameName);
   return;
 }
 
 
 // 141A699A0  GamerProfile_SetAimAssistType  (client/gamerprofile.cpp:5046)
 
-void __cdecl GamerProfile_SetAimAssistType(int param_1,int param_2)
+void __cdecl GamerProfile_SetAimAssistType(int controllerIndex,int aimAssistType)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13b9,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.aimAssistType = param_2;
+  s_gamerSettings[controllerIndex].config.aimAssistType = aimAssistType;
   return;
 }
 
 
 // 141A61610  GamerProfile_GetAimAssistType  (client/gamerprofile.cpp:5057)
 
-int __cdecl GamerProfile_GetAimAssistType(int param_1)
+int __cdecl GamerProfile_GetAimAssistType(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13c4,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.aimAssistType;
+  return s_gamerSettings[controllerIndex].config.aimAssistType;
 }
 
 
 // 141A69A30  GamerProfile_SetAimResponseCurveType  (client/gamerprofile.cpp:5068)
 
-void __cdecl GamerProfile_SetAimResponseCurveType(int param_1,int param_2)
+void __cdecl GamerProfile_SetAimResponseCurveType(int controllerIndex,int aimResponseCurveType)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13cf,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.aimResponseCurveType = param_2;
+  s_gamerSettings[controllerIndex].config.aimResponseCurveType = aimResponseCurveType;
   return;
 }
 
 
 // 141A61690  GamerProfile_GetAimResponseCurveType  (client/gamerprofile.cpp:5079)
 
-int __cdecl GamerProfile_GetAimResponseCurveType(int param_1)
+int __cdecl GamerProfile_GetAimResponseCurveType(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13da,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.aimResponseCurveType;
+  return s_gamerSettings[controllerIndex].config.aimResponseCurveType;
 }
 
 
 // 141A6E4E0  GamerProfile_SprintCancelsReload  (client/gamerprofile.cpp:5090)
 
-bool __cdecl GamerProfile_SprintCancelsReload(int param_1)
+bool __cdecl GamerProfile_SprintCancelsReload(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13e5,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.sprintCancelsReload;
+  return s_gamerSettings[controllerIndex].config.sprintCancelsReload;
 }
 
 
 // 141A6D280  GamerProfile_SetSprintCancelsReload  (client/gamerprofile.cpp:5101)
 
-void __cdecl GamerProfile_SetSprintCancelsReload(int param_1,bool param_2)
+void __cdecl GamerProfile_SetSprintCancelsReload(int controllerIndex,bool sprintCancelsReload)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13f0,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3df4) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3df4) = sprintCancelsReload;
   return;
 }
 
 
 // 141A644A0  GamerProfile_GetMountButton  (client/gamerprofile.cpp:5112)
 
-int __cdecl GamerProfile_GetMountButton(int param_1)
+int __cdecl GamerProfile_GetMountButton(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13f9,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mountButtonConfig;
+  return s_gamerSettings[controllerIndex].config.mountButtonConfig;
 }
 
 
 // 141A6C630  GamerProfile_SetMountButton  (client/gamerprofile.cpp:5120)
 // global CONFIG_MOUNT 147f93cd8 HighGlobal char * (8)
 
-void __cdecl GamerProfile_SetMountButton(int param_1,int param_2)
+void __cdecl GamerProfile_SetMountButton(int controllerIndex,int mountButtonConfig)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1401,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (10 < (uint)param_2) {
+  if (10 < (uint)mountButtonConfig) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1402,
                        ASSERT_TYPE_ASSERT,
@@ -5209,44 +5235,44 @@ void __cdecl GamerProfile_SetMountButton(int param_1,int param_2)
                       );
   }
   GamerProfile_BBPrintConfig
-            (param_1,CONFIG_MOUNT,
-             CONFIG_MOUNT_OPTIONS[(int)s_gamerSettings[param_1].config.mountButtonConfig],
-             CONFIG_MOUNT_OPTIONS[param_2]);
-  s_gamerSettings[param_1].config.mountButtonConfig = param_2;
+            (controllerIndex,CONFIG_MOUNT,
+             CONFIG_MOUNT_OPTIONS[(int)s_gamerSettings[controllerIndex].config.mountButtonConfig],
+             CONFIG_MOUNT_OPTIONS[mountButtonConfig]);
+  s_gamerSettings[controllerIndex].config.mountButtonConfig = mountButtonConfig;
   return;
 }
 
 
 // 141A64520  GamerProfile_GetMountButtonKBM  (client/gamerprofile.cpp:5132)
 
-int __cdecl GamerProfile_GetMountButtonKBM(int param_1)
+int __cdecl GamerProfile_GetMountButtonKBM(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x140d,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mountButtonConfigKBM;
+  return s_gamerSettings[controllerIndex].config.mountButtonConfigKBM;
 }
 
 
 // 141A6C750  GamerProfile_SetMountButtonKBM  (client/gamerprofile.cpp:5140)
 // global CONFIG_MOUNT 147f93cd8 HighGlobal char * (8)
 
-void __cdecl GamerProfile_SetMountButtonKBM(int param_1,int param_2)
+void __cdecl GamerProfile_SetMountButtonKBM(int controllerIndex,int mountButtonConfigKBM)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1415,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (10 < (uint)param_2) {
+  if (10 < (uint)mountButtonConfigKBM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1416,
                        ASSERT_TYPE_ASSERT,
@@ -5256,49 +5282,49 @@ void __cdecl GamerProfile_SetMountButtonKBM(int param_1,int param_2)
                       );
   }
   GamerProfile_BBPrintConfig
-            (param_1,CONFIG_MOUNT,
-             CONFIG_MOUNT_OPTIONS[(int)s_gamerSettings[param_1].config.mountButtonConfigKBM],
-             CONFIG_MOUNT_OPTIONS[param_2]);
-  s_gamerSettings[param_1].config.mountButtonConfigKBM = param_2;
+            (controllerIndex,CONFIG_MOUNT,
+             CONFIG_MOUNT_OPTIONS[(int)s_gamerSettings[controllerIndex].config.mountButtonConfigKBM]
+             ,CONFIG_MOUNT_OPTIONS[mountButtonConfigKBM]);
+  s_gamerSettings[controllerIndex].config.mountButtonConfigKBM = mountButtonConfigKBM;
   return;
 }
 
 
 // 141A665B0  GamerProfile_IsEquipToggleEnabled  (client/gamerprofile.cpp:5152)
 
-bool __cdecl GamerProfile_IsEquipToggleEnabled(int param_1)
+bool __cdecl GamerProfile_IsEquipToggleEnabled(int controllerIndex)
 
 {
   bool bVar1;
   ContextMountButtonEngage_t CVar2;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1422,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  bVar1 = GamerProfile_GetGamepadEnabled(param_1);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (bVar1) {
-    if (8 < (uint)param_1) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x13f9,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    CVar2 = s_gamerSettings[param_1].config.mountButtonConfig;
+    CVar2 = s_gamerSettings[controllerIndex].config.mountButtonConfig;
   }
   else {
-    if (8 < (uint)param_1) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x140d,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    CVar2 = s_gamerSettings[param_1].config.mountButtonConfigKBM;
+    CVar2 = s_gamerSettings[controllerIndex].config.mountButtonConfigKBM;
   }
   return CVar2 - MOUNT_BUTTON_ENGAGE_OFFHAND < 2;
 }
@@ -5306,132 +5332,132 @@ bool __cdecl GamerProfile_IsEquipToggleEnabled(int param_1)
 
 // 141A64620  GamerProfile_GetMountPullAwayEnabled  (client/gamerprofile.cpp:5166)
 
-bool __cdecl GamerProfile_GetMountPullAwayEnabled(int param_1)
+bool __cdecl GamerProfile_GetMountPullAwayEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x142f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mountPullAwayEnabled;
+  return s_gamerSettings[controllerIndex].config.mountPullAwayEnabled;
 }
 
 
 // 141A6C900  GamerProfile_SetMountPullAwayEnabled  (client/gamerprofile.cpp:5174)
 
-void __cdecl GamerProfile_SetMountPullAwayEnabled(int param_1,bool param_2)
+void __cdecl GamerProfile_SetMountPullAwayEnabled(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1437,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3e6c) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3e6c) = enabled;
   return;
 }
 
 
 // 141A646A0  GamerProfile_GetMountPullAwayEnabledKBM  (client/gamerprofile.cpp:5182)
 
-bool __cdecl GamerProfile_GetMountPullAwayEnabledKBM(int param_1)
+bool __cdecl GamerProfile_GetMountPullAwayEnabledKBM(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x143f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mountPullAwayEnabledKBM == 1;
+  return s_gamerSettings[controllerIndex].config.mountPullAwayEnabledKBM == 1;
 }
 
 
 // 141A6C990  GamerProfile_SetMountPullAwayEnabledKBM  (client/gamerprofile.cpp:5190)
 
-void __cdecl GamerProfile_SetMountPullAwayEnabledKBM(int param_1,bool param_2)
+void __cdecl GamerProfile_SetMountPullAwayEnabledKBM(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1447,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.mountPullAwayEnabledKBM = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.mountPullAwayEnabledKBM = (uint)enabled;
   return;
 }
 
 
 // 141A645A0  GamerProfile_GetMountPullAwayDelayKBM  (client/gamerprofile.cpp:5198)
 
-int __cdecl GamerProfile_GetMountPullAwayDelayKBM(int param_1)
+int __cdecl GamerProfile_GetMountPullAwayDelayKBM(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x144f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.mountPullAwayDelayKBM;
+  return s_gamerSettings[controllerIndex].config.mountPullAwayDelayKBM;
 }
 
 
 // 141A6C870  GamerProfile_SetMountPullAwayDelayKBM  (client/gamerprofile.cpp:5206)
 
-void __cdecl GamerProfile_SetMountPullAwayDelayKBM(int param_1,int param_2)
+void __cdecl GamerProfile_SetMountPullAwayDelayKBM(int controllerIndex,int delay)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1457,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.mountPullAwayDelayKBM = param_2;
+  s_gamerSettings[controllerIndex].config.mountPullAwayDelayKBM = delay;
   return;
 }
 
 
 // 141A61AF0  GamerProfile_GetAutoMantleAirborne  (client/gamerprofile.cpp:5215)
 
-bool __cdecl GamerProfile_GetAutoMantleAirborne(int param_1)
+bool __cdecl GamerProfile_GetAutoMantleAirborne(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1460,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.autoMantleAirborne;
+  return s_gamerSettings[controllerIndex].config.autoMantleAirborne;
 }
 
 
 // 141A69E10  GamerProfile_SetAutoMantleAirborne  (client/gamerprofile.cpp:5223)
 
-void __cdecl GamerProfile_SetAutoMantleAirborne(int param_1,bool param_2)
+void __cdecl GamerProfile_SetAutoMantleAirborne(int controllerIndex,bool enabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1468,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3e74) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3e74) = enabled;
   return;
 }
 
@@ -5441,60 +5467,61 @@ void __cdecl GamerProfile_SetAutoMantleAirborne(int param_1,bool param_2)
 void __cdecl ToggleAutoMantleAirborne_f(void)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint controllerIndex;
+  int iVar1;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1471,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar2 = Cmd_Argc();
-  if (1 < iVar2) {
-    iVar2 = Cmd_ArgInt(1);
-    GamerProfile_SetAutoMantleAirborne(uVar1,iVar2 != 0);
+  iVar1 = Cmd_Argc();
+  if (1 < iVar1) {
+    iVar1 = Cmd_ArgInt(1);
+    GamerProfile_SetAutoMantleAirborne(controllerIndex,iVar1 != 0);
     return;
   }
   GamerProfile_SetAutoMantleAirborne
-            (uVar1,s_gamerSettings[(int)uVar1].config.autoMantleAirborne == false);
+            (controllerIndex,
+             s_gamerSettings[(int)controllerIndex].config.autoMantleAirborne == false);
   return;
 }
 
 
 // 141A71940  SetDataByNameFromCommand  (client/gamerprofile.cpp:5250)
 
-void __cdecl SetDataByNameFromCommand(char *param_1)
+void __cdecl SetDataByNameFromCommand(char *optionName)
 
 {
-  uint uVar1;
-  int iVar2;
-  float fVar3;
+  uint controllerIndex;
+  int iVar1;
+  float settingValue;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1484,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  fVar3 = Cmd_ArgFloat(1);
-  if (param_1 == (char *)0x0) {
+  settingValue = Cmd_ArgFloat(1);
+  if (optionName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x22d3,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  iVar2 = GamerProfile_GetDataIndexByName(param_1);
-  GamerProfile_SetDataByIndex(uVar1,iVar2,fVar3);
+  iVar1 = GamerProfile_GetDataIndexByName(optionName);
+  GamerProfile_SetDataByIndex(controllerIndex,iVar1,settingValue);
   return;
 }
 
@@ -5504,32 +5531,32 @@ void __cdecl SetDataByNameFromCommand(char *param_1)
 void __cdecl ResetDataByName_f(void)
 
 {
-  uint uVar1;
-  int iVar2;
-  char *pcVar3;
+  uint controllerIndex;
+  int iVar1;
+  char *settingName;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1494,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 1) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 1) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  if (pcVar3 == (char *)0x0) {
+  settingName = Cmd_Argv(1);
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2294,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  iVar2 = GamerProfile_GetDataIndexByName(pcVar3);
-  GamerProfile_ResetDataByIndex(uVar1,iVar2);
+  iVar1 = GamerProfile_GetDataIndexByName(settingName);
+  GamerProfile_ResetDataByIndex(controllerIndex,iVar1);
   return;
 }
 
@@ -5541,24 +5568,24 @@ void __cdecl ResetDataByName_f(void)
 void __cdecl ResetAllGameOptions_f(void)
 
 {
-  uint uVar1;
-  LocalClientNum_t LVar2;
+  uint controllerIndex;
+  LocalClientNum_t localClientNum;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x14a4,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  SetProfileDefaults(s_gamerSettings + (int)uVar1,uVar1);
-  Com_ResetAllDvarOptions(uVar1);
-  Online_PlayerData_SetCrossPlayEnabled(uVar1,true);
-  GamerProfile_SaveProfile(uVar1);
-  StoreSettingsToLastSaved(uVar1);
-  LVar2 = Cmd_LocalClientNum();
-  CL_Keys_ResetAllBindings(LVar2);
+  SetProfileDefaults(s_gamerSettings + (int)controllerIndex,controllerIndex);
+  Com_ResetAllDvarOptions(controllerIndex);
+  Online_PlayerData_SetCrossPlayEnabled(controllerIndex,true);
+  GamerProfile_SaveProfile(controllerIndex);
+  StoreSettingsToLastSaved(controllerIndex);
+  localClientNum = Cmd_LocalClientNum();
+  CL_Keys_ResetAllBindings(localClientNum);
   return;
 }
 
@@ -5687,8 +5714,8 @@ void __cdecl HoldSprintToggle_f(void)
   uint uVar1;
   int iVar2;
   bool *pbVar3;
-  char *pcVar4;
-  bool bVar5;
+  char *fmt;
+  bool bVar4;
   
   uVar1 = Cmd_LocalControllerIndex();
   iVar2 = Cmd_Argc();
@@ -5701,12 +5728,12 @@ void __cdecl HoldSprintToggle_f(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     pbVar3 = &s_gamerSettings[(int)uVar1].config.holdSprint;
-    pcVar4 = "Profile: Hold to Sprint toggled %s for controller #%i.\n";
-    bVar5 = *pbVar3 == false;
+    fmt = "Profile: Hold to Sprint toggled %s for controller #%i.\n";
+    bVar4 = *pbVar3 == false;
   }
   else {
     iVar2 = Cmd_ArgInt(1);
-    bVar5 = iVar2 != 0;
+    bVar4 = iVar2 != 0;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x152b,
@@ -5714,29 +5741,29 @@ void __cdecl HoldSprintToggle_f(void)
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    pcVar4 = "Profile: Hold to Sprint %s set for controller #%i.\n";
+    fmt = "Profile: Hold to Sprint %s set for controller #%i.\n";
     pbVar3 = &s_gamerSettings[(int)uVar1].config.holdSprint;
   }
-  *pbVar3 = bVar5;
-  Com_Printf(0xe,pcVar4);
+  *pbVar3 = bVar4;
+  Com_Printf(0xe,fmt);
   return;
 }
 
 
 // 141A661B0  GamerProfile_HoldSprintToggle  (client/gamerprofile.cpp:5385)
 
-void __cdecl GamerProfile_HoldSprintToggle(int param_1)
+void __cdecl GamerProfile_HoldSprintToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x150c,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3df6) =
-       s_gamerSettings[param_1].config.holdSprint == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3df6) =
+       s_gamerSettings[controllerIndex].config.holdSprint == false;
   Com_Printf(0xe,"Profile: Hold to Sprint toggled %s for controller #%i.\n");
   return;
 }
@@ -5744,39 +5771,39 @@ void __cdecl GamerProfile_HoldSprintToggle(int param_1)
 
 // 141A63310  GamerProfile_GetHoldSprint  (client/gamerprofile.cpp:5398)
 
-bool __cdecl GamerProfile_GetHoldSprint(int param_1)
+bool __cdecl GamerProfile_GetHoldSprint(int controllerIndex)
 
 {
   bool bVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1519,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  bVar1 = GamerProfile_GetGamepadEnabled(param_1);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (bVar1) {
     return false;
   }
-  return s_gamerSettings[param_1].config.holdSprint;
+  return s_gamerSettings[controllerIndex].config.holdSprint;
 }
 
 
 // 141A6B8A0  GamerProfile_SetHoldSprint  (client/gamerprofile.cpp:5416)
 
-void __cdecl GamerProfile_SetHoldSprint(int param_1,bool param_2)
+void __cdecl GamerProfile_SetHoldSprint(int controllerIndex,bool value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x152b,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3df6) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3df6) = value;
   Com_Printf(0xe,"Profile: Hold to Sprint %s set for controller #%i.\n");
   return;
 }
@@ -6007,7 +6034,7 @@ void __cdecl SetProneType_f(void)
   uint uVar1;
   int iVar2;
   StanceChangeType_t SVar3;
-  char *pcVar4;
+  char *fmt;
   
   uVar1 = Cmd_LocalControllerIndex();
   if (8 < uVar1) {
@@ -6026,13 +6053,13 @@ void __cdecl SetProneType_f(void)
       return;
     }
     Cmd_Argv(0);
-    pcVar4 = "Invalid SetProneType_f argument for \"%s\".\n";
+    fmt = "Invalid SetProneType_f argument for \"%s\".\n";
   }
   else {
     Cmd_Argv(0);
-    pcVar4 = "Wrong number of arguments for \"%s\".\n";
+    fmt = "Wrong number of arguments for \"%s\".\n";
   }
-  Com_PrintError(0xf,pcVar4);
+  Com_PrintError(0xf,fmt);
   return;
 }
 
@@ -6045,7 +6072,7 @@ void __cdecl SetCrouchType_f(void)
   uint uVar1;
   int iVar2;
   StanceChangeType_t SVar3;
-  char *pcVar4;
+  char *fmt;
   
   uVar1 = Cmd_LocalControllerIndex();
   if (8 < uVar1) {
@@ -6064,13 +6091,13 @@ void __cdecl SetCrouchType_f(void)
       return;
     }
     Cmd_Argv(0);
-    pcVar4 = "Invalid SetCrouchType_f argument for \"%s\".\n";
+    fmt = "Invalid SetCrouchType_f argument for \"%s\".\n";
   }
   else {
     Cmd_Argv(0);
-    pcVar4 = "Wrong number of arguments for \"%s\".\n";
+    fmt = "Wrong number of arguments for \"%s\".\n";
   }
-  Com_PrintError(0xf,pcVar4);
+  Com_PrintError(0xf,fmt);
   return;
 }
 
@@ -6082,7 +6109,7 @@ void __cdecl SetZoomHybridCmdKBM_f(void)
 {
   uint uVar1;
   int iVar2;
-  char *pcVar3;
+  char *fmt;
   
   uVar1 = Cmd_LocalControllerIndex();
   if (8 < uVar1) {
@@ -6101,13 +6128,13 @@ void __cdecl SetZoomHybridCmdKBM_f(void)
       return;
     }
     Cmd_Argv(0);
-    pcVar3 = "Invalid SetZoomHybridCmdKBM_f argument for \"%s\".\n";
+    fmt = "Invalid SetZoomHybridCmdKBM_f argument for \"%s\".\n";
   }
   else {
     Cmd_Argv(0);
-    pcVar3 = "Wrong number of arguments for \"%s\".\n";
+    fmt = "Wrong number of arguments for \"%s\".\n";
   }
-  Com_PrintError(0xf,pcVar3);
+  Com_PrintError(0xf,fmt);
   return;
 }
 
@@ -6204,7 +6231,7 @@ void __cdecl SetWeaponSwitchDelay_f(void)
 {
   uint uVar1;
   int iVar2;
-  char *pcVar3;
+  char *fmt;
   
   uVar1 = Cmd_LocalControllerIndex();
   if (8 < uVar1) {
@@ -6223,13 +6250,13 @@ void __cdecl SetWeaponSwitchDelay_f(void)
       return;
     }
     Cmd_Argv(0);
-    pcVar3 = "Invalid SetWeaponSwitchDelay_f argument for \"%s\".\n";
+    fmt = "Invalid SetWeaponSwitchDelay_f argument for \"%s\".\n";
   }
   else {
     Cmd_Argv(0);
-    pcVar3 = "Wrong number of arguments for \"%s\".\n";
+    fmt = "Wrong number of arguments for \"%s\".\n";
   }
-  Com_PrintError(0xf,pcVar3);
+  Com_PrintError(0xf,fmt);
   return;
 }
 
@@ -6238,32 +6265,32 @@ void __cdecl SetWeaponSwitchDelay_f(void)
 // global DVARFLT_profileMenuOption_hdrMinLum 150ad8fb0 HighGlobal dvar_t * (8)
 // global DVARFLT_profileMenuOption_hdrMaxLum 150ad8fb8 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_UpdateProfileMenuOptionsHDRLumDvars(int param_1)
+void __cdecl GamerProfile_UpdateProfileMenuOptionsHDRLumDvars(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x164a,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1104,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_hdrMinLum,s_gamerSettings[param_1].config.hdrMinLum);
-  if (7 < (uint)param_1) {
+            (DVARFLT_profileMenuOption_hdrMinLum,s_gamerSettings[controllerIndex].config.hdrMinLum);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1118,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_hdrMaxLum,s_gamerSettings[param_1].config.hdrMaxLum);
+            (DVARFLT_profileMenuOption_hdrMaxLum,s_gamerSettings[controllerIndex].config.hdrMaxLum);
   return;
 }
 
@@ -6336,10 +6363,10 @@ void __cdecl GamerProfile_UpdateSafeareaDvars_f(void)
 // global DVARFLT_profileMenuOption_safeAreaHorz 150ad9000 HighGlobal dvar_t * (8)
 // global DVARFLT_profileMenuOption_safeAreaVert 150ad9008 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_UpdateSafeareaDvars(int param_1)
+void __cdecl GamerProfile_UpdateSafeareaDvars(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1666,
                        ASSERT_TYPE_ASSERT,
@@ -6348,10 +6375,10 @@ void __cdecl GamerProfile_UpdateSafeareaDvars(int param_1)
   }
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_safeAreaHorz,
-             s_gamerSettings[param_1].config.safearea_adjusted_horizontal);
+             s_gamerSettings[controllerIndex].config.safearea_adjusted_horizontal);
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_safeAreaVert,
-             s_gamerSettings[param_1].config.safearea_adjusted_vertical);
+             s_gamerSettings[controllerIndex].config.safearea_adjusted_vertical);
   return;
 }
 
@@ -6412,25 +6439,25 @@ void __cdecl GamerProfile_UpdateLootCardDetailDvar_f(void)
 // global DVARBOOL_profileMenuOption_netConnectionMeterHide 150ad9070 HighGlobal dvar_t * (8)
 // global DVARBOOL_profileMenuOption_gore 150ad9090 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_OptionsMenuDvarsSetup(int param_1)
+void __cdecl GamerProfile_OptionsMenuDvarsSetup(int controllerIndex)
 
 {
   uint uVar1;
   longlong lVar2;
   bool bVar3;
-  int iVar4;
+  int value;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   
-  lVar5 = (longlong)param_1;
-  if (8 < (uint)param_1) {
+  lVar4 = (longlong)controllerIndex;
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x168f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  lVar6 = lVar5 * 0x1f88;
+  lVar5 = lVar4 * 0x1f88;
   Com_Printf(0xe,"Profile: Setting option-menu dvars from controller #%i\'s profile.\n");
   bVar3 = Sys_IsMainThread();
   lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
@@ -6438,70 +6465,70 @@ void __cdecl GamerProfile_OptionsMenuDvarsSetup(int param_1)
   if (!bVar3) {
     *(uint *)(lVar2 + 0x41c) = uVar1 | 4;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1140,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_blacklevel,s_gamerSettings[lVar5].config.blacklevel);
-  if (7 < (uint)param_1) {
+            (DVARFLT_profileMenuOption_blacklevel,s_gamerSettings[lVar4].config.blacklevel);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1104,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_hdrMinLum,s_gamerSettings[lVar5].config.hdrMinLum);
-  if (7 < (uint)param_1) {
+            (DVARFLT_profileMenuOption_hdrMinLum,s_gamerSettings[lVar4].config.hdrMinLum);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1118,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_hdrMaxLum,s_gamerSettings[lVar5].config.hdrMaxLum);
-  if (7 < (uint)param_1) {
+            (DVARFLT_profileMenuOption_hdrMaxLum,s_gamerSettings[lVar4].config.hdrMaxLum);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x112c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetFloat_Internal(DVARFLT_profileMenuOption_hdrGamma,s_gamerSettings[lVar5].config.hdrGamma);
-  if (7 < (uint)param_1) {
+  Dvar_SetFloat_Internal(DVARFLT_profileMenuOption_hdrGamma,s_gamerSettings[lVar4].config.hdrGamma);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1028,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetFloat_Internal(DVARFLT_profileMenuOption_volume,s_gamerSettings[lVar5].config.snd_volume);
-  if (7 < (uint)param_1) {
+  Dvar_SetFloat_Internal(DVARFLT_profileMenuOption_volume,s_gamerSettings[lVar4].config.snd_volume);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x103c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_voiceVolume,s_gamerSettings[lVar5].config.snd_voiceVolume);
-  if (7 < (uint)param_1) {
+            (DVARFLT_profileMenuOption_voiceVolume,s_gamerSettings[lVar4].config.snd_voiceVolume);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1050,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_musicVolume,s_gamerSettings[lVar5].config.snd_musicVolume);
-  if (7 < (uint)param_1) {
+            (DVARFLT_profileMenuOption_musicVolume,s_gamerSettings[lVar4].config.snd_musicVolume);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10dc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetFloat_Internal
-            (DVARFLT_profileMenuOption_effectsVolume,s_gamerSettings[lVar5].config.snd_effectsVolume
+            (DVARFLT_profileMenuOption_effectsVolume,s_gamerSettings[lVar4].config.snd_effectsVolume
             );
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -6509,64 +6536,64 @@ void __cdecl GamerProfile_OptionsMenuDvarsSetup(int param_1)
   }
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_licensedMusicVolume,
-             s_gamerSettings[lVar5].config.snd_licensed_content_volume);
-  if (7 < (uint)param_1) {
+             s_gamerSettings[lVar4].config.snd_licensed_content_volume);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1014,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   Dvar_SetInt_Internal
-            (DVARINT_profileMenuOption_presetMix,s_gamerSettings[lVar5].config.snd_mixPreset);
+            (DVARINT_profileMenuOption_presetMix,s_gamerSettings[lVar4].config.snd_mixPreset);
   Dvar_SetBool_Internal
-            (DVARBOOL_profileMenuOption_controllerSpeakerEnabled,*(bool *)(lVar6 + 0x150ba3d91));
-  if (7 < (uint)param_1) {
+            (DVARBOOL_profileMenuOption_controllerSpeakerEnabled,*(bool *)(lVar5 + 0x150ba3d91));
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1064,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetBool_Internal(DVARBOOL_cl_voice,s_gamerSettings[lVar5].config.voiceChatEnabled != 0);
-  if (7 < (uint)param_1) {
+  Dvar_SetBool_Internal(DVARBOOL_cl_voice,s_gamerSettings[lVar4].config.voiceChatEnabled != 0);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1078,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetFloat_Internal(DVARFLT_voice_mic_threshold,s_gamerSettings[lVar5].config.openMicThreshold)
+  Dvar_SetFloat_Internal(DVARFLT_voice_mic_threshold,s_gamerSettings[lVar4].config.openMicThreshold)
   ;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x108c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetFloat_Internal(DVARFLT_voice_output_scaler,s_gamerSettings[lVar5].config.voiceChatVolume);
-  if (7 < (uint)param_1) {
+  Dvar_SetFloat_Internal(DVARFLT_voice_output_scaler,s_gamerSettings[lVar4].config.voiceChatVolume);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10a0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetFloat_Internal(DVARFLT_voice_mic_scaler,s_gamerSettings[lVar5].config.microphoneVolume);
-  if (7 < (uint)param_1) {
+  Dvar_SetFloat_Internal(DVARFLT_voice_mic_scaler,s_gamerSettings[lVar4].config.microphoneVolume);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10b4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  Dvar_SetInt_Internal(DVARINT_snd_voicefutz,s_gamerSettings[lVar5].config.voiceFutz);
-  iVar4 = GamerProfile_GetVoiceChatDeviceType(param_1);
-  Dvar_SetInt_Internal(DVARINT_snd_voiceChatDeviceType,iVar4);
+  Dvar_SetInt_Internal(DVARINT_snd_voicefutz,s_gamerSettings[lVar4].config.voiceFutz);
+  value = GamerProfile_GetVoiceChatDeviceType(controllerIndex);
+  Dvar_SetInt_Internal(DVARINT_snd_voiceChatDeviceType,value);
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_safeAreaHorz,
-             s_gamerSettings[lVar5].config.safearea_adjusted_horizontal);
+             s_gamerSettings[lVar4].config.safearea_adjusted_horizontal);
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_safeAreaVert,
-             s_gamerSettings[lVar5].config.safearea_adjusted_vertical);
+             s_gamerSettings[lVar4].config.safearea_adjusted_vertical);
   Dvar_SetInt_Internal
-            (DVARINT_profileMenuOption_lootCardDetail,s_gamerSettings[lVar5].config.lootCardDetail);
-  if (7 < (uint)param_1) {
+            (DVARINT_profileMenuOption_lootCardDetail,s_gamerSettings[lVar4].config.lootCardDetail);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb7f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -6574,8 +6601,8 @@ void __cdecl GamerProfile_OptionsMenuDvarsSetup(int param_1)
   }
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_mousevertsensitivity,
-             s_gamerSettings[lVar5].config.viewMouseVertSensitivity);
-  if (7 < (uint)param_1) {
+             s_gamerSettings[lVar4].config.viewMouseVertSensitivity);
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb68,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -6583,21 +6610,21 @@ void __cdecl GamerProfile_OptionsMenuDvarsSetup(int param_1)
   }
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_mousehorzsensitivity,
-             s_gamerSettings[lVar5].config.viewMouseHorzSensitivity);
+             s_gamerSettings[lVar4].config.viewMouseHorzSensitivity);
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_mouseflightvertsensitivity,
-             s_gamerSettings[lVar5].config.viewMouseFlightVertSensitivity);
+             s_gamerSettings[lVar4].config.viewMouseFlightVertSensitivity);
   Dvar_SetFloat_Internal
             (DVARFLT_profileMenuOption_mouseflighthorzsensitivity,
-             s_gamerSettings[lVar5].config.viewMouseFlightHorzSensitivity);
-  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_netRegionHide,*(bool *)(lVar6 + 0x150ba48f4));
-  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_netExternalIPHide,*(bool *)(lVar6 + 0x150ba48f5))
+             s_gamerSettings[lVar4].config.viewMouseFlightHorzSensitivity);
+  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_netRegionHide,*(bool *)(lVar5 + 0x150ba48f4));
+  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_netExternalIPHide,*(bool *)(lVar5 + 0x150ba48f5))
   ;
-  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_netInternalIPHide,*(bool *)(lVar6 + 0x150ba48f6))
+  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_netInternalIPHide,*(bool *)(lVar5 + 0x150ba48f6))
   ;
   Dvar_SetBool_Internal
-            (DVARBOOL_profileMenuOption_netConnectionMeterHide,*(bool *)(lVar6 + 0x150ba48f7));
-  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_gore,s_gamerSettings[lVar5].config.gore != 0);
+            (DVARBOOL_profileMenuOption_netConnectionMeterHide,*(bool *)(lVar5 + 0x150ba48f7));
+  Dvar_SetBool_Internal(DVARBOOL_profileMenuOption_gore,s_gamerSettings[lVar4].config.gore != 0);
   if (!bVar3) {
     *(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c
              ) = uVar1;
@@ -6658,7 +6685,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish_f(void)
 // global DVARBOOL_profileMenuOption_netConnectionMeterHide 150ad9070 HighGlobal dvar_t * (8)
 // global DVARBOOL_profileMenuOption_gore 150ad9090 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
+void __cdecl GamerProfile_OptionsMenuDvarsFinish(int controllerIndex)
 
 {
   int *piVar1;
@@ -6668,7 +6695,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   dvar_t *pdVar5;
   
   pdVar5 = DVARFLT_profileMenuOption_blacklevel;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x16ec,
                        ASSERT_TYPE_ASSERT,
@@ -6681,7 +6708,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_profileMenuOption_blacklevel);
-  GamerProfile_SetBlackLevel(param_1,(pdVar5->current).value);
+  GamerProfile_SetBlackLevel(controllerIndex,(pdVar5->current).value);
   pdVar5 = DVARFLT_profileMenuOption_hdrMinLum;
   if (DVARFLT_profileMenuOption_hdrMinLum == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6689,7 +6716,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_profileMenuOption_hdrMinLum);
-  GamerProfile_SetHDRMinLum(param_1,(pdVar5->current).value);
+  GamerProfile_SetHDRMinLum(controllerIndex,(pdVar5->current).value);
   pdVar5 = DVARFLT_profileMenuOption_hdrMaxLum;
   if (DVARFLT_profileMenuOption_hdrMaxLum == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6697,7 +6724,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_profileMenuOption_hdrMaxLum);
-  GamerProfile_SetHDRMaxLum(param_1,(pdVar5->current).value);
+  GamerProfile_SetHDRMaxLum(controllerIndex,(pdVar5->current).value);
   pdVar5 = DVARFLT_profileMenuOption_hdrGamma;
   if (DVARFLT_profileMenuOption_hdrGamma == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6706,20 +6733,20 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_profileMenuOption_hdrGamma);
   pdVar4 = DVARFLT_profileMenuOption_volume;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1136,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.hdrGamma = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.hdrGamma = (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar4);
-  GamerProfile_SetSoundVolume(param_1,(pdVar4->current).value);
+  GamerProfile_SetSoundVolume(controllerIndex,(pdVar4->current).value);
   pdVar5 = DVARFLT_profileMenuOption_voiceVolume;
   if (DVARFLT_profileMenuOption_voiceVolume == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6728,13 +6755,13 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_profileMenuOption_voiceVolume);
   pdVar4 = DVARFLT_profileMenuOption_musicVolume;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1046,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.snd_voiceVolume = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.snd_voiceVolume = (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6742,13 +6769,13 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARFLT_profileMenuOption_effectsVolume;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x105a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.snd_musicVolume = (float)(pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.snd_musicVolume = (float)(pdVar4->current).integer;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6756,13 +6783,13 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARFLT_profileMenuOption_licensedMusicVolume;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10e6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.snd_effectsVolume = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.snd_effectsVolume = (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6770,26 +6797,27 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARINT_profileMenuOption_presetMix;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10fa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.snd_licensed_content_volume = (float)(pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.snd_licensed_content_volume =
+       (float)(pdVar4->current).integer;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar5);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x101e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.snd_mixPreset = (pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.snd_mixPreset = (pdVar5->current).integer;
   pdVar5 = DVARBOOL_profileMenuOption_controllerSpeakerEnabled;
   if (DVARBOOL_profileMenuOption_controllerSpeakerEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6798,7 +6826,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_profileMenuOption_controllerSpeakerEnabled);
   pdVar4 = DVARBOOL_cl_voice;
-  s_gamerSettings[param_1].config.snd_controllerSpeakerEnabled = (pdVar5->current).enabled;
+  s_gamerSettings[controllerIndex].config.snd_controllerSpeakerEnabled = (pdVar5->current).enabled;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6806,13 +6834,13 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARFLT_voice_mic_threshold;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x106e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.voiceChatEnabled = (uint)(pdVar4->current).color[0];
+  s_gamerSettings[controllerIndex].config.voiceChatEnabled = (uint)(pdVar4->current).color[0];
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6820,13 +6848,13 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARFLT_voice_output_scaler;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1082,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.openMicThreshold = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.openMicThreshold = (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6834,13 +6862,13 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARFLT_voice_mic_scaler;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1096,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.voiceChatVolume = (float)(pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.voiceChatVolume = (float)(pdVar4->current).integer;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6848,26 +6876,26 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARINT_snd_voicefutz;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10aa,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.microphoneVolume = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.microphoneVolume = (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar4);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10be,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.voiceFutz = (pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.voiceFutz = (pdVar4->current).integer;
   pdVar5 = DVARINT_snd_voiceChatDeviceType;
   if (DVARINT_snd_voiceChatDeviceType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6876,15 +6904,15 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_snd_voiceChatDeviceType);
   uVar3 = (pdVar5->current).unsignedInt;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x10d2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffffe;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 | uVar3 & 1;
   pdVar5 = DVARFLT_profileMenuOption_safeAreaHorz;
   if (DVARFLT_profileMenuOption_safeAreaHorz == (dvar_t *)0x0) {
@@ -6894,7 +6922,8 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_profileMenuOption_safeAreaHorz);
   pdVar4 = DVARFLT_profileMenuOption_safeAreaVert;
-  s_gamerSettings[param_1].config.safearea_adjusted_horizontal = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.safearea_adjusted_horizontal =
+       (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6902,7 +6931,8 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARINT_profileMenuOption_lootCardDetail;
-  s_gamerSettings[param_1].config.safearea_adjusted_vertical = (float)(pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.safearea_adjusted_vertical =
+       (float)(pdVar4->current).integer;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -6910,7 +6940,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARFLT_profileMenuOption_mousevertsensitivity;
-  s_gamerSettings[param_1].config.lootCardDetail = (pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.lootCardDetail = (pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6918,13 +6948,14 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARFLT_profileMenuOption_mousehorzsensitivity;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb8b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.viewMouseVertSensitivity = (float)(pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.viewMouseVertSensitivity =
+       (float)(pdVar4->current).integer;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6932,13 +6963,14 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARFLT_profileMenuOption_mouseflightvertsensitivity;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0xb74,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  s_gamerSettings[param_1].config.viewMouseHorzSensitivity = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.viewMouseHorzSensitivity =
+       (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6946,7 +6978,8 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARFLT_profileMenuOption_mouseflighthorzsensitivity;
-  s_gamerSettings[param_1].config.viewMouseFlightVertSensitivity = (float)(pdVar4->current).integer;
+  s_gamerSettings[controllerIndex].config.viewMouseFlightVertSensitivity =
+       (float)(pdVar4->current).integer;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6954,7 +6987,8 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARBOOL_profileMenuOption_netRegionHide;
-  s_gamerSettings[param_1].config.viewMouseFlightHorzSensitivity = (float)(pdVar5->current).integer;
+  s_gamerSettings[controllerIndex].config.viewMouseFlightHorzSensitivity =
+       (float)(pdVar5->current).integer;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6962,7 +6996,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARBOOL_profileMenuOption_netExternalIPHide;
-  s_gamerSettings[param_1].config.net_regionHide = (pdVar4->current).enabled;
+  s_gamerSettings[controllerIndex].config.net_regionHide = (pdVar4->current).enabled;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6970,7 +7004,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARBOOL_profileMenuOption_netInternalIPHide;
-  s_gamerSettings[param_1].config.net_externalIPHide = (pdVar5->current).enabled;
+  s_gamerSettings[controllerIndex].config.net_externalIPHide = (pdVar5->current).enabled;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6978,7 +7012,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   pdVar5 = DVARBOOL_profileMenuOption_netConnectionMeterHide;
-  s_gamerSettings[param_1].config.net_internalIPHide = (pdVar4->current).enabled;
+  s_gamerSettings[controllerIndex].config.net_internalIPHide = (pdVar4->current).enabled;
   if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6986,7 +7020,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar5);
   pdVar4 = DVARBOOL_profileMenuOption_gore;
-  s_gamerSettings[param_1].config.net_connectionMeterHide = (pdVar5->current).enabled;
+  s_gamerSettings[controllerIndex].config.net_connectionMeterHide = (pdVar5->current).enabled;
   if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6994,7 +7028,7 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
   }
   Dvar_CheckFrontendServerThread(pdVar4);
   bVar2 = (pdVar4->current).color[0];
-  s_gamerSettings[param_1].config.gore = (uint)bVar2;
+  s_gamerSettings[controllerIndex].config.gore = (uint)bVar2;
   GamerProfile_OnSetGore(bVar2 != 0);
   return;
 }
@@ -7005,17 +7039,17 @@ void __cdecl GamerProfile_OptionsMenuDvarsFinish(int param_1)
 void __cdecl GamerProfile_ExecControllerBindings_f(void)
 
 {
-  uint uVar1;
+  uint controllerIndex;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x172c,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  GamerProfile_ExecControllerBindings(uVar1);
+  GamerProfile_ExecControllerBindings(controllerIndex);
   return;
 }
 
@@ -7027,27 +7061,27 @@ void __cdecl GamerProfile_ExecControllerBindings_f(void)
 void __cdecl OnBindingsConfig_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = Cmd_LocalClientNum();
-  CL_Keys_ClearStates(LVar1);
-  if (LOCAL_CLIENT_1 < LVar1) {
+  localClientNum = Cmd_LocalClientNum();
+  CL_Keys_ClearStates(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < LVar1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)LVar1].connectionState == CA_ACTIVE) {
-      CL_SetADS(LVar1,false);
+    if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+      CL_SetADS(localClientNum,false);
     }
   }
   return;
@@ -7064,24 +7098,24 @@ void __cdecl OnBindingsConfig_f(void)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl GamerProfile_SetBindingsConfig(int param_1,char *param_2,bool param_3,bool param_4)
+void __cdecl GamerProfile_SetBindingsConfig(int controllerIndex,char *id,bool isButtons,bool isBR)
 
 {
   int iVar1;
   LocalClientNum_t LVar2;
-  scrContext_t *psVar3;
-  longlong lVar4;
+  scrContext_t *scrContext;
+  longlong lVar3;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1746,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar1 = I_stricmp(s_gamerSettings[param_1].config.gpadButtonsConfig,param_2);
+  iVar1 = I_stricmp(s_gamerSettings[controllerIndex].config.gpadButtonsConfig,id);
   if (iVar1 != 0) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     if (s_cmd_textArray + (int)LVar2 == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
@@ -7093,24 +7127,24 @@ void __cdecl GamerProfile_SetBindingsConfig(int param_1,char *param_2,bool param
       memcpy_noncrt(s_cmd_textArray[(int)LVar2].data + s_cmd_textArray[(int)LVar2].cmdsize,
                     "profile_onBindingsConfig\n",(longlong)(iVar1 + 1));
       s_cmd_textArray[(int)LVar2].cmdsize = s_cmd_textArray[(int)LVar2].cmdsize + iVar1;
-      psVar3 = ScriptContext_Server();
-      Scr_MonitorCommand(psVar3,"profile_onBindingsConfig\n");
+      scrContext = ScriptContext_Server();
+      Scr_MonitorCommand(scrContext,"profile_onBindingsConfig\n");
     }
     else {
       Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
   }
-  if (param_3) {
-    lVar4 = 0x150ba3e23;
-    if (!param_4) {
-      lVar4 = 0x150ba3e03;
+  if (isButtons) {
+    lVar3 = 0x150ba3e23;
+    if (!isBR) {
+      lVar3 = 0x150ba3e03;
     }
   }
   else {
-    lVar4 = 0x150ba3e43;
+    lVar3 = 0x150ba3e43;
   }
-  Core_strcpy((char *)((longlong)param_1 * 0x1f88 + lVar4),0x20,param_2);
+  Core_strcpy((char *)((longlong)controllerIndex * 0x1f88 + lVar3),0x20,id);
   Com_Printf(0xe,"Profile: %s config set to \"%s\" for controller #%i.\n");
   return;
 }
@@ -7124,8 +7158,8 @@ void __cdecl AutoAimToggle_f(void)
   uint uVar1;
   int iVar2;
   bool *pbVar3;
-  char *pcVar4;
-  bool bVar5;
+  char *fmt;
+  bool bVar4;
   
   uVar1 = Cmd_LocalControllerIndex();
   iVar2 = Cmd_Argc();
@@ -7138,12 +7172,12 @@ void __cdecl AutoAimToggle_f(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     pbVar3 = &s_gamerSettings[(int)uVar1].config.autoAim;
-    pcVar4 = "Profile: Autoaim toggled %s for controller #%i.\n";
-    bVar5 = *pbVar3 == false;
+    fmt = "Profile: Autoaim toggled %s for controller #%i.\n";
+    bVar4 = *pbVar3 == false;
   }
   else {
     iVar2 = Cmd_ArgInt(1);
-    bVar5 = iVar2 != 0;
+    bVar4 = iVar2 != 0;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1787,
@@ -7151,29 +7185,29 @@ void __cdecl AutoAimToggle_f(void)
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    pcVar4 = "Profile: Autoaim set %s for controller #%i.\n";
+    fmt = "Profile: Autoaim set %s for controller #%i.\n";
     pbVar3 = &s_gamerSettings[(int)uVar1].config.autoAim;
   }
-  *pbVar3 = bVar5;
-  Com_Printf(0xe,pcVar4);
+  *pbVar3 = bVar4;
+  Com_Printf(0xe,fmt);
   return;
 }
 
 
 // 141A5F900  GamerProfile_AutoAimToggle  (client/gamerprofile.cpp:6008)
 
-void __cdecl GamerProfile_AutoAimToggle(int param_1)
+void __cdecl GamerProfile_AutoAimToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x177b,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3ded) =
-       s_gamerSettings[param_1].config.autoAim == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3ded) =
+       s_gamerSettings[controllerIndex].config.autoAim == false;
   Com_Printf(0xe,"Profile: Autoaim toggled %s for controller #%i.\n");
   return;
 }
@@ -7181,17 +7215,17 @@ void __cdecl GamerProfile_AutoAimToggle(int param_1)
 
 // 141A69CA0  GamerProfile_SetAutoAim  (client/gamerprofile.cpp:6020)
 
-void __cdecl GamerProfile_SetAutoAim(int param_1,bool param_2)
+void __cdecl GamerProfile_SetAutoAim(int controllerIndex,bool value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1787,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3ded) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3ded) = value;
   Com_Printf(0xe,"Profile: Autoaim set %s for controller #%i.\n");
   return;
 }
@@ -7205,8 +7239,8 @@ void __cdecl TargetAssistToggle_f(void)
   uint uVar1;
   int iVar2;
   bool *pbVar3;
-  char *pcVar4;
-  bool bVar5;
+  char *fmt;
+  bool bVar4;
   
   uVar1 = Cmd_LocalControllerIndex();
   iVar2 = Cmd_Argc();
@@ -7219,12 +7253,12 @@ void __cdecl TargetAssistToggle_f(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     pbVar3 = &s_gamerSettings[(int)uVar1].config.targetAssist;
-    pcVar4 = "Profile: Target assist toggled %s for controller #%i.\n";
-    bVar5 = *pbVar3 == false;
+    fmt = "Profile: Target assist toggled %s for controller #%i.\n";
+    bVar4 = *pbVar3 == false;
   }
   else {
     iVar2 = Cmd_ArgInt(1);
-    bVar5 = iVar2 != 0;
+    bVar4 = iVar2 != 0;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x17b2,
@@ -7232,29 +7266,29 @@ void __cdecl TargetAssistToggle_f(void)
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    pcVar4 = "Profile: Target assist set %s for controller #%i.\n";
+    fmt = "Profile: Target assist set %s for controller #%i.\n";
     pbVar3 = &s_gamerSettings[(int)uVar1].config.targetAssist;
   }
-  *pbVar3 = bVar5;
-  Com_Printf(0xe,pcVar4);
+  *pbVar3 = bVar4;
+  Com_Printf(0xe,fmt);
   return;
 }
 
 
 // 141A6E5E0  GamerProfile_TargetAssistToggle  (client/gamerprofile.cpp:6051)
 
-void __cdecl GamerProfile_TargetAssistToggle(int param_1)
+void __cdecl GamerProfile_TargetAssistToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x17a6,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3dee) =
-       s_gamerSettings[param_1].config.targetAssist == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3dee) =
+       s_gamerSettings[controllerIndex].config.targetAssist == false;
   Com_Printf(0xe,"Profile: Target assist toggled %s for controller #%i.\n");
   return;
 }
@@ -7262,17 +7296,17 @@ void __cdecl GamerProfile_TargetAssistToggle(int param_1)
 
 // 141A6D5D0  GamerProfile_SetTargetAssist  (client/gamerprofile.cpp:6063)
 
-void __cdecl GamerProfile_SetTargetAssist(int param_1,bool param_2)
+void __cdecl GamerProfile_SetTargetAssist(int controllerIndex,bool value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x17b2,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3dee) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3dee) = value;
   Com_Printf(0xe,"Profile: Target assist set %s for controller #%i.\n");
   return;
 }
@@ -7309,14 +7343,14 @@ void __cdecl SetColorBlindMode_f(void)
 
 // 141A633C0  GamerProfile_GetHorizontalSensitivityIndex  (client/gamerprofile.cpp:6102)
 
-int __cdecl GamerProfile_GetHorizontalSensitivityIndex(int param_1)
+int __cdecl GamerProfile_GetHorizontalSensitivityIndex(int controllerIndex)
 
 {
   float *pfVar1;
   int iVar2;
   
   iVar2 = 0;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x17d9,
                        ASSERT_TYPE_ASSERT,
@@ -7325,7 +7359,7 @@ int __cdecl GamerProfile_GetHorizontalSensitivityIndex(int param_1)
   }
   pfVar1 = SENSITIVITY_MAP;
   do {
-    if (s_gamerSettings[param_1].config.viewHorzSensitivity == *pfVar1) {
+    if (s_gamerSettings[controllerIndex].config.viewHorzSensitivity == *pfVar1) {
       return iVar2;
     }
     iVar2 = iVar2 + 1;
@@ -7337,14 +7371,14 @@ int __cdecl GamerProfile_GetHorizontalSensitivityIndex(int param_1)
 
 // 141A65A80  GamerProfile_GetVerticalSensitivityIndex  (client/gamerprofile.cpp:6113)
 
-int __cdecl GamerProfile_GetVerticalSensitivityIndex(int param_1)
+int __cdecl GamerProfile_GetVerticalSensitivityIndex(int controllerIndex)
 
 {
   float *pfVar1;
   int iVar2;
   
   iVar2 = 0;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x17e4,
                        ASSERT_TYPE_ASSERT,
@@ -7353,7 +7387,7 @@ int __cdecl GamerProfile_GetVerticalSensitivityIndex(int param_1)
   }
   pfVar1 = SENSITIVITY_MAP;
   do {
-    if (s_gamerSettings[param_1].config.viewVertSensitivity == *pfVar1) {
+    if (s_gamerSettings[controllerIndex].config.viewVertSensitivity == *pfVar1) {
       return iVar2;
     }
     iVar2 = iVar2 + 1;
@@ -7374,51 +7408,51 @@ int __cdecl GamerProfile_GetDefaultSensitivityIndex(void)
 
 // 141A6B970  GamerProfile_SetHorizontalSensitivity  (client/gamerprofile.cpp:6130)
 
-void __cdecl GamerProfile_SetHorizontalSensitivity(int param_1,int param_2)
+void __cdecl GamerProfile_SetHorizontalSensitivity(int controllerIndex,int sensitivityIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x17f5,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.viewHorzSensitivity = SENSITIVITY_MAP[param_2];
+  s_gamerSettings[controllerIndex].config.viewHorzSensitivity = SENSITIVITY_MAP[sensitivityIndex];
   return;
 }
 
 
 // 141A6E010  GamerProfile_SetVerticalSensitivity  (client/gamerprofile.cpp:6141)
 
-void __cdecl GamerProfile_SetVerticalSensitivity(int param_1,int param_2)
+void __cdecl GamerProfile_SetVerticalSensitivity(int controllerIndex,int sensitivityIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1800,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.viewVertSensitivity = SENSITIVITY_MAP[param_2];
+  s_gamerSettings[controllerIndex].config.viewVertSensitivity = SENSITIVITY_MAP[sensitivityIndex];
   return;
 }
 
 
 // 141A6A620  GamerProfile_SetColorBlindMode  (client/gamerprofile.cpp:6152)
 
-void __cdecl GamerProfile_SetColorBlindMode(int param_1,uchar param_2)
+void __cdecl GamerProfile_SetColorBlindMode(int controllerIndex,uchar mode)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x180b,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.colorBlindMode = param_2;
+  s_gamerSettings[controllerIndex].config.colorBlindMode = mode;
   Com_Printf(0xe,"Profile: Render Color Blind Mode set to %i for controller #%i.\n");
   return;
 }
@@ -7457,17 +7491,17 @@ void __cdecl SetColorBlindTargets_f(void)
 
 // 141A6A6D0  GamerProfile_SetColorBlindTargets  (client/gamerprofile.cpp:6179)
 
-void __cdecl GamerProfile_SetColorBlindTargets(int param_1,bool param_2,bool param_3)
+void __cdecl GamerProfile_SetColorBlindTargets(int controllerIndex,bool world,bool ui)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1826,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.colorBlindTargets = param_3 * '\x02' | param_2;
+  s_gamerSettings[controllerIndex].config.colorBlindTargets = ui * '\x02' | world;
   Com_Printf(0xe,"Profile: Color Blind targets world: %s, ui: %s for controller #%i.\n");
   return;
 }
@@ -7475,33 +7509,33 @@ void __cdecl GamerProfile_SetColorBlindTargets(int param_1,bool param_2,bool par
 
 // 141A60000  GamerProfile_ColorBlindMode  (client/gamerprofile.cpp:6192)
 
-uchar __cdecl GamerProfile_ColorBlindMode(int param_1)
+uchar __cdecl GamerProfile_ColorBlindMode(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1831,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.colorBlindMode;
+  return s_gamerSettings[controllerIndex].config.colorBlindMode;
 }
 
 
 // 141A60080  GamerProfile_ColorBlindTargets  (client/gamerprofile.cpp:6200)
 
-uchar __cdecl GamerProfile_ColorBlindTargets(int param_1)
+uchar __cdecl GamerProfile_ColorBlindTargets(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1839,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.colorBlindTargets;
+  return s_gamerSettings[controllerIndex].config.colorBlindTargets;
 }
 
 
@@ -7513,33 +7547,33 @@ uchar __cdecl GamerProfile_ColorBlindTargets(int param_1)
 void __cdecl GamerProfile_DisableChatForAllActiveClients(void)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  longlong lVar5;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
+  int controllerIndex;
+  longlong value;
   LocalClientNum_t local_res8 [2];
   
-  iVar4 = 0;
-  lVar5 = 0;
+  controllerIndex = 0;
+  value = 0;
   do {
-    bVar2 = CL_Mgr_IsControllerMappedToClient(iVar4,local_res8);
-    if (bVar2) {
-      bVar2 = CL_IsLocalClientActive(local_res8[0]);
-      plVar1 = LUI_luaVM;
-      if (bVar2) {
-        LVar3 = CL_Mgr_GetClientFromController(iVar4);
-        bVar2 = LUI_BeginEvent(LVar3,"text_chat_updated",plVar1);
-        if (bVar2) {
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res8);
+    if (bVar1) {
+      bVar1 = CL_IsLocalClientActive(local_res8[0]);
+      luaVM = LUI_luaVM;
+      if (bVar1) {
+        localClient = CL_Mgr_GetClientFromController(controllerIndex);
+        bVar1 = LUI_BeginEvent(localClient,"text_chat_updated",luaVM);
+        if (bVar1) {
           LUI_SetTableBool("active",false,LUI_luaVM);
-          LUI_SetTableInt("controller",lVar5,LUI_luaVM);
+          LUI_SetTableInt("controller",value,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
         }
       }
     }
-    iVar4 = iVar4 + 1;
-    lVar5 = lVar5 + 1;
-  } while (iVar4 < 8);
+    controllerIndex = controllerIndex + 1;
+    value = value + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -7549,28 +7583,28 @@ void __cdecl GamerProfile_DisableChatForAllActiveClients(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_SetTextChatEnabled(int param_1,bool param_2)
+void __cdecl GamerProfile_SetTextChatEnabled(int controllerIndex,bool value)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x185a,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492b) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492b) = value;
   Com_Printf(0xe,"Profile: Text Chat toggled %s for controller #%i.\n");
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"text_chat_updated",plVar1);
-  if (bVar2) {
-    LUI_SetTableBool("active",param_2,LUI_luaVM);
-    LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"text_chat_updated",luaVM);
+  if (bVar1) {
+    LUI_SetTableBool("active",value,LUI_luaVM);
+    LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -7585,8 +7619,8 @@ void __cdecl CrossPlayToggle_f(void)
   uint uVar1;
   int iVar2;
   bool *pbVar3;
-  char *pcVar4;
-  bool bVar5;
+  char *fmt;
+  bool bVar4;
   
   uVar1 = Cmd_LocalControllerIndex();
   iVar2 = Cmd_Argc();
@@ -7599,12 +7633,12 @@ void __cdecl CrossPlayToggle_f(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     pbVar3 = &s_gamerSettings[(int)uVar1].config.crossPlay;
-    pcVar4 = "Profile: Crossplay toggled %s for controller #%i.\n";
-    bVar5 = *pbVar3 == false;
+    fmt = "Profile: Crossplay toggled %s for controller #%i.\n";
+    bVar4 = *pbVar3 == false;
   }
   else {
     iVar2 = Cmd_ArgInt(1);
-    bVar5 = iVar2 != 0;
+    bVar4 = iVar2 != 0;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x188d,
@@ -7612,29 +7646,29 @@ void __cdecl CrossPlayToggle_f(void)
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    pcVar4 = "Profile: Crossplay set %s for controller #%i.\n";
+    fmt = "Profile: Crossplay set %s for controller #%i.\n";
     pbVar3 = &s_gamerSettings[(int)uVar1].config.crossPlay;
   }
-  *pbVar3 = bVar5;
-  Com_Printf(0xe,pcVar4);
+  *pbVar3 = bVar4;
+  Com_Printf(0xe,fmt);
   return;
 }
 
 
 // 141A60100  GamerProfile_CrossPlayToggle  (client/gamerprofile.cpp:6270)
 
-void __cdecl GamerProfile_CrossPlayToggle(int param_1)
+void __cdecl GamerProfile_CrossPlayToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1881,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492a) =
-       s_gamerSettings[param_1].config.crossPlay == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492a) =
+       s_gamerSettings[controllerIndex].config.crossPlay == false;
   Com_Printf(0xe,"Profile: Crossplay toggled %s for controller #%i.\n");
   return;
 }
@@ -7642,17 +7676,17 @@ void __cdecl GamerProfile_CrossPlayToggle(int param_1)
 
 // 141A6A7C0  GamerProfile_SetCrossPlay  (client/gamerprofile.cpp:6282)
 
-void __cdecl GamerProfile_SetCrossPlay(int param_1,bool param_2)
+void __cdecl GamerProfile_SetCrossPlay(int controllerIndex,bool value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x188d,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba492a) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba492a) = value;
   Com_Printf(0xe,"Profile: Crossplay set %s for controller #%i.\n");
   return;
 }
@@ -7660,18 +7694,18 @@ void __cdecl GamerProfile_SetCrossPlay(int param_1,bool param_2)
 
 // 141A66E00  GamerProfile_MPVoiceToggle  (client/gamerprofile.cpp:6294)
 
-void __cdecl GamerProfile_MPVoiceToggle(int param_1)
+void __cdecl GamerProfile_MPVoiceToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1899,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3d90) =
-       s_gamerSettings[param_1].config.snd_mpVoiceEnabled == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3d90) =
+       s_gamerSettings[controllerIndex].config.snd_mpVoiceEnabled == false;
   Com_Printf(0xe,"Profile: MP Voice Enabled toggled %s for controller #%i.\n");
   return;
 }
@@ -7685,8 +7719,8 @@ void __cdecl LeanToggle_f(void)
   uint uVar1;
   int iVar2;
   bool *pbVar3;
-  char *pcVar4;
-  bool bVar5;
+  char *fmt;
+  bool bVar4;
   
   uVar1 = Cmd_LocalControllerIndex();
   iVar2 = Cmd_Argc();
@@ -7699,12 +7733,12 @@ void __cdecl LeanToggle_f(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     pbVar3 = &s_gamerSettings[(int)uVar1].config.leanEnabled;
-    pcVar4 = "Profile: Lean %s toggled for controller #%i.\n";
-    bVar5 = *pbVar3 == false;
+    fmt = "Profile: Lean %s toggled for controller #%i.\n";
+    bVar4 = *pbVar3 == false;
   }
   else {
     iVar2 = Cmd_ArgInt(1);
-    bVar5 = iVar2 != 0;
+    bVar4 = iVar2 != 0;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18c3,
@@ -7712,29 +7746,29 @@ void __cdecl LeanToggle_f(void)
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    pcVar4 = "Profile: Lean %s set for controller #%i.\n";
+    fmt = "Profile: Lean %s set for controller #%i.\n";
     pbVar3 = &s_gamerSettings[(int)uVar1].config.leanEnabled;
   }
-  *pbVar3 = bVar5;
-  Com_Printf(0xe,pcVar4);
+  *pbVar3 = bVar4;
+  Com_Printf(0xe,fmt);
   return;
 }
 
 
 // 141A66860  GamerProfile_LeanToggle  (client/gamerprofile.cpp:6324)
 
-void __cdecl GamerProfile_LeanToggle(int param_1)
+void __cdecl GamerProfile_LeanToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18b7,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3df3) =
-       s_gamerSettings[param_1].config.leanEnabled == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3df3) =
+       s_gamerSettings[controllerIndex].config.leanEnabled == false;
   Com_Printf(0xe,"Profile: Lean %s toggled for controller #%i.\n");
   return;
 }
@@ -7742,17 +7776,17 @@ void __cdecl GamerProfile_LeanToggle(int param_1)
 
 // 141A6C400  GamerProfile_SetLean  (client/gamerprofile.cpp:6336)
 
-void __cdecl GamerProfile_SetLean(int param_1,bool param_2)
+void __cdecl GamerProfile_SetLean(int controllerIndex,bool value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18c3,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3df3) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3df3) = value;
   Com_Printf(0xe,"Profile: Lean %s set for controller #%i.\n");
   return;
 }
@@ -7766,8 +7800,8 @@ void __cdecl RumbleToggle_f(void)
   uint uVar1;
   int iVar2;
   bool *pbVar3;
-  char *pcVar4;
-  bool bVar5;
+  char *fmt;
+  bool bVar4;
   
   uVar1 = Cmd_LocalControllerIndex();
   iVar2 = Cmd_Argc();
@@ -7780,12 +7814,12 @@ void __cdecl RumbleToggle_f(void)
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
     pbVar3 = &s_gamerSettings[(int)uVar1].config.gpadRumble;
-    pcVar4 = "Profile: Rumble toggled %s for controller #%i.\n";
-    bVar5 = *pbVar3 == false;
+    fmt = "Profile: Rumble toggled %s for controller #%i.\n";
+    bVar4 = *pbVar3 == false;
   }
   else {
     iVar2 = Cmd_ArgInt(1);
-    bVar5 = iVar2 != 0;
+    bVar4 = iVar2 != 0;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18ef,
@@ -7793,29 +7827,29 @@ void __cdecl RumbleToggle_f(void)
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    pcVar4 = "Profile: Rumble set %s for controller #%i.\n";
+    fmt = "Profile: Rumble set %s for controller #%i.\n";
     pbVar3 = &s_gamerSettings[(int)uVar1].config.gpadRumble;
   }
-  *pbVar3 = bVar5;
-  Com_Printf(0xe,pcVar4);
+  *pbVar3 = bVar4;
+  Com_Printf(0xe,fmt);
   return;
 }
 
 
 // 141A69380  GamerProfile_RumbleToggle  (client/gamerprofile.cpp:6368)
 
-void __cdecl GamerProfile_RumbleToggle(int param_1)
+void __cdecl GamerProfile_RumbleToggle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18e3,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3e02) =
-       s_gamerSettings[param_1].config.gpadRumble == false;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3e02) =
+       s_gamerSettings[controllerIndex].config.gpadRumble == false;
   Com_Printf(0xe,"Profile: Rumble toggled %s for controller #%i.\n");
   return;
 }
@@ -7823,17 +7857,17 @@ void __cdecl GamerProfile_RumbleToggle(int param_1)
 
 // 141A6CF20  GamerProfile_SetRumble  (client/gamerprofile.cpp:6380)
 
-void __cdecl GamerProfile_SetRumble(int param_1,bool param_2)
+void __cdecl GamerProfile_SetRumble(int controllerIndex,bool value)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18ef,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3e02) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3e02) = value;
   Com_Printf(0xe,"Profile: Rumble set %s for controller #%i.\n");
   return;
 }
@@ -7841,20 +7875,20 @@ void __cdecl GamerProfile_SetRumble(int param_1,bool param_2)
 
 // 141A6F6A0  GamerProfile_UsesRumble  (client/gamerprofile.cpp:6392)
 
-bool __cdecl GamerProfile_UsesRumble(int param_1)
+bool __cdecl GamerProfile_UsesRumble(int controllerIndex)
 
 {
   bool bVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x18f9,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (s_gamerSettings[param_1].config.gpadRumble != false) {
-    bVar1 = GamerProfile_GetGamepadEnabled(param_1);
+  if (s_gamerSettings[controllerIndex].config.gpadRumble != false) {
+    bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
     if (bVar1) {
       return true;
     }
@@ -7865,137 +7899,137 @@ bool __cdecl GamerProfile_UsesRumble(int param_1)
 
 // 141A61190  GamerProfile_GetAcceptedEULA  (client/gamerprofile.cpp:6407)
 
-bool __cdecl GamerProfile_GetAcceptedEULA(int param_1)
+bool __cdecl GamerProfile_GetAcceptedEULA(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1908,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[param_1].errorOnRead != false) {
+  if (s_gamerSettings[controllerIndex].errorOnRead != false) {
     return false;
   }
-  return s_gamerSettings[param_1].config.acceptedEULA;
+  return s_gamerSettings[controllerIndex].config.acceptedEULA;
 }
 
 
 // 141A64140  GamerProfile_GetMatchEndShouldRecordDLog  (client/gamerprofile.cpp:6424)
 
-bool __cdecl GamerProfile_GetMatchEndShouldRecordDLog(int param_1)
+bool __cdecl GamerProfile_GetMatchEndShouldRecordDLog(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1919,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[param_1].errorOnRead != false) {
+  if (s_gamerSettings[controllerIndex].errorOnRead != false) {
     return false;
   }
-  return s_gamerSettings[param_1].config.matchEndShouldRecordDLog;
+  return s_gamerSettings[controllerIndex].config.matchEndShouldRecordDLog;
 }
 
 
 // 141A64220  GamerProfile_GetMatchEndShouldRecordDLogInt  (client/gamerprofile.cpp:6441)
 
-int __cdecl GamerProfile_GetMatchEndShouldRecordDLogInt(int param_1)
+int __cdecl GamerProfile_GetMatchEndShouldRecordDLogInt(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x192a,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[param_1].errorOnRead != false) {
+  if (s_gamerSettings[controllerIndex].errorOnRead != false) {
     return 0;
   }
-  return s_gamerSettings[param_1].config.matchEndShouldRecordDLogInt;
+  return s_gamerSettings[controllerIndex].config.matchEndShouldRecordDLogInt;
 }
 
 
 // 141A631B0  GamerProfile_GetHasEverPlayedMainMenu  (client/gamerprofile.cpp:6458)
 
-bool __cdecl GamerProfile_GetHasEverPlayedMainMenu(int param_1)
+bool __cdecl GamerProfile_GetHasEverPlayedMainMenu(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x193b,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if (s_gamerSettings[param_1].errorOnRead != false) {
+  if (s_gamerSettings[controllerIndex].errorOnRead != false) {
     return false;
   }
-  return s_gamerSettings[param_1].config.hasEverPlayed_MainMenu;
+  return s_gamerSettings[controllerIndex].config.hasEverPlayed_MainMenu;
 }
 
 
 // 141A66EC0  GamerProfile_MPWeaponUnlock  (client/gamerprofile.cpp:6520)
 
-void __cdecl GamerProfile_MPWeaponUnlock(int param_1,int param_2,bool param_3)
+void __cdecl GamerProfile_MPWeaponUnlock(int controllerIndex,int index,bool unlocked)
 
 {
   longlong lVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x197b,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  lVar1 = (longlong)param_1 * 0x1f88;
-  if (param_2 == 1) {
-    *(bool *)(lVar1 + 0x150ba48ef) = param_3;
+  lVar1 = (longlong)controllerIndex * 0x1f88;
+  if (index == 1) {
+    *(bool *)(lVar1 + 0x150ba48ef) = unlocked;
   }
-  else if (param_2 == 2) {
-    *(bool *)(lVar1 + 0x150ba48f0) = param_3;
+  else if (index == 2) {
+    *(bool *)(lVar1 + 0x150ba48f0) = unlocked;
   }
-  else if (param_2 == 3) {
-    *(bool *)(lVar1 + 0x150ba48f1) = param_3;
+  else if (index == 3) {
+    *(bool *)(lVar1 + 0x150ba48f1) = unlocked;
   }
-  else if (param_2 == 4) {
-    *(bool *)(lVar1 + 0x150ba48f2) = param_3;
+  else if (index == 4) {
+    *(bool *)(lVar1 + 0x150ba48f2) = unlocked;
   }
   else {
-    if (param_2 != 5) {
+    if (index != 5) {
       Com_PrintError(0xf,"Illegal MP Weapon Unlock Index (Please use 1-5).\n");
       return;
     }
-    *(bool *)(lVar1 + 0x150ba48f3) = param_3;
+    *(bool *)(lVar1 + 0x150ba48f3) = unlocked;
   }
   Com_Printf(0xe,"Profile: MP Weapon Unlock %d for controller #%i set to %s.\n");
   return;
@@ -8411,34 +8445,34 @@ void __cdecl SetHasEverSeen_CODAccount_f(void)
 void __cdecl SetVolume_f(void)
 
 {
-  uint uVar1;
-  int iVar2;
-  undefined1 auVar3 [64];
-  undefined1 auVar4 [16];
+  uint controllerIndex;
+  int iVar1;
+  undefined1 auVar2 [64];
+  undefined1 auVar3 [16];
   undefined1 extraout_var [60];
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1a9f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  auVar3._0_4_ = Cmd_ArgFloat(1);
-  auVar3._4_60_ = extraout_var;
-  auVar4._0_12_ = ZEXT812(0);
-  auVar4._12_4_ = 0;
-  auVar4 = vmaxss_avx(auVar3._0_16_,auVar4);
-  auVar4 = vminss_avx(auVar4,ZEXT416(0x40a00000));
-  GamerProfile_SetSoundVolume(uVar1,auVar4._0_4_);
-  GamerProfile_GetSoundVolume(uVar1);
+  auVar2._0_4_ = Cmd_ArgFloat(1);
+  auVar2._4_60_ = extraout_var;
+  auVar3._0_12_ = ZEXT812(0);
+  auVar3._12_4_ = 0;
+  auVar3 = vmaxss_avx(auVar2._0_16_,auVar3);
+  auVar3 = vminss_avx(auVar3,ZEXT416(0x40a00000));
+  GamerProfile_SetSoundVolume(controllerIndex,auVar3._0_4_);
+  GamerProfile_GetSoundVolume(controllerIndex);
   Com_Printf(0xe,"Profile: Volume set to %.2f for controller #%i.\n");
   return;
 }
@@ -8483,7 +8517,7 @@ void __cdecl SetMountButton_f(void)
   uint uVar1;
   int iVar2;
   ContextMountButtonEngage_t CVar3;
-  char *pcVar4;
+  char *fmt;
   
   uVar1 = Cmd_LocalControllerIndex();
   if (8 < uVar1) {
@@ -8502,13 +8536,13 @@ void __cdecl SetMountButton_f(void)
       return;
     }
     Cmd_Argv(0);
-    pcVar4 = "Invalid ContextMountButtonEngage_t argument for \"%s\".\n";
+    fmt = "Invalid ContextMountButtonEngage_t argument for \"%s\".\n";
   }
   else {
     Cmd_Argv(0);
-    pcVar4 = "Wrong number of arguments for \"%s\".\n";
+    fmt = "Wrong number of arguments for \"%s\".\n";
   }
-  Com_PrintError(0xf,pcVar4);
+  Com_PrintError(0xf,fmt);
   return;
 }
 
@@ -8521,7 +8555,7 @@ void __cdecl SetMountButtonKBM_f(void)
   uint uVar1;
   int iVar2;
   ContextMountButtonEngage_t CVar3;
-  char *pcVar4;
+  char *fmt;
   
   uVar1 = Cmd_LocalControllerIndex();
   if (8 < uVar1) {
@@ -8540,13 +8574,13 @@ void __cdecl SetMountButtonKBM_f(void)
       return;
     }
     Cmd_Argv(0);
-    pcVar4 = "Invalid ContextMountButtonEngage_t argument for \"%s\".\n";
+    fmt = "Invalid ContextMountButtonEngage_t argument for \"%s\".\n";
   }
   else {
     Cmd_Argv(0);
-    pcVar4 = "Wrong number of arguments for \"%s\".\n";
+    fmt = "Wrong number of arguments for \"%s\".\n";
   }
-  Com_PrintError(0xf,pcVar4);
+  Com_PrintError(0xf,fmt);
   return;
 }
 
@@ -8645,21 +8679,21 @@ void __cdecl ToggleMountPullAwayEnabledKBM_f(void)
 void __cdecl SetBlacklevel_f(void)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
-  float fVar3;
+  float fVar2;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  fVar3 = Cmd_ArgFloat(1);
-  fVar3 = I_fclamp(fVar3,-0.99,0.99);
-  GamerProfile_SetBlackLevel(iVar1,fVar3);
-  GamerProfile_GetBlackLevel(iVar1);
+  fVar2 = Cmd_ArgFloat(1);
+  fVar2 = I_fclamp(fVar2,-0.99,0.99);
+  GamerProfile_SetBlackLevel(controllerIndex,fVar2);
+  GamerProfile_GetBlackLevel(controllerIndex);
   Com_Printf(0xe,"Profile: Blacklevel set to %.2f for controller #%i.\n");
   return;
 }
@@ -8670,21 +8704,21 @@ void __cdecl SetBlacklevel_f(void)
 void __cdecl SetHdrMinLum_f(void)
 
 {
+  int controllerIndex;
   int iVar1;
-  int iVar2;
-  float fVar3;
+  float fVar2;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  fVar3 = Cmd_ArgFloat(1);
-  fVar3 = I_fclamp(fVar3,0.0,0.2);
-  GamerProfile_SetHDRMinLum(iVar1,fVar3);
-  GamerProfile_GetHDRMinLum(iVar1);
+  fVar2 = Cmd_ArgFloat(1);
+  fVar2 = I_fclamp(fVar2,0.0,0.2);
+  GamerProfile_SetHDRMinLum(controllerIndex,fVar2);
+  GamerProfile_GetHDRMinLum(controllerIndex);
   Com_Printf(0xe,"Profile: HdrMinLum set to %.2f for controller #%i.\n");
   return;
 }
@@ -8695,28 +8729,28 @@ void __cdecl SetHdrMinLum_f(void)
 void __cdecl SetHdrMaxLum_f(void)
 
 {
-  uint uVar1;
-  int iVar2;
-  float fVar3;
+  uint controllerIndex;
+  int iVar1;
+  float fVar2;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b4f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
     Cmd_Argv(0);
     Com_PrintError(0xf,"Not enough arguments for \"%s\".\n");
     return;
   }
-  fVar3 = Cmd_ArgFloat(1);
-  fVar3 = I_fclamp(fVar3,0.6,1.0);
-  GamerProfile_SetHDRMaxLum(uVar1,fVar3);
-  GamerProfile_GetHDRMaxLum(uVar1);
+  fVar2 = Cmd_ArgFloat(1);
+  fVar2 = I_fclamp(fVar2,0.6,1.0);
+  GamerProfile_SetHDRMaxLum(controllerIndex,fVar2);
+  GamerProfile_GetHDRMaxLum(controllerIndex);
   Com_Printf(0xe,"Profile: HdrMaxLum set to %.2f for controller #%i.\n");
   return;
 }
@@ -8755,44 +8789,44 @@ void __cdecl SetHdrGamma_f(void)
 
 // 141A63F40  GamerProfile_GetLanguage  (client/gamerprofile.cpp:7028)
 
-int __cdecl GamerProfile_GetLanguage(int param_1)
+int __cdecl GamerProfile_GetLanguage(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b75,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (int)s_gamerSettings[param_1].config.language;
+  return (int)s_gamerSettings[controllerIndex].config.language;
 }
 
 
 // 141A6C160  GamerProfile_SetLanguage  (client/gamerprofile.cpp:7036)
 
-void __cdecl GamerProfile_SetLanguage(int param_1,int param_2)
+void __cdecl GamerProfile_SetLanguage(int controllerIndex,int language)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b7d,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (param_2 < 0) {
+  if (language < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b7e,
                        ASSERT_TYPE_ASSERT,"(language >= 0)","%s");
   }
-  if (0x14 < param_2) {
+  if (0x14 < language) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b7f,
                        ASSERT_TYPE_ASSERT,"(language < MAX_LANGUAGES)","%s");
   }
-  if ((-1 < param_2) && ((uint)param_2 < 0x100)) {
-    s_gamerSettings[param_1].config.language = (uchar)param_2;
+  if ((-1 < language) && ((uint)language < 0x100)) {
+    s_gamerSettings[controllerIndex].config.language = (uchar)language;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -8803,40 +8837,40 @@ void __cdecl GamerProfile_SetLanguage(int param_1,int param_2)
 
 // 141A64410  GamerProfile_GetMinimapStyle  (client/gamerprofile.cpp:7046)
 
-int __cdecl GamerProfile_GetMinimapStyle(int param_1)
+int __cdecl GamerProfile_GetMinimapStyle(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b87,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.minimapStyle & 1;
+  return s_gamerSettings[controllerIndex].config.minimapStyle & 1;
 }
 
 
 // 141A6C580  GamerProfile_SetMinimapStyle  (client/gamerprofile.cpp:7054)
 
-void __cdecl GamerProfile_SetMinimapStyle(int param_1,int param_2)
+void __cdecl GamerProfile_SetMinimapStyle(int controllerIndex,int style)
 
 {
   uint uVar1;
   uint uVar2;
   int *piVar3;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b8f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar3 = &s_gamerSettings[param_1].config.minimapStyle;
+  piVar3 = &s_gamerSettings[controllerIndex].config.minimapStyle;
   uVar1 = *piVar3;
   uVar2 = uVar1 | 1;
-  if (param_2 < 1) {
+  if (style < 1) {
     uVar2 = uVar1 & 0xfffffffe;
   }
   *piVar3 = uVar2;
@@ -8846,40 +8880,40 @@ void __cdecl GamerProfile_SetMinimapStyle(int param_1,int param_2)
 
 // 141A64380  GamerProfile_GetMinimapRotationEnabled  (client/gamerprofile.cpp:7070)
 
-bool __cdecl GamerProfile_GetMinimapRotationEnabled(int param_1)
+bool __cdecl GamerProfile_GetMinimapRotationEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1b9f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)(~(byte)((uint)s_gamerSettings[param_1].config.minimapStyle >> 1) & 1);
+  return (bool)(~(byte)((uint)s_gamerSettings[controllerIndex].config.minimapStyle >> 1) & 1);
 }
 
 
 // 141A6C4D0  GamerProfile_SetMinimapRotationEnabled  (client/gamerprofile.cpp:7078)
 
-void __cdecl GamerProfile_SetMinimapRotationEnabled(int param_1,bool param_2)
+void __cdecl GamerProfile_SetMinimapRotationEnabled(int controllerIndex,bool enabled)
 
 {
   uint uVar1;
   uint uVar2;
   int *piVar3;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ba7,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar3 = &s_gamerSettings[param_1].config.minimapStyle;
+  piVar3 = &s_gamerSettings[controllerIndex].config.minimapStyle;
   uVar1 = *piVar3;
   uVar2 = uVar1 & 0xfffffffd;
-  if (!param_2) {
+  if (!enabled) {
     uVar2 = uVar1 | 2;
   }
   *piVar3 = uVar2;
@@ -8889,38 +8923,39 @@ void __cdecl GamerProfile_SetMinimapRotationEnabled(int param_1,bool param_2)
 
 // 141A658F0  GamerProfile_GetUseNumbersForCompassCardinalDirText  (client/gamerprofile.cpp:7094)
 
-int __cdecl GamerProfile_GetUseNumbersForCompassCardinalDirText(int param_1)
+int __cdecl GamerProfile_GetUseNumbersForCompassCardinalDirText(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1bb7,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (uint)s_gamerSettings[param_1].config.profileFlags >> 0xc & 1;
+  return (uint)s_gamerSettings[controllerIndex].config.profileFlags >> 0xc & 1;
 }
 
 
 // 141A6DDD0  GamerProfile_SetUseNumbersForCompassCardinalDirText  (client/gamerprofile.cpp:7102)
 
-void __cdecl GamerProfile_SetUseNumbersForCompassCardinalDirText(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetUseNumbersForCompassCardinalDirText(int controllerIndex,bool useNumbers)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1bbf,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffefff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 0xc;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)useNumbers << 0xc;
   return;
 }
 
@@ -9478,24 +9513,24 @@ void __cdecl SetSunShadowSplitscreen_f(void)
 void __cdecl DevReset_f(void)
 
 {
-  uint uVar1;
-  ProfileDDLTypes PVar2;
+  uint controllerIndex;
+  ProfileDDLTypes ddlType;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  PVar2 = SP_PROGRESSION;
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  ddlType = SP_PROGRESSION;
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ce6,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  memset(s_gamerSettings + (int)uVar1,0,0x1f88);
-  SetProfileDefaults(s_gamerSettings + (int)uVar1,uVar1);
+  memset(s_gamerSettings + (int)controllerIndex,0,0x1f88);
+  SetProfileDefaults(s_gamerSettings + (int)controllerIndex,controllerIndex);
   do {
-    SetProfileDDLTypeDefaults(uVar1,PVar2,true);
-    PVar2 = PVar2 + MLG_SETTINGS;
-  } while ((int)PVar2 < 3);
+    SetProfileDDLTypeDefaults(controllerIndex,ddlType,true);
+    ddlType = ddlType + MLG_SETTINGS;
+  } while ((int)ddlType < 3);
   return;
 }
 
@@ -9523,10 +9558,10 @@ void __cdecl DevTest_f(void)
 
 // 141A635A0  GamerProfile_GetInputSensitivity  (client/gamerprofile.cpp:7468)
 
-float __cdecl GamerProfile_GetInputSensitivity(int param_1)
+float __cdecl GamerProfile_GetInputSensitivity(int sensitivityIndex)
 
 {
-  if (0x13 < (uint)param_1) {
+  if (0x13 < (uint)sensitivityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1d2d,
                        ASSERT_TYPE_ASSERT,
@@ -9534,23 +9569,23 @@ float __cdecl GamerProfile_GetInputSensitivity(int param_1)
                        "sensitivityIndex doesn\'t index NUM_SENSITIVITY_VALUES\n\t%i not in [0, %i)"
                       );
   }
-  return SENSITIVITY_MAP[param_1];
+  return SENSITIVITY_MAP[sensitivityIndex];
 }
 
 
 // 141A62F20  GamerProfile_GetGamepadEnabled  (client/gamerprofile.cpp:7476)
 
-bool __cdecl GamerProfile_GetGamepadEnabled(int param_1)
+bool __cdecl GamerProfile_GetGamepadEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1d3a,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.gpadEnabled;
+  return s_gamerSettings[controllerIndex].config.gpadEnabled;
 }
 
 
@@ -9558,7 +9593,7 @@ bool __cdecl GamerProfile_GetGamepadEnabled(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_SetGamepadEnabled(int param_1,bool param_2)
+void __cdecl GamerProfile_SetGamepadEnabled(int controllerIndex,bool enabled)
 
 {
   UIInputType UVar1;
@@ -9566,26 +9601,26 @@ void __cdecl GamerProfile_SetGamepadEnabled(int param_1,bool param_2)
   clientUIActive_t *pcVar3;
   LocalClientNum_t local_res10 [2];
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1d44,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  bVar2 = GamerProfile_GetGamepadEnabled(param_1);
-  if (param_2 != bVar2) {
-    if (!param_2) {
-      bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,local_res10);
+  bVar2 = GamerProfile_GetGamepadEnabled(controllerIndex);
+  if (enabled != bVar2) {
+    if (!enabled) {
+      bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
       if (!bVar2) {
         local_res10[0] = LOCAL_CLIENT_0;
       }
       pcVar3 = CL_GetLocalClientUIGlobals(local_res10[0]);
       UVar1 = pcVar3->lastInputType;
-      IN_GamepadsReset(param_1);
+      IN_GamepadsReset(controllerIndex);
       pcVar3->lastInputType = UVar1;
     }
-    *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba3e7c) = param_2;
+    *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba3e7c) = enabled;
     Com_Printf(0xe,"Profile: Gamepad enable set %s for controller #%i.\n");
   }
   return;
@@ -9594,33 +9629,33 @@ void __cdecl GamerProfile_SetGamepadEnabled(int param_1,bool param_2)
 
 // 141A62FA0  GamerProfile_GetGamepadUseReloadProfile  (client/gamerprofile.cpp:7535)
 
-uchar __cdecl GamerProfile_GetGamepadUseReloadProfile(int param_1)
+uchar __cdecl GamerProfile_GetGamepadUseReloadProfile(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1d70,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (char)s_gamerSettings[param_1].config.gpadUseReloadProfile;
+  return (char)s_gamerSettings[controllerIndex].config.gpadUseReloadProfile;
 }
 
 
 // 141A6B470  GamerProfile_SetGamepadUseReloadProfile  (client/gamerprofile.cpp:7547)
 
-void __cdecl GamerProfile_SetGamepadUseReloadProfile(int param_1,uchar param_2)
+void __cdecl GamerProfile_SetGamepadUseReloadProfile(int controllerIndex,uchar newUseReloadProfile)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1d7e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.gpadUseReloadProfile = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.gpadUseReloadProfile = (uint)newUseReloadProfile;
   return;
 }
 
@@ -9662,34 +9697,34 @@ void __cdecl SetGPadUseReloadProfile_f(void)
 void __cdecl ToggleEnableGamepad_f(void)
 
 {
-  lua_State *plVar1;
-  uint uVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
-  bool bVar5;
+  lua_State *luaVM;
+  uint controllerIndex;
+  int iVar1;
+  LocalClientNum_t localClient;
+  bool bVar2;
   
-  uVar2 = Cmd_LocalControllerIndex();
-  if (8 < uVar2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1d96,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  iVar3 = Cmd_Argc();
-  if (iVar3 < 2) {
-    bVar5 = GamerProfile_GetGamepadEnabled(uVar2);
-    bVar5 = !bVar5;
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
+    bVar2 = GamerProfile_GetGamepadEnabled(controllerIndex);
+    bVar2 = !bVar2;
   }
   else {
-    iVar3 = Cmd_ArgInt(1);
-    bVar5 = iVar3 != 0;
+    iVar1 = Cmd_ArgInt(1);
+    bVar2 = iVar1 != 0;
   }
-  GamerProfile_SetGamepadEnabled(uVar2,bVar5);
-  plVar1 = LUI_luaVM;
-  LVar4 = CL_Mgr_GetClientFromController(uVar2);
-  bVar5 = LUI_BeginEvent(LVar4,"input_method_changed",plVar1);
-  if (bVar5) {
+  GamerProfile_SetGamepadEnabled(controllerIndex,bVar2);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar2 = LUI_BeginEvent(localClient,"input_method_changed",luaVM);
+  if (bVar2) {
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -9698,17 +9733,17 @@ void __cdecl ToggleEnableGamepad_f(void)
 
 // 141A62980  GamerProfile_GetDefaultJuggMusicEnabled  (client/gamerprofile.cpp:7598)
 
-bool __cdecl GamerProfile_GetDefaultJuggMusicEnabled(int param_1)
+bool __cdecl GamerProfile_GetDefaultJuggMusicEnabled(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1daf,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.juggMusicEnableDefault;
+  return s_gamerSettings[controllerIndex].config.juggMusicEnableDefault;
 }
 
 
@@ -9772,17 +9807,18 @@ void __cdecl SetAdsLowZoomGamepadSensitivityMultiplier_f(void)
 
 // 141A6AC60  GamerProfile_SetDefaultJuggMusicEnabled  (client/gamerprofile.cpp:7634)
 
-void __cdecl GamerProfile_SetDefaultJuggMusicEnabled(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetDefaultJuggMusicEnabled(int controllerIndex,bool defaultJuggMusicEnabled)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1dd5,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  *(bool *)((longlong)param_1 * 0x1f88 + 0x150ba496b) = param_2;
+  *(bool *)((longlong)controllerIndex * 0x1f88 + 0x150ba496b) = defaultJuggMusicEnabled;
   return;
 }
 
@@ -9818,13 +9854,14 @@ void __cdecl SetDefaultJuggMusicEnabled_f(void)
 // 141A69EA0  GamerProfile_SetAutoSprintGamepad  (client/gamerprofile.cpp:7657)
 // global DVARBOOL_auto_sprint_enabled 150a51e68 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_SetAutoSprintGamepad(int param_1,AutoSprintOption_t param_2)
+void __cdecl
+GamerProfile_SetAutoSprintGamepad(int controllerIndex,AutoSprintOption_t autoSprintGamepad)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_auto_sprint_enabled;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1dec,
                        ASSERT_TYPE_ASSERT,
@@ -9838,9 +9875,9 @@ void __cdecl GamerProfile_SetAutoSprintGamepad(int param_1,AutoSprintOption_t pa
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_auto_sprint_enabled);
   if ((pdVar1->current).enabled == false) {
-    param_2 = DEFAULT_AUTO_SPRINT_NONE;
+    autoSprintGamepad = DEFAULT_AUTO_SPRINT_NONE;
   }
-  s_gamerSettings[param_1].config.autoSprintGamepad = param_2;
+  s_gamerSettings[controllerIndex].config.autoSprintGamepad = autoSprintGamepad;
   return;
 }
 
@@ -9848,13 +9885,13 @@ void __cdecl GamerProfile_SetAutoSprintGamepad(int param_1,AutoSprintOption_t pa
 // 141A61B70  GamerProfile_GetAutoSprintGamepad  (client/gamerprofile.cpp:7675)
 // global DVARBOOL_auto_sprint_enabled 150a51e68 HighGlobal dvar_t * (8)
 
-int __cdecl GamerProfile_GetAutoSprintGamepad(int param_1)
+int __cdecl GamerProfile_GetAutoSprintGamepad(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_auto_sprint_enabled;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1dfc,
                        ASSERT_TYPE_ASSERT,
@@ -9868,7 +9905,7 @@ int __cdecl GamerProfile_GetAutoSprintGamepad(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_auto_sprint_enabled);
   if ((pdVar1->current).enabled != false) {
-    return s_gamerSettings[param_1].config.autoSprintGamepad;
+    return s_gamerSettings[controllerIndex].config.autoSprintGamepad;
   }
   return 0;
 }
@@ -9919,13 +9956,14 @@ void __cdecl SetAutoSprintGamepad_f(void)
 // 141A69FC0  GamerProfile_SetAutoSprintKBM  (client/gamerprofile.cpp:7702)
 // global DVARBOOL_auto_sprint_enabled 150a51e68 HighGlobal dvar_t * (8)
 
-void __cdecl GamerProfile_SetAutoSprintKBM(int param_1,AutoSprintOption_t param_2)
+void __cdecl
+GamerProfile_SetAutoSprintKBM(int controllerIndex,AutoSprintOption_t autoSprintEnabledKBM)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_auto_sprint_enabled;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e19,
                        ASSERT_TYPE_ASSERT,
@@ -9939,9 +9977,9 @@ void __cdecl GamerProfile_SetAutoSprintKBM(int param_1,AutoSprintOption_t param_
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_auto_sprint_enabled);
   if ((pdVar1->current).enabled == false) {
-    param_2 = DEFAULT_AUTO_SPRINT_NONE;
+    autoSprintEnabledKBM = DEFAULT_AUTO_SPRINT_NONE;
   }
-  s_gamerSettings[param_1].config.autoSprintKBM = param_2;
+  s_gamerSettings[controllerIndex].config.autoSprintKBM = autoSprintEnabledKBM;
   return;
 }
 
@@ -9949,13 +9987,13 @@ void __cdecl GamerProfile_SetAutoSprintKBM(int param_1,AutoSprintOption_t param_
 // 141A61C80  GamerProfile_GetAutoSprintKBM  (client/gamerprofile.cpp:7720)
 // global DVARBOOL_auto_sprint_enabled 150a51e68 HighGlobal dvar_t * (8)
 
-int __cdecl GamerProfile_GetAutoSprintKBM(int param_1)
+int __cdecl GamerProfile_GetAutoSprintKBM(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_auto_sprint_enabled;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e29,
                        ASSERT_TYPE_ASSERT,
@@ -9969,7 +10007,7 @@ int __cdecl GamerProfile_GetAutoSprintKBM(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_auto_sprint_enabled);
   if ((pdVar1->current).enabled != false) {
-    return s_gamerSettings[param_1].config.autoSprintKBM;
+    return s_gamerSettings[controllerIndex].config.autoSprintKBM;
   }
   return 0;
 }
@@ -10018,34 +10056,37 @@ void __cdecl SetAutoSprintKBM_f(void)
 
 // 141A69D70  GamerProfile_SetAutoForwardInputSequenceEnable  (client/gamerprofile.cpp:7747)
 
-void __cdecl GamerProfile_SetAutoForwardInputSequenceEnable(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetAutoForwardInputSequenceEnable
+          (int controllerIndex,bool autoForwardInputSequenceEnable)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e46,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.autoForwardInputSequenceEnable = (uint)param_2;
+  s_gamerSettings[controllerIndex].config.autoForwardInputSequenceEnable =
+       (uint)autoForwardInputSequenceEnable;
   return;
 }
 
 
 // 141A61A60  GamerProfile_GetAutoForwardInputSequenceEnable  (client/gamerprofile.cpp:7757)
 
-bool __cdecl GamerProfile_GetAutoForwardInputSequenceEnable(int param_1)
+bool __cdecl GamerProfile_GetAutoForwardInputSequenceEnable(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e4e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.autoForwardInputSequenceEnable != 0;
+  return s_gamerSettings[controllerIndex].config.autoForwardInputSequenceEnable != 0;
 }
 
 
@@ -10079,21 +10120,21 @@ void __cdecl SetAutoForwardInputSequenceEnable_f(void)
 
 // 141A69900  GamerProfile_SetAimAssistFovScale  (client/gamerprofile.cpp:7778)
 
-void __cdecl GamerProfile_SetAimAssistFovScale(int param_1,bool param_2)
+void __cdecl GamerProfile_SetAimAssistFovScale(int controllerIndex,bool aimAssistFovScale)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e65,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffff7;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 3;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)aimAssistFovScale << 3;
   return;
 }
 
@@ -10101,13 +10142,13 @@ void __cdecl GamerProfile_SetAimAssistFovScale(int param_1,bool param_2)
 // 141A614F0  GamerProfile_GetAimAssistFovScale  (client/gamerprofile.cpp:7788)
 // global DVARBOOL_gamerprofile_updateAimAssistwithFOV_optionsAvailable 150ad9088 HighGlobal dvar_t * (8)
 
-bool __cdecl GamerProfile_GetAimAssistFovScale(int param_1)
+bool __cdecl GamerProfile_GetAimAssistFovScale(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_gamerprofile_updateAimAssistwithFOV_optionsAvailable;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e6d,
                        ASSERT_TYPE_ASSERT,
@@ -10123,7 +10164,7 @@ bool __cdecl GamerProfile_GetAimAssistFovScale(int param_1)
   if ((pdVar1->current).enabled == false) {
     return false;
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 3 & 1);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 3 & 1);
 }
 
 
@@ -10160,38 +10201,38 @@ void __cdecl SetAimAssistFovScale_f(void)
 
 // 141A6C020  GamerProfile_SetIsSPNew  (client/gamerprofile.cpp:7816)
 
-void __cdecl GamerProfile_SetIsSPNew(int param_1,bool param_2)
+void __cdecl GamerProfile_SetIsSPNew(int controllerIndex,bool isSPNew)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e8b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffffef;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 4;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)isSPNew << 4;
   return;
 }
 
 
 // 141A63D20  GamerProfile_GetIsSPNew  (client/gamerprofile.cpp:7826)
 
-bool __cdecl GamerProfile_GetIsSPNew(int param_1)
+bool __cdecl GamerProfile_GetIsSPNew(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1e95,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 4 & 1);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 4 & 1);
 }
 
 
@@ -10228,38 +10269,38 @@ void __cdecl SetIsSPNew_f(void)
 
 // 141A6BE40  GamerProfile_SetIsMPNew  (client/gamerprofile.cpp:7850)
 
-void __cdecl GamerProfile_SetIsMPNew(int param_1,bool param_2)
+void __cdecl GamerProfile_SetIsMPNew(int controllerIndex,bool isMPNew)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ead,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffffdf;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 5;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)isMPNew << 5;
   return;
 }
 
 
 // 141A63A50  GamerProfile_GetIsMPNew  (client/gamerprofile.cpp:7860)
 
-bool __cdecl GamerProfile_GetIsMPNew(int param_1)
+bool __cdecl GamerProfile_GetIsMPNew(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1eb7,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 5 & 1);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 5 & 1);
 }
 
 
@@ -10296,38 +10337,38 @@ void __cdecl SetIsMPNew_f(void)
 
 // 141A6BDA0  GamerProfile_SetIsCPNew  (client/gamerprofile.cpp:7884)
 
-void __cdecl GamerProfile_SetIsCPNew(int param_1,bool param_2)
+void __cdecl GamerProfile_SetIsCPNew(int controllerIndex,bool isCPNew)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ecf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffffbf;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 6;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)isCPNew << 6;
   return;
 }
 
 
 // 141A639C0  GamerProfile_GetIsCPNew  (client/gamerprofile.cpp:7894)
 
-bool __cdecl GamerProfile_GetIsCPNew(int param_1)
+bool __cdecl GamerProfile_GetIsCPNew(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ed9,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 6 & 1);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 6 & 1);
 }
 
 
@@ -10364,38 +10405,38 @@ void __cdecl SetIsCPNew_f(void)
 
 // 141A6BD00  GamerProfile_SetIsBRNotNew  (client/gamerprofile.cpp:7918)
 
-void __cdecl GamerProfile_SetIsBRNotNew(int param_1,bool param_2)
+void __cdecl GamerProfile_SetIsBRNotNew(int controllerIndex,bool isBRNotNew)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ef1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffff7f;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 7;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)isBRNotNew << 7;
   return;
 }
 
 
 // 141A63930  GamerProfile_GetIsBRNotNew  (client/gamerprofile.cpp:7928)
 
-bool __cdecl GamerProfile_GetIsBRNotNew(int param_1)
+bool __cdecl GamerProfile_GetIsBRNotNew(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1efb,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 7);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 7);
 }
 
 
@@ -10432,21 +10473,22 @@ void __cdecl SetIsBRNotNew_f(void)
 
 // 141A69B60  GamerProfile_SetArmorPlateApplyAllGamepad  (client/gamerprofile.cpp:7952)
 
-void __cdecl GamerProfile_SetArmorPlateApplyAllGamepad(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetArmorPlateApplyAllGamepad(int controllerIndex,bool armorPlateApplyAllGamepad)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f13,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffffb;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 2;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)armorPlateApplyAllGamepad << 2;
   return;
 }
 
@@ -10454,13 +10496,13 @@ void __cdecl GamerProfile_SetArmorPlateApplyAllGamepad(int param_1,bool param_2)
 // 141A61820  GamerProfile_GetArmorPlateApplyAllGamepad  (client/gamerprofile.cpp:7962)
 // global DVARBOOL_gamerprofile_armorPlateApplyAll_optionsAvailable 150ad9080 HighGlobal dvar_t * (8)
 
-bool __cdecl GamerProfile_GetArmorPlateApplyAllGamepad(int param_1)
+bool __cdecl GamerProfile_GetArmorPlateApplyAllGamepad(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_gamerprofile_armorPlateApplyAll_optionsAvailable;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f1b,
                        ASSERT_TYPE_ASSERT,
@@ -10476,7 +10518,7 @@ bool __cdecl GamerProfile_GetArmorPlateApplyAllGamepad(int param_1)
   if ((pdVar1->current).enabled == false) {
     return false;
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 2 & 1);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 2 & 1);
 }
 
 
@@ -10513,22 +10555,22 @@ void __cdecl SetArmorPlateApplyAllGamepad_f(void)
 
 // 141A69C00  GamerProfile_SetArmorPlateApplyAllKBM  (client/gamerprofile.cpp:7990)
 
-void __cdecl GamerProfile_SetArmorPlateApplyAllKBM(int param_1,bool param_2)
+void __cdecl GamerProfile_SetArmorPlateApplyAllKBM(int controllerIndex,bool armorPlateApplyAllKBM)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f39,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffffd;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 * 2;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)armorPlateApplyAllKBM * 2;
   return;
 }
 
@@ -10536,13 +10578,13 @@ void __cdecl GamerProfile_SetArmorPlateApplyAllKBM(int param_1,bool param_2)
 // 141A61940  GamerProfile_GetArmorPlateApplyAllKBM  (client/gamerprofile.cpp:8000)
 // global DVARBOOL_gamerprofile_armorPlateApplyAll_optionsAvailable 150ad9080 HighGlobal dvar_t * (8)
 
-bool __cdecl GamerProfile_GetArmorPlateApplyAllKBM(int param_1)
+bool __cdecl GamerProfile_GetArmorPlateApplyAllKBM(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_gamerprofile_armorPlateApplyAll_optionsAvailable;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f41,
                        ASSERT_TYPE_ASSERT,
@@ -10558,7 +10600,7 @@ bool __cdecl GamerProfile_GetArmorPlateApplyAllKBM(int param_1)
   if ((pdVar1->current).enabled == false) {
     return false;
   }
-  return (bool)((byte)s_gamerSettings[param_1].config.profileFlags >> 1 & 1);
+  return (bool)((byte)s_gamerSettings[controllerIndex].config.profileFlags >> 1 & 1);
 }
 
 
@@ -10596,22 +10638,24 @@ void __cdecl SetArmorPlateApplyAllKBM_f(void)
 
 // 141A6BF80  GamerProfile_SetIsParachuteAutoDeployKBMDisabled  (client/gamerprofile.cpp:8028)
 
-void __cdecl GamerProfile_SetIsParachuteAutoDeployKBMDisabled(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetIsParachuteAutoDeployKBMDisabled
+          (int controllerIndex,bool isParachuteAutoDeployKBMDisabled)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f5f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffeff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 8;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)isParachuteAutoDeployKBMDisabled << 8;
   return;
 }
 
@@ -10619,13 +10663,13 @@ void __cdecl GamerProfile_SetIsParachuteAutoDeployKBMDisabled(int param_1,bool p
 // 141A63C00  GamerProfile_GetIsParachuteAutoDeployKBMDisabled  (client/gamerprofile.cpp:8038)
 // global DVARBOOL_gamerprofile_parachuteAutoDeploy_optionsAvailable 150ad9098 HighGlobal dvar_t * (8)
 
-bool __cdecl GamerProfile_GetIsParachuteAutoDeployKBMDisabled(int param_1)
+bool __cdecl GamerProfile_GetIsParachuteAutoDeployKBMDisabled(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_gamerprofile_parachuteAutoDeploy_optionsAvailable;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f67,
                        ASSERT_TYPE_ASSERT,
@@ -10641,7 +10685,7 @@ bool __cdecl GamerProfile_GetIsParachuteAutoDeployKBMDisabled(int param_1)
   if ((pdVar1->current).enabled == false) {
     return false;
   }
-  return (bool)((byte)((uint)s_gamerSettings[param_1].config.profileFlags >> 8) & 1);
+  return (bool)((byte)((uint)s_gamerSettings[controllerIndex].config.profileFlags >> 8) & 1);
 }
 
 
@@ -10679,22 +10723,24 @@ void __cdecl SetIsParachuteAutoDeployKBMDisabled_f(void)
 
 // 141A6BEE0  GamerProfile_SetIsParachuteAutoDeployGamepadDisabled  (client/gamerprofile.cpp:8066)
 
-void __cdecl GamerProfile_SetIsParachuteAutoDeployGamepadDisabled(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetIsParachuteAutoDeployGamepadDisabled
+          (int controllerIndex,bool isParachuteAutoDeployGamepadDisabled)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f85,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffdff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 9;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)isParachuteAutoDeployGamepadDisabled << 9;
   return;
 }
 
@@ -10702,13 +10748,13 @@ void __cdecl GamerProfile_SetIsParachuteAutoDeployGamepadDisabled(int param_1,bo
 // 141A63AE0  GamerProfile_GetIsParachuteAutoDeployGamepadDisabled  (client/gamerprofile.cpp:8076)
 // global DVARBOOL_gamerprofile_parachuteAutoDeploy_optionsAvailable 150ad9098 HighGlobal dvar_t * (8)
 
-bool __cdecl GamerProfile_GetIsParachuteAutoDeployGamepadDisabled(int param_1)
+bool __cdecl GamerProfile_GetIsParachuteAutoDeployGamepadDisabled(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_gamerprofile_parachuteAutoDeploy_optionsAvailable;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1f8d,
                        ASSERT_TYPE_ASSERT,
@@ -10724,7 +10770,7 @@ bool __cdecl GamerProfile_GetIsParachuteAutoDeployGamepadDisabled(int param_1)
   if ((pdVar1->current).enabled == false) {
     return false;
   }
-  return (bool)((byte)((uint)s_gamerSettings[param_1].config.profileFlags >> 9) & 1);
+  return (bool)((byte)((uint)s_gamerSettings[controllerIndex].config.profileFlags >> 9) & 1);
 }
 
 
@@ -10762,39 +10808,40 @@ void __cdecl SetIsParachuteAutoDeployGamepadDisabled_f(void)
 
 // 141A6E0D0  GamerProfile_SetWarTrackPassengerEnable  (client/gamerprofile.cpp:8104)
 
-void __cdecl GamerProfile_SetWarTrackPassengerEnable(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetWarTrackPassengerEnable(int controllerIndex,bool warTrackPassengerEnable)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fab,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffdfff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 0xd;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)warTrackPassengerEnable << 0xd;
   return;
 }
 
 
 // 141A65D80  GamerProfile_GetWarTrackPassengerEnable  (client/gamerprofile.cpp:8114)
 
-bool __cdecl GamerProfile_GetWarTrackPassengerEnable(int param_1)
+bool __cdecl GamerProfile_GetWarTrackPassengerEnable(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fb3,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)((uint)s_gamerSettings[param_1].config.profileFlags >> 0xd) & 1);
+  return (bool)((byte)((uint)s_gamerSettings[controllerIndex].config.profileFlags >> 0xd) & 1);
 }
 
 
@@ -10832,77 +10879,78 @@ void __cdecl SetWarTrackPassengerEnable_f(void)
 
 // 141A6B630  GamerProfile_SetHTTPDownloadTexturesEnable  (client/gamerprofile.cpp:8137)
 
-void __cdecl GamerProfile_SetHTTPDownloadTexturesEnable(int param_1,bool param_2)
+void __cdecl
+GamerProfile_SetHTTPDownloadTexturesEnable(int controllerIndex,bool httpDownloadTexturesEnable)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fcc,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xffffbfff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 0xe;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)httpDownloadTexturesEnable << 0xe;
   return;
 }
 
 
 // 141A63120  GamerProfile_GetHTTPDownloadTexturesEnable  (client/gamerprofile.cpp:8147)
 
-bool __cdecl GamerProfile_GetHTTPDownloadTexturesEnable(int param_1)
+bool __cdecl GamerProfile_GetHTTPDownloadTexturesEnable(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fd4,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)((uint)s_gamerSettings[param_1].config.profileFlags >> 0xe) & 1);
+  return (bool)((byte)((uint)s_gamerSettings[controllerIndex].config.profileFlags >> 0xe) & 1);
 }
 
 
 // 141A6C0C0  GamerProfile_SetIsUsingAnonymization  (client/gamerprofile.cpp:8157)
 
-void __cdecl GamerProfile_SetIsUsingAnonymization(int param_1,bool param_2)
+void __cdecl GamerProfile_SetIsUsingAnonymization(int controllerIndex,bool useAnonymization)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fde,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffffbff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 10;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)useAnonymization << 10;
   return;
 }
 
 
 // 141A63DB0  GamerProfile_GetIsUsingAnonymization  (client/gamerprofile.cpp:8165)
 
-bool __cdecl GamerProfile_GetIsUsingAnonymization(int param_1)
+bool __cdecl GamerProfile_GetIsUsingAnonymization(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1fe6,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return (bool)((byte)((uint)s_gamerSettings[param_1].config.profileFlags >> 10) & 1);
+  return (bool)((byte)((uint)s_gamerSettings[controllerIndex].config.profileFlags >> 10) & 1);
 }
 
 
@@ -10941,21 +10989,21 @@ void __cdecl ToggleIsUsingAnonymization_f(void)
 
 // 141A6DD30  GamerProfile_SetUseHoldKBMProfile  (client/gamerprofile.cpp:8181)
 
-void __cdecl GamerProfile_SetUseHoldKBMProfile(int param_1,bool param_2)
+void __cdecl GamerProfile_SetUseHoldKBMProfile(int controllerIndex,bool useHoldKBMProfile)
 
 {
   int *piVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x1ff8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
   *piVar1 = *piVar1 & 0xfffff7ff;
-  piVar1 = &s_gamerSettings[param_1].config.profileFlags;
-  *piVar1 = *piVar1 | (uint)param_2 << 0xb;
+  piVar1 = &s_gamerSettings[controllerIndex].config.profileFlags;
+  *piVar1 = *piVar1 | (uint)useHoldKBMProfile << 0xb;
   return;
 }
 
@@ -10963,13 +11011,13 @@ void __cdecl GamerProfile_SetUseHoldKBMProfile(int param_1,bool param_2)
 // 141A657D0  GamerProfile_GetUseHoldKBMProfile  (client/gamerprofile.cpp:8191)
 // global DVARBOOL_useHoldKBMProfile_enabled 150a51f00 HighGlobal dvar_t * (8)
 
-bool __cdecl GamerProfile_GetUseHoldKBMProfile(int param_1)
+bool __cdecl GamerProfile_GetUseHoldKBMProfile(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_useHoldKBMProfile_enabled;
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2000,
                        ASSERT_TYPE_ASSERT,
@@ -10985,7 +11033,7 @@ bool __cdecl GamerProfile_GetUseHoldKBMProfile(int param_1)
   if ((pdVar1->current).enabled == false) {
     return false;
   }
-  return (bool)((byte)((uint)s_gamerSettings[param_1].config.profileFlags >> 0xb) & 1);
+  return (bool)((byte)((uint)s_gamerSettings[controllerIndex].config.profileFlags >> 0xb) & 1);
 }
 
 
@@ -11042,24 +11090,24 @@ void __cdecl GamerProfile_UnregisterCommands(void)
 
 // 141A6CD30  GamerProfile_SetPercentCompleteMP  (client/gamerprofile.cpp:8433)
 
-void __cdecl GamerProfile_SetPercentCompleteMP(int param_1,int param_2)
+void __cdecl GamerProfile_SetPercentCompleteMP(int controllerIndex,int percent)
 
 {
   int *piVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x20f4,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  piVar1 = &s_gamerSettings[param_1].config.percentCompleteMP;
-  if (*piVar1 != param_2) {
+  piVar1 = &s_gamerSettings[controllerIndex].config.percentCompleteMP;
+  if (*piVar1 != percent) {
     Com_Printf(0xe,"Setting MP Completion to %i percent for controller #%i.\n");
-    *piVar1 = param_2;
-    GamerProfile_SaveProfile(param_1);
-    StoreSettingsToLastSaved(param_1);
+    *piVar1 = percent;
+    GamerProfile_SaveProfile(controllerIndex);
+    StoreSettingsToLastSaved(controllerIndex);
   }
   return;
 }
@@ -11343,10 +11391,10 @@ void __cdecl GamerProfile_UpdateSystemDvars(void)
 
 // 141A62900  GamerProfile_GetDataType  (client/gamerprofile.cpp:8595)
 
-GamerProfileDataType __cdecl GamerProfile_GetDataType(int param_1)
+GamerProfileDataType __cdecl GamerProfile_GetDataType(int dataIndex)
 
 {
-  if (0x89 < (uint)param_1) {
+  if (0x89 < (uint)dataIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2194,
                        ASSERT_TYPE_ASSERT,
@@ -11355,13 +11403,13 @@ GamerProfileDataType __cdecl GamerProfile_GetDataType(int param_1)
                        "dataIndex doesn\'t index ARRAY_COUNT( PROFILE_DATA_FIELDS )\n\t%i not in [0, %i)"
                       );
   }
-  return PROFILE_DATA_FIELDS[param_1].type;
+  return PROFILE_DATA_FIELDS[dataIndex].type;
 }
 
 
 // 141A624C0  GamerProfile_GetDataIndexByName  (client/gamerprofile.cpp:8602)
 
-int __cdecl GamerProfile_GetDataIndexByName(char *param_1)
+int __cdecl GamerProfile_GetDataIndexByName(char *settingName)
 
 {
   byte bVar1;
@@ -11374,7 +11422,7 @@ int __cdecl GamerProfile_GetDataIndexByName(char *param_1)
   longlong lVar8;
   GamerProfileDataField *pGVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x219d,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
@@ -11383,7 +11431,7 @@ int __cdecl GamerProfile_GetDataIndexByName(char *param_1)
   pGVar9 = PROFILE_DATA_FIELDS;
 LAB_141a62533:
   pbVar5 = (byte *)pGVar9->settingName;
-  if (param_1 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -11393,7 +11441,7 @@ LAB_141a62533:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)settingName - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -11434,17 +11482,17 @@ GamerProfileData * __cdecl
 GetDataByName(GamerProfileData *__return_storage_ptr__,GamerSettingState *param_1,char *param_2)
 
 {
-  float fVar1;
-  float fVar2;
-  bool bVar3;
-  GamerProfileDataType GVar4;
-  bool bVar5;
-  uchar uVar6;
-  short sVar7;
-  uint uVar8;
-  int iVar9;
-  byte bVar10;
-  float fVar11;
+  float max;
+  float val;
+  bool val_00;
+  GamerProfileDataType GVar1;
+  bool bVar2;
+  uchar uVar3;
+  short sVar4;
+  uint uVar5;
+  int iVar6;
+  byte bVar7;
+  float fVar8;
   
   if (param_2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11453,9 +11501,9 @@ GetDataByName(GamerProfileData *__return_storage_ptr__,GamerSettingState *param_
   }
   __return_storage_ptr__->type = TYPE_INVALID;
   (__return_storage_ptr__->u).intVal = 0;
-  uVar8 = GamerProfile_GetDataIndexByName(param_2);
-  if (-1 < (int)uVar8) {
-    if (0x89 < uVar8) {
+  uVar5 = GamerProfile_GetDataIndexByName(param_2);
+  if (-1 < (int)uVar5) {
+    if (0x89 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x21ee,
                          ASSERT_TYPE_ASSERT,
@@ -11464,71 +11512,70 @@ GetDataByName(GamerProfileData *__return_storage_ptr__,GamerSettingState *param_
                          "index doesn\'t index ARRAY_COUNT( PROFILE_DATA_FIELDS )\n\t%i not in [0, %i)"
                         );
     }
-    fVar11 = PROFILE_DATA_FIELDS[(int)uVar8].minVal;
-    GVar4 = PROFILE_DATA_FIELDS[(int)uVar8].type;
-    fVar1 = PROFILE_DATA_FIELDS[(int)uVar8].maxVal;
-    __return_storage_ptr__->type = GVar4;
-    if ((fVar11 == 0.0) || (fVar1 == 0.0)) {
-      bVar5 = false;
+    fVar8 = PROFILE_DATA_FIELDS[(int)uVar5].minVal;
+    GVar1 = PROFILE_DATA_FIELDS[(int)uVar5].type;
+    max = PROFILE_DATA_FIELDS[(int)uVar5].maxVal;
+    __return_storage_ptr__->type = GVar1;
+    if ((fVar8 == 0.0) || (max == 0.0)) {
+      bVar2 = false;
     }
     else {
-      bVar5 = true;
+      bVar2 = true;
     }
-    switch(GVar4) {
+    switch(GVar1) {
     case TYPE_BYTE:
-      bVar3 = (&param_1->isProfileLoggedIn)[PROFILE_DATA_FIELDS[(int)uVar8].offset];
-      (__return_storage_ptr__->u).byteVal = bVar3;
-      if (bVar5) {
-        uVar6 = I_tclamp<unsigned_char>(bVar3,(uchar)(int)fVar11,(uchar)(int)fVar1);
-        (__return_storage_ptr__->u).byteVal = uVar6;
+      val_00 = (&param_1->isProfileLoggedIn)[PROFILE_DATA_FIELDS[(int)uVar5].offset];
+      (__return_storage_ptr__->u).byteVal = val_00;
+      if (bVar2) {
+        uVar3 = I_tclamp<unsigned_char>(val_00,(uchar)(int)fVar8,(uchar)(int)max);
+        (__return_storage_ptr__->u).byteVal = uVar3;
         return __return_storage_ptr__;
       }
       break;
     case TYPE_BOOL:
       (__return_storage_ptr__->u).byteVal =
-           (&param_1->isProfileLoggedIn)[PROFILE_DATA_FIELDS[(int)uVar8].offset];
+           (&param_1->isProfileLoggedIn)[PROFILE_DATA_FIELDS[(int)uVar5].offset];
       return __return_storage_ptr__;
     case TYPE_SHORT:
-      sVar7 = *(short *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar8].offset);
-      (__return_storage_ptr__->u).shortVal = sVar7;
-      if (bVar5) {
-        sVar7 = I_tclamp<short>(sVar7,(short)(int)fVar11,(short)(int)fVar1);
-        (__return_storage_ptr__->u).shortVal = sVar7;
+      sVar4 = *(short *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar5].offset);
+      (__return_storage_ptr__->u).shortVal = sVar4;
+      if (bVar2) {
+        sVar4 = I_tclamp<short>(sVar4,(short)(int)fVar8,(short)(int)max);
+        (__return_storage_ptr__->u).shortVal = sVar4;
         return __return_storage_ptr__;
       }
       break;
     case TYPE_INT:
-      iVar9 = *(int *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar8].offset);
-      (__return_storage_ptr__->u).intVal = iVar9;
-      if (bVar5) {
-        iVar9 = I_clamp(iVar9,(int)fVar11,(int)fVar1);
-        (__return_storage_ptr__->u).intVal = iVar9;
+      iVar6 = *(int *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar5].offset);
+      (__return_storage_ptr__->u).intVal = iVar6;
+      if (bVar2) {
+        iVar6 = I_clamp(iVar6,(int)fVar8,(int)max);
+        (__return_storage_ptr__->u).intVal = iVar6;
         return __return_storage_ptr__;
       }
       break;
     case TYPE_FLOAT:
-      fVar2 = *(float *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar8].offset);
-      (__return_storage_ptr__->u).floatVal = fVar2;
-      if (bVar5) {
-        fVar11 = I_fclamp(fVar2,fVar11,fVar1);
-        (__return_storage_ptr__->u).floatVal = fVar11;
+      val = *(float *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar5].offset);
+      (__return_storage_ptr__->u).floatVal = val;
+      if (bVar2) {
+        fVar8 = I_fclamp(val,fVar8,max);
+        (__return_storage_ptr__->u).floatVal = fVar8;
         return __return_storage_ptr__;
       }
       break;
     case TYPE_STRING:
     case TYPE_BUFFER:
       (__return_storage_ptr__->u).stringVal =
-           &param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar8].offset;
+           &param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar5].offset;
       return __return_storage_ptr__;
     case TYPE_FLAG:
-      bVar10 = (byte)PROFILE_DATA_FIELDS[(int)uVar8].bitShift;
+      bVar7 = (byte)PROFILE_DATA_FIELDS[(int)uVar5].bitShift;
       (__return_storage_ptr__->u).intVal =
            (int)((ulonglong)
-                 ((1L << ((byte)PROFILE_DATA_FIELDS[(int)uVar8].size & 0x3f)) + -1 <<
-                  (bVar10 & 0x3f) &
-                 (longlong)
-                 *(int *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar8].offset)) >>
-                (bVar10 & 0x3f));
+                 ((1L << ((byte)PROFILE_DATA_FIELDS[(int)uVar5].size & 0x3f)) + -1 << (bVar7 & 0x3f)
+                 & (longlong)
+                   *(int *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[(int)uVar5].offset))
+                >> (bVar7 & 0x3f));
     }
   }
   return __return_storage_ptr__;
@@ -11565,24 +11612,24 @@ GamerProfile_GetDataByName(GamerProfileData *__return_storage_ptr__,int param_1,
 
 // 141A62380  GamerProfile_GetDataDefaultValueByName  (client/gamerprofile.cpp:8760)
 
-float __cdecl GamerProfile_GetDataDefaultValueByName(int param_1,char *param_2)
+float __cdecl GamerProfile_GetDataDefaultValueByName(int controllerIndex,char *settingName)
 
 {
   uint uVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2239,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (param_2 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x21ab,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  uVar1 = GamerProfile_GetDataIndexByName(param_2);
+  uVar1 = GamerProfile_GetDataIndexByName(settingName);
   if ((int)uVar1 < 0) {
     return 0.0;
   }
@@ -11601,24 +11648,24 @@ float __cdecl GamerProfile_GetDataDefaultValueByName(int param_1,char *param_2)
 
 // 141A627C0  GamerProfile_GetDataMinValueByName  (client/gamerprofile.cpp:8767)
 
-float __cdecl GamerProfile_GetDataMinValueByName(int param_1,char *param_2)
+float __cdecl GamerProfile_GetDataMinValueByName(int controllerIndex,char *settingName)
 
 {
   uint uVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2240,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (param_2 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x21ba,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  uVar1 = GamerProfile_GetDataIndexByName(param_2);
+  uVar1 = GamerProfile_GetDataIndexByName(settingName);
   if ((int)uVar1 < 0) {
     return 0.0;
   }
@@ -11637,24 +11684,24 @@ float __cdecl GamerProfile_GetDataMinValueByName(int param_1,char *param_2)
 
 // 141A62680  GamerProfile_GetDataMaxValueByName  (client/gamerprofile.cpp:8774)
 
-float __cdecl GamerProfile_GetDataMaxValueByName(int param_1,char *param_2)
+float __cdecl GamerProfile_GetDataMaxValueByName(int controllerIndex,char *settingName)
 
 {
   uint uVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2247,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if (param_2 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x21c9,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  uVar1 = GamerProfile_GetDataIndexByName(param_2);
+  uVar1 = GamerProfile_GetDataIndexByName(settingName);
   if ((int)uVar1 < 0) {
     return 0.0;
   }
@@ -11673,19 +11720,19 @@ float __cdecl GamerProfile_GetDataMaxValueByName(int param_1,char *param_2)
 
 // 141A716B0  SetData  (client/gamerprofile.cpp:8781)
 
-void __cdecl SetData(GamerSettingState *param_1,int param_2,GamerProfileData *param_3)
+void __cdecl SetData(GamerSettingState *settings,int dataIndex,GamerProfileData *data)
 
 {
-  float fVar1;
-  bool bVar2;
-  uchar uVar3;
-  short sVar4;
-  int iVar5;
-  byte bVar6;
-  uint uVar7;
-  float fVar8;
+  float max;
+  bool bVar1;
+  uchar uVar2;
+  short sVar3;
+  int iVar4;
+  byte bVar5;
+  uint uVar6;
+  float fVar7;
   
-  if (0x89 < (uint)param_2) {
+  if (0x89 < (uint)dataIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2250,
                        ASSERT_TYPE_ASSERT,
@@ -11694,61 +11741,62 @@ void __cdecl SetData(GamerSettingState *param_1,int param_2,GamerProfileData *pa
                        "dataIndex doesn\'t index ARRAY_COUNT( PROFILE_DATA_FIELDS )\n\t%i not in [0, %i)"
                       );
   }
-  fVar8 = PROFILE_DATA_FIELDS[param_2].minVal;
-  fVar1 = PROFILE_DATA_FIELDS[param_2].maxVal;
-  if ((fVar8 == 0.0) || (fVar1 == 0.0)) {
-    bVar2 = false;
+  fVar7 = PROFILE_DATA_FIELDS[dataIndex].minVal;
+  max = PROFILE_DATA_FIELDS[dataIndex].maxVal;
+  if ((fVar7 == 0.0) || (max == 0.0)) {
+    bVar1 = false;
   }
   else {
-    bVar2 = true;
+    bVar1 = true;
   }
-  switch(PROFILE_DATA_FIELDS[param_2].type) {
+  switch(PROFILE_DATA_FIELDS[dataIndex].type) {
   case TYPE_BYTE:
-    if (bVar2) {
-      uVar3 = I_tclamp<unsigned_char>((param_3->u).byteVal,(uchar)(int)fVar8,(uchar)(int)fVar1);
-      (param_3->u).byteVal = uVar3;
+    if (bVar1) {
+      uVar2 = I_tclamp<unsigned_char>((data->u).byteVal,(uchar)(int)fVar7,(uchar)(int)max);
+      (data->u).byteVal = uVar2;
     }
   case TYPE_BOOL:
-    (&param_1->isProfileLoggedIn)[PROFILE_DATA_FIELDS[param_2].offset] = (bool)(param_3->u).byteVal;
+    (&settings->isProfileLoggedIn)[PROFILE_DATA_FIELDS[dataIndex].offset] = (bool)(data->u).byteVal;
     break;
   case TYPE_SHORT:
-    if (bVar2) {
-      sVar4 = I_tclamp<short>((param_3->u).shortVal,(short)(int)fVar8,(short)(int)fVar1);
-      (param_3->u).shortVal = sVar4;
+    if (bVar1) {
+      sVar3 = I_tclamp<short>((data->u).shortVal,(short)(int)fVar7,(short)(int)max);
+      (data->u).shortVal = sVar3;
     }
-    *(short *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset) =
-         (param_3->u).shortVal;
+    *(short *)(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset) =
+         (data->u).shortVal;
     break;
   case TYPE_INT:
-    if (bVar2) {
-      iVar5 = I_clamp((param_3->u).intVal,(int)fVar8,(int)fVar1);
-      (param_3->u).intVal = iVar5;
+    if (bVar1) {
+      iVar4 = I_clamp((data->u).intVal,(int)fVar7,(int)max);
+      (data->u).intVal = iVar4;
     }
-    *(int *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset) =
-         (param_3->u).intVal;
+    *(int *)(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset) =
+         (data->u).intVal;
     break;
   case TYPE_FLOAT:
-    if (bVar2) {
-      fVar8 = I_fclamp((param_3->u).floatVal,fVar8,fVar1);
-      (param_3->u).floatVal = fVar8;
+    if (bVar1) {
+      fVar7 = I_fclamp((data->u).floatVal,fVar7,max);
+      (data->u).floatVal = fVar7;
     }
-    *(int *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset) =
-         (param_3->u).intVal;
+    *(int *)(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset) =
+         (data->u).intVal;
     break;
   case TYPE_STRING:
-    Core_strcpy(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset,
-                (longlong)PROFILE_DATA_FIELDS[param_2].size,(param_3->u).stringVal);
+    Core_strcpy(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset,
+                (longlong)PROFILE_DATA_FIELDS[dataIndex].size,(data->u).stringVal);
     break;
   case TYPE_BUFFER:
-    memcpy(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset,(param_3->u).stringVal,
-           (longlong)PROFILE_DATA_FIELDS[param_2].size);
+    memcpy(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset,(data->u).stringVal,
+           (longlong)PROFILE_DATA_FIELDS[dataIndex].size);
     break;
   case TYPE_FLAG:
-    bVar6 = (byte)PROFILE_DATA_FIELDS[param_2].bitShift;
-    uVar7 = (uint)((1L << ((byte)PROFILE_DATA_FIELDS[param_2].size & 0x3f)) + -1 << (bVar6 & 0x3f));
-    *(uint *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset) =
-         (param_3->u).intVal << (bVar6 & 0x1f) & uVar7 |
-         ~uVar7 & *(uint *)(&param_1->isProfileLoggedIn + PROFILE_DATA_FIELDS[param_2].offset);
+    bVar5 = (byte)PROFILE_DATA_FIELDS[dataIndex].bitShift;
+    uVar6 = (uint)((1L << ((byte)PROFILE_DATA_FIELDS[dataIndex].size & 0x3f)) + -1 << (bVar5 & 0x3f)
+                  );
+    *(uint *)(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset) =
+         (data->u).intVal << (bVar5 & 0x1f) & uVar6 |
+         ~uVar6 & *(uint *)(&settings->isProfileLoggedIn + PROFILE_DATA_FIELDS[dataIndex].offset);
   }
   return;
 }
@@ -11756,29 +11804,29 @@ void __cdecl SetData(GamerSettingState *param_1,int param_2,GamerProfileData *pa
 
 // 141A69150  GamerProfile_ResetDataByName  (client/gamerprofile.cpp:8851)
 
-void __cdecl GamerProfile_ResetDataByName(int param_1,char *param_2)
+void __cdecl GamerProfile_ResetDataByName(int controllerIndex,char *settingName)
 
 {
-  int iVar1;
+  int dataIndex;
   
-  if (param_2 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2294,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  iVar1 = GamerProfile_GetDataIndexByName(param_2);
-  GamerProfile_ResetDataByIndex(param_1,iVar1);
+  dataIndex = GamerProfile_GetDataIndexByName(settingName);
+  GamerProfile_ResetDataByIndex(controllerIndex,dataIndex);
   return;
 }
 
 
 // 141A690A0  GamerProfile_ResetDataByIndex  (client/gamerprofile.cpp:8860)
 
-void __cdecl GamerProfile_ResetDataByIndex(int param_1,int param_2)
+void __cdecl GamerProfile_ResetDataByIndex(int controllerIndex,int dataIndex)
 
 {
-  if (-1 < param_2) {
-    if (0x89 < (uint)param_2) {
+  if (-1 < dataIndex) {
+    if (0x89 < (uint)dataIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x229f,
                          ASSERT_TYPE_ASSERT,
@@ -11787,8 +11835,9 @@ void __cdecl GamerProfile_ResetDataByIndex(int param_1,int param_2)
                          "dataIndex doesn\'t index ARRAY_COUNT( PROFILE_DATA_FIELDS )\n\t%i not in [0, %i)"
                         );
     }
-    if (PROFILE_DATA_FIELDS[param_2].isGameOption != false) {
-      GamerProfile_SetDataByIndex(param_1,param_2,PROFILE_DATA_FIELDS[param_2].defaultVal);
+    if (PROFILE_DATA_FIELDS[dataIndex].isGameOption != false) {
+      GamerProfile_SetDataByIndex
+                (controllerIndex,dataIndex,PROFILE_DATA_FIELDS[dataIndex].defaultVal);
     }
   }
   return;
@@ -11797,21 +11846,22 @@ void __cdecl GamerProfile_ResetDataByIndex(int param_1,int param_2)
 
 // 141A69010  GamerProfile_ResetAllGameOptions  (client/gamerprofile.cpp:8875)
 
-void __cdecl GamerProfile_ResetAllGameOptions(int param_1)
+void __cdecl GamerProfile_ResetAllGameOptions(int controllerIndex)
 
 {
-  SetProfileDefaults(s_gamerSettings + param_1,param_1);
-  Com_ResetAllDvarOptions(param_1);
-  Online_PlayerData_SetCrossPlayEnabled(param_1,true);
-  GamerProfile_SaveProfile(param_1);
-  StoreSettingsToLastSaved(param_1);
+  SetProfileDefaults(s_gamerSettings + controllerIndex,controllerIndex);
+  Com_ResetAllDvarOptions(controllerIndex);
+  Online_PlayerData_SetCrossPlayEnabled(controllerIndex,true);
+  GamerProfile_SaveProfile(controllerIndex);
+  StoreSettingsToLastSaved(controllerIndex);
   return;
 }
 
 
 // 141A66090  GamerProfile_HandleDvarProfileData  (client/gamerprofile.cpp:8899)
 
-bool __cdecl GamerProfile_HandleDvarProfileData(int param_1,char *param_2,float param_3)
+bool __cdecl
+GamerProfile_HandleDvarProfileData(int controllerIndex,char *settingName,float settingValue)
 
 {
   return false;
@@ -11820,25 +11870,25 @@ bool __cdecl GamerProfile_HandleDvarProfileData(int param_1,char *param_2,float 
 
 // 141A6ABC0  GamerProfile_SetDataByName  (client/gamerprofile.cpp:8914)
 
-void __cdecl GamerProfile_SetDataByName(int param_1,char *param_2,float param_3)
+void __cdecl GamerProfile_SetDataByName(int controllerIndex,char *settingName,float settingValue)
 
 {
-  int iVar1;
+  int dataIndex;
   
-  if (param_2 == (char *)0x0) {
+  if (settingName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x22d3,
                        ASSERT_TYPE_ASSERT,"(settingName)","%s");
   }
-  iVar1 = GamerProfile_GetDataIndexByName(param_2);
-  GamerProfile_SetDataByIndex(param_1,iVar1,param_3);
+  dataIndex = GamerProfile_GetDataIndexByName(settingName);
+  GamerProfile_SetDataByIndex(controllerIndex,dataIndex,settingValue);
   return;
 }
 
 
 // 141A6A9E0  GamerProfile_SetDataByIndex  (client/gamerprofile.cpp:8928)
 
-void __cdecl GamerProfile_SetDataByIndex(int param_1,int param_2,float param_3)
+void __cdecl GamerProfile_SetDataByIndex(int controllerIndex,int dataIndex,float settingValue)
 
 {
   GamerProfileDataType GVar1;
@@ -11846,10 +11896,10 @@ void __cdecl GamerProfile_SetDataByIndex(int param_1,int param_2,float param_3)
   undefined1 local_28 [8];
   GamerProfileDataUnion GStack_20;
   
-  if (param_2 < 0) {
+  if (dataIndex < 0) {
     return;
   }
-  if (0x89 < (uint)param_2) {
+  if (0x89 < (uint)dataIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x22e3,
                        ASSERT_TYPE_ASSERT,
@@ -11858,15 +11908,15 @@ void __cdecl GamerProfile_SetDataByIndex(int param_1,int param_2,float param_3)
                        "dataIndex doesn\'t index ARRAY_COUNT( PROFILE_DATA_FIELDS )\n\t%i not in [0, %i)"
                       );
   }
-  GVar1 = PROFILE_DATA_FIELDS[param_2].type;
+  GVar1 = PROFILE_DATA_FIELDS[dataIndex].type;
   local_28._0_4_ = GVar1;
   uVar2 = GStack_20._4_4_;
   switch(GVar1) {
   case TYPE_BYTE:
-    GStack_20.byteVal = (char)(int)param_3;
+    GStack_20.byteVal = (char)(int)settingValue;
     break;
   case TYPE_BOOL:
-    if (param_3 == 0.0) {
+    if (settingValue == 0.0) {
       GStack_20.stringVal = (char *)((ulonglong)(uint7)GStack_20._1_7_ << 8);
     }
     else {
@@ -11874,15 +11924,15 @@ void __cdecl GamerProfile_SetDataByIndex(int param_1,int param_2,float param_3)
     }
     break;
   case TYPE_SHORT:
-    GStack_20.shortVal = (short)(int)param_3;
+    GStack_20.shortVal = (short)(int)settingValue;
     break;
   case TYPE_INT:
   case TYPE_FLAG:
-    GStack_20.intVal = (int)param_3;
+    GStack_20.intVal = (int)settingValue;
     GStack_20 = (GamerProfileDataUnion)CONCAT44(uVar2,GStack_20._0_4_);
     break;
   case TYPE_FLOAT:
-    GStack_20.floatVal = param_3;
+    GStack_20.floatVal = settingValue;
     GStack_20 = (GamerProfileDataUnion)CONCAT44(uVar2,GStack_20._0_4_);
     break;
   case TYPE_STRING:
@@ -11890,14 +11940,14 @@ void __cdecl GamerProfile_SetDataByIndex(int param_1,int param_2,float param_3)
     goto LAB_141a6ab33;
   }
   if (GVar1 != TYPE_INVALID) {
-    if (8 < (uint)param_1) {
+    if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2315,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                          "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
     }
-    SetData(s_gamerSettings + param_1,param_2,(GamerProfileData *)local_28);
+    SetData(s_gamerSettings + controllerIndex,dataIndex,(GamerProfileData *)local_28);
   }
 LAB_141a6ab33:
   return;
@@ -11906,71 +11956,71 @@ LAB_141a6ab33:
 
 // 141A6A920  GamerProfile_SetData  (client/gamerprofile.cpp:8980)
 
-void __cdecl GamerProfile_SetData(int param_1,int param_2,GamerProfileData *param_3)
+void __cdecl GamerProfile_SetData(int controllerIndex,int dataIndex,GamerProfileData *data)
 
 {
   GamerProfileData local_18;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2315,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  local_18.type = param_3->type;
-  local_18._4_4_ = *(undefined4 *)&param_3->field_0x4;
-  local_18.u = param_3->u;
-  SetData(s_gamerSettings + param_1,param_2,&local_18);
+  local_18.type = data->type;
+  local_18._4_4_ = *(undefined4 *)&data->field_0x4;
+  local_18.u = data->u;
+  SetData(s_gamerSettings + controllerIndex,dataIndex,&local_18);
   return;
 }
 
 
 // 141A653A0  GamerProfile_GetSticksConfig  (client/gamerprofile.cpp:8987)
 
-char * __cdecl GamerProfile_GetSticksConfig(int param_1)
+char * __cdecl GamerProfile_GetSticksConfig(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x231e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.gpadSticksConfig;
+  return s_gamerSettings[controllerIndex].config.gpadSticksConfig;
 }
 
 
 // 141A61F90  GamerProfile_GetButtonsConfig  (client/gamerprofile.cpp:8998)
 
-char * __cdecl GamerProfile_GetButtonsConfig(int param_1)
+char * __cdecl GamerProfile_GetButtonsConfig(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2329,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.gpadButtonsConfig;
+  return s_gamerSettings[controllerIndex].config.gpadButtonsConfig;
 }
 
 
 // 141A61F10  GamerProfile_GetButtonsBRConfig  (client/gamerprofile.cpp:9009)
 
-char * __cdecl GamerProfile_GetButtonsBRConfig(int param_1)
+char * __cdecl GamerProfile_GetButtonsBRConfig(int controllerIndex)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2334,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  return s_gamerSettings[param_1].config.gpadBRButtonsConfig;
+  return s_gamerSettings[controllerIndex].config.gpadBRButtonsConfig;
 }
 
 
@@ -12009,92 +12059,93 @@ void __cdecl GamerProfile_DebugDrawFullscreenInfo(void)
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
-  GfxFont *pGVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  int iVar6;
-  longlong lVar7;
-  ScreenPlacement *pSVar8;
-  uint uVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
+  GfxFont *font;
+  bool bVar3;
+  LocalClientNum_t LVar4;
+  int line;
+  longlong lVar5;
+  ScreenPlacement *scrPlace;
+  uint controllerIndex;
+  float fVar6;
+  undefined1 auVar7 [64];
   undefined1 auStackY_ac8 [32];
-  char *pcVar12;
+  char *fmt;
   char local_8d8 [2048];
   ulonglong local_d8;
   
   pdVar2 = DVARINT_debugOverlay;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_ac8;
   if (((cls.consoleFont != (GfxFont *)0x0) && (DVARINT_debugOverlay != (dvar_t *)0x0)) &&
-     (Dvar_CheckFrontendServerThread(DVARINT_debugOverlay), pGVar3 = cls.smallDevFont,
+     (Dvar_CheckFrontendServerThread(DVARINT_debugOverlay), font = cls.smallDevFont,
      (pdVar2->current).integer == 4)) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar8 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar6 = 0x7f;
-          pcVar12 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          line = 0x7f;
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar6 = 0x82;
-          pcVar12 = "Unsupported activeScreenPlacementMode";
+          line = 0x82;
+          fmt = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar6,
-                           ASSERT_TYPE_ASSERT,"",pcVar12);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar8 = scrPlaceViewDisplay;
+      scrPlace = scrPlaceViewDisplay;
     }
     if (cls.smallDevFont != (GfxFont *)0x0) {
-      auVar11 = ZEXT1264(ZEXT812(0));
+      auVar7 = ZEXT1264(ZEXT812(0));
       if (cls.whiteMaterial != (Material *)0x0) {
-        CL_DrawStretchPic(pSVar8,0.0,0.0,640.0,480.0,4,4,0.0,0.0,1.0,1.0,&MY_BACKCOLOR,
+        CL_DrawStretchPic(scrPlace,0.0,0.0,640.0,480.0,4,4,0.0,0.0,1.0,1.0,&MY_BACKCOLOR,
                           cls.whiteMaterial);
       }
-      lVar7 = 0x150ba3e23;
-      uVar9 = 0;
+      lVar5 = 0x150ba3e23;
+      controllerIndex = 0;
       do {
-        if (7 < uVar9) {
+        if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x469,
                              ASSERT_TYPE_ASSERT,
                              "( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                              "( controllerIndex ) = %i");
         }
-        GamerProfile_GetSoundLicencedContentVolume(uVar9);
-        GamerProfile_GetSoundVolume(uVar9);
-        GamerProfile_GetBlackLevel(uVar9);
-        if (*(char *)(lVar7 + -0xc3) != '\0') {
-          Live_GetLocalClientName(uVar9);
+        GamerProfile_GetSoundLicencedContentVolume(controllerIndex);
+        GamerProfile_GetSoundVolume(controllerIndex);
+        GamerProfile_GetBlackLevel(controllerIndex);
+        if (*(char *)(lVar5 + -0xc3) != '\0') {
+          Live_GetLocalClientName(controllerIndex);
         }
-        bVar4 = CL_Mgr_IsControllerActive(uVar9);
-        if ((bVar4) &&
-           (LVar5 = CL_Mgr_GetClientFromController(uVar9), LVar5 != LOCAL_CLIENT_INVALID)) {
-          CL_Mgr_GetClientFromController(uVar9);
+        bVar3 = CL_Mgr_IsControllerActive(controllerIndex);
+        if ((bVar3) &&
+           (LVar4 = CL_Mgr_GetClientFromController(controllerIndex), LVar4 != LOCAL_CLIENT_INVALID))
+        {
+          CL_Mgr_GetClientFromController(controllerIndex);
         }
-        CL_Mgr_IsControllerActive(uVar9);
+        CL_Mgr_IsControllerActive(controllerIndex);
         Com_sprintf(local_8d8,0x800,
                     "Controller #%i^7\n  %s^7\nLocalClient         - #%i^7\nisProfileLoggedIn   - %s^7\ngamertag            - %s^7\n^7\nerrorOnRead         - %s^7\ngpadRumble          - %s^7\nmp_weapon1          - %s^7\nmp_weapon2          - %s^7\nmp_weapon3          - %s^7\nmp_weapon4          - %s^7\nmp_weapon5\t\t\t - %s^7\nautoAim             - %s^7\ntargetAssist        - %s^7\nviewVertSensitivity - %.2f^7\nviewHorzSensitivity - %.2f^7\nsprintCancelsReload - %s^7\ngpadDeflectL        - %.2f^7\ngpadDeflectR        - %.2f^7\nblacklevel          - %.2f^7\nsnd_volume          - %.2f^7\nsnd_lic_cont_vol    - %.2f^7\nsafeAreaAdjust_h    - %.2f^7\nsafeAreaAdjust_v    - %.2f^7\nHUDBoundsAdjust_h   - %.2f^7\nHUDBoundsAdjust_v   - %.2f^7\nlootCardDetail      - %i^7\nplayTimeSP          - %i^7\nplayTimeMP          - %i^7\nplayTimeCP          - %i^7\npercentCompleteSP   - %i^7\npercentCompleteMP   - %i^7\nhasEverPlayed_MM    - %s^7\nhasEverPlayed_SP    - %s^7\nhasEverPlayed_MP    - %s^7\nhasEverPlayed_MLG   - %s^7\nspeechReduced       - %s^7\n^7\n\"%s\"^7\n\"%s\"^7\n\"%s\"^7\n"
                    );
-        fVar10 = (float)(int)uVar9;
-        UI_DrawText(pSVar8,local_8d8,0x800,pGVar3,fVar10 * MY_CONTROLLEROFFSET + MY_X,MY_Y1,4,4,
+        fVar6 = (float)(int)controllerIndex;
+        UI_DrawText(scrPlace,local_8d8,0x800,font,fVar6 * MY_CONTROLLEROFFSET + MY_X,MY_Y1,4,4,
                     MY_SCALE,&colorWhite,3);
         Com_sprintf(local_8d8,0x800,
                     "curDifficulty     - %i^7\ntakeCoverWarnings - %i^7\ncheatPoints       - %i^7\ncheat_items_set1  - %i^7\ncheat_items_set2  - %i^7\nspecialistMode\t   - %s^7\nyoloMode\t\t   - %s^7\nyoloState\t\t   - %d^7\nshowSubtitles     - %s^7\n"
                    );
-        UI_DrawText(pSVar8,local_8d8,0x800,pGVar3,fVar10 * MY_CONTROLLEROFFSET + MY_X,MY_Y2,4,4,
+        UI_DrawText(scrPlace,local_8d8,0x800,font,fVar6 * MY_CONTROLLEROFFSET + MY_X,MY_Y2,4,4,
                     MY_SCALE,&colorWhite,3);
         Com_sprintf(local_8d8,0x800,"\"%s\"^7\n%s^7\n");
-        auVar1 = vpcmpeqd_avx(ZEXT416(uVar9),ZEXT416(0));
-        auVar1 = vblendvps_avx(ZEXT416((uint)MY_X_BACK),auVar11._0_16_,auVar1);
-        UI_DrawText(pSVar8,local_8d8,0x800,pGVar3,
-                    (fVar10 * MY_CONTROLLEROFFSET + MY_X) - auVar1._0_4_,fVar10 * MY_Y4_STEP + MY_Y4
-                    ,4,4,MY_SCALE,&colorWhite,3);
-        uVar9 = uVar9 + 1;
-        lVar7 = lVar7 + 0x1f88;
-      } while ((int)uVar9 < 8);
+        auVar1 = vpcmpeqd_avx(ZEXT416(controllerIndex),ZEXT416(0));
+        auVar1 = vblendvps_avx(ZEXT416((uint)MY_X_BACK),auVar7._0_16_,auVar1);
+        UI_DrawText(scrPlace,local_8d8,0x800,font,
+                    (fVar6 * MY_CONTROLLEROFFSET + MY_X) - auVar1._0_4_,fVar6 * MY_Y4_STEP + MY_Y4,4
+                    ,4,MY_SCALE,&colorWhite,3);
+        controllerIndex = controllerIndex + 1;
+        lVar5 = lVar5 + 0x1f88;
+      } while ((int)controllerIndex < 8);
     }
   }
   return;
@@ -12106,21 +12157,21 @@ void __cdecl GamerProfile_DebugDrawFullscreenInfo(void)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl GamerProfile_UpdateProfileFromStats(int param_1,StatsSource param_2)
+void __cdecl GamerProfile_UpdateProfileFromStats(int controllerIndex,StatsSource source)
 
 {
-  int iVar1;
-  bool bVar2;
-  uint uVar3;
+  int value;
+  bool bVar1;
+  uint hash;
   
-  if (param_2 == STATS_ONLINE) {
-    bVar2 = LiveStorage_DoWeHaveStatsForSource(param_1,STATS_ONLINE);
-    if (bVar2) {
-      iVar1 = s_gamerSettings[param_1].config.firstTimePlayedSPTime;
-      uVar3 = SL_GetRawHash(scr_const.firstPlayedSPTime);
-      CL_PlayerData_SetIntByName(param_1,uVar3,iVar1,STATSGROUP_COMMON);
-      CL_PlayerData_SanitizeLocalClanName(param_1);
-      CL_PlayerData_UpdateClanChecksum(param_1);
+  if (source == STATS_ONLINE) {
+    bVar1 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,STATS_ONLINE);
+    if (bVar1) {
+      value = s_gamerSettings[controllerIndex].config.firstTimePlayedSPTime;
+      hash = SL_GetRawHash(scr_const.firstPlayedSPTime);
+      CL_PlayerData_SetIntByName(controllerIndex,hash,value,STATSGROUP_COMMON);
+      CL_PlayerData_SanitizeLocalClanName(controllerIndex);
+      CL_PlayerData_UpdateClanChecksum(controllerIndex);
     }
   }
   return;
@@ -12129,18 +12180,19 @@ void __cdecl GamerProfile_UpdateProfileFromStats(int param_1,StatsSource param_2
 
 // 141A636B0  GamerProfile_GetIntelligencePtr  (client/gamerprofile.cpp:9249)
 
-void __cdecl GamerProfile_GetIntelligencePtr(int param_1,int **param_2,int **param_3)
+void __cdecl
+GamerProfile_GetIntelligencePtr(int controllerIndex,int **cheat_items_set1,int **cheat_items_set2)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2422,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  if ((param_2 != (int **)0x0) && (param_3 != (int **)0x0)) {
-    *param_2 = &s_gamerSettings[param_1].config.cheat_items_set1;
-    *param_3 = &s_gamerSettings[param_1].config.cheat_items_set2;
+  if ((cheat_items_set1 != (int **)0x0) && (cheat_items_set2 != (int **)0x0)) {
+    *cheat_items_set1 = &s_gamerSettings[controllerIndex].config.cheat_items_set1;
+    *cheat_items_set2 = &s_gamerSettings[controllerIndex].config.cheat_items_set2;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -12151,50 +12203,52 @@ void __cdecl GamerProfile_GetIntelligencePtr(int param_1,int **param_2,int **par
 
 // 141A63610  GamerProfile_GetIntelligence  (client/gamerprofile.cpp:9259)
 
-void __cdecl GamerProfile_GetIntelligence(int param_1,int *param_2,int *param_3)
+void __cdecl
+GamerProfile_GetIntelligence(int controllerIndex,int *cheat_items_set1,int *cheat_items_set2)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x242c,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  *param_2 = s_gamerSettings[param_1].config.cheat_items_set1;
-  *param_3 = s_gamerSettings[param_1].config.cheat_items_set2;
+  *cheat_items_set1 = s_gamerSettings[controllerIndex].config.cheat_items_set1;
+  *cheat_items_set2 = s_gamerSettings[controllerIndex].config.cheat_items_set2;
   return;
 }
 
 
 // 141A6BAB0  GamerProfile_SetIntelligence  (client/gamerprofile.cpp:9267)
 
-void __cdecl GamerProfile_SetIntelligence(int param_1,int param_2,int param_3)
+void __cdecl
+GamerProfile_SetIntelligence(int controllerIndex,int cheat_items_set1,int cheat_items_set2)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2434,
                        ASSERT_TYPE_ASSERT,"( ( (controllerIndex >= 0) && (controllerIndex < 8) ) )",
                        "( controllerIndex ) = %i");
   }
-  s_gamerSettings[param_1].config.cheat_items_set1 = param_2;
-  s_gamerSettings[param_1].config.cheat_items_set2 = param_3;
+  s_gamerSettings[controllerIndex].config.cheat_items_set1 = cheat_items_set1;
+  s_gamerSettings[controllerIndex].config.cheat_items_set2 = cheat_items_set2;
   return;
 }
 
 
 // 141A66780  GamerProfile_IsLeanEnabled  (client/gamerprofile.cpp:9275)
 
-bool __cdecl GamerProfile_IsLeanEnabled(int param_1)
+bool __cdecl GamerProfile_IsLeanEnabled(int controllerIndex)
 
 {
-  return s_gamerSettings[param_1].config.leanEnabled;
+  return s_gamerSettings[controllerIndex].config.leanEnabled;
 }
 
 
 // 141A66720  GamerProfile_IsFacebookEnabled  (client/gamerprofile.cpp:9281)
 
-bool __cdecl GamerProfile_IsFacebookEnabled(int param_1)
+bool __cdecl GamerProfile_IsFacebookEnabled(int controllerIndex)
 
 {
   return true;
@@ -12203,20 +12257,20 @@ bool __cdecl GamerProfile_IsFacebookEnabled(int param_1)
 
 // 141A634A0  GamerProfile_GetInitialGameMode  (client/gamerprofile.cpp:9288)
 
-initialGameMode_t __cdecl GamerProfile_GetInitialGameMode(int param_1)
+initialGameMode_t __cdecl GamerProfile_GetInitialGameMode(int controllerIndex)
 
 {
   GamerProfileData *pGVar1;
   GamerProfileData local_18;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2232,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  pGVar1 = GetDataByName(&local_18,s_gamerSettings + param_1,"initialGameMode");
+  pGVar1 = GetDataByName(&local_18,s_gamerSettings + controllerIndex,"initialGameMode");
   local_18.type = pGVar1->type;
   local_18._4_4_ = *(undefined4 *)&pGVar1->field_0x4;
   local_18.u.intVal = (pGVar1->u).intVal;
@@ -12232,52 +12286,52 @@ initialGameMode_t __cdecl GamerProfile_GetInitialGameMode(int param_1)
 
 // 141A6BA10  GamerProfile_SetInitialGameMode  (client/gamerprofile.cpp:9299)
 
-void __cdecl GamerProfile_SetInitialGameMode(int param_1,initialGameMode_t param_2)
+void __cdecl GamerProfile_SetInitialGameMode(int controllerIndex,initialGameMode_t initialGameMode)
 
 {
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2456,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  s_gamerSettings[param_1].config.initialGameMode = param_2;
-  GamerProfile_SaveProfile(param_1);
-  StoreSettingsToLastSaved(param_1);
+  s_gamerSettings[controllerIndex].config.initialGameMode = initialGameMode;
+  GamerProfile_SaveProfile(controllerIndex);
+  StoreSettingsToLastSaved(controllerIndex);
   return;
 }
 
 
 // 141A61170  GamerProfile_ForceSaveProfile  (client/gamerprofile.cpp:9314)
 
-void __cdecl GamerProfile_ForceSaveProfile(int param_1)
+void __cdecl GamerProfile_ForceSaveProfile(int controllerIndex)
 
 {
-  GamerProfile_SaveProfile(param_1);
-  StoreSettingsToLastSaved(param_1);
+  GamerProfile_SaveProfile(controllerIndex);
+  StoreSettingsToLastSaved(controllerIndex);
   return;
 }
 
 
 // 141A66450  GamerProfile_IsControllerSpeakerEnabled  (client/gamerprofile.cpp:9329)
 
-bool __cdecl GamerProfile_IsControllerSpeakerEnabled(int param_1)
+bool __cdecl GamerProfile_IsControllerSpeakerEnabled(int controllerIndex)
 
 {
   bool bVar1;
   
-  if (8 < (uint)param_1) {
+  if (8 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2475,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  if ((uint)param_1 < 8) {
-    bVar1 = GPad_IsActive(param_1);
-    if (((bVar1) && (s_gamerSettings[param_1].isProfileLoggedIn != false)) &&
-       (s_gamerSettings[param_1].config.snd_controllerSpeakerEnabled != false)) {
+  if ((uint)controllerIndex < 8) {
+    bVar1 = GPad_IsActive(controllerIndex);
+    if (((bVar1) && (s_gamerSettings[controllerIndex].isProfileLoggedIn != false)) &&
+       (s_gamerSettings[controllerIndex].config.snd_controllerSpeakerEnabled != false)) {
       return true;
     }
     return false;
@@ -12290,7 +12344,7 @@ bool __cdecl GamerProfile_IsControllerSpeakerEnabled(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl GamerProfile_BBPrintGetGameTime(LocalClientNum_t param_1)
+int __cdecl GamerProfile_BBPrintGetGameTime(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -12298,24 +12352,24 @@ int __cdecl GamerProfile_BBPrintGetGameTime(LocalClientNum_t param_1)
   int iVar3;
   
   iVar3 = -1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != ACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != ACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-       (clientUIActives[(int)param_1].cgameInitialized != false)) {
-      pCVar2 = ClActiveClient::GetClient(param_1);
+    if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+       (clientUIActives[(int)localClientNum].cgameInitialized != false)) {
+      pCVar2 = ClActiveClient::GetClient(localClientNum);
       if (pCVar2 != (ClActiveClient *)0x0) {
         iVar1 = (**(code **)(pCVar2->_padding_ + 0x48))(pCVar2);
         iVar3 = -1;
@@ -12370,11 +12424,11 @@ bool __cdecl GamerProfile_UseAnalytics(void)
 
 void __cdecl
 GamerProfile_BBPrintConfigWithGameTime
-          (int param_1,char *param_2,int param_3,char *param_4,char *param_5)
+          (int controllerIndex,char *optionName,int gametime,char *prevConfigVal,char *newConfigVal)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 userId;
   undefined1 auStack_11b8 [32];
   DLogContext local_1198;
   undefined1 local_1038 [4096];
@@ -12386,24 +12440,24 @@ GamerProfile_BBPrintConfigWithGameTime
   bVar1 = GamerProfile_UseAnalytics();
   if (bVar1) {
     bVar1 = BB_IsInitializedAndActive();
-    if ((bVar1) && (-1 < param_3)) {
-      uVar2 = DLog_GetUserId(param_1);
+    if ((bVar1) && (-1 < gametime)) {
+      userId = DLog_GetUserId(controllerIndex);
       bVar1 = DLog_IsActive();
       if (bVar1) {
-        bVar1 = DLog_CreateContext(&local_1198,uVar2,local_1038,0x1000);
+        bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000);
         if (bVar1) {
           bVar1 = DLog_IsActive();
           if (bVar1) {
             bVar1 = DLog_BeginEvent(&local_1198,"gamerprofile_change");
             local_1198.autoEndEvent = true;
             if (bVar1) {
-              bVar1 = DLog_Int32(&local_1198,"gametime",param_3);
+              bVar1 = DLog_Int32(&local_1198,"gametime",gametime);
               if (bVar1) {
-                bVar1 = DLog_String(&local_1198,"option",param_2,false);
+                bVar1 = DLog_String(&local_1198,"option",optionName,false);
                 if (bVar1) {
-                  bVar1 = DLog_String(&local_1198,"prevconfig",param_4,false);
+                  bVar1 = DLog_String(&local_1198,"prevconfig",prevConfigVal,false);
                   if (bVar1) {
-                    bVar1 = DLog_String(&local_1198,"newconfig",param_5,false);
+                    bVar1 = DLog_String(&local_1198,"newconfig",newConfigVal,false);
                     if (bVar1) {
                       DLog_RecordContext(&local_1198);
                     }
@@ -12424,18 +12478,20 @@ GamerProfile_BBPrintConfigWithGameTime
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_BBPrintConfig(int param_1,char *param_2,char *param_3,char *param_4)
+void __cdecl
+GamerProfile_BBPrintConfig
+          (int controllerIndex,char *optionName,char *prevConfigVal,char *newConfigVal)
 
 {
   bool bVar1;
-  int iVar2;
+  int gametime;
   LocalClientNum_t local_18 [4];
   
   bVar1 = GamerProfile_UseAnalytics();
   if (bVar1) {
     bVar1 = BB_IsInitializedAndActive();
     if (bVar1) {
-      bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_18);
+      bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_18);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x24de,
@@ -12443,8 +12499,9 @@ void __cdecl GamerProfile_BBPrintConfig(int param_1,char *param_2,char *param_3,
                            "%s\n\tGamerprofile analytics are enabled, but failed to find localClientNum for controller %i."
                           );
       }
-      iVar2 = GamerProfile_BBPrintGetGameTime(local_18[0]);
-      GamerProfile_BBPrintConfigWithGameTime(param_1,param_2,iVar2,param_3,param_4);
+      gametime = GamerProfile_BBPrintGetGameTime(local_18[0]);
+      GamerProfile_BBPrintConfigWithGameTime
+                (controllerIndex,optionName,gametime,prevConfigVal,newConfigVal);
     }
   }
   return;
@@ -12481,15 +12538,15 @@ void __cdecl GamerProfile_BBPrintConfig(int param_1,char *param_2,char *param_3,
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl GamerProfile_CheckBBPrintInitialConfig(LocalClientNum_t param_1)
+void __cdecl GamerProfile_CheckBBPrintInitialConfig(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
+  int gametime;
+  uint controllerIndex;
   
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -12497,7 +12554,7 @@ void __cdecl GamerProfile_CheckBBPrintInitialConfig(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] != (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] != (cg_t *)0x0) {
     if (cg_t::ms_allocatedType == GLOB_TYPE_UNKNOWN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x490,
@@ -12506,13 +12563,13 @@ void __cdecl GamerProfile_CheckBBPrintInitialConfig(LocalClientNum_t param_1)
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar1 = cg_t::ms_cgArray[(int)param_1];
+    pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
     if ((((pcVar1 != (cg_t *)0x0) && (pcVar1->isGamerprofileBBTransmitted == false)) &&
         (bVar2 = BB_IsInitializedAndActive(), bVar2)) &&
        ((bVar2 = GamerProfile_UseAnalytics(), bVar2 &&
-        (iVar3 = GamerProfile_BBPrintGetGameTime(param_1), -1 < iVar3)))) {
-      uVar4 = CL_Mgr_GetControllerFromClient(param_1);
-      if (8 < uVar4) {
+        (gametime = GamerProfile_BBPrintGetGameTime(localClientNum), -1 < gametime)))) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\gamerprofile.cpp",0x2507,
                            ASSERT_TYPE_ASSERT,
@@ -12520,9 +12577,11 @@ void __cdecl GamerProfile_CheckBBPrintInitialConfig(LocalClientNum_t param_1)
                            "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
       }
       GamerProfile_BBPrintConfigWithGameTime
-                (uVar4,CONFIG_MOUNT,iVar3,
-                 CONFIG_MOUNT_OPTIONS[(int)s_gamerSettings[(int)uVar4].config.mountButtonConfig],
-                 CONFIG_MOUNT_OPTIONS[(int)s_gamerSettings[(int)uVar4].config.mountButtonConfig]);
+                (controllerIndex,CONFIG_MOUNT,gametime,
+                 CONFIG_MOUNT_OPTIONS
+                 [(int)s_gamerSettings[(int)controllerIndex].config.mountButtonConfig],
+                 CONFIG_MOUNT_OPTIONS
+                 [(int)s_gamerSettings[(int)controllerIndex].config.mountButtonConfig]);
       pcVar1->isGamerprofileBBTransmitted = true;
     }
     return;
@@ -12563,20 +12622,20 @@ void __cdecl GamerProfile_SetAutodetectDvarsAsProfile(void)
 
 // 141A6E0B0  GamerProfile_SetVoiceMuteStrategy  (client/gamerprofile.cpp:9512)
 
-void __cdecl GamerProfile_SetVoiceMuteStrategy(int param_1,int param_2)
+void __cdecl GamerProfile_SetVoiceMuteStrategy(int controllerIndex,int voiceMuteStrategy)
 
 {
-  s_gamerSettings[param_1].config.voiceMuteStrategy = param_2;
+  s_gamerSettings[controllerIndex].config.voiceMuteStrategy = voiceMuteStrategy;
   return;
 }
 
 
 // 141A65D60  GamerProfile_GetVoiceMuteStrategy  (client/gamerprofile.cpp:9518)
 
-int __cdecl GamerProfile_GetVoiceMuteStrategy(int param_1)
+int __cdecl GamerProfile_GetVoiceMuteStrategy(int controllerIndex)
 
 {
-  return s_gamerSettings[param_1].config.voiceMuteStrategy;
+  return s_gamerSettings[controllerIndex].config.voiceMuteStrategy;
 }
 
 
@@ -12584,17 +12643,17 @@ int __cdecl GamerProfile_GetVoiceMuteStrategy(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl GamerProfile_GetCurrentButtonLayout(int param_1)
+char * __cdecl GamerProfile_GetCurrentButtonLayout(int controllerIndex)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = CL_Main_IsBRGameType(LVar2);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = CL_Main_IsBRGameType(localClientNum);
   if (bVar1) {
-    return s_gamerSettings[param_1].config.gpadBRButtonsConfig;
+    return s_gamerSettings[controllerIndex].config.gpadBRButtonsConfig;
   }
-  return s_gamerSettings[param_1].config.gpadButtonsConfig;
+  return s_gamerSettings[controllerIndex].config.gpadButtonsConfig;
 }
 

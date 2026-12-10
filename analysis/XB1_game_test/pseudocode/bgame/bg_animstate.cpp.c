@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -155,14 +155,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-AnimationClass * __cdecl BG_AnimationState_GetClassByIndex(int param_1)
+AnimationClass * __cdecl BG_AnimationState_GetClassByIndex(int animClassIndex)
 
 {
   bool bVar1;
   XAssetHeader XVar2;
   char *local_res10 [3];
   
-  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_ANIMCLASS,param_1,local_res10);
+  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_ANIMCLASS,animClassIndex,local_res10);
   if (!bVar1) {
     return (AnimationClass *)0x0;
   }
@@ -175,14 +175,14 @@ AnimationClass * __cdecl BG_AnimationState_GetClassByIndex(int param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-scr_string_t __cdecl BG_AnimationState_GetAnimsetNameByIndex(int param_1)
+scr_string_t __cdecl BG_AnimationState_GetAnimsetNameByIndex(int animsetIndex)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   char *local_res10 [3];
   
-  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_ANIMSET,param_1,local_res10);
+  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_ANIMSET,animsetIndex,local_res10);
   if (bVar1) {
     sVar2 = SL_FindString(local_res10[0]);
     return sVar2;
@@ -197,21 +197,21 @@ scr_string_t __cdecl BG_AnimationState_GetAnimsetNameByIndex(int param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-scr_string_t __cdecl BG_AnimationState_GetAnimsetName(entityState_t *param_1)
+scr_string_t __cdecl BG_AnimationState_GetAnimsetName(entityState_t *es)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   char *local_res8 [4];
   
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
   bVar1 = NetConstStrings_GetNameFromIndex
-                    (NETCONSTSTRINGTYPE_ANIMSET,
-                     (param_1->animInfo).field1_0x4.animData >> 0x12 & 0x3f,local_res8);
+                    (NETCONSTSTRINGTYPE_ANIMSET,(es->animInfo).field1_0x4.animData >> 0x12 & 0x3f,
+                     local_res8);
   if (bVar1) {
     sVar2 = SL_FindString(local_res8[0]);
     return sVar2;
@@ -229,35 +229,35 @@ scr_string_t __cdecl BG_AnimationState_GetAnimsetName(entityState_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ushort __cdecl BG_AnimationState_GetAnimIndex(scr_string_t param_1,entityState_t *param_2)
+ushort __cdecl BG_AnimationState_GetAnimIndex(scr_string_t animsetName,entityState_t *es)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  Animset *pAVar3;
-  scr_anim_t sVar4;
+  scr_string_t stateName;
+  Animset *pAnimset;
+  scr_anim_t sVar2;
   
-  pAVar3 = Animset_Find(param_1);
+  pAnimset = Animset_Find(animsetName);
   BG_CheckThread();
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (pAVar3 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar1 = (param_2->animInfo).field1_0x4.animData;
-  sVar2 = BG_Animset_GetStateNameFromIndex(pAVar3,uVar1 >> 1 & 0x3ff);
-  sVar4 = BG_Animset_GetAnimFromIndex(pAVar3,sVar2,uVar1 >> 0xb & 0x7f);
-  return sVar4.field0_0x0._0_2_;
+  uVar1 = (es->animInfo).field1_0x4.animData;
+  stateName = BG_Animset_GetStateNameFromIndex(pAnimset,uVar1 >> 1 & 0x3ff);
+  sVar2 = BG_Animset_GetAnimFromIndex(pAnimset,stateName,uVar1 >> 0xb & 0x7f);
+  return sVar2.field0_0x0._0_2_;
 }
 
 
@@ -270,33 +270,33 @@ ushort __cdecl BG_AnimationState_GetAnimIndex(scr_string_t param_1,entityState_t
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-ushort __cdecl BG_AnimationState_GetAnimIndex(Animset *param_1,entityState_t *param_2)
+ushort __cdecl BG_AnimationState_GetAnimIndex(Animset *pAnimset,entityState_t *es)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  scr_anim_t sVar3;
+  scr_string_t stateName;
+  scr_anim_t sVar2;
   
   BG_CheckThread();
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar1 = (param_2->animInfo).field1_0x4.animData;
-  sVar2 = BG_Animset_GetStateNameFromIndex(param_1,uVar1 >> 1 & 0x3ff);
-  sVar3 = BG_Animset_GetAnimFromIndex(param_1,sVar2,uVar1 >> 0xb & 0x7f);
-  return sVar3.field0_0x0._0_2_;
+  uVar1 = (es->animInfo).field1_0x4.animData;
+  stateName = BG_Animset_GetStateNameFromIndex(pAnimset,uVar1 >> 1 & 0x3ff);
+  sVar2 = BG_Animset_GetAnimFromIndex(pAnimset,stateName,uVar1 >> 0xb & 0x7f);
+  return sVar2.field0_0x0._0_2_;
 }
 
 
@@ -309,19 +309,19 @@ ushort __cdecl BG_AnimationState_GetAnimIndex(Animset *param_1,entityState_t *pa
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-scr_string_t __cdecl BG_AnimationState_GetNotify(Animset *param_1,entityState_t *param_2)
+scr_string_t __cdecl BG_AnimationState_GetNotify(Animset *pAnimset,entityState_t *es)
 
 {
   AnimsetState *local_res10;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
   local_res10 = (AnimsetState *)0x0;
   BG_Animset_GetStateInfoByIndex
-            (param_1,(param_2->animInfo).field1_0x4.animData >> 1 & 0x3ff,&local_res10);
+            (pAnimset,(es->animInfo).field1_0x4.animData >> 1 & 0x3ff,&local_res10);
   if (local_res10 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0xbf,
@@ -340,24 +340,24 @@ scr_string_t __cdecl BG_AnimationState_GetNotify(Animset *param_1,entityState_t 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl BG_AnimationState_GetNotify(scr_string_t param_1,entityState_t *param_2)
+scr_string_t __cdecl BG_AnimationState_GetNotify(scr_string_t animsetName,entityState_t *es)
 
 {
   scr_string_t sVar1;
-  Animset *pAVar2;
+  Animset *pAnimset;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pAVar2 = Animset_Find(param_1);
-  if (pAVar2 == (Animset *)0x0) {
+  pAnimset = Animset_Find(animsetName);
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",199,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  sVar1 = BG_AnimationState_GetNotify(pAVar2,param_2);
+  sVar1 = BG_AnimationState_GetNotify(pAnimset,es);
   return sVar1;
 }
 
@@ -371,56 +371,56 @@ scr_string_t __cdecl BG_AnimationState_GetNotify(scr_string_t param_1,entityStat
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AnimsetState * __cdecl BG_AnimationState_GetAimSet(scr_string_t param_1,entityState_t *param_2)
+AnimsetState * __cdecl BG_AnimationState_GetAimSet(scr_string_t animsetName,entityState_t *es)
 
 {
   bool bVar1;
-  Animset *pAVar2;
-  uint uVar3;
-  scr_string_t sVar5;
-  uint uVar6;
+  Animset *pAnimset;
+  uint uVar2;
+  scr_string_t stateName;
+  uint uVar4;
   AnimsetState *local_res10;
   AnimsetState *local_res18 [2];
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  uVar3 = (param_2->animInfo).field1_0x4.animData;
-  uVar6 = uVar3 >> 0xb & 0x7f;
-  pAVar2 = Animset_Find(param_1);
-  if (pAVar2 == (Animset *)0x0) {
+  uVar2 = (es->animInfo).field1_0x4.animData;
+  uVar4 = uVar2 >> 0xb & 0x7f;
+  pAnimset = Animset_Find(animsetName);
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  uVar4 = 0;
+  uVar3 = 0;
   local_res10 = (AnimsetState *)0x0;
-  BG_Animset_GetStateInfoByIndex(pAVar2,uVar3 >> 1 & 0x3ff,&local_res10);
-  sVar5 = local_res10->aimsetTarget;
-  if (sVar5 == 0) {
+  BG_Animset_GetStateInfoByIndex(pAnimset,uVar2 >> 1 & 0x3ff,&local_res10);
+  stateName = local_res10->aimsetTarget;
+  if (stateName == 0) {
     if (local_res10->numAnimAliases == 0) {
       return (AnimsetState *)0x0;
     }
     while( true ) {
-      uVar3 = local_res10->animAliases[uVar4].numAnims;
-      if ((int)uVar6 < (int)uVar3) break;
-      uVar6 = uVar6 - uVar3;
-      uVar3 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-      if (local_res10->numAnimAliases <= uVar3) {
+      uVar2 = local_res10->animAliases[uVar3].numAnims;
+      if ((int)uVar4 < (int)uVar2) break;
+      uVar4 = uVar4 - uVar2;
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      if (local_res10->numAnimAliases <= uVar2) {
         return (AnimsetState *)0x0;
       }
     }
-    sVar5 = local_res10->animAliases[uVar4].anims[(int)uVar6].aimsetName;
-    if (sVar5 == 0) {
+    stateName = local_res10->animAliases[uVar3].anims[(int)uVar4].aimsetName;
+    if (stateName == 0) {
       return (AnimsetState *)0x0;
     }
   }
   local_res18[0] = (AnimsetState *)0x0;
-  bVar1 = BG_Animset_GetStateInfoByName(pAVar2,sVar5,local_res18,(int *)0x0);
+  bVar1 = BG_Animset_GetStateInfoByName(pAnimset,stateName,local_res18,(int *)0x0);
   if (!bVar1) {
     return (AnimsetState *)0x0;
   }
@@ -452,63 +452,64 @@ AnimsetState * __cdecl BG_AnimationState_GetAimSet(scr_string_t param_1,entitySt
 
 void __cdecl
 BG_AnimationState_ApplyBlends
-          (entityState_t *param_1,XAnimTree *param_2,characterAnimState_t *param_3,DObj *param_4,
-          float param_5)
+          (entityState_t *es,XAnimTree *pAnimTree,characterAnimState_t *charAnimState,DObj *obj,
+          float blendTime)
 
 {
   ushort uVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  uint uVar4;
-  AnimsetState *pAVar5;
-  uint uVar6;
-  float fVar8;
-  float fVar9;
-  ulonglong uVar7;
+  scr_string_t animsetName;
+  uint uVar3;
+  AnimsetState *pAVar4;
+  uint uVar5;
+  float rate;
+  float goalWeight;
+  ulonglong uVar6;
   
-  if (param_3 == (characterAnimState_t *)0x0) {
+  if (charAnimState == (characterAnimState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"(charAnimState)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (pAnimTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(pAnimTree)","%s");
   }
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_4 != (DObj *)0x0) {
-    if (param_1 == (entityState_t *)0x0) {
+  if (obj != (DObj *)0x0) {
+    if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41c,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    uVar7 = 0;
-    fVar8 = 0.0;
-    if (param_3->animAimRoot != 0) {
-      XAnimSetGoalWeight(param_4,0,XANIM_SUBTREE_DEFAULT,(uint)param_3->animAimRoot,0.0,param_5,0.0,
-                         0,0,0,DEFAULT,(XModelNameMap *)0x0);
+    uVar6 = 0;
+    rate = 0.0;
+    if (charAnimState->animAimRoot != 0) {
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,(uint)charAnimState->animAimRoot,0.0,blendTime,
+                         0.0,0,0,0,DEFAULT,(XModelNameMap *)0x0);
       XAnimClearChildGoalWeights
-                (param_2,0,XANIM_SUBTREE_DEFAULT,(uint)param_3->animAimRoot,param_5,DEFAULT);
-      param_3->animAimRoot = 0;
+                (pAnimTree,0,XANIM_SUBTREE_DEFAULT,(uint)charAnimState->animAimRoot,blendTime,
+                 DEFAULT);
+      charAnimState->animAimRoot = 0;
     }
-    sVar3 = BG_AnimationState_GetAnimsetName(param_1);
-    pAVar5 = BG_AnimationState_GetAimSet(sVar3,param_1);
+    animsetName = BG_AnimationState_GetAnimsetName(es);
+    pAVar4 = BG_AnimationState_GetAimSet(animsetName,es);
     bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_1->lerp,ACTIVE,0x11);
-    if ((!bVar2) && (pAVar5 != (AnimsetState *)0x0)) {
-      uVar1 = (pAVar5->aimsetRootAnim).field0_0x0._s_0.index;
-      fVar9 = 1.0;
-      XAnimSetGoalWeight(param_4,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1,1.0,param_5,fVar8,0,0,0,DEFAULT
-                         ,(XModelNameMap *)0x0);
-      uVar4 = 0;
-      if (pAVar5->numAnimAliases != 0) {
+            ::TestFlagInternal(&es->lerp,ACTIVE,0x11);
+    if ((!bVar2) && (pAVar4 != (AnimsetState *)0x0)) {
+      uVar1 = (pAVar4->aimsetRootAnim).field0_0x0._s_0.index;
+      goalWeight = 1.0;
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1,1.0,blendTime,rate,0,0,0,DEFAULT,
+                         (XModelNameMap *)0x0);
+      uVar3 = 0;
+      if (pAVar4->numAnimAliases != 0) {
         do {
-          if (pAVar5->animAliases[uVar7].numAnims != 1) {
+          if (pAVar4->animAliases[uVar6].numAnims != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x13d
                                ,ASSERT_TYPE_ASSERT,"(pAlias->numAnims == 1)",
@@ -516,16 +517,16 @@ BG_AnimationState_ApplyBlends
                               );
           }
           XAnimSetGoalWeightKnobAll
-                    (param_4,0,XANIM_SUBTREE_DEFAULT,
-                     (uint)((pAVar5->animAliases[uVar7].anims)->anim).field0_0x0._s_0.index,
-                     XANIM_SUBTREE_DEFAULT,(uint)uVar1,fVar9,param_5,fVar8,0,0,DEFAULT);
-          uVar4 = pAVar5->numAnimAliases;
-          uVar6 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar6;
-        } while (uVar6 < uVar4);
+                    (obj,0,XANIM_SUBTREE_DEFAULT,
+                     (uint)((pAVar4->animAliases[uVar6].anims)->anim).field0_0x0._s_0.index,
+                     XANIM_SUBTREE_DEFAULT,(uint)uVar1,goalWeight,blendTime,rate,0,0,DEFAULT);
+          uVar3 = pAVar4->numAnimAliases;
+          uVar5 = (int)uVar6 + 1;
+          uVar6 = (ulonglong)uVar5;
+        } while (uVar5 < uVar3);
       }
-      if (uVar4 != 5) {
-        param_3->animAimRoot = uVar1;
+      if (uVar3 != 5) {
+        charAnimState->animAimRoot = uVar1;
       }
     }
     return;
@@ -558,7 +559,7 @@ BG_AnimationState_ApplyBlends
 
 void __cdecl
 BG_AnimationState_UpdateAlwaysOn
-          (DObj *param_1,Animset *param_2,int param_3,bool param_4,XModelNameMap *param_5)
+          (DObj *obj,Animset *pAnimset,int stateIndex,bool bCorpse,XModelNameMap *pModelNameMap)
 
 {
   bool bVar1;
@@ -566,8 +567,8 @@ BG_AnimationState_UpdateAlwaysOn
   bool bVar3;
   int iVar4;
   int iVar5;
-  float fVar6;
-  float fVar7;
+  float goalWeight;
+  float blendTime;
   XAnimCurveID local_res8 [8];
   XAnimSubTreeID local_68 [2];
   int local_64;
@@ -576,13 +577,13 @@ BG_AnimationState_UpdateAlwaysOn
   int local_58 [2];
   AnimsetState *local_50 [5];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
   local_50[0] = (AnimsetState *)0x0;
-  bVar2 = BG_Animset_GetStateInfoByIndex(param_2,param_3,local_50);
+  bVar2 = BG_Animset_GetStateInfoByIndex(pAnimset,stateIndex,local_50);
   if (bVar2) {
     if (local_50[0] == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -592,33 +593,33 @@ BG_AnimationState_UpdateAlwaysOn
     bVar2 = local_50[0]->clearAlwaysOn == false;
     local_58[0] = -1;
     bVar1 = false;
-    if ((param_4) && (bVar3 = BG_Animset_GetAlwaysOnInDeathState(param_2,local_58), bVar3)) {
+    if ((bCorpse) && (bVar3 = BG_Animset_GetAlwaysOnInDeathState(pAnimset,local_58), bVar3)) {
       bVar2 = false;
       bVar1 = true;
     }
-    bVar3 = BG_Animset_GetAlwaysOnState(param_2,&local_64);
-    fVar6 = 1.0;
-    fVar7 = 0.2;
+    bVar3 = BG_Animset_GetAlwaysOnState(pAnimset,&local_64);
+    goalWeight = 1.0;
+    blendTime = 0.2;
     if (bVar3) {
-      iVar4 = BG_Animset_GetNumEntriesForStateIndex(param_2,local_64);
+      iVar4 = BG_Animset_GetNumEntriesForStateIndex(pAnimset,local_64);
       iVar5 = 0;
       if (0 < iVar4) {
         if (bVar2) {
           do {
             BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                      (param_2,local_64,iVar5,&local_60,&local_5c,local_68,local_res8);
+                      (pAnimset,local_64,iVar5,&local_60,&local_5c,local_68,local_res8);
             XAnimSetCompleteGoalWeight
-                      (param_1,local_5c,local_68[0],local_60,fVar6,fVar7,fVar6,0,0,0,local_res8[0],
-                       param_5);
+                      (obj,local_5c,local_68[0],local_60,goalWeight,blendTime,goalWeight,0,0,0,
+                       local_res8[0],pModelNameMap);
             iVar5 = iVar5 + 1;
           } while (iVar5 < iVar4);
         }
         else {
           do {
             BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                      (param_2,local_64,iVar5,&local_60,&local_5c,local_68,local_res8);
+                      (pAnimset,local_64,iVar5,&local_60,&local_5c,local_68,local_res8);
             XAnimClearTreeGoalWeights
-                      (param_1->tree,local_5c,local_68[0],local_60,fVar7,1,(void *)0x0,local_res8[0]
+                      (obj->tree,local_5c,local_68[0],local_60,blendTime,1,(void *)0x0,local_res8[0]
                       );
             iVar5 = iVar5 + 1;
           } while (iVar5 < iVar4);
@@ -627,13 +628,13 @@ BG_AnimationState_UpdateAlwaysOn
     }
     iVar4 = 0;
     if (((bVar1) && (local_50[0]->clearAlwaysOn == false)) &&
-       (iVar5 = BG_Animset_GetNumEntriesForStateIndex(param_2,local_58[0]), 0 < iVar5)) {
+       (iVar5 = BG_Animset_GetNumEntriesForStateIndex(pAnimset,local_58[0]), 0 < iVar5)) {
       do {
         BG_Animset_GetAnimIndexFromStateIndexAndEntry
-                  (param_2,local_58[0],iVar4,&local_5c,&local_60,local_68,local_res8);
+                  (pAnimset,local_58[0],iVar4,&local_5c,&local_60,local_68,local_res8);
         XAnimSetCompleteGoalWeight
-                  (param_1,local_60,local_68[0],local_5c,fVar6,fVar7,fVar6,0,0,0,local_res8[0],
-                   param_5);
+                  (obj,local_60,local_68[0],local_5c,goalWeight,blendTime,goalWeight,0,0,0,
+                   local_res8[0],pModelNameMap);
         iVar4 = iVar4 + 1;
       } while (iVar4 < iVar5);
     }
@@ -664,7 +665,7 @@ BG_AnimationState_UpdateAlwaysOn
 
 void __cdecl
 BG_AnimationState_ClearGraftTrees
-          (DObj *param_1,Animset *param_2,int param_3,float param_4,XAnimCurveID param_5)
+          (DObj *obj,Animset *pAnimset,int stateIndex,float blendTime,XAnimCurveID curveID)
 
 {
   AnimsetBlendtreeAlias *pAVar1;
@@ -673,14 +674,14 @@ BG_AnimationState_ClearGraftTrees
   AnimsetState *pAVar4;
   uint uVar5;
   ulonglong uVar6;
-  XAnimSubTreeID XVar7;
-  uint uVar8;
+  XAnimSubTreeID subTreeID;
+  uint animIndex;
   AnimsetState *local_res8;
   
-  if (param_1 != (DObj *)0x0) {
+  if (obj != (DObj *)0x0) {
     uVar6 = 0;
     local_res8 = (AnimsetState *)0x0;
-    bVar3 = BG_Animset_GetStateInfoByIndex(param_2,param_3,&local_res8);
+    bVar3 = BG_Animset_GetStateInfoByIndex(pAnimset,stateIndex,&local_res8);
     if ((bVar3) && (pAVar4 = local_res8, local_res8->numBlendtreeAliases != 0)) {
       do {
         pAVar1 = pAVar4->blendtreeAliases;
@@ -688,16 +689,16 @@ BG_AnimationState_ClearGraftTrees
           pXVar2 = pAVar1[uVar6].blendtree.anims;
           uVar5 = SUB84(pAVar1[uVar6].graftAnim.field0_0x0,0);
           if (pXVar2 == (XAnim_s *)0x0) {
-            XVar7 = XANIM_SUBTREE_DEFAULT;
-            uVar8 = uVar5 & 0xffff;
+            subTreeID = XANIM_SUBTREE_DEFAULT;
+            animIndex = uVar5 & 0xffff;
             uVar5 = 0;
           }
           else {
-            XVar7 = pXVar2->subTreeID;
-            uVar8 = 1;
+            subTreeID = pXVar2->subTreeID;
+            animIndex = 1;
             uVar5 = uVar5 & 0xffff;
           }
-          XAnimClearGoalWeight(param_1->tree,uVar5,XVar7,uVar8,param_4,param_5);
+          XAnimClearGoalWeight(obj->tree,uVar5,subTreeID,animIndex,blendTime,curveID);
           pAVar4 = local_res8;
         }
         uVar5 = (int)uVar6 + 1;
@@ -734,67 +735,67 @@ BG_AnimationState_ClearGraftTrees
 
 void __cdecl
 BG_AnimationState_GraftTrees
-          (DObj *param_1,Animset *param_2,int param_3,float param_4,XAnimCurveID param_5,
-          scr_string_t param_6,uint param_7,XModelNameMap *param_8)
+          (DObj *obj,Animset *pAnimset,int stateIndex,float blendTime,XAnimCurveID curveID,
+          scr_string_t notifyName,uint notifyType,XModelNameMap *pModelNameMap)
 
 {
   ushort uVar1;
   AnimsetBlendtreeAlias *pAVar2;
   XAnim_s *pXVar3;
   bool bVar4;
-  scr_string_t sVar5;
+  scr_string_t notifyName_00;
+  uint graftAnimIndex;
+  AnimsetState *pAVar5;
   uint uVar6;
-  AnimsetState *pAVar7;
-  uint uVar8;
-  XAnimSubTreeID XVar9;
-  uint uVar10;
-  uint uVar11;
-  float fVar12;
+  XAnimSubTreeID subTreeID;
+  uint animIndex;
+  uint notifyType_00;
+  float goalWeight;
   AnimsetState *local_res8;
   
   Sys_ProfBeginNamedEvent(0xff808080,"BG_Animstate_GraftTrees");
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
   local_res8 = (AnimsetState *)0x0;
-  bVar4 = BG_Animset_GetStateInfoByIndex(param_2,param_3,&local_res8);
+  bVar4 = BG_Animset_GetStateInfoByIndex(pAnimset,stateIndex,&local_res8);
   if (bVar4) {
-    uVar8 = 0;
+    uVar6 = 0;
     if (local_res8->numBlendtreeAliases != 0) {
-      fVar12 = 1.0;
-      pAVar7 = local_res8;
+      goalWeight = 1.0;
+      pAVar5 = local_res8;
       do {
-        pAVar2 = pAVar7->blendtreeAliases;
-        if (pAVar2[uVar8].graftNode != 0) {
-          uVar1 = pAVar2[uVar8].graftAnim.field0_0x0._s_0.index;
-          pXVar3 = pAVar2[uVar8].blendtree.anims;
-          sVar5 = 0;
-          if (pAVar2[uVar8].bNotify != false) {
-            sVar5 = param_6;
+        pAVar2 = pAVar5->blendtreeAliases;
+        if (pAVar2[uVar6].graftNode != 0) {
+          uVar1 = pAVar2[uVar6].graftAnim.field0_0x0._s_0.index;
+          pXVar3 = pAVar2[uVar6].blendtree.anims;
+          notifyName_00 = 0;
+          if (pAVar2[uVar6].bNotify != false) {
+            notifyName_00 = notifyName;
           }
-          uVar11 = 0;
-          if (pAVar2[uVar8].bNotify != false) {
-            uVar11 = param_7;
+          notifyType_00 = 0;
+          if (pAVar2[uVar6].bNotify != false) {
+            notifyType_00 = notifyType;
           }
           if (pXVar3 == (XAnim_s *)0x0) {
-            uVar10 = (uint)uVar1;
-            XVar9 = XANIM_SUBTREE_DEFAULT;
-            uVar6 = 0;
+            animIndex = (uint)uVar1;
+            subTreeID = XANIM_SUBTREE_DEFAULT;
+            graftAnimIndex = 0;
           }
           else {
-            uVar6 = (uint)uVar1;
-            uVar10 = 1;
-            XVar9 = pXVar3->subTreeID;
+            graftAnimIndex = (uint)uVar1;
+            animIndex = 1;
+            subTreeID = pXVar3->subTreeID;
           }
           XAnimSetCompleteGoalWeight
-                    (param_1,uVar6,XVar9,uVar10,fVar12,param_4,fVar12,sVar5,uVar11,1,param_5,param_8
-                    );
-          pAVar7 = local_res8;
+                    (obj,graftAnimIndex,subTreeID,animIndex,goalWeight,blendTime,goalWeight,
+                     notifyName_00,notifyType_00,1,curveID,pModelNameMap);
+          pAVar5 = local_res8;
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < pAVar7->numBlendtreeAliases);
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < pAVar5->numBlendtreeAliases);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -831,7 +832,7 @@ BG_AnimationState_GraftTrees
 
 void __cdecl
 BG_AnimationState_ApplyState
-          (entityState_t *param_1,characterAnimState_t *param_2,int *param_3,int param_4)
+          (entityState_t *es,characterAnimState_t *charAnimState,int *pTreeDirty,int flags)
 
 {
   ushort uVar1;
@@ -844,26 +845,26 @@ BG_AnimationState_ApplyState
   bool bVar8;
   scr_string_t sVar9;
   scr_string_t sVar10;
-  BgStatic *pBVar11;
-  longlong lVar12;
-  XAnim_s *pXVar13;
+  BgStatic *bgStatic;
+  longlong lVar11;
+  XAnim_s *anims;
+  ulonglong uVar12;
+  uint uVar13;
   ulonglong uVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  int iVar17;
-  uint uVar18;
-  XAnimTree *pXVar19;
+  int iVar15;
+  uint uVar16;
+  XAnimTree *pAnimTree;
+  uint uVar17;
+  ulonglong uVar18;
+  DObj *pDVar19;
   uint uVar20;
-  ulonglong uVar21;
-  DObj *pDVar22;
-  uint uVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  float fVar28;
-  float fVar29;
-  un_t uVar30;
+  float fVar21;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
+  float fVar25;
+  float goalWeight;
+  un_t rate;
   undefined1 auStackY_3198 [32];
   XAnimCurveID local_3138;
   XAnimSubTreeID local_3134 [2];
@@ -893,35 +894,36 @@ BG_AnimationState_ApplyState
   
   local_30b0 = 0xfffffffffffffffe;
   local_90 = __security_cookie ^ (ulonglong)auStackY_3198;
-  local_30d0 = param_2;
-  local_30c8 = param_1;
-  local_30b8 = param_3;
+  local_30d0 = charAnimState;
+  local_30c8 = es;
+  local_30b8 = pTreeDirty;
   BG_CheckThread();
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x223,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (characterAnimState_t *)0x0) {
+  if (charAnimState == (characterAnimState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x224,
                        ASSERT_TYPE_ASSERT,"(charAnimState)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"BG_Animstate_ApplyState");
-  pBVar11 = BgStatic::GetActiveStatics();
-  local_3108 = BG_GetDObj(pBVar11,(int)param_1->number);
+  bgStatic = BgStatic::GetActiveStatics();
+  local_3108 = BG_GetDObj(bgStatic,(int)es->number);
   if ((local_3108 == (DObj *)0x0) ||
      (local_3118 = DObjGetTree(local_3108), local_3118 == (XAnimTree *)0x0)) goto LAB_140fa177c;
-  lVar12 = (**(code **)((longlong)*pBVar11 + 8))(pBVar11);
-  if (lVar12 == 0) {
+  lVar11 = (**(code **)((longlong)*bgStatic + 8))(bgStatic);
+  if (lVar11 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x233,
                        ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  iVar17 = *(int *)(lVar12 + 0x4c48) - *(int *)(lVar12 + 0x4c4c);
-  sVar9 = BG_AnimationState_GetAnimsetName(param_1);
+  iVar15 = *(int *)(lVar11 + 0x4c48) - *(int *)(lVar11 + 0x4c4c);
+  sVar9 = BG_AnimationState_GetAnimsetName(es);
   bVar7 = NetConstStrings_GetNameFromIndex
-                    (NETCONSTSTRINGTYPE_ANIMSET,(uint)param_2->animClass,(char **)&local_3100);
+                    (NETCONSTSTRINGTYPE_ANIMSET,(uint)charAnimState->animClass,(char **)&local_3100)
+  ;
   if (bVar7) {
     sVar10 = SL_FindString((char *)local_3100);
   }
@@ -933,17 +935,17 @@ BG_AnimationState_ApplyState
   local_30ec = 0;
   local_3134[0] = XANIM_SUBTREE_DEFAULT;
   local_3138 = DEFAULT;
-  local_310c = (param_1->animInfo).field1_0x4.animData >> 0x12 & 0x3f;
-  local_3110 = (uint)param_2->animClass;
-  iVar3 = (param_1->animInfo).animTime;
-  fVar28 = 0.0;
-  if (iVar17 < iVar3) {
-    if ((((param_4 & 1U) == 0) && (local_3110 == local_310c)) && (local_3118->children != 0))
+  local_310c = (es->animInfo).field1_0x4.animData >> 0x12 & 0x3f;
+  local_3110 = (uint)charAnimState->animClass;
+  iVar3 = (es->animInfo).animTime;
+  fVar25 = 0.0;
+  if (iVar15 < iVar3) {
+    if ((((flags & 1U) == 0) && (local_3110 == local_310c)) && (local_3118->children != 0))
     goto LAB_140fa177c;
-    auVar27 = ZEXT1264(ZEXT812(0));
+    auVar24 = ZEXT1264(ZEXT812(0));
   }
   else {
-    auVar27 = ZEXT464((uint)((float)(iVar17 - iVar3) * 0.001));
+    auVar24 = ZEXT464((uint)((float)(iVar15 - iVar3) * 0.001));
   }
   BG_CheckThread();
   pAVar5 = local_3100;
@@ -952,25 +954,25 @@ BG_AnimationState_ApplyState
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  uVar20 = (param_1->animInfo).field1_0x4.animData;
+  uVar17 = (es->animInfo).field1_0x4.animData;
   BG_Animset_GetAnimIndexFromStateIndexAndEntry
-            ((Animset *)local_3100,uVar20 >> 1 & 0x3ff,uVar20 >> 0xb & 0x7f,(uint *)local_30f0,
+            ((Animset *)local_3100,uVar17 >> 1 & 0x3ff,uVar17 >> 0xb & 0x7f,(uint *)local_30f0,
              &local_30ec,local_3134,(XAnimCurveID *)0x0);
-  fVar29 = 1.0;
-  if (param_1->eType == ET_AGENT) {
-    uVar30 = param_1->un;
+  goalWeight = 1.0;
+  if (es->eType == ET_AGENT) {
+    rate = es->un;
   }
   else {
-    uVar30.vehicleXModel = 0x3f800000;
+    rate.vehicleXModel = 0x3f800000;
   }
-  if ((param_4 & 8U) == 0) {
-    uVar20 = (param_1->animInfo).field1_0x4.animData >> 1 & 0x3ff;
+  if ((flags & 8U) == 0) {
+    uVar17 = (es->animInfo).field1_0x4.animData >> 1 & 0x3ff;
     local_3128 = (AnimsetState *)0x0;
-    sVar10 = BG_AnimationState_GetAnimsetName(param_1);
-    BG_Animset_GetStateInfoByIndex(sVar10,uVar20,&local_3128);
+    sVar10 = BG_AnimationState_GetAnimsetName(es);
+    BG_Animset_GetStateInfoByIndex(sVar10,uVar17,&local_3128);
     if (local_3128 == (AnimsetState *)0x0) {
       SL_ConvertToString(sVar10);
-      sVar9 = BG_Animset_GetStateNameFromIndex(sVar10,uVar20);
+      sVar9 = BG_Animset_GetStateNameFromIndex(sVar10,uVar17);
       SL_ConvertToString(sVar9);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0xae,
@@ -984,7 +986,7 @@ BG_AnimationState_ApplyState
 LAB_140fa0f94:
     local_30dc = 1;
   }
-  if ((param_4 & 4U) == 0) {
+  if ((flags & 4U) == 0) {
     if (pAVar5 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0xd4,
@@ -992,13 +994,13 @@ LAB_140fa0f94:
     }
     local_3128 = (AnimsetState *)0x0;
     local_30d8 = (AnimsetAnim *)0x0;
-    uVar20 = (param_1->animInfo).field1_0x4.animData;
+    uVar17 = (es->animInfo).field1_0x4.animData;
     BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-              ((Animset *)pAVar5,uVar20 >> 1 & 0x3ff,uVar20 >> 0xb & 0x7f,
+              ((Animset *)pAVar5,uVar17 >> 1 & 0x3ff,uVar17 >> 0xb & 0x7f,
                (AnimsetAlias **)&local_3128,&local_30d8);
     if (*(scr_string_t *)&local_3128->animEntryMap == 0) {
       local_3138 = DEFAULT;
-      auVar26 = ZEXT464(*(uint *)&local_3128->field_0x3c);
+      auVar23 = ZEXT464(*(uint *)&local_3128->field_0x3c);
     }
     else {
       local_3138 = XAnimCurve_GetIDFromPrimitiveCurveName
@@ -1010,19 +1012,19 @@ LAB_140fa0f94:
                            ASSERT_TYPE_ASSERT,"(*pOutCurveID != XAnimCurveID::MAX)",
                            "%s\n\tInvalid xanim curve name %s");
       }
-      auVar26 = ZEXT464(*(uint *)&local_3128->field_0x3c);
+      auVar23 = ZEXT464(*(uint *)&local_3128->field_0x3c);
     }
   }
   else {
-    auVar26 = ZEXT1264(ZEXT812(0));
+    auVar23 = ZEXT1264(ZEXT812(0));
   }
   local_30a8.initialized = false;
-  pXVar13 = XAnimGetSubTreeAnims(local_3118,local_3134[0]);
+  anims = XAnimGetSubTreeAnims(local_3118,local_3134[0]);
   uVar1 = local_30f0[0];
-  uVar20 = (uint)local_30f0[0];
-  uVar18 = (uint)local_30f0[0];
-  local_30c0 = pXVar13;
-  if (pXVar13->size <= uVar18) {
+  uVar17 = (uint)local_30f0[0];
+  uVar16 = (uint)local_30f0[0];
+  local_30c0 = anims;
+  if (anims->size <= uVar16) {
     sVar10 = BG_Animset_GetAnimTree(sVar9);
     SL_ConvertToString(sVar10);
     SL_ConvertToString(sVar9);
@@ -1030,49 +1032,49 @@ LAB_140fa0f94:
                "BG_AnimationState_ApplyState: Bad anim index.  entnum = %d  animset = (%s) animtree = (%s)\n"
               );
   }
-  iVar17 = XAnimIsLeafNode(pXVar13,uVar18);
-  local_3130 = iVar17 != 0;
-  if (iVar17 != 0) {
-    uVar18 = (uint)uVar1;
-    fVar24 = XAnimGetLength(pXVar13,uVar20);
-    if (fVar24 <= fVar28) {
-      XAnimGetAnimDebugName(pXVar13,uVar18);
+  iVar15 = XAnimIsLeafNode(anims,uVar16);
+  local_3130 = iVar15 != 0;
+  if (iVar15 != 0) {
+    uVar16 = (uint)uVar1;
+    fVar21 = XAnimGetLength(anims,uVar17);
+    if (fVar21 <= fVar25) {
+      XAnimGetAnimDebugName(anims,uVar16);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x275,
                          ASSERT_TYPE_ASSERT,"( XAnimGetLength( animTreeAnims, animIndex ) > 0.0f )",
                          "%s is missing or is not a valid xanim");
     }
-    fVar24 = XAnimGetLength(pXVar13,uVar18);
-    fVar24 = auVar27._0_4_ / fVar24;
-    auVar27 = ZEXT1664(CONCAT124(auVar27._4_12_,fVar24));
-    if (fVar29 <= fVar24) {
-      bVar7 = XAnimIsLooped(pXVar13,uVar18);
+    fVar21 = XAnimGetLength(anims,uVar16);
+    fVar21 = auVar24._0_4_ / fVar21;
+    auVar24 = ZEXT1664(CONCAT124(auVar24._4_12_,fVar21));
+    if (goalWeight <= fVar21) {
+      bVar7 = XAnimIsLooped(anims,uVar16);
       if (bVar7) {
-        auVar25._0_12_ = ZEXT812(0);
-        auVar25._12_4_ = 0;
-        auVar25 = vroundss_avx(auVar25,auVar27._0_16_,1);
-        auVar27 = ZEXT464((uint)(auVar27._0_4_ - auVar25._0_4_));
+        auVar22._0_12_ = ZEXT812(0);
+        auVar22._12_4_ = 0;
+        auVar22 = vroundss_avx(auVar22,auVar24._0_16_,1);
+        auVar24 = ZEXT464((uint)(auVar24._0_4_ - auVar22._0_4_));
       }
       else {
-        auVar27 = ZEXT1264(ZEXT812(0));
+        auVar24 = ZEXT1264(ZEXT812(0));
       }
     }
   }
   pcVar6 = local_30d0;
-  pDVar22 = local_3108;
+  pDVar19 = local_3108;
   local_30f4 = 0;
-  if (*(int *)(lVar12 + 0x4c58) == 0) {
+  if (*(int *)(lVar11 + 0x4c58) == 0) {
     local_30f4 = 3;
   }
-  uVar20 = (param_1->animInfo).field1_0x4.animData;
-  uVar23 = uVar20 >> 1 & 0x3ff;
+  uVar17 = (es->animInfo).field1_0x4.animData;
+  uVar20 = uVar17 >> 1 & 0x3ff;
   uVar1 = local_30d0->animState;
   local_30d8 = (AnimsetAnim *)CONCAT44(local_30d8._4_4_,(uint)uVar1);
-  uVar18 = uVar20 >> 0xb & 0x7f;
+  uVar16 = uVar17 >> 0xb & 0x7f;
   uVar2 = local_30d0->animEntry;
   if (((local_3118->children == 0) ||
-      ((uVar1 == uVar23 && ((param_1->animInfo).animTime != local_30d0->animTime)))) ||
-     ((param_4 & 0xbU) != 0)) {
+      ((uVar1 == uVar20 && ((es->animInfo).animTime != local_30d0->animTime)))) ||
+     ((flags & 0xbU) != 0)) {
     bVar7 = true;
   }
   else {
@@ -1081,18 +1083,18 @@ LAB_140fa0f94:
   local_30f8 = 0;
   local_30e0 = 0;
   local_3120[0] = XANIM_SUBTREE_DEFAULT;
-  if (((uVar1 != uVar23) || (uVar2 != uVar18)) || (uVar15 = (uint)uVar1, bVar7)) {
-    XAnimSetIntGameParameterByName(local_3108,scr_const.animclass,uVar20 >> 0x12 & 0x3f);
+  if (((uVar1 != uVar20) || (uVar2 != uVar16)) || (uVar13 = (uint)uVar1, bVar7)) {
+    XAnimSetIntGameParameterByName(local_3108,scr_const.animclass,uVar17 >> 0x12 & 0x3f);
     XAnimSetIntGameParameterByName
-              (pDVar22,scr_const.animstate,(param_1->animInfo).field1_0x4.animData >> 1 & 0x3ff);
+              (pDVar19,scr_const.animstate,(es->animInfo).field1_0x4.animData >> 1 & 0x3ff);
     XAnimSetIntGameParameterByName
-              (pDVar22,scr_const.animentry,(param_1->animInfo).field1_0x4.animData >> 0xb & 0x7f);
-    uVar15 = (uint)local_30d8;
+              (pDVar19,scr_const.animentry,(es->animInfo).field1_0x4.animData >> 0xb & 0x7f);
+    uVar13 = (uint)local_30d8;
   }
-  pDVar22 = local_3108;
+  pDVar19 = local_3108;
   if (local_3118->children != 0) {
-    if ((param_4 & 0xbU) == 0) {
-      if ((local_3110 == local_310c) && (uVar15 == uVar23)) {
+    if ((flags & 0xbU) == 0) {
+      if ((local_3110 == local_310c) && (uVar13 == uVar20)) {
         BG_Animset_GetAnimIndexFromStateIndexAndEntry
                   ((Animset *)local_30e8,(uint)pcVar6->animState,(uint)pcVar6->animEntry,&local_30f8
                    ,&local_30e0,local_3120,(XAnimCurveID *)0x0);
@@ -1101,20 +1103,20 @@ LAB_140fa0f94:
         local_30f8 = BG_Animset_GetClearKnob((Animset *)local_30e8);
       }
     }
-    pDVar22 = local_3108;
+    pDVar19 = local_3108;
     XAnimClearTreeGoalWeights
-              (local_3118,local_30e0,local_3120[0],local_30f8,auVar26._0_4_,1,local_3108,local_3138)
+              (local_3118,local_30e0,local_3120[0],local_30f8,auVar23._0_4_,1,local_3108,local_3138)
     ;
-    if ((uVar15 != uVar23) || (local_3110 != local_310c)) {
+    if ((uVar13 != uVar20) || (local_3110 != local_310c)) {
       BG_AnimationState_ClearGraftTrees
-                (pDVar22,(Animset *)local_30e8,(uint)pcVar6->animState,auVar26._0_4_,local_3138);
+                (pDVar19,(Animset *)local_30e8,(uint)pcVar6->animState,auVar23._0_4_,local_3138);
     }
     pAVar5 = local_30e8;
-    if (((uVar15 != uVar23) || (local_3110 != local_310c)) || (uVar2 != uVar18)) {
+    if (((uVar13 != uVar20) || (local_3110 != local_310c)) || (uVar2 != uVar16)) {
       uVar1 = pcVar6->animEntry;
       uVar2 = pcVar6->animState;
-      uVar20 = BG_Animset_GetNumEntriesForStateIndex((Animset *)local_30e8,(uint)uVar2);
-      if (uVar20 <= uVar1) {
+      uVar17 = BG_Animset_GetNumEntriesForStateIndex((Animset *)local_30e8,(uint)uVar2);
+      if (uVar17 <= uVar1) {
         BG_Animset_GetNumEntriesForStateIndex((Animset *)pAVar5,(uint)uVar2);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x1cc,
@@ -1124,63 +1126,63 @@ LAB_140fa0f94:
                            "entryIndex doesn\'t index BG_Animset_GetNumEntriesForStateIndex( pAnimset, stateIndex )\n\t%i not in [0, %i)"
                           );
       }
-      uVar21 = 0;
+      uVar18 = 0;
       local_3108 = (DObj *)0x0;
       bVar8 = BG_Animset_GetStateInfoByIndex
                         ((Animset *)pAVar5,(uint)uVar2,(AnimsetState **)&local_3108);
       if ((bVar8) &&
-         (uVar20._0_1_ = local_3108->numBones, uVar20._1_1_ = local_3108->flags,
-         uVar20._2_2_ = local_3108->numClientBones, uVar20 != 0)) {
-        uVar14 = uVar21;
-        uVar16 = uVar21;
+         (uVar17._0_1_ = local_3108->numBones, uVar17._1_1_ = local_3108->flags,
+         uVar17._2_2_ = local_3108->numClientBones, uVar17 != 0)) {
+        uVar12 = uVar18;
+        uVar14 = uVar18;
         do {
-          lVar12 = uVar14 * 0x50 + *(longlong *)&local_3108->duplicateParts;
-          uVar18 = (int)uVar16 + *(int *)(lVar12 + 0x10);
-          uVar16 = (ulonglong)uVar18;
-          if (uVar1 < uVar18) {
-            if (*(int *)(lVar12 + 0x30) != 0) {
+          lVar11 = uVar12 * 0x50 + *(longlong *)&local_3108->duplicateParts;
+          uVar16 = (int)uVar14 + *(int *)(lVar11 + 0x10);
+          uVar14 = (ulonglong)uVar16;
+          if (uVar1 < uVar16) {
+            if (*(int *)(lVar11 + 0x30) != 0) {
               do {
                 local_30e8 = (AnimsetState *)0x0;
                 bVar8 = BG_Animset_GetStateInfoByName
                                   ((Animset *)pAVar5,
-                                   *(scr_string_t *)(*(longlong *)(lVar12 + 0x28) + uVar21 * 4),
+                                   *(scr_string_t *)(*(longlong *)(lVar11 + 0x28) + uVar18 * 4),
                                    &local_30e8,(int *)&local_3128);
                 if (bVar8) {
                   BG_AnimationState_ClearGraftTrees
-                            (pDVar22,(Animset *)pAVar5,(int)local_3128,auVar26._0_4_,local_3138);
+                            (pDVar19,(Animset *)pAVar5,(int)local_3128,auVar23._0_4_,local_3138);
                 }
-                uVar20 = (int)uVar21 + 1;
-                uVar21 = (ulonglong)uVar20;
-                param_1 = local_30c8;
-              } while (uVar20 < *(uint *)(lVar12 + 0x30));
+                uVar17 = (int)uVar18 + 1;
+                uVar18 = (ulonglong)uVar17;
+                es = local_30c8;
+              } while (uVar17 < *(uint *)(lVar11 + 0x30));
             }
             break;
           }
-          uVar18 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar18;
-        } while (uVar18 < uVar20);
+          uVar16 = (int)uVar12 + 1;
+          uVar12 = (ulonglong)uVar16;
+        } while (uVar16 < uVar17);
       }
     }
   }
   pAVar5 = local_3100;
-  sVar9 = BG_AnimationState_GetNotify((Animset *)local_3100,param_1);
-  uVar20 = (uint)local_30d8;
-  if ((((uint)local_30d8 != uVar23) || (bVar7)) || (local_3110 != local_310c)) {
+  sVar9 = BG_AnimationState_GetNotify((Animset *)local_3100,es);
+  uVar17 = (uint)local_30d8;
+  if ((((uint)local_30d8 != uVar20) || (bVar7)) || (local_3110 != local_310c)) {
     BG_AnimationState_UpdateAlwaysOn
-              (pDVar22,(Animset *)pAVar5,(param_1->animInfo).field1_0x4.animData >> 1 & 0x3ff,
-               param_1->eType == ET_AGENT_CORPSE,&local_30a8);
+              (pDVar19,(Animset *)pAVar5,(es->animInfo).field1_0x4.animData >> 1 & 0x3ff,
+               es->eType == ET_AGENT_CORPSE,&local_30a8);
   }
-  if ((uVar20 != uVar23) || (bVar7)) {
+  if ((uVar17 != uVar20) || (bVar7)) {
     BG_AnimationState_GraftTrees
-              (pDVar22,(Animset *)pAVar5,(param_1->animInfo).field1_0x4.animData >> 1 & 0x3ff,
-               auVar26._0_4_,local_3138,sVar9,local_30f4,&local_30a8);
+              (pDVar19,(Animset *)pAVar5,(es->animInfo).field1_0x4.animData >> 1 & 0x3ff,
+               auVar23._0_4_,local_3138,sVar9,local_30f4,&local_30a8);
   }
-  uVar20 = (param_1->animInfo).field1_0x4.animData;
-  uVar23 = uVar20 >> 0xb & 0x7f;
-  uVar18 = uVar20 >> 1 & 0x3ff;
-  uVar20 = BG_Animset_GetNumEntriesForStateIndex((Animset *)pAVar5,uVar18);
-  if (uVar20 <= uVar23) {
-    BG_Animset_GetNumEntriesForStateIndex((Animset *)pAVar5,uVar18);
+  uVar17 = (es->animInfo).field1_0x4.animData;
+  uVar20 = uVar17 >> 0xb & 0x7f;
+  uVar16 = uVar17 >> 1 & 0x3ff;
+  uVar17 = BG_Animset_GetNumEntriesForStateIndex((Animset *)pAVar5,uVar16);
+  if (uVar17 <= uVar20) {
+    BG_Animset_GetNumEntriesForStateIndex((Animset *)pAVar5,uVar16);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,
@@ -1190,78 +1192,78 @@ LAB_140fa0f94:
                       );
   }
   local_3108 = (DObj *)0x0;
-  bVar7 = BG_Animset_GetStateInfoByIndex((Animset *)pAVar5,uVar18,(AnimsetState **)&local_3108);
-  uVar20 = local_30f4;
+  bVar7 = BG_Animset_GetStateInfoByIndex((Animset *)pAVar5,uVar16,(AnimsetState **)&local_3108);
+  uVar17 = local_30f4;
   if (bVar7) {
-    uVar21 = 0;
-    uVar18._0_1_ = local_3108->numBones;
-    uVar18._1_1_ = local_3108->flags;
-    uVar18._2_2_ = local_3108->numClientBones;
-    if (uVar18 != 0) {
-      uVar14 = uVar21;
-      uVar16 = uVar21;
+    uVar18 = 0;
+    uVar16._0_1_ = local_3108->numBones;
+    uVar16._1_1_ = local_3108->flags;
+    uVar16._2_2_ = local_3108->numClientBones;
+    if (uVar16 != 0) {
+      uVar12 = uVar18;
+      uVar14 = uVar18;
       do {
-        lVar12 = uVar14 * 0x50 + *(longlong *)&local_3108->duplicateParts;
-        uVar15 = (int)uVar16 + *(int *)(lVar12 + 0x10);
-        uVar16 = (ulonglong)uVar15;
-        if (uVar23 < uVar15) {
-          if (*(int *)(lVar12 + 0x30) != 0) {
+        lVar11 = uVar12 * 0x50 + *(longlong *)&local_3108->duplicateParts;
+        uVar13 = (int)uVar14 + *(int *)(lVar11 + 0x10);
+        uVar14 = (ulonglong)uVar13;
+        if (uVar20 < uVar13) {
+          if (*(int *)(lVar11 + 0x30) != 0) {
             do {
               local_3100 = (AnimsetState *)0x0;
               bVar7 = BG_Animset_GetStateInfoByName
                                 ((Animset *)pAVar5,
-                                 *(scr_string_t *)(*(longlong *)(lVar12 + 0x28) + uVar21 * 4),
+                                 *(scr_string_t *)(*(longlong *)(lVar11 + 0x28) + uVar18 * 4),
                                  &local_3100,(int *)&local_3128);
               if (bVar7) {
                 BG_AnimationState_GraftTrees
-                          (pDVar22,(Animset *)pAVar5,(int)local_3128,auVar26._0_4_,local_3138,sVar9,
-                           uVar20,&local_30a8);
+                          (pDVar19,(Animset *)pAVar5,(int)local_3128,auVar23._0_4_,local_3138,sVar9,
+                           uVar17,&local_30a8);
               }
-              uVar18 = (int)uVar21 + 1;
-              uVar21 = (ulonglong)uVar18;
-              param_1 = local_30c8;
-            } while (uVar18 < *(uint *)(lVar12 + 0x30));
+              uVar16 = (int)uVar18 + 1;
+              uVar18 = (ulonglong)uVar16;
+              es = local_30c8;
+            } while (uVar16 < *(uint *)(lVar11 + 0x30));
           }
           break;
         }
-        uVar15 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar15;
-      } while (uVar15 < uVar18);
+        uVar13 = (int)uVar12 + 1;
+        uVar12 = (ulonglong)uVar13;
+      } while (uVar13 < uVar16);
     }
   }
   cVar4 = local_3130;
   if (local_3130 == '\0') {
     bVar7 = XAnimIsCustomNodeType(local_30c0->entries[local_30f0[0]].nodeType);
-    fVar24 = auVar26._0_4_;
-    pXVar19 = local_3118;
+    fVar21 = auVar23._0_4_;
+    pAnimTree = local_3118;
     if (bVar7) goto LAB_140fa1673;
   }
   else {
 LAB_140fa1673:
     Sys_ProfBeginNamedEvent(0xffffffff,"SetCompleteGoalWeight");
-    iVar17 = local_30dc;
+    iVar15 = local_30dc;
     XAnimSetCompleteGoalWeight
-              (pDVar22,local_30ec,local_3134[0],(uint)local_30f0[0],fVar29,auVar26._0_4_,
-               uVar30.animRate,sVar9,local_30f4,local_30dc,local_3138,&local_30a8);
+              (pDVar19,local_30ec,local_3134[0],(uint)local_30f0[0],goalWeight,auVar23._0_4_,
+               rate.animRate,sVar9,local_30f4,local_30dc,local_3138,&local_30a8);
     Sys_ProfEndNamedEvent();
-    pXVar19 = local_3118;
-    fVar24 = auVar26._0_4_;
-    if (((cVar4 != '\0') && (fVar28 <= auVar27._0_4_)) && (iVar17 != 0)) {
-      XAnimSetTime(local_3118,local_30ec,local_3134[0],(uint)local_30f0[0],auVar27._0_4_);
-      fVar24 = auVar26._0_4_;
+    pAnimTree = local_3118;
+    fVar21 = auVar23._0_4_;
+    if (((cVar4 != '\0') && (fVar25 <= auVar24._0_4_)) && (iVar15 != 0)) {
+      XAnimSetTime(local_3118,local_30ec,local_3134[0],(uint)local_30f0[0],auVar24._0_4_);
+      fVar21 = auVar23._0_4_;
     }
   }
   pcVar6 = local_30d0;
-  if (param_1->eType != ET_ACTOR) {
-    BG_AnimationState_ApplyBlends(param_1,pXVar19,local_30d0,pDVar22,fVar24);
+  if (es->eType != ET_ACTOR) {
+    BG_AnimationState_ApplyBlends(es,pAnimTree,local_30d0,pDVar19,fVar21);
   }
   if (local_30b8 != (int *)0x0) {
     *local_30b8 = 0;
   }
-  pcVar6->animClass = (ushort)((param_1->animInfo).field1_0x4.animData >> 0x12) & 0x3f;
-  pcVar6->animState = (ushort)((param_1->animInfo).field1_0x4.animData >> 1) & 0x3ff;
-  pcVar6->animEntry = (ushort)((param_1->animInfo).field1_0x4.animData >> 0xb) & 0x7f;
-  pcVar6->animTime = (param_1->animInfo).animTime;
+  pcVar6->animClass = (ushort)((es->animInfo).field1_0x4.animData >> 0x12) & 0x3f;
+  pcVar6->animState = (ushort)((es->animInfo).field1_0x4.animData >> 1) & 0x3ff;
+  pcVar6->animEntry = (ushort)((es->animInfo).field1_0x4.animData >> 0xb) & 0x7f;
+  pcVar6->animTime = (es->animInfo).animTime;
 LAB_140fa177c:
   Sys_ProfEndNamedEvent();
   return;
@@ -1288,27 +1290,27 @@ LAB_140fa177c:
 
 void __cdecl
 BG_AnimationState_UpdateAimAnim
-          (DObj *param_1,XAnimTree *param_2,uint param_3,float param_4,float param_5,float param_6)
+          (DObj *obj,XAnimTree *pXAnimTree,uint animIndex,float time,float weight,float lerpRate)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
+  float goalTime;
   
-  fVar1 = XAnimGetTime(param_2,0,XANIM_SUBTREE_DEFAULT,param_3);
-  fVar2 = XAnimGetWeight(param_2,0,XANIM_SUBTREE_DEFAULT,param_3);
-  fVar4 = 0.0;
-  if ((0.0 < param_5) || (0.0 < fVar2)) {
-    fVar3 = 1.0 - param_6;
-    fVar4 = 0.0;
-    XAnimSetTime(param_2,0,XANIM_SUBTREE_DEFAULT,param_3,fVar3 * fVar1 + param_4 * param_6);
+  fVar1 = XAnimGetTime(pXAnimTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+  fVar2 = XAnimGetWeight(pXAnimTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+  goalTime = 0.0;
+  if ((0.0 < weight) || (0.0 < fVar2)) {
+    fVar3 = 1.0 - lerpRate;
+    goalTime = 0.0;
+    XAnimSetTime(pXAnimTree,0,XANIM_SUBTREE_DEFAULT,animIndex,fVar3 * fVar1 + time * lerpRate);
   }
   else {
-    fVar3 = 1.0 - param_6;
+    fVar3 = 1.0 - lerpRate;
   }
-  XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,param_3,fVar3 * fVar2 + param_5 * param_6,fVar4
-                     ,fVar4,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,fVar3 * fVar2 + weight * lerpRate,
+                     goalTime,goalTime,0,0,0,DEFAULT,(XModelNameMap *)0x0);
   return;
 }
 
@@ -1333,14 +1335,14 @@ BG_AnimationState_UpdateAimAnim
 
 void __cdecl
 BG_AnimationState_UpdateAimAnim_5Point
-          (DObj *param_1,XAnimTree *param_2,uint param_3,float param_4,float param_5,float param_6)
+          (DObj *obj,XAnimTree *pXAnimTree,uint animIndex,float time,float weight,float lerpRate)
 
 {
   float fVar1;
   
-  fVar1 = XAnimGetWeight(param_2,0,XANIM_SUBTREE_DEFAULT,param_3);
-  XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,param_3,
-                     (1.0 - param_6) * fVar1 + param_6 * param_5,0.0,0.0,0,0,0,DEFAULT,
+  fVar1 = XAnimGetWeight(pXAnimTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,
+                     (1.0 - lerpRate) * fVar1 + lerpRate * weight,0.0,0.0,0,0,0,DEFAULT,
                      (XModelNameMap *)0x0);
   return;
 }
@@ -1371,119 +1373,119 @@ BG_AnimationState_UpdateAimAnim_5Point
 
 void __cdecl
 BG_AnimationState_UpdateAimSet_5Point
-          (AnimsetState *param_1,entityState_t *param_2,XAnimTree *param_3,
-          characterAnimState_t *param_4)
+          (AnimsetState *animAimSet,entityState_t *es,XAnimTree *pAnimTree,
+          characterAnimState_t *charAnimState)
 
 {
   bool bVar1;
   scr_string_t sVar2;
-  BgStatic *pBVar3;
-  DObj *pDVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  float fVar8;
+  BgStatic *bgStatic;
+  DObj *obj;
+  ulonglong uVar3;
+  uint uVar4;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar8 [64];
   float fVar9;
-  undefined1 auVar10 [64];
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
   AnimsetState *local_res10;
-  ulonglong uVar7;
+  ulonglong uVar5;
   
   BG_CheckThread();
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x2fc,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_4 == (characterAnimState_t *)0x0) {
+  if (charAnimState == (characterAnimState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,"(charAnimState)","%s");
   }
-  pBVar3 = BgStatic::GetActiveStatics();
-  pDVar4 = BG_GetDObj(pBVar3,(int)param_2->number);
-  if (pDVar4 == (DObj *)0x0) {
+  bgStatic = BgStatic::GetActiveStatics();
+  obj = BG_GetDObj(bgStatic,(int)es->number);
+  if (obj == (DObj *)0x0) {
     return;
   }
-  if (param_1->numAnimAliases != 5) {
+  if (animAimSet->numAnimAliases != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x305,
                        ASSERT_TYPE_ASSERT,"(animAimSet->numAnimAliases == 5)","%s");
   }
-  if (param_2->eType == ET_AGENT_CORPSE) {
+  if (es->eType == ET_AGENT_CORPSE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x308,
                        ASSERT_TYPE_ASSERT,"(es->eType != ET_AGENT_CORPSE)","%s");
   }
-  fVar8 = BG_AnimationMP_UnpackPitch((param_2->lerp).u.player.waistPitchPacked);
-  fVar11 = -0.022222223;
-  fVar12 = 0.022222223;
-  auVar10 = ZEXT1264(ZEXT812(0));
-  if (0.0 <= fVar8) {
-    fVar14 = 0.0;
-    fVar9 = 0.0;
-    if (fVar8 <= 0.0) goto LAB_140fa36f6;
-    fVar8 = fVar8 * 0.022222223;
+  fVar6 = BG_AnimationMP_UnpackPitch((es->lerp).u.player.waistPitchPacked);
+  fVar9 = -0.022222223;
+  fVar10 = 0.022222223;
+  auVar8 = ZEXT1264(ZEXT812(0));
+  if (0.0 <= fVar6) {
+    fVar12 = 0.0;
+    fVar7 = 0.0;
+    if (fVar6 <= 0.0) goto LAB_140fa36f6;
+    fVar6 = fVar6 * 0.022222223;
   }
   else {
-    fVar9 = fVar8 * -0.022222223;
+    fVar7 = fVar6 * -0.022222223;
 LAB_140fa36f6:
-    fVar14 = fVar9;
-    fVar8 = 0.0;
+    fVar12 = fVar7;
+    fVar6 = 0.0;
   }
-  fVar9 = BG_AnimationMP_UnpackPitch((param_2->lerp).u.player.torsoPitchPacked);
-  if (auVar10._0_4_ <= fVar9) {
-    fVar13 = 0.0;
+  fVar7 = BG_AnimationMP_UnpackPitch((es->lerp).u.player.torsoPitchPacked);
+  if (auVar8._0_4_ <= fVar7) {
     fVar11 = 0.0;
-    if (auVar10._0_4_ < fVar9) {
-      fVar9 = fVar9 * fVar12;
+    fVar9 = 0.0;
+    if (auVar8._0_4_ < fVar7) {
+      fVar7 = fVar7 * fVar10;
       goto LAB_140fa3720;
     }
   }
   else {
-    fVar11 = fVar9 * fVar11;
+    fVar9 = fVar7 * fVar9;
   }
-  fVar13 = fVar11;
-  fVar9 = 0.0;
+  fVar11 = fVar9;
+  fVar7 = 0.0;
 LAB_140fa3720:
-  uVar5 = 0;
+  uVar3 = 0;
   local_res10 = (AnimsetState *)0x0;
-  sVar2 = BG_AnimationState_GetAnimsetName(param_2);
+  sVar2 = BG_AnimationState_GetAnimsetName(es);
   bVar1 = BG_Animset_GetStateInfoByName(sVar2,scr_const.knobs,&local_res10,(int *)0x0);
-  fVar11 = auVar10._0_4_;
+  fVar9 = auVar8._0_4_;
   if ((bVar1) && (local_res10->numAnimAliases != 0)) {
-    fVar12 = 0.2;
-    uVar7 = uVar5;
+    fVar10 = 0.2;
+    uVar5 = uVar3;
     do {
-      sVar2 = local_res10->animAliases[uVar7].name;
-      fVar11 = fVar8;
-      if ((((sVar2 == scr_const.aim_2) || (fVar11 = fVar14, sVar2 == scr_const.aim_8)) ||
-          (fVar11 = fVar9, sVar2 == scr_const.aim_4)) || (fVar11 = fVar13, sVar2 == scr_const.aim_6)
-         ) {
+      sVar2 = local_res10->animAliases[uVar5].name;
+      fVar9 = fVar6;
+      if ((((sVar2 == scr_const.aim_2) || (fVar9 = fVar12, sVar2 == scr_const.aim_8)) ||
+          (fVar9 = fVar7, sVar2 == scr_const.aim_4)) || (fVar9 = fVar11, sVar2 == scr_const.aim_6))
+      {
         BG_AnimationState_UpdateAimAnim_5Point
-                  (pDVar4,param_3,
-                   (uint)((local_res10->animAliases[uVar7].anims)->anim).field0_0x0._s_0.index,
-                   auVar10._0_4_,fVar11,fVar12);
+                  (obj,pAnimTree,
+                   (uint)((local_res10->animAliases[uVar5].anims)->anim).field0_0x0._s_0.index,
+                   auVar8._0_4_,fVar9,fVar10);
       }
-      fVar11 = auVar10._0_4_;
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < local_res10->numAnimAliases);
+      fVar9 = auVar8._0_4_;
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < local_res10->numAnimAliases);
   }
-  if (param_1->numAnimAliases != 0) {
+  if (animAimSet->numAnimAliases != 0) {
     do {
-      if (param_1->animAliases[uVar5].name == scr_const.aim_5) {
+      if (animAimSet->animAliases[uVar3].name == scr_const.aim_5) {
         XAnimSetCompleteGoalWeight
-                  (pDVar4,0,XANIM_SUBTREE_DEFAULT,
-                   (uint)((param_1->animAliases[uVar5].anims)->anim).field0_0x0._s_0.index,1.0,
-                   fVar11,fVar11,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+                  (obj,0,XANIM_SUBTREE_DEFAULT,
+                   (uint)((animAimSet->animAliases[uVar3].anims)->anim).field0_0x0._s_0.index,1.0,
+                   fVar9,fVar9,0,0,0,DEFAULT,(XModelNameMap *)0x0);
         return;
       }
-      uVar6 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar6;
-    } while (uVar6 < param_1->numAnimAliases);
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < animAimSet->numAnimAliases);
   }
   return;
 }
@@ -1515,134 +1517,134 @@ LAB_140fa3720:
 
 void __cdecl
 BG_AnimationState_UpdateAimSet_9Point
-          (AnimsetState *param_1,entityState_t *param_2,XAnimTree *param_3,
-          characterAnimState_t *param_4)
+          (AnimsetState *animAimSet,entityState_t *es,XAnimTree *pAnimTree,
+          characterAnimState_t *charAnimState)
 
 {
-  scr_string_t sVar1;
-  BgStatic *pBVar2;
-  DObj *pDVar3;
-  AnimsetAlias *pAVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  float fVar7;
-  float fVar8;
+  scr_string_t stringValue;
+  BgStatic *bgStatic;
+  DObj *obj;
+  AnimsetAlias *pAVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  float fVar4;
+  float fAimFactor8;
+  undefined1 auVar5 [64];
+  undefined1 auVar6 [16];
+  undefined1 auVar8 [16];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
   undefined1 auStackY_108 [32];
   aimAnimValues_t local_c8;
   ulonglong local_88;
-  undefined1 auVar11 [64];
+  undefined1 auVar7 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
   BG_CheckThread();
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x369,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_4 == (characterAnimState_t *)0x0) {
+  if (charAnimState == (characterAnimState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x36a,
                        ASSERT_TYPE_ASSERT,"(charAnimState)","%s");
   }
-  pBVar2 = BgStatic::GetActiveStatics();
-  pDVar3 = BG_GetDObj(pBVar2,(int)param_2->number);
-  if ((pDVar3 != (DObj *)0x0) && (param_4->animAimRoot != 0)) {
-    if (param_1->numAnimAliases != 8) {
+  bgStatic = BgStatic::GetActiveStatics();
+  obj = BG_GetDObj(bgStatic,(int)es->number);
+  if ((obj != (DObj *)0x0) && (charAnimState->animAimRoot != 0)) {
+    if (animAimSet->numAnimAliases != 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x375,
                          ASSERT_TYPE_ASSERT,"(animAimSet->numAnimAliases == 8)","%s");
     }
-    if (param_2->eType == ET_AGENT_CORPSE) {
+    if (es->eType == ET_AGENT_CORPSE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x378,
                          ASSERT_TYPE_ASSERT,"(es->eType != ET_AGENT_CORPSE)","%s");
     }
-    fVar7 = BG_AnimationMP_UnpackPitch((param_2->lerp).u.player.torsoPitchPacked);
-    auVar9 = ZEXT464(0x3f800000);
-    fVar8 = 0.0;
-    if (0.0 <= fVar7) {
-      auVar10 = vminss_avx(ZEXT416((uint)(fVar7 * 0.014285714)),auVar9._0_16_);
-      auVar12._0_12_ = ZEXT812(0);
-      auVar12._12_4_ = 0;
+    fVar4 = BG_AnimationMP_UnpackPitch((es->lerp).u.player.torsoPitchPacked);
+    auVar5 = ZEXT464(0x3f800000);
+    fAimFactor8 = 0.0;
+    if (0.0 <= fVar4) {
+      auVar6 = vminss_avx(ZEXT416((uint)(fVar4 * 0.014285714)),auVar5._0_16_);
+      auVar8._0_12_ = ZEXT812(0);
+      auVar8._12_4_ = 0;
     }
     else {
-      auVar12 = vminss_avx(ZEXT416((uint)(fVar7 * -0.014285714)),auVar9._0_16_);
-      auVar10._0_12_ = ZEXT812(0);
-      auVar10._12_4_ = 0;
+      auVar8 = vminss_avx(ZEXT416((uint)(fVar4 * -0.014285714)),auVar5._0_16_);
+      auVar6._0_12_ = ZEXT812(0);
+      auVar6._12_4_ = 0;
     }
-    auVar13 = ZEXT1664(auVar12);
-    auVar11 = ZEXT1664(auVar10);
-    fVar7 = BG_AnimationMP_UnpackPitch((param_2->lerp).u.player.waistPitchPacked);
-    if (fVar8 <= fVar7) {
-      auVar12 = vminss_avx(ZEXT416((uint)(fVar7 * 0.014285714)),auVar9._0_16_);
-      fVar7 = auVar12._0_4_;
+    auVar9 = ZEXT1664(auVar8);
+    auVar7 = ZEXT1664(auVar6);
+    fVar4 = BG_AnimationMP_UnpackPitch((es->lerp).u.player.waistPitchPacked);
+    if (fAimFactor8 <= fVar4) {
+      auVar8 = vminss_avx(ZEXT416((uint)(fVar4 * 0.014285714)),auVar5._0_16_);
+      fVar4 = auVar8._0_4_;
     }
     else {
-      auVar12 = vminss_avx(ZEXT416((uint)(fVar7 * -0.014285714)),auVar9._0_16_);
-      fVar8 = auVar12._0_4_;
-      fVar7 = 0.0;
+      auVar8 = vminss_avx(ZEXT416((uint)(fVar4 * -0.014285714)),auVar5._0_16_);
+      fAimFactor8 = auVar8._0_4_;
+      fVar4 = 0.0;
     }
-    BG_CalculateAimAnimValues(&local_c8,fVar7,auVar11._0_4_,auVar13._0_4_,fVar8);
-    uVar6 = 0;
-    if (param_1->numAnimAliases != 0) {
-      fVar7 = 0.2;
+    BG_CalculateAimAnimValues(&local_c8,fVar4,auVar7._0_4_,auVar9._0_4_,fAimFactor8);
+    uVar3 = 0;
+    if (animAimSet->numAnimAliases != 0) {
+      fVar4 = 0.2;
       do {
-        pAVar4 = param_1->animAliases + uVar6;
-        sVar1 = pAVar4->name;
-        if (sVar1 == scr_const.aim_1) {
+        pAVar1 = animAimSet->animAliases + uVar3;
+        stringValue = pAVar1->name;
+        if (stringValue == scr_const.aim_1) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime1,local_c8.fStrength1,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime1
+                     ,local_c8.fStrength1,fVar4);
         }
-        else if (sVar1 == scr_const.aim_2) {
+        else if (stringValue == scr_const.aim_2) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime2,local_c8.fStrength2,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime2
+                     ,local_c8.fStrength2,fVar4);
         }
-        else if (sVar1 == scr_const.aim_3) {
+        else if (stringValue == scr_const.aim_3) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime3,local_c8.fStrength3,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime3
+                     ,local_c8.fStrength3,fVar4);
         }
-        else if (sVar1 == scr_const.aim_4) {
+        else if (stringValue == scr_const.aim_4) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime4,local_c8.fStrength4,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime4
+                     ,local_c8.fStrength4,fVar4);
         }
-        else if (sVar1 == scr_const.aim_6) {
+        else if (stringValue == scr_const.aim_6) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime6,local_c8.fStrength6,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime6
+                     ,local_c8.fStrength6,fVar4);
         }
-        else if (sVar1 == scr_const.aim_7) {
+        else if (stringValue == scr_const.aim_7) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime7,local_c8.fStrength7,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime7
+                     ,local_c8.fStrength7,fVar4);
         }
-        else if (sVar1 == scr_const.aim_8) {
+        else if (stringValue == scr_const.aim_8) {
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime8,local_c8.fStrength8,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime8
+                     ,local_c8.fStrength8,fVar4);
         }
         else {
-          if (sVar1 != scr_const.aim_9) {
-            SL_ConvertToString(param_1->name);
-            SL_ConvertToString(sVar1);
+          if (stringValue != scr_const.aim_9) {
+            SL_ConvertToString(animAimSet->name);
+            SL_ConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x3a9
                                ,ASSERT_TYPE_ASSERT,"","unexpected alias %s in aim set %s");
           }
           BG_AnimationState_UpdateAimAnim
-                    (pDVar3,param_3,(uint)(pAVar4->anims->anim).field0_0x0._s_0.index,
-                     local_c8.fTime9,local_c8.fStrength9,fVar7);
+                    (obj,pAnimTree,(uint)(pAVar1->anims->anim).field0_0x0._s_0.index,local_c8.fTime9
+                     ,local_c8.fStrength9,fVar4);
         }
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-      } while (uVar5 < param_1->numAnimAliases);
+        uVar2 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar2;
+      } while (uVar2 < animAimSet->numAnimAliases);
     }
   }
   return;
@@ -1660,61 +1662,60 @@ BG_AnimationState_UpdateAimSet_9Point
 
 void __cdecl
 BG_AnimationState_Update
-          (entityState_t *param_1,characterAnimState_t *param_2,XAnimTree *param_3,int *param_4,
-          int param_5)
+          (entityState_t *es,characterAnimState_t *charAnimState,XAnimTree *pTree,int *pTreeDirty,
+          int flags)
 
 {
   uint uVar1;
   scr_string_t sVar2;
-  AnimsetState *pAVar3;
+  AnimsetState *animAimSet;
   
-  if (param_3 != (XAnimTree *)0x0) {
-    if (param_1 == (entityState_t *)0x0) {
+  if (pTree != (XAnimTree *)0x0) {
+    if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x3d2,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if (param_2 == (characterAnimState_t *)0x0) {
+    if (charAnimState == (characterAnimState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x3d3,
                          ASSERT_TYPE_ASSERT,"(charAnimState)","%s");
     }
-    if (param_1 == (entityState_t *)0x0) {
+    if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x3b4,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if (param_2 == (characterAnimState_t *)0x0) {
+    if (charAnimState == (characterAnimState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x3b5,
                          ASSERT_TYPE_ASSERT,"(charState)","%s");
     }
-    if (((((param_5 & 2U) != 0) ||
-         (uVar1 = (param_1->animInfo).field1_0x4.animData,
-         ((ushort)(uVar1 >> 0x12) & 0x3f) != param_2->animClass)) ||
-        (((ushort)(uVar1 >> 1) & 0x3ff) != param_2->animState)) ||
-       (((((ushort)(uVar1 >> 0xb) & 0x7f) != param_2->animEntry ||
-         ((param_1->animInfo).animTime != param_2->animTime)) ||
-        ((sVar2 = BG_AnimationState_GetAnimsetName(param_1), sVar2 != 0 && (param_3->children == 0))
-        )))) {
-      BG_AnimationState_ApplyState(param_1,param_2,param_4,param_5);
+    if (((((flags & 2U) != 0) ||
+         (uVar1 = (es->animInfo).field1_0x4.animData,
+         ((ushort)(uVar1 >> 0x12) & 0x3f) != charAnimState->animClass)) ||
+        (((ushort)(uVar1 >> 1) & 0x3ff) != charAnimState->animState)) ||
+       (((((ushort)(uVar1 >> 0xb) & 0x7f) != charAnimState->animEntry ||
+         ((es->animInfo).animTime != charAnimState->animTime)) ||
+        ((sVar2 = BG_AnimationState_GetAnimsetName(es), sVar2 != 0 && (pTree->children == 0)))))) {
+      BG_AnimationState_ApplyState(es,charAnimState,pTreeDirty,flags);
     }
-    if (1 < (ushort)(param_1->eType - ET_AGENT_CORPSE)) {
-      sVar2 = BG_AnimationState_GetAnimsetName(param_1);
-      pAVar3 = BG_AnimationState_GetAimSet(sVar2,param_1);
-      if (pAVar3 != (AnimsetState *)0x0) {
-        if (pAVar3->numAnimAliases == 8) {
-          BG_AnimationState_UpdateAimSet_9Point(pAVar3,param_1,param_3,param_2);
+    if (1 < (ushort)(es->eType - ET_AGENT_CORPSE)) {
+      sVar2 = BG_AnimationState_GetAnimsetName(es);
+      animAimSet = BG_AnimationState_GetAimSet(sVar2,es);
+      if (animAimSet != (AnimsetState *)0x0) {
+        if (animAimSet->numAnimAliases == 8) {
+          BG_AnimationState_UpdateAimSet_9Point(animAimSet,es,pTree,charAnimState);
         }
         else {
-          if (pAVar3->numAnimAliases != 5) {
+          if (animAimSet->numAnimAliases != 5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x3ed
                                ,ASSERT_TYPE_ASSERT,
                                "(animAimSet->numAnimAliases == 5 || animAimSet->numAnimAliases == 8)"
                                ,"%s");
           }
-          BG_AnimationState_UpdateAimSet_5Point(pAVar3,param_1,param_3,param_2);
+          BG_AnimationState_UpdateAimSet_5Point(animAimSet,es,pTree,charAnimState);
         }
       }
     }
@@ -1740,12 +1741,12 @@ BG_AnimationState_Update
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_AnimationState_Update(entityState_t *param_1,characterInfo_t *param_2,int param_3)
+void __cdecl BG_AnimationState_Update(entityState_t *es,characterInfo_t *characterInfo,int flags)
 
 {
   BG_AnimationState_Update
-            (param_1,&(param_2->field173_0x39bc).characterAnim,param_2->pXAnimTree,
-             &param_2->animTreeDirty,param_3);
+            (es,&(characterInfo->field173_0x39bc).characterAnim,characterInfo->pXAnimTree,
+             &characterInfo->animTreeDirty,flags);
   return;
 }
 
@@ -1759,17 +1760,17 @@ void __cdecl BG_AnimationState_Update(entityState_t *param_1,characterInfo_t *pa
 
 void __cdecl
 BG_AnimationState_MinimalUpdate
-          (entityState_t *param_1,characterAnimState_t *param_2,XAnimTree *param_3,int *param_4,
-          int param_5)
+          (entityState_t *es,characterAnimState_t *charAnimState,XAnimTree *pTree,int *pTreeDirty,
+          int flags)
 
 {
-  if (param_4 != (int *)0x0) {
-    *param_4 = 0;
+  if (pTreeDirty != (int *)0x0) {
+    *pTreeDirty = 0;
   }
-  param_2->animClass = (ushort)((param_1->animInfo).field1_0x4.animData >> 0x12) & 0x3f;
-  param_2->animState = (ushort)((param_1->animInfo).field1_0x4.animData >> 1) & 0x3ff;
-  param_2->animEntry = (ushort)((param_1->animInfo).field1_0x4.animData >> 0xb) & 0x7f;
-  param_2->animTime = (param_1->animInfo).animTime;
+  charAnimState->animClass = (ushort)((es->animInfo).field1_0x4.animData >> 0x12) & 0x3f;
+  charAnimState->animState = (ushort)((es->animInfo).field1_0x4.animData >> 1) & 0x3ff;
+  charAnimState->animEntry = (ushort)((es->animInfo).field1_0x4.animData >> 0xb) & 0x7f;
+  charAnimState->animTime = (es->animInfo).animTime;
   return;
 }
 
@@ -1791,26 +1792,26 @@ BG_AnimationState_MinimalUpdate
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl BG_AnimationState_Reset(entityState_t *param_1,characterInfo_t *param_2)
+void __cdecl BG_AnimationState_Reset(entityState_t *es,characterInfo_t *characterInfo)
 
 {
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x40f,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x410,
                        ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  if (param_2->usingAnimState == 0) {
+  if (characterInfo->usingAnimState == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"(characterInfo->usingAnimState)","%s");
   }
   BG_AnimationState_ApplyState
-            (param_1,&(param_2->field173_0x39bc).characterAnim,&param_2->animTreeDirty,0xd);
+            (es,&(characterInfo->field173_0x39bc).characterAnim,&characterInfo->animTreeDirty,0xd);
   return;
 }
 
@@ -1820,26 +1821,26 @@ void __cdecl BG_AnimationState_Reset(entityState_t *param_1,characterInfo_t *par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl BG_AnimationState_GetState(entityState_t *param_1,int *param_2,int *param_3)
+void __cdecl BG_AnimationState_GetState(entityState_t *es,int *animState,int *animEntry)
 
 {
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (animState == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"(animState)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (animEntry == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x41e,
                        ASSERT_TYPE_ASSERT,"(animEntry)","%s");
   }
-  *param_2 = (param_1->animInfo).field1_0x4.animData >> 1 & 0x3ff;
-  *param_3 = (param_1->animInfo).field1_0x4.animData >> 0xb & 0x7f;
+  *animState = (es->animInfo).field1_0x4.animData >> 1 & 0x3ff;
+  *animEntry = (es->animInfo).field1_0x4.animData >> 0xb & 0x7f;
   return;
 }
 
@@ -1849,13 +1850,13 @@ void __cdecl BG_AnimationState_GetState(entityState_t *param_1,int *param_2,int 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-scr_string_t __cdecl BG_AnimationState_GetStateName(entityState_t *param_1,int param_2)
+scr_string_t __cdecl BG_AnimationState_GetStateName(entityState_t *es,int stateIndex)
 
 {
   scr_string_t sVar1;
   
-  sVar1 = BG_AnimationState_GetAnimsetName(param_1);
-  sVar1 = BG_Animset_GetStateNameFromIndex(sVar1,param_2);
+  sVar1 = BG_AnimationState_GetAnimsetName(es);
+  sVar1 = BG_Animset_GetStateNameFromIndex(sVar1,stateIndex);
   return sVar1;
 }
 
@@ -1865,34 +1866,34 @@ scr_string_t __cdecl BG_AnimationState_GetStateName(entityState_t *param_1,int p
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl BG_AnimationState_SetState(int param_1,int param_2,entityState_t *param_3)
+void __cdecl BG_AnimationState_SetState(int animState,int animEntry,entityState_t *es)
 
 {
   animInfo_t_u_4 *paVar1;
-  scr_string_t sVar2;
-  uint uVar3;
+  scr_string_t animsetName;
+  uint uVar2;
   
-  if (param_3 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x436,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)animState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x437,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animState ) < (unsigned)( (1 << 10) )",
                        "animState doesn\'t index MAX_ANIM_STATE_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x7f < (uint)param_2) {
+  if (0x7f < (uint)animEntry) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animEntry ) < (unsigned)( (1 << 7) )",
                        "animEntry doesn\'t index MAX_ANIM_ENTRY_COUNT\n\t%i not in [0, %i)");
   }
-  sVar2 = BG_AnimationState_GetAnimsetName(param_3);
-  uVar3 = BG_Animset_GetNumStates(sVar2);
-  if (uVar3 <= (uint)param_1) {
-    BG_Animset_GetNumStates(sVar2);
+  animsetName = BG_AnimationState_GetAnimsetName(es);
+  uVar2 = BG_Animset_GetNumStates(animsetName);
+  if (uVar2 <= (uint)animState) {
+    BG_Animset_GetNumStates(animsetName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x43c,
                        ASSERT_TYPE_ASSERT,
@@ -1901,9 +1902,9 @@ void __cdecl BG_AnimationState_SetState(int param_1,int param_2,entityState_t *p
                        "animState doesn\'t index BG_Animset_GetNumStates( animsetName )\n\t%i not in [0, %i)"
                       );
   }
-  uVar3 = BG_Animset_GetNumEntriesForStateIndex(sVar2,param_1);
-  if (uVar3 <= (uint)param_2) {
-    BG_Animset_GetNumEntriesForStateIndex(sVar2,param_1);
+  uVar2 = BG_Animset_GetNumEntriesForStateIndex(animsetName,animState);
+  if (uVar2 <= (uint)animEntry) {
+    BG_Animset_GetNumEntriesForStateIndex(animsetName,animState);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,
@@ -1912,10 +1913,10 @@ void __cdecl BG_AnimationState_SetState(int param_1,int param_2,entityState_t *p
                        "animEntry doesn\'t index BG_Animset_GetNumEntriesForStateIndex( animsetName, animState )\n\t%i not in [0, %i)"
                       );
   }
-  paVar1 = &(param_3->animInfo).field1_0x4;
+  paVar1 = &(es->animInfo).field1_0x4;
   paVar1->animData = paVar1->animData & 0xfffc0001;
-  paVar1 = &(param_3->animInfo).field1_0x4;
-  paVar1->animData = paVar1->animData | ((param_2 & 0x7fU) << 10 | param_1 & 0x3ffU) * 2;
+  paVar1 = &(es->animInfo).field1_0x4;
+  paVar1->animData = paVar1->animData | ((animEntry & 0x7fU) << 10 | animState & 0x3ffU) * 2;
   return;
 }
 
@@ -1926,13 +1927,13 @@ void __cdecl BG_AnimationState_SetState(int param_1,int param_2,entityState_t *p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-XAnim_s * __cdecl BG_AnimationState_GetAnims(scr_string_t param_1)
+XAnim_s * __cdecl BG_AnimationState_GetAnims(scr_string_t animsetName)
 
 {
   bool bVar1;
   BgStatic *pBVar2;
   longlong lVar3;
-  char *pcVar4;
+  char *name;
   uint local_res10 [6];
   
   BG_CheckThread();
@@ -1943,8 +1944,8 @@ XAnim_s * __cdecl BG_AnimationState_GetAnims(scr_string_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x453,
                        ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  pcVar4 = SL_ConvertToString(param_1);
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMSET,pcVar4,local_res10);
+  name = SL_ConvertToString(animsetName);
+  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMSET,name,local_res10);
   if (bVar1) {
     if (0x3f < local_res10[0]) {
                     /* WARNING: Subroutine does not return */
@@ -1965,7 +1966,7 @@ XAnim_s * __cdecl BG_AnimationState_GetAnims(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XAnim_s * __cdecl BG_AnimationState_GetAnims(entityState_t *param_1)
+XAnim_s * __cdecl BG_AnimationState_GetAnims(entityState_t *es)
 
 {
   uint uVar1;
@@ -1973,7 +1974,7 @@ XAnim_s * __cdecl BG_AnimationState_GetAnims(entityState_t *param_1)
   longlong lVar3;
   
   BG_CheckThread();
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
@@ -1985,7 +1986,7 @@ XAnim_s * __cdecl BG_AnimationState_GetAnims(entityState_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x46f,
                        ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  uVar1 = (param_1->animInfo).field1_0x4.animData;
+  uVar1 = (es->animInfo).field1_0x4.animData;
   if ((uVar1 & 1) != 0) {
     return *(XAnim_s **)(lVar3 + 0x4648 + (ulonglong)(uVar1 >> 0x12 & 0x3f) * 8);
   }
@@ -1997,22 +1998,22 @@ XAnim_s * __cdecl BG_AnimationState_GetAnims(entityState_t *param_1)
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-AnimationController __cdecl BG_AnimationState_GetControllerByIndex(int param_1)
+AnimationController __cdecl BG_AnimationState_GetControllerByIndex(int animsetIndex)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  AnimationController AVar3;
+  scr_string_t animsetName;
+  AnimationController AVar2;
   char *local_res10 [3];
   
-  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_ANIMSET,param_1,local_res10);
+  bVar1 = NetConstStrings_GetNameFromIndex(NETCONSTSTRINGTYPE_ANIMSET,animsetIndex,local_res10);
   if (bVar1) {
-    sVar2 = SL_FindString(local_res10[0]);
-    AVar3 = BG_Animset_GetAnimController(sVar2);
-    return AVar3;
+    animsetName = SL_FindString(local_res10[0]);
+    AVar2 = BG_Animset_GetAnimController(animsetName);
+    return AVar2;
   }
-  AVar3 = BG_Animset_GetAnimController(0);
-  return AVar3;
+  AVar2 = BG_Animset_GetAnimController(0);
+  return AVar2;
 }
 
 
@@ -2021,15 +2022,15 @@ AnimationController __cdecl BG_AnimationState_GetControllerByIndex(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-AnimationController __cdecl BG_AnimationState_GetController(entityState_t *param_1)
+AnimationController __cdecl BG_AnimationState_GetController(entityState_t *es)
 
 {
-  scr_string_t sVar1;
-  AnimationController AVar2;
+  scr_string_t animsetName;
+  AnimationController AVar1;
   
-  sVar1 = BG_AnimationState_GetAnimsetName(param_1);
-  AVar2 = BG_Animset_GetAnimController(sVar1);
-  return AVar2;
+  animsetName = BG_AnimationState_GetAnimsetName(es);
+  AVar1 = BG_Animset_GetAnimController(animsetName);
+  return AVar1;
 }
 
 
@@ -2052,56 +2053,56 @@ AnimationController __cdecl BG_AnimationState_GetController(entityState_t *param
 
 int __cdecl
 BG_AnimationState_UpdateControllers
-          (entityState_t *param_1,characterInfo_t *param_2,clientControllers_t *param_3)
+          (entityState_t *es,characterInfo_t *characterInfo,clientControllers_t *control)
 
 {
-  scr_string_t sVar1;
-  AnimationController AVar2;
+  scr_string_t animsetName;
+  AnimationController AVar1;
   
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x4a8,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
   }
-  if (param_3 == (clientControllers_t *)0x0) {
+  if (control == (clientControllers_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x4aa,
                        ASSERT_TYPE_ASSERT,"(control)","%s");
   }
-  sVar1 = BG_AnimationState_GetAnimsetName(param_1);
-  AVar2 = BG_Animset_GetAnimController(sVar1);
-  if (AVar2 == ANIMCTRL_PLAYER) {
-    BG_Player_DoControllersInternal(param_1,param_2,param_3);
+  animsetName = BG_AnimationState_GetAnimsetName(es);
+  AVar1 = BG_Animset_GetAnimController(animsetName);
+  if (AVar1 == ANIMCTRL_PLAYER) {
+    BG_Player_DoControllersInternal(es,characterInfo,control);
   }
   else {
-    if (AVar2 != ANIMCTRL_DOG) {
+    if (AVar1 != ANIMCTRL_DOG) {
       return 0;
     }
-    if (param_2 == (characterInfo_t *)0x0) {
+    if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x498,
                          ASSERT_TYPE_ASSERT,"(characterInfo)","%s");
     }
-    if (param_3 == (clientControllers_t *)0x0) {
+    if (control == (clientControllers_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x499,
                          ASSERT_TYPE_ASSERT,"(control)","%s");
     }
-    (param_3->tag_origin_angles).v[0] = param_2->fTorsoPitch;
-    *(undefined8 *)((longlong)&param_3->tag_origin_angles + 4) = 0;
-    *(undefined8 *)&param_3->tag_origin_offset = 0;
-    (param_3->tag_origin_offset).v[2] = 0.0;
-    *(undefined8 *)param_3->angles = 0;
-    *(undefined8 *)((longlong)param_3->angles + 8) = 0;
-    *(undefined8 *)((longlong)param_3->angles + 0x10) = 0;
-    *(undefined8 *)(param_3->angles + 2) = 0;
-    *(undefined8 *)((longlong)param_3->angles + 0x20) = 0;
-    *(undefined8 *)((longlong)param_3->angles + 0x28) = 0;
+    (control->tag_origin_angles).v[0] = characterInfo->fTorsoPitch;
+    *(undefined8 *)((longlong)&control->tag_origin_angles + 4) = 0;
+    *(undefined8 *)&control->tag_origin_offset = 0;
+    (control->tag_origin_offset).v[2] = 0.0;
+    *(undefined8 *)control->angles = 0;
+    *(undefined8 *)((longlong)control->angles + 8) = 0;
+    *(undefined8 *)((longlong)control->angles + 0x10) = 0;
+    *(undefined8 *)(control->angles + 2) = 0;
+    *(undefined8 *)((longlong)control->angles + 0x20) = 0;
+    *(undefined8 *)((longlong)control->angles + 0x28) = 0;
   }
   return 1;
 }
@@ -2127,14 +2128,14 @@ BG_AnimationState_UpdateControllers
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __cdecl
-BG_AnimationState_LerpControllers(entityState_t *param_1,characterInfo_t *param_2,int param_3)
+BG_AnimationState_LerpControllers(entityState_t *es,characterInfo_t *characterInfo,int frametime)
 
 {
   int iVar1;
-  vec3_t *pvVar2;
-  longlong lVar3;
-  float fVar4;
-  float fVar5;
+  vec3_t *angles_goal;
+  longlong lVar2;
+  float maxAngleChange;
+  float fVar3;
   undefined1 auStack_e8 [32];
   vec3_t local_c8 [4];
   vec3_t local_98;
@@ -2143,24 +2144,25 @@ BG_AnimationState_LerpControllers(entityState_t *param_1,characterInfo_t *param_
   
   local_48 = __security_cookie ^ (ulonglong)auStack_e8;
   iVar1 = BG_AnimationState_UpdateControllers
-                    (param_1,param_2,(clientControllers_t *)&local_c8[0]._s_1);
+                    (es,characterInfo,(clientControllers_t *)&local_c8[0]._s_1);
   if (iVar1 == 0) {
     iVar1 = 0;
   }
   else {
-    lVar3 = 4;
-    fVar5 = (float)param_3;
-    fVar4 = fVar5 * 0.36;
-    pvVar2 = local_c8;
+    lVar2 = 4;
+    fVar3 = (float)frametime;
+    maxAngleChange = fVar3 * 0.36;
+    angles_goal = local_c8;
     do {
-      BG_LerpAngles(pvVar2,fVar4,
-                    (vec3_t *)((longlong)param_2 + (0xafc - (longlong)local_c8) + (longlong)pvVar2))
-      ;
-      pvVar2 = pvVar2 + 1;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
-    BG_LerpAngles(&local_98,fVar4,&(param_2->control).tag_origin_angles);
-    BG_LerpOffset(local_8c,fVar5 * 0.1,&(param_2->control).tag_origin_offset);
+      BG_LerpAngles(angles_goal,maxAngleChange,
+                    (vec3_t *)
+                    ((longlong)characterInfo + (0xafc - (longlong)local_c8) + (longlong)angles_goal)
+                   );
+      angles_goal = angles_goal + 1;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    BG_LerpAngles(&local_98,maxAngleChange,&(characterInfo->control).tag_origin_angles);
+    BG_LerpOffset(local_8c,fVar3 * 0.1,&(characterInfo->control).tag_origin_offset);
     iVar1 = 1;
   }
   return iVar1;
@@ -2186,52 +2188,51 @@ BG_AnimationState_LerpControllers(entityState_t *param_1,characterInfo_t *param_
 
 void __cdecl
 BG_AnimationState_SetPlayerInfo
-          (AnimationController param_1,DObj *param_2,clientControllers_t *param_3,
-          CEntPlayerInfo *param_4)
+          (AnimationController animCtrl,DObj *obj,clientControllers_t *control,CEntPlayerInfo *info)
 
 {
   uchar *puVar1;
   longlong lVar2;
-  uchar *puVar3;
-  undefined8 *puVar4;
+  uchar *inOutIndex;
+  undefined8 *puVar3;
   int local_res8 [2];
   
-  if (param_3 == (clientControllers_t *)0x0) {
+  if (control == (clientControllers_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x4df,
                        ASSERT_TYPE_ASSERT,"(control)","%s");
   }
-  if (param_4 == (CEntPlayerInfo *)0x0) {
+  if (info == (CEntPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x4e0,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  param_4->animCtrl = (uchar)param_1;
-  param_4->control = param_3;
-  if (param_1 != (param_1 & 0xff)) {
+  info->animCtrl = (uchar)animCtrl;
+  info->control = control;
+  if (animCtrl != (animCtrl & 0xff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animstate.cpp",0x4e5,
                        ASSERT_TYPE_ASSERT,"(animCtrl == static_cast<int>( info->animCtrl ))","%s");
   }
-  puVar1 = param_4->tag;
-  if (param_4->animCtrl == '\x01') {
-    puVar4 = (undefined8 *)&controller_names;
+  puVar1 = info->tag;
+  if (info->animCtrl == '\x01') {
+    puVar3 = (undefined8 *)&controller_names;
     lVar2 = 4;
-    puVar3 = puVar1;
+    inOutIndex = puVar1;
     do {
       *puVar1 = 0xfe;
-      DObjGetBoneIndexInternal(param_2,*(scr_string_t *)*puVar4,puVar3,local_res8);
-      puVar3 = puVar3 + 1;
+      DObjGetBoneIndexInternal(obj,*(scr_string_t *)*puVar3,inOutIndex,local_res8);
+      inOutIndex = inOutIndex + 1;
       puVar1 = puVar1 + 1;
-      puVar4 = puVar4 + 1;
+      puVar3 = puVar3 + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
   else {
     *puVar1 = 0xfe;
-    param_4->tag[1] = 0xfe;
-    param_4->tag[2] = 0xfe;
-    param_4->tag[3] = 0xfe;
+    info->tag[1] = 0xfe;
+    info->tag[2] = 0xfe;
+    info->tag[3] = 0xfe;
   }
   return;
 }
@@ -2254,16 +2255,15 @@ BG_AnimationState_SetPlayerInfo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl
-BG_AnimationState_DoControllers(CEntPlayerInfo *param_1,DObj *param_2,DObjPartBits *param_3)
+void __cdecl BG_AnimationState_DoControllers(CEntPlayerInfo *info,DObj *obj,DObjPartBits *partBits)
 
 {
-  if (param_1->animCtrl == '\x01') {
-    BG_Pose_DoPlayerControllers(param_1,param_2,param_3);
+  if (info->animCtrl == '\x01') {
+    BG_Pose_DoPlayerControllers(info,obj,partBits);
     return;
   }
-  if (param_1->animCtrl == '\x02') {
-    BG_Pose_DoDogControllers(param_1,param_2,param_3);
+  if (info->animCtrl == '\x02') {
+    BG_Pose_DoDogControllers(info,obj,partBits);
     return;
   }
   return;

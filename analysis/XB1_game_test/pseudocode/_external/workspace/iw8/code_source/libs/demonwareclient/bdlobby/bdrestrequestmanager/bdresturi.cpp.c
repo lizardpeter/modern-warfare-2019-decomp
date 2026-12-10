@@ -4,14 +4,14 @@
 
 bool __thiscall
 bdRESTURI::formatPath<bdRESTURI::bdNonEncodedString>
-          (bdRESTURI *this,char *param_1,bdNonEncodedString *param_2)
+          (bdRESTURI *this,char *formatString,bdNonEncodedString *arg0)
 
 {
   bool bVar1;
   bdDummyArg local_res20 [8];
   
   bVar1 = formatPath<bdRESTURI::bdNonEncodedString,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-                    (this,param_1,param_2,local_res20,local_res20,local_res20,local_res20);
+                    (this,formatString,arg0,local_res20,local_res20,local_res20,local_res20);
   return bVar1;
 }
 
@@ -44,14 +44,14 @@ bdRESTURI * __thiscall bdRESTURI::bdRESTURI(bdRESTURI *this)
 
 // 1436AF3B0  formatPath  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:24)
 
-bool __thiscall bdRESTURI::formatPath(bdRESTURI *this,char *param_1)
+bool __thiscall bdRESTURI::formatPath(bdRESTURI *this,char *formatString)
 
 {
   bool bVar1;
   bdDummyArg local_res10 [8];
   bdNonEncodedString local_res18 [2];
   
-  local_res18[0].m_str = param_1;
+  local_res18[0].m_str = formatString;
   bVar1 = formatPath<bdRESTURI::bdNonEncodedString,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
                     (this,"{}",local_res18,local_res10,local_res10,local_res10,local_res10);
   return bVar1;
@@ -63,7 +63,7 @@ bool __thiscall bdRESTURI::formatPath(bdRESTURI *this,char *param_1)
 bool __thiscall bdRESTURI::buildURIString(bdRESTURI *this)
 
 {
-  char *_Buf;
+  char *dst;
   char cVar1;
   bool bVar2;
   ulong64 uVar3;
@@ -83,9 +83,9 @@ bool __thiscall bdRESTURI::buildURIString(bdRESTURI *this)
                  "buildURIString called on an invalid bdRESTURI object.");
     return this->m_isOK;
   }
-  _Buf = this->m_uri;
+  dst = this->m_uri;
   this->m_length = 0;
-  uVar3 = bdStrlcpy(_Buf,this->m_path,0x1000);
+  uVar3 = bdStrlcpy(dst,this->m_path,0x1000);
   if ((uint)uVar3 < 0x1000) {
     this->m_length = (uint)uVar3;
     cVar1 = this->m_isOK;
@@ -111,7 +111,7 @@ bool __thiscall bdRESTURI::buildURIString(bdRESTURI *this)
         }
         this->m_length = this->m_length + 1;
         if ((this->m_isOK == false) ||
-           (bVar2 = appendStringEncoded(pbVar9->m_key,_Buf,&this->m_length,0x1000), !bVar2))
+           (bVar2 = appendStringEncoded(pbVar9->m_key,dst,&this->m_length,0x1000), !bVar2))
         goto LAB_1436aed92;
         this->m_isOK = true;
         if (0xfff < this->m_length + 1) goto LAB_1436aed92;
@@ -144,10 +144,10 @@ LAB_1436aed92:
             uVar8 = 0;
           }
           else {
-            pvVar4 = memchr(_Buf,0,0x1000);
+            pvVar4 = memchr(dst,0,0x1000);
             lVar6 = 0x1000;
             if (pvVar4 != (void *)0x0) {
-              lVar6 = (longlong)pvVar4 - (longlong)_Buf;
+              lVar6 = (longlong)pvVar4 - (longlong)dst;
             }
             if (lVar6 + 1U < 0x1001) {
               pvVar4 = memchr(pcVar11,0,uVar8);
@@ -156,15 +156,15 @@ LAB_1436aed92:
                 uVar7 = (longlong)pvVar4 - (longlong)pcVar11;
               }
               if (uVar7 + 1 <= uVar8) {
-                bdHandleAssert(_Buf != (char *)0x0,"s != BD_NULL",
+                bdHandleAssert(dst != (char *)0x0,"s != BD_NULL",
                                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                                ,"bdStrlen",0x110,"null ptr in bdStrlen");
                 uVar8 = 0xffffffffffffffff;
                 do {
                   uVar8 = uVar8 + 1;
-                } while (_Buf[uVar8] != '\0');
+                } while (dst[uVar8] != '\0');
                 if (uVar8 < uVar5) {
-                  uVar3 = bdStrlcpy(_Buf + uVar8,pcVar11,(uVar5 + 1) - uVar8);
+                  uVar3 = bdStrlcpy(dst + uVar8,pcVar11,(uVar5 + 1) - uVar8);
                 }
                 else {
                   bdHandleAssert(pcVar11 != (char *)0x0,"s != BD_NULL",
@@ -201,7 +201,7 @@ LAB_1436af021:
       }
       else if (pbVar9->encodingToPerform == BD_ENCODE) {
         if ((cVar1 == '\0') ||
-           (bVar2 = appendStringEncoded(pbVar9->m_value,_Buf,&this->m_length,0x1000), !bVar2)) {
+           (bVar2 = appendStringEncoded(pbVar9->m_value,dst,&this->m_length,0x1000), !bVar2)) {
           bVar2 = false;
           this->m_isOK = false;
         }
@@ -226,7 +226,7 @@ LAB_1436af021:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
                  ,"bdRESTURI::buildURIString",0x6d,
                  "Failed to append queries to URI request. Space left is [%u].");
-    *_Buf = '\0';
+    *dst = '\0';
     this->m_length = 0;
   }
   return this->m_isOK;
@@ -238,8 +238,8 @@ LAB_1436af021:
 bool __thiscall
 bdRESTURI::
 formatPath<bdRESTURI::bdNonEncodedString,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,bdNonEncodedString *param_2,bdDummyArg *param_3,
-          bdDummyArg *param_4,bdDummyArg *param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,bdNonEncodedString *arg0,bdDummyArg *arg1,
+          bdDummyArg *arg2,bdDummyArg *arg3,bdDummyArg *arg4)
 
 {
   char cVar1;
@@ -249,10 +249,10 @@ formatPath<bdRESTURI::bdNonEncodedString,bdRESTURI::bdDummyArg,bdRESTURI::bdDumm
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10[0] = param_1;
+  local_res10[0] = formatString;
   appendNextBlock(this,local_res10);
   cVar2 = this->m_isOK;
-  pcVar3 = param_2->m_str;
+  pcVar3 = arg0->m_str;
   if ((bool)cVar2 != false) {
     do {
       if (*pcVar3 == '\0') break;
@@ -318,8 +318,7 @@ formatPath<bdRESTURI::bdNonEncodedString,bdRESTURI::bdDummyArg,bdRESTURI::bdDumm
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall
-bdRESTURI::formatInteger<signed_char>(bdRESTURI *this,schar param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<signed_char>(bdRESTURI *this,schar in,char *fmt)
 
 {
   bool bVar1;
@@ -329,7 +328,7 @@ bdRESTURI::formatInteger<signed_char>(bdRESTURI *this,schar param_1,char *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -352,8 +351,7 @@ bdRESTURI::formatInteger<signed_char>(bdRESTURI *this,schar param_1,char *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall
-bdRESTURI::formatInteger<unsigned_char>(bdRESTURI *this,uchar param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<unsigned_char>(bdRESTURI *this,uchar in,char *fmt)
 
 {
   bool bVar1;
@@ -363,7 +361,7 @@ bdRESTURI::formatInteger<unsigned_char>(bdRESTURI *this,uchar param_1,char *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -386,7 +384,7 @@ bdRESTURI::formatInteger<unsigned_char>(bdRESTURI *this,uchar param_1,char *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::formatInteger<short>(bdRESTURI *this,short param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<short>(bdRESTURI *this,short in,char *fmt)
 
 {
   bool bVar1;
@@ -396,7 +394,7 @@ bdRESTURI * __thiscall bdRESTURI::formatInteger<short>(bdRESTURI *this,short par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -419,8 +417,7 @@ bdRESTURI * __thiscall bdRESTURI::formatInteger<short>(bdRESTURI *this,short par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall
-bdRESTURI::formatInteger<unsigned_short>(bdRESTURI *this,ushort param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<unsigned_short>(bdRESTURI *this,ushort in,char *fmt)
 
 {
   bool bVar1;
@@ -430,7 +427,7 @@ bdRESTURI::formatInteger<unsigned_short>(bdRESTURI *this,ushort param_1,char *pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -453,7 +450,7 @@ bdRESTURI::formatInteger<unsigned_short>(bdRESTURI *this,ushort param_1,char *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::formatInteger<int>(bdRESTURI *this,int param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<int>(bdRESTURI *this,int in,char *fmt)
 
 {
   bool bVar1;
@@ -463,7 +460,7 @@ bdRESTURI * __thiscall bdRESTURI::formatInteger<int>(bdRESTURI *this,int param_1
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -486,8 +483,7 @@ bdRESTURI * __thiscall bdRESTURI::formatInteger<int>(bdRESTURI *this,int param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall
-bdRESTURI::formatInteger<unsigned_int>(bdRESTURI *this,uint param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<unsigned_int>(bdRESTURI *this,uint in,char *fmt)
 
 {
   bool bVar1;
@@ -497,7 +493,7 @@ bdRESTURI::formatInteger<unsigned_int>(bdRESTURI *this,uint param_1,char *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -520,8 +516,7 @@ bdRESTURI::formatInteger<unsigned_int>(bdRESTURI *this,uint param_1,char *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall
-bdRESTURI::formatInteger<__int64>(bdRESTURI *this,long64 param_1,char *param_2)
+bdRESTURI * __thiscall bdRESTURI::formatInteger<__int64>(bdRESTURI *this,long64 in,char *fmt)
 
 {
   bool bVar1;
@@ -531,7 +526,7 @@ bdRESTURI::formatInteger<__int64>(bdRESTURI *this,long64 param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -555,7 +550,7 @@ bdRESTURI::formatInteger<__int64>(bdRESTURI *this,long64 param_1,char *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bdRESTURI * __thiscall
-bdRESTURI::formatInteger<unsigned___int64>(bdRESTURI *this,ulong64 param_1,char *param_2)
+bdRESTURI::formatInteger<unsigned___int64>(bdRESTURI *this,ulong64 in,char *fmt)
 
 {
   bool bVar1;
@@ -565,7 +560,7 @@ bdRESTURI::formatInteger<unsigned___int64>(bdRESTURI *this,ulong64 param_1,char 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar2 = bdSnprintf(local_58,0x40,param_2);
+  uVar2 = bdSnprintf(local_58,0x40,fmt);
   if ((this->m_isOK == false) || (0x3f < uVar2)) {
     bVar1 = false;
   }
@@ -620,12 +615,12 @@ void __thiscall bdRESTURI::reset(bdRESTURI *this)
 
 // 1436AF420  isCharUnreserved  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:145)
 
-bool __cdecl bdRESTURI::isCharUnreserved(char param_1)
+bool __cdecl bdRESTURI::isCharUnreserved(char c)
 
 {
-  if ((((0x32 < (byte)(param_1 - 0x2dU)) ||
-       ((0x43ffffff01ffbU >> ((longlong)(char)(param_1 - 0x2dU) & 0x3fU) & 1) == 0)) &&
-      (0x19 < (byte)(param_1 + 0x9fU))) && (param_1 != '~')) {
+  if ((((0x32 < (byte)(c - 0x2dU)) ||
+       ((0x43ffffff01ffbU >> ((longlong)(char)(c - 0x2dU) & 0x3fU) & 1) == 0)) &&
+      (0x19 < (byte)(c + 0x9fU))) && (c != '~')) {
     return false;
   }
   return true;
@@ -634,7 +629,7 @@ bool __cdecl bdRESTURI::isCharUnreserved(char param_1)
 
 // 1436AF470  percentEncode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:153)
 
-void __cdecl bdRESTURI::percentEncode(char param_1,char *param_2)
+void __cdecl bdRESTURI::percentEncode(char c,char *dst)
 
 {
   char local_res8;
@@ -642,16 +637,16 @@ void __cdecl bdRESTURI::percentEncode(char param_1,char *param_2)
   char local_resa;
   
   bdSnprintf(&local_res8,4,"%%%02X");
-  *param_2 = local_res8;
-  param_2[1] = local_res9;
-  param_2[2] = local_resa;
+  *dst = local_res8;
+  dst[1] = local_res9;
+  dst[2] = local_resa;
   return;
 }
 
 
 // 1436AEA70  appendStringEncoded  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:162)
 
-bool __cdecl bdRESTURI::appendStringEncoded(char *param_1,char *param_2,uint *param_3,uint param_4)
+bool __cdecl bdRESTURI::appendStringEncoded(char *in,char *dst,uint *dstLength,uint maxDstLength)
 
 {
   byte bVar1;
@@ -662,43 +657,43 @@ bool __cdecl bdRESTURI::appendStringEncoded(char *param_1,char *param_2,uint *pa
   
 LAB_1436aea9e:
   do {
-    bVar1 = *param_1;
+    bVar1 = *in;
     if (bVar1 == 0) {
-      if (*param_3 < param_4) {
-        param_2[*param_3] = '\0';
+      if (*dstLength < maxDstLength) {
+        dst[*dstLength] = '\0';
       }
       return true;
     }
     if (((((byte)(bVar1 - 0x2d) < 0x33) &&
          ((0x43ffffff01ffbU >> ((ulonglong)(bVar1 - 0x2d) & 0x3f) & 1) != 0)) ||
         ((byte)(bVar1 + 0x9f) < 0x1a)) || (bVar1 == 0x7e)) {
-      uVar2 = *param_3;
-      if (uVar2 + 1 < param_4) {
-        param_2[uVar2] = bVar1;
-        *param_3 = *param_3 + 1;
-        param_1 = param_1 + 1;
+      uVar2 = *dstLength;
+      if (uVar2 + 1 < maxDstLength) {
+        dst[uVar2] = bVar1;
+        *dstLength = *dstLength + 1;
+        in = in + 1;
         goto LAB_1436aea9e;
       }
     }
     else {
-      uVar2 = *param_3;
+      uVar2 = *dstLength;
     }
-    if (param_4 <= uVar2 + 3) {
+    if (maxDstLength <= uVar2 + 3) {
       return false;
     }
     bdSnprintf(&local_28,4,"%%%02X");
-    param_2[uVar2] = local_28;
-    param_2[(ulonglong)uVar2 + 1] = local_27;
-    param_2[(ulonglong)uVar2 + 2] = local_26;
-    *param_3 = *param_3 + 3;
-    param_1 = param_1 + 1;
+    dst[uVar2] = local_28;
+    dst[(ulonglong)uVar2 + 1] = local_27;
+    dst[(ulonglong)uVar2 + 2] = local_26;
+    *dstLength = *dstLength + 3;
+    in = in + 1;
   } while( true );
 }
 
 
 // 1436AE9A0  appendNextBlock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:191)
 
-void __thiscall bdRESTURI::appendNextBlock(bdRESTURI *this,char **param_1)
+void __thiscall bdRESTURI::appendNextBlock(bdRESTURI *this,char **in)
 
 {
   char cVar1;
@@ -712,16 +707,16 @@ LAB_1436aea20:
         if (this->m_isOK == false) {
           return;
         }
-        cVar2 = **param_1;
+        cVar2 = **in;
         if (cVar2 == '\0') break;
-        *param_1 = *param_1 + 1;
+        *in = *in + 1;
         if (cVar2 == '}') {
           return;
         }
       }
       return;
     }
-    cVar1 = **param_1;
+    cVar1 = **in;
     if ((cVar1 == '\0') || (cVar1 == '{')) {
       if ((cVar2 != '\0') && (this->m_pathLength < 0x1000)) {
         this->m_path[this->m_pathLength] = '\0';
@@ -729,7 +724,7 @@ LAB_1436aea20:
       goto LAB_1436aea20;
     }
     if (this->m_pathLength + 1 < 0x1000) {
-      *param_1 = *param_1 + 1;
+      *in = *in + 1;
       this->m_path[this->m_pathLength] = cVar1;
       this->m_pathLength = this->m_pathLength + 1;
       cVar2 = this->m_isOK;
@@ -744,17 +739,17 @@ LAB_1436aea20:
 
 // 1436AEB90  appendStringNonEncoded  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:213)
 
-bdRESTURI * __thiscall bdRESTURI::appendStringNonEncoded(bdRESTURI *this,char *param_1)
+bdRESTURI * __thiscall bdRESTURI::appendStringNonEncoded(bdRESTURI *this,char *in)
 
 {
   char cVar1;
   
   cVar1 = this->m_isOK;
   if ((bool)cVar1 != false) {
-    while (*param_1 != '\0') {
+    while (*in != '\0') {
       if (this->m_pathLength + 1 < 0x1000) {
-        this->m_path[this->m_pathLength] = *param_1;
-        param_1 = param_1 + 1;
+        this->m_path[this->m_pathLength] = *in;
+        in = in + 1;
         this->m_pathLength = this->m_pathLength + 1;
         cVar1 = this->m_isOK;
       }
@@ -776,14 +771,14 @@ bdRESTURI * __thiscall bdRESTURI::appendStringNonEncoded(bdRESTURI *this,char *p
 
 // 1436AD850  operator<<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:235)
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,bdNonEncodedString *param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,bdNonEncodedString *in)
 
 {
   char cVar1;
   char *pcVar2;
   
   cVar1 = this->m_isOK;
-  pcVar2 = param_1->m_str;
+  pcVar2 = in->m_str;
   if ((bool)cVar1 != false) {
     while (*pcVar2 != '\0') {
       if (this->m_pathLength + 1 < 0x1000) {
@@ -810,7 +805,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,bdNonEncodedString 
 
 // 1436AD840  operator<<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:240)
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,bdDummyArg *param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,bdDummyArg *__formal)
 
 {
   return this;
@@ -819,13 +814,13 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,bdDummyArg *param_1
 
 // 1436ADDE0  operator<<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:245)
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char *param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char *in)
 
 {
   bool bVar1;
   
   if (this->m_isOK != false) {
-    bVar1 = appendStringEncoded(param_1,this->m_path,&this->m_pathLength,0x1000);
+    bVar1 = appendStringEncoded(in,this->m_path,&this->m_pathLength,0x1000);
     if (bVar1) {
       this->m_isOK = true;
       return this;
@@ -838,7 +833,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char *param_1)
 
 // 1436AD9A0  operator<<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:251)
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char in)
 
 {
   bool bVar1;
@@ -846,7 +841,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char param_1)
   
   local_res10[1] = 0;
   if (this->m_isOK != false) {
-    local_res10[0] = param_1;
+    local_res10[0] = in;
     bVar1 = appendStringEncoded(local_res10,this->m_path,&this->m_pathLength,0x1000);
     if (bVar1) {
       this->m_isOK = true;
@@ -863,7 +858,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,char param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,uchar param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,uchar in)
 
 {
   bool bVar1;
@@ -896,7 +891,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,uchar param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,schar param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,schar in)
 
 {
   bool bVar1;
@@ -929,7 +924,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,schar param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,ushort param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,ushort in)
 
 {
   bool bVar1;
@@ -962,7 +957,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,ushort param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,short param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,short in)
 
 {
   bool bVar1;
@@ -995,7 +990,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,short param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,uint param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,uint in)
 
 {
   bool bVar1;
@@ -1028,7 +1023,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,int param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,int in)
 
 {
   bool bVar1;
@@ -1061,7 +1056,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,ulong64 param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,ulong64 in)
 
 {
   bool bVar1;
@@ -1094,7 +1089,7 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,ulong64 param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,long64 param_1)
+bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,long64 in)
 
 {
   bool bVar1;
@@ -1125,7 +1120,8 @@ bdRESTURI * __thiscall bdRESTURI::operator<<(bdRESTURI *this,long64 param_1)
 // 1436ADFD0  addQueryParam  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:298)
 
 bool __thiscall
-bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,char *param_2,bdRESTURIEncodingType param_3)
+bdRESTURI::addQueryParam
+          (bdRESTURI *this,char *key,char *value,bdRESTURIEncodingType encodingToPerform)
 
 {
   bdURIParam *pbVar1;
@@ -1134,9 +1130,9 @@ bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,char *param_2,bdRESTURIEn
   void *pvVar4;
   ulong64 uVar5;
   ulong64 uVar6;
-  ulonglong uVar7;
-  char cVar8;
-  ulonglong uVar9;
+  ulonglong size;
+  char cVar7;
+  ulonglong uVar8;
   
   if (this->m_isOK == false) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
@@ -1152,12 +1148,12 @@ bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,char *param_2,bdRESTURIEn
                  "Failed to add new query parameter. Too many parameters in use. Max is [%d]");
     this->m_isOK = false;
   }
-  if (param_1 == (char *)0x0) {
+  if (key == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
                  ,"bdRESTURI::addQueryParam",0x137,
                  "Failed to add new query parameter. Key must not be null.");
-    uVar9 = 0;
+    uVar8 = 0;
     this->m_isOK = false;
 LAB_1436ae112:
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
@@ -1168,67 +1164,67 @@ LAB_1436ae14a:
     this->m_isOK = false;
   }
   else {
-    pvVar4 = memchr(param_1,0,0x40);
-    uVar9 = 0x40;
+    pvVar4 = memchr(key,0,0x40);
+    uVar8 = 0x40;
     if (pvVar4 != (void *)0x0) {
-      uVar9 = (longlong)pvVar4 - (longlong)param_1;
+      uVar8 = (longlong)pvVar4 - (longlong)key;
     }
-    if (0x3f < uVar9) {
+    if (0x3f < uVar8) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
                    ,"bdRESTURI::addQueryParam",0x141,
                    "Failed to add new query parameter. Key [%s] too long. Max length is %d");
       goto LAB_1436ae14a;
     }
-    if (uVar9 == 0) goto LAB_1436ae112;
+    if (uVar8 == 0) goto LAB_1436ae112;
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
                  ,"bdRESTURI::addQueryParam",0x14c,
                  "Failed to add new query parameter for key [%s]. Value must not be NULL");
     this->m_isOK = false;
-    cVar8 = '\0';
-    param_2 = "";
+    cVar7 = '\0';
+    value = "";
   }
   else {
-    cVar8 = this->m_isOK;
+    cVar7 = this->m_isOK;
   }
-  pvVar4 = memchr(param_2,0,0x1001);
+  pvVar4 = memchr(value,0,0x1001);
   if (pvVar4 == (void *)0x0) {
     uVar6 = 0x1001;
   }
   else {
-    uVar6 = (longlong)pvVar4 - (longlong)param_2;
+    uVar6 = (longlong)pvVar4 - (longlong)value;
     if (uVar6 < 0x1001) goto LAB_1436ae227;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
                ,"bdRESTURI::addQueryParam",0x156,
                "Failed to add new query parameter. Value for key [%s] too long. Max length is %d");
-  cVar8 = '\0';
+  cVar7 = '\0';
   this->m_isOK = false;
 LAB_1436ae227:
-  uVar7 = (longlong)this + (0x1310 - (longlong)this->m_paramDataEnd);
-  if (uVar7 < uVar9 + 2 + uVar6) {
+  size = (longlong)this + (0x1310 - (longlong)this->m_paramDataEnd);
+  if (size < uVar8 + 2 + uVar6) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
                  ,"bdRESTURI::addQueryParam",0x162,
                  "Failed to add new query parameter. Not enough remaining space for key/value. Required: %d - Remaining: %d - Max: %d"
                 );
-    cVar8 = '\0';
+    cVar7 = '\0';
     this->m_isOK = false;
   }
-  if (cVar8 != '\0') {
+  if (cVar7 != '\0') {
     pbVar1 = this->m_params + this->m_paramCount;
     this->m_paramCount = this->m_paramCount + 1;
-    uVar5 = bdStrlcpy(this->m_paramDataEnd,param_1,uVar7);
-    this->m_isOK = uVar5 == uVar9;
+    uVar5 = bdStrlcpy(this->m_paramDataEnd,key,size);
+    this->m_isOK = uVar5 == uVar8;
     pbVar1->m_key = this->m_paramDataEnd;
     pcVar2 = this->m_paramDataEnd;
-    this->m_paramDataEnd = pcVar2 + uVar9 + 1;
+    this->m_paramDataEnd = pcVar2 + uVar8 + 1;
     if ((this->m_isOK == false) ||
-       (uVar5 = bdStrlcpy(pcVar2 + uVar9 + 1,param_2,(uVar7 - uVar9) - 1), uVar5 != uVar6)) {
+       (uVar5 = bdStrlcpy(pcVar2 + uVar8 + 1,value,(size - uVar8) - 1), uVar5 != uVar6)) {
       bVar3 = false;
     }
     else {
@@ -1237,7 +1233,7 @@ LAB_1436ae227:
     this->m_isOK = bVar3;
     pbVar1->m_value = this->m_paramDataEnd;
     this->m_paramDataEnd = this->m_paramDataEnd + uVar6 + 1;
-    pbVar1->encodingToPerform = param_3;
+    pbVar1->encodingToPerform = encodingToPerform;
     if (this->m_isOK == false) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdRESTURI",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresturi.cpp"
@@ -1251,27 +1247,27 @@ LAB_1436ae227:
 
 // 1436AE4E0  addQueryParam  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:388)
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,char *param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,char *value)
 
 {
   bool bVar1;
   
-  bVar1 = addQueryParam(this,param_1,param_2,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,value,BD_ENCODE);
   return bVar1;
 }
 
 
 // 1436AE580  addQueryParam  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresturi.cpp:393)
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,char param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,char value)
 
 {
   bool bVar1;
   char local_res18 [16];
   
   local_res18[1] = 0;
-  local_res18[0] = param_2;
-  bVar1 = addQueryParam(this,param_1,local_res18,BD_ENCODE);
+  local_res18[0] = value;
+  bVar1 = addQueryParam(this,key,local_res18,BD_ENCODE);
   return bVar1;
 }
 
@@ -1281,7 +1277,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,char para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,uchar param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,uchar value)
 
 {
   bool bVar1;
@@ -1291,7 +1287,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,uchar par
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%hhu");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1301,7 +1297,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,uchar par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,schar param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,schar value)
 
 {
   bool bVar1;
@@ -1311,7 +1307,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,schar par
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%hhi");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1321,7 +1317,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,schar par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,ushort param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,ushort value)
 
 {
   bool bVar1;
@@ -1331,7 +1327,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,ushort pa
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%hu");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1341,7 +1337,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,ushort pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,short param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,short value)
 
 {
   bool bVar1;
@@ -1351,7 +1347,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,short par
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%hi");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1361,7 +1357,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,short par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,uint param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,uint value)
 
 {
   bool bVar1;
@@ -1371,7 +1367,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,uint para
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%u");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1381,7 +1377,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,uint para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,int param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,int value)
 
 {
   bool bVar1;
@@ -1391,7 +1387,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,int param
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%i");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1401,7 +1397,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,int param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,ulong64 param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,ulong64 value)
 
 {
   bool bVar1;
@@ -1411,7 +1407,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,ulong64 p
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%I64u");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1421,7 +1417,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,ulong64 p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,long64 param_2)
+bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *key,long64 value)
 
 {
   bool bVar1;
@@ -1431,7 +1427,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,long64 pa
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
   bdSnprintf(local_58,0x40,"%I64i");
-  bVar1 = addQueryParam(this,param_1,local_58,BD_ENCODE);
+  bVar1 = addQueryParam(this,key,local_58,BD_ENCODE);
   return bVar1;
 }
 
@@ -1443,7 +1439,7 @@ bool __thiscall bdRESTURI::addQueryParam(bdRESTURI *this,char *param_1,long64 pa
 
 bool __thiscall
 bdRESTURI::encodeArrayElement
-          (bdRESTURI *this,bdUserAccountID *param_1,char *param_2,uint *param_3,uint param_4)
+          (bdRESTURI *this,bdUserAccountID *accountID,char *dst,uint *dstLength,uint maxDstLength)
 
 {
   bool bVar1;
@@ -1529,10 +1525,10 @@ bdRESTURI::encodeArrayElement
   local_68[0x48] = '\0';
   local_68[0x49] = '\0';
   local_68[0x4a] = 0;
-  local_78 = param_1->m_userID;
+  local_78 = accountID->m_userID;
   iVar2 = bdSnprintf(local_68,0x4b,"%s-%I64u");
-  if ((iVar2 - 1U < 0x4a) && (bVar1 = appendStringEncoded(local_68,param_2,param_3,param_4), bVar1))
-  {
+  if ((iVar2 - 1U < 0x4a) &&
+     (bVar1 = appendStringEncoded(local_68,dst,dstLength,maxDstLength), bVar1)) {
     return true;
   }
   return false;

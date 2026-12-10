@@ -19,7 +19,7 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl CG_TraceGroundWorkers_AddEvent(CgTraceGroundWorkerEvent *param_1)
+bool __cdecl CG_TraceGroundWorkers_AddEvent(CgTraceGroundWorkerEvent *event)
 
 {
   undefined8 uVar1;
@@ -46,26 +46,26 @@ bool __cdecl CG_TraceGroundWorkers_AddEvent(CgTraceGroundWorkerEvent *param_1)
   
   lVar21 = (longlong)s_cgTraceGroundEventWorkersCount;
   if ((uint)s_cgTraceGroundEventWorkersCount < 4) {
-    uVar1 = *(undefined8 *)((longlong)&(param_1->results).trace.position + 4);
-    uVar2 = *(undefined8 *)&(param_1->results).trace.normal;
-    uVar3 = *(undefined8 *)((longlong)&(param_1->results).trace.normal + 8);
+    uVar1 = *(undefined8 *)((longlong)&(event->results).trace.position + 4);
+    uVar2 = *(undefined8 *)&(event->results).trace.normal;
+    uVar3 = *(undefined8 *)((longlong)&(event->results).trace.normal + 8);
     *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].results.trace =
-         *(undefined8 *)&(param_1->results).trace;
+         *(undefined8 *)&(event->results).trace;
     *(undefined8 *)((longlong)&s_cgTraceGroundEventWorkers[lVar21].results.trace.position + 4) =
          uVar1;
     *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].results.trace.normal = uVar2;
     *(undefined8 *)((longlong)&s_cgTraceGroundEventWorkers[lVar21].results.trace.normal + 8) = uVar3
     ;
-    TVar5 = (param_1->results).trace.hitType;
-    TVar6 = (param_1->results).trace.hitSubType;
-    uVar7 = (param_1->results).trace.hitId;
-    fVar8 = (param_1->results).trace.fractionForHitType;
-    uVar9 = (param_1->results).trace.modelIndex;
-    uVar10 = *(undefined2 *)&(param_1->results).trace.field_0x36;
-    sVar11 = (param_1->results).trace.partName;
-    uVar12 = (param_1->results).trace.partGroup;
-    TVar13 = (param_1->results).trace.subTypeData;
-    s_cgTraceGroundEventWorkers[lVar21].results.trace.contents = (param_1->results).trace.contents;
+    TVar5 = (event->results).trace.hitType;
+    TVar6 = (event->results).trace.hitSubType;
+    uVar7 = (event->results).trace.hitId;
+    fVar8 = (event->results).trace.fractionForHitType;
+    uVar9 = (event->results).trace.modelIndex;
+    uVar10 = *(undefined2 *)&(event->results).trace.field_0x36;
+    sVar11 = (event->results).trace.partName;
+    uVar12 = (event->results).trace.partGroup;
+    TVar13 = (event->results).trace.subTypeData;
+    s_cgTraceGroundEventWorkers[lVar21].results.trace.contents = (event->results).trace.contents;
     s_cgTraceGroundEventWorkers[lVar21].results.trace.hitType = TVar5;
     s_cgTraceGroundEventWorkers[lVar21].results.trace.hitSubType = TVar6;
     s_cgTraceGroundEventWorkers[lVar21].results.trace.hitId = uVar7;
@@ -77,16 +77,16 @@ bool __cdecl CG_TraceGroundWorkers_AddEvent(CgTraceGroundWorkerEvent *param_1)
     (pCVar4->results).trace.partName = sVar11;
     (pCVar4->results).trace.partGroup = uVar12;
     (pCVar4->results).trace.subTypeData = TVar13;
-    bVar14 = (param_1->results).trace.startsolid;
-    bVar15 = (param_1->results).trace.walkable;
-    bVar16 = (param_1->results).trace.getPenetration;
-    bVar17 = (param_1->results).trace.removePitchAndRollRotations;
-    uVar18 = *(undefined3 *)&(param_1->results).trace.field_0x45;
-    fVar8 = (param_1->results).trace.closestPointsPenetration;
-    cVar19 = (param_1->results).trace.surfaceIndex;
-    uVar20 = *(undefined3 *)&(param_1->results).trace.field_0x4d;
+    bVar14 = (event->results).trace.startsolid;
+    bVar15 = (event->results).trace.walkable;
+    bVar16 = (event->results).trace.getPenetration;
+    bVar17 = (event->results).trace.removePitchAndRollRotations;
+    uVar18 = *(undefined3 *)&(event->results).trace.field_0x45;
+    fVar8 = (event->results).trace.closestPointsPenetration;
+    cVar19 = (event->results).trace.surfaceIndex;
+    uVar20 = *(undefined3 *)&(event->results).trace.field_0x4d;
     pCVar4 = s_cgTraceGroundEventWorkers + lVar21;
-    (pCVar4->results).trace.allsolid = (param_1->results).trace.allsolid;
+    (pCVar4->results).trace.allsolid = (event->results).trace.allsolid;
     (pCVar4->results).trace.startsolid = bVar14;
     (pCVar4->results).trace.walkable = bVar15;
     (pCVar4->results).trace.getPenetration = bVar16;
@@ -97,25 +97,25 @@ bool __cdecl CG_TraceGroundWorkers_AddEvent(CgTraceGroundWorkerEvent *param_1)
     (pCVar4->results).trace.surfaceIndex = cVar19;
     *(undefined3 *)&(pCVar4->results).trace.field_0x4d = uVar20;
     s_cgTraceGroundEventWorkers[lVar21].results.trace.debugHitName =
-         (param_1->results).trace.debugHitName;
+         (event->results).trace.debugHitName;
     s_cgTraceGroundEventWorkersCount = s_cgTraceGroundEventWorkersCount + 1;
-    s_cgTraceGroundEventWorkers[lVar21].results.state = (param_1->results).state;
+    s_cgTraceGroundEventWorkers[lVar21].results.state = (event->results).state;
     *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].results.start =
-         *(undefined8 *)&(param_1->results).start;
-    s_cgTraceGroundEventWorkers[lVar21].results.start.v[2] = (param_1->results).start.v[2];
+         *(undefined8 *)&(event->results).start;
+    s_cgTraceGroundEventWorkers[lVar21].results.start.v[2] = (event->results).start.v[2];
     *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].results.end =
-         *(undefined8 *)&(param_1->results).end;
-    s_cgTraceGroundEventWorkers[lVar21].results.end.v[2] = (param_1->results).end.v[2];
-    s_cgTraceGroundEventWorkers[lVar21].source = param_1->source;
-    s_cgTraceGroundEventWorkers[lVar21].entNum = param_1->entNum;
-    s_cgTraceGroundEventWorkers[lVar21].isLeft = param_1->isLeft;
-    s_cgTraceGroundEventWorkers[lVar21].footstepFlags = param_1->footstepFlags;
-    *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].start = *(undefined8 *)&param_1->start;
-    s_cgTraceGroundEventWorkers[lVar21].start.v[2] = (param_1->start).v[2];
-    *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].end = *(undefined8 *)&param_1->end;
-    s_cgTraceGroundEventWorkers[lVar21].end.v[2] = (param_1->end).v[2];
-    s_cgTraceGroundEventWorkers[lVar21].footstepVFX = param_1->footstepVFX;
-    s_cgTraceGroundEventWorkers[lVar21].startTime = param_1->startTime;
+         *(undefined8 *)&(event->results).end;
+    s_cgTraceGroundEventWorkers[lVar21].results.end.v[2] = (event->results).end.v[2];
+    s_cgTraceGroundEventWorkers[lVar21].source = event->source;
+    s_cgTraceGroundEventWorkers[lVar21].entNum = event->entNum;
+    s_cgTraceGroundEventWorkers[lVar21].isLeft = event->isLeft;
+    s_cgTraceGroundEventWorkers[lVar21].footstepFlags = event->footstepFlags;
+    *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].start = *(undefined8 *)&event->start;
+    s_cgTraceGroundEventWorkers[lVar21].start.v[2] = (event->start).v[2];
+    *(undefined8 *)&s_cgTraceGroundEventWorkers[lVar21].end = *(undefined8 *)&event->end;
+    s_cgTraceGroundEventWorkers[lVar21].end.v[2] = (event->end).v[2];
+    s_cgTraceGroundEventWorkers[lVar21].footstepVFX = event->footstepVFX;
+    s_cgTraceGroundEventWorkers[lVar21].startTime = event->startTime;
     return true;
   }
   Com_PrintWarning(1,
@@ -161,7 +161,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_TraceGroundWorkers_StartWorkers(LocalClientNum_t param_1)
+void __cdecl CG_TraceGroundWorkers_StartWorkers(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -190,7 +190,7 @@ void __cdecl CG_TraceGroundWorkers_StartWorkers(LocalClientNum_t param_1)
       local_48.v[2] = *(float *)((longlong)pvVar2 + 8);
       local_48._0_8_ = *(undefined8 *)pvVar2;
       CG_StartWorkerGroundTrace
-                (param_1,(workerTrace_t *)((longlong)pvVar2 + -0x98),&local_38,&local_48,
+                (localClientNum,(workerTrace_t *)((longlong)pvVar2 + -0x98),&local_38,&local_48,
                  (int *)((longlong)pvVar2 + -0x14),1,0x10011,true,true,All,(uchar *)0x0);
       uVar1 = uVar1 + 1;
       pvVar2 = (vec3_t *)((longlong)pvVar2 + 0x100);
@@ -244,38 +244,38 @@ void __cdecl CG_TraceGroundWorkers_WaitForWorkers(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_TraceGroundWorkers_ProcessOutput(LocalClientNum_t param_1)
+void __cdecl CG_TraceGroundWorkers_ProcessOutput(LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
-  uchar uVar2;
-  float fVar3;
-  CgEntitySystem *pCVar4;
-  cg_t *pcVar5;
-  FootstepVFX *pFVar6;
-  float *pfVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
+  uchar surfaceType;
+  float fVar2;
+  CgEntitySystem *pCVar3;
+  cg_t *pcVar4;
+  FootstepVFX *footstepVFX;
+  float *pfVar5;
+  uint uVar6;
+  float fVar7;
+  float fVar8;
   undefined1 auStackY_a8 [32];
   vec3_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
   Sys_ProfBeginNamedEvent(0xff008080,"CG_TraceGroundWorkers_ProcessOutput");
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar5 == (cg_t *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace_ground_workers.cpp",
                        0x42,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  uVar8 = 0;
+  uVar6 = 0;
   if (0 < s_cgTraceGroundEventWorkersCount) {
-    pfVar7 = s_cgTraceGroundEventWorkers[0].results.trace.position.v + 1;
-    fVar9 = 1.0;
-    fVar10 = 2.0;
+    pfVar5 = s_cgTraceGroundEventWorkers[0].results.trace.position.v + 1;
+    fVar7 = 1.0;
+    fVar8 = 2.0;
     do {
-      if (3 < uVar8) {
+      if (3 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace_ground_workers.cpp"
                            ,0x46,ASSERT_TYPE_ASSERT,
@@ -284,20 +284,20 @@ void __cdecl CG_TraceGroundWorkers_ProcessOutput(LocalClientNum_t param_1)
                            "index doesn\'t index ARRAY_COUNT( s_cgTraceGroundEventWorkers )\n\t%i not in [0, %i)"
                           );
       }
-      if (pfVar7[0x14] != 2.8026e-45) {
+      if (pfVar5[0x14] != 2.8026e-45) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace_ground_workers.cpp"
                            ,0x49,ASSERT_TYPE_ASSERT,
                            "(traceGround.results.state == WORKER_TRACE_FINISHED)","%s");
       }
-      if (*(char *)(pfVar7 + 0x1e) == '\0') {
+      if (*(char *)(pfVar5 + 0x1e) == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace_ground_workers.cpp"
                            ,0x4a,ASSERT_TYPE_ASSERT,
                            "(traceGround.source != TraceGroundSource::NONE)","%s");
       }
-      bVar1 = *(byte *)(pfVar7 + 0x1e);
-      fVar3 = pfVar7[0x1f];
+      bVar1 = *(byte *)(pfVar5 + 0x1e);
+      fVar2 = pfVar5[0x1f];
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -305,69 +305,69 @@ void __cdecl CG_TraceGroundWorkers_ProcessOutput(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      pCVar4 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-      if (0x7ff < (uint)fVar3) {
+      pCVar3 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+      if (0x7ff < (uint)fVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if (fVar9 <= pfVar7[-2]) {
+      if (fVar7 <= pfVar5[-2]) {
 LAB_1403ee8b7:
         if ((bVar1 & 1) != 0) {
-          uVar2 = pCVar4->m_entities[(int)fVar3].surfaceType;
-          if (uVar2 == '\0') {
+          surfaceType = pCVar3->m_entities[(int)fVar2].surfaceType;
+          if (surfaceType == '\0') {
             CG_FootstepTracker_SetStatus
-                      (param_1,(int)pfVar7[0x1f],(int)pfVar7[0x2a],REJECT_NO_GROUND);
+                      (localClientNum,(int)pfVar5[0x1f],(int)pfVar5[0x2a],REJECT_NO_GROUND);
           }
           else {
             CG_Event_PlayFootstepSound
-                      (param_1,(int)pfVar7[0x1f],*(bool *)(pfVar7 + 0x20),uVar2,
-                       *(ScriptableFootstepFlag *)((longlong)pfVar7 + 0x81));
+                      (localClientNum,(int)pfVar5[0x1f],*(bool *)(pfVar5 + 0x20),surfaceType,
+                       *(ScriptableFootstepFlag *)((longlong)pfVar5 + 0x81));
           }
         }
       }
       else {
-        local_60.v[0] = fVar10 * pfVar7[2] + ((vec3_t *)(pfVar7 + -1))->v[0];
-        local_60.v[1] = fVar10 * pfVar7[3] + *pfVar7;
-        local_60.v[2] = fVar10 * pfVar7[4] + pfVar7[1];
-        CG_FootstepTracker_SetOrigin(param_1,(int)pfVar7[0x1f],(int)pfVar7[0x2a],&local_60);
+        local_60.v[0] = fVar8 * pfVar5[2] + ((vec3_t *)(pfVar5 + -1))->v[0];
+        local_60.v[1] = fVar8 * pfVar5[3] + *pfVar5;
+        local_60.v[2] = fVar8 * pfVar5[4] + pfVar5[1];
+        CG_FootstepTracker_SetOrigin(localClientNum,(int)pfVar5[0x1f],(int)pfVar5[0x2a],&local_60);
         CG_FootstepTracker_SetStatus
-                  (param_1,(int)pfVar7[0x1f],(int)pfVar7[0x2a],GROUND_TRACE_SUCCESS);
-        if (((uint)pfVar7[0x1e] & 2) != 0) {
-          pcVar5->lastGroundSurfaceType = (int)pfVar7[5] >> 0x13 & 0x3f;
+                  (localClientNum,(int)pfVar5[0x1f],(int)pfVar5[0x2a],GROUND_TRACE_SUCCESS);
+        if (((uint)pfVar5[0x1e] & 2) != 0) {
+          pcVar4->lastGroundSurfaceType = (int)pfVar5[5] >> 0x13 & 0x3f;
         }
-        pCVar4->m_entities[(int)fVar3].surfaceType = (byte)((int)pfVar7[5] >> 0x13) & 0x3f;
+        pCVar3->m_entities[(int)fVar2].surfaceType = (byte)((int)pfVar5[5] >> 0x13) & 0x3f;
         if ((bVar1 & 1) != 0) {
-          pFVar6 = (FootstepVFX *)0x0;
-          if (*(char *)((longlong)pfVar7 + 0x81) < '\0') {
-            pFVar6 = *(FootstepVFX **)(pfVar7 + 0x28);
+          footstepVFX = (FootstepVFX *)0x0;
+          if (*(char *)((longlong)pfVar5 + 0x81) < '\0') {
+            footstepVFX = *(FootstepVFX **)(pfVar5 + 0x28);
           }
           CG_Event_PlayFootstepFX
-                    (param_1,(int)pfVar7[0x1f],*(bool *)(pfVar7 + 0x20),
-                     (byte)((int)pfVar7[5] >> 0x13) & 0x3f,(vec3_t *)(pfVar7 + -1),false,true,pFVar6
-                    );
+                    (localClientNum,(int)pfVar5[0x1f],*(bool *)(pfVar5 + 0x20),
+                     (byte)((int)pfVar5[5] >> 0x13) & 0x3f,(vec3_t *)(pfVar5 + -1),false,true,
+                     footstepVFX);
           goto LAB_1403ee8b7;
         }
       }
-      uVar8 = uVar8 + 1;
-      pfVar7 = pfVar7 + 0x40;
-    } while ((int)uVar8 < s_cgTraceGroundEventWorkersCount);
+      uVar6 = uVar6 + 1;
+      pfVar5 = pfVar5 + 0x40;
+    } while ((int)uVar6 < s_cgTraceGroundEventWorkersCount);
   }
   s_cgTraceGroundEventWorkersCount = 0;
   Sys_ProfEndNamedEvent();

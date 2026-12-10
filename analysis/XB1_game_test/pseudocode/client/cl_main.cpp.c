@@ -5,20 +5,20 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_AddReliableCommand(LocalClientNum_t param_1,char *param_2)
+void __cdecl CL_Main_AddReliableCommand(LocalClientNum_t localClientNum,char *cmd)
 
 {
   bool bVar1;
   ClConnection *pCVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
     if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -26,7 +26,7 @@ void __cdecl CL_Main_AddReliableCommand(LocalClientNum_t param_1,char *param_2)
                          "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                          ,"%s");
     }
-    if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+    if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api_inline.h",0xe,
                          ASSERT_TYPE_ASSERT,"(ClConnection::HasClientConnection( localClientNum ))",
@@ -34,10 +34,10 @@ void __cdecl CL_Main_AddReliableCommand(LocalClientNum_t param_1,char *param_2)
                         );
     }
   }
-  bVar1 = CL_Demo_IsPlayingServer(param_1);
+  bVar1 = CL_Demo_IsPlayingServer(localClientNum);
   if (!bVar1) {
-    pCVar2 = ClConnection::GetClientConnection(param_1);
-    (**(code **)(pCVar2->_padding_ + 0x10))(pCVar2,param_2);
+    pCVar2 = ClConnection::GetClientConnection(localClientNum);
+    (**(code **)(pCVar2->_padding_ + 0x10))(pCVar2,cmd);
   }
   return;
 }
@@ -63,10 +63,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ClConnection * __cdecl ClConnection::GetClientConnection(LocalClientNum_t param_1)
+ClConnection * __cdecl ClConnection::GetClientConnection(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -78,12 +78,12 @@ ClConnection * __cdecl ClConnection::GetClientConnection(LocalClientNum_t param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x62,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType != GameModeType::NONE)","%s");
   }
-  if (ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",99,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  return ms_connections[(int)param_1];
+  return ms_connections[(int)localClientNum];
 }
 
 
@@ -180,22 +180,22 @@ void __thiscall ClStatic::ShutdownClStatic(ClStatic *this)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall ClStatic::SetGameMapName(ClStatic *this,char *param_1)
+void __thiscall ClStatic::SetGameMapName(ClStatic *this,char *mapname)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if ((this->m_activeGameMapName[0] == '\0') || (*param_1 == '\0')) {
+  if ((this->m_activeGameMapName[0] == '\0') || (*mapname == '\0')) {
     Com_Printf(0xe,"ClStatic::SetGameMapName: Setting mapname to \'%s\'\n");
   }
   else {
     Com_PrintWarning(0xe,
                      "ClStatic::SetGameMapName: Overwriting existing mapname \'%s\' with \'%s\'\n");
   }
-  Core_strcpy(this->m_activeGameMapName,0x24,param_1);
+  Core_strcpy(this->m_activeGameMapName,0x24,mapname);
   return;
 }
 
@@ -216,25 +216,25 @@ void __thiscall ClStatic::SetGameMapName(ClStatic *this,char *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall ClStatic::SetActiveGameType(ClStatic *this,char *param_1)
+void __thiscall ClStatic::SetActiveGameType(ClStatic *this,char *gametype)
 
 {
   GameTypeQuick_t GVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(gametype)","%s");
   }
-  if ((this->m_activeGameTypeName[0] == '\0') || (*param_1 == '\0')) {
+  if ((this->m_activeGameTypeName[0] == '\0') || (*gametype == '\0')) {
     Com_Printf(0xe,"ClStatic::SetGameMode: Setting gametype to \'%s\'\n");
   }
   else {
     Com_PrintWarning(0xe,"ClStatic::SetGameMode: Overwriting existing gametype \'%s\' with \'%s\'\n"
                     );
   }
-  Core_strcpy(this->m_activeGameTypeName,0x24,param_1);
-  GVar1 = BG_GetGameTypeQuickForName(param_1);
+  Core_strcpy(this->m_activeGameTypeName,0x24,gametype);
+  GVar1 = BG_GetGameTypeQuickForName(gametype);
   this->m_activeGameTypeQuick = GVar1;
   return;
 }
@@ -302,10 +302,10 @@ bool __thiscall ClStatic::IsBRActiveGameTypeQuick(ClStatic *this)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall ClStatic::SetActiveHardcoreMode(ClStatic *this,bool param_1)
+void __thiscall ClStatic::SetActiveHardcoreMode(ClStatic *this,bool isHardcore)
 
 {
-  this->m_activeGameHardcoreSetting = param_1;
+  this->m_activeGameHardcoreSetting = isHardcore;
   return;
 }
 
@@ -326,16 +326,16 @@ void __thiscall ClStatic::SetActiveHardcoreMode(ClStatic *this,bool param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall ClStatic::SetWeaponMapRuntimeMaxEntries(ClStatic *this,ushort param_1)
+void __thiscall ClStatic::SetWeaponMapRuntimeMaxEntries(ClStatic *this,ushort maxEntries)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < maxEntries) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"( maxEntries ) <= ( BgWeaponMap::MAX_ENTRIES )",
                        "%s <= %s\n\t%u, %u");
   }
-  this->m_weaponMapMaxRuntimeEntries = param_1;
+  this->m_weaponMapMaxRuntimeEntries = maxEntries;
   return;
 }
 
@@ -584,7 +584,7 @@ void __cdecl CL_Main_DevGuiDvar_f(void)
 {
   int iVar1;
   char *pcVar2;
-  dvar_t *pdVar3;
+  dvar_t *dvar;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
@@ -593,14 +593,14 @@ void __cdecl CL_Main_DevGuiDvar_f(void)
     return;
   }
   pcVar2 = Cmd_Argv(2);
-  pdVar3 = Dvar_FindVarByName(pcVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  dvar = Dvar_FindVarByName(pcVar2);
+  if (dvar == (dvar_t *)0x0) {
     Cmd_Argv(2);
     Com_Printf(0xb,"dvar \'%s\' doesn\'t exist\n");
     return;
   }
   pcVar2 = Cmd_Argv(1);
-  DevGui_AddDvar(pcVar2,pdVar3);
+  DevGui_AddDvar(pcVar2,dvar);
   return;
 }
 
@@ -611,8 +611,8 @@ void __cdecl CL_Main_DevGuiCmd_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *command;
+  char *path;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
@@ -620,9 +620,9 @@ void __cdecl CL_Main_DevGuiCmd_f(void)
     Com_Printf(0,"USAGE: %s \"devgui path\" \"command text\"\n");
     return;
   }
-  pcVar2 = Cmd_Argv(2);
-  pcVar3 = Cmd_Argv(1);
-  DevGui_AddCommand(pcVar3,pcVar2);
+  command = Cmd_Argv(2);
+  path = Cmd_Argv(1);
+  DevGui_AddCommand(path,command);
   return;
 }
 
@@ -633,7 +633,7 @@ void __cdecl CL_Main_DevGuiOpen_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *path;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 2) {
@@ -641,8 +641,8 @@ void __cdecl CL_Main_DevGuiOpen_f(void)
     Com_Printf(0,"USAGE: %s \"devgui path\"\n");
     return;
   }
-  pcVar2 = Cmd_Argv(1);
-  DevGui_OpenMenu(pcVar2);
+  path = Cmd_Argv(1);
+  DevGui_OpenMenu(path);
   return;
 }
 
@@ -664,39 +664,39 @@ void __cdecl CL_Main_DevGuiOpen_f(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_InitDevGUI(GameModeType param_1)
+void __cdecl CL_Main_InitDevGUI(GameModeType gameMode)
 
 {
-  int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  int fsMenuEntries;
+  char *modeCfg;
+  char *mapsCfg;
   
   if (cls.devGuiStarted == 0) {
     DevGui_Init();
     Cmd_AddCommandInternal("devgui_dvar",CL_Main_DevGuiDvar_f,&CL_Main_DevGuiDvar_f_VAR);
     Cmd_AddCommandInternal("devgui_cmd",CL_Main_DevGuiCmd_f,&CL_Main_DevGuiCmd_f_VAR);
     Cmd_AddCommandInternal("devgui_open",CL_Main_DevGuiOpen_f,&CL_Main_DevGuiOpen_f_VAR);
-    if (param_1 == SP) {
-      iVar1 = 0x2c;
-      pcVar2 = "devgui_sp";
-      pcVar3 = "devgui_maps_sp";
+    if (gameMode == SP) {
+      fsMenuEntries = 0x2c;
+      modeCfg = "devgui_sp";
+      mapsCfg = "devgui_maps_sp";
     }
-    else if (param_1 == MP) {
-      iVar1 = 7;
-      pcVar2 = "devgui_mp";
-      pcVar3 = "devgui_maps_mp";
+    else if (gameMode == MP) {
+      fsMenuEntries = 7;
+      modeCfg = "devgui_mp";
+      mapsCfg = "devgui_maps_mp";
     }
-    else if (param_1 == CP) {
-      iVar1 = 7;
-      pcVar2 = "devgui_cp";
-      pcVar3 = "devgui_maps_cp";
+    else if (gameMode == CP) {
+      fsMenuEntries = 7;
+      modeCfg = "devgui_cp";
+      mapsCfg = "devgui_maps_cp";
     }
     else {
-      iVar1 = 0;
-      pcVar2 = (char *)0x0;
-      pcVar3 = (char *)0x0;
+      fsMenuEntries = 0;
+      modeCfg = (char *)0x0;
+      mapsCfg = (char *)0x0;
     }
-    CL_CreateDevGui(iVar1,pcVar2,pcVar3);
+    CL_CreateDevGui(fsMenuEntries,modeCfg,mapsCfg);
     cls.devGuiStarted = 1;
   }
   return;
@@ -720,7 +720,7 @@ void __cdecl CL_Main_InitDevGUI(GameModeType param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ReInitDevGUI(GameModeType param_1)
+void __cdecl CL_Main_ReInitDevGUI(GameModeType gameMode)
 
 {
   if (cls.devGuiStarted != 0) {
@@ -731,7 +731,7 @@ void __cdecl CL_Main_ReInitDevGUI(GameModeType param_1)
     Cmd_RemoveCommand("devgui_open");
     cls.devGuiStarted = 0;
   }
-  CL_Main_InitDevGUI(param_1);
+  CL_Main_InitDevGUI(gameMode);
   return;
 }
 
@@ -756,18 +756,18 @@ void __cdecl CL_Main_ReInitDevGUI(GameModeType param_1)
 void __cdecl CL_Main_StartHunkUsers(void)
 
 {
-  GameModeType GVar1;
-  bool *pbVar2;
+  GameModeType gameMode;
+  bool *pbVar1;
   
   if (cls.hunkUsersStarted != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(!cls.hunkUsersStarted)","%s");
   }
-  pbVar2 = &clientUIActives[0].isRunning;
-  while (*pbVar2 == false) {
-    pbVar2 = pbVar2 + 0x1b8;
-    if (0x150b218c0 < (longlong)pbVar2) {
+  pbVar1 = &clientUIActives[0].isRunning;
+  while (*pbVar1 == false) {
+    pbVar1 = pbVar1 + 0x1b8;
+    if (0x150b218c0 < (longlong)pbVar1) {
       return;
     }
   }
@@ -789,8 +789,8 @@ void __cdecl CL_Main_StartHunkUsers(void)
                          ASSERT_TYPE_ASSERT,"(cls.uiStarted)","%s");
     }
   }
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  CL_Main_InitDevGUI(GVar1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  CL_Main_InitDevGUI(gameMode);
   cls.hunkUsersStarted = 1;
   return;
 }
@@ -894,20 +894,20 @@ void __cdecl CL_Main_ShutdownClientMemory(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ShutdownAll(int param_1,int param_2)
+void __cdecl CL_Main_ShutdownAll(int isRestart,int fullRenderShutdown)
 
 {
   R_SyncRenderThread();
   CL_Main_ShutdownHunkUsers();
-  if (param_2 == 0) {
-    R_ShutdownWorld(param_1,1);
+  if (fullRenderShutdown == 0) {
+    R_ShutdownWorld(isRestart,1);
   }
   else if (cls.rendererStarted != 0) {
     cls.rendererStarted = 0;
     cls.whiteMaterial = (Material *)0x0;
     cls.consoleMaterial = (Material *)0x0;
     cls.consoleFont = (GfxFont *)0x0;
-    R_Shutdown(0,param_1);
+    R_Shutdown(0,isRestart);
     Con_ShutdownClientAssets();
     if (cls.rendererStarted != 0) {
                     /* WARNING: Subroutine does not return */
@@ -965,7 +965,7 @@ void __cdecl CL_Main_ShutdownGameWorld(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_Main_FindUnacknowledgedCommand(LocalClientNum_t param_1,char *param_2)
+int __cdecl CL_Main_FindUnacknowledgedCommand(LocalClientNum_t localClientNum,char *command)
 
 {
   char *pcVar1;
@@ -980,11 +980,11 @@ int __cdecl CL_Main_FindUnacknowledgedCommand(LocalClientNum_t param_1,char *par
   longlong lVar10;
   longlong lVar11;
   
-  pCVar4 = ClConnection::GetClientConnection(param_1);
+  pCVar4 = ClConnection::GetClientConnection(localClientNum);
   lVar5 = (**(code **)(pCVar4->_padding_ + 8))(pCVar4);
   uVar9 = *(int *)(lVar5 + 0x10) + 1U & 0x7f;
   uVar8 = *(int *)(lVar5 + 8) + 1U & 0x7f;
-  if (param_2 == (char *)0x0) {
+  if (command == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x269,
                        ASSERT_TYPE_ASSERT,"(command)","%s");
@@ -1003,7 +1003,7 @@ int __cdecl CL_Main_FindUnacknowledgedCommand(LocalClientNum_t param_1,char *par
                              ,"%s <= %s\n\t%i, %i");
         }
         pcVar7 = (char *)((ulonglong)uVar6 + lVar5 + 0x418);
-        if (param_2 == (char *)0x0) {
+        if (command == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1013,7 +1013,7 @@ int __cdecl CL_Main_FindUnacknowledgedCommand(LocalClientNum_t param_1,char *par
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar11 = (longlong)param_2 - (longlong)pcVar7;
+        lVar11 = (longlong)command - (longlong)pcVar7;
         lVar10 = 0x7fffffff;
         while( true ) {
           pcVar1 = pcVar7 + lVar11;
@@ -1042,7 +1042,8 @@ int __cdecl CL_Main_FindUnacknowledgedCommand(LocalClientNum_t param_1,char *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_CheckNotify(LocalClientNum_t param_1,int param_2,int param_3,bool param_4)
+void __cdecl
+CL_Main_CheckNotify(LocalClientNum_t localClientNum,int cmdIndex,int forceNotify,bool paused)
 
 {
   bool bVar1;
@@ -1059,16 +1060,16 @@ void __cdecl CL_Main_CheckNotify(LocalClientNum_t param_1,int param_2,int param_
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   Com_sprintf(local_428,0x400,"n %i");
-  if (param_4) {
-    if (param_3 == 0) {
+  if (paused) {
+    if (forceNotify == 0) {
       return;
     }
-    iVar2 = CL_Main_FindUnacknowledgedCommand(param_1,local_428);
+    iVar2 = CL_Main_FindUnacknowledgedCommand(localClientNum,local_428);
     if (iVar2 != 0) {
       return;
     }
   }
-  CL_Main_AddReliableCommand(param_1,local_428);
+  CL_Main_AddReliableCommand(localClientNum,local_428);
   return;
 }
 
@@ -1077,16 +1078,16 @@ void __cdecl CL_Main_CheckNotify(LocalClientNum_t param_1,int param_2,int param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Main_ShouldForwardCommandToServer(LocalClientNum_t param_1,char *param_2)
+bool __cdecl CL_Main_ShouldForwardCommandToServer(LocalClientNum_t localClientNum,char *cmd)
 
 {
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x293,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (*param_2 != '-') {
-    if (*param_2 != '+') {
+  if (*cmd != '-') {
+    if (*cmd != '+') {
       return true;
     }
     Com_Printf(0xe,
@@ -1101,26 +1102,26 @@ bool __cdecl CL_Main_ShouldForwardCommandToServer(LocalClientNum_t param_1,char 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Main_ForwardCommandToServerInternal(LocalClientNum_t param_1,char *param_2,char *param_3)
+CL_Main_ForwardCommandToServerInternal(LocalClientNum_t localClientNum,char *string,char *cmd)
 
 {
   int iVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x2a8,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    param_3 = param_2;
+    cmd = string;
   }
-  CL_Main_AddReliableCommand(param_1,param_3);
+  CL_Main_AddReliableCommand(localClientNum,cmd);
   return;
 }
 
@@ -1129,22 +1130,22 @@ CL_Main_ForwardCommandToServerInternal(LocalClientNum_t param_1,char *param_2,ch
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ForwardCommandToServer(LocalClientNum_t param_1,char *param_2)
+void __cdecl CL_Main_ForwardCommandToServer(LocalClientNum_t localClientNum,char *string)
 
 {
   bool bVar1;
   connstate_t cVar2;
-  char *pcVar3;
+  char *cmd;
   
-  pcVar3 = Cmd_Argv(0);
-  bVar1 = CL_Main_ShouldForwardCommandToServer(param_1,pcVar3);
+  cmd = Cmd_Argv(0);
+  bVar1 = CL_Main_ShouldForwardCommandToServer(localClientNum,cmd);
   if (bVar1) {
-    cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+    cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
     if ((int)cVar2 < 3) {
       Com_PrintWarning(0xe,"Unknown command (Not connected to server) \"%s\"\n");
       return;
     }
-    CL_Main_ForwardCommandToServerInternal(param_1,param_2,pcVar3);
+    CL_Main_ForwardCommandToServerInternal(localClientNum,string,cmd);
   }
   return;
 }
@@ -1154,27 +1155,27 @@ void __cdecl CL_Main_ForwardCommandToServer(LocalClientNum_t param_1,char *param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ForwardSuperUserCommandToServer(LocalClientNum_t param_1,char *param_2)
+void __cdecl CL_Main_ForwardSuperUserCommandToServer(LocalClientNum_t localClientNum,char *string)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *cmd;
   
-  pcVar2 = Cmd_Argv(0);
-  bVar1 = CL_Main_ShouldForwardCommandToServer(param_1,pcVar2);
+  cmd = Cmd_Argv(0);
+  bVar1 = CL_Main_ShouldForwardCommandToServer(localClientNum,cmd);
   if (bVar1) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if ((int)clientUIActives[(int)param_1].connectionState < 3) {
+    if ((int)clientUIActives[(int)localClientNum].connectionState < 3) {
       Com_PrintWarning(0xe,"Unknown command (SU) (Not connected to server) \"%s\"\n");
       return;
     }
-    CL_Main_ForwardCommandToServerInternal(param_1,param_2,pcVar2);
+    CL_Main_ForwardCommandToServerInternal(localClientNum,string,cmd);
   }
   return;
 }
@@ -1189,26 +1190,26 @@ void __cdecl CL_Main_ForwardSuperUserCommandToServer(LocalClientNum_t param_1,ch
 void __cdecl CL_Main_ForwardToServer_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   undefined1 auStackY_458 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_458;
-  LVar1 = Cmd_LocalClientNum();
-  if (LOCAL_CLIENT_1 < LVar1) {
+  localClientNum = Cmd_LocalClientNum();
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar1].connectionState == CA_ACTIVE) {
-    iVar2 = Cmd_Argc();
-    if (1 < iVar2) {
+  if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
+    iVar1 = Cmd_Argc();
+    if (1 < iVar1) {
       Cmd_ArgsBuffer(1,local_418,0x400);
-      CL_Main_AddReliableCommand(LVar1,local_418);
+      CL_Main_AddReliableCommand(localClientNum,local_418);
     }
   }
   else {
@@ -1224,7 +1225,7 @@ void __cdecl CL_Main_ForwardToServer_f(void)
 /* WARNING: Removing unreachable block (ram,0x000141a31934) */
 /* WARNING: Removing unreachable block (ram,0x000141a318cc) */
 
-void __cdecl CL_Main_SkeletonCacheValidity_Lock(SkeletonCacheValidityLockType param_1)
+void __cdecl CL_Main_SkeletonCacheValidity_Lock(SkeletonCacheValidityLockType type)
 
 {
   SkeletonCacheValidityLockType SVar1;
@@ -1235,14 +1236,14 @@ void __cdecl CL_Main_SkeletonCacheValidity_Lock(SkeletonCacheValidityLockType pa
   SVar2 = SkeletonCacheValidityLockType_Unlocked;
   LOCK();
   bVar4 = s_SkeletonCacheValidityLock == 0;
-  SVar1 = param_1;
+  SVar1 = type;
   if (!bVar4) {
     SVar2 = s_SkeletonCacheValidityLock;
     SVar1 = s_SkeletonCacheValidityLock;
   }
   s_SkeletonCacheValidityLock = SVar1;
   UNLOCK();
-  while ((!bVar4 && (SVar2 != param_1))) {
+  while ((!bVar4 && (SVar2 != type))) {
     DVar3 = GetCurrentProcessorNumber();
     if (DVar3 == 1) {
       Sys_PushUnblockDatabaseThread();
@@ -1255,7 +1256,7 @@ void __cdecl CL_Main_SkeletonCacheValidity_Lock(SkeletonCacheValidityLockType pa
     SVar2 = SkeletonCacheValidityLockType_Unlocked;
     LOCK();
     bVar4 = s_SkeletonCacheValidityLock == 0;
-    SVar1 = param_1;
+    SVar1 = type;
     if (!bVar4) {
       SVar2 = s_SkeletonCacheValidityLock;
       SVar1 = s_SkeletonCacheValidityLock;
@@ -1272,10 +1273,10 @@ void __cdecl CL_Main_SkeletonCacheValidity_Lock(SkeletonCacheValidityLockType pa
 
 /* WARNING: Removing unreachable block (ram,0x000141a31a1b) */
 
-void __cdecl CL_Main_SkeletonCacheValidity_Unlock(SkeletonCacheValidityLockType param_1)
+void __cdecl CL_Main_SkeletonCacheValidity_Unlock(SkeletonCacheValidityLockType type)
 
 {
-  if ((s_SkeletonCacheValidityLock != 0) && (s_SkeletonCacheValidityLock != param_1)) {
+  if ((s_SkeletonCacheValidityLock != 0) && (s_SkeletonCacheValidityLock != type)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x311,
                        ASSERT_TYPE_ASSERT,
@@ -1444,7 +1445,7 @@ void __cdecl CL_Main_ResetSkeletonCache(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Main_IsUIActive(LocalClientNum_t param_1)
+bool __cdecl CL_Main_IsUIActive(LocalClientNum_t localClientNum)
 
 {
   return false;
@@ -1488,25 +1489,25 @@ void __cdecl CL_Main_ResetViewport(void)
 
 // 141A30F80  CL_Main_SetupGfxConfig  (client/cl_main.cpp:889)
 
-void __cdecl CL_Main_SetupGfxConfig(GfxConfiguration *param_1)
+void __cdecl CL_Main_SetupGfxConfig(GfxConfiguration *config)
 
 {
-  if (param_1 == (GfxConfiguration *)0x0) {
+  if (config == (GfxConfiguration *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x37a,
                        ASSERT_TYPE_ASSERT,"(config)","%s");
   }
-  *(undefined4 *)param_1 = 0;
-  param_1->maxClientViews = 2;
-  param_1->defaultFullscreen = true;
-  param_1->field_0x21 = 0;
-  param_1->defaultFullscreenFlags = 2;
-  param_1->maxClientRenderViews = 4;
-  param_1->entCount = 0xa00;
-  param_1->entnumNone = 0x7ff;
-  param_1->entnumOrdinaryEnd = 0x7fe;
-  param_1->threadContextCount = 0x1c;
-  param_1->critSectCount = 0x74;
+  *(undefined4 *)config = 0;
+  config->maxClientViews = 2;
+  config->defaultFullscreen = true;
+  config->field_0x21 = 0;
+  config->defaultFullscreenFlags = 2;
+  config->maxClientRenderViews = 4;
+  config->entCount = 0xa00;
+  config->entnumNone = 0x7ff;
+  config->entnumOrdinaryEnd = 0x7fe;
+  config->threadContextCount = 0x1c;
+  config->critSectCount = 0x74;
   return;
 }
 
@@ -1575,8 +1576,8 @@ void __cdecl CL_Main_InitRef(void)
 void __cdecl CL_Main_InitRenderer(void)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
+  dvar_t *dvar;
+  bool bVar1;
   
   if (cls.rendererStarted != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1588,22 +1589,22 @@ void __cdecl CL_Main_InitRenderer(void)
   if (cls.rendererStarted != 0) {
     ScrPlace_SetupFullscreenViewports();
     ScrPlace_SetupClientViewports();
-    bVar2 = CL_AnyLocalClientStateActive();
-    if (bVar2) {
+    bVar1 = CL_AnyLocalClientStateActive();
+    if (bVar1) {
       CL_SetupScreenPlacements();
     }
   }
   cls.whiteMaterial = Material_RegisterHandle("white",IMAGE_TRACK_UI);
   cls.consoleMaterial = Material_RegisterHandle("console",IMAGE_TRACK_UI);
-  pdVar1 = DCONST_DVARFLT_cl_devguiFontScaleHD;
+  dvar = DCONST_DVARFLT_cl_devguiFontScaleHD;
   if (0x438 < cls.vidConfig.sceneHeight) {
-    pdVar1 = DCONST_DVARFLT_cl_devguiFontScaleUHD;
+    dvar = DCONST_DVARFLT_cl_devguiFontScaleUHD;
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
     cls.consoleFont =
-         R_RegisterFont("fonts/fira_mono_regular.ttf",
-                        (int)(longlong)((pdVar1->current).value * 18.0));
+         R_RegisterFont("fonts/fira_mono_regular.ttf",(int)(longlong)((dvar->current).value * 18.0))
+    ;
     cls.smallDevFont = R_RegisterFont("fonts/fira_mono_bold.ttf",0xe);
     cls.bigDevFont = R_RegisterFont("fonts/fira_mono_bold.ttf",0x1a);
     g_console_field_width = cls.vidConfig.displayWidth - 0x28;
@@ -1639,10 +1640,10 @@ void __cdecl CL_Main_InitRenderer(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ShutdownRenderer(int param_1,int param_2)
+void __cdecl CL_Main_ShutdownRenderer(int destroyWindow,int isRestart)
 
 {
-  if ((cls.rendererStarted == 0) && (param_1 == 0)) {
+  if ((cls.rendererStarted == 0) && (destroyWindow == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x3f5,
                        ASSERT_TYPE_ASSERT,"(cls.rendererStarted || destroyWindow)","%s");
@@ -1651,10 +1652,10 @@ void __cdecl CL_Main_ShutdownRenderer(int param_1,int param_2)
   cls.consoleFont = (GfxFont *)0x0;
   cls.whiteMaterial = (Material *)0x0;
   cls.consoleMaterial = (Material *)0x0;
-  if (param_1 != 0) {
+  if (destroyWindow != 0) {
     Com_ScreenShotSaveGame_Terminate();
   }
-  R_Shutdown(param_1,param_2);
+  R_Shutdown(destroyWindow,isRestart);
   Con_ShutdownClientAssets();
   return;
 }
@@ -1664,15 +1665,15 @@ void __cdecl CL_Main_ShutdownRenderer(int param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CL_Main_GetPlayerName(LocalClientNum_t param_1)
+char * __cdecl CL_Main_GetPlayerName(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int controllerIndex;
+  char *pcVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-  pcVar2 = CL_GetUsernameForLocalClient(iVar1);
-  return pcVar2;
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  pcVar1 = CL_GetUsernameForLocalClient(controllerIndex);
+  return pcVar1;
 }
 
 
@@ -1730,11 +1731,11 @@ void __cdecl CL_Main_SetPlayerProfileData(void)
 
 {
   int iVar1;
+  int dataIndex;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
+  char *settingName;
   GamerProfileDataUnion _String;
-  double dVar5;
+  double dVar3;
   undefined1 local_18 [8];
   GamerProfileDataUnion GStack_10;
   
@@ -1745,32 +1746,32 @@ void __cdecl CL_Main_SetPlayerProfileData(void)
     return;
   }
   iVar1 = Cmd_LocalControllerIndex();
-  pcVar4 = Cmd_Argv(1);
-  iVar2 = GamerProfile_GetDataIndexByName(pcVar4);
-  if (-1 < iVar2) {
+  settingName = Cmd_Argv(1);
+  dataIndex = GamerProfile_GetDataIndexByName(settingName);
+  if (-1 < dataIndex) {
     _String.stringVal = Cmd_Argv(2);
-    local_18._0_4_ = GamerProfile_GetDataType(iVar2);
+    local_18._0_4_ = GamerProfile_GetDataType(dataIndex);
     switch(local_18._0_4_) {
     case 1:
-      iVar3 = atoi(_String.stringVal);
-      GStack_10.byteVal = (char)iVar3;
+      iVar2 = atoi(_String.stringVal);
+      GStack_10.byteVal = (char)iVar2;
       break;
     case 2:
-      iVar3 = atoi(_String.stringVal);
-      GStack_10.boolVal = iVar3 != 0;
+      iVar2 = atoi(_String.stringVal);
+      GStack_10.boolVal = iVar2 != 0;
       break;
     case 3:
-      iVar3 = atoi(_String.stringVal);
-      GStack_10.shortVal = (short)iVar3;
+      iVar2 = atoi(_String.stringVal);
+      GStack_10.shortVal = (short)iVar2;
       break;
     case 4:
     case 8:
-      iVar3 = atoi(_String.stringVal);
-      GStack_10.intVal = iVar3;
+      iVar2 = atoi(_String.stringVal);
+      GStack_10.intVal = iVar2;
       break;
     case 5:
-      dVar5 = atof(_String.stringVal);
-      GStack_10.floatVal = (float)dVar5;
+      dVar3 = atof(_String.stringVal);
+      GStack_10.floatVal = (float)dVar3;
       break;
     case 6:
       GStack_10.stringVal = _String.stringVal;
@@ -1778,7 +1779,7 @@ void __cdecl CL_Main_SetPlayerProfileData(void)
     default:
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440e19f0);
     }
-    GamerProfile_SetData(iVar1,iVar2,(GamerProfileData *)local_18);
+    GamerProfile_SetData(iVar1,dataIndex,(GamerProfileData *)local_18);
     return;
   }
   Com_Printf(0xe,"unknown profile setting: %s\n");
@@ -1888,15 +1889,15 @@ void __cdecl CL_Main_CancelInvitation(void)
 void __cdecl CL_Main_StartPrivateParty_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int localControllerIndex;
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar2 = Cmd_LocalControllerIndex();
-  if (LVar1 != LOCAL_CLIENT_0) {
+  localClientNum = Cmd_LocalClientNum();
+  localControllerIndex = Cmd_LocalControllerIndex();
+  if (localClientNum != LOCAL_CLIENT_0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441f4ea0);
   }
-  CL_Main_StartPrivateParty(LVar1,iVar2);
+  CL_Main_StartPrivateParty(localClientNum,localControllerIndex);
   return;
 }
 
@@ -1912,33 +1913,34 @@ void __cdecl CL_Main_StopPrivateParty_f(void)
 {
   int iVar1;
   uint uVar2;
-  char *pcVar3;
+  char *message;
   OnlineChatManager *this;
-  bool bVar4;
+  bool bVar3;
   
   Com_Printf(0xe,"CL_Main_StopPrivateParty_f was called, calling Party_StopParty\n");
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,STOP_PARTY);
-  bVar4 = true;
+  bVar3 = true;
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
     iVar1 = Cmd_ArgInt(1);
-    bVar4 = iVar1 != 0;
+    bVar3 = iVar1 != 0;
   }
   iVar1 = Cmd_Argc();
   if (iVar1 == 3) {
     iVar1 = Cmd_ArgInt(1);
-    bVar4 = iVar1 != 0;
+    bVar3 = iVar1 != 0;
     iVar1 = Cmd_ArgInt(2);
     if ((iVar1 != 0) && (uVar2 = Party_CountUIVisibleMembers(&g_partyData), 1 < uVar2)) {
       iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-      pcVar3 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_YOU_LEFT_PARTY","ui string",LOCMSG_NOERR);
-      if (pcVar3 != (char *)0x0) {
+      message = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_YOU_LEFT_PARTY","ui string",LOCMSG_NOERR)
+      ;
+      if (message != (char *)0x0) {
         this = OnlineChatManager::GetInstance();
-        OnlineChatManager::SendSystemEvent(this,iVar1,pcVar3);
+        OnlineChatManager::SendSystemEvent(this,iVar1,message);
       }
     }
   }
-  if (!bVar4) {
+  if (!bVar3) {
     Party_StopPartyNoUIScreenChange(&g_partyData);
     Party_Sleep(&g_partyData);
     return;
@@ -1962,8 +1964,8 @@ void __cdecl CL_Main_StopParty_f(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  PartyData *pPVar4;
+  LocalClientNum_t localClientNum;
+  PartyData *pPVar3;
   
   iVar2 = Cmd_Argc();
   if (1 < iVar2) {
@@ -1971,22 +1973,22 @@ void __cdecl CL_Main_StopParty_f(void)
   }
   Com_Printf(0xe,"CL_Main_StopParty_f was called (context %s), calling Party_StopParty.\n");
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,STOP_PARTY);
-  pPVar4 = Lobby_GetPartyData();
-  Party_StopParty(pPVar4);
+  pPVar3 = Lobby_GetPartyData();
+  Party_StopParty(pPVar3);
   iVar2 = Cmd_LocalControllerIndex();
   Party_Awake(&g_partyData,iVar2,0);
-  pPVar4 = Lobby_GetPartyData();
-  Party_Sleep(pPVar4);
+  pPVar3 = Lobby_GetPartyData();
+  Party_Sleep(pPVar3);
   pdVar1 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
     if (((pdVar1->current).enabled != false) && (g_partyData.inParty == 0)) {
-      LVar3 = Cmd_LocalClientNum();
+      localClientNum = Cmd_LocalClientNum();
       iVar2 = Cmd_LocalControllerIndex();
-      if (LVar3 != LOCAL_CLIENT_0) {
+      if (localClientNum != LOCAL_CLIENT_0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441f4ea0);
       }
-      CL_Main_StartPrivateParty(LVar3,iVar2);
+      CL_Main_StartPrivateParty(localClientNum,iVar2);
     }
     return;
   }
@@ -2004,7 +2006,7 @@ void __cdecl CL_Main_StopParty_f(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_Main_StartPrivateParty(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Main_StartPrivateParty(LocalClientNum_t localClientNum,int localControllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -2025,7 +2027,7 @@ void __cdecl CL_Main_StartPrivateParty(LocalClientNum_t param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
   if ((pdVar1->current).enabled == false) {
-    bVar3 = Live_CanUserPlayOnline(param_2,local_res18);
+    bVar3 = Live_CanUserPlayOnline(localControllerIndex,local_res18);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x532,
@@ -2042,7 +2044,7 @@ void __cdecl CL_Main_StartPrivateParty(LocalClientNum_t param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
   if ((pdVar1->current).enabled == false) {
-    DVar5 = dwGetLogOnStatus(param_2);
+    DVar5 = dwGetLogOnStatus(localControllerIndex);
     if (DVar5 != DW_LIVE_CONNECTED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x533,
@@ -2059,7 +2061,7 @@ void __cdecl CL_Main_StartPrivateParty(LocalClientNum_t param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
   if ((pdVar1->current).enabled == false) {
-    bVar3 = Live_UserIsGuest(param_2);
+    bVar3 = Live_UserIsGuest(localControllerIndex);
     if (bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x534,
@@ -2113,7 +2115,7 @@ LAB_141a31ef9:
   if (!bVar3) {
     Party_StopParty(&g_partyData);
   }
-  cVar7 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar7 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (2 < (int)cVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x546,
@@ -2121,14 +2123,14 @@ LAB_141a31ef9:
                        "(!CL_IsLocalClientConnectedToGameServer( localClientNum ))","%s");
   }
   if (!bVar3) {
-    Party_Awake(&g_partyData,param_2,1);
+    Party_Awake(&g_partyData,localControllerIndex,1);
   }
   bVar4 = Live_IsInSystemlinkLobby();
   if (bVar4) {
     Party_ResetTweakDvars();
   }
   if (!bVar3) {
-    PartyHost_StartPrivateParty(param_1,param_2,true,PARTY_HOST_CLIENT);
+    PartyHost_StartPrivateParty(localClientNum,localControllerIndex,true,PARTY_HOST_CLIENT);
   }
   return;
 }
@@ -2142,26 +2144,26 @@ LAB_141a31ef9:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_StopParty(int param_1)
+void __cdecl CL_Main_StopParty(int backoutParty)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  PartyData *pPVar4;
+  LocalClientNum_t localClientNum;
+  PartyData *pPVar3;
   
   PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,STOP_PARTY);
-  pPVar4 = Lobby_GetPartyData();
-  if (param_1 == 0) {
-    Party_StopParty(pPVar4);
+  pPVar3 = Lobby_GetPartyData();
+  if (backoutParty == 0) {
+    Party_StopParty(pPVar3);
   }
   else {
-    Party_StopPartyOnBackout(pPVar4);
+    Party_StopPartyOnBackout(pPVar3);
   }
   iVar2 = Cmd_LocalControllerIndex();
   Party_Awake(&g_partyData,iVar2,0);
-  pPVar4 = Lobby_GetPartyData();
-  Party_Sleep(pPVar4);
+  pPVar3 = Lobby_GetPartyData();
+  Party_Sleep(pPVar3);
   pdVar1 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2170,12 +2172,12 @@ void __cdecl CL_Main_StopParty(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
   if (((pdVar1->current).enabled != false) && (g_partyData.inParty == 0)) {
-    LVar3 = Cmd_LocalClientNum();
+    localClientNum = Cmd_LocalClientNum();
     iVar2 = Cmd_LocalControllerIndex();
-    if (LVar3 != LOCAL_CLIENT_0) {
+    if (localClientNum != LOCAL_CLIENT_0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441f4ea0);
     }
-    CL_Main_StartPrivateParty(LVar3,iVar2);
+    CL_Main_StartPrivateParty(localClientNum,iVar2);
   }
   return;
 }
@@ -2235,10 +2237,10 @@ void __cdecl CL_Main_ResetViewport_f(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_SyncGpu(LocalClientNum_t param_1)
+void __cdecl CL_Main_SyncGpu(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
                        ASSERT_TYPE_ASSERT,
@@ -2264,7 +2266,7 @@ void __cdecl CL_Main_SyncGpu(LocalClientNum_t param_1)
                        "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                        "%s\n\tClient active data has not been setup");
   }
-  if (param_1 == cls.m_localClientsActive.firstActiveIndex) {
+  if (localClientNum == cls.m_localClientsActive.firstActiveIndex) {
     R_SyncGpu();
   }
   return;
@@ -2289,7 +2291,7 @@ void __cdecl CL_Main_SyncGpu(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CL_Main_UpdateSound(bool param_1)
+void __cdecl CL_Main_UpdateSound(bool deferred)
 
 {
   bool bVar1;
@@ -2330,21 +2332,21 @@ LAB_141a323c7:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ControllerInserted(int param_1)
+void __cdecl CL_Main_ControllerInserted(int portIndex)
 
 {
   bool bVar1;
   LocalClientNum_t local_res8 [8];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x5ee,
                        ASSERT_TYPE_ASSERT,"( ( (portIndex >= 0) && (portIndex < 8) ) )",
                        "( portIndex ) = %i");
   }
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(portIndex);
   if (bVar1) {
-    bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
+    bVar1 = CL_Mgr_IsControllerMappedToClient(portIndex,local_res8);
     if (bVar1) {
       bVar1 = CL_IsLocalClientActive(local_res8[0]);
       if (bVar1) {
@@ -2360,7 +2362,7 @@ void __cdecl CL_Main_ControllerInserted(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ControllerRemoved(int param_1)
+void __cdecl CL_Main_ControllerRemoved(int portIndex)
 
 {
   UIInputType UVar1;
@@ -2369,21 +2371,21 @@ void __cdecl CL_Main_ControllerRemoved(int param_1)
   ClGameModeApplication *pCVar4;
   LocalClientNum_t local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x60e,
                        ASSERT_TYPE_ASSERT,"( ( (portIndex >= 0) && (portIndex < 8) ) )",
                        "( portIndex ) = %i");
   }
-  bVar2 = CL_Mgr_IsControllerActive(param_1);
+  bVar2 = CL_Mgr_IsControllerActive(portIndex);
   if (bVar2) {
-    bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,local_res8);
+    bVar2 = CL_Mgr_IsControllerMappedToClient(portIndex,local_res8);
     if (bVar2) {
       bVar2 = CL_IsLocalClientActive(local_res8[0]);
       if (bVar2) {
         pcVar3 = CL_GetLocalClientUIGlobals(local_res8[0]);
         UVar1 = pcVar3->lastInputType;
-        IN_GamepadsReset(param_1);
+        IN_GamepadsReset(portIndex);
         pcVar3->lastInputType = UVar1;
         CL_Keys_ClearStates(local_res8[0]);
         bVar2 = ClGameModeApplication::HasActiveApplicationGameMode();
@@ -2402,7 +2404,7 @@ void __cdecl CL_Main_ControllerRemoved(int param_1)
 // 141A2BD00  CL_Main_AllocateHunkUser  (client/cl_main.cpp:1598)
 // global s_clientHunkUser 150afaa58 HighGlobal HunkUser * (8)
 
-HunkUser * __cdecl CL_Main_AllocateHunkUser(uint param_1)
+HunkUser * __cdecl CL_Main_AllocateHunkUser(uint reserveSize)
 
 {
   if (s_clientHunkUser != (HunkUser *)0x0) {
@@ -2410,13 +2412,13 @@ HunkUser * __cdecl CL_Main_AllocateHunkUser(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x63f,
                        ASSERT_TYPE_ASSERT,"(s_clientHunkUser == nullptr)","%s");
   }
-  if (param_1 == 0) {
+  if (reserveSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x640,
                        ASSERT_TYPE_ASSERT,"(reserveSize)","%s");
   }
   s_clientHunkUser =
-       Mem_HunkUser_Create((ulonglong)param_1,"s_clientHunkUser",TRACK_NETWORK_ENTITY,
+       Mem_HunkUser_Create((ulonglong)reserveSize,"s_clientHunkUser",TRACK_NETWORK_ENTITY,
                            MEM_ALLOC_FLAG_NO_MEM_CLEAR);
   if (s_clientHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2458,17 +2460,17 @@ void __cdecl CL_Main_FreeHunkUser(void)
 
 // 141A2BCA0  CL_Main_AllocateDObjMemory  (client/cl_main.cpp:1627)
 
-void __cdecl CL_Main_AllocateDObjMemory(HunkUser *param_1,int param_2,int param_3)
+void __cdecl CL_Main_AllocateDObjMemory(HunkUser *hunkUser,int flags,int maxLocalClients)
 
 {
-  uint uVar1;
+  uint count;
   
-  uVar1 = param_3 << 0xb;
-  if ((param_2 & 1U) == 0) {
-    uVar1 = 0x800;
+  count = maxLocalClients << 0xb;
+  if ((flags & 1U) == 0) {
+    count = 0x800;
   }
-  Com_InitDObjBuffer(param_1,uVar1);
-  Mem_HunkUser_GetFreeReserveAmount(param_1);
+  Com_InitDObjBuffer(hunkUser,count);
+  Mem_HunkUser_GetFreeReserveAmount(hunkUser);
   Com_Printf(10,"GameAllocate: Free client hunk memory (Post-DObj): %zu kb\n");
   return;
 }
@@ -2502,24 +2504,24 @@ void __cdecl CL_Main_FreeDObjMemory(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_AllocateSkelMemory(HunkUser *param_1,uint param_2)
+void __cdecl CL_Main_AllocateSkelMemory(HunkUser *hunkUser,uint allocationSize)
 
 {
   char *pcVar1;
   SkelMemoryPool *pSVar2;
   longlong lVar3;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
   }
-  if (param_2 == 0) {
+  if (allocationSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x673,
                        ASSERT_TYPE_ASSERT,"(allocationSize > 0)","%s");
   }
-  if ((param_2 & 0x1f) != 0) {
+  if ((allocationSize & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x67a,
                        ASSERT_TYPE_ASSERT,"( allocationSize % DSKEL_CREATE_INC ) == ( 0 )",
@@ -2534,12 +2536,12 @@ void __cdecl CL_Main_AllocateSkelMemory(HunkUser *param_1,uint param_2)
                          ASSERT_TYPE_ASSERT,"(cls.skelMemPools[poolIndex].buffer == nullptr)","%s");
     }
     pcVar1 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)param_2,0x10,"CL_Main_AllocateSkelMemory");
+                       (hunkUser,(ulonglong)allocationSize,0x10,"CL_Main_AllocateSkelMemory");
     pSVar2->buffer = pcVar1;
     pSVar2 = pSVar2 + 1;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  cls.skelMemPoolSize = param_2;
+  cls.skelMemPoolSize = allocationSize;
   CL_Main_ResetSkeletonCache();
   return;
 }
@@ -2645,7 +2647,7 @@ void __cdecl CL_Main_ShutdownRef(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_Disconnect(LocalClientNum_t param_1)
+void __cdecl CL_Main_Disconnect(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -2656,17 +2658,17 @@ void __cdecl CL_Main_Disconnect(LocalClientNum_t param_1)
     pCVar2 = ClGameModeApplication::GetActiveClientApplication();
                     /* WARNING: Could not recover jumptable at 0x000141a2c6d4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*pCVar2 + 0x48))(pCVar2,param_1);
+    (**(code **)((longlong)*pCVar2 + 0x48))(pCVar2,localClientNum);
     return;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_DISCONNECTED) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x6bb,
                        ASSERT_TYPE_ASSERT,
@@ -2682,7 +2684,7 @@ void __cdecl CL_Main_Disconnect(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_DisconnectLocalClient(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_Main_DisconnectLocalClient(LocalClientNum_t localClientNum,bool declineInvite)
 
 {
   bool bVar1;
@@ -2693,17 +2695,17 @@ void __cdecl CL_Main_DisconnectLocalClient(LocalClientNum_t param_1,bool param_2
     pCVar2 = ClGameModeApplication::GetActiveClientApplication();
                     /* WARNING: Could not recover jumptable at 0x000141a2c7d4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*pCVar2 + 0x50))(pCVar2,param_1,param_2);
+    (**(code **)((longlong)*pCVar2 + 0x50))(pCVar2,localClientNum,declineInvite);
     return;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_DISCONNECTED) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x6ca,
                        ASSERT_TYPE_ASSERT,
@@ -2725,21 +2727,21 @@ void __cdecl CL_Main_Disconnect_f(void)
   bool bVar1;
   connstate_t cVar2;
   ClGameModeApplication *pCVar3;
-  LocalClientNum_t LVar4;
-  connstate_t *pcVar5;
+  LocalClientNum_t localClientNum;
+  connstate_t *pcVar4;
   
-  LVar4 = LOCAL_CLIENT_0;
-  pcVar5 = &clientUIActives[0].connectionState;
+  localClientNum = LOCAL_CLIENT_0;
+  pcVar4 = &clientUIActives[0].connectionState;
   do {
-    cVar2 = CL_GetLocalClientGameConnectionState(LVar4);
+    cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
     if (cVar2 != CA_DISCONNECTED) {
       bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
       if (bVar1) {
         pCVar3 = ClGameModeApplication::GetActiveClientApplication();
-        (**(code **)((longlong)*pCVar3 + 0x50))(pCVar3,LVar4);
+        (**(code **)((longlong)*pCVar3 + 0x50))(pCVar3,localClientNum);
       }
       else {
-        if (LOCAL_CLIENT_1 < LVar4) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                              0xae,ASSERT_TYPE_ASSERT,
@@ -2747,7 +2749,7 @@ void __cdecl CL_Main_Disconnect_f(void)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (*pcVar5 != CA_DISCONNECTED) {
+        if (*pcVar4 != CA_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0x6ca,
                              ASSERT_TYPE_ASSERT,
@@ -2757,9 +2759,9 @@ void __cdecl CL_Main_Disconnect_f(void)
         }
       }
     }
-    LVar4 = LVar4 + LOCAL_CLIENT_1;
-    pcVar5 = pcVar5 + 0x6e;
-    if (1 < (int)LVar4) {
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    pcVar4 = pcVar4 + 0x6e;
+    if (1 < (int)localClientNum) {
       return;
     }
   } while( true );
@@ -3005,11 +3007,11 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
   float fVar3;
   float fVar4;
   undefined1 auVar5 [64];
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  float value;
+  float max;
+  float min;
+  float max_00;
+  float value_00;
   
   Dvar_BeginPermanentRegistration();
   auVar5 = ZEXT464(0x3f800000);
@@ -3026,7 +3028,7 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
   DVARFLT_safeArea_adjusted_vertical =
        Dvar_RegisterFloat("MRMTSPOKQP",fVar1,0.0,auVar5._0_4_,0x2000,
                           "User-adjustable vertical safe area as a fraction of the screen height");
-  fVar7 = 3.4028235e+38;
+  max = 3.4028235e+38;
   DVARFLT_cg_hudLegacySplitscreenScale =
        Dvar_RegisterFloat("LRKQTOTOPQ",auVar5._0_4_,auVar5._0_4_,3.4028235e+38,0,
                           "Screen scale for hud elements in splitscreen");
@@ -3121,7 +3123,7 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterBool("LLLPMRSLLN",true,0,
                          "Enables the DB to schedule high priority fastfile loads before yielding to the streamer."
                         );
-  fVar10 = 10.0;
+  value_00 = 10.0;
   fVar1 = 0.01;
   DVARVEC2_cl_transient_mp_yield_to_streamer_quality_threshold =
        Dvar_RegisterVec2("OMSNMNMOKN",10.0,0.01,fVar4,10.0,0,
@@ -3276,7 +3278,7 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterBool("QTMTSNTNO",false,0,
                          "Enables setting the rg.umbraWorstCaseMinObjectContribution if we think we may be in a scenario where we will hit the vert buffer limit to avoid missing important geo."
                         );
-  fVar9 = 100.0;
+  max_00 = 100.0;
   DCONST_DVARFLT_cg_umbraWorstCaseMinObjectContributionValue =
        Dvar_RegisterFloat("cg_umbraWorstCaseMinObjectContributionValue",100.0,0.0,10000.0,0x40004,
                           "The value used for rg.umbraWorstCaseMinObjectContribution if we think we may be in a scenario where we will hit the vert buffer limit to avoid missing important geo."
@@ -3293,10 +3295,10 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterBool("NMRROQTQQQ",true,0,
                          "Killswitch for WeaponMap driven world weapons for streaming");
   DVARFLT_cg_weaponStreaming_scriptableLootRadius =
-       Dvar_RegisterFloat("OKTNRQQMNS",800.0,0.0,fVar7,0,
+       Dvar_RegisterFloat("OKTNRQQMNS",800.0,0.0,max,0,
                           "Radius at which we start predictively streaming scriptable loot.");
   DCONST_DVARFLT_cg_small_dev_string_fontscale =
-       Dvar_RegisterFloat("cg_small_dev_string_fontscale",auVar5._0_4_,0.0,fVar7,0x40004,
+       Dvar_RegisterFloat("cg_small_dev_string_fontscale",auVar5._0_4_,0.0,max,0x40004,
                           "Font scale for a small development only display string");
   DVARBOOL_cg_playerLegsDObjFixActive =
        Dvar_RegisterBool("LLRLORNPMS",true,0,
@@ -3338,11 +3340,11 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
                          );
   fVar4 = 0.1;
   DCONST_DVARFLT_cl_dirSelConvergeTimeGross =
-       Dvar_RegisterFloat("cl_dirSelConvergeTimeGross",0.1,fVar1,fVar7,0x40004,
+       Dvar_RegisterFloat("cl_dirSelConvergeTimeGross",0.1,fVar1,max,0x40004,
                           "Time to converge to the new direction when far from that direction while selecting a direction on the map."
                          );
   DCONST_DVARFLT_cl_dirSelConvergeTimePrecise =
-       Dvar_RegisterFloat("cl_dirSelConvergeTimePrecise",0.3,fVar1,fVar7,0x40004,
+       Dvar_RegisterFloat("cl_dirSelConvergeTimePrecise",0.3,fVar1,max,0x40004,
                           "Time to converge to the new direction when near to that direction while selecting a direction on the map."
                          );
   DCONST_DVARFLT_cl_dirSelPreciseOuterAngle =
@@ -3353,18 +3355,18 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterFloat("cl_dirSelPreciseInnerAngle",15.0,0.0,180.0,0x40004,
                           "Inner bounds of the precise angle range while selecting a direction on the map. The coverge time lerps between the inner and outer bounds."
                          );
-  fVar6 = 2.0;
+  value = 2.0;
   DCONST_DVARFLT_cl_bradleyMouseSensFactorX =
-       Dvar_RegisterFloat("cl_bradleyMouseSensFactorX",2.0,fVar4,fVar10,0x40004,
+       Dvar_RegisterFloat("cl_bradleyMouseSensFactorX",2.0,fVar4,value_00,0x40004,
                           "Mouse sensitivity in X for the Bradley Cannon");
   DCONST_DVARFLT_cl_bradleyMouseSensFactorY =
-       Dvar_RegisterFloat("cl_bradleyMouseSensFactorY",fVar6,fVar4,fVar10,0x40004,
+       Dvar_RegisterFloat("cl_bradleyMouseSensFactorY",value,fVar4,value_00,0x40004,
                           "Mouse sensitivity in Y for the Bradley Cannon");
   DCONST_DVARFLT_cl_wheelsonMouseSensFactorX =
-       Dvar_RegisterFloat("cl_wheelsonMouseSensFactorX",fVar6,fVar4,fVar10,0x40004,
+       Dvar_RegisterFloat("cl_wheelsonMouseSensFactorX",value,fVar4,value_00,0x40004,
                           "Mouse sensitivity in X for the Wheelson turret");
   DCONST_DVARFLT_cl_wheelsonMouseSensFactorY =
-       Dvar_RegisterFloat("cl_wheelsonMouseSensFactorY",fVar6,fVar4,fVar10,0x40004,
+       Dvar_RegisterFloat("cl_wheelsonMouseSensFactorY",value,fVar4,value_00,0x40004,
                           "Mouse sensitivity in Y for the Wheelson turret");
   DCONST_DVARBOOL_cl_slideToProneEnabled =
        Dvar_RegisterBool("cl_slideToProneEnabled",true,0x40004,"Enables slide to prone transition");
@@ -3381,7 +3383,7 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
                          "Enables input velocity logging.  Used for debugging turn rates and weapon sway."
                         );
   DCONST_DVARFLT_cl_inputVelocityLogging_mouseMovePerMicro =
-       Dvar_RegisterFloat("cl_inputVelocityLogging_mouseMovePerMicro",0.01,0.0,fVar7,0x40004,
+       Dvar_RegisterFloat("cl_inputVelocityLogging_mouseMovePerMicro",0.01,0.0,max,0x40004,
                           "Speed of artificial mouse input while inputVelocityLogging is enabled.  Dots / microsecond."
                          );
   DVARBOOL_cl_mouseAdsUseMonitorDistance =
@@ -3390,7 +3392,7 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
                         );
   auVar2 = ZEXT1664(auVar5._0_16_);
   DVARFLT_cl_adsSensitivityMultiplier =
-       Dvar_RegisterFloat("LTNQSKLMTN",auVar5._0_4_,0.01,fVar6,0,
+       Dvar_RegisterFloat("LTNQSKLMTN",auVar5._0_4_,0.01,value,0,
                           "ADS vertical sensitivity multiplier");
   DVARBOOL_cl_fovAdsMouseSensitivityScaleImmediately =
        Dvar_RegisterBool("MKRMPPPOK",true,0,
@@ -3400,11 +3402,11 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterBool("cl_legacyMouseSensitivity",false,0x40004,
                          "Restores mouse sensitivity to previous scale");
   DCONST_DVARFLT_cl_highAdsZoomFovLimit =
-       Dvar_RegisterFloat("cl_highAdsZoomFovLimit",30.0,0.0,fVar9,0x40004,
+       Dvar_RegisterFloat("cl_highAdsZoomFovLimit",30.0,0.0,max_00,0x40004,
                           "Defines the biggest FoV value that is still considered an High Zoom instead of a Low Zoom for the gameplay options."
                          );
   DCONST_DVARFLT_cl_superSprintTriggerWindowWithHoldToSprint =
-       Dvar_RegisterFloat("cl_superSprintTriggerWindowWithHoldToSprint",300.0,fVar9,1000.0,0x40004,
+       Dvar_RegisterFloat("cl_superSprintTriggerWindowWithHoldToSprint",300.0,max_00,1000.0,0x40004,
                           "Defines the time window after a sprint end to trigger the SuperSprint when using the option Hold to Sprint"
                          );
   DCONST_DVARINT_cl_autoForwardDoubleForwardInputTime =
@@ -3426,22 +3428,22 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterBool("cl_accumulateShellshockedMouseInput",true,0x40004,
                          "Accumulates mouse input when shellshocked, to be used when camera rotation speed clamps are active"
                         );
-  fVar1 = fVar7;
+  fVar1 = max;
   DCONST_DVARFLT_cl_maxAccumulatedMouseInput =
-       Dvar_RegisterFloat("cl_maxAccumulatedMouseInput",fVar10,0.0,fVar7,0x40004,
+       Dvar_RegisterFloat("cl_maxAccumulatedMouseInput",value_00,0.0,max,0x40004,
                           "Maximum accumulated mouse input that can be stored for shellshock");
   fVar3 = 40.0;
   DCONST_DVARFLT_cl_maxShellshockCatchUpSpeed =
-       Dvar_RegisterFloat("cl_maxShellshockCatchUpSpeed",60.0,40.0,fVar7,0x40004,
+       Dvar_RegisterFloat("cl_maxShellshockCatchUpSpeed",60.0,40.0,max,0x40004,
                           "Maximum rotation speed (clamp) allowed when consuming accumulated mouse input for shellshock"
                          );
-  fVar8 = 0.01;
+  min = 0.01;
   DCONST_DVARFLT_cl_shortMovementThreshold =
-       Dvar_RegisterFloat("cl_shortMovementThreshold",fVar3,0.01,fVar7,0x40004,
+       Dvar_RegisterFloat("cl_shortMovementThreshold",fVar3,0.01,max,0x40004,
                           "Amount of mouse movement below which we consider it to be a fine, precision input"
                          );
   DCONST_DVARFLT_cl_longMovementThreshold =
-       Dvar_RegisterFloat("cl_longMovementThreshold",80.0,fVar8,fVar1,0x40004,
+       Dvar_RegisterFloat("cl_longMovementThreshold",80.0,min,fVar1,0x40004,
                           "Amount of mouse movement above which we consider it to be a long, abrupt movement"
                          );
   DCONST_DVARINT_cl_accumulatedInputExpirationTime =
@@ -3463,11 +3465,11 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
        Dvar_RegisterBool("NLLLORPQQT",true,0,
                          "Print less to the console by filtering out certain spammy channels");
   DCONST_DVARFLT_cl_devguiFontScaleHD =
-       Dvar_RegisterFloat("cl_devguiFontScaleHD",auVar5._0_4_,fVar4,fVar10,0x40004,
+       Dvar_RegisterFloat("cl_devguiFontScaleHD",auVar5._0_4_,fVar4,value_00,0x40004,
                           "Scaling modifier for the devgui console font on 1080p hardware");
   auVar2 = ZEXT1664(auVar5._0_16_);
   DCONST_DVARFLT_cl_devguiFontScaleUHD =
-       Dvar_RegisterFloat("cl_devguiFontScaleUHD",auVar5._0_4_,fVar4,fVar10,0x40004,
+       Dvar_RegisterFloat("cl_devguiFontScaleUHD",auVar5._0_4_,fVar4,value_00,0x40004,
                           "Scaling modifier for the devgui console font on 4K hardware");
   DVARFLT_profileMenuOption_blacklevel = Dvar_RegisterFloat("NMRKMSMTOO",0.0,-0.99,0.99,4,"");
   DVARFLT_profileMenuOption_hdrMinLum = Dvar_RegisterFloat("LLTNTOTMMT",0.0,0.0,0.2,4,"");
@@ -3494,23 +3496,23 @@ void __cdecl CL_Main_RegisterCommonDvars(void)
                         "Controls the amount of detail a br loot card shows - 1( low ), 2( medium ), 3( high )"
                        );
   DVARFLT_profileMenuOption_vertsensitivity =
-       Dvar_RegisterFloat("MRKPMKMRQL",fVar6,auVar2._0_4_,20.0,4,"");
+       Dvar_RegisterFloat("MRKPMKMRQL",value,auVar2._0_4_,20.0,4,"");
   DVARFLT_profileMenuOption_horzsensitivity =
-       Dvar_RegisterFloat("NQQNNPQPKR",fVar6,auVar2._0_4_,20.0,4,"");
+       Dvar_RegisterFloat("NQQNNPQPKR",value,auVar2._0_4_,20.0,4,"");
   DVARINT_profileMenuOption_offensiveContentMode =
        Dvar_RegisterInt("NQPNSRQLRK",0,0,2,0,
                         "Mode of the offensive content warning at startup - 0, skip and turn on 1, skip and turn off; 2, ask user"
                        );
   DVARFLT_profileMenuOption_mousehorzsensitivity =
-       Dvar_RegisterFloat("NLQQLQRKSM",12.0,fVar8,fVar9,4,"Mouse sensitivity (horiz).");
+       Dvar_RegisterFloat("NLQQLQRKSM",12.0,min,max_00,4,"Mouse sensitivity (horiz).");
   DVARFLT_profileMenuOption_mousevertsensitivity =
-       Dvar_RegisterFloat("LONMSRNMSK",auVar2._0_4_,fVar8,fVar6,4,
+       Dvar_RegisterFloat("LONMSRNMSK",auVar2._0_4_,min,value,4,
                           "Mouse sensitivity multiplier for vertical axis");
   DVARFLT_profileMenuOption_mouseflighthorzsensitivity =
-       Dvar_RegisterFloat("MKONQNTMKQ",fVar3,fVar8,fVar9,4,
-                          "Mouse sensitivity during flight (horiz).");
+       Dvar_RegisterFloat("MKONQNTMKQ",fVar3,min,max_00,4,"Mouse sensitivity during flight (horiz)."
+                         );
   DVARFLT_profileMenuOption_mouseflightvertsensitivity =
-       Dvar_RegisterFloat("MPKPOPRTLQ",auVar2._0_4_,fVar8,fVar6,4,
+       Dvar_RegisterFloat("MPKPOPRTLQ",auVar2._0_4_,min,value,4,
                           "Mouse sensitivity multiplier for vertical axis during flight.");
   DVARBOOL_profileMenuOption_mouseflightinversion =
        Dvar_RegisterBool("LRTLMMOTML",false,4,"Mouse flight inversion");
@@ -3720,7 +3722,7 @@ void __cdecl CL_Main_InitOnceForAllClients(void)
 
 {
   uint _Seed;
-  char *pcVar1;
+  char *value;
   
   Com_Printf(0xe,"----- All Clients Initialization -----\n");
   cls.realtime = 0;
@@ -3728,8 +3730,8 @@ void __cdecl CL_Main_InitOnceForAllClients(void)
   srand(_Seed);
   Con_Init();
   Dvar_BeginPermanentRegistration();
-  pcVar1 = SEH_SafeTranslateString("PLATFORM/NOMOTD");
-  DVARSTR_motd = Dvar_RegisterString("NONSLROPSR",pcVar1,0,"Message of the day");
+  value = SEH_SafeTranslateString("PLATFORM/NOMOTD");
+  DVARSTR_motd = Dvar_RegisterString("NONSLROPSR",value,0,"Message of the day");
   DVARSTR_motd_title = Dvar_RegisterString("MLKLTQRSPM","",0,"Message of the day title.");
   DVARSTR_motd_icon = Dvar_RegisterString("NOQQMMQMMR","",0,"Message of the day icon.");
   Dvar_EndPermanentRegistration();
@@ -3852,20 +3854,20 @@ void __cdecl CL_Main_ShutdownOnceForAllClients(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_InitClient(LocalClientNum_t param_1)
+void __cdecl CL_Main_InitClient(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
+  int controllerIndex;
   
   Com_Printf(0xe,"----- Common Client Initialization %i -----\n");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xc3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -3873,12 +3875,12 @@ void __cdecl CL_Main_InitClient(LocalClientNum_t param_1)
                       );
   }
   Com_Printf(0xe,"CL_SetLocalConnectionState %i -> %i.\n");
-  clientUIActives[(int)param_1].connectionState = CA_DISCONNECTED;
-  Online_Telemetry_ResetInputSession(param_1);
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-  Cbuf_Execute(param_1,iVar1);
-  clientUIActives[(int)param_1].isRunning = true;
-  clientUIActives[(int)param_1].lastInputType = GAMEPAD;
+  clientUIActives[(int)localClientNum].connectionState = CA_DISCONNECTED;
+  Online_Telemetry_ResetInputSession(localClientNum);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  Cbuf_Execute(localClientNum,controllerIndex);
+  clientUIActives[(int)localClientNum].isRunning = true;
+  clientUIActives[(int)localClientNum].lastInputType = GAMEPAD;
   Com_Printf(0xe,"-----------------------\n");
   return;
 }
@@ -3889,7 +3891,7 @@ void __cdecl CL_Main_InitClient(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Main_ShutdownClient(LocalClientNum_t param_1)
+void __cdecl CL_Main_ShutdownClient(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3912,9 +3914,9 @@ void __cdecl CL_Main_ShutdownClient(LocalClientNum_t param_1)
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar1) {
     pCVar2 = ClGameModeApplication::GetActiveClientApplication();
-    (**(code **)((longlong)*pCVar2 + 0x48))(pCVar2,param_1);
+    (**(code **)((longlong)*pCVar2 + 0x48))(pCVar2,localClientNum);
   }
-  pcVar3 = CL_GetLocalClientUIGlobals(param_1);
+  pcVar3 = CL_GetLocalClientUIGlobals(localClientNum);
   recursive = 0;
   pcVar3->isRunning = false;
   Com_Printf(0xe,"-----------------------\n");
@@ -3943,12 +3945,12 @@ void __cdecl CL_Main_ShutdownClient(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_RunOncePerClientFrame(int param_1,float param_2,float param_3)
+void __cdecl CL_Main_RunOncePerClientFrame(int msec,float sec_base,float rawSeconds)
 
 {
   bool bVar1;
   ClGameModeApplication *pCVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   Sys_ProfBeginNamedEvent(0xffd2691e,"CL_Main_RunOncePerClientFrame");
   Sys_AddWorkerCmd(WRKCMD_CL_GETREALTIME,&workerCmdDummy);
@@ -3958,13 +3960,13 @@ void __cdecl CL_Main_RunOncePerClientFrame(int param_1,float param_2,float param
     g_doLiveFrameHack = 1;
   }
   else {
-    Live_Frame(param_1);
+    Live_Frame(msec);
   }
   Profile_EndInternal((double *)0x0);
   bVar1 = Party_PartiesAcrossGamemodesFeatureEnabled();
   if ((!bVar1) && (bVar1 = ClGameModeApplication::HasActiveApplicationGameMode(), bVar1)) {
     pCVar2 = ClGameModeApplication::GetActiveClientApplication();
-    (**(code **)((longlong)*pCVar2 + 0x58))(pCVar2,param_1);
+    (**(code **)((longlong)*pCVar2 + 0x58))(pCVar2,msec);
   }
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar1) {
@@ -3975,23 +3977,23 @@ void __cdecl CL_Main_RunOncePerClientFrame(int param_1,float param_2,float param
   OnlineDevMap::Pump(&OnlineDevMap::ms_instance);
   LUI_CoD_PumpCollectGarbage();
   Users_Update();
-  ATClient_Update(param_1);
+  ATClient_Update(msec);
   UI_AutoNavigation_Frame();
-  CL_Cameraman_Update(param_2);
+  CL_Cameraman_Update(sec_base);
   if (cls.inputUpdatedPrevFrame == false) {
     IN_Frame();
-    LVar3 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     do {
-      CL_Input_AutomatedInput_Frame(LVar3);
-      LVar3 = LVar3 + LOCAL_CLIENT_1;
-    } while ((int)LVar3 < 2);
+      CL_Input_AutomatedInput_Frame(localClientNum);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
   }
   cls.inputUpdatedPrevFrame = false;
   IN_Frame_Mouse();
-  cls.realtime = cls.realtime + param_1;
-  cls.frametime = param_1;
-  cls.frametime_base = param_2;
-  cls.frametime_rawSeconds = param_3;
+  cls.realtime = cls.realtime + msec;
+  cls.frametime = msec;
+  cls.frametime_base = sec_base;
+  cls.frametime_rawSeconds = rawSeconds;
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar1) {
     pCVar2 = ClGameModeApplication::GetActiveClientApplication();
@@ -4016,19 +4018,19 @@ void __cdecl CL_Main_RunOncePerClientFrame(int param_1,float param_2,float param
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_Main_ClientFrame(LocalClientNum_t param_1)
+void __cdecl CL_Main_ClientFrame(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
-  ClGameModeApplication *pCVar3;
-  clientUIActive_t *pcVar4;
-  PartyData *pPVar5;
+  int controllerIndex;
+  ClGameModeApplication *pCVar2;
+  clientUIActive_t *pcVar3;
+  PartyData *party;
   
   bVar1 = ClGameModeApplication::HasActiveApplicationGameMode();
   if (bVar1) {
-    pCVar3 = ClGameModeApplication::GetActiveClientApplication();
-    (**(code **)((longlong)*pCVar3 + 0x88))(pCVar3,param_1);
+    pCVar2 = ClGameModeApplication::GetActiveClientApplication();
+    (**(code **)((longlong)*pCVar2 + 0x88))(pCVar2,localClientNum);
   }
   else {
     bVar1 = CL_AllLocalClientsDisconnected();
@@ -4039,25 +4041,25 @@ void __cdecl CL_Main_ClientFrame(LocalClientNum_t param_1)
                          "%s\n\tNo game mode has been allocated but a client is connected to a server"
                         );
     }
-    pcVar4 = CL_GetLocalClientUIGlobals(param_1);
-    if (pcVar4->isRunning == false) {
+    pcVar3 = CL_GetLocalClientUIGlobals(localClientNum);
+    if (pcVar3->isRunning == false) {
       return;
     }
-    CL_DevGuiFrame(param_1);
-    bVar1 = CL_Mgr_IsClientActive(param_1);
-    if ((bVar1) && ((pcVar4->keyCatchers & 0xc40U) != 0)) {
-      iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-      CL_GamepadRepeatScrollingButtons(param_1,iVar2);
+    CL_DevGuiFrame(localClientNum);
+    bVar1 = CL_Mgr_IsClientActive(localClientNum);
+    if ((bVar1) && ((pcVar3->keyCatchers & 0xc40U) != 0)) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      CL_GamepadRepeatScrollingButtons(localClientNum,controllerIndex);
     }
-    Online_Telemetry_Frame(param_1);
+    Online_Telemetry_Frame(localClientNum);
   }
   bVar1 = Party_PartiesAcrossGamemodesFeatureEnabled();
   if (bVar1) {
     Profile_Begin(0x1e9);
-    CL_VoiceFrame(param_1);
+    CL_VoiceFrame(localClientNum);
     Profile_EndInternal((double *)0x0);
-    pPVar5 = Live_GetActiveParty();
-    PeerMesh_Frame(pPVar5,param_1);
+    party = Live_GetActiveParty();
+    PeerMesh_Frame(party,localClientNum);
   }
   return;
 }
@@ -4103,7 +4105,7 @@ bool __cdecl CL_Main_IsServerLoadingMap(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_Main_IsGameClientLocal(int param_1)
+bool __cdecl CL_Main_IsGameClientLocal(int clientNum)
 
 {
   uint uVar1;
@@ -4146,7 +4148,7 @@ bool __cdecl CL_Main_IsGameClientLocal(int param_1)
                              "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                             );
         }
-        if ((*ppcVar3)->clientNum == param_1) {
+        if ((*ppcVar3)->clientNum == clientNum) {
           return true;
         }
       }
@@ -4175,7 +4177,7 @@ bool __cdecl CL_Main_IsGameClientLocal(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Main_GetRealTimeCmd(void *param_1)
+void __cdecl CL_Main_GetRealTimeCmd(void *data)
 
 {
   Com_RealTime(0,&cls.m_realTime);
@@ -4216,40 +4218,40 @@ ClStatic * __cdecl CL_Main_GetCLStatic(void)
 
 bool __cdecl
 CL_Main_ConnectionlessPacket_Universal
-          (LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3,int param_4,char *param_5)
+          (LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg,int time,char *c)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   undefined1 auStackY_68 [32];
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_38.addrHandleIndex = param_2->addrHandleIndex;
-  local_38.type = param_2->type;
-  local_38.ip[0] = param_2->ip[0];
-  local_38.ip[1] = param_2->ip[1];
-  local_38.ip[2] = param_2->ip[2];
-  local_38.ip[3] = param_2->ip[3];
-  local_38.port = param_2->port;
-  local_38.flags = param_2->flags;
-  local_38.localNetID = param_2->localNetID;
-  local_38._13_3_ = *(undefined3 *)&param_2->field_0xd;
-  if (param_5 == (char *)0x0) {
+  local_38.addrHandleIndex = from->addrHandleIndex;
+  local_38.type = from->type;
+  local_38.ip[0] = from->ip[0];
+  local_38.ip[1] = from->ip[1];
+  local_38.ip[2] = from->ip[2];
+  local_38.ip[3] = from->ip[3];
+  local_38.port = from->port;
+  local_38.flags = from->flags;
+  local_38.localNetID = from->localNetID;
+  local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+  if (c == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_main.cpp",0xaa6,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  pPVar3 = Live_GetActiveParty();
-  iVar2 = I_stricmp(param_5,"v");
+  party = Live_GetActiveParty();
+  iVar2 = I_stricmp(c,"v");
   if (iVar2 == 0) {
-    Voice_HandlePacket(pPVar3,param_1,param_3);
+    Voice_HandlePacket(party,localClientNum,msg);
     bVar1 = true;
   }
   else {
-    bVar1 = PeerMesh_Receive(pPVar3,param_1,param_5,param_3,&local_38);
+    bVar1 = PeerMesh_Receive(party,localClientNum,c,msg,&local_38);
   }
   return bVar1;
 }
@@ -4273,7 +4275,7 @@ CL_Main_ConnectionlessPacket_Universal
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CL_Main_IsBRGameType(LocalClientNum_t param_1)
+bool __cdecl CL_Main_IsBRGameType(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -4281,7 +4283,7 @@ bool __cdecl CL_Main_IsBRGameType(LocalClientNum_t param_1)
   GameTypeQuick_t GVar3;
   connstate_t cVar4;
   
-  cVar4 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar4 = CL_GetLocalClientGameConnectionState(localClientNum);
   if (6 < (int)cVar4) {
     return cls.m_activeGameTypeQuick == BR;
   }

@@ -5,17 +5,17 @@
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpVdbBody * __thiscall
-hknpVdbBody::hknpVdbBody(hknpVdbBody *this,hknpWorld *param_1,hknpBodyId param_2)
+hknpVdbBody::hknpVdbBody(hknpVdbBody *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   (this->m_name).m_stringAndFlag = (char *)0x0;
-  (this->m_id).m_serialAndIndex = param_2.m_serialAndIndex;
-  this->m_index = param_2.m_serialAndIndex & 0xffffff;
+  (this->m_id).m_serialAndIndex = bodyId.m_serialAndIndex;
+  this->m_index = bodyId.m_serialAndIndex & 0xffffff;
   hkStringPtr::operator=
             (&this->m_name,
              (char *)(*(ulonglong *)
-                       (*(longlong *)&(param_1->m_bodyManager).m_bodyNames +
-                       (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 8) & 0xfffffffffffffffe));
+                       (*(longlong *)&(world->m_bodyManager).m_bodyNames +
+                       (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 8) & 0xfffffffffffffffe));
   return this;
 }
 
@@ -35,12 +35,12 @@ void __thiscall hkSignal2<hknpProcessContext_&,hknpWorld_&>::Slot::~Slot(Slot *t
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpViewerEx::onWorldAdded(hknpViewerEx *this,hknpProcessContext *param_1,hknpWorld *param_2)
+hknpViewerEx::onWorldAdded(hknpViewerEx *this,hknpProcessContext *context,hknpWorld *world)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f10b76. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x18))(this,param_2);
+  (**(code **)(*(longlong *)this + 0x18))(this,world);
   return;
 }
 
@@ -50,15 +50,15 @@ hknpViewerEx::onWorldAdded(hknpViewerEx *this,hknpProcessContext *param_1,hknpWo
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpViewerEx::onWorldRemoved(hknpViewerEx *this,hknpProcessContext *param_1,hknpWorld *param_2)
+hknpViewerEx::onWorldRemoved(hknpViewerEx *this,hknpProcessContext *context,hknpWorld *world)
 
 {
   if (*(longlong *)&this->field_0x38 != 0) {
-    (**(code **)(*(longlong *)this + 0x30))(this,param_2);
+    (**(code **)(*(longlong *)this + 0x30))(this,world);
   }
                     /* WARNING: Could not recover jumptable at 0x000142f10bb3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x20))(this,param_2);
+  (**(code **)(*(longlong *)this + 0x20))(this,world);
   return;
 }
 
@@ -66,17 +66,17 @@ hknpViewerEx::onWorldRemoved(hknpViewerEx *this,hknpProcessContext *param_1,hknp
 // 142F10480  hknpViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/hknpviewer.cpp:46)
 
 hknpViewer * __thiscall
-hknpViewer::hknpViewer(hknpViewer *this,hkArrayView<hkProcessContext_*> *param_1)
+hknpViewer::hknpViewer(hknpViewer *this,hkArrayView<hkProcessContext_*> *contexts)
 
 {
   int iVar1;
   int iVar2;
-  char *pcVar3;
+  char *b;
+  hknpProcessContext *phVar3;
   hknpProcessContext *phVar4;
   hknpProcessContext *phVar5;
-  hknpProcessContext *phVar6;
   
-  phVar6 = (hknpProcessContext *)0x0;
+  phVar5 = (hknpProcessContext *)0x0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
@@ -90,31 +90,31 @@ hknpViewer::hknpViewer(hknpViewer *this,hkArrayView<hkProcessContext_*> *param_1
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   (this->m_context).m_ptr = (hknpProcessContext *)0x0;
   this->m_wasObjectInspectorEnabled = false;
-  iVar1 = (int)((longlong)param_1->m_end - (longlong)param_1->m_begin >> 3);
-  phVar4 = phVar6;
-  phVar5 = phVar6;
+  iVar1 = (int)((longlong)contexts->m_end - (longlong)contexts->m_begin >> 3);
+  phVar3 = phVar5;
+  phVar4 = phVar5;
   if (0 < iVar1) {
     do {
-      pcVar3 = (char *)(**(code **)(param_1->m_begin[(longlong)phVar4]->_padding_ + 8))();
-      iVar2 = hkString::strCmp("Physics",pcVar3);
+      b = (char *)(**(code **)(contexts->m_begin[(longlong)phVar3]->_padding_ + 8))();
+      iVar2 = hkString::strCmp("Physics",b);
       if (iVar2 == 0) {
-        phVar4 = (hknpProcessContext *)&param_1->m_begin[(int)phVar5][-2].m_contextDestroyedSignal;
-        if (param_1->m_begin[(int)phVar5] == (hkProcessContext *)0x0) {
-          phVar4 = phVar6;
+        phVar3 = (hknpProcessContext *)&contexts->m_begin[(int)phVar4][-2].m_contextDestroyedSignal;
+        if (contexts->m_begin[(int)phVar4] == (hkProcessContext *)0x0) {
+          phVar3 = phVar5;
         }
+        if (phVar3 != (hknpProcessContext *)0x0) {
+          hkReferencedObject::addReference((hkReferencedObject *)phVar3);
+        }
+        phVar4 = (this->m_context).m_ptr;
         if (phVar4 != (hknpProcessContext *)0x0) {
-          hkReferencedObject::addReference((hkReferencedObject *)phVar4);
+          hkReferencedObject::removeReference((hkReferencedObject *)phVar4);
         }
-        phVar5 = (this->m_context).m_ptr;
-        if (phVar5 != (hknpProcessContext *)0x0) {
-          hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
-        }
-        (this->m_context).m_ptr = phVar4;
+        (this->m_context).m_ptr = phVar3;
         return this;
       }
-      phVar4 = (hknpProcessContext *)((longlong)&phVar4->_padding_ + 1);
-      phVar5 = (hknpProcessContext *)(ulonglong)((int)phVar5 + 1);
-    } while ((longlong)phVar4 < (longlong)iVar1);
+      phVar3 = (hknpProcessContext *)((longlong)&phVar3->_padding_ + 1);
+      phVar4 = (hknpProcessContext *)(ulonglong)((int)phVar4 + 1);
+    } while ((longlong)phVar3 < (longlong)iVar1);
   }
   return this;
 }
@@ -152,7 +152,7 @@ void __thiscall
 hkSignal2<hknpProcessContext_&,hknpWorld_&>::
 MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>::call
           (MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>
-           *this,hknpProcessContext *param_1,hknpWorld *param_2)
+           *this,hknpProcessContext *p0,hknpWorld *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f1084b. Too many branches */
@@ -235,20 +235,20 @@ uint __thiscall
 hkSignal2<hknpProcessContext_&,hknpWorld_&>::
 MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>::
 matchMethod(MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -261,7 +261,7 @@ void __thiscall
 hkSignal2<hknpProcessContext_&,hknpWorld_&>::
 MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>::subscribe
           (MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>
-           *this,hkSignal2<hknpProcessContext_&,hknpWorld_&> *param_1)
+           *this,hkSignal2<hknpProcessContext_&,hknpWorld_&> *signal)
 
 {
   pmf_e6e29c10 local_18;
@@ -269,7 +269,7 @@ MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknp
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>
-            (param_1,(hknpViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -280,11 +280,11 @@ void __thiscall
 hkSignal2<hknpProcessContext_&,hknpWorld_&>::
 MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>::getMethod
           (MemberSlot<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>
-           *this,void **param_1,int *param_2)
+           *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -334,7 +334,7 @@ void __thiscall hknpViewer::deinit(hknpViewer *this)
 
 // 142F10BE0  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/hknpviewer.cpp:99)
 
-void __thiscall hknpViewer::step(hknpViewer *this,float param_1)
+void __thiscall hknpViewer::step(hknpViewer *this,float deltaTime)
 
 {
   longlong *plVar1;
@@ -388,7 +388,7 @@ LAB_142f10c65:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpViewer::worldAddedCallback(hknpViewer *this,hknpWorld *param_1)
+void __thiscall hknpViewer::worldAddedCallback(hknpViewer *this,hknpWorld *world)
 
 {
   if ((this->_padding_ != 0) && (this->m_wasObjectInspectorEnabled != false)) {
@@ -408,8 +408,8 @@ void __thiscall hknpViewer::worldAddedCallback(hknpViewer *this,hknpWorld *param
 Slot * __thiscall
 hkSignal2<hknpProcessContext_&,hknpWorld_&>::
 subscribe<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpWorld_&)>
-          (hkSignal2<hknpProcessContext_&,hknpWorld_&> *this,hknpViewerEx *param_1,
-          pmf_e6e29c10 *param_2,char *param_3)
+          (hkSignal2<hknpProcessContext_&,hknpWorld_&> *this,hknpViewerEx *object,
+          pmf_e6e29c10 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -423,11 +423,11 @@ subscribe<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpW
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpProcessContext_&,hknpWorld_&>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpProcessContext_&,hknpWorld_&>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -446,7 +446,7 @@ subscribe<hknpViewerEx,void_(__cdecl_hknpViewerEx::*)(hknpProcessContext_&,hknpW
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpViewer::worldRemovedCallback(hknpViewer *this,hknpWorld *param_1)
+void __thiscall hknpViewer::worldRemovedCallback(hknpViewer *this,hknpWorld *world)
 
 {
   if ((this->_padding_ != 0) && (this->m_wasObjectInspectorEnabled != false)) {

@@ -30,20 +30,20 @@ bool __cdecl CL_CreateDebugStringsIfNeeded(void)
 
 {
   bool bVar1;
-  int iVar2;
-  longlong lVar3;
-  char *pcVar4;
+  int line;
+  longlong lVar2;
+  char *expr;
   
   if (cls.debug.clStrings.strings != (trDebugString_t *)0x0) {
     if (s_serverCopyCritSecInitialized) {
       return true;
     }
-    iVar2 = 0x21;
-    pcVar4 = "(s_serverCopyCritSecInitialized)";
+    line = 0x21;
+    expr = "(s_serverCopyCritSecInitialized)";
 LAB_141a0e3d6:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",iVar2,
-                       ASSERT_TYPE_ASSERT,pcVar4,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",line,
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
@@ -72,16 +72,16 @@ LAB_141a0e3d6:
     cls.debug.svStringsBuffer.num = 0;
     R_DebugAlloc(&cls.debug.clStrings.strings,0x57000,"Client Debug Strings");
     if (cls.debug.clStrings.strings != (trDebugString_t *)0x0) {
-      lVar3 = (longlong)cls.debug.clStrings.max;
-      cls.debug.clStrings.durations = (int *)(cls.debug.clStrings.strings + lVar3);
+      lVar2 = (longlong)cls.debug.clStrings.max;
+      cls.debug.clStrings.durations = (int *)(cls.debug.clStrings.strings + lVar2);
       cls.debug.svStrings.strings =
            (trDebugString_t *)
-           (((trDebugString_t *)cls.debug.clStrings.durations)->text + lVar3 * 4 + -0x1c);
+           (((trDebugString_t *)cls.debug.clStrings.durations)->text + lVar2 * 4 + -0x1c);
       cls.debug.svStrings.durations = (int *)(cls.debug.svStrings.strings + cls.debug.svStrings.max)
       ;
       cls.debug.svStringsBuffer.strings =
            (trDebugString_t *)
-           ((longlong)cls.debug.svStrings.max * 0x74 + lVar3 * 4 +
+           ((longlong)cls.debug.svStrings.max * 0x74 + lVar2 * 4 +
            (longlong)cls.debug.clStrings.durations);
       cls.debug.svStringsBuffer.durations =
            (int *)(cls.debug.svStringsBuffer.strings + cls.debug.svStringsBuffer.max);
@@ -90,8 +90,8 @@ LAB_141a0e3d6:
           cls.debug.clStrings.strings[0xc6d].text + 0x34) {
         return true;
       }
-      iVar2 = 0x49;
-      pcVar4 = 
+      line = 0x49;
+      expr = 
       "(reinterpret_cast<byte *>(cls.debug.svStringsBuffer.durations + cls.debug.svStringsBuffer.max) == reinterpret_cast<byte *>(cls.debug.clStrings.strings) + size)"
       ;
       goto LAB_141a0e3d6;
@@ -138,8 +138,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 AddDebugStringInternal
-          (vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5,int param_6,
-          ClDebugStringInfo *param_7,int param_8)
+          (vec3_t *xyz,vec4_t *color,float scale,char *text,int duration,int is2D,
+          ClDebugStringInfo *info,int isCentered)
 
 {
   dvar_t *pdVar1;
@@ -147,12 +147,12 @@ AddDebugStringInternal
   float fVar3;
   
   pdVar1 = DVARFLT_cl_debugTextSize;
-  if ((param_6 != 0) && (param_8 != 0)) {
+  if ((is2D != 0) && (isCentered != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(!( is2D && isCentered ))","%s");
   }
-  if (param_7->num < param_7->max) {
+  if (info->num < info->max) {
     if (DVARFLT_cl_debugTextSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -160,19 +160,19 @@ AddDebugStringInternal
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_debugTextSize);
     fVar3 = (pdVar1->current).value;
-    ptVar2 = param_7->strings + param_7->num;
-    (ptVar2->xyz).v[0] = param_1->v[0];
-    (ptVar2->xyz).v[1] = param_1->v[1];
-    (ptVar2->xyz).v[2] = param_1->v[2];
-    Byte4PackVertexColor(param_2,(ptVar2->color).array);
+    ptVar2 = info->strings + info->num;
+    (ptVar2->xyz).v[0] = xyz->v[0];
+    (ptVar2->xyz).v[1] = xyz->v[1];
+    (ptVar2->xyz).v[2] = xyz->v[2];
+    Byte4PackVertexColor(color,(ptVar2->color).array);
     ptVar2->font = cls.bigDevFont;
-    ptVar2->is2D = param_6;
-    ptVar2->size = param_3 * fVar3;
-    ptVar2->isCentered = param_8;
-    strncpy(ptVar2->text,param_4,0x4b);
+    ptVar2->is2D = is2D;
+    ptVar2->size = scale * fVar3;
+    ptVar2->isCentered = isCentered;
+    strncpy(ptVar2->text,text,0x4b);
     ptVar2->text[0x4b] = '\0';
-    param_7->durations[param_7->num] = param_5;
-    param_7->num = param_7->num + 1;
+    info->durations[info->num] = duration;
+    info->num = info->num + 1;
   }
   return;
 }
@@ -195,7 +195,7 @@ AddDebugStringInternal
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CL_GetDebugStrings(int param_1,ClDebugStringInfo **param_2)
+bool __cdecl CL_GetDebugStrings(int fromServer,ClDebugStringInfo **info)
 
 {
   bool bVar1;
@@ -205,10 +205,10 @@ bool __cdecl CL_GetDebugStrings(int param_1,ClDebugStringInfo **param_2)
     bVar1 = CL_CreateDebugStringsIfNeeded();
     if (bVar1) {
       pCVar2 = &cls.debug.svStrings;
-      if (param_1 == 0) {
+      if (fromServer == 0) {
         pCVar2 = &cls.debug.clStrings;
       }
-      *param_2 = pCVar2;
+      *info = pCVar2;
       return true;
     }
   }
@@ -235,20 +235,20 @@ bool __cdecl CL_GetDebugStrings(int param_1,ClDebugStringInfo **param_2)
 
 void __cdecl
 CL_AddDebugStringCentered
-          (vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5,int param_6)
+          (vec3_t *xyz,vec4_t *color,float scale,char *text,int fromServer,int duration)
 
 {
   bool bVar1;
-  ClDebugStringInfo *pCVar2;
+  ClDebugStringInfo *info;
   
   if (cls.rendererStarted != 0) {
     bVar1 = CL_CreateDebugStringsIfNeeded();
     if (bVar1) {
-      pCVar2 = &cls.debug.svStrings;
-      if (param_5 == 0) {
-        pCVar2 = &cls.debug.clStrings;
+      info = &cls.debug.svStrings;
+      if (fromServer == 0) {
+        info = &cls.debug.clStrings;
       }
-      AddDebugStringInternal(param_1,param_2,param_3,param_4,param_6,0,pCVar2,1);
+      AddDebugStringInternal(xyz,color,scale,text,duration,0,info,1);
     }
   }
   return;
@@ -273,21 +273,20 @@ CL_AddDebugStringCentered
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CL_AddDebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5,
-                 int param_6)
+CL_AddDebugString(vec3_t *xyz,vec4_t *color,float scale,char *text,int fromServer,int duration)
 
 {
   bool bVar1;
-  ClDebugStringInfo *pCVar2;
+  ClDebugStringInfo *info;
   
   if (cls.rendererStarted != 0) {
     bVar1 = CL_CreateDebugStringsIfNeeded();
     if (bVar1) {
-      pCVar2 = &cls.debug.svStrings;
-      if (param_5 == 0) {
-        pCVar2 = &cls.debug.clStrings;
+      info = &cls.debug.svStrings;
+      if (fromServer == 0) {
+        info = &cls.debug.clStrings;
       }
-      AddDebugStringInternal(param_1,param_2,param_3,param_4,param_6,0,pCVar2,0);
+      AddDebugStringInternal(xyz,color,scale,text,duration,0,info,0);
     }
   }
   return;
@@ -314,12 +313,12 @@ CL_AddDebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,in
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CL_AddDebugString2D(float param_1,float param_2,vec4_t *param_3,float param_4,char *param_5,
-                   int param_6,int param_7)
+CL_AddDebugString2D(float x,float y,vec4_t *color,float scale,char *text,int fromServer,int duration
+                   )
 
 {
   bool bVar1;
-  ClDebugStringInfo *pCVar2;
+  ClDebugStringInfo *info;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
@@ -328,14 +327,14 @@ CL_AddDebugString2D(float param_1,float param_2,vec4_t *param_3,float param_4,ch
   if (cls.rendererStarted != 0) {
     bVar1 = CL_CreateDebugStringsIfNeeded();
     if (bVar1) {
-      pCVar2 = &cls.debug.svStrings;
-      if (param_6 == 0) {
-        pCVar2 = &cls.debug.clStrings;
+      info = &cls.debug.svStrings;
+      if (fromServer == 0) {
+        info = &cls.debug.clStrings;
       }
       local_58.v[2] = 0.0;
-      local_58.v[0] = param_1;
-      local_58.v[1] = param_2;
-      AddDebugStringInternal(&local_58,param_3,param_4,param_5,param_7,1,pCVar2,0);
+      local_58.v[0] = x;
+      local_58.v[1] = y;
+      AddDebugStringInternal(&local_58,color,scale,text,duration,1,info,0);
     }
   }
   return;
@@ -373,20 +372,20 @@ bool __cdecl CL_CreateDebugLinesIfNeeded(void)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
+  int line;
+  char *expr;
+  longlong lVar2;
   
   if (cls.debug.clLines.lines != (trDebugLine_t *)0x0) {
     if (s_serverCopyCritSecInitialized) {
       return true;
     }
-    iVar2 = 0xb0;
-    pcVar3 = "(s_serverCopyCritSecInitialized)";
+    line = 0xb0;
+    expr = "(s_serverCopyCritSecInitialized)";
 LAB_141a0dda5:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",iVar2,
-                       ASSERT_TYPE_ASSERT,pcVar3,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",line,
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
@@ -415,15 +414,15 @@ LAB_141a0dda5:
     cls.debug.svLinesBuffer.num = 0;
     R_DebugAlloc(&cls.debug.clLines.lines,0xd8000,"Client Debug Lines");
     if (cls.debug.clLines.lines != (trDebugLine_t *)0x0) {
-      lVar4 = (longlong)cls.debug.clLines.max;
-      cls.debug.clLines.durations = (int *)(cls.debug.clLines.lines + lVar4);
+      lVar2 = (longlong)cls.debug.clLines.max;
+      cls.debug.clLines.durations = (int *)(cls.debug.clLines.lines + lVar2);
       cls.debug.svLines.lines =
            (trDebugLine_t *)
-           ((longlong)&((trDebugLine_t *)cls.debug.clLines.durations)->start + lVar4 * 4);
+           ((longlong)&((trDebugLine_t *)cls.debug.clLines.durations)->start + lVar2 * 4);
       cls.debug.svLines.durations = (int *)(cls.debug.svLines.lines + cls.debug.svLines.max);
       cls.debug.svLinesBuffer.lines =
            (trDebugLine_t *)
-           ((longlong)cls.debug.svLines.max * 0x24 + lVar4 * 4 +
+           ((longlong)cls.debug.svLines.max * 0x24 + lVar2 * 4 +
            (longlong)cls.debug.clLines.durations);
       cls.debug.svLinesBuffer.durations =
            (int *)(cls.debug.svLinesBuffer.lines + cls.debug.svLinesBuffer.max);
@@ -432,8 +431,8 @@ LAB_141a0dda5:
           cls.debug.svLinesBuffer.max) == cls.debug.clLines.lines + 0x6c00) {
         return true;
       }
-      iVar2 = 0xd8;
-      pcVar3 = 
+      line = 0xd8;
+      expr = 
       "(reinterpret_cast<byte *>(cls.debug.svLinesBuffer.durations + cls.debug.svLinesBuffer.max) == reinterpret_cast<byte *>( cls.debug.clLines.lines ) + size)"
       ;
       goto LAB_141a0dda5;
@@ -465,7 +464,7 @@ LAB_141a0dda5:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CL_AddDebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int param_5,int param_6)
+CL_AddDebugLine(vec3_t *start,vec3_t *end,vec4_t *color,int depthTest,int duration,int fromServer)
 
 {
   long *plVar1;
@@ -476,7 +475,7 @@ CL_AddDebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int 
   
   if ((cls.rendererStarted != 0) && (bVar3 = CL_CreateDebugLinesIfNeeded(), bVar3)) {
     pCVar5 = &cls.debug.svLines;
-    if (param_6 == 0) {
+    if (fromServer == 0) {
       pCVar5 = &cls.debug.clLines;
     }
     plVar1 = &pCVar5->num;
@@ -486,15 +485,15 @@ CL_AddDebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int 
       *plVar1 = *plVar1 + 1;
       UNLOCK();
       ptVar4 = pCVar5->lines + iVar2;
-      (ptVar4->start).v[0] = param_1->v[0];
-      (ptVar4->start).v[1] = param_1->v[1];
-      (ptVar4->start).v[2] = param_1->v[2];
-      (ptVar4->end).v[0] = param_2->v[0];
-      (ptVar4->end).v[1] = param_2->v[1];
-      (ptVar4->end).v[2] = param_2->v[2];
-      Byte4PackVertexColor(param_3,(ptVar4->color).array);
-      ptVar4->depthTest = param_4;
-      pCVar5->durations[iVar2] = param_5;
+      (ptVar4->start).v[0] = start->v[0];
+      (ptVar4->start).v[1] = start->v[1];
+      (ptVar4->start).v[2] = start->v[2];
+      (ptVar4->end).v[0] = end->v[0];
+      (ptVar4->end).v[1] = end->v[1];
+      (ptVar4->end).v[2] = end->v[2];
+      Byte4PackVertexColor(color,(ptVar4->color).array);
+      ptVar4->depthTest = depthTest;
+      pCVar5->durations[iVar2] = duration;
     }
   }
   return;
@@ -508,8 +507,8 @@ CL_AddDebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int 
 
 void __cdecl
 CL_AddDebugStarWithText
-          (vec3_t *param_1,vec4_t *param_2,vec4_t *param_3,char *param_4,float param_5,int param_6,
-          int param_7,int param_8)
+          (vec3_t *point,vec4_t *starColor,vec4_t *textColor,char *string,float fontsize,
+          int depthTest,int duration,int fromServer)
 
 {
   float fVar1;
@@ -523,10 +522,10 @@ CL_AddDebugStarWithText
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_d8;
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[1];
-  fVar4 = param_1->v[2];
-  fVar5 = param_5 * 5.0;
+  fVar2 = point->v[0];
+  fVar3 = point->v[1];
+  fVar4 = point->v[2];
+  fVar5 = fontsize * 5.0;
   local_a8.v[0] = fVar2 - fVar5;
   fVar1 = fVar2 + fVar5;
   local_a8.v[1] = fVar3;
@@ -534,20 +533,20 @@ CL_AddDebugStarWithText
   local_98.v[0] = fVar1;
   local_98.v[1] = fVar3;
   local_98.v[2] = fVar4;
-  CL_AddDebugLine(&local_98,&local_a8,param_2,param_6,param_7,param_8);
+  CL_AddDebugLine(&local_98,&local_a8,starColor,depthTest,duration,fromServer);
   local_98.v[0] = fVar1 - fVar5;
   local_a8.v[1] = fVar3 - fVar5;
   fVar1 = fVar3 + fVar5;
   local_a8.v[0] = fVar2;
   local_98.v[1] = fVar1;
-  CL_AddDebugLine(&local_98,&local_a8,param_2,param_6,param_7,param_8);
+  CL_AddDebugLine(&local_98,&local_a8,starColor,depthTest,duration,fromServer);
   local_98.v[1] = fVar1 - fVar5;
   local_a8.v[2] = fVar4 - fVar5;
   local_98.v[2] = fVar4 + fVar5;
   local_a8.v[1] = fVar3;
-  CL_AddDebugLine(&local_98,&local_a8,param_2,param_6,param_7,param_8);
-  if ((param_4 != (char *)0x0) && (*param_4 != '\0')) {
-    CL_AddDebugString(param_1,param_3,param_5,param_4,param_8,param_7);
+  CL_AddDebugLine(&local_98,&local_a8,starColor,depthTest,duration,fromServer);
+  if ((string != (char *)0x0) && (*string != '\0')) {
+    CL_AddDebugString(point,textColor,fontsize,string,fromServer,duration);
   }
   return;
 }
@@ -555,10 +554,11 @@ CL_AddDebugStarWithText
 
 // 141A0D190  CL_AddDebugStar  (client/cl_debugdata.cpp:307)
 
-void __cdecl CL_AddDebugStar(vec3_t *param_1,vec4_t *param_2,int param_3,int param_4,int param_5)
+void __cdecl CL_AddDebugStar(vec3_t *point,vec4_t *color,int depthTest,int duration,int fromServer)
 
 {
-  CL_AddDebugStarWithText(param_1,param_2,&MYNULLTEXTCOLOR,(char *)0x0,1.0,param_3,param_4,param_5);
+  CL_AddDebugStarWithText
+            (point,color,&MYNULLTEXTCOLOR,(char *)0x0,1.0,depthTest,duration,fromServer);
   return;
 }
 
@@ -566,10 +566,10 @@ void __cdecl CL_AddDebugStar(vec3_t *param_1,vec4_t *param_2,int param_3,int par
 // 141A0D1E0  CL_AddDebugStarWithSize  (client/cl_debugdata.cpp:314)
 
 void __cdecl
-CL_AddDebugStarWithSize(vec3_t *param_1,vec4_t *param_2,int param_3,int param_4,float param_5)
+CL_AddDebugStarWithSize(vec3_t *point,vec4_t *color,int duration,int fromServer,float size)
 
 {
-  CL_AddDebugStarWithText(param_1,param_2,&MYNULLTEXTCOLOR,(char *)0x0,param_5,0,param_3,param_4);
+  CL_AddDebugStarWithText(point,color,&MYNULLTEXTCOLOR,(char *)0x0,size,0,duration,fromServer);
   return;
 }
 
@@ -581,8 +581,8 @@ CL_AddDebugStarWithSize(vec3_t *param_1,vec4_t *param_2,int param_3,int param_4,
 
 void __cdecl
 CL_AddOrientedDebugStar
-          (vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec4_t *param_3,float param_4,int param_5,
-          int param_6)
+          (vec3_t *lineStart,tmat33_t<vec3_t> *axis,vec4_t *color,float size,int duration,
+          int fromServer)
 
 {
   undefined4 uVar1;
@@ -594,26 +594,26 @@ CL_AddOrientedDebugStar
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  fVar3 = param_4 * 25.0;
-  local_68.v[0] = fVar3 * *(float *)param_2 + param_1->v[0];
-  local_68.v[1] = fVar3 * (param_2->_s_1).row0.v[1] + param_1->v[1];
-  local_68.v[2] = fVar3 * (param_2->_s_1).row0.v[2] + param_1->v[2];
+  fVar3 = size * 25.0;
+  local_68.v[0] = fVar3 * *(float *)axis + lineStart->v[0];
+  local_68.v[1] = fVar3 * (axis->_s_1).row0.v[1] + lineStart->v[1];
+  local_68.v[2] = fVar3 * (axis->_s_1).row0.v[2] + lineStart->v[2];
   local_58._0_8_ = 0x3f800000;
   local_58._8_8_ = 0x3f80000000000000;
-  CL_AddDebugLine(param_1,&local_68,&local_58,0,param_5,param_6);
-  local_68.v[0] = fVar3 * param_2->m[1].v[0] + param_1->v[0];
+  CL_AddDebugLine(lineStart,&local_68,&local_58,0,duration,fromServer);
+  local_68.v[0] = fVar3 * axis->m[1].v[0] + lineStart->v[0];
   uVar1 = 0x3f800000;
-  local_68.v[1] = fVar3 * (param_2->_s_1).row1.v[1] + param_1->v[1];
-  local_68.v[2] = fVar3 * (param_2->_s_1).row1.v[2] + param_1->v[2];
+  local_68.v[1] = fVar3 * (axis->_s_1).row1.v[1] + lineStart->v[1];
+  local_68.v[2] = fVar3 * (axis->_s_1).row1.v[2] + lineStart->v[2];
   uVar2 = 0;
   local_58._0_8_ = 0x3f80000000000000;
-  CL_AddDebugLine(param_1,&local_68,&local_58,0,param_5,param_6);
-  local_68.v[0] = fVar3 * param_2->m[2].v[0] + param_1->v[0];
-  local_68.v[1] = fVar3 * (param_2->_s_1).row2.v[1] + param_1->v[1];
-  local_68.v[2] = fVar3 * (param_2->_s_1).row2.v[2] + param_1->v[2];
+  CL_AddDebugLine(lineStart,&local_68,&local_58,0,duration,fromServer);
+  local_68.v[0] = fVar3 * axis->m[2].v[0] + lineStart->v[0];
+  local_68.v[1] = fVar3 * (axis->_s_1).row2.v[1] + lineStart->v[1];
+  local_68.v[2] = fVar3 * (axis->_s_1).row2.v[2] + lineStart->v[2];
   local_58.v[1] = (float)uVar2;
   local_58.v[2] = (float)uVar1;
-  CL_AddDebugLine(param_1,&local_68,&local_58,0,param_5,param_6);
+  CL_AddDebugLine(lineStart,&local_68,&local_58,0,duration,fromServer);
   return;
 }
 
@@ -625,8 +625,8 @@ CL_AddOrientedDebugStar
 
 void __cdecl
 CL_AddOrientedDebugStarWithText
-          (vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec4_t *param_3,float param_4,char *param_5,
-          int param_6,int param_7)
+          (vec3_t *lineStart,tmat33_t<vec3_t> *axis,vec4_t *color,float fontsize,char *text,
+          int duration,int fromServer)
 
 {
   undefined4 uVar1;
@@ -638,28 +638,28 @@ CL_AddOrientedDebugStarWithText
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
-  fVar3 = param_4 * 25.0;
-  local_88.v[0] = fVar3 * *(float *)param_2 + param_1->v[0];
-  local_88.v[1] = fVar3 * (param_2->_s_1).row0.v[1] + param_1->v[1];
-  local_88.v[2] = fVar3 * (param_2->_s_1).row0.v[2] + param_1->v[2];
+  fVar3 = fontsize * 25.0;
+  local_88.v[0] = fVar3 * *(float *)axis + lineStart->v[0];
+  local_88.v[1] = fVar3 * (axis->_s_1).row0.v[1] + lineStart->v[1];
+  local_88.v[2] = fVar3 * (axis->_s_1).row0.v[2] + lineStart->v[2];
   local_78._0_8_ = 0x3f800000;
   local_78._8_8_ = 0x3f80000000000000;
-  CL_AddDebugLine(param_1,&local_88,&local_78,0,param_6,param_7);
-  local_88.v[0] = fVar3 * param_2->m[1].v[0] + param_1->v[0];
+  CL_AddDebugLine(lineStart,&local_88,&local_78,0,duration,fromServer);
+  local_88.v[0] = fVar3 * axis->m[1].v[0] + lineStart->v[0];
   uVar1 = 0x3f800000;
-  local_88.v[1] = fVar3 * (param_2->_s_1).row1.v[1] + param_1->v[1];
-  local_88.v[2] = fVar3 * (param_2->_s_1).row1.v[2] + param_1->v[2];
+  local_88.v[1] = fVar3 * (axis->_s_1).row1.v[1] + lineStart->v[1];
+  local_88.v[2] = fVar3 * (axis->_s_1).row1.v[2] + lineStart->v[2];
   uVar2 = 0;
   local_78._0_8_ = 0x3f80000000000000;
-  CL_AddDebugLine(param_1,&local_88,&local_78,0,param_6,param_7);
-  local_88.v[0] = fVar3 * param_2->m[2].v[0] + param_1->v[0];
-  local_88.v[1] = fVar3 * (param_2->_s_1).row2.v[1] + param_1->v[1];
-  local_88.v[2] = fVar3 * (param_2->_s_1).row2.v[2] + param_1->v[2];
+  CL_AddDebugLine(lineStart,&local_88,&local_78,0,duration,fromServer);
+  local_88.v[0] = fVar3 * axis->m[2].v[0] + lineStart->v[0];
+  local_88.v[1] = fVar3 * (axis->_s_1).row2.v[1] + lineStart->v[1];
+  local_88.v[2] = fVar3 * (axis->_s_1).row2.v[2] + lineStart->v[2];
   local_78.v[1] = (float)uVar2;
   local_78.v[2] = (float)uVar1;
-  CL_AddDebugLine(param_1,&local_88,&local_78,0,param_6,param_7);
-  if ((param_5 != (char *)0x0) && (*param_5 != '\0')) {
-    CL_AddDebugString(param_1,param_3,param_4,param_5,param_7,param_6);
+  CL_AddDebugLine(lineStart,&local_88,&local_78,0,duration,fromServer);
+  if ((text != (char *)0x0) && (*text != '\0')) {
+    CL_AddDebugString(lineStart,color,fontsize,text,fromServer,duration);
   }
   return;
 }
@@ -671,8 +671,8 @@ CL_AddOrientedDebugStarWithText
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CL_AddDebugBox(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-              vec4_t *param_5,int param_6,int param_7,int param_8)
+CL_AddDebugBox(tmat33_t<vec3_t> *axis,vec3_t *origin,vec3_t *mins,vec3_t *maxs,vec4_t *color,
+              int depthTest,int duration,int fromServer)
 
 {
   float fVar1;
@@ -711,7 +711,7 @@ CL_AddDebugBox(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t 
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar17 = param_3->v[(int)uVar11];
+        fVar17 = mins->v[(int)uVar11];
       }
       else {
         if (2 < uVar11) {
@@ -721,7 +721,7 @@ CL_AddDebugBox(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t 
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar17 = param_4->v[(int)uVar11];
+        fVar17 = maxs->v[(int)uVar11];
       }
       lVar15 = (longlong)(int)uVar11;
       if (2 < uVar11) {
@@ -739,16 +739,16 @@ CL_AddDebugBox(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t 
     fVar17 = pfVar13[-2];
     fVar1 = pfVar13[-1];
     fVar2 = *pfVar13;
-    fVar3 = (param_1->_s_1).row0.v[1];
-    fVar4 = param_2->v[1];
-    fVar5 = (param_1->_s_1).row2.v[1];
-    fVar6 = (param_1->_s_1).row1.v[1];
-    fVar7 = (param_1->_s_1).row0.v[2];
-    fVar8 = param_2->v[2];
-    fVar9 = (param_1->_s_1).row2.v[2];
-    fVar10 = (param_1->_s_1).row1.v[2];
-    pfVar13[-2] = fVar17 * *(float *)param_1 + param_2->v[0] + fVar1 * param_1->m[1].v[0] +
-                  fVar2 * param_1->m[2].v[0];
+    fVar3 = (axis->_s_1).row0.v[1];
+    fVar4 = origin->v[1];
+    fVar5 = (axis->_s_1).row2.v[1];
+    fVar6 = (axis->_s_1).row1.v[1];
+    fVar7 = (axis->_s_1).row0.v[2];
+    fVar8 = origin->v[2];
+    fVar9 = (axis->_s_1).row2.v[2];
+    fVar10 = (axis->_s_1).row1.v[2];
+    pfVar13[-2] = fVar17 * *(float *)axis + origin->v[0] + fVar1 * axis->m[1].v[0] +
+                  fVar2 * axis->m[2].v[0];
     *pfVar13 = fVar17 * fVar7 + fVar8 + fVar1 * fVar10 + fVar2 * fVar9;
     pfVar13[-1] = fVar17 * fVar3 + fVar4 + fVar1 * fVar6 + fVar2 * fVar5;
     pfVar13 = pfVar13 + 3;
@@ -757,8 +757,8 @@ CL_AddDebugBox(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t 
       lVar15 = 0xc;
       do {
         CL_AddDebugLine((vec3_t *)(local_c8 + (longlong)(*paiVar12)[0] * 0xc),
-                        (vec3_t *)(local_c8 + (longlong)(*paiVar12)[1] * 0xc),param_5,param_6,
-                        param_7,param_8);
+                        (vec3_t *)(local_c8 + (longlong)(*paiVar12)[1] * 0xc),color,depthTest,
+                        duration,fromServer);
         paiVar12 = paiVar12 + 1;
         lVar15 = lVar15 + -1;
       } while (lVar15 != 0);
@@ -800,20 +800,20 @@ bool __cdecl CL_CreateDebugPolysIfNeeded(void)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  int line;
+  char *expr;
+  ulonglong uVar2;
   
   if (cls.debug.clPolys.polys != (trDebugPoly_t *)0x0) {
     if (s_serverCopyCritSecInitialized) {
       return true;
     }
-    iVar2 = 0x194;
-    pcVar3 = "(s_serverCopyCritSecInitialized)";
+    line = 0x194;
+    expr = "(s_serverCopyCritSecInitialized)";
 LAB_141a0e117:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",iVar2,
-                       ASSERT_TYPE_ASSERT,pcVar3,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_debugdata.cpp",line,
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
@@ -858,10 +858,10 @@ LAB_141a0e117:
     cls.debug.svPolysBuffer.numVerts = 0;
     R_DebugAlloc(&cls.debug.clPolys.polys,0x3c000,"Client Debug Polys");
     if (cls.debug.clPolys.polys != (trDebugPoly_t *)0x0) {
-      uVar4 = cls.debug.clPolys._0_8_ & 0xffffffff;
-      cls.debug.clPolys.durations = (int *)(cls.debug.clPolys.polys + uVar4);
+      uVar2 = cls.debug.clPolys._0_8_ & 0xffffffff;
+      cls.debug.clPolys.durations = (int *)(cls.debug.clPolys.polys + uVar2);
       cls.debug.clPolys.verts =
-           (vec3_t *)((longlong)&((trDebugPoly_t *)cls.debug.clPolys.durations)->color + uVar4 * 4);
+           (vec3_t *)((longlong)&((trDebugPoly_t *)cls.debug.clPolys.durations)->color + uVar2 * 4);
       cls.debug.svPolys.polys =
            (trDebugPoly_t *)(cls.debug.clPolys.verts + (cls.debug.clPolys._24_8_ & 0xffffffff));
       cls.debug.svPolys.durations =
@@ -869,7 +869,7 @@ LAB_141a0e117:
                   );
       cls.debug.svPolys.verts =
            (vec3_t *)
-           ((cls.debug.svPolys._0_8_ & 0xffffffff) * 0x20 + uVar4 * 4 +
+           ((cls.debug.svPolys._0_8_ & 0xffffffff) * 0x20 + uVar2 * 4 +
             (cls.debug.clPolys._24_8_ & 0xffffffff) * 0xc + (longlong)cls.debug.clPolys.durations);
       cls.debug.svPolysBuffer.polys =
            (trDebugPoly_t *)(cls.debug.svPolys.verts + (cls.debug.svPolys._24_8_ & 0xffffffff));
@@ -884,8 +884,8 @@ LAB_141a0e117:
           (vec3_t *)((longlong)&cls.debug.clPolys.polys[0x2249].color + 4)) {
         return true;
       }
-      iVar2 = 0x1c8;
-      pcVar3 = 
+      line = 0x1c8;
+      expr = 
       "(reinterpret_cast<byte *>( cls.debug.svPolysBuffer.verts + cls.debug.svPolysBuffer.maxVerts ) == ( reinterpret_cast<byte *>( cls.debug.clPolys.polys ) + size ))"
       ;
       goto LAB_141a0e117;
@@ -916,8 +916,8 @@ LAB_141a0e117:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CL_AddDebugPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,bool param_5,bool param_6,
-               int param_7,bool param_8)
+CL_AddDebugPoly(int pointCount,vec3_t *points,vec4_t *color,bool drawOutline,bool drawBackFace,
+               bool depthTest,int duration,bool fromServer)
 
 {
   uint uVar1;
@@ -927,25 +927,25 @@ CL_AddDebugPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,bool pa
   
   if ((cls.rendererStarted != 0) && (bVar2 = CL_CreateDebugPolysIfNeeded(), bVar2)) {
     pCVar4 = &cls.debug.svPolys;
-    if (!param_8) {
+    if (!fromServer) {
       pCVar4 = &cls.debug.clPolys;
     }
     uVar1 = pCVar4->numVerts;
-    if ((uVar1 + param_1 <= pCVar4->maxVerts) && (pCVar4->num + 1 <= pCVar4->max)) {
+    if ((uVar1 + pointCount <= pCVar4->maxVerts) && (pCVar4->num + 1 <= pCVar4->max)) {
       ptVar3 = pCVar4->polys + pCVar4->num;
-      ptVar3->drawBackFace = param_5;
-      ptVar3->drawDepthTest = param_6;
+      ptVar3->drawBackFace = drawBackFace;
+      ptVar3->drawDepthTest = depthTest;
       ptVar3->firstVert = uVar1;
-      ptVar3->vertCount = param_1;
-      ptVar3->outline = param_4;
-      (ptVar3->color).v[0] = param_3->v[0];
-      (ptVar3->color).v[1] = param_3->v[1];
-      (ptVar3->color).v[2] = param_3->v[2];
-      (ptVar3->color).v[3] = param_3->v[3];
-      pCVar4->durations[pCVar4->num] = param_7;
+      ptVar3->vertCount = pointCount;
+      ptVar3->outline = drawOutline;
+      (ptVar3->color).v[0] = color->v[0];
+      (ptVar3->color).v[1] = color->v[1];
+      (ptVar3->color).v[2] = color->v[2];
+      (ptVar3->color).v[3] = color->v[3];
+      pCVar4->durations[pCVar4->num] = duration;
       pCVar4->num = pCVar4->num + 1;
-      memcpy(pCVar4->verts + pCVar4->numVerts,param_2,(longlong)param_1 * 0xc);
-      pCVar4->numVerts = pCVar4->numVerts + param_1;
+      memcpy(pCVar4->verts + pCVar4->numVerts,points,(longlong)pointCount * 0xc);
+      pCVar4->numVerts = pCVar4->numVerts + pointCount;
     }
   }
   return;
@@ -971,8 +971,8 @@ CL_AddDebugPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,bool pa
 
 void __cdecl
 CL_AddDebugPolyWithTransform
-          (int param_1,vec3_t *param_2,tmat43_t<vec3_t> *param_3,vec4_t *param_4,bool param_5,
-          bool param_6,bool param_7,int param_8,bool param_9)
+          (int pointCount,vec3_t *points,tmat43_t<vec3_t> *transform,vec4_t *color,bool drawOutline,
+          bool drawBackFace,bool depthTest,int duration,bool fromServer)
 
 {
   bool bVar1;
@@ -980,40 +980,40 @@ CL_AddDebugPolyWithTransform
   uint uVar3;
   ulonglong uVar4;
   ClDebugPolyInfo *pCVar5;
-  vec3_t *pvVar6;
+  vec3_t *out;
   
   if ((cls.rendererStarted != 0) && (bVar1 = CL_CreateDebugPolysIfNeeded(), bVar1)) {
     pCVar5 = &cls.debug.svPolys;
-    if (!param_9) {
+    if (!fromServer) {
       pCVar5 = &cls.debug.clPolys;
     }
     uVar3 = pCVar5->numVerts;
-    if ((uVar3 + param_1 <= pCVar5->maxVerts) && (pCVar5->num + 1 <= pCVar5->max)) {
+    if ((uVar3 + pointCount <= pCVar5->maxVerts) && (pCVar5->num + 1 <= pCVar5->max)) {
       ptVar2 = pCVar5->polys + pCVar5->num;
-      ptVar2->outline = param_5;
-      ptVar2->drawBackFace = param_6;
-      ptVar2->drawDepthTest = param_7;
+      ptVar2->outline = drawOutline;
+      ptVar2->drawBackFace = drawBackFace;
+      ptVar2->drawDepthTest = depthTest;
       ptVar2->firstVert = uVar3;
-      ptVar2->vertCount = param_1;
-      (ptVar2->color).v[0] = param_4->v[0];
-      (ptVar2->color).v[1] = param_4->v[1];
-      (ptVar2->color).v[2] = param_4->v[2];
-      (ptVar2->color).v[3] = param_4->v[3];
-      pCVar5->durations[pCVar5->num] = param_8;
+      ptVar2->vertCount = pointCount;
+      (ptVar2->color).v[0] = color->v[0];
+      (ptVar2->color).v[1] = color->v[1];
+      (ptVar2->color).v[2] = color->v[2];
+      (ptVar2->color).v[3] = color->v[3];
+      pCVar5->durations[pCVar5->num] = duration;
       uVar3 = pCVar5->numVerts;
       pCVar5->num = pCVar5->num + 1;
-      pvVar6 = pCVar5->verts + uVar3;
-      if (0 < param_1) {
-        uVar4 = (ulonglong)(uint)param_1;
+      out = pCVar5->verts + uVar3;
+      if (0 < pointCount) {
+        uVar4 = (ulonglong)(uint)pointCount;
         do {
-          MatrixTransformVector43(param_2,param_3,pvVar6);
-          pvVar6 = pvVar6 + 1;
-          param_2 = param_2 + 1;
+          MatrixTransformVector43(points,transform,out);
+          out = out + 1;
+          points = points + 1;
           uVar4 = uVar4 - 1;
         } while (uVar4 != 0);
         uVar3 = pCVar5->numVerts;
       }
-      pCVar5->numVerts = uVar3 + param_1;
+      pCVar5->numVerts = uVar3 + pointCount;
     }
   }
   return;
@@ -1022,7 +1022,7 @@ CL_AddDebugPolyWithTransform
 
 // 141A0E730  CL_DebugData_FlushDebugStrings  (client/cl_debugdata.cpp:573)
 
-void __cdecl CL_DebugData_FlushDebugStrings(ClDebugStringInfo *param_1,int param_2)
+void __cdecl CL_DebugData_FlushDebugStrings(ClDebugStringInfo *info,int fromServer)
 
 {
   int *piVar1;
@@ -1038,21 +1038,21 @@ void __cdecl CL_DebugData_FlushDebugStrings(ClDebugStringInfo *param_1,int param
   int iVar11;
   longlong lVar12;
   
-  if (param_1->strings != (trDebugString_t *)0x0) {
+  if (info->strings != (trDebugString_t *)0x0) {
     iVar11 = 0;
-    if (0 < param_1->num) {
+    if (0 < info->num) {
       lVar12 = 0;
       lVar10 = 0;
       do {
-        piVar1 = (int *)(lVar10 + (longlong)param_1->durations);
+        piVar1 = (int *)(lVar10 + (longlong)info->durations);
         *piVar1 = *piVar1 + -1;
-        piVar1 = param_1->durations;
+        piVar1 = info->durations;
         if (*(int *)(lVar10 + (longlong)piVar1) < 1) {
-          iVar4 = param_1->num;
-          param_1->num = iVar4 + -1;
+          iVar4 = info->num;
+          info->num = iVar4 + -1;
           *(int *)(lVar10 + (longlong)piVar1) = piVar1[(longlong)iVar4 + -1];
-          ptVar5 = param_1->strings;
-          iVar4 = param_1->num;
+          ptVar5 = info->strings;
+          iVar4 = info->num;
           ptVar2 = ptVar5 + iVar4;
           uVar6 = *(undefined8 *)&ptVar2->xyz;
           uVar7 = *(undefined8 *)((longlong)&ptVar2->xyz + 8);
@@ -1090,7 +1090,7 @@ void __cdecl CL_DebugData_FlushDebugStrings(ClDebugStringInfo *param_1,int param
           lVar10 = lVar10 + 4;
           lVar12 = lVar12 + 0x70;
         }
-      } while (iVar11 < param_1->num);
+      } while (iVar11 < info->num);
     }
   }
   return;
@@ -1099,7 +1099,7 @@ void __cdecl CL_DebugData_FlushDebugStrings(ClDebugStringInfo *param_1,int param
 
 // 141A0E480  CL_DebugData_FlushDebugLines  (client/cl_debugdata.cpp:598)
 
-void __cdecl CL_DebugData_FlushDebugLines(ClDebugLineInfo *param_1,int param_2)
+void __cdecl CL_DebugData_FlushDebugLines(ClDebugLineInfo *info,int fromServer)
 
 {
   long *plVar1;
@@ -1114,16 +1114,16 @@ void __cdecl CL_DebugData_FlushDebugLines(ClDebugLineInfo *param_1,int param_2)
   ulonglong uVar10;
   ulonglong uVar11;
   
-  if (param_1->lines != (trDebugLine_t *)0x0) {
+  if (info->lines != (trDebugLine_t *)0x0) {
     uVar9 = 0;
-    plVar1 = &param_1->num;
+    plVar1 = &info->num;
     uVar10 = uVar9;
     uVar11 = uVar9;
-    if (0 < param_1->num) {
+    if (0 < info->num) {
       do {
-        piVar2 = (int *)(uVar9 + (longlong)param_1->durations);
+        piVar2 = (int *)(uVar9 + (longlong)info->durations);
         *piVar2 = *piVar2 + -1;
-        if (*(int *)(uVar9 + (longlong)param_1->durations) < 1) {
+        if (*(int *)(uVar9 + (longlong)info->durations) < 1) {
           if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -1135,12 +1135,12 @@ void __cdecl CL_DebugData_FlushDebugLines(ClDebugLineInfo *param_1,int param_2)
           iVar5 = *plVar1;
           *plVar1 = *plVar1 + -1;
           UNLOCK();
-          *(int *)(uVar9 + (longlong)param_1->durations) = param_1->durations[iVar5 + -1];
-          ptVar3 = param_1->lines + (iVar5 + -1);
+          *(int *)(uVar9 + (longlong)info->durations) = info->durations[iVar5 + -1];
+          ptVar3 = info->lines + (iVar5 + -1);
           uVar6 = *(undefined8 *)((longlong)&ptVar3->start + 8);
           uVar7 = *(undefined8 *)((longlong)&ptVar3->end + 4);
           uVar8 = *(undefined8 *)&ptVar3->color;
-          puVar4 = (undefined8 *)((longlong)&param_1->lines->start + uVar11);
+          puVar4 = (undefined8 *)((longlong)&info->lines->start + uVar11);
           *puVar4 = *(undefined8 *)&ptVar3->start;
           puVar4[1] = uVar6;
           puVar4[2] = uVar7;
@@ -1160,7 +1160,7 @@ void __cdecl CL_DebugData_FlushDebugLines(ClDebugLineInfo *param_1,int param_2)
 
 // 141A0E5A0  CL_DebugData_FlushDebugPolys  (client/cl_debugdata.cpp:626)
 
-void __cdecl CL_DebugData_FlushDebugPolys(ClDebugPolyInfo *param_1,int param_2)
+void __cdecl CL_DebugData_FlushDebugPolys(ClDebugPolyInfo *info,int fromServer)
 
 {
   uint *puVar1;
@@ -1180,40 +1180,40 @@ void __cdecl CL_DebugData_FlushDebugPolys(ClDebugPolyInfo *param_1,int param_2)
   uint uVar16;
   ulonglong uVar15;
   
-  if ((param_1->polys != (trDebugPoly_t *)0x0) && (param_1->num != 0)) {
+  if ((info->polys != (trDebugPoly_t *)0x0) && (info->num != 0)) {
     uVar16 = 1;
     do {
       uVar11 = uVar16 - 1;
-      param_1->durations[uVar11] = param_1->durations[uVar11] + -1;
-      if (param_1->durations[uVar11] < 1) {
-        uVar2 = param_1->polys[uVar11].firstVert;
-        uVar3 = param_1->polys[uVar11].vertCount;
-        uVar11 = param_1->numVerts;
+      info->durations[uVar11] = info->durations[uVar11] + -1;
+      if (info->durations[uVar11] < 1) {
+        uVar2 = info->polys[uVar11].firstVert;
+        uVar3 = info->polys[uVar11].vertCount;
+        uVar11 = info->numVerts;
         uVar14 = uVar3 + uVar2;
         if (uVar14 < uVar11) {
           lVar13 = (longlong)(int)uVar2 * 0xc;
           do {
             uVar15 = (ulonglong)uVar14;
-            pvVar4 = param_1->verts;
+            pvVar4 = info->verts;
             uVar14 = uVar14 + 1;
             *(float *)(lVar13 + (longlong)pvVar4) = pvVar4[uVar15].v[0];
             *(undefined4 *)(lVar13 + 4 + (longlong)pvVar4) =
                  *(undefined4 *)((longlong)pvVar4 + uVar15 * 0xc + 4);
             *(undefined4 *)(lVar13 + 8 + (longlong)pvVar4) =
                  *(undefined4 *)((longlong)pvVar4 + uVar15 * 0xc + 8);
-            uVar11 = param_1->numVerts;
+            uVar11 = info->numVerts;
             lVar13 = lVar13 + 0xc;
           } while (uVar14 < uVar11);
         }
-        param_1->numVerts = uVar11 - uVar3;
-        uVar11 = param_1->num;
+        info->numVerts = uVar11 - uVar3;
+        uVar11 = info->num;
         if (uVar16 < uVar11) {
           uVar2 = uVar16;
           uVar14 = uVar16 - 1;
           do {
             uVar12 = uVar2 + 1;
-            param_1->durations[uVar14] = param_1->durations[uVar2];
-            ptVar5 = param_1->polys;
+            info->durations[uVar14] = info->durations[uVar2];
+            ptVar5 = info->polys;
             uVar6 = *(undefined8 *)((longlong)&ptVar5[uVar2].color + 8);
             *(undefined8 *)&ptVar5[uVar14].color = *(undefined8 *)&ptVar5[uVar2].color;
             *(undefined8 *)((longlong)&ptVar5[uVar14].color + 8) = uVar6;
@@ -1229,18 +1229,18 @@ void __cdecl CL_DebugData_FlushDebugPolys(ClDebugPolyInfo *param_1,int param_2)
             ptVar5->drawBackFace = bVar8;
             ptVar5->drawDepthTest = bVar9;
             ptVar5->field_0x1b = uVar10;
-            puVar1 = &param_1->polys[uVar14].firstVert;
+            puVar1 = &info->polys[uVar14].firstVert;
             *puVar1 = *puVar1 - uVar3;
-            uVar11 = param_1->num;
+            uVar11 = info->num;
             uVar2 = uVar12;
             uVar14 = uVar14 + 1;
           } while (uVar12 < uVar11);
         }
         uVar11 = uVar11 - 1;
-        param_1->num = uVar11;
+        info->num = uVar11;
       }
       else {
-        uVar11 = param_1->num;
+        uVar11 = info->num;
         uVar16 = uVar16 + 1;
       }
     } while (uVar16 - 1 < uVar11);
@@ -1280,10 +1280,10 @@ void __cdecl CL_DebugData_UpdateClient(void)
 
 {
   bool bVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
+  int maxStringCount;
+  uint maxVertCount;
+  uint maxPolyCount;
+  int maxLineCount;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -1292,14 +1292,14 @@ void __cdecl CL_DebugData_UpdateClient(void)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if (cls.rendererStarted != 0) {
-    iVar2 = cls.debug.svStringsBuffer.max + cls.debug.clStrings.max;
-    uVar3 = cls.debug.svPolysBuffer.maxVerts + cls.debug.clPolys.maxVerts;
-    uVar4 = cls.debug.svPolysBuffer.max + cls.debug.clPolys.max;
-    iVar5 = cls.debug.svLinesBuffer.max + cls.debug.clLines.max;
-    if (uVar4 + iVar5 + iVar2 != 0) {
-      bVar1 = R_NeedToAllocateDebugBuffers(iVar2,iVar5,uVar3,uVar4);
+    maxStringCount = cls.debug.svStringsBuffer.max + cls.debug.clStrings.max;
+    maxVertCount = cls.debug.svPolysBuffer.maxVerts + cls.debug.clPolys.maxVerts;
+    maxPolyCount = cls.debug.svPolysBuffer.max + cls.debug.clPolys.max;
+    maxLineCount = cls.debug.svLinesBuffer.max + cls.debug.clLines.max;
+    if (maxPolyCount + maxLineCount + maxStringCount != 0) {
+      bVar1 = R_NeedToAllocateDebugBuffers(maxStringCount,maxLineCount,maxVertCount,maxPolyCount);
       if (bVar1) {
-        R_AllocateDebugBuffers(iVar2,iVar5,uVar3,uVar4);
+        R_AllocateDebugBuffers(maxStringCount,maxLineCount,maxVertCount,maxPolyCount);
       }
       if (s_serverCopyCritSecInitialized == false) {
                     /* WARNING: Subroutine does not return */

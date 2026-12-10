@@ -31,49 +31,49 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall UserIdResolver<1>::Send(UserIdResolver<1> *this,TaskCreateRequest *param_1)
+bool __thiscall UserIdResolver<1>::Send(UserIdResolver<1> *this,TaskCreateRequest *taskRequest)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint numXuids;
+  bool bVar1;
   TaskCreateResult local_20;
   
   if (this->m_taskId == 0) {
-    uVar1 = this->m_numXuids;
-    if (uVar1 != 0) {
+    numXuids = this->m_numXuids;
+    if (numXuids != 0) {
       if (this->m_numPlatformIds != 0) {
         Com_PrintError(0x19,
                        "UserIdResolver contains both xuids and platformids, we don\'t know which direction to resolve.\n"
                       );
-        TaskCreateRequest::~TaskCreateRequest(param_1);
+        TaskCreateRequest::~TaskCreateRequest(taskRequest);
         return false;
       }
-      if (uVar1 != 0) goto LAB_140b8006c;
+      if (numXuids != 0) goto LAB_140b8006c;
     }
     if (this->m_numPlatformIds != 0) {
 LAB_140b8006c:
       local_20.m_localTaskId = 0;
       local_20.m_task = (GenericTask *)0x0;
-      if (uVar1 == 0) {
-        bVar2 = dwUserIdMap_ResolveUniversalIds
-                          (param_1,&local_20,this->m_platformIds,this->m_numPlatformIds,
+      if (numXuids == 0) {
+        bVar1 = dwUserIdMap_ResolveUniversalIds
+                          (taskRequest,&local_20,this->m_platformIds,this->m_numPlatformIds,
                            this->m_xuids,&this->m_numXuids);
         this->m_taskId = local_20.m_localTaskId;
       }
       else {
-        bVar2 = dwUserIdMap_ResolvePlatformIds
-                          (param_1,&local_20,this->m_xuids,uVar1,this->m_platformIds,
+        bVar1 = dwUserIdMap_ResolvePlatformIds
+                          (taskRequest,&local_20,this->m_xuids,numXuids,this->m_platformIds,
                            &this->m_numPlatformIds);
         this->m_taskId = local_20.m_localTaskId;
       }
-      TaskCreateRequest::~TaskCreateRequest(param_1);
-      return bVar2;
+      TaskCreateRequest::~TaskCreateRequest(taskRequest);
+      return bVar1;
     }
   }
   else {
     Com_PrintError(0x19,"Trying to send user id resolve request when one is already in flight.\n ");
   }
-  TaskCreateRequest::~TaskCreateRequest(param_1);
+  TaskCreateRequest::~TaskCreateRequest(taskRequest);
   return false;
 }
 
@@ -148,7 +148,7 @@ void __thiscall UserIdResolver<1>::Clear(UserIdResolver<1> *this)
 
 // 140B7B7B0  AddPlatformId  (online/online_userid_resolver.cpp:81)
 
-void __thiscall UserIdResolver<1>::AddPlatformId(UserIdResolver<1> *this,ulong64 *param_1)
+void __thiscall UserIdResolver<1>::AddPlatformId(UserIdResolver<1> *this,ulong64 *platformId)
 
 {
   if (this->m_numPlatformIds != 0) {
@@ -168,7 +168,7 @@ void __thiscall UserIdResolver<1>::AddPlatformId(UserIdResolver<1> *this,ulong64
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0x54,ASSERT_TYPE_SANITY,"( !IsBusy() )","%s");
   }
-  this->m_platformIds[this->m_numPlatformIds] = *param_1;
+  this->m_platformIds[this->m_numPlatformIds] = *platformId;
   this->m_numPlatformIds = this->m_numPlatformIds + 1;
   return;
 }
@@ -318,7 +318,7 @@ uint __thiscall UserIdResolver<1>::PlatformIdCount(UserIdResolver<1> *this)
 
 // 140B7C280  GetXuid  (online/online_userid_resolver.cpp:135)
 
-XUID __thiscall UserIdResolver<1>::GetXuid(UserIdResolver<1> *this,int param_1)
+XUID __thiscall UserIdResolver<1>::GetXuid(UserIdResolver<1> *this,int index)
 
 {
   undefined4 in_register_00000014;
@@ -330,8 +330,8 @@ XUID __thiscall UserIdResolver<1>::GetXuid(UserIdResolver<1> *this,int param_1)
                        0x88,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_numXuids )",
                        "index doesn\'t index m_numXuids\n\t%i not in [0, %i)");
   }
-  *(ulong64 *)CONCAT44(in_register_00000014,param_1) = this->m_xuids[(int)in_R8D].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_00000014,param_1);
+  *(ulong64 *)CONCAT44(in_register_00000014,index) = this->m_xuids[(int)in_R8D].m_id;
+  return (XUID)(ulong64)CONCAT44(in_register_00000014,index);
 }
 
 
@@ -478,10 +478,10 @@ void __thiscall InviteJoinHSM::CopyCurrentStateFromHSMToMemberVariable(InviteJoi
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall InviteJoinHSM::StoreLastEventTriggered(InviteJoinHSM *this,eHSMEvents param_1)
+void __thiscall InviteJoinHSM::StoreLastEventTriggered(InviteJoinHSM *this,eHSMEvents event)
 
 {
-  this->m_lastEventTriggeredBeforeError = param_1;
+  this->m_lastEventTriggeredBeforeError = event;
   return;
 }
 
@@ -493,7 +493,7 @@ void __thiscall InviteJoinHSM::StoreLastEventTriggered(InviteJoinHSM *this,eHSME
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall InviteJoinHSM::InviteHSMUpdate(InviteJoinHSM *this,int param_1)
+void __thiscall InviteJoinHSM::InviteHSMUpdate(InviteJoinHSM *this,int dt)
 
 {
   dvar_t *pdVar1;
@@ -509,7 +509,7 @@ void __thiscall InviteJoinHSM::InviteHSMUpdate(InviteJoinHSM *this,int param_1)
   eVar3 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   if (eVar3 == st_generic_com_error_next_frame_with_msg) {
     InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,COM_ERROR_TRIGGERED);
-    InvitationHSM_base::HSM_Update((InvitationHSM_base *)this,param_1);
+    InvitationHSM_base::HSM_Update((InvitationHSM_base *)this,dt);
     this->m_didWeComErrorDuringUpdate = false;
     bVar2 = Com_FrontEnd_IsInFrontEnd();
     if (bVar2) {
@@ -520,7 +520,7 @@ void __thiscall InviteJoinHSM::InviteHSMUpdate(InviteJoinHSM *this,int param_1)
     }
   }
   else {
-    InvitationHSM_base::HSM_Update((InvitationHSM_base *)this,param_1);
+    InvitationHSM_base::HSM_Update((InvitationHSM_base *)this,dt);
     this->m_didWeComErrorDuringUpdate = false;
   }
   this->m_didWeDoADisconnectFromServerToJoinSomeone = false;
@@ -565,7 +565,7 @@ void __thiscall InviteJoinHSM::ResetExternalCallbacks(InviteJoinHSM *this)
 
 void __thiscall
 InviteJoinHSM::RegisterCallbackFromExternalSystem
-          (InviteJoinHSM *this,_func___cdecl_void_int_InviteJoinHSMResult_char_ptr *param_1)
+          (InviteJoinHSM *this,_func___cdecl_void_int_InviteJoinHSMResult_char_ptr *callback)
 
 {
   _func___cdecl_void_int_InviteJoinHSMResult_char_ptr **pp_Var1;
@@ -577,7 +577,7 @@ InviteJoinHSM::RegisterCallbackFromExternalSystem
   uVar3 = uVar2;
   do {
     if (*pp_Var1 == (_func___cdecl_void_int_InviteJoinHSMResult_char_ptr *)0x0) {
-      this->m_externalCallbacks[(int)uVar3] = param_1;
+      this->m_externalCallbacks[(int)uVar3] = callback;
       return;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -598,13 +598,13 @@ InviteJoinHSM::RegisterCallbackFromExternalSystem
 
 void __thiscall
 InviteJoinHSM::RegisterApplicationSpecificPreJoinChecks
-          (InviteJoinHSM *this,InviteHSMApplicationSpecificPreJoinCheckType param_1,
-          _func___cdecl_void_InviteHSMApplicationSpecificPreJoinCheckData *param_2,
+          (InviteJoinHSM *this,InviteHSMApplicationSpecificPreJoinCheckType type,
+          _func___cdecl_void_InviteHSMApplicationSpecificPreJoinCheckData *startCallback,
           _func___cdecl_InviteHSMApplicationSpecificPreJoinCheckReturnValue_InviteHSMApplicationSpecificPreJoinCheckData
-          *param_3)
+          *updateCallback)
 
 {
-  if (this->m_applicationSpecificPreJoinChecks[(int)param_1].m_startCallback !=
+  if (this->m_applicationSpecificPreJoinChecks[(int)type].m_startCallback !=
       (_func___cdecl_void_InviteHSMApplicationSpecificPreJoinCheckData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
@@ -612,7 +612,7 @@ InviteJoinHSM::RegisterApplicationSpecificPreJoinChecks
                        "(m_applicationSpecificPreJoinChecks[typeInt].m_startCallback == nullptr)",
                        "%s");
   }
-  if (this->m_applicationSpecificPreJoinChecks[(int)param_1].m_updateCallback !=
+  if (this->m_applicationSpecificPreJoinChecks[(int)type].m_updateCallback !=
       (_func___cdecl_InviteHSMApplicationSpecificPreJoinCheckReturnValue_InviteHSMApplicationSpecificPreJoinCheckData
        *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -621,8 +621,8 @@ InviteJoinHSM::RegisterApplicationSpecificPreJoinChecks
                        "(m_applicationSpecificPreJoinChecks[typeInt].m_updateCallback == nullptr)",
                        "%s");
   }
-  this->m_applicationSpecificPreJoinChecks[(int)param_1].m_startCallback = param_2;
-  this->m_applicationSpecificPreJoinChecks[(int)param_1].m_updateCallback = param_3;
+  this->m_applicationSpecificPreJoinChecks[(int)type].m_startCallback = startCallback;
+  this->m_applicationSpecificPreJoinChecks[(int)type].m_updateCallback = updateCallback;
   return;
 }
 
@@ -714,10 +714,10 @@ void __thiscall InviteJoinHSM::ResetAcceptingInviteInitialized(InviteJoinHSM *th
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __thiscall InviteJoinHSM::SetIsInviteOnline(InviteJoinHSM *this,bool param_1)
+void __thiscall InviteJoinHSM::SetIsInviteOnline(InviteJoinHSM *this,bool isInviteOnline)
 
 {
-  (this->m_commonInviteData).acceptingInviteOnline = param_1;
+  (this->m_commonInviteData).acceptingInviteOnline = isInviteOnline;
   return;
 }
 
@@ -865,12 +865,12 @@ void __thiscall InviteJoinHSM::ResetDemonwareLogonRetry(InviteJoinHSM *this)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
   bVar1 = dwAllDemonWareReconnectsDisabled();
   if (bVar1) {
-    iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    DW_ResetLogon(iVar2);
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    DW_ResetLogon(controllerIndex);
     return;
   }
   return;
@@ -912,10 +912,10 @@ bool __thiscall InviteJoinHSM::HasStartedJoinProcess(InviteJoinHSM *this)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __thiscall InviteJoinHSM::SetUIReadyToProcessInviteJoins(InviteJoinHSM *this,bool param_1)
+void __thiscall InviteJoinHSM::SetUIReadyToProcessInviteJoins(InviteJoinHSM *this,bool value)
 
 {
-  this->m_uiReadyToProcessInviteJoins = param_1;
+  this->m_uiReadyToProcessInviteJoins = value;
   return;
 }
 
@@ -1000,7 +1000,8 @@ void __thiscall InviteJoinHSM::WaitForDemonwareAuthenticationUpdate(InviteJoinHS
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 bool __thiscall
-InviteJoinHSM::JoinFromOnlineInvitation(InviteJoinHSM *this,int param_1,Online_Invitation *param_2)
+InviteJoinHSM::JoinFromOnlineInvitation
+          (InviteJoinHSM *this,int controllerIndex,Online_Invitation *inviteData)
 
 {
   bool bVar1;
@@ -1011,8 +1012,8 @@ InviteJoinHSM::JoinFromOnlineInvitation(InviteJoinHSM *this,int param_1,Online_I
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x206,ASSERT_TYPE_ASSERT,"(m_hasBeenInitialized)","%s");
   }
-  if ((uint)param_1 < 8) {
-    XUID::ToDevString(&param_2->m_inviterXUID);
+  if ((uint)controllerIndex < 8) {
+    XUID::ToDevString(&inviteData->m_inviterXUID);
     Com_Printf(0x19,"InviteJoinHSM::JoinFromOnlineInvitation from xuid(%s), platformId(%zu)\n");
     bVar1 = InvitationHSM_base::HSM_IsInState((InvitationHSM_base *)this,st_processing_invite);
     if ((!bVar1) &&
@@ -1020,13 +1021,14 @@ InviteJoinHSM::JoinFromOnlineInvitation(InviteJoinHSM *this,int param_1,Online_I
                           ((InvitationHSM_base *)this,st_preparing_users_for_processing_invite),
        !bVar1)) {
       if (this->m_initialDataTypeForJoining == UNIVERSAL_ID) {
-        this->m_pendingInvitationController = param_1;
+        this->m_pendingInvitationController = controllerIndex;
         (this->m_commonInviteData).fromGameInvite = true;
         XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,
-                        &param_2->m_inviterXUID);
-        (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn = param_2->m_inviterPlatformId;
-        XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserJoining,&param_2->m_inviteeXUID);
-        (this->m_commonInviteData).m_platformIdOfUserJoining = param_2->m_inviteePlatformId;
+                        &inviteData->m_inviterXUID);
+        (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn = inviteData->m_inviterPlatformId
+        ;
+        XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserJoining,&inviteData->m_inviteeXUID);
+        (this->m_commonInviteData).m_platformIdOfUserJoining = inviteData->m_inviteePlatformId;
         InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,INVITE_RECEIVED);
         eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
         this->m_lastStateBeforeError = eVar2;
@@ -1059,47 +1061,47 @@ bool __thiscall InviteJoinHSM::IsUserBeingJoinedOnIsAlreadyInParty(InviteJoinHSM
 
 {
   XUID *this_00;
-  ulong64 uVar1;
+  ulong64 platformId;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
   PartyType local_res8 [2];
   
   this_00 = &(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn;
-  bVar2 = XUID::IsValid(this_00);
-  if (!bVar2) {
+  bVar1 = XUID::IsValid(this_00);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x229,ASSERT_TYPE_ASSERT,
                        "(m_commonInviteData.m_xuidOfUserBeingJoinedOn.IsValid())","%s");
   }
-  bVar2 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserJoining);
-  if (!bVar2) {
+  bVar1 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserJoining);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x22a,ASSERT_TYPE_ASSERT,"(m_commonInviteData.m_xuidOfUserJoining.IsValid())"
                        ,"%s");
   }
-  bVar2 = XUID::IsValid(this_00);
-  if (bVar2) {
-    bVar2 = Party_IsPlayerInAnyParty((XUID)this_00->m_id,local_res8);
-    if (!bVar2) goto LAB_140b7ee8f;
-    bVar2 = true;
+  bVar1 = XUID::IsValid(this_00);
+  if (bVar1) {
+    bVar1 = Party_IsPlayerInAnyParty((XUID)this_00->m_id,local_res8);
+    if (!bVar1) goto LAB_140b7ee8f;
+    bVar1 = true;
   }
   else {
 LAB_140b7ee8f:
-    bVar2 = false;
+    bVar1 = false;
   }
-  uVar1 = (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn;
-  if (uVar1 != 0) {
-    bVar3 = Party_IsPlatformIdInAnyParty(uVar1,local_res8);
-    if (bVar3) {
-      bVar3 = true;
+  platformId = (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn;
+  if (platformId != 0) {
+    bVar2 = Party_IsPlatformIdInAnyParty(platformId,local_res8);
+    if (bVar2) {
+      bVar2 = true;
       goto LAB_140b7eeb1;
     }
   }
-  bVar3 = false;
+  bVar2 = false;
 LAB_140b7eeb1:
-  if ((!bVar2) && (!bVar3)) {
+  if ((!bVar1) && (!bVar2)) {
     return false;
   }
   return true;
@@ -1117,21 +1119,21 @@ void __thiscall InviteJoinHSM::VerifyEULAAccepted(InviteJoinHSM *this)
 {
   bool bVar1;
   eHSMStates eVar2;
-  eHSMEvents eVar3;
+  eHSMEvents event;
   
   bVar1 = Live_CanCheckGamerProfileContents();
   if (bVar1) {
     bVar1 = Live_HasAcceptedEULA();
     if (bVar1) {
       bVar1 = Live_HasEverPlayedMainMenu();
-      eVar3 = EULA_VERIFIED;
+      event = EULA_VERIFIED;
       if (bVar1) goto LAB_140b811b2;
     }
   }
-  eVar3 = WAIT_FOR_EULA;
+  event = WAIT_FOR_EULA;
 LAB_140b811b2:
-  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar3);
-  this->m_lastEventTriggeredBeforeError = eVar3;
+  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
+  this->m_lastEventTriggeredBeforeError = event;
   eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   this->m_lastStateBeforeError = eVar2;
   return;
@@ -1247,7 +1249,7 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_InvitePermissionsCheckTimeout(I
 {
   dvar_t *pdVar1;
   eHSMStates eVar2;
-  eHSMEvents eVar3;
+  eHSMEvents event;
   
   pdVar1 = DVARINT_invite_hsm_permissions_check_retries_max_count;
   if (DVARINT_invite_hsm_permissions_check_retries_max_count == (dvar_t *)0x0) {
@@ -1257,16 +1259,16 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_InvitePermissionsCheckTimeout(I
   }
   Dvar_CheckFrontendServerThread(DVARINT_invite_hsm_permissions_check_retries_max_count);
   if (this->m_permissionsCheckAttemptCount < (pdVar1->current).integer) {
-    eVar3 = INVITE_INVITEE_PERMS_TIMEOUT_SHOULD_RETRY;
+    event = INVITE_INVITEE_PERMS_TIMEOUT_SHOULD_RETRY;
     this->m_permissionsCheckAttemptCount = this->m_permissionsCheckAttemptCount + 1;
   }
   else {
-    eVar3 = INVITE_INVITEE_PERMS_TIMEOUT_JOIN_FAILED;
+    event = INVITE_INVITEE_PERMS_TIMEOUT_JOIN_FAILED;
   }
-  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar3);
+  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
   eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   this->m_lastStateBeforeError = eVar2;
-  this->m_lastEventTriggeredBeforeError = eVar3;
+  this->m_lastEventTriggeredBeforeError = event;
   return;
 }
 
@@ -1468,7 +1470,7 @@ void __thiscall InviteJoinHSM::StartJoinAccept(InviteJoinHSM *this)
 {
   bool bVar1;
   eHSMStates eVar2;
-  XUID XVar3;
+  XUID xuid;
   undefined1 local_res8 [8];
   
   if (7 < (uint)this->m_pendingInvitationController) {
@@ -1517,8 +1519,8 @@ void __thiscall InviteJoinHSM::StartJoinAccept(InviteJoinHSM *this)
         return;
       }
     }
-    XVar3 = Live_GetXuid((int)local_res8);
-    XUID::operator=(&g_launchData.invitedXUID,(XUID *)XVar3.m_id);
+    xuid = Live_GetXuid((int)local_res8);
+    XUID::operator=(&g_launchData.invitedXUID,(XUID *)xuid.m_id);
     g_launchData.aliensMode = (this->m_joinInfoOfTheCurrentInviteJoinInProgress).gameMode == CP;
     bVar1 = Com_FrontEnd_IsInFrontEnd();
     if (bVar1) {
@@ -1587,7 +1589,8 @@ void __thiscall InviteJoinHSM::StartAcceptFriendJoin(InviteJoinHSM *this)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __thiscall
-InviteJoinHSM::StartCrossLaunchJoin(InviteJoinHSM *this,int param_1,OnlineJoinInfo *param_2)
+InviteJoinHSM::StartCrossLaunchJoin
+          (InviteJoinHSM *this,int controllerIndex,OnlineJoinInfo *joinInfo)
 
 {
   return;
@@ -1620,20 +1623,20 @@ void __thiscall InviteJoinHSM::OnSuspendResume(InviteJoinHSM *this)
 
 void __thiscall
 InviteJoinHSM::OnDWInstantMessageFromUser
-          (InviteJoinHSM *this,int param_1,XUID param_2,char *param_3,int param_4)
+          (InviteJoinHSM *this,int controllerIndex,XUID senderXuid,char *message,int msgSize)
 
 {
   char *pcVar1;
   char cVar2;
-  uint uVar3;
-  bool bVar4;
-  eHSMStates eVar5;
-  longlong lVar6;
-  eHSMEvents eVar7;
-  Online_Error_CAT_INVITE_t OVar8;
-  char *pcVar9;
-  longlong lVar10;
-  int iVar11;
+  uint sizeOfBuffer;
+  bool bVar3;
+  eHSMStates eVar4;
+  longlong lVar5;
+  eHSMEvents event;
+  Online_Error_CAT_INVITE_t errorCode;
+  char *pcVar6;
+  longlong lVar7;
+  int iVar8;
   XUID local_res18 [2];
   undefined1 auStackY_188 [32];
   OnlineJoinInfo local_138;
@@ -1641,39 +1644,39 @@ InviteJoinHSM::OnDWInstantMessageFromUser
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_res18[0].m_id = param_2.m_id;
+  local_res18[0].m_id = senderXuid.m_id;
   Online_Invitation::Online_Invitation(&local_a8);
-  pcVar9 = "INV:";
-  lVar6 = -1;
+  pcVar6 = "INV:";
+  lVar5 = -1;
   do {
-    lVar10 = lVar6;
-    lVar6 = lVar10 + 1;
-  } while ("INV:"[lVar10 + 1] != '\0');
-  iVar11 = (int)lVar10 + 2;
-  if (param_3 == (char *)0x0) {
+    lVar7 = lVar5;
+    lVar5 = lVar7 + 1;
+  } while ("INV:"[lVar7 + 1] != '\0');
+  iVar8 = (int)lVar7 + 2;
+  if (message == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar6 = (longlong)iVar11;
+  lVar5 = (longlong)iVar8;
   do {
-    pcVar1 = param_3 + -0x143dd5630 + (longlong)pcVar9;
-    cVar2 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar6 == 0) break;
+    pcVar1 = message + -0x143dd5630 + (longlong)pcVar6;
+    cVar2 = *pcVar6;
+    pcVar6 = pcVar6 + 1;
+    if (lVar5 == 0) break;
     if (*pcVar1 != cVar2) {
       return;
     }
-    lVar6 = lVar6 + -1;
+    lVar5 = lVar5 + -1;
   } while (*pcVar1 != '\0');
-  if (param_3[iVar11] != '\x01') {
+  if (message[iVar8] != '\x01') {
     return;
   }
-  bVar4 = InvitationHSM_base::HSM_IsInState((InvitationHSM_base *)this,st_processing_invite);
-  if ((!bVar4) &&
-     (bVar4 = InvitationHSM_base::HSM_IsInState
+  bVar3 = InvitationHSM_base::HSM_IsInState((InvitationHSM_base *)this,st_processing_invite);
+  if ((!bVar3) &&
+     (bVar3 = InvitationHSM_base::HSM_IsInState
                         ((InvitationHSM_base *)this,st_preparing_users_for_processing_invite),
-     !bVar4)) {
+     !bVar3)) {
     return;
   }
   if (7 < (uint)this->m_pendingInvitationController) {
@@ -1684,32 +1687,32 @@ InviteJoinHSM::OnDWInstantMessageFromUser
                        "m_pendingInvitationController doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  bVar4 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
-  if (!bVar4) {
+  bVar3 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x3a3,ASSERT_TYPE_ASSERT,
                        "(m_commonInviteData.m_xuidOfUserBeingJoinedOn.IsValid())","%s");
   }
-  if (this->m_pendingInvitationController != param_1) {
+  if (this->m_pendingInvitationController != controllerIndex) {
     return;
   }
-  bVar4 = XUID::operator==(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,local_res18);
-  if (!bVar4) {
+  bVar3 = XUID::operator==(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,local_res18);
+  if (!bVar3) {
     return;
   }
   bdSecurityID::bdSecurityID(&local_138.communicationInfo.session.m_security.m_id);
   bdSecurityKey::bdSecurityKey(&local_138.communicationInfo.session.m_security.m_key);
-  lVar6 = (longlong)(int)(lVar10 + 1);
-  if (param_3[(longlong)iVar11 + 1] == '\0') {
-    cVar2 = param_3[lVar6 + 3];
+  lVar5 = (longlong)(int)(lVar7 + 1);
+  if (message[(longlong)iVar8 + 1] == '\0') {
+    cVar2 = message[lVar5 + 3];
     if (cVar2 == '\x01') {
       Com_SetErrorMessage("MENU/JOIN_SESSION_INVALID");
-      OVar8 = INVITE_ERROR_EMPTY_JOIN_INFO_RECEIVED;
+      errorCode = INVITE_ERROR_EMPTY_JOIN_INFO_RECEIVED;
     }
     else if (cVar2 == '\x02') {
       Com_SetErrorMessage("MENU/JOIN_SESSION_INVALID");
-      OVar8 = INVITE_ERROR_INVALID_JOIN_INFO_RECEIVED_INVALID_SESSION;
+      errorCode = INVITE_ERROR_INVALID_JOIN_INFO_RECEIVED_INVALID_SESSION;
     }
     else {
       if (cVar2 != '\x03') {
@@ -1718,28 +1721,28 @@ InviteJoinHSM::OnDWInstantMessageFromUser
                            0x3eb,ASSERT_TYPE_ASSERT,"","Unhandled invalid join info");
       }
       Com_SetErrorMessage("XBOXLIVE/CANTJOINSESSION_HOST_PAUSED");
-      OVar8 = INVITE_ERROR_INVALID_JOIN_INFO_RECEIVED_SERVER_PAUSED;
+      errorCode = INVITE_ERROR_INVALID_JOIN_INFO_RECEIVED_SERVER_PAUSED;
     }
   }
   else {
-    uVar3 = 0x81;
-    if (*(ushort *)(param_3 + lVar6 + 3) < 0x81) {
-      uVar3 = (uint)*(ushort *)(param_3 + lVar6 + 3);
+    sizeOfBuffer = 0x81;
+    if (*(ushort *)(message + lVar5 + 3) < 0x81) {
+      sizeOfBuffer = (uint)*(ushort *)(message + lVar5 + 3);
     }
-    OnlineJoinInfo::Deserialize(&local_138,(uchar *)(param_3 + ((int)lVar10 + 6)),uVar3);
-    bVar4 = XSESSION_INFO::IsValidSessionId((XSESSION_INFO *)&local_138);
-    if (bVar4) {
-      bVar4 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
-      if (bVar4) {
+    OnlineJoinInfo::Deserialize(&local_138,(uchar *)(message + ((int)lVar7 + 6)),sizeOfBuffer);
+    bVar3 = XSESSION_INFO::IsValidSessionId((XSESSION_INFO *)&local_138);
+    if (bVar3) {
+      bVar3 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
+      if (bVar3) {
         Online_Telemetry_SendCommunicationEvent
-                  (param_1,local_res18[0],INVITE_JOIN_RECEIVE_JOIN_INFO,(char *)0x0);
+                  (controllerIndex,local_res18[0],INVITE_JOIN_RECEIVE_JOIN_INFO,(char *)0x0);
       }
-      bVar4 = Dvar_GetBool_Internal_DebugName
+      bVar3 = Dvar_GetBool_Internal_DebugName
                         (DVARBOOL_online_invite_hsm_should_check_blocklist,
                          "online_invite_hsm_should_check_blocklist");
-      if ((bVar4) && (local_138.isJoinerInInvitersBlocklist != false)) {
+      if ((bVar3) && (local_138.isJoinerInInvitersBlocklist != false)) {
         Com_SetErrorMessage("ONLINE/CANT_JOIN_YOU_ARE_BLOCKED");
-        eVar7 = JOINER_IN_INVITERS_BLOCKLIST;
+        event = JOINER_IN_INVITERS_BLOCKLIST;
       }
       else {
         XSESSION_INFO::operator=
@@ -1755,23 +1758,23 @@ InviteJoinHSM::OnDWInstantMessageFromUser
         (this->m_joinInfoOfTheCurrentInviteJoinInProgress).tournamentId = local_138.tournamentId;
         (this->m_joinInfoOfTheCurrentInviteJoinInProgress).isJoinerInInvitersBlocklist =
              local_138.isJoinerInInvitersBlocklist;
-        eVar7 = JOIN_INFO_RECEIVED;
+        event = JOIN_INFO_RECEIVED;
       }
-      InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar7);
-      eVar5 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
+      InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
+      eVar4 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
       this->m_lastEventTriggeredBeforeError = 0x2c;
       goto LAB_140b7f553;
     }
     Com_SetErrorMessage("MENU/JOIN_SESSION_INVALID");
-    OVar8 = INVITE_ERROR_INVALID_JOIN_INFO_RECEIVED;
+    errorCode = INVITE_ERROR_INVALID_JOIN_INFO_RECEIVED;
   }
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar8,(char *)0x0);
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
   InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,INVALID_JOIN_INFO_RECEIVED);
   CopyLocalizedErrorCodeFromErrorManager(this);
-  eVar5 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
+  eVar4 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   this->m_lastEventTriggeredBeforeError = 0x29;
 LAB_140b7f553:
-  this->m_lastStateBeforeError = eVar5;
+  this->m_lastStateBeforeError = eVar4;
   bdSecurityKey::~bdSecurityKey(&local_138.communicationInfo.session.m_security.m_key);
   bdSecurityID::~bdSecurityID(&local_138.communicationInfo.session.m_security.m_id);
   return;
@@ -1845,7 +1848,7 @@ void __thiscall InviteJoinHSM::SendJoinInfoRequestFailed(InviteJoinHSM *this)
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __cdecl SendJoinInfoRequestComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SendJoinInfoRequestComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   InviteJoinHSM *this;
@@ -1856,13 +1859,13 @@ void __cdecl SendJoinInfoRequestComplete(GenericTask *param_1,eTaskManagerTaskSt
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  this = param_1->m_appData;
+  this = pTask->m_appData;
   if (this == (InviteJoinHSM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x422,ASSERT_TYPE_ASSERT,"(hsm)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"SendJoinInfoRequestComplete: Join info request sent successfully\n");
     bVar1 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
     if (bVar1) {
@@ -1873,10 +1876,10 @@ void __cdecl SendJoinInfoRequestComplete(GenericTask *param_1,eTaskManagerTaskSt
     }
   }
   else {
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"SendJoinInfoRequestComplete: Invitatin sent failed with error code %d\n");
     Com_SetErrorMessage("MENU/JOIN_SESSION_INVALID");
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     sprintf_s(local_118,0x100,"%d");
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,
@@ -1909,10 +1912,10 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_StartGatheringJoinInfoFromUser(
   eHSMStates eVar4;
   DWServicesAccess *this_00;
   DWMessaging *this_01;
-  void *pvVar5;
-  bdReference<bdRemoteTask> bVar6;
+  void *message;
+  bdReference<bdRemoteTask> bVar5;
   TaskManager *this_02;
-  longlong lVar7;
+  longlong lVar6;
   undefined1 auStackY_278 [32];
   undefined1 local_228 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_200;
@@ -1948,18 +1951,18 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_StartGatheringJoinInfoFromUser(
   Core_strcpy(local_1b8,0x80,"INV:");
   lVar2 = -1;
   do {
-    lVar7 = lVar2;
-    lVar2 = lVar7 + 1;
-  } while ("INV:"[lVar7 + 1] != '\0');
-  if (lVar7 + 2U < 0x100000000) {
+    lVar6 = lVar2;
+    lVar2 = lVar6 + 1;
+  } while ("INV:"[lVar6 + 1] != '\0');
+  if (lVar6 + 2U < 0x100000000) {
     local_138 = 0;
-    local_1b8[lVar7 + 2U & 0xffffffff] = '\0';
+    local_1b8[lVar6 + 2U & 0xffffffff] = '\0';
     this_00 = DWServicesAccess::GetInstance();
     this_01 = DWServicesAccess::GetMessaging(this_00,this->m_pendingInvitationController);
-    pvVar5 = (void *)XUID::GetUniversalId(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
-    bVar6 = DWMessaging::sendGlobalInstantMessage
-                      (this_01,(ulong64)&local_1e8,pvVar5,(uint)local_1b8);
-    if (bVar6.m_ptr != (bdRemoteTask *)(local_228 + 0x20)) {
+    message = (void *)XUID::GetUniversalId(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
+    bVar5 = DWMessaging::sendGlobalInstantMessage
+                      (this_01,(ulong64)&local_1e8,message,(uint)local_1b8);
+    if (bVar5.m_ptr != (bdRemoteTask *)(local_228 + 0x20)) {
       if ((bdRemoteTask *)local_228._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_228._32_8_ + 8);
@@ -1970,7 +1973,7 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_StartGatheringJoinInfoFromUser(
           (**(code **)*(longlong *)local_228._32_8_)(local_228._32_8_,1);
         }
       }
-      local_228._32_8_ = (bVar6.m_ptr)->_padding_;
+      local_228._32_8_ = (bVar5.m_ptr)->_padding_;
       if ((bdRemoteTask *)local_228._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&((bdRemoteTask *)local_228._32_8_)->_padding_ =
@@ -2047,25 +2050,26 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_StartGatheringJoinInfoFromUser(
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 bool __thiscall
-InviteJoinHSM::StartJoiningUser(InviteJoinHSM *this,int param_1,XUID param_2,ulong64 param_3)
+InviteJoinHSM::StartJoiningUser
+          (InviteJoinHSM *this,int controllerIndex,XUID xuid,ulong64 platformId)
 
 {
   bool bVar1;
   eHSMStates eVar2;
-  XUID XVar3;
+  XUID xuid_00;
   XUID local_res18;
   char *local_28;
   char *local_20;
   undefined1 local_18 [16];
   
-  local_res18.m_id = param_2.m_id;
-  if (7 < (uint)param_1) {
+  local_res18.m_id = xuid.m_id;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x46c,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,&local_20,&local_28,false);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(controllerIndex,&local_20,&local_28,false);
   if (bVar1) {
     bVar1 = InvitationHSM_base::HSM_IsInState((InvitationHSM_base *)this,st_processing_invite);
     if ((!bVar1) &&
@@ -2074,10 +2078,10 @@ InviteJoinHSM::StartJoiningUser(InviteJoinHSM *this,int param_1,XUID param_2,ulo
        !bVar1)) {
       if (this->m_initialDataTypeForJoining == UNIVERSAL_ID) {
         XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,&local_res18);
-        XVar3 = Live_GetXuid((int)local_18);
-        XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserJoining,(XUID *)XVar3.m_id);
-        (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn = param_3;
-        this->m_pendingInvitationController = param_1;
+        xuid_00 = Live_GetXuid((int)local_18);
+        XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserJoining,(XUID *)xuid_00.m_id);
+        (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn = platformId;
+        this->m_pendingInvitationController = controllerIndex;
         (this->m_commonInviteData).fromGameInvite = false;
         bVar1 = XUID::IsValid(&local_res18);
         InvitationHSM_base::HSM_TriggerEvent
@@ -2111,7 +2115,8 @@ InviteJoinHSM::StartJoiningUser(InviteJoinHSM *this,int param_1,XUID param_2,ulo
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-bool __thiscall InviteJoinHSM::StartJoiningLobby(InviteJoinHSM *this,int param_1,ulong64 param_2)
+bool __thiscall
+InviteJoinHSM::StartJoiningLobby(InviteJoinHSM *this,int controllerIndex,ulong64 lobbyId)
 
 {
   bool bVar1;
@@ -2119,13 +2124,14 @@ bool __thiscall InviteJoinHSM::StartJoiningLobby(InviteJoinHSM *this,int param_1
   char *local_res20;
   char *local_18 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x49b,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(param_1,local_18,&local_res20,false);
+  bVar1 = Live_HasOnlineServicesAndRequirementsToInvite(controllerIndex,local_18,&local_res20,false)
+  ;
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
@@ -2139,9 +2145,9 @@ bool __thiscall InviteJoinHSM::StartJoiningLobby(InviteJoinHSM *this,int param_1
                       ((InvitationHSM_base *)this,st_preparing_users_for_processing_invite);
     if (!bVar1) {
       this->m_initialDataTypeForJoining = LOBBY_ID;
-      (this->m_commonInviteData).lobbyid = param_2;
+      (this->m_commonInviteData).lobbyid = lobbyId;
       (this->m_joinInfoOfTheCurrentInviteJoinInProgress).isInMatchmakingArea = true;
-      this->m_pendingInvitationController = param_1;
+      this->m_pendingInvitationController = controllerIndex;
       (this->m_commonInviteData).fromGameInvite = false;
       InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,START_JOINING_LOBBY);
       eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
@@ -2313,7 +2319,7 @@ void __thiscall InviteJoinHSM::Handle_StartConfirmAcceptInvitation(InviteJoinHSM
 
 void __thiscall
 InviteJoinHSM::HandleSessionSearchCompleteLobbyFound
-          (InviteJoinHSM *this,XSESSION_INFO *param_1,ulong64 param_2)
+          (InviteJoinHSM *this,XSESSION_INFO *hostInfo,ulong64 lobbyId)
 
 {
   bool bVar1;
@@ -2326,9 +2332,9 @@ InviteJoinHSM::HandleSessionSearchCompleteLobbyFound
   bVar1 = InvitationHSM_base::HSM_IsInState((InvitationHSM_base *)this,st_match_maker_lobby_search);
   if (bVar1) {
     XSESSION_INFO::operator=
-              ((XSESSION_INFO *)&this->m_joinInfoOfTheCurrentInviteJoinInProgress,param_1);
-    (this->m_commonInviteData).lobbyid = param_2;
-    if (param_2 != 0) {
+              ((XSESSION_INFO *)&this->m_joinInfoOfTheCurrentInviteJoinInProgress,hostInfo);
+    (this->m_commonInviteData).lobbyid = lobbyId;
+    if (lobbyId != 0) {
       bVar1 = Online_Telemetry_IsOnlineCommunicationTelemetryEnabled();
       if (bVar1) {
         Com_sprintf(local_128,0x100,"%llu");
@@ -2547,18 +2553,18 @@ void __thiscall InviteJoinHSM::HandleSessionSearchCompleteLobbyNotFound(InviteJo
 
 void __thiscall
 InviteJoinHSM::GetHostInfoForLobbyFromMatchmakerComplete
-          (InviteJoinHSM *this,XSESSION_INFO *param_1,ulong64 param_2)
+          (InviteJoinHSM *this,XSESSION_INFO *hostInfo,ulong64 lobbyId)
 
 {
   eHSMStates eVar1;
   
-  if ((this->m_commonInviteData).lobbyid != param_2) {
+  if ((this->m_commonInviteData).lobbyid != lobbyId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x59e,ASSERT_TYPE_ASSERT,"(m_commonInviteData.lobbyid == lobbyId)","%s");
   }
   XSESSION_INFO::operator=
-            ((XSESSION_INFO *)&this->m_joinInfoOfTheCurrentInviteJoinInProgress,param_1);
+            ((XSESSION_INFO *)&this->m_joinInfoOfTheCurrentInviteJoinInProgress,hostInfo);
   InvitationHSM_base::HSM_TriggerEvent
             ((InvitationHSM_base *)this,SESSION_SEARCH_COMPLETE_PERFORM_PARTY_JOIN);
   eVar1 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
@@ -2617,16 +2623,16 @@ InviteJoinHSM::HandleHSMCallback_CheckIfNextApplicationSpecificJoinabilityCheckP
 
 {
   eHSMStates eVar1;
-  eHSMEvents eVar2;
+  eHSMEvents event;
   
   this->m_currentApplicationSpecificPreJoinCheck =
        this->m_currentApplicationSpecificPreJoinCheck + 1;
-  eVar2 = (0 < this->m_currentApplicationSpecificPreJoinCheck) +
+  event = (0 < this->m_currentApplicationSpecificPreJoinCheck) +
           PERFORM_CURRENT_APPLICATION_SPECIFIC_JOINABILITY_CHECKS;
-  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar2);
+  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
   eVar1 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   this->m_lastStateBeforeError = eVar1;
-  this->m_lastEventTriggeredBeforeError = eVar2;
+  this->m_lastEventTriggeredBeforeError = event;
   return;
 }
 
@@ -2943,8 +2949,8 @@ void __thiscall InviteJoinHSM::InviteAcceptFenceUpdate(InviteJoinHSM *this)
   LocalClientNum_t LVar2;
   int iVar3;
   eHSMStates eVar4;
-  scrContext_t *psVar5;
-  connstate_t *pcVar6;
+  scrContext_t *scrContext;
+  connstate_t *pcVar5;
   
   this->m_didWeComErrorDuringUpdate = false;
   bVar1 = Live_InLoadingScreen();
@@ -2956,7 +2962,7 @@ void __thiscall InviteJoinHSM::InviteAcceptFenceUpdate(InviteJoinHSM *this)
        ((bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_xblive_privatematch,"xblive_privatematch")
         , bVar1 || (bVar1 = Live_InAreaThatHasParties(), !bVar1)))) {
       LVar2 = LOCAL_CLIENT_0;
-      pcVar6 = &clientUIActives[0].connectionState;
+      pcVar5 = &clientUIActives[0].connectionState;
       do {
         if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2966,7 +2972,7 @@ void __thiscall InviteJoinHSM::InviteAcceptFenceUpdate(InviteJoinHSM *this)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (*(ClFrontEndSceneState *)(pcVar6 + 7) == INACTIVE) {
+        if (*(ClFrontEndSceneState *)(pcVar5 + 7) == INACTIVE) {
           if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
@@ -2975,13 +2981,13 @@ void __thiscall InviteJoinHSM::InviteAcceptFenceUpdate(InviteJoinHSM *this)
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (*pcVar6 != CA_DISCONNECTED) {
+          if (*pcVar5 != CA_DISCONNECTED) {
             this->m_didWeDoADisconnectFromServerToJoinSomeone = true;
             CL_Main_DisconnectLocalClient(LVar2,false);
           }
         }
         LVar2 = LVar2 + LOCAL_CLIENT_1;
-        pcVar6 = pcVar6 + 0x6e;
+        pcVar5 = pcVar5 + 0x6e;
       } while ((int)LVar2 < 2);
       if (this->m_shouldCheckIfExeIsReadyToProcessInviteJoinBeforeCheckOnlineServices != false) {
         this->m_shouldCheckIfExeIsReadyToProcessInviteJoinBeforeCheckOnlineServices = false;
@@ -3015,8 +3021,8 @@ void __thiscall InviteJoinHSM::InviteAcceptFenceUpdate(InviteJoinHSM *this)
           memcpy_noncrt(s_cmd_textArray[(int)LVar2].data + s_cmd_textArray[(int)LVar2].cmdsize,
                         "hostmigration_start\n",(longlong)(iVar3 + 1));
           s_cmd_textArray[(int)LVar2].cmdsize = s_cmd_textArray[(int)LVar2].cmdsize + iVar3;
-          psVar5 = ScriptContext_Server();
-          Scr_MonitorCommand(psVar5,"hostmigration_start\n");
+          scrContext = ScriptContext_Server();
+          Scr_MonitorCommand(scrContext,"hostmigration_start\n");
           Sys_LeaveCriticalSection(CRITSECT_CBUF);
           return;
         }
@@ -3047,7 +3053,7 @@ void __thiscall InviteJoinHSM::InviteJoinPreRequisitesCheckUpdate(InviteJoinHSM 
   bool bVar2;
   CLIENT_MANAGER_MODE CVar3;
   eHSMStates eVar4;
-  eHSMEvents eVar5;
+  eHSMEvents event;
   
   this->m_didWeComErrorDuringUpdate = false;
   pdVar1 = DVARBOOL_online_invite_hsm_should_activate_initial_client_if_not_active;
@@ -3086,12 +3092,12 @@ void __thiscall InviteJoinHSM::InviteJoinPreRequisitesCheckUpdate(InviteJoinHSM 
       {
         Dvar_CheckFrontendServerThread
                   (DVARBOOL_online_should_force_skip_session_search_on_initial_join_attempt);
-        eVar5 = ((pdVar1->current).enabled != false) +
+        event = ((pdVar1->current).enabled != false) +
                 INVITE_JOIN_PRE_REQUISITES_PASSED_START_DW_LOBBY_SEARCH;
-        InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar5);
+        InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
         eVar4 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
         this->m_lastStateBeforeError = eVar4;
-        this->m_lastEventTriggeredBeforeError = eVar5;
+        this->m_lastEventTriggeredBeforeError = event;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -3159,7 +3165,7 @@ LAB_140b81007:
 
 // 140B81890  sprintf_s  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:1834)
 
-int __cdecl sprintf_s(char *param_1,ulong64 param_2,char *param_3)
+int __cdecl sprintf_s(char *_Buffer,ulong64 _BufferCount,char *_Format)
 
 {
   int iVar1;
@@ -3167,7 +3173,7 @@ int __cdecl sprintf_s(char *param_1,ulong64 param_2,char *param_3)
   undefined1 local_res20 [8];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf_s(*puVar2,param_1,param_2,param_3,0,local_res20);
+  iVar1 = __stdio_common_vsprintf_s(*puVar2,_Buffer,_BufferCount,_Format,0,local_res20);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -3210,7 +3216,7 @@ void __thiscall InviteJoinHSM::ResetPartyAtomicJoinForRetry(InviteJoinHSM *this)
 
 void __thiscall
 InviteJoinHSM::HandlePartyJoinNotApprovedByMatchMakerError
-          (InviteJoinHSM *this,PartyJoinInfo *param_1)
+          (InviteJoinHSM *this,PartyJoinInfo *partyJoinInfo)
 
 {
   dvar_t *pdVar1;
@@ -3228,7 +3234,7 @@ InviteJoinHSM::HandlePartyJoinNotApprovedByMatchMakerError
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PARTY_JOIN_ERROR_BAD_REQUEST_NOT_APPROVED_BY_MATCHMAKER,
                (char *)0x0);
-    PartyAtomic_JoinAttemptFailed(param_1,"XBOXLIVE/CANTJOINSESSION",SERVER_REJECTED);
+    PartyAtomic_JoinAttemptFailed(partyJoinInfo,"XBOXLIVE/CANTJOINSESSION",SERVER_REJECTED);
     CopyLocalizedErrorCodeFromErrorManager(this);
     return;
   }
@@ -3425,13 +3431,13 @@ void __thiscall InviteJoinHSM::ClearHostSessionInfoForJoin(InviteJoinHSM *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-InviteJoinHSM::CheckIfAddressMatchesHostAddressForJoin(InviteJoinHSM *this,netadr_t *param_1)
+InviteJoinHSM::CheckIfAddressMatchesHostAddressForJoin(InviteJoinHSM *this,netadr_t *from)
 
 {
   bool bVar1;
-  XNADDR *pXVar2;
+  XNADDR *xnaddr;
   
-  if (param_1 == (netadr_t *)0x0) {
+  if (from == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",1999
                        ,ASSERT_TYPE_ASSERT,"(from)","%s");
@@ -3441,9 +3447,9 @@ InviteJoinHSM::CheckIfAddressMatchesHostAddressForJoin(InviteJoinHSM *this,netad
   if (!bVar1) {
     return false;
   }
-  pXVar2 = XSESSION_INFO::GetAddress
+  xnaddr = XSESSION_INFO::GetAddress
                      ((XSESSION_INFO *)&this->m_joinInfoOfTheCurrentInviteJoinInProgress);
-  bVar1 = NET_IsRemoteXnaddr(pXVar2,param_1);
+  bVar1 = NET_IsRemoteXnaddr(xnaddr,from);
   return bVar1;
 }
 
@@ -3498,7 +3504,7 @@ void __thiscall InviteJoinHSM::ResolveJoinerUniversalId(InviteJoinHSM *this)
 {
   bool bVar1;
   eHSMStates eVar2;
-  XUID XVar3;
+  XUID xuid;
   undefined1 local_res8 [8];
   
   if (7 < (uint)this->m_pendingInvitationController) {
@@ -3518,8 +3524,8 @@ void __thiscall InviteJoinHSM::ResolveJoinerUniversalId(InviteJoinHSM *this)
   }
   bVar1 = XUID::IsNull(&(this->m_commonInviteData).m_xuidOfUserJoining);
   if (bVar1) {
-    XVar3 = Live_GetXuid((int)local_res8);
-    XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserJoining,(XUID *)XVar3.m_id);
+    xuid = Live_GetXuid((int)local_res8);
+    XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserJoining,(XUID *)xuid.m_id);
   }
   InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,JOINER_UNIVERSAL_ID_RESOLVED);
   eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
@@ -3535,16 +3541,16 @@ void __thiscall InviteJoinHSM::ResolveJoinerUniversalId(InviteJoinHSM *this)
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __cdecl staticUserIdResolved(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl staticUserIdResolved(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   InvitationHSM_base *this;
   eHSMStates eVar1;
-  eHSMEvents eVar2;
+  eHSMEvents event;
   XUID local_res8;
   
-  this = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  this = task->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
     if (this[3].m_HSMEvents[0xe] != INVITE_GENERIC_ERROR_NO_MSG) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
@@ -3559,15 +3565,15 @@ void __cdecl staticUserIdResolved(GenericTask *param_1,eTaskManagerTaskState par
     local_res8.m_id._0_4_ = this[3].m_HSMPendingEventCount;
     local_res8.m_id._4_4_ = this[3].m_HSMPendingEventHeadIndex;
     XUID::operator=((XUID *)(this[1].m_HSMStateStack + 2),&local_res8);
-    eVar2 = INVITER_UNIVERSAL_ID_RESOLVED;
+    event = INVITER_UNIVERSAL_ID_RESOLVED;
   }
   else {
-    eVar2 = INVITE_RESOLVE_INVITER_UNIVERSAL_ID_FAILED;
+    event = INVITE_RESOLVE_INVITER_UNIVERSAL_ID_FAILED;
   }
-  InvitationHSM_base::HSM_TriggerEvent(this,eVar2);
+  InvitationHSM_base::HSM_TriggerEvent(this,event);
   eVar1 = InvitationHSM_base::HSM_GetCurrentState(this);
   this[3].m_HSMEvents[4] = eVar1;
-  this[3].m_HSMEvents[5] = eVar2;
+  this[3].m_HSMEvents[5] = event;
   return;
 }
 
@@ -3580,15 +3586,14 @@ void __cdecl staticUserIdResolved(GenericTask *param_1,eTaskManagerTaskState par
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-InviteJoinHSM::UserIdResolved
-          (InviteJoinHSM *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+InviteJoinHSM::UserIdResolved(InviteJoinHSM *this,GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   eHSMStates eVar1;
-  eHSMEvents eVar2;
+  eHSMEvents event;
   XUID local_res20;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     if ((this->m_userIdResolver).m_numXuids != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
@@ -3602,15 +3607,15 @@ InviteJoinHSM::UserIdResolved
     }
     local_res20.m_id = (this->m_userIdResolver).m_xuids[0].m_id;
     XUID::operator=(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,&local_res20);
-    eVar2 = INVITER_UNIVERSAL_ID_RESOLVED;
+    event = INVITER_UNIVERSAL_ID_RESOLVED;
   }
   else {
-    eVar2 = INVITE_RESOLVE_INVITER_UNIVERSAL_ID_FAILED;
+    event = INVITE_RESOLVE_INVITER_UNIVERSAL_ID_FAILED;
   }
-  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar2);
+  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
   eVar1 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   this->m_lastStateBeforeError = eVar1;
-  this->m_lastEventTriggeredBeforeError = eVar2;
+  this->m_lastEventTriggeredBeforeError = event;
   return;
 }
 
@@ -3625,13 +3630,13 @@ InviteJoinHSM::UserIdResolved
 void __thiscall InviteJoinHSM::ResolveInviterUniversalId(InviteJoinHSM *this)
 
 {
-  uint *puVar1;
-  UserIdResolver<1> *pUVar2;
-  uint uVar3;
-  bool bVar4;
-  eHSMStates eVar5;
-  uint uVar6;
-  char *pcVar7;
+  uint *numResults;
+  UserIdResolver<1> *numResults_00;
+  uint numXuids;
+  bool bVar1;
+  eHSMStates eVar2;
+  uint numPlatformIds;
+  char *fmt;
   undefined1 local_c8 [40];
   code *local_a0;
   _func___cdecl_void_GenericTask_ptr *local_98;
@@ -3651,14 +3656,14 @@ void __thiscall InviteJoinHSM::ResolveInviterUniversalId(InviteJoinHSM *this)
   undefined8 local_28;
   
   local_28 = 0xfffffffffffffffe;
-  bVar4 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
-  if ((bVar4) ||
-     (bVar4 = XUID::GetXUIDFromPlatformId
+  bVar1 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
+  if ((bVar1) ||
+     (bVar1 = XUID::GetXUIDFromPlatformId
                         ((this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn,
-                         &(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn), bVar4)) {
+                         &(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn), bVar1)) {
     InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,INVITER_UNIVERSAL_ID_RESOLVED);
-    eVar5 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
-    this->m_lastStateBeforeError = eVar5;
+    eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
+    this->m_lastStateBeforeError = eVar2;
     this->m_lastEventTriggeredBeforeError = 0x26;
     return;
   }
@@ -3667,8 +3672,8 @@ void __thiscall InviteJoinHSM::ResolveInviterUniversalId(InviteJoinHSM *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x82f,ASSERT_TYPE_SANITY,"( !m_userIdResolver.IsBusy() )","%s");
   }
-  pUVar2 = &this->m_userIdResolver;
-  if ((pUVar2->m_numPlatformIds != 0) || ((this->m_userIdResolver).m_numXuids != 0)) {
+  numResults_00 = &this->m_userIdResolver;
+  if ((numResults_00->m_numPlatformIds != 0) || ((this->m_userIdResolver).m_numXuids != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x830,ASSERT_TYPE_SANITY,"( !m_userIdResolver.IsFull() )","%s");
@@ -3679,13 +3684,13 @@ void __thiscall InviteJoinHSM::ResolveInviterUniversalId(InviteJoinHSM *this)
                        0x831,ASSERT_TYPE_SANITY,
                        "( m_commonInviteData.m_platformIdOfUserBeingJoinedOn != (0) )","%s");
   }
-  if (pUVar2->m_numPlatformIds != 0) {
+  if (numResults_00->m_numPlatformIds != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0x52,ASSERT_TYPE_SANITY,"( m_numPlatformIds < MAX_REQUESTS )","%s");
   }
-  puVar1 = &(this->m_userIdResolver).m_numXuids;
-  if (*puVar1 != 0) {
+  numResults = &(this->m_userIdResolver).m_numXuids;
+  if (*numResults != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0x53,ASSERT_TYPE_SANITY,"(m_numXuids == 0)",
@@ -3697,10 +3702,10 @@ void __thiscall InviteJoinHSM::ResolveInviterUniversalId(InviteJoinHSM *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0x54,ASSERT_TYPE_SANITY,"( !IsBusy() )","%s");
   }
-  (this->m_userIdResolver).m_platformIds[pUVar2->m_numPlatformIds] =
+  (this->m_userIdResolver).m_platformIds[numResults_00->m_numPlatformIds] =
        (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn;
-  uVar6 = pUVar2->m_numPlatformIds + 1;
-  pUVar2->m_numPlatformIds = uVar6;
+  numPlatformIds = numResults_00->m_numPlatformIds + 1;
+  numResults_00->m_numPlatformIds = numPlatformIds;
   local_50 = 0;
   local_48 = 0;
   local_64 = 0xffffffff;
@@ -3721,46 +3726,47 @@ void __thiscall InviteJoinHSM::ResolveInviterUniversalId(InviteJoinHSM *this)
   local_68 = local_c8._0_4_;
   local_60 = this;
   if ((this->m_userIdResolver).m_taskId == 0) {
-    uVar3 = *puVar1;
-    if (uVar3 != 0) {
-      if (uVar6 == 0) {
-        if (uVar3 == 0) goto LAB_140b7fcae;
+    numXuids = *numResults;
+    if (numXuids != 0) {
+      if (numPlatformIds == 0) {
+        if (numXuids == 0) goto LAB_140b7fcae;
         goto LAB_140b7fcb2;
       }
-      pcVar7 = 
+      fmt = 
       "UserIdResolver contains both xuids and platformids, we don\'t know which direction to resolve.\n"
       ;
       goto LAB_140b7fc7b;
     }
 LAB_140b7fcae:
-    if (uVar6 != 0) {
+    if (numPlatformIds != 0) {
 LAB_140b7fcb2:
       local_88.m_localTaskId = 0;
       local_88.m_task = (GenericTask *)0x0;
-      if (uVar3 == 0) {
-        bVar4 = dwUserIdMap_ResolveUniversalIds
+      if (numXuids == 0) {
+        bVar1 = dwUserIdMap_ResolveUniversalIds
                           ((TaskCreateRequest *)local_c8,&local_88,
-                           (this->m_userIdResolver).m_platformIds,uVar6,
-                           (this->m_userIdResolver).m_xuids,puVar1);
+                           (this->m_userIdResolver).m_platformIds,numPlatformIds,
+                           (this->m_userIdResolver).m_xuids,numResults);
         (this->m_userIdResolver).m_taskId = local_88.m_localTaskId;
       }
       else {
-        bVar4 = dwUserIdMap_ResolvePlatformIds
+        bVar1 = dwUserIdMap_ResolvePlatformIds
                           ((TaskCreateRequest *)local_c8,&local_88,(this->m_userIdResolver).m_xuids,
-                           uVar3,(this->m_userIdResolver).m_platformIds,&pUVar2->m_numPlatformIds);
+                           numXuids,(this->m_userIdResolver).m_platformIds,
+                           &numResults_00->m_numPlatformIds);
         (this->m_userIdResolver).m_taskId = local_88.m_localTaskId;
       }
       TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_c8);
-      if (bVar4 != false) {
+      if (bVar1 != false) {
         return;
       }
       goto LAB_140b7fd1e;
     }
   }
   else {
-    pcVar7 = "Trying to send user id resolve request when one is already in flight.\n ";
+    fmt = "Trying to send user id resolve request when one is already in flight.\n ";
 LAB_140b7fc7b:
-    Com_PrintError(0x19,pcVar7);
+    Com_PrintError(0x19,fmt);
   }
   TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_c8);
 LAB_140b7fd1e:
@@ -3769,8 +3775,8 @@ LAB_140b7fd1e:
   Com_SetErrorMessage("XBOXLIVE/CANTJOINSESSION");
   InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,INVITE_GENERIC_ERROR_NO_MSG);
   CopyLocalizedErrorCodeFromErrorManager(this);
-  eVar5 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
-  this->m_lastStateBeforeError = eVar5;
+  eVar2 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
+  this->m_lastStateBeforeError = eVar2;
   this->m_lastEventTriggeredBeforeError = 1;
   return;
 }
@@ -3787,29 +3793,29 @@ void __thiscall InviteJoinHSM::VerifyJoinability(InviteJoinHSM *this)
 
 {
   XUID *this_00;
-  ulong64 uVar1;
+  ulong64 platformId;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  eHSMStates eVar4;
+  eHSMStates eVar3;
   PartyType local_res8 [2];
   
-  bVar2 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
-  if (!bVar2) {
+  bVar1 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x84c,ASSERT_TYPE_ASSERT,
                        "(m_commonInviteData.m_xuidOfUserBeingJoinedOn.IsValid())","%s");
   }
   this_00 = &(this->m_commonInviteData).m_xuidOfUserJoining;
-  bVar2 = XUID::IsValid(this_00);
-  if (!bVar2) {
+  bVar1 = XUID::IsValid(this_00);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                        0x84d,ASSERT_TYPE_ASSERT,"(m_commonInviteData.m_xuidOfUserJoining.IsValid())"
                        ,"%s");
   }
-  bVar2 = XUID::operator==(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,this_00);
-  if (bVar2) {
+  bVar1 = XUID::operator==(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn,this_00);
+  if (bVar1) {
     XUID::ToDevString(this_00);
     XUID::ToDevString(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
     Com_Printf(0x10,"VerifyJoinability controller %d is trying to join themselves %s == %s!\n");
@@ -3819,50 +3825,50 @@ LAB_140b81391:
               (&g_onlineMgr.m_errorManager,INVITE_ERROR_ALREADY_IN_SESSION_FROM_INVITE,(char *)0x0);
   }
   else {
-    bVar2 = Live_XUIDIsLocalPlayer((XUID)(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn.m_id);
-    if (bVar2) {
+    bVar1 = Live_XUIDIsLocalPlayer((XUID)(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn.m_id);
+    if (bVar1) {
       Com_Printf(0x10,"VerifyJoinability controller %d is trying to join local player!\n");
       goto LAB_140b81391;
     }
-    bVar2 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
-    if (!bVar2) {
+    bVar1 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                          0x229,ASSERT_TYPE_ASSERT,
                          "(m_commonInviteData.m_xuidOfUserBeingJoinedOn.IsValid())","%s");
     }
-    bVar2 = XUID::IsValid(this_00);
-    if (!bVar2) {
+    bVar1 = XUID::IsValid(this_00);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\invitejoinhsm_common.cpp",
                          0x22a,ASSERT_TYPE_ASSERT,
                          "(m_commonInviteData.m_xuidOfUserJoining.IsValid())","%s");
     }
-    bVar2 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
-    if (bVar2) {
-      bVar2 = Party_IsPlayerInAnyParty
+    bVar1 = XUID::IsValid(&(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn);
+    if (bVar1) {
+      bVar1 = Party_IsPlayerInAnyParty
                         ((XUID)(this->m_commonInviteData).m_xuidOfUserBeingJoinedOn.m_id,local_res8)
       ;
-      if (!bVar2) goto LAB_140b81479;
-      bVar2 = true;
+      if (!bVar1) goto LAB_140b81479;
+      bVar1 = true;
     }
     else {
 LAB_140b81479:
+      bVar1 = false;
+    }
+    platformId = (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn;
+    if (platformId == 0) {
+LAB_140b81499:
       bVar2 = false;
     }
-    uVar1 = (this->m_commonInviteData).m_platformIdOfUserBeingJoinedOn;
-    if (uVar1 == 0) {
-LAB_140b81499:
-      bVar3 = false;
-    }
     else {
-      bVar3 = Party_IsPlatformIdInAnyParty(uVar1,local_res8);
-      if (!bVar3) goto LAB_140b81499;
-      bVar3 = true;
+      bVar2 = Party_IsPlatformIdInAnyParty(platformId,local_res8);
+      if (!bVar2) goto LAB_140b81499;
+      bVar2 = true;
     }
-    if ((!bVar2) && (!bVar3)) {
+    if ((!bVar1) && (!bVar2)) {
       InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,JOINABILITY_VERIFIED);
-      eVar4 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
+      eVar3 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
       this->m_lastEventTriggeredBeforeError = 0x27;
       goto LAB_140b81510;
     }
@@ -3873,10 +3879,10 @@ LAB_140b81499:
   }
   InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,INVITE_GENERIC_ERROR_NO_MSG);
   CopyLocalizedErrorCodeFromErrorManager(this);
-  eVar4 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
+  eVar3 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
   this->m_lastEventTriggeredBeforeError = 1;
 LAB_140b81510:
-  this->m_lastStateBeforeError = eVar4;
+  this->m_lastStateBeforeError = eVar3;
   return;
 }
 
@@ -4213,12 +4219,12 @@ void __thiscall InviteJoinHSM::HandleInviteDialogAgainError(InviteJoinHSM *this)
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall InviteJoinHSM::HandleSessionSearchRefused(InviteJoinHSM *this,char *param_1)
+void __thiscall InviteJoinHSM::HandleSessionSearchRefused(InviteJoinHSM *this,char *errorMessage)
 
 {
   eHSMStates eVar1;
   
-  Com_SetErrorMessage(param_1);
+  Com_SetErrorMessage(errorMessage);
   InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,SESSION_SEARCH_REFUSED);
   CopyLocalizedErrorCodeFromErrorManager(this);
   eVar1 = InvitationHSM_base::HSM_GetCurrentState((InvitationHSM_base *)this);
@@ -4280,7 +4286,7 @@ void __thiscall InviteJoinHSM::HandleHSMCallback_GettingSenderXuidTimedout(Invit
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __thiscall InviteJoinHSM::HSM_PrintDebugInfo(InviteJoinHSM *this,char *param_1)
+void __thiscall InviteJoinHSM::HSM_PrintDebugInfo(InviteJoinHSM *this,char *pDebugString)
 
 {
   Com_Printf(0x10,"InviteJoinHSM DEBUG: controller id %d : %s");

@@ -36,7 +36,7 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_ServerCulledSoundsSP_ScrSpawnLoopingSound(scrContext_t *param_1)
+void __cdecl SV_ServerCulledSoundsSP_ScrSpawnLoopingSound(scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
@@ -45,13 +45,13 @@ void __cdecl SV_ServerCulledSoundsSP_ScrSpawnLoopingSound(scrContext_t *param_1)
   uint uVar4;
   char *pcVar5;
   SndAliasList *pSVar6;
-  char *pcVar7;
-  longlong lVar8;
-  SndAlias *pSVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
+  char *error;
+  longlong lVar7;
+  SndAlias *pSVar8;
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   undefined1 auStackY_98 [32];
   vec3_t local_60;
   vec3_t local_50;
@@ -61,33 +61,33 @@ void __cdecl SV_ServerCulledSoundsSP_ScrSpawnLoopingSound(scrContext_t *param_1)
   bVar2 = Com_GameMode_SupportsFeature(SOUND_SERVER_CULL);
   if (bVar2) {
     if (sv_serverSoundInfoCount < 0x400) {
-      uVar4 = Scr_GetNumParam(param_1);
-      if (((uVar4 != 4) && (uVar4 = Scr_GetNumParam(param_1), uVar4 != 3)) &&
-         (uVar4 = Scr_GetNumParam(param_1), uVar4 != 2)) {
-        Scr_Error(COM_ERR_3328,param_1,"SpawnLoopingSound requires 2, 3, or 4 parameters");
+      uVar4 = Scr_GetNumParam(scrContext);
+      if (((uVar4 != 4) && (uVar4 = Scr_GetNumParam(scrContext), uVar4 != 3)) &&
+         (uVar4 = Scr_GetNumParam(scrContext), uVar4 != 2)) {
+        Scr_Error(COM_ERR_3328,scrContext,"SpawnLoopingSound requires 2, 3, or 4 parameters");
         return;
       }
       if (level.initializing == 0) {
-        Scr_Error(COM_ERR_3329,param_1,
+        Scr_Error(COM_ERR_3329,scrContext,
                   "SpawnLoopingSound() must be called during level initialization.\n");
       }
       else {
-        pcVar5 = Scr_GetString(param_1,0);
-        Scr_GetVector(param_1,1,&local_50);
-        uVar4 = Scr_GetNumParam(param_1);
-        auVar10 = ZEXT1264(ZEXT812(0));
+        pcVar5 = Scr_GetString(scrContext,0);
+        Scr_GetVector(scrContext,1,&local_50);
+        uVar4 = Scr_GetNumParam(scrContext);
+        auVar9 = ZEXT1264(ZEXT812(0));
         if (uVar4 < 3) {
           local_60.v[0] = 0.0;
           local_60.v[1] = 0.0;
           local_60.v[2] = 0.0;
         }
         else {
-          Scr_GetVector(param_1,2,&local_60);
+          Scr_GetVector(scrContext,2,&local_60);
         }
         pSVar6 = SND_FindAlias(pcVar5);
         if (pSVar6 == (SndAliasList *)0x0) {
           pcVar5 = va("unknown sound alias \'%s\'");
-          Scr_ParamError(COM_ERR_3330,param_1,0,pcVar5);
+          Scr_ParamError(COM_ERR_3330,scrContext,0,pcVar5);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_alias_db.h",0x153,
                              ASSERT_TYPE_ASSERT,"(aliasList)","%s");
@@ -97,44 +97,44 @@ void __cdecl SV_ServerCulledSoundsSP_ScrSpawnLoopingSound(scrContext_t *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_alias_db.h",0x154,
                              ASSERT_TYPE_ASSERT,"(aliasList->head)","%s");
         }
-        pSVar9 = pSVar6->head;
-        if ((pSVar9->flags & 1) == 0) {
-          pcVar7 = va("\'%s\' is not a looping alias, do not use createLoopSound");
-          Scr_ParamError(COM_ERR_3331,param_1,0,pcVar7);
-          pSVar9 = pSVar6->head;
+        pSVar8 = pSVar6->head;
+        if ((pSVar8->flags & 1) == 0) {
+          error = va("\'%s\' is not a looping alias, do not use createLoopSound");
+          Scr_ParamError(COM_ERR_3331,scrContext,0,error);
+          pSVar8 = pSVar6->head;
         }
-        auVar13 = ZEXT464((uint)pSVar9->distMin);
-        fVar11 = pSVar9->distMax;
-        bVar2 = SND_IsEntChannel3D(pSVar9->flags >> 10 & 0xff);
-        auVar12 = auVar13._0_16_;
-        if ((!bVar2) && ((pSVar9->flags & 0x70) == 0)) {
-          fVar11 = 1e+30;
-          auVar12._0_12_ = ZEXT812(0);
-          auVar12._12_4_ = 0;
+        auVar12 = ZEXT464((uint)pSVar8->distMin);
+        fVar10 = pSVar8->distMax;
+        bVar2 = SND_IsEntChannel3D(pSVar8->flags >> 10 & 0xff);
+        auVar11 = auVar12._0_16_;
+        if ((!bVar2) && ((pSVar8->flags & 0x70) == 0)) {
+          fVar10 = 1e+30;
+          auVar11._0_12_ = ZEXT812(0);
+          auVar11._12_4_ = 0;
         }
-        lVar8 = (longlong)sv_serverSoundInfoCount;
-        auVar1 = vpcmpeqd_avx(ZEXT116((byte)pSVar9->flags & 0x70),ZEXT416(0));
-        sv_serverSoundInfos[lVar8].soundOrigin.v[0] = local_50.v[0];
-        sv_serverSoundInfos[lVar8].soundOrigin.v[2] = local_50.v[2];
-        sv_serverSoundInfos[lVar8].soundOrigin.v[1] = local_50.v[1];
-        sv_serverSoundInfos[lVar8].soundAngles.v[0] = local_60.v[0];
-        sv_serverSoundInfos[lVar8].soundAngles.v[2] = local_60.v[2];
-        sv_serverSoundInfos[lVar8].soundAngles.v[1] = local_60.v[1];
-        auVar12 = vblendvps_avx(auVar12,auVar10._0_16_,auVar1);
-        sv_serverSoundInfos[lVar8].minDistSq = auVar12._0_4_ * auVar12._0_4_;
-        sv_serverSoundInfos[lVar8].maxDistSq = fVar11 * fVar11;
+        lVar7 = (longlong)sv_serverSoundInfoCount;
+        auVar1 = vpcmpeqd_avx(ZEXT116((byte)pSVar8->flags & 0x70),ZEXT416(0));
+        sv_serverSoundInfos[lVar7].soundOrigin.v[0] = local_50.v[0];
+        sv_serverSoundInfos[lVar7].soundOrigin.v[2] = local_50.v[2];
+        sv_serverSoundInfos[lVar7].soundOrigin.v[1] = local_50.v[1];
+        sv_serverSoundInfos[lVar7].soundAngles.v[0] = local_60.v[0];
+        sv_serverSoundInfos[lVar7].soundAngles.v[2] = local_60.v[2];
+        sv_serverSoundInfos[lVar7].soundAngles.v[1] = local_60.v[1];
+        auVar11 = vblendvps_avx(auVar11,auVar9._0_16_,auVar1);
+        sv_serverSoundInfos[lVar7].minDistSq = auVar11._0_4_ * auVar11._0_4_;
+        sv_serverSoundInfos[lVar7].maxDistSq = fVar10 * fVar10;
         uVar3 = G_CStringSP_SoundAliasIndexPermanent(pcVar5);
-        lVar8 = (longlong)sv_serverSoundInfoCount;
+        lVar7 = (longlong)sv_serverSoundInfoCount;
         sv_serverSoundInfoCount = sv_serverSoundInfoCount + 1;
-        sv_serverSoundInfos[lVar8].loopSound = uVar3;
+        sv_serverSoundInfos[lVar7].loopSound = uVar3;
       }
     }
     else {
-      Scr_Error(COM_ERR_3327,param_1,"SpawnLoopingSound called with too many sounds in level");
+      Scr_Error(COM_ERR_3327,scrContext,"SpawnLoopingSound called with too many sounds in level");
     }
   }
   else {
-    Scr_Error(COM_ERR_3326,param_1,"SpawnLoopingSound is not supported in this game mode");
+    Scr_Error(COM_ERR_3326,scrContext,"SpawnLoopingSound is not supported in this game mode");
   }
   return;
 }
@@ -197,7 +197,7 @@ int __cdecl SV_ServerCulledSoundsSP_GetMaxSoundInfo(void)
 
 // 1426CC2D0  SV_ServerCulledSoundsSP_GetServerSoundInfo  (server_sp/sv_culled_sounds_sp.cpp:128)
 
-serverSoundInfo_s * __cdecl SV_ServerCulledSoundsSP_GetServerSoundInfo(int param_1)
+serverSoundInfo_s * __cdecl SV_ServerCulledSoundsSP_GetServerSoundInfo(int soundInfoIndex)
 
 {
   bool bVar1;
@@ -210,13 +210,13 @@ serverSoundInfo_s * __cdecl SV_ServerCulledSoundsSP_GetServerSoundInfo(int param
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_SERVER_CULL ))",
                        "%s");
   }
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)soundInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_culled_sounds_sp.cpp",
                        0x82,ASSERT_TYPE_ASSERT,"(unsigned)( soundInfoIndex ) < (unsigned)( 1024 )",
                        "soundInfoIndex doesn\'t index MAX_SERVER_CULLED_SOUNDS\n\t%i not in [0, %i)"
                       );
   }
-  return sv_serverSoundInfos + param_1;
+  return sv_serverSoundInfos + soundInfoIndex;
 }
 

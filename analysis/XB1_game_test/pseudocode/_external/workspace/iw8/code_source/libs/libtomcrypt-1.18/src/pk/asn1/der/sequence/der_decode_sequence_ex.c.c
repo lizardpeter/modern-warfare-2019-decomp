@@ -3,123 +3,122 @@
 // 1437AD600  der_decode_sequence_ex  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/sequence/der_decode_sequence_ex.c:30)
 
 int __cdecl
-der_decode_sequence_ex
-          (uchar *param_1,ulong param_2,ltc_asn1_list_ *param_3,ulong param_4,int param_5)
+der_decode_sequence_ex(uchar *in,ulong inlen,ltc_asn1_list_ *list,ulong outlen,int ordered)
 
 {
   byte bVar1;
   ltc_asn1_type_ lVar2;
-  ltc_asn1_list_ *plVar3;
-  int iVar4;
-  int *piVar5;
-  ulonglong uVar6;
-  byte *pbVar7;
-  uint uVar8;
-  uint uVar9;
-  uint uVar10;
-  int iVar11;
-  ulonglong uVar12;
-  int iVar13;
-  ltc_asn1_list_ *plVar14;
+  ltc_asn1_list_ *list_00;
+  int iVar3;
+  int *piVar4;
+  ulonglong uVar5;
+  byte *in_00;
+  uint uVar6;
+  uint inlen_00;
+  uint uVar7;
+  int iVar8;
+  ulonglong uVar9;
+  int iVar10;
+  ltc_asn1_list_ *plVar11;
   ulong local_res10 [2];
   ltc_asn1_list_ *local_res18;
   ulong local_res20;
   ulong local_58 [2];
   longlong local_50;
   
-  uVar12 = (ulonglong)param_4;
-  if (param_2 < 2) {
+  uVar9 = (ulonglong)outlen;
+  if (inlen < 2) {
     return 7;
   }
-  if (1 < (byte)(*param_1 - 0x30)) {
+  if (1 < (byte)(*in - 0x30)) {
     return 7;
   }
-  bVar1 = param_1[1];
-  iVar11 = 0;
-  uVar9 = 0;
+  bVar1 = in[1];
+  iVar8 = 0;
+  inlen_00 = 0;
   if (bVar1 < 0x80) {
-    uVar9 = (uint)bVar1;
-    uVar10 = 2;
+    inlen_00 = (uint)bVar1;
+    uVar7 = 2;
   }
   else {
     if (2 < (byte)(bVar1 + 0x7f)) {
       return 7;
     }
-    uVar10 = 2;
-    uVar8 = bVar1 & 0x7f;
-    if (param_2 < uVar8 + 2) {
+    uVar7 = 2;
+    uVar6 = bVar1 & 0x7f;
+    if (inlen < uVar6 + 2) {
       return 7;
     }
     if ((bVar1 & 0x7f) != 0) {
       do {
-        uVar6 = (ulonglong)uVar10;
-        uVar10 = uVar10 + 1;
-        uVar9 = uVar9 << 8 | (uint)param_1[uVar6];
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        uVar5 = (ulonglong)uVar7;
+        uVar7 = uVar7 + 1;
+        inlen_00 = inlen_00 << 8 | (uint)in[uVar5];
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
   }
-  if (param_2 < uVar9 + uVar10) {
+  if (inlen < inlen_00 + uVar7) {
     return 7;
   }
-  if (0 < (int)param_4) {
-    piVar5 = &param_3->used;
-    uVar6 = uVar12;
+  if (0 < (int)outlen) {
+    piVar4 = &list->used;
+    uVar5 = uVar9;
     do {
-      *piVar5 = 0;
-      piVar5 = piVar5 + 0xe;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      *piVar4 = 0;
+      piVar4 = piVar4 + 0xe;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  if (0 < (int)param_4) {
+  if (0 < (int)outlen) {
     local_50 = 0;
-    local_res18 = param_3;
-    local_res20 = param_4;
-    iVar13 = iVar11;
+    local_res18 = list;
+    local_res20 = outlen;
+    iVar10 = iVar8;
     do {
-      iVar4 = (int)uVar12;
+      iVar3 = (int)uVar9;
       local_res10[0] = 0;
-      plVar14 = local_res18 + local_50;
-      local_58[0] = plVar14->size;
-      lVar2 = plVar14->type;
-      plVar3 = plVar14->data;
-      if ((param_5 == 0) && (plVar14->used == 1)) goto LAB_1437ad9cb;
+      plVar11 = local_res18 + local_50;
+      local_58[0] = plVar11->size;
+      lVar2 = plVar11->type;
+      list_00 = plVar11->data;
+      if ((ordered == 0) && (plVar11->used == 1)) goto LAB_1437ad9cb;
       if (lVar2 == LTC_ASN1_EOL) break;
       switch(lVar2) {
       case LTC_ASN1_BOOLEAN:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_boolean(param_1 + uVar10,uVar9,(int *)plVar3);
-        if (iVar4 == 0) {
-          iVar4 = der_length_boolean(local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_boolean(in + uVar7,inlen_00,(int *)list_00);
+        if (iVar3 == 0) {
+          iVar3 = der_length_boolean(local_res10);
           break;
         }
         goto LAB_1437ad9ba;
       case LTC_ASN1_INTEGER:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_integer(param_1 + uVar10,uVar9,plVar3);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        iVar4 = der_length_integer(plVar3,local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_integer(in + uVar7,inlen_00,list_00);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        iVar3 = der_length_integer(list_00,local_res10);
         break;
       case LTC_ASN1_SHORT_INTEGER:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_short_integer(param_1 + uVar10,uVar9,&plVar3->type);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        iVar4 = der_length_short_integer(plVar3->type,local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_short_integer(in + uVar7,inlen_00,&list_00->type);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        iVar3 = der_length_short_integer(list_00->type,local_res10);
         break;
       case LTC_ASN1_BIT_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_bit_string(param_1 + uVar10,uVar9,(uchar *)plVar3,local_58);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_bit_string(in + uVar7,inlen_00,(uchar *)list_00,local_58);
         goto LAB_1437ad7e5;
       case LTC_ASN1_OCTET_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_octet_string(param_1 + uVar10,uVar9,(uchar *)plVar3,local_58);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        plVar14->size = local_58[0];
-        iVar4 = der_length_octet_string(local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_octet_string(in + uVar7,inlen_00,(uchar *)list_00,local_58);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        plVar11->size = local_58[0];
+        iVar3 = der_length_octet_string(local_58[0],local_res10);
         break;
       case LTC_ASN1_NULL:
-        if (((uVar9 < 2) || (param_1[uVar10] != '\x05')) || (param_1[uVar10 + 1] != '\0')) {
-          if (param_5 != 0) {
+        if (((inlen_00 < 2) || (in[uVar7] != '\x05')) || (in[uVar7 + 1] != '\0')) {
+          if (ordered != 0) {
             return 7;
           }
           goto LAB_1437ad9cb;
@@ -127,127 +126,126 @@ der_decode_sequence_ex
         local_res10[0] = 2;
         goto switchD_1437ad725_default;
       case LTC_ASN1_OBJECT_IDENTIFIER:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_object_identifier(param_1 + uVar10,uVar9,&plVar3->type,local_58);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        plVar14->size = local_58[0];
-        iVar4 = der_length_object_identifier(&plVar3->type,local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_object_identifier(in + uVar7,inlen_00,&list_00->type,local_58);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        plVar11->size = local_58[0];
+        iVar3 = der_length_object_identifier(&list_00->type,local_58[0],local_res10);
         break;
       case LTC_ASN1_IA5_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_ia5_string(param_1 + uVar10,uVar9,(uchar *)plVar3,local_58);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        plVar14->size = local_58[0];
-        iVar4 = der_length_ia5_string((uchar *)plVar3,local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_ia5_string(in + uVar7,inlen_00,(uchar *)list_00,local_58);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        plVar11->size = local_58[0];
+        iVar3 = der_length_ia5_string((uchar *)list_00,local_58[0],local_res10);
         break;
       case LTC_ASN1_PRINTABLE_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_printable_string(param_1 + uVar10,uVar9,(uchar *)plVar3,local_58);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        plVar14->size = local_58[0];
-        iVar4 = der_length_printable_string((uchar *)plVar3,local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_printable_string(in + uVar7,inlen_00,(uchar *)list_00,local_58);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        plVar11->size = local_58[0];
+        iVar3 = der_length_printable_string((uchar *)list_00,local_58[0],local_res10);
         break;
       case LTC_ASN1_UTF8_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_utf8_string(param_1 + uVar10,uVar9,(wchar_t *)plVar3,local_58);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        plVar14->size = local_58[0];
-        iVar4 = der_length_utf8_string((wchar_t *)plVar3,local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_utf8_string(in + uVar7,inlen_00,(wchar_t *)list_00,local_58);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        plVar11->size = local_58[0];
+        iVar3 = der_length_utf8_string((wchar_t *)list_00,local_58[0],local_res10);
         break;
       case LTC_ASN1_UTCTIME:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_utctime(param_1 + uVar10,local_res10,(ltc_utctime *)plVar3);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_utctime(in + uVar7,local_res10,(ltc_utctime *)list_00);
         goto LAB_1437ad9b2;
       case LTC_ASN1_CHOICE:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_choice(param_1 + uVar10,local_res10,plVar3,local_58[0]);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_choice(in + uVar7,local_res10,list_00,local_58[0]);
         goto LAB_1437ad9b2;
       case LTC_ASN1_SEQUENCE:
       case LTC_ASN1_SETOF:
-        if ((lVar2 == LTC_ASN1_SETOF) && ((param_1[uVar10] & 0x3f) != 0x31)) {
+        if ((lVar2 == LTC_ASN1_SETOF) && ((in[uVar7] & 0x3f) != 0x31)) {
           return 7;
         }
-        pbVar7 = param_1 + uVar10;
-        if ((lVar2 == LTC_ASN1_SEQUENCE) && ((*pbVar7 & 0x3f) != 0x30)) {
+        in_00 = in + uVar7;
+        if ((lVar2 == LTC_ASN1_SEQUENCE) && ((*in_00 & 0x3f) != 0x30)) {
           return 7;
         }
-        iVar4 = 1;
+        iVar3 = 1;
         goto LAB_1437ada0a;
       case LTC_ASN1_SET:
-        pbVar7 = param_1 + uVar10;
-        iVar4 = 0;
+        in_00 = in + uVar7;
+        iVar3 = 0;
 LAB_1437ada0a:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_sequence_ex(pbVar7,uVar9,plVar3,local_58[0],iVar4);
-        if (iVar4 == 0) {
-          iVar4 = der_length_sequence(plVar3,local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_sequence_ex(in_00,inlen_00,list_00,local_58[0],iVar3);
+        if (iVar3 == 0) {
+          iVar3 = der_length_sequence(list_00,local_58[0],local_res10);
           break;
         }
         goto LAB_1437ad9ba;
       case LTC_ASN1_RAW_BIT_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_raw_bit_string(param_1 + uVar10,uVar9,(uchar *)plVar3,local_58);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_raw_bit_string(in + uVar7,inlen_00,(uchar *)list_00,local_58);
 LAB_1437ad7e5:
-        if (iVar4 == 0) {
-          plVar14->size = local_58[0];
-          iVar4 = der_length_bit_string(local_58[0],local_res10);
+        if (iVar3 == 0) {
+          plVar11->size = local_58[0];
+          iVar3 = der_length_bit_string(local_58[0],local_res10);
           break;
         }
         goto LAB_1437ad9ba;
       case LTC_ASN1_TELETEX_STRING:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_teletex_string(param_1 + uVar10,uVar9,(uchar *)plVar3,local_58);
-        if (iVar4 != 0) goto LAB_1437ad9ba;
-        plVar14->size = local_58[0];
-        iVar4 = der_length_teletex_string((uchar *)plVar3,local_58[0],local_res10);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_teletex_string(in + uVar7,inlen_00,(uchar *)list_00,local_58);
+        if (iVar3 != 0) goto LAB_1437ad9ba;
+        plVar11->size = local_58[0];
+        iVar3 = der_length_teletex_string((uchar *)list_00,local_58[0],local_res10);
         break;
       case LTC_ASN1_CONSTRUCTED:
       case LTC_ASN1_CONTEXT_SPECIFIC:
         return 0x10;
       case LTC_ASN1_GENERALIZEDTIME:
-        local_res10[0] = uVar9;
-        iVar4 = der_decode_generalizedtime
-                          (param_1 + uVar10,local_res10,(ltc_generalizedtime *)plVar3);
+        local_res10[0] = inlen_00;
+        iVar3 = der_decode_generalizedtime(in + uVar7,local_res10,(ltc_generalizedtime *)list_00);
 LAB_1437ad9b2:
-        if (iVar4 == 0) goto LAB_1437ad752;
+        if (iVar3 == 0) goto LAB_1437ad752;
 LAB_1437ad9ba:
-        if (param_5 != 0) {
-          return iVar4;
+        if (ordered != 0) {
+          return iVar3;
         }
-        uVar12 = (ulonglong)local_res20;
+        uVar9 = (ulonglong)local_res20;
         goto LAB_1437ad9cb;
       default:
         goto switchD_1437ad725_default;
       }
-      if (iVar4 != 0) {
-        return iVar4;
+      if (iVar3 != 0) {
+        return iVar3;
       }
 LAB_1437ad752:
-      uVar12 = (ulonglong)local_res20;
+      uVar9 = (ulonglong)local_res20;
 switchD_1437ad725_default:
-      uVar10 = uVar10 + local_res10[0];
-      uVar9 = uVar9 - local_res10[0];
-      plVar14->used = 1;
-      if (param_5 == 0) {
+      uVar7 = uVar7 + local_res10[0];
+      inlen_00 = inlen_00 - local_res10[0];
+      plVar11->used = 1;
+      if (ordered == 0) {
         local_50 = -1;
-        iVar13 = -1;
+        iVar10 = -1;
       }
 LAB_1437ad9cb:
       local_50 = local_50 + 1;
-      iVar13 = iVar13 + 1;
-      iVar4 = (int)uVar12;
-    } while (iVar13 < iVar4);
-    if (0 < iVar4) {
-      piVar5 = &local_res18->used;
+      iVar10 = iVar10 + 1;
+      iVar3 = (int)uVar9;
+    } while (iVar10 < iVar3);
+    if (0 < iVar3) {
+      piVar4 = &local_res18->used;
       do {
-        if (*piVar5 == 0) {
+        if (*piVar4 == 0) {
           return 7;
         }
-        iVar11 = iVar11 + 1;
-        piVar5 = piVar5 + 0xe;
-      } while (iVar11 < iVar4);
+        iVar8 = iVar8 + 1;
+        piVar4 = piVar4 + 0xe;
+      } while (iVar8 < iVar3);
     }
   }
-  return -(uint)(uVar9 != 0) & 0x15;
+  return -(uint)(inlen_00 != 0) & 0x15;
 }
 

@@ -24,12 +24,12 @@ hkMemoryMeshTexture * __thiscall hkMemoryMeshTexture::hkMemoryMeshTexture(hkMemo
 // 142DF54E0  getData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:23)
 
 void __thiscall
-hkMemoryMeshTexture::getData(hkMemoryMeshTexture *this,uchar **param_1,int *param_2,Format *param_3)
+hkMemoryMeshTexture::getData(hkMemoryMeshTexture *this,uchar **data,int *size,Format *format)
 
 {
-  *param_1 = *(uchar **)&this->m_data;
-  *param_2 = *(int *)&(this->m_data).field_0x8;
-  *param_3 = (int)(this->m_format).m_storage;
+  *data = *(uchar **)&this->m_data;
+  *size = *(int *)&(this->m_data).field_0x8;
+  *format = (int)(this->m_format).m_storage;
   return;
 }
 
@@ -37,56 +37,56 @@ hkMemoryMeshTexture::getData(hkMemoryMeshTexture *this,uchar **param_1,int *para
 // 142DF5660  setData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:30)
 
 void __thiscall
-hkMemoryMeshTexture::setData(hkMemoryMeshTexture *this,uchar *param_1,int param_2,Format param_3)
+hkMemoryMeshTexture::setData(hkMemoryMeshTexture *this,uchar *data,int size,Format format)
 
 {
-  hkArray<unsigned_char,hkContainerHeapAllocator> *phVar1;
+  hkArray<unsigned_char,hkContainerHeapAllocator> *array;
+  uint numElem;
+  hkMemoryAllocator *mem;
+  undefined1 *puVar1;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  undefined1 *puVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
-  longlong lVar9;
+  int iVar3;
+  uint uVar4;
+  longlong lVar5;
+  longlong lVar6;
   
-  lVar8 = (longlong)param_2;
-  (this->m_format).m_storage = (schar)param_3;
-  phVar1 = &this->m_data;
-  if (param_3 == RAW) {
+  lVar5 = (longlong)size;
+  (this->m_format).m_storage = (schar)format;
+  array = &this->m_data;
+  if (format == RAW) {
     hkMemHeapAllocator();
     *(undefined4 *)&(this->m_data).field_0x8 = 0;
-    phVar3 = hkMemHeapAllocator();
-    iVar6 = *(int *)&(this->m_data).field_0x8;
-    uVar5 = *(uint *)&(this->m_data).field_0xc & 0x3fffffff;
-    uVar7 = iVar6 + param_2;
-    if ((int)uVar5 < (int)uVar7) {
-      uVar5 = uVar5 * 2;
-      if (0x3ffffffe < uVar5) {
-        uVar5 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    iVar3 = *(int *)&(this->m_data).field_0x8;
+    uVar2 = *(uint *)&(this->m_data).field_0xc & 0x3fffffff;
+    uVar4 = iVar3 + size;
+    if ((int)uVar2 < (int)uVar4) {
+      uVar2 = uVar2 * 2;
+      if (0x3ffffffe < uVar2) {
+        uVar2 = 0x3ffffffe;
       }
-      uVar2 = uVar7;
-      if ((int)uVar7 < (int)uVar5) {
-        uVar2 = uVar5;
+      numElem = uVar4;
+      if ((int)uVar4 < (int)uVar2) {
+        numElem = uVar2;
       }
-      hkArrayUtil::_reserve(phVar3,phVar1,uVar2,1);
-      iVar6 = *(int *)&(this->m_data).field_0x8;
+      hkArrayUtil::_reserve(mem,array,numElem,1);
+      iVar3 = *(int *)&(this->m_data).field_0x8;
     }
-    puVar4 = (undefined1 *)((longlong)iVar6 + *(longlong *)phVar1);
-    if (0 < param_2) {
-      lVar9 = (longlong)param_1 - (longlong)puVar4;
+    puVar1 = (undefined1 *)((longlong)iVar3 + *(longlong *)array);
+    if (0 < size) {
+      lVar6 = (longlong)data - (longlong)puVar1;
       do {
-        *puVar4 = puVar4[lVar9];
-        puVar4 = puVar4 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        *puVar1 = puVar1[lVar6];
+        puVar1 = puVar1 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
     }
-    *(uint *)&(this->m_data).field_0x8 = uVar7;
+    *(uint *)&(this->m_data).field_0x8 = uVar4;
     return;
   }
-  *(uchar **)phVar1 = param_1;
-  *(uint *)&(this->m_data).field_0xc = param_2 | 0x80000000;
-  *(int *)&(this->m_data).field_0x8 = param_2;
+  *(uchar **)array = data;
+  *(uint *)&(this->m_data).field_0xc = size | 0x80000000;
+  *(int *)&(this->m_data).field_0x8 = size;
   return;
 }
 
@@ -111,10 +111,10 @@ char * __thiscall hkMemoryMeshTexture::getFilename(hkMemoryMeshTexture *this)
 
 // 142DF5770  setFilename  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:56)
 
-void __thiscall hkMemoryMeshTexture::setFilename(hkMemoryMeshTexture *this,char *param_1)
+void __thiscall hkMemoryMeshTexture::setFilename(hkMemoryMeshTexture *this,char *filename)
 
 {
-  hkStringPtr::operator=(&this->m_filename,param_1);
+  hkStringPtr::operator=(&this->m_filename,filename);
   return;
 }
 
@@ -130,10 +130,10 @@ bool __thiscall hkMemoryMeshTexture::getHasMipMaps(hkMemoryMeshTexture *this)
 
 // 142DF5790  setHasMipMaps  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:66)
 
-void __thiscall hkMemoryMeshTexture::setHasMipMaps(hkMemoryMeshTexture *this,bool param_1)
+void __thiscall hkMemoryMeshTexture::setHasMipMaps(hkMemoryMeshTexture *this,bool hasMipMaps)
 
 {
-  (this->m_hasMipMaps).m_bool = param_1;
+  (this->m_hasMipMaps).m_bool = hasMipMaps;
   return;
 }
 
@@ -149,10 +149,10 @@ FilterMode __thiscall hkMemoryMeshTexture::getFilterMode(hkMemoryMeshTexture *th
 
 // 142DF5780  setFilterMode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:76)
 
-void __thiscall hkMemoryMeshTexture::setFilterMode(hkMemoryMeshTexture *this,FilterMode param_1)
+void __thiscall hkMemoryMeshTexture::setFilterMode(hkMemoryMeshTexture *this,FilterMode filterMode)
 
 {
-  (this->m_filterMode).m_storage = (schar)param_1;
+  (this->m_filterMode).m_storage = (schar)filterMode;
   return;
 }
 
@@ -168,11 +168,10 @@ TextureUsageType __thiscall hkMemoryMeshTexture::getUsageHint(hkMemoryMeshTextur
 
 // 142DF57B0  setUsageHint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:86)
 
-void __thiscall
-hkMemoryMeshTexture::setUsageHint(hkMemoryMeshTexture *this,TextureUsageType param_1)
+void __thiscall hkMemoryMeshTexture::setUsageHint(hkMemoryMeshTexture *this,TextureUsageType hint)
 
 {
-  (this->m_usageHint).m_storage = (schar)param_1;
+  (this->m_usageHint).m_storage = (schar)hint;
   return;
 }
 
@@ -180,20 +179,20 @@ hkMemoryMeshTexture::setUsageHint(hkMemoryMeshTexture *this,TextureUsageType par
 // 142DF50B0  exactMatchDynCast<hkMemoryMeshTexture,hkMeshTexture>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:90)
 
 hkMemoryMeshTexture * __cdecl
-hkReflect::exactMatchDynCast<hkMemoryMeshTexture,hkMeshTexture>(hkMeshTexture *param_1)
+hkReflect::exactMatchDynCast<hkMemoryMeshTexture,hkMeshTexture>(hkMeshTexture *from)
 
 {
   bool bVar1;
-  Type *pTVar2;
-  hkMemoryMeshTexture *phVar3;
+  Type *t;
+  hkMemoryMeshTexture *phVar2;
   
-  pTVar2 = exactTypeOf<hkMeshTexture_const_>(param_1);
-  bVar1 = Type::equals((Type *)&hkMemoryMeshTexture::typeData,pTVar2);
-  phVar3 = (hkMemoryMeshTexture *)0x0;
+  t = exactTypeOf<hkMeshTexture_const_>(from);
+  bVar1 = Type::equals((Type *)&hkMemoryMeshTexture::typeData,t);
+  phVar2 = (hkMemoryMeshTexture *)0x0;
   if (bVar1) {
-    phVar3 = (hkMemoryMeshTexture *)param_1;
+    phVar2 = (hkMemoryMeshTexture *)from;
   }
-  return phVar3;
+  return phVar2;
 }
 
 
@@ -208,22 +207,23 @@ int __thiscall hkMemoryMeshTexture::getTextureCoordChannel(hkMemoryMeshTexture *
 
 // 142DF57A0  setTextureCoordChannel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:96)
 
-void __thiscall hkMemoryMeshTexture::setTextureCoordChannel(hkMemoryMeshTexture *this,int param_1)
+void __thiscall
+hkMemoryMeshTexture::setTextureCoordChannel(hkMemoryMeshTexture *this,int channelIndex)
 
 {
-  this->m_textureCoordChannel = param_1;
+  this->m_textureCoordChannel = channelIndex;
   return;
 }
 
 
 // 142DF5140  Sampler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:106)
 
-Sampler * __thiscall hkMemoryMeshTexture::Sampler::Sampler(Sampler *this,hkStringPtr *param_1)
+Sampler * __thiscall hkMemoryMeshTexture::Sampler::Sampler(Sampler *this,hkStringPtr *imgFilename)
 
 {
   hkMeshTexture::Sampler::Sampler((Sampler *)this);
   this->_padding_ = (longlong)vftable;
-  hkStringPtr::hkStringPtr(&this->m_imgFilename,param_1);
+  hkStringPtr::hkStringPtr(&this->m_imgFilename,imgFilename);
   return this;
 }
 
@@ -231,7 +231,7 @@ Sampler * __thiscall hkMemoryMeshTexture::Sampler::Sampler(Sampler *this,hkStrin
 // 142DF5650  sample  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:112)
 
 void __thiscall
-hkMemoryMeshTexture::Sampler::sample(Sampler *this,hkVector4f *param_1,hkVector4f *param_2)
+hkMemoryMeshTexture::Sampler::sample(Sampler *this,hkVector4f *uvIn,hkVector4f *texelOut)
 
 {
   return;
@@ -242,7 +242,7 @@ hkMemoryMeshTexture::Sampler::sample(Sampler *this,hkVector4f *param_1,hkVector4
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkImageRef * __thiscall hkMemoryMeshTexture::Sampler::getImage(Sampler *this,int param_1)
+hkImageRef * __thiscall hkMemoryMeshTexture::Sampler::getImage(Sampler *this,int mipLevel)
 
 {
   hkResult hVar1;
@@ -301,35 +301,35 @@ Sampler * __thiscall hkMemoryMeshTexture::createSampler(hkMemoryMeshTexture *thi
 
 // 142DF53E0  equals  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshtexture.cpp:146)
 
-bool __thiscall hkMemoryMeshTexture::equals(hkMemoryMeshTexture *this,hkMeshTexture *param_1)
+bool __thiscall hkMemoryMeshTexture::equals(hkMemoryMeshTexture *this,hkMeshTexture *other)
 
 {
   int iVar1;
   hkMemoryMeshTexture *phVar2;
-  char *pcVar3;
-  char *pcVar4;
+  char *b;
+  char *a;
   
-  if (((((param_1 != (hkMeshTexture *)0x0) &&
-        (phVar2 = hkReflect::exactMatchDynCast<hkMemoryMeshTexture,hkMeshTexture>(param_1),
+  if (((((other != (hkMeshTexture *)0x0) &&
+        (phVar2 = hkReflect::exactMatchDynCast<hkMemoryMeshTexture,hkMeshTexture>(other),
         phVar2 != (hkMemoryMeshTexture *)0x0)) &&
-       ((this->m_format).m_storage == *(char *)(param_1 + 2))) &&
-      ((((this->m_hasMipMaps).m_bool != '\0') == (param_1[2].field_0x1 != '\0') &&
-       ((this->m_filterMode).m_storage == param_1[2].field_0x2)))) &&
-     (((this->m_usageHint).m_storage == param_1[2].field_0x3 &&
-      (*(int *)&(this->m_data).field_0x8 == *(int *)&param_1[1].field_0x10)))) {
-    pcVar3 = (char *)(*(ulonglong *)(param_1 + 1) & 0xfffffffffffffffe);
-    pcVar4 = (char *)((ulonglong)(this->m_filename).m_stringAndFlag & 0xfffffffffffffffe);
-    if (pcVar4 == (char *)0x0) {
-      iVar1 = -(uint)(pcVar3 != (char *)0x0);
+       ((this->m_format).m_storage == *(char *)(other + 2))) &&
+      ((((this->m_hasMipMaps).m_bool != '\0') == (other[2].field_0x1 != '\0') &&
+       ((this->m_filterMode).m_storage == other[2].field_0x2)))) &&
+     (((this->m_usageHint).m_storage == other[2].field_0x3 &&
+      (*(int *)&(this->m_data).field_0x8 == *(int *)&other[1].field_0x10)))) {
+    b = (char *)(*(ulonglong *)(other + 1) & 0xfffffffffffffffe);
+    a = (char *)((ulonglong)(this->m_filename).m_stringAndFlag & 0xfffffffffffffffe);
+    if (a == (char *)0x0) {
+      iVar1 = -(uint)(b != (char *)0x0);
     }
     else {
-      if (pcVar3 == (char *)0x0) {
+      if (b == (char *)0x0) {
         return false;
       }
-      iVar1 = hkString::strCmp(pcVar4,pcVar3);
+      iVar1 = hkString::strCmp(a,b);
     }
-    if ((iVar1 == 0) && (this->m_textureCoordChannel == *(int *)&param_1[2].field_0x4)) {
-      iVar1 = hkString::memCmp(*(void **)&this->m_data,*(void **)&param_1[1].field_0x8,
+    if ((iVar1 == 0) && (this->m_textureCoordChannel == *(int *)&other[2].field_0x4)) {
+      iVar1 = hkString::memCmp(*(void **)&this->m_data,*(void **)&other[1].field_0x8,
                                *(int *)&(this->m_data).field_0x8);
       return iVar1 == 0;
     }
@@ -340,14 +340,14 @@ bool __thiscall hkMemoryMeshTexture::equals(hkMemoryMeshTexture *this,hkMeshText
 
 // 142DF50F0  exactTypeOf<hkMeshTexture_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hkMeshTexture_const_>(hkMeshTexture *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hkMeshTexture_const_>(hkMeshTexture *ptr)
 
 {
   longlong lVar1;
   undefined1 local_18 [24];
   
-  if (param_1 != (hkMeshTexture *)0x0) {
-    lVar1 = (*(code *)**(undefined8 **)param_1)(param_1,local_18);
+  if (ptr != (hkMeshTexture *)0x0) {
+    lVar1 = (*(code *)**(undefined8 **)ptr)(ptr,local_18);
     return *(Type **)(lVar1 + 8);
   }
   return (Type *)0x0;

@@ -3,14 +3,15 @@
 // 142C15530  ToBackgroundQueue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpooldetail.cpp:13)
 
 ToBackgroundQueue * __thiscall
-hkAsyncThreadPoolDetail::ToBackgroundQueue::ToBackgroundQueue(ToBackgroundQueue *this,int param_1)
+hkAsyncThreadPoolDetail::ToBackgroundQueue::ToBackgroundQueue
+          (ToBackgroundQueue *this,int numThreads)
 
 {
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  undefined4 *puVar5;
+  ulonglong uVar2;
+  undefined4 *puVar3;
   
   hkSemaphore::hkSemaphore(&this->m_semaphore,0,1000,0);
   *(undefined4 *)&(this->m_toBackground).field_0xc = 0x80000000;
@@ -18,29 +19,29 @@ hkAsyncThreadPoolDetail::ToBackgroundQueue::ToBackgroundQueue(ToBackgroundQueue 
   *(undefined4 *)&(this->m_toBackground).field_0x8 = 0;
   this->m_head = 0;
   (this->m_tail).m_val = 0;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_toBackground).field_0xc & 0x3fffffff;
-  if ((int)uVar3 < param_1) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&(this->m_toBackground).field_0xc & 0x3fffffff;
+  if ((int)uVar1 < numThreads) {
+    uVar1 = uVar1 * 2;
+    if (0x3ffffffe < uVar1) {
+      uVar1 = 0x3ffffffe;
     }
-    uVar1 = param_1;
-    if (param_1 < (int)uVar3) {
-      uVar1 = uVar3;
+    numElem = numThreads;
+    if (numThreads < (int)uVar1) {
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(phVar2,&this->m_toBackground,uVar1,4);
+    hkArrayUtil::_reserve(mem,&this->m_toBackground,numElem,4);
   }
-  *(int *)&(this->m_toBackground).field_0x8 = param_1;
-  puVar5 = *(undefined4 **)&this->m_toBackground;
-  uVar4 = (longlong)param_1 & 0x3fffffffffffffff;
-  if (puVar5 + param_1 < puVar5) {
-    uVar4 = 0;
+  *(int *)&(this->m_toBackground).field_0x8 = numThreads;
+  puVar3 = *(undefined4 **)&this->m_toBackground;
+  uVar2 = (longlong)numThreads & 0x3fffffffffffffff;
+  if (puVar3 + numThreads < puVar3) {
+    uVar2 = 0;
   }
-  if (uVar4 != 0) {
-    for (; uVar4 != 0; uVar4 = uVar4 - 1) {
-      *puVar5 = 0xffffffff;
-      puVar5 = puVar5 + 1;
+  if (uVar2 != 0) {
+    for (; uVar2 != 0; uVar2 = uVar2 - 1) {
+      *puVar3 = 0xffffffff;
+      puVar3 = puVar3 + 1;
     }
   }
   (this->m_numAllSemaphoresToBackground).m_val = 0;
@@ -86,7 +87,7 @@ void __thiscall hkAsyncThreadPoolDetail::ToBackgroundQueue::reset(ToBackgroundQu
 // 142C15730  pushToBackground  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/async/hkasyncthreadpooldetail.cpp:57)
 
 void __thiscall
-hkAsyncThreadPoolDetail::ToBackgroundQueue::pushToBackground(ToBackgroundQueue *this,int param_1)
+hkAsyncThreadPoolDetail::ToBackgroundQueue::pushToBackground(ToBackgroundQueue *this,int threadIdx)
 
 {
   Variable<int> *pVVar1;
@@ -97,7 +98,7 @@ hkAsyncThreadPoolDetail::ToBackgroundQueue::pushToBackground(ToBackgroundQueue *
   iVar2 = pVVar1->m_val;
   pVVar1->m_val = pVVar1->m_val + 1;
   UNLOCK();
-  *(int *)(*(longlong *)&this->m_toBackground + (longlong)iVar2 * 4) = param_1;
+  *(int *)(*(longlong *)&this->m_toBackground + (longlong)iVar2 * 4) = threadIdx;
   hkSemaphore::release(&this->m_semaphore,1);
   return;
 }

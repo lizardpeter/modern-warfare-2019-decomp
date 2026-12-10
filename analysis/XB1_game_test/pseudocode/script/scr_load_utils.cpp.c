@@ -53,13 +53,13 @@ char * __cdecl Scr_GetEntityParsePoint(void)
 // global g_entityBeginParsePoint 14d41c458 HighGlobal char * (8)
 // global g_entityEndParsePoint 14d41c470 HighGlobal char * (8)
 
-int __cdecl Scr_EntityParseToken(char *param_1,int param_2)
+int __cdecl Scr_EntityParseToken(char *buffer,int bufferSize)
 
 {
-  char *pcVar1;
+  char *src;
   
-  pcVar1 = Com_Parse(&g_entityBeginParsePoint);
-  Core_strcpy(param_1,(longlong)param_2,pcVar1);
+  src = Com_Parse(&g_entityBeginParsePoint);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   if (g_entityBeginParsePoint != (char *)0x0) {
     g_entityEndParsePoint = g_entityBeginParsePoint;
     return 1;
@@ -75,14 +75,14 @@ int __cdecl Scr_EntityParseToken(char *param_1,int param_2)
 // global g_parsingAddonEntities 14d41c454 HighGlobal int (4)
 // ptradd PTRSUB 14c9b7e08 8 1
 
-int __cdecl Scr_GetEntityToken(char *param_1,int param_2)
+int __cdecl Scr_GetEntityToken(char *buffer,int bufferSize)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *src;
   
-  pcVar2 = Com_Parse(&g_entityBeginParsePoint);
-  Core_strcpy(param_1,(longlong)param_2,pcVar2);
+  src = Com_Parse(&g_entityBeginParsePoint);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   if (g_entityBeginParsePoint != (char *)0x0) {
     g_entityEndParsePoint = g_entityBeginParsePoint;
     return 1;
@@ -91,7 +91,7 @@ int __cdecl Scr_GetEntityToken(char *param_1,int param_2)
      (g_parsingAddonEntities == 0)) {
     g_parsingAddonEntities = 1;
     g_entityBeginParsePoint = g_addonMapEnts->entityString;
-    iVar1 = Scr_EntityParseToken(param_1,param_2);
+    iVar1 = Scr_EntityParseToken(buffer,bufferSize);
     if (iVar1 != 0) {
       return 1;
     }
@@ -102,7 +102,7 @@ int __cdecl Scr_GetEntityToken(char *param_1,int param_2)
 
 // 141462490  Scr_AddSpawnVarToken  (script/scr_load_utils.cpp:151)
 
-char * __cdecl Scr_AddSpawnVarToken(char *param_1,SpawnVar *param_2)
+char * __cdecl Scr_AddSpawnVarToken(char *string,SpawnVar *spawnVar)
 
 {
   int iVar1;
@@ -114,17 +114,17 @@ char * __cdecl Scr_AddSpawnVarToken(char *param_1,SpawnVar *param_2)
   do {
     uVar3 = uVar2;
     uVar2 = uVar3 + 1;
-  } while (param_1[uVar2] != '\0');
+  } while (string[uVar2] != '\0');
   if ((uVar2 < 0x8000000000000000) && (uVar3 + 0x80000001 < 0x100000000)) {
-    iVar1 = param_2->numSpawnVarChars;
+    iVar1 = spawnVar->numSpawnVarChars;
     iVar4 = iVar1 + 1 + (int)uVar2;
     if (0x2000 < iVar4) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057470);
-      iVar1 = param_2->numSpawnVarChars;
+      iVar1 = spawnVar->numSpawnVarChars;
     }
-    memcpy(param_2->spawnVarChars + iVar1,param_1,(longlong)((int)uVar3 + 2));
-    param_2->numSpawnVarChars = iVar4;
-    return param_2->spawnVarChars + iVar1;
+    memcpy(spawnVar->spawnVarChars + iVar1,string,(longlong)((int)uVar3 + 2));
+    spawnVar->numSpawnVarChars = iVar4;
+    return spawnVar->spawnVarChars + iVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -144,7 +144,7 @@ char * __cdecl Scr_AddSpawnVarToken(char *param_1,SpawnVar *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Scr_ParseSpawnVars(SpawnVar *param_1)
+int __cdecl Scr_ParseSpawnVars(SpawnVar *spawnVar)
 
 {
   int iVar1;
@@ -158,9 +158,9 @@ int __cdecl Scr_ParseSpawnVars(SpawnVar *param_1)
   ulonglong uVar4;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_888;
-  param_1->spawnVarsValid = false;
-  param_1->numSpawnVars = 0;
-  param_1->numSpawnVarChars = 0;
+  spawnVar->spawnVarsValid = false;
+  spawnVar->numSpawnVars = 0;
+  spawnVar->numSpawnVarChars = 0;
   pcVar2 = Com_Parse(&g_entityBeginParsePoint);
   Core_strcpy(local_838,0x400,pcVar2);
   if (g_entityBeginParsePoint == (char *)0x0) {
@@ -201,7 +201,7 @@ LAB_141462fdf:
     }
 LAB_14146311e:
     if (local_438[0] == '}') {
-      param_1->spawnVarsValid = true;
+      spawnVar->spawnVarsValid = true;
       return 1;
     }
     I_strlwr(local_438);
@@ -225,7 +225,7 @@ LAB_14146311e:
       g_entityEndParsePoint = g_entityBeginParsePoint;
     }
 LAB_1414631e5:
-    if (param_1->numSpawnVars == 0x40) {
+    if (spawnVar->numSpawnVars == 0x40) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057570);
     }
     uVar3 = 0xffffffffffffffff;
@@ -238,15 +238,15 @@ LAB_1414631e5:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    iVar1 = param_1->numSpawnVarChars;
+    iVar1 = spawnVar->numSpawnVarChars;
     iVar5 = iVar1 + 1 + (int)uVar3;
     if (0x2000 < iVar5) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057470);
-      iVar1 = param_1->numSpawnVarChars;
+      iVar1 = spawnVar->numSpawnVarChars;
     }
-    memcpy(param_1->spawnVarChars + iVar1,local_438,(longlong)((int)uVar4 + 2));
-    param_1->numSpawnVarChars = iVar5;
-    param_1->spawnVars[param_1->numSpawnVars][0] = param_1->spawnVarChars + iVar1;
+    memcpy(spawnVar->spawnVarChars + iVar1,local_438,(longlong)((int)uVar4 + 2));
+    spawnVar->numSpawnVarChars = iVar5;
+    spawnVar->spawnVars[spawnVar->numSpawnVars][0] = spawnVar->spawnVarChars + iVar1;
     uVar3 = 0xffffffffffffffff;
     do {
       uVar4 = uVar3;
@@ -257,16 +257,16 @@ LAB_1414631e5:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    iVar1 = param_1->numSpawnVarChars;
+    iVar1 = spawnVar->numSpawnVarChars;
     iVar5 = iVar1 + 1 + (int)uVar3;
     if (0x2000 < iVar5) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057470);
-      iVar1 = param_1->numSpawnVarChars;
+      iVar1 = spawnVar->numSpawnVarChars;
     }
-    memcpy(param_1->spawnVarChars + iVar1,local_838,(longlong)((int)uVar4 + 2));
-    param_1->numSpawnVarChars = iVar5;
-    param_1->spawnVars[param_1->numSpawnVars][1] = param_1->spawnVarChars + iVar1;
-    param_1->numSpawnVars = param_1->numSpawnVars + 1;
+    memcpy(spawnVar->spawnVarChars + iVar1,local_838,(longlong)((int)uVar4 + 2));
+    spawnVar->numSpawnVarChars = iVar5;
+    spawnVar->spawnVars[spawnVar->numSpawnVars][1] = spawnVar->spawnVarChars + iVar1;
+    spawnVar->numSpawnVars = spawnVar->numSpawnVars + 1;
   } while( true );
 }
 
@@ -284,33 +284,33 @@ LAB_1414631e5:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Scr_ParseSpawnVars2(SpawnVar *param_1)
+int __cdecl Scr_ParseSpawnVars2(SpawnVar *spawnVar)
 
 {
-  uint uVar1;
-  int iVar2;
-  char *pcVar3;
-  int iVar4;
+  uint index;
+  int iVar1;
+  char *pcVar2;
+  int iVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
   undefined1 auStackY_888 [32];
   char local_838 [1024];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_888;
-  param_1->spawnVarsValid = false;
-  param_1->numSpawnVars = 0;
-  param_1->numSpawnVarChars = 0;
-  pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-  Core_strcpy(local_438,0x400,pcVar3);
+  spawnVar->spawnVarsValid = false;
+  spawnVar->numSpawnVars = 0;
+  spawnVar->numSpawnVarChars = 0;
+  pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+  Core_strcpy(local_438,0x400,pcVar2);
   if (g_entityBeginParsePoint == (char *)0x0) {
     if (((g_addonMapEnts != (AddonMapEnts *)0x0) && (g_addonMapEnts->entityString != (char *)0x0))
        && (g_parsingAddonEntities == 0)) {
       g_parsingAddonEntities = 1;
       g_entityBeginParsePoint = g_addonMapEnts->entityString;
-      pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-      Core_strcpy(local_438,0x400,pcVar3);
+      pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+      Core_strcpy(local_438,0x400,pcVar2);
       if (g_entityBeginParsePoint != (char *)0x0) goto LAB_141462845;
     }
     return 0;
@@ -321,15 +321,15 @@ LAB_141462845:
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440574d0);
   }
   do {
-    pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-    Core_strcpy(local_838,0x400,pcVar3);
+    pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+    Core_strcpy(local_838,0x400,pcVar2);
     if (g_entityBeginParsePoint == (char *)0x0) {
       if (((g_addonMapEnts != (AddonMapEnts *)0x0) && (g_addonMapEnts->entityString != (char *)0x0))
          && (g_parsingAddonEntities == 0)) {
         g_parsingAddonEntities = 1;
         g_entityBeginParsePoint = g_addonMapEnts->entityString;
-        pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-        Core_strcpy(local_838,0x400,pcVar3);
+        pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+        Core_strcpy(local_838,0x400,pcVar2);
         if (g_entityBeginParsePoint != (char *)0x0) {
           g_entityEndParsePoint = g_entityBeginParsePoint;
           goto LAB_141462984;
@@ -342,20 +342,20 @@ LAB_141462845:
     }
 LAB_141462984:
     if (local_838[0] == '}') {
-      param_1->spawnVarsValid = true;
+      spawnVar->spawnVarsValid = true;
       return 1;
     }
-    uVar1 = atoi(local_838);
-    if (uVar1 == 0) {
-      pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-      Core_strcpy(local_838,0x400,pcVar3);
+    index = atoi(local_838);
+    if (index == 0) {
+      pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+      Core_strcpy(local_838,0x400,pcVar2);
       if (g_entityBeginParsePoint == (char *)0x0) {
         if (((g_addonMapEnts != (AddonMapEnts *)0x0) &&
             (g_addonMapEnts->entityString != (char *)0x0)) && (g_parsingAddonEntities == 0)) {
           g_parsingAddonEntities = 1;
           g_entityBeginParsePoint = g_addonMapEnts->entityString;
-          pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-          Core_strcpy(local_838,0x400,pcVar3);
+          pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+          Core_strcpy(local_838,0x400,pcVar2);
           if (g_entityBeginParsePoint != (char *)0x0) {
             g_entityEndParsePoint = g_entityBeginParsePoint;
             goto LAB_141462a6c;
@@ -368,19 +368,19 @@ LAB_141462984:
       }
     }
     else {
-      pcVar3 = Scr_GetCanonicalStringAtIndex(uVar1);
-      Core_strcpy(local_838,0x400,pcVar3);
+      pcVar2 = Scr_GetCanonicalStringAtIndex(index);
+      Core_strcpy(local_838,0x400,pcVar2);
     }
 LAB_141462a6c:
-    pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-    Core_strcpy(local_438,0x400,pcVar3);
+    pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+    Core_strcpy(local_438,0x400,pcVar2);
     if (g_entityBeginParsePoint == (char *)0x0) {
       if (((g_addonMapEnts != (AddonMapEnts *)0x0) && (g_addonMapEnts->entityString != (char *)0x0))
          && (g_parsingAddonEntities == 0)) {
         g_parsingAddonEntities = 1;
         g_entityBeginParsePoint = g_addonMapEnts->entityString;
-        pcVar3 = Com_Parse(&g_entityBeginParsePoint);
-        Core_strcpy(local_438,0x400,pcVar3);
+        pcVar2 = Com_Parse(&g_entityBeginParsePoint);
+        Core_strcpy(local_438,0x400,pcVar2);
         if (g_entityBeginParsePoint != (char *)0x0) {
           g_entityEndParsePoint = g_entityBeginParsePoint;
           goto LAB_141462b1e;
@@ -395,55 +395,55 @@ LAB_141462b1e:
     if (local_438[0] == '}') {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440575b0);
     }
-    if (param_1->numSpawnVars == 0x40) {
+    if (spawnVar->numSpawnVars == 0x40) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057570);
     }
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar5;
-      uVar5 = uVar6 + 1;
-    } while (local_838[uVar6 + 1] != '\0');
-    if ((0x7fffffffffffffff < uVar5) || (0xffffffff < uVar6 + 0x80000001)) {
+      uVar5 = uVar4;
+      uVar4 = uVar5 + 1;
+    } while (local_838[uVar5 + 1] != '\0');
+    if ((0x7fffffffffffffff < uVar4) || (0xffffffff < uVar5 + 0x80000001)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    iVar2 = param_1->numSpawnVarChars;
-    iVar4 = iVar2 + 1 + (int)uVar5;
-    if (0x2000 < iVar4) {
+    iVar1 = spawnVar->numSpawnVarChars;
+    iVar3 = iVar1 + 1 + (int)uVar4;
+    if (0x2000 < iVar3) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057470);
-      iVar2 = param_1->numSpawnVarChars;
+      iVar1 = spawnVar->numSpawnVarChars;
     }
-    memcpy(param_1->spawnVarChars + iVar2,local_838,(longlong)((int)uVar6 + 2));
-    param_1->numSpawnVarChars = iVar4;
-    param_1->spawnVars[param_1->numSpawnVars][0] = param_1->spawnVarChars + iVar2;
-    uVar5 = 0xffffffffffffffff;
+    memcpy(spawnVar->spawnVarChars + iVar1,local_838,(longlong)((int)uVar5 + 2));
+    spawnVar->numSpawnVarChars = iVar3;
+    spawnVar->spawnVars[spawnVar->numSpawnVars][0] = spawnVar->spawnVarChars + iVar1;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar5;
-      uVar5 = uVar6 + 1;
-    } while (local_438[uVar6 + 1] != '\0');
-    if ((0x7fffffffffffffff < uVar5) || (0xffffffff < uVar6 + 0x80000001)) {
+      uVar5 = uVar4;
+      uVar4 = uVar5 + 1;
+    } while (local_438[uVar5 + 1] != '\0');
+    if ((0x7fffffffffffffff < uVar4) || (0xffffffff < uVar5 + 0x80000001)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    iVar2 = param_1->numSpawnVarChars;
-    iVar4 = iVar2 + 1 + (int)uVar5;
-    if (0x2000 < iVar4) {
+    iVar1 = spawnVar->numSpawnVarChars;
+    iVar3 = iVar1 + 1 + (int)uVar4;
+    if (0x2000 < iVar3) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144057470);
-      iVar2 = param_1->numSpawnVarChars;
+      iVar1 = spawnVar->numSpawnVarChars;
     }
-    memcpy(param_1->spawnVarChars + iVar2,local_438,(longlong)((int)uVar6 + 2));
-    param_1->numSpawnVarChars = iVar4;
-    param_1->spawnVars[param_1->numSpawnVars][1] = param_1->spawnVarChars + iVar2;
-    param_1->numSpawnVars = param_1->numSpawnVars + 1;
+    memcpy(spawnVar->spawnVarChars + iVar1,local_438,(longlong)((int)uVar5 + 2));
+    spawnVar->numSpawnVarChars = iVar3;
+    spawnVar->spawnVars[spawnVar->numSpawnVars][1] = spawnVar->spawnVarChars + iVar1;
+    spawnVar->numSpawnVars = spawnVar->numSpawnVars + 1;
   } while( true );
 }
 
 
 // 1414635C0  Scr_SpawnString  (script/scr_load_utils.cpp:332)
 
-int __cdecl Scr_SpawnString(SpawnVar *param_1,uint param_2,char *param_3,char **param_4)
+int __cdecl Scr_SpawnString(SpawnVar *spawnVar,uint key,char *defaultString,char **out)
 
 {
   byte bVar1;
@@ -457,19 +457,19 @@ int __cdecl Scr_SpawnString(SpawnVar *param_1,uint param_2,char *param_3,char **
   longlong lVar9;
   char *(*papcVar10) [2];
   
-  if (param_1->spawnVarsValid == false) {
+  if (spawnVar->spawnVarsValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_load_utils.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(spawnVar->spawnVarsValid)","%s");
   }
-  pcVar4 = Scr_GetCanonicalStringAtIndex(param_2);
+  pcVar4 = Scr_GetCanonicalStringAtIndex(key);
   iVar7 = 0;
-  if (param_1->numSpawnVars < 1) {
+  if (spawnVar->numSpawnVars < 1) {
 LAB_141463738:
-    *param_4 = param_3;
+    *out = defaultString;
     return 0;
   }
-  papcVar10 = param_1->spawnVars;
+  papcVar10 = spawnVar->spawnVars;
 LAB_14146363d:
   pbVar6 = (byte *)(*papcVar10)[0];
   if (pcVar4 == (char *)0x0) {
@@ -504,25 +504,25 @@ LAB_14146363d:
     lVar8 = lVar8 + -1;
     if (uVar3 == 0) {
 LAB_141463710:
-      *param_4 = param_1->spawnVars[iVar7][1];
+      *out = spawnVar->spawnVars[iVar7][1];
       return 1;
     }
   } while( true );
   iVar7 = iVar7 + 1;
   papcVar10 = papcVar10 + 1;
-  if (param_1->numSpawnVars <= iVar7) goto LAB_141463738;
+  if (spawnVar->numSpawnVars <= iVar7) goto LAB_141463738;
   goto LAB_14146363d;
 }
 
 
 // 141462760  Scr_NewString  (script/scr_load_utils.cpp:379)
 
-scr_string_t __cdecl Scr_NewString(char *param_1)
+scr_string_t __cdecl Scr_NewString(char *string)
 
 {
   scr_string_t sVar1;
   
-  sVar1 = SL_GetString(param_1,0);
+  sVar1 = SL_GetString(string,0);
   return sVar1;
 }
 

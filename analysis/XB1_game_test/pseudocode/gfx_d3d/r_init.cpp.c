@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1422CFDA0  Byte4PackRgba  (<external>/workspace/iw8/shared/codware/core/core_color.h:71)
 
-void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
+void __cdecl Byte4PackRgba(vec4_t *from,uchar *to)
 
 {
   undefined1 auVar1 [16];
@@ -26,7 +26,7 @@ void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
   
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[0] * 255.0 + 0.5)),1);
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[0] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < (int)auVar1._0_4_) {
     iVar3 = 0xff;
@@ -35,8 +35,8 @@ void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  *param_2 = uVar2;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[1] * 255.0 + 0.5)),1);
+  *to = uVar2;
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[1] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < iVar3) {
     iVar3 = 0xff;
@@ -45,8 +45,8 @@ void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  param_2[1] = uVar2;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[2] * 255.0 + 0.5)),1);
+  to[1] = uVar2;
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[2] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < iVar3) {
     iVar3 = 0xff;
@@ -55,8 +55,8 @@ void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  param_2[2] = uVar2;
-  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[3] * 255.0 + 0.5)),1);
+  to[2] = uVar2;
+  auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(from->v[3] * 255.0 + 0.5)),1);
   iVar3 = (int)auVar1._0_4_;
   if (0xff < iVar3) {
     iVar3 = 0xff;
@@ -65,7 +65,7 @@ void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
   if (iVar3 < 0) {
     uVar2 = '\0';
   }
-  param_2[3] = uVar2;
+  to[3] = uVar2;
   return;
 }
 
@@ -74,26 +74,25 @@ void __cdecl Byte4PackRgba(vec4_t *param_1,uchar *param_2)
 
 void __thiscall
 Platform::Agile<Windows::UI::Core::CoreWindow,1>::SetObject
-          (Agile<Windows::UI::Core::CoreWindow,1> *this,CoreWindow *param_1)
+          (Agile<Windows::UI::Core::CoreWindow,1> *this,CoreWindow *object)
 
 {
   longlong *plVar1;
   int iVar2;
-  HRESULT HVar3;
+  HRESULT __hrArg;
   IUnknown *This;
   IUnknown *This_00;
-  CoreWindow *pCVar4;
+  CoreWindow *pCVar3;
   undefined8 in_R9;
   longlong *local_res10;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar4 = 0xfffffffffffffffe;
   Release(this);
-  if (param_1 != (CoreWindow *)0x0) {
+  if (object != (CoreWindow *)0x0) {
     local_res10 = (longlong *)0x0;
-    iVar2 = (*(code *)**(undefined8 **)param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,uVar5)
-    ;
+    iVar2 = (*(code *)**(undefined8 **)object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,uVar4);
     if (iVar2 == 0) {
       this->_agileState = AgilePointer;
     }
@@ -111,10 +110,10 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::SetObject
           (**(code **)((longlong)*This_00 + 0x10))((IUnknown *)This_00);
         }
       }
-      HVar3 = CoGetContextToken(&this->_contextToken);
-      if (HVar3 < 0) {
+      __hrArg = CoGetContextToken(&this->_contextToken);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar3);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
     plVar1 = local_res10;
@@ -123,16 +122,16 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::SetObject
       (**(code **)(*plVar1 + 0x10))();
     }
   }
-  pCVar4 = this->_object;
-  if (param_1 != pCVar4) {
-    if (param_1 != (CoreWindow *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      pCVar4 = this->_object;
+  pCVar3 = this->_object;
+  if (object != pCVar3) {
+    if (object != (CoreWindow *)0x0) {
+      (**(code **)(*(longlong *)object + 8))(object);
+      pCVar3 = this->_object;
     }
-    if (pCVar4 != (CoreWindow *)0x0) {
-      (**(code **)(*(longlong *)pCVar4 + 0x10))();
+    if (pCVar3 != (CoreWindow *)0x0) {
+      (**(code **)(*(longlong *)pCVar3 + 0x10))();
     }
-    this->_object = param_1;
+    this->_object = object;
   }
   return;
 }
@@ -147,44 +146,44 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(Agile<Windows::UI::Core::C
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  CoreWindow *pCVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  CoreWindow *pCVar6;
   CoreWindow *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
   ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_> local_res20;
   
   if ((this->_agileState == AgilePointer) || (this->_object == (CoreWindow *)0x0)) {
-    pCVar8 = this->_object;
+    pCVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (CoreWindow *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&__uuidof__AVCoreWindow_Core_UI_Windows__,
-                         (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&__uuidof__AVCoreWindow_Core_UI_Windows__,
+                              (IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = (code *)**(undefined8 **)local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -192,9 +191,9 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(Agile<Windows::UI::Core::C
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pCVar8 = this->_object;
-          if (pCVar8 != (CoreWindow *)0x0) {
-            (**(code **)(*(longlong *)pCVar8 + 8))(pCVar8);
+          pCVar6 = this->_object;
+          if (pCVar6 != (CoreWindow *)0x0) {
+            (**(code **)(*(longlong *)pCVar6 + 8))(pCVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -202,10 +201,10 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(Agile<Windows::UI::Core::C
             (**(code **)(*plVar3 + 0x10))();
           }
           if (local_res8 == (CoreWindow *)0x0) {
-            return pCVar8;
+            return pCVar6;
           }
           (**(code **)(*(longlong *)local_res8 + 0x10))();
-          return pCVar8;
+          return pCVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -213,22 +212,22 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(Agile<Windows::UI::Core::C
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pCVar8 = local_res8;
+      pCVar6 = local_res8;
       if (local_res8 != (CoreWindow *)0x0) {
         (**(code **)(*(longlong *)local_res8 + 8))();
       }
       if (local_res8 == (CoreWindow *)0x0) {
-        return pCVar8;
+        return pCVar6;
       }
       (**(code **)(*(longlong *)local_res8 + 0x10))();
-      return pCVar8;
+      return pCVar6;
     }
-    pCVar8 = this->_object;
+    pCVar6 = this->_object;
   }
-  if (pCVar8 != (CoreWindow *)0x0) {
-    (**(code **)(*(longlong *)pCVar8 + 8))(pCVar8);
+  if (pCVar6 != (CoreWindow *)0x0) {
+    (**(code **)(*(longlong *)pCVar6 + 8))(pCVar6);
   }
-  return pCVar8;
+  return pCVar6;
 }
 
 
@@ -237,7 +236,7 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(Agile<Windows::UI::Core::C
 void __thiscall
 Platform::Agile<Windows::UI::Core::CoreWindow,1>::Swap
           (Agile<Windows::UI::Core::CoreWindow,1> *this,
-          Agile<Windows::UI::Core::CoreWindow,1> *param_1)
+          Agile<Windows::UI::Core::CoreWindow,1> *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -258,7 +257,7 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Swap
     (**(code **)(*(longlong *)pCVar4 + 8))();
     pCVar8 = this->_object;
   }
-  pCVar5 = param_1->_object;
+  pCVar5 = object->_object;
   if (pCVar5 != pCVar8) {
     if (pCVar5 != (CoreWindow *)0x0) {
       (**(code **)(*(longlong *)pCVar5 + 8))(pCVar5);
@@ -269,21 +268,21 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Swap
     }
     this->_object = pCVar5;
   }
-  pCVar8 = param_1->_object;
+  pCVar8 = object->_object;
   if (pCVar4 != pCVar8) {
     if (pCVar4 != (CoreWindow *)0x0) {
       (**(code **)(*(longlong *)pCVar4 + 8))(pCVar4);
-      pCVar8 = param_1->_object;
+      pCVar8 = object->_object;
     }
     if (pCVar8 != (CoreWindow *)0x0) {
       (**(code **)(*(longlong *)pCVar8 + 0x10))();
     }
-    param_1->_object = pCVar4;
+    object->_object = pCVar4;
   }
   if (pCVar4 != (CoreWindow *)0x0) {
     (**(code **)(*(longlong *)pCVar4 + 0x10))(pCVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -306,11 +305,11 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Swap
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -324,16 +323,16 @@ Platform::Agile<Windows::UI::Core::CoreWindow,1>::Release
 {
   CoreWindow *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (CoreWindow *)0x0) {
     this->_object = (CoreWindow *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -369,11 +368,11 @@ void __cdecl _dynamic_initializer_for__g_wndParms__(void)
 
 /* WARNING: Enum "GfxAspectRatio": Some values do not have unique names */
 
-float __cdecl R_GetAspectRatio(GfxAspectRatio param_1)
+float __cdecl R_GetAspectRatio(GfxAspectRatio aspectRatio)
 
 {
-  if ((param_1 != GFX_ASPECT_RATIO_AUTO) && ((int)param_1 < 7)) {
-    return s_aspectRatioFractionList[(int)param_1].ratio;
+  if ((aspectRatio != GFX_ASPECT_RATIO_AUTO) && ((int)aspectRatio < 7)) {
+    return s_aspectRatioFractionList[(int)aspectRatio].ratio;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x230,
@@ -399,7 +398,7 @@ bool __cdecl R_DeviceExists(void)
 
 // 1422D1F60  R_FatalInitError  (gfx_d3d/r_init.cpp:579)
 
-void __cdecl R_FatalInitError(char *param_1)
+void __cdecl R_FatalInitError(char *msg)
 
 {
   Com_Printf(8,
@@ -419,11 +418,11 @@ void __cdecl R_FatalInitError(char *param_1)
 
 // 1422D1FF0  R_FatalResourceError  (gfx_d3d/r_init.cpp:598)
 
-void __cdecl R_FatalResourceError(T_HRESULT param_1)
+void __cdecl R_FatalResourceError(T_HRESULT hr)
 
 {
   Com_Printf(8,"********** DirectX failed a call to access a resource **********\n");
-  R_ErrorDescription(param_1);
+  R_ErrorDescription(hr);
   Com_Printf(8,"********** Error information:  %s\n");
   Com_Printf(8,
              "********** Visit http://www.callofduty.com/ and click Support for assistance.   **********\n"
@@ -436,57 +435,57 @@ void __cdecl R_FatalResourceError(T_HRESULT param_1)
 // 1422D1DE0  R_ErrorDescription  (gfx_d3d/r_init.cpp:758)
 // global buffer 152ae72b0 HighGlobal char (1)
 
-char * __cdecl R_ErrorDescription(uint param_1)
+char * __cdecl R_ErrorDescription(uint hr)
 
 {
   int iVar1;
   
-  if ((int)param_1 < -0x7783fffd) {
-    if (param_1 == 0x887c0002) {
+  if ((int)hr < -0x7783fffd) {
+    if (hr == 0x887c0002) {
       return "D3D11_ERROR_FILE_NOT_FOUND:  The file was not found.";
     }
-    if (param_1 == 0x80004005) {
+    if (hr == 0x80004005) {
       return "E_FAIL";
     }
-    if (param_1 == 0x8007000e) {
+    if (hr == 0x8007000e) {
       return "E_OUTOFMEMORY:  Direct3D could not allocate sufficient memory to complete the call.";
     }
-    if (param_1 == 0x80070057) {
+    if (hr == 0x80070057) {
       return "E_INVALIDARG:  An invalid parameter was passed to the function.";
     }
-    if (param_1 == 0x887b0001) {
+    if (hr == 0x887b0001) {
       return 
       "DXGI_DDI_ERR_WASSTILLDRAWING:  The previous blit operation that is transferring information to or from this surface is incomplete."
       ;
     }
-    if (param_1 == 0x887c0001) {
+    if (hr == 0x887c0001) {
       return 
       "D3D11_ERROR_TOO_MANY_UNIQUE_STATE_OBJECTS:  There are too many unique instances of a particular type of state object."
       ;
     }
   }
   else {
-    if (param_1 == 0x887c0003) {
+    if (hr == 0x887c0003) {
       return 
       "D3D11_ERROR_TOO_MANY_UNIQUE_VIEW_OBJECTS:  There are too many unique instances of a particular type of view object."
       ;
     }
-    if (param_1 == 0x887c0004) {
+    if (hr == 0x887c0004) {
       return 
       "D3D11_ERROR_DEFERRED_CONTEXT_MAP_WITHOUT_INITIAL_DISCARD:  The first call to ID3D11DeviceContext::Map after either ID3D11Device::CreateDeferredContext or ID3D11DeviceContext::FinishCommandList per Resource was not D3D11_MAP_WRITE_DISCARD."
       ;
     }
-    if (param_1 == 0) {
+    if (hr == 0) {
       return "S_OK";
     }
-    if (param_1 == 1) {
+    if (hr == 1) {
       return "S_FALSE";
     }
   }
   buffer[0] = '\0';
   iVar1 = Com_sprintf_truncate(buffer,0x480,"%x ");
   if ((-1 < iVar1) && (0 < 0x47f - iVar1)) {
-    R_GetDeviceRemovedErrorString(buffer + iVar1,(longlong)(0x47f - iVar1),param_1);
+    R_GetDeviceRemovedErrorString(buffer + iVar1,(longlong)(0x47f - iVar1),hr);
   }
   return buffer;
 }
@@ -548,27 +547,27 @@ void __cdecl R_InitTessellationState(void)
 // global auVar1 register:00001240 HighGlobal float (4)
 // global com_wideScreen 14cdc1a20 HighGlobal dvar_t * (8)
 
-void __cdecl R_StoreWindowSettings(GfxWindowParms *param_1)
+void __cdecl R_StoreWindowSettings(GfxWindowParms *wndParms)
 
 {
   undefined1 auVar1 [16];
   
-  vidConfig.sceneHeight = param_1->sceneHeight;
-  vidConfig.sceneWidth = param_1->sceneWidth;
-  vidConfig.displayWidth = param_1->displayWidth;
-  vidConfig.displayHeight = param_1->displayHeight;
-  auVar1 = vpcmpeqd_avx(ZEXT116(param_1->isWideScreen),ZEXT416(0));
+  vidConfig.sceneHeight = wndParms->sceneHeight;
+  vidConfig.sceneWidth = wndParms->sceneWidth;
+  vidConfig.displayWidth = wndParms->displayWidth;
+  vidConfig.displayHeight = wndParms->displayHeight;
+  auVar1 = vpcmpeqd_avx(ZEXT116(wndParms->isWideScreen),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3fe38e39),0),SUB6416(ZEXT464(0x3faaaaab),0),auVar1);
   vidConfig.windowAspectRatio = auVar1._0_4_;
   vidConfig.sceneAspectRatio = (float)vidConfig.sceneWidth / (float)vidConfig.sceneHeight;
-  vidConfig.displayAspectRatio = (float)param_1->displayWidth / (float)param_1->displayHeight;
+  vidConfig.displayAspectRatio = (float)wndParms->displayWidth / (float)wndParms->displayHeight;
   if (com_wideScreen == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x589,
                        ASSERT_TYPE_ASSERT,"(com_wideScreen)","%s");
   }
   Dvar_SetBool_Internal(com_wideScreen,vidConfig.windowAspectRatio != 1.3333334);
-  vidConfig.displayFrequency = param_1->hz;
+  vidConfig.displayFrequency = wndParms->hz;
   vidConfig.aspectRatioScenePixel =
        ((float)vidConfig.sceneHeight * vidConfig.windowAspectRatio) / (float)vidConfig.sceneWidth;
   vidConfig.aspectRatioDisplayPixel =
@@ -594,18 +593,17 @@ int __cdecl R_IsHiDef(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl
-R_ReleaseAndSetNULL<ID3D12Debug>(ID3D12Debug *param_1,char *param_2,char *param_3,int param_4)
+void __cdecl R_ReleaseAndSetNULL<ID3D12Debug>(ID3D12Debug *var,char *fn,char *filename,int line)
 
 {
   int iVar1;
   
-  if (param_1 == (ID3D12Debug *)0x0) {
+  if (var == (ID3D12Debug *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
                        ASSERT_TYPE_ASSERT,"(var)","%s");
   }
-  iVar1 = (**(code **)(*(longlong *)&param_1->field_0x8 + 0x10))(&param_1->field_0x8);
+  iVar1 = (**(code **)(*(longlong *)&var->field_0x8 + 0x10))(&var->field_0x8);
   if (((g_dx.analysisToolPresent == false) && (g_dx.incompatibleOverlayPresent == false)) &&
      (iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
@@ -619,14 +617,14 @@ R_ReleaseAndSetNULL<ID3D12Debug>(ID3D12Debug *param_1,char *param_2,char *param_
 
 // 1422D3200  R_InitResolutionDependentGfxSystems  (gfx_d3d/r_init.cpp:2326)
 
-void __cdecl R_InitResolutionDependentGfxSystems(bool param_1)
+void __cdecl R_InitResolutionDependentGfxSystems(bool reconfigure)
 
 {
-  if (!param_1) {
+  if (!reconfigure) {
     R_InitTonemap();
   }
-  R_InitVolumetric(param_1);
-  R_InitDecalVolumes(param_1);
+  R_InitVolumetric(reconfigure);
+  R_InitDecalVolumes(reconfigure);
   R_InitFrustumLights();
   R_InitMDAO();
   R_SMAAComputeInitialize();
@@ -738,10 +736,10 @@ bool __cdecl R_InitDeviceInternal(void)
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  GfxWrappedBuffer *pGVar3;
-  GfxDescriptorTable *pGVar4;
-  longlong lVar5;
-  longlong lVar6;
+  GfxWrappedBuffer *buffer;
+  GfxDescriptorTable *table;
+  longlong lVar3;
+  longlong lVar4;
   
   R_InitColorimetry();
   R_InitConstantBufferInfo_Ring(&g_dx.constantBufferInfo,s_primaryConstantBufferSizes);
@@ -769,38 +767,38 @@ bool __cdecl R_InitDeviceInternal(void)
   R_Sunshadow_InitConstBuffers();
   R_HudOutline_InitConstBuffers();
   R_InitDummyBuffer();
-  lVar5 = 2;
-  pGVar3 = deviceGlobals.globalShadowStructuredBuffer;
+  lVar3 = 2;
+  buffer = deviceGlobals.globalShadowStructuredBuffer;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar3 + -2,GfxWrappedBuffer_Structured,0x60,0x1984,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer + -2,GfxWrappedBuffer_Structured,0x60,0x1984,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "globalLightConstantBuffer");
     R_CreateGfxWrappedBuffer
-              (pGVar3,GfxWrappedBuffer_Structured,0x60,0x40,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Structured,0x60,0x40,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "globalShadowConstantBuffer");
     R_CreateGfxWrappedBuffer
-              (pGVar3 + 2,GfxWrappedBuffer_Const,0xe00,1,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer + 2,GfxWrappedBuffer_Const,0xe00,1,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "globalSceneConstantBuffer");
-    pGVar3 = pGVar3 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  pGVar4 = deviceGlobals.globalPersistentTextureTables[0];
-  lVar5 = 2;
+    buffer = buffer + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  table = deviceGlobals.globalPersistentTextureTables[0];
+  lVar3 = 2;
   do {
-    lVar6 = 2;
+    lVar4 = 2;
     do {
       R_CreateGfxDescriptorTable
-                (pGVar4 + -4,GfxDescriptorTableType_Buffers,0x2d,"globalDefaultBufferTable");
+                (table + -4,GfxDescriptorTableType_Buffers,0x2d,"globalDefaultBufferTable");
       R_CreateGfxDescriptorTable
-                (pGVar4,GfxDescriptorTableType_Textures,0x2b,"globalDefaultTextureTable");
-      pGVar4 = pGVar4 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+                (table,GfxDescriptorTableType_Textures,0x2b,"globalDefaultTextureTable");
+      table = table + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   R_VOL_Init();
   R_InitEntityDataBuffer();
   R_Resolve_CreateResources();
@@ -898,55 +896,55 @@ bool __cdecl R_InitDeviceInternal(void)
 // 1422D4680  R_SetD3DSwapChainDesc  (gfx_d3d/r_init.cpp:3093)
 // global DAT_148003a24 148003a24 HighGlobal int (4)
 
-void __cdecl R_SetD3DSwapChainDesc(DXGI_SWAP_CHAIN_DESC1 *param_1,GfxWindowParms *param_2)
+void __cdecl R_SetD3DSwapChainDesc(DXGI_SWAP_CHAIN_DESC1 *swapChainDesc,GfxWindowParms *wndParams)
 
 {
   DXGI_FORMAT DVar1;
   GfxColorimetry GVar2;
   
-  if (param_1 == (DXGI_SWAP_CHAIN_DESC1 *)0x0) {
+  if (swapChainDesc == (DXGI_SWAP_CHAIN_DESC1 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0xc17,
                        ASSERT_TYPE_ASSERT,"(swapChainDesc)","%s");
   }
-  if (param_2 == (GfxWindowParms *)0x0) {
+  if (wndParams == (GfxWindowParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0xc18,
                        ASSERT_TYPE_ASSERT,"(wndParams)","%s");
   }
-  param_1->Width = 0;
-  param_1->Height = 0;
-  param_1->Format = DXGI_FORMAT_UNKNOWN;
-  param_1->Stereo = 0;
-  (param_1->SampleDesc).Count = 0;
-  (param_1->SampleDesc).Quality = 0;
-  param_1->BufferUsage = 0;
-  param_1->BufferCount = 0;
-  param_1->Scaling = DXGI_SCALING_STRETCH;
-  param_1->SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
-  param_1->AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
-  param_1->Flags = 0;
-  param_1->Width = param_2->displayWidth;
-  param_1->Height = param_2->displayHeight;
+  swapChainDesc->Width = 0;
+  swapChainDesc->Height = 0;
+  swapChainDesc->Format = DXGI_FORMAT_UNKNOWN;
+  swapChainDesc->Stereo = 0;
+  (swapChainDesc->SampleDesc).Count = 0;
+  (swapChainDesc->SampleDesc).Quality = 0;
+  swapChainDesc->BufferUsage = 0;
+  swapChainDesc->BufferCount = 0;
+  swapChainDesc->Scaling = DXGI_SCALING_STRETCH;
+  swapChainDesc->SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
+  swapChainDesc->AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
+  swapChainDesc->Flags = 0;
+  swapChainDesc->Width = wndParams->displayWidth;
+  swapChainDesc->Height = wndParams->displayHeight;
   if (DAT_148003a24 != 0x1e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0xc29,
                        ASSERT_TYPE_ASSERT,"(format == GFX_PF_R10G10B10A2)","%s");
   }
   DVar1 = R_D3D_GetDXGIFormatForPixelFormat(GFX_PF_R10G10B10A2);
-  param_1->Format = DVar1;
-  param_1->Stereo = 0;
-  param_1->Flags = 0;
-  (param_1->SampleDesc).Count = 1;
-  (param_1->SampleDesc).Quality = 0;
-  param_1->BufferUsage = 0x430;
-  param_1->BufferCount = 2;
-  param_1->Scaling = DXGI_SCALING_STRETCH;
-  param_1->SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
-  param_1->AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
+  swapChainDesc->Format = DVar1;
+  swapChainDesc->Stereo = 0;
+  swapChainDesc->Flags = 0;
+  (swapChainDesc->SampleDesc).Count = 1;
+  (swapChainDesc->SampleDesc).Quality = 0;
+  swapChainDesc->BufferUsage = 0x430;
+  swapChainDesc->BufferCount = 2;
+  swapChainDesc->Scaling = DXGI_SCALING_STRETCH;
+  swapChainDesc->SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+  swapChainDesc->AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
   GVar2 = R_GetDisplayColorimetry();
   if (GVar2 == GFX_COLORIMETRY_BT709_BT709) {
-    param_1->Flags = param_1->Flags | 0x200000;
+    swapChainDesc->Flags = swapChainDesc->Flags | 0x200000;
   }
   return;
 }
@@ -954,10 +952,10 @@ void __cdecl R_SetD3DSwapChainDesc(DXGI_SWAP_CHAIN_DESC1 *param_1,GfxWindowParms
 
 // 1422D4070  R_QueueFlipCallback  (gfx_d3d/r_init.cpp:3313)
 
-void __cdecl R_QueueFlipCallback(uint param_1)
+void __cdecl R_QueueFlipCallback(uint frame)
 
 {
-  R_GPU_RecordLatencyEvent(LATENCY_EVENT_GPU_QUEUE_FLIP,param_1);
+  R_GPU_RecordLatencyEvent(LATENCY_EVENT_GPU_QUEUE_FLIP,frame);
   return;
 }
 
@@ -984,12 +982,12 @@ void __cdecl R_SwapCallback(void)
   bool bVar6;
   BOOL BVar7;
   ThreadContext TVar8;
-  ulong64 uVar9;
-  uint uVar10;
+  ulong64 swapTimeUs;
+  uint uVar9;
+  char *pcVar10;
   char *pcVar11;
-  char *pcVar12;
   
-  uVar9 = Sys_Microseconds();
+  swapTimeUs = Sys_Microseconds();
   LOCK();
   g_gpuSwapFrame = g_gpuSwapFrame + 1;
   UNLOCK();
@@ -1015,36 +1013,36 @@ void __cdecl R_SwapCallback(void)
         (uint)(*(int *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x8 -
               *(int *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0xc)) {
       g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x18 = 1;
-      R_GPU_AddHistogramSwap(uVar9);
+      R_GPU_AddHistogramSwap(swapTimeUs);
       return;
     }
-    uVar10 = *(uint *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x14 &
-             *(uint *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x8;
+    uVar9 = *(uint *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x14 &
+            *(uint *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x8;
     *(int *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x8 =
          *(int *)&g_cpuProfiler.m_threadData[(int)TVar8].m_eventAllocator.field_0x8 + 1;
-    if (uVar10 != 0xffffffff) {
-      pcVar12 = "Swap";
-      g_cpuProfiler.m_threadData[(int)TVar8].m_events.m_name[(int)uVar10][0] = '\0';
-      pcVar11 = g_cpuProfiler.m_threadData[(int)TVar8].m_events.m_name[(int)uVar10];
-      pcVar1 = pcVar11 + 0x1f;
+    if (uVar9 != 0xffffffff) {
+      pcVar11 = "Swap";
+      g_cpuProfiler.m_threadData[(int)TVar8].m_events.m_name[(int)uVar9][0] = '\0';
+      pcVar10 = g_cpuProfiler.m_threadData[(int)TVar8].m_events.m_name[(int)uVar9];
+      pcVar1 = pcVar10 + 0x1f;
       do {
-        if (pcVar1 <= pcVar11) break;
-        cVar3 = *pcVar12;
-        pcVar12 = pcVar12 + 1;
-        *pcVar11 = cVar3;
+        if (pcVar1 <= pcVar10) break;
+        cVar3 = *pcVar11;
         pcVar11 = pcVar11 + 1;
-      } while (*pcVar12 != '\0');
-      *pcVar11 = '\0';
-      g_cpuProfiler.m_threadData[(int)TVar8].m_events.m_name[(int)uVar10][0x1f] = '\0';
-      pEVar2->m_base[(int)uVar10].m_color = 0xffff8c00;
+        *pcVar10 = cVar3;
+        pcVar10 = pcVar10 + 1;
+      } while (*pcVar11 != '\0');
+      *pcVar10 = '\0';
+      g_cpuProfiler.m_threadData[(int)TVar8].m_events.m_name[(int)uVar9][0x1f] = '\0';
+      pEVar2->m_base[(int)uVar9].m_color = 0xffff8c00;
       pEVar4 = pEVar2->m_base;
-      pEVar4[(int)uVar10].m_thread = (uchar)TVar8;
+      pEVar4[(int)uVar9].m_thread = (uchar)TVar8;
       uVar5 = rdtsc();
-      pEVar2->m_base[(int)uVar10].m_time =
+      pEVar2->m_base[(int)uVar9].m_time =
            CONCAT44((int)((ulonglong)pEVar4 >> 0x20),(int)uVar5) | uVar5 & 0xffffffff00000000;
     }
   }
-  R_GPU_AddHistogramSwap(uVar9);
+  R_GPU_AddHistogramSwap(swapTimeUs);
   return;
 }
 
@@ -1089,10 +1087,10 @@ void __cdecl R_FlushSwap(void)
 
 // 1422D5FF0  R_XB3_GpuHangBeginCallback  (gfx_d3d/r_init.cpp:4472)
 
-uint __cdecl R_XB3_GpuHangBeginCallback(ulong64 param_1)
+uint __cdecl R_XB3_GpuHangBeginCallback(ulong64 flags)
 
 {
-  if ((param_1 & 1) != 0) {
+  if ((flags & 1) != 0) {
     Com_Printf(8,"*********GPU FENCE DEADLOCK************\n");
   }
   return 1;
@@ -1101,7 +1099,7 @@ uint __cdecl R_XB3_GpuHangBeginCallback(ulong64 param_1)
 
 // 1422D60A0  R_XB3_GpuHangPrintCallback  (gfx_d3d/r_init.cpp:4484)
 
-void __cdecl R_XB3_GpuHangPrintCallback(char *param_1)
+void __cdecl R_XB3_GpuHangPrintCallback(char *strLine)
 
 {
   Com_Printf(8,"%s\n");
@@ -1113,7 +1111,7 @@ void __cdecl R_XB3_GpuHangPrintCallback(char *param_1)
 // global com_unattendedMode 14cdc9e60 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14cdc9e60 40 1
 
-void __cdecl R_XB3_GpuHangDumpCallback(wchar_t *param_1)
+void __cdecl R_XB3_GpuHangDumpCallback(wchar_t *strFileName)
 
 {
   code *pcVar1;
@@ -1124,7 +1122,7 @@ void __cdecl R_XB3_GpuHangDumpCallback(wchar_t *param_1)
   iVar2 = IsDebuggerConnected();
   if ((iVar2 == 0) &&
      ((com_unattendedMode == (dvar_t *)0x0 || ((com_unattendedMode->current).enabled == false)))) {
-    WerRegisterFile(param_1,WerRegFileTypeOther,0);
+    WerRegisterFile(strFileName,WerRegFileTypeOther,0);
                     /* WARNING: Could not recover jumptable at 0x0001422d606f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     RaiseException(0xc0000005,0,0,(ULONG_PTR *)0x0);
@@ -1186,7 +1184,7 @@ void __cdecl R_XB3_GpuHangDumpCallback(wchar_t *param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
+bool __cdecl R_CreateDevice(GfxWindowParms *wndParms)
 
 {
   IUnknown *pIVar1;
@@ -1199,13 +1197,13 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
   uint uVar8;
   CoreWindow *pCVar9;
   D3DCommandListHandle **ppDVar10;
-  D3DCommandQueueHandle *pDVar11;
-  uint uVar12;
-  ID3D12GraphicsCommandList **ppIVar13;
-  uint uVar14;
-  longlong lVar15;
-  D3DCommandAllocHandle *pDVar16;
-  D3DCommandListHandle *pDVar17;
+  D3DCommandQueueHandle *commandQueueHandle;
+  uint uVar11;
+  ID3D12GraphicsCommandList **ppIVar12;
+  uint uVar13;
+  longlong lVar14;
+  D3DCommandAllocHandle *commandAllocHandle;
+  D3DCommandListHandle *commandListHandle;
   undefined1 auStackY_168 [32];
   undefined1 local_118 [8];
   CoreWindow *local_110;
@@ -1228,7 +1226,7 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
   
   local_e0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (GfxWindowParms *)0x0) {
+  if (wndParms == (GfxWindowParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x11ab,
                        ASSERT_TYPE_ASSERT,"(wndParms)","%s");
@@ -1238,7 +1236,7 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x11ac,
                        ASSERT_TYPE_ASSERT,"(g_dx.d3d12device == nullptr)","%s");
   }
-  uVar12 = 0;
+  uVar11 = 0;
   local_f8 = (undefined8 *)0x0;
   g_dx.gpuMode = Sys_GetXB3ConsoleType();
   if (g_dx.gpuMode == XB3_CONSOLE_UNKNOWN) {
@@ -1246,10 +1244,10 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x11b0,
                        ASSERT_TYPE_ASSERT,"(g_dx.gpuMode != XB3_CONSOLE_UNKNOWN)","%s");
   }
-  uVar14 = -(uint)((r_deviceProfile->current).enabled != false) & 0x100000 |
+  uVar13 = -(uint)((r_deviceProfile->current).enabled != false) & 0x100000 |
            (uint)((r_deviceDebug->current).enabled != false);
-  local_f0 = uVar14;
-  if (uVar14 == 0x100001) {
+  local_f0 = uVar13;
+  if (uVar13 == 0x100001) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x11bb,
                        ASSERT_TYPE_ASSERT,
@@ -1262,10 +1260,10 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
     Sys_Error((ObfuscateErrorText)0x144404850);
   }
   (**(code **)*local_f8)();
-  R_ProfEnable(uVar14 != 0);
+  R_ProfEnable(uVar13 != 0);
   uVar8 = 0;
-  if (uVar14 != 0) {
-    uVar8 = -(uint)(uVar14 != 0) & 0x1d6;
+  if (uVar13 != 0) {
+    uVar8 = -(uint)(uVar13 != 0) & 0x1d6;
   }
   if (uVar8 != 0) {
     Mem_Paged_ReleasePhysicalPages(uVar8 * 0x100000 + 0xffff >> 0x10);
@@ -1276,7 +1274,7 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
   local_c8 = 0;
   local_c0 = 0;
   local_b8 = 1;
-  local_d4 = uVar14;
+  local_d4 = uVar13;
   iVar5 = D3D12XboxCreateDevice(0,&local_d8,&_GUID_189819f1_1db6_4b57_be54_1821339b85f7,0x152a83808)
   ;
   if (iVar5 < 0) {
@@ -1325,31 +1323,31 @@ bool __cdecl R_CreateDevice(GfxWindowParms *param_1)
   R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT,0x48,0x48,"immediate",
                      &g_dx.immediateCommandQueue,g_dx.immediateCommandAllocs,
                      g_dx.immediateCommandLists,0,0);
-  lVar15 = 2;
+  lVar14 = 2;
   R_InitCommandQueue(D3D12XBOX_COMMAND_LIST_TYPE_DMA,0x40,0x40,"LZ copy dma",&g_dx.copyCommandQueue,
                      g_dx.copyCommandAllocs,g_dx.copyCommandLists,2,0);
   R_InitCommandQueue(D3D12XBOX_COMMAND_LIST_TYPE_DMA,4,4,"defrag copy dma",
                      &g_dx.defragDMACommandQueue,g_dx.defragDMACommandAllocs,
                      g_dx.defragDMACommandLists,1,0);
-  pDVar11 = g_dx.computeCommandQueue;
-  pDVar16 = g_dx.computeCommandAllocs[0];
-  pDVar17 = g_dx.computeCommandLists[0];
+  commandQueueHandle = g_dx.computeCommandQueue;
+  commandAllocHandle = g_dx.computeCommandAllocs[0];
+  commandListHandle = g_dx.computeCommandLists[0];
   do {
-    R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE_COMPUTE,0x80,4,"async compute",pDVar11,pDVar16,
-                       pDVar17,0,uVar12);
-    uVar12 = uVar12 + 1;
-    pDVar17 = pDVar17 + 4;
-    pDVar16 = pDVar16 + 0x80;
-    pDVar11 = pDVar11 + 1;
-  } while (uVar12 < 2);
-  R_SetD3DSwapChainDesc(&local_68,param_1);
+    R_InitCommandQueue(D3D12_COMMAND_LIST_TYPE_COMPUTE,0x80,4,"async compute",commandQueueHandle,
+                       commandAllocHandle,commandListHandle,0,uVar11);
+    uVar11 = uVar11 + 1;
+    commandListHandle = commandListHandle + 4;
+    commandAllocHandle = commandAllocHandle + 0x80;
+    commandQueueHandle = commandQueueHandle + 1;
+  } while (uVar11 < 2);
+  R_SetD3DSwapChainDesc(&local_68,wndParms);
   bVar4 = R_IsDisplayHDRCapable();
   if (!bVar4) {
     XB3XMemAlloc_SetD3DSwapChainHooks(0);
-    if (((param_1->coreWindow)._agileState == AgilePointer) ||
-       ((param_1->coreWindow)._object == (CoreWindow *)0x0)) {
+    if (((wndParms->coreWindow)._agileState == AgilePointer) ||
+       ((wndParms->coreWindow)._object == (CoreWindow *)0x0)) {
 LAB_1422d131d:
-      pCVar9 = (param_1->coreWindow)._object;
+      pCVar9 = (wndParms->coreWindow)._object;
       if (pCVar9 != (CoreWindow *)0x0) {
         (*(*(IUnknownVtbl **)&pCVar9->field_0x0)->AddRef)((IUnknown *)pCVar9);
       }
@@ -1360,39 +1358,39 @@ LAB_1422d131d:
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(HVar6);
       }
-      if (local_100 == (param_1->coreWindow)._contextToken) goto LAB_1422d131d;
+      if (local_100 == (wndParms->coreWindow)._contextToken) goto LAB_1422d131d;
       local_110 = (CoreWindow *)0x0;
       lVar7 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)(param_1->coreWindow)._object,
+                        ((IUnknown *)(wndParms->coreWindow)._object,
                          (_GUID *)&__uuidof__AVCoreWindow_Core_UI_Windows__,
-                         (IUnknown *)(param_1->coreWindow)._contextCallback.ptr_,
+                         (IUnknown *)(wndParms->coreWindow)._contextCallback.ptr_,
                          (IUnknown **)&local_110);
       if (lVar7 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(lVar7);
       }
-      if ((param_1->coreWindow)._agileState == Unknown) {
+      if ((wndParms->coreWindow)._agileState == Unknown) {
         local_118 = (undefined1  [8])0x0;
         local_108 = (CoreWindow *)local_118;
         iVar5 = (*(code *)**(undefined8 **)&local_110->field_0x0)
                           (local_110,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,local_118);
         auVar2 = local_118;
         if (iVar5 != 0) {
-          (param_1->coreWindow)._agileState = NonAgilePointer;
+          (wndParms->coreWindow)._agileState = NonAgilePointer;
           if (local_118 != (undefined1  [8])0x0) {
             local_118 = (undefined1  [8])0x0;
             (**(code **)(*(longlong *)auVar2 + 0x10))();
           }
           goto LAB_1422d12f8;
         }
-        (param_1->coreWindow)._agileState = AgilePointer;
-        (param_1->coreWindow)._contextToken = 0;
-        pIVar1 = (param_1->coreWindow)._contextCallback.ptr_;
+        (wndParms->coreWindow)._agileState = AgilePointer;
+        (wndParms->coreWindow)._contextToken = 0;
+        pIVar1 = (wndParms->coreWindow)._contextCallback.ptr_;
         if (pIVar1 != (IUnknown *)0x0) {
-          (param_1->coreWindow)._contextCallback.ptr_ = (IUnknown *)0x0;
+          (wndParms->coreWindow)._contextCallback.ptr_ = (IUnknown *)0x0;
           (**(code **)((longlong)*pIVar1 + 0x10))();
         }
-        pCVar9 = (param_1->coreWindow)._object;
+        pCVar9 = (wndParms->coreWindow)._object;
         if (pCVar9 != (CoreWindow *)0x0) {
           (*(*(IUnknownVtbl **)&pCVar9->field_0x0)->AddRef)((IUnknown *)pCVar9);
         }
@@ -1430,12 +1428,12 @@ LAB_1422d12f8:
     goto LAB_1422d13a4;
   }
   XB3XMemAlloc_SetD3DSwapChainHooks(1);
-  R_SetD3DSwapChainDesc(&local_a8,param_1);
+  R_SetD3DSwapChainDesc(&local_a8,wndParms);
   local_a8.Flags = local_a8.Flags & 0xffdfffff | 0x800000;
-  if (((param_1->coreWindow)._agileState == AgilePointer) ||
-     ((param_1->coreWindow)._object == (CoreWindow *)0x0)) {
+  if (((wndParms->coreWindow)._agileState == AgilePointer) ||
+     ((wndParms->coreWindow)._object == (CoreWindow *)0x0)) {
 LAB_1422d0fb9:
-    pCVar9 = (param_1->coreWindow)._object;
+    pCVar9 = (wndParms->coreWindow)._object;
     if (pCVar9 != (CoreWindow *)0x0) {
       (*(*(IUnknownVtbl **)&pCVar9->field_0x0)->AddRef)((IUnknown *)pCVar9);
     }
@@ -1446,39 +1444,39 @@ LAB_1422d0fb9:
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(HVar6);
     }
-    if (local_100 == (param_1->coreWindow)._contextToken) goto LAB_1422d0fb9;
+    if (local_100 == (wndParms->coreWindow)._contextToken) goto LAB_1422d0fb9;
     local_110 = (CoreWindow *)0x0;
     lVar7 = Platform::Details::GetProxyImpl
-                      ((IUnknown *)(param_1->coreWindow)._object,
+                      ((IUnknown *)(wndParms->coreWindow)._object,
                        (_GUID *)&__uuidof__AVCoreWindow_Core_UI_Windows__,
-                       (IUnknown *)(param_1->coreWindow)._contextCallback.ptr_,
+                       (IUnknown *)(wndParms->coreWindow)._contextCallback.ptr_,
                        (IUnknown **)&local_110);
     if (lVar7 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(lVar7);
     }
-    if ((param_1->coreWindow)._agileState == Unknown) {
+    if ((wndParms->coreWindow)._agileState == Unknown) {
       local_118 = (undefined1  [8])0x0;
       local_108 = (CoreWindow *)local_118;
       iVar5 = (*(code *)**(undefined8 **)&local_110->field_0x0)
                         (local_110,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,local_118);
       auVar2 = local_118;
       if (iVar5 != 0) {
-        (param_1->coreWindow)._agileState = NonAgilePointer;
+        (wndParms->coreWindow)._agileState = NonAgilePointer;
         if (local_118 != (undefined1  [8])0x0) {
           local_118 = (undefined1  [8])0x0;
           (**(code **)(*(longlong *)auVar2 + 0x10))();
         }
         goto LAB_1422d0f94;
       }
-      (param_1->coreWindow)._agileState = AgilePointer;
-      (param_1->coreWindow)._contextToken = 0;
-      pIVar1 = (param_1->coreWindow)._contextCallback.ptr_;
+      (wndParms->coreWindow)._agileState = AgilePointer;
+      (wndParms->coreWindow)._contextToken = 0;
+      pIVar1 = (wndParms->coreWindow)._contextCallback.ptr_;
       if (pIVar1 != (IUnknown *)0x0) {
-        (param_1->coreWindow)._contextCallback.ptr_ = (IUnknown *)0x0;
+        (wndParms->coreWindow)._contextCallback.ptr_ = (IUnknown *)0x0;
         (**(code **)((longlong)*pIVar1 + 0x10))();
       }
-      pCVar9 = (param_1->coreWindow)._object;
+      pCVar9 = (wndParms->coreWindow)._object;
       if (pCVar9 != (CoreWindow *)0x0) {
         (*(*(IUnknownVtbl **)&pCVar9->field_0x0)->AddRef)((IUnknown *)pCVar9);
       }
@@ -1512,10 +1510,10 @@ LAB_1422d0f94:
     R_ErrorDescription(iVar5);
     Sys_Error((ObfuscateErrorText)0x144404c70);
   }
-  if (((param_1->coreWindow)._agileState == AgilePointer) ||
-     ((param_1->coreWindow)._object == (CoreWindow *)0x0)) {
+  if (((wndParms->coreWindow)._agileState == AgilePointer) ||
+     ((wndParms->coreWindow)._object == (CoreWindow *)0x0)) {
 LAB_1422d1163:
-    pCVar9 = (param_1->coreWindow)._object;
+    pCVar9 = (wndParms->coreWindow)._object;
     if (pCVar9 != (CoreWindow *)0x0) {
       (*(*(IUnknownVtbl **)&pCVar9->field_0x0)->AddRef)((IUnknown *)pCVar9);
     }
@@ -1526,39 +1524,39 @@ LAB_1422d1163:
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(HVar6);
     }
-    if (local_100 == (param_1->coreWindow)._contextToken) goto LAB_1422d1163;
+    if (local_100 == (wndParms->coreWindow)._contextToken) goto LAB_1422d1163;
     local_110 = (CoreWindow *)0x0;
     lVar7 = Platform::Details::GetProxyImpl
-                      ((IUnknown *)(param_1->coreWindow)._object,
+                      ((IUnknown *)(wndParms->coreWindow)._object,
                        (_GUID *)&__uuidof__AVCoreWindow_Core_UI_Windows__,
-                       (IUnknown *)(param_1->coreWindow)._contextCallback.ptr_,
+                       (IUnknown *)(wndParms->coreWindow)._contextCallback.ptr_,
                        (IUnknown **)&local_110);
     if (lVar7 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(lVar7);
     }
-    if ((param_1->coreWindow)._agileState == Unknown) {
+    if ((wndParms->coreWindow)._agileState == Unknown) {
       local_118 = (undefined1  [8])0x0;
       local_108 = (CoreWindow *)local_118;
       iVar5 = (*(code *)**(undefined8 **)&local_110->field_0x0)
                         (local_110,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,local_118);
       auVar2 = local_118;
       if (iVar5 != 0) {
-        (param_1->coreWindow)._agileState = NonAgilePointer;
+        (wndParms->coreWindow)._agileState = NonAgilePointer;
         if (local_118 != (undefined1  [8])0x0) {
           local_118 = (undefined1  [8])0x0;
           (**(code **)(*(longlong *)auVar2 + 0x10))();
         }
         goto LAB_1422d113e;
       }
-      (param_1->coreWindow)._agileState = AgilePointer;
-      (param_1->coreWindow)._contextToken = 0;
-      pIVar1 = (param_1->coreWindow)._contextCallback.ptr_;
+      (wndParms->coreWindow)._agileState = AgilePointer;
+      (wndParms->coreWindow)._contextToken = 0;
+      pIVar1 = (wndParms->coreWindow)._contextCallback.ptr_;
       if (pIVar1 != (IUnknown *)0x0) {
-        (param_1->coreWindow)._contextCallback.ptr_ = (IUnknown *)0x0;
+        (wndParms->coreWindow)._contextCallback.ptr_ = (IUnknown *)0x0;
         (**(code **)((longlong)*pIVar1 + 0x10))();
       }
-      pCVar9 = (param_1->coreWindow)._object;
+      pCVar9 = (wndParms->coreWindow)._object;
       if (pCVar9 != (CoreWindow *)0x0) {
         (*(*(IUnknownVtbl **)&pCVar9->field_0x0)->AddRef)((IUnknown *)pCVar9);
       }
@@ -1605,8 +1603,8 @@ LAB_1422d13a4:
   }
   g_dx.immediateContext = (GfxDevice *)(g_dx.immediateCommandQueue.cmdListRing)->cmdList;
   R_InitDescriptorState(&g_dx.immediateDescState);
-  uVar12 = local_f0;
-  ppIVar13 = g_dx.computeCommandList;
+  uVar11 = local_f0;
+  ppIVar12 = g_dx.computeCommandList;
   ppDVar10 = &g_dx.computeCommandQueue[0].cmdListRing;
   do {
     if (*(uint *)((longlong)ppDVar10 + -4) != 0) {
@@ -1615,11 +1613,11 @@ LAB_1422d13a4:
                          ASSERT_TYPE_ASSERT,
                          "(g_dx.computeCommandQueue[computeQueueIdx].currAllocIndex == 0)","%s");
     }
-    *ppIVar13 = (ID3D12GraphicsCommandList *)(*ppDVar10)->cmdList;
+    *ppIVar12 = (ID3D12GraphicsCommandList *)(*ppDVar10)->cmdList;
     ppDVar10 = ppDVar10 + 9;
-    ppIVar13 = ppIVar13 + 1;
-    lVar15 = lVar15 + -1;
-  } while (lVar15 != 0);
+    ppIVar12 = ppIVar12 + 1;
+    lVar14 = lVar14 + -1;
+  } while (lVar14 != 0);
   if (g_dx.copyCommandQueue.currAllocIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x109a,
@@ -1648,7 +1646,7 @@ LAB_1422d13a4:
     }
   }
   local_a8.Width = 0x20012;
-  iVar5 = D3D11CreateDevice(0,1,0,(uVar12 & 1 | 0x8000) * 2 | uVar12 & 0x100000);
+  iVar5 = D3D11CreateDevice(0,1,0,(uVar11 & 1 | 0x8000) * 2 | uVar11 & 0x100000);
   if (iVar5 < 0) {
     R_ErrorDescription(iVar5);
     Sys_Error((ObfuscateErrorText)0x144405030);
@@ -1672,21 +1670,21 @@ LAB_1422d13a4:
 // ptradd PTRSUB 1526fac48 88 1
 // ptradd PTRSUB 1526fac48 88 1
 
-void __cdecl R_SetWndParms(GfxWindowParms *param_1)
+void __cdecl R_SetWndParms(GfxWindowParms *wndParms)
 
 {
   undefined1 auVar1 [16];
-  CoreWindow *pCVar2;
-  undefined8 uVar3;
-  long lVar4;
-  int iVar5;
-  HRESULT HVar6;
-  XB3ConsoleType XVar7;
-  RenderMemMode RVar8;
-  CoreWindow *pCVar9;
-  bool bVar10;
-  float fVar11;
-  float fVar12;
+  CoreWindow *object;
+  undefined8 uVar2;
+  long __hrArg;
+  int iVar3;
+  HRESULT __hrArg_00;
+  XB3ConsoleType XVar4;
+  RenderMemMode memMode;
+  CoreWindow *pCVar5;
+  bool bVar6;
+  float val;
+  float value;
   CoreWindow *local_res10;
   longlong *local_res18;
   ULONG_PTR local_res20;
@@ -1707,18 +1705,18 @@ void __cdecl R_SetWndParms(GfxWindowParms *param_1)
   local_70.__j = 0x93;
   local_70.__k = 0xb1;
   local_res18 = (longlong *)0x0;
-  lVar4 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Core.CoreWindow",&local_70,&local_res18);
-  if (lVar4 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreWindow",&local_70,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar4);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (CoreWindow *)0x0;
-  iVar5 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
-  pCVar2 = local_res10;
-  if (iVar5 < 0) {
+  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  object = local_res10;
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar5);
+    __abi_WinRTraiseException(iVar3);
   }
   if (local_res10 != (CoreWindow *)0x0) {
     (**(code **)(*(longlong *)local_res10 + 8))();
@@ -1734,101 +1732,101 @@ void __cdecl R_SetWndParms(GfxWindowParms *param_1)
   local_50 = 0;
   local_48 = Unknown;
   Platform::Agile<Windows::UI::Core::CoreWindow,1>::SetObject
-            ((Agile<Windows::UI::Core::CoreWindow,1> *)local_60,pCVar2);
+            ((Agile<Windows::UI::Core::CoreWindow,1> *)local_60,object);
   Platform::Agile<Windows::UI::Core::CoreWindow,1>::Swap
-            ((Agile<Windows::UI::Core::CoreWindow,1> *)local_60,&param_1->coreWindow);
-  uVar3 = local_60._0_8_;
-  pCVar9 = (CoreWindow *)0x0;
+            ((Agile<Windows::UI::Core::CoreWindow,1> *)local_60,&wndParms->coreWindow);
+  uVar2 = local_60._0_8_;
+  pCVar5 = (CoreWindow *)0x0;
   if ((CoreWindow *)local_60._0_8_ != (CoreWindow *)0x0) {
     auVar1._8_8_ = 0;
     auVar1._0_8_ = local_60._8_8_;
     local_60 = auVar1 << 0x40;
-    HVar6 = CoGetContextToken(&local_res20);
-    if (HVar6 < 0) {
+    __hrArg_00 = CoGetContextToken(&local_res20);
+    if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar6);
+      __abi_WinRTraiseException(__hrArg_00);
     }
     if (((local_50 == 0) || ((IUnknown *)local_60._8_8_ == (IUnknown *)0x0)) ||
        (local_50 == local_res20)) {
-      (*(*(IUnknownVtbl **)uVar3)->Release)((IUnknown *)uVar3);
+      (*(*(IUnknownVtbl **)uVar2)->Release)((IUnknown *)uVar2);
     }
     else {
-      Platform::Details::ReleaseInContextImpl((IUnknown *)uVar3,(IUnknown *)local_60._8_8_);
+      Platform::Details::ReleaseInContextImpl((IUnknown *)uVar2,(IUnknown *)local_60._8_8_);
     }
-    uVar3 = local_60._8_8_;
+    uVar2 = local_60._8_8_;
     if ((IUnknown *)local_60._8_8_ != (IUnknown *)0x0) {
       local_60._8_8_ = 0;
-      (**(code **)((longlong)*(IUnknown *)uVar3 + 0x10))();
+      (**(code **)((longlong)*(IUnknown *)uVar2 + 0x10))();
     }
     local_50 = 0;
     local_48 = Unknown;
-    pCVar9 = (CoreWindow *)local_60._0_8_;
+    pCVar5 = (CoreWindow *)local_60._0_8_;
   }
-  uVar3 = local_60._8_8_;
+  uVar2 = local_60._8_8_;
   if ((IUnknown *)local_60._8_8_ != (IUnknown *)0x0) {
     local_60._8_8_ = 0;
-    (**(code **)((longlong)*(IUnknown *)uVar3 + 0x10))();
-    pCVar9 = (CoreWindow *)local_60._0_8_;
+    (**(code **)((longlong)*(IUnknown *)uVar2 + 0x10))();
+    pCVar5 = (CoreWindow *)local_60._0_8_;
   }
-  if (pCVar9 != (CoreWindow *)0x0) {
-    (**(code **)(*(longlong *)pCVar9 + 0x10))(pCVar9);
+  if (pCVar5 != (CoreWindow *)0x0) {
+    (**(code **)(*(longlong *)pCVar5 + 0x10))(pCVar5);
   }
-  if (pCVar2 != (CoreWindow *)0x0) {
-    (**(code **)(*(longlong *)pCVar2 + 0x10))(pCVar2);
+  if (object != (CoreWindow *)0x0) {
+    (**(code **)(*(longlong *)object + 0x10))(object);
   }
-  param_1->isWideScreen = true;
-  param_1->hz = 60.0;
-  XVar7 = Sys_GetXB3ConsoleType();
-  bVar10 = XVar7 == XB3_CONSOLE_SCORPIO;
-  iVar5 = (r_mode->current).integer;
-  if (iVar5 == 0) {
-    param_1->sceneWidth = 0x640;
-    param_1->sceneHeight = 0x380;
+  wndParms->isWideScreen = true;
+  wndParms->hz = 60.0;
+  XVar4 = Sys_GetXB3ConsoleType();
+  bVar6 = XVar4 == XB3_CONSOLE_SCORPIO;
+  iVar3 = (r_mode->current).integer;
+  if (iVar3 == 0) {
+    wndParms->sceneWidth = 0x640;
+    wndParms->sceneHeight = 0x380;
   }
   else {
-    if (iVar5 != 1) {
-      if (iVar5 == 2) {
-        if (bVar10) {
-          param_1->sceneWidth = 0x780;
-          param_1->sceneHeight = 0x438;
-          param_1->displayWidth = 0xf00;
-          param_1->displayHeight = 0x870;
+    if (iVar3 != 1) {
+      if (iVar3 == 2) {
+        if (bVar6) {
+          wndParms->sceneWidth = 0x780;
+          wndParms->sceneHeight = 0x438;
+          wndParms->displayWidth = 0xf00;
+          wndParms->displayHeight = 0x870;
           goto LAB_1422d4adb;
         }
       }
-      else if (iVar5 == 3) {
-        if (bVar10) {
-          param_1->sceneWidth = 0xa98;
-          param_1->sceneHeight = 0x5f8;
-          param_1->displayWidth = 0xf00;
-          param_1->displayHeight = 0x870;
+      else if (iVar3 == 3) {
+        if (bVar6) {
+          wndParms->sceneWidth = 0xa98;
+          wndParms->sceneHeight = 0x5f8;
+          wndParms->displayWidth = 0xf00;
+          wndParms->displayHeight = 0x870;
           goto LAB_1422d4adb;
         }
       }
-      else if (bVar10) {
-        param_1->sceneWidth = 0xf00;
-        param_1->sceneHeight = 0x870;
-        param_1->displayWidth = 0xf00;
-        param_1->displayHeight = 0x870;
+      else if (bVar6) {
+        wndParms->sceneWidth = 0xf00;
+        wndParms->sceneHeight = 0x870;
+        wndParms->displayWidth = 0xf00;
+        wndParms->displayHeight = 0x870;
         goto LAB_1422d4adb;
       }
     }
-    param_1->sceneWidth = 0x780;
-    param_1->sceneHeight = 0x438;
+    wndParms->sceneWidth = 0x780;
+    wndParms->sceneHeight = 0x438;
   }
-  param_1->displayHeight = 0x438;
-  param_1->displayWidth = 0x780;
+  wndParms->displayHeight = 0x438;
+  wndParms->displayWidth = 0x780;
 LAB_1422d4adb:
-  RVar8 = R_GetDefaultRenderMemMode();
-  fVar11 = R_GetSceneLODScale(RVar8);
+  memMode = R_GetDefaultRenderMemMode();
+  val = R_GetSceneLODScale(memMode);
   if (r_lodScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x1b2f,
                        ASSERT_TYPE_ASSERT,"(r_lodScale)","%s");
   }
-  fVar12 = I_fclamp(fVar11,(r_lodScale->domain).value.min,(r_lodScale->domain).value.max);
-  Dvar_SetFloat_Internal(r_lodScale,fVar12);
-  if (fVar11 < 0.999) {
+  value = I_fclamp(val,(r_lodScale->domain).value.min,(r_lodScale->domain).value.max);
+  Dvar_SetFloat_Internal(r_lodScale,value);
+  if (val < 0.999) {
     Dvar_SetInt_Internal(r_SkinnedCacheSize,0xb4000);
   }
   return;
@@ -1876,7 +1874,7 @@ LAB_1422d4adb:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl R_CreateGameWindow(GfxWindowParms *param_1,vidConfig_t *param_2)
+bool __cdecl R_CreateGameWindow(GfxWindowParms *wndParms,vidConfig_t *vidConfigOut)
 
 {
   uint uVar1;
@@ -1888,50 +1886,50 @@ bool __cdecl R_CreateGameWindow(GfxWindowParms *param_1,vidConfig_t *param_2)
   bool bVar7;
   int iVar8;
   GfxCmdBufContext *pGVar9;
-  XAssetHeader XVar10;
-  ulong64 uVar11;
-  ulong64 *puVar12;
+  XAssetHeader rawfile;
+  ulong64 uVar10;
+  ulong64 *buf;
   GfxCmdBufContext local_28;
   GfxCmdBufContext local_18;
   
-  if (param_2 == (vidConfig_t *)0x0) {
+  if (vidConfigOut == (vidConfig_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x1bab,
                        ASSERT_TYPE_ASSERT,"(vidConfigOut)","%s");
   }
-  R_SetWndParms(param_1);
-  R_StoreWindowSettings(param_1);
+  R_SetWndParms(wndParms);
+  R_StoreWindowSettings(wndParms);
   uVar3 = vidConfig._24_8_;
   uVar2 = vidConfig._16_8_;
   uVar6 = vidConfig._8_8_;
   uVar1 = vidConfig.sceneHeight;
-  param_2->sceneWidth = vidConfig.sceneWidth;
+  vidConfigOut->sceneWidth = vidConfig.sceneWidth;
   uVar5 = vidConfig._8_8_;
-  param_2->sceneHeight = uVar1;
+  vidConfigOut->sceneHeight = uVar1;
   vidConfig.displayWidth = (uint)uVar6;
   vidConfig.displayHeight = SUB84(uVar6,4);
   uVar1 = vidConfig.displayHeight;
-  param_2->displayWidth = vidConfig.displayWidth;
+  vidConfigOut->displayWidth = vidConfig.displayWidth;
   vidConfig._8_8_ = uVar5;
   uVar6 = vidConfig._16_8_;
-  param_2->displayHeight = uVar1;
+  vidConfigOut->displayHeight = uVar1;
   vidConfig.displayFrequency = (float)uVar2;
   vidConfig.isHiDefValid = SUB84(uVar2,4);
   iVar8 = vidConfig.isHiDefValid;
-  param_2->displayFrequency = vidConfig.displayFrequency;
+  vidConfigOut->displayFrequency = vidConfig.displayFrequency;
   vidConfig._16_8_ = uVar6;
   uVar6 = vidConfig._24_8_;
-  param_2->isHiDefValid = iVar8;
+  vidConfigOut->isHiDefValid = iVar8;
   vidConfig.windowAspectRatio = (float)uVar3;
   vidConfig.sceneAspectRatio = SUB84(uVar3,4);
   fVar4 = vidConfig.sceneAspectRatio;
-  param_2->windowAspectRatio = vidConfig.windowAspectRatio;
+  vidConfigOut->windowAspectRatio = vidConfig.windowAspectRatio;
   vidConfig._24_8_ = uVar6;
-  param_2->sceneAspectRatio = fVar4;
+  vidConfigOut->sceneAspectRatio = fVar4;
   fVar4 = vidConfig.aspectRatioScenePixel;
-  param_2->displayAspectRatio = vidConfig.displayAspectRatio;
-  param_2->aspectRatioScenePixel = fVar4;
-  param_2->aspectRatioDisplayPixel = vidConfig.aspectRatioDisplayPixel;
+  vidConfigOut->displayAspectRatio = vidConfig.displayAspectRatio;
+  vidConfigOut->aspectRatioScenePixel = fVar4;
+  vidConfigOut->aspectRatioDisplayPixel = vidConfig.aspectRatioDisplayPixel;
   bVar7 = R_IsLockedGfxImmediateContext();
   if (bVar7) {
                     /* WARNING: Subroutine does not return */
@@ -1939,7 +1937,7 @@ bool __cdecl R_CreateGameWindow(GfxWindowParms *param_1,vidConfig_t *param_2)
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
   R_HW_InitCallbacks();
-  R_StoreWindowSettings(param_1);
+  R_StoreWindowSettings(wndParms);
   pGVar9 = RB_GetBackendCmdBufContext(&local_18);
   local_28.source = pGVar9->source;
   local_28.state = pGVar9->state;
@@ -1958,25 +1956,25 @@ bool __cdecl R_CreateGameWindow(GfxWindowParms *param_1,vidConfig_t *param_2)
   R_GPU_InitTimers();
   R_Cinematic_Init();
   Sys_ResumeWorkerThreads();
-  XVar10 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"material_ff_validation.bin",0);
-  if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"material_ff_validation.bin",0);
+  if (rawfile.physicsLibrary == (PhysicsLibrary *)0x0) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1444052c0);
     return true;
   }
-  uVar11 = Material_GenerateFFValidationHash();
-  iVar8 = DB_GetRawFileLen(XVar10.rawfile);
-  puVar12 = Mem_Virtual_Alloc((longlong)(iVar8 + 0xffff) & 0xffffffffffff0000,"StructLayout",
-                              TRACK_MISC);
-  if (puVar12 == (ulong64 *)0x0) {
+  uVar10 = Material_GenerateFFValidationHash();
+  iVar8 = DB_GetRawFileLen(rawfile.rawfile);
+  buf = Mem_Virtual_Alloc((longlong)(iVar8 + 0xffff) & 0xffffffffffff0000,"StructLayout",TRACK_MISC)
+  ;
+  if (buf == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x17a6,
                        ASSERT_TYPE_ASSERT,"(allocBuf)","%s");
   }
-  DB_GetRawBuffer(XVar10.rawfile,(char *)puVar12,iVar8);
-  if (uVar11 != *puVar12) {
+  DB_GetRawBuffer(rawfile.rawfile,(char *)buf,iVar8);
+  if (uVar10 != *buf) {
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x1444051e0);
   }
-  Mem_Virtual_Free(puVar12);
+  Mem_Virtual_Free(buf);
   return true;
 }
 
@@ -2002,12 +2000,12 @@ void __cdecl R_InitDevice(void)
 // global g_wndParms 147fff7fc HighGlobal float (4)
 // global g_wndParms 147fff800 HighGlobal int (4)
 
-void __cdecl R_InitGraphicsApi(vidConfig_t *param_1)
+void __cdecl R_InitGraphicsApi(vidConfig_t *vidConfigOut)
 
 {
   undefined8 uVar1;
   bool bVar2;
-  CoreWindow *pCVar3;
+  CoreWindow *object;
   undefined1 local_70 [16];
   ulong64 local_60;
   AgileState local_58;
@@ -2041,11 +2039,11 @@ void __cdecl R_InitGraphicsApi(vidConfig_t *param_1)
       local_70 = (undefined1  [16])0x0;
       local_60 = 0;
       local_58 = Unknown;
-      pCVar3 = Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(&g_wndParms.coreWindow);
+      object = Platform::Agile<Windows::UI::Core::CoreWindow,1>::Get(&g_wndParms.coreWindow);
       Platform::Agile<Windows::UI::Core::CoreWindow,1>::SetObject
-                ((Agile<Windows::UI::Core::CoreWindow,1> *)local_70,pCVar3);
-      if (pCVar3 != (CoreWindow *)0x0) {
-        (**(code **)(*(longlong *)pCVar3 + 0x10))(pCVar3);
+                ((Agile<Windows::UI::Core::CoreWindow,1> *)local_70,object);
+      if (object != (CoreWindow *)0x0) {
+        (**(code **)(*(longlong *)object + 0x10))(object);
       }
       Platform::Agile<Windows::UI::Core::CoreWindow,1>::Swap
                 ((Agile<Windows::UI::Core::CoreWindow,1> *)local_70,
@@ -2066,7 +2064,7 @@ void __cdecl R_InitGraphicsApi(vidConfig_t *param_1)
       local_14 = g_wndParms.sceneHeight;
       local_10 = g_wndParms.displayWidth;
       local_c = g_wndParms.displayHeight;
-      bVar2 = R_CreateGameWindow((GfxWindowParms *)local_48,param_1);
+      bVar2 = R_CreateGameWindow((GfxWindowParms *)local_48,vidConfigOut);
     } while (!bVar2);
   }
   Platform::Agile<Windows::UI::Core::CoreWindow,1>::Release
@@ -2141,16 +2139,16 @@ void __cdecl R_InitOnce(void)
 void __cdecl R_ShutdownStreams(void)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufContext *pGVar2;
+  GfxCmdBufState *state;
+  GfxCmdBufContext *pGVar1;
   GfxCmdBufContext local_18;
   
   if (g_dx.d3d12device != (ID3D12Device *)0x0) {
-    pGVar2 = RB_GetBackendCmdBufContext(&local_18);
-    pGVar1 = pGVar2->state;
-    if (*(longlong *)&pGVar1->field_0x550 != 0) {
+    pGVar1 = RB_GetBackendCmdBufContext(&local_18);
+    state = pGVar1->state;
+    if (*(longlong *)&state->field_0x550 != 0) {
       R_LockGfxImmediateContext();
-      R_ClearAllVertexBuffers(pGVar1);
+      R_ClearAllVertexBuffers(state);
       R_UnlockGfxImmediateContext();
     }
   }
@@ -2178,11 +2176,11 @@ void __cdecl R_ShutdownStreams(void)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_Shutdown(int param_1,int param_2)
+void __cdecl R_Shutdown(int destroyWindow,int isRestart)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufContext *pGVar2;
+  GfxCmdBufState *state;
+  GfxCmdBufContext *pGVar1;
   GfxCmdBufContext local_18;
   
   R_SyncRenderThread();
@@ -2194,19 +2192,19 @@ void __cdecl R_Shutdown(int param_1,int param_2)
   R_RT_DestroyAndClearGlobal(R_RENDERTARGET_RESOLVED_SCENE_1);
   if (r_glob.mainThreadHasOwnership != false) {
     if (g_dx.d3d12device != (ID3D12Device *)0x0) {
-      pGVar2 = RB_GetBackendCmdBufContext(&local_18);
-      pGVar1 = pGVar2->state;
-      if (*(longlong *)&pGVar1->field_0x550 != 0) {
+      pGVar1 = RB_GetBackendCmdBufContext(&local_18);
+      state = pGVar1->state;
+      if (*(longlong *)&state->field_0x550 != 0) {
         R_LockGfxImmediateContext();
-        R_ClearAllVertexBuffers(pGVar1);
+        R_ClearAllVertexBuffers(state);
         R_UnlockGfxImmediateContext();
       }
     }
     R_ShutdownDebug();
     R_ShutdownLightDefs();
-    R_ShutdownWorld(param_2,1);
+    R_ShutdownWorld(isRestart,1);
     CPUTimelineProfilerView_Shutdown();
-    if (param_1 != 0) {
+    if (destroyWindow != 0) {
       DB_BackendCallbacks_CancelAllAndFlush();
       R_ShutdownRenderCommands();
     }
@@ -2248,11 +2246,11 @@ void __cdecl R_Shutdown(int param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_BeginRegistration(vidConfig_t *param_1)
+void __cdecl R_BeginRegistration(vidConfig_t *vidConfigOut)
 
 {
   R_SyncRenderThread();
-  if (param_1 == (vidConfig_t *)0x0) {
+  if (vidConfigOut == (vidConfig_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x1f8c,
                        ASSERT_TYPE_ASSERT,"(vidConfigOut)","%s");
@@ -2278,7 +2276,7 @@ void __cdecl R_BeginRegistration(vidConfig_t *param_1)
   MatrixIdentity44(&rg.identityViewParms.inverseViewProjectionMatrix.m);
   R_WarnInit();
   R_InitFrontEndDvars();
-  R_InitGraphicsApi(param_1);
+  R_InitGraphicsApi(vidConfigOut);
   RB_RegisterBackendAssets();
   g_gpuFrameWait = 1;
   CPUTimelineProfilerView_Init();
@@ -2658,7 +2656,7 @@ void __cdecl R_LogGpuPipelineStats(void)
 
 // 1422D2440  R_GetSurfPosStats  (gfx_d3d/r_init.cpp:9035)
 
-void __cdecl R_GetSurfPosStats(uint *param_1)
+void __cdecl R_GetSurfPosStats(uint *stats)
 
 {
   undefined1 auVar1 [16];
@@ -2705,7 +2703,7 @@ void __cdecl R_GetSurfPosStats(uint *param_1)
   auVar1._12_4_ = auVar4._12_4_ + auVar3._12_4_;
   auVar4 = vpsrldq_avx(auVar1,4);
   iVar5 = auVar1._0_4_ + auVar4._0_4_;
-  *param_1 = (int)(iVar5 + (iVar5 >> 0x1f & 0x3fU)) >> 6;
+  *stats = (int)(iVar5 + (iVar5 >> 0x1f & 0x3fU)) >> 6;
   return;
 }
 
@@ -2713,16 +2711,16 @@ void __cdecl R_GetSurfPosStats(uint *param_1)
 // 1422D4810  R_SetGPUFrameWait  (gfx_d3d/r_init.cpp:9053)
 // global g_gpuFrameWait 152ad5224 HighGlobal int (4)
 
-void __cdecl R_SetGPUFrameWait(int param_1)
+void __cdecl R_SetGPUFrameWait(int gpuFrameWait)
 
 {
-  if (2 < (uint)param_1) {
+  if (2 < (uint)gpuFrameWait) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x235e,
                        ASSERT_TYPE_ASSERT,"( 0 ) <= ( gpuFrameWait ) && ( gpuFrameWait ) <= ( 2 )",
                        "gpuFrameWait not in [0, 2]\n\t%i not in [%i, %i]");
   }
-  g_gpuFrameWait = param_1;
+  g_gpuFrameWait = gpuFrameWait;
   return;
 }
 
@@ -2731,10 +2729,10 @@ void __cdecl R_SetGPUFrameWait(int param_1)
 // global s_gpuSyncStartMs 152ad5228 HighGlobal uint (4)
 // global s_gpuHung 152ad5209 HighGlobal bool (1)
 
-void __cdecl R_ResetGPUHangDetection(uint param_1)
+void __cdecl R_ResetGPUHangDetection(uint enterTime)
 
 {
-  s_gpuSyncStartMs = param_1;
+  s_gpuSyncStartMs = enterTime;
   s_gpuHung = false;
   return;
 }
@@ -2763,7 +2761,7 @@ bool __cdecl R_IsGPUHung(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_CheckForGPUHang(bool param_1)
+void __cdecl R_CheckForGPUHang(bool fromWorker)
 
 {
   bool bVar1;
@@ -2824,7 +2822,7 @@ void __cdecl R_CheckForGPUHang(bool param_1)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-bool __cdecl R_FinishGpuCatchup(bool param_1)
+bool __cdecl R_FinishGpuCatchup(bool fromWorker)
 
 {
   bool bVar1;
@@ -2875,7 +2873,7 @@ LAB_1422d216c:
 
 // 1422D21E0  R_FinishGpuCatchupWorker  (gfx_d3d/r_init.cpp:9192)
 
-bool __cdecl R_FinishGpuCatchupWorker(void *param_1)
+bool __cdecl R_FinishGpuCatchupWorker(void *__formal)
 
 {
   bool bVar1;
@@ -2887,14 +2885,14 @@ bool __cdecl R_FinishGpuCatchupWorker(void *param_1)
 
 // 1422D2070  R_FinishFrontendDelay  (gfx_d3d/r_init.cpp:9199)
 
-bool __cdecl R_FinishFrontendDelay(void *param_1)
+bool __cdecl R_FinishFrontendDelay(void *userData)
 
 {
   ulonglong uVar1;
   undefined8 in_RAX;
   
   uVar1 = rdtsc();
-  return *(ulonglong *)param_1 <=
+  return *(ulonglong *)userData <=
          (CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000);
 }
 
@@ -2918,7 +2916,7 @@ void __cdecl R_SyncGPURecordWakeBackend(void)
 
 // 1422D5280  R_SyncGPURecordBeginBackend  (gfx_d3d/r_init.cpp:9254)
 
-void __cdecl R_SyncGPURecordBeginBackend(uint param_1)
+void __cdecl R_SyncGPURecordBeginBackend(uint frame)
 
 {
   ulong64 uVar1;
@@ -2929,7 +2927,7 @@ void __cdecl R_SyncGPURecordBeginBackend(uint param_1)
   uVar4 = 0;
   puVar2 = s_syncGpu.frontendFrame;
   do {
-    if (*puVar2 == param_1) break;
+    if (*puVar2 == frame) break;
     uVar3 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
     puVar2 = puVar2 + 1;
@@ -2952,7 +2950,7 @@ void __cdecl R_SyncGPURecordBeginBackend(uint param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-R_SyncGPURecordFrameStatistics(uint param_1,uint param_2,_DXGIX_FRAME_STATISTICS *param_3)
+R_SyncGPURecordFrameStatistics(uint currFrame,uint frameCount,_DXGIX_FRAME_STATISTICS *statistics)
 
 {
   bool bVar1;
@@ -2962,14 +2960,14 @@ R_SyncGPURecordFrameStatistics(uint param_1,uint param_2,_DXGIX_FRAME_STATISTICS
   double dVar5;
   
   uVar4 = 0;
-  if (param_2 != 0) {
-    puVar2 = &param_3->VSyncCount;
+  if (frameCount != 0) {
+    puVar2 = &statistics->VSyncCount;
     do {
       if (*puVar2 != 0) {
-        if (uVar4 < param_2) {
+        if (uVar4 < frameCount) {
           bVar1 = false;
           if ((s_syncGpu.prevVsyncCount != 0) &&
-             (bVar1 = false, s_syncGpu.prevVsyncCount + 1 < param_3[uVar4].VSyncCount)) {
+             (bVar1 = false, s_syncGpu.prevVsyncCount + 1 < statistics[uVar4].VSyncCount)) {
             bVar1 = true;
           }
           if (!bVar1) {
@@ -2979,29 +2977,29 @@ R_SyncGPURecordFrameStatistics(uint param_1,uint param_2,_DXGIX_FRAME_STATISTICS
                (dVar5 = dVar5 - 9.223372036854776e+18, dVar5 < 9.223372036854776e+18)) {
               lVar3 = -0x8000000000000000;
             }
-            if (param_3[uVar4].CPUTimeFlip - param_3[uVar4].CPUTimeFrameComplete <
+            if (statistics[uVar4].CPUTimeFlip - statistics[uVar4].CPUTimeFrameComplete <
                 (ulonglong)((longlong)dVar5 + lVar3)) {
               bVar1 = true;
             }
           }
-          s_syncGpu.prevVsyncCount = param_3[uVar4].VSyncCount;
+          s_syncGpu.prevVsyncCount = statistics[uVar4].VSyncCount;
           Sys_EnterCriticalSection(CRITSECT_RECORD_SYNC_GPU);
-          s_syncGpu.queueFlipTime = param_3[uVar4].CPUTimeFrameComplete;
-          s_syncGpu.flipTime = param_3[uVar4].CPUTimeFlip;
+          s_syncGpu.queueFlipTime = statistics[uVar4].CPUTimeFrameComplete;
+          s_syncGpu.flipTime = statistics[uVar4].CPUTimeFlip;
           if (bVar1) {
-            s_syncGpu.longFrame = param_1;
+            s_syncGpu.longFrame = currFrame;
           }
-          s_syncGpu.queueFlipFrame = param_1;
-          s_syncGpu.flipFrame = param_1;
+          s_syncGpu.queueFlipFrame = currFrame;
+          s_syncGpu.flipFrame = currFrame;
           Sys_LeaveCriticalSection(CRITSECT_RECORD_SYNC_GPU);
           return;
         }
         break;
       }
-      param_1 = param_1 - 1;
+      currFrame = currFrame - 1;
       uVar4 = uVar4 + 1;
       puVar2 = puVar2 + 0xf;
-    } while (uVar4 < param_2);
+    } while (uVar4 < frameCount);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x246d,
@@ -3075,19 +3073,19 @@ void __cdecl R_SyncGpu(void)
   longlong lVar9;
   dvar_t *pdVar10;
   dvar_t *extraout_RAX_00;
-  char *pcVar11;
+  char *str;
   uint extraout_var_00;
-  ulong64 uVar12;
-  uint uVar13;
-  uint *puVar14;
+  ulong64 uVar11;
+  uint uVar12;
+  uint *puVar13;
+  dvar_t *pdVar14;
   dvar_t *pdVar15;
   dvar_t *pdVar16;
-  dvar_t *pdVar17;
-  ulonglong uVar18;
-  dvar_t *pdVar19;
+  ulonglong uVar17;
+  dvar_t *pdVar18;
+  double dVar19;
   double dVar20;
   double dVar21;
-  double dVar22;
   dvar_t *local_res8;
   
   bVar5 = Sys_IsMainThread();
@@ -3150,89 +3148,89 @@ void __cdecl R_SyncGpu(void)
   LOCK();
   g_prof2_begin_count[0x26] = g_prof2_begin_count[0x26] + -1;
   UNLOCK();
-  dVar20 = (double)g_maxFpsWaitTime / msecPerRawTimerTick;
+  dVar19 = (double)g_maxFpsWaitTime / msecPerRawTimerTick;
   lVar8 = 0;
-  dVar22 = 9.223372036854776e+18;
-  if ((9.223372036854776e+18 <= dVar20) &&
-     (dVar20 = dVar20 - 9.223372036854776e+18, dVar20 < 9.223372036854776e+18)) {
+  dVar21 = 9.223372036854776e+18;
+  if ((9.223372036854776e+18 <= dVar19) &&
+     (dVar19 = dVar19 - 9.223372036854776e+18, dVar19 < 9.223372036854776e+18)) {
     lVar8 = -0x8000000000000000;
   }
-  pdVar16 = (dvar_t *)
-            ((longlong)dVar20 + lVar8 +
+  pdVar15 = (dvar_t *)
+            ((longlong)dVar19 + lVar8 +
             (CONCAT44(extraout_var,(int)uVar1) | uVar1 & 0xffffffff00000000));
   pdVar10 = r_delayForSlop;
   if (((r_delayForSlop->current).enabled != false) &&
      (pdVar10 = r_vsync, (r_vsync->current).enabled != false)) {
     Sys_EnterCriticalSection(CRITSECT_RECORD_SYNC_GPU);
-    uVar13 = s_syncGpu.longFrame;
+    uVar12 = s_syncGpu.longFrame;
     uVar4 = s_syncGpu.flipFrame;
     uVar3 = s_syncGpu.flipTime;
     uVar2 = s_syncGpu.queueFlipFrame;
-    uVar12 = s_syncGpu.queueFlipTime;
+    uVar11 = s_syncGpu.queueFlipTime;
     Sys_LeaveCriticalSection(CRITSECT_RECORD_SYNC_GPU);
     pdVar10 = extraout_RAX;
     if ((uVar2 != 0) && ((uVar4 != 0 && (uVar2 < rg.frontEndFrameCount)))) {
       pdVar10 = (dvar_t *)0x0;
-      pdVar17 = (dvar_t *)0x0;
-      if ((r_longFrameBackoff->current).integer + uVar13 <= rg.frontEndFrameCount) {
-        puVar14 = s_syncGpu.frontendFrame;
-        pdVar15 = pdVar17;
+      pdVar16 = (dvar_t *)0x0;
+      if ((r_longFrameBackoff->current).integer + uVar12 <= rg.frontEndFrameCount) {
+        puVar13 = s_syncGpu.frontendFrame;
+        pdVar14 = pdVar16;
         do {
           pdVar10 = (dvar_t *)0x0;
-          if (*puVar14 == uVar2) break;
-          uVar13 = (int)pdVar15 + 1;
-          pdVar15 = (dvar_t *)(ulonglong)uVar13;
-          puVar14 = puVar14 + 1;
-        } while (uVar13 < 4);
-        if ((int)pdVar15 != 4) {
-          pdVar19 = pdVar17;
-          if ((s_syncGpu.wakeBackendTime[(longlong)pdVar15] <
-               s_syncGpu.beginBackendTime[(longlong)pdVar15]) &&
-             (s_syncGpu.endDelayTime[(longlong)pdVar15] <
-              s_syncGpu.wakeBackendTime[(longlong)pdVar15])) {
-            pdVar19 = (dvar_t *)
-                      (s_syncGpu.beginBackendTime[(longlong)pdVar15] -
-                      s_syncGpu.wakeBackendTime[(longlong)pdVar15]);
+          if (*puVar13 == uVar2) break;
+          uVar12 = (int)pdVar14 + 1;
+          pdVar14 = (dvar_t *)(ulonglong)uVar12;
+          puVar13 = puVar13 + 1;
+        } while (uVar12 < 4);
+        if ((int)pdVar14 != 4) {
+          pdVar18 = pdVar16;
+          if ((s_syncGpu.wakeBackendTime[(longlong)pdVar14] <
+               s_syncGpu.beginBackendTime[(longlong)pdVar14]) &&
+             (s_syncGpu.endDelayTime[(longlong)pdVar14] <
+              s_syncGpu.wakeBackendTime[(longlong)pdVar14])) {
+            pdVar18 = (dvar_t *)
+                      (s_syncGpu.beginBackendTime[(longlong)pdVar14] -
+                      s_syncGpu.wakeBackendTime[(longlong)pdVar14]);
           }
-          pdVar10 = (dvar_t *)((longlong)&pdVar19->name + s_syncGpu.endDelayTime[(longlong)pdVar15])
+          pdVar10 = (dvar_t *)((longlong)&pdVar18->name + s_syncGpu.endDelayTime[(longlong)pdVar14])
           ;
-          if (pdVar10 <= uVar12) {
-            pdVar19 = (dvar_t *)
-                      ((uVar12 - s_syncGpu.endDelayTime[(longlong)pdVar15]) - (longlong)pdVar19);
-            dVar20 = (double)(r_longWorkFrames->current).unsignedInt *
+          if (pdVar10 <= uVar11) {
+            pdVar18 = (dvar_t *)
+                      ((uVar11 - s_syncGpu.endDelayTime[(longlong)pdVar14]) - (longlong)pdVar18);
+            dVar19 = (double)(r_longWorkFrames->current).unsignedInt *
                      (1000000.0 / (double)vidConfig.displayFrequency) * (1.0 / usecPerRawTimerTick);
             lVar8 = 0;
-            if ((dVar22 <= dVar20) && (dVar20 = dVar20 - dVar22, dVar20 < dVar22)) {
+            if ((dVar21 <= dVar19) && (dVar19 = dVar19 - dVar21, dVar19 < dVar21)) {
               lVar8 = -0x8000000000000000;
             }
-            pdVar10 = (dvar_t *)((longlong)dVar20 + lVar8);
-            if (pdVar19 <= pdVar10) {
-              dVar20 = (double)(rg.frontEndFrameCount - uVar4) *
+            pdVar10 = (dvar_t *)((longlong)dVar19 + lVar8);
+            if (pdVar18 <= pdVar10) {
+              dVar19 = (double)(rg.frontEndFrameCount - uVar4) *
                        (1000000.0 / (double)vidConfig.displayFrequency) *
                        (1.0 / usecPerRawTimerTick);
               lVar8 = 0;
-              if ((dVar22 <= dVar20) && (dVar20 = dVar20 - dVar22, dVar20 < dVar22)) {
+              if ((dVar21 <= dVar19) && (dVar19 = dVar19 - dVar21, dVar19 < dVar21)) {
                 lVar8 = -0x8000000000000000;
               }
-              pdVar15 = (dvar_t *)((longlong)dVar20 + lVar8 + uVar3);
-              dVar20 = (double)(r_slopTarget->current).value * (1.0 / msecPerRawTimerTick);
+              pdVar14 = (dvar_t *)((longlong)dVar19 + lVar8 + uVar3);
+              dVar19 = (double)(r_slopTarget->current).value * (1.0 / msecPerRawTimerTick);
               lVar8 = 0;
-              if ((dVar22 <= dVar20) && (dVar20 = dVar20 - dVar22, dVar20 < dVar22)) {
+              if ((dVar21 <= dVar19) && (dVar19 = dVar19 - dVar21, dVar19 < dVar21)) {
                 lVar8 = -0x8000000000000000;
               }
-              pdVar10 = (dvar_t *)((longlong)&pdVar19->name + (longlong)dVar20 + lVar8);
-              if (pdVar10 <= pdVar15) {
-                dVar21 = (double)(r_slopDelayReduction->current).value * (1.0 / msecPerRawTimerTick)
+              pdVar10 = (dvar_t *)((longlong)&pdVar18->name + (longlong)dVar19 + lVar8);
+              if (pdVar10 <= pdVar14) {
+                dVar20 = (double)(r_slopDelayReduction->current).value * (1.0 / msecPerRawTimerTick)
                 ;
                 lVar9 = 0;
-                if ((dVar22 <= dVar21) && (dVar21 = dVar21 - dVar22, dVar21 < dVar22)) {
+                if ((dVar21 <= dVar20) && (dVar20 = dVar20 - dVar21, dVar20 < dVar21)) {
                   lVar9 = -0x8000000000000000;
                 }
                 pdVar10 = (dvar_t *)
-                          ((longlong)pdVar15 + (-(longlong)pdVar19 - ((longlong)dVar20 + lVar8)));
-                pdVar15 = (dvar_t *)((longlong)pdVar10 - ((longlong)dVar21 + lVar9));
-                if (pdVar10 < (dvar_t *)((longlong)dVar21 + lVar9)) {
-                  pdVar15 = pdVar17;
+                          ((longlong)pdVar14 + (-(longlong)pdVar18 - ((longlong)dVar19 + lVar8)));
+                pdVar14 = (dvar_t *)((longlong)pdVar10 - ((longlong)dVar20 + lVar9));
+                if (pdVar10 < (dvar_t *)((longlong)dVar20 + lVar9)) {
+                  pdVar14 = pdVar16;
                 }
                 goto LAB_1422d5afc;
               }
@@ -3242,11 +3240,11 @@ void __cdecl R_SyncGpu(void)
       }
     }
   }
-  pdVar15 = (dvar_t *)0x0;
+  pdVar14 = (dvar_t *)0x0;
 LAB_1422d5afc:
-  local_res8 = pdVar16;
-  if (pdVar16 < pdVar15) {
-    local_res8 = pdVar15;
+  local_res8 = pdVar15;
+  if (pdVar15 < pdVar14) {
+    local_res8 = pdVar14;
   }
   g_maxFpsWaitTime = 0;
   if (scene.updateSound != false) {
@@ -3274,8 +3272,8 @@ LAB_1422d5afc:
     LOCK();
     g_prof2_begin_count[0x27] = g_prof2_begin_count[0x27] + 1;
     UNLOCK();
-    pcVar11 = va("wait frontend delay: %.3f ms");
-    Sys_ProfBeginNamedEvent(0xff404040,pcVar11);
+    str = va("wait frontend delay: %.3f ms");
+    Sys_ProfBeginNamedEvent(0xff404040,str);
     Sys_ProcessWorkerCmdsWithTimeout(R_FinishFrontendDelay,&local_res8);
     Sys_ProfEndNamedEvent();
     Profile2_UpdateEntry(0x27);
@@ -3285,11 +3283,11 @@ LAB_1422d5afc:
     Profile_EndInternal((double *)0x0);
     pdVar10 = (dvar_t *)((ulonglong)extraout_var_00 << 0x20);
   }
-  uVar18 = (ulonglong)s_syncGpu.frontendIndex;
+  uVar17 = (ulonglong)s_syncGpu.frontendIndex;
   uVar1 = rdtsc();
-  s_syncGpu.endDelayTime[uVar18] =
+  s_syncGpu.endDelayTime[uVar17] =
        CONCAT44((int)((ulonglong)pdVar10 >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000;
-  s_syncGpu.frontendFrame[uVar18] = rg.frontEndFrameCount;
+  s_syncGpu.frontendFrame[uVar17] = rg.frontEndFrameCount;
   Profile_EndCSV(9);
   Profile2_UpdateEntry(0x25);
   LOCK();
@@ -3297,8 +3295,8 @@ LAB_1422d5afc:
   UNLOCK();
   bVar5 = Sys_IsMainThread();
   if (bVar5) {
-    uVar12 = Sys_Microseconds();
-    CG_Draw_AddFrontendSyncFrameTimeUSec(uVar12 - uVar7);
+    uVar11 = Sys_Microseconds();
+    CG_Draw_AddFrontendSyncFrameTimeUSec(uVar11 - uVar7);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -3421,12 +3419,12 @@ void __cdecl R_RegisterRenderFrame(void)
 
 // 1422D5F90  R_UpdateTeamColors  (gfx_d3d/r_init.cpp:9680)
 
-void __cdecl R_UpdateTeamColors(vec4_t *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl R_UpdateTeamColors(vec4_t *colorMyTeam,vec4_t *colorEnemyTeam,vec4_t *colorMyParty)
 
 {
-  Byte4PackRgba(param_1,rg.colorMyTeam.array);
-  Byte4PackRgba(param_2,rg.colorEnemyTeam.array);
-  Byte4PackRgba(param_3,rg.colorMyParty.array);
+  Byte4PackRgba(colorMyTeam,rg.colorMyTeam.array);
+  Byte4PackRgba(colorEnemyTeam,rg.colorEnemyTeam.array);
+  Byte4PackRgba(colorMyParty,rg.colorMyParty.array);
   return;
 }
 
@@ -3439,18 +3437,18 @@ void __cdecl R_UpdateTeamColors(vec4_t *param_1,vec4_t *param_2,vec4_t *param_3)
 // global gfxCfg unique:00023c01 HighGlobal undefined1 (1)
 // global gfxCfg unique:00023c02 HighGlobal ushort (2)
 
-void __cdecl R_ConfigureRenderer(GfxConfiguration *param_1)
+void __cdecl R_ConfigureRenderer(GfxConfiguration *config)
 
 {
   undefined3 uVar1;
   undefined4 uVar2;
   
-  if (param_1 == (GfxConfiguration *)0x0) {
+  if (config == (GfxConfiguration *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x5a7,
                        ASSERT_TYPE_ASSERT,"(config)","%s");
   }
-  if (1 < param_1->maxClientViews - 1) {
+  if (1 < config->maxClientViews - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x5a8,
                        ASSERT_TYPE_ASSERT,
@@ -3458,25 +3456,25 @@ void __cdecl R_ConfigureRenderer(GfxConfiguration *param_1)
                        "config->maxClientViews not in [1, GFX_MAX_CLIENT_VIEWS]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_1->critSectCount != 0x74) {
+  if (config->critSectCount != 0x74) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_init.cpp",0x5aa,
                        ASSERT_TYPE_ASSERT,"(config->critSectCount == CRITSECT_COUNT)",
                        "%s\n\t%d != %d");
   }
-  uVar1 = *(undefined3 *)&param_1->field_0x1;
-  uVar2 = param_1->maxClientViews;
+  uVar1 = *(undefined3 *)&config->field_0x1;
+  uVar2 = config->maxClientViews;
   gfxCfg.maxClientViews = uVar2;
   gfxCfg._1_3_ = uVar1;
-  gfxCfg.maxClientRenderViews = param_1->maxClientRenderViews;
-  gfxCfg.entCount = param_1->entCount;
-  gfxCfg.entnumNone = param_1->entnumNone;
-  gfxCfg.entnumOrdinaryEnd = param_1->entnumOrdinaryEnd;
-  gfxCfg.threadContextCount = param_1->threadContextCount;
-  gfxCfg.critSectCount = param_1->critSectCount;
-  gfxCfg.defaultFullscreen = param_1->defaultFullscreen;
-  gfxCfg._33_1_ = param_1->field_0x21;
-  gfxCfg.defaultFullscreenFlags = param_1->defaultFullscreenFlags;
+  gfxCfg.maxClientRenderViews = config->maxClientRenderViews;
+  gfxCfg.entCount = config->entCount;
+  gfxCfg.entnumNone = config->entnumNone;
+  gfxCfg.entnumOrdinaryEnd = config->entnumOrdinaryEnd;
+  gfxCfg.threadContextCount = config->threadContextCount;
+  gfxCfg.critSectCount = config->critSectCount;
+  gfxCfg.defaultFullscreen = config->defaultFullscreen;
+  gfxCfg._33_1_ = config->field_0x21;
+  gfxCfg.defaultFullscreenFlags = config->defaultFullscreenFlags;
   gfxCfg.inited = true;
   R_RegisterDvars();
   R_InitRenderCommands();
@@ -3508,7 +3506,7 @@ void __cdecl R_ConfigureRenderer(GfxConfiguration *param_1)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __cdecl R_ComErrorCleanup(int param_1)
+void __cdecl R_ComErrorCleanup(int force)
 
 {
   bool bVar1;
@@ -3520,7 +3518,7 @@ void __cdecl R_ComErrorCleanup(int param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   CG_HudLighting_ComErrorCleanup();
-  if ((param_1 != 0) ||
+  if ((force != 0) ||
      ((frontEndDataOut != (GfxBackEndData *)0x0 && (frontEndDataOut->abortReady != 0)))) {
     R_AbortRenderCommands();
     R_SyncRenderThread();
@@ -3613,13 +3611,13 @@ bool __cdecl R_SupportsFullscreenExclusiveMode(void)
 
 // 1422D4040  R_NotifyZoneUnload  (gfx_d3d/r_init.cpp:9988)
 
-void __cdecl R_NotifyZoneUnload(XZoneHandleUnique param_1)
+void __cdecl R_NotifyZoneUnload(XZoneHandleUnique zone)
 
 {
   XZoneHandleUnique_u_0 local_res8 [8];
   
-  local_res8[0] = param_1.field0_0x0;
-  R_RemoveZoneLightmapsFromAtlas(param_1);
+  local_res8[0] = zone.field0_0x0;
+  R_RemoveZoneLightmapsFromAtlas(zone);
   R_RemoveZoneLightGridVolumesFromAtlas((XZoneHandleUnique)local_res8[0]._s_0);
   R_CompressedSunShadow_StreamOut((XZoneHandleUnique *)&local_res8[0]._s_0);
   return;

@@ -34,13 +34,13 @@ xbox::services::achievements::achievements_result::achievements_result(achieveme
 
 void __thiscall
 xbox::services::achievements::achievements_result::_Init_next_page_info
-          (achievements_result *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,
-          weak_ptr<xbox::services::xbox_live_context_impl> *param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5,
-          vector<unsigned_int,std::allocator<unsigned_int>_> *param_6,achievement_type param_7,
-          bool param_8,achievement_order_by param_9)
+          (achievements_result *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,
+          weak_ptr<xbox::services::xbox_live_context_impl> *xboxLiveContextImpl,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          vector<unsigned_int,std::allocator<unsigned_int>_> *titleIds,achievement_type type,
+          bool unlockedOnly,achievement_order_by orderBy)
 
 {
   longlong *plVar1;
@@ -55,13 +55,13 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
   undefined8 uVar8;
   longlong lVar9;
   void *pvVar10;
-  ulonglong uVar11;
-  ulong64 uVar12;
+  ulonglong size;
+  ulong64 size_00;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&userContext->field_0x8;
+  uVar5 = *(undefined8 *)userContext;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_userContext = uVar5;
   plVar6 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar4;
@@ -83,10 +83,10 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)param_2;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  uVar5 = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = uVar5;
   plVar6 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar4;
@@ -108,10 +108,10 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)param_3;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&appConfig->field_0x8;
+  uVar5 = *(undefined8 *)appConfig;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = uVar5;
   plVar6 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar4;
@@ -133,10 +133,10 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_4->field_0x8;
-  uVar5 = *(undefined8 *)param_4;
-  *(undefined8 *)param_4 = 0;
-  *(undefined8 *)&param_4->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&xboxLiveContextImpl->field_0x8;
+  uVar5 = *(undefined8 *)xboxLiveContextImpl;
+  *(undefined8 *)xboxLiveContextImpl = 0;
+  *(undefined8 *)&xboxLiveContextImpl->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextImpl = uVar5;
   plVar6 = *(longlong **)&(this->m_xboxLiveContextImpl).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextImpl).field_0x8 = uVar4;
@@ -151,34 +151,34 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
     }
   }
   this_00 = &this->m_xboxUserId;
-  if (this_00 != param_5) {
+  if (this_00 != xboxUserId) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (this_00);
-    uVar4 = *(undefined8 *)&param_5->field_0x8;
-    uVar5 = *(undefined8 *)&param_5->field_0x10;
-    uVar8 = *(undefined8 *)&param_5->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_5;
+    uVar4 = *(undefined8 *)&xboxUserId->field_0x8;
+    uVar5 = *(undefined8 *)&xboxUserId->field_0x10;
+    uVar8 = *(undefined8 *)&xboxUserId->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)xboxUserId;
     *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar4;
     *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar5;
     *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar8;
-    *(undefined8 *)&param_5->field_0x18 = 7;
-    *(undefined8 *)&param_5->field_0x10 = 0;
-    *(undefined2 *)param_5 = 0;
+    *(undefined8 *)&xboxUserId->field_0x18 = 7;
+    *(undefined8 *)&xboxUserId->field_0x10 = 0;
+    *(undefined2 *)xboxUserId = 0;
   }
   this_01 = &this->m_titleIds;
-  if (this_01 != param_6) {
+  if (this_01 != titleIds) {
     std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Tidy(this_01);
-    *(undefined8 *)this_01 = *(undefined8 *)param_6;
-    *(undefined8 *)&(this->m_titleIds).field_0x8 = *(undefined8 *)&param_6->field_0x8;
-    *(undefined8 *)&(this->m_titleIds).field_0x10 = *(undefined8 *)&param_6->field_0x10;
-    *(undefined8 *)param_6 = 0;
-    *(undefined8 *)&param_6->field_0x8 = 0;
-    *(undefined8 *)&param_6->field_0x10 = 0;
+    *(undefined8 *)this_01 = *(undefined8 *)titleIds;
+    *(undefined8 *)&(this->m_titleIds).field_0x8 = *(undefined8 *)&titleIds->field_0x8;
+    *(undefined8 *)&(this->m_titleIds).field_0x10 = *(undefined8 *)&titleIds->field_0x10;
+    *(undefined8 *)titleIds = 0;
+    *(undefined8 *)&titleIds->field_0x8 = 0;
+    *(undefined8 *)&titleIds->field_0x10 = 0;
   }
-  this->m_achievementType = param_7;
-  this->m_unlockedOnly = param_8;
-  this->m_orderBy = param_9;
-  plVar6 = *(longlong **)&param_1->field_0x8;
+  this->m_achievementType = type;
+  this->m_unlockedOnly = unlockedOnly;
+  this->m_orderBy = orderBy;
+  plVar6 = *(longlong **)&userContext->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -197,7 +197,7 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_2->field_0x8;
+  plVar6 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -216,7 +216,7 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_3->field_0x8;
+  plVar6 = *(longlong **)&appConfig->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -235,7 +235,7 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_4->field_0x8;
+  plVar6 = *(longlong **)&xboxLiveContextImpl->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     piVar2 = (int *)((longlong)plVar6 + 0xc);
@@ -246,38 +246,38 @@ xbox::services::achievements::achievements_result::_Init_next_page_info
       (**(code **)(*plVar6 + 8))();
     }
   }
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    pvVar7 = *(void **)param_5;
-    lVar9 = *(ulonglong *)&param_5->field_0x18 * 2;
-    uVar11 = lVar9 + 2;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    pvVar7 = *(void **)xboxUserId;
+    lVar9 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
+    size = lVar9 + 2;
     pvVar10 = pvVar7;
-    if (0xfff < uVar11) {
+    if (0xfff < size) {
       pvVar10 = *(void **)((longlong)pvVar7 + -8);
-      uVar11 = lVar9 + 0x29;
+      size = lVar9 + 0x29;
       if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar10))) goto LAB_143411581;
     }
-    ::operator_delete(pvVar10,uVar11);
+    ::operator_delete(pvVar10,size);
   }
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
-  pvVar7 = *(void **)param_6;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  pvVar7 = *(void **)titleIds;
   if (pvVar7 != (void *)0x0) {
-    uVar12 = *(longlong *)&param_6->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffffc;
+    size_00 = *(longlong *)&titleIds->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffffc;
     pvVar10 = pvVar7;
-    if (0xfff < uVar12) {
+    if (0xfff < size_00) {
       pvVar10 = *(void **)((longlong)pvVar7 + -8);
-      uVar12 = uVar12 + 0x27;
+      size_00 = size_00 + 0x27;
       if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar10))) {
 LAB_143411581:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar12);
-    *(undefined8 *)param_6 = 0;
-    *(undefined8 *)&param_6->field_0x8 = 0;
-    *(undefined8 *)&param_6->field_0x10 = 0;
+    ::operator_delete(pvVar10,size_00);
+    *(undefined8 *)titleIds = 0;
+    *(undefined8 *)&titleIds->field_0x8 = 0;
+    *(undefined8 *)&titleIds->field_0x10 = 0;
   }
   return;
 }
@@ -324,8 +324,8 @@ xbox::services::achievements::achievements_result::get_next
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
   xbox_live_result<xbox::services::achievements::achievements_result> *pxVar7;
   achievement_service *this_00;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStackY_388 [32];
   task<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>_>
   *local_338;
@@ -425,17 +425,17 @@ xbox::services::achievements::achievements_result::get_next
               (__return_storage_ptr__,pxVar7,(task_options *)local_2d8);
     Concurrency::task_options::~task_options((task_options *)local_2d8);
     if (0xf < uStack_40) {
-      uVar9 = uStack_40 + 1;
-      pvVar8 = local_58;
-      if (0xfff < uVar9) {
-        uVar9 = uStack_40 + 0x28;
-        pvVar8 = *(void **)((longlong)local_58 + -8);
-        if (0x1f < (ulonglong)((longlong)local_58 + (-8 - (longlong)pvVar8))) {
+      size = uStack_40 + 1;
+      ptr = local_58;
+      if (0xfff < size) {
+        size = uStack_40 + 0x28;
+        ptr = *(void **)((longlong)local_58 + -8);
+        if (0x1f < (ulonglong)((longlong)local_58 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(ptr,size);
     }
     uStack_48 = 0;
     uStack_40 = 0xf;
@@ -859,13 +859,13 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
   value_type vVar2;
   int iVar3;
   array *paVar4;
-  xbox_live_result<xbox::services::achievements::achievement> *pxVar5;
-  void *pvVar6;
-  ulong64 uVar7;
-  value *pvVar8;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
-  achievement *paVar10;
-  achievement *this;
+  xbox_live_result<xbox::services::achievements::achievement> *__that;
+  void *pvVar5;
+  ulong64 uVar6;
+  value *pvVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
+  achievement *paVar9;
+  achievement *_Whereptr;
   undefined1 auStack_468 [32];
   bool local_448;
   value local_438;
@@ -890,16 +890,16 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      param_2,(error_code *)param_3,SUB81(param_4,0));
   local_430 = (undefined1  [16])0x0;
-  paVar10 = (achievement *)0x0;
+  paVar9 = (achievement *)0x0;
   local_420 = (achievement *)0x0;
   vVar2 = web::json::value::type(&local_438);
   if ((vVar2 == Array) && (param_4->_Myval == 0)) {
     paVar4 = web::json::value::as_array(&local_438);
-    pvVar8 = *(value **)&paVar4->m_elements;
-    this = (achievement *)local_430._8_8_;
-    if (pvVar8 != *(value **)&(paVar4->m_elements).field_0x8) {
+    pvVar7 = *(value **)&paVar4->m_elements;
+    _Whereptr = (achievement *)local_430._8_8_;
+    if (pvVar7 != *(value **)&(paVar4->m_elements).field_0x8) {
       do {
-        pxVar5 = (*param_1)(&local_228,pvVar8);
+        __that = (*param_1)(&local_228,pvVar7);
         achievements::achievement::achievement((achievement *)local_3f8);
         local_3f8._408_8_ = local_3f8._408_8_ & 0xffffffff00000000;
         iVar3 = std::_Execute_once((once_flag *)
@@ -918,36 +918,36 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
         local_250._16_8_ = 0;
         local_250._24_8_ = 0xf;
         local_250._0_8_ = local_250._0_8_ & 0xffffffffffffff00;
-        if ((xbox_live_result<xbox::services::achievements::achievement> *)local_3f8 != pxVar5) {
-          achievements::achievement::operator=((achievement *)local_3f8,&pxVar5->m_payload);
-          local_3f8._408_8_ = *(undefined8 *)&pxVar5->m_errorCode;
-          local_3f8._416_8_ = (pxVar5->m_errorCode)._Mycat;
-          pbVar9 = &pxVar5->m_errorMessage;
-          if (&local_250 != pbVar9) {
+        if ((xbox_live_result<xbox::services::achievements::achievement> *)local_3f8 != __that) {
+          achievements::achievement::operator=((achievement *)local_3f8,&__that->m_payload);
+          local_3f8._408_8_ = *(undefined8 *)&__that->m_errorCode;
+          local_3f8._416_8_ = (__that->m_errorCode)._Mycat;
+          pbVar8 = &__that->m_errorMessage;
+          if (&local_250 != pbVar8) {
             std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                       (&local_250);
-            local_250._0_8_ = *(undefined8 *)pbVar9;
-            local_250._8_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x8;
-            local_250._16_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x10;
-            local_250._24_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x18;
-            *(undefined8 *)&(pxVar5->m_errorMessage).field_0x10 = 0;
-            *(undefined8 *)&(pxVar5->m_errorMessage).field_0x18 = 0xf;
-            *(undefined1 *)pbVar9 = 0;
+            local_250._0_8_ = *(undefined8 *)pbVar8;
+            local_250._8_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x8;
+            local_250._16_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x10;
+            local_250._24_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x18;
+            *(undefined8 *)&(__that->m_errorMessage).field_0x10 = 0;
+            *(undefined8 *)&(__that->m_errorMessage).field_0x18 = 0xf;
+            *(undefined1 *)pbVar8 = 0;
           }
         }
         if (0xf < (ulonglong)local_228.m_errorMessage._24_8_) {
-          uVar7 = local_228.m_errorMessage._24_8_ + 1;
+          uVar6 = local_228.m_errorMessage._24_8_ + 1;
           pvVar1 = (void *)CONCAT71(local_228.m_errorMessage._1_7_,local_228.m_errorMessage._0_1_);
-          pvVar6 = pvVar1;
-          if (0xfff < uVar7) {
-            uVar7 = local_228.m_errorMessage._24_8_ + 0x28;
-            pvVar6 = *(void **)((longlong)pvVar1 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+          pvVar5 = pvVar1;
+          if (0xfff < uVar6) {
+            uVar6 = local_228.m_errorMessage._24_8_ + 0x28;
+            pvVar5 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar6,uVar7);
+          ::operator_delete(pvVar5,uVar6);
         }
         local_228.m_errorMessage._16_8_ = 0;
         local_228.m_errorMessage._24_8_ = 0xf;
@@ -957,44 +957,44 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
           *(undefined8 *)param_4 = local_3f8._408_8_;
           param_4->_Mycat = (error_category *)local_3f8._416_8_;
         }
-        if (paVar10 == this) {
+        if (paVar9 == _Whereptr) {
           std::
           vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
           ::_Emplace_reallocate<xbox::services::achievements::achievement_const_&>
                     ((vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
-                      *)local_430,this,(achievement *)local_3f8);
-          this = (achievement *)local_430._8_8_;
-          paVar10 = local_420;
+                      *)local_430,_Whereptr,(achievement *)local_3f8);
+          _Whereptr = (achievement *)local_430._8_8_;
+          paVar9 = local_420;
         }
         else {
-          achievements::achievement::achievement(this,(achievement *)local_3f8);
-          local_430._8_8_ = this + 1;
-          this = this + 1;
+          achievements::achievement::achievement(_Whereptr,(achievement *)local_3f8);
+          local_430._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_250._24_8_) {
-          uVar7 = local_250._24_8_ + 1;
-          pvVar6 = (void *)local_250._0_8_;
-          if (0xfff < uVar7) {
-            uVar7 = local_250._24_8_ + 0x28;
-            pvVar6 = *(void **)(local_250._0_8_ + -8);
-            if (0x1f < (ulonglong)(local_250._0_8_ + (-8 - (longlong)pvVar6))) {
+          uVar6 = local_250._24_8_ + 1;
+          pvVar5 = (void *)local_250._0_8_;
+          if (0xfff < uVar6) {
+            uVar6 = local_250._24_8_ + 0x28;
+            pvVar5 = *(void **)(local_250._0_8_ + -8);
+            if (0x1f < (ulonglong)(local_250._0_8_ + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar6,uVar7);
+          ::operator_delete(pvVar5,uVar6);
         }
         local_250._16_8_ = 0;
         local_250._24_8_ = 0xf;
         local_250._0_8_ = local_250._0_8_ & 0xffffffffffffff00;
         achievements::achievement::~achievement((achievement *)local_3f8);
-        pvVar8 = pvVar8 + 1;
+        pvVar7 = pvVar7 + 1;
         param_1 = local_418;
-      } while (pvVar8 != *(value **)&(paVar4->m_elements).field_0x8);
+      } while (pvVar7 != *(value **)&(paVar4->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_430._0_8_;
-    *(achievement **)&__return_storage_ptr__->field_0x8 = this;
-    *(achievement **)&__return_storage_ptr__->field_0x10 = paVar10;
+    *(achievement **)&__return_storage_ptr__->field_0x8 = _Whereptr;
+    *(achievement **)&__return_storage_ptr__->field_0x10 = paVar9;
     local_430 = (undefined1  [16])0x0;
     local_420 = (achievement *)0x0;
     std::
@@ -1040,7 +1040,7 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1066,14 +1066,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -1137,31 +1137,31 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
 vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
           (vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
            *this,vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
-                 *param_1)
+                 *_Right)
 
 {
   achievement *paVar1;
-  ulonglong uVar2;
-  longlong lVar3;
+  ulonglong _Count;
+  longlong lVar2;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  lVar3 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1;
-  lVar3 = lVar3 + SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar3),8);
-  uVar2 = (lVar3 >> 8) - (lVar3 >> 0x3f);
-  if (uVar2 != 0) {
-    if (0xa0a0a0a0a0a0a0 < uVar2) {
+  lVar2 = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right;
+  lVar2 = lVar2 + SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar2),8);
+  _Count = (lVar2 >> 8) - (lVar2 >> 0x3f);
+  if (_Count != 0) {
+    if (0xa0a0a0a0a0a0a0 < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     paVar1 = allocator<xbox::services::achievements::achievement>::allocate
-                       ((allocator<xbox::services::achievements::achievement> *)this,uVar2);
+                       ((allocator<xbox::services::achievements::achievement> *)this,_Count);
     *(achievement **)this = paVar1;
     *(achievement **)&this->field_0x8 = paVar1;
-    *(ulonglong *)&this->field_0x10 = uVar2 * 0x198 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = _Count * 0x198 + *(longlong *)this;
     paVar1 = _Ucopy<xbox::services::achievements::achievement_*>
-                       (this,*(achievement **)param_1,*(achievement **)&param_1->field_0x8,
+                       (this,*(achievement **)_Right,*(achievement **)&_Right->field_0x8,
                         *(achievement **)this);
     *(achievement **)&this->field_0x8 = paVar1;
   }
@@ -1199,33 +1199,33 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 size;
   achievement *this_00;
-  achievement *paVar3;
+  achievement *paVar2;
   
   this_00 = *(achievement **)this;
   if (this_00 != (achievement *)0x0) {
-    paVar3 = *(achievement **)&this->field_0x8;
-    if (this_00 != paVar3) {
+    paVar2 = *(achievement **)&this->field_0x8;
+    if (this_00 != paVar2) {
       do {
         xbox::services::achievements::achievement::~achievement(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != paVar3);
+      } while (this_00 != paVar2);
       this_00 = *(achievement **)this;
     }
     lVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00;
     lVar1 = SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar1),8) + lVar1;
-    uVar2 = ((lVar1 >> 8) - (lVar1 >> 0x3f)) * 0x198;
-    paVar3 = this_00;
-    if (0xfff < uVar2) {
-      paVar3 = (achievement *)this_00[-1].m_progression.m_timeUnlocked.m_interval;
-      uVar2 = uVar2 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)paVar3))) {
+    size = ((lVar1 >> 8) - (lVar1 >> 0x3f)) * 0x198;
+    paVar2 = this_00;
+    if (0xfff < size) {
+      paVar2 = (achievement *)this_00[-1].m_progression.m_timeUnlocked.m_interval;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)paVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(paVar3,uVar2);
+    ::operator_delete(paVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1241,7 +1241,7 @@ std::
 vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
 ::_Emplace_reallocate<xbox::services::achievements::achievement_const_&>
           (vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
-           *this,achievement *param_1,achievement *param_2)
+           *this,achievement *_Whereptr,achievement *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -1249,16 +1249,16 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
   longlong lVar3;
   longlong lVar4;
   ulonglong uVar5;
-  ulong64 uVar6;
+  ulong64 size;
+  achievement *paVar6;
   achievement *paVar7;
-  achievement *paVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  longlong lVar8;
+  ulonglong _Count;
   
   lVar4 = *(longlong *)this;
-  lVar3 = ((longlong)param_1 - lVar4) +
-          SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816((longlong)param_1 - lVar4),8);
-  lVar9 = (lVar3 >> 8) - (lVar3 >> 0x3f);
+  lVar3 = ((longlong)_Whereptr - lVar4) +
+          SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816((longlong)_Whereptr - lVar4),8);
+  lVar8 = (lVar3 >> 8) - (lVar3 >> 0x3f);
   lVar3 = *(longlong *)&this->field_0x8 - lVar4;
   lVar3 = SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar3),8) + lVar3;
   lVar3 = (lVar3 >> 8) - (lVar3 >> 0x3f);
@@ -1270,74 +1270,75 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
   lVar4 = *(longlong *)&this->field_0x10 - lVar4;
   lVar4 = SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar4),8) + lVar4;
   uVar5 = (lVar4 >> 8) - (lVar4 >> 0x3f);
-  uVar10 = uVar1;
-  if ((uVar5 <= 0xa0a0a0a0a0a0a0 - (uVar5 >> 1)) && (uVar10 = (uVar5 >> 1) + uVar5, uVar10 < uVar1))
+  _Count = uVar1;
+  if ((uVar5 <= 0xa0a0a0a0a0a0a0 - (uVar5 >> 1)) && (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1))
   {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
   paVar2 = allocator<xbox::services::achievements::achievement>::allocate
-                     ((allocator<xbox::services::achievements::achievement> *)this,uVar10);
-  lVar3 = lVar9 * 0x198;
-  xbox::services::achievements::achievement::achievement(paVar2 + lVar9,param_2);
-  paVar7 = *(achievement **)&this->field_0x8;
-  if (param_1 == paVar7) {
-    paVar8 = *(achievement **)this;
-    if (paVar8 != paVar7) {
-      lVar4 = (longlong)paVar2 - (longlong)paVar8;
+                     ((allocator<xbox::services::achievements::achievement> *)this,_Count);
+  lVar3 = lVar8 * 0x198;
+  xbox::services::achievements::achievement::achievement(paVar2 + lVar8,<_Val_0>);
+  paVar6 = *(achievement **)&this->field_0x8;
+  if (_Whereptr == paVar6) {
+    paVar7 = *(achievement **)this;
+    if (paVar7 != paVar6) {
+      lVar4 = (longlong)paVar2 - (longlong)paVar7;
       do {
         xbox::services::achievements::achievement::achievement
-                  ((achievement *)((longlong)paVar8 + lVar4),paVar8);
-        paVar8 = paVar8 + 1;
-      } while (paVar8 != paVar7);
+                  ((achievement *)((longlong)paVar7 + lVar4),paVar7);
+        paVar7 = paVar7 + 1;
+      } while (paVar7 != paVar6);
     }
   }
   else {
-    paVar8 = *(achievement **)this;
-    if (paVar8 != param_1) {
-      lVar4 = (longlong)paVar2 - (longlong)paVar8;
+    paVar7 = *(achievement **)this;
+    if (paVar7 != _Whereptr) {
+      lVar4 = (longlong)paVar2 - (longlong)paVar7;
       do {
         xbox::services::achievements::achievement::achievement
-                  ((achievement *)((longlong)paVar8 + lVar4),paVar8);
-        paVar8 = paVar8 + 1;
-      } while (paVar8 != param_1);
-      paVar7 = *(achievement **)&this->field_0x8;
+                  ((achievement *)((longlong)paVar7 + lVar4),paVar7);
+        paVar7 = paVar7 + 1;
+      } while (paVar7 != _Whereptr);
+      paVar6 = *(achievement **)&this->field_0x8;
     }
-    if (param_1 != paVar7) {
-      lVar4 = lVar3 - (longlong)param_1;
+    if (_Whereptr != paVar6) {
+      lVar4 = lVar3 - (longlong)_Whereptr;
       do {
         xbox::services::achievements::achievement::achievement
-                  ((achievement *)((longlong)param_1 + lVar4 + 0x198 + (longlong)paVar2),param_1);
-        param_1 = param_1 + 1;
-      } while (param_1 != paVar7);
+                  ((achievement *)((longlong)_Whereptr + lVar4 + 0x198 + (longlong)paVar2),_Whereptr
+                  );
+        _Whereptr = _Whereptr + 1;
+      } while (_Whereptr != paVar6);
     }
   }
-  paVar7 = *(achievement **)this;
-  if (paVar7 != (achievement *)0x0) {
-    paVar8 = *(achievement **)&this->field_0x8;
-    if (paVar7 != paVar8) {
+  paVar6 = *(achievement **)this;
+  if (paVar6 != (achievement *)0x0) {
+    paVar7 = *(achievement **)&this->field_0x8;
+    if (paVar6 != paVar7) {
       do {
-        xbox::services::achievements::achievement::~achievement(paVar7);
-        paVar7 = paVar7 + 1;
-      } while (paVar7 != paVar8);
-      paVar7 = *(achievement **)this;
+        xbox::services::achievements::achievement::~achievement(paVar6);
+        paVar6 = paVar6 + 1;
+      } while (paVar6 != paVar7);
+      paVar6 = *(achievement **)this;
     }
-    lVar4 = *(longlong *)&this->field_0x10 - (longlong)paVar7;
+    lVar4 = *(longlong *)&this->field_0x10 - (longlong)paVar6;
     lVar4 = SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar4),8) + lVar4;
-    uVar6 = ((lVar4 >> 8) - (lVar4 >> 0x3f)) * 0x198;
-    paVar8 = paVar7;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      paVar8 = (achievement *)paVar7[-1].m_progression.m_timeUnlocked.m_interval;
-      if (0x1f < (ulonglong)((longlong)paVar7 + (-8 - (longlong)paVar8))) {
+    size = ((lVar4 >> 8) - (lVar4 >> 0x3f)) * 0x198;
+    paVar7 = paVar6;
+    if (0xfff < size) {
+      size = size + 0x27;
+      paVar7 = (achievement *)paVar6[-1].m_progression.m_timeUnlocked.m_interval;
+      if (0x1f < (ulonglong)((longlong)paVar6 + (-8 - (longlong)paVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(paVar8,uVar6);
+    ::operator_delete(paVar7,size);
   }
   *(achievement **)this = paVar2;
   *(achievement **)&this->field_0x8 = paVar2 + uVar1;
-  *(achievement **)&this->field_0x10 = paVar2 + uVar10;
+  *(achievement **)&this->field_0x10 = paVar2 + _Count;
   return (achievement *)(*(longlong *)this + lVar3);
 }
 
@@ -1367,36 +1368,36 @@ void `std::
 
 achievement * __thiscall
 std::allocator<xbox::services::achievements::achievement>::allocate
-          (allocator<xbox::services::achievements::achievement> *this,ulong64 param_1)
+          (allocator<xbox::services::achievements::achievement> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  achievement *paVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  achievement *paVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x198;
-  if (param_1 < 0xa0a0a0a0a0a0a1) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        paVar3 = ::operator_new(uVar1);
-        return paVar3;
+  size = _Count * 0x198;
+  if (_Count < 0xa0a0a0a0a0a0a1) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        paVar2 = ::operator_new(size);
+        return paVar2;
       }
       return (achievement *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    paVar3 = (achievement *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    paVar3[-1].m_progression.m_timeUnlocked.m_interval = (ulong64)pvVar2;
-    return paVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    paVar2 = (achievement *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    paVar2[-1].m_progression.m_timeUnlocked.m_interval = (ulong64)pvVar1;
+    return paVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1409,8 +1410,8 @@ xbox_live_result<xbox::services::achievements::achievements_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>::
 xbox_live_result<xbox::services::achievements::achievements_result>
           (xbox_live_result<xbox::services::achievements::achievements_result> *this,
-          achievements_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          achievements_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -1421,126 +1422,126 @@ xbox_live_result<xbox::services::achievements::achievements_result>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_userContext = 0;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&payload->m_userContext;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 =
-       *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_userContext).field_0x8;
+  *(undefined8 *)&payload->m_userContext = 0;
+  *(undefined8 *)&(payload->m_userContext).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&payload->m_xboxLiveContextSettings;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&payload->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&payload->m_appConfig;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 =
-       *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_appConfig).field_0x8;
+  *(undefined8 *)&payload->m_appConfig = 0;
+  *(undefined8 *)&(payload->m_appConfig).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextImpl = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextImpl.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextImpl =
-       *(undefined8 *)&param_1->m_xboxLiveContextImpl;
+       *(undefined8 *)&payload->m_xboxLiveContextImpl;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextImpl.field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextImpl).field_0x8;
-  *(undefined8 *)&param_1->m_xboxLiveContextImpl = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextImpl).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_xboxLiveContextImpl).field_0x8;
+  *(undefined8 *)&payload->m_xboxLiveContextImpl = 0;
+  *(undefined8 *)&(payload->m_xboxLiveContextImpl).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_xboxUserId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_xboxUserId = *(undefined8 *)&param_1->m_xboxUserId;
+  uVar4 = *(undefined8 *)&(payload->m_xboxUserId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_xboxUserId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_xboxUserId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_xboxUserId = *(undefined8 *)&payload->m_xboxUserId;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_xboxUserId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_xboxUserId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_xboxUserId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_xboxUserId = 0;
+  *(undefined8 *)&(payload->m_xboxUserId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_xboxUserId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_xboxUserId = 0;
   *(undefined8 *)&(this->m_payload).m_titleIds = 0;
   *(undefined8 *)&(this->m_payload).m_titleIds.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_titleIds.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_titleIds = *(undefined8 *)&param_1->m_titleIds;
+  *(undefined8 *)&(this->m_payload).m_titleIds = *(undefined8 *)&payload->m_titleIds;
   *(undefined8 *)&(this->m_payload).m_titleIds.field_0x8 =
-       *(undefined8 *)&(param_1->m_titleIds).field_0x8;
+       *(undefined8 *)&(payload->m_titleIds).field_0x8;
   *(undefined8 *)&(this->m_payload).m_titleIds.field_0x10 =
-       *(undefined8 *)&(param_1->m_titleIds).field_0x10;
-  *(undefined8 *)&param_1->m_titleIds = 0;
-  *(undefined8 *)&(param_1->m_titleIds).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_titleIds).field_0x10 = 0;
-  (this->m_payload).m_achievementType = param_1->m_achievementType;
-  (this->m_payload).m_unlockedOnly = param_1->m_unlockedOnly;
-  (this->m_payload).m_orderBy = param_1->m_orderBy;
+       *(undefined8 *)&(payload->m_titleIds).field_0x10;
+  *(undefined8 *)&payload->m_titleIds = 0;
+  *(undefined8 *)&(payload->m_titleIds).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_titleIds).field_0x10 = 0;
+  (this->m_payload).m_achievementType = payload->m_achievementType;
+  (this->m_payload).m_unlockedOnly = payload->m_unlockedOnly;
+  (this->m_payload).m_orderBy = payload->m_orderBy;
   *(undefined8 *)&(this->m_payload).m_items = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&param_1->m_items;
-  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(param_1->m_items).field_0x8
+  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&payload->m_items;
+  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(payload->m_items).field_0x8
   ;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 =
-       *(undefined8 *)&(param_1->m_items).field_0x10;
-  *(undefined8 *)&param_1->m_items = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_items).field_0x10;
+  *(undefined8 *)&payload->m_items = 0;
+  *(undefined8 *)&(payload->m_items).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_items).field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_continuationToken).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_continuationToken).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_continuationToken).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_continuationToken).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_continuationToken).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_continuationToken).field_0x18;
   *(undefined8 *)&(this->m_payload).m_continuationToken =
-       *(undefined8 *)&param_1->m_continuationToken;
+       *(undefined8 *)&payload->m_continuationToken;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_continuationToken.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_continuationToken).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_continuationToken).field_0x18 = 7;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined2 *)&param_1->m_continuationToken = 0;
+  *(undefined8 *)&(payload->m_continuationToken).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_continuationToken).field_0x18 = 7;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined2 *)&payload->m_continuationToken = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  achievements::achievements_result::~achievements_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  achievements::achievements_result::~achievements_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -1573,7 +1574,7 @@ xbox_live_result<xbox::services::achievements::achievement> * __thiscall
 xbox::services::xbox_live_result<xbox::services::achievements::achievement>::
 xbox_live_result<xbox::services::achievements::achievement>
           (xbox_live_result<xbox::services::achievements::achievement> *this,
-          xbox_live_result<xbox::services::achievements::achievement> *param_1)
+          xbox_live_result<xbox::services::achievements::achievement> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -1604,26 +1605,26 @@ xbox_live_result<xbox::services::achievements::achievement>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    achievements::achievement::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  if (this != other) {
+    achievements::achievement::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -1636,7 +1637,7 @@ xbox_live_result<xbox::services::achievements::achievement>
 xbox_live_result<xbox::services::achievements::achievement> * __thiscall
 xbox::services::xbox_live_result<xbox::services::achievements::achievement>::operator=
           (xbox_live_result<xbox::services::achievements::achievement> *this,
-          xbox_live_result<xbox::services::achievements::achievement> *param_1)
+          xbox_live_result<xbox::services::achievements::achievement> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -1647,27 +1648,27 @@ xbox::services::xbox_live_result<xbox::services::achievements::achievement>::ope
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
-    achievements::achievement::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
+  if (this != other) {
+    achievements::achievement::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
     this_00 = &this->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -1682,11 +1683,11 @@ void __thiscall
 std::
 vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
 ::_Destroy(vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
-           *this,achievement *param_1,achievement *param_2)
+           *this,achievement *_First,achievement *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::achievements::achievement::~achievement(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::achievements::achievement::~achievement(_First);
   }
   return;
 }
@@ -1695,7 +1696,7 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
 // 143410650  operator=  (line unknown)
 
 achievement * __thiscall
-xbox::services::achievements::achievement::operator=(achievement *this,achievement *param_1)
+xbox::services::achievements::achievement::operator=(achievement *this,achievement *__that)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -1723,53 +1724,53 @@ xbox::services::achievements::achievement::operator=(achievement *this,achieveme
   undefined8 uVar10;
   achievement_progression *paVar11;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (&this->m_id);
-    uVar8 = *(undefined8 *)&(param_1->m_id).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_id).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_id).field_0x18;
-    *(undefined8 *)&this->m_id = *(undefined8 *)&param_1->m_id;
+    uVar8 = *(undefined8 *)&(__that->m_id).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_id).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_id).field_0x18;
+    *(undefined8 *)&this->m_id = *(undefined8 *)&__that->m_id;
     *(undefined8 *)&(this->m_id).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_id).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_id).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_id).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_id).field_0x18 = 7;
-    *(undefined2 *)&param_1->m_id = 0;
+    *(undefined8 *)&(__that->m_id).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_id).field_0x18 = 7;
+    *(undefined2 *)&__that->m_id = 0;
   }
-  pbVar1 = &param_1->m_serviceConfigurationId;
+  pbVar1 = &__that->m_serviceConfigurationId;
   pbVar2 = &this->m_serviceConfigurationId;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar8 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
+    uVar8 = *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_serviceConfigurationId).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_name;
+  pbVar1 = &__that->m_name;
   pbVar2 = &this->m_name;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar8 = *(undefined8 *)&(param_1->m_name).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_name).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_name).field_0x18;
+    uVar8 = *(undefined8 *)&(__that->m_name).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_name).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_name).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_name).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_name).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_name).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_name).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_name).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_name).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_name).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pvVar3 = &param_1->m_titleAssociations;
+  pvVar3 = &__that->m_titleAssociations;
   this_00 = &this->m_titleAssociations;
   if (this_00 != pvVar3) {
     std::
@@ -1777,30 +1778,30 @@ xbox::services::achievements::achievement::operator=(achievement *this,achieveme
     ::_Tidy(this_00);
     *(undefined8 *)this_00 = *(undefined8 *)pvVar3;
     *(undefined8 *)&(this->m_titleAssociations).field_0x8 =
-         *(undefined8 *)&(param_1->m_titleAssociations).field_0x8;
+         *(undefined8 *)&(__that->m_titleAssociations).field_0x8;
     *(undefined8 *)&(this->m_titleAssociations).field_0x10 =
-         *(undefined8 *)&(param_1->m_titleAssociations).field_0x10;
+         *(undefined8 *)&(__that->m_titleAssociations).field_0x10;
     *(undefined8 *)pvVar3 = 0;
-    *(undefined8 *)&(param_1->m_titleAssociations).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_titleAssociations).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_titleAssociations).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_titleAssociations).field_0x10 = 0;
   }
-  pvVar4 = &param_1->m_mediaAssets;
+  pvVar4 = &__that->m_mediaAssets;
   this_01 = &this->m_mediaAssets;
-  this->m_progressState = param_1->m_progressState;
+  this->m_progressState = __that->m_progressState;
   if (this_01 != pvVar4) {
     std::
     vector<xbox::services::achievements::achievement_media_asset,std::allocator<xbox::services::achievements::achievement_media_asset>_>
     ::_Tidy(this_01);
     *(undefined8 *)this_01 = *(undefined8 *)pvVar4;
     *(undefined8 *)&(this->m_mediaAssets).field_0x8 =
-         *(undefined8 *)&(param_1->m_mediaAssets).field_0x8;
+         *(undefined8 *)&(__that->m_mediaAssets).field_0x8;
     *(undefined8 *)&(this->m_mediaAssets).field_0x10 =
-         *(undefined8 *)&(param_1->m_mediaAssets).field_0x10;
+         *(undefined8 *)&(__that->m_mediaAssets).field_0x10;
     *(undefined8 *)pvVar4 = 0;
-    *(undefined8 *)&(param_1->m_mediaAssets).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_mediaAssets).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_mediaAssets).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_mediaAssets).field_0x10 = 0;
   }
-  pvVar5 = &param_1->m_platformsAvailableOn;
+  pvVar5 = &__that->m_platformsAvailableOn;
   this_02 = &this->m_platformsAvailableOn;
   if (this_02 != pvVar5) {
     std::
@@ -1808,115 +1809,115 @@ xbox::services::achievements::achievement::operator=(achievement *this,achieveme
     ::_Tidy(this_02);
     *(undefined8 *)this_02 = *(undefined8 *)pvVar5;
     *(undefined8 *)&(this->m_platformsAvailableOn).field_0x8 =
-         *(undefined8 *)&(param_1->m_platformsAvailableOn).field_0x8;
+         *(undefined8 *)&(__that->m_platformsAvailableOn).field_0x8;
     *(undefined8 *)&(this->m_platformsAvailableOn).field_0x10 =
-         *(undefined8 *)&(param_1->m_platformsAvailableOn).field_0x10;
+         *(undefined8 *)&(__that->m_platformsAvailableOn).field_0x10;
     *(undefined8 *)pvVar5 = 0;
-    *(undefined8 *)&(param_1->m_platformsAvailableOn).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_platformsAvailableOn).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_platformsAvailableOn).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_platformsAvailableOn).field_0x10 = 0;
   }
-  pbVar1 = &param_1->m_unlockedDescription;
+  pbVar1 = &__that->m_unlockedDescription;
   pbVar2 = &this->m_unlockedDescription;
-  this->m_isSecret = param_1->m_isSecret;
+  this->m_isSecret = __that->m_isSecret;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar8 = *(undefined8 *)&(param_1->m_unlockedDescription).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_unlockedDescription).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_unlockedDescription).field_0x18;
+    uVar8 = *(undefined8 *)&(__that->m_unlockedDescription).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_unlockedDescription).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_unlockedDescription).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_unlockedDescription).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_unlockedDescription).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_unlockedDescription).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_unlockedDescription).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_unlockedDescription).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_unlockedDescription).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_unlockedDescription).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_lockedDescription;
+  pbVar1 = &__that->m_lockedDescription;
   pbVar2 = &this->m_lockedDescription;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar8 = *(undefined8 *)&(param_1->m_lockedDescription).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_lockedDescription).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_lockedDescription).field_0x18;
+    uVar8 = *(undefined8 *)&(__that->m_lockedDescription).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_lockedDescription).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_lockedDescription).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_lockedDescription).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_lockedDescription).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_lockedDescription).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_lockedDescription).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_lockedDescription).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_lockedDescription).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_lockedDescription).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_productId;
+  pbVar1 = &__that->m_productId;
   pbVar2 = &this->m_productId;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar8 = *(undefined8 *)&(param_1->m_productId).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_productId).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_productId).field_0x18;
+    uVar8 = *(undefined8 *)&(__that->m_productId).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_productId).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_productId).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_productId).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_productId).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_productId).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_productId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_productId).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_productId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_productId).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pvVar6 = &param_1->m_rewards;
-  this->m_achievementType = param_1->m_achievementType;
+  pvVar6 = &__that->m_rewards;
+  this->m_achievementType = __that->m_achievementType;
   this_03 = &this->m_rewards;
-  this->m_participationType = param_1->m_participationType;
-  uVar7 = (param_1->m_available).m_endDate.m_interval;
-  (this->m_available).m_startDate.m_interval = (param_1->m_available).m_startDate.m_interval;
+  this->m_participationType = __that->m_participationType;
+  uVar7 = (__that->m_available).m_endDate.m_interval;
+  (this->m_available).m_startDate.m_interval = (__that->m_available).m_startDate.m_interval;
   (this->m_available).m_endDate.m_interval = uVar7;
   if (this_03 != pvVar6) {
     std::
     vector<xbox::services::achievements::achievement_reward,std::allocator<xbox::services::achievements::achievement_reward>_>
     ::_Tidy(this_03);
     *(undefined8 *)this_03 = *(undefined8 *)pvVar6;
-    *(undefined8 *)&(this->m_rewards).field_0x8 = *(undefined8 *)&(param_1->m_rewards).field_0x8;
-    *(undefined8 *)&(this->m_rewards).field_0x10 = *(undefined8 *)&(param_1->m_rewards).field_0x10;
+    *(undefined8 *)&(this->m_rewards).field_0x8 = *(undefined8 *)&(__that->m_rewards).field_0x8;
+    *(undefined8 *)&(this->m_rewards).field_0x10 = *(undefined8 *)&(__that->m_rewards).field_0x10;
     *(undefined8 *)pvVar6 = 0;
-    *(undefined8 *)&(param_1->m_rewards).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_rewards).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_rewards).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_rewards).field_0x10 = 0;
   }
-  pbVar1 = &param_1->m_deepLink;
+  pbVar1 = &__that->m_deepLink;
   pbVar2 = &this->m_deepLink;
-  (this->m_estimatedUnlockTime)._MyRep = (param_1->m_estimatedUnlockTime)._MyRep;
+  (this->m_estimatedUnlockTime)._MyRep = (__that->m_estimatedUnlockTime)._MyRep;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar8 = *(undefined8 *)&(param_1->m_deepLink).field_0x8;
-    uVar9 = *(undefined8 *)&(param_1->m_deepLink).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_deepLink).field_0x18;
+    uVar8 = *(undefined8 *)&(__that->m_deepLink).field_0x8;
+    uVar9 = *(undefined8 *)&(__that->m_deepLink).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_deepLink).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_deepLink).field_0x8 = uVar8;
     *(undefined8 *)&(this->m_deepLink).field_0x10 = uVar9;
     *(undefined8 *)&(this->m_deepLink).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_deepLink).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_deepLink).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_deepLink).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_deepLink).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
   this_04 = &this->m_progression;
-  paVar11 = &param_1->m_progression;
-  this->m_isRevoked = param_1->m_isRevoked;
+  paVar11 = &__that->m_progression;
+  this->m_isRevoked = __that->m_isRevoked;
   if (this_04 != paVar11) {
     std::
     vector<xbox::services::achievements::achievement_requirement,std::allocator<xbox::services::achievements::achievement_requirement>_>
     ::_Tidy(&this_04->m_requirements);
     *(undefined8 *)&this_04->m_requirements = *(undefined8 *)&paVar11->m_requirements;
     *(undefined8 *)&(this->m_progression).m_requirements.field_0x8 =
-         *(undefined8 *)&(param_1->m_progression).m_requirements.field_0x8;
+         *(undefined8 *)&(__that->m_progression).m_requirements.field_0x8;
     *(undefined8 *)&(this->m_progression).m_requirements.field_0x10 =
-         *(undefined8 *)&(param_1->m_progression).m_requirements.field_0x10;
+         *(undefined8 *)&(__that->m_progression).m_requirements.field_0x10;
     *(undefined8 *)&paVar11->m_requirements = 0;
-    *(undefined8 *)&(param_1->m_progression).m_requirements.field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_progression).m_requirements.field_0x10 = 0;
+    *(undefined8 *)&(__that->m_progression).m_requirements.field_0x8 = 0;
+    *(undefined8 *)&(__that->m_progression).m_requirements.field_0x10 = 0;
   }
   (this->m_progression).m_timeUnlocked.m_interval =
-       (param_1->m_progression).m_timeUnlocked.m_interval;
+       (__that->m_progression).m_timeUnlocked.m_interval;
   return this;
 }
 

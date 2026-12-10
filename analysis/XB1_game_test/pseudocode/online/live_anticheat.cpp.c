@@ -92,17 +92,17 @@ void __thiscall LeaderBoardRow<10>::~LeaderBoardRow<10>(LeaderBoardRow<10> *this
 
 // 1419BED50  serialize  (dw/leaderboardinfo.h:78)
 
-bool __thiscall LeaderBoardRow<10>::serialize(LeaderBoardRow<10> *this,bdByteBuffer *param_1)
+bool __thiscall LeaderBoardRow<10>::serialize(LeaderBoardRow<10> *this,bdByteBuffer *buffer)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  bdStatsInfo::serialize((bdStatsInfo *)this,param_1);
+  bdStatsInfo::serialize((bdStatsInfo *)this,buffer);
   uVar2 = 0;
   if (this->m_columns[6] != 0) {
     do {
-      bdByteBuffer::writeInt32(param_1,this->m_columns[uVar2 - 4]);
+      bdByteBuffer::writeInt32(buffer,this->m_columns[uVar2 - 4]);
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < (uint)this->m_columns[6]);
@@ -114,7 +114,7 @@ bool __thiscall LeaderBoardRow<10>::serialize(LeaderBoardRow<10> *this,bdByteBuf
 // 1419BEDC0  deserialize  (dw/leaderboardinfo.h:89)
 
 bool __thiscall
-LeaderBoardRow<10>::deserialize(LeaderBoardRow<10> *this,bdReference<bdByteBuffer> param_1)
+LeaderBoardRow<10>::deserialize(LeaderBoardRow<10> *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -128,7 +128,7 @@ LeaderBoardRow<10>::deserialize(LeaderBoardRow<10> *this,bdReference<bdByteBuffe
   undefined8 uVar6;
   
   uVar6 = 0xfffffffffffffffe;
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (buffer.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -140,22 +140,22 @@ LeaderBoardRow<10>::deserialize(LeaderBoardRow<10> *this,bdReference<bdByteBuffe
     do {
       if (this->m_columnsCount <= (uint)uVar5) break;
       bVar4 = bdByteBuffer::readInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_columns + uVar5);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_columns + uVar5);
       uVar5 = (ulonglong)((uint)uVar5 + 1);
     } while (bVar4);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,in_R8,in_R9,uVar6);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -206,8 +206,8 @@ void __cdecl _dynamic_initializer_for__s_playerInfractionsUserStats__(void)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (ulong64 param_1,char *param_2,char *param_3,bool param_4,char *param_5,char *param_6,
-          char *param_7,ulong64 param_8,char *param_9,ReportOffense param_10)
+          (ulong64 userId,char *name,char *<args_0>,bool <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ReportOffense <args_7>)
 
 {
   bool bVar1;
@@ -220,14 +220,14 @@ DLog_RecordEvent<4096,char_const_*,bool,char_const_*,char_const_*,char_const_*,u
   uStack_48 = 0x1419bf237;
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -238,19 +238,21 @@ DLog_RecordEvent<4096,char_const_*,bool,char_const_*,char_const_*,char_const_*,u
 
 // 1419BF9B0  LiveAntiCheatQuickBuf_Init  (online/live_anticheat.cpp:351)
 
-void __cdecl LiveAntiCheatQuickBuf_Init(LiveAntiCheatQuickBuf *param_1,void *param_2,int param_3)
+void __cdecl
+LiveAntiCheatQuickBuf_Init
+          (LiveAntiCheatQuickBuf *liveanticheatquickbuf_in,void *bufferptr_in,int buffersize_in)
 
 {
-  if (param_1 == (LiveAntiCheatQuickBuf *)0x0) {
+  if (liveanticheatquickbuf_in == (LiveAntiCheatQuickBuf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(liveanticheatquickbuf_in)","%s");
   }
-  param_1->bufferptr = param_2;
-  param_1->currentptr = param_2;
-  param_1->buffersize = param_3;
-  param_1->numbytesleft = param_3;
-  param_1->numbytestraversed = 0;
+  liveanticheatquickbuf_in->bufferptr = bufferptr_in;
+  liveanticheatquickbuf_in->currentptr = bufferptr_in;
+  liveanticheatquickbuf_in->buffersize = buffersize_in;
+  liveanticheatquickbuf_in->numbytesleft = buffersize_in;
+  liveanticheatquickbuf_in->numbytestraversed = 0;
   return;
 }
 
@@ -263,8 +265,8 @@ void __cdecl LiveAntiCheatQuickBuf_Init(LiveAntiCheatQuickBuf *param_1,void *par
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (ulong64 param_1,char *param_2,char *param_3,bool param_4,char *param_5,char *param_6,
-          char *param_7,ulong64 param_8,char *param_9,ReportOffense param_10)
+          (ulong64 userId,char *name,char *<args_0>,bool <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ReportOffense <args_7>)
 
 {
   bool bVar1;
@@ -277,14 +279,14 @@ DLog_RecordEvent<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsign
   uStack_48 = 0x1419bf3d7;
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -297,23 +299,25 @@ DLog_RecordEvent<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsign
 
 int __cdecl
 LiveAntiCheatQuickBuf_WriteData
-          (LiveAntiCheatQuickBuf *param_1,void *param_2,int param_3,bool param_4)
+          (LiveAntiCheatQuickBuf *liveanticheatquickbuf_in,void *dataptr_in,int datasize_in,
+          bool fixEndianness_in)
 
 {
-  if (param_1 == (LiveAntiCheatQuickBuf *)0x0) {
+  if (liveanticheatquickbuf_in == (LiveAntiCheatQuickBuf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(liveanticheatquickbuf_in)","%s");
   }
-  if (param_1->currentptr != (uchar *)0x0) {
-    if (param_1->numbytesleft < param_3) {
+  if (liveanticheatquickbuf_in->currentptr != (uchar *)0x0) {
+    if (liveanticheatquickbuf_in->numbytesleft < datasize_in) {
       return 0;
     }
-    memcpy(param_1->currentptr,param_2,(longlong)param_3);
-    param_1->currentptr = param_1->currentptr + param_3;
-    param_1->numbytesleft = param_1->numbytesleft - param_3;
+    memcpy(liveanticheatquickbuf_in->currentptr,dataptr_in,(longlong)datasize_in);
+    liveanticheatquickbuf_in->currentptr = liveanticheatquickbuf_in->currentptr + datasize_in;
+    liveanticheatquickbuf_in->numbytesleft = liveanticheatquickbuf_in->numbytesleft - datasize_in;
   }
-  param_1->numbytestraversed = param_1->numbytestraversed + param_3;
+  liveanticheatquickbuf_in->numbytestraversed =
+       liveanticheatquickbuf_in->numbytestraversed + datasize_in;
   return 1;
 }
 
@@ -322,7 +326,8 @@ LiveAntiCheatQuickBuf_WriteData
 
 bool __cdecl
 LiveAntiCheatMemoryInfo_Init
-          (LiveAntiCheatMemoryInfo *param_1,ulong64 param_2,uint param_3,uint param_4)
+          (LiveAntiCheatMemoryInfo *liveanticheatmemoryinfo_in,ulong64 scan_key_in,
+          uint scan_start_in,uint scan_size_in)
 
 {
   ulonglong uVar1;
@@ -331,11 +336,12 @@ LiveAntiCheatMemoryInfo_Init
   ulonglong uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (LiveAntiCheatMemoryInfo *)0x0) {
+  if (liveanticheatmemoryinfo_in == (LiveAntiCheatMemoryInfo *)0x0) {
     bVar2 = false;
   }
   else {
-    bVar2 = Sys_GetTextSection(&param_1->memory_text_start,&param_1->memory_text_size);
+    bVar2 = Sys_GetTextSection(&liveanticheatmemoryinfo_in->memory_text_start,
+                               &liveanticheatmemoryinfo_in->memory_text_size);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x1a9,
@@ -343,25 +349,25 @@ LiveAntiCheatMemoryInfo_Init
                          "Failed to find the text session for this executable.  This shouldn\'t be possible.\n"
                         );
     }
-    uVar1 = param_1->memory_text_start;
-    uVar5 = (ulonglong)param_3 + (ulonglong)param_4 + uVar1;
-    uVar3 = param_1->memory_text_size + uVar1;
-    param_1->scan_key = param_2;
-    param_1->scan_size = param_4;
-    uVar4 = param_3 + uVar1;
-    param_1->scan_end = uVar5;
-    param_1->scan_start = uVar4;
-    param_1->memory_text_end = uVar3;
+    uVar1 = liveanticheatmemoryinfo_in->memory_text_start;
+    uVar5 = (ulonglong)scan_start_in + (ulonglong)scan_size_in + uVar1;
+    uVar3 = liveanticheatmemoryinfo_in->memory_text_size + uVar1;
+    liveanticheatmemoryinfo_in->scan_key = scan_key_in;
+    liveanticheatmemoryinfo_in->scan_size = scan_size_in;
+    uVar4 = scan_start_in + uVar1;
+    liveanticheatmemoryinfo_in->scan_end = uVar5;
+    liveanticheatmemoryinfo_in->scan_start = uVar4;
+    liveanticheatmemoryinfo_in->memory_text_end = uVar3;
     if (uVar4 < uVar1) {
-      param_1->scan_start = uVar1;
+      liveanticheatmemoryinfo_in->scan_start = uVar1;
       uVar4 = uVar1;
     }
     else if (uVar3 < uVar4) {
-      param_1->scan_start = uVar3;
+      liveanticheatmemoryinfo_in->scan_start = uVar3;
       uVar4 = uVar3;
     }
     if ((uVar5 < uVar4) || (uVar3 < uVar5)) {
-      param_1->scan_end = uVar3;
+      liveanticheatmemoryinfo_in->scan_end = uVar3;
       uVar5 = uVar3;
     }
     if (0xffffffff < uVar5 - uVar4) {
@@ -369,7 +375,7 @@ LiveAntiCheatMemoryInfo_Init
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    param_1->scan_size = (uint)(uVar5 - uVar4);
+    liveanticheatmemoryinfo_in->scan_size = (uint)(uVar5 - uVar4);
     bVar2 = true;
   }
   return bVar2;
@@ -380,17 +386,17 @@ LiveAntiCheatMemoryInfo_Init
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,ulong64 param_5,
-          char *param_6,ReportOffense param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ReportOffense <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -402,13 +408,12 @@ DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,enum_Report
 
 // 1419BF010  DLog_Columns<enum_ReportOffense>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl
-DLog_Columns<enum_ReportOffense>(DLogContext *param_1,char *param_2,ReportOffense param_3)
+bool __cdecl DLog_Columns<enum_ReportOffense>(DLogContext *context,char *name,ReportOffense value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   return bVar1;
 }
 
@@ -417,14 +422,14 @@ DLog_Columns<enum_ReportOffense>(DLogContext *param_1,char *param_2,ReportOffens
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ReportOffense param_5)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ReportOffense <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -437,19 +442,19 @@ DLog_Columns<unsigned___int64,char_const_*,enum_ReportOffense>
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *param_1,char *param_2,bool param_3,char *param_4,char *param_5,char *param_6
-          ,ulong64 param_7,char *param_8,ReportOffense param_9)
+          (DLogContext *context,char *name,bool value,char *<args_0>,char *<args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,ReportOffense <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Bool(param_1,param_2,param_3);
+  bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -464,25 +469,25 @@ DLog_Columns<bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_c
 
 bool __cdecl
 DLog_Event<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *param_1,char *param_2,char *param_3,bool param_4,char *param_5,char *param_6
-          ,char *param_7,ulong64 param_8,char *param_9,ReportOffense param_10)
+          (DLogContext *context,char *name,char *<args_0>,bool <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ReportOffense <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Bool(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1 &&
-        (bVar1 = DLog_Int32(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Bool(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_Int32(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -498,7 +503,7 @@ DLog_Event<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___i
 void __cdecl LiveAntiCheat_BanDisconnect(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
   Dvar_SetBool_Internal(DVARBOOL_onlinegame,false);
   Dvar_SetBool_Internal(DVARBOOL_ui_onlineRequired,false);
@@ -506,77 +511,77 @@ void __cdecl LiveAntiCheat_BanDisconnect(void)
   Dvar_SetBool_Internal(DVARBOOL_systemlink,false);
   Dvar_SetBool_Internal(DVARBOOL_splitscreen,false);
   Live_CancelConnecting();
-  iVar1 = 0;
+  controllerIndex = 0;
   do {
-    LiveStorage_DiscardStats(iVar1,STATS_ONLINE);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    LiveStorage_DiscardStats(controllerIndex,STATS_ONLINE);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
 
 // 1419C05F0  LiveAntiCheat_FeatureBanClearInfo  (online/live_anticheat.cpp:1277)
 
-void __cdecl LiveAntiCheat_FeatureBanClearInfo(int param_1)
+void __cdecl LiveAntiCheat_FeatureBanClearInfo(int controllerIndex)
 
 {
-  s_featureBanInfo[param_1][0].m_category = 0;
-  s_featureBanInfo[param_1][0].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][1].m_category = 0;
-  s_featureBanInfo[param_1][1].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][2].m_category = 0;
-  s_featureBanInfo[param_1][2].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][3].m_category = 0;
-  s_featureBanInfo[param_1][3].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][4].m_category = 0;
-  s_featureBanInfo[param_1][4].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][5].m_category = 0;
-  s_featureBanInfo[param_1][5].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][6].m_category = 0;
-  s_featureBanInfo[param_1][6].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][7].m_category = 0;
-  s_featureBanInfo[param_1][7].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][8].m_category = 0;
-  s_featureBanInfo[param_1][8].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][9].m_category = 0;
-  s_featureBanInfo[param_1][9].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][10].m_category = 0;
-  s_featureBanInfo[param_1][10].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0xb].m_category = 0;
-  s_featureBanInfo[param_1][0xb].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0xc].m_category = 0;
-  s_featureBanInfo[param_1][0xc].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0xd].m_category = 0;
-  s_featureBanInfo[param_1][0xd].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0xe].m_category = 0;
-  s_featureBanInfo[param_1][0xe].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0xf].m_category = 0;
-  s_featureBanInfo[param_1][0xf].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x10].m_category = 0;
-  s_featureBanInfo[param_1][0x10].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x11].m_category = 0;
-  s_featureBanInfo[param_1][0x11].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x12].m_category = 0;
-  s_featureBanInfo[param_1][0x12].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x13].m_category = 0;
-  s_featureBanInfo[param_1][0x13].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x14].m_category = 0;
-  s_featureBanInfo[param_1][0x14].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x15].m_category = 0;
-  s_featureBanInfo[param_1][0x15].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x16].m_category = 0;
-  s_featureBanInfo[param_1][0x16].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x17].m_category = 0;
-  s_featureBanInfo[param_1][0x17].m_secondsRemaining = 0;
-  s_featureBanInfo[param_1][0x18].m_category = 0;
-  s_featureBanInfo[param_1][0x18].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0].m_category = 0;
+  s_featureBanInfo[controllerIndex][0].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][1].m_category = 0;
+  s_featureBanInfo[controllerIndex][1].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][2].m_category = 0;
+  s_featureBanInfo[controllerIndex][2].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][3].m_category = 0;
+  s_featureBanInfo[controllerIndex][3].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][4].m_category = 0;
+  s_featureBanInfo[controllerIndex][4].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][5].m_category = 0;
+  s_featureBanInfo[controllerIndex][5].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][6].m_category = 0;
+  s_featureBanInfo[controllerIndex][6].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][7].m_category = 0;
+  s_featureBanInfo[controllerIndex][7].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][8].m_category = 0;
+  s_featureBanInfo[controllerIndex][8].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][9].m_category = 0;
+  s_featureBanInfo[controllerIndex][9].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][10].m_category = 0;
+  s_featureBanInfo[controllerIndex][10].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0xb].m_category = 0;
+  s_featureBanInfo[controllerIndex][0xb].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0xc].m_category = 0;
+  s_featureBanInfo[controllerIndex][0xc].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0xd].m_category = 0;
+  s_featureBanInfo[controllerIndex][0xd].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0xe].m_category = 0;
+  s_featureBanInfo[controllerIndex][0xe].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0xf].m_category = 0;
+  s_featureBanInfo[controllerIndex][0xf].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x10].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x10].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x11].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x11].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x12].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x12].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x13].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x13].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x14].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x14].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x15].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x15].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x16].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x16].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x17].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x17].m_secondsRemaining = 0;
+  s_featureBanInfo[controllerIndex][0x18].m_category = 0;
+  s_featureBanInfo[controllerIndex][0x18].m_secondsRemaining = 0;
   return;
 }
 
 
 // 1419C0A80  LiveAntiCheat_FeatureIsBanned  (online/live_anticheat.cpp:1286)
 
-bool __cdecl LiveAntiCheat_FeatureIsBanned(int param_1)
+bool __cdecl LiveAntiCheat_FeatureIsBanned(int feature)
 
 {
   uint uVar1;
@@ -600,7 +605,7 @@ bool __cdecl LiveAntiCheat_FeatureIsBanned(int param_1)
     lVar4 = 0;
     puVar2 = puVar5;
     do {
-      if (*puVar2 == (longlong)param_1) {
+      if (*puVar2 == (longlong)feature) {
         uVar1 = s_featureBanInfo[0][lVar7 + lVar4].m_secondsRemaining;
         _Var3 = _time64((__time64_t *)0x0);
         if (-1 < (int)(uVar1 - (int)_Var3)) {
@@ -623,7 +628,7 @@ bool __cdecl LiveAntiCheat_FeatureIsBanned(int param_1)
 
 // 1419C0BC0  LiveAntiCheat_FeatureIsBanned  (online/live_anticheat.cpp:1300)
 
-bool __cdecl LiveAntiCheat_FeatureIsBanned(int param_1,int param_2)
+bool __cdecl LiveAntiCheat_FeatureIsBanned(int controllerIndex,int feature)
 
 {
   uint uVar1;
@@ -632,18 +637,18 @@ bool __cdecl LiveAntiCheat_FeatureIsBanned(int param_1,int param_2)
   ulonglong uVar4;
   ulonglong uVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x518,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   uVar4 = 0;
-  puVar2 = &s_featureBanInfo[param_1][0].m_category;
+  puVar2 = &s_featureBanInfo[controllerIndex][0].m_category;
   uVar5 = uVar4;
   do {
-    if (*puVar2 == (longlong)param_2) {
-      uVar1 = s_featureBanInfo[param_1][(int)uVar5].m_secondsRemaining;
+    if (*puVar2 == (longlong)feature) {
+      uVar1 = s_featureBanInfo[controllerIndex][(int)uVar5].m_secondsRemaining;
       _Var3 = _time64((__time64_t *)0x0);
       if ((int)(uVar1 - (int)_Var3) < 0) {
         return false;
@@ -660,7 +665,7 @@ bool __cdecl LiveAntiCheat_FeatureIsBanned(int param_1,int param_2)
 
 // 1419C09C0  LiveAntiCheat_FeatureGetBanEndTimeLocal  (online/live_anticheat.cpp:1331)
 
-int __cdecl LiveAntiCheat_FeatureGetBanEndTimeLocal(int param_1,int param_2)
+int __cdecl LiveAntiCheat_FeatureGetBanEndTimeLocal(int controllerIndex,int feature)
 
 {
   bool bVar1;
@@ -668,14 +673,14 @@ int __cdecl LiveAntiCheat_FeatureGetBanEndTimeLocal(int param_1,int param_2)
   ulonglong uVar3;
   ulonglong uVar4;
   
-  bVar1 = LiveAntiCheat_FeatureIsBanned(param_1,param_2);
+  bVar1 = LiveAntiCheat_FeatureIsBanned(controllerIndex,feature);
   if (bVar1) {
     uVar3 = 0;
-    puVar2 = &s_featureBanInfo[param_1][0].m_category;
+    puVar2 = &s_featureBanInfo[controllerIndex][0].m_category;
     uVar4 = uVar3;
     do {
-      if (*puVar2 == (longlong)param_2) {
-        return s_featureBanInfo[param_1][(int)uVar4].m_secondsRemaining;
+      if (*puVar2 == (longlong)feature) {
+        return s_featureBanInfo[controllerIndex][(int)uVar4].m_secondsRemaining;
       }
       uVar4 = (ulonglong)((int)uVar4 + 1);
       uVar3 = uVar3 + 1;
@@ -697,7 +702,7 @@ int __cdecl LiveAntiCheat_FeatureGetBanEndTimeLocal(int param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1)
+void __cdecl LiveAntiCheat_FeatureBanCheck(int feature)
 
 {
   bool bVar1;
@@ -708,23 +713,23 @@ void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1)
   char *pcVar6;
   uint uVar7;
   uint uVar8;
-  int iVar9;
-  int iVar10;
-  ulong64 *puVar11;
-  longlong lVar12;
+  int controllerIndex;
+  int controllerIndex_00;
+  ulong64 *puVar9;
+  longlong lVar10;
   undefined1 auStackY_2b8 [32];
   char local_288 [80];
   char acStack_238 [512];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  iVar10 = 0;
-  lVar12 = 0;
-  puVar11 = &s_featureBanInfo[0][0].m_category;
+  controllerIndex_00 = 0;
+  lVar10 = 0;
+  puVar9 = &s_featureBanInfo[0][0].m_category;
   do {
-    bVar1 = LiveAntiCheat_FeatureIsBanned(iVar10,param_1);
+    bVar1 = LiveAntiCheat_FeatureIsBanned(controllerIndex_00,feature);
     if (bVar1) {
-      bVar1 = Live_GetOnlineUserName(iVar10,local_288,0x44);
+      bVar1 = Live_GetOnlineUserName(controllerIndex_00,local_288,0x44);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x553,
@@ -734,10 +739,10 @@ void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1)
       uVar7 = 0;
       lVar5 = 0;
       bVar1 = true;
-      puVar2 = puVar11;
+      puVar2 = puVar9;
       do {
-        if (*puVar2 == (longlong)param_1) {
-          uVar7 = s_featureBanInfo[0][lVar12 + lVar5].m_secondsRemaining;
+        if (*puVar2 == (longlong)feature) {
+          uVar7 = s_featureBanInfo[0][lVar10 + lVar5].m_secondsRemaining;
           if (uVar7 == 0xffffffff) goto LAB_1419bfec8;
           break;
         }
@@ -764,7 +769,7 @@ LAB_1419bfeb6:
       }
       UI_ReplaceConversionInt(pcVar6,uVar7);
 LAB_1419bfec8:
-      switch(param_1) {
+      switch(feature) {
       case 1:
       case 7:
         pcVar6 = "EXE/COD_ONLINE_TEMP_BAN_PLAYER";
@@ -809,18 +814,18 @@ LAB_1419bfec8:
         Dvar_SetBool_Internal(DVARBOOL_systemlink,false);
         Dvar_SetBool_Internal(DVARBOOL_splitscreen,false);
         Live_CancelConnecting();
-        iVar9 = 0;
+        controllerIndex = 0;
         do {
-          LiveStorage_DiscardStats(iVar9,STATS_ONLINE);
-          iVar9 = iVar9 + 1;
-        } while (iVar9 < 8);
+          LiveStorage_DiscardStats(controllerIndex,STATS_ONLINE);
+          controllerIndex = controllerIndex + 1;
+        } while (controllerIndex < 8);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c190d4);
       }
     }
-    iVar10 = iVar10 + 1;
-    puVar11 = puVar11 + 0x96;
-    lVar12 = lVar12 + 0x19;
-    if (7 < iVar10) {
+    controllerIndex_00 = controllerIndex_00 + 1;
+    puVar9 = puVar9 + 0x96;
+    lVar10 = lVar10 + 0x19;
+    if (7 < controllerIndex_00) {
       return;
     }
   } while( true );
@@ -833,7 +838,7 @@ LAB_1419bfec8:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1,int param_2)
+void __cdecl LiveAntiCheat_FeatureBanCheck(int controllerIndex,int feature)
 
 {
   bool bVar1;
@@ -844,16 +849,16 @@ void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1,int param_2)
   ulonglong uVar6;
   ulonglong uVar7;
   uint uVar8;
-  uint uVar9;
+  uint replaceInt;
   undefined1 auStackY_2a8 [32];
   char local_278 [80];
   char acStack_228 [512];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  bVar1 = LiveAntiCheat_FeatureIsBanned(param_1,param_2);
+  bVar1 = LiveAntiCheat_FeatureIsBanned(controllerIndex,feature);
   if (bVar1) {
-    bVar1 = Live_GetOnlineUserName(param_1,local_278,0x44);
+    bVar1 = Live_GetOnlineUserName(controllerIndex,local_278,0x44);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x553,
@@ -862,12 +867,12 @@ void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1,int param_2)
     }
     uVar6 = 0;
     bVar1 = true;
-    puVar2 = &s_featureBanInfo[param_1][0].m_category;
+    puVar2 = &s_featureBanInfo[controllerIndex][0].m_category;
     uVar8 = 0;
     uVar7 = uVar6;
     do {
-      if (*puVar2 == (longlong)param_2) {
-        uVar8 = s_featureBanInfo[param_1][(int)uVar7].m_secondsRemaining;
+      if (*puVar2 == (longlong)feature) {
+        uVar8 = s_featureBanInfo[controllerIndex][(int)uVar7].m_secondsRemaining;
         if (uVar8 == 0xffffffff) goto LAB_1419c03c2;
         break;
       }
@@ -877,24 +882,24 @@ void __cdecl LiveAntiCheat_FeatureBanCheck(int param_1,int param_2)
     } while ((longlong)uVar6 < 0x19);
     bVar1 = false;
     _Var3 = _time64((__time64_t *)0x0);
-    uVar9 = (uVar8 - (int)_Var3) / 0x3c;
-    uVar8 = uVar9 / 0x3c;
+    replaceInt = (uVar8 - (int)_Var3) / 0x3c;
+    uVar8 = replaceInt / 0x3c;
     if (uVar8 < 0x31) {
-      if (uVar9 < 0x3c) {
+      if (replaceInt < 0x3c) {
         pcVar4 = UI_SafeTranslateString("EXE/COD_TEMP_BAN_MINUTES");
       }
       else {
         pcVar4 = UI_SafeTranslateString("EXE/COD_TEMP_BAN_HOURS");
-        uVar9 = uVar8;
+        replaceInt = uVar8;
       }
     }
     else {
       pcVar4 = UI_SafeTranslateString("EXE/COD_TEMP_BAN_DAYS");
-      uVar9 = uVar8 / 0x18;
+      replaceInt = uVar8 / 0x18;
     }
-    UI_ReplaceConversionInt(pcVar4,uVar9);
+    UI_ReplaceConversionInt(pcVar4,replaceInt);
 LAB_1419c03c2:
-    switch(param_2) {
+    switch(feature) {
     case 1:
     case 7:
       pcVar5 = "EXE/COD_ONLINE_PERM_BAN_PLAYER";
@@ -938,7 +943,7 @@ LAB_1419c03c2:
 // 1419C0840  LiveAntiCheat_FeatureBanEvent  (online/live_anticheat.cpp:1444)
 // global DVARBOOL_lui_showDebugLayer 15452b230 HighGlobal dvar_t * (8)
 
-void __cdecl LiveAntiCheat_FeatureBanEvent(int param_1,bdFeatureBanInfo *param_2)
+void __cdecl LiveAntiCheat_FeatureBanEvent(int controllerIndex,bdFeatureBanInfo *ban)
 
 {
   uint uVar1;
@@ -954,20 +959,20 @@ void __cdecl LiveAntiCheat_FeatureBanEvent(int param_1,bdFeatureBanInfo *param_2
   ulonglong uVar11;
   ulong64 uVar12;
   
-  uVar12 = param_2->m_category;
-  lVar10 = (longlong)param_1 * 0x4b0;
+  uVar12 = ban->m_category;
+  lVar10 = (longlong)controllerIndex * 0x4b0;
   if (uVar12 == 0x15) {
-    Dvar_SetBool_Internal(DVARBOOL_lui_showDebugLayer,param_2->m_secondsRemaining != 0);
-    uVar12 = param_2->m_category;
+    Dvar_SetBool_Internal(DVARBOOL_lui_showDebugLayer,ban->m_secondsRemaining != 0);
+    uVar12 = ban->m_category;
   }
   uVar3 = 0;
-  puVar5 = &s_featureBanInfo[param_1][0].m_category;
+  puVar5 = &s_featureBanInfo[controllerIndex][0].m_category;
   puVar2 = puVar5;
   uVar9 = uVar3;
   uVar11 = uVar3;
   do {
     if (*puVar2 == uVar12) {
-      uVar1 = param_2->m_secondsRemaining;
+      uVar1 = ban->m_secondsRemaining;
       iVar7 = -1;
       if (uVar1 < 0x5a39a80) {
         _Var4 = _time64((__time64_t *)0x0);
@@ -986,7 +991,7 @@ void __cdecl LiveAntiCheat_FeatureBanEvent(int param_1,bdFeatureBanInfo *param_2
     if (*puVar5 == 0) {
       iVar6 = -1;
       *(ulong64 *)(lVar10 + 0x1509ec230 + (longlong)iVar7 * 0x30) = uVar12;
-      uVar1 = param_2->m_secondsRemaining;
+      uVar1 = ban->m_secondsRemaining;
       if (uVar1 < 0x5a39a80) {
         _Var4 = _time64((__time64_t *)0x0);
         iVar6 = uVar1 + (int)_Var4;
@@ -1067,22 +1072,22 @@ void __cdecl LiveAntiCheat_PrintConsoleInfo_f(void)
 void __cdecl LiveAntiCheat_Init(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   ChallengeResponseHSM_default *this;
-  int iVar2;
+  int controllerIndex_00;
   
-  iVar1 = 0;
+  controllerIndex = 0;
   this = (ChallengeResponseHSM_default *)&g_challengeResponseHSMs;
-  iVar2 = 0;
+  controllerIndex_00 = 0;
   do {
-    ChallengeResponseHSM_default::Init(this,iVar2);
-    iVar2 = iVar2 + 1;
+    ChallengeResponseHSM_default::Init(this,controllerIndex_00);
+    controllerIndex_00 = controllerIndex_00 + 1;
     this = this + 1;
-  } while (iVar2 < 8);
+  } while (controllerIndex_00 < 8);
   do {
-    LiveAntiCheat_FeatureBanClearInfo(iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    LiveAntiCheat_FeatureBanClearInfo(controllerIndex);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   Cmd_AddCommandInternal("banCheck",LiveAntiCheat_BanCheck_f,&LiveAntiCheat_BanCheck_f_VAR);
   Cmd_AddCommandInternal
             ("printConsoleInfo",LiveAntiCheat_PrintConsoleInfo_f,
@@ -1132,10 +1137,10 @@ void __cdecl LiveAntiCheat_StartFrame(void)
 /* WARNING: Removing unreachable block (ram,0x0001419c122f) */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_Pump(int param_1)
+void __cdecl LiveAntiCheat_Pump(int controllerindex_in)
 
 {
-  if ((uint)param_1 < 8) {
+  if ((uint)controllerindex_in < 8) {
     Sys_ProfBeginNamedEvent(0xffffffff,"LiveAntiCheat_Pump");
     Profile2_UpdateEntry(5);
     LOCK();
@@ -1143,7 +1148,7 @@ void __cdecl LiveAntiCheat_Pump(int param_1)
     UNLOCK();
     ChallengeResponseHSM_default::Update
               ((ChallengeResponseHSM_default *)
-               (&g_challengeResponseHSMs + (longlong)param_1 * 0x3b0),-1);
+               (&g_challengeResponseHSMs + (longlong)controllerindex_in * 0x3b0),-1);
     Profile2_UpdateEntry(5);
     LOCK();
     g_prof2_begin_count[5] = g_prof2_begin_count[5] + -1;
@@ -1163,47 +1168,50 @@ void __cdecl LiveAntiCheat_Pump(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-LiveAntiCheat_OnChallengesReceived(int param_1,bdReference<bdAntiCheatChallenges> param_2)
+LiveAntiCheat_OnChallengesReceived
+          (int controllerindex_in,bdReference<bdAntiCheatChallenges> bdanticheatchallengesref_in)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   uint uVar4;
-  bdAntiCheatChallenge *pbVar5;
-  uint uVar6;
+  bdAntiCheatChallenge *challenge;
+  uint index;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x743,
                        ASSERT_TYPE_ASSERT,"((controllerindex_in >= 0) && (controllerindex_in < 8))",
                        "%s");
   }
   uVar4 = bdAntiCheatChallenges::getNumChallenges
-                    ((bdAntiCheatChallenges *)(param_2.m_ptr)->_padding_);
-  uVar6 = 0;
+                    ((bdAntiCheatChallenges *)(bdanticheatchallengesref_in.m_ptr)->_padding_);
+  index = 0;
   if (0 < (int)uVar4) {
     do {
-      pbVar5 = bdAntiCheatChallenges::getChallengeByIndex
-                         ((bdAntiCheatChallenges *)(param_2.m_ptr)->_padding_,uVar6);
+      challenge = bdAntiCheatChallenges::getChallengeByIndex
+                            ((bdAntiCheatChallenges *)(bdanticheatchallengesref_in.m_ptr)->_padding_
+                             ,index);
       ChallengeResponseHSM_default::AddNewChallenge
                 ((ChallengeResponseHSM_default *)
-                 (&g_challengeResponseHSMs + (longlong)param_1 * 0x3b0),param_1,pbVar5);
-      uVar6 = uVar6 + 1;
-    } while ((int)uVar6 < (int)uVar4);
+                 (&g_challengeResponseHSMs + (longlong)controllerindex_in * 0x3b0),
+                 controllerindex_in,challenge);
+      index = index + 1;
+    } while ((int)index < (int)uVar4);
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((bdanticheatchallengesref_in.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((bdanticheatchallengesref_in.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(bdanticheatchallengesref_in.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (bdanticheatchallengesref_in.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -1214,18 +1222,18 @@ LiveAntiCheat_OnChallengesReceived(int param_1,bdReference<bdAntiCheatChallenges
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_UserSignedInToLive(int param_1)
+void __cdecl LiveAntiCheat_UserSignedInToLive(int controllerindex_in)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x766,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerindex_in ) < (unsigned)( 8 )",
                        "controllerindex_in doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   ChallengeResponseHSM_default::Init
-            ((ChallengeResponseHSM_default *)(&g_challengeResponseHSMs + (longlong)param_1 * 0x3b0),
-             param_1);
+            ((ChallengeResponseHSM_default *)
+             (&g_challengeResponseHSMs + (longlong)controllerindex_in * 0x3b0),controllerindex_in);
   return;
 }
 
@@ -1234,18 +1242,18 @@ void __cdecl LiveAntiCheat_UserSignedInToLive(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_UserSignedOut(int param_1)
+void __cdecl LiveAntiCheat_UserSignedOut(int controllerindex_in)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x777,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerindex_in ) < (unsigned)( 8 )",
                        "controllerindex_in doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
   ChallengeResponseHSM_default::Init
-            ((ChallengeResponseHSM_default *)(&g_challengeResponseHSMs + (longlong)param_1 * 0x3b0),
-             param_1);
+            ((ChallengeResponseHSM_default *)
+             (&g_challengeResponseHSMs + (longlong)controllerindex_in * 0x3b0),controllerindex_in);
   return;
 }
 
@@ -1254,32 +1262,32 @@ void __cdecl LiveAntiCheat_UserSignedOut(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_DWPlayerBanned(int param_1,ulong64 param_2,uint param_3)
+void __cdecl LiveAntiCheat_DWPlayerBanned(int controllerIndex,ulong64 userID,uint reputationLevel)
 
 {
   bool bVar1;
   DWServicesAccess *this;
   DWLobbyService *this_00;
-  BanType BVar2;
+  BanType banType;
   
   LiveAntiCheat_BanDisconnect();
-  if (param_1 == 8) {
-    BVar2 = BanType_MaintenanceRepBan;
+  if (controllerIndex == 8) {
+    banType = BanType_MaintenanceRepBan;
   }
-  else if (param_3 == 1000) {
-    BVar2 = BanType_MaintenanceRepBan;
+  else if (reputationLevel == 1000) {
+    banType = BanType_MaintenanceRepBan;
   }
   else {
-    BVar2 = BanType_PermanentRepBan;
-    if (param_3 < 100) {
-      BVar2 = BanType_TemporaryRepBan;
+    banType = BanType_PermanentRepBan;
+    if (reputationLevel < 100) {
+      banType = BanType_TemporaryRepBan;
     }
   }
-  dwSetPlayerBannedType(param_1,BVar2);
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  dwSetPlayerBannedType(controllerIndex,banType);
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   if (bVar1) {
     this = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetDWLobbyService(this,param_1);
+    this_00 = DWServicesAccess::GetDWLobbyService(this,controllerIndex);
     DWLobbyService::disconnect(this_00);
   }
   return;
@@ -1290,7 +1298,7 @@ void __cdecl LiveAntiCheat_DWPlayerBanned(int param_1,ulong64 param_2,uint param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_CoDAccountBan(int param_1)
+void __cdecl LiveAntiCheat_CoDAccountBan(int controllerIndex)
 
 {
   bool bVar1;
@@ -1298,10 +1306,10 @@ void __cdecl LiveAntiCheat_CoDAccountBan(int param_1)
   DWLobbyService *this_00;
   
   LiveAntiCheat_BanDisconnect();
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   if (bVar1) {
     this = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetDWLobbyService(this,param_1);
+    this_00 = DWServicesAccess::GetDWLobbyService(this,controllerIndex);
     DWLobbyService::disconnect(this_00);
     return;
   }
@@ -1315,7 +1323,7 @@ void __cdecl LiveAntiCheat_CoDAccountBan(int param_1)
 // global g_threadReportControllerServerWriteProtectionInfraction 147f90f94 HighGlobal int (4)
 // global hasReportedThisSession 150a50878 HighGlobal bool (1)
 
-void __cdecl LiveAntiCheat_UpdateForController(int param_1)
+void __cdecl LiveAntiCheat_UpdateForController(int controllerIndex)
 
 {
   int iVar1;
@@ -1323,12 +1331,12 @@ void __cdecl LiveAntiCheat_UpdateForController(int param_1)
   int iVar3;
   XUID this;
   ulong64 uVar4;
-  char *pcVar5;
-  longlong lVar6;
+  char *fmt;
+  longlong lVar5;
   XUID local_res10;
   
   iVar1 = g_threadReportControllerCACImportInfraction;
-  lVar6 = (longlong)g_threadReportControllerCACImportInfraction;
+  lVar5 = (longlong)g_threadReportControllerCACImportInfraction;
   if (g_threadReportControllerCACImportInfraction != -1) {
     if (7 < (uint)g_threadReportControllerCACImportInfraction) {
                     /* WARNING: Subroutine does not return */
@@ -1339,32 +1347,32 @@ void __cdecl LiveAntiCheat_UpdateForController(int param_1)
     bVar2 = Sys_IsMainThread();
     if (bVar2) {
       if (iVar1 != -1) {
-        *(longlong *)&s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].field_0x38 =
+        *(longlong *)&s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].field_0x38 =
              (longlong)s_playerInfractionsNum;
         this = Live_GetXuid((int)&local_res10);
         uVar4 = XUID::GetUniversalId(this.m_id);
-        *(ulong64 *)&s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].field_0x28 = uVar4;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[0] = 0;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[1] = 0;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[2] = 0;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[3] = 1;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[4] = 0;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[5] = 0;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[6] = 0;
-        s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[7] = 0;
+        *(ulong64 *)&s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].field_0x28 = uVar4;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[0] = 0;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[1] = 0;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[2] = 0;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[3] = 1;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[4] = 0;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[5] = 0;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[6] = 0;
+        s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[7] = 0;
         LB_WriteRowForUser(iVar1,0x1389,6,s_playerInfractionsUserStats,1,STAT_WRITE_ADD);
       }
-      pcVar5 = "CAC Import Infraction\n";
+      fmt = "CAC Import Infraction\n";
     }
     else {
-      pcVar5 = "Queueing CAC Import infraction report for main thread from another thread.\n";
+      fmt = "Queueing CAC Import infraction report for main thread from another thread.\n";
       g_threadReportControllerCACImportInfraction = iVar1;
     }
-    Com_Printf(0,pcVar5);
+    Com_Printf(0,fmt);
     g_threadReportControllerCACImportInfraction = -1;
   }
   iVar1 = g_threadReportControllerServerWriteProtectionInfraction;
-  lVar6 = (longlong)g_threadReportControllerServerWriteProtectionInfraction;
+  lVar5 = (longlong)g_threadReportControllerServerWriteProtectionInfraction;
   if (g_threadReportControllerServerWriteProtectionInfraction != -1) {
     XUID::XUID(&local_res10);
     if (7 < (uint)iVar1) {
@@ -1379,19 +1387,19 @@ void __cdecl LiveAntiCheat_UpdateForController(int param_1)
         iVar3 = Lobby_GetHostXuid(&local_res10);
         if (iVar3 != 0) {
           if (iVar1 != -1) {
-            *(longlong *)&s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].field_0x38 =
+            *(longlong *)&s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].field_0x38 =
                  (longlong)s_playerInfractionsNum;
             uVar4 = XUID::GetUniversalId(&local_res10);
-            *(ulong64 *)&s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].field_0x28 =
+            *(ulong64 *)&s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].field_0x28 =
                  uVar4;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[0] = 0;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[1] = 0;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[2] = 0;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[3] = 0;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[4] = 0;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[5] = 0;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[6] = 1;
-            s_playerInfractionsUserStats[lVar6].m_leaderBoardEntries[0].m_columns[7] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[0] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[1] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[2] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[3] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[4] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[5] = 0;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[6] = 1;
+            s_playerInfractionsUserStats[lVar5].m_leaderBoardEntries[0].m_columns[7] = 0;
             LB_WriteRowForUser(iVar1,0x1389,6,s_playerInfractionsUserStats,1,STAT_WRITE_ADD);
           }
           Com_Printf(0,"Server Write Protection Infraction\n");
@@ -1422,7 +1430,7 @@ void __cdecl LiveAntiCheat_Update(void)
   dvar_t *pdVar2;
   bool bVar3;
   GameModeType GVar4;
-  int iVar5;
+  int feature;
   
   bVar3 = LiveStorage_IsTimeSynced();
   pdVar1 = DVARBOOL_onlinegame;
@@ -1444,11 +1452,11 @@ void __cdecl LiveAntiCheat_Update(void)
       Dvar_CheckFrontendServerThread(DVARBOOL_online_anticheat_should_com_error_if_mp_or_cp_banned);
       if ((pdVar2->current).enabled != false) {
         GVar4 = Com_GameMode_GetActiveGameMode();
-        iVar5 = 7;
+        feature = 7;
         if (GVar4 != CP) {
-          iVar5 = 1;
+          feature = 1;
         }
-        LiveAntiCheat_FeatureBanCheck(iVar5);
+        LiveAntiCheat_FeatureBanCheck(feature);
       }
     }
   }
@@ -1462,8 +1470,8 @@ void __cdecl LiveAntiCheat_ReportPlayer_f(void)
 
 {
   int iVar1;
-  ReportOffense RVar2;
-  ulong64 uVar3;
+  ReportOffense userOffense;
+  ulong64 player;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
@@ -1471,10 +1479,10 @@ void __cdecl LiveAntiCheat_ReportPlayer_f(void)
                    "Not the correct amount of params, usage: reportPlayer <userID> <offence>.\n");
     return;
   }
-  uVar3 = Cmd_ArgInt64(1);
-  RVar2 = Cmd_ArgInt(2);
-  if (RVar2 < NUM_REPORT_OFFENSES) {
-    LiveAntiCheat_ReportPlayer(0,RVar2,uVar3);
+  player = Cmd_ArgInt64(1);
+  userOffense = Cmd_ArgInt(2);
+  if (userOffense < NUM_REPORT_OFFENSES) {
+    LiveAntiCheat_ReportPlayer(0,userOffense,player);
     return;
   }
   Com_PrintError(0x19,"The report player offence: %d does not exist for player: %lu.\n");
@@ -1503,7 +1511,8 @@ void __cdecl LiveAntiCheat_ReportPlayer_f(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_ReportPlayer(int param_1,ReportOffense param_2,ulong64 param_3)
+void __cdecl
+LiveAntiCheat_ReportPlayer(int controllerIndex,ReportOffense userOffense,ulong64 player)
 
 {
   longlong lVar1;
@@ -1512,18 +1521,18 @@ void __cdecl LiveAntiCheat_ReportPlayer(int param_1,ReportOffense param_2,ulong6
   bool bVar4;
   int iVar5;
   int iVar6;
-  char *pcVar7;
-  ulong64 uVar8;
-  longlong lVar9;
+  char *value;
+  ulong64 userId;
+  longlong lVar7;
   undefined1 auStackY_1218 [32];
   XUID local_11a8 [2];
   DLogContext local_1198;
   undefined1 local_1038 [4096];
   ulonglong local_38;
-  longlong lVar10;
+  longlong lVar8;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1218;
-  if (param_3 == 0) {
+  if (player == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"(player != 0)","%s");
@@ -1540,8 +1549,8 @@ void __cdecl LiveAntiCheat_ReportPlayer(int param_1,ReportOffense param_2,ulong6
     iVar5 = (pdVar2->current).integer;
     iVar6 = Sys_Milliseconds();
     s_timeTillNextVote = iVar6 + iVar5 * 60000;
-    LiveTracker_WriteByID(ReportTrackerColumn[(int)param_2],param_3,1);
-    if (param_2 == REPORT_CHEATING_LOBBY_PLAYER) {
+    LiveTracker_WriteByID(ReportTrackerColumn[(int)userOffense],player,1);
+    if (userOffense == REPORT_CHEATING_LOBBY_PLAYER) {
       Live_GetXuid((int)local_11a8);
       XUID::ToUint64(local_11a8);
       OnlineMatchId::GetMatchId();
@@ -1549,26 +1558,26 @@ void __cdecl LiveAntiCheat_ReportPlayer(int param_1,ReportOffense param_2,ulong6
       snprintf((char *)&local_1198,0x100,
                "{\n\t\"%s\" :\n\t{\n\t\t\"%s\": %llu,\n\t\t\"%s\": %llu,\n\t\t\"%s\": \"%s\",\n\t\t\"%s\": %lu,\n\t\t\"%s\": \"%llu\"\n\t}\n}\n"
               );
-      lVar10 = -1;
+      lVar8 = -1;
       do {
-        lVar9 = lVar10 + 1;
-        lVar1 = lVar10 + -0x47;
-        lVar10 = lVar9;
+        lVar7 = lVar8 + 1;
+        lVar1 = lVar8 + -0x47;
+        lVar8 = lVar7;
       } while (local_1198.rowArrayName[lVar1] != '\0');
-      dwRecordEventFF((uchar *)&local_1198,(int)lVar9,DW_EVENT_CTGS_09);
+      dwRecordEventFF((uchar *)&local_1198,(int)lVar7,DW_EVENT_CTGS_09);
     }
-    pcVar7 = Party_GetGametype();
+    value = Party_GetGametype();
     bVar3 = Com_FrontEnd_IsInFrontEnd();
-    uVar8 = DLog_GetUserId(param_1);
+    userId = DLog_GetUserId(controllerIndex);
     bVar4 = DLog_IsActive();
-    if (((bVar4) && (bVar4 = DLog_CreateContext(&local_1198,uVar8,local_1038,0x1000), bVar4)) &&
+    if (((bVar4) && (bVar4 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar4)) &&
        (bVar4 = DLog_IsActive(), bVar4)) {
       bVar4 = DLog_BeginEvent(&local_1198,"dlog_event_player_reporting");
       local_1198.autoEndEvent = true;
       if (((bVar4) && (bVar3 = DLog_Bool(&local_1198,"frontend",bVar3), bVar3)) &&
-         ((bVar3 = DLog_String(&local_1198,"game_type",pcVar7,false), bVar3 &&
-          ((bVar3 = DLog_UInt64(&local_1198,"reported_player",param_3), bVar3 &&
-           (bVar3 = DLog_Int32(&local_1198,"reason",param_2), bVar3)))))) {
+         ((bVar3 = DLog_String(&local_1198,"game_type",value,false), bVar3 &&
+          ((bVar3 = DLog_UInt64(&local_1198,"reported_player",player), bVar3 &&
+           (bVar3 = DLog_Int32(&local_1198,"reason",userOffense), bVar3)))))) {
         DLog_RecordContext(&local_1198);
       }
     }
@@ -1580,11 +1589,13 @@ void __cdecl LiveAntiCheat_ReportPlayer(int param_1,ReportOffense param_2,ulong6
 // 1419C1AE0  LiveAntiCheat_ReportUserAndHost  (online/live_anticheat.cpp:2133)
 
 void __cdecl
-LiveAntiCheat_ReportUserAndHost(int param_1,ReportOffense param_2,ReportOffense param_3)
+LiveAntiCheat_ReportUserAndHost
+          (int controllerIndex,ReportOffense userOffense,ReportOffense hostOffense)
 
 {
   LiveTracker_WriteForUserAndHost
-            (param_1,ReportTrackerColumn[(int)param_2],ReportTrackerColumn[(int)param_3],1);
+            (controllerIndex,ReportTrackerColumn[(int)userOffense],
+             ReportTrackerColumn[(int)hostOffense],1);
   return;
 }
 
@@ -1595,7 +1606,7 @@ LiveAntiCheat_ReportUserAndHost(int param_1,ReportOffense param_2,ReportOffense 
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveAntiCheat_InfractionCheck_Squads(int param_1)
+void __cdecl LiveAntiCheat_InfractionCheck_Squads(int controllerIndex)
 
 {
   StatsSource SVar1;
@@ -1607,9 +1618,9 @@ void __cdecl LiveAntiCheat_InfractionCheck_Squads(int param_1)
   s_playerInfractions[3] = 0;
   s_playerInfractions[4] = 0;
   s_playerInfractions[5] = 0;
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
+  SVar1 = LiveStorage_GetActiveStatsSource(controllerIndex);
   if (SVar1 == STATS_ONLINE) {
-    LiveStorage_GetPlayerDataBuffer(param_1,STATSGROUP_FIRST);
+    LiveStorage_GetPlayerDataBuffer(controllerIndex,STATSGROUP_FIRST);
     return;
   }
   return;
@@ -1620,7 +1631,7 @@ void __cdecl LiveAntiCheat_InfractionCheck_Squads(int param_1)
 // global s_playerInfractionsNum 150a3fc38 HighGlobal int (4)
 // global s_playerInfractions 150a3fc20 HighGlobal int (4)
 
-void __cdecl LiveAntiCheat_InfractionCheck(int param_1,uchar *param_2,uchar *param_3)
+void __cdecl LiveAntiCheat_InfractionCheck(int controllerIndex,uchar *origStats,uchar *newStats)
 
 {
   s_playerInfractionsNum = 0;
@@ -1636,7 +1647,7 @@ void __cdecl LiveAntiCheat_InfractionCheck(int param_1,uchar *param_2,uchar *par
 
 // 1419C14A0  LiveAntiCheat_ReportMatchDataInfractions  (online/live_anticheat.cpp:2425)
 
-void __cdecl LiveAntiCheat_ReportMatchDataInfractions(int param_1,DDLContext *param_2)
+void __cdecl LiveAntiCheat_ReportMatchDataInfractions(int controllerIndex,DDLContext *buffer)
 
 {
   return;
@@ -1647,7 +1658,7 @@ void __cdecl LiveAntiCheat_ReportMatchDataInfractions(int param_1,DDLContext *pa
 // global s_playerInfractionsNum 150a3fc38 HighGlobal int (4)
 // global g_threadReportControllerCACImportInfraction unique:1000037c HighGlobal int (4)
 
-void __cdecl LiveAntiCheat_ReportCACImportInfraction(int param_1)
+void __cdecl LiveAntiCheat_ReportCACImportInfraction(int controllerIndex)
 
 {
   bool bVar1;
@@ -1655,7 +1666,7 @@ void __cdecl LiveAntiCheat_ReportCACImportInfraction(int param_1)
   ulong64 uVar2;
   undefined1 local_res10 [8];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x9b8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1663,26 +1674,27 @@ void __cdecl LiveAntiCheat_ReportCACImportInfraction(int param_1)
   }
   bVar1 = Sys_IsMainThread();
   if (bVar1) {
-    if (param_1 != -1) {
-      *(longlong *)&s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].field_0x38 =
-           (longlong)s_playerInfractionsNum;
+    if (controllerIndex != -1) {
+      *(longlong *)&s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].field_0x38
+           = (longlong)s_playerInfractionsNum;
       this = Live_GetXuid((int)local_res10);
       uVar2 = XUID::GetUniversalId(this.m_id);
-      *(ulong64 *)&s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].field_0x28 = uVar2;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[0] = 0;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[1] = 0;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[2] = 0;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[3] = 1;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[4] = 0;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[5] = 0;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[6] = 0;
-      s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[7] = 0;
-      LB_WriteRowForUser(param_1,0x1389,6,s_playerInfractionsUserStats,1,STAT_WRITE_ADD);
+      *(ulong64 *)&s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].field_0x28
+           = uVar2;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[0] = 0;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[1] = 0;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[2] = 0;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[3] = 1;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[4] = 0;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[5] = 0;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[6] = 0;
+      s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[7] = 0;
+      LB_WriteRowForUser(controllerIndex,0x1389,6,s_playerInfractionsUserStats,1,STAT_WRITE_ADD);
     }
     Com_Printf(0,"CAC Import Infraction\n");
     return;
   }
-  g_threadReportControllerCACImportInfraction = param_1;
+  g_threadReportControllerCACImportInfraction = controllerIndex;
   Com_Printf(0,"Queueing CAC Import infraction report for main thread from another thread.\n");
   return;
 }
@@ -1693,7 +1705,7 @@ void __cdecl LiveAntiCheat_ReportCACImportInfraction(int param_1)
 // global s_playerInfractionsNum 150a3fc38 HighGlobal int (4)
 // global g_threadReportControllerServerWriteProtectionInfraction unique:100003a7 HighGlobal int (4)
 
-void __cdecl LiveAntiCheat_ReportServerForWriteProtectionInfraction(int param_1)
+void __cdecl LiveAntiCheat_ReportServerForWriteProtectionInfraction(int controllerIndex)
 
 {
   bool bVar1;
@@ -1702,7 +1714,7 @@ void __cdecl LiveAntiCheat_ReportServerForWriteProtectionInfraction(int param_1)
   XUID local_res10;
   
   XUID::XUID(&local_res10);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0x9dd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -1713,21 +1725,24 @@ void __cdecl LiveAntiCheat_ReportServerForWriteProtectionInfraction(int param_1)
     if (hasReportedThisSession == false) {
       iVar2 = Lobby_GetHostXuid(&local_res10);
       if (iVar2 != 0) {
-        if (param_1 != -1) {
-          *(longlong *)&s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].field_0x38 =
+        if (controllerIndex != -1) {
+          *(longlong *)
+           &s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].field_0x38 =
                (longlong)s_playerInfractionsNum;
           uVar3 = XUID::GetUniversalId(&local_res10);
-          *(ulong64 *)&s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].field_0x28 =
-               uVar3;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[0] = 0;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[1] = 0;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[2] = 0;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[3] = 0;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[4] = 0;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[5] = 0;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[6] = 1;
-          s_playerInfractionsUserStats[param_1].m_leaderBoardEntries[0].m_columns[7] = 0;
-          LB_WriteRowForUser(param_1,0x1389,6,s_playerInfractionsUserStats,1,STAT_WRITE_ADD);
+          *(ulong64 *)
+           &s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].field_0x28 = uVar3
+          ;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[0] = 0;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[1] = 0;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[2] = 0;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[3] = 0;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[4] = 0;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[5] = 0;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[6] = 1;
+          s_playerInfractionsUserStats[controllerIndex].m_leaderBoardEntries[0].m_columns[7] = 0;
+          LB_WriteRowForUser(controllerIndex,0x1389,6,s_playerInfractionsUserStats,1,STAT_WRITE_ADD)
+          ;
         }
         Com_Printf(0,"Server Write Protection Infraction\n");
         hasReportedThisSession = true;
@@ -1736,7 +1751,7 @@ void __cdecl LiveAntiCheat_ReportServerForWriteProtectionInfraction(int param_1)
     }
   }
   else {
-    g_threadReportControllerServerWriteProtectionInfraction = param_1;
+    g_threadReportControllerServerWriteProtectionInfraction = controllerIndex;
     Com_Printf(0,
                "Queueing Server Write Protection infraction report for main thread from another thread.\n"
               );
@@ -1748,51 +1763,51 @@ void __cdecl LiveAntiCheat_ReportServerForWriteProtectionInfraction(int param_1)
 // 1419C0E10  LiveAntiCheat_MaxRateGovernor_Init  (online/live_anticheat.cpp:2599)
 
 void __cdecl
-LiveAntiCheat_MaxRateGovernor_Init(LiveAntiCheatMaxRateGovernorData *param_1,uint param_2)
+LiveAntiCheat_MaxRateGovernor_Init(LiveAntiCheatMaxRateGovernorData *dataIn,uint maxFramesPerSecIn)
 
 {
   int iVar1;
   
-  if (param_1 == (LiveAntiCheatMaxRateGovernorData *)0x0) {
+  if (dataIn == (LiveAntiCheatMaxRateGovernorData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0xa28,
                        ASSERT_TYPE_ASSERT,"(dataIn)","%s");
   }
-  if (param_2 == 0) {
+  if (maxFramesPerSecIn == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0xa29,
                        ASSERT_TYPE_ASSERT,"(maxFramesPerSecIn > 0)","%s");
   }
-  param_1->maxFramesPerSec = param_2;
+  dataIn->maxFramesPerSec = maxFramesPerSecIn;
   iVar1 = Sys_Milliseconds();
-  param_1->timeStamp = iVar1;
-  param_1->counter = 0;
+  dataIn->timeStamp = iVar1;
+  dataIn->counter = 0;
   return;
 }
 
 
 // 1419C0EE0  LiveAntiCheat_MaxRateGovernor_IsOkToRun  (online/live_anticheat.cpp:2609)
 
-int __cdecl LiveAntiCheat_MaxRateGovernor_IsOkToRun(LiveAntiCheatMaxRateGovernorData *param_1)
+int __cdecl LiveAntiCheat_MaxRateGovernor_IsOkToRun(LiveAntiCheatMaxRateGovernorData *dataIn)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (LiveAntiCheatMaxRateGovernorData *)0x0) {
+  if (dataIn == (LiveAntiCheatMaxRateGovernorData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\live_anticheat.cpp",0xa34,
                        ASSERT_TYPE_ASSERT,"(dataIn)","%s");
   }
   iVar1 = Sys_Milliseconds();
-  if (1000 < iVar1 - param_1->timeStamp) {
-    param_1->timeStamp = iVar1;
-    param_1->counter = 1;
-    return (uint)(param_1->maxFramesPerSec != 0);
+  if (1000 < iVar1 - dataIn->timeStamp) {
+    dataIn->timeStamp = iVar1;
+    dataIn->counter = 1;
+    return (uint)(dataIn->maxFramesPerSec != 0);
   }
-  uVar2 = param_1->counter + 1;
-  param_1->counter = uVar2;
-  return (uint)(uVar2 <= param_1->maxFramesPerSec);
+  uVar2 = dataIn->counter + 1;
+  dataIn->counter = uVar2;
+  return (uint)(uVar2 <= dataIn->maxFramesPerSec);
 }
 
 

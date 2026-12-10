@@ -24,7 +24,7 @@
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_HintImageAtDistance(GfxImage *param_1,StreamMiniDistance param_2)
+void __cdecl Stream_HintImageAtDistance(GfxImage *image,StreamMiniDistance distance)
 
 {
   uint *puVar1;
@@ -45,17 +45,17 @@ void __cdecl Stream_HintImageAtDistance(GfxImage *param_1,StreamMiniDistance par
                        ASSERT_TYPE_ASSERT,"( ( streamFrontendGlob != nullptr ) )",
                        "( streamFrontendGlob ) = %p");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_hint.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"( ( image != nullptr ) )","( image ) = %p");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_hint.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar4 = DB_GetGfxImageIndex(param_1);
+  uVar4 = DB_GetGfxImageIndex(image);
   pSVar2 = streamFrontendGlob;
   if (0x13fff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -70,8 +70,8 @@ void __cdecl Stream_HintImageAtDistance(GfxImage *param_1,StreamMiniDistance par
                        "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( mDistances ) ) + 0 ) )"
                        ,"index doesn\'t index mDistances\n\t%i not in [0, %i)");
   }
-  if (param_2.mValue < (streamFrontendGlob->imageDistanceHint).mDistances[uVar4].mValue) {
-    (streamFrontendGlob->imageDistanceHint).mDistances[uVar4].mValue = param_2.mValue;
+  if (distance.mValue < (streamFrontendGlob->imageDistanceHint).mDistances[uVar4].mValue) {
+    (streamFrontendGlob->imageDistanceHint).mDistances[uVar4].mValue = distance.mValue;
   }
   if (0x13fff < uVar4) {
                     /* WARNING: Subroutine does not return */

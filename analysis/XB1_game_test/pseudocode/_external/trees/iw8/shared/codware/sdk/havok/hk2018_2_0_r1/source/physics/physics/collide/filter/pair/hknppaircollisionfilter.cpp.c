@@ -34,7 +34,7 @@ getIterator(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisio
 
 hknpPairCollisionFilter * __thiscall
 hknpPairCollisionFilter::hknpPairCollisionFilter
-          (hknpPairCollisionFilter *this,hknpCollisionFilter *param_1)
+          (hknpPairCollisionFilter *this,hknpCollisionFilter *childFilter)
 
 {
   this->_padding_ = 0;
@@ -44,9 +44,9 @@ hknpPairCollisionFilter::hknpPairCollisionFilter
   *(undefined8 *)&this->m_disabledPairs = 0;
   *(undefined4 *)&(this->m_disabledPairs).field_0x8 = 0;
   *(undefined4 *)&(this->m_disabledPairs).field_0xc = 0xffffffff;
-  (this->m_childFilter).m_ptr = param_1;
-  if (param_1 != (hknpCollisionFilter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_childFilter).m_ptr = childFilter;
+  if (childFilter != (hknpCollisionFilter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)childFilter);
   }
   return this;
 }
@@ -57,10 +57,10 @@ hknpPairCollisionFilter::hknpPairCollisionFilter
 Key * __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::getKey
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].key;
+  return &this->m_elem[(int)it].key;
 }
 
 
@@ -70,26 +70,26 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 
 int __thiscall
 hknpPairCollisionFilter::disableCollisionsBetween
-          (hknpPairCollisionFilter *this,hknpWorld *param_1,hknpBodyId param_2,hknpBodyId param_3,
-          ActivationMode param_4)
+          (hknpPairCollisionFilter *this,hknpWorld *world,hknpBodyId bodyIdA,hknpBodyId bodyIdB,
+          ActivationMode activationMode)
 
 {
   uint uVar1;
   longlong lVar2;
   uint *puVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  hknpBodyId hVar6;
-  longlong lVar7;
+  hkMemoryAllocator *alloc;
+  longlong lVar4;
+  hknpBodyId hVar5;
+  longlong lVar6;
   Key local_res8 [2];
   float local_res18 [2];
   float local_res20;
   
-  local_res8[0].m_bodyIdA.m_serialAndIndex = param_3.m_serialAndIndex;
-  local_res8[0].m_bodyIdB.m_serialAndIndex = param_2.m_serialAndIndex;
-  if ((param_2.m_serialAndIndex & 0xffffff) < (param_3.m_serialAndIndex & 0xffffff)) {
-    local_res8[0].m_bodyIdA.m_serialAndIndex = param_2.m_serialAndIndex;
-    local_res8[0].m_bodyIdB.m_serialAndIndex = param_3.m_serialAndIndex;
+  local_res8[0].m_bodyIdA.m_serialAndIndex = bodyIdB.m_serialAndIndex;
+  local_res8[0].m_bodyIdB.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+  if ((bodyIdA.m_serialAndIndex & 0xffffff) < (bodyIdB.m_serialAndIndex & 0xffffff)) {
+    local_res8[0].m_bodyIdA.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+    local_res8[0].m_bodyIdB.m_serialAndIndex = bodyIdB.m_serialAndIndex;
   }
   local_res18[0] = 0.0;
   puVar3 = hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
@@ -97,27 +97,27 @@ hknpPairCollisionFilter::disableCollisionsBetween
                              *)&this->m_disabledPairs,local_res8,(uint *)local_res18);
   uVar1 = *puVar3;
   local_res18[0] = (float)(uVar1 + 1);
-  phVar4 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
   insert((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-          *)&this->m_disabledPairs,phVar4,local_res8,(uint *)local_res18);
-  if (param_1 != (hknpWorld *)0x0) {
-    lVar2 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-    lVar7 = (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0;
-    lVar5 = (ulonglong)(param_3.m_serialAndIndex & 0xffffff) * 0xb0;
-    hVar6.m_serialAndIndex = param_3.m_serialAndIndex;
-    if (((*(byte *)(lVar7 + 0x44 + lVar2) & 2) != 0) &&
-       (hVar6.m_serialAndIndex = param_2.m_serialAndIndex,
-       (*(byte *)(lVar5 + 0x44 + lVar2) & 2) != 0)) {
-      local_res20 = (float)((int)*(short *)(lVar5 + 0xac + lVar2) << 0x10);
-      local_res18[0] = (float)((int)*(short *)(lVar7 + 0xac + lVar2) << 0x10);
-      hVar6.m_serialAndIndex = param_2.m_serialAndIndex;
+          *)&this->m_disabledPairs,alloc,local_res8,(uint *)local_res18);
+  if (world != (hknpWorld *)0x0) {
+    lVar2 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+    lVar6 = (ulonglong)(bodyIdA.m_serialAndIndex & 0xffffff) * 0xb0;
+    lVar4 = (ulonglong)(bodyIdB.m_serialAndIndex & 0xffffff) * 0xb0;
+    hVar5.m_serialAndIndex = bodyIdB.m_serialAndIndex;
+    if (((*(byte *)(lVar6 + 0x44 + lVar2) & 2) != 0) &&
+       (hVar5.m_serialAndIndex = bodyIdA.m_serialAndIndex,
+       (*(byte *)(lVar4 + 0x44 + lVar2) & 2) != 0)) {
+      local_res20 = (float)((int)*(short *)(lVar4 + 0xac + lVar2) << 0x10);
+      local_res18[0] = (float)((int)*(short *)(lVar6 + 0xac + lVar2) << 0x10);
+      hVar5.m_serialAndIndex = bodyIdA.m_serialAndIndex;
       if (local_res20 < local_res18[0]) {
-        hVar6.m_serialAndIndex = param_3.m_serialAndIndex;
+        hVar5.m_serialAndIndex = bodyIdB.m_serialAndIndex;
       }
     }
-    (**(code **)(*(longlong *)&param_1->field_0x18 + 0x170))
-              (&param_1->field_0x18,hVar6.m_serialAndIndex,param_4);
+    (**(code **)(*(longlong *)&world->field_0x18 + 0x170))
+              (&world->field_0x18,hVar5.m_serialAndIndex,activationMode);
   }
   return uVar1 + 1;
 }
@@ -128,10 +128,10 @@ hknpPairCollisionFilter::disableCollisionsBetween
 uint * __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 getValue(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-         *this,Dummy *param_1)
+         *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].val;
+  return &this->m_elem[(int)it].val;
 }
 
 
@@ -140,21 +140,21 @@ getValue(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFi
 void __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 setValue(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-         *this,Dummy *param_1,uint *param_2)
+         *this,Dummy *it,uint *val)
 
 {
-  this->m_elem[(int)param_1].val = *param_2;
+  this->m_elem[(int)it].val = *val;
   return;
 }
 
 
 // 142FC3350  isValid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/filter/pair/hknppaircollisionfilter.h:47)
 
-uint __cdecl hknpPairCollisionFilter::MapOperations::isValid(Key *param_1)
+uint __cdecl hknpPairCollisionFilter::MapOperations::isValid(Key *key)
 
 {
-  if ((((param_1->m_bodyIdA).m_serialAndIndex & 0xffffff) != 0xffffff) &&
-     (((param_1->m_bodyIdB).m_serialAndIndex & 0xffffff) != 0xffffff)) {
+  if ((((key->m_bodyIdA).m_serialAndIndex & 0xffffff) != 0xffffff) &&
+     (((key->m_bodyIdB).m_serialAndIndex & 0xffffff) != 0xffffff)) {
     return 1;
   }
   return 0;
@@ -167,7 +167,7 @@ uint __cdecl hknpPairCollisionFilter::MapOperations::isValid(Key *param_1)
 
 void * __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-operator_new(ulong64 param_1)
+operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -179,8 +179,7 @@ operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142fc249e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -189,10 +188,10 @@ operator_new(ulong64 param_1)
 
 void * __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-operator_new(ulong64 param_1,void *param_2)
+operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -200,7 +199,7 @@ operator_new(ulong64 param_1,void *param_2)
 
 void __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-operator_delete(void *param_1,void *param_2)
+operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -213,17 +212,17 @@ operator_delete(void *param_1,void *param_2)
 
 void __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-operator_delete(void *param_1,ulong64 param_2)
+operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -233,7 +232,7 @@ operator_delete(void *param_1,ulong64 param_2)
 
 void * __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-operator_new__(ulong64 param_1,void *param_2)
+operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -249,7 +248,7 @@ operator_new__(ulong64 param_1,void *param_2)
 
 void __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-operator_delete__(void *param_1,void *param_2)
+operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -267,10 +266,10 @@ __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
-  init(this,param_1,param_2);
+  init(this,ptr,sizeInBytes);
   return this;
 }
 
@@ -280,7 +279,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 Dummy * __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::getNext
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   bool bVar1;
@@ -288,7 +287,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
   int iVar3;
   longlong lVar4;
   
-  iVar3 = (int)param_1 + 1;
+  iVar3 = (int)it + 1;
   if (iVar3 <= this->m_hashMod) {
     pPVar2 = this->m_elem + iVar3;
     lVar4 = (longlong)iVar3;
@@ -310,7 +309,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 void __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::init
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   Pair *pPVar1;
@@ -318,9 +317,9 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
   uint uVar3;
   longlong lVar4;
   
-  this->m_elem = param_1;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
-  uVar3 = (uint)param_2 / 0xc;
+  uVar3 = (uint)sizeInBytes / 0xc;
   lVar4 = (longlong)(int)uVar3;
   this->m_hashMod = uVar3 - 1;
   if (uVar3 != 0) {
@@ -359,13 +358,13 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 hkBool __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::isValid
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   int in_R8D;
   
-  *param_1 = (Dummy)(in_R8D <= this->m_hashMod);
-  return (hkBool)(char)param_1;
+  *it = (Dummy)(in_R8D <= this->m_hashMod);
+  return (hkBool)(char)it;
 }
 
 
@@ -375,8 +374,8 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 
 int __thiscall
 hknpPairCollisionFilter::enableCollisionsBetween
-          (hknpPairCollisionFilter *this,hknpWorld *param_1,hknpBodyId param_2,hknpBodyId param_3,
-          ActivationMode param_4)
+          (hknpPairCollisionFilter *this,hknpWorld *world,hknpBodyId bodyIdA,hknpBodyId bodyIdB,
+          ActivationMode activationMode)
 
 {
   hkMap<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations,hkContainerHeapAllocator>
@@ -384,18 +383,18 @@ hknpPairCollisionFilter::enableCollisionsBetween
   longlong lVar1;
   int iVar2;
   uint *puVar3;
-  hkMemoryAllocator *phVar4;
+  hkMemoryAllocator *alloc;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
-  uint uVar7;
+  uint uVar6;
   hknpBodyIdPair local_res8;
   Key local_res18;
   
-  local_res8.m_bodyB.m_serialAndIndex = param_3.m_serialAndIndex;
-  local_res8.m_bodyA.m_serialAndIndex = param_2.m_serialAndIndex;
-  if ((param_2.m_serialAndIndex & 0xffffff) < (param_3.m_serialAndIndex & 0xffffff)) {
-    local_res8.m_bodyB.m_serialAndIndex = param_2.m_serialAndIndex;
-    local_res8.m_bodyA.m_serialAndIndex = param_3.m_serialAndIndex;
+  local_res8.m_bodyB.m_serialAndIndex = bodyIdB.m_serialAndIndex;
+  local_res8.m_bodyA.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+  if ((bodyIdA.m_serialAndIndex & 0xffffff) < (bodyIdB.m_serialAndIndex & 0xffffff)) {
+    local_res8.m_bodyB.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+    local_res8.m_bodyA.m_serialAndIndex = bodyIdB.m_serialAndIndex;
   }
   this_00 = &this->m_disabledPairs;
   local_res18.m_bodyIdA.m_serialAndIndex = 0;
@@ -403,37 +402,37 @@ hknpPairCollisionFilter::enableCollisionsBetween
            ::getWithDefault((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
                              *)this_00,(Key *)&local_res8,(uint *)&local_res18);
   if (*puVar3 == 0) {
-    uVar7 = 0;
+    uVar6 = 0;
   }
   else {
-    uVar7 = *puVar3 - 1;
-    local_res18.m_bodyIdA.m_serialAndIndex = uVar7;
-    if (uVar7 == 0) {
+    uVar6 = *puVar3 - 1;
+    local_res18.m_bodyIdA.m_serialAndIndex = uVar6;
+    if (uVar6 == 0) {
       hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
       remove((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
               *)this_00,&local_res18);
-      if ((((param_1 != (hknpWorld *)0x0) &&
-           (iVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x58))
-                              (&param_1->field_0x20,param_2.m_serialAndIndex), iVar2 != 0)) &&
-          (iVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x58))
-                             (&param_1->field_0x20,param_3.m_serialAndIndex), iVar2 != 0)) &&
-         (lVar1 = *(longlong *)&(param_1->m_bodyManager).m_previousAabbs,
-         plVar6 = (longlong *)((ulonglong)(param_3.m_serialAndIndex & 0xffffff) * 0x10 + lVar1),
-         plVar5 = (longlong *)((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0x10 + lVar1),
-         ((plVar6[1] - *plVar5 | plVar5[1] - *plVar6) & 0x8000008000800000U) == 0)) {
-        local_res8.m_bodyB.m_serialAndIndex = param_3.m_serialAndIndex;
-        local_res8.m_bodyA.m_serialAndIndex = param_2.m_serialAndIndex;
-        hknpWorld::addCollisionCaches(param_1,&local_res8,1,param_4);
+      if ((((world != (hknpWorld *)0x0) &&
+           (iVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x58))
+                              (&world->field_0x20,bodyIdA.m_serialAndIndex), iVar2 != 0)) &&
+          (iVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x58))
+                             (&world->field_0x20,bodyIdB.m_serialAndIndex), iVar2 != 0)) &&
+         (lVar1 = *(longlong *)&(world->m_bodyManager).m_previousAabbs,
+         plVar5 = (longlong *)((ulonglong)(bodyIdB.m_serialAndIndex & 0xffffff) * 0x10 + lVar1),
+         plVar4 = (longlong *)((ulonglong)(bodyIdA.m_serialAndIndex & 0xffffff) * 0x10 + lVar1),
+         ((plVar5[1] - *plVar4 | plVar4[1] - *plVar5) & 0x8000008000800000U) == 0)) {
+        local_res8.m_bodyB.m_serialAndIndex = bodyIdB.m_serialAndIndex;
+        local_res8.m_bodyA.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+        hknpWorld::addCollisionCaches(world,&local_res8,1,activationMode);
       }
     }
     else {
-      phVar4 = hkMemHeapAllocator();
+      alloc = hkMemHeapAllocator();
       hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
       insert((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-              *)this_00,phVar4,(Key *)&local_res8,(uint *)&local_res18);
+              *)this_00,alloc,(Key *)&local_res8,(uint *)&local_res18);
     }
   }
-  return uVar7;
+  return uVar6;
 }
 
 
@@ -444,7 +443,7 @@ __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -488,12 +487,12 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 void __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 clearAndDeallocate(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-                   *this,hkMemoryAllocator *param_1)
+                   *this,hkMemoryAllocator *alloc)
 
 {
   clear(this);
   if ((this->m_elem != (Pair *)0x0) && (-1 < this->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,(this->m_hashMod * 3 + 3) * 4);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,(this->m_hashMod * 3 + 3) * 4);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -519,15 +518,15 @@ void __thiscall hknpPairCollisionFilter::clearAll(hknpPairCollisionFilter *this)
 hkBool __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::hasKey
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Key *param_1)
+           *this,Key *key)
 
 {
   Dummy *pDVar1;
   Key *in_R8;
   
   pDVar1 = findKey(this,in_R8);
-  *(bool *)&(param_1->m_bodyIdA).m_serialAndIndex = (int)pDVar1 <= this->m_hashMod;
-  return (hkBool)(char)param_1;
+  *(bool *)&(key->m_bodyIdA).m_serialAndIndex = (int)pDVar1 <= this->m_hashMod;
+  return (hkBool)(char)key;
 }
 
 
@@ -536,12 +535,12 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 bool __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 contains(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-         *this,Key *param_1)
+         *this,Key *key)
 
 {
   Dummy *pDVar1;
   
-  pDVar1 = findKey(this,param_1);
+  pDVar1 = findKey(this,key);
   return (int)pDVar1 <= this->m_hashMod;
 }
 
@@ -552,7 +551,7 @@ contains(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFi
 
 int __thiscall
 hknpPairCollisionFilter::filterBodyPairs
-          (hknpPairCollisionFilter *this,hknpWorld *param_1,hknpBodyIdPair *param_2,int param_3)
+          (hknpPairCollisionFilter *this,hknpWorld *world,hknpBodyIdPair *pairs,int numPairs)
 
 {
   uint uVar1;
@@ -566,16 +565,16 @@ hknpPairCollisionFilter::filterBodyPairs
   
   phVar2 = (this->m_childFilter).m_ptr;
   if (phVar2 != (hknpCollisionFilter *)0x0) {
-    param_3 = (**(code **)(phVar2->_padding_ + 0x18))();
+    numPairs = (**(code **)(phVar2->_padding_ + 0x18))();
   }
   uVar4 = 0;
   iVar6 = 0;
-  if (0 < param_3) {
-    phVar5 = param_2;
+  if (0 < numPairs) {
+    phVar5 = pairs;
     uVar7 = uVar4;
     do {
-      uVar1 = param_2[uVar4].m_bodyB.m_serialAndIndex;
-      local_res8.m_bodyIdB.m_serialAndIndex = param_2[uVar4].m_bodyA.m_serialAndIndex;
+      uVar1 = pairs[uVar4].m_bodyB.m_serialAndIndex;
+      local_res8.m_bodyIdB.m_serialAndIndex = pairs[uVar4].m_bodyA.m_serialAndIndex;
       local_res8.m_bodyIdA.m_serialAndIndex = uVar1;
       if ((local_res8.m_bodyIdB.m_serialAndIndex & 0xffffff) < (uVar1 & 0xffffff)) {
         local_res8.m_bodyIdA.m_serialAndIndex = local_res8.m_bodyIdB.m_serialAndIndex;
@@ -586,12 +585,12 @@ hknpPairCollisionFilter::filterBodyPairs
                           *)&this->m_disabledPairs,&local_res8);
       if (*(int *)&(this->m_disabledPairs).field_0xc < (int)pDVar3) {
         uVar7 = (ulonglong)((int)uVar7 + 1);
-        *phVar5 = param_2[uVar4];
+        *phVar5 = pairs[uVar4];
         phVar5 = phVar5 + 1;
       }
       iVar6 = (int)uVar7;
       uVar4 = uVar4 + 1;
-    } while ((longlong)uVar4 < (longlong)param_3);
+    } while ((longlong)uVar4 < (longlong)numPairs);
   }
   return iVar6;
 }
@@ -650,7 +649,7 @@ getMemStart(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisio
 
 bool __thiscall
 hknpPairCollisionFilter::isCollisionEnabled
-          (hknpPairCollisionFilter *this,Enum param_1,uchar param_2,ulong64 param_3)
+          (hknpPairCollisionFilter *this,Enum queryType,uchar layerIndex,ulong64 userData)
 
 {
   hknpCollisionFilter *phVar1;
@@ -673,7 +672,7 @@ int __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 _findEmptyPositionInternal
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,hkMemoryAllocator *param_1,Key *param_2,uint *param_3)
+           *this,hkMemoryAllocator *alloc,Key *key,uint *wasNewKeyOut)
 
 {
   uint uVar1;
@@ -683,10 +682,10 @@ _findEmptyPositionInternal
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  uVar1 = (param_2->m_bodyIdB).m_serialAndIndex;
+  *wasNewKeyOut = 1;
+  uVar1 = (key->m_bodyIdB).m_serialAndIndex;
   uVar4 = (uVar1 & 0xffffff) * -0x61c8864f;
   while( true ) {
     uVar4 = uVar4 & this->m_hashMod;
@@ -697,10 +696,10 @@ _findEmptyPositionInternal
       this->m_numElems = this->m_numElems + 1;
       return uVar4;
     }
-    if ((uVar2 == (param_2->m_bodyIdA).m_serialAndIndex) && (uVar3 == uVar1)) break;
+    if ((uVar2 == (key->m_bodyIdA).m_serialAndIndex) && (uVar3 == uVar1)) break;
     uVar4 = uVar4 + 1;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return uVar4;
 }
 
@@ -709,7 +708,7 @@ _findEmptyPositionInternal
 
 bool __thiscall
 hknpPairCollisionFilter::isCollisionEnabled
-          (hknpPairCollisionFilter *this,Enum param_1,hknpBodyId param_2,hknpBodyId param_3)
+          (hknpPairCollisionFilter *this,Enum queryType,hknpBodyId bodyIdA,hknpBodyId bodyIdB)
 
 {
   hknpCollisionFilter *phVar1;
@@ -720,13 +719,13 @@ hknpPairCollisionFilter::isCollisionEnabled
   
   phVar1 = (this->m_childFilter).m_ptr;
   if ((phVar1 == (hknpCollisionFilter *)0x0) ||
-     (cVar2 = (**(code **)(phVar1->_padding_ + 0x28))(phVar1,CONCAT44(in_register_00000014,param_1))
-     , cVar2 != '\0')) {
-    local_res8.m_bodyIdA.m_serialAndIndex = param_3.m_serialAndIndex;
-    local_res8.m_bodyIdB.m_serialAndIndex = param_2.m_serialAndIndex;
-    if ((param_2.m_serialAndIndex & 0xffffff) < (param_3.m_serialAndIndex & 0xffffff)) {
-      local_res8.m_bodyIdA.m_serialAndIndex = param_2.m_serialAndIndex;
-      local_res8.m_bodyIdB.m_serialAndIndex = param_3.m_serialAndIndex;
+     (cVar2 = (**(code **)(phVar1->_padding_ + 0x28))
+                        (phVar1,CONCAT44(in_register_00000014,queryType)), cVar2 != '\0')) {
+    local_res8.m_bodyIdA.m_serialAndIndex = bodyIdB.m_serialAndIndex;
+    local_res8.m_bodyIdB.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+    if ((bodyIdA.m_serialAndIndex & 0xffffff) < (bodyIdB.m_serialAndIndex & 0xffffff)) {
+      local_res8.m_bodyIdA.m_serialAndIndex = bodyIdA.m_serialAndIndex;
+      local_res8.m_bodyIdB.m_serialAndIndex = bodyIdB.m_serialAndIndex;
     }
     pDVar3 = hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
              ::findKey((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
@@ -758,8 +757,8 @@ wasReallocated(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColli
 
 bool __thiscall
 hknpPairCollisionFilter::isCollisionEnabled
-          (hknpPairCollisionFilter *this,Enum param_1,hknpQueryFilterData *param_2,hknpBody *param_3
-          )
+          (hknpPairCollisionFilter *this,Enum queryType,hknpQueryFilterData *queryFilterData,
+          hknpBody *body)
 
 {
   hknpCollisionFilter *phVar1;
@@ -780,10 +779,10 @@ hknpPairCollisionFilter::isCollisionEnabled
 
 uint __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-isPower2(uint param_1)
+isPower2(uint v)
 
 {
-  return (uint)((param_1 & param_1 - 1) == 0);
+  return (uint)((v & v - 1) == 0);
 }
 
 
@@ -791,8 +790,8 @@ isPower2(uint param_1)
 
 bool __thiscall
 hknpPairCollisionFilter::isCollisionEnabled
-          (hknpPairCollisionFilter *this,Enum param_1,bool param_2,FilterInput *param_3,
-          FilterInput *param_4)
+          (hknpPairCollisionFilter *this,Enum queryType,bool targetShapeIsB,FilterInput *shapeInputA
+          ,FilterInput *shapeInputB)
 
 {
   hknpCollisionFilter *phVar1;
@@ -814,20 +813,20 @@ hknpPairCollisionFilter::isCollisionEnabled
 uint __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::insert
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,hkMemoryAllocator *param_1,Key *param_2,uint *param_3)
+           *this,hkMemoryAllocator *alloc,Key *key,uint *val)
 
 {
   int iVar1;
   Pair *pPVar2;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
   pPVar2 = this->m_elem;
   if (pPVar2 + iVar1 != (Pair *)0x0) {
-    pPVar2[iVar1].key = *param_2;
+    pPVar2[iVar1].key = *key;
     pPVar2 = this->m_elem;
   }
-  pPVar2[iVar1].val = *param_3;
+  pPVar2[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -837,7 +836,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 uint __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 tryInsert(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-          *this,hkMemoryAllocator *param_1,Key *param_2,uint *param_3,hkResult *param_4)
+          *this,hkMemoryAllocator *alloc,Key *key,uint *val,hkResult *res)
 
 {
   int iVar1;
@@ -847,17 +846,17 @@ tryInsert(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionF
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar2 = resizeTable(this,&local_res8,(int)param_1);
+    hVar2 = resizeTable(this,&local_res8,(int)alloc);
     iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
-    param_4->m_code = iVar1;
+    res->m_code = iVar1;
     if (iVar1 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  uVar3 = insert(this,param_1,param_2,param_3);
+  uVar3 = insert(this,alloc,key,val);
   return uVar3;
 }
 
@@ -867,7 +866,7 @@ tryInsert(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionF
 Dummy * __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::findKey
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Key *param_1)
+           *this,Key *key)
 
 {
   uint uVar1;
@@ -878,7 +877,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = (param_1->m_bodyIdB).m_serialAndIndex;
+    uVar2 = (key->m_bodyIdB).m_serialAndIndex;
     uVar5 = (uVar2 & 0xffffff) * -0x61c8864f;
     while( true ) {
       uVar5 = uVar5 & uVar1;
@@ -886,7 +885,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
       if (((uVar3 & 0xffffff) == 0xffffff) ||
          (uVar4 = this->m_elem[uVar5].key.m_bodyIdB.m_serialAndIndex, (uVar4 & 0xffffff) == 0xffffff
          )) break;
-      if ((uVar3 == (param_1->m_bodyIdA).m_serialAndIndex) && (uVar4 == uVar2)) {
+      if ((uVar3 == (key->m_bodyIdA).m_serialAndIndex) && (uVar4 == uVar2)) {
         return (Dummy *)(ulonglong)uVar5;
       }
       uVar5 = uVar5 + 1;
@@ -901,7 +900,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 Dummy * __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 findOrInsertKey(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-                *this,hkMemoryAllocator *param_1,Key *param_2,uint *param_3)
+                *this,hkMemoryAllocator *alloc,Key *key,uint *val)
 
 {
   uint uVar1;
@@ -915,10 +914,10 @@ findOrInsertKey(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColl
   
   uVar7 = this->m_hashMod;
   if ((int)uVar7 < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
     uVar7 = this->m_hashMod;
   }
-  uVar1 = (param_2->m_bodyIdB).m_serialAndIndex;
+  uVar1 = (key->m_bodyIdB).m_serialAndIndex;
   uVar5 = (uVar1 & 0xffffff) * -0x61c8864f;
   pPVar3 = this->m_elem;
   while( true ) {
@@ -932,16 +931,16 @@ findOrInsertKey(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColl
       bVar4 = true;
     }
     if (!bVar4) break;
-    if ((uVar2 == (param_2->m_bodyIdA).m_serialAndIndex) &&
+    if ((uVar2 == (key->m_bodyIdA).m_serialAndIndex) &&
        (pPVar3[(longlong)pDVar6].key.m_bodyIdB.m_serialAndIndex == uVar1)) {
       return pDVar6;
     }
     uVar5 = (uVar5 & uVar7) + 1;
   }
   if (pPVar3 + (longlong)pDVar6 != (Pair *)0x0) {
-    pPVar3[(longlong)pDVar6].key = *param_2;
+    pPVar3[(longlong)pDVar6].key = *key;
   }
-  this->m_elem[(longlong)pDVar6].val = *param_3;
+  this->m_elem[(longlong)pDVar6].val = *val;
   this->m_numElems = this->m_numElems + 1;
   return pDVar6;
 }
@@ -952,20 +951,20 @@ findOrInsertKey(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColl
 hkResult __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::get
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Key *param_1,uint *param_2)
+           *this,Key *key,uint *out)
 
 {
   Dummy *pDVar1;
   uint *in_R9;
   
-  pDVar1 = findKey(this,(Key *)param_2);
+  pDVar1 = findKey(this,(Key *)out);
   if ((int)pDVar1 <= this->m_hashMod) {
-    (param_1->m_bodyIdA).m_serialAndIndex = 0;
+    (key->m_bodyIdA).m_serialAndIndex = 0;
     *in_R9 = this->m_elem[(int)pDVar1].val;
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)key;
   }
-  (param_1->m_bodyIdA).m_serialAndIndex = 0x80040200;
-  return (hkResult)(int)param_1;
+  (key->m_bodyIdA).m_serialAndIndex = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -974,7 +973,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 uint * __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 getWithDefault(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-               *this,Key *param_1,uint *param_2)
+               *this,Key *key,uint *def)
 
 {
   uint uVar1;
@@ -983,7 +982,7 @@ getWithDefault(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColli
   uint uVar4;
   
   if (0 < this->m_hashMod) {
-    uVar1 = (param_1->m_bodyIdB).m_serialAndIndex;
+    uVar1 = (key->m_bodyIdB).m_serialAndIndex;
     pPVar3 = this->m_elem;
     uVar4 = (uVar1 & 0xffffff) * -0x61c8864f;
     while( true ) {
@@ -991,14 +990,14 @@ getWithDefault(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColli
       uVar2 = pPVar3[uVar4].key.m_bodyIdA.m_serialAndIndex;
       if (((uVar2 & 0xffffff) == 0xffffff) ||
          ((pPVar3[uVar4].key.m_bodyIdB.m_serialAndIndex & 0xffffff) == 0xffffff)) break;
-      if ((uVar2 == (param_1->m_bodyIdA).m_serialAndIndex) &&
+      if ((uVar2 == (key->m_bodyIdA).m_serialAndIndex) &&
          (pPVar3[uVar4].key.m_bodyIdB.m_serialAndIndex == uVar1)) {
         return &pPVar3[uVar4].val;
       }
       uVar4 = uVar4 + 1;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -1007,7 +1006,7 @@ getWithDefault(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairColli
 void __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::remove
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   Pair *pPVar1;
@@ -1020,10 +1019,10 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
   
   this->m_numElems = this->m_numElems + -1;
   pPVar1 = this->m_elem;
-  pPVar1[(ulonglong)param_1 & 0xffffffff].key.m_bodyIdA.m_serialAndIndex = 0xffffff;
-  pPVar1[(ulonglong)param_1 & 0xffffffff].key.m_bodyIdB.m_serialAndIndex = 0xffffff;
+  pPVar1[(ulonglong)it & 0xffffffff].key.m_bodyIdA.m_serialAndIndex = 0xffffff;
+  pPVar1[(ulonglong)it & 0xffffffff].key.m_bodyIdB.m_serialAndIndex = 0xffffff;
   uVar2 = this->m_hashMod;
-  uVar4 = (uint)param_1;
+  uVar4 = (uint)it;
   uVar6 = uVar4;
   do {
     uVar6 = uVar2 + uVar6 & uVar2;
@@ -1038,16 +1037,16 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
        (uVar3 = pPVar1[(longlong)pDVar5].key.m_bodyIdB.m_serialAndIndex & 0xffffff,
        uVar3 == 0xffffff)) break;
     uVar3 = uVar3 * -0x61c8864f & uVar2;
-    uVar7 = (uint)param_1;
+    uVar7 = (uint)it;
     if ((((uVar4 < uVar6) || (uVar3 <= uVar7)) &&
         ((uVar7 <= uVar4 || ((uVar3 <= uVar7 && (uVar4 < uVar3)))))) &&
        ((uVar3 <= uVar7 || (uVar6 <= uVar3)))) {
-      hkMemUtil::memCpy(pPVar1 + ((ulonglong)param_1 & 0xffffffff),pPVar1 + (longlong)pDVar5,0xc);
+      hkMemUtil::memCpy(pPVar1 + ((ulonglong)it & 0xffffffff),pPVar1 + (longlong)pDVar5,0xc);
       pPVar1 = this->m_elem;
       pPVar1[(longlong)pDVar5].key.m_bodyIdA.m_serialAndIndex = 0xffffff;
       pPVar1[(longlong)pDVar5].key.m_bodyIdB.m_serialAndIndex = 0xffffff;
       uVar2 = this->m_hashMod;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
   }
   return;
@@ -1059,20 +1058,20 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 hkResult __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::remove
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,Key *param_1)
+           *this,Key *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   Key *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    (param_1->m_bodyIdA).m_serialAndIndex = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    (key->m_bodyIdA).m_serialAndIndex = 0;
+    return (hkResult)(int)key;
   }
-  (param_1->m_bodyIdA).m_serialAndIndex = 0x80040200;
-  return (hkResult)(int)param_1;
+  (key->m_bodyIdA).m_serialAndIndex = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -1081,19 +1080,19 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 void __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::reserve
           (hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-           *this,hkMemoryAllocator *param_1,int param_2)
+           *this,hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -1103,7 +1102,7 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 hkResult __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 resizeTable(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-            *this,hkMemoryAllocator *param_1,int param_2)
+            *this,hkMemoryAllocator *alloc,int newcap)
 
 {
   Pair *pPVar1;
@@ -1114,25 +1113,25 @@ resizeTable(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisio
   int iVar6;
   Pair *pPVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
-  int iVar9;
+  int iVar8;
   uint local_res8 [2];
   hkMemoryAllocator *local_res10;
   Pair *local_res18;
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   local_res20 = this->m_numElems;
   pPVar1 = this->m_elem;
   iVar2 = 8;
   if (8 < in_R9D) {
     iVar2 = in_R9D;
   }
-  iVar9 = this->m_hashMod + 1;
-  local_res10 = param_1;
+  iVar8 = this->m_hashMod + 1;
+  local_res10 = alloc;
   local_res18 = pPVar1;
-  pPVar3 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar2 * 0xc);
+  pPVar3 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar2 * 0xc);
   if (pPVar3 != (Pair *)0x0) {
     this->m_elem = pPVar3;
     lVar5 = (longlong)iVar2;
@@ -1148,32 +1147,32 @@ resizeTable(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisio
     }
     iVar6 = 0;
     this->m_numElems = 0;
-    lVar5 = (longlong)iVar9;
+    lVar5 = (longlong)iVar8;
     this->m_hashMod = iVar2 + -1;
     pPVar3 = pPVar1;
     pPVar7 = pPVar1;
-    if (0 < iVar9) {
+    if (0 < iVar8) {
       do {
         if ((((pPVar3->key).m_bodyIdA.m_serialAndIndex & 0xffffff) != 0xffffff) &&
            (((pPVar3->key).m_bodyIdB.m_serialAndIndex & 0xffffff) != 0xffffff)) {
-          iVar2 = _findEmptyPositionInternal(this,phVar8,&pPVar1[iVar6].key,local_res8);
+          iVar2 = _findEmptyPositionInternal(this,alloc_00,&pPVar1[iVar6].key,local_res8);
           hkMemUtil::memCpy(this->m_elem + iVar2,pPVar1 + iVar6,0xc);
         }
         iVar6 = iVar6 + 1;
         lVar5 = lVar5 + -1;
         pPVar3 = pPVar3 + 1;
         pPVar7 = local_res18;
-        param_1 = local_res10;
+        alloc = local_res10;
       } while (lVar5 != 0);
     }
     if (-1 < local_res20) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar7,iVar9 * 0xc);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar7,iVar8 * 0xc);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -1228,12 +1227,12 @@ hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::Map
 void __thiscall
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
 setOwnedData(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-             *this,void *param_1,int param_2,int param_3)
+             *this,void *ptr,int size,int capacity)
 
 {
-  this->m_elem = param_1;
-  this->m_numElems = param_2 | 0x80000000;
-  this->m_hashMod = param_3 + -1;
+  this->m_elem = ptr;
+  this->m_numElems = size | 0x80000000;
+  this->m_hashMod = capacity + -1;
   return;
 }
 
@@ -1242,16 +1241,16 @@ setOwnedData(hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisi
 
 int __cdecl
 hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
-getSizeInBytesFor(int param_1)
+getSizeInBytesFor(int numOfKeys)
 
 {
   int iVar1;
   
   iVar1 = 8;
-  if (8 < param_1 * 2) {
+  if (8 < numOfKeys * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_1 * 2);
+    } while (iVar1 < numOfKeys * 2);
   }
   return iVar1 * 0xc;
 }

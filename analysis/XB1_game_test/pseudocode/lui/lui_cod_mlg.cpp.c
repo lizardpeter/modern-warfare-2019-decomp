@@ -18,20 +18,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SpectateNext(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SpectateNext(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  CG_PlayerStateMP_ResetSpectatorViewAngles(LVar1);
-  Cbuf_AddText(LVar1,"spectatenext\n");
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  CG_PlayerStateMP_ResetSpectatorViewAngles(localClientNum);
+  Cbuf_AddText(localClientNum,"spectatenext\n");
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -43,20 +43,20 @@ int __cdecl LUI_CoD_LuaCall_SpectateNext(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SpectatePrev(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SpectatePrev(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  CG_PlayerStateMP_ResetSpectatorViewAngles(LVar1);
-  Cbuf_AddText(LVar1,"spectateprev\n");
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  CG_PlayerStateMP_ResetSpectatorViewAngles(localClientNum);
+  Cbuf_AddText(localClientNum,"spectateprev\n");
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -68,31 +68,31 @@ int __cdecl LUI_CoD_LuaCall_SpectatePrev(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SpectateClientnum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SpectateClientnum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  char *text;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SpectateClientnum( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.SpectateClientnum( <clientnum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    lui_tointeger32(param_1,1);
-    CG_PlayerStateMP_ResetSpectatorViewAngles(LVar2);
-    pcVar3 = va("spectateclientnum %i\n");
-    Cbuf_AddText(LVar2,pcVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    lui_tointeger32(luaVM,1);
+    CG_PlayerStateMP_ResetSpectatorViewAngles(localClientNum);
+    text = va("spectateclientnum %i\n");
+    Cbuf_AddText(localClientNum,text);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -104,30 +104,30 @@ int __cdecl LUI_CoD_LuaCall_SpectateClientnum(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FollowClientnum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FollowClientnum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  char *text;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.FollowClientnum( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.FollowClientnum( <clientnum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    lui_tointeger32(param_1,1);
-    pcVar3 = va("followclientnum %i\n");
-    Cbuf_AddText(LVar2,pcVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    lui_tointeger32(luaVM,1);
+    text = va("followclientnum %i\n");
+    Cbuf_AddText(localClientNum,text);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -139,30 +139,30 @@ int __cdecl LUI_CoD_LuaCall_FollowClientnum(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FollowDrone(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FollowDrone(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  char *text;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.FollowDrone( <activate> )");
+    luaL_error(luaVM,"USAGE: MLG.FollowDrone( <activate> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    lui_tointeger32(param_1,1);
-    pcVar3 = va("followdrone %i\n");
-    Cbuf_AddText(LVar2,pcVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    lui_tointeger32(luaVM,1);
+    text = va("followdrone %i\n");
+    Cbuf_AddText(localClientNum,text);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -188,54 +188,54 @@ int __cdecl LUI_CoD_LuaCall_FollowDrone(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCamera(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCamera(lua_State *luaVM)
 
 {
-  uint uVar1;
-  CoDCasterCameraType CVar2;
-  char cVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  CgGlobalsMP *pCVar6;
+  uint poseIndex;
+  CoDCasterCameraType CVar1;
+  char cVar2;
+  int iVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar4;
   CgMLGCameraManager *this;
-  vec3_t *pvVar7;
-  CameraStateInterface *pCVar8;
+  vec3_t *pos;
+  CameraStateInterface *pCVar5;
   
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) {
+  iVar3 = lua_isnumber(luaVM,1);
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetCamera( <cameraIndex> )");
+    luaL_error(luaVM,"USAGE: MLG.SetCamera( <cameraIndex> )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 != 0) {
-    LVar5 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar4 = lui_tointeger32(param_1,1);
-    uVar1 = iVar4 - 1;
-    if (uVar1 < 0x14) {
-      pCVar6 = CgGlobalsMP::GetLocalClientGlobals(LVar5);
-      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar6->_padding_);
-      pvVar7 = &CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(this,uVar1)->pos;
-      if ((pvVar7 != (vec3_t *)0x0) && (*(char *)((longlong)pvVar7 + 0x1c) != '\0')) {
-        CgMLGCameraManager::SetMLGTargetCameraPosition(this,pvVar7);
-        CgMLGCameraManager::SetMLGTargetCameraAngles(this,pvVar7 + 1);
-        CgMLGCameraManager::SetMLGTargetCameraFoV(this,pvVar7[2].v[0]);
-        pCVar8 = CgMLGCameraManager::GetMLGCurrentCameraState(this);
-        if ((pCVar8 != (CameraStateInterface *)0x0) &&
-           ((CVar2 = CgMLGCameraManager::GetMLGCameraType(this,LVar5), CVar2 == FREE &&
-            (cVar3 = (**(code **)((longlong)*pCVar8 + 0x10))(pCVar8), cVar3 != '\x03')))) {
-          CgMLGCameraManager::SetMemorizedCameraPose(this,(CameraPose *)&pvVar7->_s_1);
+  iVar3 = lua_isnumber(luaVM,1);
+  if (iVar3 != 0) {
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar3 = lui_tointeger32(luaVM,1);
+    poseIndex = iVar3 - 1;
+    if (poseIndex < 0x14) {
+      pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+      pos = &CgMLGCameraManager::GetMLGFreeCamPoseForCurrentMap(this,poseIndex)->pos;
+      if ((pos != (vec3_t *)0x0) && (*(char *)((longlong)pos + 0x1c) != '\0')) {
+        CgMLGCameraManager::SetMLGTargetCameraPosition(this,pos);
+        CgMLGCameraManager::SetMLGTargetCameraAngles(this,pos + 1);
+        CgMLGCameraManager::SetMLGTargetCameraFoV(this,pos[2].v[0]);
+        pCVar5 = CgMLGCameraManager::GetMLGCurrentCameraState(this);
+        if ((pCVar5 != (CameraStateInterface *)0x0) &&
+           ((CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum), CVar1 == FREE &&
+            (cVar2 = (**(code **)((longlong)*pCVar5 + 0x10))(pCVar5), cVar2 != '\x03')))) {
+          CgMLGCameraManager::SetMemorizedCameraPose(this,(CameraPose *)&pos->_s_1);
         }
-        CgCompassSystemMP::SetDebugCamSelectedIndex(uVar1);
+        CgCompassSystemMP::SetDebugCamSelectedIndex(poseIndex);
       }
     }
   }
-  iVar4 = lua_gettop(param_1);
-  if (-1 < iVar4) {
+  iVar3 = lua_gettop(luaVM);
+  if (-1 < iVar3) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -259,23 +259,23 @@ int __cdecl LUI_CoD_LuaCall_SetCamera(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MemorizeCurrentCameraPose(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MemorizeCurrentCameraPose(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar1);
-  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
   CgMLGCameraManager::MemorizeCurrentCameraPose(this);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -301,23 +301,23 @@ int __cdecl LUI_CoD_LuaCall_MemorizeCurrentCameraPose(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RestoreMemorizedCameraPose(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RestoreMemorizedCameraPose(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar1);
-  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
   CgMLGCameraManager::RestoreMemorizedCameraPose(this);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -343,39 +343,39 @@ int __cdecl LUI_CoD_LuaCall_RestoreMemorizedCameraPose(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RegisterCameraPreset(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RegisterCameraPreset(lua_State *luaVM)
 
 {
-  uint uVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  CgGlobalsMP *pCVar4;
+  uint poseIndex;
+  int iVar1;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 == 0) {
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.RegisterCameraPreset( <cameraIndex> )");
+    luaL_error(luaVM,"USAGE: MLG.RegisterCameraPreset( <cameraIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 != 0) {
-    LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar2 = lui_tointeger32(param_1,1);
-    uVar1 = iVar2 - 1;
-    if (uVar1 < 0x14) {
-      pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
-      CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPresetForCurrentMap(this,uVar1);
-      CgCompassSystemMP::SetDebugCamSelectedIndex(uVar1);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 != 0) {
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    poseIndex = iVar1 - 1;
+    if (poseIndex < 0x14) {
+      pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
+      CgMLGCameraManager::RegisterMLGFreeCamCurrentPoseAsPresetForCurrentMap(this,poseIndex);
+      CgCompassSystemMP::SetDebugCamSelectedIndex(poseIndex);
     }
   }
-  iVar2 = lua_gettop(param_1);
-  if (-1 < iVar2) {
+  iVar1 = lua_gettop(luaVM);
+  if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -399,23 +399,23 @@ int __cdecl LUI_CoD_LuaCall_RegisterCameraPreset(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SaveCameraPresets(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SaveCameraPresets(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar1);
-  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
   CgMLGCameraManager::SaveMLGFreeCamPoses(this);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -441,31 +441,31 @@ int __cdecl LUI_CoD_LuaCall_SaveCameraPresets(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_LoadCameraPresets(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_LoadCameraPresets(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.LoadCameraPresets( )");
+    luaL_error(luaVM,"USAGE: MLG.LoadCameraPresets( )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
-    CgMLGCameraManager::LoadMLGFreeCamPoses(this,LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
+    CgMLGCameraManager::LoadMLGFreeCamPoses(this,localClientNum);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -478,34 +478,34 @@ int __cdecl LUI_CoD_LuaCall_LoadCameraPresets(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsNoteworthyKillstreakActive(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsNoteworthyKillstreakActive(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
-  uint uVar3;
+  uint b;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.IsNoteworthyKillstreakActive( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.IsNoteworthyKillstreakActive( <clientnum> )");
   }
-  uVar3 = 0;
-  iVar1 = lua_isnumber(param_1,1);
+  b = 0;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     iVar1 = CgMLGSpectator::IsClientNoteworthyKillstreakActive(this,iVar1);
-    uVar3 = (uint)(iVar1 != 0);
+    b = (uint)(iVar1 != 0);
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -518,34 +518,34 @@ int __cdecl LUI_CoD_LuaCall_IsNoteworthyKillstreakActive(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsGametypeVIP(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsGametypeVIP(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
-  uint uVar3;
+  uint b;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.isGametypeVIP( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.isGametypeVIP( <clientnum> )");
   }
-  uVar3 = 0;
-  iVar1 = lua_isnumber(param_1,1);
+  b = 0;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     iVar1 = CgMLGSpectator::IsClientGametypeVIP(this,iVar1);
-    uVar3 = (uint)(iVar1 != 0);
+    b = (uint)(iVar1 != 0);
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -558,34 +558,34 @@ int __cdecl LUI_CoD_LuaCall_IsGametypeVIP(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsSpecialActive(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsSpecialActive(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
-  uint uVar3;
+  uint b;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.isSpecialActive( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.isSpecialActive( <clientnum> )");
   }
-  uVar3 = 0;
-  iVar1 = lua_isnumber(param_1,1);
+  b = 0;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     iVar1 = CgMLGSpectator::IsClientSpecialActive(this,iVar1);
-    uVar3 = (uint)(iVar1 != 0);
+    b = (uint)(iVar1 != 0);
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -598,34 +598,34 @@ int __cdecl LUI_CoD_LuaCall_IsSpecialActive(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetKillstreakPoints(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetKillstreakPoints(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
-  uint uVar3;
+  uint b;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetKillstreakPoints( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.GetKillstreakPoints( <clientnum> )");
   }
-  uVar3 = 0;
-  iVar1 = lua_isnumber(param_1,1);
+  b = 0;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     iVar1 = CgMLGSpectator::GetClientKillstreakPoints(this,iVar1);
-    uVar3 = (uint)(iVar1 != 0);
+    b = (uint)(iVar1 != 0);
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -638,33 +638,33 @@ int __cdecl LUI_CoD_LuaCall_GetKillstreakPoints(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetNextKillstreakCost(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetNextKillstreakCost(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum;
+  int b;
   CgMLGSpectator *this;
   
-  iVar3 = 0;
-  iVar1 = lua_isnumber(param_1,1);
+  b = 0;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetNextKillstreakCost( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.GetNextKillstreakCost( <clientnum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
-    iVar3 = CgMLGSpectator::GetClientNextKillstreakCost(this,iVar1);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    b = CgMLGSpectator::GetClientNextKillstreakCost(this,iVar1);
   }
-  lua_pushboolean(param_1,iVar3);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -700,19 +700,19 @@ int __cdecl LUI_CoD_LuaCall_GetNextKillstreakCost(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsMLGSpectator(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsMLGSpectator(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   cg_t *pcVar3;
   CgMLGSpectator *this;
-  uint uVar4;
+  uint b;
   LocalClientNum_t local_res10 [6];
   
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
     bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,local_res10);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -726,7 +726,7 @@ int __cdecl LUI_CoD_LuaCall_IsMLGSpectator(lua_State *param_1)
     local_res10[0] = LUI_CoD_GetCurrentLocalClient();
   }
   if (local_res10[0] == LOCAL_CLIENT_INVALID) {
-    uVar4 = 0;
+    b = 0;
   }
   else {
     if (LOCAL_CLIENT_1 < local_res10[0]) {
@@ -743,24 +743,24 @@ int __cdecl LUI_CoD_LuaCall_IsMLGSpectator(lua_State *param_1)
         iVar2 = pcVar3->clientNum;
         this = CgMLGSpectator::GetMLGSpectator(local_res10[0]);
         iVar2 = CgMLGSpectator::IsClientMLGSpectator(this,local_res10[0],iVar2);
-        uVar4 = (uint)(iVar2 != 0);
+        b = (uint)(iVar2 != 0);
       }
       else {
-        uVar4 = 0;
+        b = 0;
       }
     }
     else {
-      uVar4 = 0;
+      b = 0;
     }
   }
-  lua_pushboolean(param_1,uVar4);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -793,25 +793,25 @@ int __cdecl LUI_CoD_LuaCall_IsMLGSpectator(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsMLGFollowDroneActive(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsMLGFollowDroneActive(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  iVar2 = pcVar3->clientNum;
-  this = CgMLGSpectator::GetMLGSpectator(LVar1);
-  iVar2 = CgMLGSpectator::IsFollowDroneActive(this,iVar2);
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  iVar1 = pcVar2->clientNum;
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  iVar1 = CgMLGSpectator::IsFollowDroneActive(this,iVar1);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -823,31 +823,31 @@ int __cdecl LUI_CoD_LuaCall_IsMLGFollowDroneActive(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetThirdPerson(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetThirdPerson(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  char *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  char *text;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_type(param_1,1);
-  if (iVar2 != 1) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = lua_type(luaVM,1);
+  if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetThirdPerson( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.SetThirdPerson( <clientnum> )");
   }
-  iVar2 = lua_type(param_1,1);
-  if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,1);
-    SetSpectatorPersoness(LVar1,(uint)(iVar2 != 0));
-    pcVar3 = va("setmlgthirdpersonenabled %i\n");
-    Cbuf_AddText(LVar1,pcVar3);
+  iVar1 = lua_type(luaVM,1);
+  if (iVar1 == 1) {
+    iVar1 = lua_toboolean(luaVM,1);
+    SetSpectatorPersoness(localClientNum,(uint)(iVar1 != 0));
+    text = va("setmlgthirdpersonenabled %i\n");
+    Cbuf_AddText(localClientNum,text);
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -859,19 +859,19 @@ int __cdecl LUI_CoD_LuaCall_SetThirdPerson(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_StopSpectate(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_StopSpectate(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  Cbuf_AddText(LVar1,"stopspectate\n");
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  Cbuf_AddText(localClientNum,"stopspectate\n");
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -897,42 +897,42 @@ int __cdecl LUI_CoD_LuaCall_StopSpectate(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetCameraType(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetCameraType(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  long64 lVar4;
-  CgGlobalsMP *pCVar5;
+  LocalClientNum_t localClientNum;
+  long64 lVar3;
+  CgGlobalsMP *pCVar4;
   CgMLGCameraManager *this;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetCameraType( <type> )");
+    luaL_error(luaVM,"USAGE: MLG.SetCameraType( <type> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-    lVar4 = lua_tointeger(param_1,1);
-    CG_PlayerStateMP_ResetSpectatorViewAngles(LVar3);
-    pCVar5 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-    if ((pCVar5 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar5->_padding_ + 7) != '\0')) {
-      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
-      if (((CoDCasterCameraType)lVar4 != AERIAL) ||
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    lVar3 = lua_tointeger(luaVM,1);
+    CG_PlayerStateMP_ResetSpectatorViewAngles(localClientNum);
+    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    if ((pCVar4 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar4->_padding_ + 7) != '\0')) {
+      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+      if (((CoDCasterCameraType)lVar3 != AERIAL) ||
          (bVar1 = CgMLGCameraManager::IsAerialCameraEnabled(this), bVar1)) {
-        CgMLGCameraManager::SetMLGCameraType(this,LVar3,(CoDCasterCameraType)lVar4);
+        CgMLGCameraManager::SetMLGCameraType(this,localClientNum,(CoDCasterCameraType)lVar3);
       }
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -956,32 +956,32 @@ int __cdecl LUI_CoD_LuaCall_SetCameraType(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCameraType(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCameraType(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
-  ulonglong uVar5;
+  ulonglong n;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if ((pCVar4 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0')) {
-    uVar5 = 0;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar3 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar3->_padding_ + 7) == '\0')) {
+    n = 0;
   }
   else {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
-    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,LVar2);
-    uVar5 = (ulonglong)CVar1;
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
+    n = (ulonglong)CVar1;
   }
-  lua_pushinteger(param_1,uVar5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushinteger(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1007,32 +1007,32 @@ int __cdecl LUI_CoD_LuaCall_GetCameraType(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsFreeCamEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsFreeCamEnabled(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
-  uint uVar5;
+  uint b;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if ((pCVar4 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0')) {
-    uVar5 = 0;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar3 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar3->_padding_ + 7) == '\0')) {
+    b = 0;
   }
   else {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
-    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,LVar2);
-    uVar5 = (uint)(CVar1 == FREE);
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
+    b = (uint)(CVar1 == FREE);
   }
-  lua_pushboolean(param_1,uVar5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1058,32 +1058,32 @@ int __cdecl LUI_CoD_LuaCall_IsFreeCamEnabled(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsAerialCamEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsAerialCamEnabled(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
-  uint uVar5;
+  uint b;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if ((pCVar4 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0')) {
-    uVar5 = 0;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar3 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar3->_padding_ + 7) == '\0')) {
+    b = 0;
   }
   else {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
-    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,LVar2);
-    uVar5 = (uint)(CVar1 == AERIAL);
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
+    b = (uint)(CVar1 == AERIAL);
   }
-  lua_pushboolean(param_1,uVar5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1109,32 +1109,32 @@ int __cdecl LUI_CoD_LuaCall_IsAerialCamEnabled(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsMLGCameraTetherToPlayer(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsMLGCameraTetherToPlayer(lua_State *luaVM)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
-  uint uVar5;
+  uint b;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if ((pCVar4 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar4->_padding_ + 7) == '\0')) {
-    uVar5 = 0;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar3 == (CgGlobalsMP *)0x0) || (*(char *)((longlong)&pCVar3->_padding_ + 7) == '\0')) {
+    b = 0;
   }
   else {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
-    bVar1 = CgMLGCameraManager::IsAerialCameraTethered(this,LVar2);
-    uVar5 = (uint)bVar1;
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+    bVar1 = CgMLGCameraManager::IsAerialCameraTethered(this,localClientNum);
+    b = (uint)bVar1;
   }
-  lua_pushboolean(param_1,uVar5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1160,33 +1160,33 @@ int __cdecl LUI_CoD_LuaCall_IsMLGCameraTetherToPlayer(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FocusSpectatedPlayer(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FocusSpectatedPlayer(lua_State *luaVM)
 
 {
   char cVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
   AerialCamActiveCameraState *this_00;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if ((pCVar4 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar4->_padding_ + 7) != '\0')) {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar3 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar3->_padding_ + 7) != '\0')) {
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
     this_00 = (AerialCamActiveCameraState *)CgMLGCameraManager::GetMLGCurrentCameraState(this);
     if ((this_00 != (AerialCamActiveCameraState *)0x0) &&
        (cVar1 = (**(code **)(this_00->_padding_ + 0x10))(this_00), cVar1 == '\x05')) {
       AerialCamActiveCameraState::FocusSpectatedPlayer(this_00);
     }
   }
-  iVar3 = lua_gettop(param_1);
-  if (-1 < iVar3) {
+  iVar2 = lua_gettop(luaVM);
+  if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1210,37 +1210,37 @@ int __cdecl LUI_CoD_LuaCall_FocusSpectatedPlayer(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetFocusedPlayer(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetFocusedPlayer(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  long64 lVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  long64 lVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetFocusedPlayer( <clientNum> )");
+    luaL_error(luaVM,"USAGE: MLG.SetFocusedPlayer( <clientNum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    lVar3 = lua_tointeger(param_1,1);
-    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-    if ((pCVar4 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar4->_padding_ + 7) != '\0')) {
-      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
-      CgMLGCameraManager::SetFocusedClient(this,LVar2,(int)lVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    lVar2 = lua_tointeger(luaVM,1);
+    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    if ((pCVar3 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar3->_padding_ + 7) != '\0')) {
+      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+      CgMLGCameraManager::SetFocusedClient(this,localClientNum,(int)lVar2);
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1264,37 +1264,37 @@ int __cdecl LUI_CoD_LuaCall_SetFocusedPlayer(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_AerialFocusNearestPlayer(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_AerialFocusNearestPlayer(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
   char cVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  CgGlobalsMP *pCVar5;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  CgGlobalsMP *pCVar4;
   CgMLGCameraManager *this;
   AerialCamActiveCameraState *this_00;
   
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-  if ((pCVar5 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar5->_padding_ + 7) != '\0')) {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
-    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,LVar3);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar4 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar4->_padding_ + 7) != '\0')) {
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
     if (CVar1 == AERIAL) {
       this_00 = (AerialCamActiveCameraState *)CgMLGCameraManager::GetMLGCurrentCameraState(this);
       cVar2 = (**(code **)(this_00->_padding_ + 0x10))(this_00);
       if (cVar2 == '\x05') {
-        AerialCamActiveCameraState::FocusNearestPlayer(this_00,LVar3);
+        AerialCamActiveCameraState::FocusNearestPlayer(this_00,localClientNum);
       }
     }
   }
-  iVar4 = lua_gettop(param_1);
-  if (-1 < iVar4) {
+  iVar3 = lua_gettop(luaVM);
+  if (-1 < iVar3) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1318,37 +1318,37 @@ int __cdecl LUI_CoD_LuaCall_MLG_AerialFocusNearestPlayer(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_AerialFocusBarycenter(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_AerialFocusBarycenter(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
   char cVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  CgGlobalsMP *pCVar5;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  CgGlobalsMP *pCVar4;
   CgMLGCameraManager *this;
   AerialCamActiveCameraState *this_00;
   
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-  if ((pCVar5 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar5->_padding_ + 7) != '\0')) {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
-    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,LVar3);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((pCVar4 != (CgGlobalsMP *)0x0) && (*(char *)((longlong)&pCVar4->_padding_ + 7) != '\0')) {
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+    CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
     if (CVar1 == AERIAL) {
       this_00 = (AerialCamActiveCameraState *)CgMLGCameraManager::GetMLGCurrentCameraState(this);
       cVar2 = (**(code **)(this_00->_padding_ + 0x10))(this_00);
       if (cVar2 == '\x05') {
-        AerialCamActiveCameraState::FocusBarycenter(this_00,LVar3);
+        AerialCamActiveCameraState::FocusBarycenter(this_00,localClientNum);
       }
     }
   }
-  iVar4 = lua_gettop(param_1);
-  if (-1 < iVar4) {
+  iVar3 = lua_gettop(luaVM);
+  if (-1 < iVar3) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1381,21 +1381,21 @@ int __cdecl LUI_CoD_LuaCall_MLG_AerialFocusBarycenter(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsSpectating(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsSpectating(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  lua_pushboolean(param_1,(uint)((pcVar3->predictedPlayerState).clientNum != pcVar3->clientNum));
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  lua_pushboolean(luaVM,(uint)((pcVar2->predictedPlayerState).clientNum != pcVar2->clientNum));
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1408,30 +1408,30 @@ int __cdecl LUI_CoD_LuaCall_IsSpectating(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_HighlightClientNum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HighlightClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.HighlightClientNum( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.HighlightClientNum( <clientnum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    iVar1 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    iVar1 = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     CgMLGSpectator::SetHighlightClientNum(this,iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1466,41 +1466,41 @@ int __cdecl LUI_CoD_LuaCall_HighlightClientNum(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetSpectatedClientNum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetSpectatedClientNum(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  cg_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  cg_t *pcVar3;
   CgMLGSpectator *this;
   CgMLGCameraManager *this_00;
-  uint uVar5;
-  bool bVar6;
+  uint uVar4;
+  bool bVar5;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar4 = CG_GetLocalClientGlobals(LVar2);
-  this = CgMLGSpectator::GetMLGSpectator(LVar2);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
   this_00 = CgMLGSpectator::GetCameraManager(this);
-  CVar1 = CgMLGCameraManager::GetMLGCameraType(this_00,LVar2);
+  CVar1 = CgMLGCameraManager::GetMLGCameraType(this_00,localClientNum);
   if (CVar1 == AERIAL) {
-    iVar3 = CgMLGCameraManager::GetFocusedPlayer(this_00,LVar2);
+    iVar2 = CgMLGCameraManager::GetFocusedPlayer(this_00,localClientNum);
   }
   else {
-    iVar3 = (pcVar4->predictedPlayerState).clientNum;
+    iVar2 = (pcVar3->predictedPlayerState).clientNum;
   }
-  bVar6 = iVar3 != pcVar4->clientNum;
-  if (bVar6) {
-    lua_pushnumber(param_1,(double)iVar3);
+  bVar5 = iVar2 != pcVar3->clientNum;
+  if (bVar5) {
+    lua_pushnumber(luaVM,(double)iVar2);
   }
-  uVar5 = (uint)bVar6;
-  iVar3 = lua_gettop(param_1);
-  if ((int)uVar5 <= iVar3) {
-    return uVar5;
+  uVar4 = (uint)bVar5;
+  iVar2 = lua_gettop(luaVM);
+  if ((int)uVar4 <= iVar2) {
+    return uVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1511,22 +1511,22 @@ int __cdecl LUI_CoD_LuaCall_GetSpectatedClientNum(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_TogglePlayerOutlines(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_TogglePlayerOutlines(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  this = CgMLGSpectator::GetMLGSpectator(LVar1);
-  iVar2 = CgMLGSpectator::GetOutlinePlayers(this);
-  CgMLGSpectator::SetOutlinePlayers(this,(uint)(iVar2 == 0));
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  iVar1 = CgMLGSpectator::GetOutlinePlayers(this);
+  CgMLGSpectator::SetOutlinePlayers(this,(uint)(iVar1 == 0));
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1539,30 +1539,30 @@ int __cdecl LUI_CoD_LuaCall_TogglePlayerOutlines(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetPlayerOutlines(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetPlayerOutlines(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_type(param_1,1);
-  if (iVar2 != 1) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = lua_type(luaVM,1);
+  if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.LUI_CoD_LuaCall_SetPlayerOutlines( <bool> )");
+    luaL_error(luaVM,"USAGE: MLG.LUI_CoD_LuaCall_SetPlayerOutlines( <bool> )");
   }
-  iVar2 = lua_type(param_1,1);
-  if (iVar2 == 1) {
-    this = CgMLGSpectator::GetMLGSpectator(LVar1);
-    iVar2 = lua_toboolean(param_1,1);
-    CgMLGSpectator::SetOutlinePlayers(this,iVar2);
+  iVar1 = lua_type(luaVM,1);
+  if (iVar1 == 1) {
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    iVar1 = lua_toboolean(luaVM,1);
+    CgMLGSpectator::SetOutlinePlayers(this,iVar1);
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1575,31 +1575,31 @@ int __cdecl LUI_CoD_LuaCall_SetPlayerOutlines(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetPlayerOutlineColorMode(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetPlayerOutlineColorMode(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  PlayerOutlineColorMode PVar3;
+  LocalClientNum_t localClientNum;
+  PlayerOutlineColorMode outlineColorMode;
   CgMLGSpectator *this;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetPlayerOutlineColorMode( <outlineColorMode> )");
+    luaL_error(luaVM,"USAGE: MLG.SetPlayerOutlineColorMode( <outlineColorMode> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    PVar3 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
-    CgMLGSpectator::SetOutlineColorMode(this,PVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    outlineColorMode = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    CgMLGSpectator::SetOutlineColorMode(this,outlineColorMode);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1612,31 +1612,31 @@ int __cdecl LUI_CoD_LuaCall_SetPlayerOutlineColorMode(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetPlayerOutlineViewMode(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetPlayerOutlineViewMode(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  PlayerOutlineViewMode PVar3;
+  LocalClientNum_t localClientNum;
+  PlayerOutlineViewMode outlineViewMode;
   CgMLGSpectator *this;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetPlayerOutlineViewMode( <outlineViewMode> )");
+    luaL_error(luaVM,"USAGE: MLG.SetPlayerOutlineViewMode( <outlineViewMode> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    PVar3 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
-    CgMLGSpectator::SetOutlineViewMode(this,PVar3);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    outlineViewMode = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    CgMLGSpectator::SetOutlineViewMode(this,outlineViewMode);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1649,30 +1649,30 @@ int __cdecl LUI_CoD_LuaCall_SetPlayerOutlineViewMode(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetOutlineViewmodel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetOutlineViewmodel(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  iVar2 = lua_type(param_1,1);
-  if (iVar2 != 1) {
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  iVar1 = lua_type(luaVM,1);
+  if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetOutlineViewmodel( <bool> )");
+    luaL_error(luaVM,"USAGE: MLG.SetOutlineViewmodel( <bool> )");
   }
-  iVar2 = lua_type(param_1,1);
-  if (iVar2 == 1) {
-    this = CgMLGSpectator::GetMLGSpectator(LVar1);
-    iVar2 = lua_toboolean(param_1,1);
-    CgMLGSpectator::SetOutlineViewmodel(this,iVar2);
+  iVar1 = lua_type(luaVM,1);
+  if (iVar1 == 1) {
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    iVar1 = lua_toboolean(luaVM,1);
+    CgMLGSpectator::SetOutlineViewmodel(this,iVar1);
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1682,50 +1682,50 @@ int __cdecl LUI_CoD_LuaCall_SetOutlineViewmodel(lua_State *param_1)
 
 // 14246F560  LUI_CoD_LuaCall_GetMLGSettings  (lui/lui_cod_mlg.cpp:1338)
 
-int __cdecl LUI_CoD_LuaCall_GetMLGSettings(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGSettings(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  DDLContext *pDVar3;
-  int iVar4;
+  DDLContext *ddlContext;
+  int iVar3;
   undefined1 local_28 [32];
   
-  iVar4 = 1;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar3 = 1;
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetMLGSettings( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetMLGSettings( <controller> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
-    iVar4 = 0;
+    iVar3 = 0;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,1);
+    iVar2 = lui_tointeger32(luaVM,1);
     bVar1 = GamerProfile_IsDDLMounted(iVar2,MLG_SETTINGS);
     if (bVar1) {
-      pDVar3 = GamerProfile_GetDDLContext(iVar2,MLG_SETTINGS);
+      ddlContext = GamerProfile_GetDDLContext(iVar2,MLG_SETTINGS);
       local_28[0] = false;
       local_28._4_4_ = 0;
       local_28._8_4_ = -1;
       local_28._16_16_ = (undefined1  [16])0x0;
       GamerProfile_GetDDLState((DDLState *)local_28,iVar2,MLG_SETTINGS);
-      DDL_LuaCreateUserData(param_1,(DDLState *)local_28,pDVar3);
+      DDL_LuaCreateUserData(luaVM,(DDLState *)local_28,ddlContext);
     }
     else {
-      lua_pushnil(param_1);
+      lua_pushnil(luaVM);
     }
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -1734,14 +1734,14 @@ int __cdecl LUI_CoD_LuaCall_GetMLGSettings(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetMLGDefaultSettings(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGDefaultSettings(lua_State *luaVM)
 
 {
-  uint uVar1;
+  uint narray;
+  int iVar1;
+  char (*_Buffer) [1091];
   int iVar2;
-  char (*pacVar3) [1091];
-  int iVar4;
-  ulonglong uVar5;
+  ulonglong uVar3;
   undefined1 auStack_498 [32];
   Mem_LargeLocal local_478;
   undefined8 local_460;
@@ -1752,53 +1752,53 @@ int __cdecl LUI_CoD_LuaCall_GetMLGDefaultSettings(lua_State *param_1)
   local_460 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_498;
   Mem_LargeLocal::Mem_LargeLocal(&local_478,0x22180,"MaxArrayTextBuf arrayText");
-  uVar1 = Com_DDL_ReadOnlyFromDBText(local_478.m_ptr,"mp/mlgsettings.txt");
-  uVar5 = (ulonglong)uVar1;
-  if ((int)uVar1 < 1) {
+  narray = Com_DDL_ReadOnlyFromDBText(local_478.m_ptr,"mp/mlgsettings.txt");
+  uVar3 = (ulonglong)narray;
+  if ((int)narray < 1) {
     Mem_LargeLocal::~Mem_LargeLocal(&local_478);
-    iVar4 = 0;
+    iVar2 = 0;
   }
   else {
-    lua_createtable(param_1,uVar1,0);
-    iVar4 = 1;
-    pacVar3 = local_478.m_ptr;
+    lua_createtable(luaVM,narray,0);
+    iVar2 = 1;
+    _Buffer = local_478.m_ptr;
     do {
-      iVar2 = sscanf(*pacVar3,"%s = %s");
-      if (1 < iVar2) {
-        lua_pushstring(param_1,local_418);
-        lua_createtable(param_1,0,1);
-        LUI_SetTableString("defaultValue",local_458,param_1);
-        lua_settable(param_1,-3);
+      iVar1 = sscanf(*_Buffer,"%s = %s");
+      if (1 < iVar1) {
+        lua_pushstring(luaVM,local_418);
+        lua_createtable(luaVM,0,1);
+        LUI_SetTableString("defaultValue",local_458,luaVM);
+        lua_settable(luaVM,-3);
       }
-      pacVar3 = pacVar3 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      _Buffer = _Buffer + 1;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
     Mem_LargeLocal::~Mem_LargeLocal(&local_478);
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar2;
 }
 
 
 // 14246F850  LUI_CoD_LuaCall_GetMLGTeamList  (lui/lui_cod_mlg.cpp:1414)
 
-int __cdecl LUI_CoD_LuaCall_GetMLGTeamList(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGTeamList(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1808,16 +1808,16 @@ int __cdecl LUI_CoD_LuaCall_GetMLGTeamList(lua_State *param_1)
 
 // 14246F8A0  LUI_CoD_LuaCall_GetMLGPlayerList  (lui/lui_cod_mlg.cpp:1469)
 
-int __cdecl LUI_CoD_LuaCall_GetMLGPlayerList(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGPlayerList(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1827,16 +1827,16 @@ int __cdecl LUI_CoD_LuaCall_GetMLGPlayerList(lua_State *param_1)
 
 // 14246F8F0  LUI_CoD_LuaCall_GetMLGPlayerPortrait  (lui/lui_cod_mlg.cpp:1510)
 
-int __cdecl LUI_CoD_LuaCall_GetMLGPlayerPortrait(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGPlayerPortrait(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1846,16 +1846,16 @@ int __cdecl LUI_CoD_LuaCall_GetMLGPlayerPortrait(lua_State *param_1)
 
 // 14246F940  LUI_CoD_LuaCall_ReleaseMLGPlayerPortrait  (lui/lui_cod_mlg.cpp:1534)
 
-int __cdecl LUI_CoD_LuaCall_ReleaseMLGPlayerPortrait(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ReleaseMLGPlayerPortrait(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1865,16 +1865,16 @@ int __cdecl LUI_CoD_LuaCall_ReleaseMLGPlayerPortrait(lua_State *param_1)
 
 // 14246F990  LUI_CoD_LuaCall_GetMLGPlayerLogo  (lui/lui_cod_mlg.cpp:1555)
 
-int __cdecl LUI_CoD_LuaCall_GetMLGPlayerLogo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGPlayerLogo(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1884,16 +1884,16 @@ int __cdecl LUI_CoD_LuaCall_GetMLGPlayerLogo(lua_State *param_1)
 
 // 14246F9E0  LUI_CoD_LuaCall_ReleaseMLGPlayerLogo  (lui/lui_cod_mlg.cpp:1580)
 
-int __cdecl LUI_CoD_LuaCall_ReleaseMLGPlayerLogo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ReleaseMLGPlayerLogo(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1903,16 +1903,16 @@ int __cdecl LUI_CoD_LuaCall_ReleaseMLGPlayerLogo(lua_State *param_1)
 
 // 14246FA30  LUI_CoD_LuaCall_GetMLGTeamLogo  (lui/lui_cod_mlg.cpp:1601)
 
-int __cdecl LUI_CoD_LuaCall_GetMLGTeamLogo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMLGTeamLogo(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1922,16 +1922,16 @@ int __cdecl LUI_CoD_LuaCall_GetMLGTeamLogo(lua_State *param_1)
 
 // 14246FA80  LUI_CoD_LuaCall_MLGLobbyReorder  (lui/lui_cod_mlg.cpp:1787)
 
-int __cdecl LUI_CoD_LuaCall_MLGLobbyReorder(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLGLobbyReorder(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1941,29 +1941,29 @@ int __cdecl LUI_CoD_LuaCall_MLGLobbyReorder(lua_State *param_1)
 
 // 14246FAE0  LUI_CoD_LuaCall_SetGameBattleMatchId  (lui/lui_cod_mlg.cpp:1879)
 
-int __cdecl LUI_CoD_LuaCall_SetGameBattleMatchId(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetGameBattleMatchId(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
+  uint matchId;
   char *_Str;
   
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetGameBattleMatchId( <matchId> )");
+    luaL_error(luaVM,"USAGE: MLG.SetGameBattleMatchId( <matchId> )");
   }
-  iVar1 = lua_isstring(param_1,1);
+  iVar1 = lua_isstring(luaVM,1);
   if (iVar1 != 0) {
-    _Str = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    uVar2 = atoi(_Str);
-    GameBattles_SetCurrentMatchId(uVar2);
+    _Str = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    matchId = atoi(_Str);
+    GameBattles_SetCurrentMatchId(matchId);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1973,32 +1973,32 @@ int __cdecl LUI_CoD_LuaCall_SetGameBattleMatchId(lua_State *param_1)
 
 // 14246FB90  LUI_CoD_LuaCall_GetGameBattleMatchId  (lui/lui_cod_mlg.cpp:1903)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchId(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchId(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *str;
+  uint uVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleMatchId( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleMatchId( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
     GameBattles_GetCurrentMatchId();
-    pcVar2 = va("%i");
-    lua_pushstring(param_1,pcVar2);
+    str = va("%i");
+    lua_pushstring(luaVM,str);
   }
-  uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2006,19 +2006,19 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchId(lua_State *param_1)
 
 // 14246FC50  LUI_CoD_LuaCall_IsGameBattleMatch  (lui/lui_cod_mlg.cpp:1928)
 
-int __cdecl LUI_CoD_LuaCall_IsGameBattleMatch(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsGameBattleMatch(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = GameBattles_IsGameBattleActive();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2028,33 +2028,33 @@ int __cdecl LUI_CoD_LuaCall_IsGameBattleMatch(lua_State *param_1)
 
 // 14246FCC0  LUI_CoD_LuaCall_GetGameBattleMatchJoinState  (lui/lui_cod_mlg.cpp:1950)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchJoinState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchJoinState(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  GameBattleMatchJoinState GVar3;
-  uint uVar4;
+  int controllerIndex;
+  GameBattleMatchJoinState GVar2;
+  uint uVar3;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleMatchJoinState( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleMatchJoinState( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    GVar3 = GameBattles_GetMatchJoinState(iVar2);
-    lua_pushinteger(param_1,(longlong)(int)GVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    GVar2 = GameBattles_GetMatchJoinState(controllerIndex);
+    lua_pushinteger(luaVM,(longlong)(int)GVar2);
   }
-  uVar4 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar1) {
-    return uVar4;
+  uVar3 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2065,7 +2065,7 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchJoinState(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_LoadGameBattlesRecipe(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_LoadGameBattlesRecipe(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2076,14 +2076,14 @@ int __cdecl LUI_CoD_LuaCall_LoadGameBattlesRecipe(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.LoadGameBattlesRecipe( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.LoadGameBattlesRecipe( <controller> )");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lui_tointeger32(param_1,1);
+    iVar2 = lui_tointeger32(luaVM,1);
     bVar1 = GameBattles_GetCurrentMatchRecipeName(iVar2,local_38,0x1e);
     if (bVar1) {
       pGVar3 = GameStateInfo_Get();
@@ -2093,13 +2093,13 @@ int __cdecl LUI_CoD_LuaCall_LoadGameBattlesRecipe(lua_State *param_1)
       }
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2107,29 +2107,29 @@ int __cdecl LUI_CoD_LuaCall_LoadGameBattlesRecipe(lua_State *param_1)
 
 // 142474420  LUI_CoD_RegisterMLGFunctions  (lui/lui_cod_mlg.cpp:2001)
 
-void __cdecl LUI_CoD_RegisterMLGFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterMLGFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"MLG",MLG_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"MLG",MLG_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
 
 // 14246FE80  LUI_CoD_LuaCall_GetClientLoadoutInfo  (lui/lui_cod_mlg.cpp:2052)
 
-int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2168,25 +2168,25 @@ int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo(lua_State *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(lua_State *luaVM)
 
 {
   byte bVar1;
   lua_State *plVar2;
   bool bVar3;
   int iVar4;
-  LocalClientNum_t LVar5;
-  uint uVar6;
-  uint uVar7;
+  LocalClientNum_t localClientNum;
+  uint clientNum;
+  uint uVar5;
   CgMLGSpectator *this;
-  Weapon *pWVar8;
-  char *pcVar9;
-  char *pcVar10;
-  int iVar11;
-  int iVar12;
-  ulonglong uVar13;
-  int iVar14;
-  WeaponAttachment **ppWVar15;
+  Weapon *r_weapon;
+  char *pcVar6;
+  char *pcVar7;
+  int iVar8;
+  int iVar9;
+  ulonglong uVar10;
+  int index;
+  WeaponAttachment **ppWVar11;
   undefined1 auStackY_188 [32];
   char *local_148 [2];
   CgMLGSpectator *local_138;
@@ -2194,21 +2194,21 @@ int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  iVar4 = lua_isnumber(param_1,1);
+  iVar4 = lua_isnumber(luaVM,1);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetClientLoadoutInfo( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.GetClientLoadoutInfo( <clientnum> )");
   }
-  iVar4 = lua_isnumber(param_1,1);
+  iVar4 = lua_isnumber(luaVM,1);
   if (iVar4 == 0) {
     iVar4 = 0;
   }
   else {
-    LVar5 = LUI_CoD_GetCurrentValidLocalClient();
-    uVar13 = (ulonglong)(int)LVar5;
-    local_148[0] = (char *)CONCAT44(local_148[0]._4_4_,LVar5);
-    uVar6 = lui_tointeger32(param_1,1);
-    if ((cls.maxClients <= (int)uVar6) || ((int)uVar6 < 0)) {
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    uVar10 = (ulonglong)(int)localClientNum;
+    local_148[0] = (char *)CONCAT44(local_148[0]._4_4_,localClientNum);
+    clientNum = lui_tointeger32(luaVM,1);
+    if ((cls.maxClients <= (int)clientNum) || ((int)clientNum < 0)) {
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -2216,140 +2216,142 @@ int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(lua_State *param_1)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= LVar5) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[uVar13] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[uVar10] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < uVar6) {
+      if (0x7ff < clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      uVar6 = (uint)CgEntitySystem::ms_entitySystemArray[uVar13]->m_entities[(int)uVar6].nextState.
-                    otherEntityNum;
-      if ((cls.maxClients <= (int)uVar6) || ((int)uVar6 < 0)) {
+      clientNum = (uint)CgEntitySystem::ms_entitySystemArray[uVar10]->m_entities[(int)clientNum].
+                        nextState.otherEntityNum;
+      if ((cls.maxClients <= (int)clientNum) || ((int)clientNum < 0)) {
         Com_PrintError(0x20,"GetClientLoadoutInfo: passed in an invalid clientNum ( %i )\n");
         return 0;
       }
     }
-    this = CgMLGSpectator::GetMLGSpectator(LVar5);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     local_138 = this;
-    lua_createtable(param_1,0,0);
+    lua_createtable(luaVM,0,0);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::IsMLGMessageSent(this,uVar6);
+    iVar4 = CgMLGSpectator::IsMLGMessageSent(this,clientNum);
     LUI_SetTableBool("MLGMessageSent",iVar4 != 0,plVar2);
-    iVar14 = 0;
+    index = 0;
     iVar4 = 1;
     do {
-      pWVar8 = CgMLGSpectator::GetClientWeapon(this,(LocalClientNum_t)uVar13,uVar6,iVar4 + -1);
-      if (pWVar8 != (Weapon *)0x0) {
-        pcVar9 = BG_GetWeaponBaseName(pWVar8,false);
+      r_weapon = CgMLGSpectator::GetClientWeapon(this,(LocalClientNum_t)uVar10,clientNum,iVar4 + -1)
+      ;
+      if (r_weapon != (Weapon *)0x0) {
+        pcVar6 = BG_GetWeaponBaseName(r_weapon,false);
         plVar2 = LUI_luaVM;
-        pcVar10 = va("weaponName_%i");
-        LUI_SetTableString(pcVar10,pcVar9,plVar2);
+        pcVar7 = va("weaponName_%i");
+        LUI_SetTableString(pcVar7,pcVar6,plVar2);
         plVar2 = LUI_luaVM;
-        bVar1 = pWVar8->weaponLootId;
-        pcVar9 = va("weaponLootId_%i");
-        LUI_SetTableInt(pcVar9,(ulonglong)bVar1,plVar2);
-        uVar7 = BG_GetWeaponAttachments(pWVar8,false,local_128);
+        bVar1 = r_weapon->weaponLootId;
+        pcVar6 = va("weaponLootId_%i");
+        LUI_SetTableInt(pcVar6,(ulonglong)bVar1,plVar2);
+        uVar5 = BG_GetWeaponAttachments(r_weapon,false,local_128);
         plVar2 = LUI_luaVM;
-        pcVar9 = va("weaponAttachmentCount_%i");
-        LUI_SetTableInt(pcVar9,(ulonglong)uVar7,plVar2);
-        if (0 < (int)uVar7) {
-          ppWVar15 = local_128;
-          iVar11 = iVar14;
+        pcVar6 = va("weaponAttachmentCount_%i");
+        LUI_SetTableInt(pcVar6,(ulonglong)uVar5,plVar2);
+        if (0 < (int)uVar5) {
+          ppWVar11 = local_128;
+          iVar8 = index;
           do {
             plVar2 = LUI_luaVM;
-            iVar11 = iVar11 + 1;
-            pcVar9 = (*ppWVar15)->szInternalName;
-            pcVar10 = va("weapon_%i_attachment_%i");
-            LUI_SetTableString(pcVar10,pcVar9,plVar2);
-            ppWVar15 = ppWVar15 + 1;
+            iVar8 = iVar8 + 1;
+            pcVar6 = (*ppWVar11)->szInternalName;
+            pcVar7 = va("weapon_%i_attachment_%i");
+            LUI_SetTableString(pcVar7,pcVar6,plVar2);
+            ppWVar11 = ppWVar11 + 1;
             this = local_138;
-          } while (iVar11 < (int)uVar7);
+          } while (iVar8 < (int)uVar5);
         }
         plVar2 = LUI_luaVM;
-        iVar11 = CgMLGSpectator::GetClientInClipAmmo(this,uVar6,iVar4 + -1);
-        pcVar9 = va("weaponAmmo_%i");
-        LUI_SetTableInt(pcVar9,(longlong)iVar11,plVar2);
+        iVar8 = CgMLGSpectator::GetClientInClipAmmo(this,clientNum,iVar4 + -1);
+        pcVar6 = va("weaponAmmo_%i");
+        LUI_SetTableInt(pcVar6,(longlong)iVar8,plVar2);
         plVar2 = LUI_luaVM;
-        iVar11 = CgMLGSpectator::GetClientOutClipAmmo(this,uVar6,iVar4 + -1);
-        pcVar9 = va("weaponAmmoReserve_%i");
-        LUI_SetTableInt(pcVar9,(longlong)iVar11,plVar2);
-        uVar13 = (ulonglong)local_148[0] & 0xffffffff;
+        iVar8 = CgMLGSpectator::GetClientOutClipAmmo(this,clientNum,iVar4 + -1);
+        pcVar6 = va("weaponAmmoReserve_%i");
+        LUI_SetTableInt(pcVar6,(longlong)iVar8,plVar2);
+        uVar10 = (ulonglong)local_148[0] & 0xffffffff;
       }
       iVar4 = iVar4 + 1;
-      iVar11 = iVar14;
+      iVar8 = index;
     } while (iVar4 < 3);
     do {
       plVar2 = LUI_luaVM;
-      iVar4 = CgMLGSpectator::GetClientKillstreakIndex(this,uVar6,iVar11);
-      iVar12 = iVar11 + 1;
-      pcVar9 = va("%i_killstreakIndex");
-      LUI_SetTableInt(pcVar9,(longlong)iVar4,plVar2);
+      iVar4 = CgMLGSpectator::GetClientKillstreakIndex(this,clientNum,iVar8);
+      iVar9 = iVar8 + 1;
+      pcVar6 = va("%i_killstreakIndex");
+      LUI_SetTableInt(pcVar6,(longlong)iVar4,plVar2);
       plVar2 = LUI_luaVM;
-      iVar4 = CgMLGSpectator::GetClientKillstreakAvailability(this,uVar6,iVar11);
-      pcVar9 = va("%i_killstreakAvailable");
-      LUI_SetTableBool(pcVar9,iVar4 == 1,plVar2);
-      iVar4 = iVar14;
-      iVar11 = iVar12;
-    } while (iVar12 < 4);
+      iVar4 = CgMLGSpectator::GetClientKillstreakAvailability(this,clientNum,iVar8);
+      pcVar6 = va("%i_killstreakAvailable");
+      LUI_SetTableBool(pcVar6,iVar4 == 1,plVar2);
+      iVar4 = index;
+      iVar8 = iVar9;
+    } while (iVar9 < 4);
     do {
       local_148[0] = (char *)0x0;
       bVar3 = MLG_GetLoadoutNameFromType((MLGLoadoutType)iVar4,local_148);
       if (bVar3) {
-        iVar11 = CgMLGSpectator::GetClientCurrentLoadoutTypeIndex(this,uVar6,(MLGLoadoutType)iVar4);
+        iVar8 = CgMLGSpectator::GetClientCurrentLoadoutTypeIndex
+                          (this,clientNum,(MLGLoadoutType)iVar4);
         plVar2 = LUI_luaVM;
-        pcVar9 = va("%sIndex");
-        LUI_SetTableInt(pcVar9,(longlong)iVar11,plVar2);
+        pcVar6 = va("%sIndex");
+        LUI_SetTableInt(pcVar6,(longlong)iVar8,plVar2);
       }
       plVar2 = LUI_luaVM;
       iVar4 = iVar4 + 1;
     } while (iVar4 < 0xc);
-    iVar4 = CgMLGSpectator::GetClientPowerPrimaryAmmo(this,uVar6);
+    iVar4 = CgMLGSpectator::GetClientPowerPrimaryAmmo(this,clientNum);
     LUI_SetTableInt("primaryPowerAmmo",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientPowerSecondaryAmmo(this,uVar6);
+    iVar4 = CgMLGSpectator::GetClientPowerSecondaryAmmo(this,clientNum);
     LUI_SetTableInt("secondaryPowerAmmo",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientPowerPrimaryProgress(this,uVar6);
+    iVar4 = CgMLGSpectator::GetClientPowerPrimaryProgress(this,clientNum);
     LUI_SetTableInt("primaryPowerProgress",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientPowerPrimaryProgress(this,uVar6);
+    iVar4 = CgMLGSpectator::GetClientPowerPrimaryProgress(this,clientNum);
     LUI_SetTableInt("secondaryPowerProgress",(longlong)iVar4,plVar2);
     do {
       plVar2 = LUI_luaVM;
-      bVar3 = CgMLGSpectator::GetClientExtraPowerValueByIndex(this,uVar6,iVar14);
-      pcVar9 = va("extraPower_%i");
-      LUI_SetTableBool(pcVar9,bVar3,plVar2);
+      bVar3 = CgMLGSpectator::GetClientExtraPowerValueByIndex(this,clientNum,index);
+      pcVar6 = va("extraPower_%i");
+      LUI_SetTableBool(pcVar6,bVar3,plVar2);
       plVar2 = LUI_luaVM;
-      iVar14 = iVar14 + 1;
-    } while (iVar14 < 2);
-    iVar4 = CgMLGSpectator::GetClientCurrentWeapon(this,uVar6);
+      index = index + 1;
+    } while (index < 2);
+    iVar4 = CgMLGSpectator::GetClientCurrentWeapon(this,clientNum);
     LUI_SetTableInt("weaponUsed",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientDamageDone(this,uVar6);
+    iVar4 = CgMLGSpectator::GetClientDamageDone(this,clientNum);
     LUI_SetTableInt("damageDone",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::IsUsingSpecialist(this,uVar6);
+    iVar4 = CgMLGSpectator::IsUsingSpecialist(this,clientNum);
     LUI_SetTableInt("isSpecialist",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::GetClientDominationPoint(this,uVar6);
+    iVar4 = CgMLGSpectator::GetClientDominationPoint(this,clientNum);
     LUI_SetTableInt("dominationPoint",(longlong)iVar4,plVar2);
     plVar2 = LUI_luaVM;
-    iVar4 = CgMLGSpectator::HasSpecialistBonus(this,uVar6);
+    iVar4 = CgMLGSpectator::HasSpecialistBonus(this,clientNum);
     LUI_SetTableInt("hasSpecialistBonus",(longlong)iVar4,plVar2);
     iVar4 = 1;
   }
@@ -2362,30 +2364,30 @@ int __cdecl LUI_CoD_LuaCall_GetClientLoadoutInfo_impl(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetListenIn(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetListenIn(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
   
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetListenIn( <bool> )");
+    luaL_error(luaVM,"USAGE: MLG.SetListenIn( <bool> )");
   }
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,1);
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    iVar1 = lua_toboolean(luaVM,1);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     CgMLGSpectator::SetListenIn(this,iVar1 != 0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2398,22 +2400,22 @@ int __cdecl LUI_CoD_LuaCall_SetListenIn(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetListenIn(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetListenIn(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  this = CgMLGSpectator::GetMLGSpectator(LVar1);
-  iVar2 = CgMLGSpectator::GetListenIn(this);
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  iVar1 = CgMLGSpectator::GetListenIn(this);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2426,30 +2428,30 @@ int __cdecl LUI_CoD_LuaCall_GetListenIn(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWaypointsEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWaypointsEnabled(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
   
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetWaypointsEnabled( <bool> )");
+    luaL_error(luaVM,"USAGE: MLG.SetWaypointsEnabled( <bool> )");
   }
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,1);
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    iVar1 = lua_toboolean(luaVM,1);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     CgMLGSpectator::SetWaypointsEnabled(this,iVar1 != 0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2462,22 +2464,22 @@ int __cdecl LUI_CoD_LuaCall_SetWaypointsEnabled(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWaypointsEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWaypointsEnabled(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  this = CgMLGSpectator::GetMLGSpectator(LVar1);
-  iVar2 = CgMLGSpectator::GetWaypointsEnabled(this);
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  iVar1 = CgMLGSpectator::GetWaypointsEnabled(this);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2490,30 +2492,30 @@ int __cdecl LUI_CoD_LuaCall_GetWaypointsEnabled(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetPlayerNumbersEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetPlayerNumbersEnabled(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   CgMLGSpectator *this;
   
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetPlayerNumbersEnabled( <bool> )");
+    luaL_error(luaVM,"USAGE: MLG.SetPlayerNumbersEnabled( <bool> )");
   }
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,1);
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
+    iVar1 = lua_toboolean(luaVM,1);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
     CgMLGSpectator::SetPlayerNumbersEnabled(this,iVar1 != 0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2526,22 +2528,22 @@ int __cdecl LUI_CoD_LuaCall_SetPlayerNumbersEnabled(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerNumbersEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerNumbersEnabled(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   CgMLGSpectator *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  this = CgMLGSpectator::GetMLGSpectator(LVar1);
-  iVar2 = CgMLGSpectator::GetPlayerNumbersEnabled(this);
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 1) {
-    lua_gettop(param_1);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  iVar1 = CgMLGSpectator::GetPlayerNumbersEnabled(this);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2554,36 +2556,36 @@ int __cdecl LUI_CoD_LuaCall_GetPlayerNumbersEnabled(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetSelectedClientNum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetSelectedClientNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t clientNum;
   CgMLGSpectator *this;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetSelectedClientNum( <clientnum> )");
+    luaL_error(luaVM,"USAGE: MLG.SetSelectedClientNum( <clientnum> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    LVar3 = lui_tointeger32(param_1,1);
-    this = CgMLGSpectator::GetMLGSpectator(LVar2);
-    CgMLGSpectator::SetSelectedClientNum(this,LVar3);
-    if (LVar3 != LVar2) {
-      CgMLGSpectator::ResetOutlineFadeTime(this,LVar2);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    clientNum = lui_tointeger32(luaVM,1);
+    this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+    CgMLGSpectator::SetSelectedClientNum(this,clientNum);
+    if (clientNum != localClientNum) {
+      CgMLGSpectator::ResetOutlineFadeTime(this,localClientNum);
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2616,32 +2618,32 @@ int __cdecl LUI_CoD_LuaCall_SetSelectedClientNum(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetSelectedClientNum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetSelectedClientNum(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  cg_t *pcVar2;
   CgMLGSpectator *this;
-  uint uVar4;
-  bool bVar5;
+  uint uVar3;
+  bool bVar4;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  this = CgMLGSpectator::GetMLGSpectator(LVar1);
-  iVar2 = CgMLGSpectator::GetSelectedClientNum(this);
-  bVar5 = iVar2 != pcVar3->clientNum;
-  if (bVar5) {
-    lua_pushnumber(param_1,(double)iVar2);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  this = CgMLGSpectator::GetMLGSpectator(localClientNum);
+  iVar1 = CgMLGSpectator::GetSelectedClientNum(this);
+  bVar4 = iVar1 != pcVar2->clientNum;
+  if (bVar4) {
+    lua_pushnumber(luaVM,(double)iVar1);
   }
-  uVar4 = (uint)bVar5;
-  iVar2 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar2) {
-    return uVar4;
+  uVar3 = (uint)bVar4;
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2650,7 +2652,7 @@ int __cdecl LUI_CoD_LuaCall_GetSelectedClientNum(lua_State *param_1)
 // 142470450  LUI_CoD_LuaCall_GetGameBattleScheduleState  (lui/lui_cod_mlg.cpp:2383)
 // global DVARBOOL_gamebattle_fake_mlg_down 150a50c88 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleState(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
@@ -2659,17 +2661,17 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleState(lua_State *param_1)
   int iVar4;
   
   iVar4 = 1;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleScheduleState( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleScheduleState( <controller> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
     iVar4 = 0;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,1);
+    iVar2 = lui_tointeger32(luaVM,1);
     GVar3 = GameBattles_GetScheduleState(iVar2);
     pdVar1 = DVARBOOL_gamebattle_fake_mlg_down;
     if (DVARBOOL_gamebattle_fake_mlg_down == (dvar_t *)0x0) {
@@ -2681,13 +2683,13 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleState(lua_State *param_1)
     if ((pdVar1->current).enabled != false) {
       GVar3 = RETRIEVAL_ERROR;
     }
-    lua_pushinteger(param_1,(longlong)(int)GVar3);
+    lua_pushinteger(luaVM,(longlong)(int)GVar3);
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2697,32 +2699,32 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleState(lua_State *param_1)
 
 // 1424705B0  LUI_CoD_LuaCall_GetGameBattleScheduleMatchCount  (lui/lui_cod_mlg.cpp:2413)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleMatchCount(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleMatchCount(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleScheduleMatchCount( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleScheduleMatchCount( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    uVar3 = GameBattles_GetScheduleMatchCount(iVar2);
-    lua_pushinteger(param_1,(longlong)(int)uVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    uVar2 = GameBattles_GetScheduleMatchCount(controllerIndex);
+    lua_pushinteger(luaVM,(longlong)(int)uVar2);
   }
-  uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2730,76 +2732,76 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleScheduleMatchCount(lua_State *param_1)
 
 // 142470670  LUI_CoD_LuaCall_GetGameBattleMatch  (lui/lui_cod_mlg.cpp:2455)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleMatch(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleMatch(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  int iVar4;
+  uint matchIndex;
+  int iVar3;
   
-  iVar4 = 1;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar3 = 1;
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
 LAB_14247069c:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleMatch( <controller>, <matchIndex> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleMatch( <controller>, <matchIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_14247069c;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
-      uVar3 = lui_tounsignedinteger32(param_1,2);
-      bVar1 = GameBattles_PushMatchToLUI(param_1,iVar2,uVar3);
+      iVar2 = lui_tointeger32(luaVM,1);
+      matchIndex = lui_tounsignedinteger32(luaVM,2);
+      bVar1 = GameBattles_PushMatchToLUI(luaVM,iVar2,matchIndex);
       if (bVar1) goto LAB_142470711;
       Com_Printf(0xd,"Could not get gamebattle match for LUI.\n");
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_142470711:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 142470780  LUI_CoD_LuaCall_GetCurrentGameBattleMatchIndex  (lui/lui_cod_mlg.cpp:2487)
 
-int __cdecl LUI_CoD_LuaCall_GetCurrentGameBattleMatchIndex(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCurrentGameBattleMatchIndex(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetCurrentGameBattleMatchIndex( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetCurrentGameBattleMatchIndex( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    uVar3 = GameBattles_GetCurrentMatchIndex(iVar2);
-    lua_pushinteger(param_1,(ulonglong)uVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    uVar2 = GameBattles_GetCurrentMatchIndex(controllerIndex);
+    lua_pushinteger(luaVM,(ulonglong)uVar2);
   }
-  uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2807,76 +2809,76 @@ int __cdecl LUI_CoD_LuaCall_GetCurrentGameBattleMatchIndex(lua_State *param_1)
 
 // 142470840  LUI_CoD_LuaCall_GetGameBattleMatchTime  (lui/lui_cod_mlg.cpp:2512)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchTime(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchTime(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  int iVar4;
+  uint matchIndex;
+  char *str;
+  int iVar2;
   
-  iVar4 = 1;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar2 = 1;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
 LAB_14247086c:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleMatchTime( <controller>, <matchIndex> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleMatchTime( <controller>, <matchIndex> )");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_14247086c;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isnumber(param_1,2);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
-      uVar2 = lui_tointeger32(param_1,2);
-      pcVar3 = GameBattles_GetMatchTime(iVar1,uVar2);
-      lua_pushstring(param_1,pcVar3);
+      iVar1 = lui_tointeger32(luaVM,1);
+      matchIndex = lui_tointeger32(luaVM,2);
+      str = GameBattles_GetMatchTime(iVar1,matchIndex);
+      lua_pushstring(luaVM,str);
       goto LAB_1424708d5;
     }
   }
-  iVar4 = 0;
+  iVar2 = 0;
 LAB_1424708d5:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar2;
 }
 
 
 // 142470940  LUI_CoD_LuaCall_RefreshGameBattleSchedule  (lui/lui_cod_mlg.cpp:2540)
 
-int __cdecl LUI_CoD_LuaCall_RefreshGameBattleSchedule(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RefreshGameBattleSchedule(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.RefreshGameBattleSchedule( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.RefreshGameBattleSchedule( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    uVar3 = GameBattles_RefreshSchedule(iVar2);
-    lua_pushinteger(param_1,(ulonglong)uVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    uVar2 = GameBattles_RefreshSchedule(controllerIndex);
+    lua_pushinteger(luaVM,(ulonglong)uVar2);
   }
-  uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2884,26 +2886,26 @@ int __cdecl LUI_CoD_LuaCall_RefreshGameBattleSchedule(lua_State *param_1)
 
 // 142470A00  LUI_CoD_LuaCall_ResetGameBattleSchedule  (lui/lui_cod_mlg.cpp:2566)
 
-int __cdecl LUI_CoD_LuaCall_ResetGameBattleSchedule(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ResetGameBattleSchedule(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.ResetGameBattleSchedule( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.ResetGameBattleSchedule( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_ResetSchedule(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2913,7 +2915,7 @@ int __cdecl LUI_CoD_LuaCall_ResetGameBattleSchedule(lua_State *param_1)
 
 // 142470AA0  LUI_CoD_LuaCall_RefreshMatchHistory  (lui/lui_cod_mlg.cpp:2591)
 
-int __cdecl LUI_CoD_LuaCall_RefreshMatchHistory(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RefreshMatchHistory(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2922,33 +2924,33 @@ int __cdecl LUI_CoD_LuaCall_RefreshMatchHistory(lua_State *param_1)
   int iVar3;
   
   iVar3 = 1;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
 LAB_142470acc:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.RefreshMatchHistory( <controller>, <matchId> )");
+    luaL_error(luaVM,"USAGE: MLG.RefreshMatchHistory( <controller>, <matchId> )");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) goto LAB_142470acc;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isstring(param_1,2);
+    iVar1 = lua_isstring(luaVM,2);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
-      _Str = lua_tolstring(param_1,2,(ulong64 *)0x0);
+      iVar1 = lui_tointeger32(luaVM,1);
+      _Str = lua_tolstring(luaVM,2,(ulong64 *)0x0);
       uVar2 = atoi(_Str);
       uVar2 = GameBattles_RefreshMatchHistory(iVar1,uVar2);
-      lua_pushinteger(param_1,(ulonglong)uVar2);
+      lua_pushinteger(luaVM,(ulonglong)uVar2);
       goto LAB_142470b3f;
     }
   }
   iVar3 = 0;
 LAB_142470b3f:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2958,63 +2960,63 @@ LAB_142470b3f:
 
 // 142470BB0  LUI_CoD_LuaCall_GetMatchHistoryState  (lui/lui_cod_mlg.cpp:2619)
 
-int __cdecl LUI_CoD_LuaCall_GetMatchHistoryState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMatchHistoryState(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  GameBattleMatchHistoryState GVar3;
+  uint matchId;
+  GameBattleMatchHistoryState GVar2;
   char *_Str;
-  int iVar4;
+  int iVar3;
   
-  iVar4 = 1;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar3 = 1;
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
 LAB_142470bdc:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetMatchHistoryState( <controller>, <matchId> )");
+    luaL_error(luaVM,"USAGE: MLG.GetMatchHistoryState( <controller>, <matchId> )");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) goto LAB_142470bdc;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isstring(param_1,2);
+    iVar1 = lua_isstring(luaVM,2);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
-      _Str = lua_tolstring(param_1,2,(ulong64 *)0x0);
-      uVar2 = atoi(_Str);
-      GVar3 = GameBattles_GetMatchHistoryState(iVar1,uVar2);
-      lua_pushinteger(param_1,(longlong)(int)GVar3);
+      iVar1 = lui_tointeger32(luaVM,1);
+      _Str = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+      matchId = atoi(_Str);
+      GVar2 = GameBattles_GetMatchHistoryState(iVar1,matchId);
+      lua_pushinteger(luaVM,(longlong)(int)GVar2);
       goto LAB_142470c50;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_142470c50:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 142470E90  LUI_CoD_LuaCall_InviteGameBattleMatchMembers  (lui/lui_cod_mlg.cpp:2647)
 
-int __cdecl LUI_CoD_LuaCall_InviteGameBattleMatchMembers(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_InviteGameBattleMatchMembers(lua_State *luaVM)
 
 {
   int iVar1;
   
   Com_PrintError(0x20,"InviteGameBattleMatchMembers no longer supported.\n");
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3026,7 +3028,7 @@ int __cdecl LUI_CoD_LuaCall_InviteGameBattleMatchMembers(lua_State *param_1)
 // global DVARBOOL_gamebattle_fake_mlg_down 150a50c88 HighGlobal dvar_t * (8)
 // global DVARBOOL_gamebattle_skip_account_check 150a50c80 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleAccountState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleAccountState(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
@@ -3036,17 +3038,17 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleAccountState(lua_State *param_1)
   int iVar5;
   
   iVar5 = 1;
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleAccountState( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleAccountState( <controller> )");
   }
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
     iVar5 = 0;
   }
   else {
-    iVar3 = lui_tointeger32(param_1,1);
+    iVar3 = lui_tointeger32(luaVM,1);
     GVar4 = GameBattles_GetAccountState(iVar3);
     pdVar2 = DVARBOOL_gamebattle_fake_mlg_down;
     if (DVARBOOL_gamebattle_fake_mlg_down == (dvar_t *)0x0) {
@@ -3071,13 +3073,13 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleAccountState(lua_State *param_1)
     else {
       GVar4 = ACCOUNT_ERROR;
     }
-    lua_pushinteger(param_1,(longlong)(int)GVar4);
+    lua_pushinteger(luaVM,(longlong)(int)GVar4);
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3087,32 +3089,32 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleAccountState(lua_State *param_1)
 
 // 142470EF0  LUI_CoD_LuaCall_RefreshGameBattleAccountState  (lui/lui_cod_mlg.cpp:2706)
 
-int __cdecl LUI_CoD_LuaCall_RefreshGameBattleAccountState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RefreshGameBattleAccountState(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.RefreshGameBattleAccountState( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.RefreshGameBattleAccountState( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    uVar3 = GameBattles_RefreshAccount(iVar2);
-    lua_pushinteger(param_1,(ulonglong)uVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    uVar2 = GameBattles_RefreshAccount(controllerIndex);
+    lua_pushinteger(luaVM,(ulonglong)uVar2);
   }
-  uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3120,31 +3122,31 @@ int __cdecl LUI_CoD_LuaCall_RefreshGameBattleAccountState(lua_State *param_1)
 
 // 142470FB0  LUI_CoD_LuaCall_GetGameBattleMatchReportState  (lui/lui_cod_mlg.cpp:2738)
 
-int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchReportState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchReportState(lua_State *luaVM)
 
 {
   int iVar1;
   GameBattleMatchReportState GVar2;
   uint uVar3;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetGameBattleMatchReportState( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetGameBattleMatchReportState( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
     GVar2 = GameBattles_GetMatchReportState();
-    lua_pushinteger(param_1,(longlong)(int)GVar2);
+    lua_pushinteger(luaVM,(longlong)(int)GVar2);
   }
   uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar1) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3152,26 +3154,26 @@ int __cdecl LUI_CoD_LuaCall_GetGameBattleMatchReportState(lua_State *param_1)
 
 // 1424717C0  LUI_CoD_LuaCall_SendGameBattleNoShowReport  (lui/lui_cod_mlg.cpp:2762)
 
-int __cdecl LUI_CoD_LuaCall_SendGameBattleNoShowReport(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SendGameBattleNoShowReport(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SendGameBattleNoShowReport( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.SendGameBattleNoShowReport( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_SendNoShowMatchReport(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3195,19 +3197,19 @@ int __cdecl LUI_CoD_LuaCall_SendGameBattleNoShowReport(lua_State *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_HasCodcasterClientMatchData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasCodcasterClientMatchData(lua_State *luaVM)
 
 {
   int iVar1;
   ClStatic *pCVar2;
   
   pCVar2 = CL_Main_GetCLStatic();
-  lua_pushboolean(param_1,(uint)((pCVar2->codcasterClientMatchData).def[0] != '\0'));
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)((pCVar2->codcasterClientMatchData).def[0] != '\0'));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3232,13 +3234,13 @@ int __cdecl LUI_CoD_LuaCall_HasCodcasterClientMatchData(lua_State *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCodcasterClientMatchData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCodcasterClientMatchData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   ClStatic *pCVar3;
-  DDLDef *pDVar4;
+  DDLDef *def;
   DDLContext local_38;
   
   pCVar3 = CL_Main_GetCLStatic();
@@ -3246,18 +3248,18 @@ int __cdecl LUI_CoD_LuaCall_GetCodcasterClientMatchData(lua_State *param_1)
     iVar1 = 0;
   }
   else {
-    iVar1 = lua_gettop(param_1);
-    pDVar4 = Com_DDL_LoadAsset((pCVar3->codcasterClientMatchData).def);
+    iVar1 = lua_gettop(luaVM);
+    def = Com_DDL_LoadAsset((pCVar3->codcasterClientMatchData).def);
     Com_DDL_CreateContext
-              ((pCVar3->codcasterClientMatchData).data,0x64e,pDVar4,&local_38,
+              ((pCVar3->codcasterClientMatchData).data,0x64e,def,&local_38,
                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-    iVar1 = LUI_GetDDL(param_1,iVar1,pDVar4,&local_38,STATSGROUP_IGNORE);
+    iVar1 = LUI_GetDDL(luaVM,iVar1,def,&local_38,STATSGROUP_IGNORE);
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3267,19 +3269,19 @@ int __cdecl LUI_CoD_LuaCall_GetCodcasterClientMatchData(lua_State *param_1)
 
 // 1424712E0  LUI_Cod_LuaCall_GameModeSupportsCodcaster  (lui/lui_cod_mlg.cpp:2839)
 
-int __cdecl LUI_Cod_LuaCall_GameModeSupportsCodcaster(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_GameModeSupportsCodcaster(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = Com_GameMode_SupportsFeature(CODCASTER);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3289,27 +3291,27 @@ int __cdecl LUI_Cod_LuaCall_GameModeSupportsCodcaster(lua_State *param_1)
 
 // 1424711D0  LUI_Cod_LuaCall_SetActiveGameIndex  (lui/lui_cod_mlg.cpp:2861)
 
-int __cdecl LUI_Cod_LuaCall_SetActiveGameIndex(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_SetActiveGameIndex(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
+  uint gameIndex;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetActiveGameIndex( <gameIndex> )");
+    luaL_error(luaVM,"USAGE: MLG.SetActiveGameIndex( <gameIndex> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    uVar2 = lui_tointeger32(param_1,1);
-    GameBattles_SetActiveGameIndex(uVar2);
+    gameIndex = lui_tointeger32(luaVM,1);
+    GameBattles_SetActiveGameIndex(gameIndex);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3319,19 +3321,19 @@ int __cdecl LUI_Cod_LuaCall_SetActiveGameIndex(lua_State *param_1)
 
 // 142471270  LUI_Cod_LuaCall_GetActiveGameIndex  (lui/lui_cod_mlg.cpp:2883)
 
-int __cdecl LUI_Cod_LuaCall_GetActiveGameIndex(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_GetActiveGameIndex(lua_State *luaVM)
 
 {
   uint uVar1;
   int iVar2;
   
   uVar1 = GameBattles_GetActiveGameIndex();
-  lua_pushinteger(param_1,(ulonglong)uVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(ulonglong)uVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3341,32 +3343,32 @@ int __cdecl LUI_Cod_LuaCall_GetActiveGameIndex(lua_State *param_1)
 
 // 142471350  LUI_Cod_LuaCall_JoinGameBattleMatchLobby  (lui/lui_cod_mlg.cpp:2905)
 
-int __cdecl LUI_Cod_LuaCall_JoinGameBattleMatchLobby(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_JoinGameBattleMatchLobby(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.JoinGameBattleMatchLobby( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.JoinGameBattleMatchLobby( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    uVar3 = GameBattles_JoinMatchLobby(iVar2);
-    lua_pushinteger(param_1,(ulonglong)uVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    uVar2 = GameBattles_JoinMatchLobby(controllerIndex);
+    lua_pushinteger(luaVM,(ulonglong)uVar2);
   }
-  uVar3 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3374,30 +3376,30 @@ int __cdecl LUI_Cod_LuaCall_JoinGameBattleMatchLobby(lua_State *param_1)
 
 // 142471410  LUI_Cod_LuaCall_RequestMatchExpiredCheck  (lui/lui_cod_mlg.cpp:2930)
 
-int __cdecl LUI_Cod_LuaCall_RequestMatchExpiredCheck(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_RequestMatchExpiredCheck(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
+  uint matchId;
   char *_Str;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.RequestMatchExpiredCheck( <controller>, <matchId> )");
+    luaL_error(luaVM,"USAGE: MLG.RequestMatchExpiredCheck( <controller>, <matchId> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
-    _Str = lua_tolstring(param_1,2,(ulong64 *)0x0);
-    uVar2 = atoi(_Str);
-    GameBattles_CheckMatchLobby(iVar1,uVar2);
+    iVar1 = lui_tointeger32(luaVM,1);
+    _Str = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+    matchId = atoi(_Str);
+    GameBattles_CheckMatchLobby(iVar1,matchId);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3407,33 +3409,33 @@ int __cdecl LUI_Cod_LuaCall_RequestMatchExpiredCheck(lua_State *param_1)
 
 // 1424714E0  LUI_Cod_LuaCall_GetMatchExpiredCheckResult  (lui/lui_cod_mlg.cpp:2954)
 
-int __cdecl LUI_Cod_LuaCall_GetMatchExpiredCheckResult(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_GetMatchExpiredCheckResult(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  GameBattleMatchCheckResult GVar3;
-  uint uVar4;
+  int controllerIndex;
+  GameBattleMatchCheckResult GVar2;
+  uint uVar3;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetMatchExpiredCheckResult( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetMatchExpiredCheckResult( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar2 = lui_tointeger32(param_1,1);
-    GVar3 = GameBattles_GetCheckMatchLobbyResult(iVar2);
-    lua_pushinteger(param_1,(longlong)(int)GVar3);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    GVar2 = GameBattles_GetCheckMatchLobbyResult(controllerIndex);
+    lua_pushinteger(luaVM,(longlong)(int)GVar2);
   }
-  uVar4 = (uint)(iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar1) {
-    return uVar4;
+  uVar3 = (uint)(iVar1 != 0);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar1) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3441,26 +3443,26 @@ int __cdecl LUI_Cod_LuaCall_GetMatchExpiredCheckResult(lua_State *param_1)
 
 // 1424715A0  LUI_Cod_LuaCall_LeaveGameBattleMatchLobby  (lui/lui_cod_mlg.cpp:2978)
 
-int __cdecl LUI_Cod_LuaCall_LeaveGameBattleMatchLobby(lua_State *param_1)
+int __cdecl LUI_Cod_LuaCall_LeaveGameBattleMatchLobby(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.LeaveGameBattleMatchLobby( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.LeaveGameBattleMatchLobby( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_LeaveMatchLobby(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3470,16 +3472,16 @@ int __cdecl LUI_Cod_LuaCall_LeaveGameBattleMatchLobby(lua_State *param_1)
 
 // 142471BC0  LUI_CoD_LuaCall_GetTournamentInfo  (lui/lui_cod_mlg.cpp:3000)
 
-int __cdecl LUI_CoD_LuaCall_GetTournamentInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetTournamentInfo(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3489,17 +3491,17 @@ int __cdecl LUI_CoD_LuaCall_GetTournamentInfo(lua_State *param_1)
 
 // 142471C10  LUI_CoD_LuaCall_IsCDLClient  (lui/lui_cod_mlg.cpp:3031)
 
-int __cdecl LUI_CoD_LuaCall_IsCDLClient(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCDLClient(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,0);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3509,17 +3511,17 @@ int __cdecl LUI_CoD_LuaCall_IsCDLClient(lua_State *param_1)
 
 // 142471C70  LUI_CoD_LuaCall_SwapTeamOrder  (lui/lui_cod_mlg.cpp:3052)
 
-int __cdecl LUI_CoD_LuaCall_SwapTeamOrder(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SwapTeamOrder(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,0);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,0);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3545,36 +3547,36 @@ int __cdecl LUI_CoD_LuaCall_SwapTeamOrder(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_GetPlayerstateClientnum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_GetPlayerstateClientnum(lua_State *luaVM)
 
 {
   CoDCasterCameraType CVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  CgGlobalsMP *pCVar5;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  CgGlobalsMP *pCVar4;
   CgMLGCameraManager *this;
   
-  LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar5 = CgGlobalsMP::GetLocalClientGlobals(LVar3);
-  iVar4 = *(int *)((longlong)&pCVar5->_padding_ + 4);
-  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar5->_padding_);
-  CVar1 = CgMLGCameraManager::GetMLGCameraType(this,LVar3);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  iVar3 = *(int *)((longlong)&pCVar4->_padding_ + 4);
+  this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+  CVar1 = CgMLGCameraManager::GetMLGCameraType(this,localClientNum);
   if (CVar1 == AERIAL) {
-    bVar2 = CgMLGCameraManager::IsAerialCameraTethered(this,LVar3);
+    bVar2 = CgMLGCameraManager::IsAerialCameraTethered(this,localClientNum);
     if (bVar2) {
-      iVar4 = CgMLGCameraManager::GetFocusedPlayer(this,LVar3);
+      iVar3 = CgMLGCameraManager::GetFocusedPlayer(this,localClientNum);
     }
     else {
-      iVar4 = -1;
+      iVar3 = -1;
     }
   }
-  lua_pushnumber(param_1,(double)iVar4);
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 1) {
-    lua_gettop(param_1);
+  lua_pushnumber(luaVM,(double)iVar3);
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3600,42 +3602,42 @@ int __cdecl LUI_CoD_LuaCall_MLG_GetPlayerstateClientnum(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_SetAerialHeightLimits(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_SetAerialHeightLimits(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
-  float fVar4;
-  float fVar5;
+  float minHeight;
+  float maxHeight;
   
-  iVar1 = lua_isnumber(param_1,1);
-  if ((iVar1 == 0) || (iVar1 = lua_isnumber(param_1,2), iVar1 == 0)) {
+  iVar1 = lua_isnumber(luaVM,1);
+  if ((iVar1 == 0) || (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetAerialHeightLimits( <minHeight, maxHeight> )");
+    luaL_error(luaVM,"USAGE: MLG.SetAerialHeightLimits( <minHeight, maxHeight> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
-  if ((iVar1 != 0) && (iVar1 = lua_isnumber(param_1,2), iVar1 != 0)) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-    if ((CgMLGSpectator *)pCVar3->_padding_ != (CgMLGSpectator *)0x0) {
-      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
-      fVar4 = lui_tonumber32(param_1,1);
-      fVar5 = lui_tonumber32(param_1,2);
-      if (fVar4 <= fVar5) {
-        CgMLGCameraManager::SetAerialMaxHeight(this,fVar5);
-        CgMLGCameraManager::SetAerialMinHeight(this,fVar4);
+  iVar1 = lua_isnumber(luaVM,1);
+  if ((iVar1 != 0) && (iVar1 = lua_isnumber(luaVM,2), iVar1 != 0)) {
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    if ((CgMLGSpectator *)pCVar2->_padding_ != (CgMLGSpectator *)0x0) {
+      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
+      minHeight = lui_tonumber32(luaVM,1);
+      maxHeight = lui_tonumber32(luaVM,2);
+      if (minHeight <= maxHeight) {
+        CgMLGCameraManager::SetAerialMaxHeight(this,maxHeight);
+        CgMLGCameraManager::SetAerialMinHeight(this,minHeight);
       }
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -3659,26 +3661,26 @@ int __cdecl LUI_CoD_LuaCall_MLG_SetAerialHeightLimits(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_ClearAerialHeightLimits(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_ClearAerialHeightLimits(lua_State *luaVM)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  LVar1 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar1);
-  if ((CgMLGSpectator *)pCVar3->_padding_ != (CgMLGSpectator *)0x0) {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((CgMLGSpectator *)pCVar2->_padding_ != (CgMLGSpectator *)0x0) {
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
     CgMLGCameraManager::SetAerialMaxHeight(this,4000.0);
     CgMLGCameraManager::SetAerialMinHeight(this,0.0);
   }
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < 0) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3704,34 +3706,34 @@ int __cdecl LUI_CoD_LuaCall_MLG_ClearAerialHeightLimits(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_SetAerialEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_SetAerialEnabled(lua_State *luaVM)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  CgGlobalsMP *pCVar3;
+  LocalClientNum_t localClientNum;
+  CgGlobalsMP *pCVar2;
   CgMLGCameraManager *this;
   
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetAerialEnabled( <aerialCamEnabled> )");
+    luaL_error(luaVM,"USAGE: MLG.SetAerialEnabled( <aerialCamEnabled> )");
   }
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(luaVM,1);
   if (iVar1 == 1) {
-    LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-    pCVar3 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-    if ((CgMLGSpectator *)pCVar3->_padding_ != (CgMLGSpectator *)0x0) {
-      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
-      iVar1 = lua_toboolean(param_1,1);
+    localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    if ((CgMLGSpectator *)pCVar2->_padding_ != (CgMLGSpectator *)0x0) {
+      this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar2->_padding_);
+      iVar1 = lua_toboolean(luaVM,1);
       CgMLGCameraManager::SetAerialCameraEnabled(this,iVar1 != 0);
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3757,32 +3759,32 @@ int __cdecl LUI_CoD_LuaCall_MLG_SetAerialEnabled(lua_State *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_IsAerialEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_IsAerialEnabled(lua_State *luaVM)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  CgGlobalsMP *pCVar4;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  CgGlobalsMP *pCVar3;
   CgMLGCameraManager *this;
-  uint uVar5;
+  uint b;
   
-  LVar2 = LUI_CoD_GetCurrentValidLocalClient();
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(LVar2);
-  if ((CgMLGSpectator *)pCVar4->_padding_ == (CgMLGSpectator *)0x0) {
-    uVar5 = 0;
+  localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+  pCVar3 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((CgMLGSpectator *)pCVar3->_padding_ == (CgMLGSpectator *)0x0) {
+    b = 0;
   }
   else {
-    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar4->_padding_);
+    this = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)pCVar3->_padding_);
     bVar1 = CgMLGCameraManager::IsAerialCameraEnabled(this);
-    uVar5 = (uint)bVar1;
+    b = (uint)bVar1;
   }
-  lua_pushboolean(param_1,uVar5);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3792,7 +3794,7 @@ int __cdecl LUI_CoD_LuaCall_MLG_IsAerialEnabled(lua_State *param_1)
 
 // 14246FAD0  LUI_CoD_LuaCall_SetPauseResumeGameStatus  (lui/lui_cod_mlg.cpp:3208)
 
-int __cdecl LUI_CoD_LuaCall_SetPauseResumeGameStatus(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetPauseResumeGameStatus(lua_State *luaVM)
 
 {
   return 0;
@@ -3822,62 +3824,62 @@ int __cdecl LUI_CoD_LuaCall_SetPauseResumeGameStatus(lua_State *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_MLG_InitGlobalTints(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_MLG_InitGlobalTints(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  LocalClientNum_t LVar3;
-  ParticleManager *pPVar4;
-  longlong lVar5;
-  float fVar6;
+  LocalClientNum_t localClientNum;
+  ParticleManager *pPVar3;
+  longlong lVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
   undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
-  float fVar9;
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
   undefined1 auStack_b8 [32];
   __m128 local_98;
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_b8;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 != 0) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,1);
+      iVar2 = lua_isnumber(luaVM,1);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,2);
+        iVar2 = lua_isnumber(luaVM,2);
         if (iVar2 != 0) {
-          LVar3 = LUI_CoD_GetCurrentValidLocalClient();
-          fVar6 = lua_tonumber32(param_1,1);
-          fVar9 = 0.003921569;
-          lVar5 = (longlong)fVar6;
-          auVar10 = ZEXT464((uint)((float)((uint)((ulonglong)lVar5 >> 0x10) & 0xff) * 0.003921569));
-          auVar8 = ZEXT464((uint)((float)((uint)lVar5 & 0xff) * 0.003921569));
-          auVar7 = ZEXT464((uint)((float)((uint)((ulonglong)lVar5 >> 8) & 0xff) * 0.003921569));
-          fVar6 = lua_tonumber32(param_1,2);
-          lVar5 = (longlong)fVar6;
-          auVar11 = ZEXT464((uint)((float)((uint)((ulonglong)lVar5 >> 0x10) & 0xff) * fVar9));
-          auVar1 = vinsertps_avx(auVar10._0_16_,auVar7._0_16_,0x10);
-          auVar7 = ZEXT464((uint)((float)((uint)((ulonglong)lVar5 >> 8) & 0xff) * fVar9));
-          auVar1 = vinsertps_avx(auVar1,auVar8._0_16_,0x20);
+          localClientNum = LUI_CoD_GetCurrentValidLocalClient();
+          fVar5 = lua_tonumber32(luaVM,1);
+          fVar8 = 0.003921569;
+          lVar4 = (longlong)fVar5;
+          auVar9 = ZEXT464((uint)((float)((uint)((ulonglong)lVar4 >> 0x10) & 0xff) * 0.003921569));
+          auVar7 = ZEXT464((uint)((float)((uint)lVar4 & 0xff) * 0.003921569));
+          auVar6 = ZEXT464((uint)((float)((uint)((ulonglong)lVar4 >> 8) & 0xff) * 0.003921569));
+          fVar5 = lua_tonumber32(luaVM,2);
+          lVar4 = (longlong)fVar5;
+          auVar10 = ZEXT464((uint)((float)((uint)((ulonglong)lVar4 >> 0x10) & 0xff) * fVar8));
+          auVar1 = vinsertps_avx(auVar9._0_16_,auVar6._0_16_,0x10);
+          auVar6 = ZEXT464((uint)((float)((uint)((ulonglong)lVar4 >> 8) & 0xff) * fVar8));
+          auVar1 = vinsertps_avx(auVar1,auVar7._0_16_,0x20);
           local_98 = (__m128)vinsertps_avx(auVar1,ZEXT416(0x3f800000),0x30);
-          auVar8 = ZEXT464((uint)((float)((uint)lVar5 & 0xff) * fVar9));
-          pPVar4 = ParticleManager::GetParticleManager(LVar3);
-          ParticleManager::SetGlobalTint(pPVar4,'\x01',(float4 *)&local_98);
-          auVar1 = vinsertps_avx(auVar11._0_16_,auVar7._0_16_,0x10);
-          auVar1 = vinsertps_avx(auVar1,auVar8._0_16_,0x20);
+          auVar7 = ZEXT464((uint)((float)((uint)lVar4 & 0xff) * fVar8));
+          pPVar3 = ParticleManager::GetParticleManager(localClientNum);
+          ParticleManager::SetGlobalTint(pPVar3,'\x01',(float4 *)&local_98);
+          auVar1 = vinsertps_avx(auVar10._0_16_,auVar6._0_16_,0x10);
+          auVar1 = vinsertps_avx(auVar1,auVar7._0_16_,0x20);
           local_98 = (__m128)vinsertps_avx(auVar1,ZEXT416(0x3f800000),0x30);
-          pPVar4 = ParticleManager::GetParticleManager(LVar3);
-          ParticleManager::SetGlobalTint(pPVar4,'\x02',(float4 *)&local_98);
+          pPVar3 = ParticleManager::GetParticleManager(localClientNum);
+          ParticleManager::SetGlobalTint(pPVar3,'\x02',(float4 *)&local_98);
         }
       }
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -3885,22 +3887,22 @@ int __cdecl LUI_CoD_LuaCall_MLG_InitGlobalTints(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: MLG.InitGlobalTints( <friendlyColor>, <enemyColor>  )");
+  luaL_error(luaVM,"USAGE: MLG.InitGlobalTints( <friendlyColor>, <enemyColor>  )");
 }
 
 
 // 142472670  LUI_GameBattles_LaunchSonyAccountLinking  (lui/lui_cod_mlg.cpp:3289)
 
-int __cdecl LUI_GameBattles_LaunchSonyAccountLinking(lua_State *param_1)
+int __cdecl LUI_GameBattles_LaunchSonyAccountLinking(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3910,16 +3912,16 @@ int __cdecl LUI_GameBattles_LaunchSonyAccountLinking(lua_State *param_1)
 
 // 1424726C0  LUI_GameBattles_LaunchSonyTournamentList  (lui/lui_cod_mlg.cpp:3311)
 
-int __cdecl LUI_GameBattles_LaunchSonyTournamentList(lua_State *param_1)
+int __cdecl LUI_GameBattles_LaunchSonyTournamentList(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3929,35 +3931,35 @@ int __cdecl LUI_GameBattles_LaunchSonyTournamentList(lua_State *param_1)
 
 // 142472710  LUI_GameBattles_IsPlayerWhitelisted  (lui/lui_cod_mlg.cpp:3332)
 
-int __cdecl LUI_GameBattles_IsPlayerWhitelisted(lua_State *param_1)
+int __cdecl LUI_GameBattles_IsPlayerWhitelisted(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   XUID local_res10 [3];
   
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.IsPlayerWhitelisted( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.IsPlayerWhitelisted( <controller> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) {
-    uVar3 = 0;
+    b = 0;
   }
   else {
-    lua_tointeger(param_1,1);
+    lua_tointeger(luaVM,1);
     Live_GetXuid((int)local_res10);
     bVar1 = GameBattles_IsPlayerWhitelisted(local_res10);
-    uVar3 = (uint)bVar1;
+    b = (uint)bVar1;
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3967,18 +3969,18 @@ int __cdecl LUI_GameBattles_IsPlayerWhitelisted(lua_State *param_1)
 
 // 142472B80  LUI_GameBattles_GetNavigationDestination  (lui/lui_cod_mlg.cpp:3359)
 
-int __cdecl LUI_GameBattles_GetNavigationDestination(lua_State *param_1)
+int __cdecl LUI_GameBattles_GetNavigationDestination(lua_State *luaVM)
 
 {
   int iVar1;
   
   iVar1 = GameBattles_GetNavigationDestination();
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3988,16 +3990,16 @@ int __cdecl LUI_GameBattles_GetNavigationDestination(lua_State *param_1)
 
 // 142472BF0  LUI_GameBattles_OnNavigationComplete  (lui/lui_cod_mlg.cpp:3376)
 
-int __cdecl LUI_GameBattles_OnNavigationComplete(lua_State *param_1)
+int __cdecl LUI_GameBattles_OnNavigationComplete(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4007,26 +4009,26 @@ int __cdecl LUI_GameBattles_OnNavigationComplete(lua_State *param_1)
 
 // 1424727E0  LUI_COD_LuaCall_MLG_SetLocalCommitReady  (lui/lui_cod_mlg.cpp:3395)
 
-int __cdecl LUI_COD_LuaCall_MLG_SetLocalCommitReady(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_SetLocalCommitReady(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetLocalCommitReady( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.SetLocalCommitReady( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_SetLocalCommitReady(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4036,33 +4038,33 @@ int __cdecl LUI_COD_LuaCall_MLG_SetLocalCommitReady(lua_State *param_1)
 
 // 142472880  LUI_COD_LuaCall_MLG_GetLocalCommitReady  (lui/lui_cod_mlg.cpp:3416)
 
-int __cdecl LUI_COD_LuaCall_MLG_GetLocalCommitReady(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_GetLocalCommitReady(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.GetLocalCommitReady( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.GetLocalCommitReady( <controller> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
-    uVar3 = 0;
+    b = 0;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,1);
+    iVar2 = lui_tointeger32(luaVM,1);
     bVar1 = GameBattles_GetLocalCommitReady(iVar2);
-    uVar3 = (uint)bVar1;
+    b = (uint)bVar1;
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4072,26 +4074,26 @@ int __cdecl LUI_COD_LuaCall_MLG_GetLocalCommitReady(lua_State *param_1)
 
 // 142472940  LUI_COD_LuaCall_MLG_ClearLocalCommitReady  (lui/lui_cod_mlg.cpp:3440)
 
-int __cdecl LUI_COD_LuaCall_MLG_ClearLocalCommitReady(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_ClearLocalCommitReady(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.ClearLocalCommitReady( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.ClearLocalCommitReady( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_ClearLocalCommitReady(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4101,28 +4103,28 @@ int __cdecl LUI_COD_LuaCall_MLG_ClearLocalCommitReady(lua_State *param_1)
 
 // 1424729E0  LUI_COD_LuaCall_MLG_SetLocalInputType  (lui/lui_cod_mlg.cpp:3462)
 
-int __cdecl LUI_COD_LuaCall_MLG_SetLocalInputType(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_SetLocalInputType(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.SetLocalInputType( <controller>, <usingGamepad> )");
+    luaL_error(luaVM,"USAGE: MLG.SetLocalInputType( <controller>, <usingGamepad> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
-    iVar2 = lua_toboolean(param_1,2);
+    iVar1 = lui_tointeger32(luaVM,1);
+    iVar2 = lua_toboolean(luaVM,2);
     GameBattles_SetLocalIsUsingGamepad(iVar1,iVar2 != 0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4132,26 +4134,26 @@ int __cdecl LUI_COD_LuaCall_MLG_SetLocalInputType(lua_State *param_1)
 
 // 142472C40  LUI_COD_LuaCall_MLG_StartMatch  (lui/lui_cod_mlg.cpp:3485)
 
-int __cdecl LUI_COD_LuaCall_MLG_StartMatch(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_StartMatch(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.StartMatch( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.StartMatch( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_OnStartMatch(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4161,26 +4163,26 @@ int __cdecl LUI_COD_LuaCall_MLG_StartMatch(lua_State *param_1)
 
 // 142472CE0  LUI_COD_LuaCall_MLG_RefreshCurrentMatch  (lui/lui_cod_mlg.cpp:3506)
 
-int __cdecl LUI_COD_LuaCall_MLG_RefreshCurrentMatch(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_RefreshCurrentMatch(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.RefreshCurrentMatch( <controller> )");
+    luaL_error(luaVM,"USAGE: MLG.RefreshCurrentMatch( <controller> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     GameBattles_GetCurrentMatchSchedule(iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4190,30 +4192,30 @@ int __cdecl LUI_COD_LuaCall_MLG_RefreshCurrentMatch(lua_State *param_1)
 
 // 142472E60  LUI_COD_LuaCall_MLG_TraceState  (lui/lui_cod_mlg.cpp:3528)
 
-int __cdecl LUI_COD_LuaCall_MLG_TraceState(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_MLG_TraceState(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *hint;
+  char *data;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: MLG.TraceState( <controller>, <desc>, <data> )");
+    luaL_error(luaVM,"USAGE: MLG.TraceState( <controller>, <desc>, <data> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 != 0) {
-    iVar1 = lui_tointeger32(param_1,1);
-    pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-    pcVar3 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-    GameBattles_TraceState(iVar1,pcVar2,pcVar3);
+    iVar1 = lui_tointeger32(luaVM,1);
+    hint = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+    data = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+    GameBattles_TraceState(iVar1,hint,data);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

@@ -2,10 +2,10 @@
 
 // 1438AC724  GetWinRTExceptionInfo  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/init.cpp:59)
 
-_WinRTExceptionInfo * __cdecl Platform::GetWinRTExceptionInfo(void *param_1)
+_WinRTExceptionInfo * __cdecl Platform::GetWinRTExceptionInfo(void *exceptionPtr)
 
 {
-  return *(_WinRTExceptionInfo **)((longlong)param_1 + -8);
+  return *(_WinRTExceptionInfo **)((longlong)exceptionPtr + -8);
 }
 
 
@@ -87,7 +87,7 @@ void __cdecl Platform::Details::_dynamic_initializer_for__module___(void)
 
 // 1438AC778  IsServerNameEqual  (<external>/agent/_work/3/s/src/externalapis/windows/10/sdk/inc/wrl/module.h:93)
 
-bool __cdecl Microsoft::WRL::Details::IsServerNameEqual(CreatorMap *param_1,wchar_t *param_2)
+bool __cdecl Microsoft::WRL::Details::IsServerNameEqual(CreatorMap *entry,wchar_t *serverName)
 
 {
   wchar_t wVar1;
@@ -95,14 +95,14 @@ bool __cdecl Microsoft::WRL::Details::IsServerNameEqual(CreatorMap *param_1,wcha
   wchar_t *pwVar3;
   longlong lVar4;
   
-  if (param_2 == (wchar_t *)0x0) {
+  if (serverName == (wchar_t *)0x0) {
     return true;
   }
-  pwVar3 = param_1->serverName;
+  pwVar3 = entry->serverName;
   if (pwVar3 == (wchar_t *)0x0) {
     return false;
   }
-  lVar4 = (longlong)param_2 - (longlong)pwVar3;
+  lVar4 = (longlong)serverName - (longlong)pwVar3;
   do {
     wVar1 = *pwVar3;
     wVar2 = *(wchar_t *)((longlong)pwVar3 + lVar4);
@@ -115,14 +115,14 @@ bool __cdecl Microsoft::WRL::Details::IsServerNameEqual(CreatorMap *param_1,wcha
 
 // 1438ACA40  __abi_ThrowIfFailed  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/vccorlib.h:97)
 
-void __cdecl __abi_ThrowIfFailed(long param_1)
+void __cdecl __abi_ThrowIfFailed(long __hrArg)
 
 {
-  if (-1 < param_1) {
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(param_1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -152,7 +152,7 @@ int __cdecl Platform::Details::Initialize(void)
 // 1438AC838  TerminateMap  (<external>/agent/_work/3/s/src/externalapis/windows/10/sdk/inc/wrl/module.h:108)
 
 bool __cdecl
-Microsoft::WRL::Details::TerminateMap(ModuleBase *param_1,wchar_t *param_2,bool param_3)
+Microsoft::WRL::Details::TerminateMap(ModuleBase *module,wchar_t *serverName,bool forceTerminate)
 
 {
   short sVar1;
@@ -178,12 +178,12 @@ LAB_1438ac885:
       return extraout_EAX_00 == 0;
     }
   } while (*plVar4 == 0);
-  if (param_2 != (wchar_t *)0x0) goto code_r0x0001438ac89c;
+  if (serverName != (wchar_t *)0x0) goto code_r0x0001438ac89c;
   goto LAB_1438ac8cb;
 code_r0x0001438ac89c:
   psVar3 = *(short **)(*plVar4 + 0x20);
   if (psVar3 != (short *)0x0) {
-    lVar5 = (longlong)param_2 - (longlong)psVar3;
+    lVar5 = (longlong)serverName - (longlong)psVar3;
     do {
       sVar1 = *psVar3;
       sVar2 = *(short *)((longlong)psVar3 + lVar5);
@@ -193,7 +193,7 @@ code_r0x0001438ac89c:
     if (sVar1 == sVar2) {
 LAB_1438ac8cb:
       _guard_dispatch_icall_nop();
-      if ((extraout_EAX != 0) && (!param_3)) {
+      if ((extraout_EAX != 0) && (!forceTerminate)) {
         return false;
       }
       if (**(longlong **)(*plVar4 + 0x18) != 0) {
@@ -233,12 +233,12 @@ void __cdecl Platform::Details::Cleanup(void)
 
 // 1438AC7FC  ReportUnhandledError  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/init.cpp:133)
 
-void __cdecl Platform::Details::ReportUnhandledError(Exception *param_1)
+void __cdecl Platform::Details::ReportUnhandledError(Exception *ex)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1[-1].__abi_disposed;
+  lVar1 = *(longlong *)&ex[-1].__abi_disposed;
   if (*(longlong *)(lVar1 + 0x28) != 0) {
     RoReportUnhandledError();
     SetRestrictedErrorInfo(*(undefined8 *)(lVar1 + 0x28));
@@ -355,10 +355,10 @@ Microsoft::WRL::Wrappers::Details::
 SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits>::
 SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits>
           (SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits> *this,
-          _RTL_SRWLOCK *param_1)
+          _RTL_SRWLOCK *sync)
 
 {
-  this->sync_ = param_1;
+  this->sync_ = sync;
   return this;
 }
 
@@ -382,25 +382,24 @@ SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits>::Inter
 // 1438AC7B8  LockExclusive  (<external>/agent/_work/3/s/src/externalapis/windows/10/sdk/inc/wrl/wrappers/corewrappers.h:618)
 
 SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits> __cdecl
-Microsoft::WRL::Wrappers::SRWLock::LockExclusive(_RTL_SRWLOCK *param_1)
+Microsoft::WRL::Wrappers::SRWLock::LockExclusive(_RTL_SRWLOCK *lock)
 
 {
   PSRWLOCK in_RDX;
   
   AcquireSRWLockExclusive(in_RDX);
-  param_1->Ptr = in_RDX;
-  return (SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits>)param_1;
+  lock->Ptr = in_RDX;
+  return (SyncLockT<Microsoft::WRL::Wrappers::HandleTraits::SRWLockExclusiveTraits>)lock;
 }
 
 
 // 1438AC368  operator!=<IRestrictedErrorInfo>  (<external>/agent/_work/3/s/src/externalapis/windows/10/sdk/inc/wrl/client.h:771)
 
 bool __cdecl
-Microsoft::WRL::operator!=<IRestrictedErrorInfo>
-          (ComPtr<IRestrictedErrorInfo> *param_1,void *param_2)
+Microsoft::WRL::operator!=<IRestrictedErrorInfo>(ComPtr<IRestrictedErrorInfo> *a,void *__formal)
 
 {
-  return param_1->ptr_ != (IRestrictedErrorInfo *)0x0;
+  return a->ptr_ != (IRestrictedErrorInfo *)0x0;
 }
 
 
@@ -509,8 +508,8 @@ Microsoft::WRL::Module<1,Platform::Details::InProcModule>::DecrementObjectCount
 
 undefined4 __thiscall
 Microsoft::WRL::Module<1,Platform::Details::InProcModule>::RegisterWinRTObject
-          (Module<1,Platform::Details::InProcModule> *this,wchar_t *param_1,wchar_t **param_2,
-          <unnamed_type_RO_REGISTRATION_COOKIE> **param_3,uint param_4)
+          (Module<1,Platform::Details::InProcModule> *this,wchar_t *__formal,wchar_t **__formal_2,
+          <unnamed_type_RO_REGISTRATION_COOKIE> **__formal_3,uint __formal_4)
 
 {
   return 0x80004001;
@@ -521,8 +520,8 @@ Microsoft::WRL::Module<1,Platform::Details::InProcModule>::RegisterWinRTObject
 
 undefined4 __thiscall
 Microsoft::WRL::Module<1,Platform::Details::InProcModule>::UnregisterWinRTObject
-          (Module<1,Platform::Details::InProcModule> *this,wchar_t *param_1,
-          <unnamed_type_RO_REGISTRATION_COOKIE> *param_2)
+          (Module<1,Platform::Details::InProcModule> *this,wchar_t *__formal,
+          <unnamed_type_RO_REGISTRATION_COOKIE> *__formal_2)
 
 {
   return 0x80004001;
@@ -533,8 +532,8 @@ Microsoft::WRL::Module<1,Platform::Details::InProcModule>::UnregisterWinRTObject
 
 undefined4 __thiscall
 Microsoft::WRL::Module<1,Platform::Details::InProcModule>::RegisterCOMObject
-          (Module<1,Platform::Details::InProcModule> *this,wchar_t *param_1,_GUID *param_2,
-          IClassFactory **param_3,ulong *param_4,uint param_5)
+          (Module<1,Platform::Details::InProcModule> *this,wchar_t *__formal,_GUID *__formal_2,
+          IClassFactory **__formal_3,ulong *__formal_4,uint __formal_5)
 
 {
   return 0x80004001;
@@ -545,8 +544,8 @@ Microsoft::WRL::Module<1,Platform::Details::InProcModule>::RegisterCOMObject
 
 undefined4 __thiscall
 Microsoft::WRL::Module<1,Platform::Details::InProcModule>::UnregisterCOMObject
-          (Module<1,Platform::Details::InProcModule> *this,wchar_t *param_1,ulong *param_2,
-          uint param_3)
+          (Module<1,Platform::Details::InProcModule> *this,wchar_t *__formal,ulong *__formal_2,
+          uint __formal_3)
 
 {
   return 0x80004001;
@@ -557,21 +556,21 @@ Microsoft::WRL::Module<1,Platform::Details::InProcModule>::UnregisterCOMObject
 
 Guid * __thiscall
 Platform::Guid::Guid
-          (Guid *this,uint param_1,ushort param_2,ushort param_3,uchar param_4,uchar param_5,
-          uchar param_6,uchar param_7,uchar param_8,uchar param_9,uchar param_10,uchar param_11)
+          (Guid *this,uint __aArg,ushort __bArg,ushort __cArg,uchar __dArg,uchar __eArg,uchar __fArg
+          ,uchar __gArg,uchar __hArg,uchar __iArg,uchar __jArg,uchar __kArg)
 
 {
-  this->__d = param_4;
-  this->__e = param_5;
-  this->__f = param_6;
-  this->__g = param_7;
-  this->__h = param_8;
-  this->__i = param_9;
-  this->__j = param_10;
-  this->__k = param_11;
-  this->__a = param_1;
-  this->__b = param_2;
-  this->__c = param_3;
+  this->__d = __dArg;
+  this->__e = __eArg;
+  this->__f = __fArg;
+  this->__g = __gArg;
+  this->__h = __hArg;
+  this->__i = __iArg;
+  this->__j = __jArg;
+  this->__k = __kArg;
+  this->__a = __aArg;
+  this->__b = __bArg;
+  this->__c = __cArg;
   return this;
 }
 

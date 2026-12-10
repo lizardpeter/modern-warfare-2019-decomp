@@ -2,23 +2,24 @@
 
 // 14372FF10  bdStrGetToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.cpp:17)
 
-ulong64 __cdecl bdStrGetToken(char *param_1,char *param_2,char *param_3,uint param_4,char **param_5)
+ulong64 __cdecl
+bdStrGetToken(char *str,char *delimiters,char *tokenBuffer,uint tokenBufferSize,char **end)
 
 {
   size_t sVar1;
   size_t sVar2;
-  ulonglong uVar3;
+  ulonglong size;
   
-  if (param_1 != (char *)0x0) {
-    sVar1 = strspn(param_1,param_2);
-    sVar2 = strcspn(param_1 + sVar1,param_2);
-    uVar3 = sVar2 + 1;
-    if ((ulonglong)param_4 <= sVar2 + 1) {
-      uVar3 = (ulonglong)param_4;
+  if (str != (char *)0x0) {
+    sVar1 = strspn(str,delimiters);
+    sVar2 = strcspn(str + sVar1,delimiters);
+    size = sVar2 + 1;
+    if ((ulonglong)tokenBufferSize <= sVar2 + 1) {
+      size = (ulonglong)tokenBufferSize;
     }
-    bdStrlcpy(param_3,param_1 + sVar1,uVar3);
-    if (param_5 != (char **)0x0) {
-      *param_5 = param_1 + sVar1 + sVar2;
+    bdStrlcpy(tokenBuffer,str + sVar1,size);
+    if (end != (char **)0x0) {
+      *end = str + sVar1 + sVar2;
     }
     return sVar2;
   }
@@ -29,46 +30,46 @@ ulong64 __cdecl bdStrGetToken(char *param_1,char *param_2,char *param_3,uint par
 // 14372FFD0  bdStrnGetToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.cpp:48)
 
 ulong64 __cdecl
-bdStrnGetToken(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4,char *param_5,
-              uint param_6,char **param_7)
+bdStrnGetToken(char *str,ulong64 countStr,char *delimiters,ulong64 countDelimiters,char *tokenBuffer
+              ,uint tokenBufferSize,char **end)
 
 {
   void *pvVar1;
   ulong64 uVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint line;
+  char *format;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdStrnGetToken",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.cpp"
                  ,"bdStrnGetToken",0x3c,"str is null");
   }
   else {
-    pvVar1 = memchr(param_1,0,param_2);
-    uVar2 = param_2;
+    pvVar1 = memchr(str,0,countStr);
+    uVar2 = countStr;
     if (pvVar1 != (void *)0x0) {
-      uVar2 = (longlong)pvVar1 - (longlong)param_1;
+      uVar2 = (longlong)pvVar1 - (longlong)str;
     }
-    if (param_2 < uVar2 + 1) {
-      pcVar4 = "No null terminator found in str within %llu characters";
-      uVar3 = 0x36;
+    if (countStr < uVar2 + 1) {
+      format = "No null terminator found in str within %llu characters";
+      line = 0x36;
     }
     else {
-      pvVar1 = memchr(param_3,0,param_4);
-      uVar2 = param_4;
+      pvVar1 = memchr(delimiters,0,countDelimiters);
+      uVar2 = countDelimiters;
       if (pvVar1 != (void *)0x0) {
-        uVar2 = (longlong)pvVar1 - (longlong)param_3;
+        uVar2 = (longlong)pvVar1 - (longlong)delimiters;
       }
-      if (uVar2 + 1 <= param_4) {
-        uVar2 = bdStrGetToken(param_1,param_3,param_5,param_6,param_7);
+      if (uVar2 + 1 <= countDelimiters) {
+        uVar2 = bdStrGetToken(str,delimiters,tokenBuffer,tokenBufferSize,end);
         return uVar2;
       }
-      pcVar4 = "No null terminator found in delimiters within %llu characters";
-      uVar3 = 0x43;
+      format = "No null terminator found in delimiters within %llu characters";
+      line = 0x43;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdStrnGetToken",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.cpp"
-                 ,"bdStrnGetToken",uVar3,pcVar4);
+                 ,"bdStrnGetToken",line,format);
   }
   return 0;
 }
@@ -79,7 +80,7 @@ bdStrnGetToken(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4,char 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl bdDelimSubstr(char *param_1,char *param_2,char *param_3)
+bool __cdecl bdDelimSubstr(char *str,char *substr,char *delimiters)
 
 {
   char *pcVar1;
@@ -114,10 +115,10 @@ bool __cdecl bdDelimSubstr(char *param_1,char *param_2,char *param_3)
     local_60 = 0;
     local_58 = 0;
     local_50 = 0;
-    if (param_2 != (char *)0x0) {
-      sVar3 = strspn(param_2,param_3);
-      pcVar1 = param_2 + sVar3;
-      sVar4 = strcspn(pcVar1,param_3);
+    if (substr != (char *)0x0) {
+      sVar3 = strspn(substr,delimiters);
+      pcVar1 = substr + sVar3;
+      sVar4 = strcspn(pcVar1,delimiters);
       uVar7 = 0x40;
       if (sVar4 + 1 < 0x40) {
         uVar7 = sVar4 + 1;
@@ -136,7 +137,7 @@ bool __cdecl bdDelimSubstr(char *param_1,char *param_2,char *param_3)
         memcpy(&local_88,pcVar1,uVar6);
         *(undefined1 *)((longlong)&local_88 + uVar6) = 0;
       }
-      param_2 = param_2 + sVar3 + sVar4;
+      substr = substr + sVar3 + sVar4;
     }
     if (sVar4 - 1 < 0x3f) {
       local_c8[0] = '\0';
@@ -203,10 +204,10 @@ bool __cdecl bdDelimSubstr(char *param_1,char *param_2,char *param_3)
       local_c8[0x3d] = '\0';
       local_c8[0x3e] = '\0';
       local_c8[0x3f] = '\0';
-      if (param_1 != (char *)0x0) {
-        sVar3 = strspn(param_1,param_3);
-        pcVar1 = param_1 + sVar3;
-        sVar5 = strcspn(pcVar1,param_3);
+      if (str != (char *)0x0) {
+        sVar3 = strspn(str,delimiters);
+        pcVar1 = str + sVar3;
+        sVar5 = strcspn(pcVar1,delimiters);
         uVar7 = 0x40;
         if (sVar5 + 1 < 0x40) {
           uVar7 = sVar5 + 1;
@@ -225,7 +226,7 @@ bool __cdecl bdDelimSubstr(char *param_1,char *param_2,char *param_3)
           memcpy(local_c8,pcVar1,uVar6);
           local_c8[uVar6] = '\0';
         }
-        param_1 = param_1 + sVar3 + sVar5;
+        str = str + sVar3 + sVar5;
         if (0x3f < sVar5) goto LAB_14372fc8b;
       }
       iVar2 = _stricmp((char *)&local_88,local_c8);
@@ -242,52 +243,52 @@ LAB_14372fc8b:
 // 14372FD80  bdDelimnSubstr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.cpp:119)
 
 bool __cdecl
-bdDelimnSubstr(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4,char *param_5,
-              ulong64 param_6)
+bdDelimnSubstr(char *str,ulong64 countStr,char *substr,ulong64 countSubstr,char *delimiters,
+              ulong64 countDelimiters)
 
 {
   bool bVar1;
   void *pvVar2;
   ulong64 uVar3;
-  uint uVar4;
-  char *pcVar5;
+  uint line;
+  char *format;
   
-  pvVar2 = memchr(param_1,0,param_2);
-  uVar3 = param_2;
+  pvVar2 = memchr(str,0,countStr);
+  uVar3 = countStr;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (longlong)pvVar2 - (longlong)param_1;
+    uVar3 = (longlong)pvVar2 - (longlong)str;
   }
-  if (param_2 < uVar3 + 1) {
-    pcVar5 = "No null terminator found in str within %llu characters";
-    uVar4 = 0x7b;
+  if (countStr < uVar3 + 1) {
+    format = "No null terminator found in str within %llu characters";
+    line = 0x7b;
   }
   else {
-    pvVar2 = memchr(param_3,0,param_4);
-    uVar3 = param_4;
+    pvVar2 = memchr(substr,0,countSubstr);
+    uVar3 = countSubstr;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (longlong)pvVar2 - (longlong)param_3;
+      uVar3 = (longlong)pvVar2 - (longlong)substr;
     }
-    if (param_4 < uVar3 + 1) {
-      pcVar5 = "No null terminator found in substr within %llu characters";
-      uVar4 = 0x82;
+    if (countSubstr < uVar3 + 1) {
+      format = "No null terminator found in substr within %llu characters";
+      line = 0x82;
     }
     else {
-      pvVar2 = memchr(param_5,0,param_6);
-      uVar3 = param_6;
+      pvVar2 = memchr(delimiters,0,countDelimiters);
+      uVar3 = countDelimiters;
       if (pvVar2 != (void *)0x0) {
-        uVar3 = (longlong)pvVar2 - (longlong)param_5;
+        uVar3 = (longlong)pvVar2 - (longlong)delimiters;
       }
-      if (uVar3 + 1 <= param_6) {
-        bVar1 = bdDelimSubstr(param_1,param_3,param_5);
+      if (uVar3 + 1 <= countDelimiters) {
+        bVar1 = bdDelimSubstr(str,substr,delimiters);
         return bVar1;
       }
-      pcVar5 = "No null terminator found in delimiters within %llu characters";
-      uVar4 = 0x89;
+      format = "No null terminator found in delimiters within %llu characters";
+      line = 0x89;
     }
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdDelimnSubstr",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.cpp"
-               ,"bdDelimnSubstr",uVar4,pcVar5);
+               ,"bdDelimnSubstr",line,format);
   return false;
 }
 

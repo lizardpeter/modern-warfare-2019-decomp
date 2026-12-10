@@ -20,7 +20,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,DDLContext *param_3)
+bool __cdecl
+DLog_Serialize_DDLValue(DLogReadContext *context,DDLState *state,DDLContext *ddlContext)
 
 {
   bool bVar1;
@@ -47,26 +48,26 @@ bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,
   local_158._8_4_ = -1;
   local_158._0_8_ = ((ulonglong)local_158._0_8_ >> 8 & 0xffffff) << 8;
   auStack_148 = (undefined1  [16])0x0;
-  bVar1 = DLog_GetNextCmd(param_1,&local_138);
+  bVar1 = DLog_GetNextCmd(context,&local_138);
   if (!bVar1) {
     return false;
   }
   if (local_138.type == DLOG_CMD_ROW_ARRAY) {
-    bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+    bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
     if (!bVar1) {
       do {
-        bVar1 = DLog_Serialize_DDLValue(param_1,param_2,param_3);
+        bVar1 = DLog_Serialize_DDLValue(context,state,ddlContext);
         if (!bVar1) {
           return false;
         }
-        bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+        bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
       } while (!bVar1);
       return true;
     }
   }
   else {
     if (local_138.type == DLOG_CMD_ROW) {
-      bVar1 = DDL_MoveToName(param_2,(DDLState *)local_158,local_138.field1_0x8.event.name);
+      bVar1 = DDL_MoveToName(state,(DDLState *)local_158,local_138.field1_0x8.event.name);
       if (!bVar1) {
         return false;
       }
@@ -85,14 +86,14 @@ bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,
         local_158._8_4_ = local_110._8_4_;
         auStack_148 = auStack_100;
       }
-      bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+      bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
       if (!bVar1) {
         do {
-          bVar1 = DLog_Serialize_DDLValue(param_1,(DDLState *)local_158,param_3);
+          bVar1 = DLog_Serialize_DDLValue(context,(DDLState *)local_158,ddlContext);
           if (!bVar1) {
             return false;
           }
-          bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+          bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
         } while (!bVar1);
         return true;
       }
@@ -110,7 +111,7 @@ bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,
         pcVar7 = pcVar7 + 1;
         local_c8[0] = *pcVar7;
       }
-      bVar1 = DDL_MoveToName(param_2,(DDLState *)local_158,local_c8);
+      bVar1 = DDL_MoveToName(state,(DDLState *)local_158,local_c8);
       if (!bVar1) {
         return false;
       }
@@ -137,12 +138,12 @@ bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,
           case 3:
             goto switchD_1409a4dd7_caseD_3;
           case 4:
-            bVar1 = DDL_SetBool((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetBool((DDLState *)local_158,ddlContext,
                                 *(uchar *)(uVar5 + (longlong)local_138.field1_0x8.column.field4_0x18
                                           ) != '\0');
             break;
           case 5:
-            bVar1 = DDL_SetFloat((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetFloat((DDLState *)local_158,ddlContext,
                                  *(float *)((longlong)local_138.field1_0x8.column.field4_0x18 +
                                            uVar5 * 4));
             break;
@@ -151,45 +152,45 @@ bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,
             iVar2 = 0x9d;
             goto LAB_1409a5046;
           case 7:
-            bVar1 = DDL_SetInt((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetInt((DDLState *)local_158,ddlContext,
                                (int)(char)*(uchar *)(uVar5 + (longlong)
                                                              local_138.field1_0x8.column.field4_0x18
                                                     ));
             break;
           case 8:
-            bVar1 = DDL_SetInt((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetInt((DDLState *)local_158,ddlContext,
                                (int)*(short *)((longlong)local_138.field1_0x8.column.field4_0x18 +
                                               uVar5 * 2));
             break;
           case 9:
-            bVar1 = DDL_SetInt((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetInt((DDLState *)local_158,ddlContext,
                                *(int *)((longlong)local_138.field1_0x8.column.field4_0x18 +
                                        uVar5 * 4));
             break;
           case 10:
           case 0xe:
-            bVar1 = DDL_SetUInt64((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetUInt64((DDLState *)local_158,ddlContext,
                                   *(ulong64 *)
                                    ((longlong)local_138.field1_0x8.column.field4_0x18 + uVar5 * 8));
             break;
           case 0xb:
-            bVar1 = DDL_SetUInt((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetUInt((DDLState *)local_158,ddlContext,
                                 (uint)*(byte *)(uVar5 + (longlong)
                                                         local_138.field1_0x8.column.field4_0x18));
             break;
           case 0xc:
-            bVar1 = DDL_SetUInt((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetUInt((DDLState *)local_158,ddlContext,
                                 (uint)*(ushort *)
                                        ((longlong)local_138.field1_0x8.column.field4_0x18 +
                                        uVar5 * 2));
             break;
           case 0xd:
-            bVar1 = DDL_SetUInt((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetUInt((DDLState *)local_158,ddlContext,
                                 *(uint *)((longlong)local_138.field1_0x8.column.field4_0x18 +
                                          uVar5 * 4));
             break;
           case 0xf:
-            bVar1 = DDL_SetString((DDLState *)local_158,param_3,
+            bVar1 = DDL_SetString((DDLState *)local_158,ddlContext,
                                   (char *)local_138.field1_0x8.column.field4_0x18);
             if (!bVar1) {
               return false;
@@ -218,8 +219,8 @@ bool __cdecl DLog_Serialize_DDLValue(DLogReadContext *param_1,DDLState *param_2,
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
                                  0xdb,ASSERT_TYPE_SANITY,"( bytesState.offset % 8 == 0 )","%s");
             }
-            bVar1 = DDL_SetBytes(param_3,(int)(((int)local_110._4_4_ >> 0x1f & 7U) + local_110._4_4_
-                                              ) >> 3,
+            bVar1 = DDL_SetBytes(ddlContext,
+                                 (int)(((int)local_110._4_4_ >> 0x1f & 7U) + local_110._4_4_) >> 3,
                                  (uchar *)((longlong)local_138.field1_0x8.column.field4_0x18 + 4),
                                  *(int *)local_138.field1_0x8.column.field4_0x18);
             break;
@@ -247,7 +248,7 @@ switchD_1409a4dd7_caseD_3:
 
 // 1409A4540  BB_Copy  (blackbox/blackbox_data.h:60)
 
-void __cdecl BB_Copy(bb_msg_t *param_1,void *param_2,ulong64 param_3)
+void __cdecl BB_Copy(bb_msg_t *msg,void *_data,ulong64 len)
 
 {
   ulonglong uVar1;
@@ -255,28 +256,28 @@ void __cdecl BB_Copy(bb_msg_t *param_1,void *param_2,ulong64 param_3)
   int iVar3;
   uint uVar4;
   
-  if (param_1->pppHashTable == (uchar *)0x0) {
-    if ((param_1->overflow == false) &&
-       (uVar1 = param_1->cursize, uVar1 + param_3 <= (ulonglong)(longlong)param_1->maxsize)) {
+  if (msg->pppHashTable == (uchar *)0x0) {
+    if ((msg->overflow == false) &&
+       (uVar1 = msg->cursize, uVar1 + len <= (ulonglong)(longlong)msg->maxsize)) {
       if (0xffffffff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       iVar3 = 0;
-      if (param_3 != 0) {
-        puVar2 = param_1->data;
+      if (len != 0) {
+        puVar2 = msg->data;
         do {
           uVar4 = (int)uVar1 + iVar3;
           iVar3 = iVar3 + 1;
-          puVar2[uVar4] = *(uchar *)param_2;
-          param_2 = (void *)((longlong)param_2 + 1);
-        } while ((ulonglong)(longlong)iVar3 < param_3);
+          puVar2[uVar4] = *(uchar *)_data;
+          _data = (void *)((longlong)_data + 1);
+        } while ((ulonglong)(longlong)iVar3 < len);
       }
-      param_1->cursize = param_1->cursize + param_3;
+      msg->cursize = msg->cursize + len;
     }
     else {
-      param_1->overflow = true;
+      msg->overflow = true;
     }
   }
   return;
@@ -288,11 +289,11 @@ void __cdecl BB_Copy(bb_msg_t *param_1,void *param_2,ulong64 param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BB_WriteVarUInt32(bb_msg_t *param_1,uint param_2)
+void __cdecl BB_WriteVarUInt32(bb_msg_t *msg,uint c)
 
 {
-  ulong64 uVar1;
-  uint uVar2;
+  ulong64 len;
+  uint uVar1;
   undefined1 auStack_38 [32];
   byte local_18;
   byte local_17;
@@ -302,41 +303,41 @@ void __cdecl BB_WriteVarUInt32(bb_msg_t *param_1,uint param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_38;
-  uVar2 = LZCOUNT(param_2);
-  if (uVar2 < 0x19) {
-    local_18 = (byte)param_2 | 0x80;
-    local_17 = (byte)(param_2 >> 7);
-    if (uVar2 < 0x12) {
+  uVar1 = LZCOUNT(c);
+  if (uVar1 < 0x19) {
+    local_18 = (byte)c | 0x80;
+    local_17 = (byte)(c >> 7);
+    if (uVar1 < 0x12) {
       local_17 = local_17 | 0x80;
-      local_16 = (byte)(param_2 >> 0xe);
-      if (uVar2 < 0xb) {
+      local_16 = (byte)(c >> 0xe);
+      if (uVar1 < 0xb) {
         local_16 = local_16 | 0x80;
-        local_15 = (byte)(param_2 >> 0x15);
-        if (uVar2 < 4) {
+        local_15 = (byte)(c >> 0x15);
+        if (uVar1 < 4) {
           local_15 = local_15 | 0x80;
-          uVar1 = 5;
-          local_14 = (byte)(param_2 >> 0x1c);
+          len = 5;
+          local_14 = (byte)(c >> 0x1c);
         }
         else {
           local_15 = local_15 & 0x7f;
-          uVar1 = 4;
+          len = 4;
         }
       }
       else {
         local_16 = local_16 & 0x7f;
-        uVar1 = 3;
+        len = 3;
       }
     }
     else {
       local_17 = local_17 & 0x7f;
-      uVar1 = 2;
+      len = 2;
     }
   }
   else {
-    local_18 = (byte)param_2 & 0x7f;
-    uVar1 = 1;
+    local_18 = (byte)c & 0x7f;
+    len = 1;
   }
-  BB_Copy(param_1,&local_18,uVar1);
+  BB_Copy(msg,&local_18,len);
   return;
 }
 
@@ -346,12 +347,12 @@ void __cdecl BB_WriteVarUInt32(bb_msg_t *param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BB_WriteVarUInt64(bb_msg_t *param_1,ulong64 param_2)
+void __cdecl BB_WriteVarUInt64(bb_msg_t *msg,ulong64 c)
 
 {
   uint uVar1;
-  ulong64 uVar2;
-  byte bVar3;
+  ulong64 len;
+  byte bVar2;
   undefined1 auStack_58 [32];
   byte local_38;
   byte local_37;
@@ -366,86 +367,85 @@ void __cdecl BB_WriteVarUInt64(bb_msg_t *param_1,ulong64 param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  if ((param_1->overflow == false) &&
-     (param_1->cursize + 10 <= (ulonglong)(longlong)param_1->maxsize)) {
-    uVar1 = (uint)LZCOUNT(param_2);
+  if ((msg->overflow == false) && (msg->cursize + 10 <= (ulonglong)(longlong)msg->maxsize)) {
+    uVar1 = (uint)LZCOUNT(c);
     if (uVar1 < 0x39) {
-      local_38 = (byte)param_2 | 0x80;
-      local_37 = (byte)(param_2 >> 7);
+      local_38 = (byte)c | 0x80;
+      local_37 = (byte)(c >> 7);
       if (uVar1 < 0x32) {
         local_37 = local_37 | 0x80;
-        local_36 = (byte)(param_2 >> 0xe);
+        local_36 = (byte)(c >> 0xe);
         if (uVar1 < 0x2b) {
           local_36 = local_36 | 0x80;
-          local_35 = (byte)(param_2 >> 0x15);
+          local_35 = (byte)(c >> 0x15);
           if (uVar1 < 0x24) {
             local_35 = local_35 | 0x80;
-            local_34 = (byte)(param_2 >> 0x1c);
+            local_34 = (byte)(c >> 0x1c);
             if (uVar1 < 0x1d) {
               local_34 = local_34 | 0x80;
-              local_33 = (byte)(param_2 >> 0x23);
+              local_33 = (byte)(c >> 0x23);
               if (uVar1 < 0x16) {
                 local_33 = local_33 | 0x80;
-                local_32 = (byte)(param_2 >> 0x2a);
+                local_32 = (byte)(c >> 0x2a);
                 if (uVar1 < 0xf) {
                   local_32 = local_32 | 0x80;
-                  local_31 = (byte)(param_2 >> 0x31);
+                  local_31 = (byte)(c >> 0x31);
                   if (uVar1 < 8) {
                     local_31 = local_31 | 0x80;
-                    bVar3 = (byte)(param_2 >> 0x38);
+                    bVar2 = (byte)(c >> 0x38);
                     if (uVar1 == 0) {
-                      local_30 = bVar3 | 0x80;
-                      uVar2 = 10;
-                      local_2f = bVar3 >> 7;
+                      local_30 = bVar2 | 0x80;
+                      len = 10;
+                      local_2f = bVar2 >> 7;
                     }
                     else {
-                      local_30 = bVar3 & 0x7f;
-                      uVar2 = 9;
+                      local_30 = bVar2 & 0x7f;
+                      len = 9;
                     }
-                    BB_Copy(param_1,&local_38,uVar2);
+                    BB_Copy(msg,&local_38,len);
                   }
                   else {
                     local_31 = local_31 & 0x7f;
-                    BB_Copy(param_1,&local_38,8);
+                    BB_Copy(msg,&local_38,8);
                   }
                 }
                 else {
                   local_32 = local_32 & 0x7f;
-                  BB_Copy(param_1,&local_38,7);
+                  BB_Copy(msg,&local_38,7);
                 }
               }
               else {
                 local_33 = local_33 & 0x7f;
-                BB_Copy(param_1,&local_38,6);
+                BB_Copy(msg,&local_38,6);
               }
             }
             else {
               local_34 = local_34 & 0x7f;
-              BB_Copy(param_1,&local_38,5);
+              BB_Copy(msg,&local_38,5);
             }
           }
           else {
             local_35 = local_35 & 0x7f;
-            BB_Copy(param_1,&local_38,4);
+            BB_Copy(msg,&local_38,4);
           }
         }
         else {
           local_36 = local_36 & 0x7f;
-          BB_Copy(param_1,&local_38,3);
+          BB_Copy(msg,&local_38,3);
         }
       }
       else {
         local_37 = local_37 & 0x7f;
-        BB_Copy(param_1,&local_38,2);
+        BB_Copy(msg,&local_38,2);
       }
     }
     else {
-      local_38 = (byte)param_2 & 0x7f;
-      BB_Copy(param_1,&local_38,1);
+      local_38 = (byte)c & 0x7f;
+      BB_Copy(msg,&local_38,1);
     }
   }
   else {
-    param_1->overflow = true;
+    msg->overflow = true;
   }
   return;
 }
@@ -457,13 +457,13 @@ void __cdecl BB_WriteVarUInt64(bb_msg_t *param_1,ulong64 param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DLog_Serialize_DDL(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_DDL(DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
-  DDLDef *pDVar1;
-  bool bVar2;
-  DDLFile *pDVar3;
-  DDLState *pDVar4;
+  DDLDef *ddlDef;
+  bool bVar1;
+  DDLFile *pDVar2;
+  DDLState *pDVar3;
   undefined1 auStackY_218 [32];
   undefined1 local_1e8 [16];
   undefined1 auStack_1d8 [16];
@@ -477,8 +477,8 @@ DLog_Serialize_DDL(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3
   local_1e8._0_8_ = ((ulonglong)local_1e8._0_8_ >> 8 & 0xffffff) << 8;
   local_1e8._8_4_ = -1;
   auStack_1d8 = (undefined1  [16])0x0;
-  memset(param_3,0,(longlong)param_4);
-  DLog_GetNextCmd(param_1,&local_1c8);
+  memset(buffer,0,(longlong)bufferSize);
+  DLog_GetNextCmd(context,&local_1c8);
   if (local_1c8.type != DLOG_CMD_EVENT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x100,
@@ -486,34 +486,34 @@ DLog_Serialize_DDL(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3
   }
   if (local_1c8.field1_0x8.event.name != (char *)0x0) {
     DLog_sprintf<256>(&local_148,"%s%s.ddl");
-    pDVar3 = Com_DDL_FindAsset(local_148,false);
-    if ((pDVar3 == (DDLFile *)0x0) || (pDVar1 = pDVar3->ddlDef, pDVar1 == (DDLDef *)0x0)) {
+    pDVar2 = Com_DDL_FindAsset(local_148,false);
+    if ((pDVar2 == (DDLFile *)0x0) || (ddlDef = pDVar2->ddlDef, ddlDef == (DDLDef *)0x0)) {
       DLog_PrintError("DLog_Serialize_DDL: DDL asset not found %s\n");
     }
     else {
-      bVar2 = DDL_ResetContext(param_3,param_4,pDVar1,&local_1a0,
+      bVar1 = DDL_ResetContext(buffer,bufferSize,ddlDef,&local_1a0,
                                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                (void *)0x0);
-      if (bVar2) {
-        pDVar4 = DDL_GetRootState(&local_170,pDVar1);
-        local_1e8[0] = pDVar4->isValid;
-        local_1e8._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
-        local_1e8._4_4_ = pDVar4->offset;
-        local_1e8._8_4_ = pDVar4->arrayIndex;
-        local_1e8._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
-        auStack_1d8._0_8_ = pDVar4->member;
-        auStack_1d8._8_8_ = pDVar4->ddlDef;
-        bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      if (bVar1) {
+        pDVar3 = DDL_GetRootState(&local_170,ddlDef);
+        local_1e8[0] = pDVar3->isValid;
+        local_1e8._1_3_ = *(undefined3 *)&pDVar3->field_0x1;
+        local_1e8._4_4_ = pDVar3->offset;
+        local_1e8._8_4_ = pDVar3->arrayIndex;
+        local_1e8._12_4_ = *(undefined4 *)&pDVar3->field_0xc;
+        auStack_1d8._0_8_ = pDVar3->member;
+        auStack_1d8._8_8_ = pDVar3->ddlDef;
+        bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
         while( true ) {
-          if (bVar2) {
+          if (bVar1) {
             DDL_UpdateChecksum(&local_1a0);
-            param_2->guid = pDVar1->guid;
-            param_2->serializationFormat = 1;
-            return pDVar1->byteSize;
+            eventInfo->guid = ddlDef->guid;
+            eventInfo->serializationFormat = 1;
+            return ddlDef->byteSize;
           }
-          bVar2 = DLog_Serialize_DDLValue(param_1,(DDLState *)local_1e8,&local_1a0);
-          if (!bVar2) break;
-          bVar2 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+          bVar1 = DLog_Serialize_DDLValue(context,(DDLState *)local_1e8,&local_1a0);
+          if (!bVar1) break;
+          bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
         }
       }
       else {
@@ -531,7 +531,7 @@ DLog_Serialize_DDL(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3
 // 14099FC00  DLog_Serialize_ZLib  (dlog/dlog_serializers.cpp:294)
 
 int __cdecl
-DLog_Serialize_ZLib(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_ZLib(DLogReadContext *context,DLogEventInfo *eventInfo,void *buffer,int bufferSize)
 
 {
   int iVar1;
@@ -543,11 +543,11 @@ DLog_Serialize_ZLib(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_
   iVar1 = deflateInit_(&local_68,-1,"1.2.8",0x58);
   uVar2 = 0;
   if (iVar1 == 0) {
-    local_68.next_in = param_1->buffer;
-    local_68.avail_in = param_1->bufferSize;
+    local_68.next_in = context->buffer;
+    local_68.avail_in = context->bufferSize;
     local_68.data_type = 1;
-    local_68.next_out = param_3;
-    local_68.avail_out = param_4;
+    local_68.next_out = buffer;
+    local_68.avail_out = bufferSize;
     iVar1 = deflate(&local_68,4);
     uVar2 = 0;
     if (iVar1 == 1) {
@@ -556,80 +556,80 @@ DLog_Serialize_ZLib(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_
   }
   deflateEnd(&local_68);
   Zip_ShutdownThreadMemory(&local_68);
-  param_2->compressionType = 2;
+  eventInfo->compressionType = 2;
   return uVar2;
 }
 
 
 // 1409A3E70  DLog_strcpy<385>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<385>(char (*param_1) [385],char *param_2)
+void __cdecl DLog_strcpy<385>(char (*dest) [385],char *src)
 
 {
-  DLog_strcpy(*param_1,0x181,param_2);
+  DLog_strcpy(*dest,0x181,src);
   return;
 }
 
 
 // 1409A3E80  DLog_strcpy<128>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<128>(char (*param_1) [128],char *param_2)
+void __cdecl DLog_strcpy<128>(char (*dest) [128],char *src)
 
 {
-  DLog_strcpy(*param_1,0x80,param_2);
+  DLog_strcpy(*dest,0x80,src);
   return;
 }
 
 
 // 1409A3E90  truncate_cast<unsigned_char,unsigned___int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,unsigned___int64>(ulong64 param_1)
+uchar __cdecl truncate_cast<unsigned_char,unsigned___int64>(ulong64 val)
 
 {
-  if (0xff < param_1) {
+  if (0xff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (uchar)param_1;
+  return (uchar)val;
 }
 
 
 // 1409A3DB0  DLog_sprintf<256>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<256>(char (*param_1) [256],char *param_2)
+ulong64 __cdecl DLog_sprintf<256>(char (*dest) [256],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x100,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x100,fmt,local_res18);
   return uVar1;
 }
 
 
 // 1409A3DF0  DLog_sprintf<385>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<385>(char (*param_1) [385],char *param_2)
+ulong64 __cdecl DLog_sprintf<385>(char (*dest) [385],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x181,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x181,fmt,local_res18);
   return uVar1;
 }
 
 
 // 1409A3E30  DLog_sprintf<64>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<64>(char (*param_1) [64],char *param_2)
+ulong64 __cdecl DLog_sprintf<64>(char (*dest) [64],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x40,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x40,fmt,local_res18);
   return uVar1;
 }
 
@@ -728,7 +728,7 @@ MeasurementDictionary<char_[128],signed_char,20,128>::Reset
 
 int __thiscall
 MeasurementDictionary<char_[64],signed_char,64,128>::GetHash
-          (MeasurementDictionary<char_[64],signed_char,64,128> *this,char *param_1)
+          (MeasurementDictionary<char_[64],signed_char,64,128> *this,char *data)
 
 {
   char cVar1;
@@ -736,21 +736,21 @@ MeasurementDictionary<char_[64],signed_char,64,128>::GetHash
   uint uVar3;
   char *pcVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
   uVar3 = 0;
-  if (*param_1 != '\0') {
+  if (*data != '\0') {
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_1[lVar2] != '\0');
+    } while (data[lVar2] != '\0');
     lVar2 = (longlong)((int)lVar2 + 1);
-    pcVar4 = param_1;
+    pcVar4 = data;
     do {
-      if ((lVar2 != 0) && (lVar2 <= (longlong)pcVar4 - (longlong)param_1)) break;
+      if ((lVar2 != 0) && (lVar2 <= (longlong)pcVar4 - (longlong)data)) break;
       cVar1 = *pcVar4;
       pcVar4 = pcVar4 + 1;
       uVar3 = uVar3 * 0x1f + (int)cVar1;
@@ -764,7 +764,7 @@ MeasurementDictionary<char_[64],signed_char,64,128>::GetHash
 
 int __thiscall
 MeasurementDictionary<char_[64],short,1280,2048>::GetHash
-          (MeasurementDictionary<char_[64],short,1280,2048> *this,char *param_1)
+          (MeasurementDictionary<char_[64],short,1280,2048> *this,char *data)
 
 {
   char cVar1;
@@ -772,21 +772,21 @@ MeasurementDictionary<char_[64],short,1280,2048>::GetHash
   uint uVar3;
   char *pcVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
   uVar3 = 0;
-  if (*param_1 != '\0') {
+  if (*data != '\0') {
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_1[lVar2] != '\0');
+    } while (data[lVar2] != '\0');
     lVar2 = (longlong)((int)lVar2 + 1);
-    pcVar4 = param_1;
+    pcVar4 = data;
     do {
-      if ((lVar2 != 0) && (lVar2 <= (longlong)pcVar4 - (longlong)param_1)) break;
+      if ((lVar2 != 0) && (lVar2 <= (longlong)pcVar4 - (longlong)data)) break;
       cVar1 = *pcVar4;
       pcVar4 = pcVar4 + 1;
       uVar3 = uVar3 * 0x1f + (int)cVar1;
@@ -800,7 +800,7 @@ MeasurementDictionary<char_[64],short,1280,2048>::GetHash
 
 int __thiscall
 MeasurementDictionary<char_[128],signed_char,20,128>::GetHash
-          (MeasurementDictionary<char_[128],signed_char,20,128> *this,char *param_1)
+          (MeasurementDictionary<char_[128],signed_char,20,128> *this,char *data)
 
 {
   char cVar1;
@@ -808,21 +808,21 @@ MeasurementDictionary<char_[128],signed_char,20,128>::GetHash
   uint uVar3;
   char *pcVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
   uVar3 = 0;
-  if (*param_1 != '\0') {
+  if (*data != '\0') {
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_1[lVar2] != '\0');
+    } while (data[lVar2] != '\0');
     lVar2 = (longlong)((int)lVar2 + 1);
-    pcVar4 = param_1;
+    pcVar4 = data;
     do {
-      if ((lVar2 != 0) && (lVar2 <= (longlong)pcVar4 - (longlong)param_1)) break;
+      if ((lVar2 != 0) && (lVar2 <= (longlong)pcVar4 - (longlong)data)) break;
       cVar1 = *pcVar4;
       pcVar4 = pcVar4 + 1;
       uVar3 = uVar3 * 0x1f + (int)cVar1;
@@ -836,7 +836,7 @@ MeasurementDictionary<char_[128],signed_char,20,128>::GetHash
 
 schar __thiscall
 MeasurementDictionary<char_[64],signed_char,64,128>::GetIndex
-          (MeasurementDictionary<char_[64],signed_char,64,128> *this,char *param_1,int param_2)
+          (MeasurementDictionary<char_[64],signed_char,64,128> *this,char *data,int hash)
 
 {
   char *pcVar1;
@@ -847,13 +847,13 @@ MeasurementDictionary<char_[64],signed_char,64,128>::GetIndex
   ulonglong uVar6;
   longlong lVar7;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_1 == (char *)0x0) {
+  uVar6 = (ulonglong)hash;
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (0x7f < (uint)param_2) {
+  if (0x7f < (uint)hash) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,
@@ -878,11 +878,11 @@ MeasurementDictionary<char_[64],signed_char,64,128>::GetIndex
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) break;
-    pcVar5 = param_1;
+    if (data == (char *)0x0) break;
+    pcVar5 = data;
     lVar7 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + ((longlong)(char)bVar3 * 0x40 - (longlong)param_1) + 1 + (longlong)this;
+      pcVar1 = pcVar5 + ((longlong)(char)bVar3 * 0x40 - (longlong)data) + 1 + (longlong)this;
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       if (lVar7 == 0) {
@@ -908,7 +908,7 @@ MeasurementDictionary<char_[64],signed_char,64,128>::GetIndex
 
 short __thiscall
 MeasurementDictionary<char_[64],short,1280,2048>::GetIndex
-          (MeasurementDictionary<char_[64],short,1280,2048> *this,char *param_1,int param_2)
+          (MeasurementDictionary<char_[64],short,1280,2048> *this,char *data,int hash)
 
 {
   char *pcVar1;
@@ -920,13 +920,13 @@ MeasurementDictionary<char_[64],short,1280,2048>::GetIndex
   ulonglong uVar7;
   longlong lVar8;
   
-  uVar7 = (ulonglong)param_2;
-  if (param_1 == (char *)0x0) {
+  uVar7 = (ulonglong)hash;
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)hash) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,
@@ -951,11 +951,11 @@ MeasurementDictionary<char_[64],short,1280,2048>::GetIndex
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) break;
-    pcVar6 = param_1;
+    if (data == (char *)0x0) break;
+    pcVar6 = data;
     lVar8 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar6 + ((longlong)(short)uVar4 * 0x40 - (longlong)param_1) + 2 + (longlong)this;
+      pcVar1 = pcVar6 + ((longlong)(short)uVar4 * 0x40 - (longlong)data) + 2 + (longlong)this;
       cVar2 = *pcVar6;
       pcVar6 = pcVar6 + 1;
       if (lVar8 == 0) {
@@ -981,7 +981,7 @@ MeasurementDictionary<char_[64],short,1280,2048>::GetIndex
 
 schar __thiscall
 MeasurementDictionary<char_[128],signed_char,20,128>::GetIndex
-          (MeasurementDictionary<char_[128],signed_char,20,128> *this,char *param_1,int param_2)
+          (MeasurementDictionary<char_[128],signed_char,20,128> *this,char *data,int hash)
 
 {
   char *pcVar1;
@@ -992,13 +992,13 @@ MeasurementDictionary<char_[128],signed_char,20,128>::GetIndex
   ulonglong uVar6;
   longlong lVar7;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_1 == (char *)0x0) {
+  uVar6 = (ulonglong)hash;
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (0x7f < (uint)param_2) {
+  if (0x7f < (uint)hash) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,
@@ -1023,11 +1023,11 @@ MeasurementDictionary<char_[128],signed_char,20,128>::GetIndex
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) break;
-    pcVar5 = param_1;
+    if (data == (char *)0x0) break;
+    pcVar5 = data;
     lVar7 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + ((longlong)(char)bVar3 * 0x80 - (longlong)param_1) + 1 + (longlong)this;
+      pcVar1 = pcVar5 + ((longlong)(char)bVar3 * 0x80 - (longlong)data) + 1 + (longlong)this;
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       if (lVar7 == 0) {
@@ -1053,7 +1053,7 @@ MeasurementDictionary<char_[128],signed_char,20,128>::GetIndex
 
 schar __thiscall
 MeasurementDictionary<char_[64],signed_char,64,128>::AddEntry
-          (MeasurementDictionary<char_[64],signed_char,64,128> *this,char *param_1)
+          (MeasurementDictionary<char_[64],signed_char,64,128> *this,char *data)
 
 {
   char cVar1;
@@ -1062,24 +1062,24 @@ MeasurementDictionary<char_[64],signed_char,64,128>::AddEntry
   char *pcVar4;
   uint uVar5;
   ulonglong uVar6;
-  ulong64 uVar7;
+  ulong64 srcSize;
   
-  uVar7 = 0xffffffffffffffff;
-  if (param_1 == (char *)0x0) {
+  srcSize = 0xffffffffffffffff;
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
   uVar5 = 0;
-  if (*param_1 != '\0') {
+  if (*data != '\0') {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
+    } while (data[lVar3] != '\0');
     lVar3 = (longlong)((int)lVar3 + 1);
-    pcVar4 = param_1;
+    pcVar4 = data;
     do {
-      if ((lVar3 != 0) && (lVar3 <= (longlong)pcVar4 - (longlong)param_1)) break;
+      if ((lVar3 != 0) && (lVar3 <= (longlong)pcVar4 - (longlong)data)) break;
       cVar1 = *pcVar4;
       pcVar4 = pcVar4 + 1;
       uVar5 = uVar5 * 0x1f + (int)cVar1;
@@ -1087,7 +1087,7 @@ MeasurementDictionary<char_[64],signed_char,64,128>::AddEntry
   }
   uVar6 = (ulonglong)(uVar5 & 0x7f);
   DLog_EnterCriticalSection(DLOG_CRITSECT_INFLUXDB);
-  bVar2 = GetIndex(this,param_1,uVar5 & 0x7f);
+  bVar2 = GetIndex(this,data,uVar5 & 0x7f);
   if (bVar2 == 0xff) {
     bVar2 = this->m_numEntries;
     if (0x3f < bVar2) {
@@ -1102,9 +1102,9 @@ MeasurementDictionary<char_[64],signed_char,64,128>::AddEntry
       cVar1 = this->m_indices[uVar5];
     }
     do {
-      uVar7 = uVar7 + 1;
-    } while (param_1[uVar7] != '\0');
-    DLog_strncpy(this->m_entries[(char)bVar2],0x40,param_1,uVar7);
+      srcSize = srcSize + 1;
+    } while (data[srcSize] != '\0');
+    DLog_strncpy(this->m_entries[(char)bVar2],0x40,data,srcSize);
     this->m_indices[uVar6] = bVar2;
     this->m_numEntries = this->m_numEntries + '\x01';
   }
@@ -1117,7 +1117,7 @@ MeasurementDictionary<char_[64],signed_char,64,128>::AddEntry
 
 short __thiscall
 MeasurementDictionary<char_[64],short,1280,2048>::AddEntry
-          (MeasurementDictionary<char_[64],short,1280,2048> *this,char *param_1)
+          (MeasurementDictionary<char_[64],short,1280,2048> *this,char *data)
 
 {
   char cVar1;
@@ -1127,24 +1127,24 @@ MeasurementDictionary<char_[64],short,1280,2048>::AddEntry
   char *pcVar5;
   uint uVar6;
   ulonglong uVar7;
-  ulong64 uVar8;
+  ulong64 srcSize;
   
-  uVar8 = 0xffffffffffffffff;
-  if (param_1 == (char *)0x0) {
+  srcSize = 0xffffffffffffffff;
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
   uVar6 = 0;
-  if (*param_1 != '\0') {
+  if (*data != '\0') {
     lVar4 = -1;
     do {
       lVar4 = lVar4 + 1;
-    } while (param_1[lVar4] != '\0');
+    } while (data[lVar4] != '\0');
     lVar4 = (longlong)((int)lVar4 + 1);
-    pcVar5 = param_1;
+    pcVar5 = data;
     do {
-      if ((lVar4 != 0) && (lVar4 <= (longlong)pcVar5 - (longlong)param_1)) break;
+      if ((lVar4 != 0) && (lVar4 <= (longlong)pcVar5 - (longlong)data)) break;
       cVar1 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       uVar6 = uVar6 * 0x1f + (int)cVar1;
@@ -1152,7 +1152,7 @@ MeasurementDictionary<char_[64],short,1280,2048>::AddEntry
   }
   uVar7 = (ulonglong)(uVar6 & 0x7ff);
   DLog_EnterCriticalSection(DLOG_CRITSECT_INFLUXDB);
-  uVar3 = GetIndex(this,param_1,uVar6 & 0x7ff);
+  uVar3 = GetIndex(this,data,uVar6 & 0x7ff);
   if (uVar3 == 0xffff) {
     uVar3 = this->m_numEntries;
     if (0x4ff < uVar3) {
@@ -1167,9 +1167,9 @@ MeasurementDictionary<char_[64],short,1280,2048>::AddEntry
       sVar2 = this->m_indices[uVar6];
     }
     do {
-      uVar8 = uVar8 + 1;
-    } while (param_1[uVar8] != '\0');
-    DLog_strncpy(this->m_entries[(short)uVar3],0x40,param_1,uVar8);
+      srcSize = srcSize + 1;
+    } while (data[srcSize] != '\0');
+    DLog_strncpy(this->m_entries[(short)uVar3],0x40,data,srcSize);
     this->m_indices[uVar7] = uVar3;
     this->m_numEntries = this->m_numEntries + 1;
   }
@@ -1182,7 +1182,7 @@ MeasurementDictionary<char_[64],short,1280,2048>::AddEntry
 
 schar __thiscall
 MeasurementDictionary<char_[128],signed_char,20,128>::AddEntry
-          (MeasurementDictionary<char_[128],signed_char,20,128> *this,char *param_1)
+          (MeasurementDictionary<char_[128],signed_char,20,128> *this,char *data)
 
 {
   char cVar1;
@@ -1191,24 +1191,24 @@ MeasurementDictionary<char_[128],signed_char,20,128>::AddEntry
   char *pcVar4;
   uint uVar5;
   ulonglong uVar6;
-  ulong64 uVar7;
+  ulong64 srcSize;
   
-  uVar7 = 0xffffffffffffffff;
-  if (param_1 == (char *)0x0) {
+  srcSize = 0xffffffffffffffff;
+  if (data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
   uVar5 = 0;
-  if (*param_1 != '\0') {
+  if (*data != '\0') {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
+    } while (data[lVar3] != '\0');
     lVar3 = (longlong)((int)lVar3 + 1);
-    pcVar4 = param_1;
+    pcVar4 = data;
     do {
-      if ((lVar3 != 0) && (lVar3 <= (longlong)pcVar4 - (longlong)param_1)) break;
+      if ((lVar3 != 0) && (lVar3 <= (longlong)pcVar4 - (longlong)data)) break;
       cVar1 = *pcVar4;
       pcVar4 = pcVar4 + 1;
       uVar5 = uVar5 * 0x1f + (int)cVar1;
@@ -1216,7 +1216,7 @@ MeasurementDictionary<char_[128],signed_char,20,128>::AddEntry
   }
   uVar6 = (ulonglong)(uVar5 & 0x7f);
   DLog_EnterCriticalSection(DLOG_CRITSECT_INFLUXDB);
-  bVar2 = GetIndex(this,param_1,uVar5 & 0x7f);
+  bVar2 = GetIndex(this,data,uVar5 & 0x7f);
   if (bVar2 == 0xff) {
     bVar2 = this->m_numEntries;
     if (0x13 < bVar2) {
@@ -1231,9 +1231,9 @@ MeasurementDictionary<char_[128],signed_char,20,128>::AddEntry
       cVar1 = this->m_indices[uVar5];
     }
     do {
-      uVar7 = uVar7 + 1;
-    } while (param_1[uVar7] != '\0');
-    DLog_strncpy(this->m_entries[(char)bVar2],0x80,param_1,uVar7);
+      srcSize = srcSize + 1;
+    } while (data[srcSize] != '\0');
+    DLog_strncpy(this->m_entries[(char)bVar2],0x80,data,srcSize);
     this->m_indices[uVar6] = bVar2;
     this->m_numEntries = this->m_numEntries + '\x01';
   }
@@ -1246,23 +1246,23 @@ MeasurementDictionary<char_[128],signed_char,20,128>::AddEntry
 
 char * __thiscall
 MeasurementDictionary<char_[64],signed_char,64,128>::GetEntry
-          (MeasurementDictionary<char_[64],signed_char,64,128> *this,int param_1)
+          (MeasurementDictionary<char_[64],signed_char,64,128> *this,int index)
 
 {
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x202,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( m_entries ) ) + 0 ) )"
                        ,"index doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
   }
-  if ((uint)(int)this->m_numEntries <= (uint)param_1) {
+  if ((uint)(int)this->m_numEntries <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_numEntries )",
                        "index doesn\'t index m_numEntries\n\t%i not in [0, %i)");
   }
-  return this->m_entries[param_1];
+  return this->m_entries[index];
 }
 
 
@@ -1270,23 +1270,23 @@ MeasurementDictionary<char_[64],signed_char,64,128>::GetEntry
 
 char * __thiscall
 MeasurementDictionary<char_[64],short,1280,2048>::GetEntry
-          (MeasurementDictionary<char_[64],short,1280,2048> *this,int param_1)
+          (MeasurementDictionary<char_[64],short,1280,2048> *this,int index)
 
 {
-  if (0x4ff < (uint)param_1) {
+  if (0x4ff < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x202,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( m_entries ) ) + 0 ) )"
                        ,"index doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
   }
-  if ((uint)(int)this->m_numEntries <= (uint)param_1) {
+  if ((uint)(int)this->m_numEntries <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_numEntries )",
                        "index doesn\'t index m_numEntries\n\t%i not in [0, %i)");
   }
-  return this->m_entries[param_1];
+  return this->m_entries[index];
 }
 
 
@@ -1294,23 +1294,23 @@ MeasurementDictionary<char_[64],short,1280,2048>::GetEntry
 
 char * __thiscall
 MeasurementDictionary<char_[128],signed_char,20,128>::GetEntry
-          (MeasurementDictionary<char_[128],signed_char,20,128> *this,int param_1)
+          (MeasurementDictionary<char_[128],signed_char,20,128> *this,int index)
 
 {
-  if (0x13 < (uint)param_1) {
+  if (0x13 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x202,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( m_entries ) ) + 0 ) )"
                        ,"index doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
   }
-  if ((uint)(int)this->m_numEntries <= (uint)param_1) {
+  if ((uint)(int)this->m_numEntries <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_numEntries )",
                        "index doesn\'t index m_numEntries\n\t%i not in [0, %i)");
   }
-  return this->m_entries[param_1];
+  return this->m_entries[index];
 }
 
 
@@ -1371,16 +1371,16 @@ void __cdecl DLog_ResetMeasurementDictionaries(void)
 
 // 1409A6710  WriteBytesToBuffer  (dlog/dlog_serializers.cpp:536)
 
-int __cdecl WriteBytesToBuffer(void *param_1,int param_2,void *param_3,int param_4)
+int __cdecl WriteBytesToBuffer(void *buffer,int bufferSize,void *data,int size)
 
 {
-  if (param_2 < param_4) {
+  if (bufferSize < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
   }
-  memcpy(param_1,param_3,(longlong)param_4);
-  return param_4;
+  memcpy(buffer,data,(longlong)size);
+  return size;
 }
 
 
@@ -1390,7 +1390,7 @@ int __cdecl WriteBytesToBuffer(void *param_1,int param_2,void *param_3,int param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-schar __cdecl DLog_Serialize_InfluxDB_BitPackerAddTag(DLogCmd *param_1)
+schar __cdecl DLog_Serialize_InfluxDB_BitPackerAddTag(DLogCmd *cmd)
 
 {
   char cVar1;
@@ -1405,20 +1405,20 @@ schar __cdecl DLog_Serialize_InfluxDB_BitPackerAddTag(DLogCmd *param_1)
   uint uVar10;
   ulonglong uVar11;
   ulong64 uVar12;
-  ulong64 uVar13;
+  ulong64 srcSize;
   undefined1 auStackY_268 [32];
   char acStack_228 [128];
   char acStack_1a8 [400];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
-  if (param_1 == (DLogCmd *)0x0) {
+  if (cmd == (DLogCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"(cmd != nullptr)","%s");
   }
-  pcVar2 = (param_1->field1_0x8).event.name;
-  switch((param_1->field1_0x8).column.type) {
+  pcVar2 = (cmd->field1_0x8).event.name;
+  switch((cmd->field1_0x8).column.type) {
   case DLOG_TYPE_INT8:
     goto LAB_1409a52b7;
   case DLOG_TYPE_INT16:
@@ -1443,7 +1443,7 @@ LAB_1409a52b7:
     DLog_sprintf<385>((char (*) [385])acStack_1a8,"%llu");
     break;
   case DLOG_TYPE_STRING:
-    DLog_strcpy(acStack_1a8,0x181,(param_1->field1_0x8).column.field4_0x18.s);
+    DLog_strcpy(acStack_1a8,0x181,(cmd->field1_0x8).column.field4_0x18.s);
     break;
   default:
     DLog_ErrorFatal("tag %s cmd->column->type %d could not be coerced to a string\n");
@@ -1507,9 +1507,9 @@ LAB_1409a52b7:
       cVar1 = s_measurementTagsDictionary.m_indices[uVar10];
     }
     do {
-      uVar13 = uVar12 + 1;
+      srcSize = uVar12 + 1;
       lVar8 = uVar12 + 1;
-      uVar12 = uVar13;
+      uVar12 = srcSize;
     } while (acStack_228[lVar8] != '\0');
     if (0x13 < (byte)s_measurementTagsDictionary.m_numEntries) {
                     /* WARNING: Subroutine does not return */
@@ -1519,7 +1519,7 @@ LAB_1409a52b7:
                          ,"index doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
     }
     DLog_strncpy(s_measurementTagsDictionary.m_entries[s_measurementTagsDictionary.m_numEntries],
-                 0x80,acStack_228,uVar13);
+                 0x80,acStack_228,srcSize);
     s_measurementTagsDictionary.m_indices[uVar11] = sVar3;
     s_measurementTagsDictionary.m_numEntries = s_measurementTagsDictionary.m_numEntries + '\x01';
     sVar4 = sVar3;
@@ -1539,7 +1539,7 @@ LAB_1409a52b7:
 
 int __cdecl
 DLog_Serialize_InfluxDB_BitPacker
-          (DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+          (DLogReadContext *context,DLogEventInfo *info,void *buffer,int bufferSize)
 
 {
   byte *pbVar1;
@@ -1547,31 +1547,31 @@ DLog_Serialize_InfluxDB_BitPacker
   bool bVar3;
   bool bVar4;
   short sVar5;
-  undefined8 uVar6;
-  char *pcVar7;
-  schar sVar8;
-  bool bVar9;
-  schar sVar10;
-  uchar uVar11;
-  short sVar12;
-  int iVar13;
+  undefined8 data;
+  char *pcVar6;
+  schar sVar7;
+  bool bVar8;
+  schar sVar9;
+  uchar uVar10;
+  short sVar11;
+  int iVar12;
+  longlong lVar13;
   longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
-  undefined8 uVar17;
-  uint uVar18;
-  ulong64 uVar19;
-  schar *psVar20;
-  undefined8 *puVar21;
-  ulong64 uVar22;
-  ulonglong uVar23;
-  ulonglong uVar24;
-  ushort uVar25;
-  ushort *puVar27;
-  ushort *puVar28;
-  byte bVar29;
+  undefined8 uVar16;
+  uint uVar17;
+  ulong64 srcSize;
+  schar *data_00;
+  undefined8 *data_01;
+  ulong64 uVar18;
+  ulonglong uVar19;
+  ulonglong uVar20;
+  ushort uVar21;
+  ushort *puVar23;
+  ushort *buffer_00;
+  byte bVar24;
   undefined1 auStackY_115b8 [32];
-  char *pcVar30;
+  char *pcVar25;
   ushort uStack_11566;
   DLogCmd DStack_11560;
   char *pcStack_11538;
@@ -1588,15 +1588,15 @@ DLog_Serialize_InfluxDB_BitPacker
   undefined1 local_446 [1022];
   ulonglong local_48;
   undefined8 uStack_40;
-  ulonglong uVar26;
+  ulonglong uVar22;
   
   uStack_40 = 0x14099fd42;
   local_48 = __security_cookie ^ (ulonglong)auStackY_115b8;
-  uVar26 = 0;
-  iVar13 = 0;
-  pcStack_11538 = param_3;
-  DLog_GetNextCmd(param_1,&DStack_11560);
-  uVar6 = DStack_11560.field1_0x8.event.name;
+  uVar22 = 0;
+  iVar12 = 0;
+  pcStack_11538 = buffer;
+  DLog_GetNextCmd(context,&DStack_11560);
+  data = DStack_11560.field1_0x8.event.name;
   if (DStack_11560.type == DLOG_CMD_EVENT) {
     if (DStack_11560.field1_0x8.event.name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1608,57 +1608,57 @@ DLog_Serialize_InfluxDB_BitPacker
     local_51f = 0;
     local_517 = 0;
     local_515 = 0;
-    bVar29 = 0;
+    bVar24 = 0;
     uStack_11566 = 0;
     local_448 = 0xffff;
     memset(local_446,0,0x3fe);
     uStack_11530 = CONCAT71(DStack_11560.field1_0x8.event.timestamp._1_7_,
                             DStack_11560.field1_0x8.column.type);
-    memset(param_3,0,(longlong)param_4);
-    if ((char *)uVar6 == (char *)0x0) {
+    memset(buffer,0,(longlong)bufferSize);
+    if ((char *)data == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1b7,
                          ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
     }
-    uVar18 = 0;
-    if (*(char *)uVar6 != '\0') {
-      lVar14 = -1;
+    uVar17 = 0;
+    if (*(char *)data != '\0') {
+      lVar13 = -1;
       do {
-        lVar14 = lVar14 + 1;
-      } while (*(char *)(uVar6 + lVar14) != '\0');
-      lVar14 = (longlong)((int)lVar14 + 1);
-      uVar17 = uVar6;
-      uVar24 = uVar26;
+        lVar13 = lVar13 + 1;
+      } while (*(char *)(data + lVar13) != '\0');
+      lVar13 = (longlong)((int)lVar13 + 1);
+      uVar16 = data;
+      uVar20 = uVar22;
       do {
-        uVar18 = (uint)uVar24;
-        if ((lVar14 != 0) && (lVar14 <= (longlong)(uVar17 - uVar6))) break;
-        cVar2 = *(char *)uVar17;
-        uVar17 = uVar17 + 1;
-        uVar18 = uVar18 * 0x1f + (int)cVar2;
-        uVar24 = (ulonglong)uVar18;
-      } while (*(char *)uVar17 != '\0');
+        uVar17 = (uint)uVar20;
+        if ((lVar13 != 0) && (lVar13 <= (longlong)(uVar16 - data))) break;
+        cVar2 = *(char *)uVar16;
+        uVar16 = uVar16 + 1;
+        uVar17 = uVar17 * 0x1f + (int)cVar2;
+        uVar20 = (ulonglong)uVar17;
+      } while (*(char *)uVar16 != '\0');
     }
-    uVar24 = (ulonglong)(uVar18 & 0x7f);
+    uVar20 = (ulonglong)(uVar17 & 0x7f);
     DLog_EnterCriticalSection(DLOG_CRITSECT_INFLUXDB);
-    sVar8 = MeasurementDictionary<char_[64],signed_char,64,128>::GetIndex
-                      (&s_measurementNamesDictionary,(char *)uVar6,uVar18 & 0x7f);
-    sVar10 = s_measurementNamesDictionary.m_numEntries;
-    if (sVar8 == -1) {
+    sVar7 = MeasurementDictionary<char_[64],signed_char,64,128>::GetIndex
+                      (&s_measurementNamesDictionary,(char *)data,uVar17 & 0x7f);
+    sVar9 = s_measurementNamesDictionary.m_numEntries;
+    if (sVar7 == -1) {
       if (0x3f < (byte)s_measurementNamesDictionary.m_numEntries) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x1e5,
                            ASSERT_TYPE_ASSERT,"","Reached the max number of entries\n");
       }
-      cVar2 = s_measurementNamesDictionary.m_indices[uVar24];
+      cVar2 = s_measurementNamesDictionary.m_indices[uVar20];
       while (cVar2 != -1) {
-        uVar18 = (int)uVar24 + 1U & 0x7f;
-        uVar24 = (ulonglong)uVar18;
-        cVar2 = s_measurementNamesDictionary.m_indices[uVar18];
+        uVar17 = (int)uVar20 + 1U & 0x7f;
+        uVar20 = (ulonglong)uVar17;
+        cVar2 = s_measurementNamesDictionary.m_indices[uVar17];
       }
-      uVar22 = 0xffffffffffffffff;
+      uVar18 = 0xffffffffffffffff;
       do {
-        uVar22 = uVar22 + 1;
-      } while (*(char *)(uVar6 + uVar22) != '\0');
+        uVar18 = uVar18 + 1;
+      } while (*(char *)(data + uVar18) != '\0');
       if (0x3f < (byte)s_measurementNamesDictionary.m_numEntries) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",499,
@@ -1667,47 +1667,47 @@ DLog_Serialize_InfluxDB_BitPacker
                            ,"index doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
       }
       DLog_strncpy(s_measurementNamesDictionary.m_entries[s_measurementNamesDictionary.m_numEntries]
-                   ,0x40,(char *)uVar6,uVar22);
-      s_measurementNamesDictionary.m_indices[uVar24] = sVar10;
+                   ,0x40,(char *)data,uVar18);
+      s_measurementNamesDictionary.m_indices[uVar20] = sVar9;
       s_measurementNamesDictionary.m_numEntries = s_measurementNamesDictionary.m_numEntries + '\x01'
       ;
-      sVar8 = sVar10;
+      sVar7 = sVar9;
     }
     DLog_LeaveCriticalSection(DLOG_CRITSECT_INFLUXDB);
-    if (sVar8 == -1) {
+    if (sVar7 == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x27e,
                          ASSERT_TYPE_ASSERT,"(measurementNameIndex != (-1))","%s");
     }
-    iVar13 = truncate_cast<int,__int64>(0);
-    pcVar30 = pcStack_11538;
-    if (param_4 - iVar13 < 1) {
+    iVar12 = truncate_cast<int,__int64>(0);
+    pcVar25 = pcStack_11538;
+    if (bufferSize - iVar12 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                          ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
     }
     bVar3 = false;
     bVar4 = false;
-    *pcStack_11538 = sVar8;
+    *pcStack_11538 = sVar7;
     pbVar1 = (byte *)(pcStack_11538 + 1);
-    bVar9 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
-    while (!bVar9) {
-      DLog_GetNextCmd(param_1,&DStack_11560);
+    bVar8 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
+    while (!bVar8) {
+      DLog_GetNextCmd(context,&DStack_11560);
       if (DStack_11560.type == DLOG_CMD_ROW) {
         if (bVar3) {
           DLog_ErrorFatal("field rows are not supported in influx-bitpacker serializer\n");
           return 0;
         }
-        bVar9 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
-        while (!bVar9) {
-          DLog_GetNextCmd(param_1,&DStack_11560);
-          if (0x13 < bVar29) goto LAB_1409a0673;
-          sVar10 = DLog_Serialize_InfluxDB_BitPackerAddTag(&DStack_11560);
-          if (sVar10 < '\0') goto LAB_1409a065d;
-          uVar24 = (ulonglong)bVar29;
-          bVar29 = bVar29 + 1;
-          (&local_528)[uVar24] = sVar10;
-          bVar9 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+        bVar8 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
+        while (!bVar8) {
+          DLog_GetNextCmd(context,&DStack_11560);
+          if (0x13 < bVar24) goto LAB_1409a0673;
+          sVar9 = DLog_Serialize_InfluxDB_BitPackerAddTag(&DStack_11560);
+          if (sVar9 < '\0') goto LAB_1409a065d;
+          uVar20 = (ulonglong)bVar24;
+          bVar24 = bVar24 + 1;
+          (&local_528)[uVar20] = sVar9;
+          bVar8 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
         }
       }
       else if (DStack_11560.type == DLOG_CMD_COLUMN) {
@@ -1782,12 +1782,12 @@ DLog_Serialize_InfluxDB_BitPacker
           local_508[0x3d] = '\0';
           local_508[0x3e] = '\0';
           local_508[0x3f] = '\0';
-          lVar14 = -1;
+          lVar13 = -1;
           do {
-            lVar15 = lVar14;
-            lVar14 = lVar15 + 1;
-          } while (DStack_11560.field1_0x8.event.name[lVar14] != '\0');
-          if (0x40 < lVar15 + 3U) {
+            lVar14 = lVar13;
+            lVar13 = lVar14 + 1;
+          } while (DStack_11560.field1_0x8.event.name[lVar13] != '\0');
+          if (0x40 < lVar14 + 3U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
                                0x2d6,ASSERT_TYPE_ASSERT,
@@ -1800,49 +1800,49 @@ DLog_Serialize_InfluxDB_BitPacker
                                0x2d7,ASSERT_TYPE_ASSERT,"(cmd.column.type > 0)","%s");
           }
           DLog_sprintf<64>((char (*) [64])local_508,"%c%s");
-          uVar18 = 0;
+          uVar17 = 0;
           if (local_508[0] != '\0') {
-            lVar14 = -1;
+            lVar13 = -1;
             do {
-              lVar16 = lVar14 + 1;
-              lVar15 = lVar14 + 1;
-              lVar14 = lVar16;
-            } while (local_508[lVar15] != '\0');
-            iVar13 = (int)lVar16 + 1;
-            uVar24 = uVar26;
-            uVar23 = uVar26;
-            do {
-              uVar18 = (uint)uVar23;
-              if ((iVar13 != 0) && ((longlong)iVar13 <= (longlong)uVar24)) break;
-              uVar18 = uVar18 * 0x1f + (int)local_508[uVar24];
-              uVar23 = (ulonglong)uVar18;
-              lVar14 = uVar24 + 1;
-              uVar24 = uVar24 + 1;
+              lVar15 = lVar13 + 1;
+              lVar14 = lVar13 + 1;
+              lVar13 = lVar15;
             } while (local_508[lVar14] != '\0');
+            iVar12 = (int)lVar15 + 1;
+            uVar20 = uVar22;
+            uVar19 = uVar22;
+            do {
+              uVar17 = (uint)uVar19;
+              if ((iVar12 != 0) && ((longlong)iVar12 <= (longlong)uVar20)) break;
+              uVar17 = uVar17 * 0x1f + (int)local_508[uVar20];
+              uVar19 = (ulonglong)uVar17;
+              lVar13 = uVar20 + 1;
+              uVar20 = uVar20 + 1;
+            } while (local_508[lVar13] != '\0');
           }
-          uVar24 = (ulonglong)(uVar18 & 0x7ff);
+          uVar20 = (ulonglong)(uVar17 & 0x7ff);
           DLog_EnterCriticalSection(DLOG_CRITSECT_INFLUXDB);
-          sVar12 = MeasurementDictionary<char_[64],short,1280,2048>::GetIndex
-                             (&s_measurementFieldsDictionary,local_508,uVar18 & 0x7ff);
+          sVar11 = MeasurementDictionary<char_[64],short,1280,2048>::GetIndex
+                             (&s_measurementFieldsDictionary,local_508,uVar17 & 0x7ff);
           sVar5 = s_measurementFieldsDictionary.m_numEntries;
-          if (sVar12 == -1) {
+          if (sVar11 == -1) {
             if (0x4ff < (ushort)s_measurementFieldsDictionary.m_numEntries) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
                                  0x1e5,ASSERT_TYPE_ASSERT,"","Reached the max number of entries\n");
             }
-            sVar12 = s_measurementFieldsDictionary.m_indices[uVar24];
-            while (sVar12 != -1) {
-              uVar18 = (int)uVar24 + 1U & 0x7ff;
-              uVar24 = (ulonglong)uVar18;
-              sVar12 = s_measurementFieldsDictionary.m_indices[uVar18];
+            sVar11 = s_measurementFieldsDictionary.m_indices[uVar20];
+            while (sVar11 != -1) {
+              uVar17 = (int)uVar20 + 1U & 0x7ff;
+              uVar20 = (ulonglong)uVar17;
+              sVar11 = s_measurementFieldsDictionary.m_indices[uVar17];
             }
-            uVar22 = 0xffffffffffffffff;
+            uVar18 = 0xffffffffffffffff;
             do {
-              uVar19 = uVar22 + 1;
-              lVar14 = uVar22 + 1;
-              uVar22 = uVar19;
-            } while (local_508[lVar14] != '\0');
+              srcSize = uVar18 + 1;
+              lVar13 = uVar18 + 1;
+              uVar18 = srcSize;
+            } while (local_508[lVar13] != '\0');
             if (0x4ff < (ushort)s_measurementFieldsDictionary.m_numEntries) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
@@ -1853,96 +1853,96 @@ DLog_Serialize_InfluxDB_BitPacker
                                 );
             }
             DLog_strncpy(s_measurementFieldsDictionary.m_entries
-                         [s_measurementFieldsDictionary.m_numEntries],0x40,local_508,uVar19);
-            s_measurementFieldsDictionary.m_indices[uVar24] = sVar5;
+                         [s_measurementFieldsDictionary.m_numEntries],0x40,local_508,srcSize);
+            s_measurementFieldsDictionary.m_indices[uVar20] = sVar5;
             s_measurementFieldsDictionary.m_numEntries =
                  s_measurementFieldsDictionary.m_numEntries + 1;
-            sVar12 = sVar5;
+            sVar11 = sVar5;
           }
           DLog_LeaveCriticalSection(DLOG_CRITSECT_INFLUXDB);
-          if (sVar12 < 0) {
+          if (sVar11 < 0) {
             DLog_ErrorFatal("Invalid measurementFieldIndex %d\n");
             return 0;
           }
-          uVar24 = (ulonglong)uStack_11566;
-          *(short *)(local_446 + uVar24 * 2 + -2) = sVar12;
+          uVar20 = (ulonglong)uStack_11566;
+          *(short *)(local_446 + uVar20 * 2 + -2) = sVar11;
           if (0x7f < DStack_11560.field1_0x8.column.type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          aDStack_11528[uVar24 * 0x88] = DStack_11560.field1_0x8.column.type;
+          aDStack_11528[uVar20 * 0x88] = DStack_11560.field1_0x8.column.type;
           bVar3 = bVar4;
           switch(DStack_11560.field1_0x8.column.type) {
           case DLOG_TYPE_BOOL:
           case DLOG_TYPE_UINT8:
             uStack_11566 = uStack_11566 + 1;
-            *(uchar *)(&uStack_11520 + uVar24 * 0x11) =
+            *(uchar *)(&uStack_11520 + uVar20 * 0x11) =
                  *(uchar *)DStack_11560.field1_0x8.column.field4_0x18;
             break;
           case DLOG_TYPE_FLOAT32:
           case DLOG_TYPE_INT32:
           case DLOG_TYPE_UINT32:
             uStack_11566 = uStack_11566 + 1;
-            *(uint *)(&uStack_11520 + uVar24 * 0x11) =
+            *(uint *)(&uStack_11520 + uVar20 * 0x11) =
                  *(uint *)DStack_11560.field1_0x8.column.field4_0x18;
             break;
           default:
-            iVar13 = 0x2fb;
-            pcVar30 = "Unsupported field type %d\n";
+            iVar12 = 0x2fb;
+            pcVar25 = "Unsupported field type %d\n";
             goto LAB_1409a0628;
           case DLOG_TYPE_UINT16:
             uStack_11566 = uStack_11566 + 1;
-            *(ushort *)(&uStack_11520 + uVar24 * 0x11) =
+            *(ushort *)(&uStack_11520 + uVar20 * 0x11) =
                  *(ushort *)DStack_11560.field1_0x8.column.field4_0x18;
             break;
           case DLOG_TYPE_UINT64:
             uStack_11566 = uStack_11566 + 1;
-            (&uStack_11520)[uVar24 * 0x11] = *(ulong64 *)DStack_11560.field1_0x8.column.field4_0x18;
+            (&uStack_11520)[uVar20 * 0x11] = *(ulong64 *)DStack_11560.field1_0x8.column.field4_0x18;
             break;
           case DLOG_TYPE_STRING:
-            uVar22 = 0xffffffffffffffff;
+            uVar18 = 0xffffffffffffffff;
             do {
-              uVar22 = uVar22 + 1;
-            } while (*(uchar *)((longlong)DStack_11560.field1_0x8.column.field4_0x18 + uVar22) !=
+              uVar18 = uVar18 + 1;
+            } while (*(uchar *)((longlong)DStack_11560.field1_0x8.column.field4_0x18 + uVar18) !=
                      '\0');
-            uVar11 = truncate_cast<unsigned_char,unsigned___int64>(uVar22);
-            if (0x80 < (byte)(uVar11 + 3)) {
+            uVar10 = truncate_cast<unsigned_char,unsigned___int64>(uVar18);
+            if (0x80 < (byte)(uVar10 + 3)) {
               memset(local_508 + 0x40,0,0x7d);
               DLog_sprintf(local_508 + 0x40,0x7d,"%s");
             }
-            DLog_sprintf<128>((char (*) [128])(&uStack_11520 + uVar24 * 0x11),"\"%s\"");
+            DLog_sprintf<128>((char (*) [128])(&uStack_11520 + uVar20 * 0x11),"\"%s\"");
             uStack_11566 = uStack_11566 + 1;
           }
         }
         else {
-          if (0x13 < bVar29) {
+          if (0x13 < bVar24) {
 LAB_1409a0673:
             DLog_ErrorFatal(
                            "Reached the max number of tags that can be serialized per measurement. Increase MAX_TAGS_PER_MEASUREMENT.\n"
                            );
             return 0;
           }
-          sVar10 = DLog_Serialize_InfluxDB_BitPackerAddTag(&DStack_11560);
-          if (sVar10 < '\0') {
+          sVar9 = DLog_Serialize_InfluxDB_BitPackerAddTag(&DStack_11560);
+          if (sVar9 < '\0') {
 LAB_1409a065d:
             DLog_ErrorFatal("Invalid measurementTagIndex %d\n");
             return 0;
           }
-          uVar24 = (ulonglong)bVar29;
-          bVar29 = bVar29 + 1;
-          (&local_528)[uVar24] = sVar10;
+          uVar20 = (ulonglong)bVar24;
+          bVar24 = bVar24 + 1;
+          (&local_528)[uVar20] = sVar9;
         }
       }
       else {
         if (DStack_11560.type != DLOG_CMD_BREAK) {
-          pcVar30 = "Unsupported cmd type %d\n";
-          iVar13 = 0x317;
+          pcVar25 = "Unsupported cmd type %d\n";
+          iVar12 = 0x317;
 LAB_1409a0628:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
-                             iVar13,ASSERT_TYPE_ASSERT,"",pcVar30);
+                             iVar12,ASSERT_TYPE_ASSERT,"",pcVar25);
         }
         if (bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -1952,42 +1952,42 @@ LAB_1409a0628:
         bVar4 = true;
         bVar3 = true;
       }
-      bVar9 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      bVar8 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
     }
-    iVar13 = truncate_cast<int,__int64>(1);
-    pcVar7 = pcStack_11538;
-    if (param_4 - iVar13 < 1) {
+    iVar12 = truncate_cast<int,__int64>(1);
+    pcVar6 = pcStack_11538;
+    if (bufferSize - iVar12 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                          ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
     }
-    *pbVar1 = bVar29;
-    puVar27 = (ushort *)(pcVar30 + 2);
-    if (0x14 < bVar29) {
+    *pbVar1 = bVar24;
+    puVar23 = (ushort *)(pcVar25 + 2);
+    if (0x14 < bVar24) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",800,
                          ASSERT_TYPE_ASSERT,
                          "(numTags <= ( sizeof( *array_counter( tagsPresent ) ) + 0 ))","%s");
     }
-    if (bVar29 != 0) {
-      uVar24 = (ulonglong)bVar29;
-      psVar20 = &local_528;
+    if (bVar24 != 0) {
+      uVar20 = (ulonglong)bVar24;
+      data_00 = &local_528;
       do {
-        iVar13 = truncate_cast<int,__int64>((longlong)puVar27 - (longlong)pcVar7);
-        iVar13 = WriteBytesToBuffer(puVar27,param_4 - iVar13,psVar20,1);
-        psVar20 = psVar20 + 1;
-        puVar27 = (ushort *)((longlong)puVar27 + (longlong)iVar13);
-        uVar24 = uVar24 - 1;
-      } while (uVar24 != 0);
+        iVar12 = truncate_cast<int,__int64>((longlong)puVar23 - (longlong)pcVar6);
+        iVar12 = WriteBytesToBuffer(puVar23,bufferSize - iVar12,data_00,1);
+        data_00 = data_00 + 1;
+        puVar23 = (ushort *)((longlong)puVar23 + (longlong)iVar12);
+        uVar20 = uVar20 - 1;
+      } while (uVar20 != 0);
     }
-    iVar13 = truncate_cast<int,__int64>((longlong)puVar27 - (longlong)pcVar7);
-    if (param_4 - iVar13 < 2) {
+    iVar12 = truncate_cast<int,__int64>((longlong)puVar23 - (longlong)pcVar6);
+    if (bufferSize - iVar12 < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                          ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
     }
-    *puVar27 = uStack_11566;
-    puVar27 = puVar27 + 1;
+    *puVar23 = uStack_11566;
+    puVar23 = puVar23 + 1;
     if (0x200 < uStack_11566) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x329,
@@ -1996,108 +1996,108 @@ LAB_1409a0628:
     }
     if (uStack_11566 != 0) {
       do {
-        if (0xffffffff < ((longlong)puVar27 - (longlong)pcVar7) + 0x80000000U) {
+        if (0xffffffff < ((longlong)puVar23 - (longlong)pcVar6) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (param_4 - (int)((longlong)puVar27 - (longlong)pcVar7) < 2) {
+        if (bufferSize - (int)((longlong)puVar23 - (longlong)pcVar6) < 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
                              0x21a,ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
         }
-        *puVar27 = *(ushort *)(local_446 + uVar26 * 2 + -2);
-        puVar28 = puVar27 + 1;
-        switch(aDStack_11528[uVar26 * 0x88]) {
+        *puVar23 = *(ushort *)(local_446 + uVar22 * 2 + -2);
+        buffer_00 = puVar23 + 1;
+        switch(aDStack_11528[uVar22 * 0x88]) {
         case DLOG_TYPE_BOOL:
         case DLOG_TYPE_UINT8:
-          puVar21 = &uStack_11520 + uVar26 * 0x11;
-          iVar13 = truncate_cast<int,__int64>((longlong)puVar28 - (longlong)pcVar7);
-          uVar18 = 1;
+          data_01 = &uStack_11520 + uVar22 * 0x11;
+          iVar12 = truncate_cast<int,__int64>((longlong)buffer_00 - (longlong)pcVar6);
+          uVar17 = 1;
           break;
         case DLOG_TYPE_FLOAT32:
         case DLOG_TYPE_INT32:
         case DLOG_TYPE_UINT32:
-          puVar21 = &uStack_11520 + uVar26 * 0x11;
-          iVar13 = truncate_cast<int,__int64>((longlong)puVar28 - (longlong)pcVar7);
-          uVar18 = 4;
+          data_01 = &uStack_11520 + uVar22 * 0x11;
+          iVar12 = truncate_cast<int,__int64>((longlong)buffer_00 - (longlong)pcVar6);
+          uVar17 = 4;
           break;
         default:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
                              0x35e,ASSERT_TYPE_ASSERT,"","Unsupported field type %d\n");
         case DLOG_TYPE_UINT16:
-          puVar21 = &uStack_11520 + uVar26 * 0x11;
-          iVar13 = truncate_cast<int,__int64>((longlong)puVar28 - (longlong)pcVar7);
-          uVar18 = 2;
+          data_01 = &uStack_11520 + uVar22 * 0x11;
+          iVar12 = truncate_cast<int,__int64>((longlong)buffer_00 - (longlong)pcVar6);
+          uVar17 = 2;
           break;
         case DLOG_TYPE_UINT64:
-          puVar21 = &uStack_11520 + uVar26 * 0x11;
-          iVar13 = truncate_cast<int,__int64>((longlong)puVar28 - (longlong)pcVar7);
-          uVar18 = 8;
+          data_01 = &uStack_11520 + uVar22 * 0x11;
+          iVar12 = truncate_cast<int,__int64>((longlong)buffer_00 - (longlong)pcVar6);
+          uVar17 = 8;
           break;
         case DLOG_TYPE_STRING:
-          puVar21 = &uStack_11520 + uVar26 * 0x11;
-          uVar22 = 0xffffffffffffffff;
+          data_01 = &uStack_11520 + uVar22 * 0x11;
+          uVar18 = 0xffffffffffffffff;
           do {
-            uVar22 = uVar22 + 1;
-          } while (*(char *)((longlong)puVar21 + uVar22) != '\0');
-          bVar29 = truncate_cast<unsigned_char,unsigned___int64>(uVar22);
-          iVar13 = truncate_cast<int,__int64>((longlong)puVar28 - (longlong)pcVar7);
-          if (param_4 - iVar13 < 1) {
+            uVar18 = uVar18 + 1;
+          } while (*(char *)((longlong)data_01 + uVar18) != '\0');
+          bVar24 = truncate_cast<unsigned_char,unsigned___int64>(uVar18);
+          iVar12 = truncate_cast<int,__int64>((longlong)buffer_00 - (longlong)pcVar6);
+          if (bufferSize - iVar12 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",
                                0x21a,ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
           }
-          *(byte *)puVar28 = bVar29;
-          puVar28 = (ushort *)((longlong)puVar27 + 3);
-          iVar13 = truncate_cast<int,__int64>((longlong)puVar28 - (longlong)pcVar7);
-          uVar18 = (uint)bVar29;
+          *(byte *)buffer_00 = bVar24;
+          buffer_00 = (ushort *)((longlong)puVar23 + 3);
+          iVar12 = truncate_cast<int,__int64>((longlong)buffer_00 - (longlong)pcVar6);
+          uVar17 = (uint)bVar24;
         }
-        iVar13 = WriteBytesToBuffer(puVar28,param_4 - iVar13,puVar21,uVar18);
-        puVar27 = (ushort *)((longlong)puVar28 + (longlong)iVar13);
-        uVar25 = (short)uVar26 + 1;
-        uVar26 = (ulonglong)uVar25;
-      } while (uVar25 < uStack_11566);
+        iVar12 = WriteBytesToBuffer(buffer_00,bufferSize - iVar12,data_01,uVar17);
+        puVar23 = (ushort *)((longlong)buffer_00 + (longlong)iVar12);
+        uVar21 = (short)uVar22 + 1;
+        uVar22 = (ulonglong)uVar21;
+      } while (uVar21 < uStack_11566);
     }
-    iVar13 = truncate_cast<int,__int64>((longlong)puVar27 - (longlong)pcVar7);
-    if (param_4 - iVar13 < 8) {
+    iVar12 = truncate_cast<int,__int64>((longlong)puVar23 - (longlong)pcVar6);
+    if (bufferSize - iVar12 < 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                          ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
     }
-    *(undefined8 *)puVar27 = uStack_11530;
-    iVar13 = truncate_cast<int,__int64>(((longlong)puVar27 - (longlong)pcVar7) + 8);
+    *(undefined8 *)puVar23 = uStack_11530;
+    iVar12 = truncate_cast<int,__int64>(((longlong)puVar23 - (longlong)pcVar6) + 8);
   }
   else {
     DLog_ErrorFatal("DLOG_CMD_INFLUXDB_EVENT expected\n");
   }
-  return iVar13;
+  return iVar12;
 }
 
 
 // 1409A6490  ReadBytesFromBuffer  (dlog/dlog_serializers.cpp:887)
 
-int __cdecl ReadBytesFromBuffer(void *param_1,int param_2,void *param_3,int param_4)
+int __cdecl ReadBytesFromBuffer(void *srcBuffer,int srcBufferSize,void *dstBuffer,int dstBufferSize)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (srcBuffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x378,
                        ASSERT_TYPE_ASSERT,"(srcBuffer != nullptr)","%s");
   }
-  if (0 < param_4) {
-    if (0 < param_2) {
-      if (param_2 < param_4) {
+  if (0 < dstBufferSize) {
+    if (0 < srcBufferSize) {
+      if (srcBufferSize < dstBufferSize) {
         DLog_ErrorFatal("Trying to read %d bytes out of a %d bytes buffer\n");
       }
       else {
-        param_2 = param_4;
-        if (param_3 != (void *)0x0) {
-          memcpy(param_3,param_1,(longlong)param_4);
+        srcBufferSize = dstBufferSize;
+        if (dstBuffer != (void *)0x0) {
+          memcpy(dstBuffer,srcBuffer,(longlong)dstBufferSize);
         }
       }
-      return param_2;
+      return srcBufferSize;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x37a,
@@ -2119,7 +2119,7 @@ int __cdecl ReadBytesFromBuffer(void *param_1,int param_2,void *param_3,int para
 
 int __cdecl
 DLog_Serialize_InfluxDB_PostBitPacker
-          (DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+          (DLogReadContext *context,DLogEventInfo *info,void *buffer,int bufferSize)
 
 {
   uchar *_Src;
@@ -2148,27 +2148,27 @@ DLog_Serialize_InfluxDB_PostBitPacker
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_628;
-  if (param_1 == (DLogReadContext *)0x0) {
+  if (context == (DLogReadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x3a0,
                        ASSERT_TYPE_ASSERT,"(context != nullptr)","%s");
   }
-  if (param_2 == (DLogEventInfo *)0x0) {
+  if (info == (DLogEventInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x3a1,
                        ASSERT_TYPE_ASSERT,"(info != nullptr)","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x3a2,
                        ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
   }
-  if (param_4 < 1) {
+  if (bufferSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x3a3,
                        ASSERT_TYPE_ASSERT,"(bufferSize > 0)","%s");
   }
-  pbVar6 = param_1->buffer;
+  pbVar6 = context->buffer;
   local_5d0 = 0;
   local_5d6 = '\0';
   local_5d7 = 0;
@@ -2180,7 +2180,7 @@ DLog_Serialize_InfluxDB_PostBitPacker
   local_588[5] = '\0';
   local_588[6] = '\0';
   local_588[7] = '\0';
-  pbVar12 = pbVar6 + param_1->bufferSize;
+  pbVar12 = pbVar6 + context->bufferSize;
   local_588[8] = '\0';
   local_588[9] = '\0';
   local_588[10] = '\0';
@@ -2665,34 +2665,34 @@ LAB_1409a1846:
     } while (pbVar6 < pbVar12);
   }
   iVar1 = truncate_cast<int,__int64>(0);
-  if (param_4 - iVar1 < 4) {
+  if (bufferSize - iVar1 < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
   }
-  *(undefined4 *)param_3 = 1;
+  *(undefined4 *)buffer = 1;
   if (cVar4 < '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x441,
                        ASSERT_TYPE_ASSERT,"(numUniqueMeasurementNames > 0)","%s");
   }
   iVar1 = truncate_cast<int,__int64>(4);
-  if (param_4 - iVar1 < 1) {
+  if (bufferSize - iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
   }
-  *(char *)((longlong)param_3 + 4) = cVar4;
-  pbVar6 = (byte *)((longlong)param_3 + 5);
+  *(char *)((longlong)buffer + 4) = cVar4;
+  pbVar6 = (byte *)((longlong)buffer + 5);
   bVar11 = 0;
   do {
     if (local_588[(char)bVar11] != '\0') {
-      if (0xffffffff < ((longlong)pbVar6 - (longlong)param_3) + 0x80000000U) {
+      if (0xffffffff < ((longlong)pbVar6 - (longlong)buffer) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)((longlong)pbVar6 - (longlong)param_3) < 1) {
+      if (bufferSize - (int)((longlong)pbVar6 - (longlong)buffer) < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2720,12 +2720,12 @@ LAB_1409a1846:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if ((byte *)0xffffffff < pbVar6 + (1 - (longlong)param_3) + 0x80000000) {
+      if ((byte *)0xffffffff < pbVar6 + (1 - (longlong)buffer) + 0x80000000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)(pbVar6 + (1 - (longlong)param_3)) < 1) {
+      if (bufferSize - (int)(pbVar6 + (1 - (longlong)buffer)) < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2733,12 +2733,12 @@ LAB_1409a1846:
       pbVar6[1] = (byte)uVar3;
       pbVar6 = pbVar6 + 2;
       uVar3 = uVar3 & 0xff;
-      if (0xffffffff < ((longlong)pbVar6 - (longlong)param_3) + 0x80000000U) {
+      if (0xffffffff < ((longlong)pbVar6 - (longlong)buffer) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)((longlong)pbVar6 - (longlong)param_3) < (int)uVar3) {
+      if (bufferSize - (int)((longlong)pbVar6 - (longlong)buffer) < (int)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2748,8 +2748,8 @@ LAB_1409a1846:
     }
     bVar11 = bVar11 + 1;
   } while (bVar11 < 0x40);
-  iVar1 = truncate_cast<int,__int64>((longlong)pbVar6 - (longlong)param_3);
-  if (param_4 - iVar1 < 1) {
+  iVar1 = truncate_cast<int,__int64>((longlong)pbVar6 - (longlong)buffer);
+  if (bufferSize - iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2759,12 +2759,12 @@ LAB_1409a1846:
   bVar11 = 0;
   do {
     if (local_5a8[(char)bVar11] != '\0') {
-      if (0xffffffff < ((longlong)pbVar6 - (longlong)param_3) + 0x80000000U) {
+      if (0xffffffff < ((longlong)pbVar6 - (longlong)buffer) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)((longlong)pbVar6 - (longlong)param_3) < 1) {
+      if (bufferSize - (int)((longlong)pbVar6 - (longlong)buffer) < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2792,12 +2792,12 @@ LAB_1409a1846:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if ((byte *)0xffffffff < pbVar6 + (1 - (longlong)param_3) + 0x80000000) {
+      if ((byte *)0xffffffff < pbVar6 + (1 - (longlong)buffer) + 0x80000000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)(pbVar6 + (1 - (longlong)param_3)) < 1) {
+      if (bufferSize - (int)(pbVar6 + (1 - (longlong)buffer)) < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2805,12 +2805,12 @@ LAB_1409a1846:
       pbVar6[1] = (byte)uVar3;
       pbVar6 = pbVar6 + 2;
       uVar3 = uVar3 & 0xff;
-      if (0xffffffff < ((longlong)pbVar6 - (longlong)param_3) + 0x80000000U) {
+      if (0xffffffff < ((longlong)pbVar6 - (longlong)buffer) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)((longlong)pbVar6 - (longlong)param_3) < (int)uVar3) {
+      if (bufferSize - (int)((longlong)pbVar6 - (longlong)buffer) < (int)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2820,8 +2820,8 @@ LAB_1409a1846:
     }
     bVar11 = bVar11 + 1;
   } while (bVar11 < 0x14);
-  iVar1 = truncate_cast<int,__int64>((longlong)pbVar6 - (longlong)param_3);
-  if (param_4 - iVar1 < 2) {
+  iVar1 = truncate_cast<int,__int64>((longlong)pbVar6 - (longlong)buffer);
+  if (bufferSize - iVar1 < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2831,12 +2831,12 @@ LAB_1409a1846:
   uVar9 = 0;
   do {
     if (local_588[(longlong)(short)uVar9 + 0x40] != '\0') {
-      if (0xffffffff < ((longlong)puVar7 - (longlong)param_3) + 0x80000000U) {
+      if (0xffffffff < ((longlong)puVar7 - (longlong)buffer) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)((longlong)puVar7 - (longlong)param_3) < 2) {
+      if (bufferSize - (int)((longlong)puVar7 - (longlong)buffer) < 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2864,13 +2864,13 @@ LAB_1409a1846:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      pbVar6 = (byte *)((longlong)puVar7 + (2 - (longlong)param_3));
+      pbVar6 = (byte *)((longlong)puVar7 + (2 - (longlong)buffer));
       if ((byte *)0xffffffff < pbVar6 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)pbVar6 < 1) {
+      if (bufferSize - (int)pbVar6 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2878,12 +2878,12 @@ LAB_1409a1846:
       *(byte *)(puVar7 + 1) = (byte)uVar3;
       pbVar6 = (byte *)((longlong)puVar7 + 3);
       uVar3 = uVar3 & 0xff;
-      if (0xffffffff < ((longlong)pbVar6 - (longlong)param_3) + 0x80000000U) {
+      if (0xffffffff < ((longlong)pbVar6 - (longlong)buffer) + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (param_4 - (int)((longlong)pbVar6 - (longlong)param_3) < (int)uVar3) {
+      if (bufferSize - (int)((longlong)pbVar6 - (longlong)buffer) < (int)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_serializers.cpp",0x21a,
                            ASSERT_TYPE_ASSERT,"(bufferSize >= size)","%s");
@@ -2893,14 +2893,14 @@ LAB_1409a1846:
     }
     uVar9 = uVar9 + 1;
     if (0x4ff < uVar9) {
-      iVar1 = param_1->bufferSize;
-      _Src = param_1->buffer;
-      iVar2 = truncate_cast<int,__int64>((longlong)puVar7 - (longlong)param_3);
-      if (iVar1 <= param_4 - iVar2) {
+      iVar1 = context->bufferSize;
+      _Src = context->buffer;
+      iVar2 = truncate_cast<int,__int64>((longlong)puVar7 - (longlong)buffer);
+      if (iVar1 <= bufferSize - iVar2) {
         memcpy(puVar7,_Src,(longlong)iVar1);
         iVar1 = truncate_cast<int,__int64>
-                          ((long64)((longlong)puVar7 + ((longlong)iVar1 - (longlong)param_3)));
-        param_2->serializationFormat = 6;
+                          ((long64)((longlong)puVar7 + ((longlong)iVar1 - (longlong)buffer)));
+        info->serializationFormat = 6;
         return iVar1;
       }
                     /* WARNING: Subroutine does not return */
@@ -2918,16 +2918,16 @@ LAB_1409a1846:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DLog_Serialize_Blackbox(DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_Blackbox(DLogReadContext *context,DLogEventInfo *info,void *buffer,int bufferSize)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
   XUID XVar4;
-  bb_msg_t *pbVar5;
-  ulong64 uVar6;
-  char *pcVar7;
+  bb_msg_t *msg;
+  ulong64 uVar5;
+  char *dest;
   undefined1 auStackY_5f8 [32];
   ulong64 uStack_5a8;
   DLogCmd local_5a0;
@@ -2944,25 +2944,25 @@ DLog_Serialize_Blackbox(DLogReadContext *param_1,DLogEventInfo *param_2,void *pa
   if (!bVar1) {
     return 0;
   }
-  local_4b8.event = param_1->event;
-  local_4b8.row = param_1->row;
-  local_4b8.position = param_1->position;
-  local_4b8._20_4_ = *(undefined4 *)&param_1->field_0x14;
-  local_4b8.buffer = param_1->buffer;
-  local_4b8.bufferSize = param_1->bufferSize;
-  local_4b8.error = param_1->error;
-  local_4b8.userId = param_1->userId;
-  local_4b8.rowArrayName._0_8_ = *(undefined8 *)param_1->rowArrayName;
-  local_4b8.rowArrayName._8_8_ = *(undefined8 *)(param_1->rowArrayName + 8);
-  local_4b8.rowArrayName._16_8_ = *(undefined8 *)(param_1->rowArrayName + 0x10);
-  local_4b8.rowArrayName._24_8_ = *(undefined8 *)(param_1->rowArrayName + 0x18);
-  local_4b8.rowArrayName._32_8_ = *(undefined8 *)(param_1->rowArrayName + 0x20);
-  local_4b8.rowArrayName._40_8_ = *(undefined8 *)(param_1->rowArrayName + 0x28);
-  local_4b8.rowArrayIndex = param_1->rowArrayIndex;
-  local_4b8._116_4_ = *(undefined4 *)&param_1->field_0x74;
-  local_4b8.rowArrayName._48_8_ = *(undefined8 *)(param_1->rowArrayName + 0x30);
-  local_4b8.rowArrayName._56_8_ = *(undefined8 *)(param_1->rowArrayName + 0x38);
-  if (param_1->userId != 0) {
+  local_4b8.event = context->event;
+  local_4b8.row = context->row;
+  local_4b8.position = context->position;
+  local_4b8._20_4_ = *(undefined4 *)&context->field_0x14;
+  local_4b8.buffer = context->buffer;
+  local_4b8.bufferSize = context->bufferSize;
+  local_4b8.error = context->error;
+  local_4b8.userId = context->userId;
+  local_4b8.rowArrayName._0_8_ = *(undefined8 *)context->rowArrayName;
+  local_4b8.rowArrayName._8_8_ = *(undefined8 *)(context->rowArrayName + 8);
+  local_4b8.rowArrayName._16_8_ = *(undefined8 *)(context->rowArrayName + 0x10);
+  local_4b8.rowArrayName._24_8_ = *(undefined8 *)(context->rowArrayName + 0x18);
+  local_4b8.rowArrayName._32_8_ = *(undefined8 *)(context->rowArrayName + 0x20);
+  local_4b8.rowArrayName._40_8_ = *(undefined8 *)(context->rowArrayName + 0x28);
+  local_4b8.rowArrayIndex = context->rowArrayIndex;
+  local_4b8._116_4_ = *(undefined4 *)&context->field_0x74;
+  local_4b8.rowArrayName._48_8_ = *(undefined8 *)(context->rowArrayName + 0x30);
+  local_4b8.rowArrayName._56_8_ = *(undefined8 *)(context->rowArrayName + 0x38);
+  if (context->userId != 0) {
     XVar4 = XUID::FromUInt64((ulong64)local_578);
                     /* WARNING: Load size is inaccurate */
     uVar2 = Live_GetControllerIndexFromXuid((XUID)*XVar4.m_id);
@@ -2984,26 +2984,26 @@ LAB_1409a36e6:
     if ((local_5a0.type == DLOG_CMD_EVENT) &&
        (bVar1 = BB_CheckThrottle(local_5a0.field1_0x8.event.name), bVar1)) {
       BB_Lock();
-      pbVar5 = BB_GetMsg();
-      local_538.event = param_1->event;
-      local_538.row = param_1->row;
-      local_538.position = param_1->position;
-      local_538._20_4_ = *(undefined4 *)&param_1->field_0x14;
-      local_538.buffer = param_1->buffer;
-      local_538.bufferSize = param_1->bufferSize;
-      local_538.error = param_1->error;
-      local_538.userId = param_1->userId;
-      local_538.rowArrayName._0_8_ = *(undefined8 *)param_1->rowArrayName;
-      local_538.rowArrayName._8_8_ = *(undefined8 *)(param_1->rowArrayName + 8);
-      local_538.rowArrayName._16_8_ = *(undefined8 *)(param_1->rowArrayName + 0x10);
-      local_538.rowArrayName._24_8_ = *(undefined8 *)(param_1->rowArrayName + 0x18);
-      local_538.rowArrayName._32_8_ = *(undefined8 *)(param_1->rowArrayName + 0x20);
-      local_538.rowArrayName._40_8_ = *(undefined8 *)(param_1->rowArrayName + 0x28);
-      local_538.rowArrayIndex = param_1->rowArrayIndex;
-      local_538._116_4_ = *(undefined4 *)&param_1->field_0x74;
-      local_538.rowArrayName._48_8_ = *(undefined8 *)(param_1->rowArrayName + 0x30);
-      local_538.rowArrayName._56_8_ = *(undefined8 *)(param_1->rowArrayName + 0x38);
-      pcVar7 = local_438;
+      msg = BB_GetMsg();
+      local_538.event = context->event;
+      local_538.row = context->row;
+      local_538.position = context->position;
+      local_538._20_4_ = *(undefined4 *)&context->field_0x14;
+      local_538.buffer = context->buffer;
+      local_538.bufferSize = context->bufferSize;
+      local_538.error = context->error;
+      local_538.userId = context->userId;
+      local_538.rowArrayName._0_8_ = *(undefined8 *)context->rowArrayName;
+      local_538.rowArrayName._8_8_ = *(undefined8 *)(context->rowArrayName + 8);
+      local_538.rowArrayName._16_8_ = *(undefined8 *)(context->rowArrayName + 0x10);
+      local_538.rowArrayName._24_8_ = *(undefined8 *)(context->rowArrayName + 0x18);
+      local_538.rowArrayName._32_8_ = *(undefined8 *)(context->rowArrayName + 0x20);
+      local_538.rowArrayName._40_8_ = *(undefined8 *)(context->rowArrayName + 0x28);
+      local_538.rowArrayIndex = context->rowArrayIndex;
+      local_538._116_4_ = *(undefined4 *)&context->field_0x74;
+      local_538.rowArrayName._48_8_ = *(undefined8 *)(context->rowArrayName + 0x30);
+      local_538.rowArrayName._56_8_ = *(undefined8 *)(context->rowArrayName + 0x38);
+      dest = local_438;
       DLog_GetNextCmd(&local_538,&local_570);
       if (local_570.type == DLOG_CMD_EVENT) {
         iVar3 = strcmp(local_570.field1_0x8.event.name,"connections");
@@ -3032,18 +3032,18 @@ LAB_1409a36e6:
                  (char *)0x0) &&
                (**(char **)(&DAT_14506a540 + (ulonglong)local_570.field1_0x8.column.type * 8) !=
                 '\0')) {
-              uVar6 = DLog_sprintf(pcVar7,(longlong)local_38 - (longlong)pcVar7,"%s %s ");
-              pcVar7 = pcVar7 + uVar6;
+              uVar5 = DLog_sprintf(dest,(longlong)local_38 - (longlong)dest,"%s %s ");
+              dest = dest + uVar5;
             }
           }
           bVar1 = DLog_GetNextCmdType(&local_538,DLOG_CMD_EVENT_END);
         }
       }
       iVar3 = BB_ParseAndCacheFormatString
-                        (pbVar5,local_5a0.field1_0x8.event.name,local_438,local_578,local_548,true);
-      BB_WriteVarUInt32(pbVar5,(iVar3 * 4 | uVar2 & 3) << 2);
+                        (msg,local_5a0.field1_0x8.event.name,local_438,local_578,local_548,true);
+      BB_WriteVarUInt32(msg,(iVar3 * 4 | uVar2 & 3) << 2);
       uVar2 = BB_GetDeltaTime();
-      BB_WriteVarUInt32(pbVar5,uVar2);
+      BB_WriteVarUInt32(msg,uVar2);
       bVar1 = DLog_GetNextCmdType(&local_4b8,DLOG_CMD_EVENT_END);
       while (!bVar1) {
         DLog_GetNextCmd(&local_4b8,&local_5a0);
@@ -3060,15 +3060,15 @@ LAB_1409a36e6:
         case DLOG_TYPE_NULL:
           break;
         case DLOG_TYPE_BOOL:
-          BB_WriteVarUInt32(pbVar5,(uint)*(byte *)local_5a0.field1_0x8.column.field4_0x18 * 2);
+          BB_WriteVarUInt32(msg,(uint)*(byte *)local_5a0.field1_0x8.column.field4_0x18 * 2);
           break;
         case DLOG_TYPE_FLOAT32:
           uStack_5a8 = CONCAT44(uStack_5a8._4_4_,*(uint *)local_5a0.field1_0x8.column.field4_0x18);
-          BB_Copy(pbVar5,&uStack_5a8,4);
+          BB_Copy(msg,&uStack_5a8,4);
           break;
         case DLOG_TYPE_FLOAT64:
           uStack_5a8 = *(ulong64 *)local_5a0.field1_0x8.column.field4_0x18;
-          BB_Copy(pbVar5,&uStack_5a8,8);
+          BB_Copy(msg,&uStack_5a8,8);
           break;
         case DLOG_TYPE_INT8:
           uVar2 = (uint)(char)*(byte *)local_5a0.field1_0x8.column.field4_0x18;
@@ -3079,30 +3079,30 @@ LAB_1409a36e6:
         case DLOG_TYPE_INT32:
           uVar2 = *(uint *)local_5a0.field1_0x8.column.field4_0x18;
 LAB_1409a3a92:
-          BB_WriteVarUInt32(pbVar5,(int)uVar2 >> 0x1f ^ uVar2 * 2);
+          BB_WriteVarUInt32(msg,(int)uVar2 >> 0x1f ^ uVar2 * 2);
           break;
         case DLOG_TYPE_INT64:
-          BB_WriteVarUInt64(pbVar5,(longlong)*(ulong64 *)local_5a0.field1_0x8.column.field4_0x18 >>
-                                   0x3f ^ *(ulong64 *)local_5a0.field1_0x8.column.field4_0x18 * 2);
+          BB_WriteVarUInt64(msg,(longlong)*(ulong64 *)local_5a0.field1_0x8.column.field4_0x18 >>
+                                0x3f ^ *(ulong64 *)local_5a0.field1_0x8.column.field4_0x18 * 2);
           break;
         case DLOG_TYPE_UINT8:
-          BB_WriteVarUInt32(pbVar5,(uint)*(byte *)local_5a0.field1_0x8.column.field4_0x18);
+          BB_WriteVarUInt32(msg,(uint)*(byte *)local_5a0.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_UINT16:
-          BB_WriteVarUInt32(pbVar5,(uint)*(ushort *)local_5a0.field1_0x8.column.field4_0x18);
+          BB_WriteVarUInt32(msg,(uint)*(ushort *)local_5a0.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_UINT32:
-          BB_WriteVarUInt32(pbVar5,*(uint *)local_5a0.field1_0x8.column.field4_0x18);
+          BB_WriteVarUInt32(msg,*(uint *)local_5a0.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_UINT64:
-          BB_WriteVarUInt64(pbVar5,*(ulong64 *)local_5a0.field1_0x8.column.field4_0x18);
+          BB_WriteVarUInt64(msg,*(ulong64 *)local_5a0.field1_0x8.column.field4_0x18);
           break;
         case DLOG_TYPE_STRING:
-          uVar6 = 0xffffffffffffffff;
+          uVar5 = 0xffffffffffffffff;
           do {
-            uVar6 = uVar6 + 1;
-          } while (*(byte *)((longlong)local_5a0.field1_0x8.column.field4_0x18 + uVar6) != 0);
-          BB_WriteString(pbVar5,(char *)local_5a0.field1_0x8.column.field4_0x18,uVar6);
+            uVar5 = uVar5 + 1;
+          } while (*(byte *)((longlong)local_5a0.field1_0x8.column.field4_0x18 + uVar5) != 0);
+          BB_WriteString(msg,(char *)local_5a0.field1_0x8.column.field4_0x18,uVar5);
           break;
         default:
                     /* WARNING: Subroutine does not return */
@@ -3113,7 +3113,7 @@ switchD_1409a3a0f_caseD_3:
         bVar1 = DLog_GetNextCmdType(&local_4b8,DLOG_CMD_EVENT_END);
       }
       BB_Unlock();
-      if ((pbVar5->overflow != false) && (bVar1 = Sys_IsMainThread(), bVar1)) {
+      if ((msg->overflow != false) && (bVar1 = Sys_IsMainThread(), bVar1)) {
         BB_NetworkFlush();
       }
     }
@@ -3125,15 +3125,14 @@ switchD_1409a3a0f_caseD_3:
 // 1409A3D70  DLog_Serialize_DDLReadGUID  (dlog/dlog_serializers.cpp:1355)
 
 int __cdecl
-DLog_Serialize_DDLReadGUID
-          (DLogReadContext *param_1,DLogEventInfo *param_2,void *param_3,int param_4)
+DLog_Serialize_DDLReadGUID(DLogReadContext *context,DLogEventInfo *info,void *buffer,int bufferSize)
 
 {
   DDLHeader *pDVar1;
   DDLHeader local_28;
   
-  pDVar1 = DDL_GetHeader(&local_28,param_1->buffer,false);
-  param_2->guid = pDVar1->guid;
+  pDVar1 = DDL_GetHeader(&local_28,context->buffer,false);
+  info->guid = pDVar1->guid;
   return -1;
 }
 

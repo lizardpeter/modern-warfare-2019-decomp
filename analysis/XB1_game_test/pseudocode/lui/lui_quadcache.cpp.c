@@ -98,15 +98,15 @@ int __cdecl LUI_QuadCache_GetMemoryAllocatedForQuadCaches(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-UIQuadCache * __cdecl LUI_QuadCache_GetNext(UIQuadCache *param_1)
+UIQuadCache * __cdecl LUI_QuadCache_GetNext(UIQuadCache *quadCache)
 
 {
-  if (param_1 == (UIQuadCache *)0x0) {
+  if (quadCache == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(quadCache)","%s");
   }
-  return param_1->next;
+  return quadCache->next;
 }
 
 
@@ -122,34 +122,34 @@ UIQuadCache * __cdecl LUI_QuadCache_GetNext(UIQuadCache *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-UIQuadCache * __cdecl LUI_QuadCache_Allocate(lua_State *param_1)
+UIQuadCache * __cdecl LUI_QuadCache_Allocate(lua_State *luaVM)
 
 {
-  UIQuadCache *pUVar1;
-  bool bVar2;
-  ulonglong uVar3;
+  UIQuadCache *p;
+  bool bVar1;
+  ulonglong uVar2;
   
-  bVar2 = false;
+  bVar1 = false;
   while( true ) {
     if (s_quadCachePool.m_firstFree < 0x1194) {
-      uVar3 = (ulonglong)s_quadCachePool.m_firstFree;
-      s_quadCachePool.m_firstFree = s_quadCachePool.m_poolData[uVar3];
-      s_quadCachePool.m_poolData[uVar3] = 0x1195;
-      pUVar1 = s_quadCachePool.m_pool + uVar3;
-      lua_pushlightuserdata(param_1,pUVar1);
-      if (pUVar1 != (UIQuadCache *)0x0) {
-        lua_settop(param_1,-2);
+      uVar2 = (ulonglong)s_quadCachePool.m_firstFree;
+      s_quadCachePool.m_firstFree = s_quadCachePool.m_poolData[uVar2];
+      s_quadCachePool.m_poolData[uVar2] = 0x1195;
+      p = s_quadCachePool.m_pool + uVar2;
+      lua_pushlightuserdata(luaVM,p);
+      if (p != (UIQuadCache *)0x0) {
+        lua_settop(luaVM,-2);
         s_LUIAllocatedQuadCaches = s_LUIAllocatedQuadCaches + 1;
         s_LUIAllocatedQuadCachesMemory = s_LUIAllocatedQuadCachesMemory + 0xf8;
-        return pUVar1;
+        return p;
       }
     }
-    if (bVar2) break;
-    LUI_EmergencyFullGC(param_1,"Quad cache pool full (%i) (MAX_LUI_ELEMENTS)");
-    bVar2 = true;
+    if (bVar1) break;
+    LUI_EmergencyFullGC(luaVM,"Quad cache pool full (%i) (MAX_LUI_ELEMENTS)");
+    bVar1 = true;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"Failed to allocate from quad cache pool");
+  luaL_error(luaVM,"Failed to allocate from quad cache pool");
 }
 
 
@@ -161,31 +161,31 @@ UIQuadCache * __cdecl LUI_QuadCache_Allocate(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_FreeTextRef(lua_State *param_1,UIQuadCache *param_2)
+void __cdecl LUI_QuadCache_FreeTextRef(lua_State *luaVM,UIQuadCache *quadCache)
 
 {
   int iVar1;
   
-  if (param_2->type == TEXT) {
-    if ((param_2->field11_0x78).text.textRef == -2) {
+  if (quadCache->type == TEXT) {
+    if ((quadCache->field11_0x78).text.textRef == -2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xb7,
                          ASSERT_TYPE_ASSERT,"(quadCache->text.textRef != (-2))","%s");
     }
-    iVar1 = (param_2->field11_0x78).text.textRef;
+    iVar1 = (quadCache->field11_0x78).text.textRef;
     LUI_Tween_Verify_Tween_Metatable_Unref(-10000,iVar1);
     if (iVar1 != -1) {
-      lua_rawgeti(param_1,-10000,iVar1);
-      iVar1 = lua_isstring(param_1,-1);
+      lua_rawgeti(luaVM,-10000,iVar1);
+      iVar1 = lua_isstring(luaVM,-1);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,
                            ASSERT_TYPE_ASSERT,"(isFunction( luaVM, -1 ))","%s");
       }
-      lua_settop(param_1,-2);
+      lua_settop(luaVM,-2);
     }
-    LUI_Ref_Monitor_RemoveRef(param_1,-10000,(param_2->field11_0x78).text.textRef);
-    (param_2->field11_0x78).text.textRef = -2;
+    LUI_Ref_Monitor_RemoveRef(luaVM,-10000,(quadCache->field11_0x78).text.textRef);
+    (quadCache->field11_0x78).text.textRef = -2;
   }
   return;
 }
@@ -202,7 +202,7 @@ void __cdecl LUI_QuadCache_FreeTextRef(lua_State *param_1,UIQuadCache *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_FreeChain(lua_State *param_1,UIQuadCache *param_2,UIQuadCache *param_3)
+void __cdecl LUI_QuadCache_FreeChain(lua_State *luaVM,UIQuadCache *chainStart,UIQuadCache *chainEnd)
 
 {
   UIQuadCache *pUVar1;
@@ -212,19 +212,19 @@ void __cdecl LUI_QuadCache_FreeChain(lua_State *param_1,UIQuadCache *param_2,UIQ
   ulonglong uVar5;
   bool bVar6;
   
-  if (param_2 != (UIQuadCache *)0x0) {
+  if (chainStart != (UIQuadCache *)0x0) {
     bVar6 = false;
     do {
       if (bVar6) {
         return;
       }
-      bVar6 = param_2 == param_3;
-      if (param_2 == (UIQuadCache *)0x0) {
+      bVar6 = chainStart == chainEnd;
+      if (chainStart == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x8e,
                            ASSERT_TYPE_ASSERT,"(quadCache)","%s");
       }
-      pUVar1 = param_2->next;
+      pUVar1 = chainStart->next;
       s_LUIAllocatedQuadCaches = s_LUIAllocatedQuadCaches + -1;
       s_LUIAllocatedQuadCachesMemory = s_LUIAllocatedQuadCachesMemory + -0xf8;
       bVar2 = LUI_IsInitialized();
@@ -233,10 +233,10 @@ void __cdecl LUI_QuadCache_FreeChain(lua_State *param_1,UIQuadCache *param_2,UIQ
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xc4,
                            ASSERT_TYPE_ASSERT,"(LUI_IsInitialized())","%s");
       }
-      LUI_QuadCache_FreeTextRef(param_1,param_2);
+      LUI_QuadCache_FreeTextRef(luaVM,chainStart);
       lVar3 = SUB168(SEXT816(-0x7bdef7bdef7bdef7) *
-                     SEXT816((longlong)(param_2[-0x15faaa8].verts + 3)),8) +
-              (longlong)(param_2[-0x15faaa8].verts + 3);
+                     SEXT816((longlong)(chainStart[-0x15faaa8].verts + 3)),8) +
+              (longlong)(chainStart[-0x15faaa8].verts + 3);
       uVar4 = (lVar3 >> 7) - (lVar3 >> 0x3f);
       if (0x1193 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -256,8 +256,8 @@ void __cdecl LUI_QuadCache_FreeChain(lua_State *param_1,UIQuadCache *param_2,UIQ
       }
       s_quadCachePool.m_poolData[uVar5] = s_quadCachePool.m_firstFree;
       s_quadCachePool.m_firstFree = (ushort)uVar4;
-      memset(param_2,0,0xf8);
-      param_2 = pUVar1;
+      memset(chainStart,0,0xf8);
+      chainStart = pUVar1;
     } while (pUVar1 != (UIQuadCache *)0x0);
   }
   return;
@@ -273,14 +273,14 @@ void __cdecl LUI_QuadCache_FreeChain(lua_State *param_1,UIQuadCache *param_2,UIQ
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_Element_WipeCache(lua_State *param_1,LUIElement *param_2)
+void __cdecl LUI_QuadCache_Element_WipeCache(lua_State *luaVM,LUIElement *element)
 
 {
-  if (param_2->firstCache != (UIQuadCache *)0x0) {
-    LUI_QuadCache_FreeChain(param_1,param_2->firstCache,param_2->lastCache);
-    param_2->firstCache = (UIQuadCache *)0x0;
-    param_2->lastCache = (UIQuadCache *)0x0;
-    param_2->hasLeftoverQuadcache = false;
+  if (element->firstCache != (UIQuadCache *)0x0) {
+    LUI_QuadCache_FreeChain(luaVM,element->firstCache,element->lastCache);
+    element->firstCache = (UIQuadCache *)0x0;
+    element->lastCache = (UIQuadCache *)0x0;
+    element->hasLeftoverQuadcache = false;
   }
   return;
 }
@@ -288,13 +288,13 @@ void __cdecl LUI_QuadCache_Element_WipeCache(lua_State *param_1,LUIElement *para
 
 // 14262D380  LUI_QuadCache_DrawListOverflowed  (lui/lui_quadcache.cpp:237)
 
-bool __cdecl LUI_QuadCache_DrawListOverflowed(UIDrawList *param_1)
+bool __cdecl LUI_QuadCache_DrawListOverflowed(UIDrawList *list)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (UIDrawList *)0x0) {
+  if (list == (UIDrawList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xee,
                        ASSERT_TYPE_ASSERT,"(list)","%s");
@@ -304,14 +304,14 @@ bool __cdecl LUI_QuadCache_DrawListOverflowed(UIDrawList *param_1)
   if (bVar1) {
     uVar2 = 0x12c00;
   }
-  return uVar2 < param_1->size;
+  return uVar2 < list->size;
 }
 
 
 // 14262EB10  LUI_QuadCache_SetDrawListSize  (lui/lui_quadcache.cpp:244)
 // global s_uiDrawListHighWaterMark 154bfa9a0 HighGlobal uint (4)
 
-bool __cdecl LUI_QuadCache_SetDrawListSize(UIDrawList *param_1,uint param_2)
+bool __cdecl LUI_QuadCache_SetDrawListSize(UIDrawList *list,uint size)
 
 {
   uint uVar1;
@@ -324,17 +324,17 @@ bool __cdecl LUI_QuadCache_SetDrawListSize(UIDrawList *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_2 <= param_1->size) {
+  if (size <= list->size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(size > list->size)","%s");
   }
-  param_1->size = param_2;
-  if (param_2 < uVar1) {
-    param_2 = s_uiDrawListHighWaterMark;
+  list->size = size;
+  if (size < uVar1) {
+    size = s_uiDrawListHighWaterMark;
   }
-  s_uiDrawListHighWaterMark = param_2;
-  bVar2 = LUI_QuadCache_DrawListOverflowed(param_1);
+  s_uiDrawListHighWaterMark = size;
+  bVar2 = LUI_QuadCache_DrawListOverflowed(list);
   return !bVar2;
 }
 
@@ -352,7 +352,7 @@ bool __cdecl LUI_QuadCache_SetDrawListSize(UIDrawList *param_1,uint param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_AddDrawListQuad(LocalClientNum_t param_1,UIQuadCache *param_2)
+void __cdecl LUI_QuadCache_AddDrawListQuad(LocalClientNum_t localClientNum,UIQuadCache *quad)
 
 {
   bool bVar1;
@@ -366,7 +366,7 @@ void __cdecl LUI_QuadCache_AddDrawListQuad(LocalClientNum_t param_1,UIQuadCache 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -389,7 +389,7 @@ void __cdecl LUI_QuadCache_AddDrawListQuad(LocalClientNum_t param_1,UIQuadCache 
       (s_uiDrawList.lastHeader)->bytesToNext = uVar2;
     }
     s_uiDrawList.lastHeader = pUVar4;
-    *(UIQuadCache **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 8) = param_2;
+    *(UIQuadCache **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 8) = quad;
   }
   return;
 }
@@ -406,27 +406,27 @@ void __cdecl LUI_QuadCache_AddDrawListQuad(LocalClientNum_t param_1,UIQuadCache 
 
 void __cdecl
 LUI_QuadCache_Element_AppendToCache
-          (LocalClientNum_t param_1,LUIElement *param_2,UIQuadCache *param_3)
+          (LocalClientNum_t localClientNum,LUIElement *element,UIQuadCache *quadCache)
 
 {
-  if (param_2->hasLeftoverQuadcache != false) {
+  if (element->hasLeftoverQuadcache != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(!element->hasLeftoverQuadcache)","%s");
   }
-  if (param_2->firstCache == (UIQuadCache *)0x0) {
-    param_2->firstCache = param_3;
+  if (element->firstCache == (UIQuadCache *)0x0) {
+    element->firstCache = quadCache;
   }
   else {
-    if (param_2->lastCache == (UIQuadCache *)0x0) {
+    if (element->lastCache == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x13b,
                          ASSERT_TYPE_ASSERT,"(element->lastCache)","%s");
     }
-    param_2->lastCache->next = param_3;
+    element->lastCache->next = quadCache;
   }
-  param_2->lastCache = param_3;
-  LUI_QuadCache_AddDrawListQuad(param_1,param_3);
+  element->lastCache = quadCache;
+  LUI_QuadCache_AddDrawListQuad(localClientNum,quadCache);
   return;
 }
 
@@ -442,11 +442,11 @@ LUI_QuadCache_Element_AppendToCache
 
 void __cdecl
 LUI_QuadCache_CacheText
-          (UIQuadCache *param_1,lua_State *param_2,LocalClientNum_t param_3,vec4_t *param_4,
-          vec4_t *param_5,GfxFont *param_6,char *param_7,char param_8,float param_9,int param_10,
-          Material *param_11,Material *param_12,bool param_13,FontDecodeStyle *param_14,
-          FontGlowStyle *param_15,float param_16,float param_17,float param_18,
-          LUIColorOpData *param_19,bool param_20)
+          (UIQuadCache *quadCache,lua_State *luaVM,LocalClientNum_t localClientNum,vec4_t *verts,
+          vec4_t *color,GfxFont *font,char *text,char tracking,float rotation,int fontSize,
+          Material *fontMaterial,Material *iconsMaterial,bool tintIcons,
+          FontDecodeStyle *fontDecodeStyle,FontGlowStyle *fontGlowStyle,float glitchAmount,
+          float blurAmount,float parallaxAmount,LUIColorOpData *colorOp,bool has3DTransforms)
 
 {
   undefined8 uVar1;
@@ -463,48 +463,48 @@ LUI_QuadCache_CacheText
   uint uVar12;
   float fVar13;
   
-  uVar1 = *(undefined8 *)(param_4->v + 2);
-  uVar2 = *(undefined8 *)(param_4 + 1);
-  uVar3 = *(undefined8 *)((longlong)param_4 + 0x18);
-  *(undefined8 *)param_1->verts = *(undefined8 *)param_4;
-  *(undefined8 *)((longlong)param_1->verts + 8) = uVar1;
-  *(undefined8 *)(param_1->verts + 1) = uVar2;
-  *(undefined8 *)((longlong)param_1->verts + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)param_4 + 0x28);
-  uVar2 = *(undefined8 *)(param_4 + 3);
-  uVar3 = *(undefined8 *)((longlong)param_4 + 0x38);
-  *(undefined8 *)(param_1->verts + 2) = *(undefined8 *)(param_4 + 2);
-  *(undefined8 *)((longlong)param_1->verts + 0x28) = uVar1;
-  *(undefined8 *)(param_1->verts + 3) = uVar2;
-  *(undefined8 *)((longlong)param_1->verts + 0x38) = uVar3;
-  (param_1->color).v[0] = param_5->v[0];
-  (param_1->color).v[1] = param_5->v[1];
-  (param_1->color).v[2] = param_5->v[2];
-  (param_1->color).v[3] = param_5->v[3];
-  if (param_20) {
-    param_1->flags = param_1->flags | 2;
+  uVar1 = *(undefined8 *)(verts->v + 2);
+  uVar2 = *(undefined8 *)(verts + 1);
+  uVar3 = *(undefined8 *)((longlong)verts + 0x18);
+  *(undefined8 *)quadCache->verts = *(undefined8 *)verts;
+  *(undefined8 *)((longlong)quadCache->verts + 8) = uVar1;
+  *(undefined8 *)(quadCache->verts + 1) = uVar2;
+  *(undefined8 *)((longlong)quadCache->verts + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)verts + 0x28);
+  uVar2 = *(undefined8 *)(verts + 3);
+  uVar3 = *(undefined8 *)((longlong)verts + 0x38);
+  *(undefined8 *)(quadCache->verts + 2) = *(undefined8 *)(verts + 2);
+  *(undefined8 *)((longlong)quadCache->verts + 0x28) = uVar1;
+  *(undefined8 *)(quadCache->verts + 3) = uVar2;
+  *(undefined8 *)((longlong)quadCache->verts + 0x38) = uVar3;
+  (quadCache->color).v[0] = color->v[0];
+  (quadCache->color).v[1] = color->v[1];
+  (quadCache->color).v[2] = color->v[2];
+  (quadCache->color).v[3] = color->v[3];
+  if (has3DTransforms) {
+    quadCache->flags = quadCache->flags | 2;
   }
   bVar6 = LUI_Render_GetAsyncRenderSuspended();
   if (bVar6) {
-    param_1->flags = param_1->flags | 0x20;
+    quadCache->flags = quadCache->flags | 0x20;
   }
   uVar11 = 0xffffffffffffffff;
-  param_1->glitchAmount = param_16;
-  param_1->scopeIndex = -1;
+  quadCache->glitchAmount = glitchAmount;
+  quadCache->scopeIndex = -1;
   fVar13 = LUI_Render_GetCurrentUnitScale();
-  param_1->unitScale = fVar13;
-  param_1->blurAmount = param_17;
-  param_1->parallaxAmount = param_18;
-  param_1->extraParam = 0.0;
-  param_1->colorOp = *param_19;
-  param_1->type = TEXT;
+  quadCache->unitScale = fVar13;
+  quadCache->blurAmount = blurAmount;
+  quadCache->parallaxAmount = parallaxAmount;
+  quadCache->extraParam = 0.0;
+  quadCache->colorOp = *colorOp;
+  quadCache->type = TEXT;
   bVar7 = LUI_Render_GetCurrentRTT();
   uVar12 = 0;
-  if (((param_7 != (char *)0x0) && (uVar12 = 0, bVar7 != 0)) &&
-     (bVar6 = R_RTT_UseDirtyCheck(param_3,(uint)bVar7), bVar6)) {
+  if (((text != (char *)0x0) && (uVar12 = 0, bVar7 != 0)) &&
+     (bVar6 = R_RTT_UseDirtyCheck(localClientNum,(uint)bVar7), bVar6)) {
     do {
       uVar11 = uVar11 + 1;
-    } while (param_7[uVar11] != '\0');
+    } while (text[uVar11] != '\0');
     uVar10 = (uint)uVar11;
     if (0x1000 < uVar10) {
                     /* WARNING: Subroutine does not return */
@@ -513,7 +513,7 @@ LUI_QuadCache_CacheText
     }
     uVar11 = uVar11 & 0xffffffff;
     uVar12 = ~uVar10;
-    pbVar9 = (byte *)param_7;
+    pbVar9 = (byte *)text;
     if (uVar10 != 0) {
       do {
         uVar12 = g_crc32Table[(ulonglong)(uVar12 & 0xff) ^ (ulonglong)*pbVar9] ^ uVar12 >> 8;
@@ -523,43 +523,43 @@ LUI_QuadCache_CacheText
     }
     uVar12 = ~uVar12;
   }
-  (param_1->field11_0x78).text.textChecksum = uVar12;
-  lua_pushstring(param_2,param_7);
-  iVar8 = LUI_Ref_Monitor_AddRef(param_2,-10000);
-  (param_1->field11_0x78).text.textRef = iVar8;
-  (param_1->field11_0x78).text.tracking = param_8;
-  (param_1->field11_0x78).text.fontSize = param_10;
-  (param_1->field11_0x78).text.font = param_6;
-  (param_1->field11_0x78).text.fontMaterial = param_11;
-  (param_1->field11_0x78).text.iconsMaterial = param_12;
-  (param_1->field11_0x78).text.textRotation = param_9;
-  if (param_14 != (FontDecodeStyle *)0x0) {
-    param_1->flags = param_1->flags | 4;
-    uVar1 = *(undefined8 *)&param_14->maxRandomCharsToDisplay;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x28) = *(undefined8 *)param_14;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x30) = uVar1;
-    uVar5 = *(undefined3 *)&param_14->field_0x11;
-    *(bool *)((longlong)&param_1->field11_0x78 + 0x38) = param_14->useGameTime;
-    *(undefined3 *)((longlong)&param_1->field11_0x78 + 0x39) = uVar5;
+  (quadCache->field11_0x78).text.textChecksum = uVar12;
+  lua_pushstring(luaVM,text);
+  iVar8 = LUI_Ref_Monitor_AddRef(luaVM,-10000);
+  (quadCache->field11_0x78).text.textRef = iVar8;
+  (quadCache->field11_0x78).text.tracking = tracking;
+  (quadCache->field11_0x78).text.fontSize = fontSize;
+  (quadCache->field11_0x78).text.font = font;
+  (quadCache->field11_0x78).text.fontMaterial = fontMaterial;
+  (quadCache->field11_0x78).text.iconsMaterial = iconsMaterial;
+  (quadCache->field11_0x78).text.textRotation = rotation;
+  if (fontDecodeStyle != (FontDecodeStyle *)0x0) {
+    quadCache->flags = quadCache->flags | 4;
+    uVar1 = *(undefined8 *)&fontDecodeStyle->maxRandomCharsToDisplay;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x28) = *(undefined8 *)fontDecodeStyle;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x30) = uVar1;
+    uVar5 = *(undefined3 *)&fontDecodeStyle->field_0x11;
+    *(bool *)((longlong)&quadCache->field11_0x78 + 0x38) = fontDecodeStyle->useGameTime;
+    *(undefined3 *)((longlong)&quadCache->field11_0x78 + 0x39) = uVar5;
   }
-  if (param_15 != (FontGlowStyle *)0x0) {
-    param_1->flags = param_1->flags | 8;
-    vVar4 = param_15->glowUVOffset;
-    uVar1 = *(undefined8 *)&param_15->glowColor;
-    uVar2 = *(undefined8 *)((longlong)&param_15->glowColor + 8);
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x3c) = *(undefined8 *)param_15;
-    *(vec2_t *)((longlong)&param_1->field11_0x78 + 0x44) = vVar4;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x4c) = uVar1;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x54) = uVar2;
-    uVar1 = *(undefined8 *)&param_15->outlineGlowColor;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x5c) =
-         *(undefined8 *)&param_15->outlineGlowMinDistance;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 100) = uVar1;
-    *(undefined8 *)((longlong)&param_1->field11_0x78 + 0x6c) =
-         *(undefined8 *)((longlong)&param_15->outlineGlowColor + 8);
+  if (fontGlowStyle != (FontGlowStyle *)0x0) {
+    quadCache->flags = quadCache->flags | 8;
+    vVar4 = fontGlowStyle->glowUVOffset;
+    uVar1 = *(undefined8 *)&fontGlowStyle->glowColor;
+    uVar2 = *(undefined8 *)((longlong)&fontGlowStyle->glowColor + 8);
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x3c) = *(undefined8 *)fontGlowStyle;
+    *(vec2_t *)((longlong)&quadCache->field11_0x78 + 0x44) = vVar4;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x4c) = uVar1;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x54) = uVar2;
+    uVar1 = *(undefined8 *)&fontGlowStyle->outlineGlowColor;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x5c) =
+         *(undefined8 *)&fontGlowStyle->outlineGlowMinDistance;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 100) = uVar1;
+    *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x6c) =
+         *(undefined8 *)((longlong)&fontGlowStyle->outlineGlowColor + 8);
   }
-  if (param_13) {
-    param_1->flags = param_1->flags | 1;
+  if (tintIcons) {
+    quadCache->flags = quadCache->flags | 1;
   }
   return;
 }
@@ -578,29 +578,28 @@ LUI_QuadCache_CacheText
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-UIQuadCache * __cdecl
-LUI_QuadCache_GetFreeQuadCacheForElement(lua_State *param_1,LUIElement *param_2)
+UIQuadCache * __cdecl LUI_QuadCache_GetFreeQuadCacheForElement(lua_State *luaVM,LUIElement *element)
 
 {
   UIQuadCache *pUVar1;
   bool bVar2;
   ulonglong uVar3;
   
-  if (param_2->hasLeftoverQuadcache != false) {
-    if (param_2->firstCache == (UIQuadCache *)0x0) {
+  if (element->hasLeftoverQuadcache != false) {
+    if (element->firstCache == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x1bc,
                          ASSERT_TYPE_ASSERT,"(element->firstCache)","%s");
     }
-    pUVar1 = param_2->firstCache;
-    LUI_QuadCache_FreeTextRef(param_1,pUVar1);
-    if (param_2->firstCache != param_2->lastCache) {
-      LUI_QuadCache_FreeChain(param_1,param_2->firstCache->next,param_2->lastCache);
+    pUVar1 = element->firstCache;
+    LUI_QuadCache_FreeTextRef(luaVM,pUVar1);
+    if (element->firstCache != element->lastCache) {
+      LUI_QuadCache_FreeChain(luaVM,element->firstCache->next,element->lastCache);
     }
-    param_2->firstCache = (UIQuadCache *)0x0;
-    param_2->lastCache = (UIQuadCache *)0x0;
+    element->firstCache = (UIQuadCache *)0x0;
+    element->lastCache = (UIQuadCache *)0x0;
     memset(pUVar1,0,0xf8);
-    param_2->hasLeftoverQuadcache = false;
+    element->hasLeftoverQuadcache = false;
     return pUVar1;
   }
   bVar2 = false;
@@ -610,20 +609,20 @@ LUI_QuadCache_GetFreeQuadCacheForElement(lua_State *param_1,LUIElement *param_2)
       s_quadCachePool.m_firstFree = s_quadCachePool.m_poolData[uVar3];
       s_quadCachePool.m_poolData[uVar3] = 0x1195;
       pUVar1 = s_quadCachePool.m_pool + uVar3;
-      lua_pushlightuserdata(param_1,pUVar1);
+      lua_pushlightuserdata(luaVM,pUVar1);
       if (pUVar1 != (UIQuadCache *)0x0) {
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
         s_LUIAllocatedQuadCaches = s_LUIAllocatedQuadCaches + 1;
         s_LUIAllocatedQuadCachesMemory = s_LUIAllocatedQuadCachesMemory + 0xf8;
         return pUVar1;
       }
     }
     if (bVar2) break;
-    LUI_EmergencyFullGC(param_1,"Quad cache pool full (%i) (MAX_LUI_ELEMENTS)");
+    LUI_EmergencyFullGC(luaVM,"Quad cache pool full (%i) (MAX_LUI_ELEMENTS)");
     bVar2 = true;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"Failed to allocate from quad cache pool");
+  luaL_error(luaVM,"Failed to allocate from quad cache pool");
 }
 
 
@@ -638,10 +637,11 @@ LUI_QuadCache_GetFreeQuadCacheForElement(lua_State *param_1,LUIElement *param_2)
 
 void __cdecl
 LUI_QuadCache_Element_CacheImageQuad
-          (lua_State *param_1,LocalClientNum_t param_2,LUIElement *param_3,vec4_t *param_4,
-          vec4_t *param_5,LUIQuadUV *param_6,GfxImage *param_7,Material *param_8,float param_9,
-          float param_10,ushort param_11,float param_12,LUIColorOpData *param_13,bool param_14,
-          int param_15,bool param_16,LUIColorSource param_17,float param_18)
+          (lua_State *luaVM,LocalClientNum_t localClientNum,LUIElement *element,vec4_t *verts,
+          vec4_t *color,LUIQuadUV *uv,GfxImage *image,Material *material,float glitchAmount,
+          float blurAmount,ushort samplerState,float parallaxAmount,LUIColorOpData *colorOp,
+          bool has3DTransforms,int scopeIndex,bool applyScopeBufferWeight,LUIColorSource colorSource
+          ,float extraParam)
 
 {
   undefined8 uVar1;
@@ -650,73 +650,73 @@ LUI_QuadCache_Element_CacheImageQuad
   Material *pMVar4;
   Material *pMVar5;
   bool bVar6;
-  UIQuadCache *pUVar7;
-  float fVar8;
+  UIQuadCache *quadCache;
+  float fVar7;
   
-  if (param_8 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x1d0,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_7 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  pUVar7 = LUI_QuadCache_GetFreeQuadCacheForElement(param_1,param_3);
-  uVar1 = *(undefined8 *)(param_4->v + 2);
-  uVar2 = *(undefined8 *)(param_4 + 1);
-  uVar3 = *(undefined8 *)((longlong)param_4 + 0x18);
-  *(undefined8 *)pUVar7->verts = *(undefined8 *)param_4;
-  *(undefined8 *)((longlong)pUVar7->verts + 8) = uVar1;
-  *(undefined8 *)(pUVar7->verts + 1) = uVar2;
-  *(undefined8 *)((longlong)pUVar7->verts + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)param_4 + 0x28);
-  uVar2 = *(undefined8 *)(param_4 + 3);
-  uVar3 = *(undefined8 *)((longlong)param_4 + 0x38);
-  *(undefined8 *)(pUVar7->verts + 2) = *(undefined8 *)(param_4 + 2);
-  *(undefined8 *)((longlong)pUVar7->verts + 0x28) = uVar1;
-  *(undefined8 *)(pUVar7->verts + 3) = uVar2;
-  *(undefined8 *)((longlong)pUVar7->verts + 0x38) = uVar3;
-  (pUVar7->color).v[0] = param_5->v[0];
-  (pUVar7->color).v[1] = param_5->v[1];
-  (pUVar7->color).v[2] = param_5->v[2];
-  (pUVar7->color).v[3] = param_5->v[3];
-  if (param_14) {
-    pUVar7->flags = pUVar7->flags | 2;
+  quadCache = LUI_QuadCache_GetFreeQuadCacheForElement(luaVM,element);
+  uVar1 = *(undefined8 *)(verts->v + 2);
+  uVar2 = *(undefined8 *)(verts + 1);
+  uVar3 = *(undefined8 *)((longlong)verts + 0x18);
+  *(undefined8 *)quadCache->verts = *(undefined8 *)verts;
+  *(undefined8 *)((longlong)quadCache->verts + 8) = uVar1;
+  *(undefined8 *)(quadCache->verts + 1) = uVar2;
+  *(undefined8 *)((longlong)quadCache->verts + 0x18) = uVar3;
+  uVar1 = *(undefined8 *)((longlong)verts + 0x28);
+  uVar2 = *(undefined8 *)(verts + 3);
+  uVar3 = *(undefined8 *)((longlong)verts + 0x38);
+  *(undefined8 *)(quadCache->verts + 2) = *(undefined8 *)(verts + 2);
+  *(undefined8 *)((longlong)quadCache->verts + 0x28) = uVar1;
+  *(undefined8 *)(quadCache->verts + 3) = uVar2;
+  *(undefined8 *)((longlong)quadCache->verts + 0x38) = uVar3;
+  (quadCache->color).v[0] = color->v[0];
+  (quadCache->color).v[1] = color->v[1];
+  (quadCache->color).v[2] = color->v[2];
+  (quadCache->color).v[3] = color->v[3];
+  if (has3DTransforms) {
+    quadCache->flags = quadCache->flags | 2;
   }
-  if (param_17 == LUI_COLOR_SOURCE_IMAGE_PIXEL_SHAPE) {
-    pUVar7->flags = pUVar7->flags | 0x10;
+  if (colorSource == LUI_COLOR_SOURCE_IMAGE_PIXEL_SHAPE) {
+    quadCache->flags = quadCache->flags | 0x10;
   }
   bVar6 = LUI_Render_GetAsyncRenderSuspended();
   if (bVar6) {
-    pUVar7->flags = pUVar7->flags | 0x20;
+    quadCache->flags = quadCache->flags | 0x20;
   }
-  if (param_16) {
-    pUVar7->flags = pUVar7->flags | 0x40;
+  if (applyScopeBufferWeight) {
+    quadCache->flags = quadCache->flags | 0x40;
   }
-  pUVar7->glitchAmount = param_9;
-  pUVar7->scopeIndex = param_15;
-  fVar8 = LUI_Render_GetCurrentUnitScale();
-  pUVar7->blurAmount = param_10;
-  pUVar7->unitScale = fVar8;
-  pUVar7->extraParam = param_18;
-  pUVar7->parallaxAmount = param_12;
-  pUVar7->colorOp = *param_13;
-  pUVar7->type = IMAGE;
-  (pUVar7->field11_0x78).image.texture = param_7;
-  (pUVar7->field11_0x78).image.material = param_8;
-  pMVar4 = *(Material **)&(param_6->minMax).vMin;
-  pMVar5 = *(Material **)&param_6->rotated;
-  uVar1 = *(undefined8 *)&(param_6->rotated).uScale;
-  (pUVar7->field11_0x78).text.font = *(GfxFont **)&param_6->minMax;
-  (pUVar7->field11_0x78).text.fontMaterial = pMVar4;
-  (pUVar7->field11_0x78).text.iconsMaterial = pMVar5;
-  *(undefined8 *)((longlong)&pUVar7->field11_0x78 + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)&(param_6->rotated).angle;
-  (pUVar7->field11_0x78).image.samplerState = param_11;
-  *(undefined8 *)((longlong)&pUVar7->field11_0x78 + 0x30) = uVar1;
-  LUI_QuadCache_Element_AppendToCache(param_2,param_3,pUVar7);
+  quadCache->glitchAmount = glitchAmount;
+  quadCache->scopeIndex = scopeIndex;
+  fVar7 = LUI_Render_GetCurrentUnitScale();
+  quadCache->blurAmount = blurAmount;
+  quadCache->unitScale = fVar7;
+  quadCache->extraParam = extraParam;
+  quadCache->parallaxAmount = parallaxAmount;
+  quadCache->colorOp = *colorOp;
+  quadCache->type = IMAGE;
+  (quadCache->field11_0x78).image.texture = image;
+  (quadCache->field11_0x78).image.material = material;
+  pMVar4 = *(Material **)&(uv->minMax).vMin;
+  pMVar5 = *(Material **)&uv->rotated;
+  uVar1 = *(undefined8 *)&(uv->rotated).uScale;
+  (quadCache->field11_0x78).text.font = *(GfxFont **)&uv->minMax;
+  (quadCache->field11_0x78).text.fontMaterial = pMVar4;
+  (quadCache->field11_0x78).text.iconsMaterial = pMVar5;
+  *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x28) = uVar1;
+  uVar1 = *(undefined8 *)&(uv->rotated).angle;
+  (quadCache->field11_0x78).image.samplerState = samplerState;
+  *(undefined8 *)((longlong)&quadCache->field11_0x78 + 0x30) = uVar1;
+  LUI_QuadCache_Element_AppendToCache(localClientNum,element,quadCache);
   return;
 }
 
@@ -732,21 +732,21 @@ LUI_QuadCache_Element_CacheImageQuad
 
 void __cdecl
 LUI_QuadCache_Element_CacheTextQuad
-          (lua_State *param_1,LocalClientNum_t param_2,LUIElement *param_3,vec4_t *param_4,
-          vec4_t *param_5,GfxFont *param_6,char *param_7,char param_8,float param_9,int param_10,
-          Material *param_11,Material *param_12,bool param_13,FontDecodeStyle *param_14,
-          FontGlowStyle *param_15,float param_16,float param_17,float param_18,
-          LUIColorOpData *param_19,bool param_20)
+          (lua_State *luaVM,LocalClientNum_t localClientNum,LUIElement *element,vec4_t *verts,
+          vec4_t *color,GfxFont *font,char *text,char tracking,float rotation,int fontSize,
+          Material *fontMaterial,Material *iconsMaterial,bool tintIcons,
+          FontDecodeStyle *fontDecodeStyle,FontGlowStyle *fontGlowStyle,float glitchAmount,
+          float blurAmount,float parallaxAmount,LUIColorOpData *colorOp,bool has3DTransforms)
 
 {
-  UIQuadCache *pUVar1;
+  UIQuadCache *quadCache;
   
-  pUVar1 = LUI_QuadCache_GetFreeQuadCacheForElement(param_1,param_3);
+  quadCache = LUI_QuadCache_GetFreeQuadCacheForElement(luaVM,element);
   LUI_QuadCache_CacheText
-            (pUVar1,param_1,param_2,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,param_13,param_14,param_15,param_16,param_17,param_18,param_19,
-             param_20);
-  LUI_QuadCache_Element_AppendToCache(param_2,param_3,pUVar1);
+            (quadCache,luaVM,localClientNum,verts,color,font,text,tracking,rotation,fontSize,
+             fontMaterial,iconsMaterial,tintIcons,fontDecodeStyle,fontGlowStyle,glitchAmount,
+             blurAmount,parallaxAmount,colorOp,has3DTransforms);
+  LUI_QuadCache_Element_AppendToCache(localClientNum,element,quadCache);
   return;
 }
 
@@ -760,11 +760,11 @@ LUI_QuadCache_Element_CacheTextQuad
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-bool __cdecl LUI_QuadCache_Element_CanDraw(LUIElement *param_1)
+bool __cdecl LUI_QuadCache_Element_CanDraw(LUIElement *element)
 
 {
-  if (((param_1->hasLeftoverQuadcache == false) && (param_1->firstCache != (UIQuadCache *)0x0)) &&
-     (param_1->lastCache != (UIQuadCache *)0x0)) {
+  if (((element->hasLeftoverQuadcache == false) && (element->firstCache != (UIQuadCache *)0x0)) &&
+     (element->lastCache != (UIQuadCache *)0x0)) {
     return true;
   }
   return false;
@@ -780,23 +780,23 @@ bool __cdecl LUI_QuadCache_Element_CanDraw(LUIElement *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_Element_InvalidateParents(LUIElement *param_1)
+void __cdecl LUI_QuadCache_Element_InvalidateParents(LUIElement *element)
 
 {
-  if (param_1->deeplyCached == false) {
+  if (element->deeplyCached == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(element->deeplyCached)","%s");
   }
   do {
-    param_1->deeplyCached = false;
-    param_1->firstDeepCache = (UIQuadCache *)0x0;
-    param_1->lastDeepCache = (UIQuadCache *)0x0;
-    param_1 = param_1->parent;
-    if (param_1 == (LUIElement *)0x0) {
+    element->deeplyCached = false;
+    element->firstDeepCache = (UIQuadCache *)0x0;
+    element->lastDeepCache = (UIQuadCache *)0x0;
+    element = element->parent;
+    if (element == (LUIElement *)0x0) {
       return;
     }
-  } while (param_1->deeplyCached != false);
+  } while (element->deeplyCached != false);
   return;
 }
 
@@ -810,24 +810,24 @@ void __cdecl LUI_QuadCache_Element_InvalidateParents(LUIElement *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_Element_Invalidate(LUIElement *param_1)
+void __cdecl LUI_QuadCache_Element_Invalidate(LUIElement *element)
 
 {
-  param_1->quadCached = false;
-  param_1->hasLeftoverQuadcache = param_1->firstCache != (UIQuadCache *)0x0;
-  if (param_1->deeplyCached == false) {
+  element->quadCached = false;
+  element->hasLeftoverQuadcache = element->firstCache != (UIQuadCache *)0x0;
+  if (element->deeplyCached == false) {
     return;
   }
-  if (param_1->deeplyCached != false) {
+  if (element->deeplyCached != false) {
     do {
-      param_1->deeplyCached = false;
-      param_1->firstDeepCache = (UIQuadCache *)0x0;
-      param_1->lastDeepCache = (UIQuadCache *)0x0;
-      param_1 = param_1->parent;
-      if (param_1 == (LUIElement *)0x0) {
+      element->deeplyCached = false;
+      element->firstDeepCache = (UIQuadCache *)0x0;
+      element->lastDeepCache = (UIQuadCache *)0x0;
+      element = element->parent;
+      if (element == (LUIElement *)0x0) {
         return;
       }
-    } while (param_1->deeplyCached != false);
+    } while (element->deeplyCached != false);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -850,7 +850,8 @@ void __cdecl LUI_QuadCache_Element_Invalidate(LUIElement *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_QuadCache_AddDrawListQuads(LocalClientNum_t param_1,UIQuadCache *param_2,UIQuadCache *param_3)
+LUI_QuadCache_AddDrawListQuads
+          (LocalClientNum_t localClientNum,UIQuadCache *chainStart,UIQuadCache *chainEnd)
 
 {
   bool bVar1;
@@ -858,18 +859,18 @@ LUI_QuadCache_AddDrawListQuads(LocalClientNum_t param_1,UIQuadCache *param_2,UIQ
   uint uVar3;
   UIDrawListHeader *pUVar4;
   
-  if (param_2 == (UIQuadCache *)0x0) {
+  if (chainStart == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x209,
                        ASSERT_TYPE_ASSERT,"(chainStart)","%s");
   }
-  if (param_3 == (UIQuadCache *)0x0) {
+  if (chainEnd == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x20a,
                        ASSERT_TYPE_ASSERT,"(chainEnd)","%s");
   }
-  if (param_2 == param_3) {
-    LUI_QuadCache_AddDrawListQuad(param_1,param_2);
+  if (chainStart == chainEnd) {
+    LUI_QuadCache_AddDrawListQuad(localClientNum,chainStart);
   }
   else {
     bVar1 = LUI_IsInBuildDrawList();
@@ -878,7 +879,7 @@ LUI_QuadCache_AddDrawListQuads(LocalClientNum_t param_1,UIQuadCache *param_2,UIQ
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10a,
                          ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
     }
-    if (param_1 != s_uiDrawListClient) {
+    if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                          ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -901,8 +902,8 @@ LUI_QuadCache_AddDrawListQuads(LocalClientNum_t param_1,UIQuadCache *param_2,UIQ
         (s_uiDrawList.lastHeader)->bytesToNext = uVar2;
       }
       s_uiDrawList.lastHeader = pUVar4;
-      *(UIQuadCache **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 8) = param_2;
-      *(UIQuadCache **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 0x10) = param_3;
+      *(UIQuadCache **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 8) = chainStart;
+      *(UIQuadCache **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 0x10) = chainEnd;
     }
   }
   return;
@@ -919,16 +920,16 @@ LUI_QuadCache_AddDrawListQuads(LocalClientNum_t param_1,UIQuadCache *param_2,UIQ
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_QuadCache_AddDrawListDeepCachedElement(LocalClientNum_t param_1,LUIElement *param_2)
+LUI_QuadCache_AddDrawListDeepCachedElement(LocalClientNum_t localClientNum,LUIElement *element)
 
 {
-  if (param_2->deeplyCached == false) {
+  if (element->deeplyCached == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(element->deeplyCached)","%s");
   }
-  if (param_2->firstDeepCache != (UIQuadCache *)0x0) {
-    LUI_QuadCache_AddDrawListQuads(param_1,param_2->firstDeepCache,param_2->lastDeepCache);
+  if (element->firstDeepCache != (UIQuadCache *)0x0) {
+    LUI_QuadCache_AddDrawListQuads(localClientNum,element->firstDeepCache,element->lastDeepCache);
   }
   return;
 }
@@ -943,10 +944,10 @@ LUI_QuadCache_AddDrawListDeepCachedElement(LocalClientNum_t param_1,LUIElement *
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_AddDrawListElement(LocalClientNum_t param_1,LUIElement *param_2)
+void __cdecl LUI_QuadCache_AddDrawListElement(LocalClientNum_t localClientNum,LUIElement *element)
 
 {
-  LUI_QuadCache_AddDrawListQuads(param_1,param_2->firstCache,param_2->lastCache);
+  LUI_QuadCache_AddDrawListQuads(localClientNum,element->firstCache,element->lastCache);
   return;
 }
 
@@ -961,8 +962,8 @@ void __cdecl LUI_QuadCache_AddDrawListElement(LocalClientNum_t param_1,LUIElemen
 
 void * __cdecl
 LUI_QuadCache_AddDrawListCommandVarSizeInternal
-          (LocalClientNum_t param_1,_func___cdecl_void_void_ptr *param_2,ulong64 param_3,
-          ulong64 param_4)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_void_ptr *function,ulong64 dataSize,
+          ulong64 alignment)
 
 {
   bool bVar1;
@@ -979,7 +980,7 @@ LUI_QuadCache_AddDrawListCommandVarSizeInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -1001,20 +1002,20 @@ LUI_QuadCache_AddDrawListCommandVarSizeInternal
                         ((longlong)pUVar6 - (longlong)s_uiDrawList.lastHeader);
       (s_uiDrawList.lastHeader)->bytesToNext = uVar2;
     }
-    bVar1 = param_1 != s_uiDrawListClient;
+    bVar1 = localClientNum != s_uiDrawListClient;
     s_uiDrawList.lastHeader = pUVar6;
-    *(_func___cdecl_void_void_ptr **)(s_uiDrawList.buffer + (ulonglong)uVar5 + 0x10) = param_2;
+    *(_func___cdecl_void_void_ptr **)(s_uiDrawList.buffer + (ulonglong)uVar5 + 0x10) = function;
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                          ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
     }
-    if (8 < param_4) {
+    if (8 < alignment) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x236,
                          ASSERT_TYPE_ASSERT,"(alignment <= UI_DRAW_LIST_MAX_ALIGN)","%s");
     }
-    uVar3 = AlignUp<unsigned_int>(s_uiDrawList.size,param_4);
+    uVar3 = AlignUp<unsigned_int>(s_uiDrawList.size,alignment);
     uVar7 = (longlong)(s_uiDrawList.buffer + uVar3) - (longlong)pUVar6;
     if (((longlong)uVar7 < 0) || (0xff < uVar7)) {
                     /* WARNING: Subroutine does not return */
@@ -1022,8 +1023,8 @@ LUI_QuadCache_AddDrawListCommandVarSizeInternal
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     s_uiDrawList.buffer[(ulonglong)uVar5 + 4] = (uchar)uVar7;
-    *(int *)(s_uiDrawList.buffer + (ulonglong)uVar5 + 8) = (int)param_3;
-    bVar1 = LUI_QuadCache_SetDrawListSize(&s_uiDrawList,(int)param_3 + uVar3);
+    *(int *)(s_uiDrawList.buffer + (ulonglong)uVar5 + 8) = (int)dataSize;
+    bVar1 = LUI_QuadCache_SetDrawListSize(&s_uiDrawList,(int)dataSize + uVar3);
     puVar4 = (uchar *)0x0;
     if (bVar1) {
       puVar4 = s_uiDrawList.buffer + uVar3;
@@ -1042,15 +1043,16 @@ LUI_QuadCache_AddDrawListCommandVarSizeInternal
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommandInternal
-          (LocalClientNum_t param_1,_func___cdecl_void_void_ptr *param_2,void *param_3,
-          ulong64 param_4,ulong64 param_5)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_void_ptr *function,void *data,
+          ulong64 dataSize,ulong64 alignment)
 
 {
   void *_Dst;
   
-  _Dst = LUI_QuadCache_AddDrawListCommandVarSizeInternal(param_1,param_2,param_4,param_5);
+  _Dst = LUI_QuadCache_AddDrawListCommandVarSizeInternal(localClientNum,function,dataSize,alignment)
+  ;
   if (_Dst != (void *)0x0) {
-    memcpy(_Dst,param_3,param_4);
+    memcpy(_Dst,data,dataSize);
   }
   return;
 }
@@ -1064,7 +1066,8 @@ LUI_QuadCache_AddDrawListCommandInternal
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_AddDrawListCommand(LocalClientNum_t param_1,_func___cdecl_void *param_2)
+void __cdecl
+LUI_QuadCache_AddDrawListCommand(LocalClientNum_t localClientNum,_func___cdecl_void *function)
 
 {
   bool bVar1;
@@ -1078,7 +1081,7 @@ void __cdecl LUI_QuadCache_AddDrawListCommand(LocalClientNum_t param_1,_func___c
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -1101,7 +1104,7 @@ void __cdecl LUI_QuadCache_AddDrawListCommand(LocalClientNum_t param_1,_func___c
       (s_uiDrawList.lastHeader)->bytesToNext = uVar2;
     }
     s_uiDrawList.lastHeader = pUVar4;
-    *(_func___cdecl_void **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 8) = param_2;
+    *(_func___cdecl_void **)(s_uiDrawList.buffer + (ulonglong)uVar3 + 8) = function;
   }
   return;
 }
@@ -1115,7 +1118,7 @@ void __cdecl LUI_QuadCache_AddDrawListCommand(LocalClientNum_t param_1,_func___c
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_CustomDrawListBegin(LocalClientNum_t param_1,uint param_2)
+void __cdecl LUI_QuadCache_CustomDrawListBegin(LocalClientNum_t localClientNum,uint customList)
 
 {
   bool bVar1;
@@ -1123,7 +1126,7 @@ void __cdecl LUI_QuadCache_CustomDrawListBegin(LocalClientNum_t param_1,uint par
   uint uVar3;
   UIDrawListHeader *pUVar4;
   
-  if (0xd < param_2) {
+  if (0xd < customList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
@@ -1134,7 +1137,7 @@ void __cdecl LUI_QuadCache_CustomDrawListBegin(LocalClientNum_t param_1,uint par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -1156,16 +1159,16 @@ void __cdecl LUI_QuadCache_CustomDrawListBegin(LocalClientNum_t param_1,uint par
                         ((longlong)pUVar4 - (longlong)s_uiDrawList.lastHeader);
       (s_uiDrawList.lastHeader)->bytesToNext = uVar2;
     }
-    bVar1 = param_1 != s_uiDrawListClient;
+    bVar1 = localClientNum != s_uiDrawListClient;
     s_uiDrawList.lastHeader = pUVar4;
-    *(uint *)(s_uiDrawList.buffer + (ulonglong)uVar3 + 4) = param_2;
+    *(uint *)(s_uiDrawList.buffer + (ulonglong)uVar3 + 4) = customList;
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                          ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
     }
-    if (s_uiDrawList.customList[param_2] == (uchar *)0x0) {
-      s_uiDrawList.customList[param_2] = (uchar *)pUVar4;
+    if (s_uiDrawList.customList[customList] == (uchar *)0x0) {
+      s_uiDrawList.customList[customList] = (uchar *)pUVar4;
     }
   }
   return;
@@ -1175,106 +1178,106 @@ void __cdecl LUI_QuadCache_CustomDrawListBegin(LocalClientNum_t param_1,uint par
 // 14262D410  LUI_QuadCache_DrawList_Checksum  (lui/lui_quadcache.cpp:682)
 
 ulong64 __cdecl
-LUI_QuadCache_DrawList_Checksum(uchar *param_1,uint param_2,LUIQuadCacheListInfo *param_3)
+LUI_QuadCache_DrawList_Checksum(uchar *buffer,uint bufferSize,LUIQuadCacheListInfo *info)
 
 {
   uchar uVar1;
   uint uVar2;
+  ulong64 seed;
+  void *input;
   ulong64 uVar3;
-  void *pvVar4;
-  ulong64 uVar5;
-  void *pvVar6;
-  int iVar7;
-  uchar *puVar8;
-  uchar *puVar9;
-  bool bVar10;
+  void *input_00;
+  int iVar4;
+  uchar *puVar5;
+  uchar *puVar6;
+  bool bVar7;
   
-  uVar3 = (ulong64)param_2;
-  puVar9 = (uchar *)((ulonglong)param_1 & 0xffffffff);
-  puVar8 = param_1;
+  seed = (ulong64)bufferSize;
+  puVar6 = (uchar *)((ulonglong)buffer & 0xffffffff);
+  puVar5 = buffer;
   do {
-    if (param_2 < (uint)((int)puVar9 - (int)param_1)) {
+    if (bufferSize < (uint)((int)puVar6 - (int)buffer)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x2be,
                          ASSERT_TYPE_ASSERT,"(bufferUsed <= bufferSize)","%s");
     }
-    uVar1 = *puVar8;
+    uVar1 = *puVar5;
     if (uVar1 == '\0') {
-      puVar9 = *(uchar **)(puVar8 + 8);
-      uVar5 = 8;
+      puVar6 = *(uchar **)(puVar5 + 8);
+      uVar3 = 8;
 LAB_14262d630:
-      uVar3 = CoD_XXH64(puVar9,uVar5,uVar3);
+      seed = CoD_XXH64(puVar6,uVar3,seed);
     }
     else {
       if (uVar1 == '\x01') {
-        puVar9 = puVar8 + puVar8[4];
-        uVar3 = CoD_XXH64(*(void **)(puVar8 + 0x10),8,uVar3);
-        uVar5 = (ulong64)*(uint *)(puVar8 + 8);
+        puVar6 = puVar5 + puVar5[4];
+        seed = CoD_XXH64(*(void **)(puVar5 + 0x10),8,seed);
+        uVar3 = (ulong64)*(uint *)(puVar5 + 8);
         goto LAB_14262d630;
       }
       if (uVar1 == '\x02') {
-        puVar9 = *(uchar **)(puVar8 + 8);
-        if (puVar9[0x74] == '\0') {
-          uVar5 = 0xb8;
+        puVar6 = *(uchar **)(puVar5 + 8);
+        if (puVar6[0x74] == '\0') {
+          uVar3 = 0xb8;
         }
         else {
-          uVar3 = CoD_XXH64(puVar9,0xa0,uVar3);
-          uVar2 = *(uint *)(puVar9 + 0x50);
+          seed = CoD_XXH64(puVar6,0xa0,seed);
+          uVar2 = *(uint *)(puVar6 + 0x50);
           if ((uVar2 & 4) != 0) {
-            uVar3 = CoD_XXH64(puVar9 + 0xa0,0x14,uVar3);
-            uVar2 = *(uint *)(puVar9 + 0x50);
+            seed = CoD_XXH64(puVar6 + 0xa0,0x14,seed);
+            uVar2 = *(uint *)(puVar6 + 0x50);
           }
           if ((uVar2 & 8) == 0) goto LAB_14262d638;
-          puVar9 = puVar9 + 0xb4;
-          uVar5 = 0x38;
+          puVar6 = puVar6 + 0xb4;
+          uVar3 = 0x38;
         }
         goto LAB_14262d630;
       }
       if (uVar1 == '\x03') {
-        iVar7 = 0;
-        pvVar6 = *(void **)(puVar8 + 8);
+        iVar4 = 0;
+        input_00 = *(void **)(puVar5 + 8);
         do {
-          if (pvVar6 == (void *)0x0) {
+          if (input_00 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x2f7,
                                ASSERT_TYPE_ASSERT,"(quadCache)","%s");
           }
-          if (*(char *)((longlong)pvVar6 + 0x74) == '\0') {
-            uVar5 = 0xb8;
-            pvVar4 = pvVar6;
+          if (*(char *)((longlong)input_00 + 0x74) == '\0') {
+            uVar3 = 0xb8;
+            input = input_00;
 LAB_14262d53b:
-            uVar3 = CoD_XXH64(pvVar4,uVar5,uVar3);
+            seed = CoD_XXH64(input,uVar3,seed);
           }
           else {
-            uVar3 = CoD_XXH64(pvVar6,0xa0,uVar3);
-            uVar2 = *(uint *)((longlong)pvVar6 + 0x50);
+            seed = CoD_XXH64(input_00,0xa0,seed);
+            uVar2 = *(uint *)((longlong)input_00 + 0x50);
             if ((uVar2 & 4) != 0) {
-              uVar3 = CoD_XXH64((void *)((longlong)pvVar6 + 0xa0),0x14,uVar3);
-              uVar2 = *(uint *)((longlong)pvVar6 + 0x50);
+              seed = CoD_XXH64((void *)((longlong)input_00 + 0xa0),0x14,seed);
+              uVar2 = *(uint *)((longlong)input_00 + 0x50);
             }
             if ((uVar2 & 8) != 0) {
-              pvVar4 = (void *)((longlong)pvVar6 + 0xb4);
-              uVar5 = 0x38;
+              input = (void *)((longlong)input_00 + 0xb4);
+              uVar3 = 0x38;
               goto LAB_14262d53b;
             }
           }
-          iVar7 = iVar7 + 1;
-          if (0x1193 < iVar7) {
+          iVar4 = iVar4 + 1;
+          if (0x1193 < iVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x30e,
                                ASSERT_TYPE_ASSERT,"(quadCount < 4500)","%s");
           }
-          bVar10 = pvVar6 != *(void **)(puVar8 + 0x10);
-          pvVar6 = *(void **)((longlong)pvVar6 + 0xf0);
-        } while (bVar10);
+          bVar7 = input_00 != *(void **)(puVar5 + 0x10);
+          input_00 = *(void **)((longlong)input_00 + 0xf0);
+        } while (bVar7);
       }
     }
 LAB_14262d638:
-    if (*(ushort *)(puVar8 + 2) == 0) {
-      return uVar3;
+    if (*(ushort *)(puVar5 + 2) == 0) {
+      return seed;
     }
-    puVar9 = puVar8 + *(ushort *)(puVar8 + 2);
-    puVar8 = puVar9;
+    puVar6 = puVar5 + *(ushort *)(puVar5 + 2);
+    puVar5 = puVar6;
   } while( true );
 }
 
@@ -1287,31 +1290,31 @@ LAB_14262d638:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_CustomDrawListEnd(LocalClientNum_t param_1,uint param_2)
+void __cdecl LUI_QuadCache_CustomDrawListEnd(LocalClientNum_t localClientNum,uint customList)
 
 {
   uchar **ppuVar1;
   bool bVar2;
   byte bVar3;
   ushort uVar4;
-  ulong64 uVar5;
-  uint uVar6;
-  UIDrawListHeader *pUVar7;
+  ulong64 drawListChecksum;
+  uint uVar5;
+  UIDrawListHeader *pUVar6;
   uint local_res8 [2];
   ulong64 local_res18;
   LUIQuadCacheListInfo local_38;
   
-  if (0xd < param_2) {
+  if (0xd < customList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x33a,
                        ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
   }
-  ppuVar1 = s_uiDrawList.customList + param_2;
+  ppuVar1 = s_uiDrawList.customList + customList;
   if (s_uiDrawList.buffer + s_uiDrawList.size == *ppuVar1) {
     *ppuVar1 = (uchar *)0x0;
   }
@@ -1321,43 +1324,43 @@ void __cdecl LUI_QuadCache_CustomDrawListEnd(LocalClientNum_t param_1,uint param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
   }
-  uVar6 = s_uiDrawList.size + 3 & 0xfffffffc;
-  if ((s_uiDrawList.lastHeader == (UIDrawListHeader *)0x0) && (uVar6 != 0)) {
+  uVar5 = s_uiDrawList.size + 3 & 0xfffffffc;
+  if ((s_uiDrawList.lastHeader == (UIDrawListHeader *)0x0) && (uVar5 != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(list->lastHeader != nullptr || cmdStart == 0)","%s");
   }
-  bVar2 = LUI_QuadCache_SetDrawListSize(&s_uiDrawList,uVar6 + 8);
+  bVar2 = LUI_QuadCache_SetDrawListSize(&s_uiDrawList,uVar5 + 8);
   if (bVar2) {
-    pUVar7 = (UIDrawListHeader *)(s_uiDrawList.buffer + uVar6);
-    pUVar7->type = END_CUSTOM_LIST;
-    (s_uiDrawList.buffer + (ulonglong)uVar6 + 2)[0] = '\0';
-    (s_uiDrawList.buffer + (ulonglong)uVar6 + 2)[1] = '\0';
+    pUVar6 = (UIDrawListHeader *)(s_uiDrawList.buffer + uVar5);
+    pUVar6->type = END_CUSTOM_LIST;
+    (s_uiDrawList.buffer + (ulonglong)uVar5 + 2)[0] = '\0';
+    (s_uiDrawList.buffer + (ulonglong)uVar5 + 2)[1] = '\0';
     if (s_uiDrawList.lastHeader != (UIDrawListHeader *)0x0) {
       uVar4 = truncate_cast<unsigned_short,__int64>
-                        ((longlong)pUVar7 - (longlong)s_uiDrawList.lastHeader);
+                        ((longlong)pUVar6 - (longlong)s_uiDrawList.lastHeader);
       (s_uiDrawList.lastHeader)->bytesToNext = uVar4;
     }
-    s_uiDrawList.lastHeader = pUVar7;
-    *(uint *)(s_uiDrawList.buffer + (ulonglong)uVar6 + 4) = param_2;
+    s_uiDrawList.lastHeader = pUVar6;
+    *(uint *)(s_uiDrawList.buffer + (ulonglong)uVar5 + 4) = customList;
   }
   bVar3 = LUI_Render_GetCurrentRTT();
   if ((bVar3 != 0) && (*ppuVar1 != (uchar *)0x0)) {
-    bVar2 = R_RTT_UseDirtyCheck(param_1,(uint)bVar3);
+    bVar2 = R_RTT_UseDirtyCheck(localClientNum,(uint)bVar3);
     if (bVar2) {
-      R_RTT_GetChecksum(param_1,(uint)bVar3,&local_res18,local_res8);
-      uVar6 = (s_uiDrawList.size - *(int *)ppuVar1) + 0x54be7d20;
-      uVar5 = LUI_QuadCache_DrawList_Checksum(*ppuVar1,uVar6,&local_38);
-      if ((uVar6 == local_res8[0]) && (uVar5 == local_res18)) {
+      R_RTT_GetChecksum(localClientNum,(uint)bVar3,&local_res18,local_res8);
+      uVar5 = (s_uiDrawList.size - *(int *)ppuVar1) + 0x54be7d20;
+      drawListChecksum = LUI_QuadCache_DrawList_Checksum(*ppuVar1,uVar5,&local_38);
+      if ((uVar5 == local_res8[0]) && (drawListChecksum == local_res18)) {
         *ppuVar1 = (uchar *)0x0;
       }
       else {
-        R_RTT_SetChecksum(param_1,(uint)bVar3,uVar5,uVar6);
+        R_RTT_SetChecksum(localClientNum,(uint)bVar3,drawListChecksum,uVar5);
       }
     }
   }
@@ -1370,20 +1373,20 @@ void __cdecl LUI_QuadCache_CustomDrawListEnd(LocalClientNum_t param_1,uint param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_QuadCache_UsingCustomDrawList(LocalClientNum_t param_1,uint param_2)
+bool __cdecl LUI_QuadCache_UsingCustomDrawList(LocalClientNum_t localClientNum,uint customList)
 
 {
-  if (0xd < param_2) {
+  if (0xd < customList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x36c,
                        ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
   }
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
   }
-  return s_uiDrawList.customList[param_2] != (uchar *)0x0;
+  return s_uiDrawList.customList[customList] != (uchar *)0x0;
 }
 
 
@@ -1393,10 +1396,10 @@ bool __cdecl LUI_QuadCache_UsingCustomDrawList(LocalClientNum_t param_1,uint par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl LUI_QuadCache_GetDrawListSize(LocalClientNum_t param_1)
+uint __cdecl LUI_QuadCache_GetDrawListSize(LocalClientNum_t localClientNum)
 
 {
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -1412,16 +1415,17 @@ uint __cdecl LUI_QuadCache_GetDrawListSize(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_GetDrawListState(LocalClientNum_t param_1,UIDrawListState *param_2)
+void __cdecl
+LUI_QuadCache_GetDrawListState(LocalClientNum_t localClientNum,UIDrawListState *outState)
 
 {
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
   }
-  param_2->size = s_uiDrawList.size;
-  param_2->lastHeader = s_uiDrawList.lastHeader;
+  outState->size = s_uiDrawList.size;
+  outState->lastHeader = s_uiDrawList.lastHeader;
   return;
 }
 
@@ -1433,16 +1437,17 @@ void __cdecl LUI_QuadCache_GetDrawListState(LocalClientNum_t param_1,UIDrawListS
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_RestoreDrawListState(LocalClientNum_t param_1,UIDrawListState *param_2)
+void __cdecl
+LUI_QuadCache_RestoreDrawListState(LocalClientNum_t localClientNum,UIDrawListState *state)
 
 {
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
   }
-  s_uiDrawList.size = param_2->size;
-  s_uiDrawList.lastHeader = param_2->lastHeader;
+  s_uiDrawList.size = state->size;
+  s_uiDrawList.lastHeader = state->lastHeader;
   (s_uiDrawList.lastHeader)->bytesToNext = 0;
   return;
 }
@@ -1455,12 +1460,12 @@ void __cdecl LUI_QuadCache_RestoreDrawListState(LocalClientNum_t param_1,UIDrawL
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_ClearDrawList(LocalClientNum_t param_1)
+void __cdecl LUI_QuadCache_ClearDrawList(LocalClientNum_t localClientNum)
 
 {
   s_uiDrawList.size = 0;
   s_uiDrawList.lastHeader = (UIDrawListHeader *)0x0;
-  s_uiDrawListClient = param_1;
+  s_uiDrawListClient = localClientNum;
   memset(s_uiDrawList.customList,0,0x70);
   return;
 }
@@ -1478,20 +1483,21 @@ void __cdecl LUI_QuadCache_ClearDrawList(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-LUI_QuadCache_ExecDrawList_Internal(LocalClientNum_t param_1,uint param_2,lua_State *param_3)
+LUI_QuadCache_ExecDrawList_Internal
+          (LocalClientNum_t localClientNum,uint filterMask,lua_State *luaVM)
 
 {
   UIQuadCache *pUVar1;
   bool bVar2;
   UIQuadCache *pUVar3;
-  UIQuadCache *pUVar4;
-  UIDrawList *pUVar5;
-  bool bVar6;
-  int iVar7;
-  bool bVar8;
+  UIQuadCache *quadCache;
+  UIDrawList *pUVar4;
+  bool bVar5;
+  int iVar6;
+  bool bVar7;
   bool local_res8;
   
-  if (param_1 != s_uiDrawListClient) {
+  if (localClientNum != s_uiDrawListClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(localClientNum == s_uiDrawListClient)","%s");
@@ -1503,69 +1509,69 @@ LUI_QuadCache_ExecDrawList_Internal(LocalClientNum_t param_1,uint param_2,lua_St
       Com_PrintError(0xd,"LUI: draw list size %u exceeded limit %i, dropping LUI frame\n");
       return;
     }
-    pUVar5 = &s_uiDrawList;
-    bVar6 = (bool)((byte)param_2 & 1);
-    local_res8 = bVar6;
-    bVar2 = bVar6;
+    pUVar4 = &s_uiDrawList;
+    bVar5 = (bool)((byte)filterMask & 1);
+    local_res8 = bVar5;
+    bVar2 = bVar5;
     while( true ) {
-      if ((UIDrawList *)(s_uiDrawList.buffer + s_uiDrawList.size) <= pUVar5) {
+      if ((UIDrawList *)(s_uiDrawList.buffer + s_uiDrawList.size) <= pUVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x3ae,
                            ASSERT_TYPE_ASSERT,
                            "(reinterpret_cast<uint8_t*>( header ) < ( list->buffer + list->size ))",
                            "%s");
       }
-      switch(pUVar5->buffer[0]) {
+      switch(pUVar4->buffer[0]) {
       case '\0':
         if (bVar2 != false) {
-          (**(code **)(pUVar5->buffer + 8))();
+          (**(code **)(pUVar4->buffer + 8))();
         }
         break;
       case '\x01':
         if (bVar2 != false) {
-          (**(code **)(pUVar5->buffer + 0x10))(pUVar5->buffer + pUVar5->buffer[4]);
+          (**(code **)(pUVar4->buffer + 0x10))(pUVar4->buffer + pUVar4->buffer[4]);
         }
         break;
       case '\x02':
         if (bVar2 != false) {
-          LUI_Render_DrawQuadCache(param_3,*(UIQuadCache **)(pUVar5->buffer + 8));
+          LUI_Render_DrawQuadCache(luaVM,*(UIQuadCache **)(pUVar4->buffer + 8));
         }
         break;
       case '\x03':
         if (bVar2 != false) {
-          iVar7 = 0;
-          pUVar4 = *(UIQuadCache **)(pUVar5->buffer + 8);
+          iVar6 = 0;
+          quadCache = *(UIQuadCache **)(pUVar4->buffer + 8);
           do {
-            if (pUVar4 == (UIQuadCache *)0x0) {
+            if (quadCache == (UIQuadCache *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",
                                  0x3db,ASSERT_TYPE_ASSERT,"(quadCache)","%s");
             }
-            pUVar1 = *(UIQuadCache **)(pUVar5->buffer + 0x10);
-            LUI_Render_DrawQuadCache(param_3,pUVar4);
-            pUVar3 = LUI_QuadCache_GetNext(pUVar4);
-            iVar7 = iVar7 + 1;
-            if (0x1193 < iVar7) {
+            pUVar1 = *(UIQuadCache **)(pUVar4->buffer + 0x10);
+            LUI_Render_DrawQuadCache(luaVM,quadCache);
+            pUVar3 = LUI_QuadCache_GetNext(quadCache);
+            iVar6 = iVar6 + 1;
+            if (0x1193 < iVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",
                                  0x3e1,ASSERT_TYPE_ASSERT,"(quadCount < 4500)","%s");
             }
-            bVar8 = pUVar4 != pUVar1;
-            pUVar4 = pUVar3;
+            bVar7 = quadCache != pUVar1;
+            quadCache = pUVar3;
             bVar2 = local_res8;
-          } while (bVar8);
+          } while (bVar7);
         }
         break;
       case '\x04':
-        local_res8 = (param_2 >> (*(uint *)(pUVar5->buffer + 4) & 0x1f) & 1) != 0;
+        local_res8 = (filterMask >> (*(uint *)(pUVar4->buffer + 4) & 0x1f) & 1) != 0;
         bVar2 = local_res8;
         break;
       case '\x05':
-        local_res8 = bVar6;
-        bVar2 = bVar6;
+        local_res8 = bVar5;
+        bVar2 = bVar5;
       }
-      if (*(ushort *)(pUVar5->buffer + 2) == 0) break;
-      pUVar5 = (UIDrawList *)(pUVar5->buffer + *(ushort *)(pUVar5->buffer + 2));
+      if (*(ushort *)(pUVar4->buffer + 2) == 0) break;
+      pUVar4 = (UIDrawList *)(pUVar4->buffer + *(ushort *)(pUVar4->buffer + 2));
     }
   }
   return;
@@ -1576,10 +1582,10 @@ LUI_QuadCache_ExecDrawList_Internal(LocalClientNum_t param_1,uint param_2,lua_St
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_ExecDrawList_All(LocalClientNum_t param_1,lua_State *param_2)
+void __cdecl LUI_QuadCache_ExecDrawList_All(LocalClientNum_t localClientNum,lua_State *luaVM)
 
 {
-  LUI_QuadCache_ExecDrawList_Internal(param_1,0xffffffff,param_2);
+  LUI_QuadCache_ExecDrawList_Internal(localClientNum,0xffffffff,luaVM);
   return;
 }
 
@@ -1588,10 +1594,10 @@ void __cdecl LUI_QuadCache_ExecDrawList_All(LocalClientNum_t param_1,lua_State *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_QuadCache_ExecDrawList(LocalClientNum_t param_1,lua_State *param_2)
+void __cdecl LUI_QuadCache_ExecDrawList(LocalClientNum_t localClientNum,lua_State *luaVM)
 
 {
-  LUI_QuadCache_ExecDrawList_Internal(param_1,1,param_2);
+  LUI_QuadCache_ExecDrawList_Internal(localClientNum,1,luaVM);
   return;
 }
 
@@ -1601,15 +1607,16 @@ void __cdecl LUI_QuadCache_ExecDrawList(LocalClientNum_t param_1,lua_State *para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_QuadCache_ExecDrawList_CustomList(LocalClientNum_t param_1,uint param_2,lua_State *param_3)
+LUI_QuadCache_ExecDrawList_CustomList
+          (LocalClientNum_t localClientNum,uint customList,lua_State *luaVM)
 
 {
-  if (0xd < param_2) {
+  if (0xd < customList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_quadcache.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
   }
-  LUI_QuadCache_ExecDrawList_Internal(param_1,1 << ((byte)param_2 & 0x1f),param_3);
+  LUI_QuadCache_ExecDrawList_Internal(localClientNum,1 << ((byte)customList & 0x1f),luaVM);
   return;
 }
 

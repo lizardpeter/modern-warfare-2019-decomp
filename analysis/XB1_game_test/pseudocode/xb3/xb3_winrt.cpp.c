@@ -2,16 +2,16 @@
 
 // 1428DCA00  GetFileSize  (xb3/xb3_winrt.cpp:14)
 
-ulong __cdecl GetFileSize(void *param_1,ulong *param_2)
+ulong __cdecl GetFileSize(void *hFile,ulong *lpFileSizeHigh)
 
 {
   BOOL BVar1;
   LARGE_INTEGER local_res18 [2];
   
-  BVar1 = GetFileSizeEx(param_1,local_res18);
+  BVar1 = GetFileSizeEx(hFile,local_res18);
   if (BVar1 != 0) {
-    if (param_2 != (ulong *)0x0) {
-      *param_2 = local_res18[0].s.HighPart;
+    if (lpFileSizeHigh != (ulong *)0x0) {
+      *lpFileSizeHigh = local_res18[0].s.HighPart;
     }
     return local_res18[0].s.LowPart;
   }
@@ -25,8 +25,9 @@ ulong __cdecl GetFileSize(void *param_1,ulong *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void * __cdecl
-CreateFileW(char *param_1,ulong param_2,ulong param_3,_SECURITY_ATTRIBUTES *param_4,ulong param_5,
-           ulong param_6,void *param_7)
+CreateFileW(char *lpFileName,ulong dwDesiredAccess,ulong dwShareMode,
+           _SECURITY_ATTRIBUTES *lpSecurityAttributes,ulong dwCreationDisposition,
+           ulong dwFlagsAndAttributes,void *hTemplateFile)
 
 {
   void *pvVar1;
@@ -35,8 +36,8 @@ CreateFileW(char *param_1,ulong param_2,ulong param_3,_SECURITY_ATTRIBUTES *para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_288;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_238,0x104);
-  pvVar1 = (void *)CreateFile2(local_238,param_2,param_3,param_5);
+  MultiByteToWideChar(0xfde9,0,lpFileName,-1,local_238,0x104);
+  pvVar1 = (void *)CreateFile2(local_238,dwDesiredAccess,dwShareMode,dwCreationDisposition);
   return pvVar1;
 }
 

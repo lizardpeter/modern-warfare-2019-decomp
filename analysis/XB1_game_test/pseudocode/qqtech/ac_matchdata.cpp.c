@@ -2,7 +2,7 @@
 
 // 140195FA0  __empty_global_delete  (qqtech/ac_matchdata.cpp:10)
 
-void __cdecl __empty_global_delete(void *param_1)
+void __cdecl __empty_global_delete(void *__formal)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl __empty_global_delete(void *param_1)
 
 // 140195FB0  __empty_global_delete  (qqtech/ac_matchdata.cpp:10)
 
-void __cdecl __empty_global_delete(void *param_1,align_val_t param_2)
+void __cdecl __empty_global_delete(void *__formal,align_val_t __formal_2)
 
 {
   return;
@@ -20,7 +20,7 @@ void __cdecl __empty_global_delete(void *param_1,align_val_t param_2)
 
 // 140195FC0  __empty_global_delete  (qqtech/ac_matchdata.cpp:10)
 
-void __cdecl __empty_global_delete(void *param_1,ulong64 param_2)
+void __cdecl __empty_global_delete(void *__formal,ulong64 __formal_2)
 
 {
   return;
@@ -29,7 +29,7 @@ void __cdecl __empty_global_delete(void *param_1,ulong64 param_2)
 
 // 140195FD0  __empty_global_delete  (qqtech/ac_matchdata.cpp:10)
 
-void __cdecl __empty_global_delete(void *param_1,ulong64 param_2,align_val_t param_3)
+void __cdecl __empty_global_delete(void *__formal,ulong64 __formal_2,align_val_t __formal_3)
 
 {
   return;
@@ -40,12 +40,12 @@ void __cdecl __empty_global_delete(void *param_1,ulong64 param_2,align_val_t par
 
 void __cdecl
 _vector_constructor_iterator_
-          (void *param_1,ulong64 param_2,ulong64 param_3,_func___cdecl_void_ptr_void_ptr *param_4)
+          (void *__t,ulong64 __s,ulong64 __n,_func___cdecl_void_ptr_void_ptr *__f)
 
 {
-  for (; param_3 != 0; param_3 = param_3 - 1) {
-    (*param_4)(param_1);
-    param_1 = (void *)((longlong)param_1 + param_2);
+  for (; __n != 0; __n = __n - 1) {
+    (*__f)(__t);
+    __t = (void *)((longlong)__t + __s);
   }
   return;
 }

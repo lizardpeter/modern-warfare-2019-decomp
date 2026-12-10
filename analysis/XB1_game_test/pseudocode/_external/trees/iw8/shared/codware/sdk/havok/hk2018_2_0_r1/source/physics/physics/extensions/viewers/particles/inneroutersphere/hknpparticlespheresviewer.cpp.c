@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hknpParticleSpheresViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+          (Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hknpParticleSpheresViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpParticleSpheresViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpParticleSpheresViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,8 +45,7 @@ hkReflect::Var::Var<hknpParticleSpheresViewer::Options_const_>
 // 143010B40  Var<hknpParticleSpheresViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
-          (Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hknpParticleSpheresViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -58,13 +57,13 @@ hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpParticleSpheresViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpParticleSpheresViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -87,20 +86,21 @@ hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
 // 143010F70  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/particles/inneroutersphere/hknpparticlespheresviewer.cpp:23)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpParticleSpheresViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpParticleSpheresViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [8];
   Var local_28;
   
   local_res10[0].m_inner = true;
   local_res10[0].m_outer = false;
   local_res10[0].m_particleParticleCollision = false;
-  pVVar1 = hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
-                     (&local_28,local_res10,(UnusedType)0x1);
+  options = hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x1);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Particles/Spheres",create,pVVar1,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Particles/Spheres",create,options,(hkProcessRegisterFlags)0x0)
+  ;
   return;
 }
 
@@ -112,7 +112,7 @@ void __cdecl hknpParticleSpheresViewer::registerViewer(hkProcessFactory *param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpParticleSpheresViewer::step(hknpParticleSpheresViewer *this,float param_1)
+void __thiscall hknpParticleSpheresViewer::step(hknpParticleSpheresViewer *this,float deltaTime)
 
 {
   undefined1 (*pauVar1) [16];
@@ -127,9 +127,9 @@ void __thiscall hknpParticleSpheresViewer::step(hknpParticleSpheresViewer *this,
   longlong lVar9;
   longlong lVar10;
   longlong lVar11;
-  hkDisplayGeometry *phVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  hkDisplayGeometry *geometry;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
   undefined1 auStackY_198 [32];
   int local_158;
   uint local_154;
@@ -191,7 +191,7 @@ LAB_1430110b6:
                          (Type *)hkDebugDisplayMarker::typeData);
       uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                         (&local_150,&local_154);
-      phVar12 = (hkDisplayGeometry *)(((ulonglong)bVar2 << 0x26) + uVar5);
+      geometry = (hkDisplayGeometry *)(((ulonglong)bVar2 << 0x26) + uVar5);
       if (*(char *)(lVar11 + 0x1640) == '\0') {
         iVar3 = *(int *)(lVar11 + 0x1574);
       }
@@ -208,10 +208,10 @@ LAB_1430110b6:
              (*(char *)(lVar10 + *(longlong *)(lVar11 + 0x1648)) != '\0')) {
             puVar7 = (ulonglong *)
                      ((longlong)(*(int *)(lVar11 + 0x74) * iVar3) + *(longlong *)(lVar11 + 0x68));
-            auVar13._8_8_ = 0;
-            auVar13._0_8_ = *puVar7;
-            auVar13 = vmovlhps_avx(auVar13,ZEXT416((uint)puVar7[1]));
-            auVar14 = ZEXT1664(auVar13);
+            auVar12._8_8_ = 0;
+            auVar12._0_8_ = *puVar7;
+            auVar12 = vmovlhps_avx(auVar12,ZEXT416((uint)puVar7[1]));
+            auVar13 = ZEXT1664(auVar12);
             if (*(int *)(lVar11 + 0x30) == 0) {
               iVar4 = *(int *)(lVar11 + 0x20);
             }
@@ -222,28 +222,28 @@ LAB_1430110b6:
             pauVar1 = *(undefined1 (**) [16])
                        (*(longlong *)(*(longlong *)(lVar11 + 0x18) + 0x18) + (longlong)iVar4 * 8);
             if ((char)this->_padding_ != '\0') {
-              local_f8 = (__m128)vblendps_avx(auVar13,pauVar1[1],8);
+              local_f8 = (__m128)vblendps_avx(auVar12,pauVar1[1],8);
               hkDisplaySphere::hkDisplaySphere(&local_e8,(hkSphere *)&local_f8,1);
               hkDebugDisplayHandler::displayGeometry
-                        ((hkDebugDisplayHandler *)this->_padding_,(ulong64)local_120,phVar12,
+                        ((hkDebugDisplayHandler *)this->_padding_,(ulong64)local_120,geometry,
                          (hkTransformf *)&local_e8,0x486ed080,-0x5200d1);
               hkDisplayGeometry::~hkDisplayGeometry((hkDisplayGeometry *)&local_e8);
             }
-            auVar13 = auVar14._0_16_;
+            auVar12 = auVar13._0_16_;
             if (*(char *)((longlong)&this->_padding_ + 1) != '\0') {
-              local_f8 = (__m128)vblendps_avx(auVar13,pauVar1[2],8);
+              local_f8 = (__m128)vblendps_avx(auVar12,pauVar1[2],8);
               hkDisplaySphere::hkDisplaySphere(&local_e8,(hkSphere *)&local_f8,1);
               hkDebugDisplayHandler::displayGeometry
-                        ((hkDebugDisplayHandler *)this->_padding_,(ulong64)local_11c,phVar12,
+                        ((hkDebugDisplayHandler *)this->_padding_,(ulong64)local_11c,geometry,
                          (hkTransformf *)&local_e8,0x486ed080,-0xbb00);
               hkDisplayGeometry::~hkDisplayGeometry((hkDisplayGeometry *)&local_e8);
-              auVar13 = auVar14._0_16_;
+              auVar12 = auVar13._0_16_;
             }
             if (*(char *)((longlong)&this->_padding_ + 2) != '\0') {
-              local_f8 = (__m128)vblendps_avx(auVar13,*pauVar1,8);
+              local_f8 = (__m128)vblendps_avx(auVar12,*pauVar1,8);
               hkDisplaySphere::hkDisplaySphere(&local_e8,(hkSphere *)&local_f8,1);
               hkDebugDisplayHandler::displayGeometry
-                        ((hkDebugDisplayHandler *)this->_padding_,(ulong64)local_118,phVar12,
+                        ((hkDebugDisplayHandler *)this->_padding_,(ulong64)local_118,geometry,
                          (hkTransformf *)&local_e8,0x486ed080,-0x964c);
               hkDisplayGeometry::~hkDisplayGeometry((hkDisplayGeometry *)&local_e8);
             }
@@ -281,21 +281,21 @@ LAB_14301136c:
 hknpParticleSpheresViewer * __thiscall
 hknpParticleSpheresViewer::hknpParticleSpheresViewer
           (hknpParticleSpheresViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Options *param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Options *options)
 
 {
   bool bVar1;
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
-  bVar1 = param_2->m_outer;
-  (this->m_options).m_inner = param_2->m_inner;
+  bVar1 = options->m_outer;
+  (this->m_options).m_inner = options->m_inner;
   (this->m_options).m_outer = bVar1;
-  (this->m_options).m_particleParticleCollision = param_2->m_particleParticleCollision;
+  (this->m_options).m_particleParticleCollision = options->m_particleParticleCollision;
   return this;
 }
 
@@ -329,77 +329,77 @@ Options * __thiscall hkReflect::Var::dynCast<hknpParticleSpheresViewer::Options_
 
 hkProcess * __cdecl
 hknpParticleSpheresViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
-  Options *pOVar1;
-  hkMemoryRouter *phVar2;
+  Options *options;
+  hkMemoryRouter *phVar1;
+  hknpParticleSpheresViewer *phVar2;
   hknpParticleSpheresViewer *phVar3;
-  hknpParticleSpheresViewer *phVar4;
+  hknpViewer *phVar4;
   hknpViewer *phVar5;
-  hknpViewer *phVar6;
   hkArrayView<hkProcessContext_*> local_28;
   
-  pOVar1 = hkReflect::upCast<hknpParticleSpheresViewer::Options_const_,void>
-                     (param_2->m_addr,(param_2->m_type).m_type);
-  if (pOVar1 == (Options *)0x0) {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+  options = hkReflect::upCast<hknpParticleSpheresViewer::Options_const_,void>
+                      (initialOptions->m_addr,(initialOptions->m_type).m_type);
+  if (options == (Options *)0x0) {
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar5 = (hknpViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x70);
-    phVar6 = (hknpViewer *)0x0;
-    if (phVar5 != (hknpViewer *)0x0) {
-      local_28.m_begin = *(hkProcessContext ***)param_1;
-      local_28.m_end = local_28.m_begin + *(int *)&param_1->field_0x8;
-      hknpViewer::hknpViewer(phVar5,&local_28);
-      phVar5->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-      phVar5->_padding_ = (longlong)vftable_for_hkProcess_;
-      *(undefined2 *)&phVar5[1]._padding_ = 1;
-      *(undefined1 *)((longlong)&phVar5[1]._padding_ + 2) = 0;
-      phVar6 = phVar5;
+    phVar4 = (hknpViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
+    phVar5 = (hknpViewer *)0x0;
+    if (phVar4 != (hknpViewer *)0x0) {
+      local_28.m_begin = *(hkProcessContext ***)contexts;
+      local_28.m_end = local_28.m_begin + *(int *)&contexts->field_0x8;
+      hknpViewer::hknpViewer(phVar4,&local_28);
+      phVar4->_padding_ = (longlong)vftable_for_hkReferencedObject_;
+      phVar4->_padding_ = (longlong)vftable_for_hkProcess_;
+      *(undefined2 *)&phVar4[1]._padding_ = 1;
+      *(undefined1 *)((longlong)&phVar4[1]._padding_ + 2) = 0;
+      phVar5 = phVar4;
     }
-    phVar5 = (hknpViewer *)&phVar6->_padding_;
-    if (phVar6 == (hknpViewer *)0x0) {
-      phVar5 = (hknpViewer *)0x0;
+    phVar4 = (hknpViewer *)&phVar5->_padding_;
+    if (phVar5 == (hknpViewer *)0x0) {
+      phVar4 = (hknpViewer *)0x0;
     }
-    if ((*(byte *)&param_2->m_impl & 1) != 0) {
+    if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
-                ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+                ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
     }
-    return (hkProcess *)phVar5;
+    return (hkProcess *)phVar4;
   }
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar3 = (hknpParticleSpheresViewer *)
-           (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x70);
-  phVar4 = (hknpParticleSpheresViewer *)0x0;
-  if (phVar3 != (hknpParticleSpheresViewer *)0x0) {
-    phVar4 = hknpParticleSpheresViewer(phVar3,param_1,pOVar1);
+  phVar2 = (hknpParticleSpheresViewer *)
+           (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
+  phVar3 = (hknpParticleSpheresViewer *)0x0;
+  if (phVar2 != (hknpParticleSpheresViewer *)0x0) {
+    phVar3 = hknpParticleSpheresViewer(phVar2,contexts,options);
   }
-  phVar3 = (hknpParticleSpheresViewer *)&phVar4->_padding_;
-  if (phVar4 == (hknpParticleSpheresViewer *)0x0) {
-    phVar3 = (hknpParticleSpheresViewer *)0x0;
+  phVar2 = (hknpParticleSpheresViewer *)&phVar3->_padding_;
+  if (phVar3 == (hknpParticleSpheresViewer *)0x0) {
+    phVar2 = (hknpParticleSpheresViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
-  return (hkProcess *)phVar3;
+  return (hkProcess *)phVar2;
 }
 
 
 // 143010C20  upCast<hknpParticleSpheresViewer::Options_const_,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
 Options * __cdecl
-hkReflect::upCast<hknpParticleSpheresViewer::Options_const_,void>(void *param_1,Type *param_2)
+hkReflect::upCast<hknpParticleSpheresViewer::Options_const_,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hknpParticleSpheresViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hknpParticleSpheresViewer::Options::typeData);
   return pOVar1;
 }
 
@@ -436,20 +436,20 @@ hknpParticleSpheresViewer::getProcessOptions
 
 hkResult __thiscall
 hknpParticleSpheresViewer::tweakProcessOptions
-          (hknpParticleSpheresViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hknpParticleSpheresViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   UnusedType local_res8;
   Var local_28;
   
-  pVVar2 = hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
+  object = hkReflect::Var::Var<hknpParticleSpheresViewer::Options>
                      (&local_28,(Options *)&this->_padding_,local_res8);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
-  *(int *)param_1 = hVar1.m_code;
-  return (hkResult)(int)param_1;
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
+  *(int *)tweakedValues = hVar1.m_code;
+  return (hkResult)(int)tweakedValues;
 }
 
 

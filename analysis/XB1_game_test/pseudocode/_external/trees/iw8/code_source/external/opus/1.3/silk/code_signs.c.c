@@ -3,7 +3,8 @@
 // 143522290  silk_encode_signs  (<external>/trees/iw8/code_source/external/opus/1.3/silk/code_signs.c:49)
 
 void __cdecl
-silk_encode_signs(ec_ctx *param_1,char *param_2,int param_3,int param_4,int param_5,int *param_6)
+silk_encode_signs(ec_ctx *psRangeEnc,char *pulses,int length,int signalType,int quantOffsetType,
+                 int *sum_pulses)
 
 {
   uint uVar1;
@@ -14,12 +15,12 @@ silk_encode_signs(ec_ctx *param_1,char *param_2,int param_3,int param_4,int para
   uchar local_28 [16];
   
   local_28[1] = 0;
-  lVar5 = (longlong)(param_3 + 8) >> 4;
+  lVar5 = (longlong)(length + 8) >> 4;
   if (0 < lVar5) {
     lVar4 = 0;
     do {
-      if (0 < param_6[lVar4]) {
-        uVar2 = param_6[lVar4] & 0x1f;
+      if (0 < sum_pulses[lVar4]) {
+        uVar2 = sum_pulses[lVar4] & 0x1f;
         uVar1 = 6;
         if (uVar2 < 6) {
           uVar1 = uVar2;
@@ -27,15 +28,15 @@ silk_encode_signs(ec_ctx *param_1,char *param_2,int param_3,int param_4,int para
         lVar3 = 0;
         local_28[0] = silk_sign_iCDF
                       [(ulonglong)uVar1 +
-                       (longlong)((short)((short)param_4 * 2 + (short)param_5) * 7)];
+                       (longlong)((short)((short)signalType * 2 + (short)quantOffsetType) * 7)];
         do {
-          if (param_2[lVar3] != '\0') {
-            ec_enc_icdf(param_1,((int)param_2[lVar3] >> 7) + 1,local_28,8);
+          if (pulses[lVar3] != '\0') {
+            ec_enc_icdf(psRangeEnc,((int)pulses[lVar3] >> 7) + 1,local_28,8);
           }
           lVar3 = lVar3 + 1;
         } while (lVar3 < 0x10);
       }
-      param_2 = param_2 + 0x10;
+      pulses = pulses + 0x10;
       lVar4 = lVar4 + 1;
     } while (lVar4 < lVar5);
   }
@@ -46,7 +47,8 @@ silk_encode_signs(ec_ctx *param_1,char *param_2,int param_3,int param_4,int para
 // 143522170  silk_decode_signs  (<external>/trees/iw8/code_source/external/opus/1.3/silk/code_signs.c:83)
 
 void __cdecl
-silk_decode_signs(ec_ctx *param_1,short *param_2,int param_3,int param_4,int param_5,int *param_6)
+silk_decode_signs(ec_ctx *psRangeDec,short *pulses,int length,int signalType,int quantOffsetType,
+                 int *sum_pulses)
 
 {
   uint uVar1;
@@ -58,12 +60,12 @@ silk_decode_signs(ec_ctx *param_1,short *param_2,int param_3,int param_4,int par
   uchar local_28 [16];
   
   local_28[1] = 0;
-  lVar6 = (longlong)(param_3 + 8) >> 4;
+  lVar6 = (longlong)(length + 8) >> 4;
   if (0 < lVar6) {
     lVar5 = 0;
     do {
-      if (0 < param_6[lVar5]) {
-        uVar3 = param_6[lVar5] & 0x1f;
+      if (0 < sum_pulses[lVar5]) {
+        uVar3 = sum_pulses[lVar5] & 0x1f;
         uVar1 = 6;
         if (uVar3 < 6) {
           uVar1 = uVar3;
@@ -71,16 +73,16 @@ silk_decode_signs(ec_ctx *param_1,short *param_2,int param_3,int param_4,int par
         lVar4 = 0;
         local_28[0] = silk_sign_iCDF
                       [(ulonglong)uVar1 +
-                       (longlong)((short)((short)param_4 * 2 + (short)param_5) * 7)];
+                       (longlong)((short)((short)signalType * 2 + (short)quantOffsetType) * 7)];
         do {
-          if (0 < param_2[lVar4]) {
-            iVar2 = ec_dec_icdf(param_1,local_28,8);
-            param_2[lVar4] = param_2[lVar4] * ((short)iVar2 * 2 + -1);
+          if (0 < pulses[lVar4]) {
+            iVar2 = ec_dec_icdf(psRangeDec,local_28,8);
+            pulses[lVar4] = pulses[lVar4] * ((short)iVar2 * 2 + -1);
           }
           lVar4 = lVar4 + 1;
         } while (lVar4 < 0x10);
       }
-      param_2 = param_2 + 0x10;
+      pulses = pulses + 0x10;
       lVar5 = lVar5 + 1;
     } while (lVar5 < lVar6);
   }

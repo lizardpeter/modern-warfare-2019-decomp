@@ -41,10 +41,10 @@ void __cdecl NetConstBaselines_ClearBaselineData(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-entityState_t * __cdecl NetConstBaselines_GetEntity(short param_1)
+entityState_t * __cdecl NetConstBaselines_GetEntity(short entNum)
 
 {
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconstbaselines\\netconstbaselines.cpp"
                        ,0x4c,ASSERT_TYPE_ASSERT,
@@ -53,8 +53,8 @@ entityState_t * __cdecl NetConstBaselines_GetEntity(short param_1)
                        "entNum doesn\'t index ARRAY_COUNT( s_constBaselineEntitesIndex )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_constBaselineEntitesIndex[param_1] < s_constBaselineEntitesCount) {
-    return s_constBaselineEntities.ents + s_constBaselineEntitesIndex[param_1];
+  if (s_constBaselineEntitesIndex[entNum] < s_constBaselineEntitesCount) {
+    return s_constBaselineEntities.ents + s_constBaselineEntitesIndex[entNum];
   }
   return (entityState_t *)0x0;
 }
@@ -63,10 +63,10 @@ entityState_t * __cdecl NetConstBaselines_GetEntity(short param_1)
 // 140FC6310  SV_NetConstBaselines_SetBaselineValidState  (netconstbaselines/netconstbaselines.cpp:89)
 // global s_constBaselineValidityCheckPassed 14bae2474 HighGlobal bool (1)
 
-void __cdecl SV_NetConstBaselines_SetBaselineValidState(bool param_1)
+void __cdecl SV_NetConstBaselines_SetBaselineValidState(bool IsValid)
 
 {
-  s_constBaselineValidityCheckPassed = param_1;
+  s_constBaselineValidityCheckPassed = IsValid;
   return;
 }
 
@@ -154,7 +154,7 @@ uint __cdecl ComCharacterLimits::GetStaticEntitiesMaxCount(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *param_2)
+bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *mapName,char *gameType)
 
 {
   clientLinkInfo_t *pcVar1;
@@ -163,30 +163,30 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
   int iVar4;
   uint uVar5;
   uint *puVar6;
-  XAssetHeader XVar7;
-  longlong lVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  ushort uVar11;
-  uint uVar12;
-  ulonglong uVar13;
+  XAssetHeader rawfile;
+  longlong lVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  ushort uVar10;
+  uint uVar11;
+  ulonglong uVar12;
   undefined1 auStackY_e8 [32];
   char local_88 [64];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconstbaselines\\netconstbaselines.cpp"
                        ,0x97,ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (gameType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconstbaselines\\netconstbaselines.cpp"
                        ,0x98,ASSERT_TYPE_ASSERT,"(gameType)","%s");
   }
-  uVar10 = 0;
-  lVar8 = 0x80;
+  uVar9 = 0;
+  lVar7 = 0x80;
   puVar6 = s_constBaselineEntitesIndex;
   do {
     puVar6[0] = 0xffffffff;
@@ -205,9 +205,9 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
     puVar6[0xd] = 0xffffffff;
     puVar6[0xe] = 0xffffffff;
     puVar6[0xf] = 0xffffffff;
-    lVar8 = lVar8 + -1;
+    lVar7 = lVar7 + -1;
     puVar6 = puVar6 + 0x10;
-  } while (lVar8 != 0);
+  } while (lVar7 != 0);
   bVar2 = Com_FrontEndScene_IsActive();
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -223,8 +223,8 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
                        "Game Mode %hhu not supported for const baselines\n");
   }
   Com_sprintf(local_88,0x40,"%s/bl_%s_%s.%s");
-  XVar7 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_88,1);
-  if ((XVar7.physicsLibrary == (PhysicsLibrary *)0x0) ||
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_88,1);
+  if ((rawfile.physicsLibrary == (PhysicsLibrary *)0x0) ||
      (iVar4 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,local_88), iVar4 != 0)) {
     s_constBaselineEntitesCount = 0;
     Com_PrintWarning(0x10,"Missing precomputed constBaseline data file [%s] for map [%s]!\n");
@@ -236,12 +236,12 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
     }
   }
   else {
-    uVar5 = (XVar7.physicsLibrary)->havokDataSize;
+    uVar5 = (rawfile.physicsLibrary)->havokDataSize;
     if (0x10 < uVar5) {
-      uVar12 = uVar5 - 0x10;
-      uVar13 = (ulonglong)uVar12;
-      if ((ulonglong)uVar12 ==
-          (((ulonglong)uVar12 - uVar13 / 0x1f >> 1) + uVar13 / 0x1f >> 7) * 0xf8) {
+      uVar11 = uVar5 - 0x10;
+      uVar12 = (ulonglong)uVar11;
+      if ((ulonglong)uVar11 ==
+          (((ulonglong)uVar11 - uVar12 / 0x1f >> 1) + uVar12 / 0x1f >> 7) * 0xf8) {
         if (0x1e478 < uVar5) {
           Com_PrintWarning(1,
                            "constBaseline file %s is larger than our local buffer can hold (file entities = %zu local max = %zu), ignoring file!\n"
@@ -249,19 +249,19 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
           s_constBaselineEntitesCount = 0;
           return false;
         }
-        DB_GetRawBuffer(XVar7.rawfile,(char *)&s_constBaselineEntities,0x1e478);
+        DB_GetRawBuffer(rawfile.rawfile,(char *)&s_constBaselineEntities,0x1e478);
         if (s_constBaselineEntities.const_baseline_version != 0x207) {
           Com_PrintWarning(1,
                            "constBaseline file %s has wrong CONST_BASELINE_VERSION, expected %i but got %lld, ignoring file!\n"
                           );
           return false;
         }
-        s_constBaselineEntitesCount = (uint)((uVar13 - uVar13 / 0x1f >> 1) + uVar13 / 0x1f >> 7);
+        s_constBaselineEntitesCount = (uint)((uVar12 - uVar12 / 0x1f >> 1) + uVar12 / 0x1f >> 7);
         uVar5 = ComCharacterLimits::GetStaticEntitiesMaxCount();
-        uVar13 = uVar10;
+        uVar12 = uVar9;
         if ((ulonglong)uVar5 != s_constBaselineEntities.character_limit) {
-          uVar13 = (ulonglong)uVar5 - s_constBaselineEntities.character_limit;
-          if (0xffffffff < uVar13 + 0x80000000) {
+          uVar12 = (ulonglong)uVar5 - s_constBaselineEntities.character_limit;
+          if (0xffffffff < uVar12 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
@@ -273,32 +273,32 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
         }
         if (s_constBaselineEntitesCount != 0) {
           do {
-            iVar4 = (int)s_constBaselineEntities.ents[uVar10].number + (int)uVar13;
-            uVar11 = (ushort)iVar4;
+            iVar4 = (int)s_constBaselineEntities.ents[uVar9].number + (int)uVar12;
+            uVar10 = (ushort)iVar4;
             if (0xffff < iVar4 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            uVar12 = s_constBaselineEntities.ents[uVar10].clientLinkInfo.parentId;
-            if (s_constBaselineEntities.character_limit < (longlong)(ulonglong)uVar12) {
-              uVar12 = uVar12 + (int)uVar13;
+            uVar11 = s_constBaselineEntities.ents[uVar9].clientLinkInfo.parentId;
+            if (s_constBaselineEntities.character_limit < (longlong)(ulonglong)uVar11) {
+              uVar11 = uVar11 + (int)uVar12;
             }
             Com_Printf(0x10,"[%d] Read no-delta entity %u->%u of type %u (parentId %u->%u)\n");
             pcVar1->parentId = 0;
-            pcVar1 = &s_constBaselineEntities.ents[uVar10].clientLinkInfo;
-            *pcVar1 = (clientLinkInfo_t)((uint)*pcVar1 | uVar12 & 0x7ff);
-            s_constBaselineEntities.ents[uVar10].number = uVar11;
-            uVar12 = s_constBaselineEntitesCount;
-            if ((longlong)(short)uVar11 < (longlong)(ulonglong)uVar5) {
+            pcVar1 = &s_constBaselineEntities.ents[uVar9].clientLinkInfo;
+            *pcVar1 = (clientLinkInfo_t)((uint)*pcVar1 | uVar11 & 0x7ff);
+            s_constBaselineEntities.ents[uVar9].number = uVar10;
+            uVar11 = s_constBaselineEntitesCount;
+            if ((longlong)(short)uVar10 < (longlong)(ulonglong)uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconstbaselines\\netconstbaselines.cpp"
                                  ,0x11a,ASSERT_TYPE_ASSERT,
                                  "(s_constBaselineEntities.ents[i].number >= currentCharacterLimit)"
                                  ,"%s");
             }
-            if (0x7ff < uVar11) {
+            if (0x7ff < uVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconstbaselines\\netconstbaselines.cpp"
                                  ,0x11c,ASSERT_TYPE_ASSERT,
@@ -307,10 +307,10 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
                                  "newEntNum doesn\'t index ARRAY_COUNT( s_constBaselineEntitesIndex )\n\t%i not in [0, %i)"
                                 );
             }
-            s_constBaselineEntitesIndex[(short)uVar11] = (uint)uVar10;
-            uVar9 = (uint)uVar10 + 1;
-            uVar10 = (ulonglong)uVar9;
-          } while (uVar9 < uVar12);
+            s_constBaselineEntitesIndex[(short)uVar10] = (uint)uVar9;
+            uVar8 = (uint)uVar9 + 1;
+            uVar9 = (ulonglong)uVar8;
+          } while (uVar8 < uVar11);
         }
         Com_Printf(0x10,"Read completed file %s [%d entities, %zu bytes per entity]\n");
         return true;
@@ -334,12 +334,12 @@ bool __cdecl NetConstBaselines_ReadBaselineDataFromFile(char *param_1,char *para
 
 void __cdecl
 NetConstBaselines_WriteBaselineDataToFile
-          (uint param_1,entityState_t *param_2,char *param_3,char *param_4)
+          (uint entityCount,entityState_t *noDeltaEntityStates,char *mapName,char *gameType)
 
 {
   Online_ErrorReporting *this;
-  fileHandle_t fVar1;
-  uint uVar2;
+  fileHandle_t h;
+  uint uVar1;
   undefined1 auStackY_d8 [32];
   undefined8 local_98;
   ulonglong local_90;
@@ -348,16 +348,16 @@ NetConstBaselines_WriteBaselineDataToFile
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
   Sys_Milliseconds();
-  if (param_2 == (entityState_t *)0x0) {
+  if (noDeltaEntityStates == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\netconstbaselines\\netconstbaselines.cpp"
                        ,0x143,ASSERT_TYPE_ASSERT,"(noDeltaEntityStates)","%s");
   }
-  if (500 < param_1) {
+  if (500 < entityCount) {
     Com_PrintWarning(0x10,
                      "Clamping baseline to MAX_ENTITIES_CONST_BASELINE (%zu) due to nextNoDeltaEntity = %d, this will result in non optimal network baselines!\n"
                     );
-    param_1 = 500;
+    entityCount = 500;
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,SPAWNING_BASELINE_ENTITIES_COUNT_HIGH,(char *)0x0);
   }
@@ -426,8 +426,8 @@ NetConstBaselines_WriteBaselineDataToFile
   local_88[0x3e] = '\0';
   local_88[0x3f] = '\0';
   Com_sprintf(local_88,0x40,"/main/bl_%s_%s_%s.%s");
-  fVar1 = FS_FOpenFileWrite(local_88);
-  if (fVar1.handle.handle == -1) {
+  h = FS_FOpenFileWrite(local_88);
+  if (h.handle.handle == -1) {
     Com_Printf(0x10,"Generating constbaseline data file %s FAILED.\n");
   }
   else {
@@ -440,25 +440,25 @@ NetConstBaselines_WriteBaselineDataToFile
                "Generating constbaseline data file %s due to sv_generateConstBaselines being set, map has %d entities, CONST_BASELINE_VERSION: %d, characterLimit: %d.\n"
               );
     local_98 = 0x207;
-    FS_Write(&local_98,8,fVar1);
+    FS_Write(&local_98,8,h);
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x90,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
     local_90 = (ulonglong)ComCharacterLimits::ms_gameData.m_staticEntityCount;
-    FS_Write(&local_90,8,fVar1);
-    uVar2 = 0;
-    if (param_1 != 0) {
+    FS_Write(&local_90,8,h);
+    uVar1 = 0;
+    if (entityCount != 0) {
       do {
         Com_Printf(0x10,"[%d] Wrote no-delta entity %u of type %u\n");
-        FS_Write(param_2,0xf8,fVar1);
-        uVar2 = uVar2 + 1;
-        param_2 = param_2 + 1;
-      } while (uVar2 < param_1);
+        FS_Write(noDeltaEntityStates,0xf8,h);
+        uVar1 = uVar1 + 1;
+        noDeltaEntityStates = noDeltaEntityStates + 1;
+      } while (uVar1 < entityCount);
     }
-    FS_Flush(fVar1);
-    FS_FCloseFile(fVar1);
+    FS_Flush(h);
+    FS_FCloseFile(h);
     Sys_Milliseconds();
     Com_Printf(0x10,
                "Generating constbaseline data file %s done finished %d entities in %f seconds.\n");

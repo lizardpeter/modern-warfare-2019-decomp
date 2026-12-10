@@ -6,28 +6,29 @@
 // ptradd PTRSUB 156782700 160 1
 // ptradd PTRSUB 156782700 16 1
 
-int __cdecl indyfs_profiler_init(bool param_1,char *param_2,void *param_3,ulong64 param_4)
+int __cdecl
+indyfs_profiler_init(bool enabled,char *jsonFile,void *memoryBlock,ulong64 memoryBlockSize)
 
 {
   IndyFsProfiler *pIVar1;
   int iVar2;
   
-  s_profilerEnabled = param_1;
-  if (!param_1) {
+  s_profilerEnabled = enabled;
+  if (!enabled) {
     s_profiler = (IndyFsProfiler *)0x0;
     return 0;
   }
-  if (param_4 < 0x4b0) {
+  if (memoryBlockSize < 0x4b0) {
     indyfs_log_message(Error,
                        "Failed to init Profiler - Memory block too small. Required: >%zu  Given: %zu"
                       );
     return -1;
   }
-  s_profiler = param_3;
-  *(longlong *)param_3 = (longlong)param_3 + 0xb0;
-  *(ulong64 *)((longlong)param_3 + 8) = param_4 - 0xb0;
-  indyfs_mutex_init((IndyFsMutex *)((longlong)param_3 + 0x20));
-  iVar2 = indyfs_fopen(&s_profiler->file,param_2,Truncate|Create|Write);
+  s_profiler = memoryBlock;
+  *(longlong *)memoryBlock = (longlong)memoryBlock + 0xb0;
+  *(ulong64 *)((longlong)memoryBlock + 8) = memoryBlockSize - 0xb0;
+  indyfs_mutex_init((IndyFsMutex *)((longlong)memoryBlock + 0x20));
+  iVar2 = indyfs_fopen(&s_profiler->file,jsonFile,Truncate|Create|Write);
   pIVar1 = s_profiler;
   if (iVar2 == -1) {
     indyfs_log_message(Error,"Failed to init Profiler - Profile file cannot be opened.");
@@ -131,14 +132,14 @@ void __cdecl indyfs_profiler_term(void)
 
 // 143884820  indyfs_profiler_size  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_profiler.cpp:119)
 
-ulong64 __cdecl indyfs_profiler_size(bool param_1,ulong64 param_2)
+ulong64 __cdecl indyfs_profiler_size(bool enabled,ulong64 bufferSize)
 
 {
-  if (param_1) {
-    if (param_2 < 0x400) {
-      param_2 = 0x400;
+  if (enabled) {
+    if (bufferSize < 0x400) {
+      bufferSize = 0x400;
     }
-    return param_2 + 0xb0;
+    return bufferSize + 0xb0;
   }
   return 0;
 }
@@ -152,13 +153,13 @@ ulong64 __cdecl indyfs_profiler_size(bool param_1,ulong64 param_2)
 void __cdecl indyfs_profiler_file_close(void)
 
 {
-  IndyFsMutex *pIVar1;
+  IndyFsMutex *mutex;
   
   if (s_profilerEnabled) {
-    pIVar1 = &s_profiler->lock;
-    indyfs_mutex_lock(pIVar1);
+    mutex = &s_profiler->lock;
+    indyfs_mutex_lock(mutex);
     close_file_and_write_footer();
-    indyfs_mutex_unlock(pIVar1);
+    indyfs_mutex_unlock(mutex);
   }
   return;
 }
@@ -179,20 +180,20 @@ void __cdecl indyfs_profiler_file_close(void)
 // ptradd PTRSUB 156782700 8 1
 // ptradd PTRSUB 156782700 16 1
 
-long64 __cdecl profiler_write_message(char *param_1)
+long64 __cdecl profiler_write_message(char *message)
 
 {
   int iVar1;
   ulonglong uVar2;
   ulonglong uVar3;
-  IndyFsMutex *pIVar4;
+  IndyFsMutex *mutex;
   char local_res10 [24];
   
-  pIVar4 = &s_profiler->lock;
-  indyfs_mutex_lock(pIVar4);
+  mutex = &s_profiler->lock;
+  indyfs_mutex_lock(mutex);
   if (s_profiler->fileClosed == false) {
     iVar1 = vsnprintf(s_profiler->buffer + s_profiler->offset,
-                      s_profiler->bufferSize - s_profiler->offset,param_1,local_res10);
+                      s_profiler->bufferSize - s_profiler->offset,message,local_res10);
     uVar3 = (ulonglong)iVar1;
     uVar2 = s_profiler->bufferSize;
     if (uVar3 < uVar2) {
@@ -203,7 +204,7 @@ long64 __cdecl profiler_write_message(char *param_1)
         }
         profiler_flush();
         iVar1 = vsnprintf(s_profiler->buffer + s_profiler->offset,
-                          s_profiler->bufferSize - s_profiler->offset,param_1,local_res10);
+                          s_profiler->bufferSize - s_profiler->offset,message,local_res10);
         uVar3 = (ulonglong)iVar1;
         uVar2 = s_profiler->bufferSize;
       } while (uVar3 < uVar2);
@@ -217,7 +218,7 @@ long64 __cdecl profiler_write_message(char *param_1)
     uVar3 = 0;
   }
 LAB_143884ae7:
-  indyfs_mutex_unlock(pIVar4);
+  indyfs_mutex_unlock(mutex);
   return uVar3;
 }
 
@@ -225,7 +226,7 @@ LAB_143884ae7:
 // 1438847C0  indyfs_profiler_set_current_thread_name  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_profiler.cpp:172)
 // global s_profilerEnabled 156782708 HighGlobal bool (1)
 
-void __cdecl indyfs_profiler_set_current_thread_name(char *param_1)
+void __cdecl indyfs_profiler_set_current_thread_name(char *threadName)
 
 {
   if (s_profilerEnabled) {
@@ -244,7 +245,7 @@ void __cdecl indyfs_profiler_set_current_thread_name(char *param_1)
 // global s_profilerEnabled 156782708 HighGlobal bool (1)
 
 void __cdecl
-indyfs_profiler_internal_duration_event(char *param_1,char *param_2,double param_3,double param_4)
+indyfs_profiler_internal_duration_event(char *category,char *name,double start,double duration)
 
 {
   if (s_profilerEnabled) {
@@ -262,8 +263,7 @@ indyfs_profiler_internal_duration_event(char *param_1,char *param_2,double param
 // 143884550  indyfs_profiler_internal_begin_event  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_profiler.cpp:209)
 // global s_profilerEnabled 156782708 HighGlobal bool (1)
 
-void __cdecl
-indyfs_profiler_internal_begin_event(char *param_1,char *param_2,double param_3,char *param_4)
+void __cdecl indyfs_profiler_internal_begin_event(char *category,char *name,double time,char *args)
 
 {
   if (s_profilerEnabled) {
@@ -281,7 +281,7 @@ indyfs_profiler_internal_begin_event(char *param_1,char *param_2,double param_3,
 // 1438846A0  indyfs_profiler_internal_end_event  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_profiler.cpp:229)
 // global s_profilerEnabled 156782708 HighGlobal bool (1)
 
-void __cdecl indyfs_profiler_internal_end_event(char *param_1,char *param_2,double param_3)
+void __cdecl indyfs_profiler_internal_end_event(char *category,char *name,double time)
 
 {
   if (s_profilerEnabled) {
@@ -299,7 +299,7 @@ void __cdecl indyfs_profiler_internal_end_event(char *param_1,char *param_2,doub
 // 143884730  indyfs_profiler_internal_instant_event  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_profiler.cpp:248)
 // global s_profilerEnabled 156782708 HighGlobal bool (1)
 
-void __cdecl indyfs_profiler_internal_instant_event(char *param_1,char *param_2)
+void __cdecl indyfs_profiler_internal_instant_event(char *category,char *name)
 
 {
   if (s_profilerEnabled) {
@@ -318,13 +318,13 @@ void __cdecl indyfs_profiler_internal_instant_event(char *param_1,char *param_2)
 // 143884000  IndyFsScopedEvent  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_profiler.cpp:268)
 
 IndyFsScopedEvent * __thiscall
-IndyFsScopedEvent::IndyFsScopedEvent(IndyFsScopedEvent *this,char *param_1,char *param_2)
+IndyFsScopedEvent::IndyFsScopedEvent(IndyFsScopedEvent *this,char *category_,char *name_)
 
 {
   double dVar1;
   
-  indyfs_strlcpy(this->category,param_1,0x104);
-  indyfs_strlcpy(this->name,param_2,0x104);
+  indyfs_strlcpy(this->category,category_,0x104);
+  indyfs_strlcpy(this->name,name_,0x104);
   dVar1 = indyfs_time_now_us();
   this->start = dVar1;
   return this;
@@ -337,11 +337,11 @@ void __thiscall IndyFsScopedEvent::~IndyFsScopedEvent(IndyFsScopedEvent *this)
 
 {
   double dVar1;
-  double dVar2;
+  double start;
   
-  dVar2 = this->start;
+  start = this->start;
   dVar1 = indyfs_time_now_us();
-  indyfs_profiler_internal_duration_event(this->category,this->name,dVar2,dVar1 - dVar2);
+  indyfs_profiler_internal_duration_event(this->category,this->name,start,dVar1 - start);
   return;
 }
 
@@ -351,11 +351,11 @@ void __thiscall IndyFsScopedEvent::~IndyFsScopedEvent(IndyFsScopedEvent *this)
 
 IndyFsScopedEventWithArgs * __thiscall
 IndyFsScopedEventWithArgs::IndyFsScopedEventWithArgs
-          (IndyFsScopedEventWithArgs *this,char *param_1,char *param_2,char *param_3)
+          (IndyFsScopedEventWithArgs *this,char *category_,char *name_,char *args_)
 
 {
-  indyfs_strlcpy(this->category,param_1,0x104);
-  indyfs_strlcpy(this->name,param_2,0x104);
+  indyfs_strlcpy(this->category,category_,0x104);
+  indyfs_strlcpy(this->name,name_,0x104);
   indyfs_time_now_us();
   if (s_profilerEnabled != false) {
     indyfs_process_pid();
@@ -393,13 +393,13 @@ IndyFsScopedEventWithArgs::~IndyFsScopedEventWithArgs(IndyFsScopedEventWithArgs 
 
 IndyFsScopedEventWithThreshold * __thiscall
 IndyFsScopedEventWithThreshold::IndyFsScopedEventWithThreshold
-          (IndyFsScopedEventWithThreshold *this,char *param_1,char *param_2)
+          (IndyFsScopedEventWithThreshold *this,char *category_,char *name_)
 
 {
   double dVar1;
   
-  indyfs_strlcpy(this->category,param_1,0x104);
-  indyfs_strlcpy(this->name,param_2,0x104);
+  indyfs_strlcpy(this->category,category_,0x104);
+  indyfs_strlcpy(this->name,name_,0x104);
   dVar1 = indyfs_time_now_us();
   this->start = dVar1;
   return this;
@@ -414,12 +414,12 @@ IndyFsScopedEventWithThreshold::~IndyFsScopedEventWithThreshold
 
 {
   double dVar1;
-  double dVar2;
+  double start;
   
-  dVar2 = this->start;
+  start = this->start;
   dVar1 = indyfs_time_now_us();
-  if (1000.0 < dVar1 - dVar2) {
-    indyfs_profiler_internal_duration_event(this->category,this->name,dVar2,dVar1 - dVar2);
+  if (1000.0 < dVar1 - start) {
+    indyfs_profiler_internal_duration_event(this->category,this->name,start,dVar1 - start);
   }
   return;
 }
@@ -427,14 +427,14 @@ IndyFsScopedEventWithThreshold::~IndyFsScopedEventWithThreshold
 
 // 143884B50  vsnprintf  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:1435)
 
-int __cdecl vsnprintf(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+int __cdecl vsnprintf(char *_Buffer,ulong64 _BufferCount,char *_Format,char *_ArgList)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,param_1,param_2,param_3,0,param_4);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,_Buffer,_BufferCount,_Format,0,_ArgList);
   if (iVar1 < 0) {
     iVar1 = -1;
   }

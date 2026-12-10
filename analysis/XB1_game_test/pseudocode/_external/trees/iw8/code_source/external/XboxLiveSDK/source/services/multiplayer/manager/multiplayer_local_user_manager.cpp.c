@@ -14,8 +14,8 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::multiplaye
   
   this->_padding_ = 0;
   this->_padding_ = 0;
-  system::xbox_live_mutex::xbox_live_mutex(&this->m_lock);
-  system::xbox_live_mutex::xbox_live_mutex(&this->m_subscriptionLock);
+  services::system::xbox_live_mutex::xbox_live_mutex(&this->m_lock);
+  services::system::xbox_live_mutex::xbox_live_mutex(&this->m_subscriptionLock);
   this->m_sessionChangeEventHandlerCounter = 0;
   this->m_multiplayerSubscriptionLostEventHandlerCounter = 0;
   this->m_rtaResyncEventHandlerCounter = 0;
@@ -99,7 +99,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::
   int iVar10;
   mutex *pmVar11;
   
-  pmVar11 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar11 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar10 = _Mtx_lock(pmVar11);
   if (iVar10 != 0) {
     std::_Throw_C_error(iVar10);
@@ -243,7 +243,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
   *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pmVar2 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -291,7 +291,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_contex
     *(undefined8 *)&__return_storage_ptr__->field_0x8 = 0;
   }
   else {
-    pmVar5 = system::xbox_live_mutex::get(&this->m_lock);
+    pmVar5 = services::system::xbox_live_mutex::get(&this->m_lock);
     iVar4 = _Mtx_lock(pmVar5);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
@@ -362,8 +362,8 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
 {
   int iVar1;
   mutex *pmVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_78 [32];
   mutex *local_58;
   undefined8 local_50;
@@ -379,7 +379,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
   }
   else {
     local_58 = (mutex *)__return_storage_ptr__;
-    pmVar2 = system::xbox_live_mutex::get(&this->m_lock);
+    pmVar2 = services::system::xbox_live_mutex::get(&this->m_lock);
     local_58 = pmVar2;
     iVar1 = _Mtx_lock(pmVar2);
     if (iVar1 != 0) {
@@ -393,17 +393,17 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_48)
     ;
     if (7 < local_30) {
-      uVar4 = local_30 * 2 + 2;
-      pvVar3 = local_48[0];
-      if (0xfff < uVar4) {
-        uVar4 = local_30 * 2 + 0x29;
-        pvVar3 = *(void **)((longlong)local_48[0] + -8);
-        if (0x1f < (ulonglong)((longlong)local_48[0] + (-8 - (longlong)pvVar3))) {
+      size = local_30 * 2 + 2;
+      ptr = local_48[0];
+      if (0xfff < size) {
+        size = local_30 * 2 + 0x29;
+        ptr = *(void **)((longlong)local_48[0] + -8);
+        if (0x1f < (ulonglong)((longlong)local_48[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar3,uVar4);
+      ::operator_delete(ptr,size);
     }
     iVar1 = _Mtx_unlock(pmVar2);
     if (iVar1 != 0) {
@@ -427,7 +427,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
   int iVar1;
   mutex *pmVar2;
   
-  pmVar2 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -453,8 +453,8 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
           *__return_storage_ptr__,User *param_1)
 
 {
-  void *pvVar1;
-  ulonglong uVar2;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_58 [32];
   shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *local_38;
   void *local_30 [3];
@@ -476,17 +476,17 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_local_
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_30)
     ;
     if (7 < local_18) {
-      uVar2 = local_18 * 2 + 2;
-      pvVar1 = local_30[0];
-      if (0xfff < uVar2) {
-        pvVar1 = *(void **)((longlong)local_30[0] + -8);
-        uVar2 = local_18 * 2 + 0x29;
-        if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar1))) {
+      size = local_18 * 2 + 2;
+      ptr = local_30[0];
+      if (0xfff < size) {
+        ptr = *(void **)((longlong)local_30[0] + -8);
+        size = local_18 * 2 + 0x29;
+        if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar1,uVar2);
+      ::operator_delete(ptr,size);
     }
   }
   return __return_storage_ptr__;
@@ -588,7 +588,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_primar
   mutex *pmVar4;
   undefined8 uVar5;
   
-  pmVar4 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar4 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar3 = _Mtx_lock(pmVar4);
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -619,7 +619,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::get_primar
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::
 change_all_local_user_lobby_state
-          (multiplayer_local_user_manager *this,multiplayer_local_user_lobby_state param_1)
+          (multiplayer_local_user_manager *this,multiplayer_local_user_lobby_state state)
 
 {
   char cVar1;
@@ -630,7 +630,7 @@ change_all_local_user_lobby_state
   undefined8 *puVar6;
   undefined8 *puVar7;
   
-  pmVar5 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar5 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar4 = _Mtx_lock(pmVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
@@ -649,7 +649,7 @@ change_all_local_user_lobby_state
           return;
         }
         if ((multiplayer_local_user *)puVar7[8] != (multiplayer_local_user *)0x0) {
-          multiplayer_local_user::set_lobby_state((multiplayer_local_user *)puVar7[8],param_1);
+          multiplayer_local_user::set_lobby_state((multiplayer_local_user *)puVar7[8],state);
         }
         puVar3 = (undefined8 *)puVar7[2];
         if (*(char *)((longlong)puVar3 + 0x19) != '\0') break;
@@ -679,7 +679,7 @@ change_all_local_user_lobby_state
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::
 change_all_local_user_game_state
-          (multiplayer_local_user_manager *this,multiplayer_local_user_game_state param_1)
+          (multiplayer_local_user_manager *this,multiplayer_local_user_game_state state)
 
 {
   char cVar1;
@@ -690,7 +690,7 @@ change_all_local_user_game_state
   undefined8 *puVar6;
   undefined8 *puVar7;
   
-  pmVar5 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar5 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar4 = _Mtx_lock(pmVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
@@ -709,7 +709,7 @@ change_all_local_user_game_state
           return;
         }
         if ((multiplayer_local_user *)puVar7[8] != (multiplayer_local_user *)0x0) {
-          multiplayer_local_user::set_game_state((multiplayer_local_user *)puVar7[8],param_1);
+          multiplayer_local_user::set_game_state((multiplayer_local_user *)puVar7[8],state);
         }
         puVar3 = (undefined8 *)puVar7[2];
         if (*(char *)((longlong)puVar3 + 0x19) != '\0') break;
@@ -738,7 +738,7 @@ change_all_local_user_game_state
 
 bool __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::is_local_user_game_state
-          (multiplayer_local_user_manager *this,multiplayer_local_user_game_state param_1)
+          (multiplayer_local_user_manager *this,multiplayer_local_user_game_state state)
 
 {
   char cVar1;
@@ -751,7 +751,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::is_local_u
   bool bVar8;
   undefined8 *puVar9;
   
-  pmVar7 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar7 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar5 = _Mtx_lock(pmVar7);
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
@@ -770,7 +770,7 @@ LAB_1432453bb:
     }
     if (((multiplayer_local_user *)puVar9[8] != (multiplayer_local_user *)0x0) &&
        (mVar6 = multiplayer_local_user::game_state((multiplayer_local_user *)puVar9[8]),
-       mVar6 != param_1)) {
+       mVar6 != state)) {
       bVar8 = false;
       goto LAB_1432453bb;
     }
@@ -806,7 +806,7 @@ LAB_1432453bb:
 
 shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> * __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::
-add_user_to_xbox_live_context_to_map(multiplayer_local_user_manager *this,User *param_1)
+add_user_to_xbox_live_context_to_map(multiplayer_local_user_manager *this,User *user)
 
 {
   int *piVar1;
@@ -816,26 +816,26 @@ add_user_to_xbox_live_context_to_map(multiplayer_local_user_manager *this,User *
   ushort uVar3;
   int iVar4;
   uint uVar5;
-  wchar_t *pwVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  ushort *puVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
+  wchar_t *_Ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
+  ushort *puVar7;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var10;
-  shared_ptr<xbox::services::xbox_live_context_impl> *psVar11;
-  ulonglong uVar12;
-  void *pvVar13;
+  *p_Var9;
+  shared_ptr<xbox::services::xbox_live_context_impl> *_Right;
+  ulonglong uVar10;
+  void *ptr;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var14;
+  _Var11;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var15;
-  ulong64 uVar16;
+  _Var12;
+  ulong64 _Count;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var17;
-  longlong *plVar18;
-  longlong lVar19;
+  _Var13;
+  longlong *plVar14;
+  longlong lVar15;
   multiplayer_local_user_manager *this_01;
-  bool bVar20;
+  bool isPrimary;
   undefined1 auStackY_148 [32];
   longlong local_110;
   User *local_108;
@@ -860,77 +860,77 @@ add_user_to_xbox_live_context_to_map(multiplayer_local_user_manager *this,User *
   local_c8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_148;
   local_f0 = this;
-  if (param_1 != (User *)0x0) {
-    local_108 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (user != (User *)0x0) {
+    local_108 = user;
+    (**(code **)(*(longlong *)user + 8))(user);
   }
   local_110 = 0;
-  local_108 = param_1;
-  iVar4 = (**(code **)(*(longlong *)param_1 + 0x78))(param_1,&local_110);
+  local_108 = user;
+  iVar4 = (**(code **)(*(longlong *)user + 0x78))(user,&local_110);
   if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar4);
   }
-  uVar12 = 0;
+  uVar10 = 0;
   if ((local_110 != 0) &&
-     (iVar4 = __Platform_WindowsDuplicateString(local_110,&local_e8), uVar12 = local_e8, iVar4 < 0))
+     (iVar4 = __Platform_WindowsDuplicateString(local_110,&local_e8), uVar10 = local_e8, iVar4 < 0))
   {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar4);
   }
   __Platform_WindowsDeleteString(local_110);
-  local_e0 = uVar12;
-  pwVar6 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar12,0);
+  local_e0 = uVar10;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar10,0);
   local_88._16_8_ = 0;
   local_88._24_8_ = 7;
   local_88._0_2_ = 0;
-  uVar16 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   do {
-    uVar16 = uVar16 + 1;
-  } while (pwVar6[uVar16] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_88,pwVar6,uVar16);
-  __Platform_WindowsDeleteString(uVar12);
-  bVar20 = *(longlong *)&(this->m_localUserRequestMap).field_0x8 == 0;
+            (&local_88,_Ptr,_Count);
+  __Platform_WindowsDeleteString(uVar10);
+  isPrimary = *(longlong *)&(this->m_localUserRequestMap).field_0x8 == 0;
   this_00 = &this->m_localUserRequestMap;
-  _Var14 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+  _Var11 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
              *)((longlong)
                 *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
                   *)this_00 + 8);
-  pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+  pbVar8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
            CONCAT62(local_88._2_6_,local_88._0_2_);
-  cVar2 = *(char *)((longlong)_Var14 + 0x19);
-  _Var15 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+  cVar2 = *(char *)((longlong)_Var11 + 0x19);
+  _Var12 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
              *)this_00;
   while (cVar2 == '\0') {
-    pbVar7 = &local_88;
+    pbVar6 = &local_88;
     if (7 < (ulonglong)local_88._24_8_) {
-      pbVar7 = pbVar9;
+      pbVar6 = pbVar8;
     }
-    plVar18 = (longlong *)((longlong)_Var14 + 0x20);
-    if (7 < *(ulonglong *)((longlong)_Var14 + 0x38)) {
-      plVar18 = *(longlong **)((longlong)_Var14 + 0x20);
+    plVar14 = (longlong *)((longlong)_Var11 + 0x20);
+    if (7 < *(ulonglong *)((longlong)_Var11 + 0x38)) {
+      plVar14 = *(longlong **)((longlong)_Var11 + 0x20);
     }
-    local_e0 = *(ulonglong *)((longlong)_Var14 + 0x30);
-    uVar12 = local_e0;
+    local_e0 = *(ulonglong *)((longlong)_Var11 + 0x30);
+    uVar10 = local_e0;
     if ((ulonglong)local_88._16_8_ < local_e0) {
-      uVar12 = local_88._16_8_;
+      uVar10 = local_88._16_8_;
     }
-    if (uVar12 != 0) {
-      lVar19 = (longlong)plVar18 - (longlong)pbVar7;
+    if (uVar10 != 0) {
+      lVar15 = (longlong)plVar14 - (longlong)pbVar6;
       do {
-        uVar3 = *(ushort *)(lVar19 + (longlong)pbVar7);
-        if (uVar3 != *(ushort *)pbVar7) {
+        uVar3 = *(ushort *)(lVar15 + (longlong)pbVar6);
+        if (uVar3 != *(ushort *)pbVar6) {
           uVar5 = 1;
-          if (uVar3 < *(ushort *)pbVar7) {
+          if (uVar3 < *(ushort *)pbVar6) {
             uVar5 = 0xffffffff;
           }
           goto LAB_1432442d8;
         }
-        pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar7->field_0x2;
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                 &pbVar6->field_0x2;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
     if (local_e0 < (ulonglong)local_88._16_8_) {
       uVar5 = 0xffffffff;
@@ -940,47 +940,47 @@ add_user_to_xbox_live_context_to_map(multiplayer_local_user_manager *this,User *
     }
 LAB_1432442d8:
     if ((int)uVar5 < 0) {
-      _Var17 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                 *)((longlong)_Var14 + 0x10);
-      _Var14 = _Var15;
+      _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                 *)((longlong)_Var11 + 0x10);
+      _Var11 = _Var12;
     }
     else {
-      _Var17 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                 *)_Var14;
+      _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                 *)_Var11;
     }
-    _Var15 = _Var14;
-    _Var14 = _Var17;
-    cVar2 = *(char *)((longlong)_Var17 + 0x19);
+    _Var12 = _Var11;
+    _Var11 = _Var13;
+    cVar2 = *(char *)((longlong)_Var13 + 0x19);
   }
-  if (_Var15 != *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+  if (_Var12 != *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
                   *)this_00) {
-    puVar8 = (ushort *)((longlong)_Var15 + 0x20);
-    if (7 < *(ulonglong *)((longlong)_Var15 + 0x38)) {
-      puVar8 = *(ushort **)((longlong)_Var15 + 0x20);
+    puVar7 = (ushort *)((longlong)_Var12 + 0x20);
+    if (7 < *(ulonglong *)((longlong)_Var12 + 0x38)) {
+      puVar7 = *(ushort **)((longlong)_Var12 + 0x20);
     }
-    pbVar7 = &local_88;
+    pbVar6 = &local_88;
     if (7 < (ulonglong)local_88._24_8_) {
-      pbVar7 = pbVar9;
+      pbVar6 = pbVar8;
     }
-    local_c0 = *(ulonglong *)((longlong)_Var15 + 0x30);
-    uVar12 = local_88._16_8_;
+    local_c0 = *(ulonglong *)((longlong)_Var12 + 0x30);
+    uVar10 = local_88._16_8_;
     if (local_c0 < (ulonglong)local_88._16_8_) {
-      uVar12 = local_c0;
+      uVar10 = local_c0;
     }
-    if (uVar12 != 0) {
-      lVar19 = (longlong)pbVar7 - (longlong)puVar8;
+    if (uVar10 != 0) {
+      lVar15 = (longlong)pbVar6 - (longlong)puVar7;
       do {
-        uVar3 = *(ushort *)(lVar19 + (longlong)puVar8);
-        if (uVar3 != *puVar8) {
+        uVar3 = *(ushort *)(lVar15 + (longlong)puVar7);
+        if (uVar3 != *puVar7) {
           uVar5 = 1;
-          if (uVar3 < *puVar8) {
+          if (uVar3 < *puVar7) {
             uVar5 = 0xffffffff;
           }
           goto LAB_143244378;
         }
-        puVar8 = puVar8 + 1;
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        puVar7 = puVar7 + 1;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
     if ((ulonglong)local_88._16_8_ < local_c0) {
       uVar5 = 0xffffffff;
@@ -991,10 +991,10 @@ LAB_1432442d8:
 LAB_143244378:
     if (-1 < (int)uVar5) goto LAB_143244383;
   }
-  _Var15 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+  _Var12 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
              *)this_00;
 LAB_143244383:
-  if (_Var15 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+  if (_Var12 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
                   *)this_00) {
     local_40 = (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
                 )::operator_new(0xa8);
@@ -1011,11 +1011,11 @@ LAB_143244383:
       *(undefined ***)local_40 =
            std::_Ref_count_obj<xbox::services::multiplayer::manager::multiplayer_local_user>::
            vftable;
-      pbVar9 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
+      pbVar8 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
                basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                          (&local_a8,&local_88);
       multiplayer_local_user::multiplayer_local_user
-                ((multiplayer_local_user *)((longlong)local_40 + 0x10),local_108,pbVar9,bVar20);
+                ((multiplayer_local_user *)((longlong)local_40 + 0x10),local_108,pbVar8,isPrimary);
     }
     local_100 = (multiplayer_local_user *)((longlong)local_40 + 0x10);
     local_f8 = local_40;
@@ -1031,33 +1031,33 @@ LAB_143244383:
       UNLOCK();
     }
     local_68._32_8_ = (multiplayer_local_user *)((longlong)local_40 + 0x10);
-    p_Var10 = std::
-              _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-              ::
-              _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>
-                        ((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-                          *)this_00,
-                         (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                          *)local_68);
+    p_Var9 = std::
+             _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
+             ::
+             _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>
+                       ((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
+                         *)this_00,
+                        (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                         *)local_68);
     std::
     _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
     ::
     _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_*>
               ((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-                *)this_00,&local_d8,false,&p_Var10->_Myval,p_Var10);
-    _Var14 = local_40;
+                *)this_00,&local_d8,false,&p_Var9->_Myval,p_Var9);
+    _Var11 = local_40;
     if (local_40 !=
         (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
          )0x0) {
       LOCK();
-      plVar18 = (longlong *)((longlong)local_40 + 8);
-      iVar4 = *(int *)plVar18;
-      *(int *)plVar18 = *(int *)plVar18 + -1;
+      plVar14 = (longlong *)((longlong)local_40 + 8);
+      iVar4 = *(int *)plVar14;
+      *(int *)plVar14 = *(int *)plVar14 + -1;
       UNLOCK();
       if (iVar4 == 1) {
         (*(code *)**(undefined8 **)local_40)(local_40);
         LOCK();
-        piVar1 = (int *)((longlong)_Var14 + 0xc);
+        piVar1 = (int *)((longlong)_Var11 + 0xc);
         iVar4 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
@@ -1067,34 +1067,33 @@ LAB_143244383:
       }
     }
     if (7 < (ulonglong)local_68._24_8_) {
-      uVar12 = local_68._24_8_ * 2 + 2;
-      pvVar13 = (void *)local_68._0_8_;
-      if (0xfff < uVar12) {
-        uVar12 = local_68._24_8_ * 2 + 0x29;
-        pvVar13 = *(void **)(local_68._0_8_ + -8);
-        if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)pvVar13))) {
+      uVar10 = local_68._24_8_ * 2 + 2;
+      ptr = (void *)local_68._0_8_;
+      if (0xfff < uVar10) {
+        uVar10 = local_68._24_8_ * 2 + 0x29;
+        ptr = *(void **)(local_68._0_8_ + -8);
+        if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar13,uVar12);
+      ::operator_delete(ptr,uVar10);
     }
-    _Var15 = local_d8.first;
+    _Var12 = local_d8.first;
     this_01 = local_f0;
-    if (bVar20) {
-      psVar11 = multiplayer_local_user::context
-                          (local_100,(shared_ptr<xbox::services::xbox_live_context_impl> *)local_b8)
-      ;
+    if (isPrimary) {
+      _Right = multiplayer_local_user::context
+                         (local_100,(shared_ptr<xbox::services::xbox_live_context_impl> *)local_b8);
       this_01 = local_f0;
       std::shared_ptr<xbox::services::xbox_live_context_impl>::operator=
-                (&local_f0->m_primaryXboxLiveContext,psVar11);
+                (&local_f0->m_primaryXboxLiveContext,_Right);
       if ((longlong *)local_b8._8_8_ != (longlong *)0x0) {
         LOCK();
-        plVar18 = (longlong *)(local_b8._8_8_ + 8);
-        lVar19 = *plVar18;
-        *(int *)plVar18 = (int)*plVar18 + -1;
+        plVar14 = (longlong *)(local_b8._8_8_ + 8);
+        lVar15 = *plVar14;
+        *(int *)plVar14 = (int)*plVar14 + -1;
         UNLOCK();
-        if ((int)lVar19 == 1) {
+        if ((int)lVar15 == 1) {
           (*(code *)**(undefined8 **)local_b8._8_8_)(local_b8._8_8_);
           LOCK();
           piVar1 = (int *)(local_b8._8_8_ + 0xc);
@@ -1110,19 +1109,19 @@ LAB_143244383:
     activate_multiplayer_events
               (this_01,(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
                        &local_100);
-    _Var14 = local_f8;
+    _Var11 = local_f8;
     if (local_f8 !=
         (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
          )0x0) {
       LOCK();
-      plVar18 = (longlong *)((longlong)local_f8 + 8);
-      iVar4 = *(int *)plVar18;
-      *(int *)plVar18 = *(int *)plVar18 + -1;
+      plVar14 = (longlong *)((longlong)local_f8 + 8);
+      iVar4 = *(int *)plVar14;
+      *(int *)plVar14 = *(int *)plVar14 + -1;
       UNLOCK();
       if (iVar4 == 1) {
         (*(code *)**(undefined8 **)local_f8)(local_f8);
         LOCK();
-        piVar1 = (int *)((longlong)_Var14 + 0xc);
+        piVar1 = (int *)((longlong)_Var11 + 0xc);
         iVar4 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
@@ -1131,26 +1130,26 @@ LAB_143244383:
         }
       }
     }
-    pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+    pbVar8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              CONCAT62(local_88._2_6_,local_88._0_2_);
   }
   if (7 < (ulonglong)local_88._24_8_) {
-    uVar12 = local_88._24_8_ * 2 + 2;
-    pbVar7 = pbVar9;
-    if (0xfff < uVar12) {
-      uVar12 = local_88._24_8_ * 2 + 0x29;
-      pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                &pbVar9[-1].field_0x18;
-      if (0x1f < (ulonglong)((longlong)pbVar9 + (-8 - (longlong)pbVar7))) {
+    uVar10 = local_88._24_8_ * 2 + 2;
+    pbVar6 = pbVar8;
+    if (0xfff < uVar10) {
+      uVar10 = local_88._24_8_ * 2 + 0x29;
+      pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                &pbVar8[-1].field_0x18;
+      if (0x1f < (ulonglong)((longlong)pbVar8 + (-8 - (longlong)pbVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pbVar7,uVar12);
+    ::operator_delete(pbVar6,uVar10);
   }
   (**(code **)(*(longlong *)local_108 + 0x10))(local_108);
   return (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
-         ((longlong)_Var15 + 0x40);
+         ((longlong)_Var12 + 0x40);
 }
 
 
@@ -1173,8 +1172,8 @@ remove_stale_local_users_from_map(multiplayer_local_user_manager *this)
   mutex *pmVar9;
   task_options *ptVar10;
   longlong *plVar11;
-  shared_ptr<xbox::services::xbox_live_context_impl> *psVar12;
-  longlong *plVar13;
+  shared_ptr<xbox::services::xbox_live_context_impl> *_Right;
+  longlong *plVar12;
   undefined1 local_res18 [8];
   longlong *local_res20;
   <lambda_5cea72897f8a200d6928cc7a4d958464> local_d8;
@@ -1187,53 +1186,53 @@ remove_stale_local_users_from_map(multiplayer_local_user_manager *this)
   task_options local_88;
   
   local_c8 = 0xfffffffffffffffe;
-  pmVar9 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar9 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar7 = _Mtx_lock(pmVar9);
   if (iVar7 != 0) {
     std::_Throw_C_error(iVar7);
   }
   bVar6 = false;
   plVar11 = *(longlong **)&this->m_localUserRequestMap;
-  plVar13 = (longlong *)*plVar11;
-  if (plVar13 != plVar11) {
+  plVar12 = (longlong *)*plVar11;
+  if (plVar12 != plVar11) {
     do {
-      if (((multiplayer_local_user *)plVar13[8] == (multiplayer_local_user *)0x0) ||
-         (mVar8 = multiplayer_local_user::lobby_state((multiplayer_local_user *)plVar13[8]),
+      if (((multiplayer_local_user *)plVar12[8] == (multiplayer_local_user *)0x0) ||
+         (mVar8 = multiplayer_local_user::lobby_state((multiplayer_local_user *)plVar12[8]),
          mVar8 != remove)) {
-        plVar11 = (longlong *)plVar13[2];
+        plVar11 = (longlong *)plVar12[2];
         if (*(char *)((longlong)plVar11 + 0x19) == '\0') {
           cVar2 = *(char *)(*plVar11 + 0x19);
-          plVar13 = plVar11;
+          plVar12 = plVar11;
           plVar11 = (longlong *)*plVar11;
           while (cVar2 == '\0') {
             cVar2 = *(char *)(*plVar11 + 0x19);
-            plVar13 = plVar11;
+            plVar12 = plVar11;
             plVar11 = (longlong *)*plVar11;
           }
         }
         else {
-          cVar2 = *(char *)(plVar13[1] + 0x19);
-          plVar5 = (longlong *)plVar13[1];
-          plVar11 = plVar13;
-          while ((plVar13 = plVar5, cVar2 == '\0' && (plVar11 == (longlong *)plVar13[2]))) {
-            cVar2 = *(char *)(plVar13[1] + 0x19);
-            plVar5 = (longlong *)plVar13[1];
-            plVar11 = plVar13;
+          cVar2 = *(char *)(plVar12[1] + 0x19);
+          plVar5 = (longlong *)plVar12[1];
+          plVar11 = plVar12;
+          while ((plVar12 = plVar5, cVar2 == '\0' && (plVar11 == (longlong *)plVar12[2]))) {
+            cVar2 = *(char *)(plVar12[1] + 0x19);
+            plVar5 = (longlong *)plVar12[1];
+            plVar11 = plVar12;
           }
         }
       }
       else {
-        if (plVar13[8] != 0) {
+        if (plVar12[8] != 0) {
           ptVar10 = Concurrency::task_options::task_options(&local_88);
           local_d8.localUser._8_8_ = 0;
-          if (plVar13[9] != 0) {
+          if (plVar12[9] != 0) {
             LOCK();
-            piVar1 = (int *)(plVar13[9] + 8);
+            piVar1 = (int *)(plVar12[9] + 8);
             *piVar1 = *piVar1 + 1;
             UNLOCK();
-            local_d8.localUser._8_8_ = plVar13[9];
+            local_d8.localUser._8_8_ = plVar12[9];
           }
-          local_d8.localUser._0_8_ = plVar13[8];
+          local_d8.localUser._0_8_ = plVar12[8];
           Concurrency::create_task<<lambda_5cea72897f8a200d6928cc7a4d958464>_>
                     ((task<void> *)local_b8,&local_d8,ptVar10);
           uVar4 = local_b8._8_8_;
@@ -1257,26 +1256,26 @@ remove_stale_local_users_from_map(multiplayer_local_user_manager *this)
           }
         }
         bVar6 = multiplayer_local_user::is_primary_xbox_live_context
-                          ((multiplayer_local_user *)plVar13[8]);
-        plVar11 = (longlong *)plVar13[2];
+                          ((multiplayer_local_user *)plVar12[8]);
+        plVar11 = (longlong *)plVar12[2];
         if (*(char *)((longlong)plVar11 + 0x19) == '\0') {
           cVar2 = *(char *)(*plVar11 + 0x19);
-          plVar13 = plVar11;
+          plVar12 = plVar11;
           plVar11 = (longlong *)*plVar11;
           while (cVar2 == '\0') {
             cVar2 = *(char *)(*plVar11 + 0x19);
-            plVar13 = plVar11;
+            plVar12 = plVar11;
             plVar11 = (longlong *)*plVar11;
           }
         }
         else {
-          cVar2 = *(char *)(plVar13[1] + 0x19);
-          plVar5 = (longlong *)plVar13[1];
-          plVar11 = plVar13;
-          while ((plVar13 = plVar5, cVar2 == '\0' && (plVar11 == (longlong *)plVar13[2]))) {
-            cVar2 = *(char *)(plVar13[1] + 0x19);
-            plVar5 = (longlong *)plVar13[1];
-            plVar11 = plVar13;
+          cVar2 = *(char *)(plVar12[1] + 0x19);
+          plVar5 = (longlong *)plVar12[1];
+          plVar11 = plVar12;
+          while ((plVar12 = plVar5, cVar2 == '\0' && (plVar11 == (longlong *)plVar12[2]))) {
+            cVar2 = *(char *)(plVar12[1] + 0x19);
+            plVar5 = (longlong *)plVar12[1];
+            plVar11 = plVar12;
           }
         }
         std::
@@ -1288,7 +1287,7 @@ remove_stale_local_users_from_map(multiplayer_local_user_manager *this)
       }
       plVar11 = *(longlong **)&this->m_localUserRequestMap;
       local_res20 = plVar11;
-    } while (plVar13 != plVar11);
+    } while (plVar12 != plVar11);
   }
   if (*(longlong *)&(this->m_localUserRequestMap).field_0x8 == 0) {
     *(undefined8 *)&this->m_primaryXboxLiveContext = 0;
@@ -1311,15 +1310,15 @@ remove_stale_local_users_from_map(multiplayer_local_user_manager *this)
     local_a0 = plVar11;
     if (this_00 != (multiplayer_local_user *)0x0) {
       multiplayer_local_user::set_is_primary_xbox_live_context(this_00,true);
-      psVar12 = multiplayer_local_user::context
-                          (this_00,(shared_ptr<xbox::services::xbox_live_context_impl> *)local_98);
+      _Right = multiplayer_local_user::context
+                         (this_00,(shared_ptr<xbox::services::xbox_live_context_impl> *)local_98);
       std::shared_ptr<xbox::services::xbox_live_context_impl>::operator=
-                (&this->m_primaryXboxLiveContext,psVar12);
+                (&this->m_primaryXboxLiveContext,_Right);
       if ((longlong *)local_98._8_8_ != (longlong *)0x0) {
         LOCK();
-        plVar13 = (longlong *)(local_98._8_8_ + 8);
-        lVar3 = *plVar13;
-        *(int *)plVar13 = (int)*plVar13 + -1;
+        plVar12 = (longlong *)(local_98._8_8_ + 8);
+        lVar3 = *plVar12;
+        *(int *)plVar12 = (int)*plVar12 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
           (*(code *)**(undefined8 **)local_98._8_8_)(local_98._8_8_);
@@ -1337,9 +1336,9 @@ remove_stale_local_users_from_map(multiplayer_local_user_manager *this)
   }
   if (plVar11 != (longlong *)0x0) {
     LOCK();
-    plVar13 = plVar11 + 1;
-    lVar3 = *plVar13;
-    *(int *)plVar13 = (int)*plVar13 + -1;
+    plVar12 = plVar11 + 1;
+    lVar3 = *plVar12;
+    *(int *)plVar12 = (int)*plVar12 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
       (**(code **)*plVar11)(plVar11);
@@ -1370,7 +1369,7 @@ LAB_14324620d:
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_multiplayer_events
           (multiplayer_local_user_manager *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *localUser)
 
 {
   longlong *plVar1;
@@ -1385,10 +1384,10 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
   shared_ptr<xbox::services::xbox_live_context_impl> *psVar10;
   shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *psVar11;
   multiplayer_service *pmVar12;
-  void *pvVar13;
-  ulonglong uVar14;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar15;
-  bool bVar16;
+  void *ptr;
+  ulonglong uVar13;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar14;
+  bool bVar15;
   undefined1 auStack_2d8 [32];
   undefined1 *local_2b8;
   undefined1 *local_2b0;
@@ -1435,7 +1434,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
   
   local_248 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_2d8;
-  if (*(longlong *)param_1 == 0) {
+  if (*(longlong *)localUser == 0) {
     return;
   }
   lVar4 = this->_padding_;
@@ -1443,12 +1442,12 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
     iVar9 = *(int *)(lVar4 + 8);
     while (iVar9 != 0) {
       LOCK();
-      bVar16 = iVar9 == *(int *)(lVar4 + 8);
-      if (bVar16) {
+      bVar15 = iVar9 == *(int *)(lVar4 + 8);
+      if (bVar15) {
         *(int *)(lVar4 + 8) = iVar9 + 1;
       }
       UNLOCK();
-      if (bVar16) {
+      if (bVar15) {
         lVar4 = this->_padding_;
         plVar5 = (longlong *)this->_padding_;
         local_230 = lVar4;
@@ -1474,9 +1473,9 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
             }
           }
         }
-        multiplayer_local_user::xbox_user_id(*(multiplayer_local_user **)param_1,&local_68);
+        multiplayer_local_user::xbox_user_id(*(multiplayer_local_user **)localUser,&local_68);
         psVar10 = multiplayer_local_user::context
-                            (*(multiplayer_local_user **)param_1,
+                            (*(multiplayer_local_user **)localUser,
                              (shared_ptr<xbox::services::xbox_live_context_impl> *)local_220);
         psVar11 = xbox_live_context_impl::real_time_activity_service
                             (*(xbox_live_context_impl **)psVar10);
@@ -1510,32 +1509,32 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
         }
         uStack_288 = 0;
         uStack_280 = 0;
-        pbVar15 = &local_68;
+        pbVar14 = &local_68;
         if (7 < (ulonglong)local_68._24_8_) {
-          pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+          pbVar14 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     CONCAT62(local_68._2_6_,local_68._0_2_);
         }
         if ((ulonglong)local_68._16_8_ < 8) {
-          local_298[0] = *(wchar_t **)pbVar15;
-          local_298[1] = *(wchar_t **)&pbVar15->field_0x8;
+          local_298[0] = *(wchar_t **)pbVar14;
+          local_298[1] = *(wchar_t **)&pbVar14->field_0x8;
           uStack_280 = 7;
           local_1b0._8_8_ = lVar4;
           local_1b0._16_8_ = plVar5;
         }
         else {
-          uVar14 = local_68._16_8_ | 7;
-          if (0x7ffffffffffffffe < uVar14) {
-            uVar14 = 0x7ffffffffffffffe;
+          uVar13 = local_68._16_8_ | 7;
+          if (0x7ffffffffffffffe < uVar13) {
+            uVar13 = 0x7ffffffffffffffe;
           }
           local_2a8._0_8_ = lVar4;
           local_2a8._8_8_ = plVar5;
           local_298[0] = std::allocator<wchar_t>::allocate
-                                   ((allocator<wchar_t> *)local_298,uVar14 + 1);
+                                   ((allocator<wchar_t> *)local_298,uVar13 + 1);
           local_240 = local_298[0];
-          memcpy(local_298[0],pbVar15,uVar8 * 2 + 2);
+          memcpy(local_298[0],pbVar14,uVar8 * 2 + 2);
           local_1b0._8_8_ = local_2a8._0_8_;
           local_1b0._16_8_ = local_2a8._8_8_;
-          uStack_280 = uVar14;
+          uStack_280 = uVar13;
         }
         local_1b0._0_8_ =
              std::
@@ -1553,7 +1552,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
         <lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>::~<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>
                   ((<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4> *)local_2a8);
         psVar10 = multiplayer_local_user::context
-                            (*(multiplayer_local_user **)param_1,
+                            (*(multiplayer_local_user **)localUser,
                              (shared_ptr<xbox::services::xbox_live_context_impl> *)local_210);
         psVar11 = xbox_live_context_impl::real_time_activity_service
                             (*(xbox_live_context_impl **)psVar10);
@@ -1580,7 +1579,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
           }
         }
         multiplayer_local_user::set_rta_state_changed_context
-                  (*(multiplayer_local_user **)param_1,iVar9);
+                  (*(multiplayer_local_user **)localUser,iVar9);
         local_2b0 = local_130;
         if (plVar5 != (longlong *)0x0) {
           LOCK();
@@ -1593,7 +1592,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
         local_130._8_8_ = lVar4;
         local_130._16_8_ = plVar5;
         psVar10 = multiplayer_local_user::context
-                            (*(multiplayer_local_user **)param_1,
+                            (*(multiplayer_local_user **)localUser,
                              (shared_ptr<xbox::services::xbox_live_context_impl> *)local_200);
         psVar11 = xbox_live_context_impl::real_time_activity_service
                             (*(xbox_live_context_impl **)psVar10);
@@ -1618,12 +1617,12 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
             }
           }
         }
-        multiplayer_local_user::set_rta_resync_context(*(multiplayer_local_user **)param_1,iVar9);
+        multiplayer_local_user::set_rta_resync_context(*(multiplayer_local_user **)localUser,iVar9);
         psVar10 = multiplayer_local_user::context
-                            (*(multiplayer_local_user **)param_1,
+                            (*(multiplayer_local_user **)localUser,
                              (shared_ptr<xbox::services::xbox_live_context_impl> *)local_1f0);
         pmVar12 = xbox_live_context_impl::multiplayer_service(*(xbox_live_context_impl **)psVar10);
-        bVar16 = multiplayer_service::subscriptions_enabled(pmVar12);
+        bVar15 = multiplayer_service::subscriptions_enabled(pmVar12);
         if ((longlong *)local_1f0._8_8_ != (longlong *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_1f0._8_8_ + 8);
@@ -1642,9 +1641,9 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
             }
           }
         }
-        if (!bVar16) {
+        if (!bVar15) {
           psVar10 = multiplayer_local_user::context
-                              (*(multiplayer_local_user **)param_1,
+                              (*(multiplayer_local_user **)localUser,
                                (shared_ptr<xbox::services::xbox_live_context_impl> *)local_1e0);
           pmVar12 = xbox_live_context_impl::multiplayer_service(*(xbox_live_context_impl **)psVar10)
           ;
@@ -1681,7 +1680,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
           local_f0._8_8_ = lVar4;
           local_f0._16_8_ = plVar5;
           psVar10 = multiplayer_local_user::context
-                              (*(multiplayer_local_user **)param_1,
+                              (*(multiplayer_local_user **)localUser,
                                (shared_ptr<xbox::services::xbox_live_context_impl> *)local_1d0);
           pmVar12 = xbox_live_context_impl::multiplayer_service(*(xbox_live_context_impl **)psVar10)
           ;
@@ -1707,7 +1706,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
             }
           }
           multiplayer_local_user::set_session_changed_context
-                    (*(multiplayer_local_user **)param_1,iVar9);
+                    (*(multiplayer_local_user **)localUser,iVar9);
           local_2b0 = local_170;
           local_2b8 = local_278;
           if (plVar5 != (longlong *)0x0) {
@@ -1717,32 +1716,32 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
           }
           uStack_258 = 0;
           uStack_250 = 0;
-          pbVar15 = &local_68;
+          pbVar14 = &local_68;
           if (7 < (ulonglong)local_68._24_8_) {
-            pbVar15 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+            pbVar14 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       CONCAT62(local_68._2_6_,local_68._0_2_);
           }
           if ((ulonglong)local_68._16_8_ < 8) {
-            local_268[0] = *(wchar_t **)pbVar15;
-            local_268[1] = *(wchar_t **)&pbVar15->field_0x8;
+            local_268[0] = *(wchar_t **)pbVar14;
+            local_268[1] = *(wchar_t **)&pbVar14->field_0x8;
             uStack_250 = 7;
             local_170._16_8_ = plVar5;
             local_170._8_8_ = lVar4;
           }
           else {
-            uVar14 = local_68._16_8_ | 7;
-            if (0x7ffffffffffffffe < uVar14) {
-              uVar14 = 0x7ffffffffffffffe;
+            uVar13 = local_68._16_8_ | 7;
+            if (0x7ffffffffffffffe < uVar13) {
+              uVar13 = 0x7ffffffffffffffe;
             }
             local_278._0_8_ = lVar4;
             local_278._8_8_ = plVar5;
             local_268[0] = std::allocator<wchar_t>::allocate
-                                     ((allocator<wchar_t> *)local_268,uVar14 + 1);
+                                     ((allocator<wchar_t> *)local_268,uVar13 + 1);
             local_238 = local_268[0];
-            memcpy(local_268[0],pbVar15,local_68._16_8_ * 2 + 2);
+            memcpy(local_268[0],pbVar14,local_68._16_8_ * 2 + 2);
             local_170._16_8_ = local_278._8_8_;
             local_170._8_8_ = local_278._0_8_;
-            uStack_250 = uVar14;
+            uStack_250 = uVar13;
           }
           local_170._0_8_ =
                std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::vftable;
@@ -1758,7 +1757,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
           <lambda_a18c9388f714eb3bd9606871d37245f0>::~<lambda_a18c9388f714eb3bd9606871d37245f0>
                     ((<lambda_a18c9388f714eb3bd9606871d37245f0> *)local_278);
           psVar10 = multiplayer_local_user::context
-                              (*(multiplayer_local_user **)param_1,
+                              (*(multiplayer_local_user **)localUser,
                                (shared_ptr<xbox::services::xbox_live_context_impl> *)local_1c0);
           pmVar12 = xbox_live_context_impl::multiplayer_service(*(xbox_live_context_impl **)psVar10)
           ;
@@ -1783,21 +1782,21 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::activate_m
             }
           }
           multiplayer_local_user::set_subscription_lost_context
-                    (*(multiplayer_local_user **)param_1,iVar9);
+                    (*(multiplayer_local_user **)localUser,iVar9);
         }
         if (7 < (ulonglong)local_68._24_8_) {
-          uVar14 = local_68._24_8_ * 2 + 2;
+          uVar13 = local_68._24_8_ * 2 + 2;
           pvVar6 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-          pvVar13 = pvVar6;
-          if (0xfff < uVar14) {
-            uVar14 = local_68._24_8_ * 2 + 0x29;
-            pvVar13 = *(void **)((longlong)pvVar6 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar13))) {
+          ptr = pvVar6;
+          if (0xfff < uVar13) {
+            uVar13 = local_68._24_8_ * 2 + 0x29;
+            ptr = *(void **)((longlong)pvVar6 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar13,uVar14);
+          ::operator_delete(ptr,uVar13);
         }
         local_68._16_8_ = 0;
         local_68._24_8_ = 7;
@@ -1833,28 +1832,28 @@ std::
 unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
 ::operator=(unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
             *this,unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
-                  *param_1)
+                  *_Right)
 
 {
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+  ptr;
+  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   _Var1;
+  longlong *plVar2;
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-  _Var2;
-  longlong *plVar3;
-  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-  _Var4;
+  _Last;
   forward_iterator_tag local_res8;
   _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   local_40;
   undefined1 local_30 [16];
   undefined8 local_20;
   
-  if (this != param_1) {
+  if (this != _Right) {
     local_40._Mypair._Myval2._Myhead =
          (_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *)0x0
     ;
     local_40._Mypair._Myval2._Mysize = 0;
-    _Var4 = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+    _Last = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
              )_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
               ::_Buynode0(&local_40,
                           (_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
@@ -1862,7 +1861,7 @@ unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_
                                   *)0x0);
     local_40._Mypair._Myval2._Myhead =
          (_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *)
-         _Var4;
+         _Last;
     if ((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
          *)&this->field_0x8 != &local_40) {
       list<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
@@ -1871,7 +1870,7 @@ unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_
                 ((list<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
                   *)&this->field_0x8,
                  *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                   *)_Var4,_Var4);
+                   *)_Last,_Last);
     }
     local_30 = (undefined1  [16])0x0;
     local_20 = 0;
@@ -1888,25 +1887,25 @@ unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_
     _Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
     ::_Copy((_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
              *)this,(_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
-                     *)param_1);
-    _Var1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-              *)_Var4;
+                     *)_Right);
+    ptr = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+            *)_Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-      *)_Var4 = _Var4;
+      *)_Last = _Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-      *)((longlong)_Var4 + 8) = _Var4;
-    while (_Var1 != _Var4) {
-      _Var2 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                *)_Var1;
-      plVar3 = *(longlong **)((longlong)_Var1 + 0x50);
-      if (plVar3 != (longlong *)0x0) {
-        (**(code **)(*plVar3 + 0x20))(plVar3,plVar3 != (longlong *)((longlong)_Var1 + 0x18));
-        *(undefined8 *)((longlong)_Var1 + 0x50) = 0;
+      *)((longlong)_Last + 8) = _Last;
+    while (ptr != _Last) {
+      _Var1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                *)ptr;
+      plVar2 = *(longlong **)((longlong)ptr + 0x50);
+      if (plVar2 != (longlong *)0x0) {
+        (**(code **)(*plVar2 + 0x20))(plVar2,plVar2 != (longlong *)((longlong)ptr + 0x18));
+        *(undefined8 *)((longlong)ptr + 0x50) = 0;
       }
-      ::operator_delete((void *)_Var1,0x58);
-      _Var1 = _Var2;
+      ::operator_delete((void *)ptr,0x58);
+      ptr = _Var1;
     }
-    ::operator_delete((void *)_Var4,0x58);
+    ::operator_delete((void *)_Last,0x58);
   }
   return this;
 }
@@ -1917,7 +1916,7 @@ unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::deactivate_multiplayer_events
           (multiplayer_local_user_manager *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *param_1)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *localUser)
 
 {
   int *piVar1;
@@ -1929,17 +1928,17 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::deactivate
   undefined1 local_78 [16];
   task_options local_68;
   
-  if (*(longlong *)param_1 != 0) {
+  if (*(longlong *)localUser != 0) {
     ptVar5 = Concurrency::task_options::task_options(&local_68);
     local_88.localUser._8_8_ = 0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&localUser->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&localUser->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      local_88.localUser._8_8_ = *(undefined8 *)&param_1->field_0x8;
+      local_88.localUser._8_8_ = *(undefined8 *)&localUser->field_0x8;
     }
-    local_88.localUser._0_8_ = *(undefined8 *)param_1;
+    local_88.localUser._0_8_ = *(undefined8 *)localUser;
     Concurrency::create_task<<lambda_5cea72897f8a200d6928cc7a4d958464>_>
               ((task<void> *)local_78,&local_88,ptVar5);
     if ((longlong *)local_78._8_8_ != (longlong *)0x0) {
@@ -2161,8 +2160,8 @@ void __thiscall
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_connection_state_changed
           (multiplayer_local_user_manager *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          real_time_activity_connection_state param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          real_time_activity_connection_state state)
 
 {
   longlong *plVar1;
@@ -2172,10 +2171,10 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_connect
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var5;
   int iVar6;
   mutex *pmVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-  _Var10;
+  _Var8;
   undefined1 auStack_218 [32];
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   _Stack_1f8;
@@ -2192,19 +2191,19 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_connect
   undefined8 uStack_158;
   ulonglong uStack_28;
   
-  if (param_2 != disconnected) {
+  if (state != disconnected) {
     return;
   }
   uStack_158 = 0xfffffffffffffffe;
   uStack_28 = __security_cookie ^ (ulonglong)auStack_218;
-  pmVar7 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar7 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar6 = _Mtx_lock(pmVar7);
   if (iVar6 != 0) {
     std::_Throw_C_error(iVar6);
   }
   get_local_user_helper
             (this,(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
-                  auStack_1f0,param_1);
+                  auStack_1f0,xboxUserId);
   uVar4 = auStack_1f0._8_8_;
   if ((auStack_1f0._0_8_ == 0) && (*(longlong *)&(this->m_localUserRequestMap).field_0x8 != 0)) {
     if ((longlong *)auStack_1f0._8_8_ != (longlong *)0x0) {
@@ -2281,7 +2280,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_connect
               *)&pvStack_1c0,0x10,&_Stack_1f8);
     uStack_1a8 = 7;
     uStack_1a0 = 8;
-    pmVar7 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+    pmVar7 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
     _Stack_1e0 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                   )pmVar7;
     iVar6 = _Mtx_lock(pmVar7);
@@ -2297,35 +2296,35 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_connect
       std::_Throw_C_error(iVar6);
     }
     p_Var5 = _Stack_1d0._Mypair._Myval2._Myhead;
-    _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-               *)_Stack_1d0._Mypair._Myval2._Myhead;
+    _Var8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+              *)_Stack_1d0._Mypair._Myval2._Myhead;
     _Stack_1e0 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                   )_Stack_1d0._Mypair._Myval2._Myhead;
-    while (_Stack_1f8 = _Var10,
-          _Var10 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                     )p_Var5) {
-      if (*(longlong *)((longlong)_Var10 + 0x50) == 0) {
-        _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                   *)_Var10;
+    while (_Stack_1f8 = _Var8,
+          _Var8 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                    )p_Var5) {
+      if (*(longlong *)((longlong)_Var8 + 0x50) == 0) {
+        _Var8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                  *)_Var8;
       }
       else {
-        (**(code **)(**(longlong **)((longlong)_Var10 + 0x50) + 0x10))();
-        _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                   *)_Var10;
+        (**(code **)(**(longlong **)((longlong)_Var8 + 0x50) + 0x10))();
+        _Var8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                  *)_Var8;
       }
     }
     if (pvStack_1c0 != (void *)0x0) {
-      uVar9 = auStack_1b8._8_8_ - (longlong)pvStack_1c0 & 0xfffffffffffffff8;
-      pvVar8 = pvStack_1c0;
-      if (0xfff < uVar9) {
-        uVar9 = uVar9 + 0x27;
-        pvVar8 = *(void **)((longlong)pvStack_1c0 + -8);
-        if (0x1f < (ulonglong)((longlong)pvStack_1c0 + (-8 - (longlong)pvVar8))) {
+      size = auStack_1b8._8_8_ - (longlong)pvStack_1c0 & 0xfffffffffffffff8;
+      ptr = pvStack_1c0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)pvStack_1c0 + -8);
+        if (0x1f < (ulonglong)((longlong)pvStack_1c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(ptr,size);
       pvStack_1c0 = (void *)0x0;
       auStack_1b8 = (undefined1  [16])0x0;
     }
@@ -2346,7 +2345,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::
 add_multiplayer_session_changed_handler
           (multiplayer_local_user_manager *this,
           function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-          *param_1)
+          *handler)
 
 {
   function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
@@ -2355,25 +2354,25 @@ add_multiplayer_session_changed_handler
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
   _Var3;
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-  *p_Var4;
+  *_Next;
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-  *p_Var5;
+  *_Prev;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-  _Var6;
+  _Var4;
   function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-  *pfVar7;
-  int iVar8;
+  *pfVar5;
+  int iVar6;
   int extraout_EAX;
-  mutex *pmVar9;
+  mutex *pmVar7;
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-  *p_Var10;
+  *p_Var8;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-  _Var11;
-  undefined8 uVar12;
-  ulonglong uVar13;
+  _Var9;
+  undefined8 uVar10;
+  ulonglong uVar11;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-  _Var14;
-  uint uVar15;
+  _Var12;
+  uint uVar13;
   tuple<> local_res8 [8];
   function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
   *local_res10;
@@ -2382,60 +2381,60 @@ add_multiplayer_session_changed_handler
   pair<std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>,bool>
   local_58;
   
-  local_res10 = param_1;
-  pmVar9 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
-  iVar8 = _Mtx_lock(pmVar9);
-  if (iVar8 != 0) {
-    std::_Throw_C_error(iVar8);
+  local_res10 = handler;
+  pmVar7 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  iVar6 = _Mtx_lock(pmVar7);
+  if (iVar6 != 0) {
+    std::_Throw_C_error(iVar6);
   }
-  uVar15 = 0xffffffff;
-  if (*(longlong *)&param_1->field_0x38 != 0) {
-    uVar15 = this->m_sessionChangeEventHandlerCounter + 1;
-    this->m_sessionChangeEventHandlerCounter = uVar15;
-    uVar13 = *(ulonglong *)&(this->m_sessionChangeEventHandler).field_0x30 &
-             (((((ulonglong)(uVar15 & 0xff) ^ 0xcbf29ce484222325) * 0x100000001b3 ^
-               (ulonglong)(uVar15 >> 8 & 0xff)) * 0x100000001b3 ^ (ulonglong)(uVar15 >> 0x10 & 0xff)
-              ) * 0x100000001b3 ^ (ulonglong)(uVar15 >> 0x18)) * 0x100000001b3;
+  uVar13 = 0xffffffff;
+  if (*(longlong *)&handler->field_0x38 != 0) {
+    uVar13 = this->m_sessionChangeEventHandlerCounter + 1;
+    this->m_sessionChangeEventHandlerCounter = uVar13;
+    uVar11 = *(ulonglong *)&(this->m_sessionChangeEventHandler).field_0x30 &
+             (((((ulonglong)(uVar13 & 0xff) ^ 0xcbf29ce484222325) * 0x100000001b3 ^
+               (ulonglong)(uVar13 >> 8 & 0xff)) * 0x100000001b3 ^ (ulonglong)(uVar13 >> 0x10 & 0xff)
+              ) * 0x100000001b3 ^ (ulonglong)(uVar13 >> 0x18)) * 0x100000001b3;
     lVar2 = *(longlong *)&(this->m_sessionChangeEventHandler).field_0x18;
-    _Var11 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-               *)(lVar2 + uVar13 * 0x10);
+    _Var9 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+              *)(lVar2 + uVar11 * 0x10);
     _Var3 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
               *)&(this->m_sessionChangeEventHandler).field_0x8;
     while( true ) {
-      _Var14 = _Var3;
+      _Var12 = _Var3;
       if (*(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-            *)(lVar2 + uVar13 * 0x10) != _Var3) {
-        _Var14 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                    **)(uVar13 * 0x10 + 8 + lVar2);
+            *)(lVar2 + uVar11 * 0x10) != _Var3) {
+        _Var12 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+                    **)(uVar11 * 0x10 + 8 + lVar2);
       }
-      local_res18[0] = uVar15;
-      if (_Var11 == _Var14) goto LAB_143243cc9;
-      if (*(uint *)((longlong)_Var11 + 0x10) == uVar15) break;
-      _Var11 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                 *)_Var11;
+      local_res18[0] = uVar13;
+      if (_Var9 == _Var12) goto LAB_143243cc9;
+      if (*(uint *)((longlong)_Var9 + 0x10) == uVar13) break;
+      _Var9 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+                *)_Var9;
     }
-    if (_Var11 == _Var3) {
+    if (_Var9 == _Var3) {
 LAB_143243cc9:
       local_res20._Myfirst._Val = (_Tuple_val<unsigned_int_const_&>)local_res18;
-      p_Var4 = *(_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-                 **)_Var3;
-      p_Var5 = p_Var4->_Prev;
-      p_Var10 = std::
-                _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
-                ::
-                _Buynode<std::piecewise_construct_t_const_&,std::tuple<unsigned_int_const_&>,std::tuple<>_>
-                          ((_List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
-                            *)&(this->m_sessionChangeEventHandler).field_0x8,p_Var4,p_Var5,
-                           &std::piecewise_construct,&local_res20,local_res8);
+      _Next = *(_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
+                **)_Var3;
+      _Prev = _Next->_Prev;
+      p_Var8 = std::
+               _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
+               ::
+               _Buynode<std::piecewise_construct_t_const_&,std::tuple<unsigned_int_const_&>,std::tuple<>_>
+                         ((_List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
+                           *)&(this->m_sessionChangeEventHandler).field_0x8,_Next,_Prev,
+                          &std::piecewise_construct,&local_res20,local_res8);
       lVar2 = *(longlong *)&(this->m_sessionChangeEventHandler).field_0x10;
       if (lVar2 == 0x2e8ba2e8ba2e8b9) {
         std::_Xlength_error("list<T> too long");
         return extraout_EAX;
       }
       *(longlong *)&(this->m_sessionChangeEventHandler).field_0x10 = lVar2 + 1;
-      p_Var4->_Prev = p_Var10;
-      p_Var5->_Next = p_Var10;
-      _Var6 = **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+      _Next->_Prev = p_Var8;
+      _Prev->_Next = p_Var8;
+      _Var4 = **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
                  **)&(this->m_sessionChangeEventHandler).field_0x8;
       std::
       _Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>,0>_>
@@ -2444,53 +2443,53 @@ LAB_143243cc9:
                 ((_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>,0>_>
                   *)&this->m_sessionChangeEventHandler,&local_58,
                  (pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>
-                  *)((longlong)_Var6 + 0x10),_Var6);
-      _Var11 = local_58.first;
+                  *)((longlong)_Var4 + 0x10),_Var4);
+      _Var9 = local_58.first;
     }
     pfVar1 = (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-              *)((longlong)_Var11 + 0x18);
-    if (pfVar1 != param_1) {
-      pfVar7 = *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-                 **)((longlong)_Var11 + 0x50);
-      if (pfVar7 != (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
+              *)((longlong)_Var9 + 0x18);
+    if (pfVar1 != handler) {
+      pfVar5 = *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
+                 **)((longlong)_Var9 + 0x50);
+      if (pfVar5 != (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
                      *)0x0) {
-        (**(code **)(*(longlong *)pfVar7 + 0x20))(pfVar7,pfVar7 != pfVar1);
-        *(undefined8 *)((longlong)_Var11 + 0x50) = 0;
+        (**(code **)(*(longlong *)pfVar5 + 0x20))(pfVar5,pfVar5 != pfVar1);
+        *(undefined8 *)((longlong)_Var9 + 0x50) = 0;
       }
-      pfVar7 = *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-                 **)&param_1->field_0x38;
-      if (pfVar7 != (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
+      pfVar5 = *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
+                 **)&handler->field_0x38;
+      if (pfVar5 != (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
                      *)0x0) {
-        if (pfVar7 == param_1) {
-          uVar12 = (**(code **)(*(longlong *)pfVar7 + 8))(pfVar7,pfVar1);
-          *(undefined8 *)((longlong)_Var11 + 0x50) = uVar12;
+        if (pfVar5 == handler) {
+          uVar10 = (**(code **)(*(longlong *)pfVar5 + 8))(pfVar5,pfVar1);
+          *(undefined8 *)((longlong)_Var9 + 0x50) = uVar10;
           pfVar1 = *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-                     **)&param_1->field_0x38;
+                     **)&handler->field_0x38;
           if (pfVar1 == (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
                          *)0x0) goto LAB_143243db5;
-          (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != param_1);
+          (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != handler);
         }
         else {
           *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-            **)((longlong)_Var11 + 0x50) = pfVar7;
+            **)((longlong)_Var9 + 0x50) = pfVar5;
         }
-        *(undefined8 *)&param_1->field_0x38 = 0;
+        *(undefined8 *)&handler->field_0x38 = 0;
       }
     }
   }
 LAB_143243db5:
-  iVar8 = _Mtx_unlock(pmVar9);
-  if (iVar8 != 0) {
-    std::_Throw_C_error(iVar8);
+  iVar6 = _Mtx_unlock(pmVar7);
+  if (iVar6 != 0) {
+    std::_Throw_C_error(iVar6);
   }
   pfVar1 = *(function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
-             **)&param_1->field_0x38;
+             **)&handler->field_0x38;
   if (pfVar1 != (function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
-  return uVar15;
+  return uVar13;
 }
 
 
@@ -2498,19 +2497,19 @@ LAB_143243db5:
 
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::
-remove_multiplayer_session_changed_handler(multiplayer_local_user_manager *this,int param_1)
+remove_multiplayer_session_changed_handler(multiplayer_local_user_manager *this,int context)
 
 {
   int iVar1;
   mutex *pmVar2;
   uint local_res10 [2];
   
-  pmVar2 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
   }
-  local_res10[0] = param_1;
+  local_res10[0] = context;
   std::
   _Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>,0>_>
   ::erase((_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>,0>_>
@@ -2530,24 +2529,24 @@ remove_multiplayer_session_changed_handler(multiplayer_local_user_manager *this,
 
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session_changed
-          (multiplayer_local_user_manager *this,multiplayer_session_change_event_args *param_1)
+          (multiplayer_local_user_manager *this,multiplayer_session_change_event_args *args)
 
 {
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+  ptr;
+  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
   _Var1;
-  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-  _Var2;
-  longlong *plVar3;
+  longlong *plVar2;
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-  *p_Var4;
-  int iVar5;
-  mutex *pmVar6;
+  *p_Var3;
+  int iVar4;
+  mutex *pmVar5;
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-  _Var7;
-  void *pvVar8;
-  ulong64 uVar9;
+  _Last;
+  void *ptr_00;
+  ulong64 size;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-  _Var10;
+  _Var6;
   undefined1 auStack_248 [32];
   forward_iterator_tag local_228;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
@@ -2578,7 +2577,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session
        (_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
         *)0x0;
   local_200._Mypair._Myval2._Mysize = 0;
-  local_1b8 = param_1;
+  local_1b8 = args;
   local_200._Mypair._Myval2._Myhead =
        std::
        _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
@@ -2604,12 +2603,12 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session
             *)&local_1f0,0x10,&local_220);
   local_1d8 = 7;
   local_1d0 = 8;
-  pmVar6 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  pmVar5 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   local_218 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-               )pmVar6;
-  iVar5 = _Mtx_lock(pmVar6);
-  if (iVar5 != 0) {
-    std::_Throw_C_error(iVar5);
+               )pmVar5;
+  iVar4 = _Mtx_lock(pmVar5);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
   }
   if ((unordered_map<unsigned_int,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
        *)local_208 != &this->m_sessionChangeEventHandler) {
@@ -2617,7 +2616,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session
          (_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
           *)0x0;
     local_1c8._Mypair._Myval2._Mysize = 0;
-    _Var7 = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+    _Last = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
              )std::
               _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
               ::_Buynode0(&local_1c8,
@@ -2626,7 +2625,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session
                                   *)0x0);
     local_1c8._Mypair._Myval2._Myhead =
          (_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-          *)_Var7;
+          *)_Last;
     std::
     list<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
     ::
@@ -2634,7 +2633,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session
               ((list<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>
                 *)&local_200,
                *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                 *)_Var7,_Var7);
+                 *)_Last,_Last);
     local_1b0 = (undefined1  [16])0x0;
     local_1a0 = 0;
     std::
@@ -2652,60 +2651,60 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session
              *)local_208,
             (_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>,0>_>
              *)&this->m_sessionChangeEventHandler);
-    _Var1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-              *)_Var7;
+    ptr = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+            *)_Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-      *)_Var7 = _Var7;
+      *)_Last = _Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-      *)((longlong)_Var7 + 8) = _Var7;
-    while (_Var1 != _Var7) {
-      _Var2 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                *)_Var1;
-      plVar3 = *(longlong **)((longlong)_Var1 + 0x50);
-      if (plVar3 != (longlong *)0x0) {
-        (**(code **)(*plVar3 + 0x20))(plVar3,plVar3 != (longlong *)((longlong)_Var1 + 0x18));
-        *(undefined8 *)((longlong)_Var1 + 0x50) = 0;
+      *)((longlong)_Last + 8) = _Last;
+    while (ptr != _Last) {
+      _Var1 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+                *)ptr;
+      plVar2 = *(longlong **)((longlong)ptr + 0x50);
+      if (plVar2 != (longlong *)0x0) {
+        (**(code **)(*plVar2 + 0x20))(plVar2,plVar2 != (longlong *)((longlong)ptr + 0x18));
+        *(undefined8 *)((longlong)ptr + 0x50) = 0;
       }
-      ::operator_delete((void *)_Var1,0x58);
-      _Var1 = _Var2;
+      ::operator_delete((void *)ptr,0x58);
+      ptr = _Var1;
     }
-    ::operator_delete((void *)_Var7,0x58);
+    ::operator_delete((void *)_Last,0x58);
   }
-  iVar5 = _Mtx_unlock(pmVar6);
-  if (iVar5 != 0) {
-    std::_Throw_C_error(iVar5);
+  iVar4 = _Mtx_unlock(pmVar5);
+  if (iVar4 != 0) {
+    std::_Throw_C_error(iVar4);
   }
-  p_Var4 = local_200._Mypair._Myval2._Myhead;
-  _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-             *)local_200._Mypair._Myval2._Myhead;
+  p_Var3 = local_200._Mypair._Myval2._Myhead;
+  _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+            *)local_200._Mypair._Myval2._Myhead;
   local_218 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
                )local_200._Mypair._Myval2._Myhead;
-  while (local_220 = _Var10,
-        _Var10 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                   )p_Var4) {
-    if (*(longlong *)((longlong)_Var10 + 0x50) == 0) {
-      _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                 *)_Var10;
+  while (local_220 = _Var6,
+        _Var6 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+                  )p_Var3) {
+    if (*(longlong *)((longlong)_Var6 + 0x50) == 0) {
+      _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+                *)_Var6;
     }
     else {
-      (**(code **)(**(longlong **)((longlong)_Var10 + 0x50) + 0x10))
-                (*(longlong **)((longlong)_Var10 + 0x50),param_1);
-      _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
-                 *)_Var10;
+      (**(code **)(**(longlong **)((longlong)_Var6 + 0x50) + 0x10))
+                (*(longlong **)((longlong)_Var6 + 0x50),args);
+      _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
+                *)_Var6;
     }
   }
   if (local_1f0 != (void *)0x0) {
-    uVar9 = local_1e8._8_8_ - (longlong)local_1f0 & 0xfffffffffffffff8;
-    pvVar8 = local_1f0;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pvVar8 = *(void **)((longlong)local_1f0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_1f0 + (-8 - (longlong)pvVar8))) {
+    size = local_1e8._8_8_ - (longlong)local_1f0 & 0xfffffffffffffff8;
+    ptr_00 = local_1f0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr_00 = *(void **)((longlong)local_1f0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_1f0 + (-8 - (longlong)ptr_00))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr_00,size);
     local_1f0 = (void *)0x0;
     local_1e8 = (undefined1  [16])0x0;
   }
@@ -2726,7 +2725,7 @@ catch_23(undefined8 param_1,longlong param_2)
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -2743,14 +2742,14 @@ catch_23(undefined8 param_1,longlong param_2)
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0xb8),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0xf0),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0xb8),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x98));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0xf0),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0xb8),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x98));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0xf0));
   }
   return &DAT_143245894;
@@ -2762,7 +2761,7 @@ catch_23(undefined8 param_1,longlong param_2)
 int __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::
 add_multiplayer_subscription_lost_handler
-          (multiplayer_local_user_manager *this,function<void___cdecl(void)> *param_1)
+          (multiplayer_local_user_manager *this,function<void___cdecl(void)> *handler)
 
 {
   function<void___cdecl(void)> *pfVar1;
@@ -2775,40 +2774,40 @@ add_multiplayer_subscription_lost_handler
   function<void___cdecl(void)> *local_res10;
   mutex *local_res18;
   
-  local_res10 = param_1;
-  pmVar3 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  local_res10 = handler;
+  pmVar3 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   local_res18 = pmVar3;
   iVar2 = _Mtx_lock(pmVar3);
   if (iVar2 != 0) {
     std::_Throw_C_error(iVar2);
   }
   uVar6 = 0xffffffff;
-  if (*(longlong *)&param_1->field_0x38 != 0) {
+  if (*(longlong *)&handler->field_0x38 != 0) {
     uVar6 = this->m_multiplayerSubscriptionLostEventHandlerCounter + 1;
     this->m_multiplayerSubscriptionLostEventHandlerCounter = uVar6;
     local_res8[0] = uVar6;
     pfVar4 = std::
              unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
              ::operator[](&this->m_multiplayerSubscriptionLostEventHandler,local_res8);
-    if (pfVar4 != param_1) {
+    if (pfVar4 != handler) {
       pfVar1 = *(function<void___cdecl(void)> **)&pfVar4->field_0x38;
       if (pfVar1 != (function<void___cdecl(void)> *)0x0) {
         (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != pfVar4);
         *(undefined8 *)&pfVar4->field_0x38 = 0;
       }
-      pfVar1 = *(function<void___cdecl(void)> **)&param_1->field_0x38;
+      pfVar1 = *(function<void___cdecl(void)> **)&handler->field_0x38;
       if (pfVar1 != (function<void___cdecl(void)> *)0x0) {
-        if (pfVar1 == param_1) {
+        if (pfVar1 == handler) {
           uVar5 = (**(code **)(*(longlong *)pfVar1 + 8))(pfVar1,pfVar4);
           *(undefined8 *)&pfVar4->field_0x38 = uVar5;
-          pfVar4 = *(function<void___cdecl(void)> **)&param_1->field_0x38;
+          pfVar4 = *(function<void___cdecl(void)> **)&handler->field_0x38;
           if (pfVar4 == (function<void___cdecl(void)> *)0x0) goto LAB_143243f6f;
-          (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != param_1);
+          (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != handler);
         }
         else {
           *(function<void___cdecl(void)> **)&pfVar4->field_0x38 = pfVar1;
         }
-        *(undefined8 *)&param_1->field_0x38 = 0;
+        *(undefined8 *)&handler->field_0x38 = 0;
       }
     }
   }
@@ -2817,10 +2816,10 @@ LAB_143243f6f:
   if (iVar2 != 0) {
     std::_Throw_C_error(iVar2);
   }
-  pfVar4 = *(function<void___cdecl(void)> **)&param_1->field_0x38;
+  pfVar4 = *(function<void___cdecl(void)> **)&handler->field_0x38;
   if (pfVar4 != (function<void___cdecl(void)> *)0x0) {
-    (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return uVar6;
 }
@@ -2830,19 +2829,19 @@ LAB_143243f6f:
 
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::
-remove_multiplayer_subscription_lost_handler(multiplayer_local_user_manager *this,int param_1)
+remove_multiplayer_subscription_lost_handler(multiplayer_local_user_manager *this,int context)
 
 {
   int iVar1;
   mutex *pmVar2;
   uint local_res10 [2];
   
-  pmVar2 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
   }
-  local_res10[0] = param_1;
+  local_res10[0] = context;
   std::
   _Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
   ::erase((_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
@@ -2863,7 +2862,7 @@ remove_multiplayer_subscription_lost_handler(multiplayer_local_user_manager *thi
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_subscriptions_lost
           (multiplayer_local_user_manager *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId)
 
 {
   longlong *plVar1;
@@ -2873,10 +2872,10 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_subscri
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var5;
   int iVar6;
   mutex *pmVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-  _Var10;
+  _Var8;
   undefined1 auStack_218 [32];
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   local_1f8;
@@ -2895,14 +2894,14 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_subscri
   
   local_158 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_218;
-  pmVar7 = system::xbox_live_mutex::get(&this->m_lock);
+  pmVar7 = services::system::xbox_live_mutex::get(&this->m_lock);
   iVar6 = _Mtx_lock(pmVar7);
   if (iVar6 != 0) {
     std::_Throw_C_error(iVar6);
   }
   get_local_user_helper
             (this,(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
-                  local_1f0,param_1);
+                  local_1f0,xboxUserId);
   uVar4 = local_1f0._8_8_;
   if ((local_1f0._0_8_ == 0) && (*(longlong *)&(this->m_localUserRequestMap).field_0x8 != 0)) {
     if ((longlong *)local_1f0._8_8_ != (longlong *)0x0) {
@@ -2979,7 +2978,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_subscri
               *)&local_1c0,0x10,&local_1f8);
     local_1a8 = 7;
     local_1a0 = 8;
-    pmVar7 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+    pmVar7 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
     local_1e0 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                  )pmVar7;
     iVar6 = _Mtx_lock(pmVar7);
@@ -2995,35 +2994,35 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_subscri
       std::_Throw_C_error(iVar6);
     }
     p_Var5 = local_1d0._Mypair._Myval2._Myhead;
-    _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-               *)local_1d0._Mypair._Myval2._Myhead;
+    _Var8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+              *)local_1d0._Mypair._Myval2._Myhead;
     local_1e0 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                  )local_1d0._Mypair._Myval2._Myhead;
-    while (local_1f8 = _Var10,
-          _Var10 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                     )p_Var5) {
-      if (*(longlong *)((longlong)_Var10 + 0x50) == 0) {
-        _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                   *)_Var10;
+    while (local_1f8 = _Var8,
+          _Var8 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                    )p_Var5) {
+      if (*(longlong *)((longlong)_Var8 + 0x50) == 0) {
+        _Var8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                  *)_Var8;
       }
       else {
-        (**(code **)(**(longlong **)((longlong)_Var10 + 0x50) + 0x10))();
-        _Var10 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                   *)_Var10;
+        (**(code **)(**(longlong **)((longlong)_Var8 + 0x50) + 0x10))();
+        _Var8 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                  *)_Var8;
       }
     }
     if (local_1c0 != (void *)0x0) {
-      uVar9 = local_1b8._8_8_ - (longlong)local_1c0 & 0xfffffffffffffff8;
-      pvVar8 = local_1c0;
-      if (0xfff < uVar9) {
-        uVar9 = uVar9 + 0x27;
-        pvVar8 = *(void **)((longlong)local_1c0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_1c0 + (-8 - (longlong)pvVar8))) {
+      size = local_1b8._8_8_ - (longlong)local_1c0 & 0xfffffffffffffff8;
+      ptr = local_1c0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_1c0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_1c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(ptr,size);
       local_1c0 = (void *)0x0;
       local_1b8 = (undefined1  [16])0x0;
     }
@@ -3045,7 +3044,7 @@ undefined *
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -3063,14 +3062,14 @@ undefined *
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0xa0),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0xd0),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0xa0),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x80));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0xd0),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0xa0),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x80));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0xd0));
   }
   return &DAT_143245c1d;
@@ -3081,7 +3080,7 @@ undefined *
 
 int __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::add_rta_resync_handler
-          (multiplayer_local_user_manager *this,function<void___cdecl(void)> *param_1)
+          (multiplayer_local_user_manager *this,function<void___cdecl(void)> *handler)
 
 {
   function<void___cdecl(void)> *pfVar1;
@@ -3094,40 +3093,40 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::add_rta_re
   function<void___cdecl(void)> *local_res10;
   mutex *local_res18;
   
-  local_res10 = param_1;
-  pmVar3 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  local_res10 = handler;
+  pmVar3 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   local_res18 = pmVar3;
   iVar2 = _Mtx_lock(pmVar3);
   if (iVar2 != 0) {
     std::_Throw_C_error(iVar2);
   }
   uVar6 = 0xffffffff;
-  if (*(longlong *)&param_1->field_0x38 != 0) {
+  if (*(longlong *)&handler->field_0x38 != 0) {
     uVar6 = this->m_rtaResyncEventHandlerCounter + 1;
     this->m_rtaResyncEventHandlerCounter = uVar6;
     local_res8[0] = uVar6;
     pfVar4 = std::
              unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
              ::operator[](&this->m_rtaResyncEventHandler,local_res8);
-    if (pfVar4 != param_1) {
+    if (pfVar4 != handler) {
       pfVar1 = *(function<void___cdecl(void)> **)&pfVar4->field_0x38;
       if (pfVar1 != (function<void___cdecl(void)> *)0x0) {
         (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar1 != pfVar4);
         *(undefined8 *)&pfVar4->field_0x38 = 0;
       }
-      pfVar1 = *(function<void___cdecl(void)> **)&param_1->field_0x38;
+      pfVar1 = *(function<void___cdecl(void)> **)&handler->field_0x38;
       if (pfVar1 != (function<void___cdecl(void)> *)0x0) {
-        if (pfVar1 == param_1) {
+        if (pfVar1 == handler) {
           uVar5 = (**(code **)(*(longlong *)pfVar1 + 8))(pfVar1,pfVar4);
           *(undefined8 *)&pfVar4->field_0x38 = uVar5;
-          pfVar4 = *(function<void___cdecl(void)> **)&param_1->field_0x38;
+          pfVar4 = *(function<void___cdecl(void)> **)&handler->field_0x38;
           if (pfVar4 == (function<void___cdecl(void)> *)0x0) goto LAB_1432440bf;
-          (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != param_1);
+          (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != handler);
         }
         else {
           *(function<void___cdecl(void)> **)&pfVar4->field_0x38 = pfVar1;
         }
-        *(undefined8 *)&param_1->field_0x38 = 0;
+        *(undefined8 *)&handler->field_0x38 = 0;
       }
     }
   }
@@ -3136,10 +3135,10 @@ LAB_1432440bf:
   if (iVar2 != 0) {
     std::_Throw_C_error(iVar2);
   }
-  pfVar4 = *(function<void___cdecl(void)> **)&param_1->field_0x38;
+  pfVar4 = *(function<void___cdecl(void)> **)&handler->field_0x38;
   if (pfVar4 != (function<void___cdecl(void)> *)0x0) {
-    (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != param_1);
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != handler);
+    *(undefined8 *)&handler->field_0x38 = 0;
   }
   return uVar6;
 }
@@ -3149,19 +3148,19 @@ LAB_1432440bf:
 
 void __thiscall
 xbox::services::multiplayer::manager::multiplayer_local_user_manager::remove_rta_resync_handler
-          (multiplayer_local_user_manager *this,int param_1)
+          (multiplayer_local_user_manager *this,int context)
 
 {
   int iVar1;
   mutex *pmVar2;
   uint local_res10 [2];
   
-  pmVar2 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  pmVar2 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   iVar1 = _Mtx_lock(pmVar2);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
   }
-  local_res10[0] = param_1;
+  local_res10[0] = context;
   std::
   _Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
   ::erase((_Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
@@ -3180,21 +3179,21 @@ function<void___cdecl(void)> * __thiscall
 std::
 unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
 ::operator[](unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_int>,std::equal_to<unsigned_int>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
-             *this,uint *param_1)
+             *this,uint *_Keyval)
 
 {
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   _Var1;
   longlong lVar2;
+  _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *_Next;
+  _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *_Prev;
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var3;
-  _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var4;
-  _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var5;
+  _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+  _Var4;
+  function<void___cdecl(void)> *extraout_RAX;
+  ulonglong uVar5;
   _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   _Var6;
-  function<void___cdecl(void)> *extraout_RAX;
-  ulonglong uVar7;
-  _List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-  _Var8;
   tuple<> local_res8 [8];
   tuple<unsigned_int_const_&> local_res18 [2];
   pair<std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>,bool>
@@ -3202,46 +3201,46 @@ unordered_map<unsigned_int,std::function<void___cdecl(void)>,std::hash<unsigned_
   
   _Var1 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
             *)&this->field_0x8;
-  uVar7 = *(ulonglong *)&this->field_0x30 &
-          (((((ulonglong)(byte)*param_1 ^ 0xcbf29ce484222325) * 0x100000001b3 ^
-            (ulonglong)*(byte *)((longlong)param_1 + 1)) * 0x100000001b3 ^
-           (ulonglong)*(byte *)((longlong)param_1 + 2)) * 0x100000001b3 ^
-          (ulonglong)*(byte *)((longlong)param_1 + 3)) * 0x100000001b3;
+  uVar5 = *(ulonglong *)&this->field_0x30 &
+          (((((ulonglong)(byte)*_Keyval ^ 0xcbf29ce484222325) * 0x100000001b3 ^
+            (ulonglong)*(byte *)((longlong)_Keyval + 1)) * 0x100000001b3 ^
+           (ulonglong)*(byte *)((longlong)_Keyval + 2)) * 0x100000001b3 ^
+          (ulonglong)*(byte *)((longlong)_Keyval + 3)) * 0x100000001b3;
   lVar2 = *(longlong *)&this->field_0x18;
-  _Var6 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-            *)(lVar2 + uVar7 * 0x10);
+  _Var4 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+            *)(lVar2 + uVar5 * 0x10);
   while( true ) {
-    _Var8 = _Var1;
+    _Var6 = _Var1;
     if (*(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-          *)(lVar2 + uVar7 * 0x10) != _Var1) {
-      _Var8 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                 **)(lVar2 + 8 + uVar7 * 0x10);
+          *)(lVar2 + uVar5 * 0x10) != _Var1) {
+      _Var6 = **(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                 **)(lVar2 + 8 + uVar5 * 0x10);
     }
-    if (_Var6 == _Var8) goto LAB_143241e83;
-    if (*(uint *)((longlong)_Var6 + 0x10) == *param_1) break;
-    _Var6 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-              *)_Var6;
+    if (_Var4 == _Var6) goto LAB_143241e83;
+    if (*(uint *)((longlong)_Var4 + 0x10) == *_Keyval) break;
+    _Var4 = *(_List_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+              *)_Var4;
   }
-  if (_Var6 == _Var1) {
+  if (_Var4 == _Var1) {
 LAB_143241e83:
-    p_Var3 = *(_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
-               **)_Var1;
-    p_Var4 = p_Var3->_Prev;
+    _Next = *(_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
+              **)_Var1;
+    _Prev = _Next->_Prev;
     local_res18[0]._Myfirst._Val =
-         (_Tuple_val<unsigned_int_const_&>)(_Tuple_val<unsigned_int_const_&>)param_1;
-    p_Var5 = _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
+         (_Tuple_val<unsigned_int_const_&>)(_Tuple_val<unsigned_int_const_&>)_Keyval;
+    p_Var3 = _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
              ::
              _Buynode<std::piecewise_construct_t_const_&,std::tuple<unsigned_int_const_&>,std::tuple<>_>
                        ((_List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>
-                         *)&this->field_0x8,p_Var3,p_Var4,&std::piecewise_construct,local_res18,
+                         *)&this->field_0x8,_Next,_Prev,&std::piecewise_construct,local_res18,
                         local_res8);
     if (*(longlong *)&this->field_0x10 == 0x2e8ba2e8ba2e8b9) {
       _Xlength_error("list<T> too long");
       return extraout_RAX;
     }
     *(longlong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + 1;
-    p_Var3->_Prev = p_Var5;
-    p_Var4->_Next = p_Var5;
+    _Next->_Prev = p_Var3;
+    _Prev->_Next = p_Var3;
     _Hash<std::_Umap_traits<unsigned_int,std::function<void___cdecl(void)>,std::_Uhash_compare<unsigned_int,std::hash<unsigned_int>,std::equal_to<unsigned_int>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>,0>_>
     ::
     _Insert<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_&,std::_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>_>
@@ -3253,9 +3252,9 @@ LAB_143241e83:
                    **)&this->field_0x8 + 0x10),
                **(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                   **)&this->field_0x8);
-    _Var6 = local_28.first;
+    _Var4 = local_28.first;
   }
-  return (function<void___cdecl(void)> *)((longlong)_Var6 + 0x18);
+  return (function<void___cdecl(void)> *)((longlong)_Var4 + 0x18);
 }
 
 
@@ -3272,10 +3271,10 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_resync_
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var1;
   int iVar2;
   mutex *pmVar3;
-  void *pvVar4;
-  ulong64 uVar5;
+  void *ptr;
+  ulong64 size;
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-  _Var6;
+  _Var4;
   undefined1 auStack_208 [32];
   _List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
   local_1e8;
@@ -3320,7 +3319,7 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_resync_
             *)&local_1c0,0x10,&local_1e8);
   local_1a8 = 7;
   local_1a0 = 8;
-  pmVar3 = system::xbox_live_mutex::get(&this->m_subscriptionLock);
+  pmVar3 = services::system::xbox_live_mutex::get(&this->m_subscriptionLock);
   local_1e0 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                )pmVar3;
   iVar2 = _Mtx_lock(pmVar3);
@@ -3336,35 +3335,35 @@ xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_resync_
     std::_Throw_C_error(iVar2);
   }
   p_Var1 = local_1d0._Mypair._Myval2._Myhead;
-  _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+  _Var4 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
             *)local_1d0._Mypair._Myval2._Myhead;
   local_1e0 = (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                )local_1d0._Mypair._Myval2._Myhead;
-  while (local_1e8 = _Var6,
-        _Var6 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+  while (local_1e8 = _Var4,
+        _Var4 != (_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                   )p_Var1) {
-    if (*(longlong *)((longlong)_Var6 + 0x50) == 0) {
-      _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                *)_Var6;
+    if (*(longlong *)((longlong)_Var4 + 0x50) == 0) {
+      _Var4 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                *)_Var4;
     }
     else {
-      (**(code **)(**(longlong **)((longlong)_Var6 + 0x50) + 0x10))();
-      _Var6 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
-                *)_Var6;
+      (**(code **)(**(longlong **)((longlong)_Var4 + 0x50) + 0x10))();
+      _Var4 = *(_List_unchecked_iterator<std::_List_val<std::_List_simple_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
+                *)_Var4;
     }
   }
   if (local_1c0 != (void *)0x0) {
-    uVar5 = local_1b8._8_8_ - (longlong)local_1c0 & 0xfffffffffffffff8;
-    pvVar4 = local_1c0;
-    if (0xfff < uVar5) {
-      uVar5 = uVar5 + 0x27;
-      pvVar4 = *(void **)((longlong)local_1c0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_1c0 + (-8 - (longlong)pvVar4))) {
+    size = local_1b8._8_8_ - (longlong)local_1c0 & 0xfffffffffffffff8;
+    ptr = local_1c0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_1c0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_1c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar5);
+    ::operator_delete(ptr,size);
     local_1c0 = (void *)0x0;
     local_1b8 = (undefined1  [16])0x0;
   }
@@ -3385,7 +3384,7 @@ __l1::catch_15(undefined8 param_1,longlong param_2)
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -3403,14 +3402,14 @@ __l1::catch_15(undefined8 param_1,longlong param_2)
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0x90),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0xd0),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x90),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x70));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0xd0),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x90),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x70));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0xd0));
   }
   return &DAT_14324556b;
@@ -3422,7 +3421,7 @@ __l1::catch_15(undefined8 param_1,longlong param_2)
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -3448,14 +3447,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -3533,9 +3532,9 @@ _Default_allocator_traits<std::allocator<std::_Tree_node<std::pair<std::basic_st
 ::
 destroy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>
           (allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
-           *param_1,
+           *__formal,
           pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-          *param_2)
+          *_Ptr)
 
 {
   longlong *plVar1;
@@ -3544,10 +3543,10 @@ destroy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::alloc
   longlong *plVar4;
   void *pvVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
-  plVar4 = *(longlong **)&(param_2->second).field_0x8;
+  plVar4 = *(longlong **)&(_Ptr->second).field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -3566,25 +3565,25 @@ destroy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::alloc
       }
     }
   }
-  uVar8 = *(ulonglong *)&(param_2->first).field_0x18;
-  if (7 < uVar8) {
-    pvVar5 = *(void **)&param_2->first;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar5;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar5 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar7))) {
+  uVar7 = *(ulonglong *)&(_Ptr->first).field_0x18;
+  if (7 < uVar7) {
+    pvVar5 = *(void **)&_Ptr->first;
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar5;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
-  *(undefined8 *)&(param_2->first).field_0x18 = 7;
-  *(undefined8 *)&(param_2->first).field_0x10 = 0;
-  *(undefined2 *)&param_2->first = 0;
+  *(undefined8 *)&(_Ptr->first).field_0x18 = 7;
+  *(undefined8 *)&(_Ptr->first).field_0x10 = 0;
+  *(undefined2 *)&_Ptr->first = 0;
   return;
 }
 
@@ -3676,10 +3675,10 @@ std::
 _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
 ::_Freenode0(_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
              *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                   *param_1)
+                   *_Pnode)
 
 {
-  ::operator_delete(param_1,0x50);
+  ::operator_delete(_Pnode,0x50);
   return;
 }
 
@@ -3694,7 +3693,7 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
            *this,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                 *param_1)
+                 *<_Val_0>)
 
 {
   int *piVar1;
@@ -3707,18 +3706,18 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
   p_Var3->_Isnil = '\0';
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var3->_Myval).first,&param_1->first);
+            (&(p_Var3->_Myval).first,&<_Val_0>->first);
   *(undefined8 *)&(p_Var3->_Myval).second = 0;
   *(undefined8 *)&(p_Var3->_Myval).second.field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->second).field_0x8;
+  lVar2 = *(longlong *)&(<_Val_0>->second).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&(p_Var3->_Myval).second = *(undefined8 *)&param_1->second;
-  *(undefined8 *)&(p_Var3->_Myval).second.field_0x8 = *(undefined8 *)&(param_1->second).field_0x8;
+  *(undefined8 *)&(p_Var3->_Myval).second = *(undefined8 *)&<_Val_0>->second;
+  *(undefined8 *)&(p_Var3->_Myval).second.field_0x8 = *(undefined8 *)&(<_Val_0>->second).field_0x8;
   return p_Var3;
 }
 
@@ -3733,7 +3732,7 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
            *this,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                 *param_1)
+                 *<_Val_0>)
 
 {
   undefined8 uVar1;
@@ -3747,22 +3746,22 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
   p_Var4->_Isnil = '\0';
   *(undefined8 *)&(p_Var4->_Myval).first.field_0x10 = 0;
   *(undefined8 *)&(p_Var4->_Myval).first.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->first).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->first).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->first).field_0x18;
-  *(undefined8 *)&(p_Var4->_Myval).first = *(undefined8 *)&param_1->first;
+  uVar1 = *(undefined8 *)&(<_Val_0>->first).field_0x8;
+  uVar2 = *(undefined8 *)&(<_Val_0>->first).field_0x10;
+  uVar3 = *(undefined8 *)&(<_Val_0>->first).field_0x18;
+  *(undefined8 *)&(p_Var4->_Myval).first = *(undefined8 *)&<_Val_0>->first;
   *(undefined8 *)&(p_Var4->_Myval).first.field_0x8 = uVar1;
   *(undefined8 *)&(p_Var4->_Myval).first.field_0x10 = uVar2;
   *(undefined8 *)&(p_Var4->_Myval).first.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->first).field_0x10 = 0;
-  *(undefined8 *)&(param_1->first).field_0x18 = 7;
-  *(undefined2 *)&param_1->first = 0;
+  *(undefined8 *)&(<_Val_0>->first).field_0x10 = 0;
+  *(undefined8 *)&(<_Val_0>->first).field_0x18 = 7;
+  *(undefined2 *)&<_Val_0>->first = 0;
   *(undefined8 *)&(p_Var4->_Myval).second = 0;
   *(undefined8 *)&(p_Var4->_Myval).second.field_0x8 = 0;
-  *(undefined8 *)&(p_Var4->_Myval).second = *(undefined8 *)&param_1->second;
-  *(undefined8 *)&(p_Var4->_Myval).second.field_0x8 = *(undefined8 *)&(param_1->second).field_0x8;
-  *(undefined8 *)&param_1->second = 0;
-  *(undefined8 *)&(param_1->second).field_0x8 = 0;
+  *(undefined8 *)&(p_Var4->_Myval).second = *(undefined8 *)&<_Val_0>->second;
+  *(undefined8 *)&(p_Var4->_Myval).second.field_0x8 = *(undefined8 *)&(<_Val_0>->second).field_0x8;
+  *(undefined8 *)&<_Val_0>->second = 0;
+  *(undefined8 *)&(<_Val_0>->second).field_0x8 = 0;
   return p_Var4;
 }
 
@@ -3814,25 +3813,25 @@ std::
 allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
 ::deallocate(allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
              *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x50;
-  p_Var1 = param_1;
-  if (0xfff < uVar2) {
-    p_Var1 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-               **)&param_1[-1]._Myval.second.field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)p_Var1))) {
+  size = _Count * 0x50;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+            **)&_Ptr[-1]._Myval.second.field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(p_Var1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -3842,8 +3841,8 @@ allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<w
 void __cdecl
 std::
 _Enable_shared_from_this1<xbox::services::multiplayer::manager::multiplayer_local_user,xbox::services::multiplayer::manager::multiplayer_local_user>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *param_1,
-          multiplayer_local_user *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *__formal,
+          multiplayer_local_user *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3855,8 +3854,8 @@ _Enable_shared_from_this1<xbox::services::multiplayer::manager::multiplayer_loca
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::multiplayer::manager::multiplayer_local_user,xbox::services::multiplayer::manager::multiplayer_local_user>
-          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *param_1,
-          multiplayer_local_user *param_2)
+          (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *_This,
+          multiplayer_local_user *_Ptr)
 
 {
   return;
@@ -3873,9 +3872,9 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_><std::allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>_>
           (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
            *this,_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-                 *param_1,
+                 *_Right,
           allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
-          *param_2)
+          *_Al)
 
 {
   char cVar1;
@@ -3885,24 +3884,24 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
   longlong lVar5;
   longlong *plVar6;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var7;
+  *_Wherenode;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var8;
+  *p_Var7;
   _Copy_tag local_res8;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
-  p_Var7 = _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-           ::_Buyheadnode((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-                           *)this);
+  _Wherenode = _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
+               ::_Buyheadnode((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
+                               *)this);
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-    **)this = p_Var7;
+    **)this = _Wherenode;
   local_res8 = SUB81(this,0);
-  p_Var8 = _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
+  p_Var7 = _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
                      (this,*(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                             **)(*(longlong *)param_1 + 8),p_Var7,local_res8);
-  p_Var7->_Parent = p_Var8;
-  *(undefined8 *)&this->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+                             **)(*(longlong *)_Right + 8),_Wherenode,local_res8);
+  _Wherenode->_Parent = p_Var7;
+  *(undefined8 *)&this->field_0x8 = *(undefined8 *)&_Right->field_0x8;
   plVar2 = *(longlong **)this;
   plVar3 = (longlong *)plVar2[1];
   if (*(char *)((longlong)plVar3 + 0x19) == '\0') {
@@ -3957,17 +3956,17 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
 ::_Copy(_Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -3975,9 +3974,9 @@ _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::service
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  return _Where;
 }
 
 
@@ -3985,15 +3984,15 @@ _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::service
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).localUser.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -4001,9 +4000,9 @@ std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).localUser;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).localUser.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).localUser;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).localUser.field_0x8;
+  return _Where;
 }
 
 
@@ -4013,31 +4012,31 @@ _Func_base<void,xbox::services::real_time_activity::real_time_activity_connectio
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::services::real_time_activity::real_time_activity_connection_state>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,xbox::services::real_time_activity::real_time_activity_connection_state>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)((longlong)this + 0x10) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)((longlong)this + 0x10) + 0xc);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)((longlong)this + 0x10);
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)((longlong)this + 0x10);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)param_1 + 0x18),
+             ((longlong)_Where + 0x18),
              (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              ((longlong)this + 0x18));
-  return param_1;
+  return _Where;
 }
 
 
@@ -4045,15 +4044,15 @@ _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::se
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -4061,13 +4060,13 @@ std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)param_1 + 0x18),&(this->_Callee).xboxUserId);
-  return param_1;
+             ((longlong)_Where + 0x18),&(this->_Callee).xboxUserId);
+  return _Where;
 }
 
 
@@ -4075,15 +4074,15 @@ std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -4091,9 +4090,9 @@ std::_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  return _Where;
 }
 
 
@@ -4104,19 +4103,19 @@ __thiscall
 std::
 _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
 ::_Move(_Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -4124,15 +4123,15 @@ _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::service
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   lVar2 = *(longlong *)&(this->_Callee).localUser.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -4140,9 +4139,9 @@ std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Move
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).localUser;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).localUser.field_0x8;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).localUser;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).localUser.field_0x8;
+  return _Where;
 }
 
 
@@ -4152,35 +4151,35 @@ _Func_base<void,xbox::services::real_time_activity::real_time_activity_connectio
 __thiscall
 std::
 _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::services::real_time_activity::real_time_activity_connection_state>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,xbox::services::real_time_activity::real_time_activity_connection_state>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)((longlong)this + 0x10);
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)((longlong)this + 0x10);
   *(undefined8 *)((longlong)this + 8) = 0;
   *(undefined8 *)((longlong)this + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x28) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x30) = 0;
+  *(undefined8 *)((longlong)_Where + 0x28) = 0;
+  *(undefined8 *)((longlong)_Where + 0x30) = 0;
   uVar1 = *(undefined8 *)((longlong)this + 0x20);
   uVar2 = *(undefined8 *)((longlong)this + 0x28);
   uVar3 = *(undefined8 *)((longlong)this + 0x30);
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)((longlong)this + 0x18);
-  *(undefined8 *)((longlong)param_1 + 0x20) = uVar1;
-  *(undefined8 *)((longlong)param_1 + 0x28) = uVar2;
-  *(undefined8 *)((longlong)param_1 + 0x30) = uVar3;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)((longlong)this + 0x18);
+  *(undefined8 *)((longlong)_Where + 0x20) = uVar1;
+  *(undefined8 *)((longlong)_Where + 0x28) = uVar2;
+  *(undefined8 *)((longlong)_Where + 0x30) = uVar3;
   *(undefined8 *)((longlong)this + 0x28) = 0;
   *(undefined8 *)((longlong)this + 0x30) = 7;
   *(undefined2 *)((longlong)this + 0x18) = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -4188,33 +4187,33 @@ _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::se
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void> *this,void *_Where)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  *(undefined8 *)((longlong)param_1 + 0x28) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x30) = 0;
+  *(undefined8 *)((longlong)_Where + 0x28) = 0;
+  *(undefined8 *)((longlong)_Where + 0x30) = 0;
   uVar1 = *(undefined8 *)&(this->_Callee).xboxUserId.field_0x8;
   uVar2 = *(undefined8 *)&(this->_Callee).xboxUserId.field_0x10;
   uVar3 = *(undefined8 *)&(this->_Callee).xboxUserId.field_0x18;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee).xboxUserId;
-  *(undefined8 *)((longlong)param_1 + 0x20) = uVar1;
-  *(undefined8 *)((longlong)param_1 + 0x28) = uVar2;
-  *(undefined8 *)((longlong)param_1 + 0x30) = uVar3;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee).xboxUserId;
+  *(undefined8 *)((longlong)_Where + 0x20) = uVar1;
+  *(undefined8 *)((longlong)_Where + 0x28) = uVar2;
+  *(undefined8 *)((longlong)_Where + 0x30) = uVar3;
   *(undefined8 *)&(this->_Callee).xboxUserId.field_0x10 = 0;
   *(undefined8 *)&(this->_Callee).xboxUserId.field_0x18 = 7;
   *(undefined2 *)&(this->_Callee).xboxUserId = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -4222,17 +4221,17 @@ std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&(this->_Callee).thisWeakPtr;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8;
   *(undefined8 *)&(this->_Callee).thisWeakPtr = 0;
   *(undefined8 *)&(this->_Callee).thisWeakPtr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -4358,7 +4357,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   int *piVar1;
@@ -4376,7 +4375,7 @@ _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::service
       (**(code **)(*plVar3 + 8))();
     }
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -4387,7 +4386,7 @@ _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::service
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -4415,7 +4414,7 @@ std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -4428,12 +4427,12 @@ std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Delet
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::services::real_time_activity::real_time_activity_connection_state>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
   <lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>::~<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>
             ((<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4> *)((longlong)this + 8));
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x38);
   }
   return;
@@ -4444,12 +4443,12 @@ _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::se
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void> *this,bool _Dealloc)
 
 {
   <lambda_a18c9388f714eb3bd9606871d37245f0>::~<lambda_a18c9388f714eb3bd9606871d37245f0>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x38);
   }
   return;
@@ -4460,7 +4459,7 @@ std::_Func_impl_no_alloc<<lambda_a18c9388f714eb3bd9606871d37245f0>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void> *this,bool _Dealloc)
 
 {
   int *piVar1;
@@ -4478,7 +4477,7 @@ std::_Func_impl_no_alloc<<lambda_f8be6c8a1c17703869cb521dc703f09e>,void>::_Delet
       (**(code **)(*plVar3 + 8))();
     }
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
   }
   return;
@@ -4493,7 +4492,7 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
 ::erase(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
         *this,_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-              param_1)
+              _Where)
 
 {
   char cVar1;
@@ -4502,25 +4501,25 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
   _Var3;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var4;
+  *ptr;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var5;
+  _Var4;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
   in_R8;
   
-  _Var5 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+  _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
             *)((longlong)in_R8 + 0x10);
-  if (*(char *)((longlong)_Var5 + 0x19) == '\0') {
+  if (*(char *)((longlong)_Var4 + 0x19) == '\0') {
     cVar1 = *(char *)((longlong)
                       *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                        *)_Var5 + 0x19);
+                        *)_Var4 + 0x19);
     _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-              *)_Var5;
+              *)_Var4;
     while (cVar1 == '\0') {
       cVar1 = *(char *)((longlong)
                         *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
                           *)_Var2 + 0x19);
-      _Var5 = _Var2;
+      _Var4 = _Var2;
       _Var2 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
                 *)_Var2;
     }
@@ -4532,30 +4531,30 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
     _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
               *)((longlong)in_R8 + 8);
     _Var2 = in_R8;
-    while ((_Var5 = _Var3, cVar1 == '\0' &&
+    while ((_Var4 = _Var3, cVar1 == '\0' &&
            (_Var2 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                       *)((longlong)_Var5 + 0x10)))) {
+                       *)((longlong)_Var4 + 0x10)))) {
       cVar1 = *(char *)((longlong)
                         *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                          *)((longlong)_Var5 + 8) + 0x19);
+                          *)((longlong)_Var4 + 8) + 0x19);
       _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                *)((longlong)_Var5 + 8);
-      _Var2 = _Var5;
+                *)((longlong)_Var4 + 8);
+      _Var2 = _Var4;
     }
   }
-  p_Var4 = _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>
-           ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>
-                       *)this,in_R8);
+  ptr = _Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>
+        ::_Extract((_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>
+                    *)this,in_R8);
   _Default_allocator_traits<std::allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>_>
   ::
   destroy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>
             ((allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
-              *)this,&p_Var4->_Myval);
-  ::operator_delete(p_Var4,0x50);
+              *)this,&ptr->_Myval);
+  ::operator_delete(ptr,0x50);
   *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-    *)param_1 = _Var5;
+    *)_Where = _Var4;
   return (_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-          )param_1;
+          )_Where;
 }
 
 
@@ -4564,7 +4563,7 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 shared_ptr<xbox::services::xbox_live_context_impl> * __thiscall
 std::shared_ptr<xbox::services::xbox_live_context_impl>::operator=
           (shared_ptr<xbox::services::xbox_live_context_impl> *this,
-          shared_ptr<xbox::services::xbox_live_context_impl> *param_1)
+          shared_ptr<xbox::services::xbox_live_context_impl> *_Right)
 
 {
   longlong *plVar1;
@@ -4575,10 +4574,10 @@ std::shared_ptr<xbox::services::xbox_live_context_impl>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -4736,15 +4735,15 @@ std::
 _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
 ::_Destroy_if_node(_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
                    *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                         *param_1)
+                         *_Newnode)
 
 {
   _Default_allocator_traits<std::allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>_>
   ::
   destroy<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>
             ((allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
-              *)this,&param_1->_Myval);
-  ::operator_delete(param_1,0x50);
+              *)this,&_Newnode->_Myval);
+  ::operator_delete(_Newnode,0x50);
   return;
 }
 
@@ -4771,118 +4770,118 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std
   ulonglong uVar4;
   ulonglong uVar5;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var6;
-  bool bVar7;
+  _Val;
+  bool bVar6;
   pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-  *ppVar8;
-  shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *psVar9;
+  *ppVar7;
+  shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *psVar8;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var10;
-  ulonglong uVar11;
-  uint uVar12;
+  _Var9;
+  ulonglong uVar10;
+  uint uVar11;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var13;
+  _Var12;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var14;
+  *_Wherenode;
   undefined7 in_register_00000081;
-  ulonglong uVar15;
-  longlong lVar16;
+  ulonglong uVar13;
+  longlong lVar14;
   _Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-  _Var17;
+  _Var15;
   
-  uVar15 = CONCAT71(in_register_00000081,param_1);
-  _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-             *)this;
-  p_Var14 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-             *)0x1;
+  uVar13 = CONCAT71(in_register_00000081,param_1);
+  _Var9 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+            *)this;
+  _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                *)0x1;
   cVar1 = *(undefined1 *)
            ((longlong)
             *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-              *)((longlong)_Var10 + 8) + 0x19);
-  _Var6 = _Var10;
-  _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-             *)((longlong)_Var10 + 8);
+              *)((longlong)_Var9 + 8) + 0x19);
+  _Val = _Var9;
+  _Var12 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+             *)((longlong)_Var9 + 8);
   do {
     if (cVar1 != '\0') {
-      _Var13 = _Var6;
-      if ((char)p_Var14 != '\0') {
-        if (_Var6 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                       *)_Var10) {
-          _Var10 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_*>
-                             (this,true,
-                              (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                               *)CONCAT71((int7)(uVar15 >> 8),1),
-                              (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                               *)_Var6,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                                        *)param_2);
+      _Var12 = _Val;
+      if ((char)_Wherenode != '\0') {
+        if (_Val == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                      *)_Var9) {
+          _Var9 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_*>
+                            (this,true,
+                             (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                              *)CONCAT71((int7)(uVar13 >> 8),1),
+                             (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                              *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                                      *)param_2);
           __return_storage_ptr__->first =
                *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                 *)_Var10;
+                 *)_Var9;
           __return_storage_ptr__->second = true;
           return __return_storage_ptr__;
         }
-        if (*(undefined1 *)((longlong)_Var6 + 0x19) == '\0') {
-          _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                     *)_Var6;
-          if (*(undefined1 *)((longlong)_Var13 + 0x19) == '\0') {
+        if (*(undefined1 *)((longlong)_Val + 0x19) == '\0') {
+          _Var12 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                     *)_Val;
+          if (*(undefined1 *)((longlong)_Var12 + 0x19) == '\0') {
             cVar1 = *(undefined1 *)
                      ((longlong)
                       *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                        *)((longlong)_Var13 + 0x10) + 0x19);
-            _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                       *)((longlong)_Var13 + 0x10);
+                        *)((longlong)_Var12 + 0x10) + 0x19);
+            _Var9 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                      *)((longlong)_Var12 + 0x10);
             while (cVar1 == '\0') {
               cVar1 = *(undefined1 *)
                        ((longlong)
                         *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                          *)((longlong)_Var10 + 0x10) + 0x19);
-              _Var13 = _Var10;
-              _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                         *)((longlong)_Var10 + 0x10);
+                          *)((longlong)_Var9 + 0x10) + 0x19);
+              _Var12 = _Var9;
+              _Var9 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                        *)((longlong)_Var9 + 0x10);
             }
           }
           else {
             cVar1 = *(undefined1 *)
                      ((longlong)
                       *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                        *)((longlong)_Var6 + 8) + 0x19);
-            _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                       *)((longlong)_Var6 + 8);
-            _Var13 = _Var6;
-            while ((_Var17 = _Var10, cVar1 == '\0' &&
-                   (_Var13 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                                *)_Var17))) {
+                        *)((longlong)_Val + 8) + 0x19);
+            _Var9 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                      *)((longlong)_Val + 8);
+            _Var12 = _Val;
+            while ((_Var15 = _Var9, cVar1 == '\0' &&
+                   (_Var12 == *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                                *)_Var15))) {
               cVar1 = *(undefined1 *)
                        ((longlong)
                         *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                          *)((longlong)_Var17 + 8) + 0x19);
-              _Var10 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                         *)((longlong)_Var17 + 8);
-              _Var13 = _Var17;
+                          *)((longlong)_Var15 + 8) + 0x19);
+              _Var9 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                        *)((longlong)_Var15 + 8);
+              _Var12 = _Var15;
             }
-            if (*(undefined1 *)((longlong)_Var13 + 0x19) == '\0') {
-              _Var13 = _Var17;
+            if (*(undefined1 *)((longlong)_Var12 + 0x19) == '\0') {
+              _Var12 = _Var15;
             }
           }
         }
         else {
-          _Var13 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                     *)((longlong)_Var6 + 0x10);
+          _Var12 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                     *)((longlong)_Val + 0x10);
         }
       }
-      bVar7 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
+      bVar6 = less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
               operator()((less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                           *)this,(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                                  *)((longlong)_Var13 + 0x20),&param_2->first);
-      if (bVar7) {
-        _Var10 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_*>
-                           (this,true,p_Var14,
-                            (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                             *)_Var6,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                                      *)param_2);
+                                  *)((longlong)_Var12 + 0x20),&param_2->first);
+      if (bVar6) {
+        _Var9 = _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_*>
+                          (this,true,_Wherenode,
+                           (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                            *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                                    *)param_2);
         __return_storage_ptr__->first =
              *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-               *)_Var10;
+               *)_Var9;
         __return_storage_ptr__->second = true;
       }
       else {
@@ -4892,118 +4891,118 @@ _Insert_nohint<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std
                   ((allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_>
                     *)this,&param_3->_Myval);
         ::operator_delete(param_3,0x50);
-        __return_storage_ptr__->first = _Var13;
+        __return_storage_ptr__->first = _Var12;
         __return_storage_ptr__->second = false;
       }
       return __return_storage_ptr__;
     }
     if (param_1) {
-      ppVar8 = param_2;
+      ppVar7 = param_2;
       if (7 < *(ulonglong *)&(param_2->first).field_0x18) {
-        ppVar8 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+        ppVar7 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
                    **)&param_2->first;
       }
-      psVar9 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
-               ((longlong)_Var13 + 0x20);
-      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var13 + 0x38)) {
-        psVar9 = *(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> **)
-                  ((longlong)_Var13 + 0x20);
+      psVar8 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
+               ((longlong)_Var12 + 0x20);
+      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var12 + 0x38)) {
+        psVar8 = *(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> **)
+                  ((longlong)_Var12 + 0x20);
       }
       uVar4 = *(ulonglong *)&(param_2->first).field_0x10;
       uVar5 = *(ulonglong *)
                &((pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                  *)((longlong)_Var13 + 0x30))->first;
-      uVar11 = uVar5;
+                  *)((longlong)_Var12 + 0x30))->first;
+      uVar10 = uVar5;
       if (uVar4 < uVar5) {
-        uVar11 = uVar4;
+        uVar10 = uVar4;
       }
-      if (uVar11 != 0) {
-        lVar16 = (longlong)psVar9 - (longlong)ppVar8;
+      if (uVar10 != 0) {
+        lVar14 = (longlong)psVar8 - (longlong)ppVar7;
         do {
-          uVar2 = *(ushort *)(lVar16 + (longlong)ppVar8);
-          uVar3 = *(ushort *)&ppVar8->first;
-          uVar15 = (ulonglong)uVar3;
+          uVar2 = *(ushort *)(lVar14 + (longlong)ppVar7);
+          uVar3 = *(ushort *)&ppVar7->first;
+          uVar13 = (ulonglong)uVar3;
           if (uVar2 != uVar3) {
-            uVar12 = 0;
+            uVar11 = 0;
             if (uVar2 < uVar3) {
-              uVar12 = 0xffffffff;
+              uVar11 = 0xffffffff;
             }
-            p_Var14 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                       *)((ulonglong)(uVar12 >> 0x1f) ^ 1);
+            _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                          *)((ulonglong)(uVar11 >> 0x1f) ^ 1);
             goto LAB_143240f04;
           }
-          ppVar8 = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                    *)&(ppVar8->first).field_0x2;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          ppVar7 = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                    *)&(ppVar7->first).field_0x2;
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
       if (uVar5 < uVar4) {
-        p_Var14 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                   *)0x0;
+        _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                      *)0x0;
       }
       else {
-        p_Var14 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                   *)0x1;
+        _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                      *)0x1;
       }
     }
     else {
-      psVar9 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
-               ((longlong)_Var13 + 0x20);
-      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var13 + 0x38)) {
-        psVar9 = *(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> **)
-                  ((longlong)_Var13 + 0x20);
+      psVar8 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
+               ((longlong)_Var12 + 0x20);
+      if (7 < (ulonglong)*(undefined8 *)((longlong)_Var12 + 0x38)) {
+        psVar8 = *(shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> **)
+                  ((longlong)_Var12 + 0x20);
       }
-      ppVar8 = param_2;
+      ppVar7 = param_2;
       if (7 < *(ulonglong *)&(param_2->first).field_0x18) {
-        ppVar8 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+        ppVar7 = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
                    **)&param_2->first;
       }
       uVar4 = *(ulonglong *)
                &((pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                  *)((longlong)_Var13 + 0x30))->first;
+                  *)((longlong)_Var12 + 0x30))->first;
       uVar5 = *(ulonglong *)&(param_2->first).field_0x10;
-      uVar11 = uVar5;
+      uVar10 = uVar5;
       if (uVar4 < uVar5) {
-        uVar11 = uVar4;
+        uVar10 = uVar4;
       }
-      if (uVar11 != 0) {
-        lVar16 = (longlong)ppVar8 - (longlong)psVar9;
+      if (uVar10 != 0) {
+        lVar14 = (longlong)ppVar7 - (longlong)psVar8;
         do {
-          uVar2 = *(ushort *)((longlong)psVar9 + lVar16);
-          uVar3 = *(ushort *)psVar9;
-          uVar15 = (ulonglong)uVar3;
+          uVar2 = *(ushort *)((longlong)psVar8 + lVar14);
+          uVar3 = *(ushort *)psVar8;
+          uVar13 = (ulonglong)uVar3;
           if (uVar2 != uVar3) {
-            uVar12 = 0;
+            uVar11 = 0;
             if (uVar2 < uVar3) {
-              uVar12 = 0xffffffff;
+              uVar11 = 0xffffffff;
             }
             goto LAB_143240f01;
           }
-          psVar9 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
-                   &psVar9->field_0x2;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          psVar8 = (shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user> *)
+                   &psVar8->field_0x2;
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
-      uVar12 = 0xffffffff;
+      uVar11 = 0xffffffff;
       if (uVar4 <= uVar5) {
-        uVar12 = 0;
+        uVar11 = 0;
       }
 LAB_143240f01:
-      p_Var14 = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                 *)(ulonglong)(uVar12 >> 0x1f);
+      _Wherenode = (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                    *)(ulonglong)(uVar11 >> 0x1f);
     }
 LAB_143240f04:
-    if ((char)p_Var14 == '\0') {
-      _Var17 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                 *)((longlong)_Var13 + 0x10);
+    if ((char)_Wherenode == '\0') {
+      _Var15 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                 *)((longlong)_Var12 + 0x10);
     }
     else {
-      _Var17 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
-                 *)_Var13;
+      _Var15 = *(_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>_>_>
+                 *)_Var12;
     }
-    cVar1 = *(undefined1 *)((longlong)_Var17 + 0x19);
-    _Var6 = _Var13;
-    _Var13 = _Var17;
+    cVar1 = *(undefined1 *)((longlong)_Var15 + 0x19);
+    _Val = _Var12;
+    _Var12 = _Var15;
   } while( true );
 }
 
@@ -5037,12 +5036,12 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 ::
 _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&,std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>_*>
           (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-           *this,bool param_1,
+           *this,bool _Addleft,
           _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-          *param_2,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-                   *param_3,
-          _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-          *param_4)
+          *_Wherenode,
+          pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+          *_Val,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+                *_Node)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
@@ -5068,7 +5067,7 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::al
   *in_stack_00000030;
   
   _Var7._1_7_ = in_register_00000011;
-  _Var7._0_1_ = param_1;
+  _Var7._0_1_ = _Addleft;
   if (0x333333333333331 < *(ulonglong *)&this->field_0x8) {
     _Destroy_if_node(this,in_stack_00000030);
     _Xlength_error("map/set<T> too long");
@@ -5077,10 +5076,9 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::al
   *(ulonglong *)&this->field_0x8 = *(ulonglong *)&this->field_0x8 + 1;
   in_stack_00000030->_Parent =
        (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-        *)param_3;
-  if (param_3 ==
-      *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-        **)this) {
+        *)_Val;
+  if (_Val == *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                **)this) {
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
       **)&((*(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
               **)this)->first).field_0x8 = in_stack_00000030;
@@ -5088,22 +5086,20 @@ _Insert_at<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::al
     lVar3 = *(longlong *)this;
   }
   else {
-    if ((char)param_2 != '\0') {
+    if ((char)_Wherenode != '\0') {
       *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-        **)&param_3->first = in_stack_00000030;
-      if (param_3 ==
-          (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-           *)**(longlong **)this) {
+        **)&_Val->first = in_stack_00000030;
+      if (_Val == (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                   *)**(longlong **)this) {
         **(longlong **)this = (longlong)in_stack_00000030;
       }
       goto LAB_143240adf;
     }
     *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-      **)&(param_3->first).field_0x10 = in_stack_00000030;
+      **)&(_Val->first).field_0x10 = in_stack_00000030;
     lVar3 = *(longlong *)this;
-    if (param_3 !=
-        *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
-          **)(lVar3 + 0x10)) goto LAB_143240adf;
+    if (_Val != *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>
+                  **)(lVar3 + 0x10)) goto LAB_143240adf;
   }
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
     **)(lVar3 + 0x10) = in_stack_00000030;
@@ -5273,39 +5269,40 @@ _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std:
 _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
           (_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
            *this,_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-                 *param_1,
+                 *_Rootnode,
           _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-          *param_2,_Copy_tag param_3)
+          *_Wherenode,_Copy_tag _Movefl)
 
 {
+  _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+  *_Wherenode_00;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
   *p_Var1;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
   *p_Var2;
-  _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
-  *p_Var3;
   
-  p_Var3 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
+  p_Var2 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>,void_*>
              **)this;
-  if (param_1->_Isnil == '\0') {
-    p_Var1 = _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-             ::
-             _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&>
-                       ((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
-                         *)this,&param_1->_Myval);
-    p_Var1->_Parent = param_2;
-    p_Var1->_Color = param_1->_Color;
-    if (p_Var3->_Isnil != '\0') {
-      p_Var3 = p_Var1;
+  if (_Rootnode->_Isnil == '\0') {
+    _Wherenode_00 =
+         _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
+         ::
+         _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_&>
+                   ((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>
+                     *)this,&_Rootnode->_Myval);
+    _Wherenode_00->_Parent = _Wherenode;
+    _Wherenode_00->_Color = _Rootnode->_Color;
+    if (p_Var2->_Isnil != '\0') {
+      p_Var2 = _Wherenode_00;
     }
-    p_Var2 = _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
-                       (this,param_1->_Left,p_Var1,param_3);
-    p_Var1->_Left = p_Var2;
-    p_Var2 = _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
-                       (this,param_1->_Right,p_Var1,param_3);
-    p_Var1->_Right = p_Var2;
+    p_Var1 = _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
+                       (this,_Rootnode->_Left,_Wherenode_00,_Movefl);
+    _Wherenode_00->_Left = p_Var1;
+    p_Var1 = _Copy_nodes<std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_local_user>_>_>,0>_>::_Copy_tag>
+                       (this,_Rootnode->_Right,_Wherenode_00,_Movefl);
+    _Wherenode_00->_Right = p_Var1;
   }
-  return p_Var3;
+  return p_Var2;
 }
 
 
@@ -5434,16 +5431,16 @@ void __thiscall
 Concurrency::task<unsigned_char>::
 _InitialTaskHandle<void,<lambda_5cea72897f8a200d6928cc7a4d958464>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Init(_InitialTaskHandle<void,<lambda_5cea72897f8a200d6928cc7a4d958464>,Concurrency::details::_TypeSelectorNoAsync>
-        *this,_TypeSelectorNoAsync param_1)
+        *this,_TypeSelectorNoAsync __formal)
 
 {
   int *piVar1;
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  uchar uVar5;
+  uchar _Result;
   undefined7 in_register_00000011;
-  longlong *plVar6;
+  longlong *plVar5;
   _TaskEventLogger *this_00;
   undefined **local_108;
   undefined8 local_100;
@@ -5457,38 +5454,38 @@ _InitialTaskHandle<void,<lambda_5cea72897f8a200d6928cc7a4d958464>,Concurrency::d
   
   local_88 = 0xfffffffffffffffe;
   lVar4 = *(longlong *)&(this->_M_function).localUser.field_0x8;
-  plVar6 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar6 = *(longlong **)&(this->_M_function).localUser.field_0x8;
+    plVar5 = *(longlong **)&(this->_M_function).localUser.field_0x8;
   }
   local_100 = *(undefined8 *)&(this->_M_function).localUser;
   local_108 = std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::vftable;
-  if (plVar6 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
   }
-  plStack_f8 = plVar6;
+  plStack_f8 = plVar5;
   local_d0 = &local_108;
-  if (plVar6 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    plVar2 = plVar6 + 1;
+    plVar2 = plVar5 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar6)(plVar6,CONCAT71(in_register_00000011,param_1));
+      (**(code **)*plVar5)(plVar5,CONCAT71(in_register_00000011,__formal));
       LOCK();
-      piVar1 = (int *)((longlong)plVar6 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar6 + 8))(plVar6);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -5518,7 +5515,7 @@ _InitialTaskHandle<void,<lambda_5cea72897f8a200d6928cc7a4d958464>,Concurrency::d
     std::_Xbad_function_call();
     return;
   }
-  uVar5 = (**(code **)(*(longlong *)local_48 + 0x10))();
+  _Result = (**(code **)(*(longlong *)local_48 + 0x10))();
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
   if (local_48 !=
       (_Func_impl_no_alloc<<lambda_052e919cc0e5399df76dff3972c0cac1>,unsigned_char> *)0x0) {
@@ -5529,7 +5526,7 @@ _InitialTaskHandle<void,<lambda_5cea72897f8a200d6928cc7a4d958464>,Concurrency::d
     local_48 = (_Func_impl_no_alloc<<lambda_052e919cc0e5399df76dff3972c0cac1>,unsigned_char> *)0x0;
   }
   Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-            ((_Task_impl<unsigned_char> *)this->_padding_,uVar5);
+            ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
   return;
 }
 
@@ -5538,8 +5535,8 @@ _InitialTaskHandle<void,<lambda_5cea72897f8a200d6928cc7a4d958464>,Concurrency::d
 
 task<void> * __thiscall
 Concurrency::task<void>::task<void><<lambda_5cea72897f8a200d6928cc7a4d958464>_>
-          (task<void> *this,<lambda_5cea72897f8a200d6928cc7a4d958464> *param_1,task_options *param_2
-          )
+          (task<void> *this,<lambda_5cea72897f8a200d6928cc7a4d958464> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -5550,11 +5547,11 @@ Concurrency::task<void>::task<void><<lambda_5cea72897f8a200d6928cc7a4d958464>_>
   longlong *plVar6;
   _TaskProcHandle *p_Var7;
   void *pvVar8;
-  _CancellationTokenState *p_Var9;
-  _TaskCreationCallstack *p_Var10;
-  ulonglong uVar11;
-  _TaskProcHandle *p_Var12;
-  bool bVar13;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar9;
+  _TaskProcHandle *_PTaskHandle;
+  bool bVar10;
   scheduler_ptr local_a8;
   undefined1 local_90 [8];
   undefined1 local_88 [16];
@@ -5562,10 +5559,10 @@ Concurrency::task<void>::task<void><<lambda_5cea72897f8a200d6928cc7a4d958464>_>
   undefined1 local_70 [8];
   vector<void_*,std::allocator<void_*>_> local_68;
   
-  p_Var12 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   *(undefined8 *)&(this->_M_unitTask)._M_Impl = 0;
   *(undefined8 *)&(this->_M_unitTask)._M_Impl.field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -5573,21 +5570,22 @@ Concurrency::task<void>::task<void><<lambda_5cea72897f8a200d6928cc7a4d958464>_>
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var9 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var9 = p_Var5;
+    _Ct = p_Var5;
   }
-  task<unsigned_char>::_CreateImpl(&this->_M_unitTask,p_Var9,&local_a8);
+  task<unsigned_char>::_CreateImpl(&this->_M_unitTask,_Ct,&local_a8);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -5598,46 +5596,47 @@ Concurrency::task<void>::task<void><<lambda_5cea72897f8a200d6928cc7a4d958464>_>
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar13 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar13) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var10 = (_TaskCreationCallstack *)local_90;
+    __that = (_TaskCreationCallstack *)local_90;
   }
   else {
     local_70 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_68,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var10 = (_TaskCreationCallstack *)local_70;
+              (&local_68,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_70;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&(this->_M_unitTask)._M_Impl + 0x140),p_Var10);
-  if ((bVar13) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (local_78 - local_88._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&(this->_M_unitTask)._M_Impl + 0x140),__that);
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (local_78 - local_88._0_8_ >> 3) * 8;
     pvVar8 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
       pvVar8 = *(void **)(local_88._0_8_ + -8);
       if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar13) && ((void *)local_68._0_8_ != (void *)0x0)) {
-    uVar11 = ((longlong)(local_68._16_8_ - local_68._0_8_) >> 3) * 8;
+  if ((!bVar10) && ((void *)local_68._0_8_ != (void *)0x0)) {
+    uVar9 = ((longlong)(local_68._16_8_ - local_68._0_8_) >> 3) * 8;
     pvVar8 = (void *)local_68._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
       pvVar8 = *(void **)(local_68._0_8_ + -8);
       if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&(this->_M_unitTask)._M_Impl + 0xc) = 0;
   *(undefined1 *)(*(longlong *)&(this->_M_unitTask)._M_Impl + 0xd) = 0;
@@ -5666,20 +5665,20 @@ Concurrency::task<void>::task<void><<lambda_5cea72897f8a200d6928cc7a4d958464>_>
               ::vftable;
     p_Var7[3] = (_TaskProcHandle)0x0;
     p_Var7[4] = (_TaskProcHandle)0x0;
-    lVar4 = *(longlong *)&(param_1->localUser).field_0x8;
+    lVar4 = *(longlong *)&(_Param->localUser).field_0x8;
     if (lVar4 != 0) {
       LOCK();
       piVar1 = (int *)(lVar4 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    p_Var7[3] = *(_TaskProcHandle *)&param_1->localUser;
-    p_Var7[4] = *(_TaskProcHandle *)&(param_1->localUser).field_0x8;
-    p_Var12 = p_Var7;
+    p_Var7[3] = *(_TaskProcHandle *)&_Param->localUser;
+    p_Var7[4] = *(_TaskProcHandle *)&(_Param->localUser).field_0x8;
+    _PTaskHandle = p_Var7;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&(this->_M_unitTask)._M_Impl,p_Var12,_NoInline);
-  plVar6 = *(longlong **)&(param_1->localUser).field_0x8;
+            (*(_Task_impl_base **)&(this->_M_unitTask)._M_Impl,_PTaskHandle,_NoInline);
+  plVar6 = *(longlong **)&(_Param->localUser).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -5715,8 +5714,8 @@ Concurrency::create_task<<lambda_5cea72897f8a200d6928cc7a4d958464>_>
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   <lambda_5cea72897f8a200d6928cc7a4d958464> local_50;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
@@ -5729,17 +5728,17 @@ Concurrency::create_task<<lambda_5cea72897f8a200d6928cc7a4d958464>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->localUser).field_0x8;
   local_50.localUser._8_8_ = 0;
@@ -5825,24 +5824,24 @@ void __thiscall
   void *pvVar3;
   longlong *plVar4;
   longlong lVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong uVar6;
   
-  uVar7 = *(ulonglong *)&(this->xboxUserId).field_0x18;
-  if (7 < uVar7) {
+  uVar6 = *(ulonglong *)&(this->xboxUserId).field_0x18;
+  if (7 < uVar6) {
     pvVar3 = *(void **)&this->xboxUserId;
-    lVar5 = uVar7 * 2;
-    uVar7 = lVar5 + 2;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      uVar7 = lVar5 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    lVar5 = uVar6 * 2;
+    uVar6 = lVar5 + 2;
+    ptr = pvVar3;
+    if (0xfff < uVar6) {
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      uVar6 = lVar5 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,uVar6);
   }
   *(undefined8 *)&(this->xboxUserId).field_0x18 = 7;
   *(undefined8 *)&(this->xboxUserId).field_0x10 = 0;
@@ -5877,24 +5876,24 @@ void __thiscall
   void *pvVar3;
   longlong *plVar4;
   longlong lVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong uVar6;
   
-  uVar7 = *(ulonglong *)&(this->xboxUserId).field_0x18;
-  if (7 < uVar7) {
+  uVar6 = *(ulonglong *)&(this->xboxUserId).field_0x18;
+  if (7 < uVar6) {
     pvVar3 = *(void **)&this->xboxUserId;
-    lVar5 = uVar7 * 2;
-    uVar7 = lVar5 + 2;
-    pvVar6 = pvVar3;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar3 + -8);
-      uVar7 = lVar5 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar6))) {
+    lVar5 = uVar6 * 2;
+    uVar6 = lVar5 + 2;
+    ptr = pvVar3;
+    if (0xfff < uVar6) {
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      uVar6 = lVar5 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,uVar6);
   }
   *(undefined8 *)&(this->xboxUserId).field_0x18 = 7;
   *(undefined8 *)&(this->xboxUserId).field_0x10 = 0;
@@ -5955,8 +5954,8 @@ pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>
   longlong *plVar4;
   void *pvVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
   plVar4 = *(longlong **)&(this->second).field_0x8;
   if (plVar4 != (longlong *)0x0) {
@@ -5977,21 +5976,21 @@ pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>
       }
     }
   }
-  uVar8 = *(ulonglong *)&(this->first).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->first).field_0x18;
+  if (7 < uVar7) {
     pvVar5 = *(void **)&this->first;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar5;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar5 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar5;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->first).field_0x18 = 7;
   *(undefined8 *)&(this->first).field_0x10 = 0;
@@ -6090,7 +6089,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
-           *this,multiplayer_session_change_event_args *param_1)
+           *this,multiplayer_session_change_event_args *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -6124,7 +6123,7 @@ _Func_impl_no_alloc<<lambda_095f76e75f2341de292cabd75d5000d4>,void,xbox::service
 LAB_1432428fd:
   if (local_20 != (multiplayer_local_user_manager *)0x0) {
     xbox::services::multiplayer::manager::multiplayer_local_user_manager::on_session_changed
-              (local_20,param_1);
+              (local_20,<_Args_0>);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();
@@ -6165,7 +6164,7 @@ std::_Func_impl_no_alloc<<lambda_5cea72897f8a200d6928cc7a4d958464>,void>::_Do_ca
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::services::real_time_activity::real_time_activity_connection_state>
-::_Do_call(void *this,real_time_activity_connection_state *param_1)
+::_Do_call(void *this,real_time_activity_connection_state *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -6177,7 +6176,7 @@ _Func_impl_no_alloc<<lambda_6417b879cc0c4afbb6e8e9fec17cc1b4>,void,enum_xbox::se
   multiplayer_local_user_manager *local_20;
   longlong *plStack_18;
   
-  rVar3 = *param_1;
+  rVar3 = *<_Args_0>;
   plStack_18 = (longlong *)0x0;
   lVar5 = *(longlong *)((longlong)this + 0x10);
   if (lVar5 != 0) {

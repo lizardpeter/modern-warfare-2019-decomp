@@ -19,10 +19,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 ScriptableCommon_InitWorldCounts
-          (ScriptableContext param_1,uint param_2,uint param_3,ScriptableReplicatedLimits *param_4)
+          (ScriptableContext context,uint clientCount,uint agentCount,
+          ScriptableReplicatedLimits *outReplicatedLimits)
 
 {
-  if (SBL_CONTEXT_CLIENT_1 < param_1) {
+  if (SBL_CONTEXT_CLIENT_1 < context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x24,ASSERT_TYPE_ASSERT,
@@ -31,13 +32,13 @@ ScriptableCommon_InitWorldCounts
   }
   Com_Printf(0x1d,"ScriptableCommon_InitWorldCounts for context %d (%x)\n");
   if (g_scriptableWorldCountsInitialized == 0) {
-    Scriptable_Limits_SetupWorldCounts(param_2,param_3,&g_scriptableWorldCounts);
+    Scriptable_Limits_SetupWorldCounts(clientCount,agentCount,&g_scriptableWorldCounts);
   }
   else {
-    Scriptable_Limits_VerifyWorldCounts(param_2,param_3,&g_scriptableWorldCounts);
+    Scriptable_Limits_VerifyWorldCounts(clientCount,agentCount,&g_scriptableWorldCounts);
   }
-  Scriptable_Limits_SetupReplicatedLimits(&g_scriptableWorldCounts,param_4);
-  g_scriptableWorldCountsInitialized = g_scriptableWorldCountsInitialized | 1 << (param_1 & 0x1f);
+  Scriptable_Limits_SetupReplicatedLimits(&g_scriptableWorldCounts,outReplicatedLimits);
+  g_scriptableWorldCountsInitialized = g_scriptableWorldCountsInitialized | 1 << (context & 0x1f);
   return;
 }
 
@@ -47,17 +48,18 @@ ScriptableCommon_InitWorldCounts
 // global g_scriptableWorldCounts 14d2d7810 HighGlobal uint (4)
 
 void __cdecl
-ScriptableCommon_ShutdownWorldCounts(ScriptableContext param_1,ScriptableReplicatedLimits *param_2)
+ScriptableCommon_ShutdownWorldCounts
+          (ScriptableContext context,ScriptableReplicatedLimits *outReplicatedLimits)
 
 {
-  if (SBL_CONTEXT_CLIENT_1 < param_1) {
+  if (SBL_CONTEXT_CLIENT_1 < context) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x39,ASSERT_TYPE_ASSERT,
                        "(unsigned)( context ) < (unsigned)( SBL_CONTEXT_COUNT )",
                        "context doesn\'t index SBL_CONTEXT_COUNT\n\t%i not in [0, %i)");
   }
-  g_scriptableWorldCountsInitialized = g_scriptableWorldCountsInitialized & ~(1 << (param_1 & 0x1f))
+  g_scriptableWorldCountsInitialized = g_scriptableWorldCountsInitialized & ~(1 << (context & 0x1f))
   ;
   Com_Printf(0x1d,"ScriptableCommon_ShutdownWorldCounts for context %d (%x)\n");
   if (g_scriptableWorldCountsInitialized == 0) {
@@ -66,32 +68,32 @@ ScriptableCommon_ShutdownWorldCounts(ScriptableContext param_1,ScriptableReplica
     g_scriptableWorldCounts.runtimeInstanceCount = 0;
     g_scriptableWorldCounts.runtimePartCount = 0;
   }
-  param_2->partWorldLimits[0] = 0;
-  param_2->partWorldLimits[1] = 0;
-  param_2->partTotalLimit = 0;
-  param_2->instanceLimit = 0;
+  outReplicatedLimits->partWorldLimits[0] = 0;
+  outReplicatedLimits->partWorldLimits[1] = 0;
+  outReplicatedLimits->partTotalLimit = 0;
+  outReplicatedLimits->instanceLimit = 0;
   return;
 }
 
 
 // 141450850  ScriptableCommon_ClearReplicatedInstance  (scriptable/scriptable_common.cpp:73)
 
-void __cdecl ScriptableCommon_ClearReplicatedInstance(ScriptableReplicatedInstance *param_1)
+void __cdecl ScriptableCommon_ClearReplicatedInstance(ScriptableReplicatedInstance *instance)
 
 {
-  param_1->instanceIndex = 0xffffffff;
-  param_1->partIndex = 0xffffffff;
-  param_1->partCount = 0xff;
-  param_1->replicatedType = ~ENTITY;
-  param_1->defIndex = 0xffff;
-  param_1->extraPayload = 0xffff;
-  param_1->payload = 0xffff;
-  (param_1->angles).m_pitch = -1;
-  (param_1->angles).m_yaw = -1;
-  (param_1->angles).m_roll = -1;
-  param_1->parent = 0xffff;
-  (param_1->origin).field0_0x0.m_data = 0xffffffffffffffff;
-  param_1->instanceIndex = 0xffffffff;
+  instance->instanceIndex = 0xffffffff;
+  instance->partIndex = 0xffffffff;
+  instance->partCount = 0xff;
+  instance->replicatedType = ~ENTITY;
+  instance->defIndex = 0xffff;
+  instance->extraPayload = 0xffff;
+  instance->payload = 0xffff;
+  (instance->angles).m_pitch = -1;
+  (instance->angles).m_yaw = -1;
+  (instance->angles).m_roll = -1;
+  instance->parent = 0xffff;
+  (instance->origin).field0_0x0.m_data = 0xffffffffffffffff;
+  instance->instanceIndex = 0xffffffff;
   return;
 }
 
@@ -99,29 +101,30 @@ void __cdecl ScriptableCommon_ClearReplicatedInstance(ScriptableReplicatedInstan
 // 141450880  ScriptableCommon_ClearReplicatedInstances  (scriptable/scriptable_common.cpp:84)
 
 void __cdecl
-ScriptableCommon_ClearReplicatedInstances(ScriptableReplicatedInstance *param_1,uint param_2)
+ScriptableCommon_ClearReplicatedInstances
+          (ScriptableReplicatedInstance *instances,uint instanceCount)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_2;
-  if (param_1 != (ScriptableReplicatedInstance *)0x0) {
-    if (param_2 != 0) {
+  uVar1 = (ulonglong)instanceCount;
+  if (instances != (ScriptableReplicatedInstance *)0x0) {
+    if (instanceCount != 0) {
       do {
-        param_1->instanceIndex = 0xffffffff;
-        param_1->partIndex = 0xffffffff;
-        param_1->partCount = 0xff;
-        param_1->replicatedType = ~ENTITY;
-        param_1->defIndex = 0xffff;
-        param_1->extraPayload = 0xffff;
-        param_1->payload = 0xffff;
-        (param_1->angles).m_pitch = -1;
-        (param_1->angles).m_yaw = -1;
-        (param_1->angles).m_roll = -1;
-        param_1->parent = 0xffff;
-        (param_1->origin).field0_0x0.m_data = 0xffffffffffffffff;
-        param_1->instanceIndex = 0xffffffff;
-        param_1 = param_1 + 1;
+        instances->instanceIndex = 0xffffffff;
+        instances->partIndex = 0xffffffff;
+        instances->partCount = 0xff;
+        instances->replicatedType = ~ENTITY;
+        instances->defIndex = 0xffff;
+        instances->extraPayload = 0xffff;
+        instances->payload = 0xffff;
+        (instances->angles).m_pitch = -1;
+        (instances->angles).m_yaw = -1;
+        (instances->angles).m_roll = -1;
+        instances->parent = 0xffff;
+        (instances->origin).field0_0x0.m_data = 0xffffffffffffffff;
+        instances->instanceIndex = 0xffffffff;
+        instances = instances + 1;
         uVar1 = uVar1 - 1;
       } while (uVar1 != 0);
     }
@@ -135,20 +138,21 @@ ScriptableCommon_ClearReplicatedInstances(ScriptableReplicatedInstance *param_1,
 
 // 141451CC0  ScriptableCommon_VerifyInstances  (scriptable/scriptable_common.cpp:96)
 
-void __cdecl ScriptableCommon_VerifyInstances(ScriptableReplicatedInstance *param_1,uint param_2)
+void __cdecl
+ScriptableCommon_VerifyInstances(ScriptableReplicatedInstance *instances,uint instanceCount)
 
 {
   uchar *puVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_2;
-  if (param_1 == (ScriptableReplicatedInstance *)0x0) {
+  uVar2 = (ulonglong)instanceCount;
+  if (instances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x61,ASSERT_TYPE_ASSERT,"(instances)","%s");
   }
-  if (param_2 != 0) {
-    puVar1 = &param_1->partCount;
+  if (instanceCount != 0) {
+    puVar1 = &instances->partCount;
     do {
       if (((ScriptableReplicatedInstance *)(puVar1 + -8))->instanceIndex != 0xffffffff) {
         if (0x7ff < ((ScriptableReplicatedInstance *)(puVar1 + -8))->instanceIndex) {
@@ -186,20 +190,20 @@ void __cdecl ScriptableCommon_VerifyInstances(ScriptableReplicatedInstance *para
 
 void __cdecl
 ScriptableCommon_SetupPartWorldState
-          (ScriptableReplicatedLimits *param_1,ScriptablePartData *param_2,uint param_3,
-          ScriptablePartWorldState *param_4)
+          (ScriptableReplicatedLimits *limits,ScriptablePartData *partData,uint partDataSize,
+          ScriptablePartWorldState *outPartWorldState)
 
 {
   uint uVar1;
   longlong lVar2;
   ScriptableReplicatedLimits *pSVar3;
   
-  if (param_2 == (ScriptablePartData *)0x0) {
+  if (partData == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x77,ASSERT_TYPE_ASSERT,"(partData)","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)partData & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x78,ASSERT_TYPE_ASSERT,"(IsAligned( partData, SCRIPTABLE_PART_ALIGNMENT ))",
@@ -207,9 +211,10 @@ ScriptableCommon_SetupPartWorldState
   }
   uVar1 = 0;
   lVar2 = 2;
-  pSVar3 = param_1;
+  pSVar3 = limits;
   do {
-    ((ScriptablePartWorldGroupState *)&param_4->groups[0].partData)->partData = param_2 + uVar1;
+    ((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->partData =
+         partData + uVar1;
     uVar1 = uVar1 + pSVar3->partWorldLimits[0];
     if ((uVar1 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -217,17 +222,17 @@ ScriptableCommon_SetupPartWorldState
                          0x83,ASSERT_TYPE_ASSERT,
                          "(IsAligned( partDataOffset, SCRIPTABLE_PART_ALIGNMENT ))","%s");
     }
-    param_4 = (ScriptablePartWorldState *)((longlong)param_4 + 8);
+    outPartWorldState = (ScriptablePartWorldState *)((longlong)outPartWorldState + 8);
     pSVar3 = (ScriptableReplicatedLimits *)(pSVar3->partWorldLimits + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  if (uVar1 != param_3) {
+  if (uVar1 != partDataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x86,ASSERT_TYPE_ASSERT,"( partDataOffset ) == ( partDataSize )",
                        "%s == %s\n\t%i, %i");
   }
-  if (uVar1 != param_1->partTotalLimit) {
+  if (uVar1 != limits->partTotalLimit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x87,ASSERT_TYPE_ASSERT,
@@ -242,23 +247,23 @@ ScriptableCommon_SetupPartWorldState
 
 void __cdecl
 ScriptableCommon_ClearPartWorldState
-          (ScriptableReplicatedLimits *param_1,ScriptablePartWorldState *param_2)
+          (ScriptableReplicatedLimits *limits,ScriptablePartWorldState *outPartWorldState)
 
 {
   longlong lVar1;
   
   lVar1 = 2;
   do {
-    if (((ScriptablePartWorldGroupState *)&param_2->groups[0].partData)->partData ==
+    if (((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->partData ==
         (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                          0x91,ASSERT_TYPE_ASSERT,"(r_partGroupState.partData != nullptr)","%s");
     }
-    memset(((ScriptablePartWorldGroupState *)&param_2->groups[0].partData)->partData,0,
-           (ulonglong)param_1->partWorldLimits[0]);
-    param_2 = (ScriptablePartWorldState *)((longlong)param_2 + 8);
-    param_1 = (ScriptableReplicatedLimits *)(param_1->partWorldLimits + 1);
+    memset(((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->partData,0,
+           (ulonglong)limits->partWorldLimits[0]);
+    outPartWorldState = (ScriptablePartWorldState *)((longlong)outPartWorldState + 8);
+    limits = (ScriptableReplicatedLimits *)(limits->partWorldLimits + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   return;
@@ -269,7 +274,7 @@ ScriptableCommon_ClearPartWorldState
 
 ScriptablePartData * __cdecl
 ScriptableCommon_GetScriptableParts
-          (ScriptablePartWorldState *param_1,ScriptableReplicatedLimits *param_2)
+          (ScriptablePartWorldState *r_partWorldState,ScriptableReplicatedLimits *replicatedLimits)
 
 {
   ScriptablePartData *pSVar1;
@@ -277,7 +282,7 @@ ScriptableCommon_GetScriptableParts
   ScriptableReplicatedLimits *pSVar3;
   longlong lVar4;
   
-  pSVar1 = param_1->groups[0].partData;
+  pSVar1 = r_partWorldState->groups[0].partData;
   if (pSVar1 == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
@@ -285,10 +290,10 @@ ScriptableCommon_GetScriptableParts
   }
   uVar2 = 0;
   lVar4 = 2;
-  pSVar3 = param_2;
+  pSVar3 = replicatedLimits;
   do {
-    if (pSVar1 + uVar2 != ((ScriptablePartWorldGroupState *)&param_1->groups[0].partData)->partData)
-    {
+    if (pSVar1 + uVar2 !=
+        ((ScriptablePartWorldGroupState *)&r_partWorldState->groups[0].partData)->partData) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                          0xa4,ASSERT_TYPE_ASSERT,
@@ -297,10 +302,10 @@ ScriptableCommon_GetScriptableParts
     }
     uVar2 = uVar2 + pSVar3->partWorldLimits[0];
     pSVar3 = (ScriptableReplicatedLimits *)(pSVar3->partWorldLimits + 1);
-    param_1 = (ScriptablePartWorldState *)((longlong)param_1 + 8);
+    r_partWorldState = (ScriptablePartWorldState *)((longlong)r_partWorldState + 8);
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  if (param_2->partTotalLimit < uVar2) {
+  if (replicatedLimits->partTotalLimit < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0xa8,ASSERT_TYPE_ASSERT,
@@ -315,8 +320,8 @@ ScriptableCommon_GetScriptableParts
 
 void __cdecl
 ScriptableCommon_CopyScriptableParts
-          (ScriptablePartWorldState *param_1,ScriptablePartData *param_2,
-          ScriptableReplicatedLimits *param_3)
+          (ScriptablePartWorldState *r_partWorldState,ScriptablePartData *scriptableParts,
+          ScriptableReplicatedLimits *replicatedLimits)
 
 {
   ScriptablePartData *_Src;
@@ -324,12 +329,12 @@ ScriptableCommon_CopyScriptableParts
   longlong lVar2;
   ScriptableReplicatedLimits *pSVar3;
   
-  if (param_2 == (ScriptablePartData *)0x0) {
+  if (scriptableParts == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0xb1,ASSERT_TYPE_ASSERT,"(scriptableParts != nullptr)","%s");
   }
-  _Src = param_1->groups[0].partData;
+  _Src = r_partWorldState->groups[0].partData;
   if (_Src == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
@@ -337,9 +342,10 @@ ScriptableCommon_CopyScriptableParts
   }
   uVar1 = 0;
   lVar2 = 2;
-  pSVar3 = param_3;
+  pSVar3 = replicatedLimits;
   do {
-    if (_Src + uVar1 != ((ScriptablePartWorldGroupState *)&param_1->groups[0].partData)->partData) {
+    if (_Src + uVar1 !=
+        ((ScriptablePartWorldGroupState *)&r_partWorldState->groups[0].partData)->partData) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                          0xa4,ASSERT_TYPE_ASSERT,
@@ -348,17 +354,17 @@ ScriptableCommon_CopyScriptableParts
     }
     uVar1 = uVar1 + pSVar3->partWorldLimits[0];
     pSVar3 = (ScriptableReplicatedLimits *)(pSVar3->partWorldLimits + 1);
-    param_1 = (ScriptablePartWorldState *)((longlong)param_1 + 8);
+    r_partWorldState = (ScriptablePartWorldState *)((longlong)r_partWorldState + 8);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  if (param_3->partTotalLimit < uVar1) {
+  if (replicatedLimits->partTotalLimit < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0xa8,ASSERT_TYPE_ASSERT,
                        "( scriptablePartsNextOffset ) <= ( replicatedLimits.partTotalLimit )",
                        "%s <= %s\n\t%i, %i");
   }
-  memcpy(param_2,_Src,(ulonglong)param_3->partTotalLimit);
+  memcpy(scriptableParts,_Src,(ulonglong)replicatedLimits->partTotalLimit);
   return;
 }
 
@@ -367,7 +373,8 @@ ScriptableCommon_CopyScriptableParts
 // global g_scriptableWorldCounts 14d2d7814 HighGlobal uint (4)
 
 uint __cdecl
-ScriptableCommon_ComputeNetChecksum(ScriptableWorldMap *param_1,ScriptableReplicatedLimits *param_2)
+ScriptableCommon_ComputeNetChecksum
+          (ScriptableWorldMap *worldMap,ScriptableReplicatedLimits *replicatedLimits)
 
 {
   uint uVar1;
@@ -381,8 +388,8 @@ ScriptableCommon_ComputeNetChecksum(ScriptableWorldMap *param_1,ScriptableReplic
   byte bStackX_b;
   
   ScriptableCommon_AssertCountsInitialized();
-  uVar4 = param_2->partTotalLimit;
-  uVar1 = param_2->instanceLimit;
+  uVar4 = replicatedLimits->partTotalLimit;
+  uVar1 = replicatedLimits->instanceLimit;
   bStackX_9 = (byte)(g_scriptableWorldCounts.serverInstanceCount >> 8);
   bStackX_a = (byte)(g_scriptableWorldCounts.serverInstanceCount >> 0x10);
   uVar3 = g_crc32Table
@@ -401,20 +408,20 @@ ScriptableCommon_ComputeNetChecksum(ScriptableWorldMap *param_1,ScriptableReplic
   uVar4 = g_crc32Table[uVar1 >> 8 & 0xff ^ uVar4 & 0xff] ^ uVar4 >> 8;
   uVar4 = g_crc32Table[uVar1 >> 0x10 & 0xff ^ uVar4 & 0xff] ^ uVar4 >> 8;
   uVar4 = g_crc32Table[uVar1 >> 0x18 ^ uVar4 & 0xff] ^ uVar4 >> 8;
-  uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)(byte)param_1->indicesCount] ^
+  uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)(byte)worldMap->indicesCount] ^
           uVar4 >> 8;
   uVar4 = g_crc32Table
-          [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_1->indicesCount + 1)] ^
-          uVar4 >> 8;
+          [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&worldMap->indicesCount + 1)]
+          ^ uVar4 >> 8;
   uVar4 = g_crc32Table
-          [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_1->indicesCount + 2)] ^
-          uVar4 >> 8;
+          [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&worldMap->indicesCount + 2)]
+          ^ uVar4 >> 8;
   uVar4 = g_crc32Table
-          [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_1->indicesCount + 3)] ^
-          uVar4 >> 8;
-  puVar2 = param_1->indices;
-  uVar5 = (ulonglong)param_1->indicesCount << 2;
-  uVar6 = (ulonglong)param_1->indicesCount;
+          [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&worldMap->indicesCount + 3)]
+          ^ uVar4 >> 8;
+  puVar2 = worldMap->indices;
+  uVar5 = (ulonglong)worldMap->indicesCount << 2;
+  uVar6 = (ulonglong)worldMap->indicesCount;
   while (uVar6 != 0) {
     uVar1 = *puVar2;
     puVar2 = (uint *)((longlong)puVar2 + 1);
@@ -445,15 +452,15 @@ ScriptableCommon_ComputeNetChecksum(ScriptableWorldMap *param_1,ScriptableReplic
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl ScriptableCommon_GetScriptableDefFromDObj(DObj *param_1,ScriptableDef **param_2)
+bool __cdecl ScriptableCommon_GetScriptableDefFromDObj(DObj *dobj,ScriptableDef **outScriptableDef)
 
 {
   XModel *pXVar1;
   ScriptableDef *pSVar2;
   bool bVar3;
   
-  if ((((param_1 != (DObj *)0x0) && (param_1->numModels != '\0')) &&
-      (pXVar1 = *param_1->models, pXVar1 != (XModel *)0x0)) &&
+  if ((((dobj != (DObj *)0x0) && (dobj->numModels != '\0')) &&
+      (pXVar1 = *dobj->models, pXVar1 != (XModel *)0x0)) &&
      (pSVar2 = pXVar1->scriptableMoverDef, pSVar2 != (ScriptableDef *)0x0)) {
     bVar3 = DB_IsXAssetTransient(ASSET_TYPE_XMODEL,pXVar1->name);
     if (bVar3) {
@@ -463,7 +470,7 @@ bool __cdecl ScriptableCommon_GetScriptableDefFromDObj(DObj *param_1,ScriptableD
                          "( ( !DB_IsXAssetTransient( ASSET_TYPE_XMODEL, dobj->models[0]->name ) ) )"
                          ,"( dobj->models[0]->name ) = %s");
     }
-    *param_2 = pSVar2;
+    *outScriptableDef = pSVar2;
     return true;
   }
   return false;
@@ -487,21 +494,21 @@ bool __cdecl ScriptableCommon_GetScriptableDefFromDObj(DObj *param_1,ScriptableD
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl ScriptableCommon_GetPartHasUsableState(ScriptablePartDef *param_1)
+bool __cdecl ScriptableCommon_GetPartHasUsableState(ScriptablePartDef *partDef)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  if (param_1->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
-      if (param_1->states[uVar2].type == Scriptable_StateType_Usable) {
+      if (partDef->states[uVar2].type == Scriptable_StateType_Usable) {
         return true;
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->numStates);
+    } while (uVar1 < partDef->numStates);
   }
   return false;
 }
@@ -526,24 +533,24 @@ bool __cdecl ScriptableCommon_GetPartHasUsableState(ScriptablePartDef *param_1)
 
 bool __cdecl
 ScriptableCommon_GetPartFirstUsableState
-          (ScriptablePartDef *param_1,ScriptableStateUsableDef **param_2)
+          (ScriptablePartDef *partDef,ScriptableStateUsableDef **outUsableDef)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  if (param_1->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
-      if (param_1->states[uVar2].type == Scriptable_StateType_Usable) {
-        *param_2 = (ScriptableStateUsableDef *)&param_1->states[uVar2].data;
+      if (partDef->states[uVar2].type == Scriptable_StateType_Usable) {
+        *outUsableDef = (ScriptableStateUsableDef *)&partDef->states[uVar2].data;
         return true;
       }
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->numStates);
+    } while (uVar1 < partDef->numStates);
   }
-  *param_2 = (ScriptableStateUsableDef *)0x0;
+  *outUsableDef = (ScriptableStateUsableDef *)0x0;
   return false;
 }
 
@@ -567,34 +574,34 @@ ScriptableCommon_GetPartFirstUsableState
 
 bool __cdecl
 ScriptableCommon_FindPartDefForServerFlatId_r
-          (ScriptablePartDef *param_1,uint param_2,ScriptablePartDef **param_3)
+          (ScriptablePartDef *partDef,uint serverFlatPartId,ScriptablePartDef **outPartDef)
 
 {
   bool bVar1;
-  ScriptablePartDef *pSVar2;
-  uint uVar3;
+  ScriptablePartDef *partDef_00;
+  uint uVar2;
   
-  if (param_1->serverInstanceFlatId == param_2) {
+  if (partDef->serverInstanceFlatId == serverFlatPartId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x110,ASSERT_TYPE_ASSERT,
                        "( partDef.serverInstanceFlatId ) != ( serverFlatPartId )",
                        "%s != %s\n\t%i, %i");
   }
-  uVar3 = 0;
-  if (param_1->numChildParts != 0) {
+  uVar2 = 0;
+  if (partDef->numChildParts != 0) {
     do {
-      pSVar2 = param_1->childParts + uVar3;
-      if (pSVar2->serverInstanceFlatId == param_2) {
-        *param_3 = pSVar2;
+      partDef_00 = partDef->childParts + uVar2;
+      if (partDef_00->serverInstanceFlatId == serverFlatPartId) {
+        *outPartDef = partDef_00;
         return true;
       }
-      bVar1 = ScriptableCommon_FindPartDefForServerFlatId_r(pSVar2,param_2,param_3);
+      bVar1 = ScriptableCommon_FindPartDefForServerFlatId_r(partDef_00,serverFlatPartId,outPartDef);
       if (bVar1) {
         return true;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->numChildParts);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < partDef->numChildParts);
   }
   return false;
 }
@@ -618,21 +625,21 @@ ScriptableCommon_FindPartDefForServerFlatId_r
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 ScriptablePartDef * __cdecl
-ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *param_1,uint param_2)
+ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *scriptableDef,uint serverFlatPartId)
 
 {
   bool bVar1;
-  ScriptablePartDef *pSVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  ScriptablePartDef *partDef;
+  uint uVar2;
+  ulonglong uVar3;
   ScriptablePartDef *local_res8;
   
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x127,ASSERT_TYPE_ASSERT,"(scriptableDef)","%s");
   }
-  if (param_1->serverInstancedPartCount <= param_2) {
+  if (scriptableDef->serverInstancedPartCount <= serverFlatPartId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x128,ASSERT_TYPE_ASSERT,
@@ -641,9 +648,9 @@ ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *param_1,uint param_2)
                        "serverFlatPartId doesn\'t index scriptableDef->serverInstancedPartCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar3 = param_1->numParts;
-  if (param_1->partCount == uVar3) {
-    if (uVar3 <= param_2) {
+  uVar2 = scriptableDef->numParts;
+  if (scriptableDef->partCount == uVar2) {
+    if (uVar2 <= serverFlatPartId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                          300,ASSERT_TYPE_ASSERT,
@@ -651,8 +658,8 @@ ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *param_1,uint param_2)
                          "serverFlatPartId doesn\'t index scriptableDef->numParts\n\t%i not in [0, %i)"
                         );
     }
-    if (param_1->parts[param_2].serverInstanceFlatId == param_2) {
-      return param_1->parts + param_2;
+    if (scriptableDef->parts[serverFlatPartId].serverInstanceFlatId == serverFlatPartId) {
+      return scriptableDef->parts + serverFlatPartId;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
@@ -660,14 +667,14 @@ ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *param_1,uint param_2)
                        "( scriptableDef->parts[serverFlatPartId].serverInstanceFlatId ) == ( serverFlatPartId )"
                        ,"%s == %s\n\t%i, %i");
   }
-  uVar4 = 0;
-  if (uVar3 != 0) {
+  uVar3 = 0;
+  if (uVar2 != 0) {
     do {
-      pSVar2 = param_1->parts + uVar4;
-      if (pSVar2->serverInstanceFlatId == param_2) {
-        return pSVar2;
+      partDef = scriptableDef->parts + uVar3;
+      if (partDef->serverInstanceFlatId == serverFlatPartId) {
+        return partDef;
       }
-      bVar1 = ScriptableCommon_FindPartDefForServerFlatId_r(pSVar2,param_2,&local_res8);
+      bVar1 = ScriptableCommon_FindPartDefForServerFlatId_r(partDef,serverFlatPartId,&local_res8);
       if (bVar1) {
         if (local_res8 != (ScriptablePartDef *)0x0) {
           return local_res8;
@@ -676,9 +683,9 @@ ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *param_1,uint param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp"
                            ,0x13e,ASSERT_TYPE_ASSERT,"(partDef != nullptr)","%s");
       }
-      uVar3 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < param_1->numParts);
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+    } while (uVar2 < scriptableDef->numParts);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",0x143
@@ -690,8 +697,8 @@ ScriptableCommon_GetPartDefForServerFlatId(ScriptableDef *param_1,uint param_2)
 
 void __cdecl
 ScriptableCommon_UpdatePartsChangeBits
-          (ScriptableChangePartBits *param_1,uint param_2,ScriptablePartData *param_3,
-          ScriptablePartData *param_4,uint param_5)
+          (ScriptableChangePartBits *changedPartBits,uint changedPartBitsArraySize,
+          ScriptablePartData *fromParts,ScriptablePartData *toParts,uint partCount)
 
 {
   ScriptablePartData *pSVar1;
@@ -702,41 +709,41 @@ ScriptableCommon_UpdatePartsChangeBits
   ulonglong uVar6;
   ulonglong uVar7;
   
-  if (param_3 == (ScriptablePartData *)0x0) {
+  if (fromParts == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x15c,ASSERT_TYPE_ASSERT,"(fromParts != nullptr)","%s");
   }
-  if (param_4 == (ScriptablePartData *)0x0) {
+  if (toParts == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x15d,ASSERT_TYPE_ASSERT,"(toParts != nullptr)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff44ccff,"ScriptableCommon_UpdatePartsChangeBits");
-  if (((ulonglong)param_3 & 0xf) != 0) {
+  if (((ulonglong)fromParts & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x164,ASSERT_TYPE_ASSERT,"(IsAligned( fromData, SCRIPTABLE_PART_ALIGNMENT ))"
                        ,"%s");
   }
-  if (((ulonglong)param_4 & 0xf) != 0) {
+  if (((ulonglong)toParts & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x165,ASSERT_TYPE_ASSERT,"(IsAligned( toData, SCRIPTABLE_PART_ALIGNMENT ))",
                        "%s");
   }
   uVar6 = 0;
-  if (0x1f < param_5) {
-    uVar7 = (ulonglong)(param_5 >> 5);
+  if (0x1f < partCount) {
+    uVar7 = (ulonglong)(partCount >> 5);
     do {
-      pSVar1 = param_4 + 0x10;
-      param_5 = param_5 - 0x20;
-      auVar3 = param_4->field0_0x0;
-      auVar4 = param_3->field0_0x0;
-      puVar2 = param_1->partBitsArray + uVar6;
-      param_4 = param_4 + 0x20;
-      auVar5 = vpcmpeqb_avx(param_3[0x10].field0_0x0,pSVar1->field0_0x0);
-      param_3 = param_3 + 0x20;
+      pSVar1 = toParts + 0x10;
+      partCount = partCount - 0x20;
+      auVar3 = toParts->field0_0x0;
+      auVar4 = fromParts->field0_0x0;
+      puVar2 = changedPartBits->partBitsArray + uVar6;
+      toParts = toParts + 0x20;
+      auVar5 = vpcmpeqb_avx(fromParts[0x10].field0_0x0,pSVar1->field0_0x0);
+      fromParts = fromParts + 0x20;
       auVar3 = vpcmpeqb_avx(auVar4,auVar3);
       uVar6 = (ulonglong)((int)uVar6 + 1);
       *puVar2 = *puVar2 | ~CONCAT22((ushort)(SUB161(auVar5 >> 7,0) & 1) |
@@ -774,17 +781,17 @@ ScriptableCommon_UpdatePartsChangeBits
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  if (param_5 != 0) {
-    auVar3 = vpcmpeqb_avx(param_4->field0_0x0,param_3->field0_0x0);
-    auVar4 = vpcmpeqb_avx(param_4[0x10].field0_0x0,param_3[0x10].field0_0x0);
-    if (0x1f < param_5) {
+  if (partCount != 0) {
+    auVar3 = vpcmpeqb_avx(toParts->field0_0x0,fromParts->field0_0x0);
+    auVar4 = vpcmpeqb_avx(toParts[0x10].field0_0x0,fromParts[0x10].field0_0x0);
+    if (0x1f < partCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                          0x183,ASSERT_TYPE_ASSERT,"( bytesRemaining ) <= ( 31 )",
                          "bytesRemaining not in [0, 31]\n\t%u not in [0, %u]");
     }
-    param_1->partBitsArray[uVar6] =
-         param_1->partBitsArray[uVar6] |
+    changedPartBits->partBitsArray[uVar6] =
+         changedPartBits->partBitsArray[uVar6] |
          ~CONCAT22((ushort)(SUB161(auVar4 >> 7,0) & 1) | (ushort)(SUB161(auVar4 >> 0xf,0) & 1) << 1
                    | (ushort)(SUB161(auVar4 >> 0x17,0) & 1) << 2 |
                    (ushort)(SUB161(auVar4 >> 0x1f,0) & 1) << 3 |
@@ -814,10 +821,10 @@ ScriptableCommon_UpdatePartsChangeBits
                    (ushort)(SUB161(auVar3 >> 0x67,0) & 1) << 0xc |
                    (ushort)(SUB161(auVar3 >> 0x6f,0) & 1) << 0xd |
                    (ushort)(SUB161(auVar3 >> 0x77,0) & 1) << 0xe |
-                   (ushort)(byte)(auVar3[0xf] >> 7) << 0xf) & (1 << ((byte)param_5 & 0x1f)) - 1U;
+                   (ushort)(byte)(auVar3[0xf] >> 7) << 0xf) & (1 << ((byte)partCount & 0x1f)) - 1U;
     uVar6 = (ulonglong)((int)uVar6 + 1);
   }
-  if (param_2 < (uint)uVar6) {
+  if (changedPartBitsArraySize < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x18b,ASSERT_TYPE_ASSERT,"( partBitsIndex ) <= ( changedPartBitsArraySize )",
@@ -830,15 +837,15 @@ ScriptableCommon_UpdatePartsChangeBits
 
 // 14144FB70  truncate_cast<unsigned_char,unsigned_short>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,unsigned_short>(ushort param_1)
+uchar __cdecl truncate_cast<unsigned_char,unsigned_short>(ushort val)
 
 {
-  if (0xff < param_1) {
+  if (0xff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (uchar)param_1;
+  return (uchar)val;
 }
 
 
@@ -848,7 +855,8 @@ uchar __cdecl truncate_cast<unsigned_char,unsigned_short>(ushort param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-ScriptableCommon_ArchiveReplicatedLimits(MemoryFile *param_1,ScriptableReplicatedLimits *param_2)
+ScriptableCommon_ArchiveReplicatedLimits
+          (MemoryFile *memFile,ScriptableReplicatedLimits *inReplicatedLimits)
 
 {
   bool bVar1;
@@ -861,24 +869,24 @@ ScriptableCommon_ArchiveReplicatedLimits(MemoryFile *param_1,ScriptableReplicate
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  bVar1 = MemFile_IsWriting(param_1);
+  bVar1 = MemFile_IsWriting(memFile);
   if (bVar1) {
-    MemFile_WriteData(param_1,0x10,param_2);
+    MemFile_WriteData(memFile,0x10,inReplicatedLimits);
   }
   else {
-    MemFile_ReadData(param_1,0x10,local_28);
-    local_38 = param_2->instanceLimit;
+    MemFile_ReadData(memFile,0x10,local_28);
+    local_38 = inReplicatedLimits->instanceLimit;
     if (local_38 < local_28[3]) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14403f9c0);
     }
-    local_38 = param_2->partTotalLimit;
+    local_38 = inReplicatedLimits->partTotalLimit;
     if (local_38 < local_28[2]) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14403fa60);
     }
     uVar3 = 0;
     puVar2 = local_28;
     do {
-      local_30 = *(uint *)(((longlong)param_2 - (longlong)local_28) + (longlong)puVar2);
+      local_30 = *(uint *)(((longlong)inReplicatedLimits - (longlong)local_28) + (longlong)puVar2);
       local_38 = *puVar2;
       if (local_30 < local_38) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14403faf0);
@@ -895,8 +903,8 @@ ScriptableCommon_ArchiveReplicatedLimits(MemoryFile *param_1,ScriptableReplicate
 
 void __cdecl
 ScriptableCommon_ArchiveReplicatedInstances
-          (MemoryFile *param_1,ScriptableReplicatedLimits *param_2,
-          ScriptableReplicatedInstance *param_3)
+          (MemoryFile *memFile,ScriptableReplicatedLimits *inReplicatedLimits,
+          ScriptableReplicatedInstance *replicatedInstances)
 
 {
   uint uVar1;
@@ -907,8 +915,8 @@ ScriptableCommon_ArchiveReplicatedInstances
   ulong64 uVar6;
   uint uVar7;
   uchar *puVar8;
-  ScriptableReplicatedType *pSVar9;
-  uint *puVar10;
+  ScriptableReplicatedType *p;
+  uint *p_00;
   uint local_res8 [2];
   ScriptableReplicatedType local_res18 [8];
   byte local_res20 [8];
@@ -919,23 +927,23 @@ ScriptableCommon_ArchiveReplicatedInstances
   uint local_48;
   uint local_44 [3];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x1c6,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_3 != (ScriptableReplicatedInstance *)0x0) {
-    bVar2 = MemFile_IsWriting(param_1);
+  if (replicatedInstances != (ScriptableReplicatedInstance *)0x0) {
+    bVar2 = MemFile_IsWriting(memFile);
     if (bVar2) {
       Sys_ProfBeginNamedEvent(0xff0000ff,"ScriptableCommon_ArchiveReplicatedInstances (Save)");
-      local_res8[0] = param_2->instanceLimit;
-      MemFile_WriteData(param_1,4,local_res8);
+      local_res8[0] = inReplicatedLimits->instanceLimit;
+      MemFile_WriteData(memFile,4,local_res8);
       uVar7 = 0;
-      if (param_2->instanceLimit != 0) {
+      if (inReplicatedLimits->instanceLimit != 0) {
         do {
-          pSVar4 = param_3 + uVar7;
+          pSVar4 = replicatedInstances + uVar7;
           local_res8[0] = pSVar4->instanceIndex;
-          MemFile_WriteData(param_1,4,local_res8);
+          MemFile_WriteData(memFile,4,local_res8);
           if (pSVar4->instanceIndex != 0xffffffff) {
             if (pSVar4->instanceIndex != uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -944,62 +952,62 @@ ScriptableCommon_ArchiveReplicatedInstances
                                  ,"%s == %s\n\t%i, %i");
             }
             local_res8[0] = pSVar4->partIndex;
-            MemFile_WriteData(param_1,4,local_res8);
+            MemFile_WriteData(memFile,4,local_res8);
             local_res8[0]._0_1_ = pSVar4->partCount;
-            MemFile_WriteData(param_1,1,local_res8);
+            MemFile_WriteData(memFile,1,local_res8);
             local_res8[0] = CONCAT31(local_res8[0]._1_3_,pSVar4->replicatedType);
-            MemFile_WriteData(param_1,1,local_res8);
+            MemFile_WriteData(memFile,1,local_res8);
             bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
             if (bVar2) {
               local_res8[0] = CONCAT22(local_res8[0]._2_2_,pSVar4->defIndex);
-              pSVar9 = (ScriptableReplicatedType *)local_res8;
+              p = (ScriptableReplicatedType *)local_res8;
               uVar6 = 2;
             }
             else {
               local_res18[0] = truncate_cast<unsigned_char,unsigned_short>(pSVar4->defIndex);
-              pSVar9 = local_res18;
+              p = local_res18;
               uVar6 = 1;
             }
-            MemFile_WriteData(param_1,uVar6,pSVar9);
+            MemFile_WriteData(memFile,uVar6,p);
             local_res8[0] = CONCAT22(local_res8[0]._2_2_,pSVar4->payload);
-            MemFile_WriteData(param_1,2,local_res8);
+            MemFile_WriteData(memFile,2,local_res8);
             bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
             if (bVar2) {
               local_res8[0] = CONCAT22(local_res8[0]._2_2_,pSVar4->extraPayload);
-              puVar10 = local_res8;
+              p_00 = local_res8;
               uVar6 = 2;
             }
             else {
               local_res20[0] = truncate_cast<unsigned_char,unsigned_short>(pSVar4->extraPayload);
-              puVar10 = (uint *)local_res20;
+              p_00 = (uint *)local_res20;
               uVar6 = 1;
             }
-            MemFile_WriteData(param_1,uVar6,puVar10);
-            MemFile_WriteData(param_1,2,&pSVar4->parent);
-            MemFile_WriteData(param_1,6,&pSVar4->angles);
-            MemFile_WriteData(param_1,8,&pSVar4->origin);
+            MemFile_WriteData(memFile,uVar6,p_00);
+            MemFile_WriteData(memFile,2,&pSVar4->parent);
+            MemFile_WriteData(memFile,6,&pSVar4->angles);
+            MemFile_WriteData(memFile,8,&pSVar4->origin);
           }
           uVar7 = uVar7 + 1;
-        } while (uVar7 < param_2->instanceLimit);
+        } while (uVar7 < inReplicatedLimits->instanceLimit);
       }
       Sys_ProfEndNamedEvent();
     }
     else {
-      MemFile_ReadData(param_1,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       uVar1 = local_res8[0];
-      uVar7 = param_2->instanceLimit;
+      uVar7 = inReplicatedLimits->instanceLimit;
       if (uVar7 < local_res8[0]) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14403fc50);
-        uVar7 = param_2->instanceLimit;
+        uVar7 = inReplicatedLimits->instanceLimit;
       }
-      if (param_3 == (ScriptableReplicatedInstance *)0x0) {
+      if (replicatedInstances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp"
                            ,0x55,ASSERT_TYPE_ASSERT,"(instances)","%s");
       }
       if (uVar7 != 0) {
         uVar5 = (ulonglong)uVar7;
-        pSVar4 = param_3;
+        pSVar4 = replicatedInstances;
         do {
           pSVar4->instanceIndex = 0xffffffff;
           pSVar4->partIndex = 0xffffffff;
@@ -1020,9 +1028,9 @@ ScriptableCommon_ArchiveReplicatedInstances
       }
       uVar7 = 0;
       if (uVar1 != 0) {
-        puVar8 = &param_3->partCount;
+        puVar8 = &replicatedInstances->partCount;
         do {
-          MemFile_ReadData(param_1,4,&local_48);
+          MemFile_ReadData(memFile,4,&local_48);
           ((ScriptableReplicatedInstance *)(puVar8 + -8))->instanceIndex = local_48;
           if (local_48 != 0xffffffff) {
             if (local_48 != uVar7) {
@@ -1031,37 +1039,37 @@ ScriptableCommon_ArchiveReplicatedInstances
                                  ,0x224,ASSERT_TYPE_ASSERT,"( instance.instanceIndex ) == ( index )"
                                  ,"%s == %s\n\t%i, %i");
             }
-            MemFile_ReadData(param_1,4,local_44);
+            MemFile_ReadData(memFile,4,local_44);
             *(uint *)(puVar8 + -4) = local_44[0];
-            MemFile_ReadData(param_1,1,local_res8);
+            MemFile_ReadData(memFile,1,local_res8);
             *puVar8 = (ScriptableReplicatedType)local_res8[0];
-            MemFile_ReadData(param_1,1,local_res18);
+            MemFile_ReadData(memFile,1,local_res18);
             puVar8[1] = local_res18[0];
             bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
             if (bVar2) {
-              MemFile_ReadData(param_1,2,local_54);
+              MemFile_ReadData(memFile,2,local_54);
               uVar3 = local_54[0];
             }
             else {
-              MemFile_ReadData(param_1,1,local_res20);
+              MemFile_ReadData(memFile,1,local_res20);
               uVar3 = (ushort)local_res20[0];
             }
             *(ushort *)(puVar8 + 2) = uVar3;
-            MemFile_ReadData(param_1,2,local_50);
+            MemFile_ReadData(memFile,2,local_50);
             *(ushort *)(puVar8 + 6) = local_50[0];
             bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
             if (bVar2) {
-              MemFile_ReadData(param_1,2,local_4c);
+              MemFile_ReadData(memFile,2,local_4c);
               uVar3 = local_4c[0];
             }
             else {
-              MemFile_ReadData(param_1,1,local_58);
+              MemFile_ReadData(memFile,1,local_58);
               uVar3 = (ushort)local_58[0];
             }
             *(ushort *)(puVar8 + 4) = uVar3;
-            MemFile_ReadData(param_1,2,(ScriptableParentInfo *)(puVar8 + 0xe));
-            MemFile_ReadData(param_1,6,(ScriptableReplicatedAngles *)(puVar8 + 8));
-            MemFile_ReadData(param_1,8,(ScriptableReplicatedOrigin *)(puVar8 + 0x10));
+            MemFile_ReadData(memFile,2,(ScriptableParentInfo *)(puVar8 + 0xe));
+            MemFile_ReadData(memFile,6,(ScriptableReplicatedAngles *)(puVar8 + 8));
+            MemFile_ReadData(memFile,8,(ScriptableReplicatedOrigin *)(puVar8 + 0x10));
           }
           uVar7 = uVar7 + 1;
           puVar8 = puVar8 + 0x20;
@@ -1080,56 +1088,58 @@ ScriptableCommon_ArchiveReplicatedInstances
 
 void __cdecl
 ScriptableCommon_ArchivePartWorldstate
-          (MemoryFile *param_1,ScriptableReplicatedLimits *param_2,ScriptablePartWorldState *param_3
-          )
+          (MemoryFile *memFile,ScriptableReplicatedLimits *inReplicatedLimits,
+          ScriptablePartWorldState *outPartWorldState)
 
 {
   uint uVar1;
   bool bVar2;
-  ulonglong uVar3;
-  longlong lVar4;
+  ulonglong byteCount;
+  longlong lVar3;
   uint local_res20 [2];
   
-  bVar2 = MemFile_IsWriting(param_1);
-  lVar4 = 2;
+  bVar2 = MemFile_IsWriting(memFile);
+  lVar3 = 2;
   if (bVar2) {
     do {
-      if (((ScriptablePartWorldGroupState *)&param_3->groups[0].partData)->partData ==
+      if (((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->partData ==
           (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp"
                            ,0x267,ASSERT_TYPE_ASSERT,"(r_partGroupState.partData)","%s");
       }
-      uVar1 = param_2->partWorldLimits[0];
+      uVar1 = inReplicatedLimits->partWorldLimits[0];
       local_res20[0] = uVar1;
-      MemFile_WriteData(param_1,4,local_res20);
-      MemFile_WriteData(param_1,(ulonglong)uVar1,
-                        ((ScriptablePartWorldGroupState *)&param_3->groups[0].partData)->partData);
-      param_3 = (ScriptablePartWorldState *)((longlong)param_3 + 8);
-      param_2 = (ScriptableReplicatedLimits *)(param_2->partWorldLimits + 1);
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      MemFile_WriteData(memFile,4,local_res20);
+      MemFile_WriteData(memFile,(ulonglong)uVar1,
+                        ((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->
+                        partData);
+      outPartWorldState = (ScriptablePartWorldState *)((longlong)outPartWorldState + 8);
+      inReplicatedLimits = (ScriptableReplicatedLimits *)(inReplicatedLimits->partWorldLimits + 1);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
   else {
     do {
-      if (((ScriptablePartWorldGroupState *)&param_3->groups[0].partData)->partData ==
+      if (((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->partData ==
           (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp"
                            ,0x277,ASSERT_TYPE_ASSERT,"(r_partGroupState.partData)","%s");
       }
-      uVar1 = param_2->partWorldLimits[0];
-      MemFile_ReadData(param_1,4,local_res20);
-      uVar3 = (ulonglong)local_res20[0];
+      uVar1 = inReplicatedLimits->partWorldLimits[0];
+      MemFile_ReadData(memFile,4,local_res20);
+      byteCount = (ulonglong)local_res20[0];
       if (uVar1 < local_res20[0]) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14403fd30);
       }
-      MemFile_ReadData(param_1,uVar3,
-                       ((ScriptablePartWorldGroupState *)&param_3->groups[0].partData)->partData);
-      param_3 = (ScriptablePartWorldState *)((longlong)param_3 + 8);
-      param_2 = (ScriptableReplicatedLimits *)(param_2->partWorldLimits + 1);
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      MemFile_ReadData(memFile,byteCount,
+                       ((ScriptablePartWorldGroupState *)&outPartWorldState->groups[0].partData)->
+                       partData);
+      outPartWorldState = (ScriptablePartWorldState *)((longlong)outPartWorldState + 8);
+      inReplicatedLimits = (ScriptableReplicatedLimits *)(inReplicatedLimits->partWorldLimits + 1);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
   return;
 }
@@ -1137,7 +1147,7 @@ ScriptableCommon_ArchivePartWorldstate
 
 // 141450520  ScriptableCommon_ArchiveWorldMap  (scriptable/scriptable_common.cpp:654)
 
-void __cdecl ScriptableCommon_ArchiveWorldMap(MemoryFile *param_1,ScriptableWorldMap *param_2)
+void __cdecl ScriptableCommon_ArchiveWorldMap(MemoryFile *memFile,ScriptableWorldMap *outWorldMap)
 
 {
   uint uVar1;
@@ -1145,49 +1155,49 @@ void __cdecl ScriptableCommon_ArchiveWorldMap(MemoryFile *param_1,ScriptableWorl
   uint uVar3;
   uint local_res18 [4];
   
-  bVar2 = MemFile_IsWriting(param_1);
+  bVar2 = MemFile_IsWriting(memFile);
   if (bVar2) {
-    if (param_2->indices == (uint *)0x0) {
+    if (outWorldMap->indices == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                          0x291,ASSERT_TYPE_ASSERT,"(outWorldMap.indices)","%s");
     }
-    local_res18[0] = param_2->partCount;
-    uVar3 = param_2->indicesCount << 2;
-    MemFile_WriteData(param_1,4,local_res18);
-    local_res18[0] = param_2->indicesCount;
-    MemFile_WriteData(param_1,4,local_res18);
+    local_res18[0] = outWorldMap->partCount;
+    uVar3 = outWorldMap->indicesCount << 2;
+    MemFile_WriteData(memFile,4,local_res18);
+    local_res18[0] = outWorldMap->indicesCount;
+    MemFile_WriteData(memFile,4,local_res18);
     local_res18[0] = uVar3;
-    MemFile_WriteData(param_1,4,local_res18);
-    MemFile_WriteData(param_1,(ulonglong)uVar3,param_2->indices);
+    MemFile_WriteData(memFile,4,local_res18);
+    MemFile_WriteData(memFile,(ulonglong)uVar3,outWorldMap->indices);
     return;
   }
-  if (param_2->indices == (uint *)0x0) {
+  if (outWorldMap->indices == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x29b,ASSERT_TYPE_ASSERT,"(outWorldMap.indices)","%s");
   }
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   uVar3 = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   uVar1 = local_res18[0];
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   if (uVar1 * 4 < local_res18[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common.cpp",
                        0x2a6,ASSERT_TYPE_ASSERT,"( indicesDataSize ) <= ( indicesCapacity )",
                        "%s <= %s\n\t%i, %i");
   }
-  param_2->partCount = uVar3;
-  param_2->indicesCount = uVar1;
-  MemFile_ReadData(param_1,(ulonglong)local_res18[0],param_2->indices);
+  outWorldMap->partCount = uVar3;
+  outWorldMap->indicesCount = uVar1;
+  MemFile_ReadData(memFile,(ulonglong)local_res18[0],outWorldMap->indices);
   return;
 }
 
 
 // 1414515B0  ScriptableCommon_PrintReplicatedInstance  (scriptable/scriptable_common.cpp:689)
 
-void __cdecl ScriptableCommon_PrintReplicatedInstance(ScriptableReplicatedInstance *param_1)
+void __cdecl ScriptableCommon_PrintReplicatedInstance(ScriptableReplicatedInstance *instance)
 
 {
   Com_Printf(0x1d,"[SCRIPTABLE] ID%u T%u PID%u DEF%u PL%u EXPL%u PAR%u ORG%i_%i_%i ANG%i_%i_%i\n");

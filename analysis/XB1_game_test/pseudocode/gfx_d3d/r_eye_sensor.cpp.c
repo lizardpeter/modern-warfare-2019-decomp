@@ -18,71 +18,71 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-DObjGetBoneAndModelIndexClient(DObj *param_1,scr_string_t param_2,ushort *param_3,int *param_4)
+DObjGetBoneAndModelIndexClient(DObj *obj,scr_string_t name,ushort *outBoneIndex,int *outModelIndex)
 
 {
   int iVar1;
-  uint uVar2;
-  int iVar3;
-  XModel *pXVar4;
-  uint uVar5;
-  int iVar6;
+  uint offset;
+  int iVar2;
+  XModel *model;
+  uint offset_00;
+  int modelIndex;
   byte local_res8 [8];
   scr_string_t local_res10;
   char local_res18;
   
-  local_res10 = param_2;
-  if (param_1 == (DObj *)0x0) {
+  local_res10 = name;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client_inline.h",0xb,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client_inline.h",0xc,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  if (param_3 == (ushort *)0x0) {
+  if (outBoneIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client_inline.h",0xd,
                        ASSERT_TYPE_ASSERT,"(outBoneIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (outModelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_client_inline.h",0xe,
                        ASSERT_TYPE_ASSERT,"(outModelIndex)","%s");
   }
-  *param_3 = 0xff;
-  uVar5 = 0;
-  *param_4 = 0;
-  iVar1 = DObjGetNumModels(param_1);
+  *outBoneIndex = 0xff;
+  offset_00 = 0;
+  *outModelIndex = 0;
+  iVar1 = DObjGetNumModels(obj);
   if (iVar1 != 0) {
-    local_res18 = DObjHasClientFlag(param_1);
-    uVar2 = DObjNumBones(param_1);
-    iVar6 = 0;
+    local_res18 = DObjHasClientFlag(obj);
+    offset = DObjNumBones(obj);
+    modelIndex = 0;
     if (0 < iVar1) {
       do {
-        pXVar4 = DObjGetModel(param_1,iVar6);
+        model = DObjGetModel(obj,modelIndex);
         local_res8[0] = 0xfe;
-        iVar3 = XModelGetBoneIndex(pXVar4,local_res10,uVar5,local_res8);
-        if (iVar3 != 0) {
-          *param_3 = (ushort)local_res8[0];
+        iVar2 = XModelGetBoneIndex(model,local_res10,offset_00,local_res8);
+        if (iVar2 != 0) {
+          *outBoneIndex = (ushort)local_res8[0];
 LAB_140ab87e8:
-          *param_4 = iVar6;
+          *outModelIndex = modelIndex;
           return 1;
         }
         if ((local_res18 != '\0') &&
-           (iVar3 = XModelGetClientBoneIndex(pXVar4,local_res10,uVar2,param_3), iVar3 != 0))
+           (iVar2 = XModelGetClientBoneIndex(model,local_res10,offset,outBoneIndex), iVar2 != 0))
         goto LAB_140ab87e8;
-        if (pXVar4 == (XModel *)0x0) {
+        if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
-        iVar6 = iVar6 + 1;
-        uVar5 = uVar5 + pXVar4->numBones;
-        uVar2 = uVar2 + pXVar4->numClientBones;
-      } while (iVar6 < iVar1);
+        modelIndex = modelIndex + 1;
+        offset_00 = offset_00 + model->numBones;
+        offset = offset + model->numClientBones;
+      } while (modelIndex < iVar1);
     }
   }
   return 0;
@@ -130,7 +130,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_GetViewPos(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CL_GetViewPos(LocalClientNum_t localClientNum,vec3_t *outPos)
 
 {
   uint uVar1;
@@ -139,7 +139,7 @@ void __cdecl CL_GetViewPos(LocalClientNum_t param_1,vec3_t *param_2)
   cg_t *pcVar4;
   RefdefViewOrg *pRVar5;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar4 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
@@ -154,10 +154,10 @@ void __cdecl CL_GetViewPos(LocalClientNum_t param_1,vec3_t *param_2)
   }
   uVar1 = (uint)pRVar5 ^ uVar3;
   uVar2 = (int)pcVar4 + 0x693cU ^ uVar3;
-  param_2->v[0] = (float)((uVar1 + 2) * uVar1 ^ (uint)(pRVar5->org).v[0]);
+  outPos->v[0] = (float)((uVar1 + 2) * uVar1 ^ (uint)(pRVar5->org).v[0]);
   uVar3 = (int)pcVar4 + 0x6940U ^ uVar3;
-  param_2->v[1] = (float)((uVar2 + 2) * uVar2 ^ (uint)(pcVar4->refdef).view.org.org.v[1]);
-  param_2->v[2] = (float)((uVar3 + 2) * uVar3 ^ (uint)(pcVar4->refdef).view.org.org.v[2]);
+  outPos->v[1] = (float)((uVar2 + 2) * uVar2 ^ (uint)(pcVar4->refdef).view.org.org.v[1]);
+  outPos->v[2] = (float)((uVar3 + 2) * uVar3 ^ (uint)(pcVar4->refdef).view.org.org.v[2]);
   return;
 }
 
@@ -168,7 +168,7 @@ void __cdecl CL_GetViewPos(LocalClientNum_t param_1,vec3_t *param_2)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-float __cdecl R_EyeSensor_UnrestStateStarkNoise(float param_1)
+float __cdecl R_EyeSensor_UnrestStateStarkNoise(float t)
 
 {
   undefined1 auVar1 [16];
@@ -217,7 +217,7 @@ float __cdecl R_EyeSensor_UnrestStateStarkNoise(float param_1)
   undefined1 auVar27 [64];
   
   auVar7._4_60_ = in_register_00001204;
-  auVar7._0_4_ = param_1;
+  auVar7._0_4_ = t;
   uVar3 = 0;
   fVar15 = 0.001953125;
   fVar17 = 0.001953125;
@@ -364,13 +364,13 @@ float __cdecl R_EyeSensor_UnrestStateStarkNoise(float param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl R_EyeSensor_UnrestStateStarkNoise(LocalClientNum_t param_1)
+float __cdecl R_EyeSensor_UnrestStateStarkNoise(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   float fVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if ((r_eyeSensorUnrestLut->current).enabled != false) {
     return s_unrestLUT[(uint)((pcVar1->time * 0x3c) / 1000) % 0x780] *
            (r_eyeSensorUnrest->current).value;
@@ -494,23 +494,23 @@ void __cdecl R_InitEyeSensor(void)
 void __cdecl R_RegisterEyeSensorDvars(void)
 
 {
-  float fVar1;
+  float max;
   
   r_eyeSensor = Dvar_RegisterBool("MTMTPRPOLL",true,0x40,
                                   "Enables dynamic pupil dilation based on lighting arriving to the eye"
                                  );
-  fVar1 = 1.0;
+  max = 1.0;
   r_eyeSensorDilationSpeed =
        Dvar_RegisterFloat("MPQLSORKKO",0.0007142857,0.0,1.0,0x40,
                           "Pupil average dilation speed. Technically the inverse of the exponential decay time constant"
                          );
   r_eyeSensorContractionSpeed =
-       Dvar_RegisterFloat("RQQMQPPTK",0.0025,0.0,fVar1,0x40,
+       Dvar_RegisterFloat("RQQMQPPTK",0.0025,0.0,max,0x40,
                           "Pupil average contraction speed. Technically the inverse of the exponential decay time constant"
                          );
   r_eyeSensorMaxSpeed =
-       Dvar_RegisterFloat("NOMOKONLQK",0.075,0.0,fVar1,0x40,
-                          "Pupil maximum dilation/contraction speed");
+       Dvar_RegisterFloat("NOMOKONLQK",0.075,0.0,max,0x40,"Pupil maximum dilation/contraction speed"
+                         );
   r_eyeSensorDelay =
        Dvar_RegisterFloat("NTNKRQSKLS",500.0,0.0,1000.0,0x40,"Pupil reaction delay in milliseconds")
   ;
@@ -519,7 +519,7 @@ void __cdecl R_RegisterEyeSensorDvars(void)
                           "Maximum unrest animation distance in millimeters");
   r_eyeSensorUnrestLut = Dvar_RegisterBool("MKKQMMTOLR",true,4,"Enables baked unrest LUT");
   r_eyeSensorLuminanceScale =
-       Dvar_RegisterFloat("OLSOSNTLMP",fVar1,0.0,100.0,0x40,
+       Dvar_RegisterFloat("OLSOSNTLMP",max,0.0,100.0,0x40,
                           "Luminance scale to hack the response to light");
   r_eyeSensorDebug =
        Dvar_RegisterBool("NTOQQKQLTS",false,4,
@@ -530,12 +530,12 @@ void __cdecl R_RegisterEyeSensorDvars(void)
 
 // 140AB94F0  R_EyeSensor_PokornySmithNitsToDiameter  (gfx_d3d/r_eye_sensor.cpp:167)
 
-float __cdecl R_EyeSensor_PokornySmithNitsToDiameter(float param_1)
+float __cdecl R_EyeSensor_PokornySmithNitsToDiameter(float luminanceKnits)
 
 {
   float fVar1;
   
-  fVar1 = log10f(param_1 * 1000.0);
+  fVar1 = log10f(luminanceKnits * 1000.0);
   fVar1 = tanhf(fVar1 * 0.4);
   return 5.0 - fVar1 * 3.0;
 }
@@ -575,7 +575,8 @@ float __cdecl R_EyeSensor_PokornySmithNitsToDiameter(float param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-R_EyeSensor_UpdatePupil(LocalClientNum_t param_1,GfxEyeSensorEntity *param_2,float param_3)
+R_EyeSensor_UpdatePupil
+          (LocalClientNum_t localClientNum,GfxEyeSensorEntity *entity,float newPupilDiameter)
 
 {
   undefined1 auVar1 [16];
@@ -591,14 +592,14 @@ R_EyeSensor_UpdatePupil(LocalClientNum_t param_1,GfxEyeSensorEntity *param_2,flo
   undefined1 auVar11 [16];
   undefined1 auVar12 [64];
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  iVar6 = param_2->pupilDiameterIndex;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  iVar6 = entity->pupilDiameterIndex;
   auVar11._0_4_ = (float)pcVar3->frametime;
   auVar11._4_8_ = SUB128(ZEXT812(0),4);
   auVar11._12_4_ = 0;
   auVar12 = ZEXT1664(auVar11);
-  fVar8 = param_3 * param_3 -
-          param_2->pupilDiameterHistory[iVar6] * param_2->pupilDiameterHistory[iVar6];
+  fVar8 = newPupilDiameter * newPupilDiameter -
+          entity->pupilDiameterHistory[iVar6] * entity->pupilDiameterHistory[iVar6];
   pdVar4 = r_eyeSensorDilationSpeed;
   if (0.0 > fVar8) {
     pdVar4 = r_eyeSensorContractionSpeed;
@@ -615,24 +616,24 @@ R_EyeSensor_UpdatePupil(LocalClientNum_t param_1,GfxEyeSensorEntity *param_2,flo
     fVar8 = 1.0;
   }
   else {
-    fVar8 = I_fclamp((param_2->pupilDiameter - 2.0) * 0.5,0.0,1.0);
+    fVar8 = I_fclamp((entity->pupilDiameter - 2.0) * 0.5,0.0,1.0);
     fVar8 = powf(fVar8,2.0);
     auVar11 = auVar12._0_16_;
-    iVar6 = param_2->pupilDiameterIndex;
+    iVar6 = entity->pupilDiameterIndex;
   }
   auVar2 = vmaxss_avx(auVar11,ZEXT416(0x358637bd));
-  fVar10 = SQRT(auVar11._0_4_ * auVar1._0_4_ * fVar8 +
-                param_2->pupilDiameter * param_2->pupilDiameter);
-  param_2->pupilDiameter = fVar10;
+  fVar10 = SQRT(auVar11._0_4_ * auVar1._0_4_ * fVar8 + entity->pupilDiameter * entity->pupilDiameter
+               );
+  entity->pupilDiameter = fVar10;
   fVar8 = (r_eyeSensorDelay->current).value;
-  param_2->pupilDiameterHistory[iVar6] = fVar10;
+  entity->pupilDiameterHistory[iVar6] = fVar10;
   auVar11 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 / auVar2._0_4_ + 0.5)),1);
   uVar5 = (int)auVar11._0_4_ + 1;
   uVar7 = 0x1f;
   if ((int)uVar5 < 0x1f) {
     uVar7 = uVar5;
   }
-  param_2->pupilDiameterIndex = (param_2->pupilDiameterIndex + 1U) % uVar7;
+  entity->pupilDiameterIndex = (entity->pupilDiameterIndex + 1U) % uVar7;
   return;
 }
 
@@ -646,27 +647,28 @@ R_EyeSensor_UpdatePupil(LocalClientNum_t param_1,GfxEyeSensorEntity *param_2,flo
 
 void __cdecl
 R_LightSensor_DebugText
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,int param_6)
+          (vec3_t *sensorPos,vec3_t *sensorDirection,float luminanceKnits,float pupilDiameter,
+          float pupilSize,int scripted)
 
 {
-  char *pcVar1;
+  char *string;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
   if ((r_eyeSensorDebug->current).enabled != false) {
-    if (param_6 == 0) {
-      pcVar1 = va("AUTO - %.2f%s - %.2fmm - %.2f%%");
+    if (scripted == 0) {
+      string = va("AUTO - %.2f%s - %.2fmm - %.2f%%");
     }
     else {
-      pcVar1 = va("SCRIPTED - %.2fmm - %.2f%%");
+      string = va("SCRIPTED - %.2fmm - %.2f%%");
     }
-    CG_DebugStarWithText(param_1,&colorRed,&colorRed,pcVar1,0.075,0);
-    local_28.v[0] = param_2->v[0] * 8.0 + param_1->v[0];
-    local_28.v[1] = param_2->v[1] * 8.0 + param_1->v[1];
-    local_28.v[2] = param_2->v[2] * 8.0 + param_1->v[2];
-    CG_DebugLine(param_1,&local_28,&colorBlue,0,0);
+    CG_DebugStarWithText(sensorPos,&colorRed,&colorRed,string,0.075,0);
+    local_28.v[0] = sensorDirection->v[0] * 8.0 + sensorPos->v[0];
+    local_28.v[1] = sensorDirection->v[1] * 8.0 + sensorPos->v[1];
+    local_28.v[2] = sensorDirection->v[2] * 8.0 + sensorPos->v[2];
+    CG_DebugLine(sensorPos,&local_28,&colorBlue,0,0);
   }
   return;
 }
@@ -690,7 +692,7 @@ R_LightSensor_DebugText
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl R_UsesEyeSensor(DObj *param_1)
+int __cdecl R_UsesEyeSensor(DObj *obj)
 
 {
   int iVar1;
@@ -698,10 +700,10 @@ int __cdecl R_UsesEyeSensor(DObj *param_1)
   int local_res18 [4];
   
   local_res10[0] = 0xfe;
-  iVar1 = DObjGetBoneAndModelIndexClient(param_1,scr_const.j_eyeball_le,local_res10,local_res18);
+  iVar1 = DObjGetBoneAndModelIndexClient(obj,scr_const.j_eyeball_le,local_res10,local_res18);
   if (iVar1 == 0) {
     local_res10[0] = 0xfe;
-    iVar1 = DObjGetBoneAndModelIndexClient(param_1,scr_const.j_eyeball_ri,local_res10,local_res18);
+    iVar1 = DObjGetBoneAndModelIndexClient(obj,scr_const.j_eyeball_ri,local_res10,local_res18);
     if (iVar1 == 0) {
       return 0;
     }
@@ -761,10 +763,10 @@ void __cdecl R_EyeSensor_Reset(void)
 {
   float fVar1;
   float fVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  cg_t *pcVar5;
-  float fVar6;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  cg_t *pcVar4;
+  float fVar5;
   undefined1 auStackY_1a8 [32];
   vec3_t local_178;
   vec3_t local_168;
@@ -776,35 +778,35 @@ void __cdecl R_EyeSensor_Reset(void)
   local_28 = __security_cookie ^ (ulonglong)auStackY_1a8;
   s_sensorCount = 0;
   if (((r_eyeSensor->current).enabled != false) && ((r_eyeSensorDebug->current).enabled != false)) {
-    LVar3 = frontEndDataOut->localClientNum;
-    CL_GetViewPos(LVar3,&local_158);
-    pcVar5 = CG_GetLocalClientGlobals(LVar3);
-    fVar6 = *(float *)((longlong)&(pcVar5->refdef).view.axis + 4);
-    fVar1 = *(float *)&(pcVar5->refdef).view.axis;
-    fVar2 = *(float *)((longlong)&(pcVar5->refdef).view.axis + 8);
-    local_148.v[1] = -fVar6;
+    localClientNum = frontEndDataOut->localClientNum;
+    CL_GetViewPos(localClientNum,&local_158);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    fVar5 = *(float *)((longlong)&(pcVar4->refdef).view.axis + 4);
+    fVar1 = *(float *)&(pcVar4->refdef).view.axis;
+    fVar2 = *(float *)((longlong)&(pcVar4->refdef).view.axis + 8);
+    local_148.v[1] = -fVar5;
     local_148.v[0] = -fVar1;
     local_158.v[0] = fVar1 * 50.0 + local_158.v[0];
     local_148.v[2] = -fVar2;
-    local_158.v[1] = fVar6 * 50.0 + local_158.v[1];
+    local_158.v[1] = fVar5 * 50.0 + local_158.v[1];
     local_158.v[2] = fVar2 * 50.0 + local_158.v[2];
     R_AllocLightSensors(0x1000,&local_158,1,0.0,&local_148);
-    iVar4 = R_LightSensor_QueryEntity(0x1000,&local_138);
-    if (iVar4 != 0) {
+    iVar3 = R_LightSensor_QueryEntity(0x1000,&local_138);
+    if (iVar3 != 0) {
       local_138.sampleLuminance[0] =
            local_138.sampleLuminance[0] * (r_eyeSensorLuminanceScale->current).value;
-      fVar6 = log10f(local_138.sampleLuminance[0] * 1000.0);
-      fVar6 = tanhf(fVar6 * 0.4);
-      R_EyeSensor_UpdatePupil(LVar3,s_eyeSensorEntity + 0x800,5.0 - fVar6 * 3.0);
-      fVar6 = I_fclamp(s_eyeSensorEntity[0x800].pupilDiameter,2.0,8.0);
-      fVar6 = I_fclamp(fVar6 * 0.0798722,0.0,1.0);
+      fVar5 = log10f(local_138.sampleLuminance[0] * 1000.0);
+      fVar5 = tanhf(fVar5 * 0.4);
+      R_EyeSensor_UpdatePupil(localClientNum,s_eyeSensorEntity + 0x800,5.0 - fVar5 * 3.0);
+      fVar5 = I_fclamp(s_eyeSensorEntity[0x800].pupilDiameter,2.0,8.0);
+      fVar5 = I_fclamp(fVar5 * 0.0798722,0.0,1.0);
       local_178._0_8_ = CONCAT44(local_148.v[1],local_148.v[0]);
       local_168._0_8_ = CONCAT44(local_158.v[1],local_158.v[0]);
       local_178.v[2] = local_148.v[2];
       local_168.v[2] = local_158.v[2];
       R_LightSensor_DebugText
                 (&local_168,&local_178,local_138.sampleLuminance[0],
-                 s_eyeSensorEntity[0x800].pupilDiameter,fVar6,0);
+                 s_eyeSensorEntity[0x800].pupilDiameter,fVar5,0);
     }
     s_sensorCount = s_sensorCount + 1;
   }
@@ -814,22 +816,22 @@ void __cdecl R_EyeSensor_Reset(void)
 
 // 140ABA5E0  XAnimSetPartBit  (xanim/xanim_client.h:259)
 
-void __cdecl XAnimSetPartBit(DObjPartBits *param_1,int param_2)
+void __cdecl XAnimSetPartBit(DObjPartBits *partBits,int boneIndex)
 
 {
-  if (((uint)param_2 >> 0xf & 1) != 0) {
-    *(uint *)&param_1->field_0x1c = *(uint *)&param_1->field_0x1c | 2;
+  if (((uint)boneIndex >> 0xf & 1) != 0) {
+    *(uint *)&partBits->field_0x1c = *(uint *)&partBits->field_0x1c | 2;
     return;
   }
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(&param_1->field_0x0 + (ulonglong)((uint)param_2 >> 5) * 4) =
-       *(uint *)(&param_1->field_0x0 + (ulonglong)((uint)param_2 >> 5) * 4) |
-       0x80000000U >> ((byte)param_2 & 0x1f);
+  *(uint *)(&partBits->field_0x0 + (ulonglong)((uint)boneIndex >> 5) * 4) =
+       *(uint *)(&partBits->field_0x0 + (ulonglong)((uint)boneIndex >> 5) * 4) |
+       0x80000000U >> ((byte)boneIndex & 0x1f);
   return;
 }
 
@@ -856,7 +858,7 @@ void __cdecl XAnimSetPartBit(DObjPartBits *param_1,int param_2)
 
 int __cdecl
 R_EyeSensor_GetBonePos
-          (DObj *param_1,scr_string_t param_2,cpose_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (DObj *obj,scr_string_t name,cpose_t *pose,vec3_t *bonePos,vec3_t *boneDirection)
 
 {
   int iVar1;
@@ -871,7 +873,7 @@ R_EyeSensor_GetBonePos
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_a8[0] = 0xfe;
-  iVar1 = DObjGetBoneAndModelIndexClient(param_1,param_2,local_a8,&local_a4);
+  iVar1 = DObjGetBoneAndModelIndexClient(obj,name,local_a8,&local_a4);
   if (iVar1 != 0) {
     uVar2 = 0;
     pDVar3 = &local_78;
@@ -881,15 +883,15 @@ R_EyeSensor_GetBonePos
       uVar2 = uVar2 + 1;
     } while (uVar2 < 2);
     XAnimSetPartBit(&local_78,(uint)local_a8[0]);
-    CG_LocationTraceDobjCalcPose(param_1,param_3,&local_78);
-    iVar1 = CG_DObjGetWorldBoneMatrix(param_3,param_1,(uint)local_a8[0],&local_a0,param_4);
+    CG_LocationTraceDobjCalcPose(obj,pose,&local_78);
+    iVar1 = CG_DObjGetWorldBoneMatrix(pose,obj,(uint)local_a8[0],&local_a0,bonePos);
     if (iVar1 != 0) {
-      param_5->v[1] = (float)local_a0._16_4_ * -1.0;
-      param_5->v[2] = (float)local_a0._20_4_ * -1.0;
-      param_5->v[0] = (float)local_a0._12_4_ * -1.0;
-      param_4->v[0] = (float)local_a0._12_4_ * -1.0 * 5.0 + param_4->v[0];
-      param_4->v[1] = param_5->v[1] * 5.0 + param_4->v[1];
-      param_4->v[2] = param_5->v[2] * 5.0 + param_4->v[2];
+      boneDirection->v[1] = (float)local_a0._16_4_ * -1.0;
+      boneDirection->v[2] = (float)local_a0._20_4_ * -1.0;
+      boneDirection->v[0] = (float)local_a0._12_4_ * -1.0;
+      bonePos->v[0] = (float)local_a0._12_4_ * -1.0 * 5.0 + bonePos->v[0];
+      bonePos->v[1] = boneDirection->v[1] * 5.0 + bonePos->v[1];
+      bonePos->v[2] = boneDirection->v[2] * 5.0 + bonePos->v[2];
       return 1;
     }
   }
@@ -917,7 +919,8 @@ R_EyeSensor_GetBonePos
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl R_EyeSensor_GetSensorPos(DObj *param_1,cpose_t *param_2,vec3_t *param_3,vec3_t *param_4)
+int __cdecl
+R_EyeSensor_GetSensorPos(DObj *obj,cpose_t *pose,vec3_t *sensorPos,vec3_t *sensorDirection)
 
 {
   int iVar1;
@@ -930,41 +933,41 @@ int __cdecl R_EyeSensor_GetSensorPos(DObj *param_1,cpose_t *param_2,vec3_t *para
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  *(undefined8 *)param_4 = 0;
-  param_4->v[2] = 0.0;
+  *(undefined8 *)sensorPos = 0;
+  sensorPos->v[2] = 0.0;
+  *(undefined8 *)sensorDirection = 0;
+  sensorDirection->v[2] = 0.0;
   fVar4 = 0.0;
   fVar3 = 0.0;
-  iVar1 = R_EyeSensor_GetBonePos(param_1,scr_const.j_eyeball_le,param_2,&local_88,&local_78);
+  iVar1 = R_EyeSensor_GetBonePos(obj,scr_const.j_eyeball_le,pose,&local_88,&local_78);
   fVar2 = 1.0;
   if (iVar1 != 0) {
-    param_3->v[0] = local_88.v[0] + param_3->v[0];
-    param_3->v[1] = local_88.v[1] + param_3->v[1];
-    param_3->v[2] = local_88.v[2] + param_3->v[2];
-    param_4->v[0] = local_78.v[0] + param_4->v[0];
-    param_4->v[2] = local_78.v[2] + param_4->v[2];
-    param_4->v[1] = local_78.v[1] + param_4->v[1];
+    sensorPos->v[0] = local_88.v[0] + sensorPos->v[0];
+    sensorPos->v[1] = local_88.v[1] + sensorPos->v[1];
+    sensorPos->v[2] = local_88.v[2] + sensorPos->v[2];
+    sensorDirection->v[0] = local_78.v[0] + sensorDirection->v[0];
+    sensorDirection->v[2] = local_78.v[2] + sensorDirection->v[2];
+    sensorDirection->v[1] = local_78.v[1] + sensorDirection->v[1];
     fVar3 = fVar2;
   }
-  iVar1 = R_EyeSensor_GetBonePos(param_1,scr_const.j_eyeball_ri,param_2,&local_88,&local_78);
+  iVar1 = R_EyeSensor_GetBonePos(obj,scr_const.j_eyeball_ri,pose,&local_88,&local_78);
   if (iVar1 != 0) {
-    param_3->v[0] = local_88.v[0] + param_3->v[0];
-    param_3->v[1] = local_88.v[1] + param_3->v[1];
-    param_3->v[2] = local_88.v[2] + param_3->v[2];
-    param_4->v[0] = local_78.v[0] + param_4->v[0];
-    param_4->v[2] = local_78.v[2] + param_4->v[2];
-    param_4->v[1] = local_78.v[1] + param_4->v[1];
+    sensorPos->v[0] = local_88.v[0] + sensorPos->v[0];
+    sensorPos->v[1] = local_88.v[1] + sensorPos->v[1];
+    sensorPos->v[2] = local_88.v[2] + sensorPos->v[2];
+    sensorDirection->v[0] = local_78.v[0] + sensorDirection->v[0];
+    sensorDirection->v[2] = local_78.v[2] + sensorDirection->v[2];
+    sensorDirection->v[1] = local_78.v[1] + sensorDirection->v[1];
     fVar3 = fVar3 + fVar2;
   }
   if (fVar4 < fVar3) {
     fVar2 = fVar2 / fVar3;
-    param_3->v[0] = fVar2 * param_3->v[0];
-    param_3->v[2] = fVar2 * param_3->v[2];
-    param_3->v[1] = fVar2 * param_3->v[1];
-    param_4->v[0] = fVar2 * param_4->v[0];
-    param_4->v[2] = fVar2 * param_4->v[2];
-    param_4->v[1] = fVar2 * param_4->v[1];
+    sensorPos->v[0] = fVar2 * sensorPos->v[0];
+    sensorPos->v[2] = fVar2 * sensorPos->v[2];
+    sensorPos->v[1] = fVar2 * sensorPos->v[1];
+    sensorDirection->v[0] = fVar2 * sensorDirection->v[0];
+    sensorDirection->v[2] = fVar2 * sensorDirection->v[2];
+    sensorDirection->v[1] = fVar2 * sensorDirection->v[1];
   }
   return (uint)(fVar4 < fVar3);
 }
@@ -1002,14 +1005,13 @@ int __cdecl R_EyeSensor_GetSensorPos(DObj *param_1,cpose_t *param_2,vec3_t *para
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-float __cdecl
-R_EyeSensor_GetPupilSizeFromSensor(DObj *param_1,cpose_t *param_2,vec3_t *param_3,uint param_4)
+float __cdecl R_EyeSensor_GetPupilSizeFromSensor(DObj *obj,cpose_t *pose,vec3_t *origin,uint entnum)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  float fVar2;
   float fVar3;
-  float fVar4;
   undefined1 auStackY_1d8 [32];
   vec3_t local_1a8;
   vec3_t local_198;
@@ -1019,31 +1021,31 @@ R_EyeSensor_GetPupilSizeFromSensor(DObj *param_1,cpose_t *param_2,vec3_t *param_
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  LVar1 = frontEndDataOut->localClientNum;
-  CL_GetViewPos(LVar1,&local_188);
-  if (((local_188.v[1] - param_3->v[1]) * (local_188.v[1] - param_3->v[1]) +
-       (local_188.v[0] - param_3->v[0]) * (local_188.v[0] - param_3->v[0]) +
-       (local_188.v[2] - param_3->v[2]) * (local_188.v[2] - param_3->v[2]) < 40000.0) &&
-     (iVar2 = R_EyeSensor_GetSensorPos(param_1,param_2,&local_178,&local_188), iVar2 != 0)) {
-    R_AllocLightSensors(param_4 + 0x800,&local_178,1,0.0,&local_188);
-    iVar2 = R_LightSensor_QueryEntity(param_4 + 0x800,&local_168);
-    if (iVar2 != 0) {
+  localClientNum = frontEndDataOut->localClientNum;
+  CL_GetViewPos(localClientNum,&local_188);
+  if (((local_188.v[1] - origin->v[1]) * (local_188.v[1] - origin->v[1]) +
+       (local_188.v[0] - origin->v[0]) * (local_188.v[0] - origin->v[0]) +
+       (local_188.v[2] - origin->v[2]) * (local_188.v[2] - origin->v[2]) < 40000.0) &&
+     (iVar1 = R_EyeSensor_GetSensorPos(obj,pose,&local_178,&local_188), iVar1 != 0)) {
+    R_AllocLightSensors(entnum + 0x800,&local_178,1,0.0,&local_188);
+    iVar1 = R_LightSensor_QueryEntity(entnum + 0x800,&local_168);
+    if (iVar1 != 0) {
       local_168.sampleLuminance[0] =
            local_168.sampleLuminance[0] * (r_eyeSensorLuminanceScale->current).value;
-      fVar3 = log10f(local_168.sampleLuminance[0] * 1000.0);
-      fVar3 = tanhf(fVar3 * 0.4);
-      R_EyeSensor_UpdatePupil(LVar1,s_eyeSensorEntity + param_4,5.0 - fVar3 * 3.0);
+      fVar2 = log10f(local_168.sampleLuminance[0] * 1000.0);
+      fVar2 = tanhf(fVar2 * 0.4);
+      R_EyeSensor_UpdatePupil(localClientNum,s_eyeSensorEntity + entnum,5.0 - fVar2 * 3.0);
     }
     s_sensorCount = s_sensorCount + 1;
-    fVar3 = R_EyeSensor_UnrestStateStarkNoise(LVar1);
-    fVar3 = fVar3 + s_eyeSensorEntity[param_4].pupilDiameter;
-    fVar4 = I_fclamp(fVar3,2.0,8.0);
-    fVar4 = I_fclamp(fVar4 * 0.0798722,0.0,1.0);
+    fVar2 = R_EyeSensor_UnrestStateStarkNoise(localClientNum);
+    fVar2 = fVar2 + s_eyeSensorEntity[entnum].pupilDiameter;
+    fVar3 = I_fclamp(fVar2,2.0,8.0);
+    fVar3 = I_fclamp(fVar3 * 0.0798722,0.0,1.0);
     local_1a8.v[2] = local_188.v[2];
     local_198._0_8_ = local_178._0_8_;
     local_198.v[2] = local_178.v[2];
-    R_LightSensor_DebugText(&local_198,&local_1a8,local_168.sampleLuminance[0],fVar3,fVar4,0);
-    return fVar4;
+    R_LightSensor_DebugText(&local_198,&local_1a8,local_168.sampleLuminance[0],fVar2,fVar3,0);
+    return fVar3;
   }
   return 0.0;
 }
@@ -1081,16 +1083,16 @@ R_EyeSensor_GetPupilSizeFromSensor(DObj *param_1,cpose_t *param_2,vec3_t *param_
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 float __cdecl
-R_EyeSensor_GetPupilSizeFromScript(DObj *param_1,cpose_t *param_2,uint param_3,float param_4)
+R_EyeSensor_GetPupilSizeFromScript(DObj *obj,cpose_t *pose,uint entnum,float scriptPupilDiameter)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  char *pcVar3;
-  float fVar4;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  char *string;
+  float fVar2;
   undefined1 extraout_var [60];
-  undefined1 auVar5 [64];
-  float fVar6;
+  undefined1 auVar3 [64];
+  float max;
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -1098,32 +1100,32 @@ R_EyeSensor_GetPupilSizeFromScript(DObj *param_1,cpose_t *param_2,uint param_3,f
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  fVar6 = 8.0;
-  LVar1 = frontEndDataOut->localClientNum;
-  fVar4 = I_fclamp(param_4,2.0,8.0);
-  R_EyeSensor_UpdatePupil(LVar1,s_eyeSensorEntity + param_3,fVar4);
-  fVar4 = R_EyeSensor_UnrestStateStarkNoise(LVar1);
-  fVar4 = I_fclamp(fVar4 + s_eyeSensorEntity[param_3].pupilDiameter,2.0,fVar6);
-  auVar5._0_4_ = I_fclamp(fVar4 * 0.0798722,0.0,1.0);
-  auVar5._4_60_ = extraout_var;
-  auVar5 = ZEXT1664(auVar5._0_16_);
-  iVar2 = R_EyeSensor_GetSensorPos(param_1,param_2,&local_78,&local_68);
-  fVar4 = auVar5._0_4_;
-  if (iVar2 != 0) {
+  max = 8.0;
+  localClientNum = frontEndDataOut->localClientNum;
+  fVar2 = I_fclamp(scriptPupilDiameter,2.0,8.0);
+  R_EyeSensor_UpdatePupil(localClientNum,s_eyeSensorEntity + entnum,fVar2);
+  fVar2 = R_EyeSensor_UnrestStateStarkNoise(localClientNum);
+  fVar2 = I_fclamp(fVar2 + s_eyeSensorEntity[entnum].pupilDiameter,2.0,max);
+  auVar3._0_4_ = I_fclamp(fVar2 * 0.0798722,0.0,1.0);
+  auVar3._4_60_ = extraout_var;
+  auVar3 = ZEXT1664(auVar3._0_16_);
+  iVar1 = R_EyeSensor_GetSensorPos(obj,pose,&local_78,&local_68);
+  fVar2 = auVar3._0_4_;
+  if (iVar1 != 0) {
     local_88.v[0] = local_78.v[0];
     local_88.v[1] = local_78.v[1];
     local_88.v[2] = local_78.v[2];
     if ((r_eyeSensorDebug->current).enabled != false) {
-      pcVar3 = va("SCRIPTED - %.2fmm - %.2f%%");
-      CG_DebugStarWithText(&local_88,&colorRed,&colorRed,pcVar3,0.075,0);
-      local_78.v[0] = fVar6 * local_68.v[0] + local_88.v[0];
-      local_78.v[1] = fVar6 * local_68.v[1] + local_88.v[1];
-      local_78.v[2] = fVar6 * local_68.v[2] + local_88.v[2];
+      string = va("SCRIPTED - %.2fmm - %.2f%%");
+      CG_DebugStarWithText(&local_88,&colorRed,&colorRed,string,0.075,0);
+      local_78.v[0] = max * local_68.v[0] + local_88.v[0];
+      local_78.v[1] = max * local_68.v[1] + local_88.v[1];
+      local_78.v[2] = max * local_68.v[2] + local_88.v[2];
       CG_DebugLine(&local_88,&local_78,&colorBlue,0,0);
-      fVar4 = auVar5._0_4_;
+      fVar2 = auVar3._0_4_;
     }
   }
-  return fVar4;
+  return fVar2;
 }
 
 
@@ -1162,12 +1164,12 @@ R_EyeSensor_GetPupilSizeFromScript(DObj *param_1,cpose_t *param_2,uint param_3,f
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl R_EyeSensor_AddLightSensors(GfxViewInfo *param_1,GfxSceneEntity *param_2)
+void __cdecl R_EyeSensor_AddLightSensors(GfxViewInfo *viewInfo,GfxSceneEntity *sceneEnt)
 
 {
   centity_t *pcVar1;
-  uint uVar2;
-  float fVar3;
+  uint entnum;
+  float fVar2;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec3_t local_28;
@@ -1175,29 +1177,30 @@ void __cdecl R_EyeSensor_AddLightSensors(GfxViewInfo *param_1,GfxSceneEntity *pa
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   if (((r_eyeSensor->current).enabled != false) &&
-     ((*(uint *)&param_2->field_0x568 & 0x3ffc00) < 0x200000)) {
+     ((*(uint *)&sceneEnt->field_0x568 & 0x3ffc00) < 0x200000)) {
     if (0xf < s_sensorCount) {
       R_WarnOncePerFrame(R_WARN_EYE_SENSOR_LIMIT);
       return;
     }
-    GfxSceneEntity_GetPlacementOrigin(param_2,&local_28);
-    pcVar1 = CG_GetEntity(frontEndDataOut->localClientNum,param_2->entnum);
+    GfxSceneEntity_GetPlacementOrigin(sceneEnt,&local_28);
+    pcVar1 = CG_GetEntity(frontEndDataOut->localClientNum,sceneEnt->entnum);
     if ((pcVar1->nextState).eType == ET_ACTOR) {
-      fVar3 = (pcVar1->nextState).lerp.u.actor.pupilDiameter;
+      fVar2 = (pcVar1->nextState).lerp.u.actor.pupilDiameter;
     }
     else {
-      fVar3 = 0.0;
+      fVar2 = 0.0;
     }
-    uVar2 = param_2->entnum;
-    if (fVar3 == 0.0) {
+    entnum = sceneEnt->entnum;
+    if (fVar2 == 0.0) {
       local_38.v[2] = local_28.v[2];
       local_38._0_8_ = local_28._0_8_;
-      fVar3 = R_EyeSensor_GetPupilSizeFromSensor(param_2->obj,(param_2->info).pose,&local_38,uVar2);
+      fVar2 = R_EyeSensor_GetPupilSizeFromSensor
+                        (sceneEnt->obj,(sceneEnt->info).pose,&local_38,entnum);
     }
     else {
-      fVar3 = R_EyeSensor_GetPupilSizeFromScript(param_2->obj,(param_2->info).pose,uVar2,fVar3);
+      fVar2 = R_EyeSensor_GetPupilSizeFromScript(sceneEnt->obj,(sceneEnt->info).pose,entnum,fVar2);
     }
-    pcVar1->eyeSensorPupilSize = fVar3;
+    pcVar1->eyeSensorPupilSize = fVar2;
   }
   return;
 }
@@ -1236,40 +1239,40 @@ void __cdecl R_EyeSensor_AddLightSensors(GfxViewInfo *param_1,GfxSceneEntity *pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl R_EyeSensor_AddLightSensors(GfxViewInfo *param_1,GfxSceneModel *param_2)
+void __cdecl R_EyeSensor_AddLightSensors(GfxViewInfo *viewInfo,GfxSceneModel *sceneModel)
 
 {
-  LocalClientNum_t LVar1;
-  cpose_t *pcVar2;
-  centity_t *pcVar3;
-  uint uVar4;
-  float fVar5;
+  LocalClientNum_t localClientNum;
+  cpose_t *pose;
+  centity_t *pcVar1;
+  uint handle;
+  float fVar2;
   vec3_t local_18;
   
-  if ((((r_eyeSensor->current).enabled != false) && (uVar4 = param_2->entnum, uVar4 < 0x800)) &&
-     (param_2->obj != (DObj *)0x0)) {
+  if ((((r_eyeSensor->current).enabled != false) && (handle = sceneModel->entnum, handle < 0x800))
+     && (sceneModel->obj != (DObj *)0x0)) {
     if (0xf < s_sensorCount) {
       R_WarnOncePerFrame(R_WARN_EYE_SENSOR_LIMIT);
       return;
     }
-    LVar1 = frontEndDataOut->localClientNum;
-    pcVar2 = CG_GetPose(LVar1,uVar4);
-    pcVar3 = CG_GetEntity(LVar1,param_2->entnum);
-    if ((pcVar3->nextState).eType == ET_ACTOR) {
-      fVar5 = (pcVar3->nextState).lerp.u.actor.pupilDiameter;
+    localClientNum = frontEndDataOut->localClientNum;
+    pose = CG_GetPose(localClientNum,handle);
+    pcVar1 = CG_GetEntity(localClientNum,sceneModel->entnum);
+    if ((pcVar1->nextState).eType == ET_ACTOR) {
+      fVar2 = (pcVar1->nextState).lerp.u.actor.pupilDiameter;
     }
     else {
-      fVar5 = 0.0;
+      fVar2 = 0.0;
     }
-    if (fVar5 == 0.0) {
-      local_18._0_8_ = *(undefined8 *)&(param_2->placement).base.origin;
-      local_18.v[2] = (param_2->placement).base.origin.v[2];
-      fVar5 = R_EyeSensor_GetPupilSizeFromSensor(param_2->obj,pcVar2,&local_18,param_2->entnum);
+    if (fVar2 == 0.0) {
+      local_18._0_8_ = *(undefined8 *)&(sceneModel->placement).base.origin;
+      local_18.v[2] = (sceneModel->placement).base.origin.v[2];
+      fVar2 = R_EyeSensor_GetPupilSizeFromSensor(sceneModel->obj,pose,&local_18,sceneModel->entnum);
     }
     else {
-      fVar5 = R_EyeSensor_GetPupilSizeFromScript(param_2->obj,pcVar2,param_2->entnum,fVar5);
+      fVar2 = R_EyeSensor_GetPupilSizeFromScript(sceneModel->obj,pose,sceneModel->entnum,fVar2);
     }
-    pcVar3->eyeSensorPupilSize = fVar5;
+    pcVar1->eyeSensorPupilSize = fVar2;
   }
   return;
 }

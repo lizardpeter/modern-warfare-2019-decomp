@@ -21,8 +21,8 @@ hclStandardLinkConstraintSet::hclStandardLinkConstraintSet(hclStandardLinkConstr
 
 void __cdecl
 solveStandardLinkBatch
-          (int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-          hkSimdFloat32 *param_5)
+          (int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -47,16 +47,16 @@ solveStandardLinkBatch
   float fVar20;
   undefined1 auVar21 [16];
   
-  lVar11 = (longlong)param_1;
-  if (0 < param_1) {
+  lVar11 = (longlong)batchSize;
+  if (0 < batchSize) {
     auVar21._0_12_ = ZEXT812(0);
     auVar21._12_4_ = 0;
-    puVar10 = (undefined4 *)((longlong)param_4 + 4);
+    puVar10 = (undefined4 *)((longlong)linkData + 4);
     do {
       uVar6 = *(ushort *)((longlong)puVar10 + -2);
       uVar7 = *(ushort *)(puVar10 + -1);
-      auVar8 = vsubps_avx((undefined1  [16])param_2[uVar6].m_quad,
-                          (undefined1  [16])param_2[uVar7].m_quad);
+      auVar8 = vsubps_avx((undefined1  [16])positions[uVar6].m_quad,
+                          (undefined1  [16])positions[uVar7].m_quad);
       auVar14 = vdpps_avx(auVar8,auVar8,0x7f);
       auVar12 = vcmpps_avx(auVar14,auVar21,2);
       auVar13 = vrsqrtps_avx(auVar14);
@@ -75,27 +75,31 @@ solveStandardLinkBatch
       auVar13._8_4_ = fVar19 * auVar14._8_4_;
       auVar13._12_4_ = fVar20 * auVar14._12_4_;
       auVar12 = vsubps_avx(auVar13,auVar12);
-      fVar5 = param_3[uVar6].m_invMass;
-      fVar15 = auVar12._0_4_ * fVar4 * (param_5->m_real).m128_f32[0] * fVar17 * auVar8._0_4_;
-      fVar16 = auVar12._4_4_ * fVar4 * (param_5->m_real).m128_f32[1] * fVar18 * auVar8._4_4_;
-      fVar19 = auVar12._8_4_ * fVar4 * (param_5->m_real).m128_f32[2] * fVar19 * auVar8._8_4_;
-      fVar20 = auVar12._12_4_ * fVar4 * (param_5->m_real).m128_f32[3] * fVar20 * auVar8._12_4_;
-      fVar4 = param_3[uVar7].m_invMass;
+      fVar5 = datas[uVar6].m_invMass;
+      fVar15 = auVar12._0_4_ * fVar4 * (constraintStiffness->m_real).m128_f32[0] *
+               fVar17 * auVar8._0_4_;
+      fVar16 = auVar12._4_4_ * fVar4 * (constraintStiffness->m_real).m128_f32[1] *
+               fVar18 * auVar8._4_4_;
+      fVar19 = auVar12._8_4_ * fVar4 * (constraintStiffness->m_real).m128_f32[2] *
+               fVar19 * auVar8._8_4_;
+      fVar20 = auVar12._12_4_ * fVar4 * (constraintStiffness->m_real).m128_f32[3] *
+               fVar20 * auVar8._12_4_;
+      fVar4 = datas[uVar7].m_invMass;
       auVar14._0_4_ = fVar5 * fVar15;
       auVar14._4_4_ = fVar5 * fVar16;
       auVar14._8_4_ = fVar5 * fVar19;
       auVar14._12_4_ = fVar5 * fVar20;
-      phVar1 = param_2 + uVar7;
+      phVar1 = positions + uVar7;
       fVar5 = (phVar1->m_quad).m128_f32[1];
       fVar17 = (phVar1->m_quad).m128_f32[2];
       fVar18 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar7;
+      phVar2 = positions + uVar7;
       (phVar2->m_quad).m128_f32[0] = fVar4 * fVar15 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar4 * fVar16 + fVar5;
       (phVar2->m_quad).m128_f32[2] = fVar4 * fVar19 + fVar17;
       (phVar2->m_quad).m128_f32[3] = fVar4 * fVar20 + fVar18;
-      hVar9.m_quad = (__m128)vsubps_avx((undefined1  [16])param_2[uVar6].m_quad,auVar14);
-      param_2[uVar6].m_quad = hVar9.m_quad;
+      hVar9.m_quad = (__m128)vsubps_avx((undefined1  [16])positions[uVar6].m_quad,auVar14);
+      positions[uVar6].m_quad = hVar9.m_quad;
       lVar11 = lVar11 + -1;
       puVar10 = puVar10 + 3;
     } while (lVar11 != 0);
@@ -109,29 +113,29 @@ solveStandardLinkBatch
 
 void __thiscall
 hclStandardLinkConstraintSet::apply
-          (hclStandardLinkConstraintSet *this,hclSimClothInstance *param_1,float param_2,
-          bool param_3)
+          (hclStandardLinkConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  ParticleData *pPVar1;
-  hkVector4f *phVar2;
+  ParticleData *datas;
+  hkVector4f *positions;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar1 [64];
   __m128 local_28 [2];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    pPVar1 = *(ParticleData **)&param_1->m_simClothData->m_particleDatas;
-    phVar2 = *(hkVector4f **)&param_1->m_particlePositions;
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    datas = *(ParticleData **)&simClothInstance->m_simClothData->m_particleDatas;
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtStandard Link Constraints");
     }
     hclClothIWProfileStart("Standard Link Constraints");
-    local_28[0] = (__m128)vshufps_avx(auVar3._0_16_,auVar3._0_16_,0);
+    local_28[0] = (__m128)vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
     solveStandardLinkBatch
-              (*(int *)&(this->m_links).field_0x8,phVar2,pPVar1,*(void **)&this->m_links,
+              (*(int *)&(this->m_links).field_0x8,positions,datas,*(void **)&this->m_links,
                (hkSimdFloat32 *)local_28);
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {

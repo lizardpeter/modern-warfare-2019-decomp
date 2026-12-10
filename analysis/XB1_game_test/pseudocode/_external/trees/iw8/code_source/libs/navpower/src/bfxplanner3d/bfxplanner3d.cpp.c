@@ -106,14 +106,14 @@ VolumeHandle * __thiscall bfx::VolumeHandle::VolumeHandle(VolumeHandle *this)
 
 // 142AA5900  VolumeHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:74)
 
-VolumeHandle * __thiscall bfx::VolumeHandle::VolumeHandle(VolumeHandle *this,VolumeHandle *param_1)
+VolumeHandle * __thiscall bfx::VolumeHandle::VolumeHandle(VolumeHandle *this,VolumeHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
   if (this != (VolumeHandle *)0x0) {
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -127,12 +127,12 @@ VolumeHandle * __thiscall bfx::VolumeHandle::VolumeHandle(VolumeHandle *this,Vol
 // 142AA5960  VolumeHandleImpl  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:84)
 
 VolumeHandleImpl * __thiscall
-bfx::VolumeHandleImpl::VolumeHandleImpl(VolumeHandleImpl *this,Volume *param_1)
+bfx::VolumeHandleImpl::VolumeHandleImpl(VolumeHandleImpl *this,Volume *pVolume)
 
 {
   if (this != (VolumeHandleImpl *)0x0) {
     *this = (VolumeHandleImpl)0x0;
-    Handle<bfx::Volume>::Handle<bfx::Volume>((Handle<bfx::Volume> *)this,param_1);
+    Handle<bfx::Volume>::Handle<bfx::Volume>((Handle<bfx::Volume> *)this,pVolume);
   }
   return this;
 }
@@ -141,7 +141,7 @@ bfx::VolumeHandleImpl::VolumeHandleImpl(VolumeHandleImpl *this,Volume *param_1)
 // 142AA8B50  CreateVolumeHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:92)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-VolumeHandle __cdecl bfx::CreateVolumeHandle(Volume *param_1)
+VolumeHandle __cdecl bfx::CreateVolumeHandle(Volume *pVolume)
 
 {
   uint uVar1;
@@ -150,8 +150,8 @@ VolumeHandle __cdecl bfx::CreateVolumeHandle(Volume *param_1)
   
   local_res8[0].m_pProxy = (HandleProxy *)0x0;
   Handle<bfx::Volume>::Handle<bfx::Volume>(local_res8,in_RDX);
-  if ((param_1 != (Volume *)0x0) &&
-     (param_1->_padding_ = (longlong)local_res8[0].m_pProxy,
+  if ((pVolume != (Volume *)0x0) &&
+     (pVolume->_padding_ = (longlong)local_res8[0].m_pProxy,
      local_res8[0].m_pProxy != (HandleProxy *)0x0)) {
     uVar1 = *(uint *)&(local_res8[0].m_pProxy)->m_refCount;
     *(uint *)&(local_res8[0].m_pProxy)->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
@@ -159,7 +159,7 @@ VolumeHandle __cdecl bfx::CreateVolumeHandle(Volume *param_1)
   if ((g_pCurInstance != (SystemInstance *)0x0) && (local_res8[0].m_pProxy != (HandleProxy *)0x0)) {
     HandleProxy::DisconnectFromHandle(local_res8[0].m_pProxy);
   }
-  return (VolumeHandle)param_1;
+  return (VolumeHandle)pVolume;
 }
 
 
@@ -168,65 +168,65 @@ VolumeHandle __cdecl bfx::CreateVolumeHandle(Volume *param_1)
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::SetVolumeHandles(Array<bfx::Volume_*> *param_1,VolumeHandle *param_2)
+void __cdecl bfx::SetVolumeHandles(Array<bfx::Volume_*> *volumes,VolumeHandle *pVolumesOutArray)
 
 {
-  Volume *pVVar1;
+  Volume *pTarget;
   MemoryManager *this;
-  HandleProxy *pHVar2;
-  uint uVar3;
-  HandleProxy *pHVar4;
+  HandleProxy *pHVar1;
+  uint uVar2;
+  HandleProxy *pHVar3;
   
-  pHVar4 = (HandleProxy *)0x0;
-  if (0 < param_1->m_size) {
+  pHVar3 = (HandleProxy *)0x0;
+  if (0 < volumes->m_size) {
     do {
-      pVVar1 = param_1->m_data[(int)pHVar4];
-      pHVar2 = param_2->m_pProxy;
-      if (pHVar2 == (HandleProxy *)0x0) {
+      pTarget = volumes->m_data[(int)pHVar3];
+      pHVar1 = pVolumesOutArray->m_pProxy;
+      if (pHVar1 == (HandleProxy *)0x0) {
 LAB_142aad754:
-        if (pVVar1 == (Volume *)0x0) {
-          param_2->m_pProxy = (void *)0x0;
+        if (pTarget == (Volume *)0x0) {
+          pVolumesOutArray->m_pProxy = (void *)0x0;
         }
         else {
-          pHVar2 = (HandleProxy *)pVVar1->_padding_;
-          if ((HandleProxy *)pVVar1->_padding_ == (HandleProxy *)0x0) {
+          pHVar1 = (HandleProxy *)pTarget->_padding_;
+          if ((HandleProxy *)pTarget->_padding_ == (HandleProxy *)0x0) {
             this = g_pCurInstance->m_pMemoryManager;
             if (this->m_debugFlags == 0) {
-              pHVar2 = (HandleProxy *)
+              pHVar1 = (HandleProxy *)
                        (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x10);
             }
             else {
-              pHVar2 = MemoryManager::Malloc(this,0x10,MEM_BFXSYSTEM,8);
+              pHVar1 = MemoryManager::Malloc(this,0x10,MEM_BFXSYSTEM,8);
             }
-            if (pHVar2 == (HandleProxy *)0x0) {
+            if (pHVar1 == (HandleProxy *)0x0) {
               if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
                 OutOfMemoryCrash();
-                pHVar2 = (HandleProxy *)0x0;
+                pHVar1 = (HandleProxy *)0x0;
               }
               else {
                 (*this->m_pOutOfMemCB)();
-                pHVar2 = (HandleProxy *)0x0;
+                pHVar1 = (HandleProxy *)0x0;
               }
             }
             else {
-              *(uint *)&pHVar2->m_refCount = *(uint *)&pHVar2->m_refCount & 0xc0000000;
-              pHVar2->m_pTarget = (HandleTargetBase *)0x0;
-              HandleProxy::ConnectToTarget(pHVar2,(HandleTargetBase *)pVVar1);
+              *(uint *)&pHVar1->m_refCount = *(uint *)&pHVar1->m_refCount & 0xc0000000;
+              pHVar1->m_pTarget = (HandleTargetBase *)0x0;
+              HandleProxy::ConnectToTarget(pHVar1,(HandleTargetBase *)pTarget);
             }
           }
-          param_2->m_pProxy = pHVar2;
-          uVar3 = *(uint *)&pHVar2->m_refCount;
-          *(uint *)&pHVar2->m_refCount = (uVar3 + 1 ^ uVar3) & 0xffffff ^ uVar3;
+          pVolumesOutArray->m_pProxy = pHVar1;
+          uVar2 = *(uint *)&pHVar1->m_refCount;
+          *(uint *)&pHVar1->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
         }
       }
-      else if ((Volume *)pHVar2->m_pTarget != pVVar1) {
-        HandleProxy::DisconnectFromHandle(pHVar2);
+      else if ((Volume *)pHVar1->m_pTarget != pTarget) {
+        HandleProxy::DisconnectFromHandle(pHVar1);
         goto LAB_142aad754;
       }
-      param_2 = param_2 + 1;
-      uVar3 = (int)pHVar4 + 1;
-      pHVar4 = (HandleProxy *)(ulonglong)uVar3;
-    } while ((int)uVar3 < param_1->m_size);
+      pVolumesOutArray = pVolumesOutArray + 1;
+      uVar2 = (int)pHVar3 + 1;
+      pHVar3 = (HandleProxy *)(ulonglong)uVar2;
+    } while ((int)uVar2 < volumes->m_size);
   }
   return;
 }
@@ -248,17 +248,17 @@ void __thiscall bfx::VolumeHandle::~VolumeHandle(VolumeHandle *this)
 
 // 142AA63A0  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:134)
 
-VolumeHandle * __thiscall bfx::VolumeHandle::operator=(VolumeHandle *this,VolumeHandle *param_1)
+VolumeHandle * __thiscall bfx::VolumeHandle::operator=(VolumeHandle *this,VolumeHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -280,7 +280,7 @@ Space * __thiscall bfx::Planner3D::GetSpace(Planner3D *this)
 
 // 142AA6440  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:146)
 
-bool __thiscall bfx::VolumeHandle::operator==(VolumeHandle *this,VolumeHandle *param_1)
+bool __thiscall bfx::VolumeHandle::operator==(VolumeHandle *this,VolumeHandle *rhs)
 
 {
   longlong lVar1;
@@ -291,8 +291,8 @@ bool __thiscall bfx::VolumeHandle::operator==(VolumeHandle *this,VolumeHandle *p
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (rhs->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)rhs->m_pProxy;
   }
   return lVar2 == lVar1;
 }
@@ -300,8 +300,7 @@ bool __thiscall bfx::VolumeHandle::operator==(VolumeHandle *this,VolumeHandle *p
 
 // 142AA4DC0  Swap<bfx::VolumeGraphMetric>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl
-bfx::Swap<bfx::VolumeGraphMetric>(VolumeGraphMetric *param_1,VolumeGraphMetric *param_2)
+void __cdecl bfx::Swap<bfx::VolumeGraphMetric>(VolumeGraphMetric *a,VolumeGraphMetric *b)
 
 {
   VolumeGraph *pVVar1;
@@ -310,24 +309,24 @@ bfx::Swap<bfx::VolumeGraphMetric>(VolumeGraphMetric *param_1,VolumeGraphMetric *
   float fVar4;
   undefined4 uVar5;
   
-  uVar3 = *(undefined4 *)&param_2->field_0x4;
-  pVVar1 = param_2->m_pGraph;
-  fVar4 = param_1->m_metric;
-  uVar5 = *(undefined4 *)&param_1->field_0x4;
-  pVVar2 = param_1->m_pGraph;
-  param_1->m_metric = param_2->m_metric;
-  *(undefined4 *)&param_1->field_0x4 = uVar3;
-  param_1->m_pGraph = pVVar1;
-  param_2->m_metric = fVar4;
-  *(undefined4 *)&param_2->field_0x4 = uVar5;
-  param_2->m_pGraph = pVVar2;
+  uVar3 = *(undefined4 *)&b->field_0x4;
+  pVVar1 = b->m_pGraph;
+  fVar4 = a->m_metric;
+  uVar5 = *(undefined4 *)&a->field_0x4;
+  pVVar2 = a->m_pGraph;
+  a->m_metric = b->m_metric;
+  *(undefined4 *)&a->field_0x4 = uVar3;
+  a->m_pGraph = pVVar1;
+  b->m_metric = fVar4;
+  *(undefined4 *)&b->field_0x4 = uVar5;
+  b->m_pGraph = pVVar2;
   return;
 }
 
 
 // 142AA6470  operator!=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:156)
 
-bool __thiscall bfx::VolumeHandle::operator!=(VolumeHandle *this,VolumeHandle *param_1)
+bool __thiscall bfx::VolumeHandle::operator!=(VolumeHandle *this,VolumeHandle *rhs)
 
 {
   longlong lVar1;
@@ -338,8 +337,8 @@ bool __thiscall bfx::VolumeHandle::operator!=(VolumeHandle *this,VolumeHandle *p
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (rhs->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)rhs->m_pProxy;
   }
   return lVar2 != lVar1;
 }
@@ -401,7 +400,7 @@ uint __thiscall bfx::VolumeHandle::GetVolumeUsageFlags(VolumeHandle *this)
 
 // 142AAD870  SetVolumeUsageFlags  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:195)
 
-void __thiscall bfx::VolumeHandle::SetVolumeUsageFlags(VolumeHandle *this,uint param_1)
+void __thiscall bfx::VolumeHandle::SetVolumeUsageFlags(VolumeHandle *this,uint volumeUsageFlags)
 
 {
   Volume *this_00;
@@ -411,8 +410,8 @@ void __thiscall bfx::VolumeHandle::SetVolumeUsageFlags(VolumeHandle *this,uint p
     this_00 = *(Volume **)this->m_pProxy;
   }
   if (this_00 != (Volume *)0x0) {
-    LogVolumeHandleSetUsageFlags(this,param_1);
-    Volume::SetVolumeUsageFlags(this_00,param_1);
+    LogVolumeHandleSetUsageFlags(this,volumeUsageFlags);
+    Volume::SetVolumeUsageFlags(this_00,volumeUsageFlags);
   }
   return;
 }
@@ -441,22 +440,22 @@ float __thiscall bfx::VolumeHandle::GetPenaltyMult(VolumeHandle *this)
 ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_> * __thiscall
 bfx::KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>::
 ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
-          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_> *this,Vec3 *param_1,
-          KDTree *param_2,ClosestVolumesProcessor<bfx::Path3DSpec> *param_3)
+          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_> *this,Vec3 *posWCoord
+          ,KDTree *kdtree,ClosestVolumesProcessor<bfx::Path3DSpec> *primProcessor)
 
 {
   Vec3 *pVVar1;
   Vec3 local_18;
   
-  this->m_primProcessor = param_3;
-  pVVar1 = Matrix::operator*(&param_2->m_worldToLocal,&local_18,param_1);
+  this->m_primProcessor = primProcessor;
+  pVVar1 = Matrix::operator*(&kdtree->m_worldToLocal,&local_18,posWCoord);
   (this->m_posLCoord).m_x = pVVar1->m_x;
   (this->m_posLCoord).m_y = pVVar1->m_y;
   (this->m_posLCoord).m_z = pVVar1->m_z;
-  (this->m_posWCoord).m_x = param_1->m_x;
-  (this->m_posWCoord).m_y = param_1->m_y;
-  (this->m_posWCoord).m_z = param_1->m_z;
-  this->m_nodeStack[0].m_pNode = param_2->m_pRoot;
+  (this->m_posWCoord).m_x = posWCoord->m_x;
+  (this->m_posWCoord).m_y = posWCoord->m_y;
+  (this->m_posWCoord).m_z = posWCoord->m_z;
+  this->m_nodeStack[0].m_pNode = kdtree->m_pRoot;
   this->m_nodeStack[0].m_atLeastThisFarAway = 0.0;
   this->m_pNextData = this->m_nodeStack + 1;
   return this;
@@ -468,22 +467,22 @@ ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
 ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_> * __thiscall
 bfx::KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>::
 ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>
-          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_> *this,Vec3 *param_1,
-          KDTree *param_2,ClosestVolumesProcessor<bfx::VRT> *param_3)
+          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_> *this,Vec3 *posWCoord,
+          KDTree *kdtree,ClosestVolumesProcessor<bfx::VRT> *primProcessor)
 
 {
   Vec3 *pVVar1;
   Vec3 local_18;
   
-  this->m_primProcessor = param_3;
-  pVVar1 = Matrix::operator*(&param_2->m_worldToLocal,&local_18,param_1);
+  this->m_primProcessor = primProcessor;
+  pVVar1 = Matrix::operator*(&kdtree->m_worldToLocal,&local_18,posWCoord);
   (this->m_posLCoord).m_x = pVVar1->m_x;
   (this->m_posLCoord).m_y = pVVar1->m_y;
   (this->m_posLCoord).m_z = pVVar1->m_z;
-  (this->m_posWCoord).m_x = param_1->m_x;
-  (this->m_posWCoord).m_y = param_1->m_y;
-  (this->m_posWCoord).m_z = param_1->m_z;
-  this->m_nodeStack[0].m_pNode = param_2->m_pRoot;
+  (this->m_posWCoord).m_x = posWCoord->m_x;
+  (this->m_posWCoord).m_y = posWCoord->m_y;
+  (this->m_posWCoord).m_z = posWCoord->m_z;
+  this->m_nodeStack[0].m_pNode = kdtree->m_pRoot;
   this->m_nodeStack[0].m_atLeastThisFarAway = 0.0;
   this->m_pNextData = this->m_nodeStack + 1;
   return this;
@@ -492,7 +491,7 @@ ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>
 
 // 142AAD690  SetPenaltyMult  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:221)
 
-void __thiscall bfx::VolumeHandle::SetPenaltyMult(VolumeHandle *this,float param_1)
+void __thiscall bfx::VolumeHandle::SetPenaltyMult(VolumeHandle *this,float penaltyMult)
 
 {
   Volume *this_00;
@@ -502,8 +501,8 @@ void __thiscall bfx::VolumeHandle::SetPenaltyMult(VolumeHandle *this,float param
     this_00 = *(Volume **)this->m_pProxy;
   }
   if (this_00 != (Volume *)0x0) {
-    LogVolumeHandleSetPenaltyMult(this,param_1);
-    Volume::SetPenaltyMult(this_00,param_1);
+    LogVolumeHandleSetPenaltyMult(this,penaltyMult);
+    Volume::SetPenaltyMult(this_00,penaltyMult);
   }
   return;
 }
@@ -513,7 +512,8 @@ void __thiscall bfx::VolumeHandle::SetPenaltyMult(VolumeHandle *this,float param
 
 int __thiscall
 bfx::KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>::Traverse
-          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_> *this,int param_1)
+          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_> *this,
+          int numTraversals)
 
 {
   float fVar1;
@@ -535,7 +535,7 @@ bfx::KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
   Vec3 local_38 [2];
   undefined1 extraout_var [60];
   
-  iVar10 = param_1;
+  iVar10 = numTraversals;
   if (this->m_nodeStack < this->m_pNextData) {
     auVar15 = ZEXT1264(ZEXT812(0));
     pKVar11 = this->m_pNextData;
@@ -631,7 +631,7 @@ LAB_142aadc64:
       pKVar11 = pKVar9;
     } while (this->m_nodeStack < pKVar9);
   }
-  return param_1 - iVar10;
+  return numTraversals - iVar10;
 }
 
 
@@ -639,7 +639,7 @@ LAB_142aadc64:
 
 int __thiscall
 bfx::KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>::Traverse
-          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_> *this,int param_1)
+          (ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_> *this,int numTraversals)
 
 {
   float fVar1;
@@ -662,7 +662,7 @@ bfx::KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>::Trave
   Vec3 local_48 [4];
   undefined1 extraout_var [60];
   
-  iVar10 = param_1;
+  iVar10 = numTraversals;
   if (this->m_nodeStack < this->m_pNextData) {
     auVar16 = ZEXT1264(ZEXT812(0));
     pKVar12 = this->m_pNextData;
@@ -766,7 +766,7 @@ LAB_142aadfd8:
       pKVar12 = pKVar9;
     } while (this->m_nodeStack < pKVar9);
   }
-  return param_1 - iVar10;
+  return numTraversals - iVar10;
 }
 
 
@@ -790,7 +790,7 @@ uint __thiscall bfx::VolumeHandle::GetUserData(VolumeHandle *this)
 
 // 142AAD6E0  SetUserData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:247)
 
-void __thiscall bfx::VolumeHandle::SetUserData(VolumeHandle *this,uint param_1)
+void __thiscall bfx::VolumeHandle::SetUserData(VolumeHandle *this,uint userData)
 
 {
   longlong lVar1;
@@ -800,7 +800,7 @@ void __thiscall bfx::VolumeHandle::SetUserData(VolumeHandle *this,uint param_1)
     lVar1 = *(longlong *)this->m_pProxy;
   }
   if (lVar1 != 0) {
-    *(uint *)(lVar1 + 0x40) = param_1;
+    *(uint *)(lVar1 + 0x40) = userData;
   }
   return;
 }
@@ -810,12 +810,12 @@ void __thiscall bfx::VolumeHandle::SetUserData(VolumeHandle *this,uint param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::OverrideMaxVolumePenaltyMult(float param_1)
+void __cdecl bfx::OverrideMaxVolumePenaltyMult(float maxPenalty)
 
 {
-  LogOverrideMaxVolumePenaltyMult(param_1);
-  if (1.0 < param_1) {
-    *(float *)&g_pCurInstance->m_pComponentManager->m_components[2][2]._padding_ = param_1;
+  LogOverrideMaxVolumePenaltyMult(maxPenalty);
+  if (1.0 < maxPenalty) {
+    *(float *)&g_pCurInstance->m_pComponentManager->m_components[2][2]._padding_ = maxPenalty;
   }
   return;
 }
@@ -823,7 +823,7 @@ void __cdecl bfx::OverrideMaxVolumePenaltyMult(float param_1)
 
 // 142AAB9D0  IsPosInside  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:271)
 
-bool __thiscall bfx::VolumeHandle::IsPosInside(VolumeHandle *this,Vector3 *param_1)
+bool __thiscall bfx::VolumeHandle::IsPosInside(VolumeHandle *this,Vector3 *pos)
 
 {
   bool bVar1;
@@ -838,9 +838,9 @@ bool __thiscall bfx::VolumeHandle::IsPosInside(VolumeHandle *this,Vector3 *param
   }
   if (this_00 != (Volume *)0x0) {
     pSVar2 = Volume::GetSpace(this_00);
-    local_28.m_x = param_1->m_x;
-    local_28.m_y = param_1->m_y;
-    local_28.m_z = param_1->m_z;
+    local_28.m_x = pos->m_x;
+    local_28.m_y = pos->m_y;
+    local_28.m_z = pos->m_z;
     Matrix::operator*(&pSVar2->m_matWorldToSpace,&local_1c,&local_28);
     bVar1 = Volume::IsPosInside(this_00,&local_1c);
     return bVar1;
@@ -911,7 +911,7 @@ bool __thiscall bfx::VolumeHandle::IsValid(VolumeHandle *this)
 
 void __thiscall
 bfx::KDTree::ProcessClosestPrims<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
-          (KDTree *this,Vec3 *param_1,ClosestVolumesProcessor<bfx::Path3DSpec> *param_2)
+          (KDTree *this,Vec3 *posWCoord,ClosestVolumesProcessor<bfx::Path3DSpec> *primProcessor)
 
 {
   Vec3 *pVVar1;
@@ -920,15 +920,15 @@ bfx::KDTree::ProcessClosestPrims<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
   undefined8 uStack_10;
   
   uStack_10 = 0x142aa4c10;
-  local_1038.m_primProcessor = param_2;
-  pVVar1 = Matrix::operator*(&this->m_worldToLocal,&local_1048,param_1);
+  local_1038.m_primProcessor = primProcessor;
+  pVVar1 = Matrix::operator*(&this->m_worldToLocal,&local_1048,posWCoord);
   local_1038.m_posLCoord.m_x = pVVar1->m_x;
   local_1038.m_posLCoord.m_y = pVVar1->m_y;
   local_1038.m_posLCoord.m_z = pVVar1->m_z;
-  local_1038.m_posWCoord.m_x = param_1->m_x;
+  local_1038.m_posWCoord.m_x = posWCoord->m_x;
   local_1038.m_nodeStack[0].m_pNode = this->m_pRoot;
-  local_1038.m_posWCoord.m_y = param_1->m_y;
-  local_1038.m_posWCoord.m_z = param_1->m_z;
+  local_1038.m_posWCoord.m_y = posWCoord->m_y;
+  local_1038.m_posWCoord.m_z = posWCoord->m_z;
   local_1038.m_pNextData = local_1038.m_nodeStack + 1;
   local_1038.m_nodeStack[0].m_atLeastThisFarAway = 0.0;
   ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>::Traverse
@@ -943,7 +943,7 @@ bfx::KDTree::ProcessClosestPrims<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
 
 void __thiscall
 bfx::KDTree::ProcessClosestPrims<bfx::ClosestVolumesProcessor<bfx::VRT>_>
-          (KDTree *this,Vec3 *param_1,ClosestVolumesProcessor<bfx::VRT> *param_2)
+          (KDTree *this,Vec3 *posWCoord,ClosestVolumesProcessor<bfx::VRT> *primProcessor)
 
 {
   Vec3 *pVVar1;
@@ -952,15 +952,15 @@ bfx::KDTree::ProcessClosestPrims<bfx::ClosestVolumesProcessor<bfx::VRT>_>
   undefined8 uStack_10;
   
   uStack_10 = 0x142aa4cf0;
-  local_1038.m_primProcessor = param_2;
-  pVVar1 = Matrix::operator*(&this->m_worldToLocal,&local_1048,param_1);
+  local_1038.m_primProcessor = primProcessor;
+  pVVar1 = Matrix::operator*(&this->m_worldToLocal,&local_1048,posWCoord);
   local_1038.m_posLCoord.m_x = pVVar1->m_x;
   local_1038.m_posLCoord.m_y = pVVar1->m_y;
   local_1038.m_posLCoord.m_z = pVVar1->m_z;
-  local_1038.m_posWCoord.m_x = param_1->m_x;
+  local_1038.m_posWCoord.m_x = posWCoord->m_x;
   local_1038.m_nodeStack[0].m_pNode = this->m_pRoot;
-  local_1038.m_posWCoord.m_y = param_1->m_y;
-  local_1038.m_posWCoord.m_z = param_1->m_z;
+  local_1038.m_posWCoord.m_y = posWCoord->m_y;
+  local_1038.m_posWCoord.m_z = posWCoord->m_z;
   local_1038.m_pNextData = local_1038.m_nodeStack + 1;
   local_1038.m_nodeStack[0].m_atLeastThisFarAway = 0.0;
   ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>::Traverse(&local_1038,0x7fffffff);
@@ -983,11 +983,11 @@ void __thiscall bfx::VolumeHandle::Release(VolumeHandle *this)
 
 // 142AAB750  GetVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:320)
 
-Volume * __cdecl bfx::GetVolume(VolumeHandle *param_1)
+Volume * __cdecl bfx::GetVolume(VolumeHandle *volume)
 
 {
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    return *(Volume **)param_1->m_pProxy;
+  if (volume->m_pProxy != (undefined8 *)0x0) {
+    return *(Volume **)volume->m_pProxy;
   }
   return (Volume *)0x0;
 }
@@ -998,7 +998,7 @@ Volume * __cdecl bfx::GetVolume(VolumeHandle *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Volume_*>::expand_cap(Array<bfx::Volume_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Volume_*>::expand_cap(Array<bfx::Volume_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1007,7 +1007,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::expand_cap(Array<bfx::Volume_*> *this
   int iVar3;
   
   ppVVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppVVar2 = ppVVar1;
@@ -1034,7 +1034,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::expand_cap(Array<bfx::Volume_*> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppVVar1;
   return;
 }
@@ -1045,8 +1045,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::expand_cap(Array<bfx::Volume_*> *this
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::VolumeGraph_*>::expand_cap(Array<bfx::VolumeGraph_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::VolumeGraph_*>::expand_cap(Array<bfx::VolumeGraph_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1055,7 +1054,7 @@ bfx::Array<bfx::VolumeGraph_*>::expand_cap(Array<bfx::VolumeGraph_*> *this,int p
   int iVar3;
   
   ppVVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppVVar2 = ppVVar1;
@@ -1083,7 +1082,7 @@ bfx::Array<bfx::VolumeGraph_*>::expand_cap(Array<bfx::VolumeGraph_*> *this,int p
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppVVar1;
   return;
 }
@@ -1094,7 +1093,7 @@ bfx::Array<bfx::VolumeGraph_*>::expand_cap(Array<bfx::VolumeGraph_*> *this,int p
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Path3DPoint>::expand_cap(Array<bfx::Path3DPoint> *this,int param_1)
+void __thiscall bfx::Array<bfx::Path3DPoint>::expand_cap(Array<bfx::Path3DPoint> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1108,7 +1107,7 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::expand_cap(Array<bfx::Path3DPoint>
   int iVar8;
   
   pPVar5 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar8 = 0;
   pPVar7 = pPVar5;
@@ -1146,7 +1145,7 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::expand_cap(Array<bfx::Path3DPoint>
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar5;
   return;
 }
@@ -1158,7 +1157,7 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::expand_cap(Array<bfx::Path3DPoint>
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::VolumeGraphMetric>::expand_cap(Array<bfx::VolumeGraphMetric> *this,int param_1)
+bfx::Array<bfx::VolumeGraphMetric>::expand_cap(Array<bfx::VolumeGraphMetric> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1169,8 +1168,8 @@ bfx::Array<bfx::VolumeGraphMetric>::expand_cap(Array<bfx::VolumeGraphMetric> *th
   int iVar5;
   
   pVVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pVVar4 = pVVar3;
   if (0 < this->m_size) {
@@ -1199,7 +1198,7 @@ bfx::Array<bfx::VolumeGraphMetric>::expand_cap(Array<bfx::VolumeGraphMetric> *th
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pVVar3;
   return;
 }
@@ -1212,7 +1211,7 @@ bfx::Array<bfx::VolumeGraphMetric>::expand_cap(Array<bfx::VolumeGraphMetric> *th
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
-          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1223,8 +1222,8 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
   int iVar5;
   
   pMVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pMVar4 = pMVar3;
   if (0 < this->m_size) {
@@ -1253,7 +1252,7 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pMVar3;
   return;
 }
@@ -1265,8 +1264,7 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::VolumePathSegmentImpl>::expand_cap
-          (Array<bfx::VolumePathSegmentImpl> *this,int param_1)
+bfx::Array<bfx::VolumePathSegmentImpl>::expand_cap(Array<bfx::VolumePathSegmentImpl> *this,int size)
 
 {
   undefined8 uVar1;
@@ -1281,7 +1279,7 @@ bfx::Array<bfx::VolumePathSegmentImpl>::expand_cap
   Vector3 *pVVar9;
   
   pVVar6 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar8 = 0;
   if (0 < this->m_size) {
@@ -1321,18 +1319,18 @@ bfx::Array<bfx::VolumePathSegmentImpl>::expand_cap
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
         MemoryManager::Free(this_00,this->m_data);
-        this->m_cap = param_1;
+        this->m_cap = size;
         this->m_data = pVVar6;
         return;
       }
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
+      this->m_cap = size;
       this->m_data = pVVar6;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pVVar6;
   return;
 }
@@ -1343,8 +1341,8 @@ bfx::Array<bfx::VolumePathSegmentImpl>::expand_cap
 
 ClosestVolumesProcessor<bfx::Path3DSpec> * __thiscall
 bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ClosestVolumesProcessor<bfx::Path3DSpec>
-          (ClosestVolumesProcessor<bfx::Path3DSpec> *this,Path3DSpec *param_1,float param_2,
-          int param_3)
+          (ClosestVolumesProcessor<bfx::Path3DSpec> *this,Path3DSpec *volumeChecker,
+          float initialRadius,int N)
 
 {
   bfxMemTag bVar1;
@@ -1352,19 +1350,19 @@ bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ClosestVolumesProcessor<bfx::Path
   undefined1 auVar2 [16];
   undefined1 auVar3 [64];
   
-  this->m_volumeChecker = param_1;
+  this->m_volumeChecker = volumeChecker;
   bVar1 = MEM_BFXSYSTEM & __MEM_TAG_MAX;
   auVar2._4_12_ = in_register_00001284;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = initialRadius;
   auVar3 = ZEXT1664(auVar2);
   (this->m_closestVolumes).m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
   (this->m_closestVolumes).m_data.m_size = 0;
   (this->m_closestVolumes).m_data.m_cap = 0;
   (this->m_closestVolumes).m_data.m_flags = bVar1;
-  (this->m_closestVolumes).m_N = param_3;
+  (this->m_closestVolumes).m_N = N;
   (this->m_closestVolumes).m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-  if ((this->m_closestVolumes).m_data.m_cap < param_3) {
-    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&(this->m_closestVolumes).m_data,param_3);
+  if ((this->m_closestVolumes).m_data.m_cap < N) {
+    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&(this->m_closestVolumes).m_data,N);
     auVar2 = auVar3._0_16_;
   }
   auVar2 = vminss_avx(auVar2,ZEXT416(0x5effffff));
@@ -1379,7 +1377,7 @@ bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ClosestVolumesProcessor<bfx::Path
 
 ClosestVolumesProcessor<bfx::VRT> * __thiscall
 bfx::ClosestVolumesProcessor<bfx::VRT>::ClosestVolumesProcessor<bfx::VRT>
-          (ClosestVolumesProcessor<bfx::VRT> *this,VRT *param_1,float param_2,int param_3)
+          (ClosestVolumesProcessor<bfx::VRT> *this,VRT *volumeChecker,float initialRadius,int N)
 
 {
   bfxMemTag bVar1;
@@ -1387,19 +1385,19 @@ bfx::ClosestVolumesProcessor<bfx::VRT>::ClosestVolumesProcessor<bfx::VRT>
   undefined1 auVar2 [16];
   undefined1 auVar3 [64];
   
-  this->m_volumeChecker = param_1;
+  this->m_volumeChecker = volumeChecker;
   bVar1 = MEM_BFXSYSTEM & __MEM_TAG_MAX;
   auVar2._4_12_ = in_register_00001284;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = initialRadius;
   auVar3 = ZEXT1664(auVar2);
   (this->m_closestVolumes).m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
   (this->m_closestVolumes).m_data.m_size = 0;
   (this->m_closestVolumes).m_data.m_cap = 0;
   (this->m_closestVolumes).m_data.m_flags = bVar1;
-  (this->m_closestVolumes).m_N = param_3;
+  (this->m_closestVolumes).m_N = N;
   (this->m_closestVolumes).m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-  if ((this->m_closestVolumes).m_data.m_cap < param_3) {
-    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&(this->m_closestVolumes).m_data,param_3);
+  if ((this->m_closestVolumes).m_data.m_cap < N) {
+    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&(this->m_closestVolumes).m_data,N);
     auVar2 = auVar3._0_16_;
   }
   auVar2 = vminss_avx(auVar2,ZEXT416(0x5effffff));
@@ -1411,39 +1409,39 @@ bfx::ClosestVolumesProcessor<bfx::VRT>::ClosestVolumesProcessor<bfx::VRT>
 
 // 142AABA70  IsUsableVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:369)
 
-bool __cdecl bfx::IsUsableVolume(Volume *param_1,Path3DSpec *param_2)
+bool __cdecl bfx::IsUsableVolume(Volume *pVolume,Path3DSpec *pathSpec)
 
 {
-  return (param_2->m_volumeUsageFlags & param_1->m_volumeUsageFlags) != 0;
+  return (pathSpec->m_volumeUsageFlags & pVolume->m_volumeUsageFlags) != 0;
 }
 
 
 // 142AAEE30  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Volume_*>::shrink(Array<bfx::Volume_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Volume_*>::shrink(Array<bfx::Volume_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AAEE40  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::VolumeGraph_*>::shrink(Array<bfx::VolumeGraph_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::VolumeGraph_*>::shrink(Array<bfx::VolumeGraph_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AAEE50  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Path3DPoint>::shrink(Array<bfx::Path3DPoint> *this,int param_1)
+void __thiscall bfx::Array<bfx::Path3DPoint>::shrink(Array<bfx::Path3DPoint> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1451,10 +1449,10 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::shrink(Array<bfx::Path3DPoint> *th
 // 142AAEE60  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::VolumeGraphMetric>::shrink(Array<bfx::VolumeGraphMetric> *this,int param_1)
+bfx::Array<bfx::VolumeGraphMetric>::shrink(Array<bfx::VolumeGraphMetric> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1463,10 +1461,10 @@ bfx::Array<bfx::VolumeGraphMetric>::shrink(Array<bfx::VolumeGraphMetric> *this,i
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::shrink
-          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1474,7 +1472,7 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::shrink
 // 142AAEE80  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::VolumePathSegmentImpl>::shrink(Array<bfx::VolumePathSegmentImpl> *this,int param_1)
+bfx::Array<bfx::VolumePathSegmentImpl>::shrink(Array<bfx::VolumePathSegmentImpl> *this,int size)
 
 {
   VolumePathSegmentImpl *pVVar1;
@@ -1483,8 +1481,8 @@ bfx::Array<bfx::VolumePathSegmentImpl>::shrink(Array<bfx::VolumePathSegmentImpl>
   longlong lVar3;
   
   lVar2 = (longlong)(this->m_size + -1);
-  if (param_1 <= lVar2) {
-    lVar3 = (lVar2 - param_1) + 1;
+  if (size <= lVar2) {
+    lVar3 = (lVar2 - size) + 1;
     lVar2 = lVar2 * 0x28;
     do {
       pVVar1 = this->m_data;
@@ -1496,10 +1494,10 @@ bfx::Array<bfx::VolumePathSegmentImpl>::shrink(Array<bfx::VolumePathSegmentImpl>
       lVar2 = lVar2 + -0x28;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
-    this->m_size = param_1;
+    this->m_size = size;
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1508,7 +1506,7 @@ bfx::Array<bfx::VolumePathSegmentImpl>::shrink(Array<bfx::VolumePathSegmentImpl>
 
 void __thiscall
 bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ProcessPrim
-          (ClosestVolumesProcessor<bfx::Path3DSpec> *this,uint param_1,Vec3 *param_2)
+          (ClosestVolumesProcessor<bfx::Path3DSpec> *this,uint primIndex,Vec3 *pos)
 
 {
   float fVar1;
@@ -1522,17 +1520,17 @@ bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ProcessPrim
   undefined1 extraout_var [60];
   
   if (this->m_pVolumeGraph != (VolumeGraph *)0x0) {
-    local_res8 = (this->m_pVolumeGraph->m_graphVolumes).m_data[(int)param_1];
+    local_res8 = (this->m_pVolumeGraph->m_graphVolumes).m_data[(int)primIndex];
     if (((this->m_volumeChecker->m_volumeUsageFlags & local_res8->m_volumeUsageFlags) != 0) &&
-       (fVar2 = param_2->m_x - (local_res8->m_centroid).m_x,
-       fVar3 = param_2->m_y - (local_res8->m_centroid).m_y,
-       fVar4 = param_2->m_z - (local_res8->m_centroid).m_z,
+       (fVar2 = pos->m_x - (local_res8->m_centroid).m_x,
+       fVar3 = pos->m_y - (local_res8->m_centroid).m_y,
+       fVar4 = pos->m_z - (local_res8->m_centroid).m_z,
        fVar1 = local_res8->m_radius + this->m_considerationDist,
        fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar1 * fVar1)) {
-      Volume::GetClosestPos(local_res8,&local_18,param_2);
-      local_18.m_x = local_18.m_x - param_2->m_x;
-      local_18.m_y = local_18.m_y - param_2->m_y;
-      local_18.m_z = local_18.m_z - param_2->m_z;
+      Volume::GetClosestPos(local_res8,&local_18,pos);
+      local_18.m_x = local_18.m_x - pos->m_x;
+      local_18.m_y = local_18.m_y - pos->m_y;
+      local_18.m_z = local_18.m_z - pos->m_z;
       fVar1 = local_18.m_y * local_18.m_y + local_18.m_x * local_18.m_x +
               local_18.m_z * local_18.m_z;
       if (fVar1 < this->m_considerationDist * this->m_considerationDist) {
@@ -1557,7 +1555,7 @@ bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ProcessPrim
 
 void __thiscall
 bfx::ClosestVolumesProcessor<bfx::VRT>::ProcessPrim
-          (ClosestVolumesProcessor<bfx::VRT> *this,uint param_1,Vec3 *param_2)
+          (ClosestVolumesProcessor<bfx::VRT> *this,uint primIndex,Vec3 *pos)
 
 {
   float fVar1;
@@ -1573,20 +1571,20 @@ bfx::ClosestVolumesProcessor<bfx::VRT>::ProcessPrim
   undefined1 extraout_var [60];
   
   if (this->m_pVolumeGraph != (VolumeGraph *)0x0) {
-    local_res8 = (this->m_pVolumeGraph->m_graphVolumes).m_data[(int)param_1];
+    local_res8 = (this->m_pVolumeGraph->m_graphVolumes).m_data[(int)primIndex];
     uVar6 = local_res8->m_islandID >> 0x1f & 0x1f;
     uVar5 = local_res8->m_islandID + uVar6;
     if (((this->m_volumeChecker->m_pReachabilityBits[(int)uVar5 >> 5] >>
           ((uVar5 & 0x1f) - uVar6 & 0x1f) & 1) != 0) &&
-       (fVar2 = param_2->m_x - (local_res8->m_centroid).m_x,
-       fVar3 = param_2->m_y - (local_res8->m_centroid).m_y,
-       fVar4 = param_2->m_z - (local_res8->m_centroid).m_z,
+       (fVar2 = pos->m_x - (local_res8->m_centroid).m_x,
+       fVar3 = pos->m_y - (local_res8->m_centroid).m_y,
+       fVar4 = pos->m_z - (local_res8->m_centroid).m_z,
        fVar1 = local_res8->m_radius + this->m_considerationDist,
        fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar1 * fVar1)) {
-      Volume::GetClosestPos(local_res8,&local_18,param_2);
-      local_18.m_x = local_18.m_x - param_2->m_x;
-      local_18.m_y = local_18.m_y - param_2->m_y;
-      local_18.m_z = local_18.m_z - param_2->m_z;
+      Volume::GetClosestPos(local_res8,&local_18,pos);
+      local_18.m_x = local_18.m_x - pos->m_x;
+      local_18.m_y = local_18.m_y - pos->m_y;
+      local_18.m_z = local_18.m_z - pos->m_z;
       fVar1 = local_18.m_y * local_18.m_y + local_18.m_x * local_18.m_x +
               local_18.m_z * local_18.m_z;
       if (fVar1 < this->m_considerationDist * this->m_considerationDist) {
@@ -1610,18 +1608,17 @@ bfx::ClosestVolumesProcessor<bfx::VRT>::ProcessPrim
 // 142AAE0E0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
 void __thiscall
-bfx::Array<bfx::VolumeGraph_*>::erase(Array<bfx::VolumeGraph_*> *this,VolumeGraph **param_1)
+bfx::Array<bfx::VolumeGraph_*>::erase(Array<bfx::VolumeGraph_*> *this,VolumeGraph **ptr)
 
 {
   longlong lVar1;
   VolumeGraph **ppVVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppVVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppVVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppVVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppVVar2 = *ptr;
       ppVVar2 = ppVVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1636,7 +1633,7 @@ bfx::Array<bfx::VolumeGraph_*>::erase(Array<bfx::VolumeGraph_*> *this,VolumeGrap
 
 void __thiscall
 bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ProcessVolume
-          (ClosestVolumesProcessor<bfx::Path3DSpec> *this,Volume *param_1,Vec3 *param_2)
+          (ClosestVolumesProcessor<bfx::Path3DSpec> *this,Volume *pVolume,Vec3 *pos)
 
 {
   float fVar1;
@@ -1649,17 +1646,16 @@ bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ProcessVolume
   Vec3 local_18;
   undefined1 extraout_var [60];
   
-  if (((this->m_volumeChecker->m_volumeUsageFlags & param_1->m_volumeUsageFlags) != 0) &&
-     (fVar2 = param_2->m_x - (param_1->m_centroid).m_x,
-     fVar3 = param_2->m_y - (param_1->m_centroid).m_y,
-     fVar4 = param_2->m_z - (param_1->m_centroid).m_z,
-     fVar1 = param_1->m_radius + this->m_considerationDist,
+  if (((this->m_volumeChecker->m_volumeUsageFlags & pVolume->m_volumeUsageFlags) != 0) &&
+     (fVar2 = pos->m_x - (pVolume->m_centroid).m_x, fVar3 = pos->m_y - (pVolume->m_centroid).m_y,
+     fVar4 = pos->m_z - (pVolume->m_centroid).m_z,
+     fVar1 = pVolume->m_radius + this->m_considerationDist,
      fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar1 * fVar1)) {
-    local_res10[0] = param_1;
-    Volume::GetClosestPos(param_1,&local_18,param_2);
-    local_18.m_x = local_18.m_x - param_2->m_x;
-    local_18.m_y = local_18.m_y - param_2->m_y;
-    local_18.m_z = local_18.m_z - param_2->m_z;
+    local_res10[0] = pVolume;
+    Volume::GetClosestPos(pVolume,&local_18,pos);
+    local_18.m_x = local_18.m_x - pos->m_x;
+    local_18.m_y = local_18.m_y - pos->m_y;
+    local_18.m_z = local_18.m_z - pos->m_z;
     fVar1 = local_18.m_y * local_18.m_y + local_18.m_x * local_18.m_x + local_18.m_z * local_18.m_z;
     if (fVar1 < this->m_considerationDist * this->m_considerationDist) {
       SmallestN<bfx::Volume_*>::Add(&this->m_closestVolumes,local_res10,SQRT(fVar1));
@@ -1682,7 +1678,7 @@ bfx::ClosestVolumesProcessor<bfx::Path3DSpec>::ProcessVolume
 
 void __thiscall
 bfx::ClosestVolumesProcessor<bfx::VRT>::ProcessVolume
-          (ClosestVolumesProcessor<bfx::VRT> *this,Volume *param_1,Vec3 *param_2)
+          (ClosestVolumesProcessor<bfx::VRT> *this,Volume *pVolume,Vec3 *pos)
 
 {
   float fVar1;
@@ -1697,20 +1693,19 @@ bfx::ClosestVolumesProcessor<bfx::VRT>::ProcessVolume
   Vec3 local_18;
   undefined1 extraout_var [60];
   
-  uVar6 = param_1->m_islandID >> 0x1f & 0x1f;
-  uVar5 = param_1->m_islandID + uVar6;
+  uVar6 = pVolume->m_islandID >> 0x1f & 0x1f;
+  uVar5 = pVolume->m_islandID + uVar6;
   if (((this->m_volumeChecker->m_pReachabilityBits[(int)uVar5 >> 5] >>
         ((uVar5 & 0x1f) - uVar6 & 0x1f) & 1) != 0) &&
-     (fVar2 = param_2->m_x - (param_1->m_centroid).m_x,
-     fVar3 = param_2->m_y - (param_1->m_centroid).m_y,
-     fVar4 = param_2->m_z - (param_1->m_centroid).m_z,
-     fVar1 = param_1->m_radius + this->m_considerationDist,
+     (fVar2 = pos->m_x - (pVolume->m_centroid).m_x, fVar3 = pos->m_y - (pVolume->m_centroid).m_y,
+     fVar4 = pos->m_z - (pVolume->m_centroid).m_z,
+     fVar1 = pVolume->m_radius + this->m_considerationDist,
      fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar1 * fVar1)) {
-    local_res10[0] = param_1;
-    Volume::GetClosestPos(param_1,&local_18,param_2);
-    local_18.m_x = local_18.m_x - param_2->m_x;
-    local_18.m_y = local_18.m_y - param_2->m_y;
-    local_18.m_z = local_18.m_z - param_2->m_z;
+    local_res10[0] = pVolume;
+    Volume::GetClosestPos(pVolume,&local_18,pos);
+    local_18.m_x = local_18.m_x - pos->m_x;
+    local_18.m_y = local_18.m_y - pos->m_y;
+    local_18.m_z = local_18.m_z - pos->m_z;
     fVar1 = local_18.m_y * local_18.m_y + local_18.m_x * local_18.m_x + local_18.m_z * local_18.m_z;
     if (fVar1 < this->m_considerationDist * this->m_considerationDist) {
       SmallestN<bfx::Volume_*>::Add(&this->m_closestVolumes,local_res10,SQRT(fVar1));
@@ -1731,12 +1726,12 @@ bfx::ClosestVolumesProcessor<bfx::VRT>::ProcessVolume
 
 // 142AA6410  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:421)
 
-bool __thiscall bfx::Path3DSpec::operator==(Path3DSpec *this,Path3DSpec *param_1)
+bool __thiscall bfx::Path3DSpec::operator==(Path3DSpec *this,Path3DSpec *rhs)
 
 {
-  if (((this->m_volumeUsageFlags == param_1->m_volumeUsageFlags) &&
-      (this->m_applyPenaltyFlags == param_1->m_applyPenaltyFlags)) &&
-     (param_1->m_maxSearchDist == this->m_maxSearchDist)) {
+  if (((this->m_volumeUsageFlags == rhs->m_volumeUsageFlags) &&
+      (this->m_applyPenaltyFlags == rhs->m_applyPenaltyFlags)) &&
+     (rhs->m_maxSearchDist == this->m_maxSearchDist)) {
     return true;
   }
   return false;
@@ -1748,14 +1743,14 @@ bool __thiscall bfx::Path3DSpec::operator==(Path3DSpec *this,Path3DSpec *param_1
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-Planner3D * __thiscall bfx::Planner3D::Planner3D(Planner3D *this,Space *param_1)
+Planner3D * __thiscall bfx::Planner3D::Planner3D(Planner3D *this,Space *pSpace)
 
 {
   MemoryManager *this_00;
   bfxMemTag bVar1;
   Island3DGraph *pIVar2;
   
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   this->_padding_ = (longlong)vftable;
   bVar1 = MEM_BFXPLANNER3D;
   (this->m_graphs).m_data = (VolumeGraph **)0x0;
@@ -1820,14 +1815,14 @@ void __thiscall bfx::Planner3D::~Planner3D(Planner3D *this)
 
 // 142AA4280  Fix<bfx::VolumeResourceHeader>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:451)
 
-VolumeResourceHeader * __cdecl bfx::Fix<bfx::VolumeResourceHeader>(BinaryImageIn *param_1)
+VolumeResourceHeader * __cdecl bfx::Fix<bfx::VolumeResourceHeader>(BinaryImageIn *imageIn)
 
 {
   VolumeResourceHeader *pVVar1;
   
-  pVVar1 = (VolumeResourceHeader *)param_1->m_pRead;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
+  pVVar1 = (VolumeResourceHeader *)imageIn->m_pRead;
+  BinaryImageIn::FixLong(imageIn);
+  BinaryImageIn::FixLong(imageIn);
   return pVVar1;
 }
 
@@ -2083,7 +2078,7 @@ bfx::Array<bfx::VolumePathSegmentImpl>::~Array<bfx::VolumePathSegmentImpl>
 // ptradd PTRSUB 1564a4080 8 1
 
 bool __thiscall
-bfx::Planner3D::AddVolumeResource(Planner3D *this,BinaryImageIn *param_1,ResourceOffset *param_2)
+bfx::Planner3D::AddVolumeResource(Planner3D *this,BinaryImageIn *image,ResourceOffset *offset)
 
 {
   int *piVar1;
@@ -2092,39 +2087,39 @@ bfx::Planner3D::AddVolumeResource(Planner3D *this,BinaryImageIn *param_1,Resourc
   InstanceComponent *pIVar4;
   MemoryManager *pMVar5;
   InstanceComponent *pIVar6;
-  VolumeGraph *pVVar7;
-  bool bVar8;
-  VolumeGraph *pVVar9;
-  VolumeGraph **ppVVar10;
+  VolumeGraph *pVolumeGraph1;
+  bool bVar7;
+  VolumeGraph *pVVar8;
+  VolumeGraph **ppVVar9;
+  int iVar10;
   int iVar11;
   int iVar12;
-  int iVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  VolumeGraph **ppVVar16;
-  uint uVar17;
+  uint uVar13;
+  ulonglong uVar14;
+  VolumeGraph **ptr;
+  uint uVar15;
   char *local_res20;
   Array<bfx::VolumeGraph_*> local_58;
   
-  local_res20 = (char *)CONCAT44(local_res20._4_4_,*(int *)param_1->m_pRead);
-  iVar13 = *(int *)param_1->m_pRead;
-  if (param_1->m_endian != BFX_LITTLE_ENDIAN) {
+  local_res20 = (char *)CONCAT44(local_res20._4_4_,*(int *)image->m_pRead);
+  iVar12 = *(int *)image->m_pRead;
+  if (image->m_endian != BFX_LITTLE_ENDIAN) {
     EndianSwapLong((uint *)&local_res20);
-    iVar13 = (int)local_res20;
+    iVar12 = (int)local_res20;
   }
-  if (iVar13 != 6) {
+  if (iVar12 != 6) {
     InternalWarning("Volumetric ResourceHeader version is out of date. AddResource aborted.\n");
     return false;
   }
-  pcVar3 = param_1->m_pRead;
+  pcVar3 = image->m_pRead;
   local_res20 = pcVar3;
-  BinaryImageIn::FixLong(param_1);
-  BinaryImageIn::FixLong(param_1);
-  ppVVar16 = (VolumeGraph **)0x0;
-  uVar15 = 0;
-  iVar13 = 0;
+  BinaryImageIn::FixLong(image);
+  BinaryImageIn::FixLong(image);
+  ptr = (VolumeGraph **)0x0;
+  uVar14 = 0;
+  iVar12 = 0;
   local_58.m_data = (VolumeGraph **)0x0;
-  uVar17 = 0;
+  uVar15 = 0;
   local_58.m_size = 0;
   local_58.m_cap = 0;
   pIVar4 = g_pCurInstance->m_pComponentManager->m_components[2];
@@ -2132,130 +2127,130 @@ bfx::Planner3D::AddVolumeResource(Planner3D *this,BinaryImageIn *param_1,Resourc
   if (*(int *)(pcVar3 + 4) != 0) {
     do {
       pMVar5 = g_pCurInstance->m_pMemoryManager;
-      uVar14 = *(uint *)((longlong)&pIVar4[2]._padding_ + 4);
+      uVar13 = *(uint *)((longlong)&pIVar4[2]._padding_ + 4);
       if (pMVar5->m_debugFlags == 0) {
-        pVVar9 = (VolumeGraph *)
+        pVVar8 = (VolumeGraph *)
                  (**(code **)*pMVar5->m_pCustomAllocator)(pMVar5->m_pCustomAllocator,200);
       }
       else {
-        pVVar9 = MemoryManager::Malloc(pMVar5,200,MEM_BFXPLANNER3D,8);
+        pVVar8 = MemoryManager::Malloc(pMVar5,200,MEM_BFXPLANNER3D,8);
       }
-      if (pVVar9 == (VolumeGraph *)0x0) {
+      if (pVVar8 == (VolumeGraph *)0x0) {
         if (pMVar5->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
           OutOfMemoryCrash();
-          pVVar9 = (VolumeGraph *)0x0;
+          pVVar8 = (VolumeGraph *)0x0;
         }
         else {
           (*pMVar5->m_pOutOfMemCB)();
-          pVVar9 = (VolumeGraph *)0x0;
+          pVVar8 = (VolumeGraph *)0x0;
         }
       }
       else {
-        pVVar9 = VolumeGraph::VolumeGraph(pVVar9,this->m_pSpace,param_1,param_2,uVar14);
+        pVVar8 = VolumeGraph::VolumeGraph(pVVar8,this->m_pSpace,image,offset,uVar13);
       }
       piVar1 = (int *)((longlong)&pIVar4[2]._padding_ + 4);
       *piVar1 = *piVar1 + 1;
-      bVar8 = VolumeGraph::CreateIslandsForVolumeGraph(pVVar9);
-      if (bVar8) {
-        iVar11 = (this->m_graphs).m_size;
-        iVar12 = (this->m_graphs).m_cap;
-        if (iVar12 == iVar11) {
-          iVar11 = iVar12 * 2;
-          if (iVar12 == 0) {
-            iVar11 = 1;
+      bVar7 = VolumeGraph::CreateIslandsForVolumeGraph(pVVar8);
+      if (bVar7) {
+        iVar10 = (this->m_graphs).m_size;
+        iVar11 = (this->m_graphs).m_cap;
+        if (iVar11 == iVar10) {
+          iVar10 = iVar11 * 2;
+          if (iVar11 == 0) {
+            iVar10 = 1;
           }
-          Array<bfx::VolumeGraph_*>::expand_cap(&this->m_graphs,iVar11);
-          iVar11 = (this->m_graphs).m_size;
+          Array<bfx::VolumeGraph_*>::expand_cap(&this->m_graphs,iVar10);
+          iVar10 = (this->m_graphs).m_size;
         }
-        ppVVar10 = (this->m_graphs).m_data + iVar11;
-        if (ppVVar10 != (VolumeGraph **)0x0) {
-          *ppVVar10 = pVVar9;
+        ppVVar9 = (this->m_graphs).m_data + iVar10;
+        if (ppVVar9 != (VolumeGraph **)0x0) {
+          *ppVVar9 = pVVar8;
         }
         piVar1 = &(this->m_graphs).m_size;
         *piVar1 = *piVar1 + 1;
         pIVar6 = g_pCurInstance->m_pComponentManager->m_components[2];
-        iVar11 = *(int *)&pIVar6[3].m_pInstance;
-        iVar12 = *(int *)((longlong)&pIVar6[3].m_pInstance + 4);
-        if (iVar12 == iVar11) {
+        iVar10 = *(int *)&pIVar6[3].m_pInstance;
+        iVar11 = *(int *)((longlong)&pIVar6[3].m_pInstance + 4);
+        if (iVar11 == iVar10) {
+          iVar10 = iVar11 * 2;
+          if (iVar11 == 0) {
+            iVar10 = 1;
+          }
+          Array<bfx::VolumeGraph_*>::expand_cap((Array<bfx::VolumeGraph_*> *)(pIVar6 + 3),iVar10);
+          iVar10 = *(int *)&pIVar6[3].m_pInstance;
+        }
+        puVar2 = (undefined8 *)(pIVar6[3]._padding_ + (longlong)iVar10 * 8);
+        if (puVar2 != (undefined8 *)0x0) {
+          *puVar2 = pVVar8;
+        }
+        *(int *)&pIVar6[3].m_pInstance = *(int *)&pIVar6[3].m_pInstance + 1;
+        if (iVar12 == (int)uVar14) {
           iVar11 = iVar12 * 2;
           if (iVar12 == 0) {
             iVar11 = 1;
           }
-          Array<bfx::VolumeGraph_*>::expand_cap((Array<bfx::VolumeGraph_*> *)(pIVar6 + 3),iVar11);
-          iVar11 = *(int *)&pIVar6[3].m_pInstance;
-        }
-        puVar2 = (undefined8 *)(pIVar6[3]._padding_ + (longlong)iVar11 * 8);
-        if (puVar2 != (undefined8 *)0x0) {
-          *puVar2 = pVVar9;
-        }
-        *(int *)&pIVar6[3].m_pInstance = *(int *)&pIVar6[3].m_pInstance + 1;
-        if (iVar13 == (int)uVar15) {
-          iVar12 = iVar13 * 2;
-          if (iVar13 == 0) {
-            iVar12 = 1;
-          }
-          Array<bfx::VolumeGraph_*>::expand_cap(&local_58,iVar12);
-          uVar15 = (ulonglong)local_58.m_size;
-          ppVVar10 = local_58.m_data + uVar15;
-          ppVVar16 = local_58.m_data;
-          iVar13 = local_58.m_cap;
-          if (ppVVar10 == (VolumeGraph **)0x0) {
-            uVar15 = (ulonglong)(local_58.m_size + 1U);
+          Array<bfx::VolumeGraph_*>::expand_cap(&local_58,iVar11);
+          uVar14 = (ulonglong)local_58.m_size;
+          ppVVar9 = local_58.m_data + uVar14;
+          ptr = local_58.m_data;
+          iVar12 = local_58.m_cap;
+          if (ppVVar9 == (VolumeGraph **)0x0) {
+            uVar14 = (ulonglong)(local_58.m_size + 1U);
             local_58.m_size = local_58.m_size + 1U;
             goto LAB_142aa6dee;
           }
 LAB_142aa6da5:
-          *ppVVar10 = pVVar9;
+          *ppVVar9 = pVVar8;
         }
         else {
-          ppVVar10 = ppVVar16 + (int)uVar15;
-          if (ppVVar10 != (VolumeGraph **)0x0) goto LAB_142aa6da5;
+          ppVVar9 = ptr + (int)uVar14;
+          if (ppVVar9 != (VolumeGraph **)0x0) goto LAB_142aa6da5;
         }
-        uVar14 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar14;
-        local_58.m_size = uVar14;
+        uVar13 = (int)uVar14 + 1;
+        uVar14 = (ulonglong)uVar13;
+        local_58.m_size = uVar13;
       }
       else {
-        if (pVVar9 != (VolumeGraph *)0x0) {
-          VolumeGraph::~VolumeGraph(pVVar9);
+        if (pVVar8 != (VolumeGraph *)0x0) {
+          VolumeGraph::~VolumeGraph(pVVar8);
           pMVar5 = g_pCurInstance->m_pMemoryManager;
           if (pMVar5->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
           }
           else {
-            MemoryManager::Free(pMVar5,pVVar9);
+            MemoryManager::Free(pMVar5,pVVar8);
           }
         }
         InternalWarning("Failed to create VolumeGraph due to insufficient islands.\n");
       }
 LAB_142aa6dee:
-      uVar17 = uVar17 + 1;
-    } while (uVar17 < *(uint *)(local_res20 + 4));
-    ppVVar10 = ppVVar16;
-    if (0 < (int)uVar15) {
+      uVar15 = uVar15 + 1;
+    } while (uVar15 < *(uint *)(local_res20 + 4));
+    ppVVar9 = ptr;
+    if (0 < (int)uVar14) {
       do {
-        pVVar9 = *ppVVar10;
-        iVar13 = 0;
+        pVVar8 = *ppVVar9;
+        iVar12 = 0;
         if (0 < (this->m_graphs).m_size) {
           do {
-            pVVar7 = (this->m_graphs).m_data[iVar13];
-            if (pVVar9 != pVVar7) {
-              ProximityConnectVolumeGraphs(this,pVVar9,pVVar7);
+            pVolumeGraph1 = (this->m_graphs).m_data[iVar12];
+            if (pVVar8 != pVolumeGraph1) {
+              ProximityConnectVolumeGraphs(this,pVVar8,pVolumeGraph1);
             }
-            iVar13 = iVar13 + 1;
-          } while (iVar13 < (this->m_graphs).m_size);
+            iVar12 = iVar12 + 1;
+          } while (iVar12 < (this->m_graphs).m_size);
         }
-        uVar15 = uVar15 - 1;
-        ppVVar10 = ppVVar10 + 1;
-      } while (uVar15 != 0);
+        uVar14 = uVar14 - 1;
+        ppVVar9 = ppVVar9 + 1;
+      } while (uVar14 != 0);
     }
-    if ((ppVVar16 != (VolumeGraph **)0x0) && ((local_58.m_flags >> 8 & 1) == 0)) {
+    if ((ptr != (VolumeGraph **)0x0) && ((local_58.m_flags >> 8 & 1) == 0)) {
       pMVar5 = g_pCurInstance->m_pMemoryManager;
       if (pMVar5->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar5,ppVVar16);
+        MemoryManager::Free(pMVar5,ptr);
       }
     }
   }
@@ -2268,7 +2263,7 @@ LAB_142aa6dee:
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Planner3D::RemoveVolumeResource(Planner3D *this,BinaryImageIn *param_1)
+void __thiscall bfx::Planner3D::RemoveVolumeResource(Planner3D *this,BinaryImageIn *image)
 
 {
   longlong *plVar1;
@@ -2287,7 +2282,7 @@ void __thiscall bfx::Planner3D::RemoveVolumeResource(Planner3D *this,BinaryImage
   VolumeGraph **ppVVar12;
   
   ppVVar7 = (this->m_graphs).m_data;
-  pcVar2 = param_1->m_pImage;
+  pcVar2 = image->m_pImage;
   if (ppVVar7 != ppVVar7 + (this->m_graphs).m_size) {
     iVar9 = (this->m_graphs).m_size;
     ppVVar8 = ppVVar7;
@@ -2365,7 +2360,7 @@ void __thiscall bfx::Planner3D::RemoveVolumeResource(Planner3D *this,BinaryImage
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::VolumeGraphMetric>::resize(Array<bfx::VolumeGraphMetric> *this,int param_1)
+bfx::Array<bfx::VolumeGraphMetric>::resize(Array<bfx::VolumeGraphMetric> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2375,10 +2370,10 @@ bfx::Array<bfx::VolumeGraphMetric>::resize(Array<bfx::VolumeGraphMetric> *this,i
   VolumeGraphMetric *pVVar4;
   int iVar5;
   
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
       pVVar3 = MemoryManager::MallocWrapper
-                         (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                         (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                           (uint)(byte)this->m_flags);
       iVar5 = 0;
       pVVar4 = pVVar3;
@@ -2400,40 +2395,40 @@ bfx::Array<bfx::VolumeGraphMetric>::resize(Array<bfx::VolumeGraphMetric> *this,i
           if (this_00->m_debugFlags == 0) {
             (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             this->m_data = pVVar3;
-            this->m_cap = param_1;
-            this->m_size = param_1;
+            this->m_cap = size;
+            this->m_size = size;
             return;
           }
           MemoryManager::Free(this_00,this->m_data);
           this->m_data = pVVar3;
-          this->m_cap = param_1;
-          this->m_size = param_1;
+          this->m_cap = size;
+          this->m_size = size;
           return;
         }
         this->m_flags = this->m_flags & 0xfffffeff;
       }
       this->m_data = pVVar3;
-      this->m_cap = param_1;
-      this->m_size = param_1;
+      this->m_cap = size;
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AA4250  DestroyAPIRCPtrImpl<bfx::PolylinePath3D>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.h:553)
 
-void __cdecl bfx::DestroyAPIRCPtrImpl<bfx::PolylinePath3D>(Handle<bfx::PolylinePath3D> *param_1)
+void __cdecl bfx::DestroyAPIRCPtrImpl<bfx::PolylinePath3D>(Handle<bfx::PolylinePath3D> *pImpl)
 
 {
-  if (param_1->m_pProxy != (HandleProxy *)0x0) {
-    HandleProxy::DisconnectFromHandle(param_1->m_pProxy);
-    param_1->m_pProxy = (HandleProxy *)0x0;
+  if (pImpl->m_pProxy != (HandleProxy *)0x0) {
+    HandleProxy::DisconnectFromHandle(pImpl->m_pProxy);
+    pImpl->m_pProxy = (HandleProxy *)0x0;
   }
   return;
 }
@@ -2441,7 +2436,7 @@ void __cdecl bfx::DestroyAPIRCPtrImpl<bfx::PolylinePath3D>(Handle<bfx::PolylineP
 
 // 142AAAD80  GetIndexofClosestVertex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:565)
 
-uint __cdecl bfx::GetIndexofClosestVertex(Vec3 *param_1,Array<bfx::Vec3> *param_2)
+uint __cdecl bfx::GetIndexofClosestVertex(Vec3 *pos,Array<bfx::Vec3> *verts)
 
 {
   float *pfVar1;
@@ -2465,17 +2460,17 @@ uint __cdecl bfx::GetIndexofClosestVertex(Vec3 *param_1,Array<bfx::Vec3> *param_
   float fVar19;
   undefined1 auVar20 [64];
   
-  iVar6 = param_2->m_size;
+  iVar6 = verts->m_size;
   uVar18 = 0;
   uVar17 = 0;
   auVar20 = ZEXT464(0x7f7fffff);
   if (3 < iVar6) {
     uVar15 = 2;
-    fVar4 = param_1->m_x;
-    fVar19 = param_1->m_y;
-    pfVar14 = &param_2->m_data->m_z;
-    fVar5 = param_1->m_z;
-    pfVar16 = &param_2->m_data[1].m_z;
+    fVar4 = pos->m_x;
+    fVar19 = pos->m_y;
+    pfVar14 = &verts->m_data->m_z;
+    fVar5 = pos->m_z;
+    pfVar16 = &verts->m_data[1].m_z;
     do {
       fVar11 = ((Vec3 *)(pfVar14 + -2))->m_x - fVar4;
       fVar11 = (pfVar14[-1] - fVar19) * (pfVar14[-1] - fVar19) + fVar11 * fVar11 +
@@ -2518,13 +2513,13 @@ uint __cdecl bfx::GetIndexofClosestVertex(Vec3 *param_1,Array<bfx::Vec3> *param_
     } while ((int)uVar17 < iVar6 + -3);
   }
   if ((int)uVar17 < iVar6) {
-    pVVar13 = param_2->m_data + (int)uVar17;
+    pVVar13 = verts->m_data + (int)uVar17;
     do {
-      fVar4 = pVVar13->m_x - param_1->m_x;
+      fVar4 = pVVar13->m_x - pos->m_x;
       pfVar14 = &pVVar13->m_z;
-      fVar19 = pVVar13->m_y - param_1->m_y;
+      fVar19 = pVVar13->m_y - pos->m_y;
       pVVar13 = pVVar13 + 1;
-      fVar5 = *pfVar14 - param_1->m_z;
+      fVar5 = *pfVar14 - pos->m_z;
       fVar4 = fVar19 * fVar19 + fVar4 * fVar4 + fVar5 * fVar5;
       fVar19 = auVar20._0_4_;
       auVar9 = vminss_avx(ZEXT416((uint)fVar4),auVar20._0_16_);
@@ -2543,21 +2538,21 @@ uint __cdecl bfx::GetIndexofClosestVertex(Vec3 *param_1,Array<bfx::Vec3> *param_
 
 // 142AAE7D0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::Volume_*>::push_back(Array<bfx::Volume_*> *this,Volume **param_1)
+void __thiscall bfx::Array<bfx::Volume_*>::push_back(Array<bfx::Volume_*> *this,Volume **val)
 
 {
   int iVar1;
   Volume *pVVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pVVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pVVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (Volume **)0x0) {
       this->m_data[this->m_size] = pVVar2;
     }
@@ -2565,7 +2560,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::push_back(Array<bfx::Volume_*> *this,
     return;
   }
   if (this->m_data + this->m_size != (Volume **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2575,21 +2570,21 @@ void __thiscall bfx::Array<bfx::Volume_*>::push_back(Array<bfx::Volume_*> *this,
 // 142AAE860  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::VolumeGraph_*>::push_back(Array<bfx::VolumeGraph_*> *this,VolumeGraph **param_1)
+bfx::Array<bfx::VolumeGraph_*>::push_back(Array<bfx::VolumeGraph_*> *this,VolumeGraph **val)
 
 {
   int iVar1;
   VolumeGraph *pVVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pVVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pVVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (VolumeGraph **)0x0) {
       this->m_data[this->m_size] = pVVar2;
     }
@@ -2597,7 +2592,7 @@ bfx::Array<bfx::VolumeGraph_*>::push_back(Array<bfx::VolumeGraph_*> *this,Volume
     return;
   }
   if (this->m_data + this->m_size != (VolumeGraph **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2607,7 +2602,7 @@ bfx::Array<bfx::VolumeGraph_*>::push_back(Array<bfx::VolumeGraph_*> *this,Volume
 // 142AAE8F0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::Path3DPoint>::push_back(Array<bfx::Path3DPoint> *this,Path3DPoint *param_1)
+bfx::Array<bfx::Path3DPoint>::push_back(Array<bfx::Path3DPoint> *this,Path3DPoint *val)
 
 {
   Path3DPoint *pPVar1;
@@ -2619,22 +2614,22 @@ bfx::Array<bfx::Path3DPoint>::push_back(Array<bfx::Path3DPoint> *this,Path3DPoin
   float fVar7;
   float fVar8;
   float fVar9;
-  int iVar10;
+  int size;
   
   iVar3 = this->m_cap;
   if (iVar3 == this->m_size) {
-    pPVar4 = param_1->m_pPortal;
-    fVar6 = (param_1->m_pos).m_x;
-    fVar7 = (param_1->m_pos).m_y;
-    uVar5 = *(undefined8 *)&(param_1->m_pos).m_z;
-    fVar8 = (param_1->m_origPos).m_x;
-    fVar9 = (param_1->m_origPos).m_y;
-    uVar2 = *(undefined8 *)&(param_1->m_origPos).m_z;
-    iVar10 = iVar3 * 2;
+    pPVar4 = val->m_pPortal;
+    fVar6 = (val->m_pos).m_x;
+    fVar7 = (val->m_pos).m_y;
+    uVar5 = *(undefined8 *)&(val->m_pos).m_z;
+    fVar8 = (val->m_origPos).m_x;
+    fVar9 = (val->m_origPos).m_y;
+    uVar2 = *(undefined8 *)&(val->m_origPos).m_z;
+    size = iVar3 * 2;
     if (iVar3 == 0) {
-      iVar10 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar10);
+    expand_cap(this,size);
     pPVar1 = this->m_data + this->m_size;
     if (pPVar1 != (Path3DPoint *)0x0) {
       pPVar1->m_pPortal = pPVar4;
@@ -2651,18 +2646,18 @@ bfx::Array<bfx::Path3DPoint>::push_back(Array<bfx::Path3DPoint> *this,Path3DPoin
   else {
     pPVar1 = this->m_data + this->m_size;
     if (pPVar1 != (Path3DPoint *)0x0) {
-      fVar6 = (param_1->m_pos).m_x;
-      fVar7 = (param_1->m_pos).m_y;
-      uVar2 = *(undefined8 *)&(param_1->m_pos).m_z;
-      fVar8 = (param_1->m_origPos).m_x;
-      fVar9 = (param_1->m_origPos).m_y;
-      pPVar1->m_pPortal = param_1->m_pPortal;
+      fVar6 = (val->m_pos).m_x;
+      fVar7 = (val->m_pos).m_y;
+      uVar2 = *(undefined8 *)&(val->m_pos).m_z;
+      fVar8 = (val->m_origPos).m_x;
+      fVar9 = (val->m_origPos).m_y;
+      pPVar1->m_pPortal = val->m_pPortal;
       (pPVar1->m_pos).m_x = fVar6;
       (pPVar1->m_pos).m_y = fVar7;
       *(undefined8 *)&(pPVar1->m_pos).m_z = uVar2;
       (pPVar1->m_origPos).m_x = fVar8;
       (pPVar1->m_origPos).m_y = fVar9;
-      *(undefined8 *)&(pPVar1->m_origPos).m_z = *(undefined8 *)&(param_1->m_origPos).m_z;
+      *(undefined8 *)&(pPVar1->m_origPos).m_z = *(undefined8 *)&(val->m_origPos).m_z;
     }
   }
   this->m_size = this->m_size + 1;
@@ -2674,7 +2669,7 @@ bfx::Array<bfx::Path3DPoint>::push_back(Array<bfx::Path3DPoint> *this,Path3DPoin
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::push_back
-          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,MetricOb<bfx::Volume_*> *param_1)
+          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,MetricOb<bfx::Volume_*> *val)
 
 {
   int iVar1;
@@ -2682,18 +2677,18 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::push_back
   float fVar3;
   undefined4 uVar4;
   MetricOb<bfx::Volume_*> *pMVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pVVar2 = param_1->m_data;
-    fVar3 = param_1->m_metric;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pVVar2 = val->m_data;
+    fVar3 = val->m_metric;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pMVar5 = this->m_data + this->m_size;
     if (pMVar5 != (MetricOb<bfx::Volume_*> *)0x0) {
       pMVar5->m_data = pVVar2;
@@ -2706,9 +2701,9 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::push_back
   else {
     pMVar5 = this->m_data + this->m_size;
     if (pMVar5 != (MetricOb<bfx::Volume_*> *)0x0) {
-      fVar3 = param_1->m_metric;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pMVar5->m_data = param_1->m_data;
+      fVar3 = val->m_metric;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pMVar5->m_data = val->m_data;
       pMVar5->m_metric = fVar3;
       *(undefined4 *)&pMVar5->field_0xc = uVar4;
     }
@@ -2722,7 +2717,7 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::push_back
 
 void __thiscall
 bfx::Array<bfx::VolumePathSegmentImpl>::push_back
-          (Array<bfx::VolumePathSegmentImpl> *this,VolumePathSegmentImpl *param_1)
+          (Array<bfx::VolumePathSegmentImpl> *this,VolumePathSegmentImpl *val)
 
 {
   VolumePathSegmentImpl *pVVar1;
@@ -2736,22 +2731,22 @@ bfx::Array<bfx::VolumePathSegmentImpl>::push_back
   float fVar9;
   float fVar10;
   int iVar11;
-  int iVar12;
+  int size;
   
   iVar11 = this->m_cap;
   if (iVar11 != this->m_size) {
     pVVar1 = this->m_data + this->m_size;
     if (pVVar1 != (VolumePathSegmentImpl *)0x0) {
-      pVVar1->m_pSpace = param_1->m_pSpace;
-      fVar2 = (param_1->m_startPos).m_y;
-      (pVVar1->m_startPos).m_x = (param_1->m_startPos).m_x;
+      pVVar1->m_pSpace = val->m_pSpace;
+      fVar2 = (val->m_startPos).m_y;
+      (pVVar1->m_startPos).m_x = (val->m_startPos).m_x;
       (pVVar1->m_startPos).m_y = fVar2;
-      (pVVar1->m_startPos).m_z = (param_1->m_startPos).m_z;
-      fVar2 = (param_1->m_endPos).m_y;
-      (pVVar1->m_endPos).m_x = (param_1->m_endPos).m_x;
+      (pVVar1->m_startPos).m_z = (val->m_startPos).m_z;
+      fVar2 = (val->m_endPos).m_y;
+      (pVVar1->m_endPos).m_x = (val->m_endPos).m_x;
       (pVVar1->m_endPos).m_y = fVar2;
-      (pVVar1->m_endPos).m_z = (param_1->m_endPos).m_z;
-      pHVar6 = (param_1->m_volume).m_pProxy;
+      (pVVar1->m_endPos).m_z = (val->m_endPos).m_z;
+      pHVar6 = (val->m_volume).m_pProxy;
       (pVVar1->m_volume).m_pProxy = pHVar6;
       if (pHVar6 != (HandleProxy *)0x0) {
         uVar4 = *(uint *)&pHVar6->m_refCount;
@@ -2761,24 +2756,24 @@ bfx::Array<bfx::VolumePathSegmentImpl>::push_back
     this->m_size = this->m_size + 1;
     return;
   }
-  fVar7 = (param_1->m_startPos).m_x;
-  fVar8 = (param_1->m_startPos).m_y;
-  fVar2 = (param_1->m_startPos).m_z;
-  pSVar5 = param_1->m_pSpace;
-  pHVar6 = (param_1->m_volume).m_pProxy;
-  fVar3 = (param_1->m_endPos).m_z;
-  fVar9 = (param_1->m_endPos).m_x;
-  fVar10 = (param_1->m_endPos).m_y;
+  fVar7 = (val->m_startPos).m_x;
+  fVar8 = (val->m_startPos).m_y;
+  fVar2 = (val->m_startPos).m_z;
+  pSVar5 = val->m_pSpace;
+  pHVar6 = (val->m_volume).m_pProxy;
+  fVar3 = (val->m_endPos).m_z;
+  fVar9 = (val->m_endPos).m_x;
+  fVar10 = (val->m_endPos).m_y;
   if (pHVar6 != (HandleProxy *)0x0) {
     uVar4 = *(uint *)&pHVar6->m_refCount;
     *(uint *)&pHVar6->m_refCount = (uVar4 + 1 ^ uVar4) & 0xffffff ^ uVar4;
     iVar11 = this->m_cap;
   }
-  iVar12 = iVar11 * 2;
+  size = iVar11 * 2;
   if (iVar11 == 0) {
-    iVar12 = 1;
+    size = 1;
   }
-  expand_cap(this,iVar12);
+  expand_cap(this,size);
   pVVar1 = this->m_data + this->m_size;
   if (pVVar1 != (VolumePathSegmentImpl *)0x0) {
     pVVar1->m_pSpace = pSVar5;
@@ -2805,51 +2800,51 @@ LAB_142aaeb2c:
 // 142AA7020  AreVertsWithinTolerance  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:586)
 
 bool __cdecl
-bfx::AreVertsWithinTolerance(Array<bfx::Vec3> *param_1,Array<bfx::Vec3> *param_2,float param_3)
+bfx::AreVertsWithinTolerance(Array<bfx::Vec3> *verts0,Array<bfx::Vec3> *verts1,float tol)
 
 {
   uint uVar1;
   uint uVar2;
+  Vec3 *pos;
   Vec3 *pVVar3;
-  Vec3 *pVVar4;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  uint uVar8;
-  bool bVar9;
+  uint uVar7;
+  bool bVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  float fVar12;
+  float fVar11;
   
-  uVar1 = param_1->m_size;
-  uVar2 = param_2->m_size;
+  uVar1 = verts0->m_size;
+  uVar2 = verts1->m_size;
   if (uVar1 == uVar2) {
-    pVVar3 = param_1->m_data;
-    uVar11 = 0;
-    fVar12 = param_3 * param_3;
-    uVar10 = GetIndexofClosestVertex(pVVar3,param_2);
+    pos = verts0->m_data;
+    uVar10 = 0;
+    fVar11 = tol * tol;
+    uVar9 = GetIndexofClosestVertex(pos,verts1);
     if (uVar1 != 0) {
-      pVVar4 = param_2->m_data;
+      pVVar3 = verts1->m_data;
       do {
-        fVar5 = pVVar3[(int)uVar11].m_x - pVVar4[(int)uVar10].m_x;
-        fVar6 = pVVar3[(int)uVar11].m_y - pVVar4[(int)uVar10].m_y;
-        fVar7 = pVVar3[(int)uVar11].m_z - pVVar4[(int)uVar10].m_z;
-        if (fVar12 < fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7) goto LAB_142aa70d8;
-        uVar11 = uVar11 + 1;
-        uVar8 = uVar2;
-        if (uVar10 != 0) {
-          uVar8 = uVar10;
+        fVar4 = pos[(int)uVar10].m_x - pVVar3[(int)uVar9].m_x;
+        fVar5 = pos[(int)uVar10].m_y - pVVar3[(int)uVar9].m_y;
+        fVar6 = pos[(int)uVar10].m_z - pVVar3[(int)uVar9].m_z;
+        if (fVar11 < fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6) goto LAB_142aa70d8;
+        uVar10 = uVar10 + 1;
+        uVar7 = uVar2;
+        if (uVar9 != 0) {
+          uVar7 = uVar9;
         }
-        uVar10 = uVar8 - 1;
-      } while (uVar11 < uVar1);
+        uVar9 = uVar7 - 1;
+      } while (uVar10 < uVar1);
     }
-    bVar9 = true;
+    bVar8 = true;
   }
   else {
 LAB_142aa70d8:
-    bVar9 = false;
+    bVar8 = false;
   }
-  return bVar9;
+  return bVar8;
 }
 
 
@@ -2858,7 +2853,7 @@ LAB_142aa70d8:
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Volume_*>::reserve(Array<bfx::Volume_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Volume_*>::reserve(Array<bfx::Volume_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -2866,9 +2861,9 @@ void __thiscall bfx::Array<bfx::Volume_*>::reserve(Array<bfx::Volume_*> *this,in
   Volume **ppVVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppVVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppVVar2 = ppVVar1;
@@ -2895,7 +2890,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::reserve(Array<bfx::Volume_*> *this,in
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppVVar1;
     return;
   }
@@ -2910,7 +2905,7 @@ void __thiscall bfx::Array<bfx::Volume_*>::reserve(Array<bfx::Volume_*> *this,in
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::reserve
-          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::Volume_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2920,9 +2915,9 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::reserve
   MetricOb<bfx::Volume_*> *pMVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pMVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pMVar4 = pMVar3;
@@ -2952,7 +2947,7 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pMVar3;
     return;
   }
@@ -2966,7 +2961,7 @@ bfx::Array<bfx::MetricOb<bfx::Volume_*>_>::reserve
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::VolumePathSegmentImpl>::reserve(Array<bfx::VolumePathSegmentImpl> *this,int param_1)
+bfx::Array<bfx::VolumePathSegmentImpl>::reserve(Array<bfx::VolumePathSegmentImpl> *this,int size)
 
 {
   undefined8 uVar1;
@@ -2980,11 +2975,11 @@ bfx::Array<bfx::VolumePathSegmentImpl>::reserve(Array<bfx::VolumePathSegmentImpl
   int iVar8;
   Vector3 *pVVar9;
   
-  if (param_1 <= this->m_cap) {
+  if (size <= this->m_cap) {
     return;
   }
   pVVar6 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar8 = 0;
   if (0 < this->m_size) {
@@ -3024,18 +3019,18 @@ bfx::Array<bfx::VolumePathSegmentImpl>::reserve(Array<bfx::VolumePathSegmentImpl
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
         MemoryManager::Free(this_00,this->m_data);
-        this->m_cap = param_1;
+        this->m_cap = size;
         this->m_data = pVVar6;
         return;
       }
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
+      this->m_cap = size;
       this->m_data = pVVar6;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pVVar6;
   return;
 }
@@ -3044,7 +3039,7 @@ bfx::Array<bfx::VolumePathSegmentImpl>::reserve(Array<bfx::VolumePathSegmentImpl
 // 142AAEC10  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:610)
 
 void __thiscall
-bfx::Array<bfx::VolumeGraph_*>::remove(Array<bfx::VolumeGraph_*> *this,VolumeGraph **param_1)
+bfx::Array<bfx::VolumeGraph_*>::remove(Array<bfx::VolumeGraph_*> *this,VolumeGraph **val)
 
 {
   VolumeGraph **ppVVar1;
@@ -3060,7 +3055,7 @@ bfx::Array<bfx::VolumeGraph_*>::remove(Array<bfx::VolumeGraph_*> *this,VolumeGra
   if (ppVVar1 != ppVVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppVVar1 == *param_1) {
+      if (*ppVVar1 == *val) {
         if (ppVVar1 < ppVVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppVVar3 + (iVar4 + -1)) + (-1 - (longlong)ppVVar1)) >> 3)
                   + 1;
@@ -3089,61 +3084,62 @@ bfx::Array<bfx::VolumeGraph_*>::remove(Array<bfx::VolumeGraph_*> *this,VolumeGra
 
 bool __cdecl
 bfx::DoVolumesShareAFace
-          (Volume *param_1,Volume *param_2,float param_3,uint *param_4,uint *param_5,
-          Array<bfx::Vec3> *param_6)
+          (Volume *pVolume0,Volume *pVolume1,float tolerance,uint *faceIndexOnVolume0Out,
+          uint *faceIndexOnVolume1Out,Array<bfx::Vec3> *faceVerts0Out)
 
 {
-  Plane *pPVar1;
-  uint uVar2;
-  uint uVar3;
-  VolumeResource *pVVar4;
-  VolumeResource *pVVar5;
-  VolumeResource *pVVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  longlong lVar10;
-  uint uVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  Plane *facePlane;
+  uint numPlanes0;
+  uint numPlanes1;
+  VolumeResource *pVVar1;
+  VolumeResource *pVVar2;
+  VolumeResource *pVVar3;
+  uint facePlaneIndex1;
+  ulonglong uVar4;
+  uint facePlaneIndex0;
+  longlong lVar5;
+  uint uVar6;
+  float fVar7;
+  float fVar8;
+  float fVar9;
   
-  pVVar4 = param_1->m_pRes;
-  uVar9 = 0;
-  uVar2 = pVVar4->m_numPlanes;
-  pVVar5 = param_2->m_pRes;
-  uVar3 = pVVar5->m_numPlanes;
-  if (uVar2 != 0) {
-    lVar10 = 0;
-    uVar11 = 0x7fffffff;
-    fVar13 = 1.0;
-    fVar14 = 0.01;
-    fVar12 = 0.5;
+  pVVar1 = pVolume0->m_pRes;
+  facePlaneIndex0 = 0;
+  numPlanes0 = pVVar1->m_numPlanes;
+  pVVar2 = pVolume1->m_pRes;
+  numPlanes1 = pVVar2->m_numPlanes;
+  if (numPlanes0 != 0) {
+    lVar5 = 0;
+    uVar6 = 0x7fffffff;
+    fVar8 = 1.0;
+    fVar9 = 0.01;
+    fVar7 = 0.5;
     do {
-      uVar8 = 0;
-      pPVar1 = (Plane *)((longlong)&param_1->m_pRes->m_planes[0].m_normal.m_x + lVar10);
-      if (uVar3 != 0) {
+      uVar4 = 0;
+      facePlane = (Plane *)((longlong)&pVolume0->m_pRes->m_planes[0].m_normal.m_x + lVar5);
+      if (numPlanes1 != 0) {
         do {
-          pVVar6 = param_2->m_pRes;
-          uVar7 = (uint)uVar8;
-          if ((((float)((uint)(pVVar6->m_planes[uVar8].m_d + pPVar1->m_d) & uVar11) < param_3) &&
-              ((float)((uint)(pVVar6->m_planes[uVar8].m_normal.m_y * (pPVar1->m_normal).m_y +
-                              pVVar6->m_planes[uVar8].m_normal.m_x * (pPVar1->m_normal).m_x +
-                              pVVar6->m_planes[uVar8].m_normal.m_z * (pPVar1->m_normal).m_z + fVar13
-                             ) & uVar11) < fVar14)) &&
+          pVVar3 = pVolume1->m_pRes;
+          facePlaneIndex1 = (uint)uVar4;
+          if ((((float)((uint)(pVVar3->m_planes[uVar4].m_d + facePlane->m_d) & uVar6) < tolerance)
+              && ((float)((uint)(pVVar3->m_planes[uVar4].m_normal.m_y * (facePlane->m_normal).m_y +
+                                 pVVar3->m_planes[uVar4].m_normal.m_x * (facePlane->m_normal).m_x +
+                                 pVVar3->m_planes[uVar4].m_normal.m_z * (facePlane->m_normal).m_z +
+                                fVar8) & uVar6) < fVar9)) &&
              (CalcFaceIntersectionOfTwoVolumes
-                        (pVVar4->m_planes,uVar2,pVVar5->m_planes,uVar3,uVar9,uVar7,pPVar1,
-                         param_3 * fVar12,param_6), param_6->m_size != 0)) {
-            *param_4 = uVar9;
-            *param_5 = uVar7;
+                        (pVVar1->m_planes,numPlanes0,pVVar2->m_planes,numPlanes1,facePlaneIndex0,
+                         facePlaneIndex1,facePlane,tolerance * fVar7,faceVerts0Out),
+             faceVerts0Out->m_size != 0)) {
+            *faceIndexOnVolume0Out = facePlaneIndex0;
+            *faceIndexOnVolume1Out = facePlaneIndex1;
             return true;
           }
-          uVar8 = (ulonglong)(uVar7 + 1);
-        } while (uVar7 + 1 < uVar3);
+          uVar4 = (ulonglong)(facePlaneIndex1 + 1);
+        } while (facePlaneIndex1 + 1 < numPlanes1);
       }
-      uVar9 = uVar9 + 1;
-      lVar10 = lVar10 + 0x10;
-    } while (uVar9 < uVar2);
+      facePlaneIndex0 = facePlaneIndex0 + 1;
+      lVar5 = lVar5 + 0x10;
+    } while (facePlaneIndex0 < numPlanes0);
   }
   return false;
 }
@@ -3156,33 +3152,33 @@ bfx::DoVolumesShareAFace
 
 void __thiscall
 bfx::Planner3D::ProximityConnectVolumeGraphs
-          (Planner3D *this,VolumeGraph *param_1,VolumeGraph *param_2)
+          (Planner3D *this,VolumeGraph *pVolumeGraph0,VolumeGraph *pVolumeGraph1)
 
 {
-  Plane *pPVar1;
-  uint uVar2;
-  uint uVar3;
-  Volume *pVVar4;
-  Volume *pVVar5;
-  VolumeResource *pVVar6;
+  Plane *facePlane;
+  uint numPlanes0;
+  uint numPlanes1;
+  Volume *pVolume0;
+  Volume *pVolume1;
+  VolumeResource *pVVar1;
   MemoryManager *this_00;
-  float fVar7;
-  float fVar8;
+  float fVar2;
+  float fVar3;
+  float fVar4;
+  float fVar5;
+  Vec3 *pVVar6;
+  uint facePlaneIndex1;
+  ulonglong uVar7;
+  Plane *planeSet1;
+  Plane *planeSet0;
+  longlong lVar8;
+  uint facePlaneIndex0;
   float fVar9;
-  float fVar10;
-  Vec3 *pVVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  Plane *pPVar14;
-  Plane *pPVar15;
-  longlong lVar16;
-  uint uVar17;
-  float fVar18;
-  uint uVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
+  uint uVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
   int local_res20;
   Array<bfx::Vec3> local_900;
   Plane *local_8e8;
@@ -3192,81 +3188,84 @@ bfx::Planner3D::ProximityConnectVolumeGraphs
   Vec3 local_8c8;
   PrimsInSphereCursor local_8b8;
   
-  fVar18 = GetScale();
-  fVar21 = 0.01;
-  fVar18 = fVar18 * 0.01;
+  fVar9 = GetScale();
+  fVar12 = 0.01;
+  fVar9 = fVar9 * 0.01;
   local_res20 = 0;
-  if (0 < (param_1->m_graphVolumes).m_size) {
-    uVar19 = 0x7fffffff;
-    fVar20 = 0.5;
-    fVar22 = 1.0;
+  if (0 < (pVolumeGraph0->m_graphVolumes).m_size) {
+    uVar10 = 0x7fffffff;
+    fVar11 = 0.5;
+    fVar13 = 1.0;
     do {
-      pVVar4 = (param_1->m_graphVolumes).m_data[local_res20];
-      local_8d8.m_x = (pVVar4->m_centroid).m_x;
-      local_8d8.m_y = (pVVar4->m_centroid).m_y;
-      fVar23 = fVar18 + pVVar4->m_radius;
-      local_8d8.m_z = (pVVar4->m_centroid).m_z;
-      local_8cc = fVar23;
-      pVVar11 = Matrix::operator*(&(param_2->m_kdtree).m_worldToLocal,&local_8c8,&local_8d8);
-      local_8b8.m_sphereLCoord.m_pos.m_x = pVVar11->m_x;
-      local_8b8.m_sphereLCoord.m_pos.m_y = pVVar11->m_y;
-      local_8b8.m_sphereLCoord.m_pos.m_z = pVVar11->m_z;
-      local_8b8.m_nodeStack[0] = (param_2->m_kdtree).m_pRoot;
+      pVolume0 = (pVolumeGraph0->m_graphVolumes).m_data[local_res20];
+      local_8d8.m_x = (pVolume0->m_centroid).m_x;
+      local_8d8.m_y = (pVolume0->m_centroid).m_y;
+      fVar14 = fVar9 + pVolume0->m_radius;
+      local_8d8.m_z = (pVolume0->m_centroid).m_z;
+      local_8cc = fVar14;
+      pVVar6 = Matrix::operator*(&(pVolumeGraph1->m_kdtree).m_worldToLocal,&local_8c8,&local_8d8);
+      local_8b8.m_sphereLCoord.m_pos.m_x = pVVar6->m_x;
+      local_8b8.m_sphereLCoord.m_pos.m_y = pVVar6->m_y;
+      local_8b8.m_sphereLCoord.m_pos.m_z = pVVar6->m_z;
+      local_8b8.m_nodeStack[0] = (pVolumeGraph1->m_kdtree).m_pRoot;
       local_8b8.m_pNextNode = local_8b8.m_nodeStack + 1;
       local_8b8.m_atEnd = false;
-      local_8b8.m_sphereLCoord.m_radius = fVar23;
+      local_8b8.m_sphereLCoord.m_radius = fVar14;
       KDTree::PrimsInSphereCursor::TraverseToNextLeaf(&local_8b8);
       while (local_8b8.m_atEnd == false) {
-        pVVar5 = (param_2->m_graphVolumes).m_data[(*local_8b8.m_pNextNode)->m_data & 0x7fffffff];
-        fVar8 = (pVVar4->m_centroid).m_x - (pVVar5->m_centroid).m_x;
-        fVar9 = (pVVar4->m_centroid).m_y - (pVVar5->m_centroid).m_y;
-        fVar10 = (pVVar4->m_centroid).m_z - (pVVar5->m_centroid).m_z;
-        fVar7 = fVar23 + pVVar5->m_radius;
-        if (fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10 <= fVar7 * fVar7) {
+        pVolume1 = (pVolumeGraph1->m_graphVolumes).m_data
+                   [(*local_8b8.m_pNextNode)->m_data & 0x7fffffff];
+        fVar3 = (pVolume0->m_centroid).m_x - (pVolume1->m_centroid).m_x;
+        fVar4 = (pVolume0->m_centroid).m_y - (pVolume1->m_centroid).m_y;
+        fVar5 = (pVolume0->m_centroid).m_z - (pVolume1->m_centroid).m_z;
+        fVar2 = fVar14 + pVolume1->m_radius;
+        if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 <= fVar2 * fVar2) {
           local_900.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-          uVar17 = 0;
+          facePlaneIndex0 = 0;
           local_900.m_data = (Vec3 *)0x0;
           local_900.m_size = 0;
           local_900.m_cap = 0;
-          pPVar15 = pVVar4->m_pRes->m_planes;
-          uVar2 = pVVar4->m_pRes->m_numPlanes;
-          uVar3 = pVVar5->m_pRes->m_numPlanes;
-          pPVar14 = pVVar5->m_pRes->m_planes;
-          local_8e8 = pPVar15;
-          local_8e0 = pPVar14;
-          if (uVar2 != 0) {
-            lVar16 = 0;
+          planeSet0 = pVolume0->m_pRes->m_planes;
+          numPlanes0 = pVolume0->m_pRes->m_numPlanes;
+          numPlanes1 = pVolume1->m_pRes->m_numPlanes;
+          planeSet1 = pVolume1->m_pRes->m_planes;
+          local_8e8 = planeSet0;
+          local_8e0 = planeSet1;
+          if (numPlanes0 != 0) {
+            lVar8 = 0;
             do {
-              uVar13 = 0;
-              pPVar1 = (Plane *)((longlong)&pVVar4->m_pRes->m_planes[0].m_normal.m_x + lVar16);
-              if (uVar3 != 0) {
+              uVar7 = 0;
+              facePlane = (Plane *)((longlong)&pVolume0->m_pRes->m_planes[0].m_normal.m_x + lVar8);
+              if (numPlanes1 != 0) {
                 do {
-                  pVVar6 = pVVar5->m_pRes;
-                  uVar12 = (uint)uVar13;
-                  if (((float)((uint)(pVVar6->m_planes[uVar13].m_d + pPVar1->m_d) & uVar19) < fVar18
-                      ) && ((float)((uint)(pVVar6->m_planes[uVar13].m_normal.m_y *
-                                           (pPVar1->m_normal).m_y +
-                                           pVVar6->m_planes[uVar13].m_normal.m_x *
-                                           (pPVar1->m_normal).m_x +
-                                           pVVar6->m_planes[uVar13].m_normal.m_z *
-                                           (pPVar1->m_normal).m_z + fVar22) & uVar19) < fVar21)) {
+                  pVVar1 = pVolume1->m_pRes;
+                  facePlaneIndex1 = (uint)uVar7;
+                  if (((float)((uint)(pVVar1->m_planes[uVar7].m_d + facePlane->m_d) & uVar10) <
+                       fVar9) &&
+                     ((float)((uint)(pVVar1->m_planes[uVar7].m_normal.m_y *
+                                     (facePlane->m_normal).m_y +
+                                     pVVar1->m_planes[uVar7].m_normal.m_x *
+                                     (facePlane->m_normal).m_x +
+                                     pVVar1->m_planes[uVar7].m_normal.m_z *
+                                     (facePlane->m_normal).m_z + fVar13) & uVar10) < fVar12)) {
                     CalcFaceIntersectionOfTwoVolumes
-                              (pPVar15,uVar2,pPVar14,uVar3,uVar17,uVar12,pPVar1,fVar18 * fVar20,
-                               &local_900);
-                    pPVar14 = local_8e0;
-                    pPVar15 = local_8e8;
+                              (planeSet0,numPlanes0,planeSet1,numPlanes1,facePlaneIndex0,
+                               facePlaneIndex1,facePlane,fVar9 * fVar11,&local_900);
+                    planeSet1 = local_8e0;
+                    planeSet0 = local_8e8;
                     if (local_900.m_size != 0) {
                       VolumeGraph::CreatePortalBetweenTwoVolumes
-                                (param_1,pVVar4,pVVar5,uVar17,uVar12,&local_900);
+                                (pVolumeGraph0,pVolume0,pVolume1,facePlaneIndex0,facePlaneIndex1,
+                                 &local_900);
                       goto LAB_142aacfe3;
                     }
                   }
-                  uVar13 = (ulonglong)(uVar12 + 1);
-                } while (uVar12 + 1 < uVar3);
+                  uVar7 = (ulonglong)(facePlaneIndex1 + 1);
+                } while (facePlaneIndex1 + 1 < numPlanes1);
               }
-              uVar17 = uVar17 + 1;
-              lVar16 = lVar16 + 0x10;
-            } while (uVar17 < uVar2);
+              facePlaneIndex0 = facePlaneIndex0 + 1;
+              lVar8 = lVar8 + 0x10;
+            } while (facePlaneIndex0 < numPlanes0);
           }
 LAB_142aacfe3:
           local_900._8_8_ = local_900._8_8_ & 0xffffffff00000000;
@@ -3283,7 +3282,7 @@ LAB_142aacfe3:
         KDTree::PrimsInSphereCursor::TraverseToNextLeaf(&local_8b8);
       }
       local_res20 = local_res20 + 1;
-    } while (local_res20 < (param_1->m_graphVolumes).m_size);
+    } while (local_res20 < (pVolumeGraph0->m_graphVolumes).m_size);
   }
   return;
 }
@@ -3300,7 +3299,7 @@ bool __thiscall bfx::Planner3D::HasVolumes(Planner3D *this)
 
 // 142AAB7C0  GetVolumeGraph  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:700)
 
-VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,char *param_1)
+VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,char *pBinaryImage)
 
 {
   int iVar1;
@@ -3312,7 +3311,7 @@ VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,char *pa
   if (0 < iVar1) {
     do {
       pVVar2 = (this->m_graphs).m_data[iVar3];
-      if (param_1 == pVVar2->m_pBinaryImage) {
+      if (pBinaryImage == pVVar2->m_pBinaryImage) {
         return pVVar2;
       }
       iVar3 = iVar3 + 1;
@@ -3328,7 +3327,8 @@ VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,char *pa
 
 void __thiscall
 bfx::VolumeGraph::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
-          (VolumeGraph *this,Vec3 *param_1,ClosestVolumesProcessor<bfx::Path3DSpec> *param_2)
+          (VolumeGraph *this,Vec3 *pos,
+          ClosestVolumesProcessor<bfx::Path3DSpec> *closestVolumesProcessor)
 
 {
   Vec3 *pVVar1;
@@ -3337,16 +3337,16 @@ bfx::VolumeGraph::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Pa
   undefined8 uStack_10;
   
   uStack_10 = 0x142aa4690;
-  param_2->m_pVolumeGraph = this;
-  local_1038.m_primProcessor = param_2;
-  pVVar1 = Matrix::operator*(&(this->m_kdtree).m_worldToLocal,&local_1048,param_1);
+  closestVolumesProcessor->m_pVolumeGraph = this;
+  local_1038.m_primProcessor = closestVolumesProcessor;
+  pVVar1 = Matrix::operator*(&(this->m_kdtree).m_worldToLocal,&local_1048,pos);
   local_1038.m_posLCoord.m_x = pVVar1->m_x;
   local_1038.m_posLCoord.m_y = pVVar1->m_y;
   local_1038.m_posLCoord.m_z = pVVar1->m_z;
-  local_1038.m_posWCoord.m_x = param_1->m_x;
+  local_1038.m_posWCoord.m_x = pos->m_x;
   local_1038.m_nodeStack[0].m_pNode = (this->m_kdtree).m_pRoot;
-  local_1038.m_posWCoord.m_y = param_1->m_y;
-  local_1038.m_posWCoord.m_z = param_1->m_z;
+  local_1038.m_posWCoord.m_y = pos->m_y;
+  local_1038.m_posWCoord.m_z = pos->m_z;
   local_1038.m_pNextData = local_1038.m_nodeStack + 1;
   local_1038.m_nodeStack[0].m_atLeastThisFarAway = 0.0;
   KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>::Traverse
@@ -3361,7 +3361,7 @@ bfx::VolumeGraph::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Pa
 
 void __thiscall
 bfx::VolumeGraph::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VRT>_>
-          (VolumeGraph *this,Vec3 *param_1,ClosestVolumesProcessor<bfx::VRT> *param_2)
+          (VolumeGraph *this,Vec3 *pos,ClosestVolumesProcessor<bfx::VRT> *closestVolumesProcessor)
 
 {
   Vec3 *pVVar1;
@@ -3370,16 +3370,16 @@ bfx::VolumeGraph::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VR
   undefined8 uStack_10;
   
   uStack_10 = 0x142aa4b30;
-  param_2->m_pVolumeGraph = this;
-  local_1038.m_primProcessor = param_2;
-  pVVar1 = Matrix::operator*(&(this->m_kdtree).m_worldToLocal,&local_1048,param_1);
+  closestVolumesProcessor->m_pVolumeGraph = this;
+  local_1038.m_primProcessor = closestVolumesProcessor;
+  pVVar1 = Matrix::operator*(&(this->m_kdtree).m_worldToLocal,&local_1048,pos);
   local_1038.m_posLCoord.m_x = pVVar1->m_x;
   local_1038.m_posLCoord.m_y = pVVar1->m_y;
   local_1038.m_posLCoord.m_z = pVVar1->m_z;
-  local_1038.m_posWCoord.m_x = param_1->m_x;
+  local_1038.m_posWCoord.m_x = pos->m_x;
   local_1038.m_nodeStack[0].m_pNode = (this->m_kdtree).m_pRoot;
-  local_1038.m_posWCoord.m_y = param_1->m_y;
-  local_1038.m_posWCoord.m_z = param_1->m_z;
+  local_1038.m_posWCoord.m_y = pos->m_y;
+  local_1038.m_posWCoord.m_z = pos->m_z;
   local_1038.m_pNextData = local_1038.m_nodeStack + 1;
   local_1038.m_nodeStack[0].m_atLeastThisFarAway = 0.0;
   KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>::Traverse
@@ -3397,158 +3397,156 @@ bfx::VolumeGraph::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VR
 
 void __thiscall
 bfx::Planner3D::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
-          (Planner3D *this,Vec3 *param_1,ClosestVolumesProcessor<bfx::Path3DSpec> *param_2)
+          (Planner3D *this,Vec3 *pos,
+          ClosestVolumesProcessor<bfx::Path3DSpec> *closestVolumesProcessor)
 
 {
   VolumeGraphMetric *pVVar1;
-  uint uVar2;
-  VolumeGraph *pVVar3;
+  uint size;
+  VolumeGraph *pVVar2;
   MemoryManager *this_00;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  VolumeGraph *pVVar7;
+  VolumeGraph *pVVar6;
+  undefined4 uVar7;
   undefined4 uVar8;
-  undefined4 uVar9;
-  VolumeGraphMetric *pVVar10;
+  VolumeGraphMetric *ptr;
+  uint uVar9;
+  Vec3 *pVVar10;
   uint uVar11;
-  Vec3 *pVVar12;
-  uint uVar13;
+  uint uVar12;
+  VolumeGraphMetric *pVVar13;
   uint uVar14;
-  VolumeGraphMetric *pVVar15;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  uint uVar18;
-  bool bVar19;
-  float fVar20;
+  bool bVar17;
+  float fVar18;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar21 [64];
+  undefined1 auVar19 [64];
   Array<bfx::VolumeGraphMetric> local_10a8;
   Vec3 local_1090 [2];
   ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_> local_1078;
   undefined1 local_38 [16];
   
-  uVar2 = (this->m_graphs).m_size;
-  if (uVar2 != 0) {
+  size = (this->m_graphs).m_size;
+  if (size != 0) {
     local_10a8.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-    uVar18 = 0;
+    uVar16 = 0;
     local_10a8.m_data = (VolumeGraphMetric *)0x0;
     local_10a8.m_size = 0;
     local_10a8.m_cap = 0;
-    Array<bfx::VolumeGraphMetric>::resize(&local_10a8,uVar2);
-    pVVar10 = local_10a8.m_data;
+    Array<bfx::VolumeGraphMetric>::resize(&local_10a8,size);
+    ptr = local_10a8.m_data;
     local_38 = in_ZMM6._0_16_;
-    pVVar15 = local_10a8.m_data;
-    uVar16 = uVar18;
+    pVVar13 = local_10a8.m_data;
+    uVar14 = uVar16;
     if (0 < (this->m_graphs).m_size) {
       do {
-        pVVar3 = (this->m_graphs).m_data[(int)uVar16];
-        pVVar15->m_pGraph = pVVar3;
-        fVar20 = GetDistPtToBoxSq(param_1,&pVVar3->m_pHdr->m_bbox);
+        pVVar2 = (this->m_graphs).m_data[(int)uVar14];
+        pVVar13->m_pGraph = pVVar2;
+        fVar18 = GetDistPtToBoxSq(pos,&pVVar2->m_pHdr->m_bbox);
         local_38 = in_ZMM6._0_16_;
-        pVVar15->m_metric = fVar20;
-        uVar16 = uVar16 + 1;
-        pVVar15 = pVVar15 + 1;
-      } while ((int)uVar16 < (this->m_graphs).m_size);
+        pVVar13->m_metric = fVar18;
+        uVar14 = uVar14 + 1;
+        pVVar13 = pVVar13 + 1;
+      } while ((int)uVar14 < (this->m_graphs).m_size);
     }
-    if (uVar2 != 0) {
-      uVar16 = 1;
+    if (size != 0) {
+      uVar14 = 1;
       do {
-        uVar11 = uVar16 - 1;
-        auVar21 = ZEXT464((uint)pVVar10[(longlong)(int)uVar16 + -1].m_metric);
-        if (uVar16 < uVar2) {
-          uVar14 = uVar16;
-          if (3 < uVar2 - uVar16) {
-            uVar17 = uVar16 + 2;
+        uVar9 = uVar14 - 1;
+        auVar19 = ZEXT464((uint)ptr[(longlong)(int)uVar14 + -1].m_metric);
+        if (uVar14 < size) {
+          uVar12 = uVar14;
+          if (3 < size - uVar14) {
+            uVar15 = uVar14 + 2;
             do {
-              auVar4 = vminss_avx(ZEXT416((uint)pVVar10[(int)uVar14].m_metric),auVar21._0_16_);
-              auVar5 = vminss_avx(ZEXT416((uint)pVVar10[(longlong)(int)uVar14 + 1].m_metric),auVar4)
-              ;
-              auVar6 = vminss_avx(ZEXT416((uint)pVVar10[(longlong)(int)uVar14 + 2].m_metric),auVar5)
-              ;
-              uVar13 = uVar14;
-              if (auVar21._0_4_ <= pVVar10[(int)uVar14].m_metric) {
-                uVar13 = uVar11;
+              auVar3 = vminss_avx(ZEXT416((uint)ptr[(int)uVar12].m_metric),auVar19._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)ptr[(longlong)(int)uVar12 + 1].m_metric),auVar3);
+              auVar5 = vminss_avx(ZEXT416((uint)ptr[(longlong)(int)uVar12 + 2].m_metric),auVar4);
+              uVar11 = uVar12;
+              if (auVar19._0_4_ <= ptr[(int)uVar12].m_metric) {
+                uVar11 = uVar9;
               }
-              uVar11 = uVar17 - 1;
-              if (auVar4._0_4_ <= pVVar10[(longlong)(int)uVar14 + 1].m_metric) {
-                uVar11 = uVar13;
+              uVar9 = uVar15 - 1;
+              if (auVar3._0_4_ <= ptr[(longlong)(int)uVar12 + 1].m_metric) {
+                uVar9 = uVar11;
               }
-              auVar4 = vminss_avx(ZEXT416((uint)pVVar10[(longlong)(int)uVar14 + 3].m_metric),auVar6)
-              ;
-              auVar21 = ZEXT1664(auVar4);
-              uVar13 = uVar17;
-              if (auVar5._0_4_ <= pVVar10[(longlong)(int)uVar14 + 2].m_metric) {
-                uVar13 = uVar11;
+              auVar3 = vminss_avx(ZEXT416((uint)ptr[(longlong)(int)uVar12 + 3].m_metric),auVar5);
+              auVar19 = ZEXT1664(auVar3);
+              uVar11 = uVar15;
+              if (auVar4._0_4_ <= ptr[(longlong)(int)uVar12 + 2].m_metric) {
+                uVar11 = uVar9;
               }
-              uVar11 = uVar17 + 1;
-              if (auVar6._0_4_ <= pVVar10[(longlong)(int)uVar14 + 3].m_metric) {
-                uVar11 = uVar13;
+              uVar9 = uVar15 + 1;
+              if (auVar5._0_4_ <= ptr[(longlong)(int)uVar12 + 3].m_metric) {
+                uVar9 = uVar11;
               }
-              uVar14 = uVar14 + 4;
-              uVar17 = uVar17 + 4;
-            } while (uVar14 < uVar2 - 3);
+              uVar12 = uVar12 + 4;
+              uVar15 = uVar15 + 4;
+            } while (uVar12 < size - 3);
           }
-          while (uVar14 < uVar2) {
-            uVar17 = uVar14;
-            if (auVar21._0_4_ <= pVVar10[(int)uVar14].m_metric) {
-              uVar17 = uVar11;
+          while (uVar12 < size) {
+            uVar15 = uVar12;
+            if (auVar19._0_4_ <= ptr[(int)uVar12].m_metric) {
+              uVar15 = uVar9;
             }
-            auVar4 = vminss_avx(ZEXT416((uint)pVVar10[(int)uVar14].m_metric),auVar21._0_16_);
-            auVar21 = ZEXT1664(auVar4);
-            uVar14 = uVar14 + 1;
-            uVar11 = uVar17;
+            auVar3 = vminss_avx(ZEXT416((uint)ptr[(int)uVar12].m_metric),auVar19._0_16_);
+            auVar19 = ZEXT1664(auVar3);
+            uVar12 = uVar12 + 1;
+            uVar9 = uVar15;
           }
         }
-        pVVar15 = pVVar10 + (longlong)(int)uVar16 + -1;
-        fVar20 = pVVar15->m_metric;
-        uVar9 = *(undefined4 *)&pVVar15->field_0x4;
-        pVVar3 = pVVar15->m_pGraph;
-        pVVar15 = pVVar10 + (int)uVar11;
-        uVar8 = *(undefined4 *)&pVVar15->field_0x4;
-        pVVar7 = pVVar15->m_pGraph;
-        pVVar1 = pVVar10 + (longlong)(int)uVar16 + -1;
-        pVVar1->m_metric = pVVar15->m_metric;
-        *(undefined4 *)&pVVar1->field_0x4 = uVar8;
-        pVVar1->m_pGraph = pVVar7;
-        pVVar15 = pVVar10 + (int)uVar11;
-        pVVar15->m_metric = fVar20;
-        *(undefined4 *)&pVVar15->field_0x4 = uVar9;
-        pVVar15->m_pGraph = pVVar3;
-        bVar19 = uVar16 < uVar2;
-        uVar16 = uVar16 + 1;
-      } while (bVar19);
-      if (uVar2 != 0) {
-        fVar20 = 0.0;
+        pVVar13 = ptr + (longlong)(int)uVar14 + -1;
+        fVar18 = pVVar13->m_metric;
+        uVar8 = *(undefined4 *)&pVVar13->field_0x4;
+        pVVar2 = pVVar13->m_pGraph;
+        pVVar13 = ptr + (int)uVar9;
+        uVar7 = *(undefined4 *)&pVVar13->field_0x4;
+        pVVar6 = pVVar13->m_pGraph;
+        pVVar1 = ptr + (longlong)(int)uVar14 + -1;
+        pVVar1->m_metric = pVVar13->m_metric;
+        *(undefined4 *)&pVVar1->field_0x4 = uVar7;
+        pVVar1->m_pGraph = pVVar6;
+        pVVar13 = ptr + (int)uVar9;
+        pVVar13->m_metric = fVar18;
+        *(undefined4 *)&pVVar13->field_0x4 = uVar8;
+        pVVar13->m_pGraph = pVVar2;
+        bVar17 = uVar14 < size;
+        uVar14 = uVar14 + 1;
+      } while (bVar17);
+      if (size != 0) {
+        fVar18 = 0.0;
         do {
-          if (param_2->m_considerationDist * param_2->m_considerationDist <
-              pVVar10[(int)uVar18].m_metric) break;
-          pVVar3 = pVVar10[(int)uVar18].m_pGraph;
-          param_2->m_pVolumeGraph = pVVar3;
-          local_1078.m_primProcessor = param_2;
-          pVVar12 = Matrix::operator*(&(pVVar3->m_kdtree).m_worldToLocal,local_1090,param_1);
-          local_1078.m_posLCoord.m_x = pVVar12->m_x;
-          local_1078.m_posLCoord.m_y = pVVar12->m_y;
-          local_1078.m_posLCoord.m_z = pVVar12->m_z;
-          local_1078.m_nodeStack[0].m_pNode = (pVVar3->m_kdtree).m_pRoot;
-          local_1078.m_posWCoord.m_x = param_1->m_x;
+          if (closestVolumesProcessor->m_considerationDist *
+              closestVolumesProcessor->m_considerationDist < ptr[(int)uVar16].m_metric) break;
+          pVVar2 = ptr[(int)uVar16].m_pGraph;
+          closestVolumesProcessor->m_pVolumeGraph = pVVar2;
+          local_1078.m_primProcessor = closestVolumesProcessor;
+          pVVar10 = Matrix::operator*(&(pVVar2->m_kdtree).m_worldToLocal,local_1090,pos);
+          local_1078.m_posLCoord.m_x = pVVar10->m_x;
+          local_1078.m_posLCoord.m_y = pVVar10->m_y;
+          local_1078.m_posLCoord.m_z = pVVar10->m_z;
+          local_1078.m_nodeStack[0].m_pNode = (pVVar2->m_kdtree).m_pRoot;
+          local_1078.m_posWCoord.m_x = pos->m_x;
           local_1078.m_pNextData = local_1078.m_nodeStack + 1;
-          local_1078.m_posWCoord.m_y = param_1->m_y;
-          local_1078.m_posWCoord.m_z = param_1->m_z;
-          local_1078.m_nodeStack[0].m_atLeastThisFarAway = fVar20;
+          local_1078.m_posWCoord.m_y = pos->m_y;
+          local_1078.m_posWCoord.m_z = pos->m_z;
+          local_1078.m_nodeStack[0].m_atLeastThisFarAway = fVar18;
           KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>::Traverse
                     (&local_1078,0x7fffffff);
-          uVar18 = uVar18 + 1;
-        } while (uVar18 < uVar2);
+          uVar16 = uVar16 + 1;
+        } while (uVar16 < size);
       }
     }
-    if ((pVVar10 != (VolumeGraphMetric *)0x0) && ((local_10a8.m_flags >> 8 & 1) == 0)) {
+    if ((ptr != (VolumeGraphMetric *)0x0) && ((local_10a8.m_flags >> 8 & 1) == 0)) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
         (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this_00,pVVar10);
+        MemoryManager::Free(this_00,ptr);
       }
     }
   }
@@ -3565,158 +3563,155 @@ bfx::Planner3D::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path
 
 void __thiscall
 bfx::Planner3D::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VRT>_>
-          (Planner3D *this,Vec3 *param_1,ClosestVolumesProcessor<bfx::VRT> *param_2)
+          (Planner3D *this,Vec3 *pos,ClosestVolumesProcessor<bfx::VRT> *closestVolumesProcessor)
 
 {
   VolumeGraphMetric *pVVar1;
-  uint uVar2;
-  VolumeGraph *pVVar3;
+  uint size;
+  VolumeGraph *pVVar2;
   MemoryManager *this_00;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  VolumeGraph *pVVar7;
+  VolumeGraph *pVVar6;
+  undefined4 uVar7;
   undefined4 uVar8;
-  undefined4 uVar9;
-  VolumeGraphMetric *pVVar10;
+  VolumeGraphMetric *ptr;
+  uint uVar9;
+  Vec3 *pVVar10;
   uint uVar11;
-  Vec3 *pVVar12;
-  uint uVar13;
+  uint uVar12;
+  VolumeGraphMetric *pVVar13;
   uint uVar14;
-  VolumeGraphMetric *pVVar15;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  uint uVar18;
-  bool bVar19;
-  float fVar20;
+  bool bVar17;
+  float fVar18;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar21 [64];
+  undefined1 auVar19 [64];
   Array<bfx::VolumeGraphMetric> local_10a8;
   Vec3 local_1090 [2];
   ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_> local_1078;
   undefined1 local_38 [16];
   
-  uVar2 = (this->m_graphs).m_size;
-  if (uVar2 != 0) {
+  size = (this->m_graphs).m_size;
+  if (size != 0) {
     local_10a8.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-    uVar18 = 0;
+    uVar16 = 0;
     local_10a8.m_data = (VolumeGraphMetric *)0x0;
     local_10a8.m_size = 0;
     local_10a8.m_cap = 0;
-    Array<bfx::VolumeGraphMetric>::resize(&local_10a8,uVar2);
-    pVVar10 = local_10a8.m_data;
+    Array<bfx::VolumeGraphMetric>::resize(&local_10a8,size);
+    ptr = local_10a8.m_data;
     local_38 = in_ZMM6._0_16_;
-    pVVar15 = local_10a8.m_data;
-    uVar16 = uVar18;
+    pVVar13 = local_10a8.m_data;
+    uVar14 = uVar16;
     if (0 < (this->m_graphs).m_size) {
       do {
-        pVVar3 = (this->m_graphs).m_data[(int)uVar16];
-        pVVar15->m_pGraph = pVVar3;
-        fVar20 = GetDistPtToBoxSq(param_1,&pVVar3->m_pHdr->m_bbox);
+        pVVar2 = (this->m_graphs).m_data[(int)uVar14];
+        pVVar13->m_pGraph = pVVar2;
+        fVar18 = GetDistPtToBoxSq(pos,&pVVar2->m_pHdr->m_bbox);
         local_38 = in_ZMM6._0_16_;
-        pVVar15->m_metric = fVar20;
-        uVar16 = uVar16 + 1;
-        pVVar15 = pVVar15 + 1;
-      } while ((int)uVar16 < (this->m_graphs).m_size);
+        pVVar13->m_metric = fVar18;
+        uVar14 = uVar14 + 1;
+        pVVar13 = pVVar13 + 1;
+      } while ((int)uVar14 < (this->m_graphs).m_size);
     }
-    if (uVar2 != 0) {
-      uVar16 = 1;
+    if (size != 0) {
+      uVar14 = 1;
       do {
-        uVar11 = uVar16 - 1;
-        auVar21 = ZEXT464((uint)pVVar10[(longlong)(int)uVar16 + -1].m_metric);
-        if (uVar16 < uVar2) {
-          uVar14 = uVar16;
-          if (3 < uVar2 - uVar16) {
-            uVar17 = uVar16 + 2;
+        uVar9 = uVar14 - 1;
+        auVar19 = ZEXT464((uint)ptr[(longlong)(int)uVar14 + -1].m_metric);
+        if (uVar14 < size) {
+          uVar12 = uVar14;
+          if (3 < size - uVar14) {
+            uVar15 = uVar14 + 2;
             do {
-              auVar4 = vminss_avx(ZEXT416((uint)pVVar10[(int)uVar14].m_metric),auVar21._0_16_);
-              auVar5 = vminss_avx(ZEXT416((uint)pVVar10[(longlong)(int)uVar14 + 1].m_metric),auVar4)
-              ;
-              auVar6 = vminss_avx(ZEXT416((uint)pVVar10[(longlong)(int)uVar14 + 2].m_metric),auVar5)
-              ;
-              uVar13 = uVar14;
-              if (auVar21._0_4_ <= pVVar10[(int)uVar14].m_metric) {
-                uVar13 = uVar11;
+              auVar3 = vminss_avx(ZEXT416((uint)ptr[(int)uVar12].m_metric),auVar19._0_16_);
+              auVar4 = vminss_avx(ZEXT416((uint)ptr[(longlong)(int)uVar12 + 1].m_metric),auVar3);
+              auVar5 = vminss_avx(ZEXT416((uint)ptr[(longlong)(int)uVar12 + 2].m_metric),auVar4);
+              uVar11 = uVar12;
+              if (auVar19._0_4_ <= ptr[(int)uVar12].m_metric) {
+                uVar11 = uVar9;
               }
-              uVar11 = uVar17 - 1;
-              if (auVar4._0_4_ <= pVVar10[(longlong)(int)uVar14 + 1].m_metric) {
-                uVar11 = uVar13;
+              uVar9 = uVar15 - 1;
+              if (auVar3._0_4_ <= ptr[(longlong)(int)uVar12 + 1].m_metric) {
+                uVar9 = uVar11;
               }
-              auVar4 = vminss_avx(ZEXT416((uint)pVVar10[(longlong)(int)uVar14 + 3].m_metric),auVar6)
-              ;
-              auVar21 = ZEXT1664(auVar4);
-              uVar13 = uVar17;
-              if (auVar5._0_4_ <= pVVar10[(longlong)(int)uVar14 + 2].m_metric) {
-                uVar13 = uVar11;
+              auVar3 = vminss_avx(ZEXT416((uint)ptr[(longlong)(int)uVar12 + 3].m_metric),auVar5);
+              auVar19 = ZEXT1664(auVar3);
+              uVar11 = uVar15;
+              if (auVar4._0_4_ <= ptr[(longlong)(int)uVar12 + 2].m_metric) {
+                uVar11 = uVar9;
               }
-              uVar11 = uVar17 + 1;
-              if (auVar6._0_4_ <= pVVar10[(longlong)(int)uVar14 + 3].m_metric) {
-                uVar11 = uVar13;
+              uVar9 = uVar15 + 1;
+              if (auVar5._0_4_ <= ptr[(longlong)(int)uVar12 + 3].m_metric) {
+                uVar9 = uVar11;
               }
-              uVar14 = uVar14 + 4;
-              uVar17 = uVar17 + 4;
-            } while (uVar14 < uVar2 - 3);
+              uVar12 = uVar12 + 4;
+              uVar15 = uVar15 + 4;
+            } while (uVar12 < size - 3);
           }
-          while (uVar14 < uVar2) {
-            uVar17 = uVar14;
-            if (auVar21._0_4_ <= pVVar10[(int)uVar14].m_metric) {
-              uVar17 = uVar11;
+          while (uVar12 < size) {
+            uVar15 = uVar12;
+            if (auVar19._0_4_ <= ptr[(int)uVar12].m_metric) {
+              uVar15 = uVar9;
             }
-            auVar4 = vminss_avx(ZEXT416((uint)pVVar10[(int)uVar14].m_metric),auVar21._0_16_);
-            auVar21 = ZEXT1664(auVar4);
-            uVar14 = uVar14 + 1;
-            uVar11 = uVar17;
+            auVar3 = vminss_avx(ZEXT416((uint)ptr[(int)uVar12].m_metric),auVar19._0_16_);
+            auVar19 = ZEXT1664(auVar3);
+            uVar12 = uVar12 + 1;
+            uVar9 = uVar15;
           }
         }
-        pVVar15 = pVVar10 + (longlong)(int)uVar16 + -1;
-        fVar20 = pVVar15->m_metric;
-        uVar9 = *(undefined4 *)&pVVar15->field_0x4;
-        pVVar3 = pVVar15->m_pGraph;
-        pVVar15 = pVVar10 + (int)uVar11;
-        uVar8 = *(undefined4 *)&pVVar15->field_0x4;
-        pVVar7 = pVVar15->m_pGraph;
-        pVVar1 = pVVar10 + (longlong)(int)uVar16 + -1;
-        pVVar1->m_metric = pVVar15->m_metric;
-        *(undefined4 *)&pVVar1->field_0x4 = uVar8;
-        pVVar1->m_pGraph = pVVar7;
-        pVVar15 = pVVar10 + (int)uVar11;
-        pVVar15->m_metric = fVar20;
-        *(undefined4 *)&pVVar15->field_0x4 = uVar9;
-        pVVar15->m_pGraph = pVVar3;
-        bVar19 = uVar16 < uVar2;
-        uVar16 = uVar16 + 1;
-      } while (bVar19);
-      if (uVar2 != 0) {
-        fVar20 = 0.0;
+        pVVar13 = ptr + (longlong)(int)uVar14 + -1;
+        fVar18 = pVVar13->m_metric;
+        uVar8 = *(undefined4 *)&pVVar13->field_0x4;
+        pVVar2 = pVVar13->m_pGraph;
+        pVVar13 = ptr + (int)uVar9;
+        uVar7 = *(undefined4 *)&pVVar13->field_0x4;
+        pVVar6 = pVVar13->m_pGraph;
+        pVVar1 = ptr + (longlong)(int)uVar14 + -1;
+        pVVar1->m_metric = pVVar13->m_metric;
+        *(undefined4 *)&pVVar1->field_0x4 = uVar7;
+        pVVar1->m_pGraph = pVVar6;
+        pVVar13 = ptr + (int)uVar9;
+        pVVar13->m_metric = fVar18;
+        *(undefined4 *)&pVVar13->field_0x4 = uVar8;
+        pVVar13->m_pGraph = pVVar2;
+        bVar17 = uVar14 < size;
+        uVar14 = uVar14 + 1;
+      } while (bVar17);
+      if (size != 0) {
+        fVar18 = 0.0;
         do {
-          if (param_2->m_considerationDist * param_2->m_considerationDist <
-              pVVar10[(int)uVar18].m_metric) break;
-          pVVar3 = pVVar10[(int)uVar18].m_pGraph;
-          param_2->m_pVolumeGraph = pVVar3;
-          local_1078.m_primProcessor = param_2;
-          pVVar12 = Matrix::operator*(&(pVVar3->m_kdtree).m_worldToLocal,local_1090,param_1);
-          local_1078.m_posLCoord.m_x = pVVar12->m_x;
-          local_1078.m_posLCoord.m_y = pVVar12->m_y;
-          local_1078.m_posLCoord.m_z = pVVar12->m_z;
-          local_1078.m_nodeStack[0].m_pNode = (pVVar3->m_kdtree).m_pRoot;
-          local_1078.m_posWCoord.m_x = param_1->m_x;
+          if (closestVolumesProcessor->m_considerationDist *
+              closestVolumesProcessor->m_considerationDist < ptr[(int)uVar16].m_metric) break;
+          pVVar2 = ptr[(int)uVar16].m_pGraph;
+          closestVolumesProcessor->m_pVolumeGraph = pVVar2;
+          local_1078.m_primProcessor = closestVolumesProcessor;
+          pVVar10 = Matrix::operator*(&(pVVar2->m_kdtree).m_worldToLocal,local_1090,pos);
+          local_1078.m_posLCoord.m_x = pVVar10->m_x;
+          local_1078.m_posLCoord.m_y = pVVar10->m_y;
+          local_1078.m_posLCoord.m_z = pVVar10->m_z;
+          local_1078.m_nodeStack[0].m_pNode = (pVVar2->m_kdtree).m_pRoot;
+          local_1078.m_posWCoord.m_x = pos->m_x;
           local_1078.m_pNextData = local_1078.m_nodeStack + 1;
-          local_1078.m_posWCoord.m_y = param_1->m_y;
-          local_1078.m_posWCoord.m_z = param_1->m_z;
-          local_1078.m_nodeStack[0].m_atLeastThisFarAway = fVar20;
+          local_1078.m_posWCoord.m_y = pos->m_y;
+          local_1078.m_posWCoord.m_z = pos->m_z;
+          local_1078.m_nodeStack[0].m_atLeastThisFarAway = fVar18;
           KDTree::ClosestPrimsContext<bfx::ClosestVolumesProcessor<bfx::VRT>_>::Traverse
                     (&local_1078,0x7fffffff);
-          uVar18 = uVar18 + 1;
-        } while (uVar18 < uVar2);
+          uVar16 = uVar16 + 1;
+        } while (uVar16 < size);
       }
     }
-    if ((pVVar10 != (VolumeGraphMetric *)0x0) && ((local_10a8.m_flags >> 8 & 1) == 0)) {
+    if ((ptr != (VolumeGraphMetric *)0x0) && ((local_10a8.m_flags >> 8 & 1) == 0)) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
         (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this_00,pVVar10);
+        MemoryManager::Free(this_00,ptr);
       }
     }
   }
@@ -3879,8 +3874,7 @@ bfx::Array<bfx::VolumePathSegmentImpl>::FreeData(Array<bfx::VolumePathSegmentImp
 // 142AAA100  GetClosestVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:794)
 // global MEM_BFXSYSTEM 1564a408c HighGlobal undefined1 (1)
 
-Volume * __thiscall
-bfx::Planner3D::GetClosestVolume(Planner3D *this,Vec3 *param_1,Path3DSpec *param_2)
+Volume * __thiscall bfx::Planner3D::GetClosestVolume(Planner3D *this,Vec3 *pos,Path3DSpec *pathSpec)
 
 {
   Volume *pVVar1;
@@ -3893,11 +3887,11 @@ bfx::Planner3D::GetClosestVolume(Planner3D *this,Vec3 *param_1,Path3DSpec *param
   local_48.m_closestVolumes.m_data.m_cap = 0;
   local_48.m_closestVolumes.m_N = 1;
   local_48.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-  local_48.m_volumeChecker = param_2;
+  local_48.m_volumeChecker = pathSpec;
   Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_48.m_closestVolumes.m_data,1);
   local_48.m_pVolumeGraph = (VolumeGraph *)0x0;
   local_48.m_considerationDist = 9.2233715e+18;
-  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>(this,param_1,&local_48);
+  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>(this,pos,&local_48);
   if (local_48.m_closestVolumes.m_data.m_size != 0) {
     pVVar1 = (local_48.m_closestVolumes.m_data.m_data)->m_data;
   }
@@ -3912,8 +3906,8 @@ bfx::Planner3D::GetClosestVolume(Planner3D *this,Vec3 *param_1,Path3DSpec *param
 
 void __thiscall
 bfx::Planner3D::GetClosestVolumes
-          (Planner3D *this,Vec3 *param_1,Path3DSpec *param_2,float param_3,int param_4,
-          Array<bfx::Volume_*> *param_5)
+          (Planner3D *this,Vec3 *pos,Path3DSpec *pathSpec,float radius,int maxNumVolumes,
+          Array<bfx::Volume_*> *volumesOut)
 
 {
   undefined1 in_register_000012c4 [12];
@@ -3925,21 +3919,22 @@ bfx::Planner3D::GetClosestVolumes
   local_58.m_closestVolumes.m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
   local_58.m_closestVolumes.m_data.m_size = 0;
   local_58.m_closestVolumes.m_data.m_cap = 0;
-  local_58.m_closestVolumes.m_N = param_4;
+  local_58.m_closestVolumes.m_N = maxNumVolumes;
   local_58.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
   auVar1._4_12_ = in_register_000012c4;
-  auVar1._0_4_ = param_3;
+  auVar1._0_4_ = radius;
   auVar2 = ZEXT1664(auVar1);
-  local_58.m_volumeChecker = param_2;
-  if (0 < param_4) {
-    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_58.m_closestVolumes.m_data,param_4);
+  local_58.m_volumeChecker = pathSpec;
+  if (0 < maxNumVolumes) {
+    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
+              (&local_58.m_closestVolumes.m_data,maxNumVolumes);
     auVar1 = auVar2._0_16_;
   }
   auVar1 = vminss_avx(auVar1,ZEXT416(0x5effffff));
   local_58.m_pVolumeGraph = (VolumeGraph *)0x0;
   local_58.m_considerationDist = auVar1._0_4_;
-  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>(this,param_1,&local_58);
-  SmallestN<bfx::Volume_*>::GetData(&local_58.m_closestVolumes,param_5);
+  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>(this,pos,&local_58);
+  SmallestN<bfx::Volume_*>::GetData(&local_58.m_closestVolumes,volumesOut);
   Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
             (&local_58.m_closestVolumes.m_data);
   return;
@@ -3951,7 +3946,7 @@ bfx::Planner3D::GetClosestVolumes
 
 Volume * __thiscall
 bfx::Planner3D::GetClosestReachableVolume
-          (Planner3D *this,Volume *param_1,Vec3 *param_2,Path3DSpec *param_3)
+          (Planner3D *this,Volume *pStartVolume,Vec3 *pos,Path3DSpec *pathSpec)
 
 {
   Island3DGraph *this_00;
@@ -3961,7 +3956,7 @@ bfx::Planner3D::GetClosestReachableVolume
   
   this_00 = this->m_pIslandGraph;
   VRT::VRT(&local_58,(this_00->m_islandArray).m_islands.m_size);
-  Island3DGraph::BuildVRT(this_00,param_1,param_3,&local_58);
+  Island3DGraph::BuildVRT(this_00,pStartVolume,pathSpec,&local_58);
   pVVar1 = (Volume *)0x0;
   local_98.m_closestVolumes.m_N = 1;
   local_98.m_volumeChecker = &local_58;
@@ -3973,7 +3968,7 @@ bfx::Planner3D::GetClosestReachableVolume
   Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_98.m_closestVolumes.m_data,1);
   local_98.m_pVolumeGraph = (VolumeGraph *)0x0;
   local_98.m_considerationDist = 9.2233715e+18;
-  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VRT>_>(this,param_2,&local_98);
+  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VRT>_>(this,pos,&local_98);
   if (local_98.m_closestVolumes.m_data.m_size != 0) {
     pVVar1 = (local_98.m_closestVolumes.m_data.m_data)->m_data;
   }
@@ -3989,8 +3984,8 @@ bfx::Planner3D::GetClosestReachableVolume
 
 void __thiscall
 bfx::Planner3D::GetClosestReachableVolumes
-          (Planner3D *this,Volume *param_1,Vec3 *param_2,Path3DSpec *param_3,float param_4,
-          int param_5,Array<bfx::Volume_*> *param_6)
+          (Planner3D *this,Volume *pStartVolume,Vec3 *pos,Path3DSpec *pathSpec,float radius,
+          int maxNumVolumes,Array<bfx::Volume_*> *volumesOut)
 
 {
   Island3DGraph *this_00;
@@ -4000,22 +3995,23 @@ bfx::Planner3D::GetClosestReachableVolumes
   
   this_00 = this->m_pIslandGraph;
   VRT::VRT(&local_58,(this_00->m_islandArray).m_islands.m_size);
-  Island3DGraph::BuildVRT(this_00,param_1,param_3,&local_58);
+  Island3DGraph::BuildVRT(this_00,pStartVolume,pathSpec,&local_58);
   local_98.m_volumeChecker = &local_58;
   local_98.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
   local_98.m_closestVolumes.m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
   local_98.m_closestVolumes.m_data.m_size = 0;
   local_98.m_closestVolumes.m_data.m_cap = 0;
-  local_98.m_closestVolumes.m_N = param_5;
+  local_98.m_closestVolumes.m_N = maxNumVolumes;
   local_98.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-  if (0 < param_5) {
-    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_98.m_closestVolumes.m_data,param_5);
+  if (0 < maxNumVolumes) {
+    Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
+              (&local_98.m_closestVolumes.m_data,maxNumVolumes);
   }
-  auVar1 = vminss_avx(ZEXT416((uint)param_4),ZEXT416(0x5effffff));
+  auVar1 = vminss_avx(ZEXT416((uint)radius),ZEXT416(0x5effffff));
   local_98.m_pVolumeGraph = (VolumeGraph *)0x0;
   local_98.m_considerationDist = auVar1._0_4_;
-  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VRT>_>(this,param_2,&local_98);
-  SmallestN<bfx::Volume_*>::GetData(&local_98.m_closestVolumes,param_6);
+  GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::VRT>_>(this,pos,&local_98);
+  SmallestN<bfx::Volume_*>::GetData(&local_98.m_closestVolumes,volumesOut);
   Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
             (&local_98.m_closestVolumes.m_data);
   VRT::~VRT(&local_58);
@@ -4027,12 +4023,12 @@ bfx::Planner3D::GetClosestReachableVolumes
 
 bool __thiscall
 bfx::Planner3D::IsVolumeReachableFromVolume
-          (Planner3D *this,Volume *param_1,Volume *param_2,Path3DSpec *param_3)
+          (Planner3D *this,Volume *pStartVolume,Volume *pEndVolume,Path3DSpec *pathSpec)
 
 {
   bool bVar1;
   
-  bVar1 = Island3DGraph::IsReachable(this->m_pIslandGraph,param_1,param_2,param_3);
+  bVar1 = Island3DGraph::IsReachable(this->m_pIslandGraph,pStartVolume,pEndVolume,pathSpec);
   return bVar1;
 }
 
@@ -4042,8 +4038,8 @@ bfx::Planner3D::IsVolumeReachableFromVolume
 
 void __thiscall
 bfx::Planner3D::ProbeThroughVolumes
-          (Planner3D *this,Volume *param_1,Vec3 *param_2,Vec3 *param_3,Path3DSpec *param_4,
-          RayCast3DResults *param_5,Array<bfx::Path3DPoint> *param_6)
+          (Planner3D *this,Volume *pStartVolume,Vec3 *startPos,Vec3 *endPos,Path3DSpec *pathSpec,
+          RayCast3DResults *results,Array<bfx::Path3DPoint> *pPointsOut)
 
 {
   float fVar1;
@@ -4066,39 +4062,39 @@ bfx::Planner3D::ProbeThroughVolumes
   Vec3 VStack_60;
   undefined4 uStack_54;
   
-  local_88.m_x = param_2->m_x;
-  local_88.m_y = param_2->m_y;
-  local_88.m_z = param_2->m_z;
+  local_88.m_x = startPos->m_x;
+  local_88.m_y = startPos->m_y;
+  local_88.m_z = startPos->m_z;
   do {
-    local_98.m_z = param_3->m_z;
-    local_98.m_x = param_3->m_x;
-    local_98.m_y = param_3->m_y;
-    bVar6 = Volume::ProbeFrom(param_1,&local_88,&local_98,local_res18,&local_res20,local_res10,-1,-1
-                             );
-    if ((local_res20 != (Portal *)0x0) && (param_6 != (Array<bfx::Path3DPoint> *)0x0)) {
+    local_98.m_z = endPos->m_z;
+    local_98.m_x = endPos->m_x;
+    local_98.m_y = endPos->m_y;
+    bVar6 = Volume::ProbeFrom(pStartVolume,&local_88,&local_98,local_res18,&local_res20,local_res10,
+                              -1,-1);
+    if ((local_res20 != (Portal *)0x0) && (pPointsOut != (Array<bfx::Path3DPoint> *)0x0)) {
       pVVar7 = Portal::GetVolumeFrom(local_res20,PORTAL_DIR_FORWARD);
-      iVar9 = param_6->m_cap;
+      iVar9 = pPointsOut->m_cap;
       VStack_70.m_z = local_98.m_z;
       VStack_60.m_z = local_98.m_z;
       local_78 = local_res20;
-      uStack_64 = (uint)(param_1 != pVVar7);
+      uStack_64 = (uint)(pStartVolume != pVVar7);
       uStack_54 = CONCAT31(uStack_54._1_3_,1);
       VStack_70.m_x = local_98.m_x;
       VStack_70.m_y = local_98.m_y;
       VStack_60.m_x = local_98.m_x;
       VStack_60.m_y = local_98.m_y;
-      if (iVar9 == param_6->m_size) {
+      if (iVar9 == pPointsOut->m_size) {
         if (iVar9 == 0) {
           iVar9 = 1;
         }
         else {
           iVar9 = iVar9 * 2;
         }
-        Array<bfx::Path3DPoint>::expand_cap(param_6,iVar9);
-        pPVar5 = param_6->m_data + param_6->m_size;
+        Array<bfx::Path3DPoint>::expand_cap(pPointsOut,iVar9);
+        pPVar5 = pPointsOut->m_data + pPointsOut->m_size;
       }
       else {
-        pPVar5 = param_6->m_data + param_6->m_size;
+        pPVar5 = pPointsOut->m_data + pPointsOut->m_size;
         VStack_70._0_8_ = local_98._0_8_;
         VStack_60._0_8_ = local_98._0_8_;
       }
@@ -4111,38 +4107,38 @@ bfx::Planner3D::ProbeThroughVolumes
         (pPVar5->m_origPos).m_y = VStack_60.m_y;
         *(ulonglong *)&(pPVar5->m_origPos).m_z = CONCAT44(uStack_54,VStack_60.m_z);
       }
-      param_6->m_size = param_6->m_size + 1;
+      pPointsOut->m_size = pPointsOut->m_size + 1;
     }
     if (!bVar6) {
-      param_5->m_collided = false;
-      (param_5->m_endPos).m_x = param_3->m_x;
-      (param_5->m_endPos).m_y = param_3->m_y;
-      (param_5->m_endPos).m_z = param_3->m_z;
-      (param_5->m_endNorm).m_x = ZERO_VEC.m_x;
-      (param_5->m_endNorm).m_y = ZERO_VEC.m_y;
-      (param_5->m_endNorm).m_z = ZERO_VEC.m_z;
-      fVar1 = param_3->m_x - param_2->m_x;
-      fVar2 = param_3->m_y - param_2->m_y;
-      fVar4 = param_3->m_z - param_2->m_z;
-      param_5->m_distTravelled = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar4 * fVar4);
+      results->m_collided = false;
+      (results->m_endPos).m_x = endPos->m_x;
+      (results->m_endPos).m_y = endPos->m_y;
+      (results->m_endPos).m_z = endPos->m_z;
+      (results->m_endNorm).m_x = ZERO_VEC.m_x;
+      (results->m_endNorm).m_y = ZERO_VEC.m_y;
+      (results->m_endNorm).m_z = ZERO_VEC.m_z;
+      fVar1 = endPos->m_x - startPos->m_x;
+      fVar2 = endPos->m_y - startPos->m_y;
+      fVar4 = endPos->m_z - startPos->m_z;
+      results->m_distTravelled = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar4 * fVar4);
       return;
     }
     if (local_res20 == (Portal *)0x0) {
       uVar8 = (ulonglong)local_res18[0];
-      param_5->m_collided = true;
-      (param_5->m_endPos).m_y = local_98.m_y;
-      (param_5->m_endPos).m_z = local_98.m_z;
-      (param_5->m_endPos).m_x = local_98.m_x;
-      pVVar3 = param_1->m_pRes;
+      results->m_collided = true;
+      (results->m_endPos).m_y = local_98.m_y;
+      (results->m_endPos).m_z = local_98.m_z;
+      (results->m_endPos).m_x = local_98.m_x;
+      pVVar3 = pStartVolume->m_pRes;
       fVar1 = pVVar3->m_planes[uVar8].m_normal.m_y;
       fVar2 = pVVar3->m_planes[uVar8].m_normal.m_z;
-      (param_5->m_endNorm).m_x = -pVVar3->m_planes[uVar8].m_normal.m_x;
-      (param_5->m_endNorm).m_z = -fVar2;
-      (param_5->m_endNorm).m_y = -fVar1;
-      local_98.m_x = local_98.m_x - param_2->m_x;
-      local_98.m_y = local_98.m_y - param_2->m_y;
-      local_98.m_z = local_98.m_z - param_2->m_z;
-      param_5->m_distTravelled =
+      (results->m_endNorm).m_x = -pVVar3->m_planes[uVar8].m_normal.m_x;
+      (results->m_endNorm).m_z = -fVar2;
+      (results->m_endNorm).m_y = -fVar1;
+      local_98.m_x = local_98.m_x - startPos->m_x;
+      local_98.m_y = local_98.m_y - startPos->m_y;
+      local_98.m_z = local_98.m_z - startPos->m_z;
+      results->m_distTravelled =
            SQRT(local_98.m_y * local_98.m_y + local_98.m_x * local_98.m_x +
                 local_98.m_z * local_98.m_z);
       return;
@@ -4150,19 +4146,19 @@ bfx::Planner3D::ProbeThroughVolumes
     local_88.m_z = local_98.m_z;
     local_88.m_x = local_98.m_x;
     local_88.m_y = local_98.m_y;
-    param_1 = Portal::GetOtherVolume(local_res20,param_1);
-  } while ((param_4->m_volumeUsageFlags & param_1->m_volumeUsageFlags) != 0);
-  param_5->m_collided = true;
-  (param_5->m_endPos).m_z = local_98.m_z;
-  (param_5->m_endPos).m_x = local_98.m_x;
-  (param_5->m_endPos).m_y = local_98.m_y;
-  (param_5->m_endNorm).m_x = ZERO_VEC.m_x;
-  (param_5->m_endNorm).m_y = ZERO_VEC.m_y;
-  (param_5->m_endNorm).m_z = ZERO_VEC.m_z;
-  local_98.m_y = local_98.m_y - param_2->m_y;
-  local_98.m_z = local_98.m_z - param_2->m_z;
-  local_98.m_x = local_98.m_x - param_2->m_x;
-  param_5->m_distTravelled =
+    pStartVolume = Portal::GetOtherVolume(local_res20,pStartVolume);
+  } while ((pathSpec->m_volumeUsageFlags & pStartVolume->m_volumeUsageFlags) != 0);
+  results->m_collided = true;
+  (results->m_endPos).m_z = local_98.m_z;
+  (results->m_endPos).m_x = local_98.m_x;
+  (results->m_endPos).m_y = local_98.m_y;
+  (results->m_endNorm).m_x = ZERO_VEC.m_x;
+  (results->m_endNorm).m_y = ZERO_VEC.m_y;
+  (results->m_endNorm).m_z = ZERO_VEC.m_z;
+  local_98.m_y = local_98.m_y - startPos->m_y;
+  local_98.m_z = local_98.m_z - startPos->m_z;
+  local_98.m_x = local_98.m_x - startPos->m_x;
+  results->m_distTravelled =
        SQRT(local_98.m_y * local_98.m_y + local_98.m_x * local_98.m_x + local_98.m_z * local_98.m_z)
   ;
   return;
@@ -4174,8 +4170,8 @@ bfx::Planner3D::ProbeThroughVolumes
 
 void __thiscall
 bfx::Planner3D::Probe
-          (Planner3D *this,Vec3 *param_1,Vec3 *param_2,float param_3,Path3DSpec *param_4,
-          RayCast3DResults *param_5)
+          (Planner3D *this,Vec3 *startPos,Vec3 *dir,float dist,Path3DSpec *pathSpec,
+          RayCast3DResults *results)
 
 {
   float fVar1;
@@ -4186,27 +4182,27 @@ bfx::Planner3D::Probe
   Vec3 local_38;
   Vec3 local_28 [2];
   
-  this_00 = GetClosestVolume(this,param_1,param_4);
+  this_00 = GetClosestVolume(this,startPos,pathSpec);
   if (this_00 == (Volume *)0x0) {
-    param_5->m_collided = false;
-    fVar1 = param_2->m_y;
-    fVar2 = param_2->m_z;
-    fVar3 = param_1->m_y;
-    fVar4 = param_1->m_z;
-    (param_5->m_endPos).m_x = param_3 * param_2->m_x + param_1->m_x;
-    (param_5->m_endPos).m_y = param_3 * fVar1 + fVar3;
-    (param_5->m_endPos).m_z = param_3 * fVar2 + fVar4;
-    (param_5->m_endNorm).m_x = ZERO_VEC.m_x;
-    (param_5->m_endNorm).m_y = ZERO_VEC.m_y;
-    (param_5->m_endNorm).m_z = ZERO_VEC.m_z;
-    param_5->m_distTravelled = param_3;
+    results->m_collided = false;
+    fVar1 = dir->m_y;
+    fVar2 = dir->m_z;
+    fVar3 = startPos->m_y;
+    fVar4 = startPos->m_z;
+    (results->m_endPos).m_x = dist * dir->m_x + startPos->m_x;
+    (results->m_endPos).m_y = dist * fVar1 + fVar3;
+    (results->m_endPos).m_z = dist * fVar2 + fVar4;
+    (results->m_endNorm).m_x = ZERO_VEC.m_x;
+    (results->m_endNorm).m_y = ZERO_VEC.m_y;
+    (results->m_endNorm).m_z = ZERO_VEC.m_z;
+    results->m_distTravelled = dist;
   }
   else {
-    Volume::GetClosestPos(this_00,&local_38,param_1);
-    local_28[0].m_x = param_3 * param_2->m_x + local_38.m_x;
-    local_28[0].m_y = param_3 * param_2->m_y + local_38.m_y;
-    local_28[0].m_z = param_3 * param_2->m_z + local_38.m_z;
-    ProbeThroughVolumes(this,this_00,&local_38,local_28,param_4,param_5,
+    Volume::GetClosestPos(this_00,&local_38,startPos);
+    local_28[0].m_x = dist * dir->m_x + local_38.m_x;
+    local_28[0].m_y = dist * dir->m_y + local_38.m_y;
+    local_28[0].m_z = dist * dir->m_z + local_38.m_z;
+    ProbeThroughVolumes(this,this_00,&local_38,local_28,pathSpec,results,
                         (Array<bfx::Path3DPoint> *)0x0);
   }
   return;
@@ -4219,8 +4215,8 @@ bfx::Planner3D::Probe
 
 bool __thiscall
 bfx::Planner3D::CheckCircleFit3D
-          (Planner3D *this,Volume *param_1,Vec3 *param_2,Vec3 *param_3,float param_4,
-          Path3DSpec *param_5,Vec3 *param_6,Vec3 *param_7)
+          (Planner3D *this,Volume *__formal,Vec3 *startPos,Vec3 *vUp,float maxSearchDist,
+          Path3DSpec *pathSpec,Vec3 *closestPerimeterPosOut,Vec3 *collisionNormal)
 
 {
   Planner3D *pPVar1;
@@ -4262,17 +4258,17 @@ bfx::Planner3D::CheckCircleFit3D
   Quat local_f8;
   Quat local_e8 [11];
   
-  local_1f8.m_x = param_2->m_x;
-  local_1f8.m_y = param_2->m_y;
-  local_1f8.m_z = param_2->m_z;
+  local_1f8.m_x = startPos->m_x;
+  local_1f8.m_y = startPos->m_y;
+  local_1f8.m_z = startPos->m_z;
   bVar4 = 0;
   iVar5 = 0;
   auVar13 = ZEXT464(0x7f7fffff);
   do {
     uVar18 = 0x80000000;
-    auVar12 = ZEXT464((uint)param_4);
+    auVar12 = ZEXT464((uint)maxSearchDist);
     GetHorizontalReferenceVec(&local_208,this->m_pSpace->m_pInstance);
-    Quat::Quat(&local_188,param_3,(float)iVar5 * 0.5235988);
+    Quat::Quat(&local_188,vUp,(float)iVar5 * 0.5235988);
     local_138.m_w = 0.0;
     local_138.m_x = local_208.m_x;
     local_138.m_z = local_208.m_z;
@@ -4289,7 +4285,7 @@ bfx::Planner3D::CheckCircleFit3D
     local_118.m_collided = false;
     local_208.m_z = local_f8.m_z;
     local_208.m_y = local_f8.m_y;
-    local_1e8.m_volumeChecker = param_5;
+    local_1e8.m_volumeChecker = pathSpec;
     local_1e8.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     pPVar1 = (Planner3D *)(this->m_pSpace->m_components).m_data[2];
     local_178.m_collided = false;
@@ -4310,7 +4306,7 @@ bfx::Planner3D::CheckCircleFit3D
               (&local_1e8.m_closestVolumes.m_data);
     if (pVVar2 == (Volume *)0x0) {
       fVar9 = auVar12._0_4_;
-      param_4 = local_208.m_x * fVar9 + local_1f8.m_x;
+      maxSearchDist = local_208.m_x * fVar9 + local_1f8.m_x;
       local_res18 = local_208.m_y * fVar9 + local_1f8.m_y;
       fVar9 = local_208.m_z * fVar9 + local_1f8.m_z;
       auVar15 = ZEXT1664(auVar12._0_16_);
@@ -4324,11 +4320,11 @@ bfx::Planner3D::CheckCircleFit3D
       local_158.m_x = fVar9 * local_208.m_x + local_1a8.m_x;
       local_158.m_y = fVar9 * local_208.m_y + local_1a8.m_y;
       local_158.m_z = fVar9 * local_208.m_z + local_1a8.m_z;
-      ProbeThroughVolumes(pPVar1,pVVar2,&local_1a8,&local_158,param_5,&local_118,
+      ProbeThroughVolumes(pPVar1,pVVar2,&local_1a8,&local_158,pathSpec,&local_118,
                           (Array<bfx::Path3DPoint> *)0x0);
       auVar15 = ZEXT464((uint)local_118.m_distTravelled);
       local_res18 = local_118.m_endPos.m_y;
-      param_4 = local_118.m_endPos.m_x;
+      maxSearchDist = local_118.m_endPos.m_x;
       fVar9 = local_118.m_endPos.m_z;
       cVar3 = local_118.m_collided;
       fVar20 = local_118.m_endNorm.m_z;
@@ -4343,7 +4339,7 @@ bfx::Planner3D::CheckCircleFit3D
     local_1e8.m_closestVolumes.m_data.m_size = 0;
     local_1e8.m_closestVolumes.m_data.m_cap = 0;
     local_1e8.m_closestVolumes.m_N = 1;
-    local_1e8.m_volumeChecker = param_5;
+    local_1e8.m_volumeChecker = pathSpec;
     local_1e8.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     pPVar1 = (Planner3D *)(this->m_pSpace->m_components).m_data[2];
     local_1e8.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
@@ -4375,7 +4371,7 @@ bfx::Planner3D::CheckCircleFit3D
       local_148.m_x = fVar16 * fVar10 + local_198.m_x;
       local_148.m_y = fVar17 * fVar10 + local_198.m_y;
       local_148.m_z = fVar19 * fVar10 + local_198.m_z;
-      ProbeThroughVolumes(pPVar1,pVVar2,&local_198,&local_148,param_5,&local_178,
+      ProbeThroughVolumes(pPVar1,pVVar2,&local_198,&local_148,pathSpec,&local_178,
                           (Array<bfx::Path3DPoint> *)0x0);
       auVar14 = auVar15._0_16_;
       auVar6 = ZEXT416((uint)local_178.m_distTravelled);
@@ -4390,28 +4386,28 @@ bfx::Planner3D::CheckCircleFit3D
     if (((bVar4 != 0) || (cVar3 != '\0')) || (local_178.m_collided != false)) {
       bVar4 = 1;
       if ((cVar3 != '\0') && (auVar14._0_4_ < auVar13._0_4_)) {
-        param_6->m_x = param_4;
-        param_6->m_y = local_res18;
-        param_6->m_z = fVar9;
-        param_7->m_x = fVar22;
-        param_7->m_y = fVar21;
-        param_7->m_z = fVar20;
+        closestPerimeterPosOut->m_x = maxSearchDist;
+        closestPerimeterPosOut->m_y = local_res18;
+        closestPerimeterPosOut->m_z = fVar9;
+        collisionNormal->m_x = fVar22;
+        collisionNormal->m_y = fVar21;
+        collisionNormal->m_z = fVar20;
         auVar13 = ZEXT1664(auVar14);
       }
       if ((local_178.m_collided != false) && (auVar6._0_4_ < auVar13._0_4_)) {
-        param_6->m_x = fVar16;
-        param_6->m_y = fVar17;
-        param_6->m_z = fVar19;
-        param_7->m_x = fVar8;
-        param_7->m_y = fVar7;
-        param_7->m_z = fVar10;
+        closestPerimeterPosOut->m_x = fVar16;
+        closestPerimeterPosOut->m_y = fVar17;
+        closestPerimeterPosOut->m_z = fVar19;
+        collisionNormal->m_x = fVar8;
+        collisionNormal->m_y = fVar7;
+        collisionNormal->m_z = fVar10;
         auVar13 = ZEXT1664(auVar6);
       }
     }
     auVar6 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(auVar13._0_4_ - auVar11._0_4_)),2);
     iVar5 = iVar5 + 1;
     auVar6 = vblendvps_avx(auVar13._0_16_,auVar11,auVar6);
-    param_4 = auVar6._0_4_;
+    maxSearchDist = auVar6._0_4_;
   } while (iVar5 < 6);
   return (bool)(bVar4 ^ 1);
 }
@@ -4419,7 +4415,7 @@ bfx::Planner3D::CheckCircleFit3D
 
 // 142AAABF0  GetGraphBounds  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:969)
 
-bool __thiscall bfx::Planner3D::GetGraphBounds(Planner3D *this,Box *param_1)
+bool __thiscall bfx::Planner3D::GetGraphBounds(Planner3D *this,Box *bbox)
 
 {
   float fVar1;
@@ -4436,20 +4432,20 @@ bool __thiscall bfx::Planner3D::GetGraphBounds(Planner3D *this,Box *param_1)
   int iVar12;
   undefined1 auVar13 [16];
   
-  (param_1->m_min).m_x = 3.4028235e+38;
+  (bbox->m_min).m_x = 3.4028235e+38;
   iVar12 = 0;
-  (param_1->m_min).m_y = 3.4028235e+38;
-  (param_1->m_min).m_z = 3.4028235e+38;
-  (param_1->m_max).m_x = -3.4028235e+38;
-  (param_1->m_max).m_y = -3.4028235e+38;
-  (param_1->m_max).m_z = -3.4028235e+38;
+  (bbox->m_min).m_y = 3.4028235e+38;
+  (bbox->m_min).m_z = 3.4028235e+38;
+  (bbox->m_max).m_x = -3.4028235e+38;
+  (bbox->m_max).m_y = -3.4028235e+38;
+  (bbox->m_max).m_z = -3.4028235e+38;
   if (0 < (this->m_graphs).m_size) {
     auVar13._0_12_ = ZEXT812(0);
     auVar13._12_4_ = 0;
     do {
-      fVar1 = (param_1->m_min).m_x;
-      fVar2 = (param_1->m_min).m_y;
-      fVar3 = (param_1->m_min).m_z;
+      fVar1 = (bbox->m_min).m_x;
+      fVar2 = (bbox->m_min).m_y;
+      fVar3 = (bbox->m_min).m_z;
       lVar11 = (longlong)iVar12;
       iVar12 = iVar12 + 1;
       pVVar7 = (this->m_graphs).m_data[lVar11]->m_pHdr;
@@ -4458,28 +4454,28 @@ bool __thiscall bfx::Planner3D::GetGraphBounds(Planner3D *this,Box *param_1)
       fVar6 = (pVVar7->m_bbox).m_min.m_z;
       auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)(fVar1 - fVar4)),2);
       auVar8 = vblendvps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar4),auVar8);
-      (param_1->m_min).m_x = auVar8._0_4_;
+      (bbox->m_min).m_x = auVar8._0_4_;
       auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)(fVar2 - fVar5)),2);
       auVar8 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar5),auVar8);
-      (param_1->m_min).m_y = auVar8._0_4_;
+      (bbox->m_min).m_y = auVar8._0_4_;
       auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)(fVar3 - fVar6)),2);
       auVar8 = vblendvps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar6),auVar8);
-      (param_1->m_min).m_z = auVar8._0_4_;
-      fVar1 = (param_1->m_max).m_x;
+      (bbox->m_min).m_z = auVar8._0_4_;
+      fVar1 = (bbox->m_max).m_x;
       fVar2 = (pVVar7->m_bbox).m_max.m_x;
       fVar3 = (pVVar7->m_bbox).m_max.m_y;
-      fVar4 = (param_1->m_max).m_y;
+      fVar4 = (bbox->m_max).m_y;
       fVar5 = (pVVar7->m_bbox).m_max.m_z;
-      fVar6 = (param_1->m_max).m_z;
+      fVar6 = (bbox->m_max).m_z;
       auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)(fVar1 - fVar2)),2);
       auVar8 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar1),auVar8);
       auVar9 = vcmpss_avx(auVar13,ZEXT416((uint)(fVar4 - fVar3)),2);
       auVar9 = vblendvps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar4),auVar9);
       auVar10 = vcmpss_avx(auVar13,ZEXT416((uint)(fVar6 - fVar5)),2);
       auVar10 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar6),auVar10);
-      (param_1->m_max).m_z = auVar10._0_4_;
-      (param_1->m_max).m_x = auVar8._0_4_;
-      (param_1->m_max).m_y = auVar9._0_4_;
+      (bbox->m_max).m_z = auVar10._0_4_;
+      (bbox->m_max).m_x = auVar8._0_4_;
+      (bbox->m_max).m_y = auVar9._0_4_;
     } while (iVar12 < (this->m_graphs).m_size);
     return true;
   }
@@ -4491,7 +4487,7 @@ bool __thiscall bfx::Planner3D::GetGraphBounds(Planner3D *this,Box *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,uint param_1)
+VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,uint replayID)
 
 {
   int iVar1;
@@ -4505,7 +4501,7 @@ VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,uint par
   if (0 < iVar1) {
     do {
       pVVar3 = *(VolumeGraph **)(pIVar2[3]._padding_ + (longlong)iVar4 * 8);
-      if (pVVar3->m_replayID == param_1) {
+      if (pVVar3->m_replayID == replayID) {
         return pVVar3;
       }
       iVar4 = iVar4 + 1;
@@ -4517,7 +4513,7 @@ VolumeGraph * __thiscall bfx::Planner3D::GetVolumeGraph(Planner3D *this,uint par
 
 // 142AAB370  GetVolGraphBounds  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:994)
 
-bool __cdecl bfx::GetVolGraphBounds(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3)
+bool __cdecl bfx::GetVolGraphBounds(SpaceHandle *spaceHandle,Vector3 *center,Vector3 *extents)
 
 {
   SpaceComponent *pSVar1;
@@ -4539,7 +4535,7 @@ bool __cdecl bfx::GetVolGraphBounds(SpaceHandle *param_1,Vector3 *param_2,Vector
   Box local_98;
   Box local_80 [5];
   
-  this = GetSpace(param_1);
+  this = GetSpace(spaceHandle);
   if (this != (Space *)0x0) {
     auVar10 = ZEXT464(0xff7fffff);
     iVar7 = 0;
@@ -4584,27 +4580,27 @@ bool __cdecl bfx::GetVolGraphBounds(SpaceHandle *param_1,Vector3 *param_2,Vector
       auVar9 = vunpcklps_avx(ZEXT416((uint)((local_80[0].m_max.m_x + local_80[0].m_min.m_x) * 0.5)),
                              ZEXT416((uint)((local_80[0].m_max.m_y + local_80[0].m_min.m_y) * 0.5)))
       ;
-      param_2->m_x = (float)(int)auVar9._0_8_;
-      param_2->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
-      param_2->m_z = (local_80[0].m_max.m_z + local_80[0].m_min.m_z) * 0.5;
+      center->m_x = (float)(int)auVar9._0_8_;
+      center->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
+      center->m_z = (local_80[0].m_max.m_z + local_80[0].m_min.m_z) * 0.5;
       auVar9 = vunpcklps_avx(ZEXT416((uint)(local_80[0].m_max.m_x - local_80[0].m_min.m_x)),
                              ZEXT416((uint)(local_80[0].m_max.m_y - local_80[0].m_min.m_y)));
-      param_3->m_x = (float)(int)auVar9._0_8_;
-      param_3->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
-      param_3->m_z = local_80[0].m_max.m_z - local_80[0].m_min.m_z;
+      extents->m_x = (float)(int)auVar9._0_8_;
+      extents->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
+      extents->m_z = local_80[0].m_max.m_z - local_80[0].m_min.m_z;
       return true;
     }
   }
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
   auVar9 = vunpcklps_avx(auVar8,auVar8);
-  param_2->m_x = (float)(int)auVar9._0_8_;
-  param_2->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
-  param_2->m_z = 0.0;
+  center->m_x = (float)(int)auVar9._0_8_;
+  center->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
+  center->m_z = 0.0;
   auVar9 = vunpcklps_avx(auVar8,auVar8);
-  param_3->m_x = (float)(int)auVar9._0_8_;
-  param_3->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
-  param_3->m_z = 0.0;
+  extents->m_x = (float)(int)auVar9._0_8_;
+  extents->m_y = (float)(int)((ulonglong)auVar9._0_8_ >> 0x20);
+  extents->m_z = 0.0;
   return false;
 }
 
@@ -4612,11 +4608,11 @@ bool __cdecl bfx::GetVolGraphBounds(SpaceHandle *param_1,Vector3 *param_2,Vector
 // 142AAB650  GetVolGraphBounds  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1022)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-bool __cdecl bfx::GetVolGraphBounds(Vector3 *param_1,Vector3 *param_2)
+bool __cdecl bfx::GetVolGraphBounds(Vector3 *center,Vector3 *extents)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
@@ -4624,8 +4620,8 @@ bool __cdecl bfx::GetVolGraphBounds(Vector3 *param_1,Vector3 *param_2)
                    "GetVolGraphBounds called on the default space after the default space was disabled\n"
                    );
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  bVar1 = GetVolGraphBounds(pSVar2,param_1,param_2);
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  bVar1 = GetVolGraphBounds(spaceHandle,center,extents);
   return bVar1;
 }
 
@@ -4656,15 +4652,15 @@ VolumeHandle __thiscall bfx::VolumePathSegment::GetVolume(VolumePathSegment *thi
 {
   uint uVar1;
   undefined8 *in_RDX;
-  Volume *pVVar2;
+  Volume *pTarget;
   Handle<bfx::Volume> local_res8 [4];
   
-  pVVar2 = (Volume *)0x0;
+  pTarget = (Volume *)0x0;
   if (*(undefined8 **)(this + 0x20) != (undefined8 *)0x0) {
-    pVVar2 = (Volume *)**(undefined8 **)(this + 0x20);
+    pTarget = (Volume *)**(undefined8 **)(this + 0x20);
   }
   local_res8[0].m_pProxy = (HandleProxy *)0x0;
-  Handle<bfx::Volume>::Handle<bfx::Volume>(local_res8,pVVar2);
+  Handle<bfx::Volume>::Handle<bfx::Volume>(local_res8,pTarget);
   if ((in_RDX != (undefined8 *)0x0) &&
      (*in_RDX = local_res8[0].m_pProxy, local_res8[0].m_pProxy != (HandleProxy *)0x0)) {
     uVar1 = *(uint *)&(local_res8[0].m_pProxy)->m_refCount;
@@ -4682,7 +4678,7 @@ VolumeHandle __thiscall bfx::VolumePathSegment::GetVolume(VolumePathSegment *thi
 
 PolylinePath3D * __thiscall
 bfx::PolylinePath3D::PolylinePath3D
-          (PolylinePath3D *this,Space *param_1,uint param_2,Vec3 *param_3,Path3D *param_4)
+          (PolylinePath3D *this,Space *pSpace,uint path3DReplayID,Vec3 *startPos,Path3D *path)
 
 {
   SpaceComponent *pSVar1;
@@ -4704,7 +4700,7 @@ bfx::PolylinePath3D::PolylinePath3D
   Vec3 local_68;
   Vec3 local_5c [4];
   
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   iVar9 = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
@@ -4713,35 +4709,35 @@ bfx::PolylinePath3D::PolylinePath3D
   (this->m_segs).m_size = 0;
   (this->m_segs).m_cap = 0;
   (this->m_segs).m_flags = bVar5 & __MEM_TAG_MAX;
-  this->m_path3DReplayID = param_2;
-  this->m_volumeUsageFlags = param_4->m_pathSpec->m_volumeUsageFlags;
-  iVar8 = (param_4->m_portalPoints).m_size;
+  this->m_path3DReplayID = path3DReplayID;
+  this->m_volumeUsageFlags = path->m_pathSpec->m_volumeUsageFlags;
+  iVar8 = (path->m_portalPoints).m_size;
   if ((this->m_segs).m_cap < iVar8 + 1) {
     Array<bfx::VolumePathSegmentImpl>::expand_cap(&this->m_segs,iVar8 + 1);
-    iVar8 = (param_4->m_portalPoints).m_size;
+    iVar8 = (path->m_portalPoints).m_size;
   }
-  local_c8.m_z = param_3->m_z;
-  local_c8.m_x = param_3->m_x;
-  local_c8.m_y = param_3->m_y;
+  local_c8.m_z = startPos->m_z;
+  local_c8.m_x = startPos->m_x;
+  local_c8.m_y = startPos->m_y;
   if (0 < iVar8) {
     do {
-      pPVar2 = (param_4->m_portalPoints).m_data;
+      pPVar2 = (path->m_portalPoints).m_data;
       local_b8.m_x = pPVar2[iVar9].m_pos.m_x;
       local_b8.m_y = pPVar2[iVar9].m_pos.m_y;
       local_b8.m_z = pPVar2[iVar9].m_pos.m_z;
       pVVar6 = Portal::GetVolumeFrom(pPVar2[iVar9].m_pPortal,pPVar2[iVar9].m_dir);
-      pVVar7 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_68,&local_b8);
+      pVVar7 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_68,&local_b8);
       local_6c = pVVar7->m_z;
       auVar11 = ZEXT464((uint)pVVar7->m_x);
       auVar10 = ZEXT464((uint)pVVar7->m_y);
-      pVVar7 = Matrix::operator*(&param_1->m_matSpaceToWorld,local_5c,&local_c8);
+      pVVar7 = Matrix::operator*(&pSpace->m_matSpaceToWorld,local_5c,&local_c8);
       local_a8.m_startPos.m_z = pVVar7->m_z;
       auVar3 = vunpcklps_avx(ZEXT416((uint)pVVar7->m_x),ZEXT416((uint)pVVar7->m_y));
       auVar4 = vunpcklps_avx(auVar11._0_16_,auVar10._0_16_);
       local_a8.m_endPos.m_z = local_6c;
       local_a8.m_startPos._0_8_ = auVar3._0_8_;
       local_a8.m_endPos._0_8_ = auVar4._0_8_;
-      local_a8.m_pSpace = param_1;
+      local_a8.m_pSpace = pSpace;
       local_78 = local_a8.m_startPos.m_z;
       Handle<bfx::Volume>::Handle<bfx::Volume>(&local_a8.m_volume,pVVar6);
       Array<bfx::VolumePathSegmentImpl>::push_back(&this->m_segs,&local_a8);
@@ -4752,28 +4748,28 @@ bfx::PolylinePath3D::PolylinePath3D
       local_c8.m_z = local_b8.m_z;
       local_c8.m_x = local_b8.m_x;
       local_c8.m_y = local_b8.m_y;
-    } while (iVar9 < (param_4->m_portalPoints).m_size);
+    } while (iVar9 < (path->m_portalPoints).m_size);
   }
-  pVVar6 = param_4->m_pFinalVolume;
-  pVVar7 = Matrix::operator*(&param_1->m_matSpaceToWorld,local_5c,&param_4->m_finalPos);
+  pVVar6 = path->m_pFinalVolume;
+  pVVar7 = Matrix::operator*(&pSpace->m_matSpaceToWorld,local_5c,&path->m_finalPos);
   local_78 = pVVar7->m_z;
   auVar11 = ZEXT464((uint)pVVar7->m_x);
   auVar10 = ZEXT464((uint)pVVar7->m_y);
-  pVVar7 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_68,&local_c8);
+  pVVar7 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_68,&local_c8);
   local_a8.m_startPos.m_z = pVVar7->m_z;
   auVar3 = vunpcklps_avx(ZEXT416((uint)pVVar7->m_x),ZEXT416((uint)pVVar7->m_y));
   auVar4 = vunpcklps_avx(auVar11._0_16_,auVar10._0_16_);
   local_a8.m_endPos.m_z = local_78;
   local_a8.m_startPos._0_8_ = auVar3._0_8_;
   local_a8.m_endPos._0_8_ = auVar4._0_8_;
-  local_a8.m_pSpace = param_1;
+  local_a8.m_pSpace = pSpace;
   local_6c = local_a8.m_startPos.m_z;
   Handle<bfx::Volume>::Handle<bfx::Volume>(&local_a8.m_volume,pVVar6);
   Array<bfx::VolumePathSegmentImpl>::push_back(&this->m_segs,&local_a8);
   if (local_a8.m_volume.m_pProxy != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(local_a8.m_volume.m_pProxy);
   }
-  pSVar1 = (param_1->m_components).m_data[2] + 7;
+  pSVar1 = (pSpace->m_components).m_data[2] + 7;
   *(int *)pSVar1 = *(int *)pSVar1 + 1;
   return this;
 }
@@ -4835,7 +4831,7 @@ float __thiscall bfx::PolylinePath3D::CalcLength(PolylinePath3D *this)
 
 // 142AA71D0  CalcCost  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1101)
 
-float __thiscall bfx::PolylinePath3D::CalcCost(PolylinePath3D *this,uint param_1)
+float __thiscall bfx::PolylinePath3D::CalcCost(PolylinePath3D *this,uint applyPenaltyFlags)
 
 {
   float *pfVar1;
@@ -4877,7 +4873,7 @@ float __thiscall bfx::PolylinePath3D::CalcCost(PolylinePath3D *this,uint param_1
       else {
         lVar8 = *plVar6;
       }
-      if ((lVar8 == 0) || ((*(uint *)(lVar8 + 0x38) & param_1) == 0)) goto LAB_142aa7266;
+      if ((lVar8 == 0) || ((*(uint *)(lVar8 + 0x38) & applyPenaltyFlags) == 0)) goto LAB_142aa7266;
       fVar12 = *(float *)(lVar8 + 0x3c);
     }
     else {
@@ -4927,7 +4923,7 @@ bool __thiscall bfx::PolylinePath3D::IsValid(PolylinePath3D *this)
 
 // 142AA9100  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1134)
 
-void __thiscall bfx::PolylinePath3D::Draw(PolylinePath3D *this,Color *param_1)
+void __thiscall bfx::PolylinePath3D::Draw(PolylinePath3D *this,Color *color)
 
 {
   VolumePathSegmentImpl *pVVar1;
@@ -4959,7 +4955,7 @@ void __thiscall bfx::PolylinePath3D::Draw(PolylinePath3D *this,Color *param_1)
       local_24 = local_40.m_x;
       local_20 = local_40.m_y;
       local_1c = local_40.m_z;
-      DrawLineList(this->m_pSpace,&local_30,2,param_1);
+      DrawLineList(this->m_pSpace,&local_30,2,color);
       iVar2 = iVar2 + 1;
     } while (iVar2 < (this->m_segs).m_size);
   }
@@ -4969,7 +4965,7 @@ void __thiscall bfx::PolylinePath3D::Draw(PolylinePath3D *this,Color *param_1)
 
 // 142AA9280  DrawEndPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1150)
 
-void __thiscall bfx::PolylinePath3D::DrawEndPos(PolylinePath3D *this,Color *param_1)
+void __thiscall bfx::PolylinePath3D::DrawEndPos(PolylinePath3D *this,Color *color)
 
 {
   VolumePathSegmentImpl *pVVar1;
@@ -5000,7 +4996,7 @@ void __thiscall bfx::PolylinePath3D::DrawEndPos(PolylinePath3D *this,Color *para
   local_3c[0].m_max._0_8_ = auVar3._0_8_;
   local_3c[0].m_min.m_z = local_68.m_z;
   local_3c[0].m_max.m_z = local_40;
-  DrawBox(this->m_pSpace,&IDENTITY,local_3c,param_1);
+  DrawBox(this->m_pSpace,&IDENTITY,local_3c,color);
   return;
 }
 
@@ -5021,15 +5017,14 @@ bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr(PolylinePath3DRCPtr *this)
 // 142AA58A0  PolylinePath3DRCPtr  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1177)
 
 PolylinePath3DRCPtr * __thiscall
-bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr
-          (PolylinePath3DRCPtr *this,PolylinePath3DRCPtr *param_1)
+bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr(PolylinePath3DRCPtr *this,PolylinePath3DRCPtr *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
   if (this != (PolylinePath3DRCPtr *)0x0) {
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -5045,7 +5040,7 @@ bfx::PolylinePath3DRCPtr::PolylinePath3DRCPtr
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-PolylinePath3DRCPtr __cdecl bfx::CreatePolylinePathRCPtr(PolylinePath3D *param_1)
+PolylinePath3DRCPtr __cdecl bfx::CreatePolylinePathRCPtr(PolylinePath3D *pPath)
 
 {
   uint uVar1;
@@ -5109,10 +5104,10 @@ PolylinePath3DRCPtr __cdecl bfx::CreatePolylinePathRCPtr(PolylinePath3D *param_1
       *(uint *)&this_00->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
   }
-  if (param_1 != (PolylinePath3D *)0x0) {
-    param_1->_padding_ = (longlong)this_00;
+  if (pPath != (PolylinePath3D *)0x0) {
+    pPath->_padding_ = (longlong)this_00;
     if (this_00 == (HandleProxy *)0x0) {
-      return (PolylinePath3DRCPtr)param_1;
+      return (PolylinePath3DRCPtr)pPath;
     }
     uVar1 = *(uint *)&this_00->m_refCount;
     *(uint *)&this_00->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
@@ -5120,7 +5115,7 @@ PolylinePath3DRCPtr __cdecl bfx::CreatePolylinePathRCPtr(PolylinePath3D *param_1
   if (this_00 != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(this_00);
   }
-  return (PolylinePath3DRCPtr)param_1;
+  return (PolylinePath3DRCPtr)pPath;
 }
 
 
@@ -5141,17 +5136,17 @@ void __thiscall bfx::PolylinePath3DRCPtr::~PolylinePath3DRCPtr(PolylinePath3DRCP
 // 142AA6330  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1227)
 
 PolylinePath3DRCPtr * __thiscall
-bfx::PolylinePath3DRCPtr::operator=(PolylinePath3DRCPtr *this,PolylinePath3DRCPtr *param_1)
+bfx::PolylinePath3DRCPtr::operator=(PolylinePath3DRCPtr *this,PolylinePath3DRCPtr *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -5183,7 +5178,7 @@ uint __thiscall bfx::PolylinePath3DRCPtr::GetNumSegments(PolylinePath3DRCPtr *th
 // 142AAB2D0  GetSegment  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1249)
 
 VolumePathSegment * __thiscall
-bfx::PolylinePath3DRCPtr::GetSegment(PolylinePath3DRCPtr *this,uint param_1)
+bfx::PolylinePath3DRCPtr::GetSegment(PolylinePath3DRCPtr *this,uint i)
 
 {
   longlong lVar1;
@@ -5193,7 +5188,7 @@ bfx::PolylinePath3DRCPtr::GetSegment(PolylinePath3DRCPtr *this,uint param_1)
     lVar1 = *(longlong *)this->m_pProxy;
   }
   if (lVar1 != 0) {
-    return (VolumePathSegment *)(*(longlong *)(lVar1 + 0x20) + (longlong)(int)param_1 * 0x28);
+    return (VolumePathSegment *)(*(longlong *)(lVar1 + 0x20) + (longlong)(int)i * 0x28);
   }
   return (VolumePathSegment *)0x0;
 }
@@ -5247,7 +5242,8 @@ float __thiscall bfx::PolylinePath3DRCPtr::CalcLength(PolylinePath3DRCPtr *this)
 
 // 142AA72D0  CalcCost  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1273)
 
-float __thiscall bfx::PolylinePath3DRCPtr::CalcCost(PolylinePath3DRCPtr *this,uint param_1)
+float __thiscall
+bfx::PolylinePath3DRCPtr::CalcCost(PolylinePath3DRCPtr *this,uint applyPenaltyFlags)
 
 {
   float *pfVar1;
@@ -5295,7 +5291,8 @@ float __thiscall bfx::PolylinePath3DRCPtr::CalcCost(PolylinePath3DRCPtr *this,ui
         else {
           lVar8 = *plVar7;
         }
-        if ((lVar8 == 0) || ((*(uint *)(lVar8 + 0x38) & param_1) == 0)) goto LAB_142aa737a;
+        if ((lVar8 == 0) || ((*(uint *)(lVar8 + 0x38) & applyPenaltyFlags) == 0))
+        goto LAB_142aa737a;
         fVar12 = *(float *)(lVar8 + 0x3c);
       }
       else {
@@ -5378,7 +5375,7 @@ AsyncObState __thiscall bfx::PolylinePath3DRCPtr::GetState(PolylinePath3DRCPtr *
 
 // 142AAB930  IsPenaltyPath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1316)
 
-bool __cdecl bfx::IsPenaltyPath(Array<bfx::Path3DPoint> *param_1,Path3DSpec *param_2)
+bool __cdecl bfx::IsPenaltyPath(Array<bfx::Path3DPoint> *portalPoints,Path3DSpec *pathSpec)
 
 {
   Volume *pVVar1;
@@ -5387,19 +5384,20 @@ bool __cdecl bfx::IsPenaltyPath(Array<bfx::Path3DPoint> *param_1,Path3DSpec *par
   float fVar4;
   
   iVar2 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < portalPoints->m_size) {
     fVar4 = 1.0;
     lVar3 = 0;
     do {
-      pVVar1 = Portal::GetVolumeTo(*(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar3),
-                                   *(PortalDirection *)((longlong)&param_1->m_data->m_dir + lVar3));
-      if (((param_2->m_applyPenaltyFlags & pVVar1->m_volumeUsageFlags) != 0) &&
+      pVVar1 = Portal::GetVolumeTo(*(Portal **)((longlong)&portalPoints->m_data->m_pPortal + lVar3),
+                                   *(PortalDirection *)
+                                    ((longlong)&portalPoints->m_data->m_dir + lVar3));
+      if (((pathSpec->m_applyPenaltyFlags & pVVar1->m_volumeUsageFlags) != 0) &&
          (fVar4 < pVVar1->m_penaltyMult)) {
         return true;
       }
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 0x28;
-    } while (iVar2 < param_1->m_size);
+    } while (iVar2 < portalPoints->m_size);
   }
   return false;
 }
@@ -5407,21 +5405,20 @@ bool __cdecl bfx::IsPenaltyPath(Array<bfx::Path3DPoint> *param_1,Path3DSpec *par
 
 // 142AAB220  GetPath3DSegmentCost  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1334)
 
-float __cdecl
-bfx::GetPath3DSegmentCost(Vec3 *param_1,Vec3 *param_2,Volume *param_3,Path3DSpec *param_4)
+float __cdecl bfx::GetPath3DSegmentCost(Vec3 *pos1,Vec3 *pos2,Volume *pVolume,Path3DSpec *pathSpec)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = param_2->m_x - param_1->m_x;
-  fVar1 = param_2->m_y - param_1->m_y;
-  fVar2 = param_2->m_z - param_1->m_z;
+  fVar3 = pos2->m_x - pos1->m_x;
+  fVar1 = pos2->m_y - pos1->m_y;
+  fVar2 = pos2->m_z - pos1->m_z;
   fVar3 = SQRT(fVar1 * fVar1 + fVar3 * fVar3 + fVar2 * fVar2);
-  if (((param_4->m_applyPenaltyFlags & param_3->m_volumeUsageFlags) != 0) &&
-     (1.0 < param_3->m_penaltyMult)) {
-    fVar3 = fVar3 * param_3->m_penaltyMult;
+  if (((pathSpec->m_applyPenaltyFlags & pVolume->m_volumeUsageFlags) != 0) &&
+     (1.0 < pVolume->m_penaltyMult)) {
+    fVar3 = fVar3 * pVolume->m_penaltyMult;
   }
   return fVar3;
 }
@@ -5431,8 +5428,8 @@ bfx::GetPath3DSegmentCost(Vec3 *param_1,Vec3 *param_2,Volume *param_3,Path3DSpec
 
 float __cdecl
 bfx::CalcCostFromPath3DPoints
-          (Array<bfx::Path3DPoint> *param_1,Vec3 *param_2,Volume *param_3,Vec3 *param_4,
-          Path3DSpec *param_5)
+          (Array<bfx::Path3DPoint> *portalPoints,Vec3 *startPos,Volume *pStartVol,Vec3 *goalPos,
+          Path3DSpec *pathSpec)
 
 {
   Path3DPoint *pPVar1;
@@ -5445,24 +5442,24 @@ bfx::CalcCostFromPath3DPoints
   float fVar8;
   float fVar9;
   
-  if (param_1->m_size == 0) {
-    fVar8 = param_4->m_x - param_2->m_x;
-    fVar9 = param_4->m_y - param_2->m_y;
-    fVar7 = param_4->m_z - param_2->m_z;
+  if (portalPoints->m_size == 0) {
+    fVar8 = goalPos->m_x - startPos->m_x;
+    fVar9 = goalPos->m_y - startPos->m_y;
+    fVar7 = goalPos->m_z - startPos->m_z;
     fVar7 = SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar7 * fVar7);
-    if (((param_5->m_applyPenaltyFlags & param_3->m_volumeUsageFlags) != 0) &&
-       (1.0 < param_3->m_penaltyMult)) {
-      return fVar7 * param_3->m_penaltyMult;
+    if (((pathSpec->m_applyPenaltyFlags & pStartVol->m_volumeUsageFlags) != 0) &&
+       (1.0 < pStartVol->m_penaltyMult)) {
+      return fVar7 * pStartVol->m_penaltyMult;
     }
   }
   else {
     iVar5 = 0;
     fVar9 = 1.0;
     fVar8 = 0.0;
-    if (0 < param_1->m_size + -1) {
+    if (0 < portalPoints->m_size + -1) {
       lVar6 = 0;
       do {
-        pPVar1 = param_1->m_data;
+        pPVar1 = portalPoints->m_data;
         pVVar4 = Portal::GetVolumeTo(*(Portal **)((longlong)&pPVar1->m_pPortal + lVar6),
                                      *(PortalDirection *)((longlong)&pPVar1->m_dir + lVar6));
         fVar7 = *(float *)((longlong)&(pPVar1->m_pos).m_x + lVar6) -
@@ -5472,34 +5469,34 @@ bfx::CalcCostFromPath3DPoints
         fVar3 = *(float *)((longlong)&(pPVar1->m_pos).m_z + lVar6) -
                 *(float *)((longlong)&pPVar1[1].m_pos.m_z + lVar6);
         fVar7 = SQRT(fVar2 * fVar2 + fVar7 * fVar7 + fVar3 * fVar3);
-        if (((param_5->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
+        if (((pathSpec->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
            (fVar9 < pVVar4->m_penaltyMult)) {
           fVar7 = fVar7 * pVVar4->m_penaltyMult;
         }
         iVar5 = iVar5 + 1;
         lVar6 = lVar6 + 0x28;
         fVar8 = fVar8 + fVar7;
-      } while (iVar5 < param_1->m_size + -1);
+      } while (iVar5 < portalPoints->m_size + -1);
     }
-    pPVar1 = param_1->m_data;
+    pPVar1 = portalPoints->m_data;
     pVVar4 = Portal::GetVolumeFrom(pPVar1->m_pPortal,pPVar1->m_dir);
-    fVar7 = (pPVar1->m_pos).m_x - param_2->m_x;
-    fVar2 = (pPVar1->m_pos).m_y - param_2->m_y;
-    fVar3 = (pPVar1->m_pos).m_z - param_2->m_z;
+    fVar7 = (pPVar1->m_pos).m_x - startPos->m_x;
+    fVar2 = (pPVar1->m_pos).m_y - startPos->m_y;
+    fVar3 = (pPVar1->m_pos).m_z - startPos->m_z;
     fVar7 = SQRT(fVar2 * fVar2 + fVar7 * fVar7 + fVar3 * fVar3);
-    if (((param_5->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
+    if (((pathSpec->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
        (fVar9 < pVVar4->m_penaltyMult)) {
       fVar7 = fVar7 * pVVar4->m_penaltyMult;
     }
-    pPVar1 = param_1->m_data;
-    lVar6 = (longlong)param_1->m_size;
+    pPVar1 = portalPoints->m_data;
+    lVar6 = (longlong)portalPoints->m_size;
     fVar8 = fVar8 + fVar7;
     pVVar4 = Portal::GetVolumeTo(pPVar1[lVar6 + -1].m_pPortal,pPVar1[lVar6 + -1].m_dir);
-    fVar7 = param_4->m_x - pPVar1[lVar6 + -1].m_pos.m_x;
-    fVar2 = param_4->m_y - pPVar1[lVar6 + -1].m_pos.m_y;
-    fVar3 = param_4->m_z - pPVar1[lVar6 + -1].m_pos.m_z;
+    fVar7 = goalPos->m_x - pPVar1[lVar6 + -1].m_pos.m_x;
+    fVar2 = goalPos->m_y - pPVar1[lVar6 + -1].m_pos.m_y;
+    fVar3 = goalPos->m_z - pPVar1[lVar6 + -1].m_pos.m_z;
     fVar7 = SQRT(fVar2 * fVar2 + fVar7 * fVar7 + fVar3 * fVar3);
-    if (((param_5->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
+    if (((pathSpec->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
        (fVar9 < pVVar4->m_penaltyMult)) {
       fVar7 = fVar7 * pVVar4->m_penaltyMult;
     }
@@ -5519,8 +5516,8 @@ bfx::CalcCostFromPath3DPoints
 
 Path3D * __cdecl
 bfx::FindPathWrapper
-          (Planner3D *param_1,Space *param_2,Vec3 *param_3,Volume *param_4,Vec3 *param_5,
-          Volume *param_6,Path3DSpec *param_7)
+          (Planner3D *pPlanner,Space *pSpace,Vec3 *startPos,Volume *pStartVolume,Vec3 *goalPos,
+          Volume *pGoalVolume,Path3DSpec *pathSpec)
 
 {
   MemoryManager *pMVar1;
@@ -5541,12 +5538,13 @@ bfx::FindPathWrapper
   local_78.m_size = 0;
   local_78.m_cap = 0;
   local_60.m_collided = false;
-  Planner3D::ProbeThroughVolumes(param_1,param_4,param_3,param_5,param_7,&local_60,&local_78);
+  Planner3D::ProbeThroughVolumes
+            (pPlanner,pStartVolume,startPos,goalPos,pathSpec,&local_60,&local_78);
   bVar2 = false;
   if (local_60.m_collided != false) {
-    local_60.m_endPos.m_x = param_5->m_x - local_60.m_endPos.m_x;
-    local_60.m_endPos.m_y = param_5->m_y - local_60.m_endPos.m_y;
-    local_60.m_endPos.m_z = param_5->m_z - local_60.m_endPos.m_z;
+    local_60.m_endPos.m_x = goalPos->m_x - local_60.m_endPos.m_x;
+    local_60.m_endPos.m_y = goalPos->m_y - local_60.m_endPos.m_y;
+    local_60.m_endPos.m_z = goalPos->m_z - local_60.m_endPos.m_z;
     bVar2 = false;
     if (local_60.m_endPos.m_y * local_60.m_endPos.m_y +
         local_60.m_endPos.m_x * local_60.m_endPos.m_x +
@@ -5571,8 +5569,8 @@ bfx::FindPathWrapper
       }
     }
     else {
-      this = Path3D::Path3D(pPVar3,param_2,param_7,&local_78,param_6,param_5,
-                            param_7->m_volumeUsageFlags);
+      this = Path3D::Path3D(pPVar3,pSpace,pathSpec,&local_78,pGoalVolume,goalPos,
+                            pathSpec->m_volumeUsageFlags);
     }
     iVar6 = 0;
     pPVar3 = this;
@@ -5583,7 +5581,7 @@ bfx::FindPathWrapper
         pVVar4 = Portal::GetVolumeTo(*(Portal **)((longlong)&(local_78.m_data)->m_pPortal + lVar5),
                                      *(PortalDirection *)
                                       ((longlong)&(local_78.m_data)->m_dir + lVar5));
-        if (((param_7->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
+        if (((pathSpec->m_applyPenaltyFlags & pVVar4->m_volumeUsageFlags) != 0) &&
            (fVar7 < pVVar4->m_penaltyMult)) goto LAB_142aa965d;
         iVar6 = iVar6 + 1;
         lVar5 = lVar5 + 0x28;
@@ -5592,11 +5590,12 @@ bfx::FindPathWrapper
   }
   else {
 LAB_142aa965d:
-    pPVar3 = FindPath3D(param_2,param_3,param_4,param_5,param_6,param_7);
+    pPVar3 = FindPath3D(pSpace,startPos,pStartVolume,goalPos,pGoalVolume,pathSpec);
     if (this != (Path3D *)0x0) {
       if (pPVar3 != (Path3D *)0x0) {
-        fVar7 = CalcCostFromPath3DPoints(&local_78,param_3,param_4,param_5,param_7);
-        fVar8 = CalcCostFromPath3DPoints(&pPVar3->m_portalPoints,param_3,param_4,param_5,param_7);
+        fVar7 = CalcCostFromPath3DPoints(&local_78,startPos,pStartVolume,goalPos,pathSpec);
+        fVar8 = CalcCostFromPath3DPoints
+                          (&pPVar3->m_portalPoints,startPos,pStartVolume,goalPos,pathSpec);
         if (fVar7 < fVar8) {
           Path3D::~Path3D(pPVar3);
           pMVar1 = g_pCurInstance->m_pMemoryManager;
@@ -5689,45 +5688,45 @@ bfx::SmallestN<bfx::Volume_*>::GetLargest(SmallestN<bfx::Volume_*> *this)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::AddQDrawForCreatePolylinePath3D(PolylinePath3D *param_1)
+void __cdecl bfx::AddQDrawForCreatePolylinePath3D(PolylinePath3D *pPolyPath)
 
 {
   VolumePathSegmentImpl *pVVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   longlong lVar4;
-  bool *pbVar5;
-  float fVar6;
+  bool *pDraw;
+  float fVar5;
   Vec3 local_68;
   Vec3 local_58 [2];
   float local_40;
   Box local_3c [2];
   
-  pbVar5 = (bool *)((longlong)
-                    &(g_pCurInstance->m_pComponentManager->m_components[2][1].m_pInstance)->
-                     m_pMemoryManager + 1);
-  if ((*pbVar5 != false) && ((param_1->m_segs).m_size != 0)) {
-    StartQDraw(pbVar5,200,(Array<bfx::Sphere> *)0x0,0xffffffff);
-    PolylinePath3D::Draw(param_1,&ColorYellow);
-    lVar4 = (longlong)(param_1->m_segs).m_size;
-    pVVar1 = (param_1->m_segs).m_data;
+  pDraw = (bool *)((longlong)
+                   &(g_pCurInstance->m_pComponentManager->m_components[2][1].m_pInstance)->
+                    m_pMemoryManager + 1);
+  if ((*pDraw != false) && ((pPolyPath->m_segs).m_size != 0)) {
+    StartQDraw(pDraw,200,(Array<bfx::Sphere> *)0x0,0xffffffff);
+    PolylinePath3D::Draw(pPolyPath,&ColorYellow);
+    lVar4 = (longlong)(pPolyPath->m_segs).m_size;
+    pVVar1 = (pPolyPath->m_segs).m_data;
     local_68.m_x = pVVar1[lVar4 + -1].m_endPos.m_x;
     local_68.m_y = pVVar1[lVar4 + -1].m_endPos.m_y;
     local_68.m_z = pVVar1[lVar4 + -1].m_endPos.m_z;
-    Matrix::operator*(&param_1->m_pSpace->m_matWorldToSpace,local_58,&local_68);
-    fVar6 = GetScale();
-    fVar6 = fVar6 * 0.1;
-    local_40 = fVar6 + local_58[0].m_z;
-    local_68.m_z = local_58[0].m_z - fVar6;
-    auVar2 = vunpcklps_avx(ZEXT416((uint)(local_58[0].m_x - fVar6)),
-                           ZEXT416((uint)(local_58[0].m_y - fVar6)));
-    auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar6 + local_58[0].m_x)),
-                           ZEXT416((uint)(fVar6 + local_58[0].m_y)));
+    Matrix::operator*(&pPolyPath->m_pSpace->m_matWorldToSpace,local_58,&local_68);
+    fVar5 = GetScale();
+    fVar5 = fVar5 * 0.1;
+    local_40 = fVar5 + local_58[0].m_z;
+    local_68.m_z = local_58[0].m_z - fVar5;
+    auVar2 = vunpcklps_avx(ZEXT416((uint)(local_58[0].m_x - fVar5)),
+                           ZEXT416((uint)(local_58[0].m_y - fVar5)));
+    auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar5 + local_58[0].m_x)),
+                           ZEXT416((uint)(fVar5 + local_58[0].m_y)));
     local_3c[0].m_min._0_8_ = auVar2._0_8_;
     local_3c[0].m_max._0_8_ = auVar3._0_8_;
     local_3c[0].m_min.m_z = local_68.m_z;
     local_3c[0].m_max.m_z = local_40;
-    DrawBox(param_1->m_pSpace,&IDENTITY,local_3c,&ColorOrange);
+    DrawBox(pPolyPath->m_pSpace,&IDENTITY,local_3c,&ColorOrange);
     StopQDraw();
   }
   return;
@@ -5744,18 +5743,19 @@ void __cdecl bfx::AddQDrawForCreatePolylinePath3D(PolylinePath3D *param_1)
 
 PolylinePath3D * __cdecl
 bfx::CreatePolylinePath3D_Internal
-          (SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,Path3DSpec *param_4)
+          (SpaceHandle *spaceHandle,Vector3 *requestedStartPos,Vector3 *iReqGoalPos,
+          Path3DSpec *pathSpec)
 
 {
   InstanceComponent *pIVar1;
   Planner3D *this;
   MemoryManager *pMVar2;
-  Space *pSVar3;
+  Space *pSpace;
   Volume *this_00;
-  Path3D *this_01;
-  PolylinePath3D *this_02;
-  Volume *pVVar4;
-  Volume *this_03;
+  Path3D *path;
+  PolylinePath3D *this_01;
+  Volume *pPolyPath;
+  Volume *this_02;
   Vec3 local_a8;
   Vec3 local_98;
   Vec3 local_88;
@@ -5764,53 +5764,54 @@ bfx::CreatePolylinePath3D_Internal
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[2];
   *(int *)&pIVar1[2].m_pInstance = *(int *)&pIVar1[2].m_pInstance + 1;
-  pSVar3 = GetSpace(param_1);
-  if (pSVar3 != (Space *)0x0) {
-    LogCreatePolylinePath3D(param_1,*(uint *)&pIVar1[2].m_pInstance,param_2,param_3,param_4);
-    local_a8.m_x = param_2->m_x;
-    local_a8.m_y = param_2->m_y;
-    this = (Planner3D *)(pSVar3->m_components).m_data[2];
-    local_a8.m_z = param_2->m_z;
-    Matrix::operator*(&pSVar3->m_matWorldToSpace,&local_98,&local_a8);
+  pSpace = GetSpace(spaceHandle);
+  if (pSpace != (Space *)0x0) {
+    LogCreatePolylinePath3D
+              (spaceHandle,*(uint *)&pIVar1[2].m_pInstance,requestedStartPos,iReqGoalPos,pathSpec);
+    local_a8.m_x = requestedStartPos->m_x;
+    local_a8.m_y = requestedStartPos->m_y;
+    this = (Planner3D *)(pSpace->m_components).m_data[2];
+    local_a8.m_z = requestedStartPos->m_z;
+    Matrix::operator*(&pSpace->m_matWorldToSpace,&local_98,&local_a8);
     local_68.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
-    pVVar4 = (Volume *)0x0;
+    pPolyPath = (Volume *)0x0;
     local_68.m_closestVolumes.m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
     local_68.m_closestVolumes.m_data.m_size = 0;
     local_68.m_closestVolumes.m_data.m_cap = 0;
     local_68.m_closestVolumes.m_N = 1;
     local_68.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-    local_68.m_volumeChecker = param_4;
+    local_68.m_volumeChecker = pathSpec;
     Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_68.m_closestVolumes.m_data,1);
     local_68.m_pVolumeGraph = (VolumeGraph *)0x0;
     local_68.m_considerationDist = 9.2233715e+18;
     Planner3D::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
               (this,&local_98,&local_68);
-    this_03 = pVVar4;
+    this_02 = pPolyPath;
     if (local_68.m_closestVolumes.m_data.m_size != 0) {
-      this_03 = (local_68.m_closestVolumes.m_data.m_data)->m_data;
+      this_02 = (local_68.m_closestVolumes.m_data.m_data)->m_data;
     }
     Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
               (&local_68.m_closestVolumes.m_data);
-    if (this_03 != (Volume *)0x0) {
-      Volume::GetClosestPos(this_03,&local_78,&local_98);
-      local_a8.m_x = param_3->m_x;
-      local_a8.m_y = param_3->m_y;
-      local_a8.m_z = param_3->m_z;
-      Matrix::operator*(&pSVar3->m_matWorldToSpace,&local_88,&local_a8);
-      this_00 = Planner3D::GetClosestReachableVolume(this,this_03,&local_88,param_4);
+    if (this_02 != (Volume *)0x0) {
+      Volume::GetClosestPos(this_02,&local_78,&local_98);
+      local_a8.m_x = iReqGoalPos->m_x;
+      local_a8.m_y = iReqGoalPos->m_y;
+      local_a8.m_z = iReqGoalPos->m_z;
+      Matrix::operator*(&pSpace->m_matWorldToSpace,&local_88,&local_a8);
+      this_00 = Planner3D::GetClosestReachableVolume(this,this_02,&local_88,pathSpec);
       if (this_00 != (Volume *)0x0) {
         Volume::GetClosestPos(this_00,&local_a8,&local_88);
-        this_01 = FindPathWrapper(this,pSVar3,&local_78,this_03,&local_a8,this_00,param_4);
-        if (this_01 != (Path3D *)0x0) {
+        path = FindPathWrapper(this,pSpace,&local_78,this_02,&local_a8,this_00,pathSpec);
+        if (path != (Path3D *)0x0) {
           pMVar2 = g_pCurInstance->m_pMemoryManager;
           if (pMVar2->m_debugFlags == 0) {
-            this_02 = (PolylinePath3D *)
+            this_01 = (PolylinePath3D *)
                       (**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x40);
           }
           else {
-            this_02 = MemoryManager::Malloc(pMVar2,0x40,MEM_BFXPLANNER3D,8);
+            this_01 = MemoryManager::Malloc(pMVar2,0x40,MEM_BFXPLANNER3D,8);
           }
-          if (this_02 == (PolylinePath3D *)0x0) {
+          if (this_01 == (PolylinePath3D *)0x0) {
             if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
               OutOfMemoryCrash();
             }
@@ -5819,19 +5820,19 @@ bfx::CreatePolylinePath3D_Internal
             }
           }
           else {
-            pVVar4 = (Volume *)
-                     PolylinePath3D::PolylinePath3D
-                               (this_02,pSVar3,*(uint *)&pIVar1[2].m_pInstance,&local_78,this_01);
+            pPolyPath = (Volume *)
+                        PolylinePath3D::PolylinePath3D
+                                  (this_01,pSpace,*(uint *)&pIVar1[2].m_pInstance,&local_78,path);
           }
-          AddQDrawForCreatePolylinePath3D((PolylinePath3D *)pVVar4);
-          Path3D::~Path3D(this_01);
+          AddQDrawForCreatePolylinePath3D((PolylinePath3D *)pPolyPath);
+          Path3D::~Path3D(path);
           pMVar2 = g_pCurInstance->m_pMemoryManager;
           if (pMVar2->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
-            return (PolylinePath3D *)pVVar4;
+            return (PolylinePath3D *)pPolyPath;
           }
-          MemoryManager::Free(pMVar2,this_01);
-          return (PolylinePath3D *)pVVar4;
+          MemoryManager::Free(pMVar2,path);
+          return (PolylinePath3D *)pPolyPath;
         }
       }
     }
@@ -5843,7 +5844,7 @@ bfx::CreatePolylinePath3D_Internal
 // 142AA6860  Add  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1440)
 
 void __thiscall
-bfx::SmallestN<bfx::Volume_*>::Add(SmallestN<bfx::Volume_*> *this,Volume **param_1,float param_2)
+bfx::SmallestN<bfx::Volume_*>::Add(SmallestN<bfx::Volume_*> *this,Volume **data,float metric)
 
 {
   int *piVar1;
@@ -5858,7 +5859,7 @@ bfx::SmallestN<bfx::Volume_*>::Add(SmallestN<bfx::Volume_*> *this,Volume **param
   if (0 < this->m_N) {
     iVar6 = (this->m_data).m_size;
     if (iVar6 < this->m_N) {
-      pVVar3 = *param_1;
+      pVVar3 = *data;
       iVar2 = (this->m_data).m_cap;
       if (iVar2 == iVar6) {
         iVar6 = iVar2 * 2;
@@ -5873,7 +5874,7 @@ bfx::SmallestN<bfx::Volume_*>::Add(SmallestN<bfx::Volume_*> *this,Volume **param
       }
       if (pMVar7 != (MetricOb<bfx::Volume_*> *)0x0) {
         pMVar7->m_data = pVVar3;
-        *(ulonglong *)&pMVar7->m_metric = CONCAT44(uStack_1c,param_2);
+        *(ulonglong *)&pMVar7->m_metric = CONCAT44(uStack_1c,metric);
       }
       piVar1 = &(this->m_data).m_size;
       *piVar1 = *piVar1 + 1;
@@ -5896,11 +5897,11 @@ bfx::SmallestN<bfx::Volume_*>::Add(SmallestN<bfx::Volume_*> *this,Volume **param
       }
     }
     else {
-      if (this->m_pLargest->m_metric <= param_2) {
+      if (this->m_pLargest->m_metric <= metric) {
         return;
       }
-      this->m_pLargest->m_data = *param_1;
-      this->m_pLargest->m_metric = param_2;
+      this->m_pLargest->m_data = *data;
+      this->m_pLargest->m_metric = metric;
       pMVar4 = (this->m_data).m_data;
       pMVar5 = pMVar4 + (this->m_data).m_size;
       pMVar7 = pMVar4;
@@ -5925,21 +5926,21 @@ bfx::SmallestN<bfx::Volume_*>::Add(SmallestN<bfx::Volume_*> *this,Volume **param
 
 PolylinePath3D * __cdecl
 bfx::CreatePolylinePath3D_Internal
-          (VolumeHandle *param_1,Vector3 *param_2,VolumeHandle *param_3,Vector3 *param_4,
-          Path3DSpec *param_5)
+          (VolumeHandle *startVolume,Vector3 *iReqStartPos,VolumeHandle *goalVolume,
+          Vector3 *iReqGoalPos,Path3DSpec *pathSpec)
 
 {
   InstanceComponent *pIVar1;
-  Planner3D *pPVar2;
-  MemoryManager *pMVar3;
-  bool bVar4;
-  Space *pSVar5;
-  Space *pSVar6;
-  Path3D *this;
-  PolylinePath3D *this_00;
-  Volume *pVVar7;
+  Planner3D *pPlanner;
+  MemoryManager *pMVar2;
+  bool bVar3;
+  Space *pSpace;
+  Space *pSVar4;
+  Path3D *path;
+  PolylinePath3D *this;
+  Volume *pPolyPath;
+  Volume *this_00;
   Volume *this_01;
-  Volume *this_02;
   Vec3 local_88;
   Vec3 local_78;
   Vec3 local_68;
@@ -5948,65 +5949,67 @@ bfx::CreatePolylinePath3D_Internal
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[2];
   *(int *)&pIVar1[2].m_pInstance = *(int *)&pIVar1[2].m_pInstance + 1;
-  LogCreatePolylinePath3D(*(uint *)&pIVar1[2].m_pInstance,param_1,param_2,param_3,param_4,param_5);
-  pVVar7 = (Volume *)0x0;
-  this_01 = pVVar7;
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    this_01 = *(Volume **)param_1->m_pProxy;
+  LogCreatePolylinePath3D
+            (*(uint *)&pIVar1[2].m_pInstance,startVolume,iReqStartPos,goalVolume,iReqGoalPos,
+             pathSpec);
+  pPolyPath = (Volume *)0x0;
+  this_00 = pPolyPath;
+  if (startVolume->m_pProxy != (undefined8 *)0x0) {
+    this_00 = *(Volume **)startVolume->m_pProxy;
   }
-  this_02 = pVVar7;
-  if (param_3->m_pProxy != (undefined8 *)0x0) {
-    this_02 = *(Volume **)param_3->m_pProxy;
+  this_01 = pPolyPath;
+  if (goalVolume->m_pProxy != (undefined8 *)0x0) {
+    this_01 = *(Volume **)goalVolume->m_pProxy;
   }
-  if ((this_01 != (Volume *)0x0) && (this_02 != (Volume *)0x0)) {
-    pSVar5 = Volume::GetSpace(this_01);
-    pSVar6 = Volume::GetSpace(this_02);
-    if (pSVar5 == pSVar6) {
-      pPVar2 = (Planner3D *)(pSVar5->m_components).m_data[2];
-      bVar4 = Island3DGraph::IsReachable(pPVar2->m_pIslandGraph,this_01,this_02,param_5);
-      if (bVar4) {
-        local_88.m_x = param_2->m_x;
-        local_88.m_y = param_2->m_y;
-        local_88.m_z = param_2->m_z;
-        Matrix::operator*(&pSVar5->m_matWorldToSpace,&local_68,&local_88);
-        local_88.m_x = param_4->m_x;
-        local_88.m_y = param_4->m_y;
-        local_88.m_z = param_4->m_z;
-        Matrix::operator*(&pSVar6->m_matWorldToSpace,&local_58,&local_88);
-        Volume::GetClosestPos(this_01,&local_78,&local_68);
-        Volume::GetClosestPos(this_02,&local_48,&local_58);
-        this = FindPathWrapper(pPVar2,pSVar5,&local_78,this_01,&local_48,this_02,param_5);
-        if (this != (Path3D *)0x0) {
-          pMVar3 = g_pCurInstance->m_pMemoryManager;
-          if (pMVar3->m_debugFlags == 0) {
-            this_00 = (PolylinePath3D *)
-                      (**(code **)*pMVar3->m_pCustomAllocator)(pMVar3->m_pCustomAllocator,0x40);
+  if ((this_00 != (Volume *)0x0) && (this_01 != (Volume *)0x0)) {
+    pSpace = Volume::GetSpace(this_00);
+    pSVar4 = Volume::GetSpace(this_01);
+    if (pSpace == pSVar4) {
+      pPlanner = (Planner3D *)(pSpace->m_components).m_data[2];
+      bVar3 = Island3DGraph::IsReachable(pPlanner->m_pIslandGraph,this_00,this_01,pathSpec);
+      if (bVar3) {
+        local_88.m_x = iReqStartPos->m_x;
+        local_88.m_y = iReqStartPos->m_y;
+        local_88.m_z = iReqStartPos->m_z;
+        Matrix::operator*(&pSpace->m_matWorldToSpace,&local_68,&local_88);
+        local_88.m_x = iReqGoalPos->m_x;
+        local_88.m_y = iReqGoalPos->m_y;
+        local_88.m_z = iReqGoalPos->m_z;
+        Matrix::operator*(&pSVar4->m_matWorldToSpace,&local_58,&local_88);
+        Volume::GetClosestPos(this_00,&local_78,&local_68);
+        Volume::GetClosestPos(this_01,&local_48,&local_58);
+        path = FindPathWrapper(pPlanner,pSpace,&local_78,this_00,&local_48,this_01,pathSpec);
+        if (path != (Path3D *)0x0) {
+          pMVar2 = g_pCurInstance->m_pMemoryManager;
+          if (pMVar2->m_debugFlags == 0) {
+            this = (PolylinePath3D *)
+                   (**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x40);
           }
           else {
-            this_00 = MemoryManager::Malloc(pMVar3,0x40,MEM_BFXPLANNER3D,8);
+            this = MemoryManager::Malloc(pMVar2,0x40,MEM_BFXPLANNER3D,8);
           }
-          if (this_00 == (PolylinePath3D *)0x0) {
-            if (pMVar3->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
+          if (this == (PolylinePath3D *)0x0) {
+            if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
               OutOfMemoryCrash();
             }
             else {
-              (*pMVar3->m_pOutOfMemCB)();
+              (*pMVar2->m_pOutOfMemCB)();
             }
           }
           else {
-            pVVar7 = (Volume *)
-                     PolylinePath3D::PolylinePath3D
-                               (this_00,pSVar5,*(uint *)&pIVar1[2].m_pInstance,&local_78,this);
+            pPolyPath = (Volume *)
+                        PolylinePath3D::PolylinePath3D
+                                  (this,pSpace,*(uint *)&pIVar1[2].m_pInstance,&local_78,path);
           }
-          AddQDrawForCreatePolylinePath3D((PolylinePath3D *)pVVar7);
-          Path3D::~Path3D(this);
-          pMVar3 = g_pCurInstance->m_pMemoryManager;
-          if (pMVar3->m_debugFlags != 0) {
-            MemoryManager::Free(pMVar3,this);
-            return (PolylinePath3D *)pVVar7;
+          AddQDrawForCreatePolylinePath3D((PolylinePath3D *)pPolyPath);
+          Path3D::~Path3D(path);
+          pMVar2 = g_pCurInstance->m_pMemoryManager;
+          if (pMVar2->m_debugFlags != 0) {
+            MemoryManager::Free(pMVar2,path);
+            return (PolylinePath3D *)pPolyPath;
           }
-          (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
-          return (PolylinePath3D *)pVVar7;
+          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+          return (PolylinePath3D *)pPolyPath;
         }
       }
       else {
@@ -6028,7 +6031,7 @@ bfx::CreatePolylinePath3D_Internal
 // 142AAA960  GetData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1507)
 
 void __thiscall
-bfx::SmallestN<bfx::Volume_*>::GetData(SmallestN<bfx::Volume_*> *this,Array<bfx::Volume_*> *param_1)
+bfx::SmallestN<bfx::Volume_*>::GetData(SmallestN<bfx::Volume_*> *this,Array<bfx::Volume_*> *dataOut)
 
 {
   int iVar1;
@@ -6038,15 +6041,15 @@ bfx::SmallestN<bfx::Volume_*>::GetData(SmallestN<bfx::Volume_*> *this,Array<bfx:
   int iVar5;
   
   iVar3 = (this->m_data).m_size;
-  if (param_1->m_cap < iVar3) {
-    Array<bfx::Volume_*>::expand_cap(param_1,iVar3);
+  if (dataOut->m_cap < iVar3) {
+    Array<bfx::Volume_*>::expand_cap(dataOut,iVar3);
     iVar3 = (this->m_data).m_size;
   }
   iVar5 = 0;
   if (0 < iVar3) {
-    iVar3 = param_1->m_size;
+    iVar3 = dataOut->m_size;
     do {
-      iVar1 = param_1->m_cap;
+      iVar1 = dataOut->m_cap;
       pMVar4 = (this->m_data).m_data + iVar5;
       if (iVar1 == iVar3) {
         pVVar2 = pMVar4->m_data;
@@ -6054,17 +6057,17 @@ bfx::SmallestN<bfx::Volume_*>::GetData(SmallestN<bfx::Volume_*> *this,Array<bfx:
         if (iVar1 == 0) {
           iVar3 = 1;
         }
-        Array<bfx::Volume_*>::expand_cap(param_1,iVar3);
-        if (param_1->m_data + param_1->m_size != (Volume **)0x0) {
-          param_1->m_data[param_1->m_size] = pVVar2;
+        Array<bfx::Volume_*>::expand_cap(dataOut,iVar3);
+        if (dataOut->m_data + dataOut->m_size != (Volume **)0x0) {
+          dataOut->m_data[dataOut->m_size] = pVVar2;
         }
       }
-      else if (param_1->m_data + iVar3 != (Volume **)0x0) {
-        param_1->m_data[iVar3] = pMVar4->m_data;
+      else if (dataOut->m_data + iVar3 != (Volume **)0x0) {
+        dataOut->m_data[iVar3] = pMVar4->m_data;
       }
-      param_1->m_size = param_1->m_size + 1;
+      dataOut->m_size = dataOut->m_size + 1;
       iVar5 = iVar5 + 1;
-      iVar3 = param_1->m_size;
+      iVar3 = dataOut->m_size;
     } while (iVar5 < (this->m_data).m_size);
   }
   return;
@@ -6075,15 +6078,15 @@ bfx::SmallestN<bfx::Volume_*>::GetData(SmallestN<bfx::Volume_*> *this,Array<bfx:
 
 PolylinePath3DRCPtr __cdecl
 bfx::CreatePolylinePath3D
-          (SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,Path3DSpec *param_4)
+          (SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *goalPos,Path3DSpec *pathSpec)
 
 {
   Path3DSpec *in_stack_00000028;
   
-  CreatePolylinePath3D_Internal((SpaceHandle *)param_2,param_3,(Vector3 *)param_4,in_stack_00000028)
-  ;
-  CreatePolylinePathRCPtr((PolylinePath3D *)param_1);
-  return (PolylinePath3DRCPtr)param_1;
+  CreatePolylinePath3D_Internal
+            ((SpaceHandle *)startPos,goalPos,(Vector3 *)pathSpec,in_stack_00000028);
+  CreatePolylinePathRCPtr((PolylinePath3D *)spaceHandle);
+  return (PolylinePath3DRCPtr)spaceHandle;
 }
 
 
@@ -6091,11 +6094,11 @@ bfx::CreatePolylinePath3D
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
 PolylinePath3DRCPtr __cdecl
-bfx::CreatePolylinePath3D(Vector3 *param_1,Vector3 *param_2,Path3DSpec *param_3)
+bfx::CreatePolylinePath3D(Vector3 *startPos,Vector3 *goalPos,Path3DSpec *pathSpec)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   Path3DSpec *in_R9;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
@@ -6104,10 +6107,10 @@ bfx::CreatePolylinePath3D(Vector3 *param_1,Vector3 *param_2,Path3DSpec *param_3)
                    "CreatePolylinePath3D called on the default space after the default space was disabled\n"
                    );
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  CreatePolylinePath3D_Internal(pSVar2,param_2,(Vector3 *)param_3,in_R9);
-  CreatePolylinePathRCPtr((PolylinePath3D *)param_1);
-  return (PolylinePath3DRCPtr)param_1;
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  CreatePolylinePath3D_Internal(spaceHandle,goalPos,(Vector3 *)pathSpec,in_R9);
+  CreatePolylinePathRCPtr((PolylinePath3D *)startPos);
+  return (PolylinePath3DRCPtr)startPos;
 }
 
 
@@ -6115,23 +6118,23 @@ bfx::CreatePolylinePath3D(Vector3 *param_1,Vector3 *param_2,Path3DSpec *param_3)
 
 PolylinePath3DRCPtr __cdecl
 bfx::CreatePolylinePath3D
-          (VolumeHandle *param_1,Vector3 *param_2,VolumeHandle *param_3,Vector3 *param_4,
-          Path3DSpec *param_5)
+          (VolumeHandle *startVolume,Vector3 *startPos,VolumeHandle *goalVolume,Vector3 *goalPos,
+          Path3DSpec *pathSpec)
 
 {
   Path3DSpec *in_stack_00000030;
   
   CreatePolylinePath3D_Internal
-            ((VolumeHandle *)param_2,(Vector3 *)param_3,(VolumeHandle *)param_4,(Vector3 *)param_5,
-             in_stack_00000030);
-  CreatePolylinePathRCPtr((PolylinePath3D *)param_1);
-  return (PolylinePath3DRCPtr)param_1;
+            ((VolumeHandle *)startPos,(Vector3 *)goalVolume,(VolumeHandle *)goalPos,
+             (Vector3 *)pathSpec,in_stack_00000030);
+  CreatePolylinePathRCPtr((PolylinePath3D *)startVolume);
+  return (PolylinePath3DRCPtr)startVolume;
 }
 
 
 // 142AA93C0  DrawPolylinePath3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1550)
 
-void __cdecl bfx::DrawPolylinePath3D(PolylinePath3DRCPtr *param_1,Color *param_2)
+void __cdecl bfx::DrawPolylinePath3D(PolylinePath3DRCPtr *path,Color *color)
 
 {
   longlong lVar1;
@@ -6148,8 +6151,8 @@ void __cdecl bfx::DrawPolylinePath3D(PolylinePath3DRCPtr *param_1,Color *param_2
   float fStack_1c;
   
   lVar3 = 0;
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar3 = *(longlong *)param_1->m_pProxy;
+  if (path->m_pProxy != (longlong *)0x0) {
+    lVar3 = *(longlong *)path->m_pProxy;
   }
   if (lVar3 != 0) {
     iVar4 = 0;
@@ -6171,7 +6174,7 @@ void __cdecl bfx::DrawPolylinePath3D(PolylinePath3DRCPtr *param_1,Color *param_2
         fStack_24 = VStack_40.m_x;
         fStack_20 = VStack_40.m_y;
         fStack_1c = VStack_40.m_z;
-        DrawLineList(*(Space **)(lVar3 + 0x10),&VStack_30,2,param_2);
+        DrawLineList(*(Space **)(lVar3 + 0x10),&VStack_30,2,color);
         iVar4 = iVar4 + 1;
       } while (iVar4 < *(int *)(lVar3 + 0x28));
     }
@@ -6187,73 +6190,73 @@ void __cdecl bfx::DrawPolylinePath3D(PolylinePath3DRCPtr *param_1,Color *param_2
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 152 1
 
-void __thiscall bfx::Planner3D::Draw(Planner3D *this,DrawCullData *param_1)
+void __thiscall bfx::Planner3D::Draw(Planner3D *this,DrawCullData *__formal)
 
 {
-  char *pcVar1;
-  uint uVar2;
-  SystemInstance *pSVar3;
+  char *_Buffer;
+  uint uVar1;
+  SystemInstance *pSVar2;
   VolumeGraph *this_00;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   char local_108 [256];
   
-  pSVar3 = g_pCurInstance->m_pComponentManager->m_components[2][1].m_pInstance;
-  if ((((((*(char *)&pSVar3->m_pInternalAllocator != '\0') ||
-         (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 1) != '\0')) ||
-        (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 3) != '\0')) ||
-       ((*(char *)((longlong)&pSVar3->m_pInternalAllocator + 4) != '\0' ||
-        (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 5) != '\0')))) ||
+  pSVar2 = g_pCurInstance->m_pComponentManager->m_components[2][1].m_pInstance;
+  if ((((((*(char *)&pSVar2->m_pInternalAllocator != '\0') ||
+         (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 1) != '\0')) ||
+        (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 3) != '\0')) ||
+       ((*(char *)((longlong)&pSVar2->m_pInternalAllocator + 4) != '\0' ||
+        (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 5) != '\0')))) ||
       ((g_drawPlannerVolumeIslands ||
-       (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 6) != '\0')))) &&
-     (iVar5 = 0, 0 < (this->m_graphs).m_size)) {
+       (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 6) != '\0')))) &&
+     (iVar4 = 0, 0 < (this->m_graphs).m_size)) {
     do {
-      this_00 = (this->m_graphs).m_data[iVar5];
-      if ((*(char *)&pSVar3->m_pInternalAllocator != '\0') ||
-         (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 1) != '\0')) {
+      this_00 = (this->m_graphs).m_data[iVar4];
+      if ((*(char *)&pSVar2->m_pInternalAllocator != '\0') ||
+         (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 1) != '\0')) {
         VolumeGraph::DrawVolumes(this_00);
       }
-      if (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 3) != '\0') {
+      if (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 3) != '\0') {
         VolumeGraph::DrawPortals(this_00);
       }
-      if (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 4) != '\0') {
+      if (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 4) != '\0') {
         VolumeGraph::DrawConnectivity(this_00);
       }
-      if (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 5) != '\0') {
+      if (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 5) != '\0') {
         VolumeGraph::DrawSimpleConnectivity(this_00);
       }
       if (g_drawPlannerVolumeIslands != false) {
         VolumeGraph::DrawIslands(this_00);
       }
-      if (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 6) != '\0') {
+      if (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 6) != '\0') {
         VolumeGraph::DrawUsageFlags(this_00);
       }
-      if (*(char *)((longlong)&pSVar3->m_pInternalAllocator + 7) != '\0') {
+      if (*(char *)((longlong)&pSVar2->m_pInternalAllocator + 7) != '\0') {
         VolumeGraph::DrawPenalties(this_00);
       }
-      if (*(char *)&pSVar3->m_pMemoryManager != '\0') {
+      if (*(char *)&pSVar2->m_pMemoryManager != '\0') {
         VolumeGraph::DrawClientUserData(this_00);
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (this->m_graphs).m_size);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (this->m_graphs).m_size);
   }
   if ((g_pCurInstance->m_pDebugOptions->m_drawStats != false) && ((this->m_graphs).m_size != 0)) {
     DrawString(" \n");
     DrawString("--- Planner3D Module ---\n");
-    uVar2 = (this->m_graphs).m_size;
-    if (0 < (int)uVar2) {
-      uVar6 = (ulonglong)uVar2;
+    uVar1 = (this->m_graphs).m_size;
+    if (0 < (int)uVar1) {
+      uVar5 = (ulonglong)uVar1;
       do {
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    iVar5 = sprintf(local_108,"num volumes = %d, ");
-    pcVar1 = local_108 + iVar5;
-    iVar5 = sprintf(pcVar1,"num portals = %d, ");
-    iVar4 = sprintf(pcVar1 + iVar5,"num paths = %d, ");
+    iVar4 = sprintf(local_108,"num volumes = %d, ");
+    _Buffer = local_108 + iVar4;
+    iVar4 = sprintf(_Buffer,"num portals = %d, ");
+    iVar3 = sprintf(_Buffer + iVar4,"num paths = %d, ");
     Island3DArray::GetNumIslandsInUse(&this->m_pIslandGraph->m_islandArray);
-    sprintf(pcVar1 + iVar5 + iVar4,"num Islands = %d\n");
+    sprintf(_Buffer + iVar4 + iVar3,"num Islands = %d\n");
     DrawString("%s\n");
   }
   return;
@@ -6272,7 +6275,8 @@ void __thiscall bfx::Planner3D::Validate(Planner3D *this)
 // 142AAD920  TransferRayCastDataToResults  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1633)
 
 void __cdecl
-bfx::TransferRayCastDataToResults(Space *param_1,RayCast3DResults *param_2,Probe3DResults *param_3)
+bfx::TransferRayCastDataToResults
+          (Space *pSpace,RayCast3DResults *internalResults,Probe3DResults *clientResults)
 
 {
   float fVar1;
@@ -6280,20 +6284,20 @@ bfx::TransferRayCastDataToResults(Space *param_1,RayCast3DResults *param_2,Probe
   Vec3 *pVVar3;
   Vec3 local_18;
   
-  pVVar3 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_18,&param_2->m_endPos);
+  pVVar3 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_18,&internalResults->m_endPos);
   local_18.m_z = pVVar3->m_z;
   auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar3->m_x),ZEXT416((uint)pVVar3->m_y));
-  (param_3->m_endPos).m_x = (float)(int)auVar2._0_8_;
-  (param_3->m_endPos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-  (param_3->m_endPos).m_z = local_18.m_z;
-  pVVar3 = Matrix::Rot(&param_1->m_matSpaceToWorld,&local_18,&param_2->m_endNorm);
+  (clientResults->m_endPos).m_x = (float)(int)auVar2._0_8_;
+  (clientResults->m_endPos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
+  (clientResults->m_endPos).m_z = local_18.m_z;
+  pVVar3 = Matrix::Rot(&pSpace->m_matSpaceToWorld,&local_18,&internalResults->m_endNorm);
   fVar1 = pVVar3->m_z;
   auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar3->m_x),ZEXT416((uint)pVVar3->m_y));
-  (param_3->m_endNorm).m_x = (float)(int)auVar2._0_8_;
-  (param_3->m_endNorm).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-  (param_3->m_endNorm).m_z = fVar1;
-  param_3->m_collided = param_2->m_collided;
-  param_3->m_distTravelled = param_2->m_distTravelled;
+  (clientResults->m_endNorm).m_x = (float)(int)auVar2._0_8_;
+  (clientResults->m_endNorm).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
+  (clientResults->m_endNorm).m_z = fVar1;
+  clientResults->m_collided = internalResults->m_collided;
+  clientResults->m_distTravelled = internalResults->m_distTravelled;
   return;
 }
 
@@ -6301,8 +6305,8 @@ bfx::TransferRayCastDataToResults(Space *param_1,RayCast3DResults *param_2,Probe
 // 142AABCA0  NavProbe3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1643)
 
 void __cdecl
-bfx::NavProbe3D(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,float param_4,
-               Path3DSpec *param_5,Probe3DResults *param_6)
+bfx::NavProbe3D(SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *dir,float dist,
+               Path3DSpec *pathSpec,Probe3DResults *clientResults)
 
 {
   float fVar1;
@@ -6316,41 +6320,41 @@ bfx::NavProbe3D(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,float par
   Vec3 local_54;
   RayCast3DResults local_48;
   
-  pSVar3 = GetSpace(param_1);
+  pSVar3 = GetSpace(spaceHandle);
   if (pSVar3 == (Space *)0x0) {
-    fVar1 = param_2->m_y;
-    (param_6->m_endPos).m_x = param_2->m_x;
-    (param_6->m_endPos).m_y = fVar1;
-    (param_6->m_endPos).m_z = param_2->m_z;
-    param_6->m_collided = false;
+    fVar1 = startPos->m_y;
+    (clientResults->m_endPos).m_x = startPos->m_x;
+    (clientResults->m_endPos).m_y = fVar1;
+    (clientResults->m_endPos).m_z = startPos->m_z;
+    clientResults->m_collided = false;
   }
   else {
-    LogNavProbe3D(param_1,param_2,param_3,param_4,param_5);
-    local_78.m_x = param_3->m_x;
-    local_78.m_y = param_3->m_y;
+    LogNavProbe3D(spaceHandle,startPos,dir,dist,pathSpec);
+    local_78.m_x = dir->m_x;
+    local_78.m_y = dir->m_y;
     local_48.m_collided = false;
-    local_78.m_z = param_3->m_z;
+    local_78.m_z = dir->m_z;
     this = (Planner3D *)(pSVar3->m_components).m_data[2];
     Matrix::Rot(&pSVar3->m_matWorldToSpace,&local_60,&local_78);
-    local_6c.m_x = param_2->m_x;
-    local_6c.m_y = param_2->m_y;
-    local_6c.m_z = param_2->m_z;
+    local_6c.m_x = startPos->m_x;
+    local_6c.m_y = startPos->m_y;
+    local_6c.m_z = startPos->m_z;
     Matrix::operator*(&pSVar3->m_matWorldToSpace,&local_54,&local_6c);
-    Planner3D::Probe(this,&local_54,&local_60,param_4,param_5,&local_48);
+    Planner3D::Probe(this,&local_54,&local_60,dist,pathSpec,&local_48);
     pVVar4 = Matrix::operator*(&pSVar3->m_matSpaceToWorld,&local_54,&local_48.m_endPos);
     local_54.m_z = pVVar4->m_z;
     auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar4->m_x),ZEXT416((uint)pVVar4->m_y));
-    (param_6->m_endPos).m_x = (float)(int)auVar2._0_8_;
-    (param_6->m_endPos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-    (param_6->m_endPos).m_z = local_54.m_z;
+    (clientResults->m_endPos).m_x = (float)(int)auVar2._0_8_;
+    (clientResults->m_endPos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
+    (clientResults->m_endPos).m_z = local_54.m_z;
     pVVar4 = Matrix::Rot(&pSVar3->m_matSpaceToWorld,&local_54,&local_48.m_endNorm);
     fVar1 = pVVar4->m_z;
     auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar4->m_x),ZEXT416((uint)pVVar4->m_y));
-    (param_6->m_endNorm).m_x = (float)(int)auVar2._0_8_;
-    (param_6->m_endNorm).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-    (param_6->m_endNorm).m_z = fVar1;
-    param_6->m_collided = local_48.m_collided;
-    param_6->m_distTravelled = local_48.m_distTravelled;
+    (clientResults->m_endNorm).m_x = (float)(int)auVar2._0_8_;
+    (clientResults->m_endNorm).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
+    (clientResults->m_endNorm).m_z = fVar1;
+    clientResults->m_collided = local_48.m_collided;
+    clientResults->m_distTravelled = local_48.m_distTravelled;
   }
   return;
 }
@@ -6360,17 +6364,17 @@ bfx::NavProbe3D(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,float par
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
 void __cdecl
-bfx::NavProbe3D(Vector3 *param_1,Vector3 *param_2,float param_3,Path3DSpec *param_4,
-               Probe3DResults *param_5)
+bfx::NavProbe3D(Vector3 *startPos,Vector3 *dir,float dist,Path3DSpec *pathSpec,
+               Probe3DResults *results)
 
 {
   float fVar1;
   Planner3D *this;
   undefined1 auVar2 [16];
   bool bVar3;
-  SpaceHandle *pSVar4;
-  Space *pSVar5;
-  Vec3 *pVVar6;
+  SpaceHandle *spaceHandle;
+  Space *pSVar4;
+  Vec3 *pVVar5;
   Vec3 local_78;
   Vec3 local_6c;
   Vec3 local_60;
@@ -6382,42 +6386,42 @@ bfx::NavProbe3D(Vector3 *param_1,Vector3 *param_2,float param_3,Path3DSpec *para
     InternalWarning("NavProbe3D called on the default space after the default space was disabled\n")
     ;
   }
-  pSVar4 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  pSVar5 = GetSpace(pSVar4);
-  if (pSVar5 == (Space *)0x0) {
-    fVar1 = param_1->m_y;
-    (param_5->m_endPos).m_x = param_1->m_x;
-    (param_5->m_endPos).m_y = fVar1;
-    (param_5->m_endPos).m_z = param_1->m_z;
-    param_5->m_collided = false;
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  pSVar4 = GetSpace(spaceHandle);
+  if (pSVar4 == (Space *)0x0) {
+    fVar1 = startPos->m_y;
+    (results->m_endPos).m_x = startPos->m_x;
+    (results->m_endPos).m_y = fVar1;
+    (results->m_endPos).m_z = startPos->m_z;
+    results->m_collided = false;
   }
   else {
-    LogNavProbe3D(pSVar4,param_1,param_2,param_3,param_4);
-    local_78.m_x = param_2->m_x;
-    local_78.m_y = param_2->m_y;
+    LogNavProbe3D(spaceHandle,startPos,dir,dist,pathSpec);
+    local_78.m_x = dir->m_x;
+    local_78.m_y = dir->m_y;
     local_48.m_collided = false;
-    local_78.m_z = param_2->m_z;
-    this = (Planner3D *)(pSVar5->m_components).m_data[2];
-    Matrix::Rot(&pSVar5->m_matWorldToSpace,&local_60,&local_78);
-    local_6c.m_x = param_1->m_x;
-    local_6c.m_y = param_1->m_y;
-    local_6c.m_z = param_1->m_z;
-    Matrix::operator*(&pSVar5->m_matWorldToSpace,&local_54,&local_6c);
-    Planner3D::Probe(this,&local_54,&local_60,param_3,param_4,&local_48);
-    pVVar6 = Matrix::operator*(&pSVar5->m_matSpaceToWorld,&local_54,&local_48.m_endPos);
-    local_54.m_z = pVVar6->m_z;
-    auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar6->m_x),ZEXT416((uint)pVVar6->m_y));
-    (param_5->m_endPos).m_x = (float)(int)auVar2._0_8_;
-    (param_5->m_endPos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-    (param_5->m_endPos).m_z = local_54.m_z;
-    pVVar6 = Matrix::Rot(&pSVar5->m_matSpaceToWorld,&local_54,&local_48.m_endNorm);
-    fVar1 = pVVar6->m_z;
-    auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar6->m_x),ZEXT416((uint)pVVar6->m_y));
-    (param_5->m_endNorm).m_x = (float)(int)auVar2._0_8_;
-    (param_5->m_endNorm).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-    (param_5->m_endNorm).m_z = fVar1;
-    param_5->m_collided = local_48.m_collided;
-    param_5->m_distTravelled = local_48.m_distTravelled;
+    local_78.m_z = dir->m_z;
+    this = (Planner3D *)(pSVar4->m_components).m_data[2];
+    Matrix::Rot(&pSVar4->m_matWorldToSpace,&local_60,&local_78);
+    local_6c.m_x = startPos->m_x;
+    local_6c.m_y = startPos->m_y;
+    local_6c.m_z = startPos->m_z;
+    Matrix::operator*(&pSVar4->m_matWorldToSpace,&local_54,&local_6c);
+    Planner3D::Probe(this,&local_54,&local_60,dist,pathSpec,&local_48);
+    pVVar5 = Matrix::operator*(&pSVar4->m_matSpaceToWorld,&local_54,&local_48.m_endPos);
+    local_54.m_z = pVVar5->m_z;
+    auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar5->m_x),ZEXT416((uint)pVVar5->m_y));
+    (results->m_endPos).m_x = (float)(int)auVar2._0_8_;
+    (results->m_endPos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
+    (results->m_endPos).m_z = local_54.m_z;
+    pVVar5 = Matrix::Rot(&pSVar4->m_matSpaceToWorld,&local_54,&local_48.m_endNorm);
+    fVar1 = pVVar5->m_z;
+    auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar5->m_x),ZEXT416((uint)pVVar5->m_y));
+    (results->m_endNorm).m_x = (float)(int)auVar2._0_8_;
+    (results->m_endNorm).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
+    (results->m_endNorm).m_z = fVar1;
+    results->m_collided = local_48.m_collided;
+    results->m_distTravelled = local_48.m_distTravelled;
   }
   return;
 }
@@ -6453,7 +6457,7 @@ void __cdecl bfx::_dynamic_initializer_for__closestVolumeTimer__(void)
 // ptradd PTRSUB 1564a4080 88 1
 
 VolumeHandle __cdecl
-bfx::GetClosestVolume(SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
+bfx::GetClosestVolume(SpaceHandle *spaceHandle,Vector3 *pos,Path3DSpec *pathSpec)
 
 {
   Planner3D *this;
@@ -6473,17 +6477,17 @@ bfx::GetClosestVolume(SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
     (pFVar4->m_timer).m_accumTicks = 0;
     Timer::Start(&pFVar4->m_timer);
   }
-  pSVar2 = GetSpace((SpaceHandle *)param_2);
+  pSVar2 = GetSpace((SpaceHandle *)pos);
   if (pSVar2 == (Space *)0x0) {
-    if (param_1 != (SpaceHandle *)0x0) {
-      param_1->m_pProxy = (void *)0x0;
+    if (spaceHandle != (SpaceHandle *)0x0) {
+      spaceHandle->m_pProxy = (void *)0x0;
     }
   }
   else {
-    LogGetClosestVolume((SpaceHandle *)param_2,(Vector3 *)param_3,in_R9);
-    local_78.m_x = (float)param_3->m_volumeUsageFlags;
-    local_78.m_y = (float)param_3->m_applyPenaltyFlags;
-    local_78.m_z = param_3->m_maxSearchDist;
+    LogGetClosestVolume((SpaceHandle *)pos,(Vector3 *)pathSpec,in_R9);
+    local_78.m_x = (float)pathSpec->m_volumeUsageFlags;
+    local_78.m_y = (float)pathSpec->m_applyPenaltyFlags;
+    local_78.m_z = pathSpec->m_maxSearchDist;
     this = (Planner3D *)(pSVar2->m_components).m_data[2];
     Matrix::operator*(&pSVar2->m_matWorldToSpace,&local_6c,&local_78);
     local_58.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
@@ -6499,7 +6503,7 @@ bfx::GetClosestVolume(SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
               (this,&local_6c,&local_58);
     Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
               (&local_58.m_closestVolumes.m_data);
-    CreateVolumeHandle((Volume *)param_1);
+    CreateVolumeHandle((Volume *)spaceHandle);
   }
   if (pFVar4 != (FTimer *)0x0) {
     Timer::Stop(&pFVar4->m_timer);
@@ -6512,18 +6516,18 @@ bfx::GetClosestVolume(SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
     }
     pFVar4->m_maxCallTime = uVar3;
   }
-  return (VolumeHandle)param_1;
+  return (VolumeHandle)spaceHandle;
 }
 
 
 // 142AAA3D0  GetClosestVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1688)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-VolumeHandle __cdecl bfx::GetClosestVolume(Vector3 *param_1,Path3DSpec *param_2)
+VolumeHandle __cdecl bfx::GetClosestVolume(Vector3 *pos,Path3DSpec *pathSpec)
 
 {
   bool bVar1;
-  Vector3 *pVVar2;
+  Vector3 *pos_00;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
@@ -6531,9 +6535,9 @@ VolumeHandle __cdecl bfx::GetClosestVolume(Vector3 *param_1,Path3DSpec *param_2)
                    "GetClosestVolume called on the default space after the default space was disabled\n"
                    );
   }
-  pVVar2 = (Vector3 *)SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  GetClosestVolume((SpaceHandle *)param_1,pVVar2,param_2);
-  return (VolumeHandle)param_1;
+  pos_00 = (Vector3 *)SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  GetClosestVolume((SpaceHandle *)pos,pos_00,pathSpec);
+  return (VolumeHandle)pos;
 }
 
 
@@ -6562,7 +6566,7 @@ bfx::Handle<bfx::Volume>::Handle<bfx::Volume>(Handle<bfx::Volume> *this)
 // 142AA9C40  GetClosestReachableVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1697)
 
 VolumeHandle __cdecl
-bfx::GetClosestReachableVolume(VolumeHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
+bfx::GetClosestReachableVolume(VolumeHandle *startVolume,Vector3 *pos,Path3DSpec *pathSpec)
 
 {
   Planner3D *this;
@@ -6572,30 +6576,30 @@ bfx::GetClosestReachableVolume(VolumeHandle *param_1,Vector3 *param_2,Path3DSpec
   Vec3 local_28;
   Vec3 local_1c;
   
-  LogGetClosestReachableVolume((VolumeHandle *)param_2,(Vector3 *)param_3,in_R9);
+  LogGetClosestReachableVolume((VolumeHandle *)pos,(Vector3 *)pathSpec,in_R9);
   this_00 = (Volume *)0x0;
-  if (*(undefined8 **)param_2 != (undefined8 *)0x0) {
-    this_00 = (Volume *)**(undefined8 **)param_2;
+  if (*(undefined8 **)pos != (undefined8 *)0x0) {
+    this_00 = (Volume *)**(undefined8 **)pos;
   }
   if (this_00 == (Volume *)0x0) {
     InternalWarning(
                    "GetClosestReachableVolume called with invalid starting volume.  No volume returned.\n"
                    );
-    if (param_1 != (VolumeHandle *)0x0) {
-      param_1->m_pProxy = (void *)0x0;
+    if (startVolume != (VolumeHandle *)0x0) {
+      startVolume->m_pProxy = (void *)0x0;
     }
   }
   else {
     pSVar1 = Volume::GetSpace(this_00);
-    local_28.m_x = (float)param_3->m_volumeUsageFlags;
-    local_28.m_y = (float)param_3->m_applyPenaltyFlags;
-    local_28.m_z = param_3->m_maxSearchDist;
+    local_28.m_x = (float)pathSpec->m_volumeUsageFlags;
+    local_28.m_y = (float)pathSpec->m_applyPenaltyFlags;
+    local_28.m_z = pathSpec->m_maxSearchDist;
     this = (Planner3D *)(pSVar1->m_components).m_data[2];
     Matrix::operator*(&pSVar1->m_matWorldToSpace,&local_1c,&local_28);
     Planner3D::GetClosestReachableVolume(this,this_00,&local_1c,in_R9);
-    CreateVolumeHandle((Volume *)param_1);
+    CreateVolumeHandle((Volume *)startVolume);
   }
-  return (VolumeHandle)param_1;
+  return (VolumeHandle)startVolume;
 }
 
 
@@ -6605,18 +6609,18 @@ bfx::GetClosestReachableVolume(VolumeHandle *param_1,Vector3 *param_2,Path3DSpec
 // ptradd PTRSUB 1564a4080 8 1
 
 Handle<bfx::Volume> * __thiscall
-bfx::Handle<bfx::Volume>::Handle<bfx::Volume>(Handle<bfx::Volume> *this,Volume *param_1)
+bfx::Handle<bfx::Volume>::Handle<bfx::Volume>(Handle<bfx::Volume> *this,Volume *pTarget)
 
 {
   uint uVar1;
   MemoryManager *this_00;
   HandleProxy *this_01;
   
-  if (param_1 == (Volume *)0x0) {
+  if (pTarget == (Volume *)0x0) {
     this->m_pProxy = (HandleProxy *)0x0;
     return this;
   }
-  this_01 = (HandleProxy *)param_1->_padding_;
+  this_01 = (HandleProxy *)pTarget->_padding_;
   if (this_01 == (HandleProxy *)0x0) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
@@ -6639,7 +6643,7 @@ bfx::Handle<bfx::Volume>::Handle<bfx::Volume>(Handle<bfx::Volume> *this,Volume *
     else {
       *(uint *)&this_01->m_refCount = *(uint *)&this_01->m_refCount & 0xc0000000;
       this_01->m_pTarget = (HandleTargetBase *)0x0;
-      HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)param_1);
+      HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)pTarget);
     }
   }
   this->m_pProxy = this_01;
@@ -6652,7 +6656,8 @@ bfx::Handle<bfx::Volume>::Handle<bfx::Volume>(Handle<bfx::Volume> *this,Volume *
 // 142AABB80  IsVolumeReachableFromVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1716)
 
 bool __cdecl
-bfx::IsVolumeReachableFromVolume(VolumeHandle *param_1,VolumeHandle *param_2,Path3DSpec *param_3)
+bfx::IsVolumeReachableFromVolume
+          (VolumeHandle *startVolume,VolumeHandle *endVolume,Path3DSpec *pathSpec)
 
 {
   bool bVar1;
@@ -6661,21 +6666,22 @@ bfx::IsVolumeReachableFromVolume(VolumeHandle *param_1,VolumeHandle *param_2,Pat
   Volume *this;
   Volume *this_00;
   
-  LogIsVolumeReachableFromVolume(param_1,param_2,param_3);
+  LogIsVolumeReachableFromVolume(startVolume,endVolume,pathSpec);
   this = (Volume *)0x0;
   this_00 = this;
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    this_00 = *(Volume **)param_1->m_pProxy;
+  if (startVolume->m_pProxy != (undefined8 *)0x0) {
+    this_00 = *(Volume **)startVolume->m_pProxy;
   }
-  if (param_2->m_pProxy != (undefined8 *)0x0) {
-    this = *(Volume **)param_2->m_pProxy;
+  if (endVolume->m_pProxy != (undefined8 *)0x0) {
+    this = *(Volume **)endVolume->m_pProxy;
   }
   if ((this_00 != (Volume *)0x0) && (this != (Volume *)0x0)) {
     pSVar2 = Volume::GetSpace(this_00);
     pSVar3 = Volume::GetSpace(this);
     if ((pSVar2 != (Space *)0x0) && ((pSVar3 != (Space *)0x0 && (pSVar2 == pSVar3)))) {
       bVar1 = Island3DGraph::IsReachable
-                        ((Island3DGraph *)(pSVar2->m_components).m_data[2][5],this_00,this,param_3);
+                        ((Island3DGraph *)(pSVar2->m_components).m_data[2][5],this_00,this,pathSpec)
+      ;
       return bVar1;
     }
   }
@@ -6687,15 +6693,15 @@ bfx::IsVolumeReachableFromVolume(VolumeHandle *param_1,VolumeHandle *param_2,Pat
 
 Handle<bfx::PolylinePath3D> * __thiscall
 bfx::Handle<bfx::PolylinePath3D>::Handle<bfx::PolylinePath3D>
-          (Handle<bfx::PolylinePath3D> *this,HandleProxy *param_1)
+          (Handle<bfx::PolylinePath3D> *this,HandleProxy *pProxy)
 
 {
   uint uVar1;
   
-  this->m_pProxy = param_1;
-  if (param_1 != (HandleProxy *)0x0) {
-    uVar1 = *(uint *)&param_1->m_refCount;
-    *(uint *)&param_1->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+  this->m_pProxy = pProxy;
+  if (pProxy != (HandleProxy *)0x0) {
+    uVar1 = *(uint *)&pProxy->m_refCount;
+    *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   return this;
 }
@@ -6705,13 +6711,13 @@ bfx::Handle<bfx::PolylinePath3D>::Handle<bfx::PolylinePath3D>
 
 Handle<bfx::PolylinePath3D> * __thiscall
 bfx::Handle<bfx::PolylinePath3D>::Handle<bfx::PolylinePath3D>
-          (Handle<bfx::PolylinePath3D> *this,Handle<bfx::PolylinePath3D> *param_1)
+          (Handle<bfx::PolylinePath3D> *this,Handle<bfx::PolylinePath3D> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  pHVar2 = param_1->m_pProxy;
+  pHVar2 = rhs->m_pProxy;
   this->m_pProxy = pHVar2;
   if (pHVar2 != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -6724,14 +6730,13 @@ bfx::Handle<bfx::PolylinePath3D>::Handle<bfx::PolylinePath3D>
 // 142AA50B0  Handle<bfx::Volume>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1727)
 
 Handle<bfx::Volume> * __thiscall
-bfx::Handle<bfx::Volume>::Handle<bfx::Volume>
-          (Handle<bfx::Volume> *this,Handle<bfx::Volume> *param_1)
+bfx::Handle<bfx::Volume>::Handle<bfx::Volume>(Handle<bfx::Volume> *this,Handle<bfx::Volume> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  pHVar2 = param_1->m_pProxy;
+  pHVar2 = rhs->m_pProxy;
   this->m_pProxy = pHVar2;
   if (pHVar2 != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -6748,8 +6753,8 @@ bfx::Handle<bfx::Volume>::Handle<bfx::Volume>
 
 int __cdecl
 bfx::GetClosestVolumes
-          (SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3,float param_4,int param_5,
-          VolumeHandle *param_6)
+          (SpaceHandle *spaceHandle,Vector3 *pos,Path3DSpec *pathSpec,float radius,int maxNumVolumes
+          ,VolumeHandle *volumesOutArray)
 
 {
   Planner3D *this;
@@ -6765,17 +6770,17 @@ bfx::GetClosestVolumes
   ClosestVolumesProcessor<bfx::Path3DSpec> local_68;
   
   auVar4._4_60_ = in_register_000012c4;
-  auVar4._0_4_ = param_4;
+  auVar4._0_4_ = radius;
   auVar4 = ZEXT1664(auVar4._0_16_);
-  pSVar1 = GetSpace(param_1);
+  pSVar1 = GetSpace(spaceHandle);
   if (pSVar1 == (Space *)0x0) {
     iVar2 = 0;
   }
   else {
-    LogGetClosestVolumes(param_1,param_2,param_3,auVar4._0_4_,param_5);
-    local_98.m_x = param_2->m_x;
-    local_98.m_y = param_2->m_y;
-    local_98.m_z = param_2->m_z;
+    LogGetClosestVolumes(spaceHandle,pos,pathSpec,auVar4._0_4_,maxNumVolumes);
+    local_98.m_x = pos->m_x;
+    local_98.m_y = pos->m_y;
+    local_98.m_z = pos->m_z;
     this = (Planner3D *)(pSVar1->m_components).m_data[2];
     local_80.m_flags = 2;
     local_80.m_data = (Volume **)0x0;
@@ -6787,11 +6792,12 @@ bfx::GetClosestVolumes
     local_68.m_closestVolumes.m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
     local_68.m_closestVolumes.m_data.m_size = 0;
     local_68.m_closestVolumes.m_data.m_cap = 0;
-    local_68.m_closestVolumes.m_N = param_5;
+    local_68.m_closestVolumes.m_N = maxNumVolumes;
     local_68.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-    local_68.m_volumeChecker = param_3;
-    if (0 < param_5) {
-      Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_68.m_closestVolumes.m_data,param_5);
+    local_68.m_volumeChecker = pathSpec;
+    if (0 < maxNumVolumes) {
+      Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
+                (&local_68.m_closestVolumes.m_data,maxNumVolumes);
       auVar3 = auVar4._0_16_;
     }
     auVar3 = vminss_avx(auVar3,ZEXT416(0x5effffff));
@@ -6802,7 +6808,7 @@ bfx::GetClosestVolumes
     SmallestN<bfx::Volume_*>::GetData(&local_68.m_closestVolumes,&local_80);
     Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
               (&local_68.m_closestVolumes.m_data);
-    SetVolumeHandles(&local_80,param_6);
+    SetVolumeHandles(&local_80,volumesOutArray);
     iVar2 = local_80.m_size;
     if ((local_80.m_data != (Volume **)0x0) && ((local_80.m_flags >> 8 & 1) == 0)) {
       this_00 = g_pCurInstance->m_pMemoryManager;
@@ -6875,17 +6881,17 @@ void __thiscall bfx::Handle<bfx::Volume>::~Handle<bfx::Volume>(Handle<bfx::Volum
 
 Handle<bfx::PolylinePath3D> * __thiscall
 bfx::Handle<bfx::PolylinePath3D>::operator=
-          (Handle<bfx::PolylinePath3D> *this,Handle<bfx::PolylinePath3D> *param_1)
+          (Handle<bfx::PolylinePath3D> *this,Handle<bfx::PolylinePath3D> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pHVar2 = param_1->m_pProxy;
+    pHVar2 = rhs->m_pProxy;
     this->m_pProxy = pHVar2;
     if (pHVar2 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -6899,17 +6905,17 @@ bfx::Handle<bfx::PolylinePath3D>::operator=
 // 142AA6180  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1757)
 
 Handle<bfx::Volume> * __thiscall
-bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Handle<bfx::Volume> *param_1)
+bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Handle<bfx::Volume> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pHVar2 = param_1->m_pProxy;
+    pHVar2 = rhs->m_pProxy;
     this->m_pProxy = pHVar2;
     if (pHVar2 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -6927,66 +6933,68 @@ bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Handle<bfx::Volume
 
 int __cdecl
 bfx::GetClosestVolumes
-          (Vector3 *param_1,Path3DSpec *param_2,float param_3,int param_4,VolumeHandle *param_5)
+          (Vector3 *pos,Path3DSpec *pathSpec,float radius,int maxNumVolumes,
+          VolumeHandle *volumesOutArray)
 
 {
   Planner3D *this;
   MemoryManager *this_00;
   bool bVar1;
-  SpaceHandle *pSVar2;
-  Space *pSVar3;
+  SpaceHandle *spaceHandle;
+  Space *pSVar2;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar4 [16];
-  undefined1 auVar5 [64];
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [64];
   Vec3 local_98;
   Vec3 local_8c;
   Array<bfx::Volume_*> local_80;
   ClosestVolumesProcessor<bfx::Path3DSpec> local_68;
   
-  auVar5 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
+  auVar4 = ZEXT1664(CONCAT124(in_register_00001284,radius));
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
     InternalWarning(
                    "GetClosestVolumes called on the default space after the default space was disabled\n"
                    );
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  pSVar3 = GetSpace(pSVar2);
-  if (pSVar3 == (Space *)0x0) {
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  pSVar2 = GetSpace(spaceHandle);
+  if (pSVar2 == (Space *)0x0) {
     local_80.m_size = 0;
   }
   else {
-    LogGetClosestVolumes(pSVar2,param_1,param_2,auVar5._0_4_,param_4);
-    local_98.m_x = param_1->m_x;
-    local_98.m_y = param_1->m_y;
-    local_98.m_z = param_1->m_z;
-    this = (Planner3D *)(pSVar3->m_components).m_data[2];
+    LogGetClosestVolumes(spaceHandle,pos,pathSpec,auVar4._0_4_,maxNumVolumes);
+    local_98.m_x = pos->m_x;
+    local_98.m_y = pos->m_y;
+    local_98.m_z = pos->m_z;
+    this = (Planner3D *)(pSVar2->m_components).m_data[2];
     local_80.m_flags = 2;
     local_80.m_data = (Volume **)0x0;
     local_80.m_size = 0;
     local_80.m_cap = 0;
-    Matrix::operator*(&pSVar3->m_matWorldToSpace,&local_8c,&local_98);
-    auVar4 = auVar5._0_16_;
+    Matrix::operator*(&pSVar2->m_matWorldToSpace,&local_8c,&local_98);
+    auVar3 = auVar4._0_16_;
     local_68.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     local_68.m_closestVolumes.m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
     local_68.m_closestVolumes.m_data.m_size = 0;
     local_68.m_closestVolumes.m_data.m_cap = 0;
     local_68.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-    local_68.m_volumeChecker = param_2;
-    local_68.m_closestVolumes.m_N = param_4;
-    if (0 < param_4) {
-      Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_68.m_closestVolumes.m_data,param_4);
-      auVar4 = auVar5._0_16_;
+    local_68.m_volumeChecker = pathSpec;
+    local_68.m_closestVolumes.m_N = maxNumVolumes;
+    if (0 < maxNumVolumes) {
+      Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
+                (&local_68.m_closestVolumes.m_data,maxNumVolumes);
+      auVar3 = auVar4._0_16_;
     }
-    auVar4 = vminss_avx(auVar4,ZEXT416(0x5effffff));
+    auVar3 = vminss_avx(auVar3,ZEXT416(0x5effffff));
     local_68.m_pVolumeGraph = (VolumeGraph *)0x0;
-    local_68.m_considerationDist = auVar4._0_4_;
+    local_68.m_considerationDist = auVar3._0_4_;
     Planner3D::GetClosestMatchingVolumes<bfx::ClosestVolumesProcessor<bfx::Path3DSpec>_>
               (this,&local_8c,&local_68);
     SmallestN<bfx::Volume_*>::GetData(&local_68.m_closestVolumes,&local_80);
     Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
               (&local_68.m_closestVolumes.m_data);
-    SetVolumeHandles(&local_80,param_5);
+    SetVolumeHandles(&local_80,volumesOutArray);
     if ((local_80.m_data != (Volume **)0x0) && ((local_80.m_flags >> 8 & 1) == 0)) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
@@ -7008,8 +7016,8 @@ bfx::GetClosestVolumes
 
 int __cdecl
 bfx::GetClosestReachableVolumes
-          (VolumeHandle *param_1,Vector3 *param_2,Path3DSpec *param_3,float param_4,int param_5,
-          VolumeHandle *param_6)
+          (VolumeHandle *startVolume,Vector3 *pos,Path3DSpec *pathSpec,float radius,
+          int maxNumVolumes,VolumeHandle *volumesOutArray)
 
 {
   Planner3D *this;
@@ -7027,11 +7035,11 @@ bfx::GetClosestReachableVolumes
   Vec3 local_98;
   VRT local_88;
   
-  auVar4 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  LogGetClosestReachableVolumes(param_1,param_2,param_3,param_4,param_5);
+  auVar4 = ZEXT1664(CONCAT124(in_register_000012c4,radius));
+  LogGetClosestReachableVolumes(startVolume,pos,pathSpec,radius,maxNumVolumes);
   this_02 = (Volume *)0x0;
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    this_02 = *(Volume **)param_1->m_pProxy;
+  if (startVolume->m_pProxy != (undefined8 *)0x0) {
+    this_02 = *(Volume **)startVolume->m_pProxy;
   }
   iVar2 = 0;
   if (this_02 == (Volume *)0x0) {
@@ -7041,9 +7049,9 @@ bfx::GetClosestReachableVolumes
   }
   else {
     pSVar1 = Volume::GetSpace(this_02);
-    local_f0[0].m_x = param_2->m_x;
-    local_f0[0].m_y = param_2->m_y;
-    local_f0[0].m_z = param_2->m_z;
+    local_f0[0].m_x = pos->m_x;
+    local_f0[0].m_y = pos->m_y;
+    local_f0[0].m_z = pos->m_z;
     local_108.m_data = (Volume **)0x0;
     this = (Planner3D *)(pSVar1->m_components).m_data[2];
     local_108.m_size = 0;
@@ -7052,17 +7060,18 @@ bfx::GetClosestReachableVolumes
     Matrix::operator*(&pSVar1->m_matWorldToSpace,&local_98,local_f0);
     this_00 = this->m_pIslandGraph;
     VRT::VRT(&local_88,(this_00->m_islandArray).m_islands.m_size);
-    Island3DGraph::BuildVRT(this_00,this_02,param_3,&local_88);
+    Island3DGraph::BuildVRT(this_00,this_02,pathSpec,&local_88);
     auVar3 = auVar4._0_16_;
     local_d8.m_closestVolumes.m_data.m_data = (MetricOb<bfx::Volume_*> *)0x0;
     local_d8.m_volumeChecker = &local_88;
     local_d8.m_closestVolumes.m_data.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     local_d8.m_closestVolumes.m_data.m_size = 0;
     local_d8.m_closestVolumes.m_data.m_cap = 0;
-    local_d8.m_closestVolumes.m_N = param_5;
+    local_d8.m_closestVolumes.m_N = maxNumVolumes;
     local_d8.m_closestVolumes.m_pLargest = (MetricOb<bfx::Volume_*> *)0x0;
-    if (0 < param_5) {
-      Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap(&local_d8.m_closestVolumes.m_data,param_5);
+    if (0 < maxNumVolumes) {
+      Array<bfx::MetricOb<bfx::Volume_*>_>::expand_cap
+                (&local_d8.m_closestVolumes.m_data,maxNumVolumes);
       auVar3 = auVar4._0_16_;
     }
     auVar3 = vminss_avx(auVar3,ZEXT416(0x5effffff));
@@ -7074,7 +7083,7 @@ bfx::GetClosestReachableVolumes
     Array<bfx::MetricOb<bfx::Volume_*>_>::~Array<bfx::MetricOb<bfx::Volume_*>_>
               (&local_d8.m_closestVolumes.m_data);
     VRT::~VRT(&local_88);
-    SetVolumeHandles(&local_108,param_6);
+    SetVolumeHandles(&local_108,volumesOutArray);
     iVar2 = local_108.m_size;
     if ((local_108.m_data != (Volume **)0x0) && ((local_108.m_flags >> 8 & 1) == 0)) {
       this_01 = g_pCurInstance->m_pMemoryManager;
@@ -7096,7 +7105,7 @@ bfx::GetClosestReachableVolumes
 // ptradd PTRSUB 1564a4080 8 1
 
 Handle<bfx::Volume> * __thiscall
-bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Volume *param_1)
+bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Volume *pTarget)
 
 {
   uint uVar1;
@@ -7105,16 +7114,16 @@ bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Volume *param_1)
   
   pHVar2 = this->m_pProxy;
   if (pHVar2 != (HandleProxy *)0x0) {
-    if ((Volume *)pHVar2->m_pTarget == param_1) {
+    if ((Volume *)pHVar2->m_pTarget == pTarget) {
       return this;
     }
     HandleProxy::DisconnectFromHandle(pHVar2);
   }
-  if (param_1 == (Volume *)0x0) {
+  if (pTarget == (Volume *)0x0) {
     this->m_pProxy = (HandleProxy *)0x0;
     return this;
   }
-  pHVar2 = (HandleProxy *)param_1->_padding_;
+  pHVar2 = (HandleProxy *)pTarget->_padding_;
   if (pHVar2 == (HandleProxy *)0x0) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
@@ -7136,7 +7145,7 @@ bfx::Handle<bfx::Volume>::operator=(Handle<bfx::Volume> *this,Volume *param_1)
     else {
       *(uint *)&pHVar2->m_refCount = *(uint *)&pHVar2->m_refCount & 0xc0000000;
       pHVar2->m_pTarget = (HandleTargetBase *)0x0;
-      HandleProxy::ConnectToTarget(pHVar2,(HandleTargetBase *)param_1);
+      HandleProxy::ConnectToTarget(pHVar2,(HandleTargetBase *)pTarget);
     }
   }
   this->m_pProxy = pHVar2;
@@ -7171,36 +7180,35 @@ bool __cdecl bfx::AnyVolumesLoaded(void)
 // 142AA6F80  AddVolumeResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1808)
 
 bool __cdecl
-bfx::AddVolumeResource(Space *param_1,uint param_2,BinaryImageIn *param_3,ResourceOffset *param_4)
+bfx::AddVolumeResource(Space *pSpace,uint __formal,BinaryImageIn *image,ResourceOffset *offset)
 
 {
   bool bVar1;
   
-  bVar1 = Planner3D::AddVolumeResource
-                    ((Planner3D *)(param_1->m_components).m_data[2],param_3,param_4);
+  bVar1 = Planner3D::AddVolumeResource((Planner3D *)(pSpace->m_components).m_data[2],image,offset);
   return bVar1;
 }
 
 
 // 142AAD550  RemoveVolumeResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1816)
 
-void __cdecl bfx::RemoveVolumeResource(Space *param_1,uint param_2,BinaryImageIn *param_3)
+void __cdecl bfx::RemoveVolumeResource(Space *pSpace,uint __formal,BinaryImageIn *image)
 
 {
-  Planner3D::RemoveVolumeResource((Planner3D *)(param_1->m_components).m_data[2],param_3);
+  Planner3D::RemoveVolumeResource((Planner3D *)(pSpace->m_components).m_data[2],image);
   return;
 }
 
 
 // 142AABC50  IsVolumeResourceUpToDate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1824)
 
-bool __cdecl bfx::IsVolumeResourceUpToDate(bool param_1,char *param_2)
+bool __cdecl bfx::IsVolumeResourceUpToDate(bool isEndianSwapRequired,char *pBinaryImage)
 
 {
   undefined8 local_res10;
   
-  local_res10 = *(undefined8 *)param_2;
-  if (param_1) {
+  local_res10 = *(undefined8 *)pBinaryImage;
+  if (isEndianSwapRequired) {
     EndianSwapLong((uint *)&local_res10);
     EndianSwapLong((uint *)((longlong)&local_res10 + 4));
   }
@@ -7210,10 +7218,10 @@ bool __cdecl bfx::IsVolumeResourceUpToDate(bool param_1,char *param_2)
 
 // 142AAB2C0  GetPlanner3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1837)
 
-Planner3D * __cdecl bfx::GetPlanner3D(Space *param_1)
+Planner3D * __cdecl bfx::GetPlanner3D(Space *pSpace)
 
 {
-  return (Planner3D *)(param_1->m_components).m_data[2];
+  return (Planner3D *)(pSpace->m_components).m_data[2];
 }
 
 
@@ -7221,13 +7229,13 @@ Planner3D * __cdecl bfx::GetPlanner3D(Space *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::GetGlobalDebugFlag(Planner3DDebugFlag param_1)
+bool __cdecl bfx::GetGlobalDebugFlag(Planner3DDebugFlag flag)
 
 {
   InstanceComponent *pIVar1;
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[2];
-  switch(param_1) {
+  switch(flag) {
   case BFX_DRAW_PLANNER3D_VOLUMES:
     return (bool)*(undefined1 *)&(pIVar1[1].m_pInstance)->m_pInternalAllocator;
   case BFX_DRAW_PLANNER3D_SOLID_VOLUMES:
@@ -7258,42 +7266,42 @@ bool __cdecl bfx::GetGlobalDebugFlag(Planner3DDebugFlag param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::SetGlobalDebugFlag(Planner3DDebugFlag param_1,bool param_2)
+void __cdecl bfx::SetGlobalDebugFlag(Planner3DDebugFlag flag,bool enable)
 
 {
   InstanceComponent *pIVar1;
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[2];
-  switch(param_1) {
+  switch(flag) {
   case BFX_DRAW_PLANNER3D_VOLUMES:
-    *(bool *)&(pIVar1[1].m_pInstance)->m_pInternalAllocator = param_2;
+    *(bool *)&(pIVar1[1].m_pInstance)->m_pInternalAllocator = enable;
     return;
   case BFX_DRAW_PLANNER3D_SOLID_VOLUMES:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 1) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 1) = enable;
     return;
   case BFX_DRAW_PLANNER3D_COLORIZE_VOLUMES:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 2) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 2) = enable;
     return;
   case BFX_DRAW_PLANNER3D_PORTALS:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 3) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 3) = enable;
     return;
   case BFX_DRAW_PLANNER3D_VOLUME_CONNECTIVITY:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 4) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 4) = enable;
     return;
   case BFX_DRAW_PLANNER3D_VOLUME_SIMPLE_CONNECTIVITY:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 5) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 5) = enable;
     return;
   case BFX_DRAW_PLANNER3D_VOLUME_USAGE_FLAGS:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 6) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 6) = enable;
     return;
   case BFX_DRAW_PLANNER3D_VOLUME_PENALTIES:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 7) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pInternalAllocator + 7) = enable;
     return;
   case BFX_DRAW_PLANNER3D_VOLUME_USER_DATA:
-    *(bool *)&(pIVar1[1].m_pInstance)->m_pMemoryManager = param_2;
+    *(bool *)&(pIVar1[1].m_pInstance)->m_pMemoryManager = enable;
     return;
   case BFX_DRAW_PLANNER3D_RECENT_3D_PATHS:
-    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pMemoryManager + 1) = param_2;
+    *(bool *)((longlong)&(pIVar1[1].m_pInstance)->m_pMemoryManager + 1) = enable;
   }
   return;
 }
@@ -7316,12 +7324,12 @@ uint __cdecl bfx::GetVolumeUsageFlagsDrawMask(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::SetVolumeUsageFlagsDrawMask(uint param_1)
+void __cdecl bfx::SetVolumeUsageFlagsDrawMask(uint mask)
 
 {
   *(uint *)((longlong)
             &(g_pCurInstance->m_pComponentManager->m_components[2][1].m_pInstance)->m_pMemoryManager
-           + 4) = param_1;
+           + 4) = mask;
   return;
 }
 
@@ -7330,24 +7338,24 @@ void __cdecl bfx::SetVolumeUsageFlagsDrawMask(uint param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::SetPath3DQualityLevel(Path3DQualityLevel param_1)
+void __cdecl bfx::SetPath3DQualityLevel(Path3DQualityLevel qualityLevel)
 
 {
   InstanceComponent *pIVar1;
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[2];
-  LogSetPath3DQualityLevel(param_1);
-  *(Path3DQualityLevel *)&pIVar1[5]._padding_ = param_1;
+  LogSetPath3DQualityLevel(qualityLevel);
+  *(Path3DQualityLevel *)&pIVar1[5]._padding_ = qualityLevel;
   return;
 }
 
 
 // 142AAAA50  GetFlagName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1915)
 
-char * __cdecl bfx::GetFlagName(Planner3DDebugFlag param_1)
+char * __cdecl bfx::GetFlagName(Planner3DDebugFlag flag)
 
 {
-  switch(param_1) {
+  switch(flag) {
   case BFX_DRAW_PLANNER3D_VOLUMES:
     return "planner_volumes";
   case BFX_DRAW_PLANNER3D_SOLID_VOLUMES:
@@ -7383,7 +7391,7 @@ char * __cdecl bfx::GetFlagName(Planner3DDebugFlag param_1)
 // ptradd PTRSUB 1564a4080 8 1
 
 Planner3DInstance * __thiscall
-bfx::Planner3DInstance::Planner3DInstance(Planner3DInstance *this,SystemInstance *param_1)
+bfx::Planner3DInstance::Planner3DInstance(Planner3DInstance *this,SystemInstance *pInstance)
 
 {
   MemoryManager *pMVar1;
@@ -7393,7 +7401,7 @@ bfx::Planner3DInstance::Planner3DInstance(Planner3DInstance *this,SystemInstance
   Planner3DDebugOptions *pPVar5;
   
   pPVar4 = (Pool *)0x0;
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)pInstance;
   this->m_pDebugOptions = (Planner3DDebugOptions *)0x0;
   this->_padding_ = (longlong)vftable;
   this->m_nextPath3DID = 0;
@@ -7573,7 +7581,7 @@ void __thiscall bfx::Planner3DInstance::Draw(Planner3DInstance *this)
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Planner3DInstance::CreateComponentForSpace(Planner3DInstance *this,Space *param_1)
+bfx::Planner3DInstance::CreateComponentForSpace(Planner3DInstance *this,Space *pSpace)
 
 {
   MemoryManager *pMVar1;
@@ -7593,14 +7601,14 @@ bfx::Planner3DInstance::CreateComponentForSpace(Planner3DInstance *this,Space *p
   if (pSVar3 == (SpaceComponent *)0x0) {
     if (pMVar1->m_pOutOfMemCB != (_func___cdecl_void *)0x0) {
       (*pMVar1->m_pOutOfMemCB)();
-      (param_1->m_components).m_data[2] = (SpaceComponent *)0x0;
+      (pSpace->m_components).m_data[2] = (SpaceComponent *)0x0;
       return;
     }
     OutOfMemoryCrash();
-    (param_1->m_components).m_data[2] = (SpaceComponent *)0x0;
+    (pSpace->m_components).m_data[2] = (SpaceComponent *)0x0;
     return;
   }
-  pSVar3[1] = (SpaceComponent)param_1;
+  pSVar3[1] = (SpaceComponent)pSpace;
   *pSVar3 = (SpaceComponent)Planner3D::vftable;
   bVar2 = MEM_BFXPLANNER3D;
   SVar4 = (SpaceComponent)0x0;
@@ -7630,7 +7638,7 @@ bfx::Planner3DInstance::CreateComponentForSpace(Planner3DInstance *this,Space *p
     SVar4 = (SpaceComponent)Island3DGraph::Island3DGraph(this_00);
   }
   pSVar3[5] = SVar4;
-  (param_1->m_components).m_data[2] = pSVar3;
+  (pSpace->m_components).m_data[2] = pSVar3;
   return;
 }
 
@@ -7638,17 +7646,17 @@ bfx::Planner3DInstance::CreateComponentForSpace(Planner3DInstance *this,Space *p
 // 142AA8BD0  DestroyComponentForSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:1999)
 
 void __thiscall
-bfx::Planner3DInstance::DestroyComponentForSpace(Planner3DInstance *this,Space *param_1)
+bfx::Planner3DInstance::DestroyComponentForSpace(Planner3DInstance *this,Space *pSpace)
 
 {
   SpaceComponent *pSVar1;
   SpaceComponent **ppSVar2;
   
-  ppSVar2 = (param_1->m_components).m_data;
+  ppSVar2 = (pSpace->m_components).m_data;
   pSVar1 = ppSVar2[2];
   if (pSVar1 != (SpaceComponent *)0x0) {
     (**(code **)*pSVar1)(pSVar1,1);
-    ppSVar2 = (param_1->m_components).m_data;
+    ppSVar2 = (pSpace->m_components).m_data;
   }
   ppSVar2[2] = (SpaceComponent *)0x0;
   return;
@@ -7678,7 +7686,7 @@ void __thiscall bfx::Planner3DInstance::ResetReplayIDs(Planner3DInstance *this)
 // 142AAB820  GetVolumeGraphByReplayID  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3d.cpp:2024)
 
 VolumeGraph * __thiscall
-bfx::Planner3DInstance::GetVolumeGraphByReplayID(Planner3DInstance *this,uint param_1)
+bfx::Planner3DInstance::GetVolumeGraphByReplayID(Planner3DInstance *this,uint replayID)
 
 {
   int iVar1;
@@ -7690,7 +7698,7 @@ bfx::Planner3DInstance::GetVolumeGraphByReplayID(Planner3DInstance *this,uint pa
   if (0 < iVar1) {
     do {
       pVVar2 = (this->m_volumeGraphs).m_data[iVar3];
-      if (pVVar2->m_replayID == param_1) {
+      if (pVVar2->m_replayID == replayID) {
         return pVVar2;
       }
       iVar3 = iVar3 + 1;
@@ -7761,36 +7769,36 @@ void __cdecl bfx::RegisterPlanner3DSystem(void)
 
 {
   MemoryManager *this;
-  SystemInstance *pSVar1;
-  Planner3DInstance *pPVar2;
+  SystemInstance *pInstance;
+  Planner3DInstance *pPVar1;
   
-  pSVar1 = g_pCurInstance;
+  pInstance = g_pCurInstance;
   this = g_pCurInstance->m_pMemoryManager;
   if (this->m_debugFlags == 0) {
-    pPVar2 = (Planner3DInstance *)
+    pPVar1 = (Planner3DInstance *)
              (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x68);
   }
   else {
-    pPVar2 = MemoryManager::Malloc(this,0x68,MEM_BFXPLANNER3D,8);
+    pPVar1 = MemoryManager::Malloc(this,0x68,MEM_BFXPLANNER3D,8);
   }
-  if (pPVar2 == (Planner3DInstance *)0x0) {
+  if (pPVar1 == (Planner3DInstance *)0x0) {
     if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
-      pPVar2 = (Planner3DInstance *)0x0;
+      pPVar1 = (Planner3DInstance *)0x0;
     }
     else {
       (*this->m_pOutOfMemCB)();
-      pPVar2 = (Planner3DInstance *)0x0;
+      pPVar1 = (Planner3DInstance *)0x0;
     }
   }
   else {
-    pPVar2 = Planner3DInstance::Planner3DInstance(pPVar2,pSVar1);
+    pPVar1 = Planner3DInstance::Planner3DInstance(pPVar1,pInstance);
   }
   ComponentManager::RegisterComponent
-            (pSVar1->m_pComponentManager,COMPONENTID_VOLUME_PLANNER,(InstanceComponent *)pPVar2);
+            (pInstance->m_pComponentManager,COMPONENTID_VOLUME_PLANNER,(InstanceComponent *)pPVar1);
   ResourceManager::RegisterResourceType
-            (pSVar1->m_pResourceManager,g_volGraphSectionID,AddVolumeResource,RemoveVolumeResource,
-             IsVolumeResourceUpToDate);
+            (pInstance->m_pResourceManager,g_volGraphSectionID,AddVolumeResource,
+             RemoveVolumeResource,IsVolumeResourceUpToDate);
   return;
 }
 
@@ -7798,10 +7806,11 @@ void __cdecl bfx::RegisterPlanner3DSystem(void)
 // 142AA4240  ConvertPtr<bfx::PolylinePath3DRCPtr,bfx::PolylinePath3D>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:2246)
 
 PolylinePath3DRCPtr * __cdecl
-bfx::ConvertPtr<bfx::PolylinePath3DRCPtr,bfx::PolylinePath3D>(Handle<bfx::PolylinePath3D> *param_1)
+bfx::ConvertPtr<bfx::PolylinePath3DRCPtr,bfx::PolylinePath3D>
+          (Handle<bfx::PolylinePath3D> *pInternalHandleObject)
 
 {
-  return (PolylinePath3DRCPtr *)param_1;
+  return (PolylinePath3DRCPtr *)pInternalHandleObject;
 }
 
 

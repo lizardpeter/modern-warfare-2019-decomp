@@ -8,7 +8,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-BehaviorTree * __cdecl AI_BT_Load(char *param_1)
+BehaviorTree * __cdecl AI_BT_Load(char *name)
 
 {
   char cVar1;
@@ -17,20 +17,20 @@ BehaviorTree * __cdecl AI_BT_Load(char *param_1)
   ushort uVar4;
   bool bVar5;
   int iVar6;
-  void *pvVar7;
-  void *pvVar8;
-  BehaviorTree *pBVar9;
-  BehaviorTreeNode *pBVar10;
-  ulonglong uVar11;
-  BehaviorTreeDecorator *pBVar12;
+  void *buffer;
+  void *buffer_00;
+  BehaviorTree *pBVar7;
+  BehaviorTreeNode *pBVar8;
+  ulonglong uVar9;
+  BehaviorTreeDecorator *pBVar10;
   int *_Dst;
-  BehaviorTreeDecoratorType *pBVar13;
-  BehaviorTreeDecoratorType *pBVar14;
-  BehaviorTreeDecorator *pBVar15;
-  longlong lVar16;
-  uint uVar17;
-  BehaviorTreeDecorator *pBVar18;
-  BehaviorTreeDecorator *pBVar19;
+  BehaviorTreeDecoratorType *pBVar11;
+  BehaviorTreeDecoratorType *pBVar12;
+  BehaviorTreeDecorator *pBVar13;
+  longlong lVar14;
+  uint uVar15;
+  BehaviorTreeDecorator *pBVar16;
+  BehaviorTreeDecorator *pBVar17;
   undefined1 auStackY_1e8 [32];
   ushort local_1a0 [4];
   void *local_198;
@@ -46,7 +46,7 @@ BehaviorTree * __cdecl AI_BT_Load(char *param_1)
   pdVar3 = DCONST_DVARBOOL_developer_looseScriptLoadConsole;
   if (iVar6 < 0) {
     Com_PrintError(0x12,"ERROR: filename \'%s\' too long\n");
-    pBVar9 = (BehaviorTree *)0x0;
+    pBVar7 = (BehaviorTree *)0x0;
   }
   else {
     if (DCONST_DVARBOOL_developer_looseScriptLoadConsole == (dvar_t *)0x0) {
@@ -55,7 +55,7 @@ BehaviorTree * __cdecl AI_BT_Load(char *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     if ((((g_checkServerThread != false) && (bVar5 = Sys_IsAnyServerThreadWork(), bVar5)) &&
-        (uVar17 = pdVar3->flags, (uVar17 & 0x81488) != 0)) && ((uVar17 >> 0x12 & 1) == 0)) {
+        (uVar15 = pdVar3->flags, (uVar15 & 0x81488) != 0)) && ((uVar15 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -75,121 +75,121 @@ BehaviorTree * __cdecl AI_BT_Load(char *param_1)
     FS_FOpenFileRead(local_128,local_180);
     if (local_180[0].handle.handle == -1) {
       Com_PrintError(0x12,"^1ERROR: Could not open \'%s\'\n");
-      pBVar9 = (BehaviorTree *)0x0;
+      pBVar7 = (BehaviorTree *)0x0;
     }
     else {
-      pBVar15 = (BehaviorTreeDecorator *)0x0;
+      pBVar13 = (BehaviorTreeDecorator *)0x0;
       local_1a0[0] = 0;
       local_190[0] = 0;
       FS_Read(local_1a0,4,local_180[0]);
       uVar4 = local_1a0[0];
       Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
-      pvVar7 = Mem_HunkDebug_Alloc((ulonglong)((uint)uVar4 * 0x38),"AI_BT_Load");
+      buffer = Mem_HunkDebug_Alloc((ulonglong)((uint)uVar4 * 0x38),"AI_BT_Load");
       Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-      FS_Read(pvVar7,(ulonglong)((uint)uVar4 * 0x38),local_180[0]);
+      FS_Read(buffer,(ulonglong)((uint)uVar4 * 0x38),local_180[0]);
       FS_Read(local_190,2,local_180[0]);
       uVar4 = local_190[0];
       Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
-      uVar17 = ((uint)uVar4 + (uint)uVar4 * 2) * 2;
-      pvVar8 = Mem_HunkDebug_Alloc((ulonglong)uVar17,"AI_BT_Load");
+      uVar15 = ((uint)uVar4 + (uint)uVar4 * 2) * 2;
+      buffer_00 = Mem_HunkDebug_Alloc((ulonglong)uVar15,"AI_BT_Load");
       Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-      local_198 = pvVar8;
-      FS_Read(pvVar8,(ulonglong)uVar17,local_180[0]);
+      local_198 = buffer_00;
+      FS_Read(buffer_00,(ulonglong)uVar15,local_180[0]);
       FS_Read(local_188,4,local_180[0]);
       FS_FCloseFile(local_180[0]);
       Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
-      pBVar9 = Mem_HunkDebug_Alloc(0x38,"AI_BT_Load");
+      pBVar7 = Mem_HunkDebug_Alloc(0x38,"AI_BT_Load");
       Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-      uVar11 = (ulonglong)local_1a0[0];
+      uVar9 = (ulonglong)local_1a0[0];
       Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
-      pBVar10 = Mem_HunkDebug_Alloc(uVar11 << 5,"AI_BT_Load");
+      pBVar8 = Mem_HunkDebug_Alloc(uVar9 << 5,"AI_BT_Load");
       Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-      pBVar9->nodes = pBVar10;
-      pBVar9->nodeCount = local_1a0[0];
-      pBVar9->decoratorCount = local_190[0];
-      pBVar12 = pBVar15;
+      pBVar7->nodes = pBVar8;
+      pBVar7->nodeCount = local_1a0[0];
+      pBVar7->decoratorCount = local_190[0];
+      pBVar10 = pBVar13;
       if (local_190[0] != 0) {
-        uVar11 = (ulonglong)local_190[0];
+        uVar9 = (ulonglong)local_190[0];
         Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
-        pBVar12 = Mem_HunkDebug_Alloc(uVar11 * 6,"AI_BT_Load");
+        pBVar10 = Mem_HunkDebug_Alloc(uVar9 * 6,"AI_BT_Load");
         Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
       }
-      pBVar9->decorators = pBVar12;
-      pBVar9->numFuncIDs = (ushort)local_188[0];
+      pBVar7->decorators = pBVar10;
+      pBVar7->numFuncIDs = (ushort)local_188[0];
       Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
       _Dst = Mem_HunkDebug_Alloc((ulonglong)(local_188[0] & 0xffff) << 2,"AI_BT_Load");
       Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-      pBVar9->funcIDs = _Dst;
-      memset(_Dst,0,(ulonglong)pBVar9->numFuncIDs << 2);
-      pBVar9->name = param_1;
-      pBVar12 = pBVar15;
-      pBVar18 = pBVar15;
-      pBVar19 = pBVar15;
+      pBVar7->funcIDs = _Dst;
+      memset(_Dst,0,(ulonglong)pBVar7->numFuncIDs << 2);
+      pBVar7->name = name;
+      pBVar10 = pBVar13;
+      pBVar16 = pBVar13;
+      pBVar17 = pBVar13;
       if (local_1a0[0] != 0) {
         do {
-          pBVar10 = pBVar9->nodes;
-          lVar16 = (longlong)pvVar7 + (longlong)pBVar19;
-          *(longlong *)((longlong)&pBVar10->name + (longlong)&pBVar18->type) = lVar16;
-          cVar1 = *(char *)(lVar16 + 0x20);
-          *(char *)((longlong)&pBVar18[1].data + (longlong)pBVar10) = cVar1;
-          ((undefined1 *)((longlong)&pBVar18[1].data + 1))[(longlong)pBVar10] =
-               *(undefined1 *)(lVar16 + 0x21);
-          *(undefined4 *)((longlong)&pBVar10->name + (longlong)&pBVar18[2].type) =
-               *(undefined4 *)(lVar16 + 0x24);
-          *(undefined2 *)((longlong)&pBVar10->name + (longlong)&pBVar18[5].type) =
-               *(undefined2 *)(lVar16 + 0x2a);
-          *(undefined2 *)(&pBVar18[4].data.rootInit.bInitBuiltin + (longlong)pBVar10) =
-               *(undefined2 *)(lVar16 + 0x28);
+          pBVar8 = pBVar7->nodes;
+          lVar14 = (longlong)buffer + (longlong)pBVar17;
+          *(longlong *)((longlong)&pBVar8->name + (longlong)&pBVar16->type) = lVar14;
+          cVar1 = *(char *)(lVar14 + 0x20);
+          *(char *)((longlong)&pBVar16[1].data + (longlong)pBVar8) = cVar1;
+          ((undefined1 *)((longlong)&pBVar16[1].data + 1))[(longlong)pBVar8] =
+               *(undefined1 *)(lVar14 + 0x21);
+          *(undefined4 *)((longlong)&pBVar8->name + (longlong)&pBVar16[2].type) =
+               *(undefined4 *)(lVar14 + 0x24);
+          *(undefined2 *)((longlong)&pBVar8->name + (longlong)&pBVar16[5].type) =
+               *(undefined2 *)(lVar14 + 0x2a);
+          *(undefined2 *)(&pBVar16[4].data.rootInit.bInitBuiltin + (longlong)pBVar8) =
+               *(undefined2 *)(lVar14 + 0x28);
           if (cVar1 == '\a') {
-            *(undefined2 *)(&pBVar18[2].data.rootInit.bInitBuiltin + (longlong)pBVar10) =
-                 *(undefined2 *)(lVar16 + 0x2e);
-            *(undefined2 *)((longlong)&pBVar10->name + (longlong)&pBVar18[3].type) =
-                 *(undefined2 *)(lVar16 + 0x2c);
-            *(undefined2 *)((longlong)&pBVar18[3].data + (longlong)pBVar10) =
-                 *(undefined2 *)(lVar16 + 0x30);
-            *(undefined2 *)(&pBVar18[3].data.rootInit.bInitBuiltin + (longlong)pBVar10) =
-                 *(undefined2 *)(lVar16 + 0x32);
-            (&pBVar18[4].field_0x1)[(longlong)pBVar10] = *(byte *)(lVar16 + 0x34) >> 1 & 1;
-            *(BehaviorTreeDecoratorType *)((longlong)&pBVar10->name + (longlong)&pBVar18[4].type) =
-                 *(BehaviorTreeDecoratorType *)(lVar16 + 0x34) & BT_DEC_TYPE_INIT;
-            *(byte *)((longlong)&pBVar18[4].data + (longlong)pBVar10) =
-                 *(byte *)(lVar16 + 0x34) >> 2 & 1;
+            *(undefined2 *)(&pBVar16[2].data.rootInit.bInitBuiltin + (longlong)pBVar8) =
+                 *(undefined2 *)(lVar14 + 0x2e);
+            *(undefined2 *)((longlong)&pBVar8->name + (longlong)&pBVar16[3].type) =
+                 *(undefined2 *)(lVar14 + 0x2c);
+            *(undefined2 *)((longlong)&pBVar16[3].data + (longlong)pBVar8) =
+                 *(undefined2 *)(lVar14 + 0x30);
+            *(undefined2 *)(&pBVar16[3].data.rootInit.bInitBuiltin + (longlong)pBVar8) =
+                 *(undefined2 *)(lVar14 + 0x32);
+            (&pBVar16[4].field_0x1)[(longlong)pBVar8] = *(byte *)(lVar14 + 0x34) >> 1 & 1;
+            *(BehaviorTreeDecoratorType *)((longlong)&pBVar8->name + (longlong)&pBVar16[4].type) =
+                 *(BehaviorTreeDecoratorType *)(lVar14 + 0x34) & BT_DEC_TYPE_INIT;
+            *(byte *)((longlong)&pBVar16[4].data + (longlong)pBVar8) =
+                 *(byte *)(lVar14 + 0x34) >> 2 & 1;
           }
           else {
-            *(undefined2 *)((longlong)&pBVar10->name + (longlong)&pBVar18[3].type) =
-                 *(undefined2 *)(lVar16 + 0x2e);
-            *(undefined2 *)(&pBVar18[2].data.rootInit.bInitBuiltin + (longlong)pBVar10) =
-                 *(undefined2 *)(lVar16 + 0x2c);
+            *(undefined2 *)((longlong)&pBVar8->name + (longlong)&pBVar16[3].type) =
+                 *(undefined2 *)(lVar14 + 0x2e);
+            *(undefined2 *)(&pBVar16[2].data.rootInit.bInitBuiltin + (longlong)pBVar8) =
+                 *(undefined2 *)(lVar14 + 0x2c);
           }
-          uVar17 = (int)pBVar12 + 1;
-          pBVar12 = (BehaviorTreeDecorator *)(ulonglong)uVar17;
-          pBVar18 = (BehaviorTreeDecorator *)&pBVar18[5].data;
-          pBVar19 = (BehaviorTreeDecorator *)&pBVar19[9].data;
-        } while ((int)uVar17 < (int)(uint)local_1a0[0]);
+          uVar15 = (int)pBVar10 + 1;
+          pBVar10 = (BehaviorTreeDecorator *)(ulonglong)uVar15;
+          pBVar16 = (BehaviorTreeDecorator *)&pBVar16[5].data;
+          pBVar17 = (BehaviorTreeDecorator *)&pBVar17[9].data;
+        } while ((int)uVar15 < (int)(uint)local_1a0[0]);
       }
-      pBVar12 = pBVar15;
+      pBVar10 = pBVar13;
       if (local_190[0] != 0) {
         do {
-          pBVar13 = (BehaviorTreeDecoratorType *)((longlong)local_198 + (longlong)pBVar15);
-          pBVar14 = &pBVar15->type + (longlong)&pBVar9->decorators->type;
-          BVar2 = *pBVar13;
-          *pBVar14 = BVar2;
+          pBVar11 = (BehaviorTreeDecoratorType *)((longlong)local_198 + (longlong)pBVar13);
+          pBVar12 = &pBVar13->type + (longlong)&pBVar7->decorators->type;
+          BVar2 = *pBVar11;
+          *pBVar12 = BVar2;
           if (((BVar2 != BT_DEC_TYPE_TERMINATE) && (BVar2 != BT_DEC_TYPE_INIT)) &&
              (BVar2 != BT_DEC_TYPE_ROOT_INIT)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_load_obj.cpp",
                                0x46,ASSERT_TYPE_ASSERT,"","invalid node decorator type %d");
           }
-          (((BehaviorTreeDecoratorUnion *)(pBVar14 + 2))->rootInit).initFn =
-               *(undefined2 *)(pBVar13 + 2);
-          pBVar14[4] = pBVar13[4];
-          uVar17 = (int)pBVar12 + 1;
-          pBVar15 = pBVar15 + 1;
-          pBVar12 = (BehaviorTreeDecorator *)(ulonglong)uVar17;
-        } while ((int)uVar17 < (int)(uint)local_190[0]);
+          (((BehaviorTreeDecoratorUnion *)(pBVar12 + 2))->rootInit).initFn =
+               *(undefined2 *)(pBVar11 + 2);
+          pBVar12[4] = pBVar11[4];
+          uVar15 = (int)pBVar10 + 1;
+          pBVar13 = pBVar13 + 1;
+          pBVar10 = (BehaviorTreeDecorator *)(ulonglong)uVar15;
+        } while ((int)uVar15 < (int)(uint)local_190[0]);
       }
     }
   }
-  return pBVar9;
+  return pBVar7;
 }
 

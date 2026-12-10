@@ -27,20 +27,20 @@ char * __thiscall bdCrossPlatformLinkUserRequest::getUnoToken(bdCrossPlatformLin
 // 1436F71A0  setAuthToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformlinkuserrequest.cpp:28)
 
 bool __thiscall
-bdCrossPlatformLinkUserRequest::setAuthToken(bdCrossPlatformLinkUserRequest *this,char *param_1)
+bdCrossPlatformLinkUserRequest::setAuthToken(bdCrossPlatformLinkUserRequest *this,char *token)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(token != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (token[uVar1] != '\0');
   if (uVar1 < 0x1a81) {
-    memcpy(this->m_authToken,param_1,0x1a80);
+    memcpy(this->m_authToken,token,0x1a80);
     return true;
   }
   return false;
@@ -50,10 +50,11 @@ bdCrossPlatformLinkUserRequest::setAuthToken(bdCrossPlatformLinkUserRequest *thi
 // 1436F7260  setUmbrellaID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformlinkuserrequest.cpp:38)
 
 void __thiscall
-bdCrossPlatformLinkUserRequest::setUmbrellaID(bdCrossPlatformLinkUserRequest *this,ulong64 param_1)
+bdCrossPlatformLinkUserRequest::setUmbrellaID
+          (bdCrossPlatformLinkUserRequest *this,ulong64 umbrellaID)
 
 {
-  this->m_umbrellaID = param_1;
+  this->m_umbrellaID = umbrellaID;
   return;
 }
 
@@ -61,10 +62,10 @@ bdCrossPlatformLinkUserRequest::setUmbrellaID(bdCrossPlatformLinkUserRequest *th
 // 1436F72B0  setUnoToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformlinkuserrequest.cpp:43)
 
 void __thiscall
-bdCrossPlatformLinkUserRequest::setUnoToken(bdCrossPlatformLinkUserRequest *this,char *param_1)
+bdCrossPlatformLinkUserRequest::setUnoToken(bdCrossPlatformLinkUserRequest *this,char *unoIDToken)
 
 {
-  bdStrlcpy(this->m_unoIDToken,param_1,0x400);
+  bdStrlcpy(this->m_unoIDToken,unoIDToken,0x400);
   return;
 }
 
@@ -73,10 +74,10 @@ bdCrossPlatformLinkUserRequest::setUnoToken(bdCrossPlatformLinkUserRequest *this
 
 void __thiscall
 bdCrossPlatformLinkUserRequest::setUnoAccessToken
-          (bdCrossPlatformLinkUserRequest *this,char *param_1)
+          (bdCrossPlatformLinkUserRequest *this,char *accessToken)
 
 {
-  bdStrlcpy(this->m_accessToken,param_1,0x1a80);
+  bdStrlcpy(this->m_accessToken,accessToken,0x1a80);
   return;
 }
 
@@ -85,10 +86,10 @@ bdCrossPlatformLinkUserRequest::setUnoAccessToken
 
 void __thiscall
 bdCrossPlatformLinkUserRequest::setUnoRefreshToken
-          (bdCrossPlatformLinkUserRequest *this,char *param_1)
+          (bdCrossPlatformLinkUserRequest *this,char *refreshToken)
 
 {
-  bdStrlcpy(this->m_refreshToken,param_1,0x1a80);
+  bdStrlcpy(this->m_refreshToken,refreshToken,0x1a80);
   return;
 }
 
@@ -103,7 +104,7 @@ bdCrossPlatformLinkUserRequest::setUnoRefreshToken
 
 bool __thiscall
 bdCrossPlatformLinkUserRequest::restSerializeRequest
-          (bdCrossPlatformLinkUserRequest *this,bdRESTRequestBuilder *param_1)
+          (bdCrossPlatformLinkUserRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -124,15 +125,15 @@ bdCrossPlatformLinkUserRequest::restSerializeRequest
   
   local_10 = 0x1436f6de5;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1af8;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"umbrella");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_PUT), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"umbrella");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_PUT), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
     if (bVar1) {
-      pbVar2 = bdRESTRequestBuilder::headers(param_1);
+      pbVar2 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
       if ((bVar1) &&
-         (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UserResource","linkUser"), bVar1))
+         (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UserResource","linkUser"), bVar1))
       {
         bVar1 = true;
         goto LAB_1436f6e76;
@@ -143,10 +144,10 @@ bdCrossPlatformLinkUserRequest::restSerializeRequest
 LAB_1436f6e76:
   bdSnprintf(local_1a98,0x1a80,"Bearer  %s");
   if (bVar1) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::addField(pbVar2,"Authorization",local_1a98);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       local_1ab0 = "/v1.0/users/crossplatform/{m_umbrellaID}/";
       pbVar3->m_path[0] = '\0';
       pbVar3->m_pathLength = 0;
@@ -172,13 +173,13 @@ LAB_1436f6e76:
       }
       bVar1 = bdRESTURI::isOK(pbVar3);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
-        this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
+        this_00 = bdRESTRequestBuilder::lobbyService(builder);
         pbVar4 = bdLobbyService::getAuthInfo(this_00);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar4->m_clientID);
         if (bVar1) {
           local_1aa8[0] = (bdJSONSerializer *)0x0;
-          bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,local_1aa8);
+          bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,local_1aa8);
           if ((((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_1aa8[0]), bVar1)) &&
               (bVar1 = bdJSONSerializer::writeString(local_1aa8[0],"unoIDToken",this->m_unoIDToken),
               bVar1)) &&

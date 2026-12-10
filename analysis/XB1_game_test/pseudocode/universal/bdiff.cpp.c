@@ -345,14 +345,14 @@ void __cdecl _dynamic_initializer_for__instructionsInit__(void)
 
 // 1417EDED0  addr_decode  (universal/bdiff.cpp:196)
 
-ulong64 __thiscall VcdState::addr_decode(VcdState *this,ulong64 param_1,ushort param_2)
+ulong64 __thiscall VcdState::addr_decode(VcdState *this,ulong64 here,ushort mode)
 
 {
   byte bVar1;
   ulonglong uVar2;
   ulong64 uVar3;
   
-  if (param_2 == 0) {
+  if (mode == 0) {
     uVar3 = 0;
     do {
       bVar1 = *this->pAddr;
@@ -360,28 +360,28 @@ ulong64 __thiscall VcdState::addr_decode(VcdState *this,ulong64 param_1,ushort p
       uVar3 = (ulonglong)(bVar1 & 0x7f) | uVar3 << 7;
     } while ((char)bVar1 < '\0');
   }
-  else if (param_2 == 1) {
+  else if (mode == 1) {
     uVar2 = 0;
     do {
       bVar1 = *this->pAddr;
       this->pAddr = this->pAddr + 1;
       uVar2 = (ulonglong)(bVar1 & 0x7f) | uVar2 << 7;
     } while ((char)bVar1 < '\0');
-    uVar3 = param_1 - uVar2;
+    uVar3 = here - uVar2;
   }
-  else if (param_2 < 6) {
+  else if (mode < 6) {
     uVar2 = 0;
     do {
       bVar1 = *this->pAddr;
       this->pAddr = this->pAddr + 1;
       uVar2 = (ulonglong)(bVar1 & 0x7f) | uVar2 << 7;
     } while ((char)bVar1 < '\0');
-    uVar3 = this->anear[(ulonglong)param_2 - 2] + uVar2;
+    uVar3 = this->anear[(ulonglong)mode - 2] + uVar2;
   }
   else {
     bVar1 = *this->pAddr;
     this->pAddr = this->pAddr + 1;
-    uVar3 = this->asame[(int)((param_2 - 6) * 0x100 + (uint)bVar1)];
+    uVar3 = this->asame[(int)((mode - 6) * 0x100 + (uint)bVar1)];
   }
   this->anear[this->next_slot] = uVar3;
   this->next_slot = this->next_slot + 1 & 3;
@@ -396,7 +396,7 @@ ulong64 __thiscall VcdState::addr_decode(VcdState *this,ulong64 param_1,ushort p
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl vcdiff(void *param_1,void *param_2,ulong64 param_3,void *param_4)
+bool __cdecl vcdiff(void *_old,void *_vcdiff,ulong64 diffSize,void *_output)
 
 {
   byte *pbVar1;
@@ -405,18 +405,18 @@ bool __cdecl vcdiff(void *param_1,void *param_2,ulong64 param_3,void *param_4)
   Instruction IVar4;
   byte *pbVar5;
   ushort uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  byte *pbVar9;
+  int line;
+  ulonglong uVar7;
+  byte *pbVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
+  byte *pbVar11;
   byte *pbVar12;
-  byte *pbVar13;
-  char *pcVar14;
-  longlong lVar15;
+  char *expr;
+  longlong lVar13;
+  byte *pbVar14;
+  byte *pbVar15;
   byte *pbVar16;
-  byte *pbVar17;
-  byte *pbVar18;
   undefined1 auStackY_18e8 [32];
   byte *local_18b0;
   byte *local_18a8;
@@ -430,25 +430,25 @@ bool __cdecl vcdiff(void *param_1,void *param_2,ulong64 param_3,void *param_4)
   
   uStack_40 = 0x1417eecba;
   local_48 = __security_cookie ^ (ulonglong)auStackY_18e8;
-  if (*(char *)((longlong)param_2 + 4) != '\0') {
-    iVar7 = 0xf5;
+  if (*(char *)((longlong)_vcdiff + 4) != '\0') {
+    line = 0xf5;
 LAB_1417ef0c8:
-    pcVar14 = "(0)";
+    expr = "(0)";
 LAB_1417ef0d6:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bdiff.cpp",iVar7,
-                       ASSERT_TYPE_ASSERT,pcVar14,"%s");
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bdiff.cpp",line,
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
-  pbVar17 = (byte *)((longlong)param_2 + 5);
+  pbVar15 = (byte *)((longlong)_vcdiff + 5);
   do {
-    pbVar5 = param_4;
-    if ((byte *)((longlong)param_2 + param_3) <= pbVar17) {
+    pbVar5 = _output;
+    if ((byte *)((longlong)_vcdiff + diffSize) <= pbVar15) {
       return true;
     }
-    bVar2 = *pbVar17;
-    pbVar17 = pbVar17 + 1;
+    bVar2 = *pbVar15;
+    pbVar15 = pbVar15 + 1;
     if (2 < bVar2) {
-      iVar7 = 0x105;
+      line = 0x105;
       goto LAB_1417ef0c8;
     }
     local_18b0 = (byte *)0x0;
@@ -456,138 +456,138 @@ LAB_1417ef0d6:
     if (bVar2 != 0) {
       local_18b0 = (byte *)0x0;
       do {
-        bVar3 = *pbVar17;
-        pbVar17 = pbVar17 + 1;
+        bVar3 = *pbVar15;
+        pbVar15 = pbVar15 + 1;
         local_18b0 = (byte *)((ulonglong)(bVar3 & 0x7f) | (longlong)local_18b0 << 7);
       } while ((char)bVar3 < '\0');
-      uVar10 = 0;
+      uVar9 = 0;
       do {
-        bVar3 = *pbVar17;
-        pbVar17 = pbVar17 + 1;
-        uVar10 = (ulonglong)(bVar3 & 0x7f) | uVar10 << 7;
+        bVar3 = *pbVar15;
+        pbVar15 = pbVar15 + 1;
+        uVar9 = (ulonglong)(bVar3 & 0x7f) | uVar9 << 7;
       } while ((char)bVar3 < '\0');
       if (bVar2 != 1) {
-        iVar7 = 0x116;
+        line = 0x116;
         goto LAB_1417ef0c8;
       }
-      local_18a8 = (byte *)((longlong)param_1 + uVar10);
+      local_18a8 = (byte *)((longlong)_old + uVar9);
     }
     do {
-      bVar2 = *pbVar17;
-      pbVar17 = pbVar17 + 1;
+      bVar2 = *pbVar15;
+      pbVar15 = pbVar15 + 1;
     } while ((char)bVar2 < '\0');
     do {
-      pbVar16 = pbVar17;
-      pbVar17 = pbVar16 + 1;
-    } while ((char)*pbVar16 < '\0');
-    pbVar18 = pbVar16 + 2;
-    if (pbVar16[1] != 0) {
-      iVar7 = 0x123;
+      pbVar14 = pbVar15;
+      pbVar15 = pbVar14 + 1;
+    } while ((char)*pbVar14 < '\0');
+    pbVar16 = pbVar14 + 2;
+    if (pbVar14[1] != 0) {
+      line = 0x123;
       goto LAB_1417ef0c8;
     }
     memset(local_1878,0,0x1830);
-    uVar10 = 0;
+    uVar9 = 0;
     do {
-      bVar2 = *pbVar18;
-      pbVar18 = pbVar18 + 1;
-      uVar10 = (ulonglong)(bVar2 & 0x7f) | uVar10 << 7;
-    } while ((char)bVar2 < '\0');
-    uVar8 = 0;
-    do {
-      bVar2 = *pbVar18;
-      pbVar18 = pbVar18 + 1;
-      uVar8 = (ulonglong)(bVar2 & 0x7f) | uVar8 << 7;
-    } while ((char)bVar2 < '\0');
-    uVar11 = 0;
-    do {
-      bVar2 = *pbVar18;
-      pbVar18 = pbVar18 + 1;
-      uVar11 = (ulonglong)(bVar2 & 0x7f) | uVar11 << 7;
-    } while ((char)bVar2 < '\0');
-    pbVar16 = pbVar18 + uVar10;
-    pbVar1 = pbVar16 + uVar8;
-    pbVar17 = pbVar1 + uVar11;
-    pbVar13 = pbVar1;
-    param_4 = pbVar5;
-    while (pbVar16 < pbVar1) {
       bVar2 = *pbVar16;
       pbVar16 = pbVar16 + 1;
-      lVar15 = 0;
+      uVar9 = (ulonglong)(bVar2 & 0x7f) | uVar9 << 7;
+    } while ((char)bVar2 < '\0');
+    uVar7 = 0;
+    do {
+      bVar2 = *pbVar16;
+      pbVar16 = pbVar16 + 1;
+      uVar7 = (ulonglong)(bVar2 & 0x7f) | uVar7 << 7;
+    } while ((char)bVar2 < '\0');
+    uVar10 = 0;
+    do {
+      bVar2 = *pbVar16;
+      pbVar16 = pbVar16 + 1;
+      uVar10 = (ulonglong)(bVar2 & 0x7f) | uVar10 << 7;
+    } while ((char)bVar2 < '\0');
+    pbVar14 = pbVar16 + uVar9;
+    pbVar1 = pbVar14 + uVar7;
+    pbVar15 = pbVar1 + uVar10;
+    pbVar12 = pbVar1;
+    _output = pbVar5;
+    while (pbVar14 < pbVar1) {
+      bVar2 = *pbVar14;
+      pbVar14 = pbVar14 + 1;
+      lVar13 = 0;
       do {
-        IVar4 = instructions[bVar2].instruction[lVar15];
+        IVar4 = instructions[bVar2].instruction[lVar13];
         uVar6 = IVar4.op;
         if (uVar6 != 0) {
-          uVar10 = (ulonglong)IVar4 >> 0x20;
-          if (uVar10 == 0) {
-            uVar10 = 0;
+          uVar9 = (ulonglong)IVar4 >> 0x20;
+          if (uVar9 == 0) {
+            uVar9 = 0;
             do {
-              bVar3 = *pbVar16;
-              pbVar16 = pbVar16 + 1;
-              uVar10 = (ulonglong)(bVar3 & 0x7f) | uVar10 << 7;
+              bVar3 = *pbVar14;
+              pbVar14 = pbVar14 + 1;
+              uVar9 = (ulonglong)(bVar3 & 0x7f) | uVar9 << 7;
             } while ((char)bVar3 < '\0');
           }
-          uVar8 = uVar10;
-          pbVar12 = param_4;
+          uVar7 = uVar9;
+          pbVar11 = _output;
           if (uVar6 == 1) {
-            pbVar9 = pbVar18;
-            pbVar18 = pbVar18 + uVar10;
+            pbVar8 = pbVar16;
+            pbVar16 = pbVar16 + uVar9;
 code_r0x0001417ef066:
-            for (; uVar8 != 0; uVar8 = uVar8 - 1) {
-              *pbVar12 = *pbVar9;
-              pbVar9 = pbVar9 + 1;
-              pbVar12 = pbVar12 + 1;
+            for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+              *pbVar11 = *pbVar8;
+              pbVar8 = pbVar8 + 1;
+              pbVar11 = pbVar11 + 1;
             }
           }
           else {
             if (uVar6 != 2) {
               if (IVar4._0_4_ >> 0x10 == 0) {
-                pbVar9 = (byte *)0x0;
+                pbVar8 = (byte *)0x0;
                 do {
-                  bVar3 = *pbVar13;
-                  pbVar13 = pbVar13 + 1;
-                  pbVar9 = (byte *)((ulonglong)(bVar3 & 0x7f) | (longlong)pbVar9 << 7);
-                  local_50 = pbVar13;
+                  bVar3 = *pbVar12;
+                  pbVar12 = pbVar12 + 1;
+                  pbVar8 = (byte *)((ulonglong)(bVar3 & 0x7f) | (longlong)pbVar8 << 7);
+                  local_50 = pbVar12;
                 } while ((char)bVar3 < '\0');
               }
               else {
                 uVar6 = IVar4.mode;
                 if (uVar6 == 1) {
-                  uVar11 = 0;
+                  uVar10 = 0;
                   do {
-                    bVar3 = *pbVar13;
-                    pbVar13 = pbVar13 + 1;
-                    uVar11 = (ulonglong)(bVar3 & 0x7f) | uVar11 << 7;
+                    bVar3 = *pbVar12;
+                    pbVar12 = pbVar12 + 1;
+                    uVar10 = (ulonglong)(bVar3 & 0x7f) | uVar10 << 7;
                   } while ((char)bVar3 < '\0');
-                  pbVar9 = (byte *)((longlong)param_4 +
-                                   (longlong)(local_18b0 + (-(longlong)pbVar5 - uVar11)));
-                  local_50 = pbVar13;
+                  pbVar8 = (byte *)((longlong)_output +
+                                   (longlong)(local_18b0 + (-(longlong)pbVar5 - uVar10)));
+                  local_50 = pbVar12;
                 }
                 else if (uVar6 < 6) {
-                  uVar11 = 0;
+                  uVar10 = 0;
                   do {
-                    bVar3 = *pbVar13;
-                    pbVar13 = pbVar13 + 1;
-                    uVar11 = (ulonglong)(bVar3 & 0x7f) | uVar11 << 7;
+                    bVar3 = *pbVar12;
+                    pbVar12 = pbVar12 + 1;
+                    uVar10 = (ulonglong)(bVar3 & 0x7f) | uVar10 << 7;
                   } while ((char)bVar3 < '\0');
-                  local_50 = pbVar13;
-                  pbVar9 = (byte *)((&lStack_1880)[uVar6] + uVar11);
+                  local_50 = pbVar12;
+                  pbVar8 = (byte *)((&lStack_1880)[uVar6] + uVar10);
                 }
                 else {
-                  local_50 = pbVar13 + 1;
-                  pbVar9 = (byte *)auStack_1850[(int)((uVar6 - 6) * 0x100 + (uint)*pbVar13)];
+                  local_50 = pbVar12 + 1;
+                  pbVar8 = (byte *)auStack_1850[(int)((uVar6 - 6) * 0x100 + (uint)*pbVar12)];
                 }
               }
-              auStack_1870[local_1878[0]] = pbVar9;
+              auStack_1870[local_1878[0]] = pbVar8;
               local_1878[0] = local_1878[0] + 1 & 3;
-              auStack_1850[(ulonglong)pbVar9 % 0x300] = pbVar9;
-              if (pbVar9 < local_18b0) {
+              auStack_1850[(ulonglong)pbVar8 % 0x300] = pbVar8;
+              if (pbVar8 < local_18b0) {
                 if (local_18a8 == (byte *)0x0) {
-                  iVar7 = 0x189;
-                  pcVar14 = "(pSource)";
+                  line = 0x189;
+                  expr = "(pSource)";
                   goto LAB_1417ef0d6;
                 }
-                pbVar13 = local_18a8;
-                if (local_18b0 < pbVar9 + uVar10) {
+                pbVar12 = local_18a8;
+                if (local_18b0 < pbVar8 + uVar9) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bdiff.cpp",
                                      0x18c,ASSERT_TYPE_ASSERT,"(addr + size <= sourceSegmentSize)",
@@ -595,24 +595,24 @@ code_r0x0001417ef066:
                 }
               }
               else {
-                pbVar9 = pbVar9 + -(longlong)local_18b0;
-                pbVar13 = pbVar5;
+                pbVar8 = pbVar8 + -(longlong)local_18b0;
+                pbVar12 = pbVar5;
               }
-              pbVar9 = pbVar9 + (longlong)pbVar13;
-              pbVar13 = local_50;
+              pbVar8 = pbVar8 + (longlong)pbVar12;
+              pbVar12 = local_50;
               goto code_r0x0001417ef066;
             }
-            bVar3 = *pbVar18;
-            pbVar18 = pbVar18 + 1;
-            for (; uVar8 != 0; uVar8 = uVar8 - 1) {
-              *pbVar12 = bVar3;
-              pbVar12 = pbVar12 + 1;
+            bVar3 = *pbVar16;
+            pbVar16 = pbVar16 + 1;
+            for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+              *pbVar11 = bVar3;
+              pbVar11 = pbVar11 + 1;
             }
           }
-          param_4 = (void *)((longlong)param_4 + uVar10);
+          _output = (void *)((longlong)_output + uVar9);
         }
-        lVar15 = lVar15 + 1;
-      } while (lVar15 < 2);
+        lVar13 = lVar13 + 1;
+      } while (lVar13 < 2);
     }
   } while( true );
 }
@@ -625,10 +625,10 @@ code_r0x0001417ef066:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-bdiff(DBBinaryPatchStream *param_1,BDiffState *param_2,
-     _func___cdecl_uchar_ptr_DBBinaryPatchStream_ptr_ulong64_ulong64 *param_3,
-     _func___cdecl_uchar_ptr_DBBinaryPatchStream_ptr_ulong64_ulong64_ulong64_ptr *param_4,
-     _func___cdecl_uchar_ptr_DBBinaryPatchStream_ptr_ulong64 *param_5)
+bdiff(DBBinaryPatchStream *stream,BDiffState *diffState,
+     _func___cdecl_uchar_ptr_DBBinaryPatchStream_ptr_ulong64_ulong64 *sourceDataCB,
+     _func___cdecl_uchar_ptr_DBBinaryPatchStream_ptr_ulong64_ulong64_ulong64_ptr *patchDataCB,
+     _func___cdecl_uchar_ptr_DBBinaryPatchStream_ptr_ulong64 *destDataCB)
 
 {
   byte bVar1;
@@ -670,19 +670,19 @@ bdiff(DBBinaryPatchStream *param_1,BDiffState *param_2,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1938;
-  local_18b8 = param_1;
-  local_18b0 = param_4;
-  if (param_2->headerRead == false) {
-    psVar7 = (short *)(*param_4)(param_1,0,0x405,(ulong64 *)0x0);
+  local_18b8 = stream;
+  local_18b0 = patchDataCB;
+  if (diffState->headerRead == false) {
+    psVar7 = (short *)(*patchDataCB)(stream,0,0x405,(ulong64 *)0x0);
     if (psVar7 == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bdiff.cpp",0x296,
                          ASSERT_TYPE_ASSERT,"(0)","%s");
     }
     if ((*psVar7 != -0x3c2a) || ((char)psVar7[1] != -0x3c)) {
-      param_2->error = true;
-      param_2->eof = true;
-      param_2->error_code = param_2->error_code << 8 | 0x91;
+      diffState->error = true;
+      diffState->eof = true;
+      diffState->error_code = diffState->error_code << 8 | 0x91;
       return false;
     }
     if ((*(byte *)(psVar7 + 2) & 0xf3) != 0) {
@@ -690,16 +690,16 @@ bdiff(DBBinaryPatchStream *param_1,BDiffState *param_2,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bdiff.cpp",0x2a8,
                          ASSERT_TYPE_ASSERT,"(0)","%s");
     }
-    param_2->features = (uint)*(byte *)(psVar7 + 2);
-    (*param_4)(param_1,5,0,(ulong64 *)0x0);
-    param_2->headerRead = true;
+    diffState->features = (uint)*(byte *)(psVar7 + 2);
+    (*patchDataCB)(stream,5,0,(ulong64 *)0x0);
+    diffState->headerRead = true;
   }
-  pbVar8 = (*param_4)(param_1,0,0x400,&local_18e0);
+  pbVar8 = (*patchDataCB)(stream,0,0x400,&local_18e0);
   pDVar5 = local_18b8;
   if (pbVar8 == (byte *)0x0) {
-    param_2->error = true;
-    param_2->eof = true;
-    param_2->error_code = param_2->error_code << 8 | 0x93;
+    diffState->error = true;
+    diffState->eof = true;
+    diffState->error_code = diffState->error_code << 8 | 0x93;
     bVar23 = false;
   }
   else {
@@ -747,9 +747,9 @@ bdiff(DBBinaryPatchStream *param_1,BDiffState *param_2,
                              ,"%s");
         }
       }
-      local_18f0 = (*param_3)(local_18b8,uVar12,(uVar14 - uVar12) + uVar20);
+      local_18f0 = (*sourceDataCB)(local_18b8,uVar12,(uVar14 - uVar12) + uVar20);
       local_18f0 = local_18f0 + (uVar14 - uVar12);
-      param_1 = pDVar5;
+      stream = pDVar5;
     }
     uVar20 = 0;
     do {
@@ -757,12 +757,12 @@ bdiff(DBBinaryPatchStream *param_1,BDiffState *param_2,
       pbVar16 = pbVar16 + 1;
       uVar20 = (ulonglong)(bVar19 & 0x7f) | uVar20 << 7;
     } while ((char)bVar19 < '\0');
-    local_18c0 = (*local_18b0)(param_1,(ulong64)(pbVar16 + (local_18e0 - (longlong)pbVar8)),
+    local_18c0 = (*local_18b0)(stream,(ulong64)(pbVar16 + (local_18e0 - (longlong)pbVar8)),
                                (bVar1 >> 1 & 4) + uVar20,&local_18e0);
     if (local_18c0 == (byte *)0x0) {
-      param_2->error = true;
-      param_2->eof = true;
-      param_2->error_code = param_2->error_code << 8 | 0x96;
+      diffState->error = true;
+      diffState->eof = true;
+      diffState->error_code = diffState->error_code << 8 | 0x96;
       bVar23 = false;
     }
     else {
@@ -773,11 +773,11 @@ bdiff(DBBinaryPatchStream *param_1,BDiffState *param_2,
         local_1898 = (ulonglong)(*pbVar16 & 0x7f) | local_1898 << 7;
         pbVar8 = pbVar16 + 1;
       } while ((char)*pbVar16 < '\0');
-      pbVar8 = (*param_5)(param_1,local_1898);
+      pbVar8 = (*destDataCB)(stream,local_1898);
       if (pbVar8 == (byte *)0x0) {
-        param_2->error = true;
-        param_2->eof = true;
-        param_2->error_code = param_2->error_code << 8 | 0x97;
+        diffState->error = true;
+        diffState->eof = true;
+        diffState->error_code = diffState->error_code << 8 | 0x97;
         bVar23 = false;
       }
       else {
@@ -920,26 +920,26 @@ code_r0x0001417ee725:
         }
         if ((bVar1 & 8) != 0) {
           uVar4 = *local_18a0;
-          uVar9 = CoD_XXH64(pbVar8,local_1898,(ulonglong)param_2->checksum);
+          uVar9 = CoD_XXH64(pbVar8,local_1898,(ulonglong)diffState->checksum);
           uVar11 = (uint)(uVar9 >> 0x20) ^ (uint)uVar9;
           if (uVar4 != uVar11) {
-            param_2->error_code = param_2->error_code << 8 | 0x9a;
-            param_2->error = true;
-            param_2->eof = true;
+            diffState->error_code = diffState->error_code << 8 | 0x9a;
+            diffState->error = true;
+            diffState->eof = true;
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bdiff.cpp",0x364,
                                ASSERT_TYPE_ASSERT,"","BDiff checksum failed %08x != %08x");
           }
-          param_2->checksum = uVar11;
+          diffState->checksum = uVar11;
           puVar15 = puVar15 + 1;
         }
         puVar10 = (*local_18b0)(local_18b8,
                                 (ulong64)((longlong)puVar15 + (local_18e0 - (longlong)local_18c0)),0
                                 ,(ulong64 *)0x0);
         if (puVar10 == (uchar *)0x0) {
-          param_2->error = true;
-          param_2->eof = true;
-          param_2->error_code = param_2->error_code << 8 | 0x9b;
+          diffState->error = true;
+          diffState->eof = true;
+          diffState->error_code = diffState->error_code << 8 | 0x9b;
           bVar23 = false;
         }
         else {

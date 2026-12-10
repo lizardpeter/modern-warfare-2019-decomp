@@ -23,27 +23,27 @@
 
 bool __cdecl
 CG_HighPriorityWeapon_IsWeaponSwitchAllowed
-          (BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+          (BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_weapon)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  Weapon *_Buf2;
+  Weapon *r_weapon_00;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_high_priority_weapon.cpp",
                        0xb,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_high_priority_weapon.cpp",
                        0xc,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Buf2 = BG_HighPriorityWeapon_Get(param_1,param_2);
+  r_weapon_00 = BG_HighPriorityWeapon_Get(weaponMap,ps);
   pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (_Buf2->weaponIdx == 0) {
+  if (r_weapon_00->weaponIdx == 0) {
     if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -58,7 +58,7 @@ CG_HighPriorityWeapon_IsWeaponSwitchAllowed
     }
   }
   else {
-    iVar3 = memcmp(param_3,_Buf2,0x3c);
+    iVar3 = memcmp(r_weapon,r_weapon_00,0x3c);
     pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
     if (iVar3 != 0) {
       if (DVARBOOL_bg_highPriorityWeaponDebugPrint != (dvar_t *)0x0) {
@@ -68,7 +68,7 @@ CG_HighPriorityWeapon_IsWeaponSwitchAllowed
                      "HighPriorityDebug - CG_HighPriorityWeapon_IsWeaponSwitchAllowed: returning result of BG_HighPriorityWeapon_WeaponSwitchAllowed\n"
                     );
         }
-        bVar2 = BG_HighPriorityWeapon_WeaponSwitchAllowed(param_2);
+        bVar2 = BG_HighPriorityWeapon_WeaponSwitchAllowed(ps);
         return bVar2;
       }
                     /* WARNING: Subroutine does not return */
@@ -82,7 +82,7 @@ CG_HighPriorityWeapon_IsWeaponSwitchAllowed
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
     if ((pdVar1->current).enabled != false) {
-      BG_WeaponCompleteDef(_Buf2,false);
+      BG_WeaponCompleteDef(r_weapon_00,false);
       Com_Printf(0x11,
                  "HighPriorityDebug - CG_HighPriorityWeapon_IsWeaponSwitchAllowed: returning true, desired weapon = highPriorityWeapon = %s\n"
                 );
@@ -139,39 +139,39 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_HighPriorityWeapon_Update(LocalClientNum_t param_1)
+void __cdecl CG_HighPriorityWeapon_Update(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  cg_t *pcVar3;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  cg_t *pcVar1;
+  undefined8 uVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
+  ushort uVar5;
+  ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
+  uchar uVar8;
+  uchar uVar9;
   uchar uVar10;
-  uchar uVar11;
-  uchar uVar12;
-  dvar_t *pdVar13;
-  bool bVar14;
-  int iVar15;
-  Weapon *_Buf2;
-  ClActiveClient *pCVar16;
-  char *pcVar17;
+  dvar_t *pdVar11;
+  bool bVar12;
+  int iVar13;
+  Weapon *r_weapon;
+  ClActiveClient *pCVar14;
+  char *fmt;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -179,7 +179,7 @@ void __cdecl CG_HighPriorityWeapon_Update(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -193,113 +193,113 @@ void __cdecl CG_HighPriorityWeapon_Update(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar3 = cg_t::ms_cgArray[(int)param_1];
-  if (pcVar3 == (cg_t *)0x0) {
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
+  if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_high_priority_weapon.cpp",
                        0x37,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  ppVar1 = &pcVar3->predictedPlayerState;
-  if (pcVar3->inKillCam != 0) {
+  ps = &pcVar1->predictedPlayerState;
+  if (pcVar1->inKillCam != 0) {
     return;
   }
-  bVar14 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,
+  bVar12 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+           TestFlagInternal(&(pcVar1->predictedPlayerState).otherFlags,
                             GameModeFlagValues::ms_mpValue,0x21);
-  if (bVar14) {
+  if (bVar12) {
     return;
   }
-  bVar14 = BG_HighPriorityWeapon_MustSwitch(pBVar2,ppVar1);
-  if (bVar14) {
-    _Buf2 = BG_HighPriorityWeapon_Get(pBVar2,ppVar1);
-    pdVar13 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
+  bVar12 = BG_HighPriorityWeapon_MustSwitch(weaponMap,ps);
+  if (bVar12) {
+    r_weapon = BG_HighPriorityWeapon_Get(weaponMap,ps);
+    pdVar11 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
     if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
-    if ((pdVar13->current).enabled != false) {
-      BG_WeaponCompleteDef(_Buf2,false);
+    if ((pdVar11->current).enabled != false) {
+      BG_WeaponCompleteDef(r_weapon,false);
       Com_Printf(0x11,
                  "HighPriorityDebug - CG_HighPriorityWeapon_Update: Attempting CG_SelectWeapon with %s\n"
                 );
     }
-    if (pBVar2 == (BgWeaponMap *)0x0) {
+    if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (((_Buf2->weaponIdx != 0) &&
-        (iVar15 = BG_GetEquippedWeaponIndex(pBVar2,ppVar1,_Buf2), -1 < iVar15)) &&
-       ((pcVar3->predictedPlayerState).weapEquippedData + iVar15 != (PlayerEquippedWeaponState *)0x0
+    if (((r_weapon->weaponIdx != 0) &&
+        (iVar13 = BG_GetEquippedWeaponIndex(weaponMap,ps,r_weapon), -1 < iVar13)) &&
+       ((pcVar1->predictedPlayerState).weapEquippedData + iVar13 != (PlayerEquippedWeaponState *)0x0
        )) {
-      iVar15 = memcmp(&pcVar3->weaponSelect,_Buf2,0x3c);
-      if (iVar15 == 0) {
-        bVar14 = Dvar_GetBool_Internal_DebugName
+      iVar13 = memcmp(&pcVar1->weaponSelect,r_weapon,0x3c);
+      if (iVar13 == 0) {
+        bVar12 = Dvar_GetBool_Internal_DebugName
                            (DVARBOOL_bg_highPriorityWeaponDebugPrint,
                             "bg_highPriorityWeaponDebugPrint");
-        if (!bVar14) {
+        if (!bVar12) {
           return;
         }
-        BG_WeaponCompleteDef(_Buf2,false);
-        pcVar17 = 
+        BG_WeaponCompleteDef(r_weapon,false);
+        fmt = 
         "HighPriorityDebug - CG_HighPriorityWeapon_Update: Skipping CG_SelectWeapon, cgameGlob->weaponSelect = r_highPriorityWeapon = %s\n"
         ;
       }
       else {
-        bVar14 = CG_SelectWeapon(param_1,_Buf2,0);
-        if (!bVar14) {
+        bVar12 = CG_SelectWeapon(localClientNum,r_weapon,0);
+        if (!bVar12) {
           return;
         }
-        pCVar16 = ClActiveClient::GetClient(param_1);
-        uVar7 = _Buf2->stickerIndices[0];
-        uVar8 = _Buf2->stickerIndices[1];
-        uVar9 = _Buf2->stickerIndices[2];
-        uVar4 = *(undefined8 *)(_Buf2->stickerIndices + 3);
-        uVar5 = *(undefined8 *)(_Buf2->weaponAttachments + 2);
-        uVar6 = *(undefined8 *)(_Buf2->weaponAttachments + 10);
-        (pCVar16->cgameUserCmdWeapon).weaponIdx = _Buf2->weaponIdx;
-        (pCVar16->cgameUserCmdWeapon).stickerIndices[0] = uVar7;
-        (pCVar16->cgameUserCmdWeapon).stickerIndices[1] = uVar8;
-        (pCVar16->cgameUserCmdWeapon).stickerIndices[2] = uVar9;
-        *(undefined8 *)((pCVar16->cgameUserCmdWeapon).stickerIndices + 3) = uVar4;
-        *(undefined8 *)((pCVar16->cgameUserCmdWeapon).weaponAttachments + 2) = uVar5;
-        *(undefined8 *)((pCVar16->cgameUserCmdWeapon).weaponAttachments + 10) = uVar6;
-        uVar4 = *(undefined8 *)(_Buf2->attachmentVariationIndices + 0xd);
-        *(undefined8 *)((pCVar16->cgameUserCmdWeapon).attachmentVariationIndices + 5) =
-             *(undefined8 *)(_Buf2->attachmentVariationIndices + 5);
-        *(undefined8 *)((pCVar16->cgameUserCmdWeapon).attachmentVariationIndices + 0xd) = uVar4;
-        *(undefined8 *)((pCVar16->cgameUserCmdWeapon).attachmentVariationIndices + 0x15) =
-             *(undefined8 *)(_Buf2->attachmentVariationIndices + 0x15);
-        uVar10 = _Buf2->weaponLootId;
-        uVar11 = _Buf2->scopeVariation;
-        uVar12 = _Buf2->visualAttachmentHighAddr;
-        (pCVar16->cgameUserCmdWeapon).weaponCamo = _Buf2->weaponCamo;
-        (pCVar16->cgameUserCmdWeapon).weaponLootId = uVar10;
-        (pCVar16->cgameUserCmdWeapon).scopeVariation = uVar11;
-        (pCVar16->cgameUserCmdWeapon).visualAttachmentHighAddr = uVar12;
-        pCVar16->cgameUserCmdAlternate = 0;
-        bVar14 = Dvar_GetBool_Internal_DebugName
+        pCVar14 = ClActiveClient::GetClient(localClientNum);
+        uVar5 = r_weapon->stickerIndices[0];
+        uVar6 = r_weapon->stickerIndices[1];
+        uVar7 = r_weapon->stickerIndices[2];
+        uVar2 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+        uVar3 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+        uVar4 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+        (pCVar14->cgameUserCmdWeapon).weaponIdx = r_weapon->weaponIdx;
+        (pCVar14->cgameUserCmdWeapon).stickerIndices[0] = uVar5;
+        (pCVar14->cgameUserCmdWeapon).stickerIndices[1] = uVar6;
+        (pCVar14->cgameUserCmdWeapon).stickerIndices[2] = uVar7;
+        *(undefined8 *)((pCVar14->cgameUserCmdWeapon).stickerIndices + 3) = uVar2;
+        *(undefined8 *)((pCVar14->cgameUserCmdWeapon).weaponAttachments + 2) = uVar3;
+        *(undefined8 *)((pCVar14->cgameUserCmdWeapon).weaponAttachments + 10) = uVar4;
+        uVar2 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+        *(undefined8 *)((pCVar14->cgameUserCmdWeapon).attachmentVariationIndices + 5) =
+             *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+        *(undefined8 *)((pCVar14->cgameUserCmdWeapon).attachmentVariationIndices + 0xd) = uVar2;
+        *(undefined8 *)((pCVar14->cgameUserCmdWeapon).attachmentVariationIndices + 0x15) =
+             *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+        uVar8 = r_weapon->weaponLootId;
+        uVar9 = r_weapon->scopeVariation;
+        uVar10 = r_weapon->visualAttachmentHighAddr;
+        (pCVar14->cgameUserCmdWeapon).weaponCamo = r_weapon->weaponCamo;
+        (pCVar14->cgameUserCmdWeapon).weaponLootId = uVar8;
+        (pCVar14->cgameUserCmdWeapon).scopeVariation = uVar9;
+        (pCVar14->cgameUserCmdWeapon).visualAttachmentHighAddr = uVar10;
+        pCVar14->cgameUserCmdAlternate = 0;
+        bVar12 = Dvar_GetBool_Internal_DebugName
                            (DVARBOOL_bg_highPriorityWeaponDebugPrint,
                             "bg_highPriorityWeaponDebugPrint");
-        if (!bVar14) {
+        if (!bVar12) {
           return;
         }
-        BG_WeaponCompleteDef(_Buf2,false);
-        pcVar17 = 
+        BG_WeaponCompleteDef(r_weapon,false);
+        fmt = 
         "HighPriorityDebug - CG_HighPriorityWeapon_Update: CG_SelectWeapon returned true, cgameUserCmdWeapon set to %s\n"
         ;
       }
-      Com_Printf(0x11,pcVar17);
+      Com_Printf(0x11,fmt);
       return;
     }
-    BG_GetWeaponName(_Buf2,local_438,0x400);
+    BG_GetWeaponName(r_weapon,local_438,0x400);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_high_priority_weapon.cpp",
                        0x50,ASSERT_TYPE_ASSERT,

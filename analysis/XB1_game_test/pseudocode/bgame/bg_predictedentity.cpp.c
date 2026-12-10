@@ -31,23 +31,23 @@ void __thiscall BgPredictedEntitySystem::ResetPredictionKeys(BgPredictedEntitySy
 
 void __thiscall
 BgPredictedEntitySystem::SetPredictionKey
-          (BgPredictedEntitySystem *this,playerState_s *param_1,int param_2,uint *param_3)
+          (BgPredictedEntitySystem *this,playerState_s *ps,int serverTime,uint *outPredictionKey)
 
 {
   uint uVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outPredictionKey == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(outPredictionKey)","%s");
   }
-  uVar1 = param_1->clientNum;
-  *param_3 = param_2;
+  uVar1 = ps->clientNum;
+  *outPredictionKey = serverTime;
   if (0xff < this->m_currentPredictionIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x21,
@@ -61,7 +61,7 @@ BgPredictedEntitySystem::SetPredictionKey
                        ASSERT_TYPE_ASSERT,
                        "(static_cast<uint>( clientNum ) < (1u << NUM_BITS_CLIENT_NUM))","%s");
   }
-  param_3[1] = uVar1 << 8 | this->m_currentPredictionIndex;
+  outPredictionKey[1] = uVar1 << 8 | this->m_currentPredictionIndex;
   this->m_currentPredictionIndex = this->m_currentPredictionIndex + 1;
   return;
 }
@@ -93,43 +93,43 @@ void __thiscall BgPredictedEntitySystem::~BgPredictedEntitySystem(BgPredictedEnt
 
 // 1402F5370  GetServerTimeFromPredictionKey  (bgame/bg_predictedentity.cpp:44)
 
-int __cdecl BgPredictedEntitySystem::GetServerTimeFromPredictionKey(uint *param_1)
+int __cdecl BgPredictedEntitySystem::GetServerTimeFromPredictionKey(uint *predictionKey)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (predictionKey == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(predictionKey)","%s");
   }
-  return *param_1;
+  return *predictionKey;
 }
 
 
 // 1402F5300  GetClientNumFromPredictionKey  (bgame/bg_predictedentity.cpp:51)
 
-int __cdecl BgPredictedEntitySystem::GetClientNumFromPredictionKey(uint *param_1)
+int __cdecl BgPredictedEntitySystem::GetClientNumFromPredictionKey(uint *predictionKey)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (predictionKey == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(predictionKey)","%s");
   }
-  return (int)*(byte *)((longlong)param_1 + 5);
+  return (int)*(byte *)((longlong)predictionKey + 5);
 }
 
 
 // 1402F53E0  IsEmptyPredictionKey  (bgame/bg_predictedentity.cpp:61)
 
-bool __cdecl BgPredictedEntitySystem::IsEmptyPredictionKey(uint *param_1)
+bool __cdecl BgPredictedEntitySystem::IsEmptyPredictionKey(uint *predictionKey)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (predictionKey == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"(predictionKey)","%s");
   }
-  if ((*param_1 == 0) && (param_1[1] == 0)) {
+  if ((*predictionKey == 0) && (predictionKey[1] == 0)) {
     return true;
   }
   return false;
@@ -138,20 +138,20 @@ bool __cdecl BgPredictedEntitySystem::IsEmptyPredictionKey(uint *param_1)
 
 // 1402F5460  IsSamePredictionKey  (bgame/bg_predictedentity.cpp:68)
 
-bool __cdecl BgPredictedEntitySystem::IsSamePredictionKey(uint *param_1,uint *param_2)
+bool __cdecl BgPredictedEntitySystem::IsSamePredictionKey(uint *predictionKey1,uint *predictionKey2)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (predictionKey1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(predictionKey1)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (predictionKey2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_predictedentity.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(predictionKey2)","%s");
   }
-  if ((*param_1 == *param_2) && (param_1[1] == param_2[1])) {
+  if ((*predictionKey1 == *predictionKey2) && (predictionKey1[1] == predictionKey2[1])) {
     return true;
   }
   return false;

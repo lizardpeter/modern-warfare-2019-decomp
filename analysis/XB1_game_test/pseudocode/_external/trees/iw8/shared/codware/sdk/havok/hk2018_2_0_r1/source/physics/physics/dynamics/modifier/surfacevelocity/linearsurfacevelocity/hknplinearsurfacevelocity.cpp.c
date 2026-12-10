@@ -4,7 +4,8 @@
 
 hknpLinearSurfaceVelocity * __thiscall
 hknpLinearSurfaceVelocity::hknpLinearSurfaceVelocity
-          (hknpLinearSurfaceVelocity *this,hkVector4f *param_1,Space param_2,ProjectMethod param_3)
+          (hknpLinearSurfaceVelocity *this,hkVector4f *velocity,Space space,
+          ProjectMethod projectMethod)
 
 {
   undefined1 auVar1 [16];
@@ -13,11 +14,11 @@ hknpLinearSurfaceVelocity::hknpLinearSurfaceVelocity
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  auVar1 = vpslldq_avx((undefined1  [16])param_1->m_quad,4);
+  auVar1 = vpslldq_avx((undefined1  [16])velocity->m_quad,4);
   _Var2 = (__m128)vpsrldq_avx(auVar1,4);
   (this->m_velocity).m_quad = _Var2;
-  (this->m_space).m_storage = (uchar)param_2;
-  (this->m_projectMethod).m_storage = (uchar)param_3;
+  (this->m_space).m_storage = (uchar)space;
+  (this->m_projectMethod).m_storage = (uchar)projectMethod;
   (this->m_velocityMeasurePlane).m_quad = (__m128)(ZEXT816(0) << 0x20);
   this->m_maxVelocityScale = 4.0;
   return this;
@@ -29,8 +30,9 @@ hknpLinearSurfaceVelocity::hknpLinearSurfaceVelocity
 
 void __thiscall
 hknpLinearSurfaceVelocity::calcSurfaceVelocity
-          (hknpLinearSurfaceVelocity *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkTransformf *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hknpLinearSurfaceVelocity *this,hkVector4f *positionWs,hkVector4f *normalWs,
+          hkTransformf *shapeTransform,hkVector4f *linearSurfaceVelocityWsOut,
+          hkVector4f *angularSurfaceVelocityWsOut)
 
 {
   uchar uVar1;
@@ -54,28 +56,28 @@ hknpLinearSurfaceVelocity::calcSurfaceVelocity
   _Var10 = (this->m_velocity).m_quad;
   auVar16._0_12_ = ZEXT812(0);
   auVar16._12_4_ = 0;
-  *(undefined1 (*) [16])(param_5->m_quad).m128_f32 = auVar16;
+  *(undefined1 (*) [16])(angularSurfaceVelocityWsOut->m_quad).m128_f32 = auVar16;
   if (uVar1 == '\0') {
     auVar2 = vshufps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,0x55);
     auVar3 = vshufps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,0);
     auVar5 = vshufps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,0xaa);
-    _Var10._0_4_ = auVar2._0_4_ * *(float *)&(param_3->m_rotation).field_0x10 +
-                   auVar3._0_4_ * *(float *)&param_3->m_rotation +
-                   auVar5._0_4_ * *(float *)&(param_3->m_rotation).field_0x20;
-    _Var10._4_4_ = auVar2._4_4_ * *(float *)&(param_3->m_rotation).field_0x14 +
-                   auVar3._4_4_ * *(float *)&(param_3->m_rotation).field_0x4 +
-                   auVar5._4_4_ * *(float *)&(param_3->m_rotation).field_0x24;
-    _Var10._8_4_ = auVar2._8_4_ * *(float *)&(param_3->m_rotation).field_0x18 +
-                   auVar3._8_4_ * *(float *)&(param_3->m_rotation).field_0x8 +
-                   auVar5._8_4_ * *(float *)&(param_3->m_rotation).field_0x28;
+    _Var10._0_4_ = auVar2._0_4_ * *(float *)&(shapeTransform->m_rotation).field_0x10 +
+                   auVar3._0_4_ * *(float *)&shapeTransform->m_rotation +
+                   auVar5._0_4_ * *(float *)&(shapeTransform->m_rotation).field_0x20;
+    _Var10._4_4_ = auVar2._4_4_ * *(float *)&(shapeTransform->m_rotation).field_0x14 +
+                   auVar3._4_4_ * *(float *)&(shapeTransform->m_rotation).field_0x4 +
+                   auVar5._4_4_ * *(float *)&(shapeTransform->m_rotation).field_0x24;
+    _Var10._8_4_ = auVar2._8_4_ * *(float *)&(shapeTransform->m_rotation).field_0x18 +
+                   auVar3._8_4_ * *(float *)&(shapeTransform->m_rotation).field_0x8 +
+                   auVar5._8_4_ * *(float *)&(shapeTransform->m_rotation).field_0x28;
     _Var10._12_4_ =
-         auVar2._12_4_ * *(float *)&(param_3->m_rotation).field_0x1c +
-         auVar3._12_4_ * *(float *)&(param_3->m_rotation).field_0xc +
-         auVar5._12_4_ * *(float *)&(param_3->m_rotation).field_0x2c;
+         auVar2._12_4_ * *(float *)&(shapeTransform->m_rotation).field_0x1c +
+         auVar3._12_4_ * *(float *)&(shapeTransform->m_rotation).field_0xc +
+         auVar5._12_4_ * *(float *)&(shapeTransform->m_rotation).field_0x2c;
   }
   if ((this->m_projectMethod).m_storage != '\0') {
     auVar2 = *(undefined1 (*) [16])(this->m_velocityMeasurePlane).m_quad.m128_f32;
-    auVar3 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+    auVar3 = *(undefined1 (*) [16])(normalWs->m_quad).m128_f32;
     auVar5 = vdpps_avx(auVar3,(undefined1  [16])_Var10,0x7f);
     auVar6._0_4_ = auVar5._0_4_ * auVar3._0_4_;
     auVar6._4_4_ = auVar5._4_4_ * auVar3._4_4_;
@@ -124,25 +126,25 @@ hknpLinearSurfaceVelocity::calcSurfaceVelocity
     auVar5._12_4_ = auVar3._12_4_ * fVar15 * fVar15;
     auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar5);
     auVar16 = vcmpps_avx(auVar3,auVar16,2);
-    (param_4->m_quad).m128_f32[0] =
+    (linearSurfaceVelocityWsOut->m_quad).m128_f32[0] =
          auVar2._0_4_ *
          (float)(~auVar16._0_4_ & (uint)(auVar5._0_4_ * fVar12 * (float)0x3f000000 * auVar3._0_4_))
          * auVar4._0_4_;
-    (param_4->m_quad).m128_f32[1] =
+    (linearSurfaceVelocityWsOut->m_quad).m128_f32[1] =
          auVar2._4_4_ *
          (float)(~auVar16._4_4_ & (uint)(auVar5._4_4_ * fVar13 * (float)0x3f000000 * auVar3._4_4_))
          * auVar4._4_4_;
-    (param_4->m_quad).m128_f32[2] =
+    (linearSurfaceVelocityWsOut->m_quad).m128_f32[2] =
          auVar2._8_4_ *
          (float)(~auVar16._8_4_ & (uint)(auVar5._8_4_ * fVar14 * (float)0x3f000000 * auVar3._8_4_))
          * auVar4._8_4_;
-    (param_4->m_quad).m128_f32[3] =
+    (linearSurfaceVelocityWsOut->m_quad).m128_f32[3] =
          auVar2._12_4_ *
          (float)(~auVar16._12_4_ &
                 (uint)(auVar5._12_4_ * fVar15 * (float)0x3f000000 * auVar3._12_4_)) * auVar4._12_4_;
     return;
   }
-  param_4->m_quad = _Var10;
+  linearSurfaceVelocityWsOut->m_quad = _Var10;
   return;
 }
 

@@ -7,7 +7,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId(char *param_1,uint param_2)
+bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId(char *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -19,7 +19,7 @@ bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId(char *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  bdHandleAssert(0x18 < param_2,"bufferSize >= 25",
+  bdHandleAssert(0x18 < bufferSize,"bufferSize >= 25",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdclienttransactionidhelper.cpp"
                  ,"bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId",0xf,
                  "clientTransactionId buffer must be >= 25.");
@@ -41,7 +41,7 @@ bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId(char *param_
   }
 LAB_1436a3c7b:
   bdTrulyRandomImpl::getRandomUByte8(bdSingleton<bdTrulyRandomImpl>::m_instance,local_28,0x10);
-  bdBase64::encodeURLSafe((schar *)local_28,0x10,param_1,param_2);
+  bdBase64::encodeURLSafe((schar *)local_28,0x10,buffer,bufferSize);
   return;
 }
 

@@ -6,11 +6,11 @@
 
 bdMarketingComms * __thiscall
 bdMarketingComms::bdMarketingComms
-          (bdMarketingComms *this,bdRemoteTaskManager *param_1,char *param_2)
+          (bdMarketingComms *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -32,7 +32,7 @@ void __thiscall bdMarketingComms::~bdMarketingComms(bdMarketingComms *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketingComms::getMessages
-          (bdMarketingComms *this,char *param_1,bdMarketingMessage *param_2,uint param_3)
+          (bdMarketingComms *this,char *locale,bdMarketingMessage *messages,uint numMessages)
 
 {
   longlong *plVar1;
@@ -48,36 +48,36 @@ bdMarketingComms::getMessages
   bdTaskResult *pbVar10;
   bdTaskResult *pbVar11;
   undefined4 in_register_0000008c;
-  bdTaskResult *pbVar12;
-  ulonglong uVar13;
+  bdTaskResult *result;
+  ulonglong uVar12;
   uint in_stack_00000028;
   bdReference<bdTaskByteBuffer> local_50;
   undefined8 local_48;
   
-  pbVar12 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+  result = (bdTaskResult *)CONCAT44(in_register_0000008c,numMessages);
   local_48 = 0xfffffffffffffffe;
   pbVar8 = (bdTaskByteBuffer *)0x0;
   iVar5 = 0;
-  uVar13 = (ulonglong)in_stack_00000028;
-  if (param_2 != (bdMarketingMessage *)0x0) {
-    pvVar7 = memchr(param_2,0,0x14);
+  uVar12 = (ulonglong)in_stack_00000028;
+  if (messages != (bdMarketingMessage *)0x0) {
+    pvVar7 = memchr(messages,0,0x14);
     iVar5 = 0x14;
     if (pvVar7 != (void *)0x0) {
-      iVar5 = (int)pvVar7 - (int)param_2;
+      iVar5 = (int)pvVar7 - (int)messages;
     }
     iVar5 = iVar5 + 2;
   }
   uVar9 = in_stack_00000028 + 0x48 + iVar5;
-  pbVar10 = pbVar12;
-  pbVar11 = pbVar12;
+  pbVar10 = result;
+  pbVar11 = result;
   if (in_stack_00000028 != 0) {
     do {
       iVar5 = (**(code **)(*(longlong *)pbVar11 + 8))(pbVar10);
       uVar9 = uVar9 + iVar5;
-      uVar13 = uVar13 - 1;
+      uVar12 = uVar12 - 1;
       pbVar10 = (bdTaskResult *)&pbVar10[0xc2].field_0x8;
       pbVar11 = (bdTaskResult *)&pbVar11[0xc2].field_0x8;
-    } while (uVar13 != 0);
+    } while (uVar12 != 0);
   }
   this_00 = bdMemory::allocate(0x58);
   local_50.m_ptr = pbVar8;
@@ -89,22 +89,22 @@ bdMarketingComms::getMessages
     *(int *)&(local_50.m_ptr)->_padding_ = (int)(local_50.m_ptr)->_padding_ + 1;
     UNLOCK();
   }
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  locale[0] = '\0';
+  locale[1] = '\0';
+  locale[2] = '\0';
+  locale[3] = '\0';
+  locale[4] = '\0';
+  locale[5] = '\0';
+  locale[6] = '\0';
+  locale[7] = '\0';
   bdRemoteTaskManager::initTaskBuffer(&local_50,'h','\x01');
-  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)local_50.m_ptr,(char *)param_2,0x14);
-  pbVar10 = pbVar12;
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)local_50.m_ptr,(char *)messages,0x14);
+  pbVar10 = result;
   if (in_stack_00000028 != 0) {
     do {
       if ((bVar3 == false) ||
          (cVar4 = (**(code **)(*(longlong *)pbVar10 + 0x10))
-                            ((longlong)pbVar8 * 0x1848 + (longlong)pbVar12,local_50.m_ptr),
+                            ((longlong)pbVar8 * 0x1848 + (longlong)result,local_50.m_ptr),
          cVar4 == '\0')) {
         bVar3 = false;
       }
@@ -118,9 +118,9 @@ bdMarketingComms::getMessages
   }
   if (bVar3 == true) {
     bVar6 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_50);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)locale,&local_50);
     if (bVar6 == BD_NO_ERROR) {
-      bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,pbVar12,in_stack_00000028);
+      bdRemoteTask::setTaskResult(*(bdRemoteTask **)locale,result,in_stack_00000028);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","marketingcomms",
@@ -143,7 +143,7 @@ bdMarketingComms::getMessages
       (**(code **)(local_50.m_ptr)->_padding_)(local_50.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)locale;
 }
 
 
@@ -153,7 +153,8 @@ bdMarketingComms::getMessages
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketingComms::getMessages
-          (bdMarketingComms *this,char *param_1,bdCommsLocationMessages *param_2,uint param_3)
+          (bdMarketingComms *this,char *locale,bdCommsLocationMessages *locationMessages,
+          uint locationMessagesCount)
 
 {
   char cVar1;
@@ -172,15 +173,15 @@ bdMarketingComms::getMessages
   bdTaskResult *local_48;
   bdTaskResult **local_40;
   
-  pbVar6 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  pbVar6 = (bdTaskResult *)CONCAT44(in_register_0000008c,locationMessagesCount);
+  locale[0] = '\0';
+  locale[1] = '\0';
+  locale[2] = '\0';
+  locale[3] = '\0';
+  locale[4] = '\0';
+  locale[5] = '\0';
+  locale[6] = '\0';
+  locale[7] = '\0';
   bdHandleAssert(in_stack_00000028 != 0,"(locationMessagesCount > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketingcomms\\bdmarketingcomms.cpp"
                  ,"bdMarketingComms::getMessages",0x52,
@@ -190,14 +191,14 @@ bdMarketingComms::getMessages
                  ,"bdMarketingComms::getMessages",0x53,
                  "Cannot Call getMessages() with NULL locationMessages");
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)locale;
   }
   if (pbVar6 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)locale;
   }
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'h','\x05',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_78,(char *)param_2,0x14);
+  bdBufferParams::addString((bdBufferParams *)local_78,(char *)locationMessages,0x14);
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
   if (cVar1 != '\0') {
     if (local_58 != false) {
@@ -264,7 +265,7 @@ LAB_143648a04:
      (((local_68 != false && (local_60.m_ptr != (bdByteBuffer *)0x0)) &&
       ((local_60.m_ptr)->m_data != (uchar *)0x0)))) {
     bVar3 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)locale,
                        (bdTaskParams *)local_78);
     if (bVar3 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","marketingcomms",
@@ -278,7 +279,7 @@ LAB_143648a04:
                  ,"bdMarketingComms::getMessages",0x73,"Failed to write param into buffer");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)locale;
 }
 
 
@@ -288,8 +289,8 @@ LAB_143648a04:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketingComms::getMessages
-          (bdMarketingComms *this,bdCommsGetMessagesRequest *param_1,
-          bdCommsGetMessagesResponse *param_2)
+          (bdMarketingComms *this,bdCommsGetMessagesRequest *request,
+          bdCommsGetMessagesResponse *response)
 
 {
   longlong *plVar1;
@@ -299,20 +300,20 @@ bdMarketingComms::getMessages
   bdReference<bdStructBufferTask> local_res10;
   
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
-  bdHandleAssert(*(int *)((longlong)&param_2[1].m_messages.m_data + 4) != 0,
+  bdHandleAssert(*(int *)((longlong)&response[1].m_messages.m_data + 4) != 0,
                  "(request->m_locationCounts.getSize() > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketingcomms\\bdmarketingcomms.cpp"
                  ,"bdMarketingComms::getMessages",0x82,
                  "Cannot Call getMessages() with empty locationCounts.");
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_res10,'h','\x06',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)response,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","marketingcomms",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketingcomms\\bdmarketingcomms.cpp"
                  ,"bdMarketingComms::getMessages",0x8a,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -326,7 +327,7 @@ bdMarketingComms::getMessages
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -336,7 +337,7 @@ bdMarketingComms::getMessages
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketingComms::reportFullMessagesViewed
-          (bdMarketingComms *this,bdMarketingMessage *param_1,uint param_2)
+          (bdMarketingComms *this,bdMarketingMessage *messages,uint numMessages)
 
 {
   char cVar1;
@@ -354,9 +355,9 @@ bdMarketingComms::reportFullMessagesViewed
   bool local_58;
   int local_54;
   
-  lVar5 = CONCAT44(in_register_00000084,param_2);
+  lVar5 = CONCAT44(in_register_00000084,numMessages);
   uVar4 = 0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)messages = 0;
   bdHandleAssert(lVar5 != 0,"(messages != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketingcomms\\bdmarketingcomms.cpp"
                  ,"bdMarketingComms::reportFullMessagesViewed",0x95,
@@ -369,10 +370,10 @@ bdMarketingComms::reportFullMessagesViewed
                  ,"bdMarketingComms::reportFullMessagesViewed",0x96,
                  "Cannot Call reportMessagesViewed() with zero messages");
   if (lVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)messages;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)messages;
   }
   uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'h','\x04',0x400,0xffff);
@@ -435,7 +436,7 @@ LAB_143649121:
      (((local_68 != false && (local_60.m_ptr != (bdByteBuffer *)0x0)) &&
       ((local_60.m_ptr)->m_data != (uchar *)0x0)))) {
     bVar3 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)messages,
                        (bdTaskParams *)local_78);
     if (bVar3 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","marketingcomms",
@@ -451,7 +452,7 @@ LAB_143649121:
                  "Failed to write param into buffer");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)messages;
 }
 
 
@@ -461,8 +462,8 @@ LAB_143649121:
 
 bdReference<bdRemoteTask> __thiscall
 bdMarketingComms::reportMessagesViewed
-          (bdMarketingComms *this,bdCommsReportMessagesViewedRequest *param_1,
-          bdCommsReportMessagesViewedResponse *param_2)
+          (bdMarketingComms *this,bdCommsReportMessagesViewedRequest *request,
+          bdCommsReportMessagesViewedResponse *response)
 
 {
   longlong *plVar1;
@@ -472,19 +473,19 @@ bdMarketingComms::reportMessagesViewed
   bdReference<bdStructBufferTask> local_res10;
   
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
-  bdHandleAssert(*(int *)&param_2[1].field_0xc != 0,"(request->m_messages.getSize() > 0)",
+  bdHandleAssert(*(int *)&response[1].field_0xc != 0,"(request->m_messages.getSize() > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketingcomms\\bdmarketingcomms.cpp"
                  ,"bdMarketingComms::reportMessagesViewed",0xc1,
                  "Cannot Call reportMessagesViewed() with empty messages.");
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_res10,'h','\a',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)response,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","marketingcomms",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketingcomms\\bdmarketingcomms.cpp"
                  ,"bdMarketingComms::reportMessagesViewed",0xc9,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)request = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -498,7 +499,7 @@ bdMarketingComms::reportMessagesViewed
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 

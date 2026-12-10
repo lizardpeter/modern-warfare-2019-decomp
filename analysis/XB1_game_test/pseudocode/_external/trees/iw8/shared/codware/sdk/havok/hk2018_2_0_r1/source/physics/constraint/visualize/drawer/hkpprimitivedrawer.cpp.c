@@ -13,10 +13,11 @@ hkpPrimitiveDrawer * __thiscall hkpPrimitiveDrawer::hkpPrimitiveDrawer(hkpPrimit
 // 14309F610  setDisplayHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/visualize/drawer/hkpprimitivedrawer.cpp:24)
 
 void __thiscall
-hkpPrimitiveDrawer::setDisplayHandler(hkpPrimitiveDrawer *this,hkDebugDisplayHandler *param_1)
+hkpPrimitiveDrawer::setDisplayHandler
+          (hkpPrimitiveDrawer *this,hkDebugDisplayHandler *displayHandler)
 
 {
-  this->m_displayHandler = param_1;
+  this->m_displayHandler = displayHandler;
   return;
 }
 
@@ -28,8 +29,8 @@ hkpPrimitiveDrawer::setDisplayHandler(hkpPrimitiveDrawer *this,hkDebugDisplayHan
 
 void __thiscall
 hkpPrimitiveDrawer::displayArrow
-          (hkpPrimitiveDrawer *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          uint param_4,float param_5,ulong64 param_6,int param_7)
+          (hkpPrimitiveDrawer *this,hkVector4f *startPos,hkVector4f *arrowDirection,
+          hkVector4f *perpDirection,uint color,float scale,ulong64 id,int tag)
 
 {
   undefined1 auVar1 [16];
@@ -49,21 +50,21 @@ hkpPrimitiveDrawer::displayArrow
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_f8;
-  local_98._0_4_ = param_5 * (param_2->m_quad).m128_f32[0] + (param_1->m_quad).m128_f32[0];
-  local_98._4_4_ = param_5 * (param_2->m_quad).m128_f32[1] + (param_1->m_quad).m128_f32[1];
-  fStack_90 = param_5 * (param_2->m_quad).m128_f32[2] + (param_1->m_quad).m128_f32[2];
-  fStack_8c = param_5 * (param_2->m_quad).m128_f32[3] + (param_1->m_quad).m128_f32[3];
+  local_98._0_4_ = scale * (arrowDirection->m_quad).m128_f32[0] + (startPos->m_quad).m128_f32[0];
+  local_98._4_4_ = scale * (arrowDirection->m_quad).m128_f32[1] + (startPos->m_quad).m128_f32[1];
+  fStack_90 = scale * (arrowDirection->m_quad).m128_f32[2] + (startPos->m_quad).m128_f32[2];
+  fStack_8c = scale * (arrowDirection->m_quad).m128_f32[3] + (startPos->m_quad).m128_f32[3];
   local_d8 = local_98;
-  local_c8 = param_7;
-  local_d0 = param_4;
+  local_c8 = tag;
+  local_d0 = color;
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_b8,param_6,param_1);
-  hkQuaternionf::setAxisAngle(&local_78,param_3,0.7853982);
-  hkQuaternionf::setAxisAngle(&local_68,param_3,-1.5707964);
-  local_a8.m128_u64[0] = *(undefined8 *)&param_2->m_quad;
-  local_a8.m128_u64[1] = *(ulong64 *)((longlong)&param_2->m_quad + 8);
+            (this->m_displayHandler,local_b8,id,startPos);
+  hkQuaternionf::setAxisAngle(&local_78,perpDirection,0.7853982);
+  hkQuaternionf::setAxisAngle(&local_68,perpDirection,-1.5707964);
+  local_a8.m128_u64[0] = *(undefined8 *)&arrowDirection->m_quad;
+  local_a8.m128_u64[1] = *(ulong64 *)((longlong)&arrowDirection->m_quad + 8);
   hkVector4f::setRotatedDir((hkVector4f *)&local_a8,&local_78,(hkVector4f *)&local_a8);
-  local_b8[0] = param_5 * -0.333;
+  local_b8[0] = scale * -0.333;
   auVar2 = ZEXT464((uint)local_b8[0]);
   local_d8 = local_88;
   auVar1 = vshufps_avx(ZEXT416((uint)local_b8[0]),ZEXT416((uint)local_b8[0]),0);
@@ -71,10 +72,10 @@ hkpPrimitiveDrawer::displayArrow
   local_88._4_4_ = auVar1._4_4_ * local_a8.m128_f32[1] + (float)local_98._4_4_;
   local_88._8_4_ = auVar1._8_4_ * local_a8.m128_f32[2] + fStack_90;
   local_88._12_4_ = auVar1._12_4_ * local_a8.m128_f32[3] + fStack_8c;
-  local_c8 = param_7;
-  local_d0 = param_4;
+  local_c8 = tag;
+  local_d0 = color;
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_b8,param_6,local_98);
+            (this->m_displayHandler,local_b8,id,local_98);
   hkVector4f::setRotatedDir((hkVector4f *)&local_a8,&local_68,(hkVector4f *)&local_a8);
   local_d8 = local_88;
   auVar1 = vshufps_avx(auVar2._0_16_,auVar2._0_16_,0);
@@ -83,10 +84,10 @@ hkpPrimitiveDrawer::displayArrow
   local_88._8_4_ = auVar1._8_4_ * local_a8.m128_f32[2] + fStack_90;
   local_88._12_4_ = auVar1._12_4_ * local_a8.m128_f32[3] + fStack_8c;
   local_b8[0] = auVar2._0_4_;
-  local_c8 = param_7;
-  local_d0 = param_4;
+  local_c8 = tag;
+  local_d0 = color;
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_b8,param_6,local_98);
+            (this->m_displayHandler,local_b8,id,local_98);
   return;
 }
 
@@ -99,9 +100,8 @@ hkpPrimitiveDrawer::displayArrow
 
 void __thiscall
 hkpPrimitiveDrawer::drawSemiCircle
-          (hkpPrimitiveDrawer *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          float param_4,float param_5,float param_6,int param_7,uint param_8,ulong64 param_9,
-          int param_10)
+          (hkpPrimitiveDrawer *this,hkVector4f *center,hkVector4f *normal,hkVector4f *startPerp,
+          float thetaMin,float thetaMax,float radius,int numSegments,uint color,ulong64 id,int tag)
 
 {
   undefined1 auVar1 [16];
@@ -129,7 +129,7 @@ hkpPrimitiveDrawer::drawSemiCircle
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_f8;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(startPerp->m_quad).m128_f32;
   auVar3 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar6 = vrsqrtps_avx(auVar3);
   auVar12._0_12_ = ZEXT812(0);
@@ -144,15 +144,15 @@ hkpPrimitiveDrawer::drawSemiCircle
   auVar6._8_4_ = fVar10 * auVar3._8_4_ * fVar10;
   auVar6._12_4_ = fVar11 * auVar3._12_4_ * fVar11;
   auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar6);
-  (param_3->m_quad).m128_f32[0] =
+  (startPerp->m_quad).m128_f32[0] =
        (float)(~auVar2._0_4_ & (uint)(auVar3._0_4_ * fVar8 * (float)0x3f000000)) * auVar1._0_4_;
-  (param_3->m_quad).m128_f32[1] =
+  (startPerp->m_quad).m128_f32[1] =
        (float)(~auVar2._4_4_ & (uint)(auVar3._4_4_ * fVar9 * (float)0x3f000000)) * auVar1._4_4_;
-  (param_3->m_quad).m128_f32[2] =
+  (startPerp->m_quad).m128_f32[2] =
        (float)(~auVar2._8_4_ & (uint)(auVar3._8_4_ * fVar10 * (float)0x3f000000)) * auVar1._8_4_;
-  (param_3->m_quad).m128_f32[3] =
+  (startPerp->m_quad).m128_f32[3] =
        (float)(~auVar2._12_4_ & (uint)(auVar3._12_4_ * fVar11 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(normal->m_quad).m128_f32;
   auVar3 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar6 = vrsqrtps_avx(auVar3);
   auVar2 = vcmpps_avx(auVar3,auVar12,2);
@@ -165,41 +165,41 @@ hkpPrimitiveDrawer::drawSemiCircle
   auVar7._8_4_ = fVar10 * auVar3._8_4_ * fVar10;
   auVar7._12_4_ = fVar11 * auVar3._12_4_ * fVar11;
   auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
-  (param_2->m_quad).m128_f32[0] =
+  (normal->m_quad).m128_f32[0] =
        (float)(~auVar2._0_4_ & (uint)(auVar3._0_4_ * fVar8 * (float)0x3f000000)) * auVar1._0_4_;
-  (param_2->m_quad).m128_f32[1] =
+  (normal->m_quad).m128_f32[1] =
        (float)(~auVar2._4_4_ & (uint)(auVar3._4_4_ * fVar9 * (float)0x3f000000)) * auVar1._4_4_;
-  (param_2->m_quad).m128_f32[2] =
+  (normal->m_quad).m128_f32[2] =
        (float)(~auVar2._8_4_ & (uint)(auVar3._8_4_ * fVar10 * (float)0x3f000000)) * auVar1._8_4_;
-  (param_2->m_quad).m128_f32[3] =
+  (normal->m_quad).m128_f32[3] =
        (float)(~auVar2._12_4_ & (uint)(auVar3._12_4_ * fVar11 * (float)0x3f000000)) * auVar1._12_4_;
-  hkRotationImpl<float>::setAxisAngle((hkRotationImpl<float> *)&local_88,param_2,param_4);
-  local_a8._4_4_ = param_6 * (param_3->m_quad).m128_f32[1];
-  local_a8._0_4_ = param_6 * (param_3->m_quad).m128_f32[0];
-  fStack_a0 = param_6 * (param_3->m_quad).m128_f32[2];
-  fStack_9c = param_6 * (param_3->m_quad).m128_f32[3];
+  hkRotationImpl<float>::setAxisAngle((hkRotationImpl<float> *)&local_88,normal,thetaMin);
+  local_a8._4_4_ = radius * (startPerp->m_quad).m128_f32[1];
+  local_a8._0_4_ = radius * (startPerp->m_quad).m128_f32[0];
+  fStack_a0 = radius * (startPerp->m_quad).m128_f32[2];
+  fStack_9c = radius * (startPerp->m_quad).m128_f32[3];
   hkVector4f::setRotatedDir((hkVector4f *)local_a8,&local_88,(hkVector4f *)local_a8);
-  uVar4 = (ulonglong)(uint)param_7;
-  local_a8._4_4_ = (float)local_a8._4_4_ + (param_1->m_quad).m128_f32[1];
-  local_a8._0_4_ = (float)local_a8._0_4_ + (param_1->m_quad).m128_f32[0];
-  fStack_a0 = fStack_a0 + (param_1->m_quad).m128_f32[2];
-  fStack_9c = fStack_9c + (param_1->m_quad).m128_f32[3];
+  uVar4 = (ulonglong)(uint)numSegments;
+  local_a8._4_4_ = (float)local_a8._4_4_ + (center->m_quad).m128_f32[1];
+  local_a8._0_4_ = (float)local_a8._0_4_ + (center->m_quad).m128_f32[0];
+  fStack_a0 = fStack_a0 + (center->m_quad).m128_f32[2];
+  fStack_9c = fStack_9c + (center->m_quad).m128_f32[3];
   hkRotationImpl<float>::setAxisAngle
-            ((hkRotationImpl<float> *)&local_88,param_2,(param_5 - param_4) / (float)param_7);
-  if (0 < param_7) {
+            ((hkRotationImpl<float> *)&local_88,normal,(thetaMax - thetaMin) / (float)numSegments);
+  if (0 < numSegments) {
     do {
-      local_98.m128_f32 = (float  [4])vsubps_avx(_local_a8,param_1->m_quad);
+      local_98.m128_f32 = (float  [4])vsubps_avx(_local_a8,center->m_quad);
       hkVector4f::setRotatedDir((hkVector4f *)&local_98,&local_88,(hkVector4f *)&local_98);
       local_d8 = &local_98;
-      _Var5._0_4_ = local_98.m128_f32[0] + (param_1->m_quad).m128_f32[0];
-      _Var5._4_4_ = local_98.m128_f32[1] + (param_1->m_quad).m128_f32[1];
-      _Var5._8_4_ = local_98.m128_f32[2] + (param_1->m_quad).m128_f32[2];
-      _Var5._12_4_ = local_98.m128_f32[3] + (param_1->m_quad).m128_f32[3];
-      local_c8 = param_10;
-      local_d0 = param_8;
+      _Var5._0_4_ = local_98.m128_f32[0] + (center->m_quad).m128_f32[0];
+      _Var5._4_4_ = local_98.m128_f32[1] + (center->m_quad).m128_f32[1];
+      _Var5._8_4_ = local_98.m128_f32[2] + (center->m_quad).m128_f32[2];
+      _Var5._12_4_ = local_98.m128_f32[3] + (center->m_quad).m128_f32[3];
+      local_c8 = tag;
+      local_d0 = color;
       local_98 = _Var5;
       (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-                (this->m_displayHandler,local_b8,param_9,local_a8);
+                (this->m_displayHandler,local_b8,id,local_a8);
       _local_a8 = local_98;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
@@ -215,8 +215,8 @@ hkpPrimitiveDrawer::drawSemiCircle
 
 void __thiscall
 hkpPrimitiveDrawer::displayOrientedPoint
-          (hkpPrimitiveDrawer *this,hkVector4f *param_1,hkRotationImpl<float> *param_2,float param_3
-          ,uint param_4,ulong64 param_5,int param_6)
+          (hkpPrimitiveDrawer *this,hkVector4f *position,hkRotationImpl<float> *rot,float s,
+          uint color,ulong64 id,int tag)
 
 {
   undefined1 auVar1 [16];
@@ -247,68 +247,68 @@ hkpPrimitiveDrawer::displayOrientedPoint
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_d8;
-  fVar9 = *(float *)&param_2->field_0x10;
-  fVar10 = *(float *)&param_2->field_0x14;
-  fVar11 = *(float *)&param_2->field_0x18;
-  fVar12 = *(float *)&param_2->field_0x1c;
-  fVar15 = *(float *)&param_2->field_0x20;
-  fVar16 = *(float *)&param_2->field_0x24;
-  fVar17 = *(float *)&param_2->field_0x28;
-  fVar18 = *(float *)&param_2->field_0x2c;
+  fVar9 = *(float *)&rot->field_0x10;
+  fVar10 = *(float *)&rot->field_0x14;
+  fVar11 = *(float *)&rot->field_0x18;
+  fVar12 = *(float *)&rot->field_0x1c;
+  fVar15 = *(float *)&rot->field_0x20;
+  fVar16 = *(float *)&rot->field_0x24;
+  fVar17 = *(float *)&rot->field_0x28;
+  fVar18 = *(float *)&rot->field_0x2c;
   auVar5._4_8_ = SUB128(ZEXT812(0),4);
-  auVar5._0_4_ = param_3;
+  auVar5._0_4_ = s;
   auVar5._12_4_ = 0;
   auVar3 = vshufps_avx(auVar5,auVar5,0);
   auVar14 = ZEXT1664(auVar3);
-  auVar1._0_4_ = auVar3._0_4_ * *(float *)param_2;
-  auVar1._4_4_ = auVar3._4_4_ * *(float *)&param_2->field_0x4;
-  auVar1._8_4_ = auVar3._8_4_ * *(float *)&param_2->field_0x8;
-  auVar1._12_4_ = auVar3._12_4_ * *(float *)&param_2->field_0xc;
-  local_78 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar1);
+  auVar1._0_4_ = auVar3._0_4_ * *(float *)rot;
+  auVar1._4_4_ = auVar3._4_4_ * *(float *)&rot->field_0x4;
+  auVar1._8_4_ = auVar3._8_4_ * *(float *)&rot->field_0x8;
+  auVar1._12_4_ = auVar3._12_4_ * *(float *)&rot->field_0xc;
+  local_78 = vsubps_avx((undefined1  [16])position->m_quad,auVar1);
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   auVar3 = vsubps_avx(auVar6,auVar3);
   auVar13 = ZEXT1664(auVar3);
-  auVar2._0_4_ = auVar3._0_4_ * *(float *)param_2;
-  auVar2._4_4_ = auVar3._4_4_ * *(float *)&param_2->field_0x4;
-  auVar2._8_4_ = auVar3._8_4_ * *(float *)&param_2->field_0x8;
-  auVar2._12_4_ = auVar3._12_4_ * *(float *)&param_2->field_0xc;
+  auVar2._0_4_ = auVar3._0_4_ * *(float *)rot;
+  auVar2._4_4_ = auVar3._4_4_ * *(float *)&rot->field_0x4;
+  auVar2._8_4_ = auVar3._8_4_ * *(float *)&rot->field_0x8;
+  auVar2._12_4_ = auVar3._12_4_ * *(float *)&rot->field_0xc;
   local_b8 = local_88;
-  local_a8 = param_6;
-  local_88 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar2);
-  local_b0 = param_4;
+  local_a8 = tag;
+  local_88 = vsubps_avx((undefined1  [16])position->m_quad,auVar2);
+  local_b0 = color;
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_98,param_5,local_78);
+            (this->m_displayHandler,local_98,id,local_78);
   local_b8 = local_88;
   auVar3._0_4_ = auVar14._0_4_ * fVar9;
   auVar3._4_4_ = auVar14._4_4_ * fVar10;
   auVar3._8_4_ = auVar14._8_4_ * fVar11;
   auVar3._12_4_ = auVar14._12_4_ * fVar12;
-  local_78 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar3);
+  local_78 = vsubps_avx((undefined1  [16])position->m_quad,auVar3);
   auVar7._0_4_ = auVar13._0_4_ * fVar9;
   auVar7._4_4_ = auVar13._4_4_ * fVar10;
   auVar7._8_4_ = auVar13._8_4_ * fVar11;
   auVar7._12_4_ = auVar13._12_4_ * fVar12;
-  local_88 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar7);
-  local_a8 = param_6;
-  local_b0 = param_4;
+  local_88 = vsubps_avx((undefined1  [16])position->m_quad,auVar7);
+  local_a8 = tag;
+  local_b0 = color;
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_98,param_5,local_78);
+            (this->m_displayHandler,local_98,id,local_78);
   local_b8 = local_88;
   auVar4._0_4_ = auVar14._0_4_ * fVar15;
   auVar4._4_4_ = auVar14._4_4_ * fVar16;
   auVar4._8_4_ = auVar14._8_4_ * fVar17;
   auVar4._12_4_ = auVar14._12_4_ * fVar18;
-  local_78 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar4);
+  local_78 = vsubps_avx((undefined1  [16])position->m_quad,auVar4);
   auVar8._0_4_ = auVar13._0_4_ * fVar15;
   auVar8._4_4_ = auVar13._4_4_ * fVar16;
   auVar8._8_4_ = auVar13._8_4_ * fVar17;
   auVar8._12_4_ = auVar13._12_4_ * fVar18;
-  local_88 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar8);
-  local_a8 = param_6;
-  local_b0 = param_4;
+  local_88 = vsubps_avx((undefined1  [16])position->m_quad,auVar8);
+  local_a8 = tag;
+  local_b0 = color;
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_98,param_5,local_78);
+            (this->m_displayHandler,local_98,id,local_78);
   return;
 }
 
@@ -322,8 +322,8 @@ hkpPrimitiveDrawer::displayOrientedPoint
 
 void __thiscall
 hkpPrimitiveDrawer::displayCone
-          (hkpPrimitiveDrawer *this,float param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,int param_5,uint param_6,float param_7,ulong64 param_8,int param_9)
+          (hkpPrimitiveDrawer *this,float coneAngle,hkVector4f *startPos,hkVector4f *coneAxis,
+          hkVector4f *perpVector,int numSegments,uint color,float coneSize,ulong64 id,int tag)
 
 {
   float fVar1;
@@ -331,16 +331,16 @@ hkpPrimitiveDrawer::displayCone
   float fVar3;
   float fVar4;
   hkMemoryRouter *phVar5;
-  float *pfVar6;
-  int iVar7;
-  float *pfVar8;
-  longlong lVar9;
+  float *p;
+  int iVar6;
+  float *pfVar7;
+  longlong lVar8;
   undefined1 in_register_00001244 [60];
-  float fVar10;
+  float fVar9;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  undefined1 auVar11 [64];
+  undefined1 auVar10 [64];
   undefined1 auStack_f8 [32];
   float *local_d8;
   uint local_d0;
@@ -353,68 +353,68 @@ hkpPrimitiveDrawer::displayCone
   hkQuaternionf local_78;
   ulonglong local_68;
   
-  auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_1;
+  auVar10._4_60_ = in_register_00001244;
+  auVar10._0_4_ = coneAngle;
   local_68 = __security_cookie ^ (ulonglong)auStack_f8;
-  lVar9 = (longlong)param_5;
-  auVar11 = ZEXT1664(auVar11._0_16_);
+  lVar8 = (longlong)numSegments;
+  auVar10 = ZEXT1664(auVar10._0_16_);
   local_b0 = this;
   phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar5 == (hkMemoryRouter *)0x0) {
     phVar5 = hkMemoryRouter::s_fallbackRouter;
   }
-  pfVar6 = hkMemoryRouter::easyAlloc(phVar5->m_heap,param_5 << 4);
-  local_b8[0] = param_7 / auVar11._0_4_;
-  hkQuaternionf::setAxisAngle(&local_88,param_4,auVar11._0_4_);
-  hkQuaternionf::setAxisAngle(&local_78,param_3,6.2831855 / (float)param_5);
-  hkVector4f::setRotatedDir((hkVector4f *)&local_98,&local_88,param_3);
-  pfVar8 = pfVar6;
-  fVar10 = local_b8[0];
+  p = hkMemoryRouter::easyAlloc(phVar5->m_heap,numSegments << 4);
+  local_b8[0] = coneSize / auVar10._0_4_;
+  hkQuaternionf::setAxisAngle(&local_88,perpVector,auVar10._0_4_);
+  hkQuaternionf::setAxisAngle(&local_78,coneAxis,6.2831855 / (float)numSegments);
+  hkVector4f::setRotatedDir((hkVector4f *)&local_98,&local_88,coneAxis);
+  pfVar7 = p;
+  fVar9 = local_b8[0];
+  fVar11 = local_b8[0];
   fVar12 = local_b8[0];
   fVar13 = local_b8[0];
-  fVar14 = local_b8[0];
-  if (0 < param_5) {
+  if (0 < numSegments) {
     do {
-      fVar1 = (param_2->m_quad).m128_f32[0];
-      fVar2 = (param_2->m_quad).m128_f32[1];
-      fVar3 = (param_2->m_quad).m128_f32[2];
-      fVar4 = (param_2->m_quad).m128_f32[3];
-      *pfVar8 = fVar1;
-      pfVar8[1] = fVar2;
-      pfVar8[2] = fVar3;
-      pfVar8[3] = fVar4;
-      *pfVar8 = fVar10 * local_98.m128_f32[0] + fVar1;
-      pfVar8[1] = fVar12 * local_98.m128_f32[1] + fVar2;
-      pfVar8[2] = fVar13 * local_98.m128_f32[2] + fVar3;
-      pfVar8[3] = fVar14 * local_98.m128_f32[3] + fVar4;
+      fVar1 = (startPos->m_quad).m128_f32[0];
+      fVar2 = (startPos->m_quad).m128_f32[1];
+      fVar3 = (startPos->m_quad).m128_f32[2];
+      fVar4 = (startPos->m_quad).m128_f32[3];
+      *pfVar7 = fVar1;
+      pfVar7[1] = fVar2;
+      pfVar7[2] = fVar3;
+      pfVar7[3] = fVar4;
+      *pfVar7 = fVar9 * local_98.m128_f32[0] + fVar1;
+      pfVar7[1] = fVar11 * local_98.m128_f32[1] + fVar2;
+      pfVar7[2] = fVar12 * local_98.m128_f32[2] + fVar3;
+      pfVar7[3] = fVar13 * local_98.m128_f32[3] + fVar4;
       hkVector4f::setRotatedDir((hkVector4f *)&local_98,&local_78,(hkVector4f *)&local_98);
-      lVar9 = lVar9 + -1;
-      pfVar8 = pfVar8 + 4;
-    } while (lVar9 != 0);
+      lVar8 = lVar8 + -1;
+      pfVar7 = pfVar7 + 4;
+    } while (lVar8 != 0);
   }
-  iVar7 = 0;
-  pfVar8 = pfVar6;
-  if (0 < param_5) {
+  iVar6 = 0;
+  pfVar7 = p;
+  if (0 < numSegments) {
     do {
-      local_c8 = param_9;
-      local_d0 = param_6;
-      local_d8 = pfVar8;
+      local_c8 = tag;
+      local_d0 = color;
+      local_d8 = pfVar7;
       (**(code **)(*(longlong *)local_b0->m_displayHandler + 0xb0))
-                (local_b0->m_displayHandler,local_b8,param_8,param_2);
-      iVar7 = iVar7 + 1;
-      local_c8 = param_9;
-      local_d0 = param_6;
-      local_d8 = pfVar6 + (longlong)(iVar7 % param_5) * 4;
+                (local_b0->m_displayHandler,local_b8,id,startPos);
+      iVar6 = iVar6 + 1;
+      local_c8 = tag;
+      local_d0 = color;
+      local_d8 = p + (longlong)(iVar6 % numSegments) * 4;
       (**(code **)(*(longlong *)local_b0->m_displayHandler + 0xb0))
-                (local_b0->m_displayHandler,local_a8,param_8,pfVar8);
-      pfVar8 = pfVar8 + 4;
-    } while (iVar7 < param_5);
+                (local_b0->m_displayHandler,local_a8,id,pfVar7);
+      pfVar7 = pfVar7 + 4;
+    } while (iVar6 < numSegments);
   }
   phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar5 == (hkMemoryRouter *)0x0) {
     phVar5 = hkMemoryRouter::s_fallbackRouter;
   }
-  hkMemoryRouter::easyFree(phVar5->m_heap,pfVar6);
+  hkMemoryRouter::easyFree(phVar5->m_heap,p);
   return;
 }
 
@@ -427,8 +427,8 @@ hkpPrimitiveDrawer::displayCone
 
 void __thiscall
 hkpPrimitiveDrawer::displayPlane
-          (hkpPrimitiveDrawer *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          uint param_4,float param_5,ulong64 param_6,int param_7)
+          (hkpPrimitiveDrawer *this,hkVector4f *startPos,hkVector4f *planeNormal,
+          hkVector4f *vectorOnPlane,uint color,float scale,ulong64 id,int tag)
 
 {
   undefined1 auVar1 [16];
@@ -453,22 +453,22 @@ hkpPrimitiveDrawer::displayPlane
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_e8[0] = param_5 * 0.70711;
+  local_e8[0] = scale * 0.70711;
   auVar2 = vshufps_avx(ZEXT416((uint)local_e8[0]),ZEXT416((uint)local_e8[0]),0);
-  local_d8.m128_f32[0] = auVar2._0_4_ * (param_3->m_quad).m128_f32[0];
-  local_d8.m128_f32[1] = auVar2._4_4_ * (param_3->m_quad).m128_f32[1];
-  local_d8.m128_f32[2] = auVar2._8_4_ * (param_3->m_quad).m128_f32[2];
-  local_d8.m128_f32[3] = auVar2._12_4_ * (param_3->m_quad).m128_f32[3];
-  hkQuaternionf::setAxisAngle(&local_b8,param_2,1.5707964);
-  hkQuaternionf::setAxisAngle(&local_c8,param_2,0.7853982);
+  local_d8.m128_f32[0] = auVar2._0_4_ * (vectorOnPlane->m_quad).m128_f32[0];
+  local_d8.m128_f32[1] = auVar2._4_4_ * (vectorOnPlane->m_quad).m128_f32[1];
+  local_d8.m128_f32[2] = auVar2._8_4_ * (vectorOnPlane->m_quad).m128_f32[2];
+  local_d8.m128_f32[3] = auVar2._12_4_ * (vectorOnPlane->m_quad).m128_f32[3];
+  hkQuaternionf::setAxisAngle(&local_b8,planeNormal,1.5707964);
+  hkQuaternionf::setAxisAngle(&local_c8,planeNormal,0.7853982);
   hkVector4f::setRotatedDir((hkVector4f *)&local_d8,&local_c8,(hkVector4f *)&local_d8);
   pfVar3 = local_a8;
   lVar4 = 4;
   do {
-    fVar7 = (param_1->m_quad).m128_f32[1];
-    fVar8 = (param_1->m_quad).m128_f32[2];
-    fVar9 = (param_1->m_quad).m128_f32[3];
-    *pfVar3 = local_d8.m128_f32[0] + (param_1->m_quad).m128_f32[0];
+    fVar7 = (startPos->m_quad).m128_f32[1];
+    fVar8 = (startPos->m_quad).m128_f32[2];
+    fVar9 = (startPos->m_quad).m128_f32[3];
+    *pfVar3 = local_d8.m128_f32[0] + (startPos->m_quad).m128_f32[0];
     pfVar3[1] = local_d8.m128_f32[1] + fVar7;
     pfVar3[2] = local_d8.m128_f32[2] + fVar8;
     pfVar3[3] = local_d8.m128_f32[3] + fVar9;
@@ -477,17 +477,17 @@ hkpPrimitiveDrawer::displayPlane
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_e8,param_6,local_a8);
+            (this->m_displayHandler,local_e8,id,local_a8);
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_e8,param_6,local_98);
+            (this->m_displayHandler,local_e8,id,local_98);
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_e8,param_6,local_88);
+            (this->m_displayHandler,local_e8,id,local_88);
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_e8,param_6,local_78);
+            (this->m_displayHandler,local_e8,id,local_78);
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_e8,param_6,local_a8);
+            (this->m_displayHandler,local_e8,id,local_a8);
   (**(code **)(*(longlong *)this->m_displayHandler + 0xb0))
-            (this->m_displayHandler,local_e8,param_6,local_98);
+            (this->m_displayHandler,local_e8,id,local_98);
   auVar2._4_4_ = local_d8.m128_i32[1];
   auVar2._0_4_ = local_d8.m128_i32[0];
   auVar2._8_4_ = local_d8.m128_i32[2];
@@ -518,7 +518,7 @@ hkpPrimitiveDrawer::displayPlane
   local_d8.m128_f32[3] =
        (float)(~auVar2._12_4_ & (uint)(auVar1._12_4_ * fVar10 * (float)0x3f000000)) *
        local_d8.m128_f32[3];
-  displayArrow(this,param_1,param_2,(hkVector4f *)&local_d8,param_4,param_5,param_6,param_7);
+  displayArrow(this,startPos,planeNormal,(hkVector4f *)&local_d8,color,scale,id,tag);
   return;
 }
 

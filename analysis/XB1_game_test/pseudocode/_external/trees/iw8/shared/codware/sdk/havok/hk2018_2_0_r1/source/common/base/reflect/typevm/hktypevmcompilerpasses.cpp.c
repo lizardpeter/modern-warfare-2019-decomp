@@ -15,7 +15,7 @@ void __cdecl hkTypeVm::_dynamic_initializer_for__origin__(void)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkTypeVm::addDefaultPasses(Compiler *param_1)
+void __cdecl hkTypeVm::addDefaultPasses(Compiler *compiler)
 
 {
   hkMemoryRouter *phVar1;
@@ -29,7 +29,7 @@ void __cdecl hkTypeVm::addDefaultPasses(Compiler *param_1)
   if (pPVar2 != (Pass *)0x0) {
     *pPVar2 = (Pass)InlineFixedArrayPass::vftable;
   }
-  Compiler::addPass(param_1,pPVar2);
+  Compiler::addPass(compiler,pPVar2);
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -39,7 +39,7 @@ void __cdecl hkTypeVm::addDefaultPasses(Compiler *param_1)
     *(undefined1 *)(pPVar2 + 1) = 0;
     *pPVar2 = (Pass)InlineRecordPass::vftable;
   }
-  Compiler::addPass(param_1,pPVar2);
+  Compiler::addPass(compiler,pPVar2);
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -47,10 +47,10 @@ void __cdecl hkTypeVm::addDefaultPasses(Compiler *param_1)
   pPVar2 = (Pass *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,8);
   if (pPVar2 != (Pass *)0x0) {
     *pPVar2 = (Pass)BlockPass::vftable;
-    Compiler::addPass(param_1,pPVar2);
+    Compiler::addPass(compiler,pPVar2);
     return;
   }
-  Compiler::addPass(param_1,(Pass *)0x0);
+  Compiler::addPass(compiler,(Pass *)0x0);
   return;
 }
 
@@ -59,8 +59,8 @@ void __cdecl hkTypeVm::addDefaultPasses(Compiler *param_1)
 
 hkResult __thiscall
 hkTypeVm::BlockPass::apply
-          (BlockPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (BlockPass *this,Program *program,QualifiedType<hkReflect::Type> __formal,
+          QualifiedType<hkReflect::Type> __formal_2)
 
 {
   longlong lVar1;
@@ -87,22 +87,22 @@ hkTypeVm::BlockPass::apply
   
   iVar14 = 0;
   do {
-    iVar12 = *(int *)&(param_2.m_type)->m_parent;
+    iVar12 = *(int *)&(__formal.m_type)->m_parent;
     if (iVar14 == iVar12) {
       iVar14 = 0;
       do {
         if (iVar14 == iVar12) {
-          *(undefined4 *)&param_1->m_code = 0;
-          return (hkResult)(int)param_1;
+          *(undefined4 *)&program->m_code = 0;
+          return (hkResult)(int)program;
         }
-        pcVar13 = (char *)((longlong)iVar14 * 0x30 + (param_2.m_type)->m_optional);
+        pcVar13 = (char *)((longlong)iVar14 * 0x30 + (__formal.m_type)->m_optional);
         if (*pcVar13 == '\b') {
           iVar7 = iVar14 + 1;
           while( true ) {
-            iVar12 = *(int *)&(param_2.m_type)->m_parent;
+            iVar12 = *(int *)&(__formal.m_type)->m_parent;
             if (iVar7 == iVar12) break;
             lVar1 = (longlong)iVar14 * 3 + 3;
-            uVar3 = (param_2.m_type)->m_optional;
+            uVar3 = (__formal.m_type)->m_optional;
             if (((*(char *)(uVar3 + lVar1 * 0x10) != '\b') ||
                 (iVar2 = *(int *)(pcVar13 + 0x10),
                 (uint)*(ushort *)(pcVar13 + 2) + iVar2 !=
@@ -112,17 +112,17 @@ hkTypeVm::BlockPass::apply
             local_78._12_4_ = local_68._12_4_;
             local_78.m_idx = iVar7;
             *(int *)(pcVar13 + 0x10) = *(int *)(uVar3 + 0x10 + lVar1 * 0x10) + iVar2;
-            local_78.m_prog = (Program *)param_2.m_type;
-            local_68.m_prog = (Program *)param_2.m_type;
+            local_78.m_prog = (Program *)__formal.m_type;
+            local_68.m_prog = (Program *)__formal.m_type;
             local_68.m_idx = iVar7;
-            Program::remove((Program *)param_2.m_type,
+            Program::remove((Program *)__formal.m_type,
                             (IteratorImpl<hkTypeVm::Program_const_> *)&local_78);
           }
         }
         iVar14 = iVar14 + 1;
       } while( true );
     }
-    pbVar15 = (byte *)((longlong)iVar14 * 0x30 + (param_2.m_type)->m_optional);
+    pbVar15 = (byte *)((longlong)iVar14 * 0x30 + (__formal.m_type)->m_optional);
     if ((1 < *pbVar15) && (*pbVar15 < 5)) {
       hVar4 = hkReflect::Type::getTypeFlags(*(Type **)(pbVar15 + 0x18));
       if (((*(uint *)CONCAT44(extraout_var,hVar4.m_storage) >> 3 & 1) == 0) &&
@@ -154,12 +154,12 @@ LAB_142c032d3:
               local_58._padding_ = 0;
               local_78.m_idx = iVar14 + 1;
               local_58._padding_._0_1_ = 8;
-              local_78.m_prog = (Program *)param_2.m_type;
-              local_68.m_prog = (Program *)param_2.m_type;
+              local_78.m_prog = (Program *)__formal.m_type;
+              local_68.m_prog = (Program *)__formal.m_type;
               local_68.m_idx = iVar14;
               local_58.m_numBytes = uVar6;
               Program::replace<hkTypeVm::Program::BlockInstruction>
-                        ((Program *)param_2.m_type,&local_68,&local_78,&local_58);
+                        ((Program *)__formal.m_type,&local_68,&local_78,&local_58);
             }
             else {
               puVar8 = hkReflect::Type::addressGlobal(pTVar10,FORMAT);
@@ -201,8 +201,8 @@ LAB_142c032d3:
 
 hkResult __thiscall
 hkTypeVm::InlineFixedArrayPass::apply
-          (InlineFixedArrayPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (InlineFixedArrayPass *this,Program *program,QualifiedType<hkReflect::Type> __formal,
+          QualifiedType<hkReflect::Type> __formal_2)
 
 {
   longlong *plVar1;
@@ -243,8 +243,8 @@ hkTypeVm::InlineFixedArrayPass::apply
   undefined4 uStack_3c;
   IteratorImpl<hkTypeVm::Program_const_> local_38;
   
-  for (iVar17 = 0; iVar17 != *(int *)&(param_2.m_type)->m_parent; iVar17 = iVar17 + 1) {
-    uVar3 = (param_2.m_type)->m_optional;
+  for (iVar17 = 0; iVar17 != *(int *)&(__formal.m_type)->m_parent; iVar17 = iVar17 + 1) {
+    uVar3 = (__formal.m_type)->m_optional;
     lVar19 = (longlong)iVar17 * 0x30;
     if (*(char *)(lVar19 + uVar3) == '\x01') {
       local_a0 = *(Program **)(lVar19 + 0x20 + uVar3);
@@ -338,14 +338,14 @@ hkTypeVm::InlineFixedArrayPass::apply
                   uStack_60 = 0;
                   local_88._8_8_ = (ulonglong)uStack_5c << 0x20;
                   local_88.m_prog = local_a0;
-                  local_58.m_prog = (Program *)param_2.m_type;
+                  local_58.m_prog = (Program *)__formal.m_type;
                   local_58.m_idx = iVar16;
-                  Program::insertAfter((Program *)param_2.m_type,&local_58,&local_88,&local_38);
+                  Program::insertAfter((Program *)__formal.m_type,&local_58,&local_88,&local_38);
                   lVar10 = lVar19;
                   uVar12 = (ulonglong)uVar14;
                   if (0 < (int)uVar14) {
                     do {
-                      uVar3 = (param_2.m_type)->m_optional;
+                      uVar3 = (__formal.m_type)->m_optional;
                       psVar2 = (short *)(lVar10 + 0x32 + uVar3);
                       *psVar2 = *psVar2 + (short)uVar15;
                       psVar2 = (short *)(lVar10 + 0x34 + uVar3);
@@ -364,18 +364,18 @@ hkTypeVm::InlineFixedArrayPass::apply
             }
             local_88._12_4_ = uStack_3c;
             local_88.m_idx = iVar17;
-            local_88.m_prog = (Program *)param_2.m_type;
-            local_48 = param_2.m_type;
+            local_88.m_prog = (Program *)__formal.m_type;
+            local_48 = __formal.m_type;
             iStack_40 = iVar17;
-            Program::remove((Program *)param_2.m_type,&local_88);
+            Program::remove((Program *)__formal.m_type,&local_88);
             iVar17 = iVar17 + -1;
           }
         }
       }
     }
   }
-  *(undefined4 *)&param_1->m_code = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&program->m_code = 0;
+  return (hkResult)(int)program;
 }
 
 
@@ -383,8 +383,8 @@ hkTypeVm::InlineFixedArrayPass::apply
 
 void __thiscall
 hkTypeVm::Program::replace<hkTypeVm::Program::BlockInstruction>
-          (Program *this,IteratorImpl<hkTypeVm::Program> *param_1,
-          IteratorImpl<hkTypeVm::Program> *param_2,BlockInstruction *param_3)
+          (Program *this,IteratorImpl<hkTypeVm::Program> *b,IteratorImpl<hkTypeVm::Program> *e,
+          BlockInstruction *instr)
 
 {
   undefined1 *puVar1;
@@ -396,16 +396,16 @@ hkTypeVm::Program::replace<hkTypeVm::Program::BlockInstruction>
   longlong *plVar7;
   int iVar8;
   
-  iVar8 = param_1->m_idx;
-  plVar7 = (longlong *)((longlong)iVar8 * 0x30 + *(longlong *)&param_1->m_prog->m_code);
+  iVar8 = b->m_idx;
+  plVar7 = (longlong *)((longlong)iVar8 * 0x30 + *(longlong *)&b->m_prog->m_code);
   if (plVar7 != (longlong *)0x0) {
-    lVar6 = param_3->_padding_;
-    *plVar7 = param_3->_padding_;
+    lVar6 = instr->_padding_;
+    *plVar7 = instr->_padding_;
     plVar7[1] = lVar6;
-    plVar7[2] = *(longlong *)&param_3->m_numBytes;
-    iVar8 = param_1->m_idx;
+    plVar7[2] = *(longlong *)&instr->m_numBytes;
+    iVar8 = b->m_idx;
   }
-  iVar4 = param_2->m_idx - iVar8;
+  iVar4 = e->m_idx - iVar8;
   iVar3 = iVar4 + -1;
   if (iVar3 != 0) {
     puVar1 = &(this->m_code).field_0x8;
@@ -431,8 +431,8 @@ hkTypeVm::Program::replace<hkTypeVm::Program::BlockInstruction>
 
 hkResult __thiscall
 hkTypeVm::InlineRecordPass::apply
-          (InlineRecordPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (InlineRecordPass *this,Program *program,QualifiedType<hkReflect::Type> __formal,
+          QualifiedType<hkReflect::Type> __formal_2)
 
 {
   undefined8 *puVar1;
@@ -467,11 +467,11 @@ hkTypeVm::InlineRecordPass::apply
   pTVar11 = (Type *)0x0;
   do {
     iVar10 = (int)pTVar11;
-    if (iVar10 == *(int *)&(param_2.m_type)->m_parent) {
-      *(undefined4 *)&param_1->m_code = 0;
-      return (hkResult)(int)param_1;
+    if (iVar10 == *(int *)&(__formal.m_type)->m_parent) {
+      *(undefined4 *)&program->m_code = 0;
+      return (hkResult)(int)program;
     }
-    uVar4 = (param_2.m_type)->m_optional;
+    uVar4 = (__formal.m_type)->m_optional;
     lVar9 = (longlong)iVar10 * 0x30;
     if (*(char *)(lVar9 + uVar4) == '\x06') {
       puVar1 = (undefined8 *)(lVar9 + uVar4);
@@ -506,13 +506,13 @@ hkTypeVm::InlineRecordPass::apply
             local_b8._8_8_ = (ulonglong)uStack_8c << 0x20;
             local_b8.m_prog = local_48;
             uStack_a0 = uVar3;
-            local_88.m_prog = (Program *)param_2.m_type;
+            local_88.m_prog = (Program *)__formal.m_type;
             local_88.m_idx = iVar10;
-            Program::insertAfter((Program *)param_2.m_type,&local_88,&local_b8,&local_38);
+            Program::insertAfter((Program *)__formal.m_type,&local_88,&local_b8,&local_38);
             if (0 < (int)uVar3) {
               uVar8 = (ulonglong)uVar3;
               do {
-                uVar4 = (param_2.m_type)->m_optional;
+                uVar4 = (__formal.m_type)->m_optional;
                 psVar2 = (short *)(lVar9 + 0x32 + uVar4);
                 *psVar2 = *psVar2 + local_68._2_2_;
                 psVar2 = (short *)(lVar9 + 0x34 + uVar4);
@@ -524,10 +524,10 @@ hkTypeVm::InlineRecordPass::apply
           }
           local_b8._12_4_ = uStack_6c;
           local_b8.m_idx = iVar10;
-          local_b8.m_prog = (Program *)param_2.m_type;
-          local_78 = param_2.m_type;
+          local_b8.m_prog = (Program *)__formal.m_type;
+          local_78 = __formal.m_type;
           iStack_70 = iVar10;
-          Program::remove((Program *)param_2.m_type,&local_b8);
+          Program::remove((Program *)__formal.m_type,&local_b8);
           iVar10 = iVar10 + -1;
         }
       }
@@ -556,12 +556,12 @@ void __cdecl
 
 InstructionFilterPass * __thiscall
 hkTypeVm::InstructionFilterPass::InstructionFilterPass
-          (InstructionFilterPass *this,InstructionType param_1)
+          (InstructionFilterPass *this,InstructionType instrType)
 
 {
   this->_padding_ = (longlong)vftable;
   (this->m_allowedInstr).m_size = 0;
-  allow(this,param_1);
+  allow(this,instrType);
   return this;
 }
 
@@ -570,8 +570,8 @@ hkTypeVm::InstructionFilterPass::InstructionFilterPass
 
 hkResult __thiscall
 hkTypeVm::InstructionFilterPass::apply
-          (InstructionFilterPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (InstructionFilterPass *this,Program *program,QualifiedType<hkReflect::Type> __formal,
+          QualifiedType<hkReflect::Type> __formal_2)
 
 {
   int iVar1;
@@ -583,11 +583,11 @@ hkTypeVm::InstructionFilterPass::apply
   IteratorImpl<hkTypeVm::Program_const_> local_38;
   IteratorImpl<hkTypeVm::Program_const_> local_28;
   
-  iVar4 = *(int *)&(param_2.m_type)->m_parent;
+  iVar4 = *(int *)&(__formal.m_type)->m_parent;
   for (iVar3 = 0; iVar1 = iVar3, iVar3 != iVar4; iVar3 = iVar3 + 1) {
     while ((iVar1 != iVar4 &&
            (bVar2 = isInstrAllowed(this,(InstructionBase *)
-                                        ((longlong)iVar1 * 0x30 + (param_2.m_type)->m_optional)),
+                                        ((longlong)iVar1 * 0x30 + (__formal.m_type)->m_optional)),
            !bVar2))) {
       iVar1 = iVar1 + 1;
     }
@@ -595,21 +595,21 @@ hkTypeVm::InstructionFilterPass::apply
     local_38.m_idx = iVar1;
     local_28._12_4_ = uStack_3c;
     local_28.m_idx = iVar3;
-    local_38.m_prog = (Program *)param_2.m_type;
-    local_28.m_prog = (Program *)param_2.m_type;
-    Program::remove((Program *)param_2.m_type,&local_28,&local_38);
-    iVar4 = *(int *)&(param_2.m_type)->m_parent;
+    local_38.m_prog = (Program *)__formal.m_type;
+    local_28.m_prog = (Program *)__formal.m_type;
+    Program::remove((Program *)__formal.m_type,&local_28,&local_38);
+    iVar4 = *(int *)&(__formal.m_type)->m_parent;
     if (iVar3 == iVar4) break;
   }
-  *(undefined4 *)&param_1->m_code = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&program->m_code = 0;
+  return (hkResult)(int)program;
 }
 
 
 // 142C03020  allow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:226)
 
 void __thiscall
-hkTypeVm::InstructionFilterPass::allow(InstructionFilterPass *this,InstructionType param_1)
+hkTypeVm::InstructionFilterPass::allow(InstructionFilterPass *this,InstructionType instrType)
 
 {
   int iVar1;
@@ -622,12 +622,12 @@ hkTypeVm::InstructionFilterPass::allow(InstructionFilterPass *this,InstructionTy
   uVar2 = 0;
   uVar3 = uVar2;
   if (0 < iVar1) {
-    while ((this->m_allowedInstr).m_data[uVar2] != param_1) {
+    while ((this->m_allowedInstr).m_data[uVar2] != instrType) {
       uVar2 = uVar2 + 1;
       uVar3 = (ulonglong)((int)uVar3 + 1);
       if (lVar4 <= (longlong)uVar2) {
         (this->m_allowedInstr).m_size = iVar1 + 1;
-        (this->m_allowedInstr).m_data[lVar4] = param_1;
+        (this->m_allowedInstr).m_data[lVar4] = instrType;
         return;
       }
     }
@@ -636,7 +636,7 @@ hkTypeVm::InstructionFilterPass::allow(InstructionFilterPass *this,InstructionTy
     }
   }
   (this->m_allowedInstr).m_size = iVar1 + 1;
-  (this->m_allowedInstr).m_data[lVar4] = param_1;
+  (this->m_allowedInstr).m_data[lVar4] = instrType;
   return;
 }
 
@@ -644,8 +644,7 @@ hkTypeVm::InstructionFilterPass::allow(InstructionFilterPass *this,InstructionTy
 // 142C04260  isInstrAllowed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:234)
 
 bool __thiscall
-hkTypeVm::InstructionFilterPass::isInstrAllowed
-          (InstructionFilterPass *this,InstructionBase *param_1)
+hkTypeVm::InstructionFilterPass::isInstrAllowed(InstructionFilterPass *this,InstructionBase *instr)
 
 {
   byte bVar1;
@@ -654,12 +653,12 @@ hkTypeVm::InstructionFilterPass::isInstrAllowed
   longlong lVar5;
   ulonglong uVar4;
   
-  bVar1 = (param_1->m_instrType).m_storage;
+  bVar1 = (instr->m_instrType).m_storage;
   if ((bVar1 == 1) || (bVar1 == 6)) {
-    if (*(longlong *)(param_1 + 2) == 0) {
+    if (*(longlong *)(instr + 2) == 0) {
       return true;
     }
-    return *(int *)(*(longlong *)(param_1 + 2) + 8) != 0;
+    return *(int *)(*(longlong *)(instr + 2) + 8) != 0;
   }
   lVar5 = (longlong)(this->m_allowedInstr).m_size;
   uVar2 = 0;
@@ -682,8 +681,8 @@ LAB_142c04296:
 
 hkResult __thiscall
 hkTypeVm::AttributeFilterPass::apply
-          (AttributeFilterPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (AttributeFilterPass *this,Program *program,QualifiedType<hkReflect::Type> __formal,
+          QualifiedType<hkReflect::Type> __formal_2)
 
 {
   int iVar1;
@@ -695,11 +694,11 @@ hkTypeVm::AttributeFilterPass::apply
   IteratorImpl<hkTypeVm::Program_const_> local_28;
   IteratorImpl<hkTypeVm::Program_const_> local_18;
   
-  iVar3 = *(int *)&(param_2.m_type)->m_parent;
+  iVar3 = *(int *)&(__formal.m_type)->m_parent;
   for (iVar4 = 0; iVar1 = iVar4, iVar4 != iVar3; iVar4 = iVar4 + 1) {
-    while ((iVar1 != *(int *)&(param_2.m_type)->m_parent &&
+    while ((iVar1 != *(int *)&(__formal.m_type)->m_parent &&
            (bVar2 = isInstrAllowed(this,(InstructionBase *)
-                                        ((longlong)iVar1 * 0x30 + (param_2.m_type)->m_optional)),
+                                        ((longlong)iVar1 * 0x30 + (__formal.m_type)->m_optional)),
            !bVar2))) {
       iVar1 = iVar1 + 1;
     }
@@ -707,33 +706,33 @@ hkTypeVm::AttributeFilterPass::apply
     local_28.m_idx = iVar1;
     local_18._12_4_ = uStack_2c;
     local_18.m_idx = iVar4;
-    local_28.m_prog = (Program *)param_2.m_type;
-    local_18.m_prog = (Program *)param_2.m_type;
-    Program::remove((Program *)param_2.m_type,&local_18,&local_28);
-    iVar3 = *(int *)&(param_2.m_type)->m_parent;
+    local_28.m_prog = (Program *)__formal.m_type;
+    local_18.m_prog = (Program *)__formal.m_type;
+    Program::remove((Program *)__formal.m_type,&local_18,&local_28);
+    iVar3 = *(int *)&(__formal.m_type)->m_parent;
     if (iVar4 == iVar3) break;
   }
-  *(undefined4 *)&param_1->m_code = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&program->m_code = 0;
+  return (hkResult)(int)program;
 }
 
 
 // 142C040C0  forbid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:281)
 
-void __thiscall hkTypeVm::AttributeFilterPass::forbid(AttributeFilterPass *this,Type *param_1)
+void __thiscall hkTypeVm::AttributeFilterPass::forbid(AttributeFilterPass *this,Type *type)
 
 {
   longlong *plVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = (uint)(this->m_forbiddenAttributes)._padding_;
-  if (uVar3 == (*(uint *)((longlong)&(this->m_forbiddenAttributes)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_forbiddenAttributes,8);
-    uVar3 = (uint)(this->m_forbiddenAttributes)._padding_;
+  mem = hkMemHeapAllocator();
+  uVar2 = (uint)(this->m_forbiddenAttributes)._padding_;
+  if (uVar2 == (*(uint *)((longlong)&(this->m_forbiddenAttributes)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_forbiddenAttributes,8);
+    uVar2 = (uint)(this->m_forbiddenAttributes)._padding_;
   }
-  *(Type **)((this->m_forbiddenAttributes)._padding_ + (longlong)(int)uVar3 * 8) = param_1;
+  *(Type **)((this->m_forbiddenAttributes)._padding_ + (longlong)(int)uVar2 * 8) = type;
   plVar1 = &(this->m_forbiddenAttributes)._padding_;
   *(int *)plVar1 = (int)*plVar1 + 1;
   return;
@@ -743,7 +742,7 @@ void __thiscall hkTypeVm::AttributeFilterPass::forbid(AttributeFilterPass *this,
 // 142C04130  isInstrAllowed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:286)
 
 bool __thiscall
-hkTypeVm::AttributeFilterPass::isInstrAllowed(AttributeFilterPass *this,InstructionBase *param_1)
+hkTypeVm::AttributeFilterPass::isInstrAllowed(AttributeFilterPass *this,InstructionBase *instr)
 
 {
   void *pvVar1;
@@ -756,7 +755,7 @@ hkTypeVm::AttributeFilterPass::isInstrAllowed(AttributeFilterPass *this,Instruct
   ulonglong uVar8;
   Var local_38;
   
-  pDVar3 = Program::asDefaultInstruction(param_1);
+  pDVar3 = Program::asDefaultInstruction(instr);
   if (pDVar3 != (DefaultInstruction *)0x0) {
     uVar5 = 0;
     uVar7 = uVar5;
@@ -805,7 +804,7 @@ hkTypeVm::AttributeFilterPass::isInstrAllowed(AttributeFilterPass *this,Instruct
 
 // 142C04350  isKnownFloat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:315)
 
-bool __cdecl `anonymous_namespace'::isKnownFloat(FloatType *param_1)
+bool __cdecl `anonymous_namespace'::isKnownFloat(FloatType *type)
 
 {
   uint uVar1;
@@ -813,14 +812,14 @@ bool __cdecl `anonymous_namespace'::isKnownFloat(FloatType *param_1)
   uint uVar3;
   ulong64 uVar4;
   
-  puVar2 = hkReflect::Type::addressDecorator((Type *)param_1,FORMAT);
+  puVar2 = hkReflect::Type::addressDecorator((Type *)type,FORMAT);
   if (puVar2 == (ulong64 *)0x0) {
     uVar4 = 0;
   }
   else {
     uVar4 = *puVar2;
   }
-  uVar1 = hkReflect::Type::getSizeOf((Type *)param_1);
+  uVar1 = hkReflect::Type::getSizeOf((Type *)type);
   uVar3 = (uint)uVar4;
   if ((((uint)(uVar4 >> 10) & 1) + ((uint)(uVar4 >> 0x10) & 0xff) + 7 +
        ((uint)(uVar4 >> 0xb) & 0x1f) >> 3 == uVar1) &&
@@ -835,14 +834,14 @@ bool __cdecl `anonymous_namespace'::isKnownFloat(FloatType *param_1)
 
 // 142C04420  isKnownIntOrBool  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:337)
 
-bool __cdecl `anonymous_namespace'::isKnownIntOrBool(Type *param_1)
+bool __cdecl `anonymous_namespace'::isKnownIntOrBool(Type *type)
 
 {
   uint uVar1;
   ulong64 *puVar2;
   uint uVar3;
   
-  puVar2 = hkReflect::Type::addressDecorator(param_1,FORMAT);
+  puVar2 = hkReflect::Type::addressDecorator(type,FORMAT);
   if (puVar2 == (ulong64 *)0x0) {
     uVar3 = 0;
   }
@@ -853,7 +852,7 @@ bool __cdecl `anonymous_namespace'::isKnownIntOrBool(Type *param_1)
     return false;
   }
   if (((uVar3 >> 10 & 7) == 0) && (uVar3 = (uVar3 >> 10) + 7 >> 3, uVar3 - 1 < 8)) {
-    uVar1 = hkReflect::Type::getSizeOf(param_1);
+    uVar1 = hkReflect::Type::getSizeOf(type);
     if (uVar3 == uVar1) {
       return true;
     }
@@ -866,8 +865,8 @@ bool __cdecl `anonymous_namespace'::isKnownIntOrBool(Type *param_1)
 
 hkResult __thiscall
 hkTypeVm::IntAndFloatConversionPass::apply
-          (IntAndFloatConversionPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (IntAndFloatConversionPass *this,Program *program,QualifiedType<hkReflect::Type> srcType,
+          QualifiedType<hkReflect::Type> dstType)
 
 {
   DefaultInstruction *this_00;
@@ -886,21 +885,21 @@ hkTypeVm::IntAndFloatConversionPass::apply
   uint uVar11;
   Type *in_stack_00000028;
   
-  if ((((param_3.m_type == (Type *)0x0) || (param_3.m_type == in_stack_00000028)) ||
-      (hVar5 = hkReflect::Type::getTypeFlags(param_3.m_type),
+  if ((((dstType.m_type == (Type *)0x0) || (dstType.m_type == in_stack_00000028)) ||
+      (hVar5 = hkReflect::Type::getTypeFlags(dstType.m_type),
       (*(uint *)CONCAT44(extraout_var,hVar5.m_storage) >> 3 & 1) != 0)) ||
      (hVar5 = hkReflect::Type::getTypeFlags(in_stack_00000028),
      (*(uint *)CONCAT44(extraout_var_00,hVar5.m_storage) >> 3 & 1) != 0)) {
 LAB_142c03f3d:
-    *(undefined4 *)&param_1->m_code = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)&program->m_code = 0;
+    return (hkResult)(int)program;
   }
   iVar9 = 0;
 LAB_142c03dff:
-  if (iVar9 == *(int *)&(param_2.m_type)->m_parent) goto LAB_142c03f3d;
+  if (iVar9 == *(int *)&(srcType.m_type)->m_parent) goto LAB_142c03f3d;
   lVar6 = (longlong)iVar9;
-  this_00 = (DefaultInstruction *)((param_2.m_type)->m_optional + lVar6 * 0x30);
-  bVar1 = *(byte *)((param_2.m_type)->m_optional + lVar6 * 0x30);
+  this_00 = (DefaultInstruction *)((srcType.m_type)->m_optional + lVar6 * 0x30);
+  bVar1 = *(byte *)((srcType.m_type)->m_optional + lVar6 * 0x30);
   if ((bVar1 != 0) && ((bVar1 < 8 || ((8 < bVar1 && (bVar1 < 0xb)))))) {
     puVar7 = hkReflect::Type::addressDecorator(this_00->m_dstType,FORMAT);
     if (puVar7 == (ulong64 *)0x0) {
@@ -917,7 +916,7 @@ LAB_142c03dff:
       uVar11 = (uint)*puVar7;
     }
     if (uVar11 == uVar10) goto LAB_142c03f18;
-    cVar2 = *(char *)((param_2.m_type)->m_optional + lVar6 * 0x30);
+    cVar2 = *(char *)((srcType.m_type)->m_optional + lVar6 * 0x30);
     if (cVar2 == '\x02') {
       bVar3 = `anonymous_namespace'::isKnownIntOrBool(this_00->m_srcType);
       if ((bVar3) && (bVar3 = `anonymous_namespace'::isKnownIntOrBool(this_00->m_dstType), bVar3)) {
@@ -961,13 +960,13 @@ LAB_142c03f18:
 
 hkResult __thiscall
 hkTypeVm::CheckTypeKindsPass::apply
-          (CheckTypeKindsPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (CheckTypeKindsPass *this,Program *program,QualifiedType<hkReflect::Type> srcType,
+          QualifiedType<hkReflect::Type> dstType)
 
 {
   byte bVar1;
-  QualifiedType<hkReflect::Type> this_00;
-  QualifiedType<hkReflect::Type> this_01;
+  QualifiedType<hkReflect::Type> t;
+  QualifiedType<hkReflect::Type> t_00;
   uint uVar2;
   byte *pbVar3;
   ulong64 *puVar4;
@@ -982,36 +981,36 @@ hkTypeVm::CheckTypeKindsPass::apply
   
   iVar7 = 0;
   do {
-    if (iVar7 == *(int *)&(param_2.m_type)->m_parent) {
-      *(undefined4 *)&param_1->m_code = 0;
+    if (iVar7 == *(int *)&(srcType.m_type)->m_parent) {
+      *(undefined4 *)&program->m_code = 0;
 LAB_142c035fe:
-      return (hkResult)(int)param_1;
+      return (hkResult)(int)program;
     }
-    pbVar3 = (byte *)((longlong)iVar7 * 0x30 + (param_2.m_type)->m_optional);
+    pbVar3 = (byte *)((longlong)iVar7 * 0x30 + (srcType.m_type)->m_optional);
     bVar1 = *pbVar3;
     if ((bVar1 != 0) && ((bVar1 < 8 || ((8 < bVar1 && (bVar1 < 0xb)))))) {
-      this_00.m_type = *(Type **)(pbVar3 + 0x10);
-      this_01.m_type = *(Type **)(pbVar3 + 0x18);
-      if (this_00.m_type != (Type *)0x0) {
-        puVar4 = hkReflect::Type::addressGlobal(this_00.m_type,FORMAT);
+      t.m_type = *(Type **)(pbVar3 + 0x10);
+      t_00.m_type = *(Type **)(pbVar3 + 0x18);
+      if (t.m_type != (Type *)0x0) {
+        puVar4 = hkReflect::Type::addressGlobal(t.m_type,FORMAT);
         if (puVar4 == (ulong64 *)0x0) {
           uVar6 = 0;
         }
         else {
           uVar6 = (uint)*puVar4;
         }
-        puVar4 = hkReflect::Type::addressGlobal(this_01.m_type,FORMAT);
+        puVar4 = hkReflect::Type::addressGlobal(t_00.m_type,FORMAT);
         uVar2 = 0;
         if (puVar4 != (ulong64 *)0x0) {
           uVar2 = (uint)*puVar4;
         }
         if (((uVar6 ^ uVar2) & 0xf) != 0) {
-          if (1 < (byte)origin._padding_) {
-            hkReflect::FieldDecl::FieldDecl(local_res18,this_01);
-            hkReflect::Type::getFullName(this_01.m_type,&local_80);
-            hkReflect::FieldDecl::FieldDecl(&local_88,this_00);
-            hkReflect::Type::getFullName(this_00.m_type,&local_70);
-            hkLog::Message::Message(&local_60,(Origin *)&origin,Warning);
+          if (1 < (byte)hkTypeVm::origin._padding_) {
+            hkReflect::FieldDecl::FieldDecl(local_res18,t_00);
+            hkReflect::Type::getFullName(t_00.m_type,&local_80);
+            hkReflect::FieldDecl::FieldDecl(&local_88,t);
+            hkReflect::Type::getFullName(t.m_type,&local_70);
+            hkLog::Message::Message(&local_60,(Origin *)&hkTypeVm::origin,Warning);
             pMVar5 = hkLog::Message::setText
                                (&local_60,"Cannot convert {} (from {}) to {} (from {})",
                                 (VarArgsTypeArray<0> *)
@@ -1024,7 +1023,7 @@ LAB_142c035fe:
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_60);
           }
-          *(undefined4 *)&param_1->m_code = 0x80040200;
+          *(undefined4 *)&program->m_code = 0x80040200;
           goto LAB_142c035fe;
         }
       }
@@ -1039,13 +1038,13 @@ LAB_142c035fe:
 RefPtrFilterPass * __thiscall hkTypeVm::RefPtrFilterPass::RefPtrFilterPass(RefPtrFilterPass *this)
 
 {
-  char *pcVar1;
+  char *string;
   
   this->_padding_ = (longlong)vftable;
   (this->m_refPtrTypeName).m_stringAndFlag = (char *)0x0;
-  pcVar1 = hkReflect::Type::getName
+  string = hkReflect::Type::getName
                      ((Type *)hkReflect::ReflectionOf<hkRefPtr<hkReferencedObject>_>::typeData);
-  hkStringPtr::operator=(&this->m_refPtrTypeName,pcVar1);
+  hkStringPtr::operator=(&this->m_refPtrTypeName,string);
   return this;
 }
 
@@ -1054,8 +1053,8 @@ RefPtrFilterPass * __thiscall hkTypeVm::RefPtrFilterPass::RefPtrFilterPass(RefPt
 
 hkResult __thiscall
 hkTypeVm::RefPtrFilterPass::apply
-          (RefPtrFilterPass *this,Program *param_1,QualifiedType<hkReflect::Type> param_2,
-          QualifiedType<hkReflect::Type> param_3)
+          (RefPtrFilterPass *this,Program *program,QualifiedType<hkReflect::Type> __formal,
+          QualifiedType<hkReflect::Type> __formal_2)
 
 {
   int iVar1;
@@ -1067,11 +1066,11 @@ hkTypeVm::RefPtrFilterPass::apply
   IteratorImpl<hkTypeVm::Program_const_> local_28;
   IteratorImpl<hkTypeVm::Program_const_> local_18;
   
-  iVar3 = *(int *)&(param_2.m_type)->m_parent;
+  iVar3 = *(int *)&(__formal.m_type)->m_parent;
   for (iVar4 = 0; iVar1 = iVar4, iVar4 != iVar3; iVar4 = iVar4 + 1) {
-    while ((iVar1 != *(int *)&(param_2.m_type)->m_parent &&
+    while ((iVar1 != *(int *)&(__formal.m_type)->m_parent &&
            (bVar2 = isInstrAllowed(this,(InstructionBase *)
-                                        ((longlong)iVar1 * 0x30 + (param_2.m_type)->m_optional)),
+                                        ((longlong)iVar1 * 0x30 + (__formal.m_type)->m_optional)),
            !bVar2))) {
       iVar1 = iVar1 + 1;
     }
@@ -1079,27 +1078,27 @@ hkTypeVm::RefPtrFilterPass::apply
     local_28.m_idx = iVar1;
     local_18._12_4_ = uStack_2c;
     local_18.m_idx = iVar4;
-    local_28.m_prog = (Program *)param_2.m_type;
-    local_18.m_prog = (Program *)param_2.m_type;
-    Program::remove((Program *)param_2.m_type,&local_18,&local_28);
-    iVar3 = *(int *)&(param_2.m_type)->m_parent;
+    local_28.m_prog = (Program *)__formal.m_type;
+    local_18.m_prog = (Program *)__formal.m_type;
+    Program::remove((Program *)__formal.m_type,&local_18,&local_28);
+    iVar3 = *(int *)&(__formal.m_type)->m_parent;
     if (iVar4 == iVar3) break;
   }
-  *(undefined4 *)&param_1->m_code = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&program->m_code = 0;
+  return (hkResult)(int)program;
 }
 
 
 // 142C042D0  isInstrAllowed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:475)
 
 bool __thiscall
-hkTypeVm::RefPtrFilterPass::isInstrAllowed(RefPtrFilterPass *this,InstructionBase *param_1)
+hkTypeVm::RefPtrFilterPass::isInstrAllowed(RefPtrFilterPass *this,InstructionBase *instr)
 
 {
   bool bVar1;
   DefaultInstruction *pDVar2;
   
-  pDVar2 = Program::asDefaultInstruction(param_1);
+  pDVar2 = Program::asDefaultInstruction(instr);
   if (pDVar2 != (DefaultInstruction *)0x0) {
     if ((pDVar2->m_srcType != (Type *)0x0) && (bVar1 = isRefPtrType(this,pDVar2->m_srcType), bVar1))
     {
@@ -1116,30 +1115,30 @@ hkTypeVm::RefPtrFilterPass::isInstrAllowed(RefPtrFilterPass *this,InstructionBas
 
 // 142C044C0  isRefPtrType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompilerpasses.cpp:499)
 
-bool __thiscall hkTypeVm::RefPtrFilterPass::isRefPtrType(RefPtrFilterPass *this,Type *param_1)
+bool __thiscall hkTypeVm::RefPtrFilterPass::isRefPtrType(RefPtrFilterPass *this,Type *type)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *b;
+  char *a;
   
   while( true ) {
-    if (param_1 == (Type *)0x0) {
+    if (type == (Type *)0x0) {
       return false;
     }
-    if ((~(byte)param_1->m_optional & 1) == 0) break;
-    param_1 = param_1->m_parent;
+    if ((~(byte)type->m_optional & 1) == 0) break;
+    type = type->m_parent;
   }
-  pcVar2 = hkReflect::Type::getName(param_1);
-  pcVar3 = (char *)((ulonglong)(this->m_refPtrTypeName).m_stringAndFlag & 0xfffffffffffffffe);
-  if (pcVar3 == (char *)0x0) {
-    iVar1 = -(uint)(pcVar2 != (char *)0x0);
+  b = hkReflect::Type::getName(type);
+  a = (char *)((ulonglong)(this->m_refPtrTypeName).m_stringAndFlag & 0xfffffffffffffffe);
+  if (a == (char *)0x0) {
+    iVar1 = -(uint)(b != (char *)0x0);
   }
   else {
-    if (pcVar2 == (char *)0x0) {
+    if (b == (char *)0x0) {
       return false;
     }
-    iVar1 = hkString::strCmp(pcVar3,pcVar2);
+    iVar1 = hkString::strCmp(a,b);
   }
   if (iVar1 != 0) {
     return false;

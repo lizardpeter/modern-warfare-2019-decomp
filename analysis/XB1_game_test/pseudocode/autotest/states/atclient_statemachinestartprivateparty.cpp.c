@@ -8,16 +8,16 @@
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineStartPrivatePartyUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineStartPrivatePartyUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   int iVar1;
   
   iVar1 = Party_IsRunning(&g_partyData);
   if (((iVar1 == 0) || (g_partyData.inParty == 0)) &&
-     (s_retryDelayRemaining = s_retryDelayRemaining - param_2, s_retryDelayRemaining < 1)) {
-    iVar1 = CL_Mgr_GetControllerFromClient(param_1);
-    Cbuf_ExecuteBufferInternal(param_1,iVar1,"xstartprivateparty",false,false);
+     (s_retryDelayRemaining = s_retryDelayRemaining - msec, s_retryDelayRemaining < 1)) {
+    iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
+    Cbuf_ExecuteBufferInternal(localClientNum,iVar1,"xstartprivateparty",false,false);
     s_retryDelayRemaining = 3000;
   }
   return;
@@ -46,22 +46,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __cdecl
-ATClient_StateMachineStartPrivatePartyTransition(LocalClientNum_t param_1,uint *param_2)
+ATClient_StateMachineStartPrivatePartyTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
   int iVar2;
   
-  *param_2 = 0xfffffffe;
+  *outNewState = 0xfffffffe;
   iVar2 = Party_IsRunning(&g_partyData);
   if ((iVar2 != 0) && (g_partyData.inParty != 0)) {
     bVar1 = CL_DevJoin_IsEnabled();
     if (bVar1) {
       CL_DevJoin_Start();
-      *param_2 = 3;
+      *outNewState = 3;
       return true;
     }
-    *param_2 = 2;
+    *outNewState = 2;
     return true;
   }
   return false;

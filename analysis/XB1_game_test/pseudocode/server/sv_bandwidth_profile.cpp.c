@@ -20,19 +20,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 uint __thiscall
 SnapMeasurement_t::getNumChangesArray
-          (SnapMeasurement_t *this,PacketEntityType_e param_1,ushort **param_2)
+          (SnapMeasurement_t *this,PacketEntityType_e packetEntityType,ushort **outArray)
 
 {
   ushort (*pauVar1) [68];
   uint uVar2;
   
-  if (param_2 == (ushort **)0x0) {
+  if (outArray == (ushort **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x105,ASSERT_TYPE_ASSERT,"(outArray != nullptr)","%s");
   }
-  if (param_1 < ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
-    if (ANALYZE_DATATYPE_ENTITYTYPE_TEMPENTITY < param_1) {
+  if (packetEntityType < ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+    if (ANALYZE_DATATYPE_ENTITYTYPE_TEMPENTITY < packetEntityType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x10a,ASSERT_TYPE_ASSERT,
@@ -42,22 +42,22 @@ SnapMeasurement_t::getNumChangesArray
                         );
     }
     uVar2 = 0x44;
-    pauVar1 = this->snapNetfieldsNumChangesEntityState + (int)param_1;
+    pauVar1 = this->snapNetfieldsNumChangesEntityState + (int)packetEntityType;
   }
-  else if (param_1 == ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE) {
+  else if (packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE) {
     uVar2 = 0x23f;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumChangesPlayerState;
   }
-  else if (param_1 == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+  else if (packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
     uVar2 = 0x76;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumChangesClientState;
   }
-  else if (param_1 == ANALYZE_DATATYPE_ENTITYTYPE_HUDELEM) {
+  else if (packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_HUDELEM) {
     uVar2 = 0x2e;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumChangesHudElem;
   }
   else {
-    if (param_1 != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+    if (packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x124,ASSERT_TYPE_ASSERT,"","unknown packetEntityType %d\n");
@@ -65,7 +65,7 @@ SnapMeasurement_t::getNumChangesArray
     uVar2 = 0x5a;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumChangesAgentState;
   }
-  *param_2 = *pauVar1;
+  *outArray = *pauVar1;
   return uVar2;
 }
 
@@ -76,19 +76,19 @@ SnapMeasurement_t::getNumChangesArray
 
 uint __thiscall
 SnapMeasurement_t::getNumBitsArray
-          (SnapMeasurement_t *this,PacketEntityType_e param_1,ushort **param_2)
+          (SnapMeasurement_t *this,PacketEntityType_e packetEntityType,ushort **outArray)
 
 {
   ushort (*pauVar1) [68];
   uint uVar2;
   
-  if (param_2 == (ushort **)0x0) {
+  if (outArray == (ushort **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x12d,ASSERT_TYPE_ASSERT,"(outArray != nullptr)","%s");
   }
-  if (param_1 < ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
-    if (ANALYZE_DATATYPE_ENTITYTYPE_TEMPENTITY < param_1) {
+  if (packetEntityType < ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+    if (ANALYZE_DATATYPE_ENTITYTYPE_TEMPENTITY < packetEntityType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x132,ASSERT_TYPE_ASSERT,
@@ -98,22 +98,22 @@ SnapMeasurement_t::getNumBitsArray
                         );
     }
     uVar2 = 0x44;
-    pauVar1 = this->snapNetfieldsNumBitsEntityState + (int)param_1;
+    pauVar1 = this->snapNetfieldsNumBitsEntityState + (int)packetEntityType;
   }
-  else if (param_1 == ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE) {
+  else if (packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_PLAYERSTATE) {
     uVar2 = 0x23f;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumBitsPlayerState;
   }
-  else if (param_1 == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+  else if (packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
     uVar2 = 0x76;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumBitsClientState;
   }
-  else if (param_1 == ANALYZE_DATATYPE_ENTITYTYPE_HUDELEM) {
+  else if (packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_HUDELEM) {
     uVar2 = 0x2e;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumBitsHudElem;
   }
   else {
-    if (param_1 != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+    if (packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x14c,ASSERT_TYPE_ASSERT,"","unknown packetEntityType %d\n");
@@ -121,7 +121,7 @@ SnapMeasurement_t::getNumBitsArray
     uVar2 = 0x5a;
     pauVar1 = (ushort (*) [68])this->snapNetfieldsNumBitsAgentState;
   }
-  *param_2 = *pauVar1;
+  *outArray = *pauVar1;
   return uVar2;
 }
 
@@ -134,8 +134,8 @@ SnapMeasurement_t::getNumBitsArray
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,ulong64 param_8,char *param_9,uint param_10)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,uint <args_7>)
 
 {
   bool bVar1;
@@ -148,14 +148,14 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*
   uStack_48 = 0x141469157;
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -200,17 +200,17 @@ char * __cdecl SV_BandwidthProfile_GetNetFieldConfigHash(void)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_Init(bool param_1)
+void __cdecl SV_BandwidthProfile_Init(bool isGameServer)
 
 {
   char cVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint value;
+  dvar_t *pdVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  longlong lVar6;
-  int iVar7;
-  char *pcVar8;
+  longlong lVar5;
+  int controllerIndex;
+  char *pcVar6;
   undefined1 auStackY_11d8 [32];
   DLogContext local_1188;
   undefined1 local_1028 [4096];
@@ -219,84 +219,84 @@ void __cdecl SV_BandwidthProfile_Init(bool param_1)
   
   local_20 = 0x14146d45e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_11d8;
-  bVar5 = false;
-  iVar7 = 0;
+  bVar4 = false;
+  controllerIndex = 0;
   do {
-    bVar4 = Live_IsConnectedToDemonware(iVar7);
-    pdVar3 = DVARBOOL_server_bandwidth_profile_log_enabled;
-    if (bVar4) {
-      bVar5 = true;
+    bVar3 = Live_IsConnectedToDemonware(controllerIndex);
+    pdVar2 = DVARBOOL_server_bandwidth_profile_log_enabled;
+    if (bVar3) {
+      bVar4 = true;
       break;
     }
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < 8);
-  bVar4 = g_svSnapshotData.maxSnapshotEntitiesPerClient != 0x300;
-  if ((bVar5) && (param_1)) {
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
+  bVar3 = g_svSnapshotData.maxSnapshotEntitiesPerClient != 0x300;
+  if ((bVar4) && (isGameServer)) {
     if (DVARBOOL_server_bandwidth_profile_log_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_server_bandwidth_profile_log_enabled);
-    if (((pdVar3->current).enabled == false) || (bVar4)) goto LAB_14146d51c;
+    if (((pdVar2->current).enabled == false) || (bVar3)) goto LAB_14146d51c;
     s_svBandwidthProfileEnabled = true;
   }
   else {
 LAB_14146d51c:
     s_svBandwidthProfileEnabled = false;
   }
-  pdVar3 = DVARBOOL_server_snap_details_log_enabled;
-  if ((bVar5) && (param_1)) {
+  pdVar2 = DVARBOOL_server_snap_details_log_enabled;
+  if ((bVar4) && (isGameServer)) {
     if (DVARBOOL_server_snap_details_log_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_server_snap_details_log_enabled);
-    if (((pdVar3->current).enabled != false) && (!bVar4)) {
+    if (((pdVar2->current).enabled != false) && (!bVar3)) {
       s_svSnapDetailsEnabled = true;
       goto LAB_14146d58b;
     }
   }
   s_svSnapDetailsEnabled = false;
 LAB_14146d58b:
-  pcVar8 = "sv_bandwidthprofile2";
-  lVar6 = 0x7fffffff;
+  pcVar6 = "sv_bandwidthprofile2";
+  lVar5 = 0x7fffffff;
   do {
-    cVar1 = *pcVar8;
-    pcVar8 = pcVar8 + 1;
-    if (lVar6 == 0) break;
-    lVar6 = lVar6 + -1;
+    cVar1 = *pcVar6;
+    pcVar6 = pcVar6 + 1;
+    if (lVar5 == 0) break;
+    lVar5 = lVar5 + -1;
   } while (cVar1 != '\0');
-  pcVar8 = "sv_snapdetails5";
-  lVar6 = 0x7fffffff;
+  pcVar6 = "sv_snapdetails5";
+  lVar5 = 0x7fffffff;
   do {
-    cVar1 = *pcVar8;
-    pcVar8 = pcVar8 + 1;
-    if (lVar6 == 0) break;
-    lVar6 = lVar6 + -1;
+    cVar1 = *pcVar6;
+    pcVar6 = pcVar6 + 1;
+    if (lVar5 == 0) break;
+    lVar5 = lVar5 + -1;
   } while (cVar1 != '\0');
   if ((s_svBandwidthProfileEnabled != false) || (s_svSnapDetailsEnabled != false)) {
-    lVar6 = _Xtime_get_ticks();
-    pdVar3 = DVARINT_ui_serverFrameDuration;
-    lVar6 = lVar6 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar6),8);
+    lVar5 = _Xtime_get_ticks();
+    pdVar2 = DVARINT_ui_serverFrameDuration;
+    lVar5 = lVar5 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar5),8);
     if (DVARINT_ui_serverFrameDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_serverFrameDuration);
-    uVar2 = (pdVar3->current).unsignedInt;
-    pcVar8 = OnlineMatchId::GetMatchIdString();
-    bVar5 = DLog_IsActive();
-    if (((bVar5) && (bVar5 = DLog_CreateContext(&local_1188,0,local_1028,0x1000), bVar5)) &&
-       (bVar5 = DLog_IsActive(), bVar5)) {
-      bVar5 = DLog_BeginEvent(&local_1188,"sv_bandwidthprofile_session");
+    value = (pdVar2->current).unsignedInt;
+    pcVar6 = OnlineMatchId::GetMatchIdString();
+    bVar4 = DLog_IsActive();
+    if (((bVar4) && (bVar4 = DLog_CreateContext(&local_1188,0,local_1028,0x1000), bVar4)) &&
+       (bVar4 = DLog_IsActive(), bVar4)) {
+      bVar4 = DLog_BeginEvent(&local_1188,"sv_bandwidthprofile_session");
       local_1188.autoEndEvent = true;
-      if (((bVar5) && (bVar5 = DLog_String(&local_1188,"status","begin",false), bVar5)) &&
-         ((bVar5 = DLog_String(&local_1188,"match_guid",pcVar8,false), bVar5 &&
-          ((bVar5 = DLog_UInt64(&local_1188,"timestamp",(lVar6 >> 0x17) - (lVar6 >> 0x3f)), bVar5 &&
-           (bVar5 = DLog_UInt32(&local_1188,"expected_frame_time",uVar2), bVar5)))))) {
+      if (((bVar4) && (bVar4 = DLog_String(&local_1188,"status","begin",false), bVar4)) &&
+         ((bVar4 = DLog_String(&local_1188,"match_guid",pcVar6,false), bVar4 &&
+          ((bVar4 = DLog_UInt64(&local_1188,"timestamp",(lVar5 >> 0x17) - (lVar5 >> 0x3f)), bVar4 &&
+           (bVar4 = DLog_UInt32(&local_1188,"expected_frame_time",value), bVar4)))))) {
         DLog_RecordContext(&local_1188);
       }
     }
@@ -313,8 +313,8 @@ LAB_14146d58b:
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,ulong64 param_8,char *param_9,uint param_10)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,uint <args_7>)
 
 {
   bool bVar1;
@@ -327,14 +327,14 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsi
   uStack_48 = 0x1414692f7;
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -357,11 +357,11 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsi
 void __cdecl SV_BandwidthProfile_Shutdown(void)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  longlong lVar4;
-  char *pcVar5;
+  uint value;
+  dvar_t *pdVar1;
+  bool bVar2;
+  longlong lVar3;
+  char *value_00;
   undefined1 auStackY_11c8 [32];
   DLogContext local_1178;
   undefined1 local_1018 [4096];
@@ -369,26 +369,26 @@ void __cdecl SV_BandwidthProfile_Shutdown(void)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_11c8;
   if ((s_svBandwidthProfileEnabled) || (s_svSnapDetailsEnabled)) {
-    lVar4 = _Xtime_get_ticks();
-    pdVar2 = DVARINT_ui_serverFrameDuration;
-    lVar4 = lVar4 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar4),8);
+    lVar3 = _Xtime_get_ticks();
+    pdVar1 = DVARINT_ui_serverFrameDuration;
+    lVar3 = lVar3 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar3),8);
     if (DVARINT_ui_serverFrameDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_serverFrameDuration);
-    uVar1 = (pdVar2->current).unsignedInt;
-    pcVar5 = OnlineMatchId::GetMatchIdString();
-    bVar3 = DLog_IsActive();
-    if (((bVar3) && (bVar3 = DLog_CreateContext(&local_1178,0,local_1018,0x1000), bVar3)) &&
-       (bVar3 = DLog_IsActive(), bVar3)) {
-      bVar3 = DLog_BeginEvent(&local_1178,"sv_bandwidthprofile_session");
+    value = (pdVar1->current).unsignedInt;
+    value_00 = OnlineMatchId::GetMatchIdString();
+    bVar2 = DLog_IsActive();
+    if (((bVar2) && (bVar2 = DLog_CreateContext(&local_1178,0,local_1018,0x1000), bVar2)) &&
+       (bVar2 = DLog_IsActive(), bVar2)) {
+      bVar2 = DLog_BeginEvent(&local_1178,"sv_bandwidthprofile_session");
       local_1178.autoEndEvent = true;
-      if (((bVar3) && (bVar3 = DLog_String(&local_1178,"status","end",false), bVar3)) &&
-         ((bVar3 = DLog_String(&local_1178,"match_guid",pcVar5,false), bVar3 &&
-          ((bVar3 = DLog_UInt64(&local_1178,"timestamp",(lVar4 >> 0x17) - (lVar4 >> 0x3f)), bVar3 &&
-           (bVar3 = DLog_UInt32(&local_1178,"expected_frame_time",uVar1), bVar3)))))) {
+      if (((bVar2) && (bVar2 = DLog_String(&local_1178,"status","end",false), bVar2)) &&
+         ((bVar2 = DLog_String(&local_1178,"match_guid",value_00,false), bVar2 &&
+          ((bVar2 = DLog_UInt64(&local_1178,"timestamp",(lVar3 >> 0x17) - (lVar3 >> 0x3f)), bVar2 &&
+           (bVar2 = DLog_UInt32(&local_1178,"expected_frame_time",value), bVar2)))))) {
         DLog_RecordContext(&local_1178);
       }
     }
@@ -408,15 +408,15 @@ void __cdecl SV_BandwidthProfile_Shutdown(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 entityType_s __cdecl
-truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(PacketEntityType_e param_1)
+truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(PacketEntityType_e val)
 
 {
-  if (0xffff < param_1 + 0x8000) {
+  if (0xffff < val + 0x8000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (entityType_s)param_1;
+  return (entityType_s)val;
 }
 
 
@@ -429,7 +429,7 @@ truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(PacketEntityType_e para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
+void __cdecl SV_BandwidthProfile_RecordEvent(int clientNum,char *fmt)
 
 {
   char *pcVar1;
@@ -441,12 +441,12 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
   longlong lVar7;
   char *pcVar8;
   OnlineTimeSeriesLog *this;
-  ulong64 uVar9;
+  ulong64 measurementHandle;
+  char *s0;
+  longlong lVar9;
   char *pcVar10;
-  longlong lVar11;
-  char *pcVar12;
-  ulonglong *puVar13;
-  undefined1 auVar14 [16];
+  ulonglong *puVar11;
+  undefined1 auVar12 [16];
   ulonglong local_res18 [2];
   undefined1 auStackY_528 [32];
   char *local_4e8 [2];
@@ -456,8 +456,8 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_528;
   if (s_svBandwidthProfileEnabled) {
-    if (param_1 != -1) {
-      if (199 < (uint)param_1) {
+    if (clientNum != -1) {
+      if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                            0x1a5,ASSERT_TYPE_ASSERT,
@@ -466,7 +466,7 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
                            "clientNum doesn\'t index ARRAY_COUNT( s_clientsProfiled )\n\t%i not in [0, %i)"
                           );
       }
-      if (s_clientsProfiled[param_1] == false) {
+      if (s_clientsProfiled[clientNum] == false) {
         Sys_EnterCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
         pdVar4 = DVARINT_server_max_bandwidth_profiles_per_frame;
         if (DVARINT_server_max_bandwidth_profiles_per_frame == (dvar_t *)0x0) {
@@ -479,7 +479,7 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
         bVar5 = s_numClientsProfiled < (pdVar4->current).integer;
         if (bVar5) {
           s_numClientsProfiled = s_numClientsProfiled + 1;
-          s_clientsProfiled[param_1] = true;
+          s_clientsProfiled[clientNum] = true;
         }
         Sys_LeaveCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
         if (!bVar5) {
@@ -488,17 +488,17 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
       }
     }
     memset(local_458,0,0x400);
-    lVar11 = -1;
+    lVar9 = -1;
     lVar7 = -1;
     do {
       lVar7 = lVar7 + 1;
-    } while (param_2[lVar7] != '\0');
+    } while (fmt[lVar7] != '\0');
     if (0x3ff < (uint)lVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x1bc,ASSERT_TYPE_ASSERT,"(I_strlen( fmt ) < 1024)","%s");
     }
-    Core_strcpy(local_458,0x400,param_2);
+    Core_strcpy(local_458,0x400,fmt);
     memset(local_4d8,0,0x80);
     pcVar8 = strtok(local_458,":");
     if (pcVar8 == (char *)0x0) {
@@ -507,76 +507,77 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
                          0x1c1,ASSERT_TYPE_ASSERT,"(eventType != nullptr)","%s");
     }
     do {
-      lVar11 = lVar11 + 1;
-    } while (pcVar8[lVar11] != '\0');
-    if (100 < (uint)lVar11) {
+      lVar9 = lVar9 + 1;
+    } while (pcVar8[lVar9] != '\0');
+    if (100 < (uint)lVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x1c2,ASSERT_TYPE_ASSERT,"(I_strlen( eventType ) <= 100)","%s");
     }
     Com_sprintf<128>(&local_4d8,"%s_%s");
     this = OnlineTimeSeriesLog::Get();
-    uVar9 = OnlineTimeSeriesLog::BeginMeasurement(this,local_4d8);
-    if (uVar9 != 0xffffffff) {
+    measurementHandle = OnlineTimeSeriesLog::BeginMeasurement(this,local_4d8);
+    if (measurementHandle != 0xffffffff) {
       pcVar8 = SV_Game_GetMapName();
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar9,"mapName",pcVar8);
+      OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"mapName",pcVar8);
       pcVar8 = SV_GameMP_GetGameType();
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar9,"gameType",pcVar8);
+      OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"gameType",pcVar8);
       bVar5 = SV_NetConstBaselines_GetBaselineValidState();
       pcVar8 = "false";
       if (bVar5) {
         pcVar8 = "true";
       }
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar9,"validConstBaseline",pcVar8);
+      OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"validConstBaseline",pcVar8);
       pcVar8 = SV_BandwidthProfile_GetNetFieldConfigHash();
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar9,"netFieldConfigHash",pcVar8);
+      OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"netFieldConfigHash",pcVar8);
       local_4e8[0] = (char *)0x0;
-      puVar13 = local_res18;
+      puVar11 = local_res18;
       pcVar8 = strtok((char *)0x0,":");
       pcVar8 = I_strtok_r(pcVar8,",",local_4e8);
       while (pcVar8 != (char *)0x0) {
-        pcVar12 = "%d";
+        pcVar10 = "%d";
         pcVar8 = strtok(pcVar8," ");
-        pcVar10 = strtok((char *)0x0," ");
-        if (pcVar10 == (char *)0x0) {
+        s0 = strtok((char *)0x0," ");
+        if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
         lVar7 = 0x7fffffff;
         while( true ) {
-          pcVar1 = pcVar10 + -0x143cbbfec + (longlong)pcVar12;
-          cVar2 = *pcVar12;
-          pcVar12 = pcVar12 + 1;
+          pcVar1 = s0 + -0x143cbbfec + (longlong)pcVar10;
+          cVar2 = *pcVar10;
+          pcVar10 = pcVar10 + 1;
           if (lVar7 == 0) break;
           if (*pcVar1 != cVar2) {
-            iVar6 = I_strcmp(pcVar10,"%f");
+            iVar6 = I_strcmp(s0,"%f");
             if (iVar6 == 0) {
-              auVar14._8_8_ = 0;
-              auVar14._0_8_ = *puVar13;
-              auVar14 = vcvtpd2ps_avx(auVar14);
-              OnlineTimeSeriesLog::AddFieldValue(this,uVar9,pcVar8,auVar14._0_4_);
-              puVar13 = puVar13 + 1;
+              auVar12._8_8_ = 0;
+              auVar12._0_8_ = *puVar11;
+              auVar12 = vcvtpd2ps_avx(auVar12);
+              OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,pcVar8,auVar12._0_4_);
+              puVar11 = puVar11 + 1;
             }
             else {
-              iVar6 = I_strcmp(pcVar10,"%b");
+              iVar6 = I_strcmp(s0,"%b");
               if (iVar6 == 0) {
-                OnlineTimeSeriesLog::AddFieldValue(this,uVar9,pcVar8,(int)*puVar13 != 0);
-                puVar13 = puVar13 + 1;
+                OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,pcVar8,(int)*puVar11 != 0)
+                ;
+                puVar11 = puVar11 + 1;
               }
               else {
-                iVar6 = I_strcmp(pcVar10,"%u");
+                iVar6 = I_strcmp(s0,"%u");
                 if (iVar6 == 0) {
-                  uVar3 = *puVar13;
-                  puVar13 = puVar13 + 1;
-                  OnlineTimeSeriesLog::AddFieldValue(this,uVar9,pcVar8,(uint)uVar3);
+                  uVar3 = *puVar11;
+                  puVar11 = puVar11 + 1;
+                  OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,pcVar8,(uint)uVar3);
                 }
                 else {
-                  iVar6 = I_strcmp(pcVar10,"%s");
+                  iVar6 = I_strcmp(s0,"%s");
                   if (iVar6 == 0) {
-                    pcVar12 = (char *)*puVar13;
-                    puVar13 = puVar13 + 1;
-                    OnlineTimeSeriesLog::AddFieldValue(this,uVar9,pcVar8,pcVar12);
+                    pcVar10 = (char *)*puVar11;
+                    puVar11 = puVar11 + 1;
+                    OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,pcVar8,pcVar10);
                   }
                 }
               }
@@ -586,12 +587,12 @@ void __cdecl SV_BandwidthProfile_RecordEvent(int param_1,char *param_2)
           lVar7 = lVar7 + -1;
           if (*pcVar1 == '\0') break;
         }
-        OnlineTimeSeriesLog::AddFieldValue(this,uVar9,pcVar8,(int)*puVar13);
-        puVar13 = puVar13 + 1;
+        OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,pcVar8,(int)*puVar11);
+        puVar11 = puVar11 + 1;
 LAB_14146dc4d:
         pcVar8 = I_strtok_r((char *)0x0,",",local_4e8);
       }
-      OnlineTimeSeriesLog::EndMeasurement(this,uVar9);
+      OnlineTimeSeriesLog::EndMeasurement(this,measurementHandle);
     }
   }
   return;
@@ -602,10 +603,10 @@ LAB_14146dc4d:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_ReleaseSnapMeasurement(int param_1)
+void __cdecl SV_BandwidthProfile_ReleaseSnapMeasurement(int index)
 
 {
-  if (5 < (uint)param_1) {
+  if (5 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x211,ASSERT_TYPE_ASSERT,
@@ -615,7 +616,7 @@ void __cdecl SV_BandwidthProfile_ReleaseSnapMeasurement(int param_1)
                       );
   }
   Sys_EnterCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
-  s_snapMeasurements[param_1].inUse = false;
+  s_snapMeasurements[index].inUse = false;
   Sys_LeaveCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
   return;
 }
@@ -625,17 +626,17 @@ void __cdecl SV_BandwidthProfile_ReleaseSnapMeasurement(int param_1)
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,ulong64 param_5,
-          char *param_6,uint param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,uint <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt32(param_1,param_6,param_7);
+      bVar1 = DLog_UInt32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -649,19 +650,19 @@ DLog_Columns<char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,ulong64 param_7,char *param_8,uint param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,uint <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt32(param_1,param_8,param_9);
+        bVar1 = DLog_UInt32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -676,14 +677,14 @@ DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,uint param_5)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uint <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -702,16 +703,16 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_int>
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
+int __cdecl SV_BandwidthProfile_StartSnapshot(int clientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   SnapMeasurement_t *pSVar3;
   OnlineTimeSeriesLog *this;
-  ulong64 uVar4;
-  char *pcVar5;
-  int iVar6;
+  ulong64 measurementHandle;
+  char *pcVar4;
+  int index;
   undefined1 auStackY_f8 [32];
   char local_b8 [128];
   ulonglong local_38;
@@ -723,7 +724,7 @@ int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x220,ASSERT_TYPE_ASSERT,"(s_netFieldConfigGenerated)","%s");
     }
-    if (199 < (uint)param_1) {
+    if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x222,ASSERT_TYPE_ASSERT,
@@ -732,7 +733,7 @@ int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
                          "clientNum doesn\'t index ARRAY_COUNT( s_clientsProfiled )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_clientsProfiled[param_1] == false) {
+    if (s_clientsProfiled[clientNum] == false) {
       Sys_EnterCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
       pdVar1 = DVARINT_server_max_bandwidth_profiles_per_frame;
       if (DVARINT_server_max_bandwidth_profiles_per_frame == (dvar_t *)0x0) {
@@ -745,7 +746,7 @@ int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
       bVar2 = s_numClientsProfiled < (pdVar1->current).integer;
       if (bVar2) {
         s_numClientsProfiled = s_numClientsProfiled + 1;
-        s_clientsProfiled[param_1] = true;
+        s_clientsProfiled[clientNum] = true;
       }
       Sys_LeaveCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
       if (!bVar2) {
@@ -753,10 +754,10 @@ int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
       }
     }
     Sys_EnterCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
-    iVar6 = 0;
+    index = 0;
     pSVar3 = s_snapMeasurements;
     while (pSVar3->inUse != false) {
-      iVar6 = iVar6 + 1;
+      index = index + 1;
       pSVar3 = pSVar3 + 1;
       if (0x14d5bf1ef < (longlong)pSVar3) {
         Sys_LeaveCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
@@ -767,291 +768,291 @@ int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
                           );
       }
     }
-    s_snapMeasurements[iVar6].inUse = true;
+    s_snapMeasurements[index].inUse = true;
     Sys_LeaveCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
-    if (iVar6 != -1) {
+    if (index != -1) {
       this = OnlineTimeSeriesLog::Get();
       memset(local_b8,0,0x80);
       Com_sprintf<128>(&local_b8,"%s");
-      uVar4 = OnlineTimeSeriesLog::BeginMeasurement(this,local_b8);
-      if (uVar4 == 0xffffffff) {
-        SV_BandwidthProfile_ReleaseSnapMeasurement(iVar6);
-        iVar6 = -1;
+      measurementHandle = OnlineTimeSeriesLog::BeginMeasurement(this,local_b8);
+      if (measurementHandle == 0xffffffff) {
+        SV_BandwidthProfile_ReleaseSnapMeasurement(index);
+        index = -1;
       }
       else {
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumChangesEntityState,0,0xff0);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumChangesClientState,0,0xec);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumChangesPlayerState,0,0x47e);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumChangesAgentState,0,0xb4);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumChangesHudElem,0,0x5c);
-        pSVar3 = s_snapMeasurements + iVar6;
+        memset(s_snapMeasurements[index].snapNetfieldsNumChangesEntityState,0,0xff0);
+        memset(s_snapMeasurements[index].snapNetfieldsNumChangesClientState,0,0xec);
+        memset(s_snapMeasurements[index].snapNetfieldsNumChangesPlayerState,0,0x47e);
+        memset(s_snapMeasurements[index].snapNetfieldsNumChangesAgentState,0,0xb4);
+        memset(s_snapMeasurements[index].snapNetfieldsNumChangesHudElem,0,0x5c);
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[0] = 0;
         pSVar3->snapNetfieldsTotalChanges[1] = 0;
         pSVar3->snapNetfieldsTotalChanges[2] = 0;
         pSVar3->snapNetfieldsTotalChanges[3] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[4] = 0;
         pSVar3->snapNetfieldsTotalChanges[5] = 0;
         pSVar3->snapNetfieldsTotalChanges[6] = 0;
         pSVar3->snapNetfieldsTotalChanges[7] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[8] = 0;
         pSVar3->snapNetfieldsTotalChanges[9] = 0;
         pSVar3->snapNetfieldsTotalChanges[10] = 0;
         pSVar3->snapNetfieldsTotalChanges[0xb] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[0xc] = 0;
         pSVar3->snapNetfieldsTotalChanges[0xd] = 0;
         pSVar3->snapNetfieldsTotalChanges[0xe] = 0;
         pSVar3->snapNetfieldsTotalChanges[0xf] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[0x10] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x11] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x12] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x13] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[0x14] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x15] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x16] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x17] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[0x18] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x19] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x1a] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x1b] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNetfieldsTotalChanges[0x1c] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x1d] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x1e] = 0;
         pSVar3->snapNetfieldsTotalChanges[0x1f] = 0;
-        s_snapMeasurements[iVar6].snapNetfieldsTotalChanges[0x20] = 0;
-        s_snapMeasurements[iVar6].snapNetfieldsTotalChanges[0x21] = 0;
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumBitsEntityState,0,0xff0);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumBitsClientState,0,0xec);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumBitsPlayerState,0,0x47e);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumBitsAgentState,0,0xb4);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsNumBitsHudElem,0,0x5c);
-        memset(s_snapMeasurements[iVar6].snapNetfieldsTotalBits,0,0x88);
-        pSVar3 = s_snapMeasurements + iVar6;
+        s_snapMeasurements[index].snapNetfieldsTotalChanges[0x20] = 0;
+        s_snapMeasurements[index].snapNetfieldsTotalChanges[0x21] = 0;
+        memset(s_snapMeasurements[index].snapNetfieldsNumBitsEntityState,0,0xff0);
+        memset(s_snapMeasurements[index].snapNetfieldsNumBitsClientState,0,0xec);
+        memset(s_snapMeasurements[index].snapNetfieldsNumBitsPlayerState,0,0x47e);
+        memset(s_snapMeasurements[index].snapNetfieldsNumBitsAgentState,0,0xb4);
+        memset(s_snapMeasurements[index].snapNetfieldsNumBitsHudElem,0,0x5c);
+        memset(s_snapMeasurements[index].snapNetfieldsTotalBits,0,0x88);
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[0] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[1] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[2] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[3] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[4] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[5] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[6] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[7] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[8] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[9] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[10] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0xb] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[0xc] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0xd] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0xe] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0xf] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[0x10] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x11] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x12] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x13] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[0x14] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x15] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x16] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x17] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[0x18] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x19] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x1a] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x1b] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapSkippedNetfieldsNumBits[0x1c] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x1d] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x1e] = 0;
         pSVar3->snapSkippedNetfieldsNumBits[0x1f] = 0;
-        s_snapMeasurements[iVar6].snapSkippedNetfieldsNumBits[0x20] = 0;
-        s_snapMeasurements[iVar6].snapSkippedNetfieldsNumBits[0x21] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        s_snapMeasurements[index].snapSkippedNetfieldsNumBits[0x20] = 0;
+        s_snapMeasurements[index].snapSkippedNetfieldsNumBits[0x21] = 0;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[0] = 0;
         pSVar3->snapLastChangedFieldNumBits[1] = 0;
         pSVar3->snapLastChangedFieldNumBits[2] = 0;
         pSVar3->snapLastChangedFieldNumBits[3] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[4] = 0;
         pSVar3->snapLastChangedFieldNumBits[5] = 0;
         pSVar3->snapLastChangedFieldNumBits[6] = 0;
         pSVar3->snapLastChangedFieldNumBits[7] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[8] = 0;
         pSVar3->snapLastChangedFieldNumBits[9] = 0;
         pSVar3->snapLastChangedFieldNumBits[10] = 0;
         pSVar3->snapLastChangedFieldNumBits[0xb] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[0xc] = 0;
         pSVar3->snapLastChangedFieldNumBits[0xd] = 0;
         pSVar3->snapLastChangedFieldNumBits[0xe] = 0;
         pSVar3->snapLastChangedFieldNumBits[0xf] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[0x10] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x11] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x12] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x13] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[0x14] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x15] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x16] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x17] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[0x18] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x19] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x1a] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x1b] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapLastChangedFieldNumBits[0x1c] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x1d] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x1e] = 0;
         pSVar3->snapLastChangedFieldNumBits[0x1f] = 0;
-        s_snapMeasurements[iVar6].snapLastChangedFieldNumBits[0x20] = 0;
-        s_snapMeasurements[iVar6].snapLastChangedFieldNumBits[0x21] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        s_snapMeasurements[index].snapLastChangedFieldNumBits[0x20] = 0;
+        s_snapMeasurements[index].snapLastChangedFieldNumBits[0x21] = 0;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[0] = 0;
         pSVar3->snapEntityIndexNumBits[1] = 0;
         pSVar3->snapEntityIndexNumBits[2] = 0;
         pSVar3->snapEntityIndexNumBits[3] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[4] = 0;
         pSVar3->snapEntityIndexNumBits[5] = 0;
         pSVar3->snapEntityIndexNumBits[6] = 0;
         pSVar3->snapEntityIndexNumBits[7] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[8] = 0;
         pSVar3->snapEntityIndexNumBits[9] = 0;
         pSVar3->snapEntityIndexNumBits[10] = 0;
         pSVar3->snapEntityIndexNumBits[0xb] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[0xc] = 0;
         pSVar3->snapEntityIndexNumBits[0xd] = 0;
         pSVar3->snapEntityIndexNumBits[0xe] = 0;
         pSVar3->snapEntityIndexNumBits[0xf] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[0x10] = 0;
         pSVar3->snapEntityIndexNumBits[0x11] = 0;
         pSVar3->snapEntityIndexNumBits[0x12] = 0;
         pSVar3->snapEntityIndexNumBits[0x13] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[0x14] = 0;
         pSVar3->snapEntityIndexNumBits[0x15] = 0;
         pSVar3->snapEntityIndexNumBits[0x16] = 0;
         pSVar3->snapEntityIndexNumBits[0x17] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[0x18] = 0;
         pSVar3->snapEntityIndexNumBits[0x19] = 0;
         pSVar3->snapEntityIndexNumBits[0x1a] = 0;
         pSVar3->snapEntityIndexNumBits[0x1b] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapEntityIndexNumBits[0x1c] = 0;
         pSVar3->snapEntityIndexNumBits[0x1d] = 0;
         pSVar3->snapEntityIndexNumBits[0x1e] = 0;
         pSVar3->snapEntityIndexNumBits[0x1f] = 0;
-        s_snapMeasurements[iVar6].snapEntityIndexNumBits[0x20] = 0;
-        s_snapMeasurements[iVar6].snapEntityIndexNumBits[0x21] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        s_snapMeasurements[index].snapEntityIndexNumBits[0x20] = 0;
+        s_snapMeasurements[index].snapEntityIndexNumBits[0x21] = 0;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[0] = 0;
         pSVar3->snapNumEntities[1] = 0;
         pSVar3->snapNumEntities[2] = 0;
         pSVar3->snapNumEntities[3] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[4] = 0;
         pSVar3->snapNumEntities[5] = 0;
         pSVar3->snapNumEntities[6] = 0;
         pSVar3->snapNumEntities[7] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[8] = 0;
         pSVar3->snapNumEntities[9] = 0;
         pSVar3->snapNumEntities[10] = 0;
         pSVar3->snapNumEntities[0xb] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[0xc] = 0;
         pSVar3->snapNumEntities[0xd] = 0;
         pSVar3->snapNumEntities[0xe] = 0;
         pSVar3->snapNumEntities[0xf] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[0x10] = 0;
         pSVar3->snapNumEntities[0x11] = 0;
         pSVar3->snapNumEntities[0x12] = 0;
         pSVar3->snapNumEntities[0x13] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[0x14] = 0;
         pSVar3->snapNumEntities[0x15] = 0;
         pSVar3->snapNumEntities[0x16] = 0;
         pSVar3->snapNumEntities[0x17] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[0x18] = 0;
         pSVar3->snapNumEntities[0x19] = 0;
         pSVar3->snapNumEntities[0x1a] = 0;
         pSVar3->snapNumEntities[0x1b] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapNumEntities[0x1c] = 0;
         pSVar3->snapNumEntities[0x1d] = 0;
         pSVar3->snapNumEntities[0x1e] = 0;
         pSVar3->snapNumEntities[0x1f] = 0;
-        s_snapMeasurements[iVar6].snapNumEntities[0x20] = 0;
-        s_snapMeasurements[iVar6].snapNumEntities[0x21] = 0;
-        memset(s_snapMeasurements[iVar6].snapNumEntitiesByLoD,0,0x88);
-        s_snapMeasurements[iVar6].snapServerCmdBits = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        s_snapMeasurements[index].snapNumEntities[0x20] = 0;
+        s_snapMeasurements[index].snapNumEntities[0x21] = 0;
+        memset(s_snapMeasurements[index].snapNumEntitiesByLoD,0,0x88);
+        s_snapMeasurements[index].snapServerCmdBits = 0;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapPlayerStateSegmentBits[0] = 0;
         pSVar3->snapPlayerStateSegmentBits[1] = 0;
         pSVar3->snapPlayerStateSegmentBits[2] = 0;
         pSVar3->snapPlayerStateSegmentBits[3] = 0;
-        pSVar3 = s_snapMeasurements + iVar6;
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapPlayerStateSegmentBits[4] = 0;
         pSVar3->snapPlayerStateSegmentBits[5] = 0;
         pSVar3->snapPlayerStateSegmentBits[6] = 0;
         pSVar3->snapPlayerStateSegmentBits[7] = 0;
-        *(undefined8 *)(s_snapMeasurements[iVar6].snapPlayerStateSegmentBits + 8) = 0;
-        s_snapMeasurements[iVar6].snapScoreBoardCount = '\0';
-        pSVar3 = s_snapMeasurements + iVar6;
+        *(undefined8 *)(s_snapMeasurements[index].snapPlayerStateSegmentBits + 8) = 0;
+        s_snapMeasurements[index].snapScoreBoardCount = '\0';
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapScoreBoardBits = 0;
         pSVar3->snapGlassPieces = 0;
         pSVar3->snapGlassBits = 0;
         pSVar3->snapUmbraGatesBits = 0;
-        s_snapMeasurements[iVar6].snapScriptableChangeCount = 0;
-        s_snapMeasurements[iVar6].snapScriptableChangeBits = 0;
-        s_snapMeasurements[iVar6].snapScriptableHeaderBits = 0;
-        memset(s_snapMeasurements[iVar6].numEntityNames,0,0x78);
-        memset(s_snapMeasurements[iVar6].snapEntityNames,0,0x16800);
-        pSVar3 = s_snapMeasurements + iVar6;
+        s_snapMeasurements[index].snapScriptableChangeCount = 0;
+        s_snapMeasurements[index].snapScriptableChangeBits = 0;
+        s_snapMeasurements[index].snapScriptableHeaderBits = 0;
+        memset(s_snapMeasurements[index].numEntityNames,0,0x78);
+        memset(s_snapMeasurements[index].snapEntityNames,0,0x16800);
+        pSVar3 = s_snapMeasurements + index;
         pSVar3->snapWorldOmnvarNumBits = 0;
         pSVar3->snapWorldOmnvarNumChanges = 0;
         pSVar3->snapPlayerStateOmnvarNumBits = 0;
         pSVar3->snapPlayerStateOmnvarNumChanges = 0;
-        memset(s_snapMeasurements[iVar6].omnvarNames,0,0x800);
-        s_snapMeasurements[iVar6].omnvarNameIndex = 0;
-        s_snapMeasurements[iVar6].numHighPrecisionOriginEntities = '\0';
-        s_snapMeasurements[iVar6].measurementHandle = uVar4;
-        pcVar5 = SV_Game_GetMapName();
-        OnlineTimeSeriesLog::AddMetaTag(this,uVar4,"mapName",pcVar5);
-        pcVar5 = SV_GameMP_GetGameType();
-        OnlineTimeSeriesLog::AddMetaTag(this,uVar4,"gameType",pcVar5);
+        memset(s_snapMeasurements[index].omnvarNames,0,0x800);
+        s_snapMeasurements[index].omnvarNameIndex = 0;
+        s_snapMeasurements[index].numHighPrecisionOriginEntities = '\0';
+        s_snapMeasurements[index].measurementHandle = measurementHandle;
+        pcVar4 = SV_Game_GetMapName();
+        OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"mapName",pcVar4);
+        pcVar4 = SV_GameMP_GetGameType();
+        OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"gameType",pcVar4);
         bVar2 = SV_NetConstBaselines_GetBaselineValidState();
-        pcVar5 = "false";
+        pcVar4 = "false";
         if (bVar2) {
-          pcVar5 = "true";
+          pcVar4 = "true";
         }
-        OnlineTimeSeriesLog::AddMetaTag(this,uVar4,"validConstBaseline",pcVar5);
-        pcVar5 = SV_BandwidthProfile_GetNetFieldConfigHash();
-        OnlineTimeSeriesLog::AddMetaTag(this,uVar4,"netFieldConfigHash",pcVar5);
+        OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"validConstBaseline",pcVar4);
+        pcVar4 = SV_BandwidthProfile_GetNetFieldConfigHash();
+        OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"netFieldConfigHash",pcVar4);
       }
     }
   }
   else {
-    iVar6 = -1;
+    index = -1;
   }
-  return iVar6;
+  return index;
 }
 
 
@@ -1059,25 +1060,25 @@ int __cdecl SV_BandwidthProfile_StartSnapshot(int param_1)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,ulong64 param_8,char *param_9,uint param_10)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,uint <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1 &&
-        (bVar1 = DLog_UInt32(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_UInt32(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1170,8 +1171,8 @@ void __cdecl SV_BandwidthProfile_ReleaseAllServerMessages(void)
 
 void __cdecl
 SV_BandwidthProfile_EndSnapshot
-          (SnapshotInfo *param_1,int param_2,bool param_3,bool param_4,bool param_5,
-          SvWriteSnapshotResult *param_6)
+          (SnapshotInfo *snapInfo,int numBits,bool writeFullSnap,bool isBlindDelta,bool isInKillcam,
+          SvWriteSnapshotResult *result)
 
 {
   ushort uVar1;
@@ -1185,16 +1186,16 @@ SV_BandwidthProfile_EndSnapshot
   char *pcVar8;
   char *pcVar9;
   NetFieldList *pNVar10;
-  ulong64 uVar11;
-  ulonglong uVar12;
+  ulong64 measurementHandle;
+  ulonglong uVar11;
+  ushort *puVar12;
   ushort *puVar13;
-  ushort *puVar14;
+  uint uVar14;
+  char *valueName;
   uint uVar15;
-  char *pcVar16;
-  uint uVar17;
+  longlong lVar16;
+  uint *puVar17;
   longlong lVar18;
-  uint *puVar19;
-  longlong lVar20;
   SnapMeasurement_t *this_00;
   undefined1 auStackY_3a8 [32];
   PacketEntityType_e local_360;
@@ -1212,20 +1213,20 @@ SV_BandwidthProfile_EndSnapshot
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_3a8;
-  local_2e8 = param_6;
-  if (param_1 == (SnapshotInfo *)0x0) {
+  local_2e8 = result;
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x28a,ASSERT_TYPE_ASSERT,"(snapInfo != nullptr)","%s");
   }
-  if ((s_svSnapDetailsEnabled) && (param_1->snapMeasurementIndex != -1)) {
+  if ((s_svSnapDetailsEnabled) && (snapInfo->snapMeasurementIndex != -1)) {
     memset(local_2d8,0,0x200);
-    if (param_1->clientNum == -1) {
+    if (snapInfo->clientNum == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x28f,ASSERT_TYPE_ASSERT,"(snapInfo->clientNum != -1)","%s");
     }
-    if (5 < (uint)param_1->snapMeasurementIndex) {
+    if (5 < (uint)snapInfo->snapMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x290,ASSERT_TYPE_ASSERT,
@@ -1234,8 +1235,8 @@ SV_BandwidthProfile_EndSnapshot
                          "snapInfo->snapMeasurementIndex doesn\'t index ARRAY_COUNT( s_snapMeasurements )\n\t%i not in [0, %i)"
                         );
     }
-    lVar7 = (longlong)param_1->snapMeasurementIndex;
-    lVar20 = lVar7 * 0x1a000;
+    lVar7 = (longlong)snapInfo->snapMeasurementIndex;
+    lVar18 = lVar7 * 0x1a000;
     this_00 = s_snapMeasurements + lVar7;
     if (this_00->inUse == false) {
                     /* WARNING: Subroutine does not return */
@@ -1257,41 +1258,42 @@ SV_BandwidthProfile_EndSnapshot
     pcVar8 = SV_Game_GetMapName();
     pcVar9 = SV_GameMP_GetGameType();
     bVar3 = SV_NetConstBaselines_GetBaselineValidState();
-    puVar14 = s_snapMeasurements[lVar7].snapSkippedNetfieldsNumBits;
+    puVar13 = s_snapMeasurements[lVar7].snapSkippedNetfieldsNumBits;
     local_340 = 0;
-    puVar19 = s_snapMeasurements[lVar7].numEntityNames;
+    puVar17 = s_snapMeasurements[lVar7].numEntityNames;
     local_360 = ANALYZE_DATATYPE_ENTITYTYPE_FIRST;
     do {
-      uVar15 = 0;
-      uVar1 = puVar14[-0xb9b];
-      uVar17 = puVar19[-0x5a94];
-      if ((uVar1 != 0) || (uVar17 != 0)) {
+      uVar14 = 0;
+      uVar1 = puVar13[-0xb9b];
+      uVar15 = puVar17[-0x5a94];
+      if ((uVar1 != 0) || (uVar15 != 0)) {
         pNVar10 = SV_GetNetfieldListForPacketEntityType(local_360);
         uVar2 = pNVar10->count;
         memset(local_d8,0,0x80);
         Com_sprintf<128>(&local_d8,"%s_%s%d");
-        uVar11 = OnlineTimeSeriesLog::BeginMeasurement(this,local_d8);
-        if (uVar11 != 0xffffffff) {
-          OnlineTimeSeriesLog::AddMetaTag(this,uVar11,"mapName",pcVar8);
-          OnlineTimeSeriesLog::AddMetaTag(this,uVar11,"gameType",pcVar9);
+        measurementHandle = OnlineTimeSeriesLog::BeginMeasurement(this,local_d8);
+        if (measurementHandle != 0xffffffff) {
+          OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"mapName",pcVar8);
+          OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"gameType",pcVar9);
           if (s_netFieldConfigHash == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                                ,0x15a,ASSERT_TYPE_ASSERT,"(s_netFieldConfigHash != 0)","%s");
           }
           OnlineTimeSeriesLog::AddMetaTag
-                    (this,uVar11,"netFieldConfigHash",s_netFieldConfigHashString);
-          pcVar16 = "false";
+                    (this,measurementHandle,"netFieldConfigHash",s_netFieldConfigHashString);
+          valueName = "false";
           if (bVar3) {
-            pcVar16 = "true";
+            valueName = "true";
           }
-          OnlineTimeSeriesLog::AddMetaTag(this,uVar11,"validConstBaseline",pcVar16);
-          uVar4 = truncate_cast<unsigned_char,int>(param_1->clientNum);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"cl",uVar4);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"writeFullSnap",param_3);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"isBlindDelta",param_4);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"packetIsDelta",param_1->packetIsDelta);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"isInKillcam",param_5);
+          OnlineTimeSeriesLog::AddMetaTag(this,measurementHandle,"validConstBaseline",valueName);
+          uVar4 = truncate_cast<unsigned_char,int>(snapInfo->clientNum);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"cl",uVar4);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"writeFullSnap",writeFullSnap);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"isBlindDelta",isBlindDelta);
+          OnlineTimeSeriesLog::AddFieldValue
+                    (this,measurementHandle,"packetIsDelta",snapInfo->packetIsDelta);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"isInKillcam",isInKillcam);
           uVar5 = SnapMeasurement_t::getNumChangesArray(this_00,local_360,&local_2f0);
           uVar6 = SnapMeasurement_t::getNumBitsArray(this_00,local_360,&local_2f8);
           if (uVar5 < uVar2) {
@@ -1306,110 +1308,117 @@ SV_BandwidthProfile_EndSnapshot
                                ,0x2d1,ASSERT_TYPE_ASSERT,"(numFields <= numBitsArrayCount)","%s");
           }
           if (uVar2 != 0) {
-            lVar18 = (longlong)local_2f0 - (longlong)local_2f8;
-            puVar13 = local_2f8;
+            lVar16 = (longlong)local_2f0 - (longlong)local_2f8;
+            puVar12 = local_2f8;
             do {
-              if (*(short *)(lVar18 + (longlong)puVar13) != 0) {
+              if (*(short *)(lVar16 + (longlong)puVar12) != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"c_%s%d");
                 OnlineTimeSeriesLog::AddFieldValue
-                          (this,uVar11,local_2d8,*(ushort *)(lVar18 + (longlong)puVar13));
+                          (this,measurementHandle,local_2d8,*(ushort *)(lVar16 + (longlong)puVar12))
+                ;
               }
-              if (*puVar13 != 0) {
+              if (*puVar12 != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"b_%s%d");
-                OnlineTimeSeriesLog::AddFieldValue(this,uVar11,local_2d8,*puVar13);
+                OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,local_2d8,*puVar12);
               }
-              uVar15 = uVar15 + 1;
-              puVar13 = puVar13 + 1;
-            } while (uVar15 < uVar2);
+              uVar14 = uVar14 + 1;
+              puVar12 = puVar12 + 1;
+            } while (uVar14 < uVar2);
           }
-          uVar12 = 0;
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"c",uVar1);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"b",uVar17);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"s",*puVar14);
-          OnlineTimeSeriesLog::AddFieldValue(this,uVar11,"e",puVar14[0x66]);
+          uVar11 = 0;
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"c",uVar1);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"b",uVar15);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"s",*puVar13);
+          OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,"e",puVar13[0x66]);
           OnlineTimeSeriesLog::AddFieldValue
-                    (this,uVar11,"l",(*(ushort (*) [2])(puVar19 + -0x5a2e))[0]);
+                    (this,measurementHandle,"l",(*(ushort (*) [2])(puVar17 + -0x5a2e))[0]);
           OnlineTimeSeriesLog::AddFieldValue
-                    (this,uVar11,"h",*(ushort *)((longlong)puVar19 + -0x168b6));
-          if (((int)local_360 < 0x1e) && (*puVar19 != 0)) {
+                    (this,measurementHandle,"h",*(ushort *)((longlong)puVar17 + -0x168b6));
+          if (((int)local_360 < 0x1e) && (*puVar17 != 0)) {
             do {
-              lVar18 = uVar12 + local_340;
-              if (*(longlong *)(lVar20 + 0x14d526178 + lVar18 * 0x30) != 0) {
+              lVar16 = uVar11 + local_340;
+              if (*(longlong *)(lVar18 + 0x14d526178 + lVar16 * 0x30) != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"cn_%d");
                 OnlineTimeSeriesLog::AddFieldValue
-                          (this,uVar11,local_2d8,*(char **)(lVar20 + 0x14d526178 + lVar18 * 0x30));
+                          (this,measurementHandle,local_2d8,
+                           *(char **)(lVar18 + 0x14d526178 + lVar16 * 0x30));
               }
-              if (*(longlong *)(lVar20 + 0x14d526170 + lVar18 * 0x30) != 0) {
+              if (*(longlong *)(lVar18 + 0x14d526170 + lVar16 * 0x30) != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"scn_%d");
                 OnlineTimeSeriesLog::AddFieldValue
-                          (this,uVar11,local_2d8,*(char **)(lVar20 + 0x14d526170 + lVar18 * 0x30));
+                          (this,measurementHandle,local_2d8,
+                           *(char **)(lVar18 + 0x14d526170 + lVar16 * 0x30));
               }
-              if (*(longlong *)(lVar20 + 0x14d526180 + lVar18 * 0x30) != 0) {
+              if (*(longlong *)(lVar18 + 0x14d526180 + lVar16 * 0x30) != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"sln_%d");
                 OnlineTimeSeriesLog::AddFieldValue
-                          (this,uVar11,local_2d8,*(char **)(lVar20 + 0x14d526180 + lVar18 * 0x30));
+                          (this,measurementHandle,local_2d8,
+                           *(char **)(lVar18 + 0x14d526180 + lVar16 * 0x30));
               }
-              if (*(longlong *)(lVar20 + 0x14d526168 + lVar18 * 0x30) != 0) {
+              if (*(longlong *)(lVar18 + 0x14d526168 + lVar16 * 0x30) != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"tn_%d");
                 OnlineTimeSeriesLog::AddFieldValue
-                          (this,uVar11,local_2d8,*(char **)(lVar20 + 0x14d526168 + lVar18 * 0x30));
+                          (this,measurementHandle,local_2d8,
+                           *(char **)(lVar18 + 0x14d526168 + lVar16 * 0x30));
               }
-              if (*(longlong *)(lVar20 + 0x14d526188 + lVar18 * 0x30) != 0) {
+              if (*(longlong *)(lVar18 + 0x14d526188 + lVar16 * 0x30) != 0) {
                 Com_sprintf_truncate<512>(&local_2d8,"mn_%d");
                 OnlineTimeSeriesLog::AddFieldValue
-                          (this,uVar11,local_2d8,*(char **)(lVar20 + 0x14d526188 + lVar18 * 0x30));
+                          (this,measurementHandle,local_2d8,
+                           *(char **)(lVar18 + 0x14d526188 + lVar16 * 0x30));
               }
-              if (*(short *)(lVar20 + 0x14d526190 + lVar18 * 0x30) == 0) {
+              if (*(short *)(lVar18 + 0x14d526190 + lVar16 * 0x30) == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                                    ,0x313,ASSERT_TYPE_ASSERT,"(entityNames->count > 0)","%s");
               }
               Com_sprintf_truncate<512>(&local_2d8,"nn_%d");
               OnlineTimeSeriesLog::AddFieldValue
-                        (this,uVar11,local_2d8,*(ushort *)(lVar20 + 0x14d526190 + lVar18 * 0x30));
-              uVar15 = (int)uVar12 + 1;
-              uVar12 = (ulonglong)uVar15;
-            } while (uVar15 < *puVar19);
+                        (this,measurementHandle,local_2d8,
+                         *(ushort *)(lVar18 + 0x14d526190 + lVar16 * 0x30));
+              uVar14 = (int)uVar11 + 1;
+              uVar11 = (ulonglong)uVar14;
+            } while (uVar14 < *puVar17);
           }
-          OnlineTimeSeriesLog::EndMeasurement(this,uVar11);
+          OnlineTimeSeriesLog::EndMeasurement(this,measurementHandle);
         }
         Com_sprintf_truncate<512>(&local_2d8,"changes_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
                   (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,uVar1);
         Com_sprintf_truncate<512>(&local_2d8,"bits_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,uVar17);
+                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,uVar15);
         Com_sprintf_truncate<512>(&local_2d8,"skippedBits_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,*puVar14);
+                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,*puVar13);
         Com_sprintf_truncate<512>(&local_2d8,"lastChangedFieldBits_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,puVar14[0x22]);
+                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,puVar13[0x22]);
         Com_sprintf_truncate<512>(&local_2d8,"entityIndexBits_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,puVar14[0x44]);
+                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,puVar13[0x44]);
         Com_sprintf_truncate<512>(&local_2d8,"count_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
-                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,puVar14[0x66]);
+                  (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,puVar13[0x66]);
         Com_sprintf_truncate<512>(&local_2d8,"lowLoD_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
                   (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,
-                   (*(ushort (*) [2])(puVar19 + -0x5a2e))[0]);
+                   (*(ushort (*) [2])(puVar17 + -0x5a2e))[0]);
         Com_sprintf_truncate<512>(&local_2d8,"highLoD_%s%d");
         OnlineTimeSeriesLog::AddFieldValue
                   (this,s_snapMeasurements[lVar7].measurementHandle,local_2d8,
-                   *(ushort *)((longlong)puVar19 + -0x168b6));
+                   *(ushort *)((longlong)puVar17 + -0x168b6));
         local_350 = local_350 + uVar1;
-        local_330 = local_330 + uVar17;
-        local_328 = local_328 + *puVar14;
-        local_320 = local_320 + puVar14[0x22];
-        local_318 = local_318 + puVar14[0x44];
+        local_330 = local_330 + uVar15;
+        local_328 = local_328 + *puVar13;
+        local_320 = local_320 + puVar13[0x22];
+        local_318 = local_318 + puVar13[0x44];
       }
-      uVar17 = 0;
+      uVar15 = 0;
       local_360 = local_360 + ANALYZE_DATATYPE_ENTITYTYPE_PLAYERENTITY;
-      puVar14 = puVar14 + 1;
+      puVar13 = puVar13 + 1;
       local_340 = local_340 + 0x40;
-      puVar19 = puVar19 + 1;
+      puVar17 = puVar17 + 1;
     } while ((int)local_360 < 0x22);
     OnlineTimeSeriesLog::AddFieldValue
               (this,s_snapMeasurements[lVar7].measurementHandle,"NFTotalChanges",local_350);
@@ -1441,11 +1450,11 @@ SV_BandwidthProfile_EndSnapshot
     if (s_snapMeasurements[lVar7].omnvarNameIndex != 0) {
       pcVar8 = strtok(s_snapMeasurements[lVar7].omnvarNames,";");
       while (pcVar8 != (char *)0x0) {
-        uVar12 = 0xffffffffffffffff;
+        uVar11 = 0xffffffffffffffff;
         do {
-          uVar12 = uVar12 + 1;
-        } while (pcVar8[uVar12] != '\0');
-        if (1 < uVar12) {
+          uVar11 = uVar11 + 1;
+        } while (pcVar8[uVar11] != '\0');
+        if (1 < uVar11) {
           pcVar9 = va("o_%d");
           OnlineTimeSeriesLog::AddFieldValue
                     (this,s_snapMeasurements[lVar7].measurementHandle,pcVar9,pcVar8);
@@ -1479,18 +1488,18 @@ SV_BandwidthProfile_EndSnapshot
                 (this,s_snapMeasurements[lVar7].measurementHandle,"bits_ServerCmds",
                  s_snapMeasurements[lVar7].snapServerCmdBits);
     }
-    puVar14 = s_snapMeasurements[lVar7].snapPlayerStateSegmentBits;
+    puVar13 = s_snapMeasurements[lVar7].snapPlayerStateSegmentBits;
     do {
-      uVar1 = *puVar14;
+      uVar1 = *puVar13;
       if (uVar1 != 0) {
-        SV_GetPlayerStateSegmentShortName(uVar17);
+        SV_GetPlayerStateSegmentShortName(uVar15);
         pcVar8 = va("bits_PlayerState_%s");
         OnlineTimeSeriesLog::AddFieldValue
                   (this,s_snapMeasurements[lVar7].measurementHandle,pcVar8,uVar1);
       }
-      uVar17 = uVar17 + 1;
-      puVar14 = puVar14 + 1;
-    } while (uVar17 < 10);
+      uVar15 = uVar15 + 1;
+      puVar13 = puVar13 + 1;
+    } while (uVar15 < 10);
     if (s_snapMeasurements[lVar7].snapGlassBits != 0) {
       OnlineTimeSeriesLog::AddFieldValue
                 (this,s_snapMeasurements[lVar7].measurementHandle,"count_Glass",
@@ -1512,35 +1521,35 @@ SV_BandwidthProfile_EndSnapshot
                 (this,s_snapMeasurements[lVar7].measurementHandle,"bits_ScriptableHeader",
                  s_snapMeasurements[lVar7].snapScriptableHeaderBits);
     }
-    uVar4 = truncate_cast<unsigned_char,int>(param_1->clientNum);
+    uVar4 = truncate_cast<unsigned_char,int>(snapInfo->clientNum);
     OnlineTimeSeriesLog::AddFieldValue(this,s_snapMeasurements[lVar7].measurementHandle,"cl",uVar4);
     OnlineTimeSeriesLog::AddFieldValue
-              (this,s_snapMeasurements[lVar7].measurementHandle,"fromBaseline",param_1->fromBaseline
-              );
+              (this,s_snapMeasurements[lVar7].measurementHandle,"fromBaseline",
+               snapInfo->fromBaseline);
     OnlineTimeSeriesLog::AddFieldValue
               (this,s_snapMeasurements[lVar7].measurementHandle,"packetIsDelta",
-               param_1->packetIsDelta);
+               snapInfo->packetIsDelta);
     if (local_2e8->currentPacketBuiltEvent != 0) {
       uVar4 = truncate_cast<unsigned_char,int>(local_2e8->currentPacketBuiltEvent);
       OnlineTimeSeriesLog::AddFieldValue
                 (this,s_snapMeasurements[lVar7].measurementHandle,"event",uVar4);
     }
     OnlineTimeSeriesLog::AddFieldValue
-              (this,s_snapMeasurements[lVar7].measurementHandle,"writeFullSnap",param_3);
+              (this,s_snapMeasurements[lVar7].measurementHandle,"writeFullSnap",writeFullSnap);
     OnlineTimeSeriesLog::AddFieldValue
-              (this,s_snapMeasurements[lVar7].measurementHandle,"isBlindDelta",param_4);
+              (this,s_snapMeasurements[lVar7].measurementHandle,"isBlindDelta",isBlindDelta);
     OnlineTimeSeriesLog::AddFieldValue
-              (this,s_snapMeasurements[lVar7].measurementHandle,"isInKillcam",param_5);
+              (this,s_snapMeasurements[lVar7].measurementHandle,"isInKillcam",isInKillcam);
     OnlineTimeSeriesLog::AddFieldValue
-              (this,s_snapMeasurements[lVar7].measurementHandle,"snapBits",param_2);
+              (this,s_snapMeasurements[lVar7].measurementHandle,"snapBits",numBits);
     if (s_snapMeasurements[lVar7].numHighPrecisionOriginEntities != '\0') {
       OnlineTimeSeriesLog::AddFieldValue
                 (this,s_snapMeasurements[lVar7].measurementHandle,"highPrecisionOriginEntities",
                  s_snapMeasurements[lVar7].numHighPrecisionOriginEntities);
     }
     OnlineTimeSeriesLog::EndMeasurement(this,s_snapMeasurements[lVar7].measurementHandle);
-    uVar17 = param_1->snapMeasurementIndex;
-    if (5 < uVar17) {
+    uVar15 = snapInfo->snapMeasurementIndex;
+    if (5 < uVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x211,ASSERT_TYPE_ASSERT,
@@ -1550,7 +1559,7 @@ SV_BandwidthProfile_EndSnapshot
                         );
     }
     Sys_EnterCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
-    s_snapMeasurements[(int)uVar17].inUse = false;
+    s_snapMeasurements[(int)uVar15].inUse = false;
     Sys_LeaveCriticalSection(CRITSECT_SNAP_MEASUREMENTS);
   }
   return;
@@ -1569,19 +1578,19 @@ SV_BandwidthProfile_EndSnapshot
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 SnapMeasurement_t * __cdecl
-SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(SnapshotInfo *param_1)
+SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(SnapshotInfo *snapInfo)
 
 {
-  if (param_1 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3bc,ASSERT_TYPE_ASSERT,"(snapInfo != nullptr)","%s");
   }
-  if ((((!s_svSnapDetailsEnabled) || (param_1->snapMeasurementIndex == 0xffffffff)) ||
-      (param_1->clientNum == -1)) || (param_1->archived != false)) {
+  if ((((!s_svSnapDetailsEnabled) || (snapInfo->snapMeasurementIndex == 0xffffffff)) ||
+      (snapInfo->clientNum == -1)) || (snapInfo->archived != false)) {
     return (SnapMeasurement_t *)0x0;
   }
-  if (5 < (uint)param_1->snapMeasurementIndex) {
+  if (5 < (uint)snapInfo->snapMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3c1,ASSERT_TYPE_ASSERT,
@@ -1590,18 +1599,18 @@ SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(SnapshotInfo *param_1)
                        "snapInfo->snapMeasurementIndex doesn\'t index ARRAY_COUNT( s_snapMeasurements )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_snapMeasurements[param_1->snapMeasurementIndex].inUse == false) {
+  if (s_snapMeasurements[snapInfo->snapMeasurementIndex].inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3c5,ASSERT_TYPE_ASSERT,"(snapMeasurement->inUse)","%s");
   }
-  if (s_snapMeasurements[param_1->snapMeasurementIndex].measurementHandle == 0xffffffff) {
+  if (s_snapMeasurements[snapInfo->snapMeasurementIndex].measurementHandle == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3c6,ASSERT_TYPE_ASSERT,
                        "(snapMeasurement->measurementHandle != (0xffffffff))","%s");
   }
-  return s_snapMeasurements + param_1->snapMeasurementIndex;
+  return s_snapMeasurements + snapInfo->snapMeasurementIndex;
 }
 
 
@@ -1617,19 +1626,19 @@ SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(SnapshotInfo *param_1)
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 ServerMsgMeasurement_t * __cdecl
-SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(SnapshotInfo *param_1)
+SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(SnapshotInfo *snapInfo)
 
 {
-  if (param_1 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3d0,ASSERT_TYPE_ASSERT,"(snapInfo != nullptr)","%s");
   }
-  if ((((!s_svSnapDetailsEnabled) || (param_1->serverMsgMeasurementIndex == 0xffffffff)) ||
-      (param_1->clientNum != -1)) || (param_1->archived != false)) {
+  if ((((!s_svSnapDetailsEnabled) || (snapInfo->serverMsgMeasurementIndex == 0xffffffff)) ||
+      (snapInfo->clientNum != -1)) || (snapInfo->archived != false)) {
     return (ServerMsgMeasurement_t *)0x0;
   }
-  if (9 < (uint)param_1->serverMsgMeasurementIndex) {
+  if (9 < (uint)snapInfo->serverMsgMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3d5,ASSERT_TYPE_ASSERT,
@@ -1638,12 +1647,12 @@ SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(SnapshotInfo *param_1)
                        "snapInfo->serverMsgMeasurementIndex doesn\'t index ARRAY_COUNT( s_svMsgMeasurements )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_svMsgMeasurements[param_1->serverMsgMeasurementIndex].inUse == false) {
+  if (s_svMsgMeasurements[snapInfo->serverMsgMeasurementIndex].inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x3d9,ASSERT_TYPE_ASSERT,"(snapMeasurement->inUse)","%s");
   }
-  return s_svMsgMeasurements + param_1->serverMsgMeasurementIndex;
+  return s_svMsgMeasurements + snapInfo->serverMsgMeasurementIndex;
 }
 
 
@@ -1658,7 +1667,8 @@ SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(SnapshotInfo *param_1)
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 void __cdecl
-SV_BandwidthProfile_AddNetFieldToSnapshot(SnapshotInfo *param_1,int param_2,int param_3,int param_4)
+SV_BandwidthProfile_AddNetFieldToSnapshot
+          (SnapshotInfo *snapInfo,int fieldNum,int skippedFieldsBits,int dataBits)
 
 {
   ushort *puVar1;
@@ -1671,29 +1681,29 @@ SV_BandwidthProfile_AddNetFieldToSnapshot(SnapshotInfo *param_1,int param_2,int 
   ushort *local_38;
   ushort *local_30;
   
-  this = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  this = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (this == (SnapMeasurement_t *)0x0) {
-    pSVar6 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(param_1);
+    pSVar6 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(snapInfo);
     if (pSVar6 != (ServerMsgMeasurement_t *)0x0) {
-      if (param_1->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
-        if (param_1->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+      if (snapInfo->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+        if (snapInfo->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                              ,0x412,ASSERT_TYPE_ASSERT,"",
                              "unsupported packetEntityType %d for server message\n");
         }
-        if ((uint)param_2 < 0x5a) {
-          puVar1 = (pSVar6->agents).snapNetfieldsNumChanges + param_2;
+        if ((uint)fieldNum < 0x5a) {
+          puVar1 = (pSVar6->agents).snapNetfieldsNumChanges + fieldNum;
           *puVar1 = *puVar1 + 1;
           puVar1 = &(pSVar6->agents).snapNetfieldsTotalChanges;
           *puVar1 = *puVar1 + 1;
-          if ((uint)param_2 < 0x5a) {
-            uVar3 = truncate_cast<unsigned_short,int>(param_4);
-            puVar1 = (pSVar6->agents).snapNetfieldsNumBits + param_2;
+          if ((uint)fieldNum < 0x5a) {
+            uVar3 = truncate_cast<unsigned_short,int>(dataBits);
+            puVar1 = (pSVar6->agents).snapNetfieldsNumBits + fieldNum;
             *puVar1 = *puVar1 + uVar3;
             puVar2 = &(pSVar6->agents).snapNetfieldsTotalBits;
-            *puVar2 = *puVar2 + param_4;
-            uVar3 = truncate_cast<unsigned_short,int>(param_3);
+            *puVar2 = *puVar2 + dataBits;
+            uVar3 = truncate_cast<unsigned_short,int>(skippedFieldsBits);
             puVar1 = &(pSVar6->agents).snapSkippedNetfieldsNumBits;
             *puVar1 = *puVar1 + uVar3;
             return;
@@ -1714,7 +1724,7 @@ SV_BandwidthProfile_AddNetFieldToSnapshot(SnapshotInfo *param_1,int param_2,int 
                            "fieldNum doesn\'t index ARRAY_COUNT( snapNetfieldsNumChanges )\n\t%i not in [0, %i)"
                           );
       }
-      if (0x75 < (uint)param_2) {
+      if (0x75 < (uint)fieldNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                            0x67,ASSERT_TYPE_ASSERT,
@@ -1723,17 +1733,17 @@ SV_BandwidthProfile_AddNetFieldToSnapshot(SnapshotInfo *param_1,int param_2,int 
                            "fieldNum doesn\'t index ARRAY_COUNT( snapNetfieldsNumChanges )\n\t%i not in [0, %i)"
                           );
       }
-      puVar1 = (pSVar6->clients).snapNetfieldsNumChanges + param_2;
+      puVar1 = (pSVar6->clients).snapNetfieldsNumChanges + fieldNum;
       *puVar1 = *puVar1 + 1;
       puVar1 = &(pSVar6->clients).snapNetfieldsTotalChanges;
       *puVar1 = *puVar1 + 1;
-      if ((uint)param_2 < 0x76) {
-        uVar3 = truncate_cast<unsigned_short,int>(param_4);
-        puVar1 = (pSVar6->clients).snapNetfieldsNumBits + param_2;
+      if ((uint)fieldNum < 0x76) {
+        uVar3 = truncate_cast<unsigned_short,int>(dataBits);
+        puVar1 = (pSVar6->clients).snapNetfieldsNumBits + fieldNum;
         *puVar1 = *puVar1 + uVar3;
         puVar2 = &(pSVar6->clients).snapNetfieldsTotalBits;
-        *puVar2 = *puVar2 + param_4;
-        uVar3 = truncate_cast<unsigned_short,int>(param_3);
+        *puVar2 = *puVar2 + dataBits;
+        uVar3 = truncate_cast<unsigned_short,int>(skippedFieldsBits);
         puVar1 = &(pSVar6->clients).snapSkippedNetfieldsNumBits;
         *puVar1 = *puVar1 + uVar3;
         return;
@@ -1748,33 +1758,33 @@ SV_BandwidthProfile_AddNetFieldToSnapshot(SnapshotInfo *param_1,int param_2,int 
     }
   }
   else {
-    uVar4 = SnapMeasurement_t::getNumChangesArray(this,param_1->packetEntityType,&local_38);
-    uVar5 = SnapMeasurement_t::getNumBitsArray(this,param_1->packetEntityType,&local_30);
+    uVar4 = SnapMeasurement_t::getNumChangesArray(this,snapInfo->packetEntityType,&local_38);
+    uVar5 = SnapMeasurement_t::getNumBitsArray(this,snapInfo->packetEntityType,&local_30);
     if ((local_38 != (ushort *)0x0) && (local_30 != (ushort *)0x0)) {
-      if (uVar4 <= (uint)param_2) {
+      if (uVar4 <= (uint)fieldNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                            0x3f7,ASSERT_TYPE_ASSERT,
                            "(unsigned)( fieldNum ) < (unsigned)( numChangesArrayCount )",
                            "fieldNum doesn\'t index numChangesArrayCount\n\t%i not in [0, %i)");
       }
-      local_38[param_2] = local_38[param_2] + 1;
-      this->snapNetfieldsTotalChanges[(int)param_1->packetEntityType] =
-           this->snapNetfieldsTotalChanges[(int)param_1->packetEntityType] + 1;
-      if (uVar5 <= (uint)param_2) {
+      local_38[fieldNum] = local_38[fieldNum] + 1;
+      this->snapNetfieldsTotalChanges[(int)snapInfo->packetEntityType] =
+           this->snapNetfieldsTotalChanges[(int)snapInfo->packetEntityType] + 1;
+      if (uVar5 <= (uint)fieldNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                            0x3fb,ASSERT_TYPE_ASSERT,
                            "(unsigned)( fieldNum ) < (unsigned)( numBitsArrayCount )",
                            "fieldNum doesn\'t index numBitsArrayCount\n\t%i not in [0, %i)");
       }
-      uVar3 = truncate_cast<unsigned_short,int>(param_4);
-      local_30[param_2] = local_30[param_2] + uVar3;
-      this->snapNetfieldsTotalBits[(int)param_1->packetEntityType] =
-           this->snapNetfieldsTotalBits[(int)param_1->packetEntityType] + param_4;
-      uVar3 = truncate_cast<unsigned_short,int>(param_3);
-      this->snapSkippedNetfieldsNumBits[(int)param_1->packetEntityType] =
-           this->snapSkippedNetfieldsNumBits[(int)param_1->packetEntityType] + uVar3;
+      uVar3 = truncate_cast<unsigned_short,int>(dataBits);
+      local_30[fieldNum] = local_30[fieldNum] + uVar3;
+      this->snapNetfieldsTotalBits[(int)snapInfo->packetEntityType] =
+           this->snapNetfieldsTotalBits[(int)snapInfo->packetEntityType] + dataBits;
+      uVar3 = truncate_cast<unsigned_short,int>(skippedFieldsBits);
+      this->snapSkippedNetfieldsNumBits[(int)snapInfo->packetEntityType] =
+           this->snapSkippedNetfieldsNumBits[(int)snapInfo->packetEntityType] + uVar3;
     }
   }
   return;
@@ -1791,7 +1801,7 @@ SV_BandwidthProfile_AddNetFieldToSnapshot(SnapshotInfo *param_1,int param_2,int 
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddLastChangedFieldToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddLastChangedFieldToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort *puVar1;
@@ -1799,25 +1809,25 @@ void __cdecl SV_BandwidthProfile_AddLastChangedFieldToSnapshot(SnapshotInfo *par
   SnapMeasurement_t *pSVar3;
   ServerMsgMeasurement_t *pSVar4;
   
-  pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar3 != (SnapMeasurement_t *)0x0) {
-    uVar2 = truncate_cast<unsigned_short,int>(param_2);
-    pSVar3->snapLastChangedFieldNumBits[(int)param_1->packetEntityType] =
-         pSVar3->snapLastChangedFieldNumBits[(int)param_1->packetEntityType] + uVar2;
+    uVar2 = truncate_cast<unsigned_short,int>(numBits);
+    pSVar3->snapLastChangedFieldNumBits[(int)snapInfo->packetEntityType] =
+         pSVar3->snapLastChangedFieldNumBits[(int)snapInfo->packetEntityType] + uVar2;
     return;
   }
-  pSVar4 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(param_1);
+  pSVar4 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(snapInfo);
   if (pSVar4 == (ServerMsgMeasurement_t *)0x0) {
     return;
   }
-  if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
-    uVar2 = truncate_cast<unsigned_short,int>(param_2);
+  if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+    uVar2 = truncate_cast<unsigned_short,int>(numBits);
     puVar1 = &(pSVar4->clients).snapLastChangedFieldNumBits;
     *puVar1 = *puVar1 + uVar2;
     return;
   }
-  if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
-    uVar2 = truncate_cast<unsigned_short,int>(param_2);
+  if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+    uVar2 = truncate_cast<unsigned_short,int>(numBits);
     puVar1 = &(pSVar4->agents).snapLastChangedFieldNumBits;
     *puVar1 = *puVar1 + uVar2;
     return;
@@ -1838,7 +1848,7 @@ void __cdecl SV_BandwidthProfile_AddLastChangedFieldToSnapshot(SnapshotInfo *par
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddEntityIndexToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddEntityIndexToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort *puVar1;
@@ -1846,25 +1856,25 @@ void __cdecl SV_BandwidthProfile_AddEntityIndexToSnapshot(SnapshotInfo *param_1,
   SnapMeasurement_t *pSVar3;
   ServerMsgMeasurement_t *pSVar4;
   
-  pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar3 != (SnapMeasurement_t *)0x0) {
-    uVar2 = truncate_cast<unsigned_short,int>(param_2);
-    pSVar3->snapEntityIndexNumBits[(int)param_1->packetEntityType] =
-         pSVar3->snapEntityIndexNumBits[(int)param_1->packetEntityType] + uVar2;
+    uVar2 = truncate_cast<unsigned_short,int>(numBits);
+    pSVar3->snapEntityIndexNumBits[(int)snapInfo->packetEntityType] =
+         pSVar3->snapEntityIndexNumBits[(int)snapInfo->packetEntityType] + uVar2;
     return;
   }
-  pSVar4 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(param_1);
+  pSVar4 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(snapInfo);
   if (pSVar4 == (ServerMsgMeasurement_t *)0x0) {
     return;
   }
-  if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
-    uVar2 = truncate_cast<unsigned_short,int>(param_2);
+  if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+    uVar2 = truncate_cast<unsigned_short,int>(numBits);
     puVar1 = &(pSVar4->clients).snapEntityIndexNumBits;
     *puVar1 = *puVar1 + uVar2;
     return;
   }
-  if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
-    uVar2 = truncate_cast<unsigned_short,int>(param_2);
+  if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+    uVar2 = truncate_cast<unsigned_short,int>(numBits);
     puVar1 = &(pSVar4->agents).snapEntityIndexNumBits;
     *puVar1 = *puVar1 + uVar2;
     return;
@@ -1899,31 +1909,31 @@ void __cdecl SV_BandwidthProfile_AddEntityIndexToSnapshot(SnapshotInfo *param_1,
 
 void __cdecl
 SV_BandwidthProfile_AddEntityNames
-          (SnapMeasurement_t *param_1,PacketEntityType_e param_2,short param_3)
+          (SnapMeasurement_t *snapMeasurement,PacketEntityType_e packetEntityType,short entityNum)
 
 {
   ushort *puVar1;
   uint *puVar2;
   EntityNames *pEVar3;
   entityType_s eVar4;
-  ushort uVar5;
-  gentity_s *pgVar6;
-  char **ppcVar7;
-  int iVar8;
-  int iVar9;
+  ushort index;
+  gentity_s *pgVar5;
+  char **ppcVar6;
+  int eventType;
+  int iVar7;
   char *local_58;
   char *local_50;
   char *local_48;
   char *local_40;
   char *local_38;
   
-  if (param_1 == (SnapMeasurement_t *)0x0) {
+  if (snapMeasurement == (SnapMeasurement_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x48e,ASSERT_TYPE_ASSERT,"(snapMeasurement != nullptr)","%s");
   }
-  if ((int)param_2 < 0x1e) {
-    if (0x7ff < (ushort)param_3) {
+  if ((int)packetEntityType < 0x1e) {
+    if (0x7ff < (ushort)entityNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1934,34 +1944,34 @@ SV_BandwidthProfile_AddEntityNames
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    pgVar6 = g_entities + param_3;
-    if ((pgVar6->s).number == param_3) {
-      iVar9 = 0;
-      if (pgVar6->targetname == 0) {
+    pgVar5 = g_entities + entityNum;
+    if ((pgVar5->s).number == entityNum) {
+      iVar7 = 0;
+      if (pgVar5->targetname == 0) {
         local_58 = (char *)0x0;
       }
       else {
-        local_58 = SL_ConvertToString(pgVar6->targetname);
+        local_58 = SL_ConvertToString(pgVar5->targetname);
       }
-      if (pgVar6->script_classname == 0) {
+      if (pgVar5->script_classname == 0) {
         local_50 = (char *)0x0;
       }
       else {
-        local_50 = SL_ConvertToString(pgVar6->script_classname);
+        local_50 = SL_ConvertToString(pgVar5->script_classname);
       }
-      if (pgVar6->classname == 0) {
+      if (pgVar5->classname == 0) {
         local_48 = (char *)0x0;
       }
       else {
-        local_48 = SL_ConvertToString(pgVar6->classname);
+        local_48 = SL_ConvertToString(pgVar5->classname);
       }
-      if (pgVar6->script_linkName == 0) {
+      if (pgVar5->script_linkName == 0) {
         local_40 = (char *)0x0;
       }
       else {
-        local_40 = SL_ConvertToString(pgVar6->script_linkName);
+        local_40 = SL_ConvertToString(pgVar5->script_linkName);
       }
-      if (pgVar6->model == 0) {
+      if (pgVar5->model == 0) {
         local_38 = (char *)0x0;
       }
       else {
@@ -1971,24 +1981,24 @@ SV_BandwidthProfile_AddEntityNames
                              ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
         }
         local_38 = (char *)(**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
-                                     (GConfigStrings::ms_gConfigStrings,pgVar6->model);
+                                     (GConfigStrings::ms_gConfigStrings,pgVar5->model);
       }
-      if ((param_2 == ANALYZE_DATATYPE_ENTITYTYPE_TEMPENTITY) &&
-         (eVar4 = (pgVar6->s).eType, 0x1c < (short)eVar4)) {
-        iVar8 = (short)eVar4 + -0x1d;
-        local_58 = BG_GetEventTypeName(iVar8);
-        if (iVar8 == 3) {
-          uVar5 = truncate_cast<unsigned_short,unsigned_int>((pgVar6->s).eventParm);
-          SND_FindPrecachedAliasFromIndex(uVar5,&local_48);
+      if ((packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_TEMPENTITY) &&
+         (eVar4 = (pgVar5->s).eType, 0x1c < (short)eVar4)) {
+        eventType = (short)eVar4 + -0x1d;
+        local_58 = BG_GetEventTypeName(eventType);
+        if (eventType == 3) {
+          index = truncate_cast<unsigned_short,unsigned_int>((pgVar5->s).eventParm);
+          SND_FindPrecachedAliasFromIndex(index,&local_48);
         }
-        else if (iVar8 == 0x7a) {
+        else if (eventType == 0x7a) {
           NetConstStrings_GetNameFromIndexPlusOne
-                    (NETCONSTSTRINGTYPE_VFX,(pgVar6->s).eventParm,&local_48);
+                    (NETCONSTSTRINGTYPE_VFX,(pgVar5->s).eventParm,&local_48);
         }
       }
       if ((((local_48 != (char *)0x0) || (local_50 != (char *)0x0)) || (local_40 != (char *)0x0)) ||
          ((local_58 != (char *)0x0 || (local_38 != (char *)0x0)))) {
-        puVar2 = param_1->numEntityNames + (int)param_2;
+        puVar2 = snapMeasurement->numEntityNames + (int)packetEntityType;
         if (0x40 < *puVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
@@ -1997,30 +2007,30 @@ SV_BandwidthProfile_AddEntityNames
                              ,"%s");
         }
         if (0 < (int)*puVar2) {
-          ppcVar7 = &param_1->snapEntityNames[(int)param_2][0].script_classname;
+          ppcVar6 = &snapMeasurement->snapEntityNames[(int)packetEntityType][0].script_classname;
           do {
-            if ((EntityNames *)(ppcVar7 + -1) == (EntityNames *)0x0) {
+            if ((EntityNames *)(ppcVar6 + -1) == (EntityNames *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                                  ,0x45a,ASSERT_TYPE_ASSERT,"(entityNamesA != nullptr)","%s");
             }
-            if (((ppcVar7[1] == local_48) && (*ppcVar7 == local_50)) &&
-               ((ppcVar7[2] == local_40 &&
-                ((((EntityNames *)(ppcVar7 + -1))->targetname == local_58 &&
-                 (ppcVar7[3] == local_38)))))) {
-              if (iVar9 != -1) {
-                puVar1 = &param_1->snapEntityNames[(int)param_2][iVar9].count;
+            if (((ppcVar6[1] == local_48) && (*ppcVar6 == local_50)) &&
+               ((ppcVar6[2] == local_40 &&
+                ((((EntityNames *)(ppcVar6 + -1))->targetname == local_58 &&
+                 (ppcVar6[3] == local_38)))))) {
+              if (iVar7 != -1) {
+                puVar1 = &snapMeasurement->snapEntityNames[(int)packetEntityType][iVar7].count;
                 *puVar1 = *puVar1 + 1;
                 return;
               }
               break;
             }
-            iVar9 = iVar9 + 1;
-            ppcVar7 = ppcVar7 + 6;
-          } while (iVar9 < (int)*puVar2);
+            iVar7 = iVar7 + 1;
+            ppcVar6 = ppcVar6 + 6;
+          } while (iVar7 < (int)*puVar2);
         }
         if (*puVar2 < 0x40) {
-          pEVar3 = param_1->snapEntityNames[(int)param_2] + *puVar2;
+          pEVar3 = snapMeasurement->snapEntityNames[(int)packetEntityType] + *puVar2;
           pEVar3->classname = local_48;
           pEVar3->targetname = local_58;
           pEVar3->script_classname = local_50;
@@ -2047,38 +2057,40 @@ SV_BandwidthProfile_AddEntityNames
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 void __cdecl
-SV_BandwidthProfile_AddSerializedEntityToSnapshot(SnapshotInfo *param_1,short param_2,bool param_3)
+SV_BandwidthProfile_AddSerializedEntityToSnapshot
+          (SnapshotInfo *snapInfo,short entityNum,bool highPrecisionOrigin)
 
 {
   ushort *puVar1;
   NetFieldLoD NVar2;
-  SnapMeasurement_t *pSVar3;
-  ServerMsgMeasurement_t *pSVar4;
+  SnapMeasurement_t *snapMeasurement;
+  ServerMsgMeasurement_t *pSVar3;
   
-  pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
-  if (pSVar3 == (SnapMeasurement_t *)0x0) {
-    pSVar4 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(param_1);
-    if (pSVar4 != (ServerMsgMeasurement_t *)0x0) {
-      if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
-        puVar1 = &(pSVar4->clients).snapNumEntities;
+  snapMeasurement = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
+  if (snapMeasurement == (SnapMeasurement_t *)0x0) {
+    pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(snapInfo);
+    if (pSVar3 != (ServerMsgMeasurement_t *)0x0) {
+      if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+        puVar1 = &(pSVar3->clients).snapNumEntities;
         *puVar1 = *puVar1 + 1;
       }
-      else if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
-        puVar1 = &(pSVar4->agents).snapNumEntities;
+      else if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+        puVar1 = &(pSVar3->agents).snapNumEntities;
         *puVar1 = *puVar1 + 1;
       }
     }
   }
   else {
-    pSVar3->snapNumEntities[(int)param_1->packetEntityType] =
-         pSVar3->snapNumEntities[(int)param_1->packetEntityType] + 1;
-    if (param_3) {
-      pSVar3->numHighPrecisionOriginEntities = pSVar3->numHighPrecisionOriginEntities + '\x01';
+    snapMeasurement->snapNumEntities[(int)snapInfo->packetEntityType] =
+         snapMeasurement->snapNumEntities[(int)snapInfo->packetEntityType] + 1;
+    if (highPrecisionOrigin) {
+      snapMeasurement->numHighPrecisionOriginEntities =
+           snapMeasurement->numHighPrecisionOriginEntities + '\x01';
     }
-    SV_BandwidthProfile_AddEntityNames(pSVar3,param_1->packetEntityType,param_2);
-    if ((int)param_1->packetEntityType < 0x1e) {
-      NVar2 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_2);
-      puVar1 = pSVar3->snapNumEntitiesByLoD[(int)param_1->packetEntityType] + (int)NVar2;
+    SV_BandwidthProfile_AddEntityNames(snapMeasurement,snapInfo->packetEntityType,entityNum);
+    if ((int)snapInfo->packetEntityType < 0x1e) {
+      NVar2 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)entityNum);
+      puVar1 = snapMeasurement->snapNumEntitiesByLoD[(int)snapInfo->packetEntityType] + (int)NVar2;
       *puVar1 = *puVar1 + 1;
     }
   }
@@ -2097,27 +2109,27 @@ SV_BandwidthProfile_AddSerializedEntityToSnapshot(SnapshotInfo *param_1,short pa
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 void __cdecl
-SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(SnapshotInfo *param_1,int param_2,int param_3)
+SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(SnapshotInfo *snapInfo,int numBits,int segment)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
-    if (8 < param_3) {
+    if (8 < segment) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x4f7,ASSERT_TYPE_ASSERT,"(segment < PLAYERSTATE_SEGMENT_LAST)","%s");
     }
-    if (param_3 < 0) {
+    if (segment < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x4f8,ASSERT_TYPE_ASSERT,"(segment >= PLAYERSTATE_SEGMENT_FIRST)","%s");
     }
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
-    pSVar2->snapPlayerStateSegmentBits[param_3] =
-         pSVar2->snapPlayerStateSegmentBits[param_3] + uVar1;
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
+    pSVar2->snapPlayerStateSegmentBits[segment] =
+         pSVar2->snapPlayerStateSegmentBits[segment] + uVar1;
   }
   return;
 }
@@ -2133,16 +2145,16 @@ SV_BandwidthProfile_AddPlayerStateSegmentToSnapshot(SnapshotInfo *param_1,int pa
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddWeaponMapEntryToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddWeaponMapEntryToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
     pSVar2->snapWeaponMapNumEntries = pSVar2->snapWeaponMapNumEntries + 1;
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapWeaponMapBits = pSVar2->snapWeaponMapBits + uVar1;
   }
   return;
@@ -2159,16 +2171,16 @@ void __cdecl SV_BandwidthProfile_AddWeaponMapEntryToSnapshot(SnapshotInfo *param
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddScoreboardToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddScoreboardToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
     pSVar2->snapScoreBoardCount = pSVar2->snapScoreBoardCount + '\x01';
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapScoreBoardBits = pSVar2->snapScoreBoardBits + uVar1;
   }
   return;
@@ -2185,18 +2197,19 @@ void __cdecl SV_BandwidthProfile_AddScoreboardToSnapshot(SnapshotInfo *param_1,i
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddGlassToSnapshot(SnapshotInfo *param_1,int param_2,int param_3)
+void __cdecl
+SV_BandwidthProfile_AddGlassToSnapshot(SnapshotInfo *snapInfo,int numPieces,int numBits)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  if ((param_1 != (SnapshotInfo *)0x0) &&
-     (pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1),
+  if ((snapInfo != (SnapshotInfo *)0x0) &&
+     (pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo),
      pSVar2 != (SnapMeasurement_t *)0x0)) {
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numPieces);
     pSVar2->snapGlassPieces = pSVar2->snapGlassPieces + uVar1;
-    uVar1 = truncate_cast<unsigned_short,int>(param_3);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapGlassBits = pSVar2->snapGlassBits + uVar1;
   }
   return;
@@ -2213,15 +2226,15 @@ void __cdecl SV_BandwidthProfile_AddGlassToSnapshot(SnapshotInfo *param_1,int pa
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddUmbraGatesdToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddUmbraGatesdToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapUmbraGatesBits = pSVar2->snapUmbraGatesBits + uVar1;
   }
   return;
@@ -2238,16 +2251,16 @@ void __cdecl SV_BandwidthProfile_AddUmbraGatesdToSnapshot(SnapshotInfo *param_1,
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddScriptableChangeToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddScriptableChangeToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
     pSVar2->snapScriptableChangeCount = pSVar2->snapScriptableChangeCount + 1;
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapScriptableChangeBits = pSVar2->snapScriptableChangeBits + uVar1;
   }
   return;
@@ -2264,22 +2277,22 @@ void __cdecl SV_BandwidthProfile_AddScriptableChangeToSnapshot(SnapshotInfo *par
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddScriptableHeaderToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddScriptableHeaderToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
-    if (param_2 < (int)(uint)pSVar2->snapScriptableChangeBits) {
+    if (numBits < (int)(uint)pSVar2->snapScriptableChangeBits) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x53c,ASSERT_TYPE_ASSERT,
                          "(numBits >= snapMeasurement->snapScriptableChangeBits)",
                          "%s\n\tnumBits: %d, snapScriptableChangeBits: %d\n");
     }
-    uVar1 = truncate_cast<unsigned_short,int>(param_2 - (uint)pSVar2->snapScriptableChangeBits);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits - (uint)pSVar2->snapScriptableChangeBits);
     pSVar2->snapScriptableHeaderBits = pSVar2->snapScriptableHeaderBits + uVar1;
   }
   return;
@@ -2296,19 +2309,19 @@ void __cdecl SV_BandwidthProfile_AddScriptableHeaderToSnapshot(SnapshotInfo *par
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddServerCmdToSnapshot(SnapshotInfo *param_1,int param_2)
+void __cdecl SV_BandwidthProfile_AddServerCmdToSnapshot(SnapshotInfo *snapInfo,int numBits)
 
 {
   SnapMeasurement_t *pSVar1;
   
-  pSVar1 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar1 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar1 != (SnapMeasurement_t *)0x0) {
-    if (param_2 < 0) {
+    if (numBits < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    pSVar1->snapServerCmdBits = pSVar1->snapServerCmdBits + param_2;
+    pSVar1->snapServerCmdBits = pSVar1->snapServerCmdBits + numBits;
   }
   return;
 }
@@ -2325,17 +2338,17 @@ void __cdecl SV_BandwidthProfile_AddServerCmdToSnapshot(SnapshotInfo *param_1,in
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 void __cdecl
-SV_BandwidthProfile_AddWorldOmnvarsToSnapshot(SnapshotInfo *param_1,int param_2,uint param_3)
+SV_BandwidthProfile_AddWorldOmnvarsToSnapshot(SnapshotInfo *snapInfo,int numBits,uint numOmnvars)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapWorldOmnvarNumBits = pSVar2->snapWorldOmnvarNumBits + uVar1;
-    uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+    uVar1 = truncate_cast<unsigned_short,unsigned_int>(numOmnvars);
     pSVar2->snapWorldOmnvarNumChanges = pSVar2->snapWorldOmnvarNumChanges + uVar1;
   }
   return;
@@ -2353,17 +2366,18 @@ SV_BandwidthProfile_AddWorldOmnvarsToSnapshot(SnapshotInfo *param_1,int param_2,
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
 void __cdecl
-SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot(SnapshotInfo *param_1,int param_2,uint param_3)
+SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot
+          (SnapshotInfo *snapInfo,int numBits,uint numOmnvars)
 
 {
   ushort uVar1;
   SnapMeasurement_t *pSVar2;
   
-  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
   if (pSVar2 != (SnapMeasurement_t *)0x0) {
-    uVar1 = truncate_cast<unsigned_short,int>(param_2);
+    uVar1 = truncate_cast<unsigned_short,int>(numBits);
     pSVar2->snapPlayerStateOmnvarNumBits = pSVar2->snapPlayerStateOmnvarNumBits + uVar1;
-    uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+    uVar1 = truncate_cast<unsigned_short,unsigned_int>(numOmnvars);
     pSVar2->snapPlayerStateOmnvarNumChanges = pSVar2->snapPlayerStateOmnvarNumChanges + uVar1;
   }
   return;
@@ -2380,25 +2394,25 @@ SV_BandwidthProfile_AddPlayerStateOmnvarsToSnapshot(SnapshotInfo *param_1,int pa
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_AddOmnvarName(SnapshotInfo *param_1,char *param_2)
+void __cdecl SV_BandwidthProfile_AddOmnvarName(SnapshotInfo *snapInfo,char *omnvarName)
 
 {
   ushort uVar1;
-  int iVar2;
-  SnapMeasurement_t *pSVar3;
+  int val;
+  SnapMeasurement_t *pSVar2;
   
-  pSVar3 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
-  if (pSVar3 != (SnapMeasurement_t *)0x0) {
-    uVar1 = pSVar3->omnvarNameIndex;
+  pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
+  if (pSVar2 != (SnapMeasurement_t *)0x0) {
+    uVar1 = pSVar2->omnvarNameIndex;
     if (0 < (int)(0x800 - (uint)uVar1)) {
-      iVar2 = Com_sprintf_truncate
-                        (pSVar3->omnvarNames + uVar1,0x800 - (longlong)(int)(uint)uVar1,";%s");
-      if (0 < iVar2) {
-        uVar1 = truncate_cast<unsigned_short,int>(iVar2);
-        pSVar3->omnvarNameIndex = pSVar3->omnvarNameIndex + uVar1;
+      val = Com_sprintf_truncate
+                      (pSVar2->omnvarNames + uVar1,0x800 - (longlong)(int)(uint)uVar1,";%s");
+      if (0 < val) {
+        uVar1 = truncate_cast<unsigned_short,int>(val);
+        pSVar2->omnvarNameIndex = pSVar2->omnvarNameIndex + uVar1;
         return;
       }
-      pSVar3->omnvarNameIndex = 0x800;
+      pSVar2->omnvarNameIndex = 0x800;
     }
   }
   return;
@@ -2417,7 +2431,7 @@ void __cdecl SV_BandwidthProfile_AddOmnvarName(SnapshotInfo *param_1,char *param
 
 void __cdecl
 SV_BandwidthProfile_AddNetFieldToServerMsg
-          (SnapshotInfo *param_1,short param_2,int param_3,int param_4,int param_5)
+          (SnapshotInfo *snapInfo,short entityNum,int fieldNum,int skippedFieldsBits,int dataBits)
 
 {
   uint uVar1;
@@ -2429,34 +2443,34 @@ SV_BandwidthProfile_AddNetFieldToServerMsg
   uint uVar7;
   short sVar8;
   
-  if (param_1 == (SnapshotInfo *)0x0) {
+  if (snapInfo == (SnapshotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x580,ASSERT_TYPE_ASSERT,"(snapInfo != nullptr)","%s");
   }
-  if (param_1->clientNum != -1) {
+  if (snapInfo->clientNum != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x581,ASSERT_TYPE_ASSERT,"(snapInfo->clientNum == -1)","%s");
   }
   sVar8 = 0x7ff;
-  if (param_2 == 0x7ff) {
+  if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x582,ASSERT_TYPE_ASSERT,"(entityNum != ENTITYNUM_NONE)","%s");
   }
-  if (param_1->serverMsgMeasurementIndex != 0xffffffff) {
-    if ((param_1->packetEntityType - ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE & 0xfffffffd) == 0) {
-      SV_BandwidthProfile_AddNetFieldToSnapshot(param_1,param_3,param_4,param_5);
+  if (snapInfo->serverMsgMeasurementIndex != 0xffffffff) {
+    if ((snapInfo->packetEntityType - ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE & 0xfffffffd) == 0) {
+      SV_BandwidthProfile_AddNetFieldToSnapshot(snapInfo,fieldNum,skippedFieldsBits,dataBits);
     }
     else {
-      if (0x1d < (int)param_1->packetEntityType) {
+      if (0x1d < (int)snapInfo->packetEntityType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                            0x5cc,ASSERT_TYPE_ASSERT,"",
                            "unsupported packetEntityType %d for server message\n");
       }
-      if (9 < (uint)param_1->serverMsgMeasurementIndex) {
+      if (9 < (uint)snapInfo->serverMsgMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                            0x58c,ASSERT_TYPE_ASSERT,
@@ -2465,7 +2479,7 @@ SV_BandwidthProfile_AddNetFieldToServerMsg
                            "snapInfo->serverMsgMeasurementIndex doesn\'t index ARRAY_COUNT( s_svMsgMeasurements )\n\t%i not in [0, %i)"
                           );
       }
-      lVar3 = (longlong)param_1->serverMsgMeasurementIndex;
+      lVar3 = (longlong)snapInfo->serverMsgMeasurementIndex;
       lVar6 = lVar3 * 0x1a46c;
       uVar7 = s_svMsgMeasurements[lVar3].lastEntityNumIndex;
       if (uVar7 != 0xffffffff) {
@@ -2481,13 +2495,13 @@ SV_BandwidthProfile_AddNetFieldToServerMsg
         uVar7 = s_svMsgMeasurements[lVar3].lastEntityNumIndex;
         sVar8 = *(short *)(lVar6 + 0x14d41c5bc + (longlong)(int)uVar7 * 2);
       }
-      if (sVar8 != param_2) {
+      if (sVar8 != entityNum) {
         uVar1 = s_svMsgMeasurements[lVar3].numEntities;
         uVar7 = 0;
         if (0 < (int)uVar1) {
           psVar4 = s_svMsgMeasurements[lVar3].entitieNums;
           do {
-            if (*psVar4 == param_2) {
+            if (*psVar4 == entityNum) {
               if (uVar7 != 0xffffffff) goto LAB_141469e84;
               break;
             }
@@ -2502,8 +2516,8 @@ SV_BandwidthProfile_AddNetFieldToServerMsg
                              "svMsgMeasurement->entitieNums is full, increase SHIP_MAX_SNAPSHOT_ENTITIES_FOR_CLIENT?\n"
                             );
         }
-        *(short *)(lVar6 + 0x14d41c5bc + (longlong)(int)uVar1 * 2) = param_2;
-        if (param_1->highPrecisionOrigin != false) {
+        *(short *)(lVar6 + 0x14d41c5bc + (longlong)(int)uVar1 * 2) = entityNum;
+        if (snapInfo->highPrecisionOrigin != false) {
           s_svMsgMeasurements[lVar3].highPrecisionOriginEntities[(int)uVar1] = true;
         }
         s_svMsgMeasurements[lVar3].numEntities = s_svMsgMeasurements[lVar3].numEntities + 1;
@@ -2512,7 +2526,7 @@ SV_BandwidthProfile_AddNetFieldToServerMsg
       if (uVar7 != 0xffffffff) {
 LAB_141469e84:
         lVar5 = (longlong)(int)uVar7;
-        if (param_2 != *(short *)(lVar6 + 0x14d41c5bc + lVar5 * 2)) {
+        if (entityNum != *(short *)(lVar6 + 0x14d41c5bc + lVar5 * 2)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                              ,0x5be,ASSERT_TYPE_ASSERT,
@@ -2527,7 +2541,7 @@ LAB_141469e84:
                              "entityNumIndex doesn\'t index ARRAY_COUNT( svMsgMeasurement->entities )\n\t%i not in [0, %i)"
                             );
         }
-        if (0x43 < (uint)param_3) {
+        if (0x43 < (uint)fieldNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                              ,0x5c2,ASSERT_TYPE_ASSERT,
@@ -2536,10 +2550,10 @@ LAB_141469e84:
                              "fieldNum doesn\'t index ARRAY_COUNT( entityMeasurement->dataBits )\n\t%i not in [0, %i)"
                             );
         }
-        uVar2 = truncate_cast<unsigned_char,int>(param_5);
-        s_svMsgMeasurements[lVar3].entities[lVar5].dataBits[param_3] = uVar2;
-        uVar2 = truncate_cast<unsigned_char,int>(param_4);
-        s_svMsgMeasurements[lVar3].entities[lVar5].skippedBits[param_3] = uVar2;
+        uVar2 = truncate_cast<unsigned_char,int>(dataBits);
+        s_svMsgMeasurements[lVar3].entities[lVar5].dataBits[fieldNum] = uVar2;
+        uVar2 = truncate_cast<unsigned_char,int>(skippedFieldsBits);
+        s_svMsgMeasurements[lVar3].entities[lVar5].skippedBits[fieldNum] = uVar2;
         s_svMsgMeasurements[lVar3].lastEntityNumIndex = uVar7;
       }
     }
@@ -2561,7 +2575,7 @@ LAB_141469e84:
 
 void __cdecl
 SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
-          (SnapshotInfo *param_1,short param_2,NetFieldLoD param_3)
+          (SnapshotInfo *snapInfo,short entityNum,NetFieldLoD entityLoD)
 
 {
   ushort *puVar1;
@@ -2584,20 +2598,20 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
   ulonglong uVar18;
   longlong lVar19;
   
-  if (0x1d < (int)param_1->packetEntityType) {
+  if (0x1d < (int)snapInfo->packetEntityType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x5d4,ASSERT_TYPE_ASSERT,
                        "(snapInfo->packetEntityType < ANALYZE_DATATYPE_ENTITYTYPE_ETYPE_COUNT)","%s"
                       );
   }
-  if ((param_1->serverMsgMeasurementIndex == -1) ||
-     (pSVar8 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1),
+  if ((snapInfo->serverMsgMeasurementIndex == -1) ||
+     (pSVar8 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo),
      pSVar8 == (SnapMeasurement_t *)0x0)) {
     return;
   }
   cVar15 = '\0';
-  if (9 < (uint)param_1->serverMsgMeasurementIndex) {
+  if (9 < (uint)snapInfo->serverMsgMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x5db,ASSERT_TYPE_ASSERT,
@@ -2606,12 +2620,12 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
                        "snapInfo->serverMsgMeasurementIndex doesn\'t index ARRAY_COUNT( s_svMsgMeasurements )\n\t%i not in [0, %i)"
                       );
   }
-  lVar9 = (longlong)param_1->serverMsgMeasurementIndex;
+  lVar9 = (longlong)snapInfo->serverMsgMeasurementIndex;
   lVar19 = lVar9 * 0x1a46c;
-  eVar5 = truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(param_1->packetEntityType);
+  eVar5 = truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(snapInfo->packetEntityType);
   pNVar10 = MSG_GetStateFieldListForEntityType(eVar5);
   pNVar4 = pNVar10->array;
-  eVar5 = truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(param_1->packetEntityType);
+  eVar5 = truncate_cast<enum_entityType_s,enum_PacketEntityType_e>(snapInfo->packetEntityType);
   uVar6 = MSG_GetNetFieldsCountForEntityType(eVar5);
   uVar14 = 0;
   if (0 < (longlong)s_svMsgMeasurements[lVar9].numEntities) {
@@ -2620,7 +2634,7 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
     uVar18 = uVar14;
     do {
       uVar17 = (uint)uVar18;
-      if (*psVar12 == param_2) {
+      if (*psVar12 == entityNum) {
         if (uVar17 != 0xffffffff) {
           if (0x2ff < uVar17) {
                     /* WARNING: Subroutine does not return */
@@ -2633,7 +2647,7 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
           }
           if (uVar17 != 0xffffffff) {
             lVar9 = (longlong)(int)uVar17;
-            if (param_2 != *(short *)(lVar19 + 0x14d41c5bc + lVar9 * 2)) {
+            if (entityNum != *(short *)(lVar19 + 0x14d41c5bc + lVar9 * 2)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp"
                                  ,0x5f2,ASSERT_TYPE_ASSERT,
@@ -2652,10 +2666,10 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
               pNVar16 = &pNVar4->netfieldLoD;
               uVar13 = uVar14;
               do {
-                if (((param_3 == NetFieldLoD_High) || (*pNVar16 == NetFieldLoD_Low)) &&
+                if (((entityLoD == NetFieldLoD_High) || (*pNVar16 == NetFieldLoD_Low)) &&
                    (bVar3 = *(byte *)(uVar14 + 0x44 + lVar2), bVar3 != 0)) {
                   SV_BandwidthProfile_AddNetFieldToSnapshot
-                            (param_1,(int)uVar13,(uint)*(byte *)(uVar14 + lVar2),(uint)bVar3);
+                            (snapInfo,(int)uVar13,(uint)*(byte *)(uVar14 + lVar2),(uint)bVar3);
                 }
                 uVar17 = (int)uVar13 + 1;
                 uVar13 = (ulonglong)uVar17;
@@ -2665,33 +2679,33 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
             }
             cVar15 = *(char *)(lVar19 + 0x14d4363bc + lVar9);
           }
-          pSVar8 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1);
+          pSVar8 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo);
           if (pSVar8 != (SnapMeasurement_t *)0x0) {
-            pSVar8->snapNumEntities[(int)param_1->packetEntityType] =
-                 pSVar8->snapNumEntities[(int)param_1->packetEntityType] + 1;
+            pSVar8->snapNumEntities[(int)snapInfo->packetEntityType] =
+                 pSVar8->snapNumEntities[(int)snapInfo->packetEntityType] + 1;
             if (cVar15 != '\0') {
               pSVar8->numHighPrecisionOriginEntities =
                    pSVar8->numHighPrecisionOriginEntities + '\x01';
             }
-            SV_BandwidthProfile_AddEntityNames(pSVar8,param_1->packetEntityType,param_2);
-            if (0x1d < (int)param_1->packetEntityType) {
+            SV_BandwidthProfile_AddEntityNames(pSVar8,snapInfo->packetEntityType,entityNum);
+            if (0x1d < (int)snapInfo->packetEntityType) {
               return;
             }
-            NVar7 = SV_SnapshotMP_GetNewEntityLoD(param_1,(int)param_2);
-            puVar1 = pSVar8->snapNumEntitiesByLoD[(int)param_1->packetEntityType] + (int)NVar7;
+            NVar7 = SV_SnapshotMP_GetNewEntityLoD(snapInfo,(int)entityNum);
+            puVar1 = pSVar8->snapNumEntitiesByLoD[(int)snapInfo->packetEntityType] + (int)NVar7;
             *puVar1 = *puVar1 + 1;
             return;
           }
-          pSVar11 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(param_1);
+          pSVar11 = SV_BandwidthProfile_CanAddSnapDetailToSvMsgMeasurement(snapInfo);
           if (pSVar11 == (ServerMsgMeasurement_t *)0x0) {
             return;
           }
-          if (param_1->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+          if (snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
             puVar1 = &(pSVar11->clients).snapNumEntities;
             *puVar1 = *puVar1 + 1;
             return;
           }
-          if (param_1->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+          if (snapInfo->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
             return;
           }
           puVar1 = &(pSVar11->agents).snapNumEntities;
@@ -2721,7 +2735,7 @@ SV_BandwidthProfile_CopyServerMsgEntityToClientSnapshot
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotInfo *param_1)
+void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotInfo *snapInfo)
 
 {
   longlong lVar1;
@@ -2731,17 +2745,17 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotIn
   uint uVar5;
   uint uVar6;
   
-  if (param_1->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
+  if (snapInfo->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x60f,ASSERT_TYPE_ASSERT,
                        "(snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_CLIENTSTATE)",
                        "%s");
   }
-  if ((param_1->serverMsgMeasurementIndex != -1) &&
-     (pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1),
+  if ((snapInfo->serverMsgMeasurementIndex != -1) &&
+     (pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo),
      pSVar2 != (SnapMeasurement_t *)0x0)) {
-    if (9 < (uint)param_1->serverMsgMeasurementIndex) {
+    if (9 < (uint)snapInfo->serverMsgMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x616,ASSERT_TYPE_ASSERT,
@@ -2750,7 +2764,7 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotIn
                          "snapInfo->serverMsgMeasurementIndex doesn\'t index ARRAY_COUNT( s_svMsgMeasurements )\n\t%i not in [0, %i)"
                         );
     }
-    lVar3 = (longlong)param_1->serverMsgMeasurementIndex;
+    lVar3 = (longlong)snapInfo->serverMsgMeasurementIndex;
     puVar4 = pSVar2->snapNetfieldsNumChangesClientState;
     uVar5 = 0;
     uVar6 = 0;
@@ -2763,8 +2777,8 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotIn
                   *(short *)((longlong)s_svMsgMeasurements + lVar1 + 0x1910e + (longlong)puVar4);
       puVar4 = puVar4 + 2;
     } while (uVar6 < 0x76);
-    pSVar2->snapNetfieldsTotalChanges[(int)param_1->packetEntityType] =
-         pSVar2->snapNetfieldsTotalChanges[(int)param_1->packetEntityType] +
+    pSVar2->snapNetfieldsTotalChanges[(int)snapInfo->packetEntityType] =
+         pSVar2->snapNetfieldsTotalChanges[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].clients.snapNetfieldsTotalChanges;
     puVar4 = pSVar2->snapNetfieldsNumBitsClientState;
     do {
@@ -2775,20 +2789,20 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotIn
                   *(short *)((longlong)s_svMsgMeasurements + lVar1 + 0x17b4e + (longlong)puVar4);
       puVar4 = puVar4 + 2;
     } while (uVar5 < 0x76);
-    pSVar2->snapNetfieldsTotalBits[(int)param_1->packetEntityType] =
-         pSVar2->snapNetfieldsTotalBits[(int)param_1->packetEntityType] +
+    pSVar2->snapNetfieldsTotalBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapNetfieldsTotalBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].clients.snapNetfieldsTotalBits;
-    pSVar2->snapSkippedNetfieldsNumBits[(int)param_1->packetEntityType] =
-         pSVar2->snapSkippedNetfieldsNumBits[(int)param_1->packetEntityType] +
+    pSVar2->snapSkippedNetfieldsNumBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapSkippedNetfieldsNumBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].clients.snapSkippedNetfieldsNumBits;
-    pSVar2->snapLastChangedFieldNumBits[(int)param_1->packetEntityType] =
-         pSVar2->snapLastChangedFieldNumBits[(int)param_1->packetEntityType] +
+    pSVar2->snapLastChangedFieldNumBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapLastChangedFieldNumBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].clients.snapLastChangedFieldNumBits;
-    pSVar2->snapEntityIndexNumBits[(int)param_1->packetEntityType] =
-         pSVar2->snapEntityIndexNumBits[(int)param_1->packetEntityType] +
+    pSVar2->snapEntityIndexNumBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapEntityIndexNumBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].clients.snapEntityIndexNumBits;
-    pSVar2->snapNumEntities[(int)param_1->packetEntityType] =
-         pSVar2->snapNumEntities[(int)param_1->packetEntityType] +
+    pSVar2->snapNumEntities[(int)snapInfo->packetEntityType] =
+         pSVar2->snapNumEntities[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].clients.snapNumEntities;
   }
   return;
@@ -2805,7 +2819,7 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgClientsToClientSnapshot(SnapshotIn
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PacketEntityType_e": Some values do not have unique names */
 
-void __cdecl SV_BandwidthProfile_CopyServerMsgAgentsToClientSnapshot(SnapshotInfo *param_1)
+void __cdecl SV_BandwidthProfile_CopyServerMsgAgentsToClientSnapshot(SnapshotInfo *snapInfo)
 
 {
   longlong lVar1;
@@ -2815,17 +2829,17 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgAgentsToClientSnapshot(SnapshotInf
   uint uVar5;
   uint uVar6;
   
-  if (param_1->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
+  if (snapInfo->packetEntityType != ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                        0x632,ASSERT_TYPE_ASSERT,
                        "(snapInfo->packetEntityType == ANALYZE_DATATYPE_ENTITYTYPE_AGENTSTATE)","%s"
                       );
   }
-  if ((param_1->serverMsgMeasurementIndex != -1) &&
-     (pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(param_1),
+  if ((snapInfo->serverMsgMeasurementIndex != -1) &&
+     (pSVar2 = SV_BandwidthProfile_CanAddSnapDetailToSnapMeasurement(snapInfo),
      pSVar2 != (SnapMeasurement_t *)0x0)) {
-    if (9 < (uint)param_1->serverMsgMeasurementIndex) {
+    if (9 < (uint)snapInfo->serverMsgMeasurementIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_bandwidth_profile.cpp",
                          0x639,ASSERT_TYPE_ASSERT,
@@ -2834,7 +2848,7 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgAgentsToClientSnapshot(SnapshotInf
                          "snapInfo->serverMsgMeasurementIndex doesn\'t index ARRAY_COUNT( s_svMsgMeasurements )\n\t%i not in [0, %i)"
                         );
     }
-    lVar3 = (longlong)param_1->serverMsgMeasurementIndex;
+    lVar3 = (longlong)snapInfo->serverMsgMeasurementIndex;
     puVar4 = pSVar2->snapNetfieldsNumChangesAgentState;
     uVar5 = 0;
     uVar6 = 0;
@@ -2933,8 +2947,8 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgAgentsToClientSnapshot(SnapshotInf
                      *(short *)((longlong)s_svMsgMeasurements + lVar1 + 0x18de2 + (longlong)puVar4);
       puVar4 = puVar4 + 0x2d;
     } while (uVar6 < 0x5a);
-    pSVar2->snapNetfieldsTotalChanges[(int)param_1->packetEntityType] =
-         pSVar2->snapNetfieldsTotalChanges[(int)param_1->packetEntityType] +
+    pSVar2->snapNetfieldsTotalChanges[(int)snapInfo->packetEntityType] =
+         pSVar2->snapNetfieldsTotalChanges[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].agents.snapNetfieldsTotalChanges;
     puVar4 = pSVar2->snapNetfieldsNumBitsAgentState;
     do {
@@ -3031,20 +3045,20 @@ void __cdecl SV_BandwidthProfile_CopyServerMsgAgentsToClientSnapshot(SnapshotInf
                      *(short *)((longlong)puVar4 + (longlong)s_svMsgMeasurements + lVar1 + 0x177ea);
       puVar4 = puVar4 + 0x2d;
     } while (uVar5 < 0x5a);
-    pSVar2->snapNetfieldsTotalBits[(int)param_1->packetEntityType] =
-         pSVar2->snapNetfieldsTotalBits[(int)param_1->packetEntityType] +
+    pSVar2->snapNetfieldsTotalBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapNetfieldsTotalBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].agents.snapNetfieldsTotalBits;
-    pSVar2->snapSkippedNetfieldsNumBits[(int)param_1->packetEntityType] =
-         pSVar2->snapSkippedNetfieldsNumBits[(int)param_1->packetEntityType] +
+    pSVar2->snapSkippedNetfieldsNumBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapSkippedNetfieldsNumBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].agents.snapSkippedNetfieldsNumBits;
-    pSVar2->snapLastChangedFieldNumBits[(int)param_1->packetEntityType] =
-         pSVar2->snapLastChangedFieldNumBits[(int)param_1->packetEntityType] +
+    pSVar2->snapLastChangedFieldNumBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapLastChangedFieldNumBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].agents.snapLastChangedFieldNumBits;
-    pSVar2->snapEntityIndexNumBits[(int)param_1->packetEntityType] =
-         pSVar2->snapEntityIndexNumBits[(int)param_1->packetEntityType] +
+    pSVar2->snapEntityIndexNumBits[(int)snapInfo->packetEntityType] =
+         pSVar2->snapEntityIndexNumBits[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].agents.snapEntityIndexNumBits;
-    pSVar2->snapNumEntities[(int)param_1->packetEntityType] =
-         pSVar2->snapNumEntities[(int)param_1->packetEntityType] +
+    pSVar2->snapNumEntities[(int)snapInfo->packetEntityType] =
+         pSVar2->snapNumEntities[(int)snapInfo->packetEntityType] +
          s_svMsgMeasurements[lVar3].agents.snapNumEntities;
   }
   return;

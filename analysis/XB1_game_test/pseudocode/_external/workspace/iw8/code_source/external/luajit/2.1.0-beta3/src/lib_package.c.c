@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl pusherror(lua_State *param_1)
+void __cdecl pusherror(lua_State *L)
 
 {
   DWORD DVar1;
@@ -21,35 +21,35 @@ void __cdecl pusherror(lua_State *param_1)
   if ((DVar1 != 0) &&
      (iVar2 = WideCharToMultiByte(0,0,local_218,0x80,local_118,0x100,(LPCSTR)0x0,(LPBOOL)0x0),
      iVar2 != 0)) {
-    lua_pushstring(param_1,local_118);
+    lua_pushstring(L,local_118);
     return;
   }
-  lua_pushfstring(param_1,"system error %d\n");
+  lua_pushfstring(L,"system error %d\n");
   return;
 }
 
 
 // 1438278E0  ll_bcsym  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:146)
 
-char * __cdecl ll_bcsym(void *param_1,char *param_2)
+char * __cdecl ll_bcsym(void *lib,char *sym)
 
 {
   BOOL BVar1;
   FARPROC pFVar2;
   HMODULE local_res8;
   
-  if (param_1 != (void *)0x0) {
+  if (lib != (void *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001438278f3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pFVar2 = GetProcAddress(param_1,param_2);
+    pFVar2 = GetProcAddress(lib,sym);
     return (char *)pFVar2;
   }
   local_res8 = GetModuleHandleA((LPCSTR)0x0);
-  pFVar2 = GetProcAddress(local_res8,param_2);
+  pFVar2 = GetProcAddress(local_res8,sym);
   if (pFVar2 == (FARPROC)0x0) {
     BVar1 = GetModuleHandleExA(6,(LPCSTR)ll_bcsym,&local_res8);
     if (BVar1 != 0) {
-      pFVar2 = GetProcAddress(local_res8,param_2);
+      pFVar2 = GetProcAddress(local_res8,sym);
     }
   }
   return (char *)pFVar2;
@@ -58,83 +58,83 @@ char * __cdecl ll_bcsym(void *param_1,char *param_2)
 
 // 143828750  mksymname  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:221)
 
-char * __cdecl mksymname(lua_State *param_1,char *param_2,char *param_3)
+char * __cdecl mksymname(lua_State *L,char *modname,char *prefix)
 
 {
   char *pcVar1;
   
-  pcVar1 = strchr(param_2,0x2d);
+  pcVar1 = strchr(modname,0x2d);
   if (pcVar1 != (char *)0x0) {
-    param_2 = pcVar1 + 1;
+    modname = pcVar1 + 1;
   }
-  luaL_gsub(param_1,param_2,".","_");
-  pcVar1 = lua_pushfstring(param_1,param_3);
-  lua_remove(param_1,-2);
+  luaL_gsub(L,modname,".","_");
+  pcVar1 = lua_pushfstring(L,prefix);
+  lua_remove(L,-2);
   return pcVar1;
 }
 
 
 // 143828510  ll_loadfunc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:232)
 
-int __cdecl ll_loadfunc(lua_State *param_1,char *param_2,char *param_3,int param_4)
+int __cdecl ll_loadfunc(lua_State *L,char *path,char *name,int r)
 
 {
   int iVar1;
   longlong *plVar2;
   HMODULE hModule;
-  _func___cdecl_int_lua_State_ptr *p_Var3;
-  char *pcVar4;
+  _func___cdecl_int_lua_State_ptr *f;
+  char *pcVar3;
   
-  lua_pushfstring(param_1,"LOADLIB: %s");
-  lua_gettable(param_1,-10000);
-  iVar1 = lua_type(param_1,-1);
+  lua_pushfstring(L,"LOADLIB: %s");
+  lua_gettable(L,-10000);
+  iVar1 = lua_type(L,-1);
   if (iVar1 == 0) {
-    lua_settop(param_1,-2);
-    plVar2 = lua_newuserdata(param_1,8);
+    lua_settop(L,-2);
+    plVar2 = lua_newuserdata(L,8);
     *plVar2 = 0;
-    luaL_setmetatable(param_1,"_LOADLIB");
-    lua_pushfstring(param_1,"LOADLIB: %s");
-    lua_pushvalue(param_1,-2);
-    lua_settable(param_1,-10000);
+    luaL_setmetatable(L,"_LOADLIB");
+    lua_pushfstring(L,"LOADLIB: %s");
+    lua_pushvalue(L,-2);
+    lua_settable(L,-10000);
   }
   else {
-    plVar2 = lua_touserdata(param_1,-1);
+    plVar2 = lua_touserdata(L,-1);
   }
   hModule = (HMODULE)*plVar2;
   if (hModule == (HMODULE)0x0) {
-    hModule = LoadLibraryExA(param_2,(HANDLE)0x0,0);
+    hModule = LoadLibraryExA(path,(HANDLE)0x0,0);
     if (hModule == (HMODULE)0x0) {
-      pusherror(param_1);
+      pusherror(L);
     }
     *plVar2 = (longlong)hModule;
     if (hModule == (HMODULE)0x0) {
       return 1;
     }
   }
-  if (*param_3 == '*') {
-    lua_pushboolean(param_1,1);
+  if (*name == '*') {
+    lua_pushboolean(L,1);
   }
   else {
-    pcVar4 = param_3;
-    if (param_4 == 0) {
-      pcVar4 = mksymname(param_1,param_3,"luaopen_%s");
+    pcVar3 = name;
+    if (r == 0) {
+      pcVar3 = mksymname(L,name,"luaopen_%s");
       hModule = (HMODULE)*plVar2;
     }
-    p_Var3 = (_func___cdecl_int_lua_State_ptr *)GetProcAddress(hModule,pcVar4);
-    if (p_Var3 == (_func___cdecl_int_lua_State_ptr *)0x0) {
-      pusherror(param_1);
-      if (param_4 == 0) {
-        pcVar4 = mksymname(param_1,param_3,"luaJIT_BC_%s");
-        pcVar4 = ll_bcsym((void *)*plVar2,pcVar4);
-        lua_settop(param_1,-2);
-        if (pcVar4 != (char *)0x0) {
-          iVar1 = luaL_loadbuffer(param_1,pcVar4,0x7fffff00,param_3);
+    f = (_func___cdecl_int_lua_State_ptr *)GetProcAddress(hModule,pcVar3);
+    if (f == (_func___cdecl_int_lua_State_ptr *)0x0) {
+      pusherror(L);
+      if (r == 0) {
+        pcVar3 = mksymname(L,name,"luaJIT_BC_%s");
+        pcVar3 = ll_bcsym((void *)*plVar2,pcVar3);
+        lua_settop(L,-2);
+        if (pcVar3 != (char *)0x0) {
+          iVar1 = luaL_loadbuffer(L,pcVar3,0x7fffff00,name);
           return -(uint)(iVar1 != 0) & 3;
         }
       }
       return 2;
     }
-    lua_pushcclosure(param_1,p_Var3,0);
+    lua_pushcclosure(L,f,0);
   }
   return 0;
 }
@@ -142,38 +142,38 @@ int __cdecl ll_loadfunc(lua_State *param_1,char *param_2,char *param_3,int param
 
 // 143827960  lj_cf_package_loadlib  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:261)
 
-int __cdecl lj_cf_package_loadlib(lua_State *param_1)
+int __cdecl lj_cf_package_loadlib(lua_State *L)
 
 {
   int iVar1;
   char *pcVar2;
-  char *pcVar3;
+  char *name;
   
-  pcVar2 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  pcVar3 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  iVar1 = ll_loadfunc(param_1,pcVar2,pcVar3,1);
+  pcVar2 = luaL_checklstring(L,1,(ulong64 *)0x0);
+  name = luaL_checklstring(L,2,(ulong64 *)0x0);
+  iVar1 = ll_loadfunc(L,pcVar2,name,1);
   if (iVar1 == 0) {
     return 1;
   }
-  lua_pushnil(param_1);
-  lua_insert(param_1,-2);
+  lua_pushnil(L);
+  lua_insert(L,-2);
   pcVar2 = "init";
   if (iVar1 == 1) {
     pcVar2 = "open";
   }
-  lua_pushstring(param_1,pcVar2);
+  lua_pushstring(L,pcVar2);
   return 3;
 }
 
 
 // 143827A00  lj_cf_package_unloadlib  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:276)
 
-int __cdecl lj_cf_package_unloadlib(lua_State *param_1)
+int __cdecl lj_cf_package_unloadlib(lua_State *L)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = luaL_checkudata(param_1,1,"_LOADLIB");
+  puVar1 = luaL_checkudata(L,1,"_LOADLIB");
   if ((HMODULE)*puVar1 != (HMODULE)0x0) {
     FreeLibrary((HMODULE)*puVar1);
     *puVar1 = 0;
@@ -189,7 +189,7 @@ int __cdecl lj_cf_package_unloadlib(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl lj_cf_package_searchpath(lua_State *param_1)
+int __cdecl lj_cf_package_searchpath(lua_State *L)
 
 {
   char cVar1;
@@ -197,21 +197,21 @@ int __cdecl lj_cf_package_searchpath(lua_State *param_1)
   char *pcVar3;
   char *pcVar4;
   char *pcVar5;
-  char *pcVar6;
+  char *s;
   FILE *_File;
-  longlong lVar7;
+  longlong lVar6;
   undefined1 auStack_268 [32];
   luaL_Buffer local_248;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_268;
-  pcVar3 = luaL_optlstring(param_1,4,"\\",(ulong64 *)0x0);
-  pcVar4 = luaL_optlstring(param_1,3,".",(ulong64 *)0x0);
-  pcVar5 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar6 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  luaL_buffinit(param_1,&local_248);
+  pcVar3 = luaL_optlstring(L,4,"\\",(ulong64 *)0x0);
+  pcVar4 = luaL_optlstring(L,3,".",(ulong64 *)0x0);
+  pcVar5 = luaL_checklstring(L,2,(ulong64 *)0x0);
+  s = luaL_checklstring(L,1,(ulong64 *)0x0);
+  luaL_buffinit(L,&local_248);
   if (*pcVar4 != '\0') {
-    pcVar6 = luaL_gsub(param_1,pcVar6,pcVar4,pcVar3);
+    s = luaL_gsub(L,s,pcVar4,pcVar3);
   }
   do {
     cVar1 = *pcVar5;
@@ -228,24 +228,24 @@ LAB_143827bf2:
     }
     pcVar5 = strchr(pcVar3,0x3b);
     if (pcVar5 == (char *)0x0) {
-      lVar7 = -1;
+      lVar6 = -1;
       do {
-        lVar7 = lVar7 + 1;
-      } while (pcVar3[lVar7] != '\0');
-      pcVar5 = pcVar3 + lVar7;
+        lVar6 = lVar6 + 1;
+      } while (pcVar3[lVar6] != '\0');
+      pcVar5 = pcVar3 + lVar6;
     }
-    lua_pushlstring(param_1,pcVar3,(longlong)pcVar5 - (longlong)pcVar3);
+    lua_pushlstring(L,pcVar3,(longlong)pcVar5 - (longlong)pcVar3);
     if (pcVar5 == (char *)0x0) goto LAB_143827bf2;
-    pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-    pcVar3 = luaL_gsub(param_1,pcVar3,"?",pcVar6);
-    lua_remove(param_1,-2);
+    pcVar3 = lua_tolstring(L,-1,(ulong64 *)0x0);
+    pcVar3 = luaL_gsub(L,pcVar3,"?",s);
+    lua_remove(L,-2);
     _File = fopen(pcVar3,"r");
     if (_File != (FILE *)0x0) {
       fclose(_File);
       if (pcVar3 == (char *)0x0) {
 LAB_143827bfc:
-        lua_pushnil(param_1);
-        lua_insert(param_1,-2);
+        lua_pushnil(L);
+        lua_insert(L,-2);
         iVar2 = 2;
       }
       else {
@@ -253,8 +253,8 @@ LAB_143827bfc:
       }
       return iVar2;
     }
-    lua_pushfstring(param_1,"\n\tno file \'%s\'");
-    lua_remove(param_1,-2);
+    lua_pushfstring(L,"\n\tno file \'%s\'");
+    lua_remove(L,-2);
     luaL_addvalue(&local_248);
   } while( true );
 }
@@ -262,100 +262,100 @@ LAB_143827bfc:
 
 // 143827C60  lj_cf_package_loader_preload  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:400)
 
-int __cdecl lj_cf_package_loader_preload(lua_State *param_1)
+int __cdecl lj_cf_package_loader_preload(lua_State *L)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *k;
   
-  pcVar2 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  lua_getfield(param_1,-0x2711,"preload");
-  iVar1 = lua_type(param_1,-1);
+  k = luaL_checklstring(L,1,(ulong64 *)0x0);
+  lua_getfield(L,-0x2711,"preload");
+  iVar1 = lua_type(L,-1);
   if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"\'package.preload\' must be a table");
+    luaL_error(L,"\'package.preload\' must be a table");
   }
-  lua_getfield(param_1,-1,pcVar2);
+  lua_getfield(L,-1,k);
   return 1;
 }
 
 
 // 143827CE0  lj_cf_package_require  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:425)
 
-int __cdecl lj_cf_package_require(lua_State *param_1)
+int __cdecl lj_cf_package_require(lua_State *L)
 
 {
   int iVar1;
   int iVar2;
-  char *pcVar3;
-  void *pvVar4;
-  long64 lVar5;
+  char *k;
+  void *pvVar3;
+  long64 lVar4;
   
-  pcVar3 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  lua_settop(param_1,1);
-  lua_getfield(param_1,-10000,"_LOADED");
-  lua_getfield(param_1,2,pcVar3);
-  iVar1 = lua_toboolean(param_1,-1);
+  k = luaL_checklstring(L,1,(ulong64 *)0x0);
+  lua_settop(L,1);
+  lua_getfield(L,-10000,"_LOADED");
+  lua_getfield(L,2,k);
+  iVar1 = lua_toboolean(L,-1);
   if (iVar1 == 0) {
-    lua_getfield(param_1,-0x2711,"loaders");
-    iVar1 = lua_type(param_1,-1);
+    lua_getfield(L,-0x2711,"loaders");
+    iVar1 = lua_type(L,-1);
     if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"\'package.loaders\' must be a table");
+      luaL_error(L,"\'package.loaders\' must be a table");
     }
-    lua_pushlstring(param_1,"",0);
+    lua_pushlstring(L,"",0);
     iVar1 = 1;
     while( true ) {
-      lua_rawgeti(param_1,-2,iVar1);
-      iVar2 = lua_type(param_1,-1);
+      lua_rawgeti(L,-2,iVar1);
+      iVar2 = lua_type(L,-1);
       if (iVar2 == 0) {
-        lua_tolstring(param_1,-2,(ulong64 *)0x0);
+        lua_tolstring(L,-2,(ulong64 *)0x0);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"module \'%s\' not found: %s");
+        luaL_error(L,"module \'%s\' not found: %s");
       }
-      lua_pushstring(param_1,pcVar3);
-      lua_call(param_1,1,1);
-      iVar2 = lua_type(param_1,-1);
+      lua_pushstring(L,k);
+      lua_call(L,1,1);
+      iVar2 = lua_type(L,-1);
       if (iVar2 == 6) break;
-      iVar2 = lua_isstring(param_1,-1);
+      iVar2 = lua_isstring(L,-1);
       if (iVar2 == 0) {
-        lua_settop(param_1,-2);
+        lua_settop(L,-2);
         iVar1 = iVar1 + 1;
       }
       else {
-        lua_concat(param_1,2);
+        lua_concat(L,2);
         iVar1 = iVar1 + 1;
       }
     }
-    lua_pushlightuserdata(param_1,(void *)0x4004);
-    lua_setfield(param_1,2,pcVar3);
-    lua_pushstring(param_1,pcVar3);
-    lua_call(param_1,1,1);
-    iVar1 = lua_type(param_1,-1);
+    lua_pushlightuserdata(L,(void *)0x4004);
+    lua_setfield(L,2,k);
+    lua_pushstring(L,k);
+    lua_call(L,1,1);
+    iVar1 = lua_type(L,-1);
     if (iVar1 != 0) {
-      lua_setfield(param_1,2,pcVar3);
+      lua_setfield(L,2,k);
     }
-    lua_getfield(param_1,2,pcVar3);
-    pvVar4 = lua_touserdata(param_1,-1);
-    if (pvVar4 == (void *)0x4004) {
-      lua_pushboolean(param_1,1);
-      lua_pushvalue(param_1,-1);
-      lua_setfield(param_1,2,pcVar3);
+    lua_getfield(L,2,k);
+    pvVar3 = lua_touserdata(L,-1);
+    if (pvVar3 == (void *)0x4004) {
+      lua_pushboolean(L,1);
+      lua_pushvalue(L,-1);
+      lua_setfield(L,2,k);
     }
-    param_1->top->u64 = 0x41d56a8cddc00000;
-    param_1->top = param_1->top + 1;
-    lVar5 = lua_tointeger(param_1,-1);
-    if (lVar5 != 0x55aa3377) {
+    L->top->u64 = 0x41d56a8cddc00000;
+    L->top = L->top + 1;
+    lVar4 = lua_tointeger(L,-1);
+    if (lVar4 != 0x55aa3377) {
                     /* WARNING: Subroutine does not return */
-      lj_err_caller(param_1,LJ_ERR_BADFPU);
+      lj_err_caller(L,LJ_ERR_BADFPU);
     }
-    param_1->top = param_1->top + -1;
+    L->top = L->top + -1;
   }
   else {
-    pvVar4 = lua_touserdata(param_1,-1);
-    if (pvVar4 == (void *)0x4004) {
+    pvVar3 = lua_touserdata(L,-1);
+    if (pvVar3 == (void *)0x4004) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"loop or previous error loading module \'%s\'");
+      luaL_error(L,"loop or previous error loading module \'%s\'");
     }
   }
   return 1;
@@ -367,81 +367,81 @@ int __cdecl lj_cf_package_require(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl lj_cf_package_module(lua_State *param_1)
+int __cdecl lj_cf_package_module(lua_State *L)
 
 {
   TValue *pTVar1;
   TValue *pTVar2;
   int iVar3;
-  char *_Str;
+  char *modname;
   char *pcVar4;
   char *pcVar5;
-  int iVar6;
+  int idx;
   undefined1 auStack_b8 [32];
   lua_Debug local_98;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  _Str = luaL_checklstring(param_1,1,(ulong64 *)0x0);
-  pTVar1 = param_1->top;
-  pTVar2 = param_1->base;
-  luaL_pushmodule(param_1,_Str,1);
-  lua_getfield(param_1,-1,"_NAME");
-  iVar3 = lua_type(param_1,-1);
-  lua_settop(param_1,-2);
+  modname = luaL_checklstring(L,1,(ulong64 *)0x0);
+  pTVar1 = L->top;
+  pTVar2 = L->base;
+  luaL_pushmodule(L,modname,1);
+  lua_getfield(L,-1,"_NAME");
+  iVar3 = lua_type(L,-1);
+  lua_settop(L,-2);
   if (iVar3 == 0) {
-    lua_pushvalue(param_1,-1);
-    lua_setfield(param_1,-2,"_M");
-    lua_pushstring(param_1,_Str);
-    lua_setfield(param_1,-2,"_NAME");
-    pcVar4 = strrchr(_Str,0x2e);
-    pcVar5 = _Str;
+    lua_pushvalue(L,-1);
+    lua_setfield(L,-2,"_M");
+    lua_pushstring(L,modname);
+    lua_setfield(L,-2,"_NAME");
+    pcVar4 = strrchr(modname,0x2e);
+    pcVar5 = modname;
     if (pcVar4 != (char *)0x0) {
       pcVar5 = pcVar4 + 1;
     }
-    lua_pushlstring(param_1,_Str,(longlong)pcVar5 - (longlong)_Str);
-    lua_setfield(param_1,-2,"_PACKAGE");
+    lua_pushlstring(L,modname,(longlong)pcVar5 - (longlong)modname);
+    lua_setfield(L,-2,"_PACKAGE");
   }
-  lua_pushvalue(param_1,-1);
-  iVar3 = lua_getstack(param_1,1,&local_98);
-  if (((iVar3 != 0) && (iVar3 = lua_getinfo(param_1,"f",&local_98), iVar3 != 0)) &&
-     (iVar3 = lua_iscfunction(param_1,-1), iVar3 == 0)) {
-    lua_pushvalue(param_1,-2);
-    lua_setfenv(param_1,-2);
-    lua_settop(param_1,-2);
-    iVar6 = 2;
+  lua_pushvalue(L,-1);
+  iVar3 = lua_getstack(L,1,&local_98);
+  if (((iVar3 != 0) && (iVar3 = lua_getinfo(L,"f",&local_98), iVar3 != 0)) &&
+     (iVar3 = lua_iscfunction(L,-1), iVar3 == 0)) {
+    lua_pushvalue(L,-2);
+    lua_setfenv(L,-2);
+    lua_settop(L,-2);
+    idx = 2;
     iVar3 = (int)((longlong)pTVar1 - (longlong)pTVar2 >> 3);
     if (1 < iVar3) {
       do {
-        lua_pushvalue(param_1,iVar6);
-        lua_pushvalue(param_1,-2);
-        lua_call(param_1,1,0);
-        iVar6 = iVar6 + 1;
-      } while (iVar6 <= iVar3);
+        lua_pushvalue(L,idx);
+        lua_pushvalue(L,-2);
+        lua_call(L,1,0);
+        idx = idx + 1;
+      } while (idx <= iVar3);
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"\'module\' not called from a Lua function");
+  luaL_error(L,"\'module\' not called from a Lua function");
 }
 
 
 // 143828180  lj_cf_package_seeall  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_package.c:528)
 
-int __cdecl lj_cf_package_seeall(lua_State *param_1)
+int __cdecl lj_cf_package_seeall(lua_State *L)
 
 {
   int iVar1;
   
-  luaL_checktype(param_1,1,5);
-  iVar1 = lua_getmetatable(param_1,1);
+  luaL_checktype(L,1,5);
+  iVar1 = lua_getmetatable(L,1);
   if (iVar1 == 0) {
-    lua_createtable(param_1,0,1);
-    lua_pushvalue(param_1,-1);
-    lua_setmetatable(param_1,1);
+    lua_createtable(L,0,1);
+    lua_pushvalue(L,-1);
+    lua_setmetatable(L,1);
   }
-  lua_pushvalue(param_1,-0x2712);
-  lua_setfield(param_1,-2,"__index");
+  lua_pushvalue(L,-0x2712);
+  lua_setfield(L,-2,"__index");
   return 0;
 }
 
@@ -451,76 +451,76 @@ int __cdecl lj_cf_package_seeall(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl luaopen_package(lua_State *param_1)
+int __cdecl luaopen_package(lua_State *L)
 
 {
   DWORD DVar1;
-  code *pcVar2;
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
+  code *f;
+  char *pcVar2;
+  int n;
+  longlong lVar3;
   undefined1 auStack_148 [32];
   CHAR local_128 [272];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  luaL_newmetatable(param_1,"_LOADLIB");
-  lj_lib_pushcc(param_1,lj_cf_package_unloadlib,1,0);
-  lua_setfield(param_1,-2,"__gc");
-  luaL_register(param_1,"package",package_lib);
-  lua_copy(param_1,-1,-0x2711);
-  lua_createtable(param_1,1,0);
-  lVar5 = 0;
-  pcVar2 = lj_cf_package_loader_preload;
-  iVar4 = 0;
+  luaL_newmetatable(L,"_LOADLIB");
+  lj_lib_pushcc(L,lj_cf_package_unloadlib,1,0);
+  lua_setfield(L,-2,"__gc");
+  luaL_register(L,"package",package_lib);
+  lua_copy(L,-1,-0x2711);
+  lua_createtable(L,1,0);
+  lVar3 = 0;
+  f = lj_cf_package_loader_preload;
+  n = 0;
   do {
-    iVar4 = iVar4 + 1;
-    lj_lib_pushcc(param_1,pcVar2,1,0);
-    lua_rawseti(param_1,-2,iVar4);
-    pcVar2 = package_loaders[lVar5 + 1];
-    lVar5 = lVar5 + 1;
-  } while (pcVar2 != (_func___cdecl_int_lua_State_ptr *)0x0);
-  lua_setfield(param_1,-2,"loaders");
-  lua_getfield(param_1,-10000,"LUA_NOENV");
-  lua_toboolean(param_1,-1);
-  lua_settop(param_1,-2);
-  lua_pushstring(param_1,".\\?.lua;!\\lua\\?.lua;!\\lua\\?\\init.lua;");
+    n = n + 1;
+    lj_lib_pushcc(L,f,1,0);
+    lua_rawseti(L,-2,n);
+    f = package_loaders[lVar3 + 1];
+    lVar3 = lVar3 + 1;
+  } while (f != (_func___cdecl_int_lua_State_ptr *)0x0);
+  lua_setfield(L,-2,"loaders");
+  lua_getfield(L,-10000,"LUA_NOENV");
+  lua_toboolean(L,-1);
+  lua_settop(L,-2);
+  lua_pushstring(L,".\\?.lua;!\\lua\\?.lua;!\\lua\\?\\init.lua;");
   DVar1 = GetModuleFileNameA((HMODULE)0x0,local_128,0x105);
   if ((DVar1 != 0) && (DVar1 != 0x105)) {
-    pcVar3 = strrchr(local_128,0x5c);
-    if (pcVar3 != (char *)0x0) {
-      *pcVar3 = '\0';
-      pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-      luaL_gsub(param_1,pcVar3,"!",local_128);
-      lua_remove(param_1,-2);
-      lua_setfield(param_1,-2,"path");
-      lua_pushstring(param_1,".\\?.dll;!\\?.dll;!\\loadall.dll");
+    pcVar2 = strrchr(local_128,0x5c);
+    if (pcVar2 != (char *)0x0) {
+      *pcVar2 = '\0';
+      pcVar2 = lua_tolstring(L,-1,(ulong64 *)0x0);
+      luaL_gsub(L,pcVar2,"!",local_128);
+      lua_remove(L,-2);
+      lua_setfield(L,-2,"path");
+      lua_pushstring(L,".\\?.dll;!\\?.dll;!\\loadall.dll");
       DVar1 = GetModuleFileNameA((HMODULE)0x0,local_128,0x105);
       if ((DVar1 != 0) && (DVar1 != 0x105)) {
-        pcVar3 = strrchr(local_128,0x5c);
-        if (pcVar3 != (char *)0x0) {
-          *pcVar3 = '\0';
-          pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-          luaL_gsub(param_1,pcVar3,"!",local_128);
-          lua_remove(param_1,-2);
-          lua_setfield(param_1,-2,"cpath");
-          lua_pushlstring(param_1,"\\\n;\n?\n!\n-\n",10);
-          lua_setfield(param_1,-2,"config");
-          luaL_findtable(param_1,-10000,"_LOADED",0x10);
-          lua_setfield(param_1,-2,"loaded");
-          luaL_findtable(param_1,-10000,"_PRELOAD",4);
-          lua_setfield(param_1,-2,"preload");
-          lua_pushvalue(param_1,-0x2712);
-          luaL_register(param_1,(char *)0x0,package_global);
-          lua_settop(param_1,-2);
+        pcVar2 = strrchr(local_128,0x5c);
+        if (pcVar2 != (char *)0x0) {
+          *pcVar2 = '\0';
+          pcVar2 = lua_tolstring(L,-1,(ulong64 *)0x0);
+          luaL_gsub(L,pcVar2,"!",local_128);
+          lua_remove(L,-2);
+          lua_setfield(L,-2,"cpath");
+          lua_pushlstring(L,"\\\n;\n?\n!\n-\n",10);
+          lua_setfield(L,-2,"config");
+          luaL_findtable(L,-10000,"_LOADED",0x10);
+          lua_setfield(L,-2,"loaded");
+          luaL_findtable(L,-10000,"_PRELOAD",4);
+          lua_setfield(L,-2,"preload");
+          lua_pushvalue(L,-0x2712);
+          luaL_register(L,(char *)0x0,package_global);
+          lua_settop(L,-2);
           return 1;
         }
       }
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"unable to get ModuleFileName");
+      luaL_error(L,"unable to get ModuleFileName");
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"unable to get ModuleFileName");
+  luaL_error(L,"unable to get ModuleFileName");
 }
 

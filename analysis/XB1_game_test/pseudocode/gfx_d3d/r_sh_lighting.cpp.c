@@ -21,33 +21,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 R_AssignDrawPrimArgsInternal
-          (GfxDrawPrimArgs *param_1,int param_2,int param_3,int param_4,uint param_5,uint param_6,
-          GfxViewStatsTarget param_7,GfxPrimStatsTarget param_8,GfxPrimStatsTriSource param_9)
+          (GfxDrawPrimArgs *outArgs,int vertexCount,int primCount,int baseIndex,uint vertIndexBase,
+          uint trackFrameIndex,GfxViewStatsTarget viewStatsTarget,GfxPrimStatsTarget primStatsTarget
+          ,GfxPrimStatsTriSource triSource)
 
 {
-  param_1->vertIndexBase = param_5;
-  param_1->trackFrameIndex = param_6;
-  param_1->vertexCount = param_2;
-  param_1->primCount = param_3;
-  param_1->baseIndex = param_4;
-  if (0xff < param_7 + 0x80) {
+  outArgs->vertIndexBase = vertIndexBase;
+  outArgs->trackFrameIndex = trackFrameIndex;
+  outArgs->vertexCount = vertexCount;
+  outArgs->primCount = primCount;
+  outArgs->baseIndex = baseIndex;
+  if (0xff < viewStatsTarget + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->viewStatsTarget = (char)param_7;
-  if (0xff < param_8 + 0x80) {
+  outArgs->viewStatsTarget = (char)viewStatsTarget;
+  if (0xff < primStatsTarget + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->primStatsTarget = (char)param_8;
-  if (0xff < param_9 + 0x80) {
+  outArgs->primStatsTarget = (char)primStatsTarget;
+  if (0xff < triSource + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->triSource = (char)param_9;
+  outArgs->triSource = (char)triSource;
   return;
 }
 
@@ -61,10 +62,10 @@ R_AssignDrawPrimArgsInternal
 void __cdecl R_InitSHLighting(void)
 
 {
-  uint uVar1;
-  GfxWrappedBuffer *pGVar2;
+  uint elemSize;
+  GfxWrappedBuffer *pGVar1;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   
   shLightingGlob.globalFrame = 0;
   shLightingGlob.gfxFrame = 0;
@@ -75,30 +76,30 @@ void __cdecl R_InitSHLighting(void)
   shLightingGlob.fallbackProbeDirty = true;
   shLightingGlob.fallbackProbeZoneIndex = 0xffffffff;
   R_LGV_Init();
-  lVar4 = 2;
-  pGVar2 = &shLightingGlob.gfxBuffers[0].prevFrameLightGridIndices;
   lVar3 = 2;
+  pGVar1 = &shLightingGlob.gfxBuffers[0].prevFrameLightGridIndices;
+  lVar2 = 2;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar2 + -1,GfxWrappedBuffer_Structured,0x70,0x14,GFX_DATA_FORMAT_R32_UINT,4,
+              (pGVar1 + -1,GfxWrappedBuffer_Structured,0x70,0x14,GFX_DATA_FORMAT_R32_UINT,4,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"Light grid parameters");
-    uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
+    elemSize = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
     R_CreateGfxWrappedBuffer
-              (pGVar2,GfxWrappedBuffer_Data,uVar1,0x14,GFX_DATA_FORMAT_R32_UINT,4,
+              (pGVar1,GfxWrappedBuffer_Data,elemSize,0x14,GFX_DATA_FORMAT_R32_UINT,4,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "Light grid indices in the prev frame");
-    pGVar2 = pGVar2 + 3;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    pGVar1 = pGVar1 + 3;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   R_GpuLightGrid_CreateDebugGeometry();
-  pGVar2 = &shLightingGlob.gfxBuffers[0].debugDataBuffer;
+  pGVar1 = &shLightingGlob.gfxBuffers[0].debugDataBuffer;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar2,GfxWrappedBuffer_Structured,0x30,1,GFX_DATA_FORMAT_R32_UINT,10,
+              (pGVar1,GfxWrappedBuffer_Structured,0x30,1,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"debug");
-    pGVar2 = pGVar2 + 3;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    pGVar1 = pGVar1 + 3;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
@@ -119,10 +120,10 @@ void __cdecl R_InitSHLighting(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetActiveLightGrids(GfxBackEndData *param_1)
+GfxWrappedBuffer * __cdecl R_GetActiveLightGrids(GfxBackEndData *data)
 
 {
-  return &shLightingGlob.gfxBuffers[param_1->shLightingIndex].lightGrids;
+  return &shLightingGlob.gfxBuffers[data->shLightingIndex].lightGrids;
 }
 
 
@@ -142,10 +143,10 @@ GfxWrappedBuffer * __cdecl R_GetActiveLightGrids(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetPrevFrameLightGridIndices(GfxBackEndData *param_1)
+GfxWrappedBuffer * __cdecl R_GetPrevFrameLightGridIndices(GfxBackEndData *data)
 
 {
-  return &shLightingGlob.gfxBuffers[param_1->shLightingIndex].prevFrameLightGridIndices;
+  return &shLightingGlob.gfxBuffers[data->shLightingIndex].prevFrameLightGridIndices;
 }
 
 
@@ -165,10 +166,10 @@ GfxWrappedBuffer * __cdecl R_GetPrevFrameLightGridIndices(GfxBackEndData *param_
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxGpuLightGrid ** __cdecl R_GetActiveLightGridsList(GfxBackEndData *param_1)
+GfxGpuLightGrid ** __cdecl R_GetActiveLightGridsList(GfxBackEndData *data)
 
 {
-  return shLightingGlob.frameData[param_1->shLightingIndex].activeLightGrids;
+  return shLightingGlob.frameData[data->shLightingIndex].activeLightGrids;
 }
 
 
@@ -188,10 +189,10 @@ GfxGpuLightGrid ** __cdecl R_GetActiveLightGridsList(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint * __cdecl R_GetPrevFrameLightGridIndicesList(GfxBackEndData *param_1)
+uint * __cdecl R_GetPrevFrameLightGridIndicesList(GfxBackEndData *data)
 
 {
-  return shLightingGlob.frameData[param_1->shLightingIndex].prevFrameLightGridIndex;
+  return shLightingGlob.frameData[data->shLightingIndex].prevFrameLightGridIndex;
 }
 
 
@@ -211,10 +212,10 @@ uint * __cdecl R_GetPrevFrameLightGridIndicesList(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-int __cdecl R_GetNumActiveLightGrids(GfxBackEndData *param_1)
+int __cdecl R_GetNumActiveLightGrids(GfxBackEndData *data)
 
 {
-  return shLightingGlob.frameData[param_1->shLightingIndex].numActiveLightGrids;
+  return shLightingGlob.frameData[data->shLightingIndex].numActiveLightGrids;
 }
 
 
@@ -236,15 +237,15 @@ int __cdecl R_GetNumActiveLightGrids(GfxBackEndData *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_GpuLightGrid_DataAvailable(GfxWorld *param_1)
+bool __cdecl R_GpuLightGrid_DataAvailable(GfxWorld *world)
 
 {
-  if (param_1 == (GfxWorld *)0x0) {
+  if (world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sh_lighting.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  return (param_1->draw).lightGridType != GFX_LIGHTGRID_TYPE_NONE;
+  return (world->draw).lightGridType != GFX_LIGHTGRID_TYPE_NONE;
 }
 
 
@@ -290,15 +291,15 @@ bool __cdecl R_GpuLightGrid_DataAvailable(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl RB_GpuLightGrid_DataAvailable(GfxViewInfo *param_1)
+bool __cdecl RB_GpuLightGrid_DataAvailable(GfxViewInfo *viewInfo)
 
 {
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sh_lighting.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  return 0 < (int)shLightingGlob.frameData[((param_1->input).data)->shLightingIndex].
+  return 0 < (int)shLightingGlob.frameData[((viewInfo->input).data)->shLightingIndex].
                   numActiveLightGrids;
 }
 
@@ -306,10 +307,10 @@ bool __cdecl RB_GpuLightGrid_DataAvailable(GfxViewInfo *param_1)
 // 142129A70  R_GetWrappedBufferData<GfxGpuLightGridParams>  (gfx_d3d/r_buffers.h:203)
 
 GfxGpuLightGridParams * __cdecl
-R_GetWrappedBufferData<GfxGpuLightGridParams>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxGpuLightGridParams>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -325,10 +326,10 @@ GfxWrappedBuffer * __cdecl R_GetFallbackProbe(void)
 // 142129A60  R_BeginWrappedBufferDataWrite<GfxGpuLightGridDebugParams>  (gfx_d3d/r_buffers.h:212)
 
 GfxGpuLightGridDebugParams * __cdecl
-R_BeginWrappedBufferDataWrite<GfxGpuLightGridDebugParams>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<GfxGpuLightGridDebugParams>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -350,58 +351,58 @@ R_BeginWrappedBufferDataWrite<GfxGpuLightGridDebugParams>(GfxWrappedBuffer *para
 
 void __cdecl
 RB_GpuLightGrid_SetResouces
-          (ComputeCmdBufState *param_1,GfxCmdBufInput *param_2,GfxGpuLightGrid *param_3)
+          (ComputeCmdBufState *computeState,GfxCmdBufInput *input,GfxGpuLightGrid *gpuLightGrid)
 
 {
   GfxWrappedBuffer *pGVar1;
   GfxGpuLightGridVoxelTree *pGVar2;
   GfxShaderBufferView *local_res18;
   
-  if (param_3 == (GfxGpuLightGrid *)0x0) {
+  if (gpuLightGrid == (GfxGpuLightGrid *)0x0) {
     return;
   }
-  local_res18 = (GfxShaderBufferView *)&(param_3->probesBuffer)._padding_;
-  R_SetComputeViews(param_1,0,1,&local_res18);
-  local_res18 = (GfxShaderBufferView *)&(param_3->probePositionsBuffer)._padding_;
-  R_SetComputeViews(param_1,1,1,&local_res18);
-  local_res18 = (GfxShaderBufferView *)&(param_3->tetrahedronBuffer)._padding_;
-  R_SetComputeViews(param_1,2,1,&local_res18);
-  local_res18 = (GfxShaderBufferView *)&(param_3->tetrahedronNeighborsBuffer)._padding_;
-  R_SetComputeViews(param_1,3,1,&local_res18);
-  local_res18 = (GfxShaderBufferView *)&(param_3->tetrahedronVisibilityBuffer)._padding_;
-  R_SetComputeViews(param_1,8,1,&local_res18);
-  if (param_3->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) {
+  local_res18 = (GfxShaderBufferView *)&(gpuLightGrid->probesBuffer)._padding_;
+  R_SetComputeViews(computeState,0,1,&local_res18);
+  local_res18 = (GfxShaderBufferView *)&(gpuLightGrid->probePositionsBuffer)._padding_;
+  R_SetComputeViews(computeState,1,1,&local_res18);
+  local_res18 = (GfxShaderBufferView *)&(gpuLightGrid->tetrahedronBuffer)._padding_;
+  R_SetComputeViews(computeState,2,1,&local_res18);
+  local_res18 = (GfxShaderBufferView *)&(gpuLightGrid->tetrahedronNeighborsBuffer)._padding_;
+  R_SetComputeViews(computeState,3,1,&local_res18);
+  local_res18 = (GfxShaderBufferView *)&(gpuLightGrid->tetrahedronVisibilityBuffer)._padding_;
+  R_SetComputeViews(computeState,8,1,&local_res18);
+  if (gpuLightGrid->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) {
     pGVar2 = (GfxGpuLightGridVoxelTree *)0x0;
   }
   else {
-    pGVar2 = param_3->zoneVoxelTrees + param_2->voxelTreeZoneIndex;
+    pGVar2 = gpuLightGrid->zoneVoxelTrees + input->voxelTreeZoneIndex;
     if (pGVar2 != (GfxGpuLightGridVoxelTree *)0x0) {
       pGVar1 = &pGVar2->treeHeaderBuffer;
       goto LAB_14212b04a;
     }
   }
-  pGVar1 = deviceGlobals.voxelTreeHeaderStructuredBuffer + param_2->voxelTreeZoneIndex;
+  pGVar1 = deviceGlobals.voxelTreeHeaderStructuredBuffer + input->voxelTreeZoneIndex;
 LAB_14212b04a:
   local_res18 = (GfxShaderBufferView *)&pGVar1->_padding_;
-  R_SetComputeViews(param_1,4,1,&local_res18);
+  R_SetComputeViews(computeState,4,1,&local_res18);
   if (pGVar2 == (GfxGpuLightGridVoxelTree *)0x0) {
-    pGVar1 = deviceGlobals.voxelTopDownViewNodeStructuredBuffer + param_2->voxelTreeZoneIndex;
+    pGVar1 = deviceGlobals.voxelTopDownViewNodeStructuredBuffer + input->voxelTreeZoneIndex;
   }
   else {
     pGVar1 = &pGVar2->topDownViewNodeBuffer;
   }
   local_res18 = (GfxShaderBufferView *)&pGVar1->_padding_;
-  R_SetComputeViews(param_1,5,1,&local_res18);
+  R_SetComputeViews(computeState,5,1,&local_res18);
   if (pGVar2 == (GfxGpuLightGridVoxelTree *)0x0) {
-    pGVar1 = deviceGlobals.voxelInternalNodeStructuredBuffer + param_2->voxelTreeZoneIndex;
+    pGVar1 = deviceGlobals.voxelInternalNodeStructuredBuffer + input->voxelTreeZoneIndex;
   }
   else {
     pGVar1 = &pGVar2->internalNodeBuffer;
   }
   local_res18 = (GfxShaderBufferView *)&pGVar1->_padding_;
-  R_SetComputeViews(param_1,6,1,&local_res18);
-  local_res18 = (GfxShaderBufferView *)&(param_3->voxelStartTetrahedronBuffer)._padding_;
-  R_SetComputeViews(param_1,7,1,&local_res18);
+  R_SetComputeViews(computeState,6,1,&local_res18);
+  local_res18 = (GfxShaderBufferView *)&(gpuLightGrid->voxelStartTetrahedronBuffer)._padding_;
+  R_SetComputeViews(computeState,7,1,&local_res18);
   return;
 }
 
@@ -423,30 +424,30 @@ LAB_14212b04a:
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_GpuLightGrid_SetResources(GfxCmdBufInput *param_1,GfxGpuLightGrid *param_2,uint param_3)
+R_GpuLightGrid_SetResources(GfxCmdBufInput *input,GfxGpuLightGrid *gpuLightGrid,uint frameIndex)
 
 {
   uint uVar1;
   GfxWrappedBuffer *pGVar2;
   GfxGpuLightGridVoxelTree *pGVar3;
   
-  if (param_2 == (GfxGpuLightGrid *)0x0) {
+  if (gpuLightGrid == (GfxGpuLightGrid *)0x0) {
     return;
   }
-  if (param_1 == (GfxCmdBufInput *)0x0) {
+  if (input == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  param_1->codeBuffers[0xc] = (GfxWrappedBuffer *)&param_2->probesBuffer;
-  param_1->codeBuffers[0xd] = &param_2->probePositionsBuffer;
-  param_1->codeBuffers[0xe] = &param_2->tetrahedronBuffer;
-  uVar1 = param_1->voxelTreeZoneIndex;
-  if (param_2->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) {
+  input->codeBuffers[0xc] = (GfxWrappedBuffer *)&gpuLightGrid->probesBuffer;
+  input->codeBuffers[0xd] = &gpuLightGrid->probePositionsBuffer;
+  input->codeBuffers[0xe] = &gpuLightGrid->tetrahedronBuffer;
+  uVar1 = input->voxelTreeZoneIndex;
+  if (gpuLightGrid->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) {
     pGVar3 = (GfxGpuLightGridVoxelTree *)0x0;
   }
   else {
-    pGVar3 = param_2->zoneVoxelTrees + uVar1;
+    pGVar3 = gpuLightGrid->zoneVoxelTrees + uVar1;
     if (pGVar3 != (GfxGpuLightGridVoxelTree *)0x0) {
       pGVar2 = &pGVar3->treeHeaderBuffer;
       goto LAB_14212d3d8;
@@ -454,23 +455,23 @@ R_GpuLightGrid_SetResources(GfxCmdBufInput *param_1,GfxGpuLightGrid *param_2,uin
   }
   pGVar2 = deviceGlobals.voxelTreeHeaderStructuredBuffer + uVar1;
 LAB_14212d3d8:
-  param_1->codeBuffers[0x10] = pGVar2;
+  input->codeBuffers[0x10] = pGVar2;
   pGVar2 = &pGVar3->topDownViewNodeBuffer;
   if (pGVar3 == (GfxGpuLightGridVoxelTree *)0x0) {
     pGVar2 = deviceGlobals.voxelTopDownViewNodeStructuredBuffer + uVar1;
   }
-  param_1->codeBuffers[0x11] = pGVar2;
+  input->codeBuffers[0x11] = pGVar2;
   pGVar2 = &pGVar3->internalNodeBuffer;
   if (pGVar3 == (GfxGpuLightGridVoxelTree *)0x0) {
     pGVar2 = deviceGlobals.voxelInternalNodeStructuredBuffer + uVar1;
   }
-  param_1->codeBuffers[0x13] = &param_2->voxelStartTetrahedronBuffer;
-  param_1->codeBuffers[0xf] = &param_2->tetrahedronNeighborsBuffer;
-  param_1->codeBuffers[0x12] = pGVar2;
-  param_1->codeBuffers[0x14] = &param_2->tetrahedronVisibilityBuffer;
-  param_1->codeBuffers[0x16] = &gfxBuf.dummyBuffer;
-  param_1->codeBuffers[0x17] = (GfxWrappedBuffer *)&shLightingGlob.fallbackProbe;
-  param_1->codeBuffers[0x15] = &shLightingGlob.gfxBuffers[param_3].debugDataBuffer;
+  input->codeBuffers[0x13] = &gpuLightGrid->voxelStartTetrahedronBuffer;
+  input->codeBuffers[0xf] = &gpuLightGrid->tetrahedronNeighborsBuffer;
+  input->codeBuffers[0x12] = pGVar2;
+  input->codeBuffers[0x14] = &gpuLightGrid->tetrahedronVisibilityBuffer;
+  input->codeBuffers[0x16] = &gfxBuf.dummyBuffer;
+  input->codeBuffers[0x17] = (GfxWrappedBuffer *)&shLightingGlob.fallbackProbe;
+  input->codeBuffers[0x15] = &shLightingGlob.gfxBuffers[frameIndex].debugDataBuffer;
   return;
 }
 
@@ -528,19 +529,19 @@ void __cdecl R_DirtyFallbackProbe(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_UpdateFallbackProbeData(GfxCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3)
+RB_UpdateFallbackProbeData(GfxCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
   uint uVar2;
-  GfxGpuLightGrid *pGVar3;
-  ushort uVar4;
-  ComputeCmdBufState *pCVar5;
-  GfxGpuLightGridZone *pGVar6;
-  undefined4 uVar7;
+  GfxGpuLightGrid *gpuLightGrid;
+  ushort uVar3;
+  ComputeCmdBufState *state_00;
+  GfxGpuLightGridZone *pGVar4;
+  undefined4 uVar5;
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
   undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
   undefined1 auStackY_118 [32];
   GfxShaderBufferRWView *local_e8 [2];
   undefined4 local_d8;
@@ -562,57 +563,57 @@ RB_UpdateFallbackProbeData(GfxCmdBufState *param_1,GfxBackEndData *param_2,GfxVi
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
   Sys_ProfBeginNamedEvent(0xff800000,"RB_UpdateFallbackProbeData");
-  if (((0 < (int)shLightingGlob.frameData[param_2->shLightingIndex].numActiveLightGrids) &&
-      (pGVar3 = shLightingGlob.frameData[param_2->shLightingIndex].activeLightGrids[0],
-      pGVar3->probeCount != 0)) &&
-     ((uVar2 = (param_3->input).voxelTreeZoneIndex, shLightingGlob.fallbackProbeDirty != false ||
+  if (((0 < (int)shLightingGlob.frameData[data->shLightingIndex].numActiveLightGrids) &&
+      (gpuLightGrid = shLightingGlob.frameData[data->shLightingIndex].activeLightGrids[0],
+      gpuLightGrid->probeCount != 0)) &&
+     ((uVar2 = (viewInfo->input).voxelTreeZoneIndex, shLightingGlob.fallbackProbeDirty != false ||
       (shLightingGlob.fallbackProbeZoneIndex != uVar2)))) {
-    pCVar5 = R_GetGfxComputeCmdBufState(param_1);
-    R_LockIfGfxImmediateContext((GfxDevice *)pCVar5->_padding_);
-    R_ProfBeginNamedEvent((CmdBufState *)pCVar5,"Update Fallback Probe");
-    pGVar6 = pGVar3->zones + (param_3->input).voxelTreeZoneIndex;
+    state_00 = R_GetGfxComputeCmdBufState(state);
+    R_LockIfGfxImmediateContext((GfxDevice *)state_00->_padding_);
+    R_ProfBeginNamedEvent((CmdBufState *)state_00,"Update Fallback Probe");
+    pGVar4 = gpuLightGrid->zones + (viewInfo->input).voxelTreeZoneIndex;
     bVar1 = (r_fallbackProbeDebug->current).enabled;
     if ((bVar1 == false) &&
-       ((pGVar3->fallbackProbeUseCustomSample != false ||
+       ((gpuLightGrid->fallbackProbeUseCustomSample != false ||
         ((r_fallbackProbeUseCustomSample->current).enabled != false)))) {
       if ((r_fallbackProbeUseCustomSample->current).enabled == false) {
-        auVar8 = ZEXT464((uint)(pGVar3->fallbackProbeCustomSamplePos).v[0]);
-        auVar9 = ZEXT464((uint)(pGVar3->fallbackProbeCustomSamplePos).v[1]);
-        auVar10 = ZEXT464((uint)(pGVar3->fallbackProbeCustomSamplePos).v[2]);
-        uVar7 = 1;
+        auVar6 = ZEXT464((uint)(gpuLightGrid->fallbackProbeCustomSamplePos).v[0]);
+        auVar7 = ZEXT464((uint)(gpuLightGrid->fallbackProbeCustomSamplePos).v[1]);
+        auVar8 = ZEXT464((uint)(gpuLightGrid->fallbackProbeCustomSamplePos).v[2]);
+        uVar5 = 1;
       }
       else {
-        uVar7 = 1;
-        auVar8 = ZEXT464((r_fallbackProbeSamplePos->current).unsignedInt);
-        auVar9 = ZEXT464(*(uint *)((longlong)&r_fallbackProbeSamplePos->current + 4));
-        auVar10 = ZEXT464(*(uint *)((longlong)&r_fallbackProbeSamplePos->current + 8));
+        uVar5 = 1;
+        auVar6 = ZEXT464((r_fallbackProbeSamplePos->current).unsignedInt);
+        auVar7 = ZEXT464(*(uint *)((longlong)&r_fallbackProbeSamplePos->current + 4));
+        auVar8 = ZEXT464(*(uint *)((longlong)&r_fallbackProbeSamplePos->current + 8));
       }
     }
     else {
-      auVar8 = ZEXT464(0x48000000);
-      auVar9 = ZEXT1664(auVar8._0_16_);
-      auVar10 = ZEXT1664(auVar8._0_16_);
-      uVar7 = 0;
+      auVar6 = ZEXT464(0x48000000);
+      auVar7 = ZEXT1664(auVar6._0_16_);
+      auVar8 = ZEXT1664(auVar6._0_16_);
+      uVar5 = 0;
     }
-    R_SetComputeShader(pCVar5,rgp.sampleFallbackProbe);
-    local_d8 = auVar8._0_4_;
-    local_d4 = auVar9._0_4_;
-    local_d0 = auVar10._0_4_;
-    if (pGVar6 != (GfxGpuLightGridZone *)0x0) {
-      local_c8 = pGVar6->firstTetrahedron;
-      local_c4 = pGVar6->firstVoxelTetrahedronIndex;
-      local_c0 = pGVar6->voxelTetrahedronInternalNodeShift;
+    R_SetComputeShader(state_00,rgp.sampleFallbackProbe);
+    local_d8 = auVar6._0_4_;
+    local_d4 = auVar7._0_4_;
+    local_d0 = auVar8._0_4_;
+    if (pGVar4 != (GfxGpuLightGridZone *)0x0) {
+      local_c8 = pGVar4->firstTetrahedron;
+      local_c4 = pGVar4->firstVoxelTetrahedronIndex;
+      local_c0 = pGVar4->voxelTetrahedronInternalNodeShift;
     }
-    local_bc = uVar7;
+    local_bc = uVar5;
     if (bVar1 == false) {
-      local_b8 = *(undefined8 *)(pGVar6->fallbackProbeData).coeffs;
-      uStack_b0 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 4);
-      uStack_a8 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 8);
-      uStack_a0 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 0xc);
-      local_98 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 0x10);
-      uStack_90 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 0x14);
-      uStack_88 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 0x18);
-      uStack_80 = *(undefined8 *)((pGVar6->fallbackProbeData).coeffs + 0x1c);
+      local_b8 = *(undefined8 *)(pGVar4->fallbackProbeData).coeffs;
+      uStack_b0 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 4);
+      uStack_a8 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 8);
+      uStack_a0 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 0xc);
+      local_98 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 0x10);
+      uStack_90 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 0x14);
+      uStack_88 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 0x18);
+      uStack_80 = *(undefined8 *)((pGVar4->fallbackProbeData).coeffs + 0x1c);
     }
     else {
       local_b8 = 0;
@@ -623,16 +624,16 @@ RB_UpdateFallbackProbeData(GfxCmdBufState *param_1,GfxBackEndData *param_2,GfxVi
       uStack_90 = 0;
       uStack_88 = 0;
       uStack_80 = 0;
-      uVar4 = HalfFromFloat(10.0);
-      local_b8 = CONCAT62(local_b8._2_6_,uVar4);
+      uVar3 = HalfFromFloat(10.0);
+      local_b8 = CONCAT62(local_b8._2_6_,uVar3);
     }
-    R_UploadAndSetComputeConstants(pCVar5,0,&local_d8,0x60,(void *)0x0);
+    R_UploadAndSetComputeConstants(state_00,0,&local_d8,0x60,(void *)0x0);
     local_e8[0] = &shLightingGlob.fallbackProbe.rwView;
-    R_SetComputeRWViewsWithCounters(pCVar5,0,1,local_e8,(uint *)0x0);
-    RB_GpuLightGrid_SetResouces(pCVar5,&param_3->input,pGVar3);
-    R_Dispatch(pCVar5,1,1,1);
-    R_ProfEndNamedEvent((CmdBufState *)pCVar5);
-    R_UnlockIfGfxImmediateContext((GfxDevice *)pCVar5->_padding_);
+    R_SetComputeRWViewsWithCounters(state_00,0,1,local_e8,(uint *)0x0);
+    RB_GpuLightGrid_SetResouces(state_00,&viewInfo->input,gpuLightGrid);
+    R_Dispatch(state_00,1,1,1);
+    R_ProfEndNamedEvent((CmdBufState *)state_00);
+    R_UnlockIfGfxImmediateContext((GfxDevice *)state_00->_padding_);
     shLightingGlob.fallbackProbeDirty = false;
     shLightingGlob.fallbackProbeZoneIndex = uVar2;
   }
@@ -645,19 +646,19 @@ RB_UpdateFallbackProbeData(GfxCmdBufState *param_1,GfxBackEndData *param_2,GfxVi
 
 _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> __cdecl
 std::_Pass_fn<<lambda_5ecc68168016b79ce6058389727e366a>,0>
-          (<lambda_5ecc68168016b79ce6058389727e366a> *param_1)
+          (<lambda_5ecc68168016b79ce6058389727e366a> *_Val)
 
 {
   float (*in_RDX) [1536];
   
-  param_1->gpuLightGridCameraDist = in_RDX;
-  return (_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>)param_1;
+  _Val->gpuLightGridCameraDist = in_RDX;
+  return (_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>)_Val;
 }
 
 
 // 14212DD20  R_GpuLightGrid_ShutdownBuffers  (gfx_d3d/r_sh_lighting.cpp:411)
 
-void __cdecl R_GpuLightGrid_ShutdownBuffers(GfxGpuLightGrid *param_1)
+void __cdecl R_GpuLightGrid_ShutdownBuffers(GfxGpuLightGrid *lg)
 
 {
   int iVar1;
@@ -665,39 +666,39 @@ void __cdecl R_GpuLightGrid_ShutdownBuffers(GfxGpuLightGrid *param_1)
   longlong lVar3;
   longlong lVar4;
   
-  if (param_1 != (GfxGpuLightGrid *)0x0) {
-    if (param_1->probeCount != 0) {
-      iVar1 = *(int *)&(param_1->probesBuffer).rwView.field_0x10;
-      if ((((iVar1 != 3) && (iVar1 != 0)) && ((param_1->probesBuffer)._padding_ != 0)) &&
-         (1 < (uint)(param_1->probesBuffer)._padding_)) {
-        R_ShutdownGfxWrappedBuffer(&param_1->probesBuffer);
+  if (lg != (GfxGpuLightGrid *)0x0) {
+    if (lg->probeCount != 0) {
+      iVar1 = *(int *)&(lg->probesBuffer).rwView.field_0x10;
+      if ((((iVar1 != 3) && (iVar1 != 0)) && ((lg->probesBuffer)._padding_ != 0)) &&
+         (1 < (uint)(lg->probesBuffer)._padding_)) {
+        R_ShutdownGfxWrappedBuffer(&lg->probesBuffer);
       }
-      if (((param_1->probePositionsBuffer).data != (void *)0x0) &&
-         (1 < (uint)(param_1->probePositionsBuffer)._padding_)) {
-        R_ShutdownGfxWrappedBuffer(&param_1->probePositionsBuffer);
+      if (((lg->probePositionsBuffer).data != (void *)0x0) &&
+         (1 < (uint)(lg->probePositionsBuffer)._padding_)) {
+        R_ShutdownGfxWrappedBuffer(&lg->probePositionsBuffer);
       }
-      if (((param_1->tetrahedronBuffer).data != (void *)0x0) &&
-         (1 < (uint)(param_1->tetrahedronBuffer)._padding_)) {
-        R_ShutdownGfxWrappedBuffer(&param_1->tetrahedronBuffer);
+      if (((lg->tetrahedronBuffer).data != (void *)0x0) &&
+         (1 < (uint)(lg->tetrahedronBuffer)._padding_)) {
+        R_ShutdownGfxWrappedBuffer(&lg->tetrahedronBuffer);
       }
-      if (((param_1->tetrahedronNeighborsBuffer).data != (void *)0x0) &&
-         (1 < (uint)(param_1->tetrahedronNeighborsBuffer)._padding_)) {
-        R_ShutdownGfxWrappedBuffer(&param_1->tetrahedronNeighborsBuffer);
+      if (((lg->tetrahedronNeighborsBuffer).data != (void *)0x0) &&
+         (1 < (uint)(lg->tetrahedronNeighborsBuffer)._padding_)) {
+        R_ShutdownGfxWrappedBuffer(&lg->tetrahedronNeighborsBuffer);
       }
-      if (((param_1->tetrahedronVisibilityBuffer).data != (void *)0x0) &&
-         (1 < (uint)(param_1->tetrahedronVisibilityBuffer)._padding_)) {
-        R_ShutdownGfxWrappedBuffer(&param_1->tetrahedronVisibilityBuffer);
+      if (((lg->tetrahedronVisibilityBuffer).data != (void *)0x0) &&
+         (1 < (uint)(lg->tetrahedronVisibilityBuffer)._padding_)) {
+        R_ShutdownGfxWrappedBuffer(&lg->tetrahedronVisibilityBuffer);
       }
-      if (((param_1->voxelStartTetrahedronBuffer).data != (void *)0x0) &&
-         (1 < (uint)(param_1->voxelStartTetrahedronBuffer)._padding_)) {
-        R_ShutdownGfxWrappedBuffer(&param_1->voxelStartTetrahedronBuffer);
+      if (((lg->voxelStartTetrahedronBuffer).data != (void *)0x0) &&
+         (1 < (uint)(lg->voxelStartTetrahedronBuffer)._padding_)) {
+        R_ShutdownGfxWrappedBuffer(&lg->voxelStartTetrahedronBuffer);
       }
     }
-    if ((param_1->zoneVoxelTrees != (GfxGpuLightGridVoxelTree *)0x0) &&
-       (lVar3 = (longlong)(int)param_1->zoneCount, 0 < lVar3)) {
+    if ((lg->zoneVoxelTrees != (GfxGpuLightGridVoxelTree *)0x0) &&
+       (lVar3 = (longlong)(int)lg->zoneCount, 0 < lVar3)) {
       lVar4 = 0;
       do {
-        pGVar2 = param_1->zoneVoxelTrees;
+        pGVar2 = lg->zoneVoxelTrees;
         if ((*(longlong *)((longlong)&(pGVar2->treeHeaderBuffer).data + lVar4) != 0) &&
            (1 < *(uint *)((longlong)&(pGVar2->treeHeaderBuffer)._padding_ + lVar4))) {
           R_ShutdownGfxWrappedBuffer
@@ -743,11 +744,11 @@ void __cdecl R_GpuLightGrid_ShutdownBuffers(GfxGpuLightGrid *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_InitWorldSHLighting(GfxWorld *param_1)
+void __cdecl R_InitWorldSHLighting(GfxWorld *world)
 
 {
   shLightingGlob.fallbackProbeDirty = true;
-  R_LGV_InitWorld(param_1);
+  R_LGV_InitWorld(world);
   return;
 }
 
@@ -772,7 +773,7 @@ void __cdecl R_InitWorldSHLighting(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ShutdownWorldSHLighting(GfxWorld *param_1)
+void __cdecl R_ShutdownWorldSHLighting(GfxWorld *world)
 
 {
   long *plVar1;
@@ -801,23 +802,23 @@ void __cdecl R_ShutdownWorldSHLighting(GfxWorld *param_1)
 // 14212E0F0  R_ToggleSHLightingFrame  (gfx_d3d/r_sh_lighting.cpp:508)
 // global shLightingGlob 151e835e0 HighGlobal uint (4)
 
-uint __cdecl R_ToggleSHLightingFrame(uint param_1)
+uint __cdecl R_ToggleSHLightingFrame(uint smpFrame)
 
 {
+  uint globalFrame;
   uint uVar1;
-  uint uVar2;
   
-  uVar2 = shLightingGlob.globalFrame + 1;
-  shLightingGlob.globalFrame = uVar2;
-  if (uVar2 == 0xffffffff) {
+  uVar1 = shLightingGlob.globalFrame + 1;
+  shLightingGlob.globalFrame = uVar1;
+  if (uVar1 == 0xffffffff) {
     shLightingGlob.globalFrame = 0;
   }
   shLightingGlob.gfxFrame = 1 - shLightingGlob.gfxFrame;
-  uVar1 = 0;
-  if (uVar2 != 0xffffffff) {
-    uVar1 = uVar2;
+  globalFrame = 0;
+  if (uVar1 != 0xffffffff) {
+    globalFrame = uVar1;
   }
-  R_LGV_ToggleSmpFrame(uVar1,param_1);
+  R_LGV_ToggleSmpFrame(globalFrame,smpFrame);
   return shLightingGlob.gfxFrame;
 }
 
@@ -829,42 +830,42 @@ uint __cdecl R_ToggleSHLightingFrame(uint param_1)
 void __cdecl R_GpuLightGrid_Init(void)
 
 {
-  uint uVar1;
-  GfxWrappedBuffer *pGVar2;
+  uint elemSize;
+  GfxWrappedBuffer *pGVar1;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   
-  lVar4 = 2;
-  pGVar2 = &shLightingGlob.gfxBuffers[0].prevFrameLightGridIndices;
   lVar3 = 2;
+  pGVar1 = &shLightingGlob.gfxBuffers[0].prevFrameLightGridIndices;
+  lVar2 = 2;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar2 + -1,GfxWrappedBuffer_Structured,0x70,0x14,GFX_DATA_FORMAT_R32_UINT,4,
+              (pGVar1 + -1,GfxWrappedBuffer_Structured,0x70,0x14,GFX_DATA_FORMAT_R32_UINT,4,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"Light grid parameters");
-    uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
+    elemSize = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
     R_CreateGfxWrappedBuffer
-              (pGVar2,GfxWrappedBuffer_Data,uVar1,0x14,GFX_DATA_FORMAT_R32_UINT,4,
+              (pGVar1,GfxWrappedBuffer_Data,elemSize,0x14,GFX_DATA_FORMAT_R32_UINT,4,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "Light grid indices in the prev frame");
-    pGVar2 = pGVar2 + 3;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    pGVar1 = pGVar1 + 3;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   R_GpuLightGrid_CreateDebugGeometry();
-  pGVar2 = &shLightingGlob.gfxBuffers[0].debugDataBuffer;
+  pGVar1 = &shLightingGlob.gfxBuffers[0].debugDataBuffer;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar2,GfxWrappedBuffer_Structured,0x30,1,GFX_DATA_FORMAT_R32_UINT,10,
+              (pGVar1,GfxWrappedBuffer_Structured,0x30,1,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"debug");
-    pGVar2 = pGVar2 + 3;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    pGVar1 = pGVar1 + 3;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
 
 // 14212B8D0  R_GetLightGridMemory  (gfx_d3d/r_sh_lighting.cpp:569)
 
-int __cdecl R_GetLightGridMemory(GfxGpuLightGrid *param_1)
+int __cdecl R_GetLightGridMemory(GfxGpuLightGrid *gpuLightGrid)
 
 {
   GfxGpuLightGridVoxelTree *pGVar1;
@@ -876,13 +877,13 @@ int __cdecl R_GetLightGridMemory(GfxGpuLightGrid *param_1)
   longlong lVar7;
   longlong lVar8;
   
-  pGVar1 = param_1->zoneVoxelTrees;
-  iVar6 = ((param_1->tetrahedronCount + param_1->tetrahedronCountVisible * 2) * 8 +
-           param_1->probeCount * 0xb + param_1->voxelStartTetrahedronCount) * 4;
+  pGVar1 = gpuLightGrid->zoneVoxelTrees;
+  iVar6 = ((gpuLightGrid->tetrahedronCount + gpuLightGrid->tetrahedronCountVisible * 2) * 8 +
+           gpuLightGrid->probeCount * 0xb + gpuLightGrid->voxelStartTetrahedronCount) * 4;
   if (pGVar1 != (GfxGpuLightGridVoxelTree *)0x0) {
     iVar2 = 0;
     lVar8 = 0;
-    lVar3 = (longlong)(int)param_1->zoneCount;
+    lVar3 = (longlong)(int)gpuLightGrid->zoneCount;
     iVar4 = 0;
     if (1 < lVar3) {
       lVar7 = (lVar3 - 2U >> 1) + 1;
@@ -925,7 +926,7 @@ int __cdecl R_GetLightGridMemory(GfxGpuLightGrid *param_1)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *param_2)
+void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   float fVar1;
@@ -943,19 +944,19 @@ void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *para
   int iVar13;
   uint uVar14;
   GfxGpuLightGrid **ppGVar15;
-  long64 lVar16;
-  int iVar17;
-  int *piVar18;
-  int iVar19;
+  long64 _Ideal;
+  int iVar16;
+  int *piVar17;
+  int iVar18;
+  longlong lVar19;
   longlong lVar20;
-  longlong lVar21;
-  SHLightingFrameData *pSVar22;
+  SHLightingFrameData *pSVar21;
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
-  float fVar28;
+  float fVar27;
   undefined1 auStackY_3588 [32];
   <lambda_5ecc68168016b79ce6058389727e366a> local_3518;
   longlong local_3508;
@@ -968,20 +969,20 @@ void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *para
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_3588;
-  uVar4 = param_1->shLightingIndex;
+  uVar4 = data->shLightingIndex;
   uVar14 = 0;
   local_3508 = (ulonglong)uVar4 * 0xf8;
-  iVar19 = 0;
-  pSVar22 = shLightingGlob.frameData + uVar4;
-  lVar11 = (longlong)(int)(param_1->transientDrawContext).zoneCount;
-  local_3518.gpuLightGridCameraDist = (float (*) [1536])pSVar22;
-  local_3518.gpuLightGridCenterCameraDist = (float (*) [1536])param_2;
+  iVar18 = 0;
+  pSVar21 = shLightingGlob.frameData + uVar4;
+  lVar11 = (longlong)(int)(data->transientDrawContext).zoneCount;
+  local_3518.gpuLightGridCameraDist = (float (*) [1536])pSVar21;
+  local_3518.gpuLightGridCenterCameraDist = (float (*) [1536])viewInfo;
   if (0 < lVar11) {
-    uVar5 = (param_2->input).voxelTreeZoneIndex;
+    uVar5 = (viewInfo->input).voxelTreeZoneIndex;
+    lVar19 = 0;
+    fVar27 = 0.5;
     lVar20 = 0;
-    fVar28 = 0.5;
-    lVar21 = 0;
-    ppGVar15 = (param_1->transientDrawContext).gpuLightGrid;
+    ppGVar15 = (data->transientDrawContext).gpuLightGrid;
     do {
       pGVar6 = *ppGVar15;
       if ((pGVar6 != (GfxGpuLightGrid *)0x0) && (pGVar6->probeCount != 0)) {
@@ -991,15 +992,15 @@ void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *para
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((param_1->transientVisibility).array[uVar14 >> 5] &
-            0x80000000U >> ((byte)uVar14 & 0x1f)) != 0) {
-          if (lVar20 < 0x100) {
-            local_34c8[lVar20] = uVar14;
+        if (((data->transientVisibility).array[uVar14 >> 5] & 0x80000000U >> ((byte)uVar14 & 0x1f))
+            != 0) {
+          if (lVar19 < 0x100) {
+            local_34c8[lVar19] = uVar14;
             if (pGVar6->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) {
-              iVar19 = iVar19 + 1;
-              local_30c8[lVar21] = 0.0;
-              lVar20 = lVar20 + 1;
-              local_18c8[lVar21] = 0.0;
+              iVar18 = iVar18 + 1;
+              local_30c8[lVar20] = 0.0;
+              lVar19 = lVar19 + 1;
+              local_18c8[lVar20] = 0.0;
             }
             else {
               pGVar7 = pGVar6->zoneVoxelTrees[(int)uVar5].treeHeader;
@@ -1021,51 +1022,51 @@ void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *para
                                    ,0x6f,ASSERT_TYPE_ASSERT,"( mins.z ) <= ( maxs.z )",
                                    "%s <= %s\n\t%g, %g");
               }
-              fVar8 = ((pGVar7->boundMax).v[0] + (pGVar7->boundMin).v[0]) * fVar28;
-              fVar9 = ((pGVar7->boundMax).v[1] + (pGVar7->boundMin).v[1]) * fVar28;
+              fVar8 = ((pGVar7->boundMax).v[0] + (pGVar7->boundMin).v[0]) * fVar27;
+              fVar9 = ((pGVar7->boundMax).v[1] + (pGVar7->boundMin).v[1]) * fVar27;
               fVar1 = *(float *)((longlong)*local_3518.gpuLightGridCenterCameraDist + 0x100);
               fVar2 = *(float *)((longlong)*local_3518.gpuLightGridCenterCameraDist + 0x104);
               fVar3 = *(float *)((longlong)*local_3518.gpuLightGridCenterCameraDist + 0x108);
-              fVar10 = ((pGVar7->boundMax).v[2] + (pGVar7->boundMin).v[2]) * fVar28;
-              iVar19 = iVar19 + 1;
-              auVar24._4_8_ = local_34e8._4_8_;
-              auVar24._0_4_ = fVar1;
-              auVar24._12_4_ = 0;
-              auVar23 = vinsertps_avx(auVar24,ZEXT416((uint)fVar2),0x10);
-              local_34e8 = vinsertps_avx(auVar23,ZEXT416((uint)fVar3),0x20);
-              lVar20 = lVar20 + 1;
-              auVar23._4_8_ = local_34d8._4_8_;
-              auVar23._0_4_ = fVar8;
+              fVar10 = ((pGVar7->boundMax).v[2] + (pGVar7->boundMin).v[2]) * fVar27;
+              iVar18 = iVar18 + 1;
+              auVar23._4_8_ = local_34e8._4_8_;
+              auVar23._0_4_ = fVar1;
               auVar23._12_4_ = 0;
-              auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar9),0x10);
-              local_34d8 = vinsertps_avx(auVar23,ZEXT416((uint)fVar10),0x20);
-              auVar23 = vsubps_avx(local_34e8,local_34d8);
-              auVar25._0_4_ = ~g_negativeZero.v._0_4_ & auVar23._0_4_;
-              auVar25._4_4_ = ~g_negativeZero.v._4_4_ & auVar23._4_4_;
-              auVar25._8_4_ = ~g_negativeZero.v._8_4_ & auVar23._8_4_;
-              auVar25._12_4_ = ~g_negativeZero.v._12_4_ & auVar23._12_4_;
-              auVar27._4_8_ = local_34f8._4_8_;
-              auVar27._0_4_ = ((pGVar7->boundMax).v[0] - (pGVar7->boundMin).v[0]) * fVar28;
-              auVar27._12_4_ = 0;
-              auVar23 = vinsertps_avx(auVar27,ZEXT416((uint)(((pGVar7->boundMax).v[1] -
-                                                             (pGVar7->boundMin).v[1]) * fVar28)),
+              auVar22 = vinsertps_avx(auVar23,ZEXT416((uint)fVar2),0x10);
+              local_34e8 = vinsertps_avx(auVar22,ZEXT416((uint)fVar3),0x20);
+              lVar19 = lVar19 + 1;
+              auVar22._4_8_ = local_34d8._4_8_;
+              auVar22._0_4_ = fVar8;
+              auVar22._12_4_ = 0;
+              auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar9),0x10);
+              local_34d8 = vinsertps_avx(auVar22,ZEXT416((uint)fVar10),0x20);
+              auVar22 = vsubps_avx(local_34e8,local_34d8);
+              auVar24._0_4_ = ~g_negativeZero.v._0_4_ & auVar22._0_4_;
+              auVar24._4_4_ = ~g_negativeZero.v._4_4_ & auVar22._4_4_;
+              auVar24._8_4_ = ~g_negativeZero.v._8_4_ & auVar22._8_4_;
+              auVar24._12_4_ = ~g_negativeZero.v._12_4_ & auVar22._12_4_;
+              auVar26._4_8_ = local_34f8._4_8_;
+              auVar26._0_4_ = ((pGVar7->boundMax).v[0] - (pGVar7->boundMin).v[0]) * fVar27;
+              auVar26._12_4_ = 0;
+              auVar22 = vinsertps_avx(auVar26,ZEXT416((uint)(((pGVar7->boundMax).v[1] -
+                                                             (pGVar7->boundMin).v[1]) * fVar27)),
                                       0x10);
-              local_34f8 = vinsertps_avx(auVar23,ZEXT416((uint)(((pGVar7->boundMax).v[2] -
-                                                                (pGVar7->boundMin).v[2]) * fVar28)),
+              local_34f8 = vinsertps_avx(auVar22,ZEXT416((uint)(((pGVar7->boundMax).v[2] -
+                                                                (pGVar7->boundMin).v[2]) * fVar27)),
                                          0x20);
-              auVar23 = vsubps_avx(auVar25,local_34f8);
-              auVar23 = vmaxps_avx(auVar23,ZEXT816(0) << 0x20);
-              auVar26._0_4_ = auVar23._0_4_ * auVar23._0_4_;
-              auVar26._4_4_ = auVar23._4_4_ * auVar23._4_4_;
-              auVar26._8_4_ = auVar23._8_4_ * auVar23._8_4_;
-              auVar26._12_4_ = auVar23._12_4_ * auVar23._12_4_;
-              auVar23 = vhaddps_avx(auVar26,auVar26);
-              auVar23 = vhaddps_avx(auVar23,auVar23);
+              auVar22 = vsubps_avx(auVar24,local_34f8);
+              auVar22 = vmaxps_avx(auVar22,ZEXT816(0) << 0x20);
+              auVar25._0_4_ = auVar22._0_4_ * auVar22._0_4_;
+              auVar25._4_4_ = auVar22._4_4_ * auVar22._4_4_;
+              auVar25._8_4_ = auVar22._8_4_ * auVar22._8_4_;
+              auVar25._12_4_ = auVar22._12_4_ * auVar22._12_4_;
+              auVar22 = vhaddps_avx(auVar25,auVar25);
+              auVar22 = vhaddps_avx(auVar22,auVar22);
               fVar2 = fVar2 - fVar9;
               fVar1 = fVar1 - fVar8;
-              local_30c8[lVar21] = SQRT(auVar23._0_4_);
+              local_30c8[lVar20] = SQRT(auVar22._0_4_);
               fVar3 = fVar3 - fVar10;
-              local_18c8[lVar21] = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
+              local_18c8[lVar20] = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
             }
           }
           else {
@@ -1073,65 +1074,65 @@ void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *para
           }
         }
       }
-      pSVar22 = (SHLightingFrameData *)local_3518.gpuLightGridCameraDist;
+      pSVar21 = (SHLightingFrameData *)local_3518.gpuLightGridCameraDist;
       ppGVar15 = ppGVar15 + 1;
       uVar14 = uVar14 + 1;
-      lVar21 = lVar21 + 1;
-    } while (lVar21 < lVar11);
-    if (0x14 < iVar19) {
+      lVar20 = lVar20 + 1;
+    } while (lVar20 < lVar11);
+    if (0x14 < iVar18) {
       R_WarnOncePerFrame(R_WARN_TOO_MANY_ACTIVE_GPU_LIGHTGRIDS);
     }
   }
-  lVar16 = (long64)iVar19;
+  _Ideal = (long64)iVar18;
   local_34f8._8_8_ = local_18c8;
   local_34f8._0_8_ = local_30c8;
   _Var12 = std::_Pass_fn<<lambda_5ecc68168016b79ce6058389727e366a>,0>(&local_3518);
   std::_Sort_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-            ((int *)local_34c8,(int *)(local_34c8 + lVar16),lVar16,
+            ((int *)local_34c8,(int *)(local_34c8 + _Ideal),_Ideal,
              (<lambda_5ecc68168016b79ce6058389727e366a> *)(_Var12._Fn)->gpuLightGridCameraDist);
-  if (0x14 < iVar19) {
-    iVar19 = 0x14;
+  if (0x14 < iVar18) {
+    iVar18 = 0x14;
   }
-  if (0 < iVar19) {
+  if (0 < iVar18) {
     lVar11 = 0;
     do {
-      pGVar6 = (param_1->transientDrawContext).gpuLightGrid[(int)local_34c8[lVar11]];
+      pGVar6 = (data->transientDrawContext).gpuLightGrid[(int)local_34c8[lVar11]];
       if ((pGVar6 == (GfxGpuLightGrid *)0x0) || (pGVar6->probeCount == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sh_lighting.cpp",0x2ad,
                            ASSERT_TYPE_ASSERT,"(gpuLightGrid && ( gpuLightGrid->probeCount > 0 ))",
                            "%s");
       }
-      pSVar22->activeLightGrids[lVar11] = pGVar6;
+      pSVar21->activeLightGrids[lVar11] = pGVar6;
       lVar11 = lVar11 + 1;
-    } while (lVar11 < iVar19);
+    } while (lVar11 < iVar18);
   }
-  iVar17 = 0;
-  *(int *)((longlong)shLightingGlob.frameData[0].prevFrameLightGridIndex + local_3508 + -4) = iVar19
+  iVar16 = 0;
+  *(int *)((longlong)shLightingGlob.frameData[0].prevFrameLightGridIndex + local_3508 + -4) = iVar18
   ;
   lVar11 = (longlong)(int)shLightingGlob.frameData[1 - uVar4].numActiveLightGrids;
-  if (0 < iVar19) {
-    piVar18 = (int *)((longlong)shLightingGlob.frameData[0].prevFrameLightGridIndex + local_3508);
+  if (0 < iVar18) {
+    piVar17 = (int *)((longlong)shLightingGlob.frameData[0].prevFrameLightGridIndex + local_3508);
     do {
       iVar13 = 0;
-      lVar20 = 0;
-      iVar19 = -1;
+      lVar19 = 0;
+      iVar18 = -1;
       if (0 < lVar11) {
         do {
-          iVar19 = iVar13;
-          if (pSVar22->activeLightGrids[0] ==
-              *(GfxGpuLightGrid **)((ulonglong)(1 - uVar4) * 0xf8 + 0x151e83628 + lVar20 * 8))
+          iVar18 = iVar13;
+          if (pSVar21->activeLightGrids[0] ==
+              *(GfxGpuLightGrid **)((ulonglong)(1 - uVar4) * 0xf8 + 0x151e83628 + lVar19 * 8))
           break;
           iVar13 = iVar13 + 1;
-          lVar20 = lVar20 + 1;
-          iVar19 = -1;
-        } while (lVar20 < lVar11);
+          lVar19 = lVar19 + 1;
+          iVar18 = -1;
+        } while (lVar19 < lVar11);
       }
-      *piVar18 = iVar19;
-      iVar17 = iVar17 + 1;
-      piVar18 = piVar18 + 1;
-      pSVar22 = (SHLightingFrameData *)(pSVar22->activeLightGrids + 1);
-    } while (iVar17 < *(int *)((longlong)shLightingGlob.frameData[0].prevFrameLightGridIndex +
+      *piVar17 = iVar18;
+      iVar16 = iVar16 + 1;
+      piVar17 = piVar17 + 1;
+      pSVar21 = (SHLightingFrameData *)(pSVar21->activeLightGrids + 1);
+    } while (iVar16 < *(int *)((longlong)shLightingGlob.frameData[0].prevFrameLightGridIndex +
                               local_3508 + -4));
   }
   return;
@@ -1155,7 +1156,7 @@ void __cdecl R_GpuLightGrid_SetupFrame(GfxBackEndData *param_1,GfxViewInfo *para
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-RB_GpuLightGrid_Update(GfxCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_GpuLightGrid_Update(GfxCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   longlong lVar1;
@@ -1168,7 +1169,7 @@ RB_GpuLightGrid_Update(GfxCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndDa
   longlong lVar8;
   undefined8 *puVar9;
   
-  lVar7 = (longlong)(int)param_3->shLightingIndex;
+  lVar7 = (longlong)(int)data->shLightingIndex;
   puVar9 = shLightingGlob.gfxBuffers[lVar7].lightGrids.data;
   lVar1 = lVar7 * 0xf8 + 0x151e83628;
   uVar6 = shLightingGlob.frameData[lVar7].numActiveLightGrids;
@@ -1396,26 +1397,26 @@ void __cdecl R_GpuLightGrid_CreateDebugGeometry(void)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxVertexStream": Some values do not have unique names */
 
-void __cdecl R_GpuLightGrid_DrawDebugSpheres(GfxCmdBufContext *param_1,uint param_2)
+void __cdecl R_GpuLightGrid_DrawDebugSpheres(GfxCmdBufContext *context,uint numSpheresToRender)
 
 {
-  GfxCmdBufState *pGVar1;
+  GfxCmdBufState *state;
   undefined1 auStackY_78 [32];
   GfxDrawPrimArgs local_28;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  pGVar1 = param_1->state;
-  R_SetIndicesWithType(pGVar1,shLightingGlob.debugLightProbeIndices,DXGI_FORMAT_R16_UINT);
-  R_SetStreamSource(pGVar1,R_BASE_VERTEX_STREAM,shLightingGlob.debugLightProbeVerts,0,
+  state = context->state;
+  R_SetIndicesWithType(state,shLightingGlob.debugLightProbeIndices,DXGI_FORMAT_R16_UINT);
+  R_SetStreamSource(state,R_BASE_VERTEX_STREAM,shLightingGlob.debugLightProbeVerts,0,
                     shLightingGlob.debugLightProbeVertsStride);
-  R_FlushStreamSources(pGVar1,shLightingGlob.debugLightProbeVertCount);
+  R_FlushStreamSources(state,shLightingGlob.debugLightProbeVertCount);
   R_AssignDrawPrimArgsInternal
             (&local_28,shLightingGlob.debugLightProbeVertCount,
              shLightingGlob.debugLightProbeTriCount,0,0,
-             ((param_1->source->input).data)->endSwapFrame,param_1->source->viewStatsTarget,
+             ((context->source->input).data)->endSwapFrame,context->source->viewStatsTarget,
              GFX_PRIM_STATS_DEBUG,GFX_TRI_SOURCE_STATIC);
-  R_DrawInstancedIndexedPrimitive(pGVar1,&local_28,param_2);
+  R_DrawInstancedIndexedPrimitive(state,&local_28,numSpheresToRender);
   return;
 }
 
@@ -1456,9 +1457,10 @@ void __cdecl R_GpuLightGrid_DrawDebugSpheres(GfxCmdBufContext *param_1,uint para
 
 void __cdecl
 R_GpuLightGrid_DrawDebug
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxGpuLightGrid *param_3,int param_4,
-          float param_5,GfxWrappedBuffer *param_6,GfxWrappedRWBuffer *param_7,int param_8,
-          int param_9,int param_10)
+          (GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxGpuLightGrid *gpuLightGrid,
+          int lightGridDebug,float sphereScale,GfxWrappedBuffer *lightGridSampleRequests,
+          GfxWrappedRWBuffer *probesBuffer,int numSpheresToRender,int numTriPatchesToRender,
+          int sphereIndexShift)
 
 {
   uint uVar1;
@@ -1479,38 +1481,39 @@ R_GpuLightGrid_DrawDebug
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar1 = ((param_1->source->input).data)->shLightingIndex;
-  bVar3 = R_BeginMaterial(param_1->state,rgp.gpuLightGridDebugMaterial,TECHNIQUE_DEFAULT);
+  uVar1 = ((context->source->input).data)->shLightingIndex;
+  bVar3 = R_BeginMaterial(context->state,rgp.gpuLightGridDebugMaterial,TECHNIQUE_DEFAULT);
   if (bVar3) {
-    local_a8.source = param_1->source;
-    local_a8.state = param_1->state;
+    local_a8.source = context->source;
+    local_a8.state = context->state;
     bVar3 = R_SetupPass(&local_a8);
     if (bVar3) {
       pGVar6 = &shLightingGlob.gfxBuffers[(int)uVar1].debugDataBuffer;
-      uVar1 = (param_2->input).voxelTreeZoneIndex;
+      uVar1 = (viewInfo->input).voxelTreeZoneIndex;
       puVar4 = R_BeginWrappedBufferDataWrite(pGVar6);
       pGVar7 = (GfxGpuLightGridVoxelTree *)0x0;
-      *(int *)((longlong)puVar4 + 0xc) = param_4 + -1;
-      *(int *)((longlong)puVar4 + 0x1c) = param_10;
+      *(int *)((longlong)puVar4 + 0xc) = lightGridDebug + -1;
+      *(int *)((longlong)puVar4 + 0x1c) = sphereIndexShift;
       uVar5 = 0;
-      if (param_3->zones == (GfxGpuLightGridZone *)0x0) {
+      if (gpuLightGrid->zones == (GfxGpuLightGridZone *)0x0) {
         puVar4[4] = 0;
       }
       else {
-        *(uint *)(puVar4 + 4) = param_3->zones[(int)uVar1].firstTetrahedron;
-        *(uint *)((longlong)puVar4 + 0x24) = param_3->zones[(int)uVar1].firstVoxelTetrahedronIndex;
-        uVar5 = param_3->zones[(int)uVar1].voxelTetrahedronInternalNodeShift;
+        *(uint *)(puVar4 + 4) = gpuLightGrid->zones[(int)uVar1].firstTetrahedron;
+        *(uint *)((longlong)puVar4 + 0x24) =
+             gpuLightGrid->zones[(int)uVar1].firstVoxelTetrahedronIndex;
+        uVar5 = gpuLightGrid->zones[(int)uVar1].voxelTetrahedronInternalNodeShift;
       }
       *(uint *)(puVar4 + 5) = uVar5;
       if ((r_lightGridDebugPosLocked->current).enabled == false) {
-        *(undefined4 *)(puVar4 + 2) = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x100);
+        *(undefined4 *)(puVar4 + 2) = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x100);
         *(undefined4 *)((longlong)puVar4 + 0x14) =
-             *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x104);
-        *(undefined4 *)(puVar4 + 3) = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x108);
-        *(undefined4 *)puVar4 = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x10c);
+             *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x104);
+        *(undefined4 *)(puVar4 + 3) = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x108);
+        *(undefined4 *)puVar4 = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x10c);
         *(undefined4 *)((longlong)puVar4 + 4) =
-             *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x110);
-        uVar8 = *(undefined4 *)((longlong)&param_2->field0_0x0 + 0x114);
+             *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x110);
+        uVar8 = *(undefined4 *)((longlong)&viewInfo->field0_0x0 + 0x114);
       }
       else {
         *puVar4 = 0;
@@ -1518,19 +1521,20 @@ R_GpuLightGrid_DrawDebug
       }
       *(undefined4 *)(puVar4 + 1) = uVar8;
       R_EndWrappedBufferDataWrite(pGVar6);
-      pGVar9 = param_1->source;
-      uVar1 = ((param_2->input).data)->shLightingIndex;
+      pGVar9 = context->source;
+      uVar1 = ((viewInfo->input).data)->shLightingIndex;
       if (pGVar9 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar9->input).codeBuffers[0xc] = (GfxWrappedBuffer *)&param_3->probesBuffer;
-      (pGVar9->input).codeBuffers[0xd] = &param_3->probePositionsBuffer;
-      (pGVar9->input).codeBuffers[0xe] = &param_3->tetrahedronBuffer;
+      (pGVar9->input).codeBuffers[0xc] = (GfxWrappedBuffer *)&gpuLightGrid->probesBuffer;
+      (pGVar9->input).codeBuffers[0xd] = &gpuLightGrid->probePositionsBuffer;
+      (pGVar9->input).codeBuffers[0xe] = &gpuLightGrid->tetrahedronBuffer;
       uVar5 = (pGVar9->input).voxelTreeZoneIndex;
-      if ((param_3->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) ||
-         (pGVar7 = param_3->zoneVoxelTrees + uVar5, pGVar7 == (GfxGpuLightGridVoxelTree *)0x0)) {
+      if ((gpuLightGrid->zoneVoxelTrees == (GfxGpuLightGridVoxelTree *)0x0) ||
+         (pGVar7 = gpuLightGrid->zoneVoxelTrees + uVar5, pGVar7 == (GfxGpuLightGridVoxelTree *)0x0))
+      {
         pGVar6 = deviceGlobals.voxelTreeHeaderStructuredBuffer + uVar5;
       }
       else {
@@ -1541,17 +1545,17 @@ R_GpuLightGrid_DrawDebug
       if (pGVar7 == (GfxGpuLightGridVoxelTree *)0x0) {
         pGVar6 = deviceGlobals.voxelTopDownViewNodeStructuredBuffer + uVar5;
       }
-      local_98.source = param_1->source;
-      local_98.state = param_1->state;
+      local_98.source = context->source;
+      local_98.state = context->state;
       (pGVar9->input).codeBuffers[0x11] = pGVar6;
       pGVar6 = &pGVar7->internalNodeBuffer;
       if (pGVar7 == (GfxGpuLightGridVoxelTree *)0x0) {
         pGVar6 = deviceGlobals.voxelInternalNodeStructuredBuffer + uVar5;
       }
       (pGVar9->input).codeBuffers[0x12] = pGVar6;
-      (pGVar9->input).codeBuffers[0x13] = &param_3->voxelStartTetrahedronBuffer;
-      (pGVar9->input).codeBuffers[0xf] = &param_3->tetrahedronNeighborsBuffer;
-      (pGVar9->input).codeBuffers[0x14] = &param_3->tetrahedronVisibilityBuffer;
+      (pGVar9->input).codeBuffers[0x13] = &gpuLightGrid->voxelStartTetrahedronBuffer;
+      (pGVar9->input).codeBuffers[0xf] = &gpuLightGrid->tetrahedronNeighborsBuffer;
+      (pGVar9->input).codeBuffers[0x14] = &gpuLightGrid->tetrahedronVisibilityBuffer;
       (pGVar9->input).codeBuffers[0x16] = (GfxWrappedBuffer *)0x152500e68;
       (pGVar9->input).codeBuffers[0x15] =
            (GfxWrappedBuffer *)((ulonglong)uVar1 * 0x60 + 0x151e83858);
@@ -1559,14 +1563,14 @@ R_GpuLightGrid_DrawDebug
       R_SetupPassStableArgsInternal
                 (&local_98,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sh_lighting.cpp(1029)")
       ;
-      local_88.source = param_1->source;
-      local_88.state = param_1->state;
+      local_88.source = context->source;
+      local_88.state = context->state;
       R_SetupPassPerObjectArgsInternal
                 (&local_88,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sh_lighting.cpp(1030)")
       ;
-      if (0 < param_8) {
-        pGVar9 = param_1->source;
-        pGVar2 = param_1->state;
+      if (0 < numSpheresToRender) {
+        pGVar9 = context->source;
+        pGVar2 = context->state;
         R_SetIndicesWithType(pGVar2,shLightingGlob.debugLightProbeIndices,DXGI_FORMAT_R16_UINT);
         R_SetStreamSource(pGVar2,R_BASE_VERTEX_STREAM,shLightingGlob.debugLightProbeVerts,0,
                           shLightingGlob.debugLightProbeVertsStride);
@@ -1575,11 +1579,11 @@ R_GpuLightGrid_DrawDebug
                   (&local_78,shLightingGlob.debugLightProbeVertCount,
                    shLightingGlob.debugLightProbeTriCount,0,0,((pGVar9->input).data)->endSwapFrame,
                    pGVar9->viewStatsTarget,GFX_PRIM_STATS_DEBUG,GFX_TRI_SOURCE_STATIC);
-        R_DrawInstancedIndexedPrimitive(pGVar2,&local_78,param_8);
+        R_DrawInstancedIndexedPrimitive(pGVar2,&local_78,numSpheresToRender);
       }
-      if (0 < param_9) {
-        pGVar9 = param_1->source;
-        pGVar2 = param_1->state;
+      if (0 < numTriPatchesToRender) {
+        pGVar9 = context->source;
+        pGVar2 = context->state;
         R_SetIndicesWithType(pGVar2,shLightingGlob.debugTriPatchIndices,DXGI_FORMAT_R16_UINT);
         R_SetStreamSource(pGVar2,R_BASE_VERTEX_STREAM,shLightingGlob.debugTriPatchVerts,0,
                           shLightingGlob.debugTriPatchVertsStride);
@@ -1588,7 +1592,7 @@ R_GpuLightGrid_DrawDebug
                   (&local_60,shLightingGlob.debugTriPatchVertCount,
                    shLightingGlob.debugTriPatchTriCount,0,0,((pGVar9->input).data)->endSwapFrame,
                    pGVar9->viewStatsTarget,GFX_PRIM_STATS_DEBUG,GFX_TRI_SOURCE_STATIC);
-        R_DrawInstancedIndexedPrimitive(pGVar2,&local_60,param_9);
+        R_DrawInstancedIndexedPrimitive(pGVar2,&local_60,numTriPatchesToRender);
       }
     }
   }
@@ -1655,41 +1659,41 @@ R_GpuLightGrid_GetBoundingPlane
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_GpuLightGrid_DebugDrawVolume(GfxCmdBufContext *param_1,GfxGpuLightGrid *param_2,vec4_t *param_3)
+R_GpuLightGrid_DebugDrawVolume(GfxCmdBufContext *context,GfxGpuLightGrid *lightGrid,vec4_t *color)
 
 {
   undefined8 uVar1;
   float fVar2;
-  vec4_t *pvVar3;
-  undefined4 uVar4;
-  uint uVar5;
-  int iVar6;
+  vec4_t *color_00;
+  undefined4 uVar3;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  undefined1 (*pauVar9) [16];
-  vec3_t *pvVar10;
-  float *pfVar11;
-  int *piVar12;
-  undefined4 *puVar13;
-  ulonglong uVar14;
-  vec3_t *pvVar15;
-  longlong lVar16;
-  longlong lVar17;
-  int iVar18;
-  int *piVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
+  undefined1 (*pauVar8) [16];
+  vec3_t *start;
+  float *pfVar9;
+  int *piVar10;
+  undefined4 *puVar11;
+  ulonglong uVar12;
+  vec3_t *end;
+  longlong lVar13;
+  longlong lVar14;
+  int iVar15;
+  int *piVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
+  float fVar19;
+  undefined1 auVar20 [16];
+  float fVar21;
   float fVar22;
-  undefined1 auVar23 [16];
+  float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
-  float fVar27;
+  undefined1 auVar26 [16];
+  undefined1 auVar27 [16];
   float fVar28;
-  undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
-  float fVar31;
-  uint uVar32;
+  uint uVar29;
   undefined1 auStackY_868 [32];
   uint local_838;
   uint local_834;
@@ -1721,212 +1725,211 @@ R_GpuLightGrid_DebugDrawVolume(GfxCmdBufContext *param_1,GfxGpuLightGrid *param_
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_868;
-  uVar32 = 0x80000000;
-  lVar17 = 7;
-  local_818 = param_3;
-  pauVar9 = (undefined1 (*) [16])local_1b8;
-  pfVar11 = param_2->boundingVolume[0].v + 2;
+  uVar29 = 0x80000000;
+  lVar14 = 7;
+  local_818 = color;
+  pauVar8 = (undefined1 (*) [16])local_1b8;
+  pfVar9 = lightGrid->boundingVolume[0].v + 2;
   do {
-    fVar26 = pfVar11[-2];
-    fVar27 = pfVar11[-1];
-    uVar5 = 0;
-    lVar16 = 2;
+    fVar23 = pfVar9[-2];
+    fVar24 = pfVar9[-1];
+    uVar4 = 0;
+    lVar13 = 2;
     do {
-      auVar29 = vpcmpeqd_avx(ZEXT416(uVar5),ZEXT416(1));
-      auVar29 = vblendvps_avx(ZEXT416((uint)fVar26),ZEXT416((uint)-fVar26),auVar29);
-      auVar30 = vpcmpeqd_avx(ZEXT416(uVar5),ZEXT416(1));
-      auVar30 = vblendvps_avx(ZEXT416((uint)fVar27),ZEXT416((uint)-fVar27),auVar30);
-      fVar25 = SQRT(1.0 - (auVar30._0_4_ * auVar30._0_4_ + auVar29._0_4_ * auVar29._0_4_));
-      auVar21 = vpcmpeqd_avx(ZEXT416(uVar5),ZEXT416(1));
-      auVar21 = vblendvps_avx(ZEXT416((uint)fVar25),ZEXT416((uint)-fVar25),auVar21);
-      if (uVar5 == 1) {
-        fVar25 = *pfVar11;
+      auVar26 = vpcmpeqd_avx(ZEXT416(uVar4),ZEXT416(1));
+      auVar26 = vblendvps_avx(ZEXT416((uint)fVar23),ZEXT416((uint)-fVar23),auVar26);
+      auVar27 = vpcmpeqd_avx(ZEXT416(uVar4),ZEXT416(1));
+      auVar27 = vblendvps_avx(ZEXT416((uint)fVar24),ZEXT416((uint)-fVar24),auVar27);
+      fVar22 = SQRT(1.0 - (auVar27._0_4_ * auVar27._0_4_ + auVar26._0_4_ * auVar26._0_4_));
+      auVar18 = vpcmpeqd_avx(ZEXT416(uVar4),ZEXT416(1));
+      auVar18 = vblendvps_avx(ZEXT416((uint)fVar22),ZEXT416((uint)-fVar22),auVar18);
+      if (uVar4 == 1) {
+        fVar22 = *pfVar9;
       }
       else {
-        fVar25 = -pfVar11[1];
+        fVar22 = -pfVar9[1];
       }
-      auVar29 = vinsertps_avx(auVar29,auVar30,0x10);
-      auVar29 = vinsertps_avx(auVar29,ZEXT416(auVar21._0_4_),0x20);
-      local_7f8 = vinsertps_avx(auVar29,ZEXT416((uint)fVar25),0x30);
-      *pauVar9 = local_7f8;
-      pauVar9 = pauVar9 + 1;
-      uVar5 = uVar5 + 1;
-      lVar16 = lVar16 + -1;
-    } while (lVar16 != 0);
-    pfVar11 = pfVar11 + 4;
-    lVar17 = lVar17 + -1;
-  } while (lVar17 != 0);
+      auVar26 = vinsertps_avx(auVar26,auVar27,0x10);
+      auVar26 = vinsertps_avx(auVar26,ZEXT416(auVar18._0_4_),0x20);
+      local_7f8 = vinsertps_avx(auVar26,ZEXT416((uint)fVar22),0x30);
+      *pauVar8 = local_7f8;
+      pauVar8 = pauVar8 + 1;
+      uVar4 = uVar4 + 1;
+      lVar13 = lVar13 + -1;
+    } while (lVar13 != 0);
+    pfVar9 = pfVar9 + 4;
+    lVar14 = lVar14 + -1;
+  } while (lVar14 != 0);
   local_810 = (undefined1 (*) [16])local_1b8;
   local_838 = 0;
   do {
-    auVar29 = *local_810;
-    auVar30 = vshufps_avx(auVar29,auVar29,0xff);
-    local_800 = (float)(auVar30._0_4_ ^ uVar32);
-    auVar30 = vshufps_avx(auVar29,auVar29,0x55);
-    fVar26 = auVar29._0_4_;
-    local_808 = local_800 * fVar26;
-    fVar25 = auVar30._0_4_;
-    fStack_804 = local_800 * fVar25;
-    uVar5 = 0;
+    auVar26 = *local_810;
+    auVar27 = vshufps_avx(auVar26,auVar26,0xff);
+    local_800 = (float)(auVar27._0_4_ ^ uVar29);
+    auVar27 = vshufps_avx(auVar26,auVar26,0x55);
+    fVar23 = auVar26._0_4_;
+    local_808 = local_800 * fVar23;
+    fVar22 = auVar27._0_4_;
+    fStack_804 = local_800 * fVar22;
+    uVar4 = 0;
     local_828[1] = 0;
-    auVar29 = vshufps_avx(auVar29,auVar29,0xaa);
-    fVar27 = auVar29._0_4_;
-    local_800 = local_800 * fVar27;
+    auVar26 = vshufps_avx(auVar26,auVar26,0xaa);
+    fVar24 = auVar26._0_4_;
+    local_800 = local_800 * fVar24;
     local_834 = 0;
-    pvVar15 = (vec3_t *)local_7b8;
-    piVar19 = local_828;
-    puVar13 = local_4b8;
-    piVar12 = local_828 + 1;
-    auVar29 = SUB6416(ZEXT464(0x80000000),0);
-    auVar30 = SUB6416(ZEXT464(0x3f800000),0);
-    if (0.005 <= ABS(fVar26)) {
-      fVar24 = (float)((uint)fVar26 ^ uVar32);
-      auVar23 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar25 * fVar25));
-      auVar21 = vcmpss_avx(auVar23,auVar29,2);
-      auVar21 = vblendvps_avx(auVar23,auVar30,auVar21);
-      fVar20 = 1.0 / auVar21._0_4_;
-      fVar28 = fVar20 * fVar25;
-      fVar31 = 0.0;
-    }
-    else {
-      fVar24 = (float)((uint)fVar27 ^ uVar32);
-      auVar23 = ZEXT416((uint)SQRT(fVar24 * fVar24 + fVar25 * fVar25));
-      auVar21 = vcmpss_avx(auVar23,auVar29,2);
-      auVar21 = vblendvps_avx(auVar23,auVar30,auVar21);
-      fVar20 = 1.0 / auVar21._0_4_;
-      fVar31 = fVar20 * fVar25;
+    end = (vec3_t *)local_7b8;
+    piVar16 = local_828;
+    puVar11 = local_4b8;
+    piVar10 = local_828 + 1;
+    auVar26 = SUB6416(ZEXT464(0x80000000),0);
+    auVar27 = SUB6416(ZEXT464(0x3f800000),0);
+    if (0.005 <= ABS(fVar23)) {
+      fVar21 = (float)((uint)fVar23 ^ uVar29);
+      auVar20 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar22 * fVar22));
+      auVar18 = vcmpss_avx(auVar20,auVar26,2);
+      auVar18 = vblendvps_avx(auVar20,auVar27,auVar18);
+      fVar17 = 1.0 / auVar18._0_4_;
+      fVar25 = fVar17 * fVar22;
       fVar28 = 0.0;
     }
-    pauVar9 = (undefined1 (*) [16])local_1b8;
-    fVar20 = fVar20 * fVar24;
-    fVar24 = fVar20 * fVar27 - fVar31 * fVar25;
-    fVar2 = fVar31 * fVar26 - fVar28 * fVar27;
-    fVar26 = fVar28 * fVar25 - fVar20 * fVar26;
-    auVar21 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar24 * fVar24 + fVar26 * fVar26));
-    auVar29 = vcmpss_avx(auVar21,auVar29,2);
-    auVar29 = vblendvps_avx(auVar21,auVar30,auVar29);
-    fVar22 = 1.0 / auVar29._0_4_;
-    fVar20 = fVar20 * 256000.0;
-    fVar31 = fVar31 * 256000.0;
-    fVar27 = fVar22 * fVar24 * 256000.0;
-    fVar25 = fVar22 * fVar2 * 256000.0;
-    fVar24 = fVar22 * fVar26 * 256000.0;
-    fVar2 = local_808 - fVar28 * 256000.0;
-    local_7b8._4_4_ = (fStack_804 - fVar20) - fVar25;
-    local_7b8._0_4_ = fVar2 - fVar27;
-    local_7b8._8_4_ = (local_800 - fVar31) - fVar24;
-    fVar26 = local_808 + fVar28 * 256000.0;
-    _local_7ac = CONCAT44((fStack_804 - fVar20) + fVar25,fVar2 + fVar27);
-    local_7a4 = (local_800 - fVar31) + fVar24;
-    _local_7a0 = CONCAT44(fStack_804 + fVar20 + fVar25,fVar26 + fVar27);
-    local_798 = fVar31 + local_800 + fVar24;
-    _local_794 = CONCAT44((fVar20 + fStack_804) - fVar25,fVar26 - fVar27);
-    local_78c = (fVar31 + local_800) - fVar24;
+    else {
+      fVar21 = (float)((uint)fVar24 ^ uVar29);
+      auVar20 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar22 * fVar22));
+      auVar18 = vcmpss_avx(auVar20,auVar26,2);
+      auVar18 = vblendvps_avx(auVar20,auVar27,auVar18);
+      fVar17 = 1.0 / auVar18._0_4_;
+      fVar28 = fVar17 * fVar22;
+      fVar25 = 0.0;
+    }
+    pauVar8 = (undefined1 (*) [16])local_1b8;
+    fVar17 = fVar17 * fVar21;
+    fVar21 = fVar17 * fVar24 - fVar28 * fVar22;
+    fVar2 = fVar28 * fVar23 - fVar25 * fVar24;
+    fVar23 = fVar25 * fVar22 - fVar17 * fVar23;
+    auVar18 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar21 * fVar21 + fVar23 * fVar23));
+    auVar26 = vcmpss_avx(auVar18,auVar26,2);
+    auVar26 = vblendvps_avx(auVar18,auVar27,auVar26);
+    fVar19 = 1.0 / auVar26._0_4_;
+    fVar17 = fVar17 * 256000.0;
+    fVar28 = fVar28 * 256000.0;
+    fVar24 = fVar19 * fVar21 * 256000.0;
+    fVar22 = fVar19 * fVar2 * 256000.0;
+    fVar21 = fVar19 * fVar23 * 256000.0;
+    fVar2 = local_808 - fVar25 * 256000.0;
+    local_7b8._4_4_ = (fStack_804 - fVar17) - fVar22;
+    local_7b8._0_4_ = fVar2 - fVar24;
+    local_7b8._8_4_ = (local_800 - fVar28) - fVar21;
+    fVar23 = local_808 + fVar25 * 256000.0;
+    _local_7ac = CONCAT44((fStack_804 - fVar17) + fVar22,fVar2 + fVar24);
+    local_7a4 = (local_800 - fVar28) + fVar21;
+    _local_7a0 = CONCAT44(fStack_804 + fVar17 + fVar22,fVar23 + fVar24);
+    local_798 = fVar28 + local_800 + fVar21;
+    _local_794 = CONCAT44((fVar17 + fStack_804) - fVar22,fVar23 - fVar24);
+    local_78c = (fVar28 + local_800) - fVar21;
     local_828[0] = 4;
     local_830 = 0;
-    local_820 = pauVar9;
+    local_820 = pauVar8;
     do {
-      if (*piVar19 < 3) goto LAB_14212c5c2;
+      if (*piVar16 < 3) goto LAB_14212c5c2;
       if (((local_830 ^ local_838) & 0xfffffffe) != 0) {
-        auVar29 = *pauVar9;
-        fVar26 = pvVar15->v[0];
-        auVar30 = vshufps_avx(auVar29,auVar29,0x55);
-        fVar27 = pvVar15->v[1];
-        auVar21 = vshufps_avx(auVar29,auVar29,0xaa);
-        fVar25 = pvVar15->v[2];
-        local_820 = pauVar9;
-        *piVar12 = 0;
-        iVar18 = 0;
-        iVar6 = *piVar19;
-        local_7c8 = auVar29;
-        auVar29 = local_7c8;
-        uVar8 = uVar5;
-        if (0 < iVar6) {
-          local_7c8._12_4_ = auVar29._12_4_;
-          uVar4 = local_7c8._12_4_;
-          fVar28 = (float)(local_7c8._12_4_ ^ uVar32) - 0.005;
-          lVar17 = 0;
-          fVar26 = auVar30._0_4_ * fVar27 + auVar29._0_4_ * fVar26 + auVar21._0_4_ * fVar25;
-          local_7c8 = auVar29;
+        auVar26 = *pauVar8;
+        fVar23 = end->v[0];
+        auVar27 = vshufps_avx(auVar26,auVar26,0x55);
+        fVar24 = end->v[1];
+        auVar18 = vshufps_avx(auVar26,auVar26,0xaa);
+        fVar22 = end->v[2];
+        local_820 = pauVar8;
+        *piVar10 = 0;
+        iVar15 = 0;
+        iVar5 = *piVar16;
+        local_7c8 = auVar26;
+        auVar26 = local_7c8;
+        uVar7 = uVar4;
+        if (0 < iVar5) {
+          local_7c8._12_4_ = auVar26._12_4_;
+          uVar3 = local_7c8._12_4_;
+          fVar25 = (float)(local_7c8._12_4_ ^ uVar29) - 0.005;
+          lVar14 = 0;
+          fVar23 = auVar27._0_4_ * fVar24 + auVar26._0_4_ * fVar23 + auVar18._0_4_ * fVar22;
+          local_7c8 = auVar26;
           do {
-            lVar16 = 0;
-            if (iVar18 != iVar6 + -1) {
-              lVar16 = lVar17 + 1;
+            lVar13 = 0;
+            if (iVar15 != iVar5 + -1) {
+              lVar13 = lVar14 + 1;
             }
-            fVar27 = auVar30._0_4_ * *(float *)((longlong)pvVar15 + lVar16 * 0xc + 4) +
-                     auVar29._0_4_ * pvVar15[lVar16].v[0] +
-                     auVar21._0_4_ * *(float *)((longlong)pvVar15 + lVar16 * 0xc + 8);
-            if (fVar26 < fVar28) {
-              iVar6 = *piVar12;
-              *(undefined8 *)(puVar13 + (longlong)iVar6 * 3) = *(undefined8 *)(pvVar15 + lVar17);
-              puVar13[(longlong)iVar6 * 3 + 2] =
-                   *(undefined4 *)((longlong)pvVar15 + lVar17 * 0xc + 8);
-              *piVar12 = iVar6 + 1;
+            fVar24 = auVar27._0_4_ * *(float *)((longlong)end + lVar13 * 0xc + 4) +
+                     auVar26._0_4_ * end[lVar13].v[0] +
+                     auVar18._0_4_ * *(float *)((longlong)end + lVar13 * 0xc + 8);
+            if (fVar23 < fVar25) {
+              iVar5 = *piVar10;
+              *(undefined8 *)(puVar11 + (longlong)iVar5 * 3) = *(undefined8 *)(end + lVar14);
+              puVar11[(longlong)iVar5 * 3 + 2] = *(undefined4 *)((longlong)end + lVar14 * 0xc + 8);
+              *piVar10 = iVar5 + 1;
             }
-            if (fVar26 < fVar28 != fVar27 < fVar28) {
-              iVar6 = *piVar12;
-              uVar1 = *(undefined8 *)(pvVar15 + lVar17);
-              local_7e0 = *(float *)((longlong)pvVar15 + lVar17 * 0xc + 8);
-              local_7d0 = *(float *)((longlong)pvVar15 + lVar16 * 0xc + 8);
-              auVar23._8_8_ = 0;
-              auVar23._0_8_ = *(ulonglong *)(pvVar15 + lVar16);
-              fVar25 = (-1.0 / (fVar27 - fVar26)) * ((float)uVar4 + fVar26);
-              auVar23 = vshufps_avx(auVar23,auVar23,0x55);
+            if (fVar23 < fVar25 != fVar24 < fVar25) {
+              iVar5 = *piVar10;
+              uVar1 = *(undefined8 *)(end + lVar14);
+              local_7e0 = *(float *)((longlong)end + lVar14 * 0xc + 8);
+              local_7d0 = *(float *)((longlong)end + lVar13 * 0xc + 8);
+              auVar20._8_8_ = 0;
+              auVar20._0_8_ = *(ulonglong *)(end + lVar13);
+              fVar22 = (-1.0 / (fVar24 - fVar23)) * ((float)uVar3 + fVar23);
+              auVar20 = vshufps_avx(auVar20,auVar20,0x55);
               local_7e8 = uVar1;
               uVar1 = local_7e8;
               local_7e8._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
-              fVar26 = (local_7d0 - local_7e0) * fVar25 + local_7e0;
-              auVar23 = vunpcklps_avx(ZEXT416((uint)(((float)*(ulonglong *)(pvVar15 + lVar16) -
-                                                     (float)uVar1) * fVar25 + (float)uVar1)),
-                                      ZEXT416((uint)((auVar23._0_4_ - local_7e8._4_4_) * fVar25 +
+              fVar23 = (local_7d0 - local_7e0) * fVar22 + local_7e0;
+              auVar20 = vunpcklps_avx(ZEXT416((uint)(((float)*(ulonglong *)(end + lVar13) -
+                                                     (float)uVar1) * fVar22 + (float)uVar1)),
+                                      ZEXT416((uint)((auVar20._0_4_ - local_7e8._4_4_) * fVar22 +
                                                     local_7e8._4_4_)));
-              local_7f8._8_4_ = fVar26;
-              *(longlong *)(puVar13 + (longlong)iVar6 * 3) = auVar23._0_8_;
-              puVar13[(longlong)iVar6 * 3 + 2] = fVar26;
+              local_7f8._8_4_ = fVar23;
+              *(longlong *)(puVar11 + (longlong)iVar5 * 3) = auVar20._0_8_;
+              puVar11[(longlong)iVar5 * 3 + 2] = fVar23;
               local_7e8 = uVar1;
-              *piVar12 = iVar6 + 1;
+              *piVar10 = iVar5 + 1;
             }
-            iVar6 = *piVar19;
-            iVar18 = iVar18 + 1;
-            lVar17 = lVar17 + 1;
-            fVar26 = fVar27;
-          } while (iVar18 < iVar6);
-          uVar32 = 0x80000000;
-          pauVar9 = local_820;
-          uVar8 = local_834;
+            iVar5 = *piVar16;
+            iVar15 = iVar15 + 1;
+            lVar14 = lVar14 + 1;
+            fVar23 = fVar24;
+          } while (iVar15 < iVar5);
+          uVar29 = 0x80000000;
+          pauVar8 = local_820;
+          uVar7 = local_834;
         }
-        uVar5 = uVar8 + 1;
-        uVar7 = uVar5 & 0x80000001;
+        uVar4 = uVar7 + 1;
+        uVar6 = uVar4 & 0x80000001;
+        if ((int)uVar6 < 0) {
+          uVar6 = (uVar6 - 1 | 0xfffffffe) + 1;
+        }
+        piVar16 = local_828 + (int)uVar6;
+        end = (vec3_t *)(local_7b8 + (longlong)(int)uVar6 * 0x300);
+        uVar7 = uVar7 + 2 & 0x80000001;
         if ((int)uVar7 < 0) {
           uVar7 = (uVar7 - 1 | 0xfffffffe) + 1;
         }
-        piVar19 = local_828 + (int)uVar7;
-        pvVar15 = (vec3_t *)(local_7b8 + (longlong)(int)uVar7 * 0x300);
-        uVar8 = uVar8 + 2 & 0x80000001;
-        if ((int)uVar8 < 0) {
-          uVar8 = (uVar8 - 1 | 0xfffffffe) + 1;
-        }
-        piVar12 = local_828 + (int)uVar8;
-        puVar13 = (undefined4 *)(local_7b8 + (longlong)(int)uVar8 * 0x300);
-        local_834 = uVar5;
+        piVar10 = local_828 + (int)uVar7;
+        puVar11 = (undefined4 *)(local_7b8 + (longlong)(int)uVar7 * 0x300);
+        local_834 = uVar4;
       }
-      pvVar3 = local_818;
+      color_00 = local_818;
       local_830 = local_830 + 1;
-      pauVar9 = pauVar9 + 1;
-      local_820 = pauVar9;
+      pauVar8 = pauVar8 + 1;
+      local_820 = pauVar8;
     } while ((int)local_830 < 0xe);
-    if (2 < *piVar19) {
-      uVar5 = *piVar19 - 1;
-      if (0 < (int)uVar5) {
-        uVar14 = (ulonglong)uVar5;
-        pvVar10 = pvVar15;
+    if (2 < *piVar16) {
+      uVar4 = *piVar16 - 1;
+      if (0 < (int)uVar4) {
+        uVar12 = (ulonglong)uVar4;
+        start = end;
         do {
-          CG_DebugLine(pvVar10,pvVar10 + 1,pvVar3,1,0);
-          uVar14 = uVar14 - 1;
-          pvVar10 = pvVar10 + 1;
-        } while (uVar14 != 0);
+          CG_DebugLine(start,start + 1,color_00,1,0);
+          uVar12 = uVar12 - 1;
+          start = start + 1;
+        } while (uVar12 != 0);
       }
-      CG_DebugLine(pvVar15 + (int)uVar5,pvVar15,local_818,1,0);
+      CG_DebugLine(end + (int)uVar4,end,local_818,1,0);
     }
 LAB_14212c5c2:
     local_838 = local_838 + 1;
@@ -1967,7 +1970,7 @@ bool __cdecl R_GpuLightGrid_DebugDrawEnabled(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -1980,15 +1983,15 @@ void __cdecl R_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewIn
   GfxCmdBufContext local_38;
   
   if ((r_lightGridDrawDebugVolumes->current).enabled != false) {
-    uVar1 = R_VOL_GetActiveLightGridsMask((param_2->input).data);
-    uVar6 = (ulonglong)((param_2->input).data)->shLightingIndex;
+    uVar1 = R_VOL_GetActiveLightGridsMask((viewInfo->input).data);
+    uVar6 = (ulonglong)((viewInfo->input).data)->shLightingIndex;
     lVar4 = (longlong)(int)shLightingGlob.frameData[uVar6].numActiveLightGrids;
     if (0 < lVar4) {
       uVar3 = 1;
       lVar5 = 0;
       do {
-        local_38.source = param_1->source;
-        local_38.state = param_1->state;
+        local_38.source = context->source;
+        local_38.state = context->state;
         pvVar2 = &colorRed;
         if ((uVar1 & uVar3) == 0) {
           pvVar2 = &colorYellow;
@@ -2029,7 +2032,7 @@ void __cdecl R_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewIn
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
   R_RT_DepthHandle *pRVar1;
@@ -2042,11 +2045,11 @@ void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewI
   GfxCmdBufContext *pGVar8;
   ulonglong uVar9;
   uint uVar10;
-  GfxCmdBufState *pGVar11;
+  GfxCmdBufState *out;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
-  GfxCmdBufSourceState *pGVar14;
-  GfxCmdBufState *pGVar15;
+  GfxCmdBufSourceState *pGVar13;
+  GfxCmdBufState *pGVar14;
   undefined1 auStackY_2b8 [32];
   undefined1 local_288 [16];
   char *pcStack_278;
@@ -2094,57 +2097,57 @@ void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewI
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2b8;
   if ((r_lightGridDrawDebugVolumes->current).enabled != false) {
-    pGVar14 = param_1->source;
-    pGVar11 = param_1->state;
-    local_268 = pGVar11;
-    local_260 = pGVar14;
-    R_InitCmdBufSourceState(pGVar14,&param_2->input);
-    if ((pGVar14->input).cmdBufWorker) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar11->field_0x550);
-      R_InitCmdBufState(pGVar11);
+    pGVar13 = context->source;
+    out = context->state;
+    local_268 = out;
+    local_260 = pGVar13;
+    R_InitCmdBufSourceState(pGVar13,&viewInfo->input);
+    if ((pGVar13->input).cmdBufWorker) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
+      R_InitCmdBufState(out);
     }
     else {
       R_LockGfxImmediateContext();
       pGVar8 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_288);
-      if (pGVar11 != pGVar8->state) {
-        GfxCmdBufState::Copy(pGVar11,pGVar8->state);
+      if (out != pGVar8->state) {
+        GfxCmdBufState::Copy(out,pGVar8->state);
       }
     }
-    memset(pGVar11->perPrimConstantState,0xff,0x140);
-    memset(pGVar11->perObjectConstantState,0xff,0x80);
-    memset(pGVar11->stableConstantState,0xff,0x118);
-    *(GfxBackEndData **)&pGVar11->field_0x9c8 = (pGVar14->input).data;
-    R_BeginViewInternal(pGVar14,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_SetViewportStruct(pGVar14,&param_2->sceneViewport);
-    local_288._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    local_288._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_278 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_270 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    memset(out->perPrimConstantState,0xff,0x140);
+    memset(out->perObjectConstantState,0xff,0x80);
+    memset(out->stableConstantState,0xff,0x118);
+    *(GfxBackEndData **)&out->field_0x9c8 = (pGVar13->input).data;
+    R_BeginViewInternal(pGVar13,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_SetViewportStruct(pGVar13,&viewInfo->sceneViewport);
+    local_288._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    local_288._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_278 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_270 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
     pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_288);
     uVar2 = (pRVar6->m_image).m_base.height;
     pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_288);
     R_SetRenderTargetSize
-              (param_1->source,(uint)(pRVar6->m_image).m_base.width,(uint)uVar2,
+              (context->source,(uint)(pRVar6->m_image).m_base.width,(uint)uVar2,
                GFX_USE_VIEWPORT_FOR_VIEW);
-    pRVar1 = &(param_2->sceneRtInput).m_mainSceneDepthRt;
+    pRVar1 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt;
     local_288._0_8_ = *(undefined8 *)pRVar1;
     local_238 = *(GfxCmdBufSourceState **)pRVar1;
-    puVar3 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+    puVar3 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
     local_288._8_8_ = *(undefined8 *)puVar3;
     pGStack_230 = *(GfxCmdBufState **)puVar3;
-    puVar4 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+    puVar4 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
     pcStack_278 = *(char **)puVar4;
     pcStack_228 = *(char **)puVar4;
-    puVar4 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+    puVar4 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
     pcStack_270 = *(char **)puVar4;
     pcStack_220 = *(char **)puVar4;
-    local_258._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    local_258._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_248 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_240 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pGVar14 = param_1->source;
-    pGVar15 = param_1->state;
+    local_258._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    local_258._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_248 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_240 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    pGVar13 = context->source;
+    pGVar14 = context->state;
     local_218 = (GfxCmdBufSourceState *)local_258._0_8_;
     pGStack_210 = (GfxCmdBufState *)local_258._8_8_;
     pcStack_208 = pcStack_248;
@@ -2214,21 +2217,21 @@ void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewI
     RStack_80._8_8_ = RStack_150._8_8_;
     RStack_80._16_8_ = RStack_150._16_8_;
     RStack_80._24_8_ = RStack_150._24_8_;
-    local_258._0_8_ = pGVar14;
-    local_258._8_8_ = pGVar15;
+    local_258._0_8_ = pGVar13;
+    local_258._8_8_ = pGVar14;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)&local_258._s_1,(R_RT_Group *)local_128,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sh_lighting.cpp(1249)");
     if ((r_lightGridDrawDebugVolumes->current).enabled != false) {
-      uVar5 = R_VOL_GetActiveLightGridsMask((param_2->input).data);
-      uVar9 = (ulonglong)((param_2->input).data)->shLightingIndex;
-      lVar13 = (longlong)(int)shLightingGlob.frameData[uVar9].numActiveLightGrids;
-      if (0 < lVar13) {
-        lVar12 = 0;
+      uVar5 = R_VOL_GetActiveLightGridsMask((viewInfo->input).data);
+      uVar9 = (ulonglong)((viewInfo->input).data)->shLightingIndex;
+      lVar12 = (longlong)(int)shLightingGlob.frameData[uVar9].numActiveLightGrids;
+      if (0 < lVar12) {
+        lVar11 = 0;
         uVar10 = 1;
         do {
-          local_288._0_8_ = param_1->source;
-          local_288._8_8_ = param_1->state;
+          local_288._0_8_ = context->source;
+          local_288._8_8_ = context->state;
           pvVar7 = &colorRed;
           if ((uVar5 & uVar10) == 0) {
             pvVar7 = &colorYellow;
@@ -2237,22 +2240,22 @@ void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewI
           local_258._8_8_ = *(undefined8 *)((longlong)pvVar7 + 8);
           R_GpuLightGrid_DebugDrawVolume
                     ((GfxCmdBufContext *)local_288,
-                     *(GfxGpuLightGrid **)(uVar9 * 0xf8 + 0x151e83628 + lVar12 * 8),&local_258);
+                     *(GfxGpuLightGrid **)(uVar9 * 0xf8 + 0x151e83628 + lVar11 * 8),&local_258);
           uVar10 = uVar10 << 1 | (uint)((int)uVar10 < 0);
-          lVar12 = lVar12 + 1;
-          pGVar11 = local_268;
-        } while (lVar12 < lVar13);
+          lVar11 = lVar11 + 1;
+          out = local_268;
+        } while (lVar11 < lVar12);
       }
     }
-    R_ResetRenderTargets(pGVar11);
+    R_ResetRenderTargets(out);
     if ((local_260->input).cmdBufWorker) {
-      R_ShutdownCmdBufState(pGVar11);
-      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar11->field_0x550);
+      R_ShutdownCmdBufState(out);
+      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
     }
     else {
       pGVar8 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_288);
-      if (pGVar11 != pGVar8->state) {
-        GfxCmdBufState::Copy(pGVar8->state,pGVar11);
+      if (out != pGVar8->state) {
+        GfxCmdBufState::Copy(pGVar8->state,out);
         R_FlushImmediateContext();
       }
       R_UnlockGfxImmediateContext();
@@ -2264,7 +2267,7 @@ void __cdecl RB_GpuLightGrid_DebugDrawVolumes(GfxCmdBufContext *param_1,GfxViewI
 
 // 14212A7A0  Bounds_IntersectGpuLightGrid  (gfx_d3d/r_sh_lighting.cpp:1264)
 
-bool __cdecl Bounds_IntersectGpuLightGrid(Bounds *param_1,GfxGpuLightGrid *param_2)
+bool __cdecl Bounds_IntersectGpuLightGrid(Bounds *bounds,GfxGpuLightGrid *lightGrid)
 
 {
   vec4_t_s_1 vVar1;
@@ -2278,17 +2281,17 @@ bool __cdecl Bounds_IntersectGpuLightGrid(Bounds *param_1,GfxGpuLightGrid *param
   float fStack_9c;
   
   lVar4 = 0;
-  pvVar5 = (vec4_t_s_1 *)param_2->boundingVolume;
+  pvVar5 = (vec4_t_s_1 *)lightGrid->boundingVolume;
   while( true ) {
     vVar1 = *pvVar5;
     auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0x55);
     fVar7 = auVar3._0_4_;
     fVar8 = vVar1.x;
     fVar6 = SQRT(1.0 - (fVar7 * fVar7 + fVar8 * fVar8));
-    fVar2 = (param_1->midPoint).v[1] * fVar7 + (param_1->midPoint).v[0] * fVar8 +
-            fVar6 * (param_1->midPoint).v[2];
-    fVar6 = (param_1->halfSize).v[0] * fVar8 + (param_1->halfSize).v[1] * fVar7 +
-            fVar6 * (param_1->halfSize).v[2];
+    fVar2 = (bounds->midPoint).v[1] * fVar7 + (bounds->midPoint).v[0] * fVar8 +
+            fVar6 * (bounds->midPoint).v[2];
+    fVar6 = (bounds->halfSize).v[0] * fVar8 + (bounds->halfSize).v[1] * fVar7 +
+            fVar6 * (bounds->halfSize).v[2];
     auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xaa);
     if ((fVar6 + fVar2 <= auVar3._0_4_) || (fStack_9c = vVar1.w, fStack_9c <= fVar2 - fVar6)) break;
     lVar4 = lVar4 + 1;
@@ -2305,8 +2308,8 @@ bool __cdecl Bounds_IntersectGpuLightGrid(Bounds *param_1,GfxGpuLightGrid *param
 
 void __cdecl
 std::_Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-          (int *param_1,long64 param_2,long64 param_3,int *param_4,
-          _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> param_5)
+          (int *_First,long64 _Hole,long64 _Bottom,int *_Val,
+          _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> _Pred)
 
 {
   longlong lVar1;
@@ -2317,43 +2320,43 @@ std::_Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_5ecc68168016b79ce605
   bool bVar6;
   longlong lVar7;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar7) {
-    fVar3 = (*(param_5._Fn)->gpuLightGridCameraDist)[param_1[lVar1 * 2 + 2]];
-    fVar4 = (*(param_5._Fn)->gpuLightGridCameraDist)[param_1[lVar1 * 2 + 1]];
+    fVar3 = (*(_Pred._Fn)->gpuLightGridCameraDist)[_First[lVar1 * 2 + 2]];
+    fVar4 = (*(_Pred._Fn)->gpuLightGridCameraDist)[_First[lVar1 * 2 + 1]];
     if (fVar3 == fVar4) {
-      bVar6 = (*(param_5._Fn)->gpuLightGridCenterCameraDist)[param_1[lVar1 * 2 + 2]] <
-              (*(param_5._Fn)->gpuLightGridCenterCameraDist)[param_1[lVar1 * 2 + 1]];
+      bVar6 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[_First[lVar1 * 2 + 2]] <
+              (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[_First[lVar1 * 2 + 1]];
     }
     else {
       bVar6 = fVar3 < fVar4;
     }
     lVar2 = ((ulonglong)bVar6 ^ 1) + 1 + lVar1 * 2;
-    param_1[lVar1] = param_1[lVar2];
+    _First[lVar1] = _First[lVar2];
     lVar1 = lVar2;
   }
-  if ((lVar1 == lVar7) && ((param_3 & 1U) == 0)) {
-    param_1[lVar1] = param_1[param_3 + -1];
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar7) && ((_Bottom & 1U) == 0)) {
+    _First[lVar1] = _First[_Bottom + -1];
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar7 = lVar1 + -1 >> 1;
-    iVar5 = param_1[lVar7];
-    fVar3 = (*(param_5._Fn)->gpuLightGridCameraDist)[iVar5];
-    fVar4 = (*(param_5._Fn)->gpuLightGridCameraDist)[*param_4];
+    iVar5 = _First[lVar7];
+    fVar3 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar5];
+    fVar4 = (*(_Pred._Fn)->gpuLightGridCameraDist)[*_Val];
     if (fVar3 == fVar4) {
-      bVar6 = (*(param_5._Fn)->gpuLightGridCenterCameraDist)[iVar5] <
-              (*(param_5._Fn)->gpuLightGridCenterCameraDist)[*param_4];
+      bVar6 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar5] <
+              (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[*_Val];
     }
     else {
       bVar6 = fVar3 < fVar4;
     }
     if (!bVar6) break;
-    param_1[lVar1] = iVar5;
+    _First[lVar1] = iVar5;
     lVar1 = lVar7;
   }
-  param_1[lVar1] = *param_4;
+  _First[lVar1] = *_Val;
   return;
 }
 
@@ -2362,8 +2365,8 @@ std::_Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_5ecc68168016b79ce605
 
 void __cdecl
 std::_Med3_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-          (int *param_1,int *param_2,int *param_3,
-          _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> param_4)
+          (int *_First,int *_Mid,int *_Last,
+          _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> _Pred)
 
 {
   float fVar1;
@@ -2373,46 +2376,46 @@ std::_Med3_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a
   int iVar5;
   float (*pafVar6) [1536];
   
-  pafVar6 = (param_4._Fn)->gpuLightGridCameraDist;
-  iVar3 = *param_1;
-  iVar5 = *param_2;
+  pafVar6 = (_Pred._Fn)->gpuLightGridCameraDist;
+  iVar3 = *_First;
+  iVar5 = *_Mid;
   if ((*pafVar6)[iVar5] == (*pafVar6)[iVar3]) {
-    bVar4 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar5] <
-            (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar3];
+    bVar4 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar5] <
+            (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar3];
   }
   else {
     bVar4 = (*pafVar6)[iVar5] < (*pafVar6)[iVar3];
   }
   if (bVar4) {
-    *param_2 = iVar3;
-    *param_1 = iVar5;
-    iVar5 = *param_2;
-    pafVar6 = (param_4._Fn)->gpuLightGridCameraDist;
+    *_Mid = iVar3;
+    *_First = iVar5;
+    iVar5 = *_Mid;
+    pafVar6 = (_Pred._Fn)->gpuLightGridCameraDist;
   }
-  iVar3 = *param_3;
+  iVar3 = *_Last;
   if ((*pafVar6)[iVar3] == (*pafVar6)[iVar5]) {
-    bVar4 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar3] <
-            (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar5];
+    bVar4 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar3] <
+            (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar5];
   }
   else {
     bVar4 = (*pafVar6)[iVar3] < (*pafVar6)[iVar5];
   }
   if (bVar4) {
-    *param_3 = iVar5;
-    *param_2 = iVar3;
-    iVar5 = *param_1;
-    fVar1 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar3];
-    fVar2 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar5];
+    *_Last = iVar5;
+    *_Mid = iVar3;
+    iVar5 = *_First;
+    fVar1 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar3];
+    fVar2 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar5];
     if (fVar1 == fVar2) {
-      bVar4 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar3] <
-              (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar5];
+      bVar4 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar3] <
+              (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar5];
     }
     else {
       bVar4 = fVar1 < fVar2;
     }
     if (bVar4) {
-      *param_2 = iVar5;
-      *param_1 = iVar3;
+      *_Mid = iVar5;
+      *_First = iVar3;
     }
   }
   return;
@@ -2440,10 +2443,10 @@ _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79c
   int *piVar10;
   int *piVar11;
   int *piVar12;
+  int *_Mid;
   int *piVar13;
-  int *piVar14;
   
-  piVar13 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar6 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar6 < 0x29) {
     piVar10 = param_2 + -1;
@@ -2454,19 +2457,19 @@ _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79c
     _Med3_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
               (param_1,param_1 + lVar6,param_1 + lVar6 * 2,param_3);
     _Med3_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-              (piVar13 + -lVar6,piVar13,piVar13 + lVar6,param_3);
+              (_Mid + -lVar6,_Mid,_Mid + lVar6,param_3);
     piVar10 = param_2 + (-1 - lVar6);
     _Med3_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
               (param_2 + lVar6 * -2 + -1,piVar10,param_2 + -1,param_3);
     piVar7 = param_1 + lVar6;
   }
   _Med3_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-            (piVar7,piVar13,piVar10,param_3);
-  piVar7 = piVar13 + 1;
-  if (param_1 < piVar13) {
+            (piVar7,_Mid,piVar10,param_3);
+  piVar7 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      iVar3 = piVar13[-1];
-      iVar4 = *piVar13;
+      iVar3 = _Mid[-1];
+      iVar4 = *_Mid;
       fVar1 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar3];
       fVar2 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar4];
       if (fVar1 == fVar2) {
@@ -2484,13 +2487,13 @@ _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79c
       else {
         bVar5 = fVar2 < fVar1;
       }
-      if ((bVar5) || (piVar13 = piVar13 + -1, piVar13 <= param_1)) break;
+      if ((bVar5) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
   piVar10 = piVar7;
-  piVar14 = piVar13;
+  piVar13 = _Mid;
   if (piVar7 < param_2) {
-    iVar3 = *piVar13;
+    iVar3 = *_Mid;
     fVar1 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar3];
     while( true ) {
       iVar4 = *piVar7;
@@ -2515,7 +2518,7 @@ _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79c
     }
   }
 LAB_142129d48:
-  piVar9 = piVar14;
+  piVar9 = piVar13;
   piVar11 = piVar10;
   if (piVar10 < param_2) {
     if (0xf < ((longlong)param_2 + (3 - (longlong)piVar10) & 0xfffffffffffffffcU)) {
@@ -2523,7 +2526,7 @@ LAB_142129d48:
       do {
         pafVar8 = (param_3._Fn)->gpuLightGridCameraDist;
         iVar3 = *piVar10;
-        iVar4 = *piVar13;
+        iVar4 = *_Mid;
         fVar1 = (*pafVar8)[iVar3];
         fVar2 = (*pafVar8)[iVar4];
         if (fVar2 == fVar1) {
@@ -2553,7 +2556,7 @@ LAB_142129d48:
         }
         iVar3 = piVar12[-1];
         piVar11 = piVar12 + -1;
-        iVar4 = *piVar13;
+        iVar4 = *_Mid;
         fVar1 = (*pafVar8)[iVar3];
         fVar2 = (*pafVar8)[iVar4];
         if (fVar2 == fVar1) {
@@ -2581,7 +2584,7 @@ LAB_142129d48:
           piVar7 = piVar7 + 1;
         }
         iVar3 = *piVar12;
-        iVar4 = *piVar13;
+        iVar4 = *_Mid;
         fVar1 = (*pafVar8)[iVar3];
         fVar2 = (*pafVar8)[iVar4];
         if (fVar2 == fVar1) {
@@ -2611,7 +2614,7 @@ LAB_142129d48:
         }
         iVar3 = piVar12[1];
         piVar11 = piVar12 + 1;
-        iVar4 = *piVar13;
+        iVar4 = *_Mid;
         fVar1 = (*pafVar8)[iVar3];
         fVar2 = (*pafVar8)[iVar4];
         if (fVar2 == fVar1) {
@@ -2643,7 +2646,7 @@ LAB_142129d48:
     }
     for (; piVar11 = piVar10, piVar10 < param_2; piVar10 = piVar10 + 1) {
       iVar3 = *piVar10;
-      iVar4 = *piVar13;
+      iVar4 = *_Mid;
       fVar1 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar3];
       fVar2 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar4];
       if (fVar2 == fVar1) {
@@ -2673,10 +2676,10 @@ LAB_142129d48:
   }
 joined_r0x000142129fdc:
   do {
-    if (piVar14 <= param_1) break;
+    if (piVar13 <= param_1) break;
     piVar9 = piVar9 + -1;
     iVar3 = *piVar9;
-    iVar4 = *piVar13;
+    iVar4 = *_Mid;
     fVar1 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar3];
     fVar2 = (*(param_3._Fn)->gpuLightGridCameraDist)[iVar4];
     if (fVar1 == fVar2) {
@@ -2695,53 +2698,53 @@ joined_r0x000142129fdc:
         bVar5 = fVar2 < fVar1;
       }
       if (bVar5) break;
-      piVar13 = piVar13 + -1;
-      if (piVar13 != piVar9) {
-        iVar4 = *piVar13;
-        *piVar13 = iVar3;
+      _Mid = _Mid + -1;
+      if (_Mid != piVar9) {
+        iVar4 = *_Mid;
+        *_Mid = iVar3;
         *piVar9 = iVar4;
       }
     }
-    piVar14 = piVar14 + -1;
+    piVar13 = piVar13 + -1;
   } while( true );
-  if (piVar14 == param_1) {
+  if (piVar13 == param_1) {
     if (piVar11 == param_2) {
-      __return_storage_ptr__->first = piVar13;
+      __return_storage_ptr__->first = _Mid;
       __return_storage_ptr__->second = piVar7;
       return __return_storage_ptr__;
     }
     if (piVar7 != piVar11) {
-      iVar3 = *piVar13;
-      *piVar13 = *piVar7;
+      iVar3 = *_Mid;
+      *_Mid = *piVar7;
       *piVar7 = iVar3;
     }
-    iVar3 = *piVar13;
+    iVar3 = *_Mid;
     piVar7 = piVar7 + 1;
-    *piVar13 = *piVar11;
-    piVar13 = piVar13 + 1;
+    *_Mid = *piVar11;
+    _Mid = _Mid + 1;
     *piVar11 = iVar3;
     piVar10 = piVar11 + 1;
   }
   else {
-    piVar14 = piVar14 + -1;
+    piVar13 = piVar13 + -1;
     if (piVar11 == param_2) {
-      piVar13 = piVar13 + -1;
-      if (piVar14 != piVar13) {
-        iVar3 = *piVar14;
-        *piVar14 = *piVar13;
-        *piVar13 = iVar3;
+      _Mid = _Mid + -1;
+      if (piVar13 != _Mid) {
+        iVar3 = *piVar13;
+        *piVar13 = *_Mid;
+        *_Mid = iVar3;
       }
       piVar10 = piVar7 + -1;
       piVar7 = piVar7 + -1;
-      iVar3 = *piVar13;
-      *piVar13 = *piVar10;
+      iVar3 = *_Mid;
+      *_Mid = *piVar10;
       *piVar7 = iVar3;
       piVar10 = piVar11;
     }
     else {
       iVar3 = *piVar11;
-      *piVar11 = *piVar14;
-      *piVar14 = iVar3;
+      *piVar11 = *piVar13;
+      *piVar13 = iVar3;
       piVar10 = piVar11 + 1;
     }
   }
@@ -2753,8 +2756,8 @@ joined_r0x000142129fdc:
 
 void __cdecl
 std::_Sort_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-          (int *param_1,int *param_2,long64 param_3,
-          _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> param_4)
+          (int *_First,int *_Last,long64 _Ideal,
+          _Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_> _Pred)
 
 {
   longlong lVar1;
@@ -2774,38 +2777,38 @@ std::_Sort_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a
   int local_res8 [2];
   pair<int_*,int_*> local_38;
   
-  lVar7 = (longlong)param_2 - (longlong)param_1;
+  lVar7 = (longlong)_Last - (longlong)_First;
   do {
     lVar7 = lVar7 >> 2;
     if (lVar7 < 0x21) {
 LAB_14212a486:
-      if (((1 < lVar7) && (param_1 != param_2)) && (piVar13 = param_1 + 1, piVar13 != param_2)) {
+      if (((1 < lVar7) && (_First != _Last)) && (piVar13 = _First + 1, piVar13 != _Last)) {
         _Size = 4;
         piVar11 = piVar13;
         do {
           iVar4 = *piVar11;
-          fVar2 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar4];
-          fVar3 = (*(param_4._Fn)->gpuLightGridCameraDist)[*param_1];
+          fVar2 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar4];
+          fVar3 = (*(_Pred._Fn)->gpuLightGridCameraDist)[*_First];
           if (fVar2 == fVar3) {
-            bVar6 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar4] <
-                    (*(param_4._Fn)->gpuLightGridCenterCameraDist)[*param_1];
+            bVar6 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar4] <
+                    (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[*_First];
           }
           else {
             bVar6 = fVar2 < fVar3;
           }
           piVar9 = piVar11;
           if (bVar6) {
-            memmove(piVar13,param_1,_Size);
-            *param_1 = iVar4;
+            memmove(piVar13,_First,_Size);
+            *_First = iVar4;
           }
           else {
             while( true ) {
               iVar5 = piVar9[-1];
-              fVar2 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar4];
-              fVar3 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar5];
+              fVar2 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar4];
+              fVar3 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar5];
               if (fVar2 == fVar3) {
-                bVar6 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar4] <
-                        (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar5];
+                bVar6 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar4] <
+                        (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar5];
               }
               else {
                 bVar6 = fVar2 < fVar3;
@@ -2818,93 +2821,93 @@ LAB_14212a486:
           }
           piVar11 = piVar11 + 1;
           _Size = _Size + 4;
-        } while (piVar11 != param_2);
+        } while (piVar11 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar7) {
-        uVar10 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar7 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar10 = (longlong)_Last - (longlong)_First >> 2;
+        lVar7 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar7) {
           lVar12 = (longlong)(uVar10 - 1) >> 1;
           do {
-            iVar4 = param_1[lVar7 + -1];
+            iVar4 = _First[lVar7 + -1];
             lVar7 = lVar7 + -1;
             lVar1 = lVar7;
             while (lVar1 < lVar12) {
-              fVar2 = (*(param_4._Fn)->gpuLightGridCameraDist)[param_1[lVar1 * 2 + 2]];
-              fVar3 = (*(param_4._Fn)->gpuLightGridCameraDist)[param_1[lVar1 * 2 + 1]];
+              fVar2 = (*(_Pred._Fn)->gpuLightGridCameraDist)[_First[lVar1 * 2 + 2]];
+              fVar3 = (*(_Pred._Fn)->gpuLightGridCameraDist)[_First[lVar1 * 2 + 1]];
               if (fVar2 == fVar3) {
-                bVar6 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[param_1[lVar1 * 2 + 2]] <
-                        (*(param_4._Fn)->gpuLightGridCenterCameraDist)[param_1[lVar1 * 2 + 1]];
+                bVar6 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[_First[lVar1 * 2 + 2]] <
+                        (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[_First[lVar1 * 2 + 1]];
               }
               else {
                 bVar6 = fVar2 < fVar3;
               }
               lVar8 = ((ulonglong)bVar6 ^ 1) + 1 + lVar1 * 2;
-              param_1[lVar1] = param_1[lVar8];
+              _First[lVar1] = _First[lVar8];
               lVar1 = lVar8;
             }
             if ((lVar1 == lVar12) && ((uVar10 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar10 - 1];
+              _First[lVar1] = _First[uVar10 - 1];
               lVar1 = uVar10 - 1;
             }
             while (lVar7 < lVar1) {
               lVar8 = lVar1 + -1 >> 1;
-              iVar5 = param_1[lVar8];
-              fVar2 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar4];
-              fVar3 = (*(param_4._Fn)->gpuLightGridCameraDist)[iVar5];
+              iVar5 = _First[lVar8];
+              fVar2 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar4];
+              fVar3 = (*(_Pred._Fn)->gpuLightGridCameraDist)[iVar5];
               if (fVar3 == fVar2) {
-                bVar6 = (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar5] <
-                        (*(param_4._Fn)->gpuLightGridCenterCameraDist)[iVar4];
+                bVar6 = (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar5] <
+                        (*(_Pred._Fn)->gpuLightGridCenterCameraDist)[iVar4];
               }
               else {
                 bVar6 = fVar3 < fVar2;
               }
               if (!bVar6) break;
-              param_1[lVar1] = iVar5;
+              _First[lVar1] = iVar5;
               lVar1 = lVar8;
             }
-            param_1[lVar1] = iVar4;
+            _First[lVar1] = iVar4;
           } while (0 < lVar7);
         }
         if ((longlong)uVar10 < 2) {
           return;
         }
-        piVar13 = param_2 + -1;
+        piVar13 = _Last + -1;
         do {
           if (1 < (longlong)uVar10) {
             local_res8[0] = *piVar13;
-            *piVar13 = *param_1;
+            *piVar13 = *_First;
             _Pop_heap_hole_by_index<int_*,int,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-                      (param_1,0,(longlong)piVar13 - (longlong)param_1 >> 2,local_res8,param_4);
+                      (_First,0,(longlong)piVar13 - (longlong)_First >> 2,local_res8,_Pred);
           }
           piVar13 = piVar13 + -1;
-          uVar10 = (4 - (longlong)param_1) + (longlong)piVar13 >> 2;
+          uVar10 = (4 - (longlong)_First) + (longlong)piVar13 >> 2;
         } while (1 < (longlong)uVar10);
         return;
       }
       goto LAB_14212a486;
     }
     _Partition_by_median_guess_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     piVar11 = local_38.second;
     piVar13 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-                (param_1,local_38.first,param_3,param_4);
-      param_1 = piVar11;
-      piVar13 = param_2;
+                (_First,local_38.first,_Ideal,_Pred);
+      _First = piVar11;
+      piVar13 = _Last;
     }
     else {
       _Sort_unchecked<int_*,std::_Ref_fn<<lambda_5ecc68168016b79ce6058389727e366a>_>_>
-                (local_38.second,param_2,param_3,param_4);
+                (local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar7 = (longlong)piVar13 - (longlong)param_1;
-    param_2 = piVar13;
+    lVar7 = (longlong)piVar13 - (longlong)_First;
+    _Last = piVar13;
   } while( true );
 }
 

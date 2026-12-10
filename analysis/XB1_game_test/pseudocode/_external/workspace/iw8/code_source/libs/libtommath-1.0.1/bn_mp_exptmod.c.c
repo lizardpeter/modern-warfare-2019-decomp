@@ -2,27 +2,27 @@
 
 // 1437B8D80  mp_exptmod  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_exptmod.c:25)
 
-int __cdecl mp_exptmod(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *param_4)
+int __cdecl mp_exptmod(mp_int *G,mp_int *X,mp_int *P,mp_int *Y)
 
 {
   int iVar1;
   mp_int local_38;
   mp_int local_20;
   
-  if (param_3->sign == 1) {
+  if (P->sign == 1) {
     iVar1 = -3;
   }
-  else if (param_2->sign == 1) {
+  else if (X->sign == 1) {
     iVar1 = mp_init(&local_38);
     if (iVar1 == 0) {
-      iVar1 = mp_invmod(param_1,param_3,&local_38);
+      iVar1 = mp_invmod(G,P,&local_38);
       if ((iVar1 == 0) && (iVar1 = mp_init(&local_20), iVar1 == 0)) {
-        iVar1 = mp_abs(param_2,&local_20);
+        iVar1 = mp_abs(X,&local_20);
         if (iVar1 != 0) {
           mp_clear_multi(&local_38);
           return iVar1;
         }
-        iVar1 = mp_exptmod(&local_38,&local_20,param_3,param_4);
+        iVar1 = mp_exptmod(&local_38,&local_20,P,Y);
         mp_clear_multi(&local_38);
         return iVar1;
       }
@@ -30,23 +30,23 @@ int __cdecl mp_exptmod(mp_int *param_1,mp_int *param_2,mp_int *param_3,mp_int *p
     }
   }
   else {
-    iVar1 = mp_reduce_is_2k_l(param_3);
+    iVar1 = mp_reduce_is_2k_l(P);
     if (iVar1 == 1) {
       iVar1 = 1;
     }
     else {
-      iVar1 = mp_dr_is_modulus(param_3);
+      iVar1 = mp_dr_is_modulus(P);
       if (iVar1 == 0) {
-        iVar1 = mp_reduce_is_2k(param_3);
+        iVar1 = mp_reduce_is_2k(P);
         iVar1 = iVar1 * 2;
       }
-      if (((0 < param_3->used) && ((*param_3->dp & 1) != 0)) || (iVar1 != 0)) {
-        iVar1 = mp_exptmod_fast(param_1,param_2,param_3,param_4,iVar1);
+      if (((0 < P->used) && ((*P->dp & 1) != 0)) || (iVar1 != 0)) {
+        iVar1 = mp_exptmod_fast(G,X,P,Y,iVar1);
         return iVar1;
       }
       iVar1 = 0;
     }
-    iVar1 = s_mp_exptmod(param_1,param_2,param_3,param_4,iVar1);
+    iVar1 = s_mp_exptmod(G,X,P,Y,iVar1);
   }
   return iVar1;
 }

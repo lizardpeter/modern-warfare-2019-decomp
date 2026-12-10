@@ -26,9 +26,10 @@ multiplayer_quality_of_service_measurements * __thiscall
 xbox::services::multiplayer::multiplayer_quality_of_service_measurements::
 multiplayer_quality_of_service_measurements
           (multiplayer_quality_of_service_measurements *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          duration<__int64,std::ratio<1,1000>_> param_2,ulong64 param_3,ulong64 param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *memberDeviceToken,duration<__int64,std::ratio<1,1000>_> latency,
+          ulong64 bandwidthDownInKilobitsPerSecond,ulong64 bandwidthUpInKilobitsPerSecond,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *customJson)
 
 {
   void *pvVar1;
@@ -52,24 +53,24 @@ multiplayer_quality_of_service_measurements
   
   local_50 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_88;
-  local_38 = param_5;
+  local_38 = customJson;
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x10 = 0;
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_memberDeviceToken = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&memberDeviceToken->field_0x8;
+  uVar4 = *(undefined8 *)&memberDeviceToken->field_0x10;
+  uVar5 = *(undefined8 *)&memberDeviceToken->field_0x18;
+  *(undefined8 *)&this->m_memberDeviceToken = *(undefined8 *)memberDeviceToken;
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  (this->m_latency)._MyRep = param_2._MyRep;
-  this->m_bandwidthDownInKilobitsPerSecond = param_3;
-  this->m_bandwidthUpInKilobitsPerSecond = param_4;
+  *(undefined8 *)&memberDeviceToken->field_0x10 = 0;
+  *(undefined8 *)&memberDeviceToken->field_0x18 = 7;
+  *(undefined2 *)memberDeviceToken = 0;
+  (this->m_latency)._MyRep = latency._MyRep;
+  this->m_bandwidthDownInKilobitsPerSecond = bandwidthDownInKilobitsPerSecond;
+  this->m_bandwidthUpInKilobitsPerSecond = bandwidthUpInKilobitsPerSecond;
   local_48 = this;
-  local_40 = param_1;
+  local_40 = memberDeviceToken;
   web::json::value::value(&this->m_customJson);
   local_60 = 0;
   iVar6 = std::_Execute_once((once_flag *)
@@ -85,14 +86,14 @@ multiplayer_quality_of_service_measurements
               ::__l2::_Storage;
   vVar7 = web::json::value::parse
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                     &local_68,(error_code *)param_5);
+                     &local_68,(error_code *)customJson);
   web::json::value::operator=(&this->m_customJson,(value *)vVar7.m_value);
   if (local_68 != (longlong *)0x0) {
     (**(code **)(*local_68 + 0xc0))(local_68,1);
   }
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&memberDeviceToken->field_0x18) {
+    pvVar1 = *(void **)memberDeviceToken;
+    lVar2 = *(ulonglong *)&memberDeviceToken->field_0x18 * 2;
     uVar9 = lVar2 + 2;
     pvVar8 = pvVar1;
     if (0xfff < uVar9) {
@@ -105,13 +106,13 @@ multiplayer_quality_of_service_measurements
     }
     ::operator_delete(pvVar8,uVar9);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    lVar2 = *(ulonglong *)&param_5->field_0x18 * 2;
+  *(undefined8 *)&memberDeviceToken->field_0x10 = 0;
+  *(undefined8 *)&memberDeviceToken->field_0x18 = 7;
+  *(undefined2 *)memberDeviceToken = 0;
+  if (7 < *(ulonglong *)&customJson->field_0x18) {
+    lVar2 = *(ulonglong *)&customJson->field_0x18 * 2;
     uVar9 = lVar2 + 2;
-    pvVar1 = *(void **)param_5;
+    pvVar1 = *(void **)customJson;
     pvVar8 = pvVar1;
     if (0xfff < uVar9) {
       uVar9 = lVar2 + 0x29;
@@ -123,9 +124,9 @@ multiplayer_quality_of_service_measurements
     }
     ::operator_delete(pvVar8,uVar9);
   }
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&customJson->field_0x10 = 0;
+  *(undefined8 *)&customJson->field_0x18 = 7;
+  *(undefined2 *)customJson = 0;
   return this;
 }
 
@@ -146,19 +147,21 @@ xbox::services::multiplayer::multiplayer_quality_of_service_measurements::member
 void __thiscall
 xbox::services::multiplayer::multiplayer_quality_of_service_measurements::_Set_member_device_token
           (multiplayer_quality_of_service_measurements *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *memberDeviceToken)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (this != (multiplayer_quality_of_service_measurements *)param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (this != (multiplayer_quality_of_service_measurements *)memberDeviceToken) {
+    _Ptr = memberDeviceToken;
+    if (7 < *(ulonglong *)&memberDeviceToken->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+              memberDeviceToken;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_memberDeviceToken,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_memberDeviceToken,(wchar_t *)_Ptr,*(ulong64 *)&memberDeviceToken->field_0x10
+              );
     return;
   }
   return;
@@ -413,7 +416,7 @@ xbox::services::
 xbox_live_result<xbox::services::multiplayer::multiplayer_quality_of_service_measurements>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_quality_of_service_measurements>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_quality_of_service_measurements>
-           *this,multiplayer_quality_of_service_measurements *param_1)
+           *this,multiplayer_quality_of_service_measurements *payload)
 
 {
   undefined8 uVar1;
@@ -424,33 +427,33 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_quality_of_service_mea
   
   *(undefined8 *)&(this->m_payload).m_memberDeviceToken.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_memberDeviceToken.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_memberDeviceToken).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_memberDeviceToken).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_memberDeviceToken).field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_memberDeviceToken).field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_memberDeviceToken).field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_memberDeviceToken).field_0x18;
   *(undefined8 *)&(this->m_payload).m_memberDeviceToken =
-       *(undefined8 *)&param_1->m_memberDeviceToken;
+       *(undefined8 *)&payload->m_memberDeviceToken;
   *(undefined8 *)&(this->m_payload).m_memberDeviceToken.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_memberDeviceToken.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_memberDeviceToken.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_memberDeviceToken).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_memberDeviceToken).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_memberDeviceToken = 0;
-  (this->m_payload).m_latency._MyRep = (param_1->m_latency)._MyRep;
-  (this->m_payload).m_bandwidthDownInKilobitsPerSecond = param_1->m_bandwidthDownInKilobitsPerSecond
+  *(undefined8 *)&(payload->m_memberDeviceToken).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_memberDeviceToken).field_0x18 = 7;
+  *(undefined2 *)&payload->m_memberDeviceToken = 0;
+  (this->m_payload).m_latency._MyRep = (payload->m_latency)._MyRep;
+  (this->m_payload).m_bandwidthDownInKilobitsPerSecond = payload->m_bandwidthDownInKilobitsPerSecond
   ;
-  (this->m_payload).m_bandwidthUpInKilobitsPerSecond = param_1->m_bandwidthUpInKilobitsPerSecond;
-  web::json::value::value(&(this->m_payload).m_customJson,&param_1->m_customJson);
+  (this->m_payload).m_bandwidthUpInKilobitsPerSecond = payload->m_bandwidthUpInKilobitsPerSecond;
+  web::json::value::value(&(this->m_payload).m_customJson,&payload->m_customJson);
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar4 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
   multiplayer::multiplayer_quality_of_service_measurements::
-  ~multiplayer_quality_of_service_measurements(param_1);
+  ~multiplayer_quality_of_service_measurements(payload);
   return this;
 }
 
@@ -461,7 +464,7 @@ multiplayer_quality_of_service_measurements * __thiscall
 xbox::services::multiplayer::multiplayer_quality_of_service_measurements::
 multiplayer_quality_of_service_measurements
           (multiplayer_quality_of_service_measurements *this,
-          multiplayer_quality_of_service_measurements *param_1)
+          multiplayer_quality_of_service_measurements *__that)
 
 {
   ulonglong uVar1;
@@ -472,10 +475,10 @@ multiplayer_quality_of_service_measurements
   
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x10 = 0;
   *(undefined8 *)&(this->m_memberDeviceToken).field_0x18 = 0;
-  uVar1 = *(ulonglong *)&(param_1->m_memberDeviceToken).field_0x10;
-  _Src = param_1;
-  if (7 < *(ulonglong *)&(param_1->m_memberDeviceToken).field_0x18) {
-    _Src = *(multiplayer_quality_of_service_measurements **)&param_1->m_memberDeviceToken;
+  uVar1 = *(ulonglong *)&(__that->m_memberDeviceToken).field_0x10;
+  _Src = __that;
+  if (7 < *(ulonglong *)&(__that->m_memberDeviceToken).field_0x18) {
+    _Src = *(multiplayer_quality_of_service_measurements **)&__that->m_memberDeviceToken;
   }
   if (uVar1 < 8) {
     uVar2 = *(undefined8 *)&(_Src->m_memberDeviceToken).field_0x8;
@@ -495,10 +498,10 @@ multiplayer_quality_of_service_measurements
     *(ulonglong *)&(this->m_memberDeviceToken).field_0x10 = uVar1;
     *(ulonglong *)&(this->m_memberDeviceToken).field_0x18 = uVar3;
   }
-  (this->m_latency)._MyRep = (param_1->m_latency)._MyRep;
-  this->m_bandwidthDownInKilobitsPerSecond = param_1->m_bandwidthDownInKilobitsPerSecond;
-  this->m_bandwidthUpInKilobitsPerSecond = param_1->m_bandwidthUpInKilobitsPerSecond;
-  web::json::value::value(&this->m_customJson,&param_1->m_customJson);
+  (this->m_latency)._MyRep = (__that->m_latency)._MyRep;
+  this->m_bandwidthDownInKilobitsPerSecond = __that->m_bandwidthDownInKilobitsPerSecond;
+  this->m_bandwidthUpInKilobitsPerSecond = __that->m_bandwidthUpInKilobitsPerSecond;
+  web::json::value::value(&this->m_customJson,&__that->m_customJson);
   return this;
 }
 

@@ -95,17 +95,17 @@ void __thiscall bdSocketRouter::~bdSocketRouter(bdSocketRouter *this)
   longlong *plVar1;
   bdAtomic<unsigned_int> *pbVar2;
   uint uVar3;
-  bdLinkedList<bdReference<bdDTLSAssociation>_> *pbVar4;
-  Node *pNVar5;
-  bdDTLSAssociation *pbVar6;
-  bdCommonAddr *pbVar7;
+  bdLinkedList<bdReference<bdDTLSAssociation>_> *p;
+  Node *pNVar4;
+  bdDTLSAssociation *pbVar5;
+  bdCommonAddr *pbVar6;
+  Node *p_00;
+  longlong lVar7;
   Node *pNVar8;
-  longlong lVar9;
-  Node *pNVar10;
-  uint uVar11;
-  Node **ppNVar13;
-  Node *pNVar14;
-  ulonglong uVar12;
+  uint uVar9;
+  Node **ppNVar11;
+  Node *pNVar12;
+  ulonglong uVar10;
   
   this->_padding_ = (longlong)&_vftable__for__bdNATTravListener__;
   this->_padding_ = (longlong)&_vftable__for__bdSecurityKeyMapListener__;
@@ -116,62 +116,62 @@ void __thiscall bdSocketRouter::~bdSocketRouter(bdSocketRouter *this)
             (&this->m_endpointToDtlsMap);
   bdSharedMutex::unlock(&this->m_endpointToDTLSMutex);
   bdSharedMutex::lock(&this->m_vtagToDTLSMutex);
-  uVar12 = 0;
+  uVar10 = 0;
   if ((this->m_vtagToDtlsMap).m_size != 0) {
     uVar3 = (this->m_vtagToDtlsMap).m_capacity;
     if (uVar3 != 0) {
       do {
-        if ((this->m_vtagToDtlsMap).m_map[uVar12] != (Node *)0x0) break;
-        uVar11 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar11;
-      } while (uVar11 < uVar3);
+        if ((this->m_vtagToDtlsMap).m_map[uVar10] != (Node *)0x0) break;
+        uVar9 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar9;
+      } while (uVar9 < uVar3);
     }
-    ppNVar13 = (this->m_vtagToDtlsMap).m_map;
-    if (ppNVar13[uVar12] != (Node *)0x0) {
+    ppNVar11 = (this->m_vtagToDtlsMap).m_map;
+    if (ppNVar11[uVar10] != (Node *)0x0) {
       LOCK();
       pbVar2 = &(this->m_vtagToDtlsMap).m_numIterators;
       pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + 1);
       UNLOCK();
-      ppNVar13 = (this->m_vtagToDtlsMap).m_map;
+      ppNVar11 = (this->m_vtagToDtlsMap).m_map;
     }
-    pNVar10 = ppNVar13[uVar12];
-    while (pNVar14 = pNVar10, pNVar14 != (Node *)0x0) {
+    pNVar8 = ppNVar11[uVar10];
+    while (pNVar12 = pNVar8, pNVar12 != (Node *)0x0) {
       while( true ) {
-        pbVar4 = pNVar14->m_data;
-        if (pbVar4 != (bdLinkedList<bdReference<bdDTLSAssociation>_> *)0x0) {
-          pNVar8 = pbVar4->m_head;
-          while (pNVar8 != (Node *)0x0) {
-            pNVar5 = pNVar8->m_next;
-            pbVar6 = (pNVar8->m_data).m_ptr;
-            if (pbVar6 != (bdDTLSAssociation *)0x0) {
+        p = pNVar12->m_data;
+        if (p != (bdLinkedList<bdReference<bdDTLSAssociation>_> *)0x0) {
+          p_00 = p->m_head;
+          while (p_00 != (Node *)0x0) {
+            pNVar4 = p_00->m_next;
+            pbVar5 = (p_00->m_data).m_ptr;
+            if (pbVar5 != (bdDTLSAssociation *)0x0) {
               LOCK();
-              plVar1 = &pbVar6->_padding_;
-              lVar9 = *plVar1;
+              plVar1 = &pbVar5->_padding_;
+              lVar7 = *plVar1;
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
-              if ((int)lVar9 == 1) {
-                pbVar6 = (pNVar8->m_data).m_ptr;
-                if (pbVar6 != (bdDTLSAssociation *)0x0) {
-                  (**(code **)pbVar6->_padding_)(pbVar6,1);
+              if ((int)lVar7 == 1) {
+                pbVar5 = (p_00->m_data).m_ptr;
+                if (pbVar5 != (bdDTLSAssociation *)0x0) {
+                  (**(code **)pbVar5->_padding_)(pbVar5,1);
                 }
-                (pNVar8->m_data).m_ptr = (bdDTLSAssociation *)0x0;
+                (p_00->m_data).m_ptr = (bdDTLSAssociation *)0x0;
               }
             }
-            bdMemory::deallocate(pNVar8);
-            pbVar4->m_head = pNVar5;
-            pNVar8 = pNVar5;
+            bdMemory::deallocate(p_00);
+            p->m_head = pNVar4;
+            p_00 = pNVar4;
           }
-          pbVar4->m_tail = (Node *)0x0;
-          pbVar4->m_size = 0;
-          bdMemory::deallocate(pbVar4);
+          p->m_tail = (Node *)0x0;
+          p->m_size = 0;
+          bdMemory::deallocate(p);
         }
-        pNVar10 = pNVar14->m_next;
-        if (pNVar14->m_next != (Node *)0x0) break;
+        pNVar8 = pNVar12->m_next;
+        if (pNVar12->m_next != (Node *)0x0) break;
         uVar3 = (this->m_vtagToDtlsMap).m_capacity;
-        uVar11 = (uVar3 - 1 &
-                 ((uint)(byte)pNVar14->m_key * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&pNVar14->m_key + 1))) + 1;
-        if (uVar3 <= uVar11) {
+        uVar9 = (uVar3 - 1 &
+                ((uint)(byte)pNVar12->m_key * 0x1000193 ^
+                (uint)*(byte *)((longlong)&pNVar12->m_key + 1))) + 1;
+        if (uVar3 <= uVar9) {
 LAB_1437423d4:
           LOCK();
           pbVar2 = &(this->m_vtagToDtlsMap).m_numIterators;
@@ -179,9 +179,9 @@ LAB_1437423d4:
           UNLOCK();
           goto LAB_1437423e1;
         }
-        while (pNVar14 = (this->m_vtagToDtlsMap).m_map[uVar11], pNVar14 == (Node *)0x0) {
-          uVar11 = uVar11 + 1;
-          if (uVar3 <= uVar11) goto LAB_1437423d4;
+        while (pNVar12 = (this->m_vtagToDtlsMap).m_map[uVar9], pNVar12 == (Node *)0x0) {
+          uVar9 = uVar9 + 1;
+          if (uVar3 <= uVar9) goto LAB_1437423d4;
         }
       }
     }
@@ -210,17 +210,17 @@ LAB_1437423e1:
   bdRoutingLayer::~bdRoutingLayer(&this->m_routingLayer);
   bdSecurityKeyMap::~bdSecurityKeyMap(&this->m_keyStore);
   bdAddressMap::~bdAddressMap(&this->m_addrMap);
-  pbVar7 = (this->m_localCommonAddr).m_ptr;
-  if (pbVar7 != (bdCommonAddr *)0x0) {
+  pbVar6 = (this->m_localCommonAddr).m_ptr;
+  if (pbVar6 != (bdCommonAddr *)0x0) {
     LOCK();
-    plVar1 = &pbVar7->_padding_;
-    lVar9 = *plVar1;
+    plVar1 = &pbVar6->_padding_;
+    lVar7 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar9 == 1) {
-      pbVar7 = (this->m_localCommonAddr).m_ptr;
-      if (pbVar7 != (bdCommonAddr *)0x0) {
-        (**(code **)pbVar7->_padding_)(pbVar7,1);
+    if ((int)lVar7 == 1) {
+      pbVar6 = (this->m_localCommonAddr).m_ptr;
+      if (pbVar6 != (bdCommonAddr *)0x0) {
+        (**(code **)pbVar6->_padding_)(pbVar6,1);
       }
       (this->m_localCommonAddr).m_ptr = (bdCommonAddr *)0x0;
     }
@@ -339,10 +339,10 @@ bdReference<bdDTLSAssociation>::~bdReference<bdDTLSAssociation>
 
 // 143742690  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bddtlsassociation.h:52)
 
-void __cdecl bdDTLSAssociation::operator_delete(void *param_1)
+void __cdecl bdDTLSAssociation::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -357,9 +357,9 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  Node *p;
+  ulonglong uVar3;
+  uint uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -368,23 +368,23 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
                  "bdHashMap<unsigned short,class bdLinkedList<class bdReference<class bdDTLSAssociation> > *,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar4 = 0;
+  uVar3 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar4];
-      if (ppNVar2[uVar4] != (Node *)0x0) {
+      p = ppNVar2[uVar3];
+      if (ppNVar2[uVar3] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar4] = (Node *)0x0;
-      uVar5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < this->m_capacity);
+      ppNVar2[uVar3] = (Node *)0x0;
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -405,7 +405,7 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
   longlong lVar5;
   Node **ppNVar6;
   uint uVar7;
-  Node *pNVar9;
+  Node *p;
   ulonglong uVar8;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -419,11 +419,11 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
   if (this->m_capacity != 0) {
     do {
       ppNVar6 = this->m_map;
-      pNVar9 = ppNVar6[uVar8];
+      p = ppNVar6[uVar8];
       if (ppNVar6[uVar8] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar9->m_next;
-          pbVar3 = (pNVar9->m_key).m_ptr;
+          pNVar2 = p->m_next;
+          pbVar3 = (p->m_key).m_ptr;
           if (pbVar3 != (bdCommonAddr *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -431,14 +431,14 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar3 = (pNVar9->m_key).m_ptr;
+              pbVar3 = (p->m_key).m_ptr;
               if (pbVar3 != (bdCommonAddr *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar9->m_key).m_ptr = (bdCommonAddr *)0x0;
+              (p->m_key).m_ptr = (bdCommonAddr *)0x0;
             }
           }
-          pbVar4 = (pNVar9->m_data).m_ptr;
+          pbVar4 = (p->m_data).m_ptr;
           if (pbVar4 != (bdDTLSAssociation *)0x0) {
             LOCK();
             plVar1 = &pbVar4->_padding_;
@@ -446,15 +446,15 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar4 = (pNVar9->m_data).m_ptr;
+              pbVar4 = (p->m_data).m_ptr;
               if (pbVar4 != (bdDTLSAssociation *)0x0) {
                 (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar9->m_data).m_ptr = (bdDTLSAssociation *)0x0;
+              (p->m_data).m_ptr = (bdDTLSAssociation *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar9);
-          pNVar9 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar6 = this->m_map;
       }
@@ -482,7 +482,7 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::clear
   longlong lVar5;
   Node **ppNVar6;
   uint uVar7;
-  Node *pNVar9;
+  Node *p;
   ulonglong uVar8;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -496,12 +496,12 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::clear
   if (this->m_capacity != 0) {
     do {
       ppNVar6 = this->m_map;
-      pNVar9 = ppNVar6[uVar8];
+      p = ppNVar6[uVar8];
       if (ppNVar6[uVar8] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar9->m_next;
-          bdSecurityID::~bdSecurityID(&(pNVar9->m_key).m_secID);
-          pbVar3 = (pNVar9->m_key).m_ca.m_ptr;
+          pNVar2 = p->m_next;
+          bdSecurityID::~bdSecurityID(&(p->m_key).m_secID);
+          pbVar3 = (p->m_key).m_ca.m_ptr;
           if (pbVar3 != (bdCommonAddr *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -509,14 +509,14 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::clear
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar3 = (pNVar9->m_key).m_ca.m_ptr;
+              pbVar3 = (p->m_key).m_ca.m_ptr;
               if (pbVar3 != (bdCommonAddr *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar9->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
+              (p->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
             }
           }
-          pbVar4 = (pNVar9->m_data).m_ptr;
+          pbVar4 = (p->m_data).m_ptr;
           if (pbVar4 != (bdAddrHandle *)0x0) {
             LOCK();
             plVar1 = &pbVar4->_padding_;
@@ -524,15 +524,15 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::clear
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar4 = (pNVar9->m_data).m_ptr;
+              pbVar4 = (p->m_data).m_ptr;
               if (pbVar4 != (bdAddrHandle *)0x0) {
                 (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar9->m_data).m_ptr = (bdAddrHandle *)0x0;
+              (p->m_data).m_ptr = (bdAddrHandle *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar9);
-          pNVar9 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar6 = this->m_map;
       }
@@ -560,7 +560,7 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::cle
   longlong lVar5;
   Node **ppNVar6;
   uint uVar7;
-  Node *pNVar9;
+  Node *p;
   ulonglong uVar8;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -574,12 +574,12 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::cle
   if (this->m_capacity != 0) {
     do {
       ppNVar6 = this->m_map;
-      pNVar9 = ppNVar6[uVar8];
+      p = ppNVar6[uVar8];
       if (ppNVar6[uVar8] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar9->m_next;
-          bdSecurityID::~bdSecurityID(&(pNVar9->m_key).m_secID);
-          pbVar3 = (pNVar9->m_key).m_ca.m_ptr;
+          pNVar2 = p->m_next;
+          bdSecurityID::~bdSecurityID(&(p->m_key).m_secID);
+          pbVar3 = (p->m_key).m_ca.m_ptr;
           if (pbVar3 != (bdCommonAddr *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -587,14 +587,14 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::cle
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar3 = (pNVar9->m_key).m_ca.m_ptr;
+              pbVar3 = (p->m_key).m_ca.m_ptr;
               if (pbVar3 != (bdCommonAddr *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar9->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
+              (p->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
             }
           }
-          pbVar4 = (pNVar9->m_data).m_ptr;
+          pbVar4 = (p->m_data).m_ptr;
           if (pbVar4 != (bdDTLSAssociation *)0x0) {
             LOCK();
             plVar1 = &pbVar4->_padding_;
@@ -602,15 +602,15 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::cle
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar5 == 1) {
-              pbVar4 = (pNVar9->m_data).m_ptr;
+              pbVar4 = (p->m_data).m_ptr;
               if (pbVar4 != (bdDTLSAssociation *)0x0) {
                 (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar9->m_data).m_ptr = (bdDTLSAssociation *)0x0;
+              (p->m_data).m_ptr = (bdDTLSAssociation *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar9);
-          pNVar9 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar6 = this->m_map;
       }
@@ -684,8 +684,8 @@ bdSharedLockGuard<bdSharedMutex>::~bdSharedLockGuard<bdSharedMutex>
 
 bool __thiscall
 bdSocketRouter::init
-          (bdSocketRouter *this,bdSocket *param_1,bdReference<bdCommonAddr> param_2,
-          bdSocketRouterConfig *param_3)
+          (bdSocketRouter *this,bdSocket *socket,bdReference<bdCommonAddr> localCommonAddr,
+          bdSocketRouterConfig *config)
 
 {
   bdSocketRouterConfig *this_00;
@@ -700,23 +700,23 @@ bdSocketRouter::init
   ushort uVar9;
   bool bVar10;
   bdECCKeyStatus bVar11;
-  bdLogMessageType bVar12;
-  char *pcVar13;
-  bdPacketInterceptor *pbVar14;
+  bdLogMessageType type;
+  char *baseChannel;
+  bdPacketInterceptor *interceptor;
   bdCommonAddr *local_res8;
-  uint uVar15;
-  char *pcVar16;
+  uint uVar12;
+  char *format;
   
   if (this->m_status == BD_SOCKET_ROUTER_UNINITIALIZED) {
-    if (param_1 == (bdSocket *)0x0) {
-      pcVar16 = "A valid socket pointer is required by this class";
-      uVar15 = 0x4a;
+    if (socket == (bdSocket *)0x0) {
+      format = "A valid socket pointer is required by this class";
+      uVar12 = 0x4a;
     }
     else {
-      if ((param_2.m_ptr)->_padding_ != 0) {
-        this->m_socket = param_1;
+      if ((localCommonAddr.m_ptr)->_padding_ != 0) {
+        this->m_socket = socket;
         bdReference<bdCommonAddr>::operator=
-                  (&this->m_localCommonAddr,(bdReference<bdCommonAddr> *)param_2.m_ptr);
+                  (&this->m_localCommonAddr,(bdReference<bdCommonAddr> *)localCommonAddr.m_ptr);
         bVar11 = bdECCKey::getStatus(&this->m_ECCKey);
         if ((bVar11 != BD_ECC_KEY_UNINITIALIZED) ||
            (bVar10 = bdECCKey::init(&this->m_ECCKey), bVar10)) {
@@ -727,25 +727,25 @@ bdSocketRouter::init
             UNLOCK();
           }
           bVar10 = bdNATTravClient::init
-                             (&this->m_natTrav,param_1,&this->m_qosBandwidth,
+                             (&this->m_natTrav,socket,&this->m_qosBandwidth,
                               (bdCommonAddr *)&local_res8,true,false);
           if (!bVar10) goto LAB_143745ea4;
-          bVar10 = bdRoutingLayer::init(&this->m_routingLayer,param_1);
+          bVar10 = bdRoutingLayer::init(&this->m_routingLayer,socket);
           if ((!bVar10) ||
-             (bVar10 = bdQoSProbe::init(&this->m_qosProber,param_1,&this->m_natTrav,
+             (bVar10 = bdQoSProbe::init(&this->m_qosProber,socket,&this->m_natTrav,
                                         &this->m_qosBandwidth,&this->m_routingLayer), !bVar10))
           goto LAB_143745ea4;
           this->m_status = BD_SOCKET_ROUTER_INITIALIZED;
           registerInterceptor(this,(bdPacketInterceptor *)&this->m_natTrav);
-          pbVar14 = (bdPacketInterceptor *)&(this->m_qosProber)._padding_;
+          interceptor = (bdPacketInterceptor *)&(this->m_qosProber)._padding_;
           if (this == (bdSocketRouter *)0xfffffffffffffcd0) {
-            pbVar14 = (bdPacketInterceptor *)0x0;
+            interceptor = (bdPacketInterceptor *)0x0;
           }
-          registerInterceptor(this,pbVar14);
+          registerInterceptor(this,interceptor);
           bdSecurityKeyMap::registerListener
                     (&this->m_keyStore,(bdSecurityKeyMapListener *)&this->_padding_);
-          bdNATTravClient::setSimulateNAT(&this->m_natTrav,param_3->m_simulateNAT);
-          if (param_3->m_simulateNAT != false) {
+          bdNATTravClient::setSimulateNAT(&this->m_natTrav,config->m_simulateNAT);
+          if (config->m_simulateNAT != false) {
             bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                          ,"bdSocketRouter::init",0x71,
@@ -753,24 +753,24 @@ bdSocketRouter::init
                         );
           }
           this_00 = &this->m_config;
-          uVar6 = *(undefined3 *)&param_3->field_0x1;
-          fVar7 = param_3->m_DTLSAssociationReceiveTimeout;
-          uVar15 = param_3->m_maxConnectionResets;
-          bVar10 = param_3->m_simulateNAT;
-          uVar8 = param_3->field_0xd;
-          uVar9 = param_3->m_cypherSuite;
-          pbVar4 = param_3->m_listener;
-          pbVar5 = param_3->m_relayManager;
-          this_00->m_ignoreConnectionReset = param_3->m_ignoreConnectionReset;
+          uVar6 = *(undefined3 *)&config->field_0x1;
+          fVar7 = config->m_DTLSAssociationReceiveTimeout;
+          uVar12 = config->m_maxConnectionResets;
+          bVar10 = config->m_simulateNAT;
+          uVar8 = config->field_0xd;
+          uVar9 = config->m_cypherSuite;
+          pbVar4 = config->m_listener;
+          pbVar5 = config->m_relayManager;
+          this_00->m_ignoreConnectionReset = config->m_ignoreConnectionReset;
           *(undefined3 *)&this_00->field_0x1 = uVar6;
           this_00->m_DTLSAssociationReceiveTimeout = fVar7;
-          (this->m_config).m_maxConnectionResets = uVar15;
+          (this->m_config).m_maxConnectionResets = uVar12;
           (this->m_config).m_simulateNAT = bVar10;
           (this->m_config).field_0xd = uVar8;
           (this->m_config).m_cypherSuite = uVar9;
           (this->m_config).m_listener = pbVar4;
           (this->m_config).m_relayManager = pbVar5;
-          this->m_relayManager = param_3->m_relayManager;
+          this->m_relayManager = config->m_relayManager;
           bVar10 = bdSocketRouterConfig::sanityCheckConfig(this_00);
           if (bVar10) goto LAB_143745ee6;
         }
@@ -784,35 +784,35 @@ LAB_143745ea4:
         this->m_status = BD_SOCKET_ROUTER_ERROR;
         goto LAB_143745ee6;
       }
-      pcVar16 = "A valid local common addr ref is required by this class";
-      uVar15 = 0x4f;
+      format = "A valid local common addr ref is required by this class";
+      uVar12 = 0x4f;
     }
-    pcVar13 = "err/";
-    bVar12 = BD_LOG_ERROR;
+    baseChannel = "err/";
+    type = BD_LOG_ERROR;
   }
   else {
-    pcVar16 = "init() called multiple times.";
-    uVar15 = 0x45;
-    pcVar13 = "warn/";
-    bVar12 = BD_LOG_WARNING;
+    format = "init() called multiple times.";
+    uVar12 = 0x45;
+    baseChannel = "warn/";
+    type = BD_LOG_WARNING;
   }
   bVar10 = false;
-  bdLogMessage(bVar12,pcVar13,"bdSocket/bdSocketRouter",
+  bdLogMessage(type,baseChannel,"bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-               ,"bdSocketRouter::init",uVar15,pcVar16);
+               ,"bdSocketRouter::init",uVar12,format);
 LAB_143745ee6:
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((localCommonAddr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((localCommonAddr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(localCommonAddr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (localCommonAddr.m_ptr)->_padding_ = 0;
     }
   }
   return bVar10;
@@ -834,14 +834,14 @@ bdLockGuard<bdSharedMutex>::~bdLockGuard<bdSharedMutex>(bdLockGuard<bdSharedMute
 
 bdReference<bdDTLSAssociation> * __thiscall
 bdReference<bdDTLSAssociation>::operator=
-          (bdReference<bdDTLSAssociation> *this,bdReference<bdDTLSAssociation> *param_1)
+          (bdReference<bdDTLSAssociation> *this,bdReference<bdDTLSAssociation> *other)
 
 {
   longlong *plVar1;
   bdDTLSAssociation *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdDTLSAssociation *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -852,7 +852,7 @@ bdReference<bdDTLSAssociation>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdDTLSAssociation *)0x0) {
       LOCK();
@@ -870,7 +870,7 @@ bdReference<bdDTLSAssociation>::operator=
 bool __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::get
           (bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-           *this,ushort *param_1,bdLinkedList<bdReference<bdDTLSAssociation>_> **param_2)
+           *this,ushort *key,bdLinkedList<bdReference<bdDTLSAssociation>_> **value)
 
 {
   Node *pNVar1;
@@ -878,15 +878,15 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 1) ^ (uint)(byte)*param_1 * 0x1000193)],
+                ((uint)*(byte *)((longlong)key + 1) ^ (uint)(byte)*key * 0x1000193)],
      pNVar1 != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == pNVar1->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        *param_2 = pNVar1->m_data;
+        *value = pNVar1->m_data;
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -913,30 +913,29 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::get
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          bdReference<bdCommonAddr> *param_1,bdReference<bdDTLSAssociation> *param_2)
+          bdReference<bdCommonAddr> *key,bdReference<bdDTLSAssociation> *value)
 
 {
-  Node *pNVar1;
+  Node *other;
   
   if ((this->m_size != 0) &&
-     (pNVar1 = this->m_map
-               [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)&param_1->m_ptr + 7) ^
-                (((((((uint)*(byte *)&param_1->m_ptr * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&param_1->m_ptr + 1)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&param_1->m_ptr + 2)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&param_1->m_ptr + 3)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&param_1->m_ptr + 4)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&param_1->m_ptr + 5)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&param_1->m_ptr + 6)) * 0x1000193)], pNVar1 != (Node *)0x0
-     )) {
+     (other = this->m_map
+              [this->m_capacity - 1 &
+               ((uint)*(byte *)((longlong)&key->m_ptr + 7) ^
+               (((((((uint)*(byte *)&key->m_ptr * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&key->m_ptr + 1)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&key->m_ptr + 2)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&key->m_ptr + 3)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&key->m_ptr + 4)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&key->m_ptr + 5)) * 0x1000193 ^
+               (uint)*(byte *)((longlong)&key->m_ptr + 6)) * 0x1000193)], other != (Node *)0x0)) {
     do {
-      if (param_1->m_ptr == (pNVar1->m_key).m_ptr) {
+      if (key->m_ptr == (other->m_key).m_ptr) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        bdReference<bdDTLSAssociation>::operator=(param_2,&pNVar1->m_data);
+        bdReference<bdDTLSAssociation>::operator=(value,&other->m_data);
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -951,8 +950,8 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
         UNLOCK();
         return true;
       }
-      pNVar1 = pNVar1->m_next;
-    } while (pNVar1 != (Node *)0x0);
+      other = other->m_next;
+    } while (other != (Node *)0x0);
   }
   return false;
 }
@@ -963,27 +962,27 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          bdEndpoint *param_1,bdReference<bdDTLSAssociation> *param_2)
+          bdEndpoint *key,bdReference<bdDTLSAssociation> *value)
 
 {
-  Node *pNVar1;
-  bool bVar2;
-  uint uVar3;
+  Node *other;
+  bool bVar1;
+  uint uVar2;
   
   if (this->m_size != 0) {
-    uVar3 = bdEndpointHashingClass::getHash(&this->m_hashClass,param_1);
-    for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
-        pNVar1 = pNVar1->m_next) {
-      bVar2 = bdEndpoint::operator==(param_1,&pNVar1->m_key);
-      if (bVar2) {
+    uVar2 = bdEndpointHashingClass::getHash(&this->m_hashClass,key);
+    for (other = this->m_map[this->m_capacity - 1 & uVar2]; other != (Node *)0x0;
+        other = other->m_next) {
+      bVar1 = bdEndpoint::operator==(key,&other->m_key);
+      if (bVar1) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        if (pNVar1 == (Node *)0x0) {
+        if (other == (Node *)0x0) {
           return false;
         }
-        bdReference<bdDTLSAssociation>::operator=(param_2,&pNVar1->m_data);
+        bdReference<bdDTLSAssociation>::operator=(value,&other->m_data);
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1008,8 +1007,8 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
 
 void __thiscall
 bdLinkedList<bdReference<bdDTLSAssociation>_>::addHead
-          (bdLinkedList<bdReference<bdDTLSAssociation>_> *this,
-          bdReference<bdDTLSAssociation> *param_1)
+          (bdLinkedList<bdReference<bdDTLSAssociation>_> *this,bdReference<bdDTLSAssociation> *value
+          )
 
 {
   Node *pNVar1;
@@ -1022,7 +1021,7 @@ bdLinkedList<bdReference<bdDTLSAssociation>_>::addHead
     pNVar3 = (Node *)0x0;
   }
   else {
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = value->m_ptr;
     (pNVar3->m_data).m_ptr = pbVar2;
     if (pbVar2 != (bdDTLSAssociation *)0x0) {
       LOCK();
@@ -1069,19 +1068,19 @@ bdLinkedList<bdReference<bdDTLSAssociation>_>::addHead
 bool __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::put
           (bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-           *this,ushort *param_1,bdLinkedList<bdReference<bdDTLSAssociation>_> **param_2)
+           *this,ushort *key,bdLinkedList<bdReference<bdDTLSAssociation>_> **value)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  Node **ppNVar5;
-  Node *pNVar6;
-  uint uVar7;
+  Node **p;
+  Node *pNVar2;
+  uint uVar3;
+  Node **ppNVar4;
+  Node *pNVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  uint uVar9;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1089,63 +1088,63 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
                  ,
                  "bdHashMap<unsigned short,class bdLinkedList<class bdReference<class bdDTLSAssociation> > *,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar10 = (uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1);
+  uVar9 = (uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1);
   uVar1 = this->m_capacity;
-  uVar9 = (ulonglong)uVar1;
-  uVar8 = (ulonglong)(uVar1 - 1 & uVar10);
-  ppNVar2 = this->m_map;
-  pNVar6 = ppNVar2[uVar8];
-  if (pNVar6 != (Node *)0x0) {
+  uVar8 = (ulonglong)uVar1;
+  uVar7 = (ulonglong)(uVar1 - 1 & uVar9);
+  p = this->m_map;
+  pNVar5 = p[uVar7];
+  if (pNVar5 != (Node *)0x0) {
     do {
-      if (*param_1 == pNVar6->m_key) {
+      if (*key == pNVar5->m_key) {
         return false;
       }
-      pNVar6 = pNVar6->m_next;
-    } while (pNVar6 != (Node *)0x0);
+      pNVar5 = pNVar5->m_next;
+    } while (pNVar5 != (Node *)0x0);
   }
-  uVar7 = this->m_size;
-  if (this->m_threshold < uVar7 + 1) {
-    uVar4 = bdBitOperations::nextPowerOf2(uVar1 * 2);
-    uVar7 = this->m_capacity;
-    if (uVar7 < uVar4) {
-      this->m_capacity = uVar4;
-      this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-      ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-      this->m_map = ppNVar5;
+  uVar6 = this->m_size;
+  if (this->m_threshold < uVar6 + 1) {
+    uVar3 = bdBitOperations::nextPowerOf2(uVar1 * 2);
+    uVar6 = this->m_capacity;
+    if (uVar6 < uVar3) {
+      this->m_capacity = uVar3;
+      this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+      ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+      this->m_map = ppNVar4;
       this->m_size = 0;
-      memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
-      ppNVar5 = ppNVar2;
+      memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
+      ppNVar4 = p;
       if (uVar1 != 0) {
         do {
-          pNVar6 = *ppNVar5;
-          while (pNVar6 != (Node *)0x0) {
-            put(this,&pNVar6->m_key,&pNVar6->m_data);
-            pNVar3 = pNVar6->m_next;
-            bdMemory::deallocate(pNVar6);
-            pNVar6 = pNVar3;
+          pNVar5 = *ppNVar4;
+          while (pNVar5 != (Node *)0x0) {
+            put(this,&pNVar5->m_key,&pNVar5->m_data);
+            pNVar2 = pNVar5->m_next;
+            bdMemory::deallocate(pNVar5);
+            pNVar5 = pNVar2;
           }
-          uVar9 = uVar9 - 1;
-          ppNVar5 = ppNVar5 + 1;
-        } while (uVar9 != 0);
+          uVar8 = uVar8 - 1;
+          ppNVar4 = ppNVar4 + 1;
+        } while (uVar8 != 0);
       }
-      bdMemory::deallocate(ppNVar2);
-      uVar7 = this->m_capacity;
+      bdMemory::deallocate(p);
+      uVar6 = this->m_capacity;
     }
-    uVar8 = (ulonglong)(uVar7 - 1 & uVar10);
-    uVar7 = this->m_size;
+    uVar7 = (ulonglong)(uVar6 - 1 & uVar9);
+    uVar6 = this->m_size;
   }
-  this->m_size = uVar7 + 1;
-  pNVar6 = bdMemory::allocate(0x18);
-  if (pNVar6 == (Node *)0x0) {
-    pNVar6 = (Node *)0x0;
+  this->m_size = uVar6 + 1;
+  pNVar5 = bdMemory::allocate(0x18);
+  if (pNVar5 == (Node *)0x0) {
+    pNVar5 = (Node *)0x0;
   }
   else {
-    pNVar3 = this->m_map[uVar8];
-    pNVar6->m_data = *param_2;
-    pNVar6->m_key = *param_1;
-    pNVar6->m_next = pNVar3;
+    pNVar2 = this->m_map[uVar7];
+    pNVar5->m_data = *value;
+    pNVar5->m_key = *key;
+    pNVar5->m_next = pNVar2;
   }
-  this->m_map[uVar8] = pNVar6;
+  this->m_map[uVar7] = pNVar5;
   return true;
 }
 
@@ -1155,7 +1154,7 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::put
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          bdReference<bdCommonAddr> *param_1,bdReference<bdDTLSAssociation> *param_2)
+          bdReference<bdCommonAddr> *key,bdReference<bdDTLSAssociation> *value)
 
 {
   Node *pNVar1;
@@ -1172,19 +1171,18 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
                  ,
                  "bdHashMap<class bdReference<class bdCommonAddr>,class bdReference<class bdDTLSAssociation>,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar6 = (((((((uint)*(byte *)&param_1->m_ptr * 0x1000193 ^
-               (uint)*(byte *)((longlong)&param_1->m_ptr + 1)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)&param_1->m_ptr + 2)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)&param_1->m_ptr + 3)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)&param_1->m_ptr + 4)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)&param_1->m_ptr + 5)) * 0x1000193 ^
-          (uint)*(byte *)((longlong)&param_1->m_ptr + 6)) * 0x1000193 ^
-          (uint)*(byte *)((longlong)&param_1->m_ptr + 7);
+  uVar6 = (((((((uint)*(byte *)&key->m_ptr * 0x1000193 ^ (uint)*(byte *)((longlong)&key->m_ptr + 1))
+               * 0x1000193 ^ (uint)*(byte *)((longlong)&key->m_ptr + 2)) * 0x1000193 ^
+             (uint)*(byte *)((longlong)&key->m_ptr + 3)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)&key->m_ptr + 4)) * 0x1000193 ^
+           (uint)*(byte *)((longlong)&key->m_ptr + 5)) * 0x1000193 ^
+          (uint)*(byte *)((longlong)&key->m_ptr + 6)) * 0x1000193 ^
+          (uint)*(byte *)((longlong)&key->m_ptr + 7);
   uVar7 = (ulonglong)(this->m_capacity - 1 & uVar6);
   pNVar4 = this->m_map[uVar7];
   if (pNVar4 != (Node *)0x0) {
     do {
-      if (param_1->m_ptr == (pNVar4->m_key).m_ptr) {
+      if (key->m_ptr == (pNVar4->m_key).m_ptr) {
         return false;
       }
       pNVar4 = pNVar4->m_next;
@@ -1203,14 +1201,14 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
   }
   else {
     pNVar1 = this->m_map[uVar7];
-    pbVar2 = param_2->m_ptr;
+    pbVar2 = value->m_ptr;
     (pNVar4->m_data).m_ptr = pbVar2;
     if (pbVar2 != (bdDTLSAssociation *)0x0) {
       LOCK();
       *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
       UNLOCK();
     }
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = key->m_ptr;
     (pNVar4->m_key).m_ptr = pbVar3;
     if (pbVar3 != (bdCommonAddr *)0x0) {
       LOCK();
@@ -1229,7 +1227,7 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
           (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,
-          bdEndpoint *param_1,bdReference<bdAddrHandle> *param_2)
+          bdEndpoint *key,bdReference<bdAddrHandle> *value)
 
 {
   Node *pNVar1;
@@ -1246,7 +1244,7 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
                  ,
                  "bdHashMap<class bdEndpoint,class bdReference<class bdAddrHandle>,class bdEndpointHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,param_1);
+  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,key);
   uVar7 = (ulonglong)(this->m_capacity - 1 & uVar4);
   pNVar5 = this->m_map[uVar7];
   while( true ) {
@@ -1264,20 +1262,20 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
       }
       else {
         pNVar1 = this->m_map[uVar7];
-        pbVar2 = param_2->m_ptr;
+        pbVar2 = value->m_ptr;
         (pNVar5->m_data).m_ptr = pbVar2;
         if (pbVar2 != (bdAddrHandle *)0x0) {
           LOCK();
           *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
           UNLOCK();
         }
-        bdEndpoint::bdEndpoint(&pNVar5->m_key,param_1);
+        bdEndpoint::bdEndpoint(&pNVar5->m_key,key);
         pNVar5->m_next = pNVar1;
       }
       this->m_map[uVar7] = pNVar5;
       return true;
     }
-    bVar3 = bdEndpoint::operator==(param_1,&pNVar5->m_key);
+    bVar3 = bdEndpoint::operator==(key,&pNVar5->m_key);
     if (bVar3) break;
     pNVar5 = pNVar5->m_next;
   }
@@ -1290,7 +1288,7 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          bdEndpoint *param_1,bdReference<bdDTLSAssociation> *param_2)
+          bdEndpoint *key,bdReference<bdDTLSAssociation> *value)
 
 {
   Node *pNVar1;
@@ -1307,7 +1305,7 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
                  ,
                  "bdHashMap<class bdEndpoint,class bdReference<class bdDTLSAssociation>,class bdEndpointHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,param_1);
+  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,key);
   uVar7 = (ulonglong)(this->m_capacity - 1 & uVar4);
   pNVar5 = this->m_map[uVar7];
   while( true ) {
@@ -1325,20 +1323,20 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
       }
       else {
         pNVar1 = this->m_map[uVar7];
-        pbVar2 = param_2->m_ptr;
+        pbVar2 = value->m_ptr;
         (pNVar5->m_data).m_ptr = pbVar2;
         if (pbVar2 != (bdDTLSAssociation *)0x0) {
           LOCK();
           *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
           UNLOCK();
         }
-        bdEndpoint::bdEndpoint(&pNVar5->m_key,param_1);
+        bdEndpoint::bdEndpoint(&pNVar5->m_key,key);
         pNVar5->m_next = pNVar1;
       }
       this->m_map[uVar7] = pNVar5;
       return true;
     }
-    bVar3 = bdEndpoint::operator==(param_1,&pNVar5->m_key);
+    bVar3 = bdEndpoint::operator==(key,&pNVar5->m_key);
     if (bVar3) break;
     pNVar5 = pNVar5->m_next;
   }
@@ -1350,10 +1348,10 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
 
 void __cdecl
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::Node::operator_delete
-          (void *param_1)
+          (void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1362,10 +1360,10 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::Node::op
 
 void __cdecl
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::Node::operator_delete
-          (void *param_1)
+          (void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1548,7 +1546,7 @@ LAB_14374a476:
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::remove
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          bdReference<bdCommonAddr> *param_1)
+          bdReference<bdCommonAddr> *key)
 
 {
   Node *pNVar1;
@@ -1564,21 +1562,21 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
   uVar2 = ((ulonglong)
-           ((((((((uint)*(byte *)&param_1->m_ptr * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&param_1->m_ptr + 1)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&param_1->m_ptr + 2)) * 0x1000193 ^
-               (uint)*(byte *)((longlong)&param_1->m_ptr + 3)) * 0x1000193 ^
-              (uint)*(byte *)((longlong)&param_1->m_ptr + 4)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)&param_1->m_ptr + 5)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)&param_1->m_ptr + 6)) * 0x1000193) ^
-          (ulonglong)*(byte *)((longlong)&param_1->m_ptr + 7)) & (ulonglong)(this->m_capacity - 1);
+           ((((((((uint)*(byte *)&key->m_ptr * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&key->m_ptr + 1)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&key->m_ptr + 2)) * 0x1000193 ^
+               (uint)*(byte *)((longlong)&key->m_ptr + 3)) * 0x1000193 ^
+              (uint)*(byte *)((longlong)&key->m_ptr + 4)) * 0x1000193 ^
+             (uint)*(byte *)((longlong)&key->m_ptr + 5)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)&key->m_ptr + 6)) * 0x1000193) ^
+          (ulonglong)*(byte *)((longlong)&key->m_ptr + 7)) & (ulonglong)(this->m_capacity - 1);
   pNVar1 = this->m_map[uVar2];
   if (pNVar1 != (Node *)0x0) {
     pNVar3 = (Node *)0x0;
     do {
       this_00 = pNVar1;
       pNVar1 = this_00->m_next;
-      if (param_1->m_ptr == (this_00->m_key).m_ptr) {
+      if (key->m_ptr == (this_00->m_key).m_ptr) {
         if (pNVar3 != (Node *)0x0) {
           pNVar3->m_next = pNVar1;
           Node::_scalar_deleting_destructor_(this_00,1);
@@ -1602,7 +1600,7 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
           (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,
-          bdEndpoint *param_1)
+          bdEndpoint *key)
 
 {
   Node *this_00;
@@ -1618,7 +1616,7 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
                  "bdHashMap<class bdEndpoint,class bdReference<class bdAddrHandle>,class bdEndpointHashingClass>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,param_1);
+  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,key);
   uVar4 = this->m_capacity - 1 & uVar4;
   pNVar2 = this->m_map[uVar4];
   pNVar1 = (Node *)0x0;
@@ -1627,7 +1625,7 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    bVar3 = bdEndpoint::operator==(param_1,&this_00->m_key);
+    bVar3 = bdEndpoint::operator==(key,&this_00->m_key);
     if (bVar3) break;
     pNVar2 = this_00->m_next;
     pNVar1 = this_00;
@@ -1649,7 +1647,7 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::remove
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          bdEndpoint *param_1)
+          bdEndpoint *key)
 
 {
   Node *this_00;
@@ -1665,7 +1663,7 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::rem
                  "bdHashMap<class bdEndpoint,class bdReference<class bdDTLSAssociation>,class bdEndpointHashingClass>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,param_1);
+  uVar4 = bdEndpointHashingClass::getHash(&this->m_hashClass,key);
   uVar4 = this->m_capacity - 1 & uVar4;
   pNVar2 = this->m_map[uVar4];
   pNVar1 = (Node *)0x0;
@@ -1674,7 +1672,7 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::rem
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    bVar3 = bdEndpoint::operator==(param_1,&this_00->m_key);
+    bVar3 = bdEndpoint::operator==(key,&this_00->m_key);
     if (bVar3) break;
     pNVar2 = this_00->m_next;
     pNVar1 = this_00;
@@ -1699,18 +1697,18 @@ bool __thiscall bdSocketRouter::quit(bdSocketRouter *this)
   longlong *plVar1;
   bdAtomic<unsigned_int> *pbVar2;
   uint uVar3;
-  bdLinkedList<bdReference<bdDTLSAssociation>_> *pbVar4;
-  bdDTLSAssociation *pbVar5;
-  Node *pNVar6;
-  longlong lVar7;
+  bdLinkedList<bdReference<bdDTLSAssociation>_> *p;
+  bdDTLSAssociation *pbVar4;
+  Node *pNVar5;
+  longlong lVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  uint uVar10;
-  bdPacketInterceptor *pbVar12;
-  Node **ppNVar13;
-  Node *pNVar14;
-  Node *pNVar15;
-  Node *pNVar11;
+  uint uVar9;
+  bdPacketInterceptor *interceptor;
+  Node **ppNVar11;
+  Node *pNVar12;
+  Node *pNVar13;
+  Node *pNVar10;
   
   if (this->m_status == BD_SOCKET_ROUTER_UNINITIALIZED) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
@@ -1718,7 +1716,7 @@ bool __thiscall bdSocketRouter::quit(bdSocketRouter *this)
                  ,"bdSocketRouter::quit",0xe1,"quit() called multiple times.");
     return false;
   }
-  pNVar15 = (Node *)0x0;
+  pNVar13 = (Node *)0x0;
   this->m_status = BD_SOCKET_ROUTER_UNINITIALIZED;
   bdSecurityKeyMap::unregisterListener(&this->m_keyStore);
   bdSharedMutex::lock(&this->m_endpointToDTLSMutex);
@@ -1726,82 +1724,82 @@ bool __thiscall bdSocketRouter::quit(bdSocketRouter *this)
             (&this->m_endpointToDtlsMap);
   bdSharedMutex::unlock(&this->m_endpointToDTLSMutex);
   bdSharedMutex::lock(&this->m_vtagToDTLSMutex);
-  pNVar11 = pNVar15;
+  pNVar10 = pNVar13;
   if ((this->m_vtagToDtlsMap).m_size != 0) {
     uVar3 = (this->m_vtagToDtlsMap).m_capacity;
     if (uVar3 != 0) {
       do {
-        if ((this->m_vtagToDtlsMap).m_map[(longlong)pNVar11] != (Node *)0x0) break;
-        uVar10 = (int)pNVar11 + 1;
-        pNVar11 = (Node *)(ulonglong)uVar10;
-      } while (uVar10 < uVar3);
+        if ((this->m_vtagToDtlsMap).m_map[(longlong)pNVar10] != (Node *)0x0) break;
+        uVar9 = (int)pNVar10 + 1;
+        pNVar10 = (Node *)(ulonglong)uVar9;
+      } while (uVar9 < uVar3);
     }
-    ppNVar13 = (this->m_vtagToDtlsMap).m_map;
-    if (ppNVar13[(longlong)pNVar11] != (Node *)0x0) {
+    ppNVar11 = (this->m_vtagToDtlsMap).m_map;
+    if (ppNVar11[(longlong)pNVar10] != (Node *)0x0) {
       LOCK();
       pbVar2 = &(this->m_vtagToDtlsMap).m_numIterators;
       pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + 1);
       UNLOCK();
-      ppNVar13 = (this->m_vtagToDtlsMap).m_map;
+      ppNVar11 = (this->m_vtagToDtlsMap).m_map;
     }
-    pNVar14 = ppNVar13[(longlong)pNVar11];
-    if (ppNVar13[(longlong)pNVar11] == (Node *)0x0) goto LAB_14374afcc;
+    pNVar12 = ppNVar11[(longlong)pNVar10];
+    if (ppNVar11[(longlong)pNVar10] == (Node *)0x0) goto LAB_14374afcc;
     do {
       while( true ) {
-        pbVar4 = pNVar14->m_data;
-        if (pbVar4 != (bdLinkedList<bdReference<bdDTLSAssociation>_> *)0x0) {
-          pNVar11 = pbVar4->m_head;
-          while (pNVar11 != (Node *)0x0) {
-            pNVar15 = pNVar11->m_next;
-            pbVar5 = (pNVar11->m_data).m_ptr;
-            if (pbVar5 != (bdDTLSAssociation *)0x0) {
+        p = pNVar12->m_data;
+        if (p != (bdLinkedList<bdReference<bdDTLSAssociation>_> *)0x0) {
+          pNVar10 = p->m_head;
+          while (pNVar10 != (Node *)0x0) {
+            pNVar13 = pNVar10->m_next;
+            pbVar4 = (pNVar10->m_data).m_ptr;
+            if (pbVar4 != (bdDTLSAssociation *)0x0) {
               LOCK();
-              plVar1 = &pbVar5->_padding_;
-              lVar7 = *plVar1;
+              plVar1 = &pbVar4->_padding_;
+              lVar6 = *plVar1;
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
-              if ((int)lVar7 == 1) {
-                pbVar5 = (pNVar11->m_data).m_ptr;
-                if (pbVar5 != (bdDTLSAssociation *)0x0) {
-                  (**(code **)pbVar5->_padding_)(pbVar5,1);
+              if ((int)lVar6 == 1) {
+                pbVar4 = (pNVar10->m_data).m_ptr;
+                if (pbVar4 != (bdDTLSAssociation *)0x0) {
+                  (**(code **)pbVar4->_padding_)(pbVar4,1);
                 }
-                (pNVar11->m_data).m_ptr = (bdDTLSAssociation *)0x0;
+                (pNVar10->m_data).m_ptr = (bdDTLSAssociation *)0x0;
               }
             }
-            bdMemory::deallocate(pNVar11);
-            pbVar4->m_head = pNVar15;
-            pNVar11 = pNVar15;
+            bdMemory::deallocate(pNVar10);
+            p->m_head = pNVar13;
+            pNVar10 = pNVar13;
           }
-          pbVar4->m_tail = pNVar15;
-          pbVar4->m_size = (uint)pNVar15;
-          bdMemory::deallocate(pbVar4);
+          p->m_tail = pNVar13;
+          p->m_size = (uint)pNVar13;
+          bdMemory::deallocate(p);
         }
-        pNVar6 = pNVar14->m_next;
-        if (pNVar6 != (Node *)0x0) break;
+        pNVar5 = pNVar12->m_next;
+        if (pNVar5 != (Node *)0x0) break;
         uVar3 = (this->m_vtagToDtlsMap).m_capacity;
-        uVar10 = (uVar3 - 1 &
-                 ((uint)*(byte *)((longlong)&pNVar14->m_key + 1) ^
-                 (uint)(byte)pNVar14->m_key * 0x1000193)) + 1;
-        if (uVar3 <= uVar10) {
+        uVar9 = (uVar3 - 1 &
+                ((uint)*(byte *)((longlong)&pNVar12->m_key + 1) ^
+                (uint)(byte)pNVar12->m_key * 0x1000193)) + 1;
+        if (uVar3 <= uVar9) {
 LAB_14374af74:
           LOCK();
           pbVar2 = &(this->m_vtagToDtlsMap).m_numIterators;
           pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + -1);
           UNLOCK();
-          pNVar11 = pNVar15;
+          pNVar10 = pNVar13;
           goto LAB_14374af82;
         }
-        while (pNVar14 = (this->m_vtagToDtlsMap).m_map[uVar10], pNVar14 == (Node *)0x0) {
-          uVar10 = uVar10 + 1;
-          if (uVar3 <= uVar10) goto LAB_14374af74;
+        while (pNVar12 = (this->m_vtagToDtlsMap).m_map[uVar9], pNVar12 == (Node *)0x0) {
+          uVar9 = uVar9 + 1;
+          if (uVar3 <= uVar9) goto LAB_14374af74;
         }
       }
-      pNVar14 = pNVar6;
-    } while (pNVar6 != (Node *)0x0);
-    pNVar11 = (Node *)0x0;
+      pNVar12 = pNVar5;
+    } while (pNVar5 != (Node *)0x0);
+    pNVar10 = (Node *)0x0;
   }
 LAB_14374af82:
-  if (pNVar11 != (Node *)0x0) {
+  if (pNVar10 != (Node *)0x0) {
     bdHandleAssert((this->m_vtagToDtlsMap).m_numIterators.m_value != (atomic<unsigned_int>)0x0,
                    "m_numIterators != 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1821,21 +1819,21 @@ LAB_14374afcc:
   if (this->m_sendtoBuffer != (bdPacketBuffer *)0x0) {
     bdPacketBuffer::clearAll(this->m_sendtoBuffer);
   }
-  this->m_socket = (bdSocket *)pNVar15;
-  bVar8 = bdNATTravClient::quit(&this->m_natTrav);
-  bVar9 = bdQoSProbe::quit(&this->m_qosProber);
-  if ((bVar9) && (bVar8)) {
-    bVar8 = true;
+  this->m_socket = (bdSocket *)pNVar13;
+  bVar7 = bdNATTravClient::quit(&this->m_natTrav);
+  bVar8 = bdQoSProbe::quit(&this->m_qosProber);
+  if ((bVar8) && (bVar7)) {
+    bVar7 = true;
   }
   else {
-    bVar8 = false;
+    bVar7 = false;
   }
   unregisterInterceptor(this,(bdPacketInterceptor *)&this->m_natTrav);
-  pbVar12 = (bdPacketInterceptor *)&(this->m_qosProber)._padding_;
+  interceptor = (bdPacketInterceptor *)&(this->m_qosProber)._padding_;
   if (&this->m_qosProber == (bdQoSProbe *)0x0) {
-    pbVar12 = (bdPacketInterceptor *)0x0;
+    interceptor = (bdPacketInterceptor *)0x0;
   }
-  unregisterInterceptor(this,pbVar12);
+  unregisterInterceptor(this,interceptor);
   bdMemory::deallocate((this->m_interceptors).m_data);
   (this->m_interceptors).m_data = (bdPacketInterceptor **)0x0;
   (this->m_interceptors).m_capacity = 0;
@@ -1850,7 +1848,7 @@ LAB_14374afcc:
   bdSharedMutex::unlock(&this->m_migratingDtlsMutex);
   bdSecurityKeyMap::clear(&this->m_keyStore);
   bdSocketRouterConfig::reset(&this->m_config);
-  return bVar8;
+  return bVar7;
 }
 
 
@@ -1858,47 +1856,47 @@ LAB_14374afcc:
 
 void __thiscall
 bdLinkedList<bdReference<bdDTLSAssociation>_>::removeAt
-          (bdLinkedList<bdReference<bdDTLSAssociation>_> *this,void **param_1)
+          (bdLinkedList<bdReference<bdDTLSAssociation>_> *this,void **position)
 
 {
   longlong *plVar1;
-  Node *pNVar2;
-  bdDTLSAssociation *pbVar3;
-  longlong lVar4;
+  Node *p;
+  bdDTLSAssociation *pbVar2;
+  longlong lVar3;
   undefined8 in_R8;
   undefined8 in_R9;
   
-  pNVar2 = *param_1;
-  if (pNVar2 != (Node *)0x0) {
-    *param_1 = pNVar2->m_next;
-    if (pNVar2 == this->m_head) {
+  p = *position;
+  if (p != (Node *)0x0) {
+    *position = p->m_next;
+    if (p == this->m_head) {
       this->m_head = this->m_head->m_next;
     }
     else {
-      pNVar2->m_prev->m_next = pNVar2->m_next;
+      p->m_prev->m_next = p->m_next;
     }
-    if (pNVar2 == this->m_tail) {
-      this->m_tail = pNVar2->m_prev;
+    if (p == this->m_tail) {
+      this->m_tail = p->m_prev;
     }
     else {
-      pNVar2->m_next->m_prev = pNVar2->m_prev;
+      p->m_next->m_prev = p->m_prev;
     }
-    pbVar3 = (pNVar2->m_data).m_ptr;
-    if (pbVar3 != (bdDTLSAssociation *)0x0) {
+    pbVar2 = (p->m_data).m_ptr;
+    if (pbVar2 != (bdDTLSAssociation *)0x0) {
       LOCK();
-      plVar1 = &pbVar3->_padding_;
-      lVar4 = *plVar1;
+      plVar1 = &pbVar2->_padding_;
+      lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar4 == 1) {
-        pbVar3 = (pNVar2->m_data).m_ptr;
-        if (pbVar3 != (bdDTLSAssociation *)0x0) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,0xfffffffffffffffe);
+      if ((int)lVar3 == 1) {
+        pbVar2 = (p->m_data).m_ptr;
+        if (pbVar2 != (bdDTLSAssociation *)0x0) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,0xfffffffffffffffe);
         }
-        (pNVar2->m_data).m_ptr = (bdDTLSAssociation *)0x0;
+        (p->m_data).m_ptr = (bdDTLSAssociation *)0x0;
       }
     }
-    bdMemory::deallocate(pNVar2);
+    bdMemory::deallocate(p);
     this->m_size = this->m_size - 1;
   }
   return;
@@ -1910,7 +1908,7 @@ bdLinkedList<bdReference<bdDTLSAssociation>_>::removeAt
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
           (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,
-          void **param_1)
+          void **iterator)
 
 {
   void *pvVar1;
@@ -1928,10 +1926,10 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
                  "bdHashMap<class bdEndpoint,class bdReference<class bdAddrHandle>,class bdEndpointHashingClass>::remove"
                  ,0xf9,"bdHashMap::remove, more than one iterator held while removing from hashmap")
   ;
-  pNVar6 = *(Node **)((longlong)*param_1 + 0x18);
+  pNVar6 = *(Node **)((longlong)*iterator + 0x18);
   if (pNVar6 == (Node *)0x0) {
     uVar4 = bdEndpointHashingClass::getHash
-                      (&this->m_hashClass,(bdEndpoint *)((longlong)*param_1 + 8));
+                      (&this->m_hashClass,(bdEndpoint *)((longlong)*iterator + 8));
     uVar5 = this->m_capacity;
     uVar4 = (uVar5 - 1 & uVar4) + 1;
     if (uVar4 < uVar5) {
@@ -1948,8 +1946,8 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
     UNLOCK();
   }
 LAB_14374bb40:
-  pvVar1 = *param_1;
-  *param_1 = pNVar6;
+  pvVar1 = *iterator;
+  *iterator = pNVar6;
   uVar5 = bdEndpointHashingClass::getHash(&this->m_hashClass,(bdEndpoint *)((longlong)pvVar1 + 8));
   uVar5 = this->m_capacity - 1 & uVar5;
   pNVar2 = this->m_map[uVar5];
@@ -1981,7 +1979,7 @@ LAB_14374bb40:
 bool __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::remove
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          void **param_1)
+          void **iterator)
 
 {
   void *pvVar1;
@@ -1999,10 +1997,10 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::rem
                  "bdHashMap<class bdEndpoint,class bdReference<class bdDTLSAssociation>,class bdEndpointHashingClass>::remove"
                  ,0xf9,"bdHashMap::remove, more than one iterator held while removing from hashmap")
   ;
-  pNVar6 = *(Node **)((longlong)*param_1 + 0x18);
+  pNVar6 = *(Node **)((longlong)*iterator + 0x18);
   if (pNVar6 == (Node *)0x0) {
     uVar4 = bdEndpointHashingClass::getHash
-                      (&this->m_hashClass,(bdEndpoint *)((longlong)*param_1 + 8));
+                      (&this->m_hashClass,(bdEndpoint *)((longlong)*iterator + 8));
     uVar5 = this->m_capacity;
     uVar4 = (uVar5 - 1 & uVar4) + 1;
     if (uVar4 < uVar5) {
@@ -2019,8 +2017,8 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::rem
     UNLOCK();
   }
 LAB_14374be00:
-  pvVar1 = *param_1;
-  *param_1 = pNVar6;
+  pvVar1 = *iterator;
+  *iterator = pNVar6;
   uVar5 = bdEndpointHashingClass::getHash(&this->m_hashClass,(bdEndpoint *)((longlong)pvVar1 + 8));
   uVar5 = this->m_capacity - 1 & uVar5;
   pNVar2 = this->m_map[uVar5];
@@ -2050,7 +2048,7 @@ LAB_14374be00:
 // 14374CFD0  shouldUseRelay  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:301)
 
 bool __thiscall
-bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdAddrHandle> *param_1)
+bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   longlong *plVar1;
@@ -2060,7 +2058,7 @@ bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdAddrHandle> *p
   undefined8 in_R9;
   bdCommonAddr *local_res8 [4];
   
-  local_res8[0] = (param_1->m_ptr->m_endpoint).m_ca.m_ptr;
+  local_res8[0] = (addrHandle->m_ptr->m_endpoint).m_ca.m_ptr;
   if (local_res8[0] != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_res8[0]->_padding_ = (int)local_res8[0]->_padding_ + 1;
@@ -2084,7 +2082,7 @@ bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdAddrHandle> *p
 // 14374D070  shouldUseRelay  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:307)
 
 bool __thiscall
-bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdCommonAddr> *param_1)
+bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdCommonAddr> *remote)
 
 {
   bdSocketRouterRelayManager *pbVar1;
@@ -2097,7 +2095,7 @@ bdSocketRouter::shouldUseRelay(bdSocketRouter *this,bdReference<bdCommonAddr> *p
   cVar3 = (**(code **)(this->_padding_ + 0xa0))();
   pbVar1 = this->m_relayManager;
   if (pbVar1 != (bdSocketRouterRelayManager *)0x0) {
-    local_res8 = param_1->m_ptr;
+    local_res8 = remote->m_ptr;
     pcVar2 = *(code **)((longlong)*pbVar1 + 8);
     if (local_res8 != (bdCommonAddr *)0x0) {
       LOCK();
@@ -2223,8 +2221,7 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
 // 14374D140  shouldUseRelayIfNatTravFails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:350)
 
 bool __thiscall
-bdSocketRouter::shouldUseRelayIfNatTravFails
-          (bdSocketRouter *this,bdReference<bdCommonAddr> *param_1)
+bdSocketRouter::shouldUseRelayIfNatTravFails(bdSocketRouter *this,bdReference<bdCommonAddr> *remote)
 
 {
   bdSocketRouterRelayManager *pbVar1;
@@ -2235,7 +2232,7 @@ bdSocketRouter::shouldUseRelayIfNatTravFails
   
   pbVar1 = this->m_relayManager;
   if (pbVar1 != (bdSocketRouterRelayManager *)0x0) {
-    local_res8[0] = param_1->m_ptr;
+    local_res8[0] = remote->m_ptr;
     pcVar2 = *(code **)((longlong)*pbVar1 + 0x10);
     if (local_res8[0] != (bdCommonAddr *)0x0) {
       LOCK();
@@ -2260,7 +2257,7 @@ bdSocketRouter::shouldUseRelayIfNatTravFails
 void * __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::
 getIterator(bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-            *this,ushort *param_1)
+            *this,ushort *key)
 
 {
   Node *pNVar1;
@@ -2268,10 +2265,10 @@ getIterator(bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 1) ^ (uint)(byte)*param_1 * 0x1000193)],
+                ((uint)*(byte *)((longlong)key + 1) ^ (uint)(byte)*key * 0x1000193)],
      pNVar1 != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == pNVar1->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2290,7 +2287,7 @@ getIterator(bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>
 void * __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::getIterator
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          bdReference<bdCommonAddr> *param_1)
+          bdReference<bdCommonAddr> *key)
 
 {
   Node *pNVar1;
@@ -2298,17 +2295,16 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)&param_1->m_ptr + 7) ^
-                (((((((uint)*(byte *)&param_1->m_ptr * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&param_1->m_ptr + 1)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&param_1->m_ptr + 2)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&param_1->m_ptr + 3)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&param_1->m_ptr + 4)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&param_1->m_ptr + 5)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&param_1->m_ptr + 6)) * 0x1000193)], pNVar1 != (Node *)0x0
-     )) {
+                ((uint)*(byte *)((longlong)&key->m_ptr + 7) ^
+                (((((((uint)*(byte *)&key->m_ptr * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&key->m_ptr + 1)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&key->m_ptr + 2)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&key->m_ptr + 3)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&key->m_ptr + 4)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&key->m_ptr + 5)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&key->m_ptr + 6)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
     do {
-      if (param_1->m_ptr == (pNVar1->m_key).m_ptr) {
+      if (key->m_ptr == (pNVar1->m_key).m_ptr) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2327,7 +2323,7 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 void * __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::getIterator
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          bdEndpoint *param_1)
+          bdEndpoint *key)
 
 {
   Node *pNVar1;
@@ -2335,10 +2331,10 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdEndpointHashingClass::getHash(&this->m_hashClass,param_1);
+    uVar3 = bdEndpointHashingClass::getHash(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdEndpoint::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdEndpoint::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -2378,10 +2374,10 @@ uint __thiscall bdSocketRouter::getNumBoundRelays(bdSocketRouter *this)
 
 void __thiscall
 bdSocketRouter::setClientAuthToken
-          (bdSocketRouter *this,bdClientAuthToken *param_1,uint param_2,ulong64 param_3)
+          (bdSocketRouter *this,bdClientAuthToken *clientAuthToken,uint titleID,ulong64 userID)
 
 {
-  bdRoutingLayer::setClientAuthToken(&this->m_routingLayer,param_1,param_2,param_3);
+  bdRoutingLayer::setClientAuthToken(&this->m_routingLayer,clientAuthToken,titleID,userID);
   return;
 }
 
@@ -2391,7 +2387,7 @@ bdSocketRouter::setClientAuthToken
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdSocketRouter::connect(bdSocketRouter *this,bdReference<bdAddrHandle> *param_1)
+bool __thiscall bdSocketRouter::connect(bdSocketRouter *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   longlong *plVar1;
@@ -2402,25 +2398,25 @@ bool __thiscall bdSocketRouter::connect(bdSocketRouter *this,bdReference<bdAddrH
   bdCommonAddr *pbVar5;
   bdAddrHandle *pbVar6;
   bdCommonAddr *this_01;
-  bdCommonAddr *pbVar7;
-  code *pcVar8;
+  bdCommonAddr *other;
+  code *pcVar7;
   Node *this_02;
-  Node *pNVar9;
-  longlong lVar10;
-  bdReference<bdAddrHandle> *pbVar11;
+  Node *pNVar8;
+  longlong lVar9;
+  bdReference<bdAddrHandle> *pbVar10;
   bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this_03;
-  Node *pNVar12;
+  Node *pNVar11;
+  bool bVar12;
   bool bVar13;
-  bool bVar14;
-  char cVar15;
-  uint uVar16;
-  bdReference<bdAddrHandle> bVar17;
-  bdAddr *pbVar18;
-  bdReference<bdAddrHandle> *pbVar19;
-  bdSharedMutex *pbVar20;
-  bdRelayAssociationListener *pbVar21;
+  char cVar14;
+  uint uVar15;
+  bdReference<bdAddrHandle> bVar16;
+  bdAddr *pbVar17;
+  bdReference<bdAddrHandle> *pbVar18;
+  bdSharedMutex *pbVar19;
+  bdRelayAssociationListener *listener;
   undefined1 auStackY_618 [32];
-  char *pcVar22;
+  char *pcVar20;
   bool local_5d8;
   bdDTLSAssociation *pbStack_5c8;
   bdDTLSAssociation **ppbStack_5c0;
@@ -2452,23 +2448,23 @@ bool __thiscall bdSocketRouter::connect(bdSocketRouter *this,bdReference<bdAddrH
   local_538 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_618;
   local_5d8 = false;
-  local_5b0 = param_1;
+  local_5b0 = addrHandle;
   local_5a0 = this;
   if (this->m_status != BD_SOCKET_ROUTER_INITIALIZED) {
-    pcVar22 = "Cannot connect before class has been initialized";
-    uVar16 = 0x181;
+    pcVar20 = "Cannot connect before class has been initialized";
+    uVar15 = 0x181;
 LAB_143743879:
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                 ,"bdSocketRouter::connect",uVar16,pcVar22);
+                 ,"bdSocketRouter::connect",uVar15,pcVar20);
     return false;
   }
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
-    pcVar22 = "Cannot connect using null addr handle ref";
-    uVar16 = 0x186;
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
+    pcVar20 = "Cannot connect using null addr handle ref";
+    uVar15 = 0x186;
     goto LAB_143743879;
   }
-  pbVar5 = (param_1->m_ptr->m_endpoint).m_ca.m_ptr;
+  pbVar5 = (addrHandle->m_ptr->m_endpoint).m_ca.m_ptr;
   plVar1 = &pbVar5->_padding_;
   if (pbVar5 != (bdCommonAddr *)0x0) {
     LOCK();
@@ -2489,38 +2485,38 @@ LAB_143743879:
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::connect",400,local_448);
-  bdSecurityInfo::toString(&(param_1->m_ptr->m_endpoint).m_secID,local_468,0x12);
+  bdSecurityInfo::toString(&(addrHandle->m_ptr->m_endpoint).m_secID,local_468,0x12);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::connect",0x194,"Using security ID: %s");
-  bVar13 = bdSecurityKeyMap::contains(&this->m_keyStore,&(param_1->m_ptr->m_endpoint).m_secID);
-  if (!bVar13) {
+  bVar12 = bdSecurityKeyMap::contains(&this->m_keyStore,&(addrHandle->m_ptr->m_endpoint).m_secID);
+  if (!bVar12) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::connect",0x19a,"Security ID is not registered. ");
   }
-  bVar4 = param_1->m_ptr->m_status;
+  bVar4 = addrHandle->m_ptr->m_status;
   switch(bVar4) {
   case BD_ADDR_NOT_CONSTRUCTED:
   case BD_ADDR_NOT_RESOLVED:
   case BD_ADDR_ERROR:
   case BD_ADDR_UNRESOLVED:
     if (bVar4 == BD_ADDR_ERROR) {
-      pcVar22 = "Address resolution failed. Trying again.";
-      uVar16 = 0x1a8;
+      pcVar20 = "Address resolution failed. Trying again.";
+      uVar15 = 0x1a8;
     }
     else if (bVar4 == BD_ADDR_UNRESOLVED) {
-      pcVar22 = "Address has been unregistered. Starting again.";
-      uVar16 = 0x1ac;
+      pcVar20 = "Address has been unregistered. Starting again.";
+      uVar15 = 0x1ac;
     }
     else {
-      pcVar22 = "Address not resolved. Sending to NAT Trav.";
-      uVar16 = 0x1b0;
+      pcVar20 = "Address not resolved. Sending to NAT Trav.";
+      uVar15 = 0x1b0;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                 ,"bdSocketRouter::connect",uVar16,pcVar22);
-    pbVar6 = param_1->m_ptr;
+                 ,"bdSocketRouter::connect",uVar15,pcVar20);
+    pbVar6 = addrHandle->m_ptr;
     if (pbVar5 != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)plVar1 = (int)*plVar1 + 1;
@@ -2529,36 +2525,36 @@ LAB_143743879:
     plStack_5b8 = &pbVar5->_padding_;
     pbStack_588 = pbVar5;
     bdEndpoint::bdEndpoint(&bStack_520,(bdCommonAddr *)&pbStack_588,&(pbVar6->m_endpoint).m_secID);
-    pbVar20 = &this->m_endpointToAddrMutex;
-    pbStack_530 = pbVar20;
-    bdSharedMutex::lock(pbVar20);
+    pbVar19 = &this->m_endpointToAddrMutex;
+    pbStack_530 = pbVar19;
+    bdSharedMutex::lock(pbVar19);
     this_00 = &this->m_endpointToAddrMap;
-    bVar13 = bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
-                       (this_00,&bStack_520,param_1);
-    bdSharedMutex::unlock(pbVar20);
-    pbVar19 = local_5b0;
-    if (bVar13) {
+    bVar12 = bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
+                       (this_00,&bStack_520,addrHandle);
+    bdSharedMutex::unlock(pbVar19);
+    pbVar18 = local_5b0;
+    if (bVar12) {
 LAB_143743d38:
       pbStack_5c8 = (bdDTLSAssociation *)0x0;
-      bVar13 = false;
-      pbVar20 = &this->m_endpointToDTLSMutex;
-      pbStack_540 = pbVar20;
-      bdSharedMutex::lock_shared(pbVar20);
+      bVar12 = false;
+      pbVar19 = &this->m_endpointToDTLSMutex;
+      pbStack_540 = pbVar19;
+      bdSharedMutex::lock_shared(pbVar19);
       pbStack_5a8 = &this->m_endpointToDtlsMap;
       ppbStack_5c0 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::
                      getIterator(pbStack_5a8);
       this_03 = pbStack_5a8;
-      pbVar11 = local_5b0;
+      pbVar10 = local_5b0;
       while ((ppbStack_5c0 != (bdDTLSAssociation **)0x0 &&
-             (pbVar19 = local_5b0, pbVar20 = pbStack_540, this = local_5a0, !bVar13))) {
+             (pbVar18 = local_5b0, pbVar19 = pbStack_540, this = local_5a0, !bVar12))) {
         if (ppbStack_5c0 != &pbStack_5c8) {
           if (pbStack_5c8 != (bdDTLSAssociation *)0x0) {
             LOCK();
             plVar1 = &pbStack_5c8->_padding_;
-            lVar10 = *plVar1;
+            lVar9 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar10 == 1) {
+            if ((int)lVar9 == 1) {
               (**(code **)pbStack_5c8->_padding_)(pbStack_5c8,1);
             }
           }
@@ -2569,39 +2565,39 @@ LAB_143743d38:
             UNLOCK();
           }
         }
-        bVar17 = bdDTLSAssociation::getAddrHandle(pbStack_5c8);
-        this_01 = *(bdCommonAddr **)((bVar17.m_ptr)->_padding_ + 0x10);
+        bVar16 = bdDTLSAssociation::getAddrHandle(pbStack_5c8);
+        this_01 = *(bdCommonAddr **)((bVar16.m_ptr)->_padding_ + 0x10);
         if (this_01 != (bdCommonAddr *)0x0) {
           LOCK();
           *(int *)&this_01->_padding_ = (int)this_01->_padding_ + 1;
           UNLOCK();
         }
-        pbVar7 = (pbVar11->m_ptr->m_endpoint).m_ca.m_ptr;
-        if (pbVar7 != (bdCommonAddr *)0x0) {
+        other = (pbVar10->m_ptr->m_endpoint).m_ca.m_ptr;
+        if (other != (bdCommonAddr *)0x0) {
           LOCK();
-          *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
+          *(int *)&other->_padding_ = (int)other->_padding_ + 1;
           UNLOCK();
         }
         pbStack_578 = this_01;
-        pbStack_528 = pbVar7;
-        bVar14 = bdCommonAddr::operator==(this_01,pbVar7);
-        if (pbVar7 != (bdCommonAddr *)0x0) {
+        pbStack_528 = other;
+        bVar13 = bdCommonAddr::operator==(this_01,other);
+        if (other != (bdCommonAddr *)0x0) {
           LOCK();
-          plVar1 = &pbVar7->_padding_;
-          lVar10 = *plVar1;
+          plVar1 = &other->_padding_;
+          lVar9 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar10 == 1) {
-            (**(code **)pbVar7->_padding_)(pbVar7,1);
+          if ((int)lVar9 == 1) {
+            (**(code **)other->_padding_)(other,1);
           }
         }
         if (pbStack_578 != (bdCommonAddr *)0x0) {
           LOCK();
           plVar1 = &this_01->_padding_;
-          lVar10 = *plVar1;
+          lVar9 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar10 == 1) {
+          if ((int)lVar9 == 1) {
             (**(code **)pbStack_578->_padding_)(pbStack_578,1);
           }
         }
@@ -2618,33 +2614,33 @@ LAB_143743d38:
             puStack_598 = (undefined8 *)0x0;
           }
         }
-        if (bVar14) {
-          bVar13 = true;
-          pbVar20 = pbStack_540;
+        if (bVar13) {
+          bVar12 = true;
+          pbVar19 = pbStack_540;
           this = local_5a0;
-          pbVar19 = local_5b0;
+          pbVar18 = local_5b0;
         }
         else {
           bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::next
                     (this_03,&ppbStack_5c0);
-          pbVar20 = pbStack_540;
+          pbVar19 = pbStack_540;
           this = local_5a0;
-          pbVar19 = local_5b0;
+          pbVar18 = local_5b0;
         }
       }
       bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::releaseIterator
                 (&this->m_endpointToDtlsMap,ppbStack_5c0);
-      bdSharedMutex::unlock_shared(pbVar20);
-      if (bVar13) {
+      bdSharedMutex::unlock_shared(pbVar19);
+      if (bVar12) {
         bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                      ,"bdSocketRouter::connect",0x1e9,
                      "Connection already exists in m_endpointToDtlsMap and we bypass NAT discovery")
         ;
         if (pbStack_5c8 != (bdDTLSAssociation *)0x0) {
-          pcVar8 = *(code **)(this->_padding_ + 8);
-          bVar17 = bdDTLSAssociation::getAddrHandle(pbStack_5c8);
-          pbVar18 = bdAddrHandle::getRealAddr((bdAddrHandle *)(bVar17.m_ptr)->_padding_,&bStack_508)
+          pcVar7 = *(code **)(this->_padding_ + 8);
+          bVar16 = bdDTLSAssociation::getAddrHandle(pbStack_5c8);
+          pbVar17 = bdAddrHandle::getRealAddr((bdAddrHandle *)(bVar16.m_ptr)->_padding_,&bStack_508)
           ;
           if (pbVar5 != (bdCommonAddr *)0x0) {
             LOCK();
@@ -2652,7 +2648,7 @@ LAB_143743d38:
             UNLOCK();
           }
           pbStack_570 = pbVar5;
-          (*pcVar8)(this,&pbStack_570,pbVar18);
+          (*pcVar7)(this,&pbStack_570,pbVar17);
           if (puStack_568 != (undefined8 *)0x0) {
             LOCK();
             piVar2 = (int *)(puStack_568 + 1);
@@ -2667,8 +2663,8 @@ LAB_143743d38:
         }
       }
       else {
-        cVar15 = (**(code **)(this->_padding_ + 0x90))(this,pbVar19);
-        if (cVar15 == '\0') {
+        cVar14 = (**(code **)(this->_padding_ + 0x90))(this,pbVar18);
+        if (cVar14 == '\0') {
           bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::connect",0x1fe,"Performing NAT discovery");
@@ -2686,9 +2682,9 @@ LAB_143743d38:
           bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::connect",0x1f7,"Using relay to connect");
-          pbVar21 = (bdRelayAssociationListener *)&this->_padding_;
+          listener = (bdRelayAssociationListener *)&this->_padding_;
           if (this == (bdSocketRouter *)0x0) {
-            pbVar21 = (bdRelayAssociationListener *)0x0;
+            listener = (bdRelayAssociationListener *)0x0;
           }
           if (pbVar5 != (bdCommonAddr *)0x0) {
             LOCK();
@@ -2697,23 +2693,23 @@ LAB_143743d38:
           }
           pbStack_560 = pbVar5;
           local_5d8 = bdRoutingLayer::connect
-                                (&this->m_routingLayer,(bdCommonAddr *)&pbStack_560,pbVar21);
+                                (&this->m_routingLayer,(bdCommonAddr *)&pbStack_560,listener);
         }
       }
       if (pbStack_5c8 != (bdDTLSAssociation *)0x0) {
         LOCK();
         plVar1 = &pbStack_5c8->_padding_;
-        lVar10 = *plVar1;
+        lVar9 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar10 == 1) {
+        if ((int)lVar9 == 1) {
           (**(code **)pbStack_5c8->_padding_)(pbStack_5c8,1);
         }
       }
       if (local_5d8 != false) {
-        bVar4 = pbVar19->m_ptr->m_status;
+        bVar4 = pbVar18->m_ptr->m_status;
         if ((bVar4 < BD_ADDR_RESOLVING) || (bVar4 == BD_ADDR_UNRESOLVED)) {
-          pbVar19->m_ptr->m_status = BD_ADDR_RESOLVING;
+          pbVar18->m_ptr->m_status = BD_ADDR_RESOLVING;
         }
       }
     }
@@ -2731,8 +2727,8 @@ LAB_143743d38:
       }
       pbStack_580 = pbVar5;
       bdNATTravClient::cancelConnect(&this->m_natTrav,(bdCommonAddr *)&pbStack_580);
-      pbStack_548 = pbVar20;
-      bdSharedMutex::lock(pbVar20);
+      pbStack_548 = pbVar19;
+      bdSharedMutex::lock(pbVar19);
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                    ,"bdSocketRouter::connect",0x1c8,"Removing addr from map .... and re-adding");
@@ -2744,33 +2740,33 @@ LAB_143743d38:
                      ,0xa5,
                      "bdHashMap::remove, another iterator is being held while removing from hashmap"
                     );
-      uVar16 = bdEndpointHashingClass::getHash(&(this->m_endpointToAddrMap).m_hashClass,&bStack_520)
+      uVar15 = bdEndpointHashingClass::getHash(&(this->m_endpointToAddrMap).m_hashClass,&bStack_520)
       ;
-      uVar16 = (this->m_endpointToAddrMap).m_capacity - 1 & uVar16;
-      pNVar12 = (this->m_endpointToAddrMap).m_map[uVar16];
-      pNVar9 = (Node *)0x0;
-      while (this_02 = pNVar12, this_02 != (Node *)0x0) {
-        bVar13 = bdEndpoint::operator==(&bStack_520,&this_02->m_key);
-        if (bVar13) {
-          if (pNVar9 == (Node *)0x0) {
-            (this->m_endpointToAddrMap).m_map[uVar16] = this_02->m_next;
+      uVar15 = (this->m_endpointToAddrMap).m_capacity - 1 & uVar15;
+      pNVar11 = (this->m_endpointToAddrMap).m_map[uVar15];
+      pNVar8 = (Node *)0x0;
+      while (this_02 = pNVar11, this_02 != (Node *)0x0) {
+        bVar12 = bdEndpoint::operator==(&bStack_520,&this_02->m_key);
+        if (bVar12) {
+          if (pNVar8 == (Node *)0x0) {
+            (this->m_endpointToAddrMap).m_map[uVar15] = this_02->m_next;
           }
           else {
-            pNVar9->m_next = this_02->m_next;
+            pNVar8->m_next = this_02->m_next;
           }
           bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::Node::
           _scalar_deleting_destructor_(this_02,1);
           this_00->m_size = this_00->m_size - 1;
           break;
         }
-        pNVar9 = this_02;
-        pNVar12 = this_02->m_next;
+        pNVar8 = this_02;
+        pNVar11 = this_02->m_next;
       }
-      pbVar19 = local_5b0;
-      bVar13 = bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
+      pbVar18 = local_5b0;
+      bVar12 = bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::put
                          (this_00,&bStack_520,local_5b0);
       bdSharedMutex::unlock(pbStack_548);
-      if (bVar13) goto LAB_143743d38;
+      if (bVar12) goto LAB_143743d38;
       bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                    ,"bdSocketRouter::connect",0x20d,"Repeated failure to add addr to map");
@@ -2780,39 +2776,39 @@ LAB_143743d38:
     if (bStack_520.m_ca.m_ptr != (bdCommonAddr *)0x0) {
       LOCK();
       plVar1 = &(bStack_520.m_ca.m_ptr)->_padding_;
-      lVar10 = *plVar1;
+      lVar9 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar10 == 1) && (bStack_520.m_ca.m_ptr != (bdCommonAddr *)0x0)) {
+      if (((int)lVar9 == 1) && (bStack_520.m_ca.m_ptr != (bdCommonAddr *)0x0)) {
         (**(code **)(bStack_520.m_ca.m_ptr)->_padding_)(bStack_520.m_ca.m_ptr,1);
       }
     }
     goto switchD_143743a49_default;
   case BD_ADDR_RESOLVING:
-    pcVar22 = "Address already resolving. Nothing to do.";
-    uVar16 = 0x229;
+    pcVar20 = "Address already resolving. Nothing to do.";
+    uVar15 = 0x229;
     break;
   case BD_ADDR_RESOLVED:
-    pcVar22 = "Address already resolved. Nothing to do.";
-    uVar16 = 0x230;
+    pcVar20 = "Address already resolved. Nothing to do.";
+    uVar15 = 0x230;
     break;
   case BD_ADDR_CONNECTED:
-    pcVar22 = "Address already connected. Nothing to do.";
-    uVar16 = 0x236;
+    pcVar20 = "Address already connected. Nothing to do.";
+    uVar15 = 0x236;
     break;
   default:
     goto switchD_143743a49_default;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-               ,"bdSocketRouter::connect",uVar16,pcVar22);
+               ,"bdSocketRouter::connect",uVar15,pcVar20);
 switchD_143743a49_default:
   if (pbVar5 != (bdCommonAddr *)0x0) {
     LOCK();
-    lVar10 = *local_550;
+    lVar9 = *local_550;
     *(int *)local_550 = (int)*local_550 + -1;
     UNLOCK();
-    if ((int)lVar10 == 1) {
+    if ((int)lVar9 == 1) {
       (**(code **)pbVar5->_padding_)(pbVar5,1);
     }
   }
@@ -2825,10 +2821,10 @@ switchD_143743a49_default:
 void __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::
 releaseIterator(bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-                *this,void *param_1)
+                *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2850,10 +2846,10 @@ releaseIterator(bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociat
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::releaseIterator
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          void *param_1)
+          void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2875,10 +2871,10 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::releaseIterator
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          void *param_1)
+          void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2900,16 +2896,16 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::rel
 void __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::next
           (bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-           *this,void **param_1)
+           *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   if (*(void **)((longlong)pvVar2 + 0x10) != (void *)0x0) {
-    *param_1 = *(void **)((longlong)pvVar2 + 0x10);
+    *iterator = *(void **)((longlong)pvVar2 + 0x10);
     return;
   }
   uVar1 = this->m_capacity;
@@ -2919,13 +2915,13 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -2938,32 +2934,32 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::next
           (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,
-          void **param_1)
+          void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x18);
+  pvVar2 = *(void **)((longlong)*iterator + 0x18);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdEndpointHashingClass::getHash(&this->m_hashClass,(bdEndpoint *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdEndpointHashingClass::getHash
+                    (&this->m_hashClass,(bdEndpoint *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -2976,32 +2972,32 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::next
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::next
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          void **param_1)
+          void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x18);
+  pvVar2 = *(void **)((longlong)*iterator + 0x18);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdEndpointHashingClass::getHash(&this->m_hashClass,(bdEndpoint *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdEndpointHashingClass::getHash
+                    (&this->m_hashClass,(bdEndpoint *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -3014,13 +3010,13 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::nex
 void __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::createMap
           (bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-           *this,uint param_1,float param_2)
+           *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3029,10 +3025,10 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -3045,13 +3041,13 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::createMap
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          uint param_1,float param_2)
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3060,10 +3056,10 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -3075,14 +3071,14 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::createMap
-          (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,uint param_1
-          ,float param_2)
+          (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3091,10 +3087,10 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::createMa
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -3107,13 +3103,13 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::createMa
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::createMap
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          uint param_1,float param_2)
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3122,10 +3118,10 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::cre
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -3137,20 +3133,20 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::cre
 
 uint __cdecl
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::
-getNextCapacity(uint param_1)
+getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -3161,20 +3157,20 @@ getNextCapacity(uint param_1)
 
 uint __cdecl
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::getNextCapacity
-          (uint param_1)
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -3185,20 +3181,20 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 
 uint __cdecl
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::getNextCapacity
-          (uint param_1)
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -3209,20 +3205,20 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::getNextC
 
 uint __cdecl
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::getNextCapacity
-          (uint param_1)
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -3234,43 +3230,43 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
 void __thiscall
 bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::resize
           (bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>
-           *this,uint param_1)
+           *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -3281,77 +3277,77 @@ bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashi
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::resize
           (bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass> *this,
-          uint param_1)
+          uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdCommonAddr *pbVar5;
-  bdDTLSAssociation *pbVar6;
-  Node *pNVar7;
-  longlong lVar8;
-  uint uVar9;
-  Node **ppNVar10;
-  ulonglong uVar11;
+  Node **p;
+  Node *pNVar3;
+  bdCommonAddr *pbVar4;
+  bdDTLSAssociation *pbVar5;
+  Node *value;
+  longlong lVar6;
+  uint uVar7;
+  Node **ppNVar8;
+  ulonglong uVar9;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar9 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar9) {
-    this->m_capacity = uVar9;
-    this->m_threshold = (uint)(longlong)((float)uVar9 * this->m_loadFactor);
-    ppNVar10 = bdMemory::allocate((ulonglong)uVar9 * 8);
-    this->m_map = ppNVar10;
+  uVar7 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar7) {
+    this->m_capacity = uVar7;
+    this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
+    ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
+    this->m_map = ppNVar8;
     this->m_size = 0;
-    memset(ppNVar10,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar11 = (ulonglong)uVar2;
-      ppNVar10 = ppNVar3;
+      uVar9 = (ulonglong)uVar2;
+      ppNVar8 = p;
       do {
-        pNVar7 = *ppNVar10;
-        while (pNVar7 != (Node *)0x0) {
-          put(this,&pNVar7->m_key,&pNVar7->m_data);
-          pNVar4 = pNVar7->m_next;
-          pbVar5 = (pNVar7->m_key).m_ptr;
-          if (pbVar5 != (bdCommonAddr *)0x0) {
+        value = *ppNVar8;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          pbVar4 = (value->m_key).m_ptr;
+          if (pbVar4 != (bdCommonAddr *)0x0) {
+            LOCK();
+            plVar1 = &pbVar4->_padding_;
+            lVar6 = *plVar1;
+            *(int *)plVar1 = (int)*plVar1 + -1;
+            UNLOCK();
+            if ((int)lVar6 == 1) {
+              pbVar4 = (value->m_key).m_ptr;
+              if (pbVar4 != (bdCommonAddr *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
+              }
+              (value->m_key).m_ptr = (bdCommonAddr *)0x0;
+            }
+          }
+          pbVar5 = (value->m_data).m_ptr;
+          if (pbVar5 != (bdDTLSAssociation *)0x0) {
             LOCK();
             plVar1 = &pbVar5->_padding_;
-            lVar8 = *plVar1;
+            lVar6 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar5 = (pNVar7->m_key).m_ptr;
-              if (pbVar5 != (bdCommonAddr *)0x0) {
+            if ((int)lVar6 == 1) {
+              pbVar5 = (value->m_data).m_ptr;
+              if (pbVar5 != (bdDTLSAssociation *)0x0) {
                 (**(code **)pbVar5->_padding_)(pbVar5,1);
               }
-              (pNVar7->m_key).m_ptr = (bdCommonAddr *)0x0;
+              (value->m_data).m_ptr = (bdDTLSAssociation *)0x0;
             }
           }
-          pbVar6 = (pNVar7->m_data).m_ptr;
-          if (pbVar6 != (bdDTLSAssociation *)0x0) {
-            LOCK();
-            plVar1 = &pbVar6->_padding_;
-            lVar8 = *plVar1;
-            *(int *)plVar1 = (int)*plVar1 + -1;
-            UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar6 = (pNVar7->m_data).m_ptr;
-              if (pbVar6 != (bdDTLSAssociation *)0x0) {
-                (**(code **)pbVar6->_padding_)(pbVar6,1);
-              }
-              (pNVar7->m_data).m_ptr = (bdDTLSAssociation *)0x0;
-            }
-          }
-          bdMemory::deallocate(pNVar7);
-          pNVar7 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar10 = ppNVar10 + 1;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        ppNVar8 = ppNVar8 + 1;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -3361,79 +3357,79 @@ bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClas
 
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::resize
-          (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,uint param_1
+          (bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *this,uint newSize
           )
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdCommonAddr *pbVar5;
-  bdAddrHandle *pbVar6;
-  Node *pNVar7;
-  longlong lVar8;
-  uint uVar9;
-  Node **ppNVar10;
-  ulonglong uVar11;
+  Node **p;
+  Node *pNVar3;
+  bdCommonAddr *pbVar4;
+  bdAddrHandle *pbVar5;
+  Node *value;
+  longlong lVar6;
+  uint uVar7;
+  Node **ppNVar8;
+  ulonglong uVar9;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar9 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar9) {
-    this->m_capacity = uVar9;
-    this->m_threshold = (uint)(longlong)((float)uVar9 * this->m_loadFactor);
-    ppNVar10 = bdMemory::allocate((ulonglong)uVar9 * 8);
-    this->m_map = ppNVar10;
+  uVar7 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar7) {
+    this->m_capacity = uVar7;
+    this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
+    ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
+    this->m_map = ppNVar8;
     this->m_size = 0;
-    memset(ppNVar10,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar11 = (ulonglong)uVar2;
-      ppNVar10 = ppNVar3;
+      uVar9 = (ulonglong)uVar2;
+      ppNVar8 = p;
       do {
-        pNVar7 = *ppNVar10;
-        while (pNVar7 != (Node *)0x0) {
-          put(this,&pNVar7->m_key,&pNVar7->m_data);
-          pNVar4 = pNVar7->m_next;
-          bdSecurityID::~bdSecurityID(&(pNVar7->m_key).m_secID);
-          pbVar5 = (pNVar7->m_key).m_ca.m_ptr;
-          if (pbVar5 != (bdCommonAddr *)0x0) {
+        value = *ppNVar8;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          bdSecurityID::~bdSecurityID(&(value->m_key).m_secID);
+          pbVar4 = (value->m_key).m_ca.m_ptr;
+          if (pbVar4 != (bdCommonAddr *)0x0) {
+            LOCK();
+            plVar1 = &pbVar4->_padding_;
+            lVar6 = *plVar1;
+            *(int *)plVar1 = (int)*plVar1 + -1;
+            UNLOCK();
+            if ((int)lVar6 == 1) {
+              pbVar4 = (value->m_key).m_ca.m_ptr;
+              if (pbVar4 != (bdCommonAddr *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
+              }
+              (value->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
+            }
+          }
+          pbVar5 = (value->m_data).m_ptr;
+          if (pbVar5 != (bdAddrHandle *)0x0) {
             LOCK();
             plVar1 = &pbVar5->_padding_;
-            lVar8 = *plVar1;
+            lVar6 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar5 = (pNVar7->m_key).m_ca.m_ptr;
-              if (pbVar5 != (bdCommonAddr *)0x0) {
+            if ((int)lVar6 == 1) {
+              pbVar5 = (value->m_data).m_ptr;
+              if (pbVar5 != (bdAddrHandle *)0x0) {
                 (**(code **)pbVar5->_padding_)(pbVar5,1);
               }
-              (pNVar7->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
+              (value->m_data).m_ptr = (bdAddrHandle *)0x0;
             }
           }
-          pbVar6 = (pNVar7->m_data).m_ptr;
-          if (pbVar6 != (bdAddrHandle *)0x0) {
-            LOCK();
-            plVar1 = &pbVar6->_padding_;
-            lVar8 = *plVar1;
-            *(int *)plVar1 = (int)*plVar1 + -1;
-            UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar6 = (pNVar7->m_data).m_ptr;
-              if (pbVar6 != (bdAddrHandle *)0x0) {
-                (**(code **)pbVar6->_padding_)(pbVar6,1);
-              }
-              (pNVar7->m_data).m_ptr = (bdAddrHandle *)0x0;
-            }
-          }
-          bdMemory::deallocate(pNVar7);
-          pNVar7 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar10 = ppNVar10 + 1;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        ppNVar8 = ppNVar8 + 1;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -3444,78 +3440,78 @@ bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::resize
 void __thiscall
 bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::resize
           (bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass> *this,
-          uint param_1)
+          uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdCommonAddr *pbVar5;
-  bdDTLSAssociation *pbVar6;
-  Node *pNVar7;
-  longlong lVar8;
-  uint uVar9;
-  Node **ppNVar10;
-  ulonglong uVar11;
+  Node **p;
+  Node *pNVar3;
+  bdCommonAddr *pbVar4;
+  bdDTLSAssociation *pbVar5;
+  Node *value;
+  longlong lVar6;
+  uint uVar7;
+  Node **ppNVar8;
+  ulonglong uVar9;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar9 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar9) {
-    this->m_capacity = uVar9;
-    this->m_threshold = (uint)(longlong)((float)uVar9 * this->m_loadFactor);
-    ppNVar10 = bdMemory::allocate((ulonglong)uVar9 * 8);
-    this->m_map = ppNVar10;
+  uVar7 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar7) {
+    this->m_capacity = uVar7;
+    this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
+    ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
+    this->m_map = ppNVar8;
     this->m_size = 0;
-    memset(ppNVar10,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar11 = (ulonglong)uVar2;
-      ppNVar10 = ppNVar3;
+      uVar9 = (ulonglong)uVar2;
+      ppNVar8 = p;
       do {
-        pNVar7 = *ppNVar10;
-        while (pNVar7 != (Node *)0x0) {
-          put(this,&pNVar7->m_key,&pNVar7->m_data);
-          pNVar4 = pNVar7->m_next;
-          bdSecurityID::~bdSecurityID(&(pNVar7->m_key).m_secID);
-          pbVar5 = (pNVar7->m_key).m_ca.m_ptr;
-          if (pbVar5 != (bdCommonAddr *)0x0) {
+        value = *ppNVar8;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          bdSecurityID::~bdSecurityID(&(value->m_key).m_secID);
+          pbVar4 = (value->m_key).m_ca.m_ptr;
+          if (pbVar4 != (bdCommonAddr *)0x0) {
+            LOCK();
+            plVar1 = &pbVar4->_padding_;
+            lVar6 = *plVar1;
+            *(int *)plVar1 = (int)*plVar1 + -1;
+            UNLOCK();
+            if ((int)lVar6 == 1) {
+              pbVar4 = (value->m_key).m_ca.m_ptr;
+              if (pbVar4 != (bdCommonAddr *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
+              }
+              (value->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
+            }
+          }
+          pbVar5 = (value->m_data).m_ptr;
+          if (pbVar5 != (bdDTLSAssociation *)0x0) {
             LOCK();
             plVar1 = &pbVar5->_padding_;
-            lVar8 = *plVar1;
+            lVar6 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar5 = (pNVar7->m_key).m_ca.m_ptr;
-              if (pbVar5 != (bdCommonAddr *)0x0) {
+            if ((int)lVar6 == 1) {
+              pbVar5 = (value->m_data).m_ptr;
+              if (pbVar5 != (bdDTLSAssociation *)0x0) {
                 (**(code **)pbVar5->_padding_)(pbVar5,1);
               }
-              (pNVar7->m_key).m_ca.m_ptr = (bdCommonAddr *)0x0;
+              (value->m_data).m_ptr = (bdDTLSAssociation *)0x0;
             }
           }
-          pbVar6 = (pNVar7->m_data).m_ptr;
-          if (pbVar6 != (bdDTLSAssociation *)0x0) {
-            LOCK();
-            plVar1 = &pbVar6->_padding_;
-            lVar8 = *plVar1;
-            *(int *)plVar1 = (int)*plVar1 + -1;
-            UNLOCK();
-            if ((int)lVar8 == 1) {
-              pbVar6 = (pNVar7->m_data).m_ptr;
-              if (pbVar6 != (bdDTLSAssociation *)0x0) {
-                (**(code **)pbVar6->_padding_)(pbVar6,1);
-              }
-              (pNVar7->m_data).m_ptr = (bdDTLSAssociation *)0x0;
-            }
-          }
-          bdMemory::deallocate(pNVar7);
-          pNVar7 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar10 = ppNVar10 + 1;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        ppNVar8 = ppNVar8 + 1;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -3523,7 +3519,8 @@ bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::res
 
 // 1437448E0  disconnect  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:577)
 
-bool __thiscall bdSocketRouter::disconnect(bdSocketRouter *this,bdReference<bdAddrHandle> *param_1)
+bool __thiscall
+bdSocketRouter::disconnect(bdSocketRouter *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   longlong *plVar1;
@@ -3541,14 +3538,14 @@ bool __thiscall bdSocketRouter::disconnect(bdSocketRouter *this,bdReference<bdAd
   Node *local_res8;
   undefined8 *local_res20;
   uint uVar11;
-  char *pcVar12;
+  char *format;
   bdDTLSAssociation *local_58;
   bdSharedMutex *local_50;
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
   if (this->m_status == BD_SOCKET_ROUTER_INITIALIZED) {
-    if (param_1->m_ptr != (bdAddrHandle *)0x0) {
+    if (addrHandle->m_ptr != (bdAddrHandle *)0x0) {
       uVar11 = 0;
       this_00 = &this->m_endpointToDTLSMutex;
       local_50 = this_00;
@@ -3567,10 +3564,10 @@ bool __thiscall bdSocketRouter::disconnect(bdSocketRouter *this,bdReference<bdAd
                          "More than one DTLS connection found for an addrHandle");
           }
           if (this->m_sendtoBuffer != (bdPacketBuffer *)0x0) {
-            uVar11 = bdEndpoint::getHash(&param_1->m_ptr->m_endpoint);
+            uVar11 = bdEndpoint::getHash(&addrHandle->m_ptr->m_endpoint);
             bdPacketBuffer::clearBuffer(this->m_sendtoBuffer,uVar11);
           }
-          bVar8 = bdAddressMap::unregisterAddr(&this->m_addrMap,param_1);
+          bVar8 = bdAddressMap::unregisterAddr(&this->m_addrMap,addrHandle);
           return bVar8;
         }
         this_01 = (local_res8->m_data).m_ptr;
@@ -3581,7 +3578,8 @@ bool __thiscall bdSocketRouter::disconnect(bdSocketRouter *this,bdReference<bdAd
           UNLOCK();
         }
         bVar10 = bdDTLSAssociation::getAddrHandle(this_01);
-        bVar8 = bdAddrHandle::operator==((bdAddrHandle *)(bVar10.m_ptr)->_padding_,param_1->m_ptr);
+        bVar8 = bdAddrHandle::operator==
+                          ((bdAddrHandle *)(bVar10.m_ptr)->_padding_,addrHandle->m_ptr);
         if (local_res20 != (undefined8 *)0x0) {
           LOCK();
           piVar2 = (int *)(local_res20 + 1);
@@ -3645,16 +3643,16 @@ LAB_143744acd:
         }
       } while( true );
     }
-    pcVar12 = "Cannot disconnect using null addr handle ref";
+    format = "Cannot disconnect using null addr handle ref";
     uVar11 = 0x249;
   }
   else {
-    pcVar12 = "Cannot disconnect unless class is initialized";
+    format = "Cannot disconnect unless class is initialized";
     uVar11 = 0x245;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-               ,"bdSocketRouter::disconnect",uVar11,pcVar12);
+               ,"bdSocketRouter::disconnect",uVar11,format);
   return false;
 }
 
@@ -3665,7 +3663,7 @@ LAB_143744acd:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bdDTLSAssociationStatus __thiscall
-bdSocketRouter::getStatus(bdSocketRouter *this,bdReference<bdAddrHandle> param_1)
+bdSocketRouter::getStatus(bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle)
 
 {
   longlong *plVar1;
@@ -3693,19 +3691,19 @@ bdSocketRouter::getStatus(bdSocketRouter *this,bdReference<bdAddrHandle> param_1
   local_a0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
   bVar8 = BD_SOCKET_IDLE;
-  local_98 = param_1.m_ptr;
-  if ((param_1.m_ptr)->_padding_ == 0) {
+  local_98 = addrHandle.m_ptr;
+  if ((addrHandle.m_ptr)->_padding_ == 0) {
     bVar8 = BD_SOCKET_LOST;
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::getStatus",0x27c,"Cannot get status of null addr handle ref");
     goto switchD_14374570c_caseD_0;
   }
-  switch(*(undefined4 *)((param_1.m_ptr)->_padding_ + 0x20)) {
+  switch(*(undefined4 *)((addrHandle.m_ptr)->_padding_ + 0x20)) {
   case 1:
     goto switchD_14374570c_caseD_1;
   case 2:
-    bdAddressMap::addrToString((bdReference<bdAddrHandle> *)param_1.m_ptr,acStack_88,0x16);
+    bdAddressMap::addrToString((bdReference<bdAddrHandle> *)addrHandle.m_ptr,acStack_88,0x16);
     pcVar10 = "Address handle error. Socket lost. %s";
     uVar9 = 0x299;
     goto LAB_1437458a1;
@@ -3719,13 +3717,13 @@ bdSocketRouter::getStatus(bdSocketRouter *this,bdReference<bdAddrHandle> param_1
     pbStack_90 = this_00;
     bdSharedMutex::lock_shared(this_00);
     bVar7 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
-                      (&this->m_endpointToDtlsMap,(bdEndpoint *)((param_1.m_ptr)->_padding_ + 0x10),
-                       &bStack_a8);
+                      (&this->m_endpointToDtlsMap,
+                       (bdEndpoint *)((addrHandle.m_ptr)->_padding_ + 0x10),&bStack_a8);
     bdSharedMutex::unlock_shared(this_00);
     bVar6.m_ptr = bStack_a8.m_ptr;
     if (bVar7) {
       if (bStack_a8.m_ptr == (bdDTLSAssociation *)0x0) {
-        bdAddressMap::addrToString((bdReference<bdAddrHandle> *)param_1.m_ptr,acStack_70,0x16);
+        bdAddressMap::addrToString((bdReference<bdAddrHandle> *)addrHandle.m_ptr,acStack_70,0x16);
         pcVar10 = "Invalid state! %s";
         uVar9 = 0x2c4;
         goto LAB_143745814;
@@ -3733,7 +3731,7 @@ bdSocketRouter::getStatus(bdSocketRouter *this,bdReference<bdAddrHandle> param_1
       bVar8 = bdDTLSAssociation::getStatus(bStack_a8.m_ptr);
     }
     else {
-      bdAddressMap::addrToString((bdReference<bdAddrHandle> *)param_1.m_ptr,acStack_58,0x16);
+      bdAddressMap::addrToString((bdReference<bdAddrHandle> *)addrHandle.m_ptr,acStack_58,0x16);
       pcVar10 = "DTLS not found for %s";
       uVar9 = 0x2ba;
 LAB_143745814:
@@ -3754,7 +3752,7 @@ LAB_143745814:
     }
     break;
   case 6:
-    bdAddressMap::addrToString((bdReference<bdAddrHandle> *)param_1.m_ptr,acStack_40,0x16);
+    bdAddressMap::addrToString((bdReference<bdAddrHandle> *)addrHandle.m_ptr,acStack_40,0x16);
     pcVar10 = "Address handle unresolved. Socket lost. %s";
     uVar9 = 0x2d0;
 LAB_1437458a1:
@@ -3765,18 +3763,18 @@ switchD_14374570c_caseD_1:
     bVar8 = BD_SOCKET_LOST;
   }
 switchD_14374570c_caseD_0:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addrHandle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addrHandle.m_ptr)->_padding_ = 0;
     }
   }
   return bVar8;
@@ -3961,17 +3959,17 @@ bdSocketRouterStatus __thiscall bdSocketRouter::getStatus(bdSocketRouter *this)
 
 // 143742F90  bindToRelay  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:761)
 
-bool __thiscall bdSocketRouter::bindToRelay(bdSocketRouter *this,bdRelayAuthToken *param_1)
+bool __thiscall bdSocketRouter::bindToRelay(bdSocketRouter *this,bdRelayAuthToken *authToken)
 
 {
   bool bVar1;
-  bdRelayAssociationListener *pbVar2;
+  bdRelayAssociationListener *listener;
   
-  pbVar2 = (bdRelayAssociationListener *)&this->_padding_;
+  listener = (bdRelayAssociationListener *)&this->_padding_;
   if (this == (bdSocketRouter *)0x0) {
-    pbVar2 = (bdRelayAssociationListener *)0x0;
+    listener = (bdRelayAssociationListener *)0x0;
   }
-  bVar1 = bdRoutingLayer::bindToRelay(&this->m_routingLayer,param_1,pbVar2);
+  bVar1 = bdRoutingLayer::bindToRelay(&this->m_routingLayer,authToken,listener);
   return bVar1;
 }
 
@@ -3980,7 +3978,8 @@ bool __thiscall bdSocketRouter::bindToRelay(bdSocketRouter *this,bdRelayAuthToke
 
 bool __thiscall
 bdSocketRouter::updateAddrHandle
-          (bdSocketRouter *this,bdReference<bdAddrHandle> param_1,bdReference<bdCommonAddr> param_2)
+          (bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle,
+          bdReference<bdCommonAddr> newCommonAddr)
 
 {
   int *piVar1;
@@ -3993,10 +3992,10 @@ bdSocketRouter::updateAddrHandle
   bdDTLSAssociationStatus bVar8;
   bdReference<bdDTLSAssociation> bVar9;
   bdSharedMutex *pbVar10;
-  bdRelayAssociationListener *pbVar11;
+  bdRelayAssociationListener *listener;
   bdReference<bdDTLSAssociation> local_res20;
-  uint uVar12;
-  char *pcVar13;
+  uint line;
+  char *format;
   longlong local_68;
   bdSharedMutex *local_60;
   undefined8 local_58;
@@ -4004,24 +4003,24 @@ bdSocketRouter::updateAddrHandle
   bdSharedMutex *local_48;
   
   local_58 = 0xfffffffffffffffe;
-  bdHandleAssert(*(int *)((param_1.m_ptr)->_padding_ + 0xb8) == 1,
+  bdHandleAssert(*(int *)((addrHandle.m_ptr)->_padding_ + 0xb8) == 1,
                  "addrHandle->getRefRealAddr().getType() == bdAddr::bdAddrType::BD_ADDR_RELAYED",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::updateAddrHandle",0x300,
                  "This should only be called on relayed addresses.");
-  bdHandleAssert(*(int *)((param_1.m_ptr)->_padding_ + 0x20) == 5,
+  bdHandleAssert(*(int *)((addrHandle.m_ptr)->_padding_ + 0x20) == 5,
                  "addrHandle->getStatus() == bdAddrHandle::BD_ADDR_CONNECTED",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::updateAddrHandle",0x301,
                  "Cannot migrate a non-resolved addrHandle.");
-  puVar4 = *(undefined8 **)((param_1.m_ptr)->_padding_ + 0x10);
+  puVar4 = *(undefined8 **)((addrHandle.m_ptr)->_padding_ + 0x10);
   if (puVar4 != (undefined8 *)0x0) {
     LOCK();
     *(int *)(puVar4 + 1) = *(int *)(puVar4 + 1) + 1;
     UNLOCK();
   }
   local_50 = puVar4;
-  bdHandleAssert(puVar4 != (undefined8 *)(param_2.m_ptr)->_padding_,
+  bdHandleAssert(puVar4 != (undefined8 *)(newCommonAddr.m_ptr)->_padding_,
                  "addrHandle->getEndPoint().getCommonAddr() != newCommonAddr",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::updateAddrHandle",0x302,
@@ -4037,47 +4036,47 @@ bdSocketRouter::updateAddrHandle
       (**(code **)*puVar4)(puVar4,1);
     }
   }
-  lVar5 = (param_1.m_ptr)->_padding_;
+  lVar5 = (addrHandle.m_ptr)->_padding_;
   if (*(int *)(lVar5 + 0xb8) != 1) {
-    pcVar13 = "updateAddrHandle can only be called on relayed addresses.";
-    uVar12 = 0x306;
+    format = "updateAddrHandle can only be called on relayed addresses.";
+    line = 0x306;
 LAB_14374de0a:
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                 ,"bdSocketRouter::updateAddrHandle",uVar12,pcVar13);
-    if ((param_1.m_ptr)->_padding_ != 0) {
+                 ,"bdSocketRouter::updateAddrHandle",line,format);
+    if ((addrHandle.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar4 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
         if (puVar4 != (undefined8 *)0x0) {
           (**(code **)*puVar4)(puVar4,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (addrHandle.m_ptr)->_padding_ = 0;
       }
     }
-    if ((param_2.m_ptr)->_padding_ != 0) {
+    if ((newCommonAddr.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((newCommonAddr.m_ptr)->_padding_ + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar4 = (undefined8 *)(param_2.m_ptr)->_padding_;
+        puVar4 = (undefined8 *)(newCommonAddr.m_ptr)->_padding_;
         if (puVar4 != (undefined8 *)0x0) {
           (**(code **)*puVar4)(puVar4,1);
         }
-        (param_2.m_ptr)->_padding_ = 0;
+        (newCommonAddr.m_ptr)->_padding_ = 0;
       }
     }
     return false;
   }
   if (*(int *)(lVar5 + 0x20) != 5) {
-    pcVar13 = "Cannot migrate a non-resolved addrHandle.";
-    uVar12 = 0x30c;
+    format = "Cannot migrate a non-resolved addrHandle.";
+    line = 0x30c;
     goto LAB_14374de0a;
   }
   puVar4 = *(undefined8 **)(lVar5 + 0x10);
@@ -4086,7 +4085,7 @@ LAB_14374de0a:
     *(int *)(puVar4 + 1) = *(int *)(puVar4 + 1) + 1;
     UNLOCK();
   }
-  puVar6 = (undefined8 *)(param_2.m_ptr)->_padding_;
+  puVar6 = (undefined8 *)(newCommonAddr.m_ptr)->_padding_;
   if (puVar4 != (undefined8 *)0x0) {
     LOCK();
     piVar1 = (int *)(puVar4 + 1);
@@ -4105,9 +4104,9 @@ LAB_14374de0a:
                 );
 LAB_14374df11:
     bdReference<bdAddrHandle>::~bdReference<bdAddrHandle>
-              ((bdReference<bdAddrHandle> *)param_1.m_ptr);
+              ((bdReference<bdAddrHandle> *)addrHandle.m_ptr);
     bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-              ((bdReference<bdCommonAddr> *)param_2.m_ptr);
+              ((bdReference<bdCommonAddr> *)newCommonAddr.m_ptr);
     return true;
   }
   local_res20.m_ptr = (bdDTLSAssociation *)0x0;
@@ -4115,7 +4114,7 @@ LAB_14374df11:
   local_48 = pbVar10;
   bdSharedMutex::lock_shared(pbVar10);
   bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
-            (&this->m_endpointToDtlsMap,(bdEndpoint *)((param_1.m_ptr)->_padding_ + 0x10),
+            (&this->m_endpointToDtlsMap,(bdEndpoint *)((addrHandle.m_ptr)->_padding_ + 0x10),
              &local_res20);
   bdSharedMutex::unlock_shared(pbVar10);
   bVar9.m_ptr = local_res20.m_ptr;
@@ -4128,14 +4127,14 @@ LAB_14374df11:
     if (bVar9.m_ptr == (bdDTLSAssociation *)0x0) goto LAB_14374e1aa;
   }
   else {
-    puVar4 = *(undefined8 **)((param_1.m_ptr)->_padding_ + 0x10);
+    puVar4 = *(undefined8 **)((addrHandle.m_ptr)->_padding_ + 0x10);
     if (puVar4 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar4 + 1) = *(int *)(puVar4 + 1) + 1;
       UNLOCK();
       bVar9.m_ptr = local_res20.m_ptr;
     }
-    puVar6 = (undefined8 *)(param_2.m_ptr)->_padding_;
+    puVar6 = (undefined8 *)(newCommonAddr.m_ptr)->_padding_;
     if (puVar4 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(puVar4 + 1);
@@ -4167,14 +4166,14 @@ LAB_14374df11:
     local_60 = pbVar10;
     bdSharedMutex::lock(pbVar10);
     bVar7 = bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::put
-                      (&this->m_migratingDtlsMap,(bdReference<bdCommonAddr> *)param_2.m_ptr,
+                      (&this->m_migratingDtlsMap,(bdReference<bdCommonAddr> *)newCommonAddr.m_ptr,
                        &local_res20);
     if (bVar7) {
-      pbVar11 = (bdRelayAssociationListener *)&this->_padding_;
+      listener = (bdRelayAssociationListener *)&this->_padding_;
       if (this == (bdSocketRouter *)0x0) {
-        pbVar11 = (bdRelayAssociationListener *)0x0;
+        listener = (bdRelayAssociationListener *)0x0;
       }
-      local_68 = (param_2.m_ptr)->_padding_;
+      local_68 = (newCommonAddr.m_ptr)->_padding_;
       if (local_68 != 0) {
         LOCK();
         *(int *)(local_68 + 8) = *(int *)(local_68 + 8) + 1;
@@ -4182,7 +4181,7 @@ LAB_14374df11:
         bVar9.m_ptr = local_res20.m_ptr;
         pbVar10 = local_60;
       }
-      bVar7 = bdRoutingLayer::connect(&this->m_routingLayer,(bdCommonAddr *)&local_68,pbVar11);
+      bVar7 = bdRoutingLayer::connect(&this->m_routingLayer,(bdCommonAddr *)&local_68,listener);
       bdSharedMutex::unlock(pbVar10);
       LOCK();
       plVar2 = &(bVar9.m_ptr)->_padding_;
@@ -4193,9 +4192,9 @@ LAB_14374df11:
         (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
       }
       bdReference<bdAddrHandle>::~bdReference<bdAddrHandle>
-                ((bdReference<bdAddrHandle> *)param_1.m_ptr);
+                ((bdReference<bdAddrHandle> *)addrHandle.m_ptr);
       bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
-                ((bdReference<bdCommonAddr> *)param_2.m_ptr);
+                ((bdReference<bdCommonAddr> *)newCommonAddr.m_ptr);
       return bVar7;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
@@ -4213,8 +4212,10 @@ LAB_14374df11:
     (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
   }
 LAB_14374e1aa:
-  bdReference<bdAddrHandle>::~bdReference<bdAddrHandle>((bdReference<bdAddrHandle> *)param_1.m_ptr);
-  bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>((bdReference<bdCommonAddr> *)param_2.m_ptr);
+  bdReference<bdAddrHandle>::~bdReference<bdAddrHandle>
+            ((bdReference<bdAddrHandle> *)addrHandle.m_ptr);
+  bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>
+            ((bdReference<bdCommonAddr> *)newCommonAddr.m_ptr);
   return false;
 }
 
@@ -4249,7 +4250,7 @@ float __thiscall bdSocketRouter::getRelayPing(bdSocketRouter *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uint __thiscall
-bdSocketRouter::getPayloadSize(bdSocketRouter *this,bdReference<bdAddrHandle> param_1)
+bdSocketRouter::getPayloadSize(bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle)
 
 {
   int *piVar1;
@@ -4265,39 +4266,39 @@ bdSocketRouter::getPayloadSize(bdSocketRouter *this,bdReference<bdAddrHandle> pa
   
   local_c8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_c0 = param_1.m_ptr;
-  pbVar5 = bdAddrHandle::getRealAddr((bdAddrHandle *)(param_1.m_ptr)->_padding_,&local_b8);
+  local_c0 = addrHandle.m_ptr;
+  pbVar5 = bdAddrHandle::getRealAddr((bdAddrHandle *)(addrHandle.m_ptr)->_padding_,&local_b8);
   if (pbVar5->m_type == BD_ADDR_RELAYED) {
     uVar4 = bdRelayData::getWrapperSize();
     uVar4 = 0x4f6 - uVar4;
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((addrHandle.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (addrHandle.m_ptr)->_padding_ = 0;
       }
     }
   }
   else {
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((addrHandle.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (addrHandle.m_ptr)->_padding_ = 0;
       }
     }
     uVar4 = 0x4f6;
@@ -4312,7 +4313,7 @@ bdSocketRouter::getPayloadSize(bdSocketRouter *this,bdReference<bdAddrHandle> pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uint __thiscall
-bdSocketRouter::getProtocolOverhead(bdSocketRouter *this,bdReference<bdAddrHandle> param_1)
+bdSocketRouter::getProtocolOverhead(bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle)
 
 {
   int *piVar1;
@@ -4328,39 +4329,39 @@ bdSocketRouter::getProtocolOverhead(bdSocketRouter *this,bdReference<bdAddrHandl
   
   local_c8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_c0 = param_1.m_ptr;
-  pbVar5 = bdAddrHandle::getRealAddr((bdAddrHandle *)(param_1.m_ptr)->_padding_,&local_b8);
+  local_c0 = addrHandle.m_ptr;
+  pbVar5 = bdAddrHandle::getRealAddr((bdAddrHandle *)(addrHandle.m_ptr)->_padding_,&local_b8);
   if (pbVar5->m_type == BD_ADDR_RELAYED) {
     uVar4 = bdRelayData::getWrapperSize();
     uVar4 = uVar4 + 0x12;
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((addrHandle.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (addrHandle.m_ptr)->_padding_ = 0;
       }
     }
   }
   else {
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((addrHandle.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar3 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (addrHandle.m_ptr)->_padding_ = 0;
       }
     }
     uVar4 = 0x12;
@@ -4376,7 +4377,7 @@ bdSocketRouter::getProtocolOverhead(bdSocketRouter *this,bdReference<bdAddrHandl
 
 int __thiscall
 bdSocketRouter::sendTo
-          (bdSocketRouter *this,bdReference<bdAddrHandle> param_1,void *param_2,uint param_3)
+          (bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle,void *data,uint length)
 
 {
   longlong *plVar1;
@@ -4388,8 +4389,8 @@ bdSocketRouter::sendTo
   bool bVar6;
   bdReference<bdDTLSAssociation> bVar7;
   undefined1 auStackY_9e8 [32];
-  uint uVar8;
-  char *pcVar9;
+  uint line;
+  char *format;
   bdReference<bdDTLSAssociation> local_9a8;
   longlong local_9a0;
   longlong local_998;
@@ -4402,31 +4403,31 @@ bdSocketRouter::sendTo
   
   local_990[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_9e8;
-  local_980 = param_1.m_ptr;
+  local_980 = addrHandle.m_ptr;
   if (this->m_status == BD_SOCKET_ROUTER_INITIALIZED) {
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((addrHandle.m_ptr)->_padding_ != 0) {
       local_9a8.m_ptr = (bdDTLSAssociation *)0x0;
       this_00 = &this->m_endpointToDTLSMutex;
       local_978 = this_00;
       bdSharedMutex::lock_shared(this_00);
       bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
-                (&this->m_endpointToDtlsMap,(bdEndpoint *)((param_1.m_ptr)->_padding_ + 0x10),
+                (&this->m_endpointToDtlsMap,(bdEndpoint *)((addrHandle.m_ptr)->_padding_ + 0x10),
                  &local_9a8);
       bdSharedMutex::unlock_shared(this_00);
-      local_990[0] = (param_1.m_ptr)->_padding_;
+      local_990[0] = (addrHandle.m_ptr)->_padding_;
       if (local_990[0] != 0) {
         LOCK();
         *(int *)(local_990[0] + 8) = *(int *)(local_990[0] + 8) + 1;
         UNLOCK();
       }
-      bVar6 = cacheSendTo(this,(bdAddrHandle *)local_990,&local_9a8,param_2,param_3);
+      bVar6 = cacheSendTo(this,(bdAddrHandle *)local_990,&local_9a8,data,length);
       bVar7.m_ptr = local_9a8.m_ptr;
       if (!bVar6) {
         if (local_9a8.m_ptr == (bdDTLSAssociation *)0x0) {
           bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::sendTo",0x386,"Not established! Call connect() first.");
-          local_998 = *(longlong *)((param_1.m_ptr)->_padding_ + 0x10);
+          local_998 = *(longlong *)((addrHandle.m_ptr)->_padding_ + 0x10);
           if (local_998 != 0) {
             LOCK();
             *(int *)(local_998 + 8) = *(int *)(local_998 + 8) + 1;
@@ -4437,21 +4438,20 @@ bdSocketRouter::sendTo
           bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::sendTo",0x38b,local_968);
-          param_3 = 0xffffffff;
+          length = 0xffffffff;
         }
         else {
-          param_3 = bdDTLSAssociation::prepareData(local_9a8.m_ptr,param_2,param_3,local_568,0x508);
-          if (-1 < (int)param_3) {
-            local_9a0 = (param_1.m_ptr)->_padding_;
+          length = bdDTLSAssociation::prepareData(local_9a8.m_ptr,data,length,local_568,0x508);
+          if (-1 < (int)length) {
+            local_9a0 = (addrHandle.m_ptr)->_padding_;
             if (local_9a0 != 0) {
               LOCK();
               *(int *)(local_9a0 + 8) = *(int *)(local_9a0 + 8) + 1;
               UNLOCK();
               bVar7.m_ptr = local_9a8.m_ptr;
             }
-            param_3 = bdRoutingLayer::sendTo
-                                (&this->m_routingLayer,(bdAddrHandle *)&local_9a0,local_568,param_3)
-            ;
+            length = bdRoutingLayer::sendTo
+                               (&this->m_routingLayer,(bdAddrHandle *)&local_9a0,local_568,length);
           }
         }
       }
@@ -4467,33 +4467,33 @@ bdSocketRouter::sendTo
       }
       goto LAB_14374ce8a;
     }
-    pcVar9 = "Cannot send data to null addr handle ref";
-    uVar8 = 0x369;
+    format = "Cannot send data to null addr handle ref";
+    line = 0x369;
   }
   else {
-    pcVar9 = "Cannot send data before class has been initialized";
-    uVar8 = 0x365;
+    format = "Cannot send data before class has been initialized";
+    line = 0x365;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-               ,"bdSocketRouter::sendTo",uVar8,pcVar9);
-  param_3 = 0xffffffff;
+               ,"bdSocketRouter::sendTo",line,format);
+  length = 0xffffffff;
 LAB_14374ce8a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addrHandle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addrHandle.m_ptr)->_padding_ = 0;
     }
   }
-  return param_3;
+  return length;
 }
 
 
@@ -4501,8 +4501,8 @@ LAB_14374ce8a:
 
 bool __thiscall
 bdSocketRouter::cacheSendTo
-          (bdSocketRouter *this,bdReference<bdAddrHandle> param_1,
-          bdReference<bdDTLSAssociation> *param_2,void *param_3,uint param_4)
+          (bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle,
+          bdReference<bdDTLSAssociation> *dtlsSocket,void *data,uint length)
 
 {
   int *piVar1;
@@ -4510,8 +4510,8 @@ bdSocketRouter::cacheSendTo
   undefined8 *puVar3;
   bool bVar4;
   bool bVar5;
-  uint uVar6;
-  bdDTLSAssociationStatus bVar7;
+  uint key;
+  bdDTLSAssociationStatus bVar6;
   bdPacketBuffer *this_00;
   longlong local_res18 [2];
   longlong local_48 [4];
@@ -4519,8 +4519,8 @@ bdSocketRouter::cacheSendTo
   local_48[1] = 0xfffffffffffffffe;
   bVar4 = false;
   bVar5 = bVar4;
-  if (param_2->m_ptr == (bdDTLSAssociation *)0x0) {
-    local_res18[0] = *(longlong *)((param_1.m_ptr)->_padding_ + 0x10);
+  if (dtlsSocket->m_ptr == (bdDTLSAssociation *)0x0) {
+    local_res18[0] = *(longlong *)((addrHandle.m_ptr)->_padding_ + 0x10);
     if (local_res18[0] != 0) {
       LOCK();
       *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -4528,7 +4528,7 @@ bdSocketRouter::cacheSendTo
     }
     bVar4 = bdNATTravClient::isConnectInProgress(&this->m_natTrav,(bdCommonAddr *)local_res18);
     if (!bVar4) {
-      local_48[0] = *(longlong *)((param_1.m_ptr)->_padding_ + 0x10);
+      local_48[0] = *(longlong *)((addrHandle.m_ptr)->_padding_ + 0x10);
       if (local_48[0] != 0) {
         LOCK();
         *(int *)(local_48[0] + 8) = *(int *)(local_48[0] + 8) + 1;
@@ -4538,41 +4538,41 @@ bdSocketRouter::cacheSendTo
       if (!bVar4) goto LAB_1437430d4;
     }
     if (this->m_sendtoBuffer == (bdPacketBuffer *)0x0) goto LAB_1437430d4;
-    uVar6 = bdEndpoint::getHash((bdEndpoint *)((param_1.m_ptr)->_padding_ + 0x10));
+    key = bdEndpoint::getHash((bdEndpoint *)((addrHandle.m_ptr)->_padding_ + 0x10));
     this_00 = this->m_sendtoBuffer;
   }
   else {
     bVar5 = false;
     if (this->m_sendtoBuffer == (bdPacketBuffer *)0x0) goto LAB_1437430d4;
-    uVar6 = bdEndpoint::getHash((bdEndpoint *)((param_1.m_ptr)->_padding_ + 0x10));
-    bVar7 = bdDTLSAssociation::getStatus(param_2->m_ptr);
+    key = bdEndpoint::getHash((bdEndpoint *)((addrHandle.m_ptr)->_padding_ + 0x10));
+    bVar6 = bdDTLSAssociation::getStatus(dtlsSocket->m_ptr);
     this_00 = this->m_sendtoBuffer;
-    if (bVar7 == BD_SOCKET_CONNECTED) {
+    if (bVar6 == BD_SOCKET_CONNECTED) {
       bdPacketBuffer::flushBuffer
-                (this_00,uVar6,param_2->m_ptr,(bdAddr *)((param_1.m_ptr)->_padding_ + 0x28));
+                (this_00,key,dtlsSocket->m_ptr,(bdAddr *)((addrHandle.m_ptr)->_padding_ + 0x28));
       bVar5 = bVar4;
       goto LAB_1437430d4;
     }
-    if (bVar7 != BD_SOCKET_PENDING) {
-      bdPacketBuffer::clearBuffer(this_00,uVar6);
+    if (bVar6 != BD_SOCKET_PENDING) {
+      bdPacketBuffer::clearBuffer(this_00,key);
       bVar5 = bVar4;
       goto LAB_1437430d4;
     }
   }
-  bVar5 = bdPacketBuffer::bufferPacket(this_00,uVar6,param_3,param_4);
+  bVar5 = bdPacketBuffer::bufferPacket(this_00,key,data,length);
 LAB_1437430d4:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addrHandle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addrHandle.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -4586,8 +4586,8 @@ LAB_1437430d4:
 
 int __thiscall
 bdSocketRouter::prepareSendToData
-          (bdSocketRouter *this,bdReference<bdAddrHandle> param_1,void *param_2,uint param_3,
-          void *param_4,uint param_5,bdSocketRouterData *param_6)
+          (bdSocketRouter *this,bdReference<bdAddrHandle> addrHandle,void *data,uint length,
+          void *outBuffer,uint outBufferLength,bdSocketRouterData *outData)
 
 {
   longlong *plVar1;
@@ -4600,11 +4600,11 @@ bdSocketRouter::prepareSendToData
   bool bVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  bdReference<bdDTLSAssociation> bVar11;
-  void *pvVar12;
+  uint length_00;
+  bdReference<bdDTLSAssociation> bVar10;
+  void *pvVar11;
   undefined1 auStackY_a08 [32];
-  char *pcVar13;
+  char *format;
   bdReference<bdDTLSAssociation> local_9c0;
   void *local_9b8;
   void *local_9b0;
@@ -4621,41 +4621,41 @@ bdSocketRouter::prepareSendToData
   
   local_988[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_a08;
-  local_9b0 = param_4;
-  local_9b8 = param_2;
-  local_978 = param_1.m_ptr;
+  local_9b0 = outBuffer;
+  local_9b8 = data;
+  local_978 = addrHandle.m_ptr;
   bdHandleAssert(this->m_sendtoBuffer == (bdPacketBuffer *)0x0,"(m_sendtoBuffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::prepareSendToData",0x3cb,
                  "prepareSendToData(): Cannot be used with m_sendtoBuffer");
-  bdHandleAssert(param_2 != (void *)0x0,"(data != BD_NULL)",
+  bdHandleAssert(data != (void *)0x0,"(data != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::prepareSendToData",0x3cc,
                  "prepareSendToData(): data cannot be NULL");
-  bdHandleAssert(param_4 != (void *)0x0,"(outBuffer != BD_NULL)",
+  bdHandleAssert(outBuffer != (void *)0x0,"(outBuffer != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::prepareSendToData",0x3cd,
                  "prepareSendToData(): outBuffer cannot be NULL");
   pcVar4 = *(code **)(this->_padding_ + 0x60);
-  local_9a8 = (param_1.m_ptr)->_padding_;
+  local_9a8 = (addrHandle.m_ptr)->_padding_;
   if (local_9a8 != 0) {
     LOCK();
     *(int *)(local_9a8 + 8) = *(int *)(local_9a8 + 8) + 1;
     UNLOCK();
   }
   uVar8 = (*pcVar4)(this,&local_9a8);
-  bdHandleAssert(param_3 <= uVar8,"(length <= getPayloadSize(addrHandle))",
+  bdHandleAssert(length <= uVar8,"(length <= getPayloadSize(addrHandle))",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::prepareSendToData",0x3ce,
                  "prepareSendToData(): Length >= BD_MAX_SOCKET_ROUTER_PAYLOAD_SIZE");
-  local_9a0 = (param_1.m_ptr)->_padding_;
+  local_9a0 = (addrHandle.m_ptr)->_padding_;
   if (local_9a0 != 0) {
     LOCK();
     *(int *)(local_9a0 + 8) = *(int *)(local_9a0 + 8) + 1;
     UNLOCK();
   }
   uVar8 = getProtocolOverhead(this,(bdAddrHandle *)&local_9a0);
-  bdHandleAssert(uVar8 + param_3 <= param_5,
+  bdHandleAssert(uVar8 + length <= outBufferLength,
                  "(outBufferLength >= length + getProtocolOverhead(addrHandle))",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::prepareSendToData",0x3cf,
@@ -4663,46 +4663,46 @@ bdSocketRouter::prepareSendToData
   uVar8 = 0xffffffff;
   if ((local_9b8 != (void *)0x0) && (local_9b0 != (void *)0x0)) {
     pcVar4 = *(code **)(this->_padding_ + 0x60);
-    local_998 = (param_1.m_ptr)->_padding_;
+    local_998 = (addrHandle.m_ptr)->_padding_;
     if (local_998 != 0) {
       LOCK();
       *(int *)(local_998 + 8) = *(int *)(local_998 + 8) + 1;
       UNLOCK();
     }
     uVar9 = (*pcVar4)(this,&local_998);
-    if (param_3 <= uVar9) {
-      local_990 = (param_1.m_ptr)->_padding_;
+    if (length <= uVar9) {
+      local_990 = (addrHandle.m_ptr)->_padding_;
       if (local_990 != 0) {
         LOCK();
         *(int *)(local_990 + 8) = *(int *)(local_990 + 8) + 1;
         UNLOCK();
       }
       uVar9 = getProtocolOverhead(this,(bdAddrHandle *)&local_990);
-      if ((uVar9 + param_3 <= param_5) && (this->m_sendtoBuffer == (bdPacketBuffer *)0x0)) {
+      if ((uVar9 + length <= outBufferLength) && (this->m_sendtoBuffer == (bdPacketBuffer *)0x0)) {
         if (this->m_status == BD_SOCKET_ROUTER_INITIALIZED) {
-          if ((param_1.m_ptr)->_padding_ != 0) {
+          if ((addrHandle.m_ptr)->_padding_ != 0) {
             local_9c0.m_ptr = (bdDTLSAssociation *)0x0;
             this_00 = &this->m_endpointToDTLSMutex;
             local_970 = this_00;
             bdSharedMutex::lock_shared(this_00);
             bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
-                      (&this->m_endpointToDtlsMap,(bdEndpoint *)((param_1.m_ptr)->_padding_ + 0x10),
-                       &local_9c0);
+                      (&this->m_endpointToDtlsMap,
+                       (bdEndpoint *)((addrHandle.m_ptr)->_padding_ + 0x10),&local_9c0);
             bdSharedMutex::unlock_shared(this_00);
-            pvVar12 = local_9b0;
-            bVar11.m_ptr = local_9c0.m_ptr;
+            pvVar11 = local_9b0;
+            bVar10.m_ptr = local_9c0.m_ptr;
             if (local_9c0.m_ptr == (bdDTLSAssociation *)0x0) {
               bVar7 = false;
               bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                            ,"bdSocketRouter::prepareSendToData",0x412,
                            "DTLS Not established! Call connect() first.");
-              local_988[0] = *(longlong *)((param_1.m_ptr)->_padding_ + 0x10);
+              local_988[0] = *(longlong *)((addrHandle.m_ptr)->_padding_ + 0x10);
               if (local_988[0] != 0) {
                 LOCK();
                 *(int *)(local_988[0] + 8) = *(int *)(local_988[0] + 8) + 1;
                 UNLOCK();
-                bVar11.m_ptr = local_9c0.m_ptr;
+                bVar10.m_ptr = local_9c0.m_ptr;
               }
               bdCommonAddrInfo::getBriefInfo((bdCommonAddr *)local_988,local_968,0x400);
               bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
@@ -4710,31 +4710,31 @@ bdSocketRouter::prepareSendToData
                            ,"bdSocketRouter::prepareSendToData",0x417,local_968);
             }
             else {
-              lVar5 = (param_1.m_ptr)->_padding_;
+              lVar5 = (addrHandle.m_ptr)->_padding_;
               if (*(int *)(lVar5 + 0xb8) == 0) {
                 uVar8 = bdDTLSAssociation::prepareData
-                                  (local_9c0.m_ptr,local_9b8,param_3,local_9b0,param_5);
+                                  (local_9c0.m_ptr,local_9b8,length,local_9b0,outBufferLength);
 LAB_143748e57:
                 uVar9 = 0xffffffff;
                 if ((-1 < (int)uVar8) && (uVar9 = uVar8, -1 < (int)uVar8)) {
-                  (param_6->m_msgHdr).m_addr = (bdAddr *)(lVar5 + 0x28);
-                  (param_6->m_msgHdr).m_data = pvVar12;
-                  (param_6->m_msgHdr).m_dataLen = uVar8;
-                  param_6->m_bytesSent = 0;
+                  (outData->m_msgHdr).m_addr = (bdAddr *)(lVar5 + 0x28);
+                  (outData->m_msgHdr).m_data = pvVar11;
+                  (outData->m_msgHdr).m_dataLen = uVar8;
+                  outData->m_bytesSent = 0;
                   bVar7 = true;
                   goto LAB_143748f43;
                 }
               }
               else {
-                uVar10 = bdDTLSAssociation::prepareData
-                                   (local_9c0.m_ptr,local_9b8,param_3,local_568,0x508);
-                pvVar12 = local_9b0;
+                length_00 = bdDTLSAssociation::prepareData
+                                      (local_9c0.m_ptr,local_9b8,length,local_568,0x508);
+                pvVar11 = local_9b0;
                 uVar9 = uVar8;
-                if (-1 < (int)uVar10) {
+                if (-1 < (int)length_00) {
                   uVar8 = bdRoutingLayer::prepareSendTo
                                     (&this->m_routingLayer,
-                                     (bdAddr *)((param_1.m_ptr)->_padding_ + 0x28),local_568,uVar10,
-                                     local_9b0,param_5,&param_6->m_msgHdr);
+                                     (bdAddr *)((addrHandle.m_ptr)->_padding_ + 0x28),local_568,
+                                     length_00,local_9b0,outBufferLength,&outData->m_msgHdr);
                   goto LAB_143748e57;
                 }
               }
@@ -4742,9 +4742,9 @@ LAB_143748e57:
               bVar7 = false;
             }
 LAB_143748f43:
-            if (bVar11.m_ptr != (bdDTLSAssociation *)0x0) {
+            if (bVar10.m_ptr != (bdDTLSAssociation *)0x0) {
               LOCK();
-              plVar1 = &(bVar11.m_ptr)->_padding_;
+              plVar1 = &(bVar10.m_ptr)->_padding_;
               lVar5 = *plVar1;
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
@@ -4755,16 +4755,16 @@ LAB_143748f43:
             if (bVar7) goto LAB_143748fab;
             goto LAB_143748f72;
           }
-          pcVar13 = "Cannot send data to null addr handle ref";
+          format = "Cannot send data to null addr handle ref";
           uVar8 = 0x3dc;
         }
         else {
-          pcVar13 = "Cannot send data before class has been initialized";
+          format = "Cannot send data before class has been initialized";
           uVar8 = 0x3d7;
         }
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                     ,"bdSocketRouter::prepareSendToData",uVar8,pcVar13);
+                     ,"bdSocketRouter::prepareSendToData",uVar8,format);
         uVar8 = 0xffffffff;
       }
     }
@@ -4775,18 +4775,18 @@ LAB_143748f72:
                ,"bdSocketRouter::prepareSendToData",0x420,
                "prepareSendToData(): Error preparing packet");
 LAB_143748fab:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addrHandle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addrHandle.m_ptr)->_padding_ = 0;
     }
   }
   return uVar8;
@@ -4800,65 +4800,67 @@ LAB_143748fab:
 
 int __thiscall
 bdSocketRouter::sendPreparedData
-          (bdSocketRouter *this,bdSocketRouterData *param_1,uint param_2,uint *param_3)
+          (bdSocketRouter *this,bdSocketRouterData *preparedData,uint preparedDataLength,
+          uint *outDataLength)
 
 {
   void *pvVar1;
   uint uVar2;
   uint uVar3;
   int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  bdMsgHdr *pbVar8;
-  uint uVar9;
+  uint msgVecLen;
+  ulonglong uVar5;
+  longlong lVar6;
+  bdMsgHdr *pbVar7;
+  uint uVar8;
   undefined1 auStackY_c98 [32];
   uint local_c58 [4];
   bdMsgHdr local_c48 [128];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c98;
-  bdHandleAssert(param_2 < 0x81,"(preparedDataLength <= BD_SOCKETROUTER_SEND_PREPARED_DATA_MAX)",
+  bdHandleAssert(preparedDataLength < 0x81,
+                 "(preparedDataLength <= BD_SOCKETROUTER_SEND_PREPARED_DATA_MAX)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::sendPreparedData",0x42d,
                  "sendPreparedData(): Too many packets to send [%u]");
-  uVar5 = 0;
-  pbVar8 = local_c48;
-  lVar7 = 0x80;
+  msgVecLen = 0;
+  pbVar7 = local_c48;
+  lVar6 = 0x80;
   do {
-    bdMsgHdr::_default_constructor_closure_(pbVar8);
-    pbVar8 = pbVar8 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  uVar9 = 0x80;
-  if (param_2 < 0x80) {
-    uVar9 = param_2;
+    bdMsgHdr::_default_constructor_closure_(pbVar7);
+    pbVar7 = pbVar7 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  uVar8 = 0x80;
+  if (preparedDataLength < 0x80) {
+    uVar8 = preparedDataLength;
   }
-  uVar6 = 0;
-  if (uVar9 != 0) {
+  uVar5 = 0;
+  if (uVar8 != 0) {
     do {
-      pbVar8 = &param_1->m_msgHdr;
-      pvVar1 = (param_1->m_msgHdr).m_data;
-      uVar2 = (param_1->m_msgHdr).m_dataLen;
-      uVar3 = (param_1->m_msgHdr).m_reserved;
-      uVar5 = (int)uVar6 + 1;
-      param_1 = param_1 + 1;
-      local_c48[uVar6].m_addr = pbVar8->m_addr;
-      local_c48[uVar6].m_data = pvVar1;
-      local_c48[uVar6].m_dataLen = uVar2;
-      local_c48[uVar6].m_reserved = uVar3;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < uVar9);
+      pbVar7 = &preparedData->m_msgHdr;
+      pvVar1 = (preparedData->m_msgHdr).m_data;
+      uVar2 = (preparedData->m_msgHdr).m_dataLen;
+      uVar3 = (preparedData->m_msgHdr).m_reserved;
+      msgVecLen = (int)uVar5 + 1;
+      preparedData = preparedData + 1;
+      local_c48[uVar5].m_addr = pbVar7->m_addr;
+      local_c48[uVar5].m_data = pvVar1;
+      local_c48[uVar5].m_dataLen = uVar2;
+      local_c48[uVar5].m_reserved = uVar3;
+      uVar5 = (ulonglong)msgVecLen;
+    } while (msgVecLen < uVar8);
   }
   local_c58[0] = 0;
-  iVar4 = bdRoutingLayer::sendMMsgRaw(&this->m_routingLayer,local_c48,uVar5,local_c58);
-  if ((iVar4 < 0) || (local_c58[0] < param_2)) {
+  iVar4 = bdRoutingLayer::sendMMsgRaw(&this->m_routingLayer,local_c48,msgVecLen,local_c58);
+  if ((iVar4 < 0) || (local_c58[0] < preparedDataLength)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::sendPreparedData",0x442,
                  "sendPreparedData(): Not all packets sent");
   }
-  *param_3 = local_c58[0];
+  *outDataLength = local_c58[0];
   return iVar4;
 }
 
@@ -4882,44 +4884,44 @@ float __thiscall bdSocketRouter::getLastReceived(bdSocketRouter *this)
 
 int __thiscall
 bdSocketRouter::receiveFrom
-          (bdSocketRouter *this,bdReference<bdAddrHandle> *param_1,void *param_2,uint param_3)
+          (bdSocketRouter *this,bdReference<bdAddrHandle> *addrHandle,void *data,uint size)
 
 {
-  uint uVar1;
-  char *pcVar2;
-  bdLogMessageType bVar3;
-  char *pcVar4;
+  uint bytesTransferred;
+  char *pcVar1;
+  bdLogMessageType type;
+  char *baseChannel;
   undefined1 auStackY_1b8 [32];
-  uint uVar5;
-  char *pcVar6;
+  uint uVar2;
+  char *format;
   bool local_178 [16];
   bdAddr local_168;
   char acStack_c8 [112];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  uVar1 = 0xfffffffe;
+  bytesTransferred = 0xfffffffe;
   if (this->m_status == BD_SOCKET_ROUTER_INITIALIZED) {
     local_178[0] = true;
     bdAddr::bdAddr(&local_168);
-    uVar5 = 0;
+    uVar2 = 0;
 LAB_14374b27a:
     do {
-      uVar1 = bdRoutingLayer::receiveFrom(&this->m_routingLayer,&local_168,param_2,param_3);
-      if ((int)uVar1 < 1) {
-        if (-1 < (int)uVar1) {
-          pcVar6 = "socket receiveFrom returned 0 ";
-          pcVar2 = "bdSocketRouter::receiveFrom";
-          uVar5 = 0x478;
-          bVar3 = BD_LOG_ERROR;
-          pcVar4 = "err/";
+      bytesTransferred = bdRoutingLayer::receiveFrom(&this->m_routingLayer,&local_168,data,size);
+      if ((int)bytesTransferred < 1) {
+        if (-1 < (int)bytesTransferred) {
+          format = "socket receiveFrom returned 0 ";
+          pcVar1 = "bdSocketRouter::receiveFrom";
+          uVar2 = 0x478;
+          type = BD_LOG_ERROR;
+          baseChannel = "err/";
 LAB_14374b4b2:
-          bdLogMessage(bVar3,pcVar4,"bdSocket/bdSocketRouter",
+          bdLogMessage(type,baseChannel,"bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                       ,pcVar2,uVar5,pcVar6);
+                       ,pcVar1,uVar2,format);
           break;
         }
-        switch(uVar1) {
+        switch(bytesTransferred) {
         case 0xfffffff3:
         case 0xfffffff4:
         case 0xfffffff5:
@@ -4930,15 +4932,15 @@ LAB_14374b4b2:
         case 0xfffffffc:
         case 0xfffffffd:
         case 0xffffffff:
-          pcVar2 = "Encountered error: %i while receiving from the socket router ";
-          uVar5 = 0x5a2;
+          pcVar1 = "Encountered error: %i while receiving from the socket router ";
+          uVar2 = 0x5a2;
           break;
         case 0xfffffffa:
-          bVar3 = BD_LOG_WARNING;
-          pcVar6 = "Couldn\'t receive message. Buffer too small?";
-          pcVar4 = "warn/";
-          uVar5 = 0x592;
-          pcVar2 = "bdSocketRouter::processError";
+          type = BD_LOG_WARNING;
+          format = "Couldn\'t receive message. Buffer too small?";
+          baseChannel = "warn/";
+          uVar2 = 0x592;
+          pcVar1 = "bdSocketRouter::processError";
           goto LAB_14374b4b2;
         case 0xfffffffb:
           if ((this->m_config).m_ignoreConnectionReset == false) {
@@ -4951,9 +4953,9 @@ LAB_14374b4b2:
                          ,"bdSocketRouter::processError",0x572,
                          "Connection reset packet received for %s. Ignoring.");
           }
-          if (uVar5 < (this->m_config).m_maxConnectionResets) {
+          if (uVar2 < (this->m_config).m_maxConnectionResets) {
             local_178[0] = true;
-            uVar5 = uVar5 + 1;
+            uVar2 = uVar2 + 1;
             goto LAB_14374b27a;
           }
           bdAddr::toString(&local_168,acStack_c8,100);
@@ -4961,18 +4963,19 @@ LAB_14374b4b2:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::processError",0x584,
                        "Exiting receiveAll loop after receiving %u connection resets.");
-          pcVar2 = "Last reset was received for addr %s ";
-          uVar5 = 0x585;
+          pcVar1 = "Last reset was received for addr %s ";
+          uVar2 = 0x585;
           break;
         default:
           goto switchD_14374b2eb_caseD_fffffffe;
         }
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                     ,"bdSocketRouter::processError",uVar5,pcVar2);
+                     ,"bdSocketRouter::processError",uVar2,pcVar1);
         break;
       }
-      uVar1 = processPacket(this,param_1,&local_168,param_2,param_3,uVar1,local_178);
+      bytesTransferred =
+           processPacket(this,addrHandle,&local_168,data,size,bytesTransferred,local_178);
     } while (local_178[0] != false);
 switchD_14374b2eb_caseD_fffffffe:
   }
@@ -4982,7 +4985,7 @@ switchD_14374b2eb_caseD_fffffffe:
                  ,"bdSocketRouter::receiveFrom",0x461,
                  "Cannot receive data before class has been initialized");
   }
-  return uVar1;
+  return bytesTransferred;
 }
 
 
@@ -4994,8 +4997,8 @@ switchD_14374b2eb_caseD_fffffffe:
 
 int __thiscall
 bdSocketRouter::processPacket
-          (bdSocketRouter *this,bdReference<bdAddrHandle> *param_1,bdAddr *param_2,void *param_3,
-          uint param_4,uint param_5,bool *param_6)
+          (bdSocketRouter *this,bdReference<bdAddrHandle> *addrHandle,bdAddr *realAddr,void *data,
+          uint size,uint bytesTransferred,bool *receiving)
 
 {
   int *piVar1;
@@ -5009,14 +5012,14 @@ bdSocketRouter::processPacket
   bool *pbVar9;
   bool bVar10;
   char cVar11;
-  uint uVar12;
-  bdDTLSAssociationStatus bVar13;
-  uchar (*pauVar14) [8];
+  uint size_00;
+  bdDTLSAssociationStatus bVar12;
+  uchar (*pauVar13) [8];
   bdDTLSAssociation *this_00;
-  bdReference<bdAddrHandle> bVar15;
-  bdAddr *pbVar16;
-  uint uVar17;
-  bool bVar18;
+  bdReference<bdAddrHandle> bVar14;
+  bdAddr *pbVar15;
+  uint uVar16;
+  bool bVar17;
   undefined1 auStackY_1878 [32];
   uint local_1828;
   undefined1 local_1824;
@@ -5058,27 +5061,27 @@ bdSocketRouter::processPacket
   ulonglong local_58;
   undefined8 uStack_48;
   
-  pbVar9 = param_6;
-  uVar12 = param_5;
+  pbVar9 = receiving;
+  size_00 = bytesTransferred;
   uStack_48 = 0x14374946f;
   local_1790 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1878;
-  local_1798 = param_6;
-  local_1828 = param_5;
-  local_1824 = *(undefined1 *)param_3;
-  bVar18 = false;
+  local_1798 = receiving;
+  local_1828 = bytesTransferred;
+  local_1824 = *(undefined1 *)data;
+  bVar17 = false;
   switch(local_1824) {
   case 1:
     bdDTLSInit::bdDTLSInit(&bStack_1698);
     auStack_1818[0] = 0;
     bVar10 = bdDTLSInit::deserialize
-                       (&bStack_1698,param_3,uVar12,0,auStack_1818,(this->m_config).m_cypherSuite);
+                       (&bStack_1698,data,size_00,0,auStack_1818,(this->m_config).m_cypherSuite);
     if (bVar10) {
       bdSecurityID::bdSecurityID(&bStack_16f0);
       bdDTLSInit::getSecID(&bStack_1698,&bStack_16f0);
-      bVar10 = tryToFindConnection(this,param_3,&param_4,&bStack_16f0,param_2,param_1,
+      bVar10 = tryToFindConnection(this,data,&size,&bStack_16f0,realAddr,addrHandle,
                                    (int *)&local_1828);
-      uVar12 = local_1828;
+      size_00 = local_1828;
       if (!bVar10) {
         uVar5 = (this->m_config).m_cypherSuite;
         fVar3 = (this->m_config).m_DTLSAssociationReceiveTimeout;
@@ -5090,14 +5093,14 @@ bdSocketRouter::processPacket
         }
         uStack_17f8 = 0;
         bdDTLSAssociation::bdDTLSAssociation
-                  (&bStack_12c8,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,param_2,
+                  (&bStack_12c8,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,realAddr,
                    (bdAddrHandle *)&uStack_17f8,(bdCommonAddr *)&pbStack_17b8,&this->m_addrMap,fVar3
                    ,uVar5);
-        uVar12 = bdDTLSAssociation::receiveFrom
-                           (&bStack_12c8,param_2,param_3,local_1828,param_1,param_3,param_4);
-        local_1828 = uVar12;
-        bVar13 = bdDTLSAssociation::getStatus(&bStack_12c8);
-        bVar18 = bVar13 == BD_SOCKET_CONNECTED;
+        size_00 = bdDTLSAssociation::receiveFrom
+                            (&bStack_12c8,realAddr,data,local_1828,addrHandle,data,size);
+        local_1828 = size_00;
+        bVar12 = bdDTLSAssociation::getStatus(&bStack_12c8);
+        bVar17 = bVar12 == BD_SOCKET_CONNECTED;
         bdDTLSAssociation::~bdDTLSAssociation(&bStack_12c8);
       }
       bdSecurityID::~bdSecurityID(&bStack_16f0);
@@ -5107,15 +5110,15 @@ bdSocketRouter::processPacket
   case 2:
     bdDTLSInitAck::bdDTLSInitAck(&bStack_15d8);
     auStack_1818[3] = 0;
-    bVar18 = bdDTLSInitAck::deserialize
-                       (&bStack_15d8,param_3,uVar12,0,auStack_1818 + 3,
-                        (this->m_config).m_cypherSuite);
-    if (bVar18) {
+    bVar17 = bdDTLSInitAck::deserialize
+                       (&bStack_15d8,data,size_00,0,auStack_1818 + 3,(this->m_config).m_cypherSuite)
+    ;
+    if (bVar17) {
       bdSecurityID::bdSecurityID(&bStack_16d8);
       bdDTLSInitAck::getSecID(&bStack_15d8,&bStack_16d8);
-      tryDecryptPacket(this,param_3,&param_4,&bStack_16d8,param_2,param_1,(int *)&local_1828,true);
+      tryDecryptPacket(this,data,&size,&bStack_16d8,realAddr,addrHandle,(int *)&local_1828,true);
       bdSecurityID::~bdSecurityID(&bStack_16d8);
-      uVar12 = local_1828;
+      size_00 = local_1828;
     }
     bdDTLSInitAck::~bdDTLSInitAck(&bStack_15d8);
     break;
@@ -5123,15 +5126,15 @@ bdSocketRouter::processPacket
     bdDTLSCookieEcho::bdDTLSCookieEcho(&bStack_14b8);
     auStack_1818[1] = 0;
     bVar10 = bdDTLSCookieEcho::deserialize
-                       (&bStack_14b8,param_3,uVar12,0,auStack_1818 + 1,
-                        (this->m_config).m_cypherSuite);
+                       (&bStack_14b8,data,size_00,0,auStack_1818 + 1,(this->m_config).m_cypherSuite)
+    ;
     if (bVar10) {
       bdSecurityID::bdSecurityID(&bStack_16e8);
-      pauVar14 = (uchar (*) [8])bdDTLSCookieEcho::getSecID(&bStack_14b8);
-      bStack_16e8.ab = *pauVar14;
-      bVar10 = tryToFindConnection(this,param_3,&param_4,&bStack_16e8,param_2,param_1,
+      pauVar13 = (uchar (*) [8])bdDTLSCookieEcho::getSecID(&bStack_14b8);
+      bStack_16e8.ab = *pauVar13;
+      bVar10 = tryToFindConnection(this,data,&size,&bStack_16e8,realAddr,addrHandle,
                                    (int *)&local_1828);
-      uVar12 = local_1828;
+      size_00 = local_1828;
       if (!bVar10) {
         uVar5 = (this->m_config).m_cypherSuite;
         fVar3 = (this->m_config).m_DTLSAssociationReceiveTimeout;
@@ -5143,14 +5146,14 @@ bdSocketRouter::processPacket
         }
         uStack_17e0 = 0;
         bdDTLSAssociation::bdDTLSAssociation
-                  (&bStack_e08,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,param_2,
+                  (&bStack_e08,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,realAddr,
                    (bdAddrHandle *)&uStack_17e0,(bdCommonAddr *)&pbStack_17b0,&this->m_addrMap,fVar3
                    ,uVar5);
-        uVar12 = bdDTLSAssociation::receiveFrom
-                           (&bStack_e08,param_2,param_3,local_1828,param_1,param_3,param_4);
-        local_1828 = uVar12;
-        bVar13 = bdDTLSAssociation::getStatus(&bStack_e08);
-        bVar18 = bVar13 == BD_SOCKET_CONNECTED;
+        size_00 = bdDTLSAssociation::receiveFrom
+                            (&bStack_e08,realAddr,data,local_1828,addrHandle,data,size);
+        local_1828 = size_00;
+        bVar12 = bdDTLSAssociation::getStatus(&bStack_e08);
+        bVar17 = bVar12 == BD_SOCKET_CONNECTED;
         bdDTLSAssociation::~bdDTLSAssociation(&bStack_e08);
       }
       bdSecurityID::~bdSecurityID(&bStack_16e8);
@@ -5160,26 +5163,26 @@ bdSocketRouter::processPacket
   case 4:
     bdDTLSCookieAck::bdDTLSCookieAck(&bStack_1658);
     auStack_1818[4] = 0;
-    bVar18 = bdDTLSCookieAck::deserialize(&bStack_1658,param_3,uVar12,0,auStack_1818 + 4);
-    if (bVar18) {
+    bVar17 = bdDTLSCookieAck::deserialize(&bStack_1658,data,size_00,0,auStack_1818 + 4);
+    if (bVar17) {
       bdSecurityID::bdSecurityID(&bStack_16d0);
       bdDTLSCookieAck::getSecID(&bStack_1658,&bStack_16d0);
-      tryDecryptPacket(this,param_3,&param_4,&bStack_16d0,param_2,param_1,(int *)&local_1828,true);
+      tryDecryptPacket(this,data,&size,&bStack_16d0,realAddr,addrHandle,(int *)&local_1828,true);
       bdSecurityID::~bdSecurityID(&bStack_16d0);
-      uVar12 = local_1828;
+      size_00 = local_1828;
     }
     bdDTLSCookieAck::~bdDTLSCookieAck(&bStack_1658);
     break;
   case 5:
     bdDTLSError::bdDTLSError(&bStack_16c0);
     auStack_1818[2] = 0;
-    bVar10 = bdDTLSError::deserialize(&bStack_16c0,param_3,uVar12,0,auStack_1818 + 2);
+    bVar10 = bdDTLSError::deserialize(&bStack_16c0,data,size_00,0,auStack_1818 + 2);
     if (bVar10) {
       bdSecurityID::bdSecurityID(&bStack_16e0);
       bdDTLSError::getSecID(&bStack_16c0,&bStack_16e0);
-      bVar10 = tryToFindConnection(this,param_3,&param_4,&bStack_16e0,param_2,param_1,
+      bVar10 = tryToFindConnection(this,data,&size,&bStack_16e0,realAddr,addrHandle,
                                    (int *)&local_1828);
-      uVar12 = local_1828;
+      size_00 = local_1828;
       if (!bVar10) {
         uVar5 = (this->m_config).m_cypherSuite;
         fVar3 = (this->m_config).m_DTLSAssociationReceiveTimeout;
@@ -5191,14 +5194,14 @@ bdSocketRouter::processPacket
         }
         uStack_17f0 = 0;
         bdDTLSAssociation::bdDTLSAssociation
-                  (&bStack_948,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,param_2,
+                  (&bStack_948,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,realAddr,
                    (bdAddrHandle *)&uStack_17f0,(bdCommonAddr *)&pbStack_17a8,&this->m_addrMap,fVar3
                    ,uVar5);
-        uVar12 = bdDTLSAssociation::receiveFrom
-                           (&bStack_948,param_2,param_3,local_1828,param_1,param_3,param_4);
-        local_1828 = uVar12;
-        bVar13 = bdDTLSAssociation::getStatus(&bStack_948);
-        bVar18 = bVar13 == BD_SOCKET_CONNECTED;
+        size_00 = bdDTLSAssociation::receiveFrom
+                            (&bStack_948,realAddr,data,local_1828,addrHandle,data,size);
+        local_1828 = size_00;
+        bVar12 = bdDTLSAssociation::getStatus(&bStack_948);
+        bVar17 = bVar12 == BD_SOCKET_CONNECTED;
         bdDTLSAssociation::~bdDTLSAssociation(&bStack_948);
       }
       bdSecurityID::~bdSecurityID(&bStack_16e0);
@@ -5206,8 +5209,8 @@ bdSocketRouter::processPacket
     bdDTLSError::~bdDTLSError(&bStack_16c0);
 LAB_143749955:
     this_00 = (bdDTLSAssociation *)0x0;
-    if (!bVar18) {
-      return uVar12;
+    if (!bVar17) {
+      return size_00;
     }
     pbStack_17c0 = bdMemory::allocate(0x4b8);
     if (pbStack_17c0 != (bdDTLSAssociation *)0x0) {
@@ -5218,30 +5221,30 @@ LAB_143749955:
         LOCK();
         *(int *)&pbStack_1800->_padding_ = (int)pbStack_1800->_padding_ + 1;
         UNLOCK();
-        uVar12 = local_1828;
+        size_00 = local_1828;
       }
       uStack_17a0 = 0;
       this_00 = bdDTLSAssociation::bdDTLSAssociation
                           (pbStack_17c0,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,
-                           param_2,(bdAddrHandle *)&uStack_17a0,(bdCommonAddr *)&pbStack_1800,
+                           realAddr,(bdAddrHandle *)&uStack_17a0,(bdCommonAddr *)&pbStack_1800,
                            &this->m_addrMap,fVar3,uVar5);
     }
     if (this_00 != (bdDTLSAssociation *)0x0) {
       LOCK();
       *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
       UNLOCK();
-      uVar12 = local_1828;
+      size_00 = local_1828;
     }
     bStack_17c8.m_ptr = this_00;
-    local_1828 = (**(code **)(this_00->_padding_ + 0x10))(this_00,param_2,param_3,uVar12);
-    bdAddr::toString(param_2,acStack_470,0x16);
+    local_1828 = (**(code **)(this_00->_padding_ + 0x10))(this_00,realAddr,data,size_00);
+    bdAddr::toString(realAddr,acStack_470,0x16);
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::processPacket",0x52d,"New incoming DTLS connection from %s.");
     pbStack_1820 = &this->m_endpointToDTLSMutex;
     bdSharedMutex::lock(pbStack_1820);
-    bVar15 = bdDTLSAssociation::getAddrHandle(this_00);
-    lVar6 = (bVar15.m_ptr)->_padding_;
+    bVar14 = bdDTLSAssociation::getAddrHandle(this_00);
+    lVar6 = (bVar14.m_ptr)->_padding_;
     if (puStack_17e8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(puStack_17e8 + 1);
@@ -5255,15 +5258,15 @@ LAB_143749955:
         puStack_17e8 = (undefined8 *)0x0;
       }
     }
-    bVar18 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
+    bVar17 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
                        (&this->m_endpointToDtlsMap,(bdEndpoint *)(lVar6 + 0x10),&bStack_17c8);
-    if (bVar18) {
+    if (bVar17) {
       LOCK();
       *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
       UNLOCK();
       pbStack_17d8 = this_00;
-      bVar18 = addToVtagToDtlsMap(this,(bdDTLSAssociation *)&pbStack_17d8);
-      if (!bVar18) {
+      bVar17 = addToVtagToDtlsMap(this,(bdDTLSAssociation *)&pbStack_17d8);
+      if (!bVar17) {
         bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::remove
                   (&this->m_endpointToDtlsMap,(bdEndpoint *)(lVar6 + 0x10));
         goto LAB_143749b2f;
@@ -5296,39 +5299,39 @@ LAB_143749b2f:
     lVar6 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    uVar12 = local_1828;
+    size_00 = local_1828;
     if ((int)lVar6 == 1) {
       (**(code **)this_00->_padding_)(this_00,1);
-      uVar12 = local_1828;
+      size_00 = local_1828;
     }
     break;
   case 6:
     bdSecurityID::bdSecurityID(&bStack_16c8);
-    bVar18 = tryDecryptPacket(this,param_3,&param_4,&bStack_16c8,param_2,param_1,(int *)&local_1828,
+    bVar17 = tryDecryptPacket(this,data,&size,&bStack_16c8,realAddr,addrHandle,(int *)&local_1828,
                               false);
-    *pbVar9 = !bVar18;
+    *pbVar9 = !bVar17;
     bdSecurityID::~bdSecurityID(&bStack_16c8);
-    uVar12 = local_1828;
+    size_00 = local_1828;
     break;
   default:
-    uVar17 = 0;
+    uVar16 = 0;
     do {
-      bVar18 = uVar17 < (this->m_interceptors).m_size;
-      if (!bVar18) {
-        return uVar12;
+      bVar17 = uVar16 < (this->m_interceptors).m_size;
+      if (!bVar17) {
+        return size_00;
       }
-      bdHandleAssert(bVar18,"rangeCheck(i)",
+      bdHandleAssert(bVar17,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdPacketInterceptor *>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      pbVar7 = (this->m_interceptors).m_data[uVar17];
+      pbVar7 = (this->m_interceptors).m_data[uVar16];
       pcVar8 = *(code **)((longlong)*pbVar7 + 8);
-      pbVar16 = bdAddr::bdAddr(&local_1788,param_2);
-      cVar11 = (*pcVar8)(pbVar7,this->m_socket,pbVar16,param_3);
-      uVar17 = uVar17 + 1;
+      pbVar15 = bdAddr::bdAddr(&local_1788,realAddr);
+      cVar11 = (*pcVar8)(pbVar7,this->m_socket,pbVar15,data);
+      uVar16 = uVar16 + 1;
     } while (cVar11 == '\0');
   }
-  return uVar12;
+  return size_00;
 }
 
 
@@ -5339,31 +5342,31 @@ LAB_143749b2f:
 
 void __thiscall
 bdSocketRouter::processError
-          (bdSocketRouter *this,bdAddr *param_1,int param_2,uint *param_3,bool *param_4)
+          (bdSocketRouter *this,bdAddr *realAddr,int val,uint *resetCount,bool *receiving)
 
 {
   uint uVar1;
-  bdLogMessageType bVar2;
-  char *pcVar3;
+  bdLogMessageType type;
+  char *pcVar2;
   undefined1 auStackY_e8 [32];
-  uint uVar4;
-  char *pcVar5;
+  uint uVar3;
+  char *format;
   char acStack_a8 [112];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *param_4 = false;
-  switch(param_2) {
+  *receiving = false;
+  switch(val) {
   case 0:
   case 1:
-    bVar2 = BD_LOG_ERROR;
-    pcVar5 = "These cannot occur";
-    pcVar3 = "err/";
-    uVar4 = 0x5a8;
+    type = BD_LOG_ERROR;
+    format = "These cannot occur";
+    pcVar2 = "err/";
+    uVar3 = 0x5a8;
 LAB_14374932c:
-    bdLogMessage(bVar2,pcVar3,"bdSocket/bdSocketRouter",
+    bdLogMessage(type,pcVar2,"bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                 ,"bdSocketRouter::processError",uVar4,pcVar5);
+                 ,"bdSocketRouter::processError",uVar3,format);
     break;
   case -0xd:
   case -0xc:
@@ -5375,44 +5378,44 @@ LAB_14374932c:
   case -4:
   case -3:
   case -1:
-    pcVar3 = "Encountered error: %i while receiving from the socket router ";
-    uVar4 = 0x5a2;
+    pcVar2 = "Encountered error: %i while receiving from the socket router ";
+    uVar3 = 0x5a2;
 LAB_1437492e6:
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-                 ,"bdSocketRouter::processError",uVar4,pcVar3);
+                 ,"bdSocketRouter::processError",uVar3,pcVar2);
     break;
   case -6:
-    bVar2 = BD_LOG_WARNING;
-    pcVar5 = "Couldn\'t receive message. Buffer too small?";
-    pcVar3 = "warn/";
-    uVar4 = 0x592;
+    type = BD_LOG_WARNING;
+    format = "Couldn\'t receive message. Buffer too small?";
+    pcVar2 = "warn/";
+    uVar3 = 0x592;
     goto LAB_14374932c;
   case -5:
     if ((this->m_config).m_ignoreConnectionReset == false) {
-      bdAddressMap::unregisterRealAddr(&this->m_addrMap,param_1);
+      bdAddressMap::unregisterRealAddr(&this->m_addrMap,realAddr);
     }
     else {
-      bdAddr::toString(param_1,acStack_a8,100);
+      bdAddr::toString(realAddr,acStack_a8,100);
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                    ,"bdSocketRouter::processError",0x572,
                    "Connection reset packet received for %s. Ignoring.");
     }
-    uVar4 = *param_3;
+    uVar3 = *resetCount;
     uVar1 = (this->m_config).m_maxConnectionResets;
-    *param_3 = uVar4 + 1;
-    if (uVar1 <= uVar4) {
-      bdAddr::toString(param_1,acStack_a8,100);
+    *resetCount = uVar3 + 1;
+    if (uVar1 <= uVar3) {
+      bdAddr::toString(realAddr,acStack_a8,100);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                    ,"bdSocketRouter::processError",0x584,
                    "Exiting receiveAll loop after receiving %u connection resets.");
-      pcVar3 = "Last reset was received for addr %s ";
-      uVar4 = 0x585;
+      pcVar2 = "Last reset was received for addr %s ";
+      uVar3 = 0x585;
       goto LAB_1437492e6;
     }
-    *param_4 = true;
+    *receiving = true;
     break;
   case -2:
     break;
@@ -5427,12 +5430,12 @@ switchD_1437491ab_default:
 // 143745FF0  isCrossNetwork  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1455)
 
 bool __thiscall
-bdSocketRouter::isCrossNetwork(bdSocketRouter *this,bdReference<bdCommonAddr> *param_1)
+bdSocketRouter::isCrossNetwork(bdSocketRouter *this,bdReference<bdCommonAddr> *remote)
 
 {
   bdPlatformID bVar1;
   
-  bVar1 = param_1->m_ptr->m_platformID;
+  bVar1 = remote->m_ptr->m_platformID;
   if ((0x30 < bVar1 - BD_PLATFORM_ID_SERVER) &&
      (bVar1 != ((this->m_localCommonAddr).m_ptr)->m_platformID)) {
     return true;
@@ -5448,29 +5451,29 @@ bdSocketRouter::isCrossNetwork(bdSocketRouter *this,bdReference<bdCommonAddr> *p
 
 void __thiscall
 bdSocketRouter::onNATAddrDiscovery
-          (bdSocketRouter *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdSocketRouter *this,bdReference<bdCommonAddr> remote,bdAddr *realAddr)
 
 {
-  bdEndpoint *pbVar1;
-  longlong *plVar2;
-  bdEndpoint *pbVar3;
-  int *piVar4;
-  bdAtomic<unsigned_int> *pbVar5;
+  bdEndpoint *other;
+  longlong *plVar1;
+  bdEndpoint *key;
+  int *piVar2;
+  bdAtomic<unsigned_int> *pbVar3;
   bdSharedMutex *this_00;
-  float fVar6;
-  int iVar7;
-  ushort uVar8;
-  uint uVar9;
-  bdSecurityID bVar10;
-  undefined8 *puVar11;
-  bool bVar12;
-  longlong lVar13;
-  bdReference<bdAddrHandle> bVar14;
-  bool bVar15;
-  Node **ppNVar16;
-  bdCommonAddr *pbVar17;
-  uint uVar18;
-  ulonglong uVar19;
+  float receiveTimeout;
+  int iVar4;
+  ushort cypherSuite;
+  uint uVar5;
+  bdSecurityID bVar6;
+  undefined8 *puVar7;
+  bool bVar8;
+  longlong lVar9;
+  bdReference<bdAddrHandle> bVar10;
+  bool bVar11;
+  Node **ppNVar12;
+  bdCommonAddr *pbVar13;
+  uint uVar14;
+  ulonglong uVar15;
   undefined1 auStackY_d78 [32];
   bdReference<bdAddrHandle> local_d20;
   bdReference<bdCommonAddr> local_d18;
@@ -5501,9 +5504,9 @@ bdSocketRouter::onNATAddrDiscovery
   local_cb0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_d78;
   local_d20.m_ptr = (bdAddrHandle *)0x0;
-  local_d08 = param_2;
-  local_d00 = param_1.m_ptr;
-  local_ca8 = param_1.m_ptr;
+  local_d08 = realAddr;
+  local_d00 = remote.m_ptr;
+  local_ca8 = remote.m_ptr;
   if (this->m_status != BD_SOCKET_ROUTER_INITIALIZED) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
@@ -5511,7 +5514,7 @@ bdSocketRouter::onNATAddrDiscovery
                  "Cannot react to NAT addr discovery event before class has been initialized");
     goto LAB_14374692e;
   }
-  bVar12 = false;
+  bVar8 = false;
   local_cc0 = &this->m_endpointToAddrMutex;
   bdSharedMutex::lock(local_cc0);
   if ((this->m_endpointToAddrMap).m_size == 0) {
@@ -5519,7 +5522,7 @@ LAB_14374688a:
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::onNATAddrDiscovery",0x625,"Address lookup failed.");
-    local_cd0 = (param_1.m_ptr)->_padding_;
+    local_cd0 = (remote.m_ptr)->_padding_;
     if (local_cd0 != 0) {
       LOCK();
       *(int *)(local_cd0 + 8) = *(int *)(local_cd0 + 8) + 1;
@@ -5531,35 +5534,35 @@ LAB_14374688a:
                  ,"bdSocketRouter::onNATAddrDiscovery",0x628,local_448);
   }
   else {
-    uVar19 = 0;
-    uVar9 = (this->m_endpointToAddrMap).m_capacity;
-    if (uVar9 != 0) {
+    uVar15 = 0;
+    uVar5 = (this->m_endpointToAddrMap).m_capacity;
+    if (uVar5 != 0) {
       do {
-        if ((this->m_endpointToAddrMap).m_map[uVar19] != (Node *)0x0) break;
-        uVar18 = (int)uVar19 + 1;
-        uVar19 = (ulonglong)uVar18;
-      } while (uVar18 < uVar9);
+        if ((this->m_endpointToAddrMap).m_map[uVar15] != (Node *)0x0) break;
+        uVar14 = (int)uVar15 + 1;
+        uVar15 = (ulonglong)uVar14;
+      } while (uVar14 < uVar5);
     }
-    ppNVar16 = (this->m_endpointToAddrMap).m_map;
-    if (ppNVar16[uVar19] != (Node *)0x0) {
+    ppNVar12 = (this->m_endpointToAddrMap).m_map;
+    if (ppNVar12[uVar15] != (Node *)0x0) {
       LOCK();
-      pbVar5 = &(this->m_endpointToAddrMap).m_numIterators;
-      pbVar5->m_value = (atomic<unsigned_int>)((int)pbVar5->m_value + 1);
+      pbVar3 = &(this->m_endpointToAddrMap).m_numIterators;
+      pbVar3->m_value = (atomic<unsigned_int>)((int)pbVar3->m_value + 1);
       UNLOCK();
-      ppNVar16 = (this->m_endpointToAddrMap).m_map;
+      ppNVar12 = (this->m_endpointToAddrMap).m_map;
     }
-    local_d10.ab = *(uchar (*) [8])(ppNVar16 + uVar19);
+    local_d10.ab = *(uchar (*) [8])(ppNVar12 + uVar15);
     if (local_d10.ab == (uchar  [8])0x0) goto LAB_14374688a;
     do {
-      pbVar1 = (bdEndpoint *)((longlong)local_d10.ab + 8);
+      other = (bdEndpoint *)((longlong)local_d10.ab + 8);
       if (local_d10.ab != (uchar  [8])&local_d20) {
         if (local_d20.m_ptr != (bdAddrHandle *)0x0) {
           LOCK();
-          plVar2 = &(local_d20.m_ptr)->_padding_;
-          lVar13 = *plVar2;
-          *(int *)plVar2 = (int)*plVar2 + -1;
+          plVar1 = &(local_d20.m_ptr)->_padding_;
+          lVar9 = *plVar1;
+          *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar13 == 1) {
+          if ((int)lVar9 == 1) {
             (**(code **)(local_d20.m_ptr)->_padding_)(local_d20.m_ptr,1);
           }
         }
@@ -5570,38 +5573,38 @@ LAB_14374688a:
           UNLOCK();
         }
       }
-      pbVar17 = (pbVar1->m_ca).m_ptr;
-      if (pbVar17 != (bdCommonAddr *)0x0) {
+      pbVar13 = (other->m_ca).m_ptr;
+      if (pbVar13 != (bdCommonAddr *)0x0) {
         LOCK();
-        *(int *)&pbVar17->_padding_ = (int)pbVar17->_padding_ + 1;
+        *(int *)&pbVar13->_padding_ = (int)pbVar13->_padding_ + 1;
         UNLOCK();
       }
-      local_ca0 = pbVar17;
-      bVar15 = bdCommonAddr::operator==(pbVar17,(bdCommonAddr *)(param_1.m_ptr)->_padding_);
-      if (pbVar17 != (bdCommonAddr *)0x0) {
+      local_ca0 = pbVar13;
+      bVar11 = bdCommonAddr::operator==(pbVar13,(bdCommonAddr *)(remote.m_ptr)->_padding_);
+      if (pbVar13 != (bdCommonAddr *)0x0) {
         LOCK();
-        plVar2 = &pbVar17->_padding_;
-        lVar13 = *plVar2;
-        *(int *)plVar2 = (int)*plVar2 + -1;
+        plVar1 = &pbVar13->_padding_;
+        lVar9 = *plVar1;
+        *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar13 == 1) {
-          (**(code **)pbVar17->_padding_)(pbVar17,1);
+        if ((int)lVar9 == 1) {
+          (**(code **)pbVar13->_padding_)(pbVar13,1);
         }
       }
-      bVar14.m_ptr = local_d20.m_ptr;
-      if (bVar15) {
-        bVar12 = true;
+      bVar10.m_ptr = local_d20.m_ptr;
+      if (bVar11) {
+        bVar8 = true;
         bdAddrHandle::setRealAddr(local_d20.m_ptr,local_d08);
-        pbVar3 = &(bVar14.m_ptr)->m_endpoint;
+        key = &(bVar10.m_ptr)->m_endpoint;
         local_d18.m_ptr = (bdCommonAddr *)0x0;
         this_00 = &this->m_endpointToDTLSMutex;
         local_c98 = this_00;
         bdSharedMutex::lock_shared(this_00);
-        bVar15 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
-                           (&this->m_endpointToDtlsMap,pbVar3,
+        bVar11 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
+                           (&this->m_endpointToDtlsMap,key,
                             (bdReference<bdDTLSAssociation> *)&local_d18);
         bdSharedMutex::unlock_shared(this_00);
-        if (bVar15) {
+        if (bVar11) {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::onNATAddrDiscovery",0x617,"already connected.");
@@ -5614,11 +5617,11 @@ LAB_14374688a:
                        "Address lookup succeeded. Creating DTLS conn to %s.");
           local_cb8 = bdMemory::allocate(0x4b8);
           if (local_cb8 == (bdDTLSAssociation *)0x0) {
-            pbVar17 = (bdCommonAddr *)0x0;
+            pbVar13 = (bdCommonAddr *)0x0;
           }
           else {
-            uVar8 = (this->m_config).m_cypherSuite;
-            fVar6 = (this->m_config).m_DTLSAssociationReceiveTimeout;
+            cypherSuite = (this->m_config).m_cypherSuite;
+            receiveTimeout = (this->m_config).m_DTLSAssociationReceiveTimeout;
             local_cf8 = (this->m_localCommonAddr).m_ptr;
             if (local_cf8 != (bdCommonAddr *)0x0) {
               LOCK();
@@ -5631,51 +5634,51 @@ LAB_14374688a:
               *(int *)&(local_d20.m_ptr)->_padding_ = (int)(local_d20.m_ptr)->_padding_ + 1;
               UNLOCK();
             }
-            pbVar17 = (bdCommonAddr *)
+            pbVar13 = (bdCommonAddr *)
                       bdDTLSAssociation::bdDTLSAssociation
                                 (local_cb8,&this->m_routingLayer,&this->m_keyStore,&this->m_ECCKey,
                                  local_d08,(bdAddrHandle *)&local_cf0,(bdCommonAddr *)&local_cf8,
-                                 &this->m_addrMap,fVar6,uVar8);
+                                 &this->m_addrMap,receiveTimeout,cypherSuite);
           }
           if (local_d18.m_ptr != (bdCommonAddr *)0x0) {
             LOCK();
-            plVar2 = &(local_d18.m_ptr)->_padding_;
-            lVar13 = *plVar2;
-            *(int *)plVar2 = (int)*plVar2 + -1;
+            plVar1 = &(local_d18.m_ptr)->_padding_;
+            lVar9 = *plVar1;
+            *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar13 == 1) {
+            if ((int)lVar9 == 1) {
               (**(code **)(local_d18.m_ptr)->_padding_)(local_d18.m_ptr,1);
             }
           }
-          if (pbVar17 != (bdCommonAddr *)0x0) {
+          if (pbVar13 != (bdCommonAddr *)0x0) {
             LOCK();
-            *(int *)&pbVar17->_padding_ = (int)pbVar17->_padding_ + 1;
+            *(int *)&pbVar13->_padding_ = (int)pbVar13->_padding_ + 1;
             UNLOCK();
           }
-          local_d18.m_ptr = pbVar17;
-          bdDTLSAssociation::connect((bdDTLSAssociation *)pbVar17);
+          local_d18.m_ptr = pbVar13;
+          bdDTLSAssociation::connect((bdDTLSAssociation *)pbVar13);
           local_cc8 = this_00;
           bdSharedMutex::lock(this_00);
-          bVar15 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
-                             (&this->m_endpointToDtlsMap,pbVar1,
+          bVar11 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
+                             (&this->m_endpointToDtlsMap,other,
                               (bdReference<bdDTLSAssociation> *)&local_d18);
-          if (bVar15) {
-            if (pbVar17 != (bdCommonAddr *)0x0) {
+          if (bVar11) {
+            if (pbVar13 != (bdCommonAddr *)0x0) {
               LOCK();
-              *(int *)&pbVar17->_padding_ = (int)pbVar17->_padding_ + 1;
+              *(int *)&pbVar13->_padding_ = (int)pbVar13->_padding_ + 1;
               UNLOCK();
             }
-            local_ce0 = pbVar17;
-            bVar15 = addToVtagToDtlsMap(this,(bdDTLSAssociation *)&local_ce0);
-            if (!bVar15) {
-              local_cd8 = (pbVar3->m_ca).m_ptr;
+            local_ce0 = pbVar13;
+            bVar11 = addToVtagToDtlsMap(this,(bdDTLSAssociation *)&local_ce0);
+            if (!bVar11) {
+              local_cd8 = (key->m_ca).m_ptr;
               if (local_cd8 != (bdCommonAddr *)0x0) {
                 LOCK();
                 *(int *)&local_cd8->_padding_ = (int)local_cd8->_padding_ + 1;
                 UNLOCK();
               }
               bdCommonAddrInfo::getInfo((bdCommonAddr *)&local_cd8,local_848,0x400);
-              bdSecurityInfo::toString(&((bVar14.m_ptr)->m_endpoint).m_secID,local_c78,0x12);
+              bdSecurityInfo::toString(&((bVar10.m_ptr)->m_endpoint).m_secID,local_c78,0x12);
               bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                            ,"bdSocketRouter::onNATAddrDiscovery",0x60b,
@@ -5684,18 +5687,18 @@ LAB_14374688a:
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                            ,"bdSocketRouter::onNATAddrDiscovery",0x60c,"Address: %s");
               bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::remove
-                        (&this->m_endpointToDtlsMap,pbVar1);
+                        (&this->m_endpointToDtlsMap,other);
             }
           }
           else {
-            local_ce8 = (pbVar3->m_ca).m_ptr;
+            local_ce8 = (key->m_ca).m_ptr;
             if (local_ce8 != (bdCommonAddr *)0x0) {
               LOCK();
               *(int *)&local_ce8->_padding_ = (int)local_ce8->_padding_ + 1;
               UNLOCK();
             }
             bdCommonAddrInfo::getInfo((bdCommonAddr *)&local_ce8,local_c48,0x400);
-            bdSecurityInfo::toString(&((bVar14.m_ptr)->m_endpoint).m_secID,local_c90,0x12);
+            bdSecurityInfo::toString(&((bVar10.m_ptr)->m_endpoint).m_secID,local_c90,0x12);
             bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                          ,"bdSocketRouter::onNATAddrDiscovery",0x5fa,
@@ -5708,70 +5711,70 @@ LAB_14374688a:
         }
         bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
                   (&this->m_endpointToAddrMap,(void **)&local_d10);
-        param_1.m_ptr = local_d00;
-        bVar10.ab = local_d10.ab;
+        remote.m_ptr = local_d00;
+        bVar6.ab = local_d10.ab;
         if (local_d18.m_ptr != (bdCommonAddr *)0x0) {
           LOCK();
-          plVar2 = &(local_d18.m_ptr)->_padding_;
-          lVar13 = *plVar2;
-          *(int *)plVar2 = (int)*plVar2 + -1;
+          plVar1 = &(local_d18.m_ptr)->_padding_;
+          lVar9 = *plVar1;
+          *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar13 == 1) {
+          if ((int)lVar9 == 1) {
             (**(code **)(local_d18.m_ptr)->_padding_)(local_d18.m_ptr,1);
-            param_1.m_ptr = local_d00;
-            bVar10.ab = local_d10.ab;
+            remote.m_ptr = local_d00;
+            bVar6.ab = local_d10.ab;
           }
         }
       }
       else {
-        bVar10.ab = *(uchar (*) [8])((longlong)local_d10.ab + 0x18);
+        bVar6.ab = *(uchar (*) [8])((longlong)local_d10.ab + 0x18);
         if (*(uchar (*) [8])((longlong)local_d10.ab + 0x18) == (uchar  [8])0x0) {
-          uVar18 = bdEndpointHashingClass::getHash(&(this->m_endpointToAddrMap).m_hashClass,pbVar1);
-          uVar9 = (this->m_endpointToAddrMap).m_capacity;
-          uVar18 = (uVar9 - 1 & uVar18) + 1;
-          if (uVar9 <= uVar18) {
+          uVar14 = bdEndpointHashingClass::getHash(&(this->m_endpointToAddrMap).m_hashClass,other);
+          uVar5 = (this->m_endpointToAddrMap).m_capacity;
+          uVar14 = (uVar5 - 1 & uVar14) + 1;
+          if (uVar5 <= uVar14) {
 LAB_143746874:
             LOCK();
-            pbVar5 = &(this->m_endpointToAddrMap).m_numIterators;
-            pbVar5->m_value = (atomic<unsigned_int>)((int)pbVar5->m_value + -1);
+            pbVar3 = &(this->m_endpointToAddrMap).m_numIterators;
+            pbVar3->m_value = (atomic<unsigned_int>)((int)pbVar3->m_value + -1);
             UNLOCK();
             break;
           }
-          while (bVar10.ab = *(uchar (*) [8])((this->m_endpointToAddrMap).m_map + uVar18),
-                bVar10.ab == (uchar  [8])0x0) {
-            uVar18 = uVar18 + 1;
-            if (uVar9 <= uVar18) goto LAB_143746874;
+          while (bVar6.ab = *(uchar (*) [8])((this->m_endpointToAddrMap).m_map + uVar14),
+                bVar6.ab == (uchar  [8])0x0) {
+            uVar14 = uVar14 + 1;
+            if (uVar5 <= uVar14) goto LAB_143746874;
           }
         }
       }
-      local_d10.ab = bVar10.ab;
+      local_d10.ab = bVar6.ab;
     } while (local_d10.ab != (uchar  [8])0x0);
-    if (!bVar12) goto LAB_14374688a;
+    if (!bVar8) goto LAB_14374688a;
   }
   bdSharedMutex::unlock(local_cc0);
 LAB_14374692e:
   if (local_d20.m_ptr != (bdAddrHandle *)0x0) {
     LOCK();
-    plVar2 = &(local_d20.m_ptr)->_padding_;
-    lVar13 = *plVar2;
-    *(int *)plVar2 = (int)*plVar2 + -1;
+    plVar1 = &(local_d20.m_ptr)->_padding_;
+    lVar9 = *plVar1;
+    *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar13 == 1) {
+    if ((int)lVar9 == 1) {
       (**(code **)(local_d20.m_ptr)->_padding_)(local_d20.m_ptr,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar4 = (int *)((param_1.m_ptr)->_padding_ + 8);
-    iVar7 = *piVar4;
-    *piVar4 = *piVar4 + -1;
+    piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
+    iVar4 = *piVar2;
+    *piVar2 = *piVar2 + -1;
     UNLOCK();
-    if (iVar7 == 1) {
-      puVar11 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar11 != (undefined8 *)0x0) {
-        (**(code **)*puVar11)(puVar11,1);
+    if (iVar4 == 1) {
+      puVar7 = (undefined8 *)(remote.m_ptr)->_padding_;
+      if (puVar7 != (undefined8 *)0x0) {
+        (**(code **)*puVar7)(puVar7,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -5784,17 +5787,17 @@ LAB_14374692e:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdCommonAddr> param_1)
+bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
-  bdEndpoint *this_00;
+  bdEndpoint *other;
   longlong *plVar2;
   bdAtomic<unsigned_int> *pbVar3;
   int iVar4;
   undefined8 *puVar5;
-  bdCommonAddr *this_01;
-  bdPacketBuffer *this_02;
+  bdCommonAddr *this_00;
+  bdPacketBuffer *this_01;
   Node *pNVar6;
   longlong lVar7;
   char cVar8;
@@ -5803,7 +5806,7 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
   uint uVar11;
   Node **ppNVar12;
   uint uVar13;
-  bdRelayAssociationListener *pbVar15;
+  bdRelayAssociationListener *listener;
   undefined1 auStackY_4d8 [32];
   Node *local_490;
   Node local_488;
@@ -5817,7 +5820,7 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
   
   local_460 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  local_458 = param_1.m_ptr;
+  local_458 = remote.m_ptr;
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onNATAddrDiscoveryFailed",0x632,
@@ -5837,7 +5840,7 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onNATAddrDiscoveryFailed",0x635,
                "NAT Discovery Failed - Remote addr:");
-  local_488.m_key.m_ca.m_ptr = (bdCommonAddr *)(param_1.m_ptr)->_padding_;
+  local_488.m_key.m_ca.m_ptr = (bdCommonAddr *)(remote.m_ptr)->_padding_;
   if (local_488.m_key.m_ca.m_ptr != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&(local_488.m_key.m_ca.m_ptr)->_padding_ =
@@ -5848,18 +5851,18 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onNATAddrDiscoveryFailed",0x637,local_448);
-  cVar8 = (**(code **)(this->_padding_ + 0x98))(this,param_1.m_ptr);
+  cVar8 = (**(code **)(this->_padding_ + 0x98))(this,remote.m_ptr);
   pbVar14 = (bdRelayAssociationListener *)0x0;
   if (cVar8 != '\0') {
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::onNATAddrDiscoveryFailed",0x63c,
                  "Attempting to connect via relay instead.");
-    pbVar15 = (bdRelayAssociationListener *)&this->_padding_;
+    listener = (bdRelayAssociationListener *)&this->_padding_;
     if (this == (bdSocketRouter *)0x0) {
-      pbVar15 = pbVar14;
+      listener = pbVar14;
     }
-    local_488.m_key.m_secID.ab = (uchar  [8])(param_1.m_ptr)->_padding_;
+    local_488.m_key.m_secID.ab = (uchar  [8])(remote.m_ptr)->_padding_;
     if (local_488.m_key.m_secID.ab != (uchar  [8])0x0) {
       LOCK();
       *(int *)((longlong)local_488.m_key.m_secID.ab + 8) =
@@ -5868,26 +5871,26 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
     }
     bVar9 = bdRoutingLayer::connect
                       (&this->m_routingLayer,(bdReference<bdCommonAddr>)&local_488.m_key.m_secID,
-                       pbVar15);
+                       listener);
     bdTelemetry::addRelayFallback
-              (&this->m_localCommonAddr,(bdReference<bdCommonAddr> *)param_1.m_ptr,bVar9);
+              (&this->m_localCommonAddr,(bdReference<bdCommonAddr> *)remote.m_ptr,bVar9);
     if (bVar9) {
-      if ((param_1.m_ptr)->_padding_ == 0) {
+      if ((remote.m_ptr)->_padding_ == 0) {
         return;
       }
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
       iVar4 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar4 != 1) {
         return;
       }
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
       return;
     }
   }
@@ -5915,7 +5918,7 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
     local_490 = ppNVar12[(longlong)pbVar14];
     if (local_490 != (Node *)0x0) {
       do {
-        this_00 = &local_490->m_key;
+        other = &local_490->m_key;
         if (local_490 != &local_488) {
           if (local_488.m_data.m_ptr != (bdAddrHandle *)0x0) {
             LOCK();
@@ -5935,30 +5938,30 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
             UNLOCK();
           }
         }
-        this_01 = (this_00->m_ca).m_ptr;
-        if (this_01 != (bdCommonAddr *)0x0) {
+        this_00 = (other->m_ca).m_ptr;
+        if (this_00 != (bdCommonAddr *)0x0) {
           LOCK();
-          *(int *)&this_01->_padding_ = (int)this_01->_padding_ + 1;
+          *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
           UNLOCK();
         }
-        local_450 = this_01;
-        bVar10 = bdCommonAddr::operator==(this_01,(bdCommonAddr *)(param_1.m_ptr)->_padding_);
-        if (this_01 != (bdCommonAddr *)0x0) {
+        local_450 = this_00;
+        bVar10 = bdCommonAddr::operator==(this_00,(bdCommonAddr *)(remote.m_ptr)->_padding_);
+        if (this_00 != (bdCommonAddr *)0x0) {
           LOCK();
-          plVar2 = &this_01->_padding_;
+          plVar2 = &this_00->_padding_;
           lVar7 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar7 == 1) {
-            (**(code **)this_01->_padding_)(this_01,1);
+            (**(code **)this_00->_padding_)(this_00,1);
           }
         }
         if (bVar10) {
           bVar9 = true;
-          this_02 = this->m_sendtoBuffer;
-          if (this_02 != (bdPacketBuffer *)0x0) {
-            uVar11 = bdEndpoint::getHash(this_00);
-            bdPacketBuffer::clearBuffer(this_02,uVar11);
+          this_01 = this->m_sendtoBuffer;
+          if (this_01 != (bdPacketBuffer *)0x0) {
+            uVar11 = bdEndpoint::getHash(other);
+            bdPacketBuffer::clearBuffer(this_01,uVar11);
           }
           bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
                     (&this->m_endpointToAddrMap,&local_490);
@@ -5970,8 +5973,8 @@ bdSocketRouter::onNATAddrDiscoveryFailed(bdSocketRouter *this,bdReference<bdComm
         else {
           pNVar6 = local_490->m_next;
           if (local_490->m_next == (Node *)0x0) {
-            uVar13 = bdEndpointHashingClass::getHash
-                               (&(this->m_endpointToAddrMap).m_hashClass,this_00);
+            uVar13 = bdEndpointHashingClass::getHash(&(this->m_endpointToAddrMap).m_hashClass,other)
+            ;
             uVar11 = (this->m_endpointToAddrMap).m_capacity;
             uVar13 = (uVar11 - 1 & uVar13) + 1;
             if (uVar11 <= uVar13) {
@@ -6008,18 +6011,18 @@ LAB_143747049:
       (**(code **)(local_488.m_data.m_ptr)->_padding_)(local_488.m_data.m_ptr,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar4 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -6028,19 +6031,19 @@ LAB_143747049:
 
 // 1437473D0  onRelayBindSuccess  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1646)
 
-void __thiscall bdSocketRouter::onRelayBindSuccess(bdSocketRouter *this,bdRelayAssociation *param_1)
+void __thiscall bdSocketRouter::onRelayBindSuccess(bdSocketRouter *this,bdRelayAssociation *assoc)
 
 {
   bdCommonAddr *this_00;
-  bdRelayJoinData *pbVar1;
+  bdRelayJoinData *joinData;
   
-  bdRelayAssociation::getRelayID(param_1);
+  bdRelayAssociation::getRelayID(assoc);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onRelayBindSuccess",0x66f,"Bound association is now [%llu]");
   this_00 = (bdCommonAddr *)(this->m_config).m_listener;
-  pbVar1 = bdRelayAssociation::getLocalJoinData(param_1);
-  bdCommonAddr::setRelayJoinData(this_00,pbVar1);
+  joinData = bdRelayAssociation::getLocalJoinData(assoc);
+  bdCommonAddr::setRelayJoinData(this_00,joinData);
   return;
 }
 
@@ -6048,20 +6051,20 @@ void __thiscall bdSocketRouter::onRelayBindSuccess(bdSocketRouter *this,bdRelayA
 // 143748710  onRelayUpgradeSuccess  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1652)
 
 void __thiscall
-bdSocketRouter::onRelayUpgradeSuccess(bdSocketRouter *this,bdRelayAssociation *param_1)
+bdSocketRouter::onRelayUpgradeSuccess(bdSocketRouter *this,bdRelayAssociation *assoc)
 
 {
   bdCommonAddr *this_00;
   longlong *plVar1;
-  bdRelayJoinData *pbVar2;
+  bdRelayJoinData *joinData;
   
-  bdRelayAssociation::getRelayID(param_1);
+  bdRelayAssociation::getRelayID(assoc);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onRelayUpgradeSuccess",0x675,"Bound association is now [%llu]");
   this_00 = (bdCommonAddr *)(this->m_config).m_listener;
-  pbVar2 = bdRelayAssociation::getLocalJoinData(param_1);
-  bdCommonAddr::setRelayJoinData(this_00,pbVar2);
+  joinData = bdRelayAssociation::getLocalJoinData(assoc);
+  bdCommonAddr::setRelayJoinData(this_00,joinData);
   plVar1 = (this->m_routingLayer).m_mutex.m_mutexData.Ptr;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x20))();
@@ -6073,12 +6076,12 @@ bdSocketRouter::onRelayUpgradeSuccess(bdSocketRouter *this,bdRelayAssociation *p
 // 143748680  onRelayUpgradeFailure  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1662)
 
 void __thiscall
-bdSocketRouter::onRelayUpgradeFailure(bdSocketRouter *this,bdRelayAssociation *param_1)
+bdSocketRouter::onRelayUpgradeFailure(bdSocketRouter *this,bdRelayAssociation *assoc)
 
 {
   longlong *plVar1;
   
-  bdRelayAssociation::getRelayID(param_1);
+  bdRelayAssociation::getRelayID(assoc);
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onRelayUpgradeFailure",0x67f,"Association [%llu] failed to upgrade"
@@ -6102,31 +6105,31 @@ bdSocketRouter::onRelayUpgradeFailure(bdSocketRouter *this,bdRelayAssociation *p
 
 void __thiscall
 bdSocketRouter::onRelayConnectionSuccess
-          (bdSocketRouter *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdSocketRouter *this,bdReference<bdCommonAddr> remote,bdAddr *realAddr)
 
 {
-  bdEndpoint *pbVar1;
-  uint *puVar2;
-  int *piVar3;
+  bdEndpoint *key;
+  uint *puVar1;
+  int *piVar2;
   Node ***this_00;
   void **this_01;
-  float fVar4;
-  int iVar5;
-  ushort uVar6;
-  uint uVar7;
+  float receiveTimeout;
+  int iVar3;
+  ushort cypherSuite;
+  uint uVar4;
   bdCommonAddr *this_02;
-  undefined8 *puVar8;
-  longlong *plVar9;
+  undefined8 *puVar5;
+  longlong *plVar6;
+  bool bVar7;
+  longlong lVar8;
+  bdAddrHandle *pbVar9;
   bool bVar10;
-  longlong lVar11;
-  bdAddrHandle *pbVar12;
-  bool bVar13;
-  uint uVar14;
+  uint uVar11;
   bdDTLSAssociation *this_03;
-  bdReference<bdAddrHandle> bVar15;
-  bdAddr *pbVar16;
-  bdReference<bdDTLSAssociation> *pbVar17;
-  bdEndpoint *pbVar18;
+  bdReference<bdAddrHandle> bVar12;
+  bdAddr *pbVar13;
+  bdReference<bdDTLSAssociation> *pbVar14;
+  bdEndpoint *other;
   undefined1 auStackY_a18 [32];
   bdReference<bdDTLSAssociation> local_9c0;
   longlong *local_9b8;
@@ -6157,8 +6160,8 @@ bdSocketRouter::onRelayConnectionSuccess
   
   local_940 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a18;
-  local_998 = param_2;
-  local_938 = param_1.m_ptr;
+  local_998 = realAddr;
+  local_938 = remote.m_ptr;
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onRelayConnectionSuccess",0x689,"onRelayConnectionSuccess");
@@ -6176,27 +6179,27 @@ bdSocketRouter::onRelayConnectionSuccess
   bdSharedMutex::lock(local_960);
   this_00 = &(this->m_vtagToDtlsMap).m_map;
   if ((*(int *)this_00 != 0) &&
-     (pbVar17 = *(bdReference<bdDTLSAssociation> **)
+     (pbVar14 = *(bdReference<bdDTLSAssociation> **)
                  (*(longlong *)&this->m_migratingDtlsMap +
                  (ulonglong)
                  (*(int *)((longlong)&(this->m_vtagToDtlsMap).m_map + 4) - 1U &
-                 ((((((((uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 1) ^
-                       (uint)(byte)(param_1.m_ptr)->_padding_ * 0x1000193) * 0x1000193 ^
-                      (uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 2)) * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 3)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 4)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 5)) * 0x1000193 ^
-                  (uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 6)) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&(param_1.m_ptr)->_padding_ + 7))) * 8),
-     pbVar17 != (bdReference<bdDTLSAssociation> *)0x0)) {
+                 ((((((((uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 1) ^
+                       (uint)(byte)(remote.m_ptr)->_padding_ * 0x1000193) * 0x1000193 ^
+                      (uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 2)) * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 3)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 4)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 5)) * 0x1000193 ^
+                  (uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 6)) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&(remote.m_ptr)->_padding_ + 7))) * 8),
+     pbVar14 != (bdReference<bdDTLSAssociation> *)0x0)) {
     do {
-      if ((param_1.m_ptr)->_padding_ == *(longlong *)(pbVar17 + 1)) {
+      if ((remote.m_ptr)->_padding_ == *(longlong *)(pbVar14 + 1)) {
         LOCK();
-        puVar2 = &(this->m_migratingDtlsMap).m_threshold;
-        *puVar2 = *puVar2 + 1;
+        puVar1 = &(this->m_migratingDtlsMap).m_threshold;
+        *puVar1 = *puVar1 + 1;
         UNLOCK();
-        if ((pbVar17 != &local_9c0) &&
-           (local_9c0.m_ptr = pbVar17->m_ptr, local_9c0.m_ptr != (bdDTLSAssociation *)0x0)) {
+        if ((pbVar14 != &local_9c0) &&
+           (local_9c0.m_ptr = pbVar14->m_ptr, local_9c0.m_ptr != (bdDTLSAssociation *)0x0)) {
           LOCK();
           *(int *)&(local_9c0.m_ptr)->_padding_ = (int)(local_9c0.m_ptr)->_padding_ + 1;
           UNLOCK();
@@ -6209,36 +6212,36 @@ bdSocketRouter::onRelayConnectionSuccess
                        "bdHashMap::releaseIterator Iterator count reached 0, can\'t release iterator"
                       );
         LOCK();
-        puVar2 = &(this->m_migratingDtlsMap).m_threshold;
-        *puVar2 = *puVar2 - 1;
+        puVar1 = &(this->m_migratingDtlsMap).m_threshold;
+        *puVar1 = *puVar1 - 1;
         UNLOCK();
-        bdRelayRoute::getRelayID(&param_2->m_relayRoute);
-        bVar15 = bdDTLSAssociation::getAddrHandle(local_9c0.m_ptr);
-        pbVar16 = bdAddrHandle::getRealAddr((bdAddrHandle *)(bVar15.m_ptr)->_padding_,&local_918);
-        bdRelayRoute::getRelayID(&pbVar16->m_relayRoute);
+        bdRelayRoute::getRelayID(&realAddr->m_relayRoute);
+        bVar12 = bdDTLSAssociation::getAddrHandle(local_9c0.m_ptr);
+        pbVar13 = bdAddrHandle::getRealAddr((bdAddrHandle *)(bVar12.m_ptr)->_padding_,&local_918);
+        bdRelayRoute::getRelayID(&pbVar13->m_relayRoute);
         bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                      ,"bdSocketRouter::onRelayConnectionSuccess",0x69a,
                      "Migrating DTLS association from relay %u to relay %u.");
         if (local_970 != (undefined8 *)0x0) {
           LOCK();
-          piVar3 = (int *)(local_970 + 1);
-          iVar5 = *piVar3;
-          *piVar3 = *piVar3 + -1;
+          piVar2 = (int *)(local_970 + 1);
+          iVar3 = *piVar2;
+          *piVar2 = *piVar2 + -1;
           UNLOCK();
-          if ((iVar5 == 1) && (local_970 != (undefined8 *)0x0)) {
+          if ((iVar3 == 1) && (local_970 != (undefined8 *)0x0)) {
             (**(code **)*local_970)(local_970,1);
           }
         }
-        bVar15 = bdDTLSAssociation::getAddrHandle(local_9c0.m_ptr);
-        bdEndpoint::bdEndpoint(&local_928,(bdEndpoint *)((bVar15.m_ptr)->_padding_ + 0x10));
+        bVar12 = bdDTLSAssociation::getAddrHandle(local_9c0.m_ptr);
+        bdEndpoint::bdEndpoint(&local_928,(bdEndpoint *)((bVar12.m_ptr)->_padding_ + 0x10));
         if (local_9a0 != 0) {
           LOCK();
-          lVar11 = local_9a0 + 8;
-          iVar5 = *(int *)lVar11;
-          *(int *)lVar11 = *(int *)lVar11 + -1;
+          lVar8 = local_9a0 + 8;
+          iVar3 = *(int *)lVar8;
+          *(int *)lVar8 = *(int *)lVar8 + -1;
           UNLOCK();
-          if (iVar5 == 1) {
+          if (iVar3 == 1) {
             if (local_9a0 != 0) {
               (*(code *)**(undefined8 **)local_9a0)(local_9a0,1);
             }
@@ -6246,19 +6249,19 @@ bdSocketRouter::onRelayConnectionSuccess
           }
         }
         bdDTLSAssociation::migrate
-                  (local_9c0.m_ptr,(bdReference<bdCommonAddr> *)param_1.m_ptr,param_2);
+                  (local_9c0.m_ptr,(bdReference<bdCommonAddr> *)remote.m_ptr,realAddr);
         updateDtls((bdSocketRouter *)&this[-1].m_migratingDtlsMutex,&local_928,&local_9c0);
         bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::remove
                   ((bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>
-                    *)this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr);
+                    *)this_00,(bdReference<bdCommonAddr> *)remote.m_ptr);
         bdSecurityID::~bdSecurityID(&local_928.m_secID);
         if (local_928.m_ca.m_ptr != (bdCommonAddr *)0x0) {
           LOCK();
-          plVar9 = &(local_928.m_ca.m_ptr)->_padding_;
-          lVar11 = *plVar9;
-          *(int *)plVar9 = (int)*plVar9 + -1;
+          plVar6 = &(local_928.m_ca.m_ptr)->_padding_;
+          lVar8 = *plVar6;
+          *(int *)plVar6 = (int)*plVar6 + -1;
           UNLOCK();
-          if ((int)lVar11 == 1) {
+          if ((int)lVar8 == 1) {
             if (local_928.m_ca.m_ptr != (bdCommonAddr *)0x0) {
               (**(code **)(local_928.m_ca.m_ptr)->_padding_)(local_928.m_ca.m_ptr,1);
             }
@@ -6268,38 +6271,38 @@ bdSocketRouter::onRelayConnectionSuccess
         bdSharedMutex::unlock(local_960);
         if (local_9c0.m_ptr != (bdDTLSAssociation *)0x0) {
           LOCK();
-          plVar9 = &(local_9c0.m_ptr)->_padding_;
-          lVar11 = *plVar9;
-          *(int *)plVar9 = (int)*plVar9 + -1;
+          plVar6 = &(local_9c0.m_ptr)->_padding_;
+          lVar8 = *plVar6;
+          *(int *)plVar6 = (int)*plVar6 + -1;
           UNLOCK();
-          if ((int)lVar11 == 1) {
+          if ((int)lVar8 == 1) {
             (**(code **)(local_9c0.m_ptr)->_padding_)(local_9c0.m_ptr,1);
           }
         }
-        if ((param_1.m_ptr)->_padding_ == 0) {
+        if ((remote.m_ptr)->_padding_ == 0) {
           return;
         }
         LOCK();
-        piVar3 = (int *)((param_1.m_ptr)->_padding_ + 8);
-        iVar5 = *piVar3;
-        *piVar3 = *piVar3 + -1;
+        piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
+        iVar3 = *piVar2;
+        *piVar2 = *piVar2 + -1;
         UNLOCK();
-        if (iVar5 != 1) {
+        if (iVar3 != 1) {
           return;
         }
-        puVar8 = (undefined8 *)(param_1.m_ptr)->_padding_;
-        if (puVar8 != (undefined8 *)0x0) {
-          (**(code **)*puVar8)(puVar8,1);
+        puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
+        if (puVar5 != (undefined8 *)0x0) {
+          (**(code **)*puVar5)(puVar5,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (remote.m_ptr)->_padding_ = 0;
         return;
       }
-      pbVar17 = *(bdReference<bdDTLSAssociation> **)(pbVar17 + 2);
-    } while (pbVar17 != (bdReference<bdDTLSAssociation> *)0x0);
+      pbVar14 = *(bdReference<bdDTLSAssociation> **)(pbVar14 + 2);
+    } while (pbVar14 != (bdReference<bdDTLSAssociation> *)0x0);
   }
   local_950 = &this->m_endpointToDTLSMutex;
   bdSharedMutex::lock(local_950);
-  bVar10 = false;
+  bVar7 = false;
   local_9b8 = bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::getIterator
                         ((bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *)
                          &(this->m_qosProber).m_statsPerSession.m_capacity);
@@ -6308,7 +6311,7 @@ LAB_1437482f1:
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::onRelayConnectionSuccess",0x6ef,"Address lookup failed.");
-    local_968 = (param_1.m_ptr)->_padding_;
+    local_968 = (remote.m_ptr)->_padding_;
     if (local_968 != 0) {
       LOCK();
       *(int *)(local_968 + 8) = *(int *)(local_968 + 8) + 1;
@@ -6321,35 +6324,35 @@ LAB_1437482f1:
   }
   else {
     do {
-      pbVar18 = (bdEndpoint *)(local_9b8 + 1);
-      this_02 = (pbVar18->m_ca).m_ptr;
+      other = (bdEndpoint *)(local_9b8 + 1);
+      this_02 = (other->m_ca).m_ptr;
       if (this_02 != (bdCommonAddr *)0x0) {
         LOCK();
         *(int *)&this_02->_padding_ = (int)this_02->_padding_ + 1;
         UNLOCK();
       }
       local_930 = this_02;
-      bVar13 = bdCommonAddr::operator==(this_02,(bdCommonAddr *)(param_1.m_ptr)->_padding_);
+      bVar10 = bdCommonAddr::operator==(this_02,(bdCommonAddr *)(remote.m_ptr)->_padding_);
       if (this_02 != (bdCommonAddr *)0x0) {
         LOCK();
-        plVar9 = &this_02->_padding_;
-        lVar11 = *plVar9;
-        *(int *)plVar9 = (int)*plVar9 + -1;
+        plVar6 = &this_02->_padding_;
+        lVar8 = *plVar6;
+        *(int *)plVar6 = (int)*plVar6 + -1;
         UNLOCK();
-        if ((int)lVar11 == 1) {
+        if ((int)lVar8 == 1) {
           (**(code **)this_02->_padding_)(this_02,1);
         }
       }
-      if (bVar13) {
-        bVar10 = true;
+      if (bVar10) {
+        bVar7 = true;
         if ((bdAddrHandle **)local_9b8 != &local_9b0) {
           if (local_9b0 != (bdAddrHandle *)0x0) {
             LOCK();
-            plVar9 = &local_9b0->_padding_;
-            lVar11 = *plVar9;
-            *(int *)plVar9 = (int)*plVar9 + -1;
+            plVar6 = &local_9b0->_padding_;
+            lVar8 = *plVar6;
+            *(int *)plVar6 = (int)*plVar6 + -1;
             UNLOCK();
-            if ((int)lVar11 == 1) {
+            if ((int)lVar8 == 1) {
               (**(code **)local_9b0->_padding_)(local_9b0,1);
             }
           }
@@ -6360,17 +6363,17 @@ LAB_1437482f1:
             UNLOCK();
           }
         }
-        pbVar12 = local_9b0;
-        bdAddrHandle::setRealAddr(local_9b0,param_2);
-        pbVar1 = &pbVar12->m_endpoint;
+        pbVar9 = local_9b0;
+        bdAddrHandle::setRealAddr(local_9b0,realAddr);
+        key = &pbVar9->m_endpoint;
         local_958 = (bdSharedMutex *)&(this->m_endpointToAddrMap).m_map;
         bdSharedMutex::lock(local_958);
         local_9a8.m_ptr = (bdDTLSAssociation *)0x0;
         this_01 = &(this->m_ECCKey).m_key.k;
-        bVar13 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
+        bVar10 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::get
                            ((bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>
-                             *)this_01,pbVar1,&local_9a8);
-        if (bVar13) {
+                             *)this_01,key,&local_9a8);
+        if (bVar10) {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::onRelayConnectionSuccess",0x6e1,"Already connected.");
@@ -6386,8 +6389,8 @@ LAB_1437482f1:
             this_03 = (bdDTLSAssociation *)0x0;
           }
           else {
-            uVar6 = *(ushort *)&this->field_0x36;
-            fVar4 = (float)(this->m_interceptors).m_size;
+            cypherSuite = *(ushort *)&this->field_0x36;
+            receiveTimeout = (float)(this->m_interceptors).m_size;
             local_990 = (this->m_config).m_listener;
             if (local_990 != (bdSocketRouterListener *)0x0) {
               LOCK();
@@ -6405,15 +6408,16 @@ LAB_1437482f1:
                                  (bdSecurityKeyMap *)&(this->m_addrMap).m_mutex,
                                  (bdECCKey *)&(this->m_natTrav).m_natTravTimeout,local_998,
                                  (bdAddrHandle *)&local_988,(bdReference<bdCommonAddr>)&local_990,
-                                 (bdAddressMap *)&(this->m_config).m_relayManager,fVar4,uVar6);
+                                 (bdAddressMap *)&(this->m_config).m_relayManager,receiveTimeout,
+                                 cypherSuite);
           }
           if (local_9a8.m_ptr != (bdDTLSAssociation *)0x0) {
             LOCK();
-            plVar9 = &(local_9a8.m_ptr)->_padding_;
-            lVar11 = *plVar9;
-            *(int *)plVar9 = (int)*plVar9 + -1;
+            plVar6 = &(local_9a8.m_ptr)->_padding_;
+            lVar8 = *plVar6;
+            *(int *)plVar6 = (int)*plVar6 + -1;
             UNLOCK();
-            if ((int)lVar11 == 1) {
+            if ((int)lVar8 == 1) {
               (**(code **)(local_9a8.m_ptr)->_padding_)(local_9a8.m_ptr,1);
             }
           }
@@ -6424,31 +6428,31 @@ LAB_1437482f1:
           }
           local_9a8.m_ptr = this_03;
           bdDTLSAssociation::connect(this_03);
-          bVar13 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
+          bVar10 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
                              ((bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>
-                               *)this_01,pbVar18,&local_9a8);
-          if (bVar13) {
+                               *)this_01,other,&local_9a8);
+          if (bVar10) {
             if (this_03 != (bdDTLSAssociation *)0x0) {
               LOCK();
               *(int *)&this_03->_padding_ = (int)this_03->_padding_ + 1;
               UNLOCK();
             }
             local_980 = this_03;
-            bVar13 = addToVtagToDtlsMap((bdSocketRouter *)&this[-1].m_migratingDtlsMutex,
+            bVar10 = addToVtagToDtlsMap((bdSocketRouter *)&this[-1].m_migratingDtlsMutex,
                                         (bdReference<bdDTLSAssociation>)&local_980);
-            if (bVar13) goto LAB_14374821d;
+            if (bVar10) goto LAB_14374821d;
             bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::remove
                       ((bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>
-                        *)this_01,pbVar18);
+                        *)this_01,other);
           }
-          local_978 = (pbVar1->m_ca).m_ptr;
+          local_978 = (key->m_ca).m_ptr;
           if (local_978 != (bdCommonAddr *)0x0) {
             LOCK();
             *(int *)&local_978->_padding_ = (int)local_978->_padding_ + 1;
             UNLOCK();
           }
           bdCommonAddrInfo::getInfo((bdCommonAddr *)&local_978,local_848,0x400);
-          bdSecurityInfo::toString(&(pbVar12->m_endpoint).m_secID,local_878,0x12);
+          bdSecurityInfo::toString(&(pbVar9->m_endpoint).m_secID,local_878,0x12);
           bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                        ,"bdSocketRouter::onRelayConnectionSuccess",0x6db,
@@ -6463,60 +6467,60 @@ LAB_14374821d:
                    &(this->m_qosProber).m_statsPerSession.m_capacity,&local_9b8);
         if (local_9a8.m_ptr != (bdDTLSAssociation *)0x0) {
           LOCK();
-          plVar9 = &(local_9a8.m_ptr)->_padding_;
-          lVar11 = *plVar9;
-          *(int *)plVar9 = (int)*plVar9 + -1;
+          plVar6 = &(local_9a8.m_ptr)->_padding_;
+          lVar8 = *plVar6;
+          *(int *)plVar6 = (int)*plVar6 + -1;
           UNLOCK();
-          if ((int)lVar11 == 1) {
+          if ((int)lVar8 == 1) {
             (**(code **)(local_9a8.m_ptr)->_padding_)(local_9a8.m_ptr,1);
           }
         }
         bdSharedMutex::unlock(local_958);
-        param_2 = local_998;
-        plVar9 = local_9b8;
+        realAddr = local_998;
+        plVar6 = local_9b8;
       }
       else {
-        plVar9 = (longlong *)local_9b8[3];
+        plVar6 = (longlong *)local_9b8[3];
         if ((longlong *)local_9b8[3] == (longlong *)0x0) {
-          uVar14 = bdEndpointHashingClass::getHash
+          uVar11 = bdEndpointHashingClass::getHash
                              ((bdEndpointHashingClass *)&(this->m_endpointToAddrMap).m_loadFactor,
-                              pbVar18);
-          uVar7 = (this->m_qosProber).m_statsPerSession.m_size;
-          uVar14 = (uVar7 - 1 & uVar14) + 1;
-          if (uVar7 <= uVar14) {
+                              other);
+          uVar4 = (this->m_qosProber).m_statsPerSession.m_size;
+          uVar11 = (uVar4 - 1 & uVar11) + 1;
+          if (uVar4 <= uVar11) {
 LAB_1437482d4:
             LOCK();
-            puVar2 = &(this->m_endpointToAddrMap).m_threshold;
-            *puVar2 = *puVar2 - 1;
+            puVar1 = &(this->m_endpointToAddrMap).m_threshold;
+            *puVar1 = *puVar1 - 1;
             UNLOCK();
             break;
           }
-          while (plVar9 = *(longlong **)
-                           (*(longlong *)&this->m_endpointToAddrMap + (ulonglong)uVar14 * 8),
-                plVar9 == (longlong *)0x0) {
-            uVar14 = uVar14 + 1;
-            if (uVar7 <= uVar14) goto LAB_1437482d4;
+          while (plVar6 = *(longlong **)
+                           (*(longlong *)&this->m_endpointToAddrMap + (ulonglong)uVar11 * 8),
+                plVar6 == (longlong *)0x0) {
+            uVar11 = uVar11 + 1;
+            if (uVar4 <= uVar11) goto LAB_1437482d4;
           }
         }
       }
-      local_9b8 = plVar9;
+      local_9b8 = plVar6;
     } while (local_9b8 != (longlong *)0x0);
-    if (!bVar10) goto LAB_1437482f1;
+    if (!bVar7) goto LAB_1437482f1;
   }
   bdSharedMutex::unlock(local_950);
   bdSharedMutex::unlock(local_960);
 LAB_1437483a0:
   if (local_9b0 != (bdAddrHandle *)0x0) {
     LOCK();
-    plVar9 = &local_9b0->_padding_;
-    lVar11 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar6 = &local_9b0->_padding_;
+    lVar8 = *plVar6;
+    *(int *)plVar6 = (int)*plVar6 + -1;
     UNLOCK();
-    if ((int)lVar11 == 1) {
+    if ((int)lVar8 == 1) {
       (**(code **)local_9b0->_padding_)(local_9b0,1);
     }
   }
-  bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>((bdReference<bdCommonAddr> *)param_1.m_ptr);
+  bdReference<bdCommonAddr>::~bdReference<bdCommonAddr>((bdReference<bdCommonAddr> *)remote.m_ptr);
   return;
 }
 
@@ -6527,17 +6531,17 @@ LAB_1437483a0:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdCommonAddr> param_1)
+bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdCommonAddr> remote)
 
 {
-  bdEndpoint *this_00;
+  bdEndpoint *other;
   longlong *plVar1;
   int *piVar2;
   uint *puVar3;
-  bdSharedMutex *this_01;
+  bdSharedMutex *this_00;
   int iVar4;
-  bdCommonAddr *this_02;
-  bdPacketBuffer *this_03;
+  bdCommonAddr *this_01;
+  bdPacketBuffer *this_02;
   undefined8 **ppuVar5;
   undefined8 *puVar6;
   bool bVar7;
@@ -6562,7 +6566,7 @@ bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdComm
   
   local_478 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  local_470 = param_1.m_ptr;
+  local_470 = remote.m_ptr;
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onRelayConnectionFailure",0x6f9,"Relay connection failed");
@@ -6584,7 +6588,7 @@ bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdComm
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                ,"bdSocketRouter::onRelayConnectionFailure",0x700,
                "Relay connection failed - Remote addr:");
-  local_490 = (param_1.m_ptr)->_padding_;
+  local_490 = (remote.m_ptr)->_padding_;
   if (local_490 != 0) {
     LOCK();
     *(int *)(local_490 + 8) = *(int *)(local_490 + 8) + 1;
@@ -6620,7 +6624,7 @@ bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdComm
     ppuVar5 = *(undefined8 ***)(lVar10 + uVar12 * 8);
     bVar8 = false;
     while (local_4a0 = ppuVar5, local_4a0 != (undefined8 **)0x0) {
-      this_00 = (bdEndpoint *)(local_4a0 + 1);
+      other = (bdEndpoint *)(local_4a0 + 1);
       if (local_4a0 != &local_498) {
         if (local_498 != (undefined8 *)0x0) {
           LOCK();
@@ -6639,30 +6643,30 @@ bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdComm
           UNLOCK();
         }
       }
-      this_02 = (this_00->m_ca).m_ptr;
-      if (this_02 != (bdCommonAddr *)0x0) {
+      this_01 = (other->m_ca).m_ptr;
+      if (this_01 != (bdCommonAddr *)0x0) {
         LOCK();
-        *(int *)&this_02->_padding_ = (int)this_02->_padding_ + 1;
+        *(int *)&this_01->_padding_ = (int)this_01->_padding_ + 1;
         UNLOCK();
       }
-      local_468 = this_02;
-      bVar7 = bdCommonAddr::operator==(this_02,(bdCommonAddr *)(param_1.m_ptr)->_padding_);
-      if (this_02 != (bdCommonAddr *)0x0) {
+      local_468 = this_01;
+      bVar7 = bdCommonAddr::operator==(this_01,(bdCommonAddr *)(remote.m_ptr)->_padding_);
+      if (this_01 != (bdCommonAddr *)0x0) {
         LOCK();
-        plVar1 = &this_02->_padding_;
+        plVar1 = &this_01->_padding_;
         lVar10 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar10 == 1) {
-          (**(code **)this_02->_padding_)(this_02,1);
+          (**(code **)this_01->_padding_)(this_01,1);
         }
       }
       if (bVar7) {
         bVar8 = true;
-        this_03 = (bdPacketBuffer *)(this->m_migratingDtlsMap).m_map;
-        if (this_03 != (bdPacketBuffer *)0x0) {
-          uVar9 = bdEndpoint::getHash(this_00);
-          bdPacketBuffer::clearBuffer(this_03,uVar9);
+        this_02 = (bdPacketBuffer *)(this->m_migratingDtlsMap).m_map;
+        if (this_02 != (bdPacketBuffer *)0x0) {
+          uVar9 = bdEndpoint::getHash(other);
+          bdPacketBuffer::clearBuffer(this_02,uVar9);
         }
         bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass>::remove
                   ((bdHashMap<bdEndpoint,bdReference<bdAddrHandle>,bdEndpointHashingClass> *)
@@ -6677,7 +6681,7 @@ bdSocketRouter::onRelayConnectionFailure(bdSocketRouter *this,bdReference<bdComm
         if ((undefined8 **)local_4a0[3] == (undefined8 **)0x0) {
           uVar11 = bdEndpointHashingClass::getHash
                              ((bdEndpointHashingClass *)&(this->m_endpointToAddrMap).m_loadFactor,
-                              this_00);
+                              other);
           uVar9 = (this->m_qosProber).m_statsPerSession.m_size;
           uVar11 = (uVar9 - 1 & uVar11) + 1;
           if (uVar9 <= uVar11) {
@@ -6699,19 +6703,19 @@ LAB_143747814:
     }
   }
   local_460 = 0;
-  this_01 = &this->m_vtagToDTLSMutex;
-  local_458 = this_01;
-  bdSharedMutex::lock(this_01);
+  this_00 = &this->m_vtagToDTLSMutex;
+  local_458 = this_00;
+  bdSharedMutex::lock(this_00);
   if ((!bVar8) &&
      (bVar8 = bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>::
               remove((bdHashMap<bdReference<bdCommonAddr>,bdReference<bdDTLSAssociation>,bdHashingClass>
-                      *)&(this->m_vtagToDtlsMap).m_map,(bdReference<bdCommonAddr> *)param_1.m_ptr),
+                      *)&(this->m_vtagToDtlsMap).m_map,(bdReference<bdCommonAddr> *)remote.m_ptr),
      !bVar8)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdSocketRouter",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                  ,"bdSocketRouter::onRelayConnectionFailure",0x72d,"address lookup failed.");
   }
-  bdSharedMutex::unlock(this_01);
+  bdSharedMutex::unlock(this_00);
   bdSharedMutex::unlock(local_480);
   if (local_498 != (undefined8 *)0x0) {
     LOCK();
@@ -6723,18 +6727,18 @@ LAB_143747814:
       (**(code **)*local_498)(local_498,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar4 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -6747,7 +6751,7 @@ LAB_143747814:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdSocketRouter::onRelayAssociationError(bdSocketRouter *this,bdRelayAssociation *param_1)
+bdSocketRouter::onRelayAssociationError(bdSocketRouter *this,bdRelayAssociation *assoc)
 
 {
   bdRelayAssociation *this_00;
@@ -6756,7 +6760,7 @@ bdSocketRouter::onRelayAssociationError(bdSocketRouter *this,bdRelayAssociation 
   bdReference<bdRelayAssociation> *pbVar2;
   ulong64 uVar3;
   ulong64 uVar4;
-  bdRelayJoinData *pbVar5;
+  bdRelayJoinData *joinData;
   undefined1 auStackY_188 [32];
   bdRelayJoinData local_148;
   ulonglong local_18;
@@ -6766,7 +6770,7 @@ bdSocketRouter::onRelayAssociationError(bdSocketRouter *this,bdRelayAssociation 
   if (pbVar2->m_ptr != (bdRelayAssociation *)0x0) {
     pbVar2 = bdRoutingLayer::getBoundAssociation((bdRoutingLayer *)&(this->m_keyStore).m_mutex);
     this_00 = pbVar2->m_ptr;
-    uVar3 = bdRelayAssociation::getRelayID(param_1);
+    uVar3 = bdRelayAssociation::getRelayID(assoc);
     uVar4 = bdRelayAssociation::getRelayID(this_00);
     if (uVar3 == uVar4) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
@@ -6774,8 +6778,8 @@ bdSocketRouter::onRelayAssociationError(bdSocketRouter *this,bdRelayAssociation 
                    ,"bdSocketRouter::onRelayAssociationError",0x735,
                    "Bound association disconnected, unvalidating join data.");
       this_01 = (bdCommonAddr *)(this->m_config).m_listener;
-      pbVar5 = bdRelayJoinData::bdRelayJoinData(&local_148);
-      bdCommonAddr::setRelayJoinData(this_01,pbVar5);
+      joinData = bdRelayJoinData::bdRelayJoinData(&local_148);
+      bdCommonAddr::setRelayJoinData(this_01,joinData);
       plVar1 = (this->m_routingLayer).m_mutex.m_mutexData.Ptr;
       if (plVar1 != (longlong *)0x0) {
         (**(code **)(*plVar1 + 0x30))();
@@ -6789,7 +6793,7 @@ bdSocketRouter::onRelayAssociationError(bdSocketRouter *this,bdRelayAssociation 
 // 143747380  onRelayAssociationMigrate  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1855)
 
 void __thiscall
-bdSocketRouter::onRelayAssociationMigrate(bdSocketRouter *this,bdRelayAssociation *param_1)
+bdSocketRouter::onRelayAssociationMigrate(bdSocketRouter *this,bdRelayAssociation *assoc)
 
 {
   longlong *plVar1;
@@ -6799,7 +6803,7 @@ bdSocketRouter::onRelayAssociationMigrate(bdSocketRouter *this,bdRelayAssociatio
   plVar1 = (this->m_routingLayer).m_mutex.m_mutexData.Ptr;
   if (plVar1 != (longlong *)0x0) {
     pcVar2 = *(code **)(*plVar1 + 0x18);
-    pbVar3 = bdRelayAssociation::getRelayAddr(param_1);
+    pbVar3 = bdRelayAssociation::getRelayAddr(assoc);
     (*pcVar2)(plVar1,pbVar3);
   }
   return;
@@ -6809,7 +6813,7 @@ bdSocketRouter::onRelayAssociationMigrate(bdSocketRouter *this,bdRelayAssociatio
 // 14374B620  registerInterceptor  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1863)
 
 void __thiscall
-bdSocketRouter::registerInterceptor(bdSocketRouter *this,bdPacketInterceptor *param_1)
+bdSocketRouter::registerInterceptor(bdSocketRouter *this,bdPacketInterceptor *interceptor)
 
 {
   uint *puVar1;
@@ -6830,7 +6834,7 @@ bdSocketRouter::registerInterceptor(bdSocketRouter *this,bdPacketInterceptor *pa
   if (uVar2 != 0) {
     ppbVar4 = _Dst;
     do {
-      if (param_1 == (this->m_interceptors).m_data[(longlong)ppbVar4]) {
+      if (interceptor == (this->m_interceptors).m_data[(longlong)ppbVar4]) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                      ,"bdSocketRouter::registerInterceptor",0x74e,
@@ -6862,7 +6866,7 @@ bdSocketRouter::registerInterceptor(bdSocketRouter *this,bdPacketInterceptor *pa
   else {
     _Dst = (this->m_interceptors).m_data;
   }
-  _Dst[(this->m_interceptors).m_size] = param_1;
+  _Dst[(this->m_interceptors).m_size] = interceptor;
   puVar1 = &(this->m_interceptors).m_size;
   *puVar1 = *puVar1 + 1;
   return;
@@ -6872,7 +6876,7 @@ bdSocketRouter::registerInterceptor(bdSocketRouter *this,bdPacketInterceptor *pa
 // 14374DBB0  unregisterInterceptor  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1883)
 
 void __thiscall
-bdSocketRouter::unregisterInterceptor(bdSocketRouter *this,bdPacketInterceptor *param_1)
+bdSocketRouter::unregisterInterceptor(bdSocketRouter *this,bdPacketInterceptor *interceptor)
 
 {
   bdPacketInterceptor **ppbVar1;
@@ -6890,7 +6894,7 @@ bdSocketRouter::unregisterInterceptor(bdSocketRouter *this,bdPacketInterceptor *
       uVar6 = uVar2 + 1;
       ppbVar1 = (this->m_interceptors).m_data;
       uVar5 = (uint)ppbVar3;
-      if (param_1 == ppbVar1[(longlong)ppbVar3]) {
+      if (interceptor == ppbVar1[(longlong)ppbVar3]) {
         if (((uVar5 < uVar4) && (uVar6 <= uVar4)) && (uVar5 < uVar6)) {
           memmove(ppbVar1 + (longlong)ppbVar3,ppbVar1 + uVar6,(ulonglong)(uVar4 - uVar6) << 3);
           uVar4 = (this->m_interceptors).m_capacity;
@@ -6920,10 +6924,10 @@ bdSocketRouter::unregisterInterceptor(bdSocketRouter *this,bdPacketInterceptor *
 
 // 14374CFA0  setSendtoBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1888)
 
-void __thiscall bdSocketRouter::setSendtoBuffer(bdSocketRouter *this,bdPacketBuffer *param_1)
+void __thiscall bdSocketRouter::setSendtoBuffer(bdSocketRouter *this,bdPacketBuffer *buffer)
 
 {
-  this->m_sendtoBuffer = param_1;
+  this->m_sendtoBuffer = buffer;
   return;
 }
 
@@ -6948,7 +6952,7 @@ bdQoSProbe * __thiscall bdSocketRouter::getQoSProber(bdSocketRouter *this)
 
 // 1437487E0  onSecurityKeyRemove  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1903)
 
-void __thiscall bdSocketRouter::onSecurityKeyRemove(bdSocketRouter *this,bdSecurityID *param_1)
+void __thiscall bdSocketRouter::onSecurityKeyRemove(bdSocketRouter *this,bdSecurityID *id)
 
 {
   longlong *plVar1;
@@ -7008,7 +7012,7 @@ void __thiscall bdSocketRouter::onSecurityKeyRemove(bdSocketRouter *this,bdSecur
       }
       local_res20 = this_01;
       this_00 = bdDTLSAssociation::getLocalSecurityId(this_01);
-      bVar6 = bdSecurityID::operator==(this_00,param_1);
+      bVar6 = bdSecurityID::operator==(this_00,id);
       if (bVar6) {
         bdDTLSAssociation::getAddrHandle(this_01);
         (local_res18.m_ptr)->m_status = BD_ADDR_UNRESOLVED;
@@ -7103,13 +7107,13 @@ LAB_1437489ea:
 
 // 14374CFB0  setupIntroducers  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1936)
 
-bool __thiscall bdSocketRouter::setupIntroducers(bdSocketRouter *this,bdArray<bdAddr> *param_1)
+bool __thiscall bdSocketRouter::setupIntroducers(bdSocketRouter *this,bdArray<bdAddr> *introducers)
 
 {
   bool bVar1;
   
   if (this->m_status == BD_SOCKET_ROUTER_INITIALIZED) {
-    bVar1 = bdNATTravClient::setupIntroducers(&this->m_natTrav,param_1);
+    bVar1 = bdNATTravClient::setupIntroducers(&this->m_natTrav,introducers);
     return bVar1;
   }
   return false;
@@ -7119,27 +7123,28 @@ bool __thiscall bdSocketRouter::setupIntroducers(bdSocketRouter *this,bdArray<bd
 // 14374E630  updateLocalCommonAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1946)
 
 bool __thiscall
-bdSocketRouter::updateLocalCommonAddr(bdSocketRouter *this,bdReference<bdCommonAddr> param_1)
+bdSocketRouter::updateLocalCommonAddr
+          (bdSocketRouter *this,bdReference<bdCommonAddr> newLocalCommonAddr)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   bool bVar4;
-  bdLogMessageType bVar5;
-  char *pcVar6;
+  bdLogMessageType type;
+  char *baseChannel;
   longlong local_res8;
   bdCommonAddr *local_res10;
-  uint uVar7;
-  char *pcVar8;
+  uint line;
+  char *format;
   
   bVar4 = false;
-  local_res10 = param_1.m_ptr;
+  local_res10 = newLocalCommonAddr.m_ptr;
   if (this->m_status == BD_SOCKET_ROUTER_INITIALIZED) {
     if ((this->m_localCommonAddr).m_ptr != (bdCommonAddr *)0x0) {
       bdReference<bdCommonAddr>::operator=
-                (&this->m_localCommonAddr,(bdReference<bdCommonAddr> *)param_1.m_ptr);
-      local_res8 = (param_1.m_ptr)->_padding_;
+                (&this->m_localCommonAddr,(bdReference<bdCommonAddr> *)newLocalCommonAddr.m_ptr);
+      local_res8 = (newLocalCommonAddr.m_ptr)->_padding_;
       if (local_res8 != 0) {
         LOCK();
         *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
@@ -7148,33 +7153,33 @@ bdSocketRouter::updateLocalCommonAddr(bdSocketRouter *this,bdReference<bdCommonA
       bVar4 = bdNATTravClient::updateLocalCommonAddr(&this->m_natTrav,(bdCommonAddr *)&local_res8);
       goto LAB_14374e6fa;
     }
-    pcVar8 = "Null common addr cannot be used to setup socket router";
-    uVar7 = 0x7a0;
-    pcVar6 = "err/";
-    bVar5 = BD_LOG_ERROR;
+    format = "Null common addr cannot be used to setup socket router";
+    line = 0x7a0;
+    baseChannel = "err/";
+    type = BD_LOG_ERROR;
   }
   else {
-    pcVar8 = "Updating local common addr has no effect unless class is initialized";
-    uVar7 = 0x7b2;
-    pcVar6 = "warn/";
-    bVar5 = BD_LOG_WARNING;
+    format = "Updating local common addr has no effect unless class is initialized";
+    line = 0x7b2;
+    baseChannel = "warn/";
+    type = BD_LOG_WARNING;
   }
-  bdLogMessage(bVar5,pcVar6,"bdSocket/bdSocketRouter",
+  bdLogMessage(type,baseChannel,"bdSocket/bdSocketRouter",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
-               ,"bdSocketRouter::updateLocalCommonAddr",uVar7,pcVar8);
+               ,"bdSocketRouter::updateLocalCommonAddr",line,format);
 LAB_14374e6fa:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((newLocalCommonAddr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((newLocalCommonAddr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(newLocalCommonAddr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (newLocalCommonAddr.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -7210,7 +7215,7 @@ bdNATTravClient * __thiscall bdSocketRouter::getNATTravClient(bdSocketRouter *th
 
 // 143744FD0  getConfig  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:1991)
 
-void __thiscall bdSocketRouter::getConfig(bdSocketRouter *this,bdSocketRouterConfig *param_1)
+void __thiscall bdSocketRouter::getConfig(bdSocketRouter *this,bdSocketRouterConfig *config)
 
 {
   bdSocketRouterListener *pbVar1;
@@ -7230,15 +7235,15 @@ void __thiscall bdSocketRouter::getConfig(bdSocketRouter *this,bdSocketRouterCon
   uVar8 = (this->m_config).m_cypherSuite;
   pbVar1 = (this->m_config).m_listener;
   pbVar2 = (this->m_config).m_relayManager;
-  param_1->m_ignoreConnectionReset = (this->m_config).m_ignoreConnectionReset;
-  *(undefined3 *)&param_1->field_0x1 = uVar3;
-  param_1->m_DTLSAssociationReceiveTimeout = fVar4;
-  param_1->m_maxConnectionResets = uVar5;
-  param_1->m_simulateNAT = bVar6;
-  param_1->field_0xd = uVar7;
-  param_1->m_cypherSuite = uVar8;
-  param_1->m_listener = pbVar1;
-  param_1->m_relayManager = pbVar2;
+  config->m_ignoreConnectionReset = (this->m_config).m_ignoreConnectionReset;
+  *(undefined3 *)&config->field_0x1 = uVar3;
+  config->m_DTLSAssociationReceiveTimeout = fVar4;
+  config->m_maxConnectionResets = uVar5;
+  config->m_simulateNAT = bVar6;
+  config->field_0xd = uVar7;
+  config->m_cypherSuite = uVar8;
+  config->m_listener = pbVar1;
+  config->m_relayManager = pbVar2;
   return;
 }
 
@@ -7266,8 +7271,8 @@ bdReference<bdCommonAddr> __thiscall bdSocketRouter::getLocalCommonAddr(bdSocket
 
 bool __thiscall
 bdSocketRouter::tryDecryptPacket
-          (bdSocketRouter *this,void *param_1,uint *param_2,bdSecurityID *param_3,bdAddr *param_4,
-          bdReference<bdAddrHandle> *param_5,int *param_6,bool param_7)
+          (bdSocketRouter *this,void *data,uint *size,bdSecurityID *secID,bdAddr *realAddr,
+          bdReference<bdAddrHandle> *addrHandle,int *val,bool checkSecID)
 
 {
   int *piVar1;
@@ -7295,7 +7300,7 @@ bdSocketRouter::tryDecryptPacket
   bVar6 = false;
   bdDTLSHeader::bdDTLSHeader(&local_50);
   bVar12 = false;
-  bVar8 = bdDTLSHeader::deserialize(&local_50,param_1,*param_2,0,&local_74);
+  bVar8 = bdDTLSHeader::deserialize(&local_50,data,*size,0,&local_74);
   if (bVar8) {
     pbVar11 = (bdLinkedList<bdReference<bdDTLSAssociation>_> *)0x0;
     this_00 = &this->m_vtagToDTLSMutex;
@@ -7349,12 +7354,12 @@ LAB_14374d297:
           UNLOCK();
         }
         local_70 = this_01;
-        if (param_7) {
+        if (checkSecID) {
           if (this_01 != (bdDTLSAssociation *)0x0) {
             bVar10 = bdDTLSAssociation::getAddrHandle(this_01);
             bVar6 = true;
             bVar8 = bdSecurityID::operator==
-                              ((bdSecurityID *)((bVar10.m_ptr)->_padding_ + 0x18),param_3);
+                              ((bdSecurityID *)((bVar10.m_ptr)->_padding_ + 0x18),secID);
             if (bVar8) goto LAB_14374d3ca;
           }
           bVar8 = false;
@@ -7380,10 +7385,9 @@ LAB_14374d3ca:
         }
         if ((bVar8) &&
            (iVar9 = (**(code **)(this_01->_padding_ + 0x10))
-                              (this_01,param_4,param_1,*param_6,param_5,param_1,*param_2),
-           -1 < iVar9)) {
+                              (this_01,realAddr,data,*val,addrHandle,data,*size), -1 < iVar9)) {
           bVar12 = true;
-          *param_6 = iVar9;
+          *val = iVar9;
         }
         pNVar5 = pNVar5->m_next;
         if (this_01 != (bdDTLSAssociation *)0x0) {
@@ -7420,29 +7424,29 @@ LAB_14374d3ca:
 
 bool __thiscall
 bdSocketRouter::tryToFindConnection
-          (bdSocketRouter *this,void *param_1,uint *param_2,bdSecurityID *param_3,bdAddr *param_4,
-          bdReference<bdAddrHandle> *param_5,int *param_6)
+          (bdSocketRouter *this,void *data,uint *size,bdSecurityID *secID,bdAddr *realAddr,
+          bdReference<bdAddrHandle> *addrHandle,int *val)
 
 {
-  bdEndpoint *pbVar1;
-  int *piVar2;
-  longlong *plVar3;
-  bdAtomic<unsigned_int> *pbVar4;
-  uint uVar5;
-  bool bVar6;
-  longlong lVar7;
+  bdEndpoint *other;
+  int *piVar1;
+  longlong *plVar2;
+  bdAtomic<unsigned_int> *pbVar3;
+  uint uVar4;
+  bool bVar5;
+  longlong lVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  ushort uVar10;
-  ushort uVar11;
-  int iVar12;
-  bdReference<bdAddrHandle> bVar13;
-  bdAddr *pbVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  bdReference<bdDTLSAssociation> bVar17;
-  Node **ppNVar18;
-  Node *pNVar19;
+  ushort oldTag;
+  ushort uVar9;
+  int iVar10;
+  bdReference<bdAddrHandle> bVar11;
+  bdAddr *pbVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  bdReference<bdDTLSAssociation> bVar15;
+  Node **ppNVar16;
+  Node *pNVar17;
   bool local_res8;
   bdReference<bdDTLSAssociation> local_80;
   undefined8 *local_78;
@@ -7453,84 +7457,84 @@ bdSocketRouter::tryToFindConnection
   undefined8 local_50;
   
   local_50 = 0xfffffffffffffffe;
-  bVar9 = false;
+  bVar8 = false;
   local_58 = &this->m_endpointToDTLSMutex;
   bdSharedMutex::lock(local_58);
   local_res8 = false;
   if ((this->m_endpointToDtlsMap).m_size != 0) {
-    uVar16 = 0;
-    uVar5 = (this->m_endpointToDtlsMap).m_capacity;
-    if (uVar5 != 0) {
+    uVar14 = 0;
+    uVar4 = (this->m_endpointToDtlsMap).m_capacity;
+    if (uVar4 != 0) {
       do {
-        if ((this->m_endpointToDtlsMap).m_map[uVar16] != (Node *)0x0) break;
-        uVar15 = (int)uVar16 + 1;
-        uVar16 = (ulonglong)uVar15;
-      } while (uVar15 < uVar5);
+        if ((this->m_endpointToDtlsMap).m_map[uVar14] != (Node *)0x0) break;
+        uVar13 = (int)uVar14 + 1;
+        uVar14 = (ulonglong)uVar13;
+      } while (uVar13 < uVar4);
     }
-    ppNVar18 = (this->m_endpointToDtlsMap).m_map;
-    if (ppNVar18[uVar16] != (Node *)0x0) {
+    ppNVar16 = (this->m_endpointToDtlsMap).m_map;
+    if (ppNVar16[uVar14] != (Node *)0x0) {
       LOCK();
-      pbVar4 = &(this->m_endpointToDtlsMap).m_numIterators;
-      pbVar4->m_value = (atomic<unsigned_int>)((int)pbVar4->m_value + 1);
+      pbVar3 = &(this->m_endpointToDtlsMap).m_numIterators;
+      pbVar3->m_value = (atomic<unsigned_int>)((int)pbVar3->m_value + 1);
       UNLOCK();
-      ppNVar18 = (this->m_endpointToDtlsMap).m_map;
+      ppNVar16 = (this->m_endpointToDtlsMap).m_map;
     }
-    pNVar19 = ppNVar18[uVar16];
-    if (pNVar19 != (Node *)0x0) {
+    pNVar17 = ppNVar16[uVar14];
+    if (pNVar17 != (Node *)0x0) {
 LAB_14374d6d6:
       do {
-        pbVar1 = &pNVar19->m_key;
-        bVar17.m_ptr = (pNVar19->m_data).m_ptr;
-        local_80.m_ptr = bVar17.m_ptr;
-        if (bVar17.m_ptr == (bdDTLSAssociation *)0x0) {
+        other = &pNVar17->m_key;
+        bVar15.m_ptr = (pNVar17->m_data).m_ptr;
+        local_80.m_ptr = bVar15.m_ptr;
+        if (bVar15.m_ptr == (bdDTLSAssociation *)0x0) {
 LAB_14374d717:
-          bVar8 = true;
+          bVar7 = true;
         }
         else {
           LOCK();
-          *(int *)&(bVar17.m_ptr)->_padding_ = (int)(bVar17.m_ptr)->_padding_ + 1;
+          *(int *)&(bVar15.m_ptr)->_padding_ = (int)(bVar15.m_ptr)->_padding_ + 1;
           UNLOCK();
-          bVar13 = bdDTLSAssociation::getAddrHandle(bVar17.m_ptr);
-          bVar9 = true;
-          if ((bVar13.m_ptr)->_padding_ == 0) goto LAB_14374d717;
-          bVar8 = false;
+          bVar11 = bdDTLSAssociation::getAddrHandle(bVar15.m_ptr);
+          bVar8 = true;
+          if ((bVar11.m_ptr)->_padding_ == 0) goto LAB_14374d717;
+          bVar7 = false;
         }
-        if ((bVar9) && (bVar9 = false, local_78 != (undefined8 *)0x0)) {
+        if ((bVar8) && (bVar8 = false, local_78 != (undefined8 *)0x0)) {
           LOCK();
-          piVar2 = (int *)(local_78 + 1);
-          iVar12 = *piVar2;
-          *piVar2 = *piVar2 + -1;
+          piVar1 = (int *)(local_78 + 1);
+          iVar10 = *piVar1;
+          *piVar1 = *piVar1 + -1;
           UNLOCK();
-          bVar17.m_ptr = local_80.m_ptr;
-          if (iVar12 == 1) {
+          bVar15.m_ptr = local_80.m_ptr;
+          if (iVar10 == 1) {
             if (local_78 != (undefined8 *)0x0) {
               (**(code **)*local_78)(local_78,1);
             }
             local_78 = (undefined8 *)0x0;
-            bVar17.m_ptr = local_80.m_ptr;
+            bVar15.m_ptr = local_80.m_ptr;
           }
         }
-        bVar6 = false;
-        if (!bVar8) {
-          pbVar14 = bdDTLSAssociation::getRealAddr(bVar17.m_ptr);
-          bVar8 = bdSockAddr::compare(&pbVar14->m_address,&param_4->m_address,true);
-          if (bVar8) {
-            pbVar14 = bdDTLSAssociation::getRealAddr(bVar17.m_ptr);
-            bVar8 = bdRelayRoute::operator==(&pbVar14->m_relayRoute,&param_4->m_relayRoute);
-            if ((bVar8) &&
-               (bVar8 = bdSecurityID::operator==(&(pNVar19->m_key).m_secID,param_3), bVar8)) {
-              uVar10 = bdDTLSAssociation::getLocalTag(bVar17.m_ptr);
-              iVar12 = (**(code **)((bVar17.m_ptr)->_padding_ + 0x10))
-                                 (bVar17.m_ptr,param_4,param_1,*param_6,param_5,param_1,*param_2);
-              uVar11 = bdDTLSAssociation::getLocalTag(bVar17.m_ptr);
-              if (uVar10 != uVar11) {
+        bVar5 = false;
+        if (!bVar7) {
+          pbVar12 = bdDTLSAssociation::getRealAddr(bVar15.m_ptr);
+          bVar7 = bdSockAddr::compare(&pbVar12->m_address,&realAddr->m_address,true);
+          if (bVar7) {
+            pbVar12 = bdDTLSAssociation::getRealAddr(bVar15.m_ptr);
+            bVar7 = bdRelayRoute::operator==(&pbVar12->m_relayRoute,&realAddr->m_relayRoute);
+            if ((bVar7) &&
+               (bVar7 = bdSecurityID::operator==(&(pNVar17->m_key).m_secID,secID), bVar7)) {
+              oldTag = bdDTLSAssociation::getLocalTag(bVar15.m_ptr);
+              iVar10 = (**(code **)((bVar15.m_ptr)->_padding_ + 0x10))
+                                 (bVar15.m_ptr,realAddr,data,*val,addrHandle,data,*size);
+              uVar9 = bdDTLSAssociation::getLocalTag(bVar15.m_ptr);
+              if (oldTag != uVar9) {
                 LOCK();
-                *(int *)&(bVar17.m_ptr)->_padding_ = (int)(bVar17.m_ptr)->_padding_ + 1;
+                *(int *)&(bVar15.m_ptr)->_padding_ = (int)(bVar15.m_ptr)->_padding_ + 1;
                 UNLOCK();
-                local_68 = bVar17.m_ptr;
-                bVar8 = updateVtagToDtlsMap(this,uVar10,(bdDTLSAssociation *)&local_68);
-                bVar17.m_ptr = local_80.m_ptr;
-                if (!bVar8) {
+                local_68 = bVar15.m_ptr;
+                bVar7 = updateVtagToDtlsMap(this,oldTag,(bdDTLSAssociation *)&local_68);
+                bVar15.m_ptr = local_80.m_ptr;
+                if (!bVar7) {
                   bdDTLSAssociation::getLocalTag(local_80.m_ptr);
                   bdLogMessage(BD_LOG_ERROR,"err/","BD_LOG_LEVEL",
                                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
@@ -7539,9 +7543,9 @@ LAB_14374d717:
                               );
                 }
               }
-              if (((iVar12 + 0x80000000U & 0x80000000) != 0) || (iVar12 == -2)) {
+              if (((iVar10 + 0x80000000U & 0x80000000) != 0) || (iVar10 == -2)) {
                 local_res8 = true;
-                *param_6 = iVar12;
+                *val = iVar10;
                 bdHandleAssert((this->m_endpointToDtlsMap).m_numIterators.m_value !=
                                (atomic<unsigned_int>)0x0,"m_numIterators != 0",
                                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -7550,31 +7554,31 @@ LAB_14374d717:
                                ,0x18a,
                                "bdHashMap::releaseIterator Iterator count reached 0, can\'t release iterator"
                               );
-                bVar17.m_ptr = local_80.m_ptr;
+                bVar15.m_ptr = local_80.m_ptr;
                 LOCK();
-                pbVar4 = &(this->m_endpointToDtlsMap).m_numIterators;
-                pbVar4->m_value = (atomic<unsigned_int>)((int)pbVar4->m_value + -1);
+                pbVar3 = &(this->m_endpointToDtlsMap).m_numIterators;
+                pbVar3->m_value = (atomic<unsigned_int>)((int)pbVar3->m_value + -1);
                 UNLOCK();
-                bVar13 = bdDTLSAssociation::getAddrHandle(local_80.m_ptr);
-                if ((bVar13.m_ptr)->_padding_ == 0) {
+                bVar11 = bdDTLSAssociation::getAddrHandle(local_80.m_ptr);
+                if ((bVar11.m_ptr)->_padding_ == 0) {
 LAB_14374d9db:
-                  bVar9 = false;
+                  bVar8 = false;
                 }
                 else {
-                  bVar13 = bdDTLSAssociation::getAddrHandle(bVar17.m_ptr);
-                  bVar6 = true;
-                  bVar9 = bdEndpoint::operator==
-                                    ((bdEndpoint *)((bVar13.m_ptr)->_padding_ + 0x10),pbVar1);
-                  if (bVar9) goto LAB_14374d9db;
-                  bVar9 = true;
+                  bVar11 = bdDTLSAssociation::getAddrHandle(bVar15.m_ptr);
+                  bVar5 = true;
+                  bVar8 = bdEndpoint::operator==
+                                    ((bdEndpoint *)((bVar11.m_ptr)->_padding_ + 0x10),other);
+                  if (bVar8) goto LAB_14374d9db;
+                  bVar8 = true;
                 }
-                if ((bVar6) && (local_70 != (undefined8 *)0x0)) {
+                if ((bVar5) && (local_70 != (undefined8 *)0x0)) {
                   LOCK();
-                  piVar2 = (int *)(local_70 + 1);
-                  iVar12 = *piVar2;
-                  *piVar2 = *piVar2 + -1;
+                  piVar1 = (int *)(local_70 + 1);
+                  iVar10 = *piVar1;
+                  *piVar1 = *piVar1 + -1;
                   UNLOCK();
-                  if (iVar12 == 1) {
+                  if (iVar10 == 1) {
                     if (local_70 != (undefined8 *)0x0) {
                       (**(code **)*local_70)(local_70,1);
                     }
@@ -7583,24 +7587,24 @@ LAB_14374d9db:
                 }
                 if (local_60 != (undefined8 *)0x0) {
                   LOCK();
-                  piVar2 = (int *)(local_60 + 1);
-                  iVar12 = *piVar2;
-                  *piVar2 = *piVar2 + -1;
+                  piVar1 = (int *)(local_60 + 1);
+                  iVar10 = *piVar1;
+                  *piVar1 = *piVar1 + -1;
                   UNLOCK();
-                  if ((iVar12 == 1) && (local_60 != (undefined8 *)0x0)) {
+                  if ((iVar10 == 1) && (local_60 != (undefined8 *)0x0)) {
                     (**(code **)*local_60)(local_60,1);
                   }
                 }
-                if (bVar9) {
-                  updateDtls(this,pbVar1,&local_80);
+                if (bVar8) {
+                  updateDtls(this,other,&local_80);
                 }
                 if (local_80.m_ptr != (bdDTLSAssociation *)0x0) {
                   LOCK();
-                  plVar3 = &(local_80.m_ptr)->_padding_;
-                  lVar7 = *plVar3;
-                  *(int *)plVar3 = (int)*plVar3 + -1;
+                  plVar2 = &(local_80.m_ptr)->_padding_;
+                  lVar6 = *plVar2;
+                  *(int *)plVar2 = (int)*plVar2 + -1;
                   UNLOCK();
-                  if ((int)lVar7 == 1) {
+                  if ((int)lVar6 == 1) {
                     (**(code **)(local_80.m_ptr)->_padding_)(local_80.m_ptr,1);
                   }
                 }
@@ -7609,32 +7613,32 @@ LAB_14374d9db:
             }
           }
         }
-        if (bVar17.m_ptr != (bdDTLSAssociation *)0x0) {
+        if (bVar15.m_ptr != (bdDTLSAssociation *)0x0) {
           LOCK();
-          plVar3 = &(bVar17.m_ptr)->_padding_;
-          lVar7 = *plVar3;
-          *(int *)plVar3 = (int)*plVar3 + -1;
+          plVar2 = &(bVar15.m_ptr)->_padding_;
+          lVar6 = *plVar2;
+          *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
-          if ((int)lVar7 == 1) {
+          if ((int)lVar6 == 1) {
             (**(code **)(local_80.m_ptr)->_padding_)(local_80.m_ptr,1);
           }
         }
-        pNVar19 = pNVar19->m_next;
-      } while (pNVar19 != (Node *)0x0);
-      uVar15 = bdEndpointHashingClass::getHash(&(this->m_endpointToDtlsMap).m_hashClass,pbVar1);
-      uVar5 = (this->m_endpointToDtlsMap).m_capacity;
-      uVar15 = (uVar5 - 1 & uVar15) + 1;
-      if (uVar15 < uVar5) {
-        while (pNVar19 = (this->m_endpointToDtlsMap).m_map[uVar15], pNVar19 == (Node *)0x0) {
-          uVar15 = uVar15 + 1;
-          if (uVar5 <= uVar15) goto LAB_14374d913;
+        pNVar17 = pNVar17->m_next;
+      } while (pNVar17 != (Node *)0x0);
+      uVar13 = bdEndpointHashingClass::getHash(&(this->m_endpointToDtlsMap).m_hashClass,other);
+      uVar4 = (this->m_endpointToDtlsMap).m_capacity;
+      uVar13 = (uVar4 - 1 & uVar13) + 1;
+      if (uVar13 < uVar4) {
+        while (pNVar17 = (this->m_endpointToDtlsMap).m_map[uVar13], pNVar17 == (Node *)0x0) {
+          uVar13 = uVar13 + 1;
+          if (uVar4 <= uVar13) goto LAB_14374d913;
         }
         goto LAB_14374d6d6;
       }
 LAB_14374d913:
       LOCK();
-      pbVar4 = &(this->m_endpointToDtlsMap).m_numIterators;
-      pbVar4->m_value = (atomic<unsigned_int>)((int)pbVar4->m_value + -1);
+      pbVar3 = &(this->m_endpointToDtlsMap).m_numIterators;
+      pbVar3->m_value = (atomic<unsigned_int>)((int)pbVar3->m_value + -1);
       UNLOCK();
     }
   }
@@ -7651,7 +7655,7 @@ LAB_14374d91c:
 
 void __thiscall
 bdSocketRouter::updateDtls
-          (bdSocketRouter *this,bdEndpoint *param_1,bdReference<bdDTLSAssociation> *param_2)
+          (bdSocketRouter *this,bdEndpoint *oldEndpoint,bdReference<bdDTLSAssociation> *dtls)
 
 {
   int *piVar1;
@@ -7671,7 +7675,7 @@ bdSocketRouter::updateDtls
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_cc8;
-  bVar5 = bdDTLSAssociation::getAddrHandle(param_2->m_ptr);
+  bVar5 = bdDTLSAssociation::getAddrHandle(dtls->m_ptr);
   lVar3 = (bVar5.m_ptr)->_padding_;
   if (local_c78 != (undefined8 *)0x0) {
     LOCK();
@@ -7683,7 +7687,7 @@ bdSocketRouter::updateDtls
       (**(code **)*local_c78)(local_c78,1);
     }
   }
-  local_c70 = (param_1->m_ca).m_ptr;
+  local_c70 = (oldEndpoint->m_ca).m_ptr;
   if (local_c70 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_c70->_padding_ = (int)local_c70->_padding_ + 1;
@@ -7703,7 +7707,7 @@ bdSocketRouter::updateDtls
                "DTLS Association has changed its endpoint. Remote common addr has changed (old public address %s, new %s)."
               );
   bVar4 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::remove
-                    (&this->m_endpointToDtlsMap,param_1);
+                    (&this->m_endpointToDtlsMap,oldEndpoint);
   if (!bVar4) {
     bdHandleAssert(false,"removed",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
@@ -7711,7 +7715,7 @@ bdSocketRouter::updateDtls
                    "Failed to remove DTLS with a known existant key.");
   }
   bVar4 = bdHashMap<bdEndpoint,bdReference<bdDTLSAssociation>,bdEndpointHashingClass>::put
-                    (&this->m_endpointToDtlsMap,(bdEndpoint *)(lVar3 + 0x10),param_2);
+                    (&this->m_endpointToDtlsMap,(bdEndpoint *)(lVar3 + 0x10),dtls);
   if (!bVar4) {
     local_c60 = *(longlong *)(lVar3 + 0x10);
     if (local_c60 != 0) {
@@ -7735,7 +7739,7 @@ bdSocketRouter::updateDtls
 // 143742CC0  addToVtagToDtlsMap  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:2174)
 
 bool __thiscall
-bdSocketRouter::addToVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSAssociation> param_1)
+bdSocketRouter::addToVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSAssociation> value)
 
 {
   int *piVar1;
@@ -7753,7 +7757,7 @@ bdSocketRouter::addToVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSAssoci
   
   bdSharedMutex::lock(&this->m_vtagToDTLSMutex);
   bVar6 = true;
-  uVar7 = bdDTLSAssociation::getLocalTag((bdDTLSAssociation *)(param_1.m_ptr)->_padding_);
+  uVar7 = bdDTLSAssociation::getLocalTag((bdDTLSAssociation *)(value.m_ptr)->_padding_);
   this_00 = (bdLinkedList<bdReference<bdDTLSAssociation>_> *)0x0;
   if ((this->m_vtagToDtlsMap).m_size != 0) {
     bStackX_9 = (byte)(uVar7 >> 8);
@@ -7794,15 +7798,15 @@ bdSocketRouter::addToVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSAssoci
   }
   local_res20 = this_00;
   bdLinkedList<bdReference<bdDTLSAssociation>_>::addHead
-            (this_00,(bdReference<bdDTLSAssociation> *)param_1.m_ptr);
-  uVar7 = bdDTLSAssociation::getLocalTag((bdDTLSAssociation *)(param_1.m_ptr)->_padding_);
+            (this_00,(bdReference<bdDTLSAssociation> *)value.m_ptr);
+  uVar7 = bdDTLSAssociation::getLocalTag((bdDTLSAssociation *)(value.m_ptr)->_padding_);
   local_res18 = (bdLinkedList<bdReference<bdDTLSAssociation>_> *)CONCAT62(local_res18._2_6_,uVar7);
   bVar6 = bdHashMap<unsigned_short,bdLinkedList<bdReference<bdDTLSAssociation>_>_*,bdHashingClass>::
           put(&this->m_vtagToDtlsMap,(ushort *)&local_res18,&local_res20);
   goto LAB_143742eb1;
   while (pNVar8 = pNVar8->m_next, pNVar8 != (Node *)0x0) {
 LAB_143742e00:
-    if ((pNVar8->m_data).m_ptr == (bdDTLSAssociation *)(param_1.m_ptr)->_padding_) {
+    if ((pNVar8->m_data).m_ptr == (bdDTLSAssociation *)(value.m_ptr)->_padding_) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdSocketRouter",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdsocketrouter.cpp"
                    ,"bdSocketRouter::addToVtagToDtlsMap",0x8a1,
@@ -7813,21 +7817,21 @@ LAB_143742e00:
   }
 LAB_143742e0e:
   bdLinkedList<bdReference<bdDTLSAssociation>_>::addHead
-            (local_res20,(bdReference<bdDTLSAssociation> *)param_1.m_ptr);
+            (local_res20,(bdReference<bdDTLSAssociation> *)value.m_ptr);
 LAB_143742eb1:
   bdSharedMutex::unlock(&this->m_vtagToDTLSMutex);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((value.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((value.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(value.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (value.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -7838,7 +7842,7 @@ LAB_143742eb1:
 
 bool __thiscall
 bdSocketRouter::updateVtagToDtlsMap
-          (bdSocketRouter *this,ushort param_1,bdReference<bdDTLSAssociation> param_2)
+          (bdSocketRouter *this,ushort oldTag,bdReference<bdDTLSAssociation> value)
 
 {
   int *piVar1;
@@ -7857,12 +7861,12 @@ bdSocketRouter::updateVtagToDtlsMap
   local_30 = 0xfffffffffffffffe;
   bdSharedMutex::lock(&this->m_vtagToDTLSMutex);
   if ((this->m_vtagToDtlsMap).m_size != 0) {
-    bStackX_11 = (byte)(param_1 >> 8);
+    bStackX_11 = (byte)(oldTag >> 8);
     for (pNVar4 = (this->m_vtagToDtlsMap).m_map
-                  [((uint)(byte)param_1 * 0x1000193 ^ (uint)bStackX_11) &
+                  [((uint)(byte)oldTag * 0x1000193 ^ (uint)bStackX_11) &
                    (this->m_vtagToDtlsMap).m_capacity - 1]; pNVar4 != (Node *)0x0;
         pNVar4 = pNVar4->m_next) {
-      if (param_1 == pNVar4->m_key) {
+      if (oldTag == pNVar4->m_key) {
         LOCK();
         pbVar2 = &(this->m_vtagToDtlsMap).m_numIterators;
         pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + 1);
@@ -7891,7 +7895,7 @@ bdSocketRouter::updateVtagToDtlsMap
   while (pNVar7 = pNVar7->m_next, local_38 = (Node *)0x0, pNVar7 != (Node *)0x0) {
 LAB_14374e890:
     local_38 = pNVar7;
-    if ((pNVar7->m_data).m_ptr == (bdDTLSAssociation *)(param_2.m_ptr)->_padding_) break;
+    if ((pNVar7->m_data).m_ptr == (bdDTLSAssociation *)(value.m_ptr)->_padding_) break;
   }
 LAB_14374e8a3:
   if (local_38 == (Node *)0x0) {
@@ -7905,25 +7909,25 @@ LAB_14374e8a3:
   }
 LAB_14374e903:
   bdSharedMutex::unlock(&this->m_vtagToDTLSMutex);
-  local_res20 = (param_2.m_ptr)->_padding_;
+  local_res20 = (value.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
   bVar6 = addToVtagToDtlsMap(this,(bdDTLSAssociation *)&local_res20);
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((value.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((value.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(value.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (value.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -7933,7 +7937,7 @@ LAB_14374e903:
 // 14374C0E0  removeFromVtagToDtlsMap  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.cpp:2244)
 
 bool __thiscall
-bdSocketRouter::removeFromVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSAssociation> param_1)
+bdSocketRouter::removeFromVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSAssociation> value)
 
 {
   int *piVar1;
@@ -7950,7 +7954,7 @@ bdSocketRouter::removeFromVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSA
   
   this_00 = &this->m_vtagToDTLSMutex;
   bdSharedMutex::lock(this_00);
-  uVar6 = bdDTLSAssociation::getLocalTag((bdDTLSAssociation *)(param_1.m_ptr)->_padding_);
+  uVar6 = bdDTLSAssociation::getLocalTag((bdDTLSAssociation *)(value.m_ptr)->_padding_);
   if ((this->m_vtagToDtlsMap).m_size != 0) {
     bStackX_9 = (byte)(uVar6 >> 8);
     for (pNVar4 = (this->m_vtagToDtlsMap).m_map
@@ -7987,18 +7991,18 @@ bdSocketRouter::removeFromVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSA
                ,"bdSocketRouter::removeFromVtagToDtlsMap",0x8c9,
                "Could not find DTLSAssociation in the tag map.");
   bdSharedMutex::unlock(this_00);
-  if ((param_1.m_ptr)->_padding_ == 0) {
+  if ((value.m_ptr)->_padding_ == 0) {
     return false;
   }
   LOCK();
-  piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+  piVar1 = (int *)((value.m_ptr)->_padding_ + 8);
   iVar3 = *piVar1;
   *piVar1 = *piVar1 + -1;
   UNLOCK();
   if (iVar3 != 1) {
     return false;
   }
-  puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+  puVar5 = (undefined8 *)(value.m_ptr)->_padding_;
   if (puVar5 != (undefined8 *)0x0) {
     (**(code **)*puVar5)(puVar5,1);
   }
@@ -8006,24 +8010,24 @@ bdSocketRouter::removeFromVtagToDtlsMap(bdSocketRouter *this,bdReference<bdDTLSA
   while (pNVar7 = pNVar7->m_next, local_res20 = (Node *)0x0, pNVar7 != (Node *)0x0) {
 LAB_14374c263:
     local_res20 = pNVar7;
-    if ((pNVar7->m_data).m_ptr == (bdDTLSAssociation *)(param_1.m_ptr)->_padding_) break;
+    if ((pNVar7->m_data).m_ptr == (bdDTLSAssociation *)(value.m_ptr)->_padding_) break;
   }
 LAB_14374c276:
   if (local_res20 != (Node *)0x0) {
     bdLinkedList<bdReference<bdDTLSAssociation>_>::removeAt(this_01,&local_res20);
     bdSharedMutex::unlock(this_00);
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((value.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar1 = (int *)((value.m_ptr)->_padding_ + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar5 = (undefined8 *)(value.m_ptr)->_padding_;
         if (puVar5 != (undefined8 *)0x0) {
           (**(code **)*puVar5)(puVar5,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (value.m_ptr)->_padding_ = 0;
       }
     }
     return true;
@@ -8033,25 +8037,25 @@ LAB_14374c276:
                ,"bdSocketRouter::removeFromVtagToDtlsMap",0x8d1,
                "Could not find DTLSAssociation in the tag list.");
   bdSharedMutex::unlock(this_00);
-  if ((param_1.m_ptr)->_padding_ == 0) {
+  if ((value.m_ptr)->_padding_ == 0) {
     return false;
   }
   LOCK();
-  piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+  piVar1 = (int *)((value.m_ptr)->_padding_ + 8);
   iVar3 = *piVar1;
   *piVar1 = *piVar1 + -1;
   UNLOCK();
   if (iVar3 != 1) {
     return false;
   }
-  puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+  puVar5 = (undefined8 *)(value.m_ptr)->_padding_;
   if (puVar5 != (undefined8 *)0x0) {
     (**(code **)*puVar5)(puVar5,1);
-    (param_1.m_ptr)->_padding_ = 0;
+    (value.m_ptr)->_padding_ = 0;
     return false;
   }
 LAB_14374c1ea:
-  (param_1.m_ptr)->_padding_ = 0;
+  (value.m_ptr)->_padding_ = 0;
   return false;
 }
 
@@ -8065,39 +8069,39 @@ void __thiscall bdAddressMap::~bdAddressMap(bdAddressMap *this)
   uint uVar2;
   bdAddrHandle *pbVar3;
   longlong lVar4;
-  bdReference<bdAddrHandle> *pbVar5;
-  ulonglong uVar6;
+  bdReference<bdAddrHandle> *p;
+  ulonglong uVar5;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar7;
+  undefined8 uVar6;
   
-  uVar7 = 0xfffffffffffffffe;
+  uVar6 = 0xfffffffffffffffe;
   bdSharedMutex::~bdSharedMutex(&this->m_mutex);
   uVar2 = (this->m_addrHandles).m_size;
-  pbVar5 = (this->m_addrHandles).m_data;
+  p = (this->m_addrHandles).m_data;
   if (uVar2 != 0) {
-    uVar6 = (ulonglong)uVar2;
+    uVar5 = (ulonglong)uVar2;
     do {
-      if (pbVar5->m_ptr != (bdAddrHandle *)0x0) {
+      if (p->m_ptr != (bdAddrHandle *)0x0) {
         LOCK();
-        plVar1 = &pbVar5->m_ptr->_padding_;
+        plVar1 = &p->m_ptr->_padding_;
         lVar4 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = pbVar5->m_ptr;
+          pbVar3 = p->m_ptr;
           if (pbVar3 != (bdAddrHandle *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar7);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
           }
-          pbVar5->m_ptr = (bdAddrHandle *)0x0;
+          p->m_ptr = (bdAddrHandle *)0x0;
         }
       }
-      pbVar5 = pbVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
-    pbVar5 = (this->m_addrHandles).m_data;
+      p = p + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
+    p = (this->m_addrHandles).m_data;
   }
-  bdMemory::deallocate(pbVar5);
+  bdMemory::deallocate(p);
   (this->m_addrHandles).m_data = (bdReference<bdAddrHandle> *)0x0;
   (this->m_addrHandles).m_capacity = 0;
   (this->m_addrHandles).m_size = 0;

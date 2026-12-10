@@ -2,20 +2,20 @@
 
 // 1437B8A40  mp_montgomery_setup  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_montgomery_setup.c:21)
 
-int __cdecl mp_montgomery_setup(mp_int *param_1,uint *param_2)
+int __cdecl mp_montgomery_setup(mp_int *n,uint *rho)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = *param_1->dp;
+  uVar1 = *n->dp;
   if ((uVar1 & 1) == 0) {
     return -3;
   }
   iVar2 = (uVar1 * 2 + 4 & 8) + uVar1;
   iVar2 = iVar2 * (2 - iVar2 * uVar1);
   iVar2 = (2 - iVar2 * uVar1) * iVar2;
-  *param_2 = (iVar2 * uVar1 + -2) * iVar2 & 0xfffffff;
+  *rho = (iVar2 * uVar1 + -2) * iVar2 & 0xfffffff;
   return 0;
 }
 

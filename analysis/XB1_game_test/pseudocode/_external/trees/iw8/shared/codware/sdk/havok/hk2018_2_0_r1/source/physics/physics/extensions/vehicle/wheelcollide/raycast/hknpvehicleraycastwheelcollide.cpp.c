@@ -19,7 +19,7 @@ hknpVehicleRayCastWheelCollide::hknpVehicleRayCastWheelCollide(hknpVehicleRayCas
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::init
-          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *param_1)
+          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *vehicle)
 
 {
   return;
@@ -43,7 +43,7 @@ hknpVehicleRayCastWheelCollide::~hknpVehicleRayCastWheelCollide
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::calcWheelsAABB
-          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *param_1,hkAabb *param_2)
+          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *vehicle,hkAabb *aabbOut)
 
 {
   longlong lVar1;
@@ -53,32 +53,32 @@ hknpVehicleRayCastWheelCollide::calcWheelsAABB
   int iVar5;
   
   iVar5 = 1;
-  _Var2 = (__m128)vminps_avx(*(undefined1 (*) [16])(*(longlong *)&param_1->m_wheelsInfo + 0x30),
-                             *(undefined1 (*) [16])(*(longlong *)&param_1->m_wheelsInfo + 0x40));
-  (param_2->m_min).m_quad = _Var2;
-  _Var2 = (__m128)vmaxps_avx(*(undefined1 (*) [16])(*(longlong *)&param_1->m_wheelsInfo + 0x30),
-                             *(undefined1 (*) [16])(*(longlong *)&param_1->m_wheelsInfo + 0x40));
-  (param_2->m_max).m_quad = _Var2;
-  if ('\x01' < param_1->m_data->m_numWheels) {
+  _Var2 = (__m128)vminps_avx(*(undefined1 (*) [16])(*(longlong *)&vehicle->m_wheelsInfo + 0x30),
+                             *(undefined1 (*) [16])(*(longlong *)&vehicle->m_wheelsInfo + 0x40));
+  (aabbOut->m_min).m_quad = _Var2;
+  _Var2 = (__m128)vmaxps_avx(*(undefined1 (*) [16])(*(longlong *)&vehicle->m_wheelsInfo + 0x30),
+                             *(undefined1 (*) [16])(*(longlong *)&vehicle->m_wheelsInfo + 0x40));
+  (aabbOut->m_max).m_quad = _Var2;
+  if ('\x01' < vehicle->m_data->m_numWheels) {
     lVar4 = 0xc0;
     do {
-      lVar1 = *(longlong *)&param_1->m_wheelsInfo;
+      lVar1 = *(longlong *)&vehicle->m_wheelsInfo;
       iVar5 = iVar5 + 1;
       _Var3.m128_f32 =
            (float  [4])
-           vminps_avx((param_2->m_min).m_quad,*(undefined1 (*) [16])(lVar4 + 0x40 + lVar1));
-      (param_2->m_min).m_quad = _Var3;
+           vminps_avx((aabbOut->m_min).m_quad,*(undefined1 (*) [16])(lVar4 + 0x40 + lVar1));
+      (aabbOut->m_min).m_quad = _Var3;
       _Var3 = (__m128)vminps_avx((undefined1  [16])_Var3,
                                  *(undefined1 (*) [16])(lVar4 + 0x30 + lVar1));
-      (param_2->m_min).m_quad = _Var3;
+      (aabbOut->m_min).m_quad = _Var3;
       _Var2.m128_f32 =
            (float  [4])vmaxps_avx(_Var2.m128_f32,*(undefined1 (*) [16])(lVar4 + 0x40 + lVar1));
-      (param_2->m_max).m_quad = _Var2;
+      (aabbOut->m_max).m_quad = _Var2;
       _Var2 = (__m128)vmaxps_avx((undefined1  [16])_Var2,
                                  *(undefined1 (*) [16])(lVar4 + 0x30 + lVar1));
-      (param_2->m_max).m_quad = _Var2;
+      (aabbOut->m_max).m_quad = _Var2;
       lVar4 = lVar4 + 0xc0;
-    } while (iVar5 < param_1->m_data->m_numWheels);
+    } while (iVar5 < vehicle->m_data->m_numWheels);
   }
   return;
 }
@@ -88,7 +88,7 @@ hknpVehicleRayCastWheelCollide::calcWheelsAABB
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::updateBeforeCollisionDetection
-          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *param_1)
+          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *vehicle)
 
 {
   return;
@@ -106,8 +106,8 @@ hknpVehicleRayCastWheelCollide::updateBeforeCollisionDetection
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::castSingleWheel
-          (hknpVehicleRayCastWheelCollide *this,WheelInfo *param_1,hknpWorldReader *param_2,
-          hknpCollisionQueryCollector *param_3)
+          (hknpVehicleRayCastWheelCollide *this,WheelInfo *wheelInfo,hknpWorldReader *world,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -130,9 +130,9 @@ hknpVehicleRayCastWheelCollide::castSingleWheel
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_58 = (param_1->m_hardPointWs).m_quad;
-  auVar2 = vsubps_avx((undefined1  [16])(param_1->m_rayEndPointWs).m_quad,(undefined1  [16])local_58
-                     );
+  local_58 = (wheelInfo->m_hardPointWs).m_quad;
+  auVar2 = vsubps_avx((undefined1  [16])(wheelInfo->m_rayEndPointWs).m_quad,
+                      (undefined1  [16])local_58);
   auVar2 = vblendps_avx(auVar2,(undefined1  [16])g_vectorfConstants[6],8);
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
@@ -161,9 +161,9 @@ hknpVehicleRayCastWheelCollide::castSingleWheel
   auVar4._8_4_ = auVar3._8_4_ * auVar1._8_4_;
   auVar4._12_4_ = auVar3._12_4_ * auVar1._12_4_;
   local_38 = vblendvps_avx(auVar4,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar2);
-  local_80 = (**(code **)((longlong)*param_2 + 0x10))(param_2);
-  local_88 = (**(code **)((longlong)*param_2 + 0x18))(param_2);
-  (**(code **)((longlong)*param_2 + 0x140))(param_2,&local_88,param_3);
+  local_80 = (**(code **)((longlong)*world + 0x10))(world);
+  local_88 = (**(code **)((longlong)*world + 0x18))(world);
+  (**(code **)((longlong)*world + 0x140))(world,&local_88,collector);
   return;
 }
 
@@ -176,8 +176,8 @@ hknpVehicleRayCastWheelCollide::castSingleWheel
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::collideWheels
-          (hknpVehicleRayCastWheelCollide *this,float param_1,hknpVehicleInstance *param_2,
-          CollisionDetectionWheelOutput *param_3,hknpWorldReader *param_4)
+          (hknpVehicleRayCastWheelCollide *this,float deltaTime,hknpVehicleInstance *vehicle,
+          CollisionDetectionWheelOutput *cdInfoOut,hknpWorldReader *world)
 
 {
   byte bVar1;
@@ -192,7 +192,7 @@ hknpVehicleRayCastWheelCollide::collideWheels
   float fVar10;
   float fVar11;
   undefined1 auVar12 [64];
-  float fVar13;
+  float acceptableNormalThreshold;
   undefined1 auStack_178 [32];
   CollisionDetectionWheelOutput *local_158;
   hknpWorldReader *local_150;
@@ -202,13 +202,13 @@ hknpVehicleRayCastWheelCollide::collideWheels
   
   local_78 = __security_cookie ^ (ulonglong)auStack_178;
   bVar5 = 0;
-  bVar1 = param_2->m_data->m_numWheels;
+  bVar1 = vehicle->m_data->m_numWheels;
   if (bVar1 != 0) {
     lVar6 = 0;
-    fVar13 = 0.01;
+    acceptableNormalThreshold = 0.01;
     auVar12 = ZEXT1264(ZEXT812(0));
     do {
-      lVar4 = *(longlong *)&param_2->m_wheelsInfo + lVar6;
+      lVar4 = *(longlong *)&vehicle->m_wheelsInfo + lVar6;
       auVar3 = vsubps_avx(*(undefined1 (*) [16])(lVar4 + 0x30),*(undefined1 (*) [16])(lVar4 + 0x40))
       ;
       auVar2 = vdpps_avx(auVar3,auVar3,0x7f);
@@ -234,21 +234,21 @@ hknpVehicleRayCastWheelCollide::collideWheels
            (float)(~auVar2._12_4_ & (uint)(auVar7._12_4_ * fVar11 * (float)0x3f000000)) *
            auVar3._12_4_;
       hknpVehicleWheelCollide::WheelHitCollector::WheelHitCollector
-                (&local_138,(hkVector4f *)&local_148,fVar13);
-      (**(code **)(*(longlong *)this + 0x58))(this,lVar4,param_4,&local_138);
+                (&local_138,(hkVector4f *)&local_148,acceptableNormalThreshold);
+      (**(code **)(*(longlong *)this + 0x58))(this,lVar4,world,&local_138);
       if (local_138._padding_._4_4_ == 0) {
-        (**(code **)(*(longlong *)this + 0x68))(this,param_2,bVar5,param_3);
+        (**(code **)(*(longlong *)this + 0x68))(this,vehicle,bVar5,cdInfoOut);
       }
       else {
-        local_150 = param_4;
-        local_158 = param_3;
-        (**(code **)(*(longlong *)this + 0x60))(this,param_2,bVar5,&local_138);
+        local_150 = world;
+        local_158 = cdInfoOut;
+        (**(code **)(*(longlong *)this + 0x60))(this,vehicle,bVar5,&local_138);
       }
-      (**(code **)(*(longlong *)this + 0x48))(this,param_2,bVar5,param_3);
+      (**(code **)(*(longlong *)this + 0x48))(this,vehicle,bVar5,cdInfoOut);
       local_138._padding_ = (longlong)hknpCollisionQueryCollector::vftable;
       hkBaseObject::~hkBaseObject((hkBaseObject *)&local_138);
       bVar5 = bVar5 + 1;
-      param_3 = param_3 + 1;
+      cdInfoOut = cdInfoOut + 1;
       lVar6 = lVar6 + 0xc0;
     } while (bVar5 < bVar1);
   }
@@ -265,9 +265,9 @@ hknpVehicleRayCastWheelCollide::collideWheels
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::getCollisionOutputFromCastResult
-          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *param_1,uchar param_2,
-          hknpClosestHitCollector *param_3,CollisionDetectionWheelOutput *param_4,
-          hknpWorldReader *param_5)
+          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *vehicle,uchar wheelInfoNum,
+          hknpClosestHitCollector *rayCastOutput,CollisionDetectionWheelOutput *cdInfo,
+          hknpWorldReader *world)
 
 {
   float fVar1;
@@ -292,64 +292,62 @@ hknpVehicleRayCastWheelCollide::getCollisionOutputFromCastResult
   undefined1 auVar15 [64];
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  uVar5 = (ulonglong)param_2;
+  uVar5 = (ulonglong)wheelInfoNum;
   _Var11.m128_f32 =
        (float  [4])
-       vblendps_avx((param_3->m_hit).m_normal.m_quad,
-                    (param_4->m_contactPoint).m_separatingNormal.m_quad,8);
-  lVar8 = uVar5 * 0xc0 + *(longlong *)&param_1->m_wheelsInfo;
-  fVar1 = *(float *)(*(longlong *)&param_1->m_suspension->m_wheelParams + 0x20 + uVar5 * 0x30);
-  (param_4->m_contactPoint).m_separatingNormal.m_quad = _Var11;
-  (param_4->m_contactShapeKey).m_value = (param_3->m_hit).m_hitBodyInfo.m_shapeKey.m_value;
-  (param_4->m_contactBodyId).m_serialAndIndex =
-       (param_3->m_hit).m_hitBodyInfo.m_bodyId.m_serialAndIndex;
-  lVar6 = *(longlong *)&param_1->m_data->m_wheelParams;
-  local_78 = (fVar1 + *(float *)(lVar6 + uVar5 * 0x28)) * (param_3->m_hit).m_fraction;
+       vblendps_avx((rayCastOutput->m_hit).m_normal.m_quad,
+                    (cdInfo->m_contactPoint).m_separatingNormal.m_quad,8);
+  lVar8 = uVar5 * 0xc0 + *(longlong *)&vehicle->m_wheelsInfo;
+  fVar1 = *(float *)(*(longlong *)&vehicle->m_suspension->m_wheelParams + 0x20 + uVar5 * 0x30);
+  (cdInfo->m_contactPoint).m_separatingNormal.m_quad = _Var11;
+  (cdInfo->m_contactShapeKey).m_value = (rayCastOutput->m_hit).m_hitBodyInfo.m_shapeKey.m_value;
+  (cdInfo->m_contactBodyId).m_serialAndIndex =
+       (rayCastOutput->m_hit).m_hitBodyInfo.m_bodyId.m_serialAndIndex;
+  lVar6 = *(longlong *)&vehicle->m_data->m_wheelParams;
+  local_78 = (fVar1 + *(float *)(lVar6 + uVar5 * 0x28)) * (rayCastOutput->m_hit).m_fraction;
   fVar1 = local_78 - *(float *)(lVar6 + uVar5 * 0x28);
-  param_4->m_currentSuspensionLength = fVar1;
+  cdInfo->m_currentSuspensionLength = fVar1;
   auVar4 = vshufps_avx(ZEXT416((uint)local_78),ZEXT416((uint)local_78),0);
   _Var11._0_4_ = auVar4._0_4_ * *(float *)(lVar8 + 0x60) + *(float *)(lVar8 + 0x30);
   _Var11._4_4_ = auVar4._4_4_ * *(float *)(lVar8 + 100) + *(float *)(lVar8 + 0x34);
   _Var11._8_4_ = auVar4._8_4_ * *(float *)(lVar8 + 0x68) + *(float *)(lVar8 + 0x38);
   _Var11._12_4_ = auVar4._12_4_ * *(float *)(lVar8 + 0x6c) + *(float *)(lVar8 + 0x3c);
-  (param_4->m_contactPoint).m_position.m_quad = _Var11;
-  (param_4->m_contactPoint).m_separatingNormal.m_quad.m128_f32[3] = fVar1;
-  lVar6 = (**(code **)((longlong)*param_5 + 0x68))
-                    (param_5,(param_4->m_contactBodyId).m_serialAndIndex);
+  (cdInfo->m_contactPoint).m_position.m_quad = _Var11;
+  (cdInfo->m_contactPoint).m_separatingNormal.m_quad.m128_f32[3] = fVar1;
+  lVar6 = (**(code **)((longlong)*world + 0x68))(world,(cdInfo->m_contactBodyId).m_serialAndIndex);
   uVar2 = *(ushort *)(lVar6 + 0x6a);
-  lVar6 = (**(code **)((longlong)*param_5 + 0x28))(param_5);
-  _Var11 = (param_4->m_contactPoint).m_separatingNormal.m_quad;
+  lVar6 = (**(code **)((longlong)*world + 0x28))(world);
+  _Var11 = (cdInfo->m_contactPoint).m_separatingNormal.m_quad;
   auVar14._0_12_ = ZEXT812(0);
   auVar14._12_4_ = 0;
   auVar15 = ZEXT1664(auVar14);
   local_78 = (float)((int)*(short *)((ulonglong)uVar2 * 0x70 + 0x32 + *(longlong *)(lVar6 + 0x48))
                     << 0x10);
-  param_4->m_contactFriction = local_78;
+  cdInfo->m_contactFriction = local_78;
   auVar4 = vdpps_avx((undefined1  [16])_Var11,*(undefined1 (*) [16])(lVar8 + 0x60),0x7f);
   auVar13 = ZEXT1664(auVar4);
-  fVar1 = param_1->m_data->m_normalClippingAngleCos;
+  fVar1 = vehicle->m_data->m_normalClippingAngleCos;
   auVar9._4_4_ = fVar1;
   auVar9._0_4_ = fVar1;
   auVar9._8_4_ = fVar1;
   auVar9._12_4_ = fVar1;
   auVar9 = vsubps_avx(auVar14,auVar9);
   if (auVar9._0_4_ <= auVar4._0_4_) {
-    param_4->m_suspensionClosingSpeed = 0.0;
-    param_4->m_suspensionScalingFactor = 1.0 / param_1->m_data->m_normalClippingAngleCos;
+    cdInfo->m_suspensionClosingSpeed = 0.0;
+    cdInfo->m_suspensionScalingFactor = 1.0 / vehicle->m_data->m_normalClippingAngleCos;
   }
   else {
-    lVar6 = (**(code **)((longlong)*param_1->m_world + 0x68))
-                      (param_1->m_world,(int)param_1->_padding_);
+    lVar6 = (**(code **)((longlong)*vehicle->m_world + 0x68))
+                      (vehicle->m_world,(int)vehicle->_padding_);
     phVar7 = (hknpMotion *)
-             (**(code **)((longlong)*param_1->m_world + 200))
-                       (param_1->m_world,*(undefined4 *)(lVar6 + 0x40));
-    hknpMotion::getPointVelocity(phVar7,(hkVector4f *)param_4,(hkVector4f *)&local_68);
-    hVar3 = *param_5;
-    lVar6 = (**(code **)((longlong)hVar3 + 0x68))
-                      (param_5,(param_4->m_contactBodyId).m_serialAndIndex);
-    phVar7 = (hknpMotion *)
-             (**(code **)((longlong)hVar3 + 200))(param_5,*(undefined4 *)(lVar6 + 0x40));
-    hknpMotion::getPointVelocity(phVar7,(hkVector4f *)param_4,(hkVector4f *)&local_58);
+             (**(code **)((longlong)*vehicle->m_world + 200))
+                       (vehicle->m_world,*(undefined4 *)(lVar6 + 0x40));
+    hknpMotion::getPointVelocity(phVar7,(hkVector4f *)cdInfo,(hkVector4f *)&local_68);
+    hVar3 = *world;
+    lVar6 = (**(code **)((longlong)hVar3 + 0x68))(world,(cdInfo->m_contactBodyId).m_serialAndIndex);
+    phVar7 = (hknpMotion *)(**(code **)((longlong)hVar3 + 200))(world,*(undefined4 *)(lVar6 + 0x40))
+    ;
+    hknpMotion::getPointVelocity(phVar7,(hkVector4f *)cdInfo,(hkVector4f *)&local_58);
     auVar4 = vrcpps_avx(auVar13._0_16_);
     auVar10._0_4_ = auVar4._0_4_ * auVar13._0_4_;
     auVar10._4_4_ = auVar4._4_4_ * auVar13._4_4_;
@@ -362,10 +360,10 @@ hknpVehicleRayCastWheelCollide::getCollisionOutputFromCastResult
     auVar12._12_4_ = auVar9._12_4_ * auVar4._12_4_;
     auVar9 = vsubps_avx(auVar15._0_16_,auVar12);
     auVar4 = vsubps_avx((undefined1  [16])local_68,(undefined1  [16])local_58);
-    auVar4 = vdpps_avx((undefined1  [16])(param_4->m_contactPoint).m_separatingNormal.m_quad,auVar4,
+    auVar4 = vdpps_avx((undefined1  [16])(cdInfo->m_contactPoint).m_separatingNormal.m_quad,auVar4,
                        0x7f);
-    param_4->m_suspensionClosingSpeed = auVar4._0_4_ * auVar9._0_4_;
-    param_4->m_suspensionScalingFactor = auVar9._0_4_;
+    cdInfo->m_suspensionClosingSpeed = auVar4._0_4_ * auVar9._0_4_;
+    cdInfo->m_suspensionScalingFactor = auVar9._0_4_;
   }
   return;
 }
@@ -375,8 +373,8 @@ hknpVehicleRayCastWheelCollide::getCollisionOutputFromCastResult
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::getCollisionOutputWithoutHit
-          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *param_1,uchar param_2,
-          CollisionDetectionWheelOutput *param_3)
+          (hknpVehicleRayCastWheelCollide *this,hknpVehicleInstance *vehicle,uchar wheelNum,
+          CollisionDetectionWheelOutput *cdInfo)
 
 {
   float fVar1;
@@ -386,15 +384,15 @@ hknpVehicleRayCastWheelCollide::getCollisionOutputWithoutHit
   longlong lVar5;
   undefined1 auVar6 [16];
   
-  fVar1 = *(float *)(*(longlong *)&param_1->m_suspension->m_wheelParams + 0x20 +
-                    (ulonglong)param_2 * 0x30);
-  lVar5 = (ulonglong)param_2 * 0xc0 + *(longlong *)&param_1->m_wheelsInfo;
-  param_3->m_currentSuspensionLength = fVar1;
-  (param_3->m_contactBodyId).m_serialAndIndex = 0xffffff;
-  param_3->m_suspensionClosingSpeed = 0.0;
+  fVar1 = *(float *)(*(longlong *)&vehicle->m_suspension->m_wheelParams + 0x20 +
+                    (ulonglong)wheelNum * 0x30);
+  lVar5 = (ulonglong)wheelNum * 0xc0 + *(longlong *)&vehicle->m_wheelsInfo;
+  cdInfo->m_currentSuspensionLength = fVar1;
+  (cdInfo->m_contactBodyId).m_serialAndIndex = 0xffffff;
+  cdInfo->m_suspensionClosingSpeed = 0.0;
   uVar4 = *(ulong64 *)(lVar5 + 0x48);
-  (param_3->m_contactPoint).m_position.m_quad.m128_u64[0] = *(ulong64 *)(lVar5 + 0x40);
-  (param_3->m_contactPoint).m_position.m_quad.m128_u64[1] = uVar4;
+  (cdInfo->m_contactPoint).m_position.m_quad.m128_u64[0] = *(ulong64 *)(lVar5 + 0x40);
+  (cdInfo->m_contactPoint).m_position.m_quad.m128_u64[1] = uVar4;
   auVar3 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar3 = vpshufd_avx(auVar3,0);
   auVar6._0_4_ = auVar3._0_4_ ^ *(uint *)(lVar5 + 0x60);
@@ -402,11 +400,11 @@ hknpVehicleRayCastWheelCollide::getCollisionOutputWithoutHit
   auVar6._8_4_ = auVar3._8_4_ ^ *(uint *)(lVar5 + 0x68);
   auVar6._12_4_ = auVar3._12_4_ ^ *(uint *)(lVar5 + 0x6c);
   _Var2.m128_f32 =
-       (float  [4])vblendps_avx(auVar6,(param_3->m_contactPoint).m_separatingNormal.m_quad,8);
-  (param_3->m_contactPoint).m_separatingNormal.m_quad = _Var2;
-  param_3->m_contactFriction = 0.0;
-  param_3->m_suspensionScalingFactor = 1.0;
-  (param_3->m_contactPoint).m_separatingNormal.m_quad.m128_f32[3] = fVar1;
+       (float  [4])vblendps_avx(auVar6,(cdInfo->m_contactPoint).m_separatingNormal.m_quad,8);
+  (cdInfo->m_contactPoint).m_separatingNormal.m_quad = _Var2;
+  cdInfo->m_contactFriction = 0.0;
+  cdInfo->m_suspensionScalingFactor = 1.0;
+  (cdInfo->m_contactPoint).m_separatingNormal.m_quad.m128_f32[3] = fVar1;
   return;
 }
 
@@ -416,7 +414,7 @@ hknpVehicleRayCastWheelCollide::getCollisionOutputWithoutHit
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpVehicleRayCastWheelCollide::addToWorld(hknpVehicleRayCastWheelCollide *this,hknpWorld *param_1)
+hknpVehicleRayCastWheelCollide::addToWorld(hknpVehicleRayCastWheelCollide *this,hknpWorld *world)
 
 {
   return;
@@ -437,10 +435,10 @@ hknpVehicleRayCastWheelCollide::removeFromWorld(hknpVehicleRayCastWheelCollide *
 
 void __thiscall
 hknpVehicleRayCastWheelCollide::setCollisionFilterInfo
-          (hknpVehicleRayCastWheelCollide *this,uint param_1)
+          (hknpVehicleRayCastWheelCollide *this,uint filterInfo)
 
 {
-  *(uint *)&this->field_0x1c = param_1;
+  *(uint *)&this->field_0x1c = filterInfo;
   return;
 }
 

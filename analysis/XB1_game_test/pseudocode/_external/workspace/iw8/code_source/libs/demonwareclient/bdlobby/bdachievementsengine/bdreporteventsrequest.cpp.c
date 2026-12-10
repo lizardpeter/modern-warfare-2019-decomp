@@ -4,19 +4,19 @@
 
 bool __thiscall
 bdStructBufferSerializer::writeString<16>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<16> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<16> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x10);
-  uVar3 = 0x10;
+  pvVar2 = memchr(string,0,0x10);
+  size = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -25,19 +25,19 @@ bdStructBufferSerializer::writeString<16>
 
 bool __thiscall
 bdStructBufferSerializer::writeString<25>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<25> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<25> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x19);
-  uVar3 = 0x19;
+  pvVar2 = memchr(string,0,0x19);
+  size = 0x19;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -45,13 +45,12 @@ bdStructBufferSerializer::writeString<25>
 // 1435B8CC0  bdStructFixedSizeString<25>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:17)
 
 bdStructFixedSizeString<25> * __thiscall
-bdStructFixedSizeString<25>::bdStructFixedSizeString<25>
-          (bdStructFixedSizeString<25> *this,char *param_1)
+bdStructFixedSizeString<25>::bdStructFixedSizeString<25>(bdStructFixedSizeString<25> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x1a);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x1a);
   if (0x19 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -70,12 +69,12 @@ bdStructFixedSizeString<25>::bdStructFixedSizeString<25>
 
 bdReportEventsRequest * __thiscall
 bdReportEventsRequest::bdReportEventsRequest
-          (bdReportEventsRequest *this,char *param_1,uint param_2,bdAchievementEvent **param_3,
-          char *param_4)
+          (bdReportEventsRequest *this,char *context,uint numEvents,bdAchievementEvent **events,
+          char *requestID)
 
 {
   ulong64 uVar1;
-  char *pcVar2;
+  char *src;
   int in_stack_00000030;
   
   if (in_stack_00000030 != 0) {
@@ -85,19 +84,19 @@ bdReportEventsRequest::bdReportEventsRequest
   }
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   bdAchievementsEngineRestRequest::bdAchievementsEngineRestRequest
-            ((bdAchievementsEngineRestRequest *)&this->field_0x10,param_1);
+            ((bdAchievementsEngineRestRequest *)&this->field_0x10,context);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)&this->field_0x10 = &_vftable_;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
   bdStructUserAccountID::bdStructUserAccountID(&this->m_accountID);
-  this->m_numEvents = param_2;
-  this->m_events = param_3;
-  pcVar2 = "";
-  if (param_4 != (char *)0x0) {
-    pcVar2 = param_4;
+  this->m_numEvents = numEvents;
+  this->m_events = events;
+  src = "";
+  if (requestID != (char *)0x0) {
+    src = requestID;
   }
-  uVar1 = bdStrlcpy((this->m_requestID).m_buffer,pcVar2,0x1a);
+  uVar1 = bdStrlcpy((this->m_requestID).m_buffer,src,0x1a);
   if (0x19 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -114,20 +113,20 @@ bdReportEventsRequest::bdReportEventsRequest
 
 // 1435B99D0  setAccountType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdreporteventsrequest.cpp:32)
 
-void __thiscall bdReportEventsRequest::setAccountType(bdReportEventsRequest *this,char *param_1)
+void __thiscall bdReportEventsRequest::setAccountType(bdReportEventsRequest *this,char *accountType)
 
 {
-  bdUserAccountID::setAccountType((bdUserAccountID *)&this->m_accountID,param_1);
+  bdUserAccountID::setAccountType((bdUserAccountID *)&this->m_accountID,accountType);
   return;
 }
 
 
 // 1435B99E0  setUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdreporteventsrequest.cpp:37)
 
-void __thiscall bdReportEventsRequest::setUserID(bdReportEventsRequest *this,ulong64 param_1)
+void __thiscall bdReportEventsRequest::setUserID(bdReportEventsRequest *this,ulong64 userID)
 
 {
-  bdUserAccountID::setUserID((bdUserAccountID *)&this->m_accountID,param_1);
+  bdUserAccountID::setUserID((bdUserAccountID *)&this->m_accountID,userID);
   return;
 }
 
@@ -136,7 +135,8 @@ void __thiscall bdReportEventsRequest::setUserID(bdReportEventsRequest *this,ulo
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectPtrArray<bdAchievementEvent_const_*_*>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,bdAchievementEvent ***param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjectPtrs,
+          bdAchievementEvent ***objectPtrs)
 
 {
   bool bVar1;
@@ -144,14 +144,13 @@ bdStructBufferSerializer::writeObjectPtrArray<bdAchievementEvent_const_*_*>
   ulonglong uVar3;
   
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjectPtrs != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)numObjectPtrs;
     do {
       if ((bVar1 == false) ||
-         (bVar1 = writeObject(this,param_1,
-                              *(bdStructBufferSerializable **)((longlong)*param_3 + lVar2)), !bVar1)
-         ) {
+         (bVar1 = writeObject(this,tag,*(bdStructBufferSerializable **)
+                                        ((longlong)*objectPtrs + lVar2)), !bVar1)) {
         bVar1 = false;
       }
       else {
@@ -168,24 +167,24 @@ bdStructBufferSerializer::writeObjectPtrArray<bdAchievementEvent_const_*_*>
 // 1435B9890  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdreporteventsrequest.cpp:42)
 
 bool __thiscall
-bdReportEventsRequest::serialize(bdReportEventsRequest *this,bdStructBufferSerializer *param_1)
+bdReportEventsRequest::serialize(bdReportEventsRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  undefined1 *_Buf;
-  bdStructFixedSizeString<25> *_Buf_00;
+  undefined1 *value;
+  bdStructFixedSizeString<25> *value_00;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
   longlong lVar4;
   ulonglong uVar5;
   
-  _Buf = &this->field_0x1c;
-  pvVar2 = memchr(_Buf,0,0x10);
+  value = &this->field_0x1c;
+  pvVar2 = memchr(value,0,0x10);
   uVar3 = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value,uVar3);
   if (bVar1) {
     bVar1 = true;
     if (this->m_numEvents != 0) {
@@ -194,7 +193,7 @@ bdReportEventsRequest::serialize(bdReportEventsRequest *this,bdStructBufferSeria
       do {
         if ((bVar1) &&
            (bVar1 = bdStructBufferSerializer::writeObject
-                              (param_1,2,
+                              (serializer,2,
                                *(bdStructBufferSerializable **)((longlong)this->m_events + lVar4)),
            bVar1)) {
           bVar1 = true;
@@ -209,13 +208,13 @@ bdReportEventsRequest::serialize(bdReportEventsRequest *this,bdStructBufferSeria
         return false;
       }
     }
-    _Buf_00 = &this->m_requestID;
-    pvVar2 = memchr(_Buf_00,0,0x19);
+    value_00 = &this->m_requestID;
+    pvVar2 = memchr(value_00,0,0x19);
     uVar3 = 0x19;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)_Buf_00;
+      uVar3 = (int)pvVar2 - (int)value_00;
     }
-    bVar1 = bdStructBufferSerializer::writeString(param_1,3,_Buf_00->m_buffer,uVar3);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,3,value_00->m_buffer,uVar3);
     if (bVar1) {
       return true;
     }
@@ -227,7 +226,7 @@ bdReportEventsRequest::serialize(bdReportEventsRequest *this,bdStructBufferSeria
 // 1435B92D0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdreporteventsrequest.cpp:51)
 
 bool __thiscall
-bdReportEventsRequest::deserialize(bdReportEventsRequest *this,bdStructBufferDeserializer *param_1)
+bdReportEventsRequest::deserialize(bdReportEventsRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -280,7 +279,7 @@ ulong64 __thiscall bdStructFixedSizeString<25>::getLength(bdStructFixedSizeStrin
 
 bool __thiscall
 bdReportEventsRequest::restSerializeRequest
-          (bdReportEventsRequest *this,bdRESTRequestBuilder *param_1)
+          (bdReportEventsRequest *this,bdRESTRequestBuilder *builder)
 
 {
   undefined1 *this_00;
@@ -329,15 +328,15 @@ bdReportEventsRequest::restSerializeRequest
     bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId((char *)_Str1,0x1a);
   }
   bVar2 = bdAchievementsEngineRestRequest::addCommonParams
-                    ((bdAchievementsEngineRestRequest *)this,param_1);
-  if (((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(param_1,BD_POST), bVar2)) &&
+                    ((bdAchievementsEngineRestRequest *)this,builder);
+  if (((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(builder,BD_POST), bVar2)) &&
      (bVar2 = bdRESTRequestBuilder::setResourceName
-                        (param_1,"user_events","report_user_events_batch"), bVar2)) {
-    this_01 = bdRESTRequestBuilder::uri(param_1);
+                        (builder,"user_events","report_user_events_batch"), bVar2)) {
+    this_01 = bdRESTRequestBuilder::uri(builder);
     bVar2 = bdRESTURI::formatPath(this_01,"/v2/user-events/$batch/");
     if (!bVar2) goto LAB_1435b957a;
     local_90 = (bdJSONSerializer *)0x0;
-    bVar2 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,&local_90);
+    bVar2 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,&local_90);
     if (bVar2) {
       bVar2 = true;
       goto LAB_1435b9584;
@@ -430,12 +429,12 @@ ulong64 __thiscall bdStructFixedSizeString<25>::getBufferSize(bdStructFixedSizeS
 
 // 1435B9210  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<25>::copy(bdStructFixedSizeString<25> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<25>::copy(bdStructFixedSizeString<25> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x1a);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x1a);
   if (0x19 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"

@@ -4,8 +4,7 @@
 // global hkSse_floatTwo 144575c50 HighGlobal uint[4] (16)
 
 hkResult __cdecl
-hkPlane::intersectThreePlanes
-          (hkPlane *param_1,hkPlane *param_2,hkPlane *param_3,hkVector4f *param_4)
+hkPlane::intersectThreePlanes(hkPlane *p0,hkPlane *p1,hkPlane *p2,hkVector4f *result)
 
 {
   __m128 _Var1;
@@ -32,11 +31,11 @@ hkPlane::intersectThreePlanes
   undefined1 auVar22 [16];
   undefined1 local_98 [16];
   
-  _Var1 = (param_1->m_equation).m_quad;
+  _Var1 = (p0->m_equation).m_quad;
   auVar4 = vblendps_avx((undefined1  [16])_Var1,local_98,8);
-  _Var2 = (param_2->m_equation).m_quad;
+  _Var2 = (p1->m_equation).m_quad;
   auVar13 = vblendps_avx((undefined1  [16])_Var2,local_98,8);
-  _Var3 = (param_3->m_equation).m_quad;
+  _Var3 = (p2->m_equation).m_quad;
   auVar16 = vblendps_avx((undefined1  [16])_Var3,local_98,8);
   auVar15 = vshufps_avx(auVar16,auVar16,0xc9);
   auVar11._0_4_ = auVar15._0_4_ * auVar13._0_4_;
@@ -90,10 +89,10 @@ hkPlane::intersectThreePlanes
              auVar8._8_4_ * auVar13._8_4_;
     fVar21 = auVar15._12_4_ * auVar9._12_4_ + auVar16._12_4_ * auVar4._12_4_ +
              auVar8._12_4_ * auVar13._12_4_;
-    (param_4->m_quad).m128_f32[0] = fVar18;
-    (param_4->m_quad).m128_f32[1] = fVar19;
-    (param_4->m_quad).m128_f32[2] = fVar20;
-    (param_4->m_quad).m128_f32[3] = fVar21;
+    (result->m_quad).m128_f32[0] = fVar18;
+    (result->m_quad).m128_f32[1] = fVar19;
+    (result->m_quad).m128_f32[2] = fVar20;
+    (result->m_quad).m128_f32[3] = fVar21;
     auVar4 = vrcpps_avx(auVar14);
     auVar16._0_4_ = auVar14._0_4_ * auVar4._0_4_;
     auVar16._4_4_ = auVar14._4_4_ * auVar4._4_4_;
@@ -103,11 +102,11 @@ hkPlane::intersectThreePlanes
     fVar5 = g_vectorfConstants[6].m128_f32[1];
     fVar6 = g_vectorfConstants[6].m128_f32[2];
     fVar7 = g_vectorfConstants[6].m128_f32[3];
-    (param_4->m_quad).m128_f32[0] =
+    (result->m_quad).m128_f32[0] =
          fVar18 * auVar13._0_4_ * auVar4._0_4_ * g_vectorfConstants[6].m128_f32[0];
-    (param_4->m_quad).m128_f32[1] = fVar19 * auVar13._4_4_ * auVar4._4_4_ * fVar5;
-    (param_4->m_quad).m128_f32[2] = fVar20 * auVar13._8_4_ * auVar4._8_4_ * fVar6;
-    (param_4->m_quad).m128_f32[3] = fVar21 * auVar13._12_4_ * auVar4._12_4_ * fVar7;
+    (result->m_quad).m128_f32[1] = fVar19 * auVar13._4_4_ * auVar4._4_4_ * fVar5;
+    (result->m_quad).m128_f32[2] = fVar20 * auVar13._8_4_ * auVar4._8_4_ * fVar6;
+    (result->m_quad).m128_f32[3] = fVar21 * auVar13._12_4_ * auVar4._12_4_ * fVar7;
     iVar10 = 0;
   }
   else {

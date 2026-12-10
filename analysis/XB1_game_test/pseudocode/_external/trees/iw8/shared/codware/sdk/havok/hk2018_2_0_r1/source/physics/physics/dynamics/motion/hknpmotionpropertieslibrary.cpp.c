@@ -4,7 +4,7 @@
 
 hknpMotionPropertiesLibrary * __thiscall
 hknpMotionPropertiesLibrary::hknpMotionPropertiesLibrary
-          (hknpMotionPropertiesLibrary *this,int param_1)
+          (hknpMotionPropertiesLibrary *this,int initialCapacity)
 
 {
   undefined1 local_res8 [8];
@@ -28,26 +28,26 @@ hknpMotionPropertiesLibrary::hknpMotionPropertiesLibrary
 // 142EE6E40  setCapacity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotionpropertieslibrary.cpp:23)
 
 hkResult __thiscall
-hknpMotionPropertiesLibrary::setCapacity(hknpMotionPropertiesLibrary *this,int param_1)
+hknpMotionPropertiesLibrary::setCapacity(hknpMotionPropertiesLibrary *this,int capacity)
 
 {
-  uint uVar1;
-  hkResult hVar2;
+  uint p1;
+  hkResult hVar1;
   undefined4 extraout_var;
   undefined4 in_register_00000014;
   
-  uVar1 = *(uint *)&(this->m_motionProperties).m_objects.field_0x8;
-  hVar2 = hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>::
+  p1 = *(uint *)&(this->m_motionProperties).m_objects.field_0x8;
+  hVar1 = hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>::
           relocateBuffer(&this->m_motionProperties,(hknpMotionProperties *)&stack0x00000008,0);
-  if (-1 < *(int *)CONCAT44(extraout_var,hVar2.m_code)) {
+  if (-1 < *(int *)CONCAT44(extraout_var,hVar1.m_code)) {
     hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int>::fire
               ((hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int> *)
-               &this->m_capacityChangedSignal,this,uVar1);
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    return (hkResult)param_1;
+               &this->m_capacityChangedSignal,this,p1);
+    *(undefined4 *)CONCAT44(in_register_00000014,capacity) = 0;
+    return (hkResult)capacity;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,capacity) = 0x80040200;
+  return (hkResult)capacity;
 }
 
 
@@ -57,26 +57,27 @@ hknpMotionPropertiesLibrary::setCapacity(hknpMotionPropertiesLibrary *this,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpMotionPropertiesLibrary::initialize(hknpMotionPropertiesLibrary *this,float param_1)
+hknpMotionPropertiesLibrary::initialize(hknpMotionPropertiesLibrary *this,float gravity)
 
 {
-  Preset PVar1;
-  float fVar2;
+  Preset preset;
+  float gravityHint;
   undefined1 auStack_d8 [32];
   undefined1 local_b8 [128];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
-  fVar2 = 9.81;
-  PVar1 = PRESET_STATIC;
+  gravityHint = 9.81;
+  preset = PRESET_STATIC;
   do {
     local_b8._16_4_ = 0.0;
-    hknpMotionProperties::init((hknpMotionProperties *)(local_b8 + 0x10),PRESET_DYNAMIC,fVar2);
-    hknpMotionProperties::init((hknpMotionProperties *)(local_b8 + 0x10),PVar1,param_1);
+    hknpMotionProperties::init((hknpMotionProperties *)(local_b8 + 0x10),PRESET_DYNAMIC,gravityHint)
+    ;
+    hknpMotionProperties::init((hknpMotionProperties *)(local_b8 + 0x10),preset,gravity);
     local_b8._16_4_ = 1.4013e-45;
     addEntry(this,(hknpMotionProperties *)local_b8);
-    PVar1 = PVar1 + PRESET_DYNAMIC;
-  } while ((int)PVar1 < 5);
+    preset = preset + PRESET_DYNAMIC;
+  } while ((int)preset < 5);
   return;
 }
 
@@ -85,7 +86,7 @@ hknpMotionPropertiesLibrary::initialize(hknpMotionPropertiesLibrary *this,float 
 
 hknpMotionPropertiesId __thiscall
 hknpMotionPropertiesLibrary::addEntry
-          (hknpMotionPropertiesLibrary *this,hknpMotionProperties *param_1)
+          (hknpMotionPropertiesLibrary *this,hknpMotionProperties *motionProperties)
 
 {
   uint uVar1;
@@ -115,14 +116,14 @@ hknpMotionPropertiesLibrary::addEntry
   hkArrayView<hknpMotionProperties_const_> local_28;
   
   hknpMotionProperties::checkConsistency(in_R8);
-  hVar11 = SUB82(param_1,0);
+  hVar11 = SUB82(motionProperties,0);
   if (in_R8->m_isExclusive == 0) {
     local_28.m_begin = *(hknpMotionProperties **)&(this->m_motionProperties).m_objects;
     local_28.m_end = local_28.m_begin + *(uint *)&(this->m_motionProperties).m_objects.field_0x8;
     iVar12 = hkArrayView<hknpMotionProperties_const_>::indexOf<hknpMotionProperties>
                        (&local_28,in_R8);
     if (iVar12 != -1) {
-      *(short *)&param_1->m_isExclusive = (short)iVar12;
+      *(short *)&motionProperties->m_isExclusive = (short)iVar12;
       return hVar11;
     }
   }
@@ -155,7 +156,7 @@ hknpMotionPropertiesLibrary::addEntry
   while( true ) {
     uVar10 = uVar4 & 0xffffff;
     if (uVar10 == 0xffffff) {
-      *(undefined2 *)&param_1->m_isExclusive = 0xffff;
+      *(undefined2 *)&motionProperties->m_isExclusive = 0xffff;
       return hVar11;
     }
     pFVar2 = &(this->m_motionProperties).m_freeListHead;
@@ -230,7 +231,7 @@ hknpMotionPropertiesLibrary::addEntry
     } while (plVar17 != (longlong *)0x0);
     MVar14 = this->m_entryAddedSignal;
   }
-  *(short *)&param_1->m_isExclusive = (short)uVar10;
+  *(short *)&motionProperties->m_isExclusive = (short)uVar10;
   this->m_entryAddedSignal = (MotionPropertiesAddedSignal)((ulonglong)MVar14 & 0xfffffffffffffffc);
   return hVar11;
 }
@@ -240,7 +241,7 @@ hknpMotionPropertiesLibrary::addEntry
 
 int __thiscall
 hkArrayView<hknpMotionProperties_const_>::indexOf<hknpMotionProperties>
-          (hkArrayView<hknpMotionProperties_const_> *this,hknpMotionProperties *param_1)
+          (hkArrayView<hknpMotionProperties_const_> *this,hknpMotionProperties *needle)
 
 {
   int iVar1;
@@ -254,10 +255,10 @@ hkArrayView<hknpMotionProperties_const_>::indexOf<hknpMotionProperties>
   iVar1 = (int)(((longlong)this->m_end - (longlong)this->m_begin) / 0x70);
   if (0 < iVar1) {
     lVar4 = 0;
-    lVar5 = (longlong)this->m_begin - (longlong)param_1;
+    lVar5 = (longlong)this->m_begin - (longlong)needle;
     do {
       lVar3 = 0;
-      phVar2 = param_1;
+      phVar2 = needle;
       while (*(uint *)((longlong)&phVar2->m_isExclusive + lVar5) == phVar2->m_isExclusive) {
         lVar3 = lVar3 + 1;
         phVar2 = (hknpMotionProperties *)&phVar2->m_flags;
@@ -281,8 +282,8 @@ hkArrayView<hknpMotionProperties_const_>::indexOf<hknpMotionProperties>
 
 void __thiscall
 hknpMotionPropertiesLibrary::updateEntry
-          (hknpMotionPropertiesLibrary *this,hknpMotionPropertiesId param_1,
-          hknpMotionProperties *param_2)
+          (hknpMotionPropertiesLibrary *this,hknpMotionPropertiesId id,
+          hknpMotionProperties *motionProperties)
 
 {
   MotionPropertiesModifiedSignal MVar1;
@@ -312,14 +313,13 @@ hknpMotionPropertiesLibrary::updateEntry
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
-  hknpMotionProperties::checkConsistency(param_2);
+  hknpMotionProperties::checkConsistency(motionProperties);
   lVar6 = 0;
   this_00 = (hknpMotionProperties *)
-            ((ulonglong)(ushort)param_1 * 0x70 + *(longlong *)&(this->m_motionProperties).m_objects)
-  ;
-  phVar4 = param_2;
+            ((ulonglong)(ushort)id * 0x70 + *(longlong *)&(this->m_motionProperties).m_objects);
+  phVar4 = motionProperties;
   do {
-    if (*(uint *)(((longlong)this_00 - (longlong)param_2) + (longlong)phVar4) !=
+    if (*(uint *)(((longlong)this_00 - (longlong)motionProperties) + (longlong)phVar4) !=
         phVar4->m_isExclusive) {
       local_a8._0_4_ = this_00->m_isExclusive;
       local_a8._4_4_ = this_00->m_flags;
@@ -353,7 +353,7 @@ hknpMotionPropertiesLibrary::updateEntry
       local_48._0_4_ = (this_00->m_fullCastSettings).m_keepDistance;
       local_48._4_4_ = (this_00->m_fullCastSettings).m_maxIterations;
       uStack_40 = *(undefined8 *)&this_00->field_0x68;
-      hknpMotionProperties::operator=(this_00,param_2);
+      hknpMotionProperties::operator=(this_00,motionProperties);
       MVar1 = this->m_entryModifiedSignal;
       pMVar7 = &this->m_entryModifiedSignal;
       MVar2 = (MotionPropertiesModifiedSignal)((ulonglong)MVar1 & 0xfffffffffffffffd | 1);
@@ -364,7 +364,7 @@ hknpMotionPropertiesLibrary::updateEntry
           pMVar8 = (MotionPropertiesModifiedSignal *)(plVar3 + 1);
           plVar5 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
           if ((plVar3[1] & 3U) == 0) {
-            (*(code *)((undefined8 *)*plVar3)[2])(plVar3,this,param_1,&local_a8);
+            (*(code *)((undefined8 *)*plVar3)[2])(plVar3,this,id,&local_a8);
           }
           else {
             (**(code **)*plVar3)(plVar3,1);
@@ -392,7 +392,7 @@ hknpMotionPropertiesLibrary::updateEntry
 
 void __thiscall
 hknpMotionPropertiesLibrary::removeEntry
-          (hknpMotionPropertiesLibrary *this,hknpMotionPropertiesId param_1)
+          (hknpMotionPropertiesLibrary *this,hknpMotionPropertiesId id)
 
 {
   MotionPropertiesRemovedSignal MVar1;
@@ -413,7 +413,7 @@ hknpMotionPropertiesLibrary::removeEntry
       pMVar6 = (MotionPropertiesRemovedSignal *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,this,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,this,id);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -442,7 +442,7 @@ hknpMotionPropertiesLibrary::removeEntry
 
 void __thiscall
 hknpMotionPropertiesLibrary::removeUnusedEntries
-          (hknpMotionPropertiesLibrary *this,hknpWorld *param_1,int param_2)
+          (hknpMotionPropertiesLibrary *this,hknpWorld *worlds,int numWorlds)
 
 {
   FreeListHead *pFVar1;
@@ -451,25 +451,25 @@ hknpMotionPropertiesLibrary::removeUnusedEntries
   ushort uVar3;
   int iVar4;
   hkMemoryRouter *this_01;
-  hkMemoryAllocator *phVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  longlong lVar8;
-  uint uVar9;
-  uint *puVar10;
+  hkMemoryAllocator *mem;
+  ulonglong uVar5;
+  uint uVar6;
+  longlong lVar7;
+  uint uVar8;
+  uint *puVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  longlong lVar13;
-  bool bVar14;
-  undefined1 auVar15 [64];
+  longlong lVar12;
+  bool bVar13;
+  undefined1 auVar14 [64];
   hkBitFieldStorage<hkLocalArray<unsigned_int>_> local_58;
   
   iVar4 = *(int *)&(this->m_motionProperties).m_objects.field_0x8;
-  lVar8 = (longlong)param_2;
+  lVar7 = (longlong)numWorlds;
   local_58.m_words._padding_._0_4_ = 0;
-  uVar9 = iVar4 + 0x1f >> 5;
-  local_58.m_words.m_initialCapacity = uVar9;
-  if (uVar9 == 0) {
+  uVar8 = iVar4 + 0x1f >> 5;
+  local_58.m_words.m_initialCapacity = uVar8;
+  if (uVar8 == 0) {
     local_58.m_words._padding_ = 0;
   }
   else {
@@ -477,130 +477,130 @@ hknpMotionPropertiesLibrary::removeUnusedEntries
     if (this_01 == (hkMemoryRouter *)0x0) {
       this_01 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar11 = uVar9 * 4 + 0x7f & 0xffffff80;
+    uVar10 = uVar8 * 4 + 0x7f & 0xffffff80;
     local_58.m_words._padding_ = (longlong)(this_01->m_stack).m_cur;
-    if (((this_01->m_stack).m_slabSize < (int)uVar11) ||
-       ((this_01->m_stack).m_end < (void *)((int)uVar11 + local_58.m_words._padding_))) {
+    if (((this_01->m_stack).m_slabSize < (int)uVar10) ||
+       ((this_01->m_stack).m_end < (void *)((int)uVar10 + local_58.m_words._padding_))) {
       local_58.m_words._padding_ =
-           (longlong)hkLifoAllocator::allocateFromNewSlab(&this_01->m_stack,uVar11);
+           (longlong)hkLifoAllocator::allocateFromNewSlab(&this_01->m_stack,uVar10);
     }
     else {
-      (this_01->m_stack).m_cur = (void *)((int)uVar11 + local_58.m_words._padding_);
+      (this_01->m_stack).m_cur = (void *)((int)uVar10 + local_58.m_words._padding_);
     }
   }
-  local_58.m_words._padding_._4_4_ = uVar9 | 0x80000000;
+  local_58.m_words._padding_._4_4_ = uVar8 | 0x80000000;
   local_58.m_words.m_localMemory = (uint *)local_58.m_words._padding_;
   local_58.m_numBits = iVar4;
-  phVar5 = hkMemHeapAllocator();
-  if ((int)(local_58.m_words._padding_._4_4_ & 0x3fffffff) < (int)uVar9) {
-    uVar11 = (local_58.m_words._padding_._4_4_ & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar11) {
-      uVar11 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  if ((int)(local_58.m_words._padding_._4_4_ & 0x3fffffff) < (int)uVar8) {
+    uVar10 = (local_58.m_words._padding_._4_4_ & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar10) {
+      uVar10 = 0x3ffffffe;
     }
-    uVar12 = uVar9;
-    if ((int)uVar9 < (int)uVar11) {
-      uVar12 = uVar11;
+    uVar11 = uVar8;
+    if ((int)uVar8 < (int)uVar10) {
+      uVar11 = uVar10;
     }
-    hkArrayUtil::_reserve(phVar5,&local_58,uVar12,4);
+    hkArrayUtil::_reserve(mem,&local_58,uVar11,4);
   }
-  if (0 < (int)uVar9) {
-    puVar10 = (uint *)local_58.m_words._padding_;
-    for (uVar6 = (ulonglong)uVar9; uVar6 != 0; uVar6 = uVar6 - 1) {
-      *puVar10 = 0;
-      puVar10 = puVar10 + 1;
+  if (0 < (int)uVar8) {
+    puVar9 = (uint *)local_58.m_words._padding_;
+    for (uVar5 = (ulonglong)uVar8; uVar5 != 0; uVar5 = uVar5 - 1) {
+      *puVar9 = 0;
+      puVar9 = puVar9 + 1;
     }
   }
-  if (0 < param_2) {
-    puVar10 = &(param_1->m_motionManager).m_motions.m_numAllocated;
+  if (0 < numWorlds) {
+    puVar9 = &(worlds->m_motionManager).m_motions.m_numAllocated;
     do {
-      lVar13 = *(longlong *)
+      lVar12 = *(longlong *)
                 &((hknpThreadSafeObjectPool<hknpMotion,hknpMotion::FreeListOperations> *)
-                 (puVar10 + -5))->m_objects;
-      uVar11 = puVar10[1] + 1;
-      if (*puVar10 == 0) {
+                 (puVar9 + -5))->m_objects;
+      uVar10 = puVar9[1] + 1;
+      if (*puVar9 == 0) {
 LAB_142ee6bba:
-        uVar12 = 0xffffffff;
+        uVar11 = 0xffffffff;
       }
       else {
-        uVar12 = 0;
-        if (*(char *)(lVar13 + 0x3f) == '\0') {
-          uVar6 = 1;
-          if (1 < uVar11) {
+        uVar11 = 0;
+        if (*(char *)(lVar12 + 0x3f) == '\0') {
+          uVar5 = 1;
+          if (1 < uVar10) {
             do {
-              uVar12 = (uint)uVar6;
-              if (*(char *)(uVar6 * 0x80 + 0x3f + lVar13) != '\0') goto joined_r0x000142ee6bc6;
-              uVar6 = (ulonglong)(uVar12 + 1);
-            } while (uVar12 + 1 < uVar11);
+              uVar11 = (uint)uVar5;
+              if (*(char *)(uVar5 * 0x80 + 0x3f + lVar12) != '\0') goto joined_r0x000142ee6bc6;
+              uVar5 = (ulonglong)(uVar11 + 1);
+            } while (uVar11 + 1 < uVar10);
           }
           goto LAB_142ee6bba;
         }
       }
 joined_r0x000142ee6bc6:
       do {
-        uVar12 = uVar12 + 1;
-        if (uVar11 <= uVar12) goto LAB_142ee6c62;
-      } while (*(char *)((ulonglong)uVar12 * 0x80 + 0x3f + lVar13) == '\0');
-      while (uVar12 != 0xffffffff) {
-        uVar3 = *(ushort *)((ulonglong)uVar12 * 0x80 + 0x38 + lVar13);
+        uVar11 = uVar11 + 1;
+        if (uVar10 <= uVar11) goto LAB_142ee6c62;
+      } while (*(char *)((ulonglong)uVar11 * 0x80 + 0x3f + lVar12) == '\0');
+      while (uVar11 != 0xffffffff) {
+        uVar3 = *(ushort *)((ulonglong)uVar11 * 0x80 + 0x38 + lVar12);
         *(uint *)(local_58.m_words._padding_ + (ulonglong)(uVar3 >> 5) * 4) =
              *(uint *)(local_58.m_words._padding_ + (ulonglong)(uVar3 >> 5) * 4) |
              1 << ((byte)uVar3 & 0x1f);
         do {
-          uVar12 = uVar12 + 1;
-          if (uVar11 <= uVar12) goto LAB_142ee6c62;
-        } while (*(char *)((ulonglong)uVar12 * 0x80 + 0x3f + lVar13) == '\0');
+          uVar11 = uVar11 + 1;
+          if (uVar10 <= uVar11) goto LAB_142ee6c62;
+        } while (*(char *)((ulonglong)uVar11 * 0x80 + 0x3f + lVar12) == '\0');
       }
 LAB_142ee6c62:
-      puVar10 = puVar10 + 0x2ec;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      puVar9 = puVar9 + 0x2ec;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
-  uVar11 = 5;
-  local_58.m_words._padding_._0_4_ = uVar9;
+  uVar10 = 5;
+  local_58.m_words._padding_._0_4_ = uVar8;
   if (5 < *(int *)&(this->m_motionProperties).m_objects.field_0x8) {
-    auVar15 = ZEXT464(0x411cf5c3);
+    auVar14 = ZEXT464(0x411cf5c3);
     do {
-      if ((*(uint *)(local_58.m_words._padding_ + ((longlong)(int)uVar11 >> 5) * 4) >>
-           ((byte)uVar11 & 0x1f) & 1) == 0) {
+      if ((*(uint *)(local_58.m_words._padding_ + ((longlong)(int)uVar10 >> 5) * 4) >>
+           ((byte)uVar10 & 0x1f) & 1) == 0) {
         iVar4 = *(int *)&(this->m_motionProperties).m_objects.field_0x8;
-        uVar9 = uVar11 & 0xffff;
-        if ((int)uVar9 < iVar4) {
-          lVar8 = *(longlong *)&(this->m_motionProperties).m_objects;
-          cVar2 = *(char *)((ulonglong)uVar9 * 0x70 + 0x38 + lVar8);
-          if ((cVar2 != -1) && ((int)uVar9 < iVar4)) {
-            lVar13 = (ulonglong)uVar9 * 0x70;
-            this_00 = (hknpMotionProperties *)(lVar8 + lVar13);
+        uVar8 = uVar10 & 0xffff;
+        if ((int)uVar8 < iVar4) {
+          lVar7 = *(longlong *)&(this->m_motionProperties).m_objects;
+          cVar2 = *(char *)((ulonglong)uVar8 * 0x70 + 0x38 + lVar7);
+          if ((cVar2 != -1) && ((int)uVar8 < iVar4)) {
+            lVar12 = (ulonglong)uVar8 * 0x70;
+            this_00 = (hknpMotionProperties *)(lVar7 + lVar12);
             if (cVar2 != -1) {
               if (this_00 != (hknpMotionProperties *)0x0) {
                 this_00->m_isExclusive = 0;
-                hknpMotionProperties::init(this_00,PRESET_DYNAMIC,auVar15._0_4_);
+                hknpMotionProperties::init(this_00,PRESET_DYNAMIC,auVar14._0_4_);
               }
               (this_00->m_deactivationSettings).m_numDeactivationFrequencyPasses = 0xff;
               do {
-                uVar12 = (this->m_motionProperties).m_freeListHead.m_serialAndIndex;
-                uVar7 = 0xffffffff;
-                if ((uVar12 & 0xffffff) != 0xffffff) {
-                  uVar7 = uVar12 & 0xffffff;
+                uVar11 = (this->m_motionProperties).m_freeListHead.m_serialAndIndex;
+                uVar6 = 0xffffffff;
+                if ((uVar11 & 0xffffff) != 0xffffff) {
+                  uVar6 = uVar11 & 0xffffff;
                 }
-                *(uint *)(lVar13 + *(longlong *)&(this->m_motionProperties).m_objects) = uVar7;
+                *(uint *)(lVar12 + *(longlong *)&(this->m_motionProperties).m_objects) = uVar6;
                 pFVar1 = &(this->m_motionProperties).m_freeListHead;
                 LOCK();
-                bVar14 = uVar12 == pFVar1->m_serialAndIndex;
-                if (bVar14) {
-                  pFVar1->m_serialAndIndex = uVar12 & 0xff000000 | uVar9;
+                bVar13 = uVar11 == pFVar1->m_serialAndIndex;
+                if (bVar13) {
+                  pFVar1->m_serialAndIndex = uVar11 & 0xff000000 | uVar8;
                 }
                 UNLOCK();
-              } while (!bVar14);
+              } while (!bVar13);
               LOCK();
-              puVar10 = &(this->m_motionProperties).m_numAllocated;
-              *puVar10 = *puVar10 - 1;
+              puVar9 = &(this->m_motionProperties).m_numAllocated;
+              *puVar9 = *puVar9 - 1;
               UNLOCK();
             }
           }
         }
       }
-      uVar11 = uVar11 + 1;
-    } while ((int)uVar11 < *(int *)&(this->m_motionProperties).m_objects.field_0x8);
+      uVar10 = uVar10 + 1;
+    } while ((int)uVar10 < *(int *)&(this->m_motionProperties).m_objects.field_0x8);
   }
   hkBitFieldStorage<hkLocalArray<unsigned_int>_>::~hkBitFieldStorage<hkLocalArray<unsigned_int>_>
             (&local_58);
@@ -612,11 +612,11 @@ LAB_142ee6c62:
 
 void __thiscall
 hknpMotionPropertiesLibrary::copyFrom
-          (hknpMotionPropertiesLibrary *this,hknpMotionPropertiesLibrary *param_1)
+          (hknpMotionPropertiesLibrary *this,hknpMotionPropertiesLibrary *other)
 
 {
   hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>::copyFrom
-            (&this->m_motionProperties,&param_1->m_motionProperties);
+            (&this->m_motionProperties,&other->m_motionProperties);
   return;
 }
 
@@ -626,7 +626,7 @@ hknpMotionPropertiesLibrary::copyFrom
 void __thiscall
 hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int>::fire
           (hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int> *this,
-          hknpMotionPropertiesLibrary *param_1,uint param_2)
+          hknpMotionPropertiesLibrary *p0,uint p1)
 
 {
   hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int> hVar1;
@@ -647,7 +647,7 @@ hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int>::fire
       phVar6 = (hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -671,7 +671,7 @@ hkSignal2<hknpMotionPropertiesLibrary_*,unsigned_int>::fire
 hkResult __thiscall
 hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>::free
           (hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>
-           *this,uint param_1)
+           *this,uint index)
 
 {
   uint uVar1;
@@ -707,12 +707,12 @@ hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOper
       LOCK();
       this->m_numAllocated = this->m_numAllocated - 1;
       UNLOCK();
-      *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-      return (hkResult)param_1;
+      *(undefined4 *)CONCAT44(in_register_00000014,index) = 0;
+      return (hkResult)index;
     }
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,index) = 0x80040200;
+  return (hkResult)index;
 }
 
 
@@ -722,7 +722,7 @@ void __thiscall
 hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>::copyFrom
           (hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>
            *this,hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOperations>
-                 *param_1)
+                 *other)
 
 {
   hknpMotionProperties *phVar1;
@@ -734,14 +734,14 @@ hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOper
   undefined1 auVar7 [64];
   
   relocateBuffer(this,(hknpMotionProperties *)&stack0x00000008,0);
-  uVar2 = *(uint *)&(param_1->m_objects).field_0x8;
+  uVar2 = *(uint *)&(other->m_objects).field_0x8;
   uVar4 = 0;
   if (uVar2 != 0) {
     auVar7 = ZEXT464(0x411cf5c3);
     do {
       lVar5 = (longlong)(int)uVar4;
       if ((int)uVar4 < (int)uVar2) {
-        lVar3 = *(longlong *)&param_1->m_objects;
+        lVar3 = *(longlong *)&other->m_objects;
         lVar6 = lVar5 * 0x70;
         if (*(char *)(lVar6 + 0x38 + lVar3) == -1) goto LAB_142ee65b5;
         lVar5 = *(longlong *)&this->m_objects;
@@ -752,7 +752,7 @@ hknpThreadSafeObjectPool<hknpMotionProperties,hknpMotionProperties::FreeListOper
           phVar1->m_isExclusive = 0;
           hknpMotionProperties::init(phVar1,PRESET_DYNAMIC,auVar7._0_4_);
           lVar5 = *(longlong *)&this->m_objects;
-          lVar3 = *(longlong *)&param_1->m_objects;
+          lVar3 = *(longlong *)&other->m_objects;
         }
         hknpMotionProperties::operator=
                   ((hknpMotionProperties *)(lVar6 + lVar5),(hknpMotionProperties *)(lVar6 + lVar3));
@@ -770,15 +770,15 @@ LAB_142ee65b5:
           }
         }
         *(undefined4 *)(lVar5 * 0x70 + *(longlong *)&this->m_objects) =
-             *(undefined4 *)((ulonglong)uVar4 * 0x70 + *(longlong *)&param_1->m_objects);
+             *(undefined4 *)((ulonglong)uVar4 * 0x70 + *(longlong *)&other->m_objects);
       }
-      uVar2 = *(uint *)&(param_1->m_objects).field_0x8;
+      uVar2 = *(uint *)&(other->m_objects).field_0x8;
       uVar4 = uVar4 + 1;
     } while (uVar4 < uVar2);
   }
-  this->m_peakIndex = param_1->m_peakIndex;
-  (this->m_freeListHead).m_serialAndIndex = (param_1->m_freeListHead).m_serialAndIndex;
-  this->m_numAllocated = param_1->m_numAllocated;
+  this->m_peakIndex = other->m_peakIndex;
+  (this->m_freeListHead).m_serialAndIndex = (other->m_freeListHead).m_serialAndIndex;
+  this->m_numAllocated = other->m_numAllocated;
   return;
 }
 
@@ -793,13 +793,13 @@ hkBitFieldStorage<hkLocalArray<unsigned_int>_>::~hkBitFieldStorage<hkLocalArray<
 
 {
   int iVar1;
-  uint *puVar2;
+  uint *p;
   hkMemoryRouter *this_00;
   hkMemoryAllocator *this_01;
-  uint uVar3;
+  uint uVar2;
   
-  puVar2 = (this->m_words).m_localMemory;
-  if (puVar2 == (uint *)(this->m_words)._padding_) {
+  p = (this->m_words).m_localMemory;
+  if (p == (uint *)(this->m_words)._padding_) {
     *(undefined4 *)&(this->m_words)._padding_ = 0;
   }
   iVar1 = (this->m_words).m_initialCapacity;
@@ -807,20 +807,20 @@ hkBitFieldStorage<hkLocalArray<unsigned_int>_>::~hkBitFieldStorage<hkLocalArray<
   if (this_00 == (hkMemoryRouter *)0x0) {
     this_00 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar3 = iVar1 * 4 + 0x7fU & 0xffffff80;
-  if ((((this_00->m_stack).m_slabSize < (int)uVar3) ||
-      ((void *)((longlong)(int)uVar3 + (longlong)puVar2) != (this_00->m_stack).m_cur)) ||
-     ((this_00->m_stack).m_firstNonLifoEnd == puVar2)) {
-    hkLifoAllocator::slowBlockFree(&this_00->m_stack,puVar2,uVar3);
+  uVar2 = iVar1 * 4 + 0x7fU & 0xffffff80;
+  if ((((this_00->m_stack).m_slabSize < (int)uVar2) ||
+      ((void *)((longlong)(int)uVar2 + (longlong)p) != (this_00->m_stack).m_cur)) ||
+     ((this_00->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&this_00->m_stack,p,uVar2);
   }
   else {
-    (this_00->m_stack).m_cur = puVar2;
+    (this_00->m_stack).m_cur = p;
   }
   this_01 = hkMemHeapAllocator();
-  uVar3 = *(uint *)((longlong)&(this->m_words)._padding_ + 4);
+  uVar2 = *(uint *)((longlong)&(this->m_words)._padding_ + 4);
   *(undefined4 *)&(this->m_words)._padding_ = 0;
-  if (-1 < (int)uVar3) {
-    hkMemoryAllocator::bufFree2(this_01,(void *)(this->m_words)._padding_,4,uVar3 & 0x3fffffff);
+  if (-1 < (int)uVar2) {
+    hkMemoryAllocator::bufFree2(this_01,(void *)(this->m_words)._padding_,4,uVar2 & 0x3fffffff);
   }
   (this->m_words)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_words)._padding_ + 4) = 0x80000000;

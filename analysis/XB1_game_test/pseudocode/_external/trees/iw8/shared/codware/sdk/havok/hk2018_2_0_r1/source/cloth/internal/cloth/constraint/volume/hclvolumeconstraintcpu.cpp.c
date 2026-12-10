@@ -25,7 +25,7 @@ hclVolumeConstraint * __thiscall hclVolumeConstraint::hclVolumeConstraint(hclVol
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 hkReferencedObject * __thiscall
-hclVolumeConstraint::createInstanceData(hclVolumeConstraint *this,hclSimClothInstance *param_1)
+hclVolumeConstraint::createInstanceData(hclVolumeConstraint *this,hclSimClothInstance *__formal)
 
 {
   hkMemoryRouter *phVar1;
@@ -62,69 +62,72 @@ hclVolumeConstraint::createInstanceData(hclVolumeConstraint *this,hclSimClothIns
 
 void __thiscall
 hclVolumeConstraint::apply
-          (hclVolumeConstraint *this,hclSimClothInstance *param_1,float param_2,bool param_3)
+          (hclVolumeConstraint *this,hclSimClothInstance *simClothInstance,float constraintStiffness
+          ,bool preserveVelocity)
 
 {
-  hkTransformf *phVar1;
-  int iVar2;
-  int *piVar3;
+  hkTransformf *instanceTransform;
+  int iVar1;
+  int *piVar2;
   hkMonitorStream *this_00;
-  hkMonitorStream *phVar4;
+  hkMonitorStream *phVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
   __m128 local_38 [2];
   
-  auVar9 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    iVar2 = *(int *)&(param_1->m_constraintInstanceDatas).field_0x8;
-    uVar6 = 0;
-    if (0 < iVar2) {
-      piVar3 = *(int **)&param_1->m_constraintInstanceDatas;
-      uVar5 = uVar6;
-      uVar7 = uVar6;
+  auVar8 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    iVar1 = *(int *)&(simClothInstance->m_constraintInstanceDatas).field_0x8;
+    uVar5 = 0;
+    if (0 < iVar1) {
+      piVar2 = *(int **)&simClothInstance->m_constraintInstanceDatas;
+      uVar4 = uVar5;
+      uVar6 = uVar5;
       do {
-        if (*piVar3 == (int)this->_padding_) {
-          uVar6 = *(ulonglong *)
-                   (*(int **)&param_1->m_constraintInstanceDatas + (longlong)(int)uVar7 * 4 + 2);
+        if (*piVar2 == (int)this->_padding_) {
+          uVar5 = *(ulonglong *)
+                   (*(int **)&simClothInstance->m_constraintInstanceDatas +
+                   (longlong)(int)uVar6 * 4 + 2);
           break;
         }
-        uVar7 = (ulonglong)((int)uVar7 + 1);
-        uVar5 = uVar5 + 1;
-        piVar3 = piVar3 + 4;
-      } while ((longlong)uVar5 < (longlong)iVar2);
+        uVar6 = (ulonglong)((int)uVar6 + 1);
+        uVar4 = uVar4 + 1;
+        piVar2 = piVar2 + 4;
+      } while ((longlong)uVar4 < (longlong)iVar1);
     }
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtVolume Constraints");
     }
     hclClothIWProfileStart("Volume Constraints");
-    phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar4 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar4,"TtCalculate Transform");
+    phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar3 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar3,"TtCalculate Transform");
     }
-    phVar1 = (hkTransformf *)(uVar6 + 0x20);
-    _calculateFramePosition(this,phVar1,*(hkVector4f **)&param_1->m_particlePositions);
+    instanceTransform = (hkTransformf *)(uVar5 + 0x20);
+    _calculateFramePosition
+              (this,instanceTransform,*(hkVector4f **)&simClothInstance->m_particlePositions);
     _calculateFrameRotation
-              (this,phVar1,(hkMatrix3Impl<float> *)(uVar6 + 0x60),
-               *(hkVector4f **)&param_1->m_particlePositions);
-    if (phVar4 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar4,"Et");
+              (this,instanceTransform,(hkMatrix3Impl<float> *)(uVar5 + 0x60),
+               *(hkVector4f **)&simClothInstance->m_particlePositions);
+    if (phVar3 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar3,"Et");
     }
-    phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    auVar8 = auVar9._0_16_;
-    if (phVar4 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar4,"TtApply");
-      auVar8 = auVar9._0_16_;
+    phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    auVar7 = auVar8._0_16_;
+    if (phVar3 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar3,"TtApply");
+      auVar7 = auVar8._0_16_;
     }
-    local_38[0] = (__m128)vshufps_avx(auVar8,auVar8,0);
-    _applyForcesCpu(this,phVar1,*(hkVector4f **)&param_1->m_particlePositions,
+    local_38[0] = (__m128)vshufps_avx(auVar7,auVar7,0);
+    _applyForcesCpu(this,instanceTransform,*(hkVector4f **)&simClothInstance->m_particlePositions,
                     (hkSimdFloat32 *)local_38);
-    if (phVar4 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar4,"Et");
+    if (phVar3 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar3,"Et");
     }
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {
@@ -142,8 +145,8 @@ hclVolumeConstraint::apply
 
 void __thiscall
 hclVolumeConstraint::_applyForcesCpu
-          (hclVolumeConstraint *this,hkTransformf *param_1,hkVector4f *param_2,
-          hkSimdFloat32 *param_3)
+          (hclVolumeConstraint *this,hkTransformf *instanceTransform,hkVector4f *positionsInOut,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -154,37 +157,39 @@ hclVolumeConstraint::_applyForcesCpu
   float fVar6;
   float fVar7;
   hkVector4f *phVar8;
-  hkVector4f *phVar9;
-  ulonglong uVar10;
-  undefined1 auVar11 [16];
+  hkVector4f *b;
+  ulonglong uVar9;
+  undefined1 auVar10 [16];
   undefined1 auStack_68 [32];
   __m128 local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
   uVar3 = *(uint *)&(this->m_applyDatas).field_0x8;
-  phVar9 = *(hkVector4f **)&this->m_applyDatas;
+  b = *(hkVector4f **)&this->m_applyDatas;
   if (0 < (int)uVar3) {
-    uVar10 = (ulonglong)uVar3;
+    uVar9 = (ulonglong)uVar3;
     do {
-      hkVector4f::setTransformedPos((hkVector4f *)&local_48,param_1,phVar9);
-      uVar2 = phVar9[1].m_quad.m128_u16[0];
-      phVar8 = phVar9 + 1;
-      phVar9 = phVar9 + 2;
-      auVar11 = ZEXT416((uint)((param_3->m_real).m128_f32[0] * (phVar8->m_quad).m128_f32[1]));
-      auVar11 = vshufps_avx(auVar11,auVar11,0);
-      auVar4 = vsubps_avx((undefined1  [16])local_48,(undefined1  [16])param_2[uVar2].m_quad);
-      phVar8 = param_2 + uVar2;
+      hkVector4f::setTransformedPos((hkVector4f *)&local_48,instanceTransform,b);
+      uVar2 = b[1].m_quad.m128_u16[0];
+      phVar8 = b + 1;
+      b = b + 2;
+      auVar10 = ZEXT416((uint)((constraintStiffness->m_real).m128_f32[0] *
+                              (phVar8->m_quad).m128_f32[1]));
+      auVar10 = vshufps_avx(auVar10,auVar10,0);
+      auVar4 = vsubps_avx((undefined1  [16])local_48,(undefined1  [16])positionsInOut[uVar2].m_quad)
+      ;
+      phVar8 = positionsInOut + uVar2;
       fVar5 = (phVar8->m_quad).m128_f32[1];
       fVar6 = (phVar8->m_quad).m128_f32[2];
       fVar7 = (phVar8->m_quad).m128_f32[3];
-      phVar1 = param_2 + uVar2;
-      (phVar1->m_quad).m128_f32[0] = auVar11._0_4_ * auVar4._0_4_ + (phVar8->m_quad).m128_f32[0];
-      (phVar1->m_quad).m128_f32[1] = auVar11._4_4_ * auVar4._4_4_ + fVar5;
-      (phVar1->m_quad).m128_f32[2] = auVar11._8_4_ * auVar4._8_4_ + fVar6;
-      (phVar1->m_quad).m128_f32[3] = auVar11._12_4_ * auVar4._12_4_ + fVar7;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      phVar1 = positionsInOut + uVar2;
+      (phVar1->m_quad).m128_f32[0] = auVar10._0_4_ * auVar4._0_4_ + (phVar8->m_quad).m128_f32[0];
+      (phVar1->m_quad).m128_f32[1] = auVar10._4_4_ * auVar4._4_4_ + fVar5;
+      (phVar1->m_quad).m128_f32[2] = auVar10._8_4_ * auVar4._8_4_ + fVar6;
+      (phVar1->m_quad).m128_f32[3] = auVar10._12_4_ * auVar4._12_4_ + fVar7;
+      uVar9 = uVar9 - 1;
+    } while (uVar9 != 0);
   }
   return;
 }

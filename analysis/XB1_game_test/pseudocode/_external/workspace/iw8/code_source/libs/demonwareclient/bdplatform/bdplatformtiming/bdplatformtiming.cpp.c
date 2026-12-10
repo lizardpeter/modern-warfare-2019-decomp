@@ -25,15 +25,15 @@ ulong64 __cdecl bdPlatformTiming::getHiResTimeStamp(void)
 
 // 14372C990  getElapsedTime  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformtiming/bdplatformtiming.cpp:31)
 
-float __cdecl bdPlatformTiming::getElapsedTime(ulong64 param_1,ulong64 param_2)
+float __cdecl bdPlatformTiming::getElapsedTime(ulong64 time1,ulong64 time2)
 
 {
   float fVar1;
   
   fVar1 = 0.0;
-  if (param_1 <= param_2) {
-    fVar1 = (float)(longlong)(param_2 - param_1);
-    if ((longlong)(param_2 - param_1) < 0) {
+  if (time1 <= time2) {
+    fVar1 = (float)(longlong)(time2 - time1);
+    if ((longlong)(time2 - time1) < 0) {
       fVar1 = fVar1 + 1.8446744e+19;
     }
     fVar1 = fVar1 * 1e-06;
@@ -47,7 +47,7 @@ float __cdecl bdPlatformTiming::getElapsedTime(ulong64 param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl bdPlatformTiming::sleep(uint param_1)
+void __cdecl bdPlatformTiming::sleep(uint timeInMs)
 
 {
   longlong lVar1;
@@ -57,13 +57,13 @@ void __cdecl bdPlatformTiming::sleep(uint param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if (param_1 == 0) {
+  if (timeInMs == 0) {
     local_28 = 0;
     uStack_20 = uStack_20 & 0xffffffff00000000;
   }
   else {
     lVar1 = _Xtime_get_ticks();
-    lVar1 = lVar1 * 100 + (ulonglong)param_1 * 1000000;
+    lVar1 = lVar1 * 100 + (ulonglong)timeInMs * 1000000;
     local_28 = lVar1 / 1000000000;
     uStack_20 = CONCAT44(uStack_20._4_4_,(int)lVar1 + (int)local_28 * -1000000000);
   }
@@ -88,7 +88,7 @@ uint __cdecl bdPlatformTiming::getLoResTimeStamp(void)
 
 // 14372CA30  getLoResElapsedTime  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformtiming/bdplatformtiming.cpp:60)
 
-uint __cdecl bdPlatformTiming::getLoResElapsedTime(uint param_1,uint param_2)
+uint __cdecl bdPlatformTiming::getLoResElapsedTime(uint time1,uint time2)
 
 {
   undefined1 auVar1 [16];
@@ -96,12 +96,12 @@ uint __cdecl bdPlatformTiming::getLoResElapsedTime(uint param_1,uint param_2)
   ulonglong uVar3;
   longlong lVar4;
   
-  uVar2 = (ulonglong)param_2;
+  uVar2 = (ulonglong)time2;
   uVar3 = uVar2 + 0xffffffff;
-  if (param_1 <= uVar2) {
+  if (time1 <= uVar2) {
     uVar3 = uVar2;
   }
-  uVar3 = uVar3 - param_1;
+  uVar3 = uVar3 - time1;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = uVar3;
   lVar4 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar1,8);
@@ -124,7 +124,7 @@ long64 __cdecl bdPlatformTiming::getPOSIXTimestamp(void)
 
 // 14372CA70  getLoResElapsedTimeFloat  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformtiming/bdplatformtiming.cpp:83)
 
-float __cdecl bdPlatformTiming::getLoResElapsedTimeFloat(uint param_1,uint param_2)
+float __cdecl bdPlatformTiming::getLoResElapsedTimeFloat(uint time1,uint time2)
 
 {
   ulonglong uVar1;
@@ -132,12 +132,12 @@ float __cdecl bdPlatformTiming::getLoResElapsedTimeFloat(uint param_1,uint param
   float fVar4;
   ulonglong uVar3;
   
-  uVar1 = (ulonglong)param_2;
+  uVar1 = (ulonglong)time2;
   uVar3 = uVar1 + 0xffffffff;
-  if (param_1 <= uVar1) {
+  if (time1 <= uVar1) {
     uVar3 = uVar1;
   }
-  lVar2 = uVar3 - param_1;
+  lVar2 = uVar3 - time1;
   fVar4 = (float)lVar2;
   if (lVar2 < 0) {
     fVar4 = fVar4 + 1.8446744e+19;

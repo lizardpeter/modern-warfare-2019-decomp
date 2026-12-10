@@ -48,21 +48,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-AIActorInterface::SetAnimKnobInternal(scrContext_t *param_1,gentity_s *param_2,uint param_3)
+AIActorInterface::SetAnimKnobInternal(scrContext_t *scrContext,gentity_s *ent,uint flags)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
-  XAnimTree *pXVar4;
-  scr_anim_t sVar5;
-  XAnim_s *pXVar6;
-  DObj *pDVar7;
-  char *pcVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  int error;
+  XAnimTree *tree;
+  scr_anim_t sVar3;
+  XAnim_s *treeanims;
+  DObj *obj;
+  char *funcName;
+  float rate;
+  float time;
+  float weight;
+  float fVar4;
   XAnimSubTreeID local_res10 [4];
   XAnimCurveID local_res18 [8];
   uint local_res20 [2];
@@ -71,79 +71,79 @@ AIActorInterface::SetAnimKnobInternal(scrContext_t *param_1,gentity_s *param_2,u
   local_res18[0] = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1541,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_1541,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  fVar11 = 1.0;
-  fVar10 = 0.2;
-  fVar9 = fVar11;
-  pXVar4 = GScr_GetEntAnimTree(param_2);
-  uVar2 = Scr_GetNumParam(param_1);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    fVar12 = 0.0;
+    fVar4 = 0.0;
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (3 < uVar2 - 4) {
-          Scr_Error(COM_ERR_1542,param_1,"too many parameters");
+          Scr_Error(COM_ERR_1542,scrContext,"too many parameters");
         }
-        fVar9 = Scr_GetFloat(param_1,3);
+        rate = Scr_GetFloat(scrContext,3);
       }
-      fVar10 = Scr_GetFloat(param_1,2);
-      if (fVar10 < fVar12) {
-        Scr_ParamError(COM_ERR_1543,param_1,2,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,2);
+      if (time < fVar4) {
+        Scr_ParamError(COM_ERR_1543,scrContext,2,"must set nonnegative goal time");
       }
     }
-    fVar11 = Scr_GetFloat(param_1,1);
-    if (fVar11 < fVar12) {
-      Scr_ParamError(COM_ERR_1544,param_1,1,"must set nonnegative weight");
+    weight = Scr_GetFloat(scrContext,1);
+    if (weight < fVar4) {
+      Scr_ParamError(COM_ERR_1544,scrContext,1,"must set nonnegative weight");
     }
   }
-  sVar5 = Scr_GetAnim(param_1,0,pXVar4);
-  local_res20[0] = (uint)sVar5.field0_0x0._s_0 & 0xffff;
+  sVar3 = Scr_GetAnim(scrContext,0,tree);
+  local_res20[0] = (uint)sVar3.field0_0x0._s_0 & 0xffff;
   uVar2 = AIScriptedInterface::FixupExtraAnimParams
-                    (param_1,4,local_78,local_res10,local_res20,local_res18);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(param_2->s).number,uVar2 + 4);
+                    (scrContext,4,local_78,local_res10,local_res20,local_res18);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,uVar2 + 4);
   uVar2 = local_res20[0];
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar8 = "SetAnimKnob";
+    if (flags == 1) {
+      funcName = "SetAnimKnob";
     }
-    else if (param_3 == 2) {
-      pcVar8 = "SetAnimKnobLimitedRestart";
+    else if (flags == 2) {
+      funcName = "SetAnimKnobLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar8 = "SetAnimKnobRestart";
+    else if (flags == 3) {
+      funcName = "SetAnimKnobRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_script_cmd.cpp",
                            0x8d,ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar8 = "SetAnimKnobLimited";
+      funcName = "SetAnimKnobLimited";
     }
-    pXVar6 = XAnimGetSubTreeAnims(pXVar4,local_res10[0]);
-    DumpAnimCommandInternal(pcVar8,pXVar6,uVar2,-1,fVar11,fVar10,fVar9);
+    treeanims = XAnimGetSubTreeAnims(tree,local_res10[0]);
+    DumpAnimCommandInternal(funcName,treeanims,uVar2,-1,weight,time,rate);
   }
-  pDVar7 = Com_GetServerDObjForEnt(param_2);
-  if (pDVar7 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_1545,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_1545,scrContext,"No model exists.");
   }
-  uVar2 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar3 = XAnimSetGoalWeightKnob
-                      (pDVar7,local_78[0],local_res10[0],local_res20[0],fVar11,fVar10,fVar9,0,uVar2,
+  uVar2 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    error = XAnimSetGoalWeightKnob
+                      (obj,local_78[0],local_res10[0],local_res20[0],weight,time,rate,0,uVar2,
                        local_res18[0]);
   }
   else {
-    iVar3 = XAnimSetCompleteGoalWeightKnob
-                      (pDVar7,local_78[0],local_res10[0],local_res20[0],fVar11,fVar10,fVar9,0,0,
-                       uVar2,local_res18[0]);
+    error = XAnimSetCompleteGoalWeightKnob
+                      (obj,local_78[0],local_res10[0],local_res20[0],weight,time,rate,0,0,uVar2,
+                       local_res18[0]);
   }
-  if (iVar3 == 0) {
-    G_FlagAnimForUpdate(param_2);
+  if (error == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar3);
+  GScr_HandleAnimError(scrContext,error);
   return;
 }
 
@@ -181,22 +181,21 @@ AIActorInterface::SetAnimKnobInternal(scrContext_t *param_1,gentity_s *param_2,u
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-AIActorInterface::SetAnimInternal(scrContext_t *param_1,gentity_s *param_2,uint param_3)
+void __cdecl AIActorInterface::SetAnimInternal(scrContext_t *scrContext,gentity_s *ent,uint flags)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
-  XAnimTree *pXVar4;
-  scr_anim_t sVar5;
-  XAnim_s *pXVar6;
-  DObj *pDVar7;
-  char *pcVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  int error;
+  XAnimTree *tree;
+  scr_anim_t sVar3;
+  XAnim_s *treeanims;
+  DObj *obj;
+  char *funcName;
+  float rate;
+  float time;
+  float weight;
+  float fVar4;
   XAnimSubTreeID local_res10 [4];
   XAnimCurveID local_res18 [8];
   uint local_res20 [2];
@@ -205,78 +204,78 @@ AIActorInterface::SetAnimInternal(scrContext_t *param_1,gentity_s *param_2,uint 
   local_res18[0] = DEFAULT;
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1546,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_1546,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  fVar11 = 1.0;
-  fVar10 = 0.2;
-  fVar9 = fVar11;
-  pXVar4 = GScr_GetEntAnimTree(param_2);
-  uVar2 = Scr_GetNumParam(param_1);
+  weight = 1.0;
+  time = 0.2;
+  rate = weight;
+  tree = GScr_GetEntAnimTree(ent);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
-    fVar12 = 0.0;
+    fVar4 = 0.0;
     if (uVar2 != 2) {
       if (uVar2 != 3) {
         if (3 < uVar2 - 4) {
-          Scr_Error(COM_ERR_1547,param_1,"too many parameters");
+          Scr_Error(COM_ERR_1547,scrContext,"too many parameters");
         }
-        fVar9 = Scr_GetFloat(param_1,3);
+        rate = Scr_GetFloat(scrContext,3);
       }
-      fVar10 = Scr_GetFloat(param_1,2);
-      if (fVar10 < fVar12) {
-        Scr_ParamError(COM_ERR_1548,param_1,2,"must set nonnegative goal time");
+      time = Scr_GetFloat(scrContext,2);
+      if (time < fVar4) {
+        Scr_ParamError(COM_ERR_1548,scrContext,2,"must set nonnegative goal time");
       }
     }
-    fVar11 = Scr_GetFloat(param_1,1);
-    if (fVar11 < fVar12) {
-      Scr_ParamError(COM_ERR_1549,param_1,1,"must set nonnegative weight");
+    weight = Scr_GetFloat(scrContext,1);
+    if (weight < fVar4) {
+      Scr_ParamError(COM_ERR_1549,scrContext,1,"must set nonnegative weight");
     }
   }
-  sVar5 = Scr_GetAnim(param_1,0,pXVar4);
-  local_res20[0] = (uint)sVar5.field0_0x0._s_0 & 0xffff;
+  sVar3 = Scr_GetAnim(scrContext,0,tree);
+  local_res20[0] = (uint)sVar3.field0_0x0._s_0 & 0xffff;
   uVar2 = AIScriptedInterface::FixupExtraAnimParams
-                    (param_1,4,local_78,local_res10,local_res20,local_res18);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(param_2->s).number,uVar2 + 4);
+                    (scrContext,4,local_78,local_res10,local_res20,local_res18);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,uVar2 + 4);
   uVar2 = local_res20[0];
   if (bVar1) {
-    if (param_3 == 1) {
-      pcVar8 = "SetAnim";
+    if (flags == 1) {
+      funcName = "SetAnim";
     }
-    else if (param_3 == 2) {
-      pcVar8 = "SetAnimLimitedRestart";
+    else if (flags == 2) {
+      funcName = "SetAnimLimitedRestart";
     }
-    else if (param_3 == 3) {
-      pcVar8 = "SetAnimRestart";
+    else if (flags == 3) {
+      funcName = "SetAnimRestart";
     }
     else {
-      if (param_3 != 0) {
+      if (flags != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_script_cmd.cpp",
                            0xff,ASSERT_TYPE_ASSERT,"(flags == 0)","%s");
       }
-      pcVar8 = "SetAnimLimited";
+      funcName = "SetAnimLimited";
     }
-    pXVar6 = XAnimGetSubTreeAnims(pXVar4,local_res10[0]);
-    DumpAnimCommandInternal(pcVar8,pXVar6,uVar2,-1,fVar11,fVar10,fVar9);
+    treeanims = XAnimGetSubTreeAnims(tree,local_res10[0]);
+    DumpAnimCommandInternal(funcName,treeanims,uVar2,-1,weight,time,rate);
   }
-  pDVar7 = Com_GetServerDObjForEnt(param_2);
-  if (pDVar7 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_1550,param_1,"No model exists.");
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_1550,scrContext,"No model exists.");
   }
-  uVar2 = param_3 >> 1 & 1;
-  if ((param_3 & 1) == 0) {
-    iVar3 = XAnimSetGoalWeight(pDVar7,local_78[0],local_res10[0],local_res20[0],fVar11,fVar10,fVar9,
-                               0,0,uVar2,local_res18[0],(XModelNameMap *)0x0);
+  uVar2 = flags >> 1 & 1;
+  if ((flags & 1) == 0) {
+    error = XAnimSetGoalWeight(obj,local_78[0],local_res10[0],local_res20[0],weight,time,rate,0,0,
+                               uVar2,local_res18[0],(XModelNameMap *)0x0);
   }
   else {
-    iVar3 = XAnimSetCompleteGoalWeight
-                      (pDVar7,local_78[0],local_res10[0],local_res20[0],fVar11,fVar10,fVar9,0,0,
-                       uVar2,local_res18[0],(XModelNameMap *)0x0);
+    error = XAnimSetCompleteGoalWeight
+                      (obj,local_78[0],local_res10[0],local_res20[0],weight,time,rate,0,0,uVar2,
+                       local_res18[0],(XModelNameMap *)0x0);
   }
-  if (iVar3 == 0) {
-    G_FlagAnimForUpdate(param_2);
+  if (error == 0) {
+    G_FlagAnimForUpdate(ent);
     return;
   }
-  GScr_HandleAnimError(param_1,iVar3);
+  GScr_HandleAnimError(scrContext,error);
   return;
 }
 
@@ -303,22 +302,22 @@ AIActorInterface::SetAnimInternal(scrContext_t *param_1,gentity_s *param_2,uint 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_StartScriptedAnim(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_StartScriptedAnim(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (8 < uVar1) {
-    Scr_Error(COM_ERR_1551,param_1,"too many parameters");
+    Scr_Error(COM_ERR_1551,scrContext,"too many parameters");
   }
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 4) {
-    Scr_Error(COM_ERR_1552,param_1,"too few parameters");
+    Scr_Error(COM_ERR_1552,scrContext,"too few parameters");
   }
-  pgVar2 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-  ScrCmd_animscriptedInternal(param_1,pgVar2,0);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+  ScrCmd_animscriptedInternal(scrContext,ent,0);
   return;
 }
 
@@ -345,20 +344,20 @@ AIActorInterface::OnScrCmd_StartScriptedAnim(AIActorInterface *this,scrContext_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_ShouldPlayMeleeDeathAnim(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_ShouldPlayMeleeDeathAnim(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   short sVar1;
-  int iVar2;
-  short *psVar3;
-  gentity_s *pgVar4;
+  int value;
+  short *psVar2;
+  gentity_s *attacker;
   
-  psVar3 = (short *)(**(code **)(this->_padding_ + 0x70))();
-  sVar1 = *psVar3;
-  pgVar4 = GScr_GetEntity(0);
-  iVar2 = G_Weapon_ShouldPlayMeleeChargeDeathAnim
-                    (*(int *)((longlong)&this->m_pAI->_padding_ + 4),pgVar4,(int)sVar1);
-  Scr_AddBool(param_1,iVar2);
+  psVar2 = (short *)(**(code **)(this->_padding_ + 0x70))();
+  sVar1 = *psVar2;
+  attacker = GScr_GetEntity(0);
+  value = G_Weapon_ShouldPlayMeleeChargeDeathAnim
+                    (*(int *)((longlong)&this->m_pAI->_padding_ + 4),attacker,(int)sVar1);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -390,7 +389,8 @@ AIActorInterface::OnScrCmd_ShouldPlayMeleeDeathAnim(AIActorInterface *this,scrCo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_EnterProne(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_EnterProne(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -400,25 +400,25 @@ void __thiscall AIActorInterface::OnScrCmd_EnterProne(AIActorInterface *this,scr
   uint uVar5;
   int iVar6;
   XAnimTree *pXVar7;
-  FeetDirection FVar8;
-  float fVar9;
-  float fVar10;
+  FeetDirection feetDirection;
+  float fVar8;
+  float weight;
   
   paVar2 = this->m_pAI;
   if ((((*(float *)&paVar2->_padding_ == 0.0) &&
        (*(float *)((longlong)&paVar2->_padding_ + 4) == 0.0)) || ((short)paVar2->_padding_ == 0)) ||
      ((*(short *)((longlong)&paVar2->_padding_ + 2) == 0 ||
       (*(short *)((longlong)&paVar2->_padding_ + 4) == 0)))) {
-    Scr_Error(COM_ERR_1553,param_1,"Must call SetProneAnimNodes before calling EnterProne");
+    Scr_Error(COM_ERR_1553,scrContext,"Must call SetProneAnimNodes before calling EnterProne");
   }
-  fVar9 = Scr_GetFloat(param_1,0);
-  FVar8 = FEETDIR_BACK;
-  uVar5 = Scr_GetNumParam(param_1);
+  fVar8 = Scr_GetFloat(scrContext,0);
+  feetDirection = FEETDIR_BACK;
+  uVar5 = Scr_GetNumParam(scrContext);
   if (1 < uVar5) {
-    iVar6 = Scr_GetInt(param_1,1);
-    FVar8 = (FeetDirection)(iVar6 == 0);
+    iVar6 = Scr_GetInt(scrContext,1);
+    feetDirection = (FeetDirection)(iVar6 == 0);
   }
-  AIScriptedInterface::EnterProne((AIScriptedInterface *)this,(int)(fVar9 * 1000.0),FVar8);
+  AIScriptedInterface::EnterProne((AIScriptedInterface *)this,(int)(fVar8 * 1000.0),feetDirection);
   pdVar4 = DVARINT_g_dumpAnimsCommands;
   if (DVARINT_g_dumpAnimsCommands == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -430,16 +430,16 @@ void __thiscall AIActorInterface::OnScrCmd_EnterProne(AIActorInterface *this,scr
   if (((pdVar4->current).integer == (int)*(short *)paVar2->_padding_) &&
      (*(short *)((longlong)&paVar2->_padding_ + 2) != 0)) {
     lVar3 = paVar2->_padding_;
-    fVar9 = (float)(int)(fVar9 * 1000.0) * 0.001;
+    fVar8 = (float)(int)(fVar8 * 1000.0) * 0.001;
     pXVar7 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-    fVar10 = 1.0;
-    DumpAnimCommand("EnterProne",pXVar7,(uint)(ushort)lVar3,-1,1.0,fVar9,1.0);
+    weight = 1.0;
+    DumpAnimCommand("EnterProne",pXVar7,(uint)(ushort)lVar3,-1,1.0,fVar8,1.0);
     uVar1 = *(ushort *)((longlong)&this->m_pAI->_padding_ + 2);
     pXVar7 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-    DumpAnimCommand("EnterProne",pXVar7,(uint)uVar1,-1,fVar10,fVar9,fVar10);
+    DumpAnimCommand("EnterProne",pXVar7,(uint)uVar1,-1,weight,fVar8,weight);
     uVar1 = *(ushort *)((longlong)&this->m_pAI->_padding_ + 4);
     pXVar7 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-    DumpAnimCommand("EnterProne",pXVar7,(uint)uVar1,-1,fVar10,fVar9,fVar10);
+    DumpAnimCommand("EnterProne",pXVar7,(uint)uVar1,-1,weight,fVar8,weight);
   }
   return;
 }
@@ -472,7 +472,8 @@ void __thiscall AIActorInterface::OnScrCmd_EnterProne(AIActorInterface *this,scr
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_ExitProne(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_ExitProne(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -481,10 +482,10 @@ void __thiscall AIActorInterface::OnScrCmd_ExitProne(AIActorInterface *this,scrC
   dvar_t *pdVar4;
   XAnimTree *pXVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
+  float weight;
+  float rate;
   
-  fVar6 = Scr_GetFloat(param_1,0);
+  fVar6 = Scr_GetFloat(scrContext,0);
   AIScriptedInterface::ExitProne((AIScriptedInterface *)this,(int)(fVar6 * 1000.0));
   pdVar4 = DVARINT_g_dumpAnimsCommands;
   if (DVARINT_g_dumpAnimsCommands == (dvar_t *)0x0) {
@@ -499,15 +500,15 @@ void __thiscall AIActorInterface::OnScrCmd_ExitProne(AIActorInterface *this,scrC
     lVar3 = paVar2->_padding_;
     fVar6 = (float)(int)(fVar6 * 1000.0) * 0.001;
     pXVar5 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-    fVar8 = 1.0;
-    fVar7 = 0.0;
+    rate = 1.0;
+    weight = 0.0;
     DumpAnimCommand("ExitProne",pXVar5,(uint)(ushort)lVar3,-1,0.0,fVar6,1.0);
     uVar1 = *(ushort *)((longlong)&this->m_pAI->_padding_ + 2);
     pXVar5 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-    DumpAnimCommand("ExitProne",pXVar5,(uint)uVar1,-1,fVar7,fVar6,fVar8);
+    DumpAnimCommand("ExitProne",pXVar5,(uint)uVar1,-1,weight,fVar6,rate);
     uVar1 = *(ushort *)((longlong)&this->m_pAI->_padding_ + 4);
     pXVar5 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-    DumpAnimCommand("ExitProne",pXVar5,(uint)uVar1,-1,fVar7,fVar6,fVar8);
+    DumpAnimCommand("ExitProne",pXVar5,(uint)uVar1,-1,weight,fVar6,rate);
   }
   return;
 }
@@ -536,42 +537,42 @@ void __thiscall AIActorInterface::OnScrCmd_ExitProne(AIActorInterface *this,scrC
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_SetProneAnimNodes(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_SetProneAnimNodes(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   dvar_t *pdVar1;
-  XAnimTree *pXVar2;
-  scr_anim_t sVar3;
-  float fVar4;
+  XAnimTree *tree;
+  scr_anim_t sVar2;
+  float fVar3;
   undefined1 extraout_var [60];
-  float fVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
-  float fVar8;
+  float time;
+  float fVar4;
+  undefined1 auVar5 [64];
+  float weight;
   
-  fVar4 = Scr_GetFloat(param_1,0);
-  auVar7._0_4_ = Scr_GetFloat(param_1,1);
-  auVar7._4_60_ = extraout_var;
-  auVar7 = ZEXT1664(auVar7._0_16_);
-  pXVar2 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  fVar5 = 0.0;
-  if (0.0 <= fVar4) {
-    Scr_Error(COM_ERR_1554,param_1,"Down angle (parameter 1) must be set to be less than 0.");
+  fVar3 = Scr_GetFloat(scrContext,0);
+  auVar5._0_4_ = Scr_GetFloat(scrContext,1);
+  auVar5._4_60_ = extraout_var;
+  auVar5 = ZEXT1664(auVar5._0_16_);
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  time = 0.0;
+  if (0.0 <= fVar3) {
+    Scr_Error(COM_ERR_1554,scrContext,"Down angle (parameter 1) must be set to be less than 0.");
   }
-  fVar6 = auVar7._0_4_;
-  if (fVar6 <= fVar5) {
-    Scr_Error(COM_ERR_1555,param_1,"Up angle (parameter 2) must be set to be greater than 0.");
-    fVar6 = auVar7._0_4_;
+  fVar4 = auVar5._0_4_;
+  if (fVar4 <= time) {
+    Scr_Error(COM_ERR_1555,scrContext,"Up angle (parameter 2) must be set to be greater than 0.");
+    fVar4 = auVar5._0_4_;
   }
-  fVar8 = 1.0;
-  *(float *)&this->m_pAI->_padding_ = 1.0 / fVar4;
-  *(float *)((longlong)&this->m_pAI->_padding_ + 4) = 1.0 / fVar6;
-  sVar3 = Scr_GetAnim(param_1,2,pXVar2);
-  *(short *)&this->m_pAI->_padding_ = sVar3.field0_0x0._0_2_;
-  sVar3 = Scr_GetAnim(param_1,3,pXVar2);
-  *(short *)((longlong)&this->m_pAI->_padding_ + 2) = sVar3.field0_0x0._0_2_;
-  sVar3 = Scr_GetAnim(param_1,4,pXVar2);
-  *(short *)((longlong)&this->m_pAI->_padding_ + 4) = sVar3.field0_0x0._0_2_;
+  weight = 1.0;
+  *(float *)&this->m_pAI->_padding_ = 1.0 / fVar3;
+  *(float *)((longlong)&this->m_pAI->_padding_ + 4) = 1.0 / fVar4;
+  sVar2 = Scr_GetAnim(scrContext,2,tree);
+  *(short *)&this->m_pAI->_padding_ = sVar2.field0_0x0._0_2_;
+  sVar2 = Scr_GetAnim(scrContext,3,tree);
+  *(short *)((longlong)&this->m_pAI->_padding_ + 2) = sVar2.field0_0x0._0_2_;
+  sVar2 = Scr_GetAnim(scrContext,4,tree);
+  *(short *)((longlong)&this->m_pAI->_padding_ + 4) = sVar2.field0_0x0._0_2_;
   pdVar1 = DVARINT_g_dumpAnimsCommands;
   if (DVARINT_g_dumpAnimsCommands == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -580,12 +581,12 @@ AIActorInterface::OnScrCmd_SetProneAnimNodes(AIActorInterface *this,scrContext_t
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_dumpAnimsCommands);
   if ((pdVar1->current).integer == (int)*(short *)this->m_pAI->_padding_) {
-    DumpAnimCommand("SetProneAnimNodes",pXVar2,(uint)(ushort)this->m_pAI->_padding_,-1,fVar8,fVar5,
-                    fVar8);
-    DumpAnimCommand("SetProneAnimNodes",pXVar2,
-                    (uint)*(ushort *)((longlong)&this->m_pAI->_padding_ + 2),-1,fVar8,fVar5,fVar8);
-    DumpAnimCommand("SetProneAnimNodes",pXVar2,
-                    (uint)*(ushort *)((longlong)&this->m_pAI->_padding_ + 4),-1,fVar8,fVar5,fVar8);
+    DumpAnimCommand("SetProneAnimNodes",tree,(uint)(ushort)this->m_pAI->_padding_,-1,weight,time,
+                    weight);
+    DumpAnimCommand("SetProneAnimNodes",tree,
+                    (uint)*(ushort *)((longlong)&this->m_pAI->_padding_ + 2),-1,weight,time,weight);
+    DumpAnimCommand("SetProneAnimNodes",tree,
+                    (uint)*(ushort *)((longlong)&this->m_pAI->_padding_ + 4),-1,weight,time,weight);
   }
   return;
 }
@@ -626,44 +627,45 @@ AIActorInterface::OnScrCmd_SetProneAnimNodes(AIActorInterface *this,scrContext_t
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_UpdateProne(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_UpdateProne(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  XAnimTree *pXVar3;
-  scr_anim_t sVar4;
-  DObj *pDVar5;
-  int *piVar6;
-  uint uVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  XAnimTree *tree;
+  scr_anim_t sVar3;
+  DObj *obj;
+  int *piVar4;
+  uint animIndex;
+  uint animIndex_00;
+  float goalWeight;
+  float goalTime;
+  float rate;
   
-  iVar2 = BG_ActorIsProne((actor_prone_info_t *)&this->m_pAI->_padding_,level.time);
+  iVar2 = BG_ActorIsProne((actor_prone_info_t *)&this->m_pAI->_padding_,::level.time);
   if (iVar2 != 0) {
-    piVar6 = (int *)(this->m_pAI->_padding_ + 0x10);
-    if (piVar6 == (int *)0x0) {
+    piVar4 = (int *)(this->m_pAI->_padding_ + 0x10);
+    if (piVar4 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x8d7,
                          ASSERT_TYPE_ASSERT,"(trajectory)","%s");
     }
-    if (5 < *piVar6 - 0x17U) {
-      pXVar3 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-      sVar4 = Scr_GetAnim(param_1,0,pXVar3);
-      uVar7 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
-      sVar4 = Scr_GetAnim(param_1,1,pXVar3);
-      uVar8 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
-      fVar9 = Scr_GetFloat(param_1,2);
-      fVar10 = Scr_GetFloat(param_1,3);
-      fVar11 = Scr_GetFloat(param_1,4);
-      pDVar5 = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
+    if (5 < *piVar4 - 0x17U) {
+      tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+      sVar3 = Scr_GetAnim(scrContext,0,tree);
+      animIndex = (uint)sVar3.field0_0x0._s_0 & 0xffff;
+      sVar3 = Scr_GetAnim(scrContext,1,tree);
+      animIndex_00 = (uint)sVar3.field0_0x0._s_0 & 0xffff;
+      goalWeight = Scr_GetFloat(scrContext,2);
+      goalTime = Scr_GetFloat(scrContext,3);
+      rate = Scr_GetFloat(scrContext,4);
+      obj = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
       XAnimSetCompleteGoalWeight
-                (pDVar5,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar9,fVar10,fVar11,0,0,0,DEFAULT,
+                (obj,0,XANIM_SUBTREE_DEFAULT,animIndex,goalWeight,goalTime,rate,0,0,0,DEFAULT,
                  (XModelNameMap *)0x0);
       XAnimSetCompleteGoalWeight
-                (pDVar5,0,XANIM_SUBTREE_DEFAULT,uVar8,fVar9,fVar10,fVar11,0,0,0,DEFAULT,
+                (obj,0,XANIM_SUBTREE_DEFAULT,animIndex_00,goalWeight,goalTime,rate,0,0,0,DEFAULT,
                  (XModelNameMap *)0x0);
       (**(code **)(this->_padding_ + 0x2d8))(this,0);
       pdVar1 = DVARINT_g_dumpAnimsCommands;
@@ -675,8 +677,8 @@ void __thiscall AIActorInterface::OnScrCmd_UpdateProne(AIActorInterface *this,sc
       }
       Dvar_CheckFrontendServerThread(DVARINT_g_dumpAnimsCommands);
       if ((pdVar1->current).integer == (int)*(short *)this->m_pAI->_padding_) {
-        DumpAnimCommand("UpdateProne",pXVar3,uVar7,-1,fVar9,fVar10,fVar11);
-        DumpAnimCommand("UpdateProne",pXVar3,uVar8,-1,fVar9,fVar10,fVar11);
+        DumpAnimCommand("UpdateProne",tree,animIndex,-1,goalWeight,goalTime,rate);
+        DumpAnimCommand("UpdateProne",tree,animIndex_00,-1,goalWeight,goalTime,rate);
       }
     }
   }
@@ -719,12 +721,13 @@ void __thiscall AIActorInterface::OnScrCmd_UpdateProne(AIActorInterface *this,sc
 
 bool __thiscall
 AIActorInterface::ScrShouldTeleport_Strict
-          (AIActorInterface *this,scrContext_t *param_1,vec3_t *param_2,float param_3,float param_4)
+          (AIActorInterface *this,scrContext_t *scrContext,vec3_t *teleportPos,float distFromPosSq,
+          float checkDistSq)
 
 {
-  if ((level.loading == LOADING_DONE) && (param_4 < param_3)) {
+  if ((::level.loading == LOADING_DONE) && (checkDistSq < distFromPosSq)) {
     Com_DPrintf(0x12,"SafeTeleport (of actor %i) failed.\n");
-    Scr_AddBool(param_1,0);
+    Scr_AddBool(scrContext,0);
     return false;
   }
   return true;
@@ -775,23 +778,23 @@ AIActorInterface::ScrShouldTeleport_Strict
 
 bool __thiscall
 AIActorInterface::ScrShouldTeleport_Safe
-          (AIActorInterface *this,scrContext_t *param_1,vec3_t *param_2,float param_3)
+          (AIActorInterface *this,scrContext_t *scrContext,vec3_t *teleportPos,float distFromPosSq)
 
 {
   short *psVar1;
   gentity_s *pgVar2;
   bool bVar3;
   int iVar4;
-  scrContext_t *psVar5;
-  char *pcVar6;
+  scrContext_t *scrContext_00;
+  char *fmt;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   pgVar2 = g_entities;
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (level.loading == LOADING_DONE) {
-    if (100.0 < param_3) {
+  if (::level.loading == LOADING_DONE) {
+    if (100.0 < distFromPosSq) {
       if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
@@ -817,8 +820,8 @@ AIActorInterface::ScrShouldTeleport_Safe
                              0x210,ASSERT_TYPE_ASSERT,"(player->sentient)","%s");
         }
         Sentient_GetEyePosition(g_entities->sentient,&local_38);
-        iVar4 = G_ActorSP_PointCouldSeeSpawn(&local_38,param_2,(int)(pgVar2->s).number,(int)*psVar1)
-        ;
+        iVar4 = G_ActorSP_PointCouldSeeSpawn
+                          (&local_38,teleportPos,(int)(pgVar2->s).number,(int)*psVar1);
         if (iVar4 == 0) {
           iVar4 = G_ActorSP_PointCouldSeeSpawn
                             (&local_38,(vec3_t *)(psVar1 + 0x98),(int)(pgVar2->s).number,
@@ -826,14 +829,14 @@ AIActorInterface::ScrShouldTeleport_Safe
           if (iVar4 == 0) {
             return true;
           }
-          pcVar6 = "Teleport failed because player could see actor (%i).\n";
+          fmt = "Teleport failed because player could see actor (%i).\n";
         }
         else {
-          pcVar6 = "Teleport (of actor %i) failed because player could see goal pos.\n";
+          fmt = "Teleport (of actor %i) failed because player could see goal pos.\n";
         }
-        Com_DPrintf(0x12,pcVar6);
-        psVar5 = ScriptContext_Server();
-        Scr_AddInt(psVar5,0);
+        Com_DPrintf(0x12,fmt);
+        scrContext_00 = ScriptContext_Server();
+        Scr_AddInt(scrContext_00,0);
         return false;
       }
                     /* WARNING: Subroutine does not return */
@@ -843,7 +846,7 @@ AIActorInterface::ScrShouldTeleport_Safe
     bVar3 = AICommonInterface::HasPath((AICommonInterface *)this);
     if ((bVar3) && (*(int *)((longlong)&this->m_pAI->_padding_ + 4) != 0)) {
       Com_DPrintf(0x12,"Teleport failed because actor (%i) in mid-stopping.\n");
-      Scr_AddBool(param_1,0);
+      Scr_AddBool(scrContext,0);
       return false;
     }
   }
@@ -881,13 +884,14 @@ AIActorInterface::ScrShouldTeleport_Safe
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __thiscall
-AIActorInterface::ScrShouldTeleport_Reset(AIActorInterface *this,vec3_t *param_1,float param_2)
+AIActorInterface::ScrShouldTeleport_Reset
+          (AIActorInterface *this,vec3_t *teleportPos,float distFromPosSq)
 
 {
-  if (level.loading != LOADING_DONE) {
+  if (::level.loading != LOADING_DONE) {
     return true;
   }
-  return 100.0 < param_2;
+  return 100.0 < distFromPosSq;
 }
 
 
@@ -921,32 +925,32 @@ AIActorInterface::ScrShouldTeleport_Reset(AIActorInterface *this,vec3_t *param_1
 
 void __thiscall
 AIScriptedInterface::ScrTeleport
-          (AIScriptedInterface *this,scrContext_t *param_1,TeleportCheckMode param_2)
+          (AIScriptedInterface *this,scrContext_t *scrContext,TeleportCheckMode checkMode)
 
 {
   LerpEntityState *pLVar1;
   short sVar2;
-  scr_string_t sVar3;
-  longlong lVar4;
-  ai_scripted_t *paVar5;
+  scr_string_t stateName;
+  longlong lVar3;
+  ai_scripted_t *paVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  bool bVar9;
-  VariableType VVar10;
-  char cVar11;
-  undefined1 uVar12;
-  char cVar13;
-  bool bVar14;
-  uint uVar15;
-  int iVar16;
-  ASM_Error AVar17;
-  gentity_s *pgVar18;
-  Ai_Asm *pAVar19;
-  ASM_Instance *pAVar20;
-  ASM_State *pAVar21;
-  vec3_t *pvVar22;
-  undefined1 auVar23 [64];
+  bool bVar8;
+  VariableType VVar9;
+  char cVar10;
+  undefined1 uVar11;
+  char cVar12;
+  bool bVar13;
+  uint uVar14;
+  int iVar15;
+  ASM_Error AVar16;
+  gentity_s *ent;
+  Ai_Asm *pAVar17;
+  ASM_Instance *pInst;
+  ASM_State *pAVar18;
+  vec3_t *angle;
+  undefined1 auVar19 [64];
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -954,103 +958,102 @@ AIScriptedInterface::ScrTeleport
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
   Sys_ProfBeginNamedEvent(0xffff0000,"AI_ScrTeleport");
-  pgVar18 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-  Scr_GetVector(param_1,0,&local_88);
-  uVar15 = Scr_GetNumParam(param_1);
-  pvVar22 = (vec3_t *)0x0;
-  if ((1 < uVar15) &&
-     (VVar10 = Scr_GetType(param_1,1), pvVar22 = (vec3_t *)0x0, VVar10 == VAR_VECTOR)) {
-    Scr_GetVector(param_1,1,&local_78);
-    pvVar22 = &local_78;
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+  Scr_GetVector(scrContext,0,&local_88);
+  uVar14 = Scr_GetNumParam(scrContext);
+  angle = (vec3_t *)0x0;
+  if ((1 < uVar14) &&
+     (VVar9 = Scr_GetType(scrContext,1), angle = (vec3_t *)0x0, VVar9 == VAR_VECTOR)) {
+    Scr_GetVector(scrContext,1,&local_78);
+    angle = &local_78;
   }
-  uVar15 = Scr_GetNumParam(param_1);
-  if (2 < uVar15) {
-    Scr_GetFloat(param_1,2);
+  uVar14 = Scr_GetNumParam(scrContext);
+  if (2 < uVar14) {
+    Scr_GetFloat(scrContext,2);
   }
-  uVar15 = Scr_GetNumParam(param_1);
-  if ((uVar15 < 4) || (iVar16 = Scr_GetInt(param_1,3), iVar16 == 0)) {
-    bVar9 = false;
+  uVar14 = Scr_GetNumParam(scrContext);
+  if ((uVar14 < 4) || (iVar15 = Scr_GetInt(scrContext,3), iVar15 == 0)) {
+    bVar8 = false;
   }
   else {
-    bVar9 = true;
+    bVar8 = true;
   }
-  fVar6 = (pgVar18->r).currentOrigin.v[0] - local_88.v[0];
-  fVar7 = (pgVar18->r).currentOrigin.v[1] - local_88.v[1];
-  fVar8 = (pgVar18->r).currentOrigin.v[2] - local_88.v[2];
-  fVar6 = fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8;
-  auVar23 = ZEXT464((uint)fVar6);
-  if (param_2 == TELEPORT_CHECK_STRICT) {
-    cVar11 = (**(code **)(this->_padding_ + 0x600))(this,param_1,&local_88,fVar6);
-    if (cVar11 == '\0') goto LAB_140dd2016;
+  fVar5 = (ent->r).currentOrigin.v[0] - local_88.v[0];
+  fVar6 = (ent->r).currentOrigin.v[1] - local_88.v[1];
+  fVar7 = (ent->r).currentOrigin.v[2] - local_88.v[2];
+  fVar5 = fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7;
+  auVar19 = ZEXT464((uint)fVar5);
+  if (checkMode == TELEPORT_CHECK_STRICT) {
+    cVar10 = (**(code **)(this->_padding_ + 0x600))(this,scrContext,&local_88,fVar5);
+    if (cVar10 == '\0') goto LAB_140dd2016;
 LAB_140dd1d51:
-    cVar11 = (**(code **)(this->_padding_ + 0x608))(this,param_1,&local_88,auVar23._0_8_);
-    if (cVar11 == '\0') goto LAB_140dd2016;
+    cVar10 = (**(code **)(this->_padding_ + 0x608))(this,scrContext,&local_88,auVar19._0_8_);
+    if (cVar10 == '\0') goto LAB_140dd2016;
   }
-  else if (param_2 != TELEPORT_CHECK_NONE) goto LAB_140dd1d51;
-  G_MotionWarp_Cancel((int)(pgVar18->s).number);
-  if (pvVar22 == (vec3_t *)0x0) {
-    G_SetOrigin(pgVar18,&local_88,true,true);
+  else if (checkMode != TELEPORT_CHECK_NONE) goto LAB_140dd1d51;
+  G_MotionWarp_Cancel((int)(ent->s).number);
+  if (angle == (vec3_t *)0x0) {
+    G_SetOrigin(ent,&local_88,true,true);
   }
   else {
-    G_SetOriginAndAngle(pgVar18,&local_88,pvVar22,true,true);
-    lVar4 = this->_padding_;
-    uVar12 = (**(code **)(lVar4 + 0x18))(this);
-    (**(code **)(lVar4 + 0x440))(this,&this->m_pAI->CodeOrient,&(pgVar18->r).currentAngles,uVar12);
+    G_SetOriginAndAngle(ent,&local_88,angle,true,true);
+    lVar3 = this->_padding_;
+    uVar11 = (**(code **)(lVar3 + 0x18))(this);
+    (**(code **)(lVar3 + 0x440))(this,&this->m_pAI->CodeOrient,&(ent->r).currentAngles,uVar11);
     if ((this->m_pAI->ScriptOrient).eMode - AI_ORIENT_DONT_CHANGE < 2) {
-      lVar4 = this->_padding_;
-      uVar12 = (**(code **)(lVar4 + 0x18))(this);
-      (**(code **)(lVar4 + 0x440))
-                (this,&this->m_pAI->ScriptOrient,&(pgVar18->r).currentAngles,uVar12);
+      lVar3 = this->_padding_;
+      uVar11 = (**(code **)(lVar3 + 0x18))(this);
+      (**(code **)(lVar3 + 0x440))(this,&this->m_pAI->ScriptOrient,&(ent->r).currentAngles,uVar11);
     }
-    SetLookAngles(this,(pgVar18->r).currentAngles.v[0],(pgVar18->r).currentAngles.v[1]);
+    SetLookAngles(this,(ent->r).currentAngles.v[0],(ent->r).currentAngles.v[1]);
   }
-  paVar5 = this->m_pAI;
-  *(undefined8 *)&(paVar5->Physics).vVelocity = 0;
-  (paVar5->Physics).vVelocity.v[2] = 0.0;
-  paVar5 = this->m_pAI;
-  *(undefined8 *)&(paVar5->Physics).vWishDelta = 0;
-  (paVar5->Physics).vWishDelta.v[2] = 0.0;
+  paVar4 = this->m_pAI;
+  *(undefined8 *)&(paVar4->Physics).vVelocity = 0;
+  (paVar4->Physics).vVelocity.v[2] = 0.0;
+  paVar4 = this->m_pAI;
+  *(undefined8 *)&(paVar4->Physics).vWishDelta = 0;
+  (paVar4->Physics).vWishDelta.v[2] = 0.0;
   Physics_HandleMovingPlatformTeleport(this);
-  cVar11 = (**(code **)(this->_padding_ + 0x610))(this,&local_88,auVar23._0_8_);
-  cVar13 = (**(code **)(this->_padding_ + 0x3c0))(this);
-  if ((cVar13 != '\0') &&
-     ((cVar11 != '\0' ||
-      (bVar14 = AICommonInterface::PointAtGoal
-                          ((AICommonInterface *)this,&local_88,&this->m_pAI->codeGoal), !bVar14))))
+  cVar10 = (**(code **)(this->_padding_ + 0x610))(this,&local_88,auVar19._0_8_);
+  cVar12 = (**(code **)(this->_padding_ + 0x3c0))(this);
+  if ((cVar12 != '\0') &&
+     ((cVar10 != '\0' ||
+      (bVar13 = AICommonInterface::PointAtGoal
+                          ((AICommonInterface *)this,&local_88,&this->m_pAI->codeGoal), !bVar13))))
   {
     ClearUseEnemyGoal(this);
   }
-  if (pgVar18->tagInfo == (EntityTagInfo *)0x0) {
-    if (cVar11 != '\0') {
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    if (cVar10 != '\0') {
       Sentient_InvalidateNearestNode((sentient_s *)this->m_pAI->_padding_);
       (**(code **)(this->_padding_ + 0xb0))(this);
       Sentient_InvalidateNearestTacPoint((sentient_s *)this->m_pAI->_padding_);
-      if (16384.0 < auVar23._0_4_) {
-        pLVar1 = &(pgVar18->s).lerp;
+      if (16384.0 < auVar19._0_4_) {
+        pLVar1 = &(ent->s).lerp;
         (pLVar1->eFlags).m_flags[0] = (pLVar1->eFlags).m_flags[0] ^ 4;
       }
-      if (param_2 == TELEPORT_CHECK_NONE) {
-        cVar11 = (**(code **)(this->_padding_ + 0x508))(this);
-        if (cVar11 == '\0') {
+      if (checkMode == TELEPORT_CHECK_NONE) {
+        cVar10 = (**(code **)(this->_padding_ + 0x508))(this);
+        if (cVar10 == '\0') {
           KillAnimScript(this);
         }
-        if ((bVar9) && (cVar11 = (**(code **)(this->_padding_ + 0x80))(this), cVar11 != '\0')) {
-          sVar2 = (pgVar18->s).number;
-          pAVar19 = Ai_Asm::Singleton();
-          pAVar20 = Ai_Asm::GetInstance(pAVar19,(ASM_Context *)0x0,(int)sVar2);
-          if (pAVar20 == (ASM_Instance *)0x0) {
+        if ((bVar8) && (cVar10 = (**(code **)(this->_padding_ + 0x80))(this), cVar10 != '\0')) {
+          sVar2 = (ent->s).number;
+          pAVar17 = Ai_Asm::Singleton();
+          pInst = Ai_Asm::GetInstance(pAVar17,(ASM_Context *)0x0,(int)sVar2);
+          if (pInst == (ASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_script_cmd.cpp"
                                ,0x2c9,ASSERT_TYPE_ASSERT,"( pInst )","%s");
           }
-          pAVar21 = Common_Asm::Utils::GetState(pAVar20->m_pASM,pAVar20->m_pASM->m_StartState);
-          sVar3 = pAVar21->m_Name;
-          pAVar19 = Ai_Asm::Singleton();
-          AVar17 = Common_Asm::SetState
-                             ((Common_Asm *)pAVar19,(ASM_Context *)0x0,pAVar20,sVar3,0,
+          pAVar18 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_pASM->m_StartState);
+          stateName = pAVar18->m_Name;
+          pAVar17 = Ai_Asm::Singleton();
+          AVar16 = Common_Asm::SetState
+                             ((Common_Asm *)pAVar17,(ASM_Context *)0x0,pInst,stateName,0,
                               (ASM_Function_Param *)0x0);
-          if (AVar17 != ASM_ERR_NONE) {
-            Scr_Error(COM_ERR_5754,param_1,"Failed to reset ASM state in ForceTeleport()");
+          if (AVar16 != ASM_ERR_NONE) {
+            Scr_Error(COM_ERR_5754,scrContext,"Failed to reset ASM state in ForceTeleport()");
           }
           if (this->m_pAI->eState[this->m_pAI->stateLevel] != AIS_BEHAVE) {
             ForceState(this,AIS_BEHAVE);
@@ -1060,11 +1063,11 @@ LAB_140dd1d51:
     }
   }
   else {
-    pLVar1 = &(pgVar18->s).lerp;
+    pLVar1 = &(ent->s).lerp;
     (pLVar1->eFlags).m_flags[0] = (pLVar1->eFlags).m_flags[0] ^ 4;
   }
   Nav_Teleport((AINavigator *)this->m_pAI->_padding_,&local_88);
-  Scr_AddInt(param_1,1);
+  Scr_AddInt(scrContext,1);
 LAB_140dd2016:
   Sys_ProfEndNamedEvent();
   return;
@@ -1097,10 +1100,10 @@ LAB_140dd2016:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_Teleport(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall AIActorInterface::OnScrCmd_Teleport(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  AIScriptedInterface::ScrTeleport((AIScriptedInterface *)this,param_1,TELEPORT_CHECK_NORMAL);
+  AIScriptedInterface::ScrTeleport((AIScriptedInterface *)this,scrContext,TELEPORT_CHECK_NORMAL);
   return;
 }
 
@@ -1132,10 +1135,10 @@ void __thiscall AIActorInterface::OnScrCmd_Teleport(AIActorInterface *this,scrCo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ForceTeleport(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ForceTeleport(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ScrTeleport(this,param_1,TELEPORT_CHECK_NONE);
+  ScrTeleport(this,scrContext,TELEPORT_CHECK_NONE);
   return;
 }
 
@@ -1167,10 +1170,10 @@ AIScriptedInterface::OnScrCmd_ForceTeleport(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_SafeTeleport(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_SafeTeleport(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  ScrTeleport(this,param_1,TELEPORT_CHECK_STRICT);
+  ScrTeleport(this,scrContext,TELEPORT_CHECK_STRICT);
   return;
 }
 
@@ -1196,18 +1199,19 @@ AIScriptedInterface::OnScrCmd_SafeTeleport(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_UseTurret(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_UseTurret(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  int iVar1;
-  gentity_s *pgVar2;
+  int value;
+  gentity_s *pgVar1;
   
-  pgVar2 = GScr_GetEntity(0);
-  if ((pgVar2->turretHandle).m_objIndex == 0) {
-    Scr_ParamError(COM_ERR_6619,param_1,0,"can only use a turret");
+  pgVar1 = GScr_GetEntity(0);
+  if ((pgVar1->turretHandle).m_objIndex == 0) {
+    Scr_ParamError(COM_ERR_6619,scrContext,0,"can only use a turret");
   }
-  iVar1 = (**(code **)(this->_padding_ + 0x2a0))(this,pgVar2);
-  Scr_AddBool(param_1,iVar1);
+  value = (**(code **)(this->_padding_ + 0x2a0))(this,pgVar1);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1234,7 +1238,7 @@ void __thiscall AIActorInterface::OnScrCmd_UseTurret(AIActorInterface *this,scrC
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_StopUseTurret(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_StopUseTurret(AIActorInterface *this,scrContext_t *scrContext)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000140dd1373. Too many branches */
@@ -1266,18 +1270,18 @@ AIActorInterface::OnScrCmd_StopUseTurret(AIActorInterface *this,scrContext_t *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_CanUseTurret(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_CanUseTurret(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *turretEnt;
   
-  pgVar2 = GScr_GetEntity(0);
-  if ((pgVar2->turretHandle).m_objIndex == 0) {
-    Scr_ParamError(COM_ERR_1557,param_1,0,"can only use a turret");
+  turretEnt = GScr_GetEntity(0);
+  if ((turretEnt->turretHandle).m_objIndex == 0) {
+    Scr_ParamError(COM_ERR_1557,scrContext,0,"can only use a turret");
   }
-  bVar1 = G_TurretSP_ActorCanUse(this->m_pAI,pgVar2);
-  Scr_AddBool(param_1,(uint)bVar1);
+  bVar1 = G_TurretSP_ActorCanUse(this->m_pAI,turretEnt);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -1304,15 +1308,15 @@ AIActorInterface::OnScrCmd_CanUseTurret(AIActorInterface *this,scrContext_t *par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_SetTurretAnim(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_SetTurretAnim(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  XAnimTree *pXVar1;
-  scr_anim_t sVar2;
+  XAnimTree *tree;
+  scr_anim_t sVar1;
   
-  pXVar1 = (XAnimTree *)(**(code **)(this->_padding_ + 600))();
-  sVar2 = Scr_GetAnim(param_1,0,pXVar1);
-  *(short *)&this->m_pAI->_padding_ = sVar2.field0_0x0._0_2_;
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))();
+  sVar1 = Scr_GetAnim(scrContext,0,tree);
+  *(short *)&this->m_pAI->_padding_ = sVar1.field0_0x0._0_2_;
   *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) = 1;
   return;
 }
@@ -1339,7 +1343,8 @@ AIActorInterface::OnScrCmd_SetTurretAnim(AIActorInterface *this,scrContext_t *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_GetTurret(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_GetTurret(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -1385,7 +1390,8 @@ void __thiscall AIActorInterface::OnScrCmd_GetTurret(AIActorInterface *this,scrC
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_AnimCustom(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_AnimCustom(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -1400,13 +1406,13 @@ void __thiscall AIActorInterface::OnScrCmd_AnimCustom(AIActorInterface *this,scr
   }
   iVar1 = AIScriptedInterface::PushState((AIScriptedInterface *)this,AIS_CUSTOMANIM);
   if (iVar1 != 0) {
-    iVar1 = Scr_GetFunc(param_1,0);
-    uVar2 = Scr_GetNumParam(param_1);
+    iVar1 = Scr_GetFunc(scrContext,0);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (uVar2 < 2) {
       iVar3 = 0;
     }
     else {
-      iVar3 = Scr_GetFunc(param_1,1);
+      iVar3 = Scr_GetFunc(scrContext,1);
     }
     AIScriptedInterface::KillAnimScript((AIScriptedInterface *)this);
     *(int *)&this->m_pAI->_padding_ = iVar1;
@@ -1441,31 +1447,32 @@ void __thiscall AIActorInterface::OnScrCmd_AnimCustom(AIActorInterface *this,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_CheckProne(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_CheckProne(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   uint uVar3;
-  GHandler *pGVar4;
-  short *psVar5;
-  float fVar6;
+  GHandler *handler;
+  short *psVar4;
+  float fYaw;
   undefined1 auStackY_d8 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  Scr_GetVector(param_1,0,&local_48);
-  fVar6 = Scr_GetFloat(param_1,1);
-  uVar3 = Scr_GetInt(param_1,2);
-  pGVar4 = GHandler::getHandler();
-  psVar5 = (short *)(**(code **)(this->_padding_ + 0x70))(this);
+  Scr_GetVector(scrContext,0,&local_48);
+  fYaw = Scr_GetFloat(scrContext,1);
+  uVar3 = Scr_GetInt(scrContext,2);
+  handler = GHandler::getHandler();
+  psVar4 = (short *)(**(code **)(this->_padding_ + 0x70))(this);
   auVar1 = vpcmpeqd_avx(ZEXT416(uVar3),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x42480000),0),SUB6416(ZEXT464(0x41c80000),0),auVar1);
-  bVar2 = BG_CheckProneValid((int)*psVar5,&local_48,15.0,48.0,fVar6,(float *)0x0,(float *)0x0,
-                             (uint)(uVar3 != 0),1,1,(BgHandler *)pGVar4,PHYSICS_WORLD_ID_FIRST,
+  bVar2 = BG_CheckProneValid((int)*psVar4,&local_48,15.0,48.0,fYaw,(float *)0x0,(float *)0x0,
+                             (uint)(uVar3 != 0),1,1,(BgHandler *)handler,PHYSICS_WORLD_ID_FIRST,
                              PCT_ACTOR,auVar1._0_4_,FEETDIR_BACK,(int *)0x0,(int *)0x0);
-  Scr_AddBool(param_1,(uint)bVar2);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -1493,7 +1500,7 @@ void __thiscall AIActorInterface::OnScrCmd_CheckProne(AIActorInterface *this,scr
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_SetTalkToSpecies(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_SetTalkToSpecies(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1504,10 +1511,10 @@ AIActorInterface::OnScrCmd_SetTalkToSpecies(AIActorInterface *this,scrContext_t 
   
   uVar4 = 0;
   uVar5 = 0;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
     do {
-      sVar2 = Scr_GetConstString(param_1,0);
+      sVar2 = Scr_GetConstString(scrContext,0);
       if (sVar2 == scr_const.all) {
         this->m_pAI->talkToSpecies = -1;
         return;
@@ -1523,7 +1530,7 @@ AIActorInterface::OnScrCmd_SetTalkToSpecies(AIActorInterface *this,scrContext_t 
         ppsVar3 = ppsVar3 + 1;
       } while ((longlong)ppsVar3 < 0x14792d380);
       uVar5 = uVar5 + 1;
-      uVar1 = Scr_GetNumParam(param_1);
+      uVar1 = Scr_GetNumParam(scrContext);
     } while (uVar5 < uVar1);
   }
   this->m_pAI->talkToSpecies = uVar4;
@@ -1552,7 +1559,8 @@ AIActorInterface::OnScrCmd_SetTalkToSpecies(AIActorInterface *this,scrContext_t 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_LaserAltOn(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_LaserAltOn(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint *puVar1;
@@ -1584,7 +1592,8 @@ void __thiscall AIActorInterface::OnScrCmd_LaserAltOn(AIActorInterface *this,scr
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_LaserAltOff(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_LaserAltOff(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint *puVar1;
@@ -1616,7 +1625,8 @@ void __thiscall AIActorInterface::OnScrCmd_LaserAltOff(AIActorInterface *this,sc
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_AimAssistOn(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_AimAssistOn(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint *puVar1;
@@ -1649,7 +1659,7 @@ void __thiscall AIActorInterface::OnScrCmd_AimAssistOn(AIActorInterface *this,sc
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AimAssistOff(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AimAssistOff(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint *puVar1;
@@ -1682,7 +1692,7 @@ AIActorInterface::OnScrCmd_AimAssistOff(AIActorInterface *this,scrContext_t *par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_InvisibleNotSolid(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_InvisibleNotSolid(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   *(undefined4 *)(this->m_pAI->_padding_ + 0x1a8) = 0;
@@ -1716,7 +1726,7 @@ AIActorInterface::OnScrCmd_InvisibleNotSolid(AIActorInterface *this,scrContext_t
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_VisibleSolid(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_VisibleSolid(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   *(undefined4 *)(this->m_pAI->_padding_ + 0x1a8) = 0x2020011;
@@ -1750,7 +1760,7 @@ AIActorInterface::OnScrCmd_VisibleSolid(AIActorInterface *this,scrContext_t *par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_VisibleNotSolid(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_VisibleNotSolid(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   *(undefined4 *)(this->m_pAI->_padding_ + 0x1a8) = 0;
@@ -1798,7 +1808,7 @@ AIActorInterface::OnScrCmd_VisibleNotSolid(AIActorInterface *this,scrContext_t *
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_InitRiotshieldHealth(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_InitRiotshieldHealth(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   actor_s *paVar1;
@@ -1810,9 +1820,9 @@ AIActorInterface::OnScrCmd_InitRiotshieldHealth(AIActorInterface *this,scrContex
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_98;
-  GScr_Main_GetWeaponParam(param_1,0,&local_50,local_58);
+  GScr_Main_GetWeaponParam(scrContext,0,&local_50,local_58);
   if (local_50.weaponIdx == 0) {
-    Scr_Error(COM_ERR_1558,param_1,"Can\'t find specified weapon");
+    Scr_Error(COM_ERR_1558,scrContext,"Can\'t find specified weapon");
   }
   else {
     bVar2 = BG_IsRiotShield(&local_50,false);
@@ -1882,12 +1892,12 @@ AIActorInterface::OnScrCmd_InitRiotshieldHealth(AIActorInterface *this,scrContex
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_CodeMoveAnimRate(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_CodeMoveAnimRate(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   float fVar1;
   
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   this->m_pAI->movePlaybackRate = fVar1;
   return;
 }
@@ -1915,15 +1925,15 @@ AIActorInterface::OnScrCmd_CodeMoveAnimRate(AIActorInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_SetMoveAnimKnob(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_SetMoveAnimKnob(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  XAnimTree *pXVar1;
-  scr_anim_t sVar2;
+  XAnimTree *tree;
+  scr_anim_t sVar1;
   
-  pXVar1 = (XAnimTree *)(**(code **)(this->_padding_ + 600))();
-  sVar2 = Scr_GetAnim(param_1,0,pXVar1);
-  this->m_pAI->moveAnimKnob = sVar2.field0_0x0._0_2_;
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))();
+  sVar1 = Scr_GetAnim(scrContext,0,tree);
+  this->m_pAI->moveAnimKnob = sVar1.field0_0x0._0_2_;
   return;
 }
 
@@ -1951,7 +1961,7 @@ AIActorInterface::OnScrCmd_SetMoveAnimKnob(AIActorInterface *this,scrContext_t *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_SetLaserFlag(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_SetLaserFlag(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   byte *pbVar1;
@@ -1960,7 +1970,7 @@ AIActorInterface::OnScrCmd_SetLaserFlag(AIActorInterface *this,scrContext_t *par
   scr_string_t sVar4;
   uint uVar5;
   
-  sVar4 = Scr_GetConstLowercaseString(param_1,0);
+  sVar4 = Scr_GetConstLowercaseString(scrContext,0);
   if (sVar4 == scr_const.none) {
     lVar2 = this->m_pAI->_padding_;
     bVar3 = *(byte *)(lVar2 + 0x5b);
@@ -1989,9 +1999,9 @@ AIActorInterface::OnScrCmd_SetLaserFlag(AIActorInterface *this,scrContext_t *par
     return;
   }
   if (sVar4 == scr_const.target) {
-    uVar5 = Scr_GetNumParam(param_1);
+    uVar5 = Scr_GetNumParam(scrContext);
     if (uVar5 < 2) {
-      Scr_Error(COM_ERR_1559,param_1,"Laser flag \'target\' requires a target pos.");
+      Scr_Error(COM_ERR_1559,scrContext,"Laser flag \'target\' requires a target pos.");
     }
     pbVar1 = (byte *)(this->m_pAI->_padding_ + 0x5b);
     *pbVar1 = *pbVar1 & 0xe3;
@@ -1999,10 +2009,10 @@ AIActorInterface::OnScrCmd_SetLaserFlag(AIActorInterface *this,scrContext_t *par
     *pbVar1 = *pbVar1 & 0xaf;
     pbVar1 = (byte *)(this->m_pAI->_padding_ + 0x5b);
     *pbVar1 = *pbVar1 | 0x10;
-    Scr_GetVector(param_1,1,(vec3_t *)(this->m_pAI->_padding_ + 100));
+    Scr_GetVector(scrContext,1,(vec3_t *)(this->m_pAI->_padding_ + 100));
     return;
   }
-  Scr_Error(COM_ERR_1560,param_1,
+  Scr_Error(COM_ERR_1560,scrContext,
             "SetLaserFlag: Invalid parameter. Must be one of: (none,interpolate,lock,target)");
   return;
 }
@@ -2042,64 +2052,65 @@ AIActorInterface::OnScrCmd_SetLaserFlag(AIActorInterface *this,scrContext_t *par
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_AISetAnim(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_AISetAnim(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
   int iVar4;
-  scr_string_t sVar5;
-  scr_string_t sVar6;
-  gentity_s *pgVar7;
-  DObj *pDVar8;
-  Animset *pAVar9;
-  char *pcVar10;
-  float fVar11;
+  scr_string_t stateName;
+  scr_string_t name;
+  gentity_s *ent;
+  DObj *pDVar5;
+  Animset *animset;
+  char *pcVar6;
+  float fVar7;
   int local_res8 [2];
   AnimsetState *local_res18;
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1561,param_1,"AnimScripted entities are not supported int this game mode");
+    Scr_Error(COM_ERR_1561,scrContext,"AnimScripted entities are not supported int this game mode");
   }
-  pgVar7 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-  pDVar8 = Com_GetServerDObjForEnt(pgVar7);
-  if (pDVar8 == (DObj *)0x0) {
-    Scr_ObjectError(COM_ERR_1562,param_1,"No model exists.");
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+  pDVar5 = Com_GetServerDObjForEnt(ent);
+  if (pDVar5 == (DObj *)0x0) {
+    Scr_ObjectError(COM_ERR_1562,scrContext,"No model exists.");
   }
-  fVar11 = 1.0;
-  uVar3 = Scr_GetNumParam(param_1);
+  fVar7 = 1.0;
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 2) {
     if (uVar3 != 3) {
-      Scr_Error(COM_ERR_1563,param_1,"incorrect number of parameters");
+      Scr_Error(COM_ERR_1563,scrContext,"incorrect number of parameters");
     }
-    fVar11 = Scr_GetFloat(param_1,2);
-    if (fVar11 < 0.0) {
-      Scr_ParamError(COM_ERR_1564,param_1,4,"must set nonnegative rate for flagged anims");
+    fVar7 = Scr_GetFloat(scrContext,2);
+    if (fVar7 < 0.0) {
+      Scr_ParamError(COM_ERR_1564,scrContext,4,"must set nonnegative rate for flagged anims");
     }
   }
-  iVar4 = Scr_GetInt(param_1,1);
-  sVar5 = Scr_GetConstString(param_1,0);
-  VVar2 = Scr_GetType(param_1,1);
+  iVar4 = Scr_GetInt(scrContext,1);
+  stateName = Scr_GetConstString(scrContext,0);
+  VVar2 = Scr_GetType(scrContext,1);
   if (VVar2 != VAR_INTEGER) {
-    Scr_ParamError(COM_ERR_1565,param_1,1,"Expecting int");
+    Scr_ParamError(COM_ERR_1565,scrContext,1,"Expecting int");
   }
   local_res18 = (AnimsetState *)0x0;
-  sVar6 = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
-  pAVar9 = Animset_Find(sVar6);
-  BG_Animset_GetStateInfoByName(pAVar9,sVar5,&local_res18,local_res8);
+  name = BG_AnimationState_GetAnimsetName((entityState_t *)this->m_pAI->_padding_);
+  animset = Animset_Find(name);
+  BG_Animset_GetStateInfoByName(animset,stateName,&local_res18,local_res8);
   if (local_res18 == (AnimsetState *)0x0) {
-    Scr_GetString(param_1,0);
-    pcVar10 = va("Unable to find state %s in animset %s");
-    Scr_ParamError(COM_ERR_1566,param_1,0,pcVar10);
+    Scr_GetString(scrContext,0);
+    pcVar6 = ::va("Unable to find state %s in animset %s");
+    Scr_ParamError(COM_ERR_1566,scrContext,0,pcVar6);
   }
   if (iVar4 < 0) {
-    Scr_GetString(param_1,0);
-    pcVar10 = va("invalid entry index %d for animset %s state %s");
-    Scr_ParamError(COM_ERR_1567,param_1,1,pcVar10);
+    Scr_GetString(scrContext,0);
+    pcVar6 = ::va("invalid entry index %d for animset %s state %s");
+    Scr_ParamError(COM_ERR_1567,scrContext,1,pcVar6);
   }
-  (**(code **)(this->_padding_ + 0x448))(this,pAVar9,local_res8[0],iVar4,fVar11);
+  (**(code **)(this->_padding_ + 0x448))(this,animset,local_res8[0],iVar4,fVar7);
   return;
 }
 
@@ -2139,22 +2150,23 @@ void __thiscall AIActorInterface::OnScrCmd_AISetAnim(AIActorInterface *this,scrC
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OnScrCmd_AIClearAnim(AIActorInterface *this,scrContext_t *param_1)
+void __thiscall
+AIActorInterface::OnScrCmd_AIClearAnim(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  XAnimCurveID XVar1;
-  uint uVar2;
-  bool bVar3;
-  VariableType VVar4;
-  scr_string_t sVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  gentity_s *pgVar8;
-  XAnimTree *pXVar9;
-  char *pcVar10;
-  XAnim_s *pXVar11;
-  DObj *pDVar12;
-  float fVar13;
+  XAnimCurveID curveID;
+  uint anim;
+  bool bVar1;
+  VariableType VVar2;
+  scr_string_t animsetName;
+  scr_string_t stateName;
+  int entryIndex;
+  gentity_s *ent;
+  XAnimTree *tree;
+  char *error;
+  XAnim_s *treeanims;
+  DObj *objID;
+  float time;
   XAnimCurveID local_res18 [8];
   XAnimSubTreeID local_res20 [4];
   uint local_58;
@@ -2163,37 +2175,37 @@ void __thiscall AIActorInterface::OnScrCmd_AIClearAnim(AIActorInterface *this,sc
   AnimsetState *local_48 [4];
   
   local_res18[0] = DEFAULT;
-  bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar3) {
-    Scr_Error(COM_ERR_1568,param_1,"AnimScripted entities are not supported in this game mode");
+  bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar1) {
+    Scr_Error(COM_ERR_1568,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  VVar4 = Scr_GetType(param_1,0);
-  if (VVar4 == VAR_STRING) {
-    pgVar8 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-    pXVar9 = GScr_GetEntAnimTree(pgVar8);
-    sVar5 = BG_AnimationState_GetAnimsetName((entityState_t *)pgVar8);
-    sVar6 = Scr_GetConstString(param_1,0);
-    iVar7 = Scr_GetInt(param_1,1);
-    fVar13 = Scr_GetFloat(param_1,2);
+  VVar2 = Scr_GetType(scrContext,0);
+  if (VVar2 == VAR_STRING) {
+    ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+    tree = GScr_GetEntAnimTree(ent);
+    animsetName = BG_AnimationState_GetAnimsetName((entityState_t *)ent);
+    stateName = Scr_GetConstString(scrContext,0);
+    entryIndex = Scr_GetInt(scrContext,1);
+    time = Scr_GetFloat(scrContext,2);
     local_48[0] = (AnimsetState *)0x0;
-    BG_Animset_GetStateInfoByName(sVar5,sVar6,local_48,&local_54);
+    BG_Animset_GetStateInfoByName(animsetName,stateName,local_48,&local_54);
     if (local_48[0] == (AnimsetState *)0x0) {
-      SL_ConvertToString(sVar5);
-      Scr_GetString(param_1,0);
-      pcVar10 = va("Unable to find state %s in animset %s");
-      Scr_Error(COM_ERR_1569,param_1,pcVar10);
+      SL_ConvertToString(animsetName);
+      Scr_GetString(scrContext,0);
+      error = ::va("Unable to find state %s in animset %s");
+      Scr_Error(COM_ERR_1569,scrContext,error);
     }
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar5,local_54,iVar7,&local_58,local_50,local_res20,local_res18);
-    bVar3 = ShouldDumpAnimCommand(param_1,(int)(pgVar8->s).number,3);
-    uVar2 = local_58;
-    if (bVar3) {
-      pXVar11 = XAnimGetSubTreeAnims(pXVar9,local_res20[0]);
-      DumpAnimCommandInternal("ClearAnim",pXVar11,uVar2,-1,0.0,fVar13,1.0);
+              (animsetName,local_54,entryIndex,&local_58,local_50,local_res20,local_res18);
+    bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,3);
+    anim = local_58;
+    if (bVar1) {
+      treeanims = XAnimGetSubTreeAnims(tree,local_res20[0]);
+      DumpAnimCommandInternal("ClearAnim",treeanims,anim,-1,0.0,time,1.0);
     }
-    XVar1 = local_res18[0];
-    pDVar12 = Com_GetServerDObjForEnt(pgVar8);
-    XAnimClearTreeGoalWeights(pXVar9,local_50[0],local_res20[0],local_58,fVar13,1,pDVar12,XVar1);
+    curveID = local_res18[0];
+    objID = Com_GetServerDObjForEnt(ent);
+    XAnimClearTreeGoalWeights(tree,local_50[0],local_res20[0],local_58,time,1,objID,curveID);
   }
   return;
 }
@@ -2221,13 +2233,13 @@ void __thiscall AIActorInterface::OnScrCmd_AIClearAnim(AIActorInterface *this,sc
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimLimited(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimLimited(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   
-  pgVar1 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  SetAnimInternal(param_1,pgVar1,0);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  SetAnimInternal(scrContext,ent,0);
   return;
 }
 
@@ -2254,13 +2266,13 @@ AIActorInterface::OnScrCmd_AISetAnimLimited(AIActorInterface *this,scrContext_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimKnob(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimKnob(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   
-  pgVar1 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  SetAnimKnobInternal(param_1,pgVar1,1);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  SetAnimKnobInternal(scrContext,ent,1);
   return;
 }
 
@@ -2287,13 +2299,13 @@ AIActorInterface::OnScrCmd_AISetAnimKnob(AIActorInterface *this,scrContext_t *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimKnobRestart(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimKnobRestart(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   
-  pgVar1 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  SetAnimKnobInternal(param_1,pgVar1,3);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  SetAnimKnobInternal(scrContext,ent,3);
   return;
 }
 
@@ -2320,13 +2332,13 @@ AIActorInterface::OnScrCmd_AISetAnimKnobRestart(AIActorInterface *this,scrContex
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimKnobLimited(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimKnobLimited(AIActorInterface *this,scrContext_t *scrContext)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   
-  pgVar1 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  SetAnimKnobInternal(param_1,pgVar1,0);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  SetAnimKnobInternal(scrContext,ent,0);
   return;
 }
 
@@ -2356,21 +2368,21 @@ AIActorInterface::OnScrCmd_AISetAnimKnobLimited(AIActorInterface *this,scrContex
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimRate(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimRate(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  uint uVar6;
-  entityState_t *peVar7;
-  XAnimTree *pXVar8;
-  char *pcVar9;
-  scr_anim_t sVar10;
-  XAnim_s *pXVar11;
-  float fVar12;
+  scr_string_t animsetName;
+  scr_string_t stateName;
+  int entryIndex;
+  uint uVar3;
+  entityState_t *es;
+  XAnimTree *tree;
+  char *error;
+  scr_anim_t sVar4;
+  XAnim_s *treeanims;
+  float rate;
   XAnimSubTreeID local_res8 [8];
   uint local_res18 [2];
   uint local_res20 [2];
@@ -2379,41 +2391,42 @@ AIActorInterface::OnScrCmd_AISetAnimRate(AIActorInterface *this,scrContext_t *pa
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1570,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_1570,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  peVar7 = (entityState_t *)(**(code **)(this->_padding_ + 0x70))(this);
-  pXVar8 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  VVar2 = Scr_GetType(param_1,0);
+  es = (entityState_t *)(**(code **)(this->_padding_ + 0x70))(this);
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  VVar2 = Scr_GetType(scrContext,0);
   if (VVar2 == VAR_STRING) {
-    sVar3 = BG_AnimationState_GetAnimsetName(peVar7);
-    sVar4 = Scr_GetConstString(param_1,0);
-    uVar6 = 1;
-    iVar5 = Scr_GetInt(param_1,1);
-    fVar12 = Scr_GetFloat(param_1,2);
+    animsetName = BG_AnimationState_GetAnimsetName(es);
+    stateName = Scr_GetConstString(scrContext,0);
+    uVar3 = 1;
+    entryIndex = Scr_GetInt(scrContext,1);
+    rate = Scr_GetFloat(scrContext,2);
     local_50[0] = (AnimsetState *)0x0;
-    BG_Animset_GetStateInfoByName(sVar3,sVar4,local_50,local_58);
+    BG_Animset_GetStateInfoByName(animsetName,stateName,local_50,local_58);
     if (local_50[0] == (AnimsetState *)0x0) {
-      SL_ConvertToString(sVar3);
-      Scr_GetString(param_1,0);
-      pcVar9 = va("Unable to find state %s in animset %s");
-      Scr_Error(COM_ERR_1571,param_1,pcVar9);
+      SL_ConvertToString(animsetName);
+      Scr_GetString(scrContext,0);
+      error = ::va("Unable to find state %s in animset %s");
+      Scr_Error(COM_ERR_1571,scrContext,error);
     }
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (sVar3,local_58[0],iVar5,local_res18,local_res20,local_res8,(XAnimCurveID *)0x0);
+              (animsetName,local_58[0],entryIndex,local_res18,local_res20,local_res8,
+               (XAnimCurveID *)0x0);
   }
   else {
-    fVar12 = Scr_GetFloat(param_1,1);
-    sVar10 = Scr_GetAnim(param_1,0,pXVar8);
-    local_res18[0] = (uint)sVar10.field0_0x0._s_0 & 0xffff;
-    uVar6 = AIScriptedInterface::FixupExtraAnimParams
-                      (param_1,2,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
+    rate = Scr_GetFloat(scrContext,1);
+    sVar4 = Scr_GetAnim(scrContext,0,tree);
+    local_res18[0] = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+    uVar3 = AIScriptedInterface::FixupExtraAnimParams
+                      (scrContext,2,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
   }
-  XAnimSetAnimRate(pXVar8,local_res20[0],local_res8[0],local_res18[0],fVar12);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)peVar7->number,uVar6 + 2);
-  uVar6 = local_res18[0];
+  XAnimSetAnimRate(tree,local_res20[0],local_res8[0],local_res18[0],rate);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)es->number,uVar3 + 2);
+  uVar3 = local_res18[0];
   if (bVar1) {
-    pXVar11 = XAnimGetSubTreeAnims(pXVar8,local_res8[0]);
-    DumpAnimSetRateCommand("SetAnimRate",pXVar11,uVar6,-1,fVar12);
+    treeanims = XAnimGetSubTreeAnims(tree,local_res8[0]);
+    DumpAnimSetRateCommand("SetAnimRate",treeanims,uVar3,-1,rate);
   }
   return;
 }
@@ -2442,53 +2455,53 @@ AIActorInterface::OnScrCmd_AISetAnimRate(AIActorInterface *this,scrContext_t *pa
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimBlendCurve(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimBlendCurve(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  XAnimCurveID XVar2;
-  uint uVar3;
-  scr_string_t sVar4;
-  short *psVar5;
-  XAnimTree *pXVar6;
-  scr_anim_t sVar7;
-  char *pcVar8;
-  XAnim_s *pXVar9;
+  XAnimCurveID curveID;
+  uint uVar2;
+  scr_string_t curveName;
+  short *psVar3;
+  XAnimTree *tree;
+  scr_anim_t sVar4;
+  char *pcVar5;
+  XAnim_s *treeanims;
   XAnimSubTreeID local_res8 [4];
   uint local_res18 [2];
   uint local_res20 [2];
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1572,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_1572,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  uVar3 = Scr_GetNumParam(param_1);
-  if (1 < uVar3) {
-    uVar3 = Scr_GetNumParam(param_1);
-    if (uVar3 < 5) goto LAB_140dcf7c6;
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (1 < uVar2) {
+    uVar2 = Scr_GetNumParam(scrContext);
+    if (uVar2 < 5) goto LAB_140dcf7c6;
   }
-  Scr_Error(COM_ERR_1573,param_1,"incorrect number of parameters");
+  Scr_Error(COM_ERR_1573,scrContext,"incorrect number of parameters");
 LAB_140dcf7c6:
-  psVar5 = (short *)(**(code **)(this->_padding_ + 0x70))(this);
-  pXVar6 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  sVar7 = Scr_GetAnim(param_1,0,pXVar6);
-  local_res18[0] = (uint)sVar7.field0_0x0._s_0 & 0xffff;
-  uVar3 = AIScriptedInterface::FixupExtraAnimParams
-                    (param_1,2,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  XVar2 = XAnimCurve_GetID(sVar4);
-  if (XVar2 == CURVE_ASSET_END) {
-    SL_ConvertToString(sVar4);
-    pcVar8 = va("AISetAnimBlendCurve: could not find curve \'%s\'\n");
-    Scr_Error(COM_ERR_1574,param_1,pcVar8);
+  psVar3 = (short *)(**(code **)(this->_padding_ + 0x70))(this);
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  sVar4 = Scr_GetAnim(scrContext,0,tree);
+  local_res18[0] = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  uVar2 = AIScriptedInterface::FixupExtraAnimParams
+                    (scrContext,2,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
+  curveName = Scr_GetConstString(scrContext,1);
+  curveID = XAnimCurve_GetID(curveName);
+  if (curveID == CURVE_ASSET_END) {
+    SL_ConvertToString(curveName);
+    pcVar5 = ::va("AISetAnimBlendCurve: could not find curve \'%s\'\n");
+    Scr_Error(COM_ERR_1574,scrContext,pcVar5);
   }
-  XAnimSetAnimCurve(pXVar6,local_res20[0],local_res8[0],local_res18[0],XVar2);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)*psVar5,uVar3 + 2);
+  XAnimSetAnimCurve(tree,local_res20[0],local_res8[0],local_res18[0],curveID);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)*psVar3,uVar2 + 2);
   if (bVar1) {
-    pcVar8 = SL_ConvertToString(sVar4);
-    uVar3 = local_res18[0];
-    pXVar9 = XAnimGetSubTreeAnims(pXVar6,local_res8[0]);
-    DumpAnimSetCurveCommand("SetAnimCurve",pXVar9,uVar3,-1,pcVar8);
+    pcVar5 = SL_ConvertToString(curveName);
+    uVar2 = local_res18[0];
+    treeanims = XAnimGetSubTreeAnims(tree,local_res8[0]);
+    DumpAnimSetCurveCommand("SetAnimCurve",treeanims,uVar2,-1,pcVar5);
   }
   return;
 }
@@ -2517,72 +2530,72 @@ LAB_140dcf7c6:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_AISetAnimTime(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_AISetAnimTime(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  XAnimTree *pXVar5;
-  scr_anim_t sVar6;
-  XAnim_s *pXVar7;
-  ComErrorCode CVar8;
-  char *pcVar9;
-  float fVar10;
-  float fVar11;
+  gentity_s *ent;
+  XAnimTree *tree;
+  scr_anim_t sVar4;
+  XAnim_s *anims;
+  ComErrorCode uniqueErrorCode;
+  char *error;
+  float time;
+  float fVar5;
   XAnimSubTreeID local_res8 [8];
   uint local_res18 [2];
   uint local_res20 [2];
   
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar1) {
-    Scr_Error(COM_ERR_1575,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_1575,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  pgVar4 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
-  fVar11 = 0.0;
-  fVar10 = 0.0;
-  pXVar5 = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
-  uVar2 = Scr_GetNumParam(param_1);
+  ent = (gentity_s *)(**(code **)(this->_padding_ + 0x70))(this);
+  fVar5 = 0.0;
+  time = 0.0;
+  tree = (XAnimTree *)(**(code **)(this->_padding_ + 600))(this);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
     if (2 < uVar2 - 2) {
-      Scr_Error(COM_ERR_1576,param_1,"too many parameters");
+      Scr_Error(COM_ERR_1576,scrContext,"too many parameters");
     }
-    fVar10 = Scr_GetFloat(param_1,1);
-    if (fVar11 <= fVar10) {
-      if (fVar10 <= 1.0) goto LAB_140dcfdc2;
-      fVar10 = 1.0;
-      pcVar9 = "must be < 1";
-      CVar8 = COM_ERR_1578;
+    time = Scr_GetFloat(scrContext,1);
+    if (fVar5 <= time) {
+      if (time <= 1.0) goto LAB_140dcfdc2;
+      time = 1.0;
+      error = "must be < 1";
+      uniqueErrorCode = COM_ERR_1578;
     }
     else {
-      fVar10 = 0.0;
-      pcVar9 = "must be > 0";
-      CVar8 = COM_ERR_1577;
+      time = 0.0;
+      error = "must be > 0";
+      uniqueErrorCode = COM_ERR_1577;
     }
-    Scr_ParamError(CVar8,param_1,1,pcVar9);
+    Scr_ParamError(uniqueErrorCode,scrContext,1,error);
   }
 LAB_140dcfdc2:
-  sVar6 = Scr_GetAnim(param_1,0,pXVar5);
-  local_res18[0] = (uint)sVar6.field0_0x0._s_0 & 0xffff;
+  sVar4 = Scr_GetAnim(scrContext,0,tree);
+  local_res18[0] = (uint)sVar4.field0_0x0._s_0 & 0xffff;
   uVar2 = AIScriptedInterface::FixupExtraAnimParams
-                    (param_1,2,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
-  pXVar7 = XAnimGetSubTreeAnims(pXVar5,local_res8[0]);
-  iVar3 = XAnimIsLeafNode(pXVar7,local_res18[0]);
+                    (scrContext,2,local_res20,local_res8,local_res18,(XAnimCurveID *)0x0);
+  anims = XAnimGetSubTreeAnims(tree,local_res8[0]);
+  iVar3 = XAnimIsLeafNode(anims,local_res18[0]);
   if (iVar3 == 0) {
-    Scr_ParamError(COM_ERR_1579,param_1,0,"not a leaf animation");
+    Scr_ParamError(COM_ERR_1579,scrContext,0,"not a leaf animation");
   }
-  if (fVar10 == 1.0) {
-    bVar1 = XAnimIsLooped(pXVar7,local_res18[0]);
+  if (time == 1.0) {
+    bVar1 = XAnimIsLooped(anims,local_res18[0]);
     if (bVar1) {
-      Scr_ParamError(COM_ERR_1580,param_1,1,"cannot set time 1 on looping animation");
+      Scr_ParamError(COM_ERR_1580,scrContext,1,"cannot set time 1 on looping animation");
     }
   }
-  XAnimSetTime(pXVar5,local_res20[0],local_res8[0],local_res18[0],fVar10);
-  G_FlagAnimForUpdate(pgVar4);
-  bVar1 = ShouldDumpAnimCommand(param_1,(int)(pgVar4->s).number,uVar2 + 2);
+  XAnimSetTime(tree,local_res20[0],local_res8[0],local_res18[0],time);
+  G_FlagAnimForUpdate(ent);
+  bVar1 = ShouldDumpAnimCommand(scrContext,(int)(ent->s).number,uVar2 + 2);
   if (bVar1) {
-    DumpAnimSetTimeCommand("SetAnimTime",pXVar7,local_res18[0],-1,fVar10);
+    DumpAnimSetTimeCommand("SetAnimTime",anims,local_res18[0],-1,time);
   }
   return;
 }
@@ -2610,7 +2623,7 @@ LAB_140dcfdc2:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIActorInterface::OnScrCmd_SetPupilDiameter(AIActorInterface *this,scrContext_t *param_1)
+AIActorInterface::OnScrCmd_SetPupilDiameter(AIActorInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -2618,21 +2631,21 @@ AIActorInterface::OnScrCmd_SetPupilDiameter(AIActorInterface *this,scrContext_t 
   float fVar3;
   undefined4 uVar4;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_5796,param_1,"incorrect number of parameters");
+    Scr_Error(COM_ERR_5796,scrContext,"incorrect number of parameters");
   }
   lVar2 = (**(code **)(this->_padding_ + 0x70))(this);
-  fVar3 = Scr_GetFloat(param_1,0);
+  fVar3 = Scr_GetFloat(scrContext,0);
   uVar4 = 0x40000000;
   if ((fVar3 < 2.0) && (fVar3 != 0.0)) {
-    Scr_ParamError(COM_ERR_5797,param_1,0,"must be >= 2 or equal to 0");
+    Scr_ParamError(COM_ERR_5797,scrContext,0,"must be >= 2 or equal to 0");
     *(undefined4 *)(lVar2 + 0x70) = uVar4;
     return;
   }
   uVar4 = 0x41000000;
   if (8.0 < fVar3) {
-    Scr_ParamError(COM_ERR_5798,param_1,0,"must be <= 8");
+    Scr_ParamError(COM_ERR_5798,scrContext,0,"must be <= 8");
     *(undefined4 *)(lVar2 + 0x70) = uVar4;
     return;
   }

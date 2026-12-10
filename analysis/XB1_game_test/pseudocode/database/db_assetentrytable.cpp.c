@@ -40,7 +40,7 @@ void __thiscall DB_AssetEntryTable::Init(DB_AssetEntryTable *this)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_AssetEntry *param_1)
+void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_AssetEntry *assetEntry)
 
 {
   XAssetHeader *pXVar1;
@@ -48,24 +48,24 @@ void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_Asset
   uint uVar3;
   uint uVar4;
   int iVar5;
-  uint uVar6;
-  char *pcVar7;
-  char *pcVar8;
-  ulonglong uVar9;
+  uint index;
+  char *pcVar6;
+  char *s0;
+  ulonglong uVar7;
   
-  if (param_1->m_nextHash != 0) {
+  if (assetEntry->m_nextHash != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x19
                        ,ASSERT_TYPE_ASSERT,"(assetEntry.GetNextHashIndex() == 0)","%s");
   }
-  if (param_1->m_nextStashed != 0) {
+  if (assetEntry->m_nextStashed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x1a
                        ,ASSERT_TYPE_ASSERT,"(assetEntry.GetNextStashedIndex() == 0)","%s");
   }
-  bVar2 = param_1->m_type;
-  pcVar7 = DB_GetXAssetHeaderName((uint)bVar2,param_1->m_header);
-  uVar4 = GetHash(pcVar7,(uint)bVar2);
+  bVar2 = assetEntry->m_type;
+  pcVar6 = DB_GetXAssetHeaderName((uint)bVar2,assetEntry->m_header);
+  uVar4 = GetHash(pcVar6,(uint)bVar2);
   if (0x5b9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xf3
@@ -75,26 +75,26 @@ void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_Asset
   }
   uVar4 = this->m_hashTable[uVar4];
   while (uVar4 != 0) {
-    uVar9 = (ulonglong)uVar4;
-    if (0x5d9ff < uVar9) {
+    uVar7 = (ulonglong)uVar4;
+    if (0x5d9ff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
     }
-    pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar9 * 0x14);
-    uVar4 = (uint)(byte)(&(this->m_pool).m_pool.field_0x11)[uVar9 * 0x14];
+    pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar7 * 0x14);
+    uVar4 = (uint)(byte)(&(this->m_pool).m_pool.field_0x11)[uVar7 * 0x14];
     if (uVar4 == bVar2) {
-      pcVar8 = DB_GetXAssetHeaderName(uVar4,*pXVar1);
-      iVar5 = I_strcmp(pcVar8,pcVar7);
+      s0 = DB_GetXAssetHeaderName(uVar4,*pXVar1);
+      iVar5 = I_strcmp(s0,pcVar6);
       if (iVar5 == 0) {
-        if (0x70 < param_1->m_type) {
+        if (0x70 < assetEntry->m_type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        DB_GetXAssetHeaderName((uint)param_1->m_type,param_1->m_header);
+        DB_GetXAssetHeaderName((uint)assetEntry->m_type,assetEntry->m_header);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                            0x1c,ASSERT_TYPE_ASSERT,
@@ -104,9 +104,9 @@ void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_Asset
     }
     uVar4 = *(uint *)(pXVar1 + 1);
   }
-  bVar2 = param_1->m_type;
-  pcVar7 = DB_GetXAssetHeaderName((uint)bVar2,param_1->m_header);
-  uVar4 = GetHash(pcVar7,(uint)bVar2);
+  bVar2 = assetEntry->m_type;
+  pcVar6 = DB_GetXAssetHeaderName((uint)bVar2,assetEntry->m_header);
+  uVar4 = GetHash(pcVar6,(uint)bVar2);
   if (0x5b9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x20
@@ -115,32 +115,32 @@ void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_Asset
                        ,"hash doesn\'t index ARRAY_COUNT( m_hashTable )\n\t%i not in [0, %i)");
   }
   uVar3 = this->m_hashTable[uVar4];
-  uVar6 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
-  this->m_hashTable[uVar4] = uVar6;
-  param_1->m_nextHash = uVar3;
-  if (0x5d9ff < uVar6) {
+  index = DB_AssetEntryPool::GetIndex(&this->m_pool,assetEntry);
+  this->m_hashTable[uVar4] = index;
+  assetEntry->m_nextHash = uVar3;
+  if (0x5d9ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  uVar9 = 0x8000000000000000 >> ((byte)uVar6 & 0x3f);
-  if (((this->m_headEntries).m_flags.m_data[uVar6 >> 6] & uVar9) != 0) {
+  uVar7 = 0x8000000000000000 >> ((byte)index & 0x3f);
+  if (((this->m_headEntries).m_flags.m_data[index >> 6] & uVar7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x29
                        ,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( assetEntryIndex ))","%s");
   }
-  DB_AssetEntryFlags::Set(&this->m_headEntries,uVar6);
-  if (0x5d9ff < uVar6) {
+  DB_AssetEntryFlags::Set(&this->m_headEntries,index);
+  if (0x5d9ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  if (((this->m_tableEntries).m_flags.m_data[uVar6 >> 6] & uVar9) != 0) {
+  if (((this->m_tableEntries).m_flags.m_data[index >> 6] & uVar7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x2b
                        ,ASSERT_TYPE_ASSERT,"(!m_tableEntries.Test( assetEntryIndex ))","%s");
   }
-  DB_AssetEntryFlags::Set(&this->m_tableEntries,uVar6);
+  DB_AssetEntryFlags::Set(&this->m_tableEntries,index);
   return;
 }
 
@@ -175,14 +175,14 @@ void __thiscall DB_AssetEntryTable::AddToTable(DB_AssetEntryTable *this,DB_Asset
 
 void __thiscall
 DB_AssetEntryTable::AddToStashTail
-          (DB_AssetEntryTable *this,DB_AssetEntry *param_1,DB_AssetEntry *param_2)
+          (DB_AssetEntryTable *this,DB_AssetEntry *newEntry,DB_AssetEntry *headEntry)
 
 {
   uint uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  uVar2 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_2);
+  uVar2 = DB_AssetEntryPool::GetIndex(&this->m_pool,headEntry);
   if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -204,7 +204,7 @@ DB_AssetEntryTable::AddToStashTail
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x38
                        ,ASSERT_TYPE_ASSERT,"(m_headEntries.Test( headAssetEntryIndex ))","%s");
   }
-  uVar2 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
+  uVar2 = DB_AssetEntryPool::GetIndex(&this->m_pool,newEntry);
   if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -226,7 +226,7 @@ DB_AssetEntryTable::AddToStashTail
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x3e
                        ,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( newAssetEntryIndex ))","%s");
   }
-  uVar1 = param_2->m_nextStashed;
+  uVar1 = headEntry->m_nextStashed;
   while (uVar1 != 0) {
     uVar3 = (ulonglong)uVar1;
     if (0x5d9ff < uVar3) {
@@ -234,20 +234,20 @@ DB_AssetEntryTable::AddToStashTail
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
     }
-    param_2 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar3 * 0x14);
+    headEntry = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar3 * 0x14);
     uVar1 = *(uint *)(&(this->m_pool).m_pool.field_0xc + uVar3 * 0x14);
   }
-  if (param_1->m_nextHash != 0) {
+  if (newEntry->m_nextHash != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x4c
                        ,ASSERT_TYPE_ASSERT,"(newEntry.GetNextHashIndex() == 0)","%s");
   }
-  if (param_1->m_nextStashed != 0) {
+  if (newEntry->m_nextStashed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x4d
                        ,ASSERT_TYPE_ASSERT,"(newEntry.GetNextStashedIndex() == 0)","%s");
   }
-  param_2->m_nextStashed = uVar2;
+  headEntry->m_nextStashed = uVar2;
   DB_AssetEntryFlags::Set(&this->m_tableEntries,uVar2);
   return;
 }
@@ -281,17 +281,17 @@ DB_AssetEntryTable::AddToStashTail
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl DB_GetXAssetHeaderName(int param_1,XAssetHeader param_2)
+char * __cdecl DB_GetXAssetHeaderName(int type,XAssetHeader header)
 
 {
-  if (0x70 < (uint)param_1) {
+  if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[param_1] == '\0') {
-    if (0x70 < (uint)param_1) {
+  if ((&g_assetNameFieldValid)[type] == '\0') {
+    if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -302,10 +302,10 @@ char * __cdecl DB_GetXAssetHeaderName(int param_1,XAssetHeader param_2)
                        ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
                        "%s\n\tDB_GetXAssetHeaderName %s, 0x%p");
   }
-  if (param_2.physicsLibrary != (PhysicsLibrary *)0x0) {
-    return (param_2.physicsLibrary)->name;
+  if (header.physicsLibrary != (PhysicsLibrary *)0x0) {
+    return (header.physicsLibrary)->name;
   }
-  if (0x70 < (uint)param_1) {
+  if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -347,15 +347,15 @@ char * __cdecl DB_GetXAssetHeaderName(int param_1,XAssetHeader param_2)
 
 void __thiscall
 DB_AssetEntryPool::ForEachInBlock<ValidateEntryFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          ValidateEntryFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          ValidateEntryFunctor *functor)
 
 {
   uint uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x4b,
                        ASSERT_TYPE_ASSERT,
@@ -363,9 +363,9 @@ DB_AssetEntryPool::ForEachInBlock<ValidateEntryFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar1 = (int)LZCOUNT(param_2) + param_3;
+      uVar1 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -391,7 +391,7 @@ DB_AssetEntryPool::ForEachInBlock<ValidateEntryFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
+      if (((flags->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x54,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -402,10 +402,10 @@ DB_AssetEntryPool::ForEachInBlock<ValidateEntryFunctor>
                            ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
       ValidateEntryFunctor::operator()
-                (param_4,(DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14));
-      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar3 = uVar2 != param_2;
-      param_2 = param_2 ^ uVar2;
+                (functor,(DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14));
+      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar3 = uVar2 != blockData;
+      blockData = blockData ^ uVar2;
     } while (bVar3);
   }
   return;
@@ -414,36 +414,36 @@ DB_AssetEntryPool::ForEachInBlock<ValidateEntryFunctor>
 
 // 140C01F00  Set  (database/db_assetentryflags.h:78)
 
-void __thiscall DB_AssetEntryFlags::Set(DB_AssetEntryFlags *this,uint param_1)
+void __thiscall DB_AssetEntryFlags::Set(DB_AssetEntryFlags *this,uint index)
 
 {
   ulong64 *puVar1;
   
-  if (0x5d9ff < param_1) {
+  if (0x5d9ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  puVar1 = (this->m_flags).m_data + (param_1 >> 6);
-  *puVar1 = *puVar1 | 0x8000000000000000U >> ((byte)param_1 & 0x3f);
+  puVar1 = (this->m_flags).m_data + (index >> 6);
+  *puVar1 = *puVar1 | 0x8000000000000000U >> ((byte)index & 0x3f);
   return;
 }
 
 
 // 140C01E60  Reset  (database/db_assetentryflags.h:84)
 
-void __thiscall DB_AssetEntryFlags::Reset(DB_AssetEntryFlags *this,uint param_1)
+void __thiscall DB_AssetEntryFlags::Reset(DB_AssetEntryFlags *this,uint index)
 
 {
   ulong64 *puVar1;
   
-  if (0x5d9ff < param_1) {
+  if (0x5d9ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xd1,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  puVar1 = (this->m_flags).m_data + (param_1 >> 6);
-  *puVar1 = *puVar1 & ~(0x8000000000000000U >> ((byte)param_1 & 0x3f));
+  puVar1 = (this->m_flags).m_data + (index >> 6);
+  *puVar1 = *puVar1 & ~(0x8000000000000000U >> ((byte)index & 0x3f));
   return;
 }
 
@@ -478,7 +478,7 @@ void __thiscall DB_AssetEntryFlags::Reset(DB_AssetEntryFlags *this,uint param_1)
 
 void __thiscall
 DB_AssetEntryTable::AddToStashHead
-          (DB_AssetEntryTable *this,DB_AssetEntry *param_1,DB_AssetEntry *param_2)
+          (DB_AssetEntryTable *this,DB_AssetEntry *newEntry,DB_AssetEntry *headEntry)
 
 {
   DB_AssetEntryFlags *this_00;
@@ -486,7 +486,7 @@ DB_AssetEntryTable::AddToStashHead
   ulonglong uVar2;
   
   this_00 = &this->m_tableEntries;
-  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_2);
+  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,headEntry);
   if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -508,7 +508,7 @@ DB_AssetEntryTable::AddToStashHead
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x5a
                        ,ASSERT_TYPE_ASSERT,"(m_headEntries.Test( headAssetEntryIndex ))","%s");
   }
-  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
+  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,newEntry);
   if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -530,18 +530,18 @@ DB_AssetEntryTable::AddToStashHead
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x60
                        ,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( newAssetEntryIndex ))","%s");
   }
-  if (param_1->m_nextHash != 0) {
+  if (newEntry->m_nextHash != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x62
                        ,ASSERT_TYPE_ASSERT,"(newEntry.GetNextHashIndex() == 0)","%s");
   }
-  if (param_1->m_nextStashed != 0) {
+  if (newEntry->m_nextStashed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",99,
                        ASSERT_TYPE_ASSERT,"(newEntry.GetNextStashedIndex() == 0)","%s");
   }
-  param_1->m_nextStashed = param_2->m_nextStashed;
-  param_2->m_nextStashed = uVar1;
+  newEntry->m_nextStashed = headEntry->m_nextStashed;
+  headEntry->m_nextStashed = uVar1;
   DB_AssetEntryFlags::Set(this_00,uVar1);
   return;
 }
@@ -549,19 +549,19 @@ DB_AssetEntryTable::AddToStashHead
 
 // 140BFFCF0  DB_IsAssetNameValid  (database/db_assetnamefix.h:96)
 
-bool __cdecl DB_IsAssetNameValid(char *param_1)
+bool __cdecl DB_IsAssetNameValid(char *name)
 
 {
   char *pcVar1;
   char cVar2;
   char cVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnamefix.h",100,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  cVar2 = *param_1;
+  cVar2 = *name;
   if ((cVar2 != '\0') && (' ' < cVar2)) {
     do {
       cVar3 = cVar2;
@@ -575,8 +575,8 @@ bool __cdecl DB_IsAssetNameValid(char *param_1)
       if (cVar3 == '|') {
         return false;
       }
-      pcVar1 = param_1 + 1;
-      param_1 = param_1 + 1;
+      pcVar1 = name + 1;
+      name = name + 1;
       cVar2 = *pcVar1;
     } while (*pcVar1 != '\0');
     if (' ' < cVar3) {
@@ -591,7 +591,7 @@ bool __cdecl DB_IsAssetNameValid(char *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_AssetEntryTable::GetHash(char *param_1,XAssetType param_2)
+uint __cdecl DB_AssetEntryTable::GetHash(char *name,XAssetType type)
 
 {
   char *pcVar1;
@@ -599,14 +599,14 @@ uint __cdecl DB_AssetEntryTable::GetHash(char *param_1,XAssetType param_2)
   char cVar3;
   char *pcVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.h",0x69,
                        ASSERT_TYPE_ASSERT,"(pos)","%s");
   }
-  pcVar4 = param_1;
-  cVar2 = *param_1;
-  if (' ' < *param_1) {
+  pcVar4 = name;
+  cVar2 = *name;
+  if (' ' < *name) {
     do {
       cVar3 = cVar2;
       if (((byte)(cVar3 + 0xbfU) < 0x1a) ||
@@ -618,20 +618,20 @@ uint __cdecl DB_AssetEntryTable::GetHash(char *param_1,XAssetType param_2)
       cVar2 = *pcVar1;
     } while (*pcVar1 != '\0');
     if (' ' < cVar3) {
-      if (ASSET_TYPE_EDGE_LIST < param_2) {
+      if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.h",
                            0x6b,ASSERT_TYPE_ASSERT,
                            "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                            "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
       }
-      cVar2 = *param_1;
+      cVar2 = *name;
       while (cVar2 != '\0') {
-        param_1 = param_1 + 1;
-        param_2 = param_2 * 0x1f + (int)cVar2;
-        cVar2 = *param_1;
+        name = name + 1;
+        type = type * 0x1f + (int)cVar2;
+        cVar2 = *name;
       }
-      return param_2 % 0x5ba00;
+      return type % 0x5ba00;
     }
   }
 LAB_140c00e4b:
@@ -671,7 +671,7 @@ LAB_140c00e4b:
 
 void __thiscall
 DB_AssetEntryTable::MakeFirstStashedEntry
-          (DB_AssetEntryTable *this,DB_AssetEntry *param_1,DB_AssetEntry *param_2)
+          (DB_AssetEntryTable *this,DB_AssetEntry *stashedEntry,DB_AssetEntry *headEntry)
 
 {
   uint uVar1;
@@ -679,7 +679,7 @@ DB_AssetEntryTable::MakeFirstStashedEntry
   uint uVar3;
   ulonglong uVar4;
   
-  uVar3 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_2);
+  uVar3 = DB_AssetEntryPool::GetIndex(&this->m_pool,headEntry);
   if (0x5d9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -701,7 +701,7 @@ DB_AssetEntryTable::MakeFirstStashedEntry
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x71
                        ,ASSERT_TYPE_ASSERT,"(m_headEntries.Test( headAssetEntryIndex ))","%s");
   }
-  uVar3 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
+  uVar3 = DB_AssetEntryPool::GetIndex(&this->m_pool,stashedEntry);
   if (0x5d9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -719,7 +719,7 @@ DB_AssetEntryTable::MakeFirstStashedEntry
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
   if (((this->m_headEntries).m_flags.m_data[uVar3 >> 6] & uVar4) == 0) {
-    uVar1 = param_2->m_nextStashed;
+    uVar1 = headEntry->m_nextStashed;
     uVar2 = uVar1;
     if (uVar1 != uVar3) {
       do {
@@ -736,9 +736,9 @@ DB_AssetEntryTable::MakeFirstStashedEntry
         }
         uVar2 = *(uint *)(&(this->m_pool).m_pool.field_0xc + uVar4 * 0x14);
       } while (uVar2 != uVar3);
-      *(uint *)(&(this->m_pool).m_pool.field_0xc + uVar4 * 0x14) = param_1->m_nextStashed;
-      param_1->m_nextStashed = uVar1;
-      param_2->m_nextStashed = uVar3;
+      *(uint *)(&(this->m_pool).m_pool.field_0xc + uVar4 * 0x14) = stashedEntry->m_nextStashed;
+      stashedEntry->m_nextStashed = uVar1;
+      headEntry->m_nextStashed = uVar3;
     }
     return;
   }
@@ -777,20 +777,21 @@ DB_AssetEntryTable::MakeFirstStashedEntry
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __thiscall DB_AssetEntryTable::RemoveFromTable(DB_AssetEntryTable *this,DB_AssetEntry *param_1)
+void __thiscall
+DB_AssetEntryTable::RemoveFromTable(DB_AssetEntryTable *this,DB_AssetEntry *assetEntry)
 
 {
   DB_AssetEntry *pDVar1;
   byte bVar2;
   uint uVar3;
   uint uVar4;
-  char *pcVar5;
-  DB_AssetEntry *pDVar6;
-  ulonglong uVar7;
+  char *name;
+  DB_AssetEntry *pDVar5;
+  ulonglong uVar6;
   
-  bVar2 = param_1->m_type;
-  pcVar5 = DB_GetXAssetHeaderName((uint)bVar2,param_1->m_header);
-  uVar3 = GetHash(pcVar5,(uint)bVar2);
+  bVar2 = assetEntry->m_type;
+  name = DB_GetXAssetHeaderName((uint)bVar2,assetEntry->m_header);
+  uVar3 = GetHash(name,(uint)bVar2);
   if (0x5b9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xa5
@@ -798,19 +799,19 @@ void __thiscall DB_AssetEntryTable::RemoveFromTable(DB_AssetEntryTable *this,DB_
                        "(unsigned)( hash ) < (unsigned)( ( sizeof( *array_counter( m_hashTable ) ) + 0 ) )"
                        ,"hash doesn\'t index ARRAY_COUNT( m_hashTable )\n\t%i not in [0, %i)");
   }
-  if (param_1->m_nextStashed != 0) {
+  if (assetEntry->m_nextStashed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xa7
                        ,ASSERT_TYPE_ASSERT,"(assetEntry.GetNextStashedIndex() == 0)","%s");
   }
-  uVar4 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
+  uVar4 = DB_AssetEntryPool::GetIndex(&this->m_pool,assetEntry);
   if (0x5d9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  uVar7 = 0x8000000000000000 >> ((byte)uVar4 & 0x3f);
-  if (((this->m_headEntries).m_flags.m_data[uVar4 >> 6] & uVar7) == 0) {
+  uVar6 = 0x8000000000000000 >> ((byte)uVar4 & 0x3f);
+  if (((this->m_headEntries).m_flags.m_data[uVar4 >> 6] & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xab
                        ,ASSERT_TYPE_ASSERT,"(m_headEntries.Test( assetEntryIndex ))","%s");
@@ -821,23 +822,23 @@ void __thiscall DB_AssetEntryTable::RemoveFromTable(DB_AssetEntryTable *this,DB_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  if (((this->m_tableEntries).m_flags.m_data[uVar4 >> 6] & uVar7) == 0) {
+  if (((this->m_tableEntries).m_flags.m_data[uVar4 >> 6] & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xad
                        ,ASSERT_TYPE_ASSERT,"(m_tableEntries.Test( assetEntryIndex ))","%s");
   }
   DB_AssetEntryFlags::Reset(&this->m_tableEntries,uVar4);
-  pDVar6 = DB_AssetEntryPool::GetEntry(&this->m_pool,this->m_hashTable[uVar3]);
-  uVar4 = pDVar6->m_nextHash;
-  if (pDVar6 == param_1) {
+  pDVar5 = DB_AssetEntryPool::GetEntry(&this->m_pool,this->m_hashTable[uVar3]);
+  uVar4 = pDVar5->m_nextHash;
+  if (pDVar5 == assetEntry) {
     this->m_hashTable[uVar3] = uVar4;
-    param_1->m_nextHash = 0;
+    assetEntry->m_nextHash = 0;
   }
   else {
     while( true ) {
       if (uVar4 == 0) {
-        if (param_1->m_type < 0x71) {
-          DB_GetXAssetHeaderName((uint)param_1->m_type,param_1->m_header);
+        if (assetEntry->m_type < 0x71) {
+          DB_GetXAssetHeaderName((uint)assetEntry->m_type,assetEntry->m_header);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp"
                              ,0xd3,ASSERT_TYPE_ASSERT,"","Unable to find %s(%s)");
@@ -853,12 +854,12 @@ void __thiscall DB_AssetEntryTable::RemoveFromTable(DB_AssetEntryTable *this,DB_
                            ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
       pDVar1 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + (ulonglong)uVar4 * 0x14);
-      if (pDVar1 == param_1) break;
+      if (pDVar1 == assetEntry) break;
       uVar4 = pDVar1->m_nextHash;
-      pDVar6 = pDVar1;
+      pDVar5 = pDVar1;
     }
-    pDVar6->m_nextHash = param_1->m_nextHash;
-    param_1->m_nextHash = 0;
+    pDVar5->m_nextHash = assetEntry->m_nextHash;
+    assetEntry->m_nextHash = 0;
   }
   return;
 }
@@ -892,18 +893,18 @@ void __thiscall DB_AssetEntryTable::RemoveFromTable(DB_AssetEntryTable *this,DB_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-uint __thiscall DB_AssetEntryPool::GetIndex(DB_AssetEntryPool *this,DB_AssetEntry *param_1)
+uint __thiscall DB_AssetEntryPool::GetIndex(DB_AssetEntryPool *this,DB_AssetEntry *assetEntry)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  if ((param_1 < this) || (&(this->m_pool).field_0x750800 <= param_1)) {
+  if ((assetEntry < this) || (&(this->m_pool).field_0x750800 <= assetEntry)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                        ,0x85,ASSERT_TYPE_ASSERT,"( contains_item( item ) )","%s");
   }
-  uVar1 = ((longlong)param_1 - (longlong)this) / 0x14;
+  uVar1 = ((longlong)assetEntry - (longlong)this) / 0x14;
   uVar2 = uVar1 & 0xffffffff;
   if (0xffffffff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -953,15 +954,15 @@ uint __thiscall DB_AssetEntryPool::GetIndex(DB_AssetEntryPool *this,DB_AssetEntr
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-DB_AssetEntry * __thiscall DB_AssetEntryPool::GetEntry(DB_AssetEntryPool *this,uint param_1)
+DB_AssetEntry * __thiscall DB_AssetEntryPool::GetEntry(DB_AssetEntryPool *this,uint index)
 
 {
-  if (0x5d9ff < (ulonglong)param_1) {
+  if (0x5d9ff < (ulonglong)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
   }
-  return (DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)param_1 * 0x14);
+  return (DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)index * 0x14);
 }
 
 
@@ -995,61 +996,61 @@ DB_AssetEntry * __thiscall DB_AssetEntryPool::GetEntry(DB_AssetEntryPool *this,u
 
 void __thiscall
 DB_AssetEntryTable::RemoveStashedAsset
-          (DB_AssetEntryTable *this,DB_AssetEntry *param_1,DB_AssetEntry *param_2)
+          (DB_AssetEntryTable *this,DB_AssetEntry *removeEntry,DB_AssetEntry *prevEntry)
 
 {
+  uint index;
   uint uVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  ulonglong uVar2;
   
-  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
-  if (0x5d9ff < uVar1) {
+  index = DB_AssetEntryPool::GetIndex(&this->m_pool,removeEntry);
+  if (0x5d9ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  uVar3 = 0x8000000000000000 >> ((byte)uVar1 & 0x3f);
-  if (((this->m_tableEntries).m_flags.m_data[uVar1 >> 6] & uVar3) == 0) {
+  uVar2 = 0x8000000000000000 >> ((byte)index & 0x3f);
+  if (((this->m_tableEntries).m_flags.m_data[index >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xdb
                        ,ASSERT_TYPE_ASSERT,"(m_tableEntries.Test( removeAssetEntryIndex ))","%s");
   }
+  if (0x5d9ff < index) {
+                    /* WARNING: Subroutine does not return */
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
+                       ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
+  }
+  if (((this->m_headEntries).m_flags.m_data[index >> 6] & uVar2) != 0) {
+                    /* WARNING: Subroutine does not return */
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xdc
+                       ,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( removeAssetEntryIndex ))","%s");
+  }
+  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,prevEntry);
   if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                        ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
   }
-  if (((this->m_headEntries).m_flags.m_data[uVar1 >> 6] & uVar3) != 0) {
-                    /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xdc
-                       ,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( removeAssetEntryIndex ))","%s");
-  }
-  uVar2 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_2);
-  if (0x5d9ff < uVar2) {
-                    /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
-                       ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
-  }
-  if (((this->m_tableEntries).m_flags.m_data[uVar2 >> 6] &
-      0x8000000000000000U >> ((byte)uVar2 & 0x3f)) == 0) {
+  if (((this->m_tableEntries).m_flags.m_data[uVar1 >> 6] &
+      0x8000000000000000U >> ((byte)uVar1 & 0x3f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xe0
                        ,ASSERT_TYPE_ASSERT,"(m_tableEntries.Test( prevAssetEntryIndex ))","%s");
   }
-  if (param_1->m_nextHash != 0) {
+  if (removeEntry->m_nextHash != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xe3
                        ,ASSERT_TYPE_ASSERT,"(removeEntry.GetNextHashIndex() == 0)","%s");
   }
-  if (param_2->m_nextStashed != uVar1) {
+  if (prevEntry->m_nextStashed != index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xe4
                        ,ASSERT_TYPE_ASSERT,
                        "(prevEntry.GetNextStashedIndex() == removeAssetEntryIndex)","%s");
   }
-  param_2->m_nextStashed = param_1->m_nextStashed;
-  param_1->m_nextStashed = 0;
-  DB_AssetEntryFlags::Reset(&this->m_tableEntries,uVar1);
+  prevEntry->m_nextStashed = removeEntry->m_nextStashed;
+  removeEntry->m_nextStashed = 0;
+  DB_AssetEntryFlags::Reset(&this->m_tableEntries,index);
   return;
 }
 
@@ -1084,17 +1085,17 @@ DB_AssetEntryTable::RemoveStashedAsset
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_AssetEntry * __thiscall
-DB_AssetEntryTable::FindAsset(DB_AssetEntryTable *this,char *param_1,XAssetType param_2)
+DB_AssetEntryTable::FindAsset(DB_AssetEntryTable *this,char *name,XAssetType type)
 
 {
   XAssetHeader *pXVar1;
   uint uVar2;
   int iVar3;
-  char *pcVar4;
-  XAssetType XVar5;
-  ulonglong uVar6;
+  char *s0;
+  XAssetType type_00;
+  ulonglong uVar4;
   
-  uVar2 = GetHash(param_1,param_2);
+  uVar2 = GetHash(name,type);
   if (0x5b9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0xf3
@@ -1107,13 +1108,13 @@ DB_AssetEntryTable::FindAsset(DB_AssetEntryTable *this,char *param_1,XAssetType 
     if (uVar2 == 0) {
       return (DB_AssetEntry *)0x0;
     }
-    uVar6 = (ulonglong)uVar2;
-    if (0x5d9ff < uVar6) break;
-    pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar6 * 0x14);
-    XVar5 = (XAssetType)(byte)(&(this->m_pool).m_pool.field_0x11)[uVar6 * 0x14];
-    if (XVar5 == param_2) {
-      pcVar4 = DB_GetXAssetHeaderName(XVar5,*pXVar1);
-      iVar3 = I_strcmp(pcVar4,param_1);
+    uVar4 = (ulonglong)uVar2;
+    if (0x5d9ff < uVar4) break;
+    pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar4 * 0x14);
+    type_00 = (XAssetType)(byte)(&(this->m_pool).m_pool.field_0x11)[uVar4 * 0x14];
+    if (type_00 == type) {
+      s0 = DB_GetXAssetHeaderName(type_00,*pXVar1);
+      iVar3 = I_strcmp(s0,name);
       if (iVar3 == 0) {
         return (DB_AssetEntry *)pXVar1;
       }
@@ -1158,18 +1159,18 @@ DB_AssetEntryTable::FindAsset(DB_AssetEntryTable *this,char *param_1,XAssetType 
 
 DB_AssetEntry * __thiscall
 DB_AssetEntryTable::FindAssetByZone
-          (DB_AssetEntryTable *this,char *param_1,XAssetType param_2,int param_3)
+          (DB_AssetEntryTable *this,char *name,XAssetType type,int zoneIndex)
 
 {
   XAssetHeader *pXVar1;
   DB_AssetEntry *pDVar2;
   uint uVar3;
   int iVar4;
-  char *pcVar5;
-  XAssetType XVar6;
-  ulonglong uVar7;
+  char *s0;
+  XAssetType type_00;
+  ulonglong uVar5;
   
-  uVar3 = GetHash(param_1,param_2);
+  uVar3 = GetHash(name,type);
   if (0x5b9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
@@ -1182,15 +1183,15 @@ DB_AssetEntryTable::FindAssetByZone
     if (uVar3 == 0) {
       return (DB_AssetEntry *)0x0;
     }
-    uVar7 = (ulonglong)uVar3;
-    if (0x5d9ff < uVar7) break;
-    pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar7 * 0x14);
-    XVar6 = (XAssetType)(byte)(&(this->m_pool).m_pool.field_0x11)[uVar7 * 0x14];
-    if (XVar6 == param_2) {
-      pcVar5 = DB_GetXAssetHeaderName(XVar6,*pXVar1);
-      iVar4 = I_strcmp(pcVar5,param_1);
+    uVar5 = (ulonglong)uVar3;
+    if (0x5d9ff < uVar5) break;
+    pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar5 * 0x14);
+    type_00 = (XAssetType)(byte)(&(this->m_pool).m_pool.field_0x11)[uVar5 * 0x14];
+    if (type_00 == type) {
+      s0 = DB_GetXAssetHeaderName(type_00,*pXVar1);
+      iVar4 = I_strcmp(s0,name);
       if (iVar4 == 0) {
-        if ((*(ushort *)((longlong)pXVar1 + 0x12) & 0x7ff) == param_3) {
+        if ((*(ushort *)((longlong)pXVar1 + 0x12) & 0x7ff) == zoneIndex) {
           return (DB_AssetEntry *)pXVar1;
         }
         uVar3 = *(uint *)((longlong)pXVar1 + 0xc);
@@ -1198,10 +1199,11 @@ DB_AssetEntryTable::FindAssetByZone
           if (uVar3 == 0) {
             return (DB_AssetEntry *)0x0;
           }
-          uVar7 = (ulonglong)uVar3;
-          if (0x5d9ff < uVar7) break;
-          pDVar2 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar7 * 0x14);
-          if ((*(ushort *)(&(this->m_pool).m_pool.field_0x12 + uVar7 * 0x14) & 0x7ff) == param_3) {
+          uVar5 = (ulonglong)uVar3;
+          if (0x5d9ff < uVar5) break;
+          pDVar2 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar5 * 0x14);
+          if ((*(ushort *)(&(this->m_pool).m_pool.field_0x12 + uVar5 * 0x14) & 0x7ff) == zoneIndex)
+          {
             return pDVar2;
           }
           uVar3 = pDVar2->m_nextStashed;
@@ -1249,8 +1251,7 @@ DB_AssetEntryTable::FindAssetByZone
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_AssetEntry * __thiscall
-DB_AssetEntryTable::FindAssetByHeader
-          (DB_AssetEntryTable *this,XAssetHeader param_1,XAssetType param_2)
+DB_AssetEntryTable::FindAssetByHeader(DB_AssetEntryTable *this,XAssetHeader header,XAssetType type)
 
 {
   XAssetHeader *pXVar1;
@@ -1263,13 +1264,13 @@ DB_AssetEntryTable::FindAssetByHeader
   ulonglong uVar8;
   longlong lVar9;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                        0x139,ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  pcVar5 = DB_GetXAssetHeaderName(param_2,param_1);
-  uVar4 = GetHash(pcVar5,param_2);
+  pcVar5 = DB_GetXAssetHeaderName(type,header);
+  uVar4 = GetHash(pcVar5,type);
   if (0x5b9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
@@ -1290,7 +1291,7 @@ DB_AssetEntryTable::FindAssetByHeader
     }
     pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar8 * 0x14);
     if (*(PhysicsLibrary **)(&(this->m_pool).m_pool.field_0x0 + uVar8 * 0x14) ==
-        param_1.physicsLibrary) break;
+        header.physicsLibrary) break;
     uVar4 = *(uint *)((longlong)pXVar1 + 0xc);
     while (uVar4 != 0) {
       uVar8 = (ulonglong)uVar4;
@@ -1301,7 +1302,7 @@ DB_AssetEntryTable::FindAssetByHeader
       }
       pXVar2 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar8 * 0x14);
       if (*(PhysicsLibrary **)(&(this->m_pool).m_pool.field_0x0 + uVar8 * 0x14) ==
-          param_1.physicsLibrary) {
+          header.physicsLibrary) {
         pcVar6 = DB_GetXAssetHeaderName((uint)*(byte *)((longlong)pXVar2 + 0x11),*pXVar2);
         if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1400,7 +1401,7 @@ DB_AssetEntryTable::FindAssetByHeader
 
 DB_AssetEntry * __thiscall
 DB_AssetEntryTable::FindHeadAssetByHeader
-          (DB_AssetEntryTable *this,XAssetHeader param_1,XAssetType param_2)
+          (DB_AssetEntryTable *this,XAssetHeader header,XAssetType type)
 
 {
   XAssetHeader *pXVar1;
@@ -1412,13 +1413,13 @@ DB_AssetEntryTable::FindHeadAssetByHeader
   longlong lVar7;
   longlong lVar8;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                        0x168,ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  pcVar4 = DB_GetXAssetHeaderName(param_2,param_1);
-  uVar3 = GetHash(pcVar4,param_2);
+  pcVar4 = DB_GetXAssetHeaderName(type,header);
+  uVar3 = GetHash(pcVar4,type);
   if (0x5b9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
@@ -1439,7 +1440,7 @@ DB_AssetEntryTable::FindHeadAssetByHeader
     }
     pXVar1 = (XAssetHeader *)(&(this->m_pool).m_pool.field_0x0 + uVar6 * 0x14);
     if (*(PhysicsLibrary **)(&(this->m_pool).m_pool.field_0x0 + uVar6 * 0x14) ==
-        param_1.physicsLibrary) break;
+        header.physicsLibrary) break;
     uVar3 = *(uint *)(pXVar1 + 1);
   }
   pcVar5 = DB_GetXAssetHeaderName((uint)*(byte *)((longlong)pXVar1 + 0x11),*pXVar1);
@@ -1537,7 +1538,8 @@ uint __thiscall DB_AssetEntryTable::GetNumCollisions(DB_AssetEntryTable *this)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __thiscall ValidateEntryFunctor::operator()(ValidateEntryFunctor *this,DB_AssetEntry *param_1)
+void __thiscall
+ValidateEntryFunctor::operator()(ValidateEntryFunctor *this,DB_AssetEntry *findEntry)
 
 {
   XAssetHeader *pXVar1;
@@ -1546,11 +1548,11 @@ void __thiscall ValidateEntryFunctor::operator()(ValidateEntryFunctor *this,DB_A
   uint uVar4;
   int iVar5;
   char *pcVar6;
-  char *pcVar7;
+  char *s0;
   
-  DB_ValidateTableEntry(param_1);
-  bVar3 = param_1->m_type;
-  pcVar6 = DB_GetXAssetHeaderName((uint)bVar3,param_1->m_header);
+  DB_ValidateTableEntry(findEntry);
+  bVar3 = findEntry->m_type;
+  pcVar6 = DB_GetXAssetHeaderName((uint)bVar3,findEntry->m_header);
   uVar4 = DB_AssetEntryTable::GetHash(pcVar6,(uint)bVar3);
   if (0x5b9ff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1567,14 +1569,14 @@ void __thiscall ValidateEntryFunctor::operator()(ValidateEntryFunctor *this,DB_A
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
     }
-    bVar3 = param_1->m_type;
+    bVar3 = findEntry->m_type;
     pXVar1 = (XAssetHeader *)(&(this->m_pool->m_pool).field_0x0 + (ulonglong)uVar4 * 0x14);
-    pcVar6 = DB_GetXAssetHeaderName((uint)bVar3,param_1->m_header);
+    pcVar6 = DB_GetXAssetHeaderName((uint)bVar3,findEntry->m_header);
     if ((uint)*(byte *)((longlong)pXVar1 + 0x11) == (uint)bVar3) {
-      pcVar7 = DB_GetXAssetHeaderName((uint)*(byte *)((longlong)pXVar1 + 0x11),*pXVar1);
-      iVar5 = I_strcmp(pcVar7,pcVar6);
+      s0 = DB_GetXAssetHeaderName((uint)*(byte *)((longlong)pXVar1 + 0x11),*pXVar1);
+      iVar5 = I_strcmp(s0,pcVar6);
       if (iVar5 == 0) {
-        if (pXVar1 == &param_1->m_header) {
+        if (pXVar1 == &findEntry->m_header) {
           return;
         }
         uVar4 = *(uint *)((longlong)pXVar1 + 0xc);
@@ -1585,20 +1587,20 @@ void __thiscall ValidateEntryFunctor::operator()(ValidateEntryFunctor *this,DB_A
                                ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
           }
           pDVar2 = (DB_AssetEntry *)(&(this->m_pool->m_pool).field_0x0 + (ulonglong)uVar4 * 0x14);
-          if (pDVar2 == param_1) {
+          if (pDVar2 == findEntry) {
             return;
           }
           uVar4 = pDVar2->m_nextStashed;
         }
 LAB_140bfec12:
-        if (0x70 < param_1->m_type) {
+        if (0x70 < findEntry->m_type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        DB_GetXAssetHeaderName((uint)param_1->m_type,param_1->m_header);
+        DB_GetXAssetHeaderName((uint)findEntry->m_type,findEntry->m_header);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                            0x1d8,ASSERT_TYPE_ASSERT,"","Unable to find %s(%s) in table!");
@@ -1641,128 +1643,128 @@ LAB_140bfec12:
 void __thiscall DB_AssetEntryTable::Validate(DB_AssetEntryTable *this)
 
 {
-  DB_AssetEntry *pDVar1;
-  DB_AssetEntry *pDVar2;
+  DB_AssetEntry *assetEntry;
+  DB_AssetEntry *assetEntry_00;
+  ulonglong uVar1;
+  uint uVar2;
   ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  ulonglong uVar4;
+  DB_AssetEntryFlags *pDVar5;
   ulonglong uVar6;
-  DB_AssetEntryFlags *pDVar7;
-  ulonglong uVar8;
-  uint *puVar9;
+  uint *puVar7;
   longlong local_res10;
   ValidateEntryFunctor local_48;
   
-  puVar9 = this->m_hashTable;
+  puVar7 = this->m_hashTable;
   local_res10 = 0x5ba00;
   do {
-    uVar4 = *puVar9;
-    while (uVar4 != 0) {
-      uVar3 = (ulonglong)uVar4;
-      if (0x5d9ff < uVar3) {
+    uVar2 = *puVar7;
+    while (uVar2 != 0) {
+      uVar1 = (ulonglong)uVar2;
+      if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
-      pDVar1 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar3 * 0x14);
-      if (0x5d9ff < uVar3) {
+      assetEntry = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar1 * 0x14);
+      if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((this->m_headEntries).m_flags.m_data[uVar4 >> 6] &
-          0x8000000000000000U >> ((byte)uVar4 & 0x3f)) == 0) {
+      if (((this->m_headEntries).m_flags.m_data[uVar2 >> 6] &
+          0x8000000000000000U >> ((byte)uVar2 & 0x3f)) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                            0x1e7,ASSERT_TYPE_ASSERT,"(m_headEntries.Test( assetEntryIndex ))","%s");
       }
-      ValidateEntry(this,pDVar1);
-      uVar4 = pDVar1->m_nextStashed;
-      while (uVar4 != 0) {
-        uVar3 = (ulonglong)uVar4;
-        if (0x5d9ff < uVar3) {
+      ValidateEntry(this,assetEntry);
+      uVar2 = assetEntry->m_nextStashed;
+      while (uVar2 != 0) {
+        uVar1 = (ulonglong)uVar2;
+        if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
         }
-        pDVar2 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar3 * 0x14);
-        if (0x5d9ff < uVar3) {
+        assetEntry_00 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar1 * 0x14);
+        if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",
                              0xee,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
         }
-        if (((this->m_headEntries).m_flags.m_data[uVar4 >> 6] &
-            0x8000000000000000U >> ((byte)uVar4 & 0x3f)) != 0) {
+        if (((this->m_headEntries).m_flags.m_data[uVar2 >> 6] &
+            0x8000000000000000U >> ((byte)uVar2 & 0x3f)) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp"
                              ,0x216,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( assetEntryIndex ))",
                              "%s");
         }
-        ValidateEntry(this,pDVar2);
-        uVar4 = pDVar2->m_nextStashed;
+        ValidateEntry(this,assetEntry_00);
+        uVar2 = assetEntry_00->m_nextStashed;
       }
-      uVar4 = pDVar1->m_nextHash;
+      uVar2 = assetEntry->m_nextHash;
     }
-    puVar9 = puVar9 + 1;
+    puVar7 = puVar7 + 1;
     local_res10 = local_res10 + -1;
   } while (local_res10 != 0);
-  uVar5 = 0;
+  uVar3 = 0;
   local_48.m_hashTable = &this->m_hashTable;
-  pDVar7 = &this->m_tableEntries;
-  uVar3 = uVar5;
-  uVar8 = uVar5;
+  pDVar5 = &this->m_tableEntries;
+  uVar1 = uVar3;
+  uVar6 = uVar3;
   local_48.m_pool = &this->m_pool;
   do {
     DB_AssetEntryPool::ForEachInBlock<ValidateEntryFunctor>
-              (&this->m_pool,&this->m_tableEntries,(pDVar7->m_flags).m_data[0],(uint)uVar8,&local_48
+              (&this->m_pool,&this->m_tableEntries,(pDVar5->m_flags).m_data[0],(uint)uVar6,&local_48
               );
-    uVar8 = (ulonglong)((uint)uVar8 + 0x40);
-    uVar4 = (int)uVar3 + 1;
-    uVar3 = (ulonglong)uVar4;
-    pDVar7 = (DB_AssetEntryFlags *)((pDVar7->m_flags).m_data + 1);
-    uVar6 = uVar5;
-  } while (uVar4 < 0x1768);
+    uVar6 = (ulonglong)((uint)uVar6 + 0x40);
+    uVar2 = (int)uVar1 + 1;
+    uVar1 = (ulonglong)uVar2;
+    pDVar5 = (DB_AssetEntryFlags *)((pDVar5->m_flags).m_data + 1);
+    uVar4 = uVar3;
+  } while (uVar2 < 0x1768);
   do {
-    if (0x5d9ff < uVar5) {
+    if (0x5d9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                          ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
     }
-    uVar3 = uVar5 >> 6;
-    uVar8 = 0x8000000000000000 >> ((byte)uVar5 & 0x3f);
-    if (((this->m_headEntries).m_flags.m_data[uVar3] & uVar8) != 0) {
-      if (0x5d9ff < (uint)uVar6) {
+    uVar1 = uVar3 >> 6;
+    uVar6 = 0x8000000000000000 >> ((byte)uVar3 & 0x3f);
+    if (((this->m_headEntries).m_flags.m_data[uVar1] & uVar6) != 0) {
+      if (0x5d9ff < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((this->m_tableEntries).m_flags.m_data[uVar3] & uVar8) == 0) {
+      if (((this->m_tableEntries).m_flags.m_data[uVar1] & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                            0x1fa,ASSERT_TYPE_ASSERT,"(m_tableEntries.Test( i ))","%s");
       }
     }
-    if (0x5d9ff < uVar5) {
+    if (0x5d9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                          ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
     }
-    if (((this->m_tableEntries).m_flags.m_data[uVar3] & uVar8) == 0) {
-      if (0x5d9ff < uVar5) {
+    if (((this->m_tableEntries).m_flags.m_data[uVar1] & uVar6) == 0) {
+      if (0x5d9ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((this->m_headEntries).m_flags.m_data[uVar3] & uVar8) != 0) {
+      if (((this->m_headEntries).m_flags.m_data[uVar1] & uVar6) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                            0x1ff,ASSERT_TYPE_ASSERT,"(!m_headEntries.Test( i ))","%s");
       }
     }
-    uVar4 = (uint)uVar6 + 1;
-    uVar5 = uVar5 + 1;
-    uVar6 = (ulonglong)uVar4;
-    if (0x5d9ff < uVar4) {
+    uVar2 = (uint)uVar4 + 1;
+    uVar3 = uVar3 + 1;
+    uVar4 = (ulonglong)uVar2;
+    if (0x5d9ff < uVar2) {
       return;
     }
   } while( true );
@@ -1797,12 +1799,13 @@ void __thiscall DB_AssetEntryTable::Validate(DB_AssetEntryTable *this)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __thiscall DB_AssetEntryTable::ValidateEntry(DB_AssetEntryTable *this,DB_AssetEntry *param_1)
+void __thiscall
+DB_AssetEntryTable::ValidateEntry(DB_AssetEntryTable *this,DB_AssetEntry *assetEntry)
 
 {
   uint uVar1;
   
-  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,param_1);
+  uVar1 = DB_AssetEntryPool::GetIndex(&this->m_pool,assetEntry);
   if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
@@ -1846,34 +1849,35 @@ void __thiscall DB_AssetEntryTable::ValidateEntry(DB_AssetEntryTable *this,DB_As
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __thiscall DB_AssetEntryTable::ValidateStash(DB_AssetEntryTable *this,DB_AssetEntry *param_1)
+void __thiscall
+DB_AssetEntryTable::ValidateStash(DB_AssetEntryTable *this,DB_AssetEntry *assetEntry)
 
 {
-  DB_AssetEntry *pDVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  DB_AssetEntry *assetEntry_00;
+  uint uVar1;
+  ulonglong uVar2;
   
-  uVar2 = param_1->m_nextStashed;
+  uVar1 = assetEntry->m_nextStashed;
   while( true ) {
-    if (uVar2 == 0) {
+    if (uVar1 == 0) {
       return;
     }
-    uVar3 = (ulonglong)uVar2;
-    if (0x5d9ff < uVar3) {
+    uVar2 = (ulonglong)uVar1;
+    if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x160,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
     }
-    pDVar1 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar3 * 0x14);
-    if (0x5d9ff < uVar3) {
+    assetEntry_00 = (DB_AssetEntry *)(&(this->m_pool).m_pool.field_0x0 + uVar2 * 0x14);
+    if (0x5d9ff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                          ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
     }
-    if (((this->m_headEntries).m_flags.m_data[uVar2 >> 6] &
-        0x8000000000000000U >> ((byte)uVar2 & 0x3f)) != 0) break;
-    ValidateEntry(this,pDVar1);
-    uVar2 = pDVar1->m_nextStashed;
+    if (((this->m_headEntries).m_flags.m_data[uVar1 >> 6] &
+        0x8000000000000000U >> ((byte)uVar1 & 0x3f)) != 0) break;
+    ValidateEntry(this,assetEntry_00);
+    uVar1 = assetEntry_00->m_nextStashed;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",0x216,
@@ -1909,21 +1913,21 @@ void __thiscall DB_AssetEntryTable::ValidateStash(DB_AssetEntryTable *this,DB_As
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ValidateTableEntry(DB_AssetEntry *param_1)
+void __cdecl DB_ValidateTableEntry(DB_AssetEntry *assetEntry)
 
 {
   bool bVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *name;
+  uint uVar2;
   
-  pcVar2 = DB_GetXAssetHeaderName((uint)param_1->m_type,param_1->m_header);
-  if (pcVar2 == (char *)0x0) {
-    uVar3 = param_1->m_zoneIndex;
-    bVar1 = DB_Zones_IsValidZoneIndex(uVar3);
+  name = DB_GetXAssetHeaderName((uint)assetEntry->m_type,assetEntry->m_header);
+  if (name == (char *)0x0) {
+    uVar2 = assetEntry->m_zoneIndex;
+    bVar1 = DB_Zones_IsValidZoneIndex(uVar2);
     if (bVar1) {
-      DB_Zones_GetZoneNameFromIndex(uVar3);
+      DB_Zones_GetZoneNameFromIndex(uVar2);
     }
-    if (param_1->m_type < 0x71) {
+    if (assetEntry->m_type < 0x71) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                          0x22c,ASSERT_TYPE_ASSERT,"",
@@ -1934,20 +1938,20 @@ void __cdecl DB_ValidateTableEntry(DB_AssetEntry *param_1)
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DB_IsAssetNameValid(pcVar2);
+  bVar1 = DB_IsAssetNameValid(name);
   if (bVar1) {
     return;
   }
-  uVar3 = param_1->m_zoneIndex;
-  bVar1 = DB_Zones_IsValidZoneIndex(uVar3);
+  uVar2 = assetEntry->m_zoneIndex;
+  bVar1 = DB_Zones_IsValidZoneIndex(uVar2);
   if (bVar1) {
-    DB_Zones_GetZoneNameFromIndex(uVar3);
+    DB_Zones_GetZoneNameFromIndex(uVar2);
   }
-  SL_IsString(pcVar2);
-  Mem_Paged_IsInVirtualGrab(pcVar2);
-  DB_IsInDBMemory(pcVar2);
-  XB3XMem_IsInAuxMem(pcVar2);
-  if (param_1->m_type < 0x71) {
+  SL_IsString(name);
+  Mem_Paged_IsInVirtualGrab(name);
+  DB_IsInDBMemory(name);
+  XB3XMem_IsInAuxMem(name);
+  if (assetEntry->m_type < 0x71) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrytable.cpp",
                        0x244,ASSERT_TYPE_ASSERT,"",

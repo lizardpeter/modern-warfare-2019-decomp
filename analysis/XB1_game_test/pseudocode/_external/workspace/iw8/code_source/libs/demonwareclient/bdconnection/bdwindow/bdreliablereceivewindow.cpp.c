@@ -66,7 +66,7 @@ void __thiscall bdReliableReceiveWindow::~bdReliableReceiveWindow(bdReliableRece
 // 143A8A180  add  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablereceivewindow.cpp:30)
 
 bool __thiscall
-bdReliableReceiveWindow::add(bdReliableReceiveWindow *this,bdReference<bdDataChunk> param_1)
+bdReliableReceiveWindow::add(bdReliableReceiveWindow *this,bdReference<bdDataChunk> chunk)
 
 {
   int *piVar1;
@@ -85,16 +85,16 @@ bdReliableReceiveWindow::add(bdReliableReceiveWindow *this,bdReference<bdDataChu
   bdDataChunk *local_res10;
   bdSequenceNumber local_res18 [2];
   bdSequenceNumber local_res20 [2];
-  char *pcVar11;
+  char *format;
   
   bVar10 = true;
-  local_res10 = param_1.m_ptr;
-  bdHandleAssert((param_1.m_ptr)->_padding_ != 0,"chunk.notNull()",
+  local_res10 = chunk.m_ptr;
+  bdHandleAssert((chunk.m_ptr)->_padding_ != 0,"chunk.notNull()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdwindow\\bdreliablereceivewindow.cpp"
                  ,"bdReliableReceiveWindow::add",0x22,"bdReliableReceiveWindow::add, null chunk.");
-  uVar4 = bdDataChunk::getSequenceNumber((bdDataChunk *)(param_1.m_ptr)->_padding_);
+  uVar4 = bdDataChunk::getSequenceNumber((bdDataChunk *)(chunk.m_ptr)->_padding_);
   bdSequenceNumber::bdSequenceNumber(local_res8,&this->m_newest,(uint)uVar4,0x10);
-  iVar6 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x20))();
+  iVar6 = (**(code **)(*(longlong *)(chunk.m_ptr)->_padding_ + 0x20))();
   bVar3 = bdSequenceNumber::operator<(local_res8,&this->m_newest);
   if ((bVar3) || ((longlong)iVar6 + this->m_recvWindowUsedCredit <= this->m_recvWindowCredit)) {
     bdSequenceNumber::bdSequenceNumber(local_res18,0x80);
@@ -102,7 +102,7 @@ bdReliableReceiveWindow::add(bdReliableReceiveWindow *this,bdReference<bdDataChu
     bVar3 = bdSequenceNumber::operator>
                       (local_res8,(bdSequenceNumber *)CONCAT44(extraout_var,bVar7.m_seqNum));
     if (bVar3) {
-      pcVar11 = "Window overflow (a) - info only";
+      format = "Window overflow (a) - info only";
       uVar8 = 0x30;
       goto LAB_143a8a247;
     }
@@ -111,17 +111,17 @@ bdReliableReceiveWindow::add(bdReliableReceiveWindow *this,bdReference<bdDataChu
     uVar8 = bdSequenceNumber::getValue(local_res8);
     this_00 = this->m_frame[uVar8 & 0x7f].m_ptr;
     if (this_00 == (bdDataChunk *)0x0) {
-      uVar9 = (**(code **)(((bdDataChunk *)(param_1.m_ptr)->_padding_)->_padding_ + 0x20))();
+      uVar9 = (**(code **)(((bdDataChunk *)(chunk.m_ptr)->_padding_)->_padding_ + 0x20))();
       this->m_recvWindowUsedCredit = this->m_recvWindowUsedCredit + (ulonglong)uVar9;
       bdReference<bdDataChunk>::operator=
-                (this->m_frame + (uVar8 & 0x7f),(bdReference<bdDataChunk> *)param_1.m_ptr);
+                (this->m_frame + (uVar8 & 0x7f),(bdReference<bdDataChunk> *)chunk.m_ptr);
       bVar3 = bdSequenceNumber::operator>(local_res8,&this->m_newest);
       if (bVar3) {
         (this->m_newest).m_seqNum = local_res8[0].m_seqNum;
       }
       goto LAB_143a8a384;
     }
-    uVar4 = bdDataChunk::getSequenceNumber((bdDataChunk *)(param_1.m_ptr)->_padding_);
+    uVar4 = bdDataChunk::getSequenceNumber((bdDataChunk *)(chunk.m_ptr)->_padding_);
     uVar5 = bdDataChunk::getSequenceNumber(this_00);
     if (uVar5 == uVar4) goto LAB_143a8a384;
     bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/windows",
@@ -129,28 +129,28 @@ bdReliableReceiveWindow::add(bdReliableReceiveWindow *this,bdReference<bdDataChu
                  ,"bdReliableReceiveWindow::add",0x44,"Window overflow (b) - error");
   }
   else {
-    pcVar11 = "Not enough recv window credit.";
+    format = "Not enough recv window credit.";
     uVar8 = 0x4b;
 LAB_143a8a247:
     bdLogMessage(BD_LOG_INFO,"info/","bdConnection/windows",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdwindow\\bdreliablereceivewindow.cpp"
-                 ,"bdReliableReceiveWindow::add",uVar8,pcVar11);
+                 ,"bdReliableReceiveWindow::add",uVar8,format);
   }
   bVar10 = false;
 LAB_143a8a384:
   calculateAck(this);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar6 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar6 == 1) {
-      puVar2 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar2 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar2 != (undefined8 *)0x0) {
         (**(code **)*puVar2)(puVar2,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return bVar10;
@@ -160,7 +160,7 @@ LAB_143a8a384:
 // 143A8A980  getDataToSend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablereceivewindow.cpp:87)
 
 void __thiscall
-bdReliableReceiveWindow::getDataToSend(bdReliableReceiveWindow *this,bdPacket *param_1)
+bdReliableReceiveWindow::getDataToSend(bdReliableReceiveWindow *this,bdPacket *packet)
 
 {
   longlong *plVar1;
@@ -174,7 +174,7 @@ bdReliableReceiveWindow::getDataToSend(bdReliableReceiveWindow *this,bdPacket *p
     LOCK();
     *(int *)&local_res8[0]->_padding_ = (int)local_res8[0]->_padding_ + 1;
     UNLOCK();
-    bVar4 = bdPacket::addChunk(param_1,(bdChunk *)local_res8);
+    bVar4 = bdPacket::addChunk(packet,(bdChunk *)local_res8);
     if (bVar4) {
       pbVar2 = (this->m_sack).m_ptr;
       if (pbVar2 != (bdSAckChunk *)0x0) {
@@ -205,48 +205,48 @@ bdReliableReceiveWindow::getNextToRead(bdReliableReceiveWindow *this)
 
 {
   longlong *plVar1;
-  bdReference<bdDataChunk> *pbVar2;
-  bdDataChunk *pbVar3;
+  bdReference<bdDataChunk> *other;
+  bdDataChunk *pbVar2;
   bdSAckChunk *this_00;
-  bool bVar4;
-  ushort uVar5;
-  int iVar6;
-  uint uVar7;
+  bool bVar3;
+  ushort uVar4;
+  int iVar5;
+  uint uVar6;
   bdDataChunk *in_RDX;
-  longlong lVar8;
+  longlong lVar7;
   bdSequenceNumber local_res8 [4];
   bdSequenceNumber local_res18 [2];
   bdSequenceNumber local_res20 [2];
   
   in_RDX->_padding_ = 0;
-  iVar6 = bdSequenceNumber::getValue(&this->m_lastDispatched);
+  iVar5 = bdSequenceNumber::getValue(&this->m_lastDispatched);
   bdSequenceNumber::bdSequenceNumber(local_res20,1);
   bdSequenceNumber::operator+(&this->m_lastDispatched,local_res18);
-  pbVar2 = this->m_frame + (iVar6 + 1U & 0x7f);
-  if (pbVar2->m_ptr != (bdDataChunk *)0x0) {
-    uVar5 = bdDataChunk::getSequenceNumber(pbVar2->m_ptr);
-    bdSequenceNumber::bdSequenceNumber(local_res8,&this->m_lastDispatched,(uint)uVar5,0x10);
-    bVar4 = bdSequenceNumber::operator==(local_res18,local_res8);
-    if (bVar4) {
-      bdReference<bdDataChunk>::operator=((bdReference<bdDataChunk> *)in_RDX,pbVar2);
-      if (pbVar2->m_ptr != (bdDataChunk *)0x0) {
+  other = this->m_frame + (iVar5 + 1U & 0x7f);
+  if (other->m_ptr != (bdDataChunk *)0x0) {
+    uVar4 = bdDataChunk::getSequenceNumber(other->m_ptr);
+    bdSequenceNumber::bdSequenceNumber(local_res8,&this->m_lastDispatched,(uint)uVar4,0x10);
+    bVar3 = bdSequenceNumber::operator==(local_res18,local_res8);
+    if (bVar3) {
+      bdReference<bdDataChunk>::operator=((bdReference<bdDataChunk> *)in_RDX,other);
+      if (other->m_ptr != (bdDataChunk *)0x0) {
         LOCK();
-        plVar1 = &pbVar2->m_ptr->_padding_;
-        lVar8 = *plVar1;
+        plVar1 = &other->m_ptr->_padding_;
+        lVar7 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar8 == 1) && (pbVar3 = pbVar2->m_ptr, pbVar3 != (bdDataChunk *)0x0)) {
-          (**(code **)pbVar3->_padding_)(pbVar3,1);
+        if (((int)lVar7 == 1) && (pbVar2 = other->m_ptr, pbVar2 != (bdDataChunk *)0x0)) {
+          (**(code **)pbVar2->_padding_)(pbVar2,1);
         }
       }
-      pbVar2->m_ptr = (bdDataChunk *)0x0;
+      other->m_ptr = (bdDataChunk *)0x0;
       (this->m_lastDispatched).m_seqNum = local_res8[0].m_seqNum;
-      uVar7 = (**(code **)(*(longlong *)in_RDX->_padding_ + 0x20))();
-      lVar8 = this->m_recvWindowUsedCredit - (ulonglong)uVar7;
-      this->m_recvWindowUsedCredit = lVar8;
+      uVar6 = (**(code **)(*(longlong *)in_RDX->_padding_ + 0x20))();
+      lVar7 = this->m_recvWindowUsedCredit - (ulonglong)uVar6;
+      this->m_recvWindowUsedCredit = lVar7;
       this_00 = (this->m_sack).m_ptr;
       if (this_00 != (bdSAckChunk *)0x0) {
-        bdSAckChunk::setWindowCredit(this_00,this->m_recvWindowCredit - lVar8);
+        bdSAckChunk::setWindowCredit(this_00,this->m_recvWindowCredit - lVar7);
         return (bdReference<bdDataChunk>)in_RDX;
       }
       bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/windows",

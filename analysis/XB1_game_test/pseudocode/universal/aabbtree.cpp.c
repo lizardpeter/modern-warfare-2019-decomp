@@ -2,18 +2,18 @@
 
 // 1417E8D80  Bounds_Min  (universal/bounds_inline.h:28)
 
-float __cdecl Bounds_Min(Bounds *param_1,uint param_2)
+float __cdecl Bounds_Min(Bounds *bounds,uint axis)
 
 {
-  if (2 < param_2) {
+  if (2 < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (param_1->midPoint).v[(int)param_2] -
-         *(float *)((longlong)&param_1->halfSize + (longlong)(int)param_2 * 4);
+  return (bounds->midPoint).v[(int)axis] -
+         *(float *)((longlong)&bounds->halfSize + (longlong)(int)axis * 4);
 }
 
 
@@ -35,7 +35,8 @@ float __cdecl Bounds_Min(Bounds *param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *param_4,float *param_5)
+int __cdecl
+PickAabbSplitPlane(Bounds *bounds,int *remap,int count,int *chosenAxis,float *chosenDist)
 
 {
   undefined1 auVar1 [16];
@@ -100,7 +101,7 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
   local_68 = in_ZMM8._0_16_;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1d8;
   auVar23 = ZEXT464(0xff7fffff);
-  lVar17 = (longlong)param_3;
+  lVar17 = (longlong)count;
   uVar3 = 0;
   uStack_f0 = 0xff7fffff00000000;
   local_e8 = 0xff7fffff;
@@ -114,7 +115,7 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
     auVar30 = ZEXT464(0);
     uVar7 = uVar3;
     do {
-      iVar9 = param_2[uVar7];
+      iVar9 = remap[uVar7];
       uVar7 = uVar7 + 1;
       auVar36._4_8_ = local_c8._4_8_;
       auVar36._0_4_ = auVar30._0_4_;
@@ -125,15 +126,15 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
       auVar27 = vinsertps_avx(auVar36,auVar32._0_16_,0x10);
       local_c8 = vinsertps_avx(auVar27,auVar34._0_16_,0x20);
       auVar33._4_8_ = local_d8._4_8_;
-      auVar33._0_4_ = param_1[iVar9].midPoint.v[0];
+      auVar33._0_4_ = bounds[iVar9].midPoint.v[0];
       auVar33._12_4_ = 0;
-      auVar27 = vinsertps_avx(auVar33,ZEXT416((uint)param_1[iVar9].midPoint.v[1]),0x10);
-      local_d8 = vinsertps_avx(auVar27,ZEXT416((uint)param_1[iVar9].midPoint.v[2]),0x20);
+      auVar27 = vinsertps_avx(auVar33,ZEXT416((uint)bounds[iVar9].midPoint.v[1]),0x10);
+      local_d8 = vinsertps_avx(auVar27,ZEXT416((uint)bounds[iVar9].midPoint.v[2]),0x20);
       auVar31._4_8_ = local_108._4_8_;
-      auVar31._0_4_ = param_1[iVar9].halfSize.v[0];
+      auVar31._0_4_ = bounds[iVar9].halfSize.v[0];
       auVar31._12_4_ = 0;
-      auVar27 = vinsertps_avx(auVar31,ZEXT416((uint)param_1[iVar9].halfSize.v[1]),0x10);
-      local_108 = vinsertps_avx(auVar27,ZEXT416((uint)param_1[iVar9].halfSize.v[2]),0x20);
+      auVar27 = vinsertps_avx(auVar31,ZEXT416((uint)bounds[iVar9].halfSize.v[1]),0x10);
+      local_108 = vinsertps_avx(auVar27,ZEXT416((uint)bounds[iVar9].halfSize.v[2]),0x20);
       auVar27 = vinsertps_avx(auVar26,auVar23._0_16_,0x10);
       local_118 = vinsertps_avx(auVar27,auVar25._0_16_,0x20);
       auVar27 = vsubps_avx(local_d8,local_108);
@@ -210,7 +211,7 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
       local_178 = 0;
       local_118._0_8_ = lVar17;
       uVar7 = uVar3;
-      piVar13 = param_2;
+      piVar13 = remap;
       uVar10 = uVar3;
       do {
         if (2 < local_170) {
@@ -221,7 +222,7 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
         iVar9 = *piVar13;
-        if (fVar40 == param_1[*piVar13].halfSize.v[local_108._0_8_]) {
+        if (fVar40 == bounds[*piVar13].halfSize.v[local_108._0_8_]) {
           if (2 < local_170) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -231,7 +232,7 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
           }
           local_184 = (int)uVar7 + 1;
           *(float *)(local_178 + (longlong)sortedCoplanar) =
-               param_1[iVar9].midPoint.v[local_108._0_8_];
+               bounds[iVar9].midPoint.v[local_108._0_8_];
           local_178 = local_178 + 4;
         }
         else {
@@ -243,8 +244,8 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
           *(float *)((longlong)sortedMins + uVar10) =
-               param_1[iVar9].midPoint.v[local_108._0_8_] -
-               param_1[iVar9].halfSize.v[local_108._0_8_];
+               bounds[iVar9].midPoint.v[local_108._0_8_] - bounds[iVar9].halfSize.v[local_108._0_8_]
+          ;
           if (2 < local_170) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -252,8 +253,8 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar35 = param_1[*piVar13].midPoint.v[local_108._0_8_] +
-                   param_1[*piVar13].halfSize.v[local_108._0_8_];
+          fVar35 = bounds[*piVar13].midPoint.v[local_108._0_8_] +
+                   bounds[*piVar13].halfSize.v[local_108._0_8_];
           *(float *)((longlong)sortedMaxs + uVar10) = fVar35;
           if (fVar35 <= *(float *)((longlong)sortedMins + uVar10)) {
                     /* WARNING: Subroutine does not return */
@@ -316,7 +317,7 @@ int __cdecl PickAabbSplitPlane(Bounds *param_1,int *param_2,int param_3,int *par
     uVar15 = uVar3;
     uVar18 = uVar3;
     uVar20 = uVar3;
-    iVar9 = param_3;
+    iVar9 = count;
     if (auVar21._0_4_ < auVar25._0_4_) break;
 LAB_1417ea056:
     local_108._0_8_ = local_108._0_8_ + 1;
@@ -433,7 +434,7 @@ LAB_1417e9e05:
     auVar26 = vminss_avx(ZEXT416((uint)sortedCoplanar[local_178]),auVar21._0_16_);
     auVar21 = ZEXT1664(auVar26);
   }
-  if (local_180 + uVar12 + iVar9 + local_184 != param_3) {
+  if (local_180 + uVar12 + iVar9 + local_184 != count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\aabbtree.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,
@@ -463,7 +464,7 @@ LAB_1417e9e05:
   fVar37 = auVar21._0_4_;
   if ((1 < (int)local_184) && (1 < iVar9)) {
     uVar8 = (int)(local_184 - iVar9) >> 0x1f;
-    iVar6 = (((*(int *)(local_c8 + local_108._0_8_ * 4) + uVar12 * -4) - local_180) + param_3) -
+    iVar6 = (((*(int *)(local_c8 + local_108._0_8_ * 4) + uVar12 * -4) - local_180) + count) -
             ((local_184 - iVar9 ^ uVar8) - uVar8);
     if ((local_180 == 0) && ((uVar12 == 0 && ((int)uVar4 == 0)))) {
       auVar24._4_8_ = SUB128(ZEXT812(0),4);
@@ -473,13 +474,13 @@ LAB_1417e9e05:
       iVar6 = iVar6 + (int)auVar26._0_4_;
     }
     if (local_168 < iVar6) {
-      *param_4 = local_170;
+      *chosenAxis = local_170;
       local_168 = iVar6;
       if (((local_180 == 0) && (uVar12 == 0)) && ((int)uVar4 == 0)) {
-        *param_5 = (fVar35 + fVar37) * fVar38;
+        *chosenDist = (fVar35 + fVar37) * fVar38;
       }
       else {
-        *param_5 = fVar35;
+        *chosenDist = fVar35;
       }
     }
   }
@@ -495,35 +496,35 @@ LAB_1417e9e05:
 
 // 1417E8CB0  Bounds_Max  (universal/bounds_inline.h:34)
 
-float __cdecl Bounds_Max(Bounds *param_1,uint param_2)
+float __cdecl Bounds_Max(Bounds *bounds,uint axis)
 
 {
-  if (2 < param_2) {
+  if (2 < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return *(float *)((longlong)&param_1->halfSize + (longlong)(int)param_2 * 4) +
-         (param_1->midPoint).v[(int)param_2];
+  return *(float *)((longlong)&bounds->halfSize + (longlong)(int)axis * 4) +
+         (bounds->midPoint).v[(int)axis];
 }
 
 
 // 1417E9500  GoesBeforeSplit  (universal/aabbtree.cpp:204)
 
-int __cdecl GoesBeforeSplit(Bounds *param_1,int param_2,float param_3)
+int __cdecl GoesBeforeSplit(Bounds *bounds,int splitAxis,float splitDist)
 
 {
   float *pfVar1;
   float fVar2;
   
-  fVar2 = Bounds_Max(param_1,param_2);
-  if (fVar2 < param_3) {
+  fVar2 = Bounds_Max(bounds,splitAxis);
+  if (fVar2 < splitDist) {
     return 1;
   }
-  if ((fVar2 == param_3) &&
-     (pfVar1 = vec3_t::operator[]((vec3_t *)&(param_1->halfSize)._s_1,param_2), *pfVar1 != 0.0)) {
+  if ((fVar2 == splitDist) &&
+     (pfVar1 = vec3_t::operator[]((vec3_t *)&(bounds->halfSize)._s_1,splitAxis), *pfVar1 != 0.0)) {
     return 1;
   }
   return 0;
@@ -537,19 +538,20 @@ int __cdecl GoesBeforeSplit(Bounds *param_1,int param_2,float param_3)
 /* WARNING: Type propagation algorithm not settling */
 
 int __cdecl
-SplitAabbTree(int param_1,GenericAabbTreeOptions *param_2,int *param_3,int *param_4,int *param_5)
+SplitAabbTree(int count,GenericAabbTreeOptions *options,int *remap,int *midStart,int *lastStart)
 
 {
-  Bounds *pBVar1;
-  longlong lVar2;
-  int iVar3;
-  float *pfVar4;
-  float fVar5;
+  Bounds *bounds;
+  longlong lVar1;
+  int iVar2;
+  float *pfVar3;
+  float fVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  float fVar10;
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
@@ -573,24 +575,23 @@ SplitAabbTree(int param_1,GenericAabbTreeOptions *param_2,int *param_3,int *para
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar35 [64];
+  undefined1 auVar34 [64];
+  undefined8 uVar35;
   undefined8 uVar36;
-  undefined8 uVar37;
+  undefined8 uVar38;
+  undefined1 auVar37 [64];
   undefined8 uVar39;
-  undefined1 auVar38 [64];
-  undefined8 uVar40;
-  undefined1 auVar41 [64];
-  undefined8 uVar42;
-  undefined8 uVar44;
-  undefined1 auVar43 [64];
-  float fVar45;
+  undefined1 auVar40 [64];
+  undefined8 uVar41;
+  undefined8 uVar43;
+  undefined1 auVar42 [64];
+  float fVar44;
+  undefined1 auVar45 [64];
   undefined1 auVar46 [64];
-  undefined1 auVar47 [64];
-  float fVar48;
+  float fVar47;
+  undefined1 auVar48 [64];
   undefined1 auVar49 [64];
-  undefined1 auVar50 [64];
   undefined1 auStackY_318 [32];
   float local_2d0;
   float local_2cc;
@@ -634,52 +635,52 @@ SplitAabbTree(int param_1,GenericAabbTreeOptions *param_2,int *param_3,int *para
   undefined1 local_48 [16];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_318;
-  pBVar1 = param_2->bounds;
-  local_200 = param_5;
-  local_2c8 = (float)param_1;
-  local_2a8 = param_2;
-  local_208 = (float *)param_4;
-  iVar3 = PickAabbSplitPlane(pBVar1,param_3,param_1,(int *)local_288,&local_2cc);
-  if (iVar3 == 0) {
+  bounds = options->bounds;
+  local_200 = lastStart;
+  local_2c8 = (float)count;
+  local_2a8 = options;
+  local_208 = (float *)midStart;
+  iVar2 = PickAabbSplitPlane(bounds,remap,count,(int *)local_288,&local_2cc);
+  if (iVar2 == 0) {
     return 0;
   }
-  local_2d0 = (float)(param_1 - 1);
-  lVar6 = 0;
+  local_2d0 = (float)(count - 1);
+  lVar5 = 0;
   local_48 = in_ZMM6._0_16_;
-  fVar5 = 0.0;
-  lVar7 = (longlong)(int)local_2d0;
+  fVar4 = 0.0;
+  lVar6 = (longlong)(int)local_2d0;
   local_118 = 0;
   uStack_110 = 0xff7fffff00000000;
   uStack_108 = 0xff7fffffff7fffff;
   uStack_100 = 0;
-  auVar43 = ZEXT464(0xff7fffff);
-  auVar49 = ZEXT464(0xff7fffff);
+  auVar42 = ZEXT464(0xff7fffff);
+  auVar48 = ZEXT464(0xff7fffff);
   uStack_f8 = 0xff7fffff00000000;
   uStack_f0 = 0xff7fffffff7fffff;
-  auVar50 = ZEXT464(0xff7fffff);
-  auVar47 = ZEXT464(0xff7fffff);
+  auVar49 = ZEXT464(0xff7fffff);
+  auVar46 = ZEXT464(0xff7fffff);
   local_248 = ZEXT416(0xff7fffff);
   if (-1 < (int)local_2d0) {
-    auVar38 = ZEXT464(0xff7fffff);
-    auVar46 = ZEXT464(0);
-    auVar41 = ZEXT464(0xff7fffff);
-    auVar35 = ZEXT464((uint)local_2cc);
+    auVar37 = ZEXT464(0xff7fffff);
+    auVar45 = ZEXT464(0);
+    auVar40 = ZEXT464(0xff7fffff);
+    auVar34 = ZEXT464((uint)local_2cc);
     local_228 = ZEXT416(0);
     local_238 = ZEXT416(0);
     local_258 = ZEXT416(0);
     local_268 = ZEXT416(0);
-    fVar48 = 0.0;
+    fVar47 = 0.0;
     local_2b8 = ZEXT416(0xff7fffff);
     local_218 = ZEXT416(0);
     local_298 = ZEXT416(0xff7fffff);
     local_278 = ZEXT416(0);
 LAB_1417ea5c0:
-    if (lVar6 <= lVar7) {
+    if (lVar5 <= lVar6) {
       do {
-        iVar3 = param_3[lVar6];
-        fVar10 = Bounds_Max(pBVar1 + iVar3,local_288[0]);
-        if (auVar35._0_4_ <= fVar10) {
-          if (fVar10 != auVar35._0_4_) goto LAB_1417ea7dd;
+        iVar2 = remap[lVar5];
+        fVar9 = Bounds_Max(bounds + iVar2,local_288[0]);
+        if (auVar34._0_4_ <= fVar9) {
+          if (fVar9 != auVar34._0_4_) goto LAB_1417ea7dd;
           if (2 < local_288[0]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -687,67 +688,67 @@ LAB_1417ea5c0:
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          if (fVar48 == *(float *)((longlong)&pBVar1[iVar3].halfSize +
+          if (fVar47 == *(float *)((longlong)&bounds[iVar2].halfSize +
                                   (longlong)(int)local_288[0] * 4)) goto LAB_1417ea7dd;
         }
-        iVar3 = param_3[lVar6];
-        fVar5 = (float)((int)fVar5 + 1);
-        auVar31._4_8_ = local_1f8._4_8_;
-        auVar31._0_4_ = local_278._0_4_;
-        auVar31._12_4_ = 0;
-        auVar18 = vinsertps_avx(auVar31,ZEXT416((uint)local_268._0_4_),0x10);
-        local_1f8 = vinsertps_avx(auVar18,ZEXT416((uint)local_258._0_4_),0x20);
-        auVar27._4_8_ = local_1d8._4_8_;
-        auVar27._0_4_ = pBVar1[iVar3].midPoint.v[0];
-        auVar27._12_4_ = 0;
-        auVar18 = vinsertps_avx(auVar27,ZEXT416((uint)pBVar1[iVar3].midPoint.v[1]),0x10);
-        local_1d8 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].midPoint.v[2]),0x20);
-        auVar23._4_8_ = local_1c8._4_8_;
-        auVar23._0_4_ = pBVar1[iVar3].halfSize.v[0];
-        auVar23._12_4_ = 0;
-        auVar18 = vinsertps_avx(auVar23,ZEXT416((uint)pBVar1[iVar3].halfSize.v[1]),0x10);
-        local_1c8 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].halfSize.v[2]),0x20);
-        auVar15._4_8_ = local_1e8._4_8_;
-        auVar15._0_4_ = auVar49._0_4_;
-        auVar15._12_4_ = 0;
-        auVar11._0_4_ = local_1d8._0_4_ + local_1c8._0_4_;
-        auVar11._4_4_ = local_1d8._4_4_ + local_1c8._4_4_;
-        auVar11._8_4_ = local_1d8._8_4_ + local_1c8._8_4_;
-        auVar11._12_4_ = local_1d8._12_4_ + local_1c8._12_4_;
-        auVar24 = vsubps_avx(local_1d8,local_1c8);
-        auVar18 = vinsertps_avx(auVar15,auVar41._0_16_,0x10);
-        local_1e8 = vinsertps_avx(auVar18,auVar43._0_16_,0x20);
-        auVar18 = vsubps_avx(local_1f8,local_1e8);
-        auVar24 = vminps_avx(auVar24,auVar18);
-        auVar16._0_4_ = local_1f8._0_4_ + local_1e8._0_4_;
-        auVar16._4_4_ = local_1f8._4_4_ + local_1e8._4_4_;
-        auVar16._8_4_ = local_1f8._8_4_ + local_1e8._8_4_;
-        auVar16._12_4_ = local_1f8._12_4_ + local_1e8._12_4_;
-        auVar18 = vmaxps_avx(auVar11,auVar16);
-        local_278._0_4_ = (auVar18._0_4_ + auVar24._0_4_) * g_oneHalf.v._0_4_;
-        local_278._4_4_ = (auVar18._4_4_ + auVar24._4_4_) * g_oneHalf.v._4_4_;
-        local_278._8_4_ = (auVar18._8_4_ + auVar24._8_4_) * g_oneHalf.v._8_4_;
-        local_278._12_4_ = (auVar18._12_4_ + auVar24._12_4_) * g_oneHalf.v._12_4_;
-        auVar18 = vsubps_avx(local_278,auVar24);
-        auVar49 = ZEXT1664(auVar18);
-        local_248 = vshufps_avx(auVar18,auVar18,0xaa);
+        iVar2 = remap[lVar5];
+        fVar4 = (float)((int)fVar4 + 1);
+        auVar30._4_8_ = local_1f8._4_8_;
+        auVar30._0_4_ = local_278._0_4_;
+        auVar30._12_4_ = 0;
+        auVar17 = vinsertps_avx(auVar30,ZEXT416((uint)local_268._0_4_),0x10);
+        local_1f8 = vinsertps_avx(auVar17,ZEXT416((uint)local_258._0_4_),0x20);
+        auVar26._4_8_ = local_1d8._4_8_;
+        auVar26._0_4_ = bounds[iVar2].midPoint.v[0];
+        auVar26._12_4_ = 0;
+        auVar17 = vinsertps_avx(auVar26,ZEXT416((uint)bounds[iVar2].midPoint.v[1]),0x10);
+        local_1d8 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].midPoint.v[2]),0x20);
+        auVar22._4_8_ = local_1c8._4_8_;
+        auVar22._0_4_ = bounds[iVar2].halfSize.v[0];
+        auVar22._12_4_ = 0;
+        auVar17 = vinsertps_avx(auVar22,ZEXT416((uint)bounds[iVar2].halfSize.v[1]),0x10);
+        local_1c8 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].halfSize.v[2]),0x20);
+        auVar14._4_8_ = local_1e8._4_8_;
+        auVar14._0_4_ = auVar48._0_4_;
+        auVar14._12_4_ = 0;
+        auVar10._0_4_ = local_1d8._0_4_ + local_1c8._0_4_;
+        auVar10._4_4_ = local_1d8._4_4_ + local_1c8._4_4_;
+        auVar10._8_4_ = local_1d8._8_4_ + local_1c8._8_4_;
+        auVar10._12_4_ = local_1d8._12_4_ + local_1c8._12_4_;
+        auVar23 = vsubps_avx(local_1d8,local_1c8);
+        auVar17 = vinsertps_avx(auVar14,auVar40._0_16_,0x10);
+        local_1e8 = vinsertps_avx(auVar17,auVar42._0_16_,0x20);
+        auVar17 = vsubps_avx(local_1f8,local_1e8);
+        auVar23 = vminps_avx(auVar23,auVar17);
+        auVar15._0_4_ = local_1f8._0_4_ + local_1e8._0_4_;
+        auVar15._4_4_ = local_1f8._4_4_ + local_1e8._4_4_;
+        auVar15._8_4_ = local_1f8._8_4_ + local_1e8._8_4_;
+        auVar15._12_4_ = local_1f8._12_4_ + local_1e8._12_4_;
+        auVar17 = vmaxps_avx(auVar10,auVar15);
+        local_278._0_4_ = (auVar17._0_4_ + auVar23._0_4_) * g_oneHalf.v._0_4_;
+        local_278._4_4_ = (auVar17._4_4_ + auVar23._4_4_) * g_oneHalf.v._4_4_;
+        local_278._8_4_ = (auVar17._8_4_ + auVar23._8_4_) * g_oneHalf.v._8_4_;
+        local_278._12_4_ = (auVar17._12_4_ + auVar23._12_4_) * g_oneHalf.v._12_4_;
+        auVar17 = vsubps_avx(local_278,auVar23);
+        auVar48 = ZEXT1664(auVar17);
+        local_248 = vshufps_avx(auVar17,auVar17,0xaa);
         local_268 = vshufps_avx(local_278,local_278,0x55);
         local_258 = vshufps_avx(local_278,local_278,0xaa);
-        local_298 = vshufps_avx(auVar18,auVar18,0x55);
+        local_298 = vshufps_avx(auVar17,auVar17,0x55);
         uStack_108 = CONCAT44(local_248._0_4_,local_298._0_4_);
         local_118 = CONCAT44(local_268._0_4_,local_278._0_4_);
-        uStack_110._4_4_ = auVar18._0_4_;
+        uStack_110._4_4_ = auVar17._0_4_;
         uStack_110._0_4_ = local_258._0_4_;
-        if (lVar7 <= lVar6) break;
-        auVar41 = ZEXT1664(local_298);
-        auVar43 = ZEXT1664(local_248);
-        lVar6 = lVar6 + 1;
+        if (lVar6 <= lVar5) break;
+        auVar40 = ZEXT1664(local_298);
+        auVar42 = ZEXT1664(local_248);
+        lVar5 = lVar5 + 1;
       } while( true );
     }
     goto LAB_1417eabaa;
   }
-  auVar43 = ZEXT464(0xff7fffff);
-  auVar35 = ZEXT464(0xff7fffff);
+  auVar42 = ZEXT464(0xff7fffff);
+  auVar34 = ZEXT464(0xff7fffff);
   local_228 = ZEXT416(0);
   local_238 = ZEXT416(0);
   local_218 = ZEXT416(0);
@@ -757,120 +758,119 @@ LAB_1417ea5c0:
   local_2b8 = ZEXT416(0xff7fffff);
   local_298 = ZEXT416(0xff7fffff);
 LAB_1417eabb4:
-  if (((int)fVar5 <= (int)local_2d0) &&
-     (((iVar3 = param_2->minItemsPerLeaf, (int)fVar5 < iVar3 ||
-       (((int)local_2d0 - (int)fVar5) + 1 < iVar3)) || ((param_1 - (int)local_2d0) + -1 < iVar3))))
-  {
-    lVar6 = (longlong)(int)fVar5;
-    lVar7 = (longlong)(int)local_2d0;
-    if (lVar6 <= lVar7) {
-      fVar10 = 8.0;
-      uVar36 = uStack_f0;
-      uVar40 = uStack_108;
-      uVar37 = uStack_100;
-      uVar39 = uStack_f8;
-      uVar42 = local_118;
-      uVar44 = uStack_110;
-      fVar48 = fVar5;
+  if (((int)fVar4 <= (int)local_2d0) &&
+     (((iVar2 = options->minItemsPerLeaf, (int)fVar4 < iVar2 ||
+       (((int)local_2d0 - (int)fVar4) + 1 < iVar2)) || ((count - (int)local_2d0) + -1 < iVar2)))) {
+    lVar5 = (longlong)(int)fVar4;
+    lVar6 = (longlong)(int)local_2d0;
+    if (lVar5 <= lVar6) {
+      fVar9 = 8.0;
+      uVar35 = uStack_f0;
+      uVar39 = uStack_108;
+      uVar36 = uStack_100;
+      uVar38 = uStack_f8;
+      uVar41 = local_118;
+      uVar43 = uStack_110;
+      fVar47 = fVar4;
 LAB_1417eac22:
-      bVar9 = SBORROW8(lVar6,lVar7);
-      lVar2 = lVar6 - lVar7;
-      bVar8 = lVar6 == lVar7;
-      if (lVar6 <= lVar7) {
-        fVar45 = auVar50._0_4_ * auVar47._0_4_ * auVar43._0_4_ * fVar10;
-        fVar5 = fVar48;
+      bVar8 = SBORROW8(lVar5,lVar6);
+      lVar1 = lVar5 - lVar6;
+      bVar7 = lVar5 == lVar6;
+      if (lVar5 <= lVar6) {
+        fVar44 = auVar49._0_4_ * auVar46._0_4_ * auVar42._0_4_ * fVar9;
+        fVar4 = fVar47;
         do {
-          local_178._0_8_ = uVar42;
-          unique0x100015c7 = uVar44;
-          vStack_16c._4_8_ = uVar40;
-          Bounds_Expand((Bounds *)&local_178,pBVar1 + param_3[lVar6]);
-          local_160._0_8_ = uVar37;
-          unique0x100015df = uVar39;
-          vStack_154._4_8_ = uVar36;
-          Bounds_Expand((Bounds *)&local_160,pBVar1 + param_3[lVar6]);
-          fVar48 = auVar49._0_4_;
-          if (vStack_154.v[0] * vStack_154.v[1] * vStack_154.v[2] * fVar10 - fVar45 <
-              vStack_16c.v[0] * vStack_16c.v[1] * vStack_16c.v[2] * fVar10 -
-              auVar35._0_4_ * fVar48 * local_248._0_4_ * fVar10) {
-            if (lVar7 < lVar6) {
-              auVar43 = ZEXT1664(local_2b8);
+          local_178._0_8_ = uVar41;
+          unique0x100015c7 = uVar43;
+          vStack_16c._4_8_ = uVar39;
+          Bounds_Expand((Bounds *)&local_178,bounds + remap[lVar5]);
+          local_160._0_8_ = uVar36;
+          unique0x100015df = uVar38;
+          vStack_154._4_8_ = uVar35;
+          Bounds_Expand((Bounds *)&local_160,bounds + remap[lVar5]);
+          fVar47 = auVar48._0_4_;
+          if (vStack_154.v[0] * vStack_154.v[1] * vStack_154.v[2] * fVar9 - fVar44 <
+              vStack_16c.v[0] * vStack_16c.v[1] * vStack_16c.v[2] * fVar9 -
+              auVar34._0_4_ * fVar47 * local_248._0_4_ * fVar9) {
+            if (lVar6 < lVar5) {
+              auVar42 = ZEXT1664(local_2b8);
               goto LAB_1417eb139;
             }
-            fVar48 = auVar35._0_4_ * fVar48 * local_248._0_4_ * fVar10;
+            fVar47 = auVar34._0_4_ * fVar47 * local_248._0_4_ * fVar9;
             goto LAB_1417eaed1;
           }
-          iVar3 = param_3[lVar6];
-          lVar6 = lVar6 + 1;
-          fVar5 = (float)((int)fVar5 + 1);
-          auVar33._4_8_ = local_188._4_8_;
-          auVar33._0_4_ = local_278._0_4_;
-          auVar33._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar33,ZEXT416((uint)local_268._0_4_),0x10);
-          local_188 = vinsertps_avx(auVar18,ZEXT416((uint)local_258._0_4_),0x20);
-          auVar19._4_8_ = local_198._4_8_;
-          auVar19._0_4_ = fVar48;
-          auVar19._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar19,ZEXT416((uint)local_298._0_4_),0x10);
-          local_198 = vinsertps_avx(auVar18,local_248,0x20);
-          auVar29._4_8_ = local_1a8._4_8_;
-          auVar29._0_4_ = pBVar1[iVar3].midPoint.v[0];
-          auVar29._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar29,ZEXT416((uint)pBVar1[iVar3].midPoint.v[1]),0x10);
-          local_1a8 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].midPoint.v[2]),0x20);
-          auVar25._4_8_ = local_1b8._4_8_;
-          auVar25._0_4_ = pBVar1[iVar3].halfSize.v[0];
-          auVar25._12_4_ = 0;
-          auVar18 = vinsertps_avx(auVar25,ZEXT416((uint)pBVar1[iVar3].halfSize.v[1]),0x10);
-          local_1b8 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].halfSize.v[2]),0x20);
-          auVar13._0_4_ = local_1a8._0_4_ + local_1b8._0_4_;
-          auVar13._4_4_ = local_1a8._4_4_ + local_1b8._4_4_;
-          auVar13._8_4_ = local_1a8._8_4_ + local_1b8._8_4_;
-          auVar13._12_4_ = local_1a8._12_4_ + local_1b8._12_4_;
-          auVar18 = vsubps_avx(local_1a8,local_1b8);
-          auVar24 = vsubps_avx(local_188,local_198);
-          auVar24 = vminps_avx(auVar18,auVar24);
-          auVar20._0_4_ = local_188._0_4_ + local_198._0_4_;
-          auVar20._4_4_ = local_188._4_4_ + local_198._4_4_;
-          auVar20._8_4_ = local_188._8_4_ + local_198._8_4_;
-          auVar20._12_4_ = local_188._12_4_ + local_198._12_4_;
-          auVar18 = vmaxps_avx(auVar13,auVar20);
-          local_278._0_4_ = (auVar18._0_4_ + auVar24._0_4_) * g_oneHalf.v._0_4_;
-          local_278._4_4_ = (auVar18._4_4_ + auVar24._4_4_) * g_oneHalf.v._4_4_;
-          local_278._8_4_ = (auVar18._8_4_ + auVar24._8_4_) * g_oneHalf.v._8_4_;
-          local_278._12_4_ = (auVar18._12_4_ + auVar24._12_4_) * g_oneHalf.v._12_4_;
-          auVar18 = vsubps_avx(local_278,auVar24);
-          local_298 = vshufps_avx(auVar18,auVar18,0x55);
+          iVar2 = remap[lVar5];
+          lVar5 = lVar5 + 1;
+          fVar4 = (float)((int)fVar4 + 1);
+          auVar32._4_8_ = local_188._4_8_;
+          auVar32._0_4_ = local_278._0_4_;
+          auVar32._12_4_ = 0;
+          auVar17 = vinsertps_avx(auVar32,ZEXT416((uint)local_268._0_4_),0x10);
+          local_188 = vinsertps_avx(auVar17,ZEXT416((uint)local_258._0_4_),0x20);
+          auVar18._4_8_ = local_198._4_8_;
+          auVar18._0_4_ = fVar47;
+          auVar18._12_4_ = 0;
+          auVar17 = vinsertps_avx(auVar18,ZEXT416((uint)local_298._0_4_),0x10);
+          local_198 = vinsertps_avx(auVar17,local_248,0x20);
+          auVar28._4_8_ = local_1a8._4_8_;
+          auVar28._0_4_ = bounds[iVar2].midPoint.v[0];
+          auVar28._12_4_ = 0;
+          auVar17 = vinsertps_avx(auVar28,ZEXT416((uint)bounds[iVar2].midPoint.v[1]),0x10);
+          local_1a8 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].midPoint.v[2]),0x20);
+          auVar24._4_8_ = local_1b8._4_8_;
+          auVar24._0_4_ = bounds[iVar2].halfSize.v[0];
+          auVar24._12_4_ = 0;
+          auVar17 = vinsertps_avx(auVar24,ZEXT416((uint)bounds[iVar2].halfSize.v[1]),0x10);
+          local_1b8 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].halfSize.v[2]),0x20);
+          auVar12._0_4_ = local_1a8._0_4_ + local_1b8._0_4_;
+          auVar12._4_4_ = local_1a8._4_4_ + local_1b8._4_4_;
+          auVar12._8_4_ = local_1a8._8_4_ + local_1b8._8_4_;
+          auVar12._12_4_ = local_1a8._12_4_ + local_1b8._12_4_;
+          auVar17 = vsubps_avx(local_1a8,local_1b8);
+          auVar23 = vsubps_avx(local_188,local_198);
+          auVar23 = vminps_avx(auVar17,auVar23);
+          auVar19._0_4_ = local_188._0_4_ + local_198._0_4_;
+          auVar19._4_4_ = local_188._4_4_ + local_198._4_4_;
+          auVar19._8_4_ = local_188._8_4_ + local_198._8_4_;
+          auVar19._12_4_ = local_188._12_4_ + local_198._12_4_;
+          auVar17 = vmaxps_avx(auVar12,auVar19);
+          local_278._0_4_ = (auVar17._0_4_ + auVar23._0_4_) * g_oneHalf.v._0_4_;
+          local_278._4_4_ = (auVar17._4_4_ + auVar23._4_4_) * g_oneHalf.v._4_4_;
+          local_278._8_4_ = (auVar17._8_4_ + auVar23._8_4_) * g_oneHalf.v._8_4_;
+          local_278._12_4_ = (auVar17._12_4_ + auVar23._12_4_) * g_oneHalf.v._12_4_;
+          auVar17 = vsubps_avx(local_278,auVar23);
+          local_298 = vshufps_avx(auVar17,auVar17,0x55);
           local_268 = vshufps_avx(local_278,local_278,0x55);
           local_258 = vshufps_avx(local_278,local_278,0xaa);
-          auVar35 = ZEXT1664(local_298);
-          local_248 = vshufps_avx(auVar18,auVar18,0xaa);
+          auVar34 = ZEXT1664(local_298);
+          local_248 = vshufps_avx(auVar17,auVar17,0xaa);
           uStack_108 = CONCAT44(local_248._0_4_,local_298._0_4_);
           local_118 = CONCAT44(local_268._0_4_,local_278._0_4_);
-          uStack_110._4_4_ = auVar18._0_4_;
+          uStack_110._4_4_ = auVar17._0_4_;
           uStack_110._0_4_ = local_258._0_4_;
-          auVar49 = ZEXT1664(auVar18);
-          uVar40 = uStack_108;
-          uVar42 = local_118;
-          uVar44 = uStack_110;
-        } while (lVar6 <= lVar7);
-        auVar43 = ZEXT1664(local_2b8);
+          auVar48 = ZEXT1664(auVar17);
+          uVar39 = uStack_108;
+          uVar41 = local_118;
+          uVar43 = uStack_110;
+        } while (lVar5 <= lVar6);
+        auVar42 = ZEXT1664(local_2b8);
         goto LAB_1417eb139;
       }
       goto LAB_1417eb163;
     }
   }
 LAB_1417eb172:
-  if ((fVar5 != 0.0) && (fVar5 != (float)param_1)) {
-    *local_208 = fVar5;
+  if ((fVar4 != 0.0) && (fVar4 != (float)count)) {
+    *local_208 = fVar4;
     *local_200 = (int)local_2d0 + 1;
     return 1;
   }
   return 0;
 LAB_1417ea7dd:
-  iVar3 = param_3[lVar7];
-  fVar10 = Bounds_Min(pBVar1 + iVar3,local_288[0]);
-  if (fVar10 <= auVar35._0_4_) {
-    if (fVar10 != auVar35._0_4_) goto LAB_1417ea9cf;
+  iVar2 = remap[lVar6];
+  fVar9 = Bounds_Min(bounds + iVar2,local_288[0]);
+  if (fVar9 <= auVar34._0_4_) {
+    if (fVar9 != auVar34._0_4_) goto LAB_1417ea9cf;
     if (2 < local_288[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -878,202 +878,202 @@ LAB_1417ea7dd:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (fVar48 == *(float *)((longlong)&pBVar1[iVar3].halfSize + (longlong)(int)local_288[0] * 4))
+    if (fVar47 == *(float *)((longlong)&bounds[iVar2].halfSize + (longlong)(int)local_288[0] * 4))
     goto LAB_1417ea9cf;
   }
-  iVar3 = param_3[lVar7];
+  iVar2 = remap[lVar6];
   local_2d0 = (float)((int)local_2d0 - 1);
-  lVar7 = lVar7 + -1;
-  auVar28._4_8_ = local_198._4_8_;
-  auVar28._0_4_ = pBVar1[iVar3].midPoint.v[0];
-  auVar28._12_4_ = 0;
-  auVar18 = vinsertps_avx(auVar28,ZEXT416((uint)pBVar1[iVar3].midPoint.v[1]),0x10);
-  local_198 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].midPoint.v[2]),0x20);
-  auVar24._4_8_ = local_188._4_8_;
-  auVar24._0_4_ = pBVar1[iVar3].halfSize.v[0];
-  auVar24._12_4_ = 0;
-  auVar18 = vinsertps_avx(auVar24,ZEXT416((uint)pBVar1[iVar3].halfSize.v[1]),0x10);
-  local_188 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].halfSize.v[2]),0x20);
-  auVar12._0_4_ = local_198._0_4_ + local_188._0_4_;
-  auVar12._4_4_ = local_198._4_4_ + local_188._4_4_;
-  auVar12._8_4_ = local_198._8_4_ + local_188._8_4_;
-  auVar12._12_4_ = local_198._12_4_ + local_188._12_4_;
-  auVar17._4_8_ = local_1a8._4_8_;
-  auVar17._0_4_ = auVar47._0_4_;
-  auVar17._12_4_ = 0;
-  auVar24 = vsubps_avx(local_198,local_188);
-  auVar32._4_8_ = local_1b8._4_8_;
-  auVar32._0_4_ = auVar46._0_4_;
-  auVar32._12_4_ = 0;
-  auVar18 = vinsertps_avx(auVar32,ZEXT416((uint)local_238._0_4_),0x10);
-  local_1b8 = vinsertps_avx(auVar18,ZEXT416((uint)local_228._0_4_),0x20);
-  auVar18 = vinsertps_avx(auVar17,auVar50._0_16_,0x10);
-  local_1a8 = vinsertps_avx(auVar18,auVar38._0_16_,0x20);
-  auVar18 = vsubps_avx(local_1b8,local_1a8);
-  auVar24 = vminps_avx(auVar24,auVar18);
-  auVar18._0_4_ = local_1b8._0_4_ + local_1a8._0_4_;
-  auVar18._4_4_ = local_1b8._4_4_ + local_1a8._4_4_;
-  auVar18._8_4_ = local_1b8._8_4_ + local_1a8._8_4_;
-  auVar18._12_4_ = local_1b8._12_4_ + local_1a8._12_4_;
-  auVar18 = vmaxps_avx(auVar12,auVar18);
-  local_218._0_4_ = (auVar18._0_4_ + auVar24._0_4_) * g_oneHalf.v._0_4_;
-  local_218._4_4_ = (auVar18._4_4_ + auVar24._4_4_) * g_oneHalf.v._4_4_;
-  local_218._8_4_ = (auVar18._8_4_ + auVar24._8_4_) * g_oneHalf.v._8_4_;
-  local_218._12_4_ = (auVar18._12_4_ + auVar24._12_4_) * g_oneHalf.v._12_4_;
-  auVar46 = ZEXT1664(local_218);
-  auVar24 = vsubps_avx(local_218,auVar24);
-  auVar47 = ZEXT1664(auVar24);
+  lVar6 = lVar6 + -1;
+  auVar27._4_8_ = local_198._4_8_;
+  auVar27._0_4_ = bounds[iVar2].midPoint.v[0];
+  auVar27._12_4_ = 0;
+  auVar17 = vinsertps_avx(auVar27,ZEXT416((uint)bounds[iVar2].midPoint.v[1]),0x10);
+  local_198 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].midPoint.v[2]),0x20);
+  auVar23._4_8_ = local_188._4_8_;
+  auVar23._0_4_ = bounds[iVar2].halfSize.v[0];
+  auVar23._12_4_ = 0;
+  auVar17 = vinsertps_avx(auVar23,ZEXT416((uint)bounds[iVar2].halfSize.v[1]),0x10);
+  local_188 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].halfSize.v[2]),0x20);
+  auVar11._0_4_ = local_198._0_4_ + local_188._0_4_;
+  auVar11._4_4_ = local_198._4_4_ + local_188._4_4_;
+  auVar11._8_4_ = local_198._8_4_ + local_188._8_4_;
+  auVar11._12_4_ = local_198._12_4_ + local_188._12_4_;
+  auVar16._4_8_ = local_1a8._4_8_;
+  auVar16._0_4_ = auVar46._0_4_;
+  auVar16._12_4_ = 0;
+  auVar23 = vsubps_avx(local_198,local_188);
+  auVar31._4_8_ = local_1b8._4_8_;
+  auVar31._0_4_ = auVar45._0_4_;
+  auVar31._12_4_ = 0;
+  auVar17 = vinsertps_avx(auVar31,ZEXT416((uint)local_238._0_4_),0x10);
+  local_1b8 = vinsertps_avx(auVar17,ZEXT416((uint)local_228._0_4_),0x20);
+  auVar17 = vinsertps_avx(auVar16,auVar49._0_16_,0x10);
+  local_1a8 = vinsertps_avx(auVar17,auVar37._0_16_,0x20);
+  auVar17 = vsubps_avx(local_1b8,local_1a8);
+  auVar23 = vminps_avx(auVar23,auVar17);
+  auVar17._0_4_ = local_1b8._0_4_ + local_1a8._0_4_;
+  auVar17._4_4_ = local_1b8._4_4_ + local_1a8._4_4_;
+  auVar17._8_4_ = local_1b8._8_4_ + local_1a8._8_4_;
+  auVar17._12_4_ = local_1b8._12_4_ + local_1a8._12_4_;
+  auVar17 = vmaxps_avx(auVar11,auVar17);
+  local_218._0_4_ = (auVar17._0_4_ + auVar23._0_4_) * g_oneHalf.v._0_4_;
+  local_218._4_4_ = (auVar17._4_4_ + auVar23._4_4_) * g_oneHalf.v._4_4_;
+  local_218._8_4_ = (auVar17._8_4_ + auVar23._8_4_) * g_oneHalf.v._8_4_;
+  local_218._12_4_ = (auVar17._12_4_ + auVar23._12_4_) * g_oneHalf.v._12_4_;
+  auVar45 = ZEXT1664(local_218);
+  auVar23 = vsubps_avx(local_218,auVar23);
+  auVar46 = ZEXT1664(auVar23);
   local_238 = vshufps_avx(local_218,local_218,0x55);
   local_228 = vshufps_avx(local_218,local_218,0xaa);
-  local_2b8 = vshufps_avx(auVar24,auVar24,0xaa);
-  auVar18 = vshufps_avx(auVar24,auVar24,0x55);
-  auVar50 = ZEXT1664(auVar18);
-  uStack_f0 = CONCAT44(local_2b8._0_4_,auVar18._0_4_);
+  local_2b8 = vshufps_avx(auVar23,auVar23,0xaa);
+  auVar17 = vshufps_avx(auVar23,auVar23,0x55);
+  auVar49 = ZEXT1664(auVar17);
+  uStack_f0 = CONCAT44(local_2b8._0_4_,auVar17._0_4_);
   uStack_100 = CONCAT44(local_238._0_4_,local_218._0_4_);
-  uStack_f8._4_4_ = auVar24._0_4_;
+  uStack_f8._4_4_ = auVar23._0_4_;
   uStack_f8._0_4_ = local_228._0_4_;
-  if (lVar7 < lVar6) goto LAB_1417eabaa;
-  auVar38 = ZEXT1664(local_2b8);
+  if (lVar6 < lVar5) goto LAB_1417eabaa;
+  auVar37 = ZEXT1664(local_2b8);
   goto LAB_1417ea7dd;
 LAB_1417ea9cf:
-  iVar3 = param_3[lVar6];
-  fVar10 = Bounds_Min(pBVar1 + iVar3,local_288[0]);
-  if ((auVar35._0_4_ < fVar10) ||
-     (((fVar10 == auVar35._0_4_ &&
-       (pfVar4 = vec3_t::operator[]((vec3_t *)&pBVar1[iVar3].halfSize._s_1,local_288[0]),
-       fVar48 != *pfVar4)) ||
-      (iVar3 = GoesBeforeSplit(pBVar1 + param_3[lVar7],local_288[0],auVar35._0_4_), lVar2 = lVar6,
-      fVar10 = fVar5, iVar3 != 0)))) {
-    iVar3 = param_3[lVar6];
-    param_3[lVar6] = param_3[lVar7];
-    param_3[lVar7] = iVar3;
+  iVar2 = remap[lVar5];
+  fVar9 = Bounds_Min(bounds + iVar2,local_288[0]);
+  if ((auVar34._0_4_ < fVar9) ||
+     (((fVar9 == auVar34._0_4_ &&
+       (pfVar3 = vec3_t::operator[]((vec3_t *)&bounds[iVar2].halfSize._s_1,local_288[0]),
+       fVar47 != *pfVar3)) ||
+      (iVar2 = GoesBeforeSplit(bounds + remap[lVar6],local_288[0],auVar34._0_4_), lVar1 = lVar5,
+      fVar9 = fVar4, iVar2 != 0)))) {
+    iVar2 = remap[lVar5];
+    remap[lVar5] = remap[lVar6];
+    remap[lVar6] = iVar2;
     goto LAB_1417ea5c0;
   }
-  for (; local_2cc = fVar10, lVar2 < lVar7; lVar2 = lVar2 + 1) {
-    iVar3 = param_3[lVar2];
-    fVar10 = Bounds_Min(pBVar1 + iVar3,local_288[0]);
-    if ((auVar35._0_4_ < fVar10) ||
-       ((fVar10 == auVar35._0_4_ &&
-        (pfVar4 = vec3_t::operator[]((vec3_t *)&pBVar1[iVar3].halfSize._s_1,local_288[0]),
-        fVar48 != *pfVar4)))) {
-      iVar3 = param_3[lVar2];
-      param_3[lVar2] = param_3[lVar7];
-      param_3[lVar7] = iVar3;
+  for (; local_2cc = fVar9, lVar1 < lVar6; lVar1 = lVar1 + 1) {
+    iVar2 = remap[lVar1];
+    fVar9 = Bounds_Min(bounds + iVar2,local_288[0]);
+    if ((auVar34._0_4_ < fVar9) ||
+       ((fVar9 == auVar34._0_4_ &&
+        (pfVar3 = vec3_t::operator[]((vec3_t *)&bounds[iVar2].halfSize._s_1,local_288[0]),
+        fVar47 != *pfVar3)))) {
+      iVar2 = remap[lVar1];
+      remap[lVar1] = remap[lVar6];
+      remap[lVar6] = iVar2;
       break;
     }
-    iVar3 = GoesBeforeSplit(pBVar1 + param_3[lVar2],local_288[0],auVar35._0_4_);
-    if (iVar3 != 0) {
-      iVar3 = param_3[lVar2];
-      param_3[lVar2] = param_3[lVar6];
-      param_3[lVar6] = iVar3;
+    iVar2 = GoesBeforeSplit(bounds + remap[lVar1],local_288[0],auVar34._0_4_);
+    if (iVar2 != 0) {
+      iVar2 = remap[lVar1];
+      remap[lVar1] = remap[lVar5];
+      remap[lVar5] = iVar2;
       break;
     }
-    fVar10 = (float)((int)local_2cc + 1);
+    fVar9 = (float)((int)local_2cc + 1);
   }
   if (local_2cc == local_2d0) goto LAB_1417eabaa;
   goto LAB_1417ea5c0;
 LAB_1417eabaa:
-  auVar35 = ZEXT1664(local_298);
-  auVar43 = ZEXT1664(local_2b8);
-  param_2 = local_2a8;
-  param_1 = (int)local_2c8;
+  auVar34 = ZEXT1664(local_298);
+  auVar42 = ZEXT1664(local_2b8);
+  options = local_2a8;
+  count = (int)local_2c8;
   goto LAB_1417eabb4;
   while( true ) {
-    iVar3 = param_3[lVar7];
+    iVar2 = remap[lVar6];
     local_2d0 = (float)((int)local_2d0 - 1);
-    lVar7 = lVar7 + -1;
-    auVar34._4_8_ = local_1c8._4_8_;
-    auVar34._0_4_ = local_218._0_4_;
-    auVar34._12_4_ = 0;
-    auVar18 = vinsertps_avx(auVar34,ZEXT416((uint)local_238._0_4_),0x10);
-    local_1c8 = vinsertps_avx(auVar18,ZEXT416((uint)local_228._0_4_),0x20);
-    auVar21._4_8_ = local_1d8._4_8_;
-    auVar21._0_4_ = auVar47._0_4_;
-    auVar21._12_4_ = 0;
-    auVar18 = vinsertps_avx(auVar21,auVar50._0_16_,0x10);
-    local_1d8 = vinsertps_avx(auVar18,local_2b8,0x20);
-    auVar30._4_8_ = local_1e8._4_8_;
-    auVar30._0_4_ = pBVar1[iVar3].midPoint.v[0];
-    auVar30._12_4_ = 0;
-    auVar18 = vinsertps_avx(auVar30,ZEXT416((uint)pBVar1[iVar3].midPoint.v[1]),0x10);
-    local_1e8 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].midPoint.v[2]),0x20);
-    auVar26._4_8_ = local_1f8._4_8_;
-    auVar26._0_4_ = pBVar1[iVar3].halfSize.v[0];
-    auVar26._12_4_ = 0;
-    auVar18 = vinsertps_avx(auVar26,ZEXT416((uint)pBVar1[iVar3].halfSize.v[1]),0x10);
-    local_1f8 = vinsertps_avx(auVar18,ZEXT416((uint)pBVar1[iVar3].halfSize.v[2]),0x20);
-    auVar14._0_4_ = local_1e8._0_4_ + local_1f8._0_4_;
-    auVar14._4_4_ = local_1e8._4_4_ + local_1f8._4_4_;
-    auVar14._8_4_ = local_1e8._8_4_ + local_1f8._8_4_;
-    auVar14._12_4_ = local_1e8._12_4_ + local_1f8._12_4_;
-    auVar18 = vsubps_avx(local_1e8,local_1f8);
-    auVar24 = vsubps_avx(local_1c8,local_1d8);
-    auVar24 = vminps_avx(auVar18,auVar24);
-    auVar22._0_4_ = local_1c8._0_4_ + local_1d8._0_4_;
-    auVar22._4_4_ = local_1c8._4_4_ + local_1d8._4_4_;
-    auVar22._8_4_ = local_1c8._8_4_ + local_1d8._8_4_;
-    auVar22._12_4_ = local_1c8._12_4_ + local_1d8._12_4_;
-    auVar18 = vmaxps_avx(auVar14,auVar22);
-    local_218._0_4_ = (auVar18._0_4_ + auVar24._0_4_) * g_oneHalf.v._0_4_;
-    local_218._4_4_ = (auVar18._4_4_ + auVar24._4_4_) * g_oneHalf.v._4_4_;
-    local_218._8_4_ = (auVar18._8_4_ + auVar24._8_4_) * g_oneHalf.v._8_4_;
-    local_218._12_4_ = (auVar18._12_4_ + auVar24._12_4_) * g_oneHalf.v._12_4_;
-    auVar24 = vsubps_avx(local_218,auVar24);
+    lVar6 = lVar6 + -1;
+    auVar33._4_8_ = local_1c8._4_8_;
+    auVar33._0_4_ = local_218._0_4_;
+    auVar33._12_4_ = 0;
+    auVar17 = vinsertps_avx(auVar33,ZEXT416((uint)local_238._0_4_),0x10);
+    local_1c8 = vinsertps_avx(auVar17,ZEXT416((uint)local_228._0_4_),0x20);
+    auVar20._4_8_ = local_1d8._4_8_;
+    auVar20._0_4_ = auVar46._0_4_;
+    auVar20._12_4_ = 0;
+    auVar17 = vinsertps_avx(auVar20,auVar49._0_16_,0x10);
+    local_1d8 = vinsertps_avx(auVar17,local_2b8,0x20);
+    auVar29._4_8_ = local_1e8._4_8_;
+    auVar29._0_4_ = bounds[iVar2].midPoint.v[0];
+    auVar29._12_4_ = 0;
+    auVar17 = vinsertps_avx(auVar29,ZEXT416((uint)bounds[iVar2].midPoint.v[1]),0x10);
+    local_1e8 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].midPoint.v[2]),0x20);
+    auVar25._4_8_ = local_1f8._4_8_;
+    auVar25._0_4_ = bounds[iVar2].halfSize.v[0];
+    auVar25._12_4_ = 0;
+    auVar17 = vinsertps_avx(auVar25,ZEXT416((uint)bounds[iVar2].halfSize.v[1]),0x10);
+    local_1f8 = vinsertps_avx(auVar17,ZEXT416((uint)bounds[iVar2].halfSize.v[2]),0x20);
+    auVar13._0_4_ = local_1e8._0_4_ + local_1f8._0_4_;
+    auVar13._4_4_ = local_1e8._4_4_ + local_1f8._4_4_;
+    auVar13._8_4_ = local_1e8._8_4_ + local_1f8._8_4_;
+    auVar13._12_4_ = local_1e8._12_4_ + local_1f8._12_4_;
+    auVar17 = vsubps_avx(local_1e8,local_1f8);
+    auVar23 = vsubps_avx(local_1c8,local_1d8);
+    auVar23 = vminps_avx(auVar17,auVar23);
+    auVar21._0_4_ = local_1c8._0_4_ + local_1d8._0_4_;
+    auVar21._4_4_ = local_1c8._4_4_ + local_1d8._4_4_;
+    auVar21._8_4_ = local_1c8._8_4_ + local_1d8._8_4_;
+    auVar21._12_4_ = local_1c8._12_4_ + local_1d8._12_4_;
+    auVar17 = vmaxps_avx(auVar13,auVar21);
+    local_218._0_4_ = (auVar17._0_4_ + auVar23._0_4_) * g_oneHalf.v._0_4_;
+    local_218._4_4_ = (auVar17._4_4_ + auVar23._4_4_) * g_oneHalf.v._4_4_;
+    local_218._8_4_ = (auVar17._8_4_ + auVar23._8_4_) * g_oneHalf.v._8_4_;
+    local_218._12_4_ = (auVar17._12_4_ + auVar23._12_4_) * g_oneHalf.v._12_4_;
+    auVar23 = vsubps_avx(local_218,auVar23);
     local_238 = vshufps_avx(local_218,local_218,0x55);
     local_228 = vshufps_avx(local_218,local_218,0xaa);
-    local_2b8 = vshufps_avx(auVar24,auVar24,0xaa);
-    auVar18 = vshufps_avx(auVar24,auVar24,0x55);
-    auVar43 = ZEXT1664(local_2b8);
+    local_2b8 = vshufps_avx(auVar23,auVar23,0xaa);
+    auVar17 = vshufps_avx(auVar23,auVar23,0x55);
+    auVar42 = ZEXT1664(local_2b8);
     uStack_100 = CONCAT44(local_238._0_4_,local_218._0_4_);
-    uStack_f8._4_4_ = auVar24._0_4_;
+    uStack_f8._4_4_ = auVar23._0_4_;
     uStack_f8._0_4_ = local_228._0_4_;
-    uStack_f0 = CONCAT44(local_2b8._0_4_,auVar18._0_4_);
-    auVar47 = ZEXT1664(auVar24);
-    auVar50 = ZEXT1664(auVar18);
-    uVar36 = uStack_f0;
-    uVar37 = uStack_100;
-    uVar39 = uStack_f8;
-    if (lVar7 < lVar6) break;
+    uStack_f0 = CONCAT44(local_2b8._0_4_,auVar17._0_4_);
+    auVar46 = ZEXT1664(auVar23);
+    auVar49 = ZEXT1664(auVar17);
+    uVar35 = uStack_f0;
+    uVar36 = uStack_100;
+    uVar38 = uStack_f8;
+    if (lVar6 < lVar5) break;
 LAB_1417eaed1:
-    local_148._0_8_ = uVar37;
-    unique0x100015f7 = uVar39;
-    vStack_13c._4_8_ = uVar36;
-    Bounds_Expand((Bounds *)&local_148,pBVar1 + param_3[lVar7]);
-    local_130._0_8_ = uVar42;
-    unique0x1000160f = uVar44;
-    vStack_124._4_8_ = uVar40;
-    Bounds_Expand((Bounds *)&local_130,pBVar1 + param_3[lVar7]);
-    auVar43 = ZEXT1664(local_2b8);
-    if (vStack_124.v[0] * vStack_124.v[1] * vStack_124.v[2] * fVar10 - fVar48 <
-        vStack_13c.v[0] * vStack_13c.v[1] * vStack_13c.v[2] * fVar10 -
-        auVar50._0_4_ * auVar47._0_4_ * local_2b8._0_4_ * fVar10) break;
+    local_148._0_8_ = uVar36;
+    unique0x100015f7 = uVar38;
+    vStack_13c._4_8_ = uVar35;
+    Bounds_Expand((Bounds *)&local_148,bounds + remap[lVar6]);
+    local_130._0_8_ = uVar41;
+    unique0x1000160f = uVar43;
+    vStack_124._4_8_ = uVar39;
+    Bounds_Expand((Bounds *)&local_130,bounds + remap[lVar6]);
+    auVar42 = ZEXT1664(local_2b8);
+    if (vStack_124.v[0] * vStack_124.v[1] * vStack_124.v[2] * fVar9 - fVar47 <
+        vStack_13c.v[0] * vStack_13c.v[1] * vStack_13c.v[2] * fVar9 -
+        auVar49._0_4_ * auVar46._0_4_ * local_2b8._0_4_ * fVar9) break;
   }
 LAB_1417eb139:
-  if (lVar6 < lVar7) {
-    iVar3 = param_3[lVar6];
-    fVar5 = (float)((int)fVar5 + 1);
-    param_3[lVar6] = param_3[lVar7];
-    lVar6 = lVar6 + 1;
-    param_3[lVar7] = iVar3;
+  if (lVar5 < lVar6) {
+    iVar2 = remap[lVar5];
+    fVar4 = (float)((int)fVar4 + 1);
+    remap[lVar5] = remap[lVar6];
+    lVar5 = lVar5 + 1;
+    remap[lVar6] = iVar2;
   }
   else {
-    if (lVar6 != lVar7) goto LAB_1417eb160;
-    if ((int)fVar5 * 2 < param_1) {
-      fVar5 = (float)((int)fVar5 + 1);
-      lVar6 = lVar6 + 1;
+    if (lVar5 != lVar6) goto LAB_1417eb160;
+    if ((int)fVar4 * 2 < count) {
+      fVar4 = (float)((int)fVar4 + 1);
+      lVar5 = lVar5 + 1;
       goto LAB_1417eb160;
     }
   }
   local_2d0 = (float)((int)local_2d0 - 1);
-  lVar7 = lVar7 + -1;
+  lVar6 = lVar6 + -1;
 LAB_1417eb160:
-  bVar9 = SBORROW8(lVar6,lVar7);
-  lVar2 = lVar6 - lVar7;
-  bVar8 = lVar6 == lVar7;
-  fVar48 = fVar5;
+  bVar8 = SBORROW8(lVar5,lVar6);
+  lVar1 = lVar5 - lVar6;
+  bVar7 = lVar5 == lVar6;
+  fVar47 = fVar4;
 LAB_1417eb163:
-  auVar35 = ZEXT1664(local_298);
-  if (!bVar8 && bVar9 == lVar2 < 0) goto LAB_1417eb172;
+  auVar34 = ZEXT1664(local_298);
+  if (!bVar7 && bVar8 == lVar1 < 0) goto LAB_1417eb172;
   goto LAB_1417eac22;
 }
 
@@ -1081,18 +1081,18 @@ LAB_1417eb163:
 // 1417E8AF0  AllocAabbTreeNode  (universal/aabbtree.cpp:345)
 // global aabbTreeCount 14f7f4418 HighGlobal int (4)
 
-GenericAabbTree * __cdecl AllocAabbTreeNode(GenericAabbTreeOptions *param_1)
+GenericAabbTree * __cdecl AllocAabbTreeNode(GenericAabbTreeOptions *options)
 
 {
   int iVar1;
   
   iVar1 = aabbTreeCount;
-  if (aabbTreeCount == param_1->treeNodeLimit) {
+  if (aabbTreeCount == options->treeNodeLimit) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441607a0);
     iVar1 = aabbTreeCount;
   }
   aabbTreeCount = iVar1 + 1;
-  return param_1->treeNodePool + iVar1;
+  return options->treeNodePool + iVar1;
 }
 
 
@@ -1100,8 +1100,8 @@ GenericAabbTree * __cdecl AllocAabbTreeNode(GenericAabbTreeOptions *param_1)
 // global aabbTreeCount 14f7f4418 HighGlobal int (4)
 
 void __cdecl
-CreateAabbSubTrees(GenericAabbTree *param_1,GenericAabbTreeOptions *param_2,int *param_3,int param_4
-                  ,int param_5)
+CreateAabbSubTrees(GenericAabbTree *tree,GenericAabbTreeOptions *options,int *remap,int firstIndex,
+                  int count)
 
 {
   int iVar1;
@@ -1110,32 +1110,32 @@ CreateAabbSubTrees(GenericAabbTree *param_1,GenericAabbTreeOptions *param_2,int 
   longlong lVar4;
   int local_res10 [2];
   
-  iVar1 = param_5;
-  if (param_2->maxItemsPerLeaf < param_5) {
-    iVar2 = SplitAabbTree(param_5,param_2,param_3 + param_4,&param_5,local_res10);
+  iVar1 = count;
+  if (options->maxItemsPerLeaf < count) {
+    iVar2 = SplitAabbTree(count,options,remap + firstIndex,&count,local_res10);
     if (iVar2 != 0) {
-      pGVar3 = AllocAabbTreeNode(param_2);
-      iVar2 = param_5;
-      pGVar3->firstItem = param_1->firstItem + param_4;
-      pGVar3->itemCount = param_5;
-      if (param_5 < local_res10[0]) {
-        pGVar3 = AllocAabbTreeNode(param_2);
-        pGVar3->firstItem = param_1->firstItem + iVar2 + param_4;
+      pGVar3 = AllocAabbTreeNode(options);
+      iVar2 = count;
+      pGVar3->firstItem = tree->firstItem + firstIndex;
+      pGVar3->itemCount = count;
+      if (count < local_res10[0]) {
+        pGVar3 = AllocAabbTreeNode(options);
+        pGVar3->firstItem = tree->firstItem + iVar2 + firstIndex;
         pGVar3->itemCount = local_res10[0] - iVar2;
       }
-      pGVar3 = AllocAabbTreeNode(param_2);
-      pGVar3->firstItem = param_1->firstItem + local_res10[0] + param_4;
+      pGVar3 = AllocAabbTreeNode(options);
+      pGVar3->firstItem = tree->firstItem + local_res10[0] + firstIndex;
       pGVar3->itemCount = iVar1 - local_res10[0];
       return;
     }
   }
-  if (aabbTreeCount == param_2->treeNodeLimit) {
+  if (aabbTreeCount == options->treeNodeLimit) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441607a0);
   }
   lVar4 = (longlong)aabbTreeCount;
-  pGVar3 = param_2->treeNodePool;
+  pGVar3 = options->treeNodePool;
   aabbTreeCount = aabbTreeCount + 1;
-  pGVar3[lVar4].firstItem = param_1->firstItem + param_4;
+  pGVar3[lVar4].firstItem = tree->firstItem + firstIndex;
   pGVar3[lVar4].itemCount = iVar1;
   return;
 }
@@ -1144,7 +1144,7 @@ CreateAabbSubTrees(GenericAabbTree *param_1,GenericAabbTreeOptions *param_2,int 
 // 1417E91C0  BuildAabbTree_r  (universal/aabbtree.cpp:392)
 // global aabbTreeCount 14f7f4418 HighGlobal int (4)
 
-void __cdecl BuildAabbTree_r(GenericAabbTree *param_1,GenericAabbTreeOptions *param_2,int *param_3)
+void __cdecl BuildAabbTree_r(GenericAabbTree *tree,GenericAabbTreeOptions *options,int *remap)
 
 {
   GenericAabbTree *pGVar1;
@@ -1156,39 +1156,38 @@ void __cdecl BuildAabbTree_r(GenericAabbTree *param_1,GenericAabbTreeOptions *pa
   int local_res10 [2];
   
   iVar2 = aabbTreeCount;
-  if (param_1->itemCount == 0) {
+  if (tree->itemCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\aabbtree.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(tree->itemCount)","%s");
   }
   iVar5 = 0;
-  param_1->childCount = 0;
-  param_1->firstChild = iVar2;
-  if ((param_2->maxItemsPerLeaf < param_1->itemCount) &&
-     (iVar2 = SplitAabbTree(param_1->itemCount,param_2,param_3,local_res8,local_res10), iVar2 != 0))
-  {
+  tree->childCount = 0;
+  tree->firstChild = iVar2;
+  if ((options->maxItemsPerLeaf < tree->itemCount) &&
+     (iVar2 = SplitAabbTree(tree->itemCount,options,remap,local_res8,local_res10), iVar2 != 0)) {
     lVar3 = (longlong)aabbTreeCount;
-    pGVar1 = param_2->treeNodePool;
-    if (param_1->firstChild != aabbTreeCount) {
+    pGVar1 = options->treeNodePool;
+    if (tree->firstChild != aabbTreeCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\aabbtree.cpp",0x19a,
                          ASSERT_TYPE_SANITY,"( tree->firstChild == aabbTreeCount )","%s");
     }
-    CreateAabbSubTrees(param_1,param_2,param_3,0,local_res8[0]);
+    CreateAabbSubTrees(tree,options,remap,0,local_res8[0]);
     if (local_res8[0] < local_res10[0]) {
-      CreateAabbSubTrees(param_1,param_2,param_3,local_res8[0],local_res10[0] - local_res8[0]);
+      CreateAabbSubTrees(tree,options,remap,local_res8[0],local_res10[0] - local_res8[0]);
     }
-    CreateAabbSubTrees(param_1,param_2,param_3,local_res10[0],param_1->itemCount - local_res10[0]);
-    iVar2 = aabbTreeCount - param_1->firstChild;
-    param_1->childCount = iVar2;
+    CreateAabbSubTrees(tree,options,remap,local_res10[0],tree->itemCount - local_res10[0]);
+    iVar2 = aabbTreeCount - tree->firstChild;
+    tree->childCount = iVar2;
     pGVar4 = pGVar1 + lVar3;
     if (0 < iVar2) {
       do {
-        BuildAabbTree_r(pGVar1 + lVar3 + iVar5,param_2,
-                        param_3 + ((longlong)pGVar4->firstItem - (longlong)param_1->firstItem));
+        BuildAabbTree_r(pGVar1 + lVar3 + iVar5,options,
+                        remap + ((longlong)pGVar4->firstItem - (longlong)tree->firstItem));
         iVar5 = iVar5 + 1;
         pGVar4 = pGVar4 + 1;
-      } while (iVar5 < param_1->childCount);
+      } while (iVar5 < tree->childCount);
     }
   }
   return;
@@ -1204,7 +1203,7 @@ void __cdecl BuildAabbTree_r(GenericAabbTree *param_1,GenericAabbTreeOptions *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BuildAabbTree(GenericAabbTreeOptions *param_1)
+int __cdecl BuildAabbTree(GenericAabbTreeOptions *options)
 
 {
   undefined8 *puVar1;
@@ -1217,13 +1216,13 @@ int __cdecl BuildAabbTree(GenericAabbTreeOptions *param_1)
   undefined1 auVar8 [16];
   undefined8 uVar9;
   uint uVar10;
-  int *piVar11;
-  ulonglong uVar12;
-  void *pvVar13;
-  ulong64 uVar14;
-  int iVar15;
-  int *piVar16;
-  ulonglong uVar17;
+  int *remap;
+  ulonglong uVar11;
+  void *pvVar12;
+  ulong64 uVar13;
+  int iVar14;
+  int *piVar15;
+  ulonglong uVar16;
   undefined1 auStack_458 [32];
   int local_438 [64];
   float local_338 [64];
@@ -1232,106 +1231,106 @@ int __cdecl BuildAabbTree(GenericAabbTreeOptions *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_458;
-  iVar15 = param_1->itemCount;
-  if ((ulonglong)(longlong)iVar15 < 0x41) {
+  iVar14 = options->itemCount;
+  if ((ulonglong)(longlong)iVar14 < 0x41) {
     sortedMins = local_338;
-    piVar11 = local_438;
+    remap = local_438;
     sortedMaxs = local_238;
     sortedCoplanar = local_138;
   }
   else {
     auVar4._8_8_ = 0;
-    auVar4._0_8_ = (longlong)iVar15;
-    uVar14 = SUB168(ZEXT816(4) * auVar4,0);
+    auVar4._0_8_ = (longlong)iVar14;
+    uVar13 = SUB168(ZEXT816(4) * auVar4,0);
     if (SUB168(ZEXT816(4) * auVar4,8) != 0) {
-      uVar14 = 0xffffffffffffffff;
+      uVar13 = 0xffffffffffffffff;
     }
-    piVar11 = operator_new__(uVar14);
+    remap = operator_new__(uVar13);
     auVar5._8_8_ = 0;
-    auVar5._0_8_ = (longlong)param_1->itemCount;
-    uVar14 = SUB168(ZEXT816(4) * auVar5,0);
+    auVar5._0_8_ = (longlong)options->itemCount;
+    uVar13 = SUB168(ZEXT816(4) * auVar5,0);
     if (SUB168(ZEXT816(4) * auVar5,8) != 0) {
-      uVar14 = 0xffffffffffffffff;
+      uVar13 = 0xffffffffffffffff;
     }
-    sortedMins = operator_new__(uVar14);
+    sortedMins = operator_new__(uVar13);
     auVar6._8_8_ = 0;
-    auVar6._0_8_ = (longlong)param_1->itemCount;
-    uVar14 = SUB168(ZEXT816(4) * auVar6,0);
+    auVar6._0_8_ = (longlong)options->itemCount;
+    uVar13 = SUB168(ZEXT816(4) * auVar6,0);
     if (SUB168(ZEXT816(4) * auVar6,8) != 0) {
-      uVar14 = 0xffffffffffffffff;
+      uVar13 = 0xffffffffffffffff;
     }
-    sortedMaxs = operator_new__(uVar14);
+    sortedMaxs = operator_new__(uVar13);
     auVar7._8_8_ = 0;
-    auVar7._0_8_ = (longlong)param_1->itemCount;
-    uVar14 = SUB168(ZEXT816(4) * auVar7,0);
+    auVar7._0_8_ = (longlong)options->itemCount;
+    uVar13 = SUB168(ZEXT816(4) * auVar7,0);
     if (SUB168(ZEXT816(4) * auVar7,8) != 0) {
-      uVar14 = 0xffffffffffffffff;
+      uVar13 = 0xffffffffffffffff;
     }
-    sortedCoplanar = operator_new__(uVar14);
-    iVar15 = param_1->itemCount;
+    sortedCoplanar = operator_new__(uVar13);
+    iVar14 = options->itemCount;
   }
-  uVar17 = 0;
-  uVar12 = uVar17;
-  piVar16 = piVar11;
-  if (0 < iVar15) {
+  uVar16 = 0;
+  uVar11 = uVar16;
+  piVar15 = remap;
+  if (0 < iVar14) {
     do {
-      *piVar16 = (int)uVar12;
-      uVar10 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar10;
-      piVar16 = piVar16 + 1;
-    } while ((int)uVar10 < param_1->itemCount);
+      *piVar15 = (int)uVar11;
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+      piVar15 = piVar15 + 1;
+    } while ((int)uVar10 < options->itemCount);
   }
   aabbTreeCount = 1;
-  param_1->treeNodePool->firstItem = 0;
-  param_1->treeNodePool->itemCount = param_1->itemCount;
-  BuildAabbTree_r(param_1->treeNodePool,param_1,piVar11);
-  pvVar13 = operator_new__((longlong)(param_1->itemSize * param_1->itemCount));
-  memcpy(pvVar13,param_1->items,(longlong)(param_1->itemSize * param_1->itemCount));
-  piVar16 = piVar11;
-  uVar12 = uVar17;
-  if (0 < param_1->itemCount) {
+  options->treeNodePool->firstItem = 0;
+  options->treeNodePool->itemCount = options->itemCount;
+  BuildAabbTree_r(options->treeNodePool,options,remap);
+  pvVar12 = operator_new__((longlong)(options->itemSize * options->itemCount));
+  memcpy(pvVar12,options->items,(longlong)(options->itemSize * options->itemCount));
+  piVar15 = remap;
+  uVar11 = uVar16;
+  if (0 < options->itemCount) {
     do {
-      iVar15 = param_1->itemSize;
-      memcpy((void *)((longlong)(iVar15 * (int)uVar12) + (longlong)param_1->items),
-             (void *)((longlong)(*piVar16 * iVar15) + (longlong)pvVar13),(longlong)iVar15);
-      uVar10 = (int)uVar12 + 1;
-      piVar16 = piVar16 + 1;
-      uVar12 = (ulonglong)uVar10;
-    } while ((int)uVar10 < param_1->itemCount);
+      iVar14 = options->itemSize;
+      memcpy((void *)((longlong)(iVar14 * (int)uVar11) + (longlong)options->items),
+             (void *)((longlong)(*piVar15 * iVar14) + (longlong)pvVar12),(longlong)iVar14);
+      uVar10 = (int)uVar11 + 1;
+      piVar15 = piVar15 + 1;
+      uVar11 = (ulonglong)uVar10;
+    } while ((int)uVar10 < options->itemCount);
   }
-  operator_delete__(pvVar13);
-  if (param_1->maintainValidBounds != 0) {
+  operator_delete__(pvVar12);
+  if (options->maintainValidBounds != 0) {
     auVar8._8_8_ = 0;
-    auVar8._0_8_ = (longlong)param_1->itemCount;
-    uVar14 = SUB168(ZEXT816(0x18) * auVar8,0);
+    auVar8._0_8_ = (longlong)options->itemCount;
+    uVar13 = SUB168(ZEXT816(0x18) * auVar8,0);
     if (SUB168(ZEXT816(0x18) * auVar8,8) != 0) {
-      uVar14 = 0xffffffffffffffff;
+      uVar13 = 0xffffffffffffffff;
     }
-    pvVar13 = operator_new__(uVar14);
-    memcpy(pvVar13,param_1->bounds,(longlong)param_1->itemCount * 0x18);
-    piVar16 = piVar11;
-    uVar12 = uVar17;
-    if (0 < param_1->itemCount) {
+    pvVar12 = operator_new__(uVar13);
+    memcpy(pvVar12,options->bounds,(longlong)options->itemCount * 0x18);
+    piVar15 = remap;
+    uVar11 = uVar16;
+    if (0 < options->itemCount) {
       do {
-        iVar15 = *piVar16;
-        uVar10 = (int)uVar12 + 1;
-        pBVar3 = param_1->bounds;
-        puVar1 = (undefined8 *)((longlong)pvVar13 + (longlong)iVar15 * 0x18);
+        iVar14 = *piVar15;
+        uVar10 = (int)uVar11 + 1;
+        pBVar3 = options->bounds;
+        puVar1 = (undefined8 *)((longlong)pvVar12 + (longlong)iVar14 * 0x18);
         uVar9 = puVar1[1];
-        puVar2 = (undefined8 *)((longlong)&pBVar3->midPoint + uVar17);
+        puVar2 = (undefined8 *)((longlong)&pBVar3->midPoint + uVar16);
         *puVar2 = *puVar1;
         puVar2[1] = uVar9;
-        *(undefined8 *)((longlong)&pBVar3->halfSize + uVar17 + 4) =
-             *(undefined8 *)((longlong)pvVar13 + (longlong)iVar15 * 0x18 + 0x10);
-        uVar17 = uVar17 + 0x18;
-        piVar16 = piVar16 + 1;
-        uVar12 = (ulonglong)uVar10;
-      } while ((int)uVar10 < param_1->itemCount);
+        *(undefined8 *)((longlong)&pBVar3->halfSize + uVar16 + 4) =
+             *(undefined8 *)((longlong)pvVar12 + (longlong)iVar14 * 0x18 + 0x10);
+        uVar16 = uVar16 + 0x18;
+        piVar15 = piVar15 + 1;
+        uVar11 = (ulonglong)uVar10;
+      } while ((int)uVar10 < options->itemCount);
     }
-    operator_delete__(pvVar13);
+    operator_delete__(pvVar12);
   }
-  if (piVar11 != local_438) {
-    operator_delete__(piVar11);
+  if (remap != local_438) {
+    operator_delete__(remap);
     operator_delete__(sortedMins);
     operator_delete__(sortedMaxs);
     operator_delete__(sortedCoplanar);
@@ -1347,7 +1346,7 @@ int __cdecl BuildAabbTree(GenericAabbTreeOptions *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Bounds_Expand(Bounds *param_1,Bounds *param_2)
+void __cdecl Bounds_Expand(Bounds *bounds,Bounds *added)
 
 {
   float fVar1;
@@ -1361,30 +1360,30 @@ void __cdecl Bounds_Expand(Bounds *param_1,Bounds *param_2)
   undefined1 local_38 [16];
   
   auVar8._4_8_ = local_38._4_8_;
-  auVar8._0_4_ = (param_1->midPoint).v[0];
+  auVar8._0_4_ = (bounds->midPoint).v[0];
   auVar8._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)(param_1->midPoint).v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_1->midPoint).v[2]),0x20);
+  auVar6 = vinsertps_avx(auVar8,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
   auVar4._4_8_ = auVar6._4_8_;
-  auVar4._0_4_ = (param_1->halfSize).v[0];
+  auVar4._0_4_ = (bounds->halfSize).v[0];
   auVar4._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_1->halfSize).v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_1->halfSize).v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
   auVar8 = vsubps_avx(auVar6,auVar4);
   auVar7._4_8_ = auVar4._4_8_;
-  auVar7._0_4_ = (param_2->midPoint).v[0];
+  auVar7._0_4_ = (added->midPoint).v[0];
   auVar7._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar7,ZEXT416((uint)(param_2->midPoint).v[1]),0x10);
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(param_2->midPoint).v[2]),0x20);
+  auVar3 = vinsertps_avx(auVar7,ZEXT416((uint)(added->midPoint).v[1]),0x10);
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)(added->midPoint).v[2]),0x20);
   auVar5._0_4_ = auVar6._0_4_ + auVar4._0_4_;
   auVar5._4_4_ = auVar6._4_4_ + auVar4._4_4_;
   auVar5._8_4_ = auVar6._8_4_ + auVar4._8_4_;
   auVar5._12_4_ = auVar6._12_4_ + auVar4._12_4_;
   auVar6._4_8_ = auVar3._4_8_;
-  auVar6._0_4_ = (param_2->halfSize).v[0];
+  auVar6._0_4_ = (added->halfSize).v[0];
   auVar6._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_2->halfSize).v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_2->halfSize).v[2]),0x20);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(added->halfSize).v[1]),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(added->halfSize).v[2]),0x20);
   auVar2._0_4_ = auVar3._0_4_ + auVar6._0_4_;
   auVar2._4_4_ = auVar3._4_4_ + auVar6._4_4_;
   auVar2._8_4_ = auVar3._8_4_ + auVar6._8_4_;
@@ -1396,17 +1395,17 @@ void __cdecl Bounds_Expand(Bounds *param_1,Bounds *param_2)
   auVar3._4_4_ = (auVar6._4_4_ + auVar4._4_4_) * g_oneHalf.v._4_4_;
   auVar3._8_4_ = (auVar6._8_4_ + auVar4._8_4_) * g_oneHalf.v._8_4_;
   auVar3._12_4_ = (auVar6._12_4_ + auVar4._12_4_) * g_oneHalf.v._12_4_;
-  (param_1->midPoint).v[0] = auVar3._0_4_;
+  (bounds->midPoint).v[0] = auVar3._0_4_;
   auVar6 = vsubps_avx(auVar3,auVar4);
   fVar1 = (float)vextractps_avx(auVar3,1);
-  (param_1->midPoint).v[1] = fVar1;
+  (bounds->midPoint).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar3,2);
-  (param_1->midPoint).v[2] = fVar1;
-  (param_1->halfSize).v[0] = auVar6._0_4_;
+  (bounds->midPoint).v[2] = fVar1;
+  (bounds->halfSize).v[0] = auVar6._0_4_;
   fVar1 = (float)vextractps_avx(auVar6,1);
-  (param_1->halfSize).v[1] = fVar1;
+  (bounds->halfSize).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar6,2);
-  (param_1->halfSize).v[2] = fVar1;
+  (bounds->halfSize).v[2] = fVar1;
   return;
 }
 
@@ -1416,35 +1415,34 @@ void __cdecl Bounds_Expand(Bounds *param_1,Bounds *param_2)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<float_*,float,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-          (float *param_1,long64 param_2,long64 param_3,float *param_4,
-          PickAabbSplitPlane_FloatLess param_5)
+          (float *_First,long64 _Hole,long64 _Bottom,float *_Val,PickAabbSplitPlane_FloatLess _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar2 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar2 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar2) {
     lVar3 = lVar1 * 2 + 1;
-    if (param_1[lVar1 * 2 + 1] <= param_1[lVar1 * 2 + 2]) {
+    if (_First[lVar1 * 2 + 1] <= _First[lVar1 * 2 + 2]) {
       lVar3 = lVar1 * 2 + 2;
     }
-    param_1[lVar1] = param_1[lVar3];
+    _First[lVar1] = _First[lVar3];
     lVar1 = lVar3;
   }
-  if ((lVar1 == lVar2) && ((param_3 & 1U) == 0)) {
-    param_1[lVar1] = param_1[param_3 + -1];
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar2) && ((_Bottom & 1U) == 0)) {
+    _First[lVar1] = _First[_Bottom + -1];
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar2 = lVar1 + -1 >> 1;
-    if (*param_4 <= param_1[lVar2]) break;
-    param_1[lVar1] = param_1[lVar2];
+    if (*_Val <= _First[lVar2]) break;
+    _First[lVar1] = _First[lVar2];
     lVar1 = lVar2;
   }
-  param_1[lVar1] = *param_4;
+  _First[lVar1] = *_Val;
   return;
 }
 
@@ -1454,7 +1452,7 @@ _Pop_heap_hole_by_index<float_*,float,_PickAabbSplitPlane_SortFloats_::__l2::Pic
 void __cdecl
 std::
 _Guess_median_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-          (float *param_1,float *param_2,float *param_3,PickAabbSplitPlane_FloatLess param_4)
+          (float *_First,float *_Mid,float *_Last,PickAabbSplitPlane_FloatLess _Pred)
 
 {
   float fVar1;
@@ -1463,87 +1461,87 @@ _Guess_median_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbS
   float *pfVar4;
   float fVar5;
   
-  lVar2 = (longlong)param_3 - (longlong)param_1 >> 2;
+  lVar2 = (longlong)_Last - (longlong)_First >> 2;
   if (lVar2 < 0x29) {
-    fVar5 = *param_2;
-    if (fVar5 < *param_1) {
-      *param_2 = *param_1;
-      *param_1 = fVar5;
-      fVar5 = *param_2;
+    fVar5 = *_Mid;
+    if (fVar5 < *_First) {
+      *_Mid = *_First;
+      *_First = fVar5;
+      fVar5 = *_Mid;
     }
-    fVar1 = *param_3;
+    fVar1 = *_Last;
     if (fVar1 < fVar5) {
-      *param_3 = fVar5;
-      *param_2 = fVar1;
-      if (fVar1 < *param_1) {
-        *param_2 = *param_1;
-        *param_1 = fVar1;
+      *_Last = fVar5;
+      *_Mid = fVar1;
+      if (fVar1 < *_First) {
+        *_Mid = *_First;
+        *_First = fVar1;
       }
     }
   }
   else {
     lVar2 = lVar2 + 1 >> 3;
-    fVar5 = param_1[lVar2];
-    if (fVar5 < *param_1) {
-      param_1[lVar2] = *param_1;
-      *param_1 = fVar5;
-      fVar5 = param_1[lVar2];
+    fVar5 = _First[lVar2];
+    if (fVar5 < *_First) {
+      _First[lVar2] = *_First;
+      *_First = fVar5;
+      fVar5 = _First[lVar2];
     }
-    fVar1 = param_1[lVar2 * 2];
+    fVar1 = _First[lVar2 * 2];
     if (fVar1 < fVar5) {
-      param_1[lVar2 * 2] = fVar5;
-      param_1[lVar2] = fVar1;
-      if (fVar1 < *param_1) {
-        param_1[lVar2] = *param_1;
-        *param_1 = fVar1;
+      _First[lVar2 * 2] = fVar5;
+      _First[lVar2] = fVar1;
+      if (fVar1 < *_First) {
+        _First[lVar2] = *_First;
+        *_First = fVar1;
       }
     }
-    fVar5 = *param_2;
-    pfVar3 = param_2 + -lVar2;
+    fVar5 = *_Mid;
+    pfVar3 = _Mid + -lVar2;
     if (fVar5 < *pfVar3) {
-      *param_2 = *pfVar3;
+      *_Mid = *pfVar3;
       *pfVar3 = fVar5;
-      fVar5 = *param_2;
+      fVar5 = *_Mid;
     }
-    fVar1 = param_2[lVar2];
+    fVar1 = _Mid[lVar2];
     if (fVar1 < fVar5) {
-      param_2[lVar2] = fVar5;
-      *param_2 = fVar1;
+      _Mid[lVar2] = fVar5;
+      *_Mid = fVar1;
       if (fVar1 < *pfVar3) {
-        *param_2 = *pfVar3;
+        *_Mid = *pfVar3;
         *pfVar3 = fVar1;
       }
     }
-    pfVar3 = param_3 + -lVar2;
-    pfVar4 = param_3 + lVar2 * -2;
+    pfVar3 = _Last + -lVar2;
+    pfVar4 = _Last + lVar2 * -2;
     fVar5 = *pfVar3;
     if (fVar5 < *pfVar4) {
       *pfVar3 = *pfVar4;
       *pfVar4 = fVar5;
       fVar5 = *pfVar3;
     }
-    fVar1 = *param_3;
+    fVar1 = *_Last;
     if (fVar1 < fVar5) {
-      *param_3 = fVar5;
+      *_Last = fVar5;
       *pfVar3 = fVar1;
       if (fVar1 < *pfVar4) {
         *pfVar3 = *pfVar4;
         *pfVar4 = fVar1;
       }
     }
-    fVar5 = *param_2;
-    if (fVar5 < param_1[lVar2]) {
-      *param_2 = param_1[lVar2];
-      param_1[lVar2] = fVar5;
-      fVar5 = *param_2;
+    fVar5 = *_Mid;
+    if (fVar5 < _First[lVar2]) {
+      *_Mid = _First[lVar2];
+      _First[lVar2] = fVar5;
+      fVar5 = *_Mid;
     }
     fVar1 = *pfVar3;
     if (fVar1 < fVar5) {
       *pfVar3 = fVar5;
-      *param_2 = fVar1;
-      if (fVar1 < param_1[lVar2]) {
-        *param_2 = param_1[lVar2];
-        param_1[lVar2] = fVar1;
+      *_Mid = fVar1;
+      if (fVar1 < _First[lVar2]) {
+        *_Mid = _First[lVar2];
+        _First[lVar2] = fVar1;
         return;
       }
     }
@@ -1566,151 +1564,151 @@ _Partition_by_median_guess_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__
   float fVar3;
   float *pfVar4;
   float *pfVar5;
+  float *_Mid;
   float *pfVar6;
   float *pfVar7;
   float *pfVar8;
-  float *pfVar9;
   
-  pfVar6 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   _Guess_median_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-            (param_1,pfVar6,param_2 + -1,param_3);
-  pfVar5 = pfVar6 + 1;
-  for (; param_1 < pfVar6; pfVar6 = pfVar6 + -1) {
-    if ((pfVar6[-1] < *pfVar6) || (*pfVar6 < pfVar6[-1])) break;
+            (param_1,_Mid,param_2 + -1,param_3);
+  pfVar5 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((_Mid[-1] < *_Mid) || (*_Mid < _Mid[-1])) break;
   }
-  pfVar7 = pfVar5;
-  pfVar9 = pfVar6;
+  pfVar6 = pfVar5;
+  pfVar8 = _Mid;
   if (pfVar5 < param_2) {
     do {
-      pfVar7 = pfVar5;
-      if ((*pfVar5 < *pfVar6) || (*pfVar6 < *pfVar5)) break;
+      pfVar6 = pfVar5;
+      if ((*pfVar5 < *_Mid) || (*_Mid < *pfVar5)) break;
       pfVar5 = pfVar5 + 1;
-      pfVar7 = pfVar5;
+      pfVar6 = pfVar5;
     } while (pfVar5 < param_2);
   }
 LAB_1417e83c0:
-  pfVar4 = pfVar9;
+  pfVar4 = pfVar8;
   pfVar1 = pfVar5;
   if (pfVar5 < param_2) {
     if (0xf < ((longlong)param_2 + (3 - (longlong)pfVar5) & 0xfffffffffffffffcU)) {
-      pfVar8 = pfVar5 + 2;
+      pfVar7 = pfVar5 + 2;
       do {
         fVar2 = *pfVar5;
-        if (fVar2 <= *pfVar6) {
+        if (fVar2 <= *_Mid) {
           pfVar1 = pfVar5;
-          if (fVar2 < *pfVar6) goto joined_r0x0001417e84fc;
-          if (pfVar7 != pfVar5) {
-            fVar3 = *pfVar7;
-            *pfVar7 = fVar2;
+          if (fVar2 < *_Mid) goto joined_r0x0001417e84fc;
+          if (pfVar6 != pfVar5) {
+            fVar3 = *pfVar6;
+            *pfVar6 = fVar2;
             *pfVar5 = fVar3;
           }
-          pfVar7 = pfVar7 + 1;
+          pfVar6 = pfVar6 + 1;
         }
-        pfVar1 = pfVar8 + -1;
+        pfVar1 = pfVar7 + -1;
         fVar2 = *pfVar1;
-        if (fVar2 <= *pfVar6) {
-          if (fVar2 < *pfVar6) goto joined_r0x0001417e84fc;
-          if (pfVar7 != pfVar1) {
-            fVar3 = *pfVar7;
-            *pfVar7 = fVar2;
+        if (fVar2 <= *_Mid) {
+          if (fVar2 < *_Mid) goto joined_r0x0001417e84fc;
+          if (pfVar6 != pfVar1) {
+            fVar3 = *pfVar6;
+            *pfVar6 = fVar2;
             *pfVar1 = fVar3;
           }
-          pfVar7 = pfVar7 + 1;
+          pfVar6 = pfVar6 + 1;
         }
-        fVar2 = *pfVar8;
-        if (fVar2 <= *pfVar6) {
-          pfVar1 = pfVar8;
-          if (fVar2 < *pfVar6) goto joined_r0x0001417e84fc;
-          if (pfVar7 != pfVar8) {
-            fVar3 = *pfVar7;
-            *pfVar7 = fVar2;
-            *pfVar8 = fVar3;
+        fVar2 = *pfVar7;
+        if (fVar2 <= *_Mid) {
+          pfVar1 = pfVar7;
+          if (fVar2 < *_Mid) goto joined_r0x0001417e84fc;
+          if (pfVar6 != pfVar7) {
+            fVar3 = *pfVar6;
+            *pfVar6 = fVar2;
+            *pfVar7 = fVar3;
           }
-          pfVar7 = pfVar7 + 1;
+          pfVar6 = pfVar6 + 1;
         }
-        pfVar1 = pfVar8 + 1;
+        pfVar1 = pfVar7 + 1;
         fVar2 = *pfVar1;
-        if (fVar2 <= *pfVar6) {
-          if (fVar2 < *pfVar6) goto joined_r0x0001417e84fc;
-          if (pfVar7 != pfVar1) {
-            fVar3 = *pfVar7;
-            *pfVar7 = fVar2;
+        if (fVar2 <= *_Mid) {
+          if (fVar2 < *_Mid) goto joined_r0x0001417e84fc;
+          if (pfVar6 != pfVar1) {
+            fVar3 = *pfVar6;
+            *pfVar6 = fVar2;
             *pfVar1 = fVar3;
           }
-          pfVar7 = pfVar7 + 1;
+          pfVar6 = pfVar6 + 1;
         }
         pfVar5 = pfVar5 + 4;
-        pfVar8 = pfVar8 + 4;
+        pfVar7 = pfVar7 + 4;
       } while (pfVar5 < param_2 + -3);
     }
     for (; pfVar1 = pfVar5, pfVar5 < param_2; pfVar5 = pfVar5 + 1) {
       fVar2 = *pfVar5;
-      if (fVar2 <= *pfVar6) {
-        if (fVar2 < *pfVar6) break;
-        if (pfVar7 != pfVar5) {
-          fVar3 = *pfVar7;
-          *pfVar7 = fVar2;
+      if (fVar2 <= *_Mid) {
+        if (fVar2 < *_Mid) break;
+        if (pfVar6 != pfVar5) {
+          fVar3 = *pfVar6;
+          *pfVar6 = fVar2;
           *pfVar5 = fVar3;
         }
-        pfVar7 = pfVar7 + 1;
+        pfVar6 = pfVar6 + 1;
       }
     }
   }
 joined_r0x0001417e84fc:
   do {
     pfVar5 = pfVar1;
-    if (pfVar9 <= param_1) break;
+    if (pfVar8 <= param_1) break;
     pfVar4 = pfVar4 + -1;
     fVar2 = *pfVar4;
-    if (*pfVar6 <= fVar2) {
-      if (*pfVar6 < fVar2) break;
-      pfVar6 = pfVar6 + -1;
-      if (pfVar6 != pfVar4) {
-        fVar3 = *pfVar6;
-        *pfVar6 = fVar2;
+    if (*_Mid <= fVar2) {
+      if (*_Mid < fVar2) break;
+      _Mid = _Mid + -1;
+      if (_Mid != pfVar4) {
+        fVar3 = *_Mid;
+        *_Mid = fVar2;
         *pfVar4 = fVar3;
       }
     }
-    pfVar9 = pfVar9 + -1;
+    pfVar8 = pfVar8 + -1;
     pfVar1 = pfVar5;
   } while( true );
-  if (pfVar9 == param_1) {
+  if (pfVar8 == param_1) {
     if (pfVar5 == param_2) {
-      __return_storage_ptr__->first = pfVar6;
-      __return_storage_ptr__->second = pfVar7;
+      __return_storage_ptr__->first = _Mid;
+      __return_storage_ptr__->second = pfVar6;
       return __return_storage_ptr__;
     }
-    if (pfVar7 != pfVar5) {
-      fVar2 = *pfVar6;
-      *pfVar6 = *pfVar7;
-      *pfVar7 = fVar2;
+    if (pfVar6 != pfVar5) {
+      fVar2 = *_Mid;
+      *_Mid = *pfVar6;
+      *pfVar6 = fVar2;
     }
-    fVar2 = *pfVar6;
-    *pfVar6 = *pfVar5;
-    pfVar6 = pfVar6 + 1;
+    fVar2 = *_Mid;
+    *_Mid = *pfVar5;
+    _Mid = _Mid + 1;
     *pfVar5 = fVar2;
     pfVar5 = pfVar5 + 1;
-    pfVar7 = pfVar7 + 1;
+    pfVar6 = pfVar6 + 1;
   }
   else {
-    pfVar9 = pfVar9 + -1;
+    pfVar8 = pfVar8 + -1;
     if (pfVar5 == param_2) {
-      pfVar6 = pfVar6 + -1;
-      if (pfVar9 != pfVar6) {
-        fVar2 = *pfVar9;
-        *pfVar9 = *pfVar6;
-        *pfVar6 = fVar2;
+      _Mid = _Mid + -1;
+      if (pfVar8 != _Mid) {
+        fVar2 = *pfVar8;
+        *pfVar8 = *_Mid;
+        *_Mid = fVar2;
       }
-      fVar2 = *pfVar6;
-      *pfVar6 = pfVar7[-1];
-      pfVar7[-1] = fVar2;
-      pfVar7 = pfVar7 + -1;
+      fVar2 = *_Mid;
+      *_Mid = pfVar6[-1];
+      pfVar6[-1] = fVar2;
+      pfVar6 = pfVar6 + -1;
     }
     else {
       fVar2 = *pfVar5;
-      *pfVar5 = *pfVar9;
+      *pfVar5 = *pfVar8;
       pfVar5 = pfVar5 + 1;
-      *pfVar9 = fVar2;
+      *pfVar8 = fVar2;
     }
   }
   goto LAB_1417e83c0;
@@ -1721,7 +1719,7 @@ joined_r0x0001417e84fc:
 
 void __cdecl
 std::_Sort_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-          (float *param_1,float *param_2,long64 param_3,PickAabbSplitPlane_FloatLess param_4)
+          (float *_First,float *_Last,long64 _Ideal,PickAabbSplitPlane_FloatLess _Pred)
 
 {
   longlong lVar1;
@@ -1738,15 +1736,15 @@ std::_Sort_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSpli
   float local_res8 [2];
   pair<float_*,float_*> local_38 [2];
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
+  lVar6 = (longlong)_Last - (longlong)_First;
   do {
     lVar6 = lVar6 >> 2;
     if (lVar6 < 0x21) {
 LAB_1417e887f:
-      if ((1 < lVar6) && (pfVar8 = param_1, param_1 != param_2)) {
-        while (pfVar8 = pfVar8 + 1, pfVar8 != param_2) {
+      if ((1 < lVar6) && (pfVar8 = _First, _First != _Last)) {
+        while (pfVar8 = pfVar8 + 1, pfVar8 != _Last) {
           fVar11 = *pfVar8;
-          if (*param_1 <= fVar11) {
+          if (*_First <= fVar11) {
             fVar2 = pfVar8[-1];
             pfVar5 = pfVar8 + -1;
             pfVar4 = pfVar8;
@@ -1759,81 +1757,81 @@ LAB_1417e887f:
             *pfVar4 = fVar11;
           }
           else {
-            memmove((void *)((longlong)pfVar8 + (4 - ((longlong)pfVar8 - (longlong)param_1))),
-                    param_1,(longlong)pfVar8 - (longlong)param_1);
-            *param_1 = fVar11;
+            memmove((void *)((longlong)pfVar8 + (4 - ((longlong)pfVar8 - (longlong)_First))),_First,
+                    (longlong)pfVar8 - (longlong)_First);
+            *_First = fVar11;
           }
         }
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar6) {
-        uVar9 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar9 = (longlong)_Last - (longlong)_First >> 2;
+        lVar6 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar6) {
           lVar10 = (longlong)(uVar9 - 1) >> 1;
           do {
-            fVar11 = param_1[lVar6 + -1];
+            fVar11 = _First[lVar6 + -1];
             lVar6 = lVar6 + -1;
             lVar1 = lVar6;
             while (lVar1 < lVar10) {
               lVar7 = lVar1 * 2 + 1;
-              if (param_1[lVar1 * 2 + 1] <= param_1[lVar1 * 2 + 2]) {
+              if (_First[lVar1 * 2 + 1] <= _First[lVar1 * 2 + 2]) {
                 lVar7 = lVar1 * 2 + 2;
               }
-              param_1[lVar1] = param_1[lVar7];
+              _First[lVar1] = _First[lVar7];
               lVar1 = lVar7;
             }
             if ((lVar1 == lVar10) && ((uVar9 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar9 - 1];
+              _First[lVar1] = _First[uVar9 - 1];
               lVar1 = uVar9 - 1;
             }
             while (lVar6 < lVar1) {
               lVar7 = lVar1 + -1 >> 1;
-              if (fVar11 <= param_1[lVar7]) break;
-              param_1[lVar1] = param_1[lVar7];
+              if (fVar11 <= _First[lVar7]) break;
+              _First[lVar1] = _First[lVar7];
               lVar1 = lVar7;
             }
-            param_1[lVar1] = fVar11;
+            _First[lVar1] = fVar11;
           } while (0 < lVar6);
         }
         if ((longlong)uVar9 < 2) {
           return;
         }
-        pfVar8 = param_2 + -1;
+        pfVar8 = _Last + -1;
         do {
           if (1 < (longlong)uVar9) {
             local_res8[0] = *pfVar8;
-            *pfVar8 = *param_1;
+            *pfVar8 = *_First;
             _Pop_heap_hole_by_index<float_*,float,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-                      (param_1,0,(longlong)pfVar8 - (longlong)param_1 >> 2,local_res8,param_4);
+                      (_First,0,(longlong)pfVar8 - (longlong)_First >> 2,local_res8,_Pred);
           }
           pfVar8 = pfVar8 + -1;
-          uVar9 = (4 - (longlong)param_1) + (longlong)pfVar8 >> 2;
+          uVar9 = (4 - (longlong)_First) + (longlong)pfVar8 >> 2;
         } while (1 < (longlong)uVar9);
         return;
       }
       goto LAB_1417e887f;
     }
     _Partition_by_median_guess_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-              (local_38,param_1,param_2,param_4);
+              (local_38,_First,_Last,_Pred);
     pfVar4 = local_38[0].second;
     pfVar8 = local_38[0].first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38[0].first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_38[0].second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38[0].first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_38[0].second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-                (param_1,local_38[0].first,param_3,param_4);
-      pfVar8 = param_2;
-      param_1 = pfVar4;
+                (_First,local_38[0].first,_Ideal,_Pred);
+      pfVar8 = _Last;
+      _First = pfVar4;
     }
     else {
       _Sort_unchecked<float_*,_PickAabbSplitPlane_SortFloats_::__l2::PickAabbSplitPlane_FloatLess>
-                (local_38[0].second,param_2,param_3,param_4);
+                (local_38[0].second,_Last,_Ideal,_Pred);
     }
-    lVar6 = (longlong)pfVar8 - (longlong)param_1;
-    param_2 = pfVar8;
+    lVar6 = (longlong)pfVar8 - (longlong)_First;
+    _Last = pfVar8;
   } while( true );
 }
 

@@ -288,7 +288,7 @@ void __thiscall bdAntiCheatResponses::clear(bdAntiCheatResponses *this)
 
 void __thiscall
 bdAntiCheatResponses::addResponse
-          (bdAntiCheatResponses *this,bdAntiCheatChallenge *param_1,long64 param_2)
+          (bdAntiCheatResponses *this,bdAntiCheatChallenge *challenge,long64 response)
 
 {
   ushort uVar1;
@@ -303,7 +303,7 @@ bdAntiCheatResponses::addResponse
   if (uVar2 != 0) {
     puVar3 = _Dst;
     do {
-      if (param_1->m_challengeID == (this->m_challengeIDs).m_data[(longlong)puVar3]) {
+      if (challenge->m_challengeID == (this->m_challengeIDs).m_data[(longlong)puVar3]) {
         bdLogMessage(BD_LOG_WARNING,"warn/","anticheat",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheatresponses.cpp"
                      ,"bdAntiCheatResponses::addResponse",0x2b,
@@ -312,7 +312,7 @@ bdAntiCheatResponses::addResponse
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<__int64>::operator []",0x50,
                        "bdFastArray<T>::operator[], rangecheck failed");
-        (this->m_responses).m_data[(longlong)puVar3] = param_2;
+        (this->m_responses).m_data[(longlong)puVar3] = response;
         return;
       }
       uVar5 = (uint)puVar3 + 1;
@@ -342,7 +342,7 @@ bdAntiCheatResponses::addResponse
     }
     (this->m_responses).m_size = uVar5;
   }
-  (this->m_responses).m_data[uVar1] = param_2;
+  (this->m_responses).m_data[uVar1] = response;
   uVar1 = this->m_numResponses;
   if ((this->m_challengeIDs).m_size <= (uint)uVar1) {
     uVar2 = (this->m_challengeIDs).m_capacity;
@@ -365,7 +365,7 @@ bdAntiCheatResponses::addResponse
     }
     (this->m_challengeIDs).m_size = uVar5;
   }
-  (this->m_challengeIDs).m_data[uVar1] = param_1->m_challengeID;
+  (this->m_challengeIDs).m_data[uVar1] = challenge->m_challengeID;
   this->m_numResponses = this->m_numResponses + 1;
   return;
 }
@@ -389,7 +389,7 @@ bdFastArray<unsigned___int64>::~bdFastArray<unsigned___int64>(bdFastArray<unsign
 
 bool __thiscall
 bdAntiCheatResponses::findResponse
-          (bdAntiCheatResponses *this,bdAntiCheatChallenge *param_1,long64 *param_2)
+          (bdAntiCheatResponses *this,bdAntiCheatChallenge *challenge,long64 *response)
 
 {
   uint uVar1;
@@ -403,12 +403,12 @@ bdAntiCheatResponses::findResponse
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<unsigned __int64>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      if ((this->m_challengeIDs).m_data[uVar2] == param_1->m_challengeID) {
+      if ((this->m_challengeIDs).m_data[uVar2] == challenge->m_challengeID) {
         bdHandleAssert(uVar1 < (this->m_responses).m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<__int64>::operator []",0x50,
                        "bdFastArray<T>::operator[], rangecheck failed");
-        *param_2 = (this->m_responses).m_data[uVar2];
+        *response = (this->m_responses).m_data[uVar2];
         return true;
       }
       uVar2 = (ulonglong)(uVar1 + 1);
@@ -421,19 +421,20 @@ bdAntiCheatResponses::findResponse
 // 1435ABD40  setLogMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatresponses.cpp:70)
 
 void __thiscall
-bdAntiCheatResponses::setLogMessage(bdAntiCheatResponses *this,uchar *param_1,uint param_2)
+bdAntiCheatResponses::setLogMessage
+          (bdAntiCheatResponses *this,uchar *logMessage,uint logMessageSize)
 
 {
-  if ((param_1 != (uchar *)0x0) && (param_2 != 0)) {
-    if (0x40 < param_2) {
+  if ((logMessage != (uchar *)0x0) && (logMessageSize != 0)) {
+    if (0x40 < logMessageSize) {
       bdLogMessage(BD_LOG_WARNING,"warn/","anticheat",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdanticheat\\bdanticheatresponses.cpp"
                    ,"bdAntiCheatResponses::setLogMessage",0x52,
                    "Truncating response blob as size exceeds max allowed");
-      param_2 = 0x40;
+      logMessageSize = 0x40;
     }
-    memcpy(this->m_logMessage,param_1,(ulonglong)param_2);
-    this->m_logMessageSize = param_2;
+    memcpy(this->m_logMessage,logMessage,(ulonglong)logMessageSize);
+    this->m_logMessageSize = logMessageSize;
     return;
   }
   this->m_logMessageSize = 0;
@@ -507,14 +508,14 @@ bdAntiCheatResponses::setLogMessage(bdAntiCheatResponses *this,uchar *param_1,ui
 
 // 1435ABBD0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatresponses.cpp:93)
 
-bool __thiscall bdAntiCheatResponses::serialize(bdAntiCheatResponses *this,bdByteBuffer *param_1)
+bool __thiscall bdAntiCheatResponses::serialize(bdAntiCheatResponses *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  bVar1 = bdByteBuffer::writeUInt16(param_1,this->m_numResponses);
+  bVar1 = bdByteBuffer::writeUInt16(buffer,this->m_numResponses);
   uVar3 = 0;
   if (this->m_numResponses != 0) {
     do {
@@ -524,13 +525,13 @@ bool __thiscall bdAntiCheatResponses::serialize(bdAntiCheatResponses *this,bdByt
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<unsigned __int64>::operator []",0x58,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bVar1 = bdByteBuffer::writeUInt64(param_1,(this->m_challengeIDs).m_data[uVar3]);
+      bVar1 = bdByteBuffer::writeUInt64(buffer,(this->m_challengeIDs).m_data[uVar3]);
       if (bVar1) {
         bdHandleAssert(uVar2 < (this->m_responses).m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<__int64>::operator []",0x58,
                        "bdFastArray<T>::operator[], rangecheck failed");
-        bVar1 = bdByteBuffer::writeInt64(param_1,(this->m_responses).m_data[uVar3]);
+        bVar1 = bdByteBuffer::writeInt64(buffer,(this->m_responses).m_data[uVar3]);
         if (!bVar1) goto LAB_1435abca9;
         bVar1 = true;
       }
@@ -542,7 +543,7 @@ LAB_1435abca9:
     } while (uVar2 + 1 < (uint)this->m_numResponses);
   }
   if ((bVar1 == false) ||
-     (bVar1 = bdByteBuffer::writeBlob(param_1,this->m_logMessage,this->m_logMessageSize), !bVar1)) {
+     (bVar1 = bdByteBuffer::writeBlob(buffer,this->m_logMessage,this->m_logMessageSize), !bVar1)) {
 LAB_1435abcd7:
     bVar1 = false;
   }

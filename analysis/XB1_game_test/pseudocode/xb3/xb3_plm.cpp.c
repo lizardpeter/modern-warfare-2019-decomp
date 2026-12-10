@@ -4,22 +4,22 @@
 
 /* WARNING: Enum "EGameMode": Some values do not have unique names */
 
-bool __cdecl PLM_IsValid(PLMData *param_1)
+bool __cdecl PLM_IsValid(PLMData *plmData)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (PLMData *)0x0) {
+  if (plmData == (PLMData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_plm.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"(plmData)","%s");
   }
-  if (param_1->isSuspended != false) {
-    if (param_1->gameMode != eGameModeSinglePlayer) {
+  if (plmData->isSuspended != false) {
+    if (plmData->gameMode != eGameModeSinglePlayer) {
       return true;
     }
-    if ((param_1->validPLMGameSave != false) &&
-       (uVar1 = TimerDeltaInMsec(param_1->lastPLMTime), uVar1 < 0x48190801)) {
+    if ((plmData->validPLMGameSave != false) &&
+       (uVar1 = TimerDeltaInMsec(plmData->lastPLMTime), uVar1 < 0x48190801)) {
       return true;
     }
   }
@@ -40,10 +40,10 @@ bool __cdecl PLM_IsValidGameSave(void)
 // 1428B2FF0  PLM_SetValidGameSave  (xb3/xb3_plm.cpp:38)
 // global s_validPLMGameSave 15649916c HighGlobal bool (1)
 
-void __cdecl PLM_SetValidGameSave(bool param_1)
+void __cdecl PLM_SetValidGameSave(bool valid)
 
 {
-  s_validPLMGameSave = param_1;
+  s_validPLMGameSave = valid;
   return;
 }
 
@@ -61,10 +61,10 @@ bool __cdecl PLM_UseDefaultGameSave(void)
 // 1428B2FE0  PLM_SetUseDefaultGameSave  (xb3/xb3_plm.cpp:50)
 // global s_useDefaultGameSave 15649916d HighGlobal bool (1)
 
-void __cdecl PLM_SetUseDefaultGameSave(bool param_1)
+void __cdecl PLM_SetUseDefaultGameSave(bool useDefault)
 
 {
-  s_useDefaultGameSave = param_1;
+  s_useDefaultGameSave = useDefault;
   return;
 }
 
